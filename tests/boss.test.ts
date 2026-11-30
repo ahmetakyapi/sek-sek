@@ -7,6 +7,19 @@ import { fightBoss } from '../scripts/bossbot'
 
 const DT = 1 / 120
 const FLOOR = 320
+/** mermiyi dünyadaki gibi yere düşene dek uçurur: yere değdiği orta nokta ve uçuş süresi */
+function landAt(q: Projectile) {
+  let x = q.x
+  let y = q.y
+  let vy = q.vy ?? 0
+  let t = 0
+  for (; t < 3 && y + q.h < FLOOR; t += DT) {
+    x += q.vx * DT
+    vy += (q.g ?? 0) * DT
+    y += vy * DT
+  }
+  return { x: x + q.w / 2, t }
+}
 const hostAt = (x: number, y: number, vx = 0): BossHost => ({ player: { x, y, w: 12, h: 14, vx, vy: 0, dead: false, dashTime: 0 }, projectiles: [], events: [] })
 
 describe('boss kuralları', () => {
@@ -157,16 +170,17 @@ describe('boss kademeleri', () => {
       const b = makeBoss(solo('throw', tier), 300, FLOOR, 100, 420)
       const host = hostAt(280, FLOOR - 14, vx)
       for (let i = 0; i < 120 * 12 && !host.projectiles.length; i++) updateBoss(b, host, DT)
-      const q = host.projectiles[0]
-      // yere değdiği andaki orta noktası
-      return q.x + 4 + q.vx * BOSS.lobAir
+      // yere değdiği andaki orta noktası ve uçuş süresi
+      return landAt(host.projectiles[0])
     }
-    expect(first(2, 0)).toBeCloseTo(first(1, 0), 6)
-    expect(first(1, 0)).toBeCloseTo(286, 6)
-    expect(first(1, -100)).toBeCloseTo(286, 6)
-    expect(first(2, -100) - first(2, 0)).toBeCloseTo(-100 * BOSS.lobAir, 6)
+    expect(first(2, 0).x).toBeCloseTo(first(1, 0).x, 6)
+    expect(Math.abs(first(1, 0).x - 286)).toBeLessThan(1.5)
+    expect(first(1, -100).x).toBeCloseTo(first(1, 0).x, 6)
+    // koşana uçuş süresi boyunca koşacağı kadar önüne atar (uzak hedefte uçuş uzar, öngörü onunla birlikte)
+    const run = first(2, -100)
+    expect(Math.abs(run.x - first(2, 0).x - -100 * run.t)).toBeLessThan(2)
     // dash hızı sayılmaz: en çok koşu hızı kadar öne nişan alır
-    expect(first(2, -285)).toBeCloseTo(first(2, -100), 6)
+    expect(first(2, -285).x).toBeCloseTo(run.x, 6)
   })
 
   it('kademe 3 fırlatma: dört salvo, sırayla yüksek ve alçak; koşana iki mermi, durana tek', () => {
@@ -318,4 +332,39 @@ describe('boss’lar yenilebilir (bot gerçek fizikle dövüşür)', () => {
     // Kolay ve Orta şehirlerde boss her yaştan oyuncu içindir: işarete tepki veren oyuncu en çok iki kez düşer
     if (BOSSES[l.city].tier === 1) expect(Math.max(r.deaths, weak.deaths)).toBeLessThanOrEqual(2)
   }, 120_000)
+})
+
+describe('boss atışı (30 Kasım 2026: kısa kalıyor, atmayı unutuyor)', () => {
+  const def = (tier: 1 | 2 | 3): BossDef => ({ ...BOSSES.ankara, moves: ['throw'], tier })
+  const landX = (q: Projectile) => landAt(q).x
+
+  it('arenanın öbür ucundaki oyuncuya varır: her kademede, yüksek ve alçak atışta', () => {
+    for (const tier of [1, 2, 3] as const) {
+      // boss sağ köşede, oyuncu sol duvarın dibinde (~310 px): eskiden mermi 190 px'te yere iniyordu
+      const b = makeBoss(def(tier), 410, FLOOR, 100, 410)
+      const host = hostAt(102, FLOOR - 14)
+      for (let i = 0; i < 120 * 14 && host.projectiles.length < 4; i++) updateBoss(b, host, DT)
+      expect(host.projectiles.length, `kademe ${tier}`).toBeGreaterThanOrEqual(2)
+      for (const q of host.projectiles) expect(Math.abs(landX(q) - 108), `kademe ${tier}`).toBeLessThan(3)
+    }
+  })
+
+  it('arenanın ortasında gidip gelen oyuncu boss’u takmaz: atışa en geç ~2,5 sn içinde geçer', () => {
+    for (const tier of [1, 2, 3] as const) {
+      const b = makeBoss(def(tier), 250, FLOOR, 100, 410)
+      b.state = 'tired'
+      b.timer = 0
+      let t = 0
+      const host = hostAt(255, FLOOR - 14)
+      while (t < 6 && !host.projectiles.length) {
+        // orta çizginin iki yanında saniyede iki kez yön değiştirir
+        host.player.x = 255 + Math.sin(t * Math.PI * 2) * 40
+        host.player.vx = Math.cos(t * Math.PI * 2) * 40 * Math.PI * 2
+        updateBoss(b, host, DT)
+        t += DT
+      }
+      expect(host.projectiles.length, `kademe ${tier}`).toBeGreaterThan(0)
+      expect(t, `kademe ${tier}`).toBeLessThan(3)
+    }
+  })
 })

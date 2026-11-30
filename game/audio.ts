@@ -580,6 +580,10 @@ export class Sound {
         this.noise(0.42, 0.035, 1500 * vary, now, 0.5, 'lowpass')
         this.chime(this.scaleNote(4, 1), 0.035, now + 0.04, 0.35)
         return this.chime(this.scaleNote(2, 1), 0.03, now + 0.13, 0.45)
+      case 'thud':
+        // boss atışı yere düştü: kısık, tok bir "pat" (sık çalabilir: çok kısık, alçak geçiren)
+        this.tone(120 * vary, 0.09, 'sine', 0.035, -50, now)
+        return this.noise(0.12, 0.025, 700 * vary, now, 0.6, 'lowpass')
       case 'dip':
         // suya dalış: pes, yumuşak bir "blop", süzülmüş su hışırtısı ve makamdan kısık tek damla (sık çalabilir: çok kısık)
         this.tone(190 * vary, 0.16, 'sine', 0.045, -80, now)

@@ -24,8 +24,8 @@ type Ctx = CanvasRenderingContext2D
 const T = 16
 /** zeminin (TerrainHD) çizdiği karolar */
 const TERRAIN = new Set('#=^vIi><%'.split(''))
-const HERO_SIZE = 29
-const NPC_SIZE = 27
+const HERO_SIZE = 28
+const NPC_SIZE = 26
 
 interface Art {
   /** kutu (dünya pikseli) ve çizim noktasının karonun sol üstüne göre yeri */

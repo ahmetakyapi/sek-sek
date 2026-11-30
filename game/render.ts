@@ -227,8 +227,9 @@ export class Renderer {
     this.canvas.width = devW
     this.canvas.height = devH
     const portrait = cssH > cssW
-    // 25 Kasım 2026: kamera bir tık yakın (karakter kolay seçilsin): yatayda ~18x12, dikeyde ~12 karo
-    const target = portrait ? Math.min(devW / (12 * T), devH / (19 * T)) : Math.min(devW / (18 * T), devH / (12 * T))
+    // 30 Kasım 2026, kullanıcı: ekran çok yakın duruyordu; kadraj geniş (yatayda ~21x13, dikeyde ~13 karo). Karakter
+    // küçüldü, okunurluğu kenar hattı (`RIM`) taşır; yakın isteyen Ayarlar'daki kamera yakınlığını kullanır
+    const target = portrait ? Math.min(devW / (13 * T), devH / (21 * T)) : Math.min(devW / (21 * T), devH / (13 * T))
     // yatayda en yakın tam sayı: karakter masaüstünde de okunur kalsın
     this.scale = Math.max(1, portrait ? Math.floor(target * this.zoom * this.userZoom) : Math.round(target * this.zoom * this.userZoom))
     // bir piksel fazla: kamera kesirli kayarken kenarda boşluk kalmasın
@@ -533,6 +534,11 @@ export class Renderer {
         // şelaleye girildi: açık turkuaz ve beyaz damlalar
         this.burst(e.x, e.y, 7, '#e8fbff', 60, 1)
         this.burst(e.x, e.y, 4, 'rgba(160,226,232,0.85)', 45, 1)
+        break
+      case 'thud':
+        // boss atışı yere düştü: iki yana küçük toz ve birkaç kıvılcım (şehrin vurgu renginde)
+        for (const d of [-1, 1]) this.addFx({ kind: 'puff', x: e.x + d * 2, y: e.y, life: 0.4, dir: d, size: 0.7, color: this.dustTone() })
+        this.burst(e.x, e.y - 2, 3, s.accent, 40, 1)
         break
       case 'dip': {
         // yüzülen suya dalış: yüzeyde iki halka dalga ve birkaç damla (yüzey: yukarı doğru son su karosu)
@@ -4245,6 +4251,22 @@ export class Renderer {
         // boss’un savurduğu: şehrin vurgu renginde top, arkasında iz
         const px = Math.round(pr.x + pr.w / 2)
         const py = Math.round(pr.y + pr.h / 2)
+        if (pr.land !== undefined && pr.floor !== undefined) {
+          // düşeceği yerde yerde büyüyen gölge: mermi yaklaştıkça koyulaşır ve genişler (nereye düşeceği okunur)
+          // gölge oyuncudan geniştir (ayağın altında kaybolmaz), iki ucunda şehrin vurgu renginde işaret
+          const k = Math.max(0, Math.min(1, 1 - Math.abs(pr.land - px) / 260))
+          const lx = Math.round(pr.land)
+          const hw = 8 + Math.round(k * 3)
+          b.globalAlpha = 0.3 + 0.35 * k
+          rect(b, lx - hw, pr.floor - 1, hw * 2, 1, '#1a1024')
+          rect(b, lx - hw + 2, pr.floor - 2, hw * 2 - 4, 1, '#1a1024')
+          b.globalAlpha = 0.75 + 0.25 * k
+          rect(b, lx - hw - 1, pr.floor - 3, 2, 3, '#1a1024')
+          rect(b, lx + hw - 1, pr.floor - 3, 2, 3, '#1a1024')
+          rect(b, lx - hw - 1, pr.floor - 3, 1, 2, s.accent)
+          rect(b, lx + hw, pr.floor - 3, 1, 2, s.accent)
+          b.globalAlpha = 1
+        }
         disc(b, px - Math.sign(pr.vx) * 3, py - (pr.vy ? Math.sign(pr.vy) * 2 : 0), 2, 'rgba(255,255,255,0.3)')
         disc(b, px, py, 4, '#120f1a')
         // Kömür Devi kömür savurur: kara topak, kor gibi kenar
@@ -5485,6 +5507,8 @@ export class Renderer {
     const snap = !!h.snap
     drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: h.moving, sx: (snap ? 1 : h.sx) * HERO_WIDE, sy: snap ? 1 : h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow })
     g.restore()
+    // kenar hattı yalnız zengin kademede (GPU'lu cihaz): temel kademede kare kaçırtıyordu (verify-perf)
+    if (h.rim && !snap && this.tier === 2) this.paintRim(g, cv, W, H, px, oy)
     if (snap) {
       // dash izi: karakterin tam kopyası değil, atkı renginde yarı saydam siluet (oyunlardaki gibi; tam kopyalar art arda
       // titreşen çift görüntü gibi duruyordu). Bir kez, iz doğarken boyanır
@@ -5494,6 +5518,43 @@ export class Renderer {
       g.globalCompositeOperation = 'source-over'
     }
     return oy
+  }
+
+  /** kenar hattının silüet tuvali */
+  private rimCv: HTMLCanvasElement | null = null
+
+  /**
+   * Karakterin arkasına açık hat ve dışına yumuşak koyu gölge: silüet bir kez ayrı tuvale kopyalanır, rengi değiştirilir,
+   * kaydırılmış kopyaları `destination-over` ile karakterin arkasına basılır. Yalnız karakterin durduğu bölge işlenir ve
+   * tuvalin tamamına dokunan karışım kipleri (`copy`, `source-in`) kullanılmaz: yazılımla boyayan cihazda 16 tam tuval
+   * kopyası kareyi kaçırtıyordu (verify-perf)
+   */
+  private paintRim(g: CanvasRenderingContext2D, cv: HTMLCanvasElement, W: number, H: number, px: number, oy: number) {
+    const r = Math.max(1, RIM.w * this.scale)
+    const pad = Math.ceil(r * 2.5)
+    const x0 = Math.max(0, Math.floor(W / 2 - px * 0.72))
+    const y0 = Math.max(0, Math.floor(oy - px * 1.28))
+    const w = Math.min(W, Math.ceil(W / 2 + px * 0.72)) - x0
+    const h = Math.min(H, Math.ceil(oy + px * 0.3)) - y0
+    const s = (this.rimCv ??= document.createElement('canvas'))
+    if (s.width !== W || s.height !== H) {
+      s.width = W
+      s.height = H
+    }
+    const k = s.getContext('2d')!
+    k.clearRect(x0 - pad, y0 - pad, w + pad * 2, h + pad * 2)
+    k.drawImage(cv, x0, y0, w, h, x0, y0, w, h)
+    k.globalCompositeOperation = 'source-atop'
+    g.globalCompositeOperation = 'destination-over'
+    for (const [color, alpha, d, dirs] of [[RIM.light, RIM.lightA, r, RIM_SIDE], [RIM.dark, RIM.darkA, r * 2.4, RIM_DIAG]] as const) {
+      k.fillStyle = color
+      k.fillRect(x0, y0, w, h)
+      g.globalAlpha = alpha
+      for (const [dx, dy] of dirs) g.drawImage(s, x0, y0, w, h, x0 + dx * d, y0 + dy * d, w, h)
+    }
+    g.globalAlpha = 1
+    k.globalCompositeOperation = 'source-over'
+    g.globalCompositeOperation = 'source-over'
   }
 
   /** şehir insanlarının önbelleği: sıra → tuval, çizildiği an, yönü ve boyu */
@@ -5891,7 +5952,7 @@ export class Renderer {
     const m = this.heroAnim(q, false)
     if ((this.t + 1.7) % 3.4 < 0.12) m.pose.blink = true
     const spent = !q.canDash
-    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc })
+    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: true })
   }
 
   private drawPlayer(w: World, dt: number) {
@@ -5972,7 +6033,7 @@ export class Renderer {
     const footY = p.y + p.h
     // dash hakkı bitince atkı soluklaşır: ne zaman yeniden dash atabileceğin görünür
     const spent = !p.canDash
-    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow })
+    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow, rim: true })
 
     this.petTimer = Math.max(0, this.petTimer - dt)
     // koşu tozu ve duvar kayma kıvılcımı
@@ -6404,16 +6465,25 @@ export function backingDpr(cssW: number, cssH: number, deviceDpr: number) {
 
 /**
  * karakterin dünya pikseli cinsinden boyu (çarpışma kutusu 12x14; kafa kutunun üstüne taşar). 25 Kasım 2026: karakter
- * küçük başlı, uzun bacaklı orana geçti (boyun ~1/4,7'si baş); telefonda okunsun diye 29'dan 32'ye (tam iki karo:
- * yürünen en alçak aralığa sığar)
+ * küçük başlı, uzun bacaklı orana geçti (boyun ~1/4,7'si baş). 30 Kasım 2026, kullanıcı: çok yer kaplıyordu, 32'den 28'e
+ * indi; okunurluğu boy değil oyuncunun açık kenar hattı (`RIM`) taşır
  */
-const HERO_SIZE = 32
+const HERO_SIZE = 28
 
-/** karakter yatayda bir tık dolgun çizilir: ince görünüyordu, uzaktan kolay seçilsin (25 Kasım 2026) */
-const HERO_WIDE = 1.14
+/** yatay çarpan: 30 Kasım 2026'da 1,14'ten 1'e (kullanıcı: karakter inceltilsin) */
+const HERO_WIDE = 1
 
 /** şehir insanları oyuncudan bir tık kısa */
-const NPC_SIZE = 30
+const NPC_SIZE = 26
+
+/**
+ * Oyuncu (ve Co-op ortağı) çevreden ayrılsın diye silüetin çevresine ince açık hat, dışına yumuşak koyu gölge çizilir
+ * (30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanlarında yoktur: kim oynanıyor tek bakışta okunur.
+ * Ara tuvalde silüetin kaydırılmış kopyaları (`paintRim`); `filter` ve `shadowBlur` yok
+ */
+const RIM = { light: '#fff6de', lightA: 0.92, dark: '#1c1228', darkA: 0.32, w: 0.32 }
+const RIM_SIDE: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+const RIM_DIAG: [number, number][] = [[0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]
 
 interface HeroDraw {
   look: Look
@@ -6440,6 +6510,8 @@ interface HeroDraw {
   cache?: number
   /** dash izi kopyası: bir kez çizilir, sonra hazır görüntüsü basılır */
   snap?: Ghost
+  /** oynanan karakter: açık kenar hattıyla çizilir (`RIM`) */
+  rim?: boolean
 }
 
 /** oyuncu başına çizim durumu (render.ts heroAnim): gecikmeler, sarkaç, dash toparlanması, iniş sertliği */

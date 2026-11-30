@@ -419,6 +419,9 @@ export interface Projectile extends Box {
   g?: number
   /** havuz teyzesinin havlusu: suya değince söner (dalan oyuncuya ulaşmaz) */
   towel?: boolean
+  /** boss atışının düşeceği yer (gövde ortası x) ve zemin: yerde büyüyen gölge çizilir, düşünce toz kalkar */
+  land?: number
+  floor?: number
 }
 
 export interface Pickup extends Box {
@@ -2255,7 +2258,9 @@ export class World {
       const cy = Math.floor((pr.y + pr.h / 2) / T)
       if (cx < 0 || cx >= this.cols || cy >= this.rows + 2) return false
       if (pr.towel && this.tile(cx, cy) === SWIM) return false
-      return !this.isSolid(cx, cy)
+      if (!this.isSolid(cx, cy)) return true
+      if (pr.land !== undefined) this.events.push({ type: 'thud', x: pr.x + pr.w / 2, y: pr.floor ?? pr.y + pr.h })
+      return false
     })
   }
 
@@ -2642,7 +2647,7 @@ export class World {
 }
 
 /**
- * Toplama kutusu: karakter ekranda çarpışma kutusunun iki katına yakın boyda çizilir (render.ts HERO_SIZE 32, kutu 14).
+ * Toplama kutusu: karakter ekranda çarpışma kutusunun iki katına yakın boyda çizilir (render.ts HERO_SIZE 28, kutu 14).
  * Toplanan şeyler (hatıra, pul, nazar, anahtar, dash halkası, bayrak) çizilen gövdeye değince alınır; fizik ve tehlikeler
  * dar kutuyla kalır. Böylece omuz hizasındaki hatıra yürüyerek alınır, ancak bir kademe yukarıdaki için zıplanır.
  */

@@ -32,6 +32,13 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   | `burrow` | Çıkınca iki yana savurur | Önce bir delikte sahte kabarır (0,6 sn), sonra oyuncuya en yakın başka delikte gerçek işaretle (0,75 sn) çıkar; iki yana savurur |
   | Son can | Öfke: hamleler arası bekleme 1,25 kat kısalır (`rush`) | Aynısı |
 
+  **Atış (30 Kasım 2026, kullanıcı: atış kısa kalıyor, boss takılıyor):** mermi arenanın her yerine varır. Yatay hız
+  190 px/sn'yi (alçakta 300) aşacaksa uçuş süresi uzar (en çok 1,5 kat; `airFor`), öngörü bu süreyle birlikte hesaplanır
+  (`aim`). Kademe 3'te uzak atışın fazladan uçuşu kadar sonraki salvo gecikir: yüksek mermi inmeden alçak salvo çıkmaz.
+  Düşeceği yer yerde büyüyen gölgeyle gösterilir, düşünce toz kalkar (`thud` olayı). Atmadan önce çekileceği köşe
+  hamlenin başında seçilir; oyuncu o yana geçerse en çok iki kez döner, sonra olduğu yerden atar, en geç 4,5 sn'de atar
+  (eskiden köşe her karede seçiliyor, ortada gidip gelen oyuncuda boss hiç atmıyordu). Boss hiçbir hamlede oyuncunun
+  üstüne yürüyerek çekilmez.
   Şok dalgası yeni bir mermi türü değildir: yerden giden, hafif yerçekimiyle yere gömülüp sönen alçak mermidir (ömrü ~0,6 sn,
   menzili ~80 px): üstünden atlanır ya da uzakta durulur, bir sonraki inişten önce söner.
 - **Alt sınırlar (her kademede):** ilk işaret en az 0,6 sn (`BOSS.warnMin`); zincirin sonraki hamlesinden önce en az

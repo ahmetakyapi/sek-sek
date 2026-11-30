@@ -40,6 +40,11 @@ paths:
   izi, hatıra / pul / nazar alınınca HUD'a (hatıra simgesi `data-hud-items`) ya da "bulundu" kartına uçan pırıltı. Hepsi
   renderer saatine bağlı (`at` + `life`), ana tuvalde vektör, en çok `FX_MAX`; "hareketi azalt" açıkken pırıltı uçmaz.
   Yeni kısa efekt eklerken `particles` yerine buraya ekle.
+- Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRim`;
+  30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
+  Hat yalnız zengin kademede çizilir (temel kademede silüet kopyaları yazılımla boyayan cihazda kareyi kaçırtıyordu, verify-perf).
+  Karakter 28 dünya pikseli boyunda, yatay çarpan 1 (kullanıcı: çok yer kaplıyordu, inceltilsin); kadraj yatayda ~21x13 karo
+  (`resize`). Okunurluk boyla değil hatla sağlanır: karakteri yeniden büyütme, kamerayı yeniden yaklaştırma.
 - Düşman kırmızı haleyle çizilir (iki geçiş: önce kalın kırmızı hat), dost hayvanda hale yoktur; ikisi karışmasın.
 
 - Portreler vesikalık kadrajındadır: yakın yüz çekimi, baş tam, omuzların yalnız üstü, sade fon; oyundaki karakterle aynı kişi,

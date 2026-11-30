@@ -120,6 +120,8 @@ export type GameEvent =
   | { type: 'stomp'; x: number; y: number }
   | { type: 'crumble' }
   | { type: 'shoot' }
+  /** boss atışı yere düştü (yalnız çizim ve ses): toz */
+  | { type: 'thud'; x: number; y: number }
   | { type: 'complete' }
   | { type: 'crystal' }
   | { type: 'nitro' }

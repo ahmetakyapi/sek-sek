@@ -140,6 +140,19 @@ export const BOSS = {
   /** alçak atış (kademe 3): gövde hizasından, neredeyse düz gider; üstünden atlanır */
   lowAir: 0.7,
   lowG: 160,
+  /**
+   * Uzak hedefte uçuş uzar (30 Kasım 2026, kullanıcı: atış kısa kalıyordu). Boss atmadan önce uzak köşeye çekilir, oyuncu
+   * ~310 px ötede kalır; eskiden yatay hız 190 px/sn ile kesildiği için mermi ~190 px'te yere iniyordu. Artık yatay hız
+   * bu sınırı aşacaksa uçuş süresi uzar (en çok `airMax` kat): mermi arenanın her yerine varır, uzaktaki atış biraz daha
+   * yüksek ve okunur gelir
+   */
+  /** atıştan önce uzak köşeye en çok bu kadar çekilir (sn): sonra nerede olursa olsun atar */
+  throwMove: 4.5,
+  /** oyuncu çekildiği yöne geçerse en çok bu kadar kez öbür köşeye döner */
+  throwTurns: 2,
+  lobTop: 190,
+  lowTop: 300,
+  airMax: 1.5,
   /** öngörülü nişan (kademe 2-3) oyuncunun hızını en çok bu kadar sayar (koşu hızı; dash sayılmaz) */
   leadMax: 100,
   /** şok dalgası (kademe 3): yerden gider, giderek yere gömülür ve söner (ömrü ~0,6 sn, menzili ~80 px) */
@@ -205,10 +218,18 @@ function begin(b: Boss, host: BossHost) {
   b.dir = px > b.x + b.w / 2 ? 1 : -1
   switch (b.move) {
     case 'charge':
-    case 'throw':
       b.state = 'move'
       b.timer = 0
       break
+    case 'throw': {
+      // Çekileceği köşe hamlenin başında bir kez seçilir (30 Kasım 2026, kullanıcı: boss takılıyor, atmayı unutuyor).
+      // Eskiden "oyuncudan uzak köşe" her karede yeniden seçiliyordu: oyuncu arenanın ortasında gidip gelince hedef köşe
+      // sürekli yer değiştiriyor, boss hiç varamayıp atışa geçmiyordu
+      b.state = 'move'
+      b.timer = 0
+      b.tx = px < (b.min + b.max + b.w) / 2 ? b.max : b.min
+      break
+    }
     case 'dive':
       b.state = 'move'
       b.timer = 1.7 / (pace(b) * rush(b))
@@ -235,32 +256,49 @@ function tire(b: Boss) {
   b.y = b.floor - b.h
 }
 
+/** atış türünün uçuş süresi: yakında sabit, uzakta yatay hız sınırını aşmasın diye uzar */
+function airFor(b: Boss, cx: number, low: boolean) {
+  const base = low ? BOSS.lowAir : BOSS.lobAir
+  const dist = Math.abs(cx - (b.x + b.w / 2))
+  return Math.min(base * BOSS.airMax, Math.max(base, dist / (low ? BOSS.lowTop : BOSS.lobTop)))
+}
+
 /** Kavisli atış: `cx` (gövde ortası) hedefine düşer. Alçak atış gövde hizasından çıkar, hızlı ve düze yakın gider. */
-function lobAt(b: Boss, host: BossHost, cx: number, low: boolean) {
-  const air = low ? BOSS.lowAir : BOSS.lobAir
+function lobAt(b: Boss, host: BossHost, cx: number, low: boolean): number {
+  const air = airFor(b, cx, low)
   const g = low ? BOSS.lowG : BOSS.lobG
-  const top = low ? 300 : 190
   const sx = b.x + b.w / 2 - 4
   const sy = low ? b.floor - 18 : b.y + 2
-  const vx = Math.max(-top, Math.min(top, (cx - 4 - sx) / air))
-  host.projectiles.push({ x: sx, y: sy, w: 8, h: 8, vx, vy: -g * air * 0.5 + (b.floor - 8 - sy) / air, g })
+  const vx = (cx - 4 - sx) / air
+  host.projectiles.push({ x: sx, y: sy, w: 8, h: 8, vx, vy: -g * air * 0.5 + (b.floor - 8 - sy) / air, g, land: cx, floor: b.floor })
+  return air
+}
+
+/** varacağı yer: uçuş süresi hedefe bağlı olduğundan birkaç kez yaklaştırılır (öngörü ile uçuş birbirini tutar) */
+function aim(b: Boss, host: BossHost, low: boolean) {
+  let there = host.player.x + host.player.w / 2
+  for (let i = 0; i < 6; i++) there = ahead(b, host, airFor(b, there, low))
+  return there
 }
 
 /**
  * Bir salvo. Kademe 1: oyuncunun durduğu yere (yürüyenin arkasında kalır). Kademe 2: hızına göre varacağı yere.
  * Kademe 3: iki mermi (durduğu yere ve varacağı yere); salvolar sırayla yüksek ve alçak kavisli.
  */
-function lob(b: Boss, host: BossHost) {
+function lob(b: Boss, host: BossHost): number {
   const p = host.player
   const here = p.x + p.w / 2
   const low = b.def.tier === 3 && b.n % 2 === 1
-  const there = ahead(b, host, low ? BOSS.lowAir : BOSS.lobAir)
+  const there = aim(b, host, low)
+  let air: number
   if (b.def.tier === 3) {
-    lobAt(b, host, here, low)
+    air = lobAt(b, host, here, low)
     // duran oyuncuda ikisi aynı yere düşerdi: tek mermi yeter
-    if (Math.abs(there - here) > 12) lobAt(b, host, there, low)
-  } else lobAt(b, host, there, false)
+    if (Math.abs(there - here) > 12) air = Math.max(air, lobAt(b, host, there, low))
+  } else air = lobAt(b, host, there, false)
   host.events.push({ type: 'shoot' })
+  // uzak hedef yüzünden fazladan uçuş süresi (yakında 0)
+  return air - (low ? BOSS.lowAir : BOSS.lobAir)
 }
 
 export function updateBoss(b: Boss, host: BossHost, dt: number) {
@@ -447,12 +485,21 @@ export function updateBoss(b: Boss, host: BossHost, dt: number) {
     }
     case 'throw': {
       if (b.state === 'move') {
-        // oyuncudan uzak köşeye çekilir
-        const far = pcx < (b.min + b.max + b.w) / 2 ? b.max : b.min
+        // hamlenin başında seçilen köşeye çekilir. Oyuncu o yöne geçerse öbür köşeye döner, ama en çok `throwTurns` kez:
+        // sonra oyuncunun üstüne yürümez, olduğu yerden atar. Oyuncu ne yaparsa yapsın en geç `throwMove` sn sonra atar
+        // (`n` atıştan önce dönüş sayacıdır, işarette sıfırlanır)
         const step = 70 * k * dt
-        b.x += Math.max(-step, Math.min(step, far - b.x))
+        let toward = Math.sign(b.tx - b.x) === Math.sign(pcx - bcx())
+        if (toward && b.n < BOSS.throwTurns) {
+          b.tx = b.tx === b.max ? b.min : b.max
+          b.n++
+          toward = false
+        }
+        if (!toward) b.x += Math.max(-step, Math.min(step, b.tx - b.x))
         b.dir = pcx > bcx() ? 1 : -1
-        if (Math.abs(far - b.x) < 0.5) {
+        b.timer += dt
+        if (toward || Math.abs(b.tx - b.x) < 0.5 || b.timer >= BOSS.throwMove) {
+          b.n = 0
           b.state = 'warn'
           b.timer = 0.6
         }
@@ -460,10 +507,12 @@ export function updateBoss(b: Boss, host: BossHost, dt: number) {
         b.dir = pcx > bcx() ? 1 : -1
         b.timer -= dt
         if (b.timer <= 0) {
-          lob(b, host)
+          const extra = lob(b, host)
           b.n++
           b.state = 'attack'
-          b.timer = 0.55 / (k * rush(b))
+          // kademe 3 sırayla yüksek ve alçak atar: uzak atış uzun uçtuğunda sonraki salvo o kadar gecikir, yüksek mermi
+          // yere inmeden alçak salvo çıkmaz (aynı anda hem zıplanacak hem altından geçilecek mermi olmaz). Yakında ritim aynı
+          b.timer = 0.55 / (k * rush(b)) + (tier === 3 ? extra : 0)
         }
       } else {
         b.timer -= dt
