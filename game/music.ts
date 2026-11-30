@@ -158,6 +158,10 @@ export const SCALES: Record<CityKey, Makam> = {
   kutahya: { root: 55, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
   // Hüseyni, Karadeniz kıyısının kemençeli horonu 7/8 (Samsun)
   samsun: { root: 58, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Uşşak, Isparta türkülerinin (Gül türküsü) yumuşak ezgisi, göl kıyısının sakinliği
+  isparta: { root: 56, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Hicaz, Maraş türkülerinin yanık ezgisi; dondurmacının tokmağı gibi ağır aksak
+  kahramanmaras: { root: 54, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

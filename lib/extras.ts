@@ -282,7 +282,9 @@ export const ruleLimit = (rule: DailyRule, level: LevelDef) => (DAILY_RULES[rule
 export const ruleKey = (levelId: string, rule: DailyRule) => `${levelId}:${rule}`
 
 /** İstanbul saatiyle bugünün anahtarı (2026-11-14) */
-export const istanbulDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+/** biçimleyici bir kez kurulur: Intl.DateTimeFormat kurmak pahalı, istanbulDay her çizimde çağrılıyor */
+let dayFmt: Intl.DateTimeFormat | null = null
+export const istanbulDay = (d: Date) => (dayFmt ??= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' })).format(d)
 
 /** anahtarı gün kadar kaydırır: shiftDay('2026-11-14', -1) → '2026-11-13' */
 export function shiftDay(day: string, n: number) {

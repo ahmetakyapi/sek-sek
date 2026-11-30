@@ -59,6 +59,8 @@ export function ModesHub({
   rushNeeds,
   rushBest,
   rushPlus,
+  towerBest,
+  onTower,
   onDaily,
   onDailyBoard,
   trio,
@@ -111,6 +113,9 @@ export function ModesHub({
   rushBest: { timeMs: number; bosses: number } | null
   /** Kâbus ve Çifte Boss Rush rekorları */
   rushPlus: Record<string, { timeMs: number; bosses: number }>
+  /** Boss Kulesi rekoru (çıkılan kat, süre) */
+  towerBest: { floors: number; timeMs: number } | null
+  onTower: () => void
   onDaily: () => void
   onDailyBoard: () => void
   /** Günün Üçlüsü'nün cihazdaki izi: bugünün mücadele ve boss süreleri, tamamlanan Üçlü sayısı */
@@ -233,6 +238,7 @@ export function ModesHub({
     mirror: mirrorOpen,
     tour: mirrorOpen,
     rush: rushOpen,
+    tower: rushOpen,
     marathon: marathonOpen,
     chase: chaseCities > 0,
     rage: rulesOpen,
@@ -263,6 +269,7 @@ export function ModesHub({
     mirror: go('mirror', onMirror),
     tour: go('tour', () => onTour('tur')),
     rush: go('rush', () => onRush()),
+    tower: onTower,
     marathon: go('marathon', onMarathon),
     chase: go('chase', onChase),
     rage: go('rage', onRage),
@@ -333,6 +340,7 @@ export function ModesHub({
     mirror: t('Otuz şehri sağdan sola, aynalı haritalarda koş.'),
     tour: t('Otuz şehri arka arkaya, tek sürede bitir.'),
     rush: t('Yendiğin boss’larla arka arkaya dövüş.'),
+    tower: t('Kat kat tırman: her boss bir öncekinden hızlı, üç hakkın var.'),
     marathon: t('Rastgele üç şehri tek nefeste koş.'),
     chase: t('Kangal izini sürer: yakalanmadan bitir.'),
     rage: t('Kaygan, karanlık, ters tuşlar: zorlu kurallar.'),
@@ -618,7 +626,7 @@ export function ModesHub({
                 )}
               </TileGroup>
             ) : null}
-            {vis('rush') || vis('marathon') || vis('chase') || vis('rage') || vis('cark') ? (
+            {vis('rush') || vis('tower') || vis('marathon') || vis('chase') || vis('rage') || vis('cark') ? (
               <TileGroup label={t('Meydan Okuma')} glyph="▲" tone="var(--color-coral)" className="wide:col-span-2 lg:wide:col-span-4" cols="wide:grid-cols-2 lg:wide:grid-cols-4">
                 {vis('rush') && (
                   <ModeTile
@@ -641,6 +649,18 @@ export function ModesHub({
                     }
                     extra={<RankChip onClick={() => onBoard('modlar', 'rush')} />}
                     art={<BossFigure city="istanbul" className={`h-[42px] w-[52px] ${rushOpen ? '' : 'opacity-40 grayscale'}`} />}
+                  />
+                )}
+                {vis('tower') && (
+                  <ModeTile
+                    id="tower"
+                    tone="var(--color-coral)"
+                    title={t('Boss Kulesi')}
+                    desc={tileDesc.tower}
+                    status={rushOpen ? (towerBest ? t('Rekor {n}. kat', { n: towerBest.floors }) : t('Bu haftanın kulesi hazır')) : t('{k}/{n} boss yen, açılsın', { n: rushNeeds, k: bossesBeaten })}
+                    locked={!rushOpen}
+                    onClick={() => activate('tower')}
+                    art={<BossFigure city="ankara" className={`h-[42px] w-[52px] ${rushOpen ? '' : 'opacity-40 grayscale'}`} />}
                   />
                 )}
                 {vis('marathon') && (

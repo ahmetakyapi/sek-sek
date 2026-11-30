@@ -94,6 +94,10 @@ const LOOK: Record<CityKey, Look> = {
   kutahya: { mat: 'ashlar', cap: 'cini' },
   // Samsun limanı: ıslak, serin gri kesme liman taşı, üstü taş silme
   samsun: { mat: 'ashlar', cap: 'stone' },
+  // Isparta: gül bahçelerinin altında katman katman ılık kireçtaşı, üstü bahçe çimeni
+  isparta: { mat: 'strata', cap: 'grass' },
+  // Kahramanmaraş Kalesi: krem kesme kale taşı, sıra sıra; üstü taş silme
+  kahramanmaras: { mat: 'quadratum', cap: 'stone' },
 }
 
 /**

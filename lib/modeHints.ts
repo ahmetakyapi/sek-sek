@@ -3,7 +3,7 @@
  * oklarla gezinti. Metinler Türkçe anahtardır; arayüz `t()` ile çevirir.
  */
 
-export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'marathon' | 'chase' | 'rage' | 'cark' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
+export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'tower' | 'marathon' | 'chase' | 'rage' | 'cark' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
 
 export interface ModeMeta {
   id: ModeId
@@ -23,7 +23,7 @@ export interface ModeMeta {
 
 /** Kutucuk sırası (ızgaradaki sıra): ilk dokuzu sayı tuşlarıyla açılır */
 export type TileId = Exclude<ModeId, 'daily' | 'trio' | 'tournament'>
-export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'marathon', 'chase', 'rage', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community']
+export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community']
 
 /** Modun görünen adı (Türkçe anahtar; arayüz t() ile çevirir) */
 export const NAME: Record<ModeId, string> = {
@@ -35,6 +35,7 @@ export const NAME: Record<ModeId, string> = {
   mirror: 'Ayna Yolu',
   tour: 'Speedrun',
   rush: 'Boss Rush',
+  tower: 'Boss Kulesi',
   marathon: 'Maraton',
   chase: 'Kovalamaca',
   rage: 'Sinir Bozucu',
@@ -97,6 +98,15 @@ export const MODES: Record<ModeId, ModeMeta> = {
     isNew: false,
     tags: 'boss rush kabus çifte dövüş',
     howto: ['Yendiğin boss’larla arka arkaya dövüşürsün.', 'Her boss’ta işareti bekle, yorulunca üstüne bas.', 'Kâbus ve Çifte daha sert çeşitlerdir.'],
+  },
+  tower: {
+    id: 'tower',
+    heat: 3,
+    players: 1,
+    ranked: false,
+    isNew: true,
+    tags: 'boss kule kat tırmanış hak can sonsuz tower climb floor lives endless',
+    howto: ['Yendiğin boss’larla kat kat tırmanırsın; o hafta herkes aynı kuleyi çıkar.', 'Her kat bir öncekinden hızlı, üç katta bir daha sert.', 'Üç hakkın var: düştükçe biri gider. Rekor çıktığın kat.'],
   },
   marathon: {
     id: 'marathon',

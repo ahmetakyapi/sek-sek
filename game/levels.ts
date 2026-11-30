@@ -34,6 +34,8 @@ import { road as kastamonuRoad } from './cities/kastamonu'
 import { road as karabukRoad } from './cities/karabuk'
 import { road as kutahyaRoad } from './cities/kutahya'
 import { road as samsunRoad } from './cities/samsun'
+import { road as ispartaRoad } from './cities/isparta'
+import { road as kahramanmarasRoad } from './cities/kahramanmaras'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1136,6 +1138,8 @@ const DECOR_CYCLE: Record<string, string> = {
   kastamonu: 'lzt',
   kutahya: 'tzl',
   samsun: 'lzt',
+  isparta: 'tzl',
+  kahramanmaras: 'lzt',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -2716,6 +2720,74 @@ export const LEVELS: LevelDef[] = [
       'Kuş gözetleme kulesi: tahtadan tahtaya çık. Tepeden ovaya uzun atlayış: koşarak zıpla, havada dash at; altta diken var.',
     ],
     map: roadMap(samsunRoad),
+  },
+  {
+    id: 'isparta',
+    city: 'isparta',
+    name: 'Isparta',
+    nickname: 'Güller Şehri',
+    plate: 32,
+    subtitle: 'Gül Bahçeleri ve Eğirdir Gölü',
+    difficulty: 'Orta',
+    note: 'Defterin bu sayfası hâlâ gül kokuyor. Kenarına bir lavanta dalı kurutulmuş. Gezgin şöyle yazmış: “Göl her saat başka renge döner; acele eden yalnız birini görür. Buzda koşma, duvar seni taşır.”',
+    npcs: [
+      { name: 'Gülcü Muzaffer Usta', look: 'usta', text: 'Tonlarca gül yaprağından bir avuç yağ çıkar, evladım! Üç gül reçeli var: biri bahçe duvarında, biri mor tepede, biri Davraz’ın zirvesinde.' },
+      { name: 'Lavantacı Necla Teyze', look: 'teyze', text: 'Kuyucak yazın mora keser, arılar sarhoş olur. Tahtadan tepeye çık; vadideki yaya bas, seni ikinci tepeye uçurur.' },
+      { name: 'Balıkçı Yakup', look: 'genc', text: 'Eğirdir’in suyu gün boyu renk değiştirir. Adaya çıkmadan kıyının altına bir dal; göl bazen bir şey saklar.' },
+      { name: 'Kayakçı Şengül', look: 'genc', text: 'Kışın bütün Isparta Davraz’a kayağa gelir. Buzda acele etme; kulübeye bacadan sekerek çıkılır, meydan kapısı orada.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Gül dikensiz olmaz.', 'Göl seni yuttu, biraz serinledin.', 'Buzda koşan kayar, demiştim.', 'Lavanta kokusu başını döndürdü galiba.'],
+    item: 'Gül Reçeli',
+    intro: 'Güllerin şehri Isparta: Güneykent’in gül bahçeleri, Kuyucak’ın mor lavanta tepeleri, Eğirdir Gölü ve Yeşilada, buz tutmuş Davraz. Gül küfelerini it, gölde yüz, buzlu basamaklarda dikkatli ol, kar bacasında duvardan duvara sek.',
+    facts: [
+      { title: 'Gül Yağı', text: 'Türkiye’nin gül yağının büyük bölümü Isparta’da üretilir. Tek bir kilo yağ için tonlarca gül yaprağı damıtılır; güller gün doğarken, kokusu en güçlüyken toplanır.' },
+      { title: 'Kuyucak Lavantası', text: 'Keçiborlu’nun Kuyucak köyü her yaz lavantayla mora bürünür. Tarlaları görmeye her yıl binlerce gezgin gelir.' },
+      { title: 'Davraz', text: 'Isparta’nın hemen yanındaki Davraz Dağı kışın kayak merkezidir; zirvesinden bakınca Eğirdir Gölü ayağının altında görünür.' },
+    ],
+    secret: { title: 'Yeşilada', text: 'Eğirdir Gölü’ndeki Yeşilada karaya ince bir yolla bağlanır. Adanın eski taş evleri, gölün balıkçıları ve kerevitiyle bilinir.' },
+    hints: [
+      'Gül bahçesi: küfeyi duvara kadar it, üstüne çık, oradan duvara sıçra!',
+      'Lavanta tarlası: tahtadan tepeye çık. Vadideki yay seni öbür tepeye atar!',
+      'Eğirdir Gölü: suya gir, zıplayarak kulaç at. Kayada dinlen, adaya yüzeyden çık!',
+      'Davraz: basamaklar buz tutmuş, kayarsın. Yarığı koşarak atla, sonra kar bacasında duvardan duvara sekerek kulübeye çık!',
+      'Kar bacası: kayanın altından gir, iki duvar arasında sek. Düşersen dipte yeniden dene; kapı kulübenin yanında!',
+    ],
+    map: roadMap(ispartaRoad),
+  },
+  {
+    id: 'kahramanmaras',
+    city: 'kahramanmaras',
+    name: 'Kahramanmaraş',
+    nickname: 'Dondurmanın Şehri',
+    plate: 46,
+    subtitle: 'Dövme Dondurma ve Maraş Kalesi',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın köşesine bir parça kırmızı biber yapışmış. Gezgin yazmış: “Çarşıda her şey bir ritimle olur: çekiç iner, tokmak kalkar, taş yer değiştirir. Ritmi dinleyen yolunu bulur.”',
+    npcs: [
+      { name: 'Dondurmacı İrfan Usta', look: 'usta', text: 'Maraş dondurması salepten, keçi sütünden olur; kazanda dövülür, bıçakla kesilir! Hatıraları da sakladım: biri Taşhan’ın kapısında, biri dondurmacıların dibek taşında, biri Ahır Dağı’nda yaşlı çamın kayasında.' },
+      { name: 'Biberci Rukiye Teyze', look: 'teyze', text: 'Dondurmayı tokmakla döverler, bir sağa bir sola… Taşlar da öyle oynar. Önce hendekte dene; dibi düz, düşen kalkar.' },
+      { name: 'Bekçi Abdullah Amca', look: 'amca', text: 'Kale şehrin ortasında, yüzyıllardır bekler. Büyük burçtan inince dönüp duvarın dibine bak; karanlık bir oda bir şey saklar.' },
+      { name: 'Ormancı Ceyhun', look: 'genc', text: 'Ahır Dağı’nın çamları şehrin gölgesidir. Son halattan yaşlı çamın kayasına atla; ormanın sonunda meydan kapısı seni bekler.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Tokmak seni de dövdü.', 'Ritmi kaçırdın, dondurma eridi.', 'Kale duvarı sabır ister.', 'Halatı bırakan çamdan düşer.'],
+    item: 'Maraş Dondurması',
+    intro: 'Kahraman şehir Maraş: bakırcıların çekiçleriyle Kapalı Çarşı, dövme dondurmanın ritmiyle yer değiştiren taşlar, Maraş Kalesi’nin surları ve Ahır Dağı’nın çam ormanı. Tokmağı bekle, ritimle atla, kalede duvardan duvara sek, halata tutun.',
+    facts: [
+      { title: 'Taşhan ve Bakırcılar', text: 'Kahramanmaraş’ın tarihî çarşısında bakırcılar bugün de çekiçle çalışır. Taşhan ve Kapalı Çarşı, şehrin yüzyıllık ticaret yolunun izlerini taşır.' },
+      { title: 'Dövme Dondurma', text: 'Maraş dondurması keçi sütü, şeker ve salepten yapılır. Uzun tokmaklarla dövülerek koyulaşır; o kadar sıkıdır ki bıçakla kesilir, çatalla yenir.' },
+      { title: 'Ahır Dağı', text: 'Şehrin kuzeyinde yükselen Ahır Dağı çam ormanlarıyla kaplıdır; yazın yaylaları serin, kışın tepeleri karlıdır.' },
+    ],
+    secret: { title: 'Kahraman Unvanı', text: 'Maraş, Kurtuluş Savaşı’ndaki direnişi nedeniyle 1973’te “Kahraman” unvanını aldı ve adı Kahramanmaraş oldu.' },
+    hints: [
+      'Kapalı Çarşı’nın bakırcıları: tokmak yanıp sönünce dur, kalkınca altından geç. İki tokmağın arası güvenli!',
+      'Ritim taşları dövme dondurmanın ritmiyle yer değiştirir: biri kaybolurken öbürü gelir. Yanıp sönen taştan öbürüne atla!',
+      'İkinci çukurun dibi dikenli: dibek taşında soluklan, ritmi bekle, sonra atla!',
+      'Maraş Kalesi: asılı surun altından bacaya gir, iki duvar arasında sekerek burca çık. Hendeği atla!',
+      'Ahır Dağı: havadayken halata değ, tutun; ↑↓ ile tırman, zıplayınca bırakırsın. Halattan halata atla!',
+    ],
+    map: roadMap(kahramanmarasRoad),
   },
 ]
 

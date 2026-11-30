@@ -2948,6 +2948,139 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     }
     c.restore()
   },
+  // Gül reçeli kavanozu: camın ardında koyu pembe reçel ve yüzen gül yaprakları; ağzı beyaz-pembe kareli bez kapakla
+  // örtülü, boynunda kurdele fiyonk
+  isparta: (c) => {
+    // cam gövde: yuvarlak omuzlu, düz dipli
+    shape(
+      c,
+      () => {
+        c.moveTo(-4.4, -3.8)
+        c.quadraticCurveTo(-6.4, -3.4, -6.4, -0.6)
+        c.lineTo(-6.4, 5.2)
+        c.quadraticCurveTo(-6.4, 7, -4.6, 7)
+        c.lineTo(4.6, 7)
+        c.quadraticCurveTo(6.4, 7, 6.4, 5.2)
+        c.lineTo(6.4, -0.6)
+        c.quadraticCurveTo(6.4, -3.4, 4.4, -3.8)
+        c.closePath()
+      },
+      '#e0e8ec',
+      '#a8b4c4',
+    )
+    if (!halo) {
+      // reçel: camın içinde, üst yüzü açık parlak
+      blob(c, () => {
+        c.moveTo(-5.6, -1.2)
+        c.lineTo(-5.6, 5)
+        c.quadraticCurveTo(-5.6, 6.2, -4.4, 6.2)
+        c.lineTo(4.4, 6.2)
+        c.quadraticCurveTo(5.6, 6.2, 5.6, 5)
+        c.lineTo(5.6, -1.2)
+        c.quadraticCurveTo(0, -0.4, -5.6, -1.2)
+      }, '#d43c66', shade('#8e1c3e'))
+      dab(c, 0, -0.9, 5.2, 0.6, '#f07a98')
+      // yüzen gül yaprakları
+      for (const [x, y, r] of [[-2.6, 2, 0.5], [1.8, 3.8, -0.4], [3, 0.8, 0.9], [-1, 4.8, 0.2]] as const) dab(c, x, y, 1.1, 0.6, '#f49ab2', r)
+    }
+    // bez kapak: ağzın üstünde kabarık, kenarları dalgalı sarkar
+    shape(
+      c,
+      () => {
+        c.moveTo(-6.2, -2.6)
+        c.quadraticCurveTo(-6.6, -7, 0, -7.4)
+        c.quadraticCurveTo(6.6, -7, 6.2, -2.6)
+        c.quadraticCurveTo(5, -1.6, 4, -2.6)
+        c.quadraticCurveTo(3, -1.4, 1.6, -2.4)
+        c.quadraticCurveTo(0, -1.2, -1.6, -2.4)
+        c.quadraticCurveTo(-3, -1.4, -4, -2.6)
+        c.quadraticCurveTo(-5, -1.6, -6.2, -2.6)
+        c.closePath()
+      },
+      '#fbf2ea',
+      '#d4c0c4',
+    )
+    if (!halo) {
+      // pembe kareler
+      for (let k = -2; k <= 2; k++) {
+        line(c, [k * 2.4, -7.1 + Math.abs(k) * 0.2, k * 2.6, -2.4], 0.6, 'rgba(232,112,142,0.7)', false)
+      }
+      line(c, [-6, -4.8, 6, -4.8], 0.6, 'rgba(232,112,142,0.7)', false)
+      dab(c, -2.6, -6.2, 2, 0.6, 'rgba(255,255,255,0.8)', -0.15)
+    }
+    // kurdele: boyunu saran pembe bant ve sağda fiyonk
+    line(c, [-5.8, -3.2, 0, -2.6, 5.8, -3.2], 1, '#e05a7c')
+    shape(c, () => {
+      c.moveTo(4.2, -3)
+      c.quadraticCurveTo(7.6, -5.6, 8, -2.6)
+      c.quadraticCurveTo(7.4, -0.6, 4.2, -3)
+    }, '#e8708e', '#b03c5e')
+    shape(c, () => {
+      c.moveTo(4.2, -3)
+      c.quadraticCurveTo(5.2, 0.4, 7.2, 1.2)
+      c.quadraticCurveTo(5.2, 1.6, 4.2, -3)
+    }, '#e8708e', '#b03c5e')
+    if (!halo) {
+      dab(c, 4.3, -3, 0.8, 0.8, '#c84a6c')
+      // cam parıltısı: sol yanda uzun ışık
+      dab(c, -4.6, 2, 0.6, 2.8, 'rgba(255,255,255,0.75)')
+      dab(c, 4.8, 4.6, 0.35, 1.2, 'rgba(255,255,255,0.45)')
+    }
+  },
+  // Maraş dondurması: gofret külahta beyaz salepli dövme dondurma; tepesinden yana doğru sakız gibi uzayan bir kol,
+  // üstünde Antep fıstığı kırıkları
+  kahramanmaras: (c) => {
+    // külah: aşağı sivrilen gofret, kafes deseni
+    poly(c, [-4.4, -0.6, 4.4, -0.6, 0.4, 8, -0.4, 8], '#d8a05a', '#9a6a32')
+    if (!halo) {
+      for (const k of [-2.4, 0, 2.4]) {
+        line(c, [-4 + k + 2, -0.4, k * 0.2 + 1.6, 5.6], 0.4, '#a8763c', false)
+        line(c, [4 - k - 2, -0.4, -k * 0.2 - 1.6, 5.6], 0.4, '#a8763c', false)
+      }
+      dab(c, -2.4, 1.4, 0.6, 1.4, 'rgba(255,230,180,0.6)', 0.3)
+    }
+    // uzayan sakız kolu: dondurmadan sağ yukarı çekilmiş, ucu topuz
+    shape(
+      c,
+      () => {
+        c.moveTo(1.6, -4.8)
+        c.bezierCurveTo(4, -6.4, 5.2, -8.2, 6.6, -9.6)
+        c.quadraticCurveTo(8.6, -10.4, 8.4, -8.2)
+        c.bezierCurveTo(7, -6.6, 5.6, -4.4, 3.6, -2.6)
+        c.closePath()
+      },
+      '#fbf6ea',
+      '#d6c6b0',
+    )
+    // dondurma topu: kabarık, kenarı külahın ağzından taşar
+    shape(
+      c,
+      () => {
+        c.moveTo(-5.4, -0.4)
+        c.quadraticCurveTo(-6.6, -3, -4.4, -4.6)
+        c.quadraticCurveTo(-3.6, -7.6, -0.4, -7.2)
+        c.quadraticCurveTo(3, -7.6, 4, -4.8)
+        c.quadraticCurveTo(6.6, -3, 5.4, -0.4)
+        c.quadraticCurveTo(4.4, 0.6, 3, -0.2)
+        c.quadraticCurveTo(1.6, 0.8, 0, -0.2)
+        c.quadraticCurveTo(-1.6, 0.8, -3, -0.2)
+        c.quadraticCurveTo(-4.4, 0.6, -5.4, -0.4)
+        c.closePath()
+      },
+      '#fbf6ea',
+      '#d6c6b0',
+    )
+    if (!halo) {
+      // dövülmüş dondurmanın lifli izleri ve ışık
+      line(c, [-3.6, -3.4, -1, -4.6, 1.8, -4], 0.35, '#ddd4cc', false)
+      line(c, [-2.4, -1.6, 0.4, -2.4, 3.2, -1.8], 0.35, '#ddd4cc', false)
+      line(c, [3.2, -4.2, 5.4, -6.6, 7.2, -8.6], 0.3, '#ddd4cc', false)
+      dab(c, -2.4, -5.4, 1.6, 0.8, 'rgba(255,255,255,0.95)', -0.3)
+      // Antep fıstığı kırıkları
+      for (const [x, y, r] of [[-1.6, -6.4, 0.4], [1, -6.6, -0.6], [2.6, -5.4, 0.9], [-3.8, -4, 0.2], [0, -5.2, 1.2], [7.4, -9.4, 0.5]] as const) dab(c, x, y, 0.7, 0.42, '#7aa84a', r)
+      dab(c, 1, -6.8, 0.3, 0.2, '#b8d888')
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

@@ -37,7 +37,7 @@ interface Particle {
  * tx, ty hedef tuval pikseli)
  */
 interface Fx {
-  kind: 'puff' | 'ring' | 'ripple' | 'print' | 'glint'
+  kind: 'puff' | 'ring' | 'ripple' | 'print' | 'glint' | 'streak'
   x: number
   y: number
   at: number
@@ -61,9 +61,9 @@ const SWIM_COLORS = ['#5cc4cf', '#3fa9b8', '#a8eef2']
 /** zehirli su (kükürtlü çukur): asit yeşili, koyu dip, açık köpük; öldüren mavi su ve yüzülen turkuazla karışmasın */
 const POISON_COLORS = ['#a6e04a', '#4c8a2e', '#eaff9e']
 
-const GHOST_GAP = 9
-const GHOST_LIFE = 0.22
-const GHOST_MAX = 4
+const GHOST_GAP = 7
+const GHOST_LIFE = 0.26
+const GHOST_MAX = 5
 /** dash'in hız çizgileri: çizgiler arası dünya pikseli (mesafeye göre bırakılır: her Hz'de aynı yoğunluk) */
 const STREAK_GAP = 5
 
@@ -420,6 +420,11 @@ export class Renderer {
         }
         if (p.grounded || dy === 0)
           for (let i = 0; i < 5; i++) this.particles.push({ x: cx - dx * 4, y: p.y + p.h - 1, vx: -dx * (30 + i * 14), vy: -12 - i * 7, life: 0.32, max: 0.32, color: 'rgba(230,220,200,0.75)', size: i % 2 ? 1 : 2, grav: 90 })
+        // hava halkası: kalkış noktasında beyaz ve atkı renginde iki halka genişler (30 Kasım 2026: dash sönük duruyordu)
+        this.addFx({ kind: 'ring', x: cx - dx * 3, y: cy - dy * 3, life: 0.32, dir: 0, size: 11, color: '255,248,232' })
+        this.addFx({ kind: 'ring', x: cx - dx * 3, y: cy - dy * 3, life: 0.26, dir: 0, size: 7, color: rgbOf(tint) }, 0.04)
+        // yerdeyse dash yönünün tersine savrulan toz bulutu
+        if (p.grounded) this.addFx({ kind: 'puff', x: cx - dx * 5, y: p.y + p.h, life: 0.42, dir: dx < 0 ? 1 : -1, size: 3.2, color: this.dustTone() })
         this.streakAt = null
         break
       }
@@ -500,6 +505,12 @@ export class Renderer {
         this.flash = 0.08
         this.burst(e.x, e.y, 20, '#ffd36a', 110, 2)
         this.pop(e.x, e.y - 10, e.hp === 1 ? (this.lang === 'en' ? 'One more!' : 'Bir tane daha!') : this.lang === 'en' ? 'Got it!' : 'Tam isabet!', '#ffd36a', true)
+        break
+      case 'bossRage':
+        // öfke anı: kırmızı kıvılcım, uzun sarsıntı, üstte "Öfkelendi!" (hamleleri arası kısalacak; boss bu sırada zararsız)
+        this.shake = Math.max(this.shake, 5)
+        this.burst(e.x, e.y + 6, 18, '#ff5a3c', 90, 2)
+        this.pop(e.x, e.y - 22, this.lang === 'en' ? 'It’s furious!' : 'Öfkelendi!', '#ff6a4a', true)
         break
       case 'bossDown':
         this.shake = 6
@@ -743,6 +754,17 @@ export class Renderer {
         c.lineWidth = sc * (0.4 + 1.4 * (1 - k))
         c.beginPath()
         c.arc(X(q.x), Y(q.y), r * sc, 0, Math.PI * 2)
+        c.stroke()
+      } else if (q.kind === 'streak') {
+        // dash hız çizgisi: doğduğu yerde kalır, kuyruğu dash yönünün tersine uzar, inceler ve solar (tx, ty: birim yön)
+        const len = q.size * (0.55 + 0.45 * ease)
+        const a = Math.pow(1 - k, 1.2)
+        c.strokeStyle = `rgba(${q.color},${(0.85 * a).toFixed(3)})`
+        c.lineWidth = sc * q.dir * (1 - 0.6 * k)
+        c.lineCap = 'round'
+        c.beginPath()
+        c.moveTo(X(q.x), Y(q.y))
+        c.lineTo(X(q.x - q.tx * len), Y(q.y - q.ty * len))
         c.stroke()
       } else {
         // su halkası: yüzeyde yassı elips, genişleyip solar
@@ -1952,6 +1974,66 @@ export class Renderer {
         for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4f0e6' : '#2a8a8a')
         break
       }
+      case 'isparta': {
+        // gülcü: tezgâhta pembe reçel kavanozları (bez kapaklı), rafta altın gül yağı şişeleri, önde gül dolu sepet; pembe tente
+        rect(b, x - 4, bot - 8, 26, 8, '#7a5236')
+        rect(b, x - 4, bot - 8, 26, 1, '#9a7050')
+        for (let i = 0; i < 4; i++) rect(b, x - 2 + i * 6, bot - 4, 4, 1, '#e8708e')
+        for (const dx of [-2, 4, 10]) {
+          rect(b, x + dx, bot - 13, 5, 5, '#d43c66')
+          rect(b, x + dx, bot - 13, 1, 5, '#f07a98')
+          rect(b, x + dx - 1, bot - 15, 7, 2, '#fbf2ea')
+          rect(b, x + dx + 1, bot - 15, 1, 2, '#e8708e')
+          rect(b, x + dx + 4, bot - 15, 1, 2, '#e8708e')
+        }
+        // raf: ince boyunlu gül yağı şişeleri
+        rect(b, x - 4, bot - 21, 26, 1, '#6a4a30')
+        for (const dx of [-2, 3, 8, 13, 18]) {
+          rect(b, x + dx, bot - 26, 3, 5, '#f2c060')
+          rect(b, x + dx, bot - 26, 1, 5, '#ffe6a0')
+          rect(b, x + dx + 1, bot - 28, 1, 2, '#e8dcc8')
+          rect(b, x + dx + 1, bot - 29, 1, 1, '#d8607e')
+        }
+        // gül sepeti
+        rect(b, x + 16, bot - 13, 7, 5, '#b88a4e')
+        rect(b, x + 16, bot - 13, 7, 1, '#d8aa66')
+        for (let i = 0; i < 4; i++) rect(b, x + 16 + i * 2, bot - 15 + (i % 2), 2, 2, i % 2 ? '#f6a6ba' : '#e8708e')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#fbf2ea' : '#e8708e')
+        break
+      }
+      case 'kahramanmaras': {
+        // dondurmacı: bakır kazanlı tezgâh, kazandan uzayan dövme dondurma ve uzun tokmak; yanda külah yığını; kırmızı tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4632')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a644a')
+        // bakır kazan: yuvarlak gövde, perçinli ağız
+        rect(b, x + 3, bot - 15, 13, 7, '#c8763a')
+        disc(b, x + 9, bot - 10, 6, '#c8763a')
+        rect(b, x + 3, bot - 15, 2, 6, '#f2b070')
+        rect(b, x + 14, bot - 15, 2, 6, '#94502c')
+        rect(b, x + 2, bot - 16, 15, 2, '#94502c')
+        for (let i = 0; i < 4; i++) rect(b, x + 4 + i * 3, bot - 16, 1, 1, '#f2b070')
+        // kazandan çekilen beyaz dondurma ve tokmak (yavaşça kalkıp iner)
+        const up = Math.round((Math.sin(this.t * 2.4) * 0.5 + 0.5) * 4)
+        rect(b, x + 8, bot - 19 - up, 4, 4 + up, '#fbf6ea')
+        rect(b, x + 8, bot - 19 - up, 1, 4 + up, '#ffffff')
+        rect(b, x + 7, bot - 30 - up, 2, 13, '#8a6444')
+        rect(b, x + 7, bot - 30 - up, 1, 13, '#a88058')
+        rect(b, x + 6, bot - 21 - up, 4, 3, '#6a4a30')
+        // külah yığını
+        for (let i = 0; i < 3; i++) {
+          rect(b, x - 2, bot - 11 - i * 2, 4, 2, i % 2 ? '#c88a48' : '#d8a05a')
+        }
+        rect(b, x - 1, bot - 9, 2, 1, '#9a6a32')
+        rect(b, x + 18, bot - 12, 3, 4, '#d8a05a')
+        rect(b, x + 18, bot - 14, 3, 2, '#fbf6ea')
+        rect(b, x + 19, bot - 15, 1, 1, '#7aa84a')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4f0e6' : '#c8382a')
+        break
+      }
       case 'elazig': {
         // orcikçi: askıda sallanan kayısı rengi orcik dizileri, tezgâhta kayısı kasaları ve kuru kayısı
         rect(b, x - 4, bot - 8, 26, 8, '#6e4c34')
@@ -2895,6 +2977,48 @@ export class Renderer {
         rect(b, x + 1, bot - 10, 2, 1, '#5e8a4a')
         rect(b, x + 15, bot - 10, 2, 1, '#5e8a4a')
         for (let i = 0; i < 6; i++) rect(b, x + 11 + Math.round(Math.sin(i * 0.9) * 1.5), bot - 25 + i * 3, 2, 3, i % 2 ? '#c8a86a' : '#a8884a')
+        break
+      }
+      case 'isparta': {
+        // gül sepeti: hasır örgü sepet, ağzına dek taze gül; yanında dökülmüş yapraklar
+        rect(b, x, bot - 2, 18, 2, '#8a7a5e')
+        rect(b, x + 2, bot - 12, 14, 10, '#b88a4e')
+        for (let i = 0; i < 14; i += 2) rect(b, x + 2 + i, bot - 12, 1, 10, '#946a38')
+        for (let y = bot - 10; y < bot - 2; y += 3) rect(b, x + 2, y, 14, 1, '#d8aa66')
+        rect(b, x + 2, bot - 12, 2, 10, '#d8aa66')
+        rect(b, x + 1, bot - 13, 16, 1, '#7a5430')
+        // kulp
+        for (let i = 0; i <= 12; i++) {
+          const ang = (i / 12) * Math.PI
+          rect(b, x + 9 - Math.round(Math.cos(ang) * 7), bot - 13 - Math.round(Math.sin(ang) * 9), 1, 1, i % 2 ? '#946a38' : '#b88a4e')
+        }
+        for (const [dx, dy, col] of [[2, -15, '#e8708e'], [5, -16, '#f6a6ba'], [8, -15, '#d8607e'], [11, -16, '#e8708e'], [14, -15, '#f6a6ba'], [4, -14, '#3e6a3e'], [12, -14, '#3e6a3e']] as const) {
+          rect(b, x + dx, bot + dy, 3, 2, col)
+          rect(b, x + dx, bot + dy, 1, 1, 'rgba(255,230,236,0.7)')
+        }
+        for (const dx of [-2, 19, 21]) rect(b, x + dx, bot - 3, 2, 1, '#f49ab2')
+        break
+      }
+      case 'kahramanmaras': {
+        // kırmızı biber dizisi: duvara çakılı çivide sallanan, ipe dizilmiş kuru biberler; altında bakır cezve
+        rect(b, x + 8, bot - 30, 2, 2, '#5a4434')
+        const sw = Math.round(Math.sin(this.t * 1.2) * 1)
+        for (let i = 0; i < 9; i++) {
+          const yy = bot - 28 + i * 3
+          const xx = x + 8 + Math.round((i / 9) * sw)
+          rect(b, xx - 1, yy, 2, 3, i % 3 === 1 ? '#a82a20' : '#c8382a')
+          rect(b, xx + 1, yy + 1, 2, 2, i % 2 ? '#c8382a' : '#d84a34')
+          rect(b, xx - 2, yy + 1, 1, 2, '#9a2a1e')
+          rect(b, xx - 1, yy, 1, 1, '#e86a50')
+        }
+        rect(b, x + 9 + sw, bot - 2, 1, 1, '#3e6a2e')
+        // bakır cezve: koni gövde, uzun sap
+        rect(b, x + 13, bot - 6, 6, 6, '#c8763a')
+        rect(b, x + 12, bot - 2, 8, 2, '#c8763a')
+        rect(b, x + 13, bot - 6, 1, 6, '#f2b070')
+        rect(b, x + 18, bot - 6, 2, 6, '#94502c')
+        rect(b, x + 12, bot - 7, 8, 1, '#94502c')
+        rect(b, x + 20, bot - 6, 6, 1, '#6a4a30')
         break
       }
       case 'elazig': {
@@ -5513,8 +5637,11 @@ export class Renderer {
       // dash izi: karakterin tam kopyası değil, atkı renginde yarı saydam siluet (oyunlardaki gibi; tam kopyalar art arda
       // titreşen çift görüntü gibi duruyordu). Bir kez, iz doğarken boyanır
       g.globalCompositeOperation = 'source-atop'
-      g.fillStyle = hexA(this.scarf?.color ?? LOOKS[this.character.id].scarf, 0.72)
+      // atkı renginin açığı: koyu atkıda da iz ışıklı okunur
+      g.fillStyle = mixHex(this.scarf?.color ?? LOOKS[this.character.id].scarf, '#fff6e0', 0.3)
+      g.globalAlpha = 0.8
       g.fillRect(0, 0, W, H)
+      g.globalAlpha = 1
       g.globalCompositeOperation = 'source-over'
     }
     return oy
@@ -5993,7 +6120,7 @@ export class Renderer {
       if (Math.hypot(p.x - g.x, p.y - g.y) < GHOST_GAP * 0.6) continue
       // iz eskidikçe hem solar hem incelir: hız hissi kuyruğa doğru sivrilir
       const k = g.life / GHOST_LIFE
-      this.heroes.push({ look, pose: g.pose, x: g.x + p.w / 2, y: g.y + p.h, flip: g.flip, alpha: 0.38 * k * k, ghost: false, moving: true, sx: 0.9 + 0.2 * k, sy: 0.82 + 0.14 * k, acc: this.accessory, rot: g.rot, pivot: DASH_PIVOT, flow: 1.4, snap: g })
+      this.heroes.push({ look, pose: g.pose, x: g.x + p.w / 2, y: g.y + p.h, flip: g.flip, alpha: 0.55 * Math.pow(k, 1.3), ghost: false, moving: true, sx: 0.9 + 0.2 * k, sy: 0.82 + 0.14 * k, acc: this.accessory, rot: g.rot, pivot: DASH_PIVOT, flow: 1.4, snap: g })
     }
     // hız çizgileri: dash boyunca gövdenin arkasında kısa, parlak çizgiler (mesafeye göre; kare hızından bağımsız)
     if (p.dashTime > 0 && !p.dead) {
@@ -6004,7 +6131,9 @@ export class Renderer {
         // çizgi gövde boyunca üç şeritte sırayla çıkar (rastgele değil: her koşuda aynı desen)
         const off = (n % 3) - 1
         const tint = this.scarf?.color ?? LOOKS[this.character.id].scarf
-        this.particles.push({ x: p.x + p.w / 2 - dx * 6 - dy * off * 5, y: p.y + p.h / 2 - dy * 6 + dx * off * 6, vx: -dx * 60, vy: -dy * 60, life: 0.16, max: 0.16, color: n % 2 ? '#fff6e0' : tint, size: n % 3 === 0 ? 2 : 1, grav: 0 })
+        // ekran çözünürlüğünde ince, sivrilen çizgi (eskiden 1-2 px'lik parçacıktı, neredeyse görünmüyordu)
+        const m = Math.hypot(dx, dy) || 1
+        this.addFx({ kind: 'streak', x: p.x + p.w / 2 - dx * 5 - dy * off * 5, y: p.y + p.h / 2 - dy * 5 + dx * off * 5, life: 0.22, dir: n % 3 === 0 ? 1.6 : 1.05, size: 16 + (n % 3) * 5, color: n % 2 ? '255,246,224' : rgbOf(tint), tx: dx / m, ty: dy / m })
         this.streakAt = [p.x, p.y]
       }
     } else if (this.streakAt) {
@@ -6667,7 +6796,15 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   adiyaman: 'KASTAMONU',
   kastamonu: 'KÜTAHYA',
   kutahya: 'SAMSUN',
-  samsun: null,
+  samsun: 'ISPARTA',
+  isparta: 'KAHRAMANMARAŞ',
+  kahramanmaras: null,
+}
+
+/** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
+function rgbOf(hex: string) {
+  const n = parseInt(hex.slice(1), 16)
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`
 }
 
 function hexA(hex: string, a: number) {

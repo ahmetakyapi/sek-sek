@@ -39,6 +39,9 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   hamlenin başında seçilir; oyuncu o yana geçerse en çok iki kez döner, sonra olduğu yerden atar, en geç 4,5 sn'de atar
   (eskiden köşe her karede seçiliyor, ortada gidip gelen oyuncuda boss hiç atmıyordu). Boss hiçbir hamlede oyuncunun
   üstüne yürüyerek çekilmez.
+  **Öfke anı** (30 Kasım 2026): kademe 2-3'te boss öfkeye girdiği vuruşta `bossRage` olayı: "Öfkelendi!" yazısı, kırmızı kıvılcım,
+  sarsıntı, pes uğultu. Yalnız işarettir, süreleri değiştirmez (0,7 sn ek bekleme denendi, botların dövüş akışını bozdu).
+  Toslamadan önce boss'un geri çekilip yer açması da denendi, kademe 3 toslamada botların ölümünü artırdığı için kaldırıldı.
   **İki boss'lu arena** (Çifte Boss Rush, Co-op Boss Kapışması; 30 Kasım 2026): biri işaret verip saldırırken öbürü yeni hamleye
   başlamaz, en çok 1,5 sn sırasını bekler (`updateBoss` `rival`, `BOSS.turnWait`); bekleyen olduğu durumda kalır, yorgunsa
   basılır.

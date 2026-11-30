@@ -1597,6 +1597,60 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     quips: ['The harbour water swallowed you.', 'The mussel rocks were sharp.', 'You let go of the cable car too early.', 'The Bafra pide can wait, do not rush.'],
   },
+  isparta: {
+    subtitle: 'Rose Gardens and Lake Eğirdir',
+    item: 'Rose Jam',
+    nickname: 'City of Roses',
+    intro: 'Isparta, the city of roses: the rose gardens of Güneykent, the purple lavender hills of Kuyucak, Lake Eğirdir and Green Island, icy Davraz. Push the rose baskets, swim the lake, mind the icy steps, bounce up the snow chimney.',
+    note: 'This page of the notebook still smells of roses. A sprig of lavender is pressed in the margin. The Wanderer wrote: “The lake changes colour every hour; the hurried see only one. Do not run on the ice, the wall will carry you.”',
+    facts: [
+      { title: 'Rose Oil', text: 'Most of Turkey’s rose oil is made in Isparta. A single kilo of oil takes tons of distilled rose petals; the roses are picked at dawn, when their scent is strongest.' },
+      { title: 'Kuyucak Lavender', text: 'The village of Kuyucak in Keçiborlu turns purple with lavender every summer. Thousands of travellers come each year to see the fields.' },
+      { title: 'Davraz', text: 'Mount Davraz, right next to Isparta, is a ski resort in winter; from its summit Lake Eğirdir lies at your feet.' },
+    ],
+    secret: { title: 'Green Island', text: 'Green Island on Lake Eğirdir is joined to the shore by a narrow road. The island is known for its old stone houses, its fishermen and its crayfish.' },
+    hints: [
+      'Rose garden: push the basket to the wall, climb on it, then jump onto the wall!',
+      'Lavender field: climb the plank to the hill. The spring in the valley throws you to the other hill!',
+      'Lake Eğirdir: get in the water and jump to swim. Rest on the rock, climb onto the island from the surface!',
+      'Davraz: the steps are icy and you will slide. Run and jump the crevice, then bounce wall to wall up the snow chimney to the hut!',
+      'Snow chimney: go in under the rock and bounce between the two walls. If you fall, try again from the bottom; the gate is by the hut!',
+    ],
+    npcs: [
+      { name: 'Muzaffer Usta the Rose Grower', text: 'Tons of rose petals give a handful of oil, my child! There are three jars of rose jam: one on the garden wall, one on the purple hill, one on the summit of Davraz.' },
+      { name: 'Auntie Necla of the Lavender', text: 'Kuyucak turns purple in summer and the bees get tipsy. Climb the plank to the hill; step on the spring in the valley and it will fly you to the second hill.' },
+      { name: 'Yakup the Fisherman', text: 'The water of Eğirdir changes colour all day. Before you climb onto the island, dive under the shore; sometimes the lake hides something.' },
+      { name: 'Şengül the Skier', text: 'In winter all of Isparta comes to Davraz to ski. Take it slow on the ice; you reach the hut by bouncing up the chimney, and the square gate is there.' },
+    ],
+    quips: ['No rose without a thorn.', 'The lake swallowed you, at least you cooled off.', 'I told you, run on ice and you slide.', 'The lavender went to your head, I think.'],
+  },
+  kahramanmaras: {
+    subtitle: 'Pounded Ice Cream and Maraş Castle',
+    item: 'Maraş Ice Cream',
+    nickname: 'City of Ice Cream',
+    intro: 'Maraş, the heroic city: the Covered Bazaar with its coppersmiths’ hammers, stones that swap places to the rhythm of pounded ice cream, the walls of Maraş Castle and the pine forest of Ahır Mountain. Wait for the hammer, jump with the rhythm, bounce wall to wall in the castle, grab the ropes.',
+    note: 'A scrap of red pepper is stuck to the corner of this page. The Wanderer wrote: “In the bazaar everything has a rhythm: the hammer falls, the paddle rises, the stones swap. Whoever listens to the rhythm finds the way.”',
+    facts: [
+      { title: 'Taşhan and the Coppersmiths', text: 'In the old bazaar of Kahramanmaraş, coppersmiths still work with hammers today. Taşhan and the Covered Bazaar carry the traces of the city’s centuries-old trade.' },
+      { title: 'Pounded Ice Cream', text: 'Maraş ice cream is made from goat’s milk, sugar and salep. It thickens as it is beaten with long paddles; it is so firm that it is cut with a knife and eaten with a fork.' },
+      { title: 'Ahır Mountain', text: 'Rising north of the city, Ahır Mountain is covered in pine forest; its pastures are cool in summer and its peaks snowy in winter.' },
+    ],
+    secret: { title: 'The Title of Hero', text: 'For its resistance in the War of Independence, Maraş received the title “Kahraman” (heroic) in 1973 and became Kahramanmaraş.' },
+    hints: [
+      'The coppersmiths of the Covered Bazaar: when the hammer flashes, stop; when it rises, pass under it. Between two hammers you are safe!',
+      'The rhythm stones swap to the beat of pounded ice cream: one vanishes as the other appears. Jump from the flashing stone to the next!',
+      'The second pit has spikes at the bottom: catch your breath on the mortar stone, wait for the beat, then jump!',
+      'Maraş Castle: slip into the chimney under the hanging wall and bounce between the two walls up to the tower. Jump the moat!',
+      'Ahır Mountain: touch a rope in the air to grab it; climb with ↑↓, jump to let go. Jump from rope to rope!',
+    ],
+    npcs: [
+      { name: 'İrfan Usta the Ice Cream Maker', text: 'Maraş ice cream is made of salep and goat’s milk; it is beaten in the vat and cut with a knife! I hid the keepsakes too: one at the gate of Taşhan, one on the ice cream makers’ mortar stone, one on the old pine’s rock on Ahır Mountain.' },
+      { name: 'Auntie Rukiye the Pepper Seller', text: 'They beat the ice cream with a paddle, once to the right, once to the left… The stones dance the same way. Try the ditch first; its floor is flat, whoever falls gets up.' },
+      { name: 'Uncle Abdullah the Watchman', text: 'The castle has stood in the middle of the city for centuries. When you come down from the big tower, turn and look at the foot of the wall; a dark room hides something.' },
+      { name: 'Ceyhun the Forester', text: 'The pines of Ahır Mountain are the city’s shade. From the last rope, jump to the old pine’s rock; at the end of the forest the square gate is waiting for you.' },
+    ],
+    quips: ['The hammer pounded you too.', 'You missed the beat and the ice cream melted.', 'Castle walls take patience.', 'Let go of the rope and you fall from the pine.'],
+  },
 }
 
 export const STORY_EN: { title: string; text: string }[] = [

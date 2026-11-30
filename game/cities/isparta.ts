@@ -1,0 +1,126 @@
+import type { CityRoad } from './types'
+
+/**
+ * Isparta ana yolu, dört parça (Orta: bir dash yeter; şehrin şeyi gül, göl ve kar).
+ *  1. Gül bahçeleri (Güneykent): gülcü esnafın tezgâhı başta. Bir ve iki karoluk bahçe sekileri; ardında, sekiyle
+ *     bahçe duvarı arasındaki küçük avluda bir gül küfesi (p). Küfeyi duvara it, üstüne çık, duvara sıçra: ilk hatıra
+ *     duvarın tepesinde. Duvarın ardında bir düşman, yolun sonunda iki karoluk dikenli ark.
+ *  2. Kuyucak lavanta tarlaları: iki karoluk tümsekten tek yönlü tahtaya (=), tahtadan birinci mor tepeye. Vadide bir
+ *     düşman; vadinin dibindeki yay (S) ikinci tepeye fırlatır, ikinci hatıra onun tepesinde. İnişte iki karoluk ark.
+ *  3. Eğirdir Gölü ve Yeşilada: kıyıdan derin suya (W), ortadaki kayadan adaya yüzülür. Adanın sol kıyısının altında
+ *     suyun içinde bir cep: kıyıdan aşağı dal, cebin dibindeki pulu al, yüzeye çık (iki karo derin, nefesten çok kısa).
+ *     Adanın öbür yanında ikinci kol, ortasında bir kaya; karşı kıyı Davraz'ın eteği.
+ *  4. Davraz Dağı: üç buzlu basamak (her basamağın yüzü buz; kayan oyuncuyu bir sonraki basamağın yüzü durdurur),
+ *     dördüncüsü karlı kaya düzlüğü. Üç karoluk yarık (dibi diken): koşarak zıpla ya da havada dash at. Karşı düzlükte
+ *     zirve kayası, üstünde üçüncü hatıra. Basamak basamak inilir. Dağ kulübesinin kayalığına kar bacasından çıkılır:
+ *     havada asılı kar kayasının altından girilir, kaya ile kayalık arasında (3 karo) duvardan duvara sekilir (zorunlu
+ *     tek duvar sekmesi; dibi düz zemin, düşen yeniden dener). Meydan kapısı kayalığın üstünde.
+ */
+export const road: CityRoad = {
+  chunks: [
+    [
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                                                ',
+      '                                  C                             ',
+      '                              ########                          ',
+      '                ###           ###########                       ',
+      ' P  ?  n s   ######    p      ###########      e                ',
+      '######################################################^^########',
+      '################################################################',
+      '################################################################',
+      '################################################################',
+    ],
+    [
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                                                                    ',
+      '                       ########                                     ',
+      '                       ########                                     ',
+      '                  ===  ########               C                     ',
+      '                       ########            ##########               ',
+      '           #####       ########            ##########               ',
+      ' F  ?  n   #####       ########     e     S##########               ',
+      '##########################################################^^########',
+      '####################################################################',
+      '####################################################################',
+      '####################################################################',
+    ],
+    [
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      ' F  ?  n           ##                 k          ##                     ',
+      '#############WWWWWW##WWWWWW################WWWWWW##WWWWWW###############',
+      '#############WWWWWW##WWWWWWWWW#############WWWWWW##WWWWWW###############',
+      '#############WWWWWW##WWWWWWW$W#############WWWWWW##WWWWWW###############',
+      '########################################################################',
+    ],
+    [
+      '                                                                            ',
+      '                                                                            ',
+      '                                                                            ',
+      '                                                                            ',
+      '                                                                            ',
+      '                                                                            ',
+      '                                                                            ',
+      '                                                                            ',
+      '                                                                            ',
+      '                                               C                            ',
+      '                                              ###                           ',
+      '                                              ###                       E   ',
+      '                              ########   ##########           ##   #########',
+      '                              ########   ##########           ##   #########',
+      '                        IIIIII########   #############        ##   #########',
+      '                        ##############   #############        ##   #########',
+      '                  IIIIII##############   ################     ##   #########',
+      '                  ####################   ################     ##   #########',
+      '            IIIIII####################   ###################       #########',
+      ' F  ?  n    ##########################   ###################?      #########',
+      '######################################^^^###################################',
+      '############################################################################',
+      '############################################################################',
+      '############################################################################',
+    ],
+  ],
+}

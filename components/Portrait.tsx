@@ -42,7 +42,7 @@ function keepFrame(key: string, from: HTMLCanvasElement) {
  * İlk kare boyamadan önce çizilir (önbellekte varsa oradan basılır): tuval hiçbir karede boş görünmez.
  * Saniyede ~24 kare yeter; hareket azaltma seçiliyse tek kare çizilir, yalnız boyut değişince yenilenir.
  */
-function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null, kit: Kit = NO_KIT) {
+function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null, kit: Kit = NO_KIT, frozen = false) {
   const ref = useRef<HTMLCanvasElement>(null)
   // kombin nesnesi her çizimde yeni olabilir: yeniden kurulum yalnız içeriği değişince (anahtar)
   const key = kitKey(kit)
@@ -54,7 +54,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     const cv = ref.current
     if (!cv) return
     const c = cv.getContext('2d')!
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = frozen || window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
     let last = -1
     const t0 = performance.now()
@@ -90,7 +90,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [look, face, color, shade, key])
+  }, [look, face, color, shade, key, frozen])
   return ref
 }
 
@@ -117,9 +117,10 @@ export default function Portrait({ id, className = '', scarf, accessory }: { id:
 
 /**
  * Göstergedeki küçük portre: yüz kare kırpılır, altın çerçeveli bir posta pulu gibi durur, arada göz kırpar.
+ * `still`: tek kare çizilir (oyun ekranının HUD'ında: oynanırken saniyede ~25 portre boyamak kareden çalıyordu).
  */
-export function PortraitFace({ id, scale = 1, scarf, accessory }: { id: CharacterId; scale?: 1 | 2; scarf?: ScarfColor | null; accessory?: Kit }) {
-  const ref = usePortraitCanvas(id, true, scarf, accessory)
+export function PortraitFace({ id, scale = 1, scarf, accessory, still = false }: { id: CharacterId; scale?: 1 | 2; scarf?: ScarfColor | null; accessory?: Kit; still?: boolean }) {
+  const ref = usePortraitCanvas(id, true, scarf, accessory, still)
   const size = 38 * scale
   return (
     <span className="relative block shrink-0 bg-[#f3f1ff] p-[2px] [box-shadow:0_0_0_2px_#d9a441,0_2px_0_2px_rgba(0,0,0,0.35)]" style={{ width: size + 4, height: size + 4 }} aria-hidden>

@@ -145,6 +145,8 @@ const COORDS: Record<string, [number, number]> = {
   kastamonu: [33.78, 41.38],
   kutahya: [29.98, 39.42],
   samsun: [36.33, 41.29],
+  isparta: [30.55, 37.76],
+  kahramanmaras: [36.94, 37.58],
 }
 
 const W = 640

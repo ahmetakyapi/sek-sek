@@ -1,6 +1,6 @@
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras'
 
 export interface Fact {
   title: string
@@ -146,6 +146,8 @@ export type GameEvent =
   /** boss yere/duvara vurdu */
   | { type: 'bossSlam'; x: number; y: number }
   | { type: 'bossHit'; x: number; y: number; hp: number }
+  /** boss öfkelendi (kademe 2-3, son canlar): bir an titrer, sonra hamleleri arası kısalır */
+  | { type: 'bossRage'; x: number; y: number }
   | { type: 'bossDown'; x: number; y: number }
   /** gelgit birazdan değişecek: su yükselecek ya da çekilecek */
   | { type: 'tideUp' }

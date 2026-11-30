@@ -652,6 +652,10 @@ export class Sound {
         return this.chime(this.scaleNote(0, 0), 0.05, now + 0.1, 0.9)
       case 'bossSlam':
         return this.tone(70, 0.22, 'sine', 0.1, -20)
+      case 'bossRage':
+        // öfke: pes, kısık, iki kez kabaran uğultu (davulsuz)
+        this.tone(62, 0.45, 'sine', 0.09, -8, now)
+        return this.tone(58, 0.5, 'sine', 0.08, -6, now + 0.32)
       case 'bossHit':
         this.chime(this.scaleNote(4, 1), 0.06, now, 0.4)
         return this.chime(this.scaleNote(7, 1), 0.06, now + 0.07, 0.5)

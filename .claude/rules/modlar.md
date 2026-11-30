@@ -6,6 +6,8 @@ paths:
   - "components/Quiz.tsx"
   - "lib/cark.ts"
   - "lib/quiz.ts"
+  - "lib/tower.ts"
+  - "tests/tower.test.ts"
   - "tests/carkQuiz.test.ts"
   - "components/Challenges.tsx"
   - "components/Tournament.tsx"
@@ -142,6 +144,14 @@ Modlar'a dönülür. İkisi `lib/modeHints.ts` kataloğunda (`gezgin`, `calm`) v
 **Yeni mod.** Modlar (`components/Modes.tsx`) ilerlemeye ve şehir rekoruna dokunmaz: `Game.tsx` `modeRef` (günlük, düello)
 ya da `rushRef` (Boss Rush, Maraton) doluyken `finish()` kendi dalına gider. Kurallar ve skor saf işlev olarak
 `lib/extras.ts`te, testi `tests/extras.test.ts`te.
+
+**Boss Kulesi (30 Kasım 2026).** `tower`, Meydan Okuma ailesi, Boss Rush gibi `RUSH_NEEDS` boss yenince açılır. Saf mantık `lib/tower.ts`
+(`tests/tower.test.ts`): `towerOrder(yenilenler, seedOf('kule:<hafta>'))` haftanın tohumundan kat sırası (o hafta herkes aynı kule, art arda
+aynı boss yok), `towerBoost(kat)` kademe 1 + kat/3 (en çok 3), hız +%5 kat başına (en çok +%50), 10. kattan sonra +1 can (`bossBoost`).
+Oyun akışı `rushRef` kind `kule` (`Game.tsx` `startTower`, `endTowerRef`): üç hak (`TOWER_LIVES`), oyun döngüsündeki `death` olayı bir hak
+yer; haklar bitince ya da tepeye (`TOWER_TOP` 30) çıkınca `rushEnd` ekranı ("{n}. Kat", hiç kat yoksa "Zemin Kat"). Rekor `save.kule`
+(`betterTower`: çok kat, eşitse kısa süre; `CLOUD_KEYS`, `mergeSaves`, `cleanTower`). Sunucu sıralaması yok (yenilen boss'a göre kule
+oyuncudan oyuncuya değişir). Rahat Mod'da rekor yazılmaz.
 
 **Çarkıfelek ve Defter Bilmecesi (27 Kasım 2026).** İkisi de saf mantık + test (`lib/cark.ts`, `lib/quiz.ts`, `tests/carkQuiz.test.ts`), sunucu sıralaması yok (rastgele içerik), ilerlemeye, şehir rekoruna ve deftere dokunmaz.
 - **Çarkıfelek** (`cark`, Meydan Okuma, `components/Cark.tsx`): `spinCark(tohum, şehirler)` bitirilmiş ve TASLAK olmayan şehirden birini, kuralı `RULES` + `RAGE_RULES` içinden o şehirde `ruleFits` olanlardan seçer (NO_DASH_OK, SLIPPERY_OK… listeleri; kanıtsız fizik kuralı çıkmaz). Tohum `gün:toplamÇevirme`: sayfayı tazelemek yeniden çevirmez. Koşu serbest Kurallı Koşu altyapısında (`modeRef.cark`); Kurallı Koşu rekoru ve `kural:<şehir>:<kural>` tablosu normal işler (aynı şehir + kural, karşılaştırılabilir; çarkın kendi tablosu yok). İz `save.cark` (`CarkMark`: günün ödüllü çevirmesi, seri, açık koşu, gün gün kazanç `earn`; `mergeCark` gün başına en çoğu, `cleanCark`, `CLOUD_KEYS`). Günde `CARK_PAID` (3) ödüllü çevirme: biten koşu kuralın `RULE_ART` zorluğuna göre parça verir (`CARK_REWARD` 2/3/4/6/8), sonrası ödülsüz. Bitirmeden yeniden çevirmek seriyi sıfırlar ve hakkı yer (kolay kural avlanmasın); açık koşu çark ekranında "Koşuya Başla" ile sürer. Zorluk çağırandan gelir: `lib/cark.ts` sunucuda da yüklenir (`storage.ts`), `'use client'` bileşen dosyasını içe aktarmaz. Dönüş 2,6 sn, hareketi azalt açıksa yok.

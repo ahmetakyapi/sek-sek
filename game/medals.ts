@@ -21,6 +21,8 @@ export const SOLVER_TIME: Record<string, number> = {
   kastamonu: 65.2,
   kutahya: 58.1,
   samsun: 73,
+  isparta: 60.6,
+  kahramanmaras: 59.1,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -43,6 +45,8 @@ export const BOSS_TIME: Record<string, number> = {
   kastamonu: 50,
   kutahya: 30,
   samsun: 65,
+  isparta: 26,
+  kahramanmaras: 32,
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

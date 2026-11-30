@@ -109,6 +109,9 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - `{` `}` ritim blokları (`sim.ts` RHYTHM): saate bağlı iki takım, 1,6 sn'de bir yer değiştirir, kaybolmadan 0,45 sn önce yanıp söner;
   belirecek blok oyuncunun içindeyse oyuncu çıkana dek boş kalır (`rhythmHold`). Çözücü yakındaki ritim evresini durum sayar.
   Tam zamanında yay: yaya inerken zıplama basılıysa (tampon) sekiş ×1,22 (`PERFECT_SPRING`); yalnız isteğe bağlı kestirme.
+- Ritim bloğu belirirken oyuncu onun içindeyse çözücü (ve onun yolunu tekrar oynayan `verify-enemies`) olanı yanlış hesaplar:
+  çözücünün anlık görüntüsü `rhythmHold` / `rhythmLast` taşımaz (30 Kasım 2026, Kahramanmaraş'ın meydan yolu). Ritim taşını oyuncunun
+  durup beklediği basamakta kullanma (merdiven gibi); atlanıp geçilen taşta kullan. Snapshot bu alanları taşıyınca kural kalkar.
 - `;` şelale (Kastamonu; `sim.ts` WATERFALL, FALLS): termalin tersi, saate bağlı değil. Fizikte boşluk; gövdesinin ortası içinde
   olan oyuncunun yerçekimi ×1,8, yukarı giderken ×2 (zıplama ~yarıya iner: ~50 → ~25 px), düşüş sınırı ×1,6 (480 px/sn). Islak kaya:
   içindeyken duvarda kayılmaz, duvardan sekilmez. Yatay hareket ve dash serbest (yatay dash şelalede itilmez). Girişte `splash`

@@ -88,6 +88,8 @@ export const BOSSES: Record<CityKey, BossDef> = {
   bayburt: { name: 'Tepegöz', nameEn: 'Tepegöz the Cyclops', hp: 5, moves: ['charge', 'hop', 'throw', 'dive', 'burrow'], speed: 1.2, tier: 3, w: 26, h: 28, taunt: 'Dede Korkut’un devi her canında başka oyun oynar ve hiçbirini bir kez yapmaz: seker, döner, yeniden dalar. Gözü dönünce üstüne bas!', tauntEn: 'Dede Korkut’s giant changes its game with every heart and never does a thing just once: it bounces back, turns, dives again. Stomp it when its eye spins!' },
   kutahya: { name: 'Lale Desenli Vazo', nameEn: 'The Tulip Vase', hp: 4, moves: ['throw', 'charge', 'hop'], speed: 1.1, tier: 2, w: 24, h: 28, taunt: 'Çini fırınından çıkan dev vazo titreyince çini kırıkları atar: durduğun yere değil, gideceğin yere nişan alır, adımını değiştir. Sonra yan yatıp yuvarlanır, toslar. En sonda dört kez sıçrar, inişte yer sarsılır: havadayken altından çekil. Duvara çarpıp ya da sıçrayıp sersemleyince ağzına bas!', tauntEn: 'The giant vase from the tile kiln shakes, then throws tile shards: it aims at where you are heading, not where you stand, so change your step. Then it tips over, rolls and charges. Last it hops four times and the ground shakes on each landing: slip out from under it while it is in the air. When it hits the wall or gets dizzy from hopping, stomp its rim!' },
   samsun: { name: 'Delta Mandası', nameEn: 'The Delta Buffalo', hp: 5, moves: ['burrow', 'charge', 'throw'], speed: 1.15, tier: 3, w: 28, h: 24, taunt: 'Kızılırmak deltasının mandası çamura dalar: önce bir yerde sahte kabarır, sonra yanındaki çamur titrer ve oradan fırlar. Titreyen yerden kaç. Sonra boynuzlarını indirip toslar, duvardan sekip bir daha gelir. En sonda çamur topu atar, durduğun ve gideceğin yere; yüksek gelenin altından koş, alçağın üstünden atla. Soluk soluğa kalınca sırtına bas!', tauntEn: 'The buffalo of the Kızılırmak delta dives into the mud: first a fake bulge, then the mud trembles nearby and it bursts out there. Run from the trembling ground. Then it lowers its horns and charges, bouncing off the wall to come again. Last it throws mud balls at where you stand and where you are heading; run under the high ones, jump over the low ones. Stomp its back when it is out of breath!' },
+  isparta: { name: 'Gül Kazanı', nameEn: 'The Rose Still', hp: 4, moves: ['hop', 'throw', 'charge'], speed: 1.05, tier: 2, w: 24, h: 26, taunt: 'Gül yağının bakır kazanı fokurdar: sıçrar, gül yaprağı savurur, sonra yan yatıp yuvarlanır. Dört kez sıçrar, gideceğin yere iner. Gideceğin yere nişan alır. Daha çabuk toslar. Buharı bitip soluklanınca kapağına bas!', tauntEn: 'The copper still for rose oil bubbles over: it hops, flings rose petals, then tips over and rolls. It hops four times and lands where you are heading. It aims where you are heading. It charges sooner. Stomp its lid when its steam runs out and it stops for breath!' },
+  kahramanmaras: { name: 'Dövme Dondurma', nameEn: 'The Pounded Ice Cream', hp: 4, moves: ['charge', 'throw', 'hop'], speed: 1.05, tier: 2, w: 22, h: 28, taunt: 'Dondurmacının külahından kaçan dövme dondurma uzar uzar: önce kayarak toslar, sonra dondurma topu fırlatır, en sonda zıplar. Daha çabuk toslar. Gideceğin yere nişan alır. Dört kez sıçrar, gideceğin yere iner. Erimeye başlayıp soluklanınca tepesine bas!', tauntEn: 'The pounded ice cream has escaped the vendor’s cone and stretches and stretches: first it slides into a charge, then it throws scoops, last it hops. It charges sooner. It aims where you are heading. It hops four times and lands where you are heading. Stomp its top when it starts to melt and stops for breath!' },
 }
 
 export type BossState = 'sleep' | 'intro' | 'move' | 'warn' | 'attack' | 'tired' | 'hurt' | 'down'
@@ -193,7 +195,8 @@ const lost = (b: Boss) => Math.max(0, b.def.hp - (b.def.bonus ?? 0) - b.hp)
 const pace = (b: Boss) => b.def.speed * (1 + 0.1 * lost(b))
 /** son can öfkesi (kademe 2-3): hamleler arası bekleme kısalır; işaret ve yorgunluk kısalmaz */
 /** öfke: kademe 2-3'te son iki canda (üç canlıda son canda) hamleler arası bekleme kısalır */
-const rush = (b: Boss) => (b.def.tier > 1 && b.hp <= (b.def.hp - (b.def.bonus ?? 0) >= 4 ? 2 : 1) ? 1.25 : 1)
+const rageAt = (b: Boss) => (b.def.hp - (b.def.bonus ?? 0) >= 4 ? 2 : 1)
+const rush = (b: Boss) => (b.def.tier > 1 && b.hp <= rageAt(b) ? 1.25 : 1)
 const clampX = (b: Boss, x: number) => Math.min(b.max, Math.max(b.min, x))
 
 /** Oyuncunun `air` sn sonra varacağı yer (gövde ortası). Kademe 1 hızı saymaz: durduğu yer. */
@@ -563,6 +566,10 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
     b.state = 'hurt'
     b.timer = BOSS.hurt
     host.events.push({ type: 'bossHit', x, y: b.y, hp: b.hp })
+    if (b.def.tier > 1 && b.hp === rageAt(b)) {
+      // öfke anı: vurulup sarsıldığı sırada "Öfkelendi!" (zorlaşacağı önceden görünür; süreler değişmez)
+      host.events.push({ type: 'bossRage', x, y: b.y })
+    }
   }
   return 'hit'
 }

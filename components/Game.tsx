@@ -68,6 +68,7 @@ import { record, type GhostRun } from '@/game/ghost'
 import { loadGhost, saveGhost } from '@/lib/ghost'
 import { cityVersion } from '@/lib/mapVersion'
 import { freshAchievements, type Feat } from '@/lib/achievements'
+import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/tower'
 import { adoptable, clearProgress, cloudPart, defaultSave, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, writeSave, betterRush, parseSaveText, SAVE_KEY, type Player, type Save } from '@/lib/storage'
 
 /** zorluk rozeti: yeşilden kırmızıya */
@@ -122,7 +123,9 @@ interface Rival {
 /** Boss Rush: yenilmiş boss’lar arka arkaya; süre ve düşüş birikir */
 interface Rush {
   /** boss: yalnız arenalar · maraton: üç şehir baştan sona · tur / aynaTur: ilk defterin bütün şehirleri (speedrun) */
-  kind: 'boss' | 'maraton' | 'tur' | 'aynaTur'
+  kind: 'boss' | 'maraton' | 'tur' | 'aynaTur' | 'kule'
+  /** Boss Kulesi: kalan hak */
+  lives?: number
   /** Günün Boss'u: koşunun günü (tek arena, skor `gunluk-b` tablosuna) */
   daily?: string
   /** Boss Rush'ın zor çeşidi: kâbus (en yüksek kademe, %30 hızlı) ya da çifte (her arenada iki boss) */
@@ -139,6 +142,12 @@ const STEP = 1 / 120
 
 /** Yeni şehirle gelen yenilikler: "Yolda Neler Değişti" notunda o şehir yeni görünürken anlatılır (başlık, bir cümle) */
 const RELEASE_NOTES: Record<string, [string, string][]> = {
+  isparta: [
+    ['İki Yeni Şehir', 'Isparta ve Kahramanmaraş: gül bahçeleri, lavanta tepeleri ve Eğirdir Gölü; bakırcıların çekiçleri, dondurmacının ritmi, Maraş Kalesi ve Ahır Dağı’nın çamları.'],
+    ['Boss Kulesi', 'Yendiğin boss’larla kat kat tırman: her kat bir öncekinden hızlı, üç hakkın var. O hafta herkes aynı kuleyi çıkar.'],
+    ['Daha Zeki Boss’lar', 'Atışlar artık arenanın her yerine varır ve düşeceği yer yerde işaretlenir; boss öfkelenince bunu belli eder, iki boss sırayla saldırır.'],
+    ['Dash ve Teleferik', 'Dash’te hava halkası, ışıklı iz ve hız çizgileri; teleferikte yeni asılma pozu.'],
+  ],
   kutahya: [
     ['İki Yeni Şehir', 'Kütahya ve Samsun: çini fırınlarının seni yukarı taşıyan sıcak havası, Aizanoi’nin Zeus Tapınağı, Bandırma Vapuru, Amisos’un teleferiği ve Kızılırmak Deltası.'],
     ['Çarkıfelek', 'Çarkı çevir: bir şehir ve bir kural çıkar. Bitir, Mağaza parçası kazan; günde üç ödüllü çevirme.'],
@@ -228,6 +237,8 @@ export default function Game() {
   /** bu koşuda kaç kez dash atıldı (görevler için) */
   const dashRef = useRef(0)
   const rushRef = useRef<Rush | null>(null)
+  /** Boss Kulesi'ni bitirir (oyun döngüsünden de çağrılır: güncel işlev her çizimde yazılır) */
+  const endTowerRef = useRef<(top: boolean) => void>(() => {})
   const modeRef = useRef<Mode | null>(null)
   /** koşulan mücadele haritası: dünya şehrin kesitinden kurulur, bitiş kendi dalına gider */
   const challengeRef = useRef<MapChallenge | null>(null)
@@ -276,6 +287,16 @@ export default function Game() {
   const [levelIdx, setLevelIdx] = useState(0)
   const [save, setSave] = useState<Save>(defaultSave)
   const [hud, setHud] = useState<HudState>(EMPTY_HUD)
+  /** son yazılan HUD durumu (oyun döngüsü yalnız değişince yazar) */
+  const hudRef = useRef<HudState>(EMPTY_HUD)
+  // molada süre tam görünsün (HUD durumu tam saniyede bir yazılır)
+  useEffect(() => {
+    const w = worldRef.current
+    if (screen !== 'pause' || !w) return
+    const nh = { ...hudRef.current, time: w.time, deaths: w.deaths }
+    hudRef.current = nh
+    setHud(nh)
+  }, [screen])
   const [tutStep, setTutStep] = useState<TutorialStep | null>(null)
   /** üstteki kısa şerit: bayrak (flag: Checkpoint başlığı ve ara süre) ya da düz bilgi notu */
   const [cpToast, setCpToast] = useState<{ at: number; text: string; delta?: number | null; flag?: boolean } | null>(null)
@@ -327,7 +348,7 @@ export default function Game() {
   const [introScores, setIntroScores] = useState(false)
   /** Skor Tablosu'nun açılış alt seçimi ve (kural tablosu için) kuralı: Modlar kutucuklarındaki Sıralama kısayolları */
   const [boardSub, setBoardSub] = useState<{ sub: string; rule?: DailyRule }>({ sub: '' })
-  const [rushResult, setRushResult] = useState<{ timeMs: number; deaths: number; bosses: number; best: boolean; relaxed: boolean; kind: Rush['kind']; variant?: RushVariant; daily?: string } | null>(null)
+  const [rushResult, setRushResult] = useState<{ timeMs: number; deaths: number; bosses: number; best: boolean; relaxed: boolean; kind: Rush['kind']; variant?: RushVariant; daily?: string; top?: boolean } | null>(null)
   /** tam tur sunucuya yazıldıysa sırası (speedrun tablosu) */
   const [tourSent, setTourSent] = useState<string | null>(null)
   const [coarse, setCoarse] = useState(false)
@@ -610,6 +631,17 @@ export default function Game() {
               break
             case 'death': {
               statRef.current.deaths++
+              // Boss Kulesi: düşüş bir hak yer; haklar bitince kule biter
+              const tw = rushRef.current
+              if (tw?.kind === 'kule' && tw.lives !== undefined) {
+                tw.lives--
+                tw.deaths++
+                if (tw.lives <= 0) {
+                  endTowerRef.current(false)
+                  break
+                }
+                setCpToast({ at: Date.now() + 1, text: t('Kat {i} · {lives}', { i: tw.i + 1, lives: '♥'.repeat(tw.lives) }) })
+              }
               setCoach(false)
               haptic(40)
               const q = localize(w.level, langRef.current).quips
@@ -671,6 +703,9 @@ export default function Game() {
               setCoach(false)
               freezeRef.current = 0.09
               haptic([25, 30, 45])
+              break
+            case 'bossRage':
+              haptic([60, 40, 60])
               break
             case 'bossDown':
               goalRef.current = 'exit'
@@ -765,7 +800,14 @@ export default function Game() {
           soundRef.current?.setIntense(!!bs && bs !== 'sleep' && bs !== 'down')
           const moving = Math.abs(w.player.vx) > 5 || !w.player.grounded
           idleRef.current = moving ? 0 : idleRef.current + 0.1
-          setHud({ time: w.time, deaths: w.deaths, items: w.pickups.map((p) => p.taken), canDash: w.player.canDash && w.player.dashCool <= 0, idle: w.time < 6 || idleRef.current > 1.5, goal: goalRef.current })
+          // HUD süreyi tam saniyeyle gösterir: durum yalnız gösterilen bir şey değişince yazılır (eskiden saniyede 10 kez
+          // yazılıyor, koca Game bileşeni her seferinde baştan çiziliyordu; 30 Kasım 2026 profil: oynanışta işin ~%18'i)
+          const nh: HudState = { time: w.time, deaths: w.deaths, items: w.pickups.map((p) => p.taken), canDash: w.player.canDash && w.player.dashCool <= 0, idle: w.time < 6 || idleRef.current > 1.5, goal: goalRef.current }
+          const ph = hudRef.current
+          if (Math.floor(nh.time) !== Math.floor(ph.time) || (nh.time < 0.05) !== (ph.time < 0.05) || nh.deaths !== ph.deaths || nh.canDash !== ph.canDash || nh.idle !== ph.idle || nh.goal !== ph.goal || nh.items.length !== ph.items.length || nh.items.some((v, i) => v !== ph.items[i])) {
+            hudRef.current = nh
+            setHud(nh)
+          }
           if (tutorialOnRef.current && !rushRef.current && !modeRef.current) {
             const tut = tutRef.current
             if (Math.abs(w.player.x - tut.startX) >= 32) tut.walked = true
@@ -1141,7 +1183,7 @@ export default function Game() {
       const md = modeRef.current
       const duelSetup = md?.kind === 'duel' ? duelRef.current?.setup : undefined
       const base = md?.kind === 'daily' ? ruleLevel(md.run.rule, LEVELS[idx]) : duelSetup ? duelLevel(duelSetup) : LEVELS[idx]
-      const w = new World(cu ?? (ch ? challengeLevel(ch) : ay ? mirrorLevel(LEVELS[idx]) : rush?.kind === 'boss' ? rushArena(LEVELS[idx], rush.variant, rush.pairs?.[rush.i]) : base))
+      const w = new World(cu ?? (ch ? challengeLevel(ch) : ay ? mirrorLevel(LEVELS[idx]) : rush?.kind === 'boss' ? rushArena(LEVELS[idx], rush.variant, rush.pairs?.[rush.i]) : rush?.kind === 'kule' ? { ...rushArena(LEVELS[idx]), bossBoost: towerBoost(rush.i) } : base))
       worldRef.current = w
       ghostRecRef.current = []
       dashRef.current = 0
@@ -1172,6 +1214,7 @@ export default function Game() {
         rendererRef.current.ghostRun = mode ? (mode.kind === 'duel' ? duelGhostRef.current : null) : rival ?? (!rush && !ch && !ay && !cu && ghostOnRef.current && !saveRef.current?.best[LEVELS[idx].id]?.stale ? loadGhost(LEVELS[idx].id) : null)
       }
       inputRef.current?.clear()
+      hudRef.current = EMPTY_HUD
       setHud(EMPTY_HUD)
       goalRef.current = 'square'
       tutRef.current = freshTutorial(w.player.x)
@@ -1264,6 +1307,42 @@ export default function Game() {
     loadLevel(plan.order[0], 'play')
     beginPlay()
     setCpToast({ at: Date.now() + 1, text: t('Boss {i}/{n}', { i: 1, n: plan.order.length }) })
+  }
+
+  /**
+   * Boss Kulesi (lib/tower.ts): yenilmiş boss'larla kat kat; kat sırası haftanın tohumundan (o hafta herkes aynı kule),
+   * her kat bir öncekinden hızlı, üç katta bir kademe artar. Üç hak: düşüş bir hak yer, bitince kule biter.
+   */
+  const startTower = () => {
+    const all = LEVELS.map((l, i) => (save.bosses[l.id] ? i : -1)).filter((i) => i >= 0)
+    if (all.length < RUSH_NEEDS) return
+    const order = towerOrder(all, seedOf(`kule:${tournamentWeek(istanbulDay(new Date()))}`))
+    soundRef.current?.unlock()
+    ui()
+    modeRef.current = null
+    rushRef.current = { kind: 'kule', order, i: 0, timeMs: 0, deaths: 0, lives: TOWER_LIVES }
+    loadLevel(order[0], 'play')
+    beginPlay()
+    setCpToast({ at: Date.now() + 1, text: t('Kat {i} · {lives}', { i: 1, lives: '♥'.repeat(TOWER_LIVES) }) })
+  }
+
+  /** kule bitti (haklar tükendi ya da tepeye çıkıldı): sonuç ve rekor */
+  endTowerRef.current = (top: boolean) => {
+    const rush = rushRef.current
+    if (rush?.kind !== 'kule') return
+    rushRef.current = null
+    const relaxed = relaxedRef.current
+    const total = { timeMs: Math.max(1, rush.timeMs), deaths: rush.deaths, bosses: rush.i }
+    setSave((prev) => {
+      const mark = total.bosses > 0 ? { floors: total.bosses, timeMs: total.timeMs } : null
+      const best = !relaxed && !!mark && betterTower(mark, prev.kule) === mark && (!prev.kule || prev.kule.floors !== mark.floors || prev.kule.timeMs !== mark.timeMs)
+      setRushResult({ ...total, best, relaxed, kind: 'kule', top })
+      if (!best || !mark) return prev
+      const next = { ...prev, kule: mark }
+      writeSave(next)
+      return next
+    })
+    setScreen('rushEnd')
   }
 
   const today = istanbulDay(now)
@@ -1917,6 +1996,19 @@ export default function Game() {
       return
     }
     const rush = rushRef.current
+    if (rush?.kind === 'kule') {
+      // kat geçildi: düşüşler zaten haktan sayıldı
+      rush.timeMs += timeMs
+      rush.i++
+      if (rush.i < rush.order.length) {
+        loadLevel(rush.order[rush.i], 'play')
+        beginPlay()
+        setCpToast({ at: Date.now() + 1, text: makeT(langRef.current)('Kat {i} · {lives}', { i: rush.i + 1, lives: '♥'.repeat(rush.lives ?? 0) }) })
+        return
+      }
+      endTowerRef.current(true)
+      return
+    }
     if (rush) {
       rush.timeMs += timeMs
       rush.deaths += w.deaths
@@ -2414,7 +2506,7 @@ export default function Game() {
 
 
   /** HUD ve Mola'daki mod başlığı */
-  const modeLabel = modeRef.current?.kind === 'daily' ? `${RAGE_RULES.includes(modeRef.current.run.rule as RageRule) ? t('Sinir Bozucu') : modeRef.current.cark ? t('Çark') : modeRef.current.free ? t('Kurallı') : t('Günlük')} · ${t(DAILY_RULES[modeRef.current.run.rule].name)}${DAILY_RULES[modeRef.current.run.rule].swapKeys && worldRef.current && swapPhase(worldRef.current.time).flipped ? ` · ⇄ ${t('Ters')}` : ''}${ruleLimit(modeRef.current.run.rule, level) ? ` · ${formatTime(ruleLimit(modeRef.current.run.rule, level)! * 1000).slice(0, -2)}` : ''}` : modeRef.current?.kind === 'duel' && duel ? `${t('Düello')} · ${duel.setup.names[duel.turn]}` : customRef.current ? (customRef.current.story ? t('Hikâye Gezisi') : customRef.current.calm ? t('Sakin Gezi') : t('Özel Harita')) : aynaRef.current ? `◐ ${t('Ayna Yolu')}` : challengeRef.current ? `${tournamentRef.current ? `${t('Turnuva')} · ` : '▲ '}${t(challengeRef.current.name)}` : rivalRef.current?.level === level.id ? `◌ ${rivalRef.current.name} · ${formatTime(rivalRef.current.timeMs).slice(0, -2)}` : rushRef.current ? (rushRef.current.kind === 'boss' ? t('Boss Rush') : `${t(rushRef.current.kind === 'tur' ? 'Tam Tur' : rushRef.current.kind === 'aynaTur' ? 'Ayna Tam Tur' : 'Maraton')} ${rushRef.current.i + 1}/${rushRef.current.order.length}`) : undefined
+  const modeLabel = modeRef.current?.kind === 'daily' ? `${RAGE_RULES.includes(modeRef.current.run.rule as RageRule) ? t('Sinir Bozucu') : modeRef.current.cark ? t('Çark') : modeRef.current.free ? t('Kurallı') : t('Günlük')} · ${t(DAILY_RULES[modeRef.current.run.rule].name)}${DAILY_RULES[modeRef.current.run.rule].swapKeys && worldRef.current && swapPhase(worldRef.current.time).flipped ? ` · ⇄ ${t('Ters')}` : ''}${ruleLimit(modeRef.current.run.rule, level) ? ` · ${formatTime(ruleLimit(modeRef.current.run.rule, level)! * 1000).slice(0, -2)}` : ''}` : modeRef.current?.kind === 'duel' && duel ? `${t('Düello')} · ${duel.setup.names[duel.turn]}` : customRef.current ? (customRef.current.story ? t('Hikâye Gezisi') : customRef.current.calm ? t('Sakin Gezi') : t('Özel Harita')) : aynaRef.current ? `◐ ${t('Ayna Yolu')}` : challengeRef.current ? `${tournamentRef.current ? `${t('Turnuva')} · ` : '▲ '}${t(challengeRef.current.name)}` : rivalRef.current?.level === level.id ? `◌ ${rivalRef.current.name} · ${formatTime(rivalRef.current.timeMs).slice(0, -2)}` : rushRef.current ? (rushRef.current.kind === 'kule' ? `${t('Boss Kulesi')} · ${t('Kat {i} · {lives}', { i: rushRef.current.i + 1, lives: '♥'.repeat(rushRef.current.lives ?? 0) })}` : rushRef.current.kind === 'boss' ? t('Boss Rush') : `${t(rushRef.current.kind === 'tur' ? 'Tam Tur' : rushRef.current.kind === 'aynaTur' ? 'Ayna Tam Tur' : 'Maraton')} ${rushRef.current.i + 1}/${rushRef.current.order.length}`) : undefined
 
   /** Mola eylemleri */
   const pauseRetry = () => {
@@ -3597,6 +3689,8 @@ export default function Game() {
           bossesBeaten={beaten}
           rushNeeds={RUSH_NEEDS}
           rushBest={save.rush}
+          towerBest={save.kule ?? null}
+          onTower={startTower}
           onDaily={startDaily}
           onDailyBoard={() => (ui(), setBoardTab('gunluk'), setBoardSub({ sub: '' }), setScreen('scores'))}
           trio={save.trio ?? null}
@@ -3800,22 +3894,23 @@ export default function Game() {
       {screen === 'rushEnd' && rushResult && (
         <Overlay dim>
           <div className="rise pixel-panel w-full max-w-md p-6 text-center">
-            <p className="text-[14px] font-semibold text-accent-2">{rushResult.daily ? (rushResult.best ? t('★ Bugünün En İyisi') : t('Günün Boss’u')) : rushResult.best ? t('Yeni Rekor') : rushResult.variant === 'kabus' ? t('Kâbus Boss Rush') : rushResult.variant === 'cifte' ? t('Çifte Boss Rush') : rushResult.kind === 'boss' ? t('Boss Rush') : rushResult.kind === 'tur' ? t('Tam Tur') : rushResult.kind === 'aynaTur' ? t('Ayna Tam Tur') : t('Maraton')}</p>
-            <h2 className="mt-2 font-display text-6xl tabular-nums text-cream">{formatTime(rushResult.timeMs)}</h2>
-            <p className="mt-2 text-[13px] text-muted">{rushResult.kind === 'boss' ? t('{n} boss · {deaths} düşüş', { n: rushResult.bosses, deaths: rushResult.deaths }) : t('{n} şehir · {deaths} düşüş', { n: rushResult.bosses, deaths: rushResult.deaths })}</p>
+            <p className="text-[14px] font-semibold text-accent-2">{rushResult.daily ? (rushResult.best ? t('★ Bugünün En İyisi') : t('Günün Boss’u')) : rushResult.best ? t('Yeni Rekor') : rushResult.kind === 'kule' ? (rushResult.top ? t('Kulenin Tepesi!') : t('Boss Kulesi')) : rushResult.variant === 'kabus' ? t('Kâbus Boss Rush') : rushResult.variant === 'cifte' ? t('Çifte Boss Rush') : rushResult.kind === 'boss' ? t('Boss Rush') : rushResult.kind === 'tur' ? t('Tam Tur') : rushResult.kind === 'aynaTur' ? t('Ayna Tam Tur') : t('Maraton')}</p>
+            <h2 className="mt-2 font-display text-6xl tabular-nums text-cream">{rushResult.kind === 'kule' ? (rushResult.bosses > 0 ? t('{n}. Kat', { n: rushResult.bosses }) : t('Zemin Kat')) : formatTime(rushResult.timeMs)}</h2>
+            <p className="mt-2 text-[13px] text-muted">{rushResult.kind === 'kule' ? t('{time} · {deaths} düşüş', { time: formatTime(rushResult.timeMs), deaths: rushResult.deaths }) : rushResult.kind === 'boss' ? t('{n} boss · {deaths} düşüş', { n: rushResult.bosses, deaths: rushResult.deaths }) : t('{n} şehir · {deaths} düşüş', { n: rushResult.bosses, deaths: rushResult.deaths })}</p>
             {rushResult.relaxed && <p className="mt-2 text-[13px] text-muted">{t("Rahat Mod’da koştun: rekor yazılmadı.")}</p>}
             {!rushResult.best && !rushResult.relaxed && rushResult.variant && save.rushPlus?.[rushResult.variant] && <p className="mt-2 text-[13px] text-muted">{t('Rekor: {time} · {n} boss', { time: formatTime(save.rushPlus[rushResult.variant].timeMs), n: save.rushPlus[rushResult.variant].bosses })}</p>}
             {!rushResult.best && !rushResult.relaxed && rushResult.kind === 'boss' && !rushResult.variant && save.rush && <p className="mt-2 text-[13px] text-muted">{t('Rekor: {time} · {n} boss', { time: formatTime(save.rush.timeMs), n: save.rush.bosses })}</p>}
             {!rushResult.best && !rushResult.relaxed && (rushResult.kind === 'tur' || rushResult.kind === 'aynaTur') && save[rushResult.kind] && <p className="mt-2 text-[13px] text-muted">{t('Rekorun: {time}', { time: formatTime(save[rushResult.kind]!.timeMs) })}</p>}
+            {!rushResult.best && !rushResult.relaxed && rushResult.kind === 'kule' && save.kule && <p className="mt-2 text-[13px] text-muted">{t('Rekor: {n}. kat · {time}', { n: save.kule.floors, time: formatTime(save.kule.timeMs) })}</p>}
             {rushResult.kind !== 'maraton' && tourSent && <p className="mt-2 text-[13px] text-[#7ad88a]">{tourSent}</p>}
-            {!rushResult.relaxed && rushResult.kind !== 'maraton' && !save.player && (
+            {!rushResult.relaxed && rushResult.kind !== 'maraton' && rushResult.kind !== 'kule' && !save.player && (
               <p className="mt-2 text-[13px]">
                 <button className="text-gold underline underline-offset-4" onClick={() => ((returnRef.current = 'rushEnd'), setScreen('name'))}>
                   {t('Sıralamaya girmek için giriş yap')}
                 </button>
               </p>
             )}
-            {!rushResult.relaxed && rushResult.kind !== 'maraton' && (
+            {!rushResult.relaxed && rushResult.kind !== 'maraton' && rushResult.kind !== 'kule' && (
               <div className="overlay-scroll mt-3 max-h-[min(200px,26dvh)] overflow-y-auto pr-1 text-left short:hidden">
                 <Board
                   kind={rushResult.kind === 'tur' ? 'tur' : rushResult.kind === 'aynaTur' ? 'aynatur' : rushResult.daily ? 'gunluk-b' : 'bossrush'}
@@ -3829,7 +3924,7 @@ export default function Game() {
             )}
             {!rushResult.best && !rushResult.relaxed && rushResult.kind === 'maraton' && save.maraton && <p className="mt-2 text-[13px] text-muted">{t('Maraton rekorun: {time}', { time: formatTime(save.maraton.timeMs) })}</p>}
             <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <button className="pixel-btn primary justify-center" onClick={rushResult.daily ? startDailyBoss : rushResult.kind === 'boss' ? () => startRush(rushResult.variant) : rushResult.kind === 'tur' || rushResult.kind === 'aynaTur' ? () => startTour(rushResult.kind as 'tur' | 'aynaTur') : startMarathon} autoFocus>
+              <button className="pixel-btn primary justify-center" onClick={rushResult.daily ? startDailyBoss : rushResult.kind === 'kule' ? startTower : rushResult.kind === 'boss' ? () => startRush(rushResult.variant) : rushResult.kind === 'tur' || rushResult.kind === 'aynaTur' ? () => startTour(rushResult.kind as 'tur' | 'aynaTur') : startMarathon} autoFocus>
                 {ic(t("↺ Yeniden Oyna"))}
               </button>
               <button className="pixel-btn justify-center" onClick={() => setScreen('modes')}>
@@ -3990,7 +4085,7 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, onPaus
       {/* iki kart aynı boyda (telefonda 44 px, geniş ekranda 52 px), koyu ve neredeyse opak: oyunun üstünde net okunur */}
       <div className="hud-card flex h-11 min-w-0 items-center gap-2.5 px-1.5 max-[399px]:shrink-0 min-[400px]:pr-3 sm:h-[52px] sm:pl-[5px]">
         <span className="hidden min-[400px]:block">
-          <PortraitFace id={hero} scarf={scarf} accessory={kit} />
+          <PortraitFace id={hero} scarf={scarf} accessory={kit} still />
         </span>
         <span className="plate shrink-0 text-[15px] sm:text-[17px]">
           <span>{String(level.plate).padStart(2, "0")}</span>

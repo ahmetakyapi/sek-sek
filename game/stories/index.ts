@@ -8,12 +8,14 @@ import { IC } from './ic'
 import { KARADENIZ } from './karadeniz'
 import { STORY_KUTAHYA } from './kutahya'
 import { STORY_SAMSUN } from './samsun'
+import { STORY_ISPARTA } from './isparta'
+import { STORY_KAHRAMANMARAS } from './kahramanmaras'
 import type { Talk } from './types'
 
 export * from './types'
 
 /** Bütün konuşmalar, şehir insanının (Türkçe) adıyla. Dosyalar bölgeye göre bölünür; yenisi buraya eklenir. */
-export const STORIES: Record<string, Talk> = { ...BATI, ...IC, ...GUNEYDOGU, ...KARADENIZ, ...DEFTER2A, ...DEFTER2B, ...DEFTER2C, ...DEFTER2D, ...STORY_KUTAHYA, ...STORY_SAMSUN }
+export const STORIES: Record<string, Talk> = { ...BATI, ...IC, ...GUNEYDOGU, ...KARADENIZ, ...DEFTER2A, ...DEFTER2B, ...DEFTER2C, ...DEFTER2D, ...STORY_KUTAHYA, ...STORY_SAMSUN, ...STORY_ISPARTA, ...STORY_KAHRAMANMARAS }
 
 export const STORY_KEYS = Object.keys(STORIES)
 export const talkOf = (name: string): Talk | undefined => (Object.hasOwn(STORIES, name) ? STORIES[name] : undefined)

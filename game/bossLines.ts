@@ -56,4 +56,6 @@ export const BOSS_LINES: Record<CityKey, { wake: [string, string]; tired: [strin
   bayburt: { wake: ['Gözüm üstünde!', 'I have my eye on you!'], tired: ['Gözüm döndü…', 'My eye is spinning…'], ouch: ['Gözüme basma!', 'Not the eye!'] },
   kutahya: { wake: ['Fırından yeni çıktım, hâlâ sıcağım!', 'Fresh out of the kiln, still hot!'], tired: ['Sırım çatladı…', 'My glaze is cracking…'], ouch: ['Aman, lalem kırılmasın!', 'Careful, not my tulips!'] },
   samsun: { wake: ['Deltanın çamuru benden sorulur!', 'The delta mud answers to me!'], tired: ['Bir çamur banyosu molası…', 'Time for a mud bath break…'], ouch: ['Möö! Boynuzum değil, sırtım!', 'Moo! Not the horns, the back!'] },
+  isparta: { wake: ['Kazan kaynadı, gül kokusu her yerde!', 'The still is boiling, roses everywhere!'], tired: ['Buharım bitti… biraz demleneyim.', 'Out of steam… let me steep a while.'], ouch: ['Kapağım! Gül yağım döküldü!', 'My lid! I spilled my rose oil!'] },
+  kahramanmaras: { wake: ['Uzarım ama kopmam!', 'I stretch, but I never snap!'], tired: ['Eriyorum… külahım nerede?', 'I am melting… where is my cone?'], ouch: ['Dövme dondurmayı bu kadar dövme!', 'Do not pound the ice cream that hard!'] },
 }

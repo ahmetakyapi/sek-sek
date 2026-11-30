@@ -302,4 +302,16 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Teleferik kabini tepeye süzülüyor.', 'A cable car cabin glides up the hill.'],
     ['Sazlıktan bir balıkçıl havalanıyor.', 'A heron lifts off from the reeds.'],
   ],
+  isparta: [
+    ['Gül bahçelerinden tatlı bir koku esiyor.', 'A sweet scent drifts over from the rose gardens.'],
+    ['Lavanta tarlasında arılar vızıldıyor.', 'Bees hum over the lavender fields.'],
+    ['Eğirdir Gölü güneşte yedi renge dönüyor.', 'Lake Eğirdir shifts through seven colours in the sun.'],
+    ['Davraz’ın tepesinden serin bir rüzgâr iniyor.', 'A cool breeze comes down from the peak of Davraz.'],
+  ],
+  kahramanmaras: [
+    ['Bakırcı çekiçleri çarşıda tıngırdıyor.', 'Coppersmiths’ hammers ring through the bazaar.'],
+    ['Dondurmacı tokmağını kazana vuruyor.', 'The ice cream maker beats his paddle against the vat.'],
+    ['Kale burcundan şehir avuç içi gibi görünüyor.', 'From the castle tower the whole city fits in your palm.'],
+    ['Ahır Dağı’nın çamları rüzgârda hışırdıyor.', 'The pines of Ahır Mountain rustle in the wind.'],
+  ],
 }
