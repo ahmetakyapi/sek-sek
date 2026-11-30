@@ -60,12 +60,12 @@ export const BOSSES: Record<CityKey, BossDef> = {
   gaziantep: { name: 'Fıstık Faresi', nameEn: 'The Pistachio Mouse', hp: 3, moves: ['burrow', 'charge'], speed: 1.05, tier: 2, w: 22, h: 20, taunt: 'Çuvalların arasından çıkar, sonra üstüne koşar. Çıkınca iki yana savurur. Daha çabuk toslar. Sersemleyince bas!', tauntEn: 'It pops out among the sacks, then charges. It flings both ways when it bursts out. It charges sooner. Stomp it when it is dizzy!' },
   mardin: { name: 'Şahmaran', nameEn: 'Shahmaran', hp: 4, moves: ['burrow', 'throw'], speed: 1.05, tier: 2, w: 22, h: 26, taunt: 'Taşın altından yükselir, sonra dört mücevher fırlatır. Çıkınca iki yana savurur. Gideceğin yere nişan alır. Başını eğince üstüne bas!', tauntEn: 'It rises from under the stone, then tosses four jewels. It flings both ways when it bursts out. It aims where you are heading. Stomp when it bows its head!' },
   malatya: { name: 'Malatya Kayısısı', nameEn: 'The Malatya Apricot', hp: 4, moves: ['hop', 'charge'], speed: 1.1, tier: 2, w: 24, h: 24, taunt: 'Önce seker, sonra yuvarlanır. Dört kez sıçrar, gideceğin yere iner. Daha çabuk toslar. Yorulunca sapına bas!', tauntEn: 'First it bounces, then it rolls. It hops four times and lands where you are heading. It charges sooner. Stomp its stem when it tires!' },
-  corum: { name: 'Leblebi Tavası', nameEn: 'The Leblebi Pan', hp: 4, moves: ['throw', 'hop'], speed: 1.0, tier: 3, w: 26, h: 20, taunt: 'Kızgın leblebiyi koştuğun yere savurur, sonra gittiğin yere hoplar. İkişer savurur; alçak olanın üstünden atla. Her inişte şok dalgası yollar: üstünden atla. Yön değiştir; soğuyunca üstüne bas!', tauntEn: 'It flings hot chickpeas where you are running, then hops to where you are heading. It throws in pairs; jump over the low one. Every landing sends a shockwave: jump over it. Change direction; stomp it once it cools down!' },
+  corum: { name: 'Leblebi Tavası', nameEn: 'The Leblebi Pan', hp: 3, moves: ['throw', 'hop'], speed: 1.0, tier: 3, w: 26, h: 20, taunt: 'Kızgın leblebiyi koştuğun yere savurur, sonra gittiğin yere hoplar. İkişer savurur; alçak olanın üstünden atla. Her inişte şok dalgası yollar: üstünden atla. Yön değiştir; soğuyunca üstüne bas!', tauntEn: 'It flings hot chickpeas where you are running, then hops to where you are heading. It throws in pairs; jump over the low one. Every landing sends a shockwave: jump over it. Change direction; stomp it once it cools down!' },
   ordu: { name: 'Fındık Kurdu', nameEn: 'The Hazelnut Weevil', hp: 4, moves: ['burrow', 'hop'], speed: 1.15, tier: 3, w: 22, h: 22, taunt: 'Topraktan çıkıp iki yana savurur, sonra gittiğin yere dört kez sıçrar. Önce sahte kabarır, başka yerden çıkar. Her inişte şok dalgası yollar: üstünden atla. Sersemleyince bas!', tauntEn: 'It digs out and flings both ways, then leaps four times to where you are heading. It fakes one mound and bursts from another. Every landing sends a shockwave: jump over it. Stomp it when it is dizzy!' },
   trabzon: { name: 'Hamsi Kralı', nameEn: 'The Anchovy King', hp: 4, moves: ['hop', 'dive'], speed: 1.15, tier: 3, w: 26, h: 18, taunt: 'Gittiğin yere sıçrar, sonra dalarken seni izler; indiği yer sarsılır. Her inişte şok dalgası yollar: üstünden atla. İki kez dalar. Yön değiştir, dalganın üstünden atla; karaya vurunca üstüne bas!', tauntEn: 'It leaps to where you are heading, then tracks you as it dives and shakes the ground. Every landing sends a shockwave: jump over it. It dives twice. Change direction, jump the wave; stomp it when it flops ashore!' },
   sivas: { name: 'Ayaz Ata', nameEn: 'Father Frost', hp: 4, moves: ['throw', 'charge'], speed: 1.15, tier: 3, w: 22, h: 26, taunt: 'Kartopunu koştuğun yere atar, sonra buzda hızla kayar. İkişer savurur; alçak olanın üstünden atla. Duvardan sekip bir daha toslar. Yön değiştir, üstünden atla; duvara toslayınca bas!', tauntEn: 'It throws snowballs where you are running, then slides in fast. It throws in pairs; jump over the low one. It bounces off the wall and charges again. Change direction, jump over it; stomp it when it hits the wall!' },
   ardahan: { name: 'Çıldır Kuğusu', nameEn: 'The Çıldır Swan', hp: 4, moves: ['charge', 'dive'], speed: 1.2, tier: 3, w: 24, h: 24, taunt: 'Tıslayıp hızla koşar, sonra havalanır ve dalarken seni izler; indiği yer sarsılır, dalganın üstünden atla. Duvardan sekip bir daha toslar. İki kez dalar. Sersemleyince üstüne bas!', tauntEn: 'It hisses and charges fast, then takes off and tracks you as it dives; the ground shakes, so jump the wave. It bounces off the wall and charges again. It dives twice. Stomp it when it is dizzy!' },
-  amasya: { name: 'Dağ Delen Kazma', nameEn: 'The Mountain-Splitting Pickaxe', hp: 4, moves: ['burrow', 'throw', 'hop'], speed: 1.2, tier: 3, w: 22, h: 26, taunt: 'Önce sahte kabarır, başka yerden çıkar; taşları ikişer savurur; dört sıçrayışı yeri sarsar, dalgasından atla. Soluklanınca üstüne bas!', tauntEn: 'It fakes one mound and bursts from another; flings stones in pairs; its four leaps shake the ground, so jump the wave. Stomp it when it stops for breath!' },
+  amasya: { name: 'Dağ Delen Kazma', nameEn: 'The Mountain-Splitting Pickaxe', hp: 4, moves: ['burrow', 'throw', 'hop'], speed: 1.15, tier: 3, w: 22, h: 26, taunt: 'Önce sahte kabarır, başka yerden çıkar; taşları ikişer savurur; dört sıçrayışı yeri sarsar, dalgasından atla. Soluklanınca üstüne bas!', tauntEn: 'It fakes one mound and bursts from another; flings stones in pairs; its four leaps shake the ground, so jump the wave. Stomp it when it stops for breath!' },
   mugla: { name: 'Poyraz Değirmeni', nameEn: 'The Northwind Mill', hp: 4, moves: ['dive', 'throw', 'charge'], speed: 1.2, tier: 3, w: 24, h: 28, taunt: 'İki kez dalar, indiği yer sarsılır; çuvalları ikişer savurur; duvardan sekip bir daha gelir. Kanatları durunca üstüne bas!', tauntEn: 'It dives twice and shakes the ground; flings sacks in pairs; bounces off the wall and charges again. Stomp it when its sails stop turning!' },
   rize: { name: 'Çay Semaveri', nameEn: 'The Tea Samovar', hp: 4, moves: ['hop', 'throw', 'charge'], speed: 1.1, tier: 2, w: 22, h: 26, taunt: 'Fokurdayıp sıçrar, sıcak çay damlası savurur, sonra üstüne yürür. Dört kez sıçrar, gideceğin yere iner. Gideceğin yere nişan alır. Buharı kesilip soluklanınca üstüne bas!', tauntEn: 'It bubbles and hops, flings hot drops of tea, then charges. It hops four times and lands where you are heading. It aims where you are heading. Stomp it when its steam runs out and it stops for breath!' },
   artvin: { name: 'Yayla Boğası', nameEn: 'The Highland Bull', hp: 4, moves: ['charge', 'hop', 'charge'], speed: 1.2, tier: 3, w: 26, h: 24, taunt: 'Toynağını yere vurup toslar, sıçrar, yine toslar. Duvardan sekip bir daha toslar. Her inişte şok dalgası yollar: üstünden atla. Boynuzu taşa saplanıp soluklanınca üstüne bas!', tauntEn: 'It paws the ground and charges, leaps, then charges again. It bounces off the wall and charges again. Every landing sends a shockwave: jump over it. Stomp it when its horns get stuck in the rock and it stops for breath!' },
@@ -160,6 +160,8 @@ export const BOSS = {
   waveG: 30,
   /** alt sınırlar (sn): ilk işaret, zincirin sonraki işareti, yorgunluk (kademe 2-3) */
   warnMin: 0.6,
+  /** iki boss'lu arenada öbürü saldırırken en çok bu kadar sıra beklenir (sn) */
+  turnWait: 1.5,
   chainMin: 0.45,
   tiredMin: 1.6,
 } as const
@@ -301,7 +303,15 @@ function lob(b: Boss, host: BossHost): number {
   return air - (low ? BOSS.lowAir : BOSS.lobAir)
 }
 
-export function updateBoss(b: Boss, host: BossHost, dt: number) {
+/** saldırıda (işaret ya da saldırı, görünür) */
+const busy = (o: Boss | null | undefined) => !!o && !o.hidden && (o.state === 'warn' || o.state === 'attack')
+
+/**
+ * `rival`: aynı arenadaki öbür boss (Çifte Boss Rush, Co-op Boss Kapışması). Biri işaret verip saldırırken öbürü yeni hamleye
+ * başlamaz, en çok `BOSS.turnWait` sn sırasını bekler (30 Kasım 2026: atışlar arenanın her yerine varınca iki boss'un mermisi
+ * üst üste biniyor, kaçışsız örüntü doğuyordu). Bekleyen boss olduğu durumda kalır (yorgunsa basılır).
+ */
+export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
   const p = host.player
   b.t += dt
   const k = pace(b)
@@ -321,15 +331,15 @@ export function updateBoss(b: Boss, host: BossHost, dt: number) {
       return
     case 'intro':
       b.timer -= dt
-      if (b.timer <= 0) begin(b, host)
+      if (b.timer <= 0 && (!busy(rival) || b.timer <= -BOSS.turnWait)) begin(b, host)
       return
     case 'hurt':
       b.timer -= dt
-      if (b.timer <= 0) begin(b, host)
+      if (b.timer <= 0 && (!busy(rival) || b.timer <= -BOSS.turnWait)) begin(b, host)
       return
     case 'tired':
       b.timer -= dt
-      if (b.timer <= 0) begin(b, host)
+      if (b.timer <= 0 && (!busy(rival) || b.timer <= -BOSS.turnWait)) begin(b, host)
       return
     case 'down':
       // yenildikten sonra geçen süre: çizim veda sahnesini buna göre oynatır

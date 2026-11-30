@@ -45,6 +45,9 @@ paths:
   Hat yalnız zengin kademede çizilir (temel kademede silüet kopyaları yazılımla boyayan cihazda kareyi kaçırtıyordu, verify-perf).
   Karakter 28 dünya pikseli boyunda, yatay çarpan 1 (kullanıcı: çok yer kaplıyordu, inceltilsin); kadraj yatayda ~21x13 karo
   (`resize`). Okunurluk boyla değil hatla sağlanır: karakteri yeniden büyütme, kamerayı yeniden yaklaştırma.
+- Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına
+  uzatılmış düz bir V'ydi): eller başın üstünde telde, biri önde biri arkada; kollar ters kinematikle normal boyda, dirsekler
+  dışa bükük, yüz açıkta; baş telin altında (`CABLE_Y`). Eller telin sarkmasına oturur (`render.ts` `cableSag`).
 - Düşman kırmızı haleyle çizilir (iki geçiş: önce kalın kırmızı hat), dost hayvanda hale yoktur; ikisi karışmasın.
 
 - Portreler vesikalık kadrajındadır: yakın yüz çekimi, baş tam, omuzların yalnız üstü, sade fon; oyundaki karakterle aynı kişi,

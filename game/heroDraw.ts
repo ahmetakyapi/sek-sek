@@ -299,6 +299,37 @@ export function climbPose(k: number): Pose {
   return { reach: [fa.r, na.r], arms: [fa.a, na.a], legs: [[38 + 14 * k, 78], [52 - 14 * k, 92]], hair: 0.2, lift: 0.1 }
 }
 
+/** teleferikte telin gövdeye göre yüksekliği (çizim biriminde, ayak tabanından): saçın üstünden geçer, baş telin altında */
+export const CABLE_Y = -104
+
+/**
+ * Teleferikte asılma (yan profil; 30 Kasım 2026, kullanıcı: eski poz çok kötüydü). Eski pozda kollar boyunun 2,6 katına
+ * uzatılıp düz bir V çiziyordu. Artık iki el de başın üstünde telde, biri önde biri arkada; kollar ters kinematikle (iki
+ * kemik) normal boyda ve dirsekleri hafif bükük tele varır (uzak kolun dirseği geriye, yakın kolunki öne). `k` (-1..1)
+ * ilerlerken ellerin tel boyunca sırayla kayması; `sway` (-1..1) bacakların sarkaç salınımı. Dizler hafif bükük sarkar.
+ */
+export function cablePose(k: number, sway: number): Pose {
+  const sy = HIP_Y + 1 - 22
+  const grab = (sx: number, hx: number, elbow: number): { a: [number, number]; r: number } => {
+    // el ucu (avuç) bileğin 2,6 birim ilerisinde: bilek hedefi telin o kadar altında
+    const dx = hx - sx
+    const dy = CABLE_Y + 2.6 - sy
+    const d = Math.hypot(dx, dy)
+    const r = Math.max(1, (d / (UPPER + FORE)) * 1.06)
+    const l1 = UPPER * r
+    const l2 = FORE * r
+    const cosA = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))
+    const a1 = Math.atan2(dx, dy) + elbow * Math.acos(cosA)
+    const ex = sx + Math.sin(a1) * l1
+    const ey = sy + Math.cos(a1) * l1
+    const a2 = Math.atan2(hx - ex, CABLE_Y + 2.6 - ey)
+    return { a: [(a1 * 180) / Math.PI, (a2 * 180) / Math.PI], r }
+  }
+  const fa = grab(-4, -16 - 5 * k, 1)
+  const na = grab(4, 20 + 5 * k, -1)
+  return { reach: [fa.r, na.r], arms: [fa.a, na.a], legs: [[-6 + sway * 14, 16 + Math.abs(sway) * 6], [6 + sway * 10, 24]], hair: 0.25, lift: 0.12, head: -0.15 }
+}
+
 /** kolun uzunluk çarpanı: pozda tek sayı ya da [uzak, yakın] */
 const armReach = (pose: Pose, i: number) => (Array.isArray(pose.reach) ? pose.reach[i] : (pose.reach ?? 1))
 

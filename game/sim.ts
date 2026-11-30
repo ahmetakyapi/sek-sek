@@ -1146,8 +1146,8 @@ export class World {
       // co-op dahil: düşünce bölüm son bayraktan kurulur, eş de oraya gelir (kural ikisine aynı)
       if (p.deadTimer <= 0) this.respawn()
       this.updateEnemies(dt)
-      if (this.boss) updateBoss(this.boss, this, dt)
-      if (this.boss2) updateBoss(this.boss2, this, dt)
+      if (this.boss) updateBoss(this.boss, this, dt, this.boss2)
+      if (this.boss2) updateBoss(this.boss2, this, dt, this.boss)
       this.updateTurrets(dt)
       if (this.chaser) this.updateChaser(dt)
       return
@@ -1158,8 +1158,8 @@ export class World {
     this.updateObjects(dt)
     for (const e of this.enemies) e.py = e.y
     this.updateEnemies(dt)
-    if (this.boss) updateBoss(this.boss, this, dt)
-    if (this.boss2) updateBoss(this.boss2, this, dt)
+    if (this.boss) updateBoss(this.boss, this, dt, this.boss2)
+    if (this.boss2) updateBoss(this.boss2, this, dt, this.boss)
     this.updateTurrets(dt)
     this.interactions()
     if (this.chaser) this.updateChaser(dt)

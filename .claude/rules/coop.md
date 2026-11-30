@@ -33,7 +33,7 @@ rekora fark, ikili unvanlar, "Tekrar" / "Başka Şehir". Sunucu sıralaması yok
 "Her moda sıralama" dışında kalır). Sim'e eş kuralı eklersen `updateCoop`a yaz.
 
 Boss Kapışması (`CoopSetup` kipi): seçilen boss'un arenası (`coopLevel`), isteğe bağlı ikinci boss `LevelDef.bossOf2`
-(`World.boss2`: kapı ikisi de düşünce açılır) ve zorluk `bossBoost` (kademe + hız; Normal, Öfkeli, Kâbus). Kamera ikisinin ortasına
+(`World.boss2`: kapı ikisi de düşünce açılır; biri saldırırken öbürü en çok 1,5 sn sırasını bekler, `.claude/rules/boss.md`) ve zorluk `bossBoost` (kademe + hız; Normal, Öfkeli, Kâbus). Kamera ikisinin ortasına
 bakar; uzaklık görünür alanın %80'ini aşınca geride kalan öne ışınlanır. Düşmanlar ve boss'un nişanı yalnız oyuncuyu izler.
 Co-op ilerlemeye ve şehir rekoruna dokunmaz; ikilinin kendi rekoru `save.coop` (`coopKey`: `yol:<şehir>`, `parkur:<mücadele>`,
 `boss:<a>+<b>:<zorluk>`). Kipler `CoopPlan.mode`: Şehir Yolu, Boss Kapışması, Parkur (ALL_CHALLENGES, şehri bitirilmiş olanlar).

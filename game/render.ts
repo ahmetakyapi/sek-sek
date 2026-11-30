@@ -4,7 +4,7 @@ import { drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './
 import { CHARACTERS, type CharacterDef } from './characters'
 import type { Boss } from './boss'
 import { drawBoss } from './bossDraw'
-import { INK, LOOKS, POSES, setPainted, airPoseInto, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStroke, type Look, type Pose } from './heroDraw'
+import { INK, LOOKS, POSES, setPainted, airPoseInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStroke, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto } from './stance'
 import { NO_KIT, type Kit } from './accessories'
 import { TerrainHD } from './terrainDraw'
@@ -4531,17 +4531,17 @@ export class Renderer {
         // kalın çelik tel: mürekkep hat, gövde, üstte ince parıltı (açık gökte de seçilsin)
         line()
         c.strokeStyle = INK
-        c.lineWidth = sc * 3.6
+        c.lineWidth = sc * 2.8
         c.stroke()
         line()
         c.strokeStyle = '#7d8592'
-        c.lineWidth = sc * 2
+        c.lineWidth = sc * 1.5
         c.stroke()
         c.save()
-        c.translate(0, -sc * 0.5)
+        c.translate(0, -sc * 0.4)
         line()
         c.strokeStyle = 'rgba(232,240,248,0.75)'
-        c.lineWidth = sc * 0.6
+        c.lineWidth = sc * 0.5
         c.stroke()
         c.restore()
         // uçlarda makara
@@ -5590,6 +5590,23 @@ export class Renderer {
     this.ctx.drawImage(e.cv, Math.round((h.x - cx) * sc - W / 2), Math.round((h.y - cy) * sc - oy))
   }
 
+  /** teleferik telinin `x`teki sarkması (dünya px): drawRopes'taki ikinci derece eğriyle aynı */
+  private cableSag(x: number, y: number) {
+    const w = this.world
+    if (!w) return 0
+    const ty = Math.floor(y / T)
+    const tx = Math.floor(x / T)
+    if (w.tile(tx, ty) !== CABLE) return 0
+    let start = tx
+    while (start > 0 && w.tile(start - 1, ty) === CABLE) start--
+    let end = tx
+    while (w.tile(end + 1, ty) === CABLE) end++
+    const a = start * T
+    const b = (end + 1) * T
+    const u = Math.max(0, Math.min(1, (x - a) / (b - a)))
+    return 4 * Math.min(4, (b - a) / 40) * u * (1 - u)
+  }
+
   /** asılma ve yüzme pozlarının evresi (oyuncu başına): yalnız hareket ederken ilerler */
   private holdPhase = new WeakMap<Player, { x: number; y: number; ph: number; rot: number }>()
 
@@ -5614,13 +5631,11 @@ export class Renderer {
       if (moved) st.ph += dt * 7.5
       const r = moved ? Math.sin(st.ph) : 0
       const sway = moved ? Math.sin(st.ph) : Math.sin(this.t * 1.7) * 0.25
-      // eller başın üstünde telde, baş telin altında; kollar V: biri öne uzanırken öbürü geride tutar, yüz açıkta kalır
-      const far = 158 - 8 * r
-      const near = 204 + 8 * r
-      const pose: Pose = { arms: [[far, far + 4], [near, near - 4]], legs: [[-4 + sway * 16, 12 + Math.abs(sway) * 8], [8 + sway * 12, 20]], hair: 0.25, lift: 0.15, reach: 2.6 }
+      // eller başın üstünde telde, baş telin altında; kollar normal boyda, dirsekler hafif bükük (heroDraw cablePose)
+      const pose = cablePose(r, sway)
       const top = Math.min(...handPos(pose).map((h) => h.y)) * (size / 100)
-      // tel, oyuncu kutusunun 1 px üstünde: en yüksek el tam tele değer
-      const dy = p.y + 1 - top - (p.y + p.h)
+      // tel, oyuncu kutusunun 1 px üstünde: en yüksek el tam tele değer; tel ortada sarkar (drawRopes ile aynı eğri)
+      const dy = p.y + 1 + this.cableSag(p.x + p.w / 2, p.y + 1) - top - (p.y + p.h)
       return { pose, rot: sway * 0.07, pivot: -top, dy, moving: moved }
     }
     if (p.hang === 1) {

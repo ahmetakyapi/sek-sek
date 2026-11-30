@@ -39,6 +39,9 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   hamlenin başında seçilir; oyuncu o yana geçerse en çok iki kez döner, sonra olduğu yerden atar, en geç 4,5 sn'de atar
   (eskiden köşe her karede seçiliyor, ortada gidip gelen oyuncuda boss hiç atmıyordu). Boss hiçbir hamlede oyuncunun
   üstüne yürüyerek çekilmez.
+  **İki boss'lu arena** (Çifte Boss Rush, Co-op Boss Kapışması; 30 Kasım 2026): biri işaret verip saldırırken öbürü yeni hamleye
+  başlamaz, en çok 1,5 sn sırasını bekler (`updateBoss` `rival`, `BOSS.turnWait`); bekleyen olduğu durumda kalır, yorgunsa
+  basılır.
   Şok dalgası yeni bir mermi türü değildir: yerden giden, hafif yerçekimiyle yere gömülüp sönen alçak mermidir (ömrü ~0,6 sn,
   menzili ~80 px): üstünden atlanır ya da uzakta durulur, bir sonraki inişten önce söner.
 - **Alt sınırlar (her kademede):** ilk işaret en az 0,6 sn (`BOSS.warnMin`); zincirin sonraki hamlesinden önce en az
