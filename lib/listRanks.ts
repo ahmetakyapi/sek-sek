@@ -53,11 +53,27 @@ export const rankLabel = (r: ListRank | undefined): { kind: 'lead' | 'rank' | 'l
 }
 
 const cache = new Map<string, { at: number; data: Record<string, ListRank> }>()
+const listeners = new Set<() => void>()
+
+/**
+ * Skor sunucuya yazıldı: önbellek düşer, açık listeler kendini hemen yeniler (1 Aralık 2026, kullanıcı: bölümü bitirince
+ * listede sonuç ve "Lider" görünmüyordu, çıkıp girmek gerekiyordu; 30 sn'lik önbellek eski sırayı gösteriyordu).
+ */
+export function invalidateRanks() {
+  cache.clear()
+  for (const f of listeners) f()
+}
 
 /** `enabled` yanlışken istek atılmaz (liste ekranı kapalıyken) */
 export function useListRanks(kind: RankKind, me: string, enabled = true): Record<string, ListRank> {
   const key = `${kind}|${me.toLocaleLowerCase('tr')}`
   const [data, setData] = useState<Record<string, ListRank>>(() => cache.get(key)?.data ?? {})
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    const f = () => setVersion((v) => v + 1)
+    listeners.add(f)
+    return () => void listeners.delete(f)
+  }, [])
   useEffect(() => {
     if (!enabled) return
     const hit = cache.get(key)
@@ -75,6 +91,6 @@ export function useListRanks(kind: RankKind, me: string, enabled = true): Record
       })
       .catch(() => {})
     return () => ac.abort()
-  }, [key, kind, me, enabled])
+  }, [key, kind, me, enabled, version])
   return data
 }

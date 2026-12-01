@@ -23,7 +23,7 @@ import { Renderer } from '@/game/render'
 import { World } from '@/game/sim'
 import { emptyInput, type Input, type LevelDef } from '@/game/types'
 import { localize, useLang, useT } from '@/lib/i18n'
-import { formatTime } from '@/lib/storage'
+import { formatSec, formatTime } from '@/lib/storage'
 import { PING_KEYS, PING_TEXT, coopAwards, credit, emptyShare, legTimes, pingFromKey, type CoopShare } from '@/lib/coopRules'
 import { RESCUE_TIME, type PingKind } from '@/game/sim'
 
@@ -215,7 +215,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
                   <CourseScene map={level.map} city={level.city} className="h-[clamp(90px,20vh,200px)] wide:h-auto wide:min-h-[100px] wide:flex-1" />
                   <figcaption className="mt-2 flex items-baseline justify-between gap-3">
                     <span className="min-w-0 font-display text-xl leading-tight text-cream">{mode === 'yol' ? displayName(LEVELS[plan.level]) : t(course!.name)}</span>
-                    <span className="shrink-0 text-[13px] text-muted">{mode === 'yol' ? t(lv.difficulty) : t('Altın süre {s} sn', { s: level.medals[0] })}</span>
+                    <span className="shrink-0 text-[13px] text-muted">{mode === 'yol' ? t(lv.difficulty) : t('Altın süre {s}', { s: formatSec(level.medals[0]) })}</span>
                   </figcaption>
                   {recordLine && <p className="mt-0.5 text-[13px] font-semibold text-gold">{recordLine}</p>}
                 </figure>

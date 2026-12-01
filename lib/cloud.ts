@@ -1,5 +1,6 @@
 'use client'
 
+import { invalidateRanks } from './listRanks'
 import type { GhostRun } from '@/game/ghost'
 import { loadGhost } from './ghost'
 import { cityVersion } from './mapVersion'
@@ -93,6 +94,7 @@ export async function syncBests(s: Save) {
   }
   try {
     const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playerId: s.player.id, token: s.player.token, batch }) })
+    if (r.ok) invalidateRanks()
     if (r.ok) {
       localStorage.setItem(mark, sign)
       // cihazdaki rekor hayaletleri de (rekorla birlikte kaydedilmişti): skor tablosundan onlarla yarışılabilsin

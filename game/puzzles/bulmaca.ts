@@ -47,7 +47,7 @@ export const PUZZLE_COURSES_B: Challenge[] = [
   {
     id: 'usta-sandik-ferhat',
     level: 'amasya',
-    name: 'Ferhat Su Kanalı',
+    name: 'Amasya Su Kanalı',
     from: 0,
     to: 0,
     par: 30.8,

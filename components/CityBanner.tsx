@@ -83,12 +83,15 @@ export function Toggle({ label, on, onChange, hint, tag }: { label: string; on: 
   )
 }
 
-/** Açık/kapalı ayarın altında ince ses düzeyi çubuğu (0-100). Kapalıyken gizlenir: liste kısa kalsın. */
-export function Level({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+/**
+ * Açık/kapalı ayarın altında ince ses düzeyi çubuğu (0-100). Kapalıyken gizlenir: liste kısa kalsın. `onCommit` sürgü
+ * bırakılınca (fare, dokunma ya da ok tuşu) çağrılır: ses örneği o an çalar, sürüklerken üst üste binmez.
+ */
+export function Level({ label, value, onChange, onCommit }: { label: string; value: number; onChange: (v: number) => void; onCommit?: () => void }) {
   return (
     <label className="flex items-center gap-3 px-1 pb-2 pt-0.5 text-[13px] text-muted short:pb-1.5">
       <span className="w-14 shrink-0">{label}</span>
-      <input type="range" min={0} max={100} step={5} value={Math.round(value * 100)} onChange={(e) => onChange(Number(e.target.value) / 100)} className="px-range min-w-0 flex-1" aria-label={label} />
+      <input type="range" min={0} max={100} step={5} value={Math.round(value * 100)} onChange={(e) => onChange(Number(e.target.value) / 100)} onPointerUp={onCommit} onKeyUp={(e) => /^(Arrow|Home|End|Page)/.test(e.key) && onCommit?.()} className="px-range min-w-0 flex-1" aria-label={label} aria-valuetext={`%${Math.round(value * 100)}`} />
       <span className="w-9 shrink-0 text-right tabular-nums text-cream">{Math.round(value * 100)}</span>
     </label>
   )
@@ -97,11 +100,13 @@ export function Level({ label, value, onChange }: { label: string; value: number
 /** Birkaç seçenekten biri: küçük, yan yana düğmeler (Rahat Mod hızı gibi) */
 export function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex items-center gap-3 px-1 pb-2 pt-0.5 text-[13px] text-muted short:pb-1.5" role="group" aria-label={label}>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 pb-2 pt-0.5 text-[13px] text-muted short:pb-1.5" role="group" aria-label={label}>
       <span className="shrink-0">{label}</span>
-      <span className="ml-auto flex gap-1">
+      {/* seçenekler eşit genişlikte; yanına sığmazsa etiketin altına kendi satırına iner: dar sütunda (molanın sağ sütunu)
+          panelden taşmaz, yazısı kesilmez (1 Aralık 2026) */}
+      <span className="ml-auto grid min-w-0 max-w-[240px] shrink grow basis-[176px] auto-cols-fr grid-flow-col gap-1">
         {options.map((o) => (
-          <button key={String(o.v)} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={`min-h-[28px] min-w-[42px] px-2 py-1 text-[13px] font-bold tabular-nums ${value === o.v ? 'bg-gold text-ink' : 'bg-ink/40 text-muted hover:text-cream [box-shadow:inset_0_0_0_2px_#37337a]'}`}>
+          <button key={String(o.v)} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={`min-h-[28px] min-w-0 px-1 py-1 text-[13px] font-bold tabular-nums ${value === o.v ? 'bg-gold text-ink' : 'bg-ink/40 text-muted hover:text-cream [box-shadow:inset_0_0_0_2px_#37337a]'}`}>
             {o.label}
           </button>
         ))}

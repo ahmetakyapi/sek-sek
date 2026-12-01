@@ -992,7 +992,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
   amasya: {
     subtitle: 'Both Banks of the Yeşilırmak',
     item: 'Apple',
-    intro: 'From the bay windows of the riverside houses to the Royal Rock Tombs, from Ferhat’s water channel to the Sultan Bayezid II Complex. The city of princes, squeezed between the mountain and the river.',
+    intro: 'From the bay windows of the riverside houses to the Royal Rock Tombs, from the water channel carved into the rock to the Sultan Bayezid II Complex. The city of princes, squeezed between the mountain and the river.',
     note: 'The Yeşilırmak splits the city in two: riverside houses on one bank, royal tombs carved into the rock on the other. Eat a misket apple straight from the branch, and at dusk watch the lights fall on the river.',
     facts: [
       { title: 'The Royal Rock Tombs', text: 'The monumental tombs on the slope of Mount Harşena were carved into the rock for the kings of Pontus in the Hellenistic period. They can be seen from almost anywhere in the city.' },
@@ -1003,7 +1003,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'Welcome to Amasya! The bay windows of the riverside houses are steps: hop from house to house, and climb the tallest roof too.',
       'The Royal Rock Tombs: climb the rock steps to the top. Where you cannot reach, jump at the wall and jump again when you touch it.',
-      'Ferhat’s Water Channel: step on the plate and the blue bridge appears while the orange one lifts. The second plate brings the orange back.',
+      'The water channel: step on the plate and the blue bridge appears while the orange one lifts. The second plate brings the orange back.',
       'The Sultan Bayezid II Complex: cross the domes into the courtyard. The square gate is at the far end.',
     ],
     npcs: [

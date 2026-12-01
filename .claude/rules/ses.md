@@ -26,3 +26,8 @@ altında doğa sesi (kuş, rüzgâr, su). Ses ~−18 LUFS, dinamik aralığı da
 - **Kanıt:** `PORT=3100 node scripts/audio-render.cjs <klasör>` (ortam-* parçaları doğa sesini de çalar) →
   `python3 scripts/audio-render-analiz.py <klasör>`; spektrumda kuş cıvıltısı 2-4 kHz'de seyrek çizgiler, rüzgâr alt-ortada
   yumuşak bant olarak görünmeli: `ffmpeg -i x.wav -lavfi showspectrumpic=s=1600x400:scale=log:fscale=log:stop=6000 x.png`.
+
+**Ses düzeyi ayarı (1 Aralık 2026, kullanıcı).** Sürgü (0-100) kazanca karesel eğriyle gider (`audio.ts` `volumeGain`: %50 ≈ -12 dB,
+%10 ≈ -40 dB); doğrusal kazançta üst yarı fark etmiyor, alt uçta ses birden kesiliyordu. Efekt sürgüsü bırakılınca o düzeyde kısa
+bir çan örneği çalar (`previewSfx`), müzik sürgüsü oynatılırken molanın kısıklığı 1,6 sn kalkar (`previewMusic`). Düzeyi sıfır olan
+ses açılınca %50'den açılır. Ayar Mola ve Ayarlar'da aynı bileşen (`CityBanner.tsx` `Level`, `onCommit`).

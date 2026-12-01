@@ -53,6 +53,8 @@ export const CHALLENGES: Challenge[] = [
 
 /** Kesitte yalnız yol kalır: toplananlar, konuşanlar, öteki bayraklar ve final işaretleri boşalır */
 const STRIP = /[PEFC$!n?@&QGK]/g
+/** elle çizilmiş parkurda kalkanlar: hatıra, pul, nazar */
+const NO_ITEMS = /[C$!]/g
 
 /** Bütün mücadeleler: şehirden kesilenler ve Öfke Parkurları (kimlikle arama, skor ve hile önleme bunu kullanır) */
 export const ALL_CHALLENGES: Challenge[] = [...CHALLENGES, ...MASTER_COURSES, ...RAGE_COURSES]
@@ -80,7 +82,8 @@ export function challengeMedals(c: Challenge): [number, number, number] {
 export function challengeLevel(c: Challenge): LevelDef {
   const l = LEVELS.find((x) => x.id === c.level)!
   const medals = challengeMedals(c)
-  if (c.map) return { ...l, id: `mucadele-${c.id}`, name: c.name, map: [...c.map], medals, hints: [], npcs: [], finaleAt: undefined, wind: undefined }
+  // mücadelede hatıra, pul ve nazar toplanmaz (1 Aralık 2026, kullanıcı): elle çizilmiş parkurdan da kalkar, iş yalnız yoldur
+  if (c.map) return { ...l, id: `mucadele-${c.id}`, name: c.name, map: c.map.map((r) => r.replace(NO_ITEMS, ' ')), medals, hints: [], npcs: [], finaleAt: undefined, wind: undefined }
   const door = Math.min(...l.map.map((r) => (r.includes('@') ? r.indexOf('@') : Infinity)))
   const flags: [number, number][] = []
   for (let x = 0; x < door; x++)

@@ -20,7 +20,7 @@ import { LEVELS } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
 import { DAILY_RULES, extraMissing, RAGE_RULES, RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentFor, tournamentTotal, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
-import { formatTime } from '@/lib/storage'
+import { formatSec, formatTime } from '@/lib/storage'
 import { lastMode, markIntroSeen, rememberCity, rememberMode, seenIntros, type LastMode } from '@/lib/recentCities'
 import { FILTERS, MODES, NAME, TILE_ORDER, matchesQuery, modeForDigit, neighbor, passesFilter, recommend, type ModeFilter, type ModeId, type TileId } from '@/lib/modeHints'
 
@@ -1190,6 +1190,17 @@ function RulePreview({ rule, level, className = '' }: { rule: DailyRule; level: 
   )
 }
 
+/** kurulum adımının başlığı: numara, ad, kısa not */
+function StepTitle({ n, text, note }: { n: number; text: string; note?: string }) {
+  return (
+    <p className="mb-1.5 flex items-center gap-2 text-[13px] short:hidden">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold font-bold text-ink">{n}</span>
+      <span className="font-display text-[15px] text-cream">{text}</span>
+      {note && <span className="truncate text-muted max-sm:hidden">{note}</span>}
+    </p>
+  )
+}
+
 /** Kurallı Koşu kurulumu: şehir + kural; her kuralın o şehirdeki rekoru kartında yazar */
 export function RuleSetup({ rage, startLevel, startRule, finished, records, onStart, onBack }: { /** Sinir Bozucu modlar (yalnız RAGE_RULES) */ rage?: boolean; startLevel: number; /** açılışta seçili kural (Kovalamaca kartından) */ startRule?: DailyRule; /** bitirilmiş şehirlerin dizinleri: kural yalnız bir kez geçilmiş şehirde açılır */ finished: number[]; records: Record<string, number>; onStart: (level: number, rule: DailyRule) => void; onBack: () => void }) {
   const t = useT()
@@ -1200,6 +1211,8 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
   const [level, setLevel] = useState(fitting.includes(startLevel) ? startLevel : (fitting[0] ?? finished[0] ?? 0))
   const [rule, setRule] = useState<DailyRule>(startRule && list.includes(startRule) ? startRule : (byHeat(list).find((r) => ruleFits(r, LEVELS[level])) ?? list[0]))
   const lv = localize(LEVELS[level], lng)
+  /** şehir listesi açık mı (sağ panelde önizlemenin yerine açılır; kapalıyken tek satır "Şehir: … · Değiştir") */
+  const [picking, setPicking] = useState(false)
   const fits = ruleFits(rule, LEVELS[level])
   const done = list.filter((r) => records[ruleKey(lv.id, r)] !== undefined).length
   const def = DAILY_RULES[rule]
@@ -1217,7 +1230,7 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
           note={rage ? t('Sabrını sına: her mod oyunu başka bir yerinden zorlaştırır.') : t('Aynı şehir, başka oyun: kuralı ve şehri sen seç.')}
           side={
             <span className="border-2 border-line bg-ink/40 px-2 py-1.5 text-[13px] tabular-nums text-muted max-sm:hidden">
-              {t('{city}: {n}/{total}', { city: lv.name, n: done, total: list.length })}
+              {t('{city}: {n}/{total} mod bitti', { city: lv.name, n: done, total: list.length })}
             </span>
           }
           onBack={onBack}
@@ -1225,12 +1238,33 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
         <div className="mt-4 grid min-h-0 flex-1 gap-4 max-sm:grid-rows-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] short:mt-2 short:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           {/* sol: modlar ailelerine göre; her kutucukta simge, ad, zorluk ve bu şehirdeki rekor */}
           <div className="overlay-scroll -mx-1 min-h-0 overflow-y-auto px-1">
+            {/* yönlendirme: önce mod, sonra şehir (1 Aralık 2026, kullanıcı: neyin ne olduğu anlaşılmıyordu) */}
+            {rage && (
+              <div className="flex items-center justify-between gap-2">
+                <StepTitle n={1} text={t('Mod Seç')} note={t('Alevler zorluğu gösterir; ★ rekorun')} />
+                <button
+                  type="button"
+                  className="mb-1.5 shrink-0 border-2 border-line bg-ink/40 px-2 py-1 text-[12px] font-bold text-cream hover:border-gold hover:text-gold short:mb-1"
+                  title={t('Bu şehirde henüz bitirmediğin, uyan bir mod seçer')}
+                  onClick={() => {
+                    const open = list.filter((r) => ruleFits(r, LEVELS[level]))
+                    const fresh = open.filter((r) => records[ruleKey(lv.id, r)] === undefined && r !== rule)
+                    const pool = fresh.length ? fresh : open.filter((r) => r !== rule)
+                    if (pool.length) setRule(pool[Math.floor(Math.random() * pool.length)])
+                  }}
+                >
+                  🎲 {t('Rastgele')}
+                </button>
+              </div>
+            )}
             {groups.map(({ f, rules }) => (
               <section key={f} className="mb-3 last:mb-0">
-                {rage && <SectionTitle title={t(FAMILIES[f].name)} note={t(FAMILIES[f].tagline)} tone={FAMILIES[f].color} className="mb-1.5" />}
+                {rage && <SectionTitle title={`${t(FAMILIES[f].name)} · ${rules.filter((r) => records[ruleKey(lv.id, r)] !== undefined).length}/${rules.length}`} note={t(FAMILIES[f].tagline)} tone={FAMILIES[f].color} className="mb-1.5" />}
                 <div className={`grid gap-1.5 ${rage ? 'grid-cols-4' : 'grid-cols-2 max-sm:grid-cols-3'}`}>
                   {rules.map((r) => {
                     const ok = ruleFits(r, LEVELS[level])
+                    // bu şehre uymayan mod da seçilir: uyan ilk şehre geçilir (kilitli kutu yerine yönlendirme)
+                    const elsewhere = finished.find((i) => ruleFits(r, LEVELS[i]))
                     const b = records[ruleKey(lv.id, r)]
                     const sel = rule === r
                     const c = FAMILIES[RULE_ART[r].family].color
@@ -1238,8 +1272,12 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
                       <button
                         key={r}
                         aria-pressed={sel}
-                        disabled={!ok}
-                        onClick={() => setRule(r)}
+                        disabled={!ok && elsewhere === undefined}
+                        title={!ok && elsewhere !== undefined ? t('Bu şehirde yok: seçince {city} açılır', { city: localize(LEVELS[elsewhere], lng).name }) : undefined}
+                        onClick={() => {
+                          setRule(r)
+                          if (!ok && elsewhere !== undefined) setLevel(elsewhere)
+                        }}
                         className={`flex min-w-0 border-2 px-1.5 py-1.5 transition-colors disabled:opacity-40 ${rage ? 'items-center gap-1.5 text-left max-sm:flex-col max-sm:gap-1 max-sm:text-center short:flex-col short:gap-0.5 short:py-1 short:text-center' : 'items-center gap-2.5 px-2 py-2 text-left max-sm:flex-col max-sm:gap-1 max-sm:text-center short:py-1'} ${sel ? '' : 'border-line bg-ink/40 hover:bg-panel-2'}`}
                         style={sel ? { borderColor: c, background: `${c}22` } : undefined}
                       >
@@ -1251,7 +1289,7 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
                           <span className={`block font-display leading-tight text-cream max-sm:text-[12px] ${rage ? `line-clamp-2 ${!t(DAILY_RULES[r].name).includes(' ') && t(DAILY_RULES[r].name).length >= 10 ? 'text-[12px] tracking-[-0.01em]' : 'text-[13px]'} short:text-[11px]` : 'truncate text-[16px]'}`}>{t(DAILY_RULES[r].name)}</span>
                           <span className={`mt-0.5 flex items-center gap-1.5 max-sm:justify-center short:justify-center`}>
                             <Heat n={RULE_ART[r].heat} label={t('Zorluk {n}/5', { n: RULE_ART[r].heat })} />
-                            {b !== undefined ? <span className="text-[11px] tabular-nums text-gold max-sm:hidden short:hidden">★ {formatTime(b)}</span> : !ok ? <span className="text-[11px] text-muted max-sm:hidden short:hidden">{t('Bu Şehirde Yok')}</span> : null}
+                            {b !== undefined ? <span className="text-[11px] tabular-nums text-gold max-sm:hidden short:hidden">★ {formatTime(b)}</span> : !ok ? <span className="text-[11px] text-muted max-sm:hidden short:hidden">{t('Başka Şehirde')}</span> : null}
                           </span>
                           {!rage && <span className="mt-1 block text-[13px] leading-snug text-muted max-sm:hidden short:hidden">{t(DAILY_RULES[r].text)}</span>}
                         </span>
@@ -1262,52 +1300,76 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
               </section>
             ))}
           </div>
-          {/* sağ: seçilen modun canlı önizlemesi, ne değiştirdiği, şehir ve başla */}
+          {/* sağ: seçilen modun büyük canlı önizlemesi, ne değiştirdiği, tek satır şehir seçici ve büyük Başla (1 Aralık 2026:
+              şehir listesi hep açık duruyor, paneli kalabalık gösteriyordu; artık "Değiştir"e basınca aynı yerde açılır) */}
           <section className="flex min-h-0 flex-col border-2 bg-ink/30 p-2.5" style={{ borderColor: `${fam.color}88` }}>
-            {/* telefonda önizleme yer yemesin: listede yer kalsın, ne yaptığı yazıyla söylensin */}
-            <RulePreview rule={rule} level={level} className="min-h-[84px] flex-1 max-sm:hidden short:hidden" />
-            <div className="mt-2 flex items-center justify-between gap-2 max-sm:mt-0">
-              <p className="flex min-w-0 items-center gap-2 font-display text-xl leading-tight text-cream short:text-lg">
-                <span className="hidden shrink-0 sm:hidden max-sm:inline-flex" style={{ color: fam.color }}>
-                  <RuleIcon rule={rule} size={20} />
-                </span>
-                <span className="truncate">{t(def.name)}</span>
-              </p>
-              <Heat n={art.heat} label={t('Zorluk {n}/5', { n: art.heat })} className="shrink-0 scale-125 origin-right" />
-            </div>
-            <p className="mt-1 text-[13px] leading-snug text-muted short:hidden">
-              {t(def.text)}
-              {lim ? ` ${t('Sınır: {s} sn.', { s: lim })}` : ''}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-1 max-sm:hidden">
-              {rulePerks(rule).map((p) => (
-                <span key={p.text} className="flex items-center gap-1 border-2 border-line bg-ink/50 px-1.5 py-0.5 text-[12px] font-semibold text-cream/90">
-                  <span style={{ color: FAMILIES[RULE_ART[p.icon].family].color }}>
-                    <RuleIcon rule={p.icon} size={14} />
+            {picking ? (
+              <>
+                {rage && <StepTitle n={2} text={t('Şehir Seç')} note={t('Yalnız bu moda uyan şehirler açık')} />}
+                <CityPicker
+                  value={level}
+                  onChange={(i) => (setLevel(i), setPicking(false))}
+                  isOpen={(i) => finished.includes(i)}
+                  fits={(i) => ruleFits(rule, LEVELS[i])}
+                  record={(id) => records[ruleKey(id, rule)]}
+                  badge={t('Bu kuralda rekorun')}
+                  compact
+                  className="min-h-[120px] flex-1"
+                />
+                <button type="button" className="pixel-btn mt-2 w-full justify-center py-2 text-[14px]" onClick={() => setPicking(false)}>
+                  {t('Tamam')}
+                </button>
+              </>
+            ) : (
+              <>
+                {/* telefonda önizleme yer yemesin: listede yer kalsın, ne yaptığı yazıyla söylensin */}
+                <RulePreview rule={rule} level={level} className="min-h-[110px] flex-1 max-sm:hidden short:hidden" />
+                <div className="mt-2 flex items-center justify-between gap-2 max-sm:mt-0">
+                  <p className="flex min-w-0 items-center gap-2 font-display text-2xl leading-tight text-cream short:text-lg">
+                    <span className="hidden shrink-0 sm:hidden max-sm:inline-flex" style={{ color: fam.color }}>
+                      <RuleIcon rule={rule} size={20} />
+                    </span>
+                    <span className="truncate">{t(def.name)}</span>
+                  </p>
+                  <span className="flex shrink-0 items-center gap-2 text-[12px] text-muted">
+                    {t('Zorluk')}
+                    <Heat n={art.heat} label={t("Zorluk {n}/5", { n: art.heat })} />
                   </span>
-                  {t(p.text, p.vars)}
-                </span>
-              ))}
-            </div>
-            <div className="pt-2">
-              <CityPicker
-                value={level}
-                onChange={setLevel}
-                isOpen={(i) => finished.includes(i)}
-                fits={(i) => ruleFits(rule, LEVELS[i])}
-                record={(id) => records[ruleKey(id, rule)]}
-                badge={t('Bu kuralda rekorun')}
-                compact
-                className="h-[clamp(150px,24vh,230px)] short:h-[110px]"
-              />
-              <p className="mt-1.5 flex items-center justify-between text-[13px] text-muted short:hidden">
-                <span>{t('Bu şehirde rekorun')}</span>
-                <span className={`font-display text-[16px] tabular-nums ${best !== undefined ? 'text-gold' : 'text-muted'}`}>{best !== undefined ? formatTime(best) : '—'}</span>
-              </p>
-              <button className="pixel-btn primary mt-1.5 w-full justify-center py-2.5 text-base short:py-2" disabled={!fits} onClick={() => (rememberCity(LEVELS[level].id), onStart(level, rule))}>
-                {fits ? ic(t('▶ Oyna')) : t('Bu Şehirde Yok')}
-              </button>
-            </div>
+                </div>
+                <p className="mt-1 text-[13px] leading-snug text-muted short:hidden">
+                  {t(def.text)}
+                  {lim ? ` ${t('Sınır: {s} sn.', { s: lim })}` : ''}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1 max-sm:hidden">
+                  {rulePerks(rule).map((p) => (
+                    <span key={p.text} className="flex items-center gap-1 border-2 border-line bg-ink/50 px-1.5 py-0.5 text-[12px] font-semibold text-cream/90">
+                      <span style={{ color: FAMILIES[RULE_ART[p.icon].family].color }}>
+                        <RuleIcon rule={p.icon} size={14} />
+                      </span>
+                      {t(p.text, p.vars)}
+                    </span>
+                  ))}
+                </div>
+                {/* tek satır şehir seçici: plaka, ad, bu moddaki rekor ve Değiştir */}
+                <div className="mt-2 flex items-center gap-2 border-2 border-line bg-ink/50 px-2 py-1.5">
+                  <span className="plate shrink-0 text-[13px]">
+                    <span>{String(LEVELS[level].plate).padStart(2, '0')}</span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-display text-[15px] leading-tight text-cream">{lv.name}</span>
+                    <span className="block text-[12px] leading-tight text-muted">
+                      {best !== undefined ? t('Rekorun {time}', { time: formatTime(best) }) : t('Bu modda rekorun yok')}
+                    </span>
+                  </span>
+                  <button type="button" className="pixel-btn shrink-0 px-2.5 py-1 text-[13px]" onClick={() => setPicking(true)}>
+                    {t('Şehir Değiştir')}
+                  </button>
+                </div>
+                <button className="pixel-btn primary mt-2 w-full justify-center py-3 text-base short:py-2" disabled={!fits} onClick={() => (rememberCity(LEVELS[level].id), onStart(level, rule))}>
+                  {fits ? (rage ? ic(`▶ ${t(def.name)} · ${lv.name}`) : ic(t('▶ Oyna'))) : t('Bu Şehirde Yok')}
+                </button>
+              </>
+            )}
           </section>
         </div>
       </div>
@@ -1484,7 +1546,7 @@ export function DuelSetup({ initial, unlocked, finished, canSide, onStart, onBac
               )}
               <CourseScene map={level.map} city={level.city} className="mt-2 h-[clamp(32px,5vh,84px)] max-sm:hidden short:hidden" />
               <p className="mt-1.5 text-[13px] leading-snug text-muted">
-                {v.course ? t('Kısa ve sert: zor şehrin en sıkı yeri, bayraksız.') : lv.subtitle} · <span className="whitespace-nowrap font-semibold text-gold">{t('Altın süre {s} sn', { s: level.medals[0] })}</span>
+                {v.course ? t('Kısa ve sert: zor şehrin en sıkı yeri, bayraksız.') : lv.subtitle} · <span className="whitespace-nowrap font-semibold text-gold">{t('Altın süre {s}', { s: formatSec(level.medals[0]) })}</span>
               </p>
             </section>
             <section>

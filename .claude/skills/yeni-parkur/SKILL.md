@@ -44,4 +44,4 @@ kilit metni eklersen o da TR + EN.
 
 ## 5. Bitiş
 
-`npx tsc --noEmit --noUnusedLocals --noUnusedParameters` → `npm test` → değişen parkurlar için `verify-challenges` → `npm run build` → `/yayinla`.
+`npx tsc --noEmit --noUnusedLocals --noUnusedParameters` → `npm run test:hizli` (çalışırken) / `npm test` (push'tan önce) → değişen parkurlar için `verify-challenges` → `npm run build` → `/yayinla`.

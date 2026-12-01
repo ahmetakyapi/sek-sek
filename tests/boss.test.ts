@@ -3,7 +3,6 @@ import { BOSS, BOSSES, burrowHoles, makeBoss, touchBoss, updateBoss, type Boss, 
 import { LEVELS } from '../game/levels'
 import type { Projectile } from '../game/sim'
 import type { CityKey } from '../game/types'
-import { fightBoss } from '../scripts/bossbot'
 
 const DT = 1 / 120
 const FLOOR = 320
@@ -314,25 +313,7 @@ describe('boss kademeleri', () => {
   })
 })
 
-describe('boss’lar yenilebilir (bot gerçek fizikle dövüşür)', () => {
-  it.each(LEVELS.map((l) => [l.name, l]))('%s: bot da zayıf oyuncu botu da yener', (_n, l) => {
-    const r = fightBoss(l)
-    expect(r.won, `kalan can ${r.hpLeft}`).toBe(true)
-    expect(r.deaths).toBeLessThanOrEqual(2)
-    const weak = fightBoss(l, { weak: true })
-    expect(weak.won, `zayıf oyuncu: kalan can ${weak.hpLeft}`).toBe(true)
-  }, 60_000)
-
-  // insan payı: bot yalnız gösterilmiş işaretin sonucunu öngörür ve bir dilim geç tepki verir (scripts/bossbot.ts)
-  it.each(LEVELS.map((l) => [l.name, l]))('%s: yalnız işarete tepki veren bot da (tam ve zayıf) yener', (_n, l) => {
-    const r = fightBoss(l, { sight: 'telegraph', limit: 240 })
-    expect(r.won, `kalan can ${r.hpLeft}`).toBe(true)
-    const weak = fightBoss(l, { sight: 'telegraph', weak: true, limit: 240 })
-    expect(weak.won, `zayıf oyuncu: kalan can ${weak.hpLeft}`).toBe(true)
-    // Kolay ve Orta şehirlerde boss her yaştan oyuncu içindir: işarete tepki veren oyuncu en çok iki kez düşer
-    if (BOSSES[l.city].tier === 1) expect(Math.max(r.deaths, weak.deaths)).toBeLessThanOrEqual(2)
-  }, 120_000)
-})
+// her şehrin boss botları ayrı dört dosyada (tests/bossbots-*.test.ts): ayrı çekirdeklerde paralel koşar
 
 describe('boss atışı (30 Kasım 2026: kısa kalıyor, atmayı unutuyor)', () => {
   const def = (tier: 1 | 2 | 3): BossDef => ({ ...BOSSES.ankara, moves: ['throw'], tier })

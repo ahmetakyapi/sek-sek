@@ -1986,7 +1986,7 @@ export const LEVELS: LevelDef[] = [
     medals: [95, 140, 200],
     quips: ['Elma dalından uzağa düşmez.', 'Yeşilırmak serinletti mi?', 'Ferhat dağı deldi, sen düştün.', 'Krallar yukarıdan izliyor.'],
     item: 'Elma',
-    intro: 'Yalıboyu evlerinin cumbalarından Kral Kaya Mezarları’na, Ferhat’ın su kanalından Sultan II. Bayezid Külliyesi’ne. Dağla ırmağın arasına sıkışmış şehzadeler şehri.',
+    intro: 'Yalıboyu evlerinin cumbalarından Kral Kaya Mezarları’na, kayaya oyulmuş su kanalından Sultan II. Bayezid Külliyesi’ne. Dağla ırmağın arasına sıkışmış şehzadeler şehri.',
     facts: [
       { title: 'Kral Kaya Mezarları', text: 'Harşena Dağı’nın yamacındaki anıt mezarlar, Helenistik dönemde Pontus kralları için kayaya oyuldu. Şehrin hemen her yerinden görünür.' },
       { title: 'Amasya Genelgesi', text: 'Mustafa Kemal Paşa ve arkadaşları 22 Haziran 1919’da Amasya Genelgesi’ni yayımladı. Genelge, milletin bağımsızlığını yine milletin azim ve kararının kurtaracağını duyurdu.' },
@@ -1996,7 +1996,7 @@ export const LEVELS: LevelDef[] = [
     hints: [
       'Amasya’ya hoş geldin! Yalıboyu evlerinin cumbaları basamaktır: evden eve atla, en yüksek dama da çık.',
       'Kral Kaya Mezarları: kaya basamaklarından tepeye tırman. Yetişemediğin kayada duvara zıpla, değince yine zıpla.',
-      'Ferhat Su Kanalı: plakaya basınca mavi köprü kurulur, turuncu köprü kalkar. İkinci plaka turuncuyu geri getirir.',
+      'Su kanalı: plakaya basınca mavi köprü kurulur, turuncu köprü kalkar. İkinci plaka turuncuyu geri getirir.',
       'Sultan II. Bayezid Külliyesi: kubbelerin üstünden avluya geç. Meydan kapısı avlunun sonunda.',
     ],
     map: roadMap(amasyaRoad),

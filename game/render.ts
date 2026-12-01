@@ -3959,7 +3959,22 @@ export class Renderer {
         const x = tx * T
         const y = ty * T
         const top = !w.isLift(tx, ty - 1)
-        rect(b, x, y, T, T, top ? 'rgba(255,230,170,0.14)' : 'rgba(255,230,170,0.22)')
+        // ılık turuncu sütun, kenarlarında ışık (1 Aralık 2026, kullanıcı: yukarı taşıyan hava ile aşağı iten şelale
+        // belirgin değildi): sütun her zeminde okunur, şelalenin serin turkuazıyla karışmaz
+        rect(b, x, y, T, T, top ? 'rgba(255,186,96,0.2)' : 'rgba(255,186,96,0.3)')
+        if (!w.isLift(tx - 1, ty)) rect(b, x, y, 1, T, 'rgba(255,214,140,0.7)')
+        if (!w.isLift(tx + 1, ty)) rect(b, x + T - 1, y, 1, T, 'rgba(255,214,140,0.7)')
+        // yukarı kayan "^" oklar: sütunun ortasında, iki karoda bir, termalin hızıyla yükselir (yönü tek bakışta söyler)
+        if ((tx + ty) % 2 === 0) {
+          const cyy = y + T - ((((t * THERMAL.rise * 0.35) + tx * 5) % (T + 8)) | 0)
+          if (cyy > y - 2 && cyy < y + T - 3) {
+            const mx = x + T / 2
+            for (let i = 0; i < 4; i++) {
+              rect(b, mx - 1 - i, cyy + i, 1, 2, 'rgba(255,240,200,0.85)')
+              rect(b, mx + i, cyy + i, 1, 2, 'rgba(255,240,200,0.85)')
+            }
+          }
+        }
         // yukarı akan ince çizgiler: karoya göre kaymış, hızı termalin hızıyla orantılı
         for (let k = 0; k < 3; k++) {
           const ph = (tx * 37 + k * 53) % 97
@@ -4011,6 +4026,17 @@ export class Renderer {
         rect(b, x + 3, y, T - 6, h, 'rgba(206,242,244,0.22)')
         if (leftEdge) rect(b, x, y, 1, h, 'rgba(255,250,232,0.65)')
         if (rightEdge) rect(b, x + T - 1, y, 1, h, 'rgba(70,140,168,0.5)')
+        // aşağı inen "v" oklar (yukarı taşıyan sıcak havanın tersi; yön tek bakışta okunsun), iki karoda bir
+        if ((tx + ty) % 2 === 1) {
+          const cyy = y + ((((t * 70) + tx * 9) % (T + 8)) | 0) - 6
+          if (cyy > y - 2 && cyy < y + T - 3) {
+            const mx = x + T / 2
+            for (let i = 0; i < 4; i++) {
+              rect(b, mx - 4 + i, cyy + i, 1, 2, 'rgba(255,255,255,0.55)')
+              rect(b, mx + 3 - i, cyy + i, 1, 2, 'rgba(255,255,255,0.55)')
+            }
+          }
+        }
         // aşağı akan şeritler: her biri kendi hızında, sütuna göre kaymış (karo sınırında kesintisiz: konum dünya y'sinden)
         for (let k = 0; k < 6; k++) {
           const lane = (tx * 7 + k * 5) % 15
@@ -5962,6 +5988,16 @@ export class Renderer {
       } else {
         mode = 'air'
         pose = airPoseInto(a.out, p.vy, this.t)
+        // sıcak havada süzülme: kollar kanat gibi açılır, yavaşça çırpar (1 Aralık 2026, kullanıcı: uçma animasyonu güzel olsun)
+        if (p.lift) {
+          lerpPoseInto(pose, pose, POSES.soar, 0.85)
+          const flap = Math.sin(this.t * 3.2) * 8
+          pose.arms[0][0] -= flap
+          pose.arms[0][1] -= flap * 1.3
+          pose.arms[1][0] += flap
+          pose.arms[1][1] += flap * 1.3
+          flowT = 1
+        }
         // ileri giderken gövde gidiş yönüne yatar, geri giderken dikleşir
         const fwd = Math.max(-1, Math.min(1.5, (p.vx * p.facing) / PHYS.run))
         pose.tilt = (pose.tilt ?? 0) + 0.07 * fwd

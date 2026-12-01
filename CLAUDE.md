@@ -14,6 +14,8 @@ Her oturumda yüklenen kısa haritadır; konuların ayrıntısı `.claude/rules/
 2. **Doğrulamadan push yok.** Sırayla: `npm run typecheck` → `npm test` → `npm run verify:levels` (değişen bölüm için
    `npx tsx scripts/verify-levels.ts <id>`) → `npm run verify:respawn` → `npm run build`. Tam doğrulama uzun sürer:
    şehirleri ayrı süreçlerde paralel koş (`xargs -P`). Görsel değişiklikte ekran görüntüsüyle bak.
+   Çalışırken hızlı tur: `npm run test:hizli` (~25 sn, boss botları hariç), yalnız değişen şehrin botları
+   `SEHIR=<id>,<id> npx vitest run tests/bossbots` (~10 sn); push'tan önce tam `npm test` (~3 dk, botlar dört dosyada paralel).
 3. **Sırlar depoya girmez.** `DATABASE_URL`, `VERCEL_TOKEN` yalnızca ortam değişkeninde; `.env*` gitignore’da.
    Oyunun kendi Neon veritabanı var (8 Kasım'a dek Açılış Zili ile ortaktı); tablolar `seksek_*` önekli.
 4. **Commit mesajı:** `feat|fix|refactor|docs(kapsam): açıklama`, Türkçe, gövdede madde madde ne değişti.

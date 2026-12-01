@@ -67,7 +67,7 @@ simge nesne `z`, NEXT_CITY) → `music.ts` SCALES → `levels.ts` LEVELS + DECOR
 malzemesi) → `public/sehirler/<id>.webp` ve `assets/cities/<id>.png` (`node scripts/art/banners.cjs <id>`) → `lib/storage.ts` ORDERS (eski sıra) → `tests/sim.test.ts`
 plaka listesi. "Bölüm ölçütleri"ndeki sekiz maddenin hepsi sağlanmadan ve `npx tsx scripts/city-check.ts <id>` OK vermeden şehir eklenmiş sayılmaz (CI de koşar). Ayrıntılı yol: `.claude/skills/yeni-sehir`. Şehir sırası değişince (yeni şehir) `lib/storage.ts` MAP_VERSION artır ve eski sırayı ORDERS'a yaz; haritanın kendisi değişince hiçbir sayı artırılmaz (aşağıda "Harita sürümü").
 
-**Madalyalar.** Elle yazılmaz: `game/medals.ts` (çözücü süresi × 1,4 + insan paylı boss botu × 1,1; gümüş × 1,3, bronz × 1,75;
+**Madalyalar.** Elle yazılmaz: `game/medals.ts` (çözücü süresi × 1,2 + insan paylı boss botu × 1,0, 1 Aralık 2026'dan beri; altın daha zor; gümüş × 1,3, bronz × 1,75;
 eskisinden uzun olmaz). Haritası ya da boss'u değişen şehirde `npx tsx scripts/solver-time.ts <şehir>` ve `bossbot` ile ölç,
 SOLVER_TIME / BOSS_TIME'a yaz (hile önleme testi de SOLVER_TIME'ı okur).
 

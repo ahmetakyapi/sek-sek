@@ -1,7 +1,8 @@
 /**
  * Madalyalar (altın, gümüş, bronz; sn): her şehrin kusursuz koşusundan hesaplanır, elle yazılmaz.
- *   altın = çözücü süresi × 1,4 + insan paylı boss botunun süresi × 1,1 · gümüş = altın × 1,3 · bronz = altın × 1,75
- * hepsi 5 saniyeye yuvarlanır ve levels.ts'teki eski süreden uzun olmaz (16 Kasım 2026: madalyalar kısaltıldı).
+ *   altın = çözücü süresi × 1,2 + insan paylı boss botunun süresi × 1,0 · gümüş = altın × 1,3 · bronz = altın × 1,75
+ * hepsi 5 saniyeye yuvarlanır ve levels.ts'teki eski süreden uzun olmaz (16 Kasım 2026: madalyalar kısaltıldı; 1 Aralık 2026,
+ * kullanıcı: altın daha zor alınsın, 1,4 / 1,1 çarpanları 1,2 / 1,0 oldu).
  * Çözücü süresi `npx tsx scripts/solver-time.ts <şehir>`, boss süresi `npx tsx scripts/bossbot.ts <şehir>` ("insan paylı").
  * Haritası ya da boss'u değişen şehirde ikisini yeniden ölç (tests/antiCheat.test.ts de SOLVER_TIME'ı kullanır).
  */
@@ -56,7 +57,7 @@ export function medalsFor(id: string, old: [number, number, number]): [number, n
   const s = SOLVER_TIME[id]
   const b = BOSS_TIME[id]
   if (s === undefined || b === undefined) return old
-  const gold = Math.min(old[0], up5(s * 1.4 + b * 1.1))
+  const gold = Math.min(old[0], up5(s * 1.2 + b))
   const silver = Math.max(gold + 10, Math.min(old[1], up5(gold * 1.3)))
   const bronze = Math.max(silver + 10, Math.min(old[2], up5(gold * 1.75)))
   return [gold, silver, bronze]

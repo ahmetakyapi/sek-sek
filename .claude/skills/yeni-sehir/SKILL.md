@@ -73,7 +73,8 @@ Ajan raporu kanıt değildir: ajan bitince değişen dosyaları ve doğrulamalar
 `audit-reach` · `bossbot` · `audit-clearance`.
 Sonra `npx tsx scripts/solver-time.ts <id>` → `game/medals.ts` `SOLVER_TIME` (TASLAK yorumunu sil); bossbot'un "insan paylı" süresi → `BOSS_TIME`.
 Metinler: `npx tsx scripts/check-text.ts <id>` (tabela/kişi sayısı, metinde geçen mekanik haritada var mı) ve `--hepsi` ile kişi sözlerine de göz at.
-En son `npx tsx scripts/city-check.ts <id>`, `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, `npm test`, `npm run build`.
+Çalışırken hızlı tur: `npm run test:hizli` (~25 sn) ve yeni şehirlerin boss botları `SEHIR=<id>,<id> npx vitest run tests/bossbots` (~10 sn).
+En son `npx tsx scripts/city-check.ts <id>`, `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, `npm test` (tam, ~3 dk), `npm run build`.
 Kural listeleri (Sinir Bozucu fizikleri, Dash'siz) için `yeni-parca` 3. adımındaki tablo yeni şehirde de geçerli.
 
 Yeni mekanik bir doğrulama botunu takarsa (bugün `verify-enemies` yükselen havada takıldı), haritayı değil botu düzelt:

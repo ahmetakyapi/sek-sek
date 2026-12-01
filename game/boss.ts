@@ -117,6 +117,8 @@ export interface Boss extends Box {
   hidden: boolean
   /** yorgunluğun toplam süresi (sn): başındaki geri sayım buna göre boşalır */
   span?: number
+  /** art arda kaç kez yerinde sıçradı (sıçrayış hedefi kendi yeri): üçüncüsüne izin verilmez */
+  still?: number
   home: { x: number; y: number }
 }
 
@@ -170,7 +172,7 @@ export const BOSS = {
 
 export function makeBoss(def: BossDef, x: number, floor: number, min: number, max: number): Boss {
   const hx = Math.min(max, Math.max(min, x))
-  return { def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h } }
+  return { def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0 }
 }
 
 export function resetBoss(b: Boss) {
@@ -216,6 +218,7 @@ function shock(b: Boss, host: BossHost) {
 function begin(b: Boss, host: BossHost) {
   b.move = b.def.moves[(b.def.hp - b.hp) % b.def.moves.length]
   b.n = 0
+  b.still = 0
   b.vx = 0
   b.vy = 0
   b.hidden = false
@@ -437,6 +440,11 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
           const reach = T * 7
           const want = clampX(b, ahead(b, host, BOSS.hopAir) - b.w / 2)
           b.tx = Math.max(b.x - reach, Math.min(b.x + reach, want))
+          // art arda yerinde sekmez (1 Aralık 2026, kullanıcı: boss kendi üstünde üç kez zıplıyordu; hedef duvara sıkışınca
+          // boss'un kendi yeri çıkıyordu): en çok iki kez yerinde iner, üçüncüsünde arenanın ortasına doğru sıçrar
+          const still = Math.abs(b.tx - b.x) < 4
+          if (still && (b.still ?? 0) >= 2) b.tx = clampX(b, b.x + (bcx() < (b.min + b.max + b.w) / 2 ? 1 : -1) * T * 3)
+          b.still = still && Math.abs(b.tx - b.x) < 4 ? (b.still ?? 0) + 1 : 0
           b.dir = b.tx >= b.x ? 1 : -1
           b.vx = (b.tx - b.x) / BOSS.hopAir
           b.timer = 0

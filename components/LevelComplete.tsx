@@ -1,5 +1,6 @@
 'use client'
 
+import { invalidateRanks } from '@/lib/listRanks'
 import { useEffect, useState } from 'react'
 import Portrait from '@/components/Portrait'
 import AuthForm from '@/components/AuthForm'
@@ -17,7 +18,7 @@ import { POINTS, runPoints } from '@/lib/points'
 import { shareQuery } from '@/lib/share'
 import { uploadGhost } from '@/lib/cloud'
 import { scarfFor } from '@/lib/extras'
-import { formatTime, kitOf, scarfIdOf, type Player, type Save } from '@/lib/storage'
+import { formatGap, formatSec, formatTime, kitOf, scarfIdOf, type Player, type Save } from '@/lib/storage'
 
 /** Şehir koşusunun sonucu: bölüm sonu ekranı bunu gösterir, skoru bununla gönderir */
 export interface RunResult {
@@ -122,6 +123,7 @@ export function LevelComplete({
         const after = Number(res?.headers.get('Retry-After') ?? 0)
         await new Promise((r) => setTimeout(r, Math.min(30, Math.max(after, [2, 5, 12, 25][k])) * 1000))
       }
+      if (res?.ok) invalidateRanks()
       if (!res) throw new Error(t('Bağlantı yok: skor gönderilemedi. Tekrar Dene’ye bas.'))
       const j = (await res.json()) as { error?: string; rank?: number; total?: number; first?: boolean; bestMs?: number; better?: { time: boolean; deaths: boolean; items: boolean } }
       if (res.status === 401) {
@@ -384,7 +386,7 @@ function MedalLine({ level, timeMs, medal }: { level: LevelDef; timeMs: number; 
       <div className="flex items-baseline justify-between gap-2">
         <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
         <span className={`shrink-0 text-[13px] tabular-nums ${medal === 'altin' ? 'font-semibold text-gold' : 'text-muted'}`}>
-          {medal === 'altin' ? t('Altın senin: şimdi sıralamaya oyna.') : goal !== null ? t('Sıradaki madalyaya {s} sn', { s: lng === 'en' ? (s - goal).toFixed(1) : (s - goal).toFixed(1).replace('.', ',') }) : null}
+          {medal === 'altin' ? t('Altın senin: şimdi sıralamaya oyna.') : goal !== null ? t('Sıradaki madalyaya {s}', { s: formatGap(s - goal, lng) }) : null}
         </span>
       </div>
       <div className="relative mx-2 mt-4" aria-label={t('Madalya Çizgisi')}>
@@ -402,10 +404,9 @@ function MedalLine({ level, timeMs, medal }: { level: LevelDef; timeMs: number; 
             <div key={m} className={`rounded-[3px] border-2 px-1 py-1.5 ${ok ? 'border-gold/70 bg-gold/10' : 'border-line bg-ink/40'}`}>
               <p className="flex items-center justify-center gap-1.5 font-display text-[16px] leading-none tabular-nums text-cream">
                 <MedalBadge medal={m} />
-                {level.medals[k]}
-                <span className="text-[12px] text-muted">{t('sn')}</span>
+                {formatSec(level.medals[k])}
               </p>
-              <p className={`mt-1 text-[12px] ${ok ? 'text-gold' : 'text-muted'}`}>{ic(ok ? t('✓ Alındı') : t('{s} sn kaldı', { s: Math.ceil((timeMs - level.medals[k] * 1000) / 1000) }))}</p>
+              <p className={`mt-1 text-[12px] ${ok ? 'text-gold' : 'text-muted'}`}>{ic(ok ? t('✓ Alındı') : t('{s} kaldı', { s: formatGap(Math.ceil((timeMs - level.medals[k] * 1000) / 100) / 10, lng) }))}</p>
             </div>
           )
         })}
@@ -626,7 +627,7 @@ function Seal({ medal, bronze }: { medal: Medal | null; bronze: number }) {
       <div className="flex h-[76px] w-[76px] shrink-0 rotate-[-8deg] flex-col items-center justify-center rounded-full border-2 border-dashed border-line text-center text-[12px] leading-tight text-muted">
         {t('Bronz')}
         <br />
-        {bronze} sn
+        {formatSec(bronze)}
       </div>
     )
   return (

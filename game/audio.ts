@@ -55,6 +55,16 @@ const TRIM: Record<Inst, number> = { ney: 1.2, kanun: 3.2, keys: 1.2, pad: 3.4, 
 /** efektlerin müziğe göre payı: kısa ve seyrek oldukları için müzikten birkaç dB yukarıda durur */
 const SFX_TRIM = 2
 
+/**
+ * Ayar sürgüsünden (0-1) ses kazancına: kulak sesi logaritmik duyar, doğrusal kazançta sürgünün üst yarısı neredeyse fark
+ * etmiyor, en alttaki birkaç adımda ses birden kesiliyordu (1 Aralık 2026, kullanıcı). Karesel eğri: %50 ≈ -12 dB, %25 ≈ -24 dB,
+ * %10 ≈ -40 dB; her adım kulağa aşağı yukarı eşit gelir.
+ */
+export const volumeGain = (v: number) => {
+  const x = Math.max(0, Math.min(1, v))
+  return x * x
+}
+
 /** Rhodes benzeri (piyano, çan) ve ney için armonik dizi (sinüs paylarının genliği); bir kez kurulur */
 const WAVES: Record<'rhodes' | 'ney' | 'voice', number[]> = {
   rhodes: [0, 1, 0.36, 0.12, 0.08, 0.04, 0.025, 0.012],
@@ -162,7 +172,7 @@ export class Sound {
       this.master.gain.value = 0.85
       this.master.connect(hp)
       this.ambGain = this.ac.createGain()
-      this.ambGain.gain.value = this._musicOn ? this._musicVol : 0
+      this.ambGain.gain.value = this._musicOn ? volumeGain(this._musicVol) : 0
       this.ambGain.connect(this.master)
       this.amb = new Ambience(this.ac, this.ambGain)
       this.amb.set(this.bed)
@@ -171,7 +181,7 @@ export class Sound {
       this.sfxBus.frequency.value = 3000
       this.sfxBus.Q.value = 0.7
       this.sfxGain = this.ac.createGain()
-      this.sfxGain.gain.value = this._sfxVol * SFX_TRIM
+      this.sfxGain.gain.value = volumeGain(this._sfxVol) * SFX_TRIM
       this.sfxBus.connect(this.sfxGain)
       this.sfxGain.connect(this.master)
       // efektlere kısa oda: kuru "tık" yerine müzikle aynı havada kalan yumuşak kuyruk
@@ -230,7 +240,7 @@ export class Sound {
       this.muffle.frequency.value = MUFFLE_OPEN
       this.muffle.connect(mud)
       this.musicGain = this.ac.createGain()
-      this.musicGain.gain.value = this._musicOn ? MUSIC_VOL * this._musicVol : 0
+      this.musicGain.gain.value = this._musicOn ? MUSIC_VOL * volumeGain(this._musicVol) : 0
       this.musicGain.connect(this.muffle)
       this.reverb = this.ac.createConvolver()
       this.reverb.buffer = this.impulse(3.6)
@@ -291,9 +301,28 @@ export class Sound {
   setVolumes(sfx: number, music: number) {
     this._sfxVol = Math.max(0, Math.min(1, sfx))
     this._musicVol = Math.max(0, Math.min(1, music))
-    if (this.ac && this.sfxGain) this.sfxGain.gain.setTargetAtTime(this._sfxVol * SFX_TRIM, this.ac.currentTime, 0.05)
+    if (this.ac && this.sfxGain) this.sfxGain.gain.setTargetAtTime(volumeGain(this._sfxVol) * SFX_TRIM, this.ac.currentTime, 0.05)
     this.applyMusicVol()
   }
+
+  /** efekt düzeyi ayarlanınca o düzeyde kısa bir örnek ses (yeni düzey ses zincirine oturduktan sonra) */
+  previewSfx() {
+    if (!this.ac || !this.sfxOn) return
+    const at = this.ac.currentTime + 0.08
+    this.chime(this.scaleNote(4, 1), 0.06, at, 0.4)
+    this.chime(this.scaleNote(7, 1), 0.05, at + 0.09, 0.5)
+  }
+
+  /** müzik düzeyi ayarlanırken molanın kısıklığı kısa süre kalkar: duyulan, gerçekten çalacak düzeydir */
+  previewMusic() {
+    if (!this.ac) return
+    this.previewUntil = this.ac.currentTime + 1.6
+    this.applyMusicVol()
+    clearTimeout(this.previewTimer)
+    this.previewTimer = setTimeout(() => this.applyMusicVol(), 1700)
+  }
+  private previewUntil = 0
+  private previewTimer: ReturnType<typeof setTimeout> | undefined = undefined
 
   /** molada müzik kısılır ve boğuklaşır (bir oda ötede çalıyor gibi), durmaz */
   duck(on: boolean) {
@@ -317,10 +346,12 @@ export class Sound {
 
   private applyMusicVol() {
     if (!this.ac || !this.musicGain) return
-    const v = !this._musicOn ? 0 : (this.ducked ? MUSIC_VOL * 0.45 : MUSIC_VOL) * this._musicVol
+    const duck = this.ducked && this.ac.currentTime >= this.previewUntil
+    const level = volumeGain(this._musicVol)
+    const v = !this._musicOn ? 0 : (duck ? MUSIC_VOL * 0.45 : MUSIC_VOL) * level
     this.musicGain.gain.setTargetAtTime(v, this.ac.currentTime, 0.12)
     // doğa sesi müzikle birlikte açılır ve kısılır (molada yarıya iner)
-    this.ambGain?.gain.setTargetAtTime(this._musicOn ? this._musicVol * (this.ducked ? 0.5 : 1) : 0, this.ac.currentTime, 0.3)
+    this.ambGain?.gain.setTargetAtTime(this._musicOn ? level * (duck ? 0.5 : 1) : 0, this.ac.currentTime, 0.3)
   }
 
   /** oda yankısı: iki kanal ayrı gürültü (geniş stereo), erken yansımalar, yumuşak kuyruk */

@@ -279,7 +279,9 @@ export function climbPose(k: number): Pose {
   const high = -102
   const u = (k + 1) / 2
   const reachTo = (sx: number, ty: number, elbow: number): { a: [number, number]; r: number } => {
-    const sy = -50
+    // omuz, çizimdeki gerçek yerinde (handPos ile aynı); eskiden 15 birim aşağıda varsayılıyor, kollar fazladan uzayıp eller
+    // halatın üstüne taşıyordu (1 Aralık 2026)
+    const sy = HIP_Y + 1 - 22
     const dx = ROPE_X - sx
     const dy = ty - sy
     const d = Math.hypot(dx, dy)
@@ -3228,20 +3230,20 @@ export const POSES: Record<string, Pose> = {
   /** kalkış (yerden kopan ilk an): arka bacak itişten dümdüz, parmak ucu sivri; ön diz kalkar, kollar yukarı savrulur */
   launch: { legs: [[-14, 4], [40, 58]], arms: [[128, 150], [112, 140]], hair: 0.55, lift: -0.9, tilt: 0.06, feet: [52, 30] },
   /** yükseliş: gövde uzun, yakın diz göğse, öndeki kol göğe uzanır, arka bacak itişten düz kalır */
-  rise: { legs: [[-20, 12], [64, 102]], arms: [[-50, -24], [124, 148]], hair: 0.75, lift: -0.7, tilt: 0.03, feet: [40, 26] },
+  rise: { legs: [[-20, 12], [64, 102]], arms: [[-34, -6], [150, 174]], hair: 0.75, lift: -0.7, tilt: 0.03, feet: [40, 26] },
   /** tepe: asılı an; dizler hafifçe açılır, kollar yana açılır */
-  apex: { legs: [[16, 58], [44, 80]], arms: [[-88, -112], [88, 116]], hair: 0.55, lift: 0.2, bob: -2, feet: [22, 16] },
+  apex: { legs: [[16, 58], [44, 80]], arms: [[-100, -56], [124, 84]], hair: 0.55, lift: 0.2, bob: -2, feet: [22, 16] },
   /** düşüş: kollar dengeye yukarı-yana açılır, bacaklar aşağı uzanıp inişe hazırlanır */
-  fall: { legs: [[-12, 24], [20, 24]], arms: [[-104, -128], [100, 124]], hair: 0.95, lift: 1, tilt: -0.03, feet: [14, 4] },
+  fall: { legs: [[-12, 24], [20, 24]], arms: [[-148, -112], [146, 108]], hair: 0.95, lift: 1, tilt: -0.03, feet: [14, 4] },
   /** inişe az kala: yakın bacak öne uzanır (topuk hazır), kollar öne-yana dengeye açılır, gövde hafif geride */
-  preland: { legs: [[-6, 20], [26, 12]], arms: [[-74, -104], [72, 104]], hair: 0.85, lift: 1, tilt: -0.06, feet: [10, -8] },
+  preland: { legs: [[-6, 20], [26, 12]], arms: [[-72, -38], [70, 36]], hair: 0.85, lift: 1, tilt: -0.06, feet: [10, -8] },
   /** iniş: dizler bükük, kollar dengeye açılır (squash render.ts'te) */
   land: { legs: [[26, 78], [46, 96]], arms: [[-36, -8], [52, 86]], ground: true, hair: 0.5, lift: 0.55, tilt: 0.16, feet: [0, 0] },
   /**
    * duvar kayması: yüz duvara dönük; uzak el başın üstünde duvarda, yakın el göğüs hizasında duvara yaslanır,
    * yakın dizin tabanı duvara basar (sürtünür), uzak bacak sarkar; gövde duvardan hafifçe geri yaslanır
    */
-  wall: { legs: [[-4, 18], [58, 66]], arms: [[146, 166], [74, 96]], lean: 1.2, lift: 0.75, hair: 0.25, tilt: -0.05, head: -0.06, feet: [30, -62] },
+  wall: { legs: [[-4, 18], [58, 66]], arms: [[150, 172], [52, 104]], lean: 1.2, lift: 0.75, hair: 0.25, tilt: -0.05, head: -0.06, feet: [30, -62] },
   /** duvardan sekme (yeni yöne bakar): duvar taraftaki bacak itişten dümdüz, ön diz kalkar, yakın kol öne-yukarı atılır */
   kick: { legs: [[-44, 6], [56, 92]], arms: [[-62, -34], [138, 158]], lean: 0.6, tilt: 0.12, hair: 0.95, lift: -0.8, feet: [56, 22] },
   /** ardışık sekmenin öbür adımı: kollar yer değiştirir (uzak kol öne-yukarı, yakın kol geriye), diz biraz daha yüksek */
@@ -3261,6 +3263,8 @@ export const POSES: Record<string, Pose> = {
   /** aşağı dash: ayakla iner; uzak kol yukarı, yakın kol geriye savrulur, dizler hafif bükük */
   stomp: { legs: [[10, 12], [-6, 6]], arms: [[150, 170], [-118, -150]], hair: 0.1, lift: 1, feet: [4, 0] },
   wave: { legs: [[-5, 4], [10, 26]], arms: [[-14, -4], [105, 140]], ground: true, tilt: -0.05, head: 0.05 },
+  /** sıcak havada süzülme (yükselen hava): kollar kanat gibi yana açık, dirsekler hafif bükük; bacaklar gevşek sarkar, saç ve atkı yukarı akar */
+  soar: { legs: [[-8, 16], [10, 30]], arms: [[-104, -84], [104, 84]], hair: 1.1, lift: -0.6, tilt: 0.02, head: -0.08, feet: [26, 20] },
 }
 
 /**

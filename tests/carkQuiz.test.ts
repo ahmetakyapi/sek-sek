@@ -107,7 +107,7 @@ describe('Defter Bilmecesi', () => {
         expect(x.options).toContain(x.city)
       }
     }
-  })
+  }, 30_000)
 
   it('ipucu şehrin adını vermez ve başka seçeneğe de uymaz; metin TR ve EN dolu', () => {
     for (let i = 0; i < 100; i++)

@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:hizli": "HIZLI=1 vitest run",
     "verify:levels": "tsx scripts/verify-levels.ts",
     "verify:respawn": "tsx scripts/verify-respawn.ts",
     "verify:boss": "tsx scripts/bossbot.ts",

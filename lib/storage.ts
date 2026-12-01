@@ -544,6 +544,27 @@ export function parseSaveText(text: string | null): Save | null {
 }
 export const SAVE_KEY = KEY
 
+/**
+ * Madalya ve hedef süreleri (saniye) dakika:saniye olarak: 115 → "1:55", 23.5 → "0:23.5" (1 Aralık 2026, kullanıcı: "115 sn"
+ * okunmuyordu). Tam sayı saniyede ondalık yazılmaz.
+ */
+export function formatSec(sec: number) {
+  const neg = sec < 0
+  const v = Math.abs(sec)
+  const m = Math.floor(v / 60)
+  const rest = v - m * 60
+  const whole = Math.abs(rest - Math.round(rest)) < 1e-6
+  const s = whole ? String(Math.round(rest)).padStart(2, '0') : rest.toFixed(1).padStart(4, '0')
+  return `${neg ? '−' : ''}${m}:${s}`
+}
+
+/** iki süre arasındaki fark: bir dakikanın altında "12,3 sn", üstünde "1:05" (TR'de virgül) */
+export function formatGap(sec: number, lang: string) {
+  if (sec >= 60) return formatSec(Math.round(sec * 10) / 10)
+  const v = sec.toFixed(1)
+  return `${lang === 'en' ? v : v.replace('.', ',')} ${lang === 'en' ? 's' : 'sn'}`
+}
+
 export function formatTime(ms: number) {
   const m = Math.floor(ms / 60000)
   const s = Math.floor((ms % 60000) / 1000)

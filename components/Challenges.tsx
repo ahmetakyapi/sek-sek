@@ -12,20 +12,27 @@ import { ALL_CHALLENGES, CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, RAGE_COURSES
 import { LEVELS } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
-import { formatTime } from '@/lib/storage'
+import { formatGap, formatSec, formatTime } from '@/lib/storage'
 
 /**
  * Mücadele haritaları: zor şehirlerin en sıkı kesitleri. Liste solda, seçilenin sıralaması sağda (telefonda altta).
  * Bir mücadele, kesildiği şehir bir kez bitirilince açılır.
  */
+/** Mücadeleler listesinin kademe sekmesi */
+type Tab = 'kesit' | 'usta' | 'efsane'
+
 export function ChallengeList({ rage, best, finished, player, onStart, onBack }: { /** Öfke Parkurları (RAGE_COURSES) */ rage?: boolean; best: Record<string, number>; finished: Set<string>; player: string; onStart: (c: Challenge) => void; onBack: () => void }) {
   const t = useT()
   const lng = useLang()
   // Mücadeleler: önce şehir kesitleri, sonra elle çizilmiş Usta Parkurları (kendi başlığıyla)
   const list = rage ? RAGE_COURSES : [...CHALLENGES, ...MASTER_COURSES]
   const isOpen = (c: Challenge) => courseOpen(c, finished, best)
-  const firstLegend = list.findIndex((c) => c.tier === 'efsane')
+  // kademe sekmeleri (1 Aralık 2026): Usta ve Efsane parkurları uzun listenin dibinde kalıyordu; artık tek dokunuşla
+  const kindOf = (c: Challenge): Tab => (c.tier === 'efsane' ? 'efsane' : c.map ? 'usta' : 'kesit')
+  const tabs = rage ? [] : (['kesit', 'usta', 'efsane'] as const).filter((k) => list.some((c) => kindOf(c) === k))
   const [pick, setPick] = useState(() => list.find(isOpen) ?? list[0])
+  const [tab, setTab] = useState<Tab>(() => kindOf(pick))
+  const shown = rage ? list : list.filter((c) => kindOf(c) === tab)
   const done = list.filter((c) => best[c.id]).length
   const tone = rage ? 'var(--color-coral)' : 'var(--color-accent-2)'
   // her mücadelenin lideri ve oyuncunun sırası: satırda, tıklamadan
@@ -44,41 +51,62 @@ export function ChallengeList({ rage, best, finished, player, onStart, onBack }:
                 </span>
               </span>
             </h2>
-            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{rage ? t('Elle çizilmiş uzun ve acımasız parkurlar. Görünüşünü veren şehri bitirince açılır.') : t('Zor şehirlerin en sıkı yerleri: bayrak yok, hatıra yok, tek iş en hızlı varmak.')}</p>
+            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden [@media(max-height:700px)]:hidden">{rage ? t('Elle çizilmiş uzun ve acımasız parkurlar. Görünüşünü veren şehri bitirince açılır.') : t('Zor şehirlerin en sıkı yerleri: bayrak yok, hatıra yok, tek iş en hızlı varmak.')}</p>
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
             {ic(t('← Geri'))}
           </button>
         </div>
+        {tabs.length > 1 && (
+          <div className="mt-3 flex gap-1.5 short:mt-1" role="tablist" aria-label={t('Kademe')}>
+            {tabs.map((k) => {
+              const items = list.filter((c) => kindOf(c) === k)
+              const n = items.filter((c) => best[c.id]).length
+              const on = tab === k
+              const color = k === 'efsane' ? 'var(--color-coral)' : k === 'usta' ? 'var(--color-gold)' : 'var(--color-accent-2)'
+              return (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={on}
+                  className={`hit flex min-w-0 flex-1 items-center justify-center gap-2 border-2 px-2 py-1.5 font-display text-[15px] leading-none transition-colors short:py-0.5 short:text-[13px] ${on ? 'text-ink' : 'bg-ink/40 text-cream hover:bg-panel-2'}`}
+                  style={on ? { background: color, borderColor: color } : { borderColor: `color-mix(in srgb, ${color} 55%, transparent)` }}
+                  onClick={() => {
+                    setTab(k)
+                    if (kindOf(pick) !== k) setPick(items.find(isOpen) ?? items[0])
+                  }}
+                >
+                  <span className="truncate">{k === 'efsane' ? `✦ ${t('Efsane')}` : k === 'usta' ? t('Usta') : t('Kesitler')}</span>
+                  <span className={`shrink-0 font-mono text-[12px] font-bold ${on ? 'text-ink/80' : 'text-muted'}`}>
+                    {n}/{items.length}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {!rage && tab !== 'kesit' && (
+          <p className="mt-2 text-[13px] text-muted short:hidden [@media(max-height:700px)]:hidden">
+            {tab === 'efsane' ? t('Uzun, iki üç mekanik birden. {n} Usta Parkuru bitince açılır.', { n: LEGEND_UNLOCK }) : t('Zamanlama ve bulmaca: kısa ama kafa yoran')}
+          </p>
+        )}
         {/* geniş ekranda liste iki sütun: sol ve sağ aynı boyda biter, panel ekranı boydan boya uzamaz */}
-        <div className="mt-4 grid min-h-0 flex-1 gap-4 max-sm:grid-rows-[minmax(120px,1fr)_auto] max-sm:gap-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] wide:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] short:mt-2 short:grid-cols-2 short:gap-3">
+        <div className="mt-4 grid min-h-0 flex-1 gap-4 max-sm:grid-rows-[minmax(120px,1fr)_auto] max-sm:gap-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] wide:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] short:mt-1.5 short:grid-cols-2 short:gap-3">
           <ol className="stagger overlay-scroll grid min-h-[120px] content-start gap-1.5 overflow-y-auto overscroll-contain pr-1 wide:grid-cols-2">
-            {list.map((c, i) => {
+            {shown.map((c) => {
               const lv = localize(LEVELS.find((l) => l.id === c.level)!, lng)
-              const head =
-                !rage && i === CHALLENGES.length ? (
-                  <li key="usta-baslik" className="mt-2 flex items-center gap-2 wide:col-span-2" aria-hidden>
-                    <span className="font-display text-[15px] text-gold">{t('Usta Parkurları')}</span>
-                    <span className="text-[12px] text-muted">{t('Zamanlama ve bulmaca: kısa ama kafa yoran')}</span>
-                    <span className="h-px flex-1 bg-gradient-to-r from-gold/60 to-transparent" />
-                  </li>
-                ) : !rage && i === firstLegend ? (
-                  <li key="efsane-baslik" className="mt-2 flex items-center gap-2 wide:col-span-2" aria-hidden>
-                    <span className="font-display text-[15px] text-[var(--color-coral)]">{t('Efsane Parkurları')}</span>
-                    <span className="text-[12px] text-muted">{t('Uzun, iki üç mekanik birden')}</span>
-                    <span className="h-px flex-1 bg-gradient-to-r from-[var(--color-coral)]/60 to-transparent" />
-                  </li>
-                ) : null
               const open = isOpen(c)
               const lock = !finished.has(c.level) ? t('🔒 {city} bitince açılır', { city: lv.name }) : t('🔒 {n} Usta Parkuru bitince açılır', { n: LEGEND_UNLOCK })
               const ms = best[c.id]
               const medal = ms ? medalFor(challengeLevel(c), ms) : null
               const on = pick.id === c.id
+              const legend = c.tier === 'efsane'
               return [
-                head,
                 <li key={c.id}>
                   <button
                     className={`mode-tile grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 px-2.5 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${open ? '' : 'locked'} ${on ? 'border-gold! bg-gold/10!' : ''}`}
+                    // Efsane kartı mercan bir iç parıltıyla öbürlerinden ayrılır
+                    style={legend && open && !on ? { boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--color-coral) 70%, transparent), inset 0 0 18px color-mix(in srgb, var(--color-coral) 22%, transparent)' } : undefined}
                     aria-pressed={on}
                     onClick={() => setPick(c)}
                   >
@@ -108,7 +136,7 @@ export function ChallengeList({ rage, best, finished, player, onStart, onBack }:
           <div className="flex min-h-0 flex-col">
             <ChallengeCard c={pick} open={isOpen(pick)} cityDone={finished.has(pick.level)} best={best[pick.id]} onStart={() => onStart(pick)} />
             {/* sıralama sağ sütunun kalanını doldurur; içeriği paneli uzatmaz (kendi alanında kayar) */}
-            <div className="mt-3 flex min-h-[150px] flex-1 flex-col max-sm:hidden short:hidden">
+            <div className="mt-3 flex min-h-[150px] flex-1 flex-col max-sm:hidden short:hidden [@media(max-height:700px)]:min-h-[90px]">
               <SectionTitle title={t('Sıralama')} note={t(pick.name)} tone={tone} />
               <div className="relative mt-1 min-h-0 flex-1">
                 <div className="absolute inset-0">
@@ -170,7 +198,7 @@ function ChallengeCard({ c, open, cityDone, best, onStart }: { c: Challenge; ope
           ] as const
         ).map(([k, v, name]) => (
           <span key={k} className="flex items-center gap-1.5">
-            <MedalBadge medal={k} /> <span className="max-sm:hidden">{name}</span> {v} sn
+            <MedalBadge medal={k} /> <span className="max-sm:hidden">{name}</span> {formatSec(v)}
           </span>
         ))}
       </div>
@@ -195,6 +223,7 @@ function ChallengeCard({ c, open, cityDone, best, onStart }: { c: Challenge; ope
  */
 function MedalTrack({ medals, best }: { medals: [number, number, number]; best?: number }) {
   const t = useT()
+  const lng = useLang()
   const max = medals[2] * 1.15
   const at = (sec: number) => `${Math.min(100, (sec / max) * 100).toFixed(1)}%`
   const s = best ? best / 1000 : null
@@ -210,7 +239,7 @@ function MedalTrack({ medals, best }: { medals: [number, number, number]; best?:
         {s !== null && <span className="medal-me" style={{ left: at(s) }} aria-hidden />}
       </div>
       <p className="mt-1.5 text-[12px] tabular-nums text-muted">
-        {s === null ? t('Rekorun yok: önce bronzu hedefle.') : got === 0 ? <span className="font-semibold text-gold">{t('Altın senin: şimdi sıralamaya oyna.')}</span> : goal !== null ? t('Sıradaki madalyaya {s} sn', { s: (s - goal).toFixed(1).replace('.', ',') }) : null}
+        {s === null ? t('Rekorun yok: önce bronzu hedefle.') : got === 0 ? <span className="font-semibold text-gold">{t('Altın senin: şimdi sıralamaya oyna.')}</span> : goal !== null ? t('Sıradaki madalyaya {s}', { s: formatGap(s - goal, lng) }) : null}
       </p>
     </div>
   )
@@ -303,7 +332,7 @@ export function ChallengeEnd({
               return (
                 <div key={k} className={`min-w-0 px-1 py-1.5 ${got ? 'bg-panel-2' : 'bg-panel'}`}>
                   <dd className={`flex items-center justify-center gap-1.5 font-display text-[15px] leading-none tabular-nums ${got ? 'text-cream' : 'text-cream/60'}`}>
-                    <MedalBadge medal={k} /> {v} sn
+                    <MedalBadge medal={k} /> {formatSec(v)}
                   </dd>
                   <dt className="mt-1 text-[12px] text-muted">{got ? t('{m} Yetişti', { m: name }) : name}</dt>
                 </div>

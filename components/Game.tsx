@@ -41,6 +41,7 @@ import type { LevelDef } from '@/game/types'
 import { LangProvider, characterFor, localize, makeT, storyFor, useLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
 import { RankTag } from '@/components/RankTag'
+import { invalidateRanks } from '@/lib/listRanks'
 import { LevelComplete, type RunResult as Result } from '@/components/LevelComplete'
 import { CITY_FILTERS, CityStats, cityMatches, type CityFilter } from '@/components/CityList'
 import { MedalBadge, SectionTitle, Overlay, displayName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
@@ -69,7 +70,7 @@ import { loadGhost, saveGhost } from '@/lib/ghost'
 import { cityVersion } from '@/lib/mapVersion'
 import { freshAchievements, type Feat } from '@/lib/achievements'
 import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/tower'
-import { adoptable, clearProgress, cloudPart, defaultSave, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, writeSave, betterRush, parseSaveText, SAVE_KEY, type Player, type Save } from '@/lib/storage'
+import { adoptable, clearProgress, cloudPart, defaultSave, formatSec, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, writeSave, betterRush, parseSaveText, SAVE_KEY, type Player, type Save } from '@/lib/storage'
 
 /** zorluk rozeti: yeşilden kırmızıya */
 const DIFF_TONE: Record<string, string> = {
@@ -1444,6 +1445,7 @@ export default function Game() {
     setDailySend({ status: 'sending', rank: null })
     const body = r.free ? { level: 'kural', city: r.run.levelId, rule: r.run.rule } : { level: 'gunluk', day: r.run.day }
     fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, playerId: dailyPlayer.id, token: dailyPlayer.token, timeMs: r.scoreMs, deaths: r.deaths, items: r.found }) })
+      .finally(invalidateRanks)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((j: { rank?: number }) => setDailySend({ status: 'sent', rank: j.rank ?? null }))
       .catch(() => setDailySend({ status: 'error', rank: null }))
@@ -1606,6 +1608,7 @@ export default function Game() {
     setChallengeSend({ status: 'sending', rank: null })
     const body = r.week ? { level: 'turnuva', week: r.week, challenge: r.id } : r.daily ? { level: 'gunluk-m', day: r.daily } : { level: `mucadele-${r.id}` }
     fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, playerId: dailyPlayer.id, token: dailyPlayer.token, timeMs: r.timeMs, deaths: r.deaths, items: 0 }) })
+      .finally(invalidateRanks)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((j: { rank?: number; week?: { total: number; rank: number } | null }) => {
         setWeekRank(j.week ?? null)
@@ -1772,6 +1775,7 @@ export default function Game() {
     if (!body) return
     let live = true
     fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, playerId: p.id, token: p.token, timeMs: r.timeMs, deaths: r.deaths, items: 0 }) })
+      .finally(invalidateRanks)
       .then((res) => res.json())
       .then((j: { rank?: number; total?: number }) => {
         if (!live || !j.rank) return
@@ -2198,9 +2202,14 @@ export default function Game() {
     soundRef.current?.unlock()
     setSave((prev) => {
       const next = { ...prev, [k]: !prev[k] }
+      // düzeyi sıfıra çekilmiş sesi açmak sessiz kalmasın: yarı düzeyden açılır
+      const vol = k === 'sfx' ? 'sfxVol' : 'musicVol'
+      if (next[k] && (prev[vol] ?? 1) === 0) next[vol] = 0.5
       writeSave(next)
       return next
     })
+    // efekt açılınca nasıl duyulacağı hemen çalar
+    if (k === 'sfx' && !save.sfx) setTimeout(() => soundRef.current?.previewSfx(), 60)
   }
 
   // konuşma baloncuğu: yakındaki kişinin ya da tabelanın sözü çizime bildirilir
@@ -2321,9 +2330,9 @@ export default function Game() {
           <div key={m} className="border-2 border-line bg-ink/40 px-1 py-2">
             <p className="flex items-center justify-center gap-1.5 font-display text-lg leading-none text-cream">
               <MedalBadge medal={m} />
-              {level.medals[k]}
+              {formatSec(level.medals[k])}
             </p>
-            <p className="mt-1 text-[12px] text-muted">{t("Saniye")}</p>
+            <p className="mt-1 text-[12px] text-muted">{t(['Altın', 'Gümüş', 'Bronz'][k])}</p>
           </div>
         ))}
       </div>
@@ -2336,11 +2345,11 @@ export default function Game() {
     <>
       <div>
         <Toggle label={t('Ses Efektleri')} hint={t('Zıplama, toplama, vuruş')} on={save.sfx} onChange={() => toggle('sfx')} />
-        {save.sfx && <Level label={t('Düzey')} value={save.sfxVol ?? 1} onChange={(v) => patch({ sfxVol: v })} />}
+        {save.sfx && <Level label={t('Düzey')} value={save.sfxVol ?? 1} onChange={(v) => patch({ sfxVol: v })} onCommit={() => soundRef.current?.previewSfx()} />}
       </div>
       <div>
         <Toggle label={t('Müzik')} hint={t('Yolun sakin ezgisi')} on={save.music} onChange={() => toggle('music')} />
-        {save.music && <Level label={t('Düzey')} value={save.musicVol ?? 1} onChange={(v) => patch({ musicVol: v })} />}
+        {save.music && <Level label={t('Düzey')} value={save.musicVol ?? 1} onChange={(v) => (patch({ musicVol: v }), soundRef.current?.previewMusic())} />}
       </div>
     </>
   )
@@ -2596,12 +2605,12 @@ export default function Game() {
             </span>
             {nextMedal !== null && (
               <span>
-                · {t('Sıradaki hedef: {m} {s} sn', { m: t(['Altın', 'Gümüş', 'Bronz'][nextMedal]), s: level.medals[nextMedal] })}
+                · {t('Sıradaki hedef: {m} {s}', { m: t(['Altın', 'Gümüş', 'Bronz'][nextMedal]), s: formatSec(level.medals[nextMedal]) })}
               </span>
             )}
           </>
         ) : (
-          <span>{t('Henüz rekorun yok. Bronz {b} sn, gümüş {g} sn, altın {a} sn.', { b: level.medals[2], g: level.medals[1], a: level.medals[0] })}</span>
+          <span>{t('Henüz rekorun yok. Bronz {b}, gümüş {g}, altın {a}.', { b: formatSec(level.medals[2]), g: formatSec(level.medals[1]), a: formatSec(level.medals[0]) })}</span>
         )}
       </p>
     </div>
@@ -3394,7 +3403,7 @@ export default function Game() {
                     [
                       [t('Süre'), formatTime(hud.time * 1000)],
                       [t('Düşüş'), String(hud.deaths)],
-                      [t('Hatıra'), `${hud.items.filter(Boolean).length}/3`],
+                      [t('Hatıra'), hud.items.length ? `${hud.items.filter(Boolean).length}/${hud.items.length}` : '—'],
                     ] as const
                   ).map(([k, v], i) => (
                     <div key={k} className="flex flex-col items-center justify-center px-2 py-1.5 short:py-1">

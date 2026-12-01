@@ -9,7 +9,7 @@ import type { CityRoad } from './types'
  *     atlamayı keser: sağ yüzden süzülen mezar odasının eşiğine (=) iner. Gizli pul o odada, karanlık ağzın (%) ardında.
  *     Sonra aynı beceri dikenli yarığın üstünde: karşı kayanın yüzüne atla, tutun, bir kez daha sek; iniş çatlak
  *     taşlardan (X).
- *  3. Ferhat Su Kanalı (mantık): üç plaka, üç köprü. İlk plaka mavi köprüyü kurar, ikincisi turuncuyu geri getirir;
+ *  3. Kayaya oyulmuş su kanalı (mantık): üç plaka, üç köprü. İlk plaka mavi köprüyü kurar, ikincisi turuncuyu geri getirir;
  *     üçüncü köprü yine mavi ama ikinci adada plaka yok. Üçüncü plaka geride ve yukarıda, su kemerinin ucunda:
  *     adadaki yarıktan sekerek kemere çık, geri yürü, bas, dön. Kemere ilk adadan çıkılmaz; köprüler dash’le aşılmaz
  *     (on karo). Kemerden ilk adaya düşen ikinci plakayla yolu yeniden kurar: kilitlenme yok. Üçüncü elma kemerin ucunda.

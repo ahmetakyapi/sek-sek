@@ -45,7 +45,7 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
 
 ## 5. Kanıt
 
-- `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, `npm test`.
+- `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, çalışırken `npm run test:hizli` (~25 sn), push'tan önce tam `npm test`.
 - `scripts/audit-menus.cjs` `SCREENS`'e yeni ekranlar; sunucu açıkken `ONLY=<ekran> node scripts/audit-menus.cjs`: dört boyutta taşma yok.
 - Oyun içinden ekran görüntüsü (Playwright betiği ya da `scripts/preview.cjs`) ve Mola'yı açıp Devam Et / Çıkış'ı dene.
 - `ONLY=modlar node scripts/audit-menus.cjs`: yeni kutucuk Modlar ekranını da taşırabilir (beş boyutta).
