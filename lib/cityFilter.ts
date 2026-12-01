@@ -9,7 +9,8 @@ import type { ListRank } from '@/lib/listRanks'
 import { foldText } from '@/lib/modeHints'
 import type { Best } from '@/lib/storage'
 
-export type CityFilter = 'all' | 'new' | 'missing' | 'nogold'
+/** 'notlead' çip ızgarasında yok: yalnız başlıktaki özet şeridinin Lider sayısına basınca gelir (girişli oyuncu) */
+export type CityFilter = 'all' | 'new' | 'missing' | 'nogold' | 'notlead'
 
 /** [süzgeç, Türkçe etiket] (etiket arayüzde t() ile çevrilir) */
 export const CITY_FILTERS: Array<[CityFilter, string]> = [
@@ -38,5 +39,6 @@ export function cityMatches(l: LevelDef, i: number, c: CityCtx): boolean {
   // açık ama henüz bitirilmemiş şehir (yeni eklenenler, sırada bekleyen)
   if (c.filter === 'new') return !b
   if (c.filter === 'missing') return !b || !b.items.every(Boolean)
+  if (c.filter === 'notlead') return c.player && c.rank?.myRank !== 1
   return !b || !!b.stale || medalFor(l, b.timeMs) !== 'altin'
 }

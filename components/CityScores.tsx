@@ -1,6 +1,8 @@
 'use client'
 
+import { ProfileLink } from '@/components/ProfileLink'
 import { useEffect, useRef, useState } from 'react'
+import { EmptyPodium, Medallion, PODIUM } from '@/components/Medallion'
 import { Avatar } from '@/components/ScoreBoard'
 import { MedalBadge, SectionTitle, displayName, ic, medalFor } from '@/components/ui'
 import type { LevelDef } from '@/game/types'
@@ -32,7 +34,6 @@ export function useCityScores(level: string, me: string, enabled = true) {
   return { state, retry: () => setRetry((x) => x + 1) }
 }
 
-const PODIUM = ['#ffcc66', '#d7dde6', '#d08a52']
 const sec = (ms: number, lng: string) => `${(ms / 1000).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
 
 /** Kartta tek satırlık özet: lider ve oyuncunun sırası; tıklayınca panel açılır */
@@ -76,7 +77,7 @@ function Detail({ row, rows, level, lng, canRace, onRace }: { row: CityScoreRow;
     ...(gap !== null ? ([[t('Lidere Fark'), `+${gap >= 100000 ? formatTime(gap) : `${sec(gap, lng)} ${t('sn')}`}`]] as [string, React.ReactNode][]) : []),
   ]
   return (
-    <div className="mx-0.5 border-2 border-t-0 border-line bg-ink/50 px-3 py-2.5">
+    <div className="mx-2 rounded-b-[10px] border-2 border-t-0 border-line bg-ink/50 px-3 py-2.5">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] sm:grid-cols-3">
         {facts.map(([k, v]) => (
           <div key={k} className="min-w-0">
@@ -89,9 +90,7 @@ function Detail({ row, rows, level, lng, canRace, onRace }: { row: CityScoreRow;
         ))}
       </dl>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <a data-nav href={`/oyuncu/${encodeURIComponent(row.name)}`} className="pixel-btn min-h-[44px] justify-center px-3 text-[13px]">
-          {t('Profili Aç')}
-        </a>
+        <ProfileLink name={row.name} className="pixel-btn min-h-[44px] justify-center px-3 text-[13px]" />
         {onRace && canRace && !row.me && (
           <button
             className="pixel-btn min-h-[44px] justify-center px-3 text-[13px]"
@@ -142,6 +141,9 @@ export default function CityScores({
   const data = state.status === 'ok' ? state.data : null
   const rows = data ? visibleRows(data.rows, TOP_N) : []
   const lead = data?.rows.find((r) => r.rank === 1)
+  /** lidere fark çubuğu: lider dolu, görünen en yavaş satır %15 */
+  const worst = rows.reduce((m, r) => Math.max(m, r.timeMs), 0)
+  const leadFill = (ms: number) => (!lead || worst <= lead.timeMs ? 1 : 1 - 0.85 * Math.min(1, Math.max(0, (ms - lead.timeMs) / (worst - lead.timeMs))))
 
   const nav = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
@@ -171,12 +173,9 @@ export default function CityScores({
             ))}
           </ol>
         ) : !rows.length ? (
-          <div className="border-2 border-dashed border-line/70 px-3 py-6 text-center">
-            <p className="font-display text-[18px] text-cream">{t('İlk Rekoru Sen Koy')}</p>
-            <p className="mt-1 text-[13px] text-muted">{t('{city} için henüz skor yok. Bitir, listenin başına yaz.', { city: level.name })}</p>
-          </div>
+          <EmptyPodium title={t('İlk Rekoru Sen Koy')} text={t('{city} için henüz skor yok. Bitir, listenin başına yaz.', { city: level.name })} />
         ) : (
-          <ol ref={list} onKeyDown={nav} className="grid gap-1 tabular-nums">
+          <ol key={level.id} ref={list} onKeyDown={nav} className="grid gap-1 tabular-nums">
             {rows.map((r, i) => {
               const gap = i > 0 && r.rank > rows[i - 1].rank + 1
               const podium = r.rank <= 3 ? PODIUM[r.rank - 1] : null
@@ -184,18 +183,18 @@ export default function CityScores({
               const fav = friends.some((f) => f.toLocaleLowerCase('tr') === r.name.toLocaleLowerCase('tr'))
               const medal = medalFor(level, r.timeMs)
               return (
-                <li key={r.name} className={gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''}>
-                  <div className={`flex items-stretch border-l-4 ${r.me ? 'bg-accent/20 outline outline-2 outline-accent/60' : i % 2 ? 'bg-panel-2/30' : 'bg-panel-2/60'}`} style={{ borderLeftColor: podium ?? 'transparent' }}>
+                <li key={r.name} className={`lb-in ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''}`} style={{ animationDelay: `${Math.min(i, 10) * 45}ms` }}>
+                  <div className={`sb-item sb-click flex items-stretch ${r.me ? 'me' : ''} ${podium ? 'top' : ''} ${i % 2 ? 'odd' : ''}`} style={podium ? { ['--podium' as string]: podium } : undefined}>
                     <button
                       type="button"
                       data-row
                       aria-expanded={on}
                       aria-label={t('{name}: {time}, ayrıntıyı aç', { name: r.name, time: formatTime(r.timeMs) })}
                       onClick={() => setOpen(on ? null : r.name)}
-                      className="grid min-h-[52px] min-w-0 flex-1 grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[1.75rem_2rem_minmax(0,1fr)_auto] short:!grid-cols-[1.75rem_minmax(0,1fr)_auto] gap-x-2 px-2 py-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold short:min-h-[44px]"
+                      className="grid min-h-[52px] min-w-0 flex-1 grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[1.75rem_2.5rem_minmax(0,1fr)_auto] short:!grid-cols-[1.75rem_minmax(0,1fr)_auto] gap-x-2 px-2 py-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold short:min-h-[44px]"
                     >
-                      <span className={`flex items-center justify-center font-display leading-none ${podium ? 'h-7 w-7 rounded-full text-[15px] text-ink' : 'text-[16px] text-muted'}`} style={podium ? { background: podium } : undefined}>
-                        {r.rank}
+                      <span className="flex justify-center">
+                        <Medallion rank={r.rank} size="sm" crown />
                       </span>
                       <span className="max-sm:hidden short:hidden"><Avatar name={r.name} hero={r.hero} /></span>
                       <span className="min-w-0">
@@ -207,7 +206,12 @@ export default function CityScores({
                       </span>
                       <span className="flex items-center gap-1.5">
                         {medal && <MedalBadge medal={medal} />}
-                        <span className="font-display text-[19px] leading-none text-cream">{formatTime(r.timeMs)}</span>
+                        <span className="flex flex-col items-end gap-1">
+                          <span className="font-display text-[19px] leading-none text-cream">{formatTime(r.timeMs)}</span>
+                          <span className="lb-bar block h-1 w-full min-w-[3.5rem] overflow-hidden rounded-full bg-ink/70" aria-hidden>
+                            <span className="lb-bar-fill block h-full rounded-full" style={{ width: `${Math.round(leadFill(r.timeMs) * 100)}%`, background: podium ?? 'var(--color-accent)', animationDelay: `${Math.min(i, 10) * 45 + 180}ms` }} />
+                          </span>
+                        </span>
                         <span aria-hidden className={`text-[12px] text-muted transition-transform motion-reduce:transition-none ${on ? 'rotate-180' : ''}`}>▾</span>
                       </span>
                     </button>

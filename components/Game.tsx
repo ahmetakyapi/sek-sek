@@ -1,5 +1,8 @@
 'use client'
 
+import dynamic from 'next/dynamic'
+import { InGameNavContext, type InGameNav } from '@/components/InGameNav'
+import { ProfileLink } from '@/components/ProfileLink'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import TouchControls from '@/components/TouchControls'
 import Portrait, { PortraitFace } from '@/components/Portrait'
@@ -22,6 +25,7 @@ import { DNF, DailyEnd, DuelEnd, DuelSetup, DuelTurn, ModesHub, RuleSetup, duelL
 import { ChallengeEnd, ChallengeList, type ChallengeResult } from '@/components/Challenges'
 import { TournamentHub } from '@/components/Tournament'
 import { CalmSetup, GezginHub } from '@/components/FunModes'
+import { ChainEnd, ChainSetup, type ChainResult } from '@/components/Chain'
 import { CarkScreen } from '@/components/Cark'
 import { QuizScreen } from '@/components/Quiz'
 import { RULE_ART } from '@/components/RuleArt'
@@ -43,7 +47,7 @@ import { useListRanks } from '@/lib/listRanks'
 import { RankTag } from '@/components/RankTag'
 import { invalidateRanks } from '@/lib/listRanks'
 import { LevelComplete, type RunResult as Result } from '@/components/LevelComplete'
-import { CITY_FILTERS, CityStats, cityMatches, type CityFilter } from '@/components/CityList'
+import { CITY_FILTERS, CityStats, FilterHint, cityMatches, type CityFilter } from '@/components/CityList'
 import { MedalBadge, SectionTitle, Overlay, displayName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
 import { Sound } from '@/game/audio'
 import { CHARACTERS, type CharacterId } from '@/game/characters'
@@ -54,7 +58,7 @@ import Coop, { CoopEnd, CoopSetup, coopKey, type CoopPlan, type CoopResult } fro
 import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/ustalar'
 import { BOSSES } from '@/game/boss'
-import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, RAGE_COURSES, challengeLevel, type Challenge as MapChallenge } from '@/game/challenges'
+import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
 import { LEVELS, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
 import { Renderer } from '@/game/render'
 import type { CbMode } from '@/game/colorBlind'
@@ -70,7 +74,12 @@ import { loadGhost, saveGhost } from '@/lib/ghost'
 import { cityVersion } from '@/lib/mapVersion'
 import { freshAchievements, type Feat } from '@/lib/achievements'
 import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/tower'
+import { chainBroken, chainCourses, chainDeath, chainDone, chainMark, chainNext, isChainRecord, startChain as newChain, type ChainRun, type ChainTier } from '@/lib/chain'
 import { adoptable, clearProgress, cloudPart, defaultSave, formatSec, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, writeSave, betterRush, parseSaveText, SAVE_KEY, type Player, type Save } from '@/lib/storage'
+
+// düzenleyici ve galeri büyük: oyunun ilk yüklemesine girmesin, ekran açılınca yüklenir
+const Editor = dynamic(() => import('@/components/Editor'), { ssr: false })
+const MapGallery = dynamic(() => import('@/components/MapGallery'), { ssr: false })
 
 /** zorluk rozeti: yeşilden kırmızıya */
 const DIFF_TONE: Record<string, string> = {
@@ -100,7 +109,7 @@ interface Tutorial {
 }
 const freshTutorial = (startX: number): Tutorial => ({ startX, walked: false, jumped: false, got: false, flag: false, dashed: false })
 
-type Screen = 'title' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz'
+type Screen = 'title' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community'
 
 /** Yolun dışındaki koşu: ilerlemeye ve şehir rekoruna dokunmaz */
 /** daily: kurallı koşu (günün meydan okuması ya da free: oyuncunun seçtiği şehir ve kural) */
@@ -253,6 +262,10 @@ export default function Game() {
   const customRef = useRef<LevelDef | null>(null)
   /** Gezgin Turu'ndan koşulan kesit: tohum anahtarı ve o turun kesitleri (toplam rekoru için) */
   const gezginRef = useRef<{ key: string; ids: string[] } | null>(null)
+  /** Parkur Zinciri: süren zincir (koşulan parkur `challengeRef`te); düşüş can yer, bitiş `finish()`te kendi dalına gider */
+  const chainRef = useRef<ChainRun | null>(null)
+  /** zinciri bitirir (oyun döngüsünden de çağrılır: güncel işlev her çizimde yazılır) */
+  const endChainRef = useRef<() => void>(() => {})
   /** Ters Tuşlar: son gösterilen uyarı (aynı uyarı her karede yinelenmesin) */
   const swapCueRef = useRef<'flip' | 'fix' | null>(null)
   /** bu koşuda biriken sayaçlar: bölüm bitince ya da bırakılınca kayda eklenir */
@@ -328,6 +341,7 @@ export default function Game() {
   /** paylaşılan bağlantıdan gelen yarış daveti: ?yaris=<şehir>~<ad> */
   const [invite, setInvite] = useState<{ idx: number; name: string; msg?: string } | null>(null)
   const [challengeResult, setChallengeResult] = useState<ChallengeResult | null>(null)
+  const [chainResult, setChainResult] = useState<ChainResult | null>(null)
   const [challengeSend, setChallengeSend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null }>({ status: 'idle', rank: null })
   const [dailySend, setDailySend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null }>({ status: 'idle', rank: null })
   const [pauseSet, setPauseSet] = useState(false)
@@ -643,6 +657,15 @@ export default function Game() {
                 }
                 setCpToast({ at: Date.now() + 1, text: t('Kat {i} · {lives}', { i: tw.i + 1, lives: '♥'.repeat(tw.lives) }) })
               }
+              // Parkur Zinciri: düşüş bir can yer; can bitince zincir kopar
+              if (chainRef.current) {
+                chainRef.current = chainDeath(chainRef.current)
+                if (chainBroken(chainRef.current)) {
+                  endChainRef.current()
+                  break
+                }
+                setCpToast({ at: Date.now() + 1, text: t('Parkur Zinciri · {lives}', { lives: '♥'.repeat(chainRef.current.lives) }) })
+              }
               setCoach(false)
               haptic(40)
               const q = localize(w.level, langRef.current).quips
@@ -819,7 +842,7 @@ export default function Game() {
           setHint(w.nearSign >= 0 ? (localize(w.level, langRef.current).hints[w.nearSign] ?? null) : null)
           setNpc(w.nearNpc)
         }
-      } else if (sc === 'title' || sc === 'map' || sc === 'scores' || sc === 'controls' || sc === 'character' || sc === 'story' || sc === 'name' || sc === 'notebook' || sc === 'modes' || sc === 'duelSetup' || sc === 'ruleSetup' || sc === 'rageSetup' || sc === 'rageCourses' || sc === 'challenges' || sc === 'tournament' || sc === 'gezgin' || sc === 'calmSetup' || sc === 'storySetup' || sc === 'invite' || sc === 'shop' || sc === 'mirror' || sc === 'coopSetup' || sc === 'cark' || sc === 'quiz') {
+      } else if (sc === 'title' || sc === 'map' || sc === 'scores' || sc === 'controls' || sc === 'character' || sc === 'story' || sc === 'name' || sc === 'notebook' || sc === 'modes' || sc === 'duelSetup' || sc === 'ruleSetup' || sc === 'rageSetup' || sc === 'rageCourses' || sc === 'rooms' || sc === 'community' || sc === 'challenges' || sc === 'tournament' || sc === 'gezgin' || sc === 'calmSetup' || sc === 'storySetup' || sc === 'invite' || sc === 'shop' || sc === 'mirror' || sc === 'coopSetup' || sc === 'cark' || sc === 'quiz') {
         w.step(dt, emptyInput())
         w.events.length = 0
       } else if (sc === 'photo') {
@@ -828,7 +851,8 @@ export default function Game() {
       } else {
         acc = 0
         // yan yana yarışın kendi iki tuvali ve döngüsü var: arkadaki dünya boşuna çizilmez
-        if (sc === 'race' || sc === 'coop') return
+        // düzenleyici ekranı bütün ekranı kaplar ve kendi tuvalini çizer: arkadaki dünya boşuna çizilmez
+        if (sc === 'race' || sc === 'coop' || sc === 'editor') return
       }
       // adımlar arası ara değerleme yalnız oyun akarken: menüde dünya değişken adımla ilerler
       renderer.render(w, dt, sc === 'play' ? acc / STEP : 1)
@@ -887,7 +911,7 @@ export default function Game() {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
-      if (['play', 'pause', 'photo', 'coop', 'race', 'intro'].includes(screenRef.current)) return
+      if (['play', 'pause', 'photo', 'coop', 'race', 'intro', 'editor'].includes(screenRef.current)) return
       const el = document.activeElement
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return
       const backs = [...document.querySelectorAll<HTMLButtonElement>('[data-back]')].filter((b) => b.offsetParent !== null && !b.disabled)
@@ -1346,6 +1370,65 @@ export default function Game() {
     setScreen('rushEnd')
   }
 
+  /** Parkur Zinciri'nin parkurları: kademenin açık parkurları, sabit sırayla */
+  const chainList = (tier: ChainTier) => chainCourses(tier, MASTER_COURSES, (c) => courseOpen(c, new Set(Object.keys(save.best)), save.challenges ?? {}))
+  /** Parkur Zinciri kapalıyken kutucuğun söylediği şehir: Usta Parkurlarından ilk açılacağın görünüş şehri */
+  const chainCity = (() => {
+    const i = Math.min(...MASTER_COURSES.filter((c) => !c.tier && c.id.startsWith('usta-')).map((c) => LEVELS.findIndex((l) => l.id === c.level)))
+    return LEVELS[i] ? localize(LEVELS[i], lang).name : ''
+  })()
+  /** zincirin sıradaki parkurunu açar (mücadele haritası yolu: dünya `challengeRef`ten kurulur) */
+  const runChainCourse = () => {
+    const run = chainRef.current
+    const c = run && ALL_CHALLENGES.find((x) => x.id === run.ids[run.i])
+    if (!run || !c) return
+    challengeRef.current = c
+    loadLevel(LEVELS.findIndex((l) => l.id === c.level), 'play')
+    beginPlay()
+    setCpToast({ at: Date.now() + 1, text: `${t('Parkur Zinciri')} · ${run.i + 1}/${run.ids.length} · ${t(c.name)}` })
+  }
+  /**
+   * Parkur Zinciri (lib/chain.ts): kademenin açık parkurları arka arkaya; tek süre, zincir boyunca beş can. İlerlemeye,
+   * şehir ve mücadele rekorlarına dokunmaz; rekor kademe başına `save.chains`.
+   */
+  const startChain = (tier: ChainTier) => {
+    const ids = chainList(tier).map((c) => c.id)
+    if (!ids.length) return
+    soundRef.current?.unlock()
+    ui()
+    rushRef.current = null
+    modeRef.current = null
+    rivalRef.current = null
+    tournamentRef.current = null
+    dailyChRef.current = null
+    aynaRef.current = null
+    customRef.current = null
+    gezginRef.current = null
+    chainRef.current = newChain(tier, ids)
+    runChainCourse()
+  }
+  /** zincir bitti ya da koptu: sonuç ve (biten, Rahat Mod olmayan zincirde) kademe rekoru */
+  endChainRef.current = () => {
+    const run = chainRef.current
+    if (!run) return
+    chainRef.current = null
+    challengeRef.current = null
+    const relaxed = relaxedRef.current
+    const mark = chainMark(run)
+    // kopan zincirin süresine koptuğu parkurda geçen süre de eklenir (rekor olmaz, yalnız gösterilir)
+    const partial = chainBroken(run) ? Math.round((worldRef.current?.time ?? 0) * 1000) : 0
+    setSave((prev) => {
+      const old = prev.chains?.[run.tier]
+      const best = !relaxed && !!mark && isChainRecord(mark, old)
+      setChainResult({ tier: run.tier, ids: run.ids, splits: run.splits, ms: run.ms + partial, lives: run.lives, deaths: run.deaths, broken: chainBroken(run), best, relaxed })
+      if (!best || !mark) return prev
+      const next = { ...prev, chains: { ...(prev.chains ?? {}), [run.tier]: mark } }
+      writeSave(next)
+      return next
+    })
+    setScreen('chainEnd')
+  }
+
   const today = istanbulDay(now)
   const daily = dailyRun(today, LEVELS)
   const dailyLevel = LEVELS.find((l) => l.id === daily.levelId)!
@@ -1378,6 +1461,8 @@ export default function Game() {
 
   /** sıralamalı günlük koşu sürüyor mu (mola menüsü buna göre) */
   const rankedDaily = modeRef.current?.kind === 'daily' && !modeRef.current.free
+  /** baştan başlama süreyi ve düşüşü sıfırlamaz: günlükte tek hak, Parkur Zinciri'nde tek süre */
+  const keepRestart = rankedDaily || !!chainRef.current
   /** Tek Can / Bayraksız: checkpoint yok (R ve moladaki düğme kapalı; düşünce zaten şehrin başına dönülür) */
   const noCheckpoint = modeRef.current?.kind === 'daily' && !!(DAILY_RULES[modeRef.current.run.rule].oneLife || DAILY_RULES[modeRef.current.run.rule].noFlags)
   noCheckpointRef.current = noCheckpoint
@@ -1429,7 +1514,7 @@ export default function Game() {
 
   const restartRef = useRef<() => void>(() => {})
   restartRef.current = () => {
-    if (rankedDaily) restartKeep()
+    if (keepRestart) restartKeep()
     else {
       loadLevel(levelRef.current, 'play')
       setCpToast({ at: Date.now() + 1, text: t('Baştan başladın') })
@@ -1549,6 +1634,21 @@ export default function Game() {
     beginPlay()
     setCpToast({ at: Date.now() + 1, text: `◐ ${t('Ayna Yolu')} · ${LEVELS[idx].name}` })
   }
+
+  /** oyun içi düzenleyici: kodla (ve kendi yayınının kimliğiyle) ya da kayıtlı çalışmayla açılır */
+  const [editStart, setEditStart] = useState<{ code?: string; yayin?: number }>({})
+  const openEditor = (code?: string, yayin?: number) => {
+    ui()
+    setEditStart({ code, yayin })
+    setScreen('editor')
+  }
+  /** düzenleyiciden ya da galeriden gelen kodu oyunda aç: özel harita kartı (Başla ile oynanır) */
+  const openCustomCode = (code: string) => {
+    const d = decodeMap(code)
+    setCustom('error' in d ? { error: d.error } : { code, level: customLevel(d.map, d.city, d.texts) })
+    setScreen('custom')
+  }
+  const inGameNav: InGameNav = { play: openCustomCode, edit: openEditor, community: () => (ui(), setScreen('community')), back: () => setScreen('modes'), start: editStart }
 
   /** Özel harita: düzenleyiciden gelen kod; ilerlemeye ve rekorlara dokunmaz */
   const startCustom = () => {
@@ -1792,9 +1892,10 @@ export default function Game() {
   // menüye dönünce koşu ve mod biter; oyundaki karakter yine kayıttaki olur
   useEffect(() => {
     // menü ekranlarının hepsi: yarım kalan mod bir sonraki normal koşuya taşınmasın
-    if (!['map', 'title', 'modes', 'name', 'story', 'intro', 'character', 'notebook', 'scores', 'controls', 'ruleSetup', 'rageSetup', 'rageCourses', 'challenges', 'tournament', 'gezgin', 'calmSetup', 'storySetup', 'invite', 'shop', 'mirror', 'cark', 'quiz'].includes(screen)) return
+    if (!['map', 'title', 'modes', 'name', 'story', 'intro', 'character', 'notebook', 'scores', 'controls', 'ruleSetup', 'rageSetup', 'rageCourses', 'rooms', 'challenges', 'tournament', 'gezgin', 'calmSetup', 'storySetup', 'invite', 'shop', 'mirror', 'cark', 'quiz', 'chain'].includes(screen)) return
     flushStats()
     rushRef.current = null
+    chainRef.current = null
     rivalRef.current = null
     challengeRef.current = null
     tournamentRef.current = null
@@ -1934,6 +2035,14 @@ export default function Game() {
         return next
       })
       setScreen('mirrorEnd')
+      return
+    }
+    const chain = chainRef.current
+    if (chain && challengeRef.current) {
+      // Parkur Zinciri: parkur bitti, süre toplanır; sıradaki parkur ya da zincirin sonu (mücadele rekoru yazılmaz)
+      chainRef.current = chainNext(chain, timeMs)
+      if (chainDone(chainRef.current)) endChainRef.current()
+      else runChainCourse()
       return
     }
     const ch = challengeRef.current
@@ -2515,7 +2624,7 @@ export default function Game() {
 
 
   /** HUD ve Mola'daki mod başlığı */
-  const modeLabel = modeRef.current?.kind === 'daily' ? `${RAGE_RULES.includes(modeRef.current.run.rule as RageRule) ? t('Sinir Bozucu') : modeRef.current.cark ? t('Çark') : modeRef.current.free ? t('Kurallı') : t('Günlük')} · ${t(DAILY_RULES[modeRef.current.run.rule].name)}${DAILY_RULES[modeRef.current.run.rule].swapKeys && worldRef.current && swapPhase(worldRef.current.time).flipped ? ` · ⇄ ${t('Ters')}` : ''}${ruleLimit(modeRef.current.run.rule, level) ? ` · ${formatTime(ruleLimit(modeRef.current.run.rule, level)! * 1000).slice(0, -2)}` : ''}` : modeRef.current?.kind === 'duel' && duel ? `${t('Düello')} · ${duel.setup.names[duel.turn]}` : customRef.current ? (customRef.current.story ? t('Hikâye Gezisi') : customRef.current.calm ? t('Sakin Gezi') : t('Özel Harita')) : aynaRef.current ? `◐ ${t('Ayna Yolu')}` : challengeRef.current ? `${tournamentRef.current ? `${t('Turnuva')} · ` : '▲ '}${t(challengeRef.current.name)}` : rivalRef.current?.level === level.id ? `◌ ${rivalRef.current.name} · ${formatTime(rivalRef.current.timeMs).slice(0, -2)}` : rushRef.current ? (rushRef.current.kind === 'kule' ? `${t('Boss Kulesi')} · ${t('Kat {i} · {lives}', { i: rushRef.current.i + 1, lives: '♥'.repeat(rushRef.current.lives ?? 0) })}` : rushRef.current.kind === 'boss' ? t('Boss Rush') : `${t(rushRef.current.kind === 'tur' ? 'Tam Tur' : rushRef.current.kind === 'aynaTur' ? 'Ayna Tam Tur' : 'Maraton')} ${rushRef.current.i + 1}/${rushRef.current.order.length}`) : undefined
+  const modeLabel = modeRef.current?.kind === 'daily' ? `${RAGE_RULES.includes(modeRef.current.run.rule as RageRule) ? t('Sinir Bozucu') : modeRef.current.cark ? t('Çark') : modeRef.current.free ? t('Kurallı') : t('Günlük')} · ${t(DAILY_RULES[modeRef.current.run.rule].name)}${DAILY_RULES[modeRef.current.run.rule].swapKeys && worldRef.current && swapPhase(worldRef.current.time).flipped ? ` · ⇄ ${t('Ters')}` : ''}${ruleLimit(modeRef.current.run.rule, level) ? ` · ${formatTime(ruleLimit(modeRef.current.run.rule, level)! * 1000).slice(0, -2)}` : ''}` : modeRef.current?.kind === 'duel' && duel ? `${t('Düello')} · ${duel.setup.names[duel.turn]}` : customRef.current ? (customRef.current.story ? t('Hikâye Gezisi') : customRef.current.calm ? t('Sakin Gezi') : t('Özel Harita')) : aynaRef.current ? `◐ ${t('Ayna Yolu')}` : chainRef.current ? `${t('Parkur Zinciri')} · ${chainRef.current.i + 1}/${chainRef.current.ids.length} · ♥${chainRef.current.lives}` : challengeRef.current ? `${tournamentRef.current ? `${t('Turnuva')} · ` : '▲ '}${t(challengeRef.current.name)}` : rivalRef.current?.level === level.id ? `◌ ${rivalRef.current.name} · ${formatTime(rivalRef.current.timeMs).slice(0, -2)}` : rushRef.current ? (rushRef.current.kind === 'kule' ? `${t('Boss Kulesi')} · ${t('Kat {i} · {lives}', { i: rushRef.current.i + 1, lives: '♥'.repeat(rushRef.current.lives ?? 0) })}` : rushRef.current.kind === 'boss' ? t('Boss Rush') : `${t(rushRef.current.kind === 'tur' ? 'Tam Tur' : rushRef.current.kind === 'aynaTur' ? 'Ayna Tam Tur' : 'Maraton')} ${rushRef.current.i + 1}/${rushRef.current.order.length}`) : undefined
 
   /** Mola eylemleri */
   const pauseRetry = () => {
@@ -2523,7 +2632,7 @@ export default function Game() {
     worldRef.current?.retryFromCheckpoint()
     setScreen('play')
   }
-  const pauseRestart = () => (rankedDaily ? restartKeep() : loadLevel(levelIdx, 'play'))
+  const pauseRestart = () => (keepRestart ? restartKeep() : loadLevel(levelIdx, 'play'))
   /** koşu sürüyorsa (süre işlemiş) çıkmadan önce onay ister */
   const leaveRun = (to: 'title' | 'map') => (hud.time > 0.05 ? setExitAsk(to) : setScreen(to))
   const toggleGhost = () => {
@@ -2865,6 +2974,7 @@ export default function Game() {
               if (s === 'character') pickThenPlayRef.current = false
               if (s === 'story') setStoryPage(0)
               if (s === 'scores') (setBoardTab('genel'), setBoardSub({ sub: '' }))
+              if (s === 'editor') return openEditor()
               setScreen(s)
             }}
             onMusic={() => toggle('music')}
@@ -2993,9 +3103,7 @@ export default function Game() {
               <div className="mt-4 sm:mt-5 short:mt-0">
                 {save.player ? (
                   <div className="grid gap-4">
-                    <a href={`/oyuncu/${encodeURIComponent(save.player.name)}`} className="pixel-btn primary justify-center">
-                      {t('Kullanıcı Sayfamı Aç')}
-                    </a>
+                    <ProfileLink name={save.player.name} className="pixel-btn primary justify-center" />
                     <div>
                       <p className="mb-1.5 text-[14px] font-semibold text-muted">{t('Adını Değiştir')}</p>
                       <NameForm
@@ -3097,7 +3205,7 @@ export default function Game() {
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-3xl text-cream short:text-2xl">{t("Şehirler")}</h2>
               {/* yolun özeti bir bakışta: geçilen, altın, hatıra, lider olunan şehir */}
-              <CityStats save={save} ranks={cityRanks} />
+              <CityStats save={save} ranks={cityRanks} filter={cityFilter} player={!!save.player} onFilter={setCityFilter} />
               <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
                 {ic(t("← Geri"))}
               </button>
@@ -3173,6 +3281,8 @@ export default function Game() {
                       </button>
                     ))}
                   </div>
+                  {/* süzgeç seçiliyken: ne eksik, nasıl tamamlanır (özet şeridine basınca da gelir) */}
+                  <FilterHint save={save} ranks={cityRanks} filter={cityFilter} onPick={(i) => loadLevel(i)} onClear={() => setCityFilter('all')} />
                 </div>
                 <div className="side:relative side:min-h-[120px] side:flex-1">
                 <ul className="stagger overlay-scroll grid grid-cols-1 content-start gap-2.5 sm:grid-cols-2 side:absolute side:inset-0 side:grid-cols-1 side:overflow-y-auto side:pr-1" onPointerLeave={() => setCityPeek(null)}>
@@ -3418,7 +3528,7 @@ export default function Game() {
                 </button>
                 {exitAsk ? (
                   <div className="mt-3 border-2 border-accent bg-ink/50 px-3 py-3 short:mt-2 short:py-2" role="alertdialog" aria-label={t('Çıkış Onayı')}>
-                    <p className="text-[14px] leading-snug text-cream">{exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}</p>
+                    <p className="text-[14px] leading-snug text-cream">{exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}{chainRef.current && <strong className="block text-gold">{t('Çıkarsan zincir kopar, rekor yazılmaz.')}</strong>}</p>
                     <div className="mt-2.5 grid grid-cols-2 gap-2">
                       <button className="pixel-btn primary min-h-[44px] justify-center text-[14px]" onClick={() => setScreen(exitAsk)} autoFocus>
                         {exitAsk === 'title' ? t('Evet, Ana Menü') : t('Evet, Şehirler')}
@@ -3545,6 +3655,39 @@ export default function Game() {
           onRetry={() => loadLevel(levelIdx, 'play')}
           onMap={() => setScreen('map')}
         />
+      )}
+
+      {/* Bölüm Düzenleyici ve Topluluk Haritaları oyunun içinde (InGameNav): başka sayfaya gidilmez */}
+      {(screen === 'editor' || screen === 'community') && (
+        <InGameNavContext.Provider value={inGameNav}>
+          {screen === 'editor' ? (
+            <div className="fixed inset-0 z-[60] bg-ink">
+              <Editor key={`${editStart.code ?? ''}|${editStart.yayin ?? ''}`} />
+            </div>
+          ) : (
+            <Overlay>
+              <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-5xl flex-col p-4 sm:p-6 short:py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t('Topluluk Haritaları')}</h2>
+                    <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Yolcuların düzenleyicide çizip yayınladığı haritalar: seç, oyna, beğen.')}</p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <button className="pixel-btn max-sm:hidden" onClick={() => openEditor()}>
+                      {ic(t('✎ Harita Çiz'))}
+                    </button>
+                    <button data-back className="pixel-btn back-btn whitespace-nowrap" onClick={() => setScreen('modes')}>
+                      {ic(t('← Geri'))}
+                    </button>
+                  </div>
+                </div>
+                <div className="overlay-scroll mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
+                  <MapGallery />
+                </div>
+              </div>
+            </Overlay>
+          )}
+        </InGameNavContext.Provider>
       )}
 
       {screen === 'about' && (
@@ -3700,6 +3843,12 @@ export default function Game() {
           rushBest={save.rush}
           towerBest={save.kule ?? null}
           onTower={startTower}
+          onChain={() => (ui(), setScreen('chain'))}
+          onRooms={() => (ui(), setScreen('rooms'))}
+          onEditor={() => openEditor()}
+          onCommunity={() => (ui(), setScreen('community'))}
+          rooms={{ open: ESCAPE_ROOMS.filter((c) => save.best[c.level]).length, done: ESCAPE_ROOMS.filter((c) => save.challenges?.[c.id]).length, total: ESCAPE_ROOMS.length }}
+          chain={{ open: chainList('usta').length > 0, best: save.chains?.usta ?? null, city: chainCity }}
           onDaily={startDaily}
           onDailyBoard={() => (ui(), setBoardTab('gunluk'), setBoardSub({ sub: '' }), setScreen('scores'))}
           trio={save.trio ?? null}
@@ -3760,6 +3909,7 @@ export default function Game() {
         />
       )}
       {screen === 'challenges' && <ChallengeList best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
+      {screen === 'rooms' && <ChallengeList rooms best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'rageCourses' && <ChallengeList rage best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'gezgin' && <GezginHub best={save.challenges} totals={save.gezgin} onStart={startGezgin} onBack={() => setScreen('modes')} />}
       {screen === 'calmSetup' && <CalmSetup startLevel={levelIdx} open={save.unlocked} onStart={startCalm} onBack={() => setScreen('modes')} />}
@@ -3791,6 +3941,8 @@ export default function Game() {
           </div>
         </Overlay>
       )}
+      {screen === 'chain' && <ChainSetup best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} marks={save.chains ?? {}} relaxed={!!save.relaxed} onStart={startChain} onBack={() => setScreen('modes')} />}
+      {screen === 'chainEnd' && chainResult && <ChainEnd result={chainResult} record={save.chains?.[chainResult.tier]} onRetry={() => startChain(chainResult.tier)} onSetup={() => setScreen('chain')} onModes={() => setScreen('modes')} />}
       {screen === 'challengeEnd' && challengeResult && (
         <ChallengeEnd
           result={challengeResult}
@@ -3803,7 +3955,7 @@ export default function Game() {
             startChallenge(ALL_CHALLENGES.find((c) => c.id === challengeResult.id)!, challengeResult.week ?? null, challengeResult.daily ?? null)
             gezginRef.current = gz
           }}
-          onList={() => setScreen(gezginRef.current?.ids.includes(challengeResult.id) ? 'gezgin' : challengeResult.daily ? 'modes' : challengeResult.week ? 'tournament' : RAGE_COURSES.some((c) => c.id === challengeResult.id) ? 'rageCourses' : 'challenges')}
+          onList={() => setScreen(gezginRef.current?.ids.includes(challengeResult.id) ? 'gezgin' : challengeResult.daily ? 'modes' : challengeResult.week ? 'tournament' : RAGE_COURSES.some((c) => c.id === challengeResult.id) ? 'rageCourses' : ESCAPE_ROOMS.some((c) => c.id === challengeResult.id) ? 'rooms' : 'challenges')}
           onLogin={() => ((returnRef.current = 'challengeEnd'), setScreen('name'))}
         />
       )}
@@ -4020,9 +4172,9 @@ export default function Game() {
               <button className="pixel-btn primary justify-center" onClick={startCustom} autoFocus>
                 {ic(t('↺ Yeniden Oyna'))}
               </button>
-              <a className="pixel-btn justify-center" href={`/duzenle?kod=${custom.code}`}>
+              <button className="pixel-btn justify-center" onClick={() => openEditor(custom.code)}>
                 {t('Düzenleyicide Aç')}
-              </a>
+              </button>
               <button className="pixel-btn col-span-2 justify-center" onClick={() => (history.replaceState(null, '', location.pathname), setCustom(null), setScreen('title'))}>
                 {t('Ana Menü')}
               </button>

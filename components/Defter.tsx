@@ -1,5 +1,6 @@
 'use client'
 
+import { ProfileLink } from '@/components/ProfileLink'
 import { useMemo, useState } from 'react'
 import Album from '@/components/Album'
 import MetView from '@/components/StoryMode'
@@ -135,9 +136,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
               data={profile}
               actions={
                 save.player ? (
-                  <a href={`/oyuncu/${encodeURIComponent(save.player.name)}`} target="_blank" rel="noreferrer" className="pixel-btn inline-flex items-center px-3 text-[14px]">
-                    {t('Herkese Açık Profilim')} ↗
-                  </a>
+                  <ProfileLink name={save.player.name} className="pixel-btn inline-flex items-center px-3 text-[14px]" />
                 ) : (
                   <p className="text-[13px] leading-snug text-muted max-sm:hidden">{t('Hesap açınca profilin herkese açılır ve sıralamada görünür.')}</p>
                 )

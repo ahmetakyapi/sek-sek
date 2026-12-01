@@ -3147,6 +3147,105 @@ export function drawKeepsake(c: CanvasRenderingContext2D, city: CityKey, x: numb
 
 /* ── Ortak nesneler ───────────────────────────────────────────── */
 
+/** ışınlanma kapılarının renkleri (1 turkuaz, 2 mercan, 3 altın): dolgu ve kendi koyusundan hat */
+export const PORTAL_COLORS: Record<number, [string, string, string]> = {
+  1: ['#4fd6cc', '#1f8a84', 'rgba(79,214,204,0.22)'],
+  2: ['#ff8a6a', '#b84a32', 'rgba(255,138,106,0.22)'],
+  3: ['#f6c651', '#a87a1c', 'rgba(246,198,81,0.22)'],
+}
+
+/**
+ * Işınlanma kapısı: dönen parlak halka (karonun ortası (x, y), ekran pikseli). Kendi koyusundan hat, sol üstte kenar
+ * ışığı, içinde girdap gibi dönen üç yay; renk körü için ortada kapının rakamı kadar nokta. flash (0..1): az önce
+ * geçildi, halka bir an büyür ve parlar.
+ */
+export function drawPortal(c: CanvasRenderingContext2D, pair: number, x: number, y: number, sc: number, t: number, flash = 0): void {
+  const [col, deep, haze] = PORTAL_COLORS[pair] ?? PORTAL_COLORS[1]
+  begin(c, x, y, sc)
+  try {
+    const dir = pair % 2 ? 1 : -1
+    const s = 1 + flash * 0.25
+    c.scale(s, s)
+    glow(c, 10.5 + Math.sin(t * 3 + pair) * 0.6, haze)
+    // halkanın içi: koyu, hafif renkli
+    c.beginPath()
+    c.ellipse(0, 0, 5.6, 7, 0, 0, TAU)
+    c.fillStyle = 'rgba(24,18,36,0.45)'
+    c.fill()
+    // girdap: içte dönen üç yay
+    c.lineCap = 'round'
+    for (let i = 0; i < 3; i++) {
+      const a = dir * t * 2.6 + (i * TAU) / 3
+      c.beginPath()
+      c.ellipse(0, 0, 3.6 - i * 0.6, 4.6 - i * 0.8, 0, a, a + 1.6)
+      c.strokeStyle = col
+      c.globalAlpha = 0.55 + i * 0.12
+      c.lineWidth = 0.8
+      c.stroke()
+    }
+    c.globalAlpha = 1
+    // dış halka: önce kendi koyusundan hat, sonra dolgu rengi, sol üstte kenar ışığı
+    c.beginPath()
+    c.ellipse(0, 0, 6.6, 8, 0, 0, TAU)
+    c.strokeStyle = deep
+    c.lineWidth = 2.8
+    c.stroke()
+    c.strokeStyle = col
+    c.lineWidth = 1.8
+    c.stroke()
+    c.beginPath()
+    c.ellipse(0, 0, 6.6, 8, 0, Math.PI * 1.05, Math.PI * 1.55)
+    c.strokeStyle = 'rgba(255,255,255,0.7)'
+    c.lineWidth = 0.6
+    c.stroke()
+    // halkanın üstünde dönen ışık tanesi
+    const b = -dir * t * 1.8
+    dab(c, Math.cos(b) * 6.6, Math.sin(b) * 8, 1, 1, '#ffffff')
+    // renk körü: kapının rakamı kadar nokta
+    for (let i = 0; i < pair; i++) dab(c, (i - (pair - 1) / 2) * 2.2, 0, 0.75, 0.75, '#fff7e6')
+    if (flash > 0) {
+      c.globalAlpha = flash * 0.6
+      glow(c, 9, '#ffffff')
+      c.globalAlpha = 1
+    }
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Gizli köprü taşı (karonun sol üstü (x, y), ekran pikseli, karo 16 birim). Sandık açılmadan: soluk kesik hatlı hayalet;
+ * açılınca: boyalı yassı taş (sol üstten ışık, sağ altta serin gölge). k (0..1): belirme anı (açılınca yumuşakça dolar).
+ */
+export function drawBridgeStone(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, k: number): void {
+  begin(c, x, y, sc)
+  try {
+    if (k <= 0) {
+      // hayalet: kesik hat, saatle hafifçe nabız atar
+      c.globalAlpha = 0.32 + Math.sin(t * 2 + x * 0.01) * 0.08
+      c.setLineDash([1.6, 1.4])
+      c.strokeStyle = '#f2e6c8'
+      c.lineWidth = 0.7
+      c.strokeRect(1, 1, 14, 14)
+      c.setLineDash([])
+      c.globalAlpha = 1
+      return
+    }
+    c.globalAlpha = Math.min(1, k)
+    poly(c, [0.4, 0.6, 15.6, 0.6, 15.6, 15.4, 0.4, 15.4], '#c2a77a', '#7e6444')
+    // yürünen üst kenarda açık ışık bandı, ortada harç çizgisi
+    poly(c, [0.6, 0.8, 15.4, 0.8, 15.4, 3, 0.6, 3], '#e6d2a6')
+    line(c, [0.8, 8.6, 15.2, 8.6], 0.45, '#8a6e4a', false)
+    line(c, [8, 3, 8, 8.6], 0.45, '#8a6e4a', false)
+    line(c, [4.5, 8.6, 4.5, 15], 0.45, '#8a6e4a', false)
+    line(c, [12, 8.6, 12, 15], 0.45, '#8a6e4a', false)
+    dab(c, 3.4, 5.4, 2, 0.8, 'rgba(255,248,220,0.35)')
+    c.globalAlpha = 1
+  } finally {
+    end(c)
+  }
+}
+
 /**
  * Ortak nesneler: anahtar, gizli pul, dash halkası (active; ready: oyuncunun dash'i harcanmış, charge: dolum 0..1),
  * nazar boncuğu, yay (squash 0..1).
@@ -3155,12 +3254,12 @@ export function drawKeepsake(c: CanvasRenderingContext2D, city: CityKey, x: numb
  */
 export function drawThing(
   c: CanvasRenderingContext2D,
-  kind: 'key' | 'stamp' | 'crystal' | 'charm' | 'spring' | 'nitro',
+  kind: 'key' | 'stamp' | 'crystal' | 'charm' | 'spring' | 'nitro' | 'feather' | 'chest',
   x: number,
   y: number,
   sc: number,
   t: number,
-  opt?: { active?: boolean; ready?: boolean; charge?: number; squash?: number; accent?: string; crate?: boolean },
+  opt?: { active?: boolean; ready?: boolean; charge?: number; squash?: number; accent?: string; crate?: boolean; open?: number },
 ): void {
   begin(c, x, y, sc)
   try {
@@ -3295,6 +3394,95 @@ export function drawThing(
         poly(c, [0.6, -1.9, -1.4, 0.7, -0.1, 0.7, -0.7, 2.7, 1.5, -0.1, 0.2, -0.1, 0.9, -1.9], '#ffb52e', '#c87610')
         poly(c, [-2, -6, 2, -6, 2, -4.6, -2, -4.6], '#8f96a3', '#5a5f6a')
         dab(c, -2.3, -3.4, 0.5, 0.9, 'rgba(255,255,255,0.55)')
+        break
+      }
+      case 'feather': {
+        // Uçuş tüyü: havada süzülen ak tüy, uçları gök mavisi; nitro gibi alınınca soluk hat ve dolan yayla bekler
+        if (opt?.active === false) {
+          const k = Math.max(0, Math.min(1, opt?.charge ?? 0))
+          c.globalAlpha = 0.4
+          c.setLineDash([1.2, 1])
+          c.strokeStyle = '#8fc4ea'
+          c.lineWidth = 0.6
+          c.beginPath()
+          c.moveTo(-3, 5)
+          c.quadraticCurveTo(-3.5, -3, 2.5, -6)
+          c.quadraticCurveTo(3.5, 1, -3, 5)
+          c.stroke()
+          c.setLineDash([])
+          c.globalAlpha = 0.85
+          c.beginPath()
+          c.arc(0, 0, 6.2, -Math.PI / 2, -Math.PI / 2 + k * TAU)
+          c.lineWidth = 0.9
+          c.stroke()
+          c.globalAlpha = 1
+          break
+        }
+        // süzülür: yavaşça iner kalkar, hafifçe sallanır (saatle)
+        c.translate(0, Math.sin(t * 2.2) * 1.1)
+        c.rotate(0.35 + Math.sin(t * 1.7) * 0.12)
+        glow(c, 8.5 + Math.sin(t * 3) * 0.5, 'rgba(170,220,255,0.2)')
+        // kanat yüzü: sol yarı ılık ak (ışık sol üstten), sağ yarı serin mavi gölge
+        poly(c, [0, 6, -2.6, 3, -3.4, -1.5, -2.2, -5.2, 0, -7.4, 0, 6], '#fbf6ec', '#d8d0c4')
+        poly(c, [0, 6, 2.4, 2.6, 3, -2, 1.8, -5.6, 0, -7.4, 0, 6], '#cfe6f8', '#8fb4d6')
+        // uçları gök mavisi, kenarında tırtık
+        poly(c, [-2.2, -5.2, 0, -7.4, 1.8, -5.6, 0, -4.6], '#7cc4ee', '#4a92c4')
+        for (const yy of [-1, 1.6]) line(c, [-3.1, yy, -1.9, yy + 0.7], 0.35, '#c8beb0', false)
+        line(c, [2.7, 0.2, 1.7, 1], 0.35, '#7fa6c8', false)
+        // sap: ince altın, altta kalem ucu
+        line(c, [0, 8.4, 0, -6.6], 0.55, '#c9a24a', false)
+        dab(c, -1.6, -3, 0.5, 1.6, 'rgba(255,255,255,0.7)', 0.3)
+        // havada yukarı kayan iki küçük ok: "yükseltir" diye okunsun (saatle)
+        {
+          const sh = (t * 3) % 2
+          for (const [dx, a] of [[-6, 0.5], [5.4, 0.8]] as const) {
+            c.globalAlpha = a * 0.7
+            line(c, [dx - 1.4, 1 - sh, dx, -0.6 - sh, dx + 1.4, 1 - sh], 0.6, '#9fd8ff', false)
+          }
+          c.globalAlpha = 1
+        }
+        break
+      }
+      case 'chest': {
+        // Hazine sandığı: yerde duran ceviz sandık, altın kuşaklar ve kilit. open (0..1): kapak geriye açılır, içinden altın ışık
+        const k = Math.max(0, Math.min(1, opt?.open ?? 0))
+        if (k > 0) {
+          // içten yükselen ışık: yumuşak, saatle nabız atan ışınlar
+          c.globalAlpha = 0.5 * k
+          glow(c, 10 + Math.sin(t * 3) * 0.6, 'rgba(255,214,120,0.3)')
+          for (let i = 0; i < 4; i++) {
+            const a = -Math.PI / 2 + (i - 1.5) * 0.32
+            line(c, [Math.cos(a) * 3, -1 + Math.sin(a) * 2, Math.cos(a) * (9 + Math.sin(t * 4 + i) * 1.2), -1 + Math.sin(a) * (11 + Math.sin(t * 4 + i) * 1.2)], 1.1, '#ffe39a', false)
+          }
+          c.globalAlpha = 1
+        }
+        // gövde (alt yarı): sol yüz ılık, sağ yüz serin gölge
+        poly(c, [-7, -1, 7, -1, 6.6, 6, -6.6, 6], '#a8683a', '#6e3e20')
+        line(c, [-6.4, 2.6, 6.4, 2.6], 0.4, '#6e3e20', false)
+        for (const bx of [-4.6, 4.6]) poly(c, [bx - 0.9, -1, bx + 0.9, -1, bx + 0.9, 6, bx - 0.9, 6], '#f2c14e', '#b8862a')
+        if (k > 0) {
+          // açık: sandığın ağzı karanlık, kapak geriye yatmış (arkada, ince)
+          poly(c, [-6.6, -1.6, 6.6, -1.6, 6.2, 0.2, -6.2, 0.2], '#3a2418')
+          dab(c, 0, -0.8, 4.6, 0.9, 'rgba(255,214,120,0.85)')
+          c.save()
+          c.translate(0, -1.6)
+          c.scale(1, 1 - k * 0.75)
+          poly(c, [-7, 0, 7, 0, 6.4, -4.6, -6.4, -4.6], '#b8763e', '#7a4a24')
+          c.restore()
+        } else {
+          // kapalı: kemerli kapak, kuşaklar ve kilit plakası
+          shape(c, () => {
+            c.moveTo(-7, -1)
+            c.lineTo(-7, -3.2)
+            c.quadraticCurveTo(0, -8.4, 7, -3.2)
+            c.lineTo(7, -1)
+          }, '#b8763e', '#7a4a24')
+          for (const bx of [-4.6, 4.6]) line(c, [bx, -1.2, bx, -5.2 + Math.abs(bx) * 0.25], 1.6, '#f2c14e', false)
+          poly(c, [-1.6, -2.4, 1.6, -2.4, 1.6, 1.4, -1.6, 1.4], '#f2c14e', '#b8862a')
+          dab(c, 0, -0.9, 0.55, 0.55, '#3a2418')
+          line(c, [0, -0.6, 0, 0.6], 0.4, '#3a2418', false)
+          dab(c, -4.6, -4.6, 1.6, 0.5, 'rgba(255,255,255,0.35)', -0.25)
+        }
         break
       }
       case 'charm': {

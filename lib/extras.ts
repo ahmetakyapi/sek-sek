@@ -293,6 +293,25 @@ export function shiftDay(day: string, n: number) {
   return t.toISOString().slice(0, 10)
 }
 
+const MONTHS = {
+  tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+}
+/** Günlük sıralamada geriye bakılabilen gün sayısı (bugün dahil) */
+export const DAY_BACK = 30
+
+/**
+ * gün anahtarının okunur hâli (saf): `date` "1 Aralık" (yıl bugünkünden başkaysa "28 Aralık 2025"; EN "December 1"),
+ * `rel` bugün için 'Bugün', dün için 'Dün', yoksa null (arayüz t() ile çevirir). Saat dilimi yok: anahtar zaten İstanbul günü.
+ */
+export function dayLabel(day: string, today: string, lang: 'tr' | 'en' = 'tr'): { date: string; rel: 'Bugün' | 'Dün' | null } {
+  const [y, m, d] = day.split('-').map(Number)
+  const month = MONTHS[lang][m - 1]
+  const year = y !== Number(today.slice(0, 4)) ? ` ${y}` : ''
+  const date = lang === 'en' ? `${month} ${d}${year ? `,${year}` : ''}` : `${d} ${month}${year}`
+  return { date, rel: day === today ? 'Bugün' : day === shiftDay(today, -1) ? 'Dün' : null }
+}
+
 export interface DailyRun {
   day: string
   levelId: string

@@ -26,7 +26,7 @@ export const MAX_ITEMS = 3
 /** sandık çözücünün durum sayısını katlar (.claude/rules/bolumler.md: şehir başına en çok iki) */
 export const MAX_CRATES = 2
 /** yalnız bir tane olabilen simgeler: yenisi konunca düzenleyici eskisini kaldırır */
-export const SINGLES = ['P', 'E', '$', '!', 'K'] as const
+export const SINGLES = ['P', 'E', '$', '!', 'K', '5'] as const
 
 /**
  * İzinli simgeler; sıra kodun parçasıdır (boşluk 0). Süsler sim.ts'te yalnız çizilen, oyunu etkilemeyenlerdir.
@@ -37,7 +37,14 @@ export const SYMBOLS = [
   ' ', '#', '=', '^', 'v', 'I', 'i', 'X', '~', 'S', 'F', 'C', 'e', 'f', '>', '<', 'P', 'E', 't', 'l', 'w', 'b', 'L', 'R', 'W',
   '$', '!', 'K', 'D', '%', '*', 'p', '_', '[', ']', 'M', 'N', '|', ':', 'B', 'Y', 'h', 'c', 'u', 'x', 'j',
   'T', '?', 'n', 'O', '{', '}', 'Q', 'G', 'A', 'V', 'Z', '+', ';',
+  // ışınlanma kapısı çiftleri, uçuş tüyü, hazine sandığı, gizli köprü taşı (1 Aralık 2026)
+  '1', '2', '3', '4', '5', '6',
 ] as const
+/**
+ * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,
+ * hemen ardından bir bayt (simge - ESC). Eski kodlarda ESC ve üstü hiç geçmediği için eski kodların anlamı değişmez.
+ */
+const ESC = 63
 export type Sym = (typeof SYMBOLS)[number]
 
 /** Özel haritanın yazılı metinleri: tabelalar ve şehir insanları, haritadaki soldan sağa sırayla */
@@ -125,6 +132,9 @@ export function validateMap(map: string[]): string | null {
   if (count('n') > MAX_NPCS) return 'En çok dört şehir insanı konabilir.'
   if (count('Q') > 1) return 'Haritada yalnız bir boss olabilir.'
   if (count('G') && !count('Q')) return 'Boss kapısı var ama boss yok.'
+  for (const d of '123') if (count(d) !== 0 && count(d) !== 2) return 'Her ışınlanma kapısının bir eşi olmalı: aynı rakamdan tam iki kapı.'
+  if (count('5') > 1) return 'Haritada yalnız bir hazine sandığı olabilir.'
+  if (count('5') && !count('K')) return 'Hazine sandığı var ama anahtar yok.'
   return null
 }
 
@@ -166,9 +176,12 @@ export function encodeMap(map: string[], city: CityKey, texts?: CustomTexts): st
     while (j < flat.length && flat[j] === flat[i]) j++
     const sym = SYM_INDEX.get(flat[i])!
     const run = j - i
-    if (run <= short) body.push((sym << lenBits) | (run - 1))
+    const head = Math.min(sym, ESC)
+    // ESC ve üstü simge: baş bayttan hemen sonra simgenin ESC'den farkı (koşu uzunluğu baytlarından önce)
+    const ext = sym >= ESC ? [sym - ESC] : []
+    if (run <= short) body.push((head << lenBits) | (run - 1), ...ext)
     else {
-      body.push((sym << lenBits) | short)
+      body.push((head << lenBits) | short, ...ext)
       let rest = run - short - 1
       while (rest >= 0x80) {
         body.push((rest & 0x7f) | 0x80)
@@ -216,7 +229,11 @@ export function decodeMap(code: string): { map: string[]; city: CityKey; texts: 
   let i = 0
   while (i < body.length && flat.length < total) {
     const b = body[i++]
-    const si = b >> lenBits
+    let si = b >> lenBits
+    if (ver !== 1 && si === ESC) {
+      if (i >= body.length) return { error: 'Harita kodu bozuk.' }
+      si = ESC + body[i++]
+    }
     if (si >= symCount) return { error: 'Haritada izin verilmeyen bir karo var.' }
     const sym = SYMBOLS[si]
     let run = (b & short) + 1

@@ -45,6 +45,11 @@ export const LIFT = 22
  * iter (FALLS). Islak kaya: içindeyken duvara tutunulmaz, duvardan sekilmez. Saate bağlı değildir. Dibinde genellikle havuz (W).
  */
 export const WATERFALL = 23
+/**
+ * gizli köprü taşı (`6`): hazine sandığı (`5`) açılana dek fizikte boşluktur (soluk hayalet çizgiyle görünür); sandık
+ * açılınca haritadaki bütün `6` belirir ve katı olur. Belirdiği an oyuncunun içinde kalan taş oyuncu çıkana dek boş kalır.
+ */
+export const BRIDGE = 24
 
 /* ── Fizik sabitleri (dünya pikseli / saniye) ───────────────── */
 /** dash halkası harcandıktan sonra yeniden dolma süresi (sn) */
@@ -117,6 +122,23 @@ export const frozenAt = (clock: number) => Math.floor(clock / FROST_CYCLE.half) 
  * tepesine varan oyuncu hız kaybedip geri süzülür: tepede asılı kalır, oradan yana atlar. Aşağı basılıyken itmez (inilir).
  */
 export const THERMAL = { rise: 170, accel: 1500 }
+
+/**
+ * Işınlanma kapısı (`1` `2` `3`, aynı rakamdan haritada tam iki tane: bir çift). Fizikte boşluktur. Oyuncunun gövde ortası
+ * bir kapının karesine girince çiftinin karesine ışınlanır (gövde karenin ortasına konur); hızı ve yönü korunur. Varılan
+ * kapıdan gövde ortası çıkmadan yeniden ışınlanmaz (`Player.warpLock`): iki kapı arasında sonsuz döngü yok. Çiftsiz
+ * rakam (tek kapı) ışınlamaz. Renk: 1 turkuaz, 2 mercan, 3 altın; renk körü için içinde rakam kadar nokta (render).
+ */
+export const PORTAL_PAIRS = '123'
+
+/**
+ * Uçuş tüyü (`4`): alınınca `time` saniye uçuş. Zıplama basılıyken yerçekimi yerine `accel` ile yukarı itilir, en çok
+ * `rise` px/sn yükselir (yerden zıplayan önce normal zıplamasını yaşar, sonra `rise`a iner); bırakınca süzülür (düşüş en çok
+ * `glide` px/sn). Dash ve duvar sekmesi uçuşta da çalışır; suda ve termalde uçuş itmez. Bitmeden `warn` saniye önce
+ * oyuncunun çevresinde halka yanıp söner (render) ve bir kez `flyWarn` sesi çalar. Tüy `recharge` saniyede yeniden dolar.
+ * Ölçü: tam uçuşta en çok ~300 px (~18 karo) yükselinir, bırakınca 2,5 sn süzülüşte ~250 px yatay yol alınır.
+ */
+export const FLIGHT = { time: 2.5, rise: 120, accel: 900, glide: 70, warn: 0.6, recharge: 5 }
 
 /**
  * Şelale (`;`): yükselen havanın tersi. Gövdenin ortası içindeyken yerçekimi `gravity` katı, yukarı giderken `up` katıdır
@@ -314,6 +336,16 @@ export interface Player extends Box {
   lift: boolean
   /** şelalenin içinde (gövdenin ortası `;` karosunda): aşağı itiliyor, duvardan sekilmez */
   falls: boolean
+  /** uçuş tüyünün kalan süresi (sn); 0 ise uçmuyor */
+  fly: number
+  /** ışınlanınca varılan kapının sırası (World.portals): gövde ortası oradan çıkana dek yeniden ışınlanmaz; -1 yok */
+  warpLock: number
+}
+
+/** ışınlanma kapısı: karesi (dünya pikseli), çiftinin sırası (-1: çiftsiz) ve rakamı (1-3) */
+export interface Portal extends Box {
+  to: number
+  pair: number
 }
 
 export interface Platform extends Box {
@@ -480,6 +512,19 @@ export class World {
   readonly crystals: Crystal[] = []
   /** nitro tüpleri: dash halkası gibi alınır ve yeniden dolar */
   readonly nitros: Crystal[] = []
+  /** uçuş tüyleri: nitro gibi alınır ve yeniden dolar */
+  readonly feathers: Crystal[] = []
+  /** ışınlanma kapıları (çiftler `to` ile bağlı) */
+  readonly portals: Portal[] = []
+  /** hazine sandığı (`5`): anahtarla açılır, açılınca gizli köprü taşları (`6`) katılaşır */
+  chestBox: Box | null = null
+  chestOpen = false
+  /** kilitli kapı anahtarla açıldı mı: yalnız sandıklı haritada anahtar kapıda harcanır (sandıksız haritada anahtar kapıları açık tutar) */
+  doorOpen = false
+  /** gizli köprü taşlarının karo sırası (y * cols + x) */
+  readonly bridges: number[] = []
+  /** sandık açıldığı an oyuncunun içinde kalan köprü taşları: oyuncu çıkana dek boş */
+  readonly bridgeHold = new Set<number>()
   readonly plates: Plate[] = []
   /** itilebilen sandıklar: yandan itilir, üstüne çıkılır, boşluğa düşer; ölünce yerine döner */
   readonly crates: Crate[] = []
@@ -538,6 +583,10 @@ export class World {
   hasFalls = false
   /** haritada yüzen ada var mı */
   hasFloat = false
+  /** haritada ışınlanma kapısı / uçuş tüyü / gizli köprü taşı var mı */
+  hasPortal = false
+  hasFeather = false
+  hasBridge = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
   private frostLast = -1
@@ -715,6 +764,25 @@ export class World {
           case 'K':
             this.keyBox = { x: px + 3, y: py + 3, w: 10, h: 10 }
             break
+          case '1':
+          case '2':
+          case '3':
+            this.portals.push({ x: px, y: py, w: T, h: T, to: -1, pair: Number(ch) })
+            this.hasPortal = true
+            break
+          case '4':
+            this.feathers.push({ x: px + 3, y: py + 2, w: 10, h: 12, active: true, timer: 0 })
+            this.hasFeather = true
+            break
+          case '5':
+            // hazine sandığı yerde durur (katı değil): anahtar taşıyan dokununca açılır
+            this.chestBox = { x: px + 1, y: py + 4, w: 14, h: 12 }
+            break
+          case '6':
+            this.set(tx, ty, BRIDGE)
+            this.bridges.push(ty * this.cols + tx)
+            this.hasBridge = true
+            break
           case '$':
             this.stampBox = { x: px + 2, y: py + 2, w: 12, h: 12 }
             break
@@ -847,6 +915,15 @@ export class World {
       }
     }
     if (this.hasTide) this.buildTidePools()
+    if (this.hasPortal) {
+      // aynı rakamdan tam iki kapı bir çifttir; tek kalan kapı ışınlamaz
+      for (const d of PORTAL_PAIRS) {
+        const ids = this.portals.flatMap((q, i) => (q.pair === Number(d) ? [i] : []))
+        if (ids.length !== 2) continue
+        this.portals[ids[0]].to = ids[1]
+        this.portals[ids[1]].to = ids[0]
+      }
+    }
     if (level.poison) this.poisonPits()
     if (level.crumbleAll) this.crumbleSurfaces()
     this.player = this.freshPlayer(start.x, start.y)
@@ -986,6 +1063,8 @@ export class World {
       air: AIR.max,
       lift: false,
       falls: false,
+      fly: 0,
+      warpLock: -1,
     }
   }
 
@@ -1009,7 +1088,18 @@ export class World {
     if (t === LIFT) return EMPTY
     // şelale de fizikte boşluktur (aşağı itişi updatePlayer verir)
     if (t === WATERFALL) return EMPTY
+    // gizli köprü taşı ham kalır: katılığını isSolid sandığa göre verir
     return t
+  }
+
+  /** anahtar sandıkta ya da kapıda harcandı mı (yerine yeniden çıkmaz, yeniden alınmaz) */
+  get keySpent(): boolean {
+    return this.chestOpen || this.doorOpen
+  }
+
+  /** kilitli kapılar açık mı: anahtar elde ya da (sandıklı haritada) anahtar kapıda harcandı */
+  get doorPassable(): boolean {
+    return this.hasKey || this.doorOpen
   }
 
   /** donan su şu an buz mu */
@@ -1109,7 +1199,8 @@ export class World {
     const t = this.tile(tx, ty)
     if (t === SOLID || t === ICE || t === WET || t === TURRET) return true
     if (t === CRUMBLE) return !this.crumbles.get(ty * this.cols + tx)?.broken
-    if (t === DOOR) return !this.hasKey
+    if (t === DOOR) return !this.doorPassable
+    if (t === BRIDGE) return this.chestOpen && !this.bridgeHold.has(ty * this.cols + tx)
     if (t === BLOCK_A) return !this.switchOn
     if (t === BLOCK_B) return this.switchOn
     if (t === RHYTHM_A || t === RHYTHM_B) return this.rhythmOn(t) && !this.rhythmHold.has(ty * this.cols + tx)
@@ -1140,6 +1231,7 @@ export class World {
     this.updateRhythm()
     if (this.hasFrost) this.updateFrost()
     if (this.crates.length) this.updateCrates(dt)
+    if (this.bridgeHold.size) this.updateBridgeHold()
 
     if (p.dead) {
       p.deadTimer -= dt
@@ -1201,7 +1293,7 @@ export class World {
     }
     // hareketli şeylerin başında (raylı platform, asansör, tokmak, ritim, gelgit, plaka) beklemek zorunludur: köpek oturup
     // soluklanır; oyuncu oradan ayrılınca kaldığı yerden, izin üstünden sürer
-    if (p.onPlatform || this.chaseCalm.some((z) => overlap(p, z))) {
+    if (p.onPlatform || p.fly > 0 || this.chaseCalm.some((z) => overlap(p, z))) {
       c.state = 'wait'
       c.calm = true
       return
@@ -1293,8 +1385,8 @@ export class World {
       }
   }
 
-  /** köpeği yeniden doğuş yerine koyar: iz silinir, bekler */
-  private resetChaser() {
+  /** köpeği yeniden doğuş yerine (ya da verilen ayak noktasına) koyar: iz silinir, bekler */
+  private resetChaser(x = this.spawn.x + PW / 2, y = this.spawn.y + PH) {
     const c = this.chaser
     if (!c) return
     c.head = 0
@@ -1303,8 +1395,8 @@ export class World {
     c.arc = 0
     c.gap = 9
     c.growled = false
-    c.x = c.px = this.spawn.x + PW / 2
-    c.y = c.py = this.spawn.y + PH
+    c.x = c.px = x
+    c.y = c.py = y
     c.state = 'wait'
   }
 
@@ -1466,6 +1558,12 @@ export class World {
     p.wallLock = Math.max(0, p.wallLock - dt)
     p.dropTimer = Math.max(0, p.dropTimer - dt)
     p.landTimer = Math.max(0, p.landTimer - dt)
+    // uçuş tüyü: süre her durumda akar; bitmesine `warn` kala bir kez uyarı sesi (halka render'da yanıp söner)
+    if (p.fly > 0) {
+      const before = p.fly
+      p.fly = Math.max(0, p.fly - dt)
+      if (before > FLIGHT.warn && p.fly <= FLIGHT.warn) this.events.push({ type: 'flyWarn' })
+    }
     // nefes: baş derin suyun içindeyse azalır, dışındaysa hemen dolar
     if (this.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + 2) / T)) === SWIM) {
       const before = p.air
@@ -1570,7 +1668,12 @@ export class World {
       if (this.level.heavy && !p.swim) g *= HEAVY.gravity
       // şelale aşağı iter: yukarı hız hızla söner, düşüş daha hızlıdır
       if (p.falls) g *= p.vy < 0 ? FALLS.up : FALLS.gravity
+      // uçuş tüyü: zıplama basılıyken yavaş yükselir (zıplamanın hızlı yükselişi önce kendi söner), bırakınca süzülür
+      const flying = p.fly > 0 && !p.swim && !p.lift
       if (p.lift) p.vy = Math.max(-THERMAL.rise, p.vy - THERMAL.accel * dt)
+      else if (flying && input.jump && p.vy >= -FLIGHT.rise) p.vy = Math.max(-FLIGHT.rise, p.vy - FLIGHT.accel * dt)
+      else if (flying && !input.jump && p.vy > FLIGHT.glide) p.vy = Math.max(FLIGHT.glide, p.vy - FLIGHT.accel * dt)
+      else if (flying && !input.jump) p.vy = Math.min(FLIGHT.glide, p.vy + g * dt)
       else p.vy = Math.min(p.swim ? PHYS.swimSink : PHYS.fallMax * (moon ? MOON.fall : 1) * (p.falls ? FALLS.fallMax : 1), p.vy + g * dt)
       if (p.swim) {
         p.canDash = true
@@ -1646,7 +1749,39 @@ export class World {
       p.x = this.cols * T - p.w
       p.vx = 0
     }
-    if (p.y > this.rows * T + 24) this.kill()
+    if (p.y > this.rows * T + 24) return this.kill()
+    if (this.hasPortal) this.tryPortal()
+  }
+
+  /**
+   * Işınlanma: gövde ortası çifti olan bir kapının karesindeyse oyuncu çiftinin karesine konur, hız ve yön korunur.
+   * Varılan kapıdan gövde ortası çıkana dek (`warpLock`) yeniden ışınlanmaz. Co-op'ta eş için de aynı yol (player geçici eş).
+   */
+  private tryPortal() {
+    const p = this.player
+    const cx = p.x + p.w / 2
+    const cy = p.y + p.h / 2
+    const inside = (q: Box) => cx >= q.x && cx < q.x + q.w && cy >= q.y && cy < q.y + q.h
+    if (p.warpLock >= 0 && !inside(this.portals[p.warpLock])) p.warpLock = -1
+    if (p.warpLock >= 0) return
+    for (const q of this.portals) {
+      if (q.to < 0 || !inside(q)) continue
+      const d = this.portals[q.to]
+      const nx = d.x + (T - p.w) / 2
+      const ny = d.y + (T - p.h) / 2
+      if (this.boxHitsSolid(nx, ny, p.w, p.h)) return
+      const partner = p === this.partner
+      this.events.push({ type: 'portal', x: cx, y: cy, tx: nx + p.w / 2, ty: ny + p.h / 2, partner })
+      p.x = nx
+      p.y = ny
+      p.warpLock = q.to
+      p.onPlatform = null
+      p.grounded = false
+      p.hang = 0
+      // Kovalamaca: köpek de kapıdan geçer, varılan kapının başında kısa bekler (iz kapının ardından sürer)
+      if (!partner) this.resetChaser(nx + p.w / 2, ny + p.h)
+      return
+    }
   }
 
   /** Havadayken gövdenin değdiği halat ya da teleferik: tutunulur. Halatta oyuncu halatın ortasına çekilir. */
@@ -2188,8 +2323,66 @@ export class World {
     }
   }
 
+  /** sandık açıldığında oyuncunun içinde kalan köprü taşı, kimse içinde kalmayınca katılaşır */
+  private updateBridgeHold() {
+    const bodies = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead)
+    for (const k of this.bridgeHold) {
+      const tx = k % this.cols
+      const ty = Math.floor(k / this.cols)
+      if (!bodies.some((b) => overlap(b, { x: tx * T, y: ty * T, w: T, h: T }))) this.bridgeHold.delete(k)
+    }
+  }
+
+  /**
+   * Uçuş tüyü, hazine sandığı ve (sandıklı haritada) anahtarın kapıda harcanması: iki oyuncu için de (co-op'ta eş de alır).
+   * Anahtar tektir: sandıklı haritada kapıya ya da sandığa, hangisine önce dokunulursa orada harcanır.
+   */
+  private updateKeepers(dt: number) {
+    for (const f of this.feathers) {
+      if (!f.active) {
+        f.timer -= dt
+        if (f.timer <= 0) f.active = true
+      }
+    }
+    const bodies = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead)
+    for (const b of bodies) {
+      for (const f of this.feathers) {
+        if (!f.active || !overlap(reach(b), f)) continue
+        f.active = false
+        f.timer = FLIGHT.recharge
+        b.fly = FLIGHT.time
+        this.events.push({ type: 'feather', x: f.x + f.w / 2, y: f.y + f.h / 2 })
+      }
+      const box = this.chestBox
+      if (!box || !this.hasKey) continue
+      if (!this.chestOpen && overlap(reach(b), box)) {
+        this.hasKey = false
+        this.chestOpen = true
+        // belirecek köprü taşı birinin içindeyse o çıkana dek boş kalır
+        for (const k of this.bridges) {
+          const t = { x: (k % this.cols) * T, y: Math.floor(k / this.cols) * T, w: T, h: T }
+          if (bodies.some((o) => overlap(o, t))) this.bridgeHold.add(k)
+        }
+        this.events.push({ type: 'chest', x: box.x + box.w / 2, y: box.y })
+      } else if (!this.doorOpen && this.touchesDoor(b)) {
+        this.hasKey = false
+        this.doorOpen = true
+      }
+    }
+  }
+
+  private touchesDoor(b: Box) {
+    const x0 = Math.floor(b.x / T)
+    const x1 = Math.floor((b.x + b.w - 0.001) / T)
+    const y0 = Math.floor(b.y / T)
+    const y1 = Math.floor((b.y + b.h - 0.001) / T)
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (this.raw(tx, ty) === DOOR) return true
+    return false
+  }
+
   private updateObjects(dt: number) {
     const p = this.player
+    if (this.hasFeather || this.chestBox) this.updateKeepers(dt)
     for (const c of this.crystals) {
       if (!c.active) {
         c.timer -= dt
@@ -2214,7 +2407,7 @@ export class World {
         this.events.push({ type: 'nitro' })
       }
     }
-    if (this.keyBox && !this.hasKey && !p.dead && overlap(reach(p), this.keyBox)) {
+    if (this.keyBox && !this.hasKey && !this.keySpent && !p.dead && overlap(reach(p), this.keyBox)) {
       this.hasKey = true
       this.events.push({ type: 'key' })
     }
@@ -2616,10 +2809,11 @@ export class World {
       e.state = 'idle'
       e.timer = 1
     }
-    for (const c of [...this.crystals, ...this.nitros]) {
+    for (const c of [...this.crystals, ...this.nitros, ...this.feathers]) {
       c.active = true
       c.timer = 0
     }
+    this.bridgeHold.clear()
     for (const pl of this.platforms) if (pl.axis === 'b') pl.y = pl.max
     for (const pl of this.platforms)
       if (pl.axis === 'f') {
@@ -2682,6 +2876,10 @@ export interface Snapshot {
   charmTaken: boolean
   crystals: Array<[boolean, number]>
   nitros: Array<[boolean, number]>
+  feathers: Array<[boolean, number]>
+  chestOpen: boolean
+  doorOpen: boolean
+  bridgeHold: number[]
   clock: number
   cpSwitch: boolean
   crates: Array<[number, number, number, number]>
@@ -2709,6 +2907,10 @@ export function snapshot(w: World): Snapshot {
     charmTaken: w.charmTaken,
     crystals: w.crystals.map((c) => [c.active, c.timer]),
     nitros: w.nitros.map((c) => [c.active, c.timer]),
+    feathers: w.feathers.map((c) => [c.active, c.timer]),
+    chestOpen: w.chestOpen,
+    doorOpen: w.doorOpen,
+    bridgeHold: [...w.bridgeHold],
     clock: w.clock,
     cpSwitch: w.checkpointSwitch,
     crates: w.crates.map((c) => [c.x, c.y, c.vy, c.sunk]),
@@ -2737,6 +2939,11 @@ export function restore(w: World, s: Snapshot) {
   w.charmTaken = s.charmTaken
   s.crystals.forEach(([a, t], i) => Object.assign(w.crystals[i], { active: a, timer: t }))
   s.nitros.forEach(([a, t], i) => Object.assign(w.nitros[i], { active: a, timer: t }))
+  s.feathers.forEach(([a, t], i) => Object.assign(w.feathers[i], { active: a, timer: t }))
+  w.chestOpen = s.chestOpen
+  w.doorOpen = s.doorOpen
+  w.bridgeHold.clear()
+  for (const k of s.bridgeHold) w.bridgeHold.add(k)
   w.clock = s.clock
   w.plates.forEach((pl) => (pl.pressed = false))
   w.checkpointSwitch = s.cpSwitch

@@ -61,6 +61,12 @@ export function ModesHub({
   rushPlus,
   towerBest,
   onTower,
+  chain,
+  onChain,
+  rooms,
+  onRooms,
+  onEditor,
+  onCommunity,
   onDaily,
   onDailyBoard,
   trio,
@@ -116,6 +122,15 @@ export function ModesHub({
   /** Boss Kulesi rekoru (çıkılan kat, süre) */
   towerBest: { floors: number; timeMs: number } | null
   onTower: () => void
+  /** Parkur Zinciri: açık mı (en az bir Usta Parkuru açık), Usta zincirinin rekoru, kapalıyken bitirilecek şehir */
+  chain: { open: boolean; best: { ms: number; lives: number } | null; city: string }
+  onChain: () => void
+  /** Kaçış Odaları: açık oda, biten oda, bütün oda sayısı */
+  rooms: { open: number; done: number; total: number }
+  onRooms: () => void
+  /** Bölüm Düzenleyici ve Topluluk Haritaları: oyunun içinde ekran (başka sayfaya gidilmez) */
+  onEditor: () => void
+  onCommunity: () => void
   onDaily: () => void
   onDailyBoard: () => void
   /** Günün Üçlüsü'nün cihazdaki izi: bugünün mücadele ve boss süreleri, tamamlanan Üçlü sayısı */
@@ -242,6 +257,8 @@ export function ModesHub({
     marathon: marathonOpen,
     chase: chaseCities > 0,
     rage: rulesOpen,
+    chain: chain.open,
+    rooms: rooms.open > 0,
     cark: rulesOpen,
     duel: true,
     coop: true,
@@ -273,6 +290,8 @@ export function ModesHub({
     marathon: go('marathon', onMarathon),
     chase: go('chase', onChase),
     rage: go('rage', onRage),
+    chain: onChain,
+    rooms: onRooms,
     cark: onCark,
     duel: go('duel', onDuel),
     coop: go('coop', onCoop),
@@ -280,8 +299,8 @@ export function ModesHub({
     calm: onCalm,
     story: onStory,
     quiz: onQuiz,
-    editor: () => (window.location.href = '/duzenle'),
-    community: () => (window.location.href = '/haritalar'),
+    editor: onEditor,
+    community: onCommunity,
   }
   /** kutucuğa basılınca: ilk kez giriliyorsa önce kısa "nasıl oynanır" kartı, sonra mod */
   const activate = (id: ModeId) => {
@@ -344,6 +363,8 @@ export function ModesHub({
     marathon: t('Rastgele üç şehri tek nefeste koş.'),
     chase: t('Kangal izini sürer: yakalanmadan bitir.'),
     rage: t('Kaygan, karanlık, ters tuşlar: zorlu kurallar.'),
+    chain: t('Bir kademenin parkurlarını arka arkaya koş, beş canla.'),
+    rooms: t('Kapalı bulmaca odaları: anahtar, sandık, ışınlanma, uçuş.'),
     cark: t('Çark şehri ve kuralı seçer; bitir, parça kazan.'),
     duel: t('İki oyuncu aynı yolda yarışır, yan yana ya da sırayla.'),
     coop: t('İki yolcu tek klavyede birlikte ilerler.'),
@@ -626,7 +647,7 @@ export function ModesHub({
                 )}
               </TileGroup>
             ) : null}
-            {vis('rush') || vis('tower') || vis('marathon') || vis('chase') || vis('rage') || vis('cark') ? (
+            {vis('rush') || vis('tower') || vis('marathon') || vis('chase') || vis('rage') || vis('chain') || vis('rooms') || vis('cark') ? (
               <TileGroup label={t('Meydan Okuma')} glyph="▲" tone="var(--color-coral)" className="wide:col-span-2 lg:wide:col-span-4" cols="wide:grid-cols-2 lg:wide:grid-cols-4">
                 {vis('rush') && (
                   <ModeTile
@@ -727,6 +748,49 @@ export function ModesHub({
                     }
                   />
                 )}
+                {vis('chain') && (
+                  <ModeTile
+                    id="chain"
+                    tone="var(--color-coral)"
+                    title={t('Parkur Zinciri')}
+                    desc={tileDesc.chain}
+                    status={chain.open ? (chain.best ? t('Usta rekoru {time} · ♥{lives}', { time: formatTime(chain.best.ms), lives: chain.best.lives }) : t('Usta, Efsane ve Kâbus zincirleri')) : t('{city} bitince açılır', { city: chain.city })}
+                    locked={!chain.open}
+                    onClick={() => activate('chain')}
+                    art={
+                      <span className={`flex items-center ${chain.open ? '' : 'opacity-40 grayscale'}`} aria-hidden>
+                        {(['var(--color-gold)', 'var(--color-coral)', 'var(--color-nightmare)'] as const).map((c, i) => (
+                          <span key={c} className="flex items-center">
+                            {i > 0 && <span className="h-[3px] w-[7px] rounded-full bg-cream/40" />}
+                            <span className="flex h-[16px] w-[16px] rotate-45 items-center justify-center rounded-[3px] shadow-[0_0_0_2px_#0e0d22]" style={{ background: c }} />
+                          </span>
+                        ))}
+                      </span>
+                    }
+                  />
+                )}
+                {vis('rooms') && (
+                  <ModeTile
+                    id="rooms"
+                    tone="var(--color-coral)"
+                    title={t('Kaçış Odaları')}
+                    desc={tileDesc.rooms}
+                    status={rooms.open ? t('{n}/{m} oda çıkıldı', { n: rooms.done, m: rooms.total }) : t('İstanbul bitince açılır')}
+                    progress={rooms.open ? rooms.done / rooms.total : undefined}
+                    locked={!rooms.open}
+                    onClick={() => activate('rooms')}
+                    art={
+                      // iki ışınlanma kapısı ve aralarında sandık: odaların üç fikri tek çizimde
+                      <svg viewBox="0 0 54 40" className={`h-[40px] w-[54px] ${rooms.open ? '' : 'opacity-40 grayscale'}`} aria-hidden>
+                        <ellipse cx="9" cy="20" rx="6" ry="13" fill="none" stroke="#5ad6c6" strokeWidth="3" />
+                        <ellipse cx="45" cy="20" rx="6" ry="13" fill="none" stroke="#5ad6c6" strokeWidth="3" />
+                        <rect x="18" y="20" width="18" height="13" rx="2" fill="#a8652e" stroke="#5a3418" strokeWidth="1.5" />
+                        <path d="M18 24 Q27 13 36 24" fill="#c98a45" stroke="#5a3418" strokeWidth="1.5" />
+                        <rect x="25" y="23" width="4" height="5" rx="1" fill="#ffcc66" />
+                      </svg>
+                    }
+                  />
+                )}
                 {vis('cark') && (
                   <ModeTile
                     id="cark"
@@ -787,7 +851,7 @@ export function ModesHub({
                     title={t('Bölüm Düzenleyici')}
                     desc={tileDesc.editor}
                     status={t('Paylaş ya da yayınla')}
-                    href="/duzenle"
+                    onClick={() => activate('editor')}
                     art={<span className="font-display text-[28px] leading-none text-accent-2">✎</span>}
                   />
                 )}
@@ -798,7 +862,7 @@ export function ModesHub({
                     title={t('Topluluk Haritaları')}
                     desc={tileDesc.community}
                     status={t('Oyna ve beğen')}
-                    href="/haritalar"
+                    onClick={() => activate('community')}
                     art={<span className="font-display text-[28px] leading-none text-gold">⌂</span>}
                   />
                 )}
@@ -905,7 +969,7 @@ function TileGroup({ label, glyph, tone, className = '', cols, children }: { lab
  * (🏆 sıralama) başlık satırının sağında küçük düğmelerdir. Sayı tuşu rozeti yalnız üstüne gelince ya da klavye ızgaradayken görünür.
  * Kilitli kutucuk da odaklanır (nasıl açılacağı okunur) ama açılmaz.
  */
-function ModeTile({ id, tone, title, desc, status, art, onClick, href, locked = false, progress, extra, chips }: { id: ModeId; tone: string; title: string; desc: string; status: string; art: React.ReactNode; onClick?: () => void; /** sayfa bağlantısı (düzenleyici, topluluk) */ href?: string; locked?: boolean; progress?: number; /** başlık satırının sağında: sıralama kısayolu */ extra?: React.ReactNode; /** başlık satırında 🏆'nin solunda: aynı modun ikinci yolları (Kâbus, Çifte, Parkurlar, Aynalı) */ chips?: React.ReactNode }) {
+function ModeTile({ id, tone, title, desc, status, art, onClick, locked = false, progress, extra, chips }: { id: ModeId; tone: string; title: string; desc: string; status: string; art: React.ReactNode; onClick?: () => void; locked?: boolean; progress?: number; /** başlık satırının sağında: sıralama kısayolu */ extra?: React.ReactNode; /** başlık satırında 🏆'nin solunda: aynı modun ikinci yolları (Kâbus, Çifte, Parkurlar, Aynalı) */ chips?: React.ReactNode }) {
   const t = useT()
   const m = MODES[id]
   const heat = (['Kolay', 'Orta', 'Zor'] as const)[m.heat - 1]
@@ -915,11 +979,7 @@ function ModeTile({ id, tone, title, desc, status, art, onClick, href, locked = 
   return (
     <div className={`mode-tile relative flex min-w-0 items-center gap-3 p-2.5 ${locked ? 'locked' : ''}`} style={{ ['--tone' as string]: tone }}>
       {/* bütün kutucuğu kaplayan asıl düğme; ek düğmeler onun üstünde */}
-      {href ? (
-        <a data-tile={id} className="absolute inset-0 z-0" href={href} aria-label={`${title}: ${desc}`} aria-keyshortcuts={num ? String(num) : undefined} />
-      ) : (
-        <button data-tile={id} className="absolute inset-0 z-0" onClick={onClick} aria-disabled={locked || undefined} aria-label={`${title}: ${desc} ${status}`} aria-keyshortcuts={num ? String(num) : undefined} />
-      )}
+      <button data-tile={id} className="absolute inset-0 z-0" onClick={onClick} aria-disabled={locked || undefined} aria-label={`${title}: ${desc} ${status}`} aria-keyshortcuts={num ? String(num) : undefined} />
       <span className="mode-art pointer-events-none relative flex h-[52px] w-[52px] shrink-0 items-center justify-center">
         {art}
         {num && <kbd className="mode-kbd absolute -left-1.5 -top-1.5">{num}</kbd>}

@@ -74,6 +74,12 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
   return i
 }
 
+/**
+ * Çözücünün dal açtığı (karar verilebilir) durum: yerde, halatta/teleferikte, suda, termalde, uçuşta (tüy) ya da
+ * ışınlanma kapısından yeni çıkmış. verify-enemies de aynı durumlarda karar verir.
+ */
+export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number }) => p.grounded || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0
+
 /** Bir makroyu dünyada oynatır: iniş, ölüm ya da bitişte durur. each: her adımdan sonra (olayları okuyup boşaltmak için). */
 export function runMacro(w: World, m: Macro, each: () => void) {
   const prev = { jump: false, dash: false }
@@ -85,7 +91,10 @@ export function runMacro(w: World, m: Macro, each: () => void) {
   while (t < limit) {
     w.step(DT, inputAt(m, t, prev))
     t += DT
+    // ışınlanma kapısından geçti: varılan kapının başından yeni dallar açılır (havadaysa da)
+    const warped = w.events.some((e) => e.type === 'portal')
     each()
+    if (warped) break
     if (w.complete) break
     if (w.deaths > deaths) break
     // halata ya da teleferiğe yeni tutundu: buradan yeni dallar açılır; tutunurken de makro kısa sürer
@@ -96,6 +105,8 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     if (p.swim && t >= 0.5) break
     // yükselen havada da: termalin içinden yana yana dallanılır
     if (p.lift && t >= 0.35) break
+    // uçuşta da (tüy): zıplama basılı tutup yükselmek ya da bırakıp süzülmek kısa kısa dallanır
+    if (p.fly > 0 && !p.grounded && t >= 0.3) break
     if (!w.player.grounded) air = true
     const jumping = m.jump > 0 || m.dashAt > 0
     if (m.wait === 0 && w.player.grounded && t > 0.05) {
@@ -155,7 +166,8 @@ function key(s: Snapshot, w: World) {
   // sandıkların yeri durumun parçası: itilen sandık yolu değiştirir
   const crates = s.crates.map(([x, y]) => `${Math.round(x / 8)}.${Math.round(y / 16)}`).join(',')
   // halatta/teleferikte asılı ya da suda olmak ayrı durum: aynı yerde serbest düşen oyuncuyla birleşmesin
-  const held = p.hang ? `h${p.hang}` : p.swim ? `s${Math.round(p.vy / 60)}` : p.lift ? `l${Math.round(p.vy / 50)}` : ''
+  // uçuşta (tüy) kalan süre çeyrek saniyelik dilimlerle ve dikey hız durumun parçası
+  const held = p.hang ? `h${p.hang}` : p.swim ? `s${Math.round(p.vy / 60)}` : p.lift ? `l${Math.round(p.vy / 50)}` : p.fly > 0 ? `y${Math.ceil(p.fly * 4)}.${Math.round(p.vy / 40)}` : ''
   // nitroyla koşan oyuncu aynı yerde yürüyenle birleşmesin (yarım saniyelik dilimler)
   const boost = p.nitro > 0 ? `n${Math.ceil(p.nitro * 2)}` : ''
   // ritim blokları saate bağlı: yakında ritim bloğu varsa evre (takım + dörtte bir dilim) durumun parçası
@@ -171,7 +183,10 @@ function key(s: Snapshot, w: World) {
   const coarse = nearTide && p.swim
   const pos = coarse ? [Math.round(p.x / 12), Math.round(p.y / 8), Math.round(p.vx / 60)] : [Math.round(p.x / 6), Math.round(p.y / 4), Math.round(p.vx / 40)]
   const swim = coarse ? `s${Math.round(p.vy / 120)}` : held
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|')
+  // hazine sandığı açık mı, anahtar kapıda mı harcandı (yalnız sandıklı haritada); ışınlanınca varılan kapı (çıkana dek)
+  const chest = w.chestBox ? `c${s.chestOpen ? 1 : 0}${s.doorOpen ? 1 : 0}` : ''
+  const warp = p.warpLock >= 0 ? `w${p.warpLock}` : ''
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp
 }
 
 export interface SolveResult {
@@ -221,7 +236,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   if (opts.start) restore(w, opts.start)
   const arrivals: SolveResult['arrivals'] = []
   const arrive = (index: number) => {
-    if (!arrivals.some((a) => a.index === index && a.switchOn === w.switchOn && a.hasKey === w.hasKey)) arrivals.push({ index, switchOn: w.switchOn, hasKey: w.hasKey, snap: snapshot(w) })
+    if (!arrivals.some((a) => a.index === index && a.switchOn === w.switchOn && a.hasKey === w.hasKey && a.snap.chestOpen === w.chestOpen && a.snap.doorOpen === w.doorOpen)) arrivals.push({ index, switchOn: w.switchOn, hasKey: w.hasKey, snap: snapshot(w) })
   }
   const start = snapshot(w)
   const links = new Map<Snapshot, { from: Snapshot; via: Macro }>()
@@ -327,8 +342,8 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
           won = true
           best = Math.min(best, w.time)
         }
-        // yerde, halatta/teleferikte asılı ya da suda olan durum yeni dal olur (havada kalan olmaz)
-        if (w.deaths > deaths || w.complete || !(w.player.grounded || w.player.hang || w.player.swim || w.player.lift)) continue
+        // yerde, halatta/teleferikte asılı, suda, termalde, uçuşta ya da kapıdan yeni çıkmış durum yeni dal olur (havada kalan olmaz)
+        if (w.deaths > deaths || w.complete || !canBranch(w.player)) continue
         if (mx(w.player.x) > mx(far.x)) far = { x: w.player.x, y: w.player.y }
         const ns = snapshot(w)
         const k = key(ns, w)

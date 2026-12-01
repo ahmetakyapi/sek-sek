@@ -651,3 +651,15 @@ describe('Modlar ekranı: arama, süzgeç, öneri, gezinti', () => {
     expect(neighbor(boxes, 0, 'down')).toBe(4)
   })
 })
+
+describe('Günlük sıralamanın gün etiketi', () => {
+  it('tarih yazar, yanına Bugün / Dün der; başka yılın günü yılıyla', async () => {
+    const { dayLabel } = await import('../lib/extras')
+    expect(dayLabel('2026-12-01', '2026-12-01')).toEqual({ date: '1 Aralık', rel: 'Bugün' })
+    expect(dayLabel('2026-11-30', '2026-12-01')).toEqual({ date: '30 Kasım', rel: 'Dün' })
+    expect(dayLabel('2026-11-20', '2026-12-01')).toEqual({ date: '20 Kasım', rel: null })
+    expect(dayLabel('2025-12-31', '2026-01-01')).toEqual({ date: '31 Aralık 2025', rel: 'Dün' })
+    expect(dayLabel('2026-11-30', '2026-12-01', 'en').date).toBe('November 30')
+    expect(dayLabel('2025-12-31', '2026-01-01', 'en').date).toBe('December 31, 2025')
+  })
+})

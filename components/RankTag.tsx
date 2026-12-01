@@ -18,7 +18,7 @@ export function RankTag({ rank, className = '' }: { rank?: ListRank; className?:
   return (
     <span className={`inline-flex max-w-[150px] items-center gap-1 whitespace-nowrap text-[12px] leading-none tabular-nums ${className}`} title={full} aria-label={full}>
       {r.kind === 'lead' ? (
-        <span className="rounded-sm bg-gold px-1.5 py-0.5 font-bold text-ink">★ {t('Lider')}</span>
+        <span className="lb-lead-tag rounded-sm px-1.5 py-0.5 font-bold text-ink">★ {t('Lider')}</span>
       ) : r.kind === 'rank' ? (
         <span className="rounded-sm border border-accent-2/60 px-1.5 py-0.5 font-bold text-accent-2">
           #{r.rank}

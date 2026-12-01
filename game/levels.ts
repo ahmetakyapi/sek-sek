@@ -52,6 +52,9 @@ import type { LevelDef } from './types'
  *  e  yerde dolaşan düşman   f  uçan düşman   ?  tabela (ipucu)
  *  M  yatay hareketli platform, sınırları |   N  dikey hareketli platform, sınırları :
  *  A  gelgit suyu: saatle dolar (yüzülür) ve çekilir (yürünür); sim.ts TIDE_CYCLE
+ *  1 2 3  ışınlanma kapısı (aynı rakamdan tam iki: eşine çıkar; PORTAL_PAIRS)   4  uçuş tüyü (FLIGHT)
+ *  5  hazine sandığı (anahtarla açılır)   6  gizli köprü taşı (sandık açılınca katılaşır; BRIDGE)
+ *  tamamı ve öbür karolar: .claude/rules/bolumler.md lejantı
  *  süs: l fener · t ağaç · k şehrin hayvanı · w pencere · a kemer · o kasa/küp · b bayrak süsü
  */
 

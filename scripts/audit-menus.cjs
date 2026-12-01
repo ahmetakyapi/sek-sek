@@ -68,6 +68,10 @@ const SCREENS = {
   'coop-parkur': [SAVE, ['Modlar', 'Co-op', 'tab:Parkur']],
   kovalamaca: [SAVE, ['Modlar', 'Kovalamaca']],
   'gezgin-turu': [SAVE, ['Modlar', 'Gezgin Turu']],
+  // Parkur Zinciri: Usta açık, Efsane kilitli; üç Usta bitmiş (Efsane açık); can bitince "Zincir Koptu"
+  zincir: [ALL, ['Modlar', 'Parkur Zinciri']],
+  'zincir-efsane': [{ ...ALL, challenges: { 'usta-anahtar-cezaevi': 30000, 'usta-sandik-ferhat': 40000, 'usta-zindan-ishakpasa': 50000 }, chains: { usta: { ms: 312400, lives: 3, n: 10 } } }, ['Modlar', 'Parkur Zinciri']],
+  'zincir-koptu': [ALL, ['Modlar', 'Parkur Zinciri', '▶ Zinciri Başlat', 'wait:900', "eval:(()=>{const w=window.__mk.world();for(let i=0;i<5;i++)w.events.push({type:'death'})})()", 'wait:900']],
   'sakin-gezi': [SAVE, ['Modlar', 'Sakin Gezi']],
   'hikaye-kur': [STORY, ['Modlar', 'Hikâye Gezisi']],
   'hikaye-konus': [STORY, ['Modlar', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600']],
@@ -121,6 +125,8 @@ const SCREENS = {
   'ayna-yolu': [ALL, ['Modlar', 'Ayna Yolu']],
   mucadeleler: [ALL, ['Modlar', 'Mücadeleler']],
   'ofke-parkurlari': [ALL, ['Modlar', 'Parkurlar']],
+  'kacis-odalari': [ALL, ['Modlar', 'Kaçış Odaları']],
+  topluluk: [ALL, ['Modlar', 'Topluluk Haritaları', 'wait:800']],
   // final ilk kez: Bayburt'u bitiren, finali henüz görmemiş yolcu (görmüş olan Bayburt'tan sonra Rize'ye geçer)
   final: [{ ...ALL, sawEnding: false }, ['Şehrinde Oyna', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:1200', '▶ Defteri Kapat', 'wait:600'], '?sehir=bayburt'],
   'yaris-daveti': [SAVE, [], '?yaris=konya~ahmet'],
@@ -138,7 +144,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
     for (const [name, [save, steps, query]] of Object.entries(SCREENS).filter(([n]) => !process.env.ONLY || n.includes(process.env.ONLY))) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
-      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz'])))
+      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz'])))
       if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       const page = await ctx.newPage()
       await page.route('**/api/scores**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, first: true, improved: true, better: { time: true, deaths: true, items: true }, bestMs: 73400, rank: 3, total: 11 } }) : r.fulfill({ json: { scores: rows(), total: 11 } })))

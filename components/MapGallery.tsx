@@ -1,5 +1,6 @@
 'use client'
 
+import { useInGameNav } from '@/components/InGameNav'
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { CITY } from '@/game/art'
@@ -37,6 +38,7 @@ function Thumb({ code, city }: { code: string; city: string }) {
 }
 
 function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: CommunityMap) => void; onPlay: (m: CommunityMap) => void; onDelete: (m: CommunityMap) => void }) {
+  const nav = useInGameNav()
   const t = useT()
   const lang = useLang()
   const date = new Date(m.createdAt).toLocaleDateString(lang === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short' })
@@ -60,9 +62,13 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
           )}
         </h2>
         <p className="mt-0.5 truncate text-[13px] text-muted">
-          <Link href={`/oyuncu/${encodeURIComponent(m.author)}`} className="text-accent-2 hover:text-cream">
-            {m.author}
-          </Link>
+          {nav ? (
+            <span className="text-accent-2">{m.author}</span>
+          ) : (
+            <Link href={`/oyuncu/${encodeURIComponent(m.author)}`} className="text-accent-2 hover:text-cream">
+              {m.author}
+            </Link>
+          )}
           {' · '}
           {cityName(m.city)} · {date}
           {cols > 0 && ` · ${t('{n} sütun', { n: cols })}`} ·{' '}
@@ -84,9 +90,15 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
         >
           <span className={m.liked ? 'text-flag' : ''}>{m.liked ? '♥' : '♡'}</span> {m.likes}
         </button>
-        <Link href={m.mine ? `/duzenle?kod=${m.code}&yayin=${m.id}` : `/duzenle?kod=${m.code}`} className="ml-auto whitespace-nowrap text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-cream">
-          {t('Düzenleyicide Aç')}
-        </Link>
+        {nav ? (
+          <button type="button" onClick={() => nav.edit(m.code, m.mine ? m.id : undefined)} className="ml-auto whitespace-nowrap text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-cream">
+            {t('Düzenleyicide Aç')}
+          </button>
+        ) : (
+          <Link href={m.mine ? `/duzenle?kod=${m.code}&yayin=${m.id}` : `/duzenle?kod=${m.code}`} className="ml-auto whitespace-nowrap text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-cream">
+            {t('Düzenleyicide Aç')}
+          </Link>
+        )}
         {m.mine && (
           <button
             type="button"
@@ -104,6 +116,7 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
 
 function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const t = useT()
+  const nav = useInGameNav()
   const [sort, setSort] = useState<Tab>('yeni')
   const [query, setQuery] = useState('')
   const [q, setQ] = useState('')
@@ -194,7 +207,8 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
     } catch {
       /* sayaç tutmasa da oyun açılır */
     }
-    window.location.href = `/?ozel=${m.code}`
+    if (nav) nav.play(m.code)
+    else window.location.href = `/?ozel=${m.code}`
   }
 
   return (
@@ -224,25 +238,27 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         <div className="pixel-panel grid justify-items-start gap-3 p-5">
           <p className="font-display text-2xl text-cream">{t('Giriş Yapman Gerek')}</p>
           <p className="text-[15px] text-muted">{t('Kendi haritalarını görmek için oyunda hesabınla gir.')}</p>
-          <Link href="/" className="pixel-btn primary py-2 text-sm">
-            {t('Oyuna Git')}
-          </Link>
+          {nav ? (
+            <button type="button" className="pixel-btn primary py-2 text-sm" onClick={nav.back}>
+              {t('Oyuna Git')}
+            </button>
+          ) : (
+            <Link href="/" className="pixel-btn primary py-2 text-sm">
+              {t('Oyuna Git')}
+            </Link>
+          )}
         </div>
       ) : !loading && maps.length === 0 && (q || sort === 'benim') ? (
         <div className="pixel-panel grid justify-items-start gap-3 p-5">
           <p className="font-display text-2xl text-cream">{q ? t('Eşleşen Harita Yok') : t('Henüz Haritan Yok')}</p>
           <p className="text-[15px] text-muted">{q ? t('Başka bir söz dene ya da aramayı temizle.') : t('Düzenleyicide bir yol çiz, çözücüyle sına ve yayınla.')}</p>
-          <Link href="/duzenle" className="pixel-btn primary py-2 text-sm">
-            {t('Harita Çiz')}
-          </Link>
+          <DrawLink />
         </div>
       ) : !loading && maps.length === 0 ? (
         <div className="pixel-panel grid justify-items-start gap-3 p-5">
           <p className="font-display text-2xl text-cream">{t('Henüz Harita Yok')}</p>
           <p className="text-[15px] text-muted">{t('Düzenleyicide bir yol çiz, çözücüyle sına ve ilk haritayı sen yayınla.')}</p>
-          <Link href="/duzenle" className="pixel-btn primary py-2 text-sm">
-            {t('Harita Çiz')}
-          </Link>
+          <DrawLink />
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
@@ -258,6 +274,21 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         </button>
       )}
     </div>
+  )
+}
+
+/** "Harita Çiz": oyunun içinde düzenleyici ekranı, sayfada /duzenle */
+function DrawLink() {
+  const t = useT()
+  const nav = useInGameNav()
+  return nav ? (
+    <button type="button" className="pixel-btn primary py-2 text-sm" onClick={() => nav.edit()}>
+      {t('Harita Çiz')}
+    </button>
+  ) : (
+    <Link href="/duzenle" className="pixel-btn primary py-2 text-sm">
+      {t('Harita Çiz')}
+    </Link>
   )
 }
 

@@ -2,6 +2,9 @@ import type { Challenge } from '../challenges'
 import { PUZZLE_COURSES_B } from './bulmaca'
 import { NATURE_COURSES } from './doga'
 import { LEGEND_COURSES } from './efsane'
+import { NIGHTMARE_WEST } from './kabus-bati'
+import { NIGHTMARE_EAST } from './kabus-dogu'
+import { NIGHTMARE_SKY } from './kabus-gok'
 import { TIMING_COURSES } from './zamanlama'
 
 /**
@@ -11,6 +14,7 @@ import { TIMING_COURSES } from './zamanlama'
  * en hızlı makro yolu × 1,15, `scripts/fast-time.ts`). Turnuvaya, Günün Mücadelesi'ne ve Gezgin Turu'na girmez (CHALLENGES'ta değil: haftanın seçimi kaymasın).
  * `level` görünüşü veren şehirdir, parkur o şehir bitince açılır. Kanıt: `npx tsx scripts/verify-challenges.ts <id>`.
  * Efsane Parkurları (`tier: 'efsane'`, efsane.ts) listenin sonunda kendi başlığıyla durur; bir Efsane parkuru, görünüş
- * şehri bitmiş ve en az üç Usta Parkuru tamamlanmışsa açılır (`legendOpen`). Yeni parkur yolu: `.claude/skills/yeni-parkur`.
+ * şehri bitmiş ve en az üç Usta Parkuru tamamlanmışsa açılır (`courseOpen`). Kâbus Parkurları (`tier: 'kabus'`, kabus-*.ts) en
+ * üst kademedir: Efsane'den uzun, dinlenmesiz, düşman ve ok tuzağı da yolda; üç Efsane Parkuru bitince açılır. Yeni parkur yolu: `.claude/skills/yeni-parkur`.
  */
-export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...LEGEND_COURSES]
+export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...LEGEND_COURSES, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY]

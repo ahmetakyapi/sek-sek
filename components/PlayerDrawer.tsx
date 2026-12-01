@@ -1,7 +1,9 @@
 'use client'
 
+import { ProfileLink } from '@/components/ProfileLink'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Medallion } from '@/components/Medallion'
 import Portrait from '@/components/Portrait'
 import { ProgressRing, TotalsGrid, tintOf, totalTime } from '@/components/ProfileView'
 import { MedalBadge, ic } from '@/components/ui'
@@ -180,6 +182,7 @@ export default function PlayerDrawer({
           <div className="pd-context">
             <span className="pd-rank">
               <small>{board}</small>
+              {row.rank <= 3 && <Medallion rank={row.rank} size="sm" />}
               <b>#{row.rank}</b>
               <span className="text-[12px] text-muted">/ {row.total}</span>
             </span>
@@ -274,10 +277,14 @@ export default function PlayerDrawer({
         </div>
 
         <footer className="pd-foot">
-          <a data-first href={href} target={inGame ? '_blank' : undefined} rel={inGame ? 'noreferrer' : undefined} className="pixel-btn primary pd-btn">
-            {t('Profili Aç')}
-            {inGame ? ' ↗' : ' →'}
-          </a>
+          {/* oyunda başka sayfaya gidilmez: bağlantı kopyalanır; herkese açık sayfada (oyun dışı) profil açılır */}
+          {inGame ? (
+            <ProfileLink name={row.name} className="pixel-btn primary pd-btn" />
+          ) : (
+            <a data-first href={href} className="pixel-btn primary pd-btn">
+              {t('Profili Aç')} →
+            </a>
+          )}
           {onRace && !row.me && (
             <button
               className="pixel-btn pd-btn"

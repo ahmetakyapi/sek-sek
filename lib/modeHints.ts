@@ -3,7 +3,7 @@
  * oklarla gezinti. Metinler Türkçe anahtardır; arayüz `t()` ile çevirir.
  */
 
-export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'tower' | 'marathon' | 'chase' | 'rage' | 'cark' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
+export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'tower' | 'marathon' | 'chase' | 'rage' | 'chain' | 'rooms' | 'cark' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
 
 export interface ModeMeta {
   id: ModeId
@@ -23,7 +23,7 @@ export interface ModeMeta {
 
 /** Kutucuk sırası (ızgaradaki sıra): ilk dokuzu sayı tuşlarıyla açılır */
 export type TileId = Exclude<ModeId, 'daily' | 'trio' | 'tournament'>
-export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community']
+export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community']
 
 /** Modun görünen adı (Türkçe anahtar; arayüz t() ile çevirir) */
 export const NAME: Record<ModeId, string> = {
@@ -39,6 +39,8 @@ export const NAME: Record<ModeId, string> = {
   marathon: 'Maraton',
   chase: 'Kovalamaca',
   rage: 'Sinir Bozucu',
+  chain: 'Parkur Zinciri',
+  rooms: 'Kaçış Odaları',
   cark: 'Çarkıfelek',
   duel: 'Düello',
   coop: 'Co-op',
@@ -134,6 +136,24 @@ export const MODES: Record<ModeId, ModeMeta> = {
     isNew: true,
     tags: 'sinir bozucu öfke parkur kaygan karanlık ters tuş rage cehennem',
     howto: ['Her kural dünyayı bir yerinden bozar: kaygan, karanlık, ters tuşlar…', 'Kolaydan zora sıralıdır; sevdiğini seç.', 'Parkurlar: elle çizilmiş uzun ve çok zor yollar.'],
+  },
+  chain: {
+    id: 'chain',
+    heat: 3,
+    players: 1,
+    ranked: false,
+    isNew: true,
+    tags: 'parkur zinciri usta efsane kabus kâbus can arka arkaya mücadele chain gauntlet master legend nightmare lives',
+    howto: ['Bir kademe seç: Usta, Efsane ya da Kâbus; o kademenin açık parkurları sırayla gelir.', 'Zincir boyunca beş canın var: her düşüş bir can, bayraktan sürersin.', 'Hepsini bitir; toplam süren ve kalan canın kademenin rekoru olur.'],
+  },
+  rooms: {
+    id: 'rooms',
+    heat: 3,
+    players: 1,
+    ranked: true,
+    isNew: true,
+    tags: 'kaçış odaları oda bulmaca anahtar sandık hazine ışınlanma kapı portal uçuş tüy kafa escape room puzzle key chest teleport flight',
+    howto: ['Her oda kapalı bir bulmaca: anahtarı bul, sandığı aç, gizli köprü belirsin.', 'Işınlanma kapıları eşine çıkar; hangisinin nereye gittiğini çöz. Tüy kısa bir uçuş verir.', 'Önce düşün, sonra koş: çıkışa en hızlı varan sıralamada.'],
   },
   cark: {
     id: 'cark',

@@ -1,6 +1,6 @@
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, type Ctx, type Layers } from './art'
 import { BOSS_LINES } from './bossLines'
-import { drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
+import { PORTAL_COLORS, drawBridgeStone, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
 import { CHARACTERS, type CharacterDef } from './characters'
 import type { Boss } from './boss'
 import { drawBoss } from './bossDraw'
@@ -14,7 +14,7 @@ import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player } from './sim'
-import { AIR, AUNT, BLOCK_A, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BLOCK_A, FLIGHT, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent } from './types'
 
 interface Particle {
@@ -113,6 +113,11 @@ export class Renderer {
   private ghosts: Ghost[] = []
   /** son hız çizgisinin bırakıldığı yer (dash sürerken) ve sıra sayacı */
   private streakAt: [number, number] | null = null
+  /** son ışınlanmanın anı (renderer saati) ve kapının rakamı: o çiftin halkası bir an parlar */
+  private portalAt = -9
+  private portalPair = 0
+  /** hazine sandığının açıldığı an (renderer saati): kapak açılır, köprü taşları belirir; -9: oyunda değil (anında açık) */
+  private chestAt = -9
   /** son nitro alev kıvılcımının çıktığı yer */
   private nitroAt: [number, number] | null = null
   private streakN = 0
@@ -589,6 +594,40 @@ export class Renderer {
         // tam zamanında yay: altın kıvılcım ve yazı
         this.burst(p.x + p.w / 2, p.y + p.h, 14, '#ffd36a', 110, 1)
         this.pop(p.x + p.w / 2, p.y - 6, this.lang === 'en' ? 'Perfect!' : 'Tam Zamanında!', '#ffd36a')
+        break
+      case 'portal': {
+        // ışınlanma: girilen ve varılan kapıda kapının renginde ışık; eş değilse kamera uzaktaki kapıya kesilir
+        const q = w.portals.find((o) => e.tx >= o.x && e.tx < o.x + o.w && e.ty >= o.y && e.ty < o.y + o.h)
+        const col = PORTAL_COLORS[q?.pair ?? 1][0]
+        this.portalAt = this.t
+        this.portalPair = q?.pair ?? 0
+        this.burst(e.x, e.y, 12, col, 80, 1)
+        this.burst(e.tx, e.ty, 16, col, 100, 1)
+        this.burst(e.tx, e.ty, 8, '#fff7e6', 70, 1)
+        this.flash = Math.max(this.flash, 0.06)
+        if (!e.partner) {
+          const tx = e.tx - this.viewW / 2
+          const ty = e.ty - this.viewH * 0.55
+          if (Math.abs(tx - this.camX) > this.viewW * 0.35 || Math.abs(ty - this.camY) > this.viewH * 0.35) {
+            ;[this.camX, this.camY] = clampCam(w, tx, ty, this.viewW, this.viewH)
+            this.cam = { x: this.camX, y: this.camY }
+          }
+        }
+        break
+      }
+      case 'feather':
+        // uçuş tüyü alındı: açık mavi tüy kıvılcımı ve yazı
+        this.burst(e.x, e.y, 14, '#cfe6f8', 70, 1)
+        this.burst(e.x, e.y, 8, '#7cc4ee', 60, 1)
+        this.pop(p.x + p.w / 2, p.y - 6, this.lang === 'en' ? 'Fly! Hold jump' : 'Uç! Zıplamayı basılı tut', '#9fd8ff')
+        break
+      case 'chest':
+        // hazine sandığı açıldı: altın ışık, yazı; köprü taşları yumuşakça belirir
+        this.chestAt = this.t
+        this.burst(e.x, e.y, 22, '#ffd36a', 100, 2)
+        this.burst(e.x, e.y, 10, '#fff4c8', 70, 1)
+        this.pop(e.x, e.y - 12, this.lang === 'en' ? 'The way is open!' : 'Yol açıldı!', '#ffd36a', true)
+        this.flash = Math.max(this.flash, 0.08)
         break
       case 'nitro':
         // nitro tüpü alındı: turuncu kıvılcım, yazı; alev izi koşu boyunca drawParticles öncesinde eklenir
@@ -1127,6 +1166,8 @@ export class Renderer {
     if (w.chaser) this.drawChaserHD(w, hdX, hdY, alpha)
     this.drawFx(hdX, hdY, true)
     this.drawHeroes(hdX, hdY)
+    if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
+    if (w.hasFeather) this.drawFlyAura(w, hdX, hdY)
     if (this.dashMeter) this.drawDashMeter(w, hdX, hdY)
     this.drawBreath(w, hdX, hdY)
     this.drawSwimHD(w, hdX, hdY)
@@ -3449,7 +3490,7 @@ export class Renderer {
         const x = tx * T
         const y = ty * T
         if (t === DOOR) {
-          if (w.hasKey) {
+          if (w.doorPassable) {
             b.globalAlpha = 0.15
             rect(b, x + 2, y, 12, T, '#c88a3a')
             b.globalAlpha = 1
@@ -5117,7 +5158,13 @@ export class Renderer {
     for (const k of w.crystals)
       if (seen(k.x)) drawThing(c, 'crystal', X(k.x + 5), Y(k.y + 5 + Math.sin(t * 3 + k.x) * 1.5), sc, t, { active: k.active, ready, charge: 1 - k.timer / CRYSTAL_RECHARGE })
     for (const n of w.nitros) if (seen(n.x)) drawThing(c, 'nitro', X(n.x + 5), Y(n.y + 8), sc, t, { active: n.active, charge: 1 - n.timer / NITRO.recharge })
-    if (w.keyBox && !w.hasKey) drawThing(c, 'key', X(w.keyBox.x + 5), Y(w.keyBox.y + 5 + Math.sin(t * 3) * 2), sc, t)
+    for (const f of w.feathers) if (seen(f.x)) drawThing(c, 'feather', X(f.x + 5), Y(f.y + 6), sc, t, { active: f.active, charge: 1 - f.timer / FLIGHT.recharge })
+    if (w.hasBridge) this.drawBridgesHD(w, cx, cy)
+    if (w.chestBox && seen(w.chestBox.x)) {
+      const open = w.chestOpen ? (this.chestAt < 0 ? 1 : Math.min(1, (t - this.chestAt) / 0.35)) : 0
+      drawThing(c, 'chest', X(w.chestBox.x + 7), Y(w.chestBox.y + 6), sc, t, { open })
+    }
+    if (w.keyBox && !w.hasKey && !w.keySpent) drawThing(c, 'key', X(w.keyBox.x + 5), Y(w.keyBox.y + 5 + Math.sin(t * 3) * 2), sc, t)
     if (w.stampBox && !w.stampTaken) drawThing(c, 'stamp', X(w.stampBox.x + 6), Y(w.stampBox.y + 6 + Math.sin(t * 2) * 1.5), sc, t, { accent })
     if (w.charmBox && !w.charmTaken) drawThing(c, 'charm', X(w.charmBox.x + 5), Y(w.charmBox.y + 5), sc, t)
     for (const e of w.enemies) if (e.alive && seen(e.x)) drawEnemy(c, enemySpecies(e.kind, this.city), e, X(e.x + e.w / 2), Y(e.y + e.h), sc, e.dir > 0 ? 1 : -1, t)
@@ -5130,6 +5177,55 @@ export class Renderer {
         if (e.state === 'charge' && this.character.id === 'memo' && k % 3 === 0) k = 2
         this.auntBubble(X(e.x + e.w / 2), Y(e.y) - sc * 6, lines[k][this.lang === 'en' ? 1 : 0], e.state === 'charge')
       }
+  }
+
+  /** gizli köprü taşları: sandık kapalıyken hayalet, açılınca belirir (görünür alanla sınırlı, saatten) */
+  private drawBridgesHD(w: World, cx: number, cy: number) {
+    const c = this.ctx
+    const sc = this.scale
+    const k = !w.chestOpen ? 0 : this.chestAt < 0 ? 1 : Math.min(1, (this.t - this.chestAt) / 0.5)
+    for (const idx of w.bridges) {
+      const x = (idx % w.cols) * T
+      const y = Math.floor(idx / w.cols) * T
+      if (x < cx - T || x > cx + this.viewW || y < cy - T || y > cy + this.viewH) continue
+      drawBridgeStone(c, (x - cx) * sc, (y - cy) * sc, sc, this.t, w.bridgeHold.has(idx) ? 0 : k)
+    }
+  }
+
+  /** ışınlanma kapıları: karakterlerin önünde dönen halkalar; az önce geçilen çift bir an parlar */
+  private drawPortalsHD(w: World, cx: number, cy: number) {
+    const flash = Math.max(0, 1 - (this.t - this.portalAt) / 0.35)
+    for (const q of w.portals) {
+      if (q.x < cx - 2 * T || q.x > cx + this.viewW + T || q.y < cy - 2 * T || q.y > cy + this.viewH + T) continue
+      drawPortal(this.ctx, q.pair, (q.x + T / 2 - cx) * this.scale, (q.y + T / 2 - cy) * this.scale, this.scale, this.t, q.pair === this.portalPair ? flash : 0)
+    }
+  }
+
+  /** uçuş tüyü: oyuncunun çevresinde açık mavi halka; bitmesine FLIGHT.warn kala yanıp söner (kalan süreden, saatten) */
+  private drawFlyAura(w: World, cx: number, cy: number) {
+    const c = this.ctx
+    for (const p of [w.player, w.partner]) {
+      if (!p || p.dead || p.fly <= 0) continue
+      const warn = p.fly < FLIGHT.warn
+      if (warn && Math.floor(p.fly * 10) % 2 === 0) continue
+      const x = (p.x + p.w / 2 - cx) * this.scale
+      const y = (p.y + p.h / 2 - 5 - cy) * this.scale
+      const r = (13 + Math.sin(this.t * 6) * 0.8) * this.scale
+      c.save()
+      c.globalAlpha = warn ? 0.85 : 0.4
+      c.beginPath()
+      c.ellipse(x, y, r * 0.8, r, 0, 0, Math.PI * 2)
+      c.strokeStyle = warn ? '#ffd36a' : '#9fd8ff'
+      c.lineWidth = Math.max(1, this.scale * 0.7)
+      c.stroke()
+      // dolan süre: halkanın üstünde kalan uçuşu gösteren yay
+      c.globalAlpha = 0.9
+      c.beginPath()
+      c.ellipse(x, y, r * 0.8, r, 0, -Math.PI / 2, -Math.PI / 2 + (p.fly / FLIGHT.time) * Math.PI * 2)
+      c.lineWidth = Math.max(1.5, this.scale)
+      c.stroke()
+      c.restore()
+    }
   }
 
   /** teyzenin balonu: beyaz, mürekkep hatlı, kuyruğu aşağı; çığlıkta büyük ve titrek */
@@ -5989,9 +6085,10 @@ export class Renderer {
         mode = 'air'
         pose = airPoseInto(a.out, p.vy, this.t)
         // sıcak havada süzülme: kollar kanat gibi açılır, yavaşça çırpar (1 Aralık 2026, kullanıcı: uçma animasyonu güzel olsun)
-        if (p.lift) {
+        // uçuş tüyüyle de: yükselirken kanat çırpışı hızlanır, süzülürken yavaşlar
+        if (p.lift || p.fly > 0) {
           lerpPoseInto(pose, pose, POSES.soar, 0.85)
-          const flap = Math.sin(this.t * 3.2) * 8
+          const flap = Math.sin(this.t * (p.fly > 0 && p.vy < 0 ? 7 : 3.2)) * 8
           pose.arms[0][0] -= flap
           pose.arms[0][1] -= flap * 1.3
           pose.arms[1][0] += flap

@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
+import { EmptyPodium, Medallion, PODIUM, PODIUM_NAME } from '@/components/Medallion'
 import PlayerDrawer from '@/components/PlayerDrawer'
 import { MedalBadge, SectionTitle, displayName, medalFor, ic } from '@/components/ui'
 import { CHALLENGES } from '@/game/challenges'
 import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
-import { DAILY_RULES, RAGE_RULES, RULES, extraMissing, dailyBoss, dailyMini, dailyRun, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
+import { DAILY_RULES, RAGE_RULES, RULES, extraMissing, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
 
@@ -38,9 +39,20 @@ interface Row {
 }
 
 const n = (x: number | null | undefined) => x ?? 0
-/** kürsü renkleri: altın, gümüş, bronz */
-const PODIUM = ['#ffcc66', '#d7dde6', '#d08a52']
-const PODIUM_NAME = ['Birinci Sıra', 'İkinci Sıra', 'Üçüncü Sıra']
+/** kürsüde birincinin üstüne bir kez saçılan konfeti: [x, y (yukarı eksi), dönüş, renk] */
+const CONFETTI: [number, number, number, string][] = [
+  [-62, -54, 220, '#ffcc66'],
+  [-44, -78, -160, '#8ecae6'],
+  [-22, -92, 300, '#f4a261'],
+  [0, -100, -240, '#f3f1ff'],
+  [22, -90, 180, '#81b29a'],
+  [44, -76, -300, '#ffcc66'],
+  [62, -52, 260, '#c8a2d6'],
+  [-34, -40, -200, '#f2cc8f'],
+  [34, -42, 210, '#e07a5f'],
+  [-8, -64, 150, '#ffcc66'],
+  [12, -58, -170, '#a8dadc'],
+]
 /** adın baş harfi için sabit, sıcak bir renk (adın özetinden) */
 const AVATARS = ['#e07a5f', '#81b29a', '#f2cc8f', '#8ecae6', '#c8a2d6', '#f4a261', '#a8dadc', '#e9c46a']
 const avatarColor = (name: string) => AVATARS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % AVATARS.length]
@@ -205,10 +217,14 @@ export function Board({
       </ol>
     )
   if (!rows.length)
-    return (
-      <p className="mt-3 border-2 border-dashed border-line/70 px-3 py-4 text-center text-[13px] text-muted">
-        {search ? t('“{q}” adında bir yolcu yok.', { q: search }) : names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? t('Bugün henüz kimse koşmadı. İlk skor senin olsun!') : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren henüz yok. İlk sen ol!') : t('Henüz skor yok. İlk sen ol!')}
-      </p>
+    return search ? (
+      <p className="mt-3 border-2 border-dashed border-line/70 px-3 py-4 text-center text-[13px] text-muted">{t('“{q}” adında bir yolcu yok.', { q: search })}</p>
+    ) : (
+      <EmptyPodium
+        small={compact}
+        title={t('Kürsü Seni Bekliyor')}
+        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? (day && day !== istanbulDay(new Date()) ? t('O gün kimse koşmamış.') : t('Bugün henüz kimse koşmadı. İlk skor senin olsun!')) : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren henüz yok. İlk sen ol!') : t('Henüz skor yok. İlk sen ol!')}
+      />
     )
 
   const lv = kind === 'city' ? LEVELS.find((l) => l.id === level) : undefined
@@ -217,6 +233,12 @@ export function Board({
   /** süreyle sıralanan tablolarda liderle fark gösterilir (genel, koleksiyon ve düşüş/hatıra sıralamasında yok) */
   const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon'
   const lead = byTime ? rows.find((r) => r.rank === 1)?.timeMs : undefined
+  /** lidere fark çubuğu: lider dolu, görünen en yavaş satır %15; aradakiler farka göre */
+  const worst = lead === undefined ? 0 : Math.max(...rows.map((r) => r.timeMs ?? lead))
+  const leadFill = (r: Row): number | null => {
+    if (lead === undefined || r.timeMs === undefined) return null
+    return worst <= lead ? 1 : 1 - 0.85 * Math.min(1, Math.max(0, (r.timeMs - lead) / (worst - lead)))
+  }
   const gapText = (r: Row) => {
     if (lead === undefined || r.rank <= 1 || r.timeMs === undefined) return null
     const d = r.timeMs - lead
@@ -314,11 +336,12 @@ export function Board({
         {racing === r.name ? '…' : label}
       </button>
     ) : null
+  // dar listede de ad ayrıntı çekmecesini açar (oyun başka sayfaya götürmez)
   const nameEl = (r: Row, cls: string) =>
     compact ? (
-      <a data-nav href={`/oyuncu/${encodeURIComponent(r.name)}`} className={`sb-link ${cls} underline-offset-4 hover:underline`}>
+      <button data-nav type="button" className={`sb-link ${cls} underline-offset-4 hover:underline`} onClick={() => setPick(r)} aria-haspopup="dialog">
         {r.name}
-      </a>
+      </button>
     ) : (
       <button data-nav type="button" className={`sb-link sb-name ${cls}`} onClick={() => setPick(r)} aria-label={t('{name} · Ayrıntı', { name: r.name })} aria-haspopup="dialog">
         {r.name}
@@ -351,65 +374,77 @@ export function Board({
           )}
         </div>
       )}
-      {/* podyum: ilk üç (ikinci, birinci, üçüncü sırayla); dar ve alçak ekranda gizli, orada ilk üç listede kalır */}
+      {/* podyum: ilk üç (ikinci, birinci, üçüncü sırayla) hacimli basamaklarda; açılışta basamaklar 3 → 2 → 1 yükselir,
+          yolcular üstüne konar, birincinin üstüne bir kez konfeti saçılır (yalnız transform / opacity, hareketi azaltta yok).
+          Tablo değişince (boardId) baştan oynar. Dar ve alçak ekranda gizli, orada ilk üç listede kalır. */}
       {podiumOn && (
-        <div className="sb-podium mt-6 grid grid-cols-3 items-end gap-3 max-sm:hidden short:hidden" role="list" aria-label={t('İlk Üç')}>
+        <div key={`podium:${boardId}`} className="lb-podium mt-6 grid grid-cols-3 items-end gap-2.5 max-sm:hidden short:hidden" role="list" aria-label={t('İlk Üç')}>
           {[1, 0, 2].map((k) => {
             const r = top3[k]
             const [big] = cells(r)
             return (
-              <div key={r.name} role="listitem" ref={r.me ? setMe : undefined} onClick={open(r)} className={`sb-step ${k === 0 ? 'first' : ''} ${r.me ? 'me' : ''}`} style={{ ['--podium' as string]: PODIUM[k], ['--h' as string]: ['40px', '28px', '20px'][k], animationDelay: `${[120, 0, 220][k]}ms` }}>
-                <span className="sb-step-face">
+              <div key={r.name} role="listitem" ref={r.me ? setMe : undefined} onClick={open(r)} className={`lb-step lb-step-${k + 1} ${r.me ? 'me' : ''}`} style={{ ['--podium' as string]: PODIUM[k] }}>
+                <div className="lb-figure">
+                  {k === 0 && <span className="lb-glow" aria-hidden />}
                   {k === 0 && (
-                    <span className="sb-crown" aria-hidden>
-                      ♛
+                    <span className="lb-confetti" aria-hidden>
+                      {CONFETTI.map(([x, y, rot, c], i) => (
+                        <i key={i} style={{ ['--x' as string]: `${x}px`, ['--y' as string]: `${y}px`, ['--r' as string]: `${rot}deg`, ['--c' as string]: c, animationDelay: `${1000 + (i % 4) * 40}ms` }} />
+                      ))}
                     </span>
                   )}
-                  <span className="sb-step-pic">
-                    <Avatar name={r.name} hero={r.hero} />
+                  <span className="lb-face">
+                    {k === 0 && (
+                      <span className="lb-crown" aria-hidden>
+                        ♛
+                      </span>
+                    )}
+                    <span className="lb-pic">
+                      <Avatar name={r.name} hero={r.hero} />
+                    </span>
+                    {r.me && <span className="lb-you">{t('Sen')}</span>}
                   </span>
-                  <span className="sb-step-medal" aria-label={t(PODIUM_NAME[k])}>
-                    {k + 1}
-                  </span>
-                </span>
-                {nameEl(r, 'mt-2 max-w-full truncate text-[15px] font-semibold leading-tight text-cream')}
-                <span className="mt-1 whitespace-nowrap font-display text-[21px] leading-none text-cream">{big}</span>
-                <span className="mt-1.5 flex min-h-[32px] items-center gap-1.5">
-                  {raceBtn(r, 'min-h-[32px] px-2.5 py-0.5 text-[12px]', <>◌&nbsp;{t('Yarış')}</>)}
-                  {!compact && (
+                  {nameEl(r, 'mt-2 max-w-full truncate text-[15px] font-semibold leading-tight text-cream')}
+                  <span className="lb-value mt-1 whitespace-nowrap font-display leading-none text-cream">{big}</span>
+                  <span className="mt-1.5 flex min-h-[32px] items-center gap-1.5">
+                    {raceBtn(r, 'min-h-[32px] px-2.5 py-0.5 text-[12px]', <>◌&nbsp;{t('Yarış')}</>)}
                     <span className="sb-more" aria-hidden>
                       {t('Ayrıntı')} ›
                     </span>
-                  )}
-                </span>
-                {raceMsg?.name === r.name && <span className="mt-1 text-[12px] text-muted">{raceMsg.text}</span>}
-                <span className="sb-plinth" aria-hidden />
+                  </span>
+                  {raceMsg?.name === r.name && <span className="mt-1 text-[12px] text-muted">{raceMsg.text}</span>}
+                </div>
+                <div className="lb-base" aria-hidden>
+                  <div className="lb-block">
+                    <span className="lb-top" />
+                    <span className="lb-front">
+                      <span className="lb-num">{k + 1}</span>
+                    </span>
+                  </div>
+                </div>
+                <span className="sr-only">{t(PODIUM_NAME[k])}</span>
               </div>
             )
           })}
         </div>
       )}
-      <ol ref={list} onKeyDown={navigate} className={`${strip ? 'mt-1' : 'mt-2'} grid tabular-nums ${compact ? 'gap-1 text-[14px]' : 'gap-1.5 text-[15px]'}`}>
+      <ol key={`list:${boardId}`} ref={list} onKeyDown={navigate} className={`${strip ? 'mt-1' : 'mt-2'} grid tabular-nums ${compact ? 'gap-1 text-[14px]' : 'gap-1.5 text-[15px]'}`}>
         {rows.map((r, i) => {
           const gap = i > 0 && r.rank > rows[i - 1].rank + 1
           const [big, sub] = cells(r)
           const medal = lv && (kind === 'city' && (!sort || sort === 'time')) ? medalFor(lv, n(r.timeMs)) : null
-          const fill = progress(r)
+          const fill = progress(r) ?? leadFill(r)
           const podium = r.rank <= 3 ? PODIUM[r.rank - 1] : null
           const behind = gapText(r)
           return (
-            <li key={`${r.name}-${r.rank}`} ref={r.me && !(podiumOn && r.rank <= 3) ? setMe : undefined} className={`sb-row ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''} ${podiumOn && r.rank <= 3 ? 'sm:hidden short:block' : ''}`} style={{ animationDelay: `${Math.min(i, 8) * 28}ms` }}>
+            <li key={`${r.name}-${r.rank}`} ref={r.me && !(podiumOn && r.rank <= 3) ? setMe : undefined} className={`sb-row lb-in ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''} ${podiumOn && r.rank <= 3 ? 'sm:hidden short:block' : ''}`} style={{ animationDelay: `${Math.min(i, 10) * 45}ms` }}>
               <div
                 onClick={compact ? undefined : open(r)}
-                className={`sb-item grid items-center gap-x-2 px-2.5 ${compact ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto] py-1.5' : 'sb-click grid-cols-[2rem_minmax(0,1fr)_auto] py-2 sm:grid-cols-[2.25rem_2.5rem_minmax(0,1fr)_auto] sm:gap-x-3 sm:py-2.5 short:grid-cols-[2.25rem_minmax(0,1fr)_auto] short:py-1.5'} ${r.me ? 'me' : ''} ${i % 2 ? 'odd' : ''}`}
+                className={`sb-item grid items-center gap-x-2 px-2.5 ${compact ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto] py-1.5' : 'sb-click grid-cols-[2rem_minmax(0,1fr)_auto] py-2 sm:grid-cols-[2.25rem_2.5rem_minmax(0,1fr)_auto] sm:gap-x-3 sm:py-2.5 short:grid-cols-[2.25rem_minmax(0,1fr)_auto] short:py-1.5'} ${r.me ? 'me' : ''} ${podium ? 'top' : ''} ${i % 2 ? 'odd' : ''}`}
                 style={podium ? { ['--podium' as string]: podium } : undefined}
               >
-                <span
-                  className={`flex items-center justify-center justify-self-center font-display leading-none ${podium ? 'h-7 w-7 rounded-full text-[15px] text-ink sm:h-8 sm:w-8 sm:text-[16px]' : 'text-[16px] text-muted'}`}
-                  style={podium ? { background: podium, boxShadow: '0 0 0 2px rgba(0,0,0,0.35), inset 0 -3px 0 rgba(0,0,0,0.18)' } : undefined}
-                  aria-label={podium ? t(PODIUM_NAME[r.rank - 1]) : t('{n}. sıra', { n: r.rank })}
-                >
-                  {r.rank}
+                <span className="flex justify-center">
+                  <Medallion rank={r.rank} size={compact ? 'sm' : 'md'} crown />
                 </span>
                 {!compact && (
                   <span className="max-sm:hidden short:hidden">
@@ -446,8 +481,8 @@ export function Board({
                   <span className="flex flex-col items-end gap-1.5">
                     <span className={`whitespace-nowrap text-right font-display leading-none text-cream ${compact ? 'text-[19px]' : 'text-[22px]'}`}>{big}</span>
                     {fill !== null && (
-                      <span className="block h-1.5 w-full min-w-[4.5rem] overflow-hidden rounded-full bg-ink/70" aria-hidden>
-                        <span className="block h-full rounded-full" style={{ width: `${Math.round(Math.min(1, fill) * 100)}%`, background: podium ?? 'var(--color-accent)' }} />
+                      <span className="lb-bar block h-1.5 w-full min-w-[4.5rem] overflow-hidden rounded-full bg-ink/70" aria-hidden>
+                        <span className="lb-bar-fill block h-full rounded-full" style={{ width: `${Math.round(Math.min(1, fill) * 100)}%`, background: podium ?? 'var(--color-accent)', animationDelay: `${Math.min(i, 10) * 45 + 180}ms` }} />
                       </span>
                     )}
                   </span>
@@ -760,7 +795,7 @@ export default function ScoreBoard({
             <ItemIcon city={sort === 'm' ? miniLv.city : sort === 'b' ? bossLv.city : dailyLevel.city} taken size={30} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold text-gold">{day === today ? t('Bugün') : t('Dün')} · {sort === 'm' ? t('Günün Mücadelesi') : sort === 'b' ? t('Günün Boss’u') : t(dRule.name)}</p>
+            <p className="text-[13px] font-bold text-gold">{sort === 'm' ? t('Günün Mücadelesi') : sort === 'b' ? t('Günün Boss’u') : t(dRule.name)}</p>
             <p className="truncate font-display text-lg leading-tight text-cream">{sort === 'm' ? `${t(miniC.name)} · ${miniLv.name}` : sort === 'b' ? `${lng === 'en' ? bossDef.nameEn : bossDef.name} · ${bossLv.name}` : displayName(dailyLevel)}</p>
             <p className="text-[13px] leading-snug text-muted short:hidden">{sort === 'm' ? t('Kısa ve sert kesit: en hızlı varan önde.') : sort === 'b' ? t('Boss’un üç işaretini oku, yorulunca üstüne bas.') : `${t(dRule.text)}${extraMissing(daily.rule, day) ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, day) })}` : ''}`}</p>
           </div>
@@ -770,9 +805,30 @@ export default function ScoreBoard({
                 {ic(t('▶ Oyna'))}
               </button>
             ) : null}
-            <button className="pixel-btn min-h-[44px] justify-center px-2 py-1 text-[13px] short:min-h-[34px]" onClick={() => setDay(day === today ? shiftDay(today, -1) : today)}>
-              {day === today ? t('Dünkü') : t('Bugünkü')}
-            </button>
+            {/* gün seçici: ‹ önceki gün · tarih (Bugün / Dün) · sonraki gün ›; açılır listede son DAY_BACK gün */}
+            <div className="day-pick flex items-center" role="group" aria-label={t('Gün Seç')}>
+              <button type="button" className="day-step" aria-label={t('Önceki Gün')} disabled={day <= shiftDay(today, 1 - DAY_BACK)} onClick={() => setDay(shiftDay(day, -1))}>
+                ‹
+              </button>
+              <label className="relative flex min-w-0 flex-col items-center px-1.5 leading-none">
+                <span className="whitespace-nowrap font-display text-[14px] text-cream">{dayLabel(day, today, lng === 'en' ? 'en' : 'tr').date}</span>
+                <span className={`mt-0.5 text-[11px] font-bold ${day === today ? 'text-gold' : 'text-muted'}`}>{(() => { const r = dayLabel(day, today).rel; return r ? t(r) : t('Geçmiş') })()} ▾</span>
+                <select className="absolute inset-0 cursor-pointer opacity-0" value={day} aria-label={t('Gün Seç')} onChange={(e) => setDay(e.target.value)}>
+                  {Array.from({ length: DAY_BACK }, (_, i) => shiftDay(today, -i)).map((d) => {
+                    const l = dayLabel(d, today, lng === 'en' ? 'en' : 'tr')
+                    return (
+                      <option key={d} value={d}>
+                        {l.date}
+                        {l.rel ? ` · ${t(l.rel)}` : ''}
+                      </option>
+                    )
+                  })}
+                </select>
+              </label>
+              <button type="button" className="day-step" aria-label={t('Sonraki Gün')} disabled={day >= today} onClick={() => setDay(shiftDay(day, 1))}>
+                ›
+              </button>
+            </div>
           </div>
         </div>
       ) : null}

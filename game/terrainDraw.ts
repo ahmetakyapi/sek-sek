@@ -11,7 +11,7 @@
  */
 import { CITY } from './art'
 import { cb, cbSpike } from './colorBlind'
-import { BLOCK_A, BLOCK_B, CRUMBLE, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
+import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
 import { T, type CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
@@ -226,8 +226,14 @@ const MASON = {
   rock: { bw: 34, bh: 23, wj: 0.5, wl: 40, jy: 1.5, lean: 5, r: 1.5, gap: 0.45, half: false, split: 0.22, chip: 0.25, tone: [0.34, 0.54, 0.62, 0.82, 0.9, 0.95] },
 }
 
-/** önbelleğe giren karo: donan su (Z) saate bağlıdır, önbelleğe girmez (buzu ve suyu render her karede çizer) */
-const tileOf = (w: World, tx: number, ty: number) => (w.raw(tx, ty) === FROST ? EMPTY : w.tile(tx, ty))
+/**
+ * önbelleğe giren karo: donan su (Z) saate bağlıdır, gizli köprü taşı (`6`) sandığa bağlıdır; ikisi de önbelleğe girmez
+ * (render her karede çizer)
+ */
+const tileOf = (w: World, tx: number, ty: number) => {
+  const r = w.raw(tx, ty)
+  return r === FROST || r === BRIDGE ? EMPTY : w.tile(tx, ty)
+}
 
 export class TerrainHD {
   /** hücre önbelleği (anahtar: parça * 64 + bant; null: boş gök, çizilecek bir şey yok). Map sırası en son kullanılanı sona alır. */

@@ -664,6 +664,25 @@ export class Sound {
         // nitro: hızla yükselen üç nota
         ;[0, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.05, now + i * 0.045, 0.3))
         return
+      case 'portal':
+        // ışınlanma: yumuşak bir hava süzülüşü ve makamdan aşağıdan yukarı kayan iki çan (kapıdan girip öbüründen çıkış)
+        this.noise(0.22, 0.025, 1300 * vary, now, 0.5, 'lowpass')
+        this.chime(this.scaleNote(0, 1), 0.04, now, 0.35)
+        return this.chime(this.scaleNote(4, 1), 0.04, now + 0.07, 0.5)
+      case 'feather':
+        // uçuş tüyü: hafif kanat hışırtısı ve makamdan yükselen üç küçük çan
+        this.noise(0.25, 0.025, 1800 * vary, now, 0.4, 'lowpass')
+        ;[2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.04, now + i * 0.06, 0.35))
+        return
+      case 'flyWarn':
+        // uçuş bitmek üzere: kısık, inen iki nota (uyarır, ürkütmez)
+        this.chime(this.scaleNote(4, 1), 0.035, now, 0.25)
+        return this.chime(this.scaleNote(2, 1), 0.03, now + 0.12, 0.3)
+      case 'chest':
+        // hazine sandığı: tahta kapak gıcırtısı yerine yumuşak bir "tok", ardından makamdan geniş arpej (yol açıldı)
+        this.tone(150 * vary, 0.12, 'sine', 0.05, -40, now)
+        ;[0, 2, 4, 7, 9].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.045, now + 0.08 + i * 0.07, 0.6))
+        return
       case 'key':
         ;[0, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.055, now + i * 0.08, 0.5))
         return

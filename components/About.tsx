@@ -28,6 +28,9 @@ const ICONS: Record<string, { rows: string[]; pal: Record<string, string> }> = {
   hammer: { pal: { w: '#5a3c26', c: '#b8682e', C: '#e8904a', d: '#7a3a14' }, rows: ['....ww....', '....ww....', '....ww....', '....ww....', '.CCCCCCCC.', '.cccccccc.', '.cccccccc.', '.dddddddd.', '..........', '..........'] },
   horon: { pal: { k: '#1d1a22', s: '#e0a880', g: '#c8d0dc', r: '#a8302a' }, rows: ['ssssssssss', 's...s...s.', '.kk..kk..k', '.sk..sk..s', '.kg..kg..k', '.kk..kk..k', '.kk..rr..k', '.k.k.r.r.k', '.k.k.r.r.k', 'kk.kkr.rkk'] },
   wind: { pal: { w: '#e6edf7' }, rows: ['..........', 'wwwwww....', '......w...', '.wwwwww...', '..........', 'wwwwwwww..', '........w.', '..wwwwww..', '..........', '..........'] },
+  portal: { pal: { t: '#5ad6c6', T: '#bff3ea', d: '#1d6a63' }, rows: ['...tttt...', '..tTddTt..', '.tTd..dTt.', '.td....dt.', '.td....dt.', '.td....dt.', '.td....dt.', '.tTd..dTt.', '..tTddTt..', '...tttt...'] },
+  feather: { pal: { w: '#f3f1ff', b: '#9fd0ff', k: '#5a3c26' }, rows: ['.......ww.', '......wbw.', '.....wbww.', '....wbww..', '...wbww...', '..wbww....', '..bww.....', '.kw.......', 'k.........', '..........'] },
+  chest: { pal: { b: '#a8652e', B: '#c98a45', d: '#5a3418', y: '#ffcc66' }, rows: ['..........', '.dddddddd.', 'dBBBBBBBBd', 'dBBBBBBBBd', 'dddddyyddd', 'dbbbbyybbd', 'dbbbbbbbbd', 'dbbbbbbbbd', 'dddddddddd', '..........'] },
   heart: { pal: { p: '#ff6a8a', P: '#ffb0c0' }, rows: ['..........', '.pp...pp..', 'pPpp.pppp.', 'pppppppp..', 'pppppppp..', '.pppppp...', '..pppp....', '...pp.....', '..........', '..........'] },
 }
 
@@ -62,6 +65,9 @@ const MECHANICS: [string, string, string][] = [
   ['hammer', 'Bakır Tokmak', 'Gaziantep’te titreyip iner. Bekle, kalkarken altından geç.'],
   ['horon', 'Horon ve Koçari', 'Trabzon’da oyuncular kol kola zıplar; ellerine bin, en tepede atla. Koçari daha ağır vurur.'],
   ['wind', 'Rüzgâr', 'Doğuda rüzgâr seni geri iter. Uzun boşluklarda tepede dash at.'],
+  ['portal', 'Işınlanma Kapısı', 'Aynı renkteki iki kapı birbirine bağlıdır: birinden girersen öbüründen çıkarsın, hızın da seninle gelir.'],
+  ['feather', 'Uçuş Tüyü', 'Alınca kısa bir uçuş verir: zıplamayı basılı tut, yüksel; bırak, süzül. Bitmeden halka yanıp söner.'],
+  ['chest', 'Hazine Sandığı', 'Anahtarla açılır; açılınca gizli köprü taşları belirir ve yol açılır.'],
   ['heart', 'Dost ve Düşman', 'Şehrin hayvanları dosttur: yanına git, sev. Kırmızı hatla parlayan canlılar tehlikelidir.'],
 ]
 
@@ -71,7 +77,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
   const lang = useLang()
   const story = storyFor(lang) ?? STORY
   return (
-    <div className="rise pixel-panel w-full max-w-3xl overflow-hidden p-0">
+    <div className="rise pixel-panel w-full max-w-3xl overflow-hidden p-0 lg:max-w-[min(1120px,100%)]">
       {/* kapak */}
       <header className="relative h-[220px] overflow-hidden sm:h-[260px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -88,16 +94,19 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
         </div>
       </header>
 
-      <div className="grid gap-10 px-5 pb-8 pt-6 sm:px-8">
+      <div className="grid gap-8 px-4 pb-8 pt-6 sm:gap-10 sm:px-8">
         {/* hikâye */}
-        <section className="grid gap-6 md:grid-cols-[1fr_1.15fr] md:items-center">
-          <div className="notebook rotate-[-1.2deg] p-5">
-            <p className="font-display text-2xl">{t('Memleket')}</p>
+        <section className="grid gap-6 md:grid-cols-[1.25fr_1fr] md:items-center">
+          <div className="notebook rotate-[-1.2deg] p-4 sm:p-5">
+            <p className="flex items-baseline justify-between gap-3 font-display text-2xl">
+              {t('Memleket')}
+              <span className="text-[12px] font-bold opacity-60">{t('{n} Sayfa', { n: LEVELS.length })}</span>
+            </p>
             <p className="mt-0.5 text-[13px] opacity-70">{t('Gezgin’in Yol Defteri')}</p>
-            <ul className="mt-3 grid grid-cols-2 gap-1 text-[13px]">
+            <ul className="mt-3 grid grid-cols-3 gap-1 text-[12px] sm:text-[13px] lg:grid-cols-4">
               {LEVELS.map((l) => (
-                <li key={l.id} className="flex items-center gap-1.5 border border-[#5a3c26]/30 px-1.5 py-0.5">
-                  <span className="font-bold">{plate(l.plate)}</span>
+                <li key={l.id} className="flex min-w-0 items-center gap-1.5 border border-[#5a3c26]/30 px-1.5 py-0.5" title={l.name}>
+                  <span className="shrink-0 font-bold">{plate(l.plate)}</span>
                   <span className="truncate">{l.name}</span>
                 </li>
               ))}
@@ -119,7 +128,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
         <section>
           <p className="text-[12px] font-bold tracking-[0.18em] text-accent">{t('YOLCULAR')}</p>
           <h3 className="mt-1 font-display text-3xl text-cream">{t('İki Yolcu, Tek Defter')}</h3>
-          <div className="mt-4 grid gap-5 sm:grid-cols-2">
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:gap-8">
             {(['uktun', 'memo'] as const).map((id, k) => {
               const c = CHARACTERS[id]
               const en = characterFor(lang, id)
@@ -145,28 +154,50 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
         <section>
           <p className="text-[12px] font-bold tracking-[0.18em] text-accent">{t('ROTA')}</p>
           <h3 className="mt-1 font-display text-3xl text-cream">{t('{n} Şehir, Artan Zorluk', { n: LEVELS.length })}</h3>
-          <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-muted">
-            {t('Her şehir yeni bir şey öğretir, bir sonraki onu sınar. Her şehirde üç hatıra, bir gizli pul, süre madalyaları ve konuşmayı seven insanlar var.')}
-          </p>
-          <div className="mt-4 bg-ink/40 p-2 [box-shadow:inset_0_0_0_2px_#37337a]">
-            <TurkeyMap unlocked={LEVELS.length - 1} selected={-1} />
+          <div className="mt-2 grid gap-4 lg:grid-cols-[1fr_1.6fr] lg:items-center">
+            <div>
+              <p className="max-w-xl text-[14px] leading-relaxed text-muted">
+                {t('Her şehir yeni bir şey öğretir, bir sonraki onu sınar. Her şehirde üç hatıra, bir gizli pul, süre madalyaları ve konuşmayı seven insanlar var.')}
+              </p>
+              {/* yolun sayıları: haritanın yanındaki boşluk dolu, kısa ve tek bakışta */}
+              <dl className="mt-4 grid grid-cols-2 gap-[2px] border-2 border-line bg-line/70 text-center">
+                {(
+                  [
+                    [LEVELS.length, t('Şehir')],
+                    [LEVELS.length * 3, t('Hatıra')],
+                    [LEVELS.length, t('Boss')],
+                    [2, t('Defter')],
+                  ] as const
+                ).map(([v, k]) => (
+                  <div key={k} className="bg-panel px-2 py-2.5">
+                    <dd className="font-display text-2xl leading-none tabular-nums text-cream">{v}</dd>
+                    <dt className="mt-1 text-[12px] text-muted">{k}</dt>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="bg-ink/40 p-2 [box-shadow:inset_0_0_0_2px_#37337a]">
+              <TurkeyMap unlocked={LEVELS.length - 1} selected={-1} />
+            </div>
           </div>
-          <ol className="mt-5 grid gap-3 sm:grid-cols-2">
+          {/* şehir kartları: telefonda üç (alt başlıksız), ara boyda dört, genişte altı sütun; şehrin özelliği üstüne gelince (title) */}
+          <ol className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-2 md:grid-cols-4 lg:grid-cols-6">
             {LEVELS.map((l0) => {
               const l = localize(l0, lang)
               return (
-                <li key={l.id} className="flex gap-3 border-2 border-line bg-ink/50 p-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/sehirler/${l.id}.webp`} alt="" loading="lazy" className="aspect-[40/21] w-[112px] shrink-0 object-cover" style={{ imageRendering: 'pixelated' }} />
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-2 text-[12px] font-bold">
-                      <span className="bg-cream px-1 text-ink">{plate(l.plate)}</span>
-                      <span style={{ color: DIFF_COLOR[l.difficulty] }}>{t(l.difficulty).toLocaleUpperCase(lang)}</span>
-                    </p>
-                    <p className="mt-0.5 truncate font-display text-lg leading-tight text-cream">{l.name}</p>
-                    <p className="text-[13px] text-muted">{l.subtitle}</p>
-                    <p className="mt-0.5 text-[12px] leading-snug text-cream/70">{FEATURES[l.id]?.[lang]}</p>
-                  </div>
+                <li key={l.id} className="flex min-w-0 flex-col border-2 border-line bg-ink/50" title={FEATURES[l.id]?.[lang]}>
+                  <span className="relative block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/sehirler/${l.id}.webp`} alt="" loading="lazy" className="block aspect-[40/21] w-full object-cover" style={{ imageRendering: 'pixelated' }} />
+                    <span className="absolute left-1 top-1 bg-cream px-1 text-[11px] font-bold text-ink" style={{ boxShadow: `inset 0 -2px 0 ${DIFF_COLOR[l.difficulty]}` }}>{plate(l.plate)}</span>
+                    <span className="absolute right-1 top-1 bg-ink/85 px-1 text-[11px] font-bold max-sm:hidden" style={{ color: DIFF_COLOR[l.difficulty] }}>
+                      {t(l.difficulty).toLocaleUpperCase(lang)}
+                    </span>
+                  </span>
+                  <span className="min-w-0 px-1.5 py-1 sm:px-2 sm:py-1.5">
+                    <span className="block truncate font-display text-[14px] leading-tight text-cream sm:text-[16px]">{l.name}</span>
+                    <span className="block truncate text-[12px] text-muted max-sm:hidden">{l.subtitle}</span>
+                  </span>
                 </li>
               )
             })}
@@ -177,7 +208,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
         <section>
           <p className="text-[12px] font-bold tracking-[0.18em] text-accent">{t('YOLDA NELER VAR')}</p>
           <h3 className="mt-1 font-display text-3xl text-cream">{t('Küçük Bir Sözlük')}</h3>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {MECHANICS.map(([icon, title, text]) => (
               <li key={icon} className="flex items-start gap-3">
                 <PixelIcon id={icon} />

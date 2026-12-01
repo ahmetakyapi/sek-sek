@@ -3,6 +3,7 @@ import { LEVELS } from '@/game/levels'
 import { World } from '@/game/sim'
 import { BOSS_SPEEDS, CITY_CODES, MAX_W, ROWS, SAMPLE_MAP, SYMBOLS, bossDesign, customLevel, customMedals, decodeMap, encodeMap, validateMap, textProblem } from '@/lib/customLevel'
 import { solve } from '../scripts/solver'
+import { mapNotes } from '@/lib/editorKit'
 
 const blank = (w: number) => {
   const m = Array.from({ length: ROWS }, () => ' '.repeat(w))
@@ -17,7 +18,7 @@ describe('özel harita kodu', () => {
   })
 
   it('her şehir ve her simge, uzun koşular dahil gidiş-dönüş', () => {
-    const syms = SYMBOLS.filter((s) => !'PEC$!KDp[]?nQG'.includes(s))
+    const syms = SYMBOLS.filter((s) => !'PEC$!KDp[]?nQG1235'.includes(s))
     let seed = 7
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648)
     for (const city of CITY_CODES) {
@@ -272,9 +273,8 @@ describe('donan su (Z) ve yükselen hava (V) karoları', () => {
 
 describe('şelale (;) karosu', () => {
   it('listenin sonundadır, kod gidip gelir ve harita sürüm 2 kodlanır; eski simgelerin sırası değişmez', () => {
-    expect(SYMBOLS[SYMBOLS.length - 1]).toBe(';')
-    expect(SYMBOLS.indexOf('+')).toBe(SYMBOLS.length - 2)
-    expect(SYMBOLS.length).toBeLessThanOrEqual(64)
+    expect(SYMBOLS.indexOf(';')).toBe(58)
+    expect(SYMBOLS.indexOf('+')).toBe(57)
     const map = SAMPLE_MAP.map((r, y) => (y >= 12 && y < 20 ? r.slice(0, 30) + ';;' + r.slice(32) : r))
     expect(validateMap(map)).toBeNull()
     const code = encodeMap(map, 'istanbul')
@@ -284,5 +284,39 @@ describe('şelale (;) karosu', () => {
     // şelalesiz örnek haritanın kodu değişmedi (sürüm 1 kalır)
     expect(decodeMap(encodeMap(SAMPLE_MAP, 'istanbul'))).toMatchObject({ map: SAMPLE_MAP })
     expect(customLevel(map, 'istanbul').map.some((r) => r.includes(';'))).toBe(true)
+  })
+})
+
+describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5), gizli köprü taşı (6)', () => {
+  it('listenin sonundadır; 63. sıradan sonrası kaçışla kodlanır, kod gidip gelir, eski simgelerin sırası değişmez', () => {
+    expect(SYMBOLS.slice(-6)).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect(SYMBOLS.indexOf(';')).toBe(58)
+    // 5 ve 6 kaçış sırasında (63, 64): uzun koşular dahil
+    const map = SAMPLE_MAP.map((r, y) =>
+      y === 19 ? r.slice(0, 4) + 'K1 4 5' + r.slice(10, 30) + '1' + r.slice(31) : y === 20 ? r.slice(0, 12) + '6'.repeat(9) + r.slice(21) : y === 10 ? r.slice(0, 2) + '2' + r.slice(3, 40) + '2' + r.slice(41) : r,
+    )
+    expect(validateMap(map)).toBeNull()
+    for (const city of ['istanbul', 'bingol'] as const) {
+      const back = decodeMap(encodeMap(map, city))
+      expect('error' in back).toBe(false)
+      if (!('error' in back)) expect(back.map).toEqual(map)
+    }
+    // yeni simgesiz örnek haritanın kodu değişmedi (sürüm 1)
+    expect(decodeMap(encodeMap(SAMPLE_MAP, 'istanbul'))).toMatchObject({ map: SAMPLE_MAP })
+    const w = new World(customLevel(map, 'istanbul'))
+    expect(w.portals).toHaveLength(4)
+    expect(w.feathers).toHaveLength(1)
+    expect(w.chestBox).not.toBeNull()
+    expect(w.bridges).toHaveLength(9)
+  })
+  it('doğrulama: kapı çifti tam iki, sandık anahtarsız olmaz; sandıksız köprü taşı yalnız uyarı', () => {
+    const put = (y: number, x: number, ch: string) => SAMPLE_MAP.map((r, i) => (i === y ? r.slice(0, x) + ch + r.slice(x + ch.length) : r))
+    expect(validateMap(put(19, 5, '1'))).toMatch(/ışınlanma kapısı/)
+    expect(validateMap(put(19, 5, '3   3'))).toBeNull()
+    expect(validateMap(put(19, 5, '333'))).toMatch(/ışınlanma kapısı/)
+    const noKey = SAMPLE_MAP.map((r) => r.replace('K', ' '))
+    expect(validateMap(noKey.map((r, i) => (i === 19 ? r.slice(0, 5) + '5' + r.slice(6) : r)))).toMatch(/anahtar yok/)
+    expect(validateMap(put(20, 12, '6'))).toBeNull()
+    expect(mapNotes(put(20, 12, '6')).some((n) => n.text.includes('sandığı yok'))).toBe(true)
   })
 })

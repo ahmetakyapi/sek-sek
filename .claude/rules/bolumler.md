@@ -30,7 +30,8 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `i` ıslak taş (katı, kaygan: hızlanma ve durma yavaş) · `p` itilen sandık (yürüyerek itilir, boşluğa düşer, üstüne çıkılır; suya düşerse yerine döner) ·
 `[ ]` renkli blok, `_` plaka (Bursa'da gölge/ışık, Van'da gece/gündüz taşı olarak çizilir; kural aynı) · `K D` anahtar, kapı · `%` tünel ağzı (eski adıyla sahte duvar: karanlık bir aralık olarak çizilir, ardındaki cep mağara olur; en az 2 karo yüksek) · `*` dash halkası (toplanmaz, içinden geçilir; havada dash’i yeniler) · `A` gelgit suyu (Mersin: saatle dolar ve çekilir; aşağıda "Tasarım tuzakları") ·
 `P` başlangıç · `F` bayrak · `C` hatıra · `$` pul · `!` nazar boncuğu · `E` çıkış (ana yolda meydan kapısına döner) ·
-`?` tabela · `n` kişi · `k` dost hayvan · `e f h c u x j` düşmanlar · süs: `l t s z q w a o b`.
+`?` tabela · `n` kişi · `k` dost hayvan · `e f h c u x j` düşmanlar · süs: `l t s z q w a o b` ·
+`1 2 3` ışınlanma kapısı çiftleri · `4` uçuş tüyü · `5` hazine sandığı (anahtarla açılır) · `6` gizli köprü taşı (sandık açılınca katılaşır).
 
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
@@ -153,6 +154,34 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - Van'ın öldüren sularında gölün canavarı yüzer (`render.ts` drawLakeMonster): süs, zararsız; su katmanı alt yarısını örter.
 - `T` nitro tüpü (`sim.ts` NITRO): alınınca 3 sn hızlı koşu (×1,55; atlayış hızla uzar), 4 sn'de yeniden dolar. Yalnız isteğe bağlı
   kestirme olarak kullan: zorunlu yolu nitroya bağlama (zayıf oyuncu kaçırabilir). Çözücü nitroyu durum sayar.
+- `1` `2` `3` ışınlanma kapısı (`sim.ts` PORTAL_PAIRS, `tryPortal`): aynı rakamdan haritada **tam iki** kapı bir çifttir
+  (düzenleyici başka sayıyı reddeder; oyunda çiftsiz kapı ışınlamaz). Fizikte boşluk. Gövde ortası kapının karesine girince
+  çiftinin karesinin ortasına konur; hız ve yön korunur (koşarak giren koşarak, düşerek giren düşerek çıkar). Varılan kapıdan
+  gövde ortası çıkmadan yeniden ışınlanmaz (`Player.warpLock`): döngü yok, kapıda durmak güvenli. Renk 1 turkuaz, 2 mercan,
+  3 altın; içinde rakam kadar nokta (renk körü). Işınlanınca `portal` olayı (ses, iki kapıda ışık), kamera uzaksa yeni yere
+  kesilir; co-op'ta eş de geçer; Kovalamaca'da köpek de geçer, varılan kapıda kısa bekler. Ölçü: kapı yerde (karonun altı
+  zemin) ya da düşüş yolunda dursun; varılan kapının önü en az 2 karo açık olsun (hız korunduğu için koşan oyuncu dışarı
+  akar). Düşerek girilen kapının çifti güvenli bir yere düşürsün (düşüş hızı korunur). Kapı tek yönlü değildir: geri
+  dönüşü de düşün (her iki kapıdan da çıkış yolu olsun ya da arkası kapan olmasın). Çözücü kapıdan çıktığı anda (havada da)
+  dal açar ve `warpLock`u durum sayar.
+- `4` uçuş tüyü (`sim.ts` FLIGHT): nitro gibi alınır, 5 sn'de yeniden dolar. 2,5 sn uçuş: zıplama basılıyken yerçekimi yerine
+  yukarı itilir (en çok 120 px/sn; yerden zıplayan önce kendi zıplamasını yaşar), bırakınca süzülür (düşüş en çok 70 px/sn).
+  Dash ve duvar sekmesi uçuşta da çalışır; suda ve termalde uçuş itmez. Bitmeden 0,6 sn önce oyuncunun çevresindeki halka
+  altın renge döner ve yanıp söner, bir kez `flyWarn` sesi. Tam uçuşta ~300 px (~18 karo) yükselinir; bırakarak süzülürken
+  koşu hızıyla 2,5 sn'de ~250 px (~15 karo) yatay yol alınır. Zorunlu yol olabilir (nitronun tersine): ama uçuşun bittiği
+  yer zayıf oyuncu için de güvenli olsun: zorunlu uçuşta en çok **10 karo** genişlikte boşluk, en çok **10 karo** yükseklik
+  (süre payı ~%40). Tüyü uçuşun hemen önüne koy (yolda dolduğu için geri dönmek gerekirse 5 sn beklenir). Hatıra, pul, nazar
+  yalnız uçuşla erişiliyorsa tabela ya da insan bunu söylesin. Çözücü uçuşta 0,3 sn'de bir dal açar (zıplama basılı = yükselir,
+  bırakılı = süzülür), kalan süreyi çeyrek saniyelik dilimlerle durum sayar; köpek oyuncu uçarken oturur.
+- `5` hazine sandığı + `6` gizli köprü taşı (`sim.ts` chestBox, BRIDGE): sandık yerde durur (katı değil). Anahtar (`K`) taşıyan
+  oyuncu dokununca açılır: kapak açılır, ışık, `chest` olayı, **anahtar harcanır**; haritadaki bütün `6` belirir ve katı olur
+  (açılana dek fizikte boşluk, soluk kesik hatlı hayalet). Belirecek taş oyuncunun içindeyse oyuncu çıkana dek boş kalır
+  (`bridgeHold`). Sandık bayraktan doğuşta da açık kalır (anahtar gibi). Haritada en çok bir sandık. Kapı (`D`) ile birlikte:
+  sandıksız haritada anahtar kapıları eskisi gibi açık tutar; sandıklı haritada anahtar kapıya ya da sandığa, **hangisine önce
+  dokunulursa** orada harcanır (`doorOpen`), öbürü kapalı kalır: aynı haritada ikisini zorunlu yola koyma. Ölçü: anahtarı
+  sandığa giden yolun üstüne koy, köprü yalnız sandıktan sonra gerekli olsun (sandıktan önce `6` üstünden geçilmesi gerekirse
+  kapan). Köprünün altı boşluksa en az 10 karo geniş olsun ya da tavana dek duvarla kapalı (8 karo zıpla + dash ile aşılıyor).
+  Çözücü `chestOpen` / `doorOpen` durumunu sayar (yalnız sandıklı haritada anahtara girer).
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Plaka ve renkli bloklar şehre göre başka görünebilir (`render.ts` SWITCH_SKIN: Bursa gölge, Van gece/gündüz); kural değişmez.
 - Sandıklı bölümde gizli hedef (pul, nazar) ileri yolun üstünde dursun: geride kalan hedef çözücünün bütçesini yakar. Şehir başına en çok iki

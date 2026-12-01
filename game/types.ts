@@ -125,6 +125,14 @@ export type GameEvent =
   | { type: 'complete' }
   | { type: 'crystal' }
   | { type: 'nitro' }
+  /** ışınlanma kapısından geçildi: girilen yer (x, y) ve varılan yer (tx, ty), gövde ortası; partner: co-op'ta eş mi */
+  | { type: 'portal'; x: number; y: number; tx: number; ty: number; partner: boolean }
+  /** uçuş tüyü alındı */
+  | { type: 'feather'; x: number; y: number }
+  /** uçuşun bitmesine az kaldı */
+  | { type: 'flyWarn' }
+  /** hazine sandığı anahtarla açıldı: gizli köprü taşları belirir */
+  | { type: 'chest'; x: number; y: number }
   | { type: 'beat' }
   | { type: 'freeze' }
   | { type: 'thaw' }

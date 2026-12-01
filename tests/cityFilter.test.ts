@@ -26,5 +26,10 @@ describe('Şehirler süzgeci', () => {
     expect(cityMatches(ist, 0, { ...base, filter: 'new', best: { timeMs: 60000, deaths: 0, items: [true, true, true] } })).toBe(false)
     expect(cityMatches(LEVELS[9], 9, { ...base, filter: 'missing' })).toBe(false)
     expect(cityMatches(LEVELS[9], 9, base)).toBe(true)
+    // Lider değil (özet şeridinden): yalnız girişli oyuncuda, birinci olmadığı şehir
+    const rank = (myRank: number | null) => ({ leader: null, leaderMs: null, myRank, total: 3 }) as never
+    expect(cityMatches(ist, 0, { ...base, filter: 'notlead', player: true, rank: rank(2) })).toBe(true)
+    expect(cityMatches(ist, 0, { ...base, filter: 'notlead', player: true, rank: rank(1) })).toBe(false)
+    expect(cityMatches(ist, 0, { ...base, filter: 'notlead', player: false, rank: rank(2) })).toBe(false)
   })
 })

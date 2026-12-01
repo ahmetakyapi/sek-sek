@@ -8,6 +8,9 @@ paths:
   - "lib/quiz.ts"
   - "lib/tower.ts"
   - "tests/tower.test.ts"
+  - "lib/chain.ts"
+  - "tests/chain.test.ts"
+  - "components/Chain.tsx"
   - "tests/carkQuiz.test.ts"
   - "components/Challenges.tsx"
   - "components/Tournament.tsx"
@@ -67,7 +70,7 @@ sağda tek, sakin şerit (`.mode-strip`: "▶ Devam Et: …" ve "Sana Önerilen 
 Günlük Meydan Okuma (şehir, kural adı · skor ya da "Günde tek hak", seri 🔥; Oyna + 🏆; kuralın tam metni ipucunda), Günün Üçlüsü (üç nokta + n/3; Mücadele ve Boss birer satır: ad, ✓ ve süre, Oyna + 🏆) ve
 Haftalık Turnuva (üç parkur alt alta ✓/○, "Turnuvaya Gir ›"; kartın tamamı açar). Geniş ve yüksek ekranda (`wide`) bu üst bölge sabittir, yalnız mod ızgarası kendi alanında kayar (alt kenarda hafif solma, `.mode-grid`);
 küçük ekranda hepsi tek kaydırma alanındadır (ızgara orada `shrink-0`: `min-h-0` verme, taşan içerik tıklanamaz olur). Izgara ailelere göre gruplu, her aile ince başlıklı (`TileGroup`: şekil + ad + çizgi, şekil renk körü için ikinci işaret):
-Yol (Kurallı Koşu, Mücadeleler, Ayna Yolu, Speedrun; çivit) · Meydan Okuma (Boss Rush, Maraton, Kovalamaca, Sinir Bozucu; kiremit `--color-coral`) · Birlikte (Düello, Co-op; turkuaz) · Üret (Bölüm Düzenleyici, Topluluk Haritaları; altın) ·
+Yol (Kurallı Koşu, Mücadeleler, Ayna Yolu, Speedrun; çivit) · Meydan Okuma (Boss Rush, Boss Kulesi, Maraton, Kovalamaca, Sinir Bozucu, Parkur Zinciri, Kaçış Odaları, Çarkıfelek; kiremit `--color-coral`) · Birlikte (Düello, Co-op; turkuaz) · Üret (Bölüm Düzenleyici, Topluluk Haritaları; altın) ·
 Keşfet ve Dinlen (Gezgin Turu, Sakin Gezi, Hikâye Gezisi; açık çivit `accent-2`). Gruplar DOM'da bu sırada durur; sayı tuşları `TILE_ORDER` sırasına bağlıdır (DOM sırasına değil). `ModeTile` sade: aile renginde madalyonlu çizim
 (`.mode-art`; "Yeni" altında küçük etiket; sayı tuşu rozeti sol üstte yalnız üstüne gelince ya da klavye ızgaradayken görünür), başlık satırı (ad; sağda ikinci yollar `chips`: Kâbus, Çifte, Parkurlar, Aynalı ve 🏆 `extra`),
 en çok iki satır açıklama ve tek durum satırı: **tek rozet** (iki kişilik modda "2 Kişi", öbürlerinde zorluk Kolay/Orta/Zor) + durum + ince ilerleme çubuğu. Kutucuğun tamamı modu açar (`href` ile sayfa);
@@ -95,7 +98,7 @@ gerçek hızlı koşunun 1,2-2 katı); madalya ona dayanmaz. Altın = en hızlı
 raylı büyük parkurda o da yetmeyebilir, o zaman `gold` yazılmaz) → `gold` alanı. Yol düşman ya da okla ölüyorsa (`yol N kez ölür`)
 gerçek koşu beklemek zorundadır: × 1,3 kullan. Ölçülmüş bir insan koşusu (× 1,08) bundan sıkıysa o korunur, ama `par`ın
 0,6'sından küçük elle değer şüphelidir. Altın hile önleme alt sınırının (`minTimeMs`) en az 1,3 katı (`tests/courses.test.ts`).
-`gold` yoksa `goldOf` (kesit ve Usta Parkuru `par` × 0,85, Öfke Parkuru `par`); gümüş altın × 1,5, bronz × 2,2 (`challengeMedals`). **Efsane Parkurları** (26 Kasım 2026, yeni kademe; 1 Aralık 2026 çok zorlaştı, beş parkur: Sümela, Derinkuyu, Nemrut, Zil Kale, Pamukkale Travertenleri; anahtar-kapı, zamanlamalı tokmak/ritim zincirleri, termal + donan su): `game/puzzles/efsane.ts`, `tier: 'efsane'`, Mücadeleler'de kendi sekmesinde (Kesitler · Usta · ✦ Efsane); görünüş şehri + `LEGEND_UNLOCK` (3) Usta Parkuru bitince açılır (`courseOpen`), altın `fast-time` × 1,15. Yeni parkur yolu `/yeni-parkur`. **Usta Parkurları** `game/puzzles/` (zamanlama.ts, bulmaca.ts, doga.ts → `MASTER_COURSES`):
+`gold` yoksa `goldOf` (kesit ve Usta Parkuru `par` × 0,85, Öfke Parkuru `par`); gümüş altın × 1,5, bronz × 2,2 (`challengeMedals`). **Efsane Parkurları** (26 Kasım 2026, yeni kademe; 1 Aralık 2026 çok zorlaştı, beş parkur: Sümela, Derinkuyu, Nemrut, Zil Kale, Pamukkale Travertenleri; anahtar-kapı, zamanlamalı tokmak/ritim zincirleri, termal + donan su): `game/puzzles/efsane.ts`, `tier: 'efsane'`, Mücadeleler'de kendi sekmesinde (Kesitler · Usta · ✦ Efsane); görünüş şehri + `LEGEND_UNLOCK` (3) Usta Parkuru bitince açılır (`courseOpen`), altın `fast-time` × 1,15. **Kâbus Parkurları** (1 Aralık 2026, Efsane'nin üstü; altı parkur: Palandöken, Ani, Truva, Kelebekler, Kapadokya Gökyüzü, Binbirdirek Sarnıcı): `game/puzzles/kabus-*.ts`, `tier: 'kabus'`, kimlik `kabus-<yer>-<fikir>`, ✹ sekmesi (`--color-nightmare`); `NIGHTMARE_UNLOCK` (3) Efsane bitince açılır. Işınlanma, uçuş tüyü, sandık + köprü burada zorunlu yolun parçası olabilir. **Kaçış Odaları** (1 Aralık 2026, `rooms` kutucuğu, Meydan Okuma): `game/rooms/` (`ESCAPE_ROOMS`, kimlik `oda-<yer>-<fikir>`), kısa, kapalı, tek bulmacalı odalar (anahtar, sandık, gizli kapı, yeraltı); `ALL_CHALLENGES`e girer, `MASTER_COURSES`e girmez; liste `ChallengeList rooms` (turkuaz). Tüylü haritada `fast-time` 40000 bütçede bitmeyebilir: `BUDGET=150000`. Yeni parkur yolu `/yeni-parkur`. **Usta Parkurları** `game/puzzles/` (zamanlama.ts, bulmaca.ts, doga.ts → `MASTER_COURSES`):
 elle çizilmiş zamanlama/bulmaca bölümleri, Mücadeleler listesinde kesitlerin altında kendi başlığıyla; ALL_CHALLENGES'tadır ama CHALLENGES'ta değil
 (turnuva, Günün Mücadelesi ve Gezgin Turu haftalık seçimi kaymasın). Liste ekranı geniş ekranda iki sütun (sol ve sağ dengeli, sıralama kendi alanında kayar). Skoru `mucadele:<id>` anahtarıyla aynı tabloda (genel sıralamaya girmez), en iyisi `save.challenges`. Mücadelede hatıra, pul ve nazar yoktur (`challengeLevel` kesitte ve elle çizilmiş parkurda kaldırır; 1 Aralık 2026). Skor yazılınca liste sıraları hemen yenilenir (`lib/listRanks.ts` `invalidateRanks`).
 
@@ -152,6 +155,17 @@ Oyun akışı `rushRef` kind `kule` (`Game.tsx` `startTower`, `endTowerRef`): ü
 yer; haklar bitince ya da tepeye (`TOWER_TOP` 30) çıkınca `rushEnd` ekranı ("{n}. Kat", hiç kat yoksa "Zemin Kat"). Rekor `save.kule`
 (`betterTower`: çok kat, eşitse kısa süre; `CLOUD_KEYS`, `mergeSaves`, `cleanTower`). Sunucu sıralaması yok (yenilen boss'a göre kule
 oyuncudan oyuncuya değişir). Rahat Mod'da rekor yazılmaz.
+
+**Parkur Zinciri (1 Aralık 2026).** `chain`, Meydan Okuma ailesi, en az bir Usta Parkuru açıkken açılır (kapalı kutucuk ilk Usta Parkurunun şehrini söyler).
+Saf mantık `lib/chain.ts` (`tests/chain.test.ts`): `chainCourses(kademe, MASTER_COURSES, courseOpen)` kademenin (Usta / Efsane / Kâbus; kesit ve Öfke Parkuru girmez)
+açık parkurlarını `MASTER_COURSES` sırasıyla verir; `startChain` → `chainDeath` (bir can) / `chainNext` (süre toplanır, ara süre) → `chainDone` / `chainBroken`.
+Zincir boyunca `CHAIN_LIVES` (5) can, tek toplam süre; parkurda bayraktan sürülür. Oyun akışı `Game.tsx` `chainRef` (koşulan parkur `challengeRef`te, dünya
+`challengeLevel`den): `death` olayı can yer, can bitince `endChainRef` → `chainEnd` ("Zincir Koptu", kaçıncı parkurda; süreye koptuğu parkurda geçen süre eklenir),
+`finish()` mücadele dallarından önce kendi dalına gider (mücadele rekoru ve skor yazılmaz). Molada "Baştan Başla" süreyi ve düşüşü korur (`keepRestart`, günlükle aynı
+`restartKeep`), çıkış onayı zincirin kopacağını söyler. Kurulum `components/Chain.tsx` `ChainSetup` (üç kademe kartı, renkler Mücadeleler'deki gibi; parkur sayısı, rekor,
+kilit metni), sonuç `ChainEnd` (toplam süre, kalan can, parkur parkur ara süreler). Rekor `save.chains[kademe]` = `{ ms, lives, n }` (`betterChain`: uzun zincir, eşitse kısa
+süre, sonra çok can; `CLOUD_KEYS`, `mergeChains`, `cleanChains`, `clearProgress`); Rahat Mod'da yazılmaz. Sunucu sıralaması yok (açık parkur kümesi oyuncuya göre değişir).
+Menü denetimi `zincir`, `zincir-efsane`, `zincir-koptu`.
 
 **Çarkıfelek ve Defter Bilmecesi (27 Kasım 2026).** İkisi de saf mantık + test (`lib/cark.ts`, `lib/quiz.ts`, `tests/carkQuiz.test.ts`), sunucu sıralaması yok (rastgele içerik), ilerlemeye, şehir rekoruna ve deftere dokunmaz.
 - **Çarkıfelek** (`cark`, Meydan Okuma, `components/Cark.tsx`): `spinCark(tohum, şehirler)` bitirilmiş ve TASLAK olmayan şehirden birini, kuralı `RULES` + `RAGE_RULES` içinden o şehirde `ruleFits` olanlardan seçer (NO_DASH_OK, SLIPPERY_OK… listeleri; kanıtsız fizik kuralı çıkmaz). Tohum `gün:toplamÇevirme`: sayfayı tazelemek yeniden çevirmez. Koşu serbest Kurallı Koşu altyapısında (`modeRef.cark`); Kurallı Koşu rekoru ve `kural:<şehir>:<kural>` tablosu normal işler (aynı şehir + kural, karşılaştırılabilir; çarkın kendi tablosu yok). İz `save.cark` (`CarkMark`: günün ödüllü çevirmesi, seri, açık koşu, gün gün kazanç `earn`; `mergeCark` gün başına en çoğu, `cleanCark`, `CLOUD_KEYS`). Günde `CARK_PAID` (3) ödüllü çevirme: biten koşu kuralın `RULE_ART` zorluğuna göre parça verir (`CARK_REWARD` 2/3/4/6/8), sonrası ödülsüz. Bitirmeden yeniden çevirmek seriyi sıfırlar ve hakkı yer (kolay kural avlanmasın); açık koşu çark ekranında "Koşuya Başla" ile sürer. Zorluk çağırandan gelir: `lib/cark.ts` sunucuda da yüklenir (`storage.ts`), `'use client'` bileşen dosyasını içe aktarmaz. Dönüş 2,6 sn, hareketi azalt açıksa yok.

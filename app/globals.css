@@ -29,6 +29,7 @@
      ikisi de koyu zeminde yazı olarak en az 7:1 */
   --color-teal: #5ad6c6;
   --color-coral: #ff9a7a;
+  --color-nightmare: #ff6f9c;
   --color-flag: #e30a17;
   --color-sign: #1d4f91;
   --font-display: var(--font-title), ui-rounded, system-ui, sans-serif;
@@ -2135,107 +2136,40 @@ blockquote {
   background: linear-gradient(180deg, rgb(34 31 74 / 0.7), rgb(14 13 34 / 0.45));
   box-shadow: inset 0 0 0 2px var(--color-line);
 }
-/* Skor Tablosu podyumu: ilk üç alçak, yumuşak basamakta (yükseklik --h, renk --podium); büyük portre, taç, ad ve değer.
-   Basamağın tamamı yolcu ayrıntısını açar (Board `open`). */
-.sb-step {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  padding: 12px 10px 0;
-  border-radius: 14px 14px 0 0;
-  text-align: center;
-  cursor: pointer;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--podium) 13%, transparent), color-mix(in srgb, var(--podium) 4%, transparent) 75%);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--podium) 30%, transparent);
-  transition: background-color 150ms, box-shadow 150ms, transform 150ms;
+/* özet şeridinin sayıları düğmedir: basınca liste o eksiğe süzülür (seçili sayı altın çerçeveli) */
+.city-stat {
+  border-radius: 6px;
+  transition: background-color 140ms ease;
 }
-.sb-step:hover,
-.sb-step:focus-within {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--podium) 70%, transparent);
-  background-color: rgb(255 255 255 / 0.03);
+.city-stat:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.06);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .sb-step:hover { transform: translateY(-2px); }
+.city-stat[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-gold) 14%, transparent);
+  box-shadow: inset 0 0 0 2px var(--color-gold);
 }
-.sb-step.me {
-  box-shadow: inset 0 0 0 2px var(--color-accent-2);
+.city-stat:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 1px;
 }
-:root[data-enter] .sb-step {
-  animation: sb-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+.city-stat:disabled {
+  cursor: default;
 }
-.sb-step-face {
-  position: relative;
-  display: block;
+.filter-hint {
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 40%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-gold) 12%, transparent), rgb(14 13 34 / 0.4));
 }
-.sb-step-pic {
-  display: block;
-  width: 54px;
-  height: 54px;
-  border-radius: 999px;
-  box-shadow: 0 0 0 3px #15133a, 0 0 0 5px var(--podium);
-}
-.sb-step.first .sb-step-pic {
-  width: 68px;
-  height: 68px;
-}
-.sb-step-pic > span {
-  width: 100% !important;
-  height: 100% !important;
-  font-size: 26px !important;
-}
-.sb-step-medal {
-  position: absolute;
-  right: -6px;
-  bottom: -4px;
-  display: flex;
-  width: 24px;
-  height: 24px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--podium);
-  color: var(--color-ink);
-  font-family: var(--font-title), system-ui, sans-serif;
-  font-size: 14px;
-  box-shadow: 0 0 0 2px #15133a;
-}
-.sb-plinth {
-  display: block;
-  align-self: stretch;
-  height: var(--h);
-  margin: 10px -10px 0;
-  border-radius: 10px 10px 0 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--podium) 55%, transparent), color-mix(in srgb, var(--podium) 18%, transparent));
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25);
-}
-.sb-crown {
-  position: absolute;
-  left: 50%;
-  top: -18px;
-  z-index: 1;
-  translate: -50% 0;
-  color: var(--color-gold);
-  font-size: 20px;
-  text-shadow: 0 2px 0 #0e0d22;
-  line-height: 1;
-}
+/* Skor Tablosu kürsüsü (.lb-step, kuralları dosyanın sonunda): basamaktaki "Ayrıntı ›" */
 .sb-more {
   font-size: 12px;
   font-weight: 600;
   color: var(--color-muted);
   transition: color 150ms;
 }
-.sb-step:hover .sb-more,
-.sb-step:focus-within .sb-more {
+.lb-step:hover .sb-more,
+.lb-step:focus-within .sb-more {
   color: var(--color-accent-2);
-}
-@keyframes sb-rise {
-  from { opacity: 0; transform: translateY(18px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sb-step { animation: none; }
 }
 /* Skor satırı: sıra, portre, ad + çipler, sağda ana değer; satırın tamamı ayrıntıyı açar (sağda ok) */
 .sb-item {
@@ -2881,5 +2815,496 @@ blockquote {
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .shop-card:not(:disabled):hover {
     transform: translateY(-2px);
+  }
+}
+
+/* Mücadeleler (1 Aralık 2026): kademe kartları (Kesitler, Usta, Efsane, Kâbus; --tier rengi), kademe şeridi, liste kutucuğunun
+   sol şeridi ve sıra numarası, kart görselinin köşesindeki kademe etiketi. Seçili kademe dolu renkli, kilitli kademe kesik çizgili. */
+.tier-tab {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 10px 5px;
+  border: 2px solid color-mix(in srgb, var(--tier) 45%, transparent);
+  border-radius: 8px;
+  color: var(--color-cream);
+  text-align: left;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--tier) 14%, transparent) 0%, transparent 60%),
+    rgb(14 13 34 / 0.45);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+@media (max-height: 500px) {
+  .tier-tab {
+    padding: 3px 8px;
+  }
+}
+.tier-tab:hover {
+  border-color: color-mix(in srgb, var(--tier) 80%, transparent);
+}
+.tier-tab:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+.tier-tab .tier-icon {
+  color: var(--tier);
+}
+.tier-tab .tier-bar {
+  background: rgb(14 13 34 / 0.7);
+}
+.tier-tab .tier-bar > span {
+  background: var(--tier);
+}
+.tier-tab.on {
+  border-color: var(--tier);
+  color: var(--color-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 100%, #fff 12%) 0%, var(--tier) 100%);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.35),
+    0 0 18px -4px color-mix(in srgb, var(--tier) 70%, transparent);
+}
+.tier-tab.on .tier-icon {
+  color: var(--color-ink);
+}
+.tier-tab.on .tier-bar {
+  background: rgb(14 13 34 / 0.25);
+}
+.tier-tab.on .tier-bar > span {
+  background: var(--color-ink);
+}
+.tier-tab.locked:not(.on) {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tier-tab:not(.on):hover {
+    transform: translateY(-1px);
+  }
+}
+.tier-band {
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--tier) 35%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tier) 16%, transparent) 0%, rgb(14 13 34 / 0.35) 70%);
+}
+.course-tile {
+  position: relative;
+  overflow: hidden;
+}
+.course-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--tone);
+  opacity: 0.85;
+}
+.course-tile.locked::before {
+  opacity: 0.3;
+}
+.course-tile.glow:not(.locked) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, transparent),
+    inset 0 0 20px color-mix(in srgb, var(--tone) 16%, transparent);
+}
+.course-tile.on {
+  border-color: var(--color-gold) !important;
+  background-color: color-mix(in srgb, var(--color-gold) 10%, transparent) !important;
+}
+.course-num {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--tone);
+  box-shadow: 0 0 0 2px var(--color-panel);
+}
+.tier-chip {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--color-ink);
+  background: var(--tone);
+  box-shadow: 0 1px 0 0 rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+.course-lock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  background: rgb(14 13 34 / 0.55);
+  pointer-events: none;
+}
+
+/* ── Sıralama: kürsü, madalyon, satır vurgusu, boş kürsü (ScoreBoard, CityScores, Medallion, PlayerDrawer) ──────────
+   Işık sol üstten. Hareket yalnız transform / opacity ve yalnız prefers-reduced-motion: no-preference içinde;
+   hareketsiz durumda her şey son hâlinde görünür (konfeti ve parıltı gizli kalır). */
+.lb-podium {
+  padding: 0 4px 8px;
+  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgb(0 0 0 / 0.38), transparent 70%) bottom / 100% 16px no-repeat;
+}
+.lb-step {
+  --h: 44px;
+  --num: 26px;
+  --pic: 56px;
+  --d: 0ms;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  cursor: pointer;
+}
+.lb-step-1 { --h: 82px; --num: 40px; --pic: 72px; --d: 300ms; }
+.lb-step-2 { --h: 60px; --num: 32px; --d: 150ms; }
+@media (max-height: 760px) {
+  .lb-step { --h: 36px; --pic: 50px; }
+  .lb-step-1 { --h: 66px; --pic: 64px; }
+  .lb-step-2 { --h: 48px; }
+}
+.lb-figure {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 6px 10px;
+  text-align: center;
+  transition: transform 160ms ease-out;
+}
+.lb-glow {
+  position: absolute;
+  left: 50%;
+  top: -26px;
+  width: 170px;
+  height: 150px;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(255 204 102 / 0.3), rgb(255 204 102 / 0.08) 60%, transparent);
+}
+.lb-face {
+  position: relative;
+  display: block;
+}
+.lb-pic {
+  display: block;
+  width: var(--pic);
+  height: var(--pic);
+  padding: 4px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--podium) 50%, white), var(--podium) 45%, color-mix(in srgb, var(--podium) 58%, black));
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.4);
+}
+.lb-pic > span {
+  width: 100% !important;
+  height: 100% !important;
+  font-size: 26px !important;
+  box-shadow: 0 0 0 2px #15133a !important;
+}
+.lb-step.me .lb-pic {
+  outline: 2px solid var(--color-accent-2);
+  outline-offset: 3px;
+}
+.lb-you {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  translate: -50% 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  color: var(--color-ink);
+  background: var(--color-accent-2);
+  box-shadow: 0 0 0 2px #15133a;
+}
+.lb-crown {
+  position: absolute;
+  left: 50%;
+  top: -25px;
+  z-index: 1;
+  margin-left: -13px;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--color-gold);
+  text-shadow: -1px -1px 0 #fff3c4, 0 3px 0 #8a5a16, 0 4px 6px rgb(0 0 0 / 0.45);
+  transform: rotate(-10deg);
+}
+.lb-value { font-size: 21px; }
+.lb-step-1 .lb-value { font-size: 24px; color: #ffe2a3; }
+.lb-base {
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+}
+.lb-block {
+  position: relative;
+  height: var(--h);
+}
+/* üst yüz: arkası dar (perspektif), açık ton; ön yüz: madalya rengi, sol üst parlak, sağ kenar gölgede */
+.lb-top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--podium) 45%, white), color-mix(in srgb, var(--podium) 80%, white));
+}
+.lb-front {
+  position: absolute;
+  inset: 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--podium) 88%, white) 0%, var(--podium) 32%, color-mix(in srgb, var(--podium) 60%, black) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset -12px 0 0 rgb(0 0 0 / 0.13), inset 0 -5px 0 rgb(0 0 0 / 0.16);
+}
+.lb-num {
+  font-family: var(--font-title), system-ui, sans-serif;
+  font-size: var(--num);
+  line-height: 1;
+  color: color-mix(in srgb, var(--podium) 38%, black);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
+}
+.lb-step-1 .lb-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
+  transform: translateX(-130%);
+}
+.lb-step:hover .lb-front,
+.lb-step:focus-within .lb-front {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset -12px 0 0 rgb(0 0 0 / 0.13), inset 0 -5px 0 rgb(0 0 0 / 0.16), inset 0 0 0 2px rgb(255 255 255 / 0.55);
+}
+.lb-step.me .lb-front {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset -12px 0 0 rgb(0 0 0 / 0.13), inset 0 -5px 0 rgb(0 0 0 / 0.16), inset 0 0 0 2px var(--color-accent-2);
+}
+.lb-confetti {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.lb-confetti i {
+  position: absolute;
+  left: -3px;
+  top: -5px;
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+}
+.lb-confetti i:nth-child(3n) { width: 7px; height: 7px; border-radius: 999px; }
+
+/* sıra madalyonu: ilk üç dolu, parlak; sonrası sade rakam */
+.lb-medal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-title), system-ui, sans-serif;
+  line-height: 1;
+  color: var(--color-muted);
+  font-size: 16px;
+}
+.lb-medal.top {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--podium) 30%, black);
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75), transparent 38%), linear-gradient(145deg, color-mix(in srgb, var(--podium) 70%, white), var(--podium) 50%, color-mix(in srgb, var(--podium) 62%, black));
+  box-shadow: 0 0 0 2px rgb(14 13 34 / 0.7), 0 2px 4px rgb(0 0 0 / 0.35);
+}
+.lb-medal-sm.top { width: 26px; height: 26px; font-size: 14px; }
+@media (min-width: 640px) {
+  .lb-medal-md.top { width: 32px; height: 32px; font-size: 16px; }
+}
+.lb-medal-crown {
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  margin-left: -6px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--color-gold);
+  text-shadow: 0 1px 0 #6b4510;
+  transform: rotate(-12deg);
+}
+
+/* ilk üç satır: madalya renginde sol şerit ve hafif gradyan; "Sen" satırı belirgin halkalı */
+.sb-item.top {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--podium) 20%, transparent), color-mix(in srgb, var(--podium) 6%, transparent) 55%, transparent), rgb(34 31 74 / 0.55);
+  box-shadow: inset 4px 0 0 var(--podium), inset 0 0 0 1px color-mix(in srgb, var(--podium) 28%, transparent);
+}
+.sb-click.top:hover,
+.sb-click.top:focus-within {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--podium) 28%, transparent), color-mix(in srgb, var(--podium) 10%, transparent) 55%, transparent), rgb(52 48 110 / 0.7);
+  box-shadow: inset 4px 0 0 var(--podium), inset 0 0 0 1.5px color-mix(in srgb, var(--podium) 60%, transparent);
+}
+.sb-item.me,
+.sb-item.me.top,
+.sb-click.me:hover {
+  box-shadow: inset 4px 0 0 var(--podium, var(--color-accent-2)), inset 0 0 0 2px rgb(150 160 255 / 0.75), 0 4px 16px rgb(123 135 255 / 0.22);
+}
+.sb-item.me.top {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--podium) 22%, transparent), rgb(123 135 255 / 0.16) 60%), rgb(34 31 74 / 0.55);
+}
+
+/* boş kürsü */
+.lb-empty {
+  margin-top: 12px;
+  padding: 14px 12px 16px;
+  border-radius: 12px;
+  text-align: center;
+  background: radial-gradient(ellipse 70% 80% at 50% 30%, rgb(255 204 102 / 0.08), transparent 70%), rgb(14 13 34 / 0.35);
+  box-shadow: inset 0 0 0 2px rgb(55 51 122 / 0.7);
+}
+.lb-empty-art {
+  display: block;
+  width: 132px;
+  height: auto;
+  margin: 0 auto;
+}
+.lb-empty.small { padding: 10px 10px 12px; }
+.lb-empty.small .lb-empty-art { width: 96px; }
+.lb-empty-num {
+  font-family: var(--font-title), system-ui, sans-serif;
+  font-size: 15px;
+}
+.lb-empty-title {
+  margin-top: 8px;
+  font-family: var(--font-title), system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--color-cream);
+  text-wrap: balance;
+}
+.lb-empty.small .lb-empty-title { margin-top: 4px; font-size: 16px; }
+.lb-empty-text {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+.lb-empty-star { transform-box: fill-box; transform-origin: center; }
+
+/* Liderlik çipi (RankTag): parlak altın */
+.lb-lead-tag {
+  background: linear-gradient(145deg, #ffe7a8, #ffcc66 50%, #d9a441);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 1px 0 rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lb-block { animation: lb-rise 560ms cubic-bezier(0.2, 0.9, 0.25, 1.05) var(--d) backwards; }
+  .lb-figure { animation: lb-land 520ms cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--d) + 400ms) backwards; }
+  .lb-glow { animation: lb-fade 700ms ease-out 900ms backwards; }
+  .lb-crown { animation: lb-crown 620ms cubic-bezier(0.3, 1.5, 0.5, 1) 1050ms backwards; }
+  .lb-step-1 .lb-front::after { animation: lb-shine 900ms ease-in-out 980ms; }
+  .lb-confetti i { animation: lb-confetti 1500ms cubic-bezier(0.15, 0.7, 0.4, 1) backwards; }
+  .lb-step:hover .lb-figure,
+  .lb-step:focus-within .lb-figure { transform: translateY(-3px); }
+  :root .sb-row.lb-in,
+  li.lb-in { animation: lb-row 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .lb-bar-fill { transform-origin: left center; animation: lb-bar 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .sb-item.me::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px rgb(180 188 255 / 0.9), 0 0 18px rgb(123 135 255 / 0.6);
+    opacity: 0;
+    animation: lb-pulse 1300ms ease-in-out 500ms 2;
+  }
+  .lb-empty-star { animation: lb-twinkle 2600ms ease-in-out infinite; }
+}
+@keyframes lb-rise {
+  from { transform: translateY(100%); }
+}
+@keyframes lb-land {
+  0% { opacity: 0; transform: translateY(-28px) scale(0.92); }
+  60% { opacity: 1; }
+}
+@keyframes lb-fade {
+  from { opacity: 0; }
+}
+@keyframes lb-crown {
+  0% { opacity: 0; transform: translateY(-16px) rotate(-34deg) scale(0.7); }
+  100% { opacity: 1; transform: rotate(-10deg); }
+}
+@keyframes lb-shine {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(130%); }
+}
+@keyframes lb-confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+  12% { opacity: 1; }
+  55% { opacity: 1; transform: translate(calc(var(--x) * 0.85), var(--y)) rotate(calc(var(--r) * 0.6)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 46px)) rotate(var(--r)) scale(0.9); }
+}
+@keyframes lb-row {
+  from { opacity: 0; transform: translateX(-14px); }
+}
+@keyframes lb-bar {
+  from { transform: scaleX(0); }
+}
+@keyframes lb-pulse {
+  50% { opacity: 1; }
+}
+@keyframes lb-twinkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(20deg); }
+}
+
+/* Günlük sıralamanın gün seçicisi (1 Aralık 2026): ‹ tarih · Bugün/Dün ›; ortadaki tarih açılır liste (son 30 gün) */
+.day-pick {
+  min-height: 44px;
+  border: 2px solid var(--color-line);
+  border-radius: 8px;
+  background: rgb(14 13 34 / 0.5);
+}
+.day-step {
+  align-self: stretch;
+  min-width: 30px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-gold);
+}
+.day-step:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.06);
+}
+.day-step:disabled {
+  color: var(--color-muted);
+  opacity: 0.4;
+}
+.day-step:focus-visible,
+.day-pick select:focus-visible + * {
+  outline: 3px solid var(--color-gold);
+}
+@media (max-height: 500px) {
+  .day-pick {
+    min-height: 34px;
   }
 }

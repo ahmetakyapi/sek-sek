@@ -11,7 +11,7 @@
 import { BOSSES, makeBoss } from '@/game/boss'
 import { drawBoss } from '@/game/bossDraw'
 import { CITY, LAYER_H, LAYER_W, buildLayers, enemySpecies, type CityStyle, type Layers } from '@/game/art'
-import { drawEnemy, drawKeepsake, drawThing } from '@/game/enemyDraw'
+import { drawEnemy, drawKeepsake, drawPortal, drawThing } from '@/game/enemyDraw'
 import { INK, POSES, drawHero, type Look as HeroLook } from '@/game/heroDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
@@ -145,6 +145,11 @@ const ART: Record<string, Art> = {
   '!': { box: [32, 32], at: [8, 8], pad: 16, paint: (c, x, y, sc) => drawThing(c, 'charm', x, y, sc, 0) },
   '*': { box: [32, 32], at: [8, 8], pad: 16, paint: (c, x, y, sc) => drawThing(c, 'crystal', x, y, sc, 0, { active: true, ready: true, charge: 1 }) },
   T: { box: [32, 34], at: [8, 10], pad: 16, paint: (c, x, y, sc) => drawThing(c, 'nitro', x, y, sc, 0, { active: true, charge: 1 }) },
+  '4': { box: [32, 34], at: [8, 8], pad: 16, paint: (c, x, y, sc) => drawThing(c, 'feather', x, y, sc, 0, { active: true, charge: 1 }) },
+  '5': { box: [32, 30], at: [8, 10], pad: 14, paint: (c, x, y, sc) => drawThing(c, 'chest', x, y, sc, 0, { open: 0 }) },
+  '1': { box: [36, 40], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawPortal(c, 1, x, y, sc, 0.6) },
+  '2': { box: [36, 40], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawPortal(c, 2, x, y, sc, 0.6) },
+  '3': { box: [36, 40], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawPortal(c, 3, x, y, sc, 0.6) },
   S: { box: [28, 26], at: [8, 12], paint: (c, x, y, sc, city) => drawThing(c, 'spring', x, y, sc, 0, { squash: 0, accent: CITY[city].accent, crate: city === 'malatya' }) },
   F: { box: [24, 40], at: [4, 16], paint: (c, x, y, sc) => paintFlag(c, x, y, sc) },
   E: { box: [24, 44], at: [0, 16], paint: (c, x, y, sc) => paintExit(c, x, y, sc) },
@@ -227,7 +232,7 @@ export function paintSwatch(c: Ctx, sym: string, size: number, look: Look, city:
     // karonun sol üstü kutuda: çizim noktasından geri
     const tx = bw / 2 - art.at[0]
     const ty = bh - (art.pad ?? 6) - art.at[1]
-    const small = ['C', 'K', '$', '!', '*', 'T', 'f', 'u'].includes(sym)
+    const small = ['C', 'K', '$', '!', '*', 'T', 'f', 'u', '1', '2', '3', '4'].includes(sym)
     const dx = size / 2 - (tx + 8) * fit
     const dy = small ? size / 2 - (ty + 8) * fit : size * 0.95 - (ty + 16) * fit
     c.drawImage(cv, dx, dy, bw * fit, bh * fit)
@@ -978,6 +983,63 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
         c.fillRect(x + dx * u, y + 4 * u, u, 9 * u)
         c.fillRect(x + (dx - 1) * u, y + 5 * u, 3 * u, u)
       }
+      break
+    case '1':
+    case '2':
+    case '3': {
+      // ışınlanma kapısı: çiftin renginde halka, içinde rakam kadar nokta (renk körü)
+      const col = ch === '1' ? '#4fd6cc' : ch === '2' ? '#ff8a6a' : '#f6c651'
+      c.strokeStyle = col
+      c.lineWidth = 2 * u
+      c.beginPath()
+      c.ellipse(x + 8 * u, y + 8 * u, 5 * u, 6.5 * u, 0, 0, Math.PI * 2)
+      c.stroke()
+      const n = Number(ch)
+      for (let i = 0; i < n; i++) disc(c, x + (8 + (i - (n - 1) / 2) * 2.6) * u, y + 8 * u, 1 * u, look.cream)
+      break
+    }
+    case '4':
+      // uçuş tüyü: ak tüy, mavi uç, altın sap
+      c.fillStyle = look.cream
+      c.beginPath()
+      c.moveTo(x + 6 * u, y + 14 * u)
+      c.quadraticCurveTo(x + 3 * u, y + 5 * u, x + 11 * u, y + 2 * u)
+      c.quadraticCurveTo(x + 12 * u, y + 10 * u, x + 6 * u, y + 14 * u)
+      c.fill()
+      c.fillStyle = '#7cc4ee'
+      c.beginPath()
+      c.arc(x + 10 * u, y + 4 * u, 1.8 * u, 0, Math.PI * 2)
+      c.fill()
+      c.strokeStyle = look.gold
+      c.lineWidth = u
+      c.beginPath()
+      c.moveTo(x + 5 * u, y + 15 * u)
+      c.lineTo(x + 10.5 * u, y + 3 * u)
+      c.stroke()
+      break
+    case '5':
+      // hazine sandığı: ceviz gövde, kemerli kapak, altın kuşak ve kilit
+      c.fillStyle = '#a8683a'
+      c.fillRect(x + 1.5 * u, y + 8 * u, 13 * u, 7 * u)
+      c.fillStyle = '#b8763e'
+      c.beginPath()
+      c.moveTo(x + 1.5 * u, y + 8 * u)
+      c.quadraticCurveTo(x + 8 * u, y + 1.5 * u, x + 14.5 * u, y + 8 * u)
+      c.fill()
+      c.fillStyle = look.gold
+      c.fillRect(x + 3.5 * u, y + 5 * u, 1.6 * u, 10 * u)
+      c.fillRect(x + 11 * u, y + 5 * u, 1.6 * u, 10 * u)
+      c.fillRect(x + 6.8 * u, y + 7 * u, 2.4 * u, 3 * u)
+      break
+    case '6':
+      // gizli köprü taşı: kesik hatlı soluk taş (sandık açılınca katılaşır)
+      c.strokeStyle = 'rgba(242,230,200,0.85)'
+      c.lineWidth = u
+      c.setLineDash([2 * u, 1.5 * u])
+      c.strokeRect(x + 1.5 * u, y + 1.5 * u, 13 * u, 13 * u)
+      c.setLineDash([])
+      c.fillStyle = 'rgba(194,167,122,0.35)'
+      c.fillRect(x + 2 * u, y + 2 * u, 12 * u, 12 * u)
       break
     case ';':
       // şelale: yarı saydam turkuaz perde, aşağı akan beyaz şeritler ve aşağı oklar

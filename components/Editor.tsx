@@ -1,5 +1,6 @@
 'use client'
 
+import { useInGameNav } from '@/components/InGameNav'
 import Link from 'next/link'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import AuthForm from '@/components/AuthForm'
@@ -77,6 +78,9 @@ const TILES: TileDef[] = [
   { sym: 'S', name: 'Yay', desc: 'Üstüne basanı yedi karo kadar yukarı fırlatır.', key: '9', cat: 'nesne' },
   { sym: '*', name: 'Dash Halkası', desc: 'Değince dash’i yeniler: havada ikinci dash için.', key: '*', cat: 'nesne' },
   { sym: 'T', name: 'Nitro Tüpü', desc: 'Alınınca 3 saniye hızlı koşu, atlayış uzar; birkaç saniyede yeniden dolar.', key: 'S', cat: 'nesne' },
+  { sym: '4', name: 'Uçuş Tüyü', desc: 'Alınınca iki buçuk saniye uçuş: zıplamayı basılı tut, yavaşça yükselirsin; bırakınca süzülürsün. Beş saniyede yeniden dolar.', cat: 'nesne' },
+  { sym: '5', name: 'Hazine Sandığı', desc: 'Anahtarla açılır (anahtar harcanır); açılınca bütün gizli köprü taşları belirir. Haritada bir tane.', cat: 'nesne' },
+  { sym: '6', name: 'Gizli Köprü Taşı', desc: 'Sandık açılana dek soluk bir hayalet: içinden düşülür. Sandık açılınca katı taş olur.', cat: 'nesne' },
   { sym: '?', name: 'Tabela', desc: 'Önünde durana senin yazdığın sözü gösterir (en çok 8; yazısı Metinler kutusunda).', cat: 'nesne' },
   { sym: 'n', name: 'Şehir İnsanı', desc: 'Yanına gelene senin yazdığın sözü söyler (en çok 4; adı, sözü ve kılığı Metinler kutusunda).', cat: 'nesne' },
   { sym: 'p', name: 'Sandık', desc: 'İtilir, üstüne çıkılır; en çok iki, küçük kapalı alanda.', key: 'X', cat: 'nesne' },
@@ -87,6 +91,9 @@ const TILES: TileDef[] = [
   { sym: 'B', name: 'Balon', desc: 'Üstüne binince yükselir, inince yavaşça alçalır.', cat: 'hareketli' },
   { sym: '{', name: 'Ritim Bloğu (Önce)', desc: 'Saatle belirip kaybolur: 1,6 saniye var, 1,6 saniye yok. Kaybolmadan önce yanıp söner.', cat: 'hareketli' },
   { sym: '}', name: 'Ritim Bloğu (Sonra)', desc: 'Öbür takım: önce olan kaybolunca belirir. İkisini sırayla dizersen ritimle geçilen bir yol olur.', cat: 'hareketli' },
+  { sym: '1', name: 'Işınlanma Kapısı 1', desc: 'Turkuaz kapı: içine giren öbür turkuaz kapıya ışınlanır, hızı korunur. Aynı rakamdan tam iki kapı koy.', cat: 'hareketli' },
+  { sym: '2', name: 'Işınlanma Kapısı 2', desc: 'Mercan kapı: içine giren öbür mercan kapıya ışınlanır, hızı korunur. Aynı rakamdan tam iki kapı koy.', cat: 'hareketli' },
+  { sym: '3', name: 'Işınlanma Kapısı 3', desc: 'Altın kapı: içine giren öbür altın kapıya ışınlanır, hızı korunur. Aynı rakamdan tam iki kapı koy.', cat: 'hareketli' },
   { sym: 'O', name: 'Sema Halkası', desc: 'Merkezinin çevresinde dönen tepsi; yan yana iki halka ters yöne döner.', cat: 'hareketli' },
   { sym: 'L', name: 'Halat', desc: 'Havadayken değince tutunulur; yukarı aşağı tırmanılır.', key: 'Y', cat: 'hareketli' },
   { sym: 'R', name: 'Teleferik Halatı', desc: 'Altından zıplayınca asılınır, elle ilerlenir. Bittiği yerin altı zemin olsun.', key: 'J', cat: 'hareketli' },
@@ -125,7 +132,7 @@ const TOOLS: Array<{ id: Exclude<ToolId, 'stamp'>; name: string; glyph: string; 
 ]
 
 /** Sayısı sınırlı karolar dolgu ve dikdörtgende tek hücre boyanır */
-const LIMITED = new Set<string>([...SINGLES, 'C', 'p'])
+const LIMITED = new Set<string>([...SINGLES, 'C', 'p', '1', '2', '3'])
 const ZOOMS = [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32, 40]
 const SIZES = [1, 2, 3] as const
 const SPEED_NAMES: Record<number, string> = { 80: 'Yavaş', 100: 'Normal', 115: 'Hızlı', 130: 'Çok Hızlı' }
@@ -301,6 +308,8 @@ const inside = (r: Rect, at: Cell) => {
 function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const t = useT()
   const lang = useLang()
+  // oyunun içinde açıldıysa: bağlantılar yerine oyunun ekranları (InGameNav)
+  const nav = useInGameNav()
   const [map, setMap] = useState<string[]>(SAMPLE_MAP)
   const [city, setCity] = useState<CityKey>('istanbul')
   const [texts, setTexts] = useState<CustomTexts>(emptyTexts)
@@ -412,11 +421,11 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
     if (Array.isArray(prefs?.recent)) setRecent(prefs.recent.filter((x) => TILES.some((tl) => tl.sym === x)).slice(0, RECENT_MAX))
     if (!readStore<boolean>(GUIDE_KEY)) setGuide(true)
     const params = new URLSearchParams(window.location.search)
-    const yayin = Number(params.get('yayin'))
+    const yayin = nav ? (nav.start?.yayin ?? 0) : Number(params.get('yayin'))
     const saved = readStore<{ id?: number }>(PUBLISHED_KEY)?.id
     if (Number.isInteger(yayin) && yayin > 0) setTarget(yayin)
     else if (Number.isInteger(saved) && (saved ?? 0) > 0) setTarget(saved ?? null)
-    const kod = params.get('kod')
+    const kod = nav ? nav.start?.code : params.get('kod')
     if (kod) {
       const r = decodeMap(kod)
       if ('error' in r) setNotice(r.error)
@@ -1726,7 +1735,11 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         <button type="button" className="pixel-btn py-1.5 text-sm" onClick={runSolver} disabled={!!problem || solveState.s === 'running'}>
           {t('Bitirilebilir mi?')}
         </button>
-        {playHref ? (
+        {playHref && nav && code ? (
+          <button type="button" className="pixel-btn py-1.5 text-sm" title={t('Haritayı oyunun kendisinde, tam ekranda aç')} onClick={() => nav.play(code)}>
+            {t('Oyunda Aç')} ▶
+          </button>
+        ) : playHref ? (
           <Link href={playHref} className="pixel-btn py-1.5 text-sm" title={t('Haritayı oyunun kendisinde, tam ekranda aç')}>
             {t('Oyunda Aç')} ↗
           </Link>
@@ -1854,17 +1867,29 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                 <button type="button" className="pixel-btn primary px-3 py-1.5 text-sm" onClick={() => void copyPublished()}>
                   {pub.copied ? t('Kopyalandı ✓') : t('Bağlantıyı Kopyala')}
                 </button>
-                <Link href="/haritalar" className="text-[14px] text-cream underline underline-offset-4">
-                  {t('Topluluk Haritaları')} →
-                </Link>
+                {nav ? (
+                  <button type="button" className="text-[14px] text-cream underline underline-offset-4" onClick={nav.community}>
+                    {t('Topluluk Haritaları')} →
+                  </button>
+                ) : (
+                  <Link href="/haritalar" className="text-[14px] text-cream underline underline-offset-4">
+                    {t('Topluluk Haritaları')} →
+                  </Link>
+                )}
               </div>
             </div>
           ) : pub.s === 'dup' ? (
             <p className="text-[14px] text-gold">
               {t('Bu harita zaten yayında.')}{' '}
-              <Link href="/haritalar" className="text-cream underline underline-offset-4">
-                {t('Topluluk Haritaları')} →
-              </Link>
+              {nav ? (
+                <button type="button" className="text-cream underline underline-offset-4" onClick={nav.community}>
+                  {t('Topluluk Haritaları')} →
+                </button>
+              ) : (
+                <Link href="/haritalar" className="text-cream underline underline-offset-4">
+                  {t('Topluluk Haritaları')} →
+                </Link>
+              )}
             </p>
           ) : author === null ? (
             <div className="grid gap-2">
@@ -2399,9 +2424,15 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
     <div className="ed-shell flex h-dvh flex-col overflow-hidden text-cream">
       {/* üst çubuk: geri, amblem + başlık, harita araçları (dar ekranda yana kayar), dene ve oyna */}
       <header className="ed-top flex shrink-0 items-center gap-2 px-2 py-1.5">
-        <Link href="/" className="pixel-btn back-btn shrink-0 px-2.5 py-1 text-sm" aria-label={t('Oyuna Dön')}>
-          ← <span className="hidden wide:inline">{t('Oyuna Dön')}</span>
-        </Link>
+        {nav ? (
+          <button type="button" className="pixel-btn back-btn shrink-0 px-2.5 py-1 text-sm" aria-label={t('Oyuna Dön')} onClick={nav.back}>
+            ← <span className="hidden wide:inline">{t('Oyuna Dön')}</span>
+          </button>
+        ) : (
+          <Link href="/" className="pixel-btn back-btn shrink-0 px-2.5 py-1 text-sm" aria-label={t('Oyuna Dön')}>
+            ← <span className="hidden wide:inline">{t('Oyuna Dön')}</span>
+          </Link>
+        )}
         <span className="hidden shrink-0 items-center gap-2 sm:flex">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-emblem.png" width={30} height={30} alt="" className="drop-shadow-[0_2px_0_#0e0d22]" />

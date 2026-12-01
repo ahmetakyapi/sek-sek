@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS, bossLevel } from '../game/levels'
-import { AIR, AUNT, CHASE, EMPTY, FALLS, FROST_CYCLE, SINK, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
+import { AIR, AUNT, CHASE, EMPTY, FALLS, FLIGHT, FROST_CYCLE, SINK, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve } from '../scripts/solver'
 import { T, emptyInput, type Input } from '../game/types'
 
@@ -1047,5 +1047,171 @@ describe('yüzen ada (Bingöl)', () => {
     step(w, 0.3)
     step(w, 0.6, { right: true })
     expect(isl.under).toBe(0)
+  })
+})
+
+describe('ışınlanma kapısı (1 2 3)', () => {
+  const map = ['                    ', '                    ', ' P  1        1      ', '####################']
+  it('gövde ortası kapıya girince çiftine ışınlanır, hız korunur, çıkmadan geri ışınlanmaz', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    let warps = 0
+    let vx = 0
+    for (let i = 0; i < 120 && !warps; i++) {
+      w.step(1 / 120, { ...emptyInput(), right: true })
+      if (w.events.some((e) => e.type === 'portal')) {
+        warps++
+        vx = w.player.vx
+      }
+      w.events.length = 0
+    }
+    expect(warps).toBe(1)
+    expect(Math.floor((w.player.x + w.player.w / 2) / T)).toBe(13)
+    expect(vx).toBeGreaterThan(PHYS.run * 0.8)
+    expect(w.player.warpLock).toBe(w.portals[1].pair === 1 ? 1 : 0)
+    // varılan kapıda dururken (çıkmadan) yeniden ışınlanmaz: sonsuz döngü yok
+    step(w, 1)
+    expect(Math.floor((w.player.x + w.player.w / 2) / T)).toBe(13)
+    // sağa çıkıp sola dönen öbür kapıya ışınlanır
+    step(w, 0.4, { right: true })
+    expect(w.player.warpLock).toBe(-1)
+    step(w, 1.2, { left: true })
+    expect(w.player.x).toBeLessThan(5 * T)
+  })
+  it('çiftsiz kapı ışınlamaz; düşerken de hız korunur', () => {
+    const w = mk(['                    ', ' P  2               ', '####################'])
+    step(w, 0.3)
+    step(w, 0.8, { right: true })
+    expect(w.player.x).toBeGreaterThan(5 * T)
+    expect(w.portals[0].to).toBe(-1)
+    const fall = mk(['            ', '   3        ', '            ', '            ', '        3   ', ' P          ', '############'])
+    fall.player.x = 3 * T + 2
+    fall.player.y = 0
+    let vy = 0
+    for (let i = 0; i < 120; i++) {
+      fall.step(1 / 120, emptyInput())
+      if (fall.events.some((e) => e.type === 'portal')) vy = fall.player.vy
+      fall.events.length = 0
+    }
+    expect(vy).toBeGreaterThan(0)
+    expect(Math.floor((fall.player.x + fall.player.w / 2) / T)).toBe(8)
+  })
+  it("co-op'ta eş de ışınlanır; anlık görüntü kilidi taşır", () => {
+    const w = mk(map)
+    w.enableCoop()
+    step(w, 0.3)
+    for (let i = 0; i < 160; i++) {
+      w.step(1 / 120, emptyInput())
+      w.stepPartner(1 / 120, { ...emptyInput(), right: true })
+    }
+    expect(w.partner!.x).toBeGreaterThan(12 * T)
+    const s = snapshot(w)
+    expect(s.player.warpLock).toBe(-1)
+  })
+})
+
+describe('uçuş tüyü (4)', () => {
+  const map = [...Array.from({ length: 22 }, () => '                              '), ' P 4                          ', '##############################']
+  it('alınınca zıplama basılıyken yükselir, bırakınca süzülür, süresi biter ve tüy yeniden dolar', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    step(w, 0.5, { right: true })
+    expect(w.player.fly).toBeGreaterThan(0)
+    expect(w.feathers[0].active).toBe(false)
+    const y0 = w.player.y
+    step(w, 1.4, { jump: true }, true)
+    // yalnız zıplama ~50 px; uçuşla çok daha yükseğe
+    expect(y0 - w.player.y).toBeGreaterThan(100)
+    expect(w.player.vy).toBeCloseTo(-FLIGHT.rise, 0)
+    step(w, 0.3)
+    expect(w.player.vy).toBeLessThanOrEqual(FLIGHT.glide + 0.01)
+    expect(w.player.vy).toBeGreaterThan(0)
+    let warned = false
+    for (let i = 0; i < 120 && w.player.fly > 0; i++) {
+      w.step(1 / 120, emptyInput())
+      if (w.events.some((e) => e.type === 'flyWarn')) warned = true
+      w.events.length = 0
+    }
+    expect(warned).toBe(true)
+    expect(w.player.fly).toBe(0)
+    step(w, FLIGHT.recharge)
+    expect(w.feathers[0].active).toBe(true)
+  })
+  it('uçuşta dash çalışır; anlık görüntü uçuşu ve tüyü taşır', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    const s0 = snapshot(w)
+    step(w, 0.5, { right: true })
+    step(w, 0.3, { jump: true }, true)
+    w.step(1 / 120, { ...emptyInput(), right: true, dashPressed: true })
+    expect(w.player.dashTime).toBeGreaterThan(0)
+    restore(w, s0)
+    expect(w.player.fly).toBe(0)
+    expect(w.feathers[0].active).toBe(true)
+  })
+})
+
+describe('hazine sandığı (5) ve gizli köprü taşı (6)', () => {
+  const row = (s: string) => s.padEnd(30, ' ')
+  const map = (top: string) => [row(''), row(''), row(top), row('##########666##########').replace(/ /g, '#').slice(0, 23).padEnd(30, ' ')]
+  it('anahtarsız sandık açılmaz, köprü taşları boşluktur', () => {
+    const w = mk(map(' P   5            E'))
+    step(w, 0.3)
+    step(w, 1.2, { right: true })
+    expect(w.chestOpen).toBe(false)
+    expect(w.isSolid(10, 3)).toBe(false)
+  })
+  it('anahtarla dokununca açılır, anahtar harcanır, bütün 6 katılaşır ve yol açılır', () => {
+    const w = mk(map(' P K 5            E'))
+    step(w, 0.3)
+    let opened = false
+    for (let i = 0; i < 400 && !w.complete; i++) {
+      w.step(1 / 120, { ...emptyInput(), right: true })
+      if (w.events.some((e) => e.type === 'chest')) opened = true
+      w.events.length = 0
+    }
+    expect(opened).toBe(true)
+    expect(w.chestOpen).toBe(true)
+    expect(w.hasKey).toBe(false)
+    for (const x of [10, 11, 12]) expect(w.isSolid(x, 3)).toBe(true)
+    expect(w.complete).toBe(true)
+    // harcanan anahtar yerine dönmez, yeniden alınmaz
+    w.complete = false
+    w.player.x = w.keyBox!.x
+    w.player.y = w.keyBox!.y
+    w.step(1 / 120, emptyInput())
+    expect(w.hasKey).toBe(false)
+    // anlık görüntü sandığı taşır
+    const s = snapshot(w)
+    const fresh = mk(map(' P K 5            E'))
+    restore(fresh, s)
+    expect(fresh.chestOpen).toBe(true)
+  })
+  it('belirecek taş oyuncunun içindeyse oyuncu çıkana dek boş kalır', () => {
+    const w = mk([row(''), row(''), row(' P   56'), row('#####################')])
+    step(w, 0.3)
+    w.hasKey = true
+    w.player.x = 5 * T + 10
+    w.player.y = 2 * T + 2
+    w.step(1 / 120, emptyInput())
+    expect(w.chestOpen).toBe(true)
+    expect(w.isSolid(6, 2)).toBe(false)
+    w.player.x = 2 * T
+    w.step(1 / 120, emptyInput())
+    expect(w.isSolid(6, 2)).toBe(true)
+  })
+  it('anahtar kapıya önce dokunursa kapıda harcanır, sandık açılmaz (sandıksız haritada kapı eskisi gibi)', () => {
+    const w = mk([row('    D'), row('    D'), row(' PK D     5'), row('#####################')])
+    step(w, 0.3)
+    step(w, 1.5, { right: true })
+    expect(w.doorOpen).toBe(true)
+    expect(w.hasKey).toBe(false)
+    expect(w.chestOpen).toBe(false)
+    expect(w.player.x).toBeGreaterThan(10 * T)
+    const plain = mk([row('    D'), row('    D'), row(' PK D      '), row('#####################')])
+    step(plain, 0.3)
+    step(plain, 1.5, { right: true })
+    expect(plain.hasKey).toBe(true)
+    expect(plain.doorOpen).toBe(false)
   })
 })

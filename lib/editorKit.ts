@@ -1048,6 +1048,10 @@ export function mapNotes(map: string[]): MapNote[] {
   }
   const [q] = find('Q')
   if (q && !find('G').length) notes.push({ text: 'Boss var ama boss kapısı (G) yok: çıkışa boss’u yenmeden de gidilebilir.', x: q.x, y: q.y })
+  const [chest] = find('5')
+  const [bridge] = find('6')
+  if (bridge && !chest) notes.push({ text: 'Gizli köprü taşları var ama onları açacak hazine sandığı yok: taşlar hep boşluk kalır.', x: bridge.x, y: bridge.y })
+  if (chest && find('D').length) notes.push({ text: 'Haritada hem kilitli kapı hem hazine sandığı var: tek anahtar hangisine önce dokunulursa onu açar, öbürü kapalı kalır.', x: chest.x, y: chest.y })
   const [plate] = find('_')
   if (plate && !find('[').length && !find(']').length) notes.push({ text: 'Plaka var ama değiştireceği blok ([ ya da ]) yok.', x: plate.x, y: plate.y })
   // teleferik halatının iki ucunda bırakınca düz aşağı inilir: altı güvenli zemin olsun

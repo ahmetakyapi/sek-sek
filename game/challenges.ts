@@ -1,6 +1,7 @@
 import { LEVELS } from './levels'
 import { MASTER_COURSES } from './puzzles'
 import { RAGE_COURSES } from './rageCourses'
+import { ESCAPE_ROOMS } from './rooms'
 import type { LevelDef } from './types'
 
 /**
@@ -26,8 +27,8 @@ export interface Challenge {
   gold?: number
   /** elle çizilmiş harita (Öfke Parkurları, game/rageCourses.ts): varsa şehirden kesilmez, `level` yalnız görünüşü verir */
   map?: string[]
-  /** zorluk kademesi: yoksa kesit ya da Usta Parkuru; 'efsane' Efsane Parkurları (game/puzzles/efsane.ts) */
-  tier?: 'efsane'
+  /** zorluk kademesi: yoksa kesit ya da Usta Parkuru; 'efsane' Efsane Parkurları (game/puzzles/efsane.ts), 'kabus' Kâbus Parkurları (game/puzzles/kabus*.ts) */
+  tier?: 'efsane' | 'kabus'
 }
 
 export const CHALLENGES: Challenge[] = [
@@ -56,9 +57,9 @@ const STRIP = /[PEFC$!n?@&QGK]/g
 /** elle çizilmiş parkurda kalkanlar: hatıra, pul, nazar */
 const NO_ITEMS = /[C$!]/g
 
-/** Bütün mücadeleler: şehirden kesilenler ve Öfke Parkurları (kimlikle arama, skor ve hile önleme bunu kullanır) */
-export const ALL_CHALLENGES: Challenge[] = [...CHALLENGES, ...MASTER_COURSES, ...RAGE_COURSES]
-export { MASTER_COURSES, RAGE_COURSES }
+/** Bütün mücadeleler: şehirden kesilenler, Usta/Efsane/Kâbus, Öfke Parkurları ve Kaçış Odaları (kimlikle arama, skor ve hile önleme bunu kullanır) */
+export const ALL_CHALLENGES: Challenge[] = [...CHALLENGES, ...MASTER_COURSES, ...RAGE_COURSES, ...ESCAPE_ROOMS]
+export { ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES }
 
 /** altın süre: `gold` (fast-time) varsa o, yoksa çözücünün süresinden (kesit ve Usta Parkuru ×0,85; uzun Öfke Parkuru kendi süresi) */
 export const goldOf = (c: Challenge) => c.gold ?? Math.ceil(c.par * (c.map && !c.id.startsWith('usta-') && !c.tier ? 1 : 0.85))
@@ -66,11 +67,18 @@ export const goldOf = (c: Challenge) => c.gold ?? Math.ceil(c.par * (c.map && !c
 /** Efsane Parkurunu açmak için bitirilmesi gereken Usta Parkuru sayısı */
 export const LEGEND_UNLOCK = 3
 
-/** parkur açık mı: görünüş şehri bitmiş olmalı; Efsane Parkuru ayrıca en az LEGEND_UNLOCK Usta Parkuru ister (saf) */
+/** Kâbus Parkurunu açmak için bitirilmesi gereken Efsane Parkuru sayısı */
+export const NIGHTMARE_UNLOCK = 3
+
+/**
+ * parkur açık mı: görünüş şehri bitmiş olmalı; Efsane Parkuru ayrıca en az LEGEND_UNLOCK Usta Parkuru, Kâbus Parkuru en az
+ * NIGHTMARE_UNLOCK Efsane Parkuru ister (saf)
+ */
 export function courseOpen(c: Challenge, finished: Set<string>, best: Record<string, number | undefined>): boolean {
   if (!finished.has(c.level)) return false
-  if (c.tier !== 'efsane') return true
-  return MASTER_COURSES.filter((m) => !m.tier && best[m.id]).length >= LEGEND_UNLOCK
+  if (c.tier === 'efsane') return MASTER_COURSES.filter((m) => !m.tier && best[m.id]).length >= LEGEND_UNLOCK
+  if (c.tier === 'kabus') return MASTER_COURSES.filter((m) => m.tier === 'efsane' && best[m.id]).length >= NIGHTMARE_UNLOCK
+  return true
 }
 
 /** madalyalar (altın, gümüş, bronz; sn): gümüş altının 1,5 katı, bronz 2,2 katı */

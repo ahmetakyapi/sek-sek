@@ -18,7 +18,7 @@ describe('Usta ve Efsane Parkurları', () => {
       expect(all.includes('E'), c.id).toBe(true)
       // parkurda toplanan, konuşan ya da final işareti yok
       expect(/[C$!n?@&QG]/.test(all), c.id).toBe(false)
-      expect(c.id.startsWith(c.tier === 'efsane' ? 'efsane-' : 'usta-'), c.id).toBe(true)
+      expect(c.id.startsWith(c.tier ? `${c.tier}-` : 'usta-'), c.id).toBe(true)
       expect(c.par).toBeGreaterThan(5)
       expect(goldOf(c)).toBe(c.gold ?? Math.ceil(c.par * 0.85))
     }

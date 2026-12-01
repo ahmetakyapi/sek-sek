@@ -88,7 +88,7 @@ export default function TitleMenu(props: {
   onCity: (index: number) => void
   /** açılan en ileri şehrin sırası */
   unlocked: number
-  onScreen: (s: 'map' | 'notebook' | 'character' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about') => void
+  onScreen: (s: 'map' | 'notebook' | 'character' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about' | 'editor') => void
   onMusic: () => void
   langSwitch: React.ReactNode
 }) {
@@ -287,7 +287,7 @@ export default function TitleMenu(props: {
                 onClick={() => props.onScreen('modes')}
             />
               <Tile icon="trophy" label={t('Skorlar')} sub={t('Sıralaman ve rekorlar')} onClick={() => props.onScreen('scores')} />
-              <Tile icon="pencil" label={t('Harita Yap')} sub={t('Kendi bölümünü çiz')} onClick={() => (window.location.href = '/duzenle')} />
+              <Tile icon="pencil" label={t('Harita Yap')} sub={t('Kendi bölümünü çiz')} onClick={() => props.onScreen('editor')} />
             </div>
             <Group label={t('Senin')} />
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">
