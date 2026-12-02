@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS, bossLevel } from '../game/levels'
-import { AIR, AUNT, CHASE, EMPTY, FALLS, FLIGHT, FROST_CYCLE, SINK, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
+import { AIR, AUNT, BELT, CHASE, EMPTY, FALLS, FLIGHT, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve } from '../scripts/solver'
+import { mirrorLevel } from '../game/mirror'
 import { T, emptyInput, type Input } from '../game/types'
 
 /** İkinci defterin mekanikleri: halat (L), teleferik halatı (R), derin su (W). */
@@ -1148,6 +1149,149 @@ describe('uçuş tüyü (4)', () => {
     restore(w, s0)
     expect(w.player.fly).toBe(0)
     expect(w.feathers[0].active).toBe(true)
+  })
+})
+
+describe('yürüyen bant (7 8)', () => {
+  const map = (belt: string) => ['                              ', '                              ', ' P                            ', belt.padEnd(30, '#')]
+  it('üstünde durana bandın yönünde taşır; banda karşı yavaş, bantla hızlı yürünür', () => {
+    const r = mk(map('7777777777777777777777'))
+    step(r, 0.4)
+    const x0 = r.player.x
+    step(r, 1)
+    expect(r.player.x - x0).toBeCloseTo(BELT.speed, -1)
+    const l = mk(map('8888888888888888888888'))
+    step(l, 0.2)
+    step(l, 0.6, { right: true })
+    const a = l.player.x
+    step(l, 1, { right: true })
+    expect(l.player.x - a).toBeCloseTo(PHYS.run - BELT.speed, -1)
+    // bant karosu taş gibi katıdır: üstünde durulur
+    expect(l.player.grounded).toBe(true)
+  })
+  it('banttan zıplayan bandın hızını yanına alır; havada bant etkisizdir', () => {
+    const w = mk(map('7777777777777777777777'))
+    step(w, 0.4)
+    expect(w.player.belt).toBe(1)
+    step(w, 1 / 120, { jump: true }, true)
+    expect(w.player.vx).toBeCloseTo(BELT.speed * BELT.carry, 0)
+    expect(w.player.belt).toBe(0)
+  })
+  it('aynalı haritada bandın yönü de döner', () => {
+    const level = mirrorLevel({ ...LEVELS[0], map: map('7777777777777777777777'), wind: 0 })
+    expect(level.map[3]).toContain('8')
+    expect(level.map[3]).not.toContain('7')
+  })
+})
+
+describe('kanat halkası (9)', () => {
+  const map = [
+    '                    ',
+    '                    ',
+    '                    ',
+    '                E   ',
+    '            ########',
+    '            ########',
+    '          9 ########',
+    '            ########',
+    ' P          ########',
+    '####################',
+  ]
+  it('içinden geçene havada bir zıplama verir; harcanır, yere inince söner, halka yeniden dolar', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    // halkanın altına yürü, zıpla: halkadan geçince hak gelir
+    while (w.player.x + w.player.w / 2 < 10 * T + 8) w.step(1 / 120, { ...emptyInput(), right: true })
+    let got = false
+    for (let i = 0; i < 60 && !got; i++) {
+      w.step(1 / 120, { ...emptyInput(), jump: true, jumpPressed: i === 0 })
+      got = w.player.wing
+    }
+    expect(got).toBe(true)
+    expect(w.wings[0].active).toBe(false)
+    // havada zıpla: dikey hız zıplama hızına çıkar, hak harcanır
+    step(w, 0.05)
+    w.step(1 / 120, { ...emptyInput(), jump: true, jumpPressed: true })
+    expect(w.events.some((e) => e.type === 'wingJump')).toBe(true)
+    expect(w.player.wing).toBe(false)
+    expect(w.player.vy).toBeLessThan(-PHYS.jumpV * 0.9)
+    step(w, WING.recharge)
+    expect(w.wings[0].active).toBe(true)
+  })
+  it('hak yerde söner; anlık görüntü hakkı ve halkayı taşır', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    const s0 = snapshot(w)
+    while (w.player.x + w.player.w / 2 < 10 * T + 8) w.step(1 / 120, { ...emptyInput(), right: true })
+    step(w, 0.2, { jump: true }, true)
+    expect(w.player.wing).toBe(true)
+    const s1 = snapshot(w)
+    step(w, 1)
+    expect(w.player.grounded).toBe(true)
+    expect(w.player.wing).toBe(false)
+    restore(w, s1)
+    expect(w.player.wing).toBe(true)
+    expect(w.wings[0].active).toBe(false)
+    restore(w, s0)
+    expect(w.wings[0].active).toBe(true)
+  })
+  it('çözücü halkayla beş karoluk duvarı aşar, halkasız aşamaz (yalnız yürü + zıpla)', () => {
+    const lv = (m: string[]) => ({ ...LEVELS[0], map: m, wind: 0 })
+    expect(solve(lv(map), { moves: 'basic', exitOnly: true, budget: 4000 }).won).toBe(true)
+    expect(solve(lv(map.map((r) => r.replace('9', ' '))), { moves: 'basic', exitOnly: true, budget: 4000 }).won).toBe(false)
+  })
+})
+
+describe('evren kapısı (0) ve evren taşları ( )', () => {
+  // gölge taşından köprü: Gün Evreni'nde çukurun üstü boş, kapıdan geçince köprü belirir; güneş taşı duvarı kaybolur
+  const map = [
+    '                 (            ',
+    '                 (            ',
+    '                 (            ',
+    '                 (            ',
+    ' P   0           (        E   ',
+    '#########)))))))######(########',
+  ].map((r) => r.slice(0, 30))
+  it('kapıdan geçince evren döner, taşlar yer değiştirir; kapıdan çıkmadan yeniden dönmez', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    expect(w.realm).toBe(0)
+    expect(w.isSolid(9, 5)).toBe(false)
+    expect(w.isSolid(17, 4)).toBe(true)
+    while (w.player.x + w.player.w / 2 < 5 * T + 8) w.step(1 / 120, { ...emptyInput(), right: true })
+    expect(w.realm).toBe(1)
+    expect(w.isSolid(9, 5)).toBe(true)
+    expect(w.isSolid(17, 4)).toBe(false)
+    // kapının içinde ileri geri: yeniden dönmez
+    step(w, 0.05, { left: true })
+    expect(w.realm).toBe(1)
+  })
+  it('içine taş gelecekse evren dönmez; ölünce bayraktaki evrende doğulur; anlık görüntü evreni taşır', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    const s0 = snapshot(w)
+    while (w.player.x + w.player.w / 2 < 5 * T + 8) w.step(1 / 120, { ...emptyInput(), right: true })
+    expect(w.realm).toBe(1)
+    restore(w, s0)
+    expect(w.realm).toBe(0)
+    w.realm = 1
+    w.kill()
+    step(w, 1)
+    expect(w.realm).toBe(0)
+    // oyuncunun gövdesi bir gölge taşının içindeyken kapı çevirmez
+    const blocked = mk(['                    ', ' P  0)              ', '####################'])
+    step(blocked, 0.2)
+    // gövde ortası kapıda, sağ kenarı gölge taşının karesinde: dönerse taşın içinde kalırdı
+    blocked.player.x = 4 * T + 13 - blocked.player.w / 2
+    const r0 = blocked.realm
+    blocked.step(1 / 120, emptyInput())
+    expect(blocked.events.some((e) => e.type === 'realm' && e.blocked)).toBe(true)
+    expect(blocked.realm).toBe(r0)
+  })
+  it('çözücü iki evreni kullanarak çıkışa varır, kapısız varamaz', () => {
+    const lv = (m: string[]) => ({ ...LEVELS[0], map: m, wind: 0 })
+    expect(solve(lv(map), { moves: 'basic', exitOnly: true, budget: 6000 }).won).toBe(true)
+    expect(solve(lv(map.map((r) => r.replace('0', ' '))), { moves: 'basic', exitOnly: true, budget: 6000 }).won).toBe(false)
   })
 })
 

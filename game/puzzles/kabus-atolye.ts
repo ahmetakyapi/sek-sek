@@ -1,0 +1,90 @@
+import type { Challenge } from '../challenges'
+
+/** Kâbus Parkurları, atölye (`tier: 'kabus'`): yürüyen bant (7 sağa, 8 sola taşır); ayrıntı game/puzzles/index.ts */
+export const NIGHTMARE_WORKSHOP: Challenge[] = [
+  // Koza Han İpek Atölyesi (yürüyen bant + çatlak taş + diken + ritim taşı + tokmak + dash). Fikir: ipek tezgâhlarının bantlarında koza gibi taşınmak.
+  // Çözgü salonu: dibi taş bantta taşınmayı öğren, bantla dikenli çukur, banda karşı kısa atlayış, tokmaktan sonra çatlak köprü, bantla üç karo.
+  // Dokuma tezgâhı: dikenin üstünde yükseltilmiş bantlar, ritim taşları, tokmaklı tezgâh (tokmağın solunda bekle), banda karşı iki karo,
+  // bantla zıpla + dash. Koza kazanları: bant seni presin (tokmak) altına taşır, tokmaklı çatlak köprü, ikinci tokmağın ardında sola taşıyan
+  // bant taşa geri iter (güvenli), banda karşı atlayış, bantla zıpla + dash. Han avlusu: yüksek banttan ritim taşlarına, tokmaklı çatlak taş,
+  // bantla zıpla + dash. Banda inilen her yerde taşıdığı uca en az 4 karo (ya da ucu taş); yürüyen ve uçan düşmanlar yolda
+  {
+    id: 'kabus-bursa-ipek',
+    level: 'bursa',
+    name: 'Koza Han İpek Atölyesi',
+    tier: 'kabus',
+    from: 0,
+    to: 0,
+    par: 37.7,
+    gold: 35,
+    map: [
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                            Y                                                                                                                  Y                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                     Y                                                                                                    Y        Y                                                                               Y                      ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                   f                                                                                      ',
+      '                                                                                                 f                                                                                                                                                        ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                                                                                                                                                          ',
+      '                                                                                                                      e    F                                                                                                                              ',
+      '                                                                      77777777   {{  }}  #####88888  ##777777     ############                                                          7777777777   {{  }}  XXXX7777777                                  ',
+      '  P                                                             F                        #####       ##           ############                                                     F    ##########                                        e           E   ',
+      '#########777777777777   ##888888  ######XXXXXX777777777777   ########                    #####       ##           ############777777777777##XXXXXX#####888888  ##77777777     ####################                           #############################',
+      '#####################^^^########^^######^^^^^^############^^^########^^^^^^^^^^^^^^^^^^^^#####^^^^^^^##^^^^^^^^^^^##########################^^^^^^###########^^##########^^^^^####################^^^^^^^^^^^^^^^^^^^^^^^^^^^#############################',
+      '##########################################################################################################################################################################################################################################################',
+      '##########################################################################################################################################################################################################################################################',
+    ],
+  },
+  // Demir Çelik Fırınları (yürüyen bant + tokmak + ok tuzağı + dash + duvar sekmesi + çatlak taş). Fikir: haddehanenin bantlarında presle ok arasında.
+  // Hadde bandı: bant presin altına taşır, bantla dikenli çukur; cüruf duvarı (duvar sekmesi), ok koridoru: bant seni karşıdan gelen oklara taşır,
+  // okları ve çukuru atla, ok kulesinin üstünden beş karoluk duvara sek. Pres hattı: iki tokmak (biri çatlak köprünün üstünde), banda karşı
+  // atlayış, duvar, beş karoluk aralık zıpla + dash. Çelikhane bacası: duvar, sola taşıyan bant duvara geri iter, banda karşı atlayışla sütuna,
+  // bantla zıpla + dash okların arasından, ok kulesinin üstünden duvara sek. Döküm köprüsü: çatlak taş, karşıdan ok gelirken bant ve pres,
+  // sütuna zıpla, banda karşı, duvar. Son döküm: zıpla + dash, tokmaklı bant, çatlak taş. Ok hattında bayrak yok; ok kulesi hep
+  // karşıda (yanına inilmez, üstünden aşılır); bekleme yerleri tokmak taşının yanı ve sola taşıyan bandın duvar dibi
+  {
+    id: 'kabus-karabuk-celik',
+    level: 'karabuk',
+    name: 'Demir Çelik Fırınları',
+    tier: 'kabus',
+    from: 0,
+    to: 0,
+    par: 41,
+    gold: 39,
+    map: [
+      '                                                                                                                                                                                                                           Y                                                      ',
+      '                                                                                                                                                                                         Y                                                                                        ',
+      '                                                                                                                                                                                                                                                                                  ',
+      '                                                                                                                                                                                                                                                                                  ',
+      '                                                                                                                                                                                                                                                                                  ',
+      '                                                                                                                                                                                                                                                                                  ',
+      '                                                                                                                                                                                                                                                                                  ',
+      '                                                                                                                                                                                                            F                                                                     ',
+      '                Y                                                         Y           Y                                                                                                                    ###                                                                    ',
+      '                                                                                                                                                                   F                                       ###                                                                    ',
+      '                                                                                                                                                  f               ###                                      ###     77777777##777777                                               ',
+      '                                                                                                                                                                  ###                            ##        ###             ##         XXX                                         ',
+      '                                                                                                                                                                  ###                            <#        ###             ##                         e                      E    ',
+      '                                                                                                                                          ####                    ###   XXXX   7777777777##7777  ##888888#####             ##              #######################################',
+      '                                                             F                                f                                           ####                 <  ###                    ##      ##      #####             ##              #######################################',
+      '                                                            ###                                                                 ###888888 ####77777777     ##########                    ##      ##      #####             ##              #######################################',
+      '                                  ###                       ###                                      ###     ####               ###       ####             ##########                    ##      ##      #####             ##              #######################################',
+      '                                  ###                       ###                                      ###     ####               ###       ####             ##########                    ##      ##      #####             ##              #######################################',
+      '                                  ###                       ###                                      ###     ####               ###       ####             ##########                    ##      ##      #####             ##              #######################################',
+      '  P                               ###                    <  ###                          ##          ###     ####     F     e   ###       ####             ##########                    ##      ##      #####             ##              #######################################',
+      '########77777777##77777777   ########7777777777   7777777######77777777777##77777777XXXXX##888888  #####     ######################       ####             ##########                    ##      ##      #####             ##              #######################################',
+      '##########################^^^##################^^^##################################^^^^^########^^#####^^^^^######################^^^^^^^####^^^^^^^^^^^^^##########^^^^^^^^^^^^^^^^^^^^##^^^^^^##^^^^^^#####^^^^^^^^^^^^^##^^^^^^^^^^^^^^#######################################',
+      '##################################################################################################################################################################################################################################################################################',
+      '##################################################################################################################################################################################################################################################################################',
+    ],
+  },
+]

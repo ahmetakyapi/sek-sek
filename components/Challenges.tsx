@@ -8,7 +8,7 @@ import { useTilt } from '@/components/useTilt'
 import { medalFor } from '@/components/medal'
 import { Board } from '@/components/ScoreBoard'
 import { MedalBadge, Overlay, SectionTitle, displayName, ic } from '@/components/ui'
-import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, LEGEND_UNLOCK, MASTER_COURSES, NIGHTMARE_UNLOCK, RAGE_COURSES, challengeLevel, courseOpen, type Challenge } from '@/game/challenges'
+import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, LEGEND_UNLOCK, MASTER_COURSES, NIGHTMARE_UNLOCK, RAGE_COURSES, challengeLevel, courseOpen, courseScore, courseStars, type Challenge } from '@/game/challenges'
 import { LEVELS } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
@@ -20,7 +20,7 @@ import { formatGap, formatSec, formatTime } from '@/lib/storage'
  * beklediğin, kilit ilerlemesi ya da madalya özeti). Liste solda, seçilenin kartı ve sıralaması sağda (telefonda altta).
  */
 /** Mücadeleler listesinin kademe sekmesi */
-type Tab = 'kesit' | 'usta' | 'efsane' | 'kabus'
+type Tab = 'kesit' | 'usta' | 'efsane' | 'kabus' | 'evren'
 
 /** kademelerin görünüşü (1 Aralık 2026): renk, simge, zorluk çentiği (1-4) ve kısa tanım */
 const TIERS: Record<Tab, { name: string; one: string; icon: string; color: string; pips: number; note: string }> = {
@@ -28,11 +28,27 @@ const TIERS: Record<Tab, { name: string; one: string; icon: string; color: strin
   usta: { name: 'Usta', one: 'Usta', icon: '◆', color: 'var(--color-gold)', pips: 2, note: 'Zamanlama ve bulmaca: kısa ama kafa yoran' },
   efsane: { name: 'Efsane', one: 'Efsane', icon: '✦', color: 'var(--color-coral)', pips: 3, note: 'Uzun, iki üç mekanik birden' },
   kabus: { name: 'Kâbus', one: 'Kâbus', icon: '✹', color: 'var(--color-nightmare)', pips: 4, note: 'En üst kademe: dinlenme yok, düşman ve ok tuzağı da yolda' },
+  evren: { name: 'Evren', one: 'Evren', icon: '◐', color: 'var(--color-realm)', pips: 3, note: 'İki dünya, tek yol: Evren Kapısı Gün ile Gölge’yi değiştirir' },
 }
 const kindOf = (c: Challenge): Tab => (c.tier ?? (c.map ? 'usta' : 'kesit'))
 
 /** kademe kilidi: kaç parkur gerekir, hangi kademeden (Efsane için Usta, Kâbus için Efsane) */
-const NEED: Partial<Record<Tab, { from: Tab; n: number }>> = { efsane: { from: 'usta', n: LEGEND_UNLOCK }, kabus: { from: 'efsane', n: NIGHTMARE_UNLOCK } }
+const NEED: Partial<Record<Tab, { from: Tab; n: number }>> = { efsane: { from: 'usta', n: LEGEND_UNLOCK }, kabus: { from: 'efsane', n: NIGHTMARE_UNLOCK }, evren: { from: 'usta', n: LEGEND_UNLOCK } }
+
+/** kademe içi zorluk derecesinin adı */
+const STAR_NAME = ['', 'Isınma', 'Zor', 'Acımasız'] as const
+
+/** kademe içi zorluk: ★ Isınma, ★★ Zor, ★★★ Acımasız (adı ipucunda ve ekran okuyucuda) */
+function Stars({ n }: { n: 0 | 1 | 2 | 3 }) {
+  const t = useT()
+  if (!n) return null
+  return (
+    <span className="ml-1.5 text-[11px] tracking-[1px] text-[var(--tone)]" title={t(STAR_NAME[n])} aria-label={t(STAR_NAME[n])}>
+      {'★'.repeat(n)}
+      <span className="text-cream/25">{'★'.repeat(3 - n)}</span>
+    </span>
+  )
+}
 
 /** zorluk çentikleri: dört çentikten kademenin kadarı dolu */
 function Pips({ n, color, on }: { n: number; color: string; /** dolu sekmede: boş çentik koyu */ on?: boolean }) {
@@ -53,10 +69,12 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
   const rage = rageList || rooms
   const list = rooms ? ESCAPE_ROOMS : rageList ? RAGE_COURSES : [...CHALLENGES, ...MASTER_COURSES]
   const isOpen = (c: Challenge) => courseOpen(c, finished, best)
-  const tabs = rage ? [] : (['kesit', 'usta', 'efsane', 'kabus'] as const).filter((k) => list.some((c) => kindOf(c) === k))
+  // Evren, Efsane gibi üç Usta Parkuru ister: zorluk sırasında Efsane ile Kâbus'un arasındadır
+  const tabs = rage ? [] : (['kesit', 'usta', 'efsane', 'evren', 'kabus'] as const).filter((k) => list.some((c) => kindOf(c) === k))
   const [pick, setPick] = useState(() => list.find(isOpen) ?? list[0])
   const [tab, setTab] = useState<Tab>(() => kindOf(pick))
-  const shown = rage ? list : list.filter((c) => kindOf(c) === tab)
+  // elle çizilmiş kademelerde liste kolaydan zora (courseScore): oyuncu önce öğreten parkura varır
+  const shown = rage ? list : tab === 'kesit' ? list.filter((c) => kindOf(c) === tab) : list.filter((c) => kindOf(c) === tab).sort((a, b) => courseScore(a) - courseScore(b) || a.id.localeCompare(b.id))
   const done = list.filter((c) => best[c.id]).length
   const tone = rooms ? 'var(--color-teal)' : rage ? 'var(--color-coral)' : TIERS[tab].color
   // her mücadelenin lideri ve oyuncunun sırası: satırda, tıklamadan
@@ -94,7 +112,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
                 </span>
               </span>
             </h2>
-            <p className={`mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden ${rage ? '[@media(max-height:700px)]:hidden' : '[@media(max-height:820px)]:hidden'}`}>{rooms ? t('Önce düşün, sonra koş: anahtarı bul, sandığı aç, ışınlanma kapılarını çöz.') : rage ? t('Elle çizilmiş uzun ve acımasız parkurlar. Görünüşünü veren şehri bitirince açılır.') : t('Kesitten Kâbus’a dört kademe: her biri bir öncekini ister.')}</p>
+            <p className={`mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden ${rage ? '[@media(max-height:700px)]:hidden' : '[@media(max-height:820px)]:hidden'}`}>{rooms ? t('Önce düşün, sonra koş: anahtarı bul, sandığı aç, ışınlanma kapılarını çöz.') : rage ? t('Elle çizilmiş uzun ve acımasız parkurlar. Görünüşünü veren şehri bitirince açılır.') : t('Kesitten Kâbus’a dört kademe, bir de iki dünyalı Evren: her biri bir öncekini ister.')}</p>
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
             {ic(t('← Geri'))}
@@ -188,7 +206,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
               return [
                 <li key={c.id}>
                   <button
-                    className={`mode-tile course-tile grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 py-1.5 pr-2.5 pl-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${open ? '' : 'locked'} ${on ? 'on' : ''} ${k === 'efsane' || k === 'kabus' ? 'glow' : ''}`}
+                    className={`mode-tile course-tile grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 py-1.5 pr-2.5 pl-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${open ? '' : 'locked'} ${on ? 'on' : ''} ${k === 'efsane' || k === 'kabus' || k === 'evren' ? 'glow' : ''}`}
                     style={{ ['--tone' as string]: rage ? tone : TIERS[k].color }}
                     aria-pressed={on}
                     onClick={() => setPick(c)}
@@ -205,7 +223,10 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
                         {open && <RankTag rank={ranks[c.id]} className="shrink-0" />}
                       </span>
                       <span className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-[12px] text-muted">{open ? `${lv.name} · ${rooms ? t('Kaçış Odası') : rage ? t('Öfke Parkuru') : k === 'kesit' ? t(lv.difficulty) : t(TIERS[k].one)}` : lockText(c, lv.name)}</span>
+                        <span className="min-w-0 truncate text-[12px] text-muted">
+                          {open ? `${lv.name} · ${rooms ? t('Kaçış Odası') : rage ? t('Öfke Parkuru') : k === 'kesit' ? t(lv.difficulty) : t(TIERS[k].one)}` : lockText(c, lv.name)}
+                          {!rage && k !== 'kesit' && <Stars n={courseStars(c, list)} />}
+                        </span>
                         {open && (
                           <span className="flex shrink-0 items-center gap-1.5 font-display text-[14px] leading-none tabular-nums text-cream">
                             {medal && <MedalBadge medal={medal} />}
@@ -220,7 +241,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
             })}
           </ol>
           <div className="flex min-h-0 flex-col">
-            <ChallengeCard c={pick} open={isOpen(pick)} cityDone={finished.has(pick.level)} best={best[pick.id]} tone={rage ? tone : TIERS[kindOf(pick)].color} badge={rooms ? `⌂ ${t('Kaçış Odası')}` : rage ? null : `${TIERS[kindOf(pick)].icon} ${t(TIERS[kindOf(pick)].one)}`} onStart={() => onStart(pick)} />
+            <ChallengeCard c={pick} open={isOpen(pick)} cityDone={finished.has(pick.level)} best={best[pick.id]} tone={rage ? tone : TIERS[kindOf(pick)].color} badge={rooms ? `⌂ ${t('Kaçış Odası')}` : rage ? null : `${TIERS[kindOf(pick)].icon} ${t(TIERS[kindOf(pick)].one)}${courseStars(pick, list) ? ` · ${t(STAR_NAME[courseStars(pick, list)])}` : ''}`} onStart={() => onStart(pick)} />
             {/* sıralama sağ sütunun kalanını doldurur; içeriği paneli uzatmaz (kendi alanında kayar) */}
             <div className="mt-3 flex min-h-[150px] flex-1 flex-col max-sm:hidden short:hidden [@media(max-height:700px)]:min-h-[90px]">
               <SectionTitle title={t('Sıralama')} note={t(pick.name)} tone={tone} />
@@ -258,7 +279,10 @@ function ChallengeCard({ c, open, cityDone, best, tone, badge, onStart }: { c: C
     [t('Zamanlı'), n(/[{}YMN]/g)],
   ]
   // bulmaca odası ya da yeni mekanikli parkur: düşman ve ok yerine kapı, tüy, anahtar sayılır
-  if (/[1-6K]/.test(all))
+  // evrenli parkurda evren kapısı ve evren taşı; bantlı ya da halkalı parkurda bant ve kanat halkası
+  if (/0/.test(all)) facts.splice(3, 2, [t('Evren Kapısı'), n(/0/g)], [t('Evren Taşı'), n(/[()]/g)])
+  else if (/[789]/.test(all)) facts.splice(3, 2, [t('Bant'), n(/[78]/g)], [t('Kanat Halkası'), n(/9/g)])
+  else if (/[1-6K]/.test(all))
     facts.splice(3, 2, [t('Işınlanma'), n(/[123]/g) / 2], [n(/4/g) ? t('Tüy') : t('Anahtar'), n(/4/g) || n(/K/g)])
   return (
     <section className="mode-card p-3 short:p-2" style={{ ['--tone' as string]: tone }}>

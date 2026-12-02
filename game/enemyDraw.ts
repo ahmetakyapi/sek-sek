@@ -3246,6 +3246,122 @@ export function drawBridgeStone(c: CanvasRenderingContext2D, x: number, y: numbe
   }
 }
 
+/** evren renkleri: Gün (güneş taşı, altın kum taşı) ve Gölge (gölge taşı, mor-lacivert); [dolgu, gölge, ışık] */
+export const REALM_COLORS: Record<0 | 1, [string, string, string]> = { 0: ['#e6b45c', '#9a6a2c', '#fff0c0'], 1: ['#7a62c4', '#3e2c78', '#cdbfff'] }
+
+/**
+ * Evren taşı: kendi evreninde katı, boyalı taş (güneşte ışınlı daire, gölgede hilal kazıması); öbür evrende kesik hatlı soluk
+ * hayalet (içinden geçilir). (x, y) karonun sol üst köşesi (ekran pikseli); k (0..1) geçişte yumuşak belirme.
+ * Renk körü için biçim ikinci işarettir: güneş yuvarlak, gölge hilal.
+ */
+export function drawRealmStone(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, realm: 0 | 1, k: number): void {
+  const [fill, dark, light] = REALM_COLORS[realm]
+  begin(c, x, y, sc)
+  try {
+    if (k < 1) {
+      c.globalAlpha = (0.3 + Math.sin(t * 2 + x * 0.013) * 0.06) * (1 - k)
+      c.setLineDash([1.6, 1.4])
+      c.strokeStyle = light
+      c.lineWidth = 0.7
+      c.strokeRect(1, 1, 14, 14)
+      c.setLineDash([])
+    }
+    if (k > 0) {
+      c.globalAlpha = k
+      poly(c, [0.4, 0.6, 15.6, 0.6, 15.6, 15.4, 0.4, 15.4], fill, dark)
+      poly(c, [0.6, 0.8, 15.4, 0.8, 15.4, 2.8, 0.6, 2.8], light)
+      dab(c, 4, 5.4, 2.2, 0.8, 'rgba(255,255,255,0.28)')
+      if (realm === 0) {
+        c.beginPath()
+        c.arc(8, 9, 2.6, 0, TAU)
+        c.strokeStyle = dark
+        c.lineWidth = 0.7
+        c.stroke()
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU
+          line(c, [8 + Math.cos(a) * 3.8, 9 + Math.sin(a) * 3.8, 8 + Math.cos(a) * 5, 9 + Math.sin(a) * 5], 0.5, dark, false)
+        }
+      } else {
+        c.beginPath()
+        c.arc(8, 9, 3.6, Math.PI * 0.35, Math.PI * 1.65)
+        c.arc(9.6, 9, 2.8, Math.PI * 1.55, Math.PI * 0.45, true)
+        c.fillStyle = dark
+        c.fill()
+      }
+    }
+    c.globalAlpha = 1
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Evren Kapısı: dikey oval, yarısı altın (Gün) yarısı mor (Gölge); içinde iki renk birbirinin çevresinde döner, şu anki
+ * evrenin rengi önde. (x, y) karonun merkezi (ekran pikseli). flash (0..1): az önce geçildi.
+ */
+export function drawRealmGate(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, realm: 0 | 1, flash: number): void {
+  begin(c, x, y, sc)
+  try {
+    const front = REALM_COLORS[realm]
+    const back = REALM_COLORS[realm === 0 ? 1 : 0]
+    glow(c, 11 + Math.sin(t * 3) * 0.6 + flash * 4, realm === 0 ? 'rgba(255,214,120,0.22)' : 'rgba(150,120,255,0.24)')
+    ell(c, 0, 0, 6.2, 9.4, '#1c1630', '#120e20')
+    // dönen iki yay: arkadaki evren soluk, öndeki parlak
+    for (const [col, ph, a] of [[back[0], Math.PI, 0.5], [front[0], 0, 1]] as const) {
+      c.globalAlpha = a
+      c.beginPath()
+      c.ellipse(0, 0, 5, 8, 0, t * 2.2 + ph, t * 2.2 + ph + Math.PI * 1.1)
+      c.strokeStyle = col
+      c.lineWidth = 1.4
+      c.stroke()
+    }
+    c.globalAlpha = 1
+    ell(c, 0, 0, 1.6 + flash * 1.5, 1.6 + flash * 1.5, front[2])
+    c.beginPath()
+    c.ellipse(0, 0, 6.2, 9.4, 0, 0, TAU)
+    c.strokeStyle = front[1]
+    c.lineWidth = 0.8
+    c.stroke()
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Yürüyen bant (`7` sağa, `8` sola): taş karonun üst yüzüne oturan kauçuk şerit, iki ucunda makara, üstünde bandın yönüne kayan
+ * açık oklar (saatten: bandın hızıyla, BELT.speed). (x, y) karonun sol üst köşesi (ekran pikseli); dir 1 sağa, -1 sola;
+ * left / right: şeridin o ucu bitiyor mu (makara çizilir). Oklar tehlike değil yön işaretidir: siyah mürekkep yok.
+ */
+export function drawBelt(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, dir: 1 | -1, left: boolean, right: boolean, speed: number): void {
+  begin(c, x, y, sc)
+  try {
+    // şerit: koyu kauçuk, üstünde ılık ışık çizgisi
+    poly(c, [left ? 1.5 : 0, -0.6, right ? 14.5 : 16, -0.6, right ? 14.5 : 16, 4.2, left ? 1.5 : 0, 4.2], '#3a3442', '#24202c')
+    line(c, [left ? 2 : 0, 0.2, right ? 14 : 16, 0.2], 0.5, '#7a7088', false)
+    // kayan oklar: 8 px aralıkla, bandın hızıyla kayar (dünya pikseli)
+    const off = (((t * speed * dir) % 8) + 8) % 8
+    c.save()
+    c.beginPath()
+    c.rect(left ? 1.5 : 0, -0.6, (right ? 14.5 : 16) - (left ? 1.5 : 0), 4.8)
+    c.clip()
+    for (let k = -1; k < 3; k++) {
+      const ax = k * 8 + off
+      const tip = ax + dir * 1.6
+      line(c, [ax - dir * 1.2, 0.6, tip, 1.8, ax - dir * 1.2, 3], 0.7, '#f2c66a', false)
+    }
+    c.restore()
+    // makaralar: uçlarda dönen yuvarlak
+    for (const [on, mx] of [[left, 1.8], [right, 14.2]] as const) {
+      if (!on) continue
+      ell(c, mx, 1.8, 2.3, 2.3, '#8a8296', '#4e4858')
+      const a = t * speed * dir * 0.45
+      line(c, [mx - Math.cos(a) * 1.5, 1.8 - Math.sin(a) * 1.5, mx + Math.cos(a) * 1.5, 1.8 + Math.sin(a) * 1.5], 0.5, '#2a2632', false)
+    }
+  } finally {
+    end(c)
+  }
+}
+
 /**
  * Ortak nesneler: anahtar, gizli pul, dash halkası (active; ready: oyuncunun dash'i harcanmış, charge: dolum 0..1),
  * nazar boncuğu, yay (squash 0..1).
@@ -3254,7 +3370,7 @@ export function drawBridgeStone(c: CanvasRenderingContext2D, x: number, y: numbe
  */
 export function drawThing(
   c: CanvasRenderingContext2D,
-  kind: 'key' | 'stamp' | 'crystal' | 'charm' | 'spring' | 'nitro' | 'feather' | 'chest',
+  kind: 'key' | 'stamp' | 'crystal' | 'charm' | 'spring' | 'nitro' | 'feather' | 'chest' | 'wing',
   x: number,
   y: number,
   sc: number,
@@ -3394,6 +3510,46 @@ export function drawThing(
         poly(c, [0.6, -1.9, -1.4, 0.7, -0.1, 0.7, -0.7, 2.7, 1.5, -0.1, 0.2, -0.1, 0.9, -1.9], '#ffb52e', '#c87610')
         poly(c, [-2, -6, 2, -6, 2, -4.6, -2, -4.6], '#8f96a3', '#5a5f6a')
         dab(c, -2.3, -3.4, 0.5, 0.9, 'rgba(255,255,255,0.55)')
+        break
+      }
+      case 'wing': {
+        // Kanat halkası: içinden geçilir, havada bir zıplama verir. Açık altın halka, iki yanında küçük ak kanat, ortada
+        // yukarı bakan "^" (zıplama). Harcanınca soluk kesik halka ve dolan yay (dash halkasıyla aynı dil, başka renk)
+        const GOLD = '#f0c04a'
+        if (opt?.active === false) {
+          const k = Math.max(0, Math.min(1, opt?.charge ?? 0))
+          c.globalAlpha = 0.45
+          c.setLineDash([1.4, 1.2])
+          c.beginPath()
+          c.arc(0, 0, 4.6, 0, TAU)
+          c.strokeStyle = GOLD
+          c.lineWidth = 0.6
+          c.stroke()
+          c.setLineDash([])
+          c.globalAlpha = 0.85
+          c.beginPath()
+          c.arc(0, 0, 4.6, -Math.PI / 2, -Math.PI / 2 + k * TAU)
+          c.lineWidth = 1.1
+          c.stroke()
+          c.globalAlpha = 1
+          break
+        }
+        // hak eldeyken (ready false) soluk durur: o an işe yaramaz
+        const live = opt?.ready !== false
+        c.globalAlpha = live ? 1 : 0.55
+        c.translate(0, Math.sin(t * 2.6) * 0.8)
+        if (live) glow(c, 8.5 + Math.sin(t * 4) * 0.5, 'rgba(255,214,110,0.22)')
+        // kanatlar: sol ılık ak, sağ serin; saatle hafifçe çırpar
+        const flap = Math.sin(t * 5) * 0.8
+        poly(c, [-4.2, -0.6, -9.2, -3.4 - flap, -8.6, -1, -9.4, 0.6 - flap * 0.5, -7.6, 1.6, -4.4, 1.4], '#fbf4e4', '#d6c8ae')
+        poly(c, [4.2, -0.6, 9.2, -3.4 - flap, 8.6, -1, 9.4, 0.6 - flap * 0.5, 7.6, 1.6, 4.4, 1.4], '#e2ecf6', '#9fb2c8')
+        ell(c, 0, 0, 5, 5, '#3a2c1c', '#24190e')
+        ring(c, 0, 0, 4, 1.05, GOLD)
+        // yukarı ok: hafifçe yükselir (saatle)
+        const up = Math.sin(t * 6) * 0.35
+        line(c, [-1.8, 1.4 - up, 0, -1 - up, 1.8, 1.4 - up], 0.8, '#ffe7a0', false)
+        dab(c, -2.2, -2.4, 1, 0.6, 'rgba(255,255,255,0.5)')
+        c.globalAlpha = 1
         break
       }
       case 'feather': {

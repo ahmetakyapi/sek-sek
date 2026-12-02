@@ -31,7 +31,8 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `[ ]` renkli blok, `_` plaka (Bursa'da gölge/ışık, Van'da gece/gündüz taşı olarak çizilir; kural aynı) · `K D` anahtar, kapı · `%` tünel ağzı (eski adıyla sahte duvar: karanlık bir aralık olarak çizilir, ardındaki cep mağara olur; en az 2 karo yüksek) · `*` dash halkası (toplanmaz, içinden geçilir; havada dash’i yeniler) · `A` gelgit suyu (Mersin: saatle dolar ve çekilir; aşağıda "Tasarım tuzakları") ·
 `P` başlangıç · `F` bayrak · `C` hatıra · `$` pul · `!` nazar boncuğu · `E` çıkış (ana yolda meydan kapısına döner) ·
 `?` tabela · `n` kişi · `k` dost hayvan · `e f h c u x j` düşmanlar · süs: `l t s z q w a o b` ·
-`1 2 3` ışınlanma kapısı çiftleri · `4` uçuş tüyü · `5` hazine sandığı (anahtarla açılır) · `6` gizli köprü taşı (sandık açılınca katılaşır).
+`1 2 3` ışınlanma kapısı çiftleri · `4` uçuş tüyü · `5` hazine sandığı (anahtarla açılır) · `6` gizli köprü taşı (sandık açılınca katılaşır) ·
+`7 8` yürüyen bant (sağa, sola) · `9` kanat halkası · `0` evren kapısı · `(` güneş taşı (Gün Evreni'nde katı) · `)` gölge taşı (Gölge Evreni'nde katı).
 
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
@@ -182,6 +183,23 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   sandığa giden yolun üstüne koy, köprü yalnız sandıktan sonra gerekli olsun (sandıktan önce `6` üstünden geçilmesi gerekirse
   kapan). Köprünün altı boşluksa en az 10 karo geniş olsun ya da tavana dek duvarla kapalı (8 karo zıpla + dash ile aşılıyor).
   Çözücü `chestOpen` / `doorOpen` durumunu sayar (yalnız sandıklı haritada anahtara girer).
+- `7` `8` yürüyen bant (`sim.ts` BELT, 2 Aralık 2026): fizikte tam katı taş (`World.belts` yönü ayrı tutar). Üstünde duran (gövde ortasının
+  altındaki karo) 60 px/sn bandın yönüne taşınır: koşu 100 olduğundan banda karşı 40 px/sn, bantla 160 px/sn. Banttan zıplayan bandın
+  hızının 0,8 katını yatay hız alır (bantla atlayış uzar, karşı kısalır). Havada ve dash'te etkisiz; saate bağlı değil; aynada 7↔8 döner.
+  Ölçü: bant ucunda dikenli çukur varsa banda inişten sonra en az **4 karo** pay; banda karşı zıplayışta boşluk en çok **2 karo**;
+  zorunlu yolda bantla da 3 karo üstü boşluk yok. Banda karşı uzun yürüyüş sıkıcıdır: kısa tut. Çizim `enemyDraw.ts` `drawBelt`.
+- `9` kanat halkası (`sim.ts` WING): içinden geçilir, bir kez **havada zıplama** hakkı verir (`Player.wing`); yere, halata, suya değince
+  söner, hak birikmez (eldeyken başka halka alınmaz). Zıplama basılınca önce yer/coyote, sonra duvar sekmesi, yoksa havadaki zıplama
+  (yerdekiyle aynı hız, ~3 karo). Halka 2,5 sn'de dolar. Çözücü halkadan havada geçince makroyu keser ve dal açar (`canBranch`).
+  Ölçü: aynı yükseklikte halkadan halkaya en çok **4 karo** yatay (ikinci halka alçaksa 5; temel hareketle 5 her zaman geçilmiyor), **3 karo** yukarı; zincir en çok 4 halka, başı ve sonu güvenli zeminde.
+- `0` evren kapısı, `(` güneş taşı, `)` gölge taşı (`sim.ts` REALM_SUN / REALM_SHADE, `tryRealm`): iki evren, Gün (realm 0, harita
+  bunda başlar) ve Gölge (realm 1). Güneş taşı yalnız Gün'de, gölge taşı yalnız Gölge'de katıdır; öbür evrende hayalettir. Gövde ortası
+  kapının karesine girince bütün haritanın evreni döner, çıkana dek yeniden dönmez (`Player.realmLock`); geçişte gövdeye taş gelecekse
+  dönmez (kapının bir karo çevresine evren taşı koyma). Bayrak alınan andaki evren saklanır (`cpRealm`), ölünce o evrende doğulur:
+  bayrağı o evrende güvenli yere koy. Gölge Evreni'nde ekran mora çalar (`render.ts` `drawRealmTint`, ön tamponda tek dolgu). Çözücü evreni
+  ve kapı kilidini anahtarda sayar, kapıdan geçince dal açar. Kimse sıkışmaz: her evrende oyuncunun bir çıkışı olsun.
+  Tepeye dayanan evren taşı duvarı (o evrende katıyken) göğe uzanır, üstünden tırmanılmaz. Dash'li zıplayış düz zeminde 8 karo
+  aşar: yanlış evrende atlanmasın istenen evren taşı tarlasında iki katı nokta arası en az 9 karo olsun.
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Plaka ve renkli bloklar şehre göre başka görünebilir (`render.ts` SWITCH_SKIN: Bursa gölge, Van gece/gündüz); kural değişmez.
 - Sandıklı bölümde gizli hedef (pul, nazar) ileri yolun üstünde dursun: geride kalan hedef çözücünün bütçesini yakar. Şehir başına en çok iki

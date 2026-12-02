@@ -48,7 +48,11 @@ export const MECHS: Mech[] = [
   { name: 'sandık', re: /sandı(k|ğ)/, chars: 'p5' },
   { name: 'hazine sandığı', re: /hazine|sandığı aç|sandık aç/, chars: '5' },
   { name: 'ışınlanma kapısı', re: /ışınlan|portal/, chars: '123' },
-  { name: 'uçuş tüyü', re: w('tüy|tüyü|tüyle|tüyünü|kanat|kanatlan|uçarak|uçuş'), chars: '4' },
+  // "kanat" kanat halkasında da geçer: halka da kabul
+  { name: 'uçuş tüyü', re: w('tüy|tüyü|tüyle|tüyünü|kanat|kanatlan|uçarak|uçuş'), chars: '49' },
+  { name: 'kanat halkası', re: /kanat halka|havada (bir kez )?zıpla/, chars: '9' },
+  { name: 'evren kapısı', re: /evren kapı|gölge evren|gün evren|güneş taş|gölge taş/, chars: '0()' },
+  { name: 'yürüyen bant', re: /yürüyen bant|bant(ın|lar)? (seni )?taşı/, chars: '78' },
   { name: 'plaka', re: /plaka|düğme/, chars: '_' },
   { name: 'ok tuzağı', re: /ok tuza|oklar(ı)? (at|uç)/, chars: '<>' },
   { name: 'tokmak', re: /tokma(k|ğ)/, chars: 'Y' },

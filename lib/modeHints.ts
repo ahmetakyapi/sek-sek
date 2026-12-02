@@ -70,8 +70,8 @@ export const MODES: Record<ModeId, ModeMeta> = {
     heat: 3,
     players: 1,
     ranked: false,
-    isNew: false,
-    tags: 'parkur kısa madalya challenge',
+    isNew: true,
+    tags: 'parkur kısa madalya challenge usta efsane kabus kâbus evren gölge dünya bant kanat ışınlanma uçuş realm nightmare',
     howto: ['Zor şehirlerden kesilmiş kısa parkurlar.', 'Süreni madalya sürelerine göre geç.', 'Her parkurun en iyisi cihazında kalır.'],
   },
   mirror: {

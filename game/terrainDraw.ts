@@ -11,7 +11,7 @@
  */
 import { CITY } from './art'
 import { cb, cbSpike } from './colorBlind'
-import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
+import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
 import { T, type CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
@@ -227,12 +227,12 @@ const MASON = {
 }
 
 /**
- * önbelleğe giren karo: donan su (Z) saate bağlıdır, gizli köprü taşı (`6`) sandığa bağlıdır; ikisi de önbelleğe girmez
+ * önbelleğe giren karo: donan su (Z) saate bağlıdır, gizli köprü taşı (`6`) sandığa, evren taşları (`(` `)`) evrene bağlıdır; hiçbiri önbelleğe girmez
  * (render her karede çizer)
  */
 const tileOf = (w: World, tx: number, ty: number) => {
   const r = w.raw(tx, ty)
-  return r === FROST || r === BRIDGE ? EMPTY : w.tile(tx, ty)
+  return r === FROST || r === BRIDGE || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 
 export class TerrainHD {

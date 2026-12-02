@@ -674,6 +674,20 @@ export class Sound {
         this.noise(0.25, 0.025, 1800 * vary, now, 0.4, 'lowpass')
         ;[2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.04, now + i * 0.06, 0.35))
         return
+      case 'realm':
+        // evren kapısı: derin bir hava süzülüşü ve makamdan geniş üç nota (dünya değişti)
+        this.noise(0.35, 0.025, 900 * vary, now, 0.6, 'lowpass')
+        ;[7, 4, 9].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.04, now + i * 0.07, 0.5))
+        return
+      case 'wing':
+        // kanat halkası: tek, parlak bir çan ve kısa hışırtı
+        this.noise(0.12, 0.02, 2000 * vary, now, 0.3, 'lowpass')
+        return this.chime(this.scaleNote(7, 1), 0.04, now, 0.35)
+      case 'wingJump':
+        // havada zıplama: kanat çırpışı (yumuşak hava) ve yükselen iki nota
+        this.noise(0.16, 0.025, 1500 * vary, now, 0.35, 'lowpass')
+        this.chime(this.scaleNote(4, 1), 0.035, now, 0.25)
+        return this.chime(this.scaleNote(9, 1), 0.035, now + 0.05, 0.3)
       case 'flyWarn':
         // uçuş bitmek üzere: kısık, inen iki nota (uyarır, ürkütmez)
         this.chime(this.scaleNote(4, 1), 0.035, now, 0.25)

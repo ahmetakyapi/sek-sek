@@ -27,8 +27,11 @@ export interface Challenge {
   gold?: number
   /** elle çizilmiş harita (Öfke Parkurları, game/rageCourses.ts): varsa şehirden kesilmez, `level` yalnız görünüşü verir */
   map?: string[]
-  /** zorluk kademesi: yoksa kesit ya da Usta Parkuru; 'efsane' Efsane Parkurları (game/puzzles/efsane.ts), 'kabus' Kâbus Parkurları (game/puzzles/kabus*.ts) */
-  tier?: 'efsane' | 'kabus'
+  /**
+   * zorluk kademesi: yoksa kesit ya da Usta Parkuru; 'efsane' Efsane Parkurları (game/puzzles/efsane.ts), 'kabus' Kâbus Parkurları
+   * (game/puzzles/kabus*.ts), 'evren' Evren Parkurları (game/puzzles/evren-*.ts: Gün ve Gölge evrenleri arasında)
+   */
+  tier?: 'efsane' | 'kabus' | 'evren'
 }
 
 export const CHALLENGES: Challenge[] = [
@@ -71,14 +74,42 @@ export const LEGEND_UNLOCK = 3
 export const NIGHTMARE_UNLOCK = 3
 
 /**
- * parkur açık mı: görünüş şehri bitmiş olmalı; Efsane Parkuru ayrıca en az LEGEND_UNLOCK Usta Parkuru, Kâbus Parkuru en az
+ * parkur açık mı: görünüş şehri bitmiş olmalı; Efsane ve Evren Parkuru ayrıca en az LEGEND_UNLOCK Usta Parkuru, Kâbus Parkuru en az
  * NIGHTMARE_UNLOCK Efsane Parkuru ister (saf)
  */
 export function courseOpen(c: Challenge, finished: Set<string>, best: Record<string, number | undefined>): boolean {
   if (!finished.has(c.level)) return false
-  if (c.tier === 'efsane') return MASTER_COURSES.filter((m) => !m.tier && best[m.id]).length >= LEGEND_UNLOCK
+  if (c.tier === 'efsane' || c.tier === 'evren') return MASTER_COURSES.filter((m) => !m.tier && best[m.id]).length >= LEGEND_UNLOCK
   if (c.tier === 'kabus') return MASTER_COURSES.filter((m) => m.tier === 'efsane' && best[m.id]).length >= NIGHTMARE_UNLOCK
   return true
+}
+
+/** mekanik aileleri: bir parkurda kaç farklısı birleşiyor (zorluk puanı için) */
+const MECH_GROUPS = ['{}', 'Y', 'MN', 'O', 'LR', 'X', '*', 'T', '4', '123', '56', 'KD', '78', '9', '0()', 'V', ';', 'AZ', 'W~', 'SB', 'HJ', 'iI', '<>', 'efhcuxj', '[]_', 'p']
+
+/**
+ * Elle çizilmiş parkurun ham zorluk puanı (saf, haritadan): tehlike yoğunluğu (diken, ok, tokmak, düşman / sütun), birleşen
+ * mekanik ailesi sayısı, uzunluk ve altın süre. Yalnız aynı kademedeki parkurları sıralamak için anlamlıdır.
+ */
+export function courseScore(c: Challenge): number {
+  if (!c.map) return 0
+  const all = c.map.join('')
+  const cols = c.map[0].length
+  const hazards = (all.match(/[\^v<>Yefhcuxj]/g) ?? []).length
+  const mechs = MECH_GROUPS.filter((g) => [...g].some((ch) => all.includes(ch))).length
+  return (hazards / cols) * 100 + mechs * 3 + cols / 30 + goldOf(c) / 5
+}
+
+/**
+ * Kademe içinde zorluk derecesi (1 Isınma, 2 Zor, 3 Acımasız): kademenin elle çizilmiş parkurları puana göre sıralanıp üçe
+ * bölünür. Kesitte (şehrin zorluğu var) ve tek parkurlu kademede 0.
+ */
+export function courseStars(c: Challenge, pool: readonly Challenge[]): 0 | 1 | 2 | 3 {
+  if (!c.map) return 0
+  const same = pool.filter((o) => o.map && (o.tier ?? '') === (c.tier ?? '')).sort((a, b) => courseScore(a) - courseScore(b) || a.id.localeCompare(b.id))
+  if (same.length < 2) return 0
+  const i = same.findIndex((o) => o.id === c.id)
+  return i < 0 ? 0 : ((Math.floor((i * 3) / same.length) + 1) as 1 | 2 | 3)
 }
 
 /** madalyalar (altın, gümüş, bronz; sn): gümüş altının 1,5 katı, bronz 2,2 katı */

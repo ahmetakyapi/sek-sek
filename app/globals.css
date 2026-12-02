@@ -30,6 +30,8 @@
   --color-teal: #5ad6c6;
   --color-coral: #ff9a7a;
   --color-nightmare: #ff6f9c;
+  /* Evren Parkurları: Gölge Evreni moru (koyu zeminde 4.5:1 üstü) */
+  --color-realm: #a995ff;
   --color-flag: #e30a17;
   --color-sign: #1d4f91;
   --font-display: var(--font-title), ui-rounded, system-ui, sans-serif;

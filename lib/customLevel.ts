@@ -39,6 +39,10 @@ export const SYMBOLS = [
   'T', '?', 'n', 'O', '{', '}', 'Q', 'G', 'A', 'V', 'Z', '+', ';',
   // ışınlanma kapısı çiftleri, uçuş tüyü, hazine sandığı, gizli köprü taşı (1 Aralık 2026)
   '1', '2', '3', '4', '5', '6',
+  // yürüyen bant (sağa, sola) ve kanat halkası (2 Aralık 2026)
+  '7', '8', '9',
+  // evren kapısı, güneş taşı, gölge taşı (2 Aralık 2026)
+  '0', '(', ')',
 ] as const
 /**
  * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,

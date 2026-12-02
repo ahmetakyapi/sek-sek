@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, challengeLevel, courseOpen, goldOf } from '../game/challenges'
+import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, challengeLevel, courseOpen, courseScore, courseStars, goldOf } from '../game/challenges'
 import { LEVELS } from '../game/levels'
 import { minTimeMs } from '../lib/antiCheat'
 
@@ -39,5 +39,21 @@ describe('Usta ve Efsane Parkurları', () => {
     const best = Object.fromEntries(usta.slice(0, LEGEND_UNLOCK).map((c) => [c.id, 20000]))
     expect(courseOpen(legend, cities, best)).toBe(true)
     expect(courseOpen(legend, new Set(), best)).toBe(false)
+  })
+})
+
+describe('kademe içi zorluk derecesi', () => {
+  it('her elle çizilmiş kademe Isınma, Zor, Acımasız olarak üçe bölünür; puanı yüksek olan daha zor', () => {
+    for (const tier of [undefined, 'efsane', 'kabus', 'evren'] as const) {
+      const pool = MASTER_COURSES.filter((c) => c.tier === tier)
+      if (pool.length < 3) continue
+      const sorted = [...pool].sort((a, b) => courseScore(a) - courseScore(b) || a.id.localeCompare(b.id))
+      const stars = sorted.map((c) => courseStars(c, MASTER_COURSES))
+      expect(stars[0]).toBe(1)
+      expect(stars[stars.length - 1]).toBe(3)
+      for (let i = 1; i < stars.length; i++) expect(stars[i]).toBeGreaterThanOrEqual(stars[i - 1])
+    }
+    // kesitte derece yok (şehrin zorluk etiketi var)
+    expect(courseStars({ id: 'x', level: 'van', name: 'x', from: 1, to: 2, par: 10 }, MASTER_COURSES)).toBe(0)
   })
 })

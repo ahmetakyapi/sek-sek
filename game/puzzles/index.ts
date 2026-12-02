@@ -2,9 +2,14 @@ import type { Challenge } from '../challenges'
 import { PUZZLE_COURSES_B } from './bulmaca'
 import { NATURE_COURSES } from './doga'
 import { LEGEND_COURSES } from './efsane'
+import { REALM_COURSES_A } from './evren-a'
+import { REALM_COURSES_B } from './evren-b'
+import { NIGHTMARE_WORKSHOP } from './kabus-atolye'
 import { NIGHTMARE_WEST } from './kabus-bati'
 import { NIGHTMARE_EAST } from './kabus-dogu'
 import { NIGHTMARE_SKY } from './kabus-gok'
+import { NIGHTMARE_WINGS } from './kabus-kanat'
+import { NIGHTMARE_MIXED } from './kabus-karma'
 import { TIMING_COURSES } from './zamanlama'
 
 /**
@@ -15,6 +20,8 @@ import { TIMING_COURSES } from './zamanlama'
  * `level` görünüşü veren şehirdir, parkur o şehir bitince açılır. Kanıt: `npx tsx scripts/verify-challenges.ts <id>`.
  * Efsane Parkurları (`tier: 'efsane'`, efsane.ts) listenin sonunda kendi başlığıyla durur; bir Efsane parkuru, görünüş
  * şehri bitmiş ve en az üç Usta Parkuru tamamlanmışsa açılır (`courseOpen`). Kâbus Parkurları (`tier: 'kabus'`, kabus-*.ts) en
- * üst kademedir: Efsane'den uzun, dinlenmesiz, düşman ve ok tuzağı da yolda; üç Efsane Parkuru bitince açılır. Yeni parkur yolu: `.claude/skills/yeni-parkur`.
+ * üst kademedir: Efsane'den uzun, dinlenmesiz, düşman ve ok tuzağı da yolda; üç Efsane Parkuru bitince açılır. Evren Parkurları (`tier: 'evren'`,
+ * evren-*.ts) Gün ve Gölge evrenleri arasında geçer (Evren Kapısı `0`, güneş taşı `(`, gölge taşı `)`); Efsane gibi üç Usta Parkuru ister.
+ * Yeni parkur yolu: `.claude/skills/yeni-parkur`.
  */
-export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...LEGEND_COURSES, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY]
+export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...LEGEND_COURSES, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...REALM_COURSES_A, ...REALM_COURSES_B]

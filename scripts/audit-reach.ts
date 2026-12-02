@@ -8,7 +8,7 @@
  *   npx tsx scripts/audit-reach.ts [şehir]
  */
 import { LEVELS } from '../game/levels'
-import { CRUMBLE, DOOR, ICE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B } from '../game/sim'
+import { CRUMBLE, DOOR, ICE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE } from '../game/sim'
 import { T, emptyInput } from '../game/types'
 
 const UP = 4 * T
@@ -20,7 +20,7 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   const w = new World(level)
   const solid = (x: number, y: number) => {
     const t = w.tile(x, y)
-    return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B
+    return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B || t === REALM_SUN || t === REALM_SHADE
   }
   const stand = (x: number, y: number) => (solid(x, y) || w.tile(x, y) === ONEWAY) && !solid(x, y - 1)
   // hareketli platformların taradığı üst yüzeyler (dünya pikseli): bir süre boş girdiyle akıt, konumları topla

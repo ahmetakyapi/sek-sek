@@ -14,7 +14,8 @@ argument-hint: "<usta|efsane> <şehir> <fikir>"
 |---|---|---|---|---|
 | Usta | `game/puzzles/zamanlama.ts` (zamanlama), `bulmaca.ts` (anahtar, sandık, düğme), `doga.ts` (ikinci defterin doğa mekanikleri) ya da yeni tema dosyası | `usta-<fikir>-<yer>` | 120-200 sütun, 2-4 bayrak, çözücü ~18-32 sn | görünüş şehri (`level`) bitince |
 | Efsane | `game/puzzles/efsane.ts`, `tier: 'efsane'` | `efsane-<yer>-<fikir>` | 200-300 sütun, 3-5 bayrak, çözücü ~30-50 sn; her parçada iki üç mekanik birden | şehir + `LEGEND_UNLOCK` (3) Usta Parkuru (`courseOpen`) |
-| Kâbus | `game/puzzles/kabus-*.ts`, `tier: 'kabus'` | `kabus-<yer>-<fikir>` | Efsane ölçüsü, ışınlanma / tüy / sandık + köprü zorunlu olabilir | şehir + `NIGHTMARE_UNLOCK` (3) Efsane |
+| Kâbus | `game/puzzles/kabus-*.ts`, `tier: 'kabus'` | `kabus-<yer>-<fikir>` | Efsane ölçüsü, ışınlanma / tüy / sandık + köprü / bant / kanat halkası zorunlu olabilir | şehir + `NIGHTMARE_UNLOCK` (3) Efsane |
+| Evren | `game/puzzles/evren-*.ts`, `tier: 'evren'` | `evren-<yer>-<fikir>` | 150-240 sütun, 2-4 bayrak; Evren Kapısı (`0`) ile Gün/Gölge taşları (`(` `)`) ana fikir, yanına bir mekanik | şehir + `LEGEND_UNLOCK` (3) Usta |
 | Kaçış Odası | `game/rooms/oda-*.ts` (`ESCAPE_ROOMS`) | `oda-<yer>-<fikir>` | 60-100 sütun, tek kapalı bulmaca | görünüş şehri |
 
 Yeni tema dosyası açarsan dizisini `game/puzzles/index.ts` `MASTER_COURSES`e ekle (Efsane her zaman en sonda: listede başlığı ilk Efsane'den önce çıkar).

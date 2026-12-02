@@ -7,7 +7,7 @@ import type { LevelDef } from './types'
  * Kanıt: `npx tsx scripts/verify-mirror.ts [şehir]` (çözücü aynalı haritayı baştan sona bitirir; çözücü de Ayna Yolu'nda
  * sola doğru arar). Şehir haritası değişince o şehrin aynasını da koş.
  */
-const SWAP: Record<string, string> = { '<': '>', '>': '<' }
+const SWAP: Record<string, string> = { '<': '>', '>': '<', '7': '8', '8': '7' }
 const STRIP = /[C$!n?]/g
 
 export function mirrorLevel(l: LevelDef): LevelDef {

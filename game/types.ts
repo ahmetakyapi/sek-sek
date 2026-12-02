@@ -129,6 +129,9 @@ export type GameEvent =
   | { type: 'portal'; x: number; y: number; tx: number; ty: number; partner: boolean }
   /** uçuş tüyü alındı */
   | { type: 'feather'; x: number; y: number }
+  | { type: 'wing'; x: number; y: number }
+  | { type: 'wingJump'; x: number; y: number }
+  | { type: 'realm'; x: number; y: number; realm: 0 | 1; blocked: boolean }
   /** uçuşun bitmesine az kaldı */
   | { type: 'flyWarn' }
   /** hazine sandığı anahtarla açıldı: gizli köprü taşları belirir */

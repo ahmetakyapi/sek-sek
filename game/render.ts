@@ -1,6 +1,6 @@
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, type Ctx, type Layers } from './art'
 import { BOSS_LINES } from './bossLines'
-import { PORTAL_COLORS, drawBridgeStone, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
+import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawRealmGate, drawRealmStone, drawBridgeStone, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
 import { CHARACTERS, type CharacterDef } from './characters'
 import type { Boss } from './boss'
 import { drawBoss } from './bossDraw'
@@ -14,7 +14,7 @@ import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player } from './sim'
-import { AIR, AUNT, BLOCK_A, FLIGHT, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent } from './types'
 
 interface Particle {
@@ -116,6 +116,8 @@ export class Renderer {
   /** son ışınlanmanın anı (renderer saati) ve kapının rakamı: o çiftin halkası bir an parlar */
   private portalAt = -9
   private portalPair = 0
+  /** son evren geçişinin anı (ton ve taşlar yumuşakça döner) */
+  private realmAt = -9
   /** hazine sandığının açıldığı an (renderer saati): kapak açılır, köprü taşları belirir; -9: oyunda değil (anında açık) */
   private chestAt = -9
   /** son nitro alev kıvılcımının çıktığı yer */
@@ -620,6 +622,27 @@ export class Renderer {
         this.burst(e.x, e.y, 14, '#cfe6f8', 70, 1)
         this.burst(e.x, e.y, 8, '#7cc4ee', 60, 1)
         this.pop(p.x + p.w / 2, p.y - 6, this.lang === 'en' ? 'Fly! Hold jump' : 'Uç! Zıplamayı basılı tut', '#9fd8ff')
+        break
+      case 'realm': {
+        // evren kapısı: yeni evrenin renginde kıvılcım ve evrenin adı; dönemediyse (içinde taş var) kısa uyarı
+        const [col, , light] = REALM_COLORS[e.realm]
+        if (!e.blocked) this.realmAt = this.t
+        this.burst(e.x, e.y, 18, col, 90, 1)
+        this.burst(e.x, e.y, 8, light, 60, 1)
+        const name = e.blocked ? (this.lang === 'en' ? 'Blocked: step clear of the stone' : 'Dönmedi: taştan uzaklaş') : e.realm === 1 ? (this.lang === 'en' ? 'Shadow Realm' : 'Gölge Evreni') : this.lang === 'en' ? 'Sun Realm' : 'Gün Evreni'
+        this.pop(e.x, e.y - 14, name, light, !e.blocked)
+        if (!e.blocked) this.flash = Math.max(this.flash, 0.05)
+        break
+      }
+      case 'wing':
+        // kanat halkasından geçildi: altın tüy kıvılcımı ve yazı
+        this.burst(e.x, e.y, 12, '#ffe7a0', 70, 1)
+        this.pop(p.x + p.w / 2, p.y - 6, this.lang === 'en' ? 'Jump in the air!' : 'Havada zıpla!', '#f0c04a')
+        break
+      case 'wingJump':
+        // havada zıplandı: ayak altında açılan kanat tozu
+        this.burst(e.x, e.y, 10, '#fbf4e4', 60, 1)
+        this.burst(e.x, e.y, 6, '#f0c04a', 50, 1)
         break
       case 'chest':
         // hazine sandığı açıldı: altın ışık, yazı; köprü taşları yumuşakça belirir
@@ -1148,6 +1171,7 @@ export class Renderer {
 
     // Van gölünün canavarı ön tampondan (su) önce: su gövdesinin altını örter, hörgüçler sudan çıkar
     if (this.lakeRuns.length) this.drawLakeMonster(hdX, hdY)
+    if (w.hasRealm) this.drawRealmTint(f, w)
     // atmosferin ışık örtüsü (ışık, ılık ton, vinyet, fener halesi) düşük çözünürlükte kurulur; temel kademede ön
     // tampona biner (ek tam ekran karışım yok), zengin kademede karakterlerin de üstüne tam çözünürlükte basılır
     if (this.atmo) {
@@ -1167,6 +1191,7 @@ export class Renderer {
     this.drawFx(hdX, hdY, true)
     this.drawHeroes(hdX, hdY)
     if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
+    if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
     if (w.hasFeather) this.drawFlyAura(w, hdX, hdY)
     if (this.dashMeter) this.drawDashMeter(w, hdX, hdY)
     this.drawBreath(w, hdX, hdY)
@@ -5159,6 +5184,10 @@ export class Renderer {
       if (seen(k.x)) drawThing(c, 'crystal', X(k.x + 5), Y(k.y + 5 + Math.sin(t * 3 + k.x) * 1.5), sc, t, { active: k.active, ready, charge: 1 - k.timer / CRYSTAL_RECHARGE })
     for (const n of w.nitros) if (seen(n.x)) drawThing(c, 'nitro', X(n.x + 5), Y(n.y + 8), sc, t, { active: n.active, charge: 1 - n.timer / NITRO.recharge })
     for (const f of w.feathers) if (seen(f.x)) drawThing(c, 'feather', X(f.x + 5), Y(f.y + 6), sc, t, { active: f.active, charge: 1 - f.timer / FLIGHT.recharge })
+    for (const r of w.wings)
+      if (seen(r.x)) drawThing(c, 'wing', X(r.x + 6), Y(r.y + 6), sc, t, { active: r.active, ready: !w.player.wing, charge: 1 - r.timer / WING.recharge })
+    if (w.hasBelt) this.drawBeltsHD(w, cx, cy)
+    if (w.hasRealm) this.drawRealmStonesHD(w, cx, cy)
     if (w.hasBridge) this.drawBridgesHD(w, cx, cy)
     if (w.chestBox && seen(w.chestBox.x)) {
       const open = w.chestOpen ? (this.chestAt < 0 ? 1 : Math.min(1, (t - this.chestAt) / 0.35)) : 0
@@ -5177,6 +5206,55 @@ export class Renderer {
         if (e.state === 'charge' && this.character.id === 'memo' && k % 3 === 0) k = 2
         this.auntBubble(X(e.x + e.w / 2), Y(e.y) - sc * 6, lines[k][this.lang === 'en' ? 1 : 0], e.state === 'charge')
       }
+  }
+
+  /** evren taşları: kendi evreninde katı taş, öbüründe hayalet; geçişte 0,35 sn'de yumuşakça döner (görünür alanla sınırlı) */
+  private drawRealmStonesHD(w: World, cx: number, cy: number) {
+    const k = Math.min(1, (this.t - this.realmAt) / 0.35)
+    const x0 = Math.max(0, Math.floor(cx / T) - 1)
+    const x1 = Math.min(w.cols - 1, Math.ceil((cx + this.viewW) / T) + 1)
+    const y0 = Math.max(0, Math.floor(cy / T) - 1)
+    const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T) + 1)
+    for (let ty = y0; ty <= y1; ty++)
+      for (let tx = x0; tx <= x1; tx++) {
+        const r = w.raw(tx, ty)
+        if (r !== REALM_SUN && r !== REALM_SHADE) continue
+        const own: 0 | 1 = r === REALM_SUN ? 0 : 1
+        const on = own === w.realm
+        drawRealmStone(this.ctx, (tx * T - cx) * this.scale, (ty * T - cy) * this.scale, this.scale, this.t, own, on ? k : 1 - k)
+      }
+  }
+
+  /** evren kapıları: karakterlerin önünde dönen iki renkli oval */
+  private drawRealmGatesHD(w: World, cx: number, cy: number) {
+    const flash = Math.max(0, 1 - (this.t - this.realmAt) / 0.4)
+    for (const q of w.realmGates) {
+      if (q.x < cx - 2 * T || q.x > cx + this.viewW + T || q.y < cy - 2 * T || q.y > cy + this.viewH + T) continue
+      drawRealmGate(this.ctx, (q.x + T / 2 - cx) * this.scale, (q.y + T / 2 - cy) * this.scale, this.scale, this.t, w.realm, flash)
+    }
+  }
+
+  /** Gölge Evreni'nde dünya mor-laciverde çalar (düşük çözünürlüklü ön tamponda tek dolgu; geçişte yumuşakça) */
+  private drawRealmTint(f: CanvasRenderingContext2D, w: World) {
+    const k = Math.min(1, (this.t - this.realmAt) / 0.35)
+    const a = (w.realm === 1 ? k : 1 - k) * 0.27
+    if (a <= 0.002) return
+    f.fillStyle = `rgba(52,30,120,${a.toFixed(3)})`
+    f.fillRect(0, 0, this.viewW, this.viewH)
+  }
+
+  /** yürüyen bantlar: taşın üst yüzünde kayan şerit (görünür alanla sınırlı, saatten) */
+  private drawBeltsHD(w: World, cx: number, cy: number) {
+    for (const [idx, dir] of w.belts) {
+      const x = (idx % w.cols) * T
+      const y = Math.floor(idx / w.cols) * T
+      if (x < cx - T || x > cx + this.viewW || y < cy - T || y > cy + this.viewH) continue
+      // üstü kapalı bant (taşın içinde kalan) çizilmez
+      if (w.isSolid(idx % w.cols, Math.floor(idx / w.cols) - 1)) continue
+      const left = w.belts.get(idx - 1) !== dir
+      const right = w.belts.get(idx + 1) !== dir
+      drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed)
+    }
   }
 
   /** gizli köprü taşları: sandık kapalıyken hayalet, açılınca belirir (görünür alanla sınırlı, saatten) */

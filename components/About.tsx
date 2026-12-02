@@ -30,6 +30,9 @@ const ICONS: Record<string, { rows: string[]; pal: Record<string, string> }> = {
   wind: { pal: { w: '#e6edf7' }, rows: ['..........', 'wwwwww....', '......w...', '.wwwwww...', '..........', 'wwwwwwww..', '........w.', '..wwwwww..', '..........', '..........'] },
   portal: { pal: { t: '#5ad6c6', T: '#bff3ea', d: '#1d6a63' }, rows: ['...tttt...', '..tTddTt..', '.tTd..dTt.', '.td....dt.', '.td....dt.', '.td....dt.', '.td....dt.', '.tTd..dTt.', '..tTddTt..', '...tttt...'] },
   feather: { pal: { w: '#f3f1ff', b: '#9fd0ff', k: '#5a3c26' }, rows: ['.......ww.', '......wbw.', '.....wbww.', '....wbww..', '...wbww...', '..wbww....', '..bww.....', '.kw.......', 'k.........', '..........'] },
+  belt: { pal: { k: '#3a3442', y: '#f2c66a', s: '#8a8296', g: '#c9a08a', d: '#6a3a30' }, rows: ['..........', '..........', 'skkkkkkkks', 'kky.ky.kyk', 'kkky.ky.kk', 'skkkkkkkks', 'gggggggggg', 'gdggggdggg', 'gggdggggdg', 'dddddddddd'] },
+  wing: { pal: { y: '#f0c04a', w: '#fbf4e4', b: '#9fb2c8', k: '#3a2c1c' }, rows: ['..........', 'w...yy...b', 'ww.y..y.bb', 'wwwy..ybbb', '.wwy..ybb.', '..wy..yb..', '...y..y...', '....yy....', '..........', '..........'] },
+  realm: { pal: { y: '#e6b45c', Y: '#fff0c0', p: '#7a62c4', P: '#cdbfff', k: '#1c1630' }, rows: ['...yypp...', '..yYkkPp..', '.yYkkkkPp.', '.ykkyykkp.', '.ykyYkkkp.', '.ykkkPpkp.', '.ykkkppkp.', '.yYkkkkPp.', '..yYkkPp..', '...yypp...'] },
   chest: { pal: { b: '#a8652e', B: '#c98a45', d: '#5a3418', y: '#ffcc66' }, rows: ['..........', '.dddddddd.', 'dBBBBBBBBd', 'dBBBBBBBBd', 'dddddyyddd', 'dbbbbyybbd', 'dbbbbbbbbd', 'dbbbbbbbbd', 'dddddddddd', '..........'] },
   heart: { pal: { p: '#ff6a8a', P: '#ffb0c0' }, rows: ['..........', '.pp...pp..', 'pPpp.pppp.', 'pppppppp..', 'pppppppp..', '.pppppp...', '..pppp....', '...pp.....', '..........', '..........'] },
 }
@@ -67,6 +70,9 @@ const MECHANICS: [string, string, string][] = [
   ['wind', 'Rüzgâr', 'Doğuda rüzgâr seni geri iter. Uzun boşluklarda tepede dash at.'],
   ['portal', 'Işınlanma Kapısı', 'Aynı renkteki iki kapı birbirine bağlıdır: birinden girersen öbüründen çıkarsın, hızın da seninle gelir.'],
   ['feather', 'Uçuş Tüyü', 'Alınca kısa bir uçuş verir: zıplamayı basılı tut, yüksel; bırak, süzül. Bitmeden halka yanıp söner.'],
+  ['belt', 'Yürüyen Bant', 'Üstünde durursan seni taşır. Bantla koşmak hızlı, banda karşı yavaş; banttan zıplayan hızını yanına alır.'],
+  ['wing', 'Kanat Halkası', 'İçinden geçince havada bir kez daha zıplarsın. Yere değince hak söner, halka biraz sonra yeniden dolar.'],
+  ['realm', 'Evren Kapısı', 'İki dünya, tek yol: kapıdan geçince Gün Evreni ile Gölge Evreni yer değiştirir; bir evrende olmayan taş öbüründe köprü olur.'],
   ['chest', 'Hazine Sandığı', 'Anahtarla açılır; açılınca gizli köprü taşları belirir ve yol açılır.'],
   ['heart', 'Dost ve Düşman', 'Şehrin hayvanları dosttur: yanına git, sev. Kırmızı hatla parlayan canlılar tehlikelidir.'],
 ]

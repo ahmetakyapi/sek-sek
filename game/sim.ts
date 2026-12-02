@@ -50,6 +50,17 @@ export const WATERFALL = 23
  * açılınca haritadaki bütün `6` belirir ve katı olur. Belirdiği an oyuncunun içinde kalan taş oyuncu çıkana dek boş kalır.
  */
 export const BRIDGE = 24
+/**
+ * Evren Kapısı (`0`): fizikte boşluktur. Oyuncunun gövde ortası kapının karesine girince dünya öbür evrene geçer: Gün Evreni
+ * (realm 0, `(` güneş taşları katı) ile Gölge Evreni (realm 1, `)` gölge taşları katı) yer değiştirir; ekranın tonu da döner.
+ * Gövde ortası kapıdan çıkmadan yeniden çevirmez (`Player.realmLock`). Geçişte oyuncunun içine katı taş gelecekse geçiş olmaz
+ * (kimse sıkışmaz; ses yine çalar). Bayrak alındığı andaki evren saklanır, ölünce o evrende doğulur. Haritanın ilk evreni Gün.
+ *
+ * Evren taşları: `(` güneş taşı yalnız Gün Evreni'nde (realm 0), `)` gölge taşı yalnız Gölge Evreni'nde (realm 1) katıdır;
+ * öbür evrende soluk bir hayalettir, içinden geçilir. Evren Kapısı (`0`) evreni değiştirir (`World.realm`).
+ */
+export const REALM_SUN = 25
+export const REALM_SHADE = 26
 
 /* ── Fizik sabitleri (dünya pikseli / saniye) ───────────────── */
 /** dash halkası harcandıktan sonra yeniden dolma süresi (sn) */
@@ -139,6 +150,23 @@ export const PORTAL_PAIRS = '123'
  * Ölçü: tam uçuşta en çok ~300 px (~18 karo) yükselinir, bırakınca 2,5 sn süzülüşte ~250 px yatay yol alınır.
  */
 export const FLIGHT = { time: 2.5, rise: 120, accel: 900, glide: 70, warn: 0.6, recharge: 5 }
+
+/**
+ * Yürüyen bant (`7` sağa, `8` sola): katı zemindir (her yönden taş gibi). Üstünde duran oyuncu (gövde ortasının altındaki
+ * karo bant) `speed` px/sn ile bandın yönüne taşınır: koşu 100 px/sn olduğundan banda karşı yürüyen 40 px/sn ilerler, bantla
+ * giden 160 px/sn. Banttan zıplayan, bandın hızının `carry` katını yatay hız olarak alır (bant atlayışı uzatır ya da kısaltır).
+ * Saate bağlı değildir; aynalı haritada `7` ile `8` yer değiştirir. Dash ve havada bant etkisizdir.
+ */
+export const BELT = { speed: 60, carry: 0.8 }
+
+/**
+ * Kanat halkası (`9`): içinden geçen (havada ya da yerde) oyuncuya bir kez havada zıplama hakkı verir (`Player.wing`);
+ * hak zıplama basılınca harcanır (yer, coyote ve duvar sekmesi önce gelir), oyuncu yere ya da halata değince söner.
+ * Halka `recharge` saniyede yeniden dolar. Havadaki zıplama yerdeki zıplamayla aynı hızdadır (~50 px yükselir).
+ * Ölçü: halkadan halkaya zincirde aynı yükseklikte iki halka arası en çok 4 karo yatay (ikincisi alçaksa 5), 3 karo yukarı.
+ */
+export const WING = { recharge: 2.5 }
+
 
 /**
  * Şelale (`;`): yükselen havanın tersi. Gövdenin ortası içindeyken yerçekimi `gravity` katı, yukarı giderken `up` katıdır
@@ -340,6 +368,12 @@ export interface Player extends Box {
   fly: number
   /** ışınlanınca varılan kapının sırası (World.portals): gövde ortası oradan çıkana dek yeniden ışınlanmaz; -1 yok */
   warpLock: number
+  /** yürüyen bandın üstünde: 1 sağa, -1 sola taşınıyor, 0 bantta değil */
+  belt: -1 | 0 | 1
+  /** kanat halkasından alınmış havada zıplama hakkı */
+  wing: boolean
+  /** içinden geçilen evren kapısının sırası (World.realmGates): gövde ortası çıkana dek yeniden çevirmez; -1 yok */
+  realmLock: number
 }
 
 /** ışınlanma kapısı: karesi (dünya pikseli), çiftinin sırası (-1: çiftsiz) ve rakamı (1-3) */
@@ -514,6 +548,10 @@ export class World {
   readonly nitros: Crystal[] = []
   /** uçuş tüyleri: nitro gibi alınır ve yeniden dolar */
   readonly feathers: Crystal[] = []
+  /** kanat halkaları: içinden geçilir, havada bir zıplama verir, yeniden dolar */
+  readonly wings: Crystal[] = []
+  /** yürüyen bant karoları (y * cols + x → yön); karo fizikte SOLID'dir */
+  readonly belts = new Map<number, 1 | -1>()
   /** ışınlanma kapıları (çiftler `to` ile bağlı) */
   readonly portals: Portal[] = []
   /** hazine sandığı (`5`): anahtarla açılır, açılınca gizli köprü taşları (`6`) katılaşır */
@@ -587,6 +625,15 @@ export class World {
   hasPortal = false
   hasFeather = false
   hasBridge = false
+  /** haritada yürüyen bant / kanat halkası var mı */
+  hasBelt = false
+  hasWing = false
+  /** evren kapıları (karesi) ve şu anki evren: 0 Gün, 1 Gölge */
+  readonly realmGates: Box[] = []
+  realm: 0 | 1 = 0
+  /** bayrak alındığı andaki evren (ölünce o evrende doğulur) */
+  cpRealm: 0 | 1 = 0
+  hasRealm = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
   private frostLast = -1
@@ -774,6 +821,26 @@ export class World {
             this.feathers.push({ x: px + 3, y: py + 2, w: 10, h: 12, active: true, timer: 0 })
             this.hasFeather = true
             break
+          case '7':
+          case '8':
+            // yürüyen bant: fizikte taş; yönü ayrı tutulur (üstünde duranı updatePlayer taşır)
+            this.set(tx, ty, SOLID)
+            this.belts.set(ty * this.cols + tx, ch === '7' ? 1 : -1)
+            this.hasBelt = true
+            break
+          case '0':
+            this.realmGates.push({ x: px, y: py, w: T, h: T })
+            this.hasRealm = true
+            break
+          case '(':
+          case ')':
+            this.set(tx, ty, ch === '(' ? REALM_SUN : REALM_SHADE)
+            this.hasRealm = true
+            break
+          case '9':
+            this.wings.push({ x: px + 2, y: py + 2, w: 12, h: 12, active: true, timer: 0 })
+            this.hasWing = true
+            break
           case '5':
             // hazine sandığı yerde durur (katı değil): anahtar taşıyan dokununca açılır
             this.chestBox = { x: px + 1, y: py + 4, w: 14, h: 12 }
@@ -861,7 +928,7 @@ export class World {
           }
           case 'Y': {
             let d = ty + 1
-            while (d < map.length && !'#I=X'.includes(map[d][tx] ?? ' ')) d++
+            while (d < map.length && !'#I=X78'.includes(map[d][tx] ?? ' ')) d++
             this.hammers.push({ x: px, top: py, bottom: (d - 1) * T, offset: (ox * 0.37) % HAMMER_CYCLE })
             break
           }
@@ -1065,6 +1132,9 @@ export class World {
       falls: false,
       fly: 0,
       warpLock: -1,
+      belt: 0,
+      wing: false,
+      realmLock: -1,
     }
   }
 
@@ -1077,7 +1147,12 @@ export class World {
     if (tx < 0 || tx >= this.cols) return SOLID
     // tepeye dayanan duvar göğe kadar sürer: üstünden tırmanıp aşılmaz. Haritanın SKY_ROWS karo üstü tavandır:
     // duvar dibinde sekerek sonsuza (ekranın dışına) tırmanılmaz, oyuncu görünür bir yükseklikte durur
-    if (ty < 0) return ty < -SKY_ROWS || this.tiles[tx] === SOLID ? SOLID : EMPTY
+    // evren taşından duvar da (o evrende katıysa) göğe uzanır: tepeye dayanan evren duvarı yanlış evrende aşılmaz
+    if (ty < 0) {
+      const top = this.tiles[tx]
+      const up = top === SOLID || (top === REALM_SUN && this.realm === 0) || (top === REALM_SHADE && this.realm === 1)
+      return ty < -SKY_ROWS || up ? SOLID : EMPTY
+    }
     if (ty >= this.rows) return EMPTY
     const t = this.tiles[ty * this.cols + tx]
     // gelgit karosu o anki hâlidir: su altındaysa derin su, açıktaysa boşluk
@@ -1201,6 +1276,8 @@ export class World {
     if (t === CRUMBLE) return !this.crumbles.get(ty * this.cols + tx)?.broken
     if (t === DOOR) return !this.doorPassable
     if (t === BRIDGE) return this.chestOpen && !this.bridgeHold.has(ty * this.cols + tx)
+    if (t === REALM_SUN) return this.realm === 0
+    if (t === REALM_SHADE) return this.realm === 1
     if (t === BLOCK_A) return !this.switchOn
     if (t === BLOCK_B) return this.switchOn
     if (t === RHYTHM_A || t === RHYTHM_B) return this.rhythmOn(t) && !this.rhythmHold.has(ty * this.cols + tx)
@@ -1586,7 +1663,12 @@ export class World {
     p.strokeCool = Math.max(0, p.strokeCool - dt)
     if (p.hang === 0 && p.regrab <= 0 && !p.grounded && p.dashTime <= 0) this.tryGrab()
     if (p.hang !== 0) {
-      if (this.updateHang(dt, input, ix, iy)) return
+      p.wing = false
+      if (this.updateHang(dt, input, ix, iy)) {
+        // halatta tırmanırken de evren kapısından geçilir
+        if (this.realmGates.length) this.tryRealm()
+        return
+      }
     }
 
     // aşağıya basınca tek yönlü platformdan in (eski "aşağı + zıpla" da çalışır)
@@ -1677,6 +1759,7 @@ export class World {
       else p.vy = Math.min(p.swim ? PHYS.swimSink : PHYS.fallMax * (moon ? MOON.fall : 1) * (p.falls ? FALLS.fallMax : 1), p.vy + g * dt)
       if (p.swim) {
         p.canDash = true
+        p.wing = false
         // kulaç: her zıplama basışı; başı yüzeye yakınsa sudan sıçrayarak çıkar
         if (p.buffer > 0 && p.strokeCool <= 0) {
           const head = this.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y - 3) / T))
@@ -1705,6 +1788,8 @@ export class World {
           p.grounded = false
           if (p.onPlatform && p.onPlatform.dy < 0) p.vy += p.onPlatform.dy / dt * 0.5
           p.onPlatform = null
+          // banttan zıplayan bandın hızının bir kısmını yanına alır
+          if (p.belt) p.vx += p.belt * BELT.speed * BELT.carry
           this.events.push({ type: 'jump' })
         } else if (p.wallDir !== 0) {
           // duvara doğru basılıyken "tırmanma sekmesi": daha dik, aynı duvara geri döner
@@ -1715,6 +1800,12 @@ export class World {
           p.wallLock = climb ? PHYS.wallLock * 0.7 : PHYS.wallLock
           p.buffer = 0
           this.events.push({ type: 'walljump' })
+        } else if (p.wing) {
+          // kanat halkasının verdiği havada zıplama
+          p.wing = false
+          p.vy = -PHYS.jumpV
+          p.buffer = 0
+          this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h })
         }
       }
     }
@@ -1725,10 +1816,14 @@ export class World {
     p.grounded = false
     p.onIce = false
     p.onWet = false
+    p.belt = 0
     const prevBottom = p.y + p.h
     this.moveY(p.vy * dt, prevBottom)
 
     if (p.grounded) {
+      p.wing = false
+      // yürüyen bant üstündekini taşır (yatay hızına dokunmadan; duvara dayanınca durur)
+      if (p.belt && p.dashTime <= 0) this.moveX(p.belt * BELT.speed * dt)
       if (p.dashTime <= 0) p.canDash = true
       if (!wasGrounded) {
         p.landTimer = 0.12
@@ -1751,6 +1846,26 @@ export class World {
     }
     if (p.y > this.rows * T + 24) return this.kill()
     if (this.hasPortal) this.tryPortal()
+    if (this.realmGates.length) this.tryRealm()
+  }
+
+  /** Evren kapısı: gövde ortası kapının karesine girince evren döner (kapıdan çıkana dek bir kez). */
+  private tryRealm() {
+    const p = this.player
+    const cx = p.x + p.w / 2
+    const cy = p.y + p.h / 2
+    const inside = (q: Box) => cx >= q.x && cx < q.x + q.w && cy >= q.y && cy < q.y + q.h
+    if (p.realmLock >= 0 && !inside(this.realmGates[p.realmLock])) p.realmLock = -1
+    if (p.realmLock >= 0) return
+    const i = this.realmGates.findIndex(inside)
+    if (i < 0) return
+    p.realmLock = i
+    this.realm = this.realm === 0 ? 1 : 0
+    const bodies = [this.player, this.player === this.partner ? null : this.partner].filter((b): b is Player => !!b && !b.dead)
+    // geçişte birinin içine taş gelecekse evren dönmez (kimse sıkışmaz)
+    const stuck = bodies.some((b) => this.boxHitsSolid(b.x, b.y, b.w, b.h))
+    if (stuck) this.realm = this.realm === 0 ? 1 : 0
+    this.events.push({ type: 'realm', x: cx, y: cy, realm: this.realm, blocked: stuck })
   }
 
   /**
@@ -2085,6 +2200,7 @@ export class World {
         const cx = Math.floor((p.x + p.w / 2) / T)
         p.onIce = this.tile(cx, ty) === ICE || !!this.level.slippery
         p.onWet = this.tile(cx, ty) === WET
+        if (this.hasBelt) p.belt = this.belts.get(ty * this.cols + cx) ?? 0
       }
     } else {
       p.y = ny
@@ -2338,6 +2454,12 @@ export class World {
    * Anahtar tektir: sandıklı haritada kapıya ya da sandığa, hangisine önce dokunulursa orada harcanır.
    */
   private updateKeepers(dt: number) {
+    for (const r of this.wings) {
+      if (!r.active) {
+        r.timer -= dt
+        if (r.timer <= 0) r.active = true
+      }
+    }
     for (const f of this.feathers) {
       if (!f.active) {
         f.timer -= dt
@@ -2346,6 +2468,13 @@ export class World {
     }
     const bodies = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead)
     for (const b of bodies) {
+      for (const r of this.wings) {
+        if (!r.active || b.wing || b.hang || !overlap(b, r)) continue
+        r.active = false
+        r.timer = WING.recharge
+        b.wing = true
+        this.events.push({ type: 'wing', x: r.x + r.w / 2, y: r.y + r.h / 2 })
+      }
       for (const f of this.feathers) {
         if (!f.active || !overlap(reach(b), f)) continue
         f.active = false
@@ -2382,7 +2511,7 @@ export class World {
 
   private updateObjects(dt: number) {
     const p = this.player
-    if (this.hasFeather || this.chestBox) this.updateKeepers(dt)
+    if (this.hasFeather || this.hasWing || this.chestBox) this.updateKeepers(dt)
     for (const c of this.crystals) {
       if (!c.active) {
         c.timer -= dt
@@ -2566,6 +2695,7 @@ export class World {
       // final kendi düğme düzeniyle başlar: önceki bölümden kalan durum bulmacayı bozmasın
       this.switchOn = false
       this.cpSwitch = false
+      this.realm = this.cpRealm = 0
       this.events.push({ type: 'warp' })
       return
     }
@@ -2584,6 +2714,7 @@ export class World {
         this.checkpointIndex = cp.index
         this.spawn = { x: cp.x + (T - PW) / 2, y: cp.y + T * 2 - PH }
         this.cpSwitch = this.switchOn
+        this.cpRealm = this.realm
         this.events.push({ type: 'checkpoint', index: cp.index })
       }
     }
@@ -2796,6 +2927,7 @@ export class World {
     this.resetChaser()
     // düğmeler bayrağı aldığın andaki haline döner: açtığın köprü kapanmaz, kapattığın açık kalmaz
     this.switchOn = this.cpSwitch
+    this.realm = this.cpRealm
     for (const pl of this.plates) pl.pressed = false
     if (this.boss && this.boss.state !== 'down') resetBoss(this.boss)
     if (this.boss2 && this.boss2.state !== 'down') resetBoss(this.boss2)
@@ -2809,7 +2941,7 @@ export class World {
       e.state = 'idle'
       e.timer = 1
     }
-    for (const c of [...this.crystals, ...this.nitros, ...this.feathers]) {
+    for (const c of [...this.crystals, ...this.nitros, ...this.feathers, ...this.wings]) {
       c.active = true
       c.timer = 0
     }
@@ -2877,6 +3009,9 @@ export interface Snapshot {
   crystals: Array<[boolean, number]>
   nitros: Array<[boolean, number]>
   feathers: Array<[boolean, number]>
+  wings: Array<[boolean, number]>
+  realm: 0 | 1
+  cpRealm: 0 | 1
   chestOpen: boolean
   doorOpen: boolean
   bridgeHold: number[]
@@ -2908,6 +3043,9 @@ export function snapshot(w: World): Snapshot {
     crystals: w.crystals.map((c) => [c.active, c.timer]),
     nitros: w.nitros.map((c) => [c.active, c.timer]),
     feathers: w.feathers.map((c) => [c.active, c.timer]),
+    wings: w.wings.map((c) => [c.active, c.timer]),
+    realm: w.realm,
+    cpRealm: w.cpRealm,
     chestOpen: w.chestOpen,
     doorOpen: w.doorOpen,
     bridgeHold: [...w.bridgeHold],
@@ -2940,6 +3078,9 @@ export function restore(w: World, s: Snapshot) {
   s.crystals.forEach(([a, t], i) => Object.assign(w.crystals[i], { active: a, timer: t }))
   s.nitros.forEach(([a, t], i) => Object.assign(w.nitros[i], { active: a, timer: t }))
   s.feathers.forEach(([a, t], i) => Object.assign(w.feathers[i], { active: a, timer: t }))
+  s.wings.forEach(([a, t], i) => Object.assign(w.wings[i], { active: a, timer: t }))
+  w.realm = s.realm
+  w.cpRealm = s.cpRealm
   w.chestOpen = s.chestOpen
   w.doorOpen = s.doorOpen
   w.bridgeHold.clear()

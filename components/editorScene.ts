@@ -11,7 +11,7 @@
 import { BOSSES, makeBoss } from '@/game/boss'
 import { drawBoss } from '@/game/bossDraw'
 import { CITY, LAYER_H, LAYER_W, buildLayers, enemySpecies, type CityStyle, type Layers } from '@/game/art'
-import { drawEnemy, drawKeepsake, drawPortal, drawThing } from '@/game/enemyDraw'
+import { drawBelt, drawEnemy, drawKeepsake, drawPortal, drawRealmGate, drawRealmStone, drawThing } from '@/game/enemyDraw'
 import { INK, POSES, drawHero, type Look as HeroLook } from '@/game/heroDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
@@ -147,6 +147,13 @@ const ART: Record<string, Art> = {
   T: { box: [32, 34], at: [8, 10], pad: 16, paint: (c, x, y, sc) => drawThing(c, 'nitro', x, y, sc, 0, { active: true, charge: 1 }) },
   '4': { box: [32, 34], at: [8, 8], pad: 16, paint: (c, x, y, sc) => drawThing(c, 'feather', x, y, sc, 0, { active: true, charge: 1 }) },
   '5': { box: [32, 30], at: [8, 10], pad: 14, paint: (c, x, y, sc) => drawThing(c, 'chest', x, y, sc, 0, { open: 0 }) },
+  // yürüyen bant: taş zemini TerrainHD çizer (World'de katı), şeridi burada üst yüze biner
+  '7': { box: [20, 10], at: [8, 0], pad: 8, paint: (c, x, y, sc) => drawBelt(c, x - 8 * sc, y, sc, 0, 1, true, true, 0) },
+  '8': { box: [20, 10], at: [8, 0], pad: 8, paint: (c, x, y, sc) => drawBelt(c, x - 8 * sc, y, sc, 0, -1, true, true, 0) },
+  '0': { box: [36, 40], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawRealmGate(c, x, y, sc, 0.6, 0, 0) },
+  '(': { box: [20, 20], at: [8, 0], pad: 18, paint: (c, x, y, sc) => drawRealmStone(c, x - 8 * sc, y, sc, 0, 0, 1) },
+  ')': { box: [20, 20], at: [8, 0], pad: 18, paint: (c, x, y, sc) => drawRealmStone(c, x - 8 * sc, y, sc, 0, 1, 1) },
+  '9': { box: [40, 32], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawThing(c, 'wing', x, y, sc, 0, { active: true, charge: 1 }) },
   '1': { box: [36, 40], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawPortal(c, 1, x, y, sc, 0.6) },
   '2': { box: [36, 40], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawPortal(c, 2, x, y, sc, 0.6) },
   '3': { box: [36, 40], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawPortal(c, 3, x, y, sc, 0.6) },
@@ -232,7 +239,7 @@ export function paintSwatch(c: Ctx, sym: string, size: number, look: Look, city:
     // karonun sol üstü kutuda: çizim noktasından geri
     const tx = bw / 2 - art.at[0]
     const ty = bh - (art.pad ?? 6) - art.at[1]
-    const small = ['C', 'K', '$', '!', '*', 'T', 'f', 'u', '1', '2', '3', '4'].includes(sym)
+    const small = ['C', 'K', '$', '!', '*', 'T', 'f', 'u', '1', '2', '3', '4', '9', '0', '(', ')'].includes(sym)
     const dx = size / 2 - (tx + 8) * fit
     const dy = small ? size / 2 - (ty + 8) * fit : size * 0.95 - (ty + 16) * fit
     c.drawImage(cv, dx, dy, bw * fit, bh * fit)
@@ -1030,6 +1037,63 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.fillRect(x + 3.5 * u, y + 5 * u, 1.6 * u, 10 * u)
       c.fillRect(x + 11 * u, y + 5 * u, 1.6 * u, 10 * u)
       c.fillRect(x + 6.8 * u, y + 7 * u, 2.4 * u, 3 * u)
+      break
+    case '7':
+    case '8': {
+      // yürüyen bant: taş, üstünde koyu şerit ve yön okları
+      const dir = ch === '7' ? 1 : -1
+      c.fillStyle = p.tile
+      c.fillRect(x, y, s, s)
+      c.fillStyle = '#3a3442'
+      c.fillRect(x, y, s, 4.5 * u)
+      c.strokeStyle = '#f2c66a'
+      c.lineWidth = u
+      for (const ax of [5, 11]) {
+        c.beginPath()
+        c.moveTo(x + (ax - dir * 1.5) * u, y + 0.8 * u)
+        c.lineTo(x + (ax + dir * 1.5) * u, y + 2.2 * u)
+        c.lineTo(x + (ax - dir * 1.5) * u, y + 3.6 * u)
+        c.stroke()
+      }
+      break
+    }
+    case '0':
+      // evren kapısı: yarısı altın yarısı mor oval
+      c.lineWidth = 1.6 * u
+      c.strokeStyle = '#e6b45c'
+      c.beginPath()
+      c.ellipse(x + 8 * u, y + 8 * u, 5 * u, 7 * u, 0, Math.PI / 2, Math.PI * 1.5)
+      c.stroke()
+      c.strokeStyle = '#7a62c4'
+      c.beginPath()
+      c.ellipse(x + 8 * u, y + 8 * u, 5 * u, 7 * u, 0, -Math.PI / 2, Math.PI / 2)
+      c.stroke()
+      break
+    case '(':
+    case ')':
+      // evren taşı: güneşte altın, gölgede mor; ortada daire ya da hilal
+      c.fillStyle = ch === '(' ? '#e6b45c' : '#7a62c4'
+      c.fillRect(x + u, y + u, s - 2 * u, s - 2 * u)
+      c.fillStyle = ch === '(' ? '#9a6a2c' : '#3e2c78'
+      c.beginPath()
+      c.arc(x + 8 * u, y + 8 * u, 3 * u, ch === '(' ? 0 : Math.PI * 0.35, ch === '(' ? Math.PI * 2 : Math.PI * 1.65)
+      c.fill()
+      break
+    case '9':
+      // kanat halkası: altın halka, iki yanında ak kanat
+      c.strokeStyle = look.gold
+      c.lineWidth = 1.6 * u
+      c.beginPath()
+      c.arc(x + 8 * u, y + 8 * u, 4 * u, 0, Math.PI * 2)
+      c.stroke()
+      c.fillStyle = look.cream
+      for (const d of [-1, 1]) {
+        c.beginPath()
+        c.moveTo(x + (8 + d * 4) * u, y + 7 * u)
+        c.lineTo(x + (8 + d * 7.5) * u, y + 4 * u)
+        c.lineTo(x + (8 + d * 7) * u, y + 9 * u)
+        c.fill()
+      }
       break
     case '6':
       // gizli köprü taşı: kesik hatlı soluk taş (sandık açılınca katılaşır)

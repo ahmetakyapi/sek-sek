@@ -417,7 +417,7 @@ export function cut(map: string[], r: Rect): string[] {
 }
 
 /** Sağ-sol ayna: yönü olan karolar da döner (ok tuzağı). */
-const FLIP: Record<string, string> = { '>': '<', '<': '>' }
+const FLIP: Record<string, string> = { '>': '<', '<': '>', '7': '8', '8': '7' }
 export const mirrorRows = (rows: string[]): string[] => rows.map((row) => Array.from(row, (ch) => FLIP[ch] ?? ch).reverse().join(''))
 
 /** Alt-üst ayna: diken ve tavan dikeni yer değiştirir. */

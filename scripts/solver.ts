@@ -76,9 +76,10 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
 
 /**
  * Çözücünün dal açtığı (karar verilebilir) durum: yerde, halatta/teleferikte, suda, termalde, uçuşta (tüy) ya da
- * ışınlanma kapısından yeni çıkmış. verify-enemies de aynı durumlarda karar verir.
+ * ışınlanma kapısından yeni çıkmış ya da evren kapısından yeni geçmiş ya da kanat halkasından havada zıplama hakkı almış (her makro onu zıplamayla harcayabilir). verify-enemies de aynı durumlarda karar verir.
  */
-export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number }) => p.grounded || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0
+export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number }) =>
+  p.grounded || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0 || p.wing || p.realmLock >= 0
 
 /** Bir makroyu dünyada oynatır: iniş, ölüm ya da bitişte durur. each: her adımdan sonra (olayları okuyup boşaltmak için). */
 export function runMacro(w: World, m: Macro, each: () => void) {
@@ -92,7 +93,9 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     w.step(DT, inputAt(m, t, prev))
     t += DT
     // ışınlanma kapısından geçti: varılan kapının başından yeni dallar açılır (havadaysa da)
-    const warped = w.events.some((e) => e.type === 'portal')
+    // kanat halkasından geçti (havada): havadaki zıplamanın anı buradan dallanır
+    // evren kapısından geçti: dünya değişti, yeni dallar buradan
+    const warped = w.events.some((e) => e.type === 'portal' || e.type === 'realm' || (e.type === 'wing' && !w.player.grounded))
     each()
     if (warped) break
     if (w.complete) break
@@ -186,7 +189,11 @@ function key(s: Snapshot, w: World) {
   // hazine sandığı açık mı, anahtar kapıda mı harcandı (yalnız sandıklı haritada); ışınlanınca varılan kapı (çıkana dek)
   const chest = w.chestBox ? `c${s.chestOpen ? 1 : 0}${s.doorOpen ? 1 : 0}` : ''
   const warp = p.warpLock >= 0 ? `w${p.warpLock}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp
+  // kanat halkası: havada zıplama hakkı ve yakındaki boşalmış halkalar (dolana dek kullanılamaz) durumun parçası
+  const wing = w.hasWing ? (p.wing ? 'g' : '') + s.wings.flatMap(([a], i) => (!a && Math.abs(w.wings[i].x - p.x) < 260 ? [i] : [])).join('.') : ''
+  // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
+  const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm
 }
 
 export interface SolveResult {
