@@ -8,6 +8,8 @@
  *           okunur ki tarayıcı çizimi ertelemesin)
  * --kaynak  karşılaştırma için başka bir terrainDraw dosyası (ör. eski sürümün kopyası; game/ içinde durmalı)
  * --yer     kadrajın sol kenarı (karo); verilmezse başlangıç noktası
+ * --pal=şehir:tile,tileLight,tileDark,tileTop[,plank]  föyde o şehrin zemin paletini dener (art.ts'e dokunmadan; yinelenebilir)
+ * şehir@x:y o şehrin kadrajı x. karodan (ve y verilirse y. satırdan) başlar: özel karolar için (ör. sivas@8:10 buz)
  */
 const { chromium } = require('playwright')
 const esbuild = require('esbuild')
@@ -26,6 +28,7 @@ const src = path.resolve(flag('kaynak', path.join(root, 'game/terrainDraw.ts')))
 const scale = Number(flag('olcek', 3))
 const at = flag('yer', '')
 const bench = args.includes('--olc')
+const pals = args.filter((a) => a.startsWith('--pal=')).map((a) => { const [id, v] = a.slice(6).split(':'); const [tile, tileLight, tileDark, tileTop, plank] = v.split(','); return [id, { tile, tileLight, tileDark, tileTop, ...(plank ? { plank } : {}) }] })
 
 ;(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-zemin-'))
@@ -33,20 +36,22 @@ const bench = args.includes('--olc')
   fs.writeFileSync(entry, `export { TerrainHD } from ${JSON.stringify(src)}\nexport { LEVELS } from ${JSON.stringify(path.join(root, 'game/levels'))}\nexport { World } from ${JSON.stringify(path.join(root, 'game/sim'))}\nexport { CITY } from ${JSON.stringify(path.join(root, 'game/art'))}\n`)
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'silent' })
   fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><body style="margin:0;background:#222"><canvas id="c"></canvas><script src="s.js"></script><script>
+for (const [id, p] of ${JSON.stringify(pals)}) Object.assign(S.CITY[id], p)
 const cities = ${JSON.stringify(cities)}, sc = ${scale}, at = ${JSON.stringify(at)}
 const PW = 960, PH = 480, cols = Math.min(2, cities.length)
 const cv = document.getElementById('c'); cv.width = PW * cols; cv.height = PH * Math.ceil(cities.length / cols)
 const c = cv.getContext('2d')
 const world = (id) => new S.World(S.LEVELS.find((l) => l.id === id))
-window.sheet = () => cities.forEach((id, n) => {
+window.sheet = () => cities.forEach((spec, n) => {
+  const [id, place = ''] = spec.split('@'), [px, py] = place.split(':')
   const w = world(id), t = new S.TerrainHD(w, id, sc), s = S.CITY[id]
-  const camX = at ? Number(at) * 16 : Math.max(0, w.player.x - 40), camY = w.player.y - PH / sc + 62
+  const camX = px ? Number(px) * 16 : at ? Number(at) * 16 : Math.max(0, w.player.x - 40), camY = py ? Number(py) * 16 : w.player.y - PH / sc + 62
   c.save(); c.translate((n % cols) * PW, Math.floor(n / cols) * PH); c.beginPath(); c.rect(0, 0, PW, PH); c.clip()
   const g = c.createLinearGradient(0, 0, 0, PH); s.sky.forEach((k, i) => g.addColorStop(i / 2, k)); c.fillStyle = g; c.fillRect(0, 0, PW, PH)
   t.prime(camX, camY, PW, PH); t.draw(c, camX, camY, PW, PH)
-  c.fillStyle = '#fff'; c.font = '15px sans-serif'; c.fillText(id, 10, 20); c.restore()
+  c.fillStyle = '#fff'; c.font = '15px sans-serif'; c.fillText(spec, 10, 20); c.restore()
 })
-window.bench = () => cities.map((id) => {
+window.bench = () => cities.map((spec) => { const id = spec.split("@")[0]
   const w = world(id); let best = Infinity, cells = 0
   for (let k = 0; k < 5; k++) {
     const t = new S.TerrainHD(w, id, sc); let n = 0
