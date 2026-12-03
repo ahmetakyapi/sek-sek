@@ -53,7 +53,7 @@ export const BOSS_TIME: Record<string, number> = {
   kahramanmaras: 32,
   manisa: 25,
   bolu: 67,
-  erzincan: 41,
+  erzincan: 82,
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5
