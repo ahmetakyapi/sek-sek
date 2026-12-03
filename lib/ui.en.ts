@@ -1,7 +1,7 @@
 /** Arayüz metinlerinin İngilizcesi. Anahtar: Türkçe metnin kendisi (sözlükte yoksa Türkçesi görünür). */
 export const UI_EN: Record<string, string> = {
   'Üç Yeni Şehir': 'Three New Cities',
-  'Manisa, Bolu ve Erzincan: yürüyen üzüm sergileri ve Artemis’in sütunları; donup çözülen Abant ve Yedigöller’de dalış; karşı rüzgârda kanyon ve Kemaliye Taş Yolu’nun renkli tünelleri.': 'Manisa, Bolu and Erzincan: moving grape racks and the columns of Artemis; Lake Abant freezing and thawing and diving through the Seven Lakes; a canyon in a headwind and the coloured tunnels of the Kemaliye Stone Road.',
+  'Manisa, Bolu ve Erzincan: yürüyen üzüm sergileri ve Artemis’in sütunları; donup çözülen Abant ve Yedigöller’de dalış; Karanlık Kanyon ve Kemaliye Taş Yolu’nun renkli tünelleri.': 'Manisa, Bolu and Erzincan: moving grape racks and the columns of Artemis; Lake Abant freezing and thawing and diving through the Seven Lakes; the Dark Canyon and the coloured tunnels of the Kemaliye Stone Road.',
   'Daha Güzel Zemin': 'Better Ground',
   'Bütün şehirlerde zemin ve duvarlar elden geçti: taşta çatlak, toprakta katman, yüzeyde ışık ve gölge.': 'Ground and walls were reworked in every city: cracks in stone, layers in earth, light and shade on every surface.',
   "Yeni Şehir: Isparta": "New City: Isparta",

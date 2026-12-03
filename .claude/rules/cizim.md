@@ -20,7 +20,12 @@ paths:
   yarı saydam katmanlarla hacim ver (ucuz ve boyalı durur).
 - Zemin (`terrainDraw.ts`): sıra başına ılık-serin hacim, sıcak koyu harç ve ince hat, derinlikte koyulaşan ve sadeleşen
   doku, sol yüz ılık / sağ yüz serin; yürünen kenarın altında açık ışık bandı her ekranda okunur. Hücre çizim süresi
-  `node scripts/art/terrain.cjs --olc` ile ölçülür (25 Kasım: ~1,35 ms/hücre); taş taş yol çizmek bütçeyi aşar.
+  `node scripts/art/terrain.cjs --olc` ile ölçülür (25 Kasım: ~1,35 ms/hücre; 3 Aralık: ~1,9 ms/hücre, yük altında); taş taş yol çizmek bütçeyi aşar.
+  **Kaplama kalitesi (3 Aralık 2026, kullanıcı: kaplama kalitesi artsın):** her taşın tepesinde ılık ışık bandı (`crown`), altında serin
+  gölge (`belly`), ışığa bakan yüz (`facet`); birkaç karoluk bölgeler konuma bağlı ılığa/serine çalar (`wash()`, tekrar görünmesin);
+  iç köşede yumuşak ortam gölgesi (karda mavi), dış köşede kenar ışığı; kapaklar (kar, ot) açık uçta yan yüze sarkar; tahta iskelede
+  siyah hat yok, ahşabın koyusu ve damar. Malzemeler: `marble` (Manisa), `mossy` (Bolu), `canyon` (Erzincan); kapak `dry` (kuru ot).
+  Atmosfer altında açık renkli malzeme griye kaçar: paletin `tile`/`tileLight`'ını bir ton sıcak seç.
 - Birimler: karakterler 100 birim boyunda (ayak tabanı orta noktası 0,0); boss’lar dünya pikselinde
   (gövde kutusunun taban ortası 0,0; `setInkWidth` dış hattı ona göre inceltir); zemin dünya pikselinde, parça parça önbellekte.
 - Ruh hâli bütün boss’larda aynı okunur: öfkeli kaş (saldırı), titreme (işaret), sarmal göz + yıldız (yorgun), kapalı göz (uyku).

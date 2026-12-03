@@ -56,7 +56,8 @@ KEEPSAKES (son şehrin çizimini ödünç alır) · `flagMoments.ts` · `feature
 (`LevelDef.wind`, `indoor`) yazar: tasarımcı yalnız harita dosyalarına dokunur, bunları değiştiremez. Boss TASLAK kalırsa tasarımcının
 bossbot süreleri iskelet boss'la ölçülür ve çöpe gider; rüzgâr levels.ts'te yoksa tasarımcı onu bellekte sarmalayıp doğrular, sonra
 ana oturum yazmayı unutursa harita rüzgârsız oynanır. Tasarımcı rüzgâr isterse raporda değeri söyler, ana oturum levels.ts'e yazar ve
-`audit-difficulty` ile `verify-levels`'i yeniden koşar.
+`audit-difficulty`, `verify-levels` ve **`verify-chase`**'i yeniden koşar: Erzincan'da -110 (hatta -80) karşı rüzgâr bölümü
+yavaşlattı, Kangal bölümün sonunda yetişti; rüzgâr kaldırıldı, metinler yeniden yazıldı.
 
 Her şehre bir **`level-designer`** ve iki şehre birlikte tek bir **`artist`** ajanı aç, hepsini aynı mesajda.
 Görev tanımı ajanın tek bağlamıdır. İçine şunları yaz:

@@ -2874,7 +2874,7 @@ export const LEVELS: LevelDef[] = [
     plate: 24,
     subtitle: 'Taş Yol, Karanlık Kanyon ve Altıntepe',
     difficulty: 'Zor',
-    note: 'Bu sayfanın kenarı dut lekesiyle morarmış. Gezgin yazmış: “Erzincan’da rüzgâr hep karşından eser; atlayışını ona göre kur. Dağ kanyona, kanyon tünele açılır. Taş yolda her tünelin iki ağzı aynı renktir.”',
+    note: 'Bu sayfanın kenarı dut lekesiyle morarmış. Gezgin yazmış: “Erzincan’da dağ kanyona, kanyon tünele açılır. Taş yolda her tünelin iki ağzı aynı renktir.”',
     npcs: [
       { name: 'Pestilci Mürvet Hanım', look: 'teyze', text: 'Kemaliye’nin dutundan pestil sereriz, içine ceviz koyup köme sararız! Hatıraları sakladım: biri Altıntepe’de iç kalenin tepesinde, biri Girlevik’te ıslak kayanın başında, biri Karanlık Kanyon’da ikinci kayanın tepesinde.' },
       { name: 'Arkeolog Oya Hanım', look: 'teyze', text: 'Altıntepe’yi Urartular kurdu, biz fırçayla tozunu alıyoruz. İleride Girlevik var: şelale kışın donar, buzda erken dur. Şelalenin boşluğunu zıplayıp dash ile geç; düşersen havuzdan çıkarsın.' },
@@ -2882,9 +2882,9 @@ export const LEVELS: LevelDef[] = [
       { name: 'Yol Ustası Muammer Dede', look: 'amca', text: 'Dedelerimiz Taş Yol’u kazmayla oydu, ben de son tünellerde çalıştım. Meydan kapısından geç; tünellerin ağızları renk renktir, hangisi nereye çıkar, iyi düşün.' },
     ],
     medals: [150, 210, 290],
-    quips: ['Kanyon rüzgârı şapkanı aldı.', 'Taş yol sabır ister.', 'Buz şelalesi kaygandır.', 'Tulum gibi şiştin, söndün.'],
+    quips: ['Kanyonun dibi derin, düşüşü uzun.', 'Taş yol sabır ister.', 'Buz şelalesi kaygandır.', 'Tulum gibi şiştin, söndün.'],
     item: 'Kemaliye Dut Pestili',
-    intro: 'Kanyonların şehri Erzincan: Urartuların Altıntepe kalesi, kışın donan Girlevik Şelalesi, Ergan Dağı’nın teleferiği ve Fırat’ın oyduğu Karanlık Kanyon. Rüzgâr karşından eser: surda duvardan duvara sek, buzda erken dur, telden asıl, kayaya oyulmuş tünellerden geç.',
+    intro: 'Kanyonların şehri Erzincan: Urartuların Altıntepe kalesi, kışın donan Girlevik Şelalesi, Ergan Dağı’nın teleferiği ve Fırat’ın oyduğu Karanlık Kanyon. Surda duvardan duvara sek, buzda erken dur, telden asıl, kayaya oyulmuş tünellerden geç.',
     facts: [
       { title: 'Kemaliye Taş Yolu', text: 'Kemaliye’de Karanlık Kanyon’un kayalarına oyulmuş yolu köylüler kazma kürekle, kuşaktan kuşağa yüz yılı aşkın sürede açtı. Yol boyunca onlarca tünel vardır.' },
       { title: 'Altıntepe', text: 'Erzincan’ın doğusundaki Altıntepe’de Urartuların kalesi yükselir. Kazılarda tunç kazanlar, kalkanlar ve duvar resimleri bulundu; kale yaklaşık iki bin yedi yüz yıl öncesine uzanır.' },
@@ -2892,13 +2892,12 @@ export const LEVELS: LevelDef[] = [
     ],
     secret: { title: 'Tulum Peyniri', text: 'Erzincan tulum peyniri keçi derisinden tulumlarda olgunlaştırılır ve coğrafi işaretle korunur. Ufalanan yapısı ve keskin tadıyla kahvaltı sofralarının baş tacıdır.' },
     hints: [
-      'Altıntepe’ye hoş geldin! Rüzgâr karşından eser, atlayışın kısalır. Surda iki duvar arasında sekerek tırman!',
+      'Altıntepe’ye hoş geldin! Surda iki duvar arasında sekerek tırman, dikenli bacada iç kalenin yüzüne yapış!',
       'Girlevik Şelalesi dondu: buzda erken dur. Şelalenin boşluğunu zıplayıp dash ile geç, sonra ıslak kayaya tırman!',
       'Ergan Dağı: telden asıl, dikenli vadinin üstünden geç. Buz yamacında çukurlardan atla!',
       'Karanlık Kanyon: kayanın içinden tünel geçer. Dikenli yarığı zıplayıp dash ile aş, kayanın yüzüne yapış ve tırman!',
-      'Kanyonun sonu: rüzgâra karşı sabırla yürü, meydan kapısı ileride!',
+      'Kanyonun sonu: kayanın içinden geçen tünelleri izle, meydan kapısı ileride!',
     ],
-    wind: -110,
     map: roadMap(erzincanRoad),
   },
 ]

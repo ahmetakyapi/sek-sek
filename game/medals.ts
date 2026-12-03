@@ -26,7 +26,7 @@ export const SOLVER_TIME: Record<string, number> = {
   kahramanmaras: 59.1,
   manisa: 65.5,
   bolu: 74.7,
-  erzincan: 74.2,
+  erzincan: 69.7,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */

@@ -700,7 +700,7 @@ export class TerrainHD {
           img.data[o + 1] = 52
           img.data[o + 2] = 96
         }
-        img.data[o + 3] = Math.round(Math.min(1, Math.abs(v) * 1.4) * 0.11 * 255)
+        img.data[o + 3] = Math.round(Math.min(1, Math.abs(v) * 1.4) * 0.14 * 255)
       }
     WASH ??= document.createElement('canvas')
     if (WASH.width !== n || WASH.height !== m) {
@@ -1032,15 +1032,15 @@ export class TerrainHD {
       c.save()
       c.clip(aoClip)
       const tint = LOOK[this.city].cap === 'snow' ? [70, 92, 150] : this.deep
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, 13)
-      g.addColorStop(0, `rgba(${tint[0]},${tint[1]},${tint[2]},0.42)`)
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 16)
+      g.addColorStop(0, `rgba(${tint[0]},${tint[1]},${tint[2]},0.5)`)
       g.addColorStop(0.45, `rgba(${tint[0]},${tint[1]},${tint[2]},0.18)`)
       g.addColorStop(1, `rgba(${tint[0]},${tint[1]},${tint[2]},0)`)
       c.fillStyle = g
       for (const [x, y, big] of aoAt) {
         c.setTransform(c.getTransform().translate(x, y).scale(big, big * 1.2))
         c.beginPath()
-        c.arc(0, 0, 13, 0, Math.PI * 2)
+        c.arc(0, 0, 16, 0, Math.PI * 2)
         c.fill()
         c.setTransform(c.getTransform().scale(1 / big, 1 / (big * 1.2)).translate(-x, -y))
       }
@@ -1211,6 +1211,8 @@ export class TerrainHD {
     const dabL = new Path2D()
     const dabD = new Path2D()
     const vein = new Path2D()
+    const belly = new Path2D()
+    const crown = new Path2D()
     const moss = new Path2D()
     const mossLit = new Path2D()
     const g = P.gap
@@ -1243,6 +1245,22 @@ export class TerrainHD {
       dim.lineTo(dx + rr(3) + 0.2, dy - 0.4)
       if (wd < 5 || hg < 4) return
       const lerp = (u: number, v: number, t: number) => u + (v - u) * t
+      // taşın kendi hacmi: alt kısmı serin gölgede, tepesi ılık ışıkta (taş taş iki kademe; sıra gradyanının üstüne)
+      const r2 = Math.min(rr(2), rr(3))
+      const cut = 0.56 + hash(k1, k2, 127) * 0.14
+      belly.moveTo(lerp(dx, ax, 1 - cut) + 0.7, lerp(ay, dy, cut))
+      belly.lineTo(lerp(ex, bx, 1 - cut) - 0.7, lerp(by, ey, cut))
+      belly.lineTo(ex - 0.7, ey - 0.7 - r2)
+      belly.quadraticCurveTo(ex - 0.7, ey - 0.7, ex - 0.7 - r2, ey - 0.7)
+      belly.lineTo(dx + 0.7 + r2, dy - 0.7)
+      belly.quadraticCurveTo(dx + 0.7, dy - 0.7, dx + 0.7, dy - 0.7 - r2)
+      belly.closePath()
+      const top = Math.min(3.2, hg * 0.24)
+      crown.moveTo(ax + 0.9 + rr(0), ay + 0.9)
+      crown.lineTo(bx - 0.9 - rr(1), by + 0.9)
+      crown.lineTo(bx - 1.6, by + 0.9 + top)
+      crown.lineTo(ax + 1.6, ay + 0.9 + top)
+      crown.closePath()
       // fırça izi: taşın yönünde iki kısa, kıvrık darbe (ışıkta açık, gölgede koyu)
       for (let k = 0; k < (wd < 20 ? 1 : 2); k++) {
         if (wd < 20 && hash(k1, k2, 59) < 0.5) break
@@ -1257,7 +1275,7 @@ export class TerrainHD {
       }
       // yüzey: çatlak, oyuk, keski izi; kayada kırılma düzlemi
       const d = hash(k1, k2, 34)
-      if (d < 0.1) {
+      if (d < (mat === 'rock' || mat === 'mossy' || mat === 'cyclop' ? 0.15 : 0.1)) {
         const px = ax + wd * (0.2 + hash(k1, k2, 35) * 0.6)
         const sw = (hash(k1, k2, 36) - 0.5) * 4
         mark.moveTo(px, ay + 0.6)
@@ -1382,8 +1400,12 @@ export class TerrainHD {
       c.fillStyle = grad
       c.fillRect(x0, ry, x1 - x0, P.bh)
     }
-    c.fillStyle = 'rgba(255,236,200,0.05)'
+    c.fillStyle = 'rgba(255,236,200,0.08)'
     c.fill(facet)
+    c.fillStyle = 'rgba(34,30,66,0.2)'
+    c.fill(belly)
+    c.fillStyle = 'rgba(255,232,192,0.17)'
+    c.fill(crown)
     if (mat === 'marble') {
       // damar: koyu-sıcak iz, yanında cilanın açık izi
       c.lineWidth = 0.55
