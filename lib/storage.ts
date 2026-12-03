@@ -8,13 +8,14 @@ import { cleanCark, mergeCark, type CarkMark } from './cark'
 import { cleanQuiz, mergeQuiz, type QuizMark } from './quiz'
 import { betterTower, cleanTower, type TowerMark } from './tower'
 import { cleanChains, mergeChains, type ChainMarks } from './chain'
+import { cleanEvent, cleanProgress, cleanRewards, mergeEvent, mergeProgress, mergeRewards, type EventMark, type Rewards, type TaskProgress } from './gorevler'
 
 /**
  * Şehir sırası değişince (araya yeni şehir girince) artar; eski sıra ORDERS'a yazılır ki açılan şehir kimliğiyle
  * taşınsın. Haritanın kendisi değişince artırılmaz: o iş şehir başına sürümün (lib/mapVersion.ts), yalnız değişen
  * şehrin rekoru yenilenir.
  */
-export const MAP_VERSION = 21
+export const MAP_VERSION = 22
 /** bu sürümden önceki süreler geçersiz: bölümlere final eklendi */
 const TIMES_SINCE = 4
 
@@ -55,6 +56,9 @@ const FIFTY = [...FORTY_EIGHT, 'kutahya', 'samsun']
 /** Manisa eklenmeden önceki 52 şehir (harita sürümü 20) */
 const FIFTY_TWO = [...FIFTY, 'isparta', 'kahramanmaras']
 
+/** Tekirdağ eklenmeden önceki 55 şehir (harita sürümü 21) */
+const FIFTY_FIVE = [...FIFTY_TWO, 'manisa', 'bolu', 'erzincan']
+
 /** Eski sürümlerin şehir sırası: açılan şehir dizinini kimliğiyle yeni sıraya taşımak için (scripts/new-city.ts de okur ve yazar) */
 export const ORDERS: Record<number, string[]> = {
   1: ['istanbul', 'kocaeli', 'izmir', 'ankara', 'adana', 'mardin', 'malatya', 'corum', 'ordu', 'sivas', 'ardahan', 'bayburt'],
@@ -77,6 +81,7 @@ export const ORDERS: Record<number, string[]> = {
   18: FORTY_EIGHT,
   19: FIFTY,
   20: FIFTY_TWO,
+  21: FIFTY_FIVE,
 }
 
 export interface Best {
@@ -205,6 +210,12 @@ export interface Save {
   kule?: TowerMark | null
   /** Parkur Zinciri: kademe başına en iyi biten zincir (uzun zincir, eşitse kısa süre, sonra çok can; lib/chain.ts) */
   chains?: ChainMarks
+  /** Günlük ve Haftalık Görevler: bugünün ve bu haftanın sayaçları (lib/gorevler.ts TaskProgress) */
+  gorev?: TaskProgress | null
+  /** görev, sandık, etkinlik ve vitrin ödülleri: dönem anahtarı → bit maskesi (lib/gorevler.ts); para ve sezon puanı bundan hesaplanır */
+  odul?: Rewards
+  /** Haftanın Etkinliği: bu haftanın şehir başına en iyi skoru */
+  etkinlik?: EventMark | null
   /** mağazada alınan aksesuarlar: "uktun:fiyonk" (yolcuya özgü); düz kimlik ("fes") karakter ayrımından önce alınmış, iki yolcuya da açık */
   owned?: Record<string, boolean>
   /** eski kayıtta takılı tek aksesuar (yeni kayıtta `kit`; kitFor ikisini de okur) */
@@ -370,7 +381,7 @@ const mergeLooks = (local: Save['looks'], cloud: Save['looks']): Save['looks'] =
 }
 
 /** Buluta giden kısım: ilerleme ve kimlik seçimleri. Cihaza ait ayarlar (ses, tuşlar, dil, oturum) yerelde kalır. */
-const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'scarf', 'daily', 'weekly', 'rush', 'character', 'seenStory', 'tutorial', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'scarfs', 'sawEnding', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains'] as const
+const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'scarf', 'daily', 'weekly', 'rush', 'character', 'seenStory', 'tutorial', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'scarfs', 'sawEnding', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains', 'gorev', 'odul', 'etkinlik'] as const
 export const cloudPart = (s: Save) => Object.fromEntries(CLOUD_KEYS.map((k) => [k, s[k]])) as Partial<Save>
 
 /**
@@ -416,6 +427,9 @@ export function mergeSaves(local: Save, cloud: Save): Save {
     quiz: mergeQuiz(local.quiz, cloud.quiz),
     kule: betterTower(local.kule, cloud.kule),
     chains: mergeChains(local.chains, cloud.chains),
+    gorev: mergeProgress(local.gorev, cloud.gorev),
+    odul: mergeRewards(local.odul, cloud.odul),
+    etkinlik: mergeEvent(local.etkinlik, cloud.etkinlik),
     // günlük hak cihazlar arasında da tek: en son başlanan gün kalır
     dailyTry: (local.dailyTry ?? '') > (cloud.dailyTry ?? '') ? local.dailyTry : cloud.dailyTry,
     stats: mergeStats(local.stats, cloud.stats),
@@ -497,7 +511,7 @@ export function resumeFor(s: Save): number {
 }
 
 /** Bu tarayıcıdaki ilerlemeyi siler (ayarlar kalır): çıkışta ve başka bir hesaba ait ilerleme yerine */
-export const clearProgress = (s: Save): Save => ({ ...restartJourney(s), daily: { last: '', count: 0 }, weekly: { last: '', count: 0 }, scarf: 'al', migrated: true, owner: null, meydan: null, trio: null, stats: undefined, maraton: null, rules: {}, challenges: {}, coop: {}, rushPlus: {}, feats: {}, ach: {}, pins: undefined, turnuva: null, ayna: {}, gezgin: {}, story: undefined, cark: null, quiz: null, kule: null, chains: {}, sawEnding: false, owned: {}, accessory: undefined, kit: undefined, kits: undefined, looks: undefined, scarfs: undefined })
+export const clearProgress = (s: Save): Save => ({ ...restartJourney(s), daily: { last: '', count: 0 }, weekly: { last: '', count: 0 }, scarf: 'al', migrated: true, owner: null, meydan: null, trio: null, stats: undefined, maraton: null, rules: {}, challenges: {}, coop: {}, rushPlus: {}, feats: {}, ach: {}, pins: undefined, turnuva: null, ayna: {}, gezgin: {}, story: undefined, cark: null, quiz: null, kule: null, chains: {}, gorev: null, odul: undefined, etkinlik: null, sawEnding: false, owned: {}, accessory: undefined, kit: undefined, kits: undefined, looks: undefined, scarfs: undefined })
 
 /** Giriş yapan hesaba katılabilecek yerel ilerleme: misafirinki ya da zaten o hesabınki; başka hesabınki boşaltılır */
 export function adoptable(local: Save, playerId: string): Save {
@@ -621,5 +635,5 @@ export function cleanIncoming(raw: Record<string, unknown>): Partial<Save> {
       const items = b.items as unknown[]
       best[id] = { ...(b as unknown as Best), items: [0, 1, 2].map((i) => items[i] === true) }
     }
-  return { ...(raw as Partial<Save>), looks: cleanLooks(raw.looks), trio: cleanTrio(raw.trio), story: cleanStory(raw.story), cark: cleanCark(raw.cark), quiz: cleanQuiz(raw.quiz), kule: cleanTower(raw.kule), chains: cleanChains(raw.chains), best, stamps: flags(raw.stamps), charms: flags(raw.charms), bosses: flags(raw.bosses), unlocked: Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(LEVELS.length - 1, raw.unlocked as number)) : 0 }
+  return { ...(raw as Partial<Save>), looks: cleanLooks(raw.looks), trio: cleanTrio(raw.trio), story: cleanStory(raw.story), cark: cleanCark(raw.cark), quiz: cleanQuiz(raw.quiz), kule: cleanTower(raw.kule), chains: cleanChains(raw.chains), gorev: cleanProgress(raw.gorev), odul: cleanRewards(raw.odul), etkinlik: cleanEvent(raw.etkinlik), best, stamps: flags(raw.stamps), charms: flags(raw.charms), bosses: flags(raw.bosses), unlocked: Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(LEVELS.length - 1, raw.unlocked as number)) : 0 }
 }

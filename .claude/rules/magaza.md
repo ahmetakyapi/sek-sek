@@ -1,5 +1,6 @@
 ---
 paths:
+  - "lib/gorevler.ts"
   - "components/Shop.tsx"
   - "components/HeroTurntable.tsx"
   - "components/Portrait.tsx"
@@ -56,3 +57,9 @@ arka) arasında kısa yatay sıkıştırma + çapraz geçiş (en dar anda gövde
 içindir: `game/heroTurn.ts` `drawHeroTurn`; yüz portrenin parçalarından (`portraitDraw.ts` `drawTurnHead`), sırt eşyası oyundaki yan
 çizimden (`heroDraw.ts` `drawBackGear`). Oyundaki karakter yan görünüşte kalır. Yeni aksesuar ya da görünüm eklerken dört görüşte de bak.
 Portrelerin ilk karesi önbellekte (`components/Portrait.tsx`): sekme geçişinde boş kare yok.
+
+**Günün Vitrini ve ödül atkıları (3 Aralık 2026).** Mağaza'nın ilk sekmesi "Vitrin": `vitrinFor(gün, yolcu)` her gün yolcu başına iki indirimli öğe (%35; aksesuar fiyatı ≥ 5,
+görünüm ≥ 3, mühürlü yok, art arda iki gün aynısı yok). Alım `Game.tsx` `buyDeal`: `owned` + `odul['v:<gün>:<yolcu>']` biti; `walletOf` tam fiyatı düşer, fark `dealRefund` ile
+geri eklenir (cüzdan `walletFor`: kazanç + mod parçaları + `rewardCoins` + `dealRefund`). Atkı sekmesinin altında "Ödül Atkıları" (`REWARD_SCARVES`: `sezon-01..12`, `hafta-*`;
+`need: 0`, yalnız `rewardScarves(odul)` içindekiler seçilebilir). Atkı kimliği okunurken `ALL_SCARVES` kullan (`scarfFor`). Paylaşım kartı (`app/skor/kart`) atkı başına hazır portre
+dosyası kullandığı için ödül atkısını varsayılan renkte gösterir (`lib/share.ts` bilerek SCARVES'la sınırlı).

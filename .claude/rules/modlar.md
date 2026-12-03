@@ -1,5 +1,9 @@
 ---
 paths:
+  - "lib/gorevler.ts"
+  - "tests/gorevler.test.ts"
+  - "components/Gorevler.tsx"
+  - "components/Etkinlik.tsx"
   - "components/Modes.tsx"
   - "components/FunModes.tsx"
   - "components/Cark.tsx"
@@ -171,3 +175,20 @@ Menü denetimi `zincir`, `zincir-efsane`, `zincir-koptu`.
 - **Çarkıfelek** (`cark`, Meydan Okuma, `components/Cark.tsx`): `spinCark(tohum, şehirler)` bitirilmiş ve TASLAK olmayan şehirden birini, kuralı `RULES` + `RAGE_RULES` içinden o şehirde `ruleFits` olanlardan seçer (NO_DASH_OK, SLIPPERY_OK… listeleri; kanıtsız fizik kuralı çıkmaz). Tohum `gün:toplamÇevirme`: sayfayı tazelemek yeniden çevirmez. Koşu serbest Kurallı Koşu altyapısında (`modeRef.cark`); Kurallı Koşu rekoru ve `kural:<şehir>:<kural>` tablosu normal işler (aynı şehir + kural, karşılaştırılabilir; çarkın kendi tablosu yok). İz `save.cark` (`CarkMark`: günün ödüllü çevirmesi, seri, açık koşu, gün gün kazanç `earn`; `mergeCark` gün başına en çoğu, `cleanCark`, `CLOUD_KEYS`). Günde `CARK_PAID` (3) ödüllü çevirme: biten koşu kuralın `RULE_ART` zorluğuna göre parça verir (`CARK_REWARD` 2/3/4/6/8), sonrası ödülsüz. Bitirmeden yeniden çevirmek seriyi sıfırlar ve hakkı yer (kolay kural avlanmasın); açık koşu çark ekranında "Koşuya Başla" ile sürer. Zorluk çağırandan gelir: `lib/cark.ts` sunucuda da yüklenir (`storage.ts`), `'use client'` bileşen dosyasını içe aktarmaz. Dönüş 2,6 sn, hareketi azalt açıksa yok.
 - **Defter Bilmecesi** (`quiz`, Keşfet ve Dinlen, `components/Quiz.tsx`): `makeQuiz(tohum, havuz)` on soru (facts başlığı, hatıra, takma ad, boss adı, bölüm adı → şehir), her soruda başka şehir, dört benzersiz seçenek; ipucu şehrin adını (TR/EN) içeriyorsa ya da başka bir seçeneğin ipuçlarıyla aynıysa elenir. **Karar:** sorular ve seçenekler yalnız bitirilmiş şehirlerden (defter oyuncunun gezdiğini sorar, bilinmeyen şehri tahmin ettirmez); dörtten az şehirde kilitli, on şehirden azında sınav şehir sayısı kadar. TASLAK metinli şehir (`draftCity`) sorulmaz, çarka da girmez. Puan doğru başına 100 + hız bonusu (3 sn'ye dek 50, 15 sn'de 0). İz `save.quiz` (`QuizMark`, `mergeQuiz` en iyisi, tam puan bir kez); ilk on soruda on `QUIZ_PRIZE` (10) parça.
 - **Para:** ikisinin parçası `earned(...) + carkCoins + quizCoins` olarak cüzdana eklenir (Game.tsx `modeCoins`), iki yolcuya da tamdır. Başarımlar `cark10`, `quizPerfect`. Menü denetimi `cark`, `cark-sonuc`, `cark-bitis`, `bilmece`, `bilmece-soru`, `bilmece-en`.
+
+**Sürekli içerik: Görevler, Haftalık Sandık, Sezon Yolu, Haftanın Etkinliği (3 Aralık 2026).** Hepsi tarihten türer, yayın gerekmez: saf mantık `lib/gorevler.ts`
+(`tests/gorevler.test.ts`), gün ve hafta İstanbul saatiyle. Seçimler dönem zinciriyle (`periodPick`, çapa 2026-01-01): art arda iki gün ya da hafta ortak öğe almaz,
+sunucu ve istemci aynı sonucu bulur. **Havuzlar yalnız sona eklenerek büyür** (sıra değişirse geçmiş ve bugünkü seçim kayar).
+- **Görevler** (`components/Gorevler.tsx`, Modlar → Bugün başlığındaki "◎ Görevler n/3 · Basamak k"): günde 3 (`DAILY_TASKS`, 12'lik havuz), haftada 4 (`WEEKLY_TASKS`, 9'luk) görev.
+  Yalnız oyunun ölçtüğü sayılar: `Game.tsx` `finish()` her dalda bir `RunReport` (şehir, mücadele, boss, günlük, kural, etkinlik; düşüş, dash, basış, zıplama, hatıra, madalya)
+  verir, `reportRun` → `applyRun`. Sakin Gezi, Rahat Mod, özel harita ve Ayna Yolu saymaz. Biten görev bölüm sonunda `earned` listesinde, öbür bitişlerde ekranın altında şerit (`taskNote`).
+  Üçü bitince günün bonusu, dördü bitince **Haftalık Sandık** (8 parça + haftanın dönen ödül atkısı `weekScarf`, yeni çizim yok: renk atkısı).
+- **Ödül kaydı** `save.odul` bit maskesi: `g:<gün>` (bit 0-2 görev, 3 bonus), `h:<pazartesi>` (0-3 görev, 4 sandık), `e:<pazartesi>` (etkinlik şehirleri), `v:<gün>:<yolcu>`
+  (vitrin alımları). Birleşme VEYA, kaybolmaz. Para (`rewardCoins`) ve sezon puanı (`seasonPoints`) bu anahtarlardan **hesaplanır**, saklanan sayaç yok. Sayaçlar `save.gorev`
+  (yalnız bugün ve bu hafta; birleşmede aynı günde büyüğü).
+- **Sezon Yolu:** her ay bir sezon (`SEASONS[ay]`: ad + tema), 25 basamak, 40 puanda bir basamak; 15. basamak sezona özel atkı (`sezon-<ay>`), her beşinci 5 parça, sonuncusu 10,
+  ötekiler 1. Haftalık ödüller perşembenin ayına sayılır (ISO). Kazanılan atkı ve para kalıcıdır.
+- **Haftanın Etkinliği** (`event` kutucuğu, Meydan Okuma ailesi, `components/Etkinlik.tsx`): `eventFor(pazartesi)` bir Sinir Bozucu kuralı (`EVENT_RULES`: tek can ve bayraksız yok)
+  ve RAGE_PROVEN ∩ `ruleFits` şehirlerinden haftanın tohumuyla ilk üç. Koşu `startEvent` → `startRule` + `modeRef.event = hafta`; kilitli şehir de koşulur. İz `save.etkinlik`
+  (`EventMark`, yalnız bu hafta, şehir başına en iyi). Skor `etkinlik:<hafta>:<şehir>`; üçünü bitirenler toplamla sıralanır. Kanıt listesine şehir eklenince yalnız sırası ilk üçe giren hafta değişir.
+- Menü denetimi: `gorevler`, `gorevler-yeni`, `gorevler-en`, `etkinlik`, `etkinlik-sonu`, `dukkan-vitrin`, `dukkan-atki-odul`, `skorlar-sezon`, `skorlar-etkinlik`.

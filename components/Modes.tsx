@@ -13,6 +13,7 @@ import { FAMILIES, FAMILY_ORDER, Heat, RULE_ART, RuleIcon, byHeat, rulePerks } f
 import { type CharacterId } from '@/game/characters'
 import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, RAGE_COURSES, challengeLevel } from '@/game/challenges'
 import { useLastWinner } from '@/components/Tournament'
+import { eventFor, mondayOf } from '@/lib/gorevler'
 import { CarkGlyph } from '@/components/Cark'
 import { QuizGlyph } from '@/components/Quiz'
 import { BOSSES } from '@/game/boss'
@@ -93,6 +94,10 @@ export function ModesHub({
   onChallenges,
   challengeDone,
   onTournament,
+  onEvent,
+  eventDone,
+  onTasks,
+  tasks,
   onGezgin,
   onCalm,
   onStory,
@@ -168,6 +173,12 @@ export function ModesHub({
   /** bitirilen mücadele sayısı */
   challengeDone: number
   onTournament: () => void
+  /** Haftanın Etkinliği ve bu hafta biten şehir sayısı (0-3) */
+  onEvent: () => void
+  eventDone: number
+  /** Görevler ekranı; bugün biten görev ve sezon basamağı (Bugün başlığındaki giriş) */
+  onTasks: () => void
+  tasks: { daily: number; tier: number }
   onGezgin: () => void
   onCalm: () => void
   onStory: () => void
@@ -193,6 +204,7 @@ export function ModesHub({
   onBack: () => void
 }) {
   const winner = useLastWinner(today)
+  const ev = eventFor(mondayOf(today))
   const week = tournamentWeek(today)
   const tIds = tournamentFor(week)
   const tDone = tournament?.week === week ? tIds.filter((id) => tournament.best[id] !== undefined).length : 0
@@ -260,6 +272,7 @@ export function ModesHub({
     chain: chain.open,
     rooms: rooms.open > 0,
     cark: rulesOpen,
+    event: true,
     duel: true,
     coop: true,
     gezgin: true,
@@ -293,6 +306,7 @@ export function ModesHub({
     chain: onChain,
     rooms: onRooms,
     cark: onCark,
+    event: onEvent,
     duel: go('duel', onDuel),
     coop: go('coop', onCoop),
     gezgin: onGezgin,
@@ -366,6 +380,7 @@ export function ModesHub({
     chain: t('Bir kademenin parkurlarını arka arkaya koş, beş canla.'),
     rooms: t('Kapalı bulmaca odaları: anahtar, sandık, ışınlanma, uçuş.'),
     cark: t('Çark şehri ve kuralı seçer; bitir, parça kazan.'),
+    event: t('Her hafta bir Sinir Bozucu kuralıyla üç şehir; toplam skor sıralanır.'),
     duel: t('İki oyuncu aynı yolda yarışır, yan yana ya da sırayla.'),
     coop: t('İki yolcu tek klavyede birlikte ilerler.'),
     gezgin: t('Tohumdan çıkan kesitleri koş, toplamını yaz.'),
@@ -471,6 +486,9 @@ export function ModesHub({
                 </span>
                 <span className="font-display text-[15px] tracking-wide text-cream">{t('Bugün')}</span>
                 <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-gold to-transparent opacity-45" />
+                <button className="mode-strip-btn hit shrink-0 whitespace-nowrap text-[13px] font-semibold text-gold" onClick={onTasks} title={t('Günlük ve haftalık görevler, Haftalık Sandık ve Sezon Yolu')}>
+                  ◎ {t('Görevler {n}/3', { n: tasks.daily })} · {t('Basamak {k}', { k: tasks.tier })} ›
+                </button>
               </h3>
               <div className="stagger grid gap-2 lg:grid-cols-3 wide:grid-cols-3">
                 <div className="mode-card today flex min-w-0 flex-col gap-2 p-3 short:p-2.5 [--tone:var(--color-gold)]">
@@ -647,8 +665,20 @@ export function ModesHub({
                 )}
               </TileGroup>
             ) : null}
-            {vis('rush') || vis('tower') || vis('marathon') || vis('chase') || vis('rage') || vis('chain') || vis('rooms') || vis('cark') ? (
+            {vis('event') || vis('rush') || vis('tower') || vis('marathon') || vis('chase') || vis('rage') || vis('chain') || vis('rooms') || vis('cark') ? (
               <TileGroup label={t('Meydan Okuma')} glyph="▲" tone="var(--color-coral)" className="wide:col-span-2 lg:wide:col-span-4" cols="wide:grid-cols-2 lg:wide:grid-cols-4">
+                {vis('event') && (
+                  <ModeTile
+                    id="event"
+                    tone="var(--color-coral)"
+                    title={t('Haftanın Etkinliği')}
+                    desc={tileDesc.event}
+                    status={`${t(DAILY_RULES[ev.rule].name)} · ${eventDone}/3`}
+                    onClick={() => activate('event')}
+                    extra={<RankChip onClick={() => onBoard('modlar', 'etkinlik')} />}
+                    art={<RuleIcon rule={ev.rule} size={30} className="text-coral" />}
+                  />
+                )}
                 {vis('rush') && (
                   <ModeTile
                     id="rush"
@@ -1091,6 +1121,8 @@ export interface DailyResult {
   tries?: number
   /** Çarkıfelek'in koşusu: kazanılan parça (ödülsüz çevirmede 0) ve seri */
   cark?: { coins: number; streak: number }
+  /** Haftanın Etkinliği'nin haftası: skor etkinlik tablosuna gider */
+  event?: string
 }
 
 /** Günlük bitiş: skorun nasıl hesaplandığı satır satır, günlük sıralama ve yeniden deneme */
@@ -1126,7 +1158,7 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
             <span style={{ color: fam.color }}>
               <RuleIcon rule={result.run.rule} size={16} />
             </span>
-            {result.cark ? t('Çarkıfelek') : result.free ? t('Kurallı Koşu') : t('Günlük Meydan Okuma')} · <span className="text-cream">{t(rule.name)}</span>
+            {result.cark ? t('Çarkıfelek') : result.event ? t('Haftanın Etkinliği') : result.free ? t('Kurallı Koşu') : t('Günlük Meydan Okuma')} · <span className="text-cream">{t(rule.name)}</span>
           </p>
           {result.cark && (
             <p className="count-pop mt-2 inline-block border-2 border-gold/60 bg-gold/10 px-2.5 py-1 text-[14px] font-bold text-gold">
@@ -1170,7 +1202,7 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
               ) : status === 'error' ? (
                 <span className="text-accent-2">{t('Skor kaydedilemedi. Bağlantını kontrol et ya da yeniden giriş yap.')}</span>
               ) : status === 'sent' && rank ? (
-                <strong className="text-gold">{result.free ? t('Bu kuralın tablosunda {rank}. sıradasın.', { rank }) : t('Bugünün sıralamasında {rank}. sıradasın.', { rank })}</strong>
+                <strong className="text-gold">{result.event ? t('Bu şehrin etkinlik tablosunda {rank}. sıradasın.', { rank }) : result.free ? t('Bu kuralın tablosunda {rank}. sıradasın.', { rank }) : t('Bugünün sıralamasında {rank}. sıradasın.', { rank })}</strong>
               ) : null}
           </p>
           <div className={`mt-4 grid gap-2.5 short:mt-2 ${onRetry ? 'grid-cols-2' : 'grid-cols-[minmax(0,1fr)_auto]'}`}>
@@ -1182,13 +1214,20 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
               <p className="flex items-center text-[13px] leading-snug text-muted">{t('Bugünkü hakkın bu. Yarın yeni bir şehir.')}</p>
             )}
             <button className={`pixel-btn justify-center ${onRetry ? '' : 'primary px-10'}`} onClick={onModes} autoFocus={!onRetry}>
-              {t('Modlar')}
+              {result.event ? t('Etkinlik') : t('Modlar')}
             </button>
           </div>
         </div>
         {/* sağ: günlükte bugünün sıralaması (sol sütunun boyunda, kendi içinde kayar); serbest koşuda kural */}
         <div className="mt-5 flex min-h-0 flex-1 flex-col short:mt-0 wide:relative wide:mt-0">
-          {result.free ? (
+          {result.event ? (
+            <>
+              <SectionTitle title={t('Bu Haftanın Sıralaması')} note={`${t('Haftanın Etkinliği')} · ${t(rule.name)}`} tone={fam.color} />
+              <div className="overlay-scroll mt-2 min-h-[120px] flex-1 overflow-y-auto pr-1 wide:absolute wide:inset-x-0 wide:bottom-0 wide:top-8 wide:mt-0">
+                <Board kind="etkinlik" week={result.event} me={player} refresh={status === 'sent' ? 1 : 0} compact />
+              </div>
+            </>
+          ) : result.free ? (
             <>
               <SectionTitle title={t('Bu Kuralın Sıralaması')} note={`${lv.name} · ${t(rule.name)}`} tone={fam.color} />
               <div className="overlay-scroll mt-2 min-h-[120px] flex-1 overflow-y-auto pr-1 wide:absolute wide:inset-x-0 wide:bottom-0 wide:top-8 wide:mt-0">

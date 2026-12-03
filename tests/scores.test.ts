@@ -10,6 +10,7 @@ import { LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { BOSS_FLOOR_MS, minScoreMs, minTimeMs } from '../lib/antiCheat'
 import { dailyBoss, dailyRun, istanbulDay, shiftDay, tournamentFor, tournamentWeek } from '../lib/extras'
+import { eventFor, mondayOf, seasonBoardKeys, seasonBoardPoints, weekMonth } from '../lib/gorevler'
 import { runPoints } from '../lib/points'
 import { parseShare } from '../lib/share'
 
@@ -300,6 +301,50 @@ describe('skor tablosu', () => {
     // arkadaş süzgeci: yalnız verilen adlar ve oyuncunun kendisi
     expect((await get(`level=turnuva&week=${week}&names=ayşe&me=Cemre`)).scores.map((r) => r.name)).toEqual(['Ayşe'])
     expect((await get('level=ankara&names=bora,cemre')).scores.map((r) => r.name)).toEqual(['Bora', 'Cemre'])
+  })
+
+  it('Haftanın Etkinliği: yalnız bu haftanın kuralı ve üç şehri; alt sınır şehrin yolu; üçünü bitirenler toplamla sıralanır', async () => {
+    const ev = eventFor(mondayOf(istanbulDay(new Date())))
+    const go = (p: (typeof P)[number], city: string, timeMs: number, w = ev.week) => post({ level: 'etkinlik', week: w, city, playerId: p.id, token: p.token, timeMs, deaths: 1, items: 0 })
+    const floor = (c: string) => minScoreMs(`etkinlik:${ev.week}:${c}`)
+    expect(floor(ev.cities[0])).toBe(minTimeMs(LEVELS.find((l) => l.id === ev.cities[0])!))
+    expect((await go(P[0], ev.cities[0], floor(ev.cities[0]) + 60000, '2020-H01')).status).toBe(400)
+    const other = LEVELS.find((l) => !ev.cities.includes(l.id))!.id
+    expect((await go(P[0], other, 200000)).status).toBe(400)
+    expect((await go(P[0], ev.cities[0], floor(ev.cities[0]) - 1)).status).toBe(422)
+    for (const [i, c] of ev.cities.entries()) await go(P[0], c, floor(c) + 90000 + i)
+    for (const c of ev.cities.slice(0, 2)) await go(P[1], c, floor(c) + 60000)
+    const last = await go(P[1], ev.cities[2], floor(ev.cities[2]) + 60000)
+    expect(last.j).toMatchObject({ week: { rank: 1 } })
+    await go(P[2], ev.cities[0], floor(ev.cities[0]) + 1000) // tek şehir: sıralamaya girmez
+    const b = await get(`level=etkinlik&week=${ev.week}`)
+    expect(b.scores.map((r) => r.name)).toEqual(['Bora', 'Ayşe'])
+    expect((await get('level=etkinlik&week=2026-H99')).total ?? 0).toBe(0)
+    // etkinlik satırları turnuva tablosuna karışmaz
+    expect((await get(`level=turnuva&week=${ev.week}`)).scores.every((r) => r.timeMs !== b.scores[0].timeMs)).toBe(true)
+  })
+
+  it('Sezon Sıralaması: puan sunucuda doğrulanmış satırlardan hesaplanır; istemcinin bildirdiği puan ve başka tablolar sayılmaz', async () => {
+    // turnuva ve etkinlik haftası perşembesinin ayına sayılır: bu haftanın satırlarının ayına bakılır
+    const month = weekMonth(mondayOf(istanbulDay(new Date())))
+    // istemci puan uyduramaz: gövdedeki "points" yok sayılır, bilinmeyen tablo reddedilir
+    expect((await post({ level: 'sezon', month, points: 99999, playerId: P[2].id, token: P[2].token, timeMs: 60000, deaths: 0, items: 0 })).status).toBe(400)
+    const keys = seasonBoardKeys(month)
+    const rows = await pg.query<{ name: string; level: string }>(`select name, level from seksek_scores where level = any($1)`, [keys])
+    const expected = new Map<string, number>()
+    for (const p of P) expected.set(p.name, seasonBoardPoints(rows.rows.filter((r) => r.name === p.name).map((r) => r.level)))
+    const s = await get(`level=sezon&month=${month}`)
+    expect(s.scores.length).toBeGreaterThan(0)
+    for (const r of s.scores) expect(r.points).toBe(expected.get(String(r.name)))
+    // sıralama puana göre azalır
+    const pts = s.scores.map((r) => Number(r.points))
+    expect([...pts].sort((a, b) => b - a)).toEqual(pts)
+    // Bora bu haftanın etkinliğini ve turnuvasını tamamladı: iki tam hafta bonusu
+    const bora = rows.rows.filter((r) => r.name === 'Bora').map((r) => r.level)
+    expect(seasonBoardPoints(bora)).toBeGreaterThanOrEqual(2 * (3 * 20 + 30))
+    // şehir ve kural satırları sezon puanına girmez
+    expect(keys.some((k) => k.endsWith('@s') || k.startsWith('kural:'))).toBe(false)
+    expect((await get('level=sezon&month=2026-13')).total ?? 0).toBe(0)
   })
 })
 

@@ -1,0 +1,167 @@
+'use client'
+
+import { daysLeft } from '@/components/Tournament'
+import { Overlay, ic } from '@/components/ui'
+import { istanbulDay, type Scarf } from '@/lib/extras'
+import { COINS, POINTS, SCARF_TIER, SEASON_TIERS, TIER_STEP, seasonOf, seasonPoints, seasonScarf, taskBoard, tierOf, tierReward, weekScarf, type Rewards, type TaskProgress } from '@/lib/gorevler'
+import { useLang, useT } from '@/lib/i18n'
+
+/** ayın sonuna (İstanbul) kaç gün kaldı: 1 = bugün son gün */
+const monthLeft = (today: string) => {
+  const [y, m, d] = today.split('-').map(Number)
+  return new Date(Date.UTC(y, m, 0)).getUTCDate() - d + 1
+}
+
+/** atkının renk örneği: iki tonlu küçük şerit */
+function Swatch({ scarf, size = 22 }: { scarf: Scarf; size?: number }) {
+  return <span aria-hidden className="inline-block shrink-0 rounded-sm shadow-[0_0_0_2px_rgba(0,0,0,0.35)]" style={{ width: size, height: size * 0.55, background: `linear-gradient(180deg, ${scarf.color} 0 60%, ${scarf.shade} 60% 100%)` }} />
+}
+
+/** tek görev satırı: metin, sayaç ve ödül */
+function TaskRow({ text, have, target, done, coins, points }: { text: string; have: number; target: number; done: boolean; coins: number; points: number }) {
+  const t = useT()
+  return (
+    <li className={`mode-tile grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 short:py-1 ${done ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'}`}>
+      <span className={`flex h-8 w-8 items-center justify-center rounded-full bg-panel-2 font-display text-[14px] ${done ? 'text-teal shadow-[0_0_0_2px_var(--color-teal)]' : 'text-gold shadow-[0_0_0_2px_var(--color-gold)]'}`} aria-hidden>
+        {done ? '✓' : '◎'}
+      </span>
+      <span className="min-w-0">
+        <span className="block font-display text-[15px] leading-tight text-cream">{text}</span>
+        {target > 1 && (
+          <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-ink/60" role="progressbar" aria-valuemin={0} aria-valuemax={target} aria-valuenow={have} aria-label={text}>
+            <span className={`block h-full ${done ? 'bg-teal' : 'bg-gold'}`} style={{ width: `${(have / target) * 100}%` }} />
+          </span>
+        )}
+      </span>
+      <span className="text-right leading-tight">
+        <span className="block font-display text-[15px] tabular-nums text-cream">{target > 1 ? `${have}/${target}` : done ? '1/1' : '0/1'}</span>
+        <span className="block whitespace-nowrap text-[12px] text-muted">{t('+{c} parça · +{p}', { c: coins, p: points })}</span>
+      </span>
+    </li>
+  )
+}
+
+/**
+ * Görevler: bugünün üç görevi, haftanın dört görevi ve sandığı, ayın Sezon Yolu tek ekranda. Hepsi tarihten türer
+ * (lib/gorevler.ts) ve İstanbul saatiyle kendiliğinden yenilenir; ödüller kayıttaki `odul` bitlerinden hesaplanır.
+ */
+export function GorevlerHub({ gorev, odul, eventDone, onEvent, onSeasonBoard, onBack }: { gorev: TaskProgress | null | undefined; odul: Rewards | undefined; eventDone: number; onEvent: () => void; onSeasonBoard: () => void; onBack: () => void }) {
+  const t = useT()
+  const lng = useLang()
+  const today = istanbulDay(new Date())
+  const board = taskBoard(gorev, odul, today)
+  const month = today.slice(0, 7)
+  const season = seasonOf(month)
+  const points = seasonPoints(odul)[month] ?? 0
+  const tier = tierOf(points)
+  const sScarf = seasonScarf(month)
+  const wScarf = weekScarf(board.monday)
+  const scarfName = (s: Scarf) => (lng === 'en' ? s.nameEn : s.name)
+  const dailyDone = board.daily.filter((x) => x.done).length
+  const weeklyDone = board.weekly.filter((x) => x.done).length
+  const wLeft = daysLeft(today)
+  const mLeft = monthLeft(today)
+  const toNext = tier >= SEASON_TIERS ? 0 : TIER_STEP - (points % TIER_STEP)
+  const next = tier < SEASON_TIERS ? tierReward(tier + 1) : null
+  return (
+    <Overlay>
+      <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-6 short:py-3 wide:max-w-[min(1120px,100%)]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t('Görevler')}</h2>
+            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Her gün üç görev, her hafta dört görev ve bir sandık; hepsi sezon puanı getirir.')}</p>
+          </div>
+          <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
+            {ic(t('← Geri'))}
+          </button>
+        </div>
+        <div className="overlay-scroll mt-4 grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto pr-1 max-lg:gap-5 lg:auto-rows-auto lg:grid-cols-3 lg:overflow-visible short:mt-2">
+          {/* bugünün görevleri */}
+          <section className="flex flex-col gap-1.5 lg:min-h-0 lg:overflow-y-auto" aria-label={t('Bugün')}>
+            <h3 className="flex items-center justify-between gap-2 font-display text-[18px] text-gold">
+              {t('Bugün')}
+              <span className="font-mono text-[13px] font-bold text-muted">{dailyDone}/3</span>
+            </h3>
+            <ul className="grid gap-1.5">
+              {board.daily.map((x) => (
+                <TaskRow key={x.def.id} text={t(x.def.text, { n: x.def.target })} have={x.have} target={x.def.target} done={x.done} coins={COINS.task} points={POINTS.task} />
+              ))}
+            </ul>
+            <p className={`mt-auto border-t-2 border-line px-1 pt-2 text-[13px] leading-snug ${board.dayBonus ? 'text-teal' : 'text-muted'}`}>
+              {board.dayBonus ? t('Günün Görevleri Tamam: +{c} parça, +{p} puan alındı.', { c: COINS.dayBonus, p: POINTS.dayBonus }) : t('Üçü bitince +{c} parça ve +{p} puan. Yeni görevler gece yarısı.', { c: COINS.dayBonus, p: POINTS.dayBonus })}
+            </p>
+          </section>
+          {/* bu haftanın görevleri ve sandık */}
+          <section className="flex flex-col gap-1.5 lg:min-h-0 lg:overflow-y-auto" aria-label={t('Bu Hafta')}>
+            <h3 className="flex items-center justify-between gap-2 font-display text-[18px] text-gold">
+              {t('Bu Hafta')}
+              <span className="font-mono text-[13px] font-bold text-muted">{wLeft === 1 ? t('Bugün Son Gün') : t('{n} Gün Kaldı', { n: wLeft })}</span>
+            </h3>
+            <ul className="grid gap-1.5">
+              {board.weekly.map((x) => (
+                <TaskRow key={x.def.id} text={t(x.def.text, { n: x.def.target })} have={x.have} target={x.def.target} done={x.done} coins={COINS.weekTask} points={POINTS.weekTask} />
+              ))}
+            </ul>
+            <div className={`mode-tile mt-auto flex items-center gap-2.5 px-2.5 py-2 short:py-1 ${board.chest ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-coral)]'}`}>
+              <span className="font-display text-[24px] leading-none" aria-hidden>
+                {board.chest ? '✦' : '▣'}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-[15px] leading-tight text-cream">{board.chest ? t('Haftalık Sandık Açıldı') : t('Haftalık Sandık')}</span>
+                <span className="flex items-center gap-1.5 text-[12px] leading-snug text-muted">
+                  <Swatch scarf={wScarf} size={18} />
+                  <span className="line-clamp-2">{t('+{c} parça ve {s} atkısı', { c: COINS.chest, s: scarfName(wScarf) })}</span>
+                </span>
+              </span>
+              <span className="shrink-0 font-display text-[15px] tabular-nums text-cream">{weeklyDone}/4</span>
+            </div>
+            <button className="pixel-btn tone justify-center py-1.5 text-[13px] [--tone:var(--color-gold)]" onClick={onEvent}>
+              {ic(t('🏆 Haftanın Etkinliği {n}/3', { n: eventDone }))}
+            </button>
+          </section>
+          {/* Sezon Yolu */}
+          <section className="flex flex-col gap-1.5 lg:min-h-0 lg:overflow-y-auto" aria-label={t('Sezon Yolu')}>
+            <h3 className="flex items-center justify-between gap-2 font-display text-[18px] text-gold">
+              {t('Sezon Yolu')}
+              <span className="font-mono text-[13px] font-bold text-muted">{mLeft === 1 ? t('Bugün Son Gün') : t('{n} Gün Kaldı', { n: mLeft })}</span>
+            </h3>
+            <div className="mode-tile px-2.5 py-2 [--tone:var(--color-accent-2)] short:py-1">
+              <span className="block font-display text-[18px] leading-tight text-cream">{t(season.name)}</span>
+              <span className="block text-[13px] leading-snug text-muted short:hidden">{t(season.text)}</span>
+              <span className="mt-1.5 flex items-baseline justify-between gap-2">
+                <span className="font-display text-[15px] text-cream">{t('Basamak {k}/{n}', { k: tier, n: SEASON_TIERS })}</span>
+                <span className="text-[12px] tabular-nums text-muted">{t('{p} puan', { p: points })}</span>
+              </span>
+              <span className="mt-1 block h-2 overflow-hidden rounded-full bg-ink/60" role="progressbar" aria-valuemin={0} aria-valuemax={SEASON_TIERS} aria-valuenow={tier} aria-label={t('Sezon Yolu')}>
+                <span className="block h-full bg-accent-2" style={{ width: `${tier >= SEASON_TIERS ? 100 : ((tier + (points % TIER_STEP) / TIER_STEP) / SEASON_TIERS) * 100}%` }} />
+              </span>
+              <span className="mt-1 block text-[12px] leading-snug text-muted">
+                {next ? t('Sonraki basamağa {p} puan: {r}.', { p: toNext, r: next.scarf ? t('{s} atkısı', { s: scarfName(sScarf) }) : t('+{c} parça', { c: next.coins }) }) : t('Sezon Yolu tamam. Kazandıkların kalıcı.')}
+              </span>
+            </div>
+            {/* basamak izi: her hücre bir basamak; atkı basamağı renk örneğiyle */}
+            <ol className="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" aria-label={t('Basamaklar')}>
+              {Array.from({ length: SEASON_TIERS }, (_, i) => {
+                const k = i + 1
+                const r = tierReward(k)
+                const got = k <= tier
+                return (
+                  <li key={k} title={r.scarf ? scarfName(sScarf) : t('+{c} parça', { c: r.coins })} className={`flex aspect-square items-center justify-center border-2 text-[10px] font-bold leading-none ${got ? 'border-accent-2 bg-accent-2/25 text-cream' : 'border-line bg-ink/40 text-muted'}`}>
+                    {r.scarf ? <Swatch scarf={sScarf} size={14} /> : k % 5 === 0 ? r.coins : got ? '✓' : ''}
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="flex items-center gap-1.5 text-[12px] leading-snug text-muted">
+              <Swatch scarf={sScarf} size={18} />
+              {t('{k}. basamakta {s} atkısı; yalnız bu sezon kazanılır.', { k: SCARF_TIER, s: scarfName(sScarf) })}
+            </p>
+            <button className="pixel-btn tone mt-auto justify-center py-1.5 text-[13px] [--tone:var(--color-accent-2)]" onClick={onSeasonBoard}>
+              {ic(t('🏆 Sezon Sıralaması'))}
+            </button>
+          </section>
+        </div>
+      </div>
+    </Overlay>
+  )
+}

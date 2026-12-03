@@ -1,5 +1,6 @@
 ---
 paths:
+  - "lib/gorevler.ts"
   - "app/api/**"
   - "lib/storage.ts"
   - "lib/cloud.ts"
@@ -115,3 +116,11 @@ skor tablosundaki süreyle eşleşen ve haritanın bugünkü sürümünde koşul
 canlıya her dağıtımda kendiliğinden uygulanır (`vercel-build`: `scripts/migrate.ts --derleme`; DATABASE_URL Vercel'de
 "sensitive", dışarıdan okunamaz, derleme ortamında vardır). Göç için kullanıcıya sorma (kullanıcı kararı, 15 Kasım 2026);
 derleme günlüğünde `uygulandı:` satırlarına bak. Elle: `npm run db:migrate` (DATABASE_URL gerekir). Kod, tablo henüz yokken sessizce yerel kayda düşmeli.
+
+**Haftanın Etkinliği ve Sezon Sıralaması (3 Aralık 2026).** `etkinlik:<hafta>:<şehir>`: POST `{ level: 'etkinlik', week, city }` (hafta bu hafta, şehir `eventOfWeek(hafta)`
+içinde; alt sınır `minScoreMs` şehrin kendi yolu, Turbo da oyun saatiyle ölçülür), yanıt turnuva gibi `week: { total, rank }`; GET `level=etkinlik&week=` turnuva sorgusunu paylaşır.
+**Sezon Sıralaması** GET `level=sezon&month=YYYY-MM`: puan **yalnız tabloda zaten doğrulanmış satırlardan** SQL ile hesaplanır, istemcinin bildirdiği hiçbir puan okunmaz
+(POST `level=sezon` 400). Ayın `gunluk` 30, `gunluk-m` / `gunluk-b` 15, haftalık (turnuva / etkinlik, perşembesi bu ayda) satır başına 20, haftanın üçü birden +30 (`SEASON_BOARD`,
+`seasonBoardKeys`; JS karşılığı `seasonBoardPoints` testte SQL'le eşleşir). Skor Tablosu: Günlük → Sezon (Bu Ay / Geçen Ay), Modlar → Etkinlik (Bu Hafta / Geçen Hafta).
+Postgres'te `full` ayrılmış sözcüktür: CTE sütun adı olarak kullanma; sabitlere `::int` ver (PGlite tür çıkaramıyor).
+Yeni kayıt alanları `gorev`, `odul`, `etkinlik`: `CLOUD_KEYS`, `mergeSaves` (anahtarlı birleşme), `cleanIncoming`, `clearProgress`; eski kayıt alansız açılır.

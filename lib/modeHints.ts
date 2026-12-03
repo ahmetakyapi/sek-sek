@@ -3,7 +3,7 @@
  * oklarla gezinti. Metinler Türkçe anahtardır; arayüz `t()` ile çevirir.
  */
 
-export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'tower' | 'marathon' | 'chase' | 'rage' | 'chain' | 'rooms' | 'cark' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
+export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'tower' | 'marathon' | 'chase' | 'rage' | 'chain' | 'rooms' | 'cark' | 'event' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
 
 export interface ModeMeta {
   id: ModeId
@@ -23,7 +23,7 @@ export interface ModeMeta {
 
 /** Kutucuk sırası (ızgaradaki sıra): ilk dokuzu sayı tuşlarıyla açılır */
 export type TileId = Exclude<ModeId, 'daily' | 'trio' | 'tournament'>
-export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community']
+export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community', 'event']
 
 /** Modun görünen adı (Türkçe anahtar; arayüz t() ile çevirir) */
 export const NAME: Record<ModeId, string> = {
@@ -42,6 +42,7 @@ export const NAME: Record<ModeId, string> = {
   chain: 'Parkur Zinciri',
   rooms: 'Kaçış Odaları',
   cark: 'Çarkıfelek',
+  event: 'Haftanın Etkinliği',
   duel: 'Düello',
   coop: 'Co-op',
   gezgin: 'Gezgin Turu',
@@ -100,6 +101,15 @@ export const MODES: Record<ModeId, ModeMeta> = {
     isNew: false,
     tags: 'boss rush kabus çifte dövüş',
     howto: ['Yendiğin boss’larla arka arkaya dövüşürsün.', 'Her boss’ta işareti bekle, yorulunca üstüne bas.', 'Kâbus ve Çifte daha sert çeşitlerdir.'],
+  },
+  event: {
+    id: 'event',
+    heat: 3,
+    players: 1,
+    ranked: true,
+    isNew: true,
+    tags: 'haftanın etkinliği haftalık etkinlik sinir bozucu kural üç şehir sezon event weekly',
+    howto: ['Her hafta bir Sinir Bozucu kuralı ve üç şehir gelir.', 'Kilitli şehir de koşulur; her şehrin en iyisi sayılır.', 'Üçünü bitirince toplam skorunla haftalık sıralamaya girersin.'],
   },
   tower: {
     id: 'tower',
