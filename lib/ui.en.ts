@@ -1,7 +1,9 @@
 /** Arayüz metinlerinin İngilizcesi. Anahtar: Türkçe metnin kendisi (sözlükte yoksa Türkçesi görünür). */
 export const UI_EN: Record<string, string> = {
-  "Yeni Şehir: Manisa": "New City: Manisa",
-  "TASLAK: Manisa ile gelenler tek cümlede (şehrin mekaniği ve gerçek yerleri).": "TASLAK: what comes with Manisa, in one sentence.",
+  'Üç Yeni Şehir': 'Three New Cities',
+  'Manisa, Bolu ve Erzincan: yürüyen üzüm sergileri ve Artemis’in sütunları; donup çözülen Abant ve Yedigöller’de dalış; karşı rüzgârda kanyon ve Kemaliye Taş Yolu’nun renkli tünelleri.': 'Manisa, Bolu and Erzincan: moving grape racks and the columns of Artemis; Lake Abant freezing and thawing and diving through the Seven Lakes; a canyon in a headwind and the coloured tunnels of the Kemaliye Stone Road.',
+  'Daha Güzel Zemin': 'Better Ground',
+  'Bütün şehirlerde zemin ve duvarlar elden geçti: taşta çatlak, toprakta katman, yüzeyde ışık ve gölge.': 'Ground and walls were reworked in every city: cracks in stone, layers in earth, light and shade on every surface.',
   "Yeni Şehir: Isparta": "New City: Isparta",
   'Isparta ve Kahramanmaraş: gül bahçeleri, lavanta tepeleri ve Eğirdir Gölü; bakırcıların çekiçleri, dondurmacının ritmi, Maraş Kalesi ve Ahır Dağı’nın çamları.': 'Isparta and Kahramanmaraş: rose gardens, lavender hills and Lake Eğirdir; the coppersmiths’ hammers, the ice cream maker’s rhythm, Maraş Castle and the pines of Ahır Mountain.',
   'Yendiğin boss’larla kat kat tırman: her kat bir öncekinden hızlı, üç hakkın var. O hafta herkes aynı kuleyi çıkar.': 'Climb floor by floor through the bosses you have beaten: each floor is faster than the last and you have three lives. Everyone climbs the same tower that week.',

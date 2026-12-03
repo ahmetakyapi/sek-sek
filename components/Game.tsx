@@ -153,7 +153,8 @@ const STEP = 1 / 120
 /** Yeni şehirle gelen yenilikler: "Yolda Neler Değişti" notunda o şehir yeni görünürken anlatılır (başlık, bir cümle) */
 const RELEASE_NOTES: Record<string, [string, string][]> = {
   manisa: [
-    ['Yeni Şehir: Manisa', 'TASLAK: Manisa ile gelenler tek cümlede (şehrin mekaniği ve gerçek yerleri).'],
+    ['Üç Yeni Şehir', 'Manisa, Bolu ve Erzincan: yürüyen üzüm sergileri ve Artemis’in sütunları; donup çözülen Abant ve Yedigöller’de dalış; karşı rüzgârda kanyon ve Kemaliye Taş Yolu’nun renkli tünelleri.'],
+    ['Daha Güzel Zemin', 'Bütün şehirlerde zemin ve duvarlar elden geçti: taşta çatlak, toprakta katman, yüzeyde ışık ve gölge.'],
   ],
   isparta: [
     ['İki Yeni Şehir', 'Isparta ve Kahramanmaraş: gül bahçeleri, lavanta tepeleri ve Eğirdir Gölü; bakırcıların çekiçleri, dondurmacının ritmi, Maraş Kalesi ve Ahır Dağı’nın çamları.'],

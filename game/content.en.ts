@@ -1708,33 +1708,33 @@ export const LEVELS_EN: Record<string, LevelEn> = {
   },
 
   erzincan: {
-    // TASLAK: Erzincan İngilizcesi (levels.ts ile aynı sayıda)
-    subtitle: 'TASLAK: Erzincan subtitle',
-    item: 'TASLAK keepsake',
-    nickname: 'TASLAK nickname',
-    intro: 'TASLAK: Erzincan intro.',
-    note: 'TASLAK: the Wanderer’s note on Erzincan.',
+    subtitle: 'The Stone Road, the Dark Canyon and Altıntepe',
+    item: 'Kemaliye Mulberry Pestil',
+    nickname: 'City of Canyons',
+    intro: 'Erzincan, city of canyons: the Urartian fortress of Altıntepe, Girlevik Waterfall frozen in winter, the cable line of Mount Ergan and the Dark Canyon carved by the Euphrates. The wind blows against you: wall-jump up the fortress, stop early on the ice, hang from the cable, pass through tunnels cut in the rock.',
+    note: 'The edge of this page is stained purple with mulberry. The Wanderer wrote: “In Erzincan the wind always blows against you; plan your jumps for it. The mountain opens onto the canyon, the canyon onto tunnels. On the stone road both mouths of a tunnel share one colour.”',
     facts: [
-      { title: 'TASLAK fact 1', text: 'TASLAK: verified fact 1 about Erzincan.' },
-      { title: 'TASLAK fact 2', text: 'TASLAK: verified fact 2 about Erzincan.' },
-      { title: 'TASLAK fact 3', text: 'TASLAK: verified fact 3 about Erzincan.' },
+      { title: 'The Kemaliye Stone Road', text: 'Villagers in Kemaliye carved the road into the cliffs of the Dark Canyon with picks and shovels, generation after generation, over more than a hundred years. Dozens of tunnels line the way.' },
+      { title: 'Altıntepe', text: 'An Urartian fortress rises at Altıntepe, east of Erzincan. Bronze cauldrons, shields and wall paintings have been found in its excavations; the fortress dates back about two thousand seven hundred years.' },
+      { title: 'Girlevik Waterfall', text: 'Girlevik Waterfall near the city freezes in winter and turns into a curtain of ice; ice climbers come to scale it.' },
     ],
-    secret: { title: 'TASLAK secret', text: 'TASLAK: secret fact about Erzincan.' },
+    secret: { title: 'Tulum Cheese', text: 'Erzincan tulum cheese is matured in goatskin bags and protected by a geographical indication. Crumbly and sharp, it is the pride of the breakfast table.' },
     hints: [
-      'TASLAK: Erzincan sign 1.',
-      'TASLAK: Erzincan sign 2.',
-      'TASLAK: Erzincan sign 3.',
-      'TASLAK: Erzincan sign 4.',
-      'TASLAK: Erzincan sign 5.',
+      'Welcome to Altıntepe! The wind blows against you and shortens your jumps. Wall-jump up between the walls of the fortress!',
+      'Girlevik Waterfall has frozen: stop early on the ice. Cross the gap by the falls with a jump and a dash, then climb the wet rock!',
+      'Mount Ergan: hang from the cable and cross over the thorny valley. On the icy slope, jump the pits!',
+      'The Dark Canyon: a tunnel runs through the rock. Clear the thorny gap with a jump and a dash, cling to the rock face and climb!',
+      'The end of the canyon: walk patiently into the wind; the square gate is just ahead!',
     ],
     npcs: [
-      { name: 'The Master of Erzincan (TASLAK)', text: 'TASLAK: person 1 of Erzincan.' },
-      { name: 'The Auntie of Erzincan (TASLAK)', text: 'TASLAK: person 2 of Erzincan.' },
-      { name: 'The Guide of Erzincan (TASLAK)', text: 'TASLAK: person 3 of Erzincan.' },
-      { name: 'The Watchman of Erzincan (TASLAK)', text: 'TASLAK: person 4 of Erzincan.' },
+      { name: 'Mürvet Hanım the Pestil Maker', text: 'We spread pestil from the mulberries of Kemaliye and roll köme around walnuts! I hid the keepsakes: one on top of the inner fortress at Altıntepe, one at the top of the wet rock at Girlevik, one on top of the second rock in the Dark Canyon.' },
+      { name: 'Oya Hanım the Archaeologist', text: 'The Urartians built Altıntepe, and we dust it off with brushes. Girlevik lies ahead: the waterfall freezes in winter, so stop early on the ice. Cross the gap by the falls with a jump and a dash; if you fall, you climb out of the pool.' },
+      { name: 'Nazan the Canoeist', text: 'The Euphrates carved this canyon over thousands of years, and I paddle along its floor. A tunnel runs through the first rock, but look closely at its face: there is another mouth higher up, with a little hollow behind it.' },
+      { name: 'Muammer Dede the Road Builder', text: 'Our grandfathers carved the Stone Road with picks, and I worked on the last tunnels myself. Go through the square gate; the tunnel mouths come in colours, so think carefully about which one leads where.' },
     ],
-    quips: ['TASLAK: Erzincan quip 1.', 'TASLAK: Erzincan quip 2.', 'TASLAK: Erzincan quip 3.', 'TASLAK: Erzincan quip 4.'],
+    quips: ['The canyon wind took your hat.', 'The stone road asks for patience.', 'A frozen waterfall is slippery.', 'You puffed up like a tulum, then went flat.'],
   },
+
 }
 
 export const STORY_EN: { title: string; text: string }[] = [

@@ -26,7 +26,7 @@ export const SOLVER_TIME: Record<string, number> = {
   kahramanmaras: 59.1,
   manisa: 65.5,
   bolu: 74.7,
-  erzincan: 60, // TASLAK: npx tsx scripts/solver-time.ts erzincan
+  erzincan: 74.2,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -53,7 +53,7 @@ export const BOSS_TIME: Record<string, number> = {
   kahramanmaras: 32,
   manisa: 25,
   bolu: 67,
-  erzincan: 40, // TASLAK: npx tsx scripts/bossbot.ts erzincan ("insan paylı")
+  erzincan: 41,
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5
