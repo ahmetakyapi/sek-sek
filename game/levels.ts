@@ -2907,7 +2907,6 @@ export const LEVELS: LevelDef[] = [
     map: roadMap(erzincanRoad),
   },
   {
-    // TASLAK: Tekirdağ iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
     id: 'tekirdag',
     city: 'tekirdag',
     name: 'Tekirdağ',
@@ -2942,7 +2941,6 @@ export const LEVELS: LevelDef[] = [
     map: roadMap(tekirdagRoad),
   },
   {
-    // TASLAK: Gümüşhane iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
     id: 'gumushane',
     city: 'gumushane',
     name: 'Gümüşhane',
@@ -2977,7 +2975,6 @@ export const LEVELS: LevelDef[] = [
     map: roadMap(gumushaneRoad),
   },
   {
-    // TASLAK: Tunceli iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
     id: 'tunceli',
     city: 'tunceli',
     name: 'Tunceli',
@@ -2987,10 +2984,10 @@ export const LEVELS: LevelDef[] = [
     difficulty: 'Zor',
     note: 'Bu sayfa nemli, kenarında bir arının kanadı kurumuş. Gezgin yazmış: “Tunceli’de su kayanın içinden doğar. Gözelerde ıslak taşa basarken yavaş ol; kanyonda duvar seni tutar, halat da. Feribotu kaçırırsan bir sonrakini bekle, göl acele etmez.”',
     npcs: [
-      { name: 'Arıcı Sıtkı Usta', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
-      { name: 'Pınarcı Güler Teyze', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
-      { name: 'Feribotçu Tufan', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
-      { name: 'Yayla Çobanı Haydar Amca', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+      { name: 'Arıcı Sıtkı Usta', look: 'usta', text: 'Arılarım yayla çiçeklerinden bal getirir, kavanozlar da yola saçıldı! Biri ilk dikenli çukurun üstünde, biri kanyonda kaya iğnesinin tepesinde, biri Pertek’te iç burcun başında. Son gözenin kayasından inince arkana da bak.' },
+      { name: 'Pınarcı Güler Teyze', look: 'teyze', text: 'Munzur Vadisi’nin duvarları göğe değer. Bacaya gir, duvardan duvara sek; tepede halatlar seni karşıya geçirir. Halatta zıpla, ötekini havada yakala.' },
+      { name: 'Feribotçu Tufan', look: 'genc', text: 'Feribotum yıllardır Pertek’le karşı kıyı arasında gidip gelir. Gölün ortasında iki feribot buluşur; o an atla, acele etme. Kalenin burçları arasında da sekerek tepeye çıkarsın.' },
+      { name: 'Yayla Çobanı Haydar Amca', look: 'amca', text: 'Ovacık’ın yaylası geniştir ama yolu bir sandık tıkamış: it, çukura düşsün. Sonra çatlak taşlarda durmadan koş, bacada sekerek kayaya çık. Meydan kapısı yaylanın ucunda.' },
     ],
     medals: [180, 245, 330],
     quips: ['Göze soğuk, sen sıcakkanlı.', 'Kanyon derin, düşüş uzun.', 'Feribot gitti, sen kaldın.', 'Keçi kayada, sen yerde.'],
@@ -3003,11 +3000,11 @@ export const LEVELS: LevelDef[] = [
     ],
     secret: { title: 'Dağ Balı', text: 'Munzur Dağları’nın yüksek yaylalarında yüzlerce yabani çiçekten toplanan bal koyu renkli ve kokuludur; yayla arıcılığı burada kuşaktan kuşağa sürer.' },
     hints: [
-      'TASLAK: Tunceli 1. tabela: parçanın adı ve ne yapılacağı.',
-      'TASLAK: Tunceli 2. tabela: parçanın adı ve ne yapılacağı.',
-      'TASLAK: Tunceli 3. tabela: parçanın adı ve ne yapılacağı.',
-      'TASLAK: Tunceli 4. tabela: parçanın adı ve ne yapılacağı.',
-      'TASLAK: Tunceli 5. tabela: parçanın adı ve ne yapılacağı.',
+      'Munzur Gözeleri: gözede yüzülür, düşersen kıyıya çık. Islak taş kaygandır, önceden yavaşla!',
+      'Basamaktan kayaya çık. Kayadan inince arkana bir dön; taşın içinde karanlık bir ağız var.',
+      'Munzur Vadisi: sarkan duvarın altından gir, bacada duvardan duvara sek. Halatta zıpla, karşı halatı yakala!',
+      'Feribot: ilki derin suyun üstünde. Baraj gölünde iki feribot ortada buluşur; buluşunca öbürüne atla!',
+      'Ovacık: sandığı it, çukura düşür. Sonra zıpla ve dash at, çatlak taşta durma, dikenli bacada sekerek çık!',
     ],
     map: roadMap(tunceliRoad),
   },
