@@ -3194,6 +3194,131 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       c.restore()
     }
   },
+  // Hayrabolu Tatlısı: beyaz tabakta üç şerbetli peynir tatlısı; kızarmış altın kabuk, şerbet parıltısı, tabakta şerbet gölü
+  tekirdag: (c) => {
+    ell(c, 0, 3.4, 6.6, 2.4, '#f6f2ea', '#b8b4c4')
+    if (!halo) {
+      dab(c, 0, 3.2, 5, 1.6, 'rgba(200,196,210,0.35)')
+      dab(c, 0.4, 3.4, 4.6, 1.3, 'rgba(232,150,40,0.45)')
+      line(c, [-5.8, 2.6, -3.4, 1.5], 0.35, 'rgba(255,255,255,0.9)', false)
+    }
+    for (const [x, y, r] of [[-3, 1.4, 2.4], [3, 1.4, 2.4], [0, -0.8, 2.6]] as const) {
+      ell(c, x, y, r, r * 0.86, '#d88a32', '#8a4a16')
+      if (!halo) {
+        dab(c, x + 0.3, y + r * 0.35, r * 0.75, r * 0.3, 'rgba(120,56,16,0.35)')
+        dab(c, x - r * 0.35, y - r * 0.4, r * 0.45, r * 0.25, 'rgba(255,226,150,0.8)', -0.4)
+        dab(c, x - r * 0.5, y - r * 0.15, r * 0.12, r * 0.12, '#ffffff')
+      }
+    }
+    if (!halo) {
+      // üstten süzülen şerbet damlası ve fıstık kırığı
+      dab(c, 1.6, 0.6, 0.5, 0.7, 'rgba(250,180,60,0.7)')
+      for (const [x, y] of [[-0.6, -2.4], [0.8, -2], [-3.4, 0.2], [3.4, 0.4]] as const) dab(c, x, y, 0.35, 0.25, '#7ab04a')
+    }
+  },
+  // Köme: ipe asılı, ikiye katlanmış cevizli pestil; koyu kırmızı-kahve, boğum boğum ceviz şişkinlikleri
+  gumushane: (c) => {
+    line(c, [-6.4, -4.6, 0, -5.6, 6.4, -4.6], 0.6, '#c8a670')
+    const strand = (x: number, len: number, ph: number, col: string, sh: string) =>
+      shape(
+        c,
+        () => {
+          const n = 5
+          c.moveTo(x - 1.5, -5.4)
+          for (let i = 1; i <= n; i++) {
+            const y = -5.4 + (len * i) / n
+            c.quadraticCurveTo(x - 1.9 - ((i + ph) % 2) * 0.5, y - len / n / 2, x - 1.5, y)
+          }
+          c.quadraticCurveTo(x, -5.4 + len + 1.8, x + 1.5, -5.4 + len)
+          for (let i = n - 1; i >= 0; i--) {
+            const y = -5.4 + (len * i) / n
+            c.quadraticCurveTo(x + 1.9 + ((i + ph + 1) % 2) * 0.5, y + len / n / 2, x + 1.5, y)
+          }
+          c.closePath()
+        },
+        col,
+        sh,
+      )
+    strand(1.8, 10.6, 1, '#6e2a20', '#36120c')
+    strand(-1.6, 11.4, 0, '#7e3426', '#3e160e')
+    // ipin katlandığı yerde üstten geçen kıvrım
+    shape(c, () => c.ellipse(0.1, -5.4, 3.4, 1.2, 0, Math.PI, 0), '#8a3a2a', '#3e160e')
+    if (!halo) {
+      for (const [x, y] of [[-1.8, -2.4], [-1.4, 0.8], [-1.9, 3.6], [1.6, -1.2], [2, 2]] as const) {
+        dab(c, x + 0.3, y + 0.3, 0.9, 0.6, 'rgba(40,10,6,0.35)')
+        dab(c, x - 0.3, y - 0.3, 0.6, 0.35, 'rgba(255,180,150,0.45)')
+      }
+      line(c, [-2.6, -4, -2.7, 4.6], 0.35, 'rgba(255,200,170,0.55)', false)
+      line(c, [-2.6, -5.8, 0, -6.4, 2.6, -5.8], 0.3, 'rgba(255,210,180,0.6)', false)
+    }
+  },
+  // Munzur Balı: kırmızı iple bağlı bez kapaklı cam kavanoz; içinde petek parçası ve koyu amber bal, kenarından süzülen damla
+  tunceli: (c) => {
+    shape(c, () => c.roundRect(-4.6, -3.4, 9.2, 9.6, 2.6), '#f0a42a', '#a05a0c')
+    if (!halo) {
+      c.save()
+      c.beginPath()
+      c.roundRect(-4.6, -3.4, 9.2, 9.6, 2.6)
+      c.clip()
+      // petek: açık altın altıgenler
+      c.fillStyle = '#ffd068'
+      c.fillRect(-3.6, -1.6, 6, 5.8)
+      c.strokeStyle = '#c87a1c'
+      c.lineWidth = 0.35
+      c.beginPath()
+      const hr = 1
+      for (let row = 0; row < 4; row++)
+        for (let col = 0; col < 4; col++) {
+          const cx = -3.2 + col * hr * 1.73 + (row % 2) * hr * 0.87
+          const cy = -1 + row * hr * 1.5
+          for (let k = 0; k <= 6; k++) {
+            const a = Math.PI / 6 + (k * Math.PI) / 3
+            if (k === 0) c.moveTo(cx + Math.cos(a) * hr, cy + Math.sin(a) * hr)
+            else c.lineTo(cx + Math.cos(a) * hr, cy + Math.sin(a) * hr)
+          }
+        }
+      c.stroke()
+      dab(c, 2.6, 4.4, 4, 2, 'rgba(160,80,10,0.35)')
+      c.restore()
+      // cam parıltısı
+      line(c, [-3.6, -1.6, -3.6, 3.8], 0.6, 'rgba(255,250,230,0.75)', false)
+      dab(c, 3.2, -1.6, 0.4, 0.8, 'rgba(255,250,230,0.6)')
+    }
+    // bez kapak ve ip
+    shape(
+      c,
+      () => {
+        c.moveTo(-5.2, -3.6)
+        c.quadraticCurveTo(0, -7.2, 5.2, -3.6)
+        c.lineTo(5.6, -1.8)
+        c.lineTo(3.4, -2.4)
+        c.lineTo(1, -1.6)
+        c.lineTo(-1.4, -2.4)
+        c.lineTo(-3.6, -1.6)
+        c.lineTo(-5.6, -2.2)
+        c.closePath()
+      },
+      '#ecdcb4',
+      '#a08458',
+    )
+    line(c, [-4.8, -3, 4.8, -3], 0.55, '#c4362e')
+    if (!halo) {
+      for (const x of [-2.6, 0.2, 2.8]) line(c, [x, -5.2, x + 0.4, -3.4], 0.3, 'rgba(150,120,80,0.6)', false)
+      dab(c, -2.2, -5.2, 1.4, 0.4, 'rgba(255,250,236,0.8)')
+    }
+    // kenardan süzülen bal damlası
+    shape(
+      c,
+      () => {
+        c.moveTo(3.6, -1.6)
+        c.quadraticCurveTo(4.8, 0.6, 4.4, 1.6)
+        c.quadraticCurveTo(3.8, 2.4, 3.4, 1.4)
+        c.closePath()
+      },
+      '#e8961c',
+      '#a05a0c',
+    )
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

@@ -37,7 +37,7 @@ game/          DOM'suz oyun çekirdeği (testlenebilir)
   challenges.ts, puzzles/, rageCourses.ts, mirror.ts  mücadeleler, Usta/Efsane/Öfke Parkurları, Ayna Yolu
   looks.ts, accessories.ts, stance.ts  Mağaza · stories/ Hikâye Gezisi diyalogları · medals.ts madalya süreleri
 components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu…)
-lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
+lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), sürekli içerik (gorevler: günlük/haftalık görev, sandık, Sezon Yolu, vitrin), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
 app/           / oyun · /duzenle · /hakkinda · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/*
 scripts/       new-city (yeni şehir iskeleti) · city-check · check-text · verify-* ve audit-* doğrulama botları · preview.cjs · art/ görsel üreteçleri
 tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story, extras, courses, antiCheat…
@@ -51,6 +51,7 @@ Bu oyun ajanla geliştiriliyor; her iş için hazır bir yol var. Yeni bir araç
 |---|---|
 | Yeni şehir | `/yeni-sehir <ad>` yeteneği · iskelet tek komut: `npx tsx scripts/new-city.ts <id> --zorluk Orta` (TASLAK değerlerle her kayıt) · denetim `npx tsx scripts/city-check.ts <id>` ve `npx tsx scripts/check-text.ts <id>` |
 | Yeni mekanik / karo | `/yeni-mekanik` yeteneği (sim, çözücü, çizim, ses, düzenleyici, test, doğrulama botları); yeni şehirden **önce** |
+| Günlük/haftalık içerik, sezon ödülü | `lib/gorevler.ts` (havuzlar yalnız sona eklenir) · `.claude/rules/modlar.md` "Görevler" · sıralama sunucuda doğrulanmış satırlardan (`sunucu.md`) |
 | Yeni mod | `/yeni-mod` yeteneği (saf mantık + test, Modlar kutucuğu, oyun akışı, sıralama, menü denetimi) |
 | Yeni Usta / Efsane Parkuru | `/yeni-parkur` yeteneği (harita, `verify-challenges`, `par`, kilit, `tests/courses.test.ts`) |
 | Var olan şehre parça | `/yeni-parca` yeteneği (harita değişince madalya, mücadele, kural listeleri, ayna) |
@@ -126,7 +127,7 @@ kare başına `Math.random()` yok); kare içinde ağır iş yok (zemin önceden,
 | Ses | `ses.md` | düşük kortizol, tek beste, doğa sesi |
 | Metin | `metin.md` | TR + EN, Title Case, metin eklemek |
 | Arayüz | `arayuz.md` | şehir kartı skor paneli, HeroPicker, sıralama ve profil, Ayarlar ve erişilebilirlik, şehir seçici, sürüm notu, renk ve yazı, Geri düğmesi, menülerde taşma yok |
-| Modlar | `modlar.md` | Modlar ekranı, Günlük ve kurallar, Sinir Bozucu ve fizik kuralları, Kovalamaca, mücadeleler, Turnuva, Üçlü, Speedrun, Boss Rush, Ayna Yolu, Gezgin/Sakin Gezi, ustalar, yeni mod |
+| Modlar | `modlar.md` | Modlar ekranı, Günlük ve kurallar, Görevler + Sezon Yolu + Haftanın Etkinliği (sürekli içerik), Sinir Bozucu ve fizik kuralları, Kovalamaca, mücadeleler, Turnuva, Üçlü, Speedrun, Boss Rush, Ayna Yolu, Gezgin/Sakin Gezi, ustalar, yeni mod |
 | Co-op | `coop.md` | Co-op ve işbirliği, Boss Kapışması, Düello |
 | Hikâye | `hikaye.md` | Hikâye Gezisi diyalog verisi ve kaydı |
 | Mağaza | `magaza.md` | kılık, para, görünüm, duruş |

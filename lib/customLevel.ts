@@ -103,7 +103,7 @@ export const CITY_CODES = [
   'adana', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon',
   'sivas', 'van', 'erzurum', 'kayseri', 'hatay', 'eskisehir', 'ardahan', 'amasya', 'mugla', 'bayburt',
   'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak',
-  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan',
+  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli',
 ] as const satisfies readonly CityKey[]
 
 const V1_SYMBOLS = 25

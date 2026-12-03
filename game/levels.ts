@@ -39,6 +39,9 @@ import { road as kahramanmarasRoad } from './cities/kahramanmaras'
 import { road as manisaRoad } from './cities/manisa'
 import { road as boluRoad } from './cities/bolu'
 import { road as erzincanRoad } from './cities/erzincan'
+import { road as tekirdagRoad } from './cities/tekirdag'
+import { road as gumushaneRoad } from './cities/gumushane'
+import { road as tunceliRoad } from './cities/tunceli'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1149,6 +1152,9 @@ const DECOR_CYCLE: Record<string, string> = {
   manisa: 'tzl',
   bolu: 'lzt',
   erzincan: 'tzl',
+  tekirdag: 'lzt',
+  gumushane: 'tzl',
+  tunceli: 'lzt',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -2899,6 +2905,108 @@ export const LEVELS: LevelDef[] = [
       'Kanyonun sonu: kayanın içinden geçen tünelleri izle, meydan kapısı ileride!',
     ],
     map: roadMap(erzincanRoad),
+  },
+  {
+    id: 'tekirdag',
+    city: 'tekirdag',
+    name: 'Tekirdağ',
+    nickname: 'Namık Kemal’in Şehri',
+    plate: 59,
+    subtitle: 'Köfte, Uçmakdere ve Şarköy Bağları',
+    difficulty: 'Orta',
+    note: 'Bu sayfaya yarım bir yamaç paraşütü bileti yapışmış. Gezgin yazmış: “Tekirdağ’da yol denizden başlar, yamaçtan göğe çıkar. Sıcak hava seni kaldırınca bırak kendini, korkma. Bağ yolunda tahtalar gidip gelir: aceleci olan aşağı iner.”',
+    npcs: [
+      { name: 'Köfteci Vedat Usta', look: 'usta', text: 'Köz hazır, köfte cızırdıyor! Hatıraları da sakladım: biri Rakoczi Müzesi’nin damında, biri Uçmakdere’nin en yüksek kayasında, biri Ganos tepesindeki taş kaidenin üstünde.' },
+      { name: 'İskeleci Suna Teyze', look: 'teyze', text: 'Rakoczi bu kıyıda yıllarca denize bakmış. İskelenin ucunun altına bir in derim; suyu seven bir şey bulur. Kıyıya aynı yerden çıkarsın.' },
+      { name: 'Paraşütçü Kaan', look: 'genc', text: 'Uçmakdere’de sıcak hava yerden yükselir, paraşüt de insan da onunla süzülür. Havaya gir, tepede bekle, sonra kayaya atla. Dikenlerin üstünde de aynı şey, korkma.' },
+      { name: 'Bağ Bekçisi Turhan Amca', look: 'amca', text: 'Bağın tahtaları gidip gelir: biri sağa varınca öbürü sola döner. Acele etme, sıranı bekle. Çarşıyı geçince Namık Kemal’in evi, ardında meydan.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Köfte kömürde, sen yerde.', 'Yamaçtan uçmak var, düşmek de var.', 'Bağ tahtası bekler, sen beklemedin.', 'İskele sağlam, ayağın kaydı.'],
+    item: 'Hayrabolu Tatlısı',
+    intro: 'Namık Kemal’in şehri Tekirdağ: Marmara’ya uzanan iskele ve Rakoczi’nin ahşap konağı, yamaç paraşütlerinin süzüldüğü Uçmakdere, Şarköy bağları ve Ganos Dağı, köftecilerin çarşısı. İskelede ısın, sıcak havayla yüksel, gidip gelen tahtalarda zamanını bekle, çarşıda dash ile uç.',
+    facts: [
+      { title: 'Rakoczi Müzesi', text: 'Macar prensi II. Ferenc Rákóczi, Habsburglara karşı ayaklanmasının ardından Osmanlı’ya sığındı ve 1720’den 1735’teki ölümüne dek Tekirdağ’da yaşadı. Kaldığı ahşap konak bugün müzedir.' },
+      { title: 'Tekirdağ Köftesi', text: 'Izgarada pişen Tekirdağ köftesi coğrafi işaretle tescillidir. Yanında piyaz, közlenmiş biber ve Hayrabolu tatlısıyla yenir.' },
+      { title: 'Uçmakdere ve Şarköy', text: 'Ganos Dağı’nın Marmara’ya inen yamacındaki Uçmakdere’de yamaç paraşütçüleri denize doğru süzülür. Biraz batıdaki Şarköy ise yüzyıllardır bağları ve üzümüyle tanınır.' },
+    ],
+    secret: { title: 'Vatan Şairi', text: 'Namık Kemal 1840’ta Tekirdağ’da doğdu. “Vatan Şairi” diye anılan yazarın doğduğu ev bugün müzedir.' },
+    hints: [
+      'İskele: tek yönlü tahtalara alttan zıpla, üstüne çık. Düşersen derin suda yüz, kıyıya çık!',
+      'Uçmakdere: sıcak hava yerden yükselir. İçine gir, tepede asılı kal, kayaya yana atla. Önce düzde dene, sonra dikenin üstünde!',
+      'Şarköy bağları: tahtalar gidip gelir. Dikenli derede alttaki tahta sağ uca, üstteki sol uca gelince geç!',
+      'Köfteciler çarşısı: yengeçlerin üstüne bas ya da atla. Namık Kemal Evi’nin saçağıyla duvarı arasında sekerek dama çık!',
+      'Evin ardında meydan kapısı var. Eşek arısına dikkat!',
+    ],
+    map: roadMap(tekirdagRoad),
+  },
+  {
+    id: 'gumushane',
+    city: 'gumushane',
+    name: 'Gümüşhane',
+    nickname: 'Gümüşün Yurdu',
+    plate: 29,
+    subtitle: 'Gümüş Madeni, Karaca Mağarası ve Zigana',
+    difficulty: 'Zor',
+    note: 'Bu sayfanın arasında gümüş rengi bir taş tozu var. Gezgin yazmış: “Gümüşhane’de yol yerin altına girer, sonra dağın tepesine çıkar. Madende bant seni taşır, aklını kullan; mağarada başını eğ, dikitler sivridir. Zigana’da buz tutan suya güvenme, çözülmeden geç.”',
+    npcs: [
+      { name: 'Kömeci Mahir Usta', look: 'usta', text: 'Köme de pestil de dut şırasından olur, kışın insanı ayakta tutar! Hatıraları sakladım: biri galerideki vagon taşının üstünde, biri mağarada sekerek çıkılan kayanın tepesinde, biri Santa’da ikinci halatla son evin arasında. Ocak odasında sağ duvara da bir bak; karanlıkta bir şey parlar.' },
+      { name: 'Yaylacı Asiye Teyze', look: 'teyze', text: 'Mağaranın sarkıtları damla damla binlerce yılda büyür, dokunma. Çatlak taşa basınca bekleme; duvarlar seni tutar, sekerek çık.' },
+      { name: 'Harabe Rehberi Tuna', look: 'genc', text: 'Santa’nın evleri boş ama sağlamdır. Halatlara havadayken tutun, ↑ ile tırman; uzak damlara havada dash atarak varırsın. Sis inerse halatı bırakma.' },
+      { name: 'Kar Kürekçisi Zeki Amca', look: 'amca', text: 'Zigana’da kar dizleri aşar, ben de yolu açarım. Göletler buz tutar, sonra çözülür: buzken geç, suyken yüz. Kapı hemen şurada.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Bant seni getirdi, sen düştün.', 'Sarkıt sivri, sen dikkatsiz.', 'Zigana buzu kimseyi beklemez.', 'Vagonun da raydan çıktın.'],
+    item: 'Gümüşhane Kömesi',
+    intro: 'Gümüşün yurdu Gümüşhane: eski gümüş madeninin bantlı galerileri, sarkıtlarla dolu Karaca Mağarası, sisli yamaçtaki Santa Harabeleri ve karlı Zigana Geçidi. Bantlarla madenden çık, mağarada sek, harabelerde halata tutun, geçitte buz tutan suyu zamanla.',
+    facts: [
+      { title: 'Gümüş Madenleri', text: 'Şehir adını yüzyıllardır işletilen gümüş madenlerinden alır. Osmanlı döneminde burada çıkan gümüş darphanelere gönderilirdi; eski şehrin yerinde maden galerilerinin izleri hâlâ görülür.' },
+      { title: 'Karaca Mağarası', text: 'Torul yakınındaki Karaca Mağarası, sarkıt, dikit ve damla taşlarıyla Türkiye’nin en renkli mağaralarından biridir. Taşların rengi demir, bakır ve magnezyumdan gelir.' },
+      { title: 'Santa Harabeleri', text: 'Dumanlı’daki Santa Harabeleri, dik yamaçlara kurulmuş taş evler, kiliseler ve okullardan oluşan terk edilmiş bir yayla yerleşimidir. Sis indiğinde evler bulutların arasında kaybolur.' },
+    ],
+    secret: { title: 'Köme ve Pestil', text: 'Gümüşhane’nin dut pestili ve iplere dizilmiş cevizlerin dut şırasına batırılmasıyla yapılan kömesi meşhurdur; ikisi de kışın yaylada güç veren azıklardır.' },
+    hints: [
+      'Madenin girişi: bant seni taşır. Bantla atlarsan uzağa gidersin, banda karşı atlarsan kısa kalırsın!',
+      'Karaca Mağarası: çatlak taşın üstünde durma, çöker. Kayanın yüzüne yapış, duvardan duvara sekerek çık!',
+      'Santa Harabeleri: halata havada tutun, ↑ ile tırman. Damdan dama zıpla, uzak olana havada dash at!',
+      'Zigana Geçidi: buzda kayarsın, erken zıpla. Donan su buzken yürünür, suyken yüzülür; çatlamaya başlayınca acele et!',
+      'Meydan kapısı geçidin hemen ardında.',
+    ],
+    map: roadMap(gumushaneRoad),
+  },
+  {
+    id: 'tunceli',
+    city: 'tunceli',
+    name: 'Tunceli',
+    nickname: 'Munzur’un Şehri',
+    plate: 62,
+    subtitle: 'Munzur Gözeleri, Pertek ve Ovacık',
+    difficulty: 'Zor',
+    note: 'Bu sayfa nemli, kenarında bir arının kanadı kurumuş. Gezgin yazmış: “Tunceli’de su kayanın içinden doğar. Gözelerde ıslak taşa basarken yavaş ol; kanyonda duvar seni tutar, halat da. Feribotu kaçırırsan bir sonrakini bekle, göl acele etmez.”',
+    npcs: [
+      { name: 'Arıcı Sıtkı Usta', look: 'usta', text: 'Arılarım yayla çiçeklerinden bal getirir, kavanozlar da yola saçıldı! Biri ilk dikenli çukurun üstünde, biri kanyonda kaya iğnesinin tepesinde, biri Pertek’te iç burcun başında. Son gözenin kayasından inince arkana da bak.' },
+      { name: 'Pınarcı Güler Teyze', look: 'teyze', text: 'Munzur Vadisi’nin duvarları göğe değer. Bacaya gir, duvardan duvara sek; tepede halatlar seni karşıya geçirir. Halatta zıpla, ötekini havada yakala.' },
+      { name: 'Feribotçu Tufan', look: 'genc', text: 'Feribotum yıllardır Pertek’le karşı kıyı arasında gidip gelir. Gölün ortasında iki feribot buluşur; o an atla, acele etme. Kalenin burçları arasında da sekerek tepeye çıkarsın.' },
+      { name: 'Yayla Çobanı Haydar Amca', look: 'amca', text: 'Ovacık’ın yaylası geniştir ama yolu bir sandık tıkamış: it, çukura düşsün. Sonra çatlak taşlarda durmadan koş, bacada sekerek kayaya çık. Meydan kapısı yaylanın ucunda.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Göze soğuk, sen sıcakkanlı.', 'Kanyon derin, düşüş uzun.', 'Feribot gitti, sen kaldın.', 'Keçi kayada, sen yerde.'],
+    item: 'Munzur Balı',
+    intro: 'Munzur’un şehri Tunceli: kayanın dibinden kaynayan Munzur Gözeleri, derin Munzur Vadisi kanyonu, Keban Baraj Gölü’nün ortasında kalan Pertek Kalesi ve Ovacık’ın geniş yaylası. Gözelerde yüz, kanyonda duvardan duvara sek, feribotla göle açıl, yaylada sandığı it.',
+    facts: [
+      { title: 'Munzur Vadisi', text: 'Munzur Vadisi, 1971’de millî park ilan edildi. Derin kanyonları, yaban keçileri ve yüzlerce bitki türüyle Türkiye’nin en zengin doğa alanlarından biridir.' },
+      { title: 'Munzur Gözeleri', text: 'Ovacık yakınında Munzur Dağları’nın eteğinden onlarca pınar kayanın içinden kaynar ve Munzur Çayı’nı başlatır. Gözelerin suyu yaz kış buz gibidir.' },
+      { title: 'Pertek Kalesi', text: 'Pertek Kalesi, Keban Barajı’nın suları yükselince gölün ortasında bir adada kaldı. Kıyıdan kıyıya geçen feribotlar kalenin yanından süzülür.' },
+    ],
+    secret: { title: 'Dağ Balı', text: 'Munzur Dağları’nın yüksek yaylalarında yüzlerce yabani çiçekten toplanan bal koyu renkli ve kokuludur; yayla arıcılığı burada kuşaktan kuşağa sürer.' },
+    hints: [
+      'Munzur Gözeleri: gözede yüzülür, düşersen kıyıya çık. Islak taş kaygandır, önceden yavaşla!',
+      'Basamaktan kayaya çık. Kayadan inince arkana bir dön; taşın içinde karanlık bir ağız var.',
+      'Munzur Vadisi: sarkan duvarın altından gir, bacada duvardan duvara sek. Halatta zıpla, karşı halatı yakala!',
+      'Feribot: ilki derin suyun üstünde. Baraj gölünde iki feribot ortada buluşur; buluşunca öbürüne atla!',
+      'Ovacık: sandığı it, çukura düşür. Sonra zıpla ve dash at, çatlak taşta durma, dikenli bacada sekerek çık!',
+    ],
+    map: roadMap(tunceliRoad),
   },
 ]
 

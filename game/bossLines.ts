@@ -61,4 +61,7 @@ export const BOSS_LINES: Record<CityKey, { wake: [string, string]; tired: [strin
   manisa: { wake: ['Yazı mı tura mı? Ben seçerim!', 'Heads or tails? I choose!'], tired: ['Başım döndü… çok yuvarlandım.', 'So dizzy… I rolled too much.'], ouch: ['Aslanımı ezdin, değerim düştü!', 'You squashed my lion, my value dropped!'] },
   bolu: { wake: ['Köroğlu nerede? Yolumdan çekil!', 'Where is Köroğlu? Out of my way!'], tired: ['Of… bir avuç arpa olsa…', 'Oof… a handful of barley would help…'], ouch: ['Yelemi bozdun!', 'You messed up my mane!'] },
   erzincan: { wake: ['Tulumdan kaçtım, kimse beni dürümlük yapamaz!', 'I escaped the skin bag, nobody wraps me up!'], tired: ['Havam kaçtı… biraz dinleneyim.', 'Losing air… let me rest a bit.'], ouch: ['Ufalandım! Kahvaltılık oldum!', 'I crumbled! Now I am breakfast!'] },
+  tekirdag: { wake: ['Közden yeni çıktım, cızır cızırım!', 'Fresh off the coals, still sizzling!'], tired: ['Of… biraz piyaz olsa…', 'Oof… a little bean salad would help…'], ouch: ['Ezdin beni, artık hamburger oldum!', 'You squashed me flat, now I am a burger!'] },
+  gumushane: { wake: ['Raylara geri dönmem, yolumdan çekil!', 'I am not going back on the rails, out of my way!'], tired: ['Gıcır… gıcır… yağ lazım…', 'Creak… creak… I need oil…'], ouch: ['Cevherlerim döküldü!', 'You spilled all my ore!'] },
+  tunceli: { wake: ['Bu kayalar benim, aşağı in bakalım!', 'These rocks are mine, come on down!'], tired: ['Meee… nefesim kesildi…', 'Baaa… out of breath…'], ouch: ['Boynuzumu eğdin!', 'You bent my horns!'] },
 }

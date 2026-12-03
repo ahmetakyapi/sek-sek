@@ -1735,6 +1735,87 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     quips: ['The canyon is deep and the fall is long.', 'The stone road asks for patience.', 'A frozen waterfall is slippery.', 'You puffed up like a tulum, then went flat.'],
   },
 
+  tekirdag: {
+    subtitle: 'Köfte, Uçmakdere and the Şarköy Vineyards',
+    item: 'Hayrabolu Dessert',
+    nickname: 'City of Namık Kemal',
+    intro: 'Tekirdağ, city of Namık Kemal: the pier reaching into the Marmara and Rákóczi’s wooden mansion, Uçmakdere where paragliders glide, the Şarköy vineyards and Mount Ganos, the street of köfte makers. Warm up on the pier, rise on the warm air, wait your turn on the moving planks, fly through the bazaar with a dash.',
+    note: 'Half of a paragliding ticket is stuck to this page. The Wanderer wrote: “In Tekirdağ the road starts at the sea and climbs from the slope into the sky. When the warm air lifts you, let go and do not be afraid. On the vineyard road the planks come and go: the hasty one ends up below.”',
+    facts: [
+      { title: 'The Rákóczi Museum', text: 'The Hungarian prince Francis II Rákóczi took refuge in the Ottoman Empire after his uprising against the Habsburgs and lived in Tekirdağ from 1720 until his death in 1735. The wooden mansion he lived in is a museum today.' },
+      { title: 'Tekirdağ Köfte', text: 'Grilled Tekirdağ köfte carries a registered geographical indication. It is eaten with bean salad, roasted peppers and Hayrabolu dessert.' },
+      { title: 'Uçmakdere and Şarköy', text: 'At Uçmakdere, on the slope where Mount Ganos drops to the Marmara, paragliders glide out towards the sea. Şarköy, a little to the west, has been known for its vineyards and grapes for centuries.' },
+    ],
+    secret: { title: 'The Poet of the Homeland', text: 'Namık Kemal was born in Tekirdağ in 1840. The house where the writer known as “the Poet of the Homeland” was born is a museum today.' },
+    hints: [
+      'The pier: jump up through the one-way planks and stand on top. If you fall, swim in the deep water and climb out on the shore!',
+      'Uçmakdere: warm air rises from the ground. Step in, hang at the top, then jump sideways onto the rock. Try it on flat ground first, then over the spikes!',
+      'The Şarköy vineyards: the planks come and go. Over the thorny stream, cross when the lower plank reaches its right end and the upper one its left!',
+      'The köfte bazaar: stomp the crabs or jump over them. Wall-jump between the eaves and the wall of Namık Kemal’s house to reach the roof!',
+      'The square gate is behind the house. Watch out for the wasp!',
+    ],
+    npcs: [
+      { name: 'Vedat Usta the Köfte Maker', text: 'The coals are ready and the köfte is sizzling! I hid the keepsakes too: one on the roof of the Rákóczi Museum, one on the highest rock of Uçmakdere, one on the stone plinth on the hill of Ganos.' },
+      { name: 'Suna Teyze of the Pier', text: 'Rákóczi watched the sea from this shore for years. I would go down under the end of the pier; whoever likes the water finds something there. You climb out at the same spot.' },
+      { name: 'Kaan the Paraglider', text: 'At Uçmakdere warm air rises from the ground, and paragliders and people glide on it alike. Step into the air, wait at the top, then jump to the rock. It is the same over the spikes, do not be afraid.' },
+      { name: 'Turhan Amca the Vineyard Keeper', text: 'The vineyard planks come and go: when one reaches the right, the other turns back left. Do not rush, wait your turn. Past the bazaar is Namık Kemal’s house, and behind it the square.' },
+    ],
+    quips: ['The köfte is on the coals, you are on the ground.', 'From the slope you can fly, or you can fall.', 'The vineyard plank waited; you did not.', 'The pier held; your foot slipped.'],
+  },
+  gumushane: {
+    subtitle: 'The Silver Mine, Karaca Cave and Zigana',
+    item: 'Gümüşhane Köme',
+    nickname: 'Home of Silver',
+    intro: 'Gümüşhane, home of silver: the belt-run galleries of the old silver mine, Karaca Cave full of stalactites, the Santa Ruins on a misty slope and the snowy Zigana Pass. Ride the belts out of the mine, wall-jump in the cave, grab the ropes in the ruins, time the freezing water on the pass.',
+    note: 'There is silvery stone dust between these pages. The Wanderer wrote: “In Gümüşhane the road goes under the ground and then up to the mountaintop. In the mine the belt carries you, so use your head; in the cave keep your head down, the stalagmites are sharp. At Zigana do not trust the freezing water, cross before it thaws.”',
+    facts: [
+      { title: 'The Silver Mines', text: 'The city takes its name from the silver mines worked here for centuries. In Ottoman times the silver mined here was sent to the mints; traces of the mine galleries can still be seen where the old town stood.' },
+      { title: 'Karaca Cave', text: 'Karaca Cave near Torul is one of Türkiye’s most colourful caves, with stalactites, stalagmites and dripstones. The colours of its stones come from iron, copper and magnesium.' },
+      { title: 'The Santa Ruins', text: 'The Santa Ruins at Dumanlı are an abandoned highland settlement of stone houses, churches and schools built on steep slopes. When the mist comes down, the houses vanish among the clouds.' },
+    ],
+    secret: { title: 'Köme and Pestil', text: 'Gümüşhane is famous for its mulberry pestil and for köme, made by dipping strings of walnuts in mulberry syrup; both are winter provisions that give strength on the high pastures.' },
+    hints: [
+      'The mine entrance: the belt carries you. Jump with the belt to go far; jump against it and you fall short!',
+      'Karaca Cave: do not stand on cracked stone, it collapses. Cling to the rock face and wall-jump your way up!',
+      'The Santa Ruins: grab the rope in mid-air and climb with ↑. Jump from roof to roof and dash in mid-air to reach the far one!',
+      'The Zigana Pass: you slide on the ice, so jump early. Freezing water can be walked on as ice and swum as water; when it starts to crack, hurry!',
+      'The square gate is just past the pass.',
+    ],
+    npcs: [
+      { name: 'Mahir Usta the Köme Maker', text: 'Köme and pestil are both made from mulberry syrup, and they keep you going all winter! I hid the keepsakes: one on the cart stone in the gallery, one on top of the rock you wall-jump up in the cave, one in Santa between the second rope and the last house. Take a look at the right wall of the furnace room too; something glints in the dark.' },
+      { name: 'Asiye Teyze of the Pastures', text: 'The stalactites of the cave grow drop by drop over thousands of years, so do not touch. Do not wait on cracked stone; the walls will hold you, so wall-jump up.' },
+      { name: 'Tuna the Ruins Guide', text: 'The houses of Santa are empty but sturdy. Grab the ropes in mid-air and climb with ↑; you reach the far roofs by dashing in mid-air. If the mist comes down, do not let go of the rope.' },
+      { name: 'Zeki Amca the Snow Shoveller', text: 'At Zigana the snow comes over your knees, and I clear the road. The ponds freeze, then thaw: cross while it is ice, swim while it is water. The gate is right here.' },
+    ],
+    quips: ['The belt brought you, you fell off.', 'The stalactite is sharp, you were careless.', 'Zigana ice waits for no one.', 'You jumped the rails like the cart.'],
+  },
+  tunceli: {
+    subtitle: 'The Munzur Springs, Pertek and Ovacık',
+    item: 'Munzur Honey',
+    nickname: 'City of Munzur',
+    intro: 'Tunceli, city of Munzur: the Munzur Springs bubbling up from the foot of the rock, the deep canyon of the Munzur Valley, Pertek Castle left in the middle of the Keban Dam lake and the wide Ovacık plateau. Swim at the springs, wall-jump through the canyon, set out on the ferry, push the crate across the plateau.',
+    note: 'This page is damp, and a bee’s wing has dried at its edge. The Wanderer wrote: “In Tunceli water is born inside the rock. Go slowly on the wet stones by the springs; in the canyon the wall holds you, and so does the rope. If you miss the ferry, wait for the next one: the lake is never in a hurry.”',
+    facts: [
+      { title: 'The Munzur Valley', text: 'The Munzur Valley was declared a national park in 1971. With its deep canyons, wild goats and hundreds of plant species it is one of Türkiye’s richest natural areas.' },
+      { title: 'The Munzur Springs', text: 'Near Ovacık, dozens of springs bubble out of the rock at the foot of the Munzur Mountains and give birth to the Munzur stream. Their water is ice cold in summer and winter alike.' },
+      { title: 'Pertek Castle', text: 'When the waters of the Keban Dam rose, Pertek Castle was left on an island in the middle of the lake. Ferries crossing from shore to shore glide past the castle.' },
+    ],
+    secret: { title: 'Mountain Honey', text: 'The honey gathered from hundreds of wildflowers on the high pastures of the Munzur Mountains is dark and fragrant; highland beekeeping here is passed down from generation to generation.' },
+    hints: [
+      'The Munzur Springs: you can swim in the spring; if you fall, climb out on the bank. Wet stone is slippery, so slow down early!',
+      'Climb from the step onto the rock. When you come down from it, turn around; there is a dark opening in the stone.',
+      'The Munzur Valley: go in under the overhanging wall and wall-jump up the chimney. Jump from the rope and catch the next one!',
+      'The ferry: the first one runs over deep water. On the dam lake two ferries meet in the middle; jump across when they meet!',
+      'Ovacık: push the crate into the pit. Then jump and dash, do not stop on cracked stone, and wall-jump up the thorny chimney!',
+    ],
+    npcs: [
+      { name: 'Sıtkı Usta the Beekeeper', text: 'My bees bring honey from the pasture flowers, and the jars got scattered along the road! One is above the first thorny pit, one on top of the rock needle in the canyon, one at the top of the inner tower at Pertek. When you come down from the rock by the last spring, look behind you too.' },
+      { name: 'Güler Teyze of the Springs', text: 'The walls of the Munzur Valley touch the sky. Go into the chimney and wall-jump up; at the top the ropes carry you across. Jump from one rope and catch the next in mid-air.' },
+      { name: 'Tufan the Ferryman', text: 'For years my ferry has gone back and forth between Pertek and the far shore. In the middle of the lake two ferries meet; jump at that moment and do not rush. Between the castle towers you wall-jump up to the top too.' },
+      { name: 'Haydar Amca the Shepherd', text: 'The Ovacık plateau is wide, but a crate is blocking the way: push it so it falls into the pit. Then run across the cracked stones without stopping and wall-jump up the chimney onto the rock. The square gate is at the end of the plateau.' },
+    ],
+    quips: ['The spring is cold, you are warm-hearted.', 'The canyon is deep, the fall is long.', 'The ferry left, you stayed.', 'The goat is on the rock, you are on the ground.'],
+  },
 }
 
 export const STORY_EN: { title: string; text: string }[] = [

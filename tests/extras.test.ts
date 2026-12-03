@@ -296,8 +296,9 @@ describe('Mağaza', () => {
       // dolabın tamamı: aksesuarlar ve ücretli görünüm seçenekleri (saç, renk, desen, ifade, duruş, koşu tarzı)
       const prices = closetPrice(h)
       expect(all).toBeGreaterThanOrEqual(prices)
-      // hepsi alınca oyunun parçasının büyük kısmı harcanmış olur (seçim anlamlı kalsın)
-      expect(prices).toBeGreaterThan(all * 0.8)
+      // hepsi alınca yolun parçasının büyük kısmı harcanmış olur (seçim anlamlı kalsın). Şehir eklendikçe yol büyür ve fiyat sabit kalır
+      // (alınmış parçanın fiyatını artırmak cüzdanı eksiye düşürürdü); görev ve sezon ödülleri de parça getirir: oran 0,75 (3 Aralık 2026)
+      expect(prices).toBeGreaterThan(all * 0.75)
     }
   })
   it('görünüm seçenekleri: her yolcu için saç stili ≥ 5, saç rengi ≥ 8, ten 6, kıyafet rengi ≥ 8, desen ≥ 4, göz rengi ≥ 4, ifade ≥ 4, duruş ve koşu tarzı; temel renkler ücretsiz', () => {

@@ -25,6 +25,11 @@ const STORY = { ...SAVE, story: { 'Simitçi Hasan Amca': 31, 'İskele Görevlisi
 const TO_NPC = "eval:(()=>{const w=window.__mk.world();const n=w.npcs[0];w.player.x=n.x+2;w.player.y=n.y+16-w.player.h;w.player.vx=0;w.player.vy=0})()"
 const NEWS = { ...SAVE, best: { ...best, izmir: { ...best.izmir, v: 'eski' } }, seen: IDS.filter((id) => id !== 'kayseri') }
 
+/** Görevler: bugünün iki görevi, bu haftanın sandığı ve ayın önceki günleri bitmiş yolcu (gün İstanbul saatiyle) */
+const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+const shift = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10)
+const MONDAY = shift(TODAY, -((new Date(TODAY + 'T00:00:00Z').getUTCDay() + 6) % 7))
+const GOREV = { ...SAVE, gorev: { day: TODAY, d: [2, 1, 40], week: MONDAY, w: [8, 3, 40, 5] }, odul: { [`g:${TODAY}`]: 3, [`g:${shift(TODAY, -1)}`]: 15, [`g:${shift(TODAY, -2)}`]: 15, [`h:${MONDAY}`]: 31, [`h:${shift(MONDAY, -7)}`]: 31 } }
 const FINISH = "eval:(()=>{const w=window.__mk.world();w.started=true;w.time=73.4;w.deaths=2;if(w.pickups[0])w.pickups[0].taken=true;w.complete=true;w.events.push({type:'complete'})})()"
 /** ekran adı → [kayıt, adımlar]. Adım: düğme adı · tab:ad · key:Tuş · wait:ms · eval:js */
 const SCREENS = {
@@ -115,6 +120,16 @@ const SCREENS = {
   'defter-album': [SAVE, ['Defter', 'tab:Albüm']],
   turnuva: [SAVE, ['Modlar', 'Turnuvaya Gir']],
   'turnuva-sonu': [SAVE, ['Modlar', 'Turnuvaya Gir', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
+  // Görevler (günlük + haftalık + sandık + Sezon Yolu), Haftanın Etkinliği, Günün Vitrini, ödül atkıları, Sezon ve Etkinlik sıralamaları
+  gorevler: [GOREV, ['Modlar', 'Görevler']],
+  'gorevler-yeni': [null, ['Modlar', 'Görevler']],
+  'gorevler-en': [{ ...GOREV, lang: 'en' }, ['Modes', 'Quests']],
+  etkinlik: [SAVE, ['Modlar', 'Haftanın Etkinliği']],
+  'etkinlik-sonu': [SAVE, ['Modlar', 'Haftanın Etkinliği', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
+  'dukkan-vitrin': [GOREV, ['Karakter', 'Mağaza', 'tab:Vitrin']],
+  'dukkan-atki-odul': [GOREV, ['Karakter', 'Mağaza', 'tab:Atkı']],
+  'skorlar-sezon': [SAVE, ['Skorlar', 'tab:Günlük', 'Sezon']],
+  'skorlar-etkinlik': [SAVE, ['Skorlar', 'tab:Modlar', 'Etkinlik']],
   dukkan: [SAVE, ['Karakter', 'Mağaza']],
   'dukkan-sac': [SAVE, ['Karakter', 'Mağaza', 'tab:Saç']],
   'dukkan-ten': [SAVE, ['Karakter', 'Mağaza', 'tab:Ten ve Göz']],
@@ -144,7 +159,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
     for (const [name, [save, steps, query]] of Object.entries(SCREENS).filter(([n]) => !process.env.ONLY || n.includes(process.env.ONLY))) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
-      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz'])))
+      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event'])))
       if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       const page = await ctx.newPage()
       await page.route('**/api/scores**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, first: true, improved: true, better: { time: true, deaths: true, items: true }, bestMs: 73400, rank: 3, total: 11 } }) : r.fulfill({ json: { scores: rows(), total: 11 } })))

@@ -1,0 +1,308 @@
+import { describe, expect, it } from 'vitest'
+import { walletOf } from '../game/accessories'
+import { LEVELS } from '../game/levels'
+import { REWARD_SCARVES, ruleFits, scarfFor, shiftDay, tournamentWeek } from '../lib/extras'
+import {
+  COINS,
+  DAILY_COUNT,
+  DAILY_TASKS,
+  EVENT_RULES,
+  POINTS,
+  SCARF_TIER,
+  SEASON_TIERS,
+  TIER_STEP,
+  WEEKLY_COUNT,
+  applyRun,
+  cleanEvent,
+  cleanProgress,
+  cleanRewards,
+  dailyTasks,
+  dealBought,
+  dealRefund,
+  eventFor,
+  eventOfWeek,
+  eventTotal,
+  markEvent,
+  mergeEvent,
+  mergeProgress,
+  mergeRewards,
+  mondayOf,
+  rewardCoins,
+  rewardScarves,
+  seasonBoardKeys,
+  seasonBoardPoints,
+  seasonOf,
+  seasonPoints,
+  taskBoard,
+  tierOf,
+  tierReward,
+  vitrinFor,
+  weekMonday,
+  weekMonth,
+  weekScarf,
+  weeklyTasks,
+  type RunReport,
+} from '../lib/gorevler'
+import { cleanIncoming, clearProgress, defaultSave, mergeSaves, normalizeSave } from '../lib/storage'
+
+const run = (over: Partial<RunReport> = {}): RunReport => ({ kind: 'sehir', deaths: 0, dashes: 0, stomps: 0, jumps: 0, items: 0, medal: 0, relaxed: false, ...over })
+/** bütün görevleri bitiren koşu: her sayaçta bol */
+const huge = (kind: RunReport['kind']) => run({ kind, stomps: 999, jumps: 999, items: 3, medal: 3, levelId: 'istanbul' })
+const DAYS = Array.from({ length: 120 }, (_, i) => shiftDay('2026-11-01', i))
+
+describe('görev seçimi', () => {
+  it('deterministik: aynı gün hep aynı üç görev, aynı hafta aynı dört görev (önbellek sonucu değiştirmez)', () => {
+    const a = dailyTasks('2026-12-03').map((t) => t.id)
+    for (const d of DAYS) dailyTasks(d)
+    expect(dailyTasks('2026-12-03').map((t) => t.id)).toEqual(a)
+    expect(a).toHaveLength(DAILY_COUNT)
+    expect(new Set(a).size).toBe(DAILY_COUNT)
+    // haftanın her günü aynı haftalık görevleri verir
+    const w = weeklyTasks('2026-11-30').map((t) => t.id)
+    for (let i = 0; i < 7; i++) expect(weeklyTasks(shiftDay('2026-11-30', i)).map((t) => t.id)).toEqual(w)
+    expect(new Set(w).size).toBe(WEEKLY_COUNT)
+  })
+
+  it('art arda iki günde ortak görev yok; art arda iki haftada da', () => {
+    for (const d of DAYS) {
+      const today = new Set(dailyTasks(d).map((t) => t.id))
+      expect(dailyTasks(shiftDay(d, 1)).some((t) => today.has(t.id))).toBe(false)
+    }
+    for (let m = mondayOf(DAYS[0]); m < DAYS[DAYS.length - 1]; m = shiftDay(m, 7)) {
+      const now = new Set(weeklyTasks(m).map((t) => t.id))
+      expect(weeklyTasks(shiftDay(m, 7)).some((t) => now.has(t.id))).toBe(false)
+    }
+    // havuzun hepsi zamanla gelir
+    const seen = new Set(DAYS.flatMap((d) => dailyTasks(d).map((t) => t.id)))
+    expect(seen.size).toBe(DAILY_TASKS.length)
+  })
+
+  it('hafta: pazartesi başlar, ayı perşembesinden; ISO anahtarından pazartesi bulunur', () => {
+    expect(mondayOf('2026-12-03')).toBe('2026-11-30')
+    expect(mondayOf('2026-11-30')).toBe('2026-11-30')
+    expect(mondayOf('2026-12-06')).toBe('2026-11-30')
+    expect(weekMonth('2026-11-30')).toBe('2026-12')
+    expect(weekMonth('2026-12-28')).toBe('2026-12')
+    expect(weekMonday(tournamentWeek('2026-12-03'))).toBe('2026-11-30')
+    expect(weekMonday('2027-H01')).toBe(mondayOf('2027-01-04'))
+    expect(weekMonday('2026-H99')).toBeNull()
+    expect(weekMonday('kötü')).toBeNull()
+  })
+})
+
+describe('koşu sonu ve ödül', () => {
+  it('sayaç ilerler, hedefe varınca ödül anahtarına yazılır; aynı görev iki kez ödül vermez', () => {
+    const day = '2026-12-03'
+    let gorev = null as ReturnType<typeof applyRun>['gorev']
+    let odul = undefined as ReturnType<typeof applyRun>['odul']
+    const first = applyRun(gorev, odul, huge('sehir'), day)
+    gorev = first.gorev
+    odul = first.odul
+    const tasks = dailyTasks(day)
+    const board = taskBoard(gorev, odul, day)
+    // şehir koşusunun bitirdiği günlükler işaretlendi, bitmeyenin sayacı hedefi aşmaz
+    for (const row of board.daily) expect(row.have).toBeLessThanOrEqual(row.def.target)
+    const doneNow = first.done.length
+    expect(doneNow).toBeGreaterThan(0)
+    // aynı koşu yeniden: bitmiş görev yeniden sayılmaz
+    const again = applyRun(gorev, odul, huge('sehir'), day)
+    expect(again.done.every((d) => !first.done.some((f) => f.text === d.text && f.n === d.n && f.coins === d.coins))).toBe(true)
+    // her türden koşu: günün bütün görevleri biter, bonus bir kez
+    let g = again.gorev
+    let o = again.odul
+    for (const k of ['gunluk', 'mucadele', 'kural', 'boss', 'etkinlik', 'sehir', 'sehir'] as const) {
+      const r = applyRun(g, o, huge(k), day)
+      g = r.gorev
+      o = r.odul
+    }
+    const after = taskBoard(g, o, day)
+    expect(after.daily.every((r) => r.done)).toBe(true)
+    expect(after.dayBonus).toBe(true)
+    expect(o![`g:${day}`]).toBe(0b1111)
+    expect(tasks).toHaveLength(3)
+  })
+
+  it('Rahat Mod koşusu hiçbir şey saymaz; boş koşu kaydı değiştirmez', () => {
+    const r = applyRun(null, undefined, { ...huge('sehir'), relaxed: true }, '2026-12-03')
+    expect(r.done).toEqual([])
+    expect(r.gorev).toBeNull()
+    const base = applyRun(null, undefined, run({ kind: 'boss' }), '2026-12-03')
+    const same = applyRun(base.gorev, base.odul, run({ kind: 'kural', deaths: 3, dashes: 9 }), '2026-12-03')
+    // kural koşusu günün görevlerine dokunmuyorsa nesneler aynı kalır (yazım gerekmez)
+    if (!dailyTasks('2026-12-03').some((t) => t.count(run({ kind: 'kural', deaths: 3, dashes: 9 })) > 0) && !weeklyTasks('2026-12-03').some((t) => t.count(run({ kind: 'kural', deaths: 3, dashes: 9 })) > 0)) expect(same.gorev).toBe(base.gorev)
+  })
+
+  it('yeni gün sayaçları sıfırlar, hafta sürer; haftanın dördü bitince sandık açılır', () => {
+    const d1 = '2026-11-30'
+    let g = null as ReturnType<typeof applyRun>['gorev']
+    let o = undefined as ReturnType<typeof applyRun>['odul']
+    for (let i = 0; i < 7; i++) {
+      const day = shiftDay(d1, i)
+      for (const k of ['gunluk', 'mucadele', 'kural', 'boss', 'etkinlik', 'sehir', 'sehir', 'sehir', 'sehir'] as const) {
+        const r = applyRun(g, o, huge(k), day)
+        g = r.gorev
+        o = r.odul
+      }
+      expect(g!.day).toBe(day)
+      expect(g!.week).toBe(d1)
+    }
+    expect(taskBoard(g, o, '2026-12-06').chest).toBe(true)
+    expect(o![`h:${d1}`]).toBe(0b11111)
+    // yeni hafta: sayaçlar baştan
+    const next = applyRun(g, o, run({ kind: 'mucadele' }), '2026-12-07')
+    expect(next.gorev!.week).toBe('2026-12-07')
+    expect(next.gorev!.w.every((x) => x <= 1)).toBe(true)
+  })
+
+  it('para ve sezon puanı yalnız ödül anahtarlarından; sezon basamağı ve atkısı', () => {
+    const o = { 'g:2026-12-03': 0b1111, 'h:2026-11-30': 0b11111, 'e:2026-11-30': 0b111 }
+    const pts = 3 * POINTS.task + POINTS.dayBonus + 4 * POINTS.weekTask + POINTS.chest + 3 * POINTS.eventCity
+    expect(seasonPoints(o)).toEqual({ '2026-12': pts })
+    const tier = tierOf(pts)
+    let tierCoins = 0
+    for (let k = 1; k <= tier; k++) tierCoins += tierReward(k).coins
+    expect(rewardCoins(o)).toBe(3 * COINS.task + COINS.dayBonus + 4 * COINS.weekTask + COINS.chest + 3 * COINS.eventCity + tierCoins)
+    expect(rewardScarves(o).has(weekScarf('2026-11-30').id)).toBe(true)
+    expect(rewardScarves(o).has('sezon-12')).toBe(tier >= SCARF_TIER)
+    // sezon atkısı: 15. basamağa varılan ay
+    const many: Record<string, number> = {}
+    for (let i = 0; i < 31; i++) many[`g:${shiftDay('2026-12-01', i)}`] = 0b1111
+    expect(tierOf(seasonPoints(many)['2026-12'])).toBeGreaterThanOrEqual(SCARF_TIER)
+    expect(rewardScarves(many).has('sezon-12')).toBe(true)
+    expect(tierOf(1e9)).toBe(SEASON_TIERS)
+    expect(tierOf(TIER_STEP - 1)).toBe(0)
+    expect(tierReward(SCARF_TIER)).toEqual({ coins: 0, scarf: true })
+    expect(scarfFor('sezon-12').name).toBe('Ayaz Mavisi')
+    expect(REWARD_SCARVES.every((s) => /^#[0-9a-f]{6}$/i.test(s.color) && /^#[0-9a-f]{6}$/i.test(s.shade))).toBe(true)
+  })
+
+  it('sezon sınırı: ayın son günü bir sezona, ertesi gün yenisine; hafta iki aya bölünmez', () => {
+    const p = seasonPoints({ 'g:2026-12-31': 1, 'g:2027-01-01': 1, 'h:2026-12-28': 1 })
+    expect(p['2026-12']).toBe(POINTS.task + POINTS.weekTask)
+    expect(p['2027-01']).toBe(POINTS.task)
+    expect(seasonOf('2026-12').name).toBe('Ayaz Sezonu')
+    expect(seasonOf('2027-01').name).toBe('Kar Sezonu')
+    expect(seasonOf('2027-04').name).toBe('Lale Sezonu')
+  })
+})
+
+describe('kayıt: birleşme ve temizleme', () => {
+  it('ödüller VEYA ile birleşir: iki cihazda alınan ödül kaybolmaz, iki kez sayılmaz', () => {
+    const a = { 'g:2026-12-03': 0b0011, 'h:2026-11-30': 0b00001 }
+    const b = { 'g:2026-12-03': 0b0110, 'g:2026-12-02': 0b1111 }
+    const m = mergeRewards(a, b)!
+    expect(m).toEqual({ 'g:2026-12-03': 0b0111, 'h:2026-11-30': 1, 'g:2026-12-02': 0b1111 })
+    expect(rewardCoins(m)).toBe(rewardCoins(mergeRewards(m, m)))
+    expect(rewardCoins(m)).toBeLessThan(rewardCoins(a) + rewardCoins(b))
+    expect(mergeRewards(undefined, a)).toEqual(a)
+  })
+
+  it('sayaçlar: yeni gün kazanır, aynı günde slot başına büyüğü', () => {
+    const x = { day: '2026-12-03', d: [1, 0, 2], week: '2026-11-30', w: [3, 0, 0, 1] }
+    const y = { day: '2026-12-03', d: [0, 1, 1], week: '2026-11-23', w: [9, 9, 9, 9] }
+    expect(mergeProgress(x, y)).toEqual({ day: '2026-12-03', d: [1, 1, 2], week: '2026-11-30', w: [3, 0, 0, 1] })
+    expect(mergeProgress(null, x)).toBe(x)
+  })
+
+  it('etkinlik izi: yeni hafta kazanır, aynı haftada şehir başına en iyisi; toplam üçü bitince', () => {
+    const ev = eventFor('2026-11-30')
+    let m = markEvent(null, ev.week, ev.cities[0], 90000).mark
+    m = markEvent(m, ev.week, ev.cities[1], 80000).mark
+    expect(eventTotal(m, ev)).toBeNull()
+    const other = markEvent(null, ev.week, ev.cities[2], 70000).mark
+    const both = mergeEvent(m, markEvent(other, ev.week, ev.cities[0], 85000).mark)!
+    expect(both.best[ev.cities[0]]).toBe(85000)
+    expect(eventTotal(both, ev)).toBe(85000 + 80000 + 70000)
+    expect(markEvent(both, ev.week, ev.cities[0], 99000).best).toBe(false)
+    expect(mergeEvent({ week: '2026-H01', best: {} }, both)).toBe(both)
+  })
+
+  it('buluttan gelen bozuk veri düşer', () => {
+    expect(cleanRewards({ 'g:2026-12-03': 15, 'g:kötü': 1, 'x:2026-12-03': 1, 'h:2026-11-30': 99, 'v:2026-12-03:uktun': 3, 'v:2026-12-03:ayla': 1, __proto__: 1 })).toEqual({ 'g:2026-12-03': 15, 'v:2026-12-03:uktun': 3 })
+    expect(cleanRewards('metin')).toBeUndefined()
+    expect(cleanProgress({ day: '2026-12-03', d: [1, -4, 'x', 9, 9], week: 5, w: null })).toEqual({ day: '2026-12-03', d: [1, 0, 0], week: '', w: [] })
+    expect(cleanProgress([1])).toBeNull()
+    expect(cleanEvent({ week: '2026-H49', best: { istanbul: 60000, yok: 5, ankara: -1 } })).toEqual({ week: '2026-H49', best: { istanbul: 60000 } })
+    expect(cleanEvent({ week: 'x', best: {} })).toBeNull()
+  })
+
+  it('storage: eski kayıt açılır, bulutla birleşir, temizlenir', () => {
+    const old = normalizeSave({ unlocked: 2 } as never)
+    expect(old.odul).toBeUndefined()
+    expect(rewardCoins(old.odul)).toBe(0)
+    const a = { ...defaultSave(), odul: { 'g:2026-12-03': 1 }, gorev: { day: '2026-12-03', d: [1, 0, 0], week: '2026-11-30', w: [0, 0, 0, 0] } }
+    const b = { ...defaultSave(), odul: { 'g:2026-12-03': 2, 'h:2026-11-30': 16 }, etkinlik: { week: '2026-H49', best: { istanbul: 1000 } } }
+    const m = mergeSaves(a, b)
+    expect(m.odul).toEqual({ 'g:2026-12-03': 3, 'h:2026-11-30': 16 })
+    expect(m.gorev).toEqual(a.gorev)
+    expect(m.etkinlik).toEqual(b.etkinlik)
+    const c = clearProgress(m)
+    expect(c.odul).toBeUndefined()
+    expect(c.gorev).toBeNull()
+    expect(c.etkinlik).toBeNull()
+    const inc = cleanIncoming({ odul: { 'g:2026-12-03': 'çok' }, gorev: 'x', etkinlik: 5 } as Record<string, unknown>)
+    expect(inc.odul).toBeUndefined()
+    expect(inc.gorev).toBeNull()
+    expect(inc.etkinlik).toBeNull()
+  })
+})
+
+describe('Günün Vitrini', () => {
+  it('her yolcuya günde bir aksesuar ve bir görünüm, indirimli; art arda iki gün aynı öğe yok', () => {
+    for (const hero of ['uktun', 'memo'] as const) {
+      for (const d of DAYS.slice(0, 40)) {
+        const v = vitrinFor(d, hero)
+        expect(v.map((x) => x.kind)).toEqual(['acc', 'look'])
+        for (const x of v) expect(x.sale).toBeLessThan(x.price)
+        const n = vitrinFor(shiftDay(d, 1), hero)
+        expect(n[0].id).not.toBe(v[0].id)
+        expect(n[1].id).not.toBe(v[1].id)
+      }
+      expect(vitrinFor('2026-12-03', hero)).toEqual(vitrinFor('2026-12-03', hero))
+    }
+  })
+
+  it('indirim cüzdana yolcu başına geri yazılır: alınan öğe indirimli fiyatına gelir', () => {
+    const day = '2026-12-03'
+    const [deal] = vitrinFor(day, 'uktun')
+    const owned = { [`uktun:${deal.kind === 'acc' ? deal.id : ''}`]: true }
+    const odul = { [`v:${day}:uktun`]: 1 }
+    expect(dealBought(odul, day, 'uktun', 0)).toBe(true)
+    expect(dealBought(odul, day, 'uktun', 1)).toBe(false)
+    expect(dealRefund(odul, 'uktun')).toBe(deal.price - deal.sale)
+    expect(dealRefund(odul, 'memo')).toBe(0)
+    const earned = 100
+    expect(walletOf(earned + dealRefund(odul, 'uktun'), owned, 'uktun')).toBe(earned - deal.sale)
+  })
+})
+
+describe('Haftanın Etkinliği', () => {
+  it('kural Sinir Bozucu havuzundan, art arda iki hafta aynı kural yok; üç şehir farklı ve kuralın kanıtlandığı şehirlerden', () => {
+    let prev = ''
+    for (let m = '2026-11-02'; m < '2027-06-01'; m = shiftDay(m, 7)) {
+      const ev = eventFor(m)
+      expect(EVENT_RULES).toContain(ev.rule)
+      expect(ev.rule).not.toBe(prev)
+      prev = ev.rule
+      expect(new Set(ev.cities).size).toBe(3)
+      for (const c of ev.cities) expect(ruleFits(ev.rule, LEVELS.find((l) => l.id === c)!)).toBe(true)
+      expect(ev.week).toBe(tournamentWeek(m))
+      expect(eventOfWeek(ev.week)).toEqual(ev)
+    }
+    expect(eventOfWeek('2026-H77')).toBeNull()
+  })
+})
+
+describe('Sezon Sıralaması (saf karşılığı)', () => {
+  it('ayın günleri ve perşembesi o ayda olan haftalar; tam hafta bonusu', () => {
+    const keys = seasonBoardKeys('2026-12')
+    expect(keys.filter((k) => k.startsWith('gunluk:'))).toHaveLength(31)
+    expect(keys.some((k) => k.includes('2026-11-30'))).toBe(false)
+    const weeks = new Set(keys.filter((k) => k.startsWith('turnuva:')).map((k) => k.split(':')[1]))
+    expect([...weeks]).toEqual(['2026-H49', '2026-H50', '2026-H51', '2026-H52', '2026-H53'])
+    const ev = eventFor('2026-11-30')
+    expect(seasonBoardPoints(['gunluk:2026-12-03', 'gunluk-m:2026-12-03'])).toBe(45)
+    expect(seasonBoardPoints(ev.cities.map((c) => `etkinlik:${ev.week}:${c}`))).toBe(3 * 20 + 30)
+    expect(seasonBoardPoints(ev.cities.slice(0, 2).map((c) => `etkinlik:${ev.week}:${c}`))).toBe(40)
+  })
+})

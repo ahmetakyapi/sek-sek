@@ -54,3 +54,7 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   hazır olmayan zemin hücresi 0 olmalı) ve `node scripts/verify-perf.cjs` (üretim sunucusunda gerçek oynanış: karelerin
   en çok %2'si 25 ms'yi aşar, p95 ≤ 20 ms). Kamera, çizim, tuval ya da zemin önbelleğine dokunduysan hepsini koş;
   geliştirme modunda ölçme (React geliştirme modu yavaştır, yanıltır).
+  Bulut kapsayıcısında (4 çekirdek, GPU yok, yazılımla çizim) `verify-perf` gürültülüdür: 3 Aralık 2026'da aynı yapı,
+  aynı şehir ve cihazda bir koşu OK, sonraki FAIL verdi; eski zemin de aynı biçimde düştü. Orada karar verdiren
+  `verify-frames`tir (kare çizim süresi p99 ≤ ~13 ms, hazır olmayan hücre 0); `verify-perf`i tek başına, başka iş yokken
+  ve iki kez koş, sonucu gerçek cihazda/canlıda doğrula. Tek koşudaki FAIL'i regresyon sayma, iki yapıyı karşılaştır.

@@ -31,7 +31,35 @@ export const SCARVES: Scarf[] = [
   { id: 'nazar', name: 'Nazar', nameEn: 'Evil Eye', color: '#f4f8ff', shade: '#4ab0e8', need: LEVELS.length },
 ]
 
-export const scarfFor = (id: string | undefined) => SCARVES.find((s) => s.id === id) ?? SCARVES[0]
+/**
+ * Ödül atkıları: nazar boncuğuyla değil görevlerle açılır (`need` kullanılmaz). `sezon-01`…`sezon-12` ayın Sezon Yolu'nun
+ * 15. basamağı (her yıl aynı ay aynı atkı), `hafta-*` Haftalık Sandık'ın dönen ödülü. Sahiplik kayıttan hesaplanır
+ * (lib/gorevler.ts `rewardScarves`); renk yalnız atkıya boyanır, yeni çizim yok.
+ */
+export const REWARD_SCARVES: Scarf[] = [
+  { id: 'sezon-01', name: 'Kar Beyazı', nameEn: 'Snow White', color: '#eef3fa', shade: '#9fb2cc', need: 0 },
+  { id: 'sezon-02', name: 'Lodos Mavisi', nameEn: 'Southwind Blue', color: '#4a8fb0', shade: '#2f6582', need: 0 },
+  { id: 'sezon-03', name: 'Cemre Turuncusu', nameEn: 'Thaw Orange', color: '#ef9a3c', shade: '#b86c1e', need: 0 },
+  { id: 'sezon-04', name: 'Lale Kırmızısı', nameEn: 'Tulip Red', color: '#e2384e', shade: '#a01f34', need: 0 },
+  { id: 'sezon-05', name: 'Hıdrellez Yeşili', nameEn: 'Spring Feast Green', color: '#7cc05a', shade: '#4f8a36', need: 0 },
+  { id: 'sezon-06', name: 'Kiraz Bordosu', nameEn: 'Cherry Maroon', color: '#a3203e', shade: '#6e1228', need: 0 },
+  { id: 'sezon-07', name: 'Deniz Mavisi', nameEn: 'Sea Blue', color: '#2a7ad0', shade: '#1a5496', need: 0 },
+  { id: 'sezon-08', name: 'Yayla Yeşili', nameEn: 'Highland Green', color: '#4f9a52', shade: '#336c36', need: 0 },
+  { id: 'sezon-09', name: 'Bağbozumu Moru', nameEn: 'Vintage Purple', color: '#7a2e6a', shade: '#521c47', need: 0 },
+  { id: 'sezon-10', name: 'Nar Çiçeği', nameEn: 'Pomegranate Blossom', color: '#d2412c', shade: '#982a1a', need: 0 },
+  { id: 'sezon-11', name: 'Hazan Sarısı', nameEn: 'Autumn Gold', color: '#d28a2a', shade: '#985e14', need: 0 },
+  { id: 'sezon-12', name: 'Ayaz Mavisi', nameEn: 'Frost Blue', color: '#8ab8e8', shade: '#5a86b8', need: 0 },
+  { id: 'hafta-lavanta', name: 'Lavanta', nameEn: 'Lavender', color: '#9a86d0', shade: '#6c5aa0', need: 0 },
+  { id: 'hafta-fistik', name: 'Fıstık Yeşili', nameEn: 'Pistachio', color: '#9cc25a', shade: '#6e8e36', need: 0 },
+  { id: 'hafta-mercan', name: 'Mercan', nameEn: 'Coral', color: '#f2735a', shade: '#bc4c38', need: 0 },
+  { id: 'hafta-bakir', name: 'Bakır', nameEn: 'Copper', color: '#b8673a', shade: '#844420', need: 0 },
+  { id: 'hafta-gul', name: 'Gül Kurusu', nameEn: 'Dusty Rose', color: '#c27a86', shade: '#8e525c', need: 0 },
+  { id: 'hafta-hardal', name: 'Hardal', nameEn: 'Mustard', color: '#c9a227', shade: '#927414', need: 0 },
+]
+/** bütün atkılar: çizim, profil ve paylaşım kartı kimlikten renge buradan bakar */
+export const ALL_SCARVES: Scarf[] = [...SCARVES, ...REWARD_SCARVES]
+
+export const scarfFor = (id: string | undefined) => ALL_SCARVES.find((s) => s.id === id) ?? SCARVES[0]
 
 export type ChallengeKind = 'noFall' | 'fewFalls' | 'noDash' | 'silver' | 'gold' | 'collector'
 
@@ -73,7 +101,7 @@ export function weekKey(d: Date) {
   return `${day.getFullYear()}-H${pad(week)}`
 }
 
-function hash(s: string) {
+export function hash(s: string) {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
   return h >>> 0

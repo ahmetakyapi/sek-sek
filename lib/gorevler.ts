@@ -1,0 +1,478 @@
+import { forHero, hasAccessory, type AccessoryId, type Hero } from '@/game/accessories'
+import { LOOK_AXES, hasLook, lookKey, optionsFor, type Axis } from '@/game/looks'
+import { LEVELS } from '@/game/levels'
+import { RAGE_PROVEN, REWARD_SCARVES, hash, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek, type RageRule } from './extras'
+
+/**
+ * Sürekli içerik: Günlük Görevler, Haftalık Görevler + Haftalık Sandık, Günün Vitrini, Sezon Yolu ve Haftanın Etkinliği.
+ * Hepsi saf işlev ve yalnız tarihe bağlıdır (gün İstanbul saatiyle `istanbulDay`): sunucu ve istemci aynı sonucu bulur,
+ * yayın gerekmeden her gün, hafta ve ay kendiliğinden yenilenir. Testleri tests/gorevler.test.ts.
+ *
+ * Kayıt iki alan: `gorev` (bugünün ve bu haftanın görev sayaçları; yeni gün/hafta kazanır, aynı dönemde büyük olan) ve
+ * `odul` (dönem anahtarı → bit maskesi; birleşme VEYA). Para ve sezon puanı saklanmaz, `odul`dan hesaplanır: bulutla
+ * birleşince alınmış ödül iki kez sayılmaz, cihazlar arasında kaybolmaz.
+ *   `g:<gün>`        bit 0-2 günün görevleri, bit 3 günün üçü birden (bonus)
+ *   `h:<pazartesi>`  bit 0-3 haftanın görevleri, bit 4 Haftalık Sandık
+ *   `e:<pazartesi>`  bit 0-2 Haftanın Etkinliği'nin bitirilen şehirleri
+ *   `v:<gün>:<yolcu>` bit 0-1 Günün Vitrini'nden indirimle alınanlar
+ */
+
+/* ── tarih ────────────────────────────────────────────────────────────────── */
+
+/** gün anahtarının 1970'ten bu yana gün sırası (saat dilimi yok: anahtar zaten İstanbul günü) */
+export const dayNum = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number)
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000)
+}
+/** günün haftası: o haftanın pazartesisi (1 Ocak 1970 perşembeydi) */
+export const mondayOf = (day: string) => shiftDay(day, -((dayNum(day) + 3) % 7))
+/** haftanın sırası (pazartesi başlar) */
+const weekNum = (day: string) => Math.floor((dayNum(day) + 3) / 7)
+/** haftanın ayı: perşembesinin ayı (ISO haftası gibi; hafta iki aya bölünmez) */
+export const weekMonth = (monday: string) => shiftDay(monday, 3).slice(0, 7)
+/** ISO hafta anahtarından ("2026-H49") pazartesi; bozuk anahtarda null */
+export function weekMonday(week: string): string | null {
+  const m = /^(\d{4})-H(\d{2})$/.exec(week)
+  if (!m) return null
+  const w = Number(m[2])
+  if (w < 1 || w > 53) return null
+  const monday = shiftDay(mondayOf(`${m[1]}-01-04`), (w - 1) * 7)
+  return tournamentWeek(monday) === week ? monday : null
+}
+
+/**
+ * Dönem dizisi: her dönem `k` farklı öğe seçer ve bir önceki dönemin hiçbirini almaz (art arda iki gün aynı görev gelmez).
+ * Zincir sabit bir çapadan ilerler (Günün Üçlüsü'nün `chainPick` kalıbı): her çağrıda aynı sonuç, önbellekli. n ≥ 2k olmalı.
+ */
+// çapa oyunun ilk gününden önce: oyunun bütün tarihleri tek zincirdedir (çapadan önceki gün zinciri kendinden başlatır)
+const ANCHOR = dayNum('2026-01-01')
+const WEEK_ANCHOR = weekNum('2026-01-01')
+const seqCache = new Map<string, number[][]>()
+function periodPick(kind: string, idx: number, n: number, k: number, anchor: number): number[] {
+  const start = Math.min(idx, anchor)
+  const key = `${kind}:${n}:${k}:${start}`
+  const seq = seqCache.get(key) ?? []
+  let prev = seq.length ? seq[seq.length - 1] : []
+  for (let i = start + seq.length; i <= idx; i++) {
+    const order = [...Array(n).keys()].sort((a, b) => hash(`${kind}:${i}:${a}`) - hash(`${kind}:${i}:${b}`) || a - b)
+    const pick = order.filter((x) => !prev.includes(x)).slice(0, k)
+    seq.push(pick)
+    prev = pick
+  }
+  seqCache.set(key, seq)
+  return seq[idx - start]
+}
+
+/* ── görevler ─────────────────────────────────────────────────────────────── */
+
+/** Görevin ölçtüğü koşu: oyunun gerçekten tuttuğu sayılar (Game.tsx finish); Sakin Gezi ve Rahat Mod rapor edilmez */
+export type RunKind = 'sehir' | 'mucadele' | 'boss' | 'gunluk' | 'kural' | 'etkinlik'
+export interface RunReport {
+  kind: RunKind
+  /** şehir (Haftanın Etkinliği'nde hangi şehrin bittiği) */
+  levelId?: string
+  deaths: number
+  dashes: number
+  stomps: number
+  jumps: number
+  /** toplanan hatıra (şehir koşusunda) */
+  items: number
+  /** madalya: 0 yok, 1 bronz, 2 gümüş, 3 altın (şehir ve mücadele) */
+  medal: 0 | 1 | 2 | 3
+  /** Rahat Mod'da koşuldu: görev saymaz */
+  relaxed: boolean
+}
+
+export interface TaskDef {
+  id: string
+  /** Title Case Türkçe anahtar, {n} hedef (İngilizcesi lib/ui.en.ts) */
+  text: string
+  target: number
+  /** bu koşu sayaca ne kadar ekler */
+  count: (r: RunReport) => number
+}
+
+const city = (r: RunReport) => r.kind === 'sehir'
+/** Günlük görev havuzu: yalnız oyunun ölçtüğü şeyler. Havuz yalnız sona eklenerek büyür (sıra değişirse seçim kayar). */
+export const DAILY_TASKS: TaskDef[] = [
+  { id: 'sehir', text: '{n} Şehir Bitir', target: 2, count: (r) => Number(city(r)) },
+  { id: 'temiz', text: 'Bir Şehri Hiç Düşmeden Bitir', target: 1, count: (r) => Number(city(r) && r.deaths === 0) },
+  { id: 'bas', text: '{n} Düşmana Bas', target: 5, count: (r) => r.stomps },
+  { id: 'bronz', text: 'Bir Mücadelede Bronz Madalya Al', target: 1, count: (r) => Number(r.kind === 'mucadele' && r.medal >= 1) },
+  { id: 'hatira', text: '{n} Hatıra Topla', target: 3, count: (r) => (city(r) ? r.items : 0) },
+  { id: 'dashsiz', text: 'Bir Şehri Dash Atmadan Bitir', target: 1, count: (r) => Number(city(r) && r.dashes === 0) },
+  { id: 'meydan', text: 'Günlük Meydan Okuma’yı Bitir', target: 1, count: (r) => Number(r.kind === 'gunluk') },
+  { id: 'mucadele', text: '{n} Mücadele Bitir', target: 2, count: (r) => Number(r.kind === 'mucadele') },
+  { id: 'kural', text: 'Kurallı Koşu ya da Sinir Bozucu Bitir', target: 1, count: (r) => Number(r.kind === 'kural' || r.kind === 'etkinlik') },
+  { id: 'boss', text: 'Bir Boss Yen', target: 1, count: (r) => Number(city(r) || r.kind === 'boss') },
+  { id: 'zipla', text: '{n} Kez Zıpla', target: 150, count: (r) => r.jumps },
+  { id: 'gumus', text: 'Bir Şehirde Gümüş Madalya Al', target: 1, count: (r) => Number(city(r) && r.medal >= 2) },
+]
+/** Haftalık görev havuzu: günlüğün büyüğü */
+export const WEEKLY_TASKS: TaskDef[] = [
+  { id: 'sehir', text: '{n} Şehir Bitir', target: 8, count: (r) => Number(city(r)) },
+  { id: 'altin', text: '{n} Altın Madalya Al', target: 3, count: (r) => Number((city(r) || r.kind === 'mucadele') && r.medal === 3) },
+  { id: 'bas', text: '{n} Düşmana Bas', target: 40, count: (r) => r.stomps },
+  { id: 'mucadele', text: '{n} Mücadele Bitir', target: 5, count: (r) => Number(r.kind === 'mucadele') },
+  { id: 'hatira', text: '{n} Hatıra Topla', target: 15, count: (r) => (city(r) ? r.items : 0) },
+  { id: 'boss', text: '{n} Boss Yen', target: 3, count: (r) => Number(city(r) || r.kind === 'boss') },
+  { id: 'etkinlik', text: 'Haftanın Etkinliği’nde {n} Koşu Bitir', target: 2, count: (r) => Number(r.kind === 'etkinlik') },
+  { id: 'meydan', text: '{n} Günlük Meydan Okuma Bitir', target: 3, count: (r) => Number(r.kind === 'gunluk') },
+  { id: 'temiz', text: '{n} Şehri Hiç Düşmeden Bitir', target: 2, count: (r) => Number(city(r) && r.deaths === 0) },
+]
+export const DAILY_COUNT = 3
+export const WEEKLY_COUNT = 4
+
+/** günün üç görevi (havuz sırası); art arda iki günde ortak görev yok */
+export const dailyTasks = (day: string): TaskDef[] => periodPick('gorev-g', dayNum(day), DAILY_TASKS.length, DAILY_COUNT, ANCHOR).map((i) => DAILY_TASKS[i])
+/** haftanın dört görevi (`day` haftanın herhangi bir günü) */
+export const weeklyTasks = (day: string): TaskDef[] => periodPick('gorev-h', weekNum(day), WEEKLY_TASKS.length, WEEKLY_COUNT, WEEK_ANCHOR).map((i) => WEEKLY_TASKS[i])
+
+/** Ödüller (Mağaza parçası) ve sezon puanı. Bir ay her gün oynayan ~200 parça kazanır: dolabın yarısı (game/accessories.ts closetPrice ~450). */
+export const COINS = { task: 1, dayBonus: 1, weekTask: 3, chest: 8, eventCity: 2 }
+export const POINTS = { task: 10, dayBonus: 15, weekTask: 25, chest: 40, eventCity: 15 }
+
+/* ── kayıt ────────────────────────────────────────────────────────────────── */
+
+/** bugünün ve bu haftanın sayaçları (slot sırasıyla); ödül değil, yalnız ilerleme */
+export interface TaskProgress {
+  day: string
+  d: number[]
+  week: string
+  w: number[]
+}
+/** dönem anahtarı → bit maskesi (yukarıdaki biçimler) */
+export type Rewards = Record<string, number>
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
+const KEY_RE = /^(g:\d{4}-\d{2}-\d{2}|h:\d{4}-\d{2}-\d{2}|e:\d{4}-\d{2}-\d{2}|v:\d{4}-\d{2}-\d{2}:(uktun|memo))$/
+const bits = (n: number) => {
+  let c = 0
+  for (let x = n; x; x &= x - 1) c++
+  return c
+}
+
+/** iki cihazın sayaçları: yeni gün (hafta) kazanır, aynı dönemde her slotun büyüğü */
+export function mergeProgress(a: TaskProgress | null | undefined, b: TaskProgress | null | undefined): TaskProgress | null {
+  if (!a || !b) return a ?? b ?? null
+  const pick = (x: string, xs: number[], y: string, ys: number[]): [string, number[]] =>
+    x === y ? [x, Array.from({ length: Math.max(xs.length, ys.length) }, (_, i) => Math.max(xs[i] ?? 0, ys[i] ?? 0))] : x > y ? [x, xs] : [y, ys]
+  const [day, d] = pick(a.day, a.d, b.day, b.d)
+  const [week, w] = pick(a.week, a.w, b.week, b.w)
+  return { day, d, week, w }
+}
+
+/** iki cihazın ödülleri: anahtar başına VEYA (alınan hiçbir ödül kaybolmaz, iki kez de sayılmaz) */
+export function mergeRewards(a: Rewards | null | undefined, b: Rewards | null | undefined): Rewards | undefined {
+  if (!a || !b) return (a ?? b) || undefined
+  const out: Rewards = { ...b }
+  for (const [k, v] of Object.entries(a)) out[k] = (out[k] ?? 0) | v
+  return out
+}
+
+/** buluttan gelen sayaçlar: bozuk tip ve uydurma sayı düşer */
+export function cleanProgress(x: unknown): TaskProgress | null {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null
+  const r = x as Record<string, unknown>
+  const nums = (v: unknown, n: number) => (Array.isArray(v) ? v.slice(0, n).map((k) => (typeof k === 'number' && Number.isInteger(k) && k >= 0 ? Math.min(k, 100000) : 0)) : [])
+  const day = typeof r.day === 'string' && DAY_RE.test(r.day) ? r.day : ''
+  const week = typeof r.week === 'string' && DAY_RE.test(r.week) ? r.week : ''
+  return { day, d: nums(r.d, DAILY_COUNT), week, w: nums(r.w, WEEKLY_COUNT) }
+}
+
+/** buluttan gelen ödüller: yalnız bilinen anahtar biçimleri ve 0-31 arası tam sayılar */
+export function cleanRewards(x: unknown): Rewards | undefined {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return undefined
+  const out: Rewards = {}
+  for (const [k, v] of Object.entries(x as Record<string, unknown>)) if (KEY_RE.test(k) && typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 32) out[k] = v
+  return Object.keys(out).length ? out : undefined
+}
+
+/* ── koşu sonu ────────────────────────────────────────────────────────────── */
+
+/** koşu sonunda biten şey: bildirim için (metin anahtarı + hedef, parça, sezon puanı) */
+export interface TaskDone {
+  text: string
+  n: number
+  coins: number
+  points: number
+}
+
+/**
+ * Bir koşunun görevlere etkisi (saf): sayaçlar ilerler, hedefe varan görev `odul`a yazılır; günün üçü bitince bonus, haftanın
+ * dördü bitince sandık, etkinlik şehri bitince işareti. Değişiklik yoksa aynı nesneler döner (yazım gerekmez).
+ */
+export function applyRun(prog: TaskProgress | null | undefined, odul: Rewards | null | undefined, r: RunReport, day: string): { gorev: TaskProgress | null | undefined; odul: Rewards | null | undefined; done: TaskDone[] } {
+  if (r.relaxed) return { gorev: prog, odul, done: [] }
+  const monday = mondayOf(day)
+  const done: TaskDone[] = []
+  const out: Rewards = { ...(odul ?? {}) }
+  let changedOdul = false
+  const step = (key: string, defs: TaskDef[], counts: number[], coins: number, points: number, bonusBit: number, bonus: TaskDone) => {
+    const next = defs.map((_, i) => counts[i] ?? 0)
+    let mask = out[key] ?? 0
+    defs.forEach((def, i) => {
+      if (mask & (1 << i)) return
+      next[i] = Math.min(def.target, next[i] + Math.max(0, def.count(r)))
+      if (next[i] >= def.target) {
+        mask |= 1 << i
+        done.push({ text: def.text, n: def.target, coins, points })
+      }
+    })
+    if ((mask & ((1 << defs.length) - 1)) === (1 << defs.length) - 1 && !(mask & (1 << bonusBit))) {
+      mask |= 1 << bonusBit
+      done.push(bonus)
+    }
+    if (mask !== (out[key] ?? 0)) ((out[key] = mask), (changedOdul = true))
+    return next
+  }
+  const d = step(`g:${day}`, dailyTasks(day), prog?.day === day ? prog.d : [], COINS.task, POINTS.task, DAILY_COUNT, { text: 'Günün Görevleri Tamam', n: DAILY_COUNT, coins: COINS.dayBonus, points: POINTS.dayBonus })
+  const w = step(`h:${monday}`, weeklyTasks(day), prog?.week === monday ? prog.w : [], COINS.weekTask, POINTS.weekTask, WEEKLY_COUNT, { text: 'Haftalık Sandık Açıldı', n: WEEKLY_COUNT, coins: COINS.chest, points: POINTS.chest })
+  if (r.kind === 'etkinlik' && r.levelId) {
+    const at = eventFor(monday).cities.indexOf(r.levelId)
+    const key = `e:${monday}`
+    if (at >= 0 && !((out[key] ?? 0) & (1 << at))) {
+      out[key] = (out[key] ?? 0) | (1 << at)
+      changedOdul = true
+      done.push({ text: 'Etkinlik Şehri Bitti', n: 1, coins: COINS.eventCity, points: POINTS.eventCity })
+    }
+  }
+  const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i])
+  const progChanged = !prog || prog.day !== day || prog.week !== monday || !same(prog.d, d) || !same(prog.w, w)
+  return { gorev: progChanged ? { day, d, week: monday, w } : prog, odul: changedOdul ? out : odul, done }
+}
+
+/** bugünün ve bu haftanın görev durumu (ekran için): her görev sayacı ve bitip bitmediği */
+export function taskBoard(prog: TaskProgress | null | undefined, odul: Rewards | null | undefined, day: string) {
+  const monday = mondayOf(day)
+  const g = odul?.[`g:${day}`] ?? 0
+  const h = odul?.[`h:${monday}`] ?? 0
+  const row = (defs: TaskDef[], counts: number[], mask: number) => defs.map((def, i) => ({ def, have: mask & (1 << i) ? def.target : Math.min(def.target, counts[i] ?? 0), done: !!(mask & (1 << i)) }))
+  return {
+    daily: row(dailyTasks(day), prog?.day === day ? prog.d : [], g),
+    dayBonus: !!(g & (1 << DAILY_COUNT)),
+    weekly: row(weeklyTasks(day), prog?.week === monday ? prog.w : [], h),
+    chest: !!(h & (1 << WEEKLY_COUNT)),
+    monday,
+  }
+}
+
+/* ── Haftalık Sandık ──────────────────────────────────────────────────────── */
+
+const WEEK_SCARVES = REWARD_SCARVES.filter((s) => s.id.startsWith('hafta-'))
+/** sandığın dönen ödülü: haftanın atkısı (art arda iki hafta aynı atkı gelmez) */
+export const weekScarf = (monday: string) => WEEK_SCARVES[periodPick('sandik', weekNum(monday), WEEK_SCARVES.length, 1, WEEK_ANCHOR)[0]]
+
+/* ── Sezon Yolu ───────────────────────────────────────────────────────────── */
+
+/** her ay İstanbul saatiyle yeni sezon; adı ve teması aydan (her yıl aynı ay aynı tema) */
+export const SEASONS: { name: string; text: string }[] = [
+  { name: 'Kar Sezonu', text: 'Dağlar beyaz, yollar kaygan: yılın ilk sayfası.' },
+  { name: 'Lodos Sezonu', text: 'Deniz kabarır, rüzgâr tersten eser.' },
+  { name: 'Cemre Sezonu', text: 'Cemre toprağa düştü, yollar ısınıyor.' },
+  { name: 'Lale Sezonu', text: 'Bahçeler lale açtı, defter renklendi.' },
+  { name: 'Hıdrellez Sezonu', text: 'Dilekler gül dalına, yolcular yola.' },
+  { name: 'Kiraz Sezonu', text: 'Dallar kiraz dolu, günler uzun.' },
+  { name: 'Deniz Sezonu', text: 'Kıyılar kalabalık, dalgalar serin.' },
+  { name: 'Yayla Sezonu', text: 'Sis çekildi, yaylada çay demlendi.' },
+  { name: 'Bağbozumu Sezonu', text: 'Üzümler toplandı, bağlar şenlikte.' },
+  { name: 'Nar Sezonu', text: 'Narlar çatladı, yaprak kızardı.' },
+  { name: 'Hazan Sezonu', text: 'Yapraklar yolu altın döşedi.' },
+  { name: 'Ayaz Sezonu', text: 'Gece ayaz, sabah kırağı: yıl bitiyor.' },
+]
+export const SEASON_TIERS = 25
+export const TIER_STEP = 40
+/** sezona özel atkının basamağı */
+export const SCARF_TIER = 15
+export const seasonOf = (month: string) => SEASONS[Number(month.slice(5, 7)) - 1] ?? SEASONS[0]
+export const seasonScarf = (month: string) => REWARD_SCARVES.find((s) => s.id === `sezon-${month.slice(5, 7)}`)!
+/** basamağın ödülü: atkı basamağı atkı, her beşinci 5 parça, son basamak 10, ötekiler 1 */
+export const tierReward = (k: number): { coins: number; scarf: boolean } => (k === SCARF_TIER ? { coins: 0, scarf: true } : { coins: k === SEASON_TIERS ? 10 : k % 5 === 0 ? 5 : 1, scarf: false })
+
+/** ödül anahtarının ayı ve sezon puanı: günlükler gününün ayına, haftalıklar perşembesinin ayına sayılır */
+function keyMonthPoints(key: string, mask: number): [string, number] | null {
+  const [kind, when] = key.split(':')
+  if (kind === 'g') return [when.slice(0, 7), bits(mask & 7) * POINTS.task + (mask & 8 ? POINTS.dayBonus : 0)]
+  if (kind === 'h') return [weekMonth(when), bits(mask & 15) * POINTS.weekTask + (mask & 16 ? POINTS.chest : 0)]
+  if (kind === 'e') return [weekMonth(when), bits(mask & 7) * POINTS.eventCity]
+  return null
+}
+/** ay ay sezon puanı */
+export function seasonPoints(odul: Rewards | null | undefined): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [k, v] of Object.entries(odul ?? {})) {
+    const mp = keyMonthPoints(k, v)
+    if (mp && mp[1]) out[mp[0]] = (out[mp[0]] ?? 0) + mp[1]
+  }
+  return out
+}
+/** puandan ulaşılan basamak (0-25) */
+export const tierOf = (points: number) => Math.min(SEASON_TIERS, Math.floor(points / TIER_STEP))
+
+/* ── para ve atkılar ──────────────────────────────────────────────────────── */
+
+/** görevlerden, sandıktan, etkinlikten ve sezon basamaklarından kazanılan parça (iki yolcuya da tam; kayıttan hesaplanır) */
+export function rewardCoins(odul: Rewards | null | undefined): number {
+  let sum = 0
+  for (const [k, v] of Object.entries(odul ?? {})) {
+    const kind = k[0]
+    if (kind === 'g') sum += bits(v & 7) * COINS.task + (v & 8 ? COINS.dayBonus : 0)
+    else if (kind === 'h') sum += bits(v & 15) * COINS.weekTask + (v & 16 ? COINS.chest : 0)
+    else if (kind === 'e') sum += bits(v & 7) * COINS.eventCity
+  }
+  for (const pts of Object.values(seasonPoints(odul))) for (let k = 1; k <= tierOf(pts); k++) sum += tierReward(k).coins
+  return sum
+}
+
+/** açılmış ödül atkıları: sezonun 15. basamağına varılan ayların atkısı ve açılan sandıkların haftalık atkısı */
+export function rewardScarves(odul: Rewards | null | undefined): Set<string> {
+  const out = new Set<string>()
+  for (const [month, pts] of Object.entries(seasonPoints(odul))) if (tierOf(pts) >= SCARF_TIER) out.add(seasonScarf(month).id)
+  for (const [k, v] of Object.entries(odul ?? {})) if (k.startsWith('h:') && v & 16) out.add(weekScarf(k.slice(2)).id)
+  return out
+}
+
+/* ── Günün Vitrini ────────────────────────────────────────────────────────── */
+
+/** vitrinde indirim oranı */
+export const DEAL_OFF = 0.35
+export type Deal = { kind: 'acc'; id: AccessoryId; price: number; sale: number } | { kind: 'look'; axis: Axis; id: string; price: number; sale: number }
+const sale = (price: number) => Math.max(1, Math.round(price * (1 - DEAL_OFF)))
+
+/** yolcunun bugünkü vitrini: bir aksesuar ve bir ücretli görünüm seçeneği (her gün döner, fiyatlar Mağaza'dan türer) */
+export function vitrinFor(day: string, hero: Hero): Deal[] {
+  // ucuz öğede indirim bir parçaya bile varmaz: vitrine aksesuarın en az 5, görünümün en az 3 parçalıkları çıkar
+  const accs = forHero(hero).filter((a) => a.seals === undefined && a.price >= 5)
+  const looks = LOOK_AXES.flatMap((a) => optionsFor(hero, a.id).filter((o) => o.price >= 3).map((o) => ({ axis: a.id, o })))
+  // art arda iki gün aynı öğe gelmez
+  const a = accs[periodPick(`vitrin-a-${hero}`, dayNum(day), accs.length, 1, ANCHOR)[0]]
+  const l = looks[periodPick(`vitrin-l-${hero}`, dayNum(day), looks.length, 1, ANCHOR)[0]]
+  return [
+    { kind: 'acc', id: a.id, price: a.price, sale: sale(a.price) },
+    { kind: 'look', axis: l.axis, id: l.o.id, price: l.o.price, sale: sale(l.o.price) },
+  ]
+}
+/** vitrinden alınmış mı (bu gün, bu yolcu, bu yuva) */
+export const dealBought = (odul: Rewards | null | undefined, day: string, hero: Hero, i: number) => !!((odul?.[`v:${day}:${hero}`] ?? 0) & (1 << i))
+/** vitrinde zaten sahip olunan öğe (başka yoldan alınmış) */
+export const dealOwned = (d: Deal, owned: Record<string, boolean> | undefined, hero: Hero) =>
+  d.kind === 'acc' ? hasAccessory(owned, hero, d.id) : hasLook(owned, hero, d.axis, optionsFor(hero, d.axis).find((o) => o.id === d.id)!)
+/** sahiplik anahtarı (owned) */
+export const dealKey = (d: Deal, hero: Hero) => (d.kind === 'acc' ? `${hero}:${d.id}` : lookKey(hero, d.axis, d.id))
+/**
+ * Vitrin indirimi cüzdana geri yazılır: `walletOf` sahip olunan her şeyin tam fiyatını düşer, indirimle alınanın farkı burada
+ * eklenir (yolcu başına). Fiyatı sonradan değişen öğede bugünkü fiyat sayılır.
+ */
+export function dealRefund(odul: Rewards | null | undefined, hero: Hero): number {
+  let sum = 0
+  for (const [k, v] of Object.entries(odul ?? {})) {
+    if (!k.startsWith('v:') || !k.endsWith(`:${hero}`)) continue
+    const deals = vitrinFor(k.slice(2, 12), hero)
+    deals.forEach((d, i) => {
+      if (v & (1 << i)) sum += d.price - d.sale
+    })
+  }
+  return sum
+}
+
+/* ── Haftanın Etkinliği ───────────────────────────────────────────────────── */
+
+/**
+ * Her hafta bir Sinir Bozucu kuralı ve onun kanıtlandığı üç şehir (`ruleFits`: SLIPPERY_OK, HEAVY_OK… listeleri). Tek can ve
+ * bayraksız kurallar etkinliğe girmez (üç şehirde fazla cezalı). Şehirler RAGE_PROVEN'dan, haftanın tohumuyla sıralanıp ilk üçü:
+ * yeni bir şehir kanıt listesine eklenince yalnız sırası ilk üçe giren hafta değişir. Skor `etkinlik:<hafta>:<şehir>`.
+ */
+export const EVENT_RULES: RageRule[] = ['kaygan', 'ters', 'coken', 'karanlik', 'basasagi', 'aynaekran', 'turbo', 'ay', 'firtina', 'gorunmez', 'hayalet', 'dar', 'kovala', 'agir', 'kisadash', 'afyok', 'deprem']
+export interface WeekEvent {
+  monday: string
+  /** ISO hafta anahtarı (skor tablosu): "2026-H49" */
+  week: string
+  rule: RageRule
+  cities: [string, string, string]
+}
+const eventCache = new Map<string, WeekEvent>()
+export function eventFor(monday: string): WeekEvent {
+  const hit = eventCache.get(monday)
+  if (hit) return hit
+  const rule = EVENT_RULES[periodPick('etkinlik', weekNum(monday), EVENT_RULES.length, 1, WEEK_ANCHOR)[0]]
+  const pool = RAGE_PROVEN.map((id) => LEVELS.find((l) => l.id === id)).filter((l) => !!l && ruleFits(rule, l))
+  const cities = pool
+    .map((l) => l!.id)
+    .sort((a, b) => hash(`etkinlik:${monday}:${a}`) - hash(`etkinlik:${monday}:${b}`) || (a < b ? -1 : 1))
+    .slice(0, 3) as [string, string, string]
+  const ev = { monday, week: tournamentWeek(monday), rule, cities }
+  eventCache.set(monday, ev)
+  return ev
+}
+export const eventKey = (week: string, city: string) => `etkinlik:${week}:${city}`
+/** ISO hafta anahtarından etkinlik (sunucu); bozuk anahtarda null */
+export const eventOfWeek = (week: string) => {
+  const m = weekMonday(week)
+  return m ? eventFor(m) : null
+}
+
+/** cihazdaki etkinlik izi: yalnız bu haftanın en iyi skorları (Haftalık Turnuva'nın `TournamentMark` kalıbı) */
+export interface EventMark {
+  week: string
+  best: Record<string, number>
+}
+export function markEvent(m: EventMark | null | undefined, week: string, cityId: string, scoreMs: number): { mark: EventMark; best: boolean } {
+  const cur = m?.week === week ? m.best : {}
+  const best = cur[cityId] === undefined || scoreMs < cur[cityId]
+  return { mark: { week, best: best ? { ...cur, [cityId]: scoreMs } : cur }, best }
+}
+/** üç şehrin hepsi bitince toplam skor */
+export function eventTotal(m: EventMark | null | undefined, ev: WeekEvent): number | null {
+  if (m?.week !== ev.week) return null
+  return ev.cities.every((c) => m.best[c] !== undefined) ? ev.cities.reduce((a, c) => a + m.best[c], 0) : null
+}
+/** iki cihazın izi: yeni hafta kazanır, aynı haftada şehir başına en iyisi */
+export function mergeEvent(a: EventMark | null | undefined, b: EventMark | null | undefined): EventMark | null {
+  if (!a || !b) return a ?? b ?? null
+  if (a.week !== b.week) return a.week > b.week ? a : b
+  const best = { ...b.best }
+  for (const [k, v] of Object.entries(a.best)) best[k] = Math.min(v, best[k] ?? v)
+  return { week: a.week, best }
+}
+export function cleanEvent(x: unknown): EventMark | null {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null
+  const r = x as Record<string, unknown>
+  if (typeof r.week !== 'string' || !/^\d{4}-H\d{2}$/.test(r.week) || !r.best || typeof r.best !== 'object') return null
+  const best: Record<string, number> = {}
+  for (const [k, v] of Object.entries(r.best as Record<string, unknown>)) if (LEVELS.some((l) => l.id === k) && typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 3 * 3_600_000) best[k] = v
+  return { week: r.week, best }
+}
+
+/* ── Sezon Sıralaması (sunucu) ────────────────────────────────────────────── */
+
+/**
+ * Sezon Sıralaması yalnız sunucuda zaten doğrulanmış satırlardan hesaplanır (istemcinin bildirdiği puana güvenilmez): ayın
+ * günlerinin `gunluk:`, `gunluk-m:`, `gunluk-b:` satırları ile ayın haftalarının (perşembesi o ayda) `turnuva:` ve `etkinlik:`
+ * satırları. Satır başına puan aşağıda; bir haftanın üç turnuva (ya da üç etkinlik) satırı birden varsa `full` eklenir.
+ */
+export const SEASON_BOARD = { gunluk: 30, mini: 15, boss: 15, week: 20, full: 30 }
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
+export const monthOk = (month: string) => MONTH_RE.test(month)
+/** ayın sıralamaya giren tablo anahtarları */
+export function seasonBoardKeys(month: string): string[] {
+  const keys: string[] = []
+  for (let d = `${month}-01`; d.slice(0, 7) === month; d = shiftDay(d, 1)) keys.push(`gunluk:${d}`, `gunluk-m:${d}`, `gunluk-b:${d}`)
+  for (let m = mondayOf(`${month}-01`); m <= `${month}-31`; m = shiftDay(m, 7)) {
+    if (weekMonth(m) !== month) continue
+    const week = tournamentWeek(m)
+    keys.push(...tournamentFor(week).map((id) => tournamentKey(week, id)), ...eventFor(m).cities.map((c) => eventKey(week, c)))
+  }
+  return keys
+}
+/** bir oyuncunun satır anahtarlarından sezon puanı (SQL'deki hesabın aynısı; test ve belge için) */
+export function seasonBoardPoints(levels: string[]): number {
+  let sum = 0
+  const weeks = new Map<string, number>()
+  for (const k of levels) {
+    const [kind, per] = k.split(':')
+    sum += kind === 'gunluk' ? SEASON_BOARD.gunluk : kind === 'gunluk-m' ? SEASON_BOARD.mini : kind === 'gunluk-b' ? SEASON_BOARD.boss : SEASON_BOARD.week
+    if (kind === 'turnuva' || kind === 'etkinlik') weeks.set(`${kind}:${per}`, (weeks.get(`${kind}:${per}`) ?? 0) + 1)
+  }
+  for (const n of weeks.values()) if (n >= 3) sum += SEASON_BOARD.full
+  return sum
+}

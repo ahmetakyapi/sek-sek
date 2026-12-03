@@ -168,6 +168,12 @@ export const SCALES: Record<CityKey, Makam> = {
   bolu: { root: 52, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // Hicaz, Kemaliye türkülerinin kanyonda yankılanan yanık ezgisi (Erzincan)
   erzincan: { root: 51, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Kürdi, Trakya karşılamasının 9/8 ezgisi, Marmara kıyısının sakinliği (Tekirdağ)
+  tekirdag: { root: 57, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
+  // Hüseyni, Kelkit yaylasının kemençeli dağ havası (Gümüşhane)
+  gumushane: { root: 53, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Uşşak, Munzur türkülerinin bağlamalı uzun havası (Tunceli)
+  tunceli: { root: 50, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

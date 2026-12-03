@@ -332,4 +332,22 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Ergan Dağı’nın tepesinden kar tozu savruluyor.', 'Snow dust swirls off the peak of Mount Ergan.'],
     ['Fırat kanyonun dibinde uğulduyor.', 'The Euphrates roars at the bottom of the canyon.'],
   ],
+  tekirdag: [
+    ['İskelenin ucunda martılar simit bekliyor.', 'At the end of the pier the gulls are waiting for simit.'],
+    ['Uçmakdere’nin yamacından paraşütler denize süzülüyor.', 'Paragliders glide from the slope of Uçmakdere towards the sea.'],
+    ['Şarköy bağlarında üzümler güneşte olgunlaşıyor.', 'Grapes ripen in the sun in the Şarköy vineyards.'],
+    ['Çarşıdan köz kokusu yayılıyor.', 'The smell of charcoal drifts from the bazaar.'],
+  ],
+  gumushane: [
+    ['Eski maden galerisinden serin bir hava esiyor.', 'Cool air flows out of the old mine gallery.'],
+    ['Karaca Mağarası’nda damla taşlar şıp şıp ötüyor.', 'Drops fall drip by drip in Karaca Cave.'],
+    ['Santa’nın taş evleri sisin içinden beliriyor.', 'The stone houses of Santa appear out of the mist.'],
+    ['Zigana’nın çamları karla örtülü.', 'The pines of Zigana are covered in snow.'],
+  ],
+  tunceli: [
+    ['Munzur Gözeleri’nden buz gibi su fışkırıyor.', 'Ice-cold water bursts from the Munzur Springs.'],
+    ['Kanyonun duvarlarında yaban keçileri dolaşıyor.', 'Wild goats roam the canyon walls.'],
+    ['Pertek Kalesi gölün ortasında sabah ışığına uyanıyor.', 'Pertek Castle wakes to the morning light in the middle of the lake.'],
+    ['Ovacık yaylasında arılar çiçekten çiçeğe konuyor.', 'Bees hop from flower to flower on the Ovacık plateau.'],
+  ],
 }

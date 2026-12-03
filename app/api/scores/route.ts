@@ -6,6 +6,7 @@ import { minScoreMs } from '@/lib/antiCheat'
 import { POINTS, runPoints } from '@/lib/points'
 import { db } from '@/lib/db'
 import { DAILY_RULES, dailyBossKey, dailyMiniKey, istanbulDay, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek } from '@/lib/extras'
+import { SEASON_BOARD, eventKey, eventOfWeek, monthOk, seasonBoardKeys } from '@/lib/gorevler'
 import { nameKey, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
@@ -100,6 +101,8 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  * GET ?level=gunluk-m|gunluk-b&day=2026-11-21     → Günün Mücadelesi / Günün Boss'u (en iyi süre)
  * GET ?level=kural&city=<şehir>&rule=<kural>        → Kurallı Koşu ve Sinir Bozucu: şehir + kural başına (düşük skor önde)
  * GET ?level=bossrush&variant=duz|kabus|cifte&n=<boss sayısı> → Boss Rush: aynı sayıda boss'luk koşular (süre)
+ * GET ?level=etkinlik&week=2026-H49                → Haftanın Etkinliği: üç şehrin hepsini bitirenler, toplam skor
+ * GET ?level=sezon&month=2026-12                   → Sezon Sıralaması: ayın doğrulanmış günlük, turnuva ve etkinlik satırlarından puan (lib/gorevler.ts SEASON_BOARD)
  * Hepsinde &names=a,b,c: yalnız bu oyuncular (arkadaşlar) ve &me
  * Hepsinde &lim=<n>: ilk n sıra (varsayılandan büyük, en çok 100: "Daha Fazla"), &q=<ad parçası>: yolcu araması; satırlarda `hero` (Uktun / Memo)
  * Hepsinde &me=<ad>: oyuncu ilk sıralarda değilse kendi satırı sonda gelir. Yanıt: { scores, total }
@@ -202,10 +205,39 @@ export async function GET(req: NextRequest) {
       if (!(RUSH_VARIANTS as readonly string[]).includes(variant) || !Number.isInteger(n) || n < 1 || n > LEVELS.length) return bad('Geçersiz Boss Rush')
       return out(await board(rushScoreKey(variant, n), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(10), scope, find))
     }
-    if (level === 'turnuva') {
+    // Sezon Sıralaması: puan yalnız tabloda zaten doğrulanmış satırlardan; istemcinin bildirdiği hiçbir toplam okunmaz
+    if (level === 'sezon') {
+      const month = q.get('month') ?? istanbulDay(new Date()).slice(0, 7)
+      if (!monthOk(month)) return bad('Geçersiz ay')
+      const B = SEASON_BOARD
+      const r = await db().execute(sql`
+        with r as (
+          select s.player_id, split_part(s.level, ':', 1) as kind, split_part(s.level, ':', 2) as per
+          from seksek_scores s where s.level in ${seasonBoardKeys(month)}),
+        w as (
+          select player_id, count(*)::int as weeks from (
+            select player_id from r where kind in ('turnuva', 'etkinlik') group by player_id, kind, per having count(*) >= 3) x
+          group by player_id),
+        agg as (
+          select p.name, p.name_key,
+                 (sum(case r.kind when 'gunluk' then ${B.gunluk}::int when 'gunluk-m' then ${B.mini}::int when 'gunluk-b' then ${B.boss}::int else ${B.week}::int end)
+                   + coalesce(max(w.weeks), 0) * ${B.full}::int)::int as points,
+                 count(*)::int as plays,
+                 (select v.data->>'character' from seksek_saves v where v.player_id = p.id) as hero
+          from r join seksek_players p on p.id = r.player_id left join w on w.player_id = r.player_id
+          where ${scope}
+          group by p.id, p.name, p.name_key),
+        t as (select *, row_number() over (order by points desc, plays desc, name_key asc)::int as rank, count(*) over ()::int as total from agg)
+        select name, points, plays, hero, rank, total, name_key = ${me} as me
+        from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
+      return out(r.rows)
+    }
+    if (level === 'turnuva' || level === 'etkinlik') {
       const week = q.get('week') ?? tournamentWeek(istanbulDay(new Date()))
       if (!/^\d{4}-H\d{2}$/.test(week)) return bad('Geçersiz hafta')
-      const keys = tournamentFor(week).map((id) => tournamentKey(week, id))
+      const ev = level === 'etkinlik' ? eventOfWeek(week) : null
+      if (level === 'etkinlik' && !ev) return bad('Geçersiz hafta')
+      const keys = ev ? ev.cities.map((c) => eventKey(week, c)) : tournamentFor(week).map((id) => tournamentKey(week, id))
       const r = await db().execute(sql`
         with agg as (
           select p.name, p.name_key, sum(s.time_ms)::int as "timeMs", sum(s.deaths)::int as deaths, count(*)::int as n,
@@ -243,9 +275,16 @@ export async function GET(req: NextRequest) {
   }
 }
 
-/** turnuvada oyuncunun toplamı ve sırası (üçü de bitmediyse null) */
-async function weekRank(week: string, playerId: string) {
-  const keys = tournamentFor(week).map((id) => tournamentKey(week, id))
+/** satır haftalık bir üçlünün (turnuva ya da etkinlik) parçasıysa o haftanın üç anahtarı */
+function weekKeys(key: string): string[] | null {
+  const [head, week] = key.split(':')
+  if (head === 'turnuva') return tournamentFor(week).map((id) => tournamentKey(week, id))
+  if (head === 'etkinlik') return eventOfWeek(week)?.cities.map((c) => eventKey(week, c)) ?? null
+  return null
+}
+
+/** turnuvada ya da etkinlikte oyuncunun toplamı ve sırası (üçü de bitmediyse null) */
+async function weekRank(keys: string[], playerId: string) {
   const r = await db().execute(sql`
     with agg as (select player_id, sum(time_ms)::int as total, count(*)::int as n from seksek_scores where level in ${keys} group by player_id),
     t as (select player_id, total, row_number() over (order by total asc)::int as rank from agg where n = ${keys.length})
@@ -293,6 +332,13 @@ function parseRun(b: Record<string, unknown>): Run | string {
     if (!weekOk(week)) return 'Bu haftanın turnuvası kapandı'
     if (!tournamentFor(week).includes(id)) return 'Bu mücadele bu haftanın turnuvasında yok'
     key = tournamentKey(week, id)
+  } else if (level === 'etkinlik') {
+    // Haftanın Etkinliği: bu haftanın (pazartesi sabahı payıyla dünkü haftanın) kuralı ve üç şehri; skor süre + kuralın cezaları
+    const week = typeof b.week === 'string' ? b.week : ''
+    const city = typeof b.city === 'string' ? b.city : ''
+    if (!weekOk(week)) return 'Bu haftanın etkinliği kapandı'
+    if (!eventOfWeek(week)?.cities.includes(city)) return 'Bu şehir bu haftanın etkinliğinde yok'
+    key = eventKey(week, city)
   } else if (level === 'yuzde') {
     const city = typeof b.city === 'string' ? b.city : ''
     if (!LEVEL_IDS.has(city)) return 'Geçersiz bölüm'
@@ -382,7 +428,7 @@ export async function POST(req: NextRequest) {
     const rank = await d.execute(sql`select count(*)::int + 1 as rank, (select count(*)::int from seksek_scores where level = ${run.key}) as total
                                      from seksek_scores where level = ${run.key} and time_ms < ${best}`)
     const row = rank.rows[0] as { rank: number; total: number }
-    return NextResponse.json({ ok: true, first: !prev, improved: better.time, better, bestMs: best, rank: row.rank, total: row.total, ...(run.key.startsWith('turnuva:') ? { week: await weekRank(run.key.split(':')[1], me.id) } : {}) })
+    return NextResponse.json({ ok: true, first: !prev, improved: better.time, better, bestMs: best, rank: row.rank, total: row.total, ...(weekKeys(run.key) ? { week: await weekRank(weekKeys(run.key)!, me.id) } : {}) })
   } catch {
     return bad('Skor kaydedilemedi', 503)
   }
