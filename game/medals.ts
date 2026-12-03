@@ -27,8 +27,8 @@ export const SOLVER_TIME: Record<string, number> = {
   manisa: 65.5,
   bolu: 74.7,
   erzincan: 69.7,
-  tekirdag: 60, // TASLAK: npx tsx scripts/solver-time.ts tekirdag
-  gumushane: 60, // TASLAK: npx tsx scripts/solver-time.ts gumushane
+  tekirdag: 63.2,
+  gumushane: 79.4,
   tunceli: 60, // TASLAK: npx tsx scripts/solver-time.ts tunceli
 }
 
@@ -57,8 +57,8 @@ export const BOSS_TIME: Record<string, number> = {
   manisa: 25,
   bolu: 67,
   erzincan: 82,
-  tekirdag: 40, // TASLAK: npx tsx scripts/bossbot.ts tekirdag ("insan paylı")
-  gumushane: 40, // TASLAK: npx tsx scripts/bossbot.ts gumushane ("insan paylı")
+  tekirdag: 22,
+  gumushane: 74,
   tunceli: 40, // TASLAK: npx tsx scripts/bossbot.ts tunceli ("insan paylı")
 }
 
