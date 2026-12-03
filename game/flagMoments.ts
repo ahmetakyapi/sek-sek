@@ -314,4 +314,22 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Kale burcundan şehir avuç içi gibi görünüyor.', 'From the castle tower the whole city fits in your palm.'],
     ['Ahır Dağı’nın çamları rüzgârda hışırdıyor.', 'The pines of Ahır Mountain rustle in the wind.'],
   ],
+  manisa: [
+    ['Bağlarda serilen üzümler güneşte kuruyor.', 'Grapes spread out in the vineyards dry in the sun.'],
+    ['Sardes’in sütunları ikindi ışığında altın gibi parlıyor.', 'The columns of Sardis glow like gold in the afternoon light.'],
+    ['Spil Dağı’ndan serin bir esinti iniyor.', 'A cool breeze comes down from Mount Spil.'],
+    ['Sultan Camii’nin kubbesinden mesir kokusu yayılıyor.', 'The scent of mesir drifts from the dome of the Sultan Mosque.'],
+  ],
+  bolu: [
+    ['Kayın ormanında bir ağaçkakan tıkırdıyor.', 'A woodpecker taps away in the beech forest.'],
+    ['Abant’ın buzu güneşte gümüş gibi parlıyor.', 'The ice on Abant gleams like silver in the sun.'],
+    ['Kartalkaya’dan kayakçıların sesi geliyor.', 'The voices of skiers drift down from Kartalkaya.'],
+    ['Mengen’in ocaklarından taze ekmek kokusu yükseliyor.', 'The smell of fresh bread rises from the ovens of Mengen.'],
+  ],
+  erzincan: [
+    ['Ovanın dut ağaçlarında serçeler cıvıldaşıyor.', 'Sparrows chirp in the mulberry trees of the plain.'],
+    ['Girlevik’in buzu güneşte damla damla eriyor.', 'The ice of Girlevik melts drop by drop in the sun.'],
+    ['Ergan Dağı’nın tepesinden kar tozu savruluyor.', 'Snow dust swirls off the peak of Mount Ergan.'],
+    ['Fırat kanyonun dibinde uğulduyor.', 'The Euphrates roars at the bottom of the canyon.'],
+  ],
 }

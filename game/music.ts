@@ -162,6 +162,12 @@ export const SCALES: Record<CityKey, Makam> = {
   isparta: { root: 56, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // Hicaz, Maraş türkülerinin yanık ezgisi; dondurmacının tokmağı gibi ağır aksak
   kahramanmaras: { root: 54, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Rast, Ege zeybeğinin ağır ve vakur ezgisi (Manisa)
+  manisa: { root: 55, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Uşşak, Köroğlu ağırlamasının dağ havası, orman gölünün sakinliği (Bolu)
+  bolu: { root: 52, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Hicaz, Kemaliye türkülerinin kanyonda yankılanan yanık ezgisi (Erzincan)
+  erzincan: { root: 51, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

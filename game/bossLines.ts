@@ -58,4 +58,7 @@ export const BOSS_LINES: Record<CityKey, { wake: [string, string]; tired: [strin
   samsun: { wake: ['Deltanın çamuru benden sorulur!', 'The delta mud answers to me!'], tired: ['Bir çamur banyosu molası…', 'Time for a mud bath break…'], ouch: ['Möö! Boynuzum değil, sırtım!', 'Moo! Not the horns, the back!'] },
   isparta: { wake: ['Kazan kaynadı, gül kokusu her yerde!', 'The still is boiling, roses everywhere!'], tired: ['Buharım bitti… biraz demleneyim.', 'Out of steam… let me steep a while.'], ouch: ['Kapağım! Gül yağım döküldü!', 'My lid! I spilled my rose oil!'] },
   kahramanmaras: { wake: ['Uzarım ama kopmam!', 'I stretch, but I never snap!'], tired: ['Eriyorum… külahım nerede?', 'I am melting… where is my cone?'], ouch: ['Dövme dondurmayı bu kadar dövme!', 'Do not pound the ice cream that hard!'] },
+  manisa: { wake: ['Yazı mı tura mı? Ben seçerim!', 'Heads or tails? I choose!'], tired: ['Başım döndü… çok yuvarlandım.', 'So dizzy… I rolled too much.'], ouch: ['Aslanımı ezdin, değerim düştü!', 'You squashed my lion, my value dropped!'] },
+  bolu: { wake: ['Köroğlu nerede? Yolumdan çekil!', 'Where is Köroğlu? Out of my way!'], tired: ['Of… bir avuç arpa olsa…', 'Oof… a handful of barley would help…'], ouch: ['Yelemi bozdun!', 'You messed up my mane!'] },
+  erzincan: { wake: ['Tulumdan kaçtım, kimse beni dürümlük yapamaz!', 'I escaped the skin bag, nobody wraps me up!'], tired: ['Havam kaçtı… biraz dinleneyim.', 'Losing air… let me rest a bit.'], ouch: ['Ufalandım! Kahvaltılık oldum!', 'I crumbled! Now I am breakfast!'] },
 }

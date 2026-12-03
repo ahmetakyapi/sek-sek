@@ -36,6 +36,9 @@ import { road as kutahyaRoad } from './cities/kutahya'
 import { road as samsunRoad } from './cities/samsun'
 import { road as ispartaRoad } from './cities/isparta'
 import { road as kahramanmarasRoad } from './cities/kahramanmaras'
+import { road as manisaRoad } from './cities/manisa'
+import { road as boluRoad } from './cities/bolu'
+import { road as erzincanRoad } from './cities/erzincan'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1143,6 +1146,9 @@ const DECOR_CYCLE: Record<string, string> = {
   samsun: 'lzt',
   isparta: 'tzl',
   kahramanmaras: 'lzt',
+  manisa: 'tzl',
+  bolu: 'lzt',
+  erzincan: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -2791,6 +2797,111 @@ export const LEVELS: LevelDef[] = [
       'Ahır Dağı: havadayken halata değ, tutun; ↑↓ ile tırman, zıplayınca bırakırsın. Halattan halata atla!',
     ],
     map: roadMap(kahramanmarasRoad),
+  },
+  {
+    // TASLAK: Manisa iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'manisa',
+    city: 'manisa',
+    name: 'Manisa',
+    nickname: 'TASLAK takma ad',
+    plate: 45,
+    subtitle: 'TASLAK: Manisa alt başlığı',
+    difficulty: 'Orta',
+    note: 'TASLAK: Gezgin’in defter notu (Manisa): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Manisa Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Manisa Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Manisa Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Manisa Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['TASLAK: Manisa düşüş lafı 1.', 'TASLAK: Manisa düşüş lafı 2.', 'TASLAK: Manisa düşüş lafı 3.', 'TASLAK: Manisa düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Manisa girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Manisa hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Manisa hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Manisa hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Manisa gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Manisa 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Manisa 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Manisa 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Manisa 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Manisa 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(manisaRoad),
+  },
+  {
+    // TASLAK: Bolu iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'bolu',
+    city: 'bolu',
+    name: 'Bolu',
+    nickname: 'TASLAK takma ad',
+    plate: 14,
+    subtitle: 'TASLAK: Bolu alt başlığı',
+    difficulty: 'Zor',
+    note: 'TASLAK: Gezgin’in defter notu (Bolu): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Bolu Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Bolu Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Bolu Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Bolu Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['TASLAK: Bolu düşüş lafı 1.', 'TASLAK: Bolu düşüş lafı 2.', 'TASLAK: Bolu düşüş lafı 3.', 'TASLAK: Bolu düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Bolu girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Bolu hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Bolu hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Bolu hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Bolu gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Bolu 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Bolu 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Bolu 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Bolu 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Bolu 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(boluRoad),
+  },
+  {
+    // TASLAK: Erzincan iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'erzincan',
+    city: 'erzincan',
+    name: 'Erzincan',
+    nickname: 'TASLAK takma ad',
+    plate: 24,
+    subtitle: 'TASLAK: Erzincan alt başlığı',
+    difficulty: 'Zor',
+    note: 'TASLAK: Gezgin’in defter notu (Erzincan): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Erzincan Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Erzincan Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Erzincan Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Erzincan Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['TASLAK: Erzincan düşüş lafı 1.', 'TASLAK: Erzincan düşüş lafı 2.', 'TASLAK: Erzincan düşüş lafı 3.', 'TASLAK: Erzincan düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Erzincan girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Erzincan hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Erzincan hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Erzincan hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Erzincan gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Erzincan 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Erzincan 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Erzincan 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Erzincan 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Erzincan 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(erzincanRoad),
   },
 ]
 

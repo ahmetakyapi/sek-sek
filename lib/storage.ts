@@ -14,7 +14,7 @@ import { cleanChains, mergeChains, type ChainMarks } from './chain'
  * taşınsın. Haritanın kendisi değişince artırılmaz: o iş şehir başına sürümün (lib/mapVersion.ts), yalnız değişen
  * şehrin rekoru yenilenir.
  */
-export const MAP_VERSION = 20
+export const MAP_VERSION = 21
 /** bu sürümden önceki süreler geçersiz: bölümlere final eklendi */
 const TIMES_SINCE = 4
 
@@ -52,6 +52,9 @@ const FORTY_EIGHT = [...FORTY_SIX, 'adiyaman', 'kastamonu']
 /** Isparta eklenmeden önceki 50 şehir (harita sürümü 19) */
 const FIFTY = [...FORTY_EIGHT, 'kutahya', 'samsun']
 
+/** Manisa eklenmeden önceki 52 şehir (harita sürümü 20) */
+const FIFTY_TWO = [...FIFTY, 'isparta', 'kahramanmaras']
+
 /** Eski sürümlerin şehir sırası: açılan şehir dizinini kimliğiyle yeni sıraya taşımak için (scripts/new-city.ts de okur ve yazar) */
 export const ORDERS: Record<number, string[]> = {
   1: ['istanbul', 'kocaeli', 'izmir', 'ankara', 'adana', 'mardin', 'malatya', 'corum', 'ordu', 'sivas', 'ardahan', 'bayburt'],
@@ -73,6 +76,7 @@ export const ORDERS: Record<number, string[]> = {
   17: FORTY_SIX,
   18: FORTY_EIGHT,
   19: FIFTY,
+  20: FIFTY_TWO,
 }
 
 export interface Best {

@@ -1651,6 +1651,90 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     quips: ['The hammer pounded you too.', 'You missed the beat and the ice cream melted.', 'Castle walls take patience.', 'Let go of the rope and you fall from the pine.'],
   },
+  manisa: {
+    // TASLAK: Manisa İngilizcesi (levels.ts ile aynı sayıda)
+    subtitle: 'TASLAK: Manisa subtitle',
+    item: 'TASLAK keepsake',
+    nickname: 'TASLAK nickname',
+    intro: 'TASLAK: Manisa intro.',
+    note: 'TASLAK: the Wanderer’s note on Manisa.',
+    facts: [
+      { title: 'TASLAK fact 1', text: 'TASLAK: verified fact 1 about Manisa.' },
+      { title: 'TASLAK fact 2', text: 'TASLAK: verified fact 2 about Manisa.' },
+      { title: 'TASLAK fact 3', text: 'TASLAK: verified fact 3 about Manisa.' },
+    ],
+    secret: { title: 'TASLAK secret', text: 'TASLAK: secret fact about Manisa.' },
+    hints: [
+      'TASLAK: Manisa sign 1.',
+      'TASLAK: Manisa sign 2.',
+      'TASLAK: Manisa sign 3.',
+      'TASLAK: Manisa sign 4.',
+      'TASLAK: Manisa sign 5.',
+    ],
+    npcs: [
+      { name: 'The Master of Manisa (TASLAK)', text: 'TASLAK: person 1 of Manisa.' },
+      { name: 'The Auntie of Manisa (TASLAK)', text: 'TASLAK: person 2 of Manisa.' },
+      { name: 'The Guide of Manisa (TASLAK)', text: 'TASLAK: person 3 of Manisa.' },
+      { name: 'The Watchman of Manisa (TASLAK)', text: 'TASLAK: person 4 of Manisa.' },
+    ],
+    quips: ['TASLAK: Manisa quip 1.', 'TASLAK: Manisa quip 2.', 'TASLAK: Manisa quip 3.', 'TASLAK: Manisa quip 4.'],
+  },
+  bolu: {
+    // TASLAK: Bolu İngilizcesi (levels.ts ile aynı sayıda)
+    subtitle: 'TASLAK: Bolu subtitle',
+    item: 'TASLAK keepsake',
+    nickname: 'TASLAK nickname',
+    intro: 'TASLAK: Bolu intro.',
+    note: 'TASLAK: the Wanderer’s note on Bolu.',
+    facts: [
+      { title: 'TASLAK fact 1', text: 'TASLAK: verified fact 1 about Bolu.' },
+      { title: 'TASLAK fact 2', text: 'TASLAK: verified fact 2 about Bolu.' },
+      { title: 'TASLAK fact 3', text: 'TASLAK: verified fact 3 about Bolu.' },
+    ],
+    secret: { title: 'TASLAK secret', text: 'TASLAK: secret fact about Bolu.' },
+    hints: [
+      'TASLAK: Bolu sign 1.',
+      'TASLAK: Bolu sign 2.',
+      'TASLAK: Bolu sign 3.',
+      'TASLAK: Bolu sign 4.',
+      'TASLAK: Bolu sign 5.',
+    ],
+    npcs: [
+      { name: 'The Master of Bolu (TASLAK)', text: 'TASLAK: person 1 of Bolu.' },
+      { name: 'The Auntie of Bolu (TASLAK)', text: 'TASLAK: person 2 of Bolu.' },
+      { name: 'The Guide of Bolu (TASLAK)', text: 'TASLAK: person 3 of Bolu.' },
+      { name: 'The Watchman of Bolu (TASLAK)', text: 'TASLAK: person 4 of Bolu.' },
+    ],
+    quips: ['TASLAK: Bolu quip 1.', 'TASLAK: Bolu quip 2.', 'TASLAK: Bolu quip 3.', 'TASLAK: Bolu quip 4.'],
+  },
+  erzincan: {
+    // TASLAK: Erzincan İngilizcesi (levels.ts ile aynı sayıda)
+    subtitle: 'TASLAK: Erzincan subtitle',
+    item: 'TASLAK keepsake',
+    nickname: 'TASLAK nickname',
+    intro: 'TASLAK: Erzincan intro.',
+    note: 'TASLAK: the Wanderer’s note on Erzincan.',
+    facts: [
+      { title: 'TASLAK fact 1', text: 'TASLAK: verified fact 1 about Erzincan.' },
+      { title: 'TASLAK fact 2', text: 'TASLAK: verified fact 2 about Erzincan.' },
+      { title: 'TASLAK fact 3', text: 'TASLAK: verified fact 3 about Erzincan.' },
+    ],
+    secret: { title: 'TASLAK secret', text: 'TASLAK: secret fact about Erzincan.' },
+    hints: [
+      'TASLAK: Erzincan sign 1.',
+      'TASLAK: Erzincan sign 2.',
+      'TASLAK: Erzincan sign 3.',
+      'TASLAK: Erzincan sign 4.',
+      'TASLAK: Erzincan sign 5.',
+    ],
+    npcs: [
+      { name: 'The Master of Erzincan (TASLAK)', text: 'TASLAK: person 1 of Erzincan.' },
+      { name: 'The Auntie of Erzincan (TASLAK)', text: 'TASLAK: person 2 of Erzincan.' },
+      { name: 'The Guide of Erzincan (TASLAK)', text: 'TASLAK: person 3 of Erzincan.' },
+      { name: 'The Watchman of Erzincan (TASLAK)', text: 'TASLAK: person 4 of Erzincan.' },
+    ],
+    quips: ['TASLAK: Erzincan quip 1.', 'TASLAK: Erzincan quip 2.', 'TASLAK: Erzincan quip 3.', 'TASLAK: Erzincan quip 4.'],
+  },
 }
 
 export const STORY_EN: { title: string; text: string }[] = [
