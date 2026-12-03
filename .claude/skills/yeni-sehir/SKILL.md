@@ -9,7 +9,7 @@ argument-hint: "<şehir adı> [zorluk] [yeni mekanik fikri]"
 Yeni şehir: $ARGUMENTS
 
 Bu yol Balıkesir ve Elazığ (24 Kasım 2026), Adıyaman ile Kastamonu (26 Kasım 2026) eklenirken yürünüp sabitlendi; Manisa, Bolu ve Erzincan
-(3 Aralık 2026) üç şehri tek sürümde, altı paralel ajanla ekledi. Şehir,
+(3 Aralık 2026) üç şehri tek sürümde, altı paralel ajanla ekledi; Tekirdağ, Gümüşhane ve Tunceli (3 Aralık 2026, akşam) aynı yolla, yanında içerik ajanıyla. Şehir,
 `CLAUDE.md` "Bölüm ölçütleri"ndeki sekiz maddenin hepsi sağlanınca ve `npx tsx scripts/city-check.ts <id>` OK verince eklenmiş sayılır.
 Bir şehir ~30 dosyaya dokunur. İskeleti `scripts/new-city.ts` yazar. Neyin eksik kaldığını `city-check` söyler.
 
@@ -126,3 +126,21 @@ bot da çözücüyle aynı durumlarda karar vermeli.
   Ana oturum bu sırada boss.ts, bossLines, music SCALES, flagMoments, stories yazar; tabela/kişi/giriş metnini her harita bitince
   `levels.ts` + `content.en.ts`'e haritanın raporuna göre yazar (ajandan kişi sırasını, hatıra/pul/nazar yerini raporlamasını iste).
 - Taslak harita `hints` sayısıyla uyuşmasa da derlenir (`addFinale` boşlukla doldurur). Sayıların birebir tuttuğunu `city-check` ve `check-text` söyler.
+- **Tekirdağ, Gümüşhane, Tunceli (3 Aralık 2026, ikinci tur):** yedi paralel ajan (3 tasarımcı, arka plan, boss+hatıra, zemin, içerik sistemi)
+  4 çekirdekte ~50 dk'da bitti. Dersler:
+  - **Boss'u bossbot ile hemen ölç.** Gümüşhane'nin Maden Vagonu (tier 3, speed 1.15, w 28) "insan paylı" 220 sn ve 10 düşüş verdi; hız
+    1,05'e inince 74 sn. Kardeş şehirlerin `BOSS_TIME`'ı (Bolu 67, Erzincan 82) ölçüdür; iki katını aşan boss'un hızını düşür.
+  - **Kişi sırası haritadan gelir.** Pul çoğu zaman birinci parçada çıkıyor: "3. kişi pulu söyler" kalıbı tutmaz, pul ipucunu 1. ya da 2.
+    kişiye ya da 2. tabelaya ver. Kişi adlarını haritadan önce seçip Hikâye diyaloglarını yazdıysan, kişinin durduğu yere uyması için
+    adı/mesleği sonradan düzelt (Gümüşhane'de "Mağara Rehberi" Santa'da kaldı, "Harabe Rehberi" oldu).
+  - **Ad seçerken bütün depoda ara:** `grep -rn "<Ad>" game lib components` (yalnız levels/finales değil; çok ad çoktan kullanılmış).
+  - **Düşman harfi şehrin türüyle çizilir.** Tasarımcı `e`'yi "yaban domuzu" diye raporlasa da `art.ts` `enemyGround` Tekirdağ'da yengeçtir:
+    tabela metnini art.ts'teki türe göre yaz. Dost hayvan/hatıra ile çakışan düşman türünü değiştir (Tunceli: bal şehri, uçan düşman arı → kuzgun).
+  - **check-text "rüzgâr" sözcüğünü mekanik sayar:** rüzgârsız şehirde "rüzgâr gülü" de yazma ("taş kaide" gibi kur).
+  - **Doğrulayıcıyı yavaşlatan şey çoğu zaman pul:** derin suyun ortasındaki ya da dalılan cepteki pul `verify-items`/`verify-levels`'ı
+    dakikalarca uzattı (9 dk → 8 sn, 8,5 dk → 25 sn); pulu kıyıya ya da yolun yanındaki `%` cebine koy.
+  - **Duvar sekmesi bacası düz zeminden 3 karo** (4 karoyu zayıf oyuncu çıkamadı; Manisa'da yandaki seki sayesinde geçiyor).
+  - **Next 16 aynı klasörde ikinci `next dev`'i reddeder:** çizer ajanlara ayrı port vermek yetmez; önizlemeyi sırayla yaptır ya da
+    çalışan sunucunun portunu paylaştır. `banners.cjs` kartlarını en sonda, tek sunucuyla, harita + zemin + boss bittikten sonra üret.
+  - Yeni şehir metinleri (takma ad, giriş, bilgi, not, laflar, bayrak sözleri, hikâye) haritadan bağımsızdır: ajanlar çalışırken yaz;
+    tabela ve kişi sözünü harita raporu gelince `scratchpad/main/settext.py` gibi küçük bir betikle levels.ts + content.en.ts + features.ts'e bas.

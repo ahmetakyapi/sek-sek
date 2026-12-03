@@ -38,4 +38,8 @@ Yöntem:
 Geçici betik ve dökümlerini scratchpad'in kendi alt klasöründe tut (`<scratchpad>/<şehir>_ld/`): scratchpad öbür ajanlarla ortaktır,
 başkasının `gen.py`'sini çalıştırma. Şehir geneli ayar (rüzgâr `wind`, `indoor`) levels.ts'tedir: istiyorsan değeri raporda öner.
 
+Duvar sekmesi bacası düz zeminden girilince 3 karo genişlikte olsun (4 karoyu zayıf oyuncu çıkamaz). Pulu derin suyun ortasına ya da
+dalılan cebe koyma: doğrulayıcılar dakikalarca uzar; kıyıya ya da `%` cebine koy. Raporda düşmanı harfiyle (`e`, `f`) yaz, türünü
+art.ts belirler.
+
 Commit atma; ana oturuma değişen dosyaları ve doğrulayıcı çıktısını üç satırda bildir. Doğrulayamadığın şeyi açıkça yaz.

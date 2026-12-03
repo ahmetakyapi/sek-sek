@@ -26,6 +26,15 @@ paths:
   iç köşede yumuşak ortam gölgesi (karda mavi), dış köşede kenar ışığı; kapaklar (kar, ot) açık uçta yan yüze sarkar; tahta iskelede
   siyah hat yok, ahşabın koyusu ve damar. Malzemeler: `marble` (Manisa), `mossy` (Bolu), `canyon` (Erzincan); kapak `dry` (kuru ot).
   Atmosfer altında açık renkli malzeme griye kaçar: paletin `tile`/`tileLight`'ını bir ton sıcak seç.
+  **İkinci adım (3 Aralık 2026, Tekirdağ/Gümüşhane/Tunceli sürümü):** boya dokusu (`grainOf`: kâğıt tanesi + kuru fırça, ölçek başına bir kez
+  çizilen dikişsiz desen, dünya kafesine oturur; hücrede tek dolgu). Seyrek ayrıntı (`detail`: kılcal çatlak, liken, çakıl) yalnız yüzeye yakın
+  taşta, karo başına konumdan türeyen tek zarla. Havaya düşen yarı saydam çizim (çıkıntı altı gölgesi `undersides`, tahta gölgesi, sarkıt)
+  hücrenin kendi şeridine kırpılır, yoksa komşu hücreyle örtüşen payda iki kat koyulaşıp kare leke bırakır. Durgun suya bakan taş su
+  hizasından aşağı koyulaşır (`damp`), havuz tabanına örtü (çimen, kar) çizilmez. Buz (`I`), ıslak taş (`i`), tek yönlü tahta (`=`) karo
+  karo aynı görünmez (şerit, kabarcık, su izi konumdan türer). Malzemeler: `sand` (Tekirdağ kumtaşı), `schist` (Gümüşhane şisti, gümüşi
+  damar), `karst` (Tunceli kalkeri). İnce taş örgüsü maliyeti katlar: taş alanı ~500 px²'nin altına inmesin (şist 3,3 → 2,15 ms).
+  Ölçüm ~2,0 ms/hücre (yük altında). Föyde palet denemek: `terrain.cjs --pal=şehir:tile,tileLight,tileDark,tileTop`, kadraj `şehir@x:y`.
+  Malzemeyle palet birlikte düşünülür: "koyu şist" sıcak bej paletle bej görünür; malzeme çizerine palet önerisi de sor.
 - Birimler: karakterler 100 birim boyunda (ayak tabanı orta noktası 0,0); boss’lar dünya pikselinde
   (gövde kutusunun taban ortası 0,0; `setInkWidth` dış hattı ona göre inceltir); zemin dünya pikselinde, parça parça önbellekte.
 - Ruh hâli bütün boss’larda aynı okunur: öfkeli kaş (saldırı), titreme (işaret), sarmal göz + yıldız (yorgun), kapalı göz (uyku).

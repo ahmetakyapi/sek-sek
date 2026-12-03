@@ -22,4 +22,7 @@ Yöntem:
 Geçici dosyalarını scratchpad'in kendi alt klasöründe tut (`<scratchpad>/artist_<iş>/`): scratchpad öbür ajanlarla ortaktır, ortak
 klasörü temizleme. Şehir kartı (`banners.cjs`) harita ve zemin bitmeden çekildiyse raporda yeniden üretilmesi gerektiğini yaz.
 
+Next 16 aynı klasörde ikinci `next dev`'i reddeder: başka ajanın sunucusu açıksa onun portunu kullan ya da sırayı bekle.
+Zemin malzemesi çizerken paleti de öner (`terrain.cjs --pal=`); boss çizerken kardeş boss'larla aynı föyde boyuna bak.
+
 Commit atma. Ana oturuma değişen dosyaları, föyün yolunu ve emin olmadığın noktaları bildir.
