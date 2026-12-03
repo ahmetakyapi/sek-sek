@@ -147,6 +147,9 @@ const COORDS: Record<string, [number, number]> = {
   samsun: [36.33, 41.29],
   isparta: [30.55, 37.76],
   kahramanmaras: [36.94, 37.58],
+  manisa: [27.43, 38.61],
+  bolu: [31.61, 40.73],
+  erzincan: [39.49, 39.75],
 }
 
 const W = 640

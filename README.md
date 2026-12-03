@@ -111,6 +111,9 @@ Telefonda ve tarayıcıda oynanır; Türkçe ve İngilizce.
 | 50 | Samsun · Vapur, Teleferik ve Delta | 55 | Zor | Bandırma Vapuru’nun halatları, Atakum mendireği, Amisos teleferiği, Kızılırmak Deltası’nda dalış, makine dairesinde vanalar | Bafra Pidesi |
 | 51 | Isparta · Gül Bahçeleri ve Eğirdir Gölü | 32 | Orta | İtilen gül küfeleri, Kuyucak’ın lavanta tepeleri, Yeşilada’ya yüzüş, Davraz’ın buzlu basamakları, gül yağı imbiğinde vanalar | Gül Reçeli |
 | 52 | Kahramanmaraş · Dövme Dondurma ve Maraş Kalesi | 46 | Orta | Bakırcı tokmakları, dövme dondurmanın ritim taşları, Maraş Kalesi’nde duvar sekmesi, Ahır Dağı’nda halatlar, dondurma kazanı | Maraş Dondurması |
+| 53 | Manisa · Mesir, Sardes ve Spil Dağı | 45 | Orta | Yürüyen üzüm sergileri, Paktolos ve Sardes sütunları, Ağlayan Kaya’da duvar sekmesi, Sultan Camii’nin yayları, Artemis Tapınağı’nda sütun bulmacası | Mesir Macunu |
+| 54 | Bolu · Abant, Yedigöller ve Mengen | 14 | Zor | Gölcük’ün yarları, donup çözülen Abant Gölü, Kartalkaya’nın raylı tahtası, Mengen aşevinin tokmakları, Yedigöller’de dalış | Bolu Çikolatası |
+| 55 | Erzincan · Taş Yol, Karanlık Kanyon ve Altıntepe | 24 | Zor | Altıntepe surları, donan Girlevik Şelalesi, Ergan teleferiği, Kemaliye Taş Yolu’nda renkli tüneller | Kemaliye Dut Pestili |
 
 ## Yolcular ve Şehir İnsanları
 

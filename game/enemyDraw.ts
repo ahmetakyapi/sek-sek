@@ -3081,6 +3081,119 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, 1, -6.8, 0.3, 0.2, '#b8d888')
     }
   },
+  // Mesir Macunu: iki ucu bükülmüş pembe-sarı çizgili kâğıda sarılı mesir, önünde açılmış kâğıtta kehribar renkli macun
+  manisa: (c) => {
+    // sarılı paket: arkada, hafif yatık
+    c.save()
+    c.translate(1.4, -2.2)
+    c.rotate(-0.3)
+    poly(c, [-3.2, -1.6, -6.4, -3.2, -5.8, 0, -6.4, 3.2, -3.2, 1.6], '#f4a8c0', '#c4688a')
+    poly(c, [3.2, -1.6, 6.4, -3.2, 5.8, 0, 6.4, 3.2, 3.2, 1.6], '#f4a8c0', '#c4688a')
+    shape(c, () => c.roundRect(-3.6, -2.4, 7.2, 4.8, 1.6), '#f8c8d6', '#c4688a')
+    if (!halo) {
+      for (const x of [-1.8, 0.6, 3]) line(c, [x, -2.2, x - 1, 2.2], 0.7, 'rgba(240,196,70,0.85)', false)
+      dab(c, -1.6, -1.4, 1.4, 0.45, 'rgba(255,255,255,0.75)')
+    }
+    c.restore()
+    // açılmış kâğıt ve kehribar macun
+    poly(c, [-6, 3.6, -0.6, 1.6, 4.6, 3.4, -1, 6], '#fff0c4', '#d0b070')
+    shape(
+      c,
+      () => {
+        c.moveTo(-4, 3.6)
+        c.quadraticCurveTo(-3.6, 0.6, -0.6, 0.8)
+        c.quadraticCurveTo(2.6, 0.8, 2.6, 3.4)
+        c.quadraticCurveTo(-0.6, 5.2, -4, 3.6)
+        c.closePath()
+      },
+      '#d88a2a',
+      '#94501a',
+    )
+    if (!halo) {
+      dab(c, -2.2, 1.9, 1.2, 0.5, 'rgba(255,220,140,0.9)', -0.2)
+      dab(c, -1.3, 1.6, 0.35, 0.25, '#ffffff')
+      dab(c, 0.8, 3.4, 0.5, 0.3, 'rgba(120,60,20,0.5)')
+    }
+  },
+  // Bolu Çikolatası: altın yaldızlı kâğıda sarılı çikolata tableti, ortasında kırmızı etiket; sağ üst köşesi açılmış,
+  // içinden kare kare kahverengi çikolata görünür
+  bolu: (c) => {
+    c.save()
+    c.rotate(-0.22)
+    // çikolata (açık köşede görünür)
+    shape(c, () => c.roundRect(-6, -4, 12, 8, 1), '#6a3a22', '#3e2014')
+    if (!halo) {
+      for (const x of [2, 4]) line(c, [x, -4, x, 1], 0.35, '#3e2014', false)
+      line(c, [0, -1.6, 6, -1.6], 0.35, '#3e2014', false)
+      dab(c, 3, -3, 0.8, 0.3, 'rgba(255,210,170,0.4)')
+    }
+    // yaldız: sağ üst köşesi geri katlanmış
+    poly(c, [-6, -4, -0.5, -4, 6, 1, 6, 4, -6, 4], '#e8c060', '#a8802c')
+    if (!halo) {
+      for (const [x, y] of [[-4.6, -2.6], [-2.4, 2.6], [3.4, 2.4], [-0.6, -2.8]] as const) dab(c, x, y, 0.9, 0.35, 'rgba(255,246,200,0.8)', 0.4)
+      line(c, [-5.4, -3.4, -1, -3.4], 0.4, 'rgba(255,250,220,0.95)', false)
+    }
+    // geri katlanan yaldız kulağı
+    poly(c, [-0.5, -4, 6, 1, 1.2, 2.3], '#f4d880', '#b08a34')
+    // kırmızı etiket ve altın şerit
+    shape(c, () => c.roundRect(-3.6, -4.1, 3.4, 8.2, 0.4), '#c4362e', '#86221e')
+    if (!halo) {
+      line(c, [-3.4, -1, -0.4, -1], 0.35, '#f0c860', false)
+      line(c, [-3.4, 1, -0.4, 1], 0.35, '#f0c860', false)
+      dab(c, -1.9, 0, 0.6, 0.6, '#f0c860')
+    }
+    c.restore()
+  },
+  // Kemaliye Dut Pestili: rulo yapılmış koyu mor-kahve dut pestili; sağ ucunda sarmal kıvrım, üstünde ceviz içleri
+  erzincan: (c) => {
+    // rulo gövdesi
+    shape(c, () => c.roundRect(-6.4, -2.6, 10.4, 6.6, 3.3), '#6a2a3c', '#3e1424')
+    if (!halo) {
+      // pestilin ince katman çizgileri ve parıltı
+      line(c, [-5, -0.6, 2.6, -0.8], 0.3, 'rgba(160,80,100,0.6)', false)
+      line(c, [-5.4, 2, 2.6, 1.8], 0.3, 'rgba(40,10,20,0.4)', false)
+      dab(c, -2.6, -1.6, 2.6, 0.5, 'rgba(255,200,210,0.4)')
+    }
+    // uç: sarmal kıvrım
+    ell(c, 4, 0.7, 2.4, 3.3, '#7e3448', '#4a1a2c')
+    if (!halo) {
+      c.beginPath()
+      for (let a = 0; a < Math.PI * 5; a += 0.3) {
+        const r = (a / (Math.PI * 5)) * 1
+        const x = 4 + Math.cos(a) * r * 2
+        const y = 0.7 + Math.sin(a) * r * 2.8
+        if (a === 0) c.moveTo(x, y)
+        else c.lineTo(x, y)
+      }
+      c.strokeStyle = '#3e1424'
+      c.lineWidth = 0.4
+      c.stroke()
+    }
+    // ceviz içleri
+    for (const [x, y, r] of [[-3.6, -2.8, -0.3], [0.4, -3, 0.4]] as const) {
+      c.save()
+      c.translate(x, y)
+      c.rotate(r)
+      shape(
+        c,
+        () => {
+          c.moveTo(-1.6, 0.6)
+          c.quadraticCurveTo(-1.9, -1.4, -0.4, -1.2)
+          c.quadraticCurveTo(0, -1.8, 0.6, -1.2)
+          c.quadraticCurveTo(1.9, -1.2, 1.6, 0.6)
+          c.quadraticCurveTo(0, 1.2, -1.6, 0.6)
+          c.closePath()
+        },
+        '#c8945a',
+        '#86582c',
+      )
+      if (!halo) {
+        line(c, [0, -1.2, 0, 0.8], 0.3, '#86582c', false)
+        dab(c, -0.8, -0.6, 0.4, 0.25, 'rgba(255,236,200,0.8)')
+      }
+      c.restore()
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

@@ -95,6 +95,9 @@ describe('bölüm verisi', () => {
       ['Samsun', 55],
       ['Isparta', 32],
       ['Kahramanmaraş', 46],
+      ['Manisa', 45],
+      ['Bolu', 14],
+      ['Erzincan', 24],
     ])
   })
 })

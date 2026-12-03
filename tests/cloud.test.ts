@@ -105,55 +105,59 @@ describe('şehir başına harita sürümü', () => {
 
   it('sonradan eklenen şehirler yeni şehir olarak listelenir', () => {
     const s = normalizeSave({ mapVersion: 7, migrated: true, unlocked: 20, best: { izmir: { timeMs: 60000, deaths: 1, items: [true, false, false] } } })
-    expect(mapNews(s).added.sort()).toEqual(['adiyaman', 'afyon', 'agri', 'amasya', 'artvin', 'aydin', 'balikesir', 'bingol', 'bitlis', 'denizli', 'elazig', 'eskisehir', 'giresun', 'hatay', 'isparta', 'kahramanmaras', 'karabuk', 'kars', 'kastamonu', 'kayseri', 'kutahya', 'mersin', 'mugla', 'rize', 'samsun', 'tokat', 'zonguldak'])
+    expect(mapNews(s).added.sort()).toEqual(['adiyaman', 'afyon', 'agri', 'amasya', 'artvin', 'aydin', 'balikesir', 'bingol', 'bitlis', 'bolu', 'denizli', 'elazig', 'erzincan', 'eskisehir', 'giresun', 'hatay', 'isparta', 'kahramanmaras', 'karabuk', 'kars', 'kastamonu', 'kayseri', 'kutahya', 'manisa', 'mersin', 'mugla', 'rize', 'samsun', 'tokat', 'zonguldak'])
     // sürüm 8'den gelen oyuncuya yalnız son eklenen iki şehir yenidir
     const s8 = normalizeSave({ mapVersion: 8, unlocked: 27, best: { izmir: { timeMs: 60000, deaths: 1, items: [true, false, false] } } })
-    expect(mapNews(s8).added.sort()).toEqual(['adiyaman', 'afyon', 'agri', 'amasya', 'artvin', 'aydin', 'balikesir', 'bingol', 'bitlis', 'denizli', 'elazig', 'giresun', 'isparta', 'kahramanmaras', 'karabuk', 'kars', 'kastamonu', 'kutahya', 'mersin', 'mugla', 'rize', 'samsun', 'tokat', 'zonguldak'])
+    expect(mapNews(s8).added.sort()).toEqual(['adiyaman', 'afyon', 'agri', 'amasya', 'artvin', 'aydin', 'balikesir', 'bingol', 'bitlis', 'bolu', 'denizli', 'elazig', 'erzincan', 'giresun', 'isparta', 'kahramanmaras', 'karabuk', 'kars', 'kastamonu', 'kutahya', 'manisa', 'mersin', 'mugla', 'rize', 'samsun', 'tokat', 'zonguldak'])
     // eski sırada son şehir (Bayburt) açıktı: kimliğiyle yeni sıradaki yerine taşınır
     expect(LEVELS[s8.unlocked].id).toBe('bayburt')
     // sürüm 9'dan gelen, Bayburt'u bitirmiş oyuncuya ikinci defterin ilk şehri açılır
     const s9 = normalizeSave({ mapVersion: 9, unlocked: 29, best: { bayburt: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s9).added.sort()).toEqual(['adiyaman', 'afyon', 'agri', 'artvin', 'aydin', 'balikesir', 'bingol', 'bitlis', 'denizli', 'elazig', 'giresun', 'isparta', 'kahramanmaras', 'karabuk', 'kars', 'kastamonu', 'kutahya', 'mersin', 'rize', 'samsun', 'tokat', 'zonguldak'])
+    expect(mapNews(s9).added.sort()).toEqual(['adiyaman', 'afyon', 'agri', 'artvin', 'aydin', 'balikesir', 'bingol', 'bitlis', 'bolu', 'denizli', 'elazig', 'erzincan', 'giresun', 'isparta', 'kahramanmaras', 'karabuk', 'kars', 'kastamonu', 'kutahya', 'manisa', 'mersin', 'rize', 'samsun', 'tokat', 'zonguldak'])
     expect(LEVELS[s9.unlocked].id).toBe('rize')
     // sürüm 10'dan gelen, Ağrı'yı bitirmiş oyuncuya dönüş yolunun ilk şehri (Giresun) açılır
     const s10 = normalizeSave({ mapVersion: 10, unlocked: 34, best: { agri: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s10).added.sort()).toEqual(['adiyaman', 'afyon', 'aydin', 'balikesir', 'bingol', 'denizli', 'elazig', 'giresun', 'isparta', 'kahramanmaras', 'karabuk', 'kastamonu', 'kutahya', 'mersin', 'samsun', 'tokat', 'zonguldak'])
+    expect(mapNews(s10).added.sort()).toEqual(['adiyaman', 'afyon', 'aydin', 'balikesir', 'bingol', 'bolu', 'denizli', 'elazig', 'erzincan', 'giresun', 'isparta', 'kahramanmaras', 'karabuk', 'kastamonu', 'kutahya', 'manisa', 'mersin', 'samsun', 'tokat', 'zonguldak'])
     // sürüm 11'den gelen, Denizli'yi bitirmiş oyuncuya Zonguldak açılır
     const s11 = normalizeSave({ mapVersion: 11, unlocked: 37, best: { denizli: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s11).added).toEqual(['zonguldak', 'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras'])
+    expect(mapNews(s11).added).toEqual(['zonguldak', 'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s11.unlocked].id).toBe('zonguldak')
     // sürüm 12'den gelen, Zonguldak'ı bitirmiş oyuncuya Mersin açılır
     const s12 = normalizeSave({ mapVersion: 12, unlocked: 38, best: { zonguldak: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s12).added).toEqual(['mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras'])
+    expect(mapNews(s12).added).toEqual(['mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s12.unlocked].id).toBe('mersin')
     // sürüm 13'ten gelen, Mersin'i bitirmiş oyuncuya Karabük açılır
     const s13 = normalizeSave({ mapVersion: 13, unlocked: 39, best: { mersin: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s13).added).toEqual(['karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras'])
+    expect(mapNews(s13).added).toEqual(['karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s13.unlocked].id).toBe('karabuk')
     // sürüm 14'ten gelen, Aydın'ı bitirmiş oyuncuya Balıkesir açılır
     const s14 = normalizeSave({ mapVersion: 14, unlocked: 41, best: { aydin: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s14).added).toEqual(['balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras'])
+    expect(mapNews(s14).added).toEqual(['balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s14.unlocked].id).toBe('balikesir')
     // sürüm 15'ten gelen, Elazığ'ı bitirmiş oyuncuya Afyon açılır
     const s15 = normalizeSave({ mapVersion: 15, unlocked: 43, best: { elazig: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s15).added).toEqual(['afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras'])
+    expect(mapNews(s15).added).toEqual(['afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s15.unlocked].id).toBe('afyon')
     // sürüm 16'dan gelen, Afyon'u bitirmiş oyuncuya Bingöl açılır
     const s16 = normalizeSave({ mapVersion: 16, unlocked: 44, best: { afyon: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s16).added).toEqual(['bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras'])
+    expect(mapNews(s16).added).toEqual(['bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s16.unlocked].id).toBe('bingol')
     // sürüm 17'den gelen, Bingöl'ü bitirmiş oyuncuya Adıyaman açılır
     const s17 = normalizeSave({ mapVersion: 17, unlocked: 45, best: { bingol: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s17).added).toEqual(['adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras'])
+    expect(mapNews(s17).added).toEqual(['adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s17.unlocked].id).toBe('adiyaman')
     // sürüm 18 kaydıyla gelen, Kastamonu şehrini bitirmiş oyuncuya Kütahya açılır
     const s18 = normalizeSave({ mapVersion: 18, unlocked: 47, best: { kastamonu: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s18).added).toEqual(['kutahya', 'samsun', 'isparta', 'kahramanmaras'])
+    expect(mapNews(s18).added).toEqual(['kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s18.unlocked].id).toBe('kutahya')
     // sürüm 19 kaydıyla gelen, Samsun şehrini bitirmiş oyuncuya Isparta açılır
     const s19 = normalizeSave({ mapVersion: 19, unlocked: 49, best: { samsun: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
-    expect(mapNews(s19).added).toEqual(['isparta', 'kahramanmaras'])
+    expect(mapNews(s19).added).toEqual(['isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan'])
     expect(LEVELS[s19.unlocked].id).toBe('isparta')
+    // sürüm 20 kaydıyla gelen, Kahramanmaraş şehrini bitirmiş oyuncuya Manisa açılır
+    const s20 = normalizeSave({ mapVersion: 20, unlocked: 51, best: { kahramanmaras: { timeMs: 90000, deaths: 0, items: [true, true, true] } } })
+    expect(mapNews(s20).added).toEqual(['manisa', 'bolu', 'erzincan'])
+    expect(LEVELS[s20.unlocked].id).toBe('manisa')
     expect(LEVELS[s10.unlocked].id).toBe('giresun')
     expect(mapNews(defaultSave())).toEqual({ renewed: [], added: [] })
   })

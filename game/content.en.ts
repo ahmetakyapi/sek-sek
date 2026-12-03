@@ -1651,6 +1651,90 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     quips: ['The hammer pounded you too.', 'You missed the beat and the ice cream melted.', 'Castle walls take patience.', 'Let go of the rope and you fall from the pine.'],
   },
+  manisa: {
+    subtitle: 'Mesir, Sardis and Mount Spil',
+    item: 'Mesir Paste',
+    nickname: 'City of Princes',
+    intro: 'Manisa, city of princes: grape racks that move by themselves in the Sultana vineyards, the columns of Sardis, capital of Lydia, and the Pactolus stream, the wet Weeping Rock of Mount Spil and the Sultan Mosque where mesir is thrown. Ride the racks and jump, cross from column to column, wall-jump up the rock, spring onto the roofs.',
+    note: 'A dried grape falls out from between these pages. The Wanderer wrote: “In Manisa the road runs first through vineyards, then over stone, and last across a dome. Go with the rack while it carries you; on the weeping rock do not hurry, the wall will hold you.”',
+    facts: [
+      { title: 'The Mesir Festival', text: 'Mesir paste, made from forty-one spices, is thrown to the crowd from the dome of the Sultan Mosque every spring. This festival, nearly five hundred years old, is on UNESCO’s list of Intangible Cultural Heritage.' },
+      { title: 'Sardis and the First Coins', text: 'Sardis was the capital of the Kingdom of Lydia. The world’s earliest known coins were struck in Lydia in the 7th century BC from electrum, a natural alloy of gold and silver.' },
+      { title: 'Mount Spil', text: 'Mount Spil, rising right behind the city, is a national park. The Weeping Rock on its slope is linked to the legend of Niobe, who turned to stone and kept on weeping; wild tulips of its own bloom on the mountain.' },
+    ],
+    secret: { title: 'City of Princes', text: 'In Ottoman times many princes were raised in Manisa as provincial governors; Suleiman the Magnificent also governed here before he took the throne.' },
+    hints: [
+      'The Sultana vineyards: the grape racks move by themselves and carry you when you step on. Run with the flow and jump far!',
+      'Jump from the rack over the thorny ditch. On the rack flowing left, build speed against it, then jump!',
+      'Sardis: if you fall into the Pactolus, swim to the bank. Jump from column to column and keep out of the thorny ditch!',
+      'Spil’s Weeping Rock is wet: you slide, so stop early. Go under the hanging rock into the chimney and wall-jump between the two walls to climb out!',
+      'The Sultan Mosque: step on the spring and fly to the madrasa roof. Come down from the dome and take the spring at the roof’s edge up to the balcony!',
+    ],
+    npcs: [
+      { name: 'Hayati Usta the Mesir Maker', text: 'Mesir is made of forty-one spices, and every spring it is thrown from the dome of the Sultan Mosque! I hid the keepsakes too: one on the shelf of the grape rack in the vineyard, one on top of a column in Sardis, one on the dome of the Sultan Mosque.' },
+      { name: 'Aysel Teyze the Vine Grower', text: 'Sultana grapes dry in this sun and travel the world. Sardis lies ahead: if you fall into the Pactolus, swim and climb out on the bank. Do not rush as you jump from column to column.' },
+      { name: 'Ercan Bey the Excavator', text: 'Sardis was the capital of Lydia; the first coins were struck here. The stones of the gymnasium are tired, and some crack under your feet. The room below keeps a secret; the way out is through the dark opening.' },
+      { name: 'Bedri Amca the Sapling Planter', text: 'I spent my life planting saplings on Spil, and now I have come down for the mosque festival. Step on the spring and fly to the madrasa roof; come down from the dome, and the spring at the edge of the roof throws you up to the balcony. The square gate is below.' },
+    ],
+    quips: ['The grape rack laid you out to dry too.', 'Spil’s rock weeps, but you should not.', 'The column held; your foot slipped.', 'Never set off without some mesir.'],
+  },
+
+  bolu: {
+    subtitle: 'Abant, the Seven Lakes and Mengen',
+    item: 'Bolu Chocolate',
+    nickname: 'Land of Cooks',
+    intro: 'Bolu, land of cooks: rising boards in the beech forests and the cliffs of Gölcük, Lake Abant freezing and thawing in winter, the rail board and snowy slope of Kartalkaya, and the rising and falling hammers of the Mengen cookhouse. Wall-jump up the cliffs, stop early on the ice, walk the lake while it is ice and swim it while it is water, pass the hammer when it rises.',
+    note: 'A beech leaf is pressed into this page. The Wanderer wrote: “Bolu’s ice makes you slide, its lakes ask for breath, its stoves for patience. Wait while the hammer comes down, pass when it rises; take a deep breath before you dive.”',
+    facts: [
+      { title: 'Lake Abant', text: 'A landslide-dammed lake high in the Bolu Mountains, more than 1,300 metres above sea level. With the pine and beech forests around it, it is a nature park; in winter its shores lie under snow.' },
+      { title: 'The Seven Lakes', text: 'In Yedigöller National Park a stream dammed by landslides formed seven lakes, step by step. The lakes are linked by small falls; in autumn the forest turns yellow and red.' },
+      { title: 'The Cooks of Mengen', text: 'For centuries the Mengen district of Bolu has raised cooks for palaces, mansions and kitchens all over the world. At the cooks’ festival held every year, the masters bring their cauldrons out to the square.' },
+    ],
+    secret: { title: 'The Epic of Köroğlu', text: 'The hero of the folk epic Köroğlu takes to the mountains against the Bey of Bolu to avenge his father. The mountains north of Bolu are still called the Köroğlu Mountains.' },
+    hints: [
+      'Bolu Mountain: ride the board and it lifts you up. If you fall into Gölcük, swim; climb the eastern cliff by wall-jumping between its faces!',
+      'Abant’s shore has frozen: you slide on ice, so stop early. Build speed as you jump from icy stone to icy stone!',
+      'The lake freezes and thaws: walk on it while it is ice, swim while it is water. When the ice creaks, stay near the shore!',
+      'Kartalkaya: ride the rail board over the thorny valley to the peak. On the slope, jump from snow rock to snow rock!',
+      'The Mengen cookhouse: wait while the hammer comes down, pass under it when it rises. Watch the one above the stove pit!',
+    ],
+    npcs: [
+      { name: 'Kadri Usta the Cook', text: 'The cooks of Mengen feed the kitchens of the world, and our chocolate is food for the road! I hid the keepsakes: one on a branch on the cliff at Gölcük, one on the rock in the middle of Abant, one on the shelf of the Mengen cookhouse.' },
+      { name: 'Leman Abla the Forester', text: 'In winter Abant freezes over, even its shore is slippery. Stop early on the icy stones and allow for the slide. Further on the lake freezes and thaws: walk when it is ice, swim when it is water.' },
+      { name: 'Cengiz the Skier', text: 'Ask me anything about the slopes of Kartalkaya! Ride the rail board over the valley to the peak. When you come down from the peak, turn and look at the slope; a dark hollow hides something from the skiers.' },
+      { name: 'Selami Dede the Storyteller', text: 'Köroğlu stood up to the Bey of Bolu in these mountains, and his steed Kırat ran like the wind. They say Kırat still roams the square. Go through the square gate and down past the seven lakes; the horse is waiting for you there.' },
+    ],
+    quips: ['Rush on the ice and you become a sled.', 'The lake is deep, the breath is short.', 'The ladle struck, the cook laughed.', 'Even Köroğlu fell and got back up.'],
+  },
+
+  erzincan: {
+    subtitle: 'The Stone Road, the Dark Canyon and Altıntepe',
+    item: 'Kemaliye Mulberry Pestil',
+    nickname: 'City of Canyons',
+    intro: 'Erzincan, city of canyons: the Urartian fortress of Altıntepe, Girlevik Waterfall frozen in winter, the cable line of Mount Ergan and the Dark Canyon carved by the Euphrates. Wall-jump up the fortress, stop early on the ice, hang from the cable, pass through tunnels cut in the rock.',
+    note: 'The edge of this page is stained purple with mulberry. The Wanderer wrote: “In Erzincan the mountain opens onto the canyon, the canyon onto tunnels. On the stone road both mouths of a tunnel share one colour.”',
+    facts: [
+      { title: 'The Kemaliye Stone Road', text: 'Villagers in Kemaliye carved the road into the cliffs of the Dark Canyon with picks and shovels, generation after generation, over more than a hundred years. Dozens of tunnels line the way.' },
+      { title: 'Altıntepe', text: 'An Urartian fortress rises at Altıntepe, east of Erzincan. Bronze cauldrons, shields and wall paintings have been found in its excavations; the fortress dates back about two thousand seven hundred years.' },
+      { title: 'Girlevik Waterfall', text: 'Girlevik Waterfall near the city freezes in winter and turns into a curtain of ice; ice climbers come to scale it.' },
+    ],
+    secret: { title: 'Tulum Cheese', text: 'Erzincan tulum cheese is matured in goatskin bags and protected by a geographical indication. Crumbly and sharp, it is the pride of the breakfast table.' },
+    hints: [
+      'Welcome to Altıntepe! Wall-jump up between the walls of the fortress, and cling to the inner fortress face over the thorny shaft!',
+      'Girlevik Waterfall has frozen: stop early on the ice. Cross the gap by the falls with a jump and a dash, then climb the wet rock!',
+      'Mount Ergan: hang from the cable and cross over the thorny valley. On the icy slope, jump the pits!',
+      'The Dark Canyon: a tunnel runs through the rock. Clear the thorny gap with a jump and a dash, cling to the rock face and climb!',
+      'The end of the canyon: follow the tunnels through the rock; the square gate is just ahead!',
+    ],
+    npcs: [
+      { name: 'Mürvet Hanım the Pestil Maker', text: 'We spread pestil from the mulberries of Kemaliye and roll köme around walnuts! I hid the keepsakes: one on top of the inner fortress at Altıntepe, one at the top of the wet rock at Girlevik, one on top of the second rock in the Dark Canyon.' },
+      { name: 'Oya Hanım the Archaeologist', text: 'The Urartians built Altıntepe, and we dust it off with brushes. Girlevik lies ahead: the waterfall freezes in winter, so stop early on the ice. Cross the gap by the falls with a jump and a dash; if you fall, you climb out of the pool.' },
+      { name: 'Nazan the Canoeist', text: 'The Euphrates carved this canyon over thousands of years, and I paddle along its floor. A tunnel runs through the first rock, but look closely at its face: there is another mouth higher up, with a little hollow behind it.' },
+      { name: 'Muammer Dede the Road Builder', text: 'Our grandfathers carved the Stone Road with picks, and I worked on the last tunnels myself. Go through the square gate; the tunnel mouths come in colours, so think carefully about which one leads where.' },
+    ],
+    quips: ['The canyon is deep and the fall is long.', 'The stone road asks for patience.', 'A frozen waterfall is slippery.', 'You puffed up like a tulum, then went flat.'],
+  },
+
 }
 
 export const STORY_EN: { title: string; text: string }[] = [

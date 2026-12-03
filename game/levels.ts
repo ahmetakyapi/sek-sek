@@ -36,6 +36,9 @@ import { road as kutahyaRoad } from './cities/kutahya'
 import { road as samsunRoad } from './cities/samsun'
 import { road as ispartaRoad } from './cities/isparta'
 import { road as kahramanmarasRoad } from './cities/kahramanmaras'
+import { road as manisaRoad } from './cities/manisa'
+import { road as boluRoad } from './cities/bolu'
+import { road as erzincanRoad } from './cities/erzincan'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1143,6 +1146,9 @@ const DECOR_CYCLE: Record<string, string> = {
   samsun: 'lzt',
   isparta: 'tzl',
   kahramanmaras: 'lzt',
+  manisa: 'tzl',
+  bolu: 'lzt',
+  erzincan: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -2791,6 +2797,108 @@ export const LEVELS: LevelDef[] = [
       'Ahır Dağı: havadayken halata değ, tutun; ↑↓ ile tırman, zıplayınca bırakırsın. Halattan halata atla!',
     ],
     map: roadMap(kahramanmarasRoad),
+  },
+  {
+    id: 'manisa',
+    city: 'manisa',
+    name: 'Manisa',
+    nickname: 'Şehzadeler Şehri',
+    plate: 45,
+    subtitle: 'Mesir, Sardes ve Spil Dağı',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın arasından kurumuş bir üzüm tanesi düşüyor. Gezgin yazmış: “Manisa’da yol önce bağdan geçer, sonra taştan, en sonda kubbeden. Sergi seni taşırken akışına uy; ağlayan kayada acele etme, duvar seni tutar.”',
+    npcs: [
+      { name: 'Mesirci Hayati Usta', look: 'usta', text: 'Mesir kırk bir baharattan olur, her bahar Sultan Camii’nin kubbesinden saçılır! Hatıraları da sakladım: biri bağdaki üzüm sergisinin rafında, biri Sardes’te sütunun tepesinde, biri Sultan Camii’nin kubbesinde.' },
+      { name: 'Bağcı Aysel Teyze', look: 'teyze', text: 'Sultaniye üzümü bu güneşte kurur, dünyaya gider. İleride Sardes var: Paktolos’un suyuna düşersen yüz, kıyıya çık. Sütundan sütuna atlarken acele etme.' },
+      { name: 'Kazıcı Ercan Bey', look: 'genc', text: 'Sardes, Lidya’nın başkentiydi; ilk sikkeler burada basıldı. Gymnasium’un taşları yorgun, bazısı ayağının altında çatlar. Aşağıda kalan oda bir sır saklar; çıkışı karanlık ağızdan.' },
+      { name: 'Fidancı Bedri Amca', look: 'amca', text: 'Spil’e ömrümce fidan diktim, şimdi caminin şenliğine indim. Yaya bas, medrese damına uç; kubbeden in, damın ucundaki yay seni şerefeye atar. Meydan kapısı aşağıda.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Üzüm sergisi seni de serdi.', 'Spil’in kayası ağlıyor, sen ağlama.', 'Sütun sağlam, ayağın kaydı.', 'Mesir yemeden yola çıkılmaz.'],
+    item: 'Mesir Macunu',
+    intro: 'Şehzadeler şehri Manisa: Sultaniye bağlarında kendi kendine yürüyen üzüm sergileri, Lidya’nın başkenti Sardes’in sütunları ve Paktolos Çayı, Spil Dağı’nın ıslak Ağlayan Kayası ve mesir saçılan Sultan Camii. Sergiyle akıp atla, sütundan sütuna geç, kayada duvardan duvara sek, yayla damlara uç.',
+    facts: [
+      { title: 'Mesir Şenliği', text: 'Kırk bir baharattan yapılan mesir macunu her bahar Sultan Camii’nin kubbesinden halka saçılır. Yaklaşık beş yüz yıllık bu şenlik UNESCO’nun Somut Olmayan Kültürel Miras listesindedir.' },
+      { title: 'Sardes ve İlk Sikke', text: 'Sardes, Lidya Krallığı’nın başkentiydi. Dünyanın bilinen ilk sikkeleri MÖ 7. yüzyılda Lidya’da, altın ile gümüşün doğal alaşımı elektrumdan basıldı.' },
+      { title: 'Spil Dağı', text: 'Şehrin hemen ardında yükselen Spil Dağı millî parktır. Yamacındaki Ağlayan Kaya, taşa dönüşüp ağlamaya devam eden Niobe efsanesiyle anılır; dağda kendine özgü yabani laleler açar.' },
+    ],
+    secret: { title: 'Şehzadeler Şehri', text: 'Osmanlı döneminde birçok şehzade sancak beyi olarak Manisa’da yetişti; Kanuni Sultan Süleyman da tahta çıkmadan önce burada valilik yaptı.' },
+    hints: [
+      'Sultaniye bağları: üzüm sergileri kendi kendine yürür, üstüne basınca seni taşır. Akışla koş, uzağa atla!',
+      'Sergiden dikenli arkın üstünden atla. Sola akan sergide banda karşı hız al, sonra atla!',
+      'Sardes: Paktolos’a düşersen yüz, kıyıya çık. Sütundan sütuna atla, dikenli hendeğe düşme!',
+      'Spil’in Ağlayan Kayası ıslaktır: kayarsın, erken dur. Asılı kayanın altından bacaya gir, iki duvar arasında sekerek çık!',
+      'Sultan Camii: yaya bas, medrese damına uç. Kubbeden in, damın ucundaki yayla şerefeye çık!',
+    ],
+    map: roadMap(manisaRoad),
+  },
+  {
+    id: 'bolu',
+    city: 'bolu',
+    name: 'Bolu',
+    nickname: 'Aşçılar Diyarı',
+    plate: 14,
+    subtitle: 'Abant, Yedigöller ve Mengen',
+    difficulty: 'Zor',
+    note: 'Bu sayfaya bir kayın yaprağı bastırılmış. Gezgin yazmış: “Bolu’nun buzu kaydırır, gölü nefes ister, ocağı sabır. Tokmak inerken bekle, kalkınca geç; göle dalmadan önce derin nefes al.”',
+    npcs: [
+      { name: 'Aşçı Kadri Usta', look: 'usta', text: 'Mengen’in aşçıları dünyanın mutfaklarını doyurur, çikolatamız da yol azığıdır! Hatıraları sakladım: biri Gölcük’ün yarında bir dalın üstünde, biri Abant’ın ortasındaki kayada, biri Mengen aşevinin rafında.' },
+      { name: 'Ormancı Leman Abla', look: 'teyze', text: 'Kışın Abant buz tutar, kenarı bile kaydırır. Buzlu taşlarda erken dur, kaymayı hesaba kat. İleride göl donar, çözülür: buzken yürü, suyken yüz.' },
+      { name: 'Kayakçı Cengiz', look: 'genc', text: 'Kartalkaya’nın pistleri benden sorulur! Raylı tahtaya bin, vadinin üstünden tepeye geç. Tepeden inince dönüp yamaca bak; karanlık bir oyuk kayakçılardan bir şey saklar.' },
+      { name: 'Hikâyeci Selami Dede', look: 'amca', text: 'Köroğlu bu dağlarda Bolu Beyi’ne kafa tuttu, Kırat’ı rüzgâr gibi koşardı. Derler ki Kırat hâlâ meydanda dolaşır. Meydan kapısından geç, yedi gölü in; at seni orada bekler.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Buzda acele eden kızağa döner.', 'Göl derin, nefes kısa.', 'Kepçe vurdu, aşçı güldü.', 'Köroğlu da düştü, kalktı.'],
+    item: 'Bolu Çikolatası',
+    intro: 'Aşçılar diyarı Bolu: kayın ormanlarında yükselen tahtalar ve Gölcük’ün yarları, kışın donup çözülen Abant Gölü, Kartalkaya’nın raylı tahtası ve karlı pisti, Mengen aşevinin inip kalkan tokmakları. Yarda duvardan duvara sek, buzda erken dur, gölü buzken yürü suyken yüz, tokmak kalkınca geç.',
+    facts: [
+      { title: 'Abant Gölü', text: 'Bolu Dağları’nda, deniz seviyesinden 1300 metreden yüksekte bir heyelan set gölüdür. Çevresindeki çam ve kayın ormanlarıyla tabiat parkıdır; kışın kıyıları kar altında kalır.' },
+      { title: 'Yedigöller', text: 'Yedigöller Millî Parkı’nda heyelanların tıkadığı bir dere basamak basamak yedi göl oluşturmuştur. Göller birbirine küçük çağlayanlarla bağlanır; sonbaharda orman sarıya ve kızıla döner.' },
+      { title: 'Mengen’in Aşçıları', text: 'Bolu’nun Mengen ilçesi yüzyıllardır saraylara, konaklara ve dünyanın dört bir yanına aşçı yetiştirir. Her yıl düzenlenen aşçılar şenliğinde ustalar kazanlarını meydana çıkarır.' },
+    ],
+    secret: { title: 'Köroğlu Destanı', text: 'Halk destanı Köroğlu’nun kahramanı, babasının öcünü almak için Bolu Beyi’ne karşı dağlara çıkar. Bolu’nun kuzeyindeki dağlar bugün de Köroğlu Dağları diye anılır.' },
+    hints: [
+      'Bolu Dağı: tahtaya bin, seni yukarı taşır. Gölcük’e düşersen yüz; doğu yarda iki duvar arasında sekerek tırman!',
+      'Abant’ın kıyısı buz tuttu: buzda kayarsın, erken dur. Buzlu taştan taşa atlarken hız al!',
+      'Göl donar ve çözülür: buzken üstünden yürü, suyken yüz. Buz çatırdayınca kıyıya yakın dur!',
+      'Kartalkaya: raylı tahtaya bin, dikenli vadinin üstünden tepeye geç. Pistte kar kayalarından atla!',
+      'Mengen aşevi: tokmak inerken dur, kalkınca altından geç. Ocak çukurunun üstündekine dikkat!',
+    ],
+    map: roadMap(boluRoad),
+  },
+  {
+    id: 'erzincan',
+    city: 'erzincan',
+    name: 'Erzincan',
+    nickname: 'Kanyonların Şehri',
+    plate: 24,
+    subtitle: 'Taş Yol, Karanlık Kanyon ve Altıntepe',
+    difficulty: 'Zor',
+    note: 'Bu sayfanın kenarı dut lekesiyle morarmış. Gezgin yazmış: “Erzincan’da dağ kanyona, kanyon tünele açılır. Taş yolda her tünelin iki ağzı aynı renktir.”',
+    npcs: [
+      { name: 'Pestilci Mürvet Hanım', look: 'teyze', text: 'Kemaliye’nin dutundan pestil sereriz, içine ceviz koyup köme sararız! Hatıraları sakladım: biri Altıntepe’de iç kalenin tepesinde, biri Girlevik’te ıslak kayanın başında, biri Karanlık Kanyon’da ikinci kayanın tepesinde.' },
+      { name: 'Arkeolog Oya Hanım', look: 'teyze', text: 'Altıntepe’yi Urartular kurdu, biz fırçayla tozunu alıyoruz. İleride Girlevik var: şelale kışın donar, buzda erken dur. Şelalenin boşluğunu zıplayıp dash ile geç; düşersen havuzdan çıkarsın.' },
+      { name: 'Kanocu Nazan', look: 'genc', text: 'Fırat bu kanyonu binlerce yılda oydu, ben de kanomla dibinden geçerim. İlk kayanın içinden tünel geçer ama yüzüne iyi bak: yukarıda bir ağız daha var, ardında küçük bir kovuk.' },
+      { name: 'Yol Ustası Muammer Dede', look: 'amca', text: 'Dedelerimiz Taş Yol’u kazmayla oydu, ben de son tünellerde çalıştım. Meydan kapısından geç; tünellerin ağızları renk renktir, hangisi nereye çıkar, iyi düşün.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Kanyonun dibi derin, düşüşü uzun.', 'Taş yol sabır ister.', 'Buz şelalesi kaygandır.', 'Tulum gibi şiştin, söndün.'],
+    item: 'Kemaliye Dut Pestili',
+    intro: 'Kanyonların şehri Erzincan: Urartuların Altıntepe kalesi, kışın donan Girlevik Şelalesi, Ergan Dağı’nın teleferiği ve Fırat’ın oyduğu Karanlık Kanyon. Surda duvardan duvara sek, buzda erken dur, telden asıl, kayaya oyulmuş tünellerden geç.',
+    facts: [
+      { title: 'Kemaliye Taş Yolu', text: 'Kemaliye’de Karanlık Kanyon’un kayalarına oyulmuş yolu köylüler kazma kürekle, kuşaktan kuşağa yüz yılı aşkın sürede açtı. Yol boyunca onlarca tünel vardır.' },
+      { title: 'Altıntepe', text: 'Erzincan’ın doğusundaki Altıntepe’de Urartuların kalesi yükselir. Kazılarda tunç kazanlar, kalkanlar ve duvar resimleri bulundu; kale yaklaşık iki bin yedi yüz yıl öncesine uzanır.' },
+      { title: 'Girlevik Şelalesi', text: 'Şehre yakın Girlevik Şelalesi kışın donar ve buzdan bir perdeye döner; buz tırmanıcıları onu tırmanmaya gelir.' },
+    ],
+    secret: { title: 'Tulum Peyniri', text: 'Erzincan tulum peyniri keçi derisinden tulumlarda olgunlaştırılır ve coğrafi işaretle korunur. Ufalanan yapısı ve keskin tadıyla kahvaltı sofralarının baş tacıdır.' },
+    hints: [
+      'Altıntepe’ye hoş geldin! Surda iki duvar arasında sekerek tırman, dikenli bacada iç kalenin yüzüne yapış!',
+      'Girlevik Şelalesi dondu: buzda erken dur. Şelalenin boşluğunu zıplayıp dash ile geç, sonra ıslak kayaya tırman!',
+      'Ergan Dağı: telden asıl, dikenli vadinin üstünden geç. Buz yamacında çukurlardan atla!',
+      'Karanlık Kanyon: kayanın içinden tünel geçer. Dikenli yarığı zıplayıp dash ile aş, kayanın yüzüne yapış ve tırman!',
+      'Kanyonun sonu: kayanın içinden geçen tünelleri izle, meydan kapısı ileride!',
+    ],
+    map: roadMap(erzincanRoad),
   },
 ]
 
