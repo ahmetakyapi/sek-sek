@@ -150,6 +150,9 @@ const COORDS: Record<string, [number, number]> = {
   manisa: [27.43, 38.61],
   bolu: [31.61, 40.73],
   erzincan: [39.49, 39.75],
+  tekirdag: [27.51, 40.98],
+  gumushane: [39.48, 40.46],
+  tunceli: [39.55, 39.11],
 }
 
 const W = 640
