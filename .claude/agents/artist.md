@@ -19,4 +19,7 @@ Yöntem:
    (kaş göze inmesin); saç saç gibi dursun (kulak ve boyun açık, uçlar tutam tutam).
 5. `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz olsun.
 
+Geçici dosyalarını scratchpad'in kendi alt klasöründe tut (`<scratchpad>/artist_<iş>/`): scratchpad öbür ajanlarla ortaktır, ortak
+klasörü temizleme. Şehir kartı (`banners.cjs`) harita ve zemin bitmeden çekildiyse raporda yeniden üretilmesi gerektiğini yaz.
+
 Commit atma. Ana oturuma değişen dosyaları, föyün yolunu ve emin olmadığın noktaları bildir.

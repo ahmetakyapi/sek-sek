@@ -35,4 +35,7 @@ Yöntem:
 7. Görev tanımında kullanacağın mekaniğin kuralı yoksa `.claude/rules/bolumler.md` "Tasarım tuzakları"nda ara; orada da yoksa
    tahmin etme, raporda sor. Başka bir ajanla paylaştığın dosyada `Write` değil `Edit` kullan.
 
+Geçici betik ve dökümlerini scratchpad'in kendi alt klasöründe tut (`<scratchpad>/<şehir>_ld/`): scratchpad öbür ajanlarla ortaktır,
+başkasının `gen.py`'sini çalıştırma. Şehir geneli ayar (rüzgâr `wind`, `indoor`) levels.ts'tedir: istiyorsan değeri raporda öner.
+
 Commit atma; ana oturuma değişen dosyaları ve doğrulayıcı çıktısını üç satırda bildir. Doğrulayamadığın şeyi açıkça yaz.
