@@ -1,7 +1,7 @@
 import { forHero, hasAccessory, type AccessoryId, type Hero } from '@/game/accessories'
-import { LOOK_AXES, hasLook, lookKey, optionsFor, type Axis } from '@/game/looks'
+import { LOOK_AXES, hasLook, inVitrin, lookKey, optionsFor, type Axis } from '@/game/looks'
 import { FIRST_BOOK, LEVELS } from '@/game/levels'
-import { RAGE_PROVEN, REWARD_SCARVES, hash, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek, type RageRule } from './extras'
+import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, hash, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek, type DailyRule } from './extras'
 
 /**
  * Sürekli içerik: Günlük Görevler, Haftalık Görevler + Haftalık Sandık, Günün Vitrini, Sezon Yolu ve Haftanın Etkinliği.
@@ -86,6 +86,8 @@ export interface RunReport {
   relaxed: boolean
   /** Kum Saati'nde bitirilen kesit sayısı (koşu bitince bir kez bildirilir) */
   segments?: number
+  /** kurallı koşunun kuralı (Günlük, Kurallı Koşu, Etkinlik) */
+  rule?: DailyRule
 }
 
 export interface TaskDef {
@@ -102,6 +104,8 @@ const city = (r: RunReport) => r.kind === 'sehir'
 const SECOND_BOOK = new Set(LEVELS.slice(FIRST_BOOK).map((l) => l.id))
 const secondBook = (r: RunReport) => city(r) && !!r.levelId && SECOND_BOOK.has(r.levelId)
 const kum = (r: RunReport) => (r.kind === 'kumsaati' ? (r.segments ?? 0) : 0)
+/** Güç kuralıyla (Kanatlı, Hızlı Koşu, Süzülüş) biten kurallı koşu */
+const power = (r: RunReport) => (r.kind === 'gunluk' || r.kind === 'kural' || r.kind === 'etkinlik') && !!r.rule && (POWER_RULES as DailyRule[]).includes(r.rule)
 /** Günlük görev havuzu: yalnız oyunun ölçtüğü şeyler. Havuz yalnız sona eklenerek büyür (sıra değişirse seçim kayar). */
 export const DAILY_TASKS: TaskDef[] = [
   { id: 'sehir', text: '{n} Şehir Bitir', target: 2, count: (r) => Number(city(r)) },
@@ -120,6 +124,8 @@ export const DAILY_TASKS: TaskDef[] = [
   { id: 'kum', text: 'Kum Saati’nde {n} Kesit Bitir', target: 3, count: kum },
   { id: 'defter2', text: 'İkinci Defterden Bir Şehir Bitir', target: 1, count: (r) => Number(secondBook(r)) },
   { id: 'temizm', text: 'Bir Mücadeleyi Hiç Düşmeden Bitir', target: 1, count: (r) => Number(r.kind === 'mucadele' && r.deaths === 0) },
+  // 5 Aralık 2026: güç kuralları (seçime 7 Aralık'tan girer: DAILY_GROWTH)
+  { id: 'guc', text: 'Güç Kuralıyla Bir Koşu Bitir', target: 1, count: (r) => Number(power(r)) },
 ]
 /** Haftalık görev havuzu: günlüğün büyüğü */
 export const WEEKLY_TASKS: TaskDef[] = [
@@ -136,13 +142,16 @@ export const WEEKLY_TASKS: TaskDef[] = [
   { id: 'kumtek', text: 'Kum Saati’nde Tek Koşuda {n} Kesit Bitir', target: 6, count: (r) => (kum(r) >= 6 ? 6 : 0) },
   { id: 'kum', text: 'Kum Saati’nde {n} Kesit Bitir', target: 20, count: kum },
   { id: 'defter2', text: 'İkinci Defterden {n} Şehir Bitir', target: 4, count: (r) => Number(secondBook(r)) },
+  // 5 Aralık 2026: güç kuralları (seçime 7 Aralık haftasından girer: WEEKLY_GROWTH)
+  { id: 'guc', text: 'Güç Kurallarıyla {n} Koşu Bitir', target: 3, count: (r) => Number(power(r)) },
 ]
 export const DAILY_COUNT = 3
 export const WEEKLY_COUNT = 4
 /**
  * Havuz büyümesi: `[gün, o günden önceki havuz boyu]`, tarih sırasıyla. Sona eklenen görev yalnız yazılan günden (ya da o günün
  * haftasından) sonra seçime girer; geçmiş ve bugünkü seçim kaymaz, sayaçlar ve `g:`/`h:` bitleri aynı görevi gösterir.
- * Havuza görev ekleyince buraya yeni bir satır yaz (gün yarından ya da gelecek pazartesiden).
+ * Havuza görev ekleyince buraya yeni bir satır yaz (gün yarından ya da gelecek pazartesiden). Son satırın günü henüz gelmediyse
+ * yeni satır gerekmez: o güne dek eski boy, o günden sonra havuzun tamamı (5 Aralık'ın güç görevleri 7 Aralık satırına bağlı).
  */
 const DAILY_GROWTH: [string, number][] = [['2026-12-07', 12]]
 const WEEKLY_GROWTH: [string, number][] = [['2026-12-07', 9]]
@@ -424,8 +433,9 @@ const sale = (price: number) => Math.max(1, Math.round(price * (1 - DEAL_OFF)))
 /** yolcunun bugünkü vitrini: bir aksesuar ve bir ücretli görünüm seçeneği (her gün döner, fiyatlar Mağaza'dan türer) */
 export function vitrinFor(day: string, hero: Hero): Deal[] {
   // ucuz öğede indirim bir parçaya bile varmaz: vitrine aksesuarın en az 5, görünümün en az 3 parçalıkları çıkar
-  const accs = forHero(hero).filter((a) => a.seals === undefined && a.price >= 5)
-  const looks = LOOK_AXES.flatMap((a) => optionsFor(hero, a.id).filter((o) => o.price >= 3).map((o) => ({ axis: a.id, o })))
+  // sonradan eklenen öğe geçmiş günlerin havuzunu kaydırmaz (`inVitrin`): dealRefund eski günleri yeniden hesaplar
+  const accs = forHero(hero).filter((a) => a.seals === undefined && a.price >= 5 && inVitrin(a, hero, day))
+  const looks = LOOK_AXES.flatMap((a) => optionsFor(hero, a.id).filter((o) => o.price >= 3 && inVitrin(o, hero, day)).map((o) => ({ axis: a.id, o })))
   // art arda iki gün aynı öğe gelmez
   const a = accs[periodPick(`vitrin-a-${hero}`, dayNum(day), accs.length, 1, ANCHOR)[0]]
   const l = looks[periodPick(`vitrin-l-${hero}`, dayNum(day), looks.length, 1, ANCHOR)[0]]
@@ -460,23 +470,25 @@ export function dealRefund(odul: Rewards | null | undefined, hero: Hero): number
 /* ── Haftanın Etkinliği ───────────────────────────────────────────────────── */
 
 /**
- * Her hafta bir Sinir Bozucu kuralı ve onun kanıtlandığı üç şehir (`ruleFits`: SLIPPERY_OK, HEAVY_OK… listeleri). Tek can ve
+ * Her hafta bir Sinir Bozucu ya da güç kuralı (5 Aralık 2026) ve onun kanıtlandığı üç şehir (`ruleFits`: SLIPPERY_OK, HEAVY_OK… listeleri). Tek can ve
  * bayraksız kurallar etkinliğe girmez (üç şehirde fazla cezalı). Şehirler RAGE_PROVEN'dan, haftanın tohumuyla sıralanıp ilk üçü:
  * yeni bir şehir kanıt listesine eklenince yalnız sırası ilk üçe giren hafta değişir. Skor `etkinlik:<hafta>:<şehir>`.
  */
-export const EVENT_RULES: RageRule[] = ['kaygan', 'ters', 'coken', 'karanlik', 'basasagi', 'aynaekran', 'turbo', 'ay', 'firtina', 'gorunmez', 'hayalet', 'dar', 'kovala', 'agir', 'kisadash', 'afyok', 'deprem']
+export const EVENT_RULES: DailyRule[] = ['kaygan', 'ters', 'coken', 'karanlik', 'basasagi', 'aynaekran', 'turbo', 'ay', 'firtina', 'gorunmez', 'hayalet', 'dar', 'kovala', 'agir', 'kisadash', 'afyok', 'deprem', ...POWER_RULES]
+/** Etkinlik havuzunun büyümesi (`DAILY_GROWTH` kalıbı): güç kuralları 7 Aralık 2026 haftasından seçime girer, geçmiş haftalar kaymaz */
+const EVENT_GROWTH: [string, number][] = [['2026-12-07', 17]]
 export interface WeekEvent {
   monday: string
   /** ISO hafta anahtarı (skor tablosu): "2026-H49" */
   week: string
-  rule: RageRule
+  rule: DailyRule
   cities: [string, string, string]
 }
 const eventCache = new Map<string, WeekEvent>()
 export function eventFor(monday: string): WeekEvent {
   const hit = eventCache.get(monday)
   if (hit) return hit
-  const rule = EVENT_RULES[periodPick('etkinlik', weekNum(monday), EVENT_RULES.length, 1, WEEK_ANCHOR)[0]]
+  const rule = EVENT_RULES[periodPick('etkinlik', weekNum(monday), EVENT_RULES.length, 1, WEEK_ANCHOR, (i) => poolAt(EVENT_GROWTH, i, weekNum))[0]]
   const pool = RAGE_PROVEN.map((id) => LEVELS.find((l) => l.id === id)).filter((l) => !!l && ruleFits(rule, l))
   const cities = pool
     .map((l) => l!.id)

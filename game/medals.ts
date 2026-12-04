@@ -30,9 +30,9 @@ export const SOLVER_TIME: Record<string, number> = {
   tekirdag: 63.2,
   gumushane: 79.4,
   tunceli: 74.4,
-  burdur: 58.1,
-  aksaray: 75.8,
-  hakkari: 73.5,
+  burdur: 59.2,
+  aksaray: 72.9,
+  hakkari: 83.2,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */

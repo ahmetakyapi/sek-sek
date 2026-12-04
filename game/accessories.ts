@@ -36,6 +36,11 @@ export type AccessoryId =
   | 'yarabandi'
   | 'gitar'
   | 'kaykay'
+  | 'yuzucu'
+  | 'kova'
+  | 'sarik'
+  | 'dalis'
+  | 'can'
   // Uktun'a özgü
   | 'papatya'
   | 'lale'
@@ -56,6 +61,9 @@ export type AccessoryId =
   | 'kiraz'
   | 'kalpboya'
   | 'balon'
+  | 'pullu'
+  | 'cicekboya'
+  | 'semsiye'
   // Memo'ya özgü
   | 'bandana'
   | 'kovboy'
@@ -75,6 +83,9 @@ export type AccessoryId =
   | 'kaptan'
   | 'kalin'
   | 'kamp'
+  | 'kece'
+  | 'pece'
+  | 'fener'
 
 /** kombini ayrı ayrı kurulan iki yolcu */
 export type Hero = 'uktun' | 'memo'
@@ -98,7 +109,12 @@ export interface Accessory {
   for?: Hero
   /** parayla alınmaz, bu kadar Usta Mührü kazanılınca kendiliğinden açılır */
   seals?: number
+  /** Günün Vitrini havuzuna giriş günü (looks.ts `inVitrin`): sonradan eklenen parça geçmiş günlerin vitrinini kaydırmaz */
+  since?: string
 }
+
+/** 5 Aralık 2026 genişlemesi (Mağaza setleri): yeni parçalar bu günden vitrine girer */
+const NEW = '2026-12-05'
 
 /**
  * Yuvaya göre ve her yuvada ucuzdan pahalıya; "Yok" her yuvanın ilk seçeneğidir (dükkânda yuva başına gösterilir).
@@ -130,6 +146,11 @@ export const ACCESSORIES: Accessory[] = [
   { id: 'hasir', slot: 'head', name: 'Hasır Şapka', nameEn: 'Straw Hat', price: 8 },
   { id: 'fes', slot: 'head', name: 'Fes', nameEn: 'Fez', price: 13 },
   { id: 'defne', slot: 'head', name: 'Altın Defne Tacı', nameEn: 'Golden Laurel', price: 0, seals: 10 },
+  { id: 'pullu', slot: 'head', name: 'Pullu Alın Bandı', nameEn: 'Coin Headband', price: 7, for: 'uktun', since: NEW },
+  { id: 'kece', slot: 'head', name: 'Keçe Külah', nameEn: 'Felt Cap', price: 7, for: 'memo', since: NEW },
+  { id: 'yuzucu', slot: 'head', name: 'Yüzücü Bonesi', nameEn: 'Swim Cap', price: 6, since: NEW },
+  { id: 'kova', slot: 'head', name: 'Balıkçı Şapkası', nameEn: 'Bucket Hat', price: 6, since: NEW },
+  { id: 'sarik', slot: 'head', name: 'Kervancı Sarığı', nameEn: 'Caravan Turban', price: 8, since: NEW },
   // yüz
   { id: 'kalpboya', slot: 'face', name: 'Kalp Yanak Boyası', nameEn: 'Heart Face Paint', price: 4, for: 'uktun' },
   { id: 'pul', slot: 'face', name: 'Yıldız Yüz Pulu', nameEn: 'Star Face Sticker', price: 4, for: 'uktun' },
@@ -149,6 +170,9 @@ export const ACCESSORIES: Accessory[] = [
   { id: 'gozluk', slot: 'face', name: 'Yuvarlak Gözlük', nameEn: 'Round Glasses', price: 6 },
   { id: 'gunes', slot: 'face', name: 'Güneş Gözlüğü', nameEn: 'Sunglasses', price: 6 },
   { id: 'kayak', slot: 'face', name: 'Kayak Gözlüğü', nameEn: 'Ski Goggles', price: 7 },
+  { id: 'cicekboya', slot: 'face', name: 'Çiçek Yanak Boyası', nameEn: 'Flower Face Paint', price: 3, for: 'uktun', since: NEW },
+  { id: 'pece', slot: 'face', name: 'Kervan Peçesi', nameEn: 'Caravan Face Scarf', price: 5, for: 'memo', since: NEW },
+  { id: 'dalis', slot: 'face', name: 'Dalış Maskesi', nameEn: 'Snorkel Mask', price: 6, since: NEW },
   // sırt
   { id: 'balon', slot: 'back', name: 'Kalp Balon', nameEn: 'Heart Balloon', price: 8, for: 'uktun' },
   { id: 'sepet', slot: 'back', name: 'Çiçek Sepeti', nameEn: 'Flower Basket', price: 9, for: 'uktun' },
@@ -167,6 +191,9 @@ export const ACCESSORIES: Accessory[] = [
   { id: 'heybe', slot: 'back', name: 'Kilim Heybe', nameEn: 'Kilim Saddlebag', price: 10 },
   { id: 'saz', slot: 'back', name: 'Sırtta Bağlama', nameEn: 'Bağlama on the Back', price: 10 },
   { id: 'pelerin', slot: 'back', name: 'Pelerin', nameEn: 'Cape', price: 12 },
+  { id: 'semsiye', slot: 'back', name: 'Güneş Şemsiyesi', nameEn: 'Parasol', price: 8, for: 'uktun', since: NEW },
+  { id: 'fener', slot: 'back', name: 'Kervan Feneri', nameEn: 'Caravan Lantern', price: 8, for: 'memo', since: NEW },
+  { id: 'can', slot: 'back', name: 'Can Simidi', nameEn: 'Swim Ring', price: 7, since: NEW },
 ]
 
 /** yolcunun dükkânında görünen parçalar: ortaklar ve kendine özgüler */
@@ -190,7 +217,7 @@ export interface Kit {
 export const NO_KIT: Kit = { head: 'yok', face: 'yok', back: 'yok' }
 
 /** başı örten başlıklar: altında saç kısa kesim gibi görünür (uzun ve kıvırcık saç kendi hâlinde kalır) */
-export const COVERS_HEAD: ReadonlySet<AccessoryId> = new Set(['fes', 'bere', 'hasir', 'bandana', 'kovboy', 'asci', 'melon', 'kask', 'takke', 'kasket', 'ressam', 'kep', 'kaptan'])
+export const COVERS_HEAD: ReadonlySet<AccessoryId> = new Set(['fes', 'bere', 'hasir', 'bandana', 'kovboy', 'asci', 'melon', 'kask', 'takke', 'kasket', 'ressam', 'kep', 'kaptan', 'yuzucu', 'kova', 'sarik', 'kece'])
 
 /** başa takılan her şey (taç, toka, kulaklık dahil): kılığın şapkasının yerine geçer */
 export const ON_HEAD: ReadonlySet<AccessoryId> = new Set(ACCESSORIES.filter((a) => a.slot === 'head').map((a) => a.id))

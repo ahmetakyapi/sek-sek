@@ -4,12 +4,16 @@ import type { CityRoad } from './types'
  * Aksaray ana yolu, dört parça (Orta: kanyonda bir duvar sekmesi yeter; şehrin şeyi kervan yükü `p`, tuzlu ıslak kabuk `i`).
  *  1. Sultanhanı Kervansarayı: Halıcı Güllü Usta'nın tezgâhı başta. Kervan yükünü (sandık) yürüyerek taç kapının üç karoluk
  *     sekisine it, üstüne basıp sekiye çık. Avluda köşk mescidin kemerli damında ilk halı; avlunun sonunda Kervancı Asım Amca.
- *  2. Tuz Gölü: bembeyaz kabuk tuzlu suyla ıslak (i: kaygan). Önce düz ıslak kabukta kaymayı öğren, sonra kabuğun iki
- *     karoluk dikenli yarıklarının üstünden atla; tuz yığınının tepesinde ikinci halı. Gölün sonunda yaylaya basamaklar.
+ *  2. Tuz Gölü: bembeyaz kabuk tuzlu suyla ıslak (i: kaygan). Önce düz ıslak kabukta kaymayı öğren. Kabuğun sonunda kırmızı
+ *     nitro tüpü (T, isteğe bağlı): ardından üç tuz havuzu (5 karo geniş, 2 karo derin, dibi güvenli). Nitrosuz oyuncu havuza
+ *     iner, çıkar; nitroyla koşan setten sete (2 karo) uzun atlayışla havuzları hiç inmeden geçer. Sonra kabuğun iki karoluk
+ *     dikenli yarıkları; tuz yığınının tepesinde ikinci halı. Gölün sonunda yaylaya basamaklar.
  *  3. Ihlara Vadisi: kanyonun kenarından basamaklarla vadiye inilir, Melendiz Çayı (W) yüzülerek geçilir. Asılı kayanın
  *     altından bacaya girilir, kaya ile kanyon duvarı arasında (3 karo) duvardan duvara sekilir. Bacanın dibinde kayaya
  *     oyulmuş kilisenin karanlık ağzı (%), içinde pul.
- *  4. Hasan Dağı eteği: volkanik kayada iki dikenli yarık, yay (S) yalçın kayanın üstüne atar; zirvede üçüncü halı,
+ *  4. Hasan Dağı eteği (uçuş): yerden kalkan sıcak hava (V) alçak lav kayasına taşır, altı düz zemin (öğretir). Kayanın
+ *     önünde dikenli yarığın üstünde ikinci termal yüksek kayaya taşır. Kayanın ucunda uçuş tüyü (4): zıplamayı basılı tut,
+ *     7 karoluk krater yarığının üstünden 1 karo yukarıdaki zirveye süzül (uçuş ~15 karo taşır). Zirvede üçüncü halı,
  *     meydan kapısı dağın sırtında.
  */
 export const road: CityRoad = {
@@ -41,30 +45,30 @@ export const road: CityRoad = {
       '########################################################################',
     ],
     [
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                   ###',
-      '                                                                   ###',
-      '                                                                ######',
-      '                                                                ######',
-      '                                                             #########',
-      '                                                C            #########',
-      '                                               ###        ############',
-      '  F ?  n                                       ###    e   ############',
-      '##########iiiiiiiiiiiiiiiii  iiiiiiii  iiiiii  ###iiiiiiii############',
-      '###########################^^########^^######^^#######################',
-      '######################################################################',
-      '######################################################################',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                          ',
+      '                                                                       ###',
+      '                                                                       ###',
+      '                                                                    ######',
+      '                                                                    ######',
+      '                                                                 #########',
+      '                                                      C          #########',
+      '                                                     ###      ############',
+      '  F ?  n       T                                     ###   e  ############',
+      '##########iiiiiiiii     ##     ##     iiiiii  #####  ###iiiiii############',
+      '###################     ##     ##     ######^^#####^^#####################',
+      '###################iiiii##iiiii##iiiii####################################',
+      '##########################################################################',
     ],
     [
       '                                                                          ',
@@ -95,18 +99,18 @@ export const road: CityRoad = {
     [
       '                                                                ',
       '                                                                ',
-      '                                                                ',
-      '                                                                ',
-      '                                               C                ',
-      '                                                                ',
-      '                                             #####        E     ',
-      '                                  ##############################',
-      '                                  ##############################',
-      '                                  ##############################',
-      '                                  ##############################',
-      '  F  ?          ##         e   S  ##############################',
-      '############  ######  ##########################################',
-      '############^^######^^##########################################',
+      '                  VVVV                         C                ',
+      '                  VVVV                                          ',
+      '                  VVVV                       #####    e    E    ',
+      '          VVV     VVVV      4       ############################',
+      '          VVV     VVVV ######       ############################',
+      '          VVV     VVVV ######       ############################',
+      '          VVV#####VVVV ######       ############################',
+      '          VVV#####VVVV ######       ############################',
+      '          VVV#####VVVV ######       ############################',
+      '  F  ?    VVV#####VVVV ######       ############################',
+      '##################^^^^^######^^^^^^^############################',
+      '################################################################',
       '################################################################',
       '################################################################',
       '################################################################',

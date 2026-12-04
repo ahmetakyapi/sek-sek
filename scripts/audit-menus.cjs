@@ -142,6 +142,8 @@ const SCREENS = {
   'kumsaati-sonu-en': [{ ...KUM, lang: 'en' }, ['Modes', 'Hourglass', '▶ Turn the Hourglass', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
   'skorlar-kumsaati': [SAVE, ['Skorlar', 'tab:Modlar', 'Kum Saati']],
   dukkan: [SAVE, ['Karakter', 'Mağaza']],
+  'dukkan-dolap': [SAVE, ['Karakter', 'Mağaza', 'tab:Dolabım']],
+  'dukkan-bas': [SAVE, ['Karakter', 'Mağaza', 'tab:Baş']],
   'dukkan-sac': [SAVE, ['Karakter', 'Mağaza', 'tab:Saç']],
   'dukkan-ten': [SAVE, ['Karakter', 'Mağaza', 'tab:Ten ve Göz']],
   'dukkan-kiyafet': [SAVE, ['Karakter', 'Mağaza', 'tab:Kıyafet']],

@@ -155,7 +155,9 @@ export const completes = (ch: Challenge, level: LevelDef, run: RunStats) => !run
  * Gün İstanbul saatine göre döner ki skor tablosu herkes için aynı anda yenilensin.
  * Skor = süre + düşüş cezası + eksik hatıra cezası; düşük skor önde. Şehrin rekoruna ve ilerlemeye dokunmaz.
  */
-export type DailyRule = 'ceza' | 'hiz' | 'hatira' | 'tekcan' | 'bayraksiz' | 'zaman' | 'dashsiz' | RageRule
+export type DailyRule = 'ceza' | 'hiz' | 'hatira' | 'tekcan' | 'bayraksiz' | 'zaman' | 'dashsiz' | PowerRule | RageRule
+/** Yetenek kuralları (5 Aralık 2026): oyuncuya güç verir (Kanatlı, Hızlı Koşu, Süzülüş); Günlük, Kurallı Koşu ve Haftanın Etkinliği'nde */
+export type PowerRule = 'kanatli' | 'hizlikosu' | 'suzulus'
 /** Sinir bozucu (zor) modlar: Kurallı Koşu altyapısında, günlüğe çıkmaz */
 export type RageRule = 'cehennem' | 'kaygan' | 'ters' | 'coken' | 'kabus' | 'sonnefes' | 'karanlik' | 'basasagi' | 'aynaekran' | 'turbo' | 'geceyarisi' | 'kaos' | 'ay' | 'firtina' | 'gorunmez' | 'hayalet' | 'dar' | 'korkabus' | 'kovala' | 'agir' | 'kisadash' | 'afyok' | 'deprem'
 
@@ -192,6 +194,12 @@ export interface DailyRuleDef {
   heavy?: boolean
   /** Kısa Dash: dash kısalır (LevelDef.shortDash; SHORT_DASH_OK şehirlerinde) */
   shortDash?: boolean
+  /** Kanatlı: her havada bir kez havada zıplama (LevelDef.wingAlways; WING_ALWAYS_OK şehirlerinde) */
+  wingAlways?: boolean
+  /** Hızlı Koşu: oyuncunun koşu hızı artar (LevelDef.fastRun; FAST_RUN_OK şehirlerinde) */
+  fastRun?: boolean
+  /** Süzülüş: havada zıplama basılıyken süzülür (LevelDef.glide; GLIDE_OK şehirlerinde) */
+  glide?: boolean
   /** Af Yok: kenardan sonra zıplama payı ve tampon yok (LevelDef.noMercy; NO_MERCY_OK şehirlerinde) */
   noMercy?: boolean
   /** Kovalamaca: oyuncunun izini süren bir Kangal (LevelDef.chaser; CHASE_NO şehirlerinde kapalı) */
@@ -239,6 +247,9 @@ export const DAILY_RULES: Record<DailyRule, DailyRuleDef> = {
   kisadash: { name: 'Kısa Dash', text: 'Dash yarı yarıya kısaldı: her dash’i yerini hesaplayarak at. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, shortDash: true },
   afyok: { name: 'Af Yok', text: 'Kenardan düştüğün anda zıplama hakkın biter, erken basılan zıplama da sayılmaz: tuşa tam zamanında bas. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, noMercy: true },
   deprem: { name: 'Deprem', text: 'Yer hiç durmadan sarsılır: kadraj titrer, atlayışlar aynı kalır. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, view: { quake: true } },
+  kanatli: { name: 'Kanatlı', text: 'Her havada bir kez daha zıplarsın: yere, halata ya da duvara değince kanat yenilenir. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, wingAlways: true },
+  hizlikosu: { name: 'Hızlı Koşu', text: 'Koşun %30 hızlı, dünya aynı hızda: atlayışlar uzar, frenlemeyi erken yap. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, fastRun: true },
+  suzulus: { name: 'Süzülüş', text: 'Havada zıplamayı basılı tut: biraz yükselir, sonra yavaşça süzülürsün. Güç yere değince dolar. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, glide: true },
   kaos: { name: 'Kaos', text: 'Baş aşağı ekran, ters tuşlar ve kaygan zemin bir arada. Her düşüş 5 saniye.', speed: 1, perDeath: 5, perMissing: 0, slippery: true, swapKeys: true, view: { flipY: true } },
 }
 
@@ -256,8 +267,8 @@ export function swapPhase(time: number): { flipped: boolean; warn: boolean } {
 /** Zor modun bölüme yazdığı fizik değişiklikleri (harita aynı; zemin kayar ya da çöker) */
 export function ruleLevel(rule: DailyRule, level: LevelDef): LevelDef {
   const r = DAILY_RULES[rule]
-  if (!r.slippery && !r.crumbleAll && !r.lowGravity && !r.storm && !r.chase && !r.heavy && !r.shortDash && !r.noMercy) return level
-  return { ...level, chaser: r.chase || undefined, slippery: r.slippery || undefined, crumbleAll: r.crumbleAll || undefined, lowGravity: r.lowGravity || undefined, heavy: r.heavy || undefined, shortDash: r.shortDash || undefined, noMercy: r.noMercy || undefined, storm: r.storm || undefined, wind: r.storm ? STORM_WIND : level.wind }
+  if (!r.slippery && !r.crumbleAll && !r.lowGravity && !r.storm && !r.chase && !r.heavy && !r.shortDash && !r.noMercy && !r.wingAlways && !r.fastRun && !r.glide) return level
+  return { ...level, chaser: r.chase || undefined, slippery: r.slippery || undefined, crumbleAll: r.crumbleAll || undefined, lowGravity: r.lowGravity || undefined, heavy: r.heavy || undefined, shortDash: r.shortDash || undefined, noMercy: r.noMercy || undefined, wingAlways: r.wingAlways || undefined, fastRun: r.fastRun || undefined, glide: r.glide || undefined, storm: r.storm || undefined, wind: r.storm ? STORM_WIND : level.wind }
 }
 
 /**
@@ -290,6 +301,21 @@ export const HEAVY_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'es
 export const SHORT_DASH_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'corum', 'sinop', 'ordu', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'kutahya', 'samsun']
 export const NO_MERCY_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'kutahya', 'samsun']
 
+/**
+ * Kanatlı, Hızlı Koşu ve Süzülüş fiziğiyle çıkışına varılabildiği çözücüyle kanıtlanmış şehirler
+ * (`npx tsx scripts/verify-rage.ts <kanatli|hizlikosu|suzulus> <şehir…>`, 4 Aralık 2026: üçü de 60/61). Yetenek verir ama yolu
+ * değiştirir (Süzülüş'te basılı zıplama süzülür, Hızlı Koşu'da atlayış uzar). Ordu'da üçüyle de çözücü çıkışa varamadı
+ * (x≈111'de takılır, Ay Yerçekimi gibi): orada açılmaz. Listede olmayan şehri `--hepsi` ile dene (yoksa betik onu atlar);
+ * haritası değişen şehirde yeniden koş.
+ */
+export const POWER_PROVEN: string[] = [
+  'istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt',
+  'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari',
+]
+export const WING_ALWAYS_OK: string[] = POWER_PROVEN
+export const FAST_RUN_OK: string[] = POWER_PROVEN
+export const GLIDE_OK: string[] = POWER_PROVEN
+
 /** Kural bu şehirde oynanabilir mi: Dash’siz, kaygan ve çöken fizik yalnız kanıtlanmış şehirlerde */
 export const ruleFits = (rule: DailyRule, level: LevelDef) => {
   const r = DAILY_RULES[rule]
@@ -301,6 +327,9 @@ export const ruleFits = (rule: DailyRule, level: LevelDef) => {
   if (r.heavy && !HEAVY_OK.includes(level.id)) return false
   if (r.shortDash && !SHORT_DASH_OK.includes(level.id)) return false
   if (r.noMercy && !NO_MERCY_OK.includes(level.id)) return false
+  if (r.wingAlways && !WING_ALWAYS_OK.includes(level.id)) return false
+  if (r.fastRun && !FAST_RUN_OK.includes(level.id)) return false
+  if (r.glide && !GLIDE_OK.includes(level.id)) return false
   if (r.chase && !chaseFits(level.id)) return false
   return true
 }
@@ -349,6 +378,17 @@ export interface DailyRun {
 }
 
 export const RULES: DailyRule[] = ['ceza', 'hiz', 'hatira', 'tekcan', 'bayraksiz', 'zaman', 'dashsiz']
+/** Yetenek kuralları: Kurallı Koşu listesinde RULES'un ardından, günlüğe POWER_RULES_FROM'dan sonra katılır */
+export const POWER_RULES: PowerRule[] = ['kanatli', 'hizlikosu', 'suzulus']
+/** serbest Kurallı Koşu'nun listesi */
+export const FREE_RULES: DailyRule[] = [...RULES, ...POWER_RULES]
+/**
+ * Yetenek kurallarının günlüğe katıldığı gün. Skor anahtarı `gunluk:<gün>` ve sunucu `dailyRun(gün)` ile şehri ve kuralı
+ * yeniden hesaplar: bu günden önceki günler eski havuzdan (RULES) seçer, geçmiş günlerin kuralı değişmez (testle sabit).
+ */
+export const POWER_RULES_FROM = '2026-12-05'
+/** o günün kural havuzu (şehre uyma süzgecinden önce) */
+export const dailyRules = (day: string): DailyRule[] => (day >= POWER_RULES_FROM ? FREE_RULES : RULES)
 
 /** Günün meydan okuması: art arda iki gün aynı şehir gelmez */
 export function dailyRun(day: string, levels: LevelDef[]): DailyRun {
@@ -360,7 +400,7 @@ export function dailyRun(day: string, levels: LevelDef[]): DailyRun {
   }
   const i = at(day, 6)
   // günün kuralı şehre uyanlardan seçilir (Dash’siz yalnız Kolay şehirde çıkar)
-  const pool = RULES.filter((r) => ruleFits(r, levels[i]))
+  const pool = dailyRules(day).filter((r) => ruleFits(r, levels[i]))
   return { day, levelId: levels[i].id, rule: pool[(hash(`kural:${day}`) >>> 4) % pool.length] }
 }
 

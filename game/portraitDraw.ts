@@ -2242,7 +2242,7 @@ function hairBehind(c: Ctx, h: HeadCtx) {
   if (s.back === 'long' || s.back === 'wavy') {
     if (s.back === 'wavy') wavyHairBack(c, s, sway)
     else longHairBack(c, s, sway)
-  } else if (s.back === 'tail' || s.back === 'braid' || s.back === 'bob') drawHairBack(c, s.back, PORTRAIT_HEAD, h.hairAn, s)
+  } else if (s.back === 'tail' || s.back === 'braid' || s.back === 'bob' || s.back === 'straight' || s.back === 'afro' || s.back === 'hightail') drawHairBack(c, s.back, PORTRAIT_HEAD, h.hairAn, s)
 }
 
 /** boyun (yazmanın arkası dahil): atkıdan önce */
@@ -2451,8 +2451,10 @@ export function drawPortrait(c: Ctx, look: Look, w: number, h: number, t: number
 function backHairMass(c: Ctx, h: HeadCtx) {
   const { s, sway } = h
   const sw = sway * 0.6
-  const long = s.back === 'long' || s.back === 'wavy'
+  const long = s.back === 'long' || s.back === 'wavy' || s.back === 'straight'
   const bob = s.back === 'bob'
+  // afro: başın arkasından da iri yuvarlak kütle (önden çizimin aynısı, aynalı simetrik)
+  if (s.back === 'afro') drawHairBack(c, 'afro', PORTRAIT_HEAD, h.hairAn, s)
   const curly = h.front === 'curly'
   const buzz = h.front === 'buzz'
   const path = () => {
@@ -2516,7 +2518,7 @@ function backHairMass(c: Ctx, h: HeadCtx) {
 function backTail(c: Ctx, h: HeadCtx) {
   const { s, sway } = h
   const sw = sway * 1.2
-  if (h.s.back === 'tail') {
+  if (h.s.back === 'tail' || h.s.back === 'hightail') {
     blob(c, () => {
       c.moveTo(47, 46)
       c.bezierCurveTo(42, 64, 44 + sw, 86, 49 + sw * 1.6, 106)
@@ -2576,7 +2578,7 @@ export function drawTurnHead(c: Ctx, look: Look, t: number, part: 'behind' | 'ne
     ear(c, s, 27.4)
     c.restore()
     backHairMass(c, hc)
-    if (s.back === 'tail' || s.back === 'braid') backTail(c, hc)
+    if (s.back === 'tail' || s.back === 'braid' || s.back === 'hightail') backTail(c, hc)
     const covered = COVERS_HEAD.has(kit.head)
     // topuz, iki yandan örgü, yan örgü: önden çizimleri arkadan da aynı yerde durur (aynalı)
     c.save()

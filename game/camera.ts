@@ -5,7 +5,7 @@
  * saniyede aynı yere varır; sarsıntı her karede rastgele sayı çekmez (yüksek Hz'de titreme olur), zamanla
  * dalgalanır. Yeni kamera davranışı eklerken bu dosyaya ekle ve testi genişlet.
  */
-import { NITRO, ONEWAY, PHYS, SKY_ROWS, SPIKE_UP, SWIM, WATER, type World } from './sim'
+import { FAST_RUN, NITRO, ONEWAY, PHYS, SKY_ROWS, SPIKE_UP, SWIM, WATER, type World } from './sim'
 import { T } from './types'
 
 export const CAM = {
@@ -280,8 +280,8 @@ export function clampCam(w: World, x: number, y: number, vw: number, vh: number)
 export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: number) {
   const boss = bossFrame(w, vw, vh)
   const [tx, ty] = boss ?? followTarget(w, vw, vh, cam, dt)
-  // nitroda takip hızla orantılı hızlanır: gecikme aynı kalır, karakter ekranda kaymaz (dash'teki gibi)
-  const keep = w.player.dashTime > 0 ? CAM.dashFollow : w.player.nitro > 0 ? CAM.follow ** NITRO.speed : CAM.follow
+  // nitroda (ve Hızlı Koşu kuralında) takip hızla orantılı hızlanır: gecikme aynı kalır, karakter ekranda kaymaz (dash'teki gibi)
+  const keep = w.player.dashTime > 0 ? CAM.dashFollow : w.player.nitro > 0 ? CAM.follow ** NITRO.speed : w.level.fastRun ? CAM.follow ** FAST_RUN.speed : CAM.follow
   // yatay takip birinci dereceden: dash'te karakter ekranda yerinde kalır (yay hızlanana dek öne kayıyor, dash
   // bitince aşıyordu); yatayda başlangıç ve duruş zaten bakış payı ve ölü bölgeyle yumuşak
   const x = approach(cam.x, tx, dt, boss ? CAM.boss : keep)

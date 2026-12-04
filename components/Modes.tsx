@@ -21,7 +21,7 @@ import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/kumsaati'
 import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
-import { DAILY_RULES, extraMissing, RAGE_RULES, RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentFor, tournamentTotal, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
+import { DAILY_RULES, extraMissing, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentFor, tournamentTotal, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatSec, formatTime } from '@/lib/storage'
 import { lastMode, markIntroSeen, rememberCity, rememberMode, seenIntros, type LastMode } from '@/lib/recentCities'
@@ -611,13 +611,13 @@ export function ModesHub({
                     tone="var(--color-accent)"
                     title={t('Kurallı Koşu')}
                     desc={tileDesc.rules}
-                    status={!rulesOpen ? t('Bir şehri bitirince açılır') : ruleCount ? t('{n} rekor', { n: ruleCount }) : t('Yedi kural')}
+                    status={!rulesOpen ? t('Bir şehri bitirince açılır') : ruleCount ? t('{n} rekor', { n: ruleCount }) : t('On kural')}
                     locked={!rulesOpen}
                     onClick={() => activate('rules')}
                     extra={<RankChip onClick={() => onBoard('modlar', '', 'tekcan')} />}
                     art={
                       <span className="grid grid-cols-2 gap-0.5 text-accent-2">
-                        {(['tekcan', 'zaman', 'dashsiz', 'hiz'] as DailyRule[]).map((r) => (
+                        {(['tekcan', 'zaman', 'kanatli', 'suzulus'] as DailyRule[]).map((r) => (
                           <span key={r} className="flex h-[20px] w-[20px] items-center justify-center rounded-sm bg-accent/10">
                             <RuleIcon rule={r} size={14} />
                           </span>
@@ -1333,7 +1333,7 @@ function StepTitle({ n, text, note }: { n: number; text: string; note?: string }
 export function RuleSetup({ rage, startLevel, startRule, finished, records, onStart, onBack }: { /** Sinir Bozucu modlar (yalnız RAGE_RULES) */ rage?: boolean; startLevel: number; /** açılışta seçili kural (Kovalamaca kartından) */ startRule?: DailyRule; /** bitirilmiş şehirlerin dizinleri: kural yalnız bir kez geçilmiş şehirde açılır */ finished: number[]; records: Record<string, number>; onStart: (level: number, rule: DailyRule) => void; onBack: () => void }) {
   const t = useT()
   const lng = useLang()
-  const list: DailyRule[] = rage ? RAGE_RULES : RULES
+  const list: DailyRule[] = rage ? RAGE_RULES : FREE_RULES
   // istenen kural varsa ona uyan bir şehirden açılır
   const fitting = startRule ? finished.filter((i) => ruleFits(startRule, LEVELS[i])) : finished
   const [level, setLevel] = useState(fitting.includes(startLevel) ? startLevel : (fitting[0] ?? finished[0] ?? 0))
@@ -1348,8 +1348,8 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
   const fam = FAMILIES[art.family]
   const best = records[ruleKey(lv.id, rule)]
   const lim = ruleLimit(rule, LEVELS[level])
-  // aileler kolaydan zora, içleri zorluğa göre (Kurallı Koşu tek öbek)
-  const groups = FAMILY_ORDER.filter((f) => (rage ? f !== 'kural' : f === 'kural')).map((f) => ({ f, rules: byHeat(list.filter((r) => RULE_ART[r].family === f)) }))
+  // aileler kolaydan zora, içleri zorluğa göre (Kurallı Koşu: Kurallar ve Güç öbekleri)
+  const groups = FAMILY_ORDER.filter((f) => (rage ? f !== 'kural' && f !== 'guc' : f === 'kural' || f === 'guc')).map((f) => ({ f, rules: byHeat(list.filter((r) => RULE_ART[r].family === f)) }))
   return (
     <Overlay>
       <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-6 short:max-w-[min(900px,100%)] short:py-3 wide:max-w-[min(1080px,100%)]">
@@ -1387,7 +1387,7 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
             )}
             {groups.map(({ f, rules }) => (
               <section key={f} className="mb-3 last:mb-0">
-                {rage && <SectionTitle title={`${t(FAMILIES[f].name)} · ${rules.filter((r) => records[ruleKey(lv.id, r)] !== undefined).length}/${rules.length}`} note={t(FAMILIES[f].tagline)} tone={FAMILIES[f].color} className="mb-1.5" />}
+                {(rage || groups.length > 1) && <SectionTitle title={`${t(FAMILIES[f].name)} · ${rules.filter((r) => records[ruleKey(lv.id, r)] !== undefined).length}/${rules.length}`} note={t(FAMILIES[f].tagline)} tone={FAMILIES[f].color} className="mb-1.5" />}
                 <div className={`grid gap-1.5 ${rage ? 'grid-cols-4' : 'grid-cols-2 max-sm:grid-cols-3'}`}>
                   {rules.map((r) => {
                     const ok = ruleFits(r, LEVELS[level])

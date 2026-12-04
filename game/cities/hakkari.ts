@@ -1,7 +1,7 @@
 import type { CityRoad } from './types'
 
 /**
- * Hakkari ana yolu, dört parça (Zor: dash + duvar sekmesi + zamanlama; halat L, yay S, dikey tahta N, buz I, tünel ağzı %).
+ * Hakkari ana yolu, beş parça (Zor: dash + duvar sekmesi + zamanlama; halat L, yay S, dikey tahta N, uçuş tüyü 4, kanat halkası 9, buz I, tünel ağzı %).
  *  1. Hakkari merkezi ve Meydan Medresesi: Kilimci Lokman Usta'nın kilim tezgâhı başta. Dash önce dibi düz, sığ bir çukurda
  *     öğretilir, sonra dikenli çukurun üstünde (zıpla + dash). Medresenin taş saçağının altından girilen güvenli bacada duvardan
  *     duvara sekilir; damda bayrak ve ilk kilim. Minarenin saçağı altındaki bacanın dibi dikenli: sekerek avlu duvarına çık.
@@ -10,7 +10,10 @@ import type { CityRoad } from './types'
  *  3. Berçelan Yaylası: yay (S) önce çadır kayasına taşır, sonra dikenli çiçek tarlasının ötesindeki yayla sırtına.
  *     Dikey tahta (N) dikenli derenin üstünde yükselip iner: üstüne atla, kayanın hizasında in. Kayanın doğu yüzünde
  *     karanlık bir ağız (%): kayadan inip dönüp bakan gizli pulu bulur.
- *  4. Cilo Dağları buzulu: önce düz buzda kayma, sonra buzlu yarığın üstünden atlayış; buzul kütlesinin altındaki alçak
+ *  4. Cilo zirveleri (uçuş tüyü 4, kanat halkası 9): dibi düz zeminde halkadan geçip havada yeniden zıplayarak dört karoluk
+ *     sete çık (öğretir); setteki tüyle dibi güvenli aralığın ötesindeki Uludoruk'a uç. Tepedeki ikinci tüyle on karoluk
+ *     dikenli uçurumu uçarak Suppa Durek'e geç (bayrak tepede); oradan iki halkayla dikenli yamacın üstünden süzülerek in.
+ *  5. Cilo Dağları buzulu: önce düz buzda kayma, sonra buzlu yarığın üstünden atlayış; buzul kütlesinin altındaki alçak
  *     tünelde iki kısa dikenli yarık. Tünelden çıkınca bayrak, geniş buzul yarığı (zıpla + dash), dibi dikenli bacada
  *     duvar sekmesiyle buzulun sırtına; üçüncü kilim orada. Meydan kapısı buzulun eteğinde.
  */
@@ -95,6 +98,32 @@ export const road: CityRoad = {
       '######################################################################',
     ],
     [
+      '                                                ',
+      '                                                ',
+      '                                                ',
+      '                                                ',
+      '                                                ',
+      '                                                ',
+      '                                                ',
+      '                                                ',
+      '                        4            F          ',
+      '                      ####          ###  9      ',
+      '                      ####          ###      9  ',
+      '                      ####          ###         ',
+      '                      ####          ###         ',
+      '                      ####          ###         ',
+      '                      ####          ###         ',
+      '                 4    ####          ###         ',
+      '              #####   ####          ###         ',
+      '            9 #####   ####          ###         ',
+      '              #####   ####          ###         ',
+      '  F  ?        #####   ####          ###         ',
+      '##########################^^^^^^^^^^###^^^^^^^^#',
+      '################################################',
+      '################################################',
+      '################################################',
+    ],
+    [
       '                                          ###################             ##                ',
       '                                          ###################             ##                ',
       '                                          ###################             ##                ',
@@ -114,7 +143,7 @@ export const road: CityRoad = {
       '                 f                        ###################             ##   ######       ',
       '                                                                          ##   ######       ',
       '                                                                               ######       ',
-      '  F  ?  n                                                      F               ######    E  ',
+      '  F     n                                                      F               ######    E  ',
       '############IIIIIIIIIIIIIIIIII^^^IIIIII###IIII^^IIIII^^IIIIII#####^^^^^####^^^##############',
       '############################################################################################',
       '############################################################################################',

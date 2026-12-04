@@ -2,7 +2,7 @@
 import { DAILY_RULES, type DailyRule } from '@/lib/extras'
 
 /** Kural aileleri: Sinir Bozucu ekranında modlar bu başlıklar altında durur (kolaydan zora), renk aileyi söyler */
-export type RuleFamily = 'zemin' | 'gorus' | 'fizik' | 'baski' | 'karisim' | 'kural'
+export type RuleFamily = 'zemin' | 'gorus' | 'fizik' | 'baski' | 'karisim' | 'kural' | 'guc'
 
 export const FAMILIES: Record<RuleFamily, { name: string; tagline: string; color: string }> = {
   zemin: { name: 'Zemin', tagline: 'Ayağının altı güvenilmez', color: '#7fd3ff' },
@@ -11,11 +11,12 @@ export const FAMILIES: Record<RuleFamily, { name: string; tagline: string; color
   baski: { name: 'Baskı', tagline: 'Peşinde biri var ya da tek canın', color: '#ff7a7a' },
   karisim: { name: 'Karışım', tagline: 'Hepsi bir arada', color: '#ff9a6b' },
   kural: { name: 'Kurallar', tagline: 'Aynı şehir, başka oyun', color: '#a9b4ff' },
+  guc: { name: 'Güç', tagline: 'Bugün sana bir yetenek verildi', color: '#8fe3a6' },
 }
 
 /** Ekranda sıra: aileler kolaydan zora, her ailenin içi zorluğa göre (eşitse tanımdaki sıra). Günlük kuralın seçimi
  * `RULES` dizisinin sırasına bağlıdır, o dizi değişmez: sıralama yalnız gösterimdir. */
-export const FAMILY_ORDER: RuleFamily[] = ['kural', 'zemin', 'gorus', 'fizik', 'baski', 'karisim']
+export const FAMILY_ORDER: RuleFamily[] = ['kural', 'guc', 'zemin', 'gorus', 'fizik', 'baski', 'karisim']
 export function byHeat<R extends DailyRule>(list: readonly R[]): R[] {
   return [...list].sort((a, b) => RULE_ART[a].heat - RULE_ART[b].heat || list.indexOf(a) - list.indexOf(b))
 }
@@ -52,6 +53,9 @@ export const RULE_ART: Record<DailyRule, { family: RuleFamily; heat: 1 | 2 | 3 |
   kisadash: { family: 'fizik', heat: 3 },
   afyok: { family: 'fizik', heat: 4 },
   deprem: { family: 'zemin', heat: 2 },
+  kanatli: { family: 'guc', heat: 1 },
+  hizlikosu: { family: 'guc', heat: 2 },
+  suzulus: { family: 'guc', heat: 1 },
 }
 
 const HEART = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'
@@ -206,6 +210,32 @@ function glyph(rule: DailyRule) {
           <path d="M3 21h18" />
         </>
       )
+    case 'kanatli':
+      // açık kanat ve havadaki ikinci sıçrayışın oku
+      return (
+        <>
+          <path d="M3.5 16.5c1.5-6 6-9.5 12.5-10-1.2 1.6-2.6 2.6-4.2 3.2 1.8.1 3.2.6 4.2 1.4-1.8.8-3.6 1.1-5.4 1 1.2.8 1.9 1.7 2.3 2.7-3.2.9-6.3 1.4-9.4 1.7z" fill="currentColor" fillOpacity=".25" />
+          <path d="M19 21v-7M16.5 16.5 19 14l2.5 2.5" />
+        </>
+      )
+    case 'hizlikosu':
+      // hız çizgileri ve koşan ayak
+      return (
+        <>
+          <path d="M2.5 8h5M2 12h4M2.5 16h3.5" />
+          <path d="M9 18h11a1.5 1.5 0 0 0 .2-3l-4.2-1-2.6-5.5H10.2z" fill="currentColor" fillOpacity=".25" />
+          <path d="M12.5 11.5h2M13.6 13.6h2" />
+        </>
+      )
+    case 'suzulus':
+      // tüy ve süzülen iz
+      return (
+        <>
+          <path d="M7 15C9 8.5 13.5 4.5 20 3.5c-1 6.5-5.4 10.8-13 11.5z" fill="currentColor" fillOpacity=".25" />
+          <path d="M7 15l7.5-7.5" />
+          <path d="M3 13.5q1.5 4 5 5.5t9 1" strokeDasharray="1.8 2.2" />
+        </>
+      )
     case 'ceza':
       return (
         <>
@@ -283,6 +313,9 @@ export function rulePerks(rule: DailyRule): Array<{ icon: DailyRule; text: strin
   if (d.shortDash) out.push({ icon: 'kisadash', text: 'Kısa Dash' })
   if (d.noMercy) out.push({ icon: 'afyok', text: 'Zıplama Payı Yok' })
   if (d.chase) out.push({ icon: 'kovala', text: 'Kangal Kovalar' })
+  if (d.wingAlways) out.push({ icon: 'kanatli', text: 'Havada Zıplama' })
+  if (d.fastRun) out.push({ icon: 'hizlikosu', text: 'Hızlı Koşu' })
+  if (d.glide) out.push({ icon: 'suzulus', text: 'Süzülüş' })
   if (v.dark) out.push({ icon: 'karanlik', text: 'Karanlık' })
   if (v.flipY) out.push({ icon: 'basasagi', text: 'Ters Ekran' })
   if (v.flipX) out.push({ icon: 'aynaekran', text: 'Ayna Görüntü' })

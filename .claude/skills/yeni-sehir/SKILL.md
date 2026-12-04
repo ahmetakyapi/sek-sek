@@ -112,6 +112,11 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 
 ## Öğrenilenler
 
+- **Kural kanıtı yeni şehirde `--hepsi` ister (4 Aralık 2026).** `verify-rage.ts <kural> <şehir>` yalnız o kuralın listesindeki şehirleri dener;
+  listede olmayan yeni şehri sessizce atlar ve hiçbir şey yazmaz. Yeni şehirde `npx tsx scripts/verify-rage.ts kanatli <id> --hepsi` gibi koş,
+  OK verenleri listeye (`POWER_PROVEN`, `RAGE_PROVEN`…) yaz. Haritası değişen şehirde de yeniden koş.
+- **Uçuş, hız ve süzülüş yeni şehirlerde de (4 Aralık 2026, kullanıcı).** Tüy (`4`), kanat halkası (`9`), termal (`V`) ve nitro (`T`, yalnız
+  isteğe bağlı kestirme) ikinci defter şehirlerinin ana yolunda da kullanılır; metni (tabela, kişi, giriş, `features.ts`) haritadan sonra güncelle, madalyayı yeniden ölç.
 - **Metin haritadan sonra.** Tabela, kişi, laf (quips), giriş, not ve `features.ts` metnini harita bittikten sonra haritaya göre gözden geçir.
   Metinde geçen mekanik haritada yoksa metin yalan söyler: Adıyaman'ın ilk metni "rüzgâr karşından eser" diyordu, haritada rüzgâr yoktu.
   `check-text` bunu yakalar; kişi sözlerini `--hepsi` ile gözden geçir.

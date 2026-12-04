@@ -8,7 +8,7 @@ import { MedalBadge, SectionTitle, displayName, medalFor, ic } from '@/component
 import { CHALLENGES } from '@/game/challenges'
 import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
-import { DAILY_RULES, RAGE_RULES, RULES, extraMissing, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
+import { DAILY_RULES, RAGE_RULES, FREE_RULES, extraMissing, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
 import { eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
 import { kumOrder, kumWeek } from '@/lib/kumsaati'
 import { localize, useLang, useT } from '@/lib/i18n'
@@ -657,7 +657,7 @@ export default function ScoreBoard({
   const miniLv = LEVELS.find((l) => l.id === miniC.level)!
   const bossLv = LEVELS[dailyBoss(day, LEVELS)]
   const bossDef = BOSSES[bossLv.city]
-  const ruleList = [...RULES, ...RAGE_RULES].filter((r) => ruleFits(r, LEVELS[idx]))
+  const ruleList = [...FREE_RULES, ...RAGE_RULES].filter((r) => ruleFits(r, LEVELS[idx]))
   const ruleNow = ruleList.includes(rule) ? rule : ruleList[0]
   const noFriends = tab === 'arkadaslar' && !(friends?.length)
   /** Sezon ve Etkinlik: bu dönem ya da bir önceki */

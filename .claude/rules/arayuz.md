@@ -53,6 +53,8 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 
 ## Öğrenilmiş kurallar
 
+- **Kayan sekme sırası taşırır (4 Aralık 2026, Mağaza).** Tek satırda yatay kayan sekme ya da çip sırası bir flex/grid sütununun içindeyse
+  o sütuna `min-w-0` ver: yoksa sütun içeriğin doğal genişliğine açılır ve dar ekranda bütün panel taşar. `audit-menus` bunu yakalar.
 - **Renk (Alacakaranlık teması).** Tokenlar `app/globals.css` `@theme`: koyu zeminde yazı ve çizgi için `accent` / `accent-2`
   (açık çivit, en az 4.5:1), dolu düğme zemini için `accent-deep` ve üstünde beyaz yazı. Mavi üstüne koyu yazı yazılmaz.
   Amblem renkleri `scripts/art/emblem.ts`; değişince `node scripts/art/icons.cjs --og`.

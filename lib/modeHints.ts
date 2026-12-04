@@ -64,8 +64,8 @@ export const MODES: Record<ModeId, ModeMeta> = {
     players: 1,
     ranked: true,
     isNew: false,
-    tags: 'kural tek can dash’siz zamana karşı rules',
-    howto: ['Bitirdiğin bir şehri seç.', 'Bir kural seç: Tek Can, Zamana Karşı, Dash’siz…', 'Bitir; rekorun şehir ve kural başına yazılır.'],
+    tags: 'kural tek can dash’siz zamana karşı güç kanatlı hızlı koşu süzülüş uçma rules power',
+    howto: ['Bitirdiğin bir şehri seç.', 'Bir kural seç: Tek Can, Zamana Karşı ya da Kanatlı, Süzülüş gibi bir güç…', 'Bitir; rekorun şehir ve kural başına yazılır.'],
   },
   challenges: {
     id: 'challenges',

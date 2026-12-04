@@ -42,6 +42,7 @@ import Ending from '@/components/Ending'
 import MirrorList from '@/components/Mirror'
 import Shop from '@/components/Shop'
 import { lookKey, normalizeLook, optionsFor, type Axis } from '@/game/looks'
+import { kitParts, partKey, planBundleBuy, setOutfit, toOutfit } from '@/game/sets'
 import { ACCESSORIES, earned, kitKey, ownedKey, walletOf, type AccessoryId, type Hero, type HeroLook, type Kit } from '@/game/accessories'
 import { mirrorLevel } from '@/game/mirror'
 import { customLevel, decodeMap } from '@/lib/customLevel'
@@ -158,10 +159,12 @@ const STEP = 1 / 120
 /** Yeni şehirle gelen yenilikler: "Yolda Neler Değişti" notunda o şehir yeni görünürken anlatılır (başlık, bir cümle) */
 const RELEASE_NOTES: Record<string, [string, string][]> = {
   burdur: [
-    ['Üç Yeni Şehir', 'Burdur, Aksaray ve Hakkari: flamingolu göl, İnsuyu Mağarası ve Salda’da yüzme; kervan yükü, kaygan tuz kabuğu ve Aşıklı Höyük’te damdan iniş; Zap’ın halatları, Cilo buzulu ve donup çözülen buzul gölleri.'],
+    ['Üç Yeni Şehir', 'Burdur, Aksaray ve Hakkari: flamingolu gölde kanat halkaları, İnsuyu Mağarası ve Salda’da yüzme; tuz havuzlarında nitroyla setten sete, Hasan Dağı’nda sıcak hava ve tüyle süzülüş, Aşıklı Höyük’te damdan iniş; Zap’ın halatları, Cilo zirvelerinde uçuş ve donup çözülen buzul gölleri.'],
     ['Kum Saati', 'Haftanın kesitleri arka arkaya, tek zaman bankasıyla: her biten kesit kum saatine süre ekler, kum bitince koşu biter. Haftalık sıralama.'],
     ['Yolcu Takvimi ve Yeni Görevler', 'Her gün bir koşu bitir, yedinci günde büyük ödül ve Yolcu Laciverdi atkısı. Günlük ve haftalık görev havuzu büyüdü.'],
     ['Altı Yeni Parkur', 'Usta’da Ayder Şelale Yolu, SEKA Kâğıt Fabrikası, Kapalıçarşı Kapıları ve Manyas Kuş Cenneti; Efsane’de Alsancak Limanı ve Nemrut Kalderası.'],
+    ['Güç Kuralları', 'Kanatlı ile havada bir kez daha zıpla, Hızlı Koşu ile rüzgâr gibi koş, Süzülüş ile zıplamayı basılı tutup süzül. Kurallı Koşu’da şimdi, Günlük Meydan Okuma’da ve Haftanın Etkinliği’nde yakında.'],
+    ['Mağaza Setleri', '12 set; eksik parçaları tek dokunuşla al ve giy. Alabileceklerin süzgeci, Dolabım ve üç kayıtlı kombin; 7 yeni saç, 11 yeni aksesuar, yeni renk ve desenler.'],
     ['Boyalı Su, Bayrak ve Kapı', 'Su derinleştikçe koyulaşır, gök yansır, kıyıda köpük; bayrak rüzgârda dalgalanır, kapılar şehrin taşından kemer.'],
   ],
   tekirdag: [
@@ -1802,6 +1805,27 @@ export default function Game() {
     persist((s) => ({ ...s, owned: { ...(s.owned ?? {}), [lookKey(who, axis, id)]: true }, looks: { ...s.looks, [who]: normalizeLook(who, { ...s.looks?.[who], [axis]: id }) } }))
   }
 
+  /**
+   * Mağaza toplu alım (set ya da denenen kombin): eksik parçaların hepsini tek seferde alır, yarım alım yok
+   * (game/sets.ts planBundleBuy); `wear` ise kombini de giydirir, değilse Mağaza "Seti Giy" sorar
+   */
+  const buyBundle = (who: Hero, k: Kit, wear: boolean) => {
+    const cur = saveRef.current ?? save
+    const plan = planBundleBuy(who, kitParts(who, k), cur.owned, walletFor(cur, who), ustaCount)
+    if (!plan) return
+    ui()
+    persist((s) => ({
+      ...s,
+      owned: { ...(s.owned ?? {}), ...Object.fromEntries(plan.bought.map((p) => [partKey(who, p), true])) },
+      ...(wear ? { kits: { ...s.kits, [who]: { head: k.head, face: k.face, back: k.back } }, looks: { ...s.looks, [who]: k.look } } : {}),
+    }))
+  }
+  /** Mağaza → Dolabım: takılı kombini kayıtlı kombin yuvasına yazar (null: yuvayı boşaltır) */
+  const saveOutfit = (who: Hero, i: number, k: Kit | null) => {
+    ui()
+    persist((s) => ({ ...s, outfits: setOutfit(s.outfits, who, i, k ? toOutfit(k) : null) }))
+  }
+
   /** Mağaza vitrini: günün indirimli öğesini alır ve takar; indirim farkı `v:` bitinden cüzdana geri eklenir (dealRefund) */
   const buyDeal = (who: Hero, i: number) => {
     const d: Deal | undefined = vitrinFor(today, who)[i]
@@ -2379,7 +2403,7 @@ export default function Game() {
       // serbest Kurallı Koşu kendi tablosunda eski kuralla kalır (eski rekorlarla karşılaştırılabilsin); hatıra cezası yalnız günlükte
       const scoreMs = dailyScore(mode.run.rule, timeMs, w.deaths, found, mode.free ? '' : mode.run.day)
       const deaths = w.deaths
-      noteTasks(report(mode.event ? 'etkinlik' : mode.free ? 'kural' : 'gunluk', { levelId: mode.run.levelId }))
+      noteTasks(report(mode.event ? 'etkinlik' : mode.free ? 'kural' : 'gunluk', { levelId: mode.run.levelId, rule: mode.run.rule }))
       if (mode.free) {
         const key = ruleKey(mode.run.levelId, mode.run.rule)
         setSave((prev) => {
@@ -4356,6 +4380,9 @@ export default function Game() {
           onBuyDeal={buyDeal}
           onBuy={buyAccessory}
           onBuyLook={buyLook}
+          onBuyBundle={buyBundle}
+          outfits={save.outfits}
+          onSaveOutfit={saveOutfit}
           onWear={wearKit}
           onBack={() => setScreen('character')}
         />

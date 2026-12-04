@@ -51,16 +51,19 @@ const SCREENS = [
             const s0 = window.__mk.stats().syncBands
             window.__ft = []
             let dir = 1
+            // konum betikte tutulur: tepeye dayanan duvar (Hakkari) fizikte oyuncuyu geri iter, taşıma orada takılmasın
+            let x = x0
             let last = performance.now()
             const tick = (now) => {
               const dt = Math.min(0.05, (now - last) / 1000)
               last = now
-              p.x += dir * 300 * dt
+              x += dir * 300 * dt
+              p.x = x
               p.y = 8
               p.vy = 0
               p.vx = dir * 300
-              if (p.x > end) dir = -1
-              if (dir < 0 && p.x < x0) return done({ sync: window.__mk.stats().syncBands - s0, ft: window.__ft })
+              if (x > end) dir = -1
+              if (dir < 0 && x < x0) return done({ sync: window.__mk.stats().syncBands - s0, ft: window.__ft })
               requestAnimationFrame(tick)
             }
             requestAnimationFrame(tick)

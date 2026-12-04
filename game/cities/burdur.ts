@@ -4,8 +4,10 @@ import type { CityRoad } from './types'
  * Burdur ana yolu, dört parça (Kolay: yürü + zıpla yeter; şehrin şeyi göller: sığ göl iskelesi, mağara gölü, Salda'nın derin suyu `W`).
  *  1. Burdur çarşısı ve Taş Oda Konağı: ceviz ezmecisinin tezgâhı başta. Bir karoluk basamak, iki katlı konak (ilk hatıra
  *     damda), güvenli hendek, sonra iki karoluk dikenli arık. Çarşıda bir düşman.
- *  2. Burdur Gölü kıyısı: flamingolar kıyıda. Sığ gölün (W, 2 derin) yüzünde üç tek yönlü iskele, aralar 3 karo; düşen yüzer,
- *     kıyıya ya da iskeleye çıkar. İkinci hatıra ortadaki iskelenin üstünde (zıplayarak). Kıyıda bir düşman, dikenli arık.
+ *  2. Burdur Gölü kıyısı, "flamingo gibi kanatlan": kanat halkası (`9`) havada bir kez daha zıplatır. Sığ gölün (W, 2 derin)
+ *     iskelesinden halkaya zıpla, halkada bir daha zıpla, dört karo yüksek tuz kayasına çık (ikinci hatıra kayanın üstünde).
+ *     Dibi göl: düşen yüzer, iskeleye ya da kıyıya çıkıp yeniden dener. Sınama: ikinci iskeleden iki halkalı zincirle
+ *     (4 karo ara, 2 karo yukarı) altı karo yüksek kuş gözlem kayalığına; dibi yine göl. Kıyıda bir düşman, dikenli arık.
  *  3. İnsuyu Mağarası: tavanın altına girilir; damlataş basamağından iki karo yukarı sekiye çıkılır. Sekinin yüzünde karanlık
  *     ağız (%): içindeki cepte pul (yerden yürüyerek girilir). Üçüncü hatıra sekinin üstünde, tavandaki damlataş nişinin altında.
  *     Sekiden inince dikenli arık, sonra yeraltı gölü (6 karo, yüzülür: Salda'dan önce yüzmeyi öğretir). Mağarada uçan bir düşman.
@@ -41,30 +43,30 @@ export const road: CityRoad = {
       '################################################################',
     ],
     [
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                                                                      ',
-      '                           C                                          ',
-      '                                                                      ',
-      '                                                                      ',
-      '  F  ?  n   k    =====   =====   =====  k      k      e               ',
-      '################WWWWWWWWWWWWWWWWWWWWWWWWW###################^^########',
-      '################WWWWWWWWWWWWWWWWWWWWWWWWW#############################',
-      '######################################################################',
-      '######################################################################',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                                                                           ',
+      '                            C                 ######                       ',
+      '                                           9  ######                       ',
+      '                          ######              ######                       ',
+      '                       9  ######        9     ######                       ',
+      '                          ######              ######                       ',
+      '                          ######              ######                       ',
+      '  F  ?  n   k   =====     ###### =====        ######  k     e              ',
+      '################WWWWWWWWWW######WWWWWWWWWWWWWW####################^^#######',
+      '################WWWWWWWWWW######WWWWWWWWWWWWWW#############################',
+      '###########################################################################',
+      '###########################################################################',
     ],
     [
       '              #################################################     ',

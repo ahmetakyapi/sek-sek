@@ -287,6 +287,20 @@ describe('yeni görevler (4 Aralık 2026)', () => {
     const seenW = new Set(DAYS.filter((x) => x >= '2026-12-07').flatMap((x) => weeklyTasks(x).map((t) => t.id)))
     for (const id of ['kumtek', 'kum', 'defter2']) expect(seenW.has(id)).toBe(true)
   })
+
+  it('güç kuralı görevleri: yalnız Kanatlı, Hızlı Koşu, Süzülüş ile biten kurallı koşu sayılır; bugünün seçimi kaymaz', () => {
+    const d = DAILY_TASKS.find((t) => t.id === 'guc')!
+    const w = WEEKLY_TASKS.find((t) => t.id === 'guc')!
+    expect(d.count(run({ kind: 'kural', rule: 'kanatli' }))).toBe(1)
+    expect(d.count(run({ kind: 'gunluk', rule: 'suzulus' }))).toBe(1)
+    expect(w.count(run({ kind: 'etkinlik', rule: 'hizlikosu' }))).toBe(1)
+    expect(d.count(run({ kind: 'kural', rule: 'kaygan' }))).toBe(0)
+    expect(d.count(run({ kind: 'sehir', rule: 'kanatli' }))).toBe(0)
+    expect(d.count(run({ kind: 'kural' }))).toBe(0)
+    // 4 Aralık 2026'nın (bugün) görevleri eski havuzdan, sabit
+    expect(dailyTasks('2026-12-04').map((t) => t.id)).toEqual(['mucadele', 'meydan', 'dashsiz'])
+    expect(weeklyTasks('2026-12-04').map((t) => t.id)).toEqual(['meydan', 'etkinlik', 'bas', 'altin'])
+  })
 })
 
 describe('Yolcu Takvimi', () => {
@@ -380,6 +394,16 @@ describe('Haftanın Etkinliği', () => {
       expect(eventOfWeek(ev.week)).toEqual(ev)
     }
     expect(eventOfWeek('2026-H77')).toBeNull()
+  })
+  it('güç kuralları etkinliğe 7 Aralık 2026 haftasından girer: geçmiş haftaların kuralı aynı kalır', () => {
+    // bilinen geçmiş haftalar (havuz büyümeden önceki seçim)
+    expect(eventFor('2026-11-23').rule).toBe('firtina')
+    expect(eventFor('2026-11-30').rule).toBe('agir')
+    const old = EVENT_RULES.slice(0, 17)
+    for (let m = '2026-01-05'; m < '2026-12-07'; m = shiftDay(m, 7)) expect(old).toContain(eventFor(m).rule)
+    const later = new Set<string>()
+    for (let m = '2026-12-07'; m < '2027-12-06'; m = shiftDay(m, 7)) later.add(eventFor(m).rule)
+    for (const r of ['kanatli', 'hizlikosu', 'suzulus']) expect(later.has(r)).toBe(true)
   })
 })
 

@@ -14,7 +14,7 @@ import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player } from './sim'
-import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent } from './types'
 
 interface Particle {
@@ -1197,7 +1197,7 @@ export class Renderer {
     this.drawHeroes(hdX, hdY)
     if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
     if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
-    if (w.hasFeather) this.drawFlyAura(w, hdX, hdY)
+    if (w.hasFeather || w.level.glide) this.drawFlyAura(w, hdX, hdY)
     if (this.dashMeter) this.drawDashMeter(w, hdX, hdY)
     this.drawBreath(w, hdX, hdY)
     this.drawSwimHD(w, hdX, hdY)
@@ -6229,11 +6229,24 @@ export class Renderer {
     }
   }
 
-  /** uçuş tüyü: oyuncunun çevresinde açık mavi halka; bitmesine FLIGHT.warn kala yanıp söner (kalan süreden, saatten) */
+  /** uçuş tüyü: oyuncunun çevresinde açık mavi halka; bitmesine FLIGHT.warn kala yanıp söner (kalan süreden, saatten); Süzülüş'te kalan güç yayı */
   private drawFlyAura(w: World, cx: number, cy: number) {
     const c = this.ctx
     for (const p of [w.player, w.partner]) {
-      if (!p || p.dead || p.fly <= 0) continue
+      if (!p || p.dead) continue
+      // Süzülüş kuralı: havada güç harcandıkça yalnız kalan gücün yayı (açık yeşil, yerde dolunca kaybolur)
+      if (p.fly <= 0 && w.level.glide && !p.grounded && p.glide < GLIDE.time) {
+        const r = 13 * this.scale
+        c.save()
+        c.globalAlpha = 0.75
+        c.beginPath()
+        c.ellipse((p.x + p.w / 2 - cx) * this.scale, (p.y + p.h / 2 - 5 - cy) * this.scale, r * 0.8, r, 0, -Math.PI / 2, -Math.PI / 2 + (p.glide / GLIDE.time) * Math.PI * 2)
+        c.strokeStyle = '#bff0c8'
+        c.lineWidth = Math.max(1.5, this.scale)
+        c.stroke()
+        c.restore()
+      }
+      if (p.fly <= 0) continue
       const warn = p.fly < FLIGHT.warn
       if (warn && Math.floor(p.fly * 10) % 2 === 0) continue
       const x = (p.x + p.w / 2 - cx) * this.scale
@@ -7114,9 +7127,10 @@ export class Renderer {
         pose = airPoseInto(a.out, p.vy, this.t)
         // sıcak havada süzülme: kollar kanat gibi açılır, yavaşça çırpar (1 Aralık 2026, kullanıcı: uçma animasyonu güzel olsun)
         // uçuş tüyüyle de: yükselirken kanat çırpışı hızlanır, süzülürken yavaşlar
-        if (p.lift || p.fly > 0) {
+        // Süzülüş kuralında da: güç harcanırken aynı kanat pozu (yükselirken hızlı, süzülürken yavaş çırpış)
+        if (p.lift || p.fly > 0 || p.gliding) {
           lerpPoseInto(pose, pose, POSES.soar, 0.85)
-          const flap = Math.sin(this.t * (p.fly > 0 && p.vy < 0 ? 7 : 3.2)) * 8
+          const flap = Math.sin(this.t * ((p.fly > 0 || p.gliding) && p.vy < 0 ? 7 : 3.2)) * 8
           pose.arms[0][0] -= flap
           pose.arms[0][1] -= flap * 1.3
           pose.arms[1][0] += flap
@@ -7303,12 +7317,15 @@ export class Renderer {
       this.streakAt = null
     }
     // nitro alev izi: koştukça ayakların arkasından turuncu kıvılcım (mesafeye göre, kare hızından bağımsız)
-    if (p.nitro > 0 && !p.dead && Math.abs(p.vx) > 20) {
+    // Hızlı Koşu kuralında aynı iz seyrek ve serin: yalnız hızın normal koşuyu geçtiği anlarda, açık esinti çizgileri
+    const fast = p.nitro <= 0 && !!w.level.fastRun && Math.abs(p.vx) > PHYS.run + 4
+    if ((p.nitro > 0 || fast) && !p.dead && Math.abs(p.vx) > 20) {
       const at = this.nitroAt
-      if (!at || Math.hypot(p.x - at[0], p.y - at[1]) >= 5) {
+      if (!at || Math.hypot(p.x - at[0], p.y - at[1]) >= (fast ? 9 : 5)) {
         const n = (this.streakN = (this.streakN + 1) % 6)
         const back = -Math.sign(p.vx)
-        this.particles.push({ x: p.x + p.w / 2 + back * 5, y: p.y + p.h - 4 - (n % 3) * 3, vx: back * 40, vy: -18 - (n % 2) * 14, life: 0.3, max: 0.3, color: n % 3 === 0 ? '#ffe27a' : '#ff9a3c', size: n % 2 ? 1 : 2, grav: -40 })
+        if (fast) this.particles.push({ x: p.x + p.w / 2 + back * 6, y: p.y + p.h - 5 - (n % 3) * 4, vx: back * 55, vy: -4, life: 0.24, max: 0.24, color: n % 2 ? 'rgba(235,248,255,0.8)' : 'rgba(170,225,255,0.75)', size: 1, grav: 0 })
+        else this.particles.push({ x: p.x + p.w / 2 + back * 5, y: p.y + p.h - 4 - (n % 3) * 3, vx: back * 40, vy: -18 - (n % 2) * 14, life: 0.3, max: 0.3, color: n % 3 === 0 ? '#ffe27a' : '#ff9a3c', size: n % 2 ? 1 : 2, grav: -40 })
         this.nitroAt = [p.x, p.y]
       }
     } else this.nitroAt = null

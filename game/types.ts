@@ -70,6 +70,12 @@ export interface LevelDef {
   heavy?: boolean
   /** Kısa Dash (zor mod): dash süresi kısalır (SHORT_DASH.time) */
   shortDash?: boolean
+  /** Kanatlı (yetenek kuralı): kanat halkasının havada zıplaması her havada bir kez açık (Player.airJump) */
+  wingAlways?: boolean
+  /** Hızlı Koşu (yetenek kuralı): oyuncunun koşu hızı FAST_RUN.speed katı; dünya normal hızda */
+  fastRun?: boolean
+  /** Süzülüş (yetenek kuralı): havada zıplama basılıyken kısa yükseliş ve yavaş süzülüş (GLIDE; yerde dolar) */
+  glide?: boolean
   /** Af Yok (zor mod): kenardan sonra zıplama payı (coyote) yok, zıplama tamponu çok kısa (NO_MERCY) */
   noMercy?: boolean
   /** Fırtına (zor mod): rüzgâr (wind) birkaç saniyede bir yön değiştirir: önce arkadan, sonra karşıdan eser */
