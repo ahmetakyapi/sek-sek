@@ -3319,6 +3319,150 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       '#a05a0c',
     )
   },
+  // Burdur Ceviz Ezmesi: koyu kahve kalıp, ucundan bir dilim kesilip öne yatırılmış; kesik yüzlerde açık ceviz parçaları,
+  // tepesinde yarım ceviz
+  burdur: (c) => {
+    // kalıp: üst yüz ışıkta, ön yüz gölgede, kesik uç ceviz benekli
+    poly(c, [-6.4, -1.4, -4, -3.8, 3.2, -3.8, 0.8, -1.4], '#94583a', '#5a2e1a')
+    poly(c, [-6.4, -1.4, 0.8, -1.4, 0.8, 3.6, -6.4, 3.6], '#6a3820', '#3e1e10')
+    poly(c, [0.8, -1.4, 3.2, -3.8, 3.2, 1.2, 0.8, 3.6], '#7e4628', '#3e1e10')
+    if (!halo) {
+      line(c, [-5.8, -1.7, -3.8, -3.4, 2.6, -3.4], 0.4, 'rgba(255,214,170,0.7)', false)
+      dab(c, -3, 1.2, 2.6, 1, 'rgba(150,90,60,0.35)')
+      for (const [x, y] of [[1.5, -1.6], [2.4, -0.4], [1.4, 1], [2.5, 0.9], [1.8, 2.4]] as const) dab(c, x, y, 0.42, 0.32, '#dcb47e', 0.5)
+    }
+    // öne yatmış dilim: kesik yüzü bize dönük
+    c.save()
+    c.translate(4.4, 1.8)
+    c.rotate(0.28)
+    poly(c, [-1.6, -2.6, 1.6, -3.4, 1.6, 2.2, -1.6, 3], '#7e4628', '#3e1e10')
+    poly(c, [1.6, -3.4, 2.4, -3, 2.4, 2.6, 1.6, 2.2], '#5a2e1a')
+    if (!halo) for (const [x, y, r] of [[-0.6, -1.6, 0.5], [0.7, -0.6, 0.45], [-0.5, 0.7, 0.5], [0.8, 1.6, 0.4]] as const) {
+      dab(c, x, y, r, r * 0.75, '#dcb47e', 0.6)
+      dab(c, x - r * 0.3, y - r * 0.25, r * 0.3, r * 0.2, 'rgba(255,240,210,0.8)')
+    }
+    c.restore()
+    // tepede yarım ceviz
+    shape(
+      c,
+      () => {
+        c.moveTo(-4.2, -3.2)
+        c.quadraticCurveTo(-4.6, -5.6, -2.8, -5.4)
+        c.quadraticCurveTo(-2.2, -6.2, -1.4, -5.4)
+        c.quadraticCurveTo(0.2, -5.6, -0.2, -3.2)
+        c.quadraticCurveTo(-2.2, -2.4, -4.2, -3.2)
+        c.closePath()
+      },
+      '#c8945a',
+      '#86582c',
+    )
+    if (!halo) {
+      line(c, [-2.2, -5.4, -2.2, -3], 0.3, '#86582c', false)
+      dab(c, -3.2, -4.6, 0.5, 0.3, 'rgba(255,236,200,0.8)')
+    }
+  },
+  // Taşpınar Halısı: ikiye katlanmış küçük halı; kırmızı zemin, lacivert kenar suyu, ortada lacivert-altın göbek, iki ucunda
+  // krem püskül, katlanan kat altta görünür
+  aksaray: (c) => {
+    // alttaki kat
+    shape(c, () => c.roundRect(-5.6, -1.6, 11.2, 6, 0.6), '#8a2420', '#54140f')
+    if (!halo) for (let x = -5; x < 5.4; x += 1.4) line(c, [x, 4.4, x, 5.8], 0.4, '#f0e2c4', false)
+    // üst kat
+    shape(c, () => c.roundRect(-5.6, -4.6, 11.2, 7.4, 0.6), '#c4362e', '#7a1c18')
+    if (!halo) {
+      c.strokeStyle = '#2c3c74'
+      c.lineWidth = 0.9
+      c.strokeRect(-4.6, -3.6, 9.2, 5.4)
+      c.strokeStyle = '#e8b84a'
+      c.lineWidth = 0.3
+      c.strokeRect(-3.8, -2.8, 7.6, 3.8)
+      // göbek: lacivert baklava, altın ve kırmızı iç
+      c.beginPath()
+      c.moveTo(0, -2.6)
+      c.lineTo(2.3, -0.9)
+      c.lineTo(0, 0.8)
+      c.lineTo(-2.3, -0.9)
+      c.closePath()
+      c.fillStyle = '#2c3c74'
+      c.fill()
+      c.beginPath()
+      c.moveTo(0, -1.7)
+      c.lineTo(1.1, -0.9)
+      c.lineTo(0, -0.1)
+      c.lineTo(-1.1, -0.9)
+      c.closePath()
+      c.fillStyle = '#e8b84a'
+      c.fill()
+      dab(c, 0, -0.9, 0.35, 0.35, '#c4362e')
+      // köşe yıldızcıkları
+      for (const [x, y] of [[-3, -2], [3, -2], [-3, 0.2], [3, 0.2]] as const) dab(c, x, y, 0.4, 0.4, '#f0e2c4')
+      line(c, [-5, -4.2, 5, -4.2], 0.4, 'rgba(255,210,190,0.6)', false)
+    }
+    // iki uçta püskül
+    for (const k of [-1, 1])
+      for (let i = 0; i < 4; i++) line(c, [k * 5.6, -3.6 + i * 1.8, k * 6.9, -3.4 + i * 1.8], 0.45, '#f0e2c4')
+  },
+  // Hakkari Kilimi: rulo yapılmış canlı renkli kilim; kırmızı, sarı, yeşil, lacivert şeritlerde baklava ve zikzak, ucunda sarmal,
+  // ortasından yün iple bağlı, öbür ucunda saçak
+  hakkari: (c) => {
+    c.save()
+    c.rotate(-0.12)
+    shape(c, () => c.roundRect(-6, -3, 9.6, 6, 1), '#d8322a', '#82180f')
+    if (!halo) {
+      c.save()
+      c.beginPath()
+      c.roundRect(-6, -3, 9.6, 6, 1)
+      c.clip()
+      const bands = ['#d8322a', '#f2b632', '#2e6a9a', '#3c9a4a', '#f2b632', '#d8322a', '#1e2a4a']
+      bands.forEach((col, i) => {
+        c.fillStyle = col
+        c.fillRect(-6 + i * 1.4, -3, 1.4, 6)
+      })
+      // baklava ve zikzak: açık ve koyu motifler
+      for (const [x, col] of [[-4.6, '#f6ead2'], [-1.8, '#f6ead2'], [1, '#1e2a4a']] as const) {
+        c.beginPath()
+        c.moveTo(x + 0.7, -1.6)
+        c.lineTo(x + 1.4, 0)
+        c.lineTo(x + 0.7, 1.6)
+        c.lineTo(x, 0)
+        c.closePath()
+        c.fillStyle = col
+        c.fill()
+      }
+      c.strokeStyle = '#f6ead2'
+      c.lineWidth = 0.3
+      c.beginPath()
+      for (let i = 0; i < 7; i++) c.lineTo(-6 + i * 1.6, i % 2 ? -2.4 : -2)
+      c.moveTo(-6, 2.2)
+      for (let i = 0; i < 7; i++) c.lineTo(-6 + i * 1.6, i % 2 ? 2 : 2.4)
+      c.stroke()
+      // silindir hacmi: üstte ışık, altta gölge
+      c.fillStyle = 'rgba(255,240,220,0.3)'
+      c.fillRect(-6, -2.6, 9.6, 1)
+      c.fillStyle = 'rgba(40,10,30,0.28)'
+      c.fillRect(-6, 1.4, 9.6, 1.6)
+      c.restore()
+    }
+    // sağ uç: sarmal kesit
+    ell(c, 3.6, 0, 2.2, 3, '#e8463a', '#82180f')
+    if (!halo) {
+      c.beginPath()
+      for (let a = 0; a < Math.PI * 5; a += 0.3) {
+        const r = a / (Math.PI * 5)
+        const x = 3.6 + Math.cos(a) * r * 1.8
+        const y = Math.sin(a) * r * 2.6
+        if (a === 0) c.moveTo(x, y)
+        else c.lineTo(x, y)
+      }
+      c.strokeStyle = '#f2b632'
+      c.lineWidth = 0.4
+      c.stroke()
+    }
+    // yün ip ve sol uçta saçak
+    line(c, [-1.4, -3.1, -1.4, 3.1], 0.6, '#f6ead2')
+    for (let i = 0; i < 4; i++) line(c, [-6, -2.2 + i * 1.5, -7.2, -2.4 + i * 1.5], 0.4, '#f6ead2')
+    c.restore()
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

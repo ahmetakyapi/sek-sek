@@ -5616,6 +5616,633 @@ const PAINT: Record<CityKey, Painter> = {
     const sa = Math.sin(ha)
     aura(c, mood, t, hx - 3, hy - 4, hx + 5.3 * ca - 1.8 * sa, hy + 5.3 * sa + 1.8 * ca)
   },
+  // Sagalassos Taş Aslanı: antik çeşmenin kireçtaşı aslan heykeli; kıvırcık taş yele, ağzından damlayan çeşme suyu, sırtında
+  // ve yelesinde yosun, böğründe kılcal çatlak. Saldırıda yelesi önde ağır ağır toslar, işarette ön pençesiyle taşı eşeler,
+  // sekmeden önce çömelir, havada pençelerini toplar; yorulunca sfenks gibi yere çöker, başı pençelerinde, yelesi tepede
+  burdur: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const rush = b.move === 'charge' && b.state === 'attack' && !air
+    const crouch = b.move === 'hop' && b.state === 'warn'
+    const lie = out || mood === 'sleep'
+    const STONE = out ? '#d2c6ae' : '#dfcfae'
+    const STONE_SH = '#7e6c5c'
+    const STONE_D = '#c4b292'
+    const MANE = out ? '#b8966a' : '#c69a5e'
+    const MANE_L = out ? '#cbb08a' : '#d8b67e'
+    const MANE_SH = '#6a4a30'
+    const CURL = 'rgba(106,74,48,0.6)'
+    const CRACK = 'rgba(96,74,60,0.62)'
+    const MOSS = '#7a9648'
+    const MOSS_L = 'rgba(176,200,110,0.85)'
+    const WATER = '#9ad8ec'
+    // kalın taş bacak: kalça (x0, y0), üst ve alt açılar (dikeyden; artı öne)
+    const leg = (x0: number, y0: number, a1: number, a2: number, col: string) => {
+      const kx = x0 + Math.sin(a1) * 4.2
+      const ky = y0 + Math.cos(a1) * 4.2
+      const fx = kx + Math.sin(a2) * 4
+      const fy = ky + Math.cos(a2) * 4
+      stroke(c, [x0, y0, kx, ky, fx, fy], 3.1, col)
+      ell(c, fx + 0.7, fy - 0.6, 1.9, 1.2, col, STONE_SH)
+      fine(() => stroke(c, [fx + 1.2, fy - 1.3, fx + 1.4, fy - 0.2, fx + 2, fy - 1.2, fx + 2.1, fy - 0.3], 0.3, CRACK, false))
+    }
+    const p = t * 11
+    const walk = !air && !rush && !lie && !crouch ? Math.sin(t * 4.5) * 0.1 : 0
+    const paw = mood === 'warn' && !air && !crouch && b.move !== 'hop' ? Math.max(0, Math.sin(t * 13)) : 0
+    // [arka uzak, ön uzak, arka yakın, ön yakın]
+    let legsA: [number, number][]
+    if (air) legsA = [[-1.1, 0.5], [1.2, -1.1], [-0.9, 0.7], [1.4, -0.9]]
+    else if (lie) legsA = [[-0.6, 1.75], [1.35, 1.6], [-0.5, 1.8], [1.45, 1.62]]
+    else if (crouch) legsA = [[-0.7, 0.9], [0.7, -0.7], [-0.6, 0.95], [0.8, -0.6]]
+    else if (rush) legsA = [[Math.sin(p + 1) * 0.5, Math.sin(p + 0.4) * 0.4 - 0.15], [Math.sin(p + 2.4) * 0.55, Math.sin(p + 1.8) * 0.5 - 0.25], [Math.sin(p) * 0.5, Math.sin(p - 0.6) * 0.4 - 0.15], [Math.sin(p + 3.4) * 0.55, Math.sin(p + 2.8) * 0.5 - 0.25]]
+    else legsA = [[-0.08 - walk, 0], [0.06 + walk, 0], [0.05 + walk, 0], [-0.05 - walk + paw * 0.8, -paw * 1.1]]
+    const drop = lie ? 5.4 : crouch ? 2.2 : 0
+    const breath = out ? Math.sin(t * 9) * 0.45 : 0
+    const hipY = -9.4 + drop
+    // temas gölgesi
+    if (!air) dab(c, 0.5, 0, 12, 1.3, 'rgba(40,24,30,0.22)')
+    // kuyruk: kıvrık, ucunda taş püskül
+    const wag = Math.sin(t * (mad(mood) ? 9 : 2.4)) * 1.2
+    const tl = lie ? 3.4 : 0
+    stroke(c, [-10, -13.4 + drop, -13, -14.6 + drop + tl * 0.6, -14.2, -18 + drop + wag + tl, -12.8, -20.2 + drop + wag + tl], 1.1, STONE_D)
+    fine(() => poly(c, [-13.6, -19.6 + drop + wag + tl, -12.4, -22.6 + drop + wag * 1.2 + tl, -11.6, -19.8 + drop + wag + tl, -12.6, -19 + drop + wag + tl], MANE, MANE_SH))
+    // uzak bacaklar
+    leg(-6.4, hipY, legsA[0][0], legsA[0][1], STONE_D)
+    leg(4, hipY + 0.4, legsA[1][0], legsA[1][1], STONE_D)
+    // gövde: kalın, yuvarlak taş
+    const by = -12.6 + drop
+    blob(c, () => c.ellipse(-2, by, 9.2, 5 + breath, 0, 0, Math.PI * 2), STONE, shade(STONE_SH))
+    c.save()
+    c.beginPath()
+    c.ellipse(-2, by, 9.2, 5 + breath, 0, 0, Math.PI * 2)
+    c.clip()
+    // karın gölgesi, taş benekleri, kılcal çatlak, sırtta yosun
+    dab(c, -1.4, by + 4.6, 9, 2.2, 'rgba(110,88,72,0.24)')
+    for (const [x, y, r] of [[-7, -1.6, 0.5], [-4, 1.4, 0.4], [-0.6, -2.6, 0.45], [2.4, 0.6, 0.5], [-5.4, 3, 0.35]] as const) dab(c, x, by + y, r, r * 0.8, 'rgba(120,100,80,0.35)')
+    stroke(c, [-3.8, by - 3.8, -3, by - 1.8, -3.9, by - 0.4, -2.8, by + 1.6], 0.35, CRACK, false)
+    stroke(c, [-3, by - 1.8, -1.8, by - 1.2], 0.3, CRACK, false)
+    dab(c, -6.2, by - 4.3, 3.2, 1.3, MOSS)
+    dab(c, -6.8, by - 4.7, 1.8, 0.6, MOSS_L)
+    dab(c, -2.4, by - 4.9, 1.4, 0.7, MOSS)
+    c.restore()
+    // kenar ışığı
+    c.save()
+    c.strokeStyle = 'rgba(255,246,224,0.85)'
+    c.lineWidth = 0.55
+    c.lineCap = 'round'
+    c.beginPath()
+    c.ellipse(-2, by, 8.6, 4.4 + breath, 0, Math.PI * 1.04, Math.PI * 1.45)
+    c.stroke()
+    c.restore()
+    // yakın bacaklar
+    leg(-4.8, hipY + 0.2, legsA[2][0], legsA[2][1], STONE)
+    leg(5.6, hipY + 0.6, legsA[3][0], legsA[3][1], STONE)
+    // baş konumu: yatınca pençelerinin üstünde, toslarken önde ve alçakta
+    const hx = lie ? 9.6 : rush ? 9.8 : crouch ? 8.8 : 8.4
+    const hy = lie ? -8.2 : (rush ? -15 : -17.4) + drop
+    // yele: sivri uçlu, geriye kıvrılan taş tutamlar (dışta koyu aşı boyası, içte açık halka); alt yanında yosun
+    const mw = rush ? Math.sin(t * 22) * 0.25 : 0
+    const mx0 = hx - 1.2
+    const my0 = hy + 0.4
+    const tufts = (R: number, r0: number, n: number, sw: number, col: string, sh: string) =>
+      blob(
+        c,
+        () => {
+          for (let i = 0; i < n; i++) {
+            const a0 = (i / n) * Math.PI * 2
+            const a1 = ((i + 0.5) / n) * Math.PI * 2 + sw
+            const a2 = ((i + 1) / n) * Math.PI * 2
+            const rr = R * (1 + (i % 3 === 1 ? 0.08 : 0) + mw * 0.1)
+            if (i === 0) c.moveTo(mx0 + Math.cos(a0) * r0, my0 + Math.sin(a0) * r0)
+            c.quadraticCurveTo(mx0 + Math.cos(a0 + 0.05) * rr * 0.92, my0 + Math.sin(a0 + 0.05) * rr * 0.92, mx0 + Math.cos(a1) * rr, my0 + Math.sin(a1) * rr)
+            c.quadraticCurveTo(mx0 + Math.cos(a2 - 0.15) * r0 * 1.08, my0 + Math.sin(a2 - 0.15) * r0 * 1.08, mx0 + Math.cos(a2) * r0, my0 + Math.sin(a2) * r0)
+          }
+        },
+        col,
+        shade(sh),
+      )
+    tufts(7.8, 5.2, 11, 0.32, MANE, MANE_SH)
+    tufts(6.2, 4.4, 9, 0.4, MANE_L, MANE_SH)
+    c.save()
+    c.strokeStyle = CURL
+    c.lineWidth = 0.4
+    c.lineCap = 'round'
+    c.beginPath()
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2 + 0.1
+      c.moveTo(mx0 + Math.cos(a) * 5.4, my0 + Math.sin(a) * 5.4)
+      c.quadraticCurveTo(mx0 + Math.cos(a + 0.2) * 6.6, my0 + Math.sin(a + 0.2) * 6.6, mx0 + Math.cos(a + 0.36) * 7.1, my0 + Math.sin(a + 0.36) * 7.1)
+    }
+    c.stroke()
+    c.strokeStyle = 'rgba(255,240,206,0.75)'
+    c.lineWidth = 0.5
+    c.beginPath()
+    c.ellipse(mx0, my0, 6.4, 6.4, 0, Math.PI * 1.1, Math.PI * 1.45)
+    c.stroke()
+    c.restore()
+    dab(c, hx - 6.4, hy + 4.6, 2, 1.1, MOSS)
+    dab(c, hx - 6.8, hy + 4.2, 1, 0.5, MOSS_L)
+    // yüz: kulaklar, geniş alın, açık renk burun-ağız topağı, geniş burun
+    for (const [x, y] of [[hx - 2.2, hy - 3.9], [hx + 3.2, hy - 4.1]] as const) {
+      ell(c, x, y, 1.4, 1.3, STONE, STONE_SH)
+      dab(c, x + 0.1, y + 0.2, 0.7, 0.6, 'rgba(150,120,100,0.5)')
+    }
+    ell(c, hx + 1.1, hy + 0.3, 4.7, 4.4, STONE, STONE_SH)
+    stroke(c, [hx - 2.8, hy - 1, hx - 2, hy + 0.6, hx - 2.6, hy + 1.8], 0.3, CRACK, false)
+    dab(c, hx - 0.8, hy - 3, 2, 0.6, 'rgba(255,248,230,0.7)')
+    ell(c, hx + 2.6, hy + 2.2, 2.9, 1.9, '#efe4cc', STONE_SH)
+    for (const [x, y] of [[1.4, 2], [1.1, 2.7], [3.8, 2], [4.1, 2.7]] as const) dab(c, hx + x, hy + y, 0.22, 0.22, 'rgba(120,96,80,0.7)')
+    blob(c, () => {
+      c.moveTo(hx + 1.3, hy + 0.5)
+      c.quadraticCurveTo(hx + 2.6, hy + 0.1, hx + 3.9, hy + 0.5)
+      c.quadraticCurveTo(hx + 3.4, hy + 1.6, hx + 2.6, hy + 1.8)
+      c.quadraticCurveTo(hx + 1.8, hy + 1.6, hx + 1.3, hy + 0.5)
+    }, '#9a7a64', shade('#5e4636'))
+    // sarmal göz küçük kalınca kararır: yorgunken göz büyür
+    const er = mood === 'dizzy' ? 1.95 : 1.5
+    eye(c, hx - 0.2, hy - 1.3, er, mood, t)
+    eye(c, hx + 3.8, hy - 1.4, er - 0.1, mood, t)
+    mouth(c, hx + 2.6, hy + 3.2, 1.05, mood, t)
+    // çeşme suyu: sakinken ağız kenarından damlar, kükrerken öne sıçrar, yorgunken ince ince süzülür
+    const mx = hx + 3.9
+    const my = hy + 3.5
+    if (mad(mood)) {
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 2.2 + i / 3)
+        c.save()
+        c.globalAlpha *= 1 - k
+        fine(() => ell(c, mx + 1 + k * 7, my - 1 + k * (k * 7 - 3), 0.7, 0.55, WATER))
+        c.restore()
+      }
+    } else if (mood !== 'sleep') {
+      const k = frac(t * (out ? 1.8 : 0.9))
+      c.save()
+      c.globalAlpha *= 1 - k * k
+      fine(() => blob(c, () => {
+        c.moveTo(mx, my + k * k * 7 - 0.9)
+        c.quadraticCurveTo(mx + 0.8, my + k * k * 7 + 0.4, mx, my + k * k * 7 + 0.7)
+        c.quadraticCurveTo(mx - 0.8, my + k * k * 7 + 0.4, mx, my + k * k * 7 - 0.9)
+      }, WATER))
+      c.restore()
+      if (out) stroke(c, [mx, my, mx + 0.3, my + 2.2], 0.4, 'rgba(154,216,236,0.8)', false)
+    }
+    // eşelerken pençenin altından sıçrayan taş kırıntısı
+    if (paw > 0.3)
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 3 + i / 3)
+        dab(c, 9 - k * 5 - i, -1 - Math.sin(k * Math.PI) * 3, 0.5, 0.5, '#b8a888')
+      }
+    aura(c, mood, t, hx - 4, hy - 5, hx + 5, hy + 0.6)
+  },
+  // Kervan Devesi: tek hörgüçlü kum rengi kervan devesi; sırtında kırmızı-lacivert desenli püsküllü halı, yanında çizgili
+  // heybe, boynunun altında sallanan pirinç çan, sarkık dudak ve uzun kirpik. Saldırıda boynunu öne uzatıp dörtnala toslar,
+  // atışta başını kaldırır ve tepesinde tuz kesesi titrer, sekmeden önce çömelir; yorulunca dizlerini kırıp çöker, hörgücü tepede
+  aksaray: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const rush = b.move === 'charge' && b.state === 'attack' && !air
+    const toss = b.move === 'throw' && b.state === 'warn'
+    const crouch = b.move === 'hop' && b.state === 'warn'
+    const kneel = out || mood === 'sleep'
+    const COAT = out ? '#caa06e' : '#d6a868'
+    const COAT_SH = '#7a5234'
+    const COAT_D = '#b88a52'
+    const BELLY = '#ecd4a6'
+    const PAD = '#8a6446'
+    const RUG = '#b8322c'
+    const RUG_SH = '#6e1a1a'
+    const NAVY = '#2c3c74'
+    const GOLD = '#e8b84a'
+    const BAG = '#d86a2a'
+    const SALT = '#f4eee2'
+    // uzun bacak: kalça (x0, y0), üst ve alt açılar (dikeyden; artı öne); dizde boğum, ayakta geniş taban
+    const leg = (x0: number, y0: number, a1: number, a2: number, col: string) => {
+      const kx = x0 + Math.sin(a1) * 6.2
+      const ky = y0 + Math.cos(a1) * 6.2
+      const fx = kx + Math.sin(a2) * 6
+      const fy = ky + Math.cos(a2) * 6
+      stroke(c, [x0, y0, kx, ky, fx, fy], 2.1, col)
+      fine(() => ell(c, kx, ky, 1.05, 0.95, col, COAT_SH))
+      fine(() => ell(c, fx + 0.5, fy - 0.4, 1.7, 0.8, PAD, '#4a3424', a2 * 0.5))
+    }
+    const p = t * 12
+    const walk = !air && !rush && !kneel && !crouch && !toss ? Math.sin(t * 4) * 0.12 : 0
+    // [arka uzak, ön uzak, arka yakın, ön yakın]
+    let legsA: [number, number][]
+    if (air) legsA = [[-0.9, 0.6], [1.1, -1], [-0.7, 0.8], [1.3, -0.8]]
+    else if (kneel) legsA = [[-0.6, 1.75], [0.9, -1.6], [-0.5, 1.8], [1, -1.62]]
+    else if (crouch) legsA = [[-0.55, 0.75], [0.55, -0.55], [-0.45, 0.8], [0.6, -0.5]]
+    else if (rush) legsA = [[Math.sin(p + 1) * 0.55, Math.sin(p + 0.4) * 0.45 - 0.15], [Math.sin(p + 2.4) * 0.6, Math.sin(p + 1.8) * 0.55 - 0.25], [Math.sin(p) * 0.55, Math.sin(p - 0.6) * 0.45 - 0.15], [Math.sin(p + 3.4) * 0.6, Math.sin(p + 2.8) * 0.55 - 0.25]]
+    else legsA = [[-0.06 - walk, 0], [0.06 + walk, 0], [0.04 + walk, 0], [-0.04 - walk, 0]]
+    const drop = kneel ? 7.6 : crouch ? 2.4 : 0
+    const breath = out ? Math.sin(t * 9) * 0.5 : 0
+    const hipY = -12.8 + drop
+    if (!air) dab(c, 0, 0, 13, 1.3, 'rgba(40,24,30,0.22)')
+    // kuyruk: ince, ucu püsküllü, sarkık
+    const wag = Math.sin(t * (mad(mood) ? 8 : 2)) * 0.8
+    stroke(c, [-11, -17.4 + drop, -12.4 + wag * 0.3, -14 + drop, -12 + wag, -11.4 + drop], 0.8, COAT_D)
+    fine(() => ell(c, -12 + wag, -10.8 + drop, 0.8, 1.3, '#6a4a30'))
+    // uzak bacaklar
+    leg(-7, hipY, legsA[0][0], legsA[0][1], COAT_D)
+    leg(4.4, hipY, legsA[1][0], legsA[1][1], COAT_D)
+    // baş ve boyun: toslarken öne uzanır, atışta kalkar, yorgunken yere iner
+    const hx = kneel ? 13.4 : rush ? 14 : toss ? 10.6 : 12
+    const hy = kneel ? (out ? -9 : -8) : rush ? -19 + drop : toss ? -26.4 : -24.4 + drop
+    const ha = kneel ? 0.35 : rush ? 0.15 : toss ? -0.35 : 0.05
+    blob(
+      c,
+      () => {
+        c.moveTo(2.4, -20.6 + drop)
+        c.bezierCurveTo(7.4, -20 + drop, hx - 4.4, hy + 5, hx - 2.9, hy - 1.8)
+        c.lineTo(hx + 0.9, hy + 1.8)
+        c.bezierCurveTo(hx - 0.6, hy + 6.4, 10, -11.6 + drop, 5.8, -12 + drop)
+        c.closePath()
+      },
+      COAT,
+      shade(COAT_SH),
+    )
+    stroke(c, [4.6, -19.2 + drop, (4.6 + hx) / 2 + 1, (-19 + drop + hy) / 2 + 2.2, hx - 2.4, hy - 0.4], 0.45, 'rgba(255,240,210,0.6)', false)
+    // gövde
+    const by = -16.6 + drop
+    blob(c, () => c.ellipse(-2.4, by, 9.4, 4.8 + breath, 0, 0, Math.PI * 2), COAT, shade(COAT_SH))
+    c.save()
+    c.beginPath()
+    c.ellipse(-2.4, by, 9.4, 4.8 + breath, 0, 0, Math.PI * 2)
+    c.clip()
+    dab(c, -2, by + 4.6, 9, 2.4, BELLY)
+    c.restore()
+    // hörgüç: basılacak yer, tepesi ışıkta
+    blob(
+      c,
+      () => {
+        c.moveTo(-8.6, by - 2.4)
+        c.bezierCurveTo(-7.4, by - 10.6, 0.4, by - 11, 2.6, by - 2.6)
+        c.closePath()
+      },
+      COAT,
+      shade(COAT_SH),
+    )
+    stroke(c, [-6.8, by - 6.4, -4.6, by - 8.4, -2, by - 8.6], 0.55, 'rgba(255,244,218,0.85)', false)
+    // halı: hörgücün iki yanından böğre iner; lacivert kenar, altın baklava, kenarında püskül
+    const rugT = by - 2.6
+    const rugB = by + 3.4
+    blob(
+      c,
+      () => {
+        c.moveTo(-9.6, rugT + 0.4)
+        c.quadraticCurveTo(-3, rugT - 1.6, 3.6, rugT + 0.4)
+        c.lineTo(3.4, rugB)
+        c.lineTo(-9.2, rugB)
+        c.closePath()
+      },
+      RUG,
+      shade(RUG_SH),
+    )
+    c.save()
+    c.beginPath()
+    c.moveTo(-9.6, rugT + 0.4)
+    c.quadraticCurveTo(-3, rugT - 1.6, 3.6, rugT + 0.4)
+    c.lineTo(3.4, rugB)
+    c.lineTo(-9.2, rugB)
+    c.closePath()
+    c.clip()
+    c.fillStyle = NAVY
+    c.fillRect(-10, rugB - 1.5, 14, 1.5)
+    c.fillRect(-10, rugT - 2, 1.6, 8)
+    c.fillRect(2.2, rugT - 2, 1.6, 8)
+    for (const x of [-5.6, -2.8, 0]) {
+      c.beginPath()
+      c.moveTo(x, rugT + 0.6)
+      c.lineTo(x + 1.1, rugT + 2)
+      c.lineTo(x, rugT + 3.4)
+      c.lineTo(x - 1.1, rugT + 2)
+      c.closePath()
+      c.fillStyle = GOLD
+      c.fill()
+      dab(c, x, rugT + 2, 0.35, 0.35, NAVY)
+    }
+    for (let x = -9.4; x < 3.4; x += 1.2) dab(c, x + 0.6, rugB - 0.75, 0.3, 0.3, GOLD)
+    c.restore()
+    for (let i = 0; i < 7; i++) {
+      const x = -8.6 + i * 1.9
+      const sw = Math.sin(t * (rush ? 18 : 3) + i) * (rush ? 0.6 : 0.2)
+      stroke(c, [x, rugB, x - sw, rugB + 1.5], 0.45, i % 2 ? GOLD : '#e85a3a', false)
+    }
+    // heybe: çizgili dokuma torba, kapağı düğmeli
+    const hb = by + 0.8
+    const hl = -1.6
+    fine(() => blob(c, () => c.roundRect(hl, hb, 5.4, 5.2, 1.3), BAG, shade('#8a3a14')))
+    c.save()
+    c.beginPath()
+    c.roundRect(hl, hb, 5.4, 5.2, 1.3)
+    c.clip()
+    c.fillStyle = NAVY
+    c.fillRect(hl, hb + 2.8, 5.4, 0.7)
+    c.fillStyle = GOLD
+    c.fillRect(hl, hb + 3.9, 5.4, 0.45)
+    c.restore()
+    fine(() => poly(c, [hl - 0.2, hb - 0.2, hl + 5.6, hb - 0.2, hl + 5, hb + 2, hl + 0.4, hb + 2], '#c4502a', '#7a2a12'))
+    dab(c, hl + 2.7, hb + 1.7, 0.5, 0.5, GOLD)
+    // kenar ışığı
+    c.save()
+    c.strokeStyle = 'rgba(255,244,218,0.8)'
+    c.lineWidth = 0.5
+    c.lineCap = 'round'
+    c.beginPath()
+    c.ellipse(-2.4, by, 8.8, 4.2 + breath, 0, Math.PI * 1.02, Math.PI * 1.18)
+    c.stroke()
+    c.restore()
+    // yakın bacaklar
+    leg(-5.6, hipY + 0.2, legsA[2][0], legsA[2][1], COAT)
+    leg(6, hipY + 0.4, legsA[3][0], legsA[3][1], COAT)
+    // boynun altında sallanan pirinç çan
+    const sw = Math.sin(t * (rush ? 16 : mad(mood) ? 10 : 2.6)) * (rush || mad(mood) ? 0.5 : 0.25)
+    const bx = (6.4 + hx) / 2 + 0.6
+    const byy = kneel ? -6.6 : (-12.6 + drop + hy + 1) / 2 + 2.6
+    c.save()
+    c.translate(bx, byy)
+    c.rotate(sw)
+    stroke(c, [0, -1.6, 0, 0.4], 0.4, '#8a2a2a', false)
+    fine(() =>
+      blob(
+        c,
+        () => {
+          c.moveTo(-0.7, 0.2)
+          c.quadraticCurveTo(-1.2, 2, -1.7, 2.8)
+          c.lineTo(1.7, 2.8)
+          c.quadraticCurveTo(1.2, 2, 0.7, 0.2)
+          c.quadraticCurveTo(0, -0.4, -0.7, 0.2)
+        },
+        '#e2a83a',
+        shade('#8a5a14'),
+      ),
+    )
+    dab(c, -0.5, 1.4, 0.3, 0.7, 'rgba(255,248,200,0.85)')
+    dab(c, Math.sin(t * 9) * 0.4, 3, 0.45, 0.45, '#6a4214')
+    c.restore()
+    // baş
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(ha)
+    c.scale(1.1, 1.1)
+    // kulak
+    poly(c, [-2.4, -1.8, -4, -3.6 + Math.sin(t * 2) * 0.3, -1.4, -2.6], COAT_D, COAT_SH)
+    blob(
+      c,
+      () => {
+        c.moveTo(-3, -2.2)
+        c.bezierCurveTo(-1, -3.6, 3, -3, 5.4, -0.6)
+        c.bezierCurveTo(6.6, 0.6, 6.4, 2.4, 5, 2.6)
+        c.bezierCurveTo(3.6, 2.8, 2, 3, 0.6, 2.8)
+        c.bezierCurveTo(-1.6, 2.6, -3.6, 1.2, -3.6, -0.4)
+        c.closePath()
+      },
+      COAT,
+      shade(COAT_SH),
+    )
+    // sarkık alt dudak, burun deliği, alın ışığı
+    const lip = mood === 'dizzy' ? 0.6 : mad(mood) ? -0.2 : 0
+    fine(() => ell(c, 3.8, 3 + lip, 1.9, 0.9, COAT_D, COAT_SH, 0.1))
+    stroke(c, [5.2, 0, 5.8, 0.5, 5.6, 1.1], 0.4, '#5a3a24', false)
+    dab(c, -0.4, -2.4, 2, 0.5, 'rgba(255,246,222,0.75)')
+    // kirpikler (sakinken): kapağın üstünde üç kısa çizgi
+    const er = mood === 'dizzy' ? 1.85 : 1.45
+    if (!mad(mood) && mood !== 'dizzy')
+      for (const k of [-0.7, 0, 0.7]) stroke(c, [0.3 + k * 1.3, -1 - er * 0.9, 0.3 + k * 1.8, -1 - er * 1.5], 0.3, '#3a2418', false)
+    eye(c, 0.3, -1, er, mood, t)
+    mouth(c, 4.4, 2.2, 0.85, mood, t)
+    c.restore()
+    // atış: başının üstünde titreyen tuz kesesi (ağzı iple bağlı, tuz serpintisi)
+    if (toss) {
+      const jx = Math.sin(t * 30) * 0.4
+      const sx = hx - 0.6 + jx
+      const sy = hy - 8
+      fine(() =>
+        blob(
+          c,
+          () => {
+            c.moveTo(sx - 1, sy - 1.6)
+            c.quadraticCurveTo(sx - 3, sy + 1, sx - 2.2, sy + 2.6)
+            c.quadraticCurveTo(sx, sy + 3.4, sx + 2.2, sy + 2.6)
+            c.quadraticCurveTo(sx + 3, sy + 1, sx + 1, sy - 1.6)
+            c.closePath()
+          },
+          SALT,
+          shade('#a8a090'),
+        ),
+      )
+      fine(() => poly(c, [sx - 1.2, sy - 1.8, sx - 1.8, sy - 3.2, sx + 1.8, sy - 3.2, sx + 1.2, sy - 1.8], SALT, '#a8a090'))
+      stroke(c, [sx - 1.3, sy - 1.7, sx + 1.3, sy - 1.7], 0.45, RUG, false)
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 2 + i / 3)
+        dab(c, sx - 1.5 + i * 1.5, sy + 3 + k * 4, 0.3, 0.3, `rgba(255,255,255,${(1 - k).toFixed(2)})`)
+      }
+    }
+    // aura: baş eğimine göre
+    const ca = Math.cos(ha)
+    const sa = Math.sin(ha)
+    aura(c, mood, t, hx - 3, hy - 4, hx + 6.6 * ca - 0.6 * sa, hy + 6.6 * sa + 0.6 * ca)
+  },
+  // Ters Lale: Hakkari'nin ters lalesi (Fritillaria imperialis); soğanı üstünde uzun mor-yeşil gövde, tepesinde yeşil yaprak
+  // tacı, tacın altında yüzün çevresinden aşağı sarkan turuncu-kırmızı çan çiçekler, çanların ağzından damlayan gözyaşı.
+  // Havada dip yaprakları kanat gibi çırpar, atışta önündeki çanın altında iri bir gözyaşı titrer, sekmeden önce gövdesi
+  // basılır; yorulunca boynunu büküp başını öne eğer, taç yaprakları basılacak yerde kalır
+  hakkari: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const toss = b.move === 'throw' && b.state === 'warn'
+    const crouch = b.move === 'hop' && b.state === 'warn'
+    const diving = b.move === 'dive' && b.state === 'attack' && air
+    const STEM = '#5e7e3a'
+    const LEAF = out ? '#6a9a4a' : '#5ea242'
+    const LEAF_D = '#3e7a30'
+    const LEAF_SH = '#22461a'
+    const BELL = out ? '#e08a4a' : '#ee6a2a'
+    const BELL_B = out ? '#c0603a' : '#c8401e'
+    const BELL_SH = '#7a2414'
+    const FACE = out ? '#c8d48a' : '#c4dc78'
+    const FACE_SH = '#5a7a2a'
+    const BULB = '#d8bc8e'
+    const TEAR = '#c4ecfa'
+    const TEAR_SH = '#4a94bc'
+    if (!air) dab(c, 0, 0, 8, 1.2, 'rgba(40,24,30,0.22)')
+    // dip yaprakları: yerde etek gibi açılır, havada kanat gibi çırpar
+    const flap = air ? Math.sin(t * (diving ? 22 : 13)) * 0.5 + (diving ? -0.5 : 0) : mad(mood) ? Math.sin(t * 18) * 0.06 : Math.sin(t * 2.2) * 0.05
+    const sq = crouch ? 0.8 : 1
+    const lowLeaf = (k: number, len: number, a0: number, col: string) => {
+      const a = a0 + flap * (air ? 1 : 0.4)
+      const x0 = k * 1
+      const y0 = -3.6
+      const tx = x0 + k * Math.cos(a) * len
+      const ty = y0 - Math.sin(a) * len
+      blob(
+        c,
+        () => {
+          c.moveTo(x0, y0 - 0.9)
+          c.quadraticCurveTo((x0 + tx) / 2 + k * 0.4, (y0 + ty) / 2 - 2.2, tx, ty)
+          c.quadraticCurveTo((x0 + tx) / 2 + k * 0.6, (y0 + ty) / 2 + 1.2, x0, y0 + 0.9)
+          c.closePath()
+        },
+        col,
+        shade(LEAF_SH),
+      )
+      stroke(c, [x0 + k * 0.6, y0, (x0 + tx) / 2 + k * 0.3, (y0 + ty) / 2 - 0.5, tx - k * 1.2, ty + 0.2], 0.3, 'rgba(220,250,190,0.5)', false)
+    }
+    lowLeaf(-1, 7.4, 0.55, LEAF_D)
+    lowLeaf(1, 7.4, 0.55, LEAF_D)
+    // soğan: gövdenin tabanı, ayak gibi
+    ell(c, 0, -2.6, 4.2, 2.7, BULB, '#8a6a44')
+    stroke(c, [-1.6, -4.6, -1.2, -1.2], 0.3, 'rgba(140,104,66,0.6)', false)
+    stroke(c, [1.4, -4.6, 1.2, -1.2], 0.3, 'rgba(140,104,66,0.6)', false)
+    dab(c, -1.8, -3.6, 1.4, 0.6, 'rgba(255,246,222,0.7)')
+    // havada soğanın kökleri sallanır
+    if (air) for (const x of [-1.6, 0, 1.6]) stroke(c, [x, 0, x * 1.3 + Math.sin(t * 9 + x) * 0.4, 1.8], 0.35, '#b89a6a', false)
+    lowLeaf(-1, 6.6, 0.95, LEAF)
+    lowLeaf(1, 6.6, 0.95, LEAF)
+    // boyun: yorgunken öne bükülür, uyurken hafif eğik; yürürken salınır
+    const bend = out ? 0.8 : mood === 'sleep' ? 0.45 : toss ? -0.12 : mad(mood) ? 0.06 : Math.sin(t * 2.6) * 0.06
+    const bob = !air && !out && mood !== 'sleep' && !mad(mood) && !crouch ? Math.abs(Math.sin(t * 5)) * 0.6 : 0
+    const L = 13.4 * sq
+    const sx = Math.sin(bend) * L * 0.8
+    const sy = -4 - Math.cos(bend) * L - bob
+    stroke(c, [0, -4.2, sx * 0.25, -4.2 - L * 0.5 - bob * 0.5, sx * 0.7, (sy - 4.2) / 2 - 3 - bob, sx, sy], 2.3, STEM)
+    stroke(c, [-0.6, -6, sx * 0.25 - 0.6, -4.2 - L * 0.5 - bob * 0.5], 0.4, 'rgba(230,240,190,0.5)', false)
+    // gövdedeki iki yaprak: kol gibi; atışta öndeki kalkar
+    const midY = -4.2 - L * 0.45 - bob * 0.5
+    const armL = Math.sin(t * 3) * 0.12
+    const armR = toss ? -0.9 + Math.sin(t * 26) * 0.08 : mad(mood) ? -0.3 : Math.sin(t * 3 + 1) * 0.12
+    for (const [k, a] of [[-1, armL], [1, armR]] as const) {
+      c.save()
+      c.translate(sx * 0.3, midY)
+      c.rotate(k * (0.95 + a) - bend * 0.3)
+      blob(
+        c,
+        () => {
+          c.moveTo(0, 0)
+          c.quadraticCurveTo(-1.4, -3, 0, -6.4)
+          c.quadraticCurveTo(1.4, -3, 0, 0)
+        },
+        LEAF,
+        shade(LEAF_SH),
+      )
+      stroke(c, [0, -0.6, 0, -5.4], 0.25, 'rgba(220,250,190,0.55)', false)
+      c.restore()
+    }
+    // baş: yüz kubbesi, tepede taç, çevresinde sarkan çanlar
+    c.save()
+    c.translate(sx, sy - 1.4)
+    const tilt = bend * (out ? 0.75 : 1.15)
+    c.rotate(tilt)
+    // taç: yukarı açılan sivri yapraklar
+    const crownW = mad(mood) ? Math.sin(t * 20) * 0.05 : Math.sin(t * 2.4) * 0.05
+    for (let i = 0; i < 7; i++) {
+      const a = -1.05 + (i / 6) * 2.1 + crownW * (i - 3)
+      const len = 6.6 - Math.abs(i - 3) * 0.6
+      c.save()
+      c.translate(0, -3)
+      c.rotate(a)
+      blob(
+        c,
+        () => {
+          c.moveTo(-0.9, 0)
+          c.quadraticCurveTo(-1.1, -len * 0.6, 0, -len)
+          c.quadraticCurveTo(1.1, -len * 0.6, 0.9, 0)
+        },
+        i % 2 ? LEAF_D : LEAF,
+        shade(LEAF_SH),
+      )
+      if (i % 2 === 0) stroke(c, [-0.2, -0.6, -0.1, -len * 0.8], 0.25, 'rgba(230,255,200,0.6)', false)
+      c.restore()
+    }
+    // çan çiçek: (bx) takıldığı yer, len boy, rot dışa açı
+    const bell = (bx: number, len: number, rot: number, col: string, deep: boolean) => {
+      c.save()
+      c.translate(bx, 0.6)
+      // çanlar baş eğilse de yerçekimiyle aşağı sarkar
+      c.rotate(rot - tilt * 0.8 +Math.sin(t * (mad(mood) ? 9 : 2.2) + bx) * 0.06)
+      stroke(c, [0, -1.2, 0, 0.6], 0.5, STEM, false)
+      blob(
+        c,
+        () => {
+          c.moveTo(-0.6, 0)
+          c.bezierCurveTo(-2.5, 0.1, -2.7, len * 0.5, -2.1, len * 0.86)
+          c.quadraticCurveTo(-2.7, len + 0.5, -1.5, len + 0.5)
+          c.quadraticCurveTo(-0.8, len - 0.1, 0, len + 0.7)
+          c.quadraticCurveTo(0.8, len - 0.1, 1.5, len + 0.5)
+          c.quadraticCurveTo(2.7, len + 0.5, 2.1, len * 0.86)
+          c.bezierCurveTo(2.7, len * 0.5, 2.5, 0.1, 0.6, 0)
+          c.closePath()
+        },
+        col,
+        shade(BELL_SH),
+      )
+      if (!deep) {
+        stroke(c, [-0.9, 1, -1.2, len * 0.75], 0.4, 'rgba(255,214,150,0.75)', false)
+        stroke(c, [0.4, 1.4, 0.6, len * 0.8], 0.25, 'rgba(122,36,20,0.5)', false)
+        // ağızdan sarkan sarı başçıklar
+        for (const x of [-0.6, 0.5]) {
+          stroke(c, [x, len, x * 1.2, len + 1.2], 0.25, '#f8e08a', false)
+          dab(c, x * 1.2, len + 1.3, 0.3, 0.3, '#f8d04a')
+        }
+      }
+      c.restore()
+    }
+    bell(-5.2, 4.8, 0.25, BELL_B, true)
+    bell(5.2, 4.8, -0.25, BELL_B, true)
+    // yüz kubbesi
+    blob(c, () => c.ellipse(0, -0.8, 5.2, 4, 0, 0, Math.PI * 2), FACE, shade(FACE_SH))
+    dab(c, -2, -3.4, 2.4, 0.7, 'rgba(255,240,200,0.75)')
+    for (const x of [-3.6, 3.6]) dab(c, x, 0.8, 1, 0.6, BLUSH)
+    bell(-7.8, 4.8, 0.4, BELL, false)
+    bell(7.8, 4.8, -0.4, BELL, false)
+    bell(-4.5, 5.2, 0.1, BELL, false)
+    bell(4.5, 5.2, -0.1, BELL, false)
+    const er = mood === 'dizzy' ? 1.85 : 1.45
+    eye(c, -2, -1.6, er, mood, t)
+    eye(c, 2, -1.6, er, mood, t)
+    mouth(c, 0, 1.3, 0.9, mood, t)
+    // gözyaşı: çanların ağzından damlar (sakinken seyrek, öfkede sık); atışta öndeki çanın altında iri damla titrer
+    const tear = (x: number, y: number, r: number) =>
+      fine(() =>
+        blob(
+          c,
+          () => {
+            c.moveTo(x, y - r * 1.8)
+            c.quadraticCurveTo(x + r * 1.1, y - r * 0.2, x, y + r)
+            c.quadraticCurveTo(x - r * 1.1, y - r * 0.2, x, y - r * 1.8)
+          },
+          TEAR,
+          shade(TEAR_SH),
+        ),
+      )
+    if (mood !== 'sleep' && !toss) {
+      const n = mad(mood) ? 3 : out ? 2 : 1
+      const spots = [[-4.6, 6.9], [8.2, 6.2], [-8.2, 6.2]] as const
+      for (let i = 0; i < n; i++) {
+        const k = frac(t * (mad(mood) ? 1.4 : 0.7) + i / n)
+        c.save()
+        c.globalAlpha *= 1 - k * k
+        tear(spots[i][0], spots[i][1] + k * k * 8, 0.85)
+        c.restore()
+      }
+    }
+    if (toss) {
+      const g = 0.8 + Math.abs(Math.sin(t * 9)) * 0.25
+      tear(4.6 + Math.sin(t * 30) * 0.3, 8.8, g * 1.2)
+      dab(c, 4.2, 7.9, 0.3, 0.45, '#ffffff')
+    }
+    c.restore()
+    // aura: başın konumuna göre (bükülünce yüz öne iner)
+    const ca = Math.cos(tilt)
+    const sa = Math.sin(tilt)
+    const fx = sx
+    const fy = sy - 1.4
+    const at = (x: number, y: number): [number, number] => [fx + x * ca - y * sa, fy + x * sa + y * ca]
+    const [tx, ty] = at(-5, -4)
+    const [nx, ny] = at(5.4, 0.4)
+    const [nx2] = at(-5.4, 0.4)
+    aura(c, mood, t, tx, ty, nx, ny, nx2)
+  },
 }
 
 /** Yerden çıkan boss'un işareti: kabaran toprak, sıçrayan çakıllar. */
