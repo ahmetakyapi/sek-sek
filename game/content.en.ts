@@ -1816,6 +1816,90 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     quips: ['The spring is cold, you are warm-hearted.', 'The canyon is deep, the fall is long.', 'The ferry left, you stayed.', 'The goat is on the rock, you are on the ground.'],
   },
+  burdur: {
+    // TASLAK: Burdur İngilizcesi (levels.ts ile aynı sayıda)
+    subtitle: 'Salda, İnsuyu and Sagalassos',
+    item: 'Walnut Paste',
+    nickname: 'City of Lakes',
+    intro: 'Burdur, city of lakes: the bazaar smelling of walnut paste and the Taş Oda mansion, Lake Burdur where flamingos rest, the cool İnsuyu Cave, turquoise Lake Salda with its snow-white sand and Sagalassos on the mountainside. Warm up in the bazaar, hop from pier to pier along the shore, slip into the dark openings of the cave, swim in Salda.',
+    note: 'A grain of white sand is stuck between these pages. The Wanderer wrote: “In Burdur the road runs from one lake to the next. The flamingos keep an eye on you; in the cave, mind the dripstone. The water of Salda is so clear you can see the bottom; still, do not hurry, the beach will not run away.”',
+    facts: [
+      { title: 'Lake Salda', text: 'Lake Salda is one of Türkiye’s deepest lakes, known for its white shores and turquoise water. The white rocks on its shore are likened to the formations NASA studied to understand Jezero Crater on Mars.' },
+      { title: 'Sagalassos', text: 'Sagalassos is an ancient city built about 1500 metres up in the Taurus Mountains. The Antonine Fountain from the Roman age has been rebuilt, and its water flows again today.' },
+      { title: 'Lake Burdur', text: 'The water of Lake Burdur is salty and alkaline. In winter thousands of flamingos and protected white-headed ducks rest on the lake.' },
+    ],
+    secret: { title: 'Walnut Paste', text: 'Burdur’s walnut paste and şiş köfte are the city’s best-known tastes; the paste makers in the bazaar pound walnuts with sugar and grape molasses to make the sweet.' },
+    hints: [
+      'TASLAK: Burdur sign 1.',
+      'TASLAK: Burdur sign 2.',
+      'TASLAK: Burdur sign 3.',
+      'TASLAK: Burdur sign 4.',
+      'TASLAK: Burdur sign 5.',
+    ],
+    npcs: [
+      { name: 'Master Raşit the Walnut Paste Maker', text: 'TASLAK: person 1 of Burdur.' },
+      { name: 'Hülya the Flamingo Watcher', text: 'TASLAK: person 2 of Burdur.' },
+      { name: 'Uncle Seyfi the Cave Keeper', text: 'TASLAK: person 3 of Burdur.' },
+      { name: 'Arda the Salda Lifeguard', text: 'TASLAK: person 4 of Burdur.' },
+    ],
+    quips: ['The lake is calm, you are flustered.', 'The flamingo stood on one leg; you fell on two.', 'The cave is cool, the fall is not.', 'Salda is clear, and so was your mistake.'],
+  },
+  aksaray: {
+    // TASLAK: Aksaray İngilizcesi (levels.ts ile aynı sayıda)
+    subtitle: 'Sultanhanı, Ihlara and Mount Hasan',
+    item: 'Taşpınar Carpet',
+    nickname: 'Road of the Caravans',
+    intro: 'Aksaray, road of the caravans: the Seljuk Sultanhanı Caravanserai with its stone portal, the Salt Lake white all the way to the horizon, the Ihlara Valley carved by the Melendiz stream and snowy Mount Hasan. Push the load in the caravanserai, stop without sliding on the salt, wall-jump through the canyon, climb down through the roofs of the mound.',
+    note: 'The edge of this page has turned white with salt. The Wanderer wrote: “In Aksaray the caravans have walked the same road for centuries. On the Salt Lake your feet slide, so brake early. In Ihlara the wall carries you upward. In the mound you enter the houses through the roof, not the door; do not forget it.”',
+    facts: [
+      { title: 'The Ihlara Valley', text: 'The Ihlara Valley, carved by the Melendiz stream, is a canyon about 14 kilometres long and in places more than a hundred metres deep. The churches cut into its walls hold frescoes from the Byzantine age.' },
+      { title: 'Sultanhanı', text: 'The Sultanhanı Caravanserai was built in 1229, in the reign of the Seljuk Sultan Alaeddin Keykubad I. It is one of the largest Seljuk caravanserais in Anatolia.' },
+      { title: 'The Salt Lake', text: 'The Salt Lake is Türkiye’s second largest lake. When its water retreats in summer, a snow-white crust of salt is left behind; most of the country’s salt comes from here.' },
+    ],
+    secret: { title: 'Aşıklı Höyük', text: 'Aşıklı Höyük, founded about ten thousand years ago, is one of the oldest known villages in Anatolia. The houses had no doors: you climbed down a ladder through an opening in the roof.' },
+    hints: [
+      'TASLAK: Aksaray sign 1.',
+      'TASLAK: Aksaray sign 2.',
+      'TASLAK: Aksaray sign 3.',
+      'TASLAK: Aksaray sign 4.',
+      'TASLAK: Aksaray sign 5.',
+    ],
+    npcs: [
+      { name: 'Master Güllü the Carpet Weaver', text: 'TASLAK: person 1 of Aksaray.' },
+      { name: 'Uncle Asım the Caravan Man', text: 'TASLAK: person 2 of Aksaray.' },
+      { name: 'Taner the Salt Worker', text: 'TASLAK: person 3 of Aksaray.' },
+      { name: 'Çiğdem the Ihlara Guide', text: 'TASLAK: person 4 of Aksaray.' },
+    ],
+    quips: ['The caravan moved on, you stayed.', 'The salt is slippery, you were hasty.', 'Ihlara is deep, the fall is long.', 'The camel is stubborn; be more stubborn.'],
+  },
+  hakkari: {
+    // TASLAK: Hakkari İngilizcesi (levels.ts ile aynı sayıda)
+    subtitle: 'The Zap Valley, Berçelan and the Cilo Mountains',
+    item: 'Hakkari Kilim',
+    nickname: 'Heart of the Mountains',
+    intro: 'Hakkari, heart of the mountains: the stone courtyard of the Meydan Madrasa, the valley cut by the rushing Zap, the Berçelan plateau where the upside-down tulips bloom and the glaciers of the Cilo Mountains. Learn the dash and the wall jump at the madrasa, cross the Zap from rope to rope, climb the plateau, wall-jump across the glacier without sliding.',
+    note: 'A dried orange tulip petal lies between these pages. The Wanderer wrote: “In Hakkari the mountain is always above you. Over the Zap, trust the rope; on the plateau, do not step on the flowers. On Cilo the ice slides and the glacier lake freezes and thaws: the one who knows how to wait gets across.”',
+    facts: [
+      { title: 'The Cilo Mountains', text: 'Uludoruk in the Cilo Mountains, at 4135 metres, is Türkiye’s second highest summit after Mount Ararat. The largest glaciers in Türkiye lie on its slopes.' },
+      { title: 'The Zap', text: 'The Zap flows through deep valleys among Hakkari’s mountains and finally joins the Tigris. The riverside villages have crossed it on rafts and rope bridges for centuries.' },
+      { title: 'The Upside-Down Tulip', text: 'The upside-down tulip blooms in Hakkari’s mountains in spring. Its bell-shaped flowers hang downwards and drops of nectar gather inside them; people call these drops the tulip’s tears.' },
+    ],
+    secret: { title: 'The Hakkari Kilim', text: 'Hakkari kilims are famous for their geometric motifs and bright colours. Every motif has a name, and the patterns pass from mothers to daughters, generation after generation.' },
+    hints: [
+      'TASLAK: Hakkari sign 1.',
+      'TASLAK: Hakkari sign 2.',
+      'TASLAK: Hakkari sign 3.',
+      'TASLAK: Hakkari sign 4.',
+      'TASLAK: Hakkari sign 5.',
+    ],
+    npcs: [
+      { name: 'Master Lokman the Kilim Weaver', text: 'TASLAK: person 1 of Hakkari.' },
+      { name: 'Serhat the Zap Rafter', text: 'TASLAK: person 2 of Hakkari.' },
+      { name: 'Granny Hevi of the Plateau', text: 'TASLAK: person 3 of Hakkari.' },
+      { name: 'Gülay the Mountaineer', text: 'TASLAK: person 4 of Hakkari.' },
+    ],
+    quips: ['The mountain is high, the fall is deep.', 'The Zap is wild, and so were you.', 'The tulip hangs upside down, and so did you.', 'Cilo ice waits for no one.'],
+  },
 }
 
 export const STORY_EN: { title: string; text: string }[] = [

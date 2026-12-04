@@ -350,4 +350,22 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Pertek Kalesi gölün ortasında sabah ışığına uyanıyor.', 'Pertek Castle wakes to the morning light in the middle of the lake.'],
     ['Ovacık yaylasında arılar çiçekten çiçeğe konuyor.', 'Bees hop from flower to flower on the Ovacık plateau.'],
   ],
+  burdur: [
+    ['Burdur Gölü’nde flamingolar tek ayak üstünde dinleniyor.', 'Flamingos rest on one leg on Lake Burdur.'],
+    ['İnsuyu Mağarası’ndan serin bir esinti geliyor.', 'A cool breath drifts out of İnsuyu Cave.'],
+    ['Salda’nın beyaz kumu güneşte parlıyor.', 'The white sand of Salda shines in the sun.'],
+    ['Sagalassos’un çeşmesinden su şırıl şırıl akıyor.', 'Water babbles from the fountain of Sagalassos.'],
+  ],
+  aksaray: [
+    ['Sultanhanı’nın taş kapısından kervan çanları duyuluyor.', 'Caravan bells sound through the stone gate of Sultanhanı.'],
+    ['Tuz Gölü ufka dek bembeyaz uzanıyor.', 'The Salt Lake stretches snow-white to the horizon.'],
+    ['Ihlara’nın kavakları Melendiz’in kıyısında hışırdıyor.', 'The poplars of Ihlara rustle on the banks of the Melendiz.'],
+    ['Hasan Dağı’nın karlı tepesi akşam ışığında pembeleşiyor.', 'The snowy peak of Mount Hasan turns pink in the evening light.'],
+  ],
+  hakkari: [
+    ['Medresenin avlusunda kilim tezgâhları tıkırdıyor.', 'Kilim looms clatter in the madrasa courtyard.'],
+    ['Zap Suyu vadinin dibinde köpürerek akıyor.', 'The Zap foams along the floor of the valley.'],
+    ['Berçelan’da ters laleler başını eğmiş açıyor.', 'Upside-down tulips bloom with bowed heads at Berçelan.'],
+    ['Cilo’nun buzulları güneşte ışıldıyor.', 'The glaciers of Cilo glitter in the sun.'],
+  ],
 }

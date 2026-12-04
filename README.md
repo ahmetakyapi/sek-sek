@@ -117,6 +117,9 @@ Telefonda ve tarayıcıda oynanır; Türkçe ve İngilizce.
 | 56 | Tekirdağ · Köfte, Uçmakdere ve Şarköy Bağları | 59 | Orta | İskele ve Rakoczi Müzesi, Uçmakdere’nin yükselen sıcak havası, Şarköy bağlarında gidip gelen tahtalar, Namık Kemal Evi’nde duvar sekmesi, uçuş tüyüyle süzülüş | Hayrabolu Tatlısı |
 | 57 | Gümüşhane · Gümüş Madeni, Karaca Mağarası ve Zigana | 29 | Zor | Maden galerisinde yürüyen bantlar, Karaca Mağarası’nın çöken taşları, Santa Harabeleri’nde halatlar, Zigana’da donan göletler, Tomara Şelalesi | Gümüşhane Kömesi |
 | 58 | Tunceli · Munzur Gözeleri, Pertek ve Ovacık | 62 | Zor | Munzur Gözeleri’nde yüzme, kanyonda halatlar, Keban Gölü’nde buluşan feribotlar, Ovacık’ta sandık, birbirine bağlı gözelerin ışınlanma kapıları | Munzur Balı |
+| 59 | Burdur · Salda, İnsuyu ve Sagalassos | 15 | Kolay | Flamingolu göl kıyısı, mağara ağızları, Salda’da yüzme, antik çeşme bulmacası | Ceviz Ezmesi |
+| 60 | Aksaray · Sultanhanı, Ihlara ve Hasan Dağı | 68 | Orta | Kervan yükünü itmek, kaygan tuz kabuğu, kanyonda duvar sekmesi, höyükte damdan inmek | Taşpınar Halısı |
+| 61 | Hakkari · Zap Vadisi, Berçelan ve Cilo Dağları | 30 | Zor | Zap’ın üstünde halatlar, yayla, buzulda kayma, buzul gölü meydan okuması | Hakkari Kilimi |
 
 ## Yolcular ve Şehir İnsanları
 

@@ -64,4 +64,7 @@ export const BOSS_LINES: Record<CityKey, { wake: [string, string]; tired: [strin
   tekirdag: { wake: ['Közden yeni çıktım, cızır cızırım!', 'Fresh off the coals, still sizzling!'], tired: ['Of… biraz piyaz olsa…', 'Oof… a little bean salad would help…'], ouch: ['Ezdin beni, artık hamburger oldum!', 'You squashed me flat, now I am a burger!'] },
   gumushane: { wake: ['Raylara geri dönmem, yolumdan çekil!', 'I am not going back on the rails, out of my way!'], tired: ['Gıcır… gıcır… yağ lazım…', 'Creak… creak… I need oil…'], ouch: ['Cevherlerim döküldü!', 'You spilled all my ore!'] },
   tunceli: { wake: ['Bu kayalar benim, aşağı in bakalım!', 'These rocks are mine, come on down!'], tired: ['Meee… nefesim kesildi…', 'Baaa… out of breath…'], ouch: ['Boynuzumu eğdin!', 'You bent my horns!'] },
+  burdur: { wake: ['Kükrerim, çeşmenin suyu titrer!', 'I roar, and the fountain’s water trembles!'], tired: ['Taş yorulur mu? Yoruldu…', 'Can stone get tired? It did…'], ouch: ['Yelemi bozdun!', 'You ruffled my mane!'] },
+  aksaray: { wake: ['Kervan durmaz, ben hiç durmam!', 'The caravan never stops, and nor do I!'], tired: ['Hörgücüm boşaldı… çökeyim biraz…', 'My hump is empty… let me kneel a while…'], ouch: ['Hörgücüme basılmaz!', 'Nobody steps on my hump!'] },
+  hakkari: { wake: ['Dağda ben açarım, sen değil!', 'I am the one who blooms on this mountain, not you!'], tired: ['Boynum büküldü… bir damla daha…', 'My neck is bent… one more drop…'], ouch: ['Taç yapraklarım!', 'My petals!'] },
 }
