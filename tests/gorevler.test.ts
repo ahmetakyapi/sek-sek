@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { walletOf } from '../game/accessories'
-import { LEVELS } from '../game/levels'
+import { FIRST_BOOK, LEVELS } from '../game/levels'
 import { REWARD_SCARVES, ruleFits, scarfFor, shiftDay, tournamentWeek } from '../lib/extras'
 import {
   COINS,
@@ -10,7 +10,11 @@ import {
   POINTS,
   SCARF_TIER,
   SEASON_TIERS,
+  TAKVIM_COINS,
+  TAKVIM_DAYS,
+  TAKVIM_SCARF,
   TIER_STEP,
+  WEEKLY_TASKS,
   WEEKLY_COUNT,
   applyRun,
   cleanEvent,
@@ -33,6 +37,8 @@ import {
   seasonBoardPoints,
   seasonOf,
   seasonPoints,
+  takvimBoard,
+  takvimDays,
   taskBoard,
   tierOf,
   tierReward,
@@ -47,7 +53,9 @@ import { cleanIncoming, clearProgress, defaultSave, mergeSaves, normalizeSave } 
 
 const run = (over: Partial<RunReport> = {}): RunReport => ({ kind: 'sehir', deaths: 0, dashes: 0, stomps: 0, jumps: 0, items: 0, medal: 0, relaxed: false, ...over })
 /** bütün görevleri bitiren koşu: her sayaçta bol */
-const huge = (kind: RunReport['kind']) => run({ kind, stomps: 999, jumps: 999, items: 3, medal: 3, levelId: 'istanbul' })
+const huge = (kind: RunReport['kind']) => run({ kind, stomps: 999, jumps: 999, items: 3, medal: 3, levelId: 'istanbul', segments: 99 })
+/** ikinci defterden bir şehir koşusu */
+const huge2 = () => run({ kind: 'sehir', stomps: 999, jumps: 999, items: 3, medal: 3, levelId: LEVELS[FIRST_BOOK].id })
 const DAYS = Array.from({ length: 120 }, (_, i) => shiftDay('2026-11-01', i))
 
 describe('görev seçimi', () => {
@@ -110,8 +118,8 @@ describe('koşu sonu ve ödül', () => {
     // her türden koşu: günün bütün görevleri biter, bonus bir kez
     let g = again.gorev
     let o = again.odul
-    for (const k of ['gunluk', 'mucadele', 'kural', 'boss', 'etkinlik', 'sehir', 'sehir'] as const) {
-      const r = applyRun(g, o, huge(k), day)
+    for (const k of ['gunluk', 'mucadele', 'kural', 'boss', 'etkinlik', 'kumsaati', 'sehir', 'sehir', 'ikinci'] as const) {
+      const r = applyRun(g, o, k === 'ikinci' ? huge2() : huge(k), day)
       g = r.gorev
       o = r.odul
     }
@@ -138,8 +146,8 @@ describe('koşu sonu ve ödül', () => {
     let o = undefined as ReturnType<typeof applyRun>['odul']
     for (let i = 0; i < 7; i++) {
       const day = shiftDay(d1, i)
-      for (const k of ['gunluk', 'mucadele', 'kural', 'boss', 'etkinlik', 'sehir', 'sehir', 'sehir', 'sehir'] as const) {
-        const r = applyRun(g, o, huge(k), day)
+      for (const k of ['gunluk', 'mucadele', 'kural', 'boss', 'etkinlik', 'kumsaati', 'sehir', 'sehir', 'sehir', 'sehir', 'ikinci'] as const) {
+        const r = applyRun(g, o, k === 'ikinci' ? huge2() : huge(k), day)
         g = r.gorev
         o = r.odul
       }
@@ -244,6 +252,88 @@ describe('kayıt: birleşme ve temizleme', () => {
     expect(inc.odul).toBeUndefined()
     expect(inc.gorev).toBeNull()
     expect(inc.etkinlik).toBeNull()
+  })
+})
+
+describe('yeni görevler (4 Aralık 2026)', () => {
+  it('havuzlar yalnız sona eklendi; Kum Saati ve ikinci defter görevleri yalnız ölçülen sayılardan', () => {
+    expect(DAILY_TASKS.slice(0, 12).map((t) => t.id)).toEqual(['sehir', 'temiz', 'bas', 'bronz', 'hatira', 'dashsiz', 'meydan', 'mucadele', 'kural', 'boss', 'zipla', 'gumus'])
+    expect(WEEKLY_TASKS.slice(0, 9).map((t) => t.id)).toEqual(['sehir', 'altin', 'bas', 'mucadele', 'hatira', 'boss', 'etkinlik', 'meydan', 'temiz'])
+    const d = (id: string) => DAILY_TASKS.find((t) => t.id === id)!
+    const w = (id: string) => WEEKLY_TASKS.find((t) => t.id === id)!
+    expect(d('kum').count(run({ kind: 'kumsaati', segments: 4 }))).toBe(4)
+    expect(d('kum').count(run({ kind: 'mucadele' }))).toBe(0)
+    expect(d('defter2').count(run({ levelId: LEVELS[FIRST_BOOK].id }))).toBe(1)
+    expect(d('defter2').count(run({ levelId: LEVELS[0].id }))).toBe(0)
+    expect(d('defter2').count(run({ kind: 'kural', levelId: LEVELS[FIRST_BOOK].id }))).toBe(0)
+    expect(d('temizm').count(run({ kind: 'mucadele', deaths: 1 }))).toBe(0)
+    expect(w('kumtek').count(run({ kind: 'kumsaati', segments: 5 }))).toBe(0)
+    expect(w('kumtek').count(run({ kind: 'kumsaati', segments: 9 }))).toBe(6)
+    // yeni görevler de zamanla gelir
+    const seen = new Set(DAYS.flatMap((x) => dailyTasks(x).map((t) => t.id)))
+    for (const id of ['kum', 'defter2', 'temizm']) expect(seen.has(id)).toBe(true)
+  })
+
+  it('büyüyen havuz geçmişi kaydırmaz: yeni görevler 7 Aralık 2026 öncesine girmez', () => {
+    const old = new Set(DAILY_TASKS.slice(0, 12).map((t) => t.id))
+    const oldW = new Set(WEEKLY_TASKS.slice(0, 9).map((t) => t.id))
+    for (const x of DAYS.filter((x) => x < '2026-12-07')) {
+      for (const t of dailyTasks(x)) expect(old.has(t.id)).toBe(true)
+      for (const t of weeklyTasks(x)) expect(oldW.has(t.id)).toBe(true)
+    }
+    // geçiş gününde de art arda iki gün ortak görev yok
+    const a = new Set(dailyTasks('2026-12-06').map((t) => t.id))
+    expect(dailyTasks('2026-12-07').some((t) => a.has(t.id))).toBe(false)
+    const seenW = new Set(DAYS.filter((x) => x >= '2026-12-07').flatMap((x) => weeklyTasks(x).map((t) => t.id)))
+    for (const id of ['kumtek', 'kum', 'defter2']) expect(seenW.has(id)).toBe(true)
+  })
+})
+
+describe('Yolcu Takvimi', () => {
+  it('günün ilk biten koşusu damga basar; aynı gün ikinci koşu basmaz, Rahat Mod basmaz', () => {
+    const day = '2026-12-03'
+    const a = applyRun(null, undefined, run({ kind: 'boss' }), day)
+    expect(a.odul![`t:${day}`]).toBe(1)
+    expect(a.done.some((x) => x.text === 'Yolcu Takvimi: {n}. Gün' && x.n === 1 && x.coins === TAKVIM_COINS[0])).toBe(true)
+    const b = applyRun(a.gorev, a.odul, run({ kind: 'boss' }), day)
+    expect(b.done.some((x) => x.text.startsWith('Yolcu Takvimi'))).toBe(false)
+    expect(applyRun(null, undefined, { ...run(), relaxed: true }, day).odul).toBeUndefined()
+  })
+
+  it('art arda günler ilerler, yedinci gün büyük ödül ve atkı, sonra başa döner; boş gün sıfırlar', () => {
+    let o: Record<string, number> | undefined
+    let g = null as ReturnType<typeof applyRun>['gorev']
+    const got: number[] = []
+    for (let i = 0; i < 9; i++) {
+      const r = applyRun(g, o, run({ kind: 'boss' }), shiftDay('2026-12-01', i))
+      g = r.gorev
+      o = r.odul ?? undefined
+      got.push(r.done.find((x) => x.text.startsWith('Yolcu Takvimi'))!.n)
+    }
+    expect(got).toEqual([1, 2, 3, 4, 5, 6, 7, 1, 2])
+    expect(rewardScarves(o).has(TAKVIM_SCARF)).toBe(true)
+    expect(scarfFor(TAKVIM_SCARF).id).toBe(TAKVIM_SCARF)
+    // bir gün boş: takvim başa döner
+    const gap = applyRun(g, o, run({ kind: 'boss' }), '2026-12-11')
+    expect(gap.done.find((x) => x.text.startsWith('Yolcu Takvimi'))!.n).toBe(1)
+    expect(takvimDays(gap.odul)['2026-12-11']).toBe(1)
+    // para damgalı günlerden hesaplanır: 1-7, 1, 2, (boş) 1
+    const coins = (odul: Record<string, number>) => Object.values(takvimDays(odul)).reduce((s, k) => s + TAKVIM_COINS[k - 1], 0)
+    expect(coins(gap.odul!)).toBe(TAKVIM_COINS.reduce((s, c) => s + c, 0) + TAKVIM_COINS[0] + TAKVIM_COINS[1] + TAKVIM_COINS[0])
+    expect(TAKVIM_COINS).toHaveLength(TAKVIM_DAYS)
+  })
+
+  it('takvim ekranı: bugün damgalı mı, sıradaki gün; damgalar VEYA ile birleşir, temizlenir', () => {
+    const o = { 't:2026-12-01': 1, 't:2026-12-02': 1 }
+    expect(takvimBoard(o, '2026-12-03')).toEqual({ stamped: false, day: 3 })
+    expect(takvimBoard(o, '2026-12-02')).toEqual({ stamped: true, day: 2 })
+    expect(takvimBoard(o, '2026-12-05')).toEqual({ stamped: false, day: 1 })
+    expect(takvimBoard(undefined, '2026-12-05')).toEqual({ stamped: false, day: 1 })
+    // iki cihaz: biri 1'inde, öbürü 2'sinde damgaladı; birleşince art arda iki gün
+    const m = mergeRewards({ 't:2026-12-01': 1 }, { 't:2026-12-02': 1 })!
+    expect(takvimDays(m)).toEqual({ '2026-12-01': 1, '2026-12-02': 2 })
+    expect(rewardCoins(m)).toBe(rewardCoins(mergeRewards(m, m)))
+    expect(cleanRewards({ 't:2026-12-01': 1, 't:kötü': 1 })).toEqual({ 't:2026-12-01': 1 })
   })
 })
 

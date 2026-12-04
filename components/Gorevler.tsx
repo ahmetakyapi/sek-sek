@@ -2,8 +2,8 @@
 
 import { daysLeft } from '@/components/Tournament'
 import { Overlay, ic } from '@/components/ui'
-import { istanbulDay, type Scarf } from '@/lib/extras'
-import { COINS, POINTS, SCARF_TIER, SEASON_TIERS, TIER_STEP, seasonOf, seasonPoints, seasonScarf, taskBoard, tierOf, tierReward, weekScarf, type Rewards, type TaskProgress } from '@/lib/gorevler'
+import { istanbulDay, scarfFor, type Scarf } from '@/lib/extras'
+import { COINS, POINTS, SCARF_TIER, SEASON_TIERS, TAKVIM_COINS, TAKVIM_DAYS, TAKVIM_SCARF, TIER_STEP, seasonOf, seasonPoints, seasonScarf, takvimBoard, taskBoard, tierOf, tierReward, weekScarf, type Rewards, type TaskProgress } from '@/lib/gorevler'
 import { useLang, useT } from '@/lib/i18n'
 
 /** ayın sonuna (İstanbul) kaç gün kaldı: 1 = bugün son gün */
@@ -38,6 +38,43 @@ function TaskRow({ text, have, target, done, coins, points }: { text: string; ha
         <span className="block whitespace-nowrap text-[12px] text-muted">{t('+{c} parça · +{p}', { c: coins, p: points })}</span>
       </span>
     </li>
+  )
+}
+
+/**
+ * Yolcu Takvimi: yedi günlük giriş takvimi. Bugün bir koşu bitince günün damgası basılır; art arda günler ilerler, yedinci
+ * gün büyük ödül (ilk kez atkı da), boş kalan gün takvimi başa döndürür (lib/gorevler.ts takvimBoard).
+ */
+function Takvim({ odul, today }: { odul: Rewards | undefined; today: string }) {
+  const t = useT()
+  const lng = useLang()
+  const { stamped, day } = takvimBoard(odul, today)
+  const scarf = scarfFor(TAKVIM_SCARF)
+  return (
+    <div className="mode-tile px-2.5 py-2 [--tone:var(--color-teal)] short:py-1" data-takvim>
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="font-display text-[15px] leading-tight text-cream">{t('Yolcu Takvimi')}</span>
+        <span className="font-mono text-[12px] font-bold text-muted">{stamped ? t('Bugün Damgalandı') : t('Bugün {n}. Gün', { n: day })}</span>
+      </span>
+      <ol className="mt-1.5 grid grid-cols-7 gap-1" aria-label={t('Yolcu Takvimi')}>
+        {Array.from({ length: TAKVIM_DAYS }, (_, i) => {
+          const k = i + 1
+          const done = k < day || (k === day && stamped)
+          const now = k === day && !stamped
+          const big = k === TAKVIM_DAYS
+          return (
+            <li key={k} title={t('{n}. Gün: +{c} parça', { n: k, c: TAKVIM_COINS[i] })} className={`flex aspect-square flex-col items-center justify-center border-2 leading-none ${done ? 'border-teal bg-teal/20 text-cream' : now ? 'border-gold bg-gold/15 text-gold' : 'border-line bg-ink/40 text-muted'}`}>
+              <span className="text-[11px] font-bold">{done ? '✓' : big ? '★' : k}</span>
+              <span className="mt-0.5 text-[10px] tabular-nums">+{TAKVIM_COINS[i]}</span>
+            </li>
+          )
+        })}
+      </ol>
+      <span className="mt-1 flex items-center gap-1.5 text-[12px] leading-snug text-muted short:hidden">
+        <Swatch scarf={scarf} size={16} />
+        <span>{t('Her gün bir koşu bitir; art arda yedi gün {s} atkısı getirir.', { s: lng === 'en' ? scarf.nameEn : scarf.name })}</span>
+      </span>
+    </div>
   )
 }
 
@@ -87,6 +124,7 @@ export function GorevlerHub({ gorev, odul, eventDone, onEvent, onSeasonBoard, on
                 <TaskRow key={x.def.id} text={t(x.def.text, { n: x.def.target })} have={x.have} target={x.def.target} done={x.done} coins={COINS.task} points={POINTS.task} />
               ))}
             </ul>
+            <Takvim odul={odul} today={today} />
             <p className={`mt-auto border-t-2 border-line px-1 pt-2 text-[13px] leading-snug ${board.dayBonus ? 'text-teal' : 'text-muted'}`}>
               {board.dayBonus ? t('Günün Görevleri Tamam: +{c} parça, +{p} puan alındı.', { c: COINS.dayBonus, p: POINTS.dayBonus }) : t('Üçü bitince +{c} parça ve +{p} puan. Yeni görevler gece yarısı.', { c: COINS.dayBonus, p: POINTS.dayBonus })}
             </p>

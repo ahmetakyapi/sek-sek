@@ -42,6 +42,31 @@ describe('Usta ve Efsane Parkurları', () => {
   })
 })
 
+describe('Ustalık Parkurları (game/puzzles/ustalik.ts)', () => {
+  it('her parkur kendi mekaniğini işler; Efsane listesi Usta listesinden sonra gelir', () => {
+    const want: Record<string, string> = {
+      'usta-islak-ayder': 'i',
+      'usta-bant-seka': '78',
+      'usta-kapi-kapalicarsi': '123',
+      'usta-kanat-kuscenneti': '94',
+      'efsane-izmir-alsancak': '78iX',
+      'efsane-bitlis-nemrut': 'L9W4',
+    }
+    for (const [id, chars] of Object.entries(want)) {
+      const c = MASTER_COURSES.find((m) => m.id === id)
+      expect(c, id).toBeDefined()
+      const all = c!.map!.join('')
+      for (const ch of chars) expect(all.includes(ch), `${id} ${ch}`).toBe(true)
+      expect(c!.tier === 'efsane', id).toBe(id.startsWith('efsane-'))
+    }
+    const idx = (id: string) => MASTER_COURSES.findIndex((m) => m.id === id)
+    expect(idx('efsane-izmir-alsancak')).toBeGreaterThan(idx('usta-kanat-kuscenneti'))
+    // ışınlanma kapısı çiftleri tam iki
+    const gates = MASTER_COURSES.find((m) => m.id === 'usta-kapi-kapalicarsi')!.map!.join('')
+    for (const d of '123') expect(gates.split(d).length - 1, d).toBe(2)
+  })
+})
+
 describe('kademe içi zorluk derecesi', () => {
   it('her elle çizilmiş kademe Isınma, Zor, Acımasız olarak üçe bölünür; puanı yüksek olan daha zor', () => {
     for (const tier of [undefined, 'efsane', 'kabus', 'evren'] as const) {

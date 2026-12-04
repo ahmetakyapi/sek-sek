@@ -7,6 +7,7 @@ import { POINTS, runPoints } from '@/lib/points'
 import { db } from '@/lib/db'
 import { DAILY_RULES, dailyBossKey, dailyMiniKey, istanbulDay, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek } from '@/lib/extras'
 import { SEASON_BOARD, eventKey, eventOfWeek, monthOk, seasonBoardKeys } from '@/lib/gorevler'
+import { kumCheck, kumDecode, kumEncode, kumKey, kumOrder } from '@/lib/kumsaati'
 import { nameKey, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
@@ -102,6 +103,7 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  * GET ?level=kural&city=<şehir>&rule=<kural>        → Kurallı Koşu ve Sinir Bozucu: şehir + kural başına (düşük skor önde)
  * GET ?level=bossrush&variant=duz|kabus|cifte&n=<boss sayısı> → Boss Rush: aynı sayıda boss'luk koşular (süre)
  * GET ?level=etkinlik&week=2026-H49                → Haftanın Etkinliği: üç şehrin hepsini bitirenler, toplam skor
+ * GET ?level=kumsaati&week=2026-H49               → Kum Saati: haftanın koşuları (çok kesit önde, eşitse kısa toplam süre); satırda `n` kesit, `timeMs` toplam
  * GET ?level=sezon&month=2026-12                   → Sezon Sıralaması: ayın doğrulanmış günlük, turnuva ve etkinlik satırlarından puan (lib/gorevler.ts SEASON_BOARD)
  * Hepsinde &names=a,b,c: yalnız bu oyuncular (arkadaşlar) ve &me
  * Hepsinde &lim=<n>: ilk n sıra (varsayılandan büyük, en çok 100: "Daha Fazla"), &q=<ad parçası>: yolcu araması; satırlarda `hero` (Uktun / Memo)
@@ -204,6 +206,18 @@ export async function GET(req: NextRequest) {
       const n = Number(q.get('n'))
       if (!(RUSH_VARIANTS as readonly string[]).includes(variant) || !Number.isInteger(n) || n < 1 || n > LEVELS.length) return bad('Geçersiz Boss Rush')
       return out(await board(rushScoreKey(variant, n), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(10), scope, find))
+    }
+    // Kum Saati: kesit sayısı ve süre tabloda tek sayıdır (lib/kumsaati.ts kumEncode); yanıtta ikisine ayrılır
+    if (level === 'kumsaati') {
+      const week = q.get('week') ?? tournamentWeek(istanbulDay(new Date()))
+      if (!/^\d{4}-H\d{2}$/.test(week) || !kumOrder(week).length) return bad('Geçersiz hafta')
+      const rows = await board(kumKey(week), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(20), scope, find)
+      return out(
+        rows.map((r) => {
+          const k = kumDecode(Number(r.timeMs))
+          return { ...r, n: k.n, timeMs: k.ms }
+        }),
+      )
     }
     // Sezon Sıralaması: puan yalnız tabloda zaten doğrulanmış satırlardan; istemcinin bildirdiği hiçbir toplam okunmaz
     if (level === 'sezon') {
@@ -308,6 +322,18 @@ function parseRun(b: Record<string, unknown>): Run | string {
   const deaths = Number(b.deaths)
   const items = Number(b.items)
   let key: string
+  // Kum Saati: istemci kesit sayısını (`n`) ve toplam süreyi (`ms`) bildirir; ikisi haftanın sırasına, kesitlerin alt
+  // sınırına ve kum saatinin bankasına göre doğrulanır (kumCheck), tabloya tek sayı olarak yazılır (kumEncode)
+  if (level === 'kumsaati') {
+    const week = typeof b.week === 'string' ? b.week : ''
+    if (!weekOk(week)) return 'Bu haftanın kum saati kapandı'
+    const n = Number(b.n)
+    const ms = Number(b.ms)
+    const why = kumCheck(week, n, ms, (c) => minScoreMs(`mucadele:${c.id}`))
+    if (why) return why
+    if (!Number.isInteger(deaths) || deaths < 0 || deaths > 9999) return 'Geçersiz düşüş sayısı'
+    return { key: kumKey(week), timeMs: kumEncode(n, ms), deaths, items: 0, points: null }
+  }
   if (level === 'gunluk') {
     const day = typeof b.day === 'string' ? b.day : ''
     if (!dayOk(day)) return 'Bu günün meydan okuması kapandı'

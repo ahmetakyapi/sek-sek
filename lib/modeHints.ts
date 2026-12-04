@@ -3,7 +3,7 @@
  * oklarla gezinti. Metinler Türkçe anahtardır; arayüz `t()` ile çevirir.
  */
 
-export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'tower' | 'marathon' | 'chase' | 'rage' | 'chain' | 'rooms' | 'cark' | 'event' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
+export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'tower' | 'marathon' | 'chase' | 'rage' | 'chain' | 'rooms' | 'cark' | 'event' | 'kumsaati' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
 
 export interface ModeMeta {
   id: ModeId
@@ -23,7 +23,7 @@ export interface ModeMeta {
 
 /** Kutucuk sırası (ızgaradaki sıra): ilk dokuzu sayı tuşlarıyla açılır */
 export type TileId = Exclude<ModeId, 'daily' | 'trio' | 'tournament'>
-export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community', 'event']
+export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community', 'event', 'kumsaati']
 
 /** Modun görünen adı (Türkçe anahtar; arayüz t() ile çevirir) */
 export const NAME: Record<ModeId, string> = {
@@ -43,6 +43,7 @@ export const NAME: Record<ModeId, string> = {
   rooms: 'Kaçış Odaları',
   cark: 'Çarkıfelek',
   event: 'Haftanın Etkinliği',
+  kumsaati: 'Kum Saati',
   duel: 'Düello',
   coop: 'Co-op',
   gezgin: 'Gezgin Turu',
@@ -110,6 +111,15 @@ export const MODES: Record<ModeId, ModeMeta> = {
     isNew: true,
     tags: 'haftanın etkinliği haftalık etkinlik sinir bozucu kural üç şehir sezon event weekly',
     howto: ['Her hafta bir Sinir Bozucu kuralı ve üç şehir gelir.', 'Kilitli şehir de koşulur; her şehrin en iyisi sayılır.', 'Üçünü bitirince toplam skorunla haftalık sıralamaya girersin.'],
+  },
+  kumsaati: {
+    id: 'kumsaati',
+    heat: 3,
+    players: 1,
+    ranked: true,
+    isNew: true,
+    tags: 'kum saati zaman banka süre kesit haftalık sıralama hourglass sand time bank weekly sections',
+    howto: ['Haftanın kesitleri arka arkaya gelir; kum saati oynarken akar.', 'Her biten kesit kum saatine süre ekler; tur başa döner, eklenen süre azalır.', 'Kum bitince koşu biter: çok kesit bitiren haftanın sıralamasında önde.'],
   },
   tower: {
     id: 'tower',

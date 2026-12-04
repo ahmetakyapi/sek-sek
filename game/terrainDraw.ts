@@ -118,6 +118,12 @@ const LOOK: Record<CityKey, Look> = {
   gumushane: { mat: 'schist', cap: 'snow' },
   // Tunceli: Munzur kanyonunun gri-bej kalkeri, yağmurun yivlediği yuvarlak bloklar; üstü vadinin çimeni
   tunceli: { mat: 'karst', cap: 'grass' },
+  // Burdur: Sagalassos'un krem-beyaz mermeri, damarlı iri bloklar; üstü göl kıyısının çimeni
+  burdur: { mat: 'marble', cap: 'grass' },
+  // Aksaray: Ihlara'nın bej-pembe volkanik tüfü, dikey çatlaklı kanyon tabakaları; üstü vadinin çimeni
+  aksaray: { mat: 'canyon', cap: 'grass' },
+  // Hakkari: Cilo eteğinin koyu menekşe-gri şisti, eğik yapraklı; üstü Berçelan yaylasının çimeni
+  hakkari: { mat: 'schist', cap: 'grass' },
 }
 
 /**

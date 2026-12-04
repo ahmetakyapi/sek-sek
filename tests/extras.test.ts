@@ -297,8 +297,8 @@ describe('Mağaza', () => {
       const prices = closetPrice(h)
       expect(all).toBeGreaterThanOrEqual(prices)
       // hepsi alınca yolun parçasının büyük kısmı harcanmış olur (seçim anlamlı kalsın). Şehir eklendikçe yol büyür ve fiyat sabit kalır
-      // (alınmış parçanın fiyatını artırmak cüzdanı eksiye düşürürdü); görev ve sezon ödülleri de parça getirir: oran 0,75 (3 Aralık 2026)
-      expect(prices).toBeGreaterThan(all * 0.75)
+      // (alınmış parçanın fiyatını artırmak cüzdanı eksiye düşürürdü); görev, sezon ve takvim ödülleri de parça getirir: oran 0,7 (4 Aralık 2026, 61 şehir)
+      expect(prices).toBeGreaterThan(all * 0.7)
     }
   })
   it('görünüm seçenekleri: her yolcu için saç stili ≥ 5, saç rengi ≥ 8, ten 6, kıyafet rengi ≥ 8, desen ≥ 4, göz rengi ≥ 4, ifade ≥ 4, duruş ve koşu tarzı; temel renkler ücretsiz', () => {

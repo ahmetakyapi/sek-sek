@@ -16,6 +16,8 @@ import { useLastWinner } from '@/components/Tournament'
 import { eventFor, mondayOf } from '@/lib/gorevler'
 import { CarkGlyph } from '@/components/Cark'
 import { QuizGlyph } from '@/components/Quiz'
+import { HourglassGlyph } from '@/components/KumSaati'
+import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/kumsaati'
 import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
@@ -96,6 +98,8 @@ export function ModesHub({
   onTournament,
   onEvent,
   eventDone,
+  onKum,
+  kum,
   onTasks,
   tasks,
   onGezgin,
@@ -176,6 +180,9 @@ export function ModesHub({
   /** Haftanın Etkinliği ve bu hafta biten şehir sayısı (0-3) */
   onEvent: () => void
   eventDone: number
+  /** Kum Saati: bitirilen mücadele sayısı (`KUM_UNLOCK` ile açılır) ve cihazdaki haftalık rekor */
+  onKum: () => void
+  kum: KumMark | null | undefined
   /** Görevler ekranı; bugün biten görev ve sezon basamağı (Bugün başlığındaki giriş) */
   onTasks: () => void
   tasks: { daily: number; tier: number }
@@ -273,6 +280,7 @@ export function ModesHub({
     rooms: rooms.open > 0,
     cark: rulesOpen,
     event: true,
+    kumsaati: challengeDone >= KUM_UNLOCK,
     duel: true,
     coop: true,
     gezgin: true,
@@ -307,6 +315,7 @@ export function ModesHub({
     rooms: onRooms,
     cark: onCark,
     event: onEvent,
+    kumsaati: onKum,
     duel: go('duel', onDuel),
     coop: go('coop', onCoop),
     gezgin: onGezgin,
@@ -381,6 +390,7 @@ export function ModesHub({
     rooms: t('Kapalı bulmaca odaları: anahtar, sandık, ışınlanma, uçuş.'),
     cark: t('Çark şehri ve kuralı seçer; bitir, parça kazan.'),
     event: t('Her hafta bir Sinir Bozucu kuralıyla üç şehir; toplam skor sıralanır.'),
+    kumsaati: t('Haftanın kesitleri arka arkaya; her kesit kum saatine süre ekler.'),
     duel: t('İki oyuncu aynı yolda yarışır, yan yana ya da sırayla.'),
     coop: t('İki yolcu tek klavyede birlikte ilerler.'),
     gezgin: t('Tohumdan çıkan kesitleri koş, toplamını yaz.'),
@@ -665,7 +675,7 @@ export function ModesHub({
                 )}
               </TileGroup>
             ) : null}
-            {vis('event') || vis('rush') || vis('tower') || vis('marathon') || vis('chase') || vis('rage') || vis('chain') || vis('rooms') || vis('cark') ? (
+            {vis('event') || vis('kumsaati') || vis('rush') || vis('tower') || vis('marathon') || vis('chase') || vis('rage') || vis('chain') || vis('rooms') || vis('cark') ? (
               <TileGroup label={t('Meydan Okuma')} glyph="▲" tone="var(--color-coral)" className="wide:col-span-2 lg:wide:col-span-4" cols="wide:grid-cols-2 lg:wide:grid-cols-4">
                 {vis('event') && (
                   <ModeTile
@@ -677,6 +687,25 @@ export function ModesHub({
                     onClick={() => activate('event')}
                     extra={<RankChip onClick={() => onBoard('modlar', 'etkinlik')} />}
                     art={<RuleIcon rule={ev.rule} size={30} className="text-coral" />}
+                  />
+                )}
+                {vis('kumsaati') && (
+                  <ModeTile
+                    id="kumsaati"
+                    tone="var(--color-coral)"
+                    title={t('Kum Saati')}
+                    desc={tileDesc.kumsaati}
+                    status={
+                      challengeDone < KUM_UNLOCK
+                        ? t('{k}/{n} mücadele bitir, açılsın', { n: KUM_UNLOCK, k: challengeDone })
+                        : kum?.week === kumWeek(today)
+                          ? t('Bu hafta {n} kesit', { n: kum.n })
+                          : t('Bu haftanın kesitleri hazır')
+                    }
+                    locked={challengeDone < KUM_UNLOCK}
+                    onClick={() => activate('kumsaati')}
+                    extra={<RankChip onClick={() => onBoard('modlar', 'kumsaati')} />}
+                    art={<HourglassGlyph fill={0.65} className={`h-[42px] w-[31px] ${challengeDone >= KUM_UNLOCK ? '' : 'opacity-40 grayscale'}`} />}
                   />
                 )}
                 {vis('rush') && (

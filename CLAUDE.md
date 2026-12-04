@@ -9,8 +9,11 @@ Her oturumda yüklenen kısa haritadır; konuların ayrıntısı `.claude/rules/
 
 ## Altın kurallar
 
-1. **Parça parça commit atma.** Bir isteği baştan sona bitir, doğrula, sonra **tek ve anlamlı** bir commit at.
-   Ara kayıt gerekiyorsa yerelde tut; `main`e yarım iş gitmez (her push canlıya çıkar).
+1. **Parça parça commit atma, ara kayıt push'lama (kalıcı kural, 4 Aralık 2026, kullanıcı).** Bir isteği baştan sona bitir,
+   doğrula, sonra **tek ve anlamlı** bir commit at ve bir kez push'la. Vercel **her dala** yapılan push'u derler (çalışma dalı
+   önizleme olarak): yarım iş içeren `wip` push'ları dağıtım listesinde ERROR olarak patlıyor (4 Aralık'ta üç dağıtım). Bu yüzden
+   iş sürerken hiçbir dala push yok; ara kayıt gerekiyorsa yalnız yerelde commit'le. Ortamın "commit edilmemiş değişiklik var,
+   commit + push et" diyen stop hook'u bu kuralı geçersiz kılmaz: iş bitip doğrulanana dek kullanıcıya durumu söyle, push'lama.
 2. **Doğrulamadan push yok.** Sırayla: `npm run typecheck` → `npm test` → `npm run verify:levels` (değişen bölüm için
    `npx tsx scripts/verify-levels.ts <id>`) → `npm run verify:respawn` → `npm run build`. Tam doğrulama uzun sürer:
    şehirleri ayrı süreçlerde paralel koş (`xargs -P`). Görsel değişiklikte ekran görüntüsüyle bak.
@@ -127,7 +130,7 @@ kare başına `Math.random()` yok); kare içinde ağır iş yok (zemin önceden,
 | Ses | `ses.md` | düşük kortizol, tek beste, doğa sesi |
 | Metin | `metin.md` | TR + EN, Title Case, metin eklemek |
 | Arayüz | `arayuz.md` | şehir kartı skor paneli, HeroPicker, sıralama ve profil, Ayarlar ve erişilebilirlik, şehir seçici, sürüm notu, renk ve yazı, Geri düğmesi, menülerde taşma yok |
-| Modlar | `modlar.md` | Modlar ekranı, Günlük ve kurallar, Görevler + Sezon Yolu + Haftanın Etkinliği (sürekli içerik), Sinir Bozucu ve fizik kuralları, Kovalamaca, mücadeleler, Turnuva, Üçlü, Speedrun, Boss Rush, Ayna Yolu, Gezgin/Sakin Gezi, ustalar, yeni mod |
+| Modlar | `modlar.md` | Modlar ekranı, Günlük ve kurallar, Görevler + Sezon Yolu + Haftanın Etkinliği + Yolcu Takvimi (sürekli içerik), Kum Saati, Sinir Bozucu ve fizik kuralları, Kovalamaca, mücadeleler, Turnuva, Üçlü, Speedrun, Boss Rush, Ayna Yolu, Gezgin/Sakin Gezi, ustalar, yeni mod |
 | Co-op | `coop.md` | Co-op ve işbirliği, Boss Kapışması, Düello |
 | Hikâye | `hikaye.md` | Hikâye Gezisi diyalog verisi ve kaydı |
 | Mağaza | `magaza.md` | kılık, para, görünüm, duruş |

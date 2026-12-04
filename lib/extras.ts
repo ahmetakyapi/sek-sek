@@ -33,7 +33,7 @@ export const SCARVES: Scarf[] = [
 
 /**
  * Ödül atkıları: nazar boncuğuyla değil görevlerle açılır (`need` kullanılmaz). `sezon-01`…`sezon-12` ayın Sezon Yolu'nun
- * 15. basamağı (her yıl aynı ay aynı atkı), `hafta-*` Haftalık Sandık'ın dönen ödülü. Sahiplik kayıttan hesaplanır
+ * 15. basamağı (her yıl aynı ay aynı atkı), `hafta-*` Haftalık Sandık'ın dönen ödülü, `takvim-yolcu` Yolcu Takvimi'nin yedinci günü. Sahiplik kayıttan hesaplanır
  * (lib/gorevler.ts `rewardScarves`); renk yalnız atkıya boyanır, yeni çizim yok.
  */
 export const REWARD_SCARVES: Scarf[] = [
@@ -55,6 +55,8 @@ export const REWARD_SCARVES: Scarf[] = [
   { id: 'hafta-bakir', name: 'Bakır', nameEn: 'Copper', color: '#b8673a', shade: '#844420', need: 0 },
   { id: 'hafta-gul', name: 'Gül Kurusu', nameEn: 'Dusty Rose', color: '#c27a86', shade: '#8e525c', need: 0 },
   { id: 'hafta-hardal', name: 'Hardal', nameEn: 'Mustard', color: '#c9a227', shade: '#927414', need: 0 },
+  // Yolcu Takvimi'nin ilk yedi günü (lib/gorevler.ts TAKVIM_SCARF)
+  { id: 'takvim-yolcu', name: 'Yolcu Laciverdi', nameEn: 'Wayfarer Indigo', color: '#4a5cb8', shade: '#2e3a80', need: 0 },
 ]
 /** bütün atkılar: çizim, profil ve paylaşım kartı kimlikten renge buradan bakar */
 export const ALL_SCARVES: Scarf[] = [...SCARVES, ...REWARD_SCARVES]

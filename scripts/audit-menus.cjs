@@ -29,7 +29,10 @@ const NEWS = { ...SAVE, best: { ...best, izmir: { ...best.izmir, v: 'eski' } }, 
 const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 const shift = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10)
 const MONDAY = shift(TODAY, -((new Date(TODAY + 'T00:00:00Z').getUTCDay() + 6) % 7))
-const GOREV = { ...SAVE, gorev: { day: TODAY, d: [2, 1, 40], week: MONDAY, w: [8, 3, 40, 5] }, odul: { [`g:${TODAY}`]: 3, [`g:${shift(TODAY, -1)}`]: 15, [`g:${shift(TODAY, -2)}`]: 15, [`h:${MONDAY}`]: 31, [`h:${shift(MONDAY, -7)}`]: 31 } }
+const GOREV = { ...SAVE, gorev: { day: TODAY, d: [2, 1, 40], week: MONDAY, w: [8, 3, 40, 5] }, odul: { [`g:${TODAY}`]: 3, [`g:${shift(TODAY, -1)}`]: 15, [`g:${shift(TODAY, -2)}`]: 15, [`h:${MONDAY}`]: 31, [`h:${shift(MONDAY, -7)}`]: 31, [`t:${shift(TODAY, -1)}`]: 1, [`t:${shift(TODAY, -2)}`]: 1 } }
+/** Kum Saati: üç mücadele bitmiş (mod açık), bu haftanın rekoru olan yolcu; koşuda kum biter (süre bankayı aşar) */
+const KUM = { ...SAVE, challenges: { 'corum-leblebi-2': 15200, 'sinop-kale-2': 12000, 'ordu-boztepe-2': 17000 } }
+const TIME_UP = "eval:(()=>{const w=window.__mk.world();w.started=true;w.time=999})()"
 const FINISH = "eval:(()=>{const w=window.__mk.world();w.started=true;w.time=73.4;w.deaths=2;if(w.pickups[0])w.pickups[0].taken=true;w.complete=true;w.events.push({type:'complete'})})()"
 /** ekran adı → [kayıt, adımlar]. Adım: düğme adı · tab:ad · key:Tuş · wait:ms · eval:js */
 const SCREENS = {
@@ -47,6 +50,8 @@ const SCREENS = {
   modlar: [SAVE, ['Modlar']],
   'modlar-yeni-oyuncu': [null, ['Modlar']],
   'modlar-ara': [SAVE, ['Modlar', 'key:/', 'type:kangal']],
+  // Kum Saati kutucuğu açık (üç mücadele bitmiş): arama onu bulur
+  'modlar-kum': [KUM, ['Modlar', 'key:/', 'type:kum saati']],
   'modlar-ara-yok': [SAVE, ['Modlar', 'key:/', 'type:zzzz']],
   'modlar-suzgec': [SAVE, ['Modlar', 'Birlikte']],
   'modlar-nasil': [SAVE, ['Modlar', 'Mücadeleler', 'wait:300']],
@@ -130,6 +135,12 @@ const SCREENS = {
   'dukkan-atki-odul': [GOREV, ['Karakter', 'Mağaza', 'tab:Atkı']],
   'skorlar-sezon': [SAVE, ['Skorlar', 'tab:Günlük', 'Sezon']],
   'skorlar-etkinlik': [SAVE, ['Skorlar', 'tab:Modlar', 'Etkinlik']],
+  // Kum Saati: kurulum (haftanın kesitleri + sıralama), bir kesit bitip kum bitince sonuç, İngilizce, Skor Tablosu sekmesi
+  kumsaati: [KUM, ['Modlar', 'Kum Saati']],
+  'kumsaati-en': [{ ...KUM, lang: 'en' }, ['Modes', 'Hourglass']],
+  'kumsaati-sonu': [KUM, ['Modlar', 'Kum Saati', '▶ Kum Saatini Çevir', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
+  'kumsaati-sonu-en': [{ ...KUM, lang: 'en' }, ['Modes', 'Hourglass', '▶ Turn the Hourglass', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
+  'skorlar-kumsaati': [SAVE, ['Skorlar', 'tab:Modlar', 'Kum Saati']],
   dukkan: [SAVE, ['Karakter', 'Mağaza']],
   'dukkan-sac': [SAVE, ['Karakter', 'Mağaza', 'tab:Saç']],
   'dukkan-ten': [SAVE, ['Karakter', 'Mağaza', 'tab:Ten ve Göz']],
@@ -149,7 +160,7 @@ const SCREENS = {
 
 /** yolcu ayrıntısının örnek profili (GET /api/players/profile) */
 const PROFILE = (name) => ({ name, since: '2026-09-14T10:00:00.000Z', hero: 'memo', kit: { head: 'yok', face: 'yok', back: 'yok' }, scarf: 'erguvan', title: 'Yolcu', cities: Object.fromEntries(LEVEL_IDS.slice(0, 31).map((id, i) => [id, { id, timeMs: 60000 + i * 1300, deaths: i % 4, items: 3 - (i % 3), plays: 2, rank: 1 + ((i * 7) % 30), medal: ['altin', 'gumus', 'bronz', null][i % 4], full: i % 4 === 0, stamp: true, charm: i % 2 === 0, boss: true }])), earned: ['firstCity'], pins: ['firstCity'], totals: { keeps: 70, stamps: 31, charms: 16, bosses: 31, golds: 8, seals: 2 }, trioDays: 3, streak: 2, podium: {}, recent: [], runs: 90, playMs: 9000000 })
-const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'Elif Su', 'Mert', 'Zeynep', 'Baran', 'Ada'].map((name, i) => ({ name, timeMs: 52000 + i * 4300, deaths: i % 7, items: 3 - (i % 3), minDeaths: i % 5, maxItems: 3, plays: 1 + (i % 6), cities: 28 - i * 2, keeps: 84 - i * 6, stamps: 28 - i * 2, charms: 20 - i, bosses: 28 - i * 2, found: 132 - i * 9, rank: i + 1, total: 11, me: name === 'Deniz', hero: i % 2 ? 'memo' : 'uktun' }))
+const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'Elif Su', 'Mert', 'Zeynep', 'Baran', 'Ada'].map((name, i) => ({ name, timeMs: 52000 + i * 4300, deaths: i % 7, items: 3 - (i % 3), minDeaths: i % 5, maxItems: 3, plays: 1 + (i % 6), cities: 28 - i * 2, keeps: 84 - i * 6, stamps: 28 - i * 2, charms: 20 - i, bosses: 28 - i * 2, found: 132 - i * 9, n: 14 - i, rank: i + 1, total: 11, me: name === 'Deniz', hero: i % 2 ? 'memo' : 'uktun' }))
 
 ;(async () => {
   const browser = await chromium.launch()
@@ -159,7 +170,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
     for (const [name, [save, steps, query]] of Object.entries(SCREENS).filter(([n]) => !process.env.ONLY || n.includes(process.env.ONLY))) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
-      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event'])))
+      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati'])))
       if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       const page = await ctx.newPage()
       await page.route('**/api/scores**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, first: true, improved: true, better: { time: true, deaths: true, items: true }, bestMs: 73400, rank: 3, total: 11 } }) : r.fulfill({ json: { scores: rows(), total: 11 } })))

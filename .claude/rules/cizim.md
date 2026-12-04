@@ -35,6 +35,15 @@ paths:
   damar), `karst` (Tunceli kalkeri). İnce taş örgüsü maliyeti katlar: taş alanı ~500 px²'nin altına inmesin (şist 3,3 → 2,15 ms).
   Ölçüm ~2,0 ms/hücre (yük altında). Föyde palet denemek: `terrain.cjs --pal=şehir:tile,tileLight,tileDark,tileTop`, kadraj `şehir@x:y`.
   Malzemeyle palet birlikte düşünülür: "koyu şist" sıcak bej paletle bej görünür; malzeme çizerine palet önerisi de sor.
+- **Su, bayrak, kapı (4 Aralık 2026, kullanıcı: görsellik artsın).** Ön tamponda piksel kalan üç oynanış öğesi ekran
+  çözünürlüğüne geçti (`render.ts`, ön tampondan önce, ay canavarından sonra çizilir: nesne, ada, parçacık önde kalır).
+  Su (`drawWaterHD`): sütun koşuları katman başına tek `Path2D`'de toplanır, katman başına tek dolgu (karo başına boyama yok);
+  derinlik `DEPTH_BANDS` beş ince yarı saydam bant (gradyan yok), yüzey altında gök yansıması (`sky[2]`), kayan pırıltı, derinde
+  ışık ağı, kıyı köpüğü. Yüzülen su dalgalı ve yuvarlak köpüklü; öldüren su düz, koyu, ucu öne kıvrılan sivri köpük dişli (diken
+  gibi düz üçgen değil, yine de yüzülen sudan tek bakışta ayrılır); renk körü çizgileri gövdeye kırpılır. Zehirli su ön tamponda
+  kaldı (`drawPoison`). Bayrak (`drawFlagsHD`): bez dalgası tepe/etek eğrisi, kıvrımın ışıklı/koyu yüzü iki yarı saydam katman,
+  ay ve yıldız kıvrımla oynar. Kapı (`drawExitHD`): şehrin taşından basık kemer, kemer taşları, kilit taşı, sol söve ılık sağ
+  serin, nabızlı sıcak iç ışık, hale üç halkada (tek daire sert kenar bırakır). Ölçüm: su ~0,1-0,2 ms/kare (kayıt süresi).
 - Birimler: karakterler 100 birim boyunda (ayak tabanı orta noktası 0,0); boss’lar dünya pikselinde
   (gövde kutusunun taban ortası 0,0; `setInkWidth` dış hattı ona göre inceltir); zemin dünya pikselinde, parça parça önbellekte.
 - Ruh hâli bütün boss’larda aynı okunur: öfkeli kaş (saldırı), titreme (işaret), sarmal göz + yıldız (yorgun), kapalı göz (uyku).

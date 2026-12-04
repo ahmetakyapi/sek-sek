@@ -58,6 +58,8 @@ const PRINT_LIFE = 5
 /** dash izi: kopyalar arası dünya pikseli, ömür (sn), en çok kopya */
 /** yüzülen su: açık turkuaz (yüzey, derin, dalga) — öldüren suyla karışmasın */
 const SWIM_COLORS = ['#5cc4cf', '#3fa9b8', '#a8eef2']
+/** suyun derinlik bantları: yüzeyden kaç px aşağıda başlar (drawWaterHD) */
+const DEPTH_BANDS = [8, 17, 27, 39, 54]
 /** zehirli su (kükürtlü çukur): asit yeşili, koyu dip, açık köpük; öldüren mavi su ve yüzülen turkuazla karışmasın */
 const POISON_COLORS = ['#a6e04a', '#4c8a2e', '#eaff9e']
 
@@ -93,7 +95,6 @@ const GROUND_Y = 20 * T
 const LAYER_TOP = 125
 
 /** bayraktaki beş köşeli yıldız (5x5) */
-const STAR = ['..#..', '..#..', '#####', '.###.', '.#.#.']
 
 export class Renderer {
   private canvas: HTMLCanvasElement
@@ -1139,7 +1140,7 @@ export class Renderer {
     this.drawDynamicTiles(f, w, cx, cy)
     this.drawCrumbles(f, w, cx, cy)
     if (w.hasLift) this.drawLift(f, w, cx, cy)
-    this.drawWater(f, w, cx, cy)
+    this.drawWater(f, w, cx)
     if (w.hasFalls) this.drawFalls(f, w, cx, cy)
     if (w.hasFrost) this.drawFrost(f, w, cx, cy)
     if (w.hasTide) this.drawTide(f, w, cx)
@@ -1171,6 +1172,10 @@ export class Renderer {
 
     // Van gölünün canavarı ön tampondan (su) önce: su gövdesinin altını örter, hörgüçler sudan çıkar
     if (this.lakeRuns.length) this.drawLakeMonster(hdX, hdY)
+    this.drawWaterHD(w, hdX, hdY)
+    this.drawFlagsHD(w, hdX, hdY)
+    this.drawExitHD(w.exit, hdX, hdY)
+    if (w.warp) this.drawExitHD(w.warp, hdX, hdY, true)
     if (w.hasRealm) this.drawRealmTint(f, w)
     // atmosferin ışık örtüsü (ışık, ılık ton, vinyet, fener halesi) düşük çözünürlükte kurulur; temel kademede ön
     // tampona biner (ek tam ekran karışım yok), zengin kademede karakterlerin de üstüne tam çözünürlükte basılır
@@ -2310,6 +2315,113 @@ export class Renderer {
         for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6f0e0' : '#e8a82a')
         break
       }
+      case 'burdur': {
+        // ceviz ezmecisi: tezgâhta uzun ceviz ezmesi kalıpları ve dilimleri, tepsi dolusu ceviz içi, kırık kabuklar; flamingo pembesi tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6e4c34')
+        rect(b, x - 4, bot - 8, 26, 1, '#8e6a4a')
+        // ceviz ezmesi: kahverengi, damarlı uzun kalıp; önde kesilmiş dilimler
+        for (const [dx, w] of [[-3, 12], [-2, 10]] as const) {
+          const yy = dx === -3 ? bot - 11 : bot - 14
+          rect(b, x + dx, yy, w, 3, '#7a4a2c')
+          rect(b, x + dx, yy, w, 1, '#a46a40')
+          for (let k = 1; k < w; k += 3) rect(b, x + dx + k, yy + 1, 1, 1, '#c8945e')
+        }
+        for (let i = 0; i < 3; i++) {
+          rect(b, x + 10 + i * 3, bot - 11, 2, 3, '#7a4a2c')
+          rect(b, x + 10 + i * 3, bot - 11, 1, 1, '#c8945e')
+        }
+        // ceviz tepsisi: bakır tepsi, ceviz içleri
+        rect(b, x + 16, bot - 10, 8, 2, '#c8763a')
+        rect(b, x + 16, bot - 10, 8, 1, '#f2b070')
+        for (let i = 0; i < 3; i++) {
+          rect(b, x + 17 + i * 2, bot - 12 + (i % 2), 2, 2, '#b4824e')
+          rect(b, x + 17 + i * 2, bot - 12 + (i % 2), 1, 1, '#dcae78')
+        }
+        // askıda ceviz torbası, hafifçe sallanır
+        const sw = Math.round(Math.sin(this.t * 1.1))
+        rect(b, x + 20, bot - 30, 1, 6, '#5a3c26')
+        rect(b, x + 18 + sw, bot - 24, 5, 6, '#d8c4a0')
+        rect(b, x + 18 + sw, bot - 24, 1, 6, '#f2e4c4')
+        rect(b, x + 19 + sw, bot - 21, 1, 1, '#8a6038')
+        rect(b, x + 21 + sw, bot - 20, 1, 1, '#8a6038')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f8f2e6' : '#f07a8a')
+        break
+      }
+      case 'aksaray': {
+        // halı tezgâhı: dikey dokuma tezgâhı, yarısı dokunmuş kökboya kırmızısı Taşpınar halısı, gergin çözgü ipleri; yanında yün yumakları
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4632')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a644a')
+        // tezgâh çerçevesi
+        rect(b, x - 2, bot - 28, 2, 20, '#7a5234')
+        rect(b, x + 16, bot - 28, 2, 20, '#7a5234')
+        rect(b, x - 2, bot - 28, 1, 20, '#a07450')
+        rect(b, x - 3, bot - 29, 22, 2, '#8a6040')
+        rect(b, x - 3, bot - 29, 22, 1, '#b08458')
+        // çözgü: üstte açık ipler
+        for (let k = 1; k < 16; k += 2) rect(b, x + k, bot - 27, 1, 8, '#efe2c8')
+        // dokunmuş yarı: kırmızı zemin, lacivert göbek, krem kenar, sarı motif
+        rect(b, x, bot - 19, 16, 10, '#b8302e')
+        rect(b, x, bot - 19, 16, 1, '#f0e0c0')
+        rect(b, x, bot - 19, 1, 10, '#f0e0c0')
+        rect(b, x + 15, bot - 19, 1, 10, '#f0e0c0')
+        rect(b, x + 4, bot - 17, 8, 6, '#2e3a6a')
+        rect(b, x + 7, bot - 15, 2, 2, '#f0c45a')
+        for (const dx of [2, 13]) rect(b, x + dx, bot - 15, 1, 2, '#f0c45a')
+        // dokuyucunun mekiği: atkı ipi satırda gidip gelir
+        const sh = Math.round((Math.sin(this.t * 1.6) * 0.5 + 0.5) * 12)
+        rect(b, x + 1 + sh, bot - 20, 3, 1, '#c8562e')
+        // yün yumakları
+        for (const [dx, col, lit] of [[19, '#c8302e', '#ee6a5a'], [21, '#2e4a8a', '#5a7ac0'], [20, '#e8b83a', '#fad870']] as const) {
+          const yy = dx === 20 ? bot - 13 : bot - 10
+          disc(b, x + dx, yy, 2, col)
+          rect(b, x + dx - 1, yy - 1, 1, 1, lit)
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4ecdc' : '#b8302e')
+        break
+      }
+      case 'hakkari': {
+        // kilimci: askıda göz göz desenli yün kilimler, tezgâhta katlı kilim yığını ve boyalı yün çileleri; kilim kırmızısı tente
+        rect(b, x - 4, bot - 8, 26, 8, '#5e4230')
+        rect(b, x - 4, bot - 8, 26, 1, '#7e6048')
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        // asılı kilimler: hafifçe dalgalanır; baklava (göz) motifleri
+        const kilim = (kx: number, w: number, field: string, motif: string, edge: string) => {
+          const sw = Math.round(Math.sin(this.t * 1.2 + kx) * 0.6)
+          rect(b, x + kx, bot - 27, w, 12, field)
+          rect(b, x + kx, bot - 27, w, 1, edge)
+          rect(b, x + kx, bot - 16, w, 1, edge)
+          for (let k = 0; k < 2; k++) {
+            const my = bot - 24 + k * 5
+            const mx = x + kx + (w >> 1)
+            rect(b, mx, my - 1, 1, 1, motif)
+            rect(b, mx - 1, my, 3, 1, motif)
+            rect(b, mx, my + 1, 1, 1, motif)
+          }
+          for (let k = 0; k < w; k += 2) rect(b, x + kx + k + sw, bot - 15, 1, 2, edge)
+        }
+        kilim(-3, 8, '#c8402e', '#f2d27a', '#2e2a3a')
+        kilim(7, 7, '#2e4a7a', '#f2e6cc', '#c8402e')
+        kilim(16, 8, '#e0862a', '#2e2a3a', '#f2e6cc')
+        // katlı kilim yığını
+        for (let i = 0; i < 3; i++) {
+          rect(b, x - 2 + (i % 2), bot - 10 - i * 2, 10, 2, ['#c8402e', '#2e4a7a', '#e0862a'][i])
+          rect(b, x - 2 + (i % 2), bot - 10 - i * 2, 10, 1, ['#ee7a5a', '#5a7ab0', '#f8b45a'][i])
+        }
+        // yün çileleri
+        for (const [dx, col] of [[12, '#6a2a5a'], [16, '#3a7a4a'], [20, '#e8b83a']] as const) {
+          rect(b, x + dx, bot - 12, 3, 4, col)
+          rect(b, x + dx, bot - 12, 1, 4, 'rgba(255,255,255,0.3)')
+          rect(b, x + dx, bot - 10, 3, 1, 'rgba(0,0,0,0.2)')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f2e6cc' : '#c8402e')
+        break
+      }
       case 'elazig': {
         // orcikçi: askıda sallanan kayısı rengi orcik dizileri, tezgâhta kayısı kasaları ve kuru kayısı
         rect(b, x - 4, bot - 8, 26, 8, '#6e4c34')
@@ -3439,6 +3551,79 @@ export class Renderer {
         rect(b, x + 15, bot - 3, 4, 1, '#ffffff')
         break
       }
+      case 'burdur': {
+        // Sagalassos: kaidede iki mermer sütun ve üstünde arşitrav parçası, dibinde Antoninler Çeşmesi'nin turkuaz havuzu; su şırıldar
+        rect(b, x - 2, bot - 3, 22, 3, '#3cb8bc')
+        rect(b, x - 2, bot - 3, 22, 1, '#d8f8f2')
+        rect(b, x - 2, bot - 4, 22, 1, '#e6d6b4')
+        for (const dx of [2, 12]) {
+          rect(b, x + dx - 1, bot - 6, 6, 2, '#d8c8a6')
+          rect(b, x + dx, bot - 24, 4, 18, '#ecdcbc')
+          rect(b, x + dx, bot - 24, 1, 18, '#fff6e2')
+          rect(b, x + dx + 3, bot - 24, 1, 18, '#b4a084')
+          for (let y = bot - 22; y < bot - 7; y += 3) rect(b, x + dx + 2, y, 1, 2, '#d0bf9e')
+          rect(b, x + dx - 1, bot - 26, 6, 2, '#e4d2b0')
+          rect(b, x + dx - 1, bot - 26, 6, 1, '#fff2d8')
+        }
+        rect(b, x, bot - 30, 18, 4, '#e6d6b4')
+        rect(b, x, bot - 30, 18, 1, '#fff4dc')
+        rect(b, x, bot - 27, 18, 1, '#b4a084')
+        for (let k = 2; k < 18; k += 4) rect(b, x + k, bot - 29, 2, 1, '#c8b694')
+        // çeşme ağzından su
+        const k = (this.t * 1.5) % 1
+        rect(b, x + 9, bot - 12, 1, 8, 'rgba(220,250,246,0.85)')
+        rect(b, x + 8 + Math.round(k * 3), bot - 3 - Math.round(Math.sin(k * Math.PI) * 2), 1, 1, '#ffffff')
+        break
+      }
+      case 'aksaray': {
+        // Sultanhanı taçkapısı: kesme taş çerçeve, sivri kemerli niş, mukarnas sıraları, geometrik bordür, kara kapı
+        rect(b, x, bot - 3, 18, 3, '#a88a68')
+        rect(b, x, bot - 3, 18, 1, '#c8a880')
+        rect(b, x + 1, bot - 32, 16, 29, '#dcbc96')
+        rect(b, x + 1, bot - 32, 2, 29, '#f6e0ba')
+        rect(b, x + 15, bot - 32, 2, 29, '#a88a68')
+        rect(b, x + 1, bot - 32, 16, 1, '#fae6c4')
+        // bordür: kesik kesik geometrik şerit
+        for (let y = bot - 30; y < bot - 3; y += 2) {
+          rect(b, x + 3, y, 1, 1, '#b08e6a')
+          rect(b, x + 14, y + 1, 1, 1, '#b08e6a')
+        }
+        // sivri kemerli niş
+        rect(b, x + 5, bot - 22, 8, 19, '#a07c5c')
+        for (let i = 0; i < 5; i++) rect(b, x + 5 + Math.ceil(i * 0.8), bot - 27 + i, 8 - Math.ceil(i * 0.8) * 2 > 0 ? 8 - Math.ceil(i * 0.8) * 2 : 1, 1, '#a07c5c')
+        for (let row = 0; row < 3; row++) for (let k = 0; k < 4 - row; k++) rect(b, x + 6 + row + k * 2, bot - 22 + row * 2, 1, 1, '#ead0aa')
+        rect(b, x + 7, bot - 13, 4, 10, '#4a3428')
+        rect(b, x + 7, bot - 13, 1, 10, '#6a4a36')
+        break
+      }
+      case 'hakkari': {
+        // ters lale: kayanın dibinde uzun saplı, tepesi yaprak taçlı, altına sarkan turuncu-kırmızı çanlar; hafif rüzgârda sallanır
+        rect(b, x + 1, bot - 3, 16, 3, '#4a4452')
+        rect(b, x + 1, bot - 3, 16, 1, '#8a8296')
+        for (const [dx, h, ph] of [[5, 22, 0], [12, 17, 1.7]] as const) {
+          const sw = Math.round(Math.sin(this.t * 1.3 + ph) * 1)
+          const top = bot - 3 - h
+          for (let k = 0; k < h; k++) rect(b, x + dx + (k > h * 0.6 ? sw : 0), bot - 4 - k, 1, 1, '#4e7a34')
+          const tx = x + dx + sw
+          // yaprak tacı
+          rect(b, tx - 3, top - 2, 3, 1, '#6aa048')
+          rect(b, tx + 1, top - 2, 3, 1, '#6aa048')
+          rect(b, tx - 2, top - 3, 1, 1, '#8ac05a')
+          rect(b, tx + 2, top - 3, 1, 1, '#8ac05a')
+          rect(b, tx, top - 4, 1, 3, '#6aa048')
+          // sarkan çanlar
+          for (const cx of [-2, 0, 2]) {
+            rect(b, tx + cx, top, 1, 1, '#4e7a34')
+            rect(b, tx + cx - (cx ? 0 : 1), top + 1, cx ? 2 : 3, 3, cx ? '#e0562a' : '#f07a3a')
+            rect(b, tx + cx, top + 1, 1, 1, '#ffb070')
+            rect(b, tx + cx, top + 4, 1, 1, '#b83a22')
+          }
+        }
+        // sap dibinde birkaç yaprak
+        rect(b, x + 3, bot - 6, 3, 1, '#5a8a3e')
+        rect(b, x + 13, bot - 5, 3, 1, '#5a8a3e')
+        break
+      }
       case 'elazig': {
         // Harput Ulu Camii'nin eğri minaresi: kalın tuğla gövde sağa yatık, tuğla örgü kuşakları, kısa külah
         rect(b, x, bot - 3, 16, 3, '#8a7462')
@@ -4537,75 +4722,208 @@ export class Renderer {
       }
   }
 
-  private drawWater(b: Ctx, w: World, cx: number, cy: number) {
-    const s = CITY[this.city]
+  /** Ön tamponda yalnız zehirli su (Afyon ve benzeri) kalır; derin ve öldüren su ekran çözünürlüğünde boyanır (`drawWaterHD`). */
+  private drawWater(b: Ctx, w: World, cx: number) {
+    if (!w.poison.size) return
     const x0 = Math.floor(cx / T)
     const x1 = Math.ceil((cx + this.viewW) / T)
     for (let tx = x0; tx <= x1; tx++) {
-      let depth = 0
       for (let ty = 0; ty < w.rows; ty++) {
+        if (!w.poison.has(ty * w.cols + tx) || w.isTide(tx, ty)) continue
         const kind = w.tile(tx, ty)
-        // gelgit suyu kendi çizilir (drawTide): yüzü karo karo değil, akıcı iner çıkar
-        if ((kind !== WATER && kind !== SWIM) || w.isTide(tx, ty)) {
-          depth = 0
-          continue
-        }
-        // yüzülen su açık turkuaz (öldüren su şehrin koyu suyu): ikisi karışmasın
-        const pal = kind === SWIM ? SWIM_COLORS : s.water
-        const surface = depth === 0
-        const x = tx * T
-        const y = ty * T
-        if (w.poison.has(ty * w.cols + tx)) {
-          this.drawPoison(b, x, y, tx, surface)
-          depth++
-          continue
-        }
-        rect(b, x, y + (surface ? 6 : 0), T, T - (surface ? 6 : 0), pal[ty % 2 ? 1 : 0])
-        // derinlik: aşağı indikçe koyulaşır
-        const dk = Math.min(0.42, depth * 0.11)
-        if (dk > 0) rect(b, x, y, T, T, `rgba(8,14,36,${dk.toFixed(2)})`)
-        else rect(b, x, y + 12, T, 4, 'rgba(8,14,36,0.06)')
-        // öldüren su yüzülen sudan ayrı okunsun: daha koyu ve bulanık, yüzeyinde sivri köpük dişleri (girilmez)
-        if (kind === WATER) rect(b, x, y + (surface ? 6 : 0), T, T - (surface ? 6 : 0), `rgba(10,8,28,${Math.min(0.55, 0.28 + depth * 0.1).toFixed(2)})`)
-        // renk körü: öldüren su dikey çizgili (yüzülen suyla renkten bağımsız ayrılır)
-        if (kind === WATER && cb.mode !== 'yok') for (let i = 1; i < T; i += 4) rect(b, x + i, y + (surface ? 6 : 0), 1, T - (surface ? 6 : 0), 'rgba(255,236,190,0.3)')
-        if (surface && kind === WATER) {
-          const off = Math.floor(this.t * 5)
-          for (let i = 0; i < 16; i++) {
-            const k = (i + off + tx * 3) % 4
-            // sivri diş: tepe beyaz, etek mavimsi; sırayla kayar (yüzülen suyun yuvarlak dalgasından belirgin farklı)
-            const h = k === 0 ? 4 : k === 1 || k === 3 ? 2 : 1
-            rect(b, x + i, y + 7 - h, 1, h, k === 0 ? 'rgba(248,250,255,1)' : 'rgba(200,214,236,0.85)')
-          }
-          rect(b, x, y + 7, T, 1, 'rgba(10,8,28,0.6)')
-        } else if (surface) {
-          for (let i = 0; i < 16; i++) {
-            const h = Math.round(Math.sin(this.t * 3 + (x + i) * 0.35) * 1.2)
-            rect(b, x + i, y + 6 + h, 1, 2, pal[2])
-            // dalga tepesinde köpük
-            if (h < 0) rect(b, x + i, y + 6 + h, 1, 1, 'rgba(240,250,255,0.75)')
-          }
-          // kayan pırıltılar (yalnız yüzülen suda: berrak)
-          for (let g = 0; g < (kind === SWIM ? 2 : 0); g++) {
-            const gx = Math.floor((this.t * (14 + g * 6) + tx * 37 + g * 9) % 16)
-            if ((Math.floor(this.t * 2 + tx + g) & 3) !== 0) rect(b, x + gx, y + 9 + g * 3, 2, 1, 'rgba(255,255,255,0.55)')
-          }
-          // kıyıya vuran köpük
-          const shoreL = w.tile(tx - 1, ty) !== kind && w.tile(tx - 1, ty) !== 0
-          const shoreR = w.tile(tx + 1, ty) !== kind && w.tile(tx + 1, ty) !== 0
-          const surf = Math.round((Math.sin(this.t * 2.2 + tx) + 1) * 1.5)
-          if (shoreL) rect(b, x, y + 5, 2 + surf, 2, 'rgba(240,250,255,0.7)')
-          if (shoreR) rect(b, x + T - 2 - surf, y + 5, 2 + surf, 2, 'rgba(240,250,255,0.7)')
-        } else if (((tx * 7 + ty * 3 + Math.floor(this.t * 1.5)) % 5) === 0) {
-          // derinde ışık oyunu
-          const lx = Math.floor((this.t * 6 + tx * 11) % 14)
-          rect(b, x + lx, y + 4, 3, 1, 'rgba(200,235,255,0.08)')
-          rect(b, x + lx + 2, y + 5, 3, 1, 'rgba(200,235,255,0.06)')
-        }
-        depth++
+        if (kind !== WATER && kind !== SWIM) continue
+        const above = w.tile(tx, ty - 1)
+        this.drawPoison(b, tx * T, ty * T, tx, (above !== WATER && above !== SWIM) || w.isTide(tx, ty - 1))
       }
     }
-    void cy
+  }
+
+  /**
+   * Derin su (yüzülen, açık turkuaz) ve öldüren su (şehrin koyu suyu), ekran çözünürlüğünde boyalı (4 Aralık 2026). Sütun sütun
+   * su koşuları tek yolda toplanır, her katman tek dolgu: gövde, derinlikte koyulaşan üç yarı saydam bant (gradyan yok), yüzeyin
+   * hemen altında gök yansıması, kayan güneş pırıltıları, derinde ışık ağı, dalga tepesinde açık sırt ve köpük, kıyıya vuran
+   * köpük. Öldüren su düz yüzlü, koyu ve sivri köpük dişlidir (yüzülen suyun yuvarlak dalgasından ayrı okunur). Her şey saatten
+   * ve sütundan; kare başına rastgele yok. Ön tampondan önce çizilir: nesneler, ada ve parçacıklar suyun üstünde kalır.
+   */
+  private drawWaterHD(w: World, cx: number, cy: number) {
+    const c = this.ctx
+    const sc = this.scale
+    const s = CITY[this.city]
+    const t = this.t
+    const x0 = Math.max(0, Math.floor(cx / T) - 1)
+    const x1 = Math.min(w.cols - 1, Math.ceil((cx + this.viewW) / T) + 1)
+    const yMax = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T) + 1)
+    const X = (x: number) => (x - cx) * sc
+    const Y = (y: number) => (y - cy) * sc
+    // yüzülen suyun dalgası drawSwimHD'nin önündeki örtüyle aynı: ikisi üst üste oturur
+    const wave = (x: number) => Math.sin(t * 3 + x * 0.35) * 1.1
+    const P = () => ({ body: new Path2D(), d: [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()], sky: new Path2D(), crest: new Path2D(), foam: new Path2D(), glint: new Path2D(), deep: new Path2D(), any: false, surf: false })
+    const swim = P()
+    const kill = P()
+    const isWater = (tx: number, ty: number) => {
+      const k = w.tile(tx, ty)
+      return (k === WATER || k === SWIM) && !w.isTide(tx, ty) && !w.poison.has(ty * w.cols + tx)
+    }
+    for (let tx = x0; tx <= x1; tx++) {
+      let ty = 0
+      while (ty <= yMax) {
+        if (!isWater(tx, ty)) {
+          ty++
+          continue
+        }
+        const kind = w.tile(tx, ty)
+        const start = ty
+        while (ty < w.rows && w.tile(tx, ty) === kind && isWater(tx, ty)) ty++
+        const surface = start === 0 || !isWater(tx, start - 1)
+        const g = kind === SWIM ? swim : kill
+        g.any = true
+        const top = start * T + (surface ? 6 : 0)
+        const bot = ty * T
+        if (Y(bot) < 0 || Y(top) > this.canvas.height) continue
+        const xl = X(tx * T)
+        const xr = X(tx * T + T) + 0.6
+        const yb = Y(bot) + 0.6
+        // gövde: yüzülen suyun üst kenarı dalga, öldüren suyunki düz
+        if (surface && kind === SWIM) {
+          g.body.moveTo(xl, Y(top + wave(tx * T)))
+          for (let i = 2; i <= T; i += 2) g.body.lineTo(X(tx * T + i), Y(top + wave(tx * T + i)))
+          g.body.lineTo(xr, Y(top + wave(tx * T + T)))
+        } else {
+          g.body.moveTo(xl, Y(top))
+          g.body.lineTo(xr, Y(top))
+        }
+        g.body.lineTo(xr, yb)
+        g.body.lineTo(xl, yb)
+        g.body.closePath()
+        // derinlik: yüzeyden aşağı beş ince koyu bant (üst üste biner, gradyansız yumuşak koyulaşır)
+        const s0 = surface ? start * T : start * T - 16
+        const band = (pth: Path2D, d: number) => {
+          const yy = Math.max(top, s0 + d)
+          if (yy < bot) pth.rect(xl, Y(yy), xr - xl, yb - Y(yy))
+        }
+        DEPTH_BANDS.forEach((d, k) => band(g.d[k], d))
+        if (surface) {
+          g.surf = true
+          // yüzeyin hemen altında gök yansıması: iki ince bant, üstteki parlak
+          g.sky.rect(xl, Y(top + 1.6), xr - xl, 2.2 * sc)
+          g.sky.rect(xl, Y(top + 4.6), xr - xl, 1.2 * sc)
+          if (kind === SWIM) {
+            // dalga sırtı: tepe noktalarında kısa köpük
+            for (let i = 0; i < T; i += 2) {
+              const a = wave(tx * T + i)
+              if (a < -0.55) {
+                g.foam.moveTo(X(tx * T + i), Y(top + a))
+                g.foam.lineTo(X(tx * T + i + 2), Y(top + wave(tx * T + i + 2)))
+              }
+            }
+            g.crest.moveTo(xl, Y(top + wave(tx * T)))
+            for (let i = 2; i <= T; i += 2) g.crest.lineTo(X(tx * T + i), Y(top + wave(tx * T + i)))
+          } else {
+            // sivri köpük dişleri: sağa kayan, ucu öne kıvrılan kısa kırık dalgalar; biri uzun biri kısa (girilmez su tek bakışta
+            // okunur, diken gibi düz üçgen değil). Dünya kafesine oturur: sütun sınırında kopmaz, kıyıda duvara taşmaz
+            const off = (t * 5) % 8
+            const openL = isWater(tx - 1, start)
+            const openR = isWater(tx + 1, start)
+            for (let m = Math.ceil((tx * T - off) / 4) * 4 + off; m < tx * T + T; m += 4) {
+              const tall = Math.round((m - off) / 4) % 2 === 0
+              const h = tall ? 3.4 : 1.9
+              const l = openL ? m - 2.2 : Math.max(tx * T, m - 2.2)
+              const r = openR ? m + 2.2 : Math.min(tx * T + T, m + 2.2)
+              if (r - l < 2.5) continue
+              const base = top + 1
+              g.foam.moveTo(X(l), Y(base))
+              g.foam.quadraticCurveTo(X(m - 0.6), Y(base - h * 0.55), X(m + 0.7), Y(base - h))
+              g.foam.quadraticCurveTo(X(m + 0.3), Y(base - h * 0.4), X(r), Y(base))
+              g.foam.closePath()
+            }
+            g.crest.rect(xl, Y(top + 1), xr - xl, 0.9 * sc)
+          }
+          // kayan pırıltılar: yansıma bandında, sütuna göre fazlı; yanıp söner
+          for (let k = 0; k < 2; k++) {
+            const on = Math.sin(t * (1.3 + k * 0.4) + tx * 2.17 + k * 1.9)
+            if (on < 0.2) continue
+            const gx = tx * T + ((t * (6 + k * 3) + tx * 37 + k * 7) % 14)
+            const len = 1.5 + on * 3
+            g.glint.rect(X(gx), Y(top + 2 + k * 2.6), len * sc, (kind === SWIM ? 0.9 : 0.7) * sc)
+          }
+          // kıyıya vuran köpük
+          if (kind === SWIM) {
+            const surfK = (Math.sin(t * 2.2 + tx) + 1) * 1.6
+            for (const side of [-1, 1]) {
+              const nb = w.tile(tx + side, start)
+              if (nb === kind || nb === EMPTY || isWater(tx + side, start)) continue
+              const fx = side < 0 ? tx * T : tx * T + T
+              const rx = 2 + surfK
+              g.foam.moveTo(X(fx), Y(top - 1))
+              g.foam.ellipse(X(fx - side * rx * 0.4), Y(top + 0.4), rx * sc, 1.3 * sc, 0, 0, Math.PI * 2)
+            }
+          }
+        }
+        // derinde ışık ağı: yüzeyden süzülen kırık ışık çizgileri (seyrek, saatle kayar)
+        for (let yy = start + (surface ? 1 : 0); yy < ty; yy++) {
+          if (((tx * 7 + yy * 3 + Math.floor(t * 0.9)) % 4) !== 0) continue
+          const lx = tx * T + ((t * 5 + tx * 11 + yy * 5) % 12)
+          const ly = yy * T + 4 + ((tx + yy) % 3) * 3
+          g.deep.moveTo(X(lx), Y(ly))
+          g.deep.quadraticCurveTo(X(lx + 2), Y(ly - 1.4), X(lx + 4), Y(ly))
+          g.deep.quadraticCurveTo(X(lx + 5.5), Y(ly + 1.2), X(lx + 7), Y(ly + 0.2))
+        }
+      }
+    }
+    if (!swim.any && !kill.any) return
+    c.save()
+    const paint = (g: ReturnType<typeof P>, pal: readonly [string, string, string] | readonly string[], killer: boolean) => {
+      if (!g.any) return
+      c.fillStyle = pal[0]
+      c.fill(g.body)
+      // öldüren su yüzülen sudan koyu ve bulanık
+      if (killer) {
+        c.fillStyle = 'rgba(10,8,28,0.32)'
+        c.fill(g.body)
+      }
+      // beş basamak, her biri ince: kenarı göze çarpmaz; en dipteki serin-koyu
+      c.fillStyle = hexA(pal[1], 0.16)
+      for (let k = 0; k < 4; k++) c.fill(g.d[k])
+      c.fillStyle = killer ? 'rgba(10,8,30,0.12)' : 'rgba(12,30,60,0.12)'
+      c.fill(g.d[4])
+      c.strokeStyle = killer ? 'rgba(220,240,255,0.06)' : 'rgba(225,252,255,0.16)'
+      c.lineWidth = sc * 0.8
+      c.lineCap = 'round'
+      c.stroke(g.deep)
+      if (!g.surf) return
+      c.fillStyle = hexA(s.sky[2], killer ? 0.16 : 0.3)
+      c.fill(g.sky)
+      c.fillStyle = killer ? 'rgba(255,244,220,0.42)' : 'rgba(255,250,232,0.78)'
+      c.fill(g.glint)
+      if (killer) {
+        c.fillStyle = 'rgba(10,8,28,0.55)'
+        c.fill(g.crest)
+        c.fillStyle = 'rgba(244,248,255,0.95)'
+        c.fill(g.foam)
+      } else {
+        c.strokeStyle = pal[2]
+        c.lineWidth = sc * 1.3
+        c.lineJoin = 'round'
+        c.stroke(g.crest)
+        c.strokeStyle = 'rgba(248,253,255,0.9)'
+        c.lineWidth = sc * 0.9
+        c.stroke(g.foam)
+        c.fillStyle = 'rgba(244,252,255,0.7)'
+        c.fill(g.foam)
+      }
+    }
+    paint(swim, SWIM_COLORS, false)
+    paint(kill, s.water, true)
+    // renk körü: öldüren su dikey çizgili (yüzülen suyla renkten bağımsız ayrılır)
+    if (kill.any && cb.mode !== 'yok') {
+      c.save()
+      c.clip(kill.body)
+      c.fillStyle = 'rgba(255,236,190,0.3)'
+      const left = Math.floor(cx / 4) * 4 + 1
+      for (let x = left; x < cx + this.viewW + 4; x += 4) c.fillRect(X(x), 0, sc, this.canvas.height)
+      c.restore()
+    }
+    c.restore()
   }
 
   /**
@@ -4776,11 +5094,6 @@ export class Renderer {
       }
       if (st.phase === 3 && this.chance(0.3)) this.particles.push({ x: h.x + Math.random() * T, y: h.bottom + T - 1, vx: (Math.random() - 0.5) * 80, vy: -40 - Math.random() * 40, life: 0.3, max: 0.3, color: '#ffd36a', size: 1, grav: 300 })
     }
-    // bayraklar
-    for (const cp of w.checkpoints) this.drawFlag(b, cp)
-    // çıkış kapısı
-    this.drawExit(b, w.exit)
-    if (w.warp) this.drawExit(b, w.warp, true)
     // basınç plakaları
     for (const pl of w.plates) {
       rect(b, pl.x, pl.y + (pl.pressed ? 2 : 0), pl.w, pl.pressed ? 2 : 4, cbc(w.switchOn ? '#4aa8e0' : '#e8794a'))
@@ -4837,9 +5150,12 @@ export class Renderer {
         }
         disc(b, px - Math.sign(pr.vx) * 3, py - (pr.vy ? Math.sign(pr.vy) * 2 : 0), 2, 'rgba(255,255,255,0.3)')
         disc(b, px, py, 4, '#120f1a')
-        // Kömür Devi kömür savurur: kara topak, kor gibi kenar
-        disc(b, px, py, 3, this.bossCity === 'zonguldak' ? '#2a2630' : s.accent)
+        // Kömür Devi kömür savurur: kara topak, kor gibi kenar; Kervan Devesi tuz kesesi (krem, kırmızı bağ); Ters Lale gözyaşı (açık mavi damla)
+        const shot = this.bossCity === 'zonguldak' ? '#2a2630' : this.bossCity === 'aksaray' ? '#efe4cc' : this.bossCity === 'hakkari' ? '#9fd8f2' : s.accent
+        disc(b, px, py, 3, shot)
         if (this.bossCity === 'zonguldak') rect(b, px - 1, py + 1, 3, 1, '#f2a12e')
+        if (this.bossCity === 'aksaray') rect(b, px - 2, py - 3, 4, 1, '#b8302e')
+        if (this.bossCity === 'hakkari') rect(b, px - 1, py - 5, 2, 2, shot)
         rect(b, px - 2, py - 2, 2, 1, 'rgba(255,255,255,0.7)')
         continue
       }
@@ -4857,93 +5173,375 @@ export class Renderer {
     }
   }
 
-  /** Bayrak: taş kaide, gölgeli direk, altın topuz. Dokunulunca bez göndere çekilir ve sütun sütun dalgalanır. */
-  private drawFlag(b: Ctx, cp: { x: number; y: number; h: number; index: number; active: boolean }) {
-    const x = cp.x
-    const bot = cp.y + cp.h
-    const top = bot - 37
-    if (cp.active) {
-      const glow = 0.1 + Math.sin(this.t * 2.4 + cp.index) * 0.04
-      disc(b, x + 4, bot - 2, 11, `rgba(255,190,110,${glow.toFixed(3)})`)
-    }
-    // kaide
-    rect(b, x, bot - 3, 9, 3, '#5a5068')
-    rect(b, x, bot - 3, 9, 1, '#8a7f96')
-    rect(b, x + 1, bot, 8, 1, 'rgba(0,0,0,0.3)')
-    // direk: ışıklı sol, gölgeli sağ
-    rect(b, x + 3, top, 1, 34, '#ece6da')
-    rect(b, x + 4, top, 1, 34, '#9a94a2')
-    disc(b, x + 4, top - 1, 1.8, '#f2c14e')
-    rect(b, x + 3, top - 2, 1, 1, '#fff1c0')
-    if (!cp.active) {
-      // yarıya inik, soluk bayrak: uzaktan da "bayrak" okunur (fenerle karışmaz); dokununca göndere çekilir
-      const fy = top + 14
-      rect(b, x + 5, fy, 9, 6, '#9a3a40')
-      rect(b, x + 5, fy, 9, 1, '#b25058')
-      rect(b, x + 5, fy + 5, 9, 1, '#7a2a30')
-      rect(b, x + 8, fy + 2, 2, 2, '#e8d8d0')
-      rect(b, x + 9, fy + 2, 1, 2, '#9a3a40')
-      rect(b, x + 11, fy + 2, 1, 1, '#e8d8d0')
-      return
-    }
-    // göndere çekiliş: 0,6 sn'de aşağıdan yukarı (yumuşak duruş)
-    const since = this.raised.has(cp.index) ? this.t - this.raised.get(cp.index)! : 9
-    const k = Math.min(1, since / 0.6)
-    const lift = Math.round((1 - (1 - k) * (1 - k)) * 20)
-    const y0 = top + 1 + (20 - lift)
-    const W = 17
-    const H = 11
-    for (let i = 0; i < W; i++) {
-      // dalga direkte sıfır, uca doğru büyür; eğim ışığı belirler
-      const amp = (i / W) * 2
-      const ph = this.t * 6 - i * 0.55
-      const off = Math.round(Math.sin(ph) * amp)
-      const slope = Math.cos(ph)
-      const red = slope > 0.45 ? '#ff3b3b' : slope < -0.45 ? '#b0060f' : '#e30a17'
-      for (let j = 0; j < H; j++) {
-        // ay: büyük beyaz daireden kaydırılmış kırmızı daire çıkar; yıldız: küçük artı
-        const cx = i + 0.5
-        const cy = j + 0.5
-        // TS 2994 oranları küçültülmüş: ay dış çember 0,5H, iç 0,4H; yıldız ayın açık tarafında
-        const inMoon = Math.hypot(cx - 6, cy - 5.5) <= 3.6 && Math.hypot(cx - 7, cy - 5.5) > 2.9
-        const inStar = STAR[j - 3]?.[i - 9] === '#'
-        let col = inMoon || inStar ? '#ffffff' : red
-        if (j === H - 1 && !inMoon && !inStar) col = '#9a0510'
-        rect(b, x + 5 + i, y0 + j + off, 1, 1, col)
+  /**
+   * Bayraklar, ekran çözünürlüğünde boyalı (4 Aralık 2026; eskiden ön tamponda piksel piksel): yumuşak temas gölgeli taş kaide,
+   * ışıklı sol yüzü olan direk, parlak altın topuz. Bez göndere 0,6 sn'de çekilir ve dalgalanır: dalga direkte sıfır, uca doğru
+   * büyür; kıvrımın ışığa bakan yüzü açık, öbürü koyu (iki yarı saydam katman), ay ve yıldız kıvrımla birlikte oynar.
+   * İnik bayrak yarıda, soluk ve sarkık. Ön tampondan önce çizilir (oklar, parçacıklar önünde kalır).
+   */
+  private drawFlagsHD(w: World, cx: number, cy: number) {
+    if (!w.checkpoints.length) return
+    const c = this.ctx
+    const sc = this.scale
+    const X = (x: number) => (x - cx) * sc
+    const Y = (y: number) => (y - cy) * sc
+    c.save()
+    c.lineJoin = 'round'
+    c.lineCap = 'round'
+    for (const cp of w.checkpoints) {
+      if (cp.x < cx - 30 || cp.x > cx + this.viewW + 30) continue
+      const x = cp.x
+      const bot = cp.y + cp.h
+      const top = bot - 37
+      if (cp.active) {
+        const glow = 0.1 + Math.sin(this.t * 2.4 + cp.index) * 0.04
+        c.fillStyle = `rgba(255,190,110,${(glow * 0.7).toFixed(3)})`
+        c.beginPath()
+        c.ellipse(X(x + 4.5), Y(bot - 3), 13 * sc, 9 * sc, 0, 0, Math.PI * 2)
+        c.ellipse(X(x + 4.5), Y(bot - 2), 8 * sc, 5 * sc, 0, 0, Math.PI * 2)
+        c.fill()
+      }
+      // temas gölgesi ve kaide: üstü ışıklı, sağ yüzü serin
+      c.fillStyle = 'rgba(20,12,30,0.28)'
+      c.beginPath()
+      c.ellipse(X(x + 4.5), Y(bot + 0.2), 6.5 * sc, 1.4 * sc, 0, 0, Math.PI * 2)
+      c.fill()
+      c.fillStyle = '#5a5068'
+      c.beginPath()
+      c.roundRect(X(x + 0.3), Y(bot - 3.4), 8.4 * sc, 3.4 * sc, 1.2 * sc)
+      c.fill()
+      c.fillStyle = 'rgba(30,20,50,0.35)'
+      c.fillRect(X(x + 6.2), Y(bot - 2.6), 2.4 * sc, 2.6 * sc)
+      c.fillStyle = '#9a8fa6'
+      c.beginPath()
+      c.roundRect(X(x + 0.8), Y(bot - 3.4), 7.2 * sc, 1.1 * sc, 0.5 * sc)
+      c.fill()
+      // direk: orta ton, solunda ince ışık, sağında serin gölge
+      c.fillStyle = '#c4bdc6'
+      c.fillRect(X(x + 3), Y(top), 2 * sc, 34 * sc)
+      c.fillStyle = '#f4efe4'
+      c.fillRect(X(x + 3), Y(top), 0.7 * sc, 34 * sc)
+      c.fillStyle = '#857e90'
+      c.fillRect(X(x + 4.4), Y(top), 0.6 * sc, 34 * sc)
+      // topuz
+      c.fillStyle = '#c8902a'
+      c.beginPath()
+      c.arc(X(x + 4), Y(top - 1), 1.9 * sc, 0, Math.PI * 2)
+      c.fill()
+      c.fillStyle = '#f6cf5a'
+      c.beginPath()
+      c.arc(X(x + 3.8), Y(top - 1.2), 1.45 * sc, 0, Math.PI * 2)
+      c.fill()
+      c.fillStyle = '#fff4c8'
+      c.beginPath()
+      c.arc(X(x + 3.4), Y(top - 1.7), 0.6 * sc, 0, Math.PI * 2)
+      c.fill()
+      if (!cp.active) {
+        // yarıya inik, soluk bayrak: uzaktan da "bayrak" okunur (fenerle karışmaz); dokununca göndere çekilir
+        const fy = top + 14
+        const sag = (i: number) => (i / 9) * (i / 9) * 1.6
+        c.beginPath()
+        c.moveTo(X(x + 5), Y(fy))
+        for (let i = 1; i <= 9; i++) c.lineTo(X(x + 5 + i), Y(fy + sag(i)))
+        for (let i = 9; i >= 0; i--) c.lineTo(X(x + 5 + i), Y(fy + 6 + sag(i) * 0.6))
+        c.closePath()
+        c.fillStyle = '#9a3a40'
+        c.fill()
+        c.strokeStyle = '#6e2228'
+        c.lineWidth = 0.6 * sc
+        c.stroke()
+        c.fillStyle = 'rgba(255,200,190,0.22)'
+        c.fillRect(X(x + 5), Y(fy + 0.4), 9 * sc, 1 * sc)
+        c.fillStyle = '#e2cfc8'
+        c.beginPath()
+        c.arc(X(x + 9), Y(fy + 3.2), 1.8 * sc, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = '#9a3a40'
+        c.beginPath()
+        c.arc(X(x + 9.5), Y(fy + 3.2), 1.45 * sc, 0, Math.PI * 2)
+        c.fill()
+        continue
+      }
+      // göndere çekiliş: 0,6 sn'de aşağıdan yukarı (yumuşak duruş)
+      const since = this.raised.has(cp.index) ? this.t - this.raised.get(cp.index)! : 9
+      const k = Math.min(1, since / 0.6)
+      const y0 = top + 1 + (1 - k) * (1 - k) * 20
+      const FW = 17
+      const FH = 11
+      const ph = (i: number) => this.t * 6 - i * 0.55
+      // dalga direkte sıfır, uca doğru büyür; uç hafifçe sarkar
+      const off = (i: number) => Math.sin(ph(i)) * (i / FW) * 2 + (i / FW) * (i / FW) * 0.8
+      const fx = x + 5
+      c.beginPath()
+      c.moveTo(X(fx), Y(y0))
+      for (let i = 1; i <= FW; i++) c.lineTo(X(fx + i), Y(y0 + off(i)))
+      for (let i = FW; i >= 0; i--) c.lineTo(X(fx + i), Y(y0 + FH + off(i) * 1.15))
+      c.closePath()
+      c.fillStyle = '#e30a17'
+      c.fill()
+      // ay ve yıldız (TS 2994 oranları küçültülmüş): kıvrımla birlikte iner çıkar
+      const mo = off(6)
+      c.fillStyle = '#ffffff'
+      c.beginPath()
+      c.arc(X(fx + 6), Y(y0 + 5.5 + mo), 3.6 * sc, 0, Math.PI * 2)
+      c.fill()
+      c.fillStyle = '#e30a17'
+      c.beginPath()
+      c.arc(X(fx + 6.9), Y(y0 + 5.5 + off(6.9)), 2.9 * sc, 0, Math.PI * 2)
+      c.fill()
+      const so = off(10.6)
+      c.fillStyle = '#ffffff'
+      c.beginPath()
+      for (let p = 0; p < 10; p++) {
+        // bir ucu aya bakar
+        const a = Math.PI + (p * Math.PI) / 5
+        const r = p % 2 ? 0.75 : 1.85
+        const px = X(fx + 10.6 + Math.cos(a) * r)
+        const py = Y(y0 + 5.5 + so + Math.sin(a) * r)
+        if (p === 0) c.moveTo(px, py)
+        else c.lineTo(px, py)
+      }
+      c.closePath()
+      c.fill()
+      // kıvrımın ışığı: eğim ışığa dönükse açık, sırtı dönükse koyu (sütun sütun dörtgen, iki katman)
+      const lit = new Path2D()
+      const shade = new Path2D()
+      for (let i = 1; i < FW; i++) {
+        const sl = Math.cos(ph(i + 0.5)) * (i / FW)
+        if (Math.abs(sl) < 0.18) continue
+        const q = sl > 0 ? lit : shade
+        q.moveTo(X(fx + i), Y(y0 + off(i)))
+        q.lineTo(X(fx + i + 1), Y(y0 + off(i + 1)))
+        q.lineTo(X(fx + i + 1), Y(y0 + FH + off(i + 1) * 1.15))
+        q.lineTo(X(fx + i), Y(y0 + FH + off(i) * 1.15))
+        q.closePath()
+      }
+      c.fillStyle = 'rgba(255,170,140,0.26)'
+      c.fill(lit)
+      c.fillStyle = 'rgba(90,0,20,0.26)'
+      c.fill(shade)
+      // alt etek koyu, üst kenarda ince ışık, dış hat kendi koyusundan
+      c.beginPath()
+      for (let i = 0; i <= FW; i++) {
+        if (i === 0) c.moveTo(X(fx + i), Y(y0 + FH - 0.6 + off(i) * 1.15))
+        else c.lineTo(X(fx + i), Y(y0 + FH - 0.6 + off(i) * 1.15))
+      }
+      c.strokeStyle = 'rgba(120,0,14,0.55)'
+      c.lineWidth = 1 * sc
+      c.stroke()
+      c.beginPath()
+      for (let i = 0; i <= FW; i++) {
+        if (i === 0) c.moveTo(X(fx + i), Y(y0 + 0.5 + off(i)))
+        else c.lineTo(X(fx + i), Y(y0 + 0.5 + off(i)))
+      }
+      c.strokeStyle = 'rgba(255,200,180,0.5)'
+      c.lineWidth = 0.7 * sc
+      c.stroke()
+      // pırıltı: topuzda kısa dört kollu yıldız
+      const tw = Math.sin(this.t * 3.1 + cp.index * 1.7)
+      if (k === 1 && tw > 0.9) {
+        const r = (tw - 0.9) * 30 * sc
+        c.fillStyle = 'rgba(255,250,230,0.9)'
+        c.beginPath()
+        c.moveTo(X(x + 4), Y(top - 1) - r)
+        c.lineTo(X(x + 4) + r * 0.22, Y(top - 1))
+        c.lineTo(X(x + 4), Y(top - 1) + r)
+        c.lineTo(X(x + 4) - r * 0.22, Y(top - 1))
+        c.closePath()
+        c.moveTo(X(x + 4) - r, Y(top - 1))
+        c.lineTo(X(x + 4), Y(top - 1) - r * 0.22)
+        c.lineTo(X(x + 4) + r, Y(top - 1))
+        c.lineTo(X(x + 4), Y(top - 1) + r * 0.22)
+        c.closePath()
+        c.fill()
       }
     }
-    // pırıltı
-    if (k === 1 && Math.sin(this.t * 3.1 + cp.index * 1.7) > 0.97) rect(b, x + 4, top - 3, 1, 1, '#ffffff')
+    c.restore()
   }
 
-  /** Kapı: bölümün çıkışı; meydan kapısı (warp) aynı kemer, kilim rengi ışıkla */
-  private drawExit(b: Ctx, e: { x: number; y: number; h: number }, warp = false) {
+  /**
+   * Kapı: bölümün çıkışı; meydan kapısı (warp) aynı kemer, kilim rengi ışıkla. Ekran çözünürlüğünde boyalı (4 Aralık 2026;
+   * eskiden ön tamponda piksel kutu): şehrin taşından kemer, kilit taşı ve kemer taşları, sol söve ılık sağ söve serin, içi
+   * nabız gibi atan sıcak ışık, yere vuran ışık ve içinde yükselen zerreler (saatten). Meydan kapısının alnında kilim saçağı.
+   */
+  private drawExitHD(e: { x: number; y: number; h: number }, cx: number, cy: number, warp = false) {
     const s = CITY[this.city]
-    const cx = e.x + T / 2
+    const xc = e.x + T / 2
+    if (xc < cx - 40 || xc > cx + this.viewW + 40) return
+    const c = this.ctx
+    const sc = this.scale
+    const X = (x: number) => (x - cx) * sc
+    const Y = (y: number) => (y - cy) * sc
     const bot = e.y + e.h
-    const glow = 0.25 + Math.sin(this.t * 3) * 0.1
-    disc(b, cx, bot - 16, 22, `rgba(255,220,140,${glow * 0.5})`)
-    rect(b, cx - 14, bot - 38, 28, 38, s.tileDark)
-    rect(b, cx - 12, bot - 36, 24, 36, s.tile)
-    rect(b, cx - 8, bot - 24, 16, 24, warp ? '#f0a08a' : '#ffe2a0')
-    disc(b, cx, bot - 24, 8, warp ? '#f0a08a' : '#ffe2a0', true)
-    rect(b, cx - 6, bot - 22, 12, 22, warp ? '#ffd0b8' : '#fff4d0')
-    disc(b, cx, bot - 22, 6, warp ? '#ffd0b8' : '#fff4d0', true)
-    rect(b, cx - 12, bot - 38, 24, 2, s.tileLight)
+    const pulse = 0.25 + Math.sin(this.t * 3) * 0.1
+    const hot = warp ? '#f0a08a' : '#ffe2a0'
+    const core = warp ? '#ffd0b8' : '#fff4d0'
+    const glowRgb = warp ? '255,170,140' : '255,220,140'
+    // kemer biçimi: düz söveler, üstü basık yarım elips
+    const arch = (hw: number, spring: number, rise: number, y1 = bot) => {
+      c.beginPath()
+      c.moveTo(X(xc - hw), Y(y1))
+      c.lineTo(X(xc - hw), Y(bot - spring))
+      c.ellipse(X(xc), Y(bot - spring), hw * sc, rise * sc, 0, Math.PI, 0)
+      c.lineTo(X(xc + hw), Y(y1))
+      c.closePath()
+    }
+    c.save()
+    c.lineJoin = 'round'
+    // hale üç halkada: kenarı sert daire gibi okunmaz
+    c.fillStyle = `rgba(${glowRgb},${(pulse * 0.13).toFixed(3)})`
+    for (const r of [26, 20, 14]) {
+      c.beginPath()
+      c.ellipse(X(xc), Y(bot - 18), r * sc, r * sc * 0.95, 0, 0, Math.PI * 2)
+      c.fill()
+    }
+    // temas gölgesi
+    c.fillStyle = 'rgba(20,12,30,0.3)'
+    c.beginPath()
+    c.ellipse(X(xc), Y(bot + 0.3), 17 * sc, 2 * sc, 0, 0, Math.PI * 2)
+    c.fill()
+    // taş kemer: dış koyu, iç şehrin taşı
+    arch(14.5, 29, 10)
+    c.fillStyle = s.tileDark
+    c.fill()
+    arch(13, 29, 8.8)
+    c.fillStyle = s.tile
+    c.fill()
+    // kemer taşları: açıklığın çevresinde ışınsal derzler, tepede açık kilit taşı
+    c.strokeStyle = hexA(s.tileDark, 0.75)
+    c.lineWidth = 0.8 * sc
+    c.beginPath()
+    for (let i = 1; i < 8; i++) {
+      const a = Math.PI + (i * Math.PI) / 8
+      c.moveTo(X(xc + Math.cos(a) * 8.6), Y(bot - 26 + Math.sin(a) * 8.6))
+      c.lineTo(X(xc + Math.cos(a) * 13), Y(bot - 29 + Math.sin(a) * 8.8))
+    }
+    for (let yy = bot - 22; yy > bot - 4; yy -= 6) {
+      c.moveTo(X(xc - 13), Y(yy))
+      c.lineTo(X(xc - 8.5), Y(yy))
+      c.moveTo(X(xc + 8.5), Y(yy + 3))
+      c.lineTo(X(xc + 13), Y(yy + 3))
+    }
+    c.stroke()
+    c.fillStyle = s.tileLight
+    c.beginPath()
+    c.moveTo(X(xc - 2.2), Y(bot - 37.6))
+    c.lineTo(X(xc + 2.2), Y(bot - 37.6))
+    c.lineTo(X(xc + 1.5), Y(bot - 33.4))
+    c.lineTo(X(xc - 1.5), Y(bot - 33.4))
+    c.closePath()
+    c.fill()
+    // ışık sol üstten: sol söve ve kemer sırtı ılık, sağ söve serin
+    c.fillStyle = hexA(s.tileLight, 0.55)
+    c.fillRect(X(xc - 13), Y(bot - 29), 1.4 * sc, 29 * sc)
+    c.strokeStyle = hexA(s.tileLight, 0.7)
+    c.lineWidth = 1.1 * sc
+    c.beginPath()
+    c.ellipse(X(xc), Y(bot - 29), 13.4 * sc, 9.2 * sc, 0, Math.PI * 1.02, Math.PI * 1.55)
+    c.stroke()
+    c.fillStyle = 'rgba(40,30,80,0.22)'
+    c.fillRect(X(xc + 10), Y(bot - 29), 3 * sc, 29 * sc)
+    // açıklık: sıcak ışık, içte daha açık çekirdek
+    arch(8, 24, 8)
+    c.fillStyle = hot
+    c.fill()
+    arch(6, 22, 6)
+    c.fillStyle = core
+    c.fill()
+    c.fillStyle = `rgba(255,255,250,${(0.25 + pulse * 0.6).toFixed(3)})`
+    arch(3.2, 18, 3.4)
+    c.fill()
+    // açıklığın üst kenarında ince gölge (taşın kalınlığı)
+    c.strokeStyle = hexA(s.tileDark, 0.5)
+    c.lineWidth = 1 * sc
+    c.beginPath()
+    c.ellipse(X(xc), Y(bot - 24), 8 * sc, 8 * sc, 0, Math.PI, 0)
+    c.stroke()
+    // içeride yükselen ışık zerreleri ve yere vuran ışık
+    c.fillStyle = 'rgba(255,255,240,0.8)'
+    c.beginPath()
+    for (let i = 0; i < 4; i++) {
+      const u = (this.t * 0.35 + i / 4) % 1
+      const px = xc + Math.sin(this.t * 1.3 + i * 2.1) * 3.6
+      const py = bot - 2 - u * 26
+      const r = (1 - Math.abs(u - 0.5) * 2) * 0.8 * sc
+      if (r <= 0.05) continue
+      c.moveTo(X(px) + r, Y(py))
+      c.arc(X(px), Y(py), r, 0, Math.PI * 2)
+    }
+    c.fill()
+    c.fillStyle = `rgba(${glowRgb},${(0.3 + pulse * 0.5).toFixed(3)})`
+    c.beginPath()
+    c.ellipse(X(xc), Y(bot), 11 * sc, 1.8 * sc, 0, 0, Math.PI * 2)
+    c.fill()
     if (warp) {
-      // kemerin üstünde kilim şeridi: buradan meydana çıkılır
-      for (let i = 0; i < 6; i++) rect(b, cx - 12 + i * 4, bot - 41, 4, 3, i % 2 ? '#d83c36' : '#f2c14e')
+      // kemerin alnında kilim saçağı: buradan meydana çıkılır (kırmızı-altın baklava, altında püsküller)
+      const kx = xc - 12
+      const ky = bot - 42
+      c.fillStyle = '#d83c36'
+      c.beginPath()
+      c.roundRect(X(kx), Y(ky), 24 * sc, 3.6 * sc, 0.8 * sc)
+      c.fill()
+      c.fillStyle = '#f2c14e'
+      c.beginPath()
+      for (let i = 0; i < 6; i++) {
+        const mx = kx + 2 + i * 4
+        c.moveTo(X(mx), Y(ky + 0.5))
+        c.lineTo(X(mx + 1.3), Y(ky + 1.8))
+        c.lineTo(X(mx), Y(ky + 3.1))
+        c.lineTo(X(mx - 1.3), Y(ky + 1.8))
+        c.closePath()
+      }
+      c.fill()
+      c.strokeStyle = '#f2c14e'
+      c.lineWidth = 0.7 * sc
+      c.lineCap = 'round'
+      c.beginPath()
+      for (let i = 0; i < 7; i++) {
+        const sw = Math.sin(this.t * 2 + i) * 0.4
+        c.moveTo(X(kx + 1 + i * 3.7), Y(ky + 3.6))
+        c.lineTo(X(kx + 1 + i * 3.7 + sw), Y(ky + 5.2))
+      }
+      c.stroke()
+      c.fillStyle = 'rgba(255,230,200,0.35)'
+      c.fillRect(X(kx + 0.6), Y(ky + 0.3), 22.8 * sc, 0.8 * sc)
+      c.restore()
       return
     }
     if (this.city === 'corum') {
-      // Aslanlı Kapı aslanları
+      // Aslanlı Kapı aslanları: sövenin iki yanında oturan taş aslan
       for (const side of [-1, 1]) {
-        const lx = cx + side * 13 - (side < 0 ? 4 : 0)
-        rect(b, lx, bot - 12, 4, 12, '#8a7a5a')
-        rect(b, lx - (side < 0 ? 1 : -1), bot - 14, 4, 4, '#a8956e')
+        const lx = xc + side * 16
+        c.fillStyle = '#8a7a5a'
+        c.beginPath()
+        c.roundRect(X(lx - 2.2), Y(bot - 11), 4.4 * sc, 11 * sc, 1.2 * sc)
+        c.fill()
+        c.fillStyle = '#a8956e'
+        c.beginPath()
+        c.ellipse(X(lx + side * 0.8), Y(bot - 12.5), 2.8 * sc, 2.5 * sc, 0, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = '#c8b68c'
+        c.beginPath()
+        c.ellipse(X(lx - side * 0.2), Y(bot - 13.4), 1.2 * sc, 0.9 * sc, 0, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = 'rgba(40,30,20,0.3)'
+        c.fillRect(X(side > 0 ? lx + 0.8 : lx - 2.2), Y(bot - 10), 1.4 * sc, 10 * sc)
       }
     }
-    if (this.city === 'sivas') for (let i = 0; i < 6; i++) rect(b, cx - 11 + i * 4, bot - 34, 2, 2, s.tileLight)
+    if (this.city === 'sivas') {
+      // Çifte Minare'nin çini düğmeleri kemer boyunca
+      c.fillStyle = s.tileLight
+      c.beginPath()
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI + ((i + 0.5) * Math.PI) / 6
+        const px = X(xc + Math.cos(a) * 11)
+        const py = Y(bot - 29 + Math.sin(a) * 7.4)
+        c.moveTo(px + 0.9 * sc, py)
+        c.arc(px, py, 0.9 * sc, 0, Math.PI * 2)
+      }
+      c.fill()
+    }
+    c.restore()
   }
 
   /** En iyi koşunun soluk mavi hayaleti: zamanlayıcıyla aynı anda, aynı yerden geçer. */
@@ -7367,7 +7965,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   erzincan: 'TEKİRDAĞ',
   tekirdag: 'GÜMÜŞHANE',
   gumushane: 'TUNCELİ',
-  tunceli: null,
+  tunceli: 'BURDUR',
+  burdur: 'AKSARAY',
+  aksaray: 'HAKKARİ',
+  hakkari: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */

@@ -144,3 +144,12 @@ bot da çözücüyle aynı durumlarda karar vermeli.
     çalışan sunucunun portunu paylaştır. `banners.cjs` kartlarını en sonda, tek sunucuyla, harita + zemin + boss bittikten sonra üret.
   - Yeni şehir metinleri (takma ad, giriş, bilgi, not, laflar, bayrak sözleri, hikâye) haritadan bağımsızdır: ajanlar çalışırken yaz;
     tabela ve kişi sözünü harita raporu gelince `scratchpad/main/settext.py` gibi küçük bir betikle levels.ts + content.en.ts + features.ts'e bas.
+- **Burdur, Aksaray, Hakkari (4 Aralık 2026, üçüncü tur):** sekiz paralel ajan (3 tasarımcı, arka plan, boss+hatıra, genel görsel kalite,
+  içerik sistemi, parkur) 4 çekirdekte ~45 dk. Dersler:
+  - **Ara kayıt push'lanmaz.** Vercel çalışma dalını da derliyor; ajanlar çalışırken atılan `wip` push'ları dağıtım listesinde ERROR verdi,
+    kullanıcı kalıcı kural koydu (`CLAUDE.md` altın kural 1). Ara kayıt yalnız yerelde; stop hook push istese de iş bitene dek push yok.
+  - **`verify-all.sh` ortak günlük klasörünü siler** (`rm -f $OUT/*.log`): ajan görev tanımına `OUT=<kendi scratchpad klasörü>` yaz.
+  - **Ad havuzu:** oyunda 60 şehir ve yüzlerce kişi var, yaygın adların çoğu kullanılmış. Adları bir döngüyle say
+    (`for n in …; do grep -rlw "$n" game lib components | wc -l; done`) ve sıfır çıkanları seç.
+  - Boss mermisi şehre göre çizilmez (`render.ts` boss mermisi dalı): fırlatılan nesne şehre özgüyse orada renk/biçim dalı ekle.
+  - Donan suya bitişik gizli cep yapma (çözücü `frostHold`'u görmez; `bolumler.md`).

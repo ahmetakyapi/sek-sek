@@ -10,11 +10,12 @@ import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
 import { DAILY_RULES, RAGE_RULES, RULES, extraMissing, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
 import { eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
+import { kumOrder, kumWeek } from '@/lib/kumsaati'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
 
-/** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası ya da etkinliği, ayın sezonu */
-export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'sezon' | 'yuzde' | 'tur' | 'aynatur'
+/** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası, etkinliği ya da kum saati, ayın sezonu */
+export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'yuzde' | 'tur' | 'aynatur'
 
 interface Row {
   name: string
@@ -37,6 +38,8 @@ interface Row {
   found?: number
   /** şehir koşusunun en yüksek puanı (lib/points.ts); genelde şehirlerin toplamı */
   points?: number | null
+  /** Kum Saati: bitirilen kesit sayısı (`timeMs` o kesitlerin toplamı) */
+  n?: number
 }
 
 const n = (x: number | null | undefined) => x ?? 0
@@ -224,7 +227,7 @@ export function Board({
       <EmptyPodium
         small={compact}
         title={t('Kürsü Seni Bekliyor')}
-        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? (day && day !== istanbulDay(new Date()) ? t('O gün kimse koşmamış.') : t('Bugün henüz kimse koşmadı. İlk skor senin olsun!')) : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren henüz yok. İlk sen ol!') : kind === 'etkinlik' ? t('Bu hafta üç şehri de bitiren henüz yok. İlk sen ol!') : kind === 'sezon' ? t('Bu sezon henüz kimse puan almadı. İlk sen ol!') : t('Henüz skor yok. İlk sen ol!')}
+        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? (day && day !== istanbulDay(new Date()) ? t('O gün kimse koşmamış.') : t('Bugün henüz kimse koşmadı. İlk skor senin olsun!')) : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren henüz yok. İlk sen ol!') : kind === 'etkinlik' ? t('Bu hafta üç şehri de bitiren henüz yok. İlk sen ol!') : kind === 'kumsaati' ? t('Bu hafta kum saatini kimse çevirmedi. İlk sen ol!') : kind === 'sezon' ? t('Bu sezon henüz kimse puan almadı. İlk sen ol!') : t('Henüz skor yok. İlk sen ol!')}
       />
     )
 
@@ -232,7 +235,7 @@ export function Board({
   const race = kind === 'city' && (!sort || sort === 'time') ? onRace : undefined
   const plural = (k: number, one: string, many: string) => (lng === 'en' ? `${k} ${k === 1 ? one : many}` : `${k} ${one}`)
   /** süreyle sıralanan tablolarda liderle fark gösterilir (genel, koleksiyon ve düşüş/hatıra sıralamasında yok) */
-  const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon' && kind !== 'sezon'
+  const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon' && kind !== 'sezon' && kind !== 'kumsaati'
   const lead = byTime ? rows.find((r) => r.rank === 1)?.timeMs : undefined
   /** lidere fark çubuğu: lider dolu, görünen en yavaş satır %15; aradakiler farka göre */
   const worst = lead === undefined ? 0 : Math.max(...rows.map((r) => r.timeMs ?? lead))
@@ -266,6 +269,8 @@ export function Board({
     const plays = n(r.plays) > 1 ? ` · ${t('{n} koşu', { n: n(r.plays) })}` : ''
     if (kind === 'turnuva') return [formatTime(n(r.timeMs)), `${t('3 mücadele')} · ✕${n(r.deaths)}`]
     if (kind === 'etkinlik') return [formatTime(n(r.timeMs)), `${t('3 şehir')} · ✕${n(r.deaths)}`]
+    // kum saati: önce kesit sayısı, eşitlikte o kesitlerin toplam süresi
+    if (kind === 'kumsaati') return [<>{n(r.n)}<span className="ml-1 text-[12px] text-muted">{lng === 'en' && n(r.n) !== 1 ? 'sections' : t('kesit')}</span></>, `${formatTime(n(r.timeMs))} · ✕${n(r.deaths)}${plays}`]
     // sezon: puan ve sayılan doğrulanmış skor sayısı
     if (kind === 'sezon') return [<>{n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR')}<span className="ml-1 text-[12px] text-muted">{t('puan')}</span></>, t('{n} skor', { n: n(r.plays) })]
     // speedrun: süre ve düşüş (%100'de her şey alındı, turda otuz şehir)
@@ -283,6 +288,7 @@ export function Board({
   const progress = (r: Row): number | null => {
     if (kind === 'genel') return sort === 'deaths' ? null : sort === 'items' ? n(r.items) / (LEVELS.length * 3) : n(r.cities) / LEVELS.length
     if (kind === 'koleksiyon') return n(r.found) / (LEVELS.length * 5)
+    if (kind === 'kumsaati') return n(r.n) / Math.max(1, ...rows.map((x) => n(x.n)))
     if (kind === 'city' && sort === 'items') return n(r.maxItems) / 3
     return null
   }
@@ -641,7 +647,7 @@ export default function ScoreBoard({
           : tab === 'gunluk'
             ? [['', t('Meydan Okuma')], ['m', t('Mücadele')], ['b', t('Boss')], ['s', t('Sezon')]]
             : tab === 'modlar'
-              ? [['', t('Kurallı Koşu')], ['rush', t('Boss Rush')], ['etkinlik', t('Etkinlik')]]
+              ? [['', t('Kurallı Koşu')], ['rush', t('Boss Rush')], ['etkinlik', t('Etkinlik')], ['kumsaati', t('Kum Saati')]]
               : []
   const lv = localize(LEVELS[idx], lng)
   const daily = dailyRun(day, LEVELS)
@@ -657,6 +663,8 @@ export default function ScoreBoard({
   /** Sezon ve Etkinlik: bu dönem ya da bir önceki */
   const season = tab === 'gunluk' && sort === 's'
   const eventTab = tab === 'modlar' && sort === 'etkinlik'
+  const kumTab = tab === 'modlar' && sort === 'kumsaati'
+  const kumW = kumWeek(shiftDay(today, -7 * ago))
   const thisMonth = today.slice(0, 7)
   const month = ago ? shiftDay(`${thisMonth}-01`, -1).slice(0, 7) : thisMonth
   const ev = eventFor(mondayOf(shiftDay(today, -7 * ago)))
@@ -697,12 +705,14 @@ export default function ScoreBoard({
             : tab === 'modlar'
               ? eventTab
                 ? t('Haftanın kuralıyla üç şehir; üçünü bitirenler toplam skorla sıralanır.')
+                : kumTab
+                ? t('Haftanın kesitleri tek bir zaman bankasıyla: çok kesit bitiren önde, eşitlikte kısa toplam süre.')
                 : sort === 'rush'
                 ? t('Aynı sayıda boss yenen koşular birbiriyle yarışır; en kısa süre önde.')
                 : t('Şehir ve kural seç: her kuralın kendi tablosu var. Skor süreye cezalar eklenerek hesaplanır.')
               : ''
   const friendFilter = tab !== 'koleksiyon' && tab !== 'arkadaslar' && hasFriends
-  const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' || sort === 'aynatur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : season ? 'sezon' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
+  const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' || sort === 'aynatur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : season ? 'sezon' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : kumTab ? 'kumsaati' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
   const boardTitle =
     tab === 'city' || (tab === 'speedrun' && !sort)
       ? displayName(LEVELS[idx])
@@ -725,6 +735,8 @@ export default function ScoreBoard({
               : tab === 'modlar'
                 ? eventTab
                   ? t('Haftanın Etkinliği')
+                  : kumTab
+                  ? t('Kum Saati')
                   : sort === 'rush'
                   ? t('Boss Rush')
                   : `${LEVELS[idx].name} · ${t(DAILY_RULES[ruleNow]?.name ?? '')}`
@@ -810,15 +822,15 @@ export default function ScoreBoard({
           </select>
         </div>
       )}
-      {season || eventTab ? (
+      {season || eventTab || kumTab ? (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 border-2 border-gold/70 bg-gold/5 px-3 py-2 short:mt-1.5 short:py-1">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#221f4a] font-display text-[20px] text-gold shadow-[0_0_0_2px_#d9a441]" aria-hidden>
-            {season ? '✦' : '🏆'}
+            {season ? '✦' : kumTab ? '⧗' : '🏆'}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold text-gold">{season ? t('Sezon Sıralaması') : t('Haftanın Etkinliği')}</p>
-            <p className="truncate font-display text-lg leading-tight text-cream">{season ? t(seasonOf(month).name) : `${t(DAILY_RULES[ev.rule].name)} · ${ev.cities.map((c) => LEVELS.find((l) => l.id === c)!.name).join(', ')}`}</p>
-            <p className="text-[13px] leading-snug text-muted max-sm:hidden short:hidden">{season ? t('Günlük 30, mücadele ve boss 15, haftalık her şehir 20, üçü birden +30 puan.') : t(DAILY_RULES[ev.rule].text)}</p>
+            <p className="text-[13px] font-bold text-gold">{season ? t('Sezon Sıralaması') : kumTab ? t('Kum Saati') : t('Haftanın Etkinliği')}</p>
+            <p className={`${kumTab ? 'line-clamp-1' : 'truncate'} font-display text-lg leading-tight text-cream`}>{season ? t(seasonOf(month).name) : kumTab ? `${t('{n} Kesit', { n: kumOrder(kumW).length })} · ${kumOrder(kumW).map((id) => t(CHALLENGES.find((c) => c.id === id)!.name)).join(', ')}` : `${t(DAILY_RULES[ev.rule].name)} · ${ev.cities.map((c) => LEVELS.find((l) => l.id === c)!.name).join(', ')}`}</p>
+            <p className="text-[13px] leading-snug text-muted max-sm:hidden short:hidden">{season ? t('Günlük 30, mücadele ve boss 15, haftalık her şehir 20, üçü birden +30 puan.') : kumTab ? t('Kesitler başa döner, her turda eklenen süre azalır.') : t(DAILY_RULES[ev.rule].text)}</p>
           </div>
           <div className="seg shrink-0 max-sm:w-full" role="group" aria-label={season ? t('Ay Seç') : t('Hafta Seç')}>
             {[0, 1].map((k) => (
@@ -873,13 +885,13 @@ export default function ScoreBoard({
       ) : null}
       <div className="mt-2.5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 short:mt-1.5">
         <div className="min-w-0 flex-1 basis-[260px] short:hidden">
-          {tab !== 'gunluk' && !eventTab && (
+          {tab !== 'gunluk' && !eventTab && !kumTab && (
             <SectionTitle
               title={boardTitle}
               note={tab === 'city' ? lv.subtitle : undefined}
             />
           )}
-          <p className={`text-[13px] leading-snug text-muted ${tab === 'gunluk' || eventTab ? '' : 'mt-0.5 pl-[18px]'}`}>{note}</p>
+          <p className={`text-[13px] leading-snug text-muted ${tab === 'gunluk' || eventTab || kumTab ? '' : 'mt-0.5 pl-[18px]'}`}>{note}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
           {sorts.length > 0 && (
@@ -922,8 +934,8 @@ export default function ScoreBoard({
             level={LEVELS[idx].id}
             sort={tab === 'speedrun' || tab === 'gunluk' || tab === 'modlar' ? '' : sort}
             day={tab === 'gunluk' && !season ? day : ''}
-            week={eventTab ? ev.week : ''}
-            extra={season ? { month } : tab === 'modlar' && !eventTab ? (sort === 'rush' ? { variant: rv, n: String(rn) } : { city: LEVELS[idx].id, rule: ruleNow }) : undefined}
+            week={eventTab ? ev.week : kumTab ? kumW : ''}
+            extra={season ? { month } : tab === 'modlar' && !eventTab && !kumTab ? (sort === 'rush' ? { variant: rv, n: String(rn) } : { city: LEVELS[idx].id, rule: ruleNow }) : undefined}
             me={me}
             names={names}
             search={search}
