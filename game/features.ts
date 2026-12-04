@@ -60,5 +60,5 @@ export const FEATURES: Record<string, { tr: string; en: string }> = {
   tunceli: { tr: 'Munzur Gözeleri’nde yüzme ve ıslak taş, Munzur Vadisi’nde duvar sekmesi ve asma halatlar, Keban Gölü’nde buluşan feribotlar ve Pertek Kalesi’nin burçları, Ovacık’ta itilen sandık ve çatlak taş, meydan yolunda birbirine bağlı gözelerin ışınlanma kapıları', en: 'Swimming and wet stone at the Munzur Springs, wall-jumps and hanging ropes in the Munzur Valley, meeting ferries on Lake Keban and the towers of Pertek Castle, a pushed crate and cracked stone at Ovacık, teleport gates between linked springs on the square road' },
   burdur: { tr: 'TASLAK: Burdur mekaniği ve gerçek yerleri', en: 'TASLAK: Burdur mechanic and real places' },
   aksaray: { tr: 'TASLAK: Aksaray mekaniği ve gerçek yerleri', en: 'TASLAK: Aksaray mechanic and real places' },
-  hakkari: { tr: 'TASLAK: Hakkari mekaniği ve gerçek yerleri', en: 'TASLAK: Hakkari mechanic and real places' },
+  hakkari: { tr: 'Zap’ın üstünde halattan halata, Berçelan’da yay ve dikey tahta, Cilo buzulunda kayma ve tünel; Cilo-Sat göllerinde donup çözülen su ve dalış', en: 'Rope to rope over the Zap, springs and a lift board at Berçelan, sliding and a tunnel on the Cilo glacier; freezing and thawing water and a dive at the Cilo-Sat lakes' },
 }
