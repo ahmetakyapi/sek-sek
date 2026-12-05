@@ -1,6 +1,6 @@
 # Sek-Sek · Claude için çalışma rehberi
 
-Türkiye şehirlerini iki defterde (ilk defter 30 şehir, gerisi ikinci defter) gezen platform oyunu (el boyaması görünüm: boyalı arka plan, sıcak sinematik ışık, yumuşak hacimli vektör karakter ve zemin; davulsuz sakin müzik ve doğa sesi). Next.js 16 + React 19.2 + Tailwind v4, kendi canvas motoru,
+Türkiye'nin 81 ilini iki defterde (ilk defter 30 şehir, gerisi ikinci defter) gezen platform oyunu (el boyaması görünüm: boyalı arka plan, sıcak sinematik ışık, yumuşak hacimli vektör karakter ve zemin; davulsuz sakin müzik ve doğa sesi). Next.js 16 + React 19.2 + Tailwind v4, kendi canvas motoru,
 Neon/Drizzle skor tablosu, Vercel’de `main`den otomatik yayın: https://sek-sek.vercel.app
 
 Bu dosya oyunu “vibe coding” ile geliştirirken hızlı ve güvenli kalmak içindir: önce burayı oku, sonra koda dokun.
@@ -33,14 +33,14 @@ game/          DOM'suz oyun çekirdeği (testlenebilir)
   sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, sandık + BRIDGE…)
   levels.ts    bütün bölümler (ASCII, 24 satır; `FIRST_BOOK`'tan sonrası ikinci defter) + şehir metinleri; extend, addSignature, addFinale, bossLevel
   cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
-  boss.ts      boss tanımı ve durum makinesi · bossLines.ts lafları · bossDraw.ts çizimi
+  boss.ts      boss tanımı ve durum makinesi · bossLines.ts lafları · bossDraw.ts çizimi · bossFx.ts mermi renkleri ve izleri (SHOT)
   art.ts       şehir paletleri ve arka plan katmanları · atmosphere.ts ışık, bulut, süzülenler · render.ts çizici · camera.ts kamera
   terrainDraw.ts zemin · heroDraw.ts karakterler · enemyDraw.ts düşman, hatıra, nesne · portraitDraw.ts portreler
   audio.ts, music.ts, ambience.ts  ses (tek beste, şehir makamı, doğa sesi) · content.en.ts bölüm metinlerinin İngilizcesi
   challenges.ts, puzzles/, rageCourses.ts, mirror.ts  mücadeleler, Usta/Efsane/Öfke Parkurları, Ayna Yolu
   looks.ts, accessories.ts, stance.ts  Mağaza · stories/ Hikâye Gezisi diyalogları · medals.ts madalya süreleri
 components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu…)
-lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), sürekli içerik (gorevler: günlük/haftalık görev, sandık, Sezon Yolu, vitrin), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
+lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), sürekli içerik (gorevler: günlük/haftalık görev, sandık, Sezon Yolu, vitrin, Haftanın Şehri), modlar (kupa: Bölge Kupası, kumsaati, chain, tower), bossMemory (boss hafızası: oyuncunun boss'a karşı geçmişi), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
 app/           / oyun · /duzenle · /hakkinda · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/*
 scripts/       new-city (yeni şehir iskeleti) · city-check · check-text · verify-* ve audit-* doğrulama botları · preview.cjs · art/ görsel üreteçleri
 tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story, extras, courses, antiCheat…

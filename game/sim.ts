@@ -507,6 +507,8 @@ export interface Projectile extends Box {
   /** boss atışının düşeceği yer (gövde ortası x) ve zemin: yerde büyüyen gölge çizilir, düşünce toz kalkar */
   land?: number
   floor?: number
+  /** boss'un yer dalgası (`sweep`) ya da gökten düşen yağmur nesnesi (`rain`): yalnız çizim için (fizik aynı mermi) */
+  kind?: 'wave' | 'rain'
 }
 
 export interface Pickup extends Box {

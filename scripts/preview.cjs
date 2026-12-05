@@ -47,6 +47,20 @@ const port = val('port', '3100')
     else if (where.includes(',')) { const [x, y] = where.split(',').map(Number); put(x * 16, y * 16 - 14) }
   }, where)
   await pg.waitForTimeout(Number(val('bekle', where === 'boss' ? 4200 : 1500)))
+  // Başsız tarayıcıda zengin kademenin oyun tuvali ekran görüntüsüne boş (koyu) düşüyor, tuvalin içeriği ise sağlam
+  // (5 Aralık 2026). Tuvalin o anki karesi aynı yere bir görüntü olarak konur; HUD ve balonlar DOM'da üstünde kalır.
+  if (!has('temel'))
+    await pg.evaluate(() => {
+      const cv = document.querySelector('canvas')
+      if (!cv) return
+      const img = document.createElement('img')
+      img.src = cv.toDataURL('image/png')
+      img.className = cv.className
+      img.style.cssText = cv.style.cssText
+      img.style.pointerEvents = 'none'
+      cv.after(img)
+      return img.decode()
+    })
   await pg.screenshot({ path: out })
   console.log(out)
   await b.close()

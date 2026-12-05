@@ -23,10 +23,11 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
 
 ## 2. Modlar ekranı (hepsi birlikte)
 
-- `lib/modeHints.ts`: `ModeId`, `TILE_ORDER` (sayı tuşları bu sıraya bağlı), `NAME`, `MODES` (zorluk, kişi, sıralamalı mı, `isNew: true`,
-  `howto` adımları, `tags`), gerekiyorsa `recommend`.
-- `components/Modes.tsx`: `ModesHub`'da doğru `TileGroup` içine `ModeTile` (Yol, Meydan Okuma, Birlikte, Üret, Keşfet ve Dinlen).
-  Sıralaması varsa 🏆 (`onBoard`). Kilitliyse nasıl açılacağını söyler.
+- `lib/modeHints.ts`: `ModeId`, `NAME`, `MODES` (zorluk, kişi, sıralamalı mı, `isNew: true`, `howto` adımları, `tags`), gerekiyorsa `recommend`;
+  modu `TILES`te doğru kutucuğun `variants`ine yaz (on kutucuk: Kurallı Koşu, Sinir Bozucu, Mücadeleler, Speedrun, Bölge Kupası, Boss Rush, Düello, Co-op,
+  Keşfet, Atölye). Yeni kutucuk yalnız gerçekten yeni bir oyun biçimiyse; `TILE_ORDER` sayı tuşlarına bağlıdır.
+- `components/Modes.tsx`: `ModesHub` `V` kaydına çeşidin açıklaması, durumu, çizimi, ilerlemesi ve 🏆 (`rank`); `open` ve `actions` kayıtlarına aç/başlat.
+  Kilitliyse nasıl açılacağını söyler. Çeşit sayfası ve arama kendiliğinden gelir.
 - İlk girişteki "Nasıl Oynanır" kartı `howto`dan gelir.
 
 ## 3. Oyun akışı
@@ -56,6 +57,10 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
 - Yayın için `yayinla` yeteneği.
 
 ## Öğrenilenler
+
+- **Kutucuk değil çeşit (Modlar sadeleşmesi, 5 Aralık 2026).** Modlar ekranı 22 kutucuktan 10'a indi: birbirinin çeşidi olan modlar (Boss Rush / Kâbus / Çifte / Kule,
+  Mücadeleler / Odalar / Zincir / Kum Saati…) tek kutucuğun çeşit sayfasında durur. Yeni mod önce var olan kutucuğa çeşit olarak girer. Mod kaldırırken kayıt alanını,
+  bulut birleşmesini ve başarımı silme (Maraton: `save.maraton` kaldı, başarım Gezgin Turu'na bağlandı); yalnız ekranı, akışı ve kullanılmayan metni sil.
 
 - **İki ölçütlü sıralama (Kum Saati, 4 Aralık 2026).** Skor tablosu yalnız en kısa `time_ms`i tutar (`least`). "Çok olan önde, eşitse kısa süre" gerekiyorsa
   sütun ekleme: iki değeri tek sayıya yaz (`(MAX − n) × 10⁷ + ms`, 2³¹'in altında kalsın), GET'te geri çöz; sıra, rekor ve "sıran" sorguları değişmeden çalışır.

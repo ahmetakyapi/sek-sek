@@ -2,7 +2,7 @@
 import { SectionTitle } from '@/components/ui'
 
 import { useEffect, useState } from 'react'
-import { CITY, CREATURE_NAMES, enemySpecies, rect, type Ctx } from '@/game/art'
+import { CITY, CREATURE_NAMES, FRIEND_NAMES, enemySpecies, rect, type Ctx } from '@/game/art'
 import { drawEnemy, drawFriend, drawThing } from '@/game/enemyDraw'
 import type { EnemyKind } from '@/game/sim'
 import type { LevelDef } from '@/game/types'
@@ -98,8 +98,8 @@ export function bestiary(level: LevelDef): Entry[] {
   if (has('k'))
     out.push({
       id: 'friend',
-      key: s.animal,
-      name: CREATURE_NAMES[s.animal] ?? 'Dost',
+      key: FRIEND_NAMES[level.city] ? `${s.animal}:${level.city}` : s.animal,
+      name: FRIEND_NAMES[level.city] ?? CREATURE_NAMES[s.animal] ?? 'Dost',
       note: 'Dost: yanına git, sev',
       friend: true,
       draw: (c) => drawFriend(c, s.animal, 10, 18, 1.05, 0.3, false),

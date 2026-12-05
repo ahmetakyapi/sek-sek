@@ -39,22 +39,7 @@ def add(id, at, floor, m, hints, npcs, medal=15):
     S[id] = {'at': at, 'rows': m.rows(floor), 'hints': hints, 'npcs': npcs, 'medal': medal}
 
 
-# 1 İstanbul — Vapur Seferi
-m = M(38)
-m.put(1, 19, '?')
-m.water(4, 33)
-m.put(4, 18, '|')
-m.put(5, 18, 'MMMM')
-m.put(19, 18, '|')
-m.put(18, 16, '|')
-m.put(29, 16, 'MMMM')
-m.put(33, 16, '|')
-m.put(12, 12, 'f')
-m.put(26, 10, 'f')
-m.put(3, 19, 'n')
-m.put(36, 19, 'n')
-add('istanbul', 174, 20, m, ['Vapur seferi: iki vapur, iki ritim. Birinden ötekine geç, gökçekuşlara dikkat.'],
-    [{'name': 'Vapur Kaptanı Nuri', 'look': 'amca', 'text': 'Kırk yıldır Karaköy ile Kadıköy arasında gidip gelirim. Dalga sert, martı arsız; ama her sefer bir başka güzel.'}])
+# 1 İstanbul: Kız Kulesi vapuru (5 Aralık 2026) elle game/signatures.ts'te; bu betik İstanbul'u yazmaz, sync.py ona dokunmaz.
 
 # 2 Kocaeli — SEKA rıhtımı
 m = M(36)
@@ -104,15 +89,21 @@ m.put(31, 19, 'n')
 add('adana', 163, 20, m, ['Seyhan bentleri: plakaya basınca turuncu köprü kaybolur, mavi köprü belirir.'],
     [{'name': 'Şalgamcı Hüseyin', 'look': 'amca', 'text': 'Kebabın yanında şalgam olmazsa olmaz! Acılı mı acısız mı diye sorma, Adana’da acılı içilir.'}])
 
-# 6 Mardin — Kasımiye taşları (zemin 18)
-m = M(36)
+# 6 Mardin — Kasımiye Selsebili (zemin 18): akan su kanalı (yürüyen bant 7 8), sonunda havuz (W)
+m = M(46)
 m.put(1, 19, '?')
-m.pit(4, 31)
-for x, y in [(5, 18), (9, 16), (13, 14), (17, 14), (21, 16), (25, 18)]:
-    m.put(x, y, 'XX')
-m.put(34, 19, 'e')
 m.put(3, 19, 'n')
-add('mardin', 168, 18, m, ['Kasımiye’nin taşları eski: bastığın taş dağılır, durmadan sek!'], [])
+m.put(4, 20, '7' * 10)
+m.put(15, 19, 'F')
+m.fill(16, 18, 25, 20, '#')
+m.put(16, 18, '7' * 10)
+m.pit(26, 28)
+m.fill(29, 18, 41, 20, '#')
+m.put(32, 18, '8' * 5)
+m.fill(37, 18, 38, 19, ' ')
+m.pit(37, 38)
+m.fill(42, 20, 45, 21, 'W')
+add('mardin', 177, 18, m, ['Kasımiye’nin su kanalı: akan su seni taşır. Akışla zıpla, uzağa gidersin; akışa karşı kısa sek.'], [])
 
 # 7 Malatya — kayısı kasaları
 m = M(36)

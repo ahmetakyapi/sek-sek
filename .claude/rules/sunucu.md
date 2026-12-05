@@ -66,7 +66,7 @@ sırası tek sorguda. `lib/listRanks.ts` `useListRanks` (30 sn önbellek, liste 
 **Her moda sıralama.** Sunucuya giren yeni tablolar: `kural:<şehir>:<kural>` (Kurallı Koşu, Sinir Bozucu, Kovalamaca: serbest koşu bitince gönderilir;
 alt sınır şehrin kendi yolu, kural `ruleOk`: bilinen, `hasOwnProperty`, `ruleFits`) ve `bossrush:<duz|kabus|cifte>:<boss sayısı>` (aynı sayıda boss'luk
 koşular yarışır; alt sınır `BOSS_FLOOR_MS` × boss). Skor Tablosu → Modlar sekmesi (Kurallı Koşu: şehir + kural; Boss Rush: çeşit + boss sayısı). Modlar
-kutucuklarındaki 🏆 çipi ilgili sekmeyi açar (`onBoard`). Sunucuya girmeyenler: Maraton (rastgele şehirler, süreler karşılaştırılamaz), Ayna Yolu (kasıtlı yerel),
+kutucuklarındaki 🏆 çipi ilgili sekmeyi açar (`onBoard`). Sunucuya girmeyenler: Bölge Kupası (ayaklar oyuncunun bitirdiği şehirlere göre değişir; eski Maraton da öyleydi, 5 Aralık 2026'da kaldırıldı), Ayna Yolu (kasıtlı yerel),
 Düello ve Co-op (aynı cihazda iki kişi; rekoru cihazda). Yeni tablo eklerken: `lib/scoreKey.ts` anahtar, `antiCheat.minScoreMs`, `route.ts` parseRun + GET,
 `tests/scores.test.ts`.
 
@@ -120,11 +120,16 @@ derleme günlüğünde `uygulandı:` satırlarına bak. Elle: `npm run db:migrat
 **Haftanın Etkinliği ve Sezon Sıralaması (3 Aralık 2026).** `etkinlik:<hafta>:<şehir>`: POST `{ level: 'etkinlik', week, city }` (hafta bu hafta, şehir `eventOfWeek(hafta)`
 içinde; alt sınır `minScoreMs` şehrin kendi yolu, Turbo da oyun saatiyle ölçülür), yanıt turnuva gibi `week: { total, rank }`; GET `level=etkinlik&week=` turnuva sorgusunu paylaşır.
 **Sezon Sıralaması** GET `level=sezon&month=YYYY-MM`: puan **yalnız tabloda zaten doğrulanmış satırlardan** SQL ile hesaplanır, istemcinin bildirdiği hiçbir puan okunmaz
-(POST `level=sezon` 400). Ayın `gunluk` 30, `gunluk-m` / `gunluk-b` 15, haftalık (turnuva / etkinlik, perşembesi bu ayda) satır başına 20, haftanın üçü birden +30 (`SEASON_BOARD`,
+(POST `level=sezon` 400). Ayın `gunluk` 30, `haftasehir` 20 (5 Aralık 2026'dan), `gunluk-m` / `gunluk-b` 15, haftalık (turnuva / etkinlik, perşembesi bu ayda) satır başına 20, haftanın üçü birden +30 (`SEASON_BOARD`,
 `seasonBoardKeys`; JS karşılığı `seasonBoardPoints` testte SQL'le eşleşir). Skor Tablosu: Günlük → Sezon (Bu Ay / Geçen Ay), Modlar → Etkinlik (Bu Hafta / Geçen Hafta).
 Postgres'te `full` ayrılmış sözcüktür: CTE sütun adı olarak kullanma; sabitlere `::int` ver (PGlite tür çıkaramıyor).
 **Kum Saati sıralaması (4 Aralık 2026).** `kumsaati:<hafta>`: POST `{ level: 'kumsaati', week, n, ms, deaths }` (hafta bu hafta, `weekOk`). Tablo en kısa `time_ms`i tuttuğu için iki ölçüt
 tek sayıya yazılır: `kumEncode(n, ms) = (KUM_MAX − n) × 10⁷ + ms` (çok kesit küçük sayı; eşitse kısa süre); GET `level=kumsaati&week=` satırı `kumDecode` ile `n` + `timeMs` döner.
 `kumCheck` (`lib/kumsaati.ts`): `n` 1..60 tamsayı, `ms` ilk `n` kesitin `minScoreMs('mucadele:<id>')` toplamından kısa olamaz ve başlangıç bankası + önceki `n − 1` kesitin
 payından uzun olamaz (kum bitmiş olurdu). `minScoreMs('kumsaati:…')` 0 döner: doğrulama `kumCheck`te. Kayıt alanı `kumsaati` (`KumMark`) ve ödül anahtarı `t:<gün>` (Yolcu Takvimi).
+**Haftanın Şehri ve Ayın Gezgini (5 Aralık 2026).** İstemci ayrı skor göndermez: canlı şehir koşusu (`POST { level: <şehir> }`, toplu aktarım değil) doğrulanıp
+yazıldıktan sonra aynı satır `ayin:<YYYY-AA>:<şehir>` anahtarına ve şehir o haftanın `cityOfWeek`'iyse `haftasehir:<hafta>:<şehir>` anahtarına da `upsert` edilir (gün İstanbul
+saatiyle; yazılamazsa asıl skor yine kaydedilir). Bu anahtarlar `parseRun`da yoktur: doğrudan POST 400, toplu aktarım `CITY_KEYS` beyaz listesiyle dışarıda; `minScoreMs` ikisinde
+şehrin kendi yolu. Yeni uç ya da göç yok (aynı `seksek_scores`, aynı hız sınırı). GET `level=haftasehir&week=` (süre sıralı, `points`), GET `level=ayin&month=` (oyuncu başına satır sayısı
+`cities`, eşitse şehir puanlarının toplamı `pointsSql`, sonra süre). Kanıt `tests/scores.test.ts` "Haftanın Şehri ve Ayın Gezgini".
 Yeni kayıt alanları `gorev`, `odul`, `etkinlik`: `CLOUD_KEYS`, `mergeSaves` (anahtarlı birleşme), `cleanIncoming`, `clearProgress`; eski kayıt alansız açılır.

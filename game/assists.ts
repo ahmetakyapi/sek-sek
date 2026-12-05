@@ -36,10 +36,6 @@ export const ASSISTS: Record<string, Assist[]> = {
   edirne: [
     { x: 176, y: 16, from: ['   ', ' t ', '###'], to: [' t ', '###', '%%%'], why: 'Tünel ağzı 1 karo yüksekti: gövde (26 px) sığmadığı halde yürüyerek giriliyordu. Tavan bir kademe yükseldi (içi 2 karo), üstteki süs yeni çatıya çıktı' },
   ],
-  istanbul: [
-    { x: 176, y: 19, from: [' '], to: ['F'], why: 'Uzun yol: araya bayrak (bayraklar arası en çok ~70 karo)' },
-    { x: 166, y: 20, from: ['~~', '~~', '~~', '~~'], to: ['##', '##', '##', '##'], why: 'Kolay bölümde 8 karolık su dash+halka+dash at istiyordu: ortaya iskele kazığı, iki kısa atlayış' },
-  ],
   kocaeli: [
     { x: 100, y: 19, from: [' '], to: ['F'], why: 'Uzun yol: araya bayrak (bayraklar arası en çok ~70 karo)' },
     { x: 137, y: 19, from: [' '], to: ['F'], why: 'Uzun yol: araya bayrak (bayraklar arası en çok ~70 karo)' },
@@ -75,7 +71,6 @@ export const ASSISTS: Record<string, Assist[]> = {
   ],
   mardin: [
     { x: 40, y: 11, from: ['C', ' '], to: [' ', 'C'], why: 'Hatıra çatlak taş köprünün bir karo üstünde asılıydı: köprü basınca dağıldığı için zıplamaya vakit kalmıyor, zayıf oyuncu alamıyordu. Koşarken alınacak yüksekliğe indi' },
-    { x: 160, y: 17, from: [' '], to: ['F'], why: 'Uzun yol: araya bayrak (bayraklar arası en çok ~70 karo)' },
   ],
   malatya: [
     { x: 100, y: 19, from: [' '], to: ['F'], why: 'Uzun yol: araya bayrak (bayraklar arası en çok ~70 karo)' },

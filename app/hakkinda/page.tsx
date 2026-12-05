@@ -16,7 +16,7 @@ const plate = (n: number) => String(n).padStart(2, '0')
 
 export const metadata: Metadata = {
   title: 'Oyun Hakkında · Sek-Sek',
-  description: 'Sek-Sek nedir: İstanbul’dan Hakkari’ye 61 şehir, 183 hatıra, iki yolcu ve Gezgin’in yarım kalmış defteri.',
+  description: 'Sek-Sek nedir: İstanbul’dan Şırnak’a 81 şehir, 243 hatıra, iki yolcu ve Gezgin’in yarım kalmış defteri.',
   alternates: { canonical: '/hakkinda' },
 }
 

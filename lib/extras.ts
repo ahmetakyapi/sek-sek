@@ -57,6 +57,9 @@ export const REWARD_SCARVES: Scarf[] = [
   { id: 'hafta-hardal', name: 'Hardal', nameEn: 'Mustard', color: '#c9a227', shade: '#927414', need: 0 },
   // Yolcu Takvimi'nin ilk yedi günü (lib/gorevler.ts TAKVIM_SCARF)
   { id: 'takvim-yolcu', name: 'Yolcu Laciverdi', nameEn: 'Wayfarer Indigo', color: '#4a5cb8', shade: '#2e3a80', need: 0 },
+  // 5 Aralık 2026: Sezon Yolu'nun son basamağı (PEAK_SCARF) ve dört hafta Haftanın Şehri (WEEK_CITY_SCARF)
+  { id: 'sezon-zirve', name: 'Zirve Altını', nameEn: 'Summit Gold', color: '#f0c548', shade: '#b48a1c', need: 0 },
+  { id: 'pusula', name: 'Pusula Kırmızısı', nameEn: 'Compass Red', color: '#c8463c', shade: '#8c2a24', need: 0 },
 ]
 /** bütün atkılar: çizim, profil ve paylaşım kartı kimlikten renge buradan bakar */
 export const ALL_SCARVES: Scarf[] = [...SCARVES, ...REWARD_SCARVES]
@@ -276,7 +279,7 @@ export function ruleLevel(rule: DailyRule, level: LevelDef): LevelDef {
  * (`npx tsx scripts/verify-rules.ts`). "Kolay" etiketi yetmez: İstanbul Kolay ama dash'siz bitmiyor.
  * Bu şehirlerden birinin haritası değişirse betiği yeniden koş; listeye şehir eklemeden önce de.
  */
-export const NO_DASH_OK = ['edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir']
+export const NO_DASH_OK = ['edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'kirklareli', 'bilecik', 'yalova', 'duzce', 'bartin']
 
 /**
  * Kaygan Dünya ve Çöken Dünya fiziğiyle çıkışına varılabildiği çözücüyle kanıtlanmış şehirler
@@ -286,7 +289,8 @@ export const NO_DASH_OK = ['edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale
 /** kaygan, çöken, ay ve fırtına fiziğiyle kanıtlanmış şehirler (16 Kasım 2026); yeni şehri betikle kanıtlayıp buraya yaz */
 export const RAGE_PROVEN = [
   'istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'agri',
-  'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'kutahya', 'samsun',
+  'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'kutahya', 'samsun', 'nigde', 'siirt', 'kirsehir', 'osmaniye', 'igdir', 'kilis', 'mus', 'sirnak', 'duzce', 'kirikkale',
+  'karaman', 'cankiri', 'kirklareli', 'yozgat', 'bilecik', 'batman', 'yalova', 'sakarya', 'usak', 'bartin',
 ]
 /** Fırtına'nın rüzgâr ivmesi (px/s²): Bayburt'un karşı rüzgârından güçlü, yön değiştirir */
 export const STORM_WIND = 230
@@ -297,9 +301,9 @@ export const CRUMBLE_OK: string[] = RAGE_PROVEN
 export const MOON_OK: string[] = RAGE_PROVEN.filter((id) => id !== 'ordu')
 export const STORM_OK: string[] = RAGE_PROVEN
 /** Ağır Yerçekimi, Kısa Dash ve Af Yok fiziğiyle çıkışa varılabildiği çözücüyle kanıtlanmış şehirler (`verify-rage.ts <agir|kisadash|afyok> --hepsi`) */
-export const HEAVY_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'konya', 'nevsehir', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'malatya', 'trabzon', 'sivas', 'ardahan', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'giresun', 'denizli', 'zonguldak', 'kutahya', 'samsun']
-export const SHORT_DASH_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'corum', 'sinop', 'ordu', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'kutahya', 'samsun']
-export const NO_MERCY_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'kutahya', 'samsun']
+export const HEAVY_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'konya', 'nevsehir', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'malatya', 'trabzon', 'sivas', 'ardahan', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'giresun', 'denizli', 'zonguldak', 'kutahya', 'samsun', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'cankiri', 'bilecik', 'kirsehir', 'osmaniye', 'batman', 'igdir', 'kilis', 'mus', 'sirnak', 'yalova', 'duzce', 'bartin', 'kirikkale']
+export const SHORT_DASH_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'corum', 'sinop', 'ordu', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'kutahya', 'samsun', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'cankiri', 'bilecik', 'kirsehir', 'osmaniye', 'batman', 'igdir', 'kilis', 'mus', 'sirnak', 'yalova', 'duzce', 'bartin', 'kirikkale']
+export const NO_MERCY_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt', 'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'kutahya', 'samsun', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'cankiri', 'bilecik', 'kirsehir', 'osmaniye', 'batman', 'igdir', 'kilis', 'mus', 'sirnak', 'yalova', 'duzce', 'bartin', 'kirikkale']
 
 /**
  * Kanatlı, Hızlı Koşu ve Süzülüş fiziğiyle çıkışına varılabildiği çözücüyle kanıtlanmış şehirler
@@ -310,7 +314,7 @@ export const NO_MERCY_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 
  */
 export const POWER_PROVEN: string[] = [
   'istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt',
-  'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari',
+  'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'cankiri', 'bilecik', 'kirsehir', 'osmaniye', 'batman', 'igdir', 'kilis', 'mus', 'sirnak', 'yalova', 'duzce', 'bartin', 'kirikkale',
 ]
 export const WING_ALWAYS_OK: string[] = POWER_PROVEN
 export const FAST_RUN_OK: string[] = POWER_PROVEN

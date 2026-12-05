@@ -180,6 +180,46 @@ export const SCALES: Record<CityKey, Makam> = {
   aksaray: { root: 54, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // Hicaz, dağ köylerinde söylenen dengbêj uzun havası (Hakkari)
   hakkari: { root: 52, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Hüzzam, Sakarya türkülerinin göl kıyısında söylenen yumuşak ezgisi, longozun sabah sisi (Sakarya)
+  sakarya: { root: 56, steps: [0, 1, 4, 5, 7, 8, 11, 12] },
+  // Hüseyni, Uşak’ın zeybek ve kına havalarının yanık ezgisi, kanyonun öğle sıcağı (Uşak)
+  usak: { root: 57, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Kürdi, Niğde’nin bozlak ağırlığı, Aladağlar’ın soğuk berraklığı
+  nigde: { root: 54, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
+  // Hicaz, Siirt’in uzun havalarının yanık ezgisi, Botan kanyonunun kuru altın öğleden sonrası
+  siirt: { root: 55, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Rast, Trakya karşılamasının ağır ve vakur ezgisi, longoz ormanının sabah sisi (Kırklareli)
+  kirklareli: { root: 57, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Segâh, Yozgat sürmelisinin bozkırda yankılanan ezgisi, çamlığın serin gölgesi (Yozgat)
+  yozgat: { root: 55, steps: [0, 1, 3, 5, 7, 8, 11, 12] },
+  // Uşşak, Karaman bozkırının buğday sarısı türküleri, Yunus Emre ilahilerinin sadeliği (Karaman)
+  karaman: { root: 58, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
+  // Hicaz, Dicle kıyısının yanık dengbêj sesi, Raman’ın sıcak kum-altın akşamı (Batman)
+  batman: { root: 56, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Rast, Söğüt şenliğinin mehter ağırlığı, ayva bahçelerinin sakin ezgisi (Bilecik)
+  bilecik: { root: 56, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Hüseyni, Çankırı yaren gecelerinin saz ve sohbet türküleri, Ilgaz’ın serin çam gölgesi (Çankırı)
+  cankiri: { root: 57, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Segâh, Iğdır'ın Azerbaycan havalarının ve bozlak uzun havasının ezgisi, Aras kıyısının serin akşamı (Iğdır)
+  igdir: { root: 52, steps: [0, 1, 3, 5, 7, 8, 11, 12] },
+  // Hicaz, Çukurova’nın sıcak ikindisi, fıstık harmanının ağır türküleri (Osmaniye)
+  osmaniye: { root: 60, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Rast, Batı Karadeniz’in yağmur sonrası yeşili, fındık toplayanların sakin türküsü (Düzce)
+  duzce: { root: 58, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Hüseyni, Kırşehir bozlağının uzun havası, Abdal sazının bozkırda yankısı (Kırşehir)
+  kirsehir: { root: 57, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Kürdi, Muş’un uzun havaları, Murat ovasının serin bahar sabahı
+  mus: { root: 56, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
+  // Hicaz, Kilis’in taş avlularında ikindi sıcağı, zeytin hasadının ağır türküsü
+  kilis: { root: 62, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Nihavent, Marmara kıyısının buğulu, yumuşak ezgisi (Yalova)
+  yalova: { root: 57, steps: [0, 2, 3, 5, 7, 8, 11, 12] },
+  // Rast, Bartın ırmağında akşam kayıkları, Amasra koyunun dingin Karadeniz türküsü (Bartın)
+  bartin: { root: 55, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Segâh, Kızılırmak kıyısının uzun havası, fabrika düdüğünden sonra çöken akşam sessizliği (Kırıkkale)
+  kirikkale: { root: 55, steps: [0, 1, 3, 5, 7, 8, 11, 12] },
+  // Kürdi, Cudi eteğinin dengbêj uzun havası (Şırnak)
+  sirnak: { root: 52, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

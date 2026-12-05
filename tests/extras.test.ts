@@ -12,7 +12,7 @@ import { CHALLENGES, challengeLevel } from '../game/challenges'
 import { ACHIEVEMENTS, freshAchievements, isEarned } from '../lib/achievements'
 import { defaultSave, mergeSaves, nextUnplayed, resumeFor } from '../lib/storage'
 import { ustaDone, ustaTask } from '../lib/ustalar'
-import { MODES, NAME, TILE_ORDER, matchesQuery, modeForDigit, neighbor, passesFilter, recommend, type ModeFilter, type ModeId } from '../lib/modeHints'
+import { FAMILY, MODES, NAME, TILES, TILE_ORDER, matchesQuery, neighbor, recommend, tileById, tileForDigit, tileMatches, tileOf, type ModeId } from '../lib/modeHints'
 
 describe('günün şehri ve haftanın görevi', () => {
   it('aynı gün aynı görev, açılmamış şehir çıkmaz', () => {
@@ -626,30 +626,51 @@ describe('Modlar ekranı: arama, süzgeç, öneri, gezinti', () => {
     expect(matchesQuery('   ', ['x'])).toBe(true)
   })
 
-  it('süzgeçler kataloğa uyar', () => {
-    const ids = Object.keys(MODES) as ModeId[]
-    const by = (f: ModeFilter) => ids.filter((id) => passesFilter(f, id, true))
-    expect(by('all')).toHaveLength(ids.length)
-    expect(by('together').sort()).toEqual(['coop', 'duel'])
-    expect(by('solo').length + by('together').length).toBe(ids.length)
-    expect(by('ranked').every((id) => MODES[id].ranked)).toBe(true)
-    expect(by('ranked')).toContain('rush')
-    expect(by('ranked')).not.toContain('duel')
-    expect(passesFilter('open', 'rush', false)).toBe(false)
-    expect(passesFilter('open', 'rush', true)).toBe(true)
+  it('sade ızgara: on kutucuk, her mod tam bir kutucukta ya da Bugün bölgesinde; Maraton yok', () => {
+    expect(TILES).toHaveLength(10)
+    const today: ModeId[] = ['daily', 'trio', 'tournament', 'event']
+    const inTiles = TILES.flatMap((t) => t.variants)
+    expect(new Set(inTiles).size).toBe(inTiles.length)
+    expect([...inTiles, ...today].sort()).toEqual((Object.keys(MODES) as ModeId[]).sort())
+    expect(Object.keys(NAME).sort()).toEqual(Object.keys(MODES).sort())
+    for (const id of today) expect(tileOf(id)).toBeNull()
+    expect(tileOf('tower')?.id).toBe('boss')
+    expect(tileOf('kumsaati')?.id).toBe('mucadele')
+    expect(tileOf('chase')?.id).toBe('sinir')
+    expect(tileOf('kupa')?.id).toBe('kupa')
+    expect(Object.keys(MODES)).not.toContain('marathon')
+    // aile sırası DOM sırasıdır: sayı tuşları ızgaradaki sırayla aynı kutucuğu bulur
+    const order = TILES.map((t) => Object.keys(FAMILY).indexOf(t.family))
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+    // iki kişilik modlar yalnız Birlikte ailesinde
+    for (const t of TILES) for (const id of t.variants) expect(MODES[id].players === 2).toBe(t.family === 'birlikte')
   })
 
-  it('her ızgara kutucuğunun kaydı ve (sayfa açmayanın) nasıl oynanır adımı var; sayı tuşları ilk dokuzu açar', () => {
-    for (const id of TILE_ORDER) {
-      expect(MODES[id]).toBeDefined()
-      expect(NAME[id]).toBeTruthy()
-      if (id !== 'editor' && id !== 'community') expect(MODES[id].howto.length).toBeGreaterThanOrEqual(2)
+  it('her çeşidin kaydı var; kutucuğun asıl modunun nasıl oynanır adımı var (sayfa açanlar hariç); sayı tuşları ilk dokuzu bulur', () => {
+    for (const t of TILES) {
+      expect(t.variants.length).toBeGreaterThan(0)
+      const lead = t.variants[0]
+      if (t.id !== 'atolye') expect(MODES[lead].howto.length).toBeGreaterThanOrEqual(2)
+      for (const id of t.variants) expect(NAME[id]).toBeTruthy()
     }
-    expect(modeForDigit('1')).toBe(TILE_ORDER[0])
-    expect(modeForDigit('9')).toBe(TILE_ORDER[8])
-    expect(modeForDigit('0')).toBeNull()
-    expect(modeForDigit('a')).toBeNull()
-    expect(modeForDigit('12')).toBeNull()
+    expect(tileForDigit('1')).toBe(TILE_ORDER[0])
+    expect(tileForDigit('9')).toBe(TILE_ORDER[8])
+    expect(tileForDigit('0')).toBeNull()
+    expect(tileForDigit('a')).toBeNull()
+    expect(tileForDigit('12')).toBeNull()
+  })
+
+  it('arama kutucuğun içindeki çeşidi de bulur; kutucuğun adı bütün çeşitleri getirir', () => {
+    expect(tileMatches(tileById('sinir'), 'kangal')).toEqual(['chase'])
+    expect(tileMatches(tileById('boss'), 'kule')).toEqual(['tower'])
+    expect(tileMatches(tileById('mucadele'), 'kum saati')).toEqual(['kumsaati'])
+    expect(tileMatches(tileById('kesif'), 'maraton')).toEqual(['gezgin'])
+    expect(tileMatches(tileById('kupa'), 'karadeniz')).toEqual(['kupa'])
+    expect(tileMatches(tileById('boss'), 'boss')).toEqual(tileById('boss').variants)
+    expect(tileMatches(tileById('boss'), '')).toEqual(tileById('boss').variants)
+    expect(tileMatches(tileById('duel'), 'kangal')).toEqual([])
+    // çevrilmiş metin de aranır (İngilizce ad)
+    expect(tileMatches(tileById('kupa'), 'region', () => ['Region Cup'])).toEqual(['kupa'])
   })
 
   it('öneri: hiç oynamamışa günlük ve Co-op, yeni bitirene Kurallı Koşu, boss yenene Boss Rush', () => {
@@ -659,6 +680,9 @@ describe('Modlar ekranı: arama, süzgeç, öneri, gezinti', () => {
     expect(recommend({ ...base, cities: 8, dailyUsed: true, trioDone: 3, bossesBeaten: 4, ruleRecords: 2 })[0].id).toBe('rush')
     expect(recommend({ ...base, cities: 8, dailyUsed: false })[0].id).toBe('daily')
     expect(recommend({ ...base, cities: 30, dailyUsed: true, trioDone: 3, ruleRecords: 1, bossesBeaten: 9, rushPlayed: true, mirrorOpen: true })[0].id).toBe('mirror')
+    // Bölge Kupası: açık bölge var, hiç kupa yok → önerilir; kupa kazanınca önerilmez
+    expect(recommend({ ...base, cities: 12, dailyUsed: true, trioDone: 3, ruleRecords: 3, bossesBeaten: 9, rushPlayed: true, kupaOpen: true })[0].id).toBe('kupa')
+    expect(recommend({ ...base, cities: 12, dailyUsed: true, trioDone: 3, ruleRecords: 3, bossesBeaten: 9, rushPlayed: true, kupaOpen: true, kupaWon: 1 }).map((r) => r.id)).not.toContain('kupa')
   })
 
   it('öneri en çok ikidir, tekrarsızdır ve Devam Et\'teki modu önermez', () => {

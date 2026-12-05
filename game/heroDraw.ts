@@ -3302,14 +3302,22 @@ export function airPoseInto(out: Pose, vy: number, t = 0): Pose {
 export const POSES: Record<string, Pose> = {
   idle: { legs: [[-5, 4], [10, 26]], arms: [[-14, -4], [12, 30]], ground: true, tilt: -0.05, head: 0.05 },
   jump: { legs: [[-16, 14], [52, 96]], arms: [[-50, -30], [115, 140]], hair: 0.7, lift: -0.5, tilt: 0.04 },
-  /** kalkış (yerden kopan ilk an): arka bacak itişten dümdüz, parmak ucu sivri; ön diz kalkar, kollar yukarı savrulur */
-  launch: { legs: [[-14, 4], [40, 58]], arms: [[128, 150], [112, 140]], hair: 0.55, lift: -0.9, tilt: 0.06, feet: [52, 30] },
-  /** yükseliş: gövde uzun, yakın diz göğse, öndeki kol göğe uzanır, arka bacak itişten düz kalır */
-  rise: { legs: [[-20, 12], [64, 102]], arms: [[-34, -6], [150, 174]], hair: 0.75, lift: -0.7, tilt: 0.03, feet: [40, 26] },
-  /** tepe: asılı an; dizler hafifçe açılır, kollar yana açılır */
-  apex: { legs: [[16, 58], [44, 80]], arms: [[-100, -56], [124, 84]], hair: 0.55, lift: 0.2, bob: -2, feet: [22, 16] },
-  /** düşüş: kollar dengeye yukarı-yana açılır, bacaklar aşağı uzanıp inişe hazırlanır */
-  fall: { legs: [[-12, 24], [20, 24]], arms: [[-148, -112], [146, 108]], hair: 0.95, lift: 1, tilt: -0.03, feet: [14, 4] },
+  /**
+   * kalkış (yerden kopan ilk an): arka bacak itişten dümdüz, parmak ucu sivri; ön diz kalkar. Kollar bacağın tersine
+   * (koşudaki gibi): kalkan yakın dizin karşısında uzak kol öne-yukarı atılır, yakın kol geride kalır; yüz açıkta
+   */
+  launch: { legs: [[-14, 4], [40, 58]], arms: [[132, 156], [-46, -20]], hair: 0.55, lift: -0.9, tilt: 0.06, feet: [52, 30] },
+  /** yükseliş: gövde uzun, yakın diz göğse, uzak kol başın ardından göğe uzanır, yakın kol geride; arka bacak itişten düz kalır */
+  rise: { legs: [[-20, 12], [64, 102]], arms: [[140, 166], [-40, -12]], hair: 0.75, lift: -0.7, tilt: 0.03, feet: [40, 26] },
+  /** tepe: asılı an; dizler toplanır (yakın diz yüksekte), gövde hafif öne kıvrılır, yakın kol önde dirsekten bükük, uzak kol geride */
+  apex: { legs: [[20, 72], [60, 106]], arms: [[-84, -36], [54, 100]], hair: 0.55, lift: 0.2, bob: -2, tilt: 0.07, feet: [24, 18] },
+  /**
+   * düşüş: uzak kol yukarı-geriye kalkar, yakın kol önde dirsekten bükük dengede (yüzün ve sırttaki saçın önünden geçmez:
+   * telefonda saç üstünde şerit gibi duruyordu), bacaklar açılıp inişe uzanır
+   */
+  fall: { legs: [[-4, 34], [28, 52]], arms: [[-150, -116], [62, 112]], hair: 0.95, lift: 1, tilt: -0.04, feet: [16, 8] },
+  /** kanat zıplamasının vuruşu: kollar kanat gibi aşağı-yana iner, dizler toplanır, gövde öne kıvrılır (render.ts önce kolları kaldırır) */
+  beat: { legs: [[30, 84], [58, 104]], arms: [[-44, -22], [34, 14]], hair: 0.8, lift: -0.8, tilt: 0.1, feet: [30, 20] },
   /** inişe az kala: yakın bacak öne uzanır (topuk hazır), kollar öne-yana dengeye açılır, gövde hafif geride */
   preland: { legs: [[-6, 20], [26, 12]], arms: [[-72, -38], [70, 36]], hair: 0.85, lift: 1, tilt: -0.06, feet: [10, -8] },
   /** iniş: dizler bükük, kollar dengeye açılır (squash render.ts'te) */

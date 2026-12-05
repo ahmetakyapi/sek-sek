@@ -11,6 +11,15 @@ export const BATI: Record<string, Talk> = {
     ],
     [['Simitçinin Defteri', 'The Simit Seller’s Page'], ['Defterine yaz, hep sabah bir simit ye. İstanbul’u en iyi iskelede, elinde sıcak bir şeyle, denize bakarken anlarsın. Bunu bana ilk simitçi öğretti.', 'Write it in your book: always eat a simit in the morning. You understand Istanbul best at a pier, something warm in your hand, looking at the sea. The first simit seller taught me that.']],
   ),
+  'Sarnıç Rehberi Mualla': talk(
+    ['Sesini alçalt {rol}, sarnıç her fısıltıyı geri verir. Bu serinlik bin beş yüz yıldır burada; ben yalnızca kapısını tutuyorum.', 'Lower your voice, {rol}, the cistern gives every whisper back. This coolness has been here for fifteen hundred years; I only mind the door.'],
+    [
+      [['Bu kadar sütun neden lazım olmuş?', 'Why were so many columns needed?'], ['Üstte koca bir şehir var evladım, tavanı onlar taşıyor. Çoğu başka yapılardan getirilmiş; bak, hiçbirinin başlığı ötekine benzemez.', 'There is a whole city above us, child, and they hold up the roof. Many were brought from older buildings; look, no two capitals match.']],
+      [['Medusa başları neden ters duruyor?', 'Why are the Medusa heads upside down?'], ['Kimi der bakışı taşa dönmesin diye, kimi der usta sütunu boyuna denk getirmek için çevirdi. Ben ikincisine inanırım; ustalar pratiktir.', 'Some say so her gaze would not turn anyone to stone, some say the builder just turned the block to fit. I believe the second; builders are practical.']],
+      [['Bu suyu kim, nereden getirmiş?', 'Who brought this water, and from where?'], ['Kuzeydeki ormanlardan su kemerleriyle gelirmiş, saray bile buradan içermiş. Şimdi suda yalnız sazanlar var; biri her sabah beni karşılar.', 'It came from the northern forests along the aqueducts, and even the palace drank from it. Now only carp live in the water; one greets me every morning.']],
+    ],
+    [['Sarnıcın Defteri', 'The Cistern’s Page'], ['Defterine yaz: şehrin en güzel yeri bazen ayağının altındadır. Yukarıda herkes koşturur, aşağıda su sabırla bekler. Acele ettiğinde bu serinliği hatırla.', 'Write it in your book: the city’s most beautiful place is sometimes under your feet. Above, everyone rushes; below, the water waits patiently. When you hurry, remember this coolness.']],
+  ),
   'İskele Görevlisi Selin': talk(
     ['Hoş geldin! Halat bende, vapur sende. Her gün binlerce kişi bu iskeleden geçer; çoğu telaşlı, sen biraz yavaşsın.', 'Welcome! The rope is mine, the ferry is yours. Thousands pass this pier every day, most of them in a hurry; you seem a little slower.'],
     [

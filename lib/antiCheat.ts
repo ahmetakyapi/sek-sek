@@ -79,7 +79,8 @@ export function minScoreMs(key: string): number {
   if (head === 'bossrush') return BOSS_FLOOR_MS * (Number(rest[1]) || 1)
   // Kurallı Koşu ve Sinir Bozucu: şehrin kendi yolu (skor süreden kısa olamaz). Süre oyun saatidir: Turbo dünyayı hızlandırır
   // ama oyun süresi de aynı katla akar, fiziksel en kısa süre değişmez. Haftanın Etkinliği (`etkinlik:<hafta>:<şehir>`) aynısı.
-  if (head === 'kural' || head === 'etkinlik') {
+  // Haftanın Şehri (`haftasehir:<hafta>:<şehir>`) ve Ayın Gezgini (`ayin:<ay>:<şehir>`) şehir koşusundan türer: şehrin kendi yolu
+  if (head === 'kural' || head === 'etkinlik' || head === 'haftasehir' || head === 'ayin') {
     const l = byId.get(head === 'kural' ? rest[0] : rest[1])
     return l ? minTimeMs(l) : 0
   }

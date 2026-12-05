@@ -1,6 +1,7 @@
 import { forHero, hasAccessory, type AccessoryId, type Hero } from '@/game/accessories'
 import { LOOK_AXES, hasLook, inVitrin, lookKey, optionsFor, type Axis } from '@/game/looks'
 import { FIRST_BOOK, LEVELS } from '@/game/levels'
+import { draftCity } from './draft'
 import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, hash, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek, type DailyRule } from './extras'
 
 /**
@@ -16,6 +17,7 @@ import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, hash, ruleFits, shiftDay, tou
  *   `e:<pazartesi>`  bit 0-2 Haftanın Etkinliği'nin bitirilen şehirleri
  *   `v:<gün>:<yolcu>` bit 0-1 Günün Vitrini'nden indirimle alınanlar
  *   `t:<gün>`        bit 0 Yolcu Takvimi'nin günün damgası (o gün bir koşu bitti; ödülü art arda günlerden hesaplanır)
+ *   `s:<pazartesi>`  bit 0 Haftanın Şehri bitirildi, bit 1 orada altın madalya (5 Aralık 2026)
  */
 
 /* ── tarih ────────────────────────────────────────────────────────────────── */
@@ -95,8 +97,8 @@ export interface TaskDef {
   /** Title Case Türkçe anahtar, {n} hedef (İngilizcesi lib/ui.en.ts) */
   text: string
   target: number
-  /** bu koşu sayaca ne kadar ekler */
-  count: (r: RunReport) => number
+  /** bu koşu sayaca ne kadar ekler (`day`: koşunun İstanbul günü; tarihe bağlı görevler için, ör. Haftanın Şehri) */
+  count: (r: RunReport, day?: string) => number
 }
 
 const city = (r: RunReport) => r.kind === 'sehir'
@@ -106,6 +108,8 @@ const secondBook = (r: RunReport) => city(r) && !!r.levelId && SECOND_BOOK.has(r
 const kum = (r: RunReport) => (r.kind === 'kumsaati' ? (r.segments ?? 0) : 0)
 /** Güç kuralıyla (Kanatlı, Hızlı Koşu, Süzülüş) biten kurallı koşu */
 const power = (r: RunReport) => (r.kind === 'gunluk' || r.kind === 'kural' || r.kind === 'etkinlik') && !!r.rule && (POWER_RULES as DailyRule[]).includes(r.rule)
+/** koşu, o günün haftasının Haftanın Şehri'nde biten şehir koşusu mu */
+const weekCityRun = (r: RunReport, day?: string) => city(r) && !!day && !!r.levelId && r.levelId === cityOfWeek(mondayOf(day))
 /** Günlük görev havuzu: yalnız oyunun ölçtüğü şeyler. Havuz yalnız sona eklenerek büyür (sıra değişirse seçim kayar). */
 export const DAILY_TASKS: TaskDef[] = [
   { id: 'sehir', text: '{n} Şehir Bitir', target: 2, count: (r) => Number(city(r)) },
@@ -126,6 +130,11 @@ export const DAILY_TASKS: TaskDef[] = [
   { id: 'temizm', text: 'Bir Mücadeleyi Hiç Düşmeden Bitir', target: 1, count: (r) => Number(r.kind === 'mucadele' && r.deaths === 0) },
   // 5 Aralık 2026: güç kuralları (seçime 7 Aralık'tan girer: DAILY_GROWTH)
   { id: 'guc', text: 'Güç Kuralıyla Bir Koşu Bitir', target: 1, count: (r) => Number(power(r)) },
+  // 5 Aralık 2026: Haftanın Şehri ve ölçülen sayılar (seçime 8 Aralık'tan girer: DAILY_GROWTH)
+  { id: 'haftasehir', text: 'Haftanın Şehrini Bitir', target: 1, count: (r, day) => Number(weekCityRun(r, day)) },
+  { id: 'altin', text: 'Bir Şehirde Altın Madalya Al', target: 1, count: (r) => Number(city(r) && r.medal === 3) },
+  { id: 'uchatira', text: 'Bir Şehirde Üç Hatırayı da Topla', target: 1, count: (r) => Number(city(r) && r.items >= 3) },
+  { id: 'dash', text: '{n} Kez Dash At', target: 40, count: (r) => r.dashes },
 ]
 /** Haftalık görev havuzu: günlüğün büyüğü */
 export const WEEKLY_TASKS: TaskDef[] = [
@@ -144,6 +153,11 @@ export const WEEKLY_TASKS: TaskDef[] = [
   { id: 'defter2', text: 'İkinci Defterden {n} Şehir Bitir', target: 4, count: (r) => Number(secondBook(r)) },
   // 5 Aralık 2026: güç kuralları (seçime 7 Aralık haftasından girer: WEEKLY_GROWTH)
   { id: 'guc', text: 'Güç Kurallarıyla {n} Koşu Bitir', target: 3, count: (r) => Number(power(r)) },
+  // 5 Aralık 2026: Haftanın Şehri ve ölçülen sayılar (seçime 14 Aralık haftasından girer: WEEKLY_GROWTH)
+  { id: 'haftasehir', text: 'Haftanın Şehrinde Altın Madalya Al', target: 1, count: (r, day) => Number(weekCityRun(r, day) && r.medal === 3) },
+  { id: 'uchatira', text: '{n} Şehirde Üç Hatırayı da Topla', target: 3, count: (r) => Number(city(r) && r.items >= 3) },
+  { id: 'dash', text: '{n} Kez Dash At', target: 250, count: (r) => r.dashes },
+  { id: 'zipla', text: '{n} Kez Zıpla', target: 900, count: (r) => r.jumps },
 ]
 export const DAILY_COUNT = 3
 export const WEEKLY_COUNT = 4
@@ -152,9 +166,10 @@ export const WEEKLY_COUNT = 4
  * haftasından) sonra seçime girer; geçmiş ve bugünkü seçim kaymaz, sayaçlar ve `g:`/`h:` bitleri aynı görevi gösterir.
  * Havuza görev ekleyince buraya yeni bir satır yaz (gün yarından ya da gelecek pazartesiden). Son satırın günü henüz gelmediyse
  * yeni satır gerekmez: o güne dek eski boy, o günden sonra havuzun tamamı (5 Aralık'ın güç görevleri 7 Aralık satırına bağlı).
+ * 5 Aralık 2026 (Haftanın Şehri görevleri): günlükler 8 Aralık'tan, haftalıklar 14 Aralık haftasından.
  */
-const DAILY_GROWTH: [string, number][] = [['2026-12-07', 12]]
-const WEEKLY_GROWTH: [string, number][] = [['2026-12-07', 9]]
+const DAILY_GROWTH: [string, number][] = [['2026-12-07', 12], ['2026-12-08', 16]]
+const WEEKLY_GROWTH: [string, number][] = [['2026-12-07', 9], ['2026-12-14', 13]]
 const poolAt = (growth: [string, number][], i: number, num: (day: string) => number) => growth.find(([day]) => i < num(day))?.[1] ?? Infinity
 
 /** günün üç görevi (havuz sırası); art arda iki günde ortak görev yok */
@@ -165,8 +180,8 @@ export const weeklyTasks = (day: string): TaskDef[] =>
   periodPick('gorev-h', weekNum(day), WEEKLY_TASKS.length, WEEKLY_COUNT, WEEK_ANCHOR, (i) => poolAt(WEEKLY_GROWTH, i, weekNum)).map((i) => WEEKLY_TASKS[i])
 
 /** Ödüller (Mağaza parçası) ve sezon puanı. Bir ay her gün oynayan ~200 parça kazanır: dolabın yarısı (game/accessories.ts closetPrice ~450). */
-export const COINS = { task: 1, dayBonus: 1, weekTask: 3, chest: 8, eventCity: 2 }
-export const POINTS = { task: 10, dayBonus: 15, weekTask: 25, chest: 40, eventCity: 15 }
+export const COINS = { task: 1, dayBonus: 1, weekTask: 3, chest: 8, eventCity: 2, weekCity: 3, weekCityGold: 3 }
+export const POINTS = { task: 10, dayBonus: 15, weekTask: 25, chest: 40, eventCity: 15, weekCity: 20, weekCityGold: 20 }
 
 /* ── kayıt ────────────────────────────────────────────────────────────────── */
 
@@ -181,7 +196,7 @@ export interface TaskProgress {
 export type Rewards = Record<string, number>
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
-const KEY_RE = /^(g:\d{4}-\d{2}-\d{2}|h:\d{4}-\d{2}-\d{2}|e:\d{4}-\d{2}-\d{2}|t:\d{4}-\d{2}-\d{2}|v:\d{4}-\d{2}-\d{2}:(uktun|memo))$/
+const KEY_RE = /^(g:\d{4}-\d{2}-\d{2}|h:\d{4}-\d{2}-\d{2}|e:\d{4}-\d{2}-\d{2}|t:\d{4}-\d{2}-\d{2}|s:\d{4}-\d{2}-\d{2}|v:\d{4}-\d{2}-\d{2}:(uktun|memo))$/
 const bits = (n: number) => {
   let c = 0
   for (let x = n; x; x &= x - 1) c++
@@ -249,7 +264,7 @@ export function applyRun(prog: TaskProgress | null | undefined, odul: Rewards | 
     let mask = out[key] ?? 0
     defs.forEach((def, i) => {
       if (mask & (1 << i)) return
-      next[i] = Math.min(def.target, next[i] + Math.max(0, def.count(r)))
+      next[i] = Math.min(def.target, next[i] + Math.max(0, def.count(r, day)))
       if (next[i] >= def.target) {
         mask |= 1 << i
         done.push({ text: def.text, n: def.target, coins, points })
@@ -272,6 +287,18 @@ export function applyRun(prog: TaskProgress | null | undefined, odul: Rewards | 
       changedOdul = true
       done.push({ text: 'Etkinlik Şehri Bitti', n: 1, coins: COINS.eventCity, points: POINTS.eventCity })
     }
+  }
+  // Haftanın Şehri: o hafta herkesin öne çıkan şehri; bitirmek ve altın madalya birer kez ödül
+  if (weekCityRun(r, day)) {
+    const key = `s:${monday}`
+    const was = out[key] ?? 0
+    let mask = was | 1
+    if (!(was & 1)) done.push({ text: 'Haftanın Şehri Bitti', n: 1, coins: COINS.weekCity, points: POINTS.weekCity })
+    if (r.medal === 3 && !(was & 2)) {
+      mask |= 2
+      done.push({ text: 'Haftanın Şehrinde Altın', n: 1, coins: COINS.weekCityGold, points: POINTS.weekCityGold })
+    }
+    if (mask !== was) ((out[key] = mask), (changedOdul = true))
   }
   // Yolcu Takvimi: günün ilk biten koşusu damga basar; ödülü art arda damgalı günlerden (takvimin kaçıncı günü)
   const tk = `t:${day}`
@@ -339,6 +366,7 @@ function keyMonthPoints(key: string, mask: number): [string, number] | null {
   if (kind === 'g') return [when.slice(0, 7), bits(mask & 7) * POINTS.task + (mask & 8 ? POINTS.dayBonus : 0)]
   if (kind === 'h') return [weekMonth(when), bits(mask & 15) * POINTS.weekTask + (mask & 16 ? POINTS.chest : 0)]
   if (kind === 'e') return [weekMonth(when), bits(mask & 7) * POINTS.eventCity]
+  if (kind === 's') return [weekMonth(when), (mask & 1 ? POINTS.weekCity : 0) + (mask & 2 ? POINTS.weekCityGold : 0)]
   return null
 }
 /** ay ay sezon puanı */
@@ -363,18 +391,29 @@ export function rewardCoins(odul: Rewards | null | undefined): number {
     if (kind === 'g') sum += bits(v & 7) * COINS.task + (v & 8 ? COINS.dayBonus : 0)
     else if (kind === 'h') sum += bits(v & 15) * COINS.weekTask + (v & 16 ? COINS.chest : 0)
     else if (kind === 'e') sum += bits(v & 7) * COINS.eventCity
+    else if (kind === 's') sum += (v & 1 ? COINS.weekCity : 0) + (v & 2 ? COINS.weekCityGold : 0)
   }
   for (const pts of Object.values(seasonPoints(odul))) for (let k = 1; k <= tierOf(pts); k++) sum += tierReward(k).coins
   for (const k of Object.values(takvimDays(odul))) sum += TAKVIM_COINS[k - 1]
   return sum
 }
 
-/** açılmış ödül atkıları: sezonun 15. basamağına varılan ayların atkısı ve açılan sandıkların haftalık atkısı */
+/** Sezon Yolu'nun son basamağına (25) ilk kez varana açılan atkı (lib/extras.ts REWARD_SCARVES; renk atkısı, yeni çizim yok) */
+export const PEAK_SCARF = 'sezon-zirve'
+/** Haftanın Şehri'ni bu kadar ayrı haftada bitirene açılan atkı */
+export const WEEK_CITY_SCARF = 'pusula'
+export const WEEK_CITY_WEEKS = 4
+
+/** açılmış ödül atkıları: sezonun 15. basamağına varılan ayların atkısı, açılan sandıkların haftalık atkısı ve süreklilik atkıları */
 export function rewardScarves(odul: Rewards | null | undefined): Set<string> {
   const out = new Set<string>()
-  for (const [month, pts] of Object.entries(seasonPoints(odul))) if (tierOf(pts) >= SCARF_TIER) out.add(seasonScarf(month).id)
+  for (const [month, pts] of Object.entries(seasonPoints(odul))) {
+    if (tierOf(pts) >= SCARF_TIER) out.add(seasonScarf(month).id)
+    if (tierOf(pts) >= SEASON_TIERS) out.add(PEAK_SCARF)
+  }
   for (const [k, v] of Object.entries(odul ?? {})) if (k.startsWith('h:') && v & 16) out.add(weekScarf(k.slice(2)).id)
   if (Object.values(takvimDays(odul)).includes(TAKVIM_DAYS)) out.add(TAKVIM_SCARF)
+  if (weekCityWeeks(odul) >= WEEK_CITY_WEEKS) out.add(WEEK_CITY_SCARF)
   return out
 }
 
@@ -474,9 +513,16 @@ export function dealRefund(odul: Rewards | null | undefined, hero: Hero): number
  * bayraksız kurallar etkinliğe girmez (üç şehirde fazla cezalı). Şehirler RAGE_PROVEN'dan, haftanın tohumuyla sıralanıp ilk üçü:
  * yeni bir şehir kanıt listesine eklenince yalnız sırası ilk üçe giren hafta değişir. Skor `etkinlik:<hafta>:<şehir>`.
  */
-export const EVENT_RULES: DailyRule[] = ['kaygan', 'ters', 'coken', 'karanlik', 'basasagi', 'aynaekran', 'turbo', 'ay', 'firtina', 'gorunmez', 'hayalet', 'dar', 'kovala', 'agir', 'kisadash', 'afyok', 'deprem', ...POWER_RULES]
-/** Etkinlik havuzunun büyümesi (`DAILY_GROWTH` kalıbı): güç kuralları 7 Aralık 2026 haftasından seçime girer, geçmiş haftalar kaymaz */
-const EVENT_GROWTH: [string, number][] = [['2026-12-07', 17]]
+export const EVENT_RULES: DailyRule[] = [
+  'kaygan', 'ters', 'coken', 'karanlik', 'basasagi', 'aynaekran', 'turbo', 'ay', 'firtina', 'gorunmez', 'hayalet', 'dar', 'kovala', 'agir', 'kisadash', 'afyok', 'deprem', ...POWER_RULES,
+  // 5 Aralık 2026: Kaos ve günlük kurallardan cezalılar (Dash'siz yalnız NO_DASH_OK şehirlerinde: ruleFits)
+  'kaos', 'hiz', 'ceza', 'hatira', 'dashsiz',
+]
+/**
+ * Etkinlik havuzunun büyümesi (`DAILY_GROWTH` kalıbı): güç kuralları 7 Aralık 2026 haftasından, 5 Aralık'ın beş kuralı 14 Aralık
+ * haftasından seçime girer; geçmiş haftalar kaymaz.
+ */
+const EVENT_GROWTH: [string, number][] = [['2026-12-07', 17], ['2026-12-14', 20]]
 export interface WeekEvent {
   monday: string
   /** ISO hafta anahtarı (skor tablosu): "2026-H49" */
@@ -485,11 +531,17 @@ export interface WeekEvent {
   cities: [string, string, string]
 }
 const eventCache = new Map<string, WeekEvent>()
+/** 81 il sürümünün 20 şehri (5 Aralık 2026): RAGE_PROVEN'a eklense de etkinlik havuzuna `LATE_CITY_FROM` haftasından önce girmez,
+ *  yoksa geçmiş ve bugünkü haftanın şehirleri kayar (`tests/gorevler.test.ts` geçmiş haftaları sabitler). */
+const LATE_CITIES = new Set(['sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak'])
+const LATE_CITY_FROM = '2026-12-14'
 export function eventFor(monday: string): WeekEvent {
   const hit = eventCache.get(monday)
   if (hit) return hit
   const rule = EVENT_RULES[periodPick('etkinlik', weekNum(monday), EVENT_RULES.length, 1, WEEK_ANCHOR, (i) => poolAt(EVENT_GROWTH, i, weekNum))[0]]
-  const pool = RAGE_PROVEN.map((id) => LEVELS.find((l) => l.id === id)).filter((l) => !!l && ruleFits(rule, l))
+  const pool = RAGE_PROVEN.filter((id) => monday >= LATE_CITY_FROM || !LATE_CITIES.has(id))
+    .map((id) => LEVELS.find((l) => l.id === id))
+    .filter((l) => !!l && ruleFits(rule, l))
   const cities = pool
     .map((l) => l!.id)
     .sort((a, b) => hash(`etkinlik:${monday}:${a}`) - hash(`etkinlik:${monday}:${b}`) || (a < b ? -1 : 1))
@@ -537,12 +589,71 @@ export function cleanEvent(x: unknown): EventMark | null {
   return { week: r.week, best }
 }
 
+/* ── Haftanın Şehri ve Ayın Gezgini (5 Aralık 2026) ───────────────────────── */
+
+/**
+ * Haftanın Şehri: her hafta herkes için aynı, öne çıkan bir şehir (dönem zinciri: art arda iki hafta aynı şehir gelmez).
+ * Havuz şehir sırasıyla büyür (`CITY_GROWTH`, `[pazartesi, o haftadan önceki havuz boyu]`; son satırın boyu üst sınırdır):
+ * yeni şehirler yalnız yazılan haftadan sonra girer, geçmiş ve bu haftanın şehri kaymaz. **Yeni şehir eklenince** sona
+ * gelecek bir pazartesiyle yeni satır yaz (son boy = şehir sayısı). Metni TASLAK olan şehir seçilmez: zincirde sıradaki
+ * TASLAK olmayan şehre geçilir (yalnız TASLAK varken ve yalnız o hafta etkilenir).
+ * Ödülü `odul['s:<pazartesi>']`; sıralaması sunucuda şehir koşusundan türer (`weekCityKey`), istemci ayrı skor göndermez.
+ */
+const CITY_GROWTH: [string, number][] = [['2026-12-14', 61], ['9999-12-27', 81]]
+const cityPoolAt = (i: number) => {
+  const row = CITY_GROWTH.find(([day]) => i < weekNum(day)) ?? CITY_GROWTH[CITY_GROWTH.length - 1]
+  return Math.min(LEVELS.length, row[1])
+}
+const weekCityCache = new Map<string, string>()
+export function cityOfWeek(monday: string): string {
+  const hit = weekCityCache.get(monday)
+  if (hit) return hit
+  const i = weekNum(monday)
+  const size = cityPoolAt(i)
+  // zincirin seçtiği şehir; TASLAK ise o haftanın sırasıyla ilk TASLAK olmayan (önceki haftanın şehri hariç)
+  const [pick] = periodPick('haftasehir', i, CITY_GROWTH[CITY_GROWTH.length - 1][1], 1, WEEK_ANCHOR, cityPoolAt)
+  let id = LEVELS[pick]?.id
+  if (!id || draftCity(LEVELS[pick])) {
+    // önceki hafta yalnız bu yedek yolda sorulur (havuzun TASLAK'sız ilk haftalarında özyineleme biter)
+    const prev = i > WEEK_ANCHOR ? cityOfWeek(shiftDay(monday, -7)) : ''
+    const alt = LEVELS.slice(0, size)
+      .filter((l) => !draftCity(l) && l.id !== prev)
+      .sort((a, b) => hash(`haftasehir:${monday}:${a.id}`) - hash(`haftasehir:${monday}:${b.id}`) || (a.id < b.id ? -1 : 1))
+    id = alt[0]?.id ?? LEVELS[0].id
+  }
+  weekCityCache.set(monday, id)
+  return id
+}
+/** ISO hafta anahtarından Haftanın Şehri (sunucu); bozuk anahtarda null */
+export const cityOfIsoWeek = (week: string) => {
+  const m = weekMonday(week)
+  return m ? cityOfWeek(m) : null
+}
+/** Haftanın Şehri tablosu: `haftasehir:<hafta>:<şehir>` (satır sunucuda şehir koşusundan yazılır) */
+export const weekCityKey = (week: string, city: string) => `haftasehir:${week}:${city}`
+/** Haftanın Şehri'nin bitirildiği ayrı hafta sayısı (`s:` anahtarları) */
+export const weekCityWeeks = (odul: Rewards | null | undefined) => Object.entries(odul ?? {}).filter(([k, v]) => k.startsWith('s:') && v & 1).length
+/** bu haftanın Haftanın Şehri durumu (ekran için) */
+export function weekCityBoard(odul: Rewards | null | undefined, day: string) {
+  const monday = mondayOf(day)
+  const mask = odul?.[`s:${monday}`] ?? 0
+  return { monday, week: tournamentWeek(monday), city: cityOfWeek(monday), done: !!(mask & 1), gold: !!(mask & 2), weeks: weekCityWeeks(odul) }
+}
+
+/**
+ * Ayın Gezgini: ayda en çok farklı şehir bitiren. Sunucu, doğrulanmış her şehir koşusunda `ayin:<YYYY-AA>:<şehir>` satırını
+ * yazar (oyuncu + şehir + ay başına tek satır, en iyi süre); sıralama bu satırların sayısından (eşitse puan toplamı, sonra süre).
+ */
+export const monthCityKey = (month: string, city: string) => `ayin:${month}:${city}`
+export const monthCityKeys = (month: string) => LEVELS.map((l) => monthCityKey(month, l.id))
+
 /* ── Sezon Sıralaması (sunucu) ────────────────────────────────────────────── */
 
 /**
  * Sezon Sıralaması yalnız sunucuda zaten doğrulanmış satırlardan hesaplanır (istemcinin bildirdiği puana güvenilmez): ayın
  * günlerinin `gunluk:`, `gunluk-m:`, `gunluk-b:` satırları ile ayın haftalarının (perşembesi o ayda) `turnuva:` ve `etkinlik:`
- * satırları. Satır başına puan aşağıda; bir haftanın üç turnuva (ya da üç etkinlik) satırı birden varsa `full` eklenir.
+ * satırları; 5 Aralık 2026'dan Haftanın Şehri satırı da (`haftasehir:`, haftalık satır puanı). Satır başına puan aşağıda; bir haftanın
+ * üç turnuva (ya da üç etkinlik) satırı birden varsa `full` eklenir.
  */
 export const SEASON_BOARD = { gunluk: 30, mini: 15, boss: 15, week: 20, full: 30 }
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -554,7 +665,7 @@ export function seasonBoardKeys(month: string): string[] {
   for (let m = mondayOf(`${month}-01`); m <= `${month}-31`; m = shiftDay(m, 7)) {
     if (weekMonth(m) !== month) continue
     const week = tournamentWeek(m)
-    keys.push(...tournamentFor(week).map((id) => tournamentKey(week, id)), ...eventFor(m).cities.map((c) => eventKey(week, c)))
+    keys.push(...tournamentFor(week).map((id) => tournamentKey(week, id)), ...eventFor(m).cities.map((c) => eventKey(week, c)), weekCityKey(week, cityOfWeek(m)))
   }
   return keys
 }

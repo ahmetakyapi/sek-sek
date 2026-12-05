@@ -25,7 +25,7 @@ export function rememberCity(id: string) {
 /** Son oynanan mod (Modlar ekranındaki "Devam Et" şeridi): kimlik + insan okur ad + serbest ek */
 const MODE_KEY = 'seksek:lastMode'
 export interface LastMode {
-  id: 'rules' | 'rage' | 'chase' | 'rush' | 'marathon' | 'challenges' | 'tournament' | 'duel' | 'coop' | 'mirror' | 'tour' | 'daily-mini' | 'daily-boss'
+  id: 'rules' | 'rage' | 'chase' | 'rush' | 'kupa' | 'challenges' | 'tournament' | 'duel' | 'coop' | 'mirror' | 'tour' | 'daily-mini' | 'daily-boss'
   /** kurulumdan dönülen şehir ya da kural gibi küçük bilgi */
   note?: string
 }

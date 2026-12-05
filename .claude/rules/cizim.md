@@ -72,8 +72,14 @@ paths:
   uzatılmış düz bir V'ydi): eller başın üstünde telde, biri önde biri arkada; kollar ters kinematikle normal boyda, dirsekler
   dışa bükük, yüz açıkta; baş telin altında (`CABLE_Y`). Eller telin sarkmasına oturur (`render.ts` `cableSag`).
 - Yükselen hava (`V`) ılık turuncu sütun, kenarlarında ışık ve yukarı kayan "^" oklar; şelale (`;`) serin turkuaz ve aşağı inen "v"
-  oklar: hangisinin taşıdığı, hangisinin ittiği tek bakışta okunur (`render.ts` `drawLift`, `drawFalls`; 1 Aralık 2026). Termalde oyuncu
-  `POSES.soar` (kollar kanat gibi açık, yavaş çırpar). Havada kollar dirsekten bükük (rise/apex/fall/preland); halatta omuz IK'ı
+  oklar: hangisinin taşıdığı, hangisinin ittiği tek bakışta okunur (`render.ts` `drawLift`, `drawFalls`; 1 Aralık 2026).
+  **Havada pozlar (5 Aralık 2026)** dikey hıza göre akar (`heroDraw` airPoseInto): kalkış ve yükselişte kollar bacağın tersine (yüz açık),
+  tepede asılı an (dizler toplu, yakın kol önde bükük), düşüşte uzak kol yukarı-geride, yakın kol önde bükük (yakın kol yüzün ve sırttaki
+  saçın önünden geçmez: telefonda saç üstünde şerit gibi duruyordu), inişe az kala preland. Kanat zıplamasında kollar bir an kalkıp
+  `POSES.beat`e vurur (`render.ts` flapAt, FLAP_T). Uçarken (tüy, termal, Süzülüş) `POSES.soar` üstünde gerçek kanat çırpışı: iki kol birlikte
+  iner kalkar, ön kol geriden izler, güçte geniş ve hızlı, termalde dar ve yavaş; evre `HeroAnim.wingPh`te (hız değişince kol sıçramaz).
+  Zıplarken, inerken (boy düşüş hızıyla sürekli) ve duvardan sekerken yumuşak toz (Fx puff/ring). Dash izi kopyalarının tuvalleri havuzda
+  (`ghostPool`). Başsız tarayıcıda zengin kademenin ekran görüntüsü boş düşer; `preview.cjs` tuvali toDataURL ile basar. Halatta omuz IK'ı
   çizimdeki gerçek omuzdan (`climbPose`, eskiden 15 birim aşağıdaydı, kollar uzuyordu).
 - Düşman kırmızı haleyle çizilir (iki geçiş: önce kalın kırmızı hat), dost hayvanda hale yoktur; ikisi karışmasın.
 

@@ -16,8 +16,41 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 - Yeni boss: `BOSSES` (ad TR/EN, can ≥ 3, `moves` sırası, hız, `tier`, kutu, nasıl yenileceğini söyleyen `taunt` TR/EN) +
   `bossDraw.ts` içinde `PAINT[şehir]`. Şehrin bir ayrıntısından doğar; şehrin dost hayvanıyla aynı tür olmaz.
 - Hareketler: `charge` (toslar, duvarda sersemler) · `dive` (gölgesi düşer, dalar) · `hop` (üç sıçrar, yorulur) ·
-  `burrow` (toprak kabarır, çıkar, savurur) · `throw` (üç kavisli atış, soluklanır). Yeni hareket eklemek kural
+  `burrow` (toprak kabarır, çıkar, savurur) · `throw` (üç kavisli atış, soluklanır) · `sweep` (yere vurur, yerden dalga) ·
+  `rain` (işaretli sütunlara gökten yağar) · `volley` (yay çizen üçlü atış). Yeni hareket eklemek kural
   değişikliğidir: işaret süresi en az 0,6 sn, yorgunluk en az 2 sn olsun.
+- **Yeni hareketler (5 Aralık 2026, kullanıcı: boss'ların yetenekleri ve atışları çok daha iyi olsun).** Üçü de yerinde durur,
+  oyuncuya bakar, açık işaretle başlar, her salvodan önce yeni işaret verir, sonunda yorulur (`BOSS.tired` 2,0 sn). Sabitler `BOSS`ta:
+
+  | Hareket | İşaret | Saldırı | Kademe 1 / 2 / 3 | Güvenli cevap |
+  |---|---|---|---|---|
+  | `sweep` | ilk 0,75 sn (`sweepWarn`), zincirde 0,6 / 0,5 / 0,5; iki yana dışa kayan kırmızı oklar, yerde çatlak ışığı | iki yana yerden dalga (9 px boy, `kind: 'wave'`), 0,35 sn çöker | dalga 2 / 2 / 3, hız 110 / 140 / 155 px/sn | üstünden atla (dalgalar arası ≥ 0,85 sn, zıplama ~0,64 sn havada) |
+  | `rain` | ilk 0,8 sn, zincirde 0,55; sütunlar yerde halka + tepeden inen ışık şeridi | nesne 130 px yukarıdan düşer (~0,67 sn), gölgesi büyür, `kind: 'rain'` | yağmur 1 / 2 / 3, sütun 3 / 3 / 4, aralık 64 / 56 / 56 px | sütunların arasına çekil (aralık ≥ 46 px, oyuncu 14 px) |
+  | `volley` | ilk 0,7 sn, zincirde 0,5; üç düşüş yeri yerde halka | üç yüksek kavisli mermi aynı anda | salvo 1 / 2 / 3, aralık 64 / 56 / 56 px | halkaların arasında dur ya da uzaklaş |
+
+  Tasarım kuralları: (1) yerler işaretin **başında** seçilir ve işaret boyunca değişmez (kademe 1 oyuncunun durduğu yere, 2-3 işaret
+  + uçuş boyunca varacağı yere göre; `ahead`), ekranda görünen hedef düşülecek yerin ta kendisidir (`bossCues`, test bekler).
+  (2) Bir salvo yere inmeden sonrakinin işareti başlamaz: aynı anda iki tehlike yok. (3) İkinci ve üçüncü salvo yarım aralık
+  kayar (bir öncekinin boşluğuna düşer: yer değiştirmek gerekir, ezber değil). (4) Noktalar hep arenanın içinde ve aynı sayıda:
+  duvarın dibindeki oyuncu için taşan nokta öbür yana geçer (`spread`). (5) Yer dalgası arena kadar yol alıp yere gömülür
+  (sonsuza dek kaymaz). (6) Yükseklik karışmaz: dalga hep atlanır, yağmur ve üçlü atış hep yanlara kaçılır.
+  İlk eklenenler: Edirne `sweep` (davul gümbürtüsü), Erzurum `sweep` (çığ), Ankara `rain` + `volley` (evrak, mühür), Nevşehir
+  `rain` (kum torbası), Sivas `rain` (buz sarkıtı), Kayseri `volley` (mantı). `moves[0]` değişmedi (arenanın sahanlığı ona bağlı).
+- **Atışların görünüşü (5 Aralık 2026).** Boss mermileri ön tamponda piksel top değil, ekran çözünürlüğünde boyalı vektör
+  (`game/bossFx.ts` `drawBossShots`, `render.ts` `drawBossHD` çağırır): hızından türeyen iz (geçmiş konumlar, rastgelelik yok),
+  yumuşak hale, saate bağlı dönen parıltı, düşeceği yerde büyüyen gölge; dalgalar zeminden kabaran tepe + köpük + ardında toz
+  (karlı şehirde beyaz). Şehre özgü mermi rengi `SHOT` tablosunda (eskiden `render.ts` içinde koşullar). İşaret anında okunur hedef
+  `drawBossCues` (kırmızı halka + aşağı ok, renk körü için `cbc`; yağmurda sütun şeridi; dalgada oklar). Çarpınca (`thud`) toz,
+  küçük ışık halkası ve kıvılcım. Ok tuzağının oku ve havlu ön tamponda kalır.
+- **Boss hafızası (5 Aralık 2026, kullanıcı).** Boss oyuncuyu hatırlar: kayıtta `bossLog` (şehir → `{ f dövüş, d düşüş, w yenme,
+  l son yenişin ms'si, b en iyisi }`, `lib/bossMemory.ts`; bulutla birleşir: sayaçların büyüğü, en iyinin küçüğü, `cleanBossLog`).
+  `Game.tsx`: koşunun ilk uyanışı `markMeet`, dövüşte düşüş `markFall` (renderer'ın `bossMemo.now` artar), yeniliş `markWin`
+  (ilk uyanıştan geçen süre). Özel haritada tutulmaz. Laflar `game/bossLines.ts` `memoryLine`: ilk karşılaşmada şehrin kendi lafı;
+  dövüşte düşüp dönene "Geri mi döndün?", "3. deneme, ha?", "Pes etmiyorsun, helal!"; yenmiş olana rövanş ("Rövanş zamanı!",
+  "Geçen sefer 23 sn. Bu sefer yok!", "{ad} unutmaz!", "3 kez yendin. Yeter!"); yenememişe "Yine mi sen?", "7 kez düştün burada!";
+  dövüşün ilk yorgunluğunda (3+ düşüşte) "Hadi, şimdi bas!" ya da (yenmiş, düşmemiş) "Yine mi yoruldum?!". Seçim sayılardan türer
+  (rastgele değil). Adın üstünde etiket (`memoBadge`): İlk Karşılaşma · 3. Deneme · Rövanş · 2 Galibiyet · 4. Karşılaşma.
+  Yalnız söz: süre ve temas değişmez. Kanıt `tests/bossMemory.test.ts`.
 - Zorluk üç şeyle ayarlanır: `speed`, `hp` ve **kademe** (`tier`; şehrin etiketine uyar, test bekler). Can artırmak boss'u
   zorlaştırmaz, yalnız uzatır: zorluk kademeden gelir. Kademe 1 (Kolay) hareketleri yalın oynar ve her yaştan
   oyuncu içindir (izi `tests/boss.test.ts` içinde sabitlenmiştir). 16 Kasım 2026'dan beri kademe 1 yalnız Kolay şehirlerde;

@@ -1,9 +1,11 @@
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, type Ctx, type Layers } from './art'
-import { BOSS_LINES } from './bossLines'
+import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
+import type { BossMemo } from '../lib/bossMemory'
 import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawRealmGate, drawRealmStone, drawBridgeStone, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
 import { CHARACTERS, type CharacterDef } from './characters'
-import type { Boss } from './boss'
+import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
+import { drawBossCues, drawBossShots } from './bossFx'
 import { INK, LOOKS, POSES, setPainted, airPoseInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStroke, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto } from './stance'
 import { NO_KIT, type Kit } from './accessories'
@@ -68,6 +70,8 @@ const GHOST_LIFE = 0.26
 const GHOST_MAX = 5
 /** dash'in hız çizgileri: çizgiler arası dünya pikseli (mesafeye göre bırakılır: her Hz'de aynı yoğunluk) */
 const STREAK_GAP = 5
+/** kanat zıplamasında kanat çırpma pozunun süresi (sn) */
+const FLAP_T = 0.36
 
 interface Ghost {
   x: number
@@ -112,6 +116,8 @@ export class Renderer {
   private city: CityKey = 'istanbul'
   private particles: Particle[] = []
   private ghosts: Ghost[] = []
+  /** dash izi kopyalarının tuvalleri: ömrü biten kopyanın tuvali yenisine geçer (her dash'te yeni tuval ayrılmaz) */
+  private ghostPool: HTMLCanvasElement[] = []
   /** son hız çizgisinin bırakıldığı yer (dash sürerken) ve sıra sayacı */
   private streakAt: [number, number] | null = null
   /** son ışınlanmanın anı (renderer saati) ve kapının rakamı: o çiftin halkası bir an parlar */
@@ -210,6 +216,10 @@ export class Renderer {
   private bossWoke = -99
   /** boss'un konuşma balonu: ne dedi, ne zaman */
   private bossSay: { text: string; at: number; hold: number } | null = null
+  /** boss hafızası (Game.tsx yazar; lib/bossMemory.ts): uyanış ve ilk yorgunluk lafı, adın altındaki etiket */
+  bossMemo: BossMemo | null = null
+  /** bu dövüşte ilk yorgunluk lafı söylendi mi (hafıza lafı yalnız ilkinde) */
+  private bossTiredSaid = false
   private bossWas = ''
   /** gece-gündüz geçişinin yumuşak değeri (0 gündüz, 1 gece) */
   private nightK = 0
@@ -392,20 +402,35 @@ export class Renderer {
     switch (e.type) {
       case 'jump':
         this.burst(p.x + p.w / 2, p.y + p.h, 5, 'rgba(240,230,210,0.8)', 30, 1)
+        // yerden itiş: itilen ayağın arkasında küçük yumuşak toz (koşarken geriye, dururken iki yana)
+        if (!p.swim && this.groundBelow(p) < 3) {
+          const back = Math.abs(p.vx) > 40 ? -Math.sign(p.vx) : 0
+          for (const d of back ? [back] : [-1, 1]) this.addFx({ kind: 'puff', x: p.x + p.w / 2 + d * 2, y: p.y + p.h, life: 0.34, dir: d, size: back ? 2.6 : 2, color: this.dustTone() })
+        }
         break
-      case 'walljump':
-        this.burst(p.x + p.w / 2, p.y + p.h, 5, 'rgba(240,230,210,0.8)', 30, 1)
+      case 'walljump': {
+        // duvardan itiş: tabanın duvara değdiği yerde küçük toz ve yumuşak bir halka (duvar, gidişin tersinde)
+        const side = -Math.sign(p.vx) || p.facing
+        const wx = side > 0 ? p.x + p.w : p.x
+        this.burst(wx, p.y + p.h - 3, 6, 'rgba(240,230,210,0.8)', 32, 1)
+        this.addFx({ kind: 'ring', x: wx, y: p.y + p.h - 4, life: 0.24, dir: 0, size: 5, color: this.dustTone() })
         this.wallChain++
         if (this.wallChain >= 3) this.pop(p.x + p.w / 2, p.y - 6, this.wallChain === 3 ? (this.lang === 'en' ? 'Wall Master!' : 'Duvar Ustası!') : `×${this.wallChain}`, '#7ad8ff')
         break
+      }
       case 'land': {
         const hard = this.airVy > 260
         this.burst(p.x + p.w / 2, p.y + p.h, hard ? 10 : 4, 'rgba(240,230,210,0.7)', hard ? 45 : 25, 1)
         if (hard) this.shake = Math.max(this.shake, 1.2)
-        // yüksekten inişte iki yana açılan yumuşak toz bulutu (boyutu düşüş hızıyla)
-        if (this.airVy > 170 && !p.swim) {
-          const sz = hard ? 5.5 : 3.6
-          for (const d of [-1, 1]) this.addFx({ kind: 'puff', x: p.x + p.w / 2 + d * 3, y: p.y + p.h, life: hard ? 0.65 : 0.45, dir: d, size: sz, color: this.dustTone() })
+        // inişte iki yana açılan yumuşak toz bulutu: boyu ve ömrü düşüş hızıyla sürekli büyür (küçük sekişte minik,
+        // yüksekten inişte geniş); koşarak inişte gidişin tersine yatan bulut daha büyük
+        if (this.airVy > 110 && !p.swim) {
+          const f = Math.min(1, (this.airVy - 110) / 260)
+          const run = Math.abs(p.vx) > 40 ? Math.sign(p.vx) : 0
+          for (const d of [-1, 1]) {
+            const k = run === 0 ? 1 : d === run ? 0.7 : 1.2
+            this.addFx({ kind: 'puff', x: p.x + p.w / 2 + d * 3, y: p.y + p.h, life: 0.36 + 0.32 * f, dir: d, size: (1.8 + 4 * f) * k, color: this.dustTone() })
+          }
         }
         this.airVy = 0
         this.stompChain = 0
@@ -557,7 +582,9 @@ export class Renderer {
       case 'thud':
         // boss atışı yere düştü: iki yana küçük toz ve birkaç kıvılcım (şehrin vurgu renginde)
         for (const d of [-1, 1]) this.addFx({ kind: 'puff', x: e.x + d * 2, y: e.y, life: 0.4, dir: d, size: 0.7, color: this.dustTone() })
-        this.burst(e.x, e.y - 2, 3, s.accent, 40, 1)
+        // çarpma: yerde açılan küçük ışık halkası ve vurgu renginde kıvılcım
+        this.addFx({ kind: 'ring', x: e.x, y: e.y - 1, life: 0.28, dir: 0, size: 7, color: rgbOf(s.accent) })
+        this.burst(e.x, e.y - 2, 5, s.accent, 55, 1)
         break
       case 'dip': {
         // yüzülen suya dalış: yüzeyde iki halka dalga ve birkaç damla (yüzey: yukarı doğru son su karosu)
@@ -641,9 +668,11 @@ export class Renderer {
         this.pop(p.x + p.w / 2, p.y - 6, this.lang === 'en' ? 'Jump in the air!' : 'Havada zıpla!', '#f0c04a')
         break
       case 'wingJump':
-        // havada zıplandı: ayak altında açılan kanat tozu
+        // havada zıplandı: ayak altında açılan kanat tozu ve yumuşak bir hava halkası; karakter kollarıyla kanat çırpar (heroAnim)
         this.burst(e.x, e.y, 10, '#fbf4e4', 60, 1)
         this.burst(e.x, e.y, 6, '#f0c04a', 50, 1)
+        this.addFx({ kind: 'ring', x: e.x, y: e.y - 1, life: 0.3, dir: 0, size: 8, color: '255,244,214' })
+        this.flapAt = this.t
         break
       case 'chest':
         // hazine sandığı açıldı: altın ışık, yazı; köprü taşları yumuşakça belirir
@@ -1104,6 +1133,7 @@ export class Renderer {
     b.translate(-cx, -cy)
     if (w.hasTide) this.drawTideBeds(b, w, cx)
     if (w.level.indoor) this.drawInterior(b, w, cx)
+    else if (this.city === 'istanbul') this.drawCistern(b, w, cx)
     this.drawDecor(b, w, cx, cy)
     b.restore()
 
@@ -1380,6 +1410,7 @@ export class Renderer {
       if (x < cx - 48 || x > cx + this.viewW + 48 || y < cy - 48 || y > cy + this.viewH + 48) continue
       // otelin içinde sokak feneri ve ağaç olmaz (duvarda lamba var)
       if (w.level.indoor && (d.ch === 'l' || d.ch === 't') && this.roomOf(w).top[d.tx] >= 0) continue
+      if (this.city === 'istanbul' && 'ltqz'.includes(d.ch) && this.inCistern(w, d.tx)) continue
       const bot = y + T
       switch (d.ch) {
         case 'l': {
@@ -2420,6 +2451,835 @@ export class Renderer {
         rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
         rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
         for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f2e6cc' : '#c8402e')
+        break
+      }
+      case 'sakarya': {
+        // köfteci: kömür mangalında sıra sıra köfte, közden tüten duman; yanında domates soslu ıslama ekmek tepsisi, köz biber; yeşil-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // mangal: uzun sac kutu, içinde nabız gibi atan kor
+        rect(b, x - 3, bot - 13, 14, 5, '#3a3438')
+        rect(b, x - 3, bot - 13, 14, 1, '#6a6470')
+        rect(b, x - 2, bot - 9, 1, 1, '#2a2428')
+        for (let k = 0; k < 6; k++) rect(b, x - 2 + k * 2, bot - 12, 2, 1, Math.sin(this.t * 3 + k * 1.7) > 0 ? '#ff9a4a' : '#e0502a')
+        // ızgara teli ve köfteler: koyu kızarmış kabuk, ışıkta parlak yağ
+        rect(b, x - 3, bot - 14, 14, 1, '#9a9aa2')
+        for (let k = 0; k < 4; k++) {
+          rect(b, x - 2 + k * 3, bot - 16, 3, 2, '#6e3a20')
+          rect(b, x - 2 + k * 3, bot - 16, 2, 1, '#a85a32')
+          rect(b, x - 2 + k * 3, bot - 16, 1, 1, '#e09a60')
+        }
+        // duman: yukarı süzülüp dağılır
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.45 + i / 3) % 1
+          const a = (0.55 * (1 - k)).toFixed(2)
+          rect(b, x + 1 + i * 3 + Math.round(Math.sin(k * 6 + i) * 1.5), bot - 18 - Math.round(k * 11), 2 + Math.round(k * 2), 2, `rgba(236,232,226,${a})`)
+        }
+        // ıslama ekmek tepsisi: bakır tepsi, sosa batmış ekmek dilimleri
+        rect(b, x + 12, bot - 10, 11, 2, '#c8763a')
+        rect(b, x + 12, bot - 10, 11, 1, '#f2b070')
+        for (let k = 0; k < 3; k++) {
+          rect(b, x + 13 + k * 3, bot - 13, 3, 3, '#e8c088')
+          rect(b, x + 13 + k * 3, bot - 13, 3, 1, '#c8402a')
+          rect(b, x + 15 + k * 3, bot - 12, 1, 2, 'rgba(120,60,30,0.35)')
+        }
+        // köz biber ve yeşil biber
+        rect(b, x + 13, bot - 15, 4, 1, '#3e8a3a')
+        rect(b, x + 17, bot - 15, 1, 1, '#2a5a28')
+        rect(b, x + 18, bot - 16, 4, 1, '#b8302a')
+        rect(b, x + 18, bot - 16, 2, 1, '#e8584a')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4ecda' : '#3e8a4a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'usak': {
+        // halıcı: kirişte asılı madalyonlu Uşak halısı (kökboya kırmızısı zemin, çivit göbek, sarı göz), tezgâhta katlı halılar, dokuma
+        // tarağı (kirkit); yan sırıkta kökboya çileleri hafifçe sallanır; kırmızı-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4632')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a644a')
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        // asılı halı: kenar suyu, göbek madalyon, köşe çeyrekleri, saçak
+        const sw = Math.round(Math.sin(this.t * 1.1) * 0.6)
+        rect(b, x - 3, bot - 27, 16, 15, '#a8262e')
+        rect(b, x - 3, bot - 27, 16, 1, '#f0e0c0')
+        rect(b, x - 3, bot - 13, 16, 1, '#f0e0c0')
+        rect(b, x - 3, bot - 27, 1, 15, '#f0e0c0')
+        rect(b, x + 12, bot - 27, 1, 15, '#f0e0c0')
+        rect(b, x - 2, bot - 26, 14, 1, '#24305e')
+        rect(b, x - 2, bot - 14, 14, 1, '#24305e')
+        for (let i = -4; i <= 4; i++) rect(b, x + 5 - (5 - Math.abs(i)), bot - 20 + i, (5 - Math.abs(i)) * 2, 1, '#24305e')
+        rect(b, x + 3, bot - 21, 4, 3, '#e8b83a')
+        rect(b, x + 4, bot - 20, 2, 1, '#a8262e')
+        for (const [qx, qy] of [[-2, -25], [10, -25], [-2, -17], [10, -17]] as const) rect(b, x + qx, bot + qy, 2, 2, '#24305e')
+        rect(b, x - 2, bot - 25, 1, 11, 'rgba(255,230,200,0.25)')
+        for (let k = 0; k < 16; k += 2) rect(b, x - 3 + k + sw, bot - 12, 1, 2, '#efe0c4')
+        // katlı halı yığını
+        for (let i = 0; i < 3; i++) {
+          rect(b, x + 14 + (i % 2), bot - 10 - i * 2, 9, 2, ['#a8262e', '#24305e', '#c8862a'][i])
+          rect(b, x + 14 + (i % 2), bot - 10 - i * 2, 9, 1, ['#d8544a', '#4a5a96', '#f0b45a'][i])
+        }
+        // kirkit: tahta sap, demir dişler
+        rect(b, x + 1, bot - 9, 6, 1, '#9a6a3e')
+        for (let k = 0; k < 4; k++) rect(b, x + 1 + k * 2, bot - 10, 1, 1, '#8a8a92')
+        // sırıkta çileler
+        for (const [dx, col] of [[16, '#b82a36'], [19, '#2e3e7a'], [22, '#e8b02a']] as const) {
+          const s2 = Math.round(Math.sin(this.t * 1.3 + dx) * 0.7)
+          rect(b, x + dx + s2, bot - 27, 2, 9, col)
+          rect(b, x + dx + s2, bot - 27, 1, 9, 'rgba(255,240,220,0.35)')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4ead8' : '#a8262e')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'nigde': {
+        // gazozcu: tahta kasada sıra sıra yeşil cam şişeler, buzlu teneke leğende soğuyan gazoz, açık şişede yükselen kabarcıklar;
+        // mavi-beyaz tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6e4c34')
+        rect(b, x - 4, bot - 8, 26, 1, '#8e6a4a')
+        // kasa: iki sıra şişe, kapakları kırmızı
+        rect(b, x - 3, bot - 13, 13, 5, '#b48a5a')
+        rect(b, x - 3, bot - 13, 13, 1, '#dcb684')
+        rect(b, x - 3, bot - 10, 13, 1, '#8a6440')
+        for (let k = 0; k < 4; k++) {
+          const bx = x - 2 + k * 3
+          rect(b, bx, bot - 19, 2, 6, '#3e8a5a')
+          rect(b, bx, bot - 19, 1, 6, '#8ad0a0')
+          rect(b, bx, bot - 21, 2, 2, '#4a9a68')
+          rect(b, bx, bot - 22, 2, 1, '#d0382e')
+          rect(b, bx + 1, bot - 16, 1, 2, 'rgba(255,255,255,0.5)')
+        }
+        // buzlu leğen: teneke, buz parçaları, içinde şişe boyunları
+        rect(b, x + 11, bot - 12, 10, 4, '#a8b0ba')
+        rect(b, x + 11, bot - 12, 10, 1, '#e4eaf0')
+        rect(b, x + 11, bot - 9, 10, 1, '#7a828c')
+        for (const dx of [12, 15, 18]) {
+          rect(b, x + dx, bot - 15, 2, 3, '#3e8a5a')
+          rect(b, x + dx, bot - 16, 2, 1, '#d0382e')
+        }
+        for (const dx of [11, 14, 17, 20]) rect(b, x + dx, bot - 13, 2, 1, '#eef8ff')
+        // açık şişe: kapak yanda, kabarcıklar yükselir
+        rect(b, x + 21, bot - 18, 3, 8, '#3e8a5a')
+        rect(b, x + 21, bot - 18, 1, 8, '#9ad8aa')
+        rect(b, x + 22, bot - 21, 1, 3, '#4a9a68')
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.9 + i / 3) % 1
+          rect(b, x + 22 + Math.round(Math.sin(k * 9 + i) * 0.8), bot - 21 - Math.round(k * 7), 1, 1, `rgba(236,250,255,${(0.9 * (1 - k)).toFixed(2)})`)
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4f6fa' : '#3a6ab0')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'siirt': {
+        // büryancı: yere gömülü taş ağızlı kuyu fırın, içinde kor ışığı ve titreyen sıcak hava; çengelde kuzu, bakır tepside büryan ve
+        // lavaş yığını; bakır-krem tente
+        // kuyunun taş ağzı: alçak halka, ağzından turuncu ışık
+        rect(b, x - 4, bot - 6, 14, 6, '#8a6a58')
+        rect(b, x - 4, bot - 6, 14, 1, '#c4a48a')
+        rect(b, x - 4, bot - 6, 1, 6, '#a88a74')
+        for (let k = 0; k < 14; k += 4) rect(b, x - 4 + k, bot - 4, 1, 4, '#6a4e42')
+        rect(b, x - 2, bot - 7, 10, 1, '#3a2420')
+        const glow = Math.sin(this.t * 2.2) > 0
+        rect(b, x - 1, bot - 7, 8, 1, glow ? '#ff9a3a' : '#e8642a')
+        rect(b, x + 1, bot - 8, 4, 1, 'rgba(255,170,80,0.55)')
+        // sıcak hava ve duman
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.5 + i / 3) % 1
+          rect(b, x + 1 + i * 2 + Math.round(Math.sin(k * 7 + i) * 1.2), bot - 10 - Math.round(k * 12), 2, 2, `rgba(240,226,210,${(0.5 * (1 - k)).toFixed(2)})`)
+        }
+        // çengel direği ve asılı kuzu (kuyuya inmeyi bekler)
+        rect(b, x + 9, bot - 28, 1, 22, '#4a3a30')
+        rect(b, x + 3, bot - 28, 7, 1, '#4a3a30')
+        rect(b, x + 4, bot - 27, 1, 3, '#8a8a92')
+        rect(b, x + 2, bot - 24, 5, 7, '#b8603a')
+        rect(b, x + 2, bot - 24, 2, 7, '#d8845a')
+        rect(b, x + 6, bot - 24, 1, 7, '#8a4028')
+        rect(b, x + 3, bot - 17, 3, 1, '#a8502e')
+        // tezgâh, büryan tepsisi ve lavaş
+        rect(b, x + 11, bot - 8, 13, 8, '#6a4a32')
+        rect(b, x + 11, bot - 8, 13, 1, '#8a6a4a')
+        rect(b, x + 12, bot - 10, 11, 2, '#c8763a')
+        rect(b, x + 12, bot - 10, 11, 1, '#f2b070')
+        for (let k = 0; k < 3; k++) {
+          rect(b, x + 13 + k * 3, bot - 12, 3, 2, '#8a3e22')
+          rect(b, x + 13 + k * 3, bot - 12, 2, 1, '#c8703e')
+        }
+        for (let i = 0; i < 3; i++) {
+          rect(b, x + 14 + (i % 2), bot - 15 - i, 8, 1, i % 2 ? '#e6c48a' : '#f2d8a4')
+          rect(b, x + 16 + i, bot - 15 - i, 1, 1, '#b8844a')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ead4' : '#c8562e')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'kirklareli': {
+        // hardaliyeci: tezgâhta mor-kırmızı hardaliye dolu cam şişeler ve büyük cam damacana (içinde üzüm ve vişne yaprağı), salkım
+        // üzüm, sepette hardal tohumu, dolu bardak; kirişte asılı üzüm salkımı sallanır; mor-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // damacana: yuvarlak cam gövde, içi koyu mor, yüzeyde yaprak, ışıkta parlak kenar
+        disc(b, x + 2, bot - 14, 6, '#b8d4d0')
+        disc(b, x + 2, bot - 13, 5, '#6a1e38')
+        rect(b, x - 2, bot - 16, 8, 1, '#8a2a48')
+        rect(b, x + 1, bot - 15, 3, 1, '#4e8a3a')
+        rect(b, x + 3, bot - 16, 1, 1, '#6aa84a')
+        rect(b, x - 2, bot - 14, 1, 4, 'rgba(255,255,255,0.45)')
+        rect(b, x + 1, bot - 22, 3, 3, '#b8d4d0')
+        rect(b, x + 1, bot - 23, 3, 1, '#8a6a4a')
+        // sıra sıra şişeler: uzun boyun, mantar tıpa
+        for (let k = 0; k < 3; k++) {
+          const bx = x + 10 + k * 3
+          rect(b, bx, bot - 15, 2, 7, '#7a2440')
+          rect(b, bx, bot - 15, 1, 7, '#b04a6a')
+          rect(b, bx, bot - 18, 2, 3, '#b8d4d0')
+          rect(b, bx, bot - 19, 2, 1, '#c8a070')
+        }
+        // dolu bardak ve üzüm salkımı
+        rect(b, x + 19, bot - 12, 3, 4, '#8a2a48')
+        rect(b, x + 19, bot - 12, 3, 1, '#e8a0b0')
+        rect(b, x + 19, bot - 12, 1, 4, 'rgba(255,255,255,0.4)')
+        for (const [dx, dy] of [[0, 0], [2, 0], [1, 1], [3, 1], [1, 2], [2, 3]] as const) rect(b, x + 15 + dx, bot - 12 + dy, 2, 2, (dx + dy) % 2 ? '#5a2a5e' : '#7a3a7a')
+        rect(b, x + 16, bot - 13, 2, 1, '#4e8a3a')
+        // kirişte asılı salkım
+        const sw = Math.round(Math.sin(this.t * 1.2) * 0.7)
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        for (const cx of [x + 7, x + 18]) {
+          rect(b, cx + sw, bot - 27, 1, 2, '#6a4a30')
+          for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [-1, 2], [1, 2], [0, 3], [0, 4]] as const) rect(b, cx + sw + dx, bot - 25 + dy, 2, 1, dy % 2 ? '#7a3a7a' : '#5a2a5e')
+          rect(b, cx + sw + 1, bot - 26, 2, 1, '#5a9a3e')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4ead8' : '#7a2a4a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'yozgat': {
+        // aşçı: odun ateşi üstünde bakır arabaşı kazanı, köpüklü kırmızı tavuklu çorba, buğu; yanında tepside donmuş hamur
+        // kareleri, kâsede arabaşı ve kepçe; yeşil-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // ocak: taş ayaklar, alev nabız gibi
+        rect(b, x - 3, bot - 11, 2, 3, '#6a6260')
+        rect(b, x + 9, bot - 11, 2, 3, '#6a6260')
+        const fl = Math.sin(this.t * 4) > 0
+        rect(b, x, bot - 10, 8, 2, fl ? '#ff9a3a' : '#e8642a')
+        rect(b, x + 2, bot - 11, 4, 1, fl ? '#ffd27a' : '#ff9a3a')
+        // bakır kazan: geniş gövde, kulplar, ağzında kırmızı çorba
+        rect(b, x - 3, bot - 19, 14, 8, '#b8642e')
+        rect(b, x - 3, bot - 19, 3, 8, '#e8945a')
+        rect(b, x + 9, bot - 19, 2, 8, '#8a4220')
+        rect(b, x - 4, bot - 20, 16, 2, '#d88a50')
+        rect(b, x - 3, bot - 20, 14, 1, '#c8402a')
+        rect(b, x - 5, bot - 17, 1, 2, '#8a4220')
+        rect(b, x + 12, bot - 17, 1, 2, '#8a4220')
+        // buğu
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.45 + i / 3) % 1
+          rect(b, x + 1 + i * 3 + Math.round(Math.sin(k * 6 + i) * 1.5), bot - 22 - Math.round(k * 9), 2 + Math.round(k * 2), 2, `rgba(244,240,234,${(0.55 * (1 - k)).toFixed(2)})`)
+        }
+        // hamur tepsisi: donmuş hamur kareleri
+        rect(b, x + 13, bot - 10, 10, 2, '#a8a0a0')
+        rect(b, x + 13, bot - 10, 10, 1, '#dcd6d2')
+        for (let k = 0; k < 3; k++) {
+          rect(b, x + 14 + k * 3, bot - 12, 2, 2, '#f2dca0')
+          rect(b, x + 14 + k * 3, bot - 12, 1, 1, '#fff2c8')
+        }
+        // kâse ve kepçe
+        rect(b, x + 15, bot - 16, 7, 3, '#f0e8da')
+        rect(b, x + 16, bot - 13, 5, 1, '#c8bcaa')
+        rect(b, x + 16, bot - 16, 5, 1, '#c8402a')
+        rect(b, x + 17, bot - 16, 1, 1, '#f0b060')
+        rect(b, x + 21, bot - 22, 1, 7, '#8a8a92')
+        rect(b, x + 20, bot - 23, 3, 1, '#b4b4bc')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4ecd8' : '#4a7a3a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'karaman': {
+        // peynirci: kirişte asılı keçi derisi tulumlar (obrukta olgunlaşmış Divle peyniri), tezgâhta kesilmiş tulumun ufalanan ak-krem
+        // peyniri, kesme tahtası ve bıçak, peynir dilimli tabak; hardal-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        // asılı tulumlar: şişkin deri torba, bağlı boyun, hafifçe sallanır
+        for (const [dx, h] of [[-2, 11], [5, 9]] as const) {
+          const sw = Math.round(Math.sin(this.t * 1.1 + dx) * 0.6)
+          const tx = x + dx + sw
+          rect(b, tx + 2, bot - 27, 1, 2, '#c8b48a')
+          rect(b, tx, bot - 25, 6, h, '#8a5a36')
+          rect(b, tx - 1, bot - 23, 8, h - 4, '#8a5a36')
+          rect(b, tx - 1, bot - 23, 2, h - 4, '#b07a4c')
+          rect(b, tx + 6, bot - 23, 1, h - 4, '#5e3a22')
+          rect(b, tx + 1, bot - 26, 4, 1, '#6a4428')
+          for (let k = 0; k < 3; k++) rect(b, tx + 1 + k * 2, bot - 21 + k * 2, 1, 1, '#d8c8a8')
+        }
+        // tezgâhta açılmış tulum ve ufalanan peynir
+        rect(b, x - 2, bot - 12, 10, 4, '#8a5a36')
+        rect(b, x - 2, bot - 12, 10, 1, '#b07a4c')
+        rect(b, x - 1, bot - 13, 8, 2, '#f2ead2')
+        for (let k = 0; k < 4; k++) rect(b, x + k * 2, bot - 14, 1, 1, k % 2 ? '#e6d8b4' : '#fff8e6')
+        rect(b, x + 1, bot - 13, 1, 1, '#7a9a6a')
+        // kesme tahtası, peynir dilimi ve bıçak
+        rect(b, x + 11, bot - 10, 12, 2, '#c8965a')
+        rect(b, x + 11, bot - 10, 12, 1, '#e8b87a')
+        rect(b, x + 12, bot - 14, 5, 4, '#f4ecd6')
+        rect(b, x + 12, bot - 14, 5, 1, '#fffaee')
+        rect(b, x + 16, bot - 14, 1, 4, '#d8ccac')
+        rect(b, x + 13, bot - 12, 1, 1, '#e0d0aa')
+        rect(b, x + 18, bot - 11, 5, 1, '#c8ccd4')
+        rect(b, x + 18, bot - 11, 2, 1, '#5a3c26')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecd4' : '#c8902a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'batman': {
+        // dolmacı: bakır tepside fırından çıkmış kaburga dolması (kızarmış kaburga kemikleri arasından taşan baharatlı pilav), buğu;
+        // yanında bulgur pilavı tenceresi, ayran ve isot; nar kırmızısı-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // bakır tepsi
+        rect(b, x - 3, bot - 10, 16, 2, '#c8763a')
+        rect(b, x - 3, bot - 10, 16, 1, '#f2b070')
+        // kaburga: kızarmış yassı et, sıra sıra kemik uçları, ağzından taşan pilav
+        rect(b, x - 1, bot - 15, 12, 5, '#8a3e22')
+        rect(b, x - 1, bot - 15, 12, 1, '#c8703e')
+        rect(b, x - 1, bot - 14, 3, 3, '#a8502e')
+        for (let k = 0; k < 4; k++) {
+          rect(b, x + k * 3, bot - 17, 1, 2, '#f2e6cc')
+          rect(b, x + k * 3, bot - 17, 1, 1, '#fffaf0')
+        }
+        for (let k = 0; k < 5; k++) rect(b, x + 10 + (k % 2), bot - 13 + (k >> 1), 2, 1, k % 2 ? '#e8c890' : '#f4dca8')
+        rect(b, x + 12, bot - 12, 1, 1, '#c8402a')
+        // buğu
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.5 + i / 3) % 1
+          rect(b, x + 1 + i * 3 + Math.round(Math.sin(k * 6 + i) * 1.4), bot - 19 - Math.round(k * 10), 2 + Math.round(k * 2), 2, `rgba(242,236,228,${(0.5 * (1 - k)).toFixed(2)})`)
+        }
+        // pilav tenceresi, ayran tası ve isot kâsesi
+        rect(b, x + 14, bot - 15, 8, 7, '#8a8a94')
+        rect(b, x + 14, bot - 15, 2, 7, '#c4c4cc')
+        rect(b, x + 13, bot - 16, 10, 1, '#a8a8b2')
+        rect(b, x + 15, bot - 17, 6, 1, '#e8c890')
+        rect(b, x + 23, bot - 12, 1, 1, '#a8a8b2')
+        rect(b, x + 19, bot - 11, 4, 3, '#f6f2ea')
+        rect(b, x + 19, bot - 11, 4, 1, '#ffffff')
+        rect(b, x + 14, bot - 10, 4, 2, '#c8a070')
+        rect(b, x + 14, bot - 11, 4, 1, '#a8261e')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ead4' : '#b8302a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'bilecik': {
+        // ayva tatlısı ustası: bakır tepside şurupta pişmiş yakut kırmızısı ayva yarımları, ortalarında kaymak ve ceviz; buğulu
+        // bakır tencere, sepette sarı Osmaneli ayvaları; ayva sarısı-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // tepsi ve ayva yarımları
+        rect(b, x - 3, bot - 10, 15, 2, '#c8763a')
+        rect(b, x - 3, bot - 10, 15, 1, '#f2b070')
+        for (let k = 0; k < 3; k++) {
+          const ax = x - 2 + k * 5
+          rect(b, ax, bot - 13, 4, 3, '#a8261e')
+          rect(b, ax, bot - 13, 4, 1, '#d8503a')
+          rect(b, ax, bot - 12, 1, 2, '#c83a2a')
+          rect(b, ax + 1, bot - 14, 2, 1, '#fffaf0')
+          rect(b, ax + 1, bot - 13, 2, 1, '#f4ecd8')
+          if (k !== 1) rect(b, ax + 2, bot - 15, 1, 1, '#8a5a34')
+        }
+        // bakır tencere ve buğu
+        rect(b, x + 14, bot - 15, 8, 7, '#b8642e')
+        rect(b, x + 14, bot - 15, 2, 7, '#e8945a')
+        rect(b, x + 13, bot - 16, 10, 1, '#d88a50')
+        rect(b, x + 15, bot - 16, 6, 1, '#8a1e18')
+        for (let i = 0; i < 2; i++) {
+          const k = (this.t * 0.5 + i / 2) % 1
+          rect(b, x + 16 + i * 3 + Math.round(Math.sin(k * 6 + i) * 1.2), bot - 19 - Math.round(k * 8), 2, 2, `rgba(244,238,230,${(0.5 * (1 - k)).toFixed(2)})`)
+        }
+        // ayva sepeti: kirişte asılı, hafifçe sallanır
+        const sw = Math.round(Math.sin(this.t * 1.1) * 0.7)
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        rect(b, x + 9 + sw, bot - 27, 1, 3, '#6a4a30')
+        rect(b, x + 5 + sw, bot - 24, 9, 4, '#a0703e')
+        rect(b, x + 5 + sw, bot - 24, 9, 1, '#c8945a')
+        for (let k = 0; k < 4; k++) {
+          rect(b, x + 5 + sw + k * 2, bot - 26 + (k % 2), 2, 2, '#e8c43a')
+          rect(b, x + 5 + sw + k * 2, bot - 26 + (k % 2), 1, 1, '#fff08a')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecd4' : '#e0b028')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'cankiri': {
+        // tuz ustası: tezgâhta pembe-ak kaya tuzu kalıpları, içinden ışık vuran tuz lambaları (ılık pembe, nabız gibi), tuz çuvalı ve
+        // kepçe; pembe-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // tuz kalıpları
+        for (const [dx, w, h] of [[-3, 6, 4], [3, 5, 3]] as const) {
+          rect(b, x + dx, bot - 8 - h, w, h, '#ead6d2')
+          rect(b, x + dx, bot - 8 - h, w, 1, '#fffaf8')
+          rect(b, x + dx + w - 1, bot - 8 - h, 1, h, '#c8a8a8')
+        }
+        // tuz lambaları: yontulmuş kristal, içten ılık ışık
+        const p = 0.5 + 0.5 * Math.sin(this.t * 1.4)
+        for (const [dx, h] of [[10, 9], [17, 7]] as const) {
+          const lx = x + dx
+          rect(b, lx - 1, bot - 9, 6, 1, '#6a4a32')
+          for (let i = 0; i < h; i++) {
+            const w = Math.max(1, Math.round(4 - Math.abs(i - h * 0.55) * 0.6))
+            rect(b, lx + 2 - w, bot - 9 - h + i, w * 2, 1, i < 2 ? '#f8d8c8' : '#f0a888')
+          }
+          rect(b, lx + 1, bot - 9 - h + 2, 1, h - 3, '#fff2e0')
+          rect(b, lx - 2, bot - 11 - h, 8, h + 2, `rgba(255,170,130,${(0.1 + 0.14 * p).toFixed(2)})`)
+        }
+        // kirişte asılı tuz torbası
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        rect(b, x + 1, bot - 27, 1, 3, '#6a4a30')
+        rect(b, x - 1, bot - 24, 5, 6, '#e8dcc8')
+        rect(b, x - 1, bot - 24, 1, 6, '#fffaf0')
+        rect(b, x - 1, bot - 25, 5, 1, '#a8946e')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f8eee8' : '#d88a8a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'igdir': {
+        // kayısıcı: kasa kasa turuncu taze Iğdır kayısısı, kirişte ipe dizili kuru kayısı (sallanır), tezgâhta kantar; kayısı-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        for (const dx of [-3, 6]) {
+          rect(b, x + dx, bot - 13, 9, 5, '#c89a5a')
+          rect(b, x + dx, bot - 11, 9, 1, '#8a6034')
+          rect(b, x + dx, bot - 13, 1, 5, '#e2b87a')
+          for (let i = 0; i < 4; i++) {
+            rect(b, x + dx + i * 2, bot - 15 + (i % 2), 2, 2, i % 2 ? '#f08a2a' : '#ffa848')
+            rect(b, x + dx + i * 2, bot - 15 + (i % 2), 1, 1, '#ffd08a')
+          }
+          rect(b, x + dx + 3, bot - 16, 1, 1, '#5a8a3a')
+        }
+        // kantar: kefe ve gösterge
+        rect(b, x + 17, bot - 11, 6, 3, '#8a8a94')
+        rect(b, x + 17, bot - 11, 6, 1, '#c4c4cc')
+        rect(b, x + 16, bot - 13, 8, 1, '#b4b4bc')
+        rect(b, x + 18, bot - 15, 2, 2, '#ffa848')
+        rect(b, x + 19, bot - 10, 1, 1, '#2e2622')
+        // ipe dizili kuru kayısı
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        for (const cx of [x + 2, x + 10, x + 18]) {
+          const sw = Math.round(Math.sin(this.t * 1.2 + cx) * 0.7)
+          for (let j = 0; j < 5; j++) rect(b, cx + sw, bot - 27 + j * 2, 2, 2, j % 2 ? '#c8641e' : '#e07a2a')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ead4' : '#e8822a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'osmaniye': {
+        // fıstıkçı: odun ateşi üstünde kavurma tavası, içinde kabuklu yer fıstığı (kepçe karıştırır), buğu; tezgâhta ağzı açık fıstık
+        // çuvalı ve külah; kırmızı-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // ocak ve alev
+        rect(b, x - 3, bot - 11, 2, 3, '#6a6260')
+        rect(b, x + 10, bot - 11, 2, 3, '#6a6260')
+        const fl = Math.sin(this.t * 4) > 0
+        rect(b, x, bot - 10, 9, 2, fl ? '#ff9a3a' : '#e8642a')
+        rect(b, x + 2, bot - 11, 5, 1, fl ? '#ffd27a' : '#ff9a3a')
+        // geniş kavurma tavası ve kabuklu fıstıklar
+        rect(b, x - 4, bot - 14, 17, 3, '#4a4448')
+        rect(b, x - 4, bot - 14, 17, 1, '#7a7478')
+        rect(b, x + 13, bot - 13, 4, 1, '#5a3c26')
+        for (let k = 0; k < 6; k++) {
+          rect(b, x - 3 + k * 3 - (k % 2), bot - 16 + (k % 2), 3, 2, k % 2 ? '#c89a62' : '#d8ae74')
+          rect(b, x - 2 + k * 3 - (k % 2), bot - 16 + (k % 2), 1, 1, '#a8784a')
+        }
+        // kepçe: ağır ağır karıştırır
+        const sx = x + 4 + Math.round(Math.sin(this.t * 1.6) * 3)
+        rect(b, sx, bot - 23, 1, 8, '#8a6440')
+        rect(b, sx - 1, bot - 16, 3, 1, '#9a9aa2')
+        for (let i = 0; i < 2; i++) {
+          const k = (this.t * 0.5 + i / 2) % 1
+          rect(b, x + 1 + i * 5 + Math.round(Math.sin(k * 6 + i) * 1.3), bot - 19 - Math.round(k * 8), 2, 2, `rgba(240,232,220,${(0.45 * (1 - k)).toFixed(2)})`)
+        }
+        // fıstık çuvalı ve kâğıt külah
+        rect(b, x + 16, bot - 15, 7, 7, '#d8c49a')
+        rect(b, x + 16, bot - 15, 2, 7, '#f0e0ba')
+        rect(b, x + 16, bot - 16, 7, 1, '#a8946e')
+        for (let k = 0; k < 3; k++) rect(b, x + 17 + k * 2, bot - 17, 2, 1, '#c89a62')
+        rect(b, x + 13, bot - 11, 2, 3, '#f4ecd8')
+        rect(b, x + 13, bot - 12, 2, 1, '#d8ae74')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecd8' : '#c8402a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'duzce': {
+        // mısır ekmekçisi: tezgâhta kara lahana yaprağı üstünde kızarmış yuvarlak mısır ekmekleri, biri kesik (sarı, gözenekli iç);
+        // yanında buğusu tüten kara lahana çorbası kazanı, kirişte asılı sarı mısır koçanları; yeşil-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        rect(b, x - 3, bot - 10, 14, 2, '#2e5a44')
+        rect(b, x - 3, bot - 10, 14, 1, '#4a8a62')
+        for (const dx of [-2, 4]) {
+          rect(b, x + dx, bot - 14, 6, 4, '#b8742e')
+          rect(b, x + dx + 1, bot - 15, 4, 1, '#c8843a')
+          rect(b, x + dx, bot - 14, 6, 1, '#e0a050')
+          rect(b, x + dx + 1, bot - 12, 1, 1, '#7a4a20')
+        }
+        rect(b, x + 7, bot - 14, 2, 4, '#f2c64a')
+        rect(b, x + 7, bot - 13, 1, 1, '#d8a434')
+        // çorba kazanı ve buğu
+        rect(b, x + 13, bot - 15, 9, 7, '#4a4448')
+        rect(b, x + 13, bot - 15, 2, 7, '#7a7478')
+        rect(b, x + 12, bot - 16, 11, 1, '#6a6468')
+        rect(b, x + 14, bot - 17, 7, 1, '#3e6a42')
+        rect(b, x + 16, bot - 17, 2, 1, '#e8b040')
+        for (let i = 0; i < 2; i++) {
+          const k = (this.t * 0.5 + i / 2) % 1
+          rect(b, x + 15 + i * 3 + Math.round(Math.sin(k * 6 + i) * 1.2), bot - 20 - Math.round(k * 8), 2, 2, `rgba(242,238,230,${(0.5 * (1 - k)).toFixed(2)})`)
+        }
+        // kirişte mısır koçanları: hafifçe sallanır
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        for (const cx of [x, x + 6, x + 12]) {
+          const sw = Math.round(Math.sin(this.t * 1.1 + cx) * 0.6)
+          rect(b, cx + sw, bot - 27, 1, 2, '#c8b48a')
+          rect(b, cx + sw - 1, bot - 25, 3, 6, '#f0c040')
+          rect(b, cx + sw - 1, bot - 25, 1, 6, '#fff08a')
+          rect(b, cx + sw + 1, bot - 24, 1, 5, '#d0a02a')
+          rect(b, cx + sw - 2, bot - 26, 1, 3, '#d8c890')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4ecd8' : '#3a8a4a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'kirsehir': {
+        // saz ustası: kirişte asılı dut tekneli bağlamalar (hafifçe sallanır), tezgâhta oyulmakta olan tekne ve keski, burgu kutusu;
+        // firuze-krem tente (Cacabey çinisi)
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // oyulan tekne: içi açık armut gövde, yanında keski ve talaş
+        for (let i = 0; i < 5; i++) {
+          const hw = Math.round(4 * Math.sin(((i + 1) / 6) * Math.PI))
+          rect(b, x + 2 - hw, bot - 9 - i, hw * 2 + 1, 1, '#a8683a')
+          rect(b, x + 2 - hw, bot - 9 - i, 1, 1, '#d89a5a')
+        }
+        rect(b, x, bot - 12, 5, 2, '#5a3420')
+        rect(b, x + 9, bot - 9, 6, 1, '#c8ccd4')
+        rect(b, x + 9, bot - 9, 2, 1, '#6a4428')
+        for (let k = 0; k < 3; k++) rect(b, x + 15 + k * 2, bot - 9, 1, 1, '#e8c890')
+        // burgu kutusu
+        rect(b, x + 17, bot - 12, 6, 4, '#8a5a36')
+        rect(b, x + 17, bot - 12, 6, 1, '#b07a4c')
+        for (let k = 0; k < 3; k++) rect(b, x + 18 + k * 2, bot - 13, 1, 1, '#f2e6cc')
+        // asılı bağlamalar: armut gövde, ince uzun sap, ses deliği
+        rect(b, x - 5, bot - 30, 30, 1, '#5a3c26')
+        for (const [dx, col] of [[1, '#a8683a'], [11, '#8a5430']] as const) {
+          const sw = Math.round(Math.sin(this.t * 0.9 + dx) * 0.6)
+          const bx = x + dx + sw
+          rect(b, bx + 2, bot - 29, 1, 9, '#5a3420')
+          rect(b, bx + 1, bot - 29, 3, 1, '#e8dcc0')
+          for (let i = 0; i < 6; i++) {
+            const hw = Math.round(3 * Math.sin(((i + 1) / 7) * Math.PI))
+            rect(b, bx + 2 - hw, bot - 20 + i, hw * 2 + 1, 1, col)
+            rect(b, bx + 2 - hw, bot - 20 + i, 1, 1, '#e0a868')
+          }
+          rect(b, bx + 2, bot - 17, 1, 1, '#2e2420')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecd8' : '#3aa0a8')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'mus': {
+        // kilim dokuyucu: arkada dikey tezgâhta yarısı dokunmuş kırmızı-lacivert kilim (lale motifli), mekik gidip gelir; tezgâhta
+        // dürülmüş kilimler ve küpte kırmızı Muş laleleri; lale kırmızısı-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // dokuma tezgâhı: iki dikme, üst levent, gergin çözgü, dokunmuş kilim
+        rect(b, x + 7, bot - 29, 1, 21, '#6a4428')
+        rect(b, x + 22, bot - 29, 1, 21, '#6a4428')
+        rect(b, x + 7, bot - 29, 16, 1, '#8a5a36')
+        for (let k = 0; k < 7; k++) rect(b, x + 8 + k * 2, bot - 28, 1, 8, '#e8dcc4')
+        rect(b, x + 8, bot - 20, 14, 9, '#b8302a')
+        rect(b, x + 8, bot - 20, 14, 1, '#2e3a6a')
+        rect(b, x + 8, bot - 12, 14, 1, '#2e3a6a')
+        for (const lx of [x + 11, x + 18]) {
+          rect(b, lx, bot - 17, 3, 2, '#f2d6a0')
+          rect(b, lx + 1, bot - 15, 1, 2, '#3e6a3a')
+          rect(b, lx, bot - 18, 1, 1, '#f2d6a0')
+          rect(b, lx + 2, bot - 18, 1, 1, '#f2d6a0')
+        }
+        const sh = x + 9 + Math.round((Math.sin(this.t * 1.3) * 0.5 + 0.5) * 10)
+        rect(b, sh, bot - 21, 3, 1, '#c8a060')
+        // dürülmüş kilimler
+        for (const [dx, col] of [[-3, '#b8302a'], [1, '#2e3a6a']] as const) {
+          rect(b, x + dx, bot - 12, 4, 4, col)
+          rect(b, x + dx, bot - 12, 4, 1, '#f2d6a0')
+          rect(b, x + dx + 1, bot - 11, 2, 2, 'rgba(255,240,220,0.35)')
+        }
+        // küpte laleler
+        rect(b, x - 3, bot - 16, 5, 4, '#b8744a')
+        rect(b, x - 3, bot - 16, 1, 4, '#dc9a68')
+        for (const [dx, h] of [[-2, 5], [0, 7], [2, 5]] as const) {
+          rect(b, x + dx, bot - 16 - h, 1, h, '#4a7a34')
+          rect(b, x + dx - 1, bot - 18 - h, 3, 2, '#d8302a')
+          rect(b, x + dx - 1, bot - 18 - h, 1, 1, '#f46a50')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecd8' : '#c8302a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'kilis': {
+        // tavacı: kemerli taş fırının ağzında köz (nabız gibi), tezgâhta bakır tavada kıymalı tava kebabı (köfte dilimleri, domates,
+        // sivri biber) ve buğusu, yanında üst üste bakır tavalar; bakır-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // taş fırın
+        rect(b, x + 13, bot - 22, 11, 14, '#dccaa4')
+        rect(b, x + 13, bot - 22, 2, 14, '#f6e6c4')
+        rect(b, x + 22, bot - 22, 2, 14, '#ae9a7c')
+        disc(b, x + 18, bot - 22, 5, '#dccaa4', true)
+        rect(b, x + 16, bot - 15, 5, 5, '#2e2224')
+        disc(b, x + 18, bot - 15, 2, '#2e2224', true)
+        const p = 0.5 + 0.5 * Math.sin(this.t * 2.2)
+        rect(b, x + 16, bot - 12, 5, 2, p > 0.5 ? '#ff9a3a' : '#e8642a')
+        rect(b, x + 17, bot - 13, 3, 1, `rgba(255,210,120,${(0.4 + 0.5 * p).toFixed(2)})`)
+        // bakır tava ve kebap
+        rect(b, x - 3, bot - 11, 14, 3, '#b8642e')
+        rect(b, x - 3, bot - 11, 14, 1, '#e8945a')
+        rect(b, x - 5, bot - 10, 2, 1, '#8a4a22')
+        rect(b, x + 11, bot - 10, 2, 1, '#8a4a22')
+        for (let k = 0; k < 5; k++) {
+          rect(b, x - 2 + k * 3, bot - 13, 2, 2, k % 2 ? '#c8302a' : '#7a3e22')
+          rect(b, x - 2 + k * 3, bot - 13, 1, 1, k % 2 ? '#f0604a' : '#a85a34')
+        }
+        rect(b, x + 1, bot - 14, 4, 1, '#5a9a3a')
+        for (let i = 0; i < 2; i++) {
+          const k = (this.t * 0.5 + i / 2) % 1
+          rect(b, x + 1 + i * 4 + Math.round(Math.sin(k * 6 + i) * 1.2), bot - 17 - Math.round(k * 8), 2, 2, `rgba(244,238,230,${(0.5 * (1 - k)).toFixed(2)})`)
+        }
+        // üst üste tavalar (kirişte asılı)
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        for (const [dx, r] of [[0, 4], [7, 3]] as const) {
+          rect(b, x + dx + r, bot - 27, 1, 2, '#6a4a30')
+          disc(b, x + dx + r, bot - 22, r, '#b8642e')
+          disc(b, x + dx + r - 1, bot - 23, r - 1, '#d88a50')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecd4' : '#c8762a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'yalova': {
+        // fideci: tezgâhta sıra sıra saksıda fide ve çiçek (karanfil, kasımpatı, petunya), kovada kesme çiçek demeti (hafifçe
+        // salınır), sulama kabının ağzından damla düşer; kirişte asılı sepetten sarkan sardunya; çiçek pembesi-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        const FLW = ['#e8463a', '#f2c040', '#f06a9a', '#f4f0ea']
+        for (let k = 0; k < 4; k++) {
+          const px = x - 3 + k * 4
+          rect(b, px, bot - 11, 3, 3, '#b8643a')
+          rect(b, px, bot - 11, 1, 3, '#dc8a5a')
+          rect(b, px - 1, bot - 12, 5, 1, '#9a4e2e')
+          rect(b, px + 1, bot - 15, 1, 3, '#3e7a36')
+          rect(b, px, bot - 14, 1, 1, '#4e8a40')
+          rect(b, px, bot - 17, 3, 2, FLW[k])
+          rect(b, px, bot - 17, 1, 1, '#ffffff')
+        }
+        // kovada kesme çiçek
+        rect(b, x + 13, bot - 14, 6, 6, '#8a929a')
+        rect(b, x + 13, bot - 14, 2, 6, '#b4bcc4')
+        rect(b, x + 12, bot - 15, 8, 1, '#6a727a')
+        const sw = Math.round(Math.sin(this.t * 1.2) * 0.7)
+        for (const [dx, h, col] of [[14, 7, '#f2c040'], [16, 9, '#e8463a'], [18, 6, '#f06a9a']] as const) {
+          rect(b, x + dx + sw, bot - 15 - h, 1, h, '#3e7a36')
+          rect(b, x + dx - 1 + sw, bot - 17 - h, 3, 2, col)
+          rect(b, x + dx - 1 + sw, bot - 17 - h, 1, 1, '#fff4e0')
+        }
+        // sulama kabı ve damla
+        rect(b, x + 20, bot - 12, 5, 4, '#3a8a6a')
+        rect(b, x + 20, bot - 12, 1, 4, '#5aaa88')
+        rect(b, x + 25, bot - 13, 2, 1, '#3a8a6a')
+        rect(b, x + 27, bot - 14, 1, 1, '#3a8a6a')
+        const dk = (this.t * 1.1) % 1
+        rect(b, x + 27, bot - 13 + Math.round(dk * 5), 1, 1, `rgba(150,210,230,${(0.9 * (1 - dk)).toFixed(2)})`)
+        // asılı sepette sardunya
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        const hs = Math.round(Math.sin(this.t * 0.9) * 0.6)
+        rect(b, x + 4 + hs, bot - 27, 1, 3, '#c8b48a')
+        rect(b, x + 1 + hs, bot - 24, 7, 3, '#b08a54')
+        rect(b, x + 1 + hs, bot - 24, 7, 1, '#d4ae74')
+        for (let k = 0; k < 4; k++) {
+          rect(b, x + 1 + k * 2 + hs, bot - 26 + (k % 2), 2, 2, '#4e8a40')
+          rect(b, x + 1 + k * 2 + hs, bot - 21 + (k % 2) * 2, 1, 2, '#3e7a36')
+          rect(b, x + 1 + k * 2 + hs, bot - 27 + (k % 2), 1, 1, '#e8463a')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecdc' : '#e8708e')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'bartin': {
+        // Amasra salatacısı: tezgâhta ahşap kâsede mor lahana, havuç, roka ve marul salatası; kasada roka ve tere demetleri,
+        // zeytinyağı şişesi ve yarım limon; kirişte asılı Amasra oyması ahşap kepçeler (hafifçe sallanır); kırmızı-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // salata kâsesi
+        for (let i = 0; i < 5; i++) {
+          const hw = 7 - Math.round(i * i * 0.3)
+          rect(b, x + 4 - hw, bot - 13 + i, hw * 2 + 1, 1, i === 0 ? '#c8945a' : '#a8703e')
+        }
+        rect(b, x - 3, bot - 13, 3, 1, '#d8a868')
+        for (let k = 0; k < 7; k++) {
+          const lx = x - 2 + k * 2
+          rect(b, lx, bot - 15 - (k % 2), 2, 2, ['#8a3a8a', '#5aa040', '#f08a2a', '#7ac04a', '#a84aa0', '#e87a2a', '#4e9a3a'][k])
+        }
+        rect(b, x + 1, bot - 17, 2, 1, '#9ad05a')
+        // yeşillik kasası
+        rect(b, x + 13, bot - 12, 8, 4, '#a07a50')
+        rect(b, x + 13, bot - 12, 8, 1, '#c49a6a')
+        for (let k = 0; k < 4; k++) {
+          rect(b, x + 13 + k * 2, bot - 16 + (k % 2), 1, 4, '#3e8a3a')
+          rect(b, x + 13 + k * 2, bot - 17 + (k % 2), 2, 2, k % 2 ? '#5aaa48' : '#4a9a3e')
+        }
+        // zeytinyağı şişesi, limon
+        rect(b, x + 22, bot - 15, 3, 7, '#9aa83a')
+        rect(b, x + 22, bot - 15, 1, 7, '#c8d460')
+        rect(b, x + 23, bot - 17, 1, 2, '#6a5a3a')
+        rect(b, x + 9, bot - 10, 3, 2, '#f2d84a')
+        rect(b, x + 9, bot - 10, 3, 1, '#fff4a0')
+        // asılı ahşap kepçeler
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        for (const dx of [0, 6, 12, 18]) {
+          const s2 = Math.round(Math.sin(this.t * 1.1 + dx) * 0.6)
+          const lx = x + dx + s2
+          rect(b, lx + 1, bot - 27, 1, 6, '#c8945a')
+          rect(b, lx, bot - 21, 3, 3, '#b07a44')
+          rect(b, lx, bot - 21, 1, 2, '#dcae72')
+          rect(b, lx + 1, bot - 20, 1, 1, '#7a4e2a')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecdc' : '#d8463a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'kirikkale': {
+        // tornacı: tezgâhta küçük torna (aynası döner, kesiciden kıvılcım ve kıvrık talaş sıçrar), mengene ve yağdanlık; kirişte
+        // halkalı dişli çark anahtarlıkları sallanır; çelik mavisi-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#4a4448')
+        rect(b, x - 4, bot - 8, 26, 1, '#7a7478')
+        // torna: gövde, fener mili kutusu, ayna, iş parçası, punta
+        rect(b, x - 3, bot - 10, 18, 2, '#3a5a7a')
+        rect(b, x - 3, bot - 10, 18, 1, '#5a7a9a')
+        rect(b, x - 3, bot - 17, 5, 7, '#3a5a7a')
+        rect(b, x - 3, bot - 17, 1, 7, '#6a8aaa')
+        disc(b, x + 4, bot - 14, 3, '#8a8e98')
+        const sp = this.t * 9
+        rect(b, x + 4 + Math.round(Math.cos(sp) * 2), bot - 14 + Math.round(Math.sin(sp) * 2), 1, 1, '#2e2a30')
+        rect(b, x + 4 - Math.round(Math.cos(sp) * 2), bot - 14 - Math.round(Math.sin(sp) * 2), 1, 1, '#2e2a30')
+        rect(b, x + 7, bot - 15, 6, 2, '#c8ccd4')
+        rect(b, x + 7, bot - 15, 6, 1, '#f0f2f6')
+        rect(b, x + 13, bot - 16, 3, 6, '#3a5a7a')
+        rect(b, x + 9, bot - 12, 2, 2, '#5a5458')
+        // kıvılcım ve talaş
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 1.6 + i / 3) % 1
+          const sx = x + 10 - Math.round(k * 7) - i
+          const sy = bot - 13 - Math.round(Math.sin(k * Math.PI) * 6) + Math.round(k * 4)
+          rect(b, sx, sy, 1, 1, k < 0.5 ? '#ffe08a' : `rgba(255,140,60,${(1 - k).toFixed(2)})`)
+        }
+        rect(b, x + 9, bot - 9, 3, 1, '#d8b878')
+        rect(b, x + 12, bot - 10, 1, 1, '#d8b878')
+        // mengene ve yağdanlık
+        rect(b, x + 18, bot - 12, 6, 4, '#5a6a7a')
+        rect(b, x + 18, bot - 12, 6, 1, '#8a9aaa')
+        rect(b, x + 20, bot - 14, 2, 2, '#3a4048')
+        rect(b, x + 16, bot - 11, 2, 3, '#c8402a')
+        rect(b, x + 15, bot - 13, 1, 2, '#9a9aa2')
+        // kirişte dişli anahtarlıklar
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        for (const dx of [1, 8, 15, 21]) {
+          const s2 = Math.round(Math.sin(this.t * 1.3 + dx) * 0.7)
+          const gx = x + dx + s2
+          rect(b, gx, bot - 27, 1, 3, '#c8a040')
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2 + this.t * 0.4
+            rect(b, gx + Math.round(Math.cos(a) * 3), bot - 21 + Math.round(Math.sin(a) * 3), 1, 1, '#8a8e98')
+          }
+          disc(b, gx, bot - 21, 2, '#b4b8c2')
+          rect(b, gx, bot - 21, 1, 1, '#3e3a40')
+          rect(b, gx - 1, bot - 23, 1, 1, '#f0f2f6')
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecdc' : '#3a5a7a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'sirnak': {
+        // Şal Şapik dokumacısı: dar dokuma tezgâhında tiftik yününden çizgili şerit kumaş (mekik gidip gelir), kirişte asılı
+        // kahve-bej çizgili şal û şapik ceketi ve kuşak (sallanır), tezgâhta dürülmüş top kumaş ve yün yumakları; kızıl-krem tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4a32')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4a')
+        // dar tezgâh: iki dikme, gergin çözgü, dokunmuş şerit
+        rect(b, x + 13, bot - 26, 1, 18, '#6a4428')
+        rect(b, x + 23, bot - 26, 1, 18, '#6a4428')
+        rect(b, x + 13, bot - 26, 11, 1, '#8a5a36')
+        for (let k = 0; k < 5; k++) rect(b, x + 15 + k * 2, bot - 25, 1, 6, '#e8dcc4')
+        for (let i = 0; i < 9; i++) rect(b, x + 15, bot - 19 + i, 8, 1, i % 3 === 0 ? '#6a4a34' : i % 3 === 1 ? '#c8b08a' : '#9a7a58')
+        const sh = x + 14 + Math.round((Math.sin(this.t * 1.4) * 0.5 + 0.5) * 7)
+        rect(b, sh, bot - 20, 3, 1, '#c8a060')
+        // top kumaş ve yumaklar
+        for (const [dx, col] of [[-3, '#8a6a4a'], [2, '#c8b08a']] as const) {
+          rect(b, x + dx, bot - 12, 5, 4, col)
+          rect(b, x + dx, bot - 12, 5, 1, '#f2e2c4')
+          rect(b, x + dx + 1, bot - 11, 1, 3, 'rgba(60,40,30,0.35)')
+        }
+        disc(b, x + 9, bot - 10, 2, '#c83a2a')
+        disc(b, x + 9, bot - 10, 1, '#e86a4a')
+        // asılı şal û şapik: kısa ceket ve uzun kuşak
+        rect(b, x - 5, bot - 28, 18, 1, '#5a3c26')
+        const s2 = Math.round(Math.sin(this.t * 0.9) * 0.6)
+        for (let i = 0; i < 9; i++) {
+          const w = i < 3 ? 9 : 7
+          rect(b, x - 3 + s2 + (9 - w) / 2, bot - 27 + i, w, 1, i % 2 ? '#7a5a40' : '#9a7a56')
+        }
+        rect(b, x - 4 + s2, bot - 26, 1, 5, '#7a5a40')
+        rect(b, x + 6 + s2, bot - 26, 1, 5, '#7a5a40')
+        rect(b, x + 1 + s2, bot - 27, 1, 9, '#5a3c2a')
+        rect(b, x + 9 + s2, bot - 27, 2, 12, '#c83a2a')
+        rect(b, x + 9 + s2, bot - 27, 1, 12, '#e86a4a')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecdc' : '#c83a2a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
       case 'elazig': {
@@ -3624,6 +4484,428 @@ export class Renderer {
         rect(b, x + 13, bot - 5, 3, 1, '#5a8a3e')
         break
       }
+      case 'sakarya': {
+        // Beşköprü: Justinianus Köprüsü'nün iki yarım daire kemeri, kireçtaşı sıraları, yosunlu korkuluk; altından dere akar
+        rect(b, x - 2, bot - 3, 22, 3, '#4e8282')
+        rect(b, x - 2, bot - 3, 22, 1, '#c0deda')
+        for (let cx = x - 2; cx < x + 20; cx++) {
+          const l = (cx - x + 2) % 11
+          const dx = l - 6.5
+          const ay = l >= 2 ? Math.round(bot - 9 - Math.sqrt(Math.max(0, 20 - dx * dx))) : bot - 2
+          rect(b, cx, bot - 20, 1, ay - (bot - 20), l < 1 ? '#e8d4ac' : l === 1 ? '#957f5e' : '#c8b088')
+          if (l >= 2) {
+            rect(b, cx, ay - 1, 1, 1, cx % 2 ? '#8a7458' : '#a08a66')
+            rect(b, cx, ay, 1, 1, 'rgba(30,44,44,0.45)')
+          }
+        }
+        for (let y = bot - 17; y < bot - 13; y += 3) rect(b, x - 2, y, 22, 1, 'rgba(110,86,60,0.3)')
+        rect(b, x - 3, bot - 23, 24, 3, '#d4bc94')
+        rect(b, x - 3, bot - 23, 24, 1, '#f2dcb4')
+        rect(b, x + 1, bot - 24, 3, 1, '#6a8c48')
+        rect(b, x + 12, bot - 24, 4, 1, '#88a858')
+        break
+      }
+      case 'usak': {
+        // boyahane küpü: kökboya kırmızısı dolu toprak küp, üstünde sırıkta kuruyan renkli yün çileleri; küpten buğu tüter
+        rect(b, x + 1, bot - 26, 1, 26, '#6a4a30')
+        rect(b, x + 16, bot - 26, 1, 26, '#6a4a30')
+        rect(b, x, bot - 26, 18, 2, '#8a6440')
+        rect(b, x, bot - 26, 18, 1, '#b08458')
+        for (const [dx, col] of [[3, '#b82a36'], [6, '#2e3e7a'], [9, '#e8b02a'], [12, '#4a7a3a']] as const) {
+          const sw = Math.round(Math.sin(this.t * 1.2 + dx) * 0.6)
+          rect(b, x + dx + sw, bot - 24, 2, 8, col)
+          rect(b, x + dx + sw, bot - 24, 1, 8, 'rgba(255,240,220,0.35)')
+        }
+        disc(b, x + 9, bot - 6, 6, '#b06a44')
+        rect(b, x + 3, bot - 6, 13, 6, '#b06a44')
+        disc(b, x + 7, bot - 8, 3, '#d88a5a')
+        rect(b, x + 4, bot - 12, 11, 2, '#8a5034')
+        rect(b, x + 5, bot - 12, 9, 1, '#b82a36')
+        rect(b, x + 13, bot - 9, 2, 8, 'rgba(70,30,20,0.3)')
+        const k = (this.t * 0.6) % 1
+        rect(b, x + 8 + Math.round(Math.sin(k * 6) * 1.5), bot - 14 - Math.round(k * 6), 2, 1, `rgba(240,230,226,${(0.5 * (1 - k)).toFixed(2)})`)
+        break
+      }
+      case 'nigde': {
+        // Hüdavend Hatun Kümbeti: sekizgen taş gövde, oyma kuşak, sivri kemerli pencere, külah dam
+        rect(b, x + 1, bot - 3, 16, 3, '#a89078')
+        rect(b, x + 1, bot - 3, 16, 1, '#d4bc9c')
+        rect(b, x + 3, bot - 19, 12, 16, '#d0b896')
+        rect(b, x + 3, bot - 19, 3, 16, '#ecd6b2')
+        rect(b, x + 12, bot - 19, 3, 16, '#a08a70')
+        rect(b, x + 6, bot - 19, 1, 16, 'rgba(255,240,214,0.4)')
+        rect(b, x + 11, bot - 19, 1, 16, 'rgba(90,60,50,0.25)')
+        // oyma kuşak
+        rect(b, x + 3, bot - 18, 12, 2, '#b89c7c')
+        for (let k = 0; k < 12; k += 2) rect(b, x + 3 + k, bot - 18, 1, 1, '#f0dcb8')
+        // pencere
+        rect(b, x + 8, bot - 13, 2, 5, '#4a3a36')
+        rect(b, x + 8, bot - 14, 2, 1, '#4a3a36')
+        rect(b, x + 7, bot - 14, 1, 1, '#e4cca8')
+        rect(b, x + 10, bot - 14, 1, 1, '#e4cca8')
+        // külah
+        for (let i = 0; i < 9; i++) {
+          const w = Math.max(1, 14 - Math.round(i * 1.6))
+          rect(b, x + 9 - (w >> 1), bot - 20 - i, w, 1, i === 0 ? '#8a7462' : '#b8a088')
+          rect(b, x + 9 - (w >> 1), bot - 20 - i, 1, 1, '#dcc8a8')
+        }
+        break
+      }
+      case 'siirt': {
+        // Tillo: İbrahim Hakkı türbesinin kubbesi; tepedeki ışık deliğinden kubbeye düşen ince ışık demeti nabız gibi parlar
+        rect(b, x, bot - 3, 18, 3, '#9a5444')
+        rect(b, x, bot - 3, 18, 1, '#d8906a')
+        rect(b, x + 2, bot - 13, 14, 10, '#e2c8a0')
+        rect(b, x + 2, bot - 13, 2, 10, '#f8e4bc')
+        rect(b, x + 14, bot - 13, 2, 10, '#ae9070')
+        disc(b, x + 9, bot - 13, 7, '#d4b892', true)
+        disc(b, x + 7, bot - 15, 4, '#ecd4ac', true)
+        rect(b, x + 9, bot - 22, 1, 2, '#c8a050')
+        rect(b, x + 7, bot - 9, 4, 6, '#5a4034')
+        disc(b, x + 9, bot - 9, 2, '#5a4034', true)
+        const p = 0.5 + 0.5 * Math.sin(this.t * 1.6)
+        for (let k = 0; k < 9; k++) rect(b, x + 1 + k, bot - 27 + k, 1, 1, `rgba(255,228,150,${(0.25 + 0.45 * p * (k / 9)).toFixed(2)})`)
+        rect(b, x + 10, bot - 18, 1, 1, `rgba(255,236,170,${(0.5 + 0.5 * p).toFixed(2)})`)
+        break
+      }
+      case 'kirklareli': {
+        // Dupnisa'nın ağzı: yosunlu kireçtaşı kemer, karanlık içte sarkıt ve dikit; sarkıtın ucundan damla düşüp dikite vurur
+        rect(b, x - 1, bot - 3, 20, 3, '#6e7a5a')
+        rect(b, x - 1, bot - 3, 20, 1, '#9aaa72')
+        rect(b, x, bot - 22, 18, 19, '#b0a68e')
+        rect(b, x, bot - 22, 3, 19, '#d0c6aa')
+        rect(b, x + 15, bot - 22, 3, 19, '#857c6a')
+        rect(b, x + 1, bot - 23, 16, 1, '#d8ceb2')
+        for (const [dx, w] of [[2, 4], [9, 5], [14, 3]] as const) rect(b, x + dx, bot - 24, w, 1, '#6e9a4a')
+        rect(b, x + 4, bot - 16, 10, 13, '#2a2628')
+        disc(b, x + 9, bot - 16, 5, '#2a2628', true)
+        // sarkıtlar ve dikitler
+        for (const [dx, len] of [[5, 3], [8, 5], [11, 2], [13, 3]] as const) for (let j = 0; j < len; j++) rect(b, x + dx, bot - 19 + j + (dx === 8 ? 0 : 1), 1, 1, j === 0 ? '#d8ceb2' : '#a89e88')
+        for (const [dx, h] of [[6, 3], [8, 2], [12, 4]] as const) for (let j = 0; j < h; j++) rect(b, x + dx, bot - 4 - j, 1, 1, '#9a907c')
+        const k = (this.t * 0.8) % 1
+        rect(b, x + 8, bot - 14 + Math.round(k * 9), 1, 1, `rgba(200,230,240,${(0.9 - k * 0.5).toFixed(2)})`)
+        rect(b, x + 5, bot - 4, 8, 1, 'rgba(120,170,180,0.45)')
+        break
+      }
+      case 'yozgat': {
+        // Çapanoğlu saat kulesi: kesme taş kare gövde, kuşaklar, ak kadranda ağır ağır dönen yelkovan, köşk ve sivri külah
+        rect(b, x + 2, bot - 3, 14, 3, '#9a8468')
+        rect(b, x + 2, bot - 3, 14, 1, '#c8b08c')
+        rect(b, x + 5, bot - 30, 8, 27, '#d8c2a0')
+        rect(b, x + 5, bot - 30, 2, 27, '#f2dcb8')
+        rect(b, x + 11, bot - 30, 2, 27, '#a08868')
+        for (let y = bot - 27; y < bot - 3; y += 4) rect(b, x + 5, y, 8, 1, 'rgba(120,96,70,0.25)')
+        rect(b, x + 4, bot - 12, 10, 1, '#c8b08c')
+        rect(b, x + 8, bot - 9, 2, 6, '#4a3a32')
+        disc(b, x + 9, bot - 24, 3, '#f6f0e2')
+        rect(b, x + 9, bot - 26, 1, 2, '#2e2622')
+        const a = this.t * 0.4
+        rect(b, x + 9 + Math.round(Math.cos(a) * 2), bot - 24 + Math.round(Math.sin(a) * 2), 1, 1, '#2e2622')
+        rect(b, x + 4, bot - 31, 10, 1, '#ead6b2')
+        rect(b, x + 6, bot - 35, 6, 4, '#cdb894')
+        rect(b, x + 7, bot - 34, 1, 3, '#4a3a32')
+        rect(b, x + 10, bot - 34, 1, 3, '#4a3a32')
+        for (let i = 0; i < 6; i++) rect(b, x + 5 + Math.ceil(i * 0.7), bot - 36 - i, Math.max(1, 8 - Math.ceil(i * 0.7) * 2), 1, i < 2 ? '#6a6070' : '#80788a')
+        rect(b, x + 9, bot - 44, 1, 2, '#d8a840')
+        break
+      }
+      case 'karaman': {
+        // Taşkale ambarı: tüf kayaya oyulmuş iki kat ambar ağzı, tahta kapak, kayaya dayalı sırık merdiven; ağızdan buğday taneleri
+        rect(b, x - 1, bot - 3, 20, 3, '#9a6a52')
+        rect(b, x - 1, bot - 3, 20, 1, '#c89474')
+        rect(b, x, bot - 28, 18, 25, '#c8967a')
+        rect(b, x, bot - 28, 3, 25, '#e6b496')
+        rect(b, x + 15, bot - 28, 3, 25, '#9a6e5a')
+        for (const yy of [bot - 22, bot - 15, bot - 8]) rect(b, x, yy, 18, 1, 'rgba(120,70,56,0.25)')
+        rect(b, x + 1, bot - 29, 16, 1, '#f2c8a8')
+        // ağızlar
+        rect(b, x + 4, bot - 24, 5, 5, '#4a2e2a')
+        rect(b, x + 3, bot - 19, 7, 1, '#f2c8a4')
+        rect(b, x + 11, bot - 15, 4, 5, '#8a5a36')
+        rect(b, x + 11, bot - 15, 1, 5, '#b07a4c')
+        rect(b, x + 10, bot - 10, 6, 1, '#f2c8a4')
+        // sırık merdiven
+        for (let j = 0; j < 14; j++) rect(b, x + 9 + (j >> 2), bot - 18 + j, 1, 1, '#6a4a30')
+        for (let j = 1; j < 14; j += 3) rect(b, x + 8 + (j >> 2), bot - 18 + j, 3, 1, '#8a6440')
+        const k = (this.t * 0.9) % 1
+        rect(b, x + 6, bot - 19 + Math.round(k * 4), 1, 1, '#f2cc64')
+        break
+      }
+      case 'batman': {
+        // Malabadi Köprüsü: kamburlu taş yol, tek dev sivri kemer, yan selyaran; altından Batman Çayı akar, suda pırıltı kayar
+        rect(b, x - 3, bot - 3, 24, 3, '#3a9e96')
+        rect(b, x - 3, bot - 3, 24, 1, '#c8f0e2')
+        for (let cx = x - 3; cx < x + 21; cx++) {
+          const d = Math.abs(cx - (x + 9)) / 8
+          const top = Math.round(bot - 20 - 5 * Math.cos(((cx - (x + 9)) / 24) * Math.PI))
+          const arch = d < 1 ? Math.round(bot - 3 - 13 * Math.pow(1 - d, 0.62)) : bot - 2
+          rect(b, cx, top, 1, arch - top, cx < x + 1 ? '#e6c292' : cx > x + 17 ? '#b08a62' : '#d4ae7e')
+          rect(b, cx, top - 1, 1, 1, '#fde6bc')
+          if (d < 1) rect(b, cx, arch - 1, 1, 1, '#a8805a')
+        }
+        for (let y = bot - 18; y < bot - 6; y += 3) rect(b, x - 3, y, 3, 1, 'rgba(110,74,46,0.3)')
+        rect(b, x - 1, bot - 12, 2, 3, '#4a3428')
+        rect(b, x + 18, bot - 12, 2, 3, '#4a3428')
+        const k = (this.t * 0.6) % 1
+        rect(b, x + 3 + Math.round(k * 12), bot - 2, 3, 1, 'rgba(255,240,200,0.8)')
+        break
+      }
+      case 'bilecik': {
+        // Ertuğrul Gazi Türbesi: sekizgen kesme taş gövde, kasnak, kurşun kubbe ve alem; yanında rüzgârda salınan servi
+        rect(b, x - 1, bot - 3, 20, 3, '#9a8a6a')
+        rect(b, x - 1, bot - 3, 20, 1, '#c8b68e')
+        rect(b, x + 3, bot - 15, 12, 12, '#e2d0ae')
+        rect(b, x + 3, bot - 15, 2, 12, '#f8e8c8')
+        rect(b, x + 13, bot - 15, 2, 12, '#a8947a')
+        rect(b, x + 6, bot - 15, 1, 12, 'rgba(150,120,90,0.3)')
+        rect(b, x + 11, bot - 15, 1, 12, 'rgba(150,120,90,0.3)')
+        rect(b, x + 8, bot - 9, 2, 6, '#5a4234')
+        rect(b, x + 2, bot - 16, 14, 1, '#f2e4c8')
+        rect(b, x + 5, bot - 19, 8, 3, '#d8c6a2')
+        disc(b, x + 9, bot - 19, 5, '#8a96a2', true)
+        disc(b, x + 8, bot - 20, 3, '#aeb8c2', true)
+        rect(b, x + 9, bot - 27, 1, 3, '#d8a840')
+        const sw = Math.sin(this.t * 0.9) * 0.8
+        for (let i = 0; i < 20; i++) {
+          const k = i / 20
+          const hw = Math.max(1, Math.round(2.5 * Math.min(1, Math.sqrt(k * 1.8))))
+          rect(b, x - 2 - hw + Math.round(sw * (1 - k)), bot - 23 + i, hw * 2, 1, i % 3 ? '#2e4a32' : '#4e6e44')
+        }
+        break
+      }
+      case 'cankiri': {
+        // Tuz Mağarası'nın vagonu: rayda ahşap kasa, ağzına dek pembe-ak kaya tuzu; kristallerde sırayla parlayan yıldız pırıltısı
+        rect(b, x - 3, bot - 2, 24, 1, '#5e5a64')
+        for (let i = 0; i < 6; i++) rect(b, x - 2 + i * 4, bot - 1, 2, 1, '#6a4a32')
+        rect(b, x + 1, bot - 11, 16, 7, '#7a5a3e')
+        rect(b, x + 1, bot - 11, 16, 1, '#a07a52')
+        rect(b, x + 1, bot - 11, 1, 7, '#a07a52')
+        rect(b, x + 2, bot - 7, 14, 1, '#5a3e2a')
+        disc(b, x + 9, bot - 11, 6, '#ead6d2', true)
+        disc(b, x + 7, bot - 13, 3, '#fffaf8', true)
+        for (const [dx, h] of [[4, 4], [12, 5], [15, 3]] as const) {
+          rect(b, x + dx, bot - 11 - h, 2, h, '#f0dcd8')
+          rect(b, x + dx, bot - 11 - h, 1, h, '#ffffff')
+        }
+        disc(b, x + 4, bot - 3, 2, '#3a3438')
+        disc(b, x + 14, bot - 3, 2, '#3a3438')
+        const k = Math.floor(this.t * 1.5) % 3
+        const [gx, gy] = ([[5, -15], [13, -16], [9, -17]] as const)[k]
+        rect(b, x + gx - 1, bot + gy, 3, 1, 'rgba(255,255,255,0.9)')
+        rect(b, x + gx, bot + gy - 1, 1, 3, 'rgba(255,255,255,0.9)')
+        break
+      }
+      case 'igdir': {
+        // Iğdır Şehitler Anıtı: basamaklı kaide, uçları tepede buluşan beş kılıç; kılıçların üstünden ağır ağır ışık kayar
+        rect(b, x - 1, bot - 3, 20, 3, '#9a8e88')
+        rect(b, x - 1, bot - 3, 20, 1, '#d4c8c0')
+        rect(b, x + 2, bot - 5, 14, 2, '#b0a49c')
+        const glow = (this.t * 0.35) % 1
+        for (const bx of [-6, -3, 0, 3, 6]) {
+          const h = 34 - Math.abs(bx)
+          for (let i = 0; i < h; i++) {
+            const f = i / h
+            const lit = Math.abs(f - glow) < 0.06
+            rect(b, x + 9 + Math.round(bx * (1 - f)), bot - 5 - i, f > 0.8 ? 1 : 2, 1, lit ? '#fff6e6' : bx < 0 ? '#e4dcd8' : bx > 0 ? '#a49ca4' : '#ccc4c4')
+          }
+          rect(b, x + 8 + bx, bot - 11, 3, 1, '#7a6e6a')
+        }
+        break
+      }
+      case 'osmaniye': {
+        // Karatepe kapı aslanı: bazalt bloktan öne çıkan baş, kabartma yele, açık ağız, ak taş kakma göz arada bir parlar
+        rect(b, x - 1, bot - 3, 20, 3, '#5a5660')
+        rect(b, x - 1, bot - 3, 20, 1, '#8a8490')
+        rect(b, x + 8, bot - 22, 10, 19, '#3e3a42')
+        rect(b, x + 8, bot - 22, 2, 19, '#6a6472')
+        rect(b, x + 8, bot - 22, 10, 1, '#8a8490')
+        for (let k = 0; k < 4; k++) rect(b, x + 11, bot - 18 + k * 3, 5, 1, '#56505a')
+        disc(b, x + 6, bot - 18, 6, '#4e4852')
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * Math.PI * 2
+          rect(b, x + 6 + Math.round(Math.cos(a) * 5), bot - 18 + Math.round(Math.sin(a) * 5), 2, 2, '#6a6472')
+        }
+        rect(b, x + 1, bot - 22, 8, 8, '#46424a')
+        rect(b, x + 1, bot - 22, 8, 1, '#9a94a0')
+        rect(b, x + 1, bot - 22, 1, 8, '#7a7480')
+        rect(b, x + 1, bot - 17, 4, 3, '#1e1a22')
+        rect(b, x + 1, bot - 17, 1, 1, '#f4ead8')
+        rect(b, x + 1, bot - 15, 1, 1, '#f4ead8')
+        const blink = Math.sin(this.t * 0.8) > 0.85
+        rect(b, x + 3, bot - 20, 1, 1, blink ? '#ffffff' : '#e8dcc8')
+        rect(b, x + 1, bot - 7, 6, 4, '#46424a')
+        rect(b, x + 1, bot - 7, 6, 1, '#8a8490')
+        break
+      }
+      case 'duzce': {
+        // Güzeldere Şelalesi: yosunlu kaya basamağından dökülen ak su (aşağı kayan çizgiler), köpüklü havuz, kenarda eğrelti
+        rect(b, x - 2, bot - 4, 22, 4, '#5ea4b4')
+        rect(b, x - 2, bot - 4, 22, 1, '#d6f0f0')
+        rect(b, x, bot - 26, 7, 22, '#7a786a')
+        rect(b, x, bot - 26, 2, 22, '#a4a08a')
+        rect(b, x + 12, bot - 22, 7, 18, '#6a685e')
+        rect(b, x + 12, bot - 22, 2, 18, '#8e8a78')
+        rect(b, x - 1, bot - 28, 9, 3, '#5e9446')
+        rect(b, x + 11, bot - 24, 9, 3, '#4e8a40')
+        rect(b, x + 6, bot - 27, 7, 1, '#4e8a40')
+        for (let y = bot - 26; y < bot - 4; y++) {
+          rect(b, x + 7, y, 5, 1, '#bfe2e6')
+          rect(b, x + 8, y, 2, 1, '#f2fbfb')
+        }
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 1.4 + i / 3) % 1
+          rect(b, x + 8 + (i % 2) * 2, bot - 26 + Math.round(k * 21), 1, 2, 'rgba(130,190,200,0.8)')
+        }
+        for (let k = 0; k < 4; k++) disc(b, x + 6 + k * 2, bot - 4 - (k % 2), 1, 'rgba(250,254,254,0.85)')
+        for (let k = -2; k <= 2; k++) rect(b, x + 18 + k, bot - 7 - Math.abs(k), 1, 3, '#5aa048')
+        break
+      }
+      case 'kirsehir': {
+        // Cacabey Medresesi: mukarnaslı taç kapı, firuze çinili tuğla minare, açık gözlü kubbe; kubbenin üstünde bir yıldız yanıp söner
+        rect(b, x - 1, bot - 3, 20, 3, '#9a8462')
+        rect(b, x - 1, bot - 3, 20, 1, '#c8b08a')
+        disc(b, x + 13, bot - 17, 6, '#c4ae88', true)
+        disc(b, x + 12, bot - 18, 4, '#dcc6a0', true)
+        rect(b, x + 12, bot - 24, 2, 1, '#4a3a3a')
+        rect(b, x + 4, bot - 22, 11, 19, '#e6d0a6')
+        rect(b, x + 4, bot - 22, 2, 19, '#fbeac4')
+        rect(b, x + 13, bot - 22, 2, 19, '#ae9472')
+        rect(b, x + 5, bot - 21, 1, 18, '#3a9aa4')
+        for (let i = 0; i < 9; i++) {
+          const hw = Math.round(3 * Math.sqrt(Math.min(1, i / 4)))
+          rect(b, x + 9 - hw, bot - 19 + i, hw * 2, 1, i % 3 ? '#8a6e56' : '#c8aa84')
+        }
+        rect(b, x + 7, bot - 9, 4, 6, '#3a2a28')
+        rect(b, x, bot - 34, 3, 31, '#b4643e')
+        rect(b, x, bot - 34, 1, 31, '#d4845a')
+        for (const yy of [bot - 30, bot - 22, bot - 14]) rect(b, x, yy, 3, 1, '#3aa0a8')
+        rect(b, x - 1, bot - 26, 5, 1, '#c8b08a')
+        rect(b, x + 1, bot - 36, 1, 2, '#6a7a8a')
+        const tw = 0.5 + 0.5 * Math.sin(this.t * 1.7)
+        const sa = `rgba(255,244,214,${(0.35 + 0.6 * tw).toFixed(2)})`
+        rect(b, x + 12, bot - 32, 1, 3, sa)
+        rect(b, x + 11, bot - 31, 3, 1, sa)
+        break
+      }
+      case 'mus': {
+        // Malazgirt anıtı: basamaklı kaide, yükselen üç taş sütun; tepedeki altın topa ağır ağır ışık vurur; kaidede Muş laleleri
+        rect(b, x - 1, bot - 3, 20, 3, '#c8bca6')
+        rect(b, x - 1, bot - 3, 20, 1, '#f2e8d4')
+        rect(b, x + 2, bot - 5, 14, 2, '#dcd0ba')
+        rect(b, x + 2, bot - 5, 14, 1, '#fff6e2')
+        for (const [dx, h] of [[-4, 22], [0, 32], [4, 22]] as const) {
+          for (let i = 0; i < h; i++) {
+            const w = i > h * 0.6 ? 1 : 2
+            rect(b, x + 9 + dx - (w >> 1), bot - 6 - i, w, 1, dx < 0 ? '#f2e8d2' : dx > 0 ? '#c4b49c' : '#e2d6be')
+          }
+        }
+        const g = 0.5 + 0.5 * Math.sin(this.t * 0.9)
+        disc(b, x + 9, bot - 39, 2, '#e0b040')
+        rect(b, x + 8, bot - 40, 1, 1, `rgba(255,246,200,${(0.4 + 0.6 * g).toFixed(2)})`)
+        for (const dx of [0, 3, 15, 18]) {
+          rect(b, x + dx, bot - 5, 1, 2, '#4a7a34')
+          rect(b, x + dx - 1, bot - 7, 2, 2, '#d8302a')
+        }
+        break
+      }
+      case 'kilis': {
+        // Oylum Höyük kazısı: kat kat açılmış höyük kesiti, ızgara ipleri, kesitten çıkan bir küp; küpün ağzında arada bir pırıltı
+        rect(b, x - 2, bot - 3, 22, 3, '#8a6448')
+        rect(b, x - 2, bot - 3, 22, 1, '#b48a64')
+        const L = ['#c8a07a', '#a87a56', '#d8b48a', '#946a4a', '#c09470']
+        for (let k = 0; k < 5; k++) {
+          const w = 20 - k * 3
+          rect(b, x - 1 + Math.round(k * 1.5), bot - 6 - k * 4, w, 4, L[k])
+          rect(b, x - 1 + Math.round(k * 1.5), bot - 6 - k * 4, w, 1, '#f2dcb4')
+        }
+        rect(b, x + 4, bot - 26, 10, 1, '#c8a44a')
+        for (const dx of [-1, 7, 16]) rect(b, x + dx, bot - 24, 1, 21, 'rgba(240,230,210,0.7)')
+        rect(b, x + 10, bot - 13, 4, 5, '#b8744a')
+        rect(b, x + 10, bot - 13, 1, 5, '#dc9a68')
+        rect(b, x + 11, bot - 14, 2, 1, '#8a4e30')
+        if (Math.sin(this.t * 1.2) > 0.8) {
+          rect(b, x + 11, bot - 17, 1, 3, 'rgba(255,250,220,0.9)')
+          rect(b, x + 10, bot - 16, 3, 1, 'rgba(255,250,220,0.9)')
+        }
+        break
+      }
+      case 'yalova': {
+        // Termal'in Kurşunlu hamamı: krem taş gövde, kurşun kubbede fil gözü pencereleri; kubbeden ağır ağır buhar tüter
+        rect(b, x - 1, bot - 3, 20, 3, '#a89676')
+        rect(b, x - 1, bot - 3, 20, 1, '#d4c4a0')
+        rect(b, x + 1, bot - 15, 16, 12, '#dccaa8')
+        rect(b, x + 1, bot - 15, 2, 12, '#f6e6c4')
+        rect(b, x + 15, bot - 15, 2, 12, '#ae9a7a')
+        rect(b, x + 7, bot - 10, 4, 7, '#4a3a34')
+        disc(b, x + 9, bot - 10, 2, '#4a3a34', true)
+        disc(b, x + 9, bot - 15, 7, '#8e96a2', true)
+        disc(b, x + 7, bot - 16, 4, '#aab2bc', true)
+        for (const dx of [-4, 0, 4]) rect(b, x + 9 + dx, bot - 19 + Math.abs(dx) / 2, 1, 1, '#f4eeda')
+        rect(b, x + 9, bot - 24, 1, 2, '#c8a040')
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.35 + i / 3) % 1
+          disc(b, x + 9 + Math.round(Math.sin(k * 5 + i) * 2 + k * 4), bot - 24 - Math.round(k * 16), 1 + Math.round(k * 3), `rgba(252,250,246,${(0.55 * (1 - k)).toFixed(2)})`)
+        }
+        break
+      }
+      case 'bartin': {
+        // Amasra'nın Kemere Köprüsü: kesme taş tek kemer, korkuluk dişleri; kemerin altında dalgacık parıldar
+        rect(b, x - 2, bot - 4, 22, 4, '#3a7e92')
+        rect(b, x - 2, bot - 4, 22, 1, '#dcf0ec')
+        rect(b, x - 2, bot - 18, 22, 14, '#b4a480')
+        rect(b, x - 2, bot - 18, 22, 2, '#dccea6')
+        rect(b, x - 2, bot - 18, 2, 14, '#d0c29c')
+        for (let dx = -6; dx <= 6; dx++) {
+          const h = Math.round(9 * Math.sqrt(1 - (dx * dx) / 49))
+          rect(b, x + 9 + dx, bot - 4 - h, 1, h, '#2e4a52')
+        }
+        for (let dx = -6; dx <= 6; dx += 3) rect(b, x + 9 + dx, bot - 13 + Math.round((dx * dx) / 12), 2, 1, '#8a7a5a')
+        for (let k = -2; k < 22; k += 4) rect(b, x + k, bot - 20, 2, 2, '#c4b48a')
+        const sh = Math.round(((this.t * 0.8) % 1) * 10)
+        rect(b, x + 4 + sh, bot - 3, 3, 1, 'rgba(240,250,250,0.85)')
+        break
+      }
+      case 'kirikkale': {
+        // fabrika bacası: isli tuğla gövde, kuşaklar, ağır ağır tüten duman; dibinde yavaşça dönen dişli çark
+        rect(b, x - 1, bot - 3, 20, 3, '#6a5a52')
+        rect(b, x - 1, bot - 3, 20, 1, '#9a8a80')
+        for (let i = 0; i < 34; i++) {
+          const w = 6 - Math.floor(i / 14)
+          rect(b, x + 4 + Math.floor(i / 14) / 2, bot - 4 - i, w, 1, i % 6 === 0 ? '#5a3028' : '#9a5a44')
+          rect(b, x + 4 + Math.floor(i / 14) / 2, bot - 4 - i, 1, 1, '#c47a5e')
+        }
+        rect(b, x + 4, bot - 40, 6, 2, '#3a2a2a')
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.3 + i / 3) % 1
+          disc(b, x + 7 + Math.round(k * 8), bot - 42 - Math.round(k * 14), 1 + Math.round(k * 3), `rgba(150,136,144,${(0.6 * (1 - k)).toFixed(2)})`)
+        }
+        const a0 = this.t * 0.8
+        for (let k = 0; k < 8; k++) {
+          const a = a0 + (k / 8) * Math.PI * 2
+          rect(b, x + 15 + Math.round(Math.cos(a) * 4), bot - 8 + Math.round(Math.sin(a) * 4), 1, 1, '#6a6670')
+        }
+        disc(b, x + 15, bot - 8, 3, '#a8a4ae')
+        rect(b, x + 15, bot - 8, 1, 1, '#3a3640')
+        break
+      }
+      case 'sirnak': {
+        // Cizre'nin Kırmızı Medrese'si: kızıl taç kapı, sivri kemerli niş, yanında küçük kubbe; nişte kandil titrer
+        rect(b, x - 1, bot - 3, 20, 3, '#8a6a52')
+        rect(b, x - 1, bot - 3, 20, 1, '#b8946e')
+        rect(b, x + 3, bot - 26, 14, 23, '#b8604a')
+        rect(b, x + 3, bot - 26, 2, 23, '#dc826a')
+        rect(b, x + 15, bot - 26, 2, 23, '#8a4434')
+        rect(b, x + 2, bot - 27, 16, 1, '#7a3a2e')
+        rect(b, x + 7, bot - 17, 6, 14, '#4a2e2a')
+        for (let i = 0; i < 4; i++) rect(b, x + 7 + Math.round(i * 0.8), bot - 17 - i, 6 - Math.round(i * 1.6), 1, '#4a2e2a')
+        for (let y = bot - 24; y < bot - 4; y += 4) rect(b, x + 5, y, 1, 2, '#f2c890')
+        disc(b, x + 1, bot - 13, 4, '#c4a888', true)
+        rect(b, x - 3, bot - 13, 8, 10, '#a8806a')
+        const fl = 0.6 + 0.4 * Math.sin(this.t * 3.1) * Math.sin(this.t * 1.7)
+        rect(b, x + 9, bot - 11, 2, 2, `rgba(255,200,110,${fl.toFixed(2)})`)
+        rect(b, x + 9, bot - 12, 1, 1, '#fff0c0')
+        break
+      }
       case 'elazig': {
         // Harput Ulu Camii'nin eğri minaresi: kalın tuğla gövde sağa yatık, tuğla örgü kuşakları, kısa külah
         rect(b, x, bot - 3, 16, 3, '#8a7462')
@@ -4402,6 +5684,135 @@ export class Renderer {
    * baklava), ahşap pervaz; aralıklı kemerli pencere (dışarıda buhar) ve tavandan sarkan lamba. Büfe masalarında (altı su
    * olmayan tek yönlü tahta) yemek tepsileri, havuz yüzünde buhar. Otelin içinde sokak feneri ve ağaç süsü çizilmez. Arka tampona, saate bağlı (her Hz'de aynı), yalnız görünen sütunlar.
    */
+  /** İstanbul'un Yerebatan Sarnıcı: tepeye dayanan en az 6 sütunluk tavanın altı (dünya başına bir kez) */
+  private cistern: { w: World | null; runs: [number, number, number][] } = { w: null, runs: [] }
+  private cisternOf(w: World) {
+    if (this.cistern.w === w) return this.cistern.runs
+    const runs: [number, number, number][] = []
+    let a = -1
+    let top = 0
+    for (let tx = 0; tx <= w.cols; tx++) {
+      let r = -1
+      if (tx < w.cols && w.isSolid(tx, 0)) {
+        r = 1
+        while (r < w.rows && w.isSolid(tx, r)) r++
+        if (r >= w.rows - 4) r = -1
+      }
+      if (r >= 0 && a < 0) {
+        a = tx
+        top = r
+      } else if ((r < 0 || r !== top) && a >= 0) {
+        if (tx - a >= 6) runs.push([a, tx - 1, top])
+        a = r >= 0 ? tx : -1
+        top = r
+      }
+    }
+    this.cistern = { w, runs }
+    return runs
+  }
+
+  /** sarnıçta sokak süsü (fener, ağaç, tramvay, simge) çizilmez */
+  private inCistern(w: World, tx: number) {
+    return this.cisternOf(w).some(([a, z]) => tx >= a && tx <= z)
+  }
+
+  /**
+   * Yerebatan Sarnıcı'nın içi (arka tampon, gök yerine): loş tuğla tonoz, ardı ardına sütun sıraları ve aralarında kemerler,
+   * sütun diplerinde kızıl ışık (sarnıcın bilinen ışığı), suya dökülen yansıma şeridi; suya basan ilk iki sütunun dibinde
+   * Medusa başları (biri ters, biri yan). Saate bağlı, yalnız görünen sütunlar.
+   */
+  private drawCistern(b: Ctx, w: World, cx: number) {
+    const x0 = Math.floor(cx / T) - 1
+    const x1 = Math.ceil((cx + this.viewW) / T) + 1
+    const t = w.clock
+    for (const [a, z, top] of this.cisternOf(w)) {
+      if (z < x0 || a > x1) continue
+      const y0 = top * T
+      const y1 = w.rows * T
+      const left = a * T
+      const right = (z + 1) * T
+      // tonozun karanlığı: üstte koyu, aşağı doğru sıcak loş
+      rect(b, left, y0, right - left, y1 - y0, '#2a1e26')
+      rect(b, left, y0 + 3 * T, right - left, y1 - y0 - 3 * T, '#33242a')
+      rect(b, left, y0, right - left, 3, '#140e14')
+      // uzak sütun sırası: ince, soluk, sık
+      for (let x = left + 6; x < right - 2; x += 18) {
+        rect(b, x, y0 + 10, 3, y1 - y0, '#3e2c30')
+        rect(b, x - 1, y0 + 8, 5, 2, '#46323a')
+      }
+      // yakın sütun sırası ve kemerler (her 3 karoda bir)
+      const cols: number[] = []
+      for (let tx = a + 1; tx <= z - 1; tx++) if (tx % 3 === 0) cols.push(tx * T + 8)
+      for (let i = 0; i + 1 < cols.length; i++) {
+        const mx = (cols[i] + cols[i + 1]) / 2
+        // kemer: taş bant, altı oyuk
+        rect(b, cols[i], y0 + 2, cols[i + 1] - cols[i], 14, '#5a4240')
+        disc(b, mx, y0 + 18, 20, '#2e2128', true)
+        rect(b, cols[i], y0 + 2, cols[i + 1] - cols[i], 1, '#7a5c52')
+      }
+      for (const x of cols) {
+        if (x < cx - 24 || x > cx + this.viewW + 24) continue
+        // dibi: suyun ya da taşın ilk satırı
+        const tx = Math.floor(x / T)
+        let ty = top
+        while (ty < w.rows && w.tile(tx, ty) === EMPTY) ty++
+        const foot = ty * T
+        // gövde: sol yüz ılık, sağ yüz serin; başlık ve kaide
+        rect(b, x - 4, y0 + 12, 8, foot - y0 - 12, '#6a4e46')
+        rect(b, x - 4, y0 + 12, 2, foot - y0 - 12, '#8a6a5a')
+        rect(b, x + 2, y0 + 12, 2, foot - y0 - 12, '#4a3438')
+        rect(b, x - 6, y0 + 10, 12, 3, '#7a5c52')
+        rect(b, x - 5, y0 + 13, 10, 1, '#4a3438')
+        // kızıl taban ışığı: hafif nabız (saatten)
+        const k = 0.75 + 0.25 * Math.sin(t * 1.3 + x * 0.05)
+        disc(b, x, foot - 6, 14, `rgba(255,110,60,${(0.1 * k).toFixed(3)})`)
+        disc(b, x, foot - 4, 8, `rgba(255,140,80,${(0.16 * k).toFixed(3)})`)
+        rect(b, x - 3, foot - 10, 6, 8, `rgba(255,170,110,${(0.22 * k).toFixed(3)})`)
+      }
+      // Medusa başları: suya basan ilk iki yakın sütunun dibinde
+      const wet = cols.filter((x) => {
+        const tx = Math.floor(x / T)
+        let ty = top
+        while (ty < w.rows && w.tile(tx, ty) === EMPTY) ty++
+        return w.tile(tx, ty) === SWIM
+      })
+      wet.slice(0, 2).forEach((x, i) => {
+        if (x < cx - 30 || x > cx + this.viewW + 30) return
+        const tx = Math.floor(x / T)
+        let ty = top
+        while (ty < w.rows && w.tile(tx, ty) === EMPTY) ty++
+        this.drawMedusa(b, x, ty * T - 7, i === 0 ? Math.PI : Math.PI / 2)
+      })
+    }
+  }
+
+  /** Medusa başı (taş kabartma): yüz, kapalı gözler, yılan saçları; `rot` yönünde döndürülmüş (ters ya da yan) */
+  private drawMedusa(b: Ctx, x: number, y: number, rot: number) {
+    b.save()
+    b.translate(x, y)
+    b.rotate(rot)
+    // yılan saçlar: başın çevresinde kıvrılan kısa halkalar
+    for (let i = 0; i < 9; i++) {
+      const ang = Math.PI + (i / 8) * Math.PI
+      const sx = Math.cos(ang) * 9
+      const sy = Math.sin(ang) * 9
+      disc(b, sx, sy, 2, i % 2 ? '#6a6a56' : '#7a7a62')
+      rect(b, sx + Math.cos(ang) * 2, sy + Math.sin(ang) * 2, 1, 1, '#4a4a3a')
+    }
+    // yüz: soluk mermer, alt yanı gölgede
+    disc(b, 0, 0, 7, '#a89a86')
+    disc(b, 1, 2, 5, '#968874')
+    disc(b, -1, -1, 4, '#bcae98')
+    // kaşlar, gözler (oyma), burun ve ağız
+    rect(b, -5, -3, 3, 1, '#5a4c40')
+    rect(b, 2, -3, 3, 1, '#5a4c40')
+    rect(b, -4, -1, 2, 1, '#3a3028')
+    rect(b, 2, -1, 2, 1, '#3a3028')
+    rect(b, 0, 0, 1, 3, '#7a6c5c')
+    rect(b, -2, 4, 4, 1, '#5a4c40')
+    b.restore()
+  }
+
   private drawInterior(b: Ctx, w: World, cx: number) {
     const { top, buf, runs } = this.roomOf(w)
     const x0 = Math.max(0, Math.floor(cx / T) - 1)
@@ -5067,7 +6478,42 @@ export class Renderer {
           rect(b, pl.x + i + 1, pl.y + 11, 4, 1, '#f2c14e')
         }
       }
-      if (this.city === 'istanbul') {
+      if (this.city === 'istanbul' && pl.w >= 5 * T) {
+        // Şehir Hatları vapuru (5 karo ve üstü): güverte tahtası yürünen yer; altında beyaz tekne, lacivert su hattı,
+        // lomboz sırası, kıç ve baş kavisli; güvertede ince korkuluk ve kıçta bayrak (yürüme yolunu kapatmaz)
+        const x = Math.round(pl.x)
+        const y = Math.round(pl.y)
+        const hw = pl.w
+        // su hattı: platformun altındaki ilk su satırı (yoksa kısa tekne)
+        const ptx = Math.floor((pl.x + hw / 2) / T)
+        let wr = Math.floor((pl.y + 6) / T) + 1
+        while (wr < w.rows && w.tile(ptx, wr) === EMPTY) wr++
+        const wl = Math.min(y + 40, Math.max(y + 18, wr * T + 2))
+        const mid = y + 6 + Math.round((wl - y - 6) * 0.6)
+        rect(b, x - 3, y + 6, hw + 6, mid - y - 6, '#f2ece2')
+        rect(b, x - 3, y + 6, hw + 6, 1, '#ffffff')
+        rect(b, x - 3, mid - 3, hw + 6, 1, 'rgba(120,110,100,0.35)')
+        rect(b, x - 1, mid, hw + 2, wl - mid, '#24324e')
+        rect(b, x - 1, mid, hw + 2, 1, '#c8302a')
+        rect(b, x - 5, y + 6, 2, 5, '#e8e0d2')
+        rect(b, x + hw + 3, y + 6, 2, 5, '#e8e0d2')
+        for (let i = 6; i < hw - 4; i += 8) {
+          disc(b, x + i, y + 11, 1, '#3a5a7a')
+          rect(b, x + i, y + 10, 1, 1, '#cfe8f4')
+        }
+        // korkuluk: ince dikmeler ve üst tırabzan
+        for (let i = 1; i < hw; i += 6) rect(b, x + i, y - 5, 1, 5, 'rgba(244,236,222,0.75)')
+        rect(b, x, y - 6, hw, 1, 'rgba(244,236,222,0.85)')
+        // kıçta bayrak direği
+        rect(b, x + 1, y - 16, 1, 11, '#d8d8d8')
+        const fl = Math.round(Math.sin(this.t * 4) * 1)
+        rect(b, x + 2, y - 16 + fl, 7, 5, '#e30a17')
+        rect(b, x + 4, y - 15 + fl, 2, 2, '#ffffff')
+        // su hattında köpük
+        const fo = Math.floor(this.t * 6) % 3
+        rect(b, x - 6 + fo, wl - 2, 4, 1, 'rgba(230,250,255,0.75)')
+        rect(b, x + hw + 2 - fo, wl - 2, 4, 1, 'rgba(230,250,255,0.75)')
+      } else if (this.city === 'istanbul') {
         // iskele dubaları
         rect(b, pl.x + 2, pl.y + 6, 6, 3, '#e8794a')
         rect(b, pl.x + pl.w - 8, pl.y + 6, 6, 3, '#e8794a')
@@ -5128,37 +6574,9 @@ export class Renderer {
         rect(b, px - Math.sign(pr.vx) * (hw + 4), py, 3, 1, 'rgba(255,255,255,0.45)')
         continue
       }
-      if (pr.w > 6) {
-        // boss’un savurduğu: şehrin vurgu renginde top, arkasında iz
-        const px = Math.round(pr.x + pr.w / 2)
-        const py = Math.round(pr.y + pr.h / 2)
-        if (pr.land !== undefined && pr.floor !== undefined) {
-          // düşeceği yerde yerde büyüyen gölge: mermi yaklaştıkça koyulaşır ve genişler (nereye düşeceği okunur)
-          // gölge oyuncudan geniştir (ayağın altında kaybolmaz), iki ucunda şehrin vurgu renginde işaret
-          const k = Math.max(0, Math.min(1, 1 - Math.abs(pr.land - px) / 260))
-          const lx = Math.round(pr.land)
-          const hw = 8 + Math.round(k * 3)
-          b.globalAlpha = 0.3 + 0.35 * k
-          rect(b, lx - hw, pr.floor - 1, hw * 2, 1, '#1a1024')
-          rect(b, lx - hw + 2, pr.floor - 2, hw * 2 - 4, 1, '#1a1024')
-          b.globalAlpha = 0.75 + 0.25 * k
-          rect(b, lx - hw - 1, pr.floor - 3, 2, 3, '#1a1024')
-          rect(b, lx + hw - 1, pr.floor - 3, 2, 3, '#1a1024')
-          rect(b, lx - hw - 1, pr.floor - 3, 1, 2, s.accent)
-          rect(b, lx + hw, pr.floor - 3, 1, 2, s.accent)
-          b.globalAlpha = 1
-        }
-        disc(b, px - Math.sign(pr.vx) * 3, py - (pr.vy ? Math.sign(pr.vy) * 2 : 0), 2, 'rgba(255,255,255,0.3)')
-        disc(b, px, py, 4, '#120f1a')
-        // Kömür Devi kömür savurur: kara topak, kor gibi kenar; Kervan Devesi tuz kesesi (krem, kırmızı bağ); Ters Lale gözyaşı (açık mavi damla)
-        const shot = this.bossCity === 'zonguldak' ? '#2a2630' : this.bossCity === 'aksaray' ? '#efe4cc' : this.bossCity === 'hakkari' ? '#9fd8f2' : s.accent
-        disc(b, px, py, 3, shot)
-        if (this.bossCity === 'zonguldak') rect(b, px - 1, py + 1, 3, 1, '#f2a12e')
-        if (this.bossCity === 'aksaray') rect(b, px - 2, py - 3, 4, 1, '#b8302e')
-        if (this.bossCity === 'hakkari') rect(b, px - 1, py - 5, 2, 2, shot)
-        rect(b, px - 2, py - 2, 2, 1, 'rgba(255,255,255,0.7)')
-        continue
-      }
+      // boss’un mermileri (atış, yağmur, dalga) ekran çözünürlüğünde çizilir (5 Aralık 2026): drawBossHD → bossFx.ts
+      // drawBossShots. Şehre özgü mermi rengi bossFx.ts SHOT tablosunda
+      if (pr.w > 6) continue
       // ok: koyu mürekkep hat, açık gövde, kırmızı uç ve arkasında kısa iz; açık gökte (Muğla, Denizli) de seçilsin
       const x = Math.round(pr.x)
       const y = Math.round(pr.y)
@@ -6203,7 +7621,8 @@ export class Renderer {
       if (w.isSolid(idx % w.cols, Math.floor(idx / w.cols) - 1)) continue
       const left = w.belts.get(idx - 1) !== dir
       const right = w.belts.get(idx + 1) !== dir
-      drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed)
+      // Mardin'de bant Kasımiye'nin akan su kanalı (selsebil) olarak çizilir; kural aynı
+      drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed, this.city === 'mardin')
     }
   }
 
@@ -6336,7 +7755,14 @@ export class Renderer {
 
   /** Boss ve canları: zeminin üstünde, oyuncunun arkasında. Uyanınca adı kısa süre başının üstünde yazar. */
   private say(kind: 'wake' | 'tired' | 'ouch', hold: number) {
-    this.bossSay = { text: BOSS_LINES[this.bossCity][kind][this.lang === 'en' ? 1 : 0], at: this.t, hold }
+    const en = this.lang === 'en'
+    // boss hafızası: uyanışta ve dövüşün ilk yorgunluğunda kayda göre genel kalıp (ilk karşılaşmada şehrin kendi lafı)
+    if (kind === 'wake') this.bossTiredSaid = false
+    const ask = kind === 'wake' || (kind === 'tired' && !this.bossTiredSaid)
+    if (kind === 'tired') this.bossTiredSaid = true
+    const def = BOSSES[this.bossCity]
+    const memo = ask ? memoryLine(kind as 'wake' | 'tired', this.bossMemo, en ? def.nameEn : def.name, en) : null
+    this.bossSay = { text: memo ?? BOSS_LINES[this.bossCity][kind][en ? 1 : 0], at: this.t, hold }
   }
 
   /** Konuşma balonu: beyaz kâğıt, mürekkep hat, alt ucunda kuyruk; (x, y) kuyruğun ucu. */
@@ -6409,9 +7835,12 @@ export class Renderer {
   }
 
   private drawBossHD(w: World, cx: number, cy: number) {
+    // işaretin okunur hedefleri boss'un arkasında, yerde (bossFx.ts)
+    for (const b of [w.boss, w.boss2]) if (b) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.t)
     this.drawOneBoss(w.boss, this.bossCity, cx, cy, true)
     // Co-op Boss Kapışması: ikinci boss kendi şehrinin çizimiyle (konuşma balonu birincinin)
     if (w.boss2) this.drawOneBoss(w.boss2, this.bossCity2, cx, cy, false)
+    if (w.projectiles.length) drawBossShots(this.ctx, w.projectiles, cx, cy, this.scale, this.t, this.bossCity, CITY[this.city].accent, CITY[this.city].weather === 'snow')
   }
 
   private drawOneBoss(b: Boss | null, city: CityKey, cx: number, cy: number, main: boolean) {
@@ -6463,6 +7892,15 @@ export class Renderer {
       c.strokeText(label, x, top - sc * 9)
       c.fillStyle = '#ffd36a'
       c.fillText(label, x, top - sc * 9)
+      // boss hafızası: adın üstünde küçük etiket (İlk Karşılaşma, 3. Deneme, Rövanş · 2 Galibiyet)
+      const badge = main ? memoBadge(this.bossMemo, this.lang === 'en') : null
+      if (badge) {
+        c.font = `700 ${Math.round(sc * 4.4)}px ${this.popFont()}`
+        c.lineWidth = Math.max(2, sc * 1)
+        c.strokeText(badge, x, top - sc * 16)
+        c.fillStyle = '#f4ead8'
+        c.fillText(badge, x, top - sc * 16)
+      }
       c.globalAlpha = 1
     }
     // yorgun: basılacak an. Zıplayan ok ve tek söz; kural her boss'ta aynı okunur.
@@ -6517,7 +7955,8 @@ export class Renderer {
     if (s && this.t - s.at < s.hold && !b.hidden) {
       const age = this.t - s.at
       const k = Math.min(1, age / 0.12) * Math.min(1, (s.hold - age) / 0.15)
-      const up = b.state === 'tired' ? sc * 32 : this.t - this.bossWoke < 3 ? sc * 15 : sc * 6
+      // uyanışta adın (ve hafıza etiketinin) üstünde durur
+      const up = b.state === 'tired' ? sc * 32 : this.t - this.bossWoke < 3 ? (this.bossMemo ? sc * 21 : sc * 15) : sc * 6
       this.bubble(s.text, x + b.w * sc * 0.25, top - up, k)
     }
   }
@@ -6748,7 +8187,7 @@ export class Renderer {
     if (h.snap) {
       const g = h.snap
       if (!g.img) {
-        g.img = document.createElement('canvas')
+        g.img = this.ghostPool.pop() ?? document.createElement('canvas')
         g.oy = this.paintHero(h, g.img)
       }
       const W = g.img.width
@@ -7002,7 +8441,7 @@ export class Renderer {
       a = {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, px: p.x, rec: 0, recPose: POSES.dash, recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
-        wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9,
+        wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0,
       }
       this.anims.set(p, a)
     }
@@ -7129,12 +8568,26 @@ export class Renderer {
         // uçuş tüyüyle de: yükselirken kanat çırpışı hızlanır, süzülürken yavaşlar
         // Süzülüş kuralında da: güç harcanırken aynı kanat pozu (yükselirken hızlı, süzülürken yavaş çırpış)
         if (p.lift || p.fly > 0 || p.gliding) {
+          // Kanat çırpışı: iki kol birlikte iner kalkar, ön kollar üst kolu geriden izler (kanat ucu gecikir); güç
+          // harcanırken (tüy, Süzülüş) hızlı ve geniş, termalde yavaş ve dar. Aşağı vuruşta gövde hafifçe kalkar. Evre
+          // kendi saatinde ilerler: hız değişince kol sıçramaz. İleri uçarken gövde yöne yatar, bacaklar geride akar.
           lerpPoseInto(pose, pose, POSES.soar, 0.85)
-          const flap = Math.sin(this.t * ((p.fly > 0 || p.gliding) && p.vy < 0 ? 7 : 3.2)) * 8
-          pose.arms[0][0] -= flap
-          pose.arms[0][1] -= flap * 1.3
-          pose.arms[1][0] += flap
-          pose.arms[1][1] += flap * 1.3
+          const powered = (p.fly > 0 || p.gliding) && p.vy < 0
+          const amp = powered ? 24 : 11
+          a.wingPh = (a.wingPh + dt * (powered ? 7.5 : 3.4)) % (Math.PI * 2)
+          const up = Math.sin(a.wingPh)
+          const tip = Math.sin(a.wingPh - 0.9)
+          pose.arms[0][0] -= up * amp
+          pose.arms[0][1] -= tip * amp * 1.5
+          pose.arms[1][0] += up * amp
+          pose.arms[1][1] += tip * amp * 1.5
+          pose.bob = (pose.bob ?? 0) + Math.cos(a.wingPh) * 1.4 * (amp / 24)
+          const glide = Math.min(1, Math.abs(p.vx) / PHYS.run)
+          pose.tilt = (pose.tilt ?? 0) + 0.16 * glide
+          pose.legs[0][0] -= 20 * glide
+          pose.legs[0][1] += 16 * glide
+          pose.legs[1][0] -= 8 * glide
+          pose.legs[1][1] += 24 * glide
           flowT = 1
         }
         // ileri giderken gövde gidiş yönüne yatar, geri giderken dikleşir
@@ -7142,6 +8595,13 @@ export class Renderer {
         pose.tilt = (pose.tilt ?? 0) + 0.07 * fwd
         // kalkış: arka bacak iter, kollar yukarı savrulur; ilk anlar sonra yükseliş pozuna akar
         if (a.jumped && a.airT < AIR_LAUNCH) lerpPoseInto(pose, pose, POSES.launch, 1 - smooth01(a.airT / AIR_LAUNCH))
+        // kanat zıplaması: kollar bir an yukarı kalkar, sonra kanat gibi aşağı vurur (dizler toplanır), ardından havaya akar
+        const ft = this.t - this.flapAt
+        if (self && ft >= 0 && ft < FLAP_T) {
+          const up = ft < 0.06 ? smooth01(ft / 0.06) : 1 - smooth01((ft - 0.06) / 0.12)
+          lerpPoseInto(a.tmp, POSES.beat, POSES.fall, up)
+          lerpPoseInto(pose, pose, a.tmp, 1 - smooth01((ft - 0.18) / (FLAP_T - 0.18)))
+        }
         // duvardan sekme: itiş pozu kısa tutulur, sonra havaya akar; ardışık sekmelerde kollar sırayla atılır
         if (a.wjT < 0.32) lerpPoseInto(pose, pose, a.wjN % 2 ? POSES.kick2 : POSES.kick, 1 - smooth01((a.wjT - 0.09) / 0.23))
         // yere yaklaşırken (düşüşte) bacaklar inişe uzanır, kollar öne açılır
@@ -7278,6 +8738,7 @@ export class Renderer {
     // dash izi: yol boyunca aralıklı birkaç soluk kopya. Kare başına değil mesafeye göre bırakılır:
     // 60 Hz'de de 120 Hz'de de aynı iz, üst üste yığılmaz ve çizim yükü sabit kalır
     for (const g of this.ghosts) g.life -= dt
+    for (const g of this.ghosts) if (g.life <= 0 && g.img && this.ghostPool.length < GHOST_MAX + 1) this.ghostPool.push(g.img)
     this.ghosts = this.ghosts.filter((g) => g.life > 0)
     // sert iniş için düşüş hızı izlenir (bekleme süresi heroAnim'de: duruşun canlı hareketleri onunla başlar)
     if (!p.grounded) this.airVy = Math.max(this.airVy, p.vy)
@@ -7287,7 +8748,10 @@ export class Renderer {
       const last = this.ghosts[this.ghosts.length - 1]
       if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= GHOST_GAP) {
         this.ghosts.push({ x: p.x, y: p.y, life: GHOST_LIFE, flip: m.flip, pose: copyPose(newPose(), m.pose), rot: m.rot, img: null, oy: 0 })
-        if (this.ghosts.length > GHOST_MAX) this.ghosts.shift()
+        if (this.ghosts.length > GHOST_MAX) {
+          const old = this.ghosts.shift()!.img
+          if (old && this.ghostPool.length < GHOST_MAX + 1) this.ghostPool.push(old)
+        }
       }
     }
     for (const g of this.ghosts) {
@@ -7377,6 +8841,8 @@ export class Renderer {
   }
 
   private dustTimer = 0
+  /** son kanat zıplamasının anı (oyuncunun kanat çırpma pozu) */
+  private flapAt = -9
   private petTimer = 0
   private drawParticles(b: Ctx, dt: number) {
     for (const pt of this.particles) {
@@ -7839,6 +9305,8 @@ interface HeroDraw {
 /** oyuncu başına çizim durumu (render.ts heroAnim): gecikmeler, sarkaç, dash toparlanması, iniş sertliği */
 interface HeroAnim {
   flow: number
+  /** kanat çırpışının evresi (radyan; yalnız uçarken ilerler) */
+  wingPh: number
   lift: number
   hair: number
   /** teleferikte sarkaç açısı (dünya, saat yönü +) ve açısal hızı */
@@ -7985,7 +9453,27 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   tunceli: 'BURDUR',
   burdur: 'AKSARAY',
   aksaray: 'HAKKARİ',
-  hakkari: null,
+  hakkari: 'SAKARYA',
+  sakarya: 'UŞAK',
+  usak: 'NİĞDE',
+  nigde: 'SİİRT',
+  siirt: 'KIRKLARELİ',
+  kirklareli: 'YOZGAT',
+  yozgat: 'KARAMAN',
+  karaman: 'BATMAN',
+  batman: 'BİLECİK',
+  bilecik: 'ÇANKIRI',
+  cankiri: 'IĞDIR',
+  igdir: 'OSMANİYE',
+  osmaniye: 'DÜZCE',
+  duzce: 'KIRŞEHİR',
+  kirsehir: 'MUŞ',
+  mus: 'KİLİS',
+  kilis: 'YALOVA',
+  yalova: 'BARTIN',
+  bartin: 'KIRIKKALE',
+  kirikkale: 'ŞIRNAK',
+  sirnak: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */

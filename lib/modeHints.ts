@@ -1,9 +1,43 @@
 /**
- * Modlar ekranının saf mantığı (DOM'suz, testli): mod kataloğu, arama ve süzgeç, "Sana Önerilen", sayı tuşları,
- * oklarla gezinti. Metinler Türkçe anahtardır; arayüz `t()` ile çevirir.
+ * Modlar ekranının saf mantığı (DOM'suz, testli): mod kataloğu, ızgaranın on kutucuğu ve içlerindeki çeşitler, arama,
+ * "Sana Önerilen", sayı tuşları, oklarla gezinti. Metinler Türkçe anahtardır; arayüz `t()` ile çevirir.
+ *
+ * 5 Aralık 2026 sadeleşmesi: birbirinin çeşidi olan modlar tek kutucukta toplandı (`TILES`); kutucuk ya doğrudan modu açar
+ * (tek çeşit) ya da ekranın içinde çeşit sayfasını (`variants`). Maraton kaldırıldı (rastgele üç şehir, sıralamasız:
+ * Gezgin Turu'nun tohumlu, paylaşılır kesit dizisi ve Speedrun Tam Tur aynı işi görüyor; `save.maraton` rekoru ve başarımı korunur).
  */
 
-export type ModeId = 'daily' | 'trio' | 'tournament' | 'rules' | 'challenges' | 'mirror' | 'tour' | 'rush' | 'tower' | 'marathon' | 'chase' | 'rage' | 'chain' | 'rooms' | 'cark' | 'event' | 'kumsaati' | 'duel' | 'coop' | 'gezgin' | 'calm' | 'story' | 'quiz' | 'editor' | 'community'
+/** Açılabilen her mod ve çeşit (Bugün kartları dahil) */
+export type ModeId =
+  | 'daily'
+  | 'trio'
+  | 'tournament'
+  | 'event'
+  | 'rules'
+  | 'cark'
+  | 'rage'
+  | 'chase'
+  | 'rageCourses'
+  | 'challenges'
+  | 'rooms'
+  | 'chain'
+  | 'kumsaati'
+  | 'rush'
+  | 'rushKabus'
+  | 'rushCifte'
+  | 'tower'
+  | 'kupa'
+  | 'tour'
+  | 'aynaTour'
+  | 'mirror'
+  | 'duel'
+  | 'coop'
+  | 'story'
+  | 'calm'
+  | 'gezgin'
+  | 'quiz'
+  | 'editor'
+  | 'community'
 
 export interface ModeMeta {
   id: ModeId
@@ -17,230 +51,123 @@ export interface ModeMeta {
   isNew: boolean
   /** aramada ek sözcükler (Türkçe ve İngilizce): kutucukta yazmayan ama oyuncunun aradığı sözler */
   tags: string
-  /** ilk girişte gösterilen nasıl oynanır adımları; boşsa kart yok (sayfa açanlar) */
+  /** ilk girişte gösterilen nasıl oynanır adımları; boşsa kart yok (sayfa açanlar, aynı modun ikinci yolları) */
   howto: string[]
 }
-
-/** Kutucuk sırası (ızgaradaki sıra): ilk dokuzu sayı tuşlarıyla açılır */
-export type TileId = Exclude<ModeId, 'daily' | 'trio' | 'tournament'>
-export const TILE_ORDER: TileId[] = ['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'editor', 'community', 'event', 'kumsaati']
 
 /** Modun görünen adı (Türkçe anahtar; arayüz t() ile çevirir) */
 export const NAME: Record<ModeId, string> = {
   daily: 'Günlük Meydan Okuma',
   trio: 'Günün Üçlüsü',
   tournament: 'Haftalık Turnuva',
-  rules: 'Kurallı Koşu',
-  challenges: 'Mücadeleler',
-  mirror: 'Ayna Yolu',
-  tour: 'Speedrun',
-  rush: 'Boss Rush',
-  tower: 'Boss Kulesi',
-  marathon: 'Maraton',
-  chase: 'Kovalamaca',
-  rage: 'Sinir Bozucu',
-  chain: 'Parkur Zinciri',
-  rooms: 'Kaçış Odaları',
-  cark: 'Çarkıfelek',
   event: 'Haftanın Etkinliği',
+  rules: 'Kurallı Koşu',
+  cark: 'Çarkıfelek',
+  rage: 'Sinir Bozucu',
+  chase: 'Kovalamaca',
+  rageCourses: 'Öfke Parkurları',
+  challenges: 'Mücadeleler',
+  rooms: 'Kaçış Odaları',
+  chain: 'Parkur Zinciri',
   kumsaati: 'Kum Saati',
+  rush: 'Boss Rush',
+  rushKabus: 'Kâbus Rush',
+  rushCifte: 'Çifte Rush',
+  tower: 'Boss Kulesi',
+  kupa: 'Bölge Kupası',
+  tour: 'Tam Tur',
+  aynaTour: 'Ayna Tam Tur',
+  mirror: 'Ayna Yolu',
   duel: 'Düello',
   coop: 'Co-op',
-  gezgin: 'Gezgin Turu',
-  calm: 'Sakin Gezi',
   story: 'Hikâye Gezisi',
+  calm: 'Sakin Gezi',
+  gezgin: 'Gezgin Turu',
   quiz: 'Defter Bilmecesi',
   editor: 'Bölüm Düzenleyici',
   community: 'Topluluk Haritaları',
 }
 
+const m = (id: ModeId, heat: 1 | 2 | 3, ranked: boolean, tags: string, howto: string[] = [], o: { players?: 1 | 2; isNew?: boolean } = {}): ModeMeta => ({ id, heat, players: o.players ?? 1, ranked, isNew: o.isNew ?? false, tags, howto })
+
 export const MODES: Record<ModeId, ModeMeta> = {
-  daily: { id: 'daily', heat: 2, players: 1, ranked: true, isNew: false, tags: 'günlük bugün meydan okuma daily', howto: [] },
-  trio: { id: 'trio', heat: 2, players: 1, ranked: true, isNew: true, tags: 'üçlü günün trio günlük', howto: [] },
-  tournament: { id: 'tournament', heat: 3, players: 1, ranked: true, isNew: false, tags: 'haftalık turnuva weekly', howto: [] },
-  rules: {
-    id: 'rules',
-    heat: 2,
-    players: 1,
-    ranked: true,
-    isNew: false,
-    tags: 'kural tek can dash’siz zamana karşı güç kanatlı hızlı koşu süzülüş uçma rules power',
-    howto: ['Bitirdiğin bir şehri seç.', 'Bir kural seç: Tek Can, Zamana Karşı ya da Kanatlı, Süzülüş gibi bir güç…', 'Bitir; rekorun şehir ve kural başına yazılır.'],
-  },
-  challenges: {
-    id: 'challenges',
-    heat: 3,
-    players: 1,
-    ranked: false,
-    isNew: true,
-    tags: 'parkur kısa madalya challenge usta efsane kabus kâbus evren gölge dünya bant kanat ışınlanma uçuş realm nightmare',
-    howto: ['Zor şehirlerden kesilmiş kısa parkurlar.', 'Süreni madalya sürelerine göre geç.', 'Her parkurun en iyisi cihazında kalır.'],
-  },
-  mirror: {
-    id: 'mirror',
-    heat: 2,
-    players: 1,
-    ranked: false,
-    isNew: false,
-    tags: 'ayna ters sağdan sola mirror',
-    howto: ['Şehir sağdan sola döner; rüzgâr da ters eser.', 'Hatıra yok; yalnız yol ve süre.', 'Ayna rekorun cihazında kalır.'],
-  },
-  tour: {
-    id: 'tour',
-    heat: 3,
-    players: 1,
-    ranked: true,
-    isNew: false,
-    tags: 'speedrun tam tur yüzde otuz şehir',
-    howto: ['İlk defterin otuz şehri arka arkaya koşulur.', 'Tek süre tutulur; ara süreler gösterilir.', 'Yüzde ve aynalı tur da buradan açılır.'],
-  },
-  rush: {
-    id: 'rush',
-    heat: 3,
-    players: 1,
-    ranked: true,
-    isNew: false,
-    tags: 'boss rush kabus çifte dövüş',
-    howto: ['Yendiğin boss’larla arka arkaya dövüşürsün.', 'Her boss’ta işareti bekle, yorulunca üstüne bas.', 'Kâbus ve Çifte daha sert çeşitlerdir.'],
-  },
-  event: {
-    id: 'event',
-    heat: 3,
-    players: 1,
-    ranked: true,
-    isNew: true,
-    tags: 'haftanın etkinliği haftalık etkinlik sinir bozucu kural üç şehir sezon event weekly',
-    howto: ['Her hafta bir Sinir Bozucu kuralı ve üç şehir gelir.', 'Kilitli şehir de koşulur; her şehrin en iyisi sayılır.', 'Üçünü bitirince toplam skorunla haftalık sıralamaya girersin.'],
-  },
-  kumsaati: {
-    id: 'kumsaati',
-    heat: 3,
-    players: 1,
-    ranked: true,
-    isNew: true,
-    tags: 'kum saati zaman banka süre kesit haftalık sıralama hourglass sand time bank weekly sections',
-    howto: ['Haftanın kesitleri arka arkaya gelir; kum saati oynarken akar.', 'Her biten kesit kum saatine süre ekler; tur başa döner, eklenen süre azalır.', 'Kum bitince koşu biter: çok kesit bitiren haftanın sıralamasında önde.'],
-  },
-  tower: {
-    id: 'tower',
-    heat: 3,
-    players: 1,
-    ranked: false,
-    isNew: true,
-    tags: 'boss kule kat tırmanış hak can sonsuz tower climb floor lives endless',
-    howto: ['Yendiğin boss’larla kat kat tırmanırsın; o hafta herkes aynı kuleyi çıkar.', 'Her kat bir öncekinden hızlı, üç katta bir daha sert.', 'Üç hakkın var: düştükçe biri gider. Rekor çıktığın kat.'],
-  },
-  marathon: {
-    id: 'marathon',
-    heat: 2,
-    players: 1,
-    ranked: false,
-    isNew: false,
-    tags: 'maraton rastgele üç şehir marathon',
-    howto: ['Her koşuda rastgele üç şehir gelir.', 'Aralarda soluk yok: süre durmaz.', 'Rekor cihazında kalır.'],
-  },
-  chase: {
-    id: 'chase',
-    heat: 2,
-    players: 1,
-    ranked: true,
-    isNew: false,
-    tags: 'kovalamaca kangal köpek chase',
-    howto: ['Bir Kangal izini sürer ve gittikçe hızlanır.', 'Durma; bulmaca ve beklemede köpek de oturur.', 'Yakalanmadan şehri bitir.'],
-  },
-  rage: {
-    id: 'rage',
-    heat: 3,
-    players: 1,
-    ranked: true,
-    isNew: true,
-    tags: 'sinir bozucu öfke parkur kaygan karanlık ters tuş rage cehennem',
-    howto: ['Her kural dünyayı bir yerinden bozar: kaygan, karanlık, ters tuşlar…', 'Kolaydan zora sıralıdır; sevdiğini seç.', 'Parkurlar: elle çizilmiş uzun ve çok zor yollar.'],
-  },
-  chain: {
-    id: 'chain',
-    heat: 3,
-    players: 1,
-    ranked: false,
-    isNew: true,
-    tags: 'parkur zinciri usta efsane kabus kâbus can arka arkaya mücadele chain gauntlet master legend nightmare lives',
-    howto: ['Bir kademe seç: Usta, Efsane ya da Kâbus; o kademenin açık parkurları sırayla gelir.', 'Zincir boyunca beş canın var: her düşüş bir can, bayraktan sürersin.', 'Hepsini bitir; toplam süren ve kalan canın kademenin rekoru olur.'],
-  },
-  rooms: {
-    id: 'rooms',
-    heat: 3,
-    players: 1,
-    ranked: true,
-    isNew: true,
-    tags: 'kaçış odaları oda bulmaca anahtar sandık hazine ışınlanma kapı portal uçuş tüy kafa escape room puzzle key chest teleport flight',
-    howto: ['Her oda kapalı bir bulmaca: anahtarı bul, sandığı aç, gizli köprü belirsin.', 'Işınlanma kapıları eşine çıkar; hangisinin nereye gittiğini çöz. Tüy kısa bir uçuş verir.', 'Önce düşün, sonra koş: çıkışa en hızlı varan sıralamada.'],
-  },
-  cark: {
-    id: 'cark',
-    heat: 2,
-    players: 1,
-    ranked: false,
-    isNew: true,
-    tags: 'çark felek şans rastgele kural para parça ödül wheel fortune spin random',
-    howto: ['Çarkı çevir: bitirdiğin bir şehir ve o şehre uyan bir kural çıkar.', 'Koşuyu bitir; günün ilk üç çevirmesi kuralın zorluğuna göre Mağaza parçası verir.', 'Bitirmeden yeniden çevirirsen serin sıfırlanır.'],
-  },
-  duel: {
-    id: 'duel',
-    heat: 1,
-    players: 2,
-    ranked: false,
-    isNew: false,
-    tags: 'düello yarış iki kişi duel versus',
-    howto: ['İki oyuncu aynı yolda yarışır.', 'Yan yana ya da sırayla; 1, 3 ya da 5 tur.', 'Şartları sen koyarsın: düşüş cezası, avantaj.'],
-  },
-  coop: {
-    id: 'coop',
-    heat: 1,
-    players: 2,
-    ranked: false,
-    isNew: false,
-    tags: 'co-op birlikte iki kişi arkadaş ortak',
-    howto: ['İki yolcu aynı ekranda birlikte ilerler.', 'Biri düşerse ikisi de son bayraktan doğar.', 'Birbirinin omzuna zıplayarak yüksek yere çıkın.'],
-  },
-  gezgin: {
-    id: 'gezgin',
-    heat: 2,
-    players: 1,
-    ranked: false,
-    isNew: true,
-    tags: 'gezgin turu tohum rastgele kesit seed random',
-    howto: ['Bir tohum yaz ya da rastgele seç: herkes için aynı kesitler çıkar.', 'Kesitleri istediğin sırayla koş.', 'Hepsi bitince toplam süren tohumun rekoru olur; tohumu arkadaşına söyle.'],
-  },
-  calm: {
-    id: 'calm',
-    heat: 1,
-    players: 1,
-    ranked: false,
-    isNew: true,
-    tags: 'sakin gezi keşif rahat fotoğraf ölümsüz calm explore relax',
-    howto: ['Bir şehir seç ve acele etmeden gez.', 'Düşüş sayılmaz, skor ve rekor yazılmaz.', 'Molada Fotoğraf Kipi ile kartpostal çek.'],
-  },
-  story: {
-    id: 'story',
-    heat: 1,
-    players: 1,
-    ranked: false,
-    isNew: true,
-    tags: 'hikaye hikâye gezi tanış konuş diyalog karakter sohbet şehir insanı story talk dialogue meet characters',
-    howto: ['Bir şehir seç; süre yok, düşüşün sayılmaz.', 'Bir şehir insanına yaklaşınca E ya da Enter’a bas (dokunmatikte “Konuş”), cevabını seç.', 'Üç soruyla üç yıldız topla; yıldızlar Defter → Tanıştıklarım’da durur.'],
-  },
-  quiz: {
-    id: 'quiz',
-    heat: 1,
-    players: 1,
-    ranked: false,
-    isNew: true,
-    tags: 'bilmece bilgi yarışma soru test defter şehir quiz trivia',
-    howto: ['Bitirdiğin şehirlerden on soru: hatıra, boss, takma ad, defter sayfası.', 'Dört şehirden doğrusunu seç; hızlı yanıt bonus puan getirir.', 'İlk tam puan Mağaza parçası kazandırır.'],
-  },
-  editor: { id: 'editor', heat: 1, players: 1, ranked: false, isNew: false, tags: 'düzenleyici harita yap çiz editor', howto: [] },
-  community: { id: 'community', heat: 1, players: 1, ranked: false, isNew: false, tags: 'topluluk harita galeri community', howto: [] },
+  daily: m('daily', 2, true, 'günlük bugün meydan okuma daily'),
+  trio: m('trio', 2, true, 'üçlü günün trio günlük'),
+  tournament: m('tournament', 3, true, 'haftalık turnuva weekly'),
+  event: m('event', 3, true, 'haftanın etkinliği haftalık etkinlik sinir bozucu kural üç şehir sezon event weekly', ['Her hafta bir Sinir Bozucu kuralı ve üç şehir gelir.', 'Kilitli şehir de koşulur; her şehrin en iyisi sayılır.', 'Üçünü bitirince toplam skorunla haftalık sıralamaya girersin.']),
+  rules: m('rules', 2, true, 'kural tek can dash’siz zamana karşı güç kanatlı hızlı koşu süzülüş uçma rules power', ['Bitirdiğin bir şehri seç.', 'Bir kural seç: Tek Can, Zamana Karşı ya da Kanatlı, Süzülüş gibi bir güç…', 'Bitir; rekorun şehir ve kural başına yazılır.']),
+  cark: m('cark', 2, false, 'çark felek şans rastgele kural para parça ödül wheel fortune spin random', ['Çarkı çevir: bitirdiğin bir şehir ve o şehre uyan bir kural çıkar.', 'Koşuyu bitir; günün ilk üç çevirmesi kuralın zorluğuna göre Mağaza parçası verir.', 'Bitirmeden yeniden çevirirsen serin sıfırlanır.']),
+  rage: m('rage', 3, true, 'sinir bozucu öfke kaygan karanlık ters tuş rage cehennem', ['Her kural dünyayı bir yerinden bozar: kaygan, karanlık, ters tuşlar…', 'Kolaydan zora sıralıdır; sevdiğini seç.', 'Bitirdiğin her şehirde her kuralın kendi rekoru var.']),
+  chase: m('chase', 2, true, 'kovalamaca kangal köpek chase dog', ['Bir Kangal izini sürer ve gittikçe hızlanır.', 'Durma; bulmaca ve beklemede köpek de oturur.', 'Yakalanmadan şehri bitir.']),
+  rageCourses: m('rageCourses', 3, false, 'öfke parkurları parkur elle çizilmiş uzun zor rage courses'),
+  challenges: m('challenges', 3, false, 'parkur kesit kısa madalya challenge usta efsane kabus kâbus evren gölge dünya bant kanat ışınlanma uçuş realm nightmare', ['Zor şehirlerden kesilmiş kısa parkurlar.', 'Süreni madalya sürelerine göre geç.', 'Her parkurun en iyisi cihazında kalır.']),
+  rooms: m('rooms', 3, true, 'kaçış odaları oda bulmaca anahtar sandık hazine ışınlanma kapı portal uçuş tüy kafa escape room puzzle key chest teleport flight', ['Her oda kapalı bir bulmaca: anahtarı bul, sandığı aç, gizli köprü belirsin.', 'Işınlanma kapıları eşine çıkar; hangisinin nereye gittiğini çöz. Tüy kısa bir uçuş verir.', 'Önce düşün, sonra koş: çıkışa en hızlı varan sıralamada.']),
+  chain: m('chain', 3, false, 'parkur zinciri usta efsane kabus kâbus can arka arkaya mücadele chain gauntlet master legend nightmare lives', ['Bir kademe seç: Usta, Efsane ya da Kâbus; o kademenin açık parkurları sırayla gelir.', 'Zincir boyunca beş canın var: her düşüş bir can, bayraktan sürersin.', 'Hepsini bitir; toplam süren ve kalan canın kademenin rekoru olur.']),
+  kumsaati: m('kumsaati', 3, true, 'kum saati zaman banka süre kesit haftalık sıralama hourglass sand time bank weekly sections', ['Haftanın kesitleri arka arkaya gelir; kum saati oynarken akar.', 'Her biten kesit kum saatine süre ekler; tur başa döner, eklenen süre azalır.', 'Kum bitince koşu biter: çok kesit bitiren haftanın sıralamasında önde.']),
+  rush: m('rush', 3, true, 'boss rush dövüş arena', ['Yendiğin boss’larla arka arkaya dövüşürsün.', 'Her boss’ta işareti bekle, yorulunca üstüne bas.', 'Kâbus, Çifte ve Kule daha sert çeşitlerdir.']),
+  rushKabus: m('rushKabus', 3, true, 'kâbus kabus nightmare hızlı en yüksek kademe'),
+  rushCifte: m('rushCifte', 3, true, 'çifte iki boss double'),
+  tower: m('tower', 3, false, 'boss kule kat tırmanış hak can sonsuz tower climb floor lives endless', ['Yendiğin boss’larla kat kat tırmanırsın; o hafta herkes aynı kuleyi çıkar.', 'Her kat bir öncekinden hızlı, üç katta bir daha sert.', 'Üç hakkın var: düştükçe biri gider. Rekor çıktığın kat.']),
+  kupa: m(
+    'kupa',
+    3,
+    false,
+    'bölge kupası kupa bölge marmara ege akdeniz iç anadolu karadeniz doğu güneydoğu madalya altın region cup trophy medal',
+    ['Bir bölge seç: o bölgede bitirdiğin şehirlerden boss arenaları ve kesitler arka arkaya gelir.', 'Düşüş koşuyu bitirmez ama madalyayı düşürür: düşmeden Altın, en çok üç düşüşle Gümüş.', 'Yedi bölgenin kupasını topla; bölgede şehir bittikçe kupa büyür.'],
+    { isNew: true },
+  ),
+  tour: m('tour', 3, true, 'speedrun tam tur yüzde otuz şehir', ['İlk defterin otuz şehri arka arkaya koşulur.', 'Tek süre tutulur; ara süreler gösterilir.', 'Aynalı tur ve Ayna Yolu da buradan açılır.']),
+  aynaTour: m('aynaTour', 3, true, 'ayna tam tur aynalı speedrun mirror'),
+  mirror: m('mirror', 2, false, 'ayna ters sağdan sola mirror', ['Şehir sağdan sola döner; rüzgâr da ters eser.', 'Hatıra yok; yalnız yol ve süre.', 'Ayna rekorun cihazında kalır.']),
+  duel: m('duel', 1, false, 'düello yarış iki kişi duel versus', ['İki oyuncu aynı yolda yarışır.', 'Yan yana ya da sırayla; 1, 3 ya da 5 tur.', 'Şartları sen koyarsın: düşüş cezası, avantaj.'], { players: 2 }),
+  coop: m('coop', 1, false, 'co-op birlikte iki kişi arkadaş ortak', ['İki yolcu aynı ekranda birlikte ilerler.', 'Biri düşerse ikisi de son bayraktan doğar.', 'Birbirinin omzuna zıplayarak yüksek yere çıkın.'], { players: 2 }),
+  story: m('story', 1, false, 'hikaye hikâye gezi tanış konuş diyalog karakter sohbet şehir insanı story talk dialogue meet characters', ['Bir şehir seç; süre yok, düşüşün sayılmaz.', 'Bir şehir insanına yaklaşınca E ya da Enter’a bas (dokunmatikte “Konuş”), cevabını seç.', 'Üç soruyla üç yıldız topla; yıldızlar Defter → Tanıştıklarım’da durur.']),
+  calm: m('calm', 1, false, 'sakin gezi keşif rahat fotoğraf ölümsüz calm explore relax', ['Bir şehir seç ve acele etmeden gez.', 'Düşüş sayılmaz, skor ve rekor yazılmaz.', 'Molada Fotoğraf Kipi ile kartpostal çek.']),
+  gezgin: m('gezgin', 2, false, 'gezgin turu tohum rastgele kesit seed random maraton marathon', ['Bir tohum yaz ya da rastgele seç: herkes için aynı kesitler çıkar.', 'Kesitleri istediğin sırayla koş.', 'Hepsi bitince toplam süren tohumun rekoru olur; tohumu arkadaşına söyle.']),
+  quiz: m('quiz', 1, false, 'bilmece bilgi yarışma soru test defter şehir quiz trivia', ['Bitirdiğin şehirlerden on soru: hatıra, boss, takma ad, defter sayfası.', 'Dört şehirden doğrusunu seç; hızlı yanıt bonus puan getirir.', 'İlk tam puan Mağaza parçası kazandırır.']),
+  editor: m('editor', 1, false, 'düzenleyici harita yap çiz editor'),
+  community: m('community', 1, false, 'topluluk harita galeri community'),
 }
+
+/** Izgaranın aileleri: renk ve şekil (renk körü için ikinci işaret) */
+export type Family = 'yol' | 'meydan' | 'birlikte' | 'kesif'
+export const FAMILY: Record<Family, { name: string; glyph: string; tone: string }> = {
+  yol: { name: 'Yol', glyph: '◆', tone: 'var(--color-accent)' },
+  // "Meydan Okuma" İngilizcede Mücadeleler kutucuğuyla aynı ("Challenges") okunuyordu: aile Arena (boss arenaları ve kupa)
+  meydan: { name: 'Arena', glyph: '▲', tone: 'var(--color-coral)' },
+  birlikte: { name: 'Birlikte', glyph: '●●', tone: 'var(--color-teal)' },
+  kesif: { name: 'Keşfet ve Üret', glyph: '☾', tone: 'var(--color-accent-2)' },
+}
+export const FAMILY_ORDER: Family[] = ['yol', 'meydan', 'birlikte', 'kesif']
+
+/** Izgaranın kutucukları */
+export type TileId = 'kural' | 'sinir' | 'mucadele' | 'boss' | 'kupa' | 'speedrun' | 'duel' | 'coop' | 'kesif' | 'atolye'
+
+export interface Tile {
+  id: TileId
+  name: string
+  family: Family
+  /** kutucuğun çeşitleri, ilki asıl mod; tek çeşitli kutucuk doğrudan açar, çoklusu ekranın içinde çeşit sayfasını */
+  variants: ModeId[]
+}
+
+/** Kutucuk sırası (ızgaradaki sıra, aile aile): ilk dokuzu sayı tuşlarıyla odaklanır */
+export const TILES: Tile[] = [
+  { id: 'kural', name: 'Kurallı Koşu', family: 'yol', variants: ['rules', 'cark'] },
+  { id: 'sinir', name: 'Sinir Bozucu', family: 'yol', variants: ['rage', 'chase', 'rageCourses'] },
+  { id: 'mucadele', name: 'Mücadeleler', family: 'yol', variants: ['challenges', 'rooms', 'chain', 'kumsaati'] },
+  { id: 'speedrun', name: 'Speedrun', family: 'yol', variants: ['tour', 'aynaTour', 'mirror'] },
+  { id: 'kupa', name: 'Bölge Kupası', family: 'meydan', variants: ['kupa'] },
+  { id: 'boss', name: 'Boss Rush', family: 'meydan', variants: ['rush', 'rushKabus', 'rushCifte', 'tower'] },
+  { id: 'duel', name: 'Düello', family: 'birlikte', variants: ['duel'] },
+  { id: 'coop', name: 'Co-op', family: 'birlikte', variants: ['coop'] },
+  { id: 'kesif', name: 'Keşfet', family: 'kesif', variants: ['story', 'calm', 'gezgin', 'quiz'] },
+  { id: 'atolye', name: 'Atölye', family: 'kesif', variants: ['editor', 'community'] },
+]
+export const TILE_ORDER: TileId[] = TILES.map((t) => t.id)
+export const tileById = (id: TileId) => TILES.find((t) => t.id === id)!
+/** çeşidin kutucuğu (Bugün kartları hiçbir kutucukta değil: null) */
+export const tileOf = (id: ModeId): Tile | null => TILES.find((t) => t.variants.includes(id)) ?? null
 
 /** aramada büyük/küçük, Türkçe ünlü işareti ve ı/i farkı yok sayılır */
 export const foldText = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i')
@@ -253,28 +180,17 @@ export function matchesQuery(query: string, texts: string[]): boolean {
   return words.every((w) => hay.includes(w))
 }
 
-/** Süzgeç çipleri: tek satıra sığan beş seçenek (zorluk ve "Yeni" kutucuğun rozetinde okunur, aramayla da bulunur) */
-export type ModeFilter = 'all' | 'solo' | 'together' | 'ranked' | 'open'
-export const FILTERS: ModeFilter[] = ['all', 'solo', 'together', 'ranked', 'open']
-
-export function passesFilter(f: ModeFilter, id: ModeId, open: boolean): boolean {
-  const m = MODES[id]
-  switch (f) {
-    case 'all':
-      return true
-    case 'solo':
-      return m.players === 1
-    case 'together':
-      return m.players === 2
-    case 'ranked':
-      return m.ranked
-    case 'open':
-      return open
-  }
+/**
+ * Arama: kutucuğun hangi çeşitleri bulunur. `texts(id)` çeşidin görünen metinleri (çevrilmiş ad, açıklama, rozet);
+ * katalogdaki Türkçe ad ve `tags` her zaman eklenir. Kutucuğun kendi adı eşleşirse bütün çeşitleri sayılır.
+ */
+export function tileMatches(tile: Tile, query: string, texts: (id: ModeId) => string[] = () => [], tileTexts: string[] = []): ModeId[] {
+  if (!query.trim() || matchesQuery(query, [tile.name, ...tileTexts])) return tile.variants
+  return tile.variants.filter((id) => matchesQuery(query, [NAME[id], MODES[id].tags, ...texts(id)]))
 }
 
-/** sayı tuşu (1-9) → mod; dokuzdan ötesi ve geçersiz tuş yok */
-export function modeForDigit(key: string): ModeId | null {
+/** sayı tuşu (1-9) → kutucuk; dokuzdan ötesi ve geçersiz tuş yok */
+export function tileForDigit(key: string): TileId | null {
   return /^[1-9]$/.test(key) ? (TILE_ORDER[Number(key) - 1] ?? null) : null
 }
 
@@ -292,6 +208,9 @@ export interface RecState {
   mirrorOpen: boolean
   mirrorDone: number
   challengeDone: number
+  /** Bölge Kupası: açık bölge var mı, kaç bölgede kupa kazanıldı */
+  kupaOpen?: boolean
+  kupaWon?: number
   /** "Devam Et" şeridindeki mod: tekrar önerilmez */
   last?: string | null
   /** ekranda zaten görünen modlar: önerilmez */
@@ -318,6 +237,7 @@ export function recommend(s: RecState): Recommendation[] {
   if (!s.dailyUsed) add('daily', 'Bugünün meydan okuması seni bekliyor.')
   if (s.trioDone > 0 && s.trioDone < 3) add('trio', 'Günün Üçlüsü’nden {n}/3 bitti. Kalanı serbest tekrar.')
   if (s.bossesBeaten >= s.rushNeeds && !s.rushPlayed) add('rush', 'Yendiğin boss’lar arka arkaya. İlk rekorunu yaz.')
+  if (s.kupaOpen && !s.kupaWon) add('kupa', 'Bir bölgenin şehirleri arka arkaya: ilk kupanı kazan.')
   if (s.cities <= 5 && s.ruleRecords === 0) add('rules', 'İlk şehrini bitirdin: şimdi kuralı sen seç.')
   if (s.mirrorOpen && s.mirrorDone === 0) add('mirror', 'Otuz şehir bitti: bu sefer sağdan sola.')
   if (s.challengeDone === 0 && s.cities >= 3) add('challenges', 'Zor şehirlerin en sıkı yerleri, kısa parkurlarda.')

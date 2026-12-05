@@ -9,13 +9,13 @@ import { CHALLENGES } from '@/game/challenges'
 import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
 import { DAILY_RULES, RAGE_RULES, FREE_RULES, extraMissing, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
-import { eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
+import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
 import { kumOrder, kumWeek } from '@/lib/kumsaati'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
 
-/** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası, etkinliği ya da kum saati, ayın sezonu */
-export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'yuzde' | 'tur' | 'aynatur'
+/** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası, etkinliği, kum saati ya da şehri, ayın sezonu ya da gezgini */
+export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur' | 'aynatur'
 
 interface Row {
   name: string
@@ -227,7 +227,7 @@ export function Board({
       <EmptyPodium
         small={compact}
         title={t('Kürsü Seni Bekliyor')}
-        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? (day && day !== istanbulDay(new Date()) ? t('O gün kimse koşmamış.') : t('Bugün henüz kimse koşmadı. İlk skor senin olsun!')) : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren henüz yok. İlk sen ol!') : kind === 'etkinlik' ? t('Bu hafta üç şehri de bitiren henüz yok. İlk sen ol!') : kind === 'kumsaati' ? t('Bu hafta kum saatini kimse çevirmedi. İlk sen ol!') : kind === 'sezon' ? t('Bu sezon henüz kimse puan almadı. İlk sen ol!') : t('Henüz skor yok. İlk sen ol!')}
+        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? (day && day !== istanbulDay(new Date()) ? t('O gün kimse koşmamış.') : t('Bugün henüz kimse koşmadı. İlk skor senin olsun!')) : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren henüz yok. İlk sen ol!') : kind === 'etkinlik' ? t('Bu hafta üç şehri de bitiren henüz yok. İlk sen ol!') : kind === 'kumsaati' ? t('Bu hafta kum saatini kimse çevirmedi. İlk sen ol!') : kind === 'sezon' ? t('Bu sezon henüz kimse puan almadı. İlk sen ol!') : kind === 'haftasehir' ? t('Bu hafta bu şehirde kimse koşmadı. İlk sen ol!') : kind === 'ayin' ? t('Bu ay henüz kimse şehir bitirmedi. İlk sen ol!') : t('Henüz skor yok. İlk sen ol!')}
       />
     )
 
@@ -235,7 +235,7 @@ export function Board({
   const race = kind === 'city' && (!sort || sort === 'time') ? onRace : undefined
   const plural = (k: number, one: string, many: string) => (lng === 'en' ? `${k} ${k === 1 ? one : many}` : `${k} ${one}`)
   /** süreyle sıralanan tablolarda liderle fark gösterilir (genel, koleksiyon ve düşüş/hatıra sıralamasında yok) */
-  const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon' && kind !== 'sezon' && kind !== 'kumsaati'
+  const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon' && kind !== 'sezon' && kind !== 'kumsaati' && kind !== 'ayin'
   const lead = byTime ? rows.find((r) => r.rank === 1)?.timeMs : undefined
   /** lidere fark çubuğu: lider dolu, görünen en yavaş satır %15; aradakiler farka göre */
   const worst = lead === undefined ? 0 : Math.max(...rows.map((r) => r.timeMs ?? lead))
@@ -273,6 +273,15 @@ export function Board({
     if (kind === 'kumsaati') return [<>{n(r.n)}<span className="ml-1 text-[12px] text-muted">{lng === 'en' && n(r.n) !== 1 ? 'sections' : t('kesit')}</span></>, `${formatTime(n(r.timeMs))} · ✕${n(r.deaths)}${plays}`]
     // sezon: puan ve sayılan doğrulanmış skor sayısı
     if (kind === 'sezon') return [<>{n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR')}<span className="ml-1 text-[12px] text-muted">{t('puan')}</span></>, t('{n} skor', { n: n(r.plays) })]
+    // Ayın Gezgini: ayda bitirilen farklı şehir; altında puan toplamı ve süre
+    if (kind === 'ayin')
+      return [
+        <>
+          {n(r.cities)}
+          <span className="ml-0.5 text-[13px] text-muted">/{LEVELS.length}</span>
+        </>,
+        `${t('{p} puan', { p: n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR') })} · ${formatTime(n(r.timeMs))}`,
+      ]
     // speedrun: süre ve düşüş (%100'de her şey alındı, turda otuz şehir)
     if (kind === 'yuzde' || kind === 'tur' || kind === 'aynatur' || kind === 'gunluk-m' || kind === 'gunluk-b' || kind === 'kural' || kind === 'bossrush') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
     if (kind === 'gunluk') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)} · ${n(r.items)}/3${plays}`]
@@ -289,6 +298,7 @@ export function Board({
     if (kind === 'genel') return sort === 'deaths' ? null : sort === 'items' ? n(r.items) / (LEVELS.length * 3) : n(r.cities) / LEVELS.length
     if (kind === 'koleksiyon') return n(r.found) / (LEVELS.length * 5)
     if (kind === 'kumsaati') return n(r.n) / Math.max(1, ...rows.map((x) => n(x.n)))
+    if (kind === 'ayin') return n(r.cities) / LEVELS.length
     if (kind === 'city' && sort === 'items') return n(r.maxItems) / 3
     return null
   }
@@ -616,6 +626,13 @@ export default function ScoreBoard({
     if (st && el) st.scrollTo({ left: el.offsetLeft - st.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' })
   }, [idx, tab])
   const step = (d: number) => setIdx((i) => (i + d + LEVELS.length) % LEVELS.length)
+  // Günlük'ün altı bölmesi dar ekranda tek satırda kayar: seçili bölme görünür alana gelir (Görevler'den Haftanın Şehri ile açılınca da)
+  const sortBar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const bar = sortBar.current
+    const el = bar?.querySelector<HTMLElement>('[data-on="1"]')
+    if (bar && el && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: el.offsetLeft - bar.clientWidth / 2 + el.clientWidth / 2 })
+  }, [sort, tab])
 
   const tabs: [Tab, string][] = [
     ['genel', t('Genel')],
@@ -645,7 +662,7 @@ export default function ScoreBoard({
         : tab === 'speedrun'
           ? [['', '%100'], ['tur', t('Tam Tur')], ['aynatur', t('Ayna Tam Tur')]]
           : tab === 'gunluk'
-            ? [['', t('Meydan Okuma')], ['m', t('Mücadele')], ['b', t('Boss')], ['s', t('Sezon')]]
+            ? [['', t('Meydan Okuma')], ['m', t('Mücadele')], ['b', t('Boss')], ['s', t('Sezon')], ['h', t('Haftanın Şehri')], ['a', t('Ayın Gezgini')]]
             : tab === 'modlar'
               ? [['', t('Kurallı Koşu')], ['rush', t('Boss Rush')], ['etkinlik', t('Etkinlik')], ['kumsaati', t('Kum Saati')]]
               : []
@@ -662,12 +679,18 @@ export default function ScoreBoard({
   const noFriends = tab === 'arkadaslar' && !(friends?.length)
   /** Sezon ve Etkinlik: bu dönem ya da bir önceki */
   const season = tab === 'gunluk' && sort === 's'
+  /** Haftanın Şehri (h) ve Ayın Gezgini (a): Sezon gibi dönem tabloları (sunucuda şehir koşusundan türer) */
+  const weekCity = tab === 'gunluk' && sort === 'h'
+  const traveler = tab === 'gunluk' && sort === 'a'
+  const monthly = season || traveler
   const eventTab = tab === 'modlar' && sort === 'etkinlik'
   const kumTab = tab === 'modlar' && sort === 'kumsaati'
   const kumW = kumWeek(shiftDay(today, -7 * ago))
   const thisMonth = today.slice(0, 7)
   const month = ago ? shiftDay(`${thisMonth}-01`, -1).slice(0, 7) : thisMonth
   const ev = eventFor(mondayOf(shiftDay(today, -7 * ago)))
+  const wcMonday = mondayOf(shiftDay(today, -7 * ago))
+  const wcLevel = LEVELS.find((l) => l.id === cityOfWeek(wcMonday))!
   const note =
     tab === 'genel' || tab === 'arkadaslar'
       ? (tab === 'arkadaslar' ? t('Yalnız arkadaşların ve sen. ') : '') +
@@ -696,7 +719,11 @@ export default function ScoreBoard({
           ? t('Hesaba kayıtlı defterden: hatıra, gizli pul ve nazar boncuğu toplamı.')
           : tab === 'gunluk'
             ? season
-              ? t('Ayın günlük, turnuva ve etkinlik skorlarından puan; yalnız sunucuda doğrulanan koşular sayılır.')
+              ? t('Ayın günlük, turnuva, etkinlik ve Haftanın Şehri skorlarından puan; yalnız sunucuda doğrulanan koşular sayılır.')
+              : weekCity
+              ? t('Herkes için aynı şehir, bütün hafta serbest tekrar: o hafta koşulan en iyi süren sayılır.')
+              : traveler
+              ? t('Bu ay bitirdiğin her farklı şehir bir sayılır; eşitlikte şehir puanlarının toplamı.')
               : sort === 'm'
               ? t('Herkes için aynı kesit, serbest tekrar: en iyi süren sayılır.')
               : sort === 'b'
@@ -712,7 +739,7 @@ export default function ScoreBoard({
                 : t('Şehir ve kural seç: her kuralın kendi tablosu var. Skor süreye cezalar eklenerek hesaplanır.')
               : ''
   const friendFilter = tab !== 'koleksiyon' && tab !== 'arkadaslar' && hasFriends
-  const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' || sort === 'aynatur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : season ? 'sezon' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : kumTab ? 'kumsaati' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
+  const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' || sort === 'aynatur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : season ? 'sezon' : weekCity ? 'haftasehir' : traveler ? 'ayin' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : kumTab ? 'kumsaati' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
   const boardTitle =
     tab === 'city' || (tab === 'speedrun' && !sort)
       ? displayName(LEVELS[idx])
@@ -727,6 +754,10 @@ export default function ScoreBoard({
             : tab === 'gunluk'
               ? season
                 ? t(seasonOf(month).name)
+                : weekCity
+                ? t('Haftanın Şehri')
+                : traveler
+                ? t('Ayın Gezgini')
                 : sort === 'm'
                 ? t('Günün Mücadelesi')
                 : sort === 'b'
@@ -822,7 +853,25 @@ export default function ScoreBoard({
           </select>
         </div>
       )}
-      {season || eventTab || kumTab ? (
+      {weekCity || traveler ? (
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 border-2 border-gold/70 bg-gold/5 px-3 py-2 short:mt-1.5 short:py-1">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#221f4a] font-display text-[20px] text-gold shadow-[0_0_0_2px_#d9a441]" aria-hidden>
+            {weekCity ? <ItemIcon city={wcLevel.city} taken size={30} /> : '🧭'}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-bold text-gold">{weekCity ? t('Haftanın Şehri') : t('Ayın Gezgini')}</p>
+            <p className="truncate font-display text-lg leading-tight text-cream">{weekCity ? displayName(wcLevel) : `${t(seasonOf(month).name)} · ${t('{n} şehir', { n: LEVELS.length })}`}</p>
+            <p className="text-[13px] leading-snug text-muted max-sm:hidden short:hidden">{weekCity ? t('Şehri bitirmek ve altın madalya Görevler’de ödül verir; skor kendiliğinden yazılır.') : t('Yalnız sunucuda doğrulanan şehir koşuları sayılır.')}</p>
+          </div>
+          <div className="seg shrink-0 max-sm:w-full" role="group" aria-label={weekCity ? t('Hafta Seç') : t('Ay Seç')}>
+            {[0, 1].map((k) => (
+              <button key={k} aria-pressed={ago === k} onClick={() => setAgo(k)}>
+                {weekCity ? (k ? t('Geçen Hafta') : t('Bu Hafta')) : k ? t('Geçen Ay') : t('Bu Ay')}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : season || eventTab || kumTab ? (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 border-2 border-gold/70 bg-gold/5 px-3 py-2 short:mt-1.5 short:py-1">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#221f4a] font-display text-[20px] text-gold shadow-[0_0_0_2px_#d9a441]" aria-hidden>
             {season ? '✦' : kumTab ? '⧗' : '🏆'}
@@ -895,9 +944,9 @@ export default function ScoreBoard({
         </div>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
           {sorts.length > 0 && (
-            <div className="seg" role="group" aria-label={t('Sırala')}>
+            <div ref={sortBar} className={`seg ${tab === 'gunluk' ? 'no-scrollbar max-w-full overflow-x-auto max-sm:w-full short:max-w-[300px]' : ''}`} role="group" aria-label={t('Sırala')}>
               {sorts.map(([k, label]) => (
-                <button key={k || 'default'} aria-pressed={sort === k} onClick={() => setSort(k)}>
+                <button key={k || 'default'} data-on={sort === k ? 1 : 0} aria-pressed={sort === k} onClick={() => setSort(k)}>
                   {label}
                 </button>
               ))}
@@ -933,9 +982,9 @@ export default function ScoreBoard({
             kind={boardKind}
             level={LEVELS[idx].id}
             sort={tab === 'speedrun' || tab === 'gunluk' || tab === 'modlar' ? '' : sort}
-            day={tab === 'gunluk' && !season ? day : ''}
-            week={eventTab ? ev.week : kumTab ? kumW : ''}
-            extra={season ? { month } : tab === 'modlar' && !eventTab && !kumTab ? (sort === 'rush' ? { variant: rv, n: String(rn) } : { city: LEVELS[idx].id, rule: ruleNow }) : undefined}
+            day={tab === 'gunluk' && !season && !weekCity && !traveler ? day : ''}
+            week={eventTab ? ev.week : kumTab ? kumW : weekCity ? ev.week : ''}
+            extra={monthly ? { month } : tab === 'modlar' && !eventTab && !kumTab ? (sort === 'rush' ? { variant: rv, n: String(rn) } : { city: LEVELS[idx].id, rule: ruleNow }) : undefined}
             me={me}
             names={names}
             search={search}

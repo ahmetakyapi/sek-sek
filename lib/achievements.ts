@@ -78,7 +78,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'rules20', name: 'Kural Kitabı', text: 'Kurallı Koşu’da yirmi rekor yaz.', icon: '§', progress: (s) => [Math.min(20, Object.keys(s.rules ?? {}).length), 20] },
   { id: 'oneLife', name: 'Tek Nefes', text: 'Tek Can kuralını ilk denemede bitir.', icon: '♥', progress: feat('oneLifeFirst') },
   { id: 'rush', name: 'Boss Rush', text: 'Boss Rush’ı bitir.', icon: '⚡', progress: (s) => [s.rush ? 1 : 0, 1] },
-  { id: 'marathon', name: 'Maratoncu', text: 'Bir Maraton koş.', icon: '⇶', progress: (s) => [s.maraton ? 1 : 0, 1] },
+  // Maraton modu 5 Aralık 2026'da Gezgin Turu'na katıldı: eski Maraton rekoru da sayılır (kazanılan başarım kaybolmaz)
+  { id: 'marathon', name: 'Maratoncu', text: 'Bir Gezgin Turu’nun bütün kesitlerini bitir.', icon: '⇶', progress: (s) => [s.maraton || Object.keys(s.gezgin ?? {}).length ? 1 : 0, 1] },
   { id: 'rushPlus', name: 'Kâbus Avcısı', text: 'Kâbus ya da Çifte Boss Rush’ı bitir.', icon: '⚡', progress: (s) => [Object.keys(s.rushPlus ?? {}).length ? 1 : 0, 1] },
   { id: 'coop', name: 'Yol Arkadaşı', text: 'Co-op’ta bir şehri, parkuru ya da boss’u birlikte bitir.', icon: '♥', progress: (s) => [Object.keys(s.coop ?? {}).length ? 1 : 0, 1] },
   { id: 'coop10', name: 'Can Yoldaşı', text: 'Co-op’ta on farklı rekor yaz.', icon: '♥', progress: (s) => [Math.min(10, Object.keys(s.coop ?? {}).length), 10] },

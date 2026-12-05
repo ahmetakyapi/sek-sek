@@ -18,7 +18,7 @@ const fold = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/
 
 /**
  * Ortak şehir seçici: arama, zorluk süzgeci, defter sekmeleri, son oynananlar, rekor süresi rozeti, kilitli şehirler soluk,
- * ok tuşlarıyla gezinme. Kurulum ekranları (Kurallı Koşu, Sinir Bozucu, Düello, Maraton, Kovalamaca...) hepsi bunu kullanır.
+ * ok tuşlarıyla gezinme. Kurulum ekranları (Kurallı Koşu, Sinir Bozucu, Düello, Kovalamaca...) hepsi bunu kullanır.
  * Liste kendi alanında kayar (`className` yüksekliği verir); üstteki arama ve süzgeçler kısa ekranda gizlenir ama klavye çalışır.
  */
 export function CityPicker({

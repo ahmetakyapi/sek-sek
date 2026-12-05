@@ -1,4 +1,58 @@
 import type { CityKey } from './types'
+import type { BossMemo } from '../lib/bossMemory'
+
+/**
+ * Boss hafızası (5 Aralık 2026): boss oyuncuyu hatırlar. Uyanınca ve dövüşün ilk yorgunluğunda, kayıttaki ize göre
+ * (`lib/bossMemory.ts`) genel bir kalıp şehrin kendi lafının yerine geçer; ilk karşılaşmada şehrin lafı kalır. Seçim
+ * sayılardan türer (rastgele değil): aynı kayıt aynı lafı verir. Kalıplar kısa (balon), TR + EN; `{name}` boss'un adı.
+ */
+const MEMO = {
+  /** bu dövüşte düşüp geri gelen oyuncu */
+  back: ['Geri mi döndün?', 'Back already?'],
+  tryN: ['{n}. deneme, ha?', 'Attempt {n}, huh?'],
+  stubborn: ['Pes etmiyorsun, helal!', 'You never give up, huh?'],
+  /** daha önce yenmiş oyuncu: rövanş */
+  rematch: ['Rövanş zamanı!', 'Rematch time!'],
+  lastTime: ['Geçen sefer {s} sn. Bu sefer yok!', 'Last time: {s}s. Not again!'],
+  never: ['{name} unutmaz!', '{name} never forgets!'],
+  wins: ['{w} kez yendin. Yeter!', 'You beat me {w} times. Enough!'],
+  /** daha önce karşılaşmış ama yenememiş oyuncu */
+  again: ['Yine mi sen?', 'You again?'],
+  falls: ['{d} kez düştün burada!', 'You fell here {d} times!'],
+  /** ilk yorgunluk */
+  cheer: ['Hadi, şimdi bas!', 'Go on, stomp now!'],
+  tiredAgain: ['Yine mi yoruldum?!', 'Tired again?!'],
+} satisfies Record<string, [string, string]>
+
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''))
+
+/** Hafızaya göre laf ya da null (şehrin kendi lafı). `tired` yalnız dövüşün ilk yorgunluğunda sorulur. */
+export function memoryLine(kind: 'wake' | 'tired', m: BossMemo | null, name: string, en: boolean): string | null {
+  if (!m) return null
+  const i = en ? 1 : 0
+  const secs = m.lastMs !== undefined ? (m.lastMs / 1000).toFixed(m.lastMs < 10000 ? 1 : 0) : ''
+  const v = { n: m.now + 1, s: en ? secs : secs.replace('.', ','), name, w: m.wins, d: m.falls }
+  let line: [string, string] | null = null
+  if (kind === 'tired') line = m.now >= 3 ? MEMO.cheer : m.wins > 0 && m.now === 0 ? MEMO.tiredAgain : null
+  else if (m.now >= 4) line = MEMO.stubborn
+  else if (m.now >= 2) line = MEMO.tryN
+  else if (m.now === 1) line = MEMO.back
+  else if (m.wins > 0) {
+    // rövanş: kalıplar karşılaşma sayısıyla döner
+    const pool: [string, string][] = [MEMO.rematch, m.lastMs !== undefined ? MEMO.lastTime : MEMO.never, m.wins >= 3 ? MEMO.wins : MEMO.never]
+    line = pool[m.meets % pool.length]
+  } else if (m.meets > 0) line = m.falls >= 5 ? MEMO.falls : MEMO.again
+  return line ? fill(line[i], v) : null
+}
+
+/** boss'un adının altındaki kısa etiket (Title Case): ilk karşılaşma, bu dövüşteki deneme, rövanş ya da kaçıncı karşılaşma */
+export function memoBadge(m: BossMemo | null, en: boolean): string | null {
+  if (!m) return null
+  if (m.now > 0) return en ? `Attempt ${m.now + 1}` : `${m.now + 1}. Deneme`
+  if (m.wins > 0) return en ? `Rematch · ${m.wins} ${m.wins === 1 ? 'Win' : 'Wins'}` : `Rövanş · ${m.wins} Galibiyet`
+  if (m.meets > 0) return en ? `Encounter ${m.meets + 1}` : `${m.meets + 1}. Karşılaşma`
+  return en ? 'First Encounter' : 'İlk Karşılaşma'
+}
 
 /**
  * Boss'ların lafları: arenada konuşma balonunda görünür (çizimi render.ts, drawBossHD).
@@ -67,4 +121,24 @@ export const BOSS_LINES: Record<CityKey, { wake: [string, string]; tired: [strin
   burdur: { wake: ['Kükrerim, çeşmenin suyu titrer!', 'I roar, and the fountain’s water trembles!'], tired: ['Taş yorulur mu? Yoruldu…', 'Can stone get tired? It did…'], ouch: ['Yelemi bozdun!', 'You ruffled my mane!'] },
   aksaray: { wake: ['Kervan durmaz, ben hiç durmam!', 'The caravan never stops, and nor do I!'], tired: ['Hörgücüm boşaldı… çökeyim biraz…', 'My hump is empty… let me kneel a while…'], ouch: ['Hörgücüme basılmaz!', 'Nobody steps on my hump!'] },
   hakkari: { wake: ['Dağda ben açarım, sen değil!', 'I am the one who blooms on this mountain, not you!'], tired: ['Boynum büküldü… bir damla daha…', 'My neck is bent… one more drop…'], ouch: ['Taç yapraklarım!', 'My petals!'] },
+  sakarya: { wake: ['Dere akar, çark döner, sen kaçarsın!', 'The stream flows, the wheel turns, and you run!'], tired: ['Kovalarım boşaldı… su gelsin biraz…', 'My buckets are empty… let the water come…'], ouch: ['Göbeğime basılmaz, mil kayar!', 'Not on my hub, the axle slips!'] },
+  usak: { wake: ['Hazineden çıktım, kanatlarım parlıyor!', 'I’ve left the treasure and my wings are shining!'], tired: ['Altın ağırmış… kanadım düştü…', 'Gold is heavy… my wings are drooping…'], ouch: ['Broşa basılmaz, çizilirim!', 'Don’t step on a brooch, I’ll get scratched!'] },
+  nigde: { wake: ['Bu dağın tepesi benim, boynuzlarım da sivri!', 'The top of this mountain is mine, and my horns are sharp!'], tired: ['Meee… biraz soluklanayım…', 'Meeeh… let me catch my breath…'], ouch: ['Boynuzum değil, sırtım!', 'Not my horns, my back!'] },
+  siirt: { wake: ['Kapağımı kaldıran közüme dokunur!', 'Whoever lifts my lid touches my embers!'], tired: ['Közüm söndü… biraz odun…', 'My embers are dying… some firewood…'], ouch: ['Kapağım!', 'My lid!'] },
+  kirklareli: { wake: ['Bin yıldır damla damla büyüdüm, bir anda düşerim!', 'A thousand years I grew drop by drop, and I fall in an instant!'], tired: ['Ucum yere saplandı… biri çeksin…', 'My tip is stuck in the floor… someone pull…'], ouch: ['Başıma basma, damlam kaçar!', 'Not on my head, my drip runs off!'] },
+  yozgat: { wake: ['Kabartmadan indim, iki bin yıldır kanat çırpmadım!', 'I’ve stepped off the relief; I haven’t flapped in two thousand years!'], tired: ['Kartal kanadı, aslan gövdesi… taşıyamadım…', 'Eagle wings, lion body… too much to carry…'], ouch: ['Kabartmaya basılmaz, Frigler ne der!', 'Don’t step on a relief, what would the Phrygians say!'] },
+  karaman: { wake: ['Peynirimi aylarca beklettim, seni bir dakika bile bekletmem!', 'I aged cheese for months; I won’t keep you waiting a minute!'], tired: ['Ağzım kurudu… biraz serin hava…', 'My mouth’s gone dry… a little cool air…'], ouch: ['Tepeme basma, peynirler ezilir!', 'Not on my top, you’ll squash the cheese!'] },
+  batman: { wake: ['Gıcık gıcık! Bu dağın petrolü bende!', 'Creak-creak! This mountain’s oil is all mine!'], tired: ['Kafam… öne düştü… biraz yağ…', 'My head… it’s drooping… some grease…'], ouch: ['Çekicim! Tam da kuyunun üstüne!', 'My hammer head! Right on the wellhead!'] },
+  bilecik: { wake: ['Yedi yüz yıllık köklerimi söktüm, sıçraya sıçraya geliyorum!', 'I pulled up my seven-hundred-year-old roots; here I come, hop by hop!'], tired: ['Yapraklarım sarktı… biri bana gölge etsin.', 'My leaves are drooping… someone give me some shade.'], ouch: ['Ayvamı düşürdün!', 'You knocked my quince off!'] },
+  cankiri: { wake: ['Beş bin yıllık tuzdan yapıldım, yaranı tuzlarım!', 'I’m made of five-thousand-year-old salt, I’ll rub it in!'], tired: ['Çatladım… biraz nem lazım…', 'I’ve cracked… I need a little damp…'], ouch: ['Tepeme basma, kristalim dağılır!', 'Not on my top, my crystals will scatter!'] },
+  igdir: { wake: ['Zirveden indim, kayısılarını donduracağım!', 'I came down from the summit to freeze your apricots!'], tired: ['Bulutum seyreldi… biraz kar…', 'My cloud is thinning… some snow…'], ouch: ['Doluma bastın!', 'You stepped on my hail!'] },
+  osmaniye: { wake: ['Yirmi yedi asırdır kapıda nöbetteyim, bir kere de ben kovalayayım!', 'Twenty-seven centuries on guard at the gate; let me do the chasing for once!'], tired: ['Bazalttan yele… ağırmış meğer…', 'A mane of basalt… turns out it’s heavy…'], ouch: ['Kabartmamı çizdin, Hitit ustaları ne der!', 'You scratched my relief; what would the Hittite carvers say!'] },
+  duzce: { wake: ['Göç yolumun üstünde durma, kanatlarım geniş!', 'Don’t stand on my migration route, my wings are wide!'], tired: ['Gagam çamura saplandı… biri çeksin…', 'My beak is stuck in the mud… someone pull…'], ouch: ['Tüylerimi kabarttın!', 'You ruffled my feathers!'] },
+  kirsehir: { wake: ['Bozlak başladı, ben de dönmeye başladım!', 'The bozlak has started, so I start spinning!'], tired: ['Başım döndü… bağlamanın akordu kaçtı…', 'I’m dizzy… my bağlama’s gone out of tune…'], ouch: ['Tozumu dağıttın, şimdi kim toplayacak!', 'You scattered my dust; who’s going to sweep it up now!'] },
+  mus: { wake: ['Bu ova benim avlağım, laleye dokunan kim?', 'This plain is my hunting ground; who touched the tulip?'], tired: ['Kanatlarım… Murat’ı üç kez geçtim…', 'My wings… I’ve crossed the Murat three times…'], ouch: ['Tüylerim savruldu, ensemdeki lale düştü!', 'My feathers flew, and the tulip on my neck fell off!'] },
+  kilis: { wake: ['Sekiz yüz yıldır kale bekliyorum, ilk gülle senin!', 'I’ve guarded this castle for eight centuries; the first stone ball is yours!'], tired: ['Kolum gıcırdıyor… biraz zeytinyağı…', 'My arm is creaking… a drop of olive oil…'], ouch: ['Kaşığıma basma, gülle kaçar!', 'Not on my sling, the stone will roll off!'] },
+  yalova: { wake: ['Fısss! Kim benim kurnamda ayak yıkadı?', 'Pssst! Who washed their feet in my basin?'], tired: ['Buharım bitti… biri musluğu açsın.', 'Out of steam… someone turn on the tap.'], ouch: ['Mermerim çatladı!', 'You cracked my marble!'] },
+  bartin: { wake: ['Düt düüüt! Irmaktan karaya çıktım, yük var yük!', 'Toot toooot! I’ve come ashore from the river, cargo coming through!'], tired: ['Bacam söndü… biri beni limana yanaştırsın.', 'My funnel’s gone out… someone tow me to the harbour.'], ouch: ['Güvertemi çiğneme, yeni cilaladım!', 'Don’t trample my deck, I just varnished it!'] },
+  kirikkale: { wake: ['Döküm saati geldi, fokur fokur kaynıyorum!', 'It’s casting time, I’m bubbling over!'], tired: ['Ateşim söndü… biri kömür atsın…', 'My fire’s gone out… someone shovel in some coal…'], ouch: ['Kapağıma basma, eriyik taşacak!', 'Don’t step on my lid, the iron will spill!'] },
+  sirnak: { wake: ['Tufandan beri karadayım, biraz dalga lazım!', 'I’ve been aground since the flood, I need some waves!'], tired: ['Teknem yan yattı… kalaslarım gıcırdıyor…', 'My hull is tipping… my planks are creaking…'], ouch: ['Güverteme çamurlu ayakla basılmaz!', 'No muddy boots on my deck!'] },
 }

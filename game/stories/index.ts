@@ -19,12 +19,32 @@ import { STORY_TUNCELI } from './tunceli'
 import { STORY_BURDUR } from './burdur'
 import { STORY_AKSARAY } from './aksaray'
 import { STORY_HAKKARI } from './hakkari'
+import { STORY_SAKARYA } from './sakarya'
+import { STORY_USAK } from './usak'
+import { STORY_NIGDE } from './nigde'
+import { STORY_SIIRT } from './siirt'
+import { STORY_KIRKLARELI } from './kirklareli'
+import { STORY_YOZGAT } from './yozgat'
+import { STORY_KARAMAN } from './karaman'
+import { STORY_BATMAN } from './batman'
+import { STORY_BILECIK } from './bilecik'
+import { STORY_CANKIRI } from './cankiri'
+import { STORY_IGDIR } from './igdir'
+import { STORY_OSMANIYE } from './osmaniye'
+import { STORY_DUZCE } from './duzce'
+import { STORY_KIRSEHIR } from './kirsehir'
+import { STORY_MUS } from './mus'
+import { STORY_KILIS } from './kilis'
+import { STORY_YALOVA } from './yalova'
+import { STORY_BARTIN } from './bartin'
+import { STORY_KIRIKKALE } from './kirikkale'
+import { STORY_SIRNAK } from './sirnak'
 import type { Talk } from './types'
 
 export * from './types'
 
 /** Bütün konuşmalar, şehir insanının (Türkçe) adıyla. Dosyalar bölgeye göre bölünür; yenisi buraya eklenir. */
-export const STORIES: Record<string, Talk> = { ...BATI, ...IC, ...GUNEYDOGU, ...KARADENIZ, ...DEFTER2A, ...DEFTER2B, ...DEFTER2C, ...DEFTER2D, ...STORY_KUTAHYA, ...STORY_SAMSUN, ...STORY_ISPARTA, ...STORY_KAHRAMANMARAS, ...STORY_MANISA, ...STORY_BOLU, ...STORY_ERZINCAN, ...STORY_TEKIRDAG, ...STORY_GUMUSHANE, ...STORY_TUNCELI, ...STORY_BURDUR, ...STORY_AKSARAY, ...STORY_HAKKARI }
+export const STORIES: Record<string, Talk> = { ...BATI, ...IC, ...GUNEYDOGU, ...KARADENIZ, ...DEFTER2A, ...DEFTER2B, ...DEFTER2C, ...DEFTER2D, ...STORY_KUTAHYA, ...STORY_SAMSUN, ...STORY_ISPARTA, ...STORY_KAHRAMANMARAS, ...STORY_MANISA, ...STORY_BOLU, ...STORY_ERZINCAN, ...STORY_TEKIRDAG, ...STORY_GUMUSHANE, ...STORY_TUNCELI, ...STORY_BURDUR, ...STORY_AKSARAY, ...STORY_HAKKARI, ...STORY_SAKARYA, ...STORY_USAK, ...STORY_NIGDE, ...STORY_SIIRT, ...STORY_KIRKLARELI, ...STORY_YOZGAT, ...STORY_KARAMAN, ...STORY_BATMAN, ...STORY_BILECIK, ...STORY_CANKIRI, ...STORY_IGDIR, ...STORY_OSMANIYE, ...STORY_DUZCE, ...STORY_KIRSEHIR, ...STORY_MUS, ...STORY_KILIS, ...STORY_YALOVA, ...STORY_BARTIN, ...STORY_KIRIKKALE, ...STORY_SIRNAK }
 
 export const STORY_KEYS = Object.keys(STORIES)
 export const talkOf = (name: string): Talk | undefined => (Object.hasOwn(STORIES, name) ? STORIES[name] : undefined)

@@ -1,9 +1,11 @@
 'use client'
 
+import { ItemIcon } from '@/components/HudBits'
 import { daysLeft } from '@/components/Tournament'
 import { Overlay, ic } from '@/components/ui'
+import { LEVELS } from '@/game/levels'
 import { istanbulDay, scarfFor, type Scarf } from '@/lib/extras'
-import { COINS, POINTS, SCARF_TIER, SEASON_TIERS, TAKVIM_COINS, TAKVIM_DAYS, TAKVIM_SCARF, TIER_STEP, seasonOf, seasonPoints, seasonScarf, takvimBoard, taskBoard, tierOf, tierReward, weekScarf, type Rewards, type TaskProgress } from '@/lib/gorevler'
+import { COINS, PEAK_SCARF, POINTS, SCARF_TIER, SEASON_TIERS, TAKVIM_COINS, TAKVIM_DAYS, TAKVIM_SCARF, TIER_STEP, WEEK_CITY_SCARF, WEEK_CITY_WEEKS, seasonOf, seasonPoints, seasonScarf, takvimBoard, taskBoard, tierOf, tierReward, weekCityBoard, weekScarf, type Rewards, type TaskProgress } from '@/lib/gorevler'
 import { useLang, useT } from '@/lib/i18n'
 
 /** ayın sonuna (İstanbul) kaç gün kaldı: 1 = bugün son gün */
@@ -79,10 +81,73 @@ function Takvim({ odul, today }: { odul: Rewards | undefined; today: string }) {
 }
 
 /**
+ * Haftanın Şehri: o hafta herkes için aynı öne çıkan şehir (lib/gorevler.ts cityOfWeek). Bitirmek ve altın madalya birer kez
+ * parça + sezon puanı verir; sıralaması sunucuda o haftanın şehir koşularından türer. Şehir açık değilse Oyna yerine kilit.
+ */
+function WeekCity({ odul, today, unlocked, onPlay, onBoard }: { odul: Rewards | undefined; today: string; unlocked: number; onPlay: (idx: number) => void; onBoard: () => void }) {
+  const t = useT()
+  const lng = useLang()
+  const wc = weekCityBoard(odul, today)
+  const idx = LEVELS.findIndex((l) => l.id === wc.city)
+  const lv = LEVELS[idx]
+  const open = idx <= unlocked
+  const scarf = scarfFor(WEEK_CITY_SCARF)
+  return (
+    <div className={`mode-tile px-2.5 py-2 short:py-1 ${wc.done ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'}`} data-haftasehir>
+      <span className="flex items-center gap-2.5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-panel-2 shadow-[0_0_0_2px_var(--color-gold)]" aria-hidden>
+          <ItemIcon city={lv.city} taken size={24} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12px] font-bold leading-tight text-gold">{t('Haftanın Şehri')}</span>
+          <span className="block truncate font-display text-[16px] leading-tight text-cream">{lv.name}</span>
+        </span>
+        <span className="shrink-0 text-right text-[12px] leading-tight">
+          <span className={`block font-bold ${wc.done ? 'text-teal' : 'text-muted'}`}>{wc.done ? t('✓ Bitti') : t('+{c} parça · +{p}', { c: COINS.weekCity, p: POINTS.weekCity })}</span>
+          <span className={`block font-bold ${wc.gold ? 'text-teal' : 'text-muted'}`}>{wc.gold ? t('✓ Altın') : t('Altın: +{c} · +{p}', { c: COINS.weekCityGold, p: POINTS.weekCityGold })}</span>
+        </span>
+      </span>
+      <span className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] gap-1.5">
+        <button className="pixel-btn tone justify-center py-1 text-[13px] [--tone:var(--color-gold)]" disabled={!open} onClick={() => onPlay(idx)} title={open ? undefined : t('Bu şehre henüz varmadın: yolda ilerledikçe açılır.')}>
+          {ic(open ? t('▶ Oyna') : t('🔒 Kilitli'))}
+        </button>
+        <button className="pixel-btn justify-center px-2.5 py-1 text-[13px]" onClick={onBoard} aria-label={t('Haftanın Şehri Sıralaması')} title={t('Haftanın Şehri Sıralaması')}>
+          {ic('🏆')}
+        </button>
+      </span>
+      <span className="mt-1 flex items-center gap-1.5 text-[12px] leading-snug text-muted short:hidden">
+        <Swatch scarf={scarf} size={16} />
+        <span>{t('{n} ayrı haftada bitir: {s} atkısı ({k}/{n}).', { n: WEEK_CITY_WEEKS, s: lng === 'en' ? scarf.nameEn : scarf.name, k: Math.min(wc.weeks, WEEK_CITY_WEEKS) })}</span>
+      </span>
+    </div>
+  )
+}
+
+/**
  * Görevler: bugünün üç görevi, haftanın dört görevi ve sandığı, ayın Sezon Yolu tek ekranda. Hepsi tarihten türer
  * (lib/gorevler.ts) ve İstanbul saatiyle kendiliğinden yenilenir; ödüller kayıttaki `odul` bitlerinden hesaplanır.
  */
-export function GorevlerHub({ gorev, odul, eventDone, onEvent, onSeasonBoard, onBack }: { gorev: TaskProgress | null | undefined; odul: Rewards | undefined; eventDone: number; onEvent: () => void; onSeasonBoard: () => void; onBack: () => void }) {
+export function GorevlerHub({
+  gorev,
+  odul,
+  eventDone,
+  unlocked,
+  onEvent,
+  onWeekCity,
+  onBoard,
+  onBack,
+}: {
+  gorev: TaskProgress | null | undefined
+  odul: Rewards | undefined
+  eventDone: number
+  /** açık şehirlerin son sırası (save.unlocked): Haftanın Şehri yalnız açıksa oynanır */
+  unlocked: number
+  onEvent: () => void
+  onWeekCity: (idx: number) => void
+  /** Skor Tablosu → Günlük'ün alt tablosu: s Sezon, h Haftanın Şehri, a Ayın Gezgini */
+  onBoard: (sub: 's' | 'h' | 'a') => void
+  onBack: () => void
+}) {
   const t = useT()
   const lng = useLang()
   const today = istanbulDay(new Date())
@@ -92,6 +157,7 @@ export function GorevlerHub({ gorev, odul, eventDone, onEvent, onSeasonBoard, on
   const points = seasonPoints(odul)[month] ?? 0
   const tier = tierOf(points)
   const sScarf = seasonScarf(month)
+  const peak = scarfFor(PEAK_SCARF)
   const wScarf = weekScarf(board.monday)
   const scarfName = (s: Scarf) => (lng === 'en' ? s.nameEn : s.name)
   const dailyDone = board.daily.filter((x) => x.done).length
@@ -153,6 +219,7 @@ export function GorevlerHub({ gorev, odul, eventDone, onEvent, onSeasonBoard, on
               </span>
               <span className="shrink-0 font-display text-[15px] tabular-nums text-cream">{weeklyDone}/4</span>
             </div>
+            <WeekCity odul={odul} today={today} unlocked={unlocked} onPlay={onWeekCity} onBoard={() => onBoard('h')} />
             <button className="pixel-btn tone justify-center py-1.5 text-[13px] [--tone:var(--color-gold)]" onClick={onEvent}>
               {ic(t('🏆 Haftanın Etkinliği {n}/3', { n: eventDone }))}
             </button>
@@ -174,7 +241,7 @@ export function GorevlerHub({ gorev, odul, eventDone, onEvent, onSeasonBoard, on
                 <span className="block h-full bg-accent-2" style={{ width: `${tier >= SEASON_TIERS ? 100 : ((tier + (points % TIER_STEP) / TIER_STEP) / SEASON_TIERS) * 100}%` }} />
               </span>
               <span className="mt-1 block text-[12px] leading-snug text-muted">
-                {next ? t('Sonraki basamağa {p} puan: {r}.', { p: toNext, r: next.scarf ? t('{s} atkısı', { s: scarfName(sScarf) }) : t('+{c} parça', { c: next.coins }) }) : t('Sezon Yolu tamam. Kazandıkların kalıcı.')}
+                {next ? t('Sonraki basamağa {p} puan: {r}.', { p: toNext, r: next.scarf ? t('{s} atkısı', { s: scarfName(sScarf) }) : tier + 1 === SEASON_TIERS ? t('+{c} parça ve {s} atkısı', { c: next.coins, s: scarfName(peak) }) : t('+{c} parça', { c: next.coins }) }) : t('Sezon Yolu tamam. Kazandıkların kalıcı.')}
               </span>
             </div>
             {/* basamak izi: her hücre bir basamak; atkı basamağı renk örneğiyle */}
@@ -184,8 +251,8 @@ export function GorevlerHub({ gorev, odul, eventDone, onEvent, onSeasonBoard, on
                 const r = tierReward(k)
                 const got = k <= tier
                 return (
-                  <li key={k} title={r.scarf ? scarfName(sScarf) : t('+{c} parça', { c: r.coins })} className={`flex aspect-square items-center justify-center border-2 text-[10px] font-bold leading-none ${got ? 'border-accent-2 bg-accent-2/25 text-cream' : 'border-line bg-ink/40 text-muted'}`}>
-                    {r.scarf ? <Swatch scarf={sScarf} size={14} /> : k % 5 === 0 ? r.coins : got ? '✓' : ''}
+                  <li key={k} title={r.scarf ? scarfName(sScarf) : k === SEASON_TIERS ? t('+{c} parça ve {s} atkısı', { c: r.coins, s: scarfName(peak) }) : t('+{c} parça', { c: r.coins })} className={`flex aspect-square items-center justify-center border-2 text-[10px] font-bold leading-none ${got ? 'border-accent-2 bg-accent-2/25 text-cream' : 'border-line bg-ink/40 text-muted'}`}>
+                    {r.scarf ? <Swatch scarf={sScarf} size={14} /> : k === SEASON_TIERS ? <Swatch scarf={peak} size={14} /> : k % 5 === 0 ? r.coins : got ? '✓' : ''}
                   </li>
                 )
               })}
@@ -194,9 +261,18 @@ export function GorevlerHub({ gorev, odul, eventDone, onEvent, onSeasonBoard, on
               <Swatch scarf={sScarf} size={18} />
               {t('{k}. basamakta {s} atkısı; yalnız bu sezon kazanılır.', { k: SCARF_TIER, s: scarfName(sScarf) })}
             </p>
-            <button className="pixel-btn tone mt-auto justify-center py-1.5 text-[13px] [--tone:var(--color-accent-2)]" onClick={onSeasonBoard}>
-              {ic(t('🏆 Sezon Sıralaması'))}
-            </button>
+            <p className="flex items-center gap-1.5 text-[12px] leading-snug text-muted short:hidden">
+              <Swatch scarf={peak} size={18} />
+              {t('Son basamak bir kez {s} atkısı verir.', { s: scarfName(peak) })}
+            </p>
+            <div className="mt-auto grid grid-cols-2 gap-1.5">
+              <button className="pixel-btn tone justify-center px-1.5 py-1.5 text-[13px] [--tone:var(--color-accent-2)]" onClick={() => onBoard('s')}>
+                {ic(t('🏆 Sezon Sıralaması'))}
+              </button>
+              <button className="pixel-btn tone justify-center px-1.5 py-1.5 text-[13px] [--tone:var(--color-accent-2)]" onClick={() => onBoard('a')} title={t('Ayda en çok farklı şehir bitiren yolcular.')}>
+                {ic(t('🧭 Ayın Gezgini'))}
+              </button>
+            </div>
           </section>
         </div>
       </div>

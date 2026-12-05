@@ -6,7 +6,7 @@ import { minScoreMs } from '@/lib/antiCheat'
 import { POINTS, runPoints } from '@/lib/points'
 import { db } from '@/lib/db'
 import { DAILY_RULES, dailyBossKey, dailyMiniKey, istanbulDay, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek } from '@/lib/extras'
-import { SEASON_BOARD, eventKey, eventOfWeek, monthOk, seasonBoardKeys } from '@/lib/gorevler'
+import { SEASON_BOARD, cityOfIsoWeek, cityOfWeek, eventKey, eventOfWeek, mondayOf, monthCityKey, monthCityKeys, monthOk, seasonBoardKeys, weekCityKey } from '@/lib/gorevler'
 import { kumCheck, kumDecode, kumEncode, kumKey, kumOrder } from '@/lib/kumsaati'
 import { nameKey, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
@@ -105,6 +105,8 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  * GET ?level=etkinlik&week=2026-H49                → Haftanın Etkinliği: üç şehrin hepsini bitirenler, toplam skor
  * GET ?level=kumsaati&week=2026-H49               → Kum Saati: haftanın koşuları (çok kesit önde, eşitse kısa toplam süre); satırda `n` kesit, `timeMs` toplam
  * GET ?level=sezon&month=2026-12                   → Sezon Sıralaması: ayın doğrulanmış günlük, turnuva ve etkinlik satırlarından puan (lib/gorevler.ts SEASON_BOARD)
+ * GET ?level=haftasehir&week=2026-H49             → Haftanın Şehri: o haftanın öne çıkan şehrinde o hafta koşulan en iyi süreler (satırlar şehir koşusundan türer)
+ * GET ?level=ayin&month=2026-12                    → Ayın Gezgini: ayda bitirilen farklı şehir sayısı (eşitse puan toplamı, sonra süre)
  * Hepsinde &names=a,b,c: yalnız bu oyuncular (arkadaşlar) ve &me
  * Hepsinde &lim=<n>: ilk n sıra (varsayılandan büyük, en çok 100: "Daha Fazla"), &q=<ad parçası>: yolcu araması; satırlarda `hero` (Uktun / Memo)
  * Hepsinde &me=<ad>: oyuncu ilk sıralarda değilse kendi satırı sonda gelir. Yanıt: { scores, total }
@@ -243,6 +245,35 @@ export async function GET(req: NextRequest) {
           group by p.id, p.name, p.name_key),
         t as (select *, row_number() over (order by points desc, plays desc, name_key asc)::int as rank, count(*) over ()::int as total from agg)
         select name, points, plays, hero, rank, total, name_key = ${me} as me
+        from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
+      return out(r.rows)
+    }
+    // Haftanın Şehri: o haftanın şehrinde yalnız o hafta koşulan, sunucuda doğrulanmış şehir koşuları (POST'ta türer)
+    if (level === 'haftasehir') {
+      const week = q.get('week') ?? tournamentWeek(istanbulDay(new Date()))
+      const city = /^\d{4}-H\d{2}$/.test(week) ? cityOfIsoWeek(week) : null
+      if (!city) return bad('Geçersiz hafta')
+      const points = pointsSql(sql`${goldOf(city)}::numeric`)
+      return out(await board(weekCityKey(week, city), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(20), scope, find, points))
+    }
+    // Ayın Gezgini: ayın `ayin:` satırları (oyuncu + şehir başına bir) sayılır; puan şehir puanlarının toplamı
+    if (level === 'ayin') {
+      const month = q.get('month') ?? istanbulDay(new Date()).slice(0, 7)
+      if (!monthOk(month)) return bad('Geçersiz ay')
+      const golds = sql.join(
+        LEVELS.map((l) => sql`(${monthCityKey(month, l.id)}::text, ${l.medals[0]}::numeric)`),
+        sql`, `,
+      )
+      const r = await db().execute(sql`
+        with agg as (
+          select p.name, p.name_key, count(*)::int as cities, sum(s.time_ms)::int as "timeMs", sum(s.plays)::int as plays,
+                 sum(${pointsSql(sql`g.gold`)})::int as points,
+                 (select v.data->>'character' from seksek_saves v where v.player_id = p.id) as hero
+          from seksek_scores s join seksek_players p on p.id = s.player_id join (values ${golds}) as g(level, gold) on g.level = s.level
+          where s.level in ${monthCityKeys(month)} and ${scope}
+          group by p.id, p.name, p.name_key),
+        t as (select *, row_number() over (order by cities desc, points desc, "timeMs" asc, name_key asc)::int as rank, count(*) over ()::int as total from agg)
+        select name, cities, "timeMs", plays, points, hero, rank, total, name_key = ${me} as me
         from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
       return out(r.rows)
     }
@@ -444,6 +475,14 @@ export async function POST(req: NextRequest) {
                           from seksek_scores where level = ${run.key} and player_id = ${me.id} limit 1`)
     ).rows[0] as { timeMs: number; minDeaths: number; maxItems: number; maxPoints: number | null } | undefined
     await upsert(me.id, me.name, run, 1)
+    // şehir koşusu dönem tablolarına da yazılır: Ayın Gezgini (ay + şehir) ve o haftanın şehriyse Haftanın Şehri. Satırlar
+    // yukarıda doğrulanmış aynı koşudur (istemci ayrı skor göndermez); yazılamazsa asıl skor yine kaydedilmiştir
+    if (LEVEL_IDS.has(String(b.level))) {
+      const today = istanbulDay(new Date())
+      const city = String(b.level)
+      const extra = [monthCityKey(today.slice(0, 7), city), ...(cityOfWeek(mondayOf(today)) === city ? [weekCityKey(tournamentWeek(today), city)] : [])]
+      for (const key of extra) await upsert(me.id, me.name, { ...run, key }, 1).catch(() => {})
+    }
     const better = {
       time: !prev || run.timeMs < prev.timeMs,
       deaths: !prev || run.deaths < prev.minDeaths,

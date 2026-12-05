@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOSS, BOSSES, burrowHoles, makeBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
+import { BOSS, BOSSES, bossCues, burrowHoles, makeBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
 import { LEVELS } from '../game/levels'
 import type { Projectile } from '../game/sim'
 import type { CityKey } from '../game/types'
@@ -310,6 +310,139 @@ describe('boss kademeleri', () => {
     expect(rage.move).toBeLessThan(calm.move * 0.85)
     expect(rage.warn).toBeCloseTo(calm.warn, 2)
     expect(rage.warn).toBeGreaterThanOrEqual(BOSS.warnMin)
+  })
+})
+
+describe('yeni saldırılar (5 Aralık 2026): yer dalgası, gök yağmuru, üçlü atış', () => {
+  /** tek hareketli boss'u bir can boyunca oynatır: işaret süreleri, doğan mermiler, son durum */
+  function run(move: 'sweep' | 'rain' | 'volley', tier: 1 | 2 | 3, x = 160, vx = 0) {
+    const b = makeBoss(solo(move, tier), 300, FLOOR, 100, 420)
+    const host = hostAt(x, FLOOR - 14, vx)
+    const warns: { secs: number; cols: number[]; airborne: number }[] = []
+    const born: { q: Projectile; t: number }[] = []
+    let t = 0
+    let was = ''
+    for (let i = 0; i < 120 * 14 && b.state !== 'tired'; i++, t += DT) {
+      const n = host.projectiles.length
+      updateBoss(b, host, DT)
+      // doğduğu andaki kopyası (dizideki nesne sonra ilerler)
+      for (const q of host.projectiles.slice(n)) born.push({ q: { ...q }, t })
+      if (b.state === 'warn' && was !== 'warn') warns.push({ secs: 0, cols: [...(b.cols ?? [])], airborne: host.projectiles.filter((q) => q.y + q.h < FLOOR - 1).length })
+      if (b.state === 'warn') warns[warns.length - 1].secs += DT
+      was = b.state
+      for (const q of host.projectiles) {
+        q.x += q.vx * DT
+        q.vy = (q.vy ?? 0) + (q.g ?? 0) * DT
+        q.y += q.vy * DT
+      }
+      host.projectiles = host.projectiles.filter((q) => q.y + q.h / 2 < FLOOR)
+    }
+    return { b, warns, born }
+  }
+
+  it('yer dalgası: kademe 1-2 iki, kademe 3 üç dalga; iki yana, alçak (üstünden atlanır), aralarında işaret, sonunda yorulur', () => {
+    for (const tier of [1, 2, 3] as const) {
+      const { b, warns, born } = run('sweep', tier)
+      expect(b.state).toBe('tired')
+      expect(b.span!).toBeGreaterThanOrEqual(BOSS.tiredMin)
+      expect(warns.length, `kademe ${tier}`).toBe(BOSS.sweepWaves[tier - 1])
+      expect(warns[0].secs).toBeGreaterThanOrEqual(BOSS.warnMin)
+      for (const w of warns.slice(1)) expect(w.secs).toBeGreaterThanOrEqual(BOSS.chainMin)
+      expect(born.length).toBe(2 * warns.length)
+      for (const { q } of born) {
+        expect(q.kind).toBe('wave')
+        expect(q.h).toBeLessThanOrEqual(10)
+        expect(q.y + q.h).toBeCloseTo(FLOOR, 6)
+      }
+      expect(new Set(born.map(({ q }) => Math.sign(q.vx))).size).toBe(2)
+      // dalgalar arası zıplamanın havada kaldığı süreden (~0,64 sn) uzun: inip yeniden zıplanır
+      const times = [...new Set(born.map((x) => x.t))]
+      for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1]).toBeGreaterThan(0.8)
+    }
+  })
+
+  it('yer dalgası arena kadar yol alıp söner (yol boyunca sonsuza dek kaymaz)', () => {
+    const { born } = run('sweep', 2)
+    const { q } = born[0]
+    const life = Math.sqrt(q.h / q.g!)
+    // arenanın genişliği (gövdenin gezdiği aralık + gövde) ve iki karo pay
+    expect(Math.abs(q.vx) * life).toBeLessThan(420 - 100 + solo('sweep', 2).w + 2 * 16 + 1)
+    expect(Math.abs(q.vx) * life).toBeGreaterThan(300)
+  })
+
+  it('gök yağmuru: sütunlar işaretten önce bellidir, nesne tam sütuna düşer, sütunlar arası oyuncuya geniş, yağmur inmeden yenisi işaretlenmez', () => {
+    for (const tier of [1, 2, 3] as const) {
+      const { b, warns, born } = run('rain', tier)
+      expect(b.state).toBe('tired')
+      expect(warns.length, `kademe ${tier}`).toBe(BOSS.rainVolleys[tier - 1])
+      expect(warns[0].secs).toBeGreaterThanOrEqual(BOSS.warnMin)
+      for (const w of warns) {
+        expect(w.airborne).toBe(0)
+        const xs = [...w.cols].sort((p, q) => p - q)
+        for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(48)
+      }
+      // işaret + düşüş en az 1,2 sn: koşan oyuncu (100 px/sn) iki sütun aralığı yol alır
+      const fall = landAt(born[0].q).t
+      expect(warns[0].secs + fall).toBeGreaterThan(1.2)
+      const all = warns.flatMap((w) => w.cols)
+      expect(born.length).toBe(all.length)
+      born.forEach(({ q }, i) => {
+        expect(q.kind).toBe('rain')
+        expect(Math.abs(landAt(q).x - all[i])).toBeLessThan(0.5)
+      })
+    }
+  })
+
+  it('gök yağmuru ve üçlü atış: sonraki salvo yarım aralık kayar (bir önceki boşluğa düşer)', () => {
+    for (const move of ['rain', 'volley'] as const) {
+      const { warns } = run(move, 3)
+      expect(warns.length).toBe(3)
+      const near = (xs: number[], x: number) => Math.min(...xs.map((v) => Math.abs(v - x)))
+      for (const x of warns[1].cols) expect(near(warns[0].cols, x), move).toBeGreaterThan(20)
+    }
+  })
+
+  it('üçlü atış: üç mermi aynı anda, işarette gösterilen yerlere düşer; salvo inmeden yenisi işaretlenmez', () => {
+    for (const tier of [1, 2, 3] as const) {
+      const { b, warns, born } = run('volley', tier, 140)
+      expect(b.state).toBe('tired')
+      expect(warns.length, `kademe ${tier}`).toBe(BOSS.volleys[tier - 1])
+      expect(warns[0].secs).toBeGreaterThanOrEqual(BOSS.warnMin)
+      for (const w of warns) expect(w.airborne).toBe(0)
+      const all = warns.flatMap((w) => w.cols)
+      expect(born.length).toBe(all.length)
+      born.forEach(({ q }, i) => expect(Math.abs(landAt(q).x - all[i])).toBeLessThan(1.5))
+      // aynı salvonun mermileri aynı adımda doğar
+      expect(new Set(born.slice(0, warns[0].cols.length).map((x) => x.t)).size).toBe(1)
+    }
+  })
+
+  it('duvarın dibindeki oyuncuya da boşluk kalır: noktalar arenanın içinde ve ortaya doğru uzar', () => {
+    for (const move of ['rain', 'volley'] as const) {
+      const { warns } = run(move, 3, 101)
+      for (const w of warns) {
+        // duvar dibinde de aynı sayıda nokta: taşan yerine öbür yandaki gelir
+        expect(w.cols.length).toBe(move === 'rain' ? BOSS.rainCols[2] : 3)
+        for (const x of w.cols) {
+          expect(x).toBeGreaterThanOrEqual(100)
+          expect(x).toBeLessThanOrEqual(420 + 24)
+        }
+      }
+    }
+  })
+
+  it('işaretteki hedef göstergesi atışın düşeceği yeri söyler (bossCues)', () => {
+    for (const tier of [1, 2, 3] as const) {
+      const b = makeBoss({ ...BOSSES.ankara, moves: ['throw'], tier }, 400, FLOOR, 100, 420)
+      const host = hostAt(180, FLOOR - 14, -60)
+      let cue: number[] = []
+      for (let i = 0; i < 120 * 12 && !host.projectiles.length; i++) {
+        cue = bossCues(b, host)
+        updateBoss(b, host, DT)
+      }
+      expect(cue.length).toBe(host.projectiles.length)
+      host.projectiles.forEach((q, i) => expect(Math.abs(landAt(q).x - cue[i]), `kademe ${tier}`).toBeLessThan(1.5))
+    }
   })
 })
 

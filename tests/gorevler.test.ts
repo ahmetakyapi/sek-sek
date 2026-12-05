@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { walletOf } from '../game/accessories'
 import { FIRST_BOOK, LEVELS } from '../game/levels'
 import { REWARD_SCARVES, ruleFits, scarfFor, shiftDay, tournamentWeek } from '../lib/extras'
+import { draftCity } from '../lib/quiz'
 import {
   COINS,
+  PEAK_SCARF,
+  WEEK_CITY_SCARF,
+  WEEK_CITY_WEEKS,
   DAILY_COUNT,
   DAILY_TASKS,
   EVENT_RULES,
@@ -20,6 +24,8 @@ import {
   cleanEvent,
   cleanProgress,
   cleanRewards,
+  cityOfIsoWeek,
+  cityOfWeek,
   dailyTasks,
   dealBought,
   dealRefund,
@@ -31,6 +37,8 @@ import {
   mergeProgress,
   mergeRewards,
   mondayOf,
+  monthCityKey,
+  monthCityKeys,
   rewardCoins,
   rewardScarves,
   seasonBoardKeys,
@@ -45,6 +53,8 @@ import {
   vitrinFor,
   weekMonday,
   weekMonth,
+  weekCityBoard,
+  weekCityKey,
   weekScarf,
   weeklyTasks,
   type RunReport,
@@ -418,5 +428,131 @@ describe('Sezon Sıralaması (saf karşılığı)', () => {
     expect(seasonBoardPoints(['gunluk:2026-12-03', 'gunluk-m:2026-12-03'])).toBe(45)
     expect(seasonBoardPoints(ev.cities.map((c) => `etkinlik:${ev.week}:${c}`))).toBe(3 * 20 + 30)
     expect(seasonBoardPoints(ev.cities.slice(0, 2).map((c) => `etkinlik:${ev.week}:${c}`))).toBe(40)
+  })
+})
+
+describe('Haftanın Şehri ve yeni görevler (5 Aralık 2026)', () => {
+  const WEEKS = Array.from({ length: 160 }, (_, i) => shiftDay('2026-11-02', 7 * i))
+  it('haftanın şehri: herkese aynı, art arda iki hafta aynı şehir yok, TASLAK şehir hiç seçilmez; ISO anahtarından bulunur', () => {
+    let prev = ''
+    for (const m of WEEKS) {
+      const c = cityOfWeek(m)
+      const l = LEVELS.find((x) => x.id === c)!
+      expect(l).toBeTruthy()
+      expect(draftCity(l)).toBe(false)
+      expect(c).not.toBe(prev)
+      prev = c
+      expect(cityOfIsoWeek(tournamentWeek(m))).toBe(c)
+      // haftanın her günü aynı şehir
+      expect(weekCityBoard(undefined, shiftDay(m, 6)).city).toBe(c)
+    }
+    expect(cityOfIsoWeek('2026-H99')).toBeNull()
+    // bilinen haftalar sabit (havuz büyüse de geçmiş ve bu hafta kaymaz)
+    expect(cityOfWeek('2026-11-30')).toBe('kutahya')
+    expect(cityOfWeek('2026-12-07')).toBe('canakkale')
+    // 4 Ocak 2027 haftasından önce yalnız 81 il sürümünden önceki 61 şehir
+    const old = new Set(LEVELS.slice(0, 61).map((l) => l.id))
+    for (const m of WEEKS.filter((x) => x < '2026-12-14')) expect(old.has(cityOfWeek(m))).toBe(true)
+    expect(weekCityKey('2026-H49', 'kutahya')).toBe('haftasehir:2026-H49:kutahya')
+    expect(monthCityKey('2026-12', 'izmir')).toBe('ayin:2026-12:izmir')
+    expect(monthCityKeys('2026-12')).toHaveLength(LEVELS.length)
+  })
+
+  it('haftanın şehri ödülü: bitirmek ve altın birer kez; para ve sezon puanı s: anahtarından; dört haftada atkı', () => {
+    const day = '2026-12-09'
+    const monday = mondayOf(day)
+    const c = cityOfWeek(monday)
+    const other = LEVELS.find((l) => l.id !== c)!.id
+    // başka şehir ve kurallı koşu sayılmaz
+    expect(applyRun(null, undefined, run({ levelId: other, medal: 3 }), day).odul?.[`s:${monday}`]).toBeUndefined()
+    expect(applyRun(null, undefined, run({ kind: 'kural', levelId: c, medal: 3 }), day).odul?.[`s:${monday}`]).toBeUndefined()
+    const a = applyRun(null, undefined, run({ levelId: c, medal: 2 }), day)
+    expect(a.odul![`s:${monday}`]).toBe(1)
+    expect(a.done.some((x) => x.text === 'Haftanın Şehri Bitti' && x.coins === COINS.weekCity)).toBe(true)
+    const b = applyRun(a.gorev, a.odul, run({ levelId: c, medal: 3 }), day)
+    expect(b.odul![`s:${monday}`]).toBe(3)
+    expect(b.done.map((x) => x.text)).toContain('Haftanın Şehrinde Altın')
+    expect(b.done.map((x) => x.text)).not.toContain('Haftanın Şehri Bitti')
+    // aynı hafta yeniden: ödül yok
+    expect(applyRun(b.gorev, b.odul, run({ levelId: c, medal: 3 }), day).done.some((x) => x.text.startsWith('Haftanın Şehri'))).toBe(false)
+    expect(weekCityBoard(b.odul, day)).toMatchObject({ city: c, done: true, gold: true, weeks: 1 })
+    expect(seasonPoints({ [`s:${monday}`]: 3 })).toEqual({ [weekMonth(monday)]: POINTS.weekCity + POINTS.weekCityGold })
+    expect(rewardCoins({ [`s:${monday}`]: 3 })).toBe(COINS.weekCity + COINS.weekCityGold + (tierOf(POINTS.weekCity + POINTS.weekCityGold) >= 1 ? 1 : 0))
+    expect(cleanRewards({ [`s:${monday}`]: 3, 's:kötü': 1 })).toEqual({ [`s:${monday}`]: 3 })
+    // dört ayrı hafta: Pusula Kırmızısı
+    const four: Record<string, number> = {}
+    for (let i = 0; i < WEEK_CITY_WEEKS; i++) four[`s:${shiftDay('2026-11-30', 7 * i)}`] = 1
+    expect(rewardScarves(four).has(WEEK_CITY_SCARF)).toBe(true)
+    delete four['s:2026-11-30']
+    expect(rewardScarves(four).has(WEEK_CITY_SCARF)).toBe(false)
+    expect(scarfFor(WEEK_CITY_SCARF).id).toBe(WEEK_CITY_SCARF)
+  })
+
+  it('Sezon Yolu zirvesi: 25. basamağa varan ay Zirve Altını açar', () => {
+    const many: Record<string, number> = {}
+    for (let i = 0; i < 31; i++) many[`g:${shiftDay('2026-12-01', i)}`] = 0b1111
+    for (const m of ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28']) many[`h:${m}`] = 0b11111
+    expect(tierOf(seasonPoints(many)['2026-12'])).toBe(SEASON_TIERS)
+    expect(rewardScarves(many).has(PEAK_SCARF)).toBe(true)
+    expect(rewardScarves({ 'g:2026-12-01': 0b1111 }).has(PEAK_SCARF)).toBe(false)
+    expect(scarfFor(PEAK_SCARF).id).toBe(PEAK_SCARF)
+  })
+
+  it('yeni görevler yalnız sona eklendi ve büyüme satırından önce seçilmez; bugünün seçimi sabit', () => {
+    expect(DAILY_TASKS.slice(12, 16).map((t) => t.id)).toEqual(['kum', 'defter2', 'temizm', 'guc'])
+    expect(WEEKLY_TASKS.slice(9, 13).map((t) => t.id)).toEqual(['kumtek', 'kum', 'defter2', 'guc'])
+    const newD = new Set(DAILY_TASKS.slice(16).map((t) => t.id))
+    const newW = new Set(WEEKLY_TASKS.slice(13).map((t) => t.id))
+    expect([...newD]).toEqual(['haftasehir', 'altin', 'uchatira', 'dash'])
+    expect([...newW]).toEqual(['haftasehir', 'uchatira', 'dash', 'zipla'])
+    for (let d = '2026-01-01'; d < '2026-12-08'; d = shiftDay(d, 1)) for (const t of dailyTasks(d)) expect(newD.has(t.id)).toBe(false)
+    for (let d = '2026-01-05'; d < '2026-12-14'; d = shiftDay(d, 7)) for (const t of weeklyTasks(d)) expect(newW.has(t.id)).toBe(false)
+    // 5 Aralık 2026 (bugün) sabit
+    expect(dailyTasks('2026-12-05').map((t) => t.id)).toEqual(['bas', 'bronz', 'hatira'])
+    expect(weeklyTasks('2026-12-05').map((t) => t.id)).toEqual(['meydan', 'etkinlik', 'bas', 'altin'])
+    // geçiş günlerinde de art arda ortak görev yok, sonra hepsi gelir
+    const a = new Set(dailyTasks('2026-12-07').map((t) => t.id))
+    expect(dailyTasks('2026-12-08').some((t) => a.has(t.id))).toBe(false)
+    const seenD = new Set(Array.from({ length: 120 }, (_, i) => shiftDay('2026-12-08', i)).flatMap((x) => dailyTasks(x).map((t) => t.id)))
+    for (const id of newD) expect(seenD.has(id)).toBe(true)
+    const seenW = new Set(WEEKS.filter((m) => m >= '2026-12-14').flatMap((m) => weeklyTasks(m).map((t) => t.id)))
+    for (const id of newW) expect(seenW.has(id)).toBe(true)
+  })
+
+  it('yeni görevler yalnız ölçülen sayılardan: haftanın şehri o günün haftasına bağlı', () => {
+    const d = (id: string) => DAILY_TASKS.find((t) => t.id === id)!
+    const w = (id: string) => WEEKLY_TASKS.find((t) => t.id === id)!
+    const day = '2026-12-09'
+    const c = cityOfWeek(mondayOf(day))
+    expect(d('haftasehir').count(run({ levelId: c }), day)).toBe(1)
+    expect(d('haftasehir').count(run({ levelId: c }), shiftDay(day, 7))).toBe(cityOfWeek(shiftDay(mondayOf(day), 7)) === c ? 1 : 0)
+    expect(d('haftasehir').count(run({ levelId: c }))).toBe(0)
+    expect(d('haftasehir').count(run({ kind: 'kural', levelId: c }), day)).toBe(0)
+    expect(w('haftasehir').count(run({ levelId: c, medal: 2 }), day)).toBe(0)
+    expect(w('haftasehir').count(run({ levelId: c, medal: 3 }), day)).toBe(1)
+    expect(d('altin').count(run({ medal: 3 }))).toBe(1)
+    expect(d('altin').count(run({ kind: 'mucadele', medal: 3 }))).toBe(0)
+    expect(d('uchatira').count(run({ items: 3 }))).toBe(1)
+    expect(d('uchatira').count(run({ items: 2 }))).toBe(0)
+    expect(w('dash').count(run({ kind: 'mucadele', dashes: 12 }))).toBe(12)
+    expect(w('zipla').count(run({ kind: 'boss', jumps: 30 }))).toBe(30)
+  })
+
+  it('etkinliğin yeni kuralları 14 Aralık 2026 haftasından girer; Haftanın Şehri satırı sezon anahtarlarında', () => {
+    const fresh = EVENT_RULES.slice(20)
+    expect(fresh).toEqual(['kaos', 'hiz', 'ceza', 'hatira', 'dashsiz'])
+    for (let m = '2026-01-05'; m < '2026-12-14'; m = shiftDay(m, 7)) expect(fresh).not.toContain(eventFor(m).rule)
+    const later = new Set<string>()
+    for (let m = '2026-12-14'; m < '2028-12-04'; m = shiftDay(m, 7)) {
+      const ev = eventFor(m)
+      later.add(ev.rule)
+      expect(new Set(ev.cities).size).toBe(3)
+    }
+    for (const r of fresh) expect(later.has(r)).toBe(true)
+    const keys = seasonBoardKeys('2026-12')
+    const wk = keys.filter((k) => k.startsWith('haftasehir:'))
+    expect(wk).toHaveLength(5)
+    expect(wk[0]).toBe(weekCityKey('2026-H49', cityOfWeek('2026-11-30')))
+    expect(seasonBoardPoints([wk[0]])).toBe(20)
   })
 })

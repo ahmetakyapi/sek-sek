@@ -25,7 +25,8 @@ import { DAILY_RULES, extraMissing, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatSec, formatTime } from '@/lib/storage'
 import { lastMode, markIntroSeen, rememberCity, rememberMode, seenIntros, type LastMode } from '@/lib/recentCities'
-import { FILTERS, MODES, NAME, TILE_ORDER, matchesQuery, modeForDigit, neighbor, passesFilter, recommend, type ModeFilter, type ModeId, type TileId } from '@/lib/modeHints'
+import { FAMILY, MODES, NAME, TILES, TILE_ORDER, matchesQuery, neighbor, recommend, tileById, tileForDigit, tileMatches, type Family, type ModeId, type Tile, type TileId } from '@/lib/modeHints'
+import { KupaGlyph } from '@/components/Kupa'
 
 /** Yan yana yarışta bitiremeyen oyuncunun skoru: her gerçek süreden büyük */
 export const DNF = 1e9
@@ -53,7 +54,10 @@ export function SetupHead({ title, note, side, onBack }: { title: React.ReactNod
   )
 }
 
-/** Modlar: Günlük Meydan Okuma, Kurallı Koşu, Mücadeleler, Düello, Boss Rush, Maraton. Her kart ne olduğunu, kuralını ve oyuncunun durumunu söyler. */
+/**
+ * Modlar: üstte Bugün (öne çıkan Günlük Meydan Okuma + Günün Üçlüsü, Haftalık Turnuva, Haftanın Etkinliği), altında ailelere göre on kutucuk.
+ * Birbirinin çeşidi olan modlar tek kutucukta (`TILES`): tek çeşitli kutucuk modu açar, çoklusu ekranın içinde çeşit sayfasını.
+ */
 export function ModesHub({
   daily,
   mark,
@@ -79,9 +83,8 @@ export function ModesHub({
   onDuel,
   onCoop,
   onRush,
-  marathonOpen,
-  marathonBest,
-  onMarathon,
+  kupa,
+  onKupa,
   onRules,
   ruleCount,
   onRage,
@@ -151,9 +154,9 @@ export function ModesHub({
   onDuel: () => void
   onCoop: () => void
   onRush: (variant?: 'kabus' | 'cifte') => void
-  marathonOpen: boolean
-  marathonBest: { timeMs: number } | null
-  onMarathon: () => void
+  /** Bölge Kupası: kupası açık bölge sayısı ve kazanılan madalyalar */
+  kupa: { open: number; tally: { gold: number; silver: number; bronze: number; regions: number } }
+  onKupa: () => void
   onRules: () => void
   /** Kurallı Koşu'da yazılmış rekor sayısı */
   ruleCount: number
@@ -166,7 +169,7 @@ export function ModesHub({
   touch?: boolean
   /** bugünün günlük hakkı kullanıldı (başlandı ya da bitti) */
   dailyUsed: boolean
-  /** en az bir şehirde rekoru olan kurallar (simge panosunda parlar) */
+  /** en az bir şehirde rekoru olan kurallar */
   tried: string[]
   onRageCourses: () => void
   /** bitirilen Öfke Parkuru sayısı */
@@ -193,10 +196,9 @@ export function ModesHub({
   storyMet: number
   tournament: TournamentMark | null
   onMirror: () => void
-  /** otuz şehir bitti mi (Ayna Yolu açık) */
+  /** ilk defter bitti mi (Ayna Yolu ve Speedrun açık) */
   mirrorOpen: boolean
   mirrorDone: number
-  /** speedrun tam turları (ilk defter bitince açık; mirrorOpen ile aynı koşul) */
   onTour: (kind: 'tur' | 'aynaTur') => void
   tourBest: { timeMs: number } | null
   aynaTourBest: { timeMs: number } | null
@@ -242,7 +244,7 @@ export function ModesHub({
     rage: { name: t('Sinir Bozucu'), ok: rulesOpen, fn: onRage },
     chase: { name: t('Kovalamaca'), ok: chaseCities > 0, fn: onChase },
     rush: { name: t('Boss Rush'), ok: rushOpen, fn: () => onRush() },
-    marathon: { name: t('Maraton'), ok: marathonOpen, fn: onMarathon },
+    kupa: { name: t('Bölge Kupası'), ok: kupa.open > 0, fn: onKupa },
     challenges: { name: t('Mücadeleler'), ok: true, fn: onChallenges },
     tournament: { name: t('Haftalık Turnuva'), ok: true, fn: onTournament },
     duel: { name: t('Düello'), ok: true, fn: onDuel },
@@ -254,87 +256,98 @@ export function ModesHub({
   }
   const cont = last && resume[last.id]?.ok ? resume[last.id] : null
 
-  // arama, süzgeç, ilk giriş kartı
+  // arama, açık çeşit sayfası, ilk giriş kartı
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<ModeFilter>('all')
+  const [sheet, setSheet] = useState<TileId | null>(null)
+  const sheetRef = useRef(sheet)
+  sheetRef.current = sheet
   const [intro, setIntro] = useState<ModeId | null>(null)
   const [seen, setSeen] = useState<string[]>([])
-  useEffect(() => (setSeen(seenIntros()), markIntroSeen('hub-v2')), [])
+  useEffect(() => (setSeen(seenIntros()), markIntroSeen('hub-v3')), [])
   const searchRef = useRef<HTMLInputElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
-  const filtering = query.trim() !== '' || filter !== 'all'
+  const searching = query.trim() !== ''
   const open: Record<ModeId, boolean> = {
     daily: true,
     trio: true,
     tournament: true,
-    rules: rulesOpen,
-    challenges: true,
-    mirror: mirrorOpen,
-    tour: mirrorOpen,
-    rush: rushOpen,
-    tower: rushOpen,
-    marathon: marathonOpen,
-    chase: chaseCities > 0,
-    rage: rulesOpen,
-    chain: chain.open,
-    rooms: rooms.open > 0,
-    cark: rulesOpen,
     event: true,
+    rules: rulesOpen,
+    cark: rulesOpen,
+    rage: rulesOpen,
+    chase: chaseCities > 0,
+    rageCourses: rulesOpen && RAGE_COURSES.length > 0,
+    challenges: true,
+    rooms: rooms.open > 0,
+    chain: chain.open,
     kumsaati: challengeDone >= KUM_UNLOCK,
+    rush: rushOpen,
+    rushKabus: rushOpen,
+    rushCifte: rushOpen,
+    tower: rushOpen,
+    kupa: kupa.open > 0,
+    tour: mirrorOpen,
+    aynaTour: mirrorOpen,
+    mirror: mirrorOpen,
     duel: true,
     coop: true,
-    gezgin: true,
-    calm: true,
     story: true,
+    calm: true,
+    gezgin: true,
     quiz: quiz.open,
     editor: true,
     community: true,
   }
-  const trioStrip: Record<'daily' | 'trio' | 'tournament', string[]> = {
-    daily: [t('Günlük Meydan Okuma'), t(rule.name), t(rule.text)],
-    trio: [t('Günün Üçlüsü'), t('Günün Mücadelesi'), t('Günün Boss’u')],
-    tournament: [t('Haftalık Turnuva')],
-  }
-  const stripShown = (['daily', 'trio', 'tournament'] as const).some((id) => matchesQuery(query, [...trioStrip[id], MODES[id].tags]) && passesFilter(filter, id, open[id]))
   // Günün Üçlüsü'ne verilecek tek dokunuş: bitmemiş parçaya
   const trioOpen = () => (parts.mini ? go('daily-boss', onBoss) : go('daily-mini', onMini))()
   const actions: Record<ModeId, () => void> = {
     daily: onDaily,
     trio: trioOpen,
     tournament: go('tournament', onTournament),
-    rules: go('rules', onRules),
-    challenges: go('challenges', onChallenges),
-    mirror: go('mirror', onMirror),
-    tour: go('tour', () => onTour('tur')),
-    rush: go('rush', () => onRush()),
-    tower: onTower,
-    marathon: go('marathon', onMarathon),
-    chase: go('chase', onChase),
-    rage: go('rage', onRage),
-    chain: onChain,
-    rooms: onRooms,
-    cark: onCark,
     event: onEvent,
+    rules: go('rules', onRules),
+    cark: onCark,
+    rage: go('rage', onRage),
+    chase: go('chase', onChase),
+    rageCourses: onRageCourses,
+    challenges: go('challenges', onChallenges),
+    rooms: onRooms,
+    chain: onChain,
     kumsaati: onKum,
+    rush: go('rush', () => onRush()),
+    rushKabus: () => onRush('kabus'),
+    rushCifte: () => onRush('cifte'),
+    tower: onTower,
+    kupa: go('kupa', onKupa),
+    tour: go('tour', () => onTour('tur')),
+    aynaTour: () => onTour('aynaTur'),
+    mirror: go('mirror', onMirror),
     duel: go('duel', onDuel),
     coop: go('coop', onCoop),
-    gezgin: onGezgin,
-    calm: onCalm,
     story: onStory,
+    calm: onCalm,
+    gezgin: onGezgin,
     quiz: onQuiz,
     editor: onEditor,
     community: onCommunity,
   }
-  /** kutucuğa basılınca: ilk kez giriliyorsa önce kısa "nasıl oynanır" kartı, sonra mod */
+  /** çeşide basılınca: ilk kez giriliyorsa önce kısa "nasıl oynanır" kartı, sonra mod */
   const activate = (id: ModeId) => {
     if (!open[id]) return
     if (MODES[id].howto.length && !seen.includes(id)) setIntro(id)
     else actions[id]()
   }
-  const recs = filtering
+  /** kutucuğa basılınca: tek çeşitliyse mod, çokluysa çeşit sayfası */
+  const openTile = (tile: Tile) => {
+    if (tile.variants.length === 1) return activate(tile.variants[0])
+    setSheet(tile.id)
+    setQuery('')
+  }
+  const kupaWon = kupa.tally.regions
+  const recs = searching || sheet
     ? []
-    : recommend({ cities: citiesDone, ruleRecords: ruleCount, bossesBeaten, rushNeeds, rushPlayed: !!rushBest, dailyUsed, trioDone: trioN, mirrorOpen, mirrorDone, challengeDone, last: last?.id ?? null, skip: ['daily', 'trio'] }).filter((r) => open[r.id])
-  // "/" aramaya götürür, 1-9 ilk dokuz moda atlar; yazı alanındayken ve kart açıkken dokunmaz
+    : recommend({ cities: citiesDone, ruleRecords: ruleCount, bossesBeaten, rushNeeds, rushPlayed: !!rushBest, dailyUsed, trioDone: trioN, mirrorOpen, mirrorDone, challengeDone, kupaOpen: kupa.open > 0, kupaWon, last: last?.id ?? null, skip: ['daily', 'trio'] }).filter((r) => open[r.id])
+  // "/" aramaya götürür, 1-9 ızgaradaki (ya da çeşit sayfasındaki) sıradaki kutucuğa atlar; yazı alanındayken ve kart açıkken dokunmaz
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || intro) return
@@ -345,8 +358,10 @@ export function ModesHub({
         searchRef.current?.focus()
         return
       }
-      const id = modeForDigit(e.key)
-      const tile = id && gridRef.current?.querySelector<HTMLElement>(`[data-tile="${id}"]`)
+      if (!/^[1-9]$/.test(e.key)) return
+      // ızgarada kutucuk kimliğiyle (arama gizlese de sıra sabit), çeşit sayfasında sıradaki çeşit
+      const id = tileForDigit(e.key)
+      const tile = sheetRef.current ? gridRef.current?.querySelectorAll<HTMLElement>('[data-tile]')[Number(e.key) - 1] : id && gridRef.current?.querySelector<HTMLElement>(`[data-tile="${id}"]`)
       if (tile) {
         e.preventDefault()
         tile.focus()
@@ -356,6 +371,10 @@ export function ModesHub({
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
   }, [intro])
+  // çeşit sayfası açılınca odak ilk açık çeşide (klavyeyle gelen yerini kaybetmesin)
+  useEffect(() => {
+    if (sheet) gridRef.current?.querySelector<HTMLElement>('[data-tile]:not([aria-disabled])')?.focus({ preventScroll: true })
+  }, [sheet])
   /** ızgarada oklarla kutucuklar arasında gez */
   const onGridKey = (e: React.KeyboardEvent) => {
     const dir = ({ ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } as Record<string, Parameters<typeof neighbor>[2]>)[e.key]
@@ -375,41 +394,280 @@ export function ModesHub({
       els[to].scrollIntoView({ block: 'nearest' })
     }
   }
-  const modeName = Object.fromEntries((Object.keys(NAME) as ModeId[]).map((id) => [id, t(NAME[id])])) as Record<ModeId, string>
-  const tileDesc: Record<TileId, string> = {
-    rules: t('Şehri ve kuralı seç, rekorunu yaz.'),
-    challenges: t('Zor şehirlerin en sıkı yerlerini kısa parkurlarda dene.'),
-    mirror: t('Otuz şehri sağdan sola, aynalı haritalarda koş.'),
-    tour: t('Otuz şehri arka arkaya, tek sürede bitir.'),
-    rush: t('Yendiğin boss’larla arka arkaya dövüş.'),
-    tower: t('Kat kat tırman: her boss bir öncekinden hızlı, üç hakkın var.'),
-    marathon: t('Rastgele üç şehri tek nefeste koş.'),
-    chase: t('Kangal izini sürer: yakalanmadan bitir.'),
-    rage: t('Kaygan, karanlık, ters tuşlar: zorlu kurallar.'),
-    chain: t('Bir kademenin parkurlarını arka arkaya koş, beş canla.'),
-    rooms: t('Kapalı bulmaca odaları: anahtar, sandık, ışınlanma, uçuş.'),
-    cark: t('Çark şehri ve kuralı seçer; bitir, parça kazan.'),
-    event: t('Her hafta bir Sinir Bozucu kuralıyla üç şehir; toplam skor sıralanır.'),
-    kumsaati: t('Haftanın kesitleri arka arkaya; her kesit kum saatine süre ekler.'),
-    duel: t('İki oyuncu aynı yolda yarışır, yan yana ya da sırayla.'),
-    coop: t('İki yolcu tek klavyede birlikte ilerler.'),
-    gezgin: t('Tohumdan çıkan kesitleri koş, toplamını yaz.'),
-    calm: t('Süresiz, düşüşsüz gez; fotoğraf çek.'),
-    story: t('Şehir insanlarıyla konuş, cevap ver, tanış.'),
-    quiz: t('Gezdiğin şehirlerden on soruluk bilgi yarışması.'),
-    editor: t('Kendi bölümünü ve boss’unu çiz, paylaş.'),
-    community: t('Başka yolcuların çizdiği yolları oyna ve beğen.'),
+  const off = (on: boolean) => (on ? '' : 'opacity-40')
+  /** her çeşidin kutucuk bilgisi: açıklama, tek satır durum, çizim, isteğe bağlı ilerleme ve sıralama kısayolu */
+  const V: Record<Exclude<ModeId, 'daily' | 'trio' | 'tournament' | 'event'>, { desc: string; status: string; art: React.ReactNode; progress?: number; rank?: () => void }> = {
+    rules: {
+      desc: t('Şehri ve kuralı seç, rekorunu yaz.'),
+      status: !rulesOpen ? t('Bir şehri bitirince açılır') : ruleCount ? t('{n} rekor', { n: ruleCount }) : t('On kural'),
+      rank: () => onBoard('modlar', '', 'tekcan'),
+      art: (
+        <span className={`grid grid-cols-2 gap-0.5 text-accent-2 ${off(rulesOpen)}`}>
+          {(['tekcan', 'zaman', 'kanatli', 'suzulus'] as DailyRule[]).map((r) => (
+            <span key={r} className="flex h-[21px] w-[21px] items-center justify-center rounded-sm bg-accent/15">
+              <RuleIcon rule={r} size={15} />
+            </span>
+          ))}
+        </span>
+      ),
+    },
+    cark: {
+      desc: t('Çark şehri ve kuralı seçer; bitir, parça kazan.'),
+      status: !rulesOpen ? t('Bir şehri bitirince açılır') : cark.left ? `${t('{n} ödüllü çevirme', { n: cark.left })}${cark.streak ? ` · 🔥 ${cark.streak}` : ''}` : `${t('Bugün serbest')}${cark.streak ? ` · 🔥 ${cark.streak}` : ''}`,
+      art: <CarkGlyph className={`h-[46px] w-[46px] ${off(rulesOpen)}`} />,
+    },
+    rage: {
+      desc: t('Kaygan, karanlık, ters tuşlar: zorlu kurallar.'),
+      status: !rulesOpen ? t('Bir şehri bitirince açılır') : t('{n}/{total} denendi', { n: rageTried, total: RAGE_RULES.length }),
+      progress: rulesOpen ? rageTried / RAGE_RULES.length : undefined,
+      rank: () => onBoard('modlar', '', 'cehennem'),
+      art: (
+        <span className={`grid grid-cols-2 gap-0.5 ${off(rulesOpen)}`}>
+          {(['kaygan', 'basasagi', 'karanlik', 'cehennem'] as DailyRule[]).map((r) => (
+            <span key={r} className="flex h-[21px] w-[21px] items-center justify-center rounded-sm" style={{ color: FAMILIES[RULE_ART[r].family].color, background: `${FAMILIES[RULE_ART[r].family].color}24` }}>
+              <RuleIcon rule={r} size={15} />
+            </span>
+          ))}
+        </span>
+      ),
+    },
+    chase: {
+      desc: t('Kangal izini sürer: yakalanmadan bitir.'),
+      status: chaseCities ? t('{n} şehirde açık', { n: chaseCities }) : t('Bir şehri bitirince açılır'),
+      rank: () => onBoard('modlar', '', 'kovala'),
+      art: <DogFigure className={`h-[40px] w-[54px] ${off(chaseCities > 0)}`} />,
+    },
+    rageCourses: {
+      desc: t('Elle çizilmiş uzun ve çok zor yollar.'),
+      status: rulesOpen ? t('{n}/{m} bitti', { n: rageCoursesDone, m: RAGE_COURSES.length }) : t('Bir şehri bitirince açılır'),
+      progress: rulesOpen && RAGE_COURSES.length ? rageCoursesDone / RAGE_COURSES.length : undefined,
+      art: <RuleIcon rule="cehennem" size={34} className={`text-coral ${off(rulesOpen)}`} />,
+    },
+    challenges: {
+      desc: t('Zor şehirlerin en sıkı yerlerini kısa parkurlarda dene.'),
+      status: t('{n}/{m} bitti', { n: challengeDone, m: CHALLENGES.length + MASTER_COURSES.length }),
+      progress: challengeDone / (CHALLENGES.length + MASTER_COURSES.length),
+      art: <PeakGlyph className="h-[40px] w-[48px]" />,
+    },
+    rooms: {
+      desc: t('Kapalı bulmaca odaları: anahtar, sandık, ışınlanma, uçuş.'),
+      status: rooms.open ? t('{n}/{m} oda çıkıldı', { n: rooms.done, m: rooms.total }) : t('İstanbul bitince açılır'),
+      progress: rooms.open ? rooms.done / rooms.total : undefined,
+      art: (
+        // iki ışınlanma kapısı ve aralarında sandık: odaların üç fikri tek çizimde
+        <svg viewBox="0 0 54 40" className={`h-[40px] w-[54px] ${off(rooms.open > 0)}`} aria-hidden>
+          <ellipse cx="9" cy="20" rx="6" ry="13" fill="none" stroke="#5ad6c6" strokeWidth="3" />
+          <ellipse cx="45" cy="20" rx="6" ry="13" fill="none" stroke="#5ad6c6" strokeWidth="3" />
+          <rect x="18" y="20" width="18" height="13" rx="2" fill="#a8652e" stroke="#5a3418" strokeWidth="1.5" />
+          <path d="M18 24 Q27 13 36 24" fill="#c98a45" stroke="#5a3418" strokeWidth="1.5" />
+          <rect x="25" y="23" width="4" height="5" rx="1" fill="#ffcc66" />
+        </svg>
+      ),
+    },
+    chain: {
+      desc: t('Bir kademenin parkurlarını arka arkaya koş, beş canla.'),
+      status: chain.open ? (chain.best ? t('Usta rekoru {time} · ♥{lives}', { time: formatTime(chain.best.ms), lives: chain.best.lives }) : t('Usta, Efsane ve Kâbus zincirleri')) : t('{city} bitince açılır', { city: chain.city }),
+      art: (
+        <span className={`flex items-center ${off(chain.open)}`} aria-hidden>
+          {(['var(--color-gold)', 'var(--color-coral)', 'var(--color-nightmare)'] as const).map((c, i) => (
+            <span key={c} className="flex items-center">
+              {i > 0 && <span className="h-[3px] w-[7px] rounded-full bg-cream/40" />}
+              <span className="flex h-[16px] w-[16px] rotate-45 items-center justify-center rounded-[3px] shadow-[0_0_0_2px_#0e0d22]" style={{ background: c }} />
+            </span>
+          ))}
+        </span>
+      ),
+    },
+    kumsaati: {
+      desc: t('Haftanın kesitleri arka arkaya; her kesit kum saatine süre ekler.'),
+      status: challengeDone < KUM_UNLOCK ? t('{k}/{n} mücadele bitir, açılsın', { n: KUM_UNLOCK, k: challengeDone }) : kum?.week === kumWeek(today) ? t('Bu hafta {n} kesit', { n: kum.n }) : t('Bu haftanın kesitleri hazır'),
+      rank: () => onBoard('modlar', 'kumsaati'),
+      art: <HourglassGlyph fill={0.65} className={`h-[42px] w-[31px] ${off(challengeDone >= KUM_UNLOCK)}`} />,
+    },
+    rush: {
+      desc: t('Yendiğin boss’larla arka arkaya dövüş.'),
+      status: rushOpen ? (rushBest ? t('Rekor {time}', { time: formatTime(rushBest.timeMs) }) : t('{n} boss hazır', { n: bossesBeaten })) : t('{k}/{n} boss yen, açılsın', { n: rushNeeds, k: bossesBeaten }),
+      rank: () => onBoard('modlar', 'rush'),
+      art: <BossFigure city="istanbul" className={`h-[42px] w-[52px] ${off(rushOpen)}`} />,
+    },
+    rushKabus: {
+      desc: t('Her boss en yüksek kademede ve %30 hızlı.'),
+      status: rushOpen ? (rushPlus.kabus ? t('Rekor {time}', { time: formatTime(rushPlus.kabus.timeMs) }) : t('{n} boss hazır', { n: bossesBeaten })) : t('{k}/{n} boss yen, açılsın', { n: rushNeeds, k: bossesBeaten }),
+      rank: () => onBoard('modlar', 'rush'),
+      art: <BossFigure city="erzurum" className={`h-[42px] w-[52px] ${off(rushOpen)}`} />,
+    },
+    rushCifte: {
+      desc: t('Her arenada iki boss birden.'),
+      status: rushOpen ? (rushPlus.cifte ? t('Rekor {time}', { time: formatTime(rushPlus.cifte.timeMs) }) : t('{n} boss hazır', { n: bossesBeaten })) : t('{k}/{n} boss yen, açılsın', { n: rushNeeds, k: bossesBeaten }),
+      rank: () => onBoard('modlar', 'rush'),
+      art: (
+        <span className={`flex items-end ${off(rushOpen)}`}>
+          <BossFigure city="kocaeli" className="h-[30px] w-[30px]" />
+          <BossFigure city="edirne" className="-ml-1.5 h-[34px] w-[30px]" />
+        </span>
+      ),
+    },
+    tower: {
+      desc: t('Kat kat tırman: her boss bir öncekinden hızlı, üç hakkın var.'),
+      status: rushOpen ? (towerBest ? t('Rekor {n}. kat', { n: towerBest.floors }) : t('Bu haftanın kulesi hazır')) : t('{k}/{n} boss yen, açılsın', { n: rushNeeds, k: bossesBeaten }),
+      art: <BossFigure city="ankara" className={`h-[42px] w-[52px] ${off(rushOpen)}`} />,
+    },
+    kupa: {
+      desc: t('Bir bölgenin şehirleri arka arkaya: boss arenaları ve kesitler, bölge madalyası.'),
+      status: !kupa.open ? t('Bir bölgede iki şehir bitir, açılsın') : kupaWon ? t('{n}/7 bölgede kupa', { n: kupaWon }) : t('{n} bölge hazır', { n: kupa.open }),
+      progress: kupa.open ? kupaWon / 7 : undefined,
+      art: <KupaGlyph color={kupa.tally.gold ? '#ffcc66' : kupa.tally.silver ? '#d5dcef' : kupa.tally.bronze ? '#d79a62' : '#ffcc66'} className={`h-[46px] w-[46px] ${off(kupa.open > 0)}`} />,
+    },
+    tour: {
+      desc: t('Otuz şehri arka arkaya, tek sürede bitir.'),
+      status: mirrorOpen ? (tourBest ? t('Tam Tur {time}', { time: formatTime(tourBest.timeMs) }) : t('Rekorunu yaz')) : t('Otuz şehri bitirince açılır'),
+      rank: () => onBoard('speedrun'),
+      art: <RuleIcon rule="zaman" size={32} className={`text-gold ${off(mirrorOpen)}`} />,
+    },
+    aynaTour: {
+      desc: t('Otuz şehir aynalı, arka arkaya ve tek sürede.'),
+      status: mirrorOpen ? (aynaTourBest ? t('Rekor {time}', { time: formatTime(aynaTourBest.timeMs) }) : t('Rekorunu yaz')) : t('Otuz şehri bitirince açılır'),
+      rank: () => onBoard('speedrun'),
+      art: <RuleIcon rule="zaman" size={32} className={`-scale-x-100 text-accent-2 ${off(mirrorOpen)}`} />,
+    },
+    mirror: {
+      desc: t('Otuz şehri sağdan sola, aynalı haritalarda koş.'),
+      status: mirrorOpen ? (mirrorDone ? t('{n} ayna rekoru', { n: mirrorDone }) : t('Kapı açık')) : t('Otuz şehri bitirince açılır'),
+      art: (
+        <span className={`flex items-end ${off(mirrorOpen)}`}>
+          <Portrait id="uktun" className="w-[30px]" />
+          <Portrait id="uktun" className="w-[30px] -scale-x-100 opacity-55" />
+        </span>
+      ),
+    },
+    duel: {
+      desc: t('İki oyuncu aynı yolda yarışır, yan yana ya da sırayla.'),
+      status: t('1, 3 ya da 5 tur'),
+      art: (
+        <span className="relative flex items-end">
+          <Portrait id="uktun" className="w-[32px] rotate-[-6deg]" />
+          <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 font-display text-[12px] text-accent-2 [text-shadow:0_2px_0_#0e0d22]">vs</span>
+          <Portrait id="memo" className="-ml-1 w-[32px] rotate-[6deg]" />
+        </span>
+      ),
+    },
+    coop: {
+      desc: t('İki yolcu tek klavyede birlikte ilerler.'),
+      status: touch ? t('Klavye ya da iki oyun kolu ister') : t('Şehir, boss ya da parkur'),
+      art: (
+        <span className="flex items-end">
+          <Portrait id="uktun" className="w-[32px] rotate-[-5deg]" />
+          <Portrait id="memo" className="-ml-2 w-[32px] rotate-[5deg]" />
+        </span>
+      ),
+    },
+    story: {
+      desc: t('Şehir insanlarıyla konuş, cevap ver, tanış.'),
+      status: storyMet > 0 ? t('{n} kişiyle tanıştın', { n: storyMet }) : t('Süre yok, tanış'),
+      art: <span className="font-display text-[32px] leading-none text-teal">❝</span>,
+    },
+    calm: {
+      desc: t('Süresiz, düşüşsüz gez; fotoğraf çek.'),
+      status: t('Skor yok, acele yok'),
+      art: <span className="font-display text-[30px] leading-none text-teal">☾</span>,
+    },
+    gezgin: {
+      desc: t('Tohumdan çıkan kesitleri koş, toplamını yaz.'),
+      status: t('Tohum paylaş'),
+      art: <span className="font-display text-[28px] leading-none">🎲</span>,
+    },
+    quiz: {
+      desc: t('Gezdiğin şehirlerden on soruluk bilgi yarışması.'),
+      status: !quiz.open ? t('{k}/{n} şehir bitir, açılsın', { k: quiz.cities, n: quiz.need }) : quiz.best !== null ? t('En iyi {n} puan', { n: quiz.best }) : t('On soru, dört şık'),
+      art: <QuizGlyph className={`h-[40px] w-[48px] ${off(quiz.open)}`} />,
+    },
+    editor: {
+      desc: t('Kendi bölümünü ve boss’unu çiz, paylaş.'),
+      status: t('Paylaş ya da yayınla'),
+      art: <span className="font-display text-[30px] leading-none text-accent-2">✎</span>,
+    },
+    community: {
+      desc: t('Başka yolcuların çizdiği yolları oyna ve beğen.'),
+      status: t('Oyna ve beğen'),
+      art: <span className="font-display text-[30px] leading-none text-gold">⌂</span>,
+    },
   }
-  // aramada kutucuğun rozeti de sayılır: "zor", "kolay", "yeni", "2 kişi" yazan da bulur (süzgeç çipi yerine)
-  const badgeWords = (id: TileId) => [t((['Kolay', 'Orta', 'Zor'] as const)[MODES[id].heat - 1]), t('{n} Kişi', { n: MODES[id].players }), MODES[id].isNew ? t('Yeni') : '']
-  const shownIds = TILE_ORDER.filter((id) => matchesQuery(query, [modeName[id], tileDesc[id], MODES[id].tags, ...badgeWords(id)]) && passesFilter(filter, id, open[id]))
-  const vis = (id: TileId) => shownIds.includes(id)
-  const FILTER_LABEL: Record<ModeFilter, string> = { all: t('Hepsi'), solo: t('Solo'), together: t('Birlikte'), ranked: t('Sıralamalı'), open: t('Açık Olanlar') }
+  type VId = keyof typeof V
+  /** kutucuğun kendi açıklaması ve çizimi (çok çeşitli kutucuklar); tek çeşitlide çeşidinki */
+  const TILE_DESC: Partial<Record<TileId, string>> = {
+    kural: t('Bitirdiğin şehri seçtiğin kuralla yeniden koş ya da çarkı çevir.'),
+    sinir: t('Dünyayı bozan kurallar, Kangal kovalamacası ve Öfke Parkurları.'),
+    mucadele: t('Kesitler ve elle çizilmiş parkurlar, kaçış odaları, zincir, kum saati.'),
+    speedrun: t('Otuz şehri tek sürede koş: düz ya da aynalı; Ayna Yolu da burada.'),
+    boss: t('Boss’larla arka arkaya: Rush, Kâbus, Çifte ve haftanın kulesi.'),
+    kesif: t('Şehir insanlarıyla tanış, sakin gez, tohumla tur at, bilmece çöz.'),
+    atolye: t('Kendi bölümünü çiz, topluluğun yollarını oyna.'),
+  }
+  const TILE_ART: Partial<Record<TileId, React.ReactNode>> = {
+    kesif: <CompassGlyph className="h-[44px] w-[44px]" />,
+    atolye: <AtelierGlyph className="h-[42px] w-[46px]" />,
+  }
+  const modeName = (id: ModeId) => t(NAME[id])
+  const heatWord = (id: ModeId) => t((['Kolay', 'Orta', 'Zor'] as const)[MODES[id].heat - 1])
+  // aramada çeşidin rozeti de sayılır: "zor", "kolay", "yeni", "2 kişi" yazan da bulur
+  const variantTexts = (id: ModeId) => [modeName(id), id in V ? V[id as VId].desc : '', heatWord(id), t('{n} Kişi', { n: MODES[id].players }), MODES[id].isNew ? t('Yeni') : '']
+  const found = Object.fromEntries(TILES.map((tile) => [tile.id, tileMatches(tile, query, variantTexts, [t(tile.name), TILE_DESC[tile.id] ?? ''])])) as Record<TileId, ModeId[]>
+  const shownTiles = TILES.filter((tile) => found[tile.id].length > 0)
+  const todayTexts: Record<'daily' | 'trio' | 'tournament' | 'event', string[]> = {
+    daily: [t('Günlük Meydan Okuma'), t(rule.name), t(rule.text), MODES.daily.tags],
+    trio: [t('Günün Üçlüsü'), t('Günün Mücadelesi'), t('Günün Boss’u'), MODES.trio.tags],
+    tournament: [t('Haftalık Turnuva'), MODES.tournament.tags],
+    event: [t('Haftanın Etkinliği'), t(DAILY_RULES[ev.rule].name), MODES.event.tags],
+  }
+  const todayShown = (id: keyof typeof todayTexts) => matchesQuery(query, todayTexts[id])
+  const stripShown = !sheet && (['daily', 'trio', 'tournament', 'event'] as const).some(todayShown)
   const dailyLine = dailyUsed && !playedToday ? t('Bugünkü koşunu yarıda bıraktın.') : playedToday ? `${t('Bugünkü Skorun')} ${formatTime(mark!.bestMs)}` : t('Günde tek hak')
   const ruleFull = `${t(rule.name)}: ${t(rule.text)}${extraMissing(daily.rule, daily.day) > 0 ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, daily.day) })}` : ''}`
+  const sheetTile = sheet ? tileById(sheet) : null
+  const familyOf = (tile: Tile) => FAMILY[tile.family]
+  /** bir kutucuğun ızgaradaki görünüşü */
+  const hubTile = (tile: Tile, wideTile = false) => {
+    const lead = tile.variants[0] as VId
+    const anyOpen = tile.variants.some((id) => open[id])
+    const others = tile.variants.slice(1).map(modeName)
+    // aramada çeşit bulunduysa durum satırı onu söyler (kutucuğun açıklaması da eşleşse: "kangal" → ↳ Kovalamaca)
+    const hits = searching ? tile.variants.filter((id) => matchesQuery(query, variantTexts(id))) : []
+    const status = hits.length && hits.length < tile.variants.length ? `↳ ${hits.map(modeName).join(', ')}` : V[lead].status
+    return (
+      <HubTile
+        key={tile.id}
+        tile={tile}
+        tone={familyOf(tile).tone}
+        title={t(tile.name)}
+        desc={TILE_DESC[tile.id] ?? V[lead].desc}
+        status={status}
+        more={others.length ? others.join(' · ') : null}
+        art={TILE_ART[tile.id] ?? V[lead].art}
+        locked={!anyOpen}
+        progress={open[lead] ? V[lead].progress : undefined}
+        heat={MODES[tile.variants[0]].heat}
+        players={MODES[tile.variants[0]].players}
+        isNew={tile.variants.some((id) => MODES[id].isNew)}
+        count={tile.variants.length}
+        wide={wideTile}
+        onClick={() => (anyOpen ? openTile(tile) : undefined)}
+        rank={tile.variants.length === 1 ? V[lead].rank : undefined}
+      />
+    )
+  }
+  const group = (f: Family, ids: TileId[], cls: string, inner: string, wideTiles = false) => {
+    const tiles = ids.map(tileById).filter((tile) => shownTiles.includes(tile))
+    if (!tiles.length) return null
+    const F = FAMILY[f]
+    return (
+      <TileGroup key={f} label={t(F.name)} glyph={F.glyph} tone={F.tone} className={cls} cols={inner}>
+        {tiles.map((tile) => hubTile(tile, wideTiles))}
+      </TileGroup>
+    )
+  }
   return (
     <Overlay>
-      <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-5 short:py-3 wide:max-w-[min(1240px,100%)]">
+      <div className="rise pixel-panel modes-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-5 short:py-3 wide:max-w-[min(1240px,100%)]">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
             <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t('Modlar')}</h2>
@@ -422,7 +680,7 @@ export function ModesHub({
             <input
               ref={searchRef}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => (setQuery(e.target.value), setSheet(null))}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   e.preventDefault()
@@ -447,542 +705,206 @@ export function ModesHub({
               <kbd className="mode-kbd shrink-0 max-sm:hidden short:hidden">/</kbd>
             )}
           </label>
-          <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
-            {ic(t('← Geri'))}
+          <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={sheet ? () => setSheet(null) : onBack}>
+            {ic(sheet ? t('← Modlar') : t('← Geri'))}
           </button>
         </div>
-        {/* Geniş ve yüksek ekranda üst bölge (süzgeç, öneri, Bugün) sabit durur, yalnız mod ızgarası kayar; küçük ekranda hepsi birlikte kayar */}
+        {/* Geniş ve yüksek ekranda üst bölge (Bugün) sabit durur, yalnız mod ızgarası kayar; küçük ekranda hepsi birlikte kayar */}
         <div className="overlay-scroll -mx-1 mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 short:mt-2 wide:overflow-hidden">
-          <div className="shrink-0">
-            {/* süzgeç çipleri solda; Devam Et ve Sana Önerilen sağda tek, sakin bir şerit (yalnız süzgeç ve arama yokken) */}
-            <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('Süzgeç')}>
-                {FILTERS.map((f) => (
-                  <button key={f} type="button" className="mode-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                    {FILTER_LABEL[f]}
-                  </button>
-                ))}
-              </div>
-              {!filtering && (cont || recs.length > 0) && (
-                <div className="mode-strip ml-auto flex min-w-0 max-w-full items-center gap-1 px-1">
-                  {cont && (
-                    <button className="mode-strip-btn flex min-w-0 items-center gap-1.5 px-2.5 text-[13px] font-bold text-cream" onClick={cont.fn}>
-                      <span aria-hidden className="text-accent-2">
-                        ▶
-                      </span>
-                      <span className="truncate">
-                        {t('Devam Et')}: {cont.name}
-                      </span>
-                    </button>
-                  )}
-                  {cont && recs.length > 0 && <span aria-hidden className="h-4 w-px shrink-0 bg-line" />}
-                  {recs.length > 0 && <span className="shrink-0 pl-1.5 text-[12px] font-bold text-gold max-sm:hidden">{t('Sana Önerilen')}</span>}
-                  {recs.map((r) => (
-                    <button key={r.id} className="mode-strip-btn flex min-w-0 items-center gap-1 px-2 text-[13px] font-semibold text-cream/90" onClick={() => activate(r.id)} title={`${t('Sana Önerilen')}: ${modeName[r.id]} · ${t(r.why, { n: trioN })}`}>
-                      <span aria-hidden className="text-[11px] text-gold">
-                        ★
-                      </span>
-                      <span className="truncate">{modeName[r.id]}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            {/* Bugün: üç sade kart. Her biri tek satır özet + Oyna; ayrıntı (kural, parkurlar) kartın içinde ya da ipucunda */}
-            <section hidden={!stripShown} aria-label={t('Bugün')}>
-              <h3 className="mb-1.5 flex items-center gap-2 text-gold">
+          {stripShown && (
+            <section className="shrink-0" aria-label={t('Bugün')}>
+              {/* başlık satırı: Bugün, Devam Et + Sana Önerilen şeridi, Görevler */}
+              <h3 className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-gold">
                 <span aria-hidden className="text-[11px]">
                   ✦
                 </span>
                 <span className="font-display text-[15px] tracking-wide text-cream">{t('Bugün')}</span>
-                <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-gold to-transparent opacity-45" />
+                <span aria-hidden className="h-px min-w-6 flex-1 bg-gradient-to-r from-gold to-transparent opacity-45" />
+                {!searching && (cont || recs.length > 0) && (
+                  <span className="mode-strip flex min-w-0 max-w-full items-center gap-1 px-1 max-sm:order-last max-sm:basis-full">
+                    {cont && (
+                      <button className="mode-strip-btn flex min-w-0 items-center gap-1.5 px-2.5 text-[13px] font-bold text-cream" onClick={cont.fn}>
+                        <span aria-hidden className="text-accent-2">
+                          ▶
+                        </span>
+                        <span className="truncate">
+                          {t('Devam Et')}: {cont.name}
+                        </span>
+                      </button>
+                    )}
+                    {cont && recs.length > 0 && <span aria-hidden className="h-4 w-px shrink-0 bg-line" />}
+                    {recs.length > 0 && <span className="shrink-0 pl-1.5 text-[12px] font-bold text-gold max-sm:hidden">{t('Sana Önerilen')}</span>}
+                    {recs.map((r) => (
+                      <button key={r.id} className="mode-strip-btn flex min-w-0 items-center gap-1 px-2 text-[13px] font-semibold text-cream/90" onClick={() => activate(r.id)} title={`${t('Sana Önerilen')}: ${modeName(r.id)} · ${t(r.why, { n: trioN })}`}>
+                        <span aria-hidden className="text-[11px] text-gold">
+                          ★
+                        </span>
+                        <span className="truncate">{modeName(r.id)}</span>
+                      </button>
+                    ))}
+                  </span>
+                )}
                 <button className="mode-strip-btn hit shrink-0 whitespace-nowrap text-[13px] font-semibold text-gold" onClick={onTasks} title={t('Günlük ve haftalık görevler, Haftalık Sandık ve Sezon Yolu')}>
                   ◎ {t('Görevler {n}/3', { n: tasks.daily })} · {t('Basamak {k}', { k: tasks.tier })} ›
                 </button>
               </h3>
-              <div className="stagger grid gap-2 lg:grid-cols-3 wide:grid-cols-3">
-                <div className="mode-card today flex min-w-0 flex-col gap-2 p-3 short:p-2.5 [--tone:var(--color-gold)]">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#221f4a] shadow-[0_0_0_2px_#d9a441]">
-                      <ItemIcon city={lv.city} taken size={26} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="flex items-center justify-between gap-2 text-[12px] font-bold text-gold">
-                        <span className="truncate">{t('Günlük Meydan Okuma')}</span>
-                        {streak > 0 && <span className="shrink-0 tabular-nums text-cream/80">🔥 {streak}</span>}
-                      </p>
-                      <p className="truncate font-display text-[20px] leading-tight text-cream short:text-lg">{displayName(lv)}</p>
-                    </div>
-                  </div>
-                  <p className="flex min-w-0 items-center gap-1.5 text-[13px] leading-snug text-cream/85" title={ruleFull}>
-                    <span className="shrink-0 text-accent-2">
-                      <RuleIcon rule={daily.rule} size={15} />
-                    </span>
-                    <span className="truncate">
-                      <strong className="text-accent-2">{t(rule.name)}</strong>
-                      <span className="text-muted"> · {dailyLine}</span>
-                    </span>
-                  </p>
-                  <div className="mt-auto flex items-center gap-1.5">
-                    <button className={`pixel-btn primary hit flex-1 justify-center px-4 ${dailyUsed ? '' : 'cta'}`} onClick={onDaily} disabled={dailyUsed} autoFocus={!dailyUsed} title={dailyUsed ? undefined : ruleFull}>
-                      {dailyUsed ? t('Yarın Yeni Şehir') : ic(t('▶ Oyna'))}
-                    </button>
-                    <button className="pixel-btn hit hit-sq justify-center text-[14px]" onClick={onDailyBoard} aria-label={`${t('Günlük Meydan Okuma')}: ${t('Sıralama')}`} title={t('Sıralama')}>
-                      🏆
-                    </button>
-                  </div>
-                </div>
-                {/* Günün Üçlüsü: meydan okuma, günün mücadelesi ve günün boss'u; üçü de bitince gün sayılır */}
-                <div className="mode-card flex min-w-0 flex-col gap-1.5 p-3 short:p-2.5 [--tone:var(--color-gold)]">
-                  <p className="flex items-center justify-between gap-2 text-[12px] font-bold text-gold">
-                    <span className="truncate">
-                      {t('Günün Üçlüsü')}
-                      {trio && trio.days > 0 ? <span className="font-semibold text-muted"> · {t('{n} Üçlü', { n: trio.days })}</span> : null}
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1 text-cream/80" role="img" aria-label={t('{n}/3 bitti', { n: trioN })} title={trioN === 3 ? t('Üçlü tamam! Yarın yenisi gelir.') : t('Üçünü de bitir: gün sayılır, başarım açılır.')}>
-                      {[parts.meydan, parts.mini, parts.boss].map((done, k) => (
-                        <span key={k} aria-hidden className={`h-2 w-2 rounded-full ${done ? 'bg-gold' : 'bg-white/15'}`} />
-                      ))}
-                      <span className="ml-0.5 tabular-nums">{trioN}/3</span>
-                    </span>
-                  </p>
-                  {(
-                    [
-                      { id: 'daily-mini' as const, name: t(miniC.name), sub: miniLv.name, best: miniBest, play: onMini, board: () => onBoard('gunluk', 'm'), label: t('Mücadele'), full: t('Günün Mücadelesi') },
-                      { id: 'daily-boss' as const, name: lng === 'en' ? bossDef.nameEn : bossDef.name, sub: bossLv.name, best: bossBest, play: onBoss, board: () => onBoard('gunluk', 'b'), label: t('Boss'), full: t('Günün Boss’u') },
-                    ] as const
-                  ).map((c) => (
-                    <div key={c.id} className="flex min-w-0 items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-[14px] leading-tight" title={`${c.full} · ${c.sub} · ${t('Serbest tekrar')}`}>
-                        <span className={`text-[12px] font-bold ${c.best !== undefined ? 'text-gold' : 'text-muted'}`}>
-                          {c.best !== undefined ? '✓ ' : ''}
-                          {c.label}
-                        </span>{' '}
-                        <span className="font-semibold text-cream">{c.name}</span>
-                        {c.best !== undefined && <span className="text-[12px] tabular-nums text-muted"> · {formatTime(c.best)}</span>}
+              {/* öne çıkan kart (Günlük Meydan Okuma) + üç yan kart */}
+              <div className="stagger grid gap-2 sm:grid-cols-3 lg:grid-cols-[1.55fr_1fr_1fr_1fr]">
+                {todayShown('daily') && (
+                  <div className="mode-card today-hero flex min-w-0 flex-col gap-2 p-3 sm:col-span-3 lg:col-span-1 short:p-2.5 [--tone:var(--color-gold)]">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="today-medal flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full short:h-11 short:w-11">
+                        <ItemIcon city={lv.city} taken size={32} />
                       </span>
-                      <button className="pixel-btn primary hit justify-center px-3 text-[13px]" onClick={go(c.id, c.play)} aria-label={`${c.full}: ${t('Oyna')}`}>
-                        {ic(t('▶ Oyna'))}
+                      <div className="min-w-0 flex-1">
+                        <p className="flex items-center justify-between gap-2 text-[12px] font-bold text-gold">
+                          <span className="truncate">{t('Günlük Meydan Okuma')}</span>
+                          {streak > 0 && <span className="shrink-0 tabular-nums text-cream/85">🔥 {streak}</span>}
+                        </p>
+                        <p className="truncate font-display text-[24px] leading-tight text-cream short:text-lg">{displayName(lv)}</p>
+                        <p className="flex min-w-0 items-center gap-1.5 text-[13px] leading-snug text-cream/85" title={ruleFull}>
+                          <span className="shrink-0 text-accent-2">
+                            <RuleIcon rule={daily.rule} size={15} />
+                          </span>
+                          <span className="truncate">
+                            <strong className="text-accent-2">{t(rule.name)}</strong>
+                            <span className="text-muted"> · {dailyLine}</span>
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-auto flex items-center gap-1.5">
+                      <button className={`pixel-btn primary hit flex-1 justify-center px-4 ${dailyUsed ? '' : 'cta'}`} onClick={onDaily} disabled={dailyUsed} autoFocus={!dailyUsed} title={dailyUsed ? undefined : ruleFull}>
+                        {dailyUsed ? t('Yarın Yeni Şehir') : ic(t('▶ Oyna'))}
                       </button>
-                      <button className="pixel-btn hit hit-sq justify-center text-[14px]" onClick={c.board} aria-label={`${c.full}: ${t('Sıralama')}`} title={t('Sıralama')}>
+                      <button className="pixel-btn hit hit-sq justify-center text-[14px]" onClick={onDailyBoard} aria-label={`${t('Günlük Meydan Okuma')}: ${t('Sıralama')}`} title={t('Sıralama')}>
                         🏆
                       </button>
                     </div>
-                  ))}
-                </div>
-                {/* Haftalık Turnuva: üç parkur alt alta (biten ✓), kartın tamamı turnuvayı açar */}
-                <button className="mode-card flex min-w-0 flex-col gap-1.5 p-3 text-left short:p-2.5 [--tone:var(--color-gold)]" onClick={go('tournament', onTournament)} title={winner ? t('Geçen hafta: {name}', { name: winner.name }) : t('Aynı üç parkur, toplam süre sıralanır.')}>
-                  <span className="flex items-center justify-between gap-2 text-[12px] font-bold">
-                    <span className="text-gold">{t('Haftalık Turnuva')}</span>
-                    <span className="tabular-nums text-cream/80">{tTotal ? formatTime(tTotal) : t('{n}/3 bitti', { n: tDone })}</span>
-                  </span>
-                  <span className="flex flex-col gap-0.5 text-[14px] leading-snug">
-                    {tIds.map((id) => {
-                      const c = CHALLENGES.find((x) => x.id === id)
-                      const done = tournament?.week === week && tournament.best[id] !== undefined
-                      return c ? (
-                        <span key={id} className={`flex min-w-0 items-center gap-1.5 ${done ? 'text-gold' : 'text-cream/85'}`}>
-                          <span aria-hidden className={`w-3 shrink-0 text-center text-[11px] ${done ? '' : 'text-muted'}`}>
-                            {done ? '✓' : '○'}
-                          </span>
-                          <span className="truncate">{t(c.name)}</span>
+                  </div>
+                )}
+                {/* Günün Üçlüsü: meydan okuma, günün mücadelesi ve günün boss'u; üçü de bitince gün sayılır */}
+                {todayShown('trio') && (
+                  <div className="mode-card flex min-w-0 flex-col gap-1.5 p-3 short:p-2.5 [--tone:var(--color-gold)]">
+                    <p className="flex items-center justify-between gap-2 text-[12px] font-bold text-gold">
+                      <span className="truncate">
+                        {t('Günün Üçlüsü')}
+                        {trio && trio.days > 0 ? <span className="font-semibold text-muted"> · {t('{n} Üçlü', { n: trio.days })}</span> : null}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 text-cream/80" role="img" aria-label={t('{n}/3 bitti', { n: trioN })} title={trioN === 3 ? t('Üçlü tamam! Yarın yenisi gelir.') : t('Üçünü de bitir: gün sayılır, başarım açılır.')}>
+                        {[parts.meydan, parts.mini, parts.boss].map((done, k) => (
+                          <span key={k} aria-hidden className={`h-2 w-2 rounded-full ${done ? 'bg-gold' : 'bg-white/15'}`} />
+                        ))}
+                        <span className="ml-0.5 tabular-nums">{trioN}/3</span>
+                      </span>
+                    </p>
+                    {(
+                      [
+                        { id: 'daily-mini' as const, name: t(miniC.name), sub: miniLv.name, best: miniBest, play: onMini, board: () => onBoard('gunluk', 'm'), label: t('Mücadele'), full: t('Günün Mücadelesi') },
+                        { id: 'daily-boss' as const, name: lng === 'en' ? bossDef.nameEn : bossDef.name, sub: bossLv.name, best: bossBest, play: onBoss, board: () => onBoard('gunluk', 'b'), label: t('Boss'), full: t('Günün Boss’u') },
+                      ] as const
+                    ).map((c) => (
+                      <div key={c.id} className="flex min-w-0 items-center gap-1.5">
+                        <span className="min-w-0 flex-1 truncate text-[14px] leading-tight" title={`${c.full} · ${c.sub} · ${t('Serbest tekrar')}`}>
+                          <span className={`text-[12px] font-bold ${c.best !== undefined ? 'text-gold' : 'text-muted'}`}>
+                            {c.best !== undefined ? '✓ ' : ''}
+                            {c.label}
+                          </span>{' '}
+                          <span className="font-semibold text-cream">{c.name}</span>
                         </span>
-                      ) : null
-                    })}
-                  </span>
-                  <span className="mt-auto flex items-center justify-between gap-2 text-[12px]">
-                    <span className="truncate text-muted">{winner ? t('Geçen hafta: {name}', { name: winner.name }) : t('Toplam süre sıralanır')}</span>
-                    <span className="shrink-0 text-[13px] font-bold text-gold">{t('Turnuvaya Gir')} ›</span>
-                  </span>
-                </button>
+                        <button className="pixel-btn primary hit hit-sq justify-center text-[13px]" onClick={go(c.id, c.play)} aria-label={`${c.full}: ${t('Oyna')}`} title={c.best !== undefined ? formatTime(c.best) : t('Oyna')}>
+                          ▶
+                        </button>
+                        <button className="pixel-btn hit hit-sq justify-center text-[14px]" onClick={c.board} aria-label={`${c.full}: ${t('Sıralama')}`} title={t('Sıralama')}>
+                          🏆
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {/* Haftalık Turnuva: üç parkur alt alta (biten ✓), kartın tamamı turnuvayı açar */}
+                {todayShown('tournament') && (
+                  <button className="mode-card flex min-w-0 flex-col gap-1.5 p-3 text-left short:p-2.5 [--tone:var(--color-gold)]" onClick={go('tournament', onTournament)} title={winner ? t('Geçen hafta: {name}', { name: winner.name }) : t('Aynı üç parkur, toplam süre sıralanır.')}>
+                    <span className="flex items-center justify-between gap-2 text-[12px] font-bold">
+                      <span className="text-gold">{t('Haftalık Turnuva')}</span>
+                      <span className="tabular-nums text-cream/80">{tTotal ? formatTime(tTotal) : t('{n}/3 bitti', { n: tDone })}</span>
+                    </span>
+                    <span className="flex flex-col gap-0.5 text-[14px] leading-snug">
+                      {tIds.map((id) => {
+                        const c = CHALLENGES.find((x) => x.id === id)
+                        const done = tournament?.week === week && tournament.best[id] !== undefined
+                        return c ? (
+                          <span key={id} className={`flex min-w-0 items-center gap-1.5 ${done ? 'text-gold' : 'text-cream/85'}`}>
+                            <span aria-hidden className={`w-3 shrink-0 text-center text-[11px] ${done ? '' : 'text-muted'}`}>
+                              {done ? '✓' : '○'}
+                            </span>
+                            <span className="truncate">{t(c.name)}</span>
+                          </span>
+                        ) : null
+                      })}
+                    </span>
+                    <span className="mt-auto flex items-center justify-end gap-2 text-[13px] font-bold text-gold">{t('Turnuvaya Gir')} ›</span>
+                  </button>
+                )}
+                {/* Haftanın Etkinliği: haftanın Sinir Bozucu kuralı ve üç şehri; kartın tamamı açar */}
+                {todayShown('event') && (
+                  <button className="mode-card flex min-w-0 flex-col gap-1.5 p-3 text-left short:p-2.5 [--tone:var(--color-coral)]" onClick={() => activate('event')} title={t('Her hafta bir Sinir Bozucu kuralıyla üç şehir; toplam skor sıralanır.')}>
+                    <span className="flex items-center justify-between gap-2 text-[12px] font-bold">
+                      <span className="text-coral">{t('Haftanın Etkinliği')}</span>
+                      <span className="tabular-nums text-cream/80">{t('{n}/3 bitti', { n: eventDone })}</span>
+                    </span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-coral/15 text-coral">
+                        <RuleIcon rule={ev.rule} size={24} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-display text-[18px] leading-tight text-cream">{t(DAILY_RULES[ev.rule].name)}</span>
+                        <span className="block truncate text-[12px] text-muted">{t('Üç şehir, toplam skor')}</span>
+                      </span>
+                    </span>
+                    <span className="mt-auto flex items-center justify-end gap-2 text-[13px] font-bold text-coral">{t('Etkinliğe Gir')} ›</span>
+                  </button>
+                )}
               </div>
             </section>
-          </div>
+          )}
 
-          {/* Bütün modlar ailelere göre, her ailenin içi açılış sırasına / zorluğa göre; ızgara kendi alanında kayar. Aile rengi kutucuğun
-              çiziminde ve başlığında, ailenin şekli de başlıkta (renk körü için ikinci işaret): çivit yol · kiremit meydan okuma ·
-              turkuaz birlikte · açık çivit keşfet ve dinlen · altın üret. */}
-          <div ref={gridRef} onKeyDown={onGridKey} className="overlay-scroll mode-grid mt-3 grid shrink-0 content-start gap-x-2 gap-y-3 pb-1 wide:mt-2.5 wide:min-h-0 wide:shrink wide:flex-1 wide:grid-cols-2 lg:wide:grid-cols-4 wide:overflow-y-auto short:mt-2">
-            {vis('rules') || vis('challenges') || vis('mirror') || vis('tour') ? (
-              <TileGroup label={t('Yol')} glyph="◆" tone="var(--color-accent)" className="wide:col-span-2 lg:wide:col-span-4" cols="wide:grid-cols-2 lg:wide:grid-cols-4">
-                {vis('rules') && (
-                  <ModeTile
-                    id="rules"
-                    tone="var(--color-accent)"
-                    title={t('Kurallı Koşu')}
-                    desc={tileDesc.rules}
-                    status={!rulesOpen ? t('Bir şehri bitirince açılır') : ruleCount ? t('{n} rekor', { n: ruleCount }) : t('On kural')}
-                    locked={!rulesOpen}
-                    onClick={() => activate('rules')}
-                    extra={<RankChip onClick={() => onBoard('modlar', '', 'tekcan')} />}
-                    art={
-                      <span className="grid grid-cols-2 gap-0.5 text-accent-2">
-                        {(['tekcan', 'zaman', 'kanatli', 'suzulus'] as DailyRule[]).map((r) => (
-                          <span key={r} className="flex h-[20px] w-[20px] items-center justify-center rounded-sm bg-accent/10">
-                            <RuleIcon rule={r} size={14} />
-                          </span>
-                        ))}
-                      </span>
-                    }
-                  />
+          {/* Mod ızgarası ya da açık kutucuğun çeşit sayfası; kendi alanında kayar */}
+          <div ref={gridRef} onKeyDown={onGridKey} className="overlay-scroll mode-grid mt-3 shrink-0 pb-1 wide:mt-2.5 wide:min-h-0 wide:shrink wide:flex-1 wide:overflow-y-auto short:mt-2">
+            {sheetTile ? (
+              <section key={sheetTile.id} className="sheet-in" style={{ ['--tone' as string]: familyOf(sheetTile).tone }} aria-label={t(sheetTile.name)}>
+                <div className="mb-2.5 flex min-w-0 items-center gap-3">
+                  <span className="mode-art big flex h-[60px] w-[60px] shrink-0 items-center justify-center short:hidden">{TILE_ART[sheetTile.id] ?? V[sheetTile.variants[0] as VId].art}</span>
+                  <div className="min-w-0">
+                    <p className="text-[12px] font-bold text-[var(--tone)]">
+                      <span aria-hidden>{familyOf(sheetTile).glyph}</span> {t(familyOf(sheetTile).name)} · {t('{n} Çeşit', { n: sheetTile.variants.length })}
+                    </p>
+                    <h3 className="font-display text-[24px] leading-tight text-cream short:text-[20px]">{t(sheetTile.name)}</h3>
+                    <p className="line-clamp-2 text-[13px] leading-snug text-cream/80 short:hidden">{TILE_DESC[sheetTile.id]}</p>
+                  </div>
+                </div>
+                <div className="stagger grid gap-2 sm:grid-cols-2">
+                  {sheetTile.variants.map((id) => {
+                    const v = V[id as VId]
+                    return <ModeTile key={id} id={id} tone={familyOf(sheetTile).tone} title={modeName(id)} desc={v.desc} status={v.status} art={v.art} locked={!open[id]} progress={open[id] ? v.progress : undefined} onClick={() => activate(id)} extra={v.rank ? <RankChip onClick={v.rank} /> : undefined} />
+                  })}
+                </div>
+              </section>
+            ) : (
+              <div className="grid content-start gap-x-3 gap-y-3 xl:grid-cols-2">
+                {group('yol', ['kural', 'sinir', 'mucadele', 'speedrun'], 'xl:col-span-2', 'sm:grid-cols-2 xl:grid-cols-4')}
+                {group('meydan', ['kupa', 'boss'], '', 'sm:grid-cols-2')}
+                {group('birlikte', ['duel', 'coop'], '', 'sm:grid-cols-2')}
+                {group('kesif', ['kesif', 'atolye'], 'xl:col-span-2', 'sm:grid-cols-2', true)}
+                {!stripShown && !shownTiles.length && (
+                  <div className="border-2 border-dashed border-line px-4 py-6 text-center xl:col-span-2" role="status">
+                    <p className="font-display text-xl text-cream">{t('Eşleşen Mod Yok')}</p>
+                    <p className="mt-1 text-[14px] text-muted">{t('Başka bir söz dene.')}</p>
+                    <button className="pixel-btn mt-3 justify-center px-4" onClick={() => setQuery('')}>
+                      {t('Aramayı Temizle')}
+                    </button>
+                  </div>
                 )}
-                {vis('challenges') && (
-                  <ModeTile
-                    id="challenges"
-                    tone="var(--color-accent)"
-                    title={t('Mücadeleler')}
-                    desc={tileDesc.challenges}
-                    status={t('{n}/{m} bitti', { n: challengeDone, m: CHALLENGES.length + MASTER_COURSES.length })}
-                    progress={challengeDone / (CHALLENGES.length + MASTER_COURSES.length)}
-                    onClick={() => activate('challenges')}
-                    art={<span className="font-display text-[28px] leading-none text-accent-2">▲</span>}
-                  />
-                )}
-                {vis('mirror') && (
-                  <ModeTile
-                    id="mirror"
-                    tone="var(--color-accent)"
-                    title={t('Ayna Yolu')}
-                    desc={tileDesc.mirror}
-                    status={mirrorOpen ? (mirrorDone ? t('{n} ayna rekoru', { n: mirrorDone }) : t('Kapı açık')) : t('Otuz şehri bitirince açılır')}
-                    locked={!mirrorOpen}
-                    onClick={() => activate('mirror')}
-                    art={
-                      <span className={`flex items-end ${mirrorOpen ? '' : 'opacity-40 grayscale'}`}>
-                        <Portrait id="uktun" className="w-[30px]" />
-                        <Portrait id="uktun" className="w-[30px] -scale-x-100 opacity-55" />
-                      </span>
-                    }
-                  />
-                )}
-                {vis('tour') && (
-                  <ModeTile
-                    id="tour"
-                    tone="var(--color-accent)"
-                    title={t('Speedrun')}
-                    desc={tileDesc.tour}
-                    status={mirrorOpen ? (tourBest ? t('Tam Tur {time}', { time: formatTime(tourBest.timeMs) }) : t('Rekorunu yaz')) : t('Otuz şehri bitirince açılır')}
-                    locked={!mirrorOpen}
-                    onClick={() => activate('tour')}
-                    extra={<RankChip onClick={() => onBoard('speedrun')} />}
-                    chips={
-                      <TileChip disabled={!mirrorOpen} onClick={() => onTour('aynaTur')} title={aynaTourBest ? formatTime(aynaTourBest.timeMs) : undefined}>
-                        {t('Aynalı')}
-                      </TileChip>
-                    }
-                    art={<RuleIcon rule="zaman" size={30} className="text-gold" />}
-                  />
-                )}
-              </TileGroup>
-            ) : null}
-            {vis('event') || vis('kumsaati') || vis('rush') || vis('tower') || vis('marathon') || vis('chase') || vis('rage') || vis('chain') || vis('rooms') || vis('cark') ? (
-              <TileGroup label={t('Meydan Okuma')} glyph="▲" tone="var(--color-coral)" className="wide:col-span-2 lg:wide:col-span-4" cols="wide:grid-cols-2 lg:wide:grid-cols-4">
-                {vis('event') && (
-                  <ModeTile
-                    id="event"
-                    tone="var(--color-coral)"
-                    title={t('Haftanın Etkinliği')}
-                    desc={tileDesc.event}
-                    status={`${t(DAILY_RULES[ev.rule].name)} · ${eventDone}/3`}
-                    onClick={() => activate('event')}
-                    extra={<RankChip onClick={() => onBoard('modlar', 'etkinlik')} />}
-                    art={<RuleIcon rule={ev.rule} size={30} className="text-coral" />}
-                  />
-                )}
-                {vis('kumsaati') && (
-                  <ModeTile
-                    id="kumsaati"
-                    tone="var(--color-coral)"
-                    title={t('Kum Saati')}
-                    desc={tileDesc.kumsaati}
-                    status={
-                      challengeDone < KUM_UNLOCK
-                        ? t('{k}/{n} mücadele bitir, açılsın', { n: KUM_UNLOCK, k: challengeDone })
-                        : kum?.week === kumWeek(today)
-                          ? t('Bu hafta {n} kesit', { n: kum.n })
-                          : t('Bu haftanın kesitleri hazır')
-                    }
-                    locked={challengeDone < KUM_UNLOCK}
-                    onClick={() => activate('kumsaati')}
-                    extra={<RankChip onClick={() => onBoard('modlar', 'kumsaati')} />}
-                    art={<HourglassGlyph fill={0.65} className={`h-[42px] w-[31px] ${challengeDone >= KUM_UNLOCK ? '' : 'opacity-40 grayscale'}`} />}
-                  />
-                )}
-                {vis('rush') && (
-                  <ModeTile
-                    id="rush"
-                    tone="var(--color-coral)"
-                    title={t('Boss Rush')}
-                    desc={tileDesc.rush}
-                    status={rushOpen ? (rushBest ? t('Rekor {time}', { time: formatTime(rushBest.timeMs) }) : t('{n} boss hazır', { n: bossesBeaten })) : t('{k}/{n} boss yen, açılsın', { n: rushNeeds, k: bossesBeaten })}
-                    locked={!rushOpen}
-                    onClick={() => activate('rush')}
-                    chips={
-                      <>
-                        <TileChip disabled={!rushOpen} onClick={() => onRush('kabus')} title={rushPlus.kabus ? t('Rekor: {time} · {n} boss', { time: formatTime(rushPlus.kabus.timeMs), n: rushPlus.kabus.bosses }) : t('Her boss en yüksek kademede ve %30 hızlı.')}>
-                          {t('Kâbus')}
-                        </TileChip>
-                        <TileChip disabled={!rushOpen} onClick={() => onRush('cifte')} title={rushPlus.cifte ? t('Rekor: {time} · {n} boss', { time: formatTime(rushPlus.cifte.timeMs), n: rushPlus.cifte.bosses }) : t('Her arenada iki boss birden.')}>
-                          {t('Çifte')}
-                        </TileChip>
-                      </>
-                    }
-                    extra={<RankChip onClick={() => onBoard('modlar', 'rush')} />}
-                    art={<BossFigure city="istanbul" className={`h-[42px] w-[52px] ${rushOpen ? '' : 'opacity-40 grayscale'}`} />}
-                  />
-                )}
-                {vis('tower') && (
-                  <ModeTile
-                    id="tower"
-                    tone="var(--color-coral)"
-                    title={t('Boss Kulesi')}
-                    desc={tileDesc.tower}
-                    status={rushOpen ? (towerBest ? t('Rekor {n}. kat', { n: towerBest.floors }) : t('Bu haftanın kulesi hazır')) : t('{k}/{n} boss yen, açılsın', { n: rushNeeds, k: bossesBeaten })}
-                    locked={!rushOpen}
-                    onClick={() => activate('tower')}
-                    art={<BossFigure city="ankara" className={`h-[42px] w-[52px] ${rushOpen ? '' : 'opacity-40 grayscale'}`} />}
-                  />
-                )}
-                {vis('marathon') && (
-                  <ModeTile
-                    id="marathon"
-                    tone="var(--color-coral)"
-                    title={t('Maraton')}
-                    desc={tileDesc.marathon}
-                    status={marathonOpen ? (marathonBest ? t('Rekor {time}', { time: formatTime(marathonBest.timeMs) }) : t('Her koşuda başka üç şehir')) : t('Üç şehir açınca açılır')}
-                    locked={!marathonOpen}
-                    onClick={() => activate('marathon')}
-                    art={
-                      <span className="flex -space-x-1.5">
-                        {(['istanbul', 'konya', 'trabzon'] as const).map((c) => (
-                          <span key={c} className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-[#221f4a] shadow-[0_0_0_2px_#37337a]">
-                            <ItemIcon city={c} taken={marathonOpen} size={16} />
-                          </span>
-                        ))}
-                      </span>
-                    }
-                  />
-                )}
-                {vis('chase') && (
-                  <ModeTile
-                    id="chase"
-                    tone="var(--color-coral)"
-                    title={t('Kovalamaca')}
-                    desc={tileDesc.chase}
-                    status={chaseCities ? t('{n} şehirde açık', { n: chaseCities }) : t('Bir şehri bitirince açılır')}
-                    locked={!chaseCities}
-                    onClick={() => activate('chase')}
-                    extra={<RankChip onClick={() => onBoard('modlar', '', 'kovala')} />}
-                    art={<DogFigure className={`h-[40px] w-[54px] ${chaseCities ? '' : 'opacity-40 grayscale'}`} />}
-                  />
-                )}
-                {vis('rage') && (
-                  <ModeTile
-                    id="rage"
-                    tone="var(--color-coral)"
-                    title={t('Sinir Bozucu')}
-                    desc={tileDesc.rage}
-                    status={!rulesOpen ? t('Bir şehri bitirince açılır') : t('{n}/{total} denendi', { n: rageTried, total: RAGE_RULES.length })}
-                    progress={rulesOpen ? rageTried / RAGE_RULES.length : undefined}
-                    locked={!rulesOpen}
-                    onClick={() => activate('rage')}
-                    chips={
-                      <>
-                        {RAGE_COURSES.length > 0 && (
-                          <TileChip disabled={!rulesOpen} onClick={onRageCourses} title={t('Öfke Parkurları: {n}/{m}', { n: rageCoursesDone, m: RAGE_COURSES.length })}>
-                            {t('Parkurlar')}
-                          </TileChip>
-                        )}
-                      </>
-                    }
-                    extra={<RankChip onClick={() => onBoard('modlar', '', 'cehennem')} />}
-                    art={
-                      <span className="grid grid-cols-2 gap-0.5">
-                        {(['kaygan', 'basasagi', 'karanlik', 'cehennem'] as DailyRule[]).map((r) => (
-                          <span key={r} className="flex h-[20px] w-[20px] items-center justify-center rounded-sm" style={{ color: FAMILIES[RULE_ART[r].family].color, background: `${FAMILIES[RULE_ART[r].family].color}1f` }}>
-                            <RuleIcon rule={r} size={14} />
-                          </span>
-                        ))}
-                      </span>
-                    }
-                  />
-                )}
-                {vis('chain') && (
-                  <ModeTile
-                    id="chain"
-                    tone="var(--color-coral)"
-                    title={t('Parkur Zinciri')}
-                    desc={tileDesc.chain}
-                    status={chain.open ? (chain.best ? t('Usta rekoru {time} · ♥{lives}', { time: formatTime(chain.best.ms), lives: chain.best.lives }) : t('Usta, Efsane ve Kâbus zincirleri')) : t('{city} bitince açılır', { city: chain.city })}
-                    locked={!chain.open}
-                    onClick={() => activate('chain')}
-                    art={
-                      <span className={`flex items-center ${chain.open ? '' : 'opacity-40 grayscale'}`} aria-hidden>
-                        {(['var(--color-gold)', 'var(--color-coral)', 'var(--color-nightmare)'] as const).map((c, i) => (
-                          <span key={c} className="flex items-center">
-                            {i > 0 && <span className="h-[3px] w-[7px] rounded-full bg-cream/40" />}
-                            <span className="flex h-[16px] w-[16px] rotate-45 items-center justify-center rounded-[3px] shadow-[0_0_0_2px_#0e0d22]" style={{ background: c }} />
-                          </span>
-                        ))}
-                      </span>
-                    }
-                  />
-                )}
-                {vis('rooms') && (
-                  <ModeTile
-                    id="rooms"
-                    tone="var(--color-coral)"
-                    title={t('Kaçış Odaları')}
-                    desc={tileDesc.rooms}
-                    status={rooms.open ? t('{n}/{m} oda çıkıldı', { n: rooms.done, m: rooms.total }) : t('İstanbul bitince açılır')}
-                    progress={rooms.open ? rooms.done / rooms.total : undefined}
-                    locked={!rooms.open}
-                    onClick={() => activate('rooms')}
-                    art={
-                      // iki ışınlanma kapısı ve aralarında sandık: odaların üç fikri tek çizimde
-                      <svg viewBox="0 0 54 40" className={`h-[40px] w-[54px] ${rooms.open ? '' : 'opacity-40 grayscale'}`} aria-hidden>
-                        <ellipse cx="9" cy="20" rx="6" ry="13" fill="none" stroke="#5ad6c6" strokeWidth="3" />
-                        <ellipse cx="45" cy="20" rx="6" ry="13" fill="none" stroke="#5ad6c6" strokeWidth="3" />
-                        <rect x="18" y="20" width="18" height="13" rx="2" fill="#a8652e" stroke="#5a3418" strokeWidth="1.5" />
-                        <path d="M18 24 Q27 13 36 24" fill="#c98a45" stroke="#5a3418" strokeWidth="1.5" />
-                        <rect x="25" y="23" width="4" height="5" rx="1" fill="#ffcc66" />
-                      </svg>
-                    }
-                  />
-                )}
-                {vis('cark') && (
-                  <ModeTile
-                    id="cark"
-                    tone="var(--color-coral)"
-                    title={t('Çarkıfelek')}
-                    desc={tileDesc.cark}
-                    status={!rulesOpen ? t('Bir şehri bitirince açılır') : cark.left ? `${t('{n} ödüllü çevirme', { n: cark.left })}${cark.streak ? ` · 🔥 ${cark.streak}` : ''}` : `${t('Bugün serbest')}${cark.streak ? ` · 🔥 ${cark.streak}` : ''}`}
-                    locked={!rulesOpen}
-                    onClick={() => activate('cark')}
-                    art={<CarkGlyph className={`h-[44px] w-[44px] ${rulesOpen ? '' : 'opacity-40 grayscale'}`} />}
-                  />
-                )}
-              </TileGroup>
-            ) : null}
-            {vis('duel') || vis('coop') ? (
-              <TileGroup label={t('Birlikte')} glyph="●●" tone="var(--color-teal)" className="wide:col-span-1 lg:wide:col-span-2" cols="wide:grid-cols-1 lg:wide:grid-cols-2">
-                {vis('duel') && (
-                  <ModeTile
-                    id="duel"
-                    tone="var(--color-teal)"
-                    title={t('Düello')}
-                    desc={tileDesc.duel}
-                    status={t('1, 3 ya da 5 tur')}
-                    onClick={() => activate('duel')}
-                    art={
-                      <span className="relative flex items-end">
-                        <Portrait id="uktun" className="w-[32px] rotate-[-6deg]" />
-                        <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 font-display text-[12px] text-accent-2 [text-shadow:0_2px_0_#0e0d22]">vs</span>
-                        <Portrait id="memo" className="-ml-1 w-[32px] rotate-[6deg]" />
-                      </span>
-                    }
-                  />
-                )}
-                {vis('coop') && (
-                  <ModeTile
-                    id="coop"
-                    tone="var(--color-teal)"
-                    title={t('Co-op')}
-                    desc={tileDesc.coop}
-                    status={touch ? t('Klavye ya da iki oyun kolu ister') : t('Şehir, boss ya da parkur')}
-                    onClick={() => activate('coop')}
-                    art={
-                      <span className="flex items-end">
-                        <Portrait id="uktun" className="w-[32px] rotate-[-5deg]" />
-                        <Portrait id="memo" className="-ml-2 w-[32px] rotate-[5deg]" />
-                      </span>
-                    }
-                  />
-                )}
-              </TileGroup>
-            ) : null}
-            {vis('editor') || vis('community') ? (
-              <TileGroup label={t('Üret')} glyph="✎" tone="var(--color-gold)" className="wide:col-span-1 lg:wide:col-span-2" cols="wide:grid-cols-1 lg:wide:grid-cols-2">
-                {vis('editor') && (
-                  <ModeTile
-                    id="editor"
-                    tone="var(--color-gold)"
-                    title={t('Bölüm Düzenleyici')}
-                    desc={tileDesc.editor}
-                    status={t('Paylaş ya da yayınla')}
-                    onClick={() => activate('editor')}
-                    art={<span className="font-display text-[28px] leading-none text-accent-2">✎</span>}
-                  />
-                )}
-                {vis('community') && (
-                  <ModeTile
-                    id="community"
-                    tone="var(--color-gold)"
-                    title={t('Topluluk Haritaları')}
-                    desc={tileDesc.community}
-                    status={t('Oyna ve beğen')}
-                    onClick={() => activate('community')}
-                    art={<span className="font-display text-[28px] leading-none text-gold">⌂</span>}
-                  />
-                )}
-              </TileGroup>
-            ) : null}
-            {vis('gezgin') || vis('calm') || vis('story') || vis('quiz') ? (
-              <TileGroup label={t('Keşfet ve Dinlen')} glyph="☾" tone="var(--color-accent-2)" className="wide:col-span-2 lg:wide:col-span-4" cols="wide:grid-cols-2 lg:wide:grid-cols-4">
-                {vis('gezgin') && (
-                  <ModeTile
-                    id="gezgin"
-                    tone="var(--color-accent-2)"
-                    title={t('Gezgin Turu')}
-                    desc={tileDesc.gezgin}
-                    status={t('Tohum paylaş')}
-                    onClick={() => activate('gezgin')}
-                    art={<span className="font-display text-[26px] leading-none text-accent-2">🎲</span>}
-                  />
-                )}
-                {vis('calm') && (
-                  <ModeTile
-                    id="calm"
-                    tone="var(--color-accent-2)"
-                    title={t('Sakin Gezi')}
-                    desc={tileDesc.calm}
-                    status={t('Skor yok, acele yok')}
-                    onClick={() => activate('calm')}
-                    art={<span className="font-display text-[28px] leading-none text-teal">☾</span>}
-                  />
-                )}
-                {vis('story') && (
-                  <ModeTile
-                    id="story"
-                    tone="var(--color-accent-2)"
-                    title={t('Hikâye Gezisi')}
-                    desc={tileDesc.story}
-                    status={storyMet > 0 ? t('{n} kişiyle tanıştın', { n: storyMet }) : t('Süre yok, tanış')}
-                    onClick={() => activate('story')}
-                    art={<span className="font-display text-[30px] leading-none text-teal">❝</span>}
-                  />
-                )}
-                {vis('quiz') && (
-                  <ModeTile
-                    id="quiz"
-                    tone="var(--color-accent-2)"
-                    title={t('Defter Bilmecesi')}
-                    desc={tileDesc.quiz}
-                    status={!quiz.open ? t('{k}/{n} şehir bitir, açılsın', { k: quiz.cities, n: quiz.need }) : quiz.best !== null ? t('En iyi {n} puan', { n: quiz.best }) : t('On soru, dört şık')}
-                    locked={!quiz.open}
-                    onClick={() => activate('quiz')}
-                    art={<QuizGlyph className={`h-[40px] w-[48px] ${quiz.open ? '' : 'opacity-40 grayscale'}`} />}
-                  />
-                )}
-              </TileGroup>
-            ) : null}
-            {!stripShown && !shownIds.length && (
-              <div className="border-2 border-dashed border-line px-4 py-6 text-center wide:col-span-4" role="status">
-                <p className="font-display text-xl text-cream">{t('Eşleşen Mod Yok')}</p>
-                <p className="mt-1 text-[14px] text-muted">{t('Başka bir söz dene ya da süzgeci kaldır.')}</p>
-                <button className="pixel-btn mt-3 justify-center px-4" onClick={() => (setQuery(''), setFilter('all'))}>
-                  {t('Süzgeci Temizle')}
-                </button>
               </div>
             )}
           </div>
@@ -991,7 +913,7 @@ export function ModesHub({
       {intro && (
         <HowToCard
           id={intro}
-          name={modeName[intro]}
+          name={modeName(intro)}
           onBack={() => setIntro(null)}
           onStart={() => {
             markIntroSeen(intro)
@@ -1016,32 +938,80 @@ function TileGroup({ label, glyph, tone, className = '', cols, children }: { lab
         <span className="font-display text-[15px] tracking-wide text-cream">{label}</span>
         <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-[var(--tone)] to-transparent opacity-45" />
       </h3>
-      <div className={`stagger grid gap-2 sm:grid-cols-2 ${cols}`}>{children}</div>
+      <div className={`stagger grid gap-2 ${cols}`}>{children}</div>
     </section>
   )
 }
 
 /**
- * Modun kutucuğu: soldaki çizim (aile renginde madalyon), ad, ne yapıldığını söyleyen cümle ve tek satır durum.
- * Tek rozet: iki kişilik modda "2 Kişi", öbürlerinde zorluk; "Yeni" çizimin altında küçük etiket. Durum ve ilerleme aynı satırda.
- * Kutucuğun tamamı modu açar (tek tıklama); `chips` aynı modun ikinci yolları (Parkurlar, Kâbus, Çifte, Aynalı) ve `extra`
- * (🏆 sıralama) başlık satırının sağında küçük düğmelerdir. Sayı tuşu rozeti yalnız üstüne gelince ya da klavye ızgaradayken görünür.
+ * Izgaranın kutucuğu: aile renginde madalyonlu büyük çizim, ad (sağda çeşit sayısı ya da 🏆), tek satır açıklama, öbür çeşitlerin
+ * adları ve tek durum satırı (tek rozet: iki kişilik modda "2 Kişi", öbürlerinde zorluk). Kutucuğun tamamı açar; kilitliyse kesik çizgili.
+ */
+function HubTile({ tile, tone, title, desc, status, more, art, locked, progress, heat, players, isNew, count, wide, onClick, rank }: { tile: Tile; tone: string; title: string; desc: string; status: string; more: string | null; art: React.ReactNode; locked: boolean; progress?: number; heat: 1 | 2 | 3; players: 1 | 2; isNew: boolean; count: number; wide: boolean; onClick: () => void; rank?: () => void }) {
+  const t = useT()
+  const num = TILE_ORDER.indexOf(tile.id) + 1
+  return (
+    <div className={`mode-tile hub-tile relative flex min-w-0 items-center gap-3 p-3 short:p-2.5 ${locked ? 'locked' : ''}`} style={{ ['--tone' as string]: tone }}>
+      <button data-tile={tile.id} className="absolute inset-0 z-0" onClick={onClick} aria-disabled={locked || undefined} aria-label={`${title}: ${desc} ${status}`} aria-keyshortcuts={num <= 9 ? String(num) : undefined} />
+      <span className="mode-art big pointer-events-none relative flex h-[60px] w-[60px] shrink-0 items-center justify-center short:h-[50px] short:w-[50px]">
+        {art}
+        {num <= 9 && <kbd className="mode-kbd absolute -left-1.5 -top-1.5">{num}</kbd>}
+        {isNew && (
+          <span className="absolute -bottom-2 left-1/2 -translate-x-1/2">
+            <NewBadge />
+          </span>
+        )}
+      </span>
+      <span className="pointer-events-none flex min-w-0 flex-1 flex-col">
+        <span className="flex items-center gap-1.5">
+          <span className="min-w-0 truncate font-display text-[18px] leading-tight text-cream">{title}</span>
+          {rank ? (
+            <span className="pointer-events-auto relative z-10 ml-auto shrink-0">
+              <RankChip onClick={rank} />
+            </span>
+          ) : count > 1 ? (
+            <span className="ml-auto shrink-0 text-[12px] font-bold text-[var(--tone)]" aria-hidden>
+              {t('{n} Çeşit', { n: count })} ›
+            </span>
+          ) : null}
+        </span>
+        <span className={`mt-0.5 text-[13px] leading-snug text-cream/80 ${wide ? 'line-clamp-2' : 'line-clamp-1'}`}>{desc}</span>
+        {more && <span className="mt-0.5 block truncate text-[12px] font-semibold text-muted">+ {more}</span>}
+        <span className="mt-1.5 flex min-w-0 items-center gap-2">
+          {players === 2 ? (
+            <span className="mode-badge shrink-0">{t('{n} Kişi', { n: players })}</span>
+          ) : (
+            <span className="mode-badge shrink-0" data-heat={heat}>
+              {t((['Kolay', 'Orta', 'Zor'] as const)[heat - 1])}
+            </span>
+          )}
+          <span className={`min-w-0 truncate text-[12px] font-bold ${locked ? 'text-muted' : 'text-[var(--tone)]'}`}>{locked ? `🔒 ${status}` : status}</span>
+          {progress !== undefined && (
+            <span className="ml-auto h-1.5 w-10 shrink-0 overflow-hidden rounded-full bg-white/15 xl:w-14" aria-hidden>
+              <span className="block h-full rounded-full bg-[var(--tone)]" style={{ width: `${Math.round(progress * 100)}%` }} />
+            </span>
+          )}
+        </span>
+      </span>
+    </div>
+  )
+}
+
+/**
+ * Çeşit sayfasının kutucuğu: soldaki çizim (aile renginde madalyon), ad, ne yapıldığını söyleyen cümle ve tek satır durum.
+ * Tek rozet: iki kişilik modda "2 Kişi", öbürlerinde zorluk; "Yeni" çizimin altında küçük etiket. `extra` (🏆 sıralama) başlık satırının sağında.
  * Kilitli kutucuk da odaklanır (nasıl açılacağı okunur) ama açılmaz.
  */
-function ModeTile({ id, tone, title, desc, status, art, onClick, locked = false, progress, extra, chips }: { id: ModeId; tone: string; title: string; desc: string; status: string; art: React.ReactNode; onClick?: () => void; locked?: boolean; progress?: number; /** başlık satırının sağında: sıralama kısayolu */ extra?: React.ReactNode; /** başlık satırında 🏆'nin solunda: aynı modun ikinci yolları (Kâbus, Çifte, Parkurlar, Aynalı) */ chips?: React.ReactNode }) {
+function ModeTile({ id, tone, title, desc, status, art, onClick, locked = false, progress, extra }: { id: ModeId; tone: string; title: string; desc: string; status: string; art: React.ReactNode; onClick?: () => void; locked?: boolean; progress?: number; /** başlık satırının sağında: sıralama kısayolu */ extra?: React.ReactNode }) {
   const t = useT()
   const m = MODES[id]
   const heat = (['Kolay', 'Orta', 'Zor'] as const)[m.heat - 1]
-  // sayı tuşu: kutucuk sırasının ilk dokuzu
-  const order = TILE_ORDER.indexOf(id as TileId)
-  const num = order >= 0 && order < 9 ? order + 1 : undefined
   return (
-    <div className={`mode-tile relative flex min-w-0 items-center gap-3 p-2.5 ${locked ? 'locked' : ''}`} style={{ ['--tone' as string]: tone }}>
+    <div className={`mode-tile relative flex min-w-0 items-center gap-3 p-3 short:p-2.5 ${locked ? 'locked' : ''}`} style={{ ['--tone' as string]: tone }}>
       {/* bütün kutucuğu kaplayan asıl düğme; ek düğmeler onun üstünde */}
-      <button data-tile={id} className="absolute inset-0 z-0" onClick={onClick} aria-disabled={locked || undefined} aria-label={`${title}: ${desc} ${status}`} aria-keyshortcuts={num ? String(num) : undefined} />
-      <span className="mode-art pointer-events-none relative flex h-[52px] w-[52px] shrink-0 items-center justify-center">
+      <button data-tile={id} className="absolute inset-0 z-0" onClick={onClick} aria-disabled={locked || undefined} aria-label={`${title}: ${desc} ${status}`} />
+      <span className="mode-art pointer-events-none relative flex h-[56px] w-[56px] shrink-0 items-center justify-center">
         {art}
-        {num && <kbd className="mode-kbd absolute -left-1.5 -top-1.5">{num}</kbd>}
         {m.isNew && (
           <span className="absolute -bottom-2 left-1/2 -translate-x-1/2">
             <NewBadge />
@@ -1049,15 +1019,9 @@ function ModeTile({ id, tone, title, desc, status, art, onClick, locked = false,
         )}
       </span>
       <span className="pointer-events-none flex min-w-0 flex-1 flex-col">
-        {/* dar kutucukta ikinci yollar ve 🏆 adın altına iner: ad kısalmaz */}
         <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <span className="min-w-0 font-display text-[17px] leading-tight text-cream">{title}</span>
-          {(chips || extra) && (
-            <span className="pointer-events-auto relative z-10 ml-auto flex shrink-0 gap-1">
-              {chips}
-              {extra}
-            </span>
-          )}
+          {extra && <span className="pointer-events-auto relative z-10 ml-auto flex shrink-0 gap-1">{extra}</span>}
         </span>
         <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-cream/80">{desc}</span>
         <span className="mt-1.5 flex min-w-0 items-center gap-2">
@@ -1077,6 +1041,48 @@ function ModeTile({ id, tone, title, desc, status, art, onClick, locked = false,
         </span>
       </span>
     </div>
+  )
+}
+
+/** Mücadeleler çizimi: üç basamaklı tepe ve zirvede bayrak */
+function PeakGlyph({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 40" className={className} aria-hidden>
+      <path d="M3 36 L16 18 L22 25 L31 10 L45 36 Z" fill="#7b87ff" stroke="#2f3cb0" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M31 10 L36 19 L33 18 L30 21 L27 17 Z" fill="#e9ecff" />
+      <path d="M16 18 L19.5 23 L16.5 22.5 L13.5 22 Z" fill="#e9ecff" opacity="0.8" />
+      <path d="M31 10 V2" stroke="#ffcc66" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M31.5 2.5 L38 4.5 L31.5 6.5 Z" fill="#ff9a7a" />
+    </svg>
+  )
+}
+
+/** Keşfet çizimi: pusula gülü (ışık sol üstten) */
+function CompassGlyph({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 44 44" className={className} aria-hidden>
+      <circle cx="22" cy="22" r="18" fill="#221f4a" stroke="#b4bcff" strokeWidth="2" />
+      <circle cx="22" cy="22" r="14" fill="none" stroke="#b4bcff" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 3" />
+      <path d="M22 7 L26 22 L22 37 L18 22 Z" fill="#e9ecff" />
+      <path d="M22 7 L26 22 L18 22 Z" fill="#ff9a7a" />
+      <path d="M7 22 L22 18 L37 22 L22 26 Z" fill="#b4bcff" opacity="0.55" />
+      <circle cx="22" cy="22" r="2.4" fill="#ffcc66" stroke="#5a3a12" strokeWidth="1" />
+    </svg>
+  )
+}
+
+/** Atölye çizimi: kareli harita sayfası ve üstünde kalem */
+function AtelierGlyph({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 46 42" className={className} aria-hidden>
+      <rect x="4" y="6" width="28" height="30" rx="2.5" fill="#f3e6c4" stroke="#8a6a3a" strokeWidth="1.6" transform="rotate(-6 18 21)" />
+      <g transform="rotate(-6 18 21)" stroke="#c9b07a" strokeWidth="0.8">
+        <path d="M4 14H32M4 22H32M4 30H32M12 6V36M20 6V36M28 6V36" />
+      </g>
+      <path d="M9 30 L15 24 L19 28 L26 18" fill="none" stroke="#5ad6c6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M30 34 L41 13 L44.5 15 L33.5 36 L29.5 38 Z" fill="#ffcc66" stroke="#5a3a12" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M41 13 L44.5 15 L45.5 13 L42 11 Z" fill="#ff9a7a" stroke="#5a3a12" strokeWidth="1.2" />
+    </svg>
   )
 }
 
@@ -1120,17 +1126,8 @@ function HowToCard({ id, name, onStart, onBack }: { id: ModeId; name: string; on
 function RankChip({ onClick }: { onClick: () => void }) {
   const t = useT()
   return (
-    <TileChip onClick={onClick} title={t('Sıralama')} label={t('Sıralama')}>
+    <button className="tile-chip whitespace-nowrap px-1.5 py-0.5 text-[11px] font-bold leading-tight" onClick={onClick} title={t('Sıralama')} aria-label={t('Sıralama')}>
       🏆
-    </TileChip>
-  )
-}
-
-/** kutucuğun içindeki ikincil yol (ör. Kâbus, Parkurlar) */
-function TileChip({ children, onClick, disabled, title, label }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; title?: string; label?: string }) {
-  return (
-    <button className="tile-chip whitespace-nowrap px-1.5 py-0.5 text-[11px] font-bold leading-tight" onClick={onClick} disabled={disabled} title={title} aria-label={label}>
-      {children}
     </button>
   )
 }

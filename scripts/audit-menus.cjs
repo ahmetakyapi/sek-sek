@@ -34,6 +34,10 @@ const GOREV = { ...SAVE, gorev: { day: TODAY, d: [2, 1, 40], week: MONDAY, w: [8
 const KUM = { ...SAVE, challenges: { 'corum-leblebi-2': 15200, 'sinop-kale-2': 12000, 'ordu-boztepe-2': 17000 } }
 const TIME_UP = "eval:(()=>{const w=window.__mk.world();w.started=true;w.time=999})()"
 const FINISH = "eval:(()=>{const w=window.__mk.world();w.started=true;w.time=73.4;w.deaths=2;if(w.pickups[0])w.pickups[0].taken=true;w.complete=true;w.events.push({type:'complete'})})()"
+/** adım başına tıklama süresi; makine yüklüyken (paralel doğrulama) STEP_MS=15000 ile uzat */
+const STEP_MS = Number(process.env.STEP_MS) || 4000
+/** Bölge Kupası ayağı: koşan ayağı bitirir; kupa ekranı açıldıysa (bölgede beşten az ayak) bir şey yapmaz */
+const KUPA_LEG = `eval:document.querySelector('.kupa-win')||${FINISH.slice(5)}`
 /** ekran adı → [kayıt, adımlar]. Adım: düğme adı · tab:ad · key:Tuş · wait:ms · eval:js */
 const SCREENS = {
   'ana-menu': [SAVE, []],
@@ -53,9 +57,19 @@ const SCREENS = {
   // Kum Saati kutucuğu açık (üç mücadele bitmiş): arama onu bulur
   'modlar-kum': [KUM, ['Modlar', 'key:/', 'type:kum saati']],
   'modlar-ara-yok': [SAVE, ['Modlar', 'key:/', 'type:zzzz']],
-  'modlar-suzgec': [SAVE, ['Modlar', 'Birlikte']],
-  'modlar-nasil': [SAVE, ['Modlar', 'Mücadeleler', 'wait:300']],
-  'kural-sec': [SAVE, ['Modlar', 'Kurallı Koşu']],
+  // çeşit sayfası: çok çeşitli kutucuk içeride açılır (Geri "← Modlar" olur); İngilizcede uzun adlar
+  'modlar-sayfa': [SAVE, ['Modlar', 'Mücadeleler']],
+  // kutucuğa data-tile ile basılır: "Boss Rush" adı "Sana Önerilen" şeridinde de geçer
+  'modlar-sayfa-boss': [ALL, ['Modlar', "eval:document.querySelector('[data-tile=\"boss\"]').click()"]],
+  'modlar-sayfa-en': [{ ...ALL, lang: 'en' }, ['Modes', 'Challenges']],
+  'modlar-en': [{ ...ALL, lang: 'en' }, ['Modes']],
+  'modlar-nasil': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'wait:300']],
+  // Bölge Kupası: bölge seçimi (her şehir bitmiş, yedi bölge açık), yarım yolcu (bazı bölgeler kapalı), İngilizce, ayaklar bitince kupa
+  kupa: [ALL, ['Modlar', 'Bölge Kupası']],
+  'kupa-yarim': [SAVE, ['Modlar', 'Bölge Kupası']],
+  'kupa-en': [{ ...ALL, lang: 'en' }, ['Modes', 'Region Cup']],
+  'kupa-sonu': [ALL, ['Modlar', 'Bölge Kupası', '▶ Kupaya Başla', ...Array.from({ length: 5 }, () => ['wait:900', KUPA_LEG]).flat(), 'wait:900']],
+  'kural-sec': [SAVE, ['Modlar', 'Kurallı Koşu', 'Kurallı Koşu']],
   'duello-kur': [SAVE, ['Modlar', 'Düello']],
   'duello-sira': [SAVE, ['Modlar', 'Düello', 'Sırayla', 'Düelloyu Başlat']],
   // Yan Yana dokunmatikte kapalıdır: açık olduğu boyutlarda seçilir
@@ -76,27 +90,27 @@ const SCREENS = {
   'coop-kur': [SAVE, ['Modlar', 'Co-op']],
   'coop-boss': [SAVE, ['Modlar', 'Co-op', 'tab:Boss Kapışması']],
   'coop-parkur': [SAVE, ['Modlar', 'Co-op', 'tab:Parkur']],
-  kovalamaca: [SAVE, ['Modlar', 'Kovalamaca']],
-  'gezgin-turu': [SAVE, ['Modlar', 'Gezgin Turu']],
+  kovalamaca: [SAVE, ['Modlar', 'Sinir Bozucu', 'Kovalamaca']],
+  'gezgin-turu': [SAVE, ['Modlar', 'Keşfet', 'Gezgin Turu']],
   // Parkur Zinciri: Usta açık, Efsane kilitli; üç Usta bitmiş (Efsane açık); can bitince "Zincir Koptu"
-  zincir: [ALL, ['Modlar', 'Parkur Zinciri']],
-  'zincir-efsane': [{ ...ALL, challenges: { 'usta-anahtar-cezaevi': 30000, 'usta-sandik-ferhat': 40000, 'usta-zindan-ishakpasa': 50000 }, chains: { usta: { ms: 312400, lives: 3, n: 10 } } }, ['Modlar', 'Parkur Zinciri']],
-  'zincir-koptu': [ALL, ['Modlar', 'Parkur Zinciri', '▶ Zinciri Başlat', 'wait:900', "eval:(()=>{const w=window.__mk.world();for(let i=0;i<5;i++)w.events.push({type:'death'})})()", 'wait:900']],
-  'sakin-gezi': [SAVE, ['Modlar', 'Sakin Gezi']],
-  'hikaye-kur': [STORY, ['Modlar', 'Hikâye Gezisi']],
-  'hikaye-konus': [STORY, ['Modlar', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600']],
-  'hikaye-tanisma': [null, ['Modlar', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600', 'key:1', 'wait:2800']],
+  zincir: [ALL, ['Modlar', 'Mücadeleler', 'Parkur Zinciri']],
+  'zincir-efsane': [{ ...ALL, challenges: { 'usta-anahtar-cezaevi': 30000, 'usta-sandik-ferhat': 40000, 'usta-zindan-ishakpasa': 50000 }, chains: { usta: { ms: 312400, lives: 3, n: 10 } } }, ['Modlar', 'Mücadeleler', 'Parkur Zinciri']],
+  'zincir-koptu': [ALL, ['Modlar', 'Mücadeleler', 'Parkur Zinciri', '▶ Zinciri Başlat', 'wait:900', "eval:(()=>{const w=window.__mk.world();for(let i=0;i<5;i++)w.events.push({type:'death'})})()", 'wait:900']],
+  'sakin-gezi': [SAVE, ['Modlar', 'Keşfet', 'Sakin Gezi']],
+  'hikaye-kur': [STORY, ['Modlar', 'Keşfet', 'Hikâye Gezisi']],
+  'hikaye-konus': [STORY, ['Modlar', 'Keşfet', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600']],
+  'hikaye-tanisma': [null, ['Modlar', 'Keşfet', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600', 'key:1', 'wait:2800']],
   'hikaye-defter': [STORY, ['Defter', 'tab:Tanıştık']],
   'hikaye-defter-bos': [null, ['Defter', 'tab:Tanıştık']],
-  'sinir-bozucu': [SAVE, ['Modlar', 'Sinir Bozucu']],
+  'sinir-bozucu': [SAVE, ['Modlar', 'Sinir Bozucu', 'Sinir Bozucu']],
   // Çarkıfelek: çark, çevrilmiş sonuç (dönüş biter), çarkın koşusu bitince bölüm sonu
-  cark: [SAVE, ['Modlar', 'Çarkıfelek']],
-  'cark-sonuc': [SAVE, ['Modlar', 'Çarkıfelek', '↻ Çarkı Çevir', 'wait:3000']],
-  'cark-bitis': [SAVE, ['Modlar', 'Çarkıfelek', '↻ Çarkı Çevir', 'wait:3000', '▶ Koşuya Başla', 'wait:600', FINISH, 'wait:900']],
+  cark: [SAVE, ['Modlar', 'Kurallı Koşu', 'Çarkıfelek']],
+  'cark-sonuc': [SAVE, ['Modlar', 'Kurallı Koşu', 'Çarkıfelek', '↻ Çarkı Çevir', 'wait:3000']],
+  'cark-bitis': [SAVE, ['Modlar', 'Kurallı Koşu', 'Çarkıfelek', '↻ Çarkı Çevir', 'wait:3000', '▶ Koşuya Başla', 'wait:600', FINISH, 'wait:900']],
   // Defter Bilmecesi: giriş, yanıtlanmış soru (bilgi kartı açık), kilitli (üç şehir)
-  bilmece: [SAVE, ['Modlar', 'Defter Bilmecesi']],
-  'bilmece-soru': [SAVE, ['Modlar', 'Defter Bilmecesi', '▶ Başla', 'wait:300', 'key:1', 'wait:500']],
-  'bilmece-en': [{ ...SAVE, lang: 'en' }, ['Modes', 'Notebook Quiz', '▶ Start', 'wait:300', 'key:2', 'wait:500']],
+  bilmece: [SAVE, ['Modlar', 'Keşfet', 'Defter Bilmecesi']],
+  'bilmece-soru': [SAVE, ['Modlar', 'Keşfet', 'Defter Bilmecesi', '▶ Başla', 'wait:300', 'key:1', 'wait:500']],
+  'bilmece-en': [{ ...SAVE, lang: 'en' }, ['Modes', 'Explore', 'Notebook Quiz', '▶ Start', 'wait:300', 'key:2', 'wait:500']],
   ayarlar: [SAVE, ['Ayarlar']],
   'ayarlar-renk-korlugu': [{ ...SAVE, colorBlind: 'kirmizi-yesil' }, ['Ayarlar']],
   'ayarlar-tuslar': [SAVE, ['Ayarlar', 'opt:tab:Kontroller']],
@@ -119,8 +133,8 @@ const SCREENS = {
   'bolum-sonu-giris': [{ ...SAVE, player: { id: '00000000-0000-4000-8000-000000000001', name: 'Deniz', token: 'x'.repeat(40) } }, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:1600']],
   'bolum-sonu-paylas': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:900', 'tab:Paylaş']],
   'gunluk-sonu': [SAVE, ['Modlar', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
-  mucadeleler: [SAVE, ['Modlar', 'Mücadeleler']],
-  'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
+  'mucadeleler-kesit': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler']],
+  'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
   'defter-basarim': [SAVE, ['Defter', 'tab:Başarımlar']],
   'defter-album': [SAVE, ['Defter', 'tab:Albüm']],
   turnuva: [SAVE, ['Modlar', 'Turnuvaya Gir']],
@@ -129,17 +143,21 @@ const SCREENS = {
   gorevler: [GOREV, ['Modlar', 'Görevler']],
   'gorevler-yeni': [null, ['Modlar', 'Görevler']],
   'gorevler-en': [{ ...GOREV, lang: 'en' }, ['Modes', 'Quests']],
+  // Haftanın Şehri kartı (telefonda kaydırma alanının aşağısında): görünür yere kaydırılır
+  'gorevler-haftasehir': [{ ...GOREV, odul: { ...GOREV.odul, [`s:${MONDAY}`]: 1 } }, ['Modlar', 'Görevler', "eval:document.querySelector('[data-haftasehir]')?.scrollIntoView({ block: 'center' })"]],
   etkinlik: [SAVE, ['Modlar', 'Haftanın Etkinliği']],
   'etkinlik-sonu': [SAVE, ['Modlar', 'Haftanın Etkinliği', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
   'dukkan-vitrin': [GOREV, ['Karakter', 'Mağaza', 'tab:Vitrin']],
   'dukkan-atki-odul': [GOREV, ['Karakter', 'Mağaza', 'tab:Atkı']],
   'skorlar-sezon': [SAVE, ['Skorlar', 'tab:Günlük', 'Sezon']],
   'skorlar-etkinlik': [SAVE, ['Skorlar', 'tab:Modlar', 'Etkinlik']],
+  'skorlar-haftasehir': [SAVE, ['Skorlar', 'tab:Günlük', 'Haftanın Şehri']],
+  'skorlar-gezgin': [SAVE, ['Skorlar', 'tab:Günlük', 'Ayın Gezgini']],
   // Kum Saati: kurulum (haftanın kesitleri + sıralama), bir kesit bitip kum bitince sonuç, İngilizce, Skor Tablosu sekmesi
-  kumsaati: [KUM, ['Modlar', 'Kum Saati']],
-  'kumsaati-en': [{ ...KUM, lang: 'en' }, ['Modes', 'Hourglass']],
-  'kumsaati-sonu': [KUM, ['Modlar', 'Kum Saati', '▶ Kum Saatini Çevir', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
-  'kumsaati-sonu-en': [{ ...KUM, lang: 'en' }, ['Modes', 'Hourglass', '▶ Turn the Hourglass', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
+  kumsaati: [KUM, ['Modlar', 'Mücadeleler', 'Kum Saati']],
+  'kumsaati-en': [{ ...KUM, lang: 'en' }, ['Modes', 'Challenges', 'Hourglass']],
+  'kumsaati-sonu': [KUM, ['Modlar', 'Mücadeleler', 'Kum Saati', '▶ Kum Saatini Çevir', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
+  'kumsaati-sonu-en': [{ ...KUM, lang: 'en' }, ['Modes', 'Challenges', 'Hourglass', '▶ Turn the Hourglass', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
   'skorlar-kumsaati': [SAVE, ['Skorlar', 'tab:Modlar', 'Kum Saati']],
   dukkan: [SAVE, ['Karakter', 'Mağaza']],
   'dukkan-dolap': [SAVE, ['Karakter', 'Mağaza', 'tab:Dolabım']],
@@ -150,11 +168,11 @@ const SCREENS = {
   'dukkan-ifade': [SAVE, ['Karakter', 'Mağaza', 'tab:İfade']],
   'dukkan-durus': [SAVE, ['Karakter', 'Mağaza', 'tab:Duruş']],
   'dukkan-atki': [SAVE, ['Karakter', 'Mağaza', 'tab:Atkı']],
-  'ayna-yolu': [ALL, ['Modlar', 'Ayna Yolu']],
-  mucadeleler: [ALL, ['Modlar', 'Mücadeleler']],
-  'ofke-parkurlari': [ALL, ['Modlar', 'Parkurlar']],
-  'kacis-odalari': [ALL, ['Modlar', 'Kaçış Odaları']],
-  topluluk: [ALL, ['Modlar', 'Topluluk Haritaları', 'wait:800']],
+  'ayna-yolu': [ALL, ['Modlar', 'Speedrun', 'Ayna Yolu']],
+  mucadeleler: [ALL, ['Modlar', 'Mücadeleler', 'Mücadeleler']],
+  'ofke-parkurlari': [ALL, ['Modlar', 'Sinir Bozucu', 'Öfke Parkurları']],
+  'kacis-odalari': [ALL, ['Modlar', 'Mücadeleler', 'Kaçış Odaları']],
+  topluluk: [ALL, ['Modlar', 'Atölye', 'Topluluk Haritaları', 'wait:800']],
   // final ilk kez: Bayburt'u bitiren, finali henüz görmemiş yolcu (görmüş olan Bayburt'tan sonra Rize'ye geçer)
   final: [{ ...ALL, sawEnding: false }, ['Şehrinde Oyna', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:1200', '▶ Defteri Kapat', 'wait:600'], '?sehir=bayburt'],
   'yaris-daveti': [SAVE, [], '?yaris=konya~ahmet'],
@@ -172,7 +190,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
     for (const [name, [save, steps, query]] of Object.entries(SCREENS).filter(([n]) => !process.env.ONLY || n.includes(process.env.ONLY))) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
-      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'marathon', 'chase', 'rage', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati'])))
+      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
       if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       const page = await ctx.newPage()
       await page.route('**/api/scores**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, first: true, improved: true, better: { time: true, deaths: true, items: true }, bestMs: 73400, rank: 3, total: 11 } }) : r.fulfill({ json: { scores: rows(), total: 11 } })))
@@ -192,8 +210,8 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
           else if (st.startsWith('opt:')) {
             const s2 = st.slice(4)
             const loc = page.getByRole(s2.startsWith('tab:') ? 'tab' : 'button', { name: s2.replace(/^tab:/, '').replace(/^[^\p{L}\p{N}]+\s/u, '') }).first()
-            if (await loc.isVisible()) await loc.click({ timeout: 4000 })
-          } else await page.getByRole(st.startsWith('tab:') ? 'tab' : 'button', { name: st.replace(/^tab:/, '').replace(/^[^\p{L}\p{N}]+\s/u, '') }).first().click({ timeout: 4000 })
+            if (await loc.isVisible()) await loc.click({ timeout: STEP_MS })
+          } else await page.getByRole(st.startsWith('tab:') ? 'tab' : 'button', { name: st.replace(/^tab:/, '').replace(/^[^\p{L}\p{N}]+\s/u, '') }).first().click({ timeout: STEP_MS })
           await page.waitForTimeout(350)
         }
         await page.waitForTimeout(400)

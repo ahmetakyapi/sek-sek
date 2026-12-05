@@ -10,7 +10,7 @@ import { LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { BOSS_FLOOR_MS, minScoreMs, minTimeMs } from '../lib/antiCheat'
 import { dailyBoss, dailyRun, istanbulDay, shiftDay, tournamentFor, tournamentWeek } from '../lib/extras'
-import { eventFor, mondayOf, seasonBoardKeys, seasonBoardPoints, weekMonth } from '../lib/gorevler'
+import { cityOfWeek, eventFor, mondayOf, monthCityKey, seasonBoardKeys, seasonBoardPoints, weekCityKey, weekMonth } from '../lib/gorevler'
 import { KUM_BANK, kumBonusMs, kumCourse, kumKey, kumOrder, kumWeek } from '../lib/kumsaati'
 import { runPoints } from '../lib/points'
 import { parseShare } from '../lib/share'
@@ -353,6 +353,44 @@ describe('skor tablosu', () => {
     expect((await get('level=kumsaati&week=2026-H99')).total ?? 0).toBe(0)
     // kum saati satırları genel ve şehir sıralamasına girmez
     expect(kumKey(week).includes('@')).toBe(false)
+  })
+
+  it('Haftanın Şehri ve Ayın Gezgini: satırlar doğrulanmış şehir koşusundan türer; istemci doğrudan yazamaz', async () => {
+    const today = istanbulDay(new Date())
+    const week = tournamentWeek(today)
+    const city = cityOfWeek(mondayOf(today))
+    const floor = minTimeMs(LEVELS.find((l) => l.id === city)!)
+    expect(minScoreMs(weekCityKey(week, city))).toBe(floor)
+    expect(minScoreMs(monthCityKey(today.slice(0, 7), city))).toBe(floor)
+    // istemci dönem tablolarına doğrudan yazamaz (bilinmeyen tablo 400)
+    expect((await post({ level: 'haftasehir', week, city, playerId: P[0].id, token: P[0].token, timeMs: floor + 1000, deaths: 0, items: 0 })).status).toBe(400)
+    expect((await post({ level: 'ayin', month: today.slice(0, 7), city, playerId: P[0].id, token: P[0].token, timeMs: floor + 1000, deaths: 0, items: 0 })).status).toBe(400)
+    // fizikten hızlı şehir koşusu reddedilir, dönem satırı da yazılmaz
+    expect((await run(P[2], city, floor - 1, 0, 0)).status).toBe(422)
+    await run(P[0], city, floor + 50000, 2, 1)
+    await run(P[1], city, floor + 40000, 0, 3)
+    await run(P[0], city, floor + 70000, 0, 0) // kötü koşu en iyisini bozmaz
+    const b = await get(`level=haftasehir&week=${week}`)
+    expect(b.scores.map((r) => r.name)).toEqual(['Bora', 'Ayşe'])
+    expect(b.scores[1]).toMatchObject({ timeMs: floor + 50000, plays: 2 })
+    expect(typeof b.scores[0].points).toBe('number')
+    // haftanın şehri olmayan şehir koşusu Haftanın Şehri'ne yazılmaz ama Ayın Gezgini'ne sayılır
+    const other = LEVELS.slice(0, 61).find((l) => l.id !== city)!
+    await run(P[2], other.id, minTimeMs(other) + 30000, 0, 0)
+    expect((await get(`level=haftasehir&week=${week}`)).scores.some((r) => r.name === 'Cemre')).toBe(false)
+    expect((await get('level=haftasehir&week=2026-H99')).total ?? 0).toBe(0)
+    // Ayın Gezgini: oyuncu başına ayın farklı şehirleri; sayılar tablodaki satırlarla aynı, çok şehir önde
+    const month = today.slice(0, 7)
+    const rows = await pg.query<{ name: string; n: number }>(`select name, count(*)::int as n from seksek_scores where level like $1 group by name`, [`ayin:${month}:%`])
+    const a = await get(`level=ayin&month=${month}`)
+    expect(a.scores.length).toBe(rows.rows.length)
+    for (const r of a.scores) expect(r.cities).toBe(rows.rows.find((x) => x.name === r.name)!.n)
+    const cities = a.scores.map((r) => Number(r.cities))
+    expect([...cities].sort((x, y) => y - x)).toEqual(cities)
+    expect(a.scores.every((r) => typeof r.points === 'number')).toBe(true)
+    expect((await get('level=ayin&month=2026-13')).total ?? 0).toBe(0)
+    // dönem satırları genel sıralamaya girmez (anahtarları şehir anahtarı değil)
+    expect(weekCityKey(week, city).includes('@') || monthCityKey(month, city).includes('@')).toBe(false)
   })
 
   it('Sezon Sıralaması: puan sunucuda doğrulanmış satırlardan hesaplanır; istemcinin bildirdiği puan ve başka tablolar sayılmaz', async () => {

@@ -1,6 +1,7 @@
 import { BOSSES } from '@/game/boss'
 import { LEVELS_EN } from '@/game/content.en'
 import type { LevelDef } from '@/game/types'
+import { draftCity } from './draft'
 
 /**
  * Defter Bilmecesi: oyunun kendi verisinden (LEVELS, BOSSES, content.en) üretilen şehir bilgi yarışması. Saf ve testli
@@ -30,8 +31,8 @@ export const QUIZ_PRIZE = 10
 export const QUIZ_FAST_MS = 3000
 export const QUIZ_SLOW_MS = 15000
 
-/** metninde TASLAK geçen şehir (iskeleti yeni açılmış, metni yazılmamış): bilmeceye ve çarka girmez */
-export const draftCity = (l: LevelDef) => JSON.stringify([l.subtitle, l.item, l.intro, l.facts, l.nickname ?? '', l.note]).includes('TASLAK')
+/** metninde TASLAK geçen şehir: bilmeceye ve çarka girmez (tanımı lib/draft.ts) */
+export { draftCity }
 
 function hash(s: string) {
   let h = 2166136261

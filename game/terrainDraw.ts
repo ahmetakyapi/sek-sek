@@ -124,6 +124,46 @@ const LOOK: Record<CityKey, Look> = {
   aksaray: { mat: 'canyon', cap: 'grass' },
   // Hakkari: Cilo eteğinin koyu menekşe-gri şisti, eğik yapraklı; üstü Berçelan yaylasının çimeni
   hakkari: { mat: 'schist', cap: 'grass' },
+  // Sakarya: Beşköprü'nün ve longoz kıyısının yosun tutmuş ılık kireçtaşı; üstü nemli bahar çimeni
+  sakarya: { mat: 'mossy', cap: 'grass' },
+  // Uşak: Ulubey Kanyonu'nun pembe-krem katman katman kireçtaşı; üstü yaylanın kuru otu
+  usak: { mat: 'strata', cap: 'dry' },
+  // Niğde: Aladağlar'ın yuvarlak kenarlı ılık gri kalkeri; üstü dağın ilk karı
+  nigde: { mat: 'karst', cap: 'snow' },
+  // Siirt: Botan yarlarının bakır-kızıl kumtaşı, rüzgârın oyduğu petekler; üstü fıstık yamacının kuru otu
+  siirt: { mat: 'sand', cap: 'dry' },
+  // Kırklareli: Yıldız Dağları kayın ormanının yosun tutmuş kireçtaşı; üstü longoz kıyısının nemli çimeni
+  kirklareli: { mat: 'mossy', cap: 'grass' },
+  // Yozgat: Kerkenes surlarının iri, düzensiz granit blokları; üstü bozkırın kuru otu
+  yozgat: { mat: 'cyclop', cap: 'dry' },
+  // Karaman: Taşkale'nin dikey çatlaklı ılık tüf tabakaları; üstü ovanın kuru otu
+  karaman: { mat: 'canyon', cap: 'dry' },
+  // Batman: Hasankeyf'in yağmurun yivlediği bal rengi kireçtaşı; üstü Raman yamacının kuru otu
+  batman: { mat: 'karst', cap: 'dry' },
+  // Bilecik: Sakarya vadisinin ılık krem-bej tabakalı kalkeri; üstü ayva bahçelerinin bahar çimeni
+  bilecik: { mat: 'strata', cap: 'grass' },
+  // Çankırı: Ilgaz eteğinin ılık gri dağ kayası; üstü dağın karı
+  cankiri: { mat: 'rock', cap: 'snow' },
+  // Iğdır: ovanın kızıl-kahve volkanik toprağı, kat kat; üstü kayısı bahçesinin çimeni
+  igdir: { mat: 'earth', cap: 'grass' },
+  // Osmaniye: Toros'un yağmurun yivlediği krem kalkeri; üstü çam ormanının çimeni
+  osmaniye: { mat: 'karst', cap: 'grass' },
+  // Düzce: yağmurun yıkadığı, yosun tutmuş Karadeniz orman kayası; üstü fındık bahçesinin parlak çimeni
+  duzce: { mat: 'mossy', cap: 'grass' },
+  // Kırşehir: bozkırın ılık okra toprağı, kat kat; üstü hasat edilmiş tarlanın kuru otu
+  kirsehir: { mat: 'earth', cap: 'dry' },
+  // Muş: ovanın ılık gri volkanik kayası; üstü lale ovasının bahar çimeni
+  mus: { mat: 'rock', cap: 'grass' },
+  // Kilis: taş konakların krem kesme kireçtaşı; üstü taş silme
+  kilis: { mat: 'ashlar', cap: 'stone' },
+  // Yalova: Termal'in sıcak suyunun yivlediği krem traverten-kalker, yuvarlak kenarlı bloklar; üstü arboretumun yemyeşil çimeni
+  yalova: { mat: 'karst', cap: 'grass' },
+  // Bartın: Amasra kıyısının sarı-gri kumtaşı yarları, petek oyuklu; üstü Karadeniz yamacının çimeni
+  bartin: { mat: 'sand', cap: 'grass' },
+  // Kırıkkale: Kızılırmak yarlarının kızıl-kahve katman katman toprağı; üstü bozkırın kuru otu
+  kirikkale: { mat: 'strata', cap: 'dry' },
+  // Şırnak: Gabar ve Cudi eteğinin dikey çatlaklı ılık kanyon kayası; üstü dağ yamacının kuru otu
+  sirnak: { mat: 'canyon', cap: 'dry' },
 }
 
 /**
@@ -133,6 +173,30 @@ const LOOK: Record<CityKey, Look> = {
 const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   // Mamure Kalesi (Anamur): iri, düzgün kesilmiş bal sarısı-gri kesme taş, sıra sıra; üstü mazgallı burç
   mersin: { mat: 'quadratum', cap: 'merlon', pal: { tile: '#bba57e', tileLight: '#e0cfa4', tileDark: '#5e5646', tileTop: '#d9c79c' } },
+  // Dupnisa Mağarası (Kırklareli): serin, ıslak, yuvarlak kenarlı açık gri-krem kireçtaşı; üstü taş silme
+  kirklareli: { mat: 'karst', cap: 'stone', pal: { tile: '#a8a090', tileLight: '#d6ccb2', tileDark: '#46423e', tileTop: '#c4baa2' } },
+  // Bilecik'in eski demiryolu tünelleri: isle koyulaşmış kiremit kırmızısı tünel tuğlası; üstü taş silme
+  bilecik: { mat: 'brick', cap: 'stone', pal: { tile: '#9a5a44', tileLight: '#c8846a', tileDark: '#3e2a26', tileTop: '#c4ae90' } },
+  // Çankırı Tuz Mağarası: pembe-ak, damarlı iri tuz kayası blokları; üstü tuz silme
+  cankiri: { mat: 'marble', cap: 'stone', pal: { tile: '#dcc8c0', tileLight: '#f6ebe4', tileDark: '#6a5658', tileTop: '#ecdcd4' } },
+  // Ahora vadisi (Iğdır): Ağrı'nın serin mor-gri andezit kayası; üstü dağın karı
+  igdir: { mat: 'rock', cap: 'snow', pal: { tile: '#8a8094', tileLight: '#b4aabc', tileDark: '#3a3444', tileTop: '#f4f6fa' } },
+  // Karatepe (Osmaniye): kabartmalı ortostatların koyu bazaltı, iri düzgün bloklar; üstü taş silme
+  osmaniye: { mat: 'quadratum', cap: 'stone', pal: { tile: '#5e5a62', tileLight: '#8a8590', tileDark: '#26232a', tileTop: '#9a948e' } },
+  // Cacabey Medresesi (Kırşehir): bal rengi kesme taş, sıra sıra; taş silmenin altında firuze çini şerit
+  kirsehir: { mat: 'ashlar', cap: 'cini', pal: { tile: '#c8a87c', tileLight: '#ecd0a2', tileDark: '#54402e', tileTop: '#e2c89a' } },
+  // Haspet ve Murat kıyısı (Muş): yağmurun yivlediği serin gri kalker; üstü yaylanın karı
+  mus: { mat: 'karst', cap: 'snow', pal: { tile: '#9a94a0', tileLight: '#c6bec6', tileDark: '#3e3a44', tileTop: '#f4f6fa' } },
+  // Oylum Höyük (Kilis): kazının kat kat açılmış kızıl-kahve höyük toprağı; üstü kuru ot
+  kilis: { mat: 'earth', cap: 'dry', pal: { tile: '#a87a56', tileLight: '#d4a47a', tileDark: '#4a3228', tileTop: '#c8a44a' } },
+  // Termal hamamı (Yalova): kurnaların ve göbek taşının ılık krem-ak mermeri, damarlı iri bloklar; üstü taş silme
+  yalova: { mat: 'marble', cap: 'stone', pal: { tile: '#d6c8b0', tileLight: '#f4e8d2', tileDark: '#5e5246', tileTop: '#eadcc4' } },
+  // Amasra Kalesi ve Kemere Köprüsü (Bartın): Ceneviz surlarının iri, düzensiz sarı-gri kale taşı; üstü mazgallı burç
+  bartin: { mat: 'cyclop', cap: 'merlon', pal: { tile: '#b4a684', tileLight: '#dccea6', tileDark: '#4a4436', tileTop: '#cec09a' } },
+  // Fabrika atölyesi (Kırıkkale): isle koyulaşmış fabrika tuğlası; üstü çelik grisi silme
+  kirikkale: { mat: 'brick', cap: 'stone', pal: { tile: '#8e4c3c', tileLight: '#ba6e56', tileDark: '#2e2224', tileTop: '#a49a92' } },
+  // Cudi'nin doruğu (Şırnak): serin mor-gri dağ kayası; üstü dağın karı
+  sirnak: { mat: 'rock', cap: 'snow', pal: { tile: '#86808e', tileLight: '#b0a8b6', tileDark: '#36303e', tileTop: '#f4f4f8' } },
 }
 
 /** konumdan türeyen 0..1 sayı: aynı yer hep aynı değeri verir */

@@ -112,6 +112,14 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 
 ## Öğrenilenler
 
+- **Boss'un sekiz hareketi var (5 Aralık 2026).** Eski beşine (`charge`, `dive`, `hop`, `burrow`, `throw`) üç yenisi eklendi:
+  `sweep` (yere vurur, iki yana yerden dalga: üstünden atlanır), `rain` (yerde parlayan sütunlara gökten nesne düşer: çekilinir),
+  `volley` (üç yüksek kavisli mermi aynı anda, yerleri işaretle belli: aralarında durulur). Yeni şehrin boss'unu şehrin fikrine göre
+  seç: davul, çığ, dalga, deprem → `sweep`; balon, bulut, ağaç, kale burcu, buz sarkıtı → `rain`; tezgâh, kazan, mancınık, yemek
+  savuran → `volley`. Arenanın sahanlığı `moves[0]`a bağlıdır (`charge` ise sahanlık): yeni hareketi ilk sıraya koyma, ikinci ya da
+  üçüncü cana ver. Tabelada (`taunt`) kaçışı söyle ("yerden dalga gelir, üstünden atla", "yerde parlayan yerden çekil", "işaretlerin
+  arasında dur"); mermi rengi `game/bossFx.ts` SHOT tablosuna (ön tamponda değil). Kanıt: `bossbot` dört bot, `verify-rush kabus|cifte <id>`.
+
 - **Kural kanıtı yeni şehirde `--hepsi` ister (4 Aralık 2026).** `verify-rage.ts <kural> <şehir>` yalnız o kuralın listesindeki şehirleri dener;
   listede olmayan yeni şehri sessizce atlar ve hiçbir şey yazmaz. Yeni şehirde `npx tsx scripts/verify-rage.ts kanatli <id> --hepsi` gibi koş,
   OK verenleri listeye (`POWER_PROVEN`, `RAGE_PROVEN`…) yaz. Haritası değişen şehirde de yeniden koş.
@@ -158,3 +166,19 @@ bot da çözücüyle aynı durumlarda karar vermeli.
     (`for n in …; do grep -rlw "$n" game lib components | wc -l; done`) ve sıfır çıkanları seç.
   - Boss mermisi şehre göre çizilmez (`render.ts` boss mermisi dalı): fırlatılan nesne şehre özgüyse orada renk/biçim dalı ekle.
   - Donan suya bitişik gizli cep yapma (çözücü `frostHold`'u görmez; `bolumler.md`).
+- **Yirmi şehir tek sürümde, 81 il tamam (5 Aralık 2026, dördüncü tur):** Sakarya'dan Şırnak'a 20 şehir beş öbekte; ana oturum orkestra,
+  aynı anda en çok ~10 şehir ajanı + arka plan çizeri + boss/hatıra çizeri. 4 çekirdekte yük 20-28: doğrulamalar ~6 kat yavaşladı. Dersler:
+  - **Ortak brief + öbek şartnamesi.** Her ajana aynı üç dosya (ortak kurallar, şehir görevi, öbek şartnamesi: gerçek yerler, boss fikri,
+    hatıra, kişi adları + yedek ad); hatıra ve boss adını önceden kesinleştir ki çizer şehir ajanını beklemesin.
+  - **Kanıt listesi tarih zincirini kaydırır.** RAGE_PROVEN Haftanın Etkinliği havuzunu besler: yeni şehri doğrudan eklemek geçmiş haftaların
+    seçimini değiştirir. `lib/gorevler.ts` `LATE_CITIES` / `LATE_CITY_FROM` kapısıyla ekle; CHALLENGES'a kesit ekleme (günlük, turnuva, Gezgin, Kum Saati kayar).
+  - **Çözücü sağa açgözlüdür.** Yolun dışında (halatla çıkılan dal, geri dönülen oyuk, sekinin dibindeki cep) kalan hatıra ya da pul
+    `verify-levels`/`verify-items`'ın bütün bütçesini yakar (Düzce 10-13 dk → saniyeler). Hedefi zorunlu yolun üstüne al ("tünelin içinde
+    basamak taşı, tavanda niş" kalıbı, Bilecik). 10 karoluk zorunlu tüy uçuşu `verify-enemies` tam botunda sınırda: 8 karo + tüyün yanında bayrak.
+  - **Meydan yolunun son bayrağı arenanın bayrağına yakın olmasın:** `finales/index.ts` arenanın önüne kendi bayrağını koyar; meydan yolunun
+    sağ ucundaki `F` ona 7-8 karo kalıp "iki bayrak en az 12 karo" testini düşürdü (Osmaniye, Kırşehir). Son bayrağı odanın ortasına koy, aralık 75'i de aşmasın.
+  - **`look: 'usta'` bıyıklı erkek çizilir.** Kadın usta (Gaye Usta, Selma Usta…) `look: 'teyze'` olur; şartnamede kişinin cinsiyetini yaz.
+  - **Hikâye soruları:** "Bu işi kimden öğrendiniz?", "Bu tezgâh ne zamandan beri burada?" gibi kalıplar çoktan kullanılmış; `tests/story.test.ts`
+    aynı cümleyi yakalar, şehre özgü soru yaz.
+  - Göletin ortasındaki tek satırlık taşın altında 1 karoluk su koridoru kalır ("alçak koridorlar" testi): taşı göl dibine dek uzat.
+  - Yükte doğrulamaya uzun süre ver (`timeout` ≥ 3600 sn); 900 sn verify-items/enemies'i yarıda kesti. Kart görselleri (`banners.cjs`) en sonda, tek seferde.
