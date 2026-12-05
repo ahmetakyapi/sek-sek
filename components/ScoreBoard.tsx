@@ -790,7 +790,7 @@ export default function ScoreBoard({
 
       {(tab === 'city' || (tab === 'speedrun' && !sort) || (tab === 'modlar' && !sort)) && (
         <div className="mt-3 flex items-center gap-2 short:mt-1.5">
-          <button aria-label={t('Önceki Şehir')} className="pixel-btn h-12 shrink-0 px-3 text-lg short:h-9" onClick={() => step(-1)}>
+          <button aria-label={t('Önceki Şehir')} className="pixel-btn h-11 shrink-0 px-3 text-lg short:h-9" onClick={() => step(-1)}>
             ‹
           </button>
           <div ref={strip} className="strip-fade no-scrollbar flex flex-1 snap-x gap-2 overflow-x-auto scroll-px-6 px-6 py-1">
@@ -799,20 +799,19 @@ export default function ScoreBoard({
                 key={l.id}
                 data-on={i === idx ? 1 : 0}
                 aria-pressed={i === idx}
-                className={`flex h-12 shrink-0 snap-center items-center gap-2 border-2 px-2.5 text-left transition-colors short:h-9 ${i === idx ? 'border-gold bg-gold/15 text-cream' : 'border-line bg-ink/40 text-cream/80 hover:border-accent-2'}`}
+                className={`flex h-11 shrink-0 snap-center items-center gap-2 border-2 pl-1.5 pr-3 text-left transition-colors short:h-9 ${i === idx ? 'border-gold bg-gold/15 text-cream' : 'border-line bg-ink/40 text-cream/80 hover:border-accent-2'}`}
                 onClick={() => setIdx(i)}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#221f4a] short:h-7 short:w-7">
-                  <ItemIcon city={l.city} taken size={20} />
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#221f4a]">
+                  <ItemIcon city={l.city} taken size={18} />
                 </span>
-                <span className="leading-none">
-                  <span className="block text-[11px] font-bold tracking-[0.12em] text-muted">{String(l.plate).padStart(2, '0')}</span>
-                  <span className="block whitespace-nowrap text-[14px] font-semibold">{l.name}</span>
-                </span>
+                {/* plaka ve ad yan yana, tek satır: üst üste dururken Ç, İ, Ş'nin işaretleri plakaya değiyordu */}
+                <span className={`shrink-0 border px-1 text-[11px] font-bold leading-[16px] tabular-nums ${i === idx ? 'border-gold/60 text-gold' : 'border-line text-muted'}`}>{String(l.plate).padStart(2, '0')}</span>
+                <span className="whitespace-nowrap text-[14px] font-semibold leading-tight">{l.name}</span>
               </button>
             ))}
           </div>
-          <button aria-label={t('Sonraki Şehir')} className="pixel-btn h-12 shrink-0 px-3 text-lg short:h-9" onClick={() => step(1)}>
+          <button aria-label={t('Sonraki Şehir')} className="pixel-btn h-11 shrink-0 px-3 text-lg short:h-9" onClick={() => step(1)}>
             ›
           </button>
         </div>

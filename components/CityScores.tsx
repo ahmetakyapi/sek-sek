@@ -123,6 +123,7 @@ export default function CityScores({
   canRace,
   onRace,
   onAll,
+  inCard = false,
 }: {
   level: LevelDef
   me: string
@@ -131,6 +132,8 @@ export default function CityScores({
   canRace: boolean
   onRace?: (name: string) => Promise<string | null>
   onAll: () => void
+  /** şehir kartının içinde: basmadan görünür liste, dar sütunda portre gizli, alt satırda yalnız Tüm Sıralama */
+  inCard?: boolean
 }) {
   const t = useT()
   const lng = useLang()
@@ -155,8 +158,16 @@ export default function CityScores({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <SectionTitle title={t('En İyi Süreler')} note={data ? t('{n} yolcu', { n: data.total }) : undefined} tone="var(--color-gold)" />
+    <div className="@container flex min-h-0 flex-1 flex-col">
+      {/* kartta Tüm Sıralama başlığın yanında: listeye bir satır daha yer kalır */}
+      <div className="flex items-center justify-between gap-2">
+        <SectionTitle title={inCard ? t('Skorlar') : t('En İyi Süreler')} note={data ? t('{n} yolcu', { n: data.total }) : undefined} tone="var(--color-gold)" className="min-w-0" />
+        {inCard && (
+          <button className="shrink-0 whitespace-nowrap px-1 py-1.5 text-[13px] font-semibold text-accent-2 hover:text-cream focus-visible:outline-2 focus-visible:outline-gold" onClick={onAll}>
+            {t('Tüm Sıralama →')}
+          </button>
+        )}
+      </div>
       <div className="overlay-scroll mt-2 min-h-0 flex-1 overflow-y-auto pr-0.5">
         {state.status === 'err' ? (
           <div className="border-2 border-dashed border-line/70 px-3 py-5 text-center" role="alert">
@@ -191,12 +202,12 @@ export default function CityScores({
                       aria-expanded={on}
                       aria-label={t('{name}: {time}, ayrıntıyı aç', { name: r.name, time: formatTime(r.timeMs) })}
                       onClick={() => setOpen(on ? null : r.name)}
-                      className="grid min-h-[52px] min-w-0 flex-1 grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[1.75rem_2.5rem_minmax(0,1fr)_auto] short:!grid-cols-[1.75rem_minmax(0,1fr)_auto] gap-x-2 px-2 py-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold short:min-h-[44px]"
+                      className={`grid ${inCard ? 'min-h-[46px]' : 'min-h-[52px]'} min-w-0 flex-1 grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[1.75rem_2.5rem_minmax(0,1fr)_auto] short:!grid-cols-[1.75rem_minmax(0,1fr)_auto] ${inCard ? '@max-[400px]:!grid-cols-[1.75rem_minmax(0,1fr)_auto]' : ''} gap-x-2 px-2 py-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold short:min-h-[44px]`}
                     >
                       <span className="flex justify-center">
                         <Medallion rank={r.rank} size="sm" crown />
                       </span>
-                      <span className="max-sm:hidden short:hidden"><Avatar name={r.name} hero={r.hero} /></span>
+                      <span className={`max-sm:hidden short:hidden ${inCard ? '@max-[400px]:hidden' : ''}`}><Avatar name={r.name} hero={r.hero} /></span>
                       {/* ad ve düşüş/hatıra yan yana; sığmazsa alt satıra iner */}
                       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                         <span className="flex min-w-0 max-w-full items-center gap-1.5">
@@ -208,7 +219,7 @@ export default function CityScores({
                       <span className="flex items-center gap-1.5">
                         {medal && <MedalBadge medal={medal} />}
                         <span className="flex flex-col items-end gap-1">
-                          <span className="font-display text-[19px] leading-none text-cream">{formatTime(r.timeMs)}</span>
+                          <span className={`font-display leading-none text-cream ${inCard ? 'text-[17px]' : 'text-[19px]'}`}>{formatTime(r.timeMs)}</span>
                           <span className="lb-bar block h-1 w-full min-w-[3.5rem] overflow-hidden rounded-full bg-ink/70" aria-hidden>
                             <span className="lb-bar-fill block h-full rounded-full" style={{ width: `${Math.round(leadFill(r.timeMs) * 100)}%`, background: podium ?? 'var(--color-accent)', animationDelay: `${Math.min(i, 10) * 45 + 180}ms` }} />
                           </span>
@@ -235,12 +246,14 @@ export default function CityScores({
           </ol>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-[13px] text-muted">{lead ? t('{city}: lider {name}', { city: displayName(level), name: lead.name }) : displayName(level)}</p>
-        <button className="pixel-btn min-h-[44px] px-4 text-[14px]" onClick={onAll}>
-          {ic(t('Tüm Sıralama →'))}
-        </button>
-      </div>
+      {!inCard && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-[13px] text-muted">{lead ? t('{city}: lider {name}', { city: displayName(level), name: lead.name }) : displayName(level)}</p>
+          <button className="pixel-btn min-h-[44px] px-4 text-[14px]" onClick={onAll}>
+            {ic(t('Tüm Sıralama →'))}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

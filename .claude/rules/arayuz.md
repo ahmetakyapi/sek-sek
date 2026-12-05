@@ -15,8 +15,14 @@ paths:
 
 <!-- CLAUDE.md'den taşındı (26 Kasım 2026): bu dosya yalnız ilgili dosyalar okununca yüklenir. -->
 
-**Şehir kartında skor paneli (21 Kasım 2026).** Şehir kartı (`screen === 'intro'`) kartın durum şeridinde "Lider X · süre · #sıran" çipi ve alt çubukta "🏆 Skorlar" düğmesi taşır; ikisi de `components/CityScores.tsx`
-çekmecesini açar (`introScores`): şehrin ilk 10 yolcusu + oyuncunun kendi satırı (sıra, portre, ad, madalya, süre, düşüş, hatıra; "Sen" vurgulu, ☆ arkadaş), satıra basınca ayrıntı (süre, en az düşüş, en çok hatıra, koşu sayısı,
+**Şehir kartında skorlar (21 Kasım 2026; 5 Aralık 2026'dan beri basmadan görünür, kullanıcı: "tekrar bir yere basmadan").** Şehir kartı
+(`screen === 'intro'`) skor listesini kendi içinde gösterir (`CityScores inCard`, Game.tsx `introBoard`): 1280 px'ten geniş ekranda
+üçüncü sütun (kart en çok 1400 px), 900-1279 px'te sol sütunda defter notunun yerinde (alçak pencerede Kontroller gizlenir), dikey
+telefonda (`tall` varyantı: ≤899 px genişlik, ≥501 px yükseklik) kart ekran boyunda bir sütundur ve liste kalan yeri doldurup kendi
+içinde kayar (yolcu seçici orada küçük ve başlıksız). Liste sütunu kartın boyunu belirlemez (`absolute inset-0`), yalnız gerektiğinde
+kayar; dar sütunda (`@container`, 400 px altı) portre gizli; "Tüm Sıralama →" başlığın yanında küçük bağlantı (büyük düğme yok). Alt
+çubukta Skorlar düğmesi yok. Yalnız yatay telefonda (alçak ekran) durum şeridindeki "Lider X · süre · #sıran" çipi aynı listeyi
+çekmece olarak açar (`introScores`): şehrin ilk 10 yolcusu + oyuncunun kendi satırı (sıra, portre, ad, madalya, süre, düşüş, hatıra; "Sen" vurgulu, ☆ arkadaş), satıra basınca ayrıntı (süre, en az düşüş, en çok hatıra, koşu sayısı,
 yolcu, lidere fark, "Profil Bağlantısını Kopyala" (`ProfileLink`), "◌ Hayaletiyle Yarış" mevcut `startRace` akışı), "Tüm Sıralama →" Skor Tablosu'nun Şehirler sekmesine o şehirle atlar (`boardTab: 'city'`, `startCity`). Giriş gerekmez.
 Veri mevcut `GET /api/scores?level=<şehir>` (sunucu değişmedi); saf mantık, kısa ömürlü önbellek (20 sn), uçuştaki isteğin paylaşımı ve iptal `lib/cityScores.ts` (`tests/cityScores.test.ts`); `useCityScores` şehir değişince yeniden
 yükler, hata + Tekrar Dene, boş durum "İlk Rekoru Sen Koy". Bayrak başına süre API'de yok (hayalet dosyasında var, listede değil), bu yüzden ayrıntıda gösterilmez. Şehirler listesinde lider ve sıra toplu uçtan gelir ("Listede sıran"). Şehirler ekranı: başlıkta özet şeridi (`CityStats`), listede arama ve "oynamaya değer" süzgeçleri (`lib/cityFilter.ts`: Oynanmadı, Eksik Hatıra, Altın Yok; düzenli 2×2 ızgara, tek çip alta kaymaz; testi `tests/cityFilter.test.ts`), listede üstüne gelinen şehir haritada öne çıkar (`TurkeyMap peek`; kart yalnız fare ve klavye odağıyla açılır). Skor Tablosu: geniş tabloda ilk üç podyumda (ikinci, birinci, üçüncü; taç, ◌ Yarış), liste dördüncüden sürer; dar ve alçak ekranda podyum gizli, ilk üç listede. Mücadele kartı: madalya çizgisi (`MedalTrack`: işaretler + rekorun + sıradaki madalyaya kalan) ve eğilen parkur görseli (`components/useTilt.ts`, ana menü kartpostalıyla ortak). **Sütunlar eşit biter (kullanıcı kararı, 23 Kasım 2026):** yan yana sütunlu her ekranda (bölüm sonu, şehir kartı, Defter, düzenleyici) sütunların alt kenarı aynı hizada olur; kısa kalan sütunun son öbeği `mt-auto` ile dibe yaslanır (sütun `flex flex-col`). Bölüm sonu: süre sayarak gelir (`components/CountUp.tsx`), mühür basılır (`.seal-slam`), puan sayarak dolar. Düzenleyici: `.ed-shell` / `.ed-top` / `.ed-panel` / `.ed-canvas` (globals.css), Oyna düğmesi `cta`.
@@ -117,6 +123,11 @@ Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yan�
 - Kart görünümündeki anahtar (`CardToggles`) içine ek denetim alacaksa (Rahat Mod hızı gibi) sarmalayıcı sütun olur ve anahtar
   `h-auto`: yoksa `h-full` anahtar hücreyi doldurur, ek denetim alttaki bölüme taşar.
 - Co-op kurulumunun iki sütunlu ızgarası `wide:min-h-fit`: içeriğinden kısa olamaz (eskiden Arena ve zorluk Kurallar'ın üstüne biniyordu).
+- Ana menü kutucukları (`TitleMenu` `Tile`): her kutucuğun simgesi kendi renginde (`hue` → `--tone`); rozet ("Yeni", "◆ 40" parça)
+  adın yanında hap etiket (`.tile-badge`), kutucuğun kenarına binmez; bekleyen iş noktası iç köşede nabız atar, dışarı taşmaz.
+- Skor Tablosu şehir şeridi: çipte plaka ve ad yan yana tek satır (üst üste dururken Ç, İ, Ş'nin işaretleri plakaya değiyordu).
+- Gereksiz kaydırma yok (5 Aralık 2026, kullanıcı: "eğer tam oturuyorsa öyle otursun"): yalnız gerçekten uzun liste kendi alanında
+  kayar; sabit yükseklik verip içeriği sığan kutuya kaydırma çubuğu açma.
 - Gözle tarama: `PORT=3100 SIZE=masaustu,dikey node scripts/audit-menus.cjs --goster <klasör>`, sonra föy yapıp her ekrana bak;
   taşma denetimi yalnız kaymayı yakalar, iç içe binmeyi ve gereksiz alt satırı yakalamaz.
 

@@ -276,9 +276,10 @@ export default function TitleMenu(props: {
           <div className="short:grid short:grid-cols-3 short:gap-1.5">
             <Group label={t('Oyna')} />
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">
-              <Tile icon="map" label={t('Şehirler')} sub={t('{n}/{m} şehir bitti', { n: done, m: total })} onClick={() => props.onScreen('map')} />
+              <Tile icon="map" hue="#8fd694" label={t('Şehirler')} sub={t('{n}/{m} şehir bitti', { n: done, m: total })} onClick={() => props.onScreen('map')} />
               <Tile
                 icon="modes"
+                hue="#ffcc66"
                 label={t('Modlar')}
                 sub={props.dailyPending ? t('Günlük bekliyor') : props.trio < 3 && props.daily ? t('Günün Üçlüsü {n}/3', { n: props.trio }) : props.modeHint ? t('Sana Önerilen: {mode}', { mode: t(NAME[props.modeHint]) }) : t('Co-op, Turnuva, Öfke…')}
                 tone="gold"
@@ -286,13 +287,13 @@ export default function TitleMenu(props: {
                 dot={props.dailyPending ? t('Bugünün meydan okuması seni bekliyor') : props.trio < 3 && props.daily ? t('Günün Üçlüsü seni bekliyor') : undefined}
                 onClick={() => props.onScreen('modes')}
             />
-              <Tile icon="trophy" label={t('Skorlar')} sub={t('Sıralaman ve rekorlar')} onClick={() => props.onScreen('scores')} />
-              <Tile icon="pencil" label={t('Harita Yap')} sub={t('Kendi bölümünü çiz')} onClick={() => props.onScreen('editor')} />
+              <Tile icon="trophy" hue="#f5b84a" label={t('Skorlar')} sub={t('Sıralaman ve rekorlar')} onClick={() => props.onScreen('scores')} />
+              <Tile icon="pencil" hue="#6fd6c6" label={t('Harita Yap')} sub={t('Kendi bölümünü çiz')} onClick={() => props.onScreen('editor')} />
             </div>
             <Group label={t('Senin')} />
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">
-              <Tile icon="book" label={t('Defter')} sub={t('{n} hatıra', { n: props.found })} onClick={() => props.onScreen('notebook')} />
-              <Tile icon="hero" label={t('Karakter')} sub={t('Kılık, atkı, dükkân')} badge={props.wallet > 0 ? t('{n} Parça', { n: props.wallet }) : undefined} onClick={() => props.onScreen('character')} />
+              <Tile icon="book" hue="#f2a47e" label={t('Defter')} sub={t('{n} hatıra', { n: props.found })} onClick={() => props.onScreen('notebook')} />
+              <Tile icon="hero" hue="#ff9cc0" label={t('Karakter')} sub={t('Kılık, atkı, dükkân')} badge={props.wallet > 0 ? `◆ ${props.wallet}` : undefined} badgeLabel={props.wallet > 0 ? t('{n} Parça', { n: props.wallet }) : undefined} onClick={() => props.onScreen('character')} />
             </div>
           </div>
           <div className="mt-2 grid grid-cols-4 gap-1.5 max-sm:mt-1.5 short:mt-1.5">
@@ -353,9 +354,9 @@ function Group({ label }: { label: string }) {
   )
 }
 
-function Tile({ icon, label, sub, onClick, tone, dot, badge }: { icon: IconName; label: string; sub: string; onClick: () => void; tone?: 'gold'; dot?: string; /** köşede küçük "Yeni" yazısı */ badge?: string }) {
+function Tile({ icon, hue, label, sub, onClick, tone, dot, badge, badgeLabel }: { icon: IconName; /** simgenin rengi: kutucuklar bir bakışta ayrılır */ hue: string; label: string; sub: string; onClick: () => void; tone?: 'gold'; dot?: string; /** adın yanında kısa etiket ("Yeni", "◆ 40") */ badge?: string; /** etiketin ekran okuyucu metni */ badgeLabel?: string }) {
   return (
-    <button className={`menu-tile group relative flex min-h-[56px] items-center gap-2.5 py-2 px-2.5 text-left short:gap-1.5 short:px-1.5 max-sm:min-h-[40px] max-sm:py-1 tight:min-h-[42px] tight:py-1 short:min-h-[40px] short:py-1 ${tone === 'gold' ? 'modes-tile' : ''}`} onClick={onClick}>
+    <button style={{ ['--tone' as string]: hue }} className={`menu-tile group relative flex min-h-[56px] items-center gap-2.5 py-2 px-2.5 text-left short:gap-1.5 short:px-1.5 max-sm:min-h-[40px] max-sm:py-1 tight:min-h-[42px] tight:py-1 short:min-h-[40px] short:py-1 ${tone === 'gold' ? 'modes-tile' : ''}`} onClick={onClick}>
       <span className="tile-icon flex h-9 w-9 shrink-0 items-center justify-center max-sm:h-7 max-sm:w-7 short:h-7 short:w-7">
         <PxIcon name={icon} className="h-5 w-5 max-sm:h-4 max-sm:w-4 short:h-4 short:w-4" />
       </span>
@@ -363,15 +364,24 @@ function Tile({ icon, label, sub, onClick, tone, dot, badge }: { icon: IconName;
       <span className="min-w-0 flex-1 leading-tight transition-[padding] duration-200 group-hover:pr-4 max-sm:group-hover:pr-0 short:group-hover:pr-0">
         <span className="flex items-center gap-1.5 font-display text-[16px] text-cream short:text-[14px]">
           {label}
-          {/* rozet kutucuğun köşesinde etiket: adın yanına sığmadığında kutucuğu taşırmaz */}
-          {badge && <span className="mode-badge new tile-badge whitespace-nowrap max-sm:hidden short:hidden">{badge}</span>}
+          {/* rozet adın satırında sağa yaslı kısa etiket: kutucuğun kenarına binmez, adı daraltmaz */}
+          {badge && (
+            <span className="tile-badge ml-auto whitespace-nowrap max-sm:hidden short:hidden" aria-label={badgeLabel}>
+              {badge}
+            </span>
+          )}
         </span>
-        <span className={`block truncate text-[12px] max-sm:hidden short:hidden ${dot ? 'font-semibold text-accent-2' : 'text-muted'}`}>{sub}</span>
+        <span className={`block truncate text-[12px] max-sm:hidden short:hidden ${dot ? 'font-semibold text-accent-2' : 'text-muted'}`}>
+          {dot && <span className="pulse-dot mr-1.5 inline-block h-2 w-2 rounded-full bg-accent align-middle" aria-hidden />}
+          {sub}
+        </span>
       </span>
       <span aria-hidden className="tile-go max-sm:hidden short:hidden">
         →
       </span>
-      {dot && <span className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full bg-accent shadow-[0_0_0_2px_#0e0d22]" aria-label={dot} />}
+      {/* bekleyen iş: nabız atan nokta; geniş kutucukta alt satırın başında, alt satırın gizli olduğu telefonda iç köşede */}
+      {dot && <span className="pulse-dot absolute right-2 top-2 hidden h-2 w-2 rounded-full bg-accent shadow-[0_0_0_2px_#0e0d22] max-sm:block short:block" />}
+      {dot && <span className="sr-only">{dot}</span>}
     </button>
   )
 }

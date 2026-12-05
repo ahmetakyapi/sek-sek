@@ -2715,16 +2715,32 @@ export default function Game() {
   const totalFound = Object.values(save.best).reduce((a, b) => a + b.items.filter(Boolean).length, 0)
 
   // giriş kartının şehir bilgisi: geniş ekranda iki sütunda açık durur, dar ekranda katlanır
+  const introNote = (
+    <figure className="notebook mt-1 rotate-[-0.6deg] px-4 py-3">
+      <figcaption className="text-[14px] font-semibold text-[#8a3a24]">{t("GEZGİN’İN DEFTERİNDEN")}</figcaption>
+      <blockquote className="mt-1 text-[14px] italic leading-relaxed">“{level.note}”</blockquote>
+    </figure>
+  )
   const introAbout = (
     <>
-      <figure className="notebook mt-1 rotate-[-0.6deg] px-4 py-3">
-        <figcaption className="text-[14px] font-semibold text-[#8a3a24]">{t("GEZGİN’İN DEFTERİNDEN")}</figcaption>
-        <blockquote className="mt-1 text-[14px] italic leading-relaxed">“{level.note}”</blockquote>
-      </figure>
+      {introNote}
       {/* geniş ekranda yer yetenek listesinin: yolun özeti deftere yazılı notta zaten var */}
       <p className="mt-3 text-[14px] leading-snug text-cream/85 wide:hidden">{level.intro}</p>
       <Bestiary level={level} only="help" />
     </>
+  )
+  /** şehrin skorları kartın içinde, basmadan görünür (5 Aralık 2026, kullanıcı: "tekrar bir yere basmadan") */
+  const introBoard = () => (
+    <CityScores
+      inCard
+      level={level}
+      me={save.player?.name ?? ''}
+      friends={save.friends ?? []}
+      onFriend={toggleFriend}
+      canRace={levelIdx <= save.unlocked}
+      onRace={(name) => startRace(levelIdx, name)}
+      onAll={() => (ui(), setIntroScores(false), setBoardTab('city'), setBoardSub({ sub: '' }), setScreen('scores'))}
+    />
   )
   /** şehrin madalya süreleri ve (klavyede) tuşlar: geniş ekranda sol sütunun altı, dar ekranda Şehir Hakkında'nın sonu */
   const introGoals = (
@@ -3689,14 +3705,15 @@ export default function Game() {
 
       {screen === 'intro' && (
         <Overlay>
-          <div className="rise pixel-panel w-full max-w-md overflow-clip px-6 wide:max-w-[min(1040px,100%)] wide:px-8">
+          <div className="rise pixel-panel w-full max-w-md overflow-clip px-6 wide:max-w-[min(1040px,100%)] wide:px-8 min-[1280px]:wide:max-w-[min(1400px,100%)] tall:flex tall:max-h-[calc(100dvh-32px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] tall:flex-col tall:overflow-y-auto tall:[&>*]:shrink-0">
             <CityBanner level={level} index={levelIdx} total={LEVELS.length} height={104} short={84} wide={124} />
-            {/* geniş ekranda iki sütun aynı yerde biter: solun son öbeği (yolda ne var, tuşlar) dibe yaslanır */}
-            <div className="wide:grid wide:grid-cols-[1.1fr_1fr] wide:gap-8">
+            {/* geniş ekranda sütunlar aynı yerde biter: solun son öbeği (yolda ne var, tuşlar) dibe yaslanır; 1280 px'ten genişte
+                skorlar üçüncü sütun, daha darda defter notunun yerinde */}
+            <div className="wide:grid wide:grid-cols-[1.1fr_1fr] wide:gap-8 min-[1280px]:wide:grid-cols-[1.1fr_1fr_0.95fr] min-[1280px]:wide:gap-7">
               <div className="min-w-0 wide:flex wide:flex-col">
-                <p className="-mt-1 text-[15px] font-semibold text-cream/80 [@media(max-height:500px)]:hidden">{level.subtitle}</p>
+                <p className="-mt-1 text-[15px] font-semibold text-cream/80 [@media(max-height:500px)]:hidden tall:max-sm:text-[13px]">{level.subtitle}</p>
                 {/* bu şehrin durumu bir bakışta: geçildi mi, rekor, madalya, hatıra, pul, nazar, boss */}
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-bold tabular-nums [@media(max-height:500px)]:mt-0">
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-bold tabular-nums [@media(max-height:500px)]:mt-0 max-sm:gap-1 max-sm:text-[11px] max-sm:[&>span]:px-1.5">
                   {introBest ? (
                     <span className="rounded-sm bg-[#2f7a3a] px-2 py-0.5 text-white">{t('✓ Geçildi')}</span>
                   ) : (
@@ -3720,7 +3737,8 @@ export default function Game() {
                       {k} {v}
                     </span>
                   ))}
-                  <span>
+                  {/* skor listesi kartta açık durur; yalnız alçak ekranda (yatay telefon) özet çip çekmeceyi açar */}
+                  <span className="hidden [@media(max-height:500px)]:block">
                     <CityScoreChip level={level.id} me={save.player?.name ?? ''} onOpen={() => (ui(), setIntroScores(true))} />
                   </span>
                 </div>
@@ -3746,9 +3764,14 @@ export default function Game() {
                 })()}
                 <div className="mt-4 hidden wide:flex wide:flex-1 wide:flex-col">
                   {/* alçak geniş ekranda (700 px altı) defter notu gizlenir: sütunlar sığar, Kontroller yine dipte */}
-                  <div className="[@media(max-height:700px)]:hidden">{introAbout}</div>
+                  <div className="hidden min-[1280px]:block [@media(max-height:700px)]:!hidden">{introNote}</div>
+                  <div className="relative mt-1 min-h-[168px] flex-1 min-[1280px]:hidden">
+                    <div className="absolute inset-0 flex flex-col">{introBoard()}</div>
+                  </div>
+                  <div className="[@media(max-height:700px)]:hidden"><Bestiary level={level} only="help" /></div>
                   {/* sağdaki "Yolcu" öbeğinin eşi: başlıklı kutu, iki sütunun dibi aynı hizada */}
-                  <div className="wide:mt-auto">
+                  {/* 1280 px'ten dar ve alçak pencerede tuşlar gizli (Ayarlar'da var): yer skor listesine kalır */}
+                  <div className="wide:mt-auto max-[1279px]:[@media(max-height:759px)]:hidden">
                     <SectionTitle title={t('Kontroller')} note={t('Tuşlar Ayarlar’dan değişir')} tone="var(--color-accent-2)" className="mt-3" />
                     <div className="intro-keys mt-2 [&>*:first-child]:mt-0">{introGoals}</div>
                   </div>
@@ -3757,6 +3780,9 @@ export default function Game() {
               <div className="hidden min-w-0 wide:block [&>*:first-child]:mt-0">
                 {introFacts}
                 {introHero}
+              </div>
+              <div className="relative hidden min-w-0 min-[1280px]:wide:block">
+                <div className="absolute inset-0 flex flex-col">{introBoard()}</div>
               </div>
             </div>
             <details className="intro-more mt-3 border-2 [@media(max-height:500px)]:mt-2 border-line bg-ink/40 wide:hidden">
@@ -3771,15 +3797,17 @@ export default function Game() {
               </div>
             </details>
             {/* yola çıkmadan yolcuyu seç: bölüm başlamadığı için hemen değişir */}
-            <div className="wide:hidden [@media(max-height:500px)]:hidden">{introHero}</div>
-            <div className="sticky bottom-0 z-10 -mx-6 mt-3 grid grid-cols-[1fr_auto] [@media(max-height:500px)]:grid-cols-[auto_1fr_auto] wide:-mx-8 wide:mt-6 wide:flex wide:justify-end wide:px-8 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2 gap-3 border-t-2 border-line bg-[#171538]/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))]">
+            {/* dar ekranda yolcu seçici küçük ve başlıksız: yer skor listesine kalır */}
+            <div className="mt-3 wide:hidden [@media(max-height:500px)]:hidden">
+              <HeroPicker size="sm" value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
+            </div>
+            {/* dikey telefonda skor listesi kalan yeri doldurur ve kendi içinde kayar: kart ekrandan taşmaz */}
+            <div className="mt-3 flex min-h-[150px] flex-col wide:hidden tall:!shrink tall:flex-1 [@media(max-height:500px)]:hidden">{introBoard()}</div>
+            <div className="sticky bottom-0 z-10 -mx-6 mt-3 grid grid-cols-[1fr_auto] [@media(max-height:500px)]:grid-cols-[auto_1fr_auto] wide:-mx-8 wide:mt-5 wide:flex wide:justify-end wide:px-8 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2 gap-3 border-t-2 border-line bg-[#171538]/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))]">
               {/* alçak ekranda (yatay telefon) yolcu seçici çubukta */}
               <span className="hidden [@media(max-height:500px)]:block">
                 <HeroPicker size="sm" className="min-w-max" value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
               </span>
-              <button className="pixel-btn justify-center [@media(max-height:500px)]:hidden wide:order-first wide:mr-auto" onClick={() => (ui(), setIntroScores(true))}>
-                {ic(t('🏆 Skorlar'))}
-              </button>
               <button className="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[360px]" onClick={beginPlay} autoFocus>
                 {ic(t("▶ Başla"))}
               </button>

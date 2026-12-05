@@ -2379,7 +2379,6 @@ export const UI_EN: Record<string, string> = {
   "Güneydoğu Anadolu": "Southeastern Anatolia",
   // şehir kartı: skor paneli ve yolcu seçici (HeroPicker)
   'Kimin kılığında koşacaksın?': 'Who will you run as?',
-  '🏆 Skorlar': '🏆 Scores',
   'Lider {name}': 'Leader {name}',
   'İlk Rekoru Sen Koy': 'Set the First Record',
   'En İyi Süreler': 'Best Times',
