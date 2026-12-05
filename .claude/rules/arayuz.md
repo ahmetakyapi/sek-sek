@@ -58,7 +58,8 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 - **Renk (Alacakaranlık teması).** Tokenlar `app/globals.css` `@theme`: koyu zeminde yazı ve çizgi için `accent` / `accent-2`
   (açık çivit, en az 4.5:1), dolu düğme zemini için `accent-deep` ve üstünde beyaz yazı. Mavi üstüne koyu yazı yazılmaz.
   Amblem renkleri `scripts/art/emblem.ts`; değişince `node scripts/art/icons.cjs --og`.
-- **Yazı dili.** Başlıklar Grandstander, gövde Figtree (`app/layout.tsx` `--font-title` / `--font-body`; tuvalde
+- **Yazı dili.** Başlıklar Rubik, gövde Figtree (5 Aralık 2026: Grandstander'ın zıplayan harfleri "büyüklü küçüklü, tam okunmuyor"
+  dendiği için bırakıldı; Fredoka'da İ, Ş, Ğ yok, Baloo 2'nin satırı çok yüksek) (`app/layout.tsx` `--font-title` / `--font-body`; tuvalde
   `render.ts` popFont / textFont; kartpostalda `assets/fonts/*.ttf`). Piksel font kullanılmaz: küçük boyda yoruyor,
   2/5/8 karışıyordu. Yeni bir yazı ailesi denersen Türkçe harflere (İ ı Ğ Ş) ve rakamlara (süre, plaka, skor) bak.
   Tailwind'de `font-display` başlık, `font-mono` gövdedir (adı tarihsel; eş aralıklı değil).
@@ -78,3 +79,52 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   Düzen değişkenleri `app/globals.css`te: `wide` (geniş ve yüksek), `short` (alçak, yatay telefon), `side` (ikisinde de yan yana).
 
 **Oyundan dışarı yönlendirme yok (1 Aralık 2026, kullanıcı).** Her iş oyun menüsünden yapılır: Bölüm Düzenleyici ve Topluluk Haritaları `Game.tsx` ekranlarıdır (`editor`, `community`; `next/dynamic`), bileşenler `InGameNavContext` (`components/InGameNav.tsx`) varken bağlantı yerine onu çağırır; profil için sayfa bağlantısı değil `ProfileLink` (bağlantıyı panoya kopyalar). `/duzenle`, `/haritalar`, `/oyuncu` sayfaları dışarıdan gelen bağlantılar için kalır. Şehirler ekranının özet sayıları (`CityStats`) süzgeç düğmesidir; seçilince `FilterHint` neyin eksik olduğunu ve nasıl tamamlanacağını söyler. Günlük sıralamada gün seçici: tarih + Bugün/Dün, son `DAY_BACK` (30) gün (`dayLabel`).
+
+## Oyun içi HUD ve dokunmatik düğmeler (5 Aralık 2026, kullanıcı)
+
+- **Telefonda HUD sade.** Hep görünen şey çok yer kaplamaz: dar (`max-width: 639px`) ya da alçak (`max-height: 500px`, yatay
+  telefon) ekranda kartlar 32 px'lik ince, yarı saydam şerittir; portre ve zorluk gizlenir (`.hud-extra`), plaka + şehir adı (tek satır,
+  kullanıcı isteği) + hatıra + düşüş + süre kalır. Mola düğmesi 32 px görünür, dokunma alanı 44 px (`::after`). HUD'a yeni bir şey eklersen telefonda
+  gerçekten gerekli mi diye sor; değilse `hud-extra` ver.
+- **Büyük ekranda HUD büyür.** 1700×900 üstünde `zoom: 1.3`, 2300×1200 üstünde 1.7, 3200×1700 üstünde 2.3 (`.hud-root`).
+- **Bu kurallar `@layer components` dışında durur** (`globals.css`, `.rise` azaltılmış hareket kuralının üstü): katman içinde
+  yazılırsa Tailwind yardımcıları (`h-11`, `sm:h-[52px]`, `min-[400px]:block`) onları ezer ve hiçbir şey değişmemiş görünür.
+- **Dokunmatik düğmeler** (`TouchControls.tsx`) yarı saydam camdır (ışık sol üstten), dinlenen joystick siliktir; basış hem
+  görünür (halka) hem hissedilir (`haptic(6)`, Ayarlar'daki titreşim yoğunluğuna uyar). Boyutlar ve dokunma bölgeleri değişmedi.
+- Bakmak için: `node scripts/preview.cjs <şehir> arrival out.png --telefon` ve `--dikey`.
+
+## Dikey telefonda menüler (5 Aralık 2026, kullanıcı: "alanı iyi kullanmıyor, dikeyde uzun uzun yazılar")
+
+- `globals.css` "Dikey telefonda menüler" bloğu (`max-width: 639px` ve `min-height: 501px`, katman dışında): Overlay'in yan
+  payı 8 px, panelin 12 px; `text-3xl` başlık 26 px; Geri düğmesi 40 px.
+- Başlığın altındaki açıklama cümlesi dikey telefonda gizlenir (`SetupHead` notu, Karakterini Seç); mod kartı açıklaması tek
+  satır (`max-sm:line-clamp-1`). Yeni bir kurulum ekranında açıklamayı `SetupHead`'e ver, kendi `<p>`'ni yazma.
+- Profil toplamları dikeyde üç sütunlu tek satırlık hücredir ve kısa ad gösterir (`TotalsGrid`: Pul, Nazar, Altın;
+  `.pf-tot-short`). Altı dar sütunda uzun adlar kesiliyordu.
+- Kanıt: `PORT=3100 SIZE=dikey,yatay node scripts/audit-menus.cjs --goster <klasör>` (ONLY tek bir ad parçası alır).
+
+## Yan yana, iç içe değil (5 Aralık 2026, kullanıcı: "yer varken alt satıra gelmek yerine yanına yazmak daha mantıklı")
+
+Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yanına** yazılır, alt satıra yalnız sığmayınca iner
+(`flex flex-wrap items-center gap-x-2`; alt alta sabit iki satır değil). Aynı bilgi bir ekranda iki kez durmaz.
+
+- Profil kimlik kartı: ad ve unvan rozeti yan yana; Yol Defteri'nin başlığındaki unvan rozeti Profil sekmesinde gizli (kartta var).
+- Sıralama satırı (`Board`, `CityScores`): ad, "Sen" ve küçük bilgi çipleri (düşüş, hatıra, koşu) aynı satırda; dar sütunda çipler alta iner.
+- `SectionTitle`: başlık hiç bölünmez (`whitespace-nowrap`), yer daralınca yanındaki not kısalır.
+- "Senin Sıran" şeridi dar telefonda (≤440 px) tek satır: Kendine Git düğmesi yalnız ok, yazısı ekran okuyucuda.
+- Kural kartı olan sekmede (Günlük, Etkinlik, Kum Saati) telefonda kartın altındaki açıklama gizli; öbür tabloların açıklaması en çok iki satır.
+- Bölge Kupası kartında "Bölge Kupası" üst yazısı yok (ekranın başlığı zaten o); Mücadeleler kademe sekmeleri dar telefonda simgesiz, ad tam.
+- Kart görünümündeki anahtar (`CardToggles`) içine ek denetim alacaksa (Rahat Mod hızı gibi) sarmalayıcı sütun olur ve anahtar
+  `h-auto`: yoksa `h-full` anahtar hücreyi doldurur, ek denetim alttaki bölüme taşar.
+- Co-op kurulumunun iki sütunlu ızgarası `wide:min-h-fit`: içeriğinden kısa olamaz (eskiden Arena ve zorluk Kurallar'ın üstüne biniyordu).
+- Gözle tarama: `PORT=3100 SIZE=masaustu,dikey node scripts/audit-menus.cjs --goster <klasör>`, sonra föy yapıp her ekrana bak;
+  taşma denetimi yalnız kaymayı yakalar, iç içe binmeyi ve gereksiz alt satırı yakalamaz.
+
+### Üç noktayla kesme yok (5 Aralık 2026, kullanıcı: "hiçbir şey öyle bölünmesin 3 noktayla eğer yanında boşluk varsa")
+
+- Şehir adı hiç kesilmez: dar hücrede (`CityPicker`, Albüm, haber çipleri) `fitName(ad)` uzun adın yazısını küçültür
+  (dokuz harften sonra orantılı, en az 0,75 em); `truncate` yalnız en dış güvenlik kabı olarak kalır, `title` tam adı taşır.
+- Durum satırları, mod açıklamaları ve tablo satırları kesilmez, gerekirse ikinci satıra iner; telefonda satırı üçe dörde
+  böldüren şeyi kaldır (simge, uzun etiket) ya da kısa etiket ver (`pf-tot-short`), yazıyı kesme.
+- `audit-menus.cjs` her ekranda üç noktayla kesilen öğeleri "kesik" diye listeler (başarısız saymaz); listeye bak: yer varken
+  kesilen her şey düzeltilir. `sr-only` öğeler yanlış alarmdır.

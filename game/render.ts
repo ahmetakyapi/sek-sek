@@ -1,4 +1,4 @@
-import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, type Ctx, type Layers } from './art'
+import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
 import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawRealmGate, drawRealmStone, drawBridgeStone, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
@@ -6,12 +6,12 @@ import { CHARACTERS, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossCues, drawBossShots } from './bossFx'
-import { INK, LOOKS, POSES, setPainted, airPoseInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStroke, type Look, type Pose } from './heroDraw'
+import { INK, LOOKS, POSES, setPainted, airPoseInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto } from './stance'
 import { NO_KIT, type Kit } from './accessories'
 import { TerrainHD } from './terrainDraw'
 import { drawPortrait } from './portraitDraw'
-import { Atmosphere, Clouds, paintLayer } from './atmosphere'
+import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { GHOST_HZ, type GhostRun } from './ghost'
@@ -80,6 +80,8 @@ interface Ghost {
   flip: boolean
   pose: Pose
   rot: number
+  /** doğduğu an dash'in neresindeydi (0 başı .. 1 sonu): kuyruktaki kopya atkının koyusunda, gövdeye yakın olan ılık ve açık */
+  tone: number
   /** bir kez çizilmiş görüntüsü ve ayak çizgisi (render.ts drawScratch) */
   img: HTMLCanvasElement | null
   oy: number
@@ -95,6 +97,11 @@ interface Ambient {
 }
 
 const GROUND_Y = 20 * T
+/** süs imgesi ölçü tuvali ve süsün taban noktasının tuvaldeki yeri (dünya pikseli) */
+const PROP_W = 176
+const PROP_H = 144
+const PROP_OX = 80
+const PROP_OY = 134
 /** Arka plan katmanında ekranın tepesine denk gelen en alçak satır (uzak plan imgeleri bunun altına çizilir). */
 const LAYER_TOP = 125
 
@@ -113,6 +120,10 @@ export class Renderer {
   /** son fizik adımından önceki konumlar: çizim adımlar arasında ara değerlenir */
   private prev = new WeakMap<object, { x: number; y: number }>()
   private layers: Layers | null = null
+  private layerFor = ''
+  private bk = 1
+  private props = new WeakMap<object, { big: boolean; live: boolean; at: number; cv: HTMLCanvasElement | null; dx: number; dy: number; w: number; h: number }>()
+  private propCtx: Ctx | null = null
   private city: CityKey = 'istanbul'
   private particles: Particle[] = []
   private ghosts: Ghost[] = []
@@ -253,8 +264,10 @@ export class Renderer {
     // bir piksel fazla: kamera kesirli kayarken kenarda boşluk kalmasın
     this.viewW = Math.ceil(devW / this.scale) + 1
     this.viewH = Math.ceil(devH / this.scale) + 1
-    this.buf.width = this.fbuf.width = this.viewW
-    this.buf.height = this.fbuf.height = this.viewH
+    this.bk = 0
+    this.fitBack()
+    this.fbuf.width = this.viewW
+    this.fbuf.height = this.viewH
     this.terrain = null
   }
 
@@ -324,15 +337,15 @@ export class Renderer {
           }
         }
       }
-    this.layers = buildLayers(this.city)
+    this.layers = null
     this.atmo = new Atmosphere(this.city, CITY[this.city])
     this.levelAt = this.t
     this.npcCache.clear()
     this.clouds = w0Indoor(world) ? null : new Clouds(this.city, CITY[this.city], this.atmo.mood)
     // boya hacmi: kenar ışığı, tepede ılık, dipte gölge, fırça dokusu (katman başına bir kez)
-    paintLayer(this.layers.far, this.atmo.mood, 0, 11)
-    paintLayer(this.layers.mid, this.atmo.mood, 0.5, 23)
-    paintLayer(this.layers.near, this.atmo.mood, 1, 37)
+    this.layerFor = ''
+    this.props = new WeakMap()
+    this.ensureLayers()
     this.world = world
     this.terrain = null
     this.particles = []
@@ -357,12 +370,41 @@ export class Renderer {
 
   private skyCache: { key: string; cv: HTMLCanvasElement } | null = null
 
+  /**
+   * Arka tampon `bk` katı çözünürlükte tutulur: katmanlar o katta çizilir (`buildLayers(city, k)`), ekrana basarken bulanmaz.
+   * Zengin kademede 2 kat (ölçüm, yazılımla boyamada: 3 kat p99'u ~3 ms, 2 kat ~1 ms artırıyor), zayıf kademede 1 kat
+   * (eski maliyet). Kademe oyun içinde düşerse tampon da küçülür.
+   */
+  private fitBack() {
+    const bk = this.tier === 2 ? Math.min(2, this.scale) : 1
+    if (bk === this.bk) return
+    this.bk = bk
+    this.layerFor = ''
+    this.props = new WeakMap()
+    this.buf.width = this.viewW * bk
+    this.buf.height = this.viewH * bk
+  }
+
+  /** Katmanlar şehir ve tampon katına göre bir kez kurulur (ekran boyu değişip kat değişirse yeniden) */
+  private ensureLayers() {
+    const key = `${this.city}:${this.bk}`
+    if (this.layerFor === key || !this.atmo) return
+    this.layerFor = key
+    const k = this.bk
+    const { far, mid, near } = buildLayers(this.city, k)
+    // boya hacmi: kenar ışığı, tepede ılık, dipte gölge, fırça dokusu (katman başına bir kez)
+    paintLayer(far, this.atmo.mood, 0, 11, k)
+    paintLayer(mid, this.atmo.mood, 0.5, 23, k)
+    paintLayer(near, this.atmo.mood, 1, 37, k)
+    this.layers = { far, mid, near }
+  }
+
   private skyCanvas(sky: [string, string, string]) {
-    const key = `${this.viewW}x${this.viewH}:${sky.join()}:${this.atmo?.mood.key.join() ?? ''}`
+    const key = `${this.buf.width}x${this.buf.height}:${sky.join()}:${this.atmo?.mood.key.join() ?? ''}`
     if (this.skyCache?.key === key) return this.skyCache.cv
     const cv = document.createElement('canvas')
-    cv.width = this.viewW
-    cv.height = this.viewH
+    cv.width = this.buf.width
+    cv.height = this.buf.height
     const c = cv.getContext('2d')!
     const N = 12
     const at = (t: number) => (t < 0.6 ? mixHex(sky[0], sky[1], t / 0.6) : mixHex(sky[1], sky[2], (t - 0.6) / 0.4))
@@ -374,23 +416,11 @@ export class Renderer {
       const warm = Math.max(0, i / (N - 1) - 0.55) * 0.35
       return [r, g, bl].map((v, j) => Math.max(0, Math.min(255, Math.round((L + (v - L) * 1.45) * 0.95 * (1 - warm) + glow[j] * warm))))
     })
-    const B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
-    const img = c.createImageData(cv.width, cv.height)
-    const d = img.data
-    for (let y = 0; y < cv.height; y++) {
-      const f = (y / Math.max(1, cv.height - 1)) * (N - 1)
-      const i = Math.min(N - 2, Math.floor(f))
-      const fr = f - i
-      for (let x = 0; x < cv.width; x++) {
-        const col = fr > (B4[y % 4][x % 4] + 0.5) / 16 ? bands[i + 1] : bands[i]
-        const k = (y * cv.width + x) * 4
-        d[k] = col[0]
-        d[k + 1] = col[1]
-        d[k + 2] = col[2]
-        d[k + 3] = 255
-      }
-    }
-    c.putImageData(img, 0, 0)
+    // boyalı gök: bantlar arası yumuşak geçiş (tampon çözünürlüğünde tek gradyan, bir kez çizilir)
+    const g = c.createLinearGradient(0, 0, 0, cv.height)
+    bands.forEach((col, i) => g.addColorStop(i / (N - 1), `rgb(${col[0]},${col[1]},${col[2]})`))
+    c.fillStyle = g
+    c.fillRect(0, 0, cv.width, cv.height)
     this.skyCache = { key, cv }
     return cv
   }
@@ -849,14 +879,30 @@ export class Renderer {
         c.stroke()
       } else if (q.kind === 'streak') {
         // dash hız çizgisi: doğduğu yerde kalır, kuyruğu dash yönünün tersine uzar, inceler ve solar (tx, ty: birim yön)
+        // fırça darbesi gibi: başı dolgun, kuyruğu sivri bir damla; içinde ince açık bir öz çizgi
         const len = q.size * (0.55 + 0.45 * ease)
         const a = Math.pow(1 - k, 1.2)
-        c.strokeStyle = `rgba(${q.color},${(0.85 * a).toFixed(3)})`
-        c.lineWidth = sc * q.dir * (1 - 0.6 * k)
+        const hw = sc * q.dir * 0.62 * (1 - 0.6 * k)
+        const hx = X(q.x)
+        const hy = Y(q.y)
+        const ex = X(q.x - q.tx * len)
+        const ey = Y(q.y - q.ty * len)
+        const mx = hx + (ex - hx) * 0.22
+        const my = hy + (ey - hy) * 0.22
+        c.fillStyle = `rgba(${q.color},${(0.8 * a).toFixed(3)})`
+        c.beginPath()
+        c.moveTo(hx + q.tx * hw * 1.6, hy + q.ty * hw * 1.6)
+        c.quadraticCurveTo(hx - q.ty * hw * 1.5, hy + q.tx * hw * 1.5, mx - q.ty * hw, my + q.tx * hw)
+        c.lineTo(ex, ey)
+        c.lineTo(mx + q.ty * hw, my - q.tx * hw)
+        c.quadraticCurveTo(hx + q.ty * hw * 1.5, hy - q.tx * hw * 1.5, hx + q.tx * hw * 1.6, hy + q.ty * hw * 1.6)
+        c.fill()
+        c.strokeStyle = `rgba(255,252,240,${(0.7 * a).toFixed(3)})`
+        c.lineWidth = Math.max(1, hw * 0.5)
         c.lineCap = 'round'
         c.beginPath()
-        c.moveTo(X(q.x), Y(q.y))
-        c.lineTo(X(q.x - q.tx * len), Y(q.y - q.ty * len))
+        c.moveTo(hx, hy)
+        c.lineTo(hx + (ex - hx) * 0.55, hy + (ey - hy) * 0.55)
         c.stroke()
       } else {
         // su halkası: yüzeyde yassı elips, genişleyip solar
@@ -1054,8 +1100,13 @@ export class Renderer {
     const hdX = cx + offX / this.scale
     const hdY = cy + offY / this.scale
 
-    // gökyüzü: 12 bant, sınırlarda 4x4 Bayer geçişi (el işi gradyan)
-    b.drawImage(this.skyCanvas(s.sky), 0, 0)
+    // arka tampon bk katı çözünürlükte; çizimler dünya pikseliyle konuşur
+    this.fitBack()
+    b.setTransform(this.bk, 0, 0, this.bk, 0, 0)
+    this.ensureLayers()
+    setHiCtx(this.bk > 1 ? b : null)
+    // gökyüzü: yumuşak geçişli boyalı gök
+    b.drawImage(this.skyCanvas(s.sky), 0, 0, this.viewW, this.viewH)
     // güneşli şehirlerde süzülen ışık huzmeleri
     if (s.sun) {
       const sunX = this.viewW * s.sun.x
@@ -1102,12 +1153,15 @@ export class Renderer {
       // gibi görünüyordu (25 Kasım 2026). Tampon ekrana (hdX - cx) kadar ötelenerek basıldığından o pay eklenir
       const fx = hdX - cx
       const fyOff = hdY - cy
-      b.imageSmoothingEnabled = true
+      // tampon bk katı çözünürlükte: katman tampon pikseline oturur (1/bk dünya pikseli adım, ekranda ~1 piksel) ve
+      // yumuşatmasız basılır; kesirli örnekleme yazılımla boyayan cihazda pahalı
+      const snap = (v: number) => Math.round(v * this.bk) / this.bk
+      b.imageSmoothingEnabled = this.bk === 1
       const drawLayer = (cv: HTMLCanvasElement, f: number, fy: number, dy: number) => {
-        const y = GROUND_Y - camRef - (hdY - camRef) * fy - LAYER_H + 22 + fyOff + dy
-        let x = -((hdX * f) % LAYER_W) + fx
+        const y = snap(GROUND_Y - camRef - (hdY - camRef) * fy - LAYER_H + 22 + fyOff + dy)
+        let x = snap(-((hdX * f) % LAYER_W) + fx)
         if (x > 0) x -= LAYER_W
-        for (; x < this.viewW; x += LAYER_W) b.drawImage(cv, x, y)
+        for (; x < this.viewW; x += LAYER_W) b.drawImage(cv, x, y, LAYER_W, LAYER_H)
         if (y + LAYER_H < this.viewH) {
           b.fillStyle = cv === this.layers!.near ? s.near : cv === this.layers!.mid ? s.mid : s.far
           b.fillRect(0, y + LAYER_H, this.viewW, this.viewH - y - LAYER_H)
@@ -1151,7 +1205,7 @@ export class Renderer {
     // arka tampon yumuşak büyütülür: piksel katmanlar boya gibi yumuşar, uzak plan hafifçe odak dışında kalır
     c.imageSmoothingEnabled = this.tier === 2
     c.imageSmoothingQuality = 'medium'
-    c.drawImage(this.buf, 0, 0, this.viewW, this.viewH, -offX, -offY, this.viewW * this.scale, this.viewH * this.scale)
+    c.drawImage(this.buf, 0, 0, this.buf.width, this.buf.height, -offX, -offY, this.viewW * this.scale, this.viewH * this.scale)
 
     // zemin ve duvarlar: ekran çözünürlüğünde, elle çizilmiş
     if (!this.terrain || this.world !== w) {
@@ -1402,6 +1456,79 @@ export class Renderer {
     }
   }
 
+  /**
+   * Sokak süsü imgesi: piksel çizim küçük bir tuvale bir kez çizilir, kenarları yuvarlatılarak büyütülür (`upscaleInto`)
+   * ve arka tampona keskin basılır. Çizim saate bağlıysa (iki ayrı anda farklı çıkıyorsa) saniyede 12 kez yenilenir;
+   * tuvale sığmayan büyük süs eskisi gibi doğrudan çizilir. Tampon tek katsa (bk = 1) hiç araya girmez.
+   */
+  private prop(b: Ctx, key: object, x: number, bot: number, draw: (c: Ctx) => void) {
+    if (this.bk === 1) return draw(b)
+    let e = this.props.get(key)
+    if (e?.big) return draw(b)
+    if (!e || (e.live && this.t - e.at > 1 / 12)) {
+      const first = !e
+      const r0 = this.propShot(x, bot, draw)
+      if (!r0) {
+        this.props.set(key, { big: true, live: false, at: 0, cv: null, dx: 0, dy: 0, w: 0, h: 0 })
+        return draw(b)
+      }
+      e ??= { big: false, live: false, at: 0, cv: document.createElement('canvas'), dx: 0, dy: 0, w: 0, h: 0 }
+      if (first) {
+        // saate bağlı mı: 0,37 sn sonrası farklı çıkıyorsa canlı
+        const t = this.t
+        this.t = t + 0.37
+        const r1 = this.propShot(x, bot, draw)
+        this.t = t
+        e.live = !r1 || r1.hash !== r0.hash
+        if (e.live) this.propShot(x, bot, draw)
+      }
+      const { x0, y0, w, h } = r0
+      const src = new Uint32Array(this.propCtx!.getImageData(x0, y0, w, h).data.buffer)
+      upscaleInto(src, w, h, this.bk, false, e.cv!)
+      e.dx = x0 - PROP_OX
+      e.dy = y0 - PROP_OY
+      e.w = w
+      e.h = h
+      e.at = this.t
+      this.props.set(key, e)
+    }
+    b.drawImage(e.cv!, x + e.dx, bot + e.dy, e.w, e.h)
+  }
+
+  /** Süsü ölçü tuvaline çizer; dolu alanın kutusunu ve özetini verir (kenara taşıyorsa null: imgeye sığmıyor) */
+  private propShot(x: number, bot: number, draw: (c: Ctx) => void) {
+    if (!this.propCtx) {
+      const cv = document.createElement('canvas')
+      cv.width = PROP_W
+      cv.height = PROP_H
+      this.propCtx = cv.getContext('2d', { willReadFrequently: true })!
+    }
+    const c = this.propCtx
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.clearRect(0, 0, PROP_W, PROP_H)
+    c.setTransform(1, 0, 0, 1, PROP_OX - x, PROP_OY - bot)
+    draw(c)
+    const d = new Uint32Array(c.getImageData(0, 0, PROP_W, PROP_H).data.buffer)
+    let x0 = PROP_W
+    let y0 = PROP_H
+    let x1 = -1
+    let y1 = -1
+    let hash = 2166136261
+    for (let y = 0, i = 0; y < PROP_H; y++)
+      for (let xx = 0; xx < PROP_W; xx++, i++) {
+        const v = d[i]
+        if (!v) continue
+        hash = Math.imul(hash ^ v ^ i, 16777619)
+        if (xx < x0) x0 = xx
+        if (xx > x1) x1 = xx
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+    if (x1 < 0) return { x0: 0, y0: 0, w: 1, h: 1, hash }
+    if (x0 === 0 || y0 === 0 || x1 === PROP_W - 1 || y1 === PROP_H - 1) return null
+    return { x0: x0 - 1, y0: y0 - 1, w: x1 - x0 + 3, h: y1 - y0 + 3, hash }
+  }
+
   private drawDecor(b: Ctx, w: World, cx: number, cy: number) {
     const s = CITY[this.city]
     for (const d of w.decor) {
@@ -1412,13 +1539,16 @@ export class Renderer {
       if (w.level.indoor && (d.ch === 'l' || d.ch === 't') && this.roomOf(w).top[d.tx] >= 0) continue
       if (this.city === 'istanbul' && 'ltqz'.includes(d.ch) && this.inCistern(w, d.tx)) continue
       const bot = y + T
+      if (d.ch === 'l') {
+        this.lamps.push(x + 8 - cx, bot - 35 - cy)
+        disc(b, x + 8, bot - 35, 13, 'rgba(255,210,120,0.09)')
+        disc(b, x + 8, bot - 35, 8, 'rgba(255,210,120,0.12)')
+      }
+      const paint = (b: Ctx) => {
       switch (d.ch) {
         case 'l': {
           // sokak feneri: ayak, direk, camlı fener, şapka; bayrak direğiyle (kırmızı bez, altın topuz) karışmasın
           const K = '#2a2236'
-          this.lamps.push(x + 8 - cx, bot - 35 - cy)
-          disc(b, x + 8, bot - 35, 13, 'rgba(255,210,120,0.09)')
-          disc(b, x + 8, bot - 35, 8, 'rgba(255,210,120,0.12)')
           rect(b, x + 5, bot - 2, 6, 2, K)
           rect(b, x + 7, bot - 31, 2, 29, K)
           rect(b, x + 6, bot - 14, 4, 1, K)
@@ -1517,16 +1647,22 @@ export class Renderer {
         default:
           break
       }
+      }
+      // dost hayvan çizim listesine eklenir (yan etki): imgeye alınmaz
+      if (d.ch === 'k') paint(b)
+      else this.prop(b, d, x, bot, paint)
     }
     // tabelalar
     for (const sg of w.signs) {
       const x = sg.x
       const bot = sg.y + T
-      rect(b, x + 7, bot - 10, 2, 10, '#5a3c26')
-      rect(b, x + 1, bot - 16, 14, 9, '#8a5a35')
-      rect(b, x + 2, bot - 15, 12, 7, '#c79a62')
-      rect(b, x + 7, bot - 14, 2, 3, '#3a2a1e')
-      rect(b, x + 7, bot - 10, 2, 1, '#3a2a1e')
+      this.prop(b, sg, x, bot, (b) => {
+        rect(b, x + 7, bot - 10, 2, 10, '#5a3c26')
+        rect(b, x + 1, bot - 16, 14, 9, '#8a5a35')
+        rect(b, x + 2, bot - 15, 12, 7, '#c79a62')
+        rect(b, x + 7, bot - 14, 2, 3, '#3a2a1e')
+        rect(b, x + 7, bot - 10, 2, 1, '#3a2a1e')
+      })
       if (w.nearSign === sg.index) rect(b, x + 1, bot - 17, 14, 1, '#ffd36a')
     }
     // şehir insanları
@@ -8239,10 +8375,15 @@ export class Renderer {
       // dash izi: karakterin tam kopyası değil, atkı renginde yarı saydam siluet (oyunlardaki gibi; tam kopyalar art arda
       // titreşen çift görüntü gibi duruyordu). Bir kez, iz doğarken boyanır
       g.globalCompositeOperation = 'source-atop'
-      // atkı renginin açığı: koyu atkıda da iz ışıklı okunur
-      g.fillStyle = mixHex(this.scarf?.color ?? LOOKS[this.character.id].scarf, '#fff6e0', 0.3)
-      g.globalAlpha = 0.8
+      // renk iz boyunca akar: kuyruk atkının doygun rengi, gövdeye yaklaştıkça ılık ve açık (koyu atkıda da iz ışıklı okunur)
+      const tone = h.snap!.tone
+      g.fillStyle = mixHex(this.scarf?.color ?? LOOKS[this.character.id].scarf, '#fff6e0', 0.14 + 0.4 * tone)
+      g.globalAlpha = 0.82
       g.fillRect(0, 0, W, H)
+      // sol üstten ışık: siluetin üst yarısında açık bir kat (düz dolgu değil, hacimli leke gibi okunur)
+      g.fillStyle = '#fffaf0'
+      g.globalAlpha = 0.2 + 0.12 * tone
+      g.fillRect(0, 0, W, oy - px * 0.56)
       g.globalAlpha = 1
       g.globalCompositeOperation = 'source-over'
     }
@@ -8337,7 +8478,10 @@ export class Renderer {
   }
 
   /** asılma ve yüzme pozlarının evresi (oyuncu başına): yalnız hareket ederken ilerler */
-  private holdPhase = new WeakMap<Player, { x: number; y: number; ph: number; rot: number }>()
+  private holdPhase = new WeakMap<Player, { x: number; y: number; ph: number; rot: number; at: number; k: number; up: number; surf: number }>()
+  /** yüzme pozunun ara tamponları (kulaç ve suda durma): sonuç aynı çağrıda oyuncunun kendi tamponuna kopyalanır */
+  private swimA = newPose()
+  private swimB = newPose()
 
   /**
    * Halatta, teleferikte ve suda poz. Teleferikte eller tam tele oturur (karakter pozun el yüksekliği kadar aşağı çizilir),
@@ -8350,7 +8494,7 @@ export class Renderer {
     const under = p.swim && this.world?.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + 1) / T)) === SWIM
     if (!p.hang && !(p.swim && (!p.grounded || under))) return null
     let st = this.holdPhase.get(p)
-    if (!st) this.holdPhase.set(p, (st = { x: p.x, y: p.y, ph: 0, rot: 1.35 }))
+    if (!st) this.holdPhase.set(p, (st = { x: p.x, y: p.y, ph: 0, rot: 0, at: -9, k: 0, up: 0, surf: 0 }))
     const moved = Math.hypot(p.x - st.x, p.y - st.y) > 0.05
     st.x = p.x
     st.y = p.y
@@ -8387,34 +8531,54 @@ export class Renderer {
       // karakter halatın arkasında: halat yüzünün önünden geçsin
       return { pose, rot: 0, pivot: 0, dy, dx: -p.facing * 7, moving: moved }
     }
-    // su
+    // su: kulaç ile suda durma arasında ağırlıkla (`st.k`) geçilir, gövdenin yatışı (`st.rot`) hedefini gecikmeyle izler:
+    // durunca, yeniden yüzünce, suya girince poz ve gövde sıçramaz (sudan çıkışı heroAnim `swimRot` ile taşır)
+    if (this.t - st.at > 0.15) {
+      // suya yeni girdi: dik başlar, yatış ve kulaç ağırlığı sıfırdan büyür
+      st.rot = 0
+      st.k = 0
+      st.up = 0
+      st.surf = 0
+    }
+    st.at = this.t
     const speed = Math.hypot(p.vx, p.vy)
     const stroking = Math.abs(p.vx) > 22 || (speed > 50 && p.vy > 0)
-    if (stroking) {
-      // Kurbağalama (yan profil): çekiş → toplanma → tekme → süzülme. Kollar öne uzanır, yanlara açılıp göğse çeker;
-      // dizler toplanır ve tekmeyle düzleşir. Döngü ~1,4 sn, hızlandıkça sıklaşır. Gövde gidiş yönüne yumuşakça döner
-      // (yatay ~66°: yüz dibe değil ileri bakar; dalarken daha dik, yüzeye çıkarken daha yatık); kulaçla gelen ani hız gövdeyi titretmez.
-      st.ph += dt * (3.6 + Math.min(1.6, Math.abs(p.vx) / 90))
-      const pose = swimStroke((st.ph / (Math.PI * 2)) % 1)
-      const dive = Math.atan2(p.vy, Math.max(30, Math.abs(p.vx)))
-      const target = Math.max(0.62, Math.min(1.95, 1.16 + dive * 0.55))
-      st.rot += (target - st.rot) * (1 - Math.pow(0.02, dt))
-      const surge = Math.sin(st.ph) * 0.05
-      return { pose, rot: st.rot + surge, pivot: size * 0.29, dy: -2 + Math.sin(st.ph) * 0.6, moving: true }
+    const ease = (tau: number) => 1 - Math.exp(-dt / tau)
+    st.k += ((stroking ? 1 : 0) - st.k) * ease(0.1)
+    st.up += ((!stroking && p.vy < -60 ? 1 : 0) - st.up) * ease(0.08)
+    // baş suyun üstünde mi (yüzeyde bekleme): başın biraz üstündeki karo su değilse
+    const open = this.world?.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y - 5) / T)) !== SWIM
+    st.surf += ((open ? 1 : 0) - st.surf) * ease(0.22)
+    // Serbest stil (yan profil): kollar sırayla döner (öne uzan, gövdenin altından yay çizerek çek, sırtın üstünden geri
+    // getir), bacaklar sürekli çırpar. Tam döngü ~1,4 sn, hızlandıkça ~1,05 sn. Gövde gidiş yönüne yumuşakça döner
+    // (yatay ~66°: yüz dibe değil ileri bakar; dalarken daha dik, yüzeye çıkarken daha yatık); kulaçla gelen ani hız gövdeyi titretmez.
+    st.ph += dt * (3.2 + st.k * (1.2 + Math.min(1.6, Math.abs(p.vx) / 90)))
+    const dive = Math.atan2(p.vy, Math.max(30, Math.abs(p.vx)))
+    const target = stroking ? Math.max(0.62, Math.min(1.95, 1.16 + dive * 0.55)) : 0
+    st.rot += (target - st.rot) * ease(stroking ? 0.2 : 0.13)
+    // suda durma: su altında dik, kollar önde yatay kürek çeker, bacaklar sırayla çırpar; yüzeyde sakin (kollar su
+    // üstünde ağır ağır süzer); yükselirken kollar aşağı iter
+    let pose = swimTreadInto(this.swimA, st.ph, st.surf)
+    if (st.up > 0.004) pose = lerpPoseInto(pose, pose, POSES.swimUp, smooth01(st.up))
+    if (st.k > 0.004) {
+      const crawl = swimStrokeInto(this.swimB, st.ph / (Math.PI * 2))
+      if (st.k > 0.996) pose = crawl
+      else {
+        // dönen kol duran kola en kısa yoldan karışır
+        for (let i = 0; i < 2; i++)
+          for (let j = 0; j < 2; j++) {
+            const d = crawl.arms[i][j] - pose.arms[i][j]
+            crawl.arms[i][j] -= Math.round(d / 360) * 360
+          }
+        pose = lerpPoseInto(pose, pose, crawl, smooth01(st.k))
+      }
     }
-    st.rot = 1.35
-    st.ph += dt * 3.2
-    const ph = st.ph
-    // suda durma (yerinde kalma): dik, kollar önde yatay kürek çeker (sculling), bacaklar sırayla çırpar (eggbeater);
-    // kulaçta (yükselirken) kollar aşağı iter, bacaklar birlikte vurur
-    const up = p.vy < -60
-    const k = Math.sin(ph)
-    const k2 = Math.sin(ph + 1.4)
-    const pose: Pose = up
-      ? { arms: [[-38, -16], [34, 14]], legs: [[-12, 18], [14, 22]], hair: 0.5, lift: -0.7, tilt: 0.06 }
-      : { arms: [[64 + k * 16, 92 + k * 26], [-58 - k * 16, -86 - k * 26]], legs: [[22 + k * 20, 62 + k2 * 22], [6 - k * 20, 56 - k2 * 22]], hair: 0.55, lift: 0.35, tilt: 0.05 }
-    // su üstünde hafifçe iner kalkar (yüzüyormuş gibi)
-    return { pose, rot: 0, pivot: 0, dy: 2 + Math.sin(this.t * 2.6 + p.x * 0.05) * 1.3, moving: true }
+    // gövde her kol çekişinde bir kez dalgalanır (uzanışta ileri süzülür, çekişte göğüs kalkar); dururken su üstünde
+    // hafifçe iner kalkar. "Hareketi azalt" açıkken dalgalanma yok
+    const live = this.still ? 0 : 1
+    const wave = Math.sin(st.ph * 2 - 0.9) * st.k * live
+    const float = Math.sin(this.t * (2.6 - 0.9 * st.surf) + p.x * 0.05) * (1.3 - 0.5 * st.surf) * live
+    return { pose, rot: st.rot - wave * 0.045, pivot: size * 0.29, dy: (2 + float) * (1 - st.k) + (-2 - wave * 0.7) * st.k, moving: true }
   }
 
   /** co-op eşinin karakteri (öbür kılık) */
@@ -8441,7 +8605,7 @@ export class Renderer {
       a = {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, px: p.x, rec: 0, recPose: POSES.dash, recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
-        wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0,
+        wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, skid: 0,
       }
       this.anims.set(p, a)
     }
@@ -8489,20 +8653,26 @@ export class Renderer {
     let kx = 1
     let ky = 1
     let brake = false
-    let flowT = Math.min(1.3, Math.hypot(p.vx, p.vy * 0.6) / PHYS.run)
+    let flyT = 0
+    let skidT = 0
+    // tam koşuda atkı iyice açılır (1,15), yürürken sarkık kalır
+    let flowT = Math.min(1.3, (Math.hypot(p.vx, p.vy * 0.6) / PHYS.run) * 1.15)
     if (dashing) {
       mode = 'dash'
       a.dashT = a.mode === 'dash' ? a.dashT + dt : 0
       const [ddx, ddy] = p.dashDir
       if (ddx !== 0) flip = ddx < 0
       const fx = Math.abs(ddx)
-      // kalkışta en çok gerilir, sonuna doğru toparlanır (yön boyunca uzar, hacim korunur)
+      // gerilme zarfı (yön boyunca uzar, hacim korunur): hazırlıktan çıkınca hızla en uzuna varır (~%30), sonuna doğru
+      // toparlanmaya başlar; "hareketi azalt" açıkken gerilme yarıya iner
       const u = Math.min(1, p.dashTime / PHYS.dashTime)
-      const st = 0.08 + 0.14 * u
+      const e = 1 - u
+      const st = (0.07 + 0.2 * smooth01(e / 0.3) * (1 - 0.6 * smooth01((e - 0.45) / 0.55))) * (this.still ? 0.5 : 1)
       let target: Pose
       if (Math.abs(ddy) < 0.35) {
         target = POSES.dash
-        rot = 0.2 + 0.18 * u
+        // gövde yöne yatar: en yatık an gerilmenin tepesinde, çıkışa doğru dikleşmeye başlar
+        rot = 0.3 + 0.16 * u + 0.5 * st
         kx = 1 + st
         ky = 1 - st * 0.7
       } else {
@@ -8516,9 +8686,14 @@ export class Renderer {
       // ilk birkaç kare: gövde top gibi toplanır, sonra yöne fırlar (görsel; dash fizikte zaten başladı)
       const g = 1 - smooth01(a.dashT / DASH_GATHER)
       pose = g > 0 ? lerpPoseInto(a.tmp, target, POSES.gather, g * 0.85) : target
-      kx += (1.08 - kx) * g
-      ky += (0.9 - ky) * g
-      rot *= 1 - 0.5 * g
+      kx += (1.1 - kx) * g
+      ky += (0.88 - ky) * g
+      rot *= 1 - 0.6 * g
+      // hazırlık: gövde bir an yönün tersine çekilir (yalnız çizim; fizik ve kamera etkilenmez)
+      if (!this.still) {
+        dx = -ddx * 1.6 * g
+        dy = -ddy * 1.6 * g
+      }
       pivot = DASH_PIVOT
       flowT = 1.4
       a.rec = DASH_RECOVER
@@ -8533,6 +8708,7 @@ export class Renderer {
       dx = hold.dx ?? 0
       dy = hold.dy
       flowT = p.hang === 1 ? 0.15 : hold.moving ? 0.7 : 0.25
+      a.swimRot = p.hang ? 0 : hold.rot
       if (p.hang === 2) {
         // sarkaç: gövde ilerleme yönünün tersine geride kalır; durunca birkaç kez salınıp oturur (sabit alt adımlarla)
         const target = Math.max(-1, Math.min(1, a.cvx / PHYS.cableMove)) * 0.3
@@ -8583,11 +8759,17 @@ export class Renderer {
           pose.arms[1][1] += tip * amp * 1.5
           pose.bob = (pose.bob ?? 0) + Math.cos(a.wingPh) * 1.4 * (amp / 24)
           const glide = Math.min(1, Math.abs(p.vx) / PHYS.run)
-          pose.tilt = (pose.tilt ?? 0) + 0.16 * glide
-          pose.legs[0][0] -= 20 * glide
-          pose.legs[0][1] += 16 * glide
-          pose.legs[1][0] -= 8 * glide
-          pose.legs[1][1] += 24 * glide
+          flyT = glide
+          // gövde çırpışla dalgalanır: aşağı vuruşta göğüs kalkar, baş bir tık geriden izler
+          const wave = Math.sin(a.wingPh - 1.2) * (amp / 24)
+          pose.tilt = (pose.tilt ?? 0) + 0.1 * glide + 0.05 * wave
+          pose.head = (pose.head ?? 0) - 0.1 * a.fly - 0.03 * Math.sin(a.wingPh - 1.9) * (amp / 24)
+          // bacaklar geride akar ve sırayla hafifçe çırpar (çırpışın iki katı hızda, küçük)
+          const kick = Math.sin(a.wingPh * 2 + 0.6) * (3 + 4 * glide)
+          pose.legs[0][0] += -16 * glide + kick
+          pose.legs[0][1] += 10 * glide + kick * 0.6
+          pose.legs[1][0] += -6 * glide - kick
+          pose.legs[1][1] += 18 * glide - kick * 0.6
           flowT = 1
         }
         // ileri giderken gövde gidiş yönüne yatar, geri giderken dikleşir
@@ -8617,10 +8799,17 @@ export class Renderer {
         kx = 1 - (up + down) * 0.75 + 0.05 * apex
         ky = 1 + up + down - 0.04 * apex
         // kalkışın ilk iki karesi: çömelmeden fırlıyormuş gibi kısa bir basılma (sonra esneme)
-        if (a.jumped && a.airT < 0.045) {
-          const q = 1 - a.airT / 0.045
+        if (a.jumped && a.airT < 0.055) {
+          // yumuşak çözülür: basılmadan uzamaya geçiş tek karede sıçramaz
+          const q = 1 - smooth01(a.airT / 0.055)
           kx += 0.1 * q
           ky -= 0.16 * q
+        }
+        // duvardan sekiş: itişin ilk anında gövde gidiş boyunca uzar, sonra oturur
+        if (a.wjT < 0.14) {
+          const q = 1 - smooth01(a.wjT / 0.14)
+          kx -= 0.07 * q
+          ky += 0.1 * q
         }
       }
     } else {
@@ -8638,8 +8827,17 @@ export class Renderer {
         if (a.mode !== 'run') a.ph = a.mode === 'air' || a.mode === 'wall' ? 0.02 : 0.36
         a.ph = (a.ph + (speed * dt) / ((strideLength(k, look?.rs) * HERO_SIZE) / 100)) % 1
         pose = gaitInto(a.out, a.ph, k, look?.rs)
-        // hızlanırken gövde öne eğilir
-        pose.tilt = (pose.tilt ?? 0) + 0.1 * Math.max(0, Math.min(1, (a.acc * p.facing) / PHYS.accelGround))
+        // hızlanırken gövde öne eğilir (ilk adımlar ve dönüşten sonraki itiş okunur)
+        pose.tilt = (pose.tilt ?? 0) + 0.13 * Math.max(0, Math.min(1, (a.acc * p.facing) / PHYS.accelGround))
+        // adımın ağırlığı: topuk değdikten hemen sonra gövde bir tık basılır, itişte uzar (hacim korunur; evreye bağlı,
+        // yürüyüşte yok denecek kadar az). "Hareketi azalt" açıkken yok
+        if (!this.still) {
+          const sq = Math.cos(Math.PI * 4 * (a.ph - 0.07)) * RUN_SQUASH * Math.min(1, Math.max(0, (k - 0.35) / 0.65))
+          kx += sq * 0.7
+          ky -= sq
+        }
+        // tuş bırakılınca (sert yavaşlama): kısa bir kayma; gövde geriye yaslanır, ön topuk frenler
+        skidT = speed > 20 && a.acc * p.facing < -PHYS.decelGround * 0.5 ? 1 : 0
       } else {
         mode = 'idle'
         // bekleme: seçili duruş, nefes, göz kırpma ve bir süre kıpırdamayınca küçük hareketler (bakınma, ayak oynatma, esneme, el sallama)
@@ -8647,6 +8845,24 @@ export class Renderer {
         // durunca gövde biraz öne gider, hafifçe geri gelip oturur (denge)
         if (a.mode === 'run') a.stopT = 0
         if (a.stopT < 0.6) pose.tilt = (pose.tilt ?? 0) + 0.11 * Math.exp(-a.stopT / 0.13) * Math.cos((a.stopT * Math.PI * 2) / 0.42)
+        // nefes: gövde çok hafif genişleyip uzar (hacim korunur); küçük ekranda da karakter canlı durur
+        if (!this.still) {
+          const br = Math.sin(this.t * 2.6 + (self ? 0.9 : 2.8)) * 0.012
+          kx -= br * 0.7
+          ky += br
+        }
+      }
+      // kayma pozu: hızla girer, durunca yumuşakça çözülür (bekleme pozuna karışır)
+      const skid0 = a.skid
+      a.skid += (skidT - a.skid) * ease(skidT > a.skid ? 0.025 : 0.12)
+      // kayma başlarken ön topuğun önünde küçük bir toz (bir kez)
+      if (self && skid0 < 0.5 && a.skid >= 0.5) this.addFx({ kind: 'puff', x: p.x + p.w / 2 + p.facing * 4, y: p.y + p.h, life: 0.3, dir: p.facing, size: 1.8, color: this.dustTone() })
+      if (a.skid > 0.01 && !brake) {
+        pose = lerpPoseInto(a.out, pose, POSES.skid, a.skid)
+        if (!this.still) {
+          kx += 0.05 * a.skid
+          ky -= 0.06 * a.skid
+        }
       }
       if (a.landT < 0.5 && !brake) {
         // iniş: sönümlü yay; yere değdiği an düz başlar, ~45 ms'de en derine çöker (sertlikle derinleşir), sonra
@@ -8658,6 +8874,21 @@ export class Renderer {
       }
     }
     a.stopT += dt
+    if (!p.grounded || dashing || hold) a.skid = 0
+    // uçuş: ileri giderken bütün gövde yöne yatar (bacaklar geride akar); uçuştan çıkınca yumuşakça dikilir
+    a.fly += (flyT - a.fly) * ease(mode === 'air' ? 0.16 : 0.05)
+    if (a.fly > 0.004 && !dashing && !hold) {
+      rot += 0.44 * a.fly
+      pivot = DASH_PIVOT
+    }
+    // sudan çıkış: yüzerken yatık duran gövde birkaç karede dikilir (tek karede dikleşmez)
+    if (dashing) a.swimRot = 0
+    else if (!hold && a.swimRot !== 0) {
+      a.swimRot *= Math.exp(-dt / 0.07)
+      if (Math.abs(a.swimRot) < 0.01) a.swimRot = 0
+      rot += a.swimRot
+      if (!pivot) pivot = HERO_SIZE * 0.29
+    }
     // dash bitti: gövde birkaç kare içinde dikilir; dönüş dikin biraz ötesine salınıp oturur, esneme söner
     if (!dashing) a.rec = Math.max(0, a.rec - dt)
     if (!dashing && !hold && a.rec > 0) {
@@ -8666,8 +8897,10 @@ export class Renderer {
       pose = lerpPoseInto(a.tmp, pose, a.recPose, k)
       rot += a.recRot * (k - 0.2 * Math.sin(Math.PI * r) * (1 - r))
       pivot = DASH_PIVOT
-      kx += (a.recK[0] - 1) * k
-      ky += (a.recK[1] - 1) * k
+      // esneme sıfırın biraz ötesine geçer: çıkışta gövde yön boyunca bir an basılır (fren), sonra oturur
+      const ks = k - (this.still ? 0 : 0.9 * Math.sin(Math.PI * r) * (1 - r))
+      kx += (a.recK[0] - 1) * ks
+      ky += (a.recK[1] - 1) * ks
     }
     // kip değişti: son çizilen pozdan yeni poza yumuşak geçiş (dash'ten çıkışı yukarıdaki toparlanma taşır)
     if (mode !== a.mode) {
@@ -8747,7 +8980,7 @@ export class Renderer {
     if (m && p.dashTime > 0) {
       const last = this.ghosts[this.ghosts.length - 1]
       if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= GHOST_GAP) {
-        this.ghosts.push({ x: p.x, y: p.y, life: GHOST_LIFE, flip: m.flip, pose: copyPose(newPose(), m.pose), rot: m.rot, img: null, oy: 0 })
+        this.ghosts.push({ x: p.x, y: p.y, life: GHOST_LIFE, flip: m.flip, pose: copyPose(newPose(), m.pose), rot: m.rot, tone: 1 - Math.min(1, p.dashTime / PHYS.dashTime), img: null, oy: 0 })
         if (this.ghosts.length > GHOST_MAX) {
           const old = this.ghosts.shift()!.img
           if (old && this.ghostPool.length < GHOST_MAX + 1) this.ghostPool.push(old)
@@ -8759,7 +8992,7 @@ export class Renderer {
       if (Math.hypot(p.x - g.x, p.y - g.y) < GHOST_GAP * 0.6) continue
       // iz eskidikçe hem solar hem incelir: hız hissi kuyruğa doğru sivrilir
       const k = g.life / GHOST_LIFE
-      this.heroes.push({ look, pose: g.pose, x: g.x + p.w / 2, y: g.y + p.h, flip: g.flip, alpha: 0.55 * Math.pow(k, 1.3), ghost: false, moving: true, sx: 0.9 + 0.2 * k, sy: 0.82 + 0.14 * k, acc: this.accessory, rot: g.rot, pivot: DASH_PIVOT, flow: 1.4, snap: g })
+      this.heroes.push({ look, pose: g.pose, x: g.x + p.w / 2, y: g.y + p.h, flip: g.flip, alpha: (0.42 + 0.2 * g.tone) * Math.pow(k, 1.25), ghost: false, moving: true, sx: 0.9 + 0.2 * k, sy: 0.8 + 0.16 * k, acc: this.accessory, rot: g.rot, pivot: DASH_PIVOT, flow: 1.4, snap: g })
     }
     // hız çizgileri: dash boyunca gövdenin arkasında kısa, parlak çizgiler (mesafeye göre; kare hızından bağımsız)
     if (p.dashTime > 0 && !p.dead) {
@@ -9307,6 +9540,12 @@ interface HeroAnim {
   flow: number
   /** kanat çırpışının evresi (radyan; yalnız uçarken ilerler) */
   wingPh: number
+  /** uçarken gövdenin yöne yatması (0 dik .. 1 tam yatık), gecikmeli izler: uçuşa girip çıkarken gövde sıçramaz */
+  fly: number
+  /** yüzerken gövdenin son yatışı: sudan çıkınca sıfıra söner (gövde tek karede dikleşmez) */
+  swimRot: number
+  /** duruşa geçişte kayma pozunun ağırlığı (0..1) */
+  skid: number
   lift: number
   hair: number
   /** teleferikte sarkaç açısı (dünya, saat yönü +) ve açısal hızı */
@@ -9362,8 +9601,10 @@ type AnimMode = 'idle' | 'run' | 'brake' | 'air' | 'wall' | 'dash' | 'hold'
 /** kipe girerken geçiş süresi (sn) */
 const XFADE: Record<AnimMode, number> = { idle: 0.16, run: 0.1, brake: 0.07, air: 0.08, wall: 0.09, dash: 0.03, hold: 0.1 }
 const smooth01 = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u))
+/** koşuda adım başına gövdenin basılıp uzaması (boyun oranı): hissedilir ama lastik gibi değil */
+const RUN_SQUASH = 0.028
 /** dash'in başındaki görsel toplanma süresi (sn) */
-const DASH_GATHER = 0.035
+const DASH_GATHER = 0.045
 /** zıplamada kalkış pozunun süresi (sn) */
 const AIR_LAUNCH = 0.13
 /** yön değişiminde daralma ve açılma süreleri (sn) */

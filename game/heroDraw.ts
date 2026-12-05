@@ -561,21 +561,22 @@ function sheen(c: CanvasRenderingContext2D, x0: number, y0: number, cx: number, 
 function drawLeg(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, t: number, k: number, near: boolean, foot: number) {
   const j = joint(hx, hy, t, THIGH, t - k, SHIN)
   const pants = near ? s.pants : s.pantsS
-  stroke(c, [hx, hy, j.kx, j.ky, j.ex, j.ey], 10.2, pants)
-  // paça: bileğin üstünde bir kat kıvrılmış kenar (pantolondan biraz geniş)
   const lx = Math.sin(rad(t - k))
   const ly = Math.cos(rad(t - k))
-  stroke(c, [j.ex - lx * 3.6, j.ey - ly * 3.6, j.ex - lx * 1.2, j.ey - ly * 1.2], 11, pants)
+  // paça bileğin biraz üstünde biter: yuvarlak uç botun tabanından aşağı taşmaz (eskiden ayağın altında top gibi görünüyordu)
+  stroke(c, [hx, hy, j.kx, j.ky, j.ex - lx * 2.4, j.ey - ly * 2.4], 10.2, pants)
+  // paça: bileğin üstünde bir kat kıvrılmış kenar (pantolondan biraz geniş)
+  stroke(c, [j.ex - lx * 5.4, j.ey - ly * 5.4, j.ex - lx * 3.2, j.ey - ly * 3.2], 11, pants)
   if (near) {
     // ön kenarda tek kademe gölge, yan dikiş (kesik), dizde kıvrım, paça katında ışık
-    stroke(c, [hx + 1.8, hy + 1, j.kx + 1.8, j.ky, j.ex + 1.6 - lx * 3.6, j.ey - 1 - ly * 3.6], 2.4, s.pantsS, false)
+    stroke(c, [hx + 1.8, hy + 1, j.kx + 1.8, j.ky, j.ex + 1.6 - lx * 5.2, j.ey - 1 - ly * 5.2], 2.4, s.pantsS, false)
     c.setLineDash(SEAM_DASH)
-    stroke(c, [hx - 1.2, hy + 2, j.kx - 1.4, j.ky, j.ex - 1.2 - lx * 4.2, j.ey - ly * 4.2], 0.55, 'rgba(255,226,170,0.38)', false)
+    stroke(c, [hx - 1.2, hy + 2, j.kx - 1.4, j.ky, j.ex - 1.2 - lx * 5.8, j.ey - ly * 5.8], 0.55, 'rgba(255,226,170,0.38)', false)
     c.setLineDash(NO_DASH)
     const kxn = j.kx
     fine(c, kxn - 2.6, j.ky - 1.4, kxn - 0.4, j.ky + 0.4, kxn + 2.4, j.ky - 0.6, 0.8, s.pantsS)
     fine(c, kxn - 2, j.ky + 1.4, kxn, j.ky + 2.6, kxn + 2.2, j.ky + 1.8, 0.7, s.pantsS)
-    stroke(c, [j.ex - lx * 3.4 - 2.6, j.ey - ly * 3.4, j.ex - lx * 3.4 + 2.6, j.ey - ly * 3.4], 0.7, GLINT, false)
+    stroke(c, [j.ex - lx * 5.2 - 2.6, j.ey - ly * 5.2, j.ex - lx * 5.2 + 2.6, j.ey - ly * 5.2], 0.7, GLINT, false)
   }
   // bot: tabanın zemine göre açısıyla döner (topuk-parmak), burnu ileri bakar
   c.save()
@@ -2596,7 +2597,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const tilt = pose.tilt ?? 0
   const lift = pose.lift ?? 0
   // nefes: dururken omuzlar ve baş çok hafif iner kalkar (saate bağlı)
-  const breath = pose.ground && !moving ? Math.sin(t * 2.6 + 0.9) * 0.45 : 0
+  const breath = pose.ground && !moving ? Math.sin(t * 2.6 + 0.9) * 0.7 : 0
   const sY = ty - 22 + breath
   // omuz dönüşü: öne savrulan kolun omzu da biraz öne gelir
   const twist = (a: number) => Math.max(-1.6, Math.min(1.6, a * 0.03))
@@ -2954,10 +2955,11 @@ const RUN: Cycle = {
     { name: 'reach', u: 0.92, thigh: 44, knee: 38, foot: -2 },
   ],
   arms: [
-    { name: 'back', u: 0.05, upper: -46, fore: -6 },
+    // omuzdan geniş salınım (5 Aralık 2026 ikinci geçiş: -46 / 48 iken kollar gövdeye yapışık okunuyordu)
+    { name: 'back', u: 0.05, upper: -56, fore: -14 },
     { name: 'pass', u: 0.3, upper: -6, fore: 62 },
     // önde dirsek ~90 derece, el çene hizasına kalkar
-    { name: 'forward', u: 0.55, upper: 48, fore: 140 },
+    { name: 'forward', u: 0.55, upper: 57, fore: 146 },
     { name: 'pass2', u: 0.8, upper: 6, fore: 74 },
   ],
 }
@@ -3174,7 +3176,7 @@ export function gaitInto(out: Pose, phase: number, speed = 1, style?: string): P
   }
   // kollar: bacağın tersine, tablo zaten bir tık geriden; tarz salınımı ve dirseği ölçekler
   const sa = cfg.swing * (1 + fast * 0.2)
-  const umax = mix(30, 47) * sa + 1e-6
+  const umax = mix(30, 56) * sa + 1e-6
   for (let i = 0; i < 2; i++) {
     const u = ph + (i ? 0 : 0.5)
     const up = cyc(AT, AU, u)
@@ -3212,9 +3214,9 @@ export function gaitInto(out: Pose, phase: number, speed = 1, style?: string): P
   // atkı ve saç ucu: gövde inerken kalkar, yükselirken düşer (gecikmeli)
   const lf = Math.max(-0.45, Math.min(0.45, -vel * 0.006))
   out.lift = lf
-  out.hair = 0.4 + 0.3 * w + 0.25 * lf
+  out.hair = 0.4 + 0.42 * w + 0.12 * fast + 0.25 * lf
   // sırt eşyası kolların salınımını geriden izler
-  out.sway = (cyc(AT, AU, ph - 0.12) / mix(30, 47)) * Math.min(1, sa + 0.3)
+  out.sway = (cyc(AT, AU, ph - 0.12) / mix(30, 56)) * Math.min(1, sa + 0.3)
   out.reach = 1
   out.gaze = 0
   out.blink = false
@@ -3331,52 +3333,140 @@ export const POSES: Record<string, Pose> = {
   kick: { legs: [[-44, 6], [56, 92]], arms: [[-62, -34], [138, 158]], lean: 0.6, tilt: 0.12, hair: 0.95, lift: -0.8, feet: [56, 22] },
   /** ardışık sekmenin öbür adımı: kollar yer değiştirir (uzak kol öne-yukarı, yakın kol geriye), diz biraz daha yüksek */
   kick2: { legs: [[-38, 10], [66, 104]], arms: [[150, 170], [-50, -18]], lean: 0.6, tilt: 0.1, hair: 0.95, lift: -0.8, feet: [52, 26] },
+  /** duruşa geçişte kısa kayma (yüz gidiş yönünde): gövde geriye yaslanır, yakın bacak önde düz, topuk frenler; kollar önde dengede */
+  skid: { legs: [[-16, 44], [36, 5]], arms: [[34, 78], [-30, 14]], lean: -1.4, tilt: -0.17, ground: true, hair: 0.1, lift: 0.45, head: 0.04, feet: [8, -22] },
   /** fren: eski yöne bakar, geriye yaslanır; yakın bacak önde dümdüz kayar (topukta), kollar savrulur */
   brake: { legs: [[-24, 52], [40, 4]], arms: [[150, 128], [96, 112]], lean: -2.2, tilt: -0.3, ground: true, hair: 0.05, lift: 0.5, feet: [10, -24] },
-  /** dash'in kalkışı (çok kısa): gövde top gibi toplanır, sonra yöne fırlar */
-  gather: { legs: [[44, 96], [62, 110]], arms: [[40, 120], [56, 132]], tilt: 0.22, hair: 0.7, lift: 0.2, feet: [30, 26] },
-  /** yatay dash: gövde öne yatar (render.ts ayrıca döndürür), kollar ve bacaklar geriye savrulur */
-  dash: { legs: [[-80, 6], [-56, 34]], arms: [[-82, -92], [-96, -106]], lean: -2.5, tilt: 0.42, hair: 1.3, feet: [60, 52] },
-  /** çapraz yukarı dash: yakın kol yöne uzanır, uzak kol ve bacaklar geride akar (render.ts yöne döndürür) */
-  dashUp: { legs: [[-34, 10], [-10, 30]], arms: [[-40, -54], [168, 176]], lean: -1, tilt: 0.12, hair: 1.25, lift: -0.8, feet: [56, 44] },
-  /** yukarı dash: roket; uzak kol başın üstünden yöne uzanır, yakın kol gövdeye yapışık, bacaklar bitişik (render.ts yöne döndürür) */
-  rocket: { legs: [[-6, 4], [4, 10]], arms: [[166, 176], [-22, -12]], hair: 1.2, lift: -1, feet: [50, 44] },
-  /** çapraz aşağı dash: kayan tekme; yakın bacak öne dümdüz, uzak diz bükük, kollar geride-yukarı */
-  dashDown: { legs: [[8, 52], [40, 6]], arms: [[150, 130], [-130, -150]], tilt: -0.08, hair: 0.6, lift: 1, feet: [10, -10] },
-  /** aşağı dash: ayakla iner; uzak kol yukarı, yakın kol geriye savrulur, dizler hafif bükük */
-  stomp: { legs: [[10, 12], [-6, 6]], arms: [[150, 170], [-118, -150]], hair: 0.1, lift: 1, feet: [4, 0] },
+  /** dash'in kalkışı (çok kısa hazırlık): gövde yay gibi toplanır, dirsekler geride, dizler karında; sonra yöne fırlar */
+  gather: { legs: [[40, 92], [66, 112]], arms: [[-56, 30], [-44, 46]], tilt: 0.26, hair: 0.5, lift: 0.3, head: 0.06, feet: [30, 26] },
+  /**
+   * yatay dash: hamle; yakın kol çenenin altından yöne uzanır (yumruk önde), uzak kol gövde boyunca geride akar, uzak bacak
+   * dümdüz geride, yakın diz bükük (render.ts gövdeyi yöne yatırır ve yön boyunca gerer)
+   */
+  dash: { legs: [[-56, 4], [6, 74]], arms: [[-46, -58], [124, 130]], lean: -2.5, tilt: 0.4, hair: 1.3, head: -0.04, reach: [1, 1.12], feet: [58, 46] },
+  /** çapraz yukarı dash: uzak kol başın ardından yöne uzanır (yüz açık), yakın kol geride akar, yakın diz kalkık, arka bacak itişten düz */
+  dashUp: { legs: [[-24, 4], [40, 86]], arms: [[138, 158], [-40, -56]], lean: -1, tilt: 0.1, hair: 1.25, lift: -0.8, reach: [1.28, 1], feet: [56, 40] },
+  /**
+   * yukarı dash: roket; uzak kol başın ardından dümdüz göğe uzanır (yumruk saçın üstünde: hamlenin yönü tek bakışta okunur; eskiden
+   * kol 38° öne açılıydı, çapraz dash gibi duruyordu), baş yukarı bakar, yakın kol gövde boyunca geride, bacaklar toplu, parmak uçları sivri (kalem gibi ince siluet)
+   */
+  rocket: { legs: [[-12, 4], [16, 40]], arms: [[170, 179], [-16, -28]], hair: 1.2, lift: -1, tilt: -0.02, head: -0.1, reach: [1.36, 1], feet: [56, 46] },
+  /** çapraz aşağı dash: uçan tekme; yakın bacak öne dümdüz (topuk önde), uzak diz karına toplu, uzak kol geride, yakın kol göğüste bükük (yüz açık) */
+  dashDown: { legs: [[34, 104], [38, 3]], arms: [[-112, -132], [-34, 58]], tilt: -0.06, hair: 0.6, lift: 1, feet: [12, -14] },
+  /** aşağı dash: ayakla iner; yakın bacak dümdüz aşağı, uzak diz bükük, uzak kol yukarıda kalır, yakın kol geride savrulur */
+  stomp: { legs: [[28, 74], [4, 3]], arms: [[140, 164], [-66, -92]], reach: [1.25, 1], hair: 0.1, lift: 1, tilt: 0.03, feet: [6, -6] },
   wave: { legs: [[-5, 4], [10, 26]], arms: [[-14, -4], [105, 140]], ground: true, tilt: -0.05, head: 0.05 },
+  /** suda yükselirken (kulaç atmadan): kollar aşağı iter, bacaklar birlikte vurur */
+  swimUp: { arms: [[-38, -16], [34, 14]], legs: [[-12, 18], [14, 22]], hair: 0.5, lift: -0.7, tilt: 0.06 },
   /** sıcak havada süzülme (yükselen hava): kollar kanat gibi yana açık, dirsekler hafif bükük; bacaklar gevşek sarkar, saç ve atkı yukarı akar */
   soar: { legs: [[-8, 16], [10, 30]], arms: [[-104, -84], [104, 84]], hair: 1.1, lift: -0.6, tilt: 0.02, head: -0.08, feet: [26, 20] },
 }
 
 /**
- * Kurbağalama döngüsünün pozu (f: 0..1). Anahtar pozlar arasında yumuşak geçiş (smoothstep):
- * 0 süzülme (kollar çenenin altından öne uzanır, yüzü örtmez; bacaklar düz) · 0,3 çekiş (kollar yanlara açılır) · 0,5 toplanma (eller göğüste,
- * dizler karına) · 0,7 tekme (kollar öne uzanırken bacaklar geriye vurur) · 1 süzülme.
+ * Serbest stil kulaç (f: 0..1, bir tam döngü; 5 Aralık 2026 ikinci geçiş: eski kurbağalamada çekişte yakın kol aşağı
+ * sarkıyor, gövde tahta gibi duruyordu). Kollar sırayla döner: el öne uzanır, gövdenin altından (karın yanı) kalçaya
+ * kadar yay çizerek çeker, sırtın üstünden dirsek önde geri gelir; öbür kol yarım döngü geriden izler. El yolu omuz
+ * çevresinde bir elipstir, kol iki kemikli ters kinematikle oturur (dirsek hep aynı yanda: döngü boyunca sıçrama yok).
+ * Bacaklar sürekli çırpar (kulaç başına üç vuruş), omuzlar uzanan kola döner (`twist`), gövde ve baş her kulaçta
+ * dalgalanır; yakın kol geri gelirken baş nefese kalkar. Açılar gövde ekseninde: render.ts gövdeyi yüzüş yönüne yatırır.
  */
-const STROKE: [number, Pose][] = [
-  [0, { arms: [[126, 130], [132, 136]], legs: [[-4, 6], [4, 10]], hair: 1.2, lift: 0.1, reach: 1.28 }],
-  [0.3, { arms: [[88, 66], [94, 72]], legs: [[-2, 8], [6, 12]], hair: 1.1, lift: 0.2, reach: 1.1 }],
-  [0.5, { arms: [[54, 146], [60, 152]], legs: [[48, 112], [58, 122]], hair: 0.9, lift: 0.35, reach: 1 }],
-  [0.7, { arms: [[112, 120], [118, 126]], legs: [[-14, 14], [-4, 20]], hair: 1.3, lift: 0, reach: 1.2 }],
-  [1, { arms: [[126, 130], [132, 136]], legs: [[-4, 6], [4, 10]], hair: 1.2, lift: 0.1, reach: 1.28 }],
-]
+const SWIM_PULL = 0.58
+function swimArm(arm: [number, number], f: number, fwd: number): number {
+  // çekiş (suyun içinde) döngünün %58'i, geri geliş (sırtın üstünden) daha hızlı
+  const th = f < SWIM_PULL ? (f / SWIM_PULL) * Math.PI : Math.PI * (1 + (f - SWIM_PULL) / (1 - SWIM_PULL))
+  const co = Math.cos(th)
+  const si = Math.sin(th)
+  // öne uzanınca kol hafifçe esner (süzülme), kalçada normal boyda
+  const r = 1 + 0.2 * Math.max(0, co) * Math.max(0, co)
+  const l1 = UPPER * r
+  const l2 = FORE * r
+  // el yolu: ileri-geri uzun, çekişte derin (karın yanı, +x), geri gelişte sırtın üstünde sığ
+  // öne uzanan el omzun hizasında değil biraz karın yanında durur (`fwd`): yakın kol çenenin altından uzanır, yüz açık kalır
+  const hx = (si > 0 ? 26 : 17) * si + fwd * Math.max(0, co) * Math.max(0, co)
+  const hy = -(l1 + l2) * 0.985 * co
+  const d = Math.max(4, Math.hypot(hx, hy))
+  const a1 = Math.atan2(hx, hy) - Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
+  const a2 = Math.atan2(hx - Math.sin(a1) * l1, hy - Math.cos(a1) * l1)
+  // açılar (-180, 180] aralığında: başka pozla karışırken kol en çok yarım tur döner
+  const d1 = (a1 * 180) / Math.PI
+  arm[0] = d1 <= -180 ? d1 + 360 : d1
+  arm[1] = (a2 * 180) / Math.PI
+  return r
+}
 
 export function swimStroke(f: number): Pose {
-  let i = 0
-  while (i < STROKE.length - 2 && f >= STROKE[i + 1][0]) i++
-  const [fa, a] = STROKE[i]
-  const [fb, b] = STROKE[i + 1]
-  const u = Math.min(1, Math.max(0, (f - fa) / (fb - fa)))
-  const e = u * u * (3 - 2 * u)
-  const m = (x: number, y: number) => x + (y - x) * e
-  const pair = (x: [number, number], y: [number, number]): [number, number] => [m(x[0], y[0]), m(x[1], y[1])]
-  return {
-    arms: [pair(a.arms[0], b.arms[0]), pair(a.arms[1], b.arms[1])],
-    legs: [pair(a.legs[0], b.legs[0]), pair(a.legs[1], b.legs[1])],
-    hair: m(a.hair ?? 0, b.hair ?? 0),
-    lift: m(a.lift ?? 0, b.lift ?? 0),
-    reach: m((a.reach as number) ?? 1, (b.reach as number) ?? 1),
-  }
+  return swimStrokeInto(newPose(), f)
+}
+
+/** `swimStroke`, `out` tamponuna (kare içinde: ayırma yok) */
+export function swimStrokeInto(out: Pose, f: number): Pose {
+  f -= Math.floor(f)
+  const w = f * TAU
+  const rn = swimArm(out.arms[1], f, 13)
+  const rf = swimArm(out.arms[0], (f + 0.5) % 1, -3)
+  // yeni dizi: `copyPose` uzunluk dizisini paylaşır, hazır pozlarınki (POSES.dash) yerinde değiştirilmez
+  out.reach = [rf, rn]
+  // çırpış: kalçadan, sürekli; aşağı vuran bacağın dizi hafifçe bükülür, ayak burnu sivri
+  const k = Math.sin(w * 3)
+  out.legs[0][0] = -5 + 15 * k
+  out.legs[0][1] = 7 + 13 * Math.max(0, -Math.sin(w * 3 - 0.9))
+  out.legs[1][0] = -3 - 15 * k
+  out.legs[1][1] = 7 + 13 * Math.max(0, Math.sin(w * 3 - 0.9))
+  const feet = out.feet ?? (out.feet = [0, 0])
+  feet[0] = 52 - 10 * k
+  feet[1] = 52 + 10 * k
+  // omuzlar uzanan kola döner (yakın kol öndeyken yakın omuz önde)
+  out.twist = 0.85 * Math.cos(w)
+  // gövde her kol çekişinde bir kez dalgalanır; baş yakın kol sırtın üstündeyken nefese kalkar
+  out.tilt = 0.03 + 0.045 * Math.sin(w * 2 - 0.6)
+  const breathe = Math.max(0, Math.sin((f - SWIM_PULL) / (1 - SWIM_PULL) * Math.PI))
+  out.head = -0.2 - 0.035 * Math.sin(w * 2 - 1.5) - (f > SWIM_PULL ? 0.1 * breathe : 0)
+  out.hair = 1.1 + 0.12 * Math.sin(w * 2 - 1)
+  out.lift = 0.15 + 0.12 * Math.sin(w * 2 - 2)
+  out.lean = 0
+  out.bob = 0
+  out.ground = false
+  out.gaze = 0
+  out.sway = undefined
+  out.blink = false
+  out.mouth = undefined
+  out.mood = undefined
+  return out
+}
+
+/**
+ * Suda durma (f: evre, radyan; surf 0 su altında .. 1 yüzeyde). Su altında dik: kollar önde yatay kürek çeker,
+ * bacaklar sırayla çırpar. Yüzeyde sakin: kollar önde, su üstünde ağır ağır kürek çeker, bacaklar yavaş ve küçük
+ * çırpar, baş hafif kalkık (yüzeyde bekleme ayrı ve dingin okunur).
+ */
+export function swimTreadInto(out: Pose, f: number, surf: number): Pose {
+  const k = Math.sin(f)
+  const k2 = Math.sin(f + 1.4)
+  const m = (a: number, b: number) => a + (b - a) * surf
+  out.arms[0][0] = m(64 + k * 16, 44 + k * 9)
+  out.arms[0][1] = m(92 + k * 26, 78 + k2 * 12)
+  out.arms[1][0] = m(-58 - k * 16, 66 - k * 9)
+  out.arms[1][1] = m(-86 - k * 26, 98 - k2 * 12)
+  out.legs[0][0] = m(22 + k * 20, 10 + k * 9)
+  out.legs[0][1] = m(62 + k2 * 22, 30 + k2 * 10)
+  out.legs[1][0] = m(6 - k * 20, 8 - k * 9)
+  out.legs[1][1] = m(56 - k2 * 22, 34 - k2 * 10)
+  const feet = out.feet ?? (out.feet = [0, 0])
+  feet[0] = m(18, 34)
+  feet[1] = m(18, 34)
+  out.reach = 1
+  out.twist = 0
+  out.tilt = m(0.05, -0.03 + 0.02 * k2)
+  out.head = m(0, -0.08 + 0.02 * k)
+  out.hair = m(0.55, 0.3)
+  out.lift = m(0.35, 0.25 + 0.1 * k)
+  out.lean = 0
+  out.bob = 0
+  out.ground = false
+  out.gaze = 0
+  out.sway = undefined
+  out.blink = false
+  out.mouth = undefined
+  out.mood = undefined
+  return out
 }

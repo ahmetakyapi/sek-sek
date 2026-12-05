@@ -30,9 +30,10 @@ const BELOW = 16
 /**
  * marble: damarlı iri mermer blok; mossy: yosun tutmuş orman kayası; canyon: dikey çatlaklı kanyon tabakası;
  * sand: kıyı kumtaşı (yumuşak tabakalar, çapraz katman, rüzgârın oyduğu petek oyuklar); schist: ince yapraklı koyu şist
- * (eğik yapraklanma, gümüşi damar, yosun); karst: yağmurun yivlediği yuvarlak kenarlı kalker blok
+ * (eğik yapraklanma, gümüşi damar, yosun); karst: yağmurun yivlediği yuvarlak kenarlı kalker blok; granite: iri, yuvarlanmış,
+ * benekli (mika ve feldispat) granit blok
  */
-type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'coal' | 'quadratum' | 'marble' | 'mossy' | 'canyon' | 'sand' | 'schist' | 'karst'
+type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'coal' | 'quadratum' | 'marble' | 'mossy' | 'canyon' | 'sand' | 'schist' | 'karst' | 'granite'
 /** merlon: taş silmenin altında mazgallı burç dişleri; cini: taş silmenin altında çini şerit (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot */
 type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'dry'
 /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
@@ -134,8 +135,8 @@ const LOOK: Record<CityKey, Look> = {
   siirt: { mat: 'sand', cap: 'dry' },
   // Kırklareli: Yıldız Dağları kayın ormanının yosun tutmuş kireçtaşı; üstü longoz kıyısının nemli çimeni
   kirklareli: { mat: 'mossy', cap: 'grass' },
-  // Yozgat: Kerkenes surlarının iri, düzensiz granit blokları; üstü bozkırın kuru otu
-  yozgat: { mat: 'cyclop', cap: 'dry' },
+  // Yozgat: Kerkenes surlarının iri, yuvarlanmış, benekli granit blokları; üstü bozkırın kuru otu
+  yozgat: { mat: 'granite', cap: 'dry' },
   // Karaman: Taşkale'nin dikey çatlaklı ılık tüf tabakaları; üstü ovanın kuru otu
   karaman: { mat: 'canyon', cap: 'dry' },
   // Batman: Hasankeyf'in yağmurun yivlediği bal rengi kireçtaşı; üstü Raman yamacının kuru otu
@@ -407,6 +408,18 @@ const MASON = {
   schist: { bw: 46, bh: 12, wj: 0.6, wl: 15, jy: 1.4, lean: 6.5, r: 0.9, gap: 0.5, half: false, split: 0.16, chip: 0.2, tone: [0.2, 0.4, 0.5, 0.76, 0.88, 0.95] },
   // kalker: iri, köşeleri yağmurla yuvarlanmış bloklar (yivler ve oyuklar stone() içinde)
   karst: { bw: 32, bh: 19, wj: 0.45, wl: 34, jy: 1.3, lean: 3, r: 2.6, gap: 0.65, half: false, split: 0.14, chip: 0.24, tone: [0.3, 0.56, 0.68, 0.84, 0.91, 0.96] },
+  // granit: iri, köşeleri iyice yuvarlanmış bloklar, geniş derz (benekler stone() içinde)
+  granite: { bw: 29, bh: 18, wj: 0.5, wl: 17, jy: 2, lean: 3.4, r: 3.6, gap: 0.9, half: false, split: 0.1, chip: 0.3, tone: [0.26, 0.48, 0.6, 0.78, 0.87, 0.94] },
+}
+
+/**
+ * Şehrin örgü kayması: taş örgüsü ve tabakalar konumdan türer; kayma olmasa aynı malzemeli iki şehrin aynı yerinde aynı taş
+ * dururdu. Her şehir (ve bölgesel görünüşü) örgünün başka bir yerinden başlar.
+ */
+function seedOf(key: string, k: number): [number, number] {
+  let h = k
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0
+  return [Math.floor(hash(h, 1, 250) * 96) * 13, Math.floor(hash(h, 2, 250) * 96) * 7]
 }
 
 /**
@@ -438,6 +451,9 @@ export class TerrainHD {
   private readonly zone: { look: Look; pal: Pal; tones: string[]; za: number; zb: number } | null = null
   /** gelgit ve su kıyısındaki taş (yalnız bölgede): su hizasında yosunlu koyu sıra; değer suyun yönü (1 sol, 2 sağ, 4 üst) */
   private readonly moss = new Map<number, number>()
+  /** örgü kayması: şehrin kendi görünüşü ve bölgesel görünüşü için */
+  private readonly seed: [number, number]
+  private readonly seed2: [number, number]
 
   constructor(
     private readonly w: World,
@@ -448,6 +464,8 @@ export class TerrainHD {
     private readonly hideSpikes = false,
   ) {
     this.rows = w.rows + BELOW
+    this.seed = seedOf(city, 1)
+    this.seed2 = seedOf(city, 2)
     const base = (tx: number, ty: number) => {
       const t = tileOf(w, tx, ty)
       return t === SOLID || t === TURRET || t === ICE || t === WET
@@ -828,7 +846,8 @@ export class TerrainHD {
     const y = Math.min(Math.max(ty, 0), this.rows - 1)
     const d = this.depth[y * this.w.cols + x] / 5
     if (d <= 1) return 0
-    return Math.max(0, Math.min(0.78, (d - 1.2) * 0.155 + hash(tx >> 1, ty >> 1, 91) * 0.05))
+    // doyan eğri: yüzeyin hemen altında yumuşak başlar, dipte sert bir eşiğe çarpmadan sakinleşir
+    return Math.max(0, 0.8 * (1 - Math.exp(-(d - 1) * 0.26)) + (hash(tx >> 1, ty >> 1, 91) - 0.5) * 0.05)
   }
 
   /**
@@ -979,8 +998,12 @@ export class TerrainHD {
         // derz: taşların arasından görünen koyu harç
         c.fillStyle = mix(pal.tileDark, '#2a1814', 0.3)
         c.fillRect(Math.max(ax, tx0 * T), r0 * T, Math.min(bx, (tx1 + 1) * T) - Math.max(ax, tx0 * T), (r1 - r0) * T)
-        if (layered(lk.mat)) this.strata(c, lk.mat, ax, bx, my0, my1)
-        else this.masonry(c, lk.mat, ax, bx, my0, my1, tones)
+        const [ox, oy] = lk === LOOK[this.city] ? this.seed : this.seed2
+        c.translate(-ox, -oy)
+        if (layered(lk.mat)) this.strata(c, lk.mat, pal, ax + ox, bx + ox, my0 + oy, my1 + oy)
+        else this.masonry(c, lk.mat, ax + ox, bx + ox, my0 + oy, my1 + oy, tones)
+        this.forms(c, lk.mat, pal, tones, ax + ox, bx + ox, my0 + oy, my1 + oy)
+        c.translate(ox, oy)
         if (cut) c.restore()
       }
       // boya dokusu: kütlenin bütününe tek dolgu (önbellekteki desen; derinlik gölgesi üstüne biner, dipte sakinleşir)
@@ -1140,11 +1163,28 @@ export class TerrainHD {
         if (tileOf(w, tx, ty) !== ICE) continue
         const x = tx * T
         const y = ty * T
-        const g = c.createLinearGradient(0, y, 0, y + T)
-        g.addColorStop(0, '#c8ecfa')
-        g.addColorStop(1, '#7fc0e2')
-        c.fillStyle = g
+        // gövde: düz üç bant (üstte açık, dipte derin mavi), aralarında yumuşak geçiş için yarı saydam ara bant
+        c.fillStyle = '#a4d6ee'
         c.fillRect(x - 0.05, y - 0.05, T + 0.1, T + 0.1)
+        c.fillStyle = 'rgba(214,242,252,0.5)'
+        c.fillRect(x - 0.05, y - 0.05, T + 0.1, 7)
+        c.fillRect(x - 0.05, y - 0.05, T + 0.1, 3.6)
+        c.fillStyle = 'rgba(96,160,214,0.3)'
+        c.fillRect(x - 0.05, y + 10.5, T + 0.1, 5.55)
+        // iç kırık: dünyaya oturan eğik çizgiler karodan karoya kesilmeden sürer (buz tek kütle gibi dursun)
+        c.strokeStyle = 'rgba(255,255,255,0.3)'
+        c.lineWidth = 0.45
+        c.beginPath()
+        for (let k = Math.floor((x - (y + T) * 0.55 - 14) / 29); k * 29 + y * 0.55 < x + T; k++) {
+          if (hash(k, 7, 242) < 0.45) continue
+          const c0 = k * 29 + hash(k, 7, 243) * 14
+          const ya = Math.max(y, (x - c0) / 0.55)
+          const yb = Math.min(y + T, (x + T - c0) / 0.55)
+          if (yb - ya < 0.5) continue
+          c.moveTo(c0 + ya * 0.55, ya)
+          c.lineTo(c0 + yb * 0.55, yb)
+        }
+        c.stroke()
         // buzun derini: içte serin, konuma göre kayan koyu bulut (karo karo aynı görünmesin)
         c.fillStyle = 'rgba(56,108,170,0.09)'
         c.beginPath()
@@ -1275,10 +1315,9 @@ export class TerrainHD {
     }
 
     // ── 4. dış hat: ince, sıcak koyu fırça (siyah mürekkep değil); kenar koşuları tek darbeyle, dışbükey köşeler yenmiş köşeyi izler
-    c.strokeStyle = mix(s.tileDark, '#24120c', 0.55)
-    c.globalAlpha = 0.85
-    c.lineWidth = 0.85
-    c.beginPath()
+    // Örtülü üst kenar (ot, kuru ot, kar) taşın değil örtünün kendi koyusundan çizilir: yürünen çizgi yine koyu ve net, ama siyaha kaçmaz.
+    const ink = new Path2D()
+    const tops: Partial<Record<Cap, Path2D>> = {}
     for (let ty = r0; ty <= r1; ty++) {
       for (const side of [0, 1]) {
         // side 0: üst kenar (katının üstü boş), side 1: alt kenar (katı karo bir üst satırda)
@@ -1294,12 +1333,20 @@ export class TerrainHD {
             const xa = run * T
             const xb = tx * T
             const y = ty * T
-            if (a) {
-              c.moveTo(xa, y - dy * a)
-              c.quadraticCurveTo(xa, y, xa + a, y)
+            // örtü koşu boyunca aynıysa (düz taş, havuz tabanı değil) örtünün yoluna; değilse taşın koyusuna
+            let pen = ink
+            const cap = this.lookAt(this.inZone(run)).cap
+            if (side === 0 && (cap === 'grass' || cap === 'dry' || cap === 'snow') && this.inZone(run) === this.inZone(tx - 1)) {
+              let plain = true
+              for (let k = run; k < tx && plain; k++) plain = tileOf(w, k, ty) === SOLID && tileOf(w, k, ty - 1) !== CRUMBLE && !this.seabed(k, ty) && !this.still(k, ty - 1)
+              if (plain) pen = tops[cap] ??= new Path2D()
             }
-            wline(c, a ? xa + a : xa - 0.4, y, b ? xb - b : xb + 0.4, y, 0.45, 11 + side, a > 0)
-            if (b) c.quadraticCurveTo(xb, y, xb, y - dy * b)
+            if (a) {
+              pen.moveTo(xa, y - dy * a)
+              pen.quadraticCurveTo(xa, y, xa + a, y)
+            }
+            wline(pen, a ? xa + a : xa - 0.4, y, b ? xb - b : xb + 0.4, y, 0.45, 11 + side, a > 0)
+            if (b) pen.quadraticCurveTo(xb, y, xb, y - dy * b)
             run = -1
           }
         }
@@ -1321,14 +1368,30 @@ export class TerrainHD {
             if (ty >= r0 && run < r1) {
               const ya = run * T + (this.nib(col, run, dx, -1) ? NIB : -0.4)
               const yb = ty * T - (this.nib(col, ty - 1, dx, 1) ? NIB : -0.4)
-              wline(c, tx * T, Math.max(ya, v0), tx * T, Math.min(yb, v1), 0.45, 13 + side)
+              wline(ink, tx * T, Math.max(ya, v0), tx * T, Math.min(yb, v1), 0.45, 13 + side)
             }
             run = -1
           }
         }
       }
     }
-    c.stroke()
+    c.globalAlpha = 0.85
+    c.lineWidth = 0.85
+    c.strokeStyle = mix(s.tileDark, '#24120c', 0.55)
+    c.stroke(ink)
+    c.globalAlpha = 0.9
+    if (tops.grass) {
+      c.strokeStyle = mix(s.tileTop, '#12281a', 0.66)
+      c.stroke(tops.grass)
+    }
+    if (tops.dry) {
+      c.strokeStyle = mix(DRY, '#3a2210', 0.62)
+      c.stroke(tops.dry)
+    }
+    if (tops.snow) {
+      c.strokeStyle = '#5a6e9c'
+      c.stroke(tops.snow)
+    }
     c.globalAlpha = 1
 
     // ── 5. tahta iskele, diken, ok tuzağı yüzü
@@ -1337,7 +1400,7 @@ export class TerrainHD {
         const t = tileOf(w, tx, ty)
         const x = tx * T
         const y = ty * T
-        if (t === ONEWAY) this.plank(c, x, y, tileOf(w, tx - 1, ty) !== ONEWAY, tileOf(w, tx + 1, ty) !== ONEWAY, s.plank, tx)
+        if (t === ONEWAY) this.plank(c, x, y, tileOf(w, tx - 1, ty) !== ONEWAY, tileOf(w, tx + 1, ty) !== ONEWAY, s.plank, tx, ty)
         else if ((t === SPIKE_UP || t === SPIKE_DOWN) && !this.hideSpikes) this.spikes(c, x, y, t === SPIKE_UP, cbSpike(s.spike), tx)
         else if (t === TURRET) {
           c.fillStyle = s.tileDark
@@ -1424,6 +1487,174 @@ export class TerrainHD {
     c.strokeStyle = 'rgba(255,240,214,0.4)'
     c.lineWidth = 0.45
     c.stroke(pebbleLit)
+  }
+
+  /**
+   * İri biçimler: geniş kütlede tekrar hissini kıran, seyrek ve büyük şekiller (iri bir kafeste, göz başına tek zar). Taş örgüsünde
+   * duvara oturmuş iri blok, taşları kesip geçen uzun çatlak, yağmurun bıraktığı koyu akıntı izi; katmanlı zeminde gömülü iri
+   * taş, tabakayı kesen çatlak, açık ya da koyu mercek. Derinlik gölgesi üstüne biner: dipte ince doku kaybolur, bunlar soluk
+   * iri lekeler olarak kalır. Yollar toplanır, tür başına tek dolgu; malzemenin kaymış kafesinde çağrılır.
+   */
+  private forms(c: Ctx, mat: Material, pal: Pal, tones: string[], x0: number, x1: number, y0: number, y1: number) {
+    const GX = 104
+    const GY = 72
+    const lay = layered(mat)
+    const P = lay ? null : MASON[mat]
+    const shadow = new Path2D()
+    const bodies = [new Path2D(), new Path2D(), new Path2D()]
+    const ring = new Path2D()
+    const crown = new Path2D()
+    const belly = new Path2D()
+    const lit = new Path2D()
+    const dim = new Path2D()
+    const crack = new Path2D()
+    const crackLit = new Path2D()
+    const lensL = new Path2D()
+    const lensD = new Path2D()
+    /** yatık elips yayı (kalemi yayın başına taşıyarak: önceki şekle çizgi çekilmez) */
+    const arc = (p: Path2D, cx: number, cy: number, rx: number, ry: number, tilt: number, a0: number, a1: number) => {
+      const ct = Math.cos(tilt)
+      const st = Math.sin(tilt)
+      p.moveTo(cx + rx * Math.cos(a0) * ct - ry * Math.sin(a0) * st, cy + rx * Math.cos(a0) * st + ry * Math.sin(a0) * ct)
+      p.ellipse(cx, cy, rx, ry, tilt, a0, a1)
+    }
+    let any = false
+    for (let gy = Math.floor((y0 - 8) / GY) - 1; gy * GY < y1 + 8; gy++)
+      for (let gx = Math.floor((x0 - 8) / GX) - 1; gx * GX < x1 + 8; gx++) {
+        const h = hash(gx, gy, 260)
+        if (h > 0.8) continue
+        any = true
+        const cx = gx * GX + 20 + hash(gx, gy, 261) * (GX - 40)
+        const cy = gy * GY + 16 + hash(gx, gy, 262) * (GY - 32)
+        const r = hash(gx, gy, 263)
+        const q = hash(gx, gy, 264)
+        // iri blok seyrek: sık olunca küçük tuğla örgüsünde üstüne yapıştırılmış panel gibi duruyor (5 Aralık 2026)
+        if (h < 0.06 && P) {
+          // duvara oturmuş iri blok: çevresinde harç, tepesi ışıkta, altı gölgede
+          const wd = (30 + r * 16) / 2
+          const hg = (19 + q * 9) / 2
+          const sk = (hash(gx, gy, 265) - 0.5) * P.lean
+          const sl = (hash(gx, gy, 266) - 0.5) * P.jy * 1.4
+          const R = Math.min(5, P.r * 1.7 + 0.5)
+          const ax = cx - wd + sk
+          const bx = cx + wd + sk * 0.4
+          const ex = cx + wd - sk
+          const dx = cx - wd - sk * 0.4
+          const ay = cy - hg + sl
+          const by = cy - hg - sl
+          const ey = cy + hg + sl * 0.5
+          const dy = cy + hg - sl * 0.5
+          quad(ring, ax, ay, bx, by, ex, ey, dx, dy, R, R, R, R)
+          quad(bodies[Math.floor(hash(gx, gy, 267) * 3)], ax, ay, bx, by, ex, ey, dx, dy, R, R, R, R)
+          crown.moveTo(ax + R, ay + 1)
+          crown.lineTo(bx - R, by + 1)
+          crown.lineTo(bx - 1.6, by + 4.6)
+          crown.lineTo(ax + 1.6, ay + 4.6)
+          crown.closePath()
+          const cut = 0.56 + r * 0.12
+          belly.moveTo(ax + (dx - ax) * cut + 0.8, ay + (dy - ay) * cut)
+          belly.lineTo(bx + (ex - bx) * cut - 0.8, by + (ey - by) * cut)
+          belly.lineTo(ex - 0.8, ey - R)
+          belly.quadraticCurveTo(ex - 0.8, ey - 0.8, ex - R, ey - 0.8)
+          belly.lineTo(dx + R, dy - 0.8)
+          belly.quadraticCurveTo(dx + 0.8, dy - 0.8, dx + 0.8, dy - R)
+          belly.closePath()
+          lit.moveTo(dx + 0.6, dy - R)
+          lit.lineTo(ax + 0.6, ay + R)
+          lit.quadraticCurveTo(ax + 0.6, ay + 0.6, ax + R, ay + 0.6)
+          lit.lineTo(bx - R, by + 0.6)
+          dim.moveTo(bx - 0.6, by + R)
+          dim.lineTo(ex - 0.6, ey - R)
+          dim.quadraticCurveTo(ex - 0.6, ey - 0.6, ex - R, ey - 0.6)
+          dim.lineTo(dx + R, dy - 0.6)
+          // yüzeyde keski izi ve kısa bir çatlak (iri yüz dümdüz durmasın)
+          const mx = cx - wd * 0.5 + q * wd * 0.6
+          for (let k = 0; k < 3; k++) {
+            lit.moveTo(mx + k * 3, cy - hg * 0.2)
+            lit.lineTo(mx + k * 3 + 1.8, cy + hg * 0.18)
+          }
+          const kx = cx + wd * (0.25 + r * 0.4)
+          crack.moveTo(kx, by + 1)
+          crack.lineTo(kx - 1.6, cy - hg * 0.35)
+          crack.lineTo(kx - 0.6, cy - hg * 0.05)
+        } else if (h < 0.3 && !P) {
+          // gömülü iri taş: toprağın ve tabakanın içinde yatan yuvarlak kaya
+          const rx = 6.5 + r * 7
+          const ry = rx * (0.55 + q * 0.25)
+          const tilt = (hash(gx, gy, 265) - 0.5) * 0.7
+          arc(shadow, cx + 0.8, cy + 1.5, rx + 0.7, ry + 0.7, tilt, 0, Math.PI * 2)
+          arc(ring, cx, cy, rx, ry, tilt, 0, Math.PI * 2)
+          arc(bodies[Math.floor(hash(gx, gy, 267) * 3)], cx, cy, rx, ry, tilt, 0, Math.PI * 2)
+          arc(crown, cx - rx * 0.16, cy - ry * 0.32, rx * 0.66, ry * 0.48, tilt, 0, Math.PI * 2)
+          arc(belly, cx, cy, rx - 0.6, ry - 0.6, tilt, 0.04 * Math.PI, 0.96 * Math.PI)
+          belly.closePath()
+          arc(lit, cx, cy, rx - 0.8, ry - 0.8, tilt, 1.05 * Math.PI, 1.62 * Math.PI)
+        } else if (h < 0.56) {
+          // uzun çatlak: taşları ve tabakaları kesip geçer, bir kolu yana ayrılır; solunda ince ışık
+          const len = 22 + r * 18
+          const n = 5
+          let px = cx
+          let py = cy - len / 2
+          crack.moveTo(px, py)
+          crackLit.moveTo(px - 0.7, py)
+          for (let k = 1; k <= n; k++) {
+            px += (hash(gx * 7 + k, gy, 268) - 0.5 + (q - 0.5) * 0.7) * 6
+            py += len / n
+            crack.lineTo(px, py)
+            if (k < n) crackLit.lineTo(px - 0.7, py)
+            if (k === 2) {
+              const bx = px + (q < 0.5 ? -1 : 1) * (4 + r * 4)
+              crack.lineTo(bx, py + 3 + q * 3)
+              crack.moveTo(px, py)
+            }
+          }
+        } else if (P) {
+          // yağmurun akıntı izi: yukarıdan aşağı inen iki soluk, uzun mercek
+          const ry = 13 + r * 8
+          const rx = 2.4 + q * 2.4
+          arc(lensD, cx, cy, rx, ry, 0, 0, Math.PI * 2)
+          arc(lensD, cx + rx * 0.5, cy + ry * 0.3, rx * 0.55, ry * 0.7, 0, 0, Math.PI * 2)
+        } else {
+          // mercek: tabakaların arasında incelerek biten açık ya da koyu yatak
+          const rx = 16 + r * 12
+          const ry = 1.6 + q * 2
+          const p = hash(gx, gy, 265) < 0.5 ? lensL : lensD
+          p.moveTo(cx - rx, cy)
+          p.quadraticCurveTo(cx - rx * 0.2, cy - ry * 2.2, cx + rx, cy + 0.6)
+          p.quadraticCurveTo(cx + rx * 0.1, cy + ry * 2, cx - rx, cy)
+        }
+      }
+    if (!any) return
+    c.fillStyle = 'rgba(255,232,196,0.13)'
+    c.fill(lensL)
+    c.fillStyle = 'rgba(30,24,50,0.085)'
+    c.fill(lensD)
+    c.fillStyle = 'rgba(26,18,34,0.22)'
+    c.fill(shadow)
+    // çevre: örgüde harç payı (kalın), toprakta taşın kendi koyusundan ince hat
+    c.strokeStyle = mix(pal.tileDark, '#2a1814', 0.3)
+    c.lineWidth = P ? 1.7 : 1
+    c.stroke(ring)
+    const fill = P ? [tones[1], tones[5], tones[3]] : [mix(pal.tile, pal.tileLight, 0.5), mix(pal.tile, pal.tileLight, 0.2, '#8a8c98', 0.22), mix(pal.tile, pal.tileDark, 0.16)]
+    for (let k = 0; k < 3; k++) {
+      c.fillStyle = fill[k]
+      c.fill(bodies[k])
+    }
+    c.fillStyle = 'rgba(255,232,192,0.2)'
+    c.fill(crown)
+    c.fillStyle = 'rgba(34,30,66,0.2)'
+    c.fill(belly)
+    c.lineWidth = 0.8
+    c.strokeStyle = 'rgba(255,236,198,0.34)'
+    c.stroke(lit)
+    c.strokeStyle = 'rgba(30,26,56,0.3)'
+    c.stroke(dim)
+    c.lineWidth = 0.7
+    c.strokeStyle = 'rgba(34,18,24,0.34)'
+    c.stroke(crack)
+    c.lineWidth = 0.5
+    c.strokeStyle = 'rgba(255,236,204,0.2)'
+    c.stroke(crackLit)
   }
 
   /** durgun su (öldüren ya da yüzülen; gelgit değil): kıyısındaki taş ıslanır, dibindeki taş havuz tabanıdır */
@@ -1726,7 +1957,7 @@ export class TerrainHD {
       }
       // yüzey: çatlak, oyuk, keski izi; kayada kırılma düzlemi
       const d = hash(k1, k2, 34)
-      if (d < (mat === 'rock' || mat === 'mossy' || mat === 'cyclop' ? 0.15 : 0.1)) {
+      if (d < (mat === 'rock' || mat === 'mossy' || mat === 'cyclop' || mat === 'granite' ? 0.15 : 0.1)) {
         const px = ax + wd * (0.2 + hash(k1, k2, 35) * 0.6)
         const sw = (hash(k1, k2, 36) - 0.5) * 4
         mark.moveTo(px, ay + 0.6)
@@ -1776,7 +2007,7 @@ export class TerrainHD {
           vein.moveTo(mx, my)
           vein.quadraticCurveTo(mx + wd * 0.12, my + hg * 0.1, mx + wd * (0.18 + u * 0.12), my + hg * 0.32)
         }
-      } else if ((mat === 'mossy' || mat === 'schist') && hash(k1, k2, 115) < (mat === 'mossy' ? 0.36 : 0.13)) {
+      } else if ((mat === 'mossy' || mat === 'schist') && hash(k1, k2, 115) < (mat === 'mossy' ? 0.5 : 0.13)) {
         // yosun yastığı: taşın üst kenarına oturur, aşağı doğru yuvarlak loblarla sarkar
         const ua = 0.05 + hash(k1, k2, 116) * 0.35
         const ub = Math.min(0.97, ua + 0.35 + hash(k1, k2, 117) * 0.45)
@@ -1826,6 +2057,17 @@ export class TerrainHD {
               spark.arc(px, py, 0.5, 0, Math.PI * 2)
             }
           }
+        }
+      } else if (mat === 'granite') {
+        // granit beneği: koyu mika pulları ve açık feldispat taneleri (taşın içine serpilir)
+        const n = Math.min(7, 3 + Math.floor((wd * hg) / 90))
+        for (let k = 0; k < n; k++) {
+          const px = ax + wd * (0.12 + hash(k1, k2, 150 + k) * 0.76)
+          const py = ay + hg * (0.16 + hash(k1, k2, 158 + k) * 0.68)
+          const rad = 0.35 + hash(k1, k2, 166 + k) * 0.5
+          const p = k % 3 ? spark : silver
+          p.moveTo(px + rad * 1.3, py)
+          p.ellipse(px, py, rad * 1.3, rad, hash(k1, k2, 174 + k) * 3, 0, Math.PI * 2)
         }
       } else if (mat === 'karst') {
         // yağmur yivi: taşın tepesinden aşağı inen sığ oluklar (solu ışıkta), dipte oyuklar
@@ -1887,18 +2129,26 @@ export class TerrainHD {
       c.fillStyle = tones[t]
       c.fill(fills[t])
     }
-    // boyalı hacim: her sıranın üstü ılık ışıkta, altı serin gölgede (sıra başına tek geçiş; taş taş yol çizmekten çok ucuz)
+    // boyalı hacim: her sıranın üstü ılık ışıkta, altı serin gölgede (gradyan yok: sıra başına dört düz, soluk bant; dört dolgu)
+    const warmA = new Path2D()
+    const warmB = new Path2D()
+    const coolA = new Path2D()
+    const coolB = new Path2D()
     for (let j = Math.floor(y0 / P.bh) - 1; j * P.bh < y1; j++) {
       const ry = j * P.bh
-      const grad = c.createLinearGradient(0, ry, 0, ry + P.bh)
-      grad.addColorStop(0, 'rgba(255,224,176,0.16)')
-      grad.addColorStop(0.3, 'rgba(255,224,176,0.05)')
-      grad.addColorStop(0.55, 'rgba(255,224,176,0)')
-      grad.addColorStop(0.75, 'rgba(34,36,74,0.05)')
-      grad.addColorStop(1, 'rgba(34,36,74,0.2)')
-      c.fillStyle = grad
-      c.fillRect(x0, ry, x1 - x0, P.bh)
+      warmA.rect(x0, ry, x1 - x0, P.bh * 0.34)
+      warmB.rect(x0, ry, x1 - x0, P.bh * 0.14)
+      coolA.rect(x0, ry + P.bh * 0.7, x1 - x0, P.bh * 0.3)
+      coolB.rect(x0, ry + P.bh * 0.88, x1 - x0, P.bh * 0.12)
     }
+    c.fillStyle = 'rgba(255,224,176,0.06)'
+    c.fill(warmA)
+    c.fillStyle = 'rgba(255,224,176,0.07)'
+    c.fill(warmB)
+    c.fillStyle = 'rgba(34,36,74,0.07)'
+    c.fill(coolA)
+    c.fillStyle = 'rgba(34,36,74,0.09)'
+    c.fill(coolB)
     c.fillStyle = 'rgba(255,236,200,0.08)'
     c.fill(facet)
     c.fillStyle = 'rgba(34,30,66,0.2)'
@@ -1930,6 +2180,11 @@ export class TerrainHD {
       c.stroke(silver)
       c.fillStyle = 'rgba(255,255,255,0.9)'
       c.fill(spark)
+    } else if (mat === 'granite') {
+      c.fillStyle = 'rgba(44,36,46,0.3)'
+      c.fill(spark)
+      c.fillStyle = 'rgba(255,244,226,0.34)'
+      c.fill(silver)
     } else if (mat === 'karst') {
       c.lineWidth = 0.9
       c.strokeStyle = 'rgba(40,36,52,0.22)'
@@ -1976,8 +2231,7 @@ export class TerrainHD {
    * dikiş ve altında ince ışık çizgisi. Tüfte tabaka boyunca uzanan oyuklar, toprakta gömülü çakıllar; kömürde şeyl
    * tabakalarının arasında kapkara damarlar ve damarın içinde ışığı yakalayan küçük elmas yüzleri.
    */
-  private strata(c: Ctx, mat: Layered, x0: number, x1: number, y0: number, y1: number) {
-    const s = CITY[this.city]
+  private strata(c: Ctx, mat: Layered, s: Pal, x0: number, x1: number, y0: number, y1: number) {
     const band = mat === 'earth' ? 13 : mat === 'coal' ? 9 : mat === 'canyon' ? 12 : mat === 'sand' ? 11 : 10
     const STEP = 6
     const xa = Math.floor(x0 / STEP) * STEP
@@ -2227,6 +2481,8 @@ export class TerrainHD {
     const x0 = a * T
     const x1 = (b + 1) * T
     const y = ty * T
+    // örtünün zarları şehre göre kayar: aynı satırda aynı çiçek her şehirde aynı yere düşmesin
+    const hy = ty + this.seed[1]
     if (kind === ICE) {
       // kırağı: üst kenarda yumuşak beyaz şerit, altında serin gölge; tek tük kırağı benekleri
       c.fillStyle = 'rgba(244,250,255,0.55)'
@@ -2249,8 +2505,8 @@ export class TerrainHD {
       c.fillStyle = '#ffffff'
       c.beginPath()
       for (let k = Math.floor(x0 / 5); k * 5 < x1; k++) {
-        if (hash(k, ty, 215) > 0.35) continue
-        const fx = k * 5 + hash(k, ty, 216) * 4
+        if (hash(k, hy, 215) > 0.35) continue
+        const fx = k * 5 + hash(k, hy, 216) * 4
         if (fx < x0 + 1 || fx > x1 - 1) continue
         c.moveTo(fx + 0.4, y + 1.6)
         c.arc(fx, y + 1.6, 0.4, 0, Math.PI * 2)
@@ -2270,14 +2526,22 @@ export class TerrainHD {
     const grassy = cap === 'grass' || cap === 'dry'
     // örtünün kalınlığı (x'e göre): taşta düz; çimende yuvarlak öbekler, yer yer sarkan tutam; karda yumuşak, iri sarkmalar
     const thick = (x: number): number => {
-      if (cap === 'stone') return 3 + (lnoise(x / 5, ty, 42) - 0.5) * 0.5
-      if (cap === 'snow') return 3.1 + snoise(x / 6.5, ty, 42) * 2.6 + snoise(x / 2.7, ty, 48) * 0.9
-      const u = x / 5.6 + hash(ty, 9, 40)
+      if (cap === 'stone') return 3 + (lnoise(x / 5, hy, 42) - 0.5) * 0.5
+      if (cap === 'snow') {
+        // yumuşak, iri sarkmalar; yer yer kenardan taşan ağır bir lob
+        const u = x / 8.5 + hash(hy, 9, 40)
+        const k = Math.floor(u)
+        const f = u - k
+        const heavy = hash(k, hy, 47) < 0.22 ? Math.sin(f * Math.PI) ** 2 * (1.6 + hash(k, hy, 46) * 1.4) : 0
+        return 3.3 + snoise(x / 6.5, hy, 42) * 2.7 + snoise(x / 2.7, hy, 48) * 0.9 + heavy
+      }
+      const u = x / 5.6 + hash(hy, 9, 40)
       const k = Math.floor(u)
       const f = u - k
-      return 1.9 + Math.sqrt(4 * f * (1 - f)) * (1.3 + hash(k, ty, 42) * 1.9 + (hash(k, ty, 48) < 0.16 ? 1.7 : 0)) + snoise(x / 9, ty, 49) * 0.8
+      const d = hash(k, hy, 48)
+      return 1.9 + Math.sqrt(4 * f * (1 - f)) * (1.3 + hash(k, hy, 42) * 1.9 + (d < 0.05 ? 3.4 : d < 0.18 ? 1.8 : 0)) + snoise(x / 9, hy, 49) * 0.8
     }
-    const STEP = 0.95
+    const STEP = 1.15
     const xs: number[] = [x0]
     for (let k = Math.floor(x0 / STEP) + 1; k * STEP < x1; k++) xs.push(k * STEP)
     xs.push(x1)
@@ -2335,7 +2599,7 @@ export class TerrainHD {
       const lobe = new Path2D()
       for (const [on, xe, dir, k] of [[ra > 0, x0, 1, a], [rb > 0, x1, -1, b]] as const) {
         if (!on) continue
-        const len = (cap === 'snow' ? 3.5 : 2) + hash(k, ty, 125 + dir) * (cap === 'snow' ? 3.5 : 3)
+        const len = (cap === 'snow' ? 3.5 : 2) + hash(k, hy, 125 + dir) * (cap === 'snow' ? 3.5 : 3)
         const wd = cap === 'snow' ? 3 : 2
         lobe.moveTo(xe + dir * (wd + 2.5), y + 0.8)
         lobe.lineTo(xe - dir * 0.6, y + 1.2)
@@ -2350,6 +2614,35 @@ export class TerrainHD {
       c.restore()
       c.fillStyle = body
       c.fill(lobe)
+    }
+    // sarmaşık: çimenli örtünün açık ucundan yan yüze inen ince dal, iki yanında küçük yapraklar (taşın içinde kalır)
+    if (cap === 'grass') {
+      const stem = new Path2D()
+      const leafD = new Path2D()
+      const leafL = new Path2D()
+      for (const [on, xe, dir, k] of [[ra > 0, x0, 1, a], [rb > 0, x1, -1, b]] as const) {
+        if (!on || hash(k, hy, 222 + dir) > 0.42) continue
+        const len = 8 + hash(k, hy, 224 + dir) * 14
+        const vx = xe + dir * (2 + hash(k, hy, 226 + dir) * 1.6)
+        const sway = (t: number) => Math.sin(t * 0.55 + k) * 0.9
+        stem.moveTo(vx, y + 2)
+        for (let t = 3; t <= len; t += 3) stem.lineTo(vx + sway(t), y + 2 + t)
+        for (let t = 2.5, m = 0; t <= len; t += 2.6 + hash(k + m, hy, 228) * 1.6, m++) {
+          const side = m % 2 ? -1 : 1
+          const lx = vx + sway(t) + side * 1.3
+          const ly = y + 2 + t
+          const p = hash(k + m, hy, 229) < 0.4 ? leafL : leafD
+          p.moveTo(lx + 1.5, ly)
+          p.ellipse(lx, ly, 1.5, 0.85, side * 0.7, 0, Math.PI * 2)
+        }
+      }
+      c.strokeStyle = mix(body, '#16301a', 0.55)
+      c.lineWidth = 0.55
+      c.stroke(stem)
+      c.fillStyle = mix(body, '#1e3a1a', 0.25)
+      c.fill(leafD)
+      c.fillStyle = mix(body, '#d8f090', 0.25)
+      c.fill(leafL)
     }
     // hacim: örtünün alt yarısı gölgeye döner (iki kademe boya; karda mavi, otta koyu yeşil, taşta serin)
     c.beginPath()
@@ -2382,15 +2675,28 @@ export class TerrainHD {
       // kapak taşlarının derzi: yumuşak koyu çizgi, sağında ince ışık
       const joint = new Path2D()
       const shine = new Path2D()
+      const weed = new Path2D()
       for (let k = Math.floor(x0 / 11); k * 11 < x1; k++) {
-        if (hash(k, ty, 45) < 0.22) continue
-        const jx = k * 11 + hash(k, ty, 46) * 6
+        if (hash(k, hy, 45) < 0.22) continue
+        const jx = k * 11 + hash(k, hy, 46) * 6
         if (jx < x0 + 2.5 || jx > x1 - 2.5) continue
         joint.moveTo(jx, y + 0.9)
-        joint.lineTo(jx + (hash(k, ty, 47) - 0.5) * 0.8, y + 2.9)
+        joint.lineTo(jx + (hash(k, hy, 47) - 0.5) * 0.8, y + 2.9)
         shine.moveTo(jx + 0.6, y + 1.1)
         shine.lineTo(jx + 0.6, y + 2.3)
+        // derzden çıkan tek tük ot: üç kısa, yana yatık yaprak (diken gibi dik ve sivri değil)
+        if (hash(k, hy, 226) < 0.13) {
+          for (let m = -1; m <= 1; m++) {
+            const tip = 1.5 + hash(k + m, hy, 227) * 1.3
+            weed.moveTo(jx + m * 0.5 - 0.45, y + 0.9)
+            weed.quadraticCurveTo(jx + m * 0.9, y - tip * 0.5, jx + m * 1.7, y - tip)
+            weed.quadraticCurveTo(jx + m * 0.9 + 0.4, y - tip * 0.3, jx + m * 0.5 + 0.45, y + 0.9)
+            weed.closePath()
+          }
+        }
       }
+      c.fillStyle = mix('#6f8a40', s.tileTop, 0.3, s.tileDark, 0.15)
+      c.fill(weed)
       c.strokeStyle = 'rgba(40,24,28,0.3)'
       c.lineWidth = 0.6
       c.stroke(joint)
@@ -2433,7 +2739,7 @@ export class TerrainHD {
       c.lineWidth = 0.7
       c.beginPath()
       for (let tx = a; tx <= b; tx++) {
-        const o = hash(tx, ty, 71) * 7
+        const o = hash(tx, hy, 71) * 7
         c.moveTo(tx * T + 1.5 + o, y + 1.3)
         c.lineTo(tx * T + 6.5 + o, y + 1.3)
       }
@@ -2447,22 +2753,22 @@ export class TerrainHD {
     const leafs: Path2D[] = [new Path2D(), new Path2D(), new Path2D()]
     for (let tx = a; tx <= b; tx++) {
       const x = tx * T
-      const r = hash(tx, ty, 74)
-      const px = x + 2.5 + hash(tx, ty, 75) * 11
+      const r = hash(tx, hy, 74)
+      const px = x + 2.5 + hash(tx, hy, 75) * 11
       if (cap === 'stone' && r < 0.22) {
-        const rx = 0.9 + hash(tx, ty, 76) * 1.1
+        const rx = 0.9 + hash(tx, hy, 76) * 1.1
         const ry = rx * 0.62
         pebble.moveTo(px + rx, y + 2.6)
         pebble.ellipse(px, y + 2.6, rx, ry, 0, 0, Math.PI * 2)
         pebbleLit.moveTo(px - rx * 0.1, y + 2.6 - ry * 0.35)
         pebbleLit.ellipse(px - rx * 0.35, y + 2.6 - ry * 0.35, rx * 0.4, ry * 0.32, 0, 0, Math.PI * 2)
       } else if (cap === 'stone' && r < 0.36) {
-        const rx = 1.6 + hash(tx, ty, 76) * 2
+        const rx = 1.6 + hash(tx, hy, 76) * 2
         moss.moveTo(px + rx, y + 2.2)
         moss.ellipse(px, y + 2.2, rx, 0.9, 0, 0, Math.PI * 2)
       } else if (grassy && r < 0.14) {
-        const ang = (hash(tx, ty, 77) - 0.5) * 1.6
-        const l = leafs[Math.floor(hash(tx, ty, 78) * 3)]
+        const ang = (hash(tx, hy, 77) - 0.5) * 1.6
+        const l = leafs[Math.floor(hash(tx, hy, 78) * 3)]
         l.moveTo(px + Math.cos(ang) * 1.5, y + 1 + Math.sin(ang) * 1.5)
         l.ellipse(px, y + 1, 1.5, 0.7, ang, 0, Math.PI * 2)
       }
@@ -2484,14 +2790,14 @@ export class TerrainHD {
       // Dik, sivri ve açık renkli çizgiler uzaktan diken gibi okunuyordu: tutamlar yana yatar, kısa kalır, yeşile çalar.
       const hang = new Path2D()
       for (let k = Math.floor(x0 / 3.2); k * 3.2 < x1; k++) {
-        const h = hash(k, ty, 55)
+        const h = hash(k, hy, 55)
         if (h > 0.6) continue
-        const x = k * 3.2 + hash(k, ty, 56) * 1.6
+        const x = k * 3.2 + hash(k, hy, 56) * 1.6
         if (x < x0 + 1.2 || x > x1 - 1.2) continue
         const base = y + thick(x) - 0.8
         // tek tük uzun sarkan tutam: kenar düz bir saçak gibi değil, yer yer dökülen ot gibi dursun
-        const len = 1.6 + h * 5.4 + (hash(k, ty, 58) < 0.1 ? 3.5 : 0)
-        const lean = (hash(k, ty, 57) - 0.5) * 1.6
+        const len = 1.6 + h * 5.4 + (hash(k, hy, 58) < 0.1 ? 3.5 : 0)
+        const lean = (hash(k, hy, 57) - 0.5) * 1.6
         hang.moveTo(x - 1.1, base)
         hang.quadraticCurveTo(x - 0.4 + lean * 0.3, base + len * 0.6, x + lean, base + len)
         hang.quadraticCurveTo(x + 0.5 + lean * 0.3, base + len * 0.5, x + 1.1, base)
@@ -2499,12 +2805,37 @@ export class TerrainHD {
       }
       c.fillStyle = mix(body, s.tileDark, 0.32, dry ? '#4a2e14' : '#22401e', 0.2)
       c.fill(hang)
+      // tümsekler: üst kenarda alçak, yumuşak ot yastıkları (siluet düz bir çizgi olmasın; yürünen çizgiyi ~1 pikselden çok aşmaz)
+      const mound = new Path2D()
+      const moundLit = new Path2D()
+      for (let k = Math.floor(x0 / 9); k * 9 < x1; k++) {
+        if (hash(k, hy, 230) > 0.55) continue
+        const mx = k * 9 + hash(k, hy, 231) * 5
+        const rw = 3 + hash(k, hy, 232) * 3.6
+        if (mx - rw < x0 + 1.5 || mx + rw > x1 - 1.5) continue
+        const up = 1.5 + hash(k, hy, 233) * 1.3
+        mound.moveTo(mx - rw, y + 0.9)
+        mound.quadraticCurveTo(mx - rw * 0.15, y + 0.9 - up * 2, mx + rw, y + 0.9)
+        mound.closePath()
+        moundLit.moveTo(mx - rw * 0.7, y + 0.5 - up * 0.42)
+        moundLit.quadraticCurveTo(mx - rw * 0.2, y + 0.75 - up, mx + rw * 0.3, y + 0.55 - up * 0.6)
+      }
+      c.fillStyle = body
+      c.fill(mound)
+      c.strokeStyle = mix(body, dry ? '#fff0b8' : '#e8f4a0', 0.4)
+      c.lineWidth = 0.55
+      c.stroke(moundLit)
       const dark = new Path2D()
       const light = new Path2D()
       const mid = new Path2D()
+      const stalk = new Path2D()
+      const heart = new Path2D()
+      const ear = new Path2D()
+      const clover = new Path2D()
+      const petals: Record<string, Path2D> = {}
       for (let k = Math.floor(x0 / 4); k * 4 < x1; k++) {
-        const r = hash(k, ty, 44)
-        const x = k * 4 + hash(k, ty, 50) * 2.4
+        const r = hash(k, hy, 44)
+        const x = k * 4 + hash(k, hy, 50) * 2.4
         if (x < x0 + 2 || x > x1 - 2) continue
         if (r >= 0.3) {
           // öbekler düzensiz: çoğu alçak, tek tük gür ve uzun öbek (siluet canlı dursun)
@@ -2513,30 +2844,47 @@ export class TerrainHD {
           const n = tall ? 5 : r > 0.75 ? 4 : 3
           for (let m = 0; m < n; m++) {
             const dx = (m - (n - 1) / 2) * 0.95
-            const lean = dx * 2 + (hash(k, ty, 51 + m) - 0.5) * 1.4
-            const tip = hgt * (m === 1 ? 1 : 0.62 + hash(k, ty, 60 + m) * 0.25)
-            const p = m === 1 || m === 3 ? light : m === 4 || hash(k, ty, 70 + m) < 0.3 ? mid : dark
+            const lean = dx * 2 + (hash(k, hy, 51 + m) - 0.5) * 1.4
+            const tip = hgt * (m === 1 ? 1 : 0.62 + hash(k, hy, 60 + m) * 0.25)
+            const p = m === 1 || m === 3 ? light : m === 4 || hash(k, hy, 70 + m) < 0.3 ? mid : dark
             p.moveTo(x + dx - 0.6, y + 1.2)
             p.quadraticCurveTo(x + dx + lean * 0.25, y - tip * 0.6, x + dx + lean, y - tip)
             p.quadraticCurveTo(x + dx + lean * 0.35 + 0.4, y - tip * 0.4, x + dx + 0.6, y + 1.2)
             p.closePath()
           }
-        } else if (r < 0.05) {
-          const hue = dry ? '#fff3dc' : ['#fff3dc', '#ffd866', '#f4a8bc'][Math.floor(hash(k, ty, 54) * 3)]
-          c.strokeStyle = mix(color, dry ? '#4a3014' : '#1e3a1a', 0.5)
-          c.lineWidth = 0.5
-          c.beginPath()
-          c.moveTo(x, y + 0.6)
-          c.lineTo(x + 0.3, y - 1.5)
-          c.stroke()
-          c.fillStyle = hue
-          c.beginPath()
-          c.arc(x + 0.3, y - 2, 0.85, 0, Math.PI * 2)
-          c.fill()
-          c.fillStyle = 'rgba(120,70,40,0.6)'
-          c.beginPath()
-          c.arc(x + 0.3, y - 2, 0.3, 0, Math.PI * 2)
-          c.fill()
+        } else if (r < (dry ? 0.03 : 0.07)) {
+          // çiçek: ince sap, beş taç yaprak, koyu göbek (kuru otta soluk papatya); yanında bazen bir ikincisi, daha kısa
+          const hue = dry ? '#fff3dc' : ['#fff3dc', '#ffd866', '#f4a8bc', '#c8b4f0'][Math.floor(hash(k, hy, 54) * 4)]
+          for (let m = 0; m < (hash(k, hy, 234) < 0.4 ? 2 : 1); m++) {
+            const fx = x + m * 2.3
+            const fy = y - 2.2 + m * 0.9
+            stalk.moveTo(fx - 0.2, y + 0.6)
+            stalk.quadraticCurveTo(fx - 0.3, y - 0.8, fx, fy)
+            const petal = petals[hue] ?? (petals[hue] = new Path2D())
+            for (let q = 0; q < 5; q++) {
+              const ang = (q / 5) * Math.PI * 2 + k
+              petal.moveTo(fx + Math.cos(ang) * 0.62 + 0.48, fy + Math.sin(ang) * 0.62)
+              petal.arc(fx + Math.cos(ang) * 0.62, fy + Math.sin(ang) * 0.62, 0.48, 0, Math.PI * 2)
+            }
+            heart.moveTo(fx + 0.36, fy)
+            heart.arc(fx, fy, 0.36, 0, Math.PI * 2)
+          }
+        } else if (r < 0.14 && dry) {
+          // başak: yana eğilen ince sap, ucunda dolgun tane
+          const lean = (hash(k, hy, 235) - 0.5) * 3.4
+          const top = 3.4 + hash(k, hy, 236) * 1.6
+          stalk.moveTo(x, y + 0.6)
+          stalk.quadraticCurveTo(x + lean * 0.2, y - top * 0.6, x + lean, y - top)
+          const ang = Math.atan2(-top * 0.4, lean * 0.8)
+          ear.moveTo(x + lean + Math.cos(ang) * 1.5, y - top + Math.sin(ang) * 1.5)
+          ear.ellipse(x + lean, y - top, 1.5, 0.6, ang, 0, Math.PI * 2)
+        } else if (r < 0.13) {
+          // yonca: yere yakın, yuvarlak üç yaprak
+          for (let q = 0; q < 3; q++) {
+            const ang = -Math.PI / 2 + (q - 1) * 1.15
+            clover.moveTo(x + Math.cos(ang) * 0.9 + 0.75, y - 0.5 + Math.sin(ang) * 0.9)
+            clover.arc(x + Math.cos(ang) * 0.9, y - 0.5 + Math.sin(ang) * 0.9, 0.75, 0, Math.PI * 2)
+          }
         }
       }
       c.fillStyle = mix(body, dry ? '#5a3a16' : '#1e3a1a', 0.3)
@@ -2545,12 +2893,25 @@ export class TerrainHD {
       c.fill(mid)
       c.fillStyle = mix(body, dry ? '#fff0b8' : '#e8f4a0', dry ? 0.42 : 0.3)
       c.fill(light)
+      c.fillStyle = mix(body, '#bfe07a', 0.3)
+      c.fill(clover)
+      c.strokeStyle = mix(color, dry ? '#4a3014' : '#1e3a1a', 0.5)
+      c.lineWidth = 0.5
+      c.stroke(stalk)
+      c.fillStyle = mix(DRY, '#fff0c0', 0.4)
+      c.fill(ear)
+      for (const hue in petals) {
+        c.fillStyle = hue
+        c.fill(petals[hue])
+      }
+      c.fillStyle = 'rgba(150,84,30,0.85)'
+      c.fill(heart)
     } else if (cap === 'snow') {
       // kar: ışıkta tek tük parıltı
       const glit = new Path2D()
       for (let k = Math.floor(x0 / 6); k * 6 < x1; k++) {
-        if (hash(k, ty, 58) > 0.3) continue
-        const gx = k * 6 + hash(k, ty, 59) * 4
+        if (hash(k, hy, 58) > 0.3) continue
+        const gx = k * 6 + hash(k, hy, 59) * 4
         if (gx < x0 + 1 || gx > x1 - 1) continue
         glit.moveTo(gx + 0.45, y + 2.2)
         glit.arc(gx, y + 2.2, 0.45, 0, Math.PI * 2)
@@ -2559,9 +2920,9 @@ export class TerrainHD {
       const drift = new Path2D()
       const driftShade = new Path2D()
       for (let k = Math.floor(x0 / 11); k * 11 < x1; k++) {
-        if (hash(k, ty, 217) > 0.3) continue
-        const dx = k * 11 + hash(k, ty, 218) * 6
-        const rw = 2.5 + hash(k, ty, 219) * 3
+        if (hash(k, hy, 217) > 0.3) continue
+        const dx = k * 11 + hash(k, hy, 218) * 6
+        const rw = 2.5 + hash(k, hy, 219) * 3
         if (dx - rw < x0 + 1.5 || dx + rw > x1 - 1.5) continue
         drift.moveTo(dx - rw, y + 0.8)
         drift.quadraticCurveTo(dx, y - 1.4, dx + rw, y + 0.8)
@@ -2569,6 +2930,23 @@ export class TerrainHD {
         driftShade.moveTo(dx - rw * 0.2, y + 0.9)
         driftShade.quadraticCurveTo(dx + rw * 0.6, y + 0.1, dx + rw, y + 0.9)
       }
+      // kardan baş veren kuru ot: seyrek, kısa, yana yatık iki üç yaprak (bembeyaz şeridi kırar)
+      const poke = new Path2D()
+      for (let k = Math.floor(x0 / 13); k * 13 < x1; k++) {
+        if (hash(k, hy, 237) > 0.24) continue
+        const px = k * 13 + hash(k, hy, 238) * 9
+        if (px < x0 + 3 || px > x1 - 3) continue
+        for (let m = -1; m <= 1; m++) {
+          if (m === 0 && hash(k, hy, 239) < 0.5) continue
+          const tip = 1.6 + hash(k + m, hy, 240) * 1.6
+          poke.moveTo(px + m * 0.5 - 0.4, y + 1.1)
+          poke.quadraticCurveTo(px + m, y - tip * 0.5, px + m * 2, y - tip)
+          poke.quadraticCurveTo(px + m + 0.4, y - tip * 0.3, px + m * 0.5 + 0.4, y + 1.1)
+          poke.closePath()
+        }
+      }
+      c.fillStyle = mix('#b89c58', s.tileDark, 0.22)
+      c.fill(poke)
       c.fillStyle = '#f6faff'
       c.fill(drift)
       c.strokeStyle = 'rgba(150,178,226,0.5)'
@@ -2679,9 +3057,9 @@ export class TerrainHD {
     c.stroke()
   }
 
-  private plank(c: Ctx, x: number, y: number, left: boolean, right: boolean, base: string, tx: number) {
+  private plank(c: Ctx, x: number, y: number, left: boolean, right: boolean, base: string, tx: number, ty: number) {
     // her tahta kendi tonunda (biri güneşte açılmış, biri koyu): iskele tek renk bant gibi durmasın
-    const tone = hash(tx, 4, 220)
+    const tone = hash(tx, ty, 220)
     const color = tone < 0.33 ? mix(base, '#f0d4a0', 0.12) : tone < 0.66 ? base : mix(base, '#2a1810', 0.12)
     const dark = mix(color, '#1a0e14', 0.45)
     // hat siyah mürekkep değil, ahşabın kendi koyusu (siyah yalnız tehlikede)
@@ -2734,7 +3112,7 @@ export class TerrainHD {
       c.stroke()
     }
     c.strokeStyle = ink
-    c.lineWidth = 1
+    c.lineWidth = 0.8
     c.beginPath()
     wline(c, x - 0.2, y + 0.4, x + T + 0.2, y + 0.4, 0.25, 51)
     wline(c, x - 0.2, y + 5.5, x + T + 0.2, y + 5.5, 0.25, 52)
@@ -2768,11 +3146,62 @@ export class TerrainHD {
     c.moveTo(jx, y + 1)
     c.lineTo(jx + 0.3, y + 5)
     c.stroke()
-    c.fillStyle = 'rgba(255,240,210,0.7)'
+    // çivi: koyu baş, sol üstünde ışık zerresi
+    c.fillStyle = mix(color, '#1a0e14', 0.62)
     c.beginPath()
-    c.arc(x + 2.6, y + 2.8, 0.55, 0, Math.PI * 2)
-    c.arc(x + 13.2, y + 2.8, 0.55, 0, Math.PI * 2)
+    c.arc(x + 2.6, y + 2.9, 0.6, 0, Math.PI * 2)
+    c.moveTo(x + 13.8, y + 2.9)
+    c.arc(x + 13.2, y + 2.9, 0.6, 0, Math.PI * 2)
     c.fill()
+    c.fillStyle = 'rgba(255,240,210,0.8)'
+    c.beginPath()
+    c.arc(x + 2.4, y + 2.7, 0.3, 0, Math.PI * 2)
+    c.moveTo(x + 13.3, y + 2.7)
+    c.arc(x + 13, y + 2.7, 0.3, 0, Math.PI * 2)
+    c.fill()
+    // açık uçta ip bağı: iki eğik sargı (altında gölgesi), iskele elle bağlanmış dursun
+    if (left || right) {
+      const rope = new Path2D()
+      for (const ex of [...(left ? [x + 4.6] : []), ...(right ? [x + T - 6.8] : [])])
+        for (let k = 0; k < 2; k++) {
+          rope.moveTo(ex + k * 1.3, y + 0.5)
+          rope.lineTo(ex + k * 1.3 + 0.9, y + 5.4)
+        }
+      c.save()
+      c.translate(0.45, 0.2)
+      c.strokeStyle = 'rgba(26,14,20,0.35)'
+      c.lineWidth = 0.8
+      c.stroke(rope)
+      c.restore()
+      c.strokeStyle = mix('#e2c896', color, 0.2)
+      c.lineWidth = 0.7
+      c.stroke(rope)
+    }
+    // şehrin örtüsü tahtaya da konar: karlı şehirde ince kar (dünyaya oturan dalga: tahtadan tahtaya kesilmez), çimenlide tek tük yosun
+    const cap = LOOK[this.city].cap
+    if (cap === 'snow') {
+      const xa = left ? x + 0.8 : x - 0.05
+      const xb = right ? x + T - 0.8 : x + T + 0.05
+      c.fillStyle = '#f4f8fd'
+      c.beginPath()
+      c.moveTo(xb, y + 1.5)
+      c.lineTo(xa, y + 1.5)
+      for (let px = xa; px < xb; px += 1.6) c.lineTo(px, y + 0.3 - snoise(px / 4.5, ty, 244) * 1.3)
+      c.lineTo(xb, y + 0.3 - snoise(xb / 4.5, ty, 244) * 1.3)
+      c.closePath()
+      c.fill()
+      c.strokeStyle = 'rgba(140,168,210,0.7)'
+      c.lineWidth = 0.5
+      c.beginPath()
+      wline(c, xa, y + 1.6, xb, y + 1.6, 0.3, 55)
+      c.stroke()
+    } else if (cap === 'grass' && hash(tx, ty, 245) < 0.3) {
+      const mx = x + 3 + hash(tx, ty, 246) * 10
+      c.fillStyle = 'rgba(92,128,58,0.75)'
+      c.beginPath()
+      c.ellipse(mx, y + 0.9, 2 + hash(tx, ty, 247) * 1.6, 0.85, 0, 0, Math.PI * 2)
+      c.fill()
+    }
   }
 
   private spikes(c: Ctx, x: number, y: number, up: boolean, col: [string, string], tx: number) {

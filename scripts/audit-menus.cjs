@@ -4,6 +4,7 @@
  *
  * Kullanım: geliştirme ya da üretim sunucusu açıkken  node scripts/audit-menus.cjs [--goster klasör]
  *   PORT=3000 (varsayılan), ONLY=<ad parçası> yalnız o ekranlar, SIZE=orta,dikey yalnız o boyutlar. --goster verilirse her hücrenin ekran görüntüsü klasöre yazılır.
+ * Üç noktayla kesilen yazılar (truncate, line-clamp) satırın sonunda "kesik" diye listelenir: hata sayılmaz, gözle bakılır.
  * Skor API'si yakalanır ve örnek satırlar döner (veritabanı gerekmez). Kayan hücre varsa çıkış kodu 1.
  */
 const { chromium } = require('playwright')
@@ -250,9 +251,25 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
         return bad
       })
       if (spill.length) note += ` (panelden taşan: ${spill.slice(0, 3).join(' | ')})`
+      // üç noktayla kesilen yazı (truncate / line-clamp): hata sayılmaz ama listelenir; yer varken kesilen ad olmamalı
+      // (5 Aralık 2026, kullanıcı: "hiçbir şey 3 noktayla bölünmesin, yanında boşluk varsa"). Yatay kayan şeritler sayılmaz.
+      const cut = await page.evaluate(() => {
+        const out = []
+        for (const el of document.querySelectorAll('.pixel-panel *')) {
+          const cs = getComputedStyle(el)
+          const one = cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1
+          const many = cs.webkitLineClamp !== 'none' && cs.webkitLineClamp !== '' && el.scrollHeight > el.clientHeight + 2
+          if (!one && !many) continue
+          if (!el.getClientRects().length) continue
+          let strip = false
+          for (let a = el.parentElement; a; a = a.parentElement) if (getComputedStyle(a).overflowX === 'auto' || getComputedStyle(a).overflowX === 'scroll') { strip = true; break }
+          if (!strip) out.push((el.textContent || '').trim().slice(0, 28))
+        }
+        return out
+      })
       if (shotDir) await page.screenshot({ path: `${shotDir}/${name}-${size}.png` })
       const ok = over <= TOLERANCE && !note
-      console.log(`${ok ? 'OK  ' : 'FAIL'} ${name.padEnd(16)} ${size.padEnd(9)} taşma:${over}px${note}`)
+      console.log(`${ok ? 'OK  ' : 'FAIL'} ${name.padEnd(16)} ${size.padEnd(9)} taşma:${over}px${note}${cut.length ? `  · kesik ${cut.length}: ${cut.slice(0, 4).join(' | ')}` : ''}`)
       if (!ok) bad.push(`${name}/${size}`)
       await ctx.close()
     }

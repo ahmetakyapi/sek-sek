@@ -197,12 +197,13 @@ export default function CityScores({
                         <Medallion rank={r.rank} size="sm" crown />
                       </span>
                       <span className="max-sm:hidden short:hidden"><Avatar name={r.name} hero={r.hero} /></span>
-                      <span className="min-w-0">
-                        <span className="flex min-w-0 items-center gap-1.5">
+                      {/* ad ve düşüş/hatıra yan yana; sığmazsa alt satıra iner */}
+                      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                        <span className="flex min-w-0 max-w-full items-center gap-1.5">
                           <span className="truncate text-[15px] font-semibold leading-tight text-cream">{r.name}</span>
                           {r.me && <span className="shrink-0 border border-gold/70 bg-gold/10 px-1.5 text-[12px] font-bold leading-snug text-gold">{t('Sen')}</span>}
                         </span>
-                        <span className="block truncate text-[12px] text-muted">✕{r.deaths} · {r.items}/3</span>
+                        <span className="shrink-0 text-[12px] text-muted">✕{r.deaths} · {r.items}/3</span>
                       </span>
                       <span className="flex items-center gap-1.5">
                         {medal && <MedalBadge medal={medal} />}

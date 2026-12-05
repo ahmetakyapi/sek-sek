@@ -4,6 +4,9 @@
  * hale, dönen küçük parıltı. Düşeceği yerde büyüyen gölge, işaret anında yerde okunur hedef halkası (atış, yağmur, üçlü
  * atış) ve yer dalgasından önce iki yana açılan oklar. Hepsi saate ve konuma bağlı (kare başına rastgelelik yok), mermi başına
  * birkaç dolgu: bütçe ön tampon topuyla aynı düzeyde. Kural ve temas değişmez; yalnız çizim.
+ * İkinci adım (5 Aralık 2026, görsel revizyon): mermi üç katmanda okunur: iz (yolunu izleyen, kuyruğa doğru incelen şerit),
+ * hale (şehir rengi ne olursa olsun tehlike kırmızısı halka: düşmandaki kırmızı haleyle aynı dil) ve çekirdek (hacimli, dönen
+ * ayrıntı). Yerdeki hedefte dıştan içe daralan halka "buraya düşecek" der; yağmur sütununda aşağı akan oklar.
  */
 import { BOSS, type Boss } from './boss'
 import { cbc } from './colorBlind'
@@ -78,7 +81,35 @@ function sparkle(c: Ctx, x: number, y: number, r: number, rot: number, color: st
   c.restore()
 }
 
-/** yerde hedef halkası: nabızlı elips, iki ucunda işaret, üstünde aşağı bakan ok (renk körü için şekil de söyler) */
+/** yolunu izleyen iz: geçmiş konumlardan (hız + yerçekimi) kurulan, kuyruğa doğru incelen şerit; tek yol, tek dolgu */
+function trail(c: Ctx, x: number, y: number, vx: number, vy: number, g: number, w: number, span: number, sc: number, color: string) {
+  const sp = Math.hypot(vx, vy)
+  if (sp < 20) return
+  const N = 4
+  c.fillStyle = color
+  c.beginPath()
+  // önce bir kenar boyunca kuyruğa, sonra öbür kenardan geri
+  for (const side of [1, -1])
+    for (let k = 0; k <= N; k++) {
+      const i = side > 0 ? k : N - k
+      const tau = (i / N) * span
+      const ux = vx
+      const uy = vy - g * tau
+      const ul = Math.hypot(ux, uy) || 1
+      const half = w * (1 - i / N) * side
+      const px = (x - vx * tau - (uy / ul) * half) * sc
+      const py = (y - vy * tau + 0.5 * g * tau * tau + (ux / ul) * half) * sc
+      if (side > 0 && k === 0) c.moveTo(px, py)
+      else c.lineTo(px, py)
+    }
+  c.closePath()
+  c.fill()
+}
+
+/**
+ * Yerde hedef halkası: nabızlı elips, dıştan içe daralan ikinci halka (buraya düşecek), ortada nokta, üstünde aşağı bakan ok
+ * (renk körü için şekil de söyler).
+ */
 function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number) {
   const pulse = 0.5 + 0.5 * Math.sin(t * 14)
   const red = cbc('#e5484d')
@@ -87,19 +118,40 @@ function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number) 
   c.beginPath()
   c.ellipse(x, y, r, r * 0.32, 0, 0, Math.PI * 2)
   c.fill()
-  c.strokeStyle = rgba(red, 0.55 + 0.35 * k)
-  c.lineWidth = Math.max(1, sc * 0.9)
+  // dış halka koyu altlıkla: açık zeminde de koyu zeminde de okunur
+  c.strokeStyle = 'rgba(58,26,32,0.45)'
+  c.lineWidth = Math.max(2, sc * 1.6)
   c.beginPath()
   c.ellipse(x, y, r, r * 0.32, 0, 0, Math.PI * 2)
   c.stroke()
+  c.strokeStyle = rgba(red, 0.6 + 0.35 * k)
+  c.lineWidth = Math.max(1, sc * 0.9)
+  c.stroke()
+  // daralan halka: saatle dışarıdan merkeze iner
+  const u = (t * 1.7) % 1
+  const rr = r * (1.9 - 1.5 * u)
+  c.strokeStyle = rgba(red, 0.55 * u)
+  c.lineWidth = Math.max(1, sc * 0.6)
+  c.beginPath()
+  c.ellipse(x, y, rr, rr * 0.32, 0, 0, Math.PI * 2)
+  c.stroke()
+  c.fillStyle = rgba('#fff4dc', 0.7 + 0.3 * k)
+  c.beginPath()
+  c.ellipse(x, y, 1.6 * sc, 0.7 * sc, 0, 0, Math.PI * 2)
+  c.fill()
   // aşağı bakan ok: yukarıdan iner gibi hafifçe oynar
   const ay = y - (9 + 2 * Math.sin(t * 9)) * sc
-  c.fillStyle = rgba('#fff4dc', 0.85)
-  c.strokeStyle = rgba('#3a1a20', 0.8)
+  c.fillStyle = rgba('#fff4dc', 0.92)
+  c.strokeStyle = rgba('#3a1a20', 0.85)
+  c.lineWidth = Math.max(1, sc * 0.6)
   c.beginPath()
-  c.moveTo(x, ay + 3 * sc)
-  c.lineTo(x - 3 * sc, ay - 1 * sc)
-  c.lineTo(x + 3 * sc, ay - 1 * sc)
+  c.moveTo(x, ay + 3.4 * sc)
+  c.lineTo(x - 3.2 * sc, ay - 0.6 * sc)
+  c.lineTo(x - 1.2 * sc, ay - 0.6 * sc)
+  c.lineTo(x - 1.2 * sc, ay - 3 * sc)
+  c.lineTo(x + 1.2 * sc, ay - 3 * sc)
+  c.lineTo(x + 1.2 * sc, ay - 0.6 * sc)
+  c.lineTo(x + 3.2 * sc, ay - 0.6 * sc)
   c.closePath()
   c.fill()
   c.stroke()
@@ -128,6 +180,17 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
       c.fillStyle = rgba(cbc('#e5484d'), 0.3 + 0.3 * k)
       c.fillRect(X(x - 6), top, 0.8 * sc, fy - top)
       c.fillRect(X(x + 5.2), top, 0.8 * sc, fy - top)
+      // sütunda aşağı akan oklar: ne yönden geleceği okunur (tek yol, tek çizim)
+      c.strokeStyle = rgba('#fff4dc', 0.3 + 0.3 * k)
+      c.lineWidth = Math.max(1, sc * 0.8)
+      c.beginPath()
+      for (let i = 0; i < 4; i++) {
+        const cy2 = top + ((t * 0.9 + i / 4) % 1) * (fy - top - 14 * sc)
+        c.moveTo(X(x - 3), cy2)
+        c.lineTo(X(x), cy2 + 3 * sc)
+        c.lineTo(X(x + 3), cy2)
+      }
+      c.stroke()
     }
   }
   for (const x of cues) target(c, X(x), fy, sc, t, k)
@@ -173,6 +236,8 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
   const X = (x: number) => (x - cx) * sc
   const Y = (y: number) => (y - cy) * sc
   const [fill, detail] = SHOT[city] ?? [accent, '#fff4dc']
+  const red = cbc('#e5484d')
+  const tint = detail === '#ffffff' ? fill : detail
   c.save()
   c.lineJoin = 'round'
   c.lineCap = 'round'
@@ -183,19 +248,27 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
     const vy = q.vy ?? 0
     const seed = (q.land ?? q.x) * 0.37
     if (q.land !== undefined && q.floor !== undefined) {
-      // düşeceği yerde gölge: yaklaştıkça koyulaşır ve genişler; iki ucunda vurgu rengi
+      // düşeceği yerde gölge: yaklaştıkça koyulaşır ve genişler; çevresinde içe daralan tehlike halkası
       const k = q.kind === 'rain' ? Math.max(0, Math.min(1, 1 - (q.floor - q.y - q.h) / BOSS.rainDrop)) : Math.max(0, Math.min(1, 1 - Math.abs(q.land - px) / 260))
       const hw = (7 + 4 * k) * sc
+      const lx = X(q.land)
+      const ly = Y(q.floor - 0.6)
       c.fillStyle = `rgba(26,16,36,${(0.22 + 0.4 * k).toFixed(3)})`
       c.beginPath()
-      c.ellipse(X(q.land), Y(q.floor - 0.6), hw, (1.3 + 0.8 * k) * sc, 0, 0, Math.PI * 2)
+      c.ellipse(lx, ly, hw, (1.3 + 0.8 * k) * sc, 0, 0, Math.PI * 2)
       c.fill()
+      const rr = hw * (2 - 0.9 * k)
+      c.strokeStyle = rgba(red, 0.3 + 0.5 * k)
+      c.lineWidth = Math.max(1, sc * 0.7)
+      c.beginPath()
+      c.ellipse(lx, ly, rr, rr * 0.26, 0, 0, Math.PI * 2)
+      c.stroke()
       c.fillStyle = rgba(accent, 0.5 + 0.5 * k)
-      c.fillRect(X(q.land) - hw - 0.6 * sc, Y(q.floor - 2.4), 1.2 * sc, 2 * sc)
-      c.fillRect(X(q.land) + hw - 0.6 * sc, Y(q.floor - 2.4), 1.2 * sc, 2 * sc)
+      c.fillRect(lx - hw - 0.6 * sc, Y(q.floor - 2.4), 1.2 * sc, 2 * sc)
+      c.fillRect(lx + hw - 0.6 * sc, Y(q.floor - 2.4), 1.2 * sc, 2 * sc)
     }
     if (q.kind === 'wave' || (q.g !== undefined && q.g < 60 && !q.land) || (q.g === undefined && q.h <= 7)) {
-      // yerden giden dalga: zeminden kabaran tepe, önünde köpük, ardında savrulan toz; gömüldükçe alçalır
+      // yerden giden dalga: zeminden kabaran, öne kıvrılan tepe; önünde köpük, ardında savrulan toz; gömüldükçe alçalır
       const ground = q.y + q.h + (q.kind === 'wave' ? 0 : 2)
       const fl = Math.round(ground / 16) * 16
       const hgt = Math.max(1.5, fl - q.y)
@@ -203,6 +276,7 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       const base = Y(fl)
       const col = snow ? '#f4f8ff' : '#efe0c4'
       const body = snow ? '#bcd4ee' : '#c9a77a'
+      const deep = snow ? '#5a7090' : '#6a4a2a'
       const wob = Math.sin(t * 22 + seed) * 0.6
       // ardındaki toz: üç soluk top, geride küçülür
       for (let i = 1; i <= 3; i++) {
@@ -211,52 +285,72 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
         c.arc(X(px - d * (q.w * 0.5 + i * 4)), base - (hgt * 0.45 + i) * sc, (hgt * 0.5 - i * 0.6 + 1.5) * sc, 0, Math.PI * 2)
         c.fill()
       }
-      c.fillStyle = body
-      c.strokeStyle = rgba(snow ? '#5a7090' : '#6a4a2a', 0.9)
-      c.lineWidth = Math.max(1, sc * 0.7)
-      c.beginPath()
-      c.moveTo(X(q.x - 1), base)
-      c.quadraticCurveTo(X(px - d * 2), base - (hgt * 1.25 + wob) * sc, X(q.x + q.w + 1), base)
-      c.closePath()
-      c.fill()
+      // öne yatık tepe: arkası yayvan, önü dik
+      const crest = () => {
+        c.beginPath()
+        c.moveTo(X(q.x - 3), base)
+        c.bezierCurveTo(X(px - d * 3), base - hgt * 0.5 * sc, X(px - d * 1), base - (hgt * 1.3 + wob) * sc, X(px + d * 2), base - (hgt * 1.12 + wob) * sc)
+        c.bezierCurveTo(X(px + d * (q.w * 0.5 + 1.5)), base - hgt * 0.95 * sc, X(px + d * (q.w * 0.5 + 2.5)), base - hgt * 0.3 * sc, X(px + d * (q.w * 0.5 + 2)), base)
+      }
+      // tehlike halesi (kırmızı kalın alt hat), sonra gövde ve kendi koyusundan ince hat
+      crest()
+      c.strokeStyle = rgba(red, 0.75)
+      c.lineWidth = Math.max(2.5, sc * 2)
       c.stroke()
-      // ışıklı sırt ve önde köpük ucu
+      c.closePath()
+      c.fillStyle = body
+      c.fill()
+      c.strokeStyle = rgba(deep, 0.9)
+      c.lineWidth = Math.max(1, sc * 0.7)
+      c.stroke()
+      // dipte koyuluk, sırtta ışık, kıvrımın ucunda köpük
+      c.fillStyle = rgba(deep, 0.28)
+      c.beginPath()
+      c.ellipse(X(px), base - 0.8 * sc, q.w * 0.5 * sc, hgt * 0.2 * sc, 0, Math.PI, Math.PI * 2)
+      c.fill()
       c.fillStyle = rgba(col, 0.9)
       c.beginPath()
-      c.ellipse(X(px - d * 1.5), base - hgt * 0.7 * sc, q.w * 0.28 * sc, hgt * 0.22 * sc, -d * 0.4, 0, Math.PI * 2)
+      c.ellipse(X(px - d * 1.2), base - hgt * 0.78 * sc, q.w * 0.3 * sc, hgt * 0.2 * sc, -d * 0.35, 0, Math.PI * 2)
       c.fill()
-      c.fillStyle = rgba('#ffffff', 0.8)
-      c.beginPath()
-      c.arc(X(px + d * q.w * 0.35), base - hgt * 0.55 * sc, 1.1 * sc, 0, Math.PI * 2)
-      c.fill()
+      c.fillStyle = rgba('#ffffff', 0.85)
+      for (const [ox, oy, r] of [[0.42, 1.02, 1.2], [0.62, 0.66, 0.9], [0.16, 1.24, 0.7]] as const) {
+        c.beginPath()
+        c.arc(X(px + d * q.w * ox), base - (hgt * oy + wob * 0.5) * sc, r * sc, 0, Math.PI * 2)
+        c.fill()
+      }
       continue
     }
-    // havadan gelen: hızından türeyen iz (geçmiş konumlar), yumuşak hale, gövde, dönen parıltı
-    const r = q.kind === 'rain' ? 5 : 4
-    for (let i = 4; i >= 1; i--) {
-      const dt = i * 0.022
-      c.fillStyle = rgba(detail === '#ffffff' ? fill : detail, 0.22 * (1 - i / 5))
-      c.beginPath()
-      c.arc(X(px - q.vx * dt), Y(py - vy * dt), (r - i * 0.55) * sc, 0, Math.PI * 2)
-      c.fill()
-    }
-    c.fillStyle = rgba(fill, 0.22)
+    // havadan gelen: iz, hale, çekirdek, dönen parıltı
+    const rain = q.kind === 'rain'
+    const r = rain ? 5 : 4
+    const g = q.g ?? (rain ? BOSS.rainG : 0)
+    const cxs = X(px)
+    const cys = Y(py)
+    c.save()
+    c.translate(-cx * sc, -cy * sc)
+    trail(c, px, py, q.vx, vy, g, r * 1.05, 0.12, sc, rgba(tint, 0.36))
+    trail(c, px, py, q.vx, vy, g, r * 0.55, 0.08, sc, 'rgba(255,246,222,0.5)')
+    c.restore()
+    // hale: içte şehir rengi ışıma, dışta tehlike kırmızısı halka
+    c.fillStyle = rgba(fill, 0.2)
     c.beginPath()
-    c.arc(X(px), Y(py), (r + 3) * sc, 0, Math.PI * 2)
+    c.arc(cxs, cys, (r + 3.2) * sc, 0, Math.PI * 2)
     c.fill()
-    if (q.kind === 'rain') {
-      // düşen nesne: aşağı sivrilen damla/torba biçimi, üstünde hız çizgileri
-      c.strokeStyle = rgba('#ffffff', 0.45)
-      c.lineWidth = Math.max(1, sc * 0.6)
-      for (const o of [-2.5, 0, 2.5]) {
-        c.beginPath()
-        c.moveTo(X(px + o), Y(py - r - 2))
-        c.lineTo(X(px + o), Y(py - r - 2 - Math.min(10, vy * 0.03)))
-        c.stroke()
-      }
-      c.fillStyle = fill
-      c.strokeStyle = '#1e1626'
-      c.lineWidth = Math.max(1, sc * 0.8)
+    c.strokeStyle = rgba(red, 0.8)
+    c.lineWidth = Math.max(1.5, sc * 1.1)
+    c.beginPath()
+    if (rain) {
+      c.moveTo(X(px), Y(py + r + 2))
+      c.quadraticCurveTo(X(px + r + 2.4), Y(py), X(px), Y(py - r - 1))
+      c.quadraticCurveTo(X(px - r - 2.4), Y(py), X(px), Y(py + r + 2))
+      c.closePath()
+    } else c.arc(cxs, cys, (r + 1.1) * sc, 0, Math.PI * 2)
+    c.stroke()
+    c.fillStyle = fill
+    c.strokeStyle = '#1e1626'
+    c.lineWidth = Math.max(1, sc * 0.8)
+    if (rain) {
+      // düşen nesne: aşağı sivrilen damla/torba biçimi
       c.beginPath()
       c.moveTo(X(px), Y(py + r + 1))
       c.quadraticCurveTo(X(px + r + 1), Y(py), X(px), Y(py - r))
@@ -264,25 +358,41 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       c.closePath()
       c.fill()
       c.stroke()
-      c.fillStyle = detail
-      c.fillRect(X(px - 2), Y(py - 0.5), 4 * sc, 1 * sc)
-    } else {
-      c.fillStyle = fill
-      c.strokeStyle = '#1e1626'
-      c.lineWidth = Math.max(1, sc * 0.8)
+      // gölge yanı (sağ) serin, ortada ayrıntı kuşağı
+      c.fillStyle = 'rgba(40,24,60,0.24)'
       c.beginPath()
-      c.arc(X(px), Y(py), r * sc, 0, Math.PI * 2)
+      c.moveTo(X(px), Y(py + r + 0.4))
+      c.quadraticCurveTo(X(px + r + 0.4), Y(py), X(px + 0.6), Y(py - r + 1))
+      c.quadraticCurveTo(X(px + r * 0.3), Y(py), X(px), Y(py + r + 0.4))
+      c.fill()
+      c.fillStyle = detail
+      c.fillRect(X(px - 2.2), Y(py - 0.6), 4.4 * sc, 1.1 * sc)
+    } else {
+      c.beginPath()
+      c.arc(cxs, cys, r * sc, 0, Math.PI * 2)
       c.fill()
       c.stroke()
-      // gölgede serin yarım ay, ayrıntı şeridi
-      c.fillStyle = 'rgba(40,24,60,0.25)'
+      // gölgede serin hilal (sağ alt), ışıkta ince kenar (sol üst)
+      c.fillStyle = 'rgba(40,24,60,0.28)'
       c.beginPath()
-      c.arc(X(px + 0.8), Y(py + 0.8), (r - 1) * sc, 0, Math.PI)
+      c.arc(cxs, cys, (r - 0.5) * sc, -0.6, 2.2)
+      c.quadraticCurveTo(X(px + r * 0.45), Y(py + r * 0.45), X(px + (r - 0.5) * Math.cos(-0.6)), Y(py + (r - 0.5) * Math.sin(-0.6)))
       c.fill()
-      c.fillStyle = detail
-      c.fillRect(X(px - 1.5), Y(py + 0.6), 3 * sc, 0.9 * sc)
+      c.strokeStyle = 'rgba(255,250,236,0.55)'
+      c.lineWidth = Math.max(1, sc * 0.5)
+      c.beginPath()
+      c.arc(cxs, cys, (r - 1) * sc, 3.3, 4.6)
+      c.stroke()
+      // ayrıntı kuşağı merminin dönüşüyle döner
+      const a = t * 7 * (Math.sign(q.vx) || 1) + seed
+      c.strokeStyle = detail
+      c.lineWidth = Math.max(1, sc * 0.9)
+      c.beginPath()
+      c.moveTo(cxs - Math.cos(a) * (r - 1.6) * sc, cys - Math.sin(a) * (r - 1.6) * sc)
+      c.lineTo(cxs + Math.cos(a) * (r - 1.6) * sc, cys + Math.sin(a) * (r - 1.6) * sc)
+      c.stroke()
     }
-    c.fillStyle = 'rgba(255,255,255,0.75)'
+    c.fillStyle = 'rgba(255,255,255,0.8)'
     c.beginPath()
     c.arc(X(px - 1.4), Y(py - 1.6), 1.1 * sc, 0, Math.PI * 2)
     c.fill()

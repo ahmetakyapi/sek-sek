@@ -48,20 +48,24 @@ export function TotalsGrid({ data, className = '' }: { data: ProfileData; classN
   const t = useT()
   const n = LEVELS.length
   const done = Object.keys(data.cities).length
-  const totals: [string, string, number, number][] = [
-    ['▣', t('Şehir'), done, n],
-    ['✦', t('Hatıra'), data.totals.keeps, n * 3],
-    ['✉', t('Gizli Pul'), data.totals.stamps, n],
-    ['◉', t('Nazar Boncuğu'), data.totals.charms, n],
-    ['♛', t('Boss'), data.totals.bosses, n],
-    ['★', t('Altın Madalya'), data.totals.golds, n],
+  /** kısa ad: dikey telefonda üç sütunluk tek satırda uzun ad sığmaz (globals.css `.pf-tot-short`) */
+  const totals: [string, string, string, number, number][] = [
+    ['▣', t('Şehir'), t('Şehir'), done, n],
+    ['✦', t('Hatıra'), t('Hatıra'), data.totals.keeps, n * 3],
+    ['✉', t('Gizli Pul'), t('Pul'), data.totals.stamps, n],
+    ['◉', t('Nazar Boncuğu'), t('Nazar'), data.totals.charms, n],
+    ['♛', t('Boss'), t('Boss'), data.totals.bosses, n],
+    ['★', t('Altın Madalya'), t('Altın'), data.totals.golds, n],
   ]
   return (
     <dl className={`pf-totals ${className}`}>
-      {totals.map(([g, k, v, max]) => (
+      {totals.map(([g, k, sk, v, max]) => (
         <div key={k} className={`pf-tot ${v === max ? 'pf-tot-full' : ''}`}>
           <dt className="pf-tot-k" title={k}>
-            <span aria-hidden>{g}</span> {k}
+            <span aria-hidden>{g}</span> <span className="pf-tot-long">{k}</span>
+            <span className="pf-tot-short" aria-hidden>
+              {sk}
+            </span>
           </dt>
           <dd className="pf-tot-v">
             {v}
@@ -199,16 +203,17 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
             <Portrait id={data.hero} className="w-full" scarf={own ? null : { color: scarf.color, shade: scarf.shade }} accessory={data.kit} />
           </div>
           <div className="min-w-0 flex-1">
-            <Heading className="pf-name">{data.name}</Heading>
-            <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {/* ad ve unvan yan yana (yer yoksa unvan alta iner): kart kompakt, hiçbir şey iç içe durmaz */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <Heading className="pf-name">{data.name}</Heading>
               <span className="pf-title">★ {t(data.title)}</span>
-              {!own && (
-                <span className="inline-flex items-center gap-1 text-[12px] text-muted" title={lang === 'en' ? scarf.nameEn : scarf.name}>
-                  <span className="block h-3 w-3 rounded-full border border-ink" style={{ background: scarf.color }} aria-hidden />
-                  {lang === 'en' ? scarf.nameEn : scarf.name}
-                </span>
-              )}
-            </p>
+            </div>
+            {!own && (
+              <p className="mt-1 inline-flex items-center gap-1 text-[12px] text-muted" title={lang === 'en' ? scarf.nameEn : scarf.name}>
+                <span className="block h-3 w-3 rounded-full border border-ink" style={{ background: scarf.color }} aria-hidden />
+                {lang === 'en' ? scarf.nameEn : scarf.name}
+              </p>
+            )}
             <p className="mt-1 text-[13px] text-muted">{since ? t('{d} tarihinden beri yolda.', { d: since }) : t('Yolculuk sürüyor.')}</p>
             {podiumChips.length > 0 && (
               <p className="mt-1.5 flex flex-wrap gap-1.5" aria-label={t('Haftalık Turnuva kürsüleri')}>

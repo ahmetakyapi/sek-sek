@@ -9,7 +9,7 @@ import type { Hero } from '@/game/stories'
 import ProfileView from '@/components/ProfileView'
 import { BossFigure } from '@/components/Figures'
 import { ItemIcon, ThingIcon } from '@/components/HudBits'
-import { MedalBadge, Overlay, SectionTitle, displayName, medalFor, ic } from '@/components/ui'
+import { MedalBadge, Overlay, SectionTitle, displayName, fitName, medalFor, ic } from '@/components/ui'
 import type { Sound } from '@/game/audio'
 import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
@@ -67,9 +67,12 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
           <div className="min-w-0">
             <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-display text-3xl leading-none text-cream short:text-2xl">
               {t('Yol Defteri')}
-              <span className="border-2 border-gold/80 bg-gold/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-gold" title={t('Unvanın: yolculuğunun en parlak yanı')}>
-                ★ {t(travelerTitle(titleFacts(save, today)))}
-              </span>
+              {/* unvan rozeti profilde kimlik kartında yazar; başlıkta ikinci kez durmaz */}
+              {tab !== 'profil' && (
+                <span className="border-2 border-gold/80 bg-gold/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-gold" title={t('Unvanın: yolculuğunun en parlak yanı')}>
+                  ★ {t(travelerTitle(titleFacts(save, today)))}
+                </span>
+              )}
             </h2>
             <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Yolculukta topladığın her şey: şehirler, albüm, başarımlar ve tanıştığın insanlar.')}</p>
           </div>
@@ -233,7 +236,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className={`flex items-center gap-1.5 font-display text-[15px] leading-tight ${locked ? 'text-cream/60' : 'text-cream'}`}>
-                    <span className="truncate" title={displayName(l)}>{l.name}</span>
+                    <span className="truncate" title={displayName(l)}><span style={fitName(l.name)}>{l.name}</span></span>
                     {best && !best.stale && <MedalBadge medal={medalFor(l, best.timeMs)} />}
                   </p>
                   <p className={`mt-1 flex items-center gap-1.5 ${locked ? 'opacity-50' : ''}`} title={localize(l, lang).item}>

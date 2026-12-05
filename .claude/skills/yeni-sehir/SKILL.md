@@ -182,3 +182,7 @@ bot da çözücüyle aynı durumlarda karar vermeli.
     aynı cümleyi yakalar, şehre özgü soru yaz.
   - Göletin ortasındaki tek satırlık taşın altında 1 karoluk su koridoru kalır ("alçak koridorlar" testi): taşı göl dibine dek uzat.
   - Yükte doğrulamaya uzun süre ver (`timeout` ≥ 3600 sn); 900 sn verify-items/enemies'i yarıda kesti. Kart görselleri (`banners.cjs`) en sonda, tek seferde.
+- **Arka plan katmanı yüksek çözünürlükte kurulur (5 Aralık 2026, görsel revizyon).** `buildLayers(city, k)` oyunda 2 katta çalışır:
+  `rect` 1/k piksele oturur, `disc` gerçek yay olur. Yeni şehrin katmanında yamaç ve eğimi kesirli hesapla (`hills` gibi), daireyi
+  `disc` ile çiz; tam sayılı döngüyle piksel piksel dizilen basamak (çatı, dokulu yamaç) oyunda basamaklı kalır. Sokak süsü ve
+  tezgâh yine `rect`/`disc` ile yazılır, keskinleşme `prop()` ile kendiliğinden gelir (kural: `.claude/rules/cizim.md` "Keskin arka plan").

@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from 'next'
-import { Figtree, Grandstander } from 'next/font/google'
+import { Figtree, Rubik } from 'next/font/google'
 import PwaRegister from '@/components/PwaRegister'
 import Spotlight from '@/components/Spotlight'
 import Telemetry from '@/components/Telemetry'
 import './globals.css'
 
 /**
- * Yazı dili: başlıklar Grandstander (elle yazılmış gibi, sıcak; rakamları ve Türkçe harfleri net), gövde Figtree
+ * Yazı dili: başlıklar Rubik (yuvarlak köşeli, harfleri aynı tabanda ve boyda; Türkçe harfleri ve rakamları net), gövde Figtree
  * (okunaklı, eş genişlikli rakam desteği var). Piksel font (Pixelify Sans) küçük boyda yoruyordu, 2/5/8 karışıyordu;
- * oyunun çizimi de piksel değil, mürekkep hatlı vektör: yazı artık onunla aynı elden çıkmış gibi durur.
+ * oyunun çizimi de piksel değil, mürekkep hatlı vektör. Grandstander (5 Aralık 2026'ya dek) harfleri bilerek zıplatıyordu:
+ * kullanıcı "büyüklü küçüklü duruyor, tam okunmuyor" dedi; sakin ve okunaklı olan Rubik seçildi (Fredoka'da İ, Ş, Ğ yok).
  */
-const title = Grandstander({ subsets: ['latin', 'latin-ext'], variable: '--font-title', weight: ['600', '700', '800'] })
+const title = Rubik({ subsets: ['latin', 'latin-ext'], variable: '--font-title', weight: ['500', '600', '700', '800'] })
 const body = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-body', weight: ['400', '500', '600', '700'] })
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sek-sek.vercel.app'

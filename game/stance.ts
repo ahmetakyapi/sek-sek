@@ -84,6 +84,14 @@ export function idlePose(out: Pose, stance: string | undefined, idleT: number, t
   // göz kırpma: ~3,6 sn'de bir, ara sıra çift
   const bt = (t + 1.7) % 3.6
   out.blink = bt < 0.11 || (t % 11.3 < 0.3 && bt > 0.22 && bt < 0.33)
+  // canlı duruş: üst gövde ağır ağır salınır (ayaklar yerinde kalır), ara sıra bir esinti saçı ve atkıyı kaldırır,
+  // birkaç saniyede bir göz ucuyla ileriye ya da geriye kısa bir bakış atılır (hepsi saate bağlı, rastgelelik yok)
+  out.tilt += 0.014 * Math.sin(t * 0.7 + 0.4)
+  const gust = Math.pow(Math.max(0, Math.sin(t * 0.43 + 1.1)), 6)
+  out.hair += 0.32 * gust
+  out.lift += 0.1 * gust * Math.sin(t * 5.2)
+  const gt = (t + 2.3) % 5.2
+  if (gt < 1.2) out.gaze += 0.7 * smooth(Math.sin((Math.PI * gt) / 1.2)) * (Math.floor((t + 2.3) / 5.2) % 3 === 1 ? -1 : 1)
 
   const u0 = idleT - FIRST
   if (u0 < 0) return out

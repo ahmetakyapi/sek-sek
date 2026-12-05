@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   const scarf = SCARVES.find((s) => s.id === d?.scarf) ?? SCARVES[0]
   const portraitFile = scarf === SCARVES[0] ? `${ch.id}.png` : `${ch.id}-${scarf.id}.png`
   const [pixel, bold, semi, scene, paper, stamp, kh, kv, portrait] = await Promise.all([
-    file('assets/fonts/Grandstander-Bold.ttf'),
+    file('assets/fonts/Rubik-Bold.ttf'),
     file('assets/fonts/Figtree-Bold.ttf'),
     file('assets/fonts/Figtree-SemiBold.ttf'),
     file(`assets/cities/${level.id}.png`),

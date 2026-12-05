@@ -51,7 +51,7 @@ export function Toggle({ label, on, onChange, hint, tag }: { label: string; on: 
         <span className="flex w-full items-center justify-between gap-2">
           <span className="min-w-0 text-[14px] font-semibold leading-tight text-cream">
             {label}
-            {tag && <span className="ml-1.5 whitespace-nowrap text-[12px] font-bold text-accent-2">{tag}</span>}
+            {tag && <span className="block whitespace-nowrap text-[12px] font-bold text-accent-2">{tag}</span>}
           </span>
           <span className="px-switch shrink-0" data-on={on} />
         </span>

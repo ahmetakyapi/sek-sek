@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
-import { displayName } from '@/components/ui'
+import { displayName, fitName } from '@/components/ui'
 import { FIRST_BOOK, LEVELS } from '@/game/levels'
 import { useT } from '@/lib/i18n'
 import { recentCities } from '@/lib/recentCities'
@@ -158,7 +158,7 @@ export function CityPicker({
                     onClick={() => onChange(i)}
                     className={`flex w-full min-w-0 items-center gap-2 border-2 px-1.5 py-1 text-left transition-colors disabled:cursor-not-allowed ${open && fit ? '' : 'opacity-40'} ${sel ? 'border-[var(--tone)] bg-[var(--tone)]/15' : 'border-line bg-ink/40 enabled:hover:bg-panel-2'}`}
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#221f4a]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#221f4a] max-[440px]:hidden">
                       <ItemIcon city={l.city} taken={open} size={18} />
                     </span>
                     <span className="min-w-0 flex-1 leading-tight">
@@ -166,7 +166,9 @@ export function CityPicker({
                         <span className="text-[11px] font-bold tabular-nums tracking-[0.1em] text-muted">{String(l.plate).padStart(2, '0')}</span>
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: DIFF_COLOR[l.difficulty] }} title={t(l.difficulty)} aria-label={t(l.difficulty)} />
                       </span>
-                      <span className="block truncate text-[14px] font-semibold text-cream">{displayName(l)}</span>
+                      <span className="block truncate text-[14px] font-semibold text-cream" title={displayName(l)}>
+                        <span style={fitName(l.name)}>{l.name}</span>
+                      </span>
                     </span>
                     {!open ? (
                       <span className="shrink-0 text-[12px] text-muted" title={t('Önce bu şehri bitir')}>

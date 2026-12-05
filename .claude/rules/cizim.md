@@ -35,6 +35,17 @@ paths:
   damar), `karst` (Tunceli kalkeri). İnce taş örgüsü maliyeti katlar: taş alanı ~500 px²'nin altına inmesin (şist 3,3 → 2,15 ms).
   Ölçüm ~2,0 ms/hücre (yük altında). Föyde palet denemek: `terrain.cjs --pal=şehir:tile,tileLight,tileDark,tileTop`, kadraj `şehir@x:y`.
   Malzemeyle palet birlikte düşünülür: "koyu şist" sıcak bej paletle bej görünür; malzeme çizerine palet önerisi de sor.
+  **Üçüncü adım (5 Aralık 2026, görsel revizyon).** Taş örgüsü ve tabakalar şehre göre kaymış kafeste çizilir (`seedOf`): aynı
+  malzemeli iki şehrin aynı yerinde aynı taş durmaz; örtünün zarları da şehre göre kayar. İri biçimler (`forms`, 104x72 px
+  kafeste göz başına tek zar): uzun çatlak, yağmur akıntı izi, toprakta gömülü taş ve mercek tekrar hissini kırar; duvara
+  oturmuş iri blok SEYREK tutulur (sık olunca küçük tuğla örgüsünde üstüne yapıştırılmış panel gibi duruyor). Derinlik gölgesi
+  doyan eğridir (`dark`), sert eşik yok. Taş örgüsünde sıra hacmi gradyanla değil sıra başına dört düz bantla verilir; buz da
+  düz bantlıdır: zemine yeni gradyan eklenmez. Örtülü üst kenarın dış hattı örtünün kendi koyusundandır (ot koyu yeşil, kuru ot
+  koyu saman, kar mavi-gri). Üst kenar silueti (ot yastığı, çiçek, yonca, başak, kardan çıkan ot ucu) yürünen çizgiyi en çok
+  ~2 dünya pikseli aşar; dik, sivri, açık renkli şekil çizilmez (diken gibi okunur). Örtüden çıkan çizim (sarmaşık) kendi
+  karosundan yatayda en çok 12 px, aşağı 2, yukarı 1 karo taşar. Şehrin örtüsü tahta iskeleye de konar (karlıda kar, çimenlide
+  yosun). Yeni malzeme `granite` (Yozgat). Ölçüm yük altında eski sürümle arka arkaya yapılır (tek ölçüm ±0,1 ms oynar);
+  sürenin çoğu `masonry()` içinde, bütçe oradan açılır. 5 Aralık: ~1,9 ms/hücre.
 - **Su, bayrak, kapı (4 Aralık 2026, kullanıcı: görsellik artsın).** Ön tamponda piksel kalan üç oynanış öğesi ekran
   çözünürlüğüne geçti (`render.ts`, ön tampondan önce, ay canavarından sonra çizilir: nesne, ada, parçacık önde kalır).
   Su (`drawWaterHD`): sütun koşuları katman başına tek `Path2D`'de toplanır, katman başına tek dolgu (karo başına boyama yok);
@@ -44,10 +55,37 @@ paths:
   kaldı (`drawPoison`). Bayrak (`drawFlagsHD`): bez dalgası tepe/etek eğrisi, kıvrımın ışıklı/koyu yüzü iki yarı saydam katman,
   ay ve yıldız kıvrımla oynar. Kapı (`drawExitHD`): şehrin taşından basık kemer, kemer taşları, kilit taşı, sol söve ılık sağ
   serin, nabızlı sıcak iç ışık, hale üç halkada (tek daire sert kenar bırakır). Ölçüm: su ~0,1-0,2 ms/kare (kayıt süresi).
+- **Keskin arka plan (5 Aralık 2026, kullanıcı: görsel bir üst seviyeye geçsin, performans düşmesin).** Arka tampon dünya
+  çözünürlüğünde değil `bk` katında tutulur (`render.ts` fitBack: zengin kademede 2, zayıf kademede 1; kademe oyun içinde
+  düşerse tampon da küçülür) ve çizimler `setTransform(bk)` altında yine dünya pikseliyle konuşur. Ölçüm (yazılımla boyama):
+  3 kat p99'u ~3 ms, 2 kat ~1 ms artırıyor; bu yüzden 2. Parallax katmanları doğrudan o katta çizilir
+  (`buildLayers(city, k)`): `rect` tam piksel yerine 1/k piksele oturur (kesirli hesaplanan tepe, eğim, tel ince basamaklı
+  çıkar), `disc` gerçek yay olur; sonra `paintLayer(…, sc)` ile boyanır. Tam sayılı döngüyle yazılmış piksel ayrıntı (çatı
+  basamağı, dokulu yamaç) eskisi gibi basamaklı kalır ama keskindir: yeni katman yazarken eğimi kesirli hesapla, daireyi
+  `disc` ile çiz. Katman tampon pikseline oturtulup yumuşatmasız basılır (kesirli örnekleme yazılımla boyayan cihazda
+  pahalı). Gök tek yumuşak gradyan (Bayer bantları kalktı), bulut imgeleri 3 katta, `disc()` arka tampona da gerçek yay
+  çizer (`setHiCtx`). Sokak süsleri (`drawDecor`: fener, ağaç, tezgâh, anıt, tabela) `prop()` ile küçük tuvale çizilip
+  Scale2x/3x kenar kuralıyla (`atmosphere.ts` upscaleInto: çapraz basamak yuvarlanır, benzer renk eşit sayılır) büyütülür ve
+  imge olarak basılır: saate bağlı süs kendiliğinden anlaşılır (iki ayrı anda farklı çıkıyorsa) ve saniyede 12 kez yenilenir;
+  ölçü tuvaline (`PROP_W`x`PROP_H`) sığmayan süs doğrudan çizilir. Süs çiziminde yan etki (listeye ekleme, parçacık) olacaksa
+  `prop()`un dışında bırak (fener ışığı, dost hayvan). Küçük resim ve düzenleyici (`MapThumb`, `editorScene`) 1 katta kurar.
+  `paintLayer` içinde piksel dizini `k` adlı değişkendir: ölçek parametresine `k` deme (gölgelenir, bütün gövde kenar ışığı
+  rengine boyanır; bu turda oldu).
 - Birimler: karakterler 100 birim boyunda (ayak tabanı orta noktası 0,0); boss’lar dünya pikselinde
   (gövde kutusunun taban ortası 0,0; `setInkWidth` dış hattı ona göre inceltir); zemin dünya pikselinde, parça parça önbellekte.
+- **Boss hacmi ortak fırçadan gelir (5 Aralık 2026, görsel revizyon).** `bossDraw.ts` içindeki yerel `blob` gölgeyi iki
+  kademede (geniş serin-mor + dar koyu çekirdek) ve ışık yanında kenar ışığıyla verir: tek kırpma, üç düz bant (dördüncü
+  ılık bant pahalı ve az görünür, eklenmedi). Işık ekranda hep sol üstte: aynalanan çizimde yön `LIT` ile düzeltilir, elle
+  konan parıltı `gloss()` ile yazılır. Temas gölgesi `groundShadow`dur (boss çizimi kendi gölgesini çizmez; dalış gölgesi
+  oynanış işaretidir, küçülmez). Siyah `INK` boss'ta yalnız göz, kaş, ağız ve öfke damarında; yıldız, ter, buhar, Zzz kendi
+  renginin koyusundan hat alır. Kırpma (`clip`) pahalıdır: ayrıntı `hair` / `dab` / `gloss` ile kırpmasız yazılır
+  (~0,12 ms/çizim, yazılımla boyamada). İlk defterin boss çizimleri yenilerden kısa (40-60 satıra karşı 150-200): sonraki
+  görsel turda öncelik onlarda; 5 Aralık'ta 12'si elden geçti (Galata Martısı, Pişmaniye Yumağı, Dicle Karpuzu, Kırkpınar
+  Davulu, Malatya Kayısısı, Yazma Kalıbı, Dev Çekiç, Aspendos Maskesi, Göbeklitepe Dikilitaşı, Nemrut Lav Taşı, Ağrı Kartopu,
+  Körfez Ahtapotu); ikinci geçişte son 20 şehrin boss'ları ve kars, van, gaziantep, mersin, ordu, trabzon, ardahan, eskisehir.
+  Yüz oyundaki boyda okunsun: önden yüzde göz yarıçapı en az ~2,2, profil başta ~2,1 dünya pikseli.
 - Ruh hâli bütün boss’larda aynı okunur: öfkeli kaş (saldırı), titreme (işaret), sarmal göz + yıldız (yorgun), kapalı göz (uyku).
-- Çizim sırası (`render.ts`): arka tampon (gök, bulut, parallax, süs; yumuşak büyütülür) → HD zemin → ön tampon (su, nesne,
+- Çizim sırası (`render.ts`): arka tampon (gök, bulut, parallax, süs; `bk` katında, keskin) → HD zemin → ön tampon (su, nesne,
   canlı, parçacık; keskin büyütülür) → boss → karakterler → atmosfer (ışık, renk tonu, süzülenler, vinyet) →
   yazılar. Düşük çözünürlüklü katmanlar tam piksele, HD katmanlar kesirli kameraya çizilir.
 - Fizik sabit adımlıdır; çizim `capture()` / `blend()` ile adımlar arasında ara değerlenir. Yeni hareketli nesne
@@ -81,7 +119,35 @@ paths:
   Zıplarken, inerken (boy düşüş hızıyla sürekli) ve duvardan sekerken yumuşak toz (Fx puff/ring). Dash izi kopyalarının tuvalleri havuzda
   (`ghostPool`). Başsız tarayıcıda zengin kademenin ekran görüntüsü boş düşer; `preview.cjs` tuvali toDataURL ile basar. Halatta omuz IK'ı
   çizimdeki gerçek omuzdan (`climbPose`, eskiden 15 birim aşağıdaydı, kollar uzuyordu).
+  **Dash ve canlılık (5 Aralık 2026, görsel revizyon).** Dash pozu yöne göre hamledir: yatayda yakın kol çenenin altından
+  yöne uzanır, uzak kol ve arka bacak geride akar; yukarıda uzak kol başın ardından uzanır; çapraz aşağıda uçan tekme (yöne
+  uzanan yakın kol yüzü örtmez). Dört evre (`render.ts` heroAnim): hazırlık (`DASH_GATHER`, gövde toplanır ve yönün tersine
+  1,6 px çekilir, yalnız çizim) → gerilme (zarf dash'in ~%30'unda tepede) → iz → çıkışta sıfırın ötesine geçip oturan
+  toparlanma; "hareketi azalt" açıkken çekilme ve basılma yok, gerilme yarım. İz kopyasının rengi iz boyunca akar
+  (`Ghost.tone`: kuyruk atkının doygun rengi, gövdeye yakın ılık ve açık; kopya doğarken bir kez boyanır), hız çizgisi (Fx
+  `streak`) fırça damlasıdır. Uçarken gövdenin yöne yatması `HeroAnim.fly`'dan gelir (pozun `tilt`'ine yazma, giriş çıkışta
+  sıçrar); kulaç altı anahtar pozdur, gövde dalgalanması `tilt`/`head` ve `holdPose`'ta. Bekleme canlıdır (`stance.ts`
+  idlePose): nefeste gövde %1,2 esner, üst gövde salınır (ayak kaymasın diye `lean` değil `tilt`), esinti, göz ucuyla bakış.
+  Uzuv ucunun yuvarlak başı komşu parçadan taşmasın (paça bileğin 2,4 birim üstünde biter, yoksa botun altında top görünür).
+  **Yüzme, koşu, kayma (ikinci geçiş).** Yüzme serbest stildir (`swimStrokeInto`): kollar sırayla döner, el yolu omuz
+  çevresinde elips, kol iki kemikli ters kinematikle oturur ve dirsek hep aynı yanda kalır; bacak çırpışı süreklidir, omuzlar
+  uzanan kola döner (`twist`). Kulaç ile suda durma (`swimTreadInto`) arasında ağırlıkla geçilir (`holdPose` `st.k`), sudan
+  çıkışı `HeroAnim.swimRot` taşır: suda poz ya da gövde tek karede değişmez. Koşuda adım başına %2,8 basılma/uzama
+  (`RUN_SQUASH`; fazlası lastik gibi durur), tuş bırakılınca kısa kayma (`POSES.skid`). Yukarı dash'te uzak kol başın ardından
+  dümdüz yukarı uzanır; kol uzaması 1,36'yı geçerse yumruk karakter tuvalinin (`paintHero`) dışına taşar. `copyPose` `reach`
+  dizisini paylaşır: tampona yazan poz işlevi diziyi yerinde değiştirmez, yenisini atar.
+  Geçişe bakmak için oyun içinden film şeridi çek (rAF'ta oyuncunun çevresini kırpıp yan yana basan betik); föy tek pozu gösterir.
 - Düşman kırmızı haleyle çizilir (iki geçiş: önce kalın kırmızı hat), dost hayvanda hale yoktur; ikisi karışmasın.
+  **Canlılık (5 Aralık 2026, görsel revizyon).** Düşman ve dost hayvan saate bağlı yaşar: devriyede nefes ve adım yaylanması
+  (ölçek tabandan, ayak yerde), göz kırpma (`blinkAt`), ara sıra seğirme (`twitchAt`: kulak, burun, kıskaç), ağır salınım
+  (`sway`: kuyruk, sakal, anten). Saat canlının kendi `phase`idir; aynı türden iki düşman eşzamanlı kıpırdamaz. İşaret
+  gerilimdir (`Anim.tense`, sayaç bittikçe 1'e çıkar): sıçrayan çöker, koç geriye yaslanıp başını eğer; hamlede gövde uzar,
+  ardında hız çizgisi; sersemde çöküp sallanır. Çarpışma kutusu değişmez, ölçek kutunun taban ortasından verilir. Işık ekranın
+  sol üstündendir, çizim aynalansa da (`lx` gölge bandını çevirir); ikinci açık kademe `lit()` ile tek yolda. Küçük parçaya
+  (kulak, pati) gölge bandı verme: kırpma pahalıdır, 3x'te görünmez. Toplananların halesi üç halkadır (`glow`), ardında ağır
+  dönen ışık yıldızı (`burst`); pırıltı saate bağlıdır, ekran konumuna değil. `ring()` rengin kendi koyusundan hat çeker
+  (siyah yalnız dash halkasında). Yol sayısı: düşman ~48, dost ~45, hatıra ~32, nesne ~18; ayrıntı eklerken eski ve yeni
+  dosyayı aynı sayfada yan yana ölç.
 
 - Portreler vesikalık kadrajındadır: yakın yüz çekimi, baş tam, omuzların yalnız üstü, sade fon; oyundaki karakterle aynı kişi,
   aynı çizgi (vektör, mürekkep hat). Büst ya da tam boy portre çizilmez.

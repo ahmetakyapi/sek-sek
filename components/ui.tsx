@@ -39,6 +39,12 @@ export function ic(s: string): React.ReactNode {
 
 export const displayName = (l: LevelDef) => (l.nickname ? `${l.name} (${l.nickname})` : l.name)
 
+/**
+ * Dar hücrede uzun şehir adı (Kahramanmaraş, Afyonkarahisar) üç noktayla kesilmez, yazısı biraz küçülür (5 Aralık 2026,
+ * kullanıcı: "hiçbir şey 3 noktayla bölünmesin"). Döner: ad uzunsa yazı boyunu oranlayan stil.
+ */
+export const fitName = (name: string): React.CSSProperties | undefined => (name.length > 9 ? { fontSize: `${Math.max(0.75, 9.5 / name.length).toFixed(2)}em` } : undefined)
+
 export { medalFor, type Medal } from '@/components/medal'
 import type { Medal } from '@/components/medal'
 
@@ -101,8 +107,9 @@ export function SectionTitle({ title, note, tone = 'var(--color-gold)', classNam
   return (
     <h3 className={`flex items-baseline gap-2 ${className}`}>
       <span className="h-2.5 w-2.5 shrink-0 translate-y-[-1px] rotate-45" style={{ background: tone }} aria-hidden />
-      <span className="font-display text-[17px] text-cream">{title}</span>
-      {note && <span className="truncate text-[13px] text-muted">{note}</span>}
+      {/* başlık tek satırda kalır, yer daralınca kısalan nottur (başlık iki satıra bölünmez) */}
+      <span className="shrink-0 whitespace-nowrap font-display text-[17px] text-cream">{title}</span>
+      {note && <span className="min-w-0 truncate text-[13px] text-muted">{note}</span>}
     </h3>
   )
 }

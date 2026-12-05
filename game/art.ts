@@ -14,8 +14,18 @@ export function rng(seed: number) {
   }
 }
 
+/** Katman kurulurken çözünürlük katı (`buildLayers(city, k)`): tam piksel yerine 1/k piksele oturur, daire gerçek yay olur */
+let LK = 1
+
 export function rect(c: Ctx, x: number, y: number, w: number, h: number, color: string) {
   c.fillStyle = color
+  if (LK > 1) {
+    // kesirli hesaplanan şekiller (tepe, eğim, tel) k kat ince basamakla çizilir; tam sayılı piksel çizim aynı kalır
+    const x0 = Math.round(x * LK) / LK
+    const y0 = Math.round(y * LK) / LK
+    c.fillRect(x0, y0, Math.max(1 / LK, Math.round((x + w) * LK) / LK - x0), Math.max(1 / LK, Math.round((y + h) * LK) / LK - y0))
+    return
+  }
   c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
 }
 
@@ -34,8 +44,20 @@ function wire(c: Ctx, x0: number, x1: number, yAt: (x: number) => number, color:
   }
 }
 
+let hiCtx: Ctx | null = null
+/** Yüksek çözünürlüklü arka tampon: bu bağlama çizilen daireler piksel basamaklı değil, gerçek yay olur */
+export function setHiCtx(c: Ctx | null) {
+  hiCtx = c
+}
+
 export function disc(c: Ctx, cx: number, cy: number, r: number, color: string, top = false) {
   c.fillStyle = color
+  if (c === hiCtx || LK > 1) {
+    c.beginPath()
+    c.arc(Math.round(cx) + 0.5, Math.round(cy) + 0.5, r + 0.5, top ? Math.PI : 0, Math.PI * 2)
+    c.fill()
+    return
+  }
   for (let y = -r; y <= (top ? 0 : r); y++) {
     const hw = Math.round(Math.sqrt(Math.max(0, r * r - y * y)))
     c.fillRect(Math.round(cx - hw), Math.round(cy + y), hw * 2 + 1, 1)
@@ -1306,9 +1328,9 @@ export const CITY: Record<CityKey, CityStyle> = {
     mid: '#4e7e52',
     near: '#2e5236',
     tileTop: '#76a84a',
-    tile: '#8a8264',
-    tileDark: '#3e3e30',
-    tileLight: '#b8b08e',
+    tile: '#9c8c66',
+    tileDark: '#453f2c',
+    tileLight: '#ccbc90',
     plank: '#7a5434',
     accent: '#d8582e',
     water: ['#3a8aa0', '#1e5e78', '#d4eef0'],
@@ -1558,9 +1580,9 @@ export const CITY: Record<CityKey, CityStyle> = {
     mid: '#4e8a4e',
     near: '#2c5232',
     tileTop: '#6aac44',
-    tile: '#8e8a70',
-    tileDark: '#3a3c30',
-    tileLight: '#bcb696',
+    tile: '#7c8474',
+    tileDark: '#30382e',
+    tileLight: '#aab49e',
     plank: '#76523a',
     accent: '#e0b03a',
     water: ['#2e7e98', '#1a5470', '#d0ecf0'],
@@ -1731,9 +1753,10 @@ export interface Layers {
 
 function layer(draw: (c: Ctx) => void): HTMLCanvasElement {
   const cv = document.createElement('canvas')
-  cv.width = LAYER_W
-  cv.height = LAYER_H
+  cv.width = LAYER_W * LK
+  cv.height = LAYER_H * LK
   const c = cv.getContext('2d')!
+  c.scale(LK, LK)
   draw(c)
   return cv
 }
@@ -1782,7 +1805,17 @@ function palm(c: Ctx, x: number, base: number, color: string) {
     for (let k = 0; k < 14; k++) rect(c, tx + dx * k, ty + dy * k + (k * k) / 28, 2, 2, color)
 }
 
-export function buildLayers(city: CityKey): Layers {
+/** Şehrin üç parallax katmanı; `k` çözünürlük katı (oyun arka tamponunun katı; küçük resim ve düzenleyici 1 kullanır) */
+export function buildLayers(city: CityKey, k = 1): Layers {
+  LK = k
+  try {
+    return buildLayersAt(city)
+  } finally {
+    LK = 1
+  }
+}
+
+function buildLayersAt(city: CityKey): Layers {
   const s = CITY[city]
   const B = LAYER_H
   switch (city) {

@@ -55,7 +55,7 @@ import { RankTag } from '@/components/RankTag'
 import { invalidateRanks } from '@/lib/listRanks'
 import { LevelComplete, type RunResult as Result } from '@/components/LevelComplete'
 import { CITY_FILTERS, CityStats, FilterHint, cityMatches, type CityFilter } from '@/components/CityList'
-import { MedalBadge, SectionTitle, Overlay, displayName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
+import { MedalBadge, SectionTitle, Overlay, displayName, fitName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
 import { Sound } from '@/game/audio'
 import { CHARACTERS, type CharacterId } from '@/game/characters'
 import { InputManager, normalizeDuo, normalizeKeys } from '@/game/input'
@@ -2799,7 +2799,8 @@ export default function Game() {
       <Toggle label={t('Devam Ederken Geri Sayım')} hint={t('Moladan dönünce 3-2-1 sayılır.')} on={save.countdown !== false} onChange={() => patch({ countdown: save.countdown === false })} />
       <Toggle label={t('Ara Süreler')} hint={t('Her bayrakta rekoruna göre farkın.')} on={save.splits !== false} onChange={() => patch({ splits: save.splits === false })} />
       <Toggle label={t('Ekran Sarsıntısı')} hint={t('Vuruşta ve boss inişinde ekran hafifçe sarsılır (varsayılan kapalı).')} on={save.shake ?? false} onChange={() => patch({ shake: !(save.shake ?? false) })} />
-      <div>
+      {/* kart görünümünde anahtar h-full: hız seçimi aynı hücrede altına sığsın diye sütun ve kendi yüksekliği (yoksa alttaki bölüme taşıyordu) */}
+      <div className="flex flex-col [&>button]:h-auto [&>button]:flex-1">
         <Toggle label={t('Rahat Mod')} tag={save.relaxed ? t('Skor Yazılmaz') : undefined} hint={t('Oyun yavaş akar; skor yazılmaz.')} on={save.relaxed} onChange={() => patch({ relaxed: !save.relaxed })} />
         {save.relaxed && <Choice label={t('Oyun Hızı')} value={save.relaxedSpeed ?? 0.8} options={[0.6, 0.7, 0.8, 0.9].map((v) => ({ v, label: `%${Math.round(v * 100)}` }))} onChange={(v) => patch({ relaxedSpeed: v })} />}
       </div>
@@ -3189,7 +3190,7 @@ export default function Game() {
           <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col p-5 sm:p-6 short:py-3">
             <p className="text-[14px] font-semibold text-accent-2">{t('Deftere Yeni Sayfalar')}</p>
             <h2 id="harita-notu" className="mt-1 font-display text-3xl text-cream short:text-2xl">{t('Yolda Neler Değişti')}</h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-cream/85">{t('İlerlemen yerinde: açtığın şehirler, hatıraların, pulların ve nazar boncukların duruyor. Bir şehre dokun, hemen oyna.')}</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-cream/85 max-sm:text-[13px] max-sm:leading-snug">{t('İlerlemen yerinde: açtığın şehirler, hatıraların, pulların ve nazar boncukların duruyor. Bir şehre dokun, hemen oyna.')}</p>
             <div className="overlay-scroll -mx-1 mt-3 min-h-0 flex-1 overflow-y-auto px-1">
               {(
                 [
@@ -3209,7 +3210,7 @@ export default function Game() {
                           <button
                             key={id}
                             disabled={locked}
-                            className={`group relative flex items-center gap-2 border-2 bg-ink/50 px-2.5 py-2 text-left disabled:opacity-50 ${tone} hover:bg-panel-2`}
+                            className={`group relative flex items-center gap-2 border-2 bg-ink/50 px-2.5 py-2 text-left disabled:opacity-50 max-sm:gap-1.5 max-sm:px-1.5 ${tone} hover:bg-panel-2`}
                             onClick={() => {
                               ui()
                               persist(ackMapNews)
@@ -3217,7 +3218,9 @@ export default function Game() {
                             }}
                           >
                             <span className="text-[13px] font-bold tabular-nums opacity-80">{String(LEVELS[i].plate).padStart(2, '0')}</span>
-                            <span className="min-w-0 flex-1 font-display text-[16px] leading-tight text-cream">{displayName(LEVELS[i])}</span>
+                            <span className="min-w-0 flex-1 truncate font-display text-[16px] leading-tight text-cream max-sm:text-[15px]" title={displayName(LEVELS[i])}>
+                              <span style={fitName(LEVELS[i].name)}>{LEVELS[i].name}</span>
+                            </span>
                             <span className="text-[13px]">{locked ? '🔒' : '▶'}</span>
                           </button>
                         )
@@ -3327,7 +3330,7 @@ export default function Game() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="font-display text-2xl text-cream sm:text-4xl short:text-2xl">{t("Karakterini Seç")}</h2>
-                <p className="mt-1.5 text-[14px] text-muted short:hidden">{t('Yolculukta kimin kılığında koşacağını seç; sonra da değiştirebilirsin.')}</p>
+                <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Yolculukta kimin kılığında koşacağını seç; sonra da değiştirebilirsin.')}</p>
               </div>
               {save.character && (
                 <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
@@ -3936,7 +3939,7 @@ export default function Game() {
                   </button>
                   {plainRun && (
                     <button className="pixel-btn min-h-[44px] min-w-0 flex-1 justify-center gap-2 px-2 py-2 text-[13px]" aria-pressed={save.ghost} onClick={toggleGhost} aria-keyshortcuts="G">
-                      <span className="truncate">{save.ghost ? t('◌ Hayalet: Açık') : t('◌ Hayalet: Kapalı')}</span>
+                      <span className="leading-tight">{save.ghost ? t('◌ Hayalet: Açık') : t('◌ Hayalet: Kapalı')}</span>
                       <span className="key-cap" aria-hidden>G</span>
                     </button>
                   )}
@@ -4611,20 +4614,21 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
   const pace = penaltyFor || label ? null : shown <= level.medals[0] * 1000 ? '#ffcc66' : shown <= level.medals[1] * 1000 ? '#d7dde6' : shown <= level.medals[2] * 1000 ? '#d08a52' : null
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 px-3"
+      className="hud-root pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 px-3"
       style={{ paddingTop: 'var(--safe-top)', paddingLeft: 'max(12px, env(safe-area-inset-left))', paddingRight: 'max(12px, env(safe-area-inset-right))' }}
     >
-      {/* iki kart aynı boyda (telefonda 44 px, geniş ekranda 52 px), koyu ve neredeyse opak: oyunun üstünde net okunur */}
+      {/* iki kart aynı boyda. Telefonda (dar ya da alçak ekran) sade: ince, yarı saydam şerit, yalnız plaka + hatıra + düşüş +
+          süre (`.hud-root` kuralları globals.css); geniş ekranda 52 px, büyük ekranda orantılı büyür */}
       <div className="hud-card flex h-11 min-w-0 items-center gap-2.5 px-1.5 max-[399px]:shrink-0 min-[400px]:pr-3 sm:h-[52px] sm:pl-[5px]">
-        <span className="hidden min-[400px]:block">
+        <span className="hud-extra hidden min-[400px]:block">
           <PortraitFace id={hero} scarf={scarf} accessory={kit} still />
         </span>
         <span className="plate shrink-0 text-[15px] sm:text-[17px]">
           <span>{String(level.plate).padStart(2, "0")}</span>
         </span>
-        <div className="min-w-0 leading-tight max-[399px]:hidden">
+        <div className="hud-name min-w-0 leading-tight">
           <p className="truncate font-display text-[15px] leading-none text-cream sm:text-[18px]">{level.name}</p>
-          <p className={`mt-1 truncate text-[11px] font-bold leading-none tracking-[0.08em] sm:text-[12px] ${label ? 'text-accent-2' : 'text-cream/70'}`}>{(label ?? level.nickname ?? t(level.difficulty)).toLocaleUpperCase(lng)}</p>
+          <p className={`hud-extra mt-1 truncate text-[11px] font-bold leading-none tracking-[0.08em] sm:text-[12px] ${label ? 'text-accent-2' : 'text-cream/70'}`}>{(label ?? level.nickname ?? t(level.difficulty)).toLocaleUpperCase(lng)}</p>
         </div>
       </div>
       <div className="pointer-events-auto flex shrink-0 items-center gap-2">
@@ -4641,13 +4645,13 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
           </span>
           <span aria-label={t("Düşüş")} className="whitespace-nowrap text-cream/90"><span aria-hidden className="text-cream/60">✕</span> {hud.deaths}</span>
           {/* süre başlık fontunda (net rakamlar); yanındaki nokta şu an hangi madalya süresinin içinde olduğunu gösterir */}
-          <span aria-label={t("Süre")} className="hidden items-center justify-end gap-1.5 font-display text-[19px] leading-none min-[380px]:flex sm:min-w-[3.6em] sm:border-l sm:border-white/15 sm:pl-3 sm:text-[22px]">
+          <span aria-label={t("Süre")} className="hud-time hidden items-center justify-end gap-1.5 font-display text-[19px] leading-none min-[380px]:flex sm:min-w-[3.6em] sm:border-l sm:border-white/15 sm:pl-3 sm:text-[22px]">
             {pace && <span className="h-2.5 w-2.5 shrink-0 rounded-full shadow-[0_0_0_1.5px_rgba(14,13,34,0.9)]" style={{ background: pace }} title={t('Madalya Temposu')} />}
             {countdown !== undefined ? <span className={countdown < 10_000 ? 'text-coral' : 'text-gold'} title={t('Kum Saati')}>⧗ {formatTime(countdown).slice(0, -2)}</span> : formatTime(shown).slice(0, -2)}
           </span>
           {penalty > 0 && <span className="hidden font-display text-[14px] leading-none text-accent-2 min-[380px]:inline">+{Math.round(penalty / 1000)}</span>}
         </div>
-        <button className="pixel-btn h-11 w-11 justify-center p-0 sm:h-[52px] sm:w-[52px]" aria-label="Mola" onClick={onPause}>
+        <button className="hud-pause pixel-btn h-11 w-11 justify-center p-0 sm:h-[52px] sm:w-[52px]" aria-label="Mola" onClick={onPause}>
           ❚❚
         </button>
       </div>

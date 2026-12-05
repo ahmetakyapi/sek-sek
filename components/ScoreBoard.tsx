@@ -374,7 +374,7 @@ export function Board({
         <div className="sb-me sticky top-0 z-[5] mb-1.5 flex min-h-[46px] flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 short:min-h-[38px]" role="status">
           {mine ? (
             <>
-              <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">{t('Senin Sıran')}</span>
+              <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted max-[440px]:tracking-normal">{t('Senin Sıran')}</span>
               <span className="font-display text-[20px] leading-none tabular-nums text-cream">
                 #{mine.rank}
                 <span className="ml-1 text-[12px] text-muted">/ {mine.total}</span>
@@ -385,8 +385,10 @@ export function Board({
                   {delta > 0 ? '▲' : '▼'} {Math.abs(delta)}
                 </span>
               )}
-              <button className="sb-jump ml-auto" onClick={jumpToMe}>
-                {ic(t('↓ Kendine Git'))}
+              {/* dar telefonda yalnız ok: sıra, fark ve düğme tek satırda kalır (yazı ekran okuyucuya) */}
+              <button className="sb-jump ml-auto" onClick={jumpToMe} aria-label={t('Kendine Git')}>
+                <span aria-hidden className="ico">↓</span>
+                <span className="max-[440px]:sr-only">{t('Kendine Git')}</span>
               </button>
             </>
           ) : (
@@ -471,13 +473,14 @@ export function Board({
                     <Avatar name={r.name} hero={r.hero} />
                   </span>
                 )}
-                <span className="min-w-0">
-                  <span className="flex min-w-0 items-center gap-1.5">
+                {/* ad ve rozetler yan yana; sığmazsa rozetler alt satıra iner (satırlar kısa, okunaklı) */}
+                <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="flex min-w-0 max-w-full items-center gap-1.5">
                     {nameEl(r, `min-w-0 truncate text-left font-semibold leading-tight text-cream ${compact ? '' : 'text-[16px]'}`)}
                     {r.me && <span className="shrink-0 rounded-sm border border-gold/70 bg-gold/10 px-1.5 text-[12px] font-bold leading-snug text-gold">{t('Sen')}</span>}
                     {onFriend && !r.me && (
                       <button
-                        className={`sb-star -my-2 flex h-11 w-9 shrink-0 items-center justify-center text-[17px] leading-none ${friends?.includes(r.name) ? 'text-gold' : 'text-muted hover:text-cream'}`}
+                        className={`sb-star -my-2 flex h-11 w-9 shrink-0 max-[440px]:w-7 items-center justify-center text-[17px] leading-none ${friends?.includes(r.name) ? 'text-gold' : 'text-muted hover:text-cream'}`}
                         aria-label={friends?.includes(r.name) ? t('{name} Arkadaşlarından Çıkar', { name: r.name }) : t('{name} Arkadaş Ekle', { name: r.name })}
                         aria-pressed={friends?.includes(r.name)}
                         onClick={() => onFriend(r.name)}
@@ -486,7 +489,8 @@ export function Board({
                       </button>
                     )}
                   </span>
-                  <span className={`mt-1 flex flex-wrap gap-1 ${compact ? 'max-h-[22px] overflow-hidden' : ''}`}>
+                  {/* dar telefonda çipler tek satır: düşüş ve hatıra görünür, koşu sayısı ve lidere fark satır açılınca (ayrıntıda) */}
+                  <span className={`flex flex-wrap gap-1 ${compact ? 'max-h-[22px] overflow-hidden' : 'max-[440px]:max-h-[22px] max-[440px]:overflow-hidden'}`}>
                     {sub.split(' · ').map((part) => (
                       <span key={part} className="sb-chip">
                         {part}
@@ -496,12 +500,12 @@ export function Board({
                   </span>
                 </span>
                 {/* sağ blok sabit sütunlu: rozet, değer, Yarış düğmesi ve ayrıntı oku her satırda aynı hizada */}
-                <span className={`grid items-center gap-x-2 ${race ? 'grid-cols-[1.25rem_minmax(4.5rem,auto)_2.75rem] sm:grid-cols-[1.25rem_minmax(5.5rem,auto)_4.75rem]' : 'grid-cols-[1.25rem_minmax(4.5rem,auto)] sm:grid-cols-[1.25rem_minmax(5.5rem,auto)]'} ${compact ? '' : race ? 'sm:pr-5' : 'pr-4 sm:pr-5'}`}>
+                <span className={`grid items-center gap-x-2 ${race ? 'grid-cols-[1rem_minmax(3.75rem,auto)_2.25rem] sm:grid-cols-[1.25rem_minmax(5.5rem,auto)_4.75rem]' : 'grid-cols-[1rem_minmax(3.75rem,auto)] sm:grid-cols-[1.25rem_minmax(5.5rem,auto)]'} ${compact ? '' : race ? 'sm:pr-5' : 'pr-4 sm:pr-5'}`}>
                   <span className="flex justify-center">{medal && <MedalBadge medal={medal} />}</span>
                   <span className="flex flex-col items-end gap-1.5">
-                    <span className={`whitespace-nowrap text-right font-display leading-none text-cream ${compact ? 'text-[19px]' : 'text-[22px]'}`}>{big}</span>
+                    <span className={`whitespace-nowrap text-right font-display leading-none text-cream ${compact ? 'text-[19px]' : 'text-[19px] sm:text-[22px]'}`}>{big}</span>
                     {fill !== null && (
-                      <span className="lb-bar block h-1.5 w-full min-w-[4.5rem] overflow-hidden rounded-full bg-ink/70" aria-hidden>
+                      <span className="lb-bar block h-1.5 w-full min-w-[3.75rem] overflow-hidden rounded-full bg-ink/70 sm:min-w-[4.5rem]" aria-hidden>
                         <span className="lb-bar-fill block h-full rounded-full" style={{ width: `${Math.round(Math.min(1, fill) * 100)}%`, background: podium ?? 'var(--color-accent)', animationDelay: `${Math.min(i, 10) * 45 + 180}ms` }} />
                       </span>
                     )}
@@ -776,7 +780,7 @@ export default function ScoreBoard({
 
   return (
     <div className="mt-3 flex min-h-0 flex-1 flex-col short:mt-1.5">
-      <div ref={tabBar} className="seg seg-tabs sb-tabs shrink-0" role="tablist" aria-label={t('Skor Tablosu')} onKeyDown={tabKeys}>
+      <div ref={tabBar} className="seg seg-tabs sb-tabs sb-wrap sb-wrap-4 shrink-0" role="tablist" aria-label={t('Skor Tablosu')} onKeyDown={tabKeys}>
         {tabs.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>
             {k === 'arkadaslar' ? `☆ ${label}` : label}
@@ -891,13 +895,13 @@ export default function ScoreBoard({
         </div>
       ) : tab === 'gunluk' ? (
         <div className="mt-2.5 flex items-center gap-3 border-2 border-gold/70 bg-gold/5 px-3 py-2 short:mt-1.5 short:py-1">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#221f4a] shadow-[0_0_0_2px_#d9a441]">
+          <span className="flex h-11 w-11 max-[430px]:hidden shrink-0 items-center justify-center rounded-full bg-[#221f4a] shadow-[0_0_0_2px_#d9a441]">
             <ItemIcon city={sort === 'm' ? miniLv.city : sort === 'b' ? bossLv.city : dailyLevel.city} taken size={30} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-gold">{sort === 'm' ? t('Günün Mücadelesi') : sort === 'b' ? t('Günün Boss’u') : t(dRule.name)}</p>
             <p className="truncate font-display text-lg leading-tight text-cream">{sort === 'm' ? `${t(miniC.name)} · ${miniLv.name}` : sort === 'b' ? `${lng === 'en' ? bossDef.nameEn : bossDef.name} · ${bossLv.name}` : displayName(dailyLevel)}</p>
-            <p className="text-[13px] leading-snug text-muted short:hidden">{sort === 'm' ? t('Kısa ve sert kesit: en hızlı varan önde.') : sort === 'b' ? t('Boss’un üç işaretini oku, yorulunca üstüne bas.') : `${t(dRule.text)}${extraMissing(daily.rule, day) ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, day) })}` : ''}`}</p>
+            <p className="text-[13px] leading-snug text-muted max-sm:line-clamp-2 short:hidden">{sort === 'm' ? t('Kısa ve sert kesit: en hızlı varan önde.') : sort === 'b' ? t('Boss’un üç işaretini oku, yorulunca üstüne bas.') : `${t(dRule.text)}${extraMissing(daily.rule, day) ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, day) })}` : ''}`}</p>
           </div>
           <div className="flex shrink-0 flex-col gap-1.5">
             {day === today && (sort === 'm' ? onMini : sort === 'b' ? onBoss : onDaily) ? (
@@ -940,11 +944,12 @@ export default function ScoreBoard({
               note={tab === 'city' ? lv.subtitle : undefined}
             />
           )}
-          <p className={`text-[13px] leading-snug text-muted ${tab === 'gunluk' || eventTab || kumTab ? '' : 'mt-0.5 pl-[18px]'}`}>{note}</p>
+          {/* telefonda: üstte kural kartı olan sekmede (Günlük, Etkinlik, Kum Saati) kart zaten anlatır, açıklama gizli; öbürlerinde en çok iki satır */}
+          <p className={`text-[13px] leading-snug text-muted ${tab === 'gunluk' || eventTab || kumTab ? 'max-sm:hidden' : 'mt-0.5 pl-[18px] max-sm:line-clamp-2'}`}>{note}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
           {sorts.length > 0 && (
-            <div ref={sortBar} className={`seg ${tab === 'gunluk' ? 'no-scrollbar max-w-full overflow-x-auto max-sm:w-full short:max-w-[300px]' : ''}`} role="group" aria-label={t('Sırala')}>
+            <div ref={sortBar} className={`seg ${tab === 'gunluk' ? 'sb-wrap sb-wrap-3 no-scrollbar max-w-full overflow-x-auto max-sm:w-full short:max-w-[300px]' : ''}`} role="group" aria-label={t('Sırala')}>
               {sorts.map(([k, label]) => (
                 <button key={k || 'default'} data-on={sort === k ? 1 : 0} aria-pressed={sort === k} onClick={() => setSort(k)}>
                   {label}

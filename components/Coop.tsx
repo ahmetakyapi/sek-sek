@@ -181,7 +181,8 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
           ))}
         </div>
         <div className="overlay-scroll -mx-1 mt-4 min-h-0 flex-1 overflow-y-auto px-1 short:mt-2 wide:flex wide:flex-col">
-          <div className="grid gap-4 short:gap-3 wide:min-h-0 wide:flex-1 wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wide:gap-5">
+          {/* ızgara içeriğinden kısa olamaz (min-h-fit): eskiden daralıp sol sütunu (Arena, zorluk) Kurallar'ın üstüne taşırıyordu; sığmazsa kap kayar */}
+          <div className="grid gap-4 short:gap-3 wide:min-h-fit wide:flex-1 wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wide:gap-5">
             {/* sol: yolcular ve seçilenin önizlemesi (boss'ta yuvalar ve zorluk) */}
             <div className="flex min-h-0 flex-col">
               {/* alçak ekranda (yatay telefon) oyuncu kartları gizlenir: co-op klavye ister, yer seçime kalsın */}
@@ -323,7 +324,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
               </div>
               <CardToggles.Provider value>
                 <Toggle label={t('Kurtarma')} on={plan.rescue !== false} onChange={() => set({ rescue: plan.rescue === false })} hint={t('Düşen eş {s} sn balonda bekler: yanına gidip kaldırın, bayrağa dönmeyin.', { s: RESCUE_TIME })} />
-                <Toggle label={t('Kısa İp')} on={plan.shortRope} onChange={() => set({ shortRope: !plan.shortRope })} hint={t('Yarım ekrandan fazla uzaklaşamazsınız; geride kalan öne ışınlanır.')} />
+                <Toggle label={t('Kısa İp')} on={plan.shortRope} onChange={() => set({ shortRope: !plan.shortRope })} hint={t('Yarım ekrandan uzağa gidilmez; geride kalan öne ışınlanır.')} />
                 <Toggle label={t('Zamana Karşı')} on={plan.clock} onChange={() => set({ clock: !plan.clock })} hint={limit ? t('{s} saniye içinde bitirin, yoksa yolculuk biter.', { s: limit }) : t('Süre sınırı yok.')} />
               </CardToggles.Provider>
             </div>

@@ -705,6 +705,181 @@ button.mode-card:focus-visible {
   animation: rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* Telefonda HUD sade (5 Aralık 2026, kullanıcı: hep görünen şey çok yer kaplamasın): dar (dikey) ya da alçak (yatay telefon)
+   ekranda 32 px'lik ince, yarı saydam şerit; portre ve zorluk gizli, plaka + şehir adı kalır.
+   Kurallar katman dışında: `@layer components` içinde Tailwind yardımcıları (h-11, sm:h-[52px]) bunları ezer.
+   Mola düğmesi 32 px görünür ama dokunma alanı 44 px (::after). */
+@media (max-width: 639px), (max-height: 500px) {
+  .hud-root {
+    gap: 6px;
+  }
+  .hud-root .hud-extra {
+    display: none;
+  }
+  .hud-root .hud-card {
+    height: 32px;
+    padding: 0 8px;
+    gap: 6px;
+    font-size: 12px;
+    border-radius: 9px;
+    background: rgba(18, 16, 42, 0.62);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .hud-root .hud-card .plate {
+    font-size: 12px;
+  }
+  /* şehrin adı plakanın yanında tek satır kalır (kullanıcı, 5 Aralık); zorluk ya da etiket gizli */
+  .hud-root .hud-name p {
+    font-size: 13px;
+    max-width: 34vw;
+  }
+  .hud-root .hud-time {
+    font-size: 15px;
+    min-width: 0;
+    border-left: 0;
+    padding-left: 0;
+  }
+  .hud-root [data-hud-items] {
+    zoom: 0.72;
+  }
+  .hud-root .hud-pause {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+    border-radius: 9px;
+    background: rgba(18, 16, 42, 0.62);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+    opacity: 0.9;
+  }
+  .hud-root .hud-pause::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
+/* Büyük ekranda HUD orantılı büyür (1080p ve üstünde 52 px'lik kart köşede kayboluyordu) */
+@media (min-width: 1700px) and (min-height: 900px) {
+  .hud-root {
+    zoom: 1.3;
+  }
+}
+@media (min-width: 2300px) and (min-height: 1200px) {
+  .hud-root {
+    zoom: 1.7;
+  }
+}
+@media (min-width: 3200px) and (min-height: 1700px) {
+  .hud-root {
+    zoom: 2.3;
+  }
+}
+
+
+/* Dikey telefonda menüler (5 Aralık 2026, kullanıcı: "alanı iyi kullanmıyor, dikeyde uzun uzun yazılar"): kabın ve panelin
+   kenar payı daralır, başlık ve Geri düğmesi küçülür; uzun açıklamalar bileşende `max-sm:hidden` / `max-sm:line-clamp-1`.
+   Katman dışında: Tailwind yardımcılarını (p-4, text-3xl) ezmesi için. */
+@media (max-width: 639px) and (min-height: 501px) {
+  .overlay-scroll {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .overlay-scroll .pixel-panel {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 14px;
+  }
+  .pixel-panel h2.font-display.text-3xl {
+    font-size: 26px;
+  }
+  .pixel-btn.back-btn {
+    min-height: 40px;
+    padding: 4px 11px;
+    font-size: 14px;
+  }
+  /* profil toplamları: altı dar sütunda yazılar kesiliyordu, üç sütunda iki satır tam okunur */
+  /* sekme şeritleri yatay kaymaz, sarılır: "Koleksiyo", "Ha" gibi yarım kalan sekme olmaz (eşit hücreli ızgara, ince çizgili) */
+  .seg.sb-wrap {
+    display: grid;
+    gap: 2px;
+    overflow: visible;
+    background: var(--color-line);
+  }
+  .seg.sb-wrap-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .seg.sb-wrap-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* son satır yarım kalırsa son sekme boşluğu doldurur */
+  .seg.sb-wrap-4 > button:last-child:nth-child(4n + 3) {
+    grid-column: span 2;
+  }
+  .seg.sb-wrap-4 > button:last-child:nth-child(4n + 2) {
+    grid-column: span 3;
+  }
+  .seg.sb-wrap-3 > button:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+  .seg.sb-wrap > button {
+    border-left: 0;
+    padding-inline: 0.25rem;
+    background: rgb(20 18 48);
+  }
+  /* katman dışındaki kural seçili sekmenin zeminini ezmesin */
+  .seg.sb-wrap > button[aria-selected='true'],
+  .seg.sb-wrap > button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--seg-on) 16%, var(--color-panel-2));
+  }
+  /* Mücadeleler kademe sekmeleri: beş sekme dar ekranda "K..", "U.." diye kesiliyordu; simge gizlenir, ad ortalanır */
+  .tier-tab {
+    padding: 5px 2px 4px;
+    text-align: center;
+  }
+  .tier-tab > span:last-child {
+    justify-content: center;
+  }
+  .tier-tab .tier-icon {
+    display: none;
+  }
+  .tier-tab > span:first-child {
+    justify-content: center;
+  }
+  .tier-tab > span:first-child > span:first-child {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
+  .tier-tab .tier-bar {
+    display: none;
+  }
+  .pf.pf-fit .pf-totals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pf.pf-fit .pf-totals {
+    gap: 3px;
+  }
+  .pf.pf-fit .pf-tot {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px 4px;
+  }
+  .pf.pf-fit .pf-tot-k {
+    font-size: 11px;
+  }
+  .pf.pf-fit .pf-tot-long {
+    display: none;
+  }
+  .pf.pf-fit .pf-tot-short {
+    display: inline;
+  }
+  .pf.pf-fit .pf-tot-v {
+    margin-top: 0;
+    font-size: 15px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise {
     animation: none;
@@ -1500,6 +1675,9 @@ blockquote {
   padding: 8px 9px 7px;
   background: linear-gradient(180deg, rgb(34 31 74 / 0.85), rgb(23 21 56 / 0.85));
   box-shadow: inset 0 0 0 1.5px var(--color-line);
+}
+.pf-tot-short {
+  display: none;
 }
 .pf-tot-k {
   overflow: hidden;

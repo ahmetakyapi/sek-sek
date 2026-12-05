@@ -239,7 +239,7 @@ const SEAS = {
 
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0))
 
-/** ortalama harf genişliği (em): Pixelify Sans'a göre ölçüldü; Grandstander daha dar, pay bol kalır */
+/** ortalama harf genişliği (em): Pixelify Sans'a göre ölçüldü; Rubik daha dar, pay bol kalır */
 const CHAR = 0.55
 
 /**
@@ -301,7 +301,7 @@ function placeLabels(geo: Geo, fs: number, r: number, fixed: Box[]): Box[] {
   return chosen
 }
 
-/** adın genişliği (em; Pixelify Sans ölçüsü, Grandstander'da bol kalır): harf sınıfına göre, kalın yazının ölçüsüyle (gerçeğinden bir iki piksel bol) */
+/** adın genişliği (em; Pixelify Sans ölçüsü, Rubik'te bol kalır): harf sınıfına göre, kalın yazının ölçüsüyle (gerçeğinden bir iki piksel bol) */
 const textEm = (s: string) => [...s].reduce((w, c) => w + ('ıil'.includes(c) ? 0.25 : 'Iİ'.includes(c) ? 0.43 : 'mwMW'.includes(c) ? 0.78 : 'at'.includes(c) ? 0.69 : 0.6), 0)
 
 /** Dar ekranda etiket ölçüsü (ekran pikseli): yazı 11, satır kutusu 13 (taban çizgisinin 10 üstü, 3 altı) */

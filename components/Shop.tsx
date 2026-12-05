@@ -395,7 +395,7 @@ export default function Shop({
           <button disabled={!lookOn} onClick={() => wear({ head: kit.head, face: kit.face, back: kit.back })} className="flex min-h-[48px] flex-col items-start justify-center border-2 border-line bg-panel-2 px-2 py-1 text-left hover:border-accent-2 disabled:opacity-60">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t('Görünüm')}</span>
             <span className="flex w-full items-center justify-between gap-1 text-[13px] font-semibold text-cream">
-              <span className="truncate">{lookOn ? t('Kendi Görünümüne Dön') : t('Kendi Görünümü')}</span>
+              <span className="leading-tight">{lookOn ? t('Kendi Görünümüne Dön') : t('Kendi Görünümü')}</span>
               {lookOn && <span className="shrink-0 text-[12px] text-muted" aria-hidden>↺</span>}
             </span>
           </button>

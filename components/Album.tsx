@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BossFigure } from '@/components/Figures'
 import { ItemIcon, ThingIcon } from '@/components/HudBits'
-import { MedalBadge, SectionTitle, displayName, medalFor, ic } from '@/components/ui'
+import { MedalBadge, SectionTitle, displayName, fitName, medalFor, ic } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
 import { FEATURES } from '@/game/features'
 import { LEVELS } from '@/game/levels'
@@ -103,7 +103,9 @@ export default function Album({ save }: { save: Save }) {
                   </span>
                   {off && <span className="absolute right-1 top-0.5 text-[13px] text-muted" aria-hidden>🔒</span>}{/* slop-ok: şehir listesi ve mücadelelerdeki kilit işaretiyle aynı (Game.tsx, Challenges.tsx) */}
                 </span>
-                <span className={`block truncate px-1.5 py-1 font-display text-[13px] leading-tight ${seen ? 'text-cream' : 'text-muted'}`}>{c.name}</span>
+                <span className={`block truncate px-1.5 py-1 font-display text-[13px] leading-tight ${seen ? 'text-cream' : 'text-muted'}`}>
+                  <span style={fitName(c.name)}>{c.name}</span>
+                </span>
               </button>
             </li>
           )

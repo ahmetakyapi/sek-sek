@@ -154,10 +154,8 @@ export function KupaSetup({ marks, finished, relaxed, onStart, onBack }: { marks
           {/* seçili bölgenin kupası */}
           <section className="kupa-detail mode-card flex min-w-0 flex-col gap-2 p-3 short:p-2.5" style={{ ['--tone' as string]: region.tone }} aria-label={t(region.name)}>
             <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[12px] font-bold text-[var(--tone)]">{t('Bölge Kupası')}</p>
-                <h3 className="truncate font-display text-[24px] leading-tight text-cream short:text-[20px]">{t(region.name)}</h3>
-              </div>
+              {/* ekranın başlığı zaten "Bölge Kupası": kartta yalnız bölgenin adı */}
+              <h3 className="min-w-0 truncate font-display text-[24px] leading-tight text-cream short:text-[20px]">{t(region.name)}</h3>
               {mark && (
                 <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-bold text-cream">
                   <MedalDot medal={mark.medal} />
@@ -165,7 +163,7 @@ export function KupaSetup({ marks, finished, relaxed, onStart, onBack }: { marks
                 </span>
               )}
             </div>
-            <RegionMap region={sel} finished={finished} legs={legs} className="h-auto max-h-[150px] w-full short:hidden wide:[@media(max-height:700px)]:max-h-[96px]" />
+            <RegionMap region={sel} finished={finished} legs={legs} className="h-auto max-h-[150px] w-full max-sm:max-h-[96px] short:hidden wide:[@media(max-height:700px)]:max-h-[96px]" />
             {legs.length ? (
               <ol className="flex flex-col gap-1 text-[14px]" aria-label={t('Ayaklar')}>
                 {legs.map((leg, i) => (

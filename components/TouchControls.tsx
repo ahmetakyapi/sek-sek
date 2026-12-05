@@ -3,6 +3,7 @@
 import { useT } from '@/lib/i18n'
 import { useRef, useState } from 'react'
 import type { InputManager } from '@/game/input'
+import { haptic } from '@/components/ui'
 
 type Kind = 'jump' | 'dash'
 
@@ -54,6 +55,8 @@ export default function TouchControls({ input, big = false, canDash = true, focu
     const on = [...fingers.current.values()]
     const jump = on.includes('jump')
     const dash = on.includes('dash')
+    // basış parmakta hissedilir (kısa tık; Ayarlar'daki titreşim yoğunluğuna uyar)
+    if ((jump && !input.touch.jump) || (dash && !input.touch.dash)) haptic(6)
     if (jump && !input.touch.jump) input.pressJump()
     if (!jump && input.touch.jump) input.releaseJump()
     if (dash && !input.touch.dash) input.pressDash()
@@ -116,24 +119,24 @@ export default function TouchControls({ input, big = false, canDash = true, focu
       >
         {stick ? (
           <div className="absolute" style={{ left: stick.ox - zone.current.x - R - 14, top: stick.oy - zone.current.y - R - 14 }}>
-            <div className="relative rounded-full border-2 border-white/25 bg-black/30" style={{ width: (R + 14) * 2, height: (R + 14) * 2 }}>
+            <div className="relative rounded-full border-2 border-white/30 bg-black/25 shadow-[inset_0_0_18px_rgba(255,255,255,0.08)]" style={{ width: (R + 14) * 2, height: (R + 14) * 2 }}>
               <span className={`absolute left-2 top-1/2 -translate-y-1/2 text-lg ${dir === 'left' ? 'text-gold' : 'text-white/35'}`}>◀</span>
               <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-lg ${dir === 'right' ? 'text-gold' : 'text-white/35'}`}>▶</span>
               <span className={`absolute left-1/2 top-1 -translate-x-1/2 text-[13px] ${vdir === 'up' ? 'text-gold' : 'text-white/25'}`}>▲</span>
               <span className={`absolute bottom-1 left-1/2 -translate-x-1/2 text-[13px] ${vdir === 'down' ? 'text-gold' : 'text-white/25'}`}>▼</span>
             </div>
             <div
-              className="absolute rounded-full border-2 border-white/60 bg-white/35 shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
+              className="absolute rounded-full border-2 border-white/70 bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.6),rgba(255,255,255,0.25))] shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
               style={{ width: 56, height: 56, left: R + 14 - 28 + stick.x, top: R + 14 - 28 + stick.y }}
             />
           </div>
         ) : (
           <div
-            className={`absolute flex items-center justify-between rounded-full border-2 bg-black/25 px-4 text-lg text-white/40 ${focus === 'stick' ? 'tut-focus border-gold' : 'border-white/15'}`}
+            className={`absolute flex items-center justify-between rounded-full border-2 bg-black/15 px-4 text-lg text-white/35 ${focus === 'stick' ? 'tut-focus border-gold' : 'border-white/15'}`}
             style={{ width: (R + 14) * 2, height: (R + 14) * 2, left: 'max(20px, env(safe-area-inset-left))', bottom: 'max(28px, env(safe-area-inset-bottom))' }}
           >
             <span>◀</span>
-            <span className="h-12 w-12 rounded-full border-2 border-white/25 bg-white/15" />
+            <span className="h-12 w-12 rounded-full border-2 border-white/25 bg-white/10" />
             <span>▶</span>
           </div>
         )}
@@ -147,7 +150,7 @@ export default function TouchControls({ input, big = false, canDash = true, focu
       >
         <button type="button" aria-label={t("Dash")} className="pointer-events-auto p-3" {...btn('dash')}>
           <span
-            className={`flex flex-col items-center justify-center rounded-full border-2 font-display text-sm text-cream shadow-[inset_0_-4px_0_rgba(0,0,0,0.35)] transition-transform duration-75 ${focus === 'dash' ? 'tut-focus' : ''} ${pressed.dash ? 'translate-y-0.5 scale-95 border-gold bg-[#2f2b6a]' : canDash ? 'border-[#d6403a] bg-[#221f4a]/85 shadow-[0_0_12px_rgba(214,64,58,0.45)]' : 'border-white/20 bg-[#221f4a]/60 opacity-60'}`}
+            className={`flex flex-col items-center justify-center rounded-full border-2 font-display text-sm text-cream shadow-[inset_0_-4px_0_rgba(0,0,0,0.35)] transition-transform duration-75 ${focus === 'dash' ? 'tut-focus' : ''} ${pressed.dash ? 'translate-y-0.5 scale-95 border-gold bg-[#2f2b6a]/90 shadow-[0_0_0_5px_rgba(244,180,0,0.28)]' : canDash ? 'border-[#e2554e] bg-[radial-gradient(circle_at_32%_26%,rgba(86,78,160,0.78),rgba(30,27,70,0.72))] shadow-[0_0_12px_rgba(214,64,58,0.45),inset_0_-4px_0_rgba(0,0,0,0.3)]' : 'border-white/20 bg-[#221f4a]/50 opacity-55'}`}
             style={{ width: dashD, height: dashD }}
           >
             <span className="text-xl leading-none">»</span>
@@ -156,7 +159,7 @@ export default function TouchControls({ input, big = false, canDash = true, focu
         </button>
         <button type="button" aria-label={t("Zıpla")} className="pointer-events-auto mb-8 p-2" {...btn('jump')}>
           <span
-            className={`flex flex-col items-center justify-center rounded-full border-2 border-[#b4bcff] font-display text-base text-white shadow-[inset_0_-5px_0_rgba(0,0,0,0.3)] transition-transform duration-75 ${focus === 'jump' ? 'tut-focus' : ''} ${pressed.jump ? 'translate-y-0.5 scale-95 bg-[#4554d8]' : 'bg-accent-deep/90'}`}
+            className={`flex flex-col items-center justify-center rounded-full border-2 border-[#b4bcff] font-display text-base text-white shadow-[inset_0_-5px_0_rgba(0,0,0,0.3)] transition-transform duration-75 ${focus === 'jump' ? 'tut-focus' : ''} ${pressed.jump ? 'translate-y-0.5 scale-95 bg-[#4554d8]/95 shadow-[0_0_0_6px_rgba(180,188,255,0.3)]' : 'bg-[radial-gradient(circle_at_32%_26%,rgba(96,110,236,0.86),rgba(44,52,168,0.8))]'}`}
             style={{ width: jumpD, height: jumpD }}
           >
             <span className="text-2xl leading-none">▲</span>

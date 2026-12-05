@@ -100,3 +100,14 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 Zorluk kademeyle gelir (`BossDef.tier`; ayrıntı `.claude/rules/boss.md`): Kolay şehirlerin boss'u kademe 1, Orta 2, Zor ve
 Çok Zor 3 (16 Kasım 2026: boss'lar zorlaştı, yorgunluk kısaldı); kademe 2-3 boss'lar öngörülü nişan alır, dört kez sıçrar/atar, inişte şok dalgası
 yollar, Çok Zor'da duvardan sekip yeniden toslar, iki kez dalar, sahte kabarır. Can artırmak zorluk değildir.
+
+## Ortak canlılık ve mermi dili (5 Aralık 2026, görsel revizyon)
+
+- Ortak canlılık `bossDraw.ts` `paintBoss`tadır, şehir çizimi tekrar etmez: nefes (bekleme, uyku), kalan süreyle artan gerilme
+  ve titreme (işaret), hıza göre uzama/ezilme (saldırı), çökme ve son 0,35 saniyede toparlanma (yorgunluk: pencere kapanıyor),
+  ~0,16 saniye beyaz parlama + ezilme (vurulma), parlama + halka + toz + yıldız (yenilme). Ezilme/uzama en çok ~%13: görünen
+  gövde çarpışma kutusundan kopmaz.
+- Beyaz parlama `filter` ile değil, tek ortak ara tuvalde `source-atop` ile yapılır ve yalnız parlama süresince çalışır.
+- Her boss mermisi, şehir rengi ne olursa olsun, tehlike kırmızısı (`cbc`) halka taşır (düşmanın kırmızı halesiyle aynı dil);
+  iz merminin gerçek yolunu (hız + yerçekimi) izler. Düşüş yerinde ve işaret hedefinde dıştan içe daralan halka "buraya
+  düşecek" der. Temas, süre ve konum çizimden bağımsızdır (`bossFx.ts` yalnız görünüm).

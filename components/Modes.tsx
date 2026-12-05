@@ -38,7 +38,7 @@ export function SetupHead({ title, note, side, onBack }: { title: React.ReactNod
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
         <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{title}</h2>
-        {note && <p className="mt-1.5 text-[14px] leading-snug text-muted short:hidden">{note}</p>}
+        {note && <p className="mt-1.5 text-[14px] leading-snug text-muted max-sm:hidden short:hidden">{note}</p>}
       </div>
       {(side || onBack) && (
         <div className="flex shrink-0 items-center gap-2">
@@ -444,13 +444,13 @@ export function ModesHub({
       art: <RuleIcon rule="cehennem" size={34} className={`text-coral ${off(rulesOpen)}`} />,
     },
     challenges: {
-      desc: t('Zor şehirlerin en sıkı yerlerini kısa parkurlarda dene.'),
+      desc: t('Zor şehirlerin en sıkı yerleri.'),
       status: t('{n}/{m} bitti', { n: challengeDone, m: CHALLENGES.length + MASTER_COURSES.length }),
       progress: challengeDone / (CHALLENGES.length + MASTER_COURSES.length),
       art: <PeakGlyph className="h-[40px] w-[48px]" />,
     },
     rooms: {
-      desc: t('Kapalı bulmaca odaları: anahtar, sandık, ışınlanma, uçuş.'),
+      desc: t('Anahtarlı, sandıklı kapalı bulmaca odaları.'),
       status: rooms.open ? t('{n}/{m} oda çıkıldı', { n: rooms.done, m: rooms.total }) : t('İstanbul bitince açılır'),
       progress: rooms.open ? rooms.done / rooms.total : undefined,
       art: (
@@ -465,7 +465,7 @@ export function ModesHub({
       ),
     },
     chain: {
-      desc: t('Bir kademenin parkurlarını arka arkaya koş, beş canla.'),
+      desc: t('Kademenin parkurları arka arkaya, beş can.'),
       status: chain.open ? (chain.best ? t('Usta rekoru {time} · ♥{lives}', { time: formatTime(chain.best.ms), lives: chain.best.lives }) : t('Usta, Efsane ve Kâbus zincirleri')) : t('{city} bitince açılır', { city: chain.city }),
       art: (
         <span className={`flex items-center ${off(chain.open)}`} aria-hidden>
@@ -479,7 +479,7 @@ export function ModesHub({
       ),
     },
     kumsaati: {
-      desc: t('Haftanın kesitleri arka arkaya; her kesit kum saatine süre ekler.'),
+      desc: t('Her kesit kum saatine süre ekler.'),
       status: challengeDone < KUM_UNLOCK ? t('{k}/{n} mücadele bitir, açılsın', { n: KUM_UNLOCK, k: challengeDone }) : kum?.week === kumWeek(today) ? t('Bu hafta {n} kesit', { n: kum.n }) : t('Bu haftanın kesitleri hazır'),
       rank: () => onBoard('modlar', 'kumsaati'),
       art: <HourglassGlyph fill={0.65} className={`h-[42px] w-[31px] ${off(challengeDone >= KUM_UNLOCK)}`} />,
@@ -508,12 +508,12 @@ export function ModesHub({
       ),
     },
     tower: {
-      desc: t('Kat kat tırman: her boss bir öncekinden hızlı, üç hakkın var.'),
+      desc: t('Kat kat tırman, her kat daha hızlı.'),
       status: rushOpen ? (towerBest ? t('Rekor {n}. kat', { n: towerBest.floors }) : t('Bu haftanın kulesi hazır')) : t('{k}/{n} boss yen, açılsın', { n: rushNeeds, k: bossesBeaten }),
       art: <BossFigure city="ankara" className={`h-[42px] w-[52px] ${off(rushOpen)}`} />,
     },
     kupa: {
-      desc: t('Bir bölgenin şehirleri arka arkaya: boss arenaları ve kesitler, bölge madalyası.'),
+      desc: t('Bir bölgenin şehirleri arka arkaya.'),
       status: !kupa.open ? t('Bir bölgede iki şehir bitir, açılsın') : kupaWon ? t('{n}/7 bölgede kupa', { n: kupaWon }) : t('{n} bölge hazır', { n: kupa.open }),
       progress: kupa.open ? kupaWon / 7 : undefined,
       art: <KupaGlyph color={kupa.tally.gold ? '#ffcc66' : kupa.tally.silver ? '#d5dcef' : kupa.tally.bronze ? '#d79a62' : '#ffcc66'} className={`h-[46px] w-[46px] ${off(kupa.open > 0)}`} />,
@@ -531,7 +531,7 @@ export function ModesHub({
       art: <RuleIcon rule="zaman" size={32} className={`-scale-x-100 text-accent-2 ${off(mirrorOpen)}`} />,
     },
     mirror: {
-      desc: t('Otuz şehri sağdan sola, aynalı haritalarda koş.'),
+      desc: t('Otuz şehir sağdan sola, aynalı.'),
       status: mirrorOpen ? (mirrorDone ? t('{n} ayna rekoru', { n: mirrorDone }) : t('Kapı açık')) : t('Otuz şehri bitirince açılır'),
       art: (
         <span className={`flex items-end ${off(mirrorOpen)}`}>
@@ -541,7 +541,7 @@ export function ModesHub({
       ),
     },
     duel: {
-      desc: t('İki oyuncu aynı yolda yarışır, yan yana ya da sırayla.'),
+      desc: t('İki yolcu aynı yolda yarışır.'),
       status: t('1, 3 ya da 5 tur'),
       art: (
         <span className="relative flex items-end">
@@ -577,7 +577,7 @@ export function ModesHub({
       art: <span className="font-display text-[28px] leading-none">🎲</span>,
     },
     quiz: {
-      desc: t('Gezdiğin şehirlerden on soruluk bilgi yarışması.'),
+      desc: t('Gezdiğin şehirlerden on soru.'),
       status: !quiz.open ? t('{k}/{n} şehir bitir, açılsın', { k: quiz.cities, n: quiz.need }) : quiz.best !== null ? t('En iyi {n} puan', { n: quiz.best }) : t('On soru, dört şık'),
       art: <QuizGlyph className={`h-[40px] w-[48px] ${off(quiz.open)}`} />,
     },
@@ -587,7 +587,7 @@ export function ModesHub({
       art: <span className="font-display text-[30px] leading-none text-accent-2">✎</span>,
     },
     community: {
-      desc: t('Başka yolcuların çizdiği yolları oyna ve beğen.'),
+      desc: t('Başka yolcuların yollarını oyna, beğen.'),
       status: t('Oyna ve beğen'),
       art: <span className="font-display text-[30px] leading-none text-gold">⌂</span>,
     },
@@ -595,13 +595,13 @@ export function ModesHub({
   type VId = keyof typeof V
   /** kutucuğun kendi açıklaması ve çizimi (çok çeşitli kutucuklar); tek çeşitlide çeşidinki */
   const TILE_DESC: Partial<Record<TileId, string>> = {
-    kural: t('Bitirdiğin şehri seçtiğin kuralla yeniden koş ya da çarkı çevir.'),
-    sinir: t('Dünyayı bozan kurallar, Kangal kovalamacası ve Öfke Parkurları.'),
-    mucadele: t('Kesitler ve elle çizilmiş parkurlar, kaçış odaları, zincir, kum saati.'),
-    speedrun: t('Otuz şehri tek sürede koş: düz ya da aynalı; Ayna Yolu da burada.'),
-    boss: t('Boss’larla arka arkaya: Rush, Kâbus, Çifte ve haftanın kulesi.'),
-    kesif: t('Şehir insanlarıyla tanış, sakin gez, tohumla tur at, bilmece çöz.'),
-    atolye: t('Kendi bölümünü çiz, topluluğun yollarını oyna.'),
+    kural: t('Bitmiş şehri bir kuralla yeniden koş.'),
+    sinir: t('Dünyayı bozan kurallar ve kovalamaca.'),
+    mucadele: t('Kısa ve sert parkurlar, kaçış odaları.'),
+    speedrun: t('Otuz şehir tek sürede, düz ya da aynalı.'),
+    boss: t('Boss’larla arka arkaya, kat kat.'),
+    kesif: t('Tanış, sakin gez, tur at, bilmece çöz.'),
+    atolye: t('Bölüm çiz, topluluğun yollarını oyna.'),
   }
   const TILE_ART: Partial<Record<TileId, React.ReactNode>> = {
     kesif: <CompassGlyph className="h-[44px] w-[44px]" />,
@@ -626,7 +626,7 @@ export function ModesHub({
   const sheetTile = sheet ? tileById(sheet) : null
   const familyOf = (tile: Tile) => FAMILY[tile.family]
   /** bir kutucuğun ızgaradaki görünüşü */
-  const hubTile = (tile: Tile, wideTile = false) => {
+  const hubTile = (tile: Tile) => {
     const lead = tile.variants[0] as VId
     const anyOpen = tile.variants.some((id) => open[id])
     const others = tile.variants.slice(1).map(modeName)
@@ -649,19 +649,18 @@ export function ModesHub({
         players={MODES[tile.variants[0]].players}
         isNew={tile.variants.some((id) => MODES[id].isNew)}
         count={tile.variants.length}
-        wide={wideTile}
         onClick={() => (anyOpen ? openTile(tile) : undefined)}
         rank={tile.variants.length === 1 ? V[lead].rank : undefined}
       />
     )
   }
-  const group = (f: Family, ids: TileId[], cls: string, inner: string, wideTiles = false) => {
+  const group = (f: Family, ids: TileId[], cls: string, inner: string) => {
     const tiles = ids.map(tileById).filter((tile) => shownTiles.includes(tile))
     if (!tiles.length) return null
     const F = FAMILY[f]
     return (
       <TileGroup key={f} label={t(F.name)} glyph={F.glyph} tone={F.tone} className={cls} cols={inner}>
-        {tiles.map((tile) => hubTile(tile, wideTiles))}
+        {tiles.map((tile) => hubTile(tile))}
       </TileGroup>
     )
   }
@@ -805,7 +804,7 @@ export function ModesHub({
                       ] as const
                     ).map((c) => (
                       <div key={c.id} className="flex min-w-0 items-center gap-1.5">
-                        <span className="min-w-0 flex-1 truncate text-[14px] leading-tight" title={`${c.full} · ${c.sub} · ${t('Serbest tekrar')}`}>
+                        <span className="min-w-0 flex-1 text-[14px] leading-tight" title={`${c.full} · ${c.sub} · ${t('Serbest tekrar')}`}>
                           <span className={`text-[12px] font-bold ${c.best !== undefined ? 'text-gold' : 'text-muted'}`}>
                             {c.best !== undefined ? '✓ ' : ''}
                             {c.label}
@@ -895,7 +894,7 @@ export function ModesHub({
                 {group('yol', ['kural', 'sinir', 'mucadele', 'speedrun'], 'xl:col-span-2', 'sm:grid-cols-2 xl:grid-cols-4')}
                 {group('meydan', ['kupa', 'boss'], '', 'sm:grid-cols-2')}
                 {group('birlikte', ['duel', 'coop'], '', 'sm:grid-cols-2')}
-                {group('kesif', ['kesif', 'atolye'], 'xl:col-span-2', 'sm:grid-cols-2', true)}
+                {group('kesif', ['kesif', 'atolye'], 'xl:col-span-2', 'sm:grid-cols-2')}
                 {!stripShown && !shownTiles.length && (
                   <div className="border-2 border-dashed border-line px-4 py-6 text-center xl:col-span-2" role="status">
                     <p className="font-display text-xl text-cream">{t('Eşleşen Mod Yok')}</p>
@@ -944,10 +943,10 @@ function TileGroup({ label, glyph, tone, className = '', cols, children }: { lab
 }
 
 /**
- * Izgaranın kutucuğu: aile renginde madalyonlu büyük çizim, ad (sağda çeşit sayısı ya da 🏆), tek satır açıklama, öbür çeşitlerin
+ * Izgaranın kutucuğu: aile renginde madalyonlu büyük çizim, ad (sağda çeşit sayısı ya da 🏆), kısa açıklama (kırpılmaz), öbür çeşitlerin
  * adları ve tek durum satırı (tek rozet: iki kişilik modda "2 Kişi", öbürlerinde zorluk). Kutucuğun tamamı açar; kilitliyse kesik çizgili.
  */
-function HubTile({ tile, tone, title, desc, status, more, art, locked, progress, heat, players, isNew, count, wide, onClick, rank }: { tile: Tile; tone: string; title: string; desc: string; status: string; more: string | null; art: React.ReactNode; locked: boolean; progress?: number; heat: 1 | 2 | 3; players: 1 | 2; isNew: boolean; count: number; wide: boolean; onClick: () => void; rank?: () => void }) {
+function HubTile({ tile, tone, title, desc, status, more, art, locked, progress, heat, players, isNew, count, onClick, rank }: { tile: Tile; tone: string; title: string; desc: string; status: string; more: string | null; art: React.ReactNode; locked: boolean; progress?: number; heat: 1 | 2 | 3; players: 1 | 2; isNew: boolean; count: number; onClick: () => void; rank?: () => void }) {
   const t = useT()
   const num = TILE_ORDER.indexOf(tile.id) + 1
   return (
@@ -975,8 +974,9 @@ function HubTile({ tile, tone, title, desc, status, more, art, locked, progress,
             </span>
           ) : null}
         </span>
-        <span className={`mt-0.5 text-[13px] leading-snug text-cream/80 ${wide ? 'line-clamp-2' : 'line-clamp-1'}`}>{desc}</span>
-        {more && <span className="mt-0.5 block truncate text-[12px] font-semibold text-muted">+ {more}</span>}
+        {/* açıklamalar kısa yazılır (kart satırına sığar), kırpılmaz: üç noktayla kesilen yazı yok */}
+        <span className="mt-0.5 text-[13px] leading-snug text-cream/80">{desc}</span>
+        {more && <span className="mt-0.5 block text-[12px] font-semibold text-muted">+ {more}</span>}
         <span className="mt-1.5 flex min-w-0 items-center gap-2">
           {players === 2 ? (
             <span className="mode-badge shrink-0">{t('{n} Kişi', { n: players })}</span>
@@ -985,7 +985,7 @@ function HubTile({ tile, tone, title, desc, status, more, art, locked, progress,
               {t((['Kolay', 'Orta', 'Zor'] as const)[heat - 1])}
             </span>
           )}
-          <span className={`min-w-0 truncate text-[12px] font-bold ${locked ? 'text-muted' : 'text-[var(--tone)]'}`}>{locked ? `🔒 ${status}` : status}</span>
+          <span className={`min-w-0 text-[12px] font-bold leading-tight ${locked ? 'text-muted' : 'text-[var(--tone)]'}`}>{locked ? `🔒 ${status}` : status}</span>
           {progress !== undefined && (
             <span className="ml-auto h-1.5 w-10 shrink-0 overflow-hidden rounded-full bg-white/15 xl:w-14" aria-hidden>
               <span className="block h-full rounded-full bg-[var(--tone)]" style={{ width: `${Math.round(progress * 100)}%` }} />
@@ -1023,7 +1023,7 @@ function ModeTile({ id, tone, title, desc, status, art, onClick, locked = false,
           <span className="min-w-0 font-display text-[17px] leading-tight text-cream">{title}</span>
           {extra && <span className="pointer-events-auto relative z-10 ml-auto flex shrink-0 gap-1">{extra}</span>}
         </span>
-        <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-cream/80">{desc}</span>
+        <span className="mt-0.5 block text-[13px] leading-snug text-cream/80">{desc}</span>
         <span className="mt-1.5 flex min-w-0 items-center gap-2">
           {m.players === 2 ? (
             <span className="mode-badge shrink-0">{t('{n} Kişi', { n: m.players })}</span>
@@ -1032,7 +1032,7 @@ function ModeTile({ id, tone, title, desc, status, art, onClick, locked = false,
               {t(heat)}
             </span>
           )}
-          <span className={`min-w-0 truncate text-[12px] font-bold ${locked ? 'text-muted' : 'text-[var(--tone)]'}`}>{locked ? `🔒 ${status}` : status}</span>
+          <span className={`min-w-0 text-[12px] font-bold leading-tight ${locked ? 'text-muted' : 'text-[var(--tone)]'}`}>{locked ? `🔒 ${status}` : status}</span>
           {progress !== undefined && (
             <span className="ml-auto h-1.5 w-10 shrink-0 overflow-hidden rounded-full bg-white/15 xl:w-14" aria-hidden>
               <span className="block h-full rounded-full bg-[var(--tone)]" style={{ width: `${Math.round(progress * 100)}%` }} />

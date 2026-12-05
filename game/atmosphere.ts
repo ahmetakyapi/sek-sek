@@ -345,11 +345,88 @@ export class Atmosphere {
 }
 
 /**
+ * Piksel resmi k katına (2 ya da 3) büyütüp hedef tuvale yazar: Scale2x / Scale3x kenar kuralı çapraz basamakları yuvarlar,
+ * düz renkli şekiller keskin kalır (bulanık büyütme değil). Sokak süsü imgeleri bununla büyütülür (`render.ts` prop).
+ */
+/** İki piksel aynı renk sayılır mı: dokulu (benekli, geçişli) piksel resimde birebir eşitlik kenarı yuvarlatamaz */
+function near(a: number, b: number): boolean {
+  if (a === b) return true
+  const aa = a >>> 24
+  const ab = b >>> 24
+  if (aa < 8 || ab < 8) return aa < 8 && ab < 8
+  const d = Math.abs((a & 255) - (b & 255)) + Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) + Math.abs(((a >> 16) & 255) - ((b >> 16) & 255)) + Math.abs(aa - ab)
+  return d < 56
+}
+
+export function upscaleInto(s: Uint32Array, W: number, H: number, k: number, wrap: boolean, out: HTMLCanvasElement) {
+  if (out.width !== W * k) out.width = W * k
+  if (out.height !== H * k) out.height = H * k
+  const oc = out.getContext('2d')!
+  const img = oc.createImageData(W * k, H * k)
+  const o = new Uint32Array(img.data.buffer)
+  const OW = W * k
+  for (let y = 0; y < H; y++) {
+    const yu = y > 0 ? y - 1 : y
+    const yd = y < H - 1 ? y + 1 : y
+    for (let x = 0; x < W; x++) {
+      const xl = x > 0 ? x - 1 : wrap ? W - 1 : x
+      const xr = x < W - 1 ? x + 1 : wrap ? 0 : x
+      const E = s[y * W + x]
+      const B = s[yu * W + x]
+      const D = s[y * W + xl]
+      const F = s[y * W + xr]
+      const Hh = s[yd * W + x]
+      const p = y * k * OW + x * k
+      if (k === 2) {
+        const ok = !near(B, Hh) && !near(D, F)
+        o[p] = ok && near(D, B) ? D : E
+        o[p + 1] = ok && near(B, F) ? F : E
+        o[p + OW] = ok && near(D, Hh) ? D : E
+        o[p + OW + 1] = ok && near(Hh, F) ? F : E
+        continue
+      }
+      let e0 = E
+      let e1 = E
+      let e2 = E
+      let e3 = E
+      let e5 = E
+      let e6 = E
+      let e7 = E
+      let e8 = E
+      if (!near(B, Hh) && !near(D, F)) {
+        const A = s[yu * W + xl]
+        const C = s[yu * W + xr]
+        const G = s[yd * W + xl]
+        const I = s[yd * W + xr]
+        if (near(D, B)) e0 = D
+        if ((near(D, B) && !near(E, C)) || (near(B, F) && !near(E, A))) e1 = B
+        if (near(B, F)) e2 = F
+        if ((near(D, B) && !near(E, G)) || (near(D, Hh) && !near(E, A))) e3 = D
+        if ((near(B, F) && !near(E, I)) || (near(Hh, F) && !near(E, C))) e5 = F
+        if (near(D, Hh)) e6 = D
+        if ((near(D, Hh) && !near(E, I)) || (near(Hh, F) && !near(E, G))) e7 = Hh
+        if (near(Hh, F)) e8 = F
+      }
+      o[p] = e0
+      o[p + 1] = e1
+      o[p + 2] = e2
+      o[p + OW] = e3
+      o[p + OW + 1] = E
+      o[p + OW + 2] = e5
+      o[p + 2 * OW] = e6
+      o[p + 2 * OW + 1] = e7
+      o[p + 2 * OW + 2] = e8
+    }
+  }
+  oc.putImageData(img, 0, 0)
+}
+
+/**
  * Arka plan katmanına boya hacmi verir (katman başına bir kez, şehir yüklenirken): güneşe bakan üst kenarlar ışık
  * renginde yanar (kenar ışığı), şekiller yukarıda ılık, aşağıda gölge renginde koyulaşır, yüzeye ince fırça
  * dokusu düşer. `depth` 0 uzak (soluk, pus) … 1 yakın (koyu, doygun).
  */
-export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, seed: number) {
+export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, seed: number, sc = 1) {
   const c = cv.getContext('2d')!
   const W = cv.width
   const H = cv.height
@@ -378,14 +455,14 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
       let G = d[k + 1]
       let B = d[k + 2]
       // kenar ışığı: üstteki iki piksel
-      if (from < 2) {
-        const a = from === 0 ? rim : rim * 0.45
+      if (from < 2 * sc) {
+        const a = from < sc ? rim : rim * 0.45
         R += (kr - R) * a
         G += (kg - G) * a
         B += (kb - B) * a
       }
       // dikey hacim: tepeden 40 piksel boyunca ılık, ötesi gölgeye doğru
-      const v = Math.min(1, from / 60)
+      const v = Math.min(1, from / (60 * sc))
       const warm = (1 - v) * 0.12
       const cool = v * (0.18 + depth * 0.12)
       R += (kr - R) * warm + (sr - R) * cool
@@ -413,6 +490,9 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
  * Şehir başına birkaç imge bir kez çizilir (dünya tamponu çözünürlüğünde; tampon yumuşak büyütülür), sonra çok yavaş
  * süzülür ve kameradan çok az kayar.
  */
+/** Bulut imgeleri arka tamponun en yüksek katında çizilir (tampon 3 kata kadar çıkar) */
+const CLOUD_K = 3
+
 export class Clouds {
   private sprites: HTMLCanvasElement[] = []
   private place: { x: number; y: number; s: number; v: number }[] = []
@@ -428,9 +508,10 @@ export class Clouds {
       const w = 70 + Math.floor(r() * 90)
       const h = Math.round(w * (0.32 + r() * 0.12))
       const cv = document.createElement('canvas')
-      cv.width = w
-      cv.height = h
+      cv.width = w * CLOUD_K
+      cv.height = h * CLOUD_K
       const c = cv.getContext('2d')!
+      c.scale(CLOUD_K, CLOUD_K)
       const puffs: [number, number, number][] = []
       const k = 5 + Math.floor(r() * 4)
       for (let j = 0; j < k; j++) {
@@ -470,7 +551,7 @@ export class Clouds {
     for (const p of this.place) {
       const cv = this.sprites[p.s]
       const x = ((((p.x * span + t * p.v - cx * 0.04) % span) + span) % span) - 160
-      b.drawImage(cv, x, p.y * vh)
+      b.drawImage(cv, x, p.y * vh, cv.width / CLOUD_K, cv.height / CLOUD_K)
     }
     b.imageSmoothingEnabled = false
   }

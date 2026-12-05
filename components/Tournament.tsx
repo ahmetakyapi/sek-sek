@@ -89,7 +89,7 @@ export function TournamentHub({ mark, player, friends, onStart, onBack }: { mark
                       {t(c.name)}
                     </span>
                     <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted">
-                      <span className="truncate">
+                      <span className="leading-tight">
                         {displayName(lv)}
                         {ms ? (
                           <>

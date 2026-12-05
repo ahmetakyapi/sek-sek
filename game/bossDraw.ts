@@ -1,6 +1,11 @@
 /**
- * Şehir boss'larının çizimi: oyuncu karakterleriyle aynı dil (mürekkep dış hat, düz renk, tek kademe gölge).
+ * Şehir boss'larının çizimi: oyuncu karakterleriyle aynı boyalı dil (dolgunun koyusundan ince hat, yumuşak hacim).
  * Birim dünya pikseli; (0, 0) gövdenin taban ortası, y yukarı eksi. Her boss sağa bakar, sola dönünce aynalanır.
+ * Ortak hacim (5 Aralık 2026): gölgeli her şekil buradaki `blob`dan geçer: gölgede iki kademe (geniş serin-mor bant + dar koyu
+ * çekirdek), ışık yanında ince ılık kenar ışığı. Işık ekranda hep sol üstten gelir: boss sola dönünce gölge aynalanmaz
+ * (`LIT`). Yerde iki halkalı yumuşak temas gölgesi (`groundShadow`), yükseldikçe küçülür ve solar.
+ * Ortak canlılık (`paintBoss`): beklerken nefes, işarette gerilip çökme + titreme (saldırıya yaklaştıkça artar), saldırıda hıza
+ * göre uzama/ezilme, yorgunlukta çökme ve soluma, vurulunca beyaz parlama + ezilip yaylanma, yenilince parlama + toz ve yıldız.
  * Ruh hâli bütün boss'larda aynı okunur (ortak komedi katmanı):
  *   işaret   titreme + çatık kaş + sıkılmış diş + öfke damarı + burundan buhar
  *   saldırı  çatık kaş + bağıran ağız
@@ -9,8 +14,8 @@
  *   yenilmiş çarpı göz + sallanan beyaz bayrak
  *   uyku     kapalı göz + burun balonu + Zzz
  */
-import type { Boss } from './boss'
-import { INK, blob, setInkWidth, setSoft, stroke } from './heroDraw'
+import { BOSS, type Boss } from './boss'
+import { INK, blob as inkBlob, setInkWidth, setSoft, stroke } from './heroDraw'
 import type { CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
@@ -21,11 +26,51 @@ const FINE_INK = 0.7
 const CREAM = '#f4ead8'
 const GOB = '#4a1420'
 const TONGUE = '#ff8fa0'
+/** ortak işaretlerin (yıldız, güm çizgisi) sıcak koyu hattı: siyah mürekkep yalnız tehlikede (öfke damarı) kalır */
+const DEEP = '#4a2c1c'
 
 const mad = (m: Mood) => m === 'angry' || m === 'warn'
 const beat = (m: Mood) => m === 'dizzy' || m === 'hurt' || m === 'down'
 
 const shade = (color: string, dx = 1.4, dy = -1.1) => ({ color, dx, dy })
+
+/** gövdenin baktığı yön (1 sağ, -1 sol): çizim aynalanınca gölge ve kenar ışığı ekranda yer değiştirmesin */
+let LIT = 1
+/** gölgenin geniş, soluk kademesi (serin mor) ve ışık yanındaki ılık kenar ışığı */
+const COOL = 'rgba(52,30,98,0.15)'
+const RIM = 'rgba(255,240,212,0.42)'
+
+/**
+ * Ortak fırça: dış hat + dolgu `heroDraw.blob`dan, hacim buradan. Tek kırpma içinde üç düz yarı saydam bant: şeklin kaydırılmış
+ * kopyasının dışında kalan hilal boyanır (gradyan yok). Işık ekranın sol üstünde: kaydırma `LIT` ile aynalanır.
+ */
+function blob(c: Ctx, build: () => void, fill: string, sh?: { color: string; dx: number; dy: number }) {
+  inkBlob(c, build, fill)
+  if (!sh) return
+  c.save()
+  c.beginPath()
+  build()
+  c.closePath()
+  c.clip()
+  const band = (dx: number, dy: number, color: string) => {
+    c.translate(dx, dy)
+    c.beginPath()
+    build()
+    c.closePath()
+    c.rect(-90, -150, 180, 210)
+    c.fillStyle = color
+    c.fill('evenodd')
+    c.translate(-dx, -dy)
+  }
+  const dx = -LIT * sh.dx
+  band(dx * 2.9, sh.dy * 2.9, COOL)
+  const a = c.globalAlpha
+  c.globalAlpha = a * 0.82
+  band(dx * 1.2, sh.dy * 1.2, sh.color)
+  c.globalAlpha = a
+  band(LIT * 0.42, 0.42, RIM)
+  c.restore()
+}
 
 function ell(c: Ctx, x: number, y: number, rx: number, ry: number, fill: string, sh?: string, rot = 0) {
   blob(c, () => c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2), fill, sh ? shade(sh) : undefined)
@@ -77,6 +122,34 @@ function dab(c: Ctx, x: number, y: number, rx: number, ry: number, fill: string)
 }
 
 const BLUSH = 'rgba(240,110,110,0.5)'
+
+/**
+ * Yuvarlak yüzeyde parıltı: geniş soluk leke + küçük parlak çekirdek. (cx, cy) şeklin ortası, (ox, oy) ışığın vurduğu yer
+ * (sol üst: ox eksi); çizim aynalanınca parıltı ekranda yine solda kalır (`LIT`).
+ */
+function gloss(c: Ctx, cx: number, cy: number, ox: number, oy: number, r: number, a = 0.5) {
+  const x = cx + LIT * ox
+  c.fillStyle = `rgba(255,252,240,${(a * 0.5).toFixed(3)})`
+  c.beginPath()
+  c.ellipse(x, cy + oy, r, r * 0.55, -0.6 * LIT, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`
+  c.beginPath()
+  c.ellipse(x - LIT * r * 0.25, cy + oy - r * 0.1, r * 0.42, r * 0.24, -0.6 * LIT, 0, Math.PI * 2)
+  c.fill()
+}
+
+/** dış hatsız ince çizgi (damar, tüy, tel): tek yol, tek boyama */
+function hair(c: Ctx, pts: number[], w: number, color: string) {
+  c.lineCap = 'round'
+  c.lineJoin = 'round'
+  c.strokeStyle = color
+  c.lineWidth = w
+  c.beginPath()
+  c.moveTo(pts[0], pts[1])
+  for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1])
+  c.stroke()
+}
 
 /** Göz: ruh hâline göre bebek, kaş ve kapak. r: yarıçap; line: kapalı göz çizgisinin rengi (koyu zeminde açık). */
 function eye(c: Ctx, x: number, y: number, r: number, mood: Mood, t: number, line = INK) {
@@ -223,7 +296,7 @@ function sweat(c: Ctx, x: number, y: number, t: number, dir: number) {
     c.quadraticCurveTo(1.4, 0.3, 0, 1.1)
     c.quadraticCurveTo(-1.4, 0.3, 0, -1.9)
     c.fillStyle = '#9adcf8'
-    c.strokeStyle = INK
+    c.strokeStyle = '#2f6f9c'
     c.lineWidth = 0.5
     c.stroke()
     c.fill()
@@ -261,7 +334,7 @@ function steam(c: Ctx, x: number, y: number, t: number, dir: number) {
     c.beginPath()
     c.arc(x + dir * (0.6 + k * 5.5), y - k * 2.2, 0.9 + k * 1.5, 0, Math.PI * 2)
     c.fillStyle = '#ffffff'
-    c.strokeStyle = INK
+    c.strokeStyle = '#8a8698'
     c.lineWidth = 0.45
     c.stroke()
     c.fill()
@@ -275,7 +348,7 @@ function bubble(c: Ctx, x: number, y: number, t: number, dir: number) {
   c.beginPath()
   c.arc(x + dir * r, y, r, 0, Math.PI * 2)
   c.fillStyle = 'rgba(180,228,250,0.75)'
-  c.strokeStyle = INK
+  c.strokeStyle = '#3f7ea6'
   c.lineWidth = 0.5
   c.fill()
   c.stroke()
@@ -301,15 +374,41 @@ function face(c: Ctx, mx: number, my: number, w: number, mood: Mood, t: number, 
   aura(c, mood, t, hx, hy, mx + w + 2.4, my - w * 0.8, mx - w - 2.4)
 }
 
-/** yorgunken başın üstünde dönen yıldızlar */
+/** dört kollu küçük parıltı (yenilgi yıldızı, yorgunluk yıldızının ışığı) */
+function spark(c: Ctx, x: number, y: number, r: number, rot: number, fill: string) {
+  c.save()
+  c.translate(x, y)
+  c.rotate(rot)
+  c.beginPath()
+  for (let k = 0; k < 8; k++) {
+    const rr = k % 2 ? r * 0.36 : r
+    const an = (k * Math.PI) / 4
+    c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr)
+  }
+  c.closePath()
+  c.fillStyle = fill
+  c.strokeStyle = DEEP
+  c.lineWidth = 0.5
+  c.stroke()
+  c.fill()
+  c.restore()
+}
+
+/** yorgunken başın üstünde dönen yıldızlar: yörünge derinlikli (arkadaki küçük ve soluk), altında ince yörünge izi */
 function stars(c: Ctx, y: number, t: number) {
+  c.strokeStyle = 'rgba(255,232,150,0.4)'
+  c.lineWidth = 0.6
+  c.beginPath()
+  c.ellipse(0, y, 9, 2.4, 0, 0, Math.PI * 2)
+  c.stroke()
   for (let i = 0; i < 3; i++) {
     const a = t * 4 + (i * Math.PI * 2) / 3
-    const x = Math.cos(a) * 9
-    const yy = y + Math.sin(a) * 2.4
+    const near = Math.sin(a)
+    const s = 1 + near * 0.22
     c.save()
-    c.translate(x, yy)
+    c.translate(Math.cos(a) * 9, y + near * 2.4)
     c.rotate(t * 3 + i)
+    c.scale(s, s)
     c.beginPath()
     for (let k = 0; k < 10; k++) {
       const r = k % 2 ? 1.1 : 2.6
@@ -317,11 +416,12 @@ function stars(c: Ctx, y: number, t: number) {
       c.lineTo(Math.cos(an) * r, Math.sin(an) * r)
     }
     c.closePath()
-    c.fillStyle = '#ffd86a'
-    c.strokeStyle = INK
+    c.fillStyle = near < -0.3 ? '#f2c24e' : '#ffd86a'
+    c.strokeStyle = DEEP
     c.lineWidth = 0.6
-    c.fill()
     c.stroke()
+    c.fill()
+    dab(c, -0.5, -0.5, 0.7, 0.7, 'rgba(255,255,240,0.85)')
     c.restore()
   }
 }
@@ -493,12 +593,33 @@ const PAINT: Record<CityKey, Painter> = {
     c.rotate(tilt)
     // tutamak: boyun ve topuz
     poly(c, [-2.6, -17, 2.6, -17, 2, -20.4, -2, -20.4], '#9a6a3e', '#6e4622')
-    ell(c, 0, -22.6, 3.6, 2.8, '#a8763e', '#6e4622')
-    dab(c, -1.2, -23.6, 1.2, 0.6, '#d0a068')
+    blob(c, () => c.roundRect(-3.4, -18.4, 6.8, 1.6, 0.6), '#8a5a30')
+    ell(c, 0, -22.6, 3.9, 3, '#a8763e', '#6e4622')
+    hair(c, [-2.6, -21.6, 0, -20.9, 2.6, -21.6], 0.4, '#7e5228')
+    gloss(c, 0, -22.6, -1.3, -1.2, 1.4, 0.55)
     // gövde: kalın tahta blok, damarları görünür
     blob(c, () => c.roundRect(-11.4, -17.6, 22.8, 14.4, 1.6), WOOD, shade(WOOD_SH))
-    for (const [y, k] of [[-15.4, 1], [-5.6, -1]] as const) stroke(c, [-10, y, -4, y + k * 0.6, 3, y - k * 0.4, 9.6, y + k * 0.3], 0.4, '#946a40', false)
+    for (const [y, k] of [[-15.4, 1], [-13.6, -1], [-5.6, -1]] as const) stroke(c, [-10, y, -4, y + k * 0.6, 3, y - k * 0.4, 9.6, y + k * 0.3], 0.4, '#946a40', false)
     stroke(c, [-11, -16.8, 10.6, -16.8], 0.5, '#d8b07a', false)
+    // oyma çerçeve: içe gömük kenar (üstü gölge, altı ışık), köşelerde lale, sağda budak
+    c.strokeStyle = 'rgba(110,70,34,0.55)'
+    c.lineWidth = 0.45
+    c.beginPath()
+    c.roundRect(-9.8, -16, 19.6, 11, 1)
+    c.stroke()
+    hair(c, [-9.4, -5.3, 9.4, -5.3], 0.35, 'rgba(232,196,140,0.7)')
+    for (const sx of [-1, 1]) {
+      const x = sx * 8.2
+      dab(c, x, -14.2, 0.55, 0.9, '#8a5e34')
+      dab(c, x - 0.75, -14, 0.4, 0.75, '#8a5e34')
+      dab(c, x + 0.75, -14, 0.4, 0.75, '#8a5e34')
+      hair(c, [x, -13.4, x, -12.2], 0.3, '#8a5e34')
+    }
+    dab(c, 9, -9.4, 0.9, 1.2, 'rgba(110,70,34,0.5)')
+    dab(c, 9, -9.4, 0.35, 0.5, '#6e4622')
+    // boya tahtaya yürümüş: alt kenarda çivit ıslaklığı
+    c.fillStyle = out ? 'rgba(120,130,170,0.16)' : 'rgba(46,74,154,0.24)'
+    c.fillRect(-11, -5, 22, 1.5)
     // alt yüz: oyulmuş desen boyaya batmış; kabartmalar aşağı taşar
     blob(c, () => c.roundRect(-11.4, -3.6, 22.8, 3.4, 0.8), BLUE)
     fine(() => {
@@ -506,6 +627,8 @@ const PAINT: Record<CityKey, Painter> = {
         ell(c, x, -1.9, 1.6, 1.2, RED)
         dab(c, x, -1.9, 0.5, 0.4, '#f2c14e')
       }
+      // çiçeklerin arasında ak yaprak dişleri
+      for (const x of [-5.3, 0.1, 5.5]) dab(c, x, -1.9, 0.4, 0.8, out ? '#d8dcea' : '#f4ecd8')
     })
     // boya damlası: saldırıda ve işarette kenardan sızar
     if (mad(mood))
@@ -927,6 +1050,13 @@ const PAINT: Record<CityKey, Painter> = {
       shade('#6a707c'),
     )
     for (const k of [0, 1, 2]) stroke(c, [-11 + k * 3, -10.6 - flap * (1 - k * 0.3) + k, -8.6 + k * 3, -7.6 + k * 0.6], 0.5, '#4a505c', false)
+    hair(c, [3, -12, -4, -15.2 - flap, -11.6, -11.2 - flap * 1.2], 0.45, 'rgba(255,255,255,0.55)')
+    // göğüste kabarık tüy, karında serin gölge, sırtta parıltı
+    if (!out) {
+      dab(c, 1.4, -4, 7, 1.8, 'rgba(110,120,160,0.18)')
+      for (const [x, y] of [[4.6, -8], [6.6, -10], [3, -5.6], [6.2, -6.4]] as const) hair(c, [x - 1.1, y - 0.4, x, y + 0.5, x + 1.1, y - 0.4], 0.4, '#c4c8d2')
+      gloss(c, -1, -9, -4.6, -4.4, 2.6, 0.4)
+    }
     // tüy uçları kabarınca dışarı fırlar
     if (out) for (const [x, y, a] of [[-9, -15, -2.2], [4, -15, -1], [-11, -4, 2.6], [8, -6, 0.4]] as const) fine(() => poly(c, [x, y, x + Math.cos(a) * 3, y + Math.sin(a) * 3, x + Math.cos(a + 0.6) * 1.6, y + Math.sin(a + 0.6) * 1.6], '#f4f2ec'))
     // boyun
@@ -934,7 +1064,8 @@ const PAINT: Record<CityKey, Painter> = {
     stroke(c, [hx - 1.6, hy + 4.6, hx - 0.6, hy + 2], 0.5, '#c8c8cc', false)
     // baş
     ell(c, hx, hy, 4, 3.6, '#f4f2ec', '#c8c8cc')
-    dab(c, hx - 1.2, hy - 2.4, 2.4, 0.8, '#d0d2d8')
+    gloss(c, hx, hy, -1.5, -2.2, 1.5, 0.45)
+    hair(c, [hx - 3, hy + 1.4, hx - 2, hy + 2.6, hx - 0.6, hy + 3.2], 0.4, '#c4c8d2')
     // gaga: kalın, alnında topuz; tıslarken açılır
     const open = mad(mood) || mood === 'dizzy' ? 1 : 0
     fine(() => {
@@ -944,7 +1075,8 @@ const PAINT: Record<CityKey, Painter> = {
     })
     poly(c, [hx + 2.4, hy - 1.8, hx + 8.6, hy + 0.2, hx + 2.6, hy + 1.2], '#f6962e', '#c05e1c')
     fine(() => ell(c, hx + 2.6, hy - 1.8, 1.2, 1, '#f6962e'))
-    dab(c, hx + 5.8, hy - 0.4, 0.3, 0.25, INK)
+    hair(c, [hx + 3.4, hy - 1.2, hx + 6.6, hy - 0.2], 0.4, 'rgba(255,236,190,0.8)')
+    dab(c, hx + 5.8, hy - 0.4, 0.3, 0.25, '#7a3a12')
     eye(c, hx + 0.2, hy - 0.6, 1.9, mood, t)
     aura(c, mood, t, hx - 5, hy - 4, hx + 9, hy - 0.6)
   },
@@ -966,8 +1098,27 @@ const PAINT: Record<CityKey, Painter> = {
       c.fill()
     }
     poly(c, [-10.6, 9.6, -12, 1, -8.4, -7.6, -1.4, -10.6, 6.6, -9, 11.6, -2.6, 11.4, 6, 7, 10, -6, 10.4], cool ? '#3a3a42' : '#4a3a3a', cool ? '#24242a' : '#2a1e1e')
+    // yontuk yüzler: ışığa bakan üst sol açık, alt sağ koyu (volkan camı gibi kırık)
+    c.fillStyle = cool ? 'rgba(170,176,200,0.2)' : 'rgba(255,196,150,0.16)'
+    c.beginPath()
+    c.moveTo(-LIT * 8.4, -7.6)
+    c.lineTo(-LIT * 1.4, -10.6)
+    c.lineTo(LIT * 1.6, -5.4)
+    c.lineTo(-LIT * 5.6, -2.4)
+    c.closePath()
+    c.fill()
+    c.fillStyle = 'rgba(16,10,24,0.26)'
+    c.beginPath()
+    c.moveTo(LIT * 11.4, 6)
+    c.lineTo(LIT * 7, 10)
+    c.lineTo(LIT * 1, 10.2)
+    c.lineTo(LIT * 5, 5)
+    c.lineTo(LIT * 11.5, 0.6)
+    c.closePath()
+    c.fill()
+    hair(c, [-LIT * 8.4, -7.6, -LIT * 1.4, -10.6, LIT * 6.6, -9], 0.45, cool ? 'rgba(220,224,240,0.5)' : 'rgba(255,214,170,0.5)')
     // yüzeyde gözenekler
-    for (const [x, y] of [[-7, -3], [-4.6, 6.4], [6.6, 4.6], [8.4, -4], [-9, 4]] as const) dab(c, x, y, 0.8, 0.6, cool ? '#2a2a30' : '#2e2222')
+    for (const [x, y] of [[-7, -3], [-4.6, 6.4], [6.6, 4.6], [8.4, -4], [-9, 4], [2.6, 8], [-2, -8.4], [9.4, 1.4]] as const) dab(c, x, y, 0.8, 0.6, cool ? '#2a2a30' : '#2e2222')
     // çatlaklar: kor ışık ya da soğumuş gri
     const crack = cool ? '#5a5a62' : '#ffb03a'
     const lines: number[][] = [
@@ -976,10 +1127,21 @@ const PAINT: Record<CityKey, Painter> = {
       [11.4, 6, 7.4, 4.4, 5.6, 7.6],
       [-6, 10.4, -3.4, 7.4],
     ]
+    const glow = 0.5 + 0.5 * Math.sin(t * (mad(mood) ? 12 : 3.4))
     for (const ln of lines) {
-      if (!cool) stroke(c, ln, 1.9, '#ff6a2a', false)
+      if (!cool) {
+        hair(c, ln, 3.2, `rgba(255,96,32,${(0.16 + glow * 0.16).toFixed(3)})`)
+        stroke(c, ln, 1.9, '#ff6a2a', false)
+      }
       stroke(c, ln, cool ? 0.6 : 0.8, crack, false)
     }
+    // çatlaklardan kopan kıvılcımlar: kızgınken yükselir, söner
+    if (!cool)
+      for (let i = 0; i < 4; i++) {
+        const k = frac(t * (mad(mood) ? 1.5 : 0.7) + i * 0.27)
+        const r = 0.7 * (1 - k)
+        dab(c, -8 + i * 5.2 + Math.sin(t * 3 + i * 2) * 1.4, -7 - k * 11, r, r, i % 2 ? '#ffd84a' : '#ff8a2a')
+      }
     // tepesinde kor alevcikler (öfkede)
     if (mad(mood)) {
       flame(c, -3, -10.2, 1.4, 4.4, t)
@@ -1018,7 +1180,13 @@ const PAINT: Record<CityKey, Painter> = {
     c.translate(0, -12.4)
     c.rotate(roll)
     // buz kristalleri: tepede iki büyük, bir küçük (Ağrı'nın iki zirvesi gibi)
-    const cr = (x: number, h: number, w: number, a: number) => poly(c, [x - w, -9.6, x + Math.sin(a) * h * 0.25, -9.6 - h, x + w, -9.6], '#d4f0fc', '#8cc8e8')
+    const cr = (x: number, h: number, w: number, a: number) => {
+      const tx = x + Math.sin(a) * h * 0.25
+      poly(c, [x - w, -9.6, tx, -9.6 - h, x + w, -9.6], '#d4f0fc', '#8cc8e8')
+      // kristalin sırtı ve ışık yüzü
+      hair(c, [tx, -9.6 - h, x + LIT * w * 0.2, -9.6], 0.35, 'rgba(110,170,210,0.7)')
+      hair(c, [tx - LIT * 0.5, -9.6 - h * 0.8, x - LIT * w * 0.6, -10.4], 0.4, 'rgba(255,255,255,0.85)')
+    }
     cr(-3.6, 9, 2.6, -0.3)
     cr(4.6, 6.4, 2.2, 0.3)
     cr(0.8, 4.2, 1.4, 0)
@@ -1051,9 +1219,30 @@ const PAINT: Record<CityKey, Painter> = {
       stroke(c, [x - 1.2, y, x + 1.2, y], 0.4, '#7ac0e8', false)
       stroke(c, [x, y - 1.2, x, y + 1.2], 0.4, '#7ac0e8', false)
     }
-    dab(c, -6, -7, 2.6, 1.4, '#ffffff')
+    // sıkıştırılmış kar: gölge yanında mavi derinlik, dipte serin bant, ışıkta parlayan tepe
+    dab(c, LIT * 6.4, 5, 5.4, 6, 'rgba(120,160,220,0.16)')
+    dab(c, LIT * 2, 9.4, 8, 2.4, 'rgba(110,140,210,0.18)')
+    gloss(c, 0, 0, -5.6, -6.6, 3.6, 0.9)
+    // kara saplanmış çalı dalı ve çakıl
+    hair(c, [9, 6.4, 12.6, 4.6, 14.6, 5], 0.5, '#7a5a3e')
+    hair(c, [12.6, 4.6, 13.4, 3], 0.4, '#7a5a3e')
+    dab(c, -3.6, 9, 0.7, 0.5, '#8a8494')
+    // kar pırıltısı: sırayla yanıp söner
+    for (const [x, y, ph] of [[-9.4, 1, 0], [3.6, -9.4, 1.9], [7.4, 8, 3.7], [-2, 6.4, 5.2]]) {
+      const tw = Math.sin(t * 3.4 + ph)
+      if (tw > 0.2) {
+        hair(c, [x - tw * 1.3, y, x + tw * 1.3, y], 0.35, '#ffffff')
+        hair(c, [x, y - tw * 1.3, x, y + tw * 1.3], 0.35, '#ffffff')
+      }
+    }
     c.restore()
     if (roll) return
+    // dibinde dökülmüş kar topakları
+    if (!out)
+      for (const [x, r] of [[-12.4, 1.5], [-10, 0.9], [11.6, 1.3], [13.6, 0.8]]) {
+        dab(c, x + 0.3, -r * 0.7, r, r * 0.8, '#b4cce8')
+        dab(c, x, -r * 0.9, r, r * 0.8, '#f6fbff')
+      }
     // damlalar: erirken yanlardan süzülür
     if (out)
       for (let i = 0; i < 3; i++) {
@@ -1079,26 +1268,55 @@ const PAINT: Record<CityKey, Painter> = {
   // Galata Martısı: hırsız maskesi, gagasında susamlı simit; yorulunca simidi düşürür
   istanbul: (c, b, mood, t) => {
     const air = b.y < b.floor - b.h - 2
-    const flap = air ? Math.sin(t * 16) * 6 : 0
+    const flap = air ? Math.sin(t * 16) * 6 : Math.sin(t * 2.7) * 0.5
     const out = beat(mood)
-    poly(c, [-9, -9, -17, -13 - flap, -13, -7], '#8e98a8', '#5e6878')
+    const droop = out ? 2.6 : 0
+    // kuyruk: üç tüy, ortadaki koyu
+    for (const k of [0, 1, 2]) poly(c, [-8, -10 + k * 1.2, -17.4 + k * 0.9, -13.6 + k * 2.6 + droop - flap * 0.3, -15.6 + k * 0.9, -10.6 + k * 2.4 + droop, -8.6, -7.6 + k * 0.6], k === 1 ? '#5e6878' : '#8e98a8', '#4a5262')
+    if (!air) {
+      hair(c, [-2.4, -3.6, -3, -1.4], 0.9, '#d8942a')
+      hair(c, [3.2, -3.6, 3, -1.4], 0.9, '#d8942a')
+    }
     ell(c, 0, -9, 10.5, 7.5, '#f6f4ee', '#c8ccd4')
+    // karın altında serin gölge, göğüste kabarık tüy
+    dab(c, 2.4, -4.4, 6.6, 2, 'rgba(110,120,160,0.2)')
+    for (const [x, y] of [[4.6, -7.4], [6.8, -9.2], [2.6, -5.4]]) hair(c, [x - 1.2, y - 0.4, x, y + 0.5, x + 1.2, y - 0.4], 0.4, '#c4c8d2')
+    gloss(c, 0, -9, -4.4, -4, 3.4, 0.5)
+    // kanat: gri örtü, tüy çizgileri, kara uç
     poly(c, [-3, -11, -12, -17 - flap * 1.2, -1, -6], '#a8b2c0', '#6e7888')
+    fine(() => poly(c, [-12, -17 - flap * 1.2, -8.8, -15.4 - flap * 0.95, -9.4, -13 - flap * 0.82], '#3a4250'))
+    hair(c, [-2.4, -8.6, -8.6, -13.2 - flap * 0.8], 0.4, '#7e8898')
+    hair(c, [-1.6, -7.2, -6, -10.4 - flap * 0.5], 0.4, '#7e8898')
+    hair(c, [-2.6, -11.2, -10.6, -16.2 - flap * 1.1], 0.5, 'rgba(255,255,255,0.65)')
     ell(c, 7, -14.6, 5.8, 5.4, '#f6f4ee', '#c8ccd4')
+    gloss(c, 7, -14.6, -2.2, -3.2, 1.8, 0.45)
     // maske: kara bant, ensede uçuşan düğüm
     const fl = Math.sin(t * 9) * 0.9
     stroke(c, [1.8, -16.4, -2, -19 + fl], 1.2, INK, false)
     stroke(c, [1.8, -15.8, -2.4, -14.8 - fl], 1.2, INK, false)
     stroke(c, [3, -16.2, 11, -16.2], 4, INK, false)
+    hair(c, [3.6, -17.4, 6, -17.5], 0.5, 'rgba(255,255,255,0.4)')
     if (out) simit(c, 16, -3.4, 2.8)
     else simit(c, 15.8, -9.4, 3)
-    // gaga: saldırırken ve yorulunca açılır
+    // gaga: saldırırken ve yorulunca açılır; ucu kıvrık, alt gagada kırmızı benek
     const open = out || mood === 'angry' ? 1 : 0
     fine(() => {
       poly(c, [11.6, -13.8, 16.2, -13 + open * 2, 11.6, -11.6 + open], '#d8942a')
       if (mood === 'dizzy') stroke(c, [12.8, -12.2, 14.2, -9.2 + Math.sin(t * 11) * 0.5], 1.3, TONGUE)
     })
-    poly(c, [11.4, -16.4, 18.2, -14.2, 11.4, -13], '#f2b23a', '#c07e1c')
+    blob(
+      c,
+      () => {
+        c.moveTo(11.4, -16.4)
+        c.quadraticCurveTo(16, -16.2, 18.4, -14.4)
+        c.quadraticCurveTo(18.6, -12.8, 17.4, -12.4)
+        c.lineTo(11.4, -13)
+      },
+      '#f2b23a',
+      shade('#c07e1c'),
+    )
+    dab(c, 14.6, -12.4 + open * 1.4, 0.6, 0.45, '#d83c36')
+    hair(c, [12, -15.8, 15.6, -15.4], 0.4, 'rgba(255,244,200,0.8)')
     eye(c, 8.2, -16.2, 2.4, mood, t, CREAM)
     aura(c, mood, t, 3.4, -21, 18, -15)
     if (!air) feet(c, 3, '#f2b23a')
@@ -1130,10 +1348,32 @@ const PAINT: Record<CityKey, Painter> = {
       c.arc(0, 0, 3 + i * 1.6, i * 1.3, i * 1.3 + 1.6)
       c.stroke()
     }
-    // fıstık serpintisi
-    for (const [x, y] of [[-6, -8], [-1.6, -10.4], [3.4, -9.6], [-8.6, -3.6], [7.4, -6.4]]) dab(c, x, y, 0.9, 0.6, '#7ab04a')
-    // kurdele
+    // tel tel çekilmiş şeker: kabarıkların içinde ince yaylar; ışık yanı ak, alt yanı serin
+    c.strokeStyle = 'rgba(196,172,138,0.6)'
+    c.lineWidth = 0.4
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2
+      c.beginPath()
+      c.arc(Math.cos(a) * 8.2, Math.sin(a) * 8.2, 2.9, a - 0.9, a + 0.5)
+      c.stroke()
+    }
+    dab(c, -LIT * 3.4, -3.6, 5.8, 4.4, 'rgba(255,255,255,0.5)')
+    dab(c, LIT * 2, 7.4, 8, 3, 'rgba(120,96,150,0.14)')
+    // fıstık serpintisi: iri kırık + ince toz
+    for (const [x, y] of [[-6, -8], [-1.6, -10.4], [3.4, -9.6], [-8.6, -3.6], [7.4, -6.4]]) {
+      dab(c, x, y, 0.9, 0.6, '#7ab04a')
+      dab(c, x - 0.25, y - 0.2, 0.4, 0.25, '#b4dc7a')
+    }
+    for (const [x, y] of [[-3.6, -6.4], [5.8, -9.8], [9.4, -3], [-9.6, 0.4], [1, -8]]) dab(c, x, y, 0.35, 0.3, '#8cbc56')
+    // şeker pırıltısı: sırayla yanıp söner
+    for (const [x, y, ph] of [[-8, 3.4, 0], [8.6, 1.4, 2.1], [-1, 8.6, 4.2]]) {
+      const tw = 0.5 + 0.5 * Math.sin(t * 4 + ph)
+      if (tw > 0.25) spark(c, x, y, 0.6 + tw * 0.9, 0, '#ffffff')
+    }
+    // kurdele: iki kanat, sarkan iki uç
     fine(() => {
+      poly(c, [-3.4, -12, -6, -8.2, -4.4, -8, -2.8, -10.6], '#c82c3c')
+      poly(c, [-2.6, -12, -1, -8.4, 0.4, -9, -1.6, -11.4], '#c82c3c')
       poly(c, [-3, -12.4, -8.4, -16.4, -8, -10.8], '#e23a4a', '#a8202e')
       poly(c, [-3, -12.4, 1.6, -17, 2.6, -11.4], '#e23a4a', '#a8202e')
       ell(c, -3, -12.4, 1.5, 1.5, '#f2586a')
@@ -1217,14 +1457,30 @@ const PAINT: Record<CityKey, Painter> = {
     c.beginPath()
     c.ellipse(0, 0, 12.4, 11.4, 0, 0, Math.PI * 2)
     c.clip()
+    // kabuk: tırtıklı koyu şeritler, aralarında açık damar, dipte toprağa değen sarı leke
+    c.lineJoin = 'round'
     c.strokeStyle = '#1e4e22'
-    c.lineWidth = 1.5
+    c.lineWidth = 1.7
+    c.beginPath()
     for (const sx of [-8, -3.4, 1.4, 6.4]) {
-      c.beginPath()
-      c.moveTo(sx, -12)
-      c.bezierCurveTo(sx - 2.4, -5, sx + 2.4, 5, sx, 12)
-      c.stroke()
+      for (let i = 0; i <= 12; i++) {
+        const y = -12 + i * 2
+        const x = sx + Math.sin((y / 12) * 2.2) * -1.5 + (i % 2 ? 0.75 : -0.75)
+        if (i) c.lineTo(x, y)
+        else c.moveTo(x, y)
+      }
     }
+    c.stroke()
+    c.strokeStyle = 'rgba(120,196,104,0.5)'
+    c.lineWidth = 0.5
+    c.beginPath()
+    for (const sx of [-5.7, -1, 3.9]) {
+      c.moveTo(sx, -11)
+      c.bezierCurveTo(sx - 2.2, -5, sx + 2.2, 5, sx, 11)
+    }
+    c.stroke()
+    dab(c, 2.4, 10, 6.4, 2.6, 'rgba(236,224,130,0.42)')
+    gloss(c, 0, 0, -5.6, -6.4, 3.6, 0.42)
     c.restore()
     // birincilik rozeti
     fine(() => {
@@ -1334,16 +1590,38 @@ const PAINT: Record<CityKey, Painter> = {
     c.save()
     c.translate(0, -12.4)
     c.rotate(roll)
+    // omuz askısı: kasnağın tepesinde halka
+    stroke(c, [-5, -10.6, -2.4, -14.4, 2.4, -14.4, 5, -10.6], 1, '#f2e2c0')
     ell(c, 0, 0, 11.8, 11.8, '#c8302a', '#8e1c1a')
+    // kasnak: iki sarı çember arasında zikzak gergi ipi
+    c.strokeStyle = '#f2c14e'
+    c.lineWidth = 0.45
+    c.beginPath()
+    c.arc(0, 0, 11.1, 0, Math.PI * 2)
+    c.stroke()
     ell(c, 0, 0, 9, 9, '#f2e2c0', '#d4c098')
-    // gergi ipleri
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4
-      stroke(c, [Math.cos(a) * 9, Math.sin(a) * 9, Math.cos(a + 0.39) * 11.4, Math.sin(a + 0.39) * 11.4], 0.6, '#f2c14e', false)
+    c.strokeStyle = '#f6d67a'
+    c.lineWidth = 0.55
+    c.lineJoin = 'round'
+    c.beginPath()
+    for (let i = 0; i <= 20; i++) {
+      const a = (i * Math.PI) / 10
+      const r = i % 2 ? 11 : 9.2
+      c.lineTo(Math.cos(a) * r, Math.sin(a) * r)
     }
+    c.stroke()
+    // deri: ortası açık, tokmağın vurduğu yer aşınmış; kenarında ince dikiş
+    dab(c, -LIT * 1.4, -1.6, 6, 5.6, 'rgba(255,250,236,0.4)')
+    dab(c, 3, 3.4, 3.4, 2.8, 'rgba(150,104,70,0.2)')
+    c.strokeStyle = 'rgba(150,110,70,0.5)'
+    c.lineWidth = 0.35
+    c.setLineDash([0.9, 0.9])
+    c.beginPath()
+    c.arc(0, 0, 8, 0, Math.PI * 2)
+    c.stroke()
+    c.setLineDash([])
     // zeytinyağı parıltısı
-    stroke(c, [-6.4, -3.6, -4.4, -6.4], 1.1, '#ffffff', false)
-    dab(c, -6.9, -1.4, 0.6, 0.6, '#ffffff')
+    gloss(c, 0, 0, -5.6, -5, 2.6, 0.7)
     c.restore()
     if (roll) return
     eye(c, -1.8, -15.4, 2.6, mood, t)
@@ -1356,14 +1634,17 @@ const PAINT: Record<CityKey, Painter> = {
     stroke(c, [1.5, -11.2, -2.4, -10, -5.4, -10.6, -6.6, -11 + tip], 2, INK, false)
     stroke(c, [1.5, -11.2, 5.4, -10, 8.4, -10.6, 9.6, -11 + tip], 2, INK, false)
     aura(c, mood, t, -7, -23, 5.6, -12.6, -2.6)
-    // tokmak: yorulunca yere düşer
+    // tokmak ve ince çubuk: yorulunca yere düşer
     if (beat(mood)) {
       stroke(c, [11, -1.4, 17, -1.8], 1.1, '#8a5a34')
       ell(c, 18, -1.9, 1.9, 1.9, '#6a3a24')
+      hair(c, [-17, -0.9, -10.4, -0.7], 0.6, '#c8a070')
     } else {
-      const sw = b.state === 'warn' ? Math.sin(t * 22) * 2.4 : 0
+      const sw = b.state === 'warn' ? Math.sin(t * 22) * 2.4 : Math.sin(t * 2.7) * 0.5
       stroke(c, [10, -11, 14.6, -18 + sw], 1.1, '#8a5a34')
-      ell(c, 15.2, -19.4 + sw, 2.2, 2.2, '#6a3a24')
+      ell(c, 15.2, -19.4 + sw, 2.2, 2.2, '#6a3a24', '#3e1e12')
+      dab(c, 14.6, -20.2 + sw, 0.7, 0.5, 'rgba(255,220,180,0.6)')
+      hair(c, [-10.4, -9.6, -15, -15.4 - sw * 0.7], 0.6, '#c8a070')
     }
   },
   // Karagöz'ün Gölgesi: perde ışığı halesi, oynatma çubukları, koca sakal, yuvarlak kavuk
@@ -1434,16 +1715,38 @@ const PAINT: Record<CityKey, Painter> = {
       '#eadcc0',
       shade('#c2b08c'),
     )
-    // defne çelengi
+    // mermer: alında ışık, çenede ve gölge yanağında serinlik, ince damarlar, kenarda kopmuş bir parça
+    dab(c, -LIT * 3, -21.6, 5.6, 2.6, 'rgba(255,252,240,0.4)')
+    dab(c, LIT * 5.4, -9, 4, 6, 'rgba(120,100,140,0.14)')
+    dab(c, 0, -3.4, 4.6, 1.8, 'rgba(120,100,140,0.16)')
+    hair(c, [-9, -13, -6.6, -11.6, -7.4, -8.6, -5, -6.4], 0.35, 'rgba(150,134,110,0.6)')
+    hair(c, [3.4, -24.6, 5, -22.6, 4.4, -21], 0.35, 'rgba(150,134,110,0.6)')
+    fine(() => poly(c, [-10.9, -15.4, -9.2, -14.2, -10.6, -12.6], '#b8a684'))
+    // oyma göz çukurları ve kaş kemeri
+    dab(c, -4.4, -16, 3.9, 3.7, 'rgba(120,96,70,0.28)')
+    dab(c, 4.4, -16, 3.9, 3.7, 'rgba(120,96,70,0.28)')
+    hair(c, [-8, -20.4, -4.4, -21.6, -1.2, -20.2], 0.5, '#a89878')
+    hair(c, [1.2, -20.2, 4.4, -21.6, 8, -20.4], 0.5, '#a89878')
+    // defne çelengi: damarlı yapraklar, aralarında altın yemiş
     for (let i = 0; i < 7; i++) {
       const a = Math.PI * (1.1 + i * 0.133)
-      ell(c, Math.cos(a) * 10.4, -19 + Math.sin(a) * 6.6, 2.4, 1.1, i % 2 ? '#4e8a3a' : '#6aa84a', undefined, a + 1.2)
+      const lx = Math.cos(a) * 10.4
+      const ly = -19 + Math.sin(a) * 6.6
+      ell(c, lx, ly, 2.6, 1.2, i % 2 ? '#4e8a3a' : '#6aa84a', '#356428', a + 1.2)
+      hair(c, [lx - Math.cos(a + 1.2) * 1.8, ly - Math.sin(a + 1.2) * 1.8, lx + Math.cos(a + 1.2) * 1.8, ly + Math.sin(a + 1.2) * 1.8], 0.3, 'rgba(210,236,160,0.7)')
+    }
+    for (const i of [1.5, 3.5, 5.5]) {
+      const a = Math.PI * (1.1 + i * 0.133)
+      dab(c, Math.cos(a) * 9.4, -18.4 + Math.sin(a) * 6.2, 0.8, 0.8, '#b8862a')
+      dab(c, Math.cos(a) * 9.4 - 0.2, -18.6 + Math.sin(a) * 6.2, 0.4, 0.4, '#f6d67a')
     }
     eye(c, -4.4, -16, 2.8, mood, t)
     eye(c, 4.4, -16, 2.8, mood, t)
-    // oyma burun, yanak çatlağı
+    // oyma burun (gölge yanı koyu), yanak çatlağı
     stroke(c, [0, -14, -0.8, -11.4, 0.8, -11.2], 0.6, '#8a7a5e', false)
+    dab(c, LIT * 0.9, -12.4, 0.8, 1.5, 'rgba(120,96,70,0.3)')
     stroke(c, [7, -12, 8.4, -9.4, 7.4, -7], 0.6, '#8a7a5e', false)
+    hair(c, [8.4, -9.4, 9.6, -9], 0.35, '#8a7a5e')
     if (mood === 'calm') {
       // komedi: kulaktan kulağa gülüş
       fine(() =>
@@ -1491,10 +1794,27 @@ const PAINT: Record<CityKey, Painter> = {
     // tilki kabartması
     stroke(c, [-2, -4.2, 1.6, -5, 3, -3.4], 0.7, '#8a6a44', false)
     stroke(c, [1.6, -5, 2.6, -6.2], 0.7, '#8a6a44', false)
-    // çatlak ve yosun
+    // başlığın gövdeye düşen gölgesi, taşın katmanları, ışık yanında yontu pahı
+    c.fillStyle = 'rgba(70,44,70,0.22)'
+    c.fillRect(-5, -20.6, 10, 1.7)
+    for (const y of [-16.4, -11, -6.2]) hair(c, [-5, y, -1.6, y + 0.3, 2, y - 0.2, 5.2, y + 0.2], 0.3, 'rgba(150,116,72,0.45)')
+    hair(c, [-LIT * 4.5, -20, -LIT * 5, -2.6], 0.5, 'rgba(255,240,206,0.55)')
+    hair(c, [-10, -27.5, 10, -27.5], 0.5, 'rgba(255,244,214,0.6)')
+    // kemer ve tokası, yılan kabartması, başlıkta küçük çukurlar
+    hair(c, [-5.2, -6.6, 5.2, -6.6], 1.1, 'rgba(138,106,68,0.55)')
+    hair(c, [-1, -7.1, -1, -6.1, 1, -6.1, 1, -7.1], 0.35, '#6e5030')
+    hair(c, [3.6, -18.6, 2.8, -17.4, 3.8, -16.2, 3, -15, 3.8, -13.8], 0.5, '#8a6a44')
+    dab(c, 3.5, -19.2, 0.6, 0.5, '#8a6a44')
+    for (const [x, y] of [[-8.6, -26], [9, -22.4], [-9.2, -23.4], [7.6, -26.6]]) dab(c, x, y, 0.35, 0.3, 'rgba(120,90,56,0.6)')
+    // çatlak ve yosun, dipte ot
     stroke(c, [8.6, -27.6, 7.4, -25.4, 8.6, -23.6], 0.5, '#8a6a44', false)
     dab(c, -8.6, -21.4, 1.6, 0.8, '#7a9a4a')
+    dab(c, -7.6, -21.1, 0.7, 0.4, '#a4c468')
     dab(c, 4.4, -2.8, 1.5, 0.7, '#7a9a4a')
+    if (!air) {
+      for (const [x, k] of [[-7.4, -1], [-6.2, 0.4], [7, 1]] as const) hair(c, [x, -0.4, x + k * 0.8, -3.2], 0.4, '#7a9a4a')
+      dab(c, 9.4, -0.7, 1.1, 0.7, '#b89a6e')
+    }
     eye(c, -3.4, -24.2, 2.5, mood, t)
     eye(c, 4, -24.2, 2.5, mood, t)
     mouth(c, 0.4, -17.4, 2.3, mood, t)
@@ -1528,6 +1848,11 @@ const PAINT: Record<CityKey, Painter> = {
     ell(c, 2, -7.4, 8, 7.4, '#3aa0b0', '#2a7a8a')
     for (const fx of [-2.6, 2.4]) poly(c, [fx - 1.8, -13.6, fx + 0.4, -18 - Math.abs(w), fx + 2.4, -13.4], '#f08a5a', '#c8643a')
     ell(c, 2, -3.6, 6, 2.6, '#c8ecf0')
+    // ıslak deri: sırtta parıltı, böğürde koyu benekler, karında boğum çizgileri
+    gloss(c, 2, -7.4, -4.2, -4.6, 2.4, 0.5)
+    gloss(c, -7, -6, -3, -3.6, 1.6, 0.4)
+    for (const [x, y, r] of [[6.4, -9.6, 1], [4.6, -12.4, 0.7], [-9.4, -6.6, 0.8], [-5, -9.6, 0.6], [7.6, -6.4, 0.6]] as const) dab(c, x, y, r, r * 0.75, 'rgba(30,96,112,0.45)')
+    for (const x of [-1, 1.6, 4.2]) hair(c, [x, -5.4, x + 0.4, -2], 0.3, 'rgba(90,160,176,0.6)')
     // çay: tabağı, bardağı, buğusu
     fine(() => {
       ell(c, -8.4, -11.8, 3.2, 0.9, '#f8f6f0')
@@ -1544,6 +1869,7 @@ const PAINT: Record<CityKey, Painter> = {
       )
     })
     stroke(c, [-10, -17.4, -6.8, -17.4], 0.5, '#f8f6f0', false)
+    gloss(c, -8.4, -15, -0.7, -0.6, 0.6, 0.7)
     if (!out) {
       c.strokeStyle = 'rgba(255,255,255,0.6)'
       c.lineWidth = 0.6
@@ -1565,8 +1891,10 @@ const PAINT: Record<CityKey, Painter> = {
       '#3aa0b0',
       shade('#2a7a8a'),
     )
+    for (const [x, y] of [[6.4, -16], [6.8, -13], [6.6, -10]] as const) hair(c, [x, y, x + 2.6, y + 0.6], 0.3, 'rgba(30,96,112,0.5)')
     ell(c, 11.6 + w, -22.6, 5.6, 4.2, '#44b4c4', '#2a7a8a')
-    dab(c, 15.6 + w, -23.6, 0.45, 0.45, INK)
+    gloss(c, 11.6 + w, -22.6, -2.4, -2.8, 1.6, 0.5)
+    dab(c, 15.6 + w, -23.6, 0.45, 0.45, '#1e5a68')
     eye(c, 10.4 + w, -24, 2.4, mood, t)
     mouth(c, 13.8 + w, -20.4, 1.7, mood, t)
     if (mood === 'calm') fine(() => poly(c, [12.4 + w, -20.4, 13.2 + w, -18.4, 14 + w, -20], '#fffaf0'))
@@ -1647,7 +1975,10 @@ const PAINT: Record<CityKey, Painter> = {
       const x = -9 + i * 6
       const w = Math.sin(t * 5 + i * 1.4) * 2.2
       stroke(c, [x, -6, x + w, -2.6, x - w * 0.6, 0], 3.4, i % 2 ? '#a8558e' : '#c46aa6')
+      // vantuzlar: kolun kıvrımını izler
+      dab(c, x + w * 0.5, -4.2, 0.55, 0.55, '#ffd8ec')
       dab(c, x + w * 0.8, -2.6, 0.6, 0.6, '#ffd8ec')
+      dab(c, x + w * 0.1, -1.1, 0.5, 0.5, '#ffd8ec')
     }
     // el sallayan kol
     const wv = out ? 6 : Math.sin(t * 7) * 1.6
@@ -1662,7 +1993,11 @@ const PAINT: Record<CityKey, Painter> = {
       '#c46aa6',
       shade('#94487c'),
     )
-    for (const [x, y] of [[-7.4, -13.6], [-8, -9.6]]) dab(c, x, y, 1.1, 1.1, 'rgba(255,220,240,0.5)')
+    // kafa: tepede ıslak parıltı, gölge yanında benekler, kolların çıktığı yerde koyuluk
+    gloss(c, 0, -14, -5.4, -4.6, 3, 0.55)
+    dab(c, 0, -6.6, 9.6, 1.6, 'rgba(80,30,90,0.2)')
+    for (const [x, y, r] of [[-7.4, -13.6, 1.1], [-8, -9.6, 1.1], [-5.6, -17, 0.7], [9.6, -17.4, 0.8], [10, -9, 0.7]] as const) dab(c, x, y, r, r, 'rgba(255,220,240,0.5)')
+    for (const [x, y] of [[6.4, -19.4], [8.4, -18.6], [-3, -19.6]]) dab(c, x, y, 0.6, 0.45, 'rgba(120,50,110,0.45)')
     eye(c, 1.2, -13, 3, mood, t)
     eye(c, 8, -13, 2.7, mood, t)
     dab(c, -2.6, -9, 1.6, 1, BLUSH)
@@ -1686,6 +2021,12 @@ const PAINT: Record<CityKey, Painter> = {
       shade('#c8a850'),
     )
     stroke(c, [-4.5, -1.4, 0, -0.6, 4.5, -1.4], 1.3, '#d83c36', false)
+    // hasır örgüsü, kurdelenin ucu, kenarda papatya
+    for (const y of [-2.8, -3.8]) hair(c, [-4.3, y, 0, y + 0.8, 4.3, y], 0.3, 'rgba(184,150,70,0.6)')
+    for (const x of [-6.4, -3.4, 3.4, 6.4]) hair(c, [x, -0.6, x * 1.12, 1.1], 0.3, 'rgba(184,150,70,0.6)')
+    fine(() => poly(c, [-4.6, -1.2, -7.4, 0.6 + Math.sin(t * 6) * 0.5, -6.4, -1.6], '#d83c36'))
+    for (let i = 0; i < 5; i++) dab(c, 5 + Math.cos(i * 1.257) * 0.9, -1.6 + Math.sin(i * 1.257) * 0.9, 0.5, 0.5, '#ffffff')
+    dab(c, 5, -1.6, 0.5, 0.5, '#f2c14e')
     c.restore()
   },
   // Bakanlık Dosyası: dosya yığını; memur gözlüğü, kravat, mühür izleri, havada uçuşan kâğıtlar
@@ -1997,8 +2338,15 @@ const PAINT: Record<CityKey, Painter> = {
         nut(c, -12.4 - k * 3 - i, -7.4 + k * k * 6.4, 1.4, k * 4 + i)
       }
     feet(c, 4, '#c89a9a', run)
+    // çuval dokuması ve ağız büzgüsü
+    for (const y of [-14.6, -11, -7.6]) hair(c, [-12, y, -6.5, y + 0.8, -1.4, y], 0.3, 'rgba(122,98,56,0.45)')
+    for (const x of [-9.4, -6.4, -3.6]) hair(c, [x, -17, x * 1.04 + 0.2, -6.4], 0.3, 'rgba(122,98,56,0.3)')
+    dab(c, -6.5 - LIT * 2.6, -15.4, 2.4, 1.2, 'rgba(255,244,206,0.35)')
     ell(c, 0.5, -8, 8.6, 6.6, '#8e8a92', '#625e68')
     dab(c, 2.4, -5.4, 4, 2.6, '#c8c4cc')
+    // kısa kürk: sırtta tutamlar, sağrıda parıltı
+    for (const [x, y] of [[-5.4, -10.4], [-2.6, -12.2], [-4.6, -6.6], [-1, -9], [-6.6, -8]] as const) hair(c, [x - 0.9, y - 0.5, x, y + 0.4], 0.4, 'rgba(70,66,78,0.5)')
+    dab(c, 0.5 - LIT * 3.6, -12, 3.6, 1.2, 'rgba(255,250,255,0.28)')
     ell(c, 6.6, -12.6, 6, 5.4, '#9e9aa2', '#6e6a74')
     ell(c, 3.2, -18.6, 3, 3.2, '#9e9aa2', '#6e6a74')
     ell(c, 8.8, -18.4, 2.8, 3, '#9e9aa2', '#6e6a74')
@@ -2012,8 +2360,10 @@ const PAINT: Record<CityKey, Painter> = {
     eye(c, 5.4, -13.9, 1.8, mood, t, CREAM)
     eye(c, 9.8, -13.9, 1.7, mood, t, CREAM)
     // bıyıklar, burun
-    for (const dy of [-1, 0.2, 1.4]) stroke(c, [12, -10.6 + dy * 0.3, 16, -11 + dy * 1.3], 0.35, INK, false)
+    for (const dy of [-1, 0.2, 1.4]) hair(c, [12, -10.6 + dy * 0.3, 16, -11 + dy * 1.3], 0.35, '#4a4650')
     ell(c, 12.4, -11, 1.3, 1.1, '#e8788a')
+    gloss(c, 12.4, -11, -0.4, -0.4, 0.5, 0.8)
+    hair(c, [3.4, -16.8, 6, -17.3, 10, -16.9], 0.4, 'rgba(255,255,255,0.3)')
     if (mood === 'calm') {
       // kemirgen dişleri
       fine(() => poly(c, [9.6, -9, 11.8, -9, 11.6, -6.8, 9.8, -6.8], '#fffaf0'))
@@ -2163,25 +2513,34 @@ const PAINT: Record<CityKey, Painter> = {
     stroke(c, [-2.2, -6.6, -5.2, -10.6, -2.8, -14.6, hx - 3.6, hy + 3], 1.3, '#f2d86a', false)
     // pullar: gövdede açık benekler
     for (let i = 0; i < 4; i++) dab(c, body[i * 2] + 0.9, body[i * 2 + 1] - 0.6, 0.7, 0.5, '#8ad46a')
+    // sırt deseni: koyu baklavalar, ışık yanında ıslak parıltı
+    for (const [x, y] of [[-4.4, -8], [-5.6, -11.6], [-4.4, -13.6], [-1.4, -16.4]] as const) {
+      dab(c, x - 0.9, y, 0.7, 0.5, '#3a7a2a')
+      dab(c, x - 0.9 - LIT * 0.25, y - 0.2, 0.3, 0.2, 'rgba(230,255,200,0.7)')
+    }
     // baş: geniş, yassı; çatal dil saldırıda ve işarette
     if (mad(mood)) {
       const fl = Math.sin(t * 30) * 0.6
       stroke(c, [hx + 4.6, hy + 1.2, hx + 8, hy + 1.6 + fl, hx + 9.6, hy + 0.6 + fl], 0.55, '#e23a4a', false)
       stroke(c, [hx + 8, hy + 1.6 + fl, hx + 9.6, hy + 2.8 + fl], 0.55, '#e23a4a', false)
     }
-    ell(c, hx, hy, 5.6, 4, '#62b84a', '#3a7a2a')
-    dab(c, hx - 1.4, hy - 2.2, 2.2, 0.8, '#9ade7a')
-    dab(c, hx + 3.2, hy + 1.6, 1.4, 0.8, BLUSH)
-    eye(c, hx + 0.8, hy - 1.4, 1.9, mood, t)
-    mouth(c, hx + 3.2, hy + 1.6, 1.3, mood, t)
-    if (mood === 'dizzy') stroke(c, [hx + 4, hy + 2.2, hx + 5.4, hy + 5.2], 1, TONGUE, false)
-    aura(c, mood, t, hx - 4, hy - 4, hx + 6.6, hy - 1)
+    // baş iri: göz ve ağız telefonda okunur
+    ell(c, hx, hy, 6.6, 4.8, '#62b84a', '#3a7a2a')
+    gloss(c, hx, hy, -2.4, -3, 1.9, 0.5)
+    for (const [x, y] of [[-4, 0.4], [-3, 2.2], [-1.2, 3.2]] as const) hair(c, [hx + x - 0.6, hy + y - 0.3, hx + x, hy + y + 0.3, hx + x + 0.6, hy + y - 0.3], 0.3, 'rgba(58,122,42,0.7)')
+    dab(c, hx + 5.6, hy - 0.6, 0.35, 0.3, '#2a5a1e')
+    dab(c, hx + 1.4, hy + 2.6, 1.4, 0.8, BLUSH)
+    eye(c, hx + 0.6, hy - 1.2, 2.45, mood, t)
+    mouth(c, hx + 3.8, hy + 2.2, 1.45, mood, t)
+    aura(c, mood, t, hx - 4.6, hy - 4.8, hx + 7.4, hy - 1)
     // hasır sepet: ağzı geniş, örgü çizgileri; içinde üzüm ve portakal
     fine(() => {
       for (let i = 0; i < 5; i++) ell(c, -6.4 + i * 1.5, -9.4 + (i % 2) * 1.2, 1.3, 1.3, '#7a3a8a', '#4e2060')
       ell(c, 5.6, -9.2, 2.4, 2.4, '#f29a2a', '#b8641a')
       stroke(c, [5.8, -11.6, 6.6, -12.8], 0.5, '#4e8a2a', false)
     })
+    gloss(c, 5.6, -9.2, -0.8, -1.5, 0.8, 0.6)
+    for (let i = 0; i < 5; i++) dab(c, -6.4 + i * 1.5 - LIT * 0.4, -9.9 + (i % 2) * 1.2, 0.35, 0.25, 'rgba(255,240,255,0.7)')
     blob(
       c,
       () => {
@@ -2209,6 +2568,8 @@ const PAINT: Record<CityKey, Painter> = {
       c.stroke()
     }
     ell(c, 0, -9.2, 10.8, 1.3, '#e8c07a', '#a87a3a')
+    // hasırın ışık yanı
+    dab(c, -LIT * 5.6, -5, 2.2, 3.4, 'rgba(255,240,200,0.22)')
     if (b.state === 'warn' && b.move === 'throw') ell(c, hx + 6, hy - 3, 1.6, 1.6, '#7a3a8a', '#4e2060')
   },
   // Dev Çekiç: haddehanenin kızgın demir çekici; çelik gri başlık, kalın tahta sap, kısa çizmeler.
@@ -2223,16 +2584,35 @@ const PAINT: Record<CityKey, Painter> = {
     c.scale(0.84, 0.84)
     if (!air) feet(c, 5, '#3a2e28')
     const squash = b.state === 'hurt' ? 1.5 : 0
-    // sap: kalın tahta, halkalı
+    // kızgınken başlığın çevresinde kor ışığı (iki soluk halka)
+    if (hot) {
+      const gl = 0.5 + 0.5 * Math.sin(t * 9)
+      dab(c, 0, -22.5 + squash, 19 + gl, 11 + gl * 0.6, 'rgba(255,140,60,0.12)')
+      dab(c, 0, -22.5 + squash, 16, 9, 'rgba(255,170,80,0.14)')
+    }
+    // sap: kalın tahta, halkalı; tutma yeri deri sargılı
     blob(c, () => c.roundRect(-3, -19, 6, 17, 1.4), '#a8743e', shade('#6e4622'))
     for (const y of [-14, -8]) stroke(c, [-3, y, 3, y], 0.6, '#6e4622', false)
     stroke(c, [-2, -18, -2, -4], 0.4, '#d0a068', false)
+    blob(c, () => c.roundRect(-3.3, -8, 6.6, 5.4, 1), '#5a3a2a', shade('#3a2218'))
+    for (const y of [-6.8, -5.2, -3.6]) hair(c, [-3, y, 3, y - 0.9], 0.35, '#8a6248')
+    // başlığın üstünde sapın kaması
+    blob(c, () => c.roundRect(-2.4, -30.6 + squash, 4.8, 2.2, 0.6), '#8a5a30')
     // başlık: iri çelik blok, perçinli
     blob(c, () => c.roundRect(-13, -29 + squash, 26, 13 - squash, 2), STEEL, shade(STEEL_SH))
     blob(c, () => c.roundRect(-14.4, -27.6 + squash, 3.4, 10.2 - squash, 1), STEEL_SH)
     blob(c, () => c.roundRect(11, -27.6 + squash, 3.4, 10.2 - squash, 1), STEEL_SH)
     stroke(c, [-11.6, -28 + squash, 11.6, -28 + squash], 0.6, cold ? '#d4dae4' : '#e8c8b8', false)
-    for (const x of [-10, 10]) for (const y of [-26.4, -19]) dab(c, x, y + squash * 0.5, 0.6, 0.6, '#d8dee8')
+    // dövme yüzleri: iki uçta açık halka; gövdede pah gölgesi ve çizikler
+    for (const x of [-12.7, 12.7]) hair(c, [x, -25.6 + squash, x, -19.6], 0.5, cold ? 'rgba(220,226,236,0.7)' : 'rgba(255,214,190,0.6)')
+    c.fillStyle = 'rgba(30,20,50,0.18)'
+    c.fillRect(-12.4, -18.4, 24.8, 1.8)
+    hair(c, [-8, -27, -5.4, -25.6], 0.35, 'rgba(255,255,255,0.4)')
+    hair(c, [6.4, -18.4, 9, -19.6], 0.35, 'rgba(255,255,255,0.3)')
+    for (const x of [-10, 10]) for (const y of [-26.4, -19]) {
+      dab(c, x + 0.2, y + squash * 0.5 + 0.2, 0.7, 0.7, 'rgba(30,20,50,0.35)')
+      dab(c, x, y + squash * 0.5, 0.6, 0.6, '#d8dee8')
+    }
     // kızgın yüz alt kenarında kor parıltısı
     if (!cold) dab(c, 0, -16.6, 9, 0.9, hot ? '#ffb03a' : 'rgba(255,150,60,0.55)')
     // yüz
@@ -2833,9 +3213,19 @@ const PAINT: Record<CityKey, Painter> = {
     stroke(c, [0, -10.6, 0.6, -14], 1.4, '#6a4a2e')
     poly(c, [0.6, -13.6, 7.6, -17.6, 6, -11.6], '#5aa03e', '#3a7028')
     stroke(c, [1.4, -13.6, 5.6, -15], 0.4, '#3a7028', false)
+    fine(() => poly(c, [0.2, -13, -4.4, -15.4, -3.4, -11.6], '#4e8e36', '#3a7028'))
     ell(c, 0, 0, 11.6, 11, '#f6a23c', '#d0742a')
-    stroke(c, [-1, -10.4, -3.4, -6, -3.6, -1], 0.9, '#d0742a', false)
-    dab(c, -6.4, 3.4, 3.4, 2.4, 'rgba(240,90,60,0.45)')
+    // güneş gören yanak kızıl, dipte olgun koyuluk, kadife kabukta ışık
+    dab(c, LIT * 5.6, 3, 5.4, 5, 'rgba(236,84,48,0.22)')
+    dab(c, LIT * 7, 4.4, 3.2, 3, 'rgba(226,60,40,0.22)')
+    dab(c, 0.6, 8.6, 8, 2.2, 'rgba(160,60,30,0.2)')
+    dab(c, -LIT * 3.6, -4.6, 6, 4.6, 'rgba(255,214,130,0.3)')
+    // çekirdek yarığı: koyu oluk, yanında ince ışık
+    hair(c, [-0.6, -10.6, -3.6, -6, -4, -0.6, -2.6, 4.6], 0.9, '#d0742a')
+    hair(c, [0.3, -10.2, -2.6, -6, -3, -0.8], 0.4, 'rgba(255,226,160,0.6)')
+    dab(c, 0.2, -10.6, 1.6, 0.8, '#b85e22')
+    for (const [x, y] of [[-7.6, 1.6], [-5.6, 5.6], [3.4, 6.6], [8.2, -2.4], [6.4, -6.6], [-8.4, -3.6]]) dab(c, x, y, 0.35, 0.35, 'rgba(200,100,42,0.7)')
+    gloss(c, 0, 0, -5.4, -6.2, 2.8, 0.5)
     c.restore()
     if (!roll) {
       eye(c, 0.2, -14, 2.9, mood, t)
@@ -2865,6 +3255,8 @@ const PAINT: Record<CityKey, Painter> = {
       const sit = beat(mood)
       const bx = sit ? -6.6 : Math.cos(t * 3.4) * 15
       const by = sit ? -23.4 : -21 + Math.sin(t * 5.2) * 5
+      // arının ardında noktalı uçuş izi
+      if (!sit) for (let i = 1; i <= 3; i++) dab(c, Math.cos((t - i * 0.07) * 3.4) * 15, -21 + Math.sin((t - i * 0.07) * 5.2) * 5, 0.4, 0.4, `rgba(255,248,220,${0.6 - i * 0.15})`)
       fine(() => {
         ell(c, bx - 0.4, by - 1.5, 1.5, 1 + (sit ? 0 : Math.sin(t * 60) * 0.5), 'rgba(255,255,255,0.85)')
         ell(c, bx, by, 1.9, 1.4, '#f6c84a')
@@ -2944,6 +3336,12 @@ const PAINT: Record<CityKey, Painter> = {
     ell(c, 4, -12.5, 6.8, 6.8, '#f6e8c0', '#c8b47e')
     stroke(c, [-7, -9.4, -5.4, -1], 0.5, '#c8b47e', false)
     stroke(c, [-3, -12.6 - inch, -0.6, -3], 0.5, '#c8b47e', false)
+    // tombul boğumlar: her birinde parıltı, karında kırışık, sırtta soluk benek
+    gloss(c, -6, -5, -1.8, -2.6, 1.2, 0.5)
+    gloss(c, -1, -8 - inch, -1.8, -3, 1.3, 0.5)
+    gloss(c, 4, -12.5, -3, -4, 1.2, 0.35)
+    for (const [x, y] of [[-6.4, -2.4], [-1.6, -4.4 - inch], [3, -7.4]] as const) hair(c, [x - 1.6, y - 0.3, x, y + 0.4, x + 1.6, y - 0.2], 0.35, 'rgba(168,140,84,0.6)')
+    for (const [x, y] of [[-8.6, -6.4], [-3.6, -10.4 - inch]] as const) dab(c, x, y, 0.5, 0.4, 'rgba(200,150,90,0.5)')
     // zuruf: miğferin altından taşan yeşil yapraklar
     fine(() => {
       for (const [x, y, k] of [[-3.4, -15.2, -1], [11.4, -15.2, 1]] as const) poly(c, [x, y - 1.6, x + k * 3.4, y + 0.6, x - k * 0.6, y + 1.6], '#7ab04a', '#4e8030')
@@ -2959,7 +3357,10 @@ const PAINT: Record<CityKey, Painter> = {
       '#a8693a',
       shade('#6e4220'),
     )
-    stroke(c, [0.6, -21, -0.6, -18.4], 0.7, '#d09a62', false)
+    // fındık kabuğu miğfer: boyuna damarlar, parlak tepe, dipte açık kuşak
+    for (const x of [-0.4, 2.6, 5.6, 8.4]) hair(c, [4 + (x - 4) * 0.5, -22.6, x, -16.8], 0.3, 'rgba(110,66,32,0.5)')
+    hair(c, [-2.2, -16.2, 4, -18.4, 10.2, -16.2], 0.7, 'rgba(232,200,150,0.7)')
+    gloss(c, 4, -19.6, -3, -1.6, 1.5, 0.55)
     stroke(c, [4, -23.4, 4.6, -26], 1.2, '#6e4220')
     eye(c, 2.6, -13, 2.3, mood, t)
     eye(c, 8, -13, 2.1, mood, t)
@@ -2975,7 +3376,8 @@ const PAINT: Record<CityKey, Painter> = {
       ell(c, nx, ny, 2.8, 2.6, '#b8743a', '#7e4a20')
       poly(c, [nx - 2, ny - 1.6, nx, ny - 3.4, nx + 2, ny - 1.6], '#e0c08a')
     })
-    dab(c, nx + 0.2, ny + 0.5, 0.8, 0.8, INK)
+    gloss(c, nx, ny, -1.1, -0.6, 0.8, 0.55)
+    dab(c, nx + 0.2, ny + 0.5, 0.8, 0.8, '#2e1a10')
   },
   // Hamsi Kralı: gümüş balık; taç, bordo mavi pelerin, kıvrık Karadeniz bıyığı
   trabzon: (c, b, mood, t) => {
@@ -3008,11 +3410,17 @@ const PAINT: Record<CityKey, Painter> = {
     // pullar
     c.strokeStyle = 'rgba(90,130,160,0.8)'
     c.lineWidth = 0.5
-    for (const [x, y] of [[-5, 1], [-1.6, 2.4], [-4, 4], [1.6, 0.6]]) {
+    for (const [x, y] of [[-5, 1], [-1.6, 2.4], [-4, 4], [1.6, 0.6], [-7.4, 2.4], [0.6, 4.2], [-2.6, 0], [3.4, 3]]) {
       c.beginPath()
       c.arc(x, y, 1.5, 0.3, Math.PI - 0.3)
       c.stroke()
     }
+    // gümüş pul parıltısı, yan çizgi, solungaç ve göğüs yüzgeci
+    for (const [x, y] of [[-5, 1.6], [-1.6, 3], [1.6, 1.2], [-7.4, 3]] as const) dab(c, x - LIT * 0.5, y + 0.3, 0.5, 0.3, 'rgba(255,255,255,0.75)')
+    hair(c, [-9.6, -0.6, -2, -1.6, 4.6, -0.4], 0.35, 'rgba(255,255,255,0.6)')
+    hair(c, [4.4, -3.4, 3.2, 0.4, 4.6, 4], 0.5, 'rgba(66,114,142,0.8)')
+    fine(() => poly(c, [1.6, 2.6, -1.6, 6.4 + Math.sin(t * 9) * 0.5, 3.2, 4.6], '#6a9ab8', '#42728e'))
+    gloss(c, 0, -3.4, -2, -2.6, 2.6, 0.4)
     // pelerin: yorulunca yere serilir
     const fl = out ? 3 : Math.sin(t * 8) * 1.2
     blob(
@@ -3033,6 +3441,9 @@ const PAINT: Record<CityKey, Painter> = {
     // taç
     poly(c, [3.4, -7.6, 4, -13, 6.2, -9.8, 7.8, -13.8, 9.4, -9.6, 11.4, -12.4, 11.6, -6.6], '#f2c14e', '#b8862a')
     dab(c, 7.8, -8.6, 0.8, 0.8, '#d83c36')
+    gloss(c, 7.8, -8.6, -0.25, -0.3, 0.4, 0.8)
+    hair(c, [4.2, -8.2, 11, -7.4], 0.4, 'rgba(255,244,190,0.8)')
+    hair(c, [-5.4, -8, -11, -8.6 + fl, -16.4, -6.4 + fl * 1.6], 0.4, 'rgba(255,170,190,0.45)')
     eye(c, 7.4, -2.2, 2.9, mood, t)
     mouth(c, 11.4, 2.2, 1.4, mood, t)
     // bıyık
@@ -3108,6 +3519,12 @@ const PAINT: Record<CityKey, Painter> = {
     poly(c, [-11, -10, -16, -14.6, -13.6, -9, -16.4, -8.6, -11.6, -6], '#f8f6f0', '#c8ccd2')
     ell(c, -2, -9, 10.6, 7.4, '#f8f6f0', '#c8ccd2')
     poly(c, [-6, -11, -14, -15 - flap, -2, -5], '#e2e4e8', '#a8aeb8')
+    // kanat tüyleri, göğüste kabarık tüy, karında serin gölge, sırtta parıltı
+    for (const k of [0.3, 0.55, 0.8]) hair(c, [-6 + 4 * k, -11 + 6 * k, -14 + 8 * k, -15 - flap * (1 - k) + 6.4 * k], 0.4, '#a8aeb8')
+    hair(c, [-5.6, -11.4, -13.4, -15.2 - flap], 0.45, 'rgba(255,255,255,0.8)')
+    dab(c, 0, -3.8, 7.6, 1.8, 'rgba(110,120,160,0.18)')
+    for (const [x, y] of [[4.4, -8], [6.4, -9.8], [2.6, -5.6], [5.8, -6.2]] as const) hair(c, [x - 1.1, y - 0.4, x, y + 0.5, x + 1.1, y - 0.4], 0.4, '#c8ccd2')
+    gloss(c, -2, -9, -4.6, -4.6, 2.8, 0.45)
     stroke(c, [5, -12, 9.4 + low * 0.6, -16 + low, 6.8 + low, -21 + low * 1.2, 9 + low, -25 + low * 1.4], 4.4, '#f8f6f0')
     // atkı
     const fl = Math.sin(t * 9) * 1.2
@@ -3140,8 +3557,12 @@ const PAINT: Record<CityKey, Painter> = {
       '#d83c36',
       shade('#9e2430'),
     )
+    // bere örgüsü: dikine ilmek çizgileri, kıvrık kenarda fitil
+    for (const x of [-2.6, -0.6, 1.4]) hair(c, [hx + x, hy - 3.6, hx + x * 0.7 - 0.3, hy - 6.4], 0.35, 'rgba(120,24,36,0.55)')
+    hair(c, [hx - 3.4, hy - 4.4, hx - 2.6, hy - 6.2, hx - 1, hy - 6.9], 0.4, 'rgba(255,190,170,0.6)')
     stroke(c, [hx - 4.2, hy - 1.8, hx - 0.6, hy - 3.4, hx + 3, hy - 2.8], 1.3, '#f4ead8')
-    ell(c, hx - 0.8, hy - 7.6, 1.7, 1.7, '#f8fcff', '#c8ccd2')
+    for (const x of [-3, -1.2, 0.8, 2.4]) hair(c, [hx + x, hy - 2.9 - (1.6 - Math.abs(x + 0.6)) * 0.3, hx + x + 0.2, hy - 2 - (1.6 - Math.abs(x + 0.6)) * 0.3], 0.3, 'rgba(160,140,110,0.7)')
+    puff(c, hx - 0.8, hy - 7.6, 1.2, 1.2, 6, 0.8, '#f8fcff', '#c8ccd2')
     aura(c, mood, t, hx - 6, hy - 5, hx + 8.8, hy - 1)
   },
   // Dağ Delen Kazma: iki uçlu demir baş (pala bıyıklı), kayışlı ahşap sap, boynunda Şirin’in al yazması,
@@ -3763,7 +4184,14 @@ const PAINT: Record<CityKey, Painter> = {
       dab(c, x + 0.4, y + 0.4, r, r * 0.8, limp ? '#c89a50' : '#c8862e')
       dab(c, x, y, r, r * 0.8, limp ? '#eccb8a' : '#f8d282')
     }
-    if (!limp) dab(c, -4.6, -9, 2.2, 0.8, 'rgba(255,250,220,0.6)')
+    // kızarmış benekler, hamurun katlandığı yerde gölge, yağ parıltısı
+    for (const [x, y] of [[-9.4, -3.4], [-5, -5.4], [0.6, -12], [9.6, -5.6], [5.6, -3], [-1.4, -2.4], [10, -8.6], [-7.4, -8.6]] as const) dab(c, x, y, 0.5, 0.4, limp ? 'rgba(160,110,50,0.5)' : 'rgba(176,96,30,0.55)')
+    hair(c, [-10.6, -2.4, 0, -1.2, 10.6, -2.4], 0.6, 'rgba(120,70,20,0.3)')
+    dab(c, LIT * 7, -5, 3.4, 3, 'rgba(150,70,40,0.12)')
+    if (!limp) {
+      gloss(c, 0, -8, -5.4, -3.4, 2.4, 0.55)
+      gloss(c, 0, -8, 3.4, -5.6, 1, 0.35)
+    }
     c.restore()
     eye(c, -0.2, -7.6, 2.6, mood, t)
     eye(c, 6.4, -7.6, 2.4, mood, t)
@@ -6282,7 +6710,7 @@ const PAINT: Record<CityKey, Painter> = {
     // kürekler: jantın dışına taşan tahtalar; ışığa bakan (sol üst) açık, öbür yan koyu
     for (let i = 0; i < 8; i++) {
       const a = spin + (i * Math.PI) / 4
-      const lit = Math.cos(a) * 0.707 - Math.sin(a) * 0.707
+      const lit = Math.cos(a) * 0.707 - LIT * Math.sin(a) * 0.707
       c.save()
       c.rotate(a)
       blob(c, () => c.roundRect(-1.9, -R - 3.6, 3.8, 5.6, 0.7), PADDLE)
@@ -6323,23 +6751,24 @@ const PAINT: Record<CityKey, Painter> = {
     c.strokeStyle = 'rgba(220,244,255,0.7)'
     c.lineWidth = 0.5
     c.beginPath()
-    c.arc(0, 0, R - 0.4, Math.PI * 1.08, Math.PI * 1.38)
+    if (LIT > 0) c.arc(0, 0, R - 0.4, Math.PI * 1.08, Math.PI * 1.38)
+    else c.arc(0, 0, R - 0.4, Math.PI * 1.62, Math.PI * 1.92)
     c.stroke()
-    // göbek kapağı: yıllık halkalı tahta, yüz burada
-    ell(c, 0, 0, 6.4, 6.4, HUB, WOOD_SH)
-    c.strokeStyle = 'rgba(126,80,40,0.35)'
+    // göbek kapağı: yıllık halkalı iri tahta, yüz burada (telefonda okunsun diye janta dek büyür)
+    ell(c, 0, 0, 7.6, 7.6, HUB, WOOD_SH)
+    c.strokeStyle = 'rgba(126,80,40,0.3)'
     c.lineWidth = 0.35
-    for (const r of [2.2, 4.4]) {
+    for (const r of [3.4, 5.8]) {
       c.beginPath()
       c.ellipse(0.4, 0.5, r, r * 0.92, 0.3, 0, Math.PI * 2)
       c.stroke()
     }
-    dab(c, -2.4, -3.8, 2.6, 0.9, 'rgba(255,240,212,0.7)')
-    for (const x of [-3.6, 3.8]) dab(c, x, 1.6, 1.1, 0.7, BLUSH)
-    const er = mood === 'dizzy' ? 1.8 : 1.5
-    eye(c, -2.2, -1.4, er, mood, t)
-    eye(c, 2.4, -1.4, er, mood, t)
-    face(c, 0.2, 2.4, 1.1, mood, t, -5, -5.4)
+    gloss(c, 0, 0, -3.2, -4.8, 2.4, 0.5)
+    for (const x of [-5, 5.2]) dab(c, x, 1.8, 1.3, 0.8, BLUSH)
+    const er = mood === 'dizzy' ? 2.4 : 2.15
+    eye(c, -2.9, -1.6, er, mood, t)
+    eye(c, 3.1, -1.6, er, mood, t)
+    face(c, 0.2, 3.2, 1.45, mood, t, -6, -6.4)
     // su: kürek uçlarından damlar (yorgunken yavaş sızar, uykuda durur)
     if (mood !== 'sleep' && !rush) {
       const n = out ? 2 : 3
@@ -6443,7 +6872,7 @@ const PAINT: Record<CityKey, Painter> = {
     // kıvrık kuyruk: incelen boğumlar, ucu öne, karnın altına kıvrılır
     const tail: [number, number, number][] = [[-1.8, -8.2, 3.2], [-2.4, -5.6, 2.8], [-1.4, -3.2, 2.4], [0.8, -2, 2], [2.8, -2.6, 1.6], [3.4, -4.4, 1.3], [2.2, -5.4, 1], [1.2, -4.6, 0.8]]
     for (let i = tail.length - 1; i >= 0; i--) ell(c, tail[i][0], tail[i][1], tail[i][2] * 0.62, tail[i][2] * 0.62, i % 2 ? GOLD_D : GOLD, GOLD_SH)
-    for (const [x, y, r] of tail.slice(0, 5)) dab(c, x - r * 0.2, y - r * 0.25, r * 0.28, r * 0.16, 'rgba(255,240,176,0.75)')
+    for (const [x, y, r] of tail.slice(0, 5)) dab(c, x - LIT * r * 0.2, y - r * 0.25, r * 0.28, r * 0.16, 'rgba(255,240,176,0.75)')
     // sırt yüzgeci: ince kaburgalı yelpaze
     blob(
       c,
@@ -6482,7 +6911,8 @@ const PAINT: Record<CityKey, Painter> = {
     for (const [x, y] of [[-2.6, -20.2], [-4.2, -17.6], [-4.6, -14.6]] as const) fine(() => poly(c, [x, y - 0.6, x - 1.4, y - 0.2, x + 0.2, y + 0.9], GOLD_D))
     // göğüste akik taşı
     fine(() => ell(c, 1.2, -14, 1.4, 1.6, CARN, '#6e1a14'))
-    dab(c, 0.8, -14.7, 0.45, 0.35, '#ffd8c8')
+    gloss(c, 1.2, -14, -0.45, -0.7, 0.6, 0.75)
+    gloss(c, 0.6, -11.6, -2.2, -4.2, 1.6, 0.4)
     // karnın önünden sallanan üç inci sarkaç (yerçekimiyle hep aşağı)
     for (const [px, py, ph] of [[4.4, -8.6, 0], [5.8, -10.4, 1.3], [6.4, -12.6, 2.6]] as const) {
       const sw = Math.sin(t * (rush || mad(mood) ? 12 : 2.4) + ph) * (rush ? 0.5 : 0.18)
@@ -6491,14 +6921,14 @@ const PAINT: Record<CityKey, Painter> = {
       c.rotate(-lean + sw)
       stroke(c, [0, 0, 0, 2.2], 0.3, GOLD_D, false)
       fine(() => ell(c, 0, 3.2, 1, 1.05, PEARL, PEARL_SH))
-      dab(c, -0.35, 2.8, 0.3, 0.3, '#ffffff')
+      dab(c, -LIT * 0.35, 2.8, 0.3, 0.3, '#ffffff')
       c.restore()
     }
     wing(0, 0.92, GOLD, -0.1 - flap)
-    // baş, taç, aşağı eğik burun
-    fine(() => poly(c, [-1, -24.6, -1, -27.6, 0.2, -25.8, 1.2, -28.4, 2.2, -25.6, 3.4, -27.2, 3.6, -24.4], GOLD, GOLD_SH))
-    dab(c, 1.2, -26.4, 0.45, 0.45, CARN)
-    ell(c, 2.4, -22.8, 3.5, 3, GOLD, GOLD_SH, 0.3)
+    // baş (iri: göz telefonda okunur), taç, aşağı eğik burun
+    fine(() => poly(c, [-1.2, -25.4, -1.2, -28.6, 0.2, -26.8, 1.4, -29.6, 2.6, -26.6, 4, -28.4, 4.2, -25.2], GOLD, GOLD_SH))
+    dab(c, 1.4, -27.5, 0.5, 0.5, CARN)
+    ell(c, 2.4, -23, 4.3, 3.7, GOLD, GOLD_SH, 0.3)
     blob(
       c,
       () => {
@@ -6512,10 +6942,10 @@ const PAINT: Record<CityKey, Painter> = {
       shade(GOLD_SH),
     )
     stroke(c, [5.2, -23, 8.6, -21.4], 0.35, 'rgba(255,240,176,0.8)', false)
-    dab(c, 1.2, -24.8, 1.6, 0.6, 'rgba(255,246,206,0.8)')
-    dab(c, 3.6, -20.6, 0.9, 0.6, BLUSH)
-    eye(c, 2.4, -23.4, mood === 'dizzy' ? 1.9 : 1.65, mood, t)
-    mouth(c, 9.2, -20.6, 0.65, mood, t)
+    gloss(c, 2.4, -23, -1.8, -2.7, 1.5, 0.55)
+    dab(c, 4.4, -20.4, 1, 0.65, BLUSH)
+    eye(c, 2.6, -23.4, mood === 'dizzy' ? 2.4 : 2.15, mood, t)
+    mouth(c, 9.2, -20.5, 0.8, mood, t)
     // altın pırıltısı
     const tw = frac(t * 0.8)
     if (tw < 0.25 && !out) {
@@ -6529,9 +6959,9 @@ const PAINT: Record<CityKey, Painter> = {
       const jx = 11.4 + Math.sin(t * 30) * 0.3
       dab(c, jx, -20.2, g * 2.2, g * 2.2, 'rgba(255,250,230,0.35)')
       fine(() => ell(c, jx, -20.2, g, g, PEARL, PEARL_SH))
-      dab(c, jx - g * 0.35, -20.2 - g * 0.35, g * 0.3, g * 0.3, '#ffffff')
+      gloss(c, jx, -20.2, -g * 0.35, -g * 0.35, g * 0.45, 0.9)
     }
-    aura(c, mood, t, -1.6, -26.8, 10, -21.4)
+    aura(c, mood, t, -2.2, -27.4, 10, -21.4)
     c.restore()
   },
   // Demirkazık Yaban Keçisi: Aladağlar'ın dev yaban keçisi; boğumlu, kılıç gibi geriye kıvrılan boynuzlar, kara sakal, kara
@@ -6630,13 +7060,16 @@ const PAINT: Record<CityKey, Painter> = {
     leg(-6.6, hipY, legsA[0][0], legsA[0][1], COAT_D)
     leg(4, hipY, legsA[1][0], legsA[1][1], COAT_D)
     // baş: toslarken yere eğilir (boynuzlar öne), atışta kalkar, yorgunken yere iner
+    // baş ve boynuzlar gövdeye göre iri çizilir: göz ve ağız telefonda okunur
+    const HEAD = 1.3
     const hx = kneel ? 10.4 : rush ? 11.6 : toss ? 8.6 : 9.4
-    const hy = kneel ? -9 + (out ? 0.6 : 0) : rush ? -13.6 + drop : toss ? -22.4 : -20.4 + drop
+    const hy = kneel ? -9.6 + (out ? 0.6 : 0) : rush ? -13.6 + drop : toss ? -22.4 : -20.4 + drop
     const ha = kneel ? 0.45 : rush ? 1.15 : toss ? -0.3 : crouch ? 0.4 : 0.12 + (mad(mood) ? 0.18 : 0)
     // uzak boynuz (başın arkasında)
     c.save()
     c.translate(hx, hy)
     c.rotate(ha)
+    c.scale(HEAD, HEAD)
     horn(0.6, -2.4, 0.92, '#8a7c62', false)
     c.restore()
     // boyun
@@ -6674,9 +7107,12 @@ const PAINT: Record<CityKey, Painter> = {
     c.lineWidth = 0.5
     c.lineCap = 'round'
     c.beginPath()
-    c.ellipse(-1.6, by, 8.2, 4.3 + breath, 0, Math.PI * 1.04, Math.PI * 1.22)
+    if (LIT > 0) c.ellipse(-1.6, by, 8.2, 4.3 + breath, 0, Math.PI * 1.04, Math.PI * 1.22)
+    else c.ellipse(-1.6, by, 8.2, 4.3 + breath, 0, Math.PI * 1.78, Math.PI * 1.96)
     c.stroke()
     c.restore()
+    // kısa sert kıl: sırtta ve sağrıda tutam tutam
+    for (const [x, y] of [[-7.2, by - 0.4], [-3.6, by - 1.6], [0.8, by - 0.8], [3.6, by - 2.2]]) hair(c, [x - 0.8, y - 0.5, x, y + 0.4], 0.35, 'rgba(90,58,36,0.32)')
     // yakın bacaklar
     leg(-5, hipY + 0.2, legsA[2][0], legsA[2][1], COAT)
     leg(5.6, hipY + 0.4, legsA[3][0], legsA[3][1], COAT)
@@ -6684,6 +7120,7 @@ const PAINT: Record<CityKey, Painter> = {
     c.save()
     c.translate(hx, hy)
     c.rotate(ha)
+    c.scale(HEAD, HEAD)
     // kulak: geriye yatık
     poly(c, [-2, -1.4, -5, -2.4 + Math.sin(t * 2) * 0.3, -2.2, -0.2], COAT_D, COAT_SH)
     blob(
@@ -6711,17 +7148,17 @@ const PAINT: Record<CityKey, Painter> = {
       ),
     )
     dab(c, 4.9, 1, 0.5, 0.4, '#3a2418')
-    dab(c, -0.6, -2.2, 1.8, 0.5, 'rgba(255,246,222,0.7)')
-    dab(c, 2.2, 1.2, 0.9, 0.55, BLUSH)
-    eye(c, 0.6, -0.6, mood === 'dizzy' ? 1.7 : 1.4, mood, t)
-    mouth(c, 4, 2, 0.75, mood, t)
+    hair(c, [-1.8, -2.1, 0.4, -2.6, 2.4, -1.9], 0.4, 'rgba(255,246,222,0.7)')
+    dab(c, 2.6, 1.4, 0.9, 0.55, BLUSH)
+    eye(c, 0.5, -0.5, mood === 'dizzy' ? 1.85 : 1.65, mood, t)
+    mouth(c, 4, 2, 0.8, mood, t)
     // yakın boynuz
     horn(-0.2, -2, 1, HORN, true)
     c.restore()
     // atış: boynuzlarının üstünde karlı kaya titrer
     if (toss) {
       const rx = hx - 3 + Math.sin(t * 30) * 0.4
-      const ry = hy - 13
+      const ry = hy - 16
       blob(
         c,
         () => {
@@ -6741,7 +7178,7 @@ const PAINT: Record<CityKey, Painter> = {
     }
     const ca = Math.cos(ha)
     const sa = Math.sin(ha)
-    aura(c, mood, t, hx - 3 * ca + 3 * sa, hy - 3 * sa - 3 * ca, hx + 5.4 * ca - 0.6 * sa, hy + 5.4 * sa + 0.6 * ca)
+    aura(c, mood, t, hx - 3.9 * ca + 3.9 * sa, hy - 3.9 * sa - 3.9 * ca, hx + 7 * ca - 0.8 * sa, hy + 7 * sa + 0.8 * ca)
   },
   // Büryan Kuyusu: Siirt'in toprağa gömülü kuyu fırını; taş örgülü kil gövde, isli ağız, ağzından alev ve kıvılcım, üstünde
   // büryan kancalı demir çubuk, iki yanında demir kulp. Yerden kabarıp çıkar; atışta ağzının üstünde iri bir köz titrer;
@@ -6797,8 +7234,11 @@ const PAINT: Record<CityKey, Painter> = {
     c.stroke()
     // ağız çevresi is, altta ateşin ılık yansıması
     dab(c, 0, -18.6, 12, 3.4, 'rgba(46,24,20,0.42)')
-    dab(c, -6.4, -10, 2, 6, 'rgba(255,226,180,0.22)')
-    dab(c, 8, -9, 2.4, 7, 'rgba(60,30,70,0.18)')
+    dab(c, -LIT * 6.8, -10, 2, 6, 'rgba(255,226,180,0.22)')
+    dab(c, LIT * 8, -9, 2.4, 7, 'rgba(60,30,70,0.18)')
+    // ağızdan aşağı sızan is izleri, taşlarda yer yer açık yüz
+    for (const [x, l] of [[-7.4, 3.4], [-2.2, 2.2], [5.6, 4]] as const) hair(c, [x, -16.6, x * 1.04, -16.6 + l], 0.7, 'rgba(46,24,20,0.3)')
+    for (const [x, y] of [[-6.4, -12.6], [1.6, -8.4], [6.8, -12.4], [-3, -4.2]] as const) dab(c, x, y, 1.5, 0.8, 'rgba(255,214,170,0.2)')
     c.restore()
     // toprak: kuyunun dibine yığılmış
     blob(
@@ -6846,7 +7286,7 @@ const PAINT: Record<CityKey, Painter> = {
     c.lineWidth = 1.7
     c.stroke()
     c.restore()
-    stroke(c, [-8.6, -20.4, -5, -21.4, -1, -21.7], 0.45, 'rgba(255,236,206,0.75)', false)
+    hair(c, [-LIT * 8.6, -20.4, -LIT * 5, -21.4, -LIT * 1, -21.7], 0.45, 'rgba(255,236,206,0.75)')
     // büryan kancalı demir çubuk
     stroke(c, [-8.6, -20.8, 8.6, -20.8], 0.8, IRON)
     for (const x of [-3, 3]) stroke(c, [x, -20.8, x, -18.4, x + 1, -17.6, x + 1.8, -18.2], 0.4, IRON, false)
@@ -6868,11 +7308,11 @@ const PAINT: Record<CityKey, Painter> = {
         c.restore()
       }
     // yüz: gövdenin önünde
-    for (const x of [-6.2, 6.2]) dab(c, x, -8.4, 1.5, 0.9, BLUSH)
-    const er = mood === 'dizzy' ? 2.3 : 2
-    eye(c, -3.6, -11.4, er, mood, t)
-    eye(c, 3.6, -11.4, er, mood, t)
-    face(c, 0, -6.6, 1.6, mood, t, -7.6, -15.4)
+    for (const x of [-7.2, 7.2]) dab(c, x, -8, 1.6, 1, BLUSH)
+    const er = mood === 'dizzy' ? 2.7 : 2.45
+    eye(c, -4, -11.2, er, mood, t)
+    eye(c, 4, -11.2, er, mood, t)
+    face(c, 0, -6, 1.9, mood, t, -8.2, -15.2)
     c.restore()
     // atış: ağzının üstünde iri köz titrer
     if (toss) {
@@ -6938,42 +7378,41 @@ const PAINT: Record<CityKey, Painter> = {
     // sarkıt: tavandan sivrilerek ikizine iner, yanları dalgalı akıntı
     const body = () => {
       c.moveTo(-1.4, -8.6)
-      c.bezierCurveTo(-3.4, -11, -5.6, -12.6, -6.4, -14.6)
-      c.quadraticCurveTo(-7.4, -16, -8.6, -17)
-      c.bezierCurveTo(-10.2, -18.6, -10.8, -22, -10.2, -25.4)
+      c.bezierCurveTo(-3, -10.4, -6.2, -11.2, -7.2, -13.2)
+      c.quadraticCurveTo(-8.2, -14.8, -9.2, -15.8)
+      c.bezierCurveTo(-10.7, -17.6, -10.9, -22, -10.2, -25.4)
       c.lineTo(10.2, -25.4)
-      c.bezierCurveTo(10.8, -22, 10.2, -18.6, 8.6, -17)
-      c.quadraticCurveTo(7.2, -15.8, 6.4, -14.6)
-      c.bezierCurveTo(5.6, -12.6, 3.4, -11, 1.4, -8.6)
+      c.bezierCurveTo(10.9, -22, 10.7, -17.6, 9.2, -15.8)
+      c.quadraticCurveTo(8.2, -14.8, 7.2, -13.2)
+      c.bezierCurveTo(6.2, -11.2, 3, -10.4, 1.4, -8.6)
     }
+    // gövde dolgun: yüz ona sığar (telefonda okunur). Ayrıntı kırpmasız, şeklin içinde kalır
     blob(c, body, STONE, shade(STONE_SH))
-    c.save()
-    c.beginPath()
-    body()
-    c.closePath()
-    c.clip()
-    // dikine akıntı yolları, solda ılık ışık, sağda serin gölge
+    // dikine akıntı yolları, ışık yanında ılık parıltı, öbür yanda serin gölge
     c.strokeStyle = BAND
     c.lineWidth = 0.45
+    c.lineCap = 'round'
     c.beginPath()
     for (const k of [-1, 1]) {
       c.moveTo(k * 9.6, -22.4)
-      c.quadraticCurveTo(k * 8.6, -18.4, k * 6.8, -15.6)
+      c.quadraticCurveTo(k * 9, -18.4, k * 7.4, -14.6)
     }
     for (const [x, l] of [[-5, 2.4], [-1.6, 1.4], [2.4, 2], [6, 1.6]] as const) {
-      c.moveTo(x, -25)
-      c.lineTo(x * 0.96, -25 + l)
+      c.moveTo(x, -24.6)
+      c.lineTo(x * 0.96, -24.6 + l)
     }
-    c.moveTo(-1.4, -12.6)
-    c.lineTo(0, -9.6)
+    c.moveTo(-1.2, -12)
+    c.lineTo(0, -9.8)
     c.stroke()
     // ucu demirli suyla ılık koyulaşır
-    dab(c, 0, -10.4, 3.4, 2.2, 'rgba(176,120,64,0.22)')
-    dab(c, -7.6, -20, 2, 5, 'rgba(255,248,226,0.38)')
-    dab(c, 8.2, -19, 2.2, 6, 'rgba(70,60,110,0.17)')
-    c.restore()
-    // ıslak parıltı
-    stroke(c, [-9.4, -23.8, -9.4, -20.4, -7.4, -16.8], 0.55, WET, false)
+    dab(c, 0, -10.8, 2.2, 1.6, 'rgba(176,120,64,0.22)')
+    dab(c, -LIT * 7.4, -20, 1.9, 4.6, 'rgba(255,248,226,0.38)')
+    dab(c, LIT * 7.8, -19.6, 1.8, 4.2, 'rgba(70,60,110,0.17)')
+    // ıslak parıltı ve kalsit pırıltısı
+    hair(c, [-LIT * 9.5, -23.6, -LIT * 9.6, -20.2, -LIT * 8.2, -16.6], 0.55, WET)
+    gloss(c, 0, -20, -6.6, -3.4, 1.5, 0.45)
+    const tw = 0.5 + 0.5 * Math.sin(t * 3.1)
+    if (!out) spark(c, LIT * 7.6, -22.6, 0.7 + tw * 0.6, 0.4, 'rgba(255,255,250,0.9)')
     // koptuğu tavan parçası: kırık üst kenarlı koyu kaya, altından küçük sarkıtlar sarkar
     for (const [x, l] of [[-11.8, 4.2], [-9.4, 2.4], [11.6, 5.4]] as const) fine(() => poly(c, [x - 1.1, -25, x + 1.1, -25, x + 0.1, -25 + l], STONE_D, STONE_SH))
     blob(
@@ -7021,13 +7460,13 @@ const PAINT: Record<CityKey, Painter> = {
       }
     // sarkıtla dikitin değdiği yerde su boncuğu
     fine(() => ell(c, 0, -8.9, 1.1, 1.3, WATER, WATER_SH))
-    dab(c, -0.4, -9.4, 0.35, 0.35, '#ffffff')
+    dab(c, -LIT * 0.4, -9.4, 0.35, 0.35, '#ffffff')
     // yüz
-    for (const x of [-6.4, 6.4]) dab(c, x, -16.8, 1.5, 0.9, BLUSH)
-    const er = mood === 'dizzy' ? 2.3 : 2
-    eye(c, -3.4, -20.4, er, mood, t)
-    eye(c, 3.4, -20.4, er, mood, t)
-    face(c, 0, -15.8, 1.5, mood, t, -8, -24)
+    for (const x of [-7.4, 7.4]) dab(c, x, -16.4, 1.6, 1, BLUSH)
+    const er = mood === 'dizzy' ? 2.8 : 2.55
+    eye(c, -3.9, -20.2, er, mood, t)
+    eye(c, 3.9, -20.2, er, mood, t)
+    face(c, 0, -14.8, 1.85, mood, t, -8.6, -24)
     c.restore()
   },
   // Kerkenes Grifonu: Kerkenes Dağı'ndaki Frig kentinin kabartmasından inmiş kanatlı aslan-kartal; aslan gövdesi ve püsküllü
@@ -7127,8 +7566,10 @@ const PAINT: Record<CityKey, Painter> = {
     }
     // gövde
     blob(c, () => c.ellipse(-1.4, -10.6 + drop, 9.4, 5, -0.06, 0, Math.PI * 2), FUR, shade(FUR_SH))
-    dab(c, -3.4, -14.2 + drop, 5, 1.2, 'rgba(255,240,200,0.4)')
+    dab(c, -1.4 - LIT * 2.4, -14.2 + drop, 5, 1.2, 'rgba(255,240,200,0.4)')
     dab(c, 0, -6.8 + drop, 7, 1.3, 'rgba(70,50,90,0.18)')
+    // kısa aslan tüyü: sağrıda ve karında tutamlar
+    for (const [x, y] of [[-8, -11.4], [-5.2, -8.6], [-3.6, -12.2], [-1, -8.2], [-6.6, -13.4]] as const) hair(c, [x - 0.9, y - 0.3 + drop, x, y + 0.5 + drop, x + 0.9, y + drop], 0.35, 'rgba(122,70,26,0.4)')
     // omuzda Frig sarmalı
     c.strokeStyle = 'rgba(122,70,26,0.6)'
     c.lineWidth = 0.4
@@ -7168,35 +7609,37 @@ const PAINT: Record<CityKey, Painter> = {
     )
     for (const [x, y] of [[4.4, -13.4], [6, -11.6], [5.8, -14.8], [7.4, -13]] as const) stroke(c, [x - 0.8, y + drop * 0.7, x, y + 0.7 + drop * 0.7, x + 0.8, y + drop * 0.7], 0.3, 'rgba(138,114,84,0.6)', false)
     // tepe topuzu ve kulak
-    stroke(c, [hx - 0.6, hy - 3, hx - 1.4, hy - 6], 0.5, FEATHER_SH, false)
-    fine(() => ell(c, hx - 1.5, hy - 6.5, 1, 1, BEAK, BEAK_SH))
-    fine(() => poly(c, [hx - 3.4, hy - 1.6, hx - 4.2, hy - 5.6, hx - 1.6, hy - 2.8], FEATHER, FEATHER_SH))
-    ell(c, hx, hy, 3.9, 3.5, FEATHER, FEATHER_SH)
-    dab(c, hx - 1.4, hy - 2.2, 1.8, 0.7, 'rgba(255,252,238,0.8)')
+    stroke(c, [hx - 0.6, hy - 3.6, hx - 1.4, hy - 6.8], 0.5, FEATHER_SH, false)
+    fine(() => ell(c, hx - 1.5, hy - 7.3, 1, 1, BEAK, BEAK_SH))
+    fine(() => poly(c, [hx - 3.8, hy - 1.8, hx - 5, hy - 6.2, hx - 1.8, hy - 3.2], FEATHER, FEATHER_SH))
+    // baş iri: göz telefonda okunur; ensede tüy tutamları
+    ell(c, hx, hy, 4.7, 4.2, FEATHER, FEATHER_SH)
+    gloss(c, hx, hy, -1.9, -2.8, 1.7, 0.5)
+    for (const [x, y] of [[-3.4, 0.6], [-2.6, 2.4], [-1.2, 3.4]] as const) hair(c, [hx + x - 0.7, hy + y - 0.3, hx + x, hy + y + 0.4, hx + x + 0.7, hy + y - 0.2], 0.3, 'rgba(138,114,84,0.6)')
     // kanca gaga
     blob(
       c,
       () => {
-        c.moveTo(hx + 2.6, hy - 1.8)
-        c.quadraticCurveTo(hx + 6.6, hy - 2.4, hx + 6.8, hy + 1.4)
-        c.quadraticCurveTo(hx + 6.6, hy + 3, hx + 5.6, hy + 2.8)
-        c.quadraticCurveTo(hx + 5.2, hy + 1.2, hx + 2.8, hy + 1.6)
+        c.moveTo(hx + 3.4, hy - 2)
+        c.quadraticCurveTo(hx + 7.6, hy - 2.6, hx + 7.8, hy + 1.6)
+        c.quadraticCurveTo(hx + 7.6, hy + 3.3, hx + 6.5, hy + 3.1)
+        c.quadraticCurveTo(hx + 6, hy + 1.3, hx + 3.6, hy + 1.8)
       },
       BEAK,
       shade(BEAK_SH),
     )
-    stroke(c, [hx + 3.2, hy - 1.2, hx + 5.8, hy - 1.2], 0.35, 'rgba(255,240,190,0.8)', false)
-    dab(c, hx - 0.8, hy + 1.8, 1.1, 0.6, BLUSH)
-    eye(c, hx + 0.6, hy - 0.8, mood === 'dizzy' ? 1.9 : 1.7, mood, t)
-    mouth(c, hx + 4.4, hy + 2, 0.7, mood, t)
-    aura(c, mood, t, hx - 2.8, hy - 4, hx + 7.2, hy - 1)
+    hair(c, [hx + 4.2, hy - 1.3, hx + 6.8, hy - 1.3], 0.35, 'rgba(255,240,190,0.8)')
+    dab(c, hx - 0.6, hy + 2.3, 1.2, 0.7, BLUSH)
+    eye(c, hx + 0.9, hy - 0.9, mood === 'dizzy' ? 2.45 : 2.2, mood, t)
+    mouth(c, hx + 5.2, hy + 2.3, 0.75, mood, t)
+    aura(c, mood, t, hx - 3.2, hy - 4.8, hx + 8.2, hy - 1)
     wing(0.4, 0.94, WING)
     // atış: başının üstünde taş titrer
     if (toss) {
       const jx = Math.sin(t * 30) * 0.4
       ell(c, hx - 1 + jx, hy - 10.4, 3.2, 2.6, STONE, '#5a5048')
       stroke(c, [hx - 2.4 + jx, hy - 11.2, hx - 1 + jx, hy - 10.2, hx + 0.2 + jx, hy - 11], 0.35, 'rgba(70,60,52,0.7)', false)
-      dab(c, hx - 2 + jx, hy - 11.8, 1, 0.5, 'rgba(255,248,230,0.6)')
+      gloss(c, hx - 1 + jx, hy - 10.4, -1.1, -1.4, 1.1, 0.4)
     }
     c.restore()
   },
@@ -7252,9 +7695,16 @@ const PAINT: Record<CityKey, Painter> = {
     // katmanlar, ışık, gölge, liken
     stroke(c, [-13, -16.6, -5, -15.6, 3, -17, 13, -15.8], 0.7, 'rgba(222,182,140,0.55)', false)
     stroke(c, [-13, -4.4, -6, -5.2, 2, -4, 13, -5], 0.6, 'rgba(110,64,40,0.35)', false)
-    dab(c, -5.4, -17.4, 4.6, 2.4, 'rgba(255,236,206,0.32)')
-    dab(c, 9, -8, 3, 7, 'rgba(60,40,90,0.18)')
+    dab(c, -LIT * 5.4, -17.8, 4.6, 2.4, 'rgba(255,236,206,0.32)')
+    dab(c, LIT * 9, -8, 3, 7, 'rgba(60,40,90,0.18)')
     for (const [x, y, r] of [[-9.6, -7.4, 1.2], [7.6, -16.6, 0.9], [-1.4, -20.4, 0.8]] as const) dab(c, x, y, r, r * 0.7, 'rgba(184,180,90,0.6)')
+    // tortul damarlar ve gömülü çakıllar
+    hair(c, [-12, -10.4, -7.6, -10, -5.4, -11], 0.4, 'rgba(110,64,40,0.3)')
+    hair(c, [6.6, -3.2, 9, -2.6, 12, -3.4], 0.4, 'rgba(222,182,140,0.4)')
+    for (const [x, y] of [[-8, -3.4], [-10, -15], [10.4, -5.6], [6.4, -20]] as const) {
+      dab(c, x, y, 0.8, 0.55, 'rgba(90,52,36,0.4)')
+      dab(c, x - LIT * 0.2, y - 0.2, 0.5, 0.3, 'rgba(236,206,170,0.6)')
+    }
     c.restore()
     // çatlak
     stroke(c, [9.4, -13, 10.4, -10.6, 9.6, -8.8], 0.4, 'rgba(70,40,30,0.6)', false)
@@ -7318,17 +7768,17 @@ const PAINT: Record<CityKey, Painter> = {
     // gözler, kaya kaşı göze inmez
     stroke(c, [-6.6, -19, -3.6, -19.6, -1, -19], 0.6, ROCK_D, false)
     for (const x of [-7.2, 8.6]) dab(c, x, -11.6, 1.5, 0.9, BLUSH)
-    const er = mood === 'dizzy' ? 2.4 : 2.1
-    eye(c, -3.6, -15, er, mood, t)
-    eye(c, 4.6, -15, er, mood, t)
-    aura(c, mood, t, -8.6, -19, mx + rx + 1.6, my - 2)
+    const er = mood === 'dizzy' ? 2.7 : 2.45
+    eye(c, -3.8, -15.2, er, mood, t)
+    eye(c, 4.8, -15.2, er, mood, t)
+    aura(c, mood, t, -8.6, -19.6, mx + rx + 1.6, my - 2)
     c.restore()
     // atış: tepesinde volkan taşı titrer
     if (toss) {
       const jx = Math.sin(t * 30) * 0.4
       ell(c, jx, -30, 3.4, 2.8, '#8a6656', '#4a3028')
       for (const [x, y] of [[-1.2, -30.6], [0.8, -29.2], [1.6, -31]] as const) dab(c, jx + x, y, 0.4, 0.35, 'rgba(50,30,26,0.7)')
-      dab(c, jx - 1.2, -31.6, 1.1, 0.5, 'rgba(255,236,210,0.55)')
+      gloss(c, jx, -30, -1.3, -1.5, 1.1, 0.4)
     }
     c.restore()
   },
@@ -7447,31 +7897,27 @@ const PAINT: Record<CityKey, Painter> = {
     stroke(c, [-11, -1, 8.4, -1], 0.4, 'rgba(255,240,200,0.7)', false)
     for (const x of [-9.6, -4, 3.6]) dab(c, x, 0.3, 0.35, 0.35, BEAM_SH)
     fine(() => ell(c, 0, 0.4, 1.2, 1.2, STEEL, STEEL_SH))
+    // at başı: geniş alınlı, yüz ona sığar (telefonda göz ve ağız okunur); ucunda kırmızı bant ve perçinler
     const head = () => {
-      c.moveTo(7, -3.4)
-      c.quadraticCurveTo(14.4, -5, 15.6, 1)
-      c.quadraticCurveTo(16, 7.4, 12.4, 11)
-      c.lineTo(9.8, 10.2)
-      c.quadraticCurveTo(12, 4.4, 7, 2)
+      c.moveTo(4.4, -4.4)
+      c.quadraticCurveTo(14.8, -6.8, 16.3, 1)
+      c.quadraticCurveTo(16.9, 8, 12.6, 11.6)
+      c.lineTo(9.2, 10.8)
+      c.quadraticCurveTo(10.6, 5.6, 4.4, 2.8)
     }
     blob(c, head, BEAM, shade(BEAM_SH))
-    c.save()
-    c.beginPath()
-    head()
-    c.closePath()
-    c.clip()
-    dab(c, 14.8, 5, 1.6, 5, 'rgba(70,40,90,0.2)')
-    stroke(c, [6, 1.2, 10.4, 2.6, 16.4, 2.2], 0.8, 'rgba(180,72,58,0.75)', false)
-    c.restore()
-    stroke(c, [8, -3.4, 12.4, -3.6, 14.8, -1.2], 0.45, 'rgba(255,244,210,0.85)', false)
+    hair(c, [10.3, 8.5, 14.3, 8.7], 1, 'rgba(180,72,58,0.8)')
+    hair(c, [6, -3.6, 9.2, -4.1, 12.6, -3.4], 0.45, 'rgba(255,244,210,0.85)')
+    gloss(c, 10.6, 0, -4.6, -2.4, 1.3, 0.4)
+    for (const [x, y] of [[5.6, 1.6], [14.9, -2.6], [11.4, 10.2]]) dab(c, x, y, 0.32, 0.32, BEAM_SH)
     // askı teli
-    stroke(c, [11.2, 10.6, 11.2, 11.6], 0.35, STEEL_L, false)
-    for (const x of [8.8, 14.6]) dab(c, x, 4.4, 1, 0.6, BLUSH)
-    const er = mood === 'dizzy' ? 1.7 : 1.5
-    eye(c, 9.8, -0.6, er, mood, t)
-    eye(c, 12.9, -0.8, er, mood, t)
-    mouth(c, 12, 5, 0.85, mood, t)
-    aura(c, mood, t, 8.2, -3.8, 15.6, 4)
+    stroke(c, [11.2, 11.2, 11.2, 12.2], 0.35, STEEL_L, false)
+    for (const x of [6.9, 15]) dab(c, x, 3.2, 1.1, 0.7, BLUSH)
+    const er = mood === 'dizzy' ? 2.3 : 2.1
+    eye(c, 8.5, -0.5, er, mood, t)
+    eye(c, 13, -0.7, er, mood, t)
+    mouth(c, 11.9, 5.2, 1.2, mood, t)
+    aura(c, mood, t, 6.2, -5, 16.4, 4)
     // atış: kafanın ucunda kara damla titrer
     if (toss) {
       const g = 1.6 + Math.abs(Math.sin(t * 9)) * 0.3
@@ -7549,7 +7995,7 @@ const PAINT: Record<CityKey, Painter> = {
           shade(QUINCE_SH, 0.6, -0.5),
         ),
       )
-      dab(c, x - r * 0.35, y - r * 0.35, r * 0.32, r * 0.22, 'rgba(255,248,210,0.75)')
+      gloss(c, x, y, -r * 0.35, -r * 0.35, r * 0.42, 0.65)
       stroke(c, [x, y - r * 1.05, x + r * 0.2, y - r * 1.5], 0.3, '#6a4a24', false)
     }
     c.save()
@@ -7580,13 +8026,14 @@ const PAINT: Record<CityKey, Painter> = {
     c.scale(2 - sq, sq)
     // gövde: dipte genişleyen boğumlu kütük
     const trunk = () => {
-      c.moveTo(-7.6, -1.2)
-      c.quadraticCurveTo(-5, -3, -5.3, -8)
-      c.quadraticCurveTo(-5.7, -14, -4.6, -18.4)
-      c.lineTo(4.6, -18.4)
-      c.quadraticCurveTo(5.7, -14, 5.3, -8)
-      c.quadraticCurveTo(5, -3, 7.6, -1.2)
-      c.quadraticCurveTo(0, 0.6, -7.6, -1.2)
+      // kalın gövde: yüz ona sığar (telefonda okunur)
+      c.moveTo(-9, -1.2)
+      c.quadraticCurveTo(-6.4, -3, -6.7, -8)
+      c.quadraticCurveTo(-7.1, -14, -5.8, -18.4)
+      c.lineTo(5.8, -18.4)
+      c.quadraticCurveTo(7.1, -14, 6.7, -8)
+      c.quadraticCurveTo(6.4, -3, 9, -1.2)
+      c.quadraticCurveTo(0, 0.6, -9, -1.2)
     }
     blob(c, trunk, BARK, shade(BARK_SH))
     c.save()
@@ -7595,11 +8042,13 @@ const PAINT: Record<CityKey, Painter> = {
     c.closePath()
     c.clip()
     // çınar kabuğu: soyulmuş açık yamalar, dikey damar, sol ılık sağ serin
-    for (const [x, y, rx, ry, col] of [[-3.4, -15.2, 1.6, 1.1, '#c8b48a'], [3.4, -4.4, 1.8, 1.2, '#b0a874'], [-4, -5.6, 1.2, 0.9, '#a8a070'], [3.6, -16.4, 1, 0.8, '#c0b080']] as const)
+    for (const [x, y, rx, ry, col] of [[-4.6, -16, 1.6, 1.1, '#c8b48a'], [4.6, -4, 1.8, 1.2, '#b0a874'], [-5.2, -5, 1.2, 0.9, '#a8a070'], [5, -16.6, 1, 0.8, '#c0b080'], [-1.6, -3, 1.4, 0.8, '#b8a67c']] as const) {
       dab(c, x, y, rx, ry, col)
-    for (const x of [-2.6, 0.4, 3]) stroke(c, [x, -18, x + 0.4, -13, x - 0.3, -8, x + 0.2, -2], 0.35, 'rgba(62,36,24,0.4)', false)
-    dab(c, -4.4, -11, 1.6, 6, 'rgba(255,226,180,0.22)')
-    dab(c, 5, -9, 1.8, 7, 'rgba(60,40,90,0.2)')
+      dab(c, x + LIT * 0.3, y + 0.35, rx, ry * 0.6, 'rgba(62,36,24,0.16)')
+    }
+    for (const x of [-5.2, 5.4]) hair(c, [x, -18, x + 0.4, -13, x - 0.3, -8, x + 0.2, -2], 0.35, 'rgba(62,36,24,0.4)')
+    dab(c, -LIT * 5.6, -11, 1.5, 6, 'rgba(255,226,180,0.22)')
+    dab(c, LIT * 6, -9, 1.7, 7, 'rgba(60,40,90,0.2)')
     c.restore()
     // dallar (kollar): ruh hâline göre
     const sw = shake ? Math.sin(t * 34) * 0.8 : mood === 'calm' ? Math.sin(t * 2.4) * 0.4 : 0
@@ -7622,8 +8071,8 @@ const PAINT: Record<CityKey, Painter> = {
     const cry = out ? 4.8 : 5.6
     puff(c, cx + 0.6, cy + 0.6, 10.6, cry, 10, 3.9, LEAF_D, LEAF_SH)
     puff(c, cx - 0.6, cy - 0.4, 9, cry - 1, 9, 3.4, LEAF, LEAF_SH)
-    for (const [x, y, rx] of [[-5, -3.6, 2.4], [-1, -4.6, 1.8], [-7.6, -0.6, 1.4]] as const) dab(c, cx + x, cy + y, rx, rx * 0.55, LEAF_L)
-    dab(c, cx + 5, cy + 2.4, 4.6, 1.8, 'rgba(36,40,80,0.18)')
+    for (const [x, y, rx] of [[-5, -3.6, 2.4], [-1, -4.6, 1.8], [-7.6, -0.6, 1.4]] as const) dab(c, cx + LIT * x, cy + y, rx, rx * 0.55, LEAF_L)
+    dab(c, cx + LIT * 5, cy + 2.4, 4.6, 1.8, 'rgba(36,40,80,0.18)')
     for (const [x, y, s, r] of [[-9.6, -1.6, 1, -0.8], [-6.4, -6, 0.9, -0.3], [1, -7.4, 1, 0.1], [7, -5.6, 0.95, 0.5], [10.4, 0.4, 0.9, 1], [-3, 3.6, 0.85, 2.8], [5.6, 3.4, 0.85, 3.4]] as const)
       plane(cx + x, cy + y + (out ? Math.abs(x) * 0.12 : 0), s, r + (out ? Math.sign(x) * 0.5 : 0), r > 2 ? LEAF_D : LEAF)
     // yorgunken taçtan sarkan yaprak saçakları
@@ -7641,7 +8090,7 @@ const PAINT: Record<CityKey, Painter> = {
     }
     // dal kollar ve parmak sürgünleri
     for (const [k, ex, ey, tx, ty] of arms) {
-      stroke(c, [k * 4.6, -14.6, ex, ey, tx, ty], 1.7, BARK)
+      stroke(c, [k * 5.8, -14.6, ex, ey, tx, ty], 1.7, BARK)
       stroke(c, [tx, ty, tx + k * 1.4, ty - 1.2], 0.6, BARK_D)
       stroke(c, [tx, ty, tx + k * 1.6, ty + 0.6], 0.6, BARK_D)
       plane(tx + k * 1.6, ty - 1.6, 0.7, k * 0.6, LEAF)
@@ -7657,15 +8106,15 @@ const PAINT: Record<CityKey, Painter> = {
       }
     // yüz: kabuğa oyulmuş dostça yüz, sağa bakar
     if (!mad(mood)) {
-      stroke(c, [-2.6, -15.4, -1.2, -16, 0.2, -15.6], 0.45, BARK_D, false)
-      stroke(c, [2.4, -15.6, 3.8, -16, 4.8, -15.4], 0.45, BARK_D, false)
+      hair(c, [-3.6, -15.9, -2, -16.6, -0.4, -16.1], 0.45, BARK_D)
+      hair(c, [2.4, -16.1, 4, -16.6, 5.4, -15.9], 0.45, BARK_D)
     }
-    for (const x of [-3, 5]) dab(c, x, -10.2, 1.3, 0.8, BLUSH)
-    const er = mood === 'dizzy' ? 2 : 1.75
-    eye(c, -0.8, -12.8, er, mood, t)
-    eye(c, 3.6, -12.8, er, mood, t)
-    mouth(c, 1.6, -8.2, 1.3, mood, t)
-    aura(c, mood, t, -4, -16, 4.6, -10.6)
+    for (const x of [-4.2, 6.2]) dab(c, x, -9.6, 1.4, 0.9, BLUSH)
+    const er = mood === 'dizzy' ? 2.5 : 2.25
+    eye(c, -1.6, -12.6, er, mood, t)
+    eye(c, 3.8, -12.6, er, mood, t)
+    mouth(c, 1.2, -7.4, 1.65, mood, t)
+    aura(c, mood, t, -5.4, -16.4, 5.4, -10.4)
     // atış: kaldırdığı dalın ucunda ayva titrer
     if (toss) quince(9.4 + Math.sin(t * 30) * 0.4, -28, 2.4)
     c.restore()
@@ -7699,7 +8148,7 @@ const PAINT: Record<CityKey, Painter> = {
         fill,
         shade(SALT_SH, 0.9, -0.7),
       )
-      poly(c, [x - r * 0.7, y - r * 0.2, x - r * 0.2, y - r * 0.8, x + r * 0.3, y - r * 0.5, x - r * 0.1, y], 'rgba(255,255,255,0.55)')
+      poly(c, [x - LIT * r * 0.7, y - r * 0.2, x - LIT * r * 0.2, y - r * 0.8, x + LIT * r * 0.3, y - r * 0.5, x - LIT * r * 0.1, y], 'rgba(255,255,255,0.55)')
     }
     /** tuz prizması: tabanı (x, y), boyu h, eğim a */
     const prism = (x: number, y: number, w: number, h: number, a: number) => {
@@ -7709,10 +8158,10 @@ const PAINT: Record<CityKey, Painter> = {
       fine(() => poly(c, [-w, 0, -w, -h, 0, -h - w * 1.1, w, -h, w, 0], SALT, SALT_SH))
       c.fillStyle = 'rgba(255,255,255,0.6)'
       c.beginPath()
-      c.moveTo(-w + 0.25, -0.2)
-      c.lineTo(-w + 0.25, -h)
+      c.moveTo(-LIT * (w - 0.25), -0.2)
+      c.lineTo(-LIT * (w - 0.25), -h)
       c.lineTo(0, -h - w * 1.1 + 0.4)
-      c.lineTo(-0.1, -0.2)
+      c.lineTo(-LIT * 0.1, -0.2)
       c.fill()
       stroke(c, [0, -0.2, 0, -h - w], 0.25, 'rgba(110,86,120,0.45)', false)
       c.restore()
@@ -7783,8 +8232,13 @@ const PAINT: Record<CityKey, Painter> = {
     c.closePath()
     c.clip()
     // ışığa bakan yüz, gölgedeki yüz, pembe tuz katmanları
-    poly(c, [-11, -12.6 + drop, -8.4, -19.6 + drop, -1, -21.6 + drop, -3, -14 + drop], 'rgba(255,255,255,0.5)')
-    poly(c, [7.6, -20.2 + drop, 10.8, -13 + drop, 9.4, -5.6 + drop, 5, -12 + drop], 'rgba(80,60,110,0.14)')
+    const FACE_L = 'rgba(255,255,255,0.5)'
+    const FACE_D = 'rgba(80,60,110,0.14)'
+    poly(c, [-11, -12.6 + drop, -8.4, -19.6 + drop, -1, -21.6 + drop, -3, -14 + drop], LIT > 0 ? FACE_L : FACE_D)
+    poly(c, [7.6, -20.2 + drop, 10.8, -13 + drop, 9.4, -5.6 + drop, 5, -12 + drop], LIT > 0 ? FACE_D : FACE_L)
+    // alt yüz: karnın altı serin, tuz damarı ince beyaz
+    poly(c, [-9.4, -5.4 + drop, -3, -14 + drop, 5, -12 + drop, 9.4, -5.6 + drop, 0, -4.2 + drop], 'rgba(90,70,130,0.07)')
+    hair(c, [-8, -10.4 + drop, -3.6, -11.2 + drop, 0.4, -9.8 + drop], 0.3, 'rgba(255,255,255,0.7)')
     for (const [y, a] of [[-17.6, 0.06], [-7.8, -0.05]] as const) {
       c.save()
       c.translate(0, y + drop)
@@ -7803,7 +8257,7 @@ const PAINT: Record<CityKey, Painter> = {
     const glow = out ? 0.3 : 0.55 + 0.25 * Math.sin(t * (mad(mood) ? 9 : 3))
     dab(c, -5.4, -8.6 + drop, 3.2, 2.6, `rgba(255,170,90,${(glow * 0.45).toFixed(3)})`)
     fine(() => poly(c, [-6.8, -6.8 + drop, -7.2, -9.2 + drop, -5.4, -10.8 + drop, -3.6, -9.4 + drop, -3.8, -7 + drop], CORE, '#a8542a'))
-    dab(c, -5.9, -9.2 + drop, 0.6, 0.4, 'rgba(255,240,210,0.85)')
+    gloss(c, -5.4, -8.8 + drop, -0.5, -0.5, 0.7, 0.8)
     // tepede ve omuzlarda tuz prizmaları
     prism(-6.4, -18.8 + drop, 1.2, 3.6, -0.45)
     prism(-1.6, -20.8 + drop, 1.5, 4.6, -0.1)
@@ -7811,12 +8265,12 @@ const PAINT: Record<CityKey, Painter> = {
     prism(9.2, -15.4 + drop, 1, 2.4, 0.8)
     // yüz: kaş yerine ince tuz sırtı, göze inmez
     if (!mad(mood)) stroke(c, [-2.8, -17.4 + drop, 0, -18 + drop, 2.4, -17.8 + drop, 5.6, -17.2 + drop], 0.45, SALT_D, false)
-    for (const x of [-4.4, 7.2]) dab(c, x, -12 + drop, 1.4, 0.8, BLUSH)
-    const er = mood === 'dizzy' ? 2.3 : 2
-    eye(c, -1.4, -14.4 + drop, er, mood, t)
-    eye(c, 4.6, -14.4 + drop, er, mood, t)
-    mouth(c, 1.8, -10.8 + drop, 1.5, mood, t)
-    aura(c, mood, t, -6.6, -17 + drop, 6.4, -12 + drop)
+    for (const x of [-4.8, 8]) dab(c, x, -11.4 + drop, 1.5, 0.9, BLUSH)
+    const er = mood === 'dizzy' ? 2.7 : 2.4
+    eye(c, -1.6, -14.4 + drop, er, mood, t)
+    eye(c, 4.8, -14.4 + drop, er, mood, t)
+    mouth(c, 1.8, -9.8 + drop, 1.8, mood, t)
+    aura(c, mood, t, -6.8, -17.4 + drop, 6.8, -11.6 + drop)
     // atış: başının üstünde iri tuz kristali
     if (toss) {
       const jx = Math.sin(t * 30) * 0.4
@@ -7910,8 +8364,16 @@ const PAINT: Record<CityKey, Painter> = {
     poly(c, [-9, py, -1.6, py - H1, 5.6, py], ROCK, ROCK_SH)
     poly(c, [3, py, 7.6, py - H2, 12.4, py], '#8a7e94', ROCK_SH)
     // kayalık yüz: sol yamaç ılık, sağ yamaç serin
-    poly(c, [-1.6, py - H1, -5, py - 3, -3, py - 4.6], 'rgba(255,226,196,0.28)')
-    poly(c, [-1.6, py - H1, 5.6, py, 1.6, py], 'rgba(40,30,70,0.22)')
+    if (LIT > 0) {
+      poly(c, [-1.6, py - H1, -5, py - 3, -3, py - 4.6], 'rgba(255,226,196,0.28)')
+      poly(c, [-1.6, py - H1, 5.6, py, 1.6, py], 'rgba(40,30,70,0.22)')
+    } else {
+      poly(c, [-1.6, py - H1, 1.8, py - 3, -0.2, py - 4.6], 'rgba(255,226,196,0.28)')
+      poly(c, [-1.6, py - H1, -9, py, -5, py], 'rgba(40,30,70,0.22)')
+    }
+    // yamaçta kaya olukları
+    hair(c, [-3.4, py - H1 * 0.5, -4.4, py - H1 * 0.3, -3.8, py - H1 * 0.12], 0.3, 'rgba(62,52,72,0.5)')
+    hair(c, [0.4, py - H1 * 0.46, 1.6, py - H1 * 0.26], 0.3, 'rgba(62,52,72,0.5)')
     // karlı tepeler (kar dili aşağı sarkar)
     fine(() => {
       const s1 = H1 * 0.36
@@ -7954,17 +8416,17 @@ const PAINT: Record<CityKey, Painter> = {
     c.clip()
     // alt karın serin ve koyu (fırtınada daha koyu), tepe sol üstte ılık ışık
     dab(c, 1, -3.4, 12, 3.4, mad(mood) ? 'rgba(70,72,120,0.34)' : 'rgba(90,96,150,0.22)')
-    dab(c, -4.6, -16.4, 6, 2.6, 'rgba(255,248,232,0.7)')
-    dab(c, 9, -10, 2.4, 5, 'rgba(70,70,130,0.16)')
-    for (const [x, y] of [[-6, -9], [3, -15.4], [7.4, -6.4]] as const) stroke(c, [x - 2, y, x - 0.6, y - 1.2, x + 1, y - 0.8], 0.35, 'rgba(150,160,200,0.6)', false)
+    dab(c, -LIT * 4.6, -16.4, 6, 2.6, 'rgba(255,248,232,0.7)')
+    dab(c, LIT * 9, -10, 2.4, 5, 'rgba(70,70,130,0.16)')
+    for (const [x, y] of [[-8, -8.4], [-4, -15.6], [9.6, -5.6], [-6.4, -4.2]] as const) hair(c, [x - 2, y, x - 0.6, y - 1.2, x + 1, y - 0.8], 0.35, 'rgba(150,160,200,0.6)')
     c.restore()
     // yüz
-    for (const x of [-2.6, 8.2]) dab(c, x, -8.6, 1.5, 0.85, BLUSH)
-    const er = mood === 'dizzy' ? 2.2 : 1.95
-    eye(c, 0.6, -11.4, er, mood, t, '#4a4878')
-    eye(c, 5.8, -11.4, er, mood, t, '#4a4878')
-    mouth(c, 3.4, -7.4, 1.25, mood, t)
-    aura(c, mood, t, -3.6, -15, 6.6, -8)
+    for (const x of [-3.4, 9.2]) dab(c, x, -8, 1.6, 0.95, BLUSH)
+    const er = mood === 'dizzy' ? 2.7 : 2.45
+    eye(c, 0, -11.2, er, mood, t, '#4a4878')
+    eye(c, 6.2, -11.2, er, mood, t, '#4a4878')
+    mouth(c, 3.2, -6.4, 1.65, mood, t)
+    aura(c, mood, t, -4.2, -15.4, 7.2, -8)
     const [fx, fy] = hand(1)
     puff(c, fx, fy, 1.7, 1.5, 5, 1.6, CLOUD, CLOUD_SH)
     // atış: kaldırdığı elin üstünde dönen buz kristali
@@ -7987,7 +8449,7 @@ const PAINT: Record<CityKey, Painter> = {
           shade('#4a7ab0', 0.6, -0.5),
         ),
       )
-      dab(c, -0.6, -0.8, 0.9, 0.6, 'rgba(255,255,255,0.9)')
+      dab(c, 0, 0, 0.9, 0.9, 'rgba(255,255,255,0.9)')
       c.restore()
     }
     c.restore()
@@ -8073,14 +8535,17 @@ const PAINT: Record<CityKey, Painter> = {
     stroke(c, [-8.6, by + 2.2, -6.4, by + 2.2], 0.4, STONE_L, false)
     stroke(c, [3, by - 1.4, 3, by + 1.6, 4.6, by + 1.6], 0.4, STONE_L, false)
     dab(c, -2, by + 4.6, 9, 1.8, 'rgba(30,26,40,0.3)')
-    dab(c, -4, by - 4, 5, 1.4, 'rgba(255,228,190,0.22)')
+    dab(c, -1.8 - LIT * 2.2, by - 4, 5, 1.4, 'rgba(255,228,190,0.22)')
     dab(c, -6, by - 3.2, 2, 0.9, MOSS)
+    // bazaltın gözenekleri ve keski izleri
+    for (const [x, y] of [[-4.4, by - 0.6], [-1.6, by + 1.8], [0.6, by - 2.2], [5.6, by + 0.4], [-2.8, by - 2.6]] as const) dab(c, x, y, 0.4, 0.3, 'rgba(30,26,40,0.4)')
+    hair(c, [-3.6, by + 0.8, -0.6, by + 0.2], 0.3, 'rgba(30,26,40,0.3)')
     c.restore()
     c.save()
     c.strokeStyle = RIM
     c.lineWidth = 0.55
     c.beginPath()
-    c.ellipse(-1.8, by, 8.8, 4.2 + breath, 0, Math.PI * 1.05, Math.PI * 1.6)
+    c.ellipse(-1.8, by, 8.8, 4.2 + breath, 0, Math.PI * (LIT > 0 ? 1.05 : 1.4), Math.PI * (LIT > 0 ? 1.6 : 1.95))
     c.stroke()
     c.restore()
     // yakın bacaklar
@@ -8118,7 +8583,7 @@ const PAINT: Record<CityKey, Painter> = {
       const [x0, y0] = at(a, R * 0.45)
       const [x1, y1] = at(a, R * 0.84)
       stroke(c, [x0, y0, x1, y1], 0.4, 'rgba(30,26,36,0.55)', false)
-      if (a > Math.PI * 0.95 && a < Math.PI * 1.7) {
+      if (LIT > 0 ? a > Math.PI * 0.95 && a < Math.PI * 1.7 : a > Math.PI * 1.2 && a < Math.PI * 1.95) {
         const [lx, ly] = at(a + Math.PI / M, R * 0.86)
         dab(c, lx, ly, 1.2, 0.7, 'rgba(255,230,196,0.32)')
       }
@@ -8127,7 +8592,7 @@ const PAINT: Record<CityKey, Painter> = {
     for (const x of [-2.4, 1.6]) fine(() => ell(c, x, -5, 1.3, 1.2, FACE, STONE_SH))
     // yüz bloğu: kare ve yuvarlatılmış, kabartma gibi; yeleden açık
     blob(c, () => c.roundRect(-2.6, -4.6, 7.8, 8.2, 2.6), FACE, shade(STONE_SH))
-    dab(c, -0.6, -3.4, 2.2, 0.8, 'rgba(255,232,200,0.3)')
+    dab(c, 1.3 - LIT * 1.9, -3.4, 2.2, 0.8, 'rgba(255,232,200,0.3)')
     // burun sırtı ve namlu
     fine(() => ell(c, 4.6, 0.9, 2.6, 2, '#9894a2', STONE_SH))
     dab(c, 5.9, -0.2, 0.9, 0.6, '#2a2630')
@@ -8154,8 +8619,8 @@ const PAINT: Record<CityKey, Painter> = {
     for (const x of [-0.6, 5.6]) dab(c, x, 0.8, 1.1, 0.6, BLUSH)
     // oyma kaş sırtı: göze inmez
     if (!mad(mood)) stroke(c, [-1.2, -3.2, 0.8, -3.8, 2.8, -3.4], 0.5, STONE_L, false)
-    eye(c, 1.2, -1.2, mood === 'dizzy' ? 2.1 : 1.9, mood, t, '#e0d8e4')
-    aura(c, mood, t, -2, -4, 6.6, 0.4)
+    eye(c, 1.2, -1.1, mood === 'dizzy' ? 2.4 : 2.2, mood, t, '#e0d8e4')
+    aura(c, mood, t, -2.2, -4.4, 6.6, 0.4)
     c.restore()
     // atış: başının üstünde bazalt taşı
     if (toss) {
@@ -8176,7 +8641,7 @@ const PAINT: Record<CityKey, Painter> = {
         shade(STONE_SH),
       )
       for (const [x, y] of [[-1, -0.6], [1.2, 0.8], [0.2, 1.8]] as const) dab(c, rx + x, ry + y, 0.35, 0.3, 'rgba(20,16,24,0.6)')
-      dab(c, rx - 1, ry - 1.6, 1.4, 0.5, 'rgba(255,230,200,0.5)')
+      dab(c, rx - LIT * 1, ry - 1.6, 1.4, 0.5, 'rgba(255,230,200,0.5)')
     }
     c.restore()
   },
@@ -8289,8 +8754,10 @@ const PAINT: Record<CityKey, Painter> = {
     c.beginPath()
     body()
     c.clip()
-    dab(c, -2.6, by - 3.8, 5.6, 1.6, 'rgba(255,244,226,0.42)')
+    dab(c, -1 - LIT * 1.6, by - 3.8, 5.6, 1.6, 'rgba(255,244,226,0.42)')
     dab(c, 0, by + 4, 8, 2, 'rgba(60,62,100,0.26)')
+    // göğüs ve karında yumuşak tüy sıraları
+    for (const [x, y] of [[3.6, by - 0.4], [5, by + 1.4], [2, by + 2.2], [-1.4, by + 2.8], [-4.6, by + 2.6]] as const) hair(c, [x - 0.9, y - 0.3, x, y + 0.4, x + 0.9, y - 0.3], 0.3, 'rgba(90,96,120,0.4)')
     c.restore()
     // kapalı kanat: sırtta, ucu kara; yorgunken yere sarkar
     if (!spread && !crouch) {
@@ -8321,7 +8788,7 @@ const PAINT: Record<CityKey, Painter> = {
     c.strokeStyle = 'rgba(255,236,206,0.6)'
     c.lineWidth = 0.5
     c.beginPath()
-    c.ellipse(-1, by, 7.6, 4.2, -0.14, Math.PI * 1.08, Math.PI * 1.55)
+    c.ellipse(-1, by, 7.6, 4.2, -0.14, Math.PI * (LIT > 0 ? 1.08 : 1.45), Math.PI * (LIT > 0 ? 1.55 : 1.92))
     c.stroke()
     c.restore()
     leg(1.6, walking ? Math.sin(ph) * 0.8 : rush ? 0.6 : 0, LEG, false)
@@ -8347,6 +8814,8 @@ const PAINT: Record<CityKey, Painter> = {
     c.save()
     c.translate(hx, hy)
     c.rotate(ha)
+    // baş ve gaga iri çizilir: göz telefonda okunur
+    c.scale(1.34, 1.34)
     // gaga: uzun, sivri; öfkede ve yorgunken açılır
     const open = mad(mood) ? 1.3 : mood === 'dizzy' ? 1 : 0
     fine(() => {
@@ -8376,10 +8845,10 @@ const PAINT: Record<CityKey, Painter> = {
       ),
     )
     dab(c, -0.6, -2.2, 1.9, 0.9, CROWN)
-    dab(c, -1.1, -2.5, 0.7, 0.3, 'rgba(255,200,180,0.7)')
-    dab(c, -1.2, -1.4, 1.2, 0.5, 'rgba(255,240,220,0.18)')
-    dab(c, 1.4, 1.5, 0.9, 0.5, BLUSH)
-    eye(c, 1, -0.5, mood === 'dizzy' ? 1.6 : 1.45, mood, t, '#d8dce6')
+    dab(c, -0.6 - LIT * 0.5, -2.5, 0.7, 0.3, 'rgba(255,200,180,0.7)')
+    dab(c, -LIT * 1.2, -1.4, 1.2, 0.5, 'rgba(255,240,220,0.18)')
+    dab(c, 1.4, 1.6, 0.9, 0.5, BLUSH)
+    eye(c, 0.9, -0.4, mood === 'dizzy' ? 1.75 : 1.6, mood, t, '#d8dce6')
     aura(c, mood, t, -2.6, -2.8, 9.8, -0.6)
     c.restore()
     c.restore()
@@ -8444,7 +8913,8 @@ const PAINT: Record<CityKey, Painter> = {
     for (let i = 0; i <= N; i++) R.push(ring(i))
     const [tx, ty, trx] = R[N]
     const tRy = trx * 0.26
-    const fk = 0.64
+    // yüz huninin geniş yerinde: iri göz sığar (telefonda okunur)
+    const fk = 0.7
     const [fcx, fcy] = ring(fk * N)
     // savrulanlar: dönerken arkadan öne geçer; k: yükseklik, j: tür
     const debris = (front: boolean) => {
@@ -8481,8 +8951,8 @@ const PAINT: Record<CityKey, Painter> = {
     c.closePath()
     c.clip()
     // sol ılık, sağ serin; dönen bantlar ve açık toz çizgileri
-    dab(c, tx - trx * 0.55, ty + 6, trx * 0.4, 10, 'rgba(255,240,206,0.3)')
-    dab(c, tx + trx * 0.8, ty + 9, trx * 0.45, 14, 'rgba(110,70,60,0.22)')
+    dab(c, tx - LIT * trx * 0.55, ty + 6, trx * 0.4, 10, 'rgba(255,240,206,0.3)')
+    dab(c, tx + LIT * trx * 0.8, ty + 9, trx * 0.45, 14, 'rgba(110,70,60,0.22)')
     c.lineCap = 'round'
     for (let i = 1; i < N; i++) {
       const [cx, y, rx] = R[i]
@@ -8508,7 +8978,7 @@ const PAINT: Record<CityKey, Painter> = {
         const x = tx + Math.cos(a) * trx * 0.95
         const y = ty + Math.sin(a) * tRy - (front ? 0 : 0.6)
         dab(c, x, y, r, r * 0.7, front ? 'rgba(236,206,150,0.85)' : 'rgba(160,120,70,0.55)')
-        if (front) dab(c, x - r * 0.3, y - r * 0.3, r * 0.5, r * 0.25, 'rgba(255,244,214,0.55)')
+        if (front) dab(c, x - LIT * r * 0.3, y - r * 0.3, r * 0.5, r * 0.25, 'rgba(255,244,214,0.55)')
       }
     // kenarlardan kopan toz telleri
     for (let i = 0; i < 4; i++) {
@@ -8521,12 +8991,12 @@ const PAINT: Record<CityKey, Painter> = {
       c.restore()
     }
     // yüz
-    for (const x of [-2.4, 6.4]) dab(c, fcx + x, fcy + 2.6, 1.3, 0.7, BLUSH)
-    const er = mood === 'dizzy' ? 2.1 : 1.9
-    eye(c, fcx - 0.4, fcy - 0.4, er, mood, t, '#6a4a30')
-    eye(c, fcx + 4.4, fcy - 0.4, er, mood, t, '#6a4a30')
-    mouth(c, fcx + 2.2, fcy + 3.6, 1.2, mood, t, '#6a4a30')
-    aura(c, mood, t, fcx - 4.4, fcy - 3.4, fcx + 7.4, fcy + 1.6)
+    for (const x of [-3.6, 7]) dab(c, fcx + x, fcy + 2.8, 1.4, 0.8, BLUSH)
+    const er = mood === 'dizzy' ? 2.6 : 2.35
+    eye(c, fcx - 1, fcy - 0.4, er, mood, t, '#6a4a30')
+    eye(c, fcx + 4.6, fcy - 0.4, er, mood, t, '#6a4a30')
+    mouth(c, fcx + 1.8, fcy + 4.3, 1.5, mood, t, '#6a4a30')
+    aura(c, mood, t, fcx - 5, fcy - 3.8, fcx + 7.6, fcy + 1.6)
     debris(true)
     // toz kolu: önde bağlama tutar; atışta havaya kalkıp toz topu yoğurur
     const [ax, ay, arx] = ring(0.38 * N)
@@ -8546,7 +9016,7 @@ const PAINT: Record<CityKey, Painter> = {
       for (const x of [4, 5.6, 7.2, 8.8]) stroke(c, [x, -0.45, x, 0.45], 0.2, '#e8d0a0', false)
       fine(() => poly(c, [10.6, -0.7, 12.8, -0.9, 12.8, 0.9, 10.6, 0.7], '#5a3418'))
       fine(() => ell(c, -0.8, 0, 3, 2.2, '#b06a30', '#6a3a18'))
-      dab(c, -1.6, -0.9, 1.4, 0.6, 'rgba(255,220,170,0.45)')
+      gloss(c, -0.8, 0, -0.9, -0.9, 1.2, 0.4)
       dab(c, -0.4, 0, 0.6, 0.6, '#3a2010')
       stroke(c, [-3.2, 0, 12.4, 0], 0.15, 'rgba(255,248,230,0.85)', false)
       c.restore()
@@ -8730,6 +9200,8 @@ const PAINT: Record<CityKey, Painter> = {
     c.save()
     c.translate(hx, hy)
     c.rotate(ha)
+    // baş iri çizilir: göz telefonda okunur
+    c.scale(1.24, 1.24)
     // ensede savrulan sivri tüyler + sıkıştırılmış lale
     const ruff = mad(mood) ? 1 : out ? 0.6 : 0
     poly(c, [-2.6, -2, -6 - ruff, -1.4, -3.6, 0, -6.4 - ruff, 1.2, -3.4, 1.8, -5.2 - ruff, 3.4, -1.6, 3], GOLD, '#8a5a24')
@@ -8753,7 +9225,8 @@ const PAINT: Record<CityKey, Painter> = {
     dab(c, -5.6, -6.4, 0.4, 0.6, 'rgba(255,200,180,0.7)')
     // kafa
     ell(c, 0, 0, 3.8, 3.4, GOLD, '#8a5a24')
-    dab(c, -1, -1.8, 2, 0.9, 'rgba(255,240,200,0.45)')
+    gloss(c, 0, 0, -1.4, -2, 1.5, 0.4)
+    for (const [x, y] of [[-2.6, 0.2], [-1.8, 1.8], [-0.2, 2.6]] as const) hair(c, [x - 0.6, y - 0.3, x, y + 0.3, x + 0.6, y - 0.2], 0.3, 'rgba(138,90,36,0.6)')
     // gaga: sarı ağız derisi, kalın üst çene kancalı; öfkede açılır
     const open = mad(mood) ? 1.2 : mood === 'dizzy' ? 0.9 : 0
     fine(() => {
@@ -8787,7 +9260,7 @@ const PAINT: Record<CityKey, Painter> = {
     // kaş sırtı: gözün üstünde düz bir çıkıntı, göze inmez
     if (!mad(mood)) stroke(c, [-0.6, -2.6, 1.4, -2.9, 3, -2.4], 0.6, '#b07a34', false)
     dab(c, 1.6, 1.8, 1, 0.55, BLUSH)
-    eye(c, 1.2, -0.6, mood === 'dizzy' ? 1.8 : 1.65, mood, t, '#5a3a1e')
+    eye(c, 1.1, -0.5, mood === 'dizzy' ? 1.9 : 1.75, mood, t, '#5a3a1e')
     aura(c, mood, t, 2.4, -4.6, 7.8, 0)
     c.restore()
     // atış: kaldırdığı kanadın ucunda parlayan altın tüy
@@ -8855,7 +9328,7 @@ const PAINT: Record<CityKey, Painter> = {
       c.stroke()
       c.restore()
       dab(c, x, wy, 0.8, 0.8, IRON)
-      dab(c, x - r * 0.4, wy - r * 0.5, r * 0.3, r * 0.16, 'rgba(255,230,190,0.4)')
+      dab(c, x - LIT * r * 0.4, wy - r * 0.5, r * 0.3, r * 0.16, 'rgba(255,230,190,0.4)')
     }
     const ap = -19.6 + sq
     stroke(c, [-4.4, -5.4, 0.6, ap], 1.6, WOOD_D)
@@ -8890,7 +9363,7 @@ const PAINT: Record<CityKey, Painter> = {
       const gy = Math.min(LY + 3.6, -2.4)
       stroke(c, [LX, LY, gx - 1, gy, gx + 1, gy, LX, LY], 0.4, ROPE, false)
       fine(() => ell(c, gx, gy, 1.8, 1.7, STONE, '#8a7a5a'))
-      dab(c, gx - 0.6, gy - 0.6, 0.6, 0.4, 'rgba(255,255,240,0.8)')
+      gloss(c, gx, gy, -0.6, -0.6, 0.7, 0.6)
     }
     dab(c, px, ap, 1.1, 1.1, IRON)
     // yakın çatı bacağı: kalkanın ardından tepeye çıkar (yüzü kesmesin)
@@ -8904,30 +9377,28 @@ const PAINT: Record<CityKey, Painter> = {
     for (const x of [-7, 0, 7]) dab(c, x, -5.2, 0.45, 0.45, IRON)
     // ön kalkan: tahta tahta, yüz burada
     const shield = () => {
-      c.moveTo(-6.4, -6.2)
-      c.lineTo(-4.6, -16 + sq)
-      c.quadraticCurveTo(0.6, -18.4 + sq, 5.8, -16 + sq)
-      c.lineTo(7.6, -6.2)
+      // geniş ve yüksek kalkan: yüz ona sığar (telefonda okunur)
+      c.moveTo(-7.6, -6.2)
+      c.lineTo(-5.6, -17.2 + sq)
+      c.quadraticCurveTo(0.6, -19.8 + sq, 6.8, -17.2 + sq)
+      c.lineTo(8.8, -6.2)
     }
     blob(c, shield, WOOD, shade(SH))
-    c.save()
-    c.beginPath()
-    shield()
-    c.closePath()
-    c.clip()
-    for (const x of [-2.4, 1.4, 5.2]) stroke(c, [x, -18, x + 0.5, -6], 0.35, 'rgba(90,54,26,0.55)', false)
-    dab(c, -3.6, -14.6 + sq, 2.6, 1.2, WOOD_L)
-    dab(c, 5.8, -9, 2.6, 4, 'rgba(60,34,30,0.22)')
-    stroke(c, [-8, -14.4 + sq, 9, -14.4 + sq], 0.7, IRON, false)
-    c.restore()
+    // tahta ek yerleri, tepede perçinli demir kuşak (kırpmasız: kalkanın içinde kalır)
+    for (const x of [-3.6, 0.8, 5.2]) hair(c, [x, -17.4 + sq, x + 0.3, -6.8], 0.35, 'rgba(90,54,26,0.5)')
+    dab(c, 0.6 - LIT * 4.6, -12 + sq, 1, 3.6, 'rgba(255,226,170,0.3)')
+    dab(c, 0.6 + LIT * 5.4, -10, 1.6, 3.4, 'rgba(60,34,30,0.2)')
+    hair(c, [-5.3, -16.4 + sq, 0.6, -17.6 + sq, 6.5, -16.4 + sq], 0.9, IRON)
+    for (const x of [-4.2, -1.2, 2.4, 5.4]) dab(c, x, -16.9 + sq + Math.abs(x - 0.6) * 0.1, 0.3, 0.3, '#b8b0a8')
+    for (const [x, y] of [[-6, -7.6], [7.4, -7.6]] as const) dab(c, x, y, 0.35, 0.35, IRON)
     // yüz
-    const fy = -10.6 + sq * 0.6
-    for (const x of [-3.4, 5.4]) dab(c, x, fy + 2.4, 1.2, 0.7, BLUSH)
-    const er = mood === 'dizzy' ? 2 : 1.8
-    eye(c, -1, fy - 0.6, er, mood, t, '#4a2e1c')
-    eye(c, 3.8, fy - 0.6, er, mood, t, '#4a2e1c')
-    mouth(c, 1.4, fy + 3, 1.15, mood, t, '#4a2e1c')
-    aura(c, mood, t, -5, fy - 3.8, 6.8, fy + 1.6)
+    const fy = -11.8 + sq * 0.7
+    for (const x of [-4.6, 6.4]) dab(c, x, fy + 2.4, 1.3, 0.8, BLUSH)
+    const er = mood === 'dizzy' ? 2.6 : 2.35
+    eye(c, -1.8, fy - 0.8, er, mood, t, '#2e1a10')
+    eye(c, 3.8, fy - 0.8, er, mood, t, '#2e1a10')
+    mouth(c, 1.1, fy + 3.1, 1.5, mood, t, '#2e1a10')
+    aura(c, mood, t, -6, fy - 4.4, 7.2, fy + 1.6)
     // yorgunken gevşeyen halat ucu
     if (out) stroke(c, [7, -14, 9.4, -11 + Math.sin(t * 3) * 0.6, 8.6, -8.4], 0.4, ROPE, false)
     c.restore()
@@ -8973,10 +9444,10 @@ const PAINT: Record<CityKey, Painter> = {
     // kaide: basamaklı ayak ve boğaz
     blob(c, () => c.roundRect(-6.8, -2.6, 13.6, 2.6, 0.8), MARBLE, shade(MARBLE_SH))
     stroke(c, [-6, -2.2, 6, -2.2], 0.35, 'rgba(255,250,240,0.7)', false)
-    poly(c, [-4.2, -2.4, -3, -6.4 + sq * 0.4, 3, -6.4 + sq * 0.4, 4.2, -2.4], MARBLE, MARBLE_SH)
-    stroke(c, [-2.2, -3, -1.6, -5.6], 0.4, 'rgba(255,250,240,0.6)', false)
+    poly(c, [-4.2, -2.4, -3, -5.6 + sq * 0.4, 3, -5.6 + sq * 0.4, 4.2, -2.4], MARBLE, MARBLE_SH)
+    hair(c, [-LIT * 2.2, -3, -LIT * 1.8, -4.8], 0.4, 'rgba(255,250,240,0.6)')
     // pirinç musluk: arkadan yükselen boru, kıvrık ağız, üstünde kelebek kol
-    const rim = -16.4 + sq
+    const rim = -17.8 + sq
     const tx = -7.2
     stroke(c, [tx, rim + 0.6, tx, rim - 6], 1.5, BRASS)
     stroke(c, [tx, rim - 6, tx + 1.6, rim - 7.4, tx + 3.6, rim - 6.6, tx + 4, rim - 5.2], 1.3, BRASS)
@@ -8988,7 +9459,7 @@ const PAINT: Record<CityKey, Painter> = {
     fine(() => blob(c, () => c.roundRect(-2.4, -0.7, 4.8, 1.2, 0.6), BRASS, shade(BRASS_SH)))
     c.restore()
     fine(() => ell(c, tx, rim - 7, 0.8, 0.8, '#e8c068', BRASS_SH))
-    dab(c, tx - 0.3, rim - 3, 0.25, 1.6, 'rgba(255,240,190,0.75)')
+    dab(c, tx - LIT * 0.3, rim - 3, 0.25, 1.6, 'rgba(255,240,190,0.75)')
     // musluktan akan su: sakinken ince sicim, öfkede gürül gürül, yorgunken damla
     const sx = tx + 4
     const sy = rim - 4.4
@@ -9005,9 +9476,10 @@ const PAINT: Record<CityKey, Painter> = {
     }
     // çanak: geniş, yuvarlak, kaidenin üstünde
     const bowl = () => {
+      // derin çanak: yüz göbeğe sığar (telefonda okunur)
       c.moveTo(-11.4, rim + 0.6)
-      c.bezierCurveTo(-11.4, rim + 7, -6.4, -5.6 + sq * 0.4, 0, -5.6 + sq * 0.4)
-      c.bezierCurveTo(6.4, -5.6 + sq * 0.4, 11.4, rim + 7, 11.4, rim + 0.6)
+      c.bezierCurveTo(-11.4, rim + 8.4, -7, -4.8 + sq * 0.4, 0, -4.8 + sq * 0.4)
+      c.bezierCurveTo(7, -4.8 + sq * 0.4, 11.4, rim + 8.4, 11.4, rim + 0.6)
     }
     blob(c, bowl, MARBLE, shade(MARBLE_SH))
     c.save()
@@ -9054,25 +9526,21 @@ const PAINT: Record<CityKey, Painter> = {
       )
     }
     // ışık sol üstten, gölge sağ altta
-    dab(c, -6.4, rim + 5, 3, 1.6, 'rgba(255,252,244,0.55)')
-    dab(c, 6.4, rim + 10.6, 7, 3, 'rgba(70,50,90,0.2)')
+    dab(c, 6.4 * LIT, rim + 11.6, 7, 3, 'rgba(70,50,90,0.2)')
+    gloss(c, 0, rim + 6.6, -8, -1.6, 1.9, 0.55)
     c.restore()
     // yüz: çanağın göbeğinde, sağa dönük
-    const fy = rim + 6.8
-    for (const x of [-2.4, 6.4]) dab(c, x, fy + 2.4, 1.3, 0.7, BLUSH)
-    const er = mood === 'dizzy' ? 1.9 : 1.7
-    eye(c, 0.4, fy, er, mood, t, '#5a4440')
-    eye(c, 4.6, fy, er, mood, t, '#5a4440')
-    if (!mad(mood) && !out && !nap) {
-      // yumuşak kaş: gözün üstünde, göze inmez
-      for (const x of [0.4, 4.6]) stroke(c, [x - 1.2, fy - 2.8, x, fy - 3.2, x + 1.2, fy - 2.9], 0.4, '#8a7464', false)
-    }
-    mouth(c, 2.5, fy + 3.2, 1.2, mood, t, '#5a4440')
-    aura(c, mood, t, -4.6, fy - 2.4, 7.6, fy + 1)
+    const fy = rim + 7.2
+    for (const x of [-3.4, 7.4]) dab(c, x, fy + 2.6, 1.4, 0.8, BLUSH)
+    const er = mood === 'dizzy' ? 2.5 : 2.25
+    eye(c, -0.4, fy, er, mood, t, '#5a4440')
+    eye(c, 4.9, fy, er, mood, t, '#5a4440')
+    mouth(c, 2.3, fy + 3.7, 1.5, mood, t, '#5a4440')
+    aura(c, mood, t, -5.4, fy - 2.6, 8, fy + 1)
     // ağız: kalın dudak, dilimli kenar
     ell(c, 0, rim, 12, 2.5, MARBLE_L, MARBLE_SH)
     for (let i = -5; i <= 5; i++) stroke(c, [i * 2.1, rim + 1.4, i * 2.15, rim + 2.4], 0.25, CARVE, false)
-    stroke(c, [-10.4, rim - 0.9, -5, rim - 2.1], 0.35, 'rgba(255,255,250,0.9)', false)
+    hair(c, [-LIT * 10.4, rim - 0.9, -LIT * 5, rim - 2.1], 0.35, 'rgba(255,255,250,0.9)')
     // su: yorgunken çekilir, iç cidar görünür
     const lvl = out ? 0.9 : 0
     ell(c, 0.3, rim - 0.1, 10, 1.65, '#c8bcae')
@@ -9083,7 +9551,7 @@ const PAINT: Record<CityKey, Painter> = {
     const slosh = air ? Math.sin(t * 9) * 0.8 : slam ? Math.sin(t * 14) * 0.5 : 0
     dab(c, 0.3 + slosh, rim + lvl * 0.9, 9.6 - lvl * 1.4, 1.5 - lvl * 0.4, WATER)
     dab(c, 3 + slosh, rim + 0.5 + lvl, 6, 0.9, 'rgba(60,140,180,0.45)')
-    dab(c, -4 + slosh, rim - 0.4 + lvl, 3.4, 0.5, 'rgba(240,255,255,0.65)')
+    dab(c, -LIT * 4 + slosh, rim - 0.4 + lvl, 3.4, 0.5, 'rgba(240,255,255,0.65)')
     // halka halka dalga ya da kaynayan kabarcık
     if (boil)
       for (let i = 0; i < 6; i++) {
@@ -9181,11 +9649,11 @@ const PAINT: Record<CityKey, Painter> = {
       for (const a of [0, Math.PI / 2]) stroke(c, [x + Math.cos(spin + a) * 1, -1.4 + Math.sin(spin + a) * 1, x - Math.cos(spin + a) * 1, -1.4 - Math.sin(spin + a) * 1], 0.25, '#5a3e24', false)
     }
     // baca ve düdük (güvertenin arkasında)
-    const dk = -11.8 + sq
+    const dk = -14.2 + sq
     blob(c, () => c.roundRect(-8, dk - 6.6, 2.8, 6.8, 0.4), IRON, shade('#18121a'))
     fine(() => blob(c, () => c.roundRect(-8.5, dk - 7.4, 3.8, 1.2, 0.4), IRON, shade('#18121a')))
     blob(c, () => c.rect(-8, dk - 5, 2.8, 1), RED)
-    dab(c, -7.4, dk - 3, 0.35, 1.8, 'rgba(220,220,240,0.35)')
+    dab(c, -6.6 - LIT * 0.8, dk - 3, 0.35, 1.8, 'rgba(220,220,240,0.35)')
     fine(() => blob(c, () => c.roundRect(-4.6, dk - 4, 1.1, 3.6, 0.4), BRASS, shade('#6e4a16')))
     fine(() => ell(c, -4.05, dk - 4.2, 0.85, 0.5, BRASS, '#6e4a16'))
     // düdük buharı: beyaz fışkırma
@@ -9238,48 +9706,49 @@ const PAINT: Record<CityKey, Painter> = {
     }
     // tekne: düz dipli, küt pruvalı
     const hull = () => {
-      c.moveTo(-14.4, -11.4 + sq)
-      c.lineTo(13.4, -12.6 + sq)
+      c.moveTo(-14.4, -13.8 + sq)
+      c.lineTo(13.4, -15 + sq)
       c.quadraticCurveTo(14.8, -5.4, 10.4, -2.6)
       c.lineTo(-12, -2.6)
-      c.quadraticCurveTo(-14.6, -3.6, -14.4, -11.4 + sq)
+      c.quadraticCurveTo(-14.6, -3.6, -14.4, -13.8 + sq)
     }
+    // borda yüksek: yüz ona sığar (telefonda okunur). Boya bantları kırpmasız, bordanın eğimini izler
     blob(c, hull, WOOD, shade(SH))
-    c.save()
-    c.beginPath()
-    hull()
-    c.closePath()
-    c.clip()
-    // boya bantları
-    c.fillStyle = TEAL
-    c.fillRect(-15, -14 + sq, 30, 3.6)
-    c.fillStyle = 'rgba(30,70,80,0.35)'
-    c.fillRect(-15, -11 + sq, 30, 0.6)
-    c.fillStyle = '#f2ead8'
-    c.fillRect(-15, -10.2 + sq, 30, 0.8)
-    c.fillStyle = RED
-    c.fillRect(-15, -4.8, 30, 3)
-    // kalas dikişleri ve aşınmış boya
-    for (const y of [-8, -6.2]) stroke(c, [-15, y + sq * 0.5, 15, y - 0.2 + sq * 0.5], 0.3, SEAM, false)
-    for (const [x, y] of [[-11, -9.4], [-3.4, -7.6], [-8, -6], [2, -9.2]] as const) {
-      stroke(c, [x, y, x, y + 1.6], 0.3, SEAM, false)
+    const band = (pts: number[], fill: string) => {
+      c.fillStyle = fill
+      c.beginPath()
+      c.moveTo(pts[0], pts[1])
+      for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1])
+      c.fill()
+    }
+    band([-14.05, -13.4 + sq, 13.15, -14.6 + sq, 13.6, -11.9 + sq, -14.1, -10.7 + sq], TEAL)
+    band([-14.1, -10.7 + sq, 13.6, -11.9 + sq, 13.65, -11.1 + sq, -14.1, -9.9 + sq], '#f2ead8')
+    hair(c, [-13.9, -10.8 + sq, 13.4, -12 + sq], 0.35, 'rgba(30,70,80,0.4)')
+    band([-13.2, -4.5, 12, -4.5, 10.2, -2.95, -11.9, -2.95], RED)
+    hair(c, [-11.4, -3.2, 9.8, -3.2], 0.5, 'rgba(46,26,50,0.3)')
+    // kalas dikişleri, çiviler ve aşınmış boya
+    for (const y of [-8.6, -6.4]) hair(c, [-13.7, y + sq * 0.5, 13, y - 0.2 + sq * 0.5], 0.3, SEAM)
+    for (const [x, y] of [[-5.2, -8.4], [-2, -6.2], [-7.6, -6.2], [11.4, -8.4]] as const) {
+      hair(c, [x, y, x, y + 1.6], 0.3, SEAM)
       dab(c, x + 0.5, y + 0.8, 0.22, 0.22, '#4a2c14')
     }
-    dab(c, -10.6, -12.2 + sq, 1.6, 0.4, 'rgba(240,226,200,0.55)')
-    dab(c, -8.4, -8.4, 4.4, 1.2, 'rgba(255,232,190,0.4)')
-    dab(c, 4, -2.6, 14, 2.2, 'rgba(46,26,50,0.3)')
-    c.restore()
+    dab(c, -LIT * 9, -12.4 + sq, 1.8, 0.4, 'rgba(240,250,250,0.4)')
+    dab(c, -LIT * 6, -7.8, 4.4, 1.1, 'rgba(255,232,190,0.35)')
     // küpeşte kalası
-    stroke(c, [-14.6, -11.6 + sq, 13.6, -12.8 + sq], 0.9, WOOD_D)
+    stroke(c, [-14.6, -14 + sq, 13.6, -15.2 + sq], 0.9, WOOD_D)
+    hair(c, [-13.6, -14.3 + sq, 12.6, -15.5 + sq], 0.3, 'rgba(255,226,180,0.5)')
+    // kıçta halatla asılı lastik usturmaça
+    hair(c, [-11.2, -13.8 + sq, -11.2, -9.6], 0.35, '#e6d6b0')
+    fine(() => ell(c, -11.2, -7.6, 1.9, 1.9, '#3a3438', '#18121a'))
+    dab(c, -11.2, -7.6, 0.8, 0.8, WOOD_D)
     // yüz: pruvaya yakın, boyalı bandın altında
-    const fy = -7 + sq * 0.5
-    for (const x of [1.8, 9.8]) dab(c, x, fy + 2.3, 1.2, 0.65, BLUSH)
-    const er = mood === 'dizzy' ? 1.9 : 1.7
-    eye(c, 3.8, fy, er, mood, t, '#4a2a16')
-    eye(c, 7.9, fy - 0.2, er, mood, t, '#4a2a16')
-    if (!mad(mood) && !out && !nap) for (const x of [3.8, 7.9]) stroke(c, [x - 1.1, fy - 2.7, x, fy - 3.1, x + 1.1, fy - 2.8], 0.4, '#4a2a16', false)
-    mouth(c, 5.9, fy + 2.9, 1.15, mood, t, '#4a2a16')
-    aura(c, mood, t, 1.2, fy - 2.4, 10.6, fy + 0.4)
+    const fy = -7.6 + sq * 0.5
+    for (const x of [0.4, 10.6]) dab(c, x, fy + 2.4, 1.3, 0.75, BLUSH)
+    const er = mood === 'dizzy' ? 2.4 : 2.2
+    eye(c, 3, fy, er, mood, t, '#4a2a16')
+    eye(c, 8.2, fy - 0.2, er, mood, t, '#4a2a16')
+    mouth(c, 5.7, fy + 3.3, 1.35, mood, t, '#4a2a16')
+    aura(c, mood, t, -0.4, fy - 3, 11.4, fy + 0.4)
     // kürek: pruvadan dikilir; dalgada kalkar ve pruvanın önüne iner, yorgunken güverteye düşer
     let oa = -1.95 + Math.sin(t * 1.6) * 0.04
     if (lift) oa = -2.45 + Math.sin(t * 30) * 0.04
@@ -9288,7 +9757,7 @@ const PAINT: Record<CityKey, Painter> = {
     else if (rush) oa = -2.3
     else if (nap) oa = -2.6
     const ox = 10.2
-    const oy = -12.6 + sq
+    const oy = -15 + sq
     const ex = ox + Math.cos(oa) * 13
     const ey = oy + Math.sin(oa) * 13
     stroke(c, [ox - Math.cos(oa) * 1.2, oy - Math.sin(oa) * 1.2, ex, ey], 0.75, '#b88048')
@@ -9397,28 +9866,32 @@ const PAINT: Record<CityKey, Painter> = {
     c.closePath()
     c.clip()
     // perçin kuşakları
-    for (const y of [rim + 3, -6.6]) {
+    for (const y of [rim + 2.8, -5.2]) {
       c.fillStyle = 'rgba(40,36,48,0.45)'
       c.fillRect(-11, y, 22, 1.4)
       stroke(c, [-11, y, 11, y], 0.25, STEEL_L, false)
       for (let x = -8; x <= 8; x += 2.6) dab(c, x, y + 0.7, 0.32, 0.32, '#a8a6b4')
     }
-    dab(c, -6, rim + 6.6, 2.2, 3.6, 'rgba(240,236,250,0.22)')
-    dab(c, 6.6, -6, 5, 6, 'rgba(30,20,50,0.3)')
+    dab(c, -LIT * 6.4, rim + 8, 1.8, 4, 'rgba(240,236,250,0.22)')
+    dab(c, LIT * 6.6, -6, 5, 6, 'rgba(30,20,50,0.3)')
+    gloss(c, 0, rim + 7, -7.2, -1, 1.5, 0.4)
+    // dövme çeliğin çizikleri ve is lekeleri
+    hair(c, [-8, -8.6, -6.6, -4.4], 0.3, 'rgba(20,16,28,0.35)')
+    hair(c, [6.4, rim + 6, 7.4, rim + 9.4], 0.3, 'rgba(200,196,214,0.3)')
+    dab(c, 7, -9, 1.6, 1, 'rgba(20,16,28,0.2)')
     if (hot) dab(c, 0, rim + 0.6, 10, 1.6, 'rgba(255,150,60,0.35)')
     c.restore()
     // taşıma pimi
     fine(() => ell(c, -10.2, rim + 7, 1.4, 1.4, '#4a4652', STEEL_SH))
-    dab(c, -10.6, rim + 6.6, 0.5, 0.4, STEEL_L)
-    // yüz
-    const fy = rim + 8.6
-    for (const x of [-3, 6]) dab(c, x, fy + 2.4, 1.3, 0.7, out ? BLUSH : 'rgba(255,120,80,0.55)')
-    const er = mood === 'dizzy' ? 2 : 1.8
-    eye(c, -0.6, fy, er, mood, t, '#e8e0d8')
-    eye(c, 3.8, fy, er, mood, t, '#e8e0d8')
-    if (!mad(mood) && !out && !nap) for (const x of [-0.6, 3.8]) stroke(c, [x - 1.2, fy - 2.9, x, fy - 3.3, x + 1.2, fy - 3], 0.4, '#2e2a34', false)
-    mouth(c, 1.6, fy + 3.3, 1.2, mood, t, '#e8e0d8')
-    aura(c, mood, t, -5, fy - 2.6, 6.8, fy + 0.8)
+    dab(c, -10.2 - LIT * 0.4, rim + 6.6, 0.5, 0.4, STEEL_L)
+    // yüz: iki perçin kuşağının arasında, iri
+    const fy = rim + 8.2
+    for (const x of [-4.4, 7.2]) dab(c, x, fy + 2.6, 1.4, 0.8, out ? BLUSH : 'rgba(255,120,80,0.55)')
+    const er = mood === 'dizzy' ? 2.65 : 2.4
+    eye(c, -1.4, fy, er, mood, t, '#e8e0d8')
+    eye(c, 4.4, fy, er, mood, t, '#e8e0d8')
+    mouth(c, 1.5, fy + 3.7, 1.55, mood, t, '#e8e0d8')
+    aura(c, mood, t, -5.8, fy - 3, 7.4, fy + 0.8)
     // ağız: ateş tuğlası dudak, sağda döküm oluğu
     fine(() => poly(c, [8.6, rim - 1, 13.4, rim - 2.2, 13, rim + 0.4, 9, rim + 1.8], BRICK, '#7a5a40'))
     if (toss) dab(c, 12, rim - 0.8, 1.6, 0.8, `rgba(255,170,60,${0.6 + 0.3 * Math.sin(t * 30)})`)
@@ -9525,7 +9998,7 @@ const PAINT: Record<CityKey, Painter> = {
     if (!air) {
       for (const [x, w, h] of [[-9, 3.4, 2.2], [-4.4, 2.4, 1.6], [6.4, 3, 2]] as const) {
         fine(() => ell(c, x, -0.6 - sq, w, h, ROCK, '#4e4842'))
-        dab(c, x - w * 0.3, -1.4 - sq - h * 0.4, w * 0.5, h * 0.3, 'rgba(255,250,240,0.6)')
+        dab(c, x - LIT * w * 0.3, -1.4 - sq - h * 0.4, w * 0.5, h * 0.3, 'rgba(255,250,240,0.6)')
       }
     }
     // tekne: kıçtan pruvaya kavisli küpeşte, sivri pruva, düz omurga
@@ -9546,7 +10019,7 @@ const PAINT: Record<CityKey, Painter> = {
     // yuvarlak pencere ve ışık
     fine(() => ell(c, -3.2, hy + 2.8, 1.4, 1.4, OAK_D))
     dab(c, -3.2, hy + 2.8, 0.95, 0.95, nap ? '#3a2a2a' : '#f4c870')
-    dab(c, -3.5, hy + 2.5, 0.4, 0.3, 'rgba(255,250,220,0.85)')
+    dab(c, -3.2 - LIT * 0.3, hy + 2.5, 0.4, 0.3, 'rgba(255,250,220,0.85)')
     // çatı: iki yana eğik kalas, üstünde Cudi karı, mahyada zeytin dalı
     const peak = hy - 5
     blob(
@@ -9578,7 +10051,7 @@ const PAINT: Record<CityKey, Painter> = {
         SNOW,
         shade('#8a96b0'),
       )
-      dab(c, mx - 1.2, peak + 1, 1, 0.5, 'rgba(255,255,255,0.9)')
+      dab(c, mx - LIT * 1.2, peak + 1.2, 1, 0.5, 'rgba(255,255,255,0.9)')
       stroke(c, [mx + 0.4, peak - 0.2, mx + 1.6, peak - 2.4], 0.35, '#5a6a2a', false)
       for (const [x, y, a] of [[1.2, -1, -0.6], [1.8, -2, 0.7], [0.8, -1.8, -1.2]] as const) fine(() => ell(c, mx + x, peak + y, 0.75, 0.32, '#7a9a3c', undefined, a))
     }
@@ -9627,8 +10100,10 @@ const PAINT: Record<CityKey, Painter> = {
       }
     }
     // ışık sol üstten, gölge omurgada
-    dab(c, -8.6, -8.6, 4.4, 1.6, OAK_L)
+    dab(c, -LIT * 8.6, -8.6, 4.4, 1.6, OAK_L)
     dab(c, 3, -1.4, 14, 3, 'rgba(46,26,50,0.3)')
+    // su hattında yosun ve midye izi
+    for (const [x, r] of [[-8.4, 1.6], [-3, 1.1], [1.6, 1.4]] as const) dab(c, x, -2.6, r, 0.5, 'rgba(120,150,84,0.5)')
     c.restore()
     // küpeşte: kalın kenar kalası ve pruva ucu
     c.save()
@@ -9664,14 +10139,14 @@ const PAINT: Record<CityKey, Painter> = {
       c.restore()
     }
     // yüz: pruvanın yanında, eski teknelerin gözü gibi
-    const fy = -8.4
-    for (const x of [3.6, 11.4]) dab(c, x, fy + 2.4, 1.3, 0.7, BLUSH)
-    const er = mood === 'dizzy' ? 2 : 1.8
-    eye(c, 5.4, fy, er, mood, t, '#3e2416')
-    eye(c, 9.6, fy - 0.6, er, mood, t, '#3e2416')
-    if (!mad(mood) && !out && !nap) for (const [x, y] of [[5.4, fy], [9.6, fy - 0.6]] as const) stroke(c, [x - 1.2, y - 2.9, x, y - 3.3, x + 1.2, y - 3], 0.4, '#3e2416', false)
-    mouth(c, 7.8, fy + 3.4, 1.25, mood, t, '#3e2416')
-    aura(c, mood, t, 2.4, fy - 2.6, 12.6, fy + 0.6)
+    const fy = -8.2
+    dab(c, 1.6, fy + 2.8, 1.4, 0.8, BLUSH)
+    dab(c, 11.2, fy + 2.2, 0.9, 0.6, BLUSH)
+    const er = mood === 'dizzy' ? 2.5 : 2.3
+    eye(c, 4.4, fy, er, mood, t, '#3e2416')
+    eye(c, 9.7, fy - 0.8, er, mood, t, '#3e2416')
+    mouth(c, 7, fy + 3.7, 1.5, mood, t, '#3e2416')
+    aura(c, mood, t, 1, fy - 3, 12.8, fy + 0.6)
     c.restore()
   },
 }
@@ -9700,7 +10175,7 @@ function mound(c: Ctx, t: number, strong: boolean) {
 function thump(c: Ctx, y: number, p: number) {
   c.lineCap = 'round'
   c.globalAlpha = Math.max(0, 1 - p * p)
-  for (const [col, lw] of [[INK, 2], ['#ffe9a0', 1.1]] as const) {
+  for (const [col, lw] of [[DEEP, 2], ['#ffe9a0', 1.1]] as const) {
     c.strokeStyle = col
     c.lineWidth = lw
     c.beginPath()
@@ -9751,7 +10226,7 @@ function zzz(c: Ctx, x: number, y: number, t: number) {
     const px = x + k * 9 + Math.sin(k * 6 + i) * 1.2
     const py = y - k * 14
     c.globalAlpha = Math.min(1, k * 5) * (1 - k * k)
-    for (const [col, lw] of [[INK, 1.7], [CREAM, 0.8]] as const) {
+    for (const [col, lw] of [['#3a2c5a', 1.7], [CREAM, 0.8]] as const) {
       c.strokeStyle = col
       c.lineWidth = lw
       c.beginPath()
@@ -9766,6 +10241,111 @@ function zzz(c: Ctx, x: number, y: number, t: number) {
 }
 
 /**
+ * Yerde yumuşak temas gölgesi: geniş soluk halka + dar koyu çekirdek (bulanıklık yok). Boss yükseldikçe küçülür ve solar;
+ * dalış işaretinde nabız atar (düşeceği yer: oynanış işareti, eskisi gibi koyu).
+ */
+function groundShadow(c: Ctx, b: Boss, t: number, fade: number) {
+  const lift = Math.max(0, b.floor - b.h - b.y)
+  const k = 1 / (1 + lift / 46)
+  // dalışta gölge oynanış işaretidir: yükseklikle küçülmez (eski boyu ve koyuluğu), işarette nabız atar
+  const dive = b.move === 'dive' && (b.state === 'warn' || b.state === 'attack' || b.state === 'move')
+  const a = (dive ? (b.state === 'warn' ? 0.45 + 0.2 * Math.sin(t * 30) : 0.27) : 0.1 + 0.2 * k) * fade
+  const w = dive ? b.w * 0.55 : b.w * (0.36 + 0.14 * k)
+  const h = dive ? 2.4 : 0.9 + 1.1 * k
+  c.fillStyle = `rgba(28,14,42,${(a * 0.42).toFixed(3)})`
+  c.beginPath()
+  c.ellipse(0, lift + 0.3, w * 1.4, h * 1.5, 0, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = `rgba(28,14,42,${a.toFixed(3)})`
+  c.beginPath()
+  c.ellipse(0, lift + 0.2, w, h, 0, 0, Math.PI * 2)
+  c.fill()
+}
+
+/** yenilince: açılan ışık halkası, dışa savrulan toz topları ve düşen yıldızlar; tm: yenilgiden beri geçen süre (sn) */
+function burst(c: Ctx, b: Boss, tm: number) {
+  const cy = -b.h * 0.6
+  const reach = b.w * 0.8 + 8
+  if (tm < 0.45) {
+    const u = tm / 0.45
+    c.strokeStyle = `rgba(255,244,214,${(0.75 * (1 - u)).toFixed(3)})`
+    c.lineWidth = 0.4 + 2 * (1 - u)
+    c.beginPath()
+    c.ellipse(0, cy, 5 + u * reach * 1.15, 4 + u * reach * 0.95, 0, 0, Math.PI * 2)
+    c.stroke()
+  }
+  const u = Math.min(1, tm / 0.85)
+  if (u < 1) {
+    const e = 1 - (1 - u) * (1 - u) * (1 - u)
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + 0.3
+      const d = e * (reach + (i % 3) * 4)
+      const x = Math.cos(a) * d
+      const y = cy + Math.sin(a) * d * 0.78 - e * 3
+      const r = (3.6 - (i % 3) * 0.7) * (1 - u * 0.55)
+      c.globalAlpha = Math.pow(1 - u, 1.4) * 0.9
+      dab(c, x + 0.5, y + 0.6, r, r, 'rgba(92,70,128,0.5)')
+      dab(c, x, y, r, r, '#fff6e2')
+    }
+  }
+  const v = Math.min(1, tm / 1.15)
+  if (v < 1)
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.9
+      const d = (reach + 8) * (1 - (1 - v) * (1 - v))
+      c.globalAlpha = 1 - v * v
+      spark(c, Math.cos(a) * d, cy + Math.sin(a) * d * 0.8 + 24 * v * v, 2.6 - v, tm * 7 + i, '#ffd86a')
+    }
+  c.globalAlpha = 1
+}
+
+/** beyaz parlama için ortak ara tuval (vurulma ve yenilme anında, ~0,2 sn): boss buraya çizilir, siluetin içi açılır */
+let flashCv: HTMLCanvasElement | null = null
+
+/**
+ * Gövdeyi çizer; `flash` > 0 ise siluetin içi o oranda beyaza çalar (filter yok: ara tuvalde `source-atop`).
+ * Ara tuval yalnız parlama süresince kullanılır; kurulamıyorsa (tarayıcı dışı, çok büyük ölçek) parlamasız çizer.
+ */
+function paintBody(c: Ctx, city: CityKey, b: Boss, mood: Mood, t: number, flash: number) {
+  if (flash > 0.02 && typeof document !== 'undefined') {
+    const m = c.getTransform()
+    const s = Math.hypot(m.a, m.b)
+    const w = Math.ceil((b.w * 2.6 + 36) * s)
+    const h = Math.ceil((b.h * 2.1 + 30) * s)
+    if (w <= 1024 && h <= 1024) {
+      flashCv ??= document.createElement('canvas')
+      if (flashCv.width < w || flashCv.height < h) {
+        flashCv.width = Math.max(flashCv.width, w)
+        flashCv.height = Math.max(flashCv.height, h)
+      }
+      const o = flashCv.getContext('2d')
+      if (o) {
+        const ox = w / 2
+        const oy = h - 10 * s
+        o.setTransform(1, 0, 0, 1, 0, 0)
+        o.globalCompositeOperation = 'source-over'
+        o.globalAlpha = 1
+        o.clearRect(0, 0, w, h)
+        o.setTransform(m.a, m.b, m.c, m.d, ox, oy)
+        o.lineJoin = 'round'
+        PAINT[city](o, b, mood, t)
+        o.setTransform(1, 0, 0, 1, 0, 0)
+        o.globalCompositeOperation = 'source-atop'
+        o.globalAlpha = 1
+        o.fillStyle = `rgba(255,250,236,${Math.min(0.92, flash).toFixed(3)})`
+        o.fillRect(0, 0, w, h)
+        c.save()
+        c.setTransform(1, 0, 0, 1, 0, 0)
+        c.drawImage(flashCv, 0, 0, w, h, Math.round(m.e - ox), Math.round(m.f - oy), w, h)
+        c.restore()
+        return
+      }
+    }
+  }
+  PAINT[city](c, b, mood, t)
+}
+
+/**
  * Boss'u ekran pikselinde çizer. (x, y): gövde kutusunun taban ortası, sc: bir dünya pikseli kaç ekran pikseli.
  */
 export function drawBoss(c: Ctx, city: CityKey, b: Boss, x: number, y: number, sc: number, t: number): void {
@@ -9775,9 +10355,11 @@ export function drawBoss(c: Ctx, city: CityKey, b: Boss, x: number, y: number, s
   c.lineJoin = 'round'
   setInkWidth(BODY_INK)
   const wasSoft = setSoft(true)
+  LIT = b.dir
   try {
     paintBoss(c, city, b, t)
   } finally {
+    LIT = 1
     setSoft(wasSoft)
     setInkWidth(3.2)
     c.restore()
@@ -9786,61 +10368,121 @@ export function drawBoss(c: Ctx, city: CityKey, b: Boss, x: number, y: number, s
 
 const MOODS: Record<Boss['state'], Mood> = { sleep: 'sleep', intro: 'calm', move: 'calm', warn: 'warn', attack: 'angry', tired: 'dizzy', hurt: 'hurt', down: 'down' }
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+
 function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number) {
   if (b.hidden) {
     if (b.state === 'warn') mound(c, t, true)
     return
   }
   const mood = MOODS[b.state]
-  // dalış işareti: yere düşecek gölge
-  if (b.move === 'dive' && (b.state === 'warn' || b.state === 'attack' || b.state === 'move')) {
-    const hgt = b.floor - b.h - b.y
-    c.fillStyle = `rgba(20,10,30,${b.state === 'warn' ? 0.45 + 0.2 * Math.sin(t * 30) : 0.25})`
-    c.beginPath()
-    c.ellipse(0, hgt, b.w * 0.55, 2.4, 0, 0, Math.PI * 2)
-    c.fill()
-  }
+  const gone = b.state === 'down' ? clamp01((b.timer - 0.12) / 1.28) : 0
+  if (gone < 0.6) groundShadow(c, b, t, 1 - gone / 0.6)
   if (b.move === 'burrow' && b.state !== 'sleep' && b.state !== 'intro') mound(c, t, false)
   c.save()
+  // ortak canlılık: sxk/syk gövdenin kendi ekseninde ezilme-uzama (taban yerde kalır), lean öne (+) ya da geriye (-) yatma
   let sxk = 1
   let syk = 1
+  let lean = 0
   let hit = -1
-  if (b.state === 'warn') c.translate(Math.sin(t * 46) * 0.7, 0)
-  if (b.state === 'tired') {
-    // soluk soluğa: çöker, yalpalar
-    sxk = 1.08
-    syk = 0.9 + Math.sin(t * 11) * 0.025
-    c.rotate(Math.sin(t * 3.2) * 0.05)
+  let flash = 0
+  switch (b.state) {
+    case 'sleep': {
+      // derin, yavaş nefes
+      const br = Math.sin(t * 1.6)
+      syk = 1 + 0.024 * br
+      sxk = 1 - 0.012 * br
+      break
+    }
+    case 'move': {
+      const br = Math.sin(t * 2.7)
+      syk = 1 + 0.016 * br
+      sxk = 1 - 0.009 * br
+      break
+    }
+    case 'intro': {
+      const hop = Math.abs(Math.sin(t * 9))
+      syk = 1 + hop * 0.08
+      sxk = 1 - hop * 0.035
+      break
+    }
+    case 'warn': {
+      // gerilme: saldırıya yaklaştıkça daha çok çöker, daha çok titrer; koşu ve atıştan önce geriye yaslanır
+      const k = clamp01(1 - b.timer / 0.75)
+      c.translate(Math.sin(t * 46) * (0.45 + 0.5 * k), 0)
+      syk = 0.965 - 0.06 * k + Math.sin(t * 23) * 0.012
+      sxk = 1.03 + 0.045 * k
+      if (b.move === 'charge' || b.move === 'throw' || b.move === 'volley') lean = -(0.02 + 0.05 * k)
+      break
+    }
+    case 'attack': {
+      if (b.move === 'charge') {
+        sxk = 1.07
+        syk = 0.95 + Math.sin(t * 20) * 0.015
+        lean = 0.07
+      } else if (b.move === 'dive') {
+        const v = clamp01(b.vy / 380)
+        syk = 1 + 0.13 * v
+        sxk = 1 - 0.07 * v
+      } else if (b.move === 'hop') {
+        // kalkışta ve inişte uzar, tepede toparlanır; yükselirken öne, düşerken geriye yatar
+        const v = 1 - 2 * clamp01(b.timer / BOSS.hopAir)
+        syk = 1 + 0.12 * Math.abs(v)
+        sxk = 1 - 0.065 * Math.abs(v)
+        if (Math.abs(b.vx) > 8) lean = 0.07 * v
+      } else if (b.move === 'sweep') {
+        sxk = 1.1
+        syk = 0.88
+      } else {
+        const p = Math.sin(t * 13)
+        syk = 1 + 0.03 * p
+        sxk = 1 - 0.02 * p
+        lean = 0.03
+      }
+      break
+    }
+    case 'tired': {
+      // soluk soluğa: önce çöker, yalpalar; kalkmasına az kala toparlanmaya başlar (basma penceresi kapanıyor)
+      const sink = clamp01(((b.span ?? 2) - b.timer) / 0.22) * (0.45 + 0.55 * clamp01(b.timer / 0.35))
+      sxk = 1 + 0.085 * sink
+      syk = 1 - 0.105 * sink + Math.sin(t * 11) * 0.026
+      c.rotate(Math.sin(t * 3.2) * 0.05)
+      break
+    }
+    case 'hurt': {
+      // ez, sonra yaylan: önce yassılır, geri gelirken boyu uzar; ilk anda beyaz parlar
+      hit = 1 - clamp01(b.timer / BOSS.hurt)
+      const k = hit < 0.25 ? Math.sin((hit / 0.25) * (Math.PI / 2)) : Math.cos(((hit - 0.25) / 0.75) * Math.PI * 2.5) * (1 - hit)
+      sxk = 1 + 0.3 * k
+      syk = 1 - 0.34 * k
+      flash = hit < 0.18 ? 1 - hit / 0.18 : 0
+      if (!flash && Math.floor(t * 14) % 2) c.globalAlpha = 0.72
+      break
+    }
+    case 'down': {
+      // veda: bir an şişip parlar, sonra sersemleyip küçülerek kaybolur
+      const pop = b.timer < 0.16 ? Math.sin((b.timer / 0.16) * Math.PI) : 0
+      flash = b.timer < 0.22 ? 1 - b.timer / 0.22 : 0
+      c.globalAlpha = 1 - gone * gone
+      c.rotate(gone * 1.2 * b.dir)
+      sxk = syk = 1 - gone * 0.5 + pop * 0.16
+      c.translate(0, -gone * 14)
+      break
+    }
   }
-  if (b.state === 'hurt') {
-    // ez, sonra yaylan: önce yassılır, geri gelirken boyu uzar
-    hit = 1 - Math.min(1, Math.max(0, b.timer / 0.9))
-    const k = hit < 0.25 ? Math.sin((hit / 0.25) * (Math.PI / 2)) : Math.cos(((hit - 0.25) / 0.75) * Math.PI * 2.5) * (1 - hit)
-    sxk = 1 + 0.3 * k
-    syk = 1 - 0.34 * k
-    if (Math.floor(t * 20) % 2) c.globalAlpha = 0.6
-  }
-  if (b.state === 'intro') syk = 1 + Math.abs(Math.sin(t * 9)) * 0.08
-  let bye = 0
-  if (b.state === 'down') {
-    // veda: sersemleyip küçülerek kaybolur
-    bye = Math.min(1, b.timer / 1.4)
-    c.globalAlpha = 1 - bye * bye
-    c.rotate(bye * 1.2 * b.dir)
-    sxk = syk = 1 - bye * 0.5
-    c.translate(0, -bye * 14)
-  }
-  c.scale(sxk * b.dir, syk)
+  c.scale(b.dir, 1)
+  if (lean) c.rotate(lean)
   // gövde kutusundan biraz büyük çizilir: heybetli dursun
-  c.scale(1.12, 1.12)
-  if (c.globalAlpha > 0.01) PAINT[city](c, b, mood, t)
+  c.scale(sxk * 1.12, syk * 1.12)
+  if (c.globalAlpha > 0.01) paintBody(c, city, b, mood, t, flash)
   c.restore()
   const top = -b.h * 1.12
   if (b.state === 'tired') stars(c, top - 7, t)
   if (hit >= 0) thump(c, top * syk - 3, hit)
   if (b.state === 'down') {
-    c.globalAlpha = Math.max(0, 1 - bye * bye * bye)
-    whiteFlag(c, -b.dir * b.w * 0.3, top * 0.7 - bye * 8, t, Math.min(1, b.timer / 0.18))
+    burst(c, b, b.timer)
+    c.globalAlpha = Math.max(0, 1 - gone * gone * gone)
+    whiteFlag(c, -b.dir * b.w * 0.3, top * 0.7 - gone * 8, t, Math.min(1, b.timer / 0.18))
     c.globalAlpha = 1
   }
   if (b.state === 'sleep') zzz(c, b.dir * 6, top - 3, t)
