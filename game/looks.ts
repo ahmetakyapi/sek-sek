@@ -42,6 +42,13 @@ export interface LookOption {
   for?: Hero
   /** seçici kutucuktaki renk (varsa) */
   swatch?: string
+  /**
+   * Günün Vitrini havuzuna giriş günü (yyyy-aa-gg). Vitrin geçmiş günleri yeniden hesaplar (`dealRefund`): sonradan eklenen
+   * seçenek eski günlerin havuzunu kaydırmasın diye o günden önce sayılmaz (`inVitrin`).
+   */
+  since?: string
+  /** eskiden yalnız bu yolcuya özgüydü (`for`); `since` gününden önce vitrinde yalnız onun havuzunda sayılır */
+  wasFor?: Hero
 }
 
 export interface AxisDef {
@@ -58,9 +65,10 @@ export interface AxisDef {
 export type Front = 'fringe' | 'quiff' | 'short' | 'curly' | 'buzz' | 'messy' | 'side' | 'wave'
 /**
  * arka saç: omuza dökülen (long), at kuyruğu (tail), tepe topuzu (bun), örgü (braid), kısa kare (bob), iki yandan örgü (pigtails),
- * omuzdan öne düşen yan örgü (sidebraid), iki tepe topuzu (buns), dalgalı uzun (wavy)
+ * omuzdan öne düşen yan örgü (sidebraid), iki tepe topuzu (buns), dalgalı uzun (wavy); 5 Aralık 2026: bele inen uzun düz (straight),
+ * başı saran yuvarlak afro (afro), tepeden çıkan yüksek at kuyruğu (hightail), başın üstünü kulaktan kulağa saran taç örgü (crown)
  */
-export type Back = 'none' | 'long' | 'tail' | 'bun' | 'braid' | 'bob' | 'pigtails' | 'sidebraid' | 'buns' | 'wavy'
+export type Back = 'none' | 'long' | 'tail' | 'bun' | 'braid' | 'bob' | 'pigtails' | 'sidebraid' | 'buns' | 'wavy' | 'straight' | 'afro' | 'hightail' | 'crown'
 export interface HairStyle {
   /** boşsa yolcunun kendi ön saçı */
   front?: Front
@@ -83,6 +91,14 @@ export const HAIR_STYLES: Record<string, HairStyle> = {
   ciftopuz: { back: 'buns' },
   dalgali: { back: 'wavy' },
   dalgakisa: { front: 'wave', back: 'none' },
+  // 5 Aralık 2026: her stil iki yolcuya da
+  afro: { front: 'curly', back: 'afro' },
+  uzunduz: { back: 'straight' },
+  yuksekat: { back: 'hightail' },
+  orgutac: { back: 'crown' },
+  kazitopuz: { front: 'buzz', back: 'bun' },
+  kivirciat: { front: 'curly', back: 'tail' },
+  daginikuzun: { front: 'messy', back: 'long' },
 }
 /** yolcunun kendi saçı: Uktun'da omuza dökülen perçemli saç, Memo'da kabarık kısa saç */
 export const OWN_HAIR: Record<Hero, { front: Front; back: Back }> = { uktun: { front: 'fringe', back: 'long' }, memo: { front: 'quiff', back: 'none' } }
@@ -105,6 +121,12 @@ export const HAIR_COLORS: Record<string, string> = {
   gece: '#2e3a5c',
   cikolata: '#4a2c22',
   seftali: '#f2a88e',
+  kul: '#b8ad94',
+  erik: '#5c2a4e',
+  ates: '#e2442a',
+  karamel: '#b06a34',
+  okyanus: '#2a8a98',
+  gul: '#c98a94',
 }
 
 export interface Tone {
@@ -139,6 +161,12 @@ export const OUTFIT_COLORS: Record<string, string> = {
   mercan: '#ee7a62',
   gokmavi: '#78b8e6',
   adacayi: '#93ad86',
+  deve: '#c49a64',
+  kiremit: '#b85a3a',
+  nar: '#b8243c',
+  safran: '#f0a020',
+  cam: '#2e6a4a',
+  gece: '#3a2e5c',
 }
 
 export const EYE_COLORS: Record<string, string> = {
@@ -160,7 +188,7 @@ export const EYE_COLORS: Record<string, string> = {
 export type Expr = 'ozgun' | 'neseli' | 'uykulu' | 'saskin' | 'kurnaz' | 'sevecen' | 'kahkaha' | 'utangac' | 'kararli' | 'gozkirp'
 export const EXPRESSIONS: readonly Expr[] = ['ozgun', 'neseli', 'uykulu', 'saskin', 'kurnaz', 'sevecen', 'kahkaha', 'utangac', 'kararli', 'gozkirp']
 
-export type Pattern = 'duz' | 'cizgili' | 'ekose' | 'yildiz' | 'puantiyeli' | 'zigzag' | 'cini' | 'kareli' | 'dalga' | 'cicekli' | 'kalpli'
+export type Pattern = 'duz' | 'cizgili' | 'ekose' | 'yildiz' | 'puantiyeli' | 'zigzag' | 'cini' | 'kareli' | 'dalga' | 'cicekli' | 'kalpli' | 'kilim' | 'baklava' | 'gokkusagi'
 
 /** bekleme duruşu: taban poz ve ara sıra yapılan küçük hareketler (yalnız dururken; sıra `idleMove`te) */
 export type IdleMove = 'bak' | 'tik' | 'esne' | 'sal' | 'sek' | 'sallan'
@@ -186,6 +214,10 @@ export const RUN_STYLES = ['normal', 'sportif', 'tirisa', 'omuz', 'ninja'] as co
 export type RunStyle = (typeof RUN_STYLES)[number]
 
 const opt = (id: string, name: string, nameEn: string, price = 0, extra: Partial<LookOption> = {}): LookOption => ({ id, name, nameEn, price, ...extra })
+/** 5 Aralık 2026 genişlemesi: yeni seçenekler o günden vitrine girer; eskiden tek yolcuya özgü saç stilleri artık ikisine de açık */
+export const LOOKS_GROWTH_DAY = '2026-12-05'
+const NEW: Partial<LookOption> = { since: LOOKS_GROWTH_DAY }
+const NEW_FOR_ALL = (was: Hero): Partial<LookOption> => ({ since: LOOKS_GROWTH_DAY, wasFor: was })
 
 /** eksenler ve seçenekler (sıra: seçicide görünen sıra) */
 export const LOOK_AXES: AxisDef[] = [
@@ -198,19 +230,26 @@ export const LOOK_AXES: AxisDef[] = [
       opt('ozgun', 'Kendi Saçı', 'Signature'),
       opt('kisa', 'Kısa Kesim', 'Short Crop'),
       opt('at', 'At Kuyruğu', 'Ponytail', 3),
-      opt('bob', 'Küt Kesim', 'Bob', 3, { for: 'uktun' }),
+      opt('bob', 'Küt Kesim', 'Bob', 3, NEW_FOR_ALL('uktun')),
       opt('kivirci', 'Kıvırcık', 'Curly', 4),
       opt('topuz', 'Topuz', 'Bun', 4),
       opt('orgu', 'Örgü', 'Braid', 5, { for: 'uktun' }),
-      opt('kazima', 'Kazıma', 'Buzz Cut', 2, { for: 'memo' }),
+      opt('kazima', 'Kazıma', 'Buzz Cut', 2, NEW_FOR_ALL('memo')),
       opt('uzun', 'Omuz Saçı', 'Shoulder-Length', 5, { for: 'memo' }),
       opt('daginik', 'Dağınık Kısa', 'Messy Crop', 3),
       opt('ikiorgu', 'İki Yandan Örgü', 'Twin Braids', 5, { for: 'uktun' }),
-      opt('yantarama', 'Yan Tarama', 'Side Part', 4, { for: 'memo' }),
+      opt('yantarama', 'Yan Tarama', 'Side Part', 4, NEW_FOR_ALL('memo')),
       opt('yanorgu', 'Yan Örgü', 'Side Braid', 5, { for: 'uktun' }),
-      opt('ciftopuz', 'Çift Topuz', 'Space Buns', 5, { for: 'uktun' }),
-      opt('dalgali', 'Dalgalı Uzun', 'Long Waves', 5, { for: 'uktun' }),
-      opt('dalgakisa', 'Kısa Dalgalı', 'Short Waves', 4, { for: 'memo' }),
+      opt('ciftopuz', 'Çift Topuz', 'Space Buns', 5, NEW_FOR_ALL('uktun')),
+      opt('dalgali', 'Dalgalı Uzun', 'Long Waves', 5, NEW_FOR_ALL('uktun')),
+      opt('dalgakisa', 'Kısa Dalgalı', 'Short Waves', 4, NEW_FOR_ALL('memo')),
+      opt('afro', 'Afro', 'Afro', 5, NEW),
+      opt('uzunduz', 'Uzun Düz', 'Long Straight', 4, NEW),
+      opt('yuksekat', 'Yüksek At Kuyruğu', 'High Ponytail', 4, NEW),
+      opt('orgutac', 'Taç Örgü', 'Crown Braid', 5, NEW),
+      opt('kazitopuz', 'Kazıma Topuz', 'Undercut Bun', 4, NEW),
+      opt('kivirciat', 'Kıvırcık At Kuyruğu', 'Curly Ponytail', 4, NEW),
+      opt('daginikuzun', 'Dağınık Uzun', 'Shaggy Long', 4, NEW),
     ],
   },
   {
@@ -236,6 +275,12 @@ export const LOOK_AXES: AxisDef[] = [
       opt('gece', 'Gece Mavisi', 'Midnight Blue', 3),
       opt('cikolata', 'Çikolata', 'Dark Chocolate'),
       opt('seftali', 'Şeftali', 'Peach', 3),
+      opt('kul', 'Kül Sarısı', 'Ash Blonde', 2, NEW),
+      opt('erik', 'Erik', 'Plum', 2, NEW),
+      opt('ates', 'Ateş Kızılı', 'Fire Red', 3, NEW),
+      opt('karamel', 'Karamel', 'Caramel', 2, NEW),
+      opt('okyanus', 'Okyanus', 'Ocean', 3, NEW),
+      opt('gul', 'Gül Kurusu', 'Dusty Rose', 3, NEW),
     ].map((o) => (HAIR_COLORS[o.id] ? { ...o, swatch: HAIR_COLORS[o.id] } : o)),
   },
   {
@@ -252,9 +297,22 @@ export const LOOK_AXES: AxisDef[] = [
     base: 'ozgun',
     options: [
       opt('ozgun', 'Kendi Rengi', 'Original'),
-      ...Object.keys(OUTFIT_COLORS).map((k, i) =>
-        opt(k, ['Kırmızı', 'Turuncu', 'Hardal', 'Yeşil', 'Turkuaz', 'Mavi', 'Mor', 'Pembe', 'Antrasit', 'Krem', 'Bordo', 'Lacivert', 'Zeytin', 'Lila', 'Mercan', 'Gök Mavisi', 'Adaçayı'][i], ['Red', 'Orange', 'Mustard', 'Green', 'Teal', 'Blue', 'Purple', 'Pink', 'Charcoal', 'Cream', 'Burgundy', 'Navy', 'Olive', 'Lilac', 'Coral', 'Sky Blue', 'Sage'][i], 0, { swatch: OUTFIT_COLORS[k] }),
-      ),
+      ...Object.keys(OUTFIT_COLORS)
+        .slice(0, 17)
+        .map((k, i) =>
+          opt(k, ['Kırmızı', 'Turuncu', 'Hardal', 'Yeşil', 'Turkuaz', 'Mavi', 'Mor', 'Pembe', 'Antrasit', 'Krem', 'Bordo', 'Lacivert', 'Zeytin', 'Lila', 'Mercan', 'Gök Mavisi', 'Adaçayı'][i], ['Red', 'Orange', 'Mustard', 'Green', 'Teal', 'Blue', 'Purple', 'Pink', 'Charcoal', 'Cream', 'Burgundy', 'Navy', 'Olive', 'Lilac', 'Coral', 'Sky Blue', 'Sage'][i], 0, { swatch: OUTFIT_COLORS[k] }),
+        ),
+      // 5 Aralık 2026: ücretli yeni renkler
+      ...(
+        [
+          ['deve', 'Deve Tüyü', 'Camel'],
+          ['kiremit', 'Kiremit', 'Terracotta'],
+          ['nar', 'Nar Çiçeği', 'Pomegranate'],
+          ['safran', 'Safran', 'Saffron'],
+          ['cam', 'Çam Yeşili', 'Pine Green'],
+          ['gece', 'Gece Moru', 'Night Violet'],
+        ] as const
+      ).map(([k, n, e]) => opt(k, n, e, 1, { ...NEW, swatch: OUTFIT_COLORS[k] })),
     ],
   },
   {
@@ -262,7 +320,7 @@ export const LOOK_AXES: AxisDef[] = [
     name: 'Kıyafet Deseni',
     nameEn: 'Outfit Pattern',
     base: 'duz',
-    options: [opt('duz', 'Düz', 'Plain'), opt('cizgili', 'Çizgili', 'Striped'), opt('puantiyeli', 'Puantiyeli', 'Polka Dot', 2), opt('ekose', 'Ekose', 'Plaid', 3), opt('yildiz', 'Yıldızlı', 'Starry', 4), opt('zigzag', 'Zigzag', 'Zigzag', 4), opt('kareli', 'Kareli', 'Checkered', 3), opt('dalga', 'Dalga', 'Waves', 3), opt('cini', 'Çini', 'Tile Motif', 5), opt('cicekli', 'Çiçekli', 'Floral', 4), opt('kalpli', 'Kalpli', 'Hearts', 4)],
+    options: [opt('duz', 'Düz', 'Plain'), opt('cizgili', 'Çizgili', 'Striped'), opt('puantiyeli', 'Puantiyeli', 'Polka Dot', 2), opt('ekose', 'Ekose', 'Plaid', 3), opt('yildiz', 'Yıldızlı', 'Starry', 4), opt('zigzag', 'Zigzag', 'Zigzag', 4), opt('kareli', 'Kareli', 'Checkered', 3), opt('dalga', 'Dalga', 'Waves', 3), opt('cini', 'Çini', 'Tile Motif', 5), opt('cicekli', 'Çiçekli', 'Floral', 4), opt('kalpli', 'Kalpli', 'Hearts', 4), opt('kilim', 'Kilim', 'Kilim', 3, NEW), opt('baklava', 'Baklava Dilimi', 'Argyle', 3, NEW), opt('gokkusagi', 'Gökkuşağı', 'Rainbow Stripes', 3, NEW)],
   },
   {
     id: 'ey',
@@ -301,6 +359,12 @@ export const axisDef = (id: Axis) => LOOK_AXES.find((a) => a.id === id)!
 
 /** yolcunun görebildiği seçenekler (yolcuya özgü olanlar yalnız onun listesinde) */
 export const optionsFor = (hero: Hero, axis: Axis) => axisDef(axis).options.filter((o) => !o.for || o.for === hero)
+
+/**
+ * Günün Vitrini havuzunda mı (o gün, o yolcu): `since`ten önce eklenmemiş sayılır, eskiden başka yolcuya özgü olan o güne dek
+ * yalnız onun havuzundadır. Böylece geçmiş günlerin vitrini (ve `dealRefund`) yeni seçeneklerle kaymaz.
+ */
+export const inVitrin = (x: { since?: string; wasFor?: Hero }, hero: Hero, day: string) => !x.since || day >= x.since || x.wasFor === hero
 
 /** sahiplik anahtarı: ücretli seçenek yolcuya özgü alınır ("uktun:hs:topuz") */
 export const lookKey = (hero: Hero, axis: Axis, id: string) => `${hero}:${axis}:${id}`

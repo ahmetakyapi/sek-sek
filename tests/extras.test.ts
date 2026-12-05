@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS } from '../game/levels'
 import { World } from '../game/sim'
-import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, GEZGIN_SIZES, gezginFor, gezginKey, gezginSeed, gezginTotal, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts } from '../lib/extras'
+import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, GEZGIN_SIZES, gezginFor, gezginKey, gezginSeed, gezginTotal, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts, RULES, POWER_RULES, FREE_RULES, POWER_RULES_FROM, DAILY_RULES, dailyRules, hash, WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK } from '../lib/extras'
 import { bossLevel } from '../game/levels'
 import { mirrorLevel } from '../game/mirror'
 import { ACCESSORIES, HEROES, NO_KIT, closetPrice, earned, forHero, kitFor, kitKey, walletOf } from '../game/accessories'
@@ -181,6 +181,41 @@ describe('kurallar', () => {
     expect(ruleFits('dashsiz', LEVELS.find((l) => l.id === 'istanbul')!)).toBe(false)
     expect(ruleFits('dashsiz', LEVELS.find((l) => l.id === 'edirne')!)).toBe(true)
   })
+  it('güç kuralları: geçmiş günlerin kuralı değişmez, kapıdan sonra günlüğe katılır', () => {
+    // kapıdan önceki her gün eski havuzdan (RULES) eski formülle seçer: skor anahtarı gunluk:<gün> aynı kuralı gösterir
+    for (let d = '2026-11-01'; d < POWER_RULES_FROM; d = shiftDay(d, 1)) {
+      const r = dailyRun(d, LEVELS)
+      const lv = LEVELS.find((l) => l.id === r.levelId)!
+      const old = RULES.filter((x) => ruleFits(x, lv))
+      expect(r.rule).toBe(old[(hash(`kural:${d}`) >>> 4) % old.length])
+      expect(dailyRules(d)).toBe(RULES)
+    }
+    expect(dailyRules(POWER_RULES_FROM)).toEqual([...RULES, ...POWER_RULES])
+    // kapıdan sonraki iki ayda üç güç kuralı da en az bir kez günün kuralı olur
+    const seen = new Set<string>()
+    for (let i = 0; i < 60; i++) seen.add(dailyRun(shiftDay(POWER_RULES_FROM, i), LEVELS).rule)
+    for (const r of POWER_RULES) expect(seen.has(r)).toBe(true)
+    // Kurallı Koşu listesi: eski kurallar önce, güç kuralları sonda; hepsinin düşüş cezası var (3 sn, Hızlı Dünya gibi)
+    expect(FREE_RULES.slice(0, RULES.length)).toEqual(RULES)
+    for (const r of POWER_RULES) {
+      expect(DAILY_RULES[r].perDeath).toBe(3)
+      expect(DAILY_RULES[r].speed).toBe(1)
+      expect(RAGE_RULES).not.toContain(r)
+    }
+  })
+  it('güç kuralları bölüme yazılır ve yalnız kanıtlı şehirlerde açılır', () => {
+    const lv = LEVELS[0]
+    expect(ruleLevel('kanatli', lv).wingAlways).toBe(true)
+    expect(ruleLevel('hizlikosu', lv).fastRun).toBe(true)
+    expect(ruleLevel('suzulus', lv).glide).toBe(true)
+    expect(ruleLevel('kanatli', lv).map).toBe(lv.map)
+    for (const l of LEVELS) {
+      expect(ruleFits('kanatli', l)).toBe(WING_ALWAYS_OK.includes(l.id))
+      expect(ruleFits('hizlikosu', l)).toBe(FAST_RUN_OK.includes(l.id))
+      expect(ruleFits('suzulus', l)).toBe(GLIDE_OK.includes(l.id))
+    }
+    for (const id of [...WING_ALWAYS_OK, ...FAST_RUN_OK, ...GLIDE_OK]) expect(LEVELS.some((l) => l.id === id)).toBe(true)
+  })
   it('Zamana Karşı sınırı bronz süredir; Tek Can ve Bayraksız skora ceza eklemez', () => {
     const l = LEVELS[0]
     expect(ruleLimit('zaman', l)).toBe(l.medals[2])
@@ -297,8 +332,8 @@ describe('Mağaza', () => {
       const prices = closetPrice(h)
       expect(all).toBeGreaterThanOrEqual(prices)
       // hepsi alınca yolun parçasının büyük kısmı harcanmış olur (seçim anlamlı kalsın). Şehir eklendikçe yol büyür ve fiyat sabit kalır
-      // (alınmış parçanın fiyatını artırmak cüzdanı eksiye düşürürdü); görev ve sezon ödülleri de parça getirir: oran 0,75 (3 Aralık 2026)
-      expect(prices).toBeGreaterThan(all * 0.75)
+      // (alınmış parçanın fiyatını artırmak cüzdanı eksiye düşürürdü); görev, sezon ve takvim ödülleri de parça getirir: oran 0,7 (4 Aralık 2026, 61 şehir)
+      expect(prices).toBeGreaterThan(all * 0.7)
     }
   })
   it('görünüm seçenekleri: her yolcu için saç stili ≥ 5, saç rengi ≥ 8, ten 6, kıyafet rengi ≥ 8, desen ≥ 4, göz rengi ≥ 4, ifade ≥ 4, duruş ve koşu tarzı; temel renkler ücretsiz', () => {
@@ -315,7 +350,8 @@ describe('Mağaza', () => {
       expect(n('rs')).toBeGreaterThanOrEqual(4)
       // her eksenin kendi değeri ücretsiz; her eksende en az bir ücretsiz seçenek daha ya da ücretsiz taban
       for (const ax of LOOK_AXES) expect(optionsFor(h, ax.id).find((o) => o.id === ax.base)!.price).toBe(0)
-      for (const o of optionsFor(h, 'oc')) expect(o.price).toBe(0)
+      // temel kıyafet renkleri ücretsiz; 5 Aralık 2026'da gelen altı renk birer parça
+      for (const o of optionsFor(h, 'oc')) expect(o.price).toBe(o.since ? 1 : 0)
       for (const o of optionsFor(h, 'sk')) expect(o.price).toBe(0)
     }
     // tanımlı her saç stili ve renk kimliği bir seçenektir, her seçeneğin verisi (stil, renk, ton, desen, duruş) vardır
@@ -328,9 +364,10 @@ describe('Mağaza', () => {
   it('görünüm: bilinmeyen ya da yolcuya uymayan seçim düşer; sahiplik yolcuya özgüdür; boş görünüm varsayılandır', () => {
     expect(normalizeLook('uktun', undefined)).toBeUndefined()
     expect(normalizeLook('uktun', { hs: 'yok-boyle', hc: 'pembe', x: 'y' })).toEqual({ hc: 'pembe' })
-    // Uktun'a özgü örgü Memo'da yok; Memo'ya özgü kazıma Uktun'da yok
+    // Uktun'a özgü örgü Memo'da yok; Memo'ya özgü omuz saçı Uktun'da yok (onun kendi saçı); kazıma 5 Aralık'tan beri ikisinde
     expect(normalizeLook('memo', { hs: 'orgu' })).toBeUndefined()
-    expect(normalizeLook('uktun', { hs: 'kazima' })).toBeUndefined()
+    expect(normalizeLook('uktun', { hs: 'uzun' })).toBeUndefined()
+    expect(normalizeLook('uktun', { hs: 'kazima' })).toEqual({ hs: 'kazima' })
     // aynı içerik aynı nesne (çizim önbelleği)
     expect(normalizeLook('uktun', { hs: 'at', hc: 'sari' })).toBe(normalizeLook('uktun', { hc: 'sari', hs: 'at' }))
     // boş seçim ile yolcunun kendi değeri aynı sayılır: kombin anahtarı değişmez
@@ -352,7 +389,7 @@ describe('Mağaza', () => {
   it('kombin görünümü taşır: kitFor görünümü doğrular, çizim her kombinle hatasız çalışır ve poz tamponları sabit kalır', () => {
     const k = kitFor('memo', { head: 'melon', face: 'vizor', back: 'jet' }, undefined, { hs: 'topuz', hc: 'mavi', sk: 'esmer', oc: 'mor', op: 'yildiz', ey: 'altin', ex: 'kurnaz', st: 'bagli', rs: 'sportif' })
     expect(k.look).toMatchObject({ hs: 'topuz', st: 'bagli', rs: 'sportif' })
-    expect(kitFor('uktun', undefined, undefined, { hs: 'kazima' }).look).toBeUndefined()
+    expect(kitFor('uktun', undefined, undefined, { hs: 'uzun' }).look).toBeUndefined()
     // kaydın boş görünümü: kit yalnız slotlardan ibaret
     expect(kitFor('uktun', { head: 'fes' }).look).toBeUndefined()
     // pozlar: tamponlar yeniden kullanılır, değerler sonlu

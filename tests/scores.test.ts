@@ -11,6 +11,7 @@ import { World } from '../game/sim'
 import { BOSS_FLOOR_MS, minScoreMs, minTimeMs } from '../lib/antiCheat'
 import { dailyBoss, dailyRun, istanbulDay, shiftDay, tournamentFor, tournamentWeek } from '../lib/extras'
 import { eventFor, mondayOf, seasonBoardKeys, seasonBoardPoints, weekMonth } from '../lib/gorevler'
+import { KUM_BANK, kumBonusMs, kumCourse, kumKey, kumOrder, kumWeek } from '../lib/kumsaati'
 import { runPoints } from '../lib/points'
 import { parseShare } from '../lib/share'
 
@@ -322,6 +323,36 @@ describe('skor tablosu', () => {
     expect((await get('level=etkinlik&week=2026-H99')).total ?? 0).toBe(0)
     // etkinlik satırları turnuva tablosuna karışmaz
     expect((await get(`level=turnuva&week=${ev.week}`)).scores.every((r) => r.timeMs !== b.scores[0].timeMs)).toBe(true)
+  })
+
+  it('Kum Saati: kesit sayısı ve süre sunucuda doğrulanır; çok kesit önde, eşitse kısa süre; tek sayıdan geri okunur', async () => {
+    const week = kumWeek(istanbulDay(new Date()))
+    const ids = kumOrder(week)
+    const go = (p: (typeof P)[number], n: unknown, ms: unknown, w = week) => post({ level: 'kumsaati', week: w, n, ms, playerId: p.id, token: p.token, deaths: 2 })
+    const floor = (n: number) => Array.from({ length: n }, (_, i) => minScoreMs(`mucadele:${kumCourse(ids, i)!.id}`)).reduce((a, b) => a + b, 0)
+    const cap = (n: number) => KUM_BANK + Array.from({ length: n - 1 }, (_, i) => kumBonusMs(ids, i)).reduce((a, b) => a + b, 0)
+    // kapanmış hafta, uydurma sayı, fizikten hızlı ve kum saatine sığmayan koşu reddedilir
+    expect((await go(P[0], 2, floor(2) + 5000, '2020-H01')).status).toBe(400)
+    expect((await go(P[0], 0, 10000)).status).toBe(400)
+    expect((await go(P[0], 999, 10000)).status).toBe(400)
+    expect((await go(P[0], 'iki', 10000)).status).toBe(400)
+    expect((await go(P[0], 3, floor(3) - 1)).status).toBe(400)
+    expect((await go(P[0], 3, cap(3))).status).toBe(400)
+    // geçerli koşular: Ayşe 3 kesit, Bora 4 kesit (daha uzun sürse de önde), Cemre 3 kesit Ayşe'den kısa
+    expect((await go(P[0], 3, floor(3) + 9000)).status).toBe(200)
+    expect((await go(P[1], 4, cap(4) - 1)).status).toBe(200)
+    const c = await go(P[2], 3, floor(3) + 4000)
+    expect(c.status).toBe(200)
+    expect(c.j).toMatchObject({ rank: 2 })
+    // kötü bir koşu en iyisini bozmaz
+    expect((await go(P[1], 1, floor(1) + 1000)).status).toBe(200)
+    const b = await get(`level=kumsaati&week=${week}`)
+    expect(b.scores.map((r) => r.name)).toEqual(['Bora', 'Cemre', 'Ayşe'])
+    expect(b.scores[0]).toMatchObject({ n: 4, timeMs: cap(4) - 1, deaths: 2 })
+    expect(b.scores[2]).toMatchObject({ n: 3, timeMs: floor(3) + 9000 })
+    expect((await get('level=kumsaati&week=2026-H99')).total ?? 0).toBe(0)
+    // kum saati satırları genel ve şehir sıralamasına girmez
+    expect(kumKey(week).includes('@')).toBe(false)
   })
 
   it('Sezon Sıralaması: puan sunucuda doğrulanmış satırlardan hesaplanır; istemcinin bildirdiği puan ve başka tablolar sayılmaz', async () => {

@@ -22,6 +22,9 @@ export function drawHairBack(c: CanvasRenderingContext2D, back: Back, H: HeadFra
   const P = H.f > 4
   if (back === 'pigtails') return P ? drawPigtails(c, H, an, tone) : false
   if (back === 'wavy') return P ? drawWavy(c, H, an, tone) : false
+  if (back === 'straight') return drawStraight(c, H, an, tone)
+  if (back === 'afro') return drawAfro(c, H, an, tone)
+  if (back === 'hightail') return drawHighTail(c, H, an, tone)
   if (back !== 'tail' && back !== 'braid' && back !== 'bob') return false
   const g = kit(c, H)
   const moving = an.moving
@@ -115,6 +118,7 @@ export function drawHairTop(c: CanvasRenderingContext2D, back: Back, H: HeadFram
   // yan örgü: omzun önüne düşer, başlık takılı olsa da görünür
   if (back === 'sidebraid') return drawSideBraid(c, H, an, tone)
   if (back === 'buns') return hat ? false : drawBuns(c, H, an, tone)
+  if (back === 'crown') return hat ? false : drawCrown(c, H, an, tone)
   if (back !== 'bun' || hat) return false
   const g = kit(c, H)
   const bx = P ? -3.4 : 0.6
@@ -312,5 +316,154 @@ function drawWavy(c: CanvasRenderingContext2D, H: HeadFrame, an: Anim, tone: Hai
   g.fine(-23.6 - sw * 1, 6, -24.4 - sw * 1.1, 8.4, -22.8 - sw * 1.2, 11, 1.6, tone.hairL)
   g.fine(-25.4 - sw * 1.8, 21.4 - up * 0.6, -26.2 - sw * 2, 24 - up * 0.8, -25.2 - sw * 2.1 - tp, 27 - up * 0.9, 1.3, tone.hairL)
   g.fine(-15.6 - sw * 1.2, 22 - up * 0.6, -16.6 - sw * 1.6, 26.6 - up * 0.8, -15.6 - sw * 1.7 - tp * 0.6, 30.6 - up * 0.9, 1, tone.hairL)
+  return true
+}
+
+/**
+ * Uzun düz saç: başın arkasından bele dek düz iner, uçları küt ve hafif sivri; savruldukça bütün kütle geriye yatar.
+ * Profilde (oyun) tek perde, önden (portre) yüzü çerçeveleyen iki uzun perde omuzların ardından aşağı iner.
+ */
+function drawStraight(c: CanvasRenderingContext2D, H: HeadFrame, an: Anim, tone: HairTones): boolean {
+  const g = kit(c, H)
+  const P = H.f > 4
+  const moving = an.moving
+  const sw = an.hair * 3.6 + Math.sin(an.t * (moving ? 11 : 1.7)) * (moving ? 0.7 : 0.3)
+  const tp = Math.sin(an.t * (moving ? 11 : 1.7) - 1.2) * (moving ? 1.2 : 0.4)
+  const up = an.lift * 5
+  const sh = { color: tone.hairS, dx: -2.6, dy: -1 }
+  if (P) {
+    blob(c, () => {
+      g.m(-4, -21.4)
+      g.bz(-19, -21.4, -22.6 - sw * 0.3, -9, -21.4 - sw * 0.8, 6)
+      g.l(-22.6 - sw * 1.8 - tp, 36 - up)
+      g.l(-18.4 - sw * 1.7 - tp, 34.4 - up)
+      g.l(-14.2 - sw * 1.5 - tp, 37 - up)
+      g.l(-10.2 - sw * 1.3 - tp * 0.7, 34.6 - up * 0.9)
+      g.q(-8 - sw, 22, -6, 12)
+      g.l(1, 0.6)
+    }, tone.hair, sh)
+    // düz teller: ince koyu çizgiler ve sırtta uzun ışık
+    g.fine(-16, -4, -17.4 - sw * 0.6, 14, -18.2 - sw * 1.4 - tp * 0.6, 32 - up, 0.8, tone.hairS)
+    g.fine(-10, 6, -11 - sw * 0.6, 18, -12.4 - sw * 1.2 - tp * 0.6, 32 - up, 0.8, tone.hairS)
+    g.fine(-19.6, -12, -21 - sw * 0.5, 2, -20.6 - sw * 1.2, 22 - up * 0.6, 2, tone.hairL)
+    return true
+  }
+  // önden tek kütle: başın üstünden iki yana iner (ortası yüzün ve gövdenin arkasında kalır)
+  blob(c, () => {
+    g.m(-21.6 - sw * 0.3, 40)
+    g.l(-21.2, 4)
+    g.bz(-23.4, -27, 23.4, -27, 21.2, 4)
+    g.l(21.6 + sw * 0.3, 40)
+    g.l(16.6, 38.6)
+    g.l(12.4, 40.4)
+    g.q(12.6, 22, 12.2, 8)
+    g.l(-12.2, 8)
+    g.q(-12.6, 22, -12.4, 40.4)
+    g.l(-16.6, 38.6)
+  }, tone.hair, sh)
+  for (const side of [-1, 1]) g.fine(side * 18.6, -6, side * 19.4, 12, side * 18.8, 36, 0.8, tone.hairS)
+  g.fine(-19.4, -10, -20.4, 4, -20, 22, 1.8, tone.hairL)
+  return true
+}
+
+/** afro: başı saran iri yuvarlak kıvırcık bulut; dış hat küçük boğumlu, sol üstte ışık, içinde koyu bukle izleri */
+function drawAfro(c: CanvasRenderingContext2D, H: HeadFrame, an: Anim, tone: HairTones): boolean {
+  const g = kit(c, H)
+  const P = H.f > 4
+  const bob = Math.sin(an.t * (an.moving ? 11 : 1.8)) * (an.moving ? 0.6 : 0.2) - an.lift * 1
+  const cx = P ? -4 : 0
+  const cy = (P ? -8 : -7) + bob
+  const rx = P ? 20.5 : 24
+  const ry = P ? 19 : 20.5
+  const n = 16
+  blob(c, () => {
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2
+      const b = ((i + 0.5) / n) * Math.PI * 2
+      const px = cx + Math.cos(a) * rx
+      const py = cy + Math.sin(a) * ry
+      if (i === 0) g.m(px, py)
+      else g.q(cx + Math.cos(b - Math.PI / n) * rx * 1.09, cy + Math.sin(b - Math.PI / n) * ry * 1.09, px, py)
+    }
+  }, tone.hair, { color: tone.hairS, dx: -3.4, dy: -2 })
+  // bukle izleri: kütlenin içinde küçük koyu yaylar (konuma bağlı, sabit)
+  const curls: [number, number][] = [[-0.62, -0.35], [-0.2, -0.7], [0.35, -0.55], [-0.75, 0.2], [0.68, -0.05], [-0.45, 0.55], [0.5, 0.5], [0.05, -0.2]]
+  for (const [u, v] of curls) {
+    const x = cx + u * rx
+    const y = cy + v * ry
+    g.fine(x - 1.6, y + 0.6, x - 0.4, y - 1.6, x + 1.6, y - 0.2, 0.75, tone.hairS)
+  }
+  // ışık: sol üstte iki kısa yay
+  g.fine(cx - rx * 0.8, cy - ry * 0.25, cx - rx * 0.66, cy - ry * 0.7, cx - rx * 0.25, cy - ry * 0.88, 2, tone.hairL)
+  g.fine(cx - rx * 0.92, cy + ry * 0.12, cx - rx * 0.9, cy + ry * 0.02, cx - rx * 0.86, cy - ry * 0.12, 1.4, tone.hairL)
+  return true
+}
+
+/**
+ * Yüksek at kuyruğu: tepede bağlanır, önce yukarı kalkar sonra geriye ve aşağı kavisle düşer (normal at kuyruğundan
+ * yüksek ve uzun). Önden (portre) tepeden bir yana kalkıp omuza iner.
+ */
+function drawHighTail(c: CanvasRenderingContext2D, H: HeadFrame, an: Anim, tone: HairTones): boolean {
+  const g = kit(c, H)
+  const P = H.f > 4
+  const moving = an.moving
+  const sw = an.hair * 3.4 + Math.sin(an.t * (moving ? 11 : 1.7)) * (moving ? 1 : 0.45)
+  const tp = Math.sin(an.t * (moving ? 11 : 1.7) - 1.4) * (moving ? 2 : 0.8)
+  const up = an.lift * 6
+  const sh = { color: tone.hairS, dx: -1.6, dy: -0.8 }
+  if (P) {
+    const rx = -6
+    const ry = -23
+    blob(c, () => {
+      g.m(rx + 2.4, ry + 1)
+      g.bz(rx - 2 - sw * 0.3, ry - 9 - up * 0.4, rx - 14 - sw * 1.2, ry - 9 - up, rx - 19 - sw * 1.8, ry + 4 - up)
+      g.q(rx - 23 - sw * 2.2 - tp, ry + 16 - up, rx - 21 - sw * 2.4 - tp, ry + 27 - up)
+      g.q(rx - 18 - sw * 1.9, ry + 19 - up * 0.8, rx - 14 - sw * 1.4, ry + 14 - up * 0.6)
+      g.bz(rx - 12 - sw, ry + 4, rx - 6, ry + 2, rx - 1, ry + 3.6)
+    }, tone.hair, sh)
+    g.fine(rx - 4, ry - 3, rx - 12 - sw, ry - 5 - up * 0.6, rx - 18 - sw * 1.6, ry + 6 - up * 0.8, 1.5, tone.hairL)
+    g.fine(rx - 9, ry + 2, rx - 15 - sw * 1.4, ry + 6 - up * 0.6, rx - 19 - sw * 2 - tp * 0.5, ry + 18 - up * 0.9, 0.8, tone.hairS)
+    blob(c, () => g.ell(rx + 0.6, ry + 1.4, 2.4, 3.4, 0.5), band)
+    return true
+  }
+  const rx = 3
+  const ry = -24
+  blob(c, () => {
+    g.m(rx - 3, ry + 2)
+    g.bz(rx - 1, ry - 8, rx + 12 + sw * 0.3, ry - 8, rx + 17 + sw * 0.5, ry + 4)
+    g.q(rx + 22 + sw * 0.6, ry + 18, rx + 18 + sw * 0.6, ry + 34)
+    g.q(rx + 15, ry + 22, rx + 9, ry + 10)
+    g.q(rx + 5, ry + 4, rx + 3, ry + 3)
+  }, tone.hair, sh)
+  g.fine(rx + 3, ry - 3, rx + 13, ry - 3, rx + 17 + sw * 0.4, ry + 12, 1.4, tone.hairL)
+  blob(c, () => g.ell(rx, ry + 1.2, 3.4, 2.2, 0.2), band)
+  return true
+}
+
+/** taç örgü: kulağın arkasından başın üstünü aşıp öbür yana uzanan halka halka örgü (ön saçın üstünde); başlık takılıysa çizilmez */
+function drawCrown(c: CanvasRenderingContext2D, H: HeadFrame, an: Anim, tone: HairTones): boolean {
+  const g = kit(c, H)
+  const P = H.f > 4
+  const bob = Math.sin(an.t * (an.moving ? 11 : 1.8)) * (an.moving ? 0.3 : 0.1) - an.lift * 0.5
+  // örgünün yolu: ikinci dereceden eğri (x0, y0) → (mx, my) denetim → (x1, y1)
+  const [x0, y0, mx, my, x1, y1] = P ? [-14.6, -4, -13, -27, 7.4, -19.6] : [-15, -3, 0, -31, 15, -3]
+  const n = P ? 9 : 11
+  const sh = { color: tone.hairS, dx: -1, dy: -0.8 }
+  for (let i = 0; i <= n; i++) {
+    const u = i / n
+    const v = 1 - u
+    const x = v * v * x0 + 2 * v * u * mx + u * u * x1
+    const y = v * v * y0 + 2 * v * u * my + u * u * y1 + bob
+    blob(c, () => g.ell(x, y, 2.5, 2.2, i % 2 ? 0.6 : -0.6), i % 2 ? tone.hairS : tone.hair, i % 2 ? undefined : sh)
+    if (i % 2 === 0) g.fine(x - 1.2, y - 0.4, x - 0.4, y - 1.6, x + 0.9, y - 1.4, 0.7, tone.hairL)
+  }
+  // ucunda küçük çiçek tokası (profilde ensede, önden sol kulağın üstünde)
+  const fx = x0
+  const fy = y0 + bob
+  for (let i = 0; i < 5; i++) {
+    const a = (i * Math.PI * 2) / 5 - Math.PI / 2
+    blob(c, () => g.ell(fx + Math.cos(a) * 1.5, fy + Math.sin(a) * 1.5, 1.2, 1.2), '#f4eedc')
+  }
+  g.dot(fx, fy, 0.9, '#f2c24e')
   return true
 }

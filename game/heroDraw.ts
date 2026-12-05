@@ -845,6 +845,81 @@ export function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: stri
       c.fillStyle = col
       c.fill()
       break
+    case 'kilim': {
+      // kilim: yatay bantlarda içi boş baklava gözleri (göz motifi), bantların arasında ince zikzak; ikinci renk sıcak kırmızı
+      const bh = sp * 1.6
+      for (let y = y0 + bh * 0.5, r = 0; y < y0 + h + bh; y += bh, r++)
+        for (let x = x0 + (r % 2 ? sp : 0); x < x0 + w + sp; x += sp * 2) {
+          const q = sp * 0.62
+          c.moveTo(x, y - q)
+          c.lineTo(x + q, y)
+          c.lineTo(x, y + q)
+          c.lineTo(x - q, y)
+          c.closePath()
+          c.moveTo(x, y - q * 0.45)
+          c.lineTo(x - q * 0.45, y)
+          c.lineTo(x, y + q * 0.45)
+          c.lineTo(x + q * 0.45, y)
+          c.closePath()
+        }
+      c.fillStyle = col
+      c.fill('evenodd')
+      c.beginPath()
+      for (let y = y0 + bh, r = 0; y < y0 + h + bh; y += bh, r++) {
+        c.moveTo(x0 - 2, y)
+        for (let x = x0 - 2, k = 0; x < x0 + w + 3; x += 1.6 * u, k++) c.lineTo(x + 1.6 * u, y + (k % 2 ? 0.8 : -0.8) * u)
+      }
+      c.strokeStyle = '#c8402e'
+      c.globalAlpha = 0.8
+      c.lineWidth = 0.9 * u
+      c.lineJoin = 'round'
+      c.stroke()
+      c.globalAlpha = 1
+      break
+    }
+    case 'baklava': {
+      // baklava dilimi (argyle): yarı saydam dolu baklavalar dama gibi dizilir, üstünden ince çapraz dikiş geçer
+      const bw = sp * 1.5
+      const bh = sp * 2
+      for (let y = y0, r = 0; y < y0 + h + bh; y += bh, r++)
+        for (let x = x0 + (r % 2 ? bw : 0); x < x0 + w + bw; x += bw * 2) {
+          c.moveTo(x, y - bh * 0.5)
+          c.lineTo(x + bw * 0.5, y)
+          c.lineTo(x, y + bh * 0.5)
+          c.lineTo(x - bw * 0.5, y)
+          c.closePath()
+        }
+      c.fillStyle = col
+      c.globalAlpha = 0.75
+      c.fill()
+      c.globalAlpha = 1
+      c.beginPath()
+      for (let k = -h; k < w + h; k += bw * 2) {
+        c.moveTo(x0 + k, y0)
+        c.lineTo(x0 + k + h * (bw / bh), y0 + h)
+        c.moveTo(x0 + k, y0)
+        c.lineTo(x0 + k - h * (bw / bh), y0 + h)
+      }
+      c.strokeStyle = col
+      c.globalAlpha = 0.8
+      c.lineWidth = 0.5 * u
+      c.stroke()
+      c.globalAlpha = 1
+      break
+    }
+    case 'gokkusagi': {
+      // gökkuşağı şeritleri: göğüs hizasında yumuşak, yarı saydam altı renk bandı (kumaşın rengi aralarda görünür)
+      const cols = ['#e2483c', '#f0902e', '#f2cc3a', '#58b05a', '#3a8ad8', '#8a5ac4']
+      const bh = 1.7 * u
+      const top = y0 + h * 0.3
+      c.globalAlpha = 0.85
+      cols.forEach((cl, i) => {
+        c.fillStyle = cl
+        c.fillRect(x0 - 2, top + i * bh, w + 4, bh * 0.92)
+      })
+      c.globalAlpha = 1
+      break
+    }
   }
   c.restore()
 }

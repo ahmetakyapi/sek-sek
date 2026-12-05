@@ -174,6 +174,12 @@ export const SCALES: Record<CityKey, Makam> = {
   gumushane: { root: 53, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
   // Uşşak, Munzur türkülerinin bağlamalı uzun havası (Tunceli)
   tunceli: { root: 50, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Hüseyni, Teke zeybeğinin ağır ve oyunlu ezgisi, göl kıyısının sakinliği (Burdur)
+  burdur: { root: 55, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Kerem, Orta Anadolu bozlağının bozkırda yankılanan uzun havası (Aksaray)
+  aksaray: { root: 54, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Hicaz, dağ köylerinde söylenen dengbêj uzun havası (Hakkari)
+  hakkari: { root: 52, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

@@ -54,3 +54,15 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
   (CLAUDE.md'ye yalnız "Konu kuralları" tablosunda gerekiyorsa bir sözcük); yeni dosya açtıysan kuralın `paths:` listesine ekle.
 - Kodu ajana yazdırıyorsan: ajan `Game.tsx`, `Modes.tsx`, `lib/extras.ts` gibi paylaşılan dosyada `Write` değil `Edit` kullanır.
 - Yayın için `yayinla` yeteneği.
+
+## Öğrenilenler
+
+- **İki ölçütlü sıralama (Kum Saati, 4 Aralık 2026).** Skor tablosu yalnız en kısa `time_ms`i tutar (`least`). "Çok olan önde, eşitse kısa süre" gerekiyorsa
+  sütun ekleme: iki değeri tek sayıya yaz (`(MAX − n) × 10⁷ + ms`, 2³¹'in altında kalsın), GET'te geri çöz; sıra, rekor ve "sıran" sorguları değişmeden çalışır.
+  Sunucu doğrulaması koşunun kendi kuralından türesin (`kumCheck`: alt sınırlar toplamı, bankaya sığma); `minScoreMs` o önek için 0 döner.
+- **Tarihe bağlı seçime kural eklemek (güç kuralları, 5 Aralık 2026).** `dailyRun` / `eventFor` gibi sunucunun da yeniden hesapladığı seçimlerde havuzu
+  doğrudan büyütme: günlükte `dailyRules(gün)` gibi kapılı havuz (kapı yarın ya da sonrası), dönem zincirinde `sizeAt` büyüme satırı. Testte kapıdan önceki her günü
+  eski formülle karşılaştır (sabit beklenen değer şehir listesine bağlıysa yeni şehirle bozulur; kural formülü bozulmaz). Yetenek veren kural bile çözücüyle kanıtlanır:
+  basılı zıplama süzülünce makrolar başka yere iner.
+- **Havuz büyütmek seçimi kaydırır.** `periodPick` havuz boyuna bağlıdır: sona görev eklemek bile bugünün seçimini değiştirir (sayaçlar ve `g:` bitleri başka
+  görevi gösterir). Yeni öğe için `DAILY_GROWTH` / `WEEKLY_GROWTH`e `[yarın ya da gelecek pazartesi, eski boy]` yaz; testte eski günlerin eski havuzdan seçtiğini sına.

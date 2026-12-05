@@ -42,6 +42,9 @@ import { road as erzincanRoad } from './cities/erzincan'
 import { road as tekirdagRoad } from './cities/tekirdag'
 import { road as gumushaneRoad } from './cities/gumushane'
 import { road as tunceliRoad } from './cities/tunceli'
+import { road as burdurRoad } from './cities/burdur'
+import { road as aksarayRoad } from './cities/aksaray'
+import { road as hakkariRoad } from './cities/hakkari'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1155,6 +1158,9 @@ const DECOR_CYCLE: Record<string, string> = {
   tekirdag: 'lzt',
   gumushane: 'tzl',
   tunceli: 'lzt',
+  burdur: 'tzl',
+  aksaray: 'lzt',
+  hakkari: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -3007,6 +3013,108 @@ export const LEVELS: LevelDef[] = [
       'Ovacık: sandığı it, çukura düşür. Sonra zıpla ve dash at, çatlak taşta durma, dikenli bacada sekerek çık!',
     ],
     map: roadMap(tunceliRoad),
+  },
+  {
+    id: 'burdur',
+    city: 'burdur',
+    name: 'Burdur',
+    nickname: 'Göller Şehri',
+    plate: 15,
+    subtitle: 'Salda, İnsuyu ve Sagalassos',
+    difficulty: 'Kolay',
+    note: 'Bu sayfanın arasına beyaz bir kum tanesi sıkışmış. Gezgin yazmış: “Burdur’da yol bir gölden öbürüne gider. Flamingolar seni gözler, mağarada damla taşa dikkat et. Salda’nın suyu öyle berrak ki dibini görürsün; yine de acele etme, kumsal kaçmaz.”',
+    npcs: [
+      { name: 'Ceviz Ezmecisi Raşit Usta', look: 'usta', text: 'Ceviz ezmelerim yola saçıldı! Biri Taş Oda Konağı’nın damında, biri göldeki tuz kayasının tepesinde (halkadan geçip havada bir daha zıpla), biri mağarada sekinin üstünde, damlataşın altında. Hepsine zıplayarak uzanırsın.' },
+      { name: 'Flamingo Gözcüsü Hülya Abla', look: 'teyze', text: 'Şşş, flamingolar ürkmesin! Bak, halkadan geçen kuş gibi havada bir kez daha kanat çırpar. İskeleden zıpla, halkada bir daha zıpla. Suya düşersen korkma, yüz ve iskeleye çık; göl sığdır.' },
+      { name: 'Mağara Bekçisi Seyfi Amca', look: 'amca', text: 'İnsuyu’nun içi yaz kış serindir. Sekiye çıkmadan önce dibine bir bak; taşın yüzünde karanlık bir ağız var, içinde eski bir pul saklıdır.' },
+      { name: 'Salda Cankurtaranı Arda', look: 'genc', text: 'Salda’nın suyu berrak ama derindir: yüz, ortadaki beyaz kayada soluklan. Kumsaldaki küçük gölcüğe dikkat, ona girilmez. Meydan kapısı kumulun ardında.' },
+    ],
+    medals: [120, 170, 230],
+    quips: ['Göl sakin, sen telaşlı.', 'Flamingo tek ayakta durdu, sen iki ayakla düştün.', 'Mağara serin, düşüş sıcak.', 'Salda berrak, hatan da öyle.'],
+    item: 'Ceviz Ezmesi',
+    intro: 'Göller şehri Burdur: ceviz ezmesi kokan çarşı ve Taş Oda konağı, flamingoların konakladığı Burdur Gölü, serin İnsuyu Mağarası, bembeyaz kumlu turkuaz Salda Gölü ve dağın yamacındaki Sagalassos. Çarşıda ısın, kıyıda halkalarla flamingo gibi kanatlan, mağarada karanlık ağızlara gir, Salda’da yüz.',
+    facts: [
+      { title: 'Salda Gölü', text: 'Salda Gölü, Türkiye’nin en derin göllerinden biridir; bembeyaz kıyıları ve turkuaz suyuyla tanınır. Kıyısındaki beyaz kayaçlar, NASA’nın Mars’taki Jezero Krateri’ni anlamak için incelediği oluşumlara benzetilir.' },
+      { title: 'Sagalassos', text: 'Sagalassos, Toros Dağları’nda yaklaşık 1500 metre yükseklikte kurulmuş bir antik kenttir. Roma çağından kalan Antoninler Çeşmesi yeniden ayağa kaldırıldı ve suyu bugün yine akıyor.' },
+      { title: 'Burdur Gölü', text: 'Burdur Gölü’nün suyu tuzlu ve sodalıdır. Kışın binlerce flamingo ve nesli korunan dikkuyruk ördekleri bu gölde konaklar.' },
+    ],
+    secret: { title: 'Ceviz Ezmesi', text: 'Burdur’un ceviz ezmesi ve şiş köftesi şehrin en bilinen tatlarıdır; çarşıdaki ezmeciler cevizi şeker ve pekmezle döverek bu tatlıyı yapar.' },
+    hints: [
+      'Burdur çarşısı: yürü, zıpla. Taş Oda Konağı’nın damına basamaktan çık.',
+      'Burdur Gölü: flamingo gibi kanatlan! Halkanın içinden geç, havadayken bir daha zıpla. Düşersen yüz, iskeleye çık.',
+      'İnsuyu Mağarası: basamaktan sekiye çık, karanlık ağızlara bak. Yeraltı gölünü yüzerek geç.',
+      'Salda Gölü: turkuaz suda yüz, ortadaki adacıkta dinlen. Kumsaldaki küçük gölcük öldürür, üstünden atla!',
+      'Sagalassos’a giden kapı burada. Antik çeşmenin suyunu yeniden akıtmaya hazır mısın?',
+    ],
+    map: roadMap(burdurRoad),
+  },
+  {
+    id: 'aksaray',
+    city: 'aksaray',
+    name: 'Aksaray',
+    nickname: 'Kervanların Yolu',
+    plate: 68,
+    subtitle: 'Sultanhanı, Ihlara ve Hasan Dağı',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın kenarı tuzdan beyazlamış. Gezgin yazmış: “Aksaray’da kervanlar yüzyıllardır aynı yolu yürür. Tuz Gölü’nde ayağın kayar, frene erken bas. Ihlara’da duvar seni yukarı taşır. Höyükte evlere kapıdan değil damdan girilir; bunu unutma.”',
+    npcs: [
+      { name: 'Halıcı Güllü Usta', look: 'usta', text: 'Halılarım kervandan düştü, yol boyu saçıldı! Biri köşk mescidin damında, biri Tuz Gölü’ndeki tuz yığınının tepesinde, biri Hasan Dağı’nın zirvesinde. Dam için önce basamağa zıpla.' },
+      { name: 'Kervancı Asım Amca', look: 'amca', text: 'Bu taş avlu yüzyıllardır kervan ağırlar. Develer yüklerini burada indirirdi, yolcular odalarda dinlenirdi. Yükü sekiye ittin mi, kapının üstüne merdiven gibi çıkarsın.' },
+      { name: 'Tuzcu Taner', look: 'genc', text: 'Ben tuz toplarım, tuz da beni kaydırır! Havuzlara inip çıkmak yorar; kırmızı tüpü kapıp koşarsan setten sete uçarsın. Yarıkların ardındaki tuz yığınına bir çık, tepesinde güzel bir şey var.' },
+      { name: 'Ihlara Rehberi Çiğdem', look: 'genc', text: 'Ihlara’nın kayalarına yüzlerce kilise oyulmuş. Bacaya girip sekmeden önce dibine bir bak: sağ duvarın dibinde karanlık bir ağız var, içi küçük bir kaya kilisesi.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Kervan yürüdü, sen kaldın.', 'Tuz kaygan, sen aceleci.', 'Ihlara derin, düşüş uzun.', 'Deve inatçı, sen daha inatçı ol.'],
+    item: 'Taşpınar Halısı',
+    intro: 'Kervanların yolu Aksaray: Selçuklu’nun taş taçkapılı Sultanhanı Kervansarayı, ufka dek bembeyaz Tuz Gölü, Melendiz Çayı’nın oyduğu Ihlara Vadisi ve karlı Hasan Dağı. Kervansarayda yükü it, tuz havuzlarında hızlan, Hasan Dağı’nda süzül, kanyonda duvardan duvara sek, höyükte damdan içeri in.',
+    facts: [
+      { title: 'Ihlara Vadisi', text: 'Melendiz Çayı’nın açtığı Ihlara Vadisi yaklaşık 14 kilometre uzunluğunda, yer yer yüz metreyi aşan derinlikte bir kanyondur. Duvarlarına oyulmuş kiliselerde Bizans çağından freskler vardır.' },
+      { title: 'Sultanhanı', text: 'Sultanhanı Kervansarayı, 1229’da Selçuklu Sultanı I. Alaeddin Keykubad döneminde yapıldı. Anadolu’nun en büyük Selçuklu kervansaraylarından biridir.' },
+      { title: 'Tuz Gölü', text: 'Tuz Gölü, Türkiye’nin en büyük ikinci gölüdür. Yazın suyu çekilince geriye bembeyaz bir tuz kabuğu kalır; ülkenin tuzunun büyük bölümü buradan çıkar.' },
+    ],
+    secret: { title: 'Aşıklı Höyük', text: 'Aşıklı Höyük, on bin yıl kadar önce kurulmuş, Anadolu’nun bilinen en eski köylerinden biridir. Evlerin kapısı yoktu: içeri damdaki açıklıktan merdivenle inilirdi.' },
+    hints: [
+      'Sultanhanı: kervan yükünü taç kapının sekisine it, üstüne bas, çık.',
+      'Tuz Gölü: ıslak kabuk kaygandır, erken dur. Kırmızı tüpü kaparsan hızlanırsın: tuz havuzlarının setlerinden sete atla, sonra yarıkları geç!',
+      'Ihlara Vadisi: basamaklardan vadiye in, Melendiz Çayı’nı yüzerek geç.',
+      'Asılı kayanın altından bacaya gir; kaya ile duvar arasında duvardan duvara sekerek çık.',
+      'Hasan Dağı: sıcak havaya yürü, seni yukarı taşır; tepede yana atla. Kayanın ucundaki tüyü al, zıplamayı basılı tut, kraterin üstünden süzül. Kapı zirvenin ardında.',
+    ],
+    map: roadMap(aksarayRoad),
+  },
+  {
+    id: 'hakkari',
+    city: 'hakkari',
+    name: 'Hakkari',
+    nickname: 'Dağların Kalbi',
+    plate: 30,
+    subtitle: 'Zap Vadisi, Berçelan ve Cilo Dağları',
+    difficulty: 'Zor',
+    note: 'Bu sayfanın arasında kurumuş turuncu bir lale yaprağı var. Gezgin yazmış: “Hakkari’de dağ hep yukarıdadır. Zap’ın üstünde halata güven, yaylada çiçeklere basma. Cilo’da buz kayar, buzul gölü donup çözülür: beklemeyi bilen geçer.”',
+    npcs: [
+      { name: 'Kilimci Lokman Usta', look: 'usta', text: 'Kilimlerim yamaçlara savruldu! Biri medresenin damında, biri Zap’ın ortasındaki kaya iğnesinin tepesinde, biri de Cilo buzulunun sırtında. Damı bacadan, kayayı halatlardan, buzulu sekerek bulursun.' },
+      { name: 'Zap Salcısı Serhat', look: 'genc', text: 'Zap bugün coşkun, suya düşen geri gelmez! Halata havada tutun, sallanırken zıpla, ötekini yakala. Kayalar seni bekler, su beklemez.' },
+      { name: 'Yaylacı Hevi Nine', look: 'teyze', text: 'Yaylada çadırımın yanından yaya bas, kayaya çık. Kayanın öte yüzüne inince dönüp bir bak yavrum; taşın içinde karanlık bir ağız var, içinde eski bir pul saklıdır.' },
+      { name: 'Dağcı Gülay', look: 'genc', text: 'Zirveler arasında tüy seni taşır, halka bir zıplayış daha verir. Cilo’nun buzu kayar, erken zıpla. Buzul kütlesinin altındaki tünel alçaktır, kısa atla. Yarığı dash ile geç, bacada sek; meydan kapısı buzulun ucunda.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Dağ yüksek, düşüş derin.', 'Zap coşkun, sen de coştun.', 'Lale ters, sen de ters düştün.', 'Cilo buzu kimseyi beklemez.'],
+    item: 'Hakkari Kilimi',
+    intro: 'Dağların kalbi Hakkari: taş avlulu Meydan Medresesi, coşkun Zap Suyu’nun açtığı vadi, ters lalelerin açtığı Berçelan Yaylası ve buzullu Cilo Dağları. Medresede dash ve duvar sekmesini öğren, Zap’ın üstünde halattan halata geç, yaylada yüksel, Cilo zirvelerinde tüyle uç ve halkalarla süzül, buzulda kaymadan sek.',
+    facts: [
+      { title: 'Cilo Dağları', text: 'Cilo Dağları’ndaki Uludoruk, 4135 metreyle Ağrı Dağı’ndan sonra Türkiye’nin en yüksek ikinci zirvesidir. Eteklerinde Türkiye’nin en büyük buzulları bulunur.' },
+      { title: 'Zap Suyu', text: 'Zap Suyu, Hakkari’nin dağları arasında derin vadiler açarak akar ve sonunda Dicle’ye kavuşur. Kıyı köyleri ırmağı yüzyıllardır sallarla ve asma köprülerle geçer.' },
+      { title: 'Ters Lale', text: 'Ters lale baharda Hakkari’nin dağlarında açar. Çan biçimli çiçekleri aşağı sarkar, içlerinde nektar damlaları birikir; halk bu damlalara lalenin gözyaşı der.' },
+    ],
+    secret: { title: 'Hakkari Kilimi', text: 'Hakkari kilimleri geometrik motifleri ve canlı renkleriyle ünlüdür. Her motifin bir adı vardır; desenler annelerden kızlara, kuşaktan kuşağa geçer.' },
+    hints: [
+      'Medrese avlusu: koşarken zıpla, havada dash at, çukuru aş!',
+      'Saçağın altından bacaya gir; duvardan duvara sekerek dama çık.',
+      'Zap Vadisi: halata atla, tutun; zıplayınca bırakırsın. Halattan halata geç!',
+      'Berçelan Yaylası: yaya bas, yüksel. Dikey tahtaya atla, kayanın hizasında in.',
+      'Cilo zirveleri: tüyü al, zıplamayı basılı tut, uç; bırakınca süzülürsün. Kanat halkasından geçince havada bir kez daha zıplarsın. Buzulda erken zıpla, bacada sek!',
+    ],
+    map: roadMap(hakkariRoad),
   },
 ]
 

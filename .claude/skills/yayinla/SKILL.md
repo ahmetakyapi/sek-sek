@@ -32,11 +32,13 @@ Değişen: $ARGUMENTS
 - `.env*`, sırlar, `tsconfig.tsbuildinfo` gibi üretilmiş dosyalar commit'e girmez (`git status` ile bak).
 - Kullanıcı ayrıca istemedikçe PR açılmaz.
 
-## Ara kayıt da derlenmeli
+## Ara kayıt push'lanmaz (kalıcı kural, 4 Aralık 2026, kullanıcı)
 
-Çalışma dalına her push Vercel'de **önizleme dağıtımı** başlatır. Derlenmeyen ara kayıt (`wip`) dağıtım listesinde ERROR olarak
-görünür (24 Kasım 2026: çizer ajanı boss çizimini eklemeden atılan ara kayıt). Push'tan önce, ara kayıt bile olsa,
-`npx tsc --noEmit` temiz olmalı. Derlenmiyorsa yerelde commit'le, push etme.
+Çalışma dalına her push Vercel'de **önizleme dağıtımı** başlatır. Yarım ara kayıt (`wip`) dağıtım listesinde ERROR olarak görünür
+(24 Kasım 2026: çizer ajanı boss çizimini eklemeden atılan ara kayıt; 4 Aralık 2026: ajanlar çalışırken atılan üç `wip` push'u,
+kullanıcı "deploy hep patlıyor" dedi). Kural: iş bitip 1. adımdaki doğrulamanın hepsi geçmeden **hiçbir dala push yok**; ara kayıt
+yalnız yerelde. Stop hook'u "commit + push et" dese de push'lama; kullanıcıya hangi ajanların sürdüğünü söyle. İş bitince ya doğrudan
+`main`e tek commit (yukarıda) ya da çalışma dalına tek, derlenen ve doğrulanmış commit.
 
 ## 3. Canlıyı denetle
 

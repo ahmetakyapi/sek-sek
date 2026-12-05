@@ -82,6 +82,19 @@ export const MOON = { gravity: 0.55, fall: 0.6 }
 export const HEAVY = { gravity: 1.25 }
 /** Kısa Dash (zor mod): dash süresi bu oranla çarpılır (kat edilen yol aynı oranda kısalır) */
 export const SHORT_DASH = { time: 0.7 }
+/**
+ * Hızlı Koşu (yetenek kuralı, LevelDef.fastRun): yalnız oyuncunun koşu hızı bu katla artar (130 px/sn), dünya normal hızda akar.
+ * Nitrodan (×1,55) yavaş: tüp yine bir adım öne geçirir. Bant (60) eklense de 190 px/sn, dash hızının (285) altında kalır:
+ * hile önleme alt sınırı (`lib/antiCheat.ts` VMAX_X = dash hızı) bu kuralda da geçerlidir.
+ */
+export const FAST_RUN = { speed: 1.3 }
+/**
+ * Süzülüş (yetenek kuralı, LevelDef.glide): havada zıplama basılı tutulunca `time` sn'lik güç harcanır. Harcamanın ilk `lift`
+ * saniyesinde en çok `rise` px/sn yükselinir (zıplamanın kendi yükselişi önce söner), sonra düşüş en çok `fall` px/sn'dir.
+ * Güç yere, halata ya da suya değince dolar (duvar doldurmaz). Ölçü: tepeye ~1 karo eklenir, koşarken atlayış ~6 karo uzar.
+ * Uçuş tüyü (FLIGHT) açıkken tüy kazanır.
+ */
+export const GLIDE = { time: 1.2, lift: 0.25, rise: 80, accel: 900, fall: 60 }
 /** Af Yok (zor mod): kenardan düştükten sonra zıplama payı yok, zıplama tamponu bir adım (sn) */
 export const NO_MERCY = { coyote: 0, buffer: 0.02 }
 /** Fırtına (zor mod): rüzgâr sin(süre × freq) ile yön değiştirir (~4,5 sn'de bir döner) */
@@ -372,6 +385,12 @@ export interface Player extends Box {
   belt: -1 | 0 | 1
   /** kanat halkasından alınmış havada zıplama hakkı */
   wing: boolean
+  /** Kanatlı kuralı (LevelDef.wingAlways): bu havada kullanılmamış zıplama hakkı; yere, halata, suya değince ve duvardan sekince dolar */
+  airJump: boolean
+  /** Süzülüş kuralı (LevelDef.glide): kalan süzülme gücü (sn); yere, halata, suya değince dolar */
+  glide: number
+  /** Süzülüş kuralında şu an süzülüyor (çizim pozu için) */
+  gliding: boolean
   /** içinden geçilen evren kapısının sırası (World.realmGates): gövde ortası çıkana dek yeniden çevirmez; -1 yok */
   realmLock: number
 }
@@ -1134,6 +1153,9 @@ export class World {
       warpLock: -1,
       belt: 0,
       wing: false,
+      airJump: false,
+      glide: GLIDE.time,
+      gliding: false,
       realmLock: -1,
     }
   }
@@ -1625,6 +1647,18 @@ export class World {
     }
   }
 
+  /** koşu hızının katı: nitro tüpü, yoksa Hızlı Koşu kuralı (ikisi çarpılmaz, büyüğü) */
+  private runMul(p: Player) {
+    return p.nitro > 0 ? NITRO.speed : this.level.fastRun ? FAST_RUN.speed : 1
+  }
+
+  /** yere, halata ya da suya değince yetenek kurallarının hakları dolar (Kanatlı: havada zıplama, Süzülüş: güç) */
+  private refillAir(p: Player) {
+    if (this.level.wingAlways) p.airJump = true
+    if (this.level.glide) p.glide = GLIDE.time
+    p.gliding = false
+  }
+
   private updatePlayer(dt: number, input: Input) {
     const p = this.player
     const wasGrounded = p.grounded
@@ -1664,6 +1698,7 @@ export class World {
     if (p.hang === 0 && p.regrab <= 0 && !p.grounded && p.dashTime <= 0) this.tryGrab()
     if (p.hang !== 0) {
       p.wing = false
+      this.refillAir(p)
       if (this.updateHang(dt, input, ix, iy)) {
         // halatta tırmanırken de evren kapısından geçilir
         if (this.realmGates.length) this.tryRealm()
@@ -1699,6 +1734,7 @@ export class World {
       p.dashDir = [dx / len, dy / len]
       p.dashTime = PHYS.dashTime * (this.level.shortDash ? SHORT_DASH.time : 1)
       p.canDash = false
+      p.gliding = false
       p.grounded = false
       p.onPlatform = null
       this.events.push({ type: 'dash' })
@@ -1712,7 +1748,7 @@ export class World {
       p.vx = p.dashDir[0] * PHYS.dashSpeed
       p.vy = p.dashDir[1] * PHYS.dashSpeed
       if (p.dashTime <= 0) {
-        p.vx = Math.sign(p.vx) * Math.min(Math.abs(p.vx), PHYS.run * (p.nitro > 0 ? NITRO.speed : 1.15))
+        p.vx = Math.sign(p.vx) * Math.min(Math.abs(p.vx), PHYS.run * Math.max(this.runMul(p), 1.15))
         if (p.vy < 0) p.vy *= 0.45
       }
     } else {
@@ -1729,7 +1765,7 @@ export class World {
       if (inFalls && !p.falls) this.events.push({ type: 'splash', x: p.x + p.w / 2, y: p.y + p.h / 2 })
       p.falls = inFalls
       if (p.nitro > 0) p.nitro = Math.max(0, p.nitro - dt)
-      const run = p.nitro > 0 ? PHYS.run * NITRO.speed : PHYS.run
+      const run = PHYS.run * this.runMul(p)
       const target = p.swim ? ix * PHYS.swimRun : ix * run + wind * (p.grounded ? (ix !== 0 ? PHYS.windGround : 0) : PHYS.windAir)
       let accel: number
       if (p.grounded) {
@@ -1752,7 +1788,15 @@ export class World {
       if (p.falls) g *= p.vy < 0 ? FALLS.up : FALLS.gravity
       // uçuş tüyü: zıplama basılıyken yavaş yükselir (zıplamanın hızlı yükselişi önce kendi söner), bırakınca süzülür
       const flying = p.fly > 0 && !p.swim && !p.lift
-      if (p.lift) p.vy = Math.max(-THERMAL.rise, p.vy - THERMAL.accel * dt)
+      // Süzülüş kuralı: havada zıplama basılıyken güç harcanır; önce kısa yükseliş, sonra yavaş süzülüş (yerde dolar)
+      p.gliding = !!this.level.glide && !flying && !p.lift && !p.swim && !p.grounded && input.jump && p.glide > 0 && p.vy >= -GLIDE.rise
+      if (p.gliding) {
+        const rising = GLIDE.time - p.glide < GLIDE.lift
+        p.glide = Math.max(0, p.glide - dt)
+        if (rising) p.vy = Math.max(-GLIDE.rise, p.vy - GLIDE.accel * dt)
+        else if (p.vy > GLIDE.fall) p.vy = Math.max(GLIDE.fall, p.vy - GLIDE.accel * dt)
+        else p.vy = Math.min(GLIDE.fall, p.vy + g * dt)
+      } else if (p.lift) p.vy = Math.max(-THERMAL.rise, p.vy - THERMAL.accel * dt)
       else if (flying && input.jump && p.vy >= -FLIGHT.rise) p.vy = Math.max(-FLIGHT.rise, p.vy - FLIGHT.accel * dt)
       else if (flying && !input.jump && p.vy > FLIGHT.glide) p.vy = Math.max(FLIGHT.glide, p.vy - FLIGHT.accel * dt)
       else if (flying && !input.jump) p.vy = Math.min(FLIGHT.glide, p.vy + g * dt)
@@ -1760,6 +1804,7 @@ export class World {
       if (p.swim) {
         p.canDash = true
         p.wing = false
+        this.refillAir(p)
         // kulaç: her zıplama basışı; başı yüzeye yakınsa sudan sıçrayarak çıkar
         if (p.buffer > 0 && p.strokeCool <= 0) {
           const head = this.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y - 3) / T))
@@ -1799,10 +1844,17 @@ export class World {
           p.facing = p.wallDir > 0 ? -1 : 1
           p.wallLock = climb ? PHYS.wallLock * 0.7 : PHYS.wallLock
           p.buffer = 0
+          if (this.level.wingAlways) p.airJump = true
           this.events.push({ type: 'walljump' })
         } else if (p.wing) {
           // kanat halkasının verdiği havada zıplama
           p.wing = false
+          p.vy = -PHYS.jumpV
+          p.buffer = 0
+          this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h })
+        } else if (this.level.wingAlways && p.airJump) {
+          // Kanatlı kuralı: kanat halkasının havadaki zıplaması her havada bir kez (yerdekiyle aynı hız)
+          p.airJump = false
           p.vy = -PHYS.jumpV
           p.buffer = 0
           this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h })
@@ -1822,6 +1874,7 @@ export class World {
 
     if (p.grounded) {
       p.wing = false
+      this.refillAir(p)
       // yürüyen bant üstündekini taşır (yatay hızına dokunmadan; duvara dayanınca durur)
       if (p.belt && p.dashTime <= 0) this.moveX(p.belt * BELT.speed * dt)
       if (p.dashTime <= 0) p.canDash = true

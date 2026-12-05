@@ -123,4 +123,8 @@ içinde; alt sınır `minScoreMs` şehrin kendi yolu, Turbo da oyun saatiyle öl
 (POST `level=sezon` 400). Ayın `gunluk` 30, `gunluk-m` / `gunluk-b` 15, haftalık (turnuva / etkinlik, perşembesi bu ayda) satır başına 20, haftanın üçü birden +30 (`SEASON_BOARD`,
 `seasonBoardKeys`; JS karşılığı `seasonBoardPoints` testte SQL'le eşleşir). Skor Tablosu: Günlük → Sezon (Bu Ay / Geçen Ay), Modlar → Etkinlik (Bu Hafta / Geçen Hafta).
 Postgres'te `full` ayrılmış sözcüktür: CTE sütun adı olarak kullanma; sabitlere `::int` ver (PGlite tür çıkaramıyor).
+**Kum Saati sıralaması (4 Aralık 2026).** `kumsaati:<hafta>`: POST `{ level: 'kumsaati', week, n, ms, deaths }` (hafta bu hafta, `weekOk`). Tablo en kısa `time_ms`i tuttuğu için iki ölçüt
+tek sayıya yazılır: `kumEncode(n, ms) = (KUM_MAX − n) × 10⁷ + ms` (çok kesit küçük sayı; eşitse kısa süre); GET `level=kumsaati&week=` satırı `kumDecode` ile `n` + `timeMs` döner.
+`kumCheck` (`lib/kumsaati.ts`): `n` 1..60 tamsayı, `ms` ilk `n` kesitin `minScoreMs('mucadele:<id>')` toplamından kısa olamaz ve başlangıç bankası + önceki `n − 1` kesitin
+payından uzun olamaz (kum bitmiş olurdu). `minScoreMs('kumsaati:…')` 0 döner: doğrulama `kumCheck`te. Kayıt alanı `kumsaati` (`KumMark`) ve ödül anahtarı `t:<gün>` (Yolcu Takvimi).
 Yeni kayıt alanları `gorev`, `odul`, `etkinlik`: `CLOUD_KEYS`, `mergeSaves` (anahtarlı birleşme), `cleanIncoming`, `clearProgress`; eski kayıt alansız açılır.

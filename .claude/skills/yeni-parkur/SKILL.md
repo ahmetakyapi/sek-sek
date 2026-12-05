@@ -48,3 +48,14 @@ kilit metni eklersen o da TR + EN.
 ## 5. Bitiş
 
 `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` → `npm run test:hizli` (çalışırken) / `npm test` (push'tan önce) → değişen parkurlar için `verify-challenges` → `npm run build` → `/yayinla`.
+
+## Öğrenilenler
+
+- **Her duvar tırmanılır** (`sim.ts` "tırmanma sekmesi": duvara doğru basılı sekiş aynı duvara döner): yüksek duvar ya da sandık basamağı
+  tek başına yolu kapatmaz. Mekaniği zorunlu kılan şey genişliktir: dash'le de aşılmayan dikenli çukur (≥ 9 karo; koşu + zıplama + dash ~7),
+  göğe dayanan duvar ya da baş payı 2 karoluk koridor. Sandık bu yüzden zor zorunlu olur: delikten düşen oyuncu düşerken dash'le ~2,5 karo
+  aşar, coyote + dash kenardan ~4 karo (Aralık 2026, ustalik.ts tasarlanırken sandık bırakıldı).
+- Mekaniğin gerçekten gerektiğini kanıtla: haritadan mekaniğin karakterini silip çözücüyü küçük bütçeyle koş (FAIL beklenir). Halka (`9`),
+  halat (`L`), kapı (`1 2 3`) silinince ustalik.ts parkurları geçilemedi; tüysüz deneme bütçeyi yer, onu 10 karoluk çukurun ölçüsü kanıtlar.
+- Haritayı elle değil küçük bir Python üreteciyle kur (çukur, sütun, tepeye dayanan duvar, halat işlevleri): satır uzunluğu hep eşit kalır,
+  bayrak aralığı ve bant inişi payı gibi ölçüler kodda görünür.

@@ -10,6 +10,9 @@ paths:
   - "components/Quiz.tsx"
   - "lib/cark.ts"
   - "lib/quiz.ts"
+  - "lib/kumsaati.ts"
+  - "components/KumSaati.tsx"
+  - "tests/kumsaati.test.ts"
   - "lib/tower.ts"
   - "tests/tower.test.ts"
   - "lib/chain.ts"
@@ -52,7 +55,7 @@ değiştirmez; yeni kural eklerken her şehirde bitirilebildiğini kanıtla. Eti
 bitmiyor, bu yüzden Dash’siz yalnız NO_DASH_OK listesinde çıkar (`npx tsx scripts/verify-rules.ts`; o şehirlerin haritası
 değişince yeniden koş). Kurallı Koşu yalnız bitirilmiş şehirlerde açılır; rekoru şehir + kural başınadır.
 
-**Kural simgeleri.** `components/RuleArt.tsx`: her kuralın SVG piktogramı, ailesi (Zemin, Görüş, Fizik, Baskı, Karışım)
+**Kural simgeleri.** `components/RuleArt.tsx`: her kuralın SVG piktogramı, ailesi (Kurallar, Güç, Zemin, Görüş, Fizik, Baskı, Karışım)
 ve zorluğu (1-5 alev); "ne değişir" rozetleri kural tanımından türer (`rulePerks`). Seçim ekranında canlı önizleme
 (`CourseScene` + kuralın görünüşü). Yeni kural eklersen RULE_ART'a ve `glyph`'e yaz.
 
@@ -68,6 +71,19 @@ fizik yalnız SLIPPERY_OK / CRUMBLE_OK şehirlerinde açılır: yeni şehir ya d
 `NO_MERCY_OK` şehirlerinde açılır: listeye şehir yazmadan önce `npx tsx scripts/verify-rage.ts <agir|kisadash|afyok> <şehir>` (çözücü çıkışa varmalı;
 `--hepsi` bütün şehirleri dener, yavaştır: şehirleri ayrı süreçlerde koş). Haritası değişen şehirde yeniden koş. Kanıt (21 Kasım 2026, `BUDGET=5000`): Ağır Yerçekimi 27/40 şehir, Kısa Dash 39/40 (Malatya yok), Af Yok 40/40; kanıtlanamayanlar kapalı kalır, bütçeyi artırıp yeniden denenebilir. Deprem yalnız görüntüdür
 (`view.quake` → `renderer.quake`, sarsıntı ayarı kapalıysa etkisiz) ve her şehirde açıktır. Önizleme: `rage-quake` (globals.css).
+
+**Güç kuralları (5 Aralık 2026, kullanıcı: günlüklere hızlı koşma, uçma da gelsin).** Oyuncuya yetenek veren üç kural (`PowerRule`, `POWER_RULES`;
+`RuleArt` ailesi **Güç**, açık yeşil `#8fe3a6`): **Kanatlı** (`kanatli`, `LevelDef.wingAlways` → `Player.airJump`: kanat halkasının havadaki zıplaması her havada bir kez;
+yere, halata, suya değince ve duvardan sekince dolar; halka hakkı önce harcanır, `wingJump` olayı ve çizimi aynı), **Hızlı Koşu** (`hizlikosu`, `fastRun`: koşu ×1,3 = 130 px/sn,
+`FAST_RUN`; nitro ×1,55 ondan hızlı, ikisi çarpılmaz; dash sonrası hız koşu hızına iner; serin esinti izi, kamera nitro gibi hızlanır) ve **Süzülüş** (`suzulus`, `glide`:
+havada zıplama basılıyken `GLIDE.time` 1,2 sn güç; ilk 0,25 sn'de en çok 80 px/sn yükseliş, sonra düşüş en çok 60 px/sn; yerde/halatta/suda dolar, duvarda dolmaz; tüy açıkken tüy kazanır;
+poz `POSES.soar`, kalan güç oyuncunun çevresinde yeşil yay). Hepsi `ruleLevel` ile bölüme yazılır, ceza düşüş başına 3 sn. **Hile önleme:** koşu + bant (190 px/sn) dash hızının (285,
+`VMAX_X`) altında: `minScoreMs` değişmeden geçerli (`tests/antiCheat.test.ts` "güç kuralları"). **Kanıt:** `WING_ALWAYS_OK` / `FAST_RUN_OK` / `GLIDE_OK` listeleri
+(`npx tsx scripts/verify-rage.ts <kanatli|hizlikosu|suzulus> <şehir…>`; Süzülüş'te basılı zıplama süzüldüğü için çözücünün makroları da süzülür, yol değişir: yetenek kuralı da kanıtsız açılmaz). 4 Aralık 2026 kanıtı: üçü de 60/61 (`POWER_PROVEN`; Ordu'da çözücü x≈111'de takılır, kapalı). Listede olmayan şehri betik atlar: yeni şehirde `--hepsi` ile koş (`verify-rage.ts kanatli burdur --hepsi`).
+**Tarih kapıları:** Günlük Meydan Okuma `dailyRules(gün)`: `POWER_RULES_FROM` (2026-12-05) öncesi eski `RULES`, sonrası `FREE_RULES` (= RULES + güç); geçmiş günlerin kuralı değişmez
+(`tests/extras.test.ts` eski formülle karşılaştırır). Haftanın Etkinliği `EVENT_RULES` sona eklendi, `EVENT_GROWTH` [['2026-12-07', 17]] ile 7 Aralık haftasından seçime girer
+(`tests/gorevler.test.ts` geçmiş haftaları sabitler). Kurallı Koşu listesi `FREE_RULES` (Kurallar ve Güç öbekleri, başlıklı); Skor Tablosu → Modlar kural seçicisi de. Görevler: günlük `guc`,
+haftalık `guc` (`RunReport.rule`), 7 Aralık satırına bağlı. Çark ve Günün Üçlüsü değişmedi.
 
 **Modlar ekranı (21 Kasım 2026 premium yenileme, 25 Kasım 2026 sadeleşti).** Hiyerarşi: başlık > Bugün > aileler. Üst bölge: başlık + arama + Geri; altında tek satır: solda beş süzgeç çipi,
 sağda tek, sakin şerit (`.mode-strip`: "▶ Devam Et: …" ve "Sana Önerilen ★ ad" metin düğmeleri, `.mode-strip-btn`; neden metni ipucunda). Altında "Bugün" başlıklı üç sade kart, her biri tek satır özet + Oyna:
@@ -102,7 +118,7 @@ gerçek hızlı koşunun 1,2-2 katı); madalya ona dayanmaz. Altın = en hızlı
 raylı büyük parkurda o da yetmeyebilir, o zaman `gold` yazılmaz) → `gold` alanı. Yol düşman ya da okla ölüyorsa (`yol N kez ölür`)
 gerçek koşu beklemek zorundadır: × 1,3 kullan. Ölçülmüş bir insan koşusu (× 1,08) bundan sıkıysa o korunur, ama `par`ın
 0,6'sından küçük elle değer şüphelidir. Altın hile önleme alt sınırının (`minTimeMs`) en az 1,3 katı (`tests/courses.test.ts`).
-`gold` yoksa `goldOf` (kesit ve Usta Parkuru `par` × 0,85, Öfke Parkuru `par`); gümüş altın × 1,5, bronz × 2,2 (`challengeMedals`). **Efsane Parkurları** (26 Kasım 2026, yeni kademe; 1 Aralık 2026 çok zorlaştı, beş parkur: Sümela, Derinkuyu, Nemrut, Zil Kale, Pamukkale Travertenleri; anahtar-kapı, zamanlamalı tokmak/ritim zincirleri, termal + donan su): `game/puzzles/efsane.ts`, `tier: 'efsane'`, Mücadeleler'de kendi sekmesinde (Kesitler · Usta · ✦ Efsane); görünüş şehri + `LEGEND_UNLOCK` (3) Usta Parkuru bitince açılır (`courseOpen`), altın `fast-time` × 1,15. **Kâbus Parkurları** (1 Aralık 2026, Efsane'nin üstü; altı parkur: Palandöken, Ani, Truva, Kelebekler, Kapadokya Gökyüzü, Binbirdirek Sarnıcı): `game/puzzles/kabus-*.ts`, `tier: 'kabus'`, kimlik `kabus-<yer>-<fikir>`, ✹ sekmesi (`--color-nightmare`); `NIGHTMARE_UNLOCK` (3) Efsane bitince açılır. Işınlanma, uçuş tüyü, sandık + köprü burada zorunlu yolun parçası olabilir. 2 Aralık 2026: altı Kâbus daha (Koza Han İpek Atölyesi, Demir Çelik Fırınları, Sema Göğü, Düden Uçurumu, Zincirli Bedesten, Göbeklitepe Taşları; `kabus-atolye.ts`, `kabus-kanat.ts`, `kabus-karma.ts`): yürüyen bant ve kanat halkası da zorunlu yolda. **Evren Parkurları** (2 Aralık 2026, yeni kademe, sekmesi ◐ Efsane ile Kâbus arasında, `--color-realm`): `game/puzzles/evren-a.ts`, `evren-b.ts`, `tier: 'evren'`, kimlik `evren-<yer>-<fikir>`; sekiz parkur, Evren Kapısı (`0`) ile Gün/Gölge taşları (`(` `)`) ana fikir; Efsane gibi `LEGEND_UNLOCK` (3) Usta Parkuru ister; Parkur Zinciri'ne girmez. **Kademe içi zorluk** (`courseScore`, `courseStars`, saf, `tests/courses.test.ts`): elle çizilmiş kademelerde liste kolaydan zora sıralanır, satırda ★ Isınma / ★★ Zor / ★★★ Acımasız (kademenin parkurları puana göre üçe bölünür: tehlike yoğunluğu, mekanik ailesi sayısı, uzunluk, altın süre). Tüylü + termalli + şelaleli büyük parkurda `fast-time` 150000 bütçeyle de varmayabilir: altın bayrak bayrak ölçülür (parça süreleri toplamı × 1,15). **Kaçış Odaları** (1 Aralık 2026, `rooms` kutucuğu, Meydan Okuma): `game/rooms/` (`ESCAPE_ROOMS`, kimlik `oda-<yer>-<fikir>`), kısa, kapalı, tek bulmacalı odalar (anahtar, sandık, gizli kapı, yeraltı); `ALL_CHALLENGES`e girer, `MASTER_COURSES`e girmez; liste `ChallengeList rooms` (turkuaz). Tüylü haritada `fast-time` 40000 bütçede bitmeyebilir: `BUDGET=150000`. Yeni parkur yolu `/yeni-parkur`. **Usta Parkurları** `game/puzzles/` (zamanlama.ts, bulmaca.ts, doga.ts → `MASTER_COURSES`):
+`gold` yoksa `goldOf` (kesit ve Usta Parkuru `par` × 0,85, Öfke Parkuru `par`); gümüş altın × 1,5, bronz × 2,2 (`challengeMedals`). **Efsane Parkurları** (26 Kasım 2026, yeni kademe; 1 Aralık 2026 çok zorlaştı, beş parkur: Sümela, Derinkuyu, Nemrut, Zil Kale, Pamukkale Travertenleri; anahtar-kapı, zamanlamalı tokmak/ritim zincirleri, termal + donan su): `game/puzzles/efsane.ts`, `tier: 'efsane'`, Mücadeleler'de kendi sekmesinde (Kesitler · Usta · ✦ Efsane); görünüş şehri + `LEGEND_UNLOCK` (3) Usta Parkuru bitince açılır (`courseOpen`), altın `fast-time` × 1,15. **Kâbus Parkurları** (1 Aralık 2026, Efsane'nin üstü; altı parkur: Palandöken, Ani, Truva, Kelebekler, Kapadokya Gökyüzü, Binbirdirek Sarnıcı): `game/puzzles/kabus-*.ts`, `tier: 'kabus'`, kimlik `kabus-<yer>-<fikir>`, ✹ sekmesi (`--color-nightmare`); `NIGHTMARE_UNLOCK` (3) Efsane bitince açılır. Işınlanma, uçuş tüyü, sandık + köprü burada zorunlu yolun parçası olabilir. 2 Aralık 2026: altı Kâbus daha (Koza Han İpek Atölyesi, Demir Çelik Fırınları, Sema Göğü, Düden Uçurumu, Zincirli Bedesten, Göbeklitepe Taşları; `kabus-atolye.ts`, `kabus-kanat.ts`, `kabus-karma.ts`): yürüyen bant ve kanat halkası da zorunlu yolda. **Evren Parkurları** (2 Aralık 2026, yeni kademe, sekmesi ◐ Efsane ile Kâbus arasında, `--color-realm`): `game/puzzles/evren-a.ts`, `evren-b.ts`, `tier: 'evren'`, kimlik `evren-<yer>-<fikir>`; sekiz parkur, Evren Kapısı (`0`) ile Gün/Gölge taşları (`(` `)`) ana fikir; Efsane gibi `LEGEND_UNLOCK` (3) Usta Parkuru ister; Parkur Zinciri'ne girmez. **Kademe içi zorluk** (`courseScore`, `courseStars`, saf, `tests/courses.test.ts`): elle çizilmiş kademelerde liste kolaydan zora sıralanır, satırda ★ Isınma / ★★ Zor / ★★★ Acımasız (kademenin parkurları puana göre üçe bölünür: tehlike yoğunluğu, mekanik ailesi sayısı, uzunluk, altın süre). Tüylü + termalli + şelaleli büyük parkurda `fast-time` 150000 bütçeyle de varmayabilir: altın bayrak bayrak ölçülür (parça süreleri toplamı × 1,15). **Kaçış Odaları** (1 Aralık 2026, `rooms` kutucuğu, Meydan Okuma): `game/rooms/` (`ESCAPE_ROOMS`, kimlik `oda-<yer>-<fikir>`), kısa, kapalı, tek bulmacalı odalar (anahtar, sandık, gizli kapı, yeraltı); `ALL_CHALLENGES`e girer, `MASTER_COURSES`e girmez; liste `ChallengeList rooms` (turkuaz). Tüylü haritada `fast-time` 40000 bütçede bitmeyebilir: `BUDGET=150000`. Yeni parkur yolu `/yeni-parkur`. 4 Aralık 2026: `game/puzzles/ustalik.ts` (4 Usta: Ayder Şelale Yolu, SEKA Kâğıt Fabrikası, Kapalıçarşı Kapıları, Manyas Kuş Cenneti; 2 Efsane: Alsancak Limanı, Nemrut Kalderası): ıslak taş, bant, ışınlanma kapısı, kanat halkası, tüy ve halat Usta kademesinde de öğretilir. **Usta Parkurları** `game/puzzles/` (zamanlama.ts, bulmaca.ts, doga.ts → `MASTER_COURSES`):
 elle çizilmiş zamanlama/bulmaca bölümleri, Mücadeleler listesinde kesitlerin altında kendi başlığıyla; ALL_CHALLENGES'tadır ama CHALLENGES'ta değil
 (turnuva, Günün Mücadelesi ve Gezgin Turu haftalık seçimi kaymasın). Liste ekranı geniş ekranda iki sütun (sol ve sağ dengeli, sıralama kendi alanında kayar). Skoru `mucadele:<id>` anahtarıyla aynı tabloda (genel sıralamaya girmez), en iyisi `save.challenges`. Mücadelede hatıra, pul ve nazar yoktur (`challengeLevel` kesitte ve elle çizilmiş parkurda kaldırır; 1 Aralık 2026). Skor yazılınca liste sıraları hemen yenilenir (`lib/listRanks.ts` `invalidateRanks`).
 
@@ -179,11 +195,11 @@ Menü denetimi `zincir`, `zincir-efsane`, `zincir-koptu`.
 **Sürekli içerik: Görevler, Haftalık Sandık, Sezon Yolu, Haftanın Etkinliği (3 Aralık 2026).** Hepsi tarihten türer, yayın gerekmez: saf mantık `lib/gorevler.ts`
 (`tests/gorevler.test.ts`), gün ve hafta İstanbul saatiyle. Seçimler dönem zinciriyle (`periodPick`, çapa 2026-01-01): art arda iki gün ya da hafta ortak öğe almaz,
 sunucu ve istemci aynı sonucu bulur. **Havuzlar yalnız sona eklenerek büyür** (sıra değişirse geçmiş ve bugünkü seçim kayar).
-- **Görevler** (`components/Gorevler.tsx`, Modlar → Bugün başlığındaki "◎ Görevler n/3 · Basamak k"): günde 3 (`DAILY_TASKS`, 12'lik havuz), haftada 4 (`WEEKLY_TASKS`, 9'luk) görev.
+- **Görevler** (`components/Gorevler.tsx`, Modlar → Bugün başlığındaki "◎ Görevler n/3 · Basamak k"): günde 3 (`DAILY_TASKS`, 15'lik havuz), haftada 4 (`WEEKLY_TASKS`, 12'lik) görev. Havuz büyürken `DAILY_GROWTH` / `WEEKLY_GROWTH`e `[gün, eski boy]` satırı yazılır: yeni görev o günden (haftadan) önce seçime girmez, bugünün seçimi ve sayaçları kaymaz (`periodPick` `sizeAt`).
   Yalnız oyunun ölçtüğü sayılar: `Game.tsx` `finish()` her dalda bir `RunReport` (şehir, mücadele, boss, günlük, kural, etkinlik; düşüş, dash, basış, zıplama, hatıra, madalya)
   verir, `reportRun` → `applyRun`. Sakin Gezi, Rahat Mod, özel harita ve Ayna Yolu saymaz. Biten görev bölüm sonunda `earned` listesinde, öbür bitişlerde ekranın altında şerit (`taskNote`).
   Üçü bitince günün bonusu, dördü bitince **Haftalık Sandık** (8 parça + haftanın dönen ödül atkısı `weekScarf`, yeni çizim yok: renk atkısı).
-- **Ödül kaydı** `save.odul` bit maskesi: `g:<gün>` (bit 0-2 görev, 3 bonus), `h:<pazartesi>` (0-3 görev, 4 sandık), `e:<pazartesi>` (etkinlik şehirleri), `v:<gün>:<yolcu>`
+- **Ödül kaydı** `save.odul` bit maskesi: `g:<gün>` (bit 0-2 görev, 3 bonus), `t:<gün>` (Yolcu Takvimi damgası, bit 0), `h:<pazartesi>` (0-3 görev, 4 sandık), `e:<pazartesi>` (etkinlik şehirleri), `v:<gün>:<yolcu>`
   (vitrin alımları). Birleşme VEYA, kaybolmaz. Para (`rewardCoins`) ve sezon puanı (`seasonPoints`) bu anahtarlardan **hesaplanır**, saklanan sayaç yok. Sayaçlar `save.gorev`
   (yalnız bugün ve bu hafta; birleşmede aynı günde büyüğü).
 - **Sezon Yolu:** her ay bir sezon (`SEASONS[ay]`: ad + tema), 25 basamak, 40 puanda bir basamak; 15. basamak sezona özel atkı (`sezon-<ay>`), her beşinci 5 parça, sonuncusu 10,
@@ -191,4 +207,20 @@ sunucu ve istemci aynı sonucu bulur. **Havuzlar yalnız sona eklenerek büyür*
 - **Haftanın Etkinliği** (`event` kutucuğu, Meydan Okuma ailesi, `components/Etkinlik.tsx`): `eventFor(pazartesi)` bir Sinir Bozucu kuralı (`EVENT_RULES`: tek can ve bayraksız yok)
   ve RAGE_PROVEN ∩ `ruleFits` şehirlerinden haftanın tohumuyla ilk üç. Koşu `startEvent` → `startRule` + `modeRef.event = hafta`; kilitli şehir de koşulur. İz `save.etkinlik`
   (`EventMark`, yalnız bu hafta, şehir başına en iyi). Skor `etkinlik:<hafta>:<şehir>`; üçünü bitirenler toplamla sıralanır. Kanıt listesine şehir eklenince yalnız sırası ilk üçe giren hafta değişir.
+- **Yolcu Takvimi** (4 Aralık 2026, Görevler → Bugün sütunu, `Takvim`): günün ilk sayılan koşusu (görevlerin saydığı her koşu) `t:<gün>` damgasını basar. Yedi günlük döngü:
+  art arda günler 1 → 7 ilerler, bir gün atlanırsa 1'e döner, 7'den sonra yeniden 1 (`takvimDays`, `takvimBoard`). Ödül `TAKVIM_COINS` [1,1,1,2,2,2,5] parça, ilk 7. günde bir kez
+  `takvim-yolcu` atkısı (Yolcu Laciverdi, REWARD_SCARVES; yeni çizim yok). Para ve atkı damgalardan **hesaplanır** (`rewardCoins`, `rewardScarves`), sayaç yok; damgalanınca şerit "Yolcu Takvimi: n. Gün".
+- **4 Aralık 2026 görevleri** (yalnız sona): günlük `kum` (Kum Saati'nde 3 kesit), `defter2` (ikinci defterden şehir), `temizm` (düşmeden mücadele); haftalık `kumtek` (tek Kum Saati koşusunda 6 kesit),
+  `kum` (20 kesit), `defter2` (4 ikinci defter şehri). `RunReport.segments` Kum Saati'nde biten kesit sayısıdır (ölçülür).
 - Menü denetimi: `gorevler`, `gorevler-yeni`, `gorevler-en`, `etkinlik`, `etkinlik-sonu`, `dukkan-vitrin`, `dukkan-atki-odul`, `skorlar-sezon`, `skorlar-etkinlik`.
+
+**Kum Saati (4 Aralık 2026).** `kumsaati`, Meydan Okuma ailesi, `KUM_UNLOCK` (3) mücadele bitince açılır. Saf mantık `lib/kumsaati.ts` (`tests/kumsaati.test.ts`), ekranlar
+`components/KumSaati.tsx` (`KumSetup`, `KumEnd`, `HourglassGlyph`). Haftanın kesitleri `kumOrder(hafta)`: CHALLENGES'tan `KUM_SET` (9) kesit, `weekPick` dönem zinciriyle (İstanbul
+ISO haftası; herkes aynı sıra, art arda iki hafta ortak kesit yok). Koşu `KUM_BANK` (75 sn) bankayla başlar; banka yalnız oynarken akar (mola saymaz, oyun döngüsü `kumOver` →
+`endKumRef`). Biten kesit bankadan süresini düşer, `ceil(par × KUM_GAIN[tur]) sn` ekler (tur başa dönünce pay 0,9 → 0,7 → 0,5 → 0,3: kum er geç biter; `KUM_MAX` 60 kesitte "Kum Saati
+Tamam"). Ölçüm (makro süreleriyle): altın temposunda haftaya göre 37-59 kesit, altın × 1,5'te 11-22, bronz temposunda 2-9. Düşüş can yemez, yalnız süre yer; "Baştan Başla"
+süreyi korur (`keepRestart`). Oyun akışı `Game.tsx` `kumRef` (kesit `challengeRef`te, `runKumCourse`), `finish()` mücadele dallarından önce kendi dalına gider: mücadele rekoru,
+ilerleme ve şehir rekoru yazılmaz. HUD'da geri sayım (`Hud countdown`, 10 sn altında mercan), molada kalan kum. Skor: bitirilen kesit, eşitlikte o kesitlerin toplam süresi
+(`betterKum`). İz `save.kumsaati` (`KumMark`, yalnız bu hafta; `mergeKum` yeni hafta kazanır, `cleanKum`, `CLOUD_KEYS`, `clearProgress`); Rahat Mod'da rekor ve skor yok.
+Sıralama `kumsaati:<hafta>` (Skor Tablosu → Modlar → Kum Saati, Bu Hafta / Geçen Hafta; sunucu ayrıntısı `sunucu.md`). Koşu `reportRun({ kind: 'kumsaati', segments })` ile görevlere sayılır.
+Menü denetimi `kumsaati`, `kumsaati-en`, `kumsaati-sonu`, `kumsaati-sonu-en`, `skorlar-kumsaati`, `modlar-kum`.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS, bossLevel } from '../game/levels'
-import { AIR, AUNT, BELT, CHASE, EMPTY, FALLS, FLIGHT, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
+import { AIR, AUNT, BELT, CHASE, EMPTY, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve } from '../scripts/solver'
 import { mirrorLevel } from '../game/mirror'
 import { T, emptyInput, type Input } from '../game/types'
@@ -1357,5 +1357,90 @@ describe('hazine sandığı (5) ve gizli köprü taşı (6)', () => {
     step(plain, 1.5, { right: true })
     expect(plain.hasKey).toBe(true)
     expect(plain.doorOpen).toBe(false)
+  })
+})
+
+describe('güç kuralları (Kanatlı, Hızlı Koşu, Süzülüş)', () => {
+  const flat = ['                    ', '                    ', '                    ', '                    ', '                    ', ' P                  ', '####################']
+  const rule = (extra: Record<string, boolean>) => new World({ ...LEVELS[0], map: flat, wind: 0, ...extra })
+  /** zıpla, basılı tut; `again` saniyede bir kez daha bas: en yüksek nokta (px) ve havada kalma süresi (sn) */
+  const jump = (w: World, again = -1) => {
+    step(w, 0.3)
+    const y0 = w.player.y
+    let top = y0
+    let air = 0
+    w.step(1 / 120, { ...emptyInput(), jump: true, jumpPressed: true })
+    for (let i = 1; i < 600; i++) {
+      w.step(1 / 120, { ...emptyInput(), jump: true, jumpPressed: i === Math.round(again * 120) })
+      top = Math.min(top, w.player.y)
+      if (w.player.grounded) break
+      air++
+    }
+    return { h: y0 - top, air: air / 120 }
+  }
+  it('Kanatlı: havada bir kez daha zıplanır (yerdekiyle aynı hız), ikinci kez zıplanmaz; yere inince hak dolar', () => {
+    const plain = jump(rule({}), 0.3)
+    const w = rule({ wingAlways: true })
+    step(w, 0.3)
+    expect(w.player.airJump).toBe(true)
+    w.step(1 / 120, { ...emptyInput(), jump: true, jumpPressed: true })
+    step(w, 0.3, { jump: true })
+    w.step(1 / 120, { ...emptyInput(), jump: true, jumpPressed: true })
+    expect(w.events.some((e) => e.type === 'wingJump')).toBe(true)
+    expect(w.player.vy).toBeLessThan(-PHYS.jumpV * 0.9)
+    expect(w.player.airJump).toBe(false)
+    // üçüncü basış bir şey yapmaz
+    step(w, 0.15, { jump: true })
+    const vy = w.player.vy
+    w.step(1 / 120, { ...emptyInput(), jump: true, jumpPressed: true })
+    expect(w.player.vy).toBeGreaterThanOrEqual(vy)
+    step(w, 2)
+    expect(w.player.grounded).toBe(true)
+    expect(w.player.airJump).toBe(true)
+    // ikinci zıplamayla tepe normalin ~iki katı
+    expect(jump(rule({ wingAlways: true }), 0.3).h).toBeGreaterThan(plain.h * 1.6)
+  })
+  it('Hızlı Koşu: koşu hızı FAST_RUN katı, nitro ondan hızlı; ikisi de dash hızının (hile önleme VMAX_X) altında, bant eklense de', () => {
+    const top = (w: World) => {
+      step(w, 0.3)
+      let v = 0
+      for (let i = 0; i < 240; i++) {
+        w.step(1 / 120, { ...emptyInput(), right: true })
+        v = Math.max(v, w.player.vx)
+      }
+      return v
+    }
+    expect(top(rule({}))).toBeCloseTo(PHYS.run, 0)
+    expect(top(rule({ fastRun: true }))).toBeCloseTo(PHYS.run * FAST_RUN.speed, 0)
+    expect(FAST_RUN.speed).toBeLessThan(NITRO.speed)
+    expect(PHYS.run * FAST_RUN.speed + BELT.speed).toBeLessThan(PHYS.dashSpeed)
+    // dash bitince hız koşu hızına iner (dash hızında kalmaz)
+    const w = rule({ fastRun: true })
+    step(w, 0.3)
+    step(w, 0.3, { right: true })
+    w.step(1 / 120, { ...emptyInput(), right: true, dashPressed: true })
+    step(w, 0.3, { right: true })
+    expect(Math.abs(w.player.vx)).toBeLessThanOrEqual(PHYS.run * FAST_RUN.speed + 0.01)
+  })
+  it('Süzülüş: basılı zıplama tepeyi biraz yükseltir, düşüşü GLIDE.fall ile sınırlar; güç biter, yere inince dolar', () => {
+    const plain = jump(rule({}))
+    const w = rule({ glide: true })
+    const g = jump(w)
+    expect(g.h).toBeGreaterThan(plain.h + 8)
+    expect(g.h).toBeLessThan(plain.h + 40)
+    expect(g.air).toBeGreaterThan(plain.air + 0.6)
+    expect(w.player.glide).toBe(GLIDE.time)
+    // süzülürken düşüş hızı sınırda; bırakınca normal yerçekimi
+    const v = rule({ glide: true })
+    step(v, 0.3)
+    v.step(1 / 120, { ...emptyInput(), jump: true, jumpPressed: true })
+    step(v, 0.6, { jump: true })
+    expect(v.player.gliding).toBe(true)
+    expect(v.player.vy).toBeLessThanOrEqual(GLIDE.fall + 0.01)
+    step(v, 0.1)
+    expect(v.player.gliding).toBe(false)
+    expect(v.player.vy).toBeGreaterThan(GLIDE.fall)
+    // güç tükenince süzülüş biter: havada kalış en çok güç süresi kadar uzar
+    expect(g.air).toBeLessThan(plain.air + GLIDE.time + 0.2)
   })
 })

@@ -1,6 +1,6 @@
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari'
 
 export interface Fact {
   title: string
@@ -70,6 +70,12 @@ export interface LevelDef {
   heavy?: boolean
   /** Kısa Dash (zor mod): dash süresi kısalır (SHORT_DASH.time) */
   shortDash?: boolean
+  /** Kanatlı (yetenek kuralı): kanat halkasının havada zıplaması her havada bir kez açık (Player.airJump) */
+  wingAlways?: boolean
+  /** Hızlı Koşu (yetenek kuralı): oyuncunun koşu hızı FAST_RUN.speed katı; dünya normal hızda */
+  fastRun?: boolean
+  /** Süzülüş (yetenek kuralı): havada zıplama basılıyken kısa yükseliş ve yavaş süzülüş (GLIDE; yerde dolar) */
+  glide?: boolean
   /** Af Yok (zor mod): kenardan sonra zıplama payı (coyote) yok, zıplama tamponu çok kısa (NO_MERCY) */
   noMercy?: boolean
   /** Fırtına (zor mod): rüzgâr (wind) birkaç saniyede bir yön değiştirir: önce arkadan, sonra karşıdan eser */

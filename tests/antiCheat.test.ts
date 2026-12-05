@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { CHALLENGES, challengeLevel } from '../game/challenges'
 import { record } from '../game/ghost'
 import { LEVELS } from '../game/levels'
-import { World, restore, snapshot } from '../game/sim'
+import { BELT, FAST_RUN, NITRO, PHYS, World, restore, snapshot } from '../game/sim'
 import { mirrorLevel } from '../game/mirror'
-import { ghostProblem, minScoreMs, minTimeMs } from '../lib/antiCheat'
+import { VMAX_X, ghostProblem, minScoreMs, minTimeMs } from '../lib/antiCheat'
 import { dailyRun } from '../lib/extras'
 import { holdPlates, runMacro, solve } from '../scripts/solver'
 
@@ -47,6 +47,15 @@ describe('hile önleme: alt süre sınırı', () => {
 
   it('Ayna Yolu aynı mesafeyi ister', () => {
     for (const l of LEVELS.slice(0, 5)) expect(Math.abs(minTimeMs(mirrorLevel(l)) - minTimeMs(l)), l.id).toBeLessThan(200)
+  })
+})
+
+describe('hile önleme: güç kuralları', () => {
+  it('Hızlı Koşu dash hızını geçmez (bant eklense de): kurallı koşu ve günlükte de alt sınır geçerli', () => {
+    expect(PHYS.run * FAST_RUN.speed + BELT.speed).toBeLessThan(VMAX_X)
+    expect(PHYS.run * NITRO.speed + BELT.speed).toBeLessThan(VMAX_X)
+    const lv = LEVELS[0]
+    for (const r of ['kanatli', 'hizlikosu', 'suzulus']) expect(minScoreMs(`kural:${lv.id}:${r}`)).toBe(minTimeMs(lv))
   })
 })
 

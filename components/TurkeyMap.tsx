@@ -153,6 +153,9 @@ const COORDS: Record<string, [number, number]> = {
   tekirdag: [27.51, 40.98],
   gumushane: [39.48, 40.46],
   tunceli: [39.55, 39.11],
+  burdur: [30.29, 37.72],
+  aksaray: [34.03, 38.37],
+  hakkari: [43.74, 37.58],
 }
 
 const W = 640

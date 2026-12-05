@@ -10,6 +10,7 @@ import { NIGHTMARE_EAST } from './kabus-dogu'
 import { NIGHTMARE_SKY } from './kabus-gok'
 import { NIGHTMARE_WINGS } from './kabus-kanat'
 import { NIGHTMARE_MIXED } from './kabus-karma'
+import { MASTERY_COURSES, MASTERY_LEGENDS } from './ustalik'
 import { TIMING_COURSES } from './zamanlama'
 
 /**
@@ -22,6 +23,7 @@ import { TIMING_COURSES } from './zamanlama'
  * şehri bitmiş ve en az üç Usta Parkuru tamamlanmışsa açılır (`courseOpen`). Kâbus Parkurları (`tier: 'kabus'`, kabus-*.ts) en
  * üst kademedir: Efsane'den uzun, dinlenmesiz, düşman ve ok tuzağı da yolda; üç Efsane Parkuru bitince açılır. Evren Parkurları (`tier: 'evren'`,
  * evren-*.ts) Gün ve Gölge evrenleri arasında geçer (Evren Kapısı `0`, güneş taşı `(`, gölge taşı `)`); Efsane gibi üç Usta Parkuru ister.
+ * ustalik.ts ikinci defterin mekaniklerini (ıslak taş, bant, ışınlanma, kanat halkası, tüy, halat) Usta ve Efsane kademesinde öğretir.
  * Yeni parkur yolu: `.claude/skills/yeni-parkur`.
  */
-export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...LEGEND_COURSES, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...REALM_COURSES_A, ...REALM_COURSES_B]
+export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...MASTERY_COURSES, ...LEGEND_COURSES, ...MASTERY_LEGENDS, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...REALM_COURSES_A, ...REALM_COURSES_B]

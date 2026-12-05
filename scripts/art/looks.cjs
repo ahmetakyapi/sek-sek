@@ -3,7 +3,7 @@
  * ve koşu tarzları (game/looks.ts). Her yolcu için ayrı. heroDraw.ts / portraitDraw.ts / hairDraw.ts / stance.ts
  * değişince buna bak.
  *
- *   node scripts/art/looks.cjs [çıktı.png] [bölüm]   bölüm: sac | renk | ifade | durus | kosu | hepsi (varsayılan hepsi)
+ *   node scripts/art/looks.cjs [çıktı.png] [bölüm]   bölüm: sac | renk | ifade | durus | kosu | hepsi (varsayılan hepsi); saçta bekle, koş, yükseliş, düşüş ve portre
  *   NODE_PATH=/opt/node-tools/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers (bu ortamda)
  */
 const { chromium } = require('playwright')
@@ -37,7 +37,7 @@ const none = { head: 'yok', face: 'yok', back: 'yok' }
 const withLook = (hero, o) => ({ ...none, look: S.normalizeLook(hero, o) })
 const axis = (id) => S.LOOK_AXES.find((a) => a.id === id)
 const cv = document.getElementById('c')
-const W = 1700
+const W = 2700
 let H = 0
 const rows = []
 const label = (c, t, x, y, a = 'left') => { c.fillStyle = '#fff'; c.font = '13px sans-serif'; c.textAlign = a; c.fillText(t, x, y) }
@@ -60,6 +60,9 @@ if (sec('sac')) heroes.forEach((hero) => {
   add(30, (c, y) => label(c, hero + ' · saç stilleri (gövde, koşu, portre)', 10, y + 20))
   add(170, (c, y) => bodies(c, hero, opts.map((o) => [o.id, withLook(hero, { hs: o.id })]), y + 4, 124))
   add(160, (c, y) => bodies(c, hero, opts.map((o) => [o.id, withLook(hero, { hs: o.id }), S.gait(0.3), true]), y + 4, 124))
+  // havada: yükseliş ve düşüş (savrulan saç, kalkan at kuyruğu)
+  add(160, (c, y) => bodies(c, hero, opts.map((o) => [o.id + ' ↑', withLook(hero, { hs: o.id }), S.POSES.rise, true]), y + 4, 124))
+  add(160, (c, y) => bodies(c, hero, opts.map((o) => [o.id + ' ↓', withLook(hero, { hs: o.id }), S.POSES.fall, true]), y + 4, 124))
   add(140, (c, y) => portraits(c, hero, opts.map((o) => [o.id, withLook(hero, { hs: o.id })]), y + 4, 92))
 })
 if (sec('renk')) heroes.forEach((hero) => {
@@ -101,7 +104,7 @@ rows.forEach((r) => r.draw(c, r.y))
 </script></body>`,
   )
   const b = await chromium.launch()
-  const pg = await b.newPage({ viewport: { width: 1700, height: 900 } })
+  const pg = await b.newPage({ viewport: { width: 2700, height: 900 } })
   pg.on('pageerror', (e) => console.log('HATA:', e.message))
   pg.on('console', (m) => m.type() === 'error' && console.log('KONSOL:', m.text()))
   await pg.goto('file://' + path.join(dir, 'index.html'))

@@ -92,6 +92,8 @@ export function minScoreMs(key: string): number {
     const l = byId.get(rest[0])
     return l ? minTimeMs(l) : 0
   }
+  // Kum Saati: satır kesit sayısı + toplam süredir (lib/kumsaati.ts kumEncode); alt sınır yazımdan önce kumCheck'te, kesit kesit
+  if (head === 'kumsaati') return 0
   if (head === 'tur' || head === 'aynatur') return LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + minTimeMs(l), 0)
   const l = byId.get(key.split('@')[0])
   return l ? minTimeMs(l) : 0

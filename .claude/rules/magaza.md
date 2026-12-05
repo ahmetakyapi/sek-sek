@@ -63,3 +63,25 @@ görünüm ≥ 3, mühürlü yok, art arda iki gün aynısı yok). Alım `Game.t
 geri eklenir (cüzdan `walletFor`: kazanç + mod parçaları + `rewardCoins` + `dealRefund`). Atkı sekmesinin altında "Ödül Atkıları" (`REWARD_SCARVES`: `sezon-01..12`, `hafta-*`;
 `need: 0`, yalnız `rewardScarves(odul)` içindekiler seçilebilir). Atkı kimliği okunurken `ALL_SCARVES` kullan (`scarfFor`). Paylaşım kartı (`app/skor/kart`) atkı başına hazır portre
 dosyası kullandığı için ödül atkısını varsayılan renkte gösterir (`lib/share.ts` bilerek SCARVES'la sınırlı).
+
+**Setler, Alabileceklerin, Dolabım (5 Aralık 2026, kullanıcı: "toplu ürün varsa orada satın al çıksın, neleri alabileceği görünsün, üzerimizdekini değiştirebilelim, ürün sayısını arttır").**
+Sekmeler iki sıra: Dolabım · Setler · Vitrin · Baş · Yüz · Sırt / Atkı · Saç · Ten ve Göz · Kıyafet · İfade · Duruş; Mağaza Setler'le açılır.
+- **Set** `game/sets.ts` `OUTFIT_SETS` (saf veri + mantık, `tests/sets.test.ts`): baş/yüz/sırt parçası + görünüm seçenekleri; `for` verilen set yalnız o yolcuda.
+  Fiyat yalnız eksiklerin toplamı (`setStatus`, indirim yok: `closetPrice` dengesi bozulmasın), "Eksikleri Al · N Öğe · X Parça" → onay kutusu (Onayla / Vazgeç) →
+  `Game.tsx` `buyBundle(yolcu, kit, wear)` → `planBundleBuy`: ya hepsi ya hiçbiri (para yetmezse, mühür bekleyen parça varsa null), alınanlar olağan anahtarla
+  (`ownedKey`, `lookKey`) yazılır: cüzdan ve bulut yeni alan istemez. Alım sonrası "Seti Giy". Denenen kombinde iki ya da daha çok eksik varsa sol sütunda
+  "Hepsini Al ve Giy" (aynı yol, `wear: true`) ve altında "Yalnız {parça}". Yeni set: `OUTFIT_SETS` sonuna; her parçası yolcunun dolabında olmalı (test sınar).
+- **Alabileceklerin:** başlıkta "N Öğeye Yetiyor" (basınca süzgeç açılır, alınabilir öğesi olan sekmeye geçer), öğe sekmelerinde
+  Hepsi / Alabileceklerin · n / Senin süzgeci ve "Ucuzdan ↑" sıralaması; süzgeçte bir şey kalmazsa ne yapılacağını söyleyen boş durum.
+- **Dolabım:** Üstündekiler (yuvaya dokun: çıkar; "Kendi Görünümüne Dön"), **Kayıtlı Kombinler** (yolcu başına 3 yuva, `save.outfits[yolcu]`:
+  aksesuar + görünüm; Kaydet / Üstüne Yaz / ✕; yalnız her parçası alınmış kombin giyilir, `outfitOwned`), Setlerin (tamamlananlar tek dokunuşla) ve yuva yuva
+  dolabındakiler (dokun: giy, giyiliyse çıkar). Hepsi `persist(s => …)`; `outfits` `CLOUD_KEYS`te, `mergeOutfits` (yolcu başına bu cihazın listesi önce:
+  boşaltılan yuva geri gelmez), `cleanOutfits` (`cleanIncoming`), `clearProgress` siler.
+- **Yeni ürünler:** aksesuar Yüzücü Bonesi, Balıkçı Şapkası, Kervancı Sarığı, Dalış Maskesi, Can Simidi (ortak); Pullu Alın Bandı, Çiçek Yanak Boyası, Güneş Şemsiyesi
+  (Uktun); Keçe Külah, Kervan Peçesi, Kervan Feneri (Memo). Saç stili Afro, Uzun Düz, Yüksek At Kuyruğu, Taç Örgü, Kazıma Topuz, Kıvırcık At Kuyruğu, Dağınık Uzun
+  (yeni arka saçlar `straight`, `afro`, `hightail`, `crown`: `hairDraw.ts`, portre `hairBehind`, döner sahne `backHairMass`/`backTail`); Küt Kesim, Çift Topuz,
+  Dalgalı Uzun, Kazıma, Yan Tarama, Kısa Dalgalı artık iki yolcuda (Örgü, İki Yandan Örgü, Yan Örgü Uktun'da; Omuz Saçı Memo'da: Uktun'un kendi saçıyla aynı).
+  Altı saç rengi, altı ücretli kıyafet rengi (1 parça), desen Kilim, Baklava Dilimi, Gökkuşağı (`drawPattern`).
+- **Vitrin kaymaz:** `dealRefund` geçmiş günlerin vitrinini yeniden hesaplar; sonradan eklenen öğe `since` (ve eskiden tek yolcuya özgüyse `wasFor`) taşır,
+  `inVitrin` o günden önce havuza sokmaz. Yeni aksesuar ya da görünüm seçeneği eklerken `since: '<yayın günü>'` ver, `for` kaldırırken `wasFor` ekle.
+- Föy: `node scripts/art/looks.cjs out.png sac` artık bekle, koş, yükseliş, düşüş ve portre satırlarını çizer (2700 px geniş).
