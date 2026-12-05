@@ -151,11 +151,11 @@ export interface Tile {
   variants: ModeId[]
 }
 
-/** Kutucuk sırası (ızgaradaki sıra, aile aile): ilk dokuzu sayı tuşlarıyla odaklanır */
+/** Kutucuk sırası (ızgaradaki sıra, aile aile): ilk dokuzu sayı tuşlarıyla odaklanır; Mücadeleler en başta (5 Aralık 2026, kullanıcı) */
 export const TILES: Tile[] = [
+  { id: 'mucadele', name: 'Mücadeleler', family: 'yol', variants: ['challenges', 'rooms', 'chain', 'kumsaati'] },
   { id: 'kural', name: 'Kurallı Koşu', family: 'yol', variants: ['rules', 'cark'] },
   { id: 'sinir', name: 'Sinir Bozucu', family: 'yol', variants: ['rage', 'chase', 'rageCourses'] },
-  { id: 'mucadele', name: 'Mücadeleler', family: 'yol', variants: ['challenges', 'rooms', 'chain', 'kumsaati'] },
   { id: 'speedrun', name: 'Speedrun', family: 'yol', variants: ['tour', 'aynaTour', 'mirror'] },
   { id: 'kupa', name: 'Bölge Kupası', family: 'meydan', variants: ['kupa'] },
   { id: 'boss', name: 'Boss Rush', family: 'meydan', variants: ['rush', 'rushKabus', 'rushCifte', 'tower'] },

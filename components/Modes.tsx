@@ -891,7 +891,7 @@ export function ModesHub({
               </section>
             ) : (
               <div className="grid content-start gap-x-3 gap-y-3 xl:grid-cols-2">
-                {group('yol', ['kural', 'sinir', 'mucadele', 'speedrun'], 'xl:col-span-2', 'sm:grid-cols-2 xl:grid-cols-4')}
+                {group('yol', ['mucadele', 'kural', 'sinir', 'speedrun'], 'xl:col-span-2', 'sm:grid-cols-2 xl:grid-cols-4')}
                 {group('meydan', ['kupa', 'boss'], '', 'sm:grid-cols-2')}
                 {group('birlikte', ['duel', 'coop'], '', 'sm:grid-cols-2')}
                 {group('kesif', ['kesif', 'atolye'], 'xl:col-span-2', 'sm:grid-cols-2')}
@@ -950,9 +950,9 @@ function HubTile({ tile, tone, title, desc, status, more, art, locked, progress,
   const t = useT()
   const num = TILE_ORDER.indexOf(tile.id) + 1
   return (
-    <div className={`mode-tile hub-tile relative flex min-w-0 items-center gap-3 p-3 short:p-2.5 ${locked ? 'locked' : ''}`} style={{ ['--tone' as string]: tone }}>
+    <div className={`mode-tile hub-tile relative flex min-w-0 items-stretch gap-3 p-3 short:p-2.5 ${locked ? 'locked' : ''}`} style={{ ['--tone' as string]: tone }}>
       <button data-tile={tile.id} className="absolute inset-0 z-0" onClick={onClick} aria-disabled={locked || undefined} aria-label={`${title}: ${desc} ${status}`} aria-keyshortcuts={num <= 9 ? String(num) : undefined} />
-      <span className="mode-art big pointer-events-none relative flex h-[60px] w-[60px] shrink-0 items-center justify-center short:h-[50px] short:w-[50px]">
+      <span className="mode-art big pointer-events-none relative flex h-[60px] w-[60px] shrink-0 items-center justify-center self-center short:h-[50px] short:w-[50px]">
         {art}
         {num <= 9 && <kbd className="mode-kbd absolute -left-1.5 -top-1.5">{num}</kbd>}
         {isNew && (
@@ -977,7 +977,8 @@ function HubTile({ tile, tone, title, desc, status, more, art, locked, progress,
         {/* açıklamalar kısa yazılır (kart satırına sığar), kırpılmaz: üç noktayla kesilen yazı yok */}
         <span className="mt-0.5 text-[13px] leading-snug text-cream/80">{desc}</span>
         {more && <span className="mt-0.5 block text-[12px] font-semibold text-muted">+ {more}</span>}
-        <span className="mt-1.5 flex min-w-0 items-center gap-2">
+        {/* başlık üstte, durum satırı dipte: aynı sıradaki kartlar yazı uzunluğundan bağımsız hizalı */}
+        <span className="mt-auto flex min-w-0 items-center gap-2 pt-1.5">
           {players === 2 ? (
             <span className="mode-badge shrink-0">{t('{n} Kişi', { n: players })}</span>
           ) : (
