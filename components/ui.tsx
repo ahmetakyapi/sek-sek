@@ -103,6 +103,32 @@ export function haptic(ms0: number | number[]) {
 }
 
 /** Ekran içindeki öbeğin başlığı: renkli eşkenar dörtgen, ad ve kısa not (Modlar, Ayarlar) */
+/**
+ * Ayarlar bölümü: başlık ve altında tek panel; içindeki satırlar (Toggle, Choice, SetRow) ince çizgiyle ayrılır.
+ * Ayarlar ekranının her bölümü bu kalıpla durur: dağınık kutular yok, aynı satır yüksekliği, sağda denetim.
+ */
+export function SetSection({ title, note, tone, className = '', children }: { title: string; note?: string; tone?: string; className?: string; children: React.ReactNode }) {
+  return (
+    <section className={`min-w-0 ${className}`}>
+      <SectionTitle title={title} note={note} tone={tone} />
+      <div className="set-panel mt-1.5">{children}</div>
+    </section>
+  )
+}
+
+/** Ayar satırı: solda ad ve açıklama, sağda denetim (düğme, seçim); `Toggle` satırıyla aynı ölçü */
+export function SetRow({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex w-full items-center justify-between gap-3 px-1 py-2 short:py-1.5">
+      <span className="min-w-0">
+        <span className="block text-[14px] font-semibold text-cream short:text-[13px]">{label}</span>
+        {hint && <span className="toggle-hint block text-[13px] leading-snug text-muted short:hidden">{hint}</span>}
+      </span>
+      <span className="flex shrink-0 items-center gap-2">{children}</span>
+    </div>
+  )
+}
+
 export function SectionTitle({ title, note, tone = 'var(--color-gold)', className = '' }: { title: string; note?: string; tone?: string; className?: string }) {
   return (
     <h3 className={`flex items-baseline gap-2 ${className}`}>

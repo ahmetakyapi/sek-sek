@@ -8,7 +8,7 @@ import TouchControls from '@/components/TouchControls'
 import Portrait, { PortraitFace } from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { BossFigure } from '@/components/Figures'
-import CityBanner, { CardToggles, Choice, CompactToggles, Level, Toggle } from '@/components/CityBanner'
+import CityBanner, { Choice, CompactToggles, Level, Toggle } from '@/components/CityBanner'
 import NameForm from '@/components/NameForm'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
@@ -55,7 +55,7 @@ import { RankTag } from '@/components/RankTag'
 import { invalidateRanks } from '@/lib/listRanks'
 import { LevelComplete, type RunResult as Result } from '@/components/LevelComplete'
 import { CITY_FILTERS, CityStats, FilterHint, cityMatches, type CityFilter } from '@/components/CityList'
-import { MedalBadge, SectionTitle, Overlay, displayName, fitName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
+import { MedalBadge, SectionTitle, SetRow, SetSection, Overlay, displayName, fitName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
 import { Sound } from '@/game/audio'
 import { CHARACTERS, type CharacterId } from '@/game/characters'
 import { InputManager, normalizeDuo, normalizeKeys } from '@/game/input'
@@ -412,7 +412,7 @@ export default function Game() {
   const [pauseHero, setPauseHero] = useState<CharacterId | null>(null)
   const [quiet, setQuiet] = useState(false)
   const [achToast, setAchToast] = useState<{ at: number; name: string; icon: string; more: number } | null>(null)
-  const [setTab, setSetTab] = useState<'ayar' | 'tus'>('ayar')
+  const [setTab, setSetTab] = useState<'ayar' | 'kolay' | 'tus'>('ayar')
   const [boardTab, setBoardTab] = useState<'genel' | 'city' | 'gunluk' | 'modlar' | 'speedrun'>('genel')
   /** şehir kartındaki skor paneli (çekmece) açık mı */
   const [introScores, setIntroScores] = useState(false)
@@ -2842,87 +2842,104 @@ export default function Game() {
       <Toggle label={t('Büyük Yazı')} hint={t('Arayüzdeki yazılar büyür.')} on={!!save.bigText} onChange={() => patch({ bigText: !save.bigText })} />
     </>
   )
-  // dar ekranda (tek liste) her seçim kendi kutusunda; geniş ekranda (settingsWide) seçimler tek kartta satır satır
-  const assistSet = (
-    <>
-      {assistChoices.map((c) => (
-        <div key={c.key} className="border-2 border-line bg-ink/30 px-2 py-2 [&>div]:flex-wrap [&>div]:pb-0">
-          {c}
-        </div>
-      ))}
-      <div className="border-2 border-line bg-ink/30 px-2 py-2 [&>div]:flex-wrap [&>div]:pb-0">{cbChoice}</div>
-      {assistToggles}
-    </>
+  /**
+   * Ayarlar ekranı (5 Aralık 2026, kullanıcı: "çok birbirinden ayrı ve bağımsız duruyor"): her bölüm başlıklı tek panel
+   * (`SetSection`), içinde ince çizgiyle ayrılan satırlar: solda ad ve açıklama, sağda anahtar ya da seçim. Geniş ekranda
+   * üç sütun (Ses + Oynanış + Ekran · Kolaylıklar + Dil ve Yardım · Kontroller), 900-1279 px'te iki sekme, dar ekranda alt alta.
+   */
+  const fullRow = canFull && (
+    <SetRow label={t('Tam Ekran')} hint={t('Tarayıcı çubukları gizlenir; Esc ile çıkılır.')}>
+      <button className="pixel-btn min-h-[34px] px-3 py-1 text-[13px]" onClick={fullscreen}>
+        {ic(t('⛶ Tam Ekrana Geç'))}
+      </button>
+    </SetRow>
   )
-  const settingsList = (
-    <div className="mt-1 grid divide-y-2 divide-line/60 short:grid-cols-2 short:gap-x-4 short:divide-y-0">
-      {soundSet}
-      {controlSet}
-      {gameSet}
-      {assistSet}
+  /** ses satırı: ad ve açıklama, açıkken düzey çubuğu, anahtar; hepsi tek satırda (iki satırlık kutu değil) */
+  const soundRow = (label: string, hint: string, on: boolean, flip: () => void, vol: number, setVol: (v: number) => void, commit?: () => void) => (
+    <div className="flex items-center gap-3 px-1 py-2 short:py-1.5">
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-semibold text-cream short:text-[13px]">{label}</span>
+        <span className="toggle-hint block text-[13px] leading-snug text-muted short:hidden">{hint}</span>
+      </span>
+      {on && (
+        <>
+          <input type="range" min={0} max={100} step={5} value={Math.round(vol * 100)} onChange={(e) => setVol(Number(e.target.value) / 100)} onPointerUp={commit} onKeyUp={(e) => /^(Arrow|Home|End|Page)/.test(e.key) && commit?.()} className="px-range w-20 shrink-0 sm:w-28" aria-label={t('{name} Düzeyi', { name: label })} aria-valuetext={`%${Math.round(vol * 100)}`} />
+          <span className="w-8 shrink-0 text-right text-[13px] tabular-nums text-cream">{Math.round(vol * 100)}</span>
+        </>
+      )}
+      <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={flip} className="flex shrink-0 py-1">
+        <span className="px-switch" data-on={on} />
+      </button>
     </div>
   )
-  /**
-   * Ayarlar ekranı (geniş): üç sütun, sayfa kaymaz. 1. sütun Ses, Oynanış, Ekran ve Kontroller; 2. sütun Kolaylıklar ve en altta
-   * dokunmatik / oyun kolu tuşları; 3. sütun tuş atama (ekranın kendi bloğu). Yardım (rehber, ana ekrana ekle) başlıkta. Kartlar iki sütunlu ve sıkı: adı, anahtarı ve en çok
-   * iki satır açıklama (alçak geniş ekranda açıklama gizlenir, `.set-wide`). Molada sıkı kutucuklar (settingsPause) kalır.
-   */
-  const settingsWide = (
+  const setSound = (
+    <SetSection title={t('Ses')} note={t('Efekt ve müzik ayrı ayrı')} tone="var(--color-teal)">
+      {soundRow(t('Ses Efektleri'), t('Zıplama, toplama, vuruş'), save.sfx, () => toggle('sfx'), save.sfxVol ?? 1, (v) => patch({ sfxVol: v }), () => soundRef.current?.previewSfx())}
+      {soundRow(t('Müzik'), t('Yolun sakin ezgisi'), save.music, () => toggle('music'), save.musicVol ?? 1, (v) => (patch({ musicVol: v }), soundRef.current?.previewMusic()))}
+    </SetSection>
+  )
+  const setGame = (
+    <SetSection title={t('Oynanış')} note={t('Koşunun akışı')} tone="var(--color-gold)">
+      {gameSet}
+    </SetSection>
+  )
+  const setScreenSec = (
+    <SetSection title={t('Ekran ve Dokunmatik')} note={t('Görünüm ve tuşlar')} tone="var(--color-accent)">
+      {controlSet}
+      {fullRow}
+    </SetSection>
+  )
+  const setAssist = (
+    <SetSection title={t('Kolaylıklar')} note={t('Fizik aynı kalır')} tone="var(--color-teal)">
+      {assistChoices}
+      <div className="set-cb">{cbChoice}</div>
+      {assistToggles}
+    </SetSection>
+  )
+  const setHelp = (
+    <SetSection title={t('Dil ve Yardım')} note={t('Rehber, uygulama')} tone="var(--color-accent-2)">
+      <Choice label={t('Dil')} value={lang} options={[{ v: 'tr' as const, label: 'Türkçe' }, { v: 'en' as const, label: 'English' }]} onChange={(l) => (ui(), patch({ lang: l }))} />
+      <SetRow label={t('Oyun İçi Rehber')} hint={save.tutorial ? t('Sıradaki oyunda adım adım gösterilecek.') : t('Zıplama, dash ve duvarı yeniden anlatır.')}>
+        <button className="pixel-btn min-h-[34px] px-3 py-1 text-[13px]" onClick={() => (ui(), patch({ tutorial: true }))} disabled={save.tutorial}>
+          {save.tutorial ? t('Rehber Açık') : t('Yeniden Göster')}
+        </button>
+      </SetRow>
+      {installer.canInstall && (
+        <SetRow label={t('Uygulama Olarak Kur')} hint={t('Ana ekrandan tek dokunuşla açılır, çevrimdışı da çalışır.')}>
+          <button className="pixel-btn primary min-h-[34px] px-3 py-1 text-[13px]" onClick={() => void installer.install()}>
+            {ic(t('⤓ Ana Ekrana Ekle'))}
+          </button>
+        </SetRow>
+      )}
+      {installer.iosHint && <p className="px-1 py-2 text-[13px] text-muted">{t('Uygulama gibi açmak için Safari’de Paylaş → Ana Ekrana Ekle.')}</p>}
+    </SetSection>
+  )
+  /** dokunmatik ve oyun kolu: tuş atanmaz, yalnız ne neye yarar (Kontroller sütununun dibinde) */
+  const setPads = (
+    <SetSection title={t('Dokunmatik ve Oyun Kolu')} note={t('Bilgi')} tone="var(--color-gold)" className="set-pads">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-1 py-2 text-[13px] leading-snug">
+        <dt className="font-semibold text-gold">{t('Dokunmatik')}</dt>
+        <dd className="text-cream/90">
+          <span className="text-muted">{t('Sol Yarı')}</span> {t('Joystick, nereye dokunursan orada')} · <span className="text-muted">{t('Zıpla')}</span> {t('Uzun bas, daha yükseğe')} · <span className="text-muted">{t('Dash')}</span> {t('Joystick yönünde')}
+        </dd>
+        <dt className="font-semibold text-gold">{t('Oyun Kolu')}</dt>
+        <dd className="text-cream/90">
+          <span className="text-muted">A / Y</span> {t('Zıpla')} · <span className="text-muted">X / B / RT</span> {t('Dash')} · <span className="text-muted">Start</span> {t('Mola')} · <span className="text-muted">{t('Titreşim')}</span> {t('Destekleyen kollarda açık')}
+        </dd>
+      </dl>
+      <p className="set-tip px-1 py-2 text-[13px] leading-snug text-muted">{t('Duvara doğru basılı tutup zıplarsan tırmanırsın. Dash yere değince ya da düşmana basınca yenilenir: atkın renkliyse hazır, griyse harcandı.')}</p>
+    </SetSection>
+  )
+  const setKeys = (
     <>
-      <div className="set-wide flex min-w-0 flex-col gap-3">
-        <section>
-          <SectionTitle title={t('Ses')} note={t('Efekt ve müzik ayrı ayrı')} tone="var(--color-teal)" />
-          {/* iki ses yan yana: her biri adı, anahtarı ve düzey çubuğuyla kendi kutusunda */}
-          <div className="sound-pair mt-1.5 grid grid-cols-2 gap-2">{soundSet}</div>
-        </section>
-        <CardToggles.Provider value>
-          <section>
-            <SectionTitle title={t('Oynanış')} note={t('Koşunun akışı')} tone="var(--color-gold)" />
-            <div className="mt-1.5 grid grid-cols-2 gap-2">{gameSet}</div>
-          </section>
-          {/* sütunun son öbeği dibe yaslanır: üç sütun aynı hizada biter */}
-          <section className="mt-auto">
-            <SectionTitle title={t('Ekran ve Kontroller')} note={t('Dokunmatik ve görünüm')} tone="var(--color-accent)" />
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              {controlSet}
-              {canFull && (
-                <button type="button" className="flex h-full w-full flex-col border-2 border-line bg-ink/30 px-3 py-2 text-left hover:bg-panel-2/60" onClick={fullscreen}>
-                  <span className="flex w-full items-center justify-between gap-2 text-[14px] font-semibold leading-tight text-cream">
-                    {t('Tam Ekran')}
-                    <span aria-hidden className="text-accent-2">⛶</span>
-                  </span>
-                  <span className="card-hint mt-1 overflow-hidden text-[13px] leading-snug text-muted">{t('Tarayıcı çubukları gizlenir; Esc ile çıkılır.')}</span>
-                </button>
-              )}
-            </div>
-          </section>
-        </CardToggles.Provider>
-      </div>
-      <div className="set-wide flex min-w-0 flex-col gap-3">
-        <CardToggles.Provider value>
-          <section>
-            <SectionTitle title={t('Kolaylıklar')} note={t('Fizik aynı kalır')} tone="var(--color-teal)" />
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              {/* seçimler tek kartta: adı solda, seçenekler sağda (sığmazsa alta iner) */}
-              <div className="col-span-2 divide-y divide-line/50 border-2 border-line bg-ink/30 px-2.5 py-1 [&>div]:flex-wrap [&>div]:gap-y-1 [&>div]:py-1">
-                {assistChoices}
-                <div className="set-cb !block">{cbChoice}</div>
-              </div>
-              {assistToggles}
-            </div>
-          </section>
-        </CardToggles.Provider>
-        {/* dokunmatik ve oyun kolu tuşları: iki kısa satır, sütunun dibine yaslanır (üç sütun aynı hizada biter); alçak geniş ekranda gizli */}
-        <div className="set-pad mt-auto grid gap-1.5 border-t-2 border-line/60 pt-3 text-[13px] leading-snug text-cream/90">
-          <p>
-            <span className="font-display text-gold">{t('Dokunmatik')}</span> <span className="text-muted">{t('Sol Yarı')}</span> {t('Joystick, nereye dokunursan orada')} · <span className="text-muted">{t('Zıpla')}</span> {t('Uzun bas, daha yükseğe')} · <span className="text-muted">{t('Dash')}</span> {t('Joystick yönünde')}
-          </p>
-          <p>
-            <span className="font-display text-gold">{t('Oyun Kolu')}</span> <span className="text-muted">A / Y</span> {t('Zıpla')} · <span className="text-muted">X / B / RT</span> {t('Dash')} · <span className="text-muted">Start</span> {t('Mola')} · <span className="text-muted">{t('Titreşim')}</span> {t('Destekleyen kollarda açık')}
-          </p>
-          {installer.iosHint && <p className="text-muted">{t('Uygulama gibi açmak için Safari’de Paylaş → Ana Ekrana Ekle.')}</p>}
-        </div>
-      </div>
+      <section className="min-w-0">
+        <SectionTitle title={t('Klavye')} note={t('Bir eyleme dokun, yeni tuşa bas')} tone="var(--color-accent-2)" />
+        <KeyRemap keys={save.keys} onChange={(k) => patch({ keys: k })} panel />
+      </section>
+      <section className="min-w-0">
+        <SectionTitle title={t('İki Kişilik')} note={t('Co-op ve Yan Yana Yarış')} tone="var(--color-accent-2)" />
+        <DuoRemap keys={save.duoKeys} onChange={(k) => patch({ duoKeys: k })} panel />
+      </section>
     </>
   )
   // molada: üstte ses (düzey çubuklarıyla), altında öbür ayarlar iki sütunlu sıkı kutucuklar (iki sütun dengeli, kaydırma yok)
@@ -4073,115 +4090,55 @@ export default function Game() {
         <Overlay>
           <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-lg flex-col p-5 sm:p-6 short:max-w-[min(860px,100%)] short:py-3 wide:max-w-[min(1240px,100%)] wide:py-5">
             <div className="flex items-center justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t('Ayarlar')}</h2>
                 <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden wide:[@media(max-height:800px)]:hidden">{t('Değişiklikler hemen uygulanır ve kaydedilir.')}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-3">
-                {/* yardım (geniş ekranda başlıkta; dar ekranda listenin altında): rehberi yeniden göster, uygulama gibi kur */}
-                <span className="hidden items-center gap-2 wide:flex">
-                  <button className="pixel-btn px-3 py-1.5 text-[13px]" onClick={() => (ui(), patch({ tutorial: true }))} disabled={save.tutorial} title={save.tutorial ? t('Sıradaki oyunda adım adım gösterilecek.') : undefined}>
-                    {save.tutorial ? t('Rehber Açık') : t('Rehberi Yeniden Göster')}
-                  </button>
-                  {installer.canInstall && (
-                    <button className="pixel-btn primary px-3 py-1.5 text-[13px]" onClick={() => void installer.install()}>
-                      {ic(t('⤓ Ana Ekrana Ekle'))}
-                    </button>
-                  )}
-                </span>
-                {/* dil: başlıkta kendi seçicisi (geniş ekranda; dar ekranda listenin altında) */}
-                <span className="hidden overflow-hidden border-2 border-line wide:flex" role="group" aria-label={t('Dil')}>
-                  {(
-                    [
-                      ['tr', 'Türkçe'],
-                      ['en', 'English'],
-                    ] as const
-                  ).map(([l, name]) => (
-                    <button key={l} lang={l} aria-pressed={lang === l} className={`min-h-[40px] px-3.5 text-[14px] font-semibold ${lang === l ? 'bg-gold text-ink' : 'bg-ink/30 text-cream/75 hover:text-cream'}`} onClick={() => (ui(), patch({ lang: l }))}>
-                      {name}
-                    </button>
-                  ))}
-                </span>
-                <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
-                  {ic(t("← Geri"))}
-                </button>
-              </div>
+              <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
+                {ic(t('← Geri'))}
+              </button>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2 wide:max-w-sm xl:wide:hidden" role="tablist">
-              {([['ayar', t('Oyun')], ['tus', t('Kontroller')]] as const).map(([k, label]) => (
-                <button key={k} role="tab" aria-selected={setTab === k} className={`pixel-btn justify-center py-1.5 text-[13px] ${setTab === k ? 'primary' : ''}`} onClick={() => setSetTab(k)}>
+            {/* 900-1279 px'te üç sekme, her biri ekrana oturur (geniş ekranda üç sütun hepsini gösterir; dar ekranda tek liste) */}
+            <div className="seg mt-3 hidden max-w-md grid-cols-3 wide:grid xl:wide:hidden" role="tablist" aria-label={t('Ayarlar')}>
+              {([['ayar', t('Oyun')], ['kolay', t('Kolaylıklar')], ['tus', t('Kontroller')]] as const).map(([k, label]) => (
+                <button key={k} role="tab" aria-selected={setTab === k} onClick={() => setSetTab(k)}>
                   {label}
                 </button>
               ))}
             </div>
-            <div className="overlay-scroll -mx-1 mt-2 min-h-0 flex-1 overflow-y-auto px-1 wide:mt-3 wide:grid wide:grid-cols-2 wide:gap-5 xl:wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.12fr)]">
-            {/* geniş ekranda (1280 px ve üstü) üç sütun yan yana; 900-1279 px'te iki sekme (Oyun: settingsWide'ın iki sütunu, Kontroller: tuşlar iki sütunda); dar ekranda tek liste ve altında dil */}
-            <div className={setTab === 'ayar' ? 'wide:contents' : 'hidden xl:wide:contents'}>
-              <div className="hidden wide:contents">{settingsWide}</div>
-              <div className="wide:hidden">
-              <div>{settingsList}</div>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t-2 border-line/60 pt-2.5">
-                <span className="flex items-center gap-2 text-[14px] font-semibold text-cream">
-                  {t('Dil')}
-                  <span className="flex items-center gap-1" role="group" aria-label={t('Dil')}>
-                    {(['tr', 'en'] as const).map((l) => (
-                      <button key={l} aria-pressed={lang === l} className={`min-h-[32px] min-w-[40px] px-2.5 py-1.5 text-[13px] font-bold tracking-wider ${lang === l ? 'bg-gold text-ink' : 'text-muted hover:text-cream'}`} onClick={() => (ui(), patch({ lang: l }))}>
-                        {l.toUpperCase()}
-                      </button>
-                    ))}
-                  </span>
-                </span>
-                <span className="flex flex-wrap gap-2">
-                  {installer.canInstall && (
-                    <button className="pixel-btn primary px-3 py-1.5 text-[13px]" onClick={() => void installer.install()}>
-                      {ic(t('⤓ Ana Ekrana Ekle'))}
-                    </button>
-                  )}
-                  {canFull && (
-                    <button className="pixel-btn px-3 py-1.5 text-[13px] wide:hidden" onClick={fullscreen}>
-                      {ic(t('⛶ Tam Ekrana Geç'))}
-                    </button>
-                  )}
-                </span>
+            <div className="set-screen overlay-scroll -mx-1 mt-3 min-h-0 flex-1 overflow-y-auto px-1">
+              {/* dar ekran: bölümler alt alta (yatay telefonda iki sütun) */}
+              <div className="grid gap-4 wide:hidden short:grid-cols-2 short:gap-x-4 short:gap-y-3">
+                {setSound}
+                {setGame}
+                {setAssist}
+                {setScreenSec}
+                {setHelp}
+                {setKeys}
+                {setPads}
               </div>
-              {installer.iosHint && <p className="mt-2 text-[13px] text-muted">{t('Uygulama gibi açmak için Safari’de Paylaş → Ana Ekrana Ekle.')}</p>}
-              <button className="mt-2 text-[13px] text-muted underline-offset-4 hover:text-cream hover:underline" onClick={() => (ui(), patch({ tutorial: true }))} disabled={save.tutorial}>
-                {save.tutorial ? t('Rehber açık: sıradaki oyunda adım adım gösterilecek.') : t('Oyun içi rehberi yeniden göster')}
-              </button>
+              {/* geniş ekran: üç sütun; ara boyda sekmeye göre iki sütun */}
+              <div className="hidden gap-5 wide:grid wide:grid-cols-2 xl:wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.05fr)]">
+                {/* 1280 px+: 1. sütun Ses, Oynanış, Ekran; 2. sütun Kolaylıklar, Dil ve Yardım. Ara boyda Oyun sekmesi Ses + Oynanış |
+                    Ekran + Dil, Kolaylıklar sekmesi tek başına */}
+                <div className={`flex min-w-0 flex-col gap-3 ${setTab === 'ayar' ? '' : 'hidden xl:flex'}`}>
+                  {setSound}
+                  {setGame}
+                  <div className="hidden xl:block">{setScreenSec}</div>
+                </div>
+                <div className={`flex min-w-0 flex-col gap-3 ${setTab === 'ayar' ? 'xl:hidden' : 'hidden'}`}>
+                  {setScreenSec}
+                  {setHelp}
+                </div>
+                <div className={`min-w-0 flex-col gap-3 ${setTab === 'kolay' ? 'col-span-2 flex xl:col-span-1' : 'hidden xl:flex'}`}>
+                  {setAssist}
+                  <div className="hidden xl:block">{setHelp}</div>
+                </div>
+                <div className={`min-w-0 flex-col gap-3 ${setTab === 'tus' ? 'col-span-2 grid grid-cols-2 content-start gap-x-5 xl:col-span-1 xl:flex' : 'hidden xl:flex'}`}>
+                  {setKeys}
+                  <div className="set-pads-wrap col-span-2 xl:mt-auto">{setPads}</div>
+                </div>
               </div>
-            </div>
-            <div className={`${setTab === 'tus' ? 'wide:col-span-2 wide:grid wide:grid-cols-2 wide:content-start wide:gap-x-5' : 'hidden'} min-w-0 xl:wide:col-span-1 xl:wide:flex xl:wide:flex-col`}>
-              <SectionTitle title={t('Kontroller')} note={t('Bir eyleme dokun, yeni tuşa bas')} tone="var(--color-accent-2)" className="hidden wide:col-span-2 wide:flex" />
-            <KeyRemap keys={save.keys} onChange={(k) => patch({ keys: k })} />
-            <DuoRemap keys={save.duoKeys} onChange={(k) => patch({ duoKeys: k })} />
-            <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2 wide:col-span-2 xl:wide:hidden short:mt-2 short:gap-5 short:text-[13px]">
-              <dl className="grid grid-cols-[auto_1fr] content-start gap-x-3 gap-y-1.5 short:gap-y-1">
-                <dt className="font-display text-gold">{t("Dokunmatik")}</dt>
-                <dd />
-                <dt className="text-muted">{t("Sol Yarı")}</dt>
-                <dd>{t("Joystick, nereye dokunursan orada")}</dd>
-                <dt className="text-muted">{t("Zıpla")}</dt>
-                <dd>{t("Uzun bas, daha yükseğe")}</dd>
-                <dt className="text-muted">{t("Dash")}</dt>
-                <dd>{t("Joystick yönünde")}</dd>
-              </dl>
-              <dl className="grid grid-cols-[auto_1fr] content-start gap-x-3 gap-y-1.5">
-                <dt className="font-display text-gold">{t("Oyun Kolu")}</dt>
-                <dd />
-                <dt className="text-muted">A / Y</dt>
-                <dd>{t("Zıpla")}</dd>
-                <dt className="text-muted">X / B / RT</dt>
-                <dd>{t("Dash")}</dd>
-                <dt className="text-muted">Start</dt>
-                <dd>{t("Mola")}</dd>
-                <dt className="text-muted">{t('Titreşim')}</dt>
-                <dd>{t('Destekleyen kollarda açık')}</dd>
-              </dl>
-            </div>
-            <p className="mt-4 text-[13px] leading-relaxed text-muted short:mt-2 short:leading-snug wide:col-span-2 wide:mt-auto wide:pt-3 wide:leading-snug wide:[@media(max-height:760px)]:hidden">
-              {t("Duvara doğru basılı tutup zıplarsan tırmanırsın. Dash yere değince ya da düşmana basınca yenilenir: atkın renkliyse hazır, griyse harcandı.")}
-            </p>
-            </div>
             </div>
           </div>
         </Overlay>

@@ -36,6 +36,7 @@ const ICONS = {
   gear: 'M4 0h4v2h1V1h2v2h-1v1h2v4h-2v1h1v2H9v-1H8v2H4v-2H3v1H1V9h1V8H0V4h2V3H1V1h2v1h1zM5 4v1H4v2h1v1h2V7h1V5H7V4z',
   music: 'M6 1h5v2H8v6H7v1H6v1H3v-1H2V8h1V7h3z',
   pencil: 'M8 1h2v1h1v2h-1v1H9v1H8v1H7v1H6v1H5v1H4v1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM2 9v1h1V9z',
+  info: 'M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2zM5 2v2h2V2zM5 5v5h2V5z',
 } as const
 type IconName = keyof typeof ICONS
 
@@ -300,7 +301,7 @@ export default function TitleMenu(props: {
             <Chip icon="story" label={t('Hikâye')} onClick={() => props.onScreen('story')} />
             <Chip icon="gear" label={t('Ayarlar')} onClick={() => props.onScreen('controls')} />
             <Chip icon="music" label={t('Müzik')} aria={props.music ? t('Müzik Açık') : t('Müzik Kapalı')} off={!props.music} onClick={props.onMusic} />
-            <Chip icon="story" label={t('Hakkında')} aria={t('Oyun Hakkında')} onClick={() => props.onScreen('about')} plain />
+            <Chip icon="info" label={t('Hakkında')} aria={t('Oyun Hakkında')} onClick={() => props.onScreen('about')} />
           </div>
 
           <footer className="mt-auto pt-3 text-[13px] text-muted short:pt-2 tight:pt-2.5">
@@ -386,15 +387,13 @@ function Tile({ icon, hue, label, sub, onClick, tone, dot, badge, badgeLabel }: 
   )
 }
 
-function Chip({ icon, label, aria, onClick, off, plain }: { icon: IconName; label: string; aria?: string; onClick: () => void; off?: boolean; plain?: boolean }) {
+function Chip({ icon, label, aria, onClick, off }: { icon: IconName; label: string; aria?: string; onClick: () => void; off?: boolean }) {
   return (
     <button className="menu-mini flex min-w-0 items-center justify-center gap-1.5 px-1.5 py-1.5 text-[12px] font-semibold text-cream" onClick={onClick} aria-label={aria} aria-pressed={off === undefined ? undefined : !off}>
-      {!plain && (
-        <span className="relative">
-          <PxIcon name={icon} className={`h-3.5 w-3.5 ${off ? 'text-muted' : 'text-gold'}`} />
-          {off && <span className="absolute left-[-2px] top-1/2 h-[2px] w-[18px] -rotate-45 bg-accent" />}
-        </span>
-      )}
+      <span className="relative">
+        <PxIcon name={icon} className={`h-3.5 w-3.5 ${off ? 'text-muted' : 'text-gold'}`} />
+        {off && <span className="absolute left-[-2px] top-1/2 h-[2px] w-[18px] -rotate-45 bg-accent" />}
+      </span>
       <span className="truncate">{label}</span>
     </button>
   )
