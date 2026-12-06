@@ -2799,8 +2799,108 @@ blockquote {
 .set-panel > .set-cb > :not([role='group']) {
   padding-bottom: 0.5rem;
 }
+/* seçim (Choice) panelde kısa, bitişik bir anahtar takımı: seçenekler yazısı kadar, sütunu boydan boya kaplamaz */
+.set-panel [role='group'] > span:last-child {
+  display: inline-flex;
+  flex: 0 0 auto;
+  max-width: none;
+  gap: 0;
+  border: 2px solid var(--color-line);
+  background: rgb(14 13 34 / 0.4);
+}
+.set-panel [role='group'] > span:last-child > button {
+  min-height: 28px;
+  min-width: 3.5rem;
+  padding: 0 0.625rem;
+  white-space: nowrap;
+  background: transparent;
+  box-shadow: none;
+}
+.set-panel [role='group'] > span:last-child > button + button {
+  border-left: 2px solid var(--color-line);
+}
+.set-panel [role='group'] > span:last-child > button[aria-pressed='true'] {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+/* satır içi küçük düğme (Tam Ekran, Rehber, Ana Ekrana Ekle): seçimle aynı boyda, iri pixel-btn değil */
+.set-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 30px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--color-line);
+  background: rgb(14 13 34 / 0.4);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-cream);
+  white-space: nowrap;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.set-btn:hover:not(:disabled) {
+  border-color: var(--color-accent-2);
+  background: var(--color-panel-2);
+}
+.set-btn:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+.set-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.set-btn.primary {
+  border-color: var(--color-accent-deep);
+  background: var(--color-accent-deep);
+  color: #fff;
+}
+/* geniş ekranda sütunlar eşit biter: kısa sütunun bölümleri boş kalan yeri satır sayısına göre paylaşır, satırlar ortalanır */
+.set-fill .set-sec {
+  display: flex;
+  flex-direction: column;
+}
+.set-fill .set-wrap {
+  flex-direction: column;
+}
+.set-fill .set-wrap > .set-sec {
+  flex-grow: 1 !important;
+}
+.set-fill .set-sec > .set-panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.set-fill .set-sec > .set-panel > * {
+  flex: 1 1 auto;
+}
+.set-fill .set-panel > [role='group'] {
+  align-content: center;
+}
+.set-fill .set-panel > .set-cb {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 /* geniş pencerede 920 px'ten alçakta (1280×720, 1512×860) açıklamalar gizlenir: ad ve denetim kalır, ekran kaymaz */
 @media (min-width: 900px) and (max-height: 919px) {
+  /* açıklama yokken ses satırı tek satır: ad, düzey çubuğu, değer, anahtar */
+  .set-screen .set-sound {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .set-screen .set-sound > div {
+    display: contents;
+  }
+  .set-screen .set-sound-sw {
+    order: 2;
+  }
+  .set-screen .set-sound-vol {
+    margin-top: 0;
+    width: 9rem;
+    flex: none;
+  }
   .set-screen .toggle-hint,
   .set-screen .set-cb > :not([role='group']),
   .set-screen .set-pads-wrap {

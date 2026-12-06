@@ -2845,68 +2845,70 @@ export default function Game() {
   /**
    * Ayarlar ekranı (5 Aralık 2026, kullanıcı: "çok birbirinden ayrı ve bağımsız duruyor"): her bölüm başlıklı tek panel
    * (`SetSection`), içinde ince çizgiyle ayrılan satırlar: solda ad ve açıklama, sağda anahtar ya da seçim. Geniş ekranda
-   * üç sütun (Ses + Oynanış + Ekran · Kolaylıklar + Dil ve Yardım · Kontroller), 900-1279 px'te iki sekme, dar ekranda alt alta.
+   * üç sütun (Ses + Oynanış + Ekran · Kolaylıklar + Dil ve Yardım · Kontroller) eşit biter, 900-1279 px'te üç sekme, dar ekranda alt alta.
    */
   const fullRow = canFull && (
     <SetRow label={t('Tam Ekran')} hint={t('Tarayıcı çubukları gizlenir; Esc ile çıkılır.')}>
-      <button className="pixel-btn min-h-[34px] px-3 py-1 text-[13px]" onClick={fullscreen}>
+      <button className="set-btn" onClick={fullscreen}>
         {ic(t('⛶ Tam Ekrana Geç'))}
       </button>
     </SetRow>
   )
-  /** ses satırı: ad ve açıklama, açıkken düzey çubuğu, anahtar; hepsi tek satırda (iki satırlık kutu değil) */
+  /** ses satırı: üstte ad, açıklama ve anahtar; açıkken altında tam genişlikte düzey çubuğu (açıklama sıkışıp üç satıra bölünmesin) */
   const soundRow = (label: string, hint: string, on: boolean, flip: () => void, vol: number, setVol: (v: number) => void, commit?: () => void) => (
-    <div className="flex items-center gap-3 px-1 py-2 short:py-1.5">
-      <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold text-cream short:text-[13px]">{label}</span>
-        <span className="toggle-hint block text-[13px] leading-snug text-muted short:hidden">{hint}</span>
-      </span>
+    <div className="set-sound flex flex-col justify-center px-1 py-2 short:py-1.5">
+      <div className="flex items-center gap-3">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14px] font-semibold text-cream short:text-[13px]">{label}</span>
+          <span className="toggle-hint block text-[13px] leading-snug text-muted short:hidden">{hint}</span>
+        </span>
+        <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={flip} className="set-sound-sw flex shrink-0 py-1">
+          <span className="px-switch" data-on={on} />
+        </button>
+      </div>
       {on && (
-        <>
-          <input type="range" min={0} max={100} step={5} value={Math.round(vol * 100)} onChange={(e) => setVol(Number(e.target.value) / 100)} onPointerUp={commit} onKeyUp={(e) => /^(Arrow|Home|End|Page)/.test(e.key) && commit?.()} className="px-range w-20 shrink-0 sm:w-28" aria-label={t('{name} Düzeyi', { name: label })} aria-valuetext={`%${Math.round(vol * 100)}`} />
-          <span className="w-8 shrink-0 text-right text-[13px] tabular-nums text-cream">{Math.round(vol * 100)}</span>
-        </>
+        <label className="set-sound-vol mt-1 flex items-center gap-3 text-[13px]">
+          <input type="range" min={0} max={100} step={5} value={Math.round(vol * 100)} onChange={(e) => setVol(Number(e.target.value) / 100)} onPointerUp={commit} onKeyUp={(e) => /^(Arrow|Home|End|Page)/.test(e.key) && commit?.()} className="px-range min-w-0 flex-1" aria-label={t('{name} Düzeyi', { name: label })} aria-valuetext={`%${Math.round(vol * 100)}`} />
+          <span className="w-8 shrink-0 text-right tabular-nums text-cream">{Math.round(vol * 100)}</span>
+        </label>
       )}
-      <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={flip} className="flex shrink-0 py-1">
-        <span className="px-switch" data-on={on} />
-      </button>
     </div>
   )
   const setSound = (
-    <SetSection title={t('Ses')} note={t('Efekt ve müzik ayrı ayrı')} tone="var(--color-teal)">
+    <SetSection title={t('Ses')} note={t('Efekt ve müzik ayrı ayrı')} tone="var(--color-teal)" grow={2}>
       {soundRow(t('Ses Efektleri'), t('Zıplama, toplama, vuruş'), save.sfx, () => toggle('sfx'), save.sfxVol ?? 1, (v) => patch({ sfxVol: v }), () => soundRef.current?.previewSfx())}
       {soundRow(t('Müzik'), t('Yolun sakin ezgisi'), save.music, () => toggle('music'), save.musicVol ?? 1, (v) => (patch({ musicVol: v }), soundRef.current?.previewMusic()))}
     </SetSection>
   )
   const setGame = (
-    <SetSection title={t('Oynanış')} note={t('Koşunun akışı')} tone="var(--color-gold)">
+    <SetSection title={t('Oynanış')} note={t('Koşunun akışı')} tone="var(--color-gold)" grow={5}>
       {gameSet}
     </SetSection>
   )
   const setScreenSec = (
-    <SetSection title={t('Ekran ve Dokunmatik')} note={t('Görünüm ve tuşlar')} tone="var(--color-accent)">
+    <SetSection title={t('Ekran ve Dokunmatik')} note={t('Görünüm ve tuşlar')} tone="var(--color-accent)" grow={4}>
       {controlSet}
       {fullRow}
     </SetSection>
   )
   const setAssist = (
-    <SetSection title={t('Kolaylıklar')} note={t('Fizik aynı kalır')} tone="var(--color-teal)">
+    <SetSection title={t('Kolaylıklar')} note={t('Fizik aynı kalır')} tone="var(--color-teal)" grow={8}>
       {assistChoices}
       <div className="set-cb">{cbChoice}</div>
       {assistToggles}
     </SetSection>
   )
   const setHelp = (
-    <SetSection title={t('Dil ve Yardım')} note={t('Rehber, uygulama')} tone="var(--color-accent-2)">
+    <SetSection title={t('Dil ve Yardım')} note={t('Rehber, uygulama')} tone="var(--color-accent-2)" grow={3}>
       <Choice label={t('Dil')} value={lang} options={[{ v: 'tr' as const, label: 'Türkçe' }, { v: 'en' as const, label: 'English' }]} onChange={(l) => (ui(), patch({ lang: l }))} />
       <SetRow label={t('Oyun İçi Rehber')} hint={save.tutorial ? t('Sıradaki oyunda adım adım gösterilecek.') : t('Zıplama, dash ve duvarı yeniden anlatır.')}>
-        <button className="pixel-btn min-h-[34px] px-3 py-1 text-[13px]" onClick={() => (ui(), patch({ tutorial: true }))} disabled={save.tutorial}>
+        <button className="set-btn" onClick={() => (ui(), patch({ tutorial: true }))} disabled={save.tutorial}>
           {save.tutorial ? t('Rehber Açık') : t('Yeniden Göster')}
         </button>
       </SetRow>
       {installer.canInstall && (
         <SetRow label={t('Uygulama Olarak Kur')} hint={t('Ana ekrandan tek dokunuşla açılır, çevrimdışı da çalışır.')}>
-          <button className="pixel-btn primary min-h-[34px] px-3 py-1 text-[13px]" onClick={() => void installer.install()}>
+          <button className="set-btn primary" onClick={() => void installer.install()}>
             {ic(t('⤓ Ana Ekrana Ekle'))}
           </button>
         </SetRow>
@@ -2916,7 +2918,7 @@ export default function Game() {
   )
   /** dokunmatik ve oyun kolu: tuş atanmaz, yalnız ne neye yarar (Kontroller sütununun dibinde) */
   const setPads = (
-    <SetSection title={t('Dokunmatik ve Oyun Kolu')} note={t('Bilgi')} tone="var(--color-gold)" className="set-pads">
+    <SetSection title={t('Dokunmatik ve Oyun Kolu')} note={t('Bilgi')} tone="var(--color-gold)" grow={2} className="set-pads">
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-1 py-2 text-[13px] leading-snug">
         <dt className="font-semibold text-gold">{t('Dokunmatik')}</dt>
         <dd className="text-cream/90">
@@ -2932,11 +2934,11 @@ export default function Game() {
   )
   const setKeys = (
     <>
-      <section className="min-w-0">
+      <section className="set-sec min-w-0" style={{ flexGrow: 5 }}>
         <SectionTitle title={t('Klavye')} note={t('Bir eyleme dokun, yeni tuşa bas')} tone="var(--color-accent-2)" />
         <KeyRemap keys={save.keys} onChange={(k) => patch({ keys: k })} panel />
       </section>
-      <section className="min-w-0">
+      <section className="set-sec min-w-0" style={{ flexGrow: 3 }}>
         <SectionTitle title={t('İki Kişilik')} note={t('Co-op ve Yan Yana Yarış')} tone="var(--color-accent-2)" />
         <DuoRemap keys={save.duoKeys} onChange={(k) => patch({ duoKeys: k })} panel />
       </section>
@@ -4118,13 +4120,13 @@ export default function Game() {
                 {setPads}
               </div>
               {/* geniş ekran: üç sütun; ara boyda sekmeye göre iki sütun */}
-              <div className="hidden gap-5 wide:grid wide:grid-cols-2 xl:wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.05fr)]">
+              <div className="set-fill hidden gap-5 wide:grid wide:grid-cols-2 xl:wide:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)_minmax(0,1.05fr)]">
                 {/* 1280 px+: 1. sütun Ses, Oynanış, Ekran; 2. sütun Kolaylıklar, Dil ve Yardım. Ara boyda Oyun sekmesi Ses + Oynanış |
                     Ekran + Dil, Kolaylıklar sekmesi tek başına */}
                 <div className={`flex min-w-0 flex-col gap-3 ${setTab === 'ayar' ? '' : 'hidden xl:flex'}`}>
                   {setSound}
                   {setGame}
-                  <div className="hidden xl:block">{setScreenSec}</div>
+                  <div className="set-wrap hidden xl:flex" style={{ flexGrow: 4 }}>{setScreenSec}</div>
                 </div>
                 <div className={`flex min-w-0 flex-col gap-3 ${setTab === 'ayar' ? 'xl:hidden' : 'hidden'}`}>
                   {setScreenSec}
@@ -4132,11 +4134,11 @@ export default function Game() {
                 </div>
                 <div className={`min-w-0 flex-col gap-3 ${setTab === 'kolay' ? 'col-span-2 flex xl:col-span-1' : 'hidden xl:flex'}`}>
                   {setAssist}
-                  <div className="hidden xl:block">{setHelp}</div>
+                  <div className="set-wrap hidden xl:flex" style={{ flexGrow: 3 }}>{setHelp}</div>
                 </div>
                 <div className={`min-w-0 flex-col gap-3 ${setTab === 'tus' ? 'col-span-2 grid grid-cols-2 content-start gap-x-5 xl:col-span-1 xl:flex' : 'hidden xl:flex'}`}>
                   {setKeys}
-                  <div className="set-pads-wrap col-span-2 xl:mt-auto">{setPads}</div>
+                  <div className="set-pads-wrap set-wrap col-span-2 flex" style={{ flexGrow: 2 }}>{setPads}</div>
                 </div>
               </div>
             </div>

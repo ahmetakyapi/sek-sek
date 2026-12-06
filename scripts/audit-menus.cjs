@@ -11,7 +11,7 @@ const { chromium } = require('playwright')
 
 const PORT = process.env.PORT || 3000
 const shotDir = process.argv.includes('--goster') ? process.argv[process.argv.indexOf('--goster') + 1] : null
-const SIZES = { masaustu: [1280, 720], genis: [1512, 860], orta: [1024, 640], dikey: [390, 664], yatay: [750, 342] }
+const SIZES = { masaustu: [1280, 720], genis: [1512, 860], yuksek: [1440, 1040], orta: [1024, 640], dikey: [390, 664], yatay: [750, 342] }
 /** Okuma sayfası olarak tasarlanan ekranlar (bilerek kayar) */
 const TOLERANCE = 2
 

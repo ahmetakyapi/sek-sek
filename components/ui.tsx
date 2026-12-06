@@ -107,9 +107,9 @@ export function haptic(ms0: number | number[]) {
  * Ayarlar bölümü: başlık ve altında tek panel; içindeki satırlar (Toggle, Choice, SetRow) ince çizgiyle ayrılır.
  * Ayarlar ekranının her bölümü bu kalıpla durur: dağınık kutular yok, aynı satır yüksekliği, sağda denetim.
  */
-export function SetSection({ title, note, tone, className = '', children }: { title: string; note?: string; tone?: string; className?: string; children: React.ReactNode }) {
+export function SetSection({ title, note, tone, grow, className = '', children }: { title: string; note?: string; tone?: string; /** geniş ekranda sütunun boş kalan yerinden alacağı pay (aşağı yukarı satır sayısı) */ grow?: number; className?: string; children: React.ReactNode }) {
   return (
-    <section className={`min-w-0 ${className}`}>
+    <section className={`set-sec min-w-0 ${className}`} style={grow ? { flexGrow: grow } : undefined}>
       <SectionTitle title={title} note={note} tone={tone} />
       <div className="set-panel mt-1.5">{children}</div>
     </section>

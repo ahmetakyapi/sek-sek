@@ -2952,4 +2952,9 @@ export const UI_EN: Record<string, string> = {
   "Dokunmatik ve Oyun Kolu": "Touch and Gamepad",
   "Bilgi": "Info",
   "Co-op ve Yan Yana Yarış": "Co-op and Side-by-Side Race",
+  "Defterin İçinden": "Inside the Notebook",
+  "DEFTERİN İÇİNDEN": "INSIDE THE NOTEBOOK",
+  "{a} ve {b}: biri haritacı, biri telefoncu.": "{a} and {b}: one a mapmaker, one a phone repairer.",
+  "{n} şehir, Kolay’dan Zor’a; her şehirde bir boss.": "{n} cities from Easy to Hard; a boss in every city.",
+  "Bayraktan ışınlanma kapısına, yolda ne varsa.": "From flags to portals, everything on the road.",
 }

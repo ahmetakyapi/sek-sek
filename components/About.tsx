@@ -129,7 +129,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
   return (
     <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col overflow-hidden p-0 lg:max-w-[min(1120px,100%)]" role="dialog" aria-label={t('Oyun Hakkında')}>
       {/* kapak: kısa şerit, başlık ve Geri */}
-      <header className="relative h-[136px] shrink-0 overflow-hidden sm:h-[156px] short:h-[78px]">
+      <header className="relative h-[136px] shrink-0 overflow-hidden sm:h-[156px] sm:[@media(max-height:760px)]:h-[118px] short:h-[78px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/sehirler/nevsehir.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_65%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#171538]/10 via-[#171538]/45 to-[#171538]" />
@@ -155,8 +155,8 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
 
       <div key={tab} className="overlay-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-4 sm:px-7 short:pt-3" role="tabpanel">
         {tab === 'hikaye' && (
-          <section className="grid gap-5 md:grid-cols-[1fr_1.25fr] md:items-start">
-            <div className="grid gap-4">
+          <section className="grid gap-5 md:grid-cols-[1fr_1.25fr]">
+            <div className="flex min-w-0 flex-col gap-4">
               <div className="notebook rotate-[-1deg] p-4 sm:p-5">
                 <p className="flex items-baseline justify-between gap-3 font-display text-2xl">
                   {t('Memleket')}
@@ -166,9 +166,37 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
                 <p className="mt-3 text-[14px] leading-relaxed">{t('Gezgin’in yarım kalmış defteri, iki yolcu ve {n} şehir. Her sayfa bir şehrin sesi, tadı ve insanı.', { n: LEVELS.length })}</p>
                 <p className="mt-3 text-[13px] italic">{t('“Yolun sonu, başladığım yer.”')}</p>
               </div>
-              <dl className="grid grid-cols-4 gap-[2px] border-2 border-line bg-line/70">{stats}</dl>
+              {/* defterin içinden: öbür sekmelere kısa yollar (ilk sayfa boş kalmasın, nereden başlanacağı görünsün) */}
+              <nav className="about-card flex flex-1 flex-col !p-0" aria-label={t('Defterin İçinden')}>
+                <p className="px-4 pb-1 pt-3 text-[12px] font-bold tracking-[0.18em] text-accent">{t('DEFTERİN İÇİNDEN')}</p>
+                {(
+                  [
+                    ['yolcular', t('Yolcular'), t('{a} ve {b}: biri haritacı, biri telefoncu.', { a: CHARACTERS.uktun.short, b: CHARACTERS.memo.short })],
+                    ['rota', t('Rota'), t('{n} şehir, Kolay’dan Zor’a; her şehirde bir boss.', { n: LEVELS.length })],
+                    ['sozluk', t('Sözlük'), t('Bayraktan ışınlanma kapısına, yolda ne varsa.')],
+                  ] as const
+                ).map(([k, title, text]) => (
+                  <button key={k} type="button" onClick={() => setTab(k)} className="group flex flex-1 items-center gap-3 border-t border-line/70 px-4 py-2 text-left transition-colors hover:bg-panel-2/60">
+                    {k === 'yolcular' ? (
+                      <span className="flex shrink-0 -space-x-3">
+                        <Portrait id="uktun" className="h-10 w-10 border-2 border-line bg-ink" />
+                        <Portrait id="memo" className="h-10 w-10 border-2 border-line bg-ink" />
+                      </span>
+                    ) : (
+                      <PixelIcon id={k === 'rota' ? 'flag' : 'portal'} />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-[17px] leading-tight text-cream">{title}</span>
+                      <span className="block text-[13px] leading-snug text-muted">{text}</span>
+                    </span>
+                    <span className="shrink-0 text-accent-2 transition-transform group-hover:translate-x-0.5" aria-hidden>
+                      ›
+                    </span>
+                  </button>
+                ))}
+              </nav>
             </div>
-            <div className="about-card">
+            <div className="about-card flex flex-col">
               <Head eyebrow={t('HİKÂYE')} title={t('Yarım Kalmış Defter')} />
               {story.map((p) => (
                 <div key={p.title} className="mt-3">
@@ -176,6 +204,8 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
                   <p className="mt-1 text-[14px] leading-relaxed text-muted">{p.text.replaceAll('{name}', heroName)}</p>
                 </div>
               ))}
+              <div className="min-h-4 flex-1" />
+              <dl className="grid grid-cols-4 gap-[2px] border-2 border-line bg-line/70">{stats}</dl>
             </div>
           </section>
         )}
