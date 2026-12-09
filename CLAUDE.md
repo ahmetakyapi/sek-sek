@@ -42,7 +42,7 @@ game/          DOM'suz oyun çekirdeği (testlenebilir)
 components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu…)
 lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), sürekli içerik (gorevler: günlük/haftalık görev, sandık, Sezon Yolu, vitrin, Haftanın Şehri), modlar (kupa: Bölge Kupası, kumsaati, chain, tower), bossMemory (boss hafızası: oyuncunun boss'a karşı geçmişi), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
 app/           / oyun · /duzenle · /hakkinda · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/*
-scripts/       new-city (yeni şehir iskeleti) · city-check · check-text · verify-* ve audit-* doğrulama botları · preview.cjs · art/ görsel üreteçleri
+scripts/       new-city (yeni şehir iskeleti) · city-check · check-text · sehir-bul (mekaniğe dokunan şehirler) · verify-* ve audit-* doğrulama botları · preview.cjs · art/ görsel üreteçleri
 tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story, extras, courses, antiCheat…
 ```
 
@@ -63,7 +63,7 @@ Bu oyun ajanla geliştiriliyor; her iş için hazır bir yol var. Yeni bir araç
 | Karakter, boss, kaplama çizimi | `artist` ajanı · `.claude/rules/cizim.md` |
 | Boss davranışı | `.claude/rules/boss.md` |
 | Metin, menü, Title Case | `.claude/rules/metin.md` · `.claude/rules/arayuz.md` |
-| "Bozuldu mu?" | `/dogrula [şehir]` ya da `verifier` ajanı → `bash scripts/verify-all.sh` |
+| "Bozuldu mu?" | `/dogrula [şehir]` ya da `verifier` ajanı → `bash scripts/verify-all.sh` · tek mekaniğin fiziği değiştiyse yalnız ona dokunan şehirler: `bash scripts/verify-all.sh $(npx tsx scripts/sehir-bul.ts W A Z)` |
 | "Nasıl duruyor?" | `/onizle <şehir> [yer]` → `scripts/preview.cjs` (oyun içi) · `scripts/art/sheet.cjs` (çizim föyü) |
 | Görselden/videodan yeni şehir, mod, kılık | `reference-to-game` skill (`.claude/skills/reference-to-game`, MIT; nereden geldiği ve oyunda nasıl kullanıldığı `KAYNAK.md`) |
 

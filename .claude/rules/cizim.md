@@ -183,4 +183,8 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
 - Konuşma ve tabela sözü ekranın altına kutu olarak değil, konuşanın başının üstüne baloncuk olarak çizilir (karakteri kapatmaz).
   Tabela balonu ahşap tabela görünümünde, "Tabela" başlıklı; uzun söz cümle cümle numaralı adımlara bölünür, yapılacak eylem
   (iki noktadan sonrası, ünlemle biten cümle) kalın ve altın renkli (`render.ts` `drawDialog`, 25 Kasım 2026). Şehir insanının adı renkli etikette.
+  Tabela balonu gecikmeli ve yumuşak açılır (9 Aralık 2026, kullanıcı: arenanın solundaki boss tabelası her geçişte ve her doğuşta
+  ekranı kaplıyor, göz yoruyordu): koşarak geçene açılmaz, yavaşlayana 0,5 sn sonra, okunmuş tabela yalnız yanında durup ~1,3 sn
+  bekleyene; boss uyanıkken tabela susar; belirme 0,3 sn yumuşak. Uçuş halkasının bitiş uyarısı sert yanıp sönmez, nabız gibi
+  soluklaşır; kanat pozuna giriş ve çıkış `HeroAnim.soar` ile ~0,1 sn'de akar (tek karede değişmez).
   Oynanış sırasında çıkan yazılar (bayrak sözü, ölüm lafı) üstte HUD'ın altında, küçük ve soluk durur; oynanış alanına girmez.

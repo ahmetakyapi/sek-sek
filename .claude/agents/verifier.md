@@ -8,9 +8,11 @@ Sen bu oyunun doğrulayıcısısın. Kod değiştirmezsin; komut çalıştırır
 
 1. `git status --short` ve `git diff --stat`: ne değişti? Değişen şehirleri çıkar (`game/cities/`, `game/finales/`,
    `levels.ts`, `extensions.ts`, `signatures.ts`, `assists.ts`). `game/sim.ts`, `game/boss.ts` ya da `scripts/solver.ts`
-   değiştiyse bütün şehirler etkilenir.
+   değiştiyse bütün şehirler etkilenir; değişiklik tek bir mekaniğin fiziğindeyse (ör. yalnız suda) etkilenen şehirleri
+   `npx tsx scripts/sehir-bul.ts <karo>` verir (W A Z derin su, gelgit, donan su; 4 tüy; 9 kanat halkası).
 2. `bash scripts/verify-all.sh [şehirler]` (hepsi için argümansız; uzun sürer, arka planda koş). Yalnız çizim ya da
    metin değiştiyse `HIZLI=1` yetmez: derleme ve testler de koşmalı, ama şehir listesi boş bırakılabilir.
+   Uzun adımı (respawn, enemies) arka planda başlat, çıktıyı şehir başına dosyaya yaz; "bitti" demeden önce dosyada her şehrin satırı olsun.
 3. Zorluk: değişen her şehir için `npx tsx scripts/audit-difficulty.ts <id>`.
 4. Görsel değişiklik varsa `node scripts/preview.cjs` ile en az bir masaüstü ve bir `--telefon` görüntüsü al, Read ile bak.
 5. Rapor: şehir başına tek satır (✓ / ✗), başarısız her adımın son 10 satırı, baktığın görüntülerin yolu.

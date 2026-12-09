@@ -156,10 +156,10 @@ export const THERMAL = { rise: 170, accel: 1500 }
 export const PORTAL_PAIRS = '123'
 
 /**
- * Uçuş tüyü (`4`): alınınca `time` saniye uçuş. Zıplama basılıyken yerçekimi yerine `accel` ile yukarı itilir, en çok
+ * Uçuş tüyü (`4`): alınınca `time` saniye uçuş. Alınınca hemen havalanır (dikey hız en az `rise` yukarı). Zıplama basılıyken yerçekimi yerine `accel` ile yukarı itilir, en çok
  * `rise` px/sn yükselir (yerden zıplayan önce normal zıplamasını yaşar, sonra `rise`a iner); bırakınca süzülür (düşüş en çok
  * `glide` px/sn). Dash ve duvar sekmesi uçuşta da çalışır; suda ve termalde uçuş itmez. Bitmeden `warn` saniye önce
- * oyuncunun çevresinde halka yanıp söner (render) ve bir kez `flyWarn` sesi çalar. Tüy `recharge` saniyede yeniden dolar.
+ * oyuncunun çevresinde halka nabız gibi soluklaşır (render) ve bir kez `flyWarn` sesi çalar. Tüy `recharge` saniyede yeniden dolar.
  * Ölçü: tam uçuşta en çok ~300 px (~18 karo) yükselinir, bırakınca 2,5 sn süzülüşte ~250 px yatay yol alınır.
  */
 export const FLIGHT = { time: 2.5, rise: 120, accel: 900, glide: 70, warn: 0.6, recharge: 5 }
@@ -329,6 +329,11 @@ export const PHYS = {
   swimLeap: 300,
   swimRun: 76,
   strokeCool: 0.18,
+  /** suda aşağı basılıyken dalış: yerçekimi çarpanı ve en büyük dalış hızı (çözücü aşağı basmaz; yalnız kolaylık) */
+  swimDiveG: 3,
+  swimDive: 150,
+  /** suda yan yüze çarpınca geçidin ağzına kayma payı (px): su altı geçidine girerken baş ya da ayak taşa takılmasın */
+  swimAssist: 8,
 } as const
 
 export interface Box {
@@ -1671,7 +1676,7 @@ export class World {
     p.wallLock = Math.max(0, p.wallLock - dt)
     p.dropTimer = Math.max(0, p.dropTimer - dt)
     p.landTimer = Math.max(0, p.landTimer - dt)
-    // uçuş tüyü: süre her durumda akar; bitmesine `warn` kala bir kez uyarı sesi (halka render'da yanıp söner)
+    // uçuş tüyü: süre her durumda akar; bitmesine `warn` kala bir kez uyarı sesi (halka render'da nabız gibi soluklaşır)
     if (p.fly > 0) {
       const before = p.fly
       p.fly = Math.max(0, p.fly - dt)
@@ -1781,7 +1786,9 @@ export class World {
       else if (p.vx > target) p.vx = Math.max(target, p.vx - accel * dt)
 
       // yerçekimi (suda yavaş batar; dash suda da yenilenir)
-      let g = p.swim ? PHYS.swimGravity : PHYS.gravity
+      // aşağı basan dalar (9 Aralık 2026, kullanıcı: su altı geçitlerine girmek zordu; yalnız batarak iniliyordu)
+      const dive = p.swim && iy > 0
+      let g = p.swim ? PHYS.swimGravity * (dive ? PHYS.swimDiveG : 1) : PHYS.gravity
       if (p.vy < 0 && !input.jump && !p.swim) g *= PHYS.lowJumpMul
       const moon = this.level.lowGravity && !p.swim
       if (moon) g *= MOON.gravity
@@ -1802,7 +1809,7 @@ export class World {
       else if (flying && input.jump && p.vy >= -FLIGHT.rise) p.vy = Math.max(-FLIGHT.rise, p.vy - FLIGHT.accel * dt)
       else if (flying && !input.jump && p.vy > FLIGHT.glide) p.vy = Math.max(FLIGHT.glide, p.vy - FLIGHT.accel * dt)
       else if (flying && !input.jump) p.vy = Math.min(FLIGHT.glide, p.vy + g * dt)
-      else p.vy = Math.min(p.swim ? PHYS.swimSink : PHYS.fallMax * (moon ? MOON.fall : 1) * (p.falls ? FALLS.fallMax : 1), p.vy + g * dt)
+      else p.vy = Math.min(p.swim ? (dive ? PHYS.swimDive : PHYS.swimSink) : PHYS.fallMax * (moon ? MOON.fall : 1) * (p.falls ? FALLS.fallMax : 1), p.vy + g * dt)
       if (p.swim) {
         p.canDash = true
         p.wing = false
@@ -2070,6 +2077,17 @@ export class World {
           p.y -= k
           if (p.vy > 0) p.vy = 0
           break
+        }
+    }
+    // suda geçit ağzı: baş ya da ayak taşın köşesine takıldıysa birkaç piksel kayıp geçide gir (yakın olan önce)
+    if (p.swim && this.boxHitsSolid(nx, p.y, p.w, p.h)) {
+      search: for (let k = 1; k <= PHYS.swimAssist; k++)
+        for (const dir of [-1, 1]) {
+          const y = p.y + dir * k
+          if (!this.boxHitsSolid(nx, y, p.w, p.h) && !this.boxHitsSolid(p.x, y, p.w, p.h)) {
+            p.y = y
+            break search
+          }
         }
     }
     if (this.boxHitsSolid(nx, p.y, p.w, p.h)) {
@@ -2535,6 +2553,14 @@ export class World {
         f.active = false
         f.timer = FLIGHT.recharge
         b.fly = FLIGHT.time
+        // alınca hemen havalanır (9 Aralık 2026, kullanıcı: tüy alınınca uçuş zıplamaya basılana dek başlamıyor, karakter
+        // yürümeye devam ediyordu): yerde ya da düşerken bir kanat çırpışıyla yükselişe geçer; zıplamanın yükselişi daha hızlıysa korunur
+        if (!b.swim && !b.hang && b.vy > -FLIGHT.rise) {
+          b.vy = -FLIGHT.rise
+          b.grounded = false
+          b.onPlatform = null
+          b.coyote = 0
+        }
         this.events.push({ type: 'feather', x: f.x + f.w / 2, y: f.y + f.h / 2 })
       }
       const box = this.chestBox

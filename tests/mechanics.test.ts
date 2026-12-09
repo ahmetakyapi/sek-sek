@@ -110,6 +110,33 @@ describe('derin su', () => {
     expect(w.deaths).toBe(0)
   })
 
+  it('aşağı basan dalar (batmaktan hızlı); yan yüze takılan geçidin ağzına kayar', () => {
+    const deep = ['            ', ' P          ', ...Array.from({ length: 8 }, () => '###WWWWW####'), '############']
+    const sink = mk(deep)
+    const dive = mk(deep)
+    for (const w of [sink, dive]) {
+      step(w, 0.3)
+      step(w, 0.6, { right: true })
+      step(w, 0.3)
+      expect(w.player.swim).toBe(true)
+    }
+    step(sink, 0.4)
+    step(dive, 0.4, { down: true })
+    expect(dive.player.vy).toBeGreaterThan(PHYS.swimSink)
+    expect(dive.player.vy).toBeLessThanOrEqual(PHYS.swimDive)
+    expect(dive.player.y).toBeGreaterThan(sink.player.y + 10)
+    // su altı geçidi: havuzun sağ duvarında iki karo yüksek ağız; oyuncunun başı ağzın tavanından birkaç piksel yukarıda
+    const tunnel = ['            ', ' P          ', '###WWWW#####', '###WWWW#####', '###WWWWWWWW#', '###WWWWWWWW#', '############']
+    const g = mk(tunnel)
+    g.player.x = 5 * T
+    g.player.y = 4 * T - PHYS.swimAssist + 1
+    g.player.vx = 0
+    g.player.vy = 0
+    g.step(1 / 120, emptyInput())
+    expect(g.player.swim).toBe(true)
+    step(g, 0.6, { right: true })
+    expect(g.player.x).toBeGreaterThan(7 * T)
+  })
   it('öldüren su (~) öldürmeye devam eder', () => {
     const w = mk(['            ', ' P          ', '###~~~~~####', '############'])
     step(w, 0.3)
@@ -1137,6 +1164,24 @@ describe('uçuş tüyü (4)', () => {
     expect(w.player.fly).toBe(0)
     step(w, FLIGHT.recharge)
     expect(w.feathers[0].active).toBe(true)
+  })
+  it('alınınca hemen havalanır: zıplamaya basmadan yerden kalkar, bırakılınca süzülerek iner', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    expect(w.player.grounded).toBe(true)
+    let at = -1
+    for (let i = 0; i < 60 && at < 0; i++) {
+      w.step(1 / 120, { ...emptyInput(), right: true })
+      if (w.player.fly > 0) at = i
+    }
+    expect(at).toBeGreaterThanOrEqual(0)
+    expect(w.player.vy).toBeCloseTo(-FLIGHT.rise, 0)
+    const y0 = w.player.y
+    step(w, 0.1)
+    expect(w.player.grounded).toBe(false)
+    expect(w.player.y).toBeLessThan(y0)
+    step(w, 1)
+    expect(w.player.vy).toBeLessThanOrEqual(FLIGHT.glide + 0.01)
   })
   it('uçuşta dash çalışır; anlık görüntü uçuşu ve tüyü taşır', () => {
     const w = mk(map)

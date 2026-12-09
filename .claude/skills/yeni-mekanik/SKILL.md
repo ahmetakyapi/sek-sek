@@ -57,6 +57,12 @@ dal açar mı, "aşağı" basmadığı için ne yapamaz) ve `bolumler.md`'ye yaz
 2. Mekaniğin kullanıldığı şehirde bütün zincir (`yeni-sehir` 3. adım). Mekaniği kullanmayan şehirlerin çözücü anahtarı değişmemeli
    (yeni anahtar parçası mekanik yokken boş dizgi).
 3. `npm test` (camera, perf, sim testleri bütün şehirleri dolaşır).
+   Var olan bir mekaniğin fiziğini değiştirdiysen (9 Aralık 2026: suda dalış ve geçit payı, tüyle hemen havalanma) etkilenen
+   şehirleri `npx tsx scripts/sehir-bul.ts <karo>` ile bul ve zinciri yalnız onlarda koş:
+   `bash scripts/verify-all.sh $(npx tsx scripts/sehir-bul.ts W A Z)`. Bulut kapsayıcısında (4 çekirdek) şehir başına
+   verify-levels ~30 sn, verify-respawn birkaç dakika sürer: 40+ şehirde respawn'ı arka planda başlat, beklerken belge işine geç.
+   Çözücünün basmadığı tuşa bağlı kolaylık (aşağı ile dalış) çözücü yolunu değiştirmez; hız ya da konum değiştiren kolaylık
+   (geçit ağzına kayma, alınca havalanma) değiştirir: o şehirlerde verify-levels + respawn şart.
 4. Görsel: `node scripts/preview.cjs <şehir> x,y out.png`, saate bağlıysa iki ayrı anda (`--bekle=`). Çizimde ağır iş eklediysen
    üretim derlemesinde `node scripts/verify-perf.cjs`.
 5. Renk körü güvenliği: tehlike rengi eklediysen `cbc()` ile sar (`game/colorBlind.ts`, `tests/colorBlind.test.ts`).

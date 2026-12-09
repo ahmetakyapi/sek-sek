@@ -18,6 +18,7 @@ import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player } from './sim'
 import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent } from './types'
+import { signGate } from './signGate'
 
 interface Particle {
   x: number
@@ -680,6 +681,8 @@ export class Renderer {
         this.burst(e.x, e.y, 14, '#cfe6f8', 70, 1)
         this.burst(e.x, e.y, 8, '#7cc4ee', 60, 1)
         this.pop(p.x + p.w / 2, p.y - 6, this.lang === 'en' ? 'Fly! Hold jump' : 'Uç! Zıplamayı basılı tut', '#9fd8ff')
+        // alınca hemen havalanır (sim): kollar bir kanat vuruşuyla açılır, ardından çırpışa akar
+        this.flapAt = this.t
         break
       case 'realm': {
         // evren kapısı: yeni evrenin renginde kıvılcım ve evrenin adı; dönemediyse (içinde taş var) kısa uyarı
@@ -1013,6 +1016,10 @@ export class Renderer {
    */
   dialog: { kind: 'npc' | 'sign'; name?: string; text: string } | null = null
   private dlgKey = ''
+  /** tabela balonu gecikmeli açılır: yanında geçen sakin süre ve bir kez okunmuş tabelalar (boss tabelası her doğuşta göz yormasın) */
+  private dlgWait = 0
+  private dlgLast = 0
+  private readSigns = new Set<string>()
   private dlgAt = 0
 
   /** son karenin süresi: kare başına olasılıklar buna göre ölçeklenir */
@@ -7803,19 +7810,20 @@ export class Renderer {
       }
       if (p.fly <= 0) continue
       const warn = p.fly < FLIGHT.warn
-      if (warn && Math.floor(p.fly * 10) % 2 === 0) continue
+      // bitmek üzere: sert yanıp sönme (10 Hz) göz yoruyordu; halka saniyede ~4 kez yumuşakça soluklaşıp parlar
+      const pulse = warn ? 0.55 + 0.45 * Math.cos(p.fly * Math.PI * 8) : 1
       const x = (p.x + p.w / 2 - cx) * this.scale
       const y = (p.y + p.h / 2 - 5 - cy) * this.scale
       const r = (13 + Math.sin(this.t * 6) * 0.8) * this.scale
       c.save()
-      c.globalAlpha = warn ? 0.85 : 0.4
+      c.globalAlpha = (warn ? 0.85 : 0.4) * pulse
       c.beginPath()
       c.ellipse(x, y, r * 0.8, r, 0, 0, Math.PI * 2)
       c.strokeStyle = warn ? '#ffd36a' : '#9fd8ff'
       c.lineWidth = Math.max(1, this.scale * 0.7)
       c.stroke()
       // dolan süre: halkanın üstünde kalan uçuşu gösteren yay
-      c.globalAlpha = 0.9
+      c.globalAlpha = 0.9 * pulse
       c.beginPath()
       c.ellipse(x, y, r * 0.8, r, 0, -Math.PI / 2, -Math.PI / 2 + (p.fly / FLIGHT.time) * Math.PI * 2)
       c.lineWidth = Math.max(1.5, this.scale)
@@ -8605,7 +8613,7 @@ export class Renderer {
       a = {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, px: p.x, rec: 0, recPose: POSES.dash, recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
-        wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, skid: 0,
+        wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
       }
       this.anims.set(p, a)
     }
@@ -8743,13 +8751,18 @@ export class Renderer {
         // sıcak havada süzülme: kollar kanat gibi açılır, yavaşça çırpar (1 Aralık 2026, kullanıcı: uçma animasyonu güzel olsun)
         // uçuş tüyüyle de: yükselirken kanat çırpışı hızlanır, süzülürken yavaşlar
         // Süzülüş kuralında da: güç harcanırken aynı kanat pozu (yükselirken hızlı, süzülürken yavaş çırpış)
-        if (p.lift || p.fly > 0 || p.gliding) {
+        // kanat pozuna giriş ve çıkış ~0,1 sn'de akar (9 Aralık 2026: tüy bitince ya da termalden çıkınca kollar tek karede iniyordu)
+        const soarT = p.lift || p.fly > 0 || p.gliding ? 1 : 0
+        a.soar += (soarT - a.soar) * (1 - Math.exp(-dt / 0.09))
+        if (a.soar < 0.01 && soarT === 0) a.soar = 0
+        if (a.soar > 0) {
+          const sw = a.soar
           // Kanat çırpışı: iki kol birlikte iner kalkar, ön kollar üst kolu geriden izler (kanat ucu gecikir); güç
           // harcanırken (tüy, Süzülüş) hızlı ve geniş, termalde yavaş ve dar. Aşağı vuruşta gövde hafifçe kalkar. Evre
           // kendi saatinde ilerler: hız değişince kol sıçramaz. İleri uçarken gövde yöne yatar, bacaklar geride akar.
-          lerpPoseInto(pose, pose, POSES.soar, 0.85)
+          lerpPoseInto(pose, pose, POSES.soar, 0.85 * sw)
           const powered = (p.fly > 0 || p.gliding) && p.vy < 0
-          const amp = powered ? 24 : 11
+          const amp = (powered ? 24 : 11) * sw
           a.wingPh = (a.wingPh + dt * (powered ? 7.5 : 3.4)) % (Math.PI * 2)
           const up = Math.sin(a.wingPh)
           const tip = Math.sin(a.wingPh - 0.9)
@@ -8758,8 +8771,8 @@ export class Renderer {
           pose.arms[1][0] += up * amp
           pose.arms[1][1] += tip * amp * 1.5
           pose.bob = (pose.bob ?? 0) + Math.cos(a.wingPh) * 1.4 * (amp / 24)
-          const glide = Math.min(1, Math.abs(p.vx) / PHYS.run)
-          flyT = glide
+          const glide = Math.min(1, Math.abs(p.vx) / PHYS.run) * sw
+          flyT = soarT ? glide : 0
           // gövde çırpışla dalgalanır: aşağı vuruşta göğüs kalkar, baş bir tık geriden izler
           const wave = Math.sin(a.wingPh - 1.2) * (amp / 24)
           pose.tilt = (pose.tilt ?? 0) + 0.1 * glide + 0.05 * wave
@@ -8770,7 +8783,7 @@ export class Renderer {
           pose.legs[0][1] += 10 * glide + kick * 0.6
           pose.legs[1][0] += -6 * glide - kick
           pose.legs[1][1] += 18 * glide - kick * 0.6
-          flowT = 1
+          flowT += (1 - flowT) * sw
         }
         // ileri giderken gövde gidiş yönüne yatar, geri giderken dikleşir
         const fwd = Math.max(-1, Math.min(1.5, (p.vx * p.facing) / PHYS.run))
@@ -8874,6 +8887,7 @@ export class Renderer {
       }
     }
     a.stopT += dt
+    if (mode !== 'air') a.soar = 0
     if (!p.grounded || dashing || hold) a.skid = 0
     // uçuş: ileri giderken bütün gövde yöne yatar (bacaklar geride akar); uçuştan çıkınca yumuşakça dikilir
     a.fly += (flyT - a.fly) * ease(mode === 'air' ? 0.16 : 0.05)
@@ -9143,7 +9157,13 @@ export class Renderer {
   /** Konuşma baloncuğu: kişinin (ya da tabelanın) üstünde, kuyruğu ona dönük; yazı daktilo gibi akar. */
   private drawDialog(w: World, cx: number, cy: number) {
     const d = this.dialog
-    if (!d) return
+    const since = Math.min(0.1, Math.max(0, this.t - this.dlgLast))
+    this.dlgLast = this.t
+    if (!d) {
+      this.dlgKey = ''
+      this.dlgWait = 0
+      return
+    }
     const sc = this.scale
     // çapa: konuşan kişinin başı ya da tabelanın tepesi; yanından ayrılınca baloncuk kalkar
     let ax: number
@@ -9160,13 +9180,34 @@ export class Renderer {
       if (!s) return
       ax = s.x + T / 2
       ay = s.y - 1
+      // tabela hemen açılmaz: koşarak geçene hiç, okunmuşu yalnız yanında bekleyene; boss uyanıkken susar (`signGate.ts`)
+      const key = `sign:${d.text}`
+      if (key !== this.dlgKey) {
+        this.dlgKey = key
+        this.dlgWait = 0
+        this.dlgAt = Infinity
+      }
+      const bs = w.boss?.state
+      const bossAwake = !!bs && bs !== 'sleep' && bs !== 'down'
+      if (this.dlgAt === Infinity || bossAwake) {
+        const p = w.player
+        const g = signGate(this.dlgWait, since, { seen: this.readSigns.has(d.text), grounded: p.grounded, vx: p.vx, bossAwake })
+        this.dlgWait = g.wait
+        if (!g.open) {
+          this.dlgAt = Infinity
+          return
+        }
+        this.dlgAt = this.t
+        this.readSigns.add(d.text)
+      }
     }
     // baloncuk karakterin başına da binmesin: ikisinin de üstünde açılır
+    const sign0 = d.kind === 'sign'
     const heroTop = w.player.y + w.player.h - HERO_SIZE - 3
     const lift = Math.max(0, ay - heroTop)
     ay = Math.min(ay, heroTop)
     const key = `${d.kind}:${d.text}`
-    if (key !== this.dlgKey) {
+    if (key !== this.dlgKey && !sign0) {
       this.dlgKey = key
       this.dlgAt = this.t
     }
@@ -9245,7 +9286,9 @@ export class Renderer {
     const pl = w.player
     const hero = { x0: (pl.x - 4 - cx) * sc, x1: (pl.x + pl.w + 4 - cx) * sc, y0: (pl.y + pl.h - HERO_SIZE - 4 - cy) * sc, y1: (pl.y + pl.h - cy) * sc }
     const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: this.canvas.height, top: 64 * u, edge: 12 * u, gap: 8 * u }, hero)
-    const k = Math.min(1, (this.t - this.dlgAt) / 0.16)
+    // yumuşak açılış: 0,3 sn'de belirir (eskisi 0,16 sn'de birden çıkıyordu)
+    const k0 = Math.min(1, (this.t - this.dlgAt) / 0.3)
+    const k = k0 * k0 * (3 - 2 * k0)
     // daktilo: saniyede ~130 harf; kutu yazılan satır kadar büyür (genişlik baştan tam: titremez, boş kâğıt kalmaz)
     const typed = Math.floor((this.t - this.dlgAt) * 130)
     let started = 0
@@ -9544,6 +9587,8 @@ interface HeroAnim {
   fly: number
   /** yüzerken gövdenin son yatışı: sudan çıkınca sıfıra söner (gövde tek karede dikleşmez) */
   swimRot: number
+  /** kanat pozunun ağırlığı (0..1): uçuşa girerken ve uçuş bitince poz tek karede değişmez */
+  soar: number
   /** duruşa geçişte kayma pozunun ağırlığı (0..1) */
   skid: number
   lift: number

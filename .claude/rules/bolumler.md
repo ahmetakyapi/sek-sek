@@ -140,7 +140,9 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   Son üç saniyede her saniye `breath` olayı (ses, titreşim, kabarcık, ilkinde "yüzeye çık" sözü); başın üstünde kabarcık
   simgeli çubuk (son 2,5 sn kırmızı, içinde kalan saniye, ekran kenarı mavi nabız: `render.ts` `drawBreath`); boğulunca
   düşüş sözü yerine nedeni yazar. Yüzme pozu kurbağalama döngüsü (`heroDraw.ts` `swimStroke`, föyde "kulaç"). Havasız su tüneli zayıf oyuncu için ~2,5 sn'yi geçmesin; suya dokunan haritada
-  verify-levels / respawn / items koş.
+  verify-levels / respawn / items koş. Suda aşağı basan dalar (`PHYS.swimDive` 150 px/sn, batma 70; çözücü aşağı basmaz, yalnız
+  kolaylık) ve yan yüze çarpan geçidin ağzına `swimAssist` (8 px) kadar kayar: 2 karoluk su altı geçidine girerken baş ya da
+  ayak taşa takılmaz (9 Aralık 2026, kullanıcı: su altı geçitlerine geçmek zordu).
 - `"` havuz teyzesi (Afyon'un termal oteli; `sim.ts` AUNT, `auntFacing`, `auntSees`): karesi derin sudur. Saate bağlı 2,8 sn'de bir
   döner, dönmeden 0,7 sn önce "Hı?" balonu (render `auntBubble`). Baktığı yönde 9 karo içinde, ±3 karo yükseklikte, arada katı
   karo yoksa ve oyuncunun başı su üstündeyse görür: "Aaaa!" (`shriek` olayı) diye bağırıp oyuncunun durduğu yere kavisli havlu fırlatır
@@ -167,10 +169,11 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   akar). Düşerek girilen kapının çifti güvenli bir yere düşürsün (düşüş hızı korunur). Kapı tek yönlü değildir: geri
   dönüşü de düşün (her iki kapıdan da çıkış yolu olsun ya da arkası kapan olmasın). Çözücü kapıdan çıktığı anda (havada da)
   dal açar ve `warpLock`u durum sayar.
-- `4` uçuş tüyü (`sim.ts` FLIGHT): nitro gibi alınır, 5 sn'de yeniden dolar. 2,5 sn uçuş: zıplama basılıyken yerçekimi yerine
+- `4` uçuş tüyü (`sim.ts` FLIGHT): nitro gibi alınır, 5 sn'de yeniden dolar; alınınca hemen havalanır (yükselişi zayıfsa dikey hız
+  `-FLIGHT.rise` olur, kollar bir kanat vuruşuyla açılır; 9 Aralık 2026, kullanıcı: alınca direkt uçmaya başlasın). 2,5 sn uçuş: zıplama basılıyken yerçekimi yerine
   yukarı itilir (en çok 120 px/sn; yerden zıplayan önce kendi zıplamasını yaşar), bırakınca süzülür (düşüş en çok 70 px/sn).
   Dash ve duvar sekmesi uçuşta da çalışır; suda ve termalde uçuş itmez. Bitmeden 0,6 sn önce oyuncunun çevresindeki halka
-  altın renge döner ve yanıp söner, bir kez `flyWarn` sesi. Tam uçuşta ~300 px (~18 karo) yükselinir; bırakarak süzülürken
+  altın renge döner ve nabız gibi soluklaşıp parlar, bir kez `flyWarn` sesi. Tam uçuşta ~300 px (~18 karo) yükselinir; bırakarak süzülürken
   koşu hızıyla 2,5 sn'de ~250 px (~15 karo) yatay yol alınır. Zorunlu yol olabilir (nitronun tersine): ama uçuşun bittiği
   yer zayıf oyuncu için de güvenli olsun: zorunlu uçuşta en çok **10 karo** genişlikte boşluk, en çok **10 karo** yükseklik
   (süre payı ~%40). Tüyü uçuşun hemen önüne koy (yolda dolduğu için geri dönmek gerekirse 5 sn beklenir). Hatıra, pul, nazar
