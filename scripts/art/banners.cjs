@@ -13,7 +13,9 @@ const root = path.join(__dirname, '..', '..')
 const args = process.argv.slice(2)
 const ids = args.filter((a) => !a.startsWith('--'))
 const port = (args.find((a) => a.startsWith('--port=')) || '--port=3100').split('=')[1]
-const save = { character: 'uktun', skippedName: true, seenStory: true, mapVersion: 99, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, touch: 'off' }
+// ayrı defterlerin şehirleri (kapaktan değil, defterden açılır): id → ad
+const BOOK = { atina: 'Atina', roma: 'Roma', paris: 'Paris', amsterdam: 'Amsterdam', prag: 'Prag', viyana: 'Viyana' }
+const save = { character: 'uktun', skippedName: true, seenStory: true, mapVersion: 99, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: { atina: { timeMs: 90000, deaths: 0, items: [false, false, false] } }, touch: 'off' }
 
 ;(async () => {
   const all = ids.length ? ids : fs.readdirSync(path.join(root, 'game', 'finales')).map((f) => f.replace('.ts', '')).filter((f) => f !== 'index' && f !== 'types')
@@ -24,7 +26,13 @@ const save = { character: 'uktun', skippedName: true, seenStory: true, mapVersio
       await pg.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       await pg.goto(`http://localhost:${port}/?debug&zengin&sehir=${id}`)
       await pg.waitForTimeout(2500)
-      await pg.getByRole('button', { name: /Devam|Başla|Yolculu/ }).first().click()
+      const book = BOOK[id]
+      if (book) {
+        // Avrupa Defteri şehri: kapakta kutucuk, defterde şehrin kartı
+        await pg.getByRole('button', { name: /Avrupa Defteri/ }).first().click()
+        await pg.waitForTimeout(400)
+        await pg.getByRole('button', { name: `${book} oyna` }).click()
+      } else await pg.getByRole('button', { name: /Devam|Başla|Yolculu/ }).first().click()
       await pg.waitForTimeout(600)
       await pg.getByRole('button', { name: /^(▶ )?Başla$/ }).click()
       // oyuncu biraz ilerlesin: kadraja şehrin ilk tezgâhı ve insanı girsin

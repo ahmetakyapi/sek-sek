@@ -491,4 +491,16 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Yaylada bir keklik öttü, uzaktan bir çoban cevap verdi.', 'A partridge called on the plateau; a shepherd answered from afar.'],
     ['Cudi’nin doruğu bulutların arasından göründü.', 'The peak of Cudi showed between the clouds.'],
   ],
+  atina: [
+    ['Plaka’nın daracık sokağında bir buzuki çalmaya başladı.', 'A bouzouki started playing in a narrow street of Plaka.'],
+    ['Agora’nın taşlarında bir kedi güneşleniyor.', 'A cat is sunbathing on the stones of the Agora.'],
+    ['Likavitos’tan bakınca bütün şehir beyaz bir deniz gibi.', 'From Lycabettus the whole city looks like a white sea.'],
+    ['Parthenon’un sütunları akşam güneşinde bal rengine döndü.', 'The columns of the Parthenon turned honey-coloured in the evening sun.'],
+  ],
+  roma: [
+    ['Tiber’in kıyısında bir vespa korna çaldı.', 'A Vespa honked on the bank of the Tiber.'],
+    ['Çeşmenin suyu güneşte gümüş gibi parladı.', 'The fountain water flashed like silver in the sun.'],
+    ['Forum’un yıkık sütunları arasında bir martı dolaşıyor.', 'A gull wanders among the broken columns of the Forum.'],
+    ['Kolezyum’un kemerlerinde akşam serinliği dolaştı.', 'The evening cool drifted through the arches of the Colosseum.'],
+  ],
 }

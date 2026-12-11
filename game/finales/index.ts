@@ -86,9 +86,11 @@ import { prelude as yalova } from './yalova'
 import { prelude as bartin } from './bartin'
 import { prelude as kirikkale } from './kirikkale'
 import { prelude as sirnak } from './sirnak'
+import { prelude as atina } from './atina'
+import { prelude as roma } from './roma'
 import type { Prelude } from './types'
 
-export const PRELUDES: Record<CityKey, Prelude> = { istanbul, kocaeli, canakkale, izmir, ankara, konya, nevsehir, adana, gaziantep, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, ardahan, bayburt, kayseri, hatay, eskisehir, edirne, bursa, antalya, sanliurfa, van, erzurum, amasya, mugla, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak }
+export const PRELUDES: Record<CityKey, Prelude> = { istanbul, kocaeli, canakkale, izmir, ankara, konya, nevsehir, adana, gaziantep, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, ardahan, bayburt, kayseri, hatay, eskisehir, edirne, bursa, antalya, sanliurfa, van, erzurum, amasya, mugla, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak, atina, roma }
 
 const H = 24
 const ICE: CityKey[] = ['sivas', 'ardahan', 'erzurum']

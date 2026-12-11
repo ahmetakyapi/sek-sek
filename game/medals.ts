@@ -53,6 +53,8 @@ export const SOLVER_TIME: Record<string, number> = {
   bartin: 66.1,
   kirikkale: 86.8,
   sirnak: 101.2,
+  atina: 85.8,
+  roma: 72.6,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -107,6 +109,8 @@ export const BOSS_TIME: Record<string, number> = {
   bartin: 14,
   kirikkale: 26,
   sirnak: 62,
+  atina: 25,
+  roma: 28,
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

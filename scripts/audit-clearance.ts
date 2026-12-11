@@ -4,7 +4,8 @@
  * 1 karoluk ayakta durma yerlerini (yan yana en az 2 karo: yürünen koridor) listeler.
  * Kullanım: npx tsx scripts/audit-clearance.ts [şehir ...]   (bulgu varsa çıkış kodu 1)
  */
-import { LEVELS } from '../game/levels'
+// Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 
 const want = process.argv.slice(2)

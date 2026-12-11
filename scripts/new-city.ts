@@ -13,6 +13,10 @@
  *              `origin/main`dekinden büyükse sürüm zaten artmıştır (ayni), değilse yeni.
  *   --kuru     hiçbir şey yazmaz; dokunacağı dosyaları ve yapacaklarını gösterir.
  *   --zorla    dokunacağı dosyalarda kaydedilmemiş değişiklik olsa da yazar (geri alma talimatı o zaman güvenli değildir).
+ *   --defter   yurt dışı defteri: `avrupa` (11 Aralık 2026). Şehir LEVELS yerine o defterin dizisine (EUROPE) girer; Türkiye'ye
+ *              özgü kayıtlar (Türkiye haritası, plaka testi, harita sürümü ve ORDERS, sürüm notu, il sayıları, README) yazılmaz.
+ *              Gerekenler: --ad, --plaka (ülkenin telefon kodu), --ulke "Fransa", --kod FR; isteğe bağlı --ad-en "Paris",
+ *              --ulke-en "France". Plan listesinde (EUROPE_PLAN) yoksa sona eklenir. Yol: `.claude/skills/yeni-dunya-sehri`.
  *
  * İdempotent: şehir zaten varsa (CityKey, LEVELS ya da game/cities/<id>.ts) hiçbir şeye dokunmadan hata verir. Bütün
  * düzenlemeler önce bellekte yapılır; bir çapa bulunamazsa hiçbir dosya yazılmaz ve hangi çapanın bulunamadığı söylenir.
@@ -24,11 +28,13 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, EUROPE, EUROPE_PLAN, LEVELS } from '../game/levels'
+import type { LevelDef } from '../game/types'
 import { MAP_VERSION, ORDERS } from '../lib/storage'
 import { ilOf } from './iller'
 
 const root = join(import.meta.dirname, '..')
+const BOOKS_LISTS = { avrupa: EUROPE }
 
 // ---------- argümanlar ----------
 const argv = process.argv.slice(2)
@@ -37,7 +43,7 @@ const opt = (name: string) => {
   const i = argv.indexOf(`--${name}`)
   return i >= 0 ? argv[i + 1] : undefined
 }
-const VALUED = ['--ad', '--plaka', '--zorluk', '--konum', '--sonra', '--surum']
+const VALUED = ['--ad', '--plaka', '--zorluk', '--konum', '--sonra', '--surum', '--defter', '--ulke', '--kod', '--ad-en', '--ulke-en']
 const id = argv.find((a, i) => !a.startsWith('--') && !(i > 0 && VALUED.includes(argv[i - 1])))
 const die = (msg: string): never => {
   console.error(`HATA: ${msg}`)
@@ -49,10 +55,17 @@ if (!id || flag('yardim') || flag('help')) {
 }
 if (!/^[a-z]+$/.test(id)) die(`kimlik yalnız ASCII küçük harf olmalı: "${id}" (ör. samsun, kahramanmaras)`)
 
-const il = ilOf(id)
+// yurt dışı defteri: şehrin dizisi ve plan tablosu (yeni defter eklenince buraya: game/levels.ts'te aynı kalıpta dizi + plan)
+const BOOKS = { avrupa: { list: 'EUROPE', plan: 'EUROPE_PLAN' } } as const
+const bookArg = opt('defter')
+if (bookArg && !(bookArg in BOOKS)) die(`--defter: ${Object.keys(BOOKS).join(' | ')} (yeni defter için önce game/levels.ts'e dizisini ekle)`)
+const book = bookArg as keyof typeof BOOKS | undefined
+const il = book ? undefined : ilOf(id)
 const name = opt('ad') ?? il?.ad ?? die(`"${id}" 81 il listesinde yok: --ad "Ad" ver`)
 const plate = Number(opt('plaka') ?? il?.plaka ?? die('--plaka ver'))
-if (!Number.isInteger(plate) || plate < 1 || plate > 81) die(`plaka 1-81 arası olmalı: ${plate}`)
+if (!Number.isInteger(plate) || plate < 1 || (!book && plate > 81)) die(book ? `plaka (ülke telefon kodu) pozitif tam sayı olmalı: ${plate}` : `plaka 1-81 arası olmalı: ${plate}`)
+const country = book ? (opt('ulke') ?? die('--ulke "Ülke" ver')) : undefined
+const code = book ? (opt('kod') ?? die('--kod XX ver (ülke kısaltması, plakada yazar)')).toUpperCase() : undefined
 const DIFFS = ['Kolay', 'Orta', 'Zor', 'Çok Zor'] as const
 type Diff = (typeof DIFFS)[number]
 const diffArg = opt('zorluk') ?? 'Orta'
@@ -60,19 +73,21 @@ const diff = (DIFFS.find((d) => d.toLocaleLowerCase('tr') === diffArg.toLocaleLo
 const konumArg = opt('konum')
 const coords: [number, number] = konumArg
   ? (konumArg.split(',').map(Number) as [number, number])
-  : (il?.konum ?? die('--konum boylam,enlem ver'))
+  : (il?.konum ?? (book ? [0, 0] : die('--konum boylam,enlem ver')))
 if (coords.length !== 2 || coords.some((n) => !Number.isFinite(n))) die(`--konum "boylam,enlem" olmalı: ${konumArg}`)
 const dry = flag('kuru')
 
 // ---------- durum ----------
-const prev = LEVELS[LEVELS.length - 1]
+// defterli şehirde sıra o defterin son şehri (yoksa Türkiye'nin sonu: yalnız çizim ödünç almak için)
+const bookList = book ? (BOOKS_LISTS[book] as LevelDef[]) : null
+const prev = bookList?.length ? bookList[bookList.length - 1] : LEVELS[LEVELS.length - 1]
 if (opt('sonra') && opt('sonra') !== prev.id) die(`son şehir "${prev.id}", --sonra "${opt('sonra')}" dedi: sıra değişmiş, önce bak (araya şehir ekleme desteklenmez)`)
 const read = (p: string) => readFileSync(join(root, p), 'utf8')
-if (LEVELS.some((l) => l.id === id)) die(`"${id}" zaten LEVELS'te: şehir var, betik hiçbir şeye dokunmadı`)
+if (ALL_LEVELS.some((l) => l.id === id)) die(`"${id}" zaten var (LEVELS ya da bir defter): betik hiçbir şeye dokunmadı`)
 if (new RegExp(`'${id}'`).test(read('game/types.ts'))) die(`"${id}" zaten CityKey'de (game/types.ts): yarım bir iskelet olabilir, önce git ile geri al`)
 for (const p of [`game/cities/${id}.ts`, `game/finales/${id}.ts`, `game/stories/${id}.ts`])
   if (existsSync(join(root, p))) die(`${p} zaten var: yarım bir iskelet olabilir, önce git ile geri al`)
-if (LEVELS.some((l) => l.name === name)) die(`"${name}" adlı şehir zaten var`)
+if (ALL_LEVELS.some((l) => l.name === name)) die(`"${name}" adlı şehir zaten var`)
 
 const n = LEVELS.length // eklemeden önceki şehir sayısı
 const tier = diff === 'Kolay' ? 1 : diff === 'Orta' ? 2 : 3
@@ -96,7 +111,8 @@ function mainVersion(): number | null {
 const surum = opt('surum')
 if (surum && surum !== 'yeni' && surum !== 'ayni') die('--surum yeni | ayni')
 const mv = mainVersion()
-const bump = surum ? surum === 'yeni' : mv === null || MAP_VERSION <= mv
+// defterli şehir Türkiye'nin sırasını ve harita sürümünü değiştirmez
+const bump = !book && (surum ? surum === 'yeni' : mv === null || MAP_VERSION <= mv)
 const ver = bump ? MAP_VERSION + 1 : MAP_VERSION
 
 // ---------- yardımcılar ----------
@@ -265,13 +281,13 @@ plan.edit('game/levels.ts', 'DECOR_CYCLE', intoTable('const DECOR_CYCLE: Record<
 const npcLines = npcs.map((p, i) => `      { name: ${q(p.name)}, look: '${p.look}', text: ${q(`${T}: ${i + 1}. kişi (${p.role}).`)} },`).join('\n')
 plan.edit(
   'game/levels.ts',
-  'LEVELS kaydı',
+  book ? `${BOOKS[book].list} kaydı` : 'LEVELS kaydı',
   intoTable(
-    'export const LEVELS: LevelDef[] = [',
+    book ? `export const ${BOOKS[book].list}: LevelDef[] = [` : 'export const LEVELS: LevelDef[] = [',
     `  {
     // ${T}: ${name} iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
     id: '${id}',
-    city: '${id}',
+    city: '${id}',${book ? `\n    book: '${book}',\n    country: ${q(country!)},` : ''}
     name: ${q(name)},
     nickname: ${q(`${T} takma ad`)},
     plate: ${plate},
@@ -298,6 +314,17 @@ ${[1, 2, 3, 4, 5].map((k) => `      ${q(`${T}: ${name} ${k}. tabela: parçanın 
     '\n]',
   ),
 )
+
+if (book && !EUROPE_PLAN.some((p) => p.id === id))
+  plan.edit(
+    'game/levels.ts',
+    `${BOOKS[book].plan} planı`,
+    intoTable(
+      `export const ${BOOKS[book].plan}: { id: string; name: string; nameEn: string; country: string; countryEn: string; code: string }[] = [`,
+      `  { id: '${id}', name: ${q(name)}, nameEn: ${q(opt('ad-en') ?? name)}, country: ${q(country!)}, countryEn: ${q(opt('ulke-en') ?? country!)}, code: '${code}' },\n`,
+      '\n]',
+    ),
+  )
 
 // 4. İngilizce
 plan.edit(
@@ -398,6 +425,8 @@ plan.edit('game/music.ts', 'SCALES', intoTable('export const SCALES: Record<City
 plan.edit('game/terrainDraw.ts', 'LOOK', intoTable('const LOOK: Record<CityKey, Look> = {', `  // ${T}: ${name} zemin malzemesi ve örtüsü\n  ${id}: { mat: 'rock', cap: 'grass' },\n`))
 plan.edit('game/render.ts', 'NEXT_CITY', (s) => {
   const i = once(s, 'const NEXT_CITY: Record<CityKey, string | null> = {')
+  // defterin ilk şehri: Türkiye'nin sonuna bağlanmaz, kendi satırı boş
+  if (book && !bookList?.length) return intoTable('const NEXT_CITY: Record<CityKey, string | null> = {', `  ${id}: null,\n`)(s)
   const line = `\n  ${prev.city}: null,\n`
   const j = s.indexOf(line, i)
   if (j < 0) throw new Error(`NEXT_CITY içinde "${prev.city}: null" yok`)
@@ -435,7 +464,7 @@ plan.edit('game/stories/index.ts', 'import + STORIES', (s) => {
 })
 
 // 7. kayıtlar: harita, düzenleyici, CI, testler
-plan.edit('components/TurkeyMap.tsx', 'COORDS', intoTable('const COORDS: Record<string, [number, number]> = {', `  ${id}: [${coords[0]}, ${coords[1]}],\n`))
+if (!book) plan.edit('components/TurkeyMap.tsx', 'COORDS', intoTable('const COORDS: Record<string, [number, number]> = {', `  ${id}: [${coords[0]}, ${coords[1]}],\n`))
 plan.edit('lib/customLevel.ts', 'CITY_CODES', (s) => {
   const i = once(s, 'export const CITY_CODES = [')
   const j = s.indexOf('\n] as const', i)
@@ -452,7 +481,7 @@ plan.edit('game/medals.ts', 'SOLVER_TIME + BOSS_TIME (taslak)', (s) => {
   s = intoTable('export const SOLVER_TIME: Record<string, number> = {', `  ${id}: 60, // ${T}: npx tsx scripts/solver-time.ts ${id}\n`)(s)
   return intoTable('export const BOSS_TIME: Record<string, number> = {', `  ${id}: 40, // ${T}: npx tsx scripts/bossbot.ts ${id} ("insan paylı")\n`)(s)
 })
-plan.edit('tests/sim.test.ts', 'plaka listesi', afterLine(`      ['${prev.name}', ${prev.plate}],`, `      [${q(name)}, ${plate}],\n`))
+if (!book) plan.edit('tests/sim.test.ts', 'plaka listesi', afterLine(`      ['${prev.name}', ${prev.plate}],`, `      [${q(name)}, ${plate}],\n`))
 
 // 8. kayıt sürümü
 if (bump) {
@@ -472,7 +501,7 @@ if (bump) {
     return intoTable('export const ORDERS: Record<number, string[]> = {', `  ${MAP_VERSION}: ${constName},\n`)(s)
   })
 }
-plan.edit('tests/cloud.test.ts', 'mapNews beklentileri', (s) => {
+if (!book) plan.edit('tests/cloud.test.ts', 'mapNews beklentileri', (s) => {
   const title = "it('sonradan eklenen şehirler yeni şehir olarak listelenir'"
   const a = once(s, title)
   const b = s.indexOf('\n  it(', a + 1)
@@ -518,16 +547,18 @@ if (bump) {
 }
 
 // 10. sayılar ve README
-const fromOld = `İstanbul’dan ${prev.name}${dative(prev.name)} ${n} şehir`
-const fromNew = `İstanbul’dan ${name}${dative(name)} ${n + 1} şehir`
-plan.edit('app/layout.tsx', 'şehir ve hatıra sayısı', (s) => replaceAll(`${3 * n} hatıra`, `${3 * (n + 1)} hatıra`)(replaceAll(fromOld, fromNew, 2)(s)))
-plan.edit('app/hakkinda/page.tsx', 'şehir ve hatıra sayısı', (s) => replaceAll(`${3 * n} hatıra`, `${3 * (n + 1)} hatıra`)(replaceAll(fromOld, fromNew)(s)))
-plan.edit('scripts/art/icons.cjs', 'paylaşım görseli sayısı', replaceAll(`${n} şehir · ${3 * n} hatıra`, `${n + 1} şehir · ${3 * (n + 1)} hatıra`))
-plan.edit(
-  'README.md',
-  'şehir tablosu',
-  afterLine(`| ${n} | ${prev.name} ·`, `| ${n + 1} | ${name} · ${T} alt başlık | ${String(plate).padStart(2, '0')} | ${diff} | ${T}: öne çıkanlar | ${T} hatıra |\n`),
-)
+if (!book) {
+  const fromOld = `İstanbul’dan ${prev.name}${dative(prev.name)} ${n} şehir`
+  const fromNew = `İstanbul’dan ${name}${dative(name)} ${n + 1} şehir`
+  plan.edit('app/layout.tsx', 'şehir ve hatıra sayısı', (s) => replaceAll(`${3 * n} hatıra`, `${3 * (n + 1)} hatıra`)(replaceAll(fromOld, fromNew, 2)(s)))
+  plan.edit('app/hakkinda/page.tsx', 'şehir ve hatıra sayısı', (s) => replaceAll(`${3 * n} hatıra`, `${3 * (n + 1)} hatıra`)(replaceAll(fromOld, fromNew)(s)))
+  plan.edit('scripts/art/icons.cjs', 'paylaşım görseli sayısı', replaceAll(`${n} şehir · ${3 * n} hatıra`, `${n + 1} şehir · ${3 * (n + 1)} hatıra`))
+  plan.edit(
+    'README.md',
+    'şehir tablosu',
+    afterLine(`| ${n} | ${prev.name} ·`, `| ${n + 1} | ${name} · ${T} alt başlık | ${String(plate).padStart(2, '0')} | ${diff} | ${T}: öne çıkanlar | ${T} hatıra |\n`),
+  )
+}
 
 // ---------- yaz ----------
 const touched = [...plan.files.keys()].filter((p) => plan.files.get(p)!.cur !== plan.files.get(p)!.orig)
@@ -542,7 +573,8 @@ try {
 }
 
 console.log(`${dry ? 'KURU ÇALIŞMA (hiçbir şey yazılmadı)' : 'YAZILDI'}: ${name} (${id}) · plaka ${plate} · ${diff} (boss kademe ${tier}) · konum [${coords.join(', ')}]`)
-console.log(`  sıra: ${prev.name} ardından ${n + 1}. şehir · harita sürümü ${bump ? `${MAP_VERSION} → ${ver} (yeni sürüm)` : `${MAP_VERSION} (aynı sürüme ek${mv === null ? '' : `; main'de ${mv}`})`}`)
+if (book) console.log(`  defter: ${book} · ${(bookList?.length ?? 0) + 1}. şehir (${prev.name} ardından) · ${country} (${code}); Türkiye sırası ve harita sürümü değişmez`)
+else console.log(`  sıra: ${prev.name} ardından ${n + 1}. şehir · harita sürümü ${bump ? `${MAP_VERSION} → ${ver} (yeni sürüm)` : `${MAP_VERSION} (aynı sürüme ek${mv === null ? '' : `; main'de ${mv}`})`}`)
 console.log('\nDeğişen dosyalar:')
 for (const p of touched) console.log(`  ~ ${p.padEnd(30)} ${plan.files.get(p)!.notes.join(', ')}`)
 console.log('Yeni dosyalar:')

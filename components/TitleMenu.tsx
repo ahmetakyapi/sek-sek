@@ -33,6 +33,7 @@ const ICONS = {
   trophy: 'M2 1h8v1h1v3h-1v1H9v1H7v2h2v1h1v1H2v-1h1V9h2V7H3V6H2V5H1V2h1zM4 2v3h1V2z',
   hero: 'M4 0h4v1h1v4H8v1H4V5H3V1h1zM3 7h6v1h1v4H2V8h1z',
   bag: 'M1 1h10v3h-1v1H9V4H8v1H7V4H6v1H5V4H4v1H3V4H2v1H1zM2 6h8v5H2zM5 8h2v3H5z',
+  star: 'M6 0l1.6 3.6 3.9.4-2.9 2.6.8 3.9L6 8.5 2.6 10.5l.8-3.9L.5 4l3.9-.4z',
   story: 'M2 1h8v2h-1v6h1v2H2V9h1V3H2zM4 4v1h4V4zM4 6v1h3V6z',
   gear: 'M4 0h4v2h1V1h2v2h-1v1h2v4h-2v1h1v2H9v-1H8v2H4v-2H3v1H1V9h1V8H0V4h2V3H1V1h2v1h1zM5 4v1H4v2h1v1h2V7h1V5H7V4z',
   music: 'M6 1h5v2H8v6H7v1H6v1H3v-1H2V8h1V7h3z',
@@ -80,6 +81,9 @@ export default function TitleMenu(props: {
   trio: number
   /** Mağaza'da harcanabilir parça */
   wallet: number
+  /** Avrupa Defteri: biten ve planlanan şehir sayısı */
+  europeDone: number
+  europeTotal: number
   /** Modlar'ın "Sana Önerilen" ilk modu (günlük dışında); yoksa boş */
   modeHint?: ModeId
   music: boolean
@@ -90,7 +94,7 @@ export default function TitleMenu(props: {
   onCity: (index: number) => void
   /** açılan en ileri şehrin sırası */
   unlocked: number
-  onScreen: (s: 'map' | 'notebook' | 'character' | 'shop' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about' | 'editor') => void
+  onScreen: (s: 'map' | 'europe' | 'notebook' | 'character' | 'shop' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about' | 'editor') => void
   onMusic: () => void
   langSwitch: React.ReactNode
 }) {
@@ -290,7 +294,8 @@ export default function TitleMenu(props: {
                 onClick={() => props.onScreen('modes')}
             />
               <Tile icon="trophy" hue="#f5b84a" label={t('Skorlar')} sub={t('Sıralaman ve rekorlar')} onClick={() => props.onScreen('scores')} />
-              <Tile icon="pencil" hue="#6fd6c6" label={t('Harita Yap')} sub={t('Kendi bölümünü çiz')} onClick={() => props.onScreen('editor')} />
+              {/* Avrupa Defteri (11 Aralık 2026, kullanıcı): ayrı defter; Harita Yap Modlar'da (Bölüm Düzenleyici kutucuğu) */}
+              <Tile icon="star" hue="#ffd84a" label={t('Avrupa Defteri')} sub={t('{n}/{m} şehir · Atina, Roma…', { n: props.europeDone, m: props.europeTotal })} badge={props.europeDone === 0 ? t('Yeni') : undefined} onClick={() => props.onScreen('europe')} />
             </div>
             <Group label={t('Senin')} />
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">

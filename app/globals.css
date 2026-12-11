@@ -685,6 +685,12 @@ button.mode-card:focus-visible {
 .plate span {
   padding: 0.15em 0.35em;
 }
+/* Avrupa Defteri: AB plakası gibi mavi şeritte "EU", içinde ülke kısaltması */
+.plate[data-code]::before {
+  content: attr(data-code);
+  background: #003399;
+  color: #ffcc00;
+}
 
 }
 

@@ -1,4 +1,4 @@
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS } from '@/game/levels'
 
 /**
  * Şehir başına harita sürümü: bölümün birleşmiş haritasının (ana yol + final + kolaylık yamaları) kısa özeti.
@@ -17,7 +17,7 @@ const cache = new Map<string, string>()
 export function cityVersion(id: string): string {
   let v = cache.get(id)
   if (v === undefined) {
-    const l = LEVELS.find((x) => x.id === id)
+    const l = ALL_LEVELS.find((x) => x.id === id)
     v = l ? digest(l.map.join('\n')) : ''
     cache.set(id, v)
   }

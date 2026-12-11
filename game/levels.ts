@@ -65,6 +65,8 @@ import { road as yalovaRoad } from './cities/yalova'
 import { road as bartinRoad } from './cities/bartin'
 import { road as kirikkaleRoad } from './cities/kirikkale'
 import { road as sirnakRoad } from './cities/sirnak'
+import { road as atinaRoad } from './cities/atina'
+import { road as romaRoad } from './cities/roma'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1229,6 +1231,8 @@ const DECOR_CYCLE: Record<string, string> = {
   bartin: 'tzl',
   kirikkale: 'lzt',
   sirnak: 'tzl',
+  atina: 'lzt',
+  roma: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -3945,6 +3949,115 @@ for (const l of LEVELS) {
   l.map = applyAssists(l.id, enrich(l.map, l.city))
   addFinale(l)
   l.medals = medalsFor(l.id, l.medals)
+}
+
+/**
+ * Avrupa Defteri (11 Aralık 2026, kullanıcı): Türkiye defterlerinden bağımsız ayrı bir defter. Sırayla açılır (ilki her zaman açık),
+ * Türkiye'nin şehir sayılarına, ilerlemesine, turlarına, Boss Rush'ına girmez. Plan: Atina, Roma, Paris, Amsterdam, Prag, Viyana
+ * (`EUROPE_PLAN`; henüz yapılmayanlar defterde "Yakında" görünür). `plate` ülkenin telefon kodu (rozet ülke kısaltmasıyla çizilir).
+ * Bir şehrin her kaydı (art, boss, çizim, ses, finale) Türkiye şehirleriyle aynı yoldan; yalnız listesi ayrı.
+ */
+export const EUROPE: LevelDef[] = [
+  {
+    id: 'atina',
+    city: 'atina',
+    book: 'avrupa',
+    country: 'Yunanistan',
+    name: 'Atina',
+    nickname: 'Athína',
+    plate: 30,
+    subtitle: 'Akropolis’in Gölgesi',
+    difficulty: 'Orta',
+    note: 'Defterin ilk yabancı sayfası beyaz badanalı bir damdan başlıyor. Atinalılar zeytin ağacına tanrıçalarının armağanı der: bir tane cebe, biri yola. Tepeye acele etme; Akropolis akşam güneşinde bekler.',
+    npcs: [
+      { name: 'Zeytinci Stavros Usta', look: 'usta', text: 'Atina’nın zeytini Athena’nın armağanıdır. Üç tanesini yola düşürdüm: biri tezgâhımın damında, biri Agora’nın en yüksek sütununda, biri Akropolis’in kayasında.' },
+      { name: 'Rehber Eleni', look: 'teyze', text: 'Sokrates bu Agora’da soru sorardı. Hephaistos Tapınağı hâlâ bütün; ama yoldaki taşlar çatlak, üstlerinde oyalanma.' },
+      { name: 'Heykeltıraş Nikos', look: 'genc', text: 'Teleferikle tepeye çıkan herkes manzaraya bakar. Ben inişte, kayanın dibindeki karanlık oyuğa bakarım; mermer gibi değerli bir şey saklar orası.' },
+      { name: 'Stadyum Bekçisi Yorgos', look: 'amca', text: '1896’da ilk modern Olimpiyat’ı bu mermer stadyum açtı. Şimdi yokuştan Akropolis’e çık; Beulé Kapısı meydana açılır.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Sütun yıkılmış, sen yıkılma.', 'Baykuş her şeyi gördü.', 'Zeytin dalı bile bu kadar sallanmaz.', 'Akropolis iki bin beş yüz yıldır bekliyor, bir dakika daha bekler.'],
+    item: 'Zeytin',
+    intro: 'Zeytin ağaçlarının ve beyaz damların şehri. Plaka’nın sokaklarından Antik Agora’nın yıkık sütunlarına, teleferikle Likavitos Tepesi’ne, mermer Panathinaiko Stadı’ndan Akropolis yokuşuna uzanan Avrupa’daki ilk yolculuk.',
+    facts: [
+      { title: 'Parthenon', text: 'Parthenon, MÖ 5. yüzyılda Akropolis’in üstüne tanrıça Athena için yapıldı. Sütunları uzaktan düz görünsün diye hafifçe şişkin ve içe eğik yontulmuştur.' },
+      { title: 'Panathinaiko Stadı', text: 'Bütünüyle mermerden yapılmış Panathinaiko Stadı, 1896’da ilk modern Olimpiyat Oyunları’na ev sahipliği yaptı.' },
+      { title: 'Zeytin', text: 'Efsaneye göre Athena şehre bir zeytin ağacı armağan etti ve şehir adını ondan aldı. Zeytin, binlerce yıldır Atina’nın sofrasında ve sembollerinde yer alır.' },
+    ],
+    secret: { title: 'Likavitos Tepesi', text: 'Likavitos, Atina’nın en yüksek tepesidir; zirvesinde küçük beyaz bir şapel vardır. Oraya yürüyerek ya da tepenin içinden geçen raylı teleferikle çıkılır.' },
+    hints: [
+      'Monastiraki: çukurun üstünden zıpla. Geniş çukurda zıplarken dash’e bas, havada uzarsın.',
+      'Agora: yıkık sütunlardan basamak basamak çık. Çatlak taş basınca dağılır: üstünde durma, koşarak geç.',
+      'Likavitos: halatın altından zıpla, asıl ve ←→ ile vadinin öbür yanına geç. Bitince bırak, düzlüğe inersin.',
+      'Panathinaiko: mermer taşın gelmesini bekle, üstüne bin. Pistin öbür ucunda in.',
+      'Akropolis yokuşu: kayaların üstündeki yarığı zıpla + dash ile aş. Kapı yukarıda.',
+    ],
+    map: roadMap(atinaRoad),
+  },
+  {
+    id: 'roma',
+    city: 'roma',
+    book: 'avrupa',
+    country: 'İtalya',
+    name: 'Roma',
+    nickname: 'Ebedi Şehir',
+    plate: 39,
+    subtitle: 'Yedi Tepenin Şehri',
+    difficulty: 'Zor',
+    note: 'Bu sayfanın kenarına bir bozuk para yapıştırılmış: Trevi’ye sırtını dönüp atan geri gelirmiş. Roma’da acele eden yorulur, gelato yiyen dinlenir. Kolezyum’un kapısında kükreme duyarsan durma, koş.',
+    npcs: [
+      { name: 'Gelatocu Marco Usta', look: 'usta', text: 'Gelatom Roma’nın en serinidir! Üç külahım kaçtı: biri Tiber’in rıhtımında, biri Trevi’nin taş sekisinde, biri Palatino’da dikenli yarığın öte yanında. Bulursan bir top benden.' },
+      { name: 'Rehber Giulia', look: 'genc', text: 'Trevi’ye sırtını dönüp bozuk para atan Roma’ya yine gelirmiş. Havuzun önündeki saray cephesi göğe dek çıkar; tek yol suyun altından. Nefesin yeter, acele etme.' },
+      { name: 'Arkeolog Chiara', look: 'teyze', text: 'Forum’da her taşın altında bir hikâye var. Satürn Tapınağı’nın kaidesine yayla çık; ama inince dönüp arka yüzüne bak: karanlık bir ağız eski bir pul saklıyor.' },
+      { name: 'Çeşme Bekçisi Paolo', look: 'amca', text: 'Kolezyum’un yanında bir zamanlar Meta Sudans çeşmesi akardı, ben hâlâ yerini beklerim. Kemerlerin ucundaki kapıdan geçen yeraltına, oradan arenaya varır.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Roma bir günde kurulmadı, sen de bir denemede geçme.', 'Gelato eridi, sen erime.', 'Gladyatörler de düşerdi.', 'Bütün yollar Roma’ya çıkar, bu yol bayrağa.'],
+    item: 'Gelato',
+    intro: 'Kubbelerin, çeşmelerin ve yedi tepenin şehri. Tiber’in kıyısından Trevi Çeşmesi’ne, Forum Romanum’un yıkıntılarından Palatino Tepesi’ne, oradan Kolezyum’un kemerlerine uzanan zorlu bir yolculuk.',
+    facts: [
+      { title: 'Kolezyum', text: 'Kolezyum MS 80 yılında açıldı ve on binlerce seyirci alıyordu. Arenanın altındaki yeraltı dehlizlerinde asansörler ve kapaklar vardı.' },
+      { title: 'Trevi Çeşmesi', text: 'Trevi Çeşmesi 1762’de tamamlandı. Geleneğe göre çeşmeye sırtını dönüp bozuk para atan Roma’ya yeniden gelir.' },
+      { title: 'Gelato', text: 'İtalyan dondurması gelato, çoğu dondurmadan daha az hava ve daha az yağla, daha yavaş çırpılarak yapılır; bu yüzden yoğun ve ipeksidir.' },
+    ],
+    secret: { title: 'Pantheon’un Kubbesi', text: 'Pantheon’un kubbesi yaklaşık iki bin yıldır ayaktadır ve hâlâ dünyanın en büyük donatısız beton kubbesidir. Tepesindeki yuvarlak açıklıktan içeri güneş ve yağmur girer.' },
+    hints: [
+      'Trastevere’den Tiber’e. Sal kıyıdan kıyıya gidip gelir: üstüne zıpla, karşıda in. Suya düşersen yüzüp kıyıya çık. Nehrin ortasında iki sal buluşur.',
+      'Trevi Çeşmesi: sarayın cephesi göğe dek yükselir. Havuza gir, cephenin altından dal, öbür yanda yüzeye çık. Aşağı basarsan daha hızlı dalarsın.',
+      'Forum Romanum: çatlak taş basınca dağılır, durmadan koş. Yay seni yıkık tapınağın kaidesine fırlatır.',
+      'Palatino Tepesi: iki duvar arasında duvardan duvara sekerek tırman. Tepedeki dikenli yarığı zıpla, havada dash at.',
+      'Kolezyum’un kemerleri: hepsi bir arada. Çatlak köprüyü koş, yayla galeriye çık, dikenli aralığı dash’le aş. Meydan kapısı kemerlerin ucunda.',
+    ],
+    map: roadMap(romaRoad),
+  },
+]
+
+for (const l of EUROPE) {
+  l.map = applyAssists(l.id, enrich(l.map, l.city))
+  addFinale(l)
+  l.medals = medalsFor(l.id, l.medals)
+}
+
+/** Avrupa Defteri'nin planı: sırayla; `id` olan EUROPE'ta oynanır, olmayan "Yakında" */
+export const EUROPE_PLAN: { id: string; name: string; nameEn: string; country: string; countryEn: string; code: string }[] = [
+  { id: 'atina', name: 'Atina', nameEn: 'Athens', country: 'Yunanistan', countryEn: 'Greece', code: 'GR' },
+  { id: 'roma', name: 'Roma', nameEn: 'Rome', country: 'İtalya', countryEn: 'Italy', code: 'IT' },
+  { id: 'paris', name: 'Paris', nameEn: 'Paris', country: 'Fransa', countryEn: 'France', code: 'FR' },
+  { id: 'amsterdam', name: 'Amsterdam', nameEn: 'Amsterdam', country: 'Hollanda', countryEn: 'Netherlands', code: 'NL' },
+  { id: 'prag', name: 'Prag', nameEn: 'Prague', country: 'Çekya', countryEn: 'Czechia', code: 'CZ' },
+  { id: 'viyana', name: 'Viyana', nameEn: 'Vienna', country: 'Avusturya', countryEn: 'Austria', code: 'AT' },
+]
+
+/** plakada yazacak: Türkiye'de il kodu, Avrupa Defteri'nde ülke kısaltması (şeritte "EU") */
+export const plateOf = (l: Pick<LevelDef, 'id' | 'plate' | 'book'>) => (l.book ? { text: EUROPE_PLAN.find((p) => p.id === l.id)?.code ?? '', strip: 'EU' as string | undefined } : { text: String(l.plate).padStart(2, '0'), strip: undefined })
+
+/** Bütün oynanır bölümler (Türkiye + Avrupa): oyun yükleme sırası. Türkiye'ye özgü sayım, ilerleme ve modlar LEVELS kullanır. */
+export const ALL_LEVELS: LevelDef[] = [...LEVELS, ...EUROPE]
+
+/** Avrupa Defteri'nde açık mı: ilki her zaman, sonrakiler bir öncekini bitirince */
+export const europeOpen = (id: string, best: Record<string, unknown>) => {
+  const i = EUROPE.findIndex((l) => l.id === id)
+  return i === 0 || (i > 0 && !!best[EUROPE[i - 1].id])
 }
 
 /** İlk defterin şehir sayısı: final sahnesi ve Ayna Yolu buna bağlı. İkinci defter (Rize'den Denizli'ye) bunun ardından gelir. */

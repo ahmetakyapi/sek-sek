@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS } from '../game/levels'
 import { STORIES, STORY_KEYS, fill, nodesOf, talkOf, type Bi } from '../game/stories'
 import { ASK_BIT, GIFT_BIT, MET_BIT, bondOf, cleanStory, hasAsked, mark, mergeStory, storyStats } from '../lib/storyRules'
 import { cleanIncoming, clearProgress, cloudPart, defaultSave, mergeSaves } from '../lib/storage'
@@ -11,13 +11,13 @@ const allBi = (name: string): Bi[] => {
 
 describe('Hikâye Gezisi: diyalog verisi', () => {
   it('her konuşma gerçek bir şehir insanına ait; adlar tekrar etmez', () => {
-    const all = LEVELS.flatMap((l) => l.npcs.map((n) => n.name))
+    const all = ALL_LEVELS.flatMap((l) => l.npcs.map((n) => n.name))
     expect(new Set(all).size).toBe(all.length)
     for (const k of STORY_KEYS) expect(all, `${k} haritada yok`).toContain(k)
   })
 
   it('her şehirde en az iki diyaloglu kişi vardır', () => {
-    for (const l of LEVELS) {
+    for (const l of ALL_LEVELS) {
       const n = l.npcs.filter((x) => talkOf(x.name)).length
       expect(n, l.id).toBeGreaterThanOrEqual(2)
     }

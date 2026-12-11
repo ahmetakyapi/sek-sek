@@ -1,7 +1,7 @@
 import { sql, type SQL } from 'drizzle-orm'
 import { NextResponse, type NextRequest } from 'next/server'
 import { ALL_CHALLENGES } from '@/game/challenges'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { minScoreMs } from '@/lib/antiCheat'
 import { POINTS, runPoints } from '@/lib/points'
 import { db } from '@/lib/db'
@@ -15,7 +15,8 @@ import { challengeScoreKey, currentKeys, dailyScoreKey, ruleScoreKey, rushScoreK
 
 export const dynamic = 'force-dynamic'
 
-const LEVEL_IDS = new Set(LEVELS.map((l) => l.id))
+// Avrupa Defteri'nin şehirleri de şehir tablosuna yazılır (puan toplamlarına girmez)
+const LEVEL_IDS = new Set(ALL_LEVELS.map((l) => l.id))
 /** şehir rekorlarının anahtarları (`istanbul@s`): toplu aktarım yalnız bunları yazar */
 const CITY_KEYS = new Set(currentKeys())
 /** mücadele haritaları: `mucadele-<id>` → tabloda `mucadele:<id>` */
@@ -54,7 +55,7 @@ const MAX_ITEMS = sql`coalesce(s.max_items, s.items)`
 const LIST_MAX = 100
 
 /** şehrin altın süresi (sn): puanın süre payı buna göre (lib/points.ts) */
-const goldOf = (city: string) => LEVELS.find((l) => l.id === city)?.medals[0] ?? 0
+const goldOf = (city: string) => ALL_LEVELS.find((l) => l.id === city)?.medals[0] ?? 0
 /** bugünkü şehir anahtarlarının altın süreleri (genel tablo için) */
 const GOLDS = sql.join(
   LEVELS.map((l) => sql`(${scoreKey(l.id)}::text, ${l.medals[0]}::numeric)`),

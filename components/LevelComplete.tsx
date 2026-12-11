@@ -9,7 +9,7 @@ import { Board } from '@/components/ScoreBoard'
 import { CountUp } from '@/components/CountUp'
 import { MedalBadge, SectionTitle, Overlay, displayName, ic, medalFor, type Medal } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS } from '@/game/levels'
 import type { CharacterId } from '@/game/characters'
 import type { GhostRun } from '@/game/ghost'
 import type { LevelDef } from '@/game/types'
@@ -56,6 +56,7 @@ export function LevelComplete({
   nextIdx,
   onRetry,
   onMap,
+  endLabel,
 }: {
   levelIdx: number
   result: RunResult
@@ -68,10 +69,12 @@ export function LevelComplete({
   nextIdx: number | null
   onRetry: () => void
   onMap: () => void
+  /** sıradaki şehir yoksa düğmenin yazısı (Avrupa Defteri'nde defterin sayfasına döner) */
+  endLabel?: string
 }) {
   const t = useT()
   const lng = useLang()
-  const level = localize(LEVELS[levelIdx], lng)
+  const level = localize(ALL_LEVELS[levelIdx], lng)
   const player = save.player
   const name = player?.name ?? heroName
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -336,7 +339,7 @@ export function LevelComplete({
         {/* ── sabit eylem çubuğu: her boyutta görünür */}
         <div className="z-10 -mx-6 mt-3 grid shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] gap-2.5 border-t-2 border-line bg-panel/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))] wide:mt-4 short:col-start-1 short:row-start-3 short:mx-0 short:mt-2 short:grid-cols-2 short:gap-2 short:self-end short:border-0 short:bg-transparent short:p-0">
           <button className="pixel-btn primary cta min-w-0 justify-center py-3 text-[17px] max-sm:px-3 max-sm:text-[15px] short:col-span-2 short:py-2 short:text-[15px]" onClick={onNext} autoFocus>
-            <span className="truncate">{ic(nextIdx !== null ? t('▶ Sıradaki: {city}', { city: displayName(LEVELS[nextIdx]) }) : t('▶ Defteri Kapat'))}</span>
+            <span className="truncate">{ic(nextIdx !== null ? t('▶ Sıradaki: {city}', { city: displayName(ALL_LEVELS[nextIdx]) }) : (endLabel ?? t('▶ Defteri Kapat')))}</span>
           </button>
           {/* telefonda yalnız simge (ad erişilebilirlik etiketinde) */}
           <button className="pixel-btn justify-center max-sm:px-3.5 short:py-2" onClick={onRetry} aria-label={t('↺ Tekrar')}>

@@ -2,6 +2,8 @@
 // extensions), game/story.ts, game/characters.ts and CREATURE_NAMES in game/art.ts.
 
 export interface LevelEn {
+  /** şehrin İngilizce adı (Avrupa Defteri: Athens, Rome; Türkiye illeri adını korur) */
+  name?: string
   subtitle: string
   item: string
   intro: string
@@ -2446,6 +2448,62 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Yurdagül the Climber', text: 'Snow falls early at the foot of Cudi. Pass through a ring and you can jump once more in the air; grab the feather and hold jump to fly. Jump early on the ice, and wall-jump up the chimney in the rock. The square gate is at the foot of the rock.' },
     ],
     quips: ['The kelek left, you stayed.', 'Cracked stones don’t wait.', 'Cudi is high, the fall is long.', 'Even the partridge laughed.'],
+  },
+  atina: {
+    name: 'Athens',
+    subtitle: 'In the Shadow of the Acropolis',
+    item: 'Olive',
+    nickname: 'Athína',
+    intro: 'The city of olive trees and white rooftops. From the streets of Plaka to the broken columns of the Ancient Agora, up Lycabettus Hill by cable car, through the marble Panathenaic Stadium to the climb of the Acropolis: the first journey in Europe.',
+    note: 'The notebook’s first foreign page starts on a whitewashed rooftop. Athenians call the olive tree a gift from their goddess: one in your pocket, one for the road. Don’t rush to the top; the Acropolis waits in the evening sun.',
+    facts: [
+      { title: 'The Parthenon', text: 'The Parthenon was built on the Acropolis in the 5th century BC for the goddess Athena. Its columns are carved slightly swollen and leaning inward so they look straight from afar.' },
+      { title: 'The Panathenaic Stadium', text: 'Built entirely of marble, the Panathenaic Stadium hosted the first modern Olympic Games in 1896.' },
+      { title: 'The Olive', text: 'Legend says Athena gave the city an olive tree and the city took her name. The olive has been part of Athens’ table and symbols for thousands of years.' },
+    ],
+    secret: { title: 'Lycabettus Hill', text: 'Lycabettus is the highest hill in Athens, with a small white chapel on its summit. You can walk up or ride the funicular that runs inside the hill.' },
+    hints: [
+      'Monastiraki: jump over the pits. On the wide one, dash mid-jump to fly further.',
+      'The Agora: climb the fallen columns step by step. Cracked stones crumble underfoot: don’t stop, run across.',
+      'Lycabettus: jump up under the cable, hang on and move with ←→ across the valley. Let go at the end and you land on the summit.',
+      'Panathenaic Stadium: wait for the marble slab, ride it across and step off at the far end.',
+      'The Acropolis climb: clear the gap in the rocks with a jump and a dash. The gate is up ahead.',
+    ],
+    npcs: [
+      { name: 'Stavros the Olive Seller', text: 'Athens’ olives were Athena’s gift. I dropped three on the road: one on my stall’s roof, one on the Agora’s tallest column, one on the Acropolis rock.' },
+      { name: 'Eleni the Guide', text: 'Socrates asked his questions in this Agora. The Temple of Hephaestus still stands whole, but the stones on the path are cracked; don’t linger on them.' },
+      { name: 'Nikos the Sculptor', text: 'Everyone who rides up the cable looks at the view. On the way down I look at the dark hollow at the foot of the rock; it hides something as precious as marble.' },
+      { name: 'Yorgos the Stadium Keeper', text: 'In 1896 this marble stadium hosted the first modern Olympics. Now climb the slope to the Acropolis; the Beulé Gate opens onto the square.' },
+    ],
+    quips: ['The column fell; you don’t have to.', 'The owl saw everything.', 'Not even an olive branch sways that much.', 'The Acropolis has waited 2,500 years; it can wait one more minute.'],
+  },
+  roma: {
+    name: 'Rome',
+    subtitle: 'City of Seven Hills',
+    item: 'Gelato',
+    nickname: 'The Eternal City',
+    intro: 'The city of domes, fountains and seven hills. From the bank of the Tiber to the Trevi Fountain, through the ruins of the Roman Forum to the Palatine Hill, and on to the arches of the Colosseum: a tough journey.',
+    note: 'A coin is taped to the edge of this page: whoever throws one into the Trevi over their shoulder comes back. In Rome the hurried get tired and the gelato-eaters rest. If you hear a roar at the Colosseum’s gate, don’t stop: run.',
+    facts: [
+      { title: 'The Colosseum', text: 'The Colosseum opened in AD 80 and held tens of thousands of spectators. The tunnels beneath the arena had lifts and trapdoors.' },
+      { title: 'The Trevi Fountain', text: 'The Trevi Fountain was completed in 1762. Tradition says whoever tosses a coin over their shoulder into it will return to Rome.' },
+      { title: 'Gelato', text: 'Italian gelato is churned more slowly, with less air and less fat than most ice cream, which makes it dense and silky.' },
+    ],
+    secret: { title: 'The Dome of the Pantheon', text: 'The Pantheon’s dome has stood for almost two thousand years and is still the largest unreinforced concrete dome in the world. Sun and rain fall in through the round opening at its top.' },
+    hints: [
+      'From Trastevere to the Tiber. The raft drifts from bank to bank: hop on, hop off on the other side. Fall in and you can swim to the bank. Mid-river, two rafts meet.',
+      'Trevi Fountain: the palace façade rises to the sky. Get in the pool, dive under the façade and surface on the other side. Hold down to dive faster.',
+      'The Roman Forum: cracked stones crumble underfoot, so keep running. The spring flings you onto the ruined temple’s base.',
+      'Palatine Hill: climb by leaping from wall to wall. At the top, jump the spiked gap and dash in mid-air.',
+      'The arches of the Colosseum: everything at once. Run the cracked bridge, spring up to the gallery, dash across the spiked gap. The square gate waits at the end of the arches.',
+    ],
+    npcs: [
+      { name: 'Marco the Gelato Maker', text: 'My gelato is the coolest in Rome! Three of my cones ran off: one on the Tiber quay, one on Trevi’s stone ledge, one on the Palatine past the spiked gap. Find them and a scoop is on me.' },
+      { name: 'Giulia the Guide', text: 'They say whoever tosses a coin over their shoulder into Trevi returns to Rome. The palace façade climbs to the sky; the only way is under the water. Your breath is enough, take your time.' },
+      { name: 'Chiara the Archaeologist', text: 'Every stone in the Forum hides a story. Spring onto the base of the Temple of Saturn, but once you climb down, turn and look at its back: a dark opening keeps an old stamp.' },
+      { name: 'Paolo the Fountain Keeper', text: 'The Meta Sudans fountain once flowed beside the Colosseum, and I still keep watch over its place. Pass the gate at the end of the arches and you reach the underground, then the arena.' },
+    ],
+    quips: ['Rome wasn’t built in a day; you won’t clear it on the first try.', 'The gelato melted; don’t you melt.', 'Gladiators fell too.', 'All roads lead to Rome; this one leads to the flag.'],
   },
 }
 

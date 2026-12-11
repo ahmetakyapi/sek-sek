@@ -39,12 +39,14 @@ import { STORY_YALOVA } from './yalova'
 import { STORY_BARTIN } from './bartin'
 import { STORY_KIRIKKALE } from './kirikkale'
 import { STORY_SIRNAK } from './sirnak'
+import { STORY_ATINA } from './atina'
+import { STORY_ROMA } from './roma'
 import type { Talk } from './types'
 
 export * from './types'
 
 /** Bütün konuşmalar, şehir insanının (Türkçe) adıyla. Dosyalar bölgeye göre bölünür; yenisi buraya eklenir. */
-export const STORIES: Record<string, Talk> = { ...BATI, ...IC, ...GUNEYDOGU, ...KARADENIZ, ...DEFTER2A, ...DEFTER2B, ...DEFTER2C, ...DEFTER2D, ...STORY_KUTAHYA, ...STORY_SAMSUN, ...STORY_ISPARTA, ...STORY_KAHRAMANMARAS, ...STORY_MANISA, ...STORY_BOLU, ...STORY_ERZINCAN, ...STORY_TEKIRDAG, ...STORY_GUMUSHANE, ...STORY_TUNCELI, ...STORY_BURDUR, ...STORY_AKSARAY, ...STORY_HAKKARI, ...STORY_SAKARYA, ...STORY_USAK, ...STORY_NIGDE, ...STORY_SIIRT, ...STORY_KIRKLARELI, ...STORY_YOZGAT, ...STORY_KARAMAN, ...STORY_BATMAN, ...STORY_BILECIK, ...STORY_CANKIRI, ...STORY_IGDIR, ...STORY_OSMANIYE, ...STORY_DUZCE, ...STORY_KIRSEHIR, ...STORY_MUS, ...STORY_KILIS, ...STORY_YALOVA, ...STORY_BARTIN, ...STORY_KIRIKKALE, ...STORY_SIRNAK }
+export const STORIES: Record<string, Talk> = { ...BATI, ...IC, ...GUNEYDOGU, ...KARADENIZ, ...DEFTER2A, ...DEFTER2B, ...DEFTER2C, ...DEFTER2D, ...STORY_KUTAHYA, ...STORY_SAMSUN, ...STORY_ISPARTA, ...STORY_KAHRAMANMARAS, ...STORY_MANISA, ...STORY_BOLU, ...STORY_ERZINCAN, ...STORY_TEKIRDAG, ...STORY_GUMUSHANE, ...STORY_TUNCELI, ...STORY_BURDUR, ...STORY_AKSARAY, ...STORY_HAKKARI, ...STORY_SAKARYA, ...STORY_USAK, ...STORY_NIGDE, ...STORY_SIIRT, ...STORY_KIRKLARELI, ...STORY_YOZGAT, ...STORY_KARAMAN, ...STORY_BATMAN, ...STORY_BILECIK, ...STORY_CANKIRI, ...STORY_IGDIR, ...STORY_OSMANIYE, ...STORY_DUZCE, ...STORY_KIRSEHIR, ...STORY_MUS, ...STORY_KILIS, ...STORY_YALOVA, ...STORY_BARTIN, ...STORY_KIRIKKALE, ...STORY_SIRNAK, ...STORY_ATINA, ...STORY_ROMA }
 
 export const STORY_KEYS = Object.keys(STORIES)
 export const talkOf = (name: string): Talk | undefined => (Object.hasOwn(STORIES, name) ? STORIES[name] : undefined)

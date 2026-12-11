@@ -6,7 +6,7 @@
  * Kullanım: npx tsx scripts/verify-prelude.ts <şehir> [--goster]
  */
 import { PRELUDES, buildRoad } from '../game/finales'
-import { LEVELS, chunk } from '../game/levels'
+import { ALL_LEVELS as LEVELS, chunk } from '../game/levels'
 import { PHYS, World } from '../game/sim'
 import { T, type LevelDef } from '../game/types'
 import { solve } from './solver'

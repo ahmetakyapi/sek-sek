@@ -3,7 +3,8 @@
  *  - çıkışa ulaşılabiliyor mu
  *  - her hatıra (C), bayrak (F), pul ve anahtar alınabiliyor mu
  */
-import { LEVELS } from '../game/levels'
+// Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { T } from '../game/types'
 import { solve } from './solver'
 

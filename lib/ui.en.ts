@@ -2966,4 +2966,13 @@ export const UI_EN: Record<string, string> = {
   "Başla": "Go",
   "Kaldığın Yerden": "Continue",
   "Kaldığın yerden devam et": "Continue where you left off",
+  "Avrupa Defteri": "Europe Book",
+  "▶ Avrupa Defteri": "▶ Europe Book",
+  "{n}/{m} şehir · Atina, Roma…": "{n}/{m} cities · Athens, Rome…",
+  "Gezgin’in defterine yeni sayfalar: Akdeniz’den Orta Avrupa’ya altı şehir. Her şehrin kendi yolu, meydanı ve bekçisi var; sırayla açılır.": "New pages in the Traveller’s notebook: six cities from the Mediterranean to Central Europe. Each has its own road, square and boss; they open in order.",
+  "Hatıra {n}/{m}": "Keepsakes {n}/{m}",
+  "{city} oyna": "Play {city}",
+  "{city}: yakında": "{city}: coming soon",
+  "{city}: önceki şehri bitirince açılır": "{city}: opens after the previous city",
+  "Yakında": "Coming Soon",
 }

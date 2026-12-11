@@ -9,7 +9,8 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { LEVELS } from '../game/levels'
+// Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { LEVELS_EN } from '../game/content.en'
 import { PRELUDES } from '../game/finales'
 import { talkOf } from '../game/stories'
@@ -110,11 +111,12 @@ for (const l of list) {
     .map(([f]) => f(l.id))
   need(!draftSrc.length, `taslak kod/çizim kaldı: ${draftSrc.join(', ')}`)
   // kayıtlar
-  need(new RegExp(`\\b${l.id}: \\[`).test(map), 'components/TurkeyMap.tsx COORDS koordinatı yok')
+  // Avrupa Defteri'nin şehirleri Türkiye haritasında, plaka listesinde ve README'nin il tablosunda yer almaz
+  if (!l.book) need(new RegExp(`\\b${l.id}: \\[`).test(map), 'components/TurkeyMap.tsx COORDS koordinatı yok')
   need(new RegExp(`level: \\[[^\\]]*\\b${l.id}\\b`).test(ci), '.github/workflows/ci.yml matrisinde yok')
   need((CITY_CODES as readonly string[]).includes(l.id), 'lib/customLevel.ts CITY_CODES sonuna ekle (düzenleyici kodu)')
-  need(simTest.includes(`['${l.name}', ${l.plate}]`), `tests/sim.test.ts plaka listesinde yok: ['${l.name}', ${l.plate}]`)
-  need(readme.includes(`| ${l.name} ·`), 'README.md şehir tablosunda satırı yok')
+  if (!l.book) need(simTest.includes(`['${l.name}', ${l.plate}]`), `tests/sim.test.ts plaka listesinde yok: ['${l.name}', ${l.plate}]`)
+  if (!l.book) need(readme.includes(`| ${l.name} ·`), 'README.md şehir tablosunda satırı yok')
   need(existsSync(join(root, `public/sehirler/${l.id}.webp`)), `public/sehirler/${l.id}.webp yok (node scripts/art/banners.cjs ${l.id})`)
   need(existsSync(join(root, `assets/cities/${l.id}.png`)), `assets/cities/${l.id}.png yok (node scripts/art/banners.cjs ${l.id})`)
   need(existsSync(join(root, `game/finales/${l.city}.ts`)), `game/finales/${l.city}.ts yok`)

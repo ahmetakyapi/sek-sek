@@ -174,7 +174,7 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
 
 if (process.argv[1]?.endsWith('bossbot.ts')) {
   // AYNA=1: Ayna Yolu'nun aynalanmış arenasında dövüşür
-  void Promise.all([import('../game/levels'), import('../game/mirror')]).then(([{ LEVELS }, { mirrorLevel }]) => {
+  void Promise.all([import('../game/levels'), import('../game/mirror')]).then(([{ ALL_LEVELS: LEVELS }, { mirrorLevel }]) => {
     const only = process.argv[2]
     const show = (r: BotResult) => (r.won ? `${String(Math.round(r.seconds)).padStart(3)} sn, ${r.deaths} düşüş` : `yenemedi (kalan can ${r.hpLeft}, ${r.deaths} düşüş)`)
     let fail = false

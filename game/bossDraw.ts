@@ -10149,6 +10149,265 @@ const PAINT: Record<CityKey, Painter> = {
     aura(c, mood, t, 1, fy - 3, 12.8, fy + 0.6)
     c.restore()
   },
+  // Akropolis Baykuşu: eski Atina dört drahmisindeki baykuş canlanmış; gövde profilde, baş sikkedeki gibi önden: iri yuvarlak
+  // kehribar halkalı gözler, kulak tüyleri, V biçimli tüy kaşları, kısa kanca gaga; ensesinde sikkedeki zeytin dalı. Sıçramadan
+  // önce çöker, havada kanatlarını açar, dalarken kanatlarını geriye yapıştırır; zeytin yağdırırken kanat çırpar. Yorulunca
+  // tüyleri kabarır, kanatları sarkar; uykuda başı omzuna gömülür
+  atina: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const nap = mood === 'sleep'
+    const flap = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const diving = b.move === 'dive' && b.state === 'attack' && air
+    const crouch = b.state === 'warn' && !flap && !air
+    const FEA = out ? '#a89282' : '#9a8270'
+    const FEA_D = '#6e5646'
+    const FEA_SH = '#3a2a26'
+    const BREAST = '#e8d8bc'
+    const DISC = '#f2e6cc'
+    const CLAW = '#c8a050'
+    const MARK = 'rgba(70,46,36,0.55)'
+    c.save()
+    c.scale(b.w / 24, b.h / 22)
+    if (!air) dab(c, 0, 0, 11, 1.3, 'rgba(36,26,30,0.28)')
+    const sq = crouch ? 1.6 : out ? 0.8 : 0
+    const puffUp = out ? 1.12 : 1
+    let ang = !air && !out && !nap && !crouch ? Math.sin(t * 1.5) * 0.025 : 0
+    if (diving) ang = 0.35
+    else if (out) ang = Math.sin(t * 2.6) * 0.06
+    c.translate(0, -1)
+    c.rotate(ang)
+    c.translate(0, 1 + sq)
+    // kanat: yuvarlak omuzdan sivri uca; üstünde sıra sıra pul tüy, uçta uzun kalem tüyleri
+    const wing = (sx: number, sy: number, a: number, len: number, col: string, near: boolean) => {
+      c.save()
+      c.translate(sx, sy)
+      c.rotate(a)
+      const shape = () => {
+        c.moveTo(0, -2)
+        c.quadraticCurveTo(len * 0.55, -3.6, len, -0.4)
+        c.lineTo(len * 0.86, 0.6)
+        c.lineTo(len * 0.92, 1.4)
+        c.lineTo(len * 0.74, 1.8)
+        c.lineTo(len * 0.78, 2.8)
+        c.lineTo(len * 0.56, 2.9)
+        c.quadraticCurveTo(len * 0.25, 3.6, 0, 2.6)
+      }
+      blob(c, shape, col, shade(FEA_SH))
+      for (let i = 0; i < 3; i++) hair(c, [len * (0.3 + i * 0.18), -1.6 + i * 0.3, len * (0.36 + i * 0.18), 2.4], 0.3, MARK)
+      for (const [x, y] of [[0.2, -0.4], [0.36, 0.6], [0.5, -0.8], [0.2, 1.4]] as const) dab(c, len * x, y, 0.55, 0.4, near ? 'rgba(250,236,210,0.55)' : 'rgba(250,236,210,0.35)')
+      c.restore()
+    }
+    const spread = air || flap
+    const beatA = flap ? Math.sin(t * 16) * 0.5 : air && !diving ? Math.sin(t * 9) * 0.25 : 0
+    // uzak kanat (arkada)
+    if (spread && !diving) wing(1.6, -13, -0.5 - beatA * 0.7, 12, FEA_D, false)
+    else if (diving) wing(-1, -12, -2.7, 10, FEA_D, false)
+    // kuyruk
+    poly(c, [-5.2, -5.4, -10.4, -1.2 + (out ? 1 : 0), -8.6, -0.4, -4, -2.6], FEA_D, FEA_SH)
+    hair(c, [-6.4, -3.6, -9.2, -1.2], 0.3, MARK)
+    // ayaklar: tüylü bilek, kehribar pençe
+    for (const [x, k] of [[-2.2, 0], [2.2, 1]] as const) {
+      const lift = air ? 1.4 + k * 0.6 : 0
+      fine(() => ell(c, x, -2.2 - lift, 1.6, 1.8, BREAST, '#9a8a70'))
+      for (const dx of [-1, 0, 1]) stroke(c, [x + dx * 0.7, -1.2 - lift, x + dx * 1.1 + 0.4, 0 - lift], 0.55, CLAW, false)
+    }
+    // gövde: yumurta biçimli, kabarınca yumak
+    const by = -9
+    const body = () => c.ellipse(-0.6, by, 7.6 * puffUp, 8.2 * puffUp - sq * 0.5, 0, 0, Math.PI * 2)
+    if (out) puff(c, -0.6, by, 7.6, 7.8, 14, 1.6, FEA, FEA_SH)
+    blob(c, body, FEA, shade(FEA_SH))
+    // göğüs: açık krem, yakaya dek; damla damla çizgili
+    blob(c, () => c.ellipse(2.4, by + 1, 4.6 * puffUp, 6.4 * puffUp, -0.1, 0, Math.PI * 2), BREAST, shade('#8a7660'))
+    for (const [x, y] of [[1.4, -2.6], [3.6, -2], [2.2, 0], [4.4, 0.6], [1.6, 2.4], [3.4, 3], [2.6, 5]] as const) dab(c, x, by + y, 0.42, 0.75, 'rgba(110,80,60,0.6)')
+    // yakın kanat (yanda katlı ya da açık)
+    if (diving) wing(-2, -12, -2.9, 11, FEA, true)
+    else if (spread) wing(-3, -12, -2.7 + beatA * 0.7, 12.5, FEA, true)
+    else wing(-5.6, -13.6, out ? 1.55 : 1.32, 10, FEA, true)
+    // zeytin dalı: sikkedeki gibi ensede, iki yaprak ve bir zeytin
+    stroke(c, [-4.6, -18, -7.4, -20.6, -9.4, -21.2], 0.45, '#6a5034', false)
+    for (const [x, y, a] of [[-6.4, -21.2, -0.7], [-8, -19.6, 0.5], [-9.4, -22.2, -0.3]] as const) fine(() => ell(c, x, y, 1.4, 0.5, '#7a9a4a', '#3e5420', a))
+    fine(() => ell(c, -7.6, -18.4, 0.85, 1, '#5a2e5a', '#2a1230'))
+    // baş: önden, iri yuvarlak; uykuda omzuna gömülür
+    const hx = nap ? 1 : 1.8
+    const hy = nap ? -14.2 : out ? -15.4 : -16.2
+    const tilt = out ? Math.sin(t * 3) * 0.12 : nap ? 0.12 : 0
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(tilt)
+    // kulak tüyleri
+    for (const s of [-1, 1]) poly(c, [s * 3.4, -3.8, s * 5.6, -7.2 + (out ? 1.2 : 0), s * 5.8, -3.2], FEA_D, FEA_SH)
+    blob(c, () => c.ellipse(0, 0, 6.4, 5.6, 0, 0, Math.PI * 2), FEA, shade(FEA_SH))
+    // yüz diski: iki yuvarlak ak tabla, ortada kaş sırtı
+    for (const s of [-1, 1]) fine(() => ell(c, s * 2.6, 0.4, 3.1, 3, DISC, '#a8926e'))
+    // kehribar iris halkası: göz beyazının çevresinde
+    const er = mood === 'dizzy' ? 2.4 : 2.25
+    if (!nap && mood !== 'hurt' && mood !== 'down') for (const s of [-1, 1]) dab(c, s * 2.6, 0.4, er + 0.75, er + 0.75, '#e8a83a')
+    // V tüy kaşı: sakinken diskin üstünde kalır, göze inmez
+    if (!mad(mood)) stroke(c, [-5, -2.8, -0.2, -2.2, 0, -1.6, 0.2, -2.2, 5, -2.8], 0.55, 'rgba(250,240,220,0.9)', false)
+    eye(c, -2.6, 0.4, er, mood, t, '#3e2a1e')
+    eye(c, 2.6, 0.4, er, mood, t, '#3e2a1e')
+    // gaga: kısa kanca
+    fine(() => poly(c, [-0.9, 2, 0.9, 2, 0.5, 3.4, 0, 4, -0.4, 3.4], '#d8b060', '#7a5a20'))
+    dab(c, -0.3, 2.5, 0.3, 0.25, 'rgba(255,250,220,0.85)')
+    for (const s of [-1, 1]) dab(c, s * 4.4, 2.6, 0.9, 0.5, BLUSH)
+    mouth(c, 0, 4.9, 1.2, mood, t, '#3e2416')
+    aura(c, mood, t, -5.2, -3, 1.2, 3.8)
+    c.restore()
+    // yorgunken savrulan tüyler
+    if (out)
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 0.8 + i / 3)
+        c.save()
+        c.globalAlpha *= 1 - k
+        c.translate(-6 + i * 6, -20 - k * 6)
+        c.rotate(Math.sin(t * 3 + i) * 0.8)
+        fine(() => ell(c, 0, 0, 1.2, 0.45, '#c8b49c', FEA_D))
+        c.restore()
+      }
+    c.restore()
+  },
+  // Kolezyum Aslanı: Kolezyum'un yeraltından çıkan bronz aslan; altın-bronz gövde, kıvrımlarında yeşil pas, rüzgârda savrulan
+  // koyu bronz yele tutamları, püsküllü kuyruk. Toslarken başını indirip dörtnala koşar, sıçramadan önce çöker, kum dalgası
+  // için ön pençesini kaldırıp kuma vurur; yorulunca yere yatar, yelesi sarkar
+  roma: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const rush = b.move === 'charge' && b.state === 'attack' && !air
+    const raise = b.move === 'sweep' && b.state === 'warn' && !air
+    const slam = b.move === 'sweep' && b.state === 'attack' && !air
+    const crouch = b.state === 'warn' && !raise && !air
+    const lie = out || mood === 'sleep'
+    const BRZ = out ? '#c89a5a' : '#c08a4a'
+    const BRZ_D = '#8a5a2e'
+    const MANE = out ? '#8e5a30' : '#7e4a26'
+    const MANE_L = '#b07440'
+    const SH = '#3a2216'
+    const PATINA = 'rgba(80,160,140,0.42)'
+    const SHINE = 'rgba(255,236,190,0.55)'
+    const PAW = '#a8743e'
+    const leg = (x0: number, y0: number, a1: number, a2: number, col: string) => {
+      const kx = x0 + Math.sin(a1) * 4.4
+      const ky = y0 + Math.cos(a1) * 4.4
+      const fx = kx + Math.sin(a2) * 3.8
+      const fy = ky + Math.cos(a2) * 3.8
+      stroke(c, [x0, y0, kx, ky], 3.8, col)
+      stroke(c, [kx, ky, fx, fy], 3, col)
+      fine(() => ell(c, fx + 1, fy - 0.8, 2.2, 1.2, PAW, SH))
+    }
+    c.save()
+    c.scale(b.w / 30, b.h / 24)
+    if (!air) dab(c, 0, 0, 15, 1.4, 'rgba(36,26,30,0.28)')
+    // kuma vuruş ve toslama: iki yana / arkaya kum bulutu
+    if (slam || rush)
+      for (let i = 0; i < 6; i++) {
+        const k = frac(t * 2.4 + i / 6)
+        const s = rush ? -1 : i % 2 ? 1 : -1
+        c.save()
+        c.globalAlpha *= 0.8 * (1 - k)
+        dab(c, s * (12 + k * 9) + (rush ? -2 : 0), -1.4 - Math.sin(k * Math.PI) * (slam ? 5 : 2), 1.6 + k * 2.2, 1.1 + k * 1.2, i % 3 ? '#e8c890' : '#d4aa6a')
+        c.restore()
+      }
+    const p = t * 13
+    const walk = !air && !rush && !lie && !crouch && !raise && !slam ? Math.sin(t * 4.2) * 0.22 : 0
+    let L: [number, number][]
+    if (air) L = [[-1, 1.3], [1.1, -0.9], [-0.8, 1.4], [1.3, -0.7]]
+    else if (lie) L = [[-1.45, 1.55], [1.45, 0.1], [-1.45, 1.55], [1.45, 0.1]]
+    else if (crouch) L = [[-0.8, 1], [0.8, -0.6], [-0.7, 1.05], [0.85, -0.55]]
+    else if (rush) L = [[Math.sin(p + 1) * 0.7, Math.sin(p + 0.4) * 0.5 - 0.2], [Math.sin(p + 2.4) * 0.7, Math.sin(p + 1.8) * 0.6 - 0.3], [Math.sin(p) * 0.7, Math.sin(p - 0.6) * 0.5 - 0.2], [Math.sin(p + 3.4) * 0.7, Math.sin(p + 2.8) * 0.6 - 0.3]]
+    else if (raise) L = [[-0.1, 0], [0.1, 0], [0.05, 0], [1.9 + Math.sin(t * 20) * 0.1, -1.5]]
+    else if (slam) L = [[-0.1, 0], [0.1, 0], [0.05, 0], [0.5, -0.2]]
+    else L = [[-0.08 - walk, 0], [0.08 + walk, 0], [0.06 + walk, 0], [-0.06 - walk, 0]]
+    const drop = lie ? 5.8 : crouch ? 2.2 : 0
+    const rear = raise ? -1.6 : 0
+    const breath = out ? Math.sin(t * 9) * 0.4 : mood === 'sleep' ? Math.sin(t * 1.8) * 0.3 : 0
+    const hipY = -8.4 + drop
+    // kuyruk: kıvrık, ucunda püskül
+    const tw = Math.sin(t * (mad(mood) ? 9 : 2.4)) * 1.3
+    stroke(c, [-11.6, -13.4 + drop, -14.6, -14.4 + drop, -16, -17.6 + drop + tw * 0.4, -14.6 + tw * 0.3, -19.8 + drop], 1.1, BRZ_D)
+    fine(() => ell(c, -14.4 + tw * 0.3, -20.6 + drop, 1.5, 2, MANE, SH, 0.4))
+    // uzak bacaklar
+    leg(-8, hipY, L[0][0], L[0][1], BRZ_D)
+    leg(5.4, hipY + rear, L[1][0], L[1][1], BRZ_D)
+    // gövde
+    const by = -12.2 + drop + rear * 0.5
+    const body = () => c.ellipse(-2.4, by, 11, 5 + breath, rush ? 0.08 : raise ? -0.1 : 0, 0, Math.PI * 2)
+    blob(c, body, BRZ, shade(SH))
+    c.save()
+    c.beginPath()
+    body()
+    c.clip()
+    // bronz: sırtta parlak ışık, karında gölge, kıvrımlarda yeşil pas, döküm dikişi
+    dab(c, -2.4 - LIT * 3, by - 4, 6.4, 1.3, SHINE)
+    dab(c, -2.4, by + 4.8, 10.5, 1.9, 'rgba(40,20,30,0.32)')
+    dab(c, -10, by + 1.6, 2.2, 1.4, PATINA)
+    dab(c, 3.6, by + 3.2, 2.6, 1, PATINA)
+    hair(c, [-8, by - 0.4, -5, by + 1.6, -1, by + 2], 0.35, 'rgba(90,50,24,0.45)')
+    hair(c, [4.4, by - 2.6, 5.6, by + 1.4], 0.35, 'rgba(90,50,24,0.45)')
+    c.restore()
+    // yakın bacaklar
+    leg(-6.4, hipY + 0.3, L[2][0], L[2][1], BRZ)
+    leg(6.6, hipY + 0.4 + rear, L[3][0], L[3][1], BRZ)
+    // baş: toslarken iner, pençe kalkınca dikilir, yatınca yere konur
+    const hx = lie ? 11.4 : rush ? 12.4 : 10.4
+    const hy = lie ? -8 : rush ? -11.6 : raise ? -18.6 : -16.6 + drop
+    const ha = rush ? 0.3 : lie ? 0.12 : raise ? -0.16 : 0
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(ha)
+    c.scale(1.15, 1.15)
+    // yele: başın ardında dolgun, yuvarlak bronz kütle; arka kenarından rüzgârda geriye savrulan kıvrık uçlu tutamlar,
+    // önde yüzü çevreleyen kısa yaka; yorgunken tutamlar aşağı sarkar
+    const gust = rush ? 1.4 : out ? 0.2 : 1
+    const sag = out ? 2.4 : 0
+    for (let i = 0; i < 6; i++) {
+      const k = i / 5
+      const a = Math.PI * (0.62 + k * 0.82)
+      const wav = Math.sin(t * 5 + i * 1.3) * 0.6 * gust
+      const x0 = -2 + Math.cos(a) * 5.4
+      const y0 = 0.6 + Math.sin(a) * 5.6
+      const tx = x0 - 3.6 * gust - 1.2
+      const ty = y0 + 1.6 * (k - 0.4) + sag + wav
+      blob(
+        c,
+        () => {
+          c.moveTo(x0 + 0.6, y0 - 2.2)
+          c.quadraticCurveTo(tx + 1.2, y0 - 2.4 + wav * 0.5, tx, ty)
+          c.quadraticCurveTo(tx + 0.4, ty + 1.8, tx + 1.8, ty + 1.2)
+          c.quadraticCurveTo(x0 - 0.6, y0 + 2.2, x0 + 0.6, y0 + 2.2)
+        },
+        MANE,
+        shade(SH),
+      )
+    }
+    puff(c, -2.2, 0.8 + sag * 0.3, 5.6, 5.8, 11, 2.2, MANE, SH)
+    // tutam izleri ve ışık: sol üst dilimlerde ılık parıltı
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI * (0.55 + (i / 6) * 1.2)
+      const x0 = -2.2 + Math.cos(a) * 3.2
+      const y0 = 0.8 + Math.sin(a) * 3.4
+      hair(c, [x0, y0, x0 + Math.cos(a) * 3.4 - 0.6, y0 + Math.sin(a) * 3.4 + 0.4], 0.45, i < 4 ? MANE_L : 'rgba(60,30,16,0.5)')
+    }
+    dab(c, -4.6 - LIT * 0.4, -3.6, 2.4, 1.1, 'rgba(255,214,150,0.35)')
+    // kulaklar
+    for (const x of [-2.4, 1.4]) fine(() => ell(c, x, -4.6, 1.3, 1.2, BRZ, SH))
+    // yüz bloğu
+    blob(c, () => c.roundRect(-2.6, -4.4, 7.8, 8, 2.8), BRZ, shade(SH))
+    dab(c, 1.2 - LIT * 1.9, -3.2, 2.2, 0.8, SHINE)
+    // namlu ve burun
+    fine(() => ell(c, 4.6, 1, 2.6, 2, '#d4a462', SH))
+    poly(c, [5.2, -0.6, 7.2, -0.6, 6.4, 0.8], '#5a3420')
+    stroke(c, [1.6, -3.6, 3.6, -1.8, 5.4, -0.6], 0.4, SHINE, false)
+    for (const [x, y] of [[4.2, 1.6], [5.2, 2], [4.4, 2.6]] as const) dab(c, x, y, 0.22, 0.22, 'rgba(70,40,20,0.7)')
+    for (const x of [-0.6, 5.6]) dab(c, x, 0.8, 1.1, 0.6, BLUSH)
+    // bronz kaş sırtı: göze inmez
+    if (!mad(mood)) stroke(c, [-1.2, -3.2, 0.8, -3.8, 2.8, -3.4], 0.5, SHINE, false)
+    eye(c, 1.2, -1.1, mood === 'dizzy' ? 2.4 : 2.2, mood, t, '#3e2416')
+    mouth(c, 4.2, 3.6, 1.5, mood, t, '#3e2416')
+    aura(c, mood, t, -2.2, -4.4, 7, 0.4)
+    c.restore()
+    c.restore()
+  },
 }
 
 /** Yerden çıkan boss'un işareti: kabaran toprak, sıçrayan çakıllar. */

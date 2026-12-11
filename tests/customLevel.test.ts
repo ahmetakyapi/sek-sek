@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { World } from '@/game/sim'
 import { BOSS_SPEEDS, CITY_CODES, MAX_W, ROWS, SAMPLE_MAP, SYMBOLS, bossDesign, customLevel, customMedals, decodeMap, encodeMap, validateMap, textProblem } from '@/lib/customLevel'
 import { solve } from '../scripts/solver'
@@ -36,7 +36,7 @@ describe('özel harita kodu', () => {
   })
 
   it('şehir sırası bütün bölümleri kapsar', () => {
-    expect(new Set(CITY_CODES)).toEqual(new Set(LEVELS.map((l) => l.city)))
+    expect(new Set(CITY_CODES)).toEqual(new Set(ALL_LEVELS.map((l) => l.city)))
   })
 
   it('bozuk ve geçersiz kodları reddeder', () => {

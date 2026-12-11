@@ -7,7 +7,8 @@
  *
  *   npx tsx scripts/audit-reach.ts [şehir]
  */
-import { LEVELS } from '../game/levels'
+// Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { CRUMBLE, DOOR, ICE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE } from '../game/sim'
 import { T, emptyInput } from '../game/types'
 

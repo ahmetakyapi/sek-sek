@@ -9,7 +9,7 @@
  */
 import { GHOST_HZ } from '@/game/ghost'
 import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
-import { LEVELS, FIRST_BOOK } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
 import { PHYS, World } from '@/game/sim'
 import { T, type LevelDef } from '@/game/types'
 import { dailyMini, dailyRun } from './extras'
@@ -56,7 +56,7 @@ export const minTimeMs = (level: LevelDef) => Math.floor(((geo(level).dist / VMA
 /** bir boss arenasının kabul edilen en kısa süresi: her boss işaret, saldırı ve yorgunluk evresini bekler */
 export const BOSS_FLOOR_MS = 6000
 
-const byId = new Map(LEVELS.map((l) => [l.id, l]))
+const byId = new Map(ALL_LEVELS.map((l) => [l.id, l]))
 
 /**
  * Skor tablosu anahtarının alt sınırı (ms). Şehir (`istanbul@s`): haritası. Mücadele (`mucadele:<id>`) ve turnuva

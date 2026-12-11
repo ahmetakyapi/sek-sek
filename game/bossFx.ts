@@ -56,6 +56,9 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   kirikkale: ['#ff7a1e', '#fff0a8'],
   // Cudi Gemisi kalası ve tufan dalgası (eski meşe kahvesi, katran karası iz)
   sirnak: ['#8a5a32', '#2e221a'],
+  // Akropolis Baykuşu olgun zeytin (zeytin moru, parıltısı zeytin yeşili); Kolezyum Aslanı arena kumu dalgası (okra, koyu kum)
+  atina: ['#5e2e5e', '#9ab04e'],
+  roma: ['#e2b468', '#9a6a34'],
 }
 
 /** '#rrggbb' + saydamlık */

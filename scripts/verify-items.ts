@@ -7,7 +7,8 @@
  *
  *   npx tsx scripts/verify-items.ts [şehir]
  */
-import { LEVELS } from '../game/levels'
+// Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { PHYS } from '../game/sim'
 import { T } from '../game/types'
 import { solve } from './solver'

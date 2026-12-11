@@ -165,6 +165,10 @@ const LOOK: Record<CityKey, Look> = {
   kirikkale: { mat: 'strata', cap: 'dry' },
   // Şırnak: Gabar ve Cudi eteğinin dikey çatlaklı ılık kanyon kayası; üstü dağ yamacının kuru otu
   sirnak: { mat: 'canyon', cap: 'dry' },
+  // Atina: Akropolis'in ve Plaka sokaklarının sıcak krem Pentelikon mermeri, damarlı iri bloklar; üstü taş silme
+  atina: { mat: 'marble', cap: 'stone' },
+  // Roma: Forum ve Kolezyum duvarlarının ılık kiremit-okra Roma tuğlası; üstü Palatin yamacının çimeni
+  roma: { mat: 'brick', cap: 'grass' },
 }
 
 /**

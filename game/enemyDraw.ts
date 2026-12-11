@@ -4578,6 +4578,89 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     ell(c, 4.4, 2.2, 1.1, 1.2, '#d84a3a', '#7a1c1c')
     for (const [dx, col] of [[-0.5, '#f2c94a'], [0.1, '#c23a2e'], [0.7, '#3e8a6a']] as const) line(c, [4.4 + dx * 0.4, 3.2, 4.6 + dx, 6.4], 0.4, col, false)
   },
+  // Zeytin: Atina'nın zeytin dalı; kıvrık ince dal, ince uzun gümüşi-yeşil yapraklar (alt yüzü gümüş), iki olgun mor zeytin
+  // ve bir yeşil zeytin; ışık sol üstte
+  atina: (c) => {
+    line(c, [-5.6, 4.6, -2.4, 1.6, 1, -1.2, 5, -5.2], 0.7, '#6a5034')
+    line(c, [-0.6, 0.2, 0.4, 3.4], 0.45, '#6a5034')
+    // yapraklar: dal boyunca iki yana, uçları sivri ince mercek
+    const leaf = (x: number, y: number, a: number, len: number, dark: boolean) => {
+      c.save()
+      c.translate(x, y)
+      c.rotate(a)
+      shape(
+        c,
+        () => {
+          c.moveTo(0, 0)
+          c.quadraticCurveTo(len * 0.5, -1.05, len, 0)
+          c.quadraticCurveTo(len * 0.5, 1.05, 0, 0)
+        },
+        dark ? '#5e7a3e' : '#8aa462',
+        '#34481e',
+      )
+      line(c, [0.4, 0, len - 0.5, 0], 0.18, dark ? 'rgba(200,214,170,0.6)' : 'rgba(236,240,214,0.75)', false)
+      c.restore()
+    }
+    leaf(-3.6, 3, -2.1, 3.6, false)
+    leaf(-2.6, 2, 0.55, 3.4, true)
+    leaf(-0.4, 0.2, -1.95, 3.8, false)
+    leaf(1.2, -1.4, 0.45, 3.4, true)
+    leaf(2.6, -2.8, -1.85, 3.4, false)
+    leaf(4, -4.2, 0.2, 2.8, true)
+    leaf(5, -5.2, -1.2, 2.4, false)
+    // zeytinler: iki olgun mor, biri yeşil; sapları dala
+    line(c, [2.4, -2.4, 3.2, 0.4], 0.35, '#6a5034', false)
+    for (const [x, y, rx, ry, fill, edge] of [[0.4, 4.2, 1.5, 1.95, '#5a2e5a', '#2a1230'], [3.4, 1.8, 1.45, 1.9, '#6e3a6a', '#2e1434'], [-2.6, 5.2, 1.3, 1.7, '#8ea24a', '#4a5a1e']] as const) {
+      ell(c, x, y, rx, ry, fill, edge, -0.25)
+      dab(c, x + 0.4, y + 0.6, rx * 0.6, ry * 0.5, 'rgba(30,10,40,0.3)', -0.25)
+      dab(c, x - 0.5, y - 0.7, 0.5, 0.32, 'rgba(255,240,255,0.8)', -0.6)
+    }
+  },
+  // Gelato: Roma dondurmacısından gofret külahta iki top; altta fıstık yeşili, üstte çilek pembesi, tepede küçük gofret dilimi
+  roma: (c) => {
+    // öbür hatıralarla aynı boyda dursun: külah ve iki top yukarı uzun, biraz küçültülüp ortalanır
+    c.save()
+    c.translate(0, 1.1)
+    c.scale(0.86, 0.86)
+    // külah: altın gofret, çapraz kafes
+    const cone = () => {
+      c.moveTo(-3.4, -0.6)
+      c.lineTo(3.4, -0.6)
+      c.lineTo(0.2, 6.6)
+      c.lineTo(-0.2, 6.6)
+    }
+    shape(c, cone, '#e0a85a', '#8a5a2a')
+    if (!halo) {
+      for (let i = 0; i < 4; i++) {
+        line(c, [-3 + i * 1.7, -0.4, 0.4 + i * 0.55, 6.2 - i * 1.3], 0.22, 'rgba(140,84,36,0.7)', false)
+        line(c, [3 - i * 1.7, -0.4, -0.4 - i * 0.55, 6.2 - i * 1.3], 0.22, 'rgba(140,84,36,0.7)', false)
+      }
+      dab(c, -1.4, 1.4, 0.8, 2, 'rgba(255,236,190,0.45)', -0.4)
+    }
+    // alt top: fıstık; külahın ağzına taşan dalgalı etek
+    const scoop = (y: number, r: number, fill: string, edge: string, lit: string, shade: string) => {
+      shape(
+        c,
+        () => {
+          c.moveTo(-r - 0.3, y + 0.8)
+          c.quadraticCurveTo(-r - 0.6, y - r * 1.15, 0, y - r * 1.1)
+          c.quadraticCurveTo(r + 0.6, y - r * 1.15, r + 0.3, y + 0.8)
+          for (let i = 0; i < 5; i++) c.quadraticCurveTo(r + 0.3 - (i + 0.5) * ((2 * r + 0.6) / 5), y + 1.9, r + 0.3 - (i + 1) * ((2 * r + 0.6) / 5), y + 0.9)
+        },
+        fill,
+        edge,
+      )
+      dab(c, 1.2, y, r * 0.6, r * 0.45, shade)
+      dab(c, -1.3, y - r * 0.55, r * 0.42, r * 0.26, lit, -0.4)
+    }
+    scoop(-1.2, 3.6, '#bcd88a', '#5a7a34', 'rgba(250,255,232,0.8)', 'rgba(60,90,40,0.25)')
+    for (const [x, y] of [[-1.8, -2.2], [0.6, -1.4], [2, -2.8]] as const) dab(c, x, y, 0.32, 0.22, '#7a9a44')
+    scoop(-4.6, 2.9, '#f6b4c4', '#a8506a', 'rgba(255,246,248,0.85)', 'rgba(150,50,90,0.22)')
+    for (const [x, y] of [[-1, -5.4], [1.2, -4.8], [0.2, -6.2]] as const) dab(c, x, y, 0.3, 0.2, '#c83a5a')
+    // gofret dilimi
+    poly(c, [1.6, -7.2, 3.2, -9, 3.9, -8.4, 2.4, -6.6], '#f0c878', '#9a6a2a')
+    c.restore()
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

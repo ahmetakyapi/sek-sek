@@ -33,7 +33,7 @@ const pals = args.filter((a) => a.startsWith('--pal=')).map((a) => { const [id, 
 ;(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-zemin-'))
   const entry = path.join(dir, 'entry.ts')
-  fs.writeFileSync(entry, `export { TerrainHD } from ${JSON.stringify(src)}\nexport { LEVELS } from ${JSON.stringify(path.join(root, 'game/levels'))}\nexport { World } from ${JSON.stringify(path.join(root, 'game/sim'))}\nexport { CITY } from ${JSON.stringify(path.join(root, 'game/art'))}\n`)
+  fs.writeFileSync(entry, `export { TerrainHD } from ${JSON.stringify(src)}\nexport { ALL_LEVELS as LEVELS } from ${JSON.stringify(path.join(root, 'game/levels'))}\nexport { World } from ${JSON.stringify(path.join(root, 'game/sim'))}\nexport { CITY } from ${JSON.stringify(path.join(root, 'game/art'))}\n`)
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'silent' })
   fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><body style="margin:0;background:#222"><canvas id="c"></canvas><script src="s.js"></script><script>
 for (const [id, p] of ${JSON.stringify(pals)}) Object.assign(S.CITY[id], p)

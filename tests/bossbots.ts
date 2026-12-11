@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BOSSES } from '../game/boss'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { fightBoss } from '../scripts/bossbot'
 
 /**

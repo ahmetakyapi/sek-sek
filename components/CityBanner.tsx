@@ -1,10 +1,12 @@
 import { createContext, useContext } from 'react'
 import { useT } from '@/lib/i18n'
 import type { LevelDef } from '@/game/types'
+import { plateOf } from '@/game/levels'
 
 /** Panel başlığı: şehrin piksel sahnesi, posta pulu biçiminde plaka ve şehir adı. */
 export default function CityBanner({ level, index, total, eyebrow, height = 120, short, wide }: { level: LevelDef; index?: number; total?: number; eyebrow?: string; height?: number; short?: number; wide?: number }) {
-  const plate = String(level.plate).padStart(2, '0')
+  // Avrupa Defteri'nde pulun üstünde ülke kısaltması (GR, IT…)
+  const plate = plateOf(level).text
   const t = useT()
   return (
     // short: yatay telefonda (alçak ekranda) daha basık şerit; giriş kartı kaydırmadan sığsın

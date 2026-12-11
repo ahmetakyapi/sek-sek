@@ -55,6 +55,7 @@ export function localize(level: LevelDef, lang: Lang): LevelDef {
   npcs = [...npcs.slice(0, at.npc), ...(pre.npcsEn ?? [])]
   const out: LevelDef = {
     ...level,
+    ...(en.name ? { name: en.name } : {}),
     subtitle: en.subtitle,
     item: en.item,
     intro: en.intro,

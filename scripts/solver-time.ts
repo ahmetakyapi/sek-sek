@@ -2,7 +2,8 @@
  * Şehrin çözücü süresi: çıkışa giden yolu bulur, baştan oynatıp süresini (sn) yazar. tests/antiCheat.test.ts SOLVER tablosu
  * ve madalyalar (game/medals.ts) bu süreye dayanır. Kullanım: npx tsx scripts/solver-time.ts <şehir ...>
  */
-import { LEVELS } from '../game/levels'
+// Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { runMacro, solve } from './solver'
 

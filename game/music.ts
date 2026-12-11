@@ -220,6 +220,10 @@ export const SCALES: Record<CityKey, Makam> = {
   kirikkale: { root: 55, steps: [0, 1, 3, 5, 7, 8, 11, 12] },
   // Kürdi, Cudi eteğinin dengbêj uzun havası (Şırnak)
   sirnak: { root: 52, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
+  // Dor dizisi, rebetiko'nun sakin kipine yakın (Atina)
+  atina: { root: 57, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // majör, Napoli şarkılarının aydınlık dizisi (Roma)
+  roma: { root: 55, steps: [0, 2, 4, 5, 7, 9, 11, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

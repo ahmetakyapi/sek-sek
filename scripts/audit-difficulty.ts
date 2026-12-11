@@ -8,7 +8,8 @@
  *
  * Kullanım: npx tsx scripts/audit-difficulty.ts [şehir] [--teknik]   (--teknik: yalnız yürü+zıpla testi de, yavaş)
  */
-import { LEVELS } from '../game/levels'
+// Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { CRUMBLE, PHYS, SPIKE_DOWN, SPIKE_UP, World } from '../game/sim'
 import { T } from '../game/types'
 import { solve } from './solver'
