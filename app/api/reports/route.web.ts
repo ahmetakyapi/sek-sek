@@ -30,7 +30,8 @@ export async function POST(req: NextRequest) {
     const d = db()
     if (body.kind === 'map') {
       const id = Number(body.target)
-      if (!Number.isInteger(id) || id <= 0) return bad('Harita bulunamadı', 404)
+      // harita numarası int4: sınırın üstündeki sayı sorguyu düşürüp 503 vermesin
+      if (!Number.isInteger(id) || id <= 0 || id > 2 ** 31 - 1) return bad('Harita bulunamadı', 404)
       const row = (
         await d.execute(sql`
           with m as (select id, player_id from seksek_maps where id = ${id}),

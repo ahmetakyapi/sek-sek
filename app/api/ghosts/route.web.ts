@@ -54,6 +54,8 @@ export async function POST(req: NextRequest) {
   } catch {
     return bad('Geçersiz istek')
   }
+  // "null", sayı ya da dizi gövde: alan okumadan önce düşer (yoksa b.level 500 verirdi)
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return bad('Geçersiz istek')
   const level = typeof b.level === 'string' ? b.level : ''
   const timeMs = Number(b.timeMs)
   const hero = isCharacterId(b.hero) ? b.hero : 'uktun'

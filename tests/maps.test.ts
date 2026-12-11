@@ -329,6 +329,8 @@ describe('şikâyet ve hesap silme (App Store kuralları 1.2 ve 5.1.1)', () => {
     expect((await report(P[1], { kind: 'map', target: m.id, reason: 'yok' })).status).toBe(400)
     expect((await report(P[1], { kind: 'ses', target: m.id, reason: 'kaba' })).status).toBe(400)
     expect((await report(P[1], { kind: 'map', target: 999999, reason: 'kaba' })).status).toBe(404)
+    // int4 sınırının üstündeki numara sorguyu düşürmez: 503 değil 404
+    expect((await report(P[1], { kind: 'map', target: 2 ** 40, reason: 'kaba' })).status).toBe(404)
     expect((await report(P[1], { kind: 'map', target: m.id, reason: 'kaba' }, { origin: 'https://kotu.example', 'sec-fetch-site': 'cross-site' })).status).toBe(403)
     expect((await report(P[0], { kind: 'map', target: m.id, reason: 'kaba' })).j).toEqual({ ok: true, hidden: false })
     expect((await report(P[1], { kind: 'map', target: m.id, reason: 'kaba' })).j).toEqual({ ok: true, hidden: false })
