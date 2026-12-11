@@ -3,7 +3,7 @@ import { isCharacterId } from '@/game/characters'
 import { NO_KIT, type Hero, type Kit } from '@/game/accessories'
 import { LEVELS } from '@/game/levels'
 import { ACHIEVEMENTS, isEarned } from '@/lib/achievements'
-import { emptyStats, liveStreak, travelerTitle } from '@/lib/extras'
+import { emptyStats, liveStreak, scarfFor, travelerTitle } from '@/lib/extras'
 import { kitOf, scarfIdOf, titleFacts, type Save } from '@/lib/storage'
 
 /** Profilde bir şehrin satırı: en iyi süre, madalya ve toplananlar */
@@ -51,10 +51,19 @@ export interface ProfileData {
 
 const isHero = (h: unknown): h is Hero => isCharacterId(h)
 
+/**
+ * Kayıttan gelen sayaç. Bulut kaydı istemciden gelir ve herkese açık profile (`/oyuncu/<ad>`, Skor Tablosu'ndaki yolcu
+ * ayrıntısı) çıkar: nesne ya da metin gelirse React çizimde çöker, profili açan her yolcunun ekranı düşerdi. Yalnız sonlu,
+ * negatif olmayan tamsayı geçer; gerisi 0.
+ */
+const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0)
+
 /** Vitrin: sabitlenenler (kazanılmış olanlar); hiç sabitlenmediyse en son kazanılan üç başarım */
 export function showcase(earned: string[], pins: string[] | undefined): string[] {
-  const own = (pins ?? []).filter((id, i, a) => earned.includes(id) && a.indexOf(id) === i).slice(0, 3)
-  if (own.length || (pins && pins.length)) return own
+  // kayıttaki `pins` dizi olmayabilir (istemciden gelir): yoksa sayılır
+  const list = Array.isArray(pins) ? pins : undefined
+  const own = (list ?? []).filter((id, i, a) => earned.includes(id) && a.indexOf(id) === i).slice(0, 3)
+  if (own.length || (list && list.length)) return own
   return ACHIEVEMENTS.filter((a) => earned.includes(a.id)).map((a) => a.id).slice(-3).reverse()
 }
 
@@ -84,7 +93,7 @@ export function profileFromSave(s: Save, today: string, who: { name: string; sin
     since: who.since ?? null,
     hero,
     kit: kitOf(s, hero) ?? NO_KIT,
-    scarf: scarfIdOf(s, hero),
+    scarf: scarfFor(scarfIdOf(s, hero)).id,
     title: travelerTitle(titleFacts(s, today)),
     cities,
     earned,
@@ -97,12 +106,12 @@ export function profileFromSave(s: Save, today: string, who: { name: string; sin
       golds: Object.values(cities).filter((c) => c.medal === 'altin').length,
       seals: LEVELS.filter((l) => s.ustalar?.[l.id]).length,
     },
-    trioDays: s.trio?.days ?? 0,
-    streak: liveStreak(s.meydan, today),
+    trioDays: count(s.trio?.days),
+    streak: count(liveStreak(s.meydan, today)),
     podium: {},
     recent: [],
-    runs: stats.runs,
-    playMs: stats.playMs,
+    runs: count(stats.runs),
+    playMs: count(stats.playMs),
   }
 }
 

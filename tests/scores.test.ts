@@ -617,6 +617,34 @@ describe('güvenlik', () => {
   })
 })
 
+describe('bozuk gövde ve bozuk bulut kaydı', () => {
+  const V = { id: '00000000-0000-4000-8000-0000000000a2', name: 'Vitrin', token: '8'.repeat(40) }
+  beforeAll(async () => {
+    await pg.query(`insert into seksek_players (id, name, name_key, password_hash) values ($1, $2, $3, 'x')`, [V.id, V.name, V.name.toLocaleLowerCase('tr')])
+    await pg.query(`insert into seksek_sessions (player_id, token_hash) values ($1, $2)`, [V.id, sha(V.token)])
+  })
+
+  it('hayalet: null, sayı ya da dizi gövde 500 değil 400', async () => {
+    for (const body of ['null', '5', '[]', '"x"']) {
+      const r = await ghostApi.POST(new NextRequest('http://x/api/ghosts', { method: 'POST', body, headers: { cookie: `seksek_oturum=${V.id}.${V.token}` } }))
+      expect(r.status, body).toBe(400)
+    }
+  })
+
+  it('herkese açık profil: kayıttaki bozuk sayaç, vitrin ve atkı başka yolcuya çıkmaz (çizimde çökertmez)', async () => {
+    const data = { meydan: { day: istanbulDay(new Date()), streak: { x: 1 } }, stats: { runs: { a: 1 }, playMs: 'x' }, trio: { days: { y: 2 } }, pins: 'abc', scarf: { x: 1 } }
+    const put = await saveApi.PUT(new NextRequest('http://x/api/players/save', { method: 'PUT', body: JSON.stringify({ data }), headers: { cookie: `seksek_oturum=${V.id}.${V.token}` } }))
+    expect(put.status).toBe(200)
+    const r = await profileApi.GET(new NextRequest('http://x/api/players/profile?name=vitrin', { headers: { 'x-forwarded-for': nextIp() } }))
+    expect(r.status).toBe(200)
+    const { profile } = (await r.json()) as { profile: Record<string, unknown> }
+    for (const k of ['streak', 'trioDays', 'runs', 'playMs']) expect(profile[k], k).toBe(0)
+    // vitrin dizi değilse sabitlenmemiş sayılır: kazanılmış başarımlardan seçilir (her biri kimlik metni)
+    expect(Array.isArray(profile.pins) && (profile.pins as unknown[]).every((p) => typeof p === 'string')).toBe(true)
+    expect(profile.scarf).toBe('al')
+  })
+})
+
 describe('puan (en sonda: öteki testlerin şehir sayılarına dokunmaz)', () => {
   it('puan: sunucu hesaplar, en yüksek puan kalır; hatıra ve temiz koşu puanı yükseltir', async () => {
     const gold = LEVELS.find((l) => l.id === 'mardin')!.medals[0]
