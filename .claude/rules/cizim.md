@@ -128,6 +128,11 @@ paths:
   `streak`) fırça damlasıdır. Uçarken gövdenin yöne yatması `HeroAnim.fly`'dan gelir (pozun `tilt`'ine yazma, giriş çıkışta
   sıçrar); kulaç altı anahtar pozdur, gövde dalgalanması `tilt`/`head` ve `holdPose`'ta. Bekleme canlıdır (`stance.ts`
   idlePose): nefeste gövde %1,2 esner, üst gövde salınır (ayak kaymasın diye `lean` değil `tilt`), esinti, göz ucuyla bakış.
+  **Yolcuya özgü hareket üslubu (11 Aralık 2026, `game/heroMoves.ts` `moveStyle`):** fizik herkeste aynı, çizim değil. Lina
+  yüksek zıplamanın tepesinde öne takla atar (`flipAt`, `TUCK`; tam zıplama, altta 30 px boşluk, 1,6 sn arayla; duvarda, dash'te,
+  uçarken ve hareketi azalt'ta yok), yatay dash'te süzülür (`GLIDE_DASH`), inişte sığ çöker ve küçük seker (`hopAt`), kısa
+  adım atar; Teo omuz atar gibi dash atar (`SHOULDER_DASH`), uzun adım, az seken gövde. Yeni yolcu üslubu `STYLES`e yazılır,
+  föyün 6. sırasında görünür (`scripts/art/sheet.cjs`), `tests/heroMoves.test.ts`.
   Uzuv ucunun yuvarlak başı komşu parçadan taşmasın (paça bileğin 2,4 birim üstünde biter, yoksa botun altında top görünür).
   **Yüzme, koşu, kayma (ikinci geçiş).** Yüzme serbest stildir (`swimStrokeInto`): kollar sırayla döner, el yolu omuz
   çevresinde elips, kol iki kemikli ters kinematikle oturur ve dirsek hep aynı yanda kalır; bacak çırpışı süreklidir, omuzlar

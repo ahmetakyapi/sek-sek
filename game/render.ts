@@ -6,6 +6,7 @@ import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossCues, drawBossShots } from './bossFx'
+import { FLIP_COOL, FLIP_ROOM, FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, flipAt, hopAt, moveStyle } from './heroMoves'
 import { INK, LOOKS, POSES, setPainted, airPoseInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
@@ -9263,6 +9264,8 @@ export class Renderer {
   partnerAcc: Kit = NO_KIT
 
   private anims = new WeakMap<Player, HeroAnim>()
+  /** takla açısı ve toplanma (heroMoves flipAt tamponu: kare başına dizi ayrılmaz) */
+  private flipTmp: [number, number] = [0, 0]
 
   /**
    * Oyuncunun (ve co-op eşinin) bu karedeki pozu. Her şey fizik durumundan ve saatten türer, kare hızından bağımsızdır:
@@ -9281,6 +9284,7 @@ export class Renderer {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, px: p.x, rec: 0, recPose: POSES.dash, recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
         wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
+        jv: 0, flipT0: -9, flipped: false,
       }
       this.anims.set(p, a)
     }
@@ -9290,6 +9294,8 @@ export class Renderer {
     const hold = dashing ? null : this.holdPose(p)
     // geçen karede çizilen poz: kip değişirse geçiş buradan başlar (yeni poz aynı tampona yazılmadan önce saklanır)
     copyPose(a.prev, a.out)
+    // yolcunun hareket üslubu (Lina takla atar ve süzülür, Teo omuz atar: game/heroMoves.ts)
+    const mv = moveStyle(self ? this.character.id : this.partnerLook)
     // iniş sertliği: havadaki en büyük düşüş hızından
     if (!p.grounded) a.airMax = Math.max(a.airMax, p.vy)
     else if (!a.grounded) {
@@ -9299,7 +9305,13 @@ export class Renderer {
     }
     if (p.grounded) a.landT += dt
     // kalkış: yerden zıplayarak mı koptu (yürüyüp kenardan düşmek kalkış sayılmaz)
-    if (a.grounded && !p.grounded) a.jumped = p.vy < -120
+    if (a.grounded && !p.grounded) {
+      a.jumped = p.vy < -120
+      a.jv = 0
+      a.flipped = false
+    }
+    // havadaki en hızlı yükseliş: yüksek zıplama mı (takla yalnız onda)
+    if (!p.grounded) a.jv = Math.min(a.jv, p.vy)
     a.airT = p.grounded ? 0 : a.airT + dt
     // duvardan sekme: önceki karede duvara yaslıydı, şimdi duvardan uzağa doğru hızla yükseliyor
     if (a.wall !== 0 && !p.grounded && a.pvy > -150 && p.vy < -200 && Math.sign(p.vx) === -a.wall) {
@@ -9350,6 +9362,17 @@ export class Renderer {
         rot = 0.3 + 0.16 * u + 0.5 * st
         kx = 1 + st
         ky = 1 - st * 0.7
+        if (mv.dash === 'glide') {
+          // süzülüş: gövde yatay, kollar önde ("hareketi azalt"ta yarı yatık)
+          target = GLIDE_DASH
+          rot = (this.still ? 0.7 : 1.22) + 0.1 * u + 0.2 * st
+        } else if (mv.dash === 'shoulder') {
+          // omuz hamlesi: öne eğik, gövde az yatar, kısa ve tok gerilme
+          target = SHOULDER_DASH
+          rot = 0.16 + 0.1 * u + 0.3 * st
+          kx = 1 + st * 0.6
+          ky = 1 - st * 0.4
+        }
       } else {
         // yukarı: roket, çapraz yukarı: yöne uzanan kol · aşağı: ayakla, çapraz aşağı: kayan tekme
         if (ddy < 0) target = fx > 0.3 ? POSES.dashUp : POSES.rocket
@@ -9505,14 +9528,14 @@ export class Renderer {
         const k = Math.min(1.6, speed / PHYS.run)
         // ilk adım: dururken yakın bacak yerden kalkar; inişte öne uzanan yakın bacağın topuğu değer
         if (a.mode !== 'run') a.ph = a.mode === 'air' || a.mode === 'wall' ? 0.02 : 0.36
-        a.ph = (a.ph + (speed * dt) / ((strideLength(k, look?.rs) * HERO_SIZE) / 100)) % 1
+        a.ph = (a.ph + (speed * dt) / ((strideLength(k, look?.rs) * mv.stride * HERO_SIZE) / 100)) % 1
         pose = gaitInto(a.out, a.ph, k, look?.rs)
         // hızlanırken gövde öne eğilir (ilk adımlar ve dönüşten sonraki itiş okunur)
         pose.tilt = (pose.tilt ?? 0) + 0.13 * Math.max(0, Math.min(1, (a.acc * p.facing) / PHYS.accelGround))
         // adımın ağırlığı: topuk değdikten hemen sonra gövde bir tık basılır, itişte uzar (hacim korunur; evreye bağlı,
         // yürüyüşte yok denecek kadar az). "Hareketi azalt" açıkken yok
         if (!this.still) {
-          const sq = Math.cos(Math.PI * 4 * (a.ph - 0.07)) * RUN_SQUASH * Math.min(1, Math.max(0, (k - 0.35) / 0.65))
+          const sq = Math.cos(Math.PI * 4 * (a.ph - 0.07)) * RUN_SQUASH * mv.bob * Math.min(1, Math.max(0, (k - 0.35) / 0.65))
           kx += sq * 0.7
           ky -= sq
         }
@@ -9547,10 +9570,26 @@ export class Renderer {
       if (a.landT < 0.5 && !brake) {
         // iniş: sönümlü yay; yere değdiği an düz başlar, ~45 ms'de en derine çöker (sertlikle derinleşir), sonra
         // hafifçe uzayıp oturur (squash ve stretch; hacim korunur). Koşarak inişte çöküş daha sığ.
-        const sq = a.hard * 1.85 * Math.exp(-11 * a.landT) * Math.sin(26 * a.landT) * (mode === 'run' ? 0.6 : 1)
+        const sq = a.hard * 1.85 * mv.land * Math.exp(-11 * a.landT) * Math.sin(26 * a.landT) * (mode === 'run' ? 0.6 : 1)
         if (sq > 0) pose = landInto(a.tmp, pose, Math.min(1, sq))
         kx = 1 + 0.18 * sq
         ky = 1 - 0.15 * sq
+        if (mv.hop && !this.still && a.hard > 0.5) dy -= hopAt(a.landT) * a.hard
+      }
+    }
+    // takla (Lina): yüksek zıplamanın tepesinde öne, yalnız çizim. Her zıplamada değil: tam zıplama, altta boşluk, son
+    // takladan biraz zaman geçmiş olmalı; duvarda, dash'te, tutunurken, uçarken ve "hareketi azalt"ta yok
+    if (mv.flip && !this.still && mode === 'air' && !a.flipped && a.jumped && a.soar === 0 && a.wjT > 0.4 && a.jv < -PHYS.jumpV * 0.85 && p.vy > -140 && p.vy < 60 && this.t - a.flipT0 > FLIP_COOL && this.groundBelow(p) >= FLIP_ROOM) {
+      a.flipT0 = this.t
+      a.flipped = true
+    }
+    if (this.t - a.flipT0 < FLIP_T) {
+      if (dashing || hold || mode === 'wall' || this.still) a.flipT0 = -9
+      else {
+        const [ang, tuck] = flipAt(this.t - a.flipT0, this.flipTmp)
+        rot += ang
+        pivot = DASH_PIVOT
+        pose = lerpPoseInto(a.tmp, pose, TUCK, tuck)
       }
     }
     a.stopT += dt
@@ -10306,6 +10345,10 @@ interface HeroAnim {
   lvx: number
   /** koşudan durmaya geçtiğinden beri geçen süre (denge salınımı) */
   stopT: number
+  /** havadaki en hızlı yükseliş (yüksek zıplama mı), son taklanın başladığı an ve bu havada takla atıldı mı */
+  jv: number
+  flipT0: number
+  flipped: boolean
 }
 
 /** poz kipleri: kip değişince poz son çizilen pozdan yumuşakça geçer */
