@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace, nextInBook, plateOf } from '@/game/levels'
+
+/** Yurt dışı defterleri (`WORLD_BOOKS`): Türkiye sayımına girmez, sırayla açılır, bölüm sonu başka deftere geçmez. */
+describe('yurt dışı defterleri', () => {
+  it('her defter şehri kendi defterinde, planında ve ALL_LEVELS içinde; Türkiye listesinde değil', () => {
+    for (const b of WORLD_BOOKS) {
+      for (const l of b.levels) {
+        expect(l.book).toBe(b.id)
+        expect(l.country).toBeTruthy()
+        expect(b.plan.some((p) => p.id === l.id)).toBe(true)
+        expect(ALL_LEVELS).toContain(l)
+        expect(LEVELS).not.toContain(l)
+      }
+      // oynanır şehirler planın sırasıyla gelir (defter ekranı planı sırayla gösterir)
+      const order = b.levels.map((l) => b.plan.findIndex((p) => p.id === l.id))
+      expect(order).toEqual([...order].sort((x, y) => x - y))
+      expect(new Set(b.plan.map((p) => p.id)).size).toBe(b.plan.length)
+    }
+    expect(LEVELS.every((l) => !l.book)).toBe(true)
+    expect(ALL_LEVELS.length).toBe(LEVELS.length + WORLD_BOOKS.reduce((a, b) => a + b.levels.length, 0))
+  })
+
+  it('kimlikler bütün defterlerde tek', () => {
+    const ids = [...LEVELS.map((l) => l.id), ...WORLD_BOOKS.flatMap((b) => b.plan.map((p) => p.id))]
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('defterin ilki açık, sonraki öncekini bitirince açılır', () => {
+    for (const b of WORLD_BOOKS) {
+      if (!b.levels.length) continue
+      expect(bookOpen(b.levels[0].id, {})).toBe(true)
+      if (b.levels.length > 1) {
+        expect(bookOpen(b.levels[1].id, {})).toBe(false)
+        expect(bookOpen(b.levels[1].id, { [b.levels[0].id]: {} })).toBe(true)
+      }
+    }
+    // Türkiye şehri defterle açılmaz
+    expect(bookOpen(LEVELS[0].id, {})).toBe(false)
+  })
+
+  it('bölüm sonu defterin içinde kalır: son şehirden sonra null', () => {
+    for (const b of WORLD_BOOKS) {
+      b.levels.forEach((l, i) => {
+        const n = nextInBook(l.id)
+        if (i + 1 < b.levels.length) expect(ALL_LEVELS[n!]).toBe(b.levels[i + 1])
+        else expect(n).toBeNull()
+        expect(bookPlace(l.id)).toEqual({ book: b, index: i })
+      })
+    }
+    expect(nextInBook(LEVELS[0].id)).toBeNull()
+    expect(bookPlace(LEVELS[0].id)).toBeNull()
+  })
+
+  it('plaka: Türkiye il kodu, defterde şerit + ülke kısaltması', () => {
+    expect(plateOf(LEVELS[0]).strip).toBeUndefined()
+    for (const b of WORLD_BOOKS)
+      for (const l of b.levels) {
+        const p = plateOf(l)
+        expect(p.strip).toBe(b.strip)
+        expect(p.book).toBe(b.id)
+        expect(p.text).toMatch(/^[A-Z]{2}$/)
+      }
+  })
+})

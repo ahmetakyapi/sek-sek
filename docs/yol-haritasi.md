@@ -1,0 +1,82 @@
+# Sek-Sek Yol Haritası: Dünya Defterleri
+
+Bu belge yurt dışı defterlerinin (Avrupa, Amerika, Asya) sırasını, her şehrin taslak fikrini ve sıradaki mekanik ile
+karakter adaylarını tutar. Karar kullanıcınındır; burada yazanlar öneridir. Bir şehir yapıldıkça satırına ✅ ve tarih yazılır.
+Nasıl yapılır: `.claude/skills/yeni-dunya-sehri` (şehir ya da yeni defter), `.claude/skills/yeni-mekanik` (yeni karo).
+
+Altyapı (11 Aralık 2026): `game/levels.ts` `WORLD_BOOKS` her defteri bir kayıtla tutar (ad, alt yazı, plaka şeridi, renk,
+oynanır şehirler, plan). Şehri olan her defter ana menüde Türkiye kartının yanında kendi defter kartını alır; şehri olmayan defter
+görünmez. Avrupa'nın kendi haritalı ekranı var (`EuropeBook.tsx`); Amerika ve Asya kendi haritaları yapılana dek genel defter
+ekranında açılır (`WorldBook.tsx`). İskelet tek
+komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
+
+## Avrupa Defteri (6/12 oynanır)
+
+| Sıra | Şehir | Zorluk | Fikir | Durum |
+|---|---|---|---|---|
+| 1 | Atina | Orta | Plaka, Agora, Likavitos, Akropolis; baykuş sikkesi boss | ✅ 11 Aralık 2026 |
+| 2 | Roma | Zor | Tiber, Trevi, Forum, Kolezyum yeraltı; Kolezyum aslanı | ✅ 11 Aralık 2026 |
+| 3 | Paris | Orta | Seine kıyısında tekne, Notre-Dame Gargoyle'ü | ✅ 11 Aralık 2026 |
+| 4 | Amsterdam | Orta | kanal teknesi, açılır köprüler, Kanal Balıkçılı | ✅ 11 Aralık 2026 |
+| 5 | Prag | Zor | tramvay, açılır köprü, Prag Golemi | ✅ 11 Aralık 2026 |
+| 6 | Viyana | Zor | Ring tramvayı, Çift Başlı Kartal | ✅ 11 Aralık 2026 |
+| 7 | Barselona | | Sagrada Familia iskelesi, Park Güell mozaiği | Yakında |
+| 8 | Lizbon | | yokuş tramvayı (`/` akrabası), azulejo, Belém | Yakında |
+| 9 | Londra | | çift katlı otobüs, Thames, saat kulesi | Yakında |
+| 10 | Berlin | | duvar parçaları, U-Bahn, Brandenburg Kapısı | Yakında |
+| 11 | Venedik | | gondol (`-` teknesinin akrabası), köprüler, gelgit (Mersin `A`) | Yakında |
+| 12 | Budapeşte | | termal hamam (Afyon havuz teyzesi akrabası), Zincirli Köprü | Yakında |
+
+## Amerika Defteri (plan hazır, şehir yok)
+
+| Sıra | Şehir | Zorluk önerisi | Fikir |
+|---|---|---|---|
+| 1 | New York | Orta | yangın merdiveni (yeni mekanik adayı), metro, Central Park, köprü kablosu teleferik |
+| 2 | Meksiko | Orta | Teotihuacan basamakları, trajinera kanalları, Ölüler Günü çiçek tarlası |
+| 3 | Havana | Kolay | Malecón dalgaları (gelgit akrabası), eski arabalar (yürüyen bant), salsa ritmi |
+| 4 | Rio de Janeiro | Orta | Şeker Somunu teleferiği, Selarón merdiveni, sahil |
+| 5 | Buenos Aires | Zor | La Boca'nın renkli tenekeleri, tango ritmi (ritim blokları), Obelisk |
+| 6 | Cusco | Zor | And Dağları, inka taş duvarları, rüzgâr (gerçek kuvvet), lama dost |
+
+## Asya Defteri (plan hazır, şehir yok)
+
+| Sıra | Şehir | Zorluk önerisi | Fikir |
+|---|---|---|---|
+| 1 | Tokyo | Orta | neon sokak, Shinkansen (hızlı yatay platform), Shibuya geçidi, bambu yayı (yeni mekanik adayı) |
+| 2 | Kyoto | Kolay | torii tüneli (Fushimi Inari), Arashiyama bambu ormanı, çay evi |
+| 3 | Seul | Orta | Gyeongbokgung, Namsan kulesi teleferiği, gece pazarı |
+| 4 | Pekin | Zor | Çin Seddi burçları, Yasak Şehir avluları, uçurtma (kanat halkası akrabası) |
+| 5 | Bangkok | Orta | yüzen pazar (yüzen ada akrabası), tuk-tuk, tapınak basamakları |
+| 6 | Semerkant | Zor | Registan'ın mavi çinileri, İpek Yolu kervanı, minare tırmanışı |
+
+## Mekanik adayları (defter başına bir iki)
+
+Avrupa ile gelenler (11 Aralık 2026): binilen araç (kanal teknesi `-`, tramvay `/`) ve açılır köprü `,` (`bolumler.md`).
+Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen pazarında tekne).
+
+| Mekanik | Nerede | Kısa kural taslağı |
+|---|---|---|
+| Yangın merdiveni | New York | yalnız yukarı geçilen tek yönlü basamak; aşağı düşülmez, yukarı tırmanılır |
+| Bambu yayı | Tokyo, Kyoto | üstüne basınca eğilir, bırakınca yönlü fırlatır (yayın yönlü akrabası) |
+| Vals pisti | Viyana ikinci parça | ritimle yön değiştiren kayan zemin (bandın 3/4 tempolu akrabası) |
+| Dönen saat dişlisi | Prag ikinci parça | saat yönünde dönen platform, tepede kısa bekler |
+| Uçurtma ipi | Pekin | rüzgârla yükselen tutunma noktası (halatın havadaki akrabası) |
+
+Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister (`yeni-mekanik`); şehir haritası mekanik bitmeden çizilmez.
+
+## Karakter adayları
+
+Oynanır yolcular: Uktun, Memo ve Avrupa'da açılan Lina (Viyanalı kemancı, Atina bitince) ile Teo (Lizbonlu kurye-fotoğrafçı,
+Avrupa'da 3 şehir bitince). Fizik herkeste aynıdır; fark görünüm, imza bekleme hareketi ve sözdedir. Sonraki adaylar (her
+defter kendi misafir yolcusunu açabilir: Amerika'da biri, Asya'da biri):
+
+- **Defne** (Antakyalı aşçı çırak): koşarken önlük uçuşur, dash'te tava sallar, beklerken künefe tadar.
+- **Ayaz** (Trabzonlu kemençeci genç): zıplayışta kemençe yayı çizgi bırakır, beklerken horon adımı.
+- **Lale** (İstanbullu sokak ressamı): dash izinde boya lekesi, inişte renkli damla.
+
+## Sonraki içerik fikirleri
+
+- Defter başına bir "kartpostal" başarımı (defterin bütün hatıraları) ve defter sonu sahnesi (Türkiye'nin `Ending`i gibi kısa).
+- Haftanın Şehri ve Günlük'e yurt dışı şehirlerini katmak (şimdilik yalnız Türkiye: `LEVELS`); önce kural listelerinin
+  defter şehirlerinde doğrulanması gerekir (`verify-rules`, Ayna Yolu).
+- Defter şehirlerine Usta Parkuru kesiti (`/yeni-parkur`).

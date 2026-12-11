@@ -13,15 +13,18 @@ export interface Npc {
   text: string
 }
 
+/** yurt dışı defterleri (`game/levels.ts` WORLD_BOOKS); yeni defter buraya da yazılır */
+export type BookId = 'avrupa' | 'amerika' | 'asya'
+
 export interface LevelDef {
   id: string
   city: CityKey
   name: string
   /** il plaka kodu (Avrupa Defteri'nde ülkenin telefon kodu) */
   plate: number
-  /** ayrı defter: 'avrupa' (Türkiye defterlerinin sayımına, ilerlemesine ve modlarına girmez) */
-  book?: 'avrupa'
-  /** Avrupa Defteri'nde şehrin ülkesi */
+  /** yurt dışı defteri (Türkiye defterlerinin sayımına, ilerlemesine ve modlarına girmez; `WORLD_BOOKS`) */
+  book?: BookId
+  /** yurt dışı defterinde şehrin ülkesi */
   country?: string
   subtitle: string
   difficulty: 'Kolay' | 'Orta' | 'Zor' | 'Çok Zor'

@@ -13,10 +13,10 @@
  *              `origin/main`dekinden büyükse sürüm zaten artmıştır (ayni), değilse yeni.
  *   --kuru     hiçbir şey yazmaz; dokunacağı dosyaları ve yapacaklarını gösterir.
  *   --zorla    dokunacağı dosyalarda kaydedilmemiş değişiklik olsa da yazar (geri alma talimatı o zaman güvenli değildir).
- *   --defter   yurt dışı defteri: `avrupa` (11 Aralık 2026). Şehir LEVELS yerine o defterin dizisine (EUROPE) girer; Türkiye'ye
+ *   --defter   yurt dışı defteri: `avrupa` | `amerika` | `asya` (11 Aralık 2026). Şehir LEVELS yerine o defterin dizisine (EUROPE, AMERICA, ASIA) girer; Türkiye'ye
  *              özgü kayıtlar (Türkiye haritası, plaka testi, harita sürümü ve ORDERS, sürüm notu, il sayıları, README) yazılmaz.
  *              Gerekenler: --ad, --plaka (ülkenin telefon kodu), --ulke "Fransa", --kod FR; isteğe bağlı --ad-en "Paris",
- *              --ulke-en "France". Plan listesinde (EUROPE_PLAN) yoksa sona eklenir. Yol: `.claude/skills/yeni-dunya-sehri`.
+ *              --ulke-en "France". Defterin planında (EUROPE_PLAN, AMERICA_PLAN, ASIA_PLAN) yoksa sona eklenir. Yol: `.claude/skills/yeni-dunya-sehri`.
  *
  * İdempotent: şehir zaten varsa (CityKey, LEVELS ya da game/cities/<id>.ts) hiçbir şeye dokunmadan hata verir. Bütün
  * düzenlemeler önce bellekte yapılır; bir çapa bulunamazsa hiçbir dosya yazılmaz ve hangi çapanın bulunamadığı söylenir.
@@ -28,13 +28,12 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ALL_LEVELS, EUROPE, EUROPE_PLAN, LEVELS } from '../game/levels'
-import type { LevelDef } from '../game/types'
+import { ALL_LEVELS, LEVELS, bookById } from '../game/levels'
+import type { BookId } from '../game/types'
 import { MAP_VERSION, ORDERS } from '../lib/storage'
 import { ilOf } from './iller'
 
 const root = join(import.meta.dirname, '..')
-const BOOKS_LISTS = { avrupa: EUROPE }
 
 // ---------- argümanlar ----------
 const argv = process.argv.slice(2)
@@ -55,11 +54,15 @@ if (!id || flag('yardim') || flag('help')) {
 }
 if (!/^[a-z]+$/.test(id)) die(`kimlik yalnız ASCII küçük harf olmalı: "${id}" (ör. samsun, kahramanmaras)`)
 
-// yurt dışı defteri: şehrin dizisi ve plan tablosu (yeni defter eklenince buraya: game/levels.ts'te aynı kalıpta dizi + plan)
-const BOOKS = { avrupa: { list: 'EUROPE', plan: 'EUROPE_PLAN' } } as const
+// yurt dışı defteri: şehrin dizisinin ve plan tablosunun adı (yeni defter eklenince buraya: game/levels.ts'te aynı kalıpta dizi + plan, WORLD_BOOKS)
+const BOOKS: Record<BookId, { list: string; plan: string }> = {
+  avrupa: { list: 'EUROPE', plan: 'EUROPE_PLAN' },
+  amerika: { list: 'AMERICA', plan: 'AMERICA_PLAN' },
+  asya: { list: 'ASIA', plan: 'ASIA_PLAN' },
+}
 const bookArg = opt('defter')
 if (bookArg && !(bookArg in BOOKS)) die(`--defter: ${Object.keys(BOOKS).join(' | ')} (yeni defter için önce game/levels.ts'e dizisini ekle)`)
-const book = bookArg as keyof typeof BOOKS | undefined
+const book = bookArg as BookId | undefined
 const il = book ? undefined : ilOf(id)
 const name = opt('ad') ?? il?.ad ?? die(`"${id}" 81 il listesinde yok: --ad "Ad" ver`)
 const plate = Number(opt('plaka') ?? il?.plaka ?? die('--plaka ver'))
@@ -79,7 +82,7 @@ const dry = flag('kuru')
 
 // ---------- durum ----------
 // defterli şehirde sıra o defterin son şehri (yoksa Türkiye'nin sonu: yalnız çizim ödünç almak için)
-const bookList = book ? (BOOKS_LISTS[book] as LevelDef[]) : null
+const bookList = book ? bookById(book).levels : null
 const prev = bookList?.length ? bookList[bookList.length - 1] : LEVELS[LEVELS.length - 1]
 if (opt('sonra') && opt('sonra') !== prev.id) die(`son şehir "${prev.id}", --sonra "${opt('sonra')}" dedi: sıra değişmiş, önce bak (araya şehir ekleme desteklenmez)`)
 const read = (p: string) => readFileSync(join(root, p), 'utf8')
@@ -315,12 +318,12 @@ ${[1, 2, 3, 4, 5].map((k) => `      ${q(`${T}: ${name} ${k}. tabela: parçanın 
   ),
 )
 
-if (book && !EUROPE_PLAN.some((p) => p.id === id))
+if (book && !bookById(book).plan.some((p) => p.id === id))
   plan.edit(
     'game/levels.ts',
     `${BOOKS[book].plan} planı`,
     intoTable(
-      `export const ${BOOKS[book].plan}: { id: string; name: string; nameEn: string; country: string; countryEn: string; code: string }[] = [`,
+      `export const ${BOOKS[book].plan}: BookPlace[] = [`,
       `  { id: '${id}', name: ${q(name)}, nameEn: ${q(opt('ad-en') ?? name)}, country: ${q(country!)}, countryEn: ${q(opt('ulke-en') ?? country!)}, code: '${code}' },\n`,
       '\n]',
     ),

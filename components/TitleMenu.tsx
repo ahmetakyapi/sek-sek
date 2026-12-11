@@ -8,7 +8,7 @@ import { useTilt } from '@/components/useTilt'
 import type { Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
 import { LEVELS } from '@/game/levels'
-import type { CityKey, LevelDef } from '@/game/types'
+import type { BookId, CityKey, LevelDef } from '@/game/types'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { getSync, subscribeSync } from '@/lib/cloud'
 import { useLang, useT } from '@/lib/i18n'
@@ -81,9 +81,9 @@ export default function TitleMenu(props: {
   trio: number
   /** Mağaza'da harcanabilir parça */
   wallet: number
-  /** Avrupa Defteri: biten ve planlanan şehir sayısı */
-  europeDone: number
-  europeTotal: number
+  /** yurt dışı defterleri (şehri olanlar): biten ve planlanan şehir sayısı */
+  books: { id: BookId; region: string; strip: string; tone: string; done: number; total: number }[]
+  onBook: (id: BookId) => void
   /** Modlar'ın "Sana Önerilen" ilk modu (günlük dışında); yoksa boş */
   modeHint?: ModeId
   music: boolean
@@ -94,7 +94,7 @@ export default function TitleMenu(props: {
   onCity: (index: number) => void
   /** açılan en ileri şehrin sırası */
   unlocked: number
-  onScreen: (s: 'map' | 'europe' | 'notebook' | 'character' | 'shop' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about' | 'editor') => void
+  onScreen: (s: 'map' | 'notebook' | 'character' | 'shop' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about' | 'editor') => void
   onMusic: () => void
   langSwitch: React.ReactNode
 }) {
@@ -282,7 +282,12 @@ export default function TitleMenu(props: {
           <div className="short:grid short:grid-cols-3 short:gap-1.5">
             <Group label={t('Oyna')} />
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">
-              <Tile icon="map" hue="#8fd694" label={t('Şehirler')} sub={t('{n}/{m} şehir bitti', { n: done, m: total })} onClick={() => props.onScreen('map')} />
+              {/* defterler üstte, Modlar ve Skorlar altta (11 Aralık 2026, kullanıcı): önce Türkiye, sonra şehri olan her yurt dışı defteri
+                  (WORLD_BOOKS); Harita Yap Modlar'da (Bölüm Düzenleyici kutucuğu) */}
+              <BookCard plate="81" label={t('Türkiye')} hue="#e8574a" done={done} total={total} onClick={() => props.onScreen('map')} />
+              {props.books.map((b) => (
+                <BookCard key={b.id} book={b.id} strip={b.strip} plate="★" label={t(b.region)} hue={b.tone} done={b.done} total={b.total} isNew={b.done === 0} onClick={() => props.onBook(b.id)} />
+              ))}
               <Tile
                 icon="modes"
                 hue="#ffcc66"
@@ -294,8 +299,6 @@ export default function TitleMenu(props: {
                 onClick={() => props.onScreen('modes')}
             />
               <Tile icon="trophy" hue="#f5b84a" label={t('Skorlar')} sub={t('Sıralaman ve rekorlar')} onClick={() => props.onScreen('scores')} />
-              {/* Avrupa Defteri (11 Aralık 2026, kullanıcı): ayrı defter; Harita Yap Modlar'da (Bölüm Düzenleyici kutucuğu) */}
-              <Tile icon="star" hue="#ffd84a" label={t('Avrupa Defteri')} sub={t('{n}/{m} şehir · Atina’dan Viyana’ya', { n: props.europeDone, m: props.europeTotal })} badge={props.europeDone === 0 ? t('Yeni') : undefined} onClick={() => props.onScreen('europe')} />
             </div>
             <Group label={t('Senin')} />
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">
@@ -359,6 +362,41 @@ function Group({ label }: { label: string }) {
     <p className="mb-1 mt-2.5 flex items-center gap-2 text-[11px] font-bold tracking-[0.16em] text-muted max-sm:hidden short:hidden">
       {label.toLocaleUpperCase('tr')} <span className="h-px flex-1 bg-line" />
     </p>
+  )
+}
+
+/**
+ * Defter kartı (11 Aralık 2026, kullanıcı: "Türkiye ve Avrupa Defteri üstte, altında Modlar ve Skorlar; Türkiye altında Defteri").
+ * Plaka rozeti (TR il sayısı ya da defterin şeridi), büyük bölge adı, altında küçük "Defteri · ilerleme", dipte defterin renginde
+ * ilerleme çizgisi. Kutucukla aynı kabuk (`menu-tile`): hover, odak ve telefon düzeni ortak.
+ */
+function BookCard({ label, plate, strip, book, hue, done, total, isNew, onClick }: { label: string; plate: string; strip?: string; book?: BookId; hue: string; done: number; total: number; isNew?: boolean; onClick: () => void }) {
+  const t = useT()
+  const pct = total ? Math.round((done / total) * 100) : 0
+  return (
+    <button style={{ ['--tone' as string]: hue }} className="menu-tile book-card group relative flex min-h-[56px] items-center gap-2.5 overflow-hidden py-2 pl-2.5 pr-2.5 text-left short:gap-1.5 short:px-1.5 max-sm:min-h-[40px] max-sm:py-1 tight:min-h-[42px] tight:py-1 short:min-h-[40px] short:py-1" onClick={onClick} aria-label={`${label} ${t('Defteri')}: ${t('{n}/{m} şehir bitti', { n: done, m: total })}`}>
+      <span className="plate shrink-0 text-[15px] max-sm:text-[12px] short:text-[12px]" data-code={strip} data-book={book} aria-hidden>
+        <span>{plate}</span>
+      </span>
+      <span className="min-w-0 flex-1 leading-none transition-[padding] duration-200 group-hover:pr-4 max-sm:group-hover:pr-0 short:group-hover:pr-0">
+        <span className="flex items-center gap-1.5 font-display text-[19px] text-cream max-sm:text-[16px] short:text-[14px]">
+          {label}
+          {isNew && <span className="tile-badge ml-auto whitespace-nowrap max-sm:hidden short:hidden">{t('Yeni')}</span>}
+        </span>
+        <span className="mt-1 block whitespace-nowrap text-[12px] text-muted max-sm:hidden short:hidden">
+          <span className="font-bold tracking-[0.08em] text-[color:var(--tone)]">{t('Defteri').toLocaleUpperCase('tr')}</span>
+          {' · '}
+          <span className="tabular-nums">{done}/{total}</span>
+        </span>
+      </span>
+      <span aria-hidden className="tile-go max-sm:hidden short:hidden">
+        →
+      </span>
+      {/* dipte ilerleme çizgisi: defterin renginde, boşu soluk */}
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-ink/60">
+        <span className="block h-full bg-[color:var(--tone)] transition-[width] duration-500" style={{ width: `${Math.max(pct, done ? 4 : 0)}%` }} />
+      </span>
+    </button>
   )
 }
 

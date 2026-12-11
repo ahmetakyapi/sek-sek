@@ -6,7 +6,7 @@ import { medalFor } from '@/components/medal'
 import { MedalBadge, Overlay, ic } from '@/components/ui'
 import { EU_COUNTRY, EU_LAND, EU_MAP_H, EU_MAP_W, EU_PIN } from '@/components/euMap'
 import { BOSSES } from '@/game/boss'
-import { ALL_LEVELS, EUROPE, EUROPE_PLAN, europeOpen } from '@/game/levels'
+import { ALL_LEVELS, EUROPE, EUROPE_PLAN, bookOpen } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime, type Save } from '@/lib/storage'
 
@@ -120,7 +120,7 @@ export function EuropeBook({ save, onPlay, onBack }: { save: Save; onPlay: (idx:
     () =>
       EUROPE_PLAN.map((p, i) => {
         const raw = EUROPE.find((l) => l.id === p.id)
-        const state: State = !raw ? 'soon' : save.best[raw.id] ? 'done' : europeOpen(p.id, save.best) ? 'open' : 'locked'
+        const state: State = !raw ? 'soon' : save.best[raw.id] ? 'done' : bookOpen(p.id, save.best) ? 'open' : 'locked'
         return { p, i, raw, state }
       }),
     [save.best],
@@ -156,7 +156,7 @@ export function EuropeBook({ save, onPlay, onBack }: { save: Save; onPlay: (idx:
 
   return (
     <Overlay>
-      <div className="rise eu-book flex w-full max-w-6xl flex-col p-4 sm:p-6 short:py-3 wide:max-h-[calc(100dvh-32px)]">
+      <div className="rise eu-book flex max-h-[calc(100dvh-32px)] w-full max-w-6xl flex-col p-4 sm:p-6 short:py-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <StarRing filled={done} total={EUROPE_PLAN.length} />
@@ -175,9 +175,9 @@ export function EuropeBook({ save, onPlay, onBack }: { save: Save; onPlay: (idx:
           </button>
         </div>
 
-        <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-4 wide:grid-cols-[1.2fr_1fr]">
-          {/* harita */}
-          <div className="flex min-h-0 flex-col gap-3">
+        <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-4 short:grid-rows-1 wide:grid-cols-[1.2fr_1fr] wide:grid-rows-1">
+          {/* harita (yatay telefonda yer yok: yalnız liste) */}
+          <div className="flex min-h-0 flex-col gap-3 short:hidden">
             <figure className="eu-map relative m-0 aspect-[1000/760] shrink-0 overflow-hidden rounded-md">
               <svg viewBox={`0 0 ${EU_MAP_W} ${EU_MAP_H}`} className="block h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('Avrupa Defteri rotası')}>
                 <defs>
@@ -259,7 +259,7 @@ export function EuropeBook({ save, onPlay, onBack }: { save: Save; onPlay: (idx:
           </div>
 
           {/* şehir kartları */}
-          <ol ref={listRef} className="stagger overlay-scroll grid min-h-0 grid-cols-1 content-start gap-2 pr-1 min-[560px]:grid-cols-2 wide:grid-cols-1 wide:overflow-y-auto">
+          <ol ref={listRef} className="stagger overlay-scroll grid min-h-0 grid-cols-1 content-start gap-2 pr-1 min-[560px]:grid-cols-2 overflow-y-auto wide:grid-cols-1">
             {plan.map(({ p, i, raw, state }) => {
               const lv = raw ? localize(raw, lng) : null
               const best = raw ? save.best[raw.id] : undefined

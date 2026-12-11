@@ -685,11 +685,19 @@ button.mode-card:focus-visible {
 .plate span {
   padding: 0.15em 0.35em;
 }
-/* Avrupa Defteri: AB plakası gibi mavi şeritte "EU", içinde ülke kısaltması */
+/* Yurt dışı defterleri: şeritte defterin kısaltması, içinde ülke kısaltması (`WORLD_BOOKS`). Avrupa AB plakası gibi mavi-sarı. */
 .plate[data-code]::before {
   content: attr(data-code);
   background: #003399;
   color: #ffcc00;
+}
+.plate[data-book="amerika"]::before {
+  background: #0b6b5a;
+  color: #fff3c4;
+}
+.plate[data-book="asya"]::before {
+  background: #a3122a;
+  color: #ffe08a;
 }
 
 }

@@ -25,6 +25,7 @@ import Race from '@/components/Race'
 import { DNF, DailyEnd, DuelEnd, DuelSetup, DuelTurn, ModesHub, RuleSetup, duelLevel, duelTerms, type DailyResult, type DuelSetupValue } from '@/components/Modes'
 import { ChallengeEnd, ChallengeList, nextChallenge, type ChallengeResult } from '@/components/Challenges'
 import { EuropeBook } from '@/components/EuropeBook'
+import { WorldBookScreen } from '@/components/WorldBook'
 import { TournamentHub } from '@/components/Tournament'
 import { EventHub } from '@/components/Etkinlik'
 import { GorevlerHub } from '@/components/Gorevler'
@@ -50,7 +51,7 @@ import { kitParts, partKey, planBundleBuy, setOutfit, toOutfit } from '@/game/se
 import { ACCESSORIES, HEROES, earned, kitKey, ownedKey, walletOf, type AccessoryId, type Hero, type HeroLook, type Kit } from '@/game/accessories'
 import { mirrorLevel } from '@/game/mirror'
 import { customLevel, decodeMap } from '@/lib/customLevel'
-import type { LevelDef } from '@/game/types'
+import type { BookId, LevelDef } from '@/game/types'
 import { LangProvider, characterFor, localize, makeT, storyFor, useLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
 import { RankTag } from '@/components/RankTag'
@@ -72,7 +73,7 @@ import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/ustalar'
 import { BOSSES } from '@/game/boss'
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
-import { ALL_LEVELS, EUROPE, LEVELS, europeOpen, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookById, bookOpen, bookPlace, nextInBook, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
 import { Renderer } from '@/game/render'
 import type { CbMode } from '@/game/colorBlind'
 import CbPreview from '@/components/CbPreview'
@@ -123,9 +124,9 @@ interface Tutorial {
 const freshTutorial = (startX: number): Tutorial => ({ startX, walked: false, jumped: false, got: false, flag: false, dashed: false })
 
 /** "Yeni Yolcu" kutlamasının çıkabildiği ekranlar */
-const CALM_SCREENS: ReadonlySet<string> = new Set(['title', 'intro', 'map', 'europe', 'shop', 'modes', 'character'])
+const CALM_SCREENS: ReadonlySet<string> = new Set(['title', 'intro', 'map', 'book', 'shop', 'modes', 'character'])
 
-type Screen = 'title' | 'europe' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
+type Screen = 'title' | 'book' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
 
 /** Yolun dışındaki koşu: ilerlemeye ve şehir rekoruna dokunmaz */
 /** daily: kurallı koşu (günün meydan okuması ya da free: oyuncunun seçtiği şehir ve kural) */
@@ -354,6 +355,8 @@ export default function Game() {
   const pickThenPlayRef = useRef(false)
 
   const [screen, setScreenState] = useState<Screen>('title')
+  // açık yurt dışı defteri (`screen === 'book'`)
+  const [bookId, setBookId] = useState<BookId>('avrupa')
   const [levelIdx, setLevelIdx] = useState(0)
   const [save, setSave] = useState<Save>(defaultSave)
   const [hud, setHud] = useState<HudState>(EMPTY_HUD)
@@ -446,11 +449,14 @@ export default function Game() {
     screenRef.current = s
     setScreenState(s)
   }, [])
+  const openBook = (id: BookId) => (setBookId(id), setScreen('book'))
 
   saveRef.current = save
   const lang = save.lang ?? 'tr'
   const t = makeT(lang)
   const level = localize(ALL_LEVELS[levelIdx], lang)
+  // şehir bir yurt dışı defterindeyse defteri ve sırası (Türkiye'de null)
+  const levelBook = bookPlace(level.id)
   // kilitli yolcu seçili kalmışsa (ilerleme silindi, bulut) oyuna Uktun girer; seçim kayıtta durur, açılınca geri gelir
   const heroId = playableHero(save.character, save.best)
   const hero = CHARACTERS[heroId]
@@ -575,7 +581,7 @@ export default function Game() {
     fit()
     // ?sehir= Avrupa Defteri'nin şehrini de açar (açıksa: önceki biten)
     const qCity = ALL_LEVELS.findIndex((l) => l.id === qs.get('sehir'))
-    const qOpen = qCity >= LEVELS.length ? europeOpen(ALL_LEVELS[qCity].id, s.best) : qCity <= s.unlocked
+    const qOpen = qCity >= LEVELS.length ? bookOpen(ALL_LEVELS[qCity].id, s.best) : qCity <= s.unlocked
     const startIdx = qCity >= 0 && qOpen ? qCity : resumeFor(s)
     levelRef.current = startIdx
     setLevelIdx(startIdx)
@@ -2630,7 +2636,7 @@ export default function Game() {
         tutorial: false,
         daily,
         weekly,
-        // Avrupa Defteri Türkiye'nin sırasını açmaz (kendi sırası europeOpen: bir önceki biten)
+        // yurt dışı defterleri Türkiye'nin sırasını açmaz (kendi sırası bookOpen: bir önceki biten)
         unlocked: w.level.book ? prev.unlocked : Math.max(prev.unlocked, Math.min(idx + 1, LEVELS.length - 1)),
         best: {
           ...prev.best,
@@ -3339,8 +3345,8 @@ export default function Game() {
             dailyPending={!isFresh(save) && !dailyUsed}
             trio={trioCount(trioParts(save.trio, today, save.meydan))}
             wallet={wallet}
-            europeDone={EUROPE.filter((l) => save.best[l.id]).length}
-            europeTotal={EUROPE.length}
+            books={WORLD_BOOKS.filter((b) => b.levels.length).map((b) => ({ id: b.id, region: b.region, strip: b.strip, tone: b.tone, done: b.levels.filter((l) => save.best[l.id]).length, total: b.plan.length }))}
+            onBook={openBook}
             modeHint={
               isFresh(save)
                 ? undefined
@@ -3761,7 +3767,7 @@ export default function Game() {
       {screen === 'intro' && (
         <Overlay>
           <div className="rise pixel-panel w-full max-w-md overflow-clip px-6 wide:max-w-[min(1040px,100%)] wide:px-8 min-[1280px]:wide:max-w-[min(1400px,100%)] tall:flex tall:max-h-[calc(100dvh-32px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] tall:flex-col tall:overflow-y-auto tall:[&>*]:shrink-0">
-            <CityBanner level={level} index={level.book ? EUROPE.findIndex((l) => l.id === level.id) : levelIdx} total={level.book ? EUROPE.length : LEVELS.length} eyebrow={level.book ? `${t('Avrupa Defteri')} · ${EUROPE.findIndex((l) => l.id === level.id) + 1} / ${EUROPE.length} · ${t(level.difficulty)}` : undefined} height={104} short={84} wide={124} />
+            <CityBanner level={level} index={levelBook ? levelBook.index : levelIdx} total={levelBook ? levelBook.book.levels.length : LEVELS.length} eyebrow={levelBook ? `${t(levelBook.book.name)} · ${levelBook.index + 1} / ${levelBook.book.levels.length} · ${t(level.difficulty)}` : undefined} height={104} short={84} wide={124} />
             {/* geniş ekranda sütunlar aynı yerde biter: solun son öbeği (yolda ne var, tuşlar) dibe yaslanır; 1280 px'ten genişte
                 skorlar üçüncü sütun, daha darda defter notunun yerinde */}
             <div className="wide:grid wide:grid-cols-[1.1fr_1fr] wide:gap-8 min-[1280px]:wide:grid-cols-[1.1fr_1fr_0.95fr] min-[1280px]:wide:gap-7">
@@ -3867,8 +3873,8 @@ export default function Game() {
               <button className="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[360px]" onClick={beginPlay} autoFocus>
                 {ic(t("▶ Başla"))}
               </button>
-              <button className="pixel-btn" onClick={() => setScreen(level.book ? 'europe' : 'map')}>
-                {level.book ? t('Avrupa Defteri') : t("Şehirler")}
+              <button className="pixel-btn" onClick={() => (levelBook ? openBook(levelBook.book.id) : setScreen('map'))}>
+                {levelBook ? t(levelBook.book.name) : t("Şehirler")}
               </button>
             </div>
           </div>
@@ -4065,11 +4071,14 @@ export default function Game() {
           heroId={hero.id}
           onPlayer={(p) => patch({ player: p, skippedName: !p })}
           // ilk defterin son şehri ilk kez bitince sıradaki şehir yerine final sahnesi ("Defteri Kapat")
-          nextIdx={level.book ? (levelIdx + 1 < ALL_LEVELS.length ? levelIdx + 1 : null) : levelIdx === FIRST_BOOK - 1 && !save.sawEnding ? null : levelIdx + 1 < LEVELS.length ? levelIdx + 1 : nextUnplayed(save, levelIdx)}
-          endLabel={level.book ? t('▶ Avrupa Defteri') : undefined}
+          nextIdx={levelBook ? nextInBook(level.id) : levelIdx === FIRST_BOOK - 1 && !save.sawEnding ? null : levelIdx + 1 < LEVELS.length ? levelIdx + 1 : nextUnplayed(save, levelIdx)}
+          endLabel={levelBook ? `▶ ${t(levelBook.book.name)}` : undefined}
           onNext={() => {
-            // Avrupa Defteri: sıradaki Avrupa şehri, yoksa defterin sayfası
-            if (level.book) return levelIdx + 1 < ALL_LEVELS.length ? loadLevel(levelIdx + 1) : setScreen('europe')
+            // yurt dışı defteri: defterin sıradaki şehri, yoksa defterin sayfası
+            if (levelBook) {
+              const n = nextInBook(level.id)
+              return n !== null ? loadLevel(n) : openBook(levelBook.book.id)
+            }
             // sondaki şehirden sonra: oynanmamış bir şehir varsa ona, yoksa defterin sonuna
             const n = levelIdx + 1 < LEVELS.length ? levelIdx + 1 : nextUnplayed(save, levelIdx)
             // ilk defterin son şehri (Bayburt) ilk kez bitince final sahnesi; ikinci defter onun ardından açılır
@@ -4077,7 +4086,7 @@ export default function Game() {
             else loadLevel(n)
           }}
           onRetry={() => loadLevel(levelIdx, 'play')}
-          onMap={() => setScreen(level.book ? 'europe' : 'map')}
+          onMap={() => (levelBook ? openBook(levelBook.book.id) : setScreen('map'))}
         />
       )}
 
@@ -4284,7 +4293,8 @@ export default function Game() {
           onBack={() => setScreen('modes')}
         />
       )}
-      {screen === 'europe' && <EuropeBook save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} />}
+      {/* Avrupa'nın kendi haritalı ekranı; öbür defterler kendi ekranı yapılana dek genel defter ekranında */}
+      {screen === 'book' && (bookId === 'avrupa' ? <EuropeBook save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} /> : <WorldBookScreen book={bookById(bookId)} save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} />)}
       {screen === 'challenges' && <ChallengeList best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'rooms' && <ChallengeList rooms best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'rageCourses' && <ChallengeList rage best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
@@ -4670,7 +4680,7 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
         <span className="hud-extra hidden min-[400px]:block">
           <PortraitFace id={hero} scarf={scarf} accessory={kit} still />
         </span>
-        <span className="plate shrink-0 text-[15px] sm:text-[17px]" data-code={plateOf(level).strip}>
+        <span className="plate shrink-0 text-[15px] sm:text-[17px]" data-code={plateOf(level).strip} data-book={plateOf(level).book}>
           <span>{plateOf(level).text}</span>
         </span>
         <div className="hud-name min-w-0 leading-tight">

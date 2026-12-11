@@ -39,6 +39,11 @@ const FINISH = "eval:(()=>{const w=window.__mk.world();w.started=true;w.time=73.
 const STEP_MS = Number(process.env.STEP_MS) || 4000
 /** Bölge Kupası ayağı: koşan ayağı bitirir; kupa ekranı açıldıysa (bölgede beşten az ayak) bir şey yapmaz */
 const KUPA_LEG = `eval:document.querySelector('.kupa-win')||${FINISH.slice(5)}`
+// adım adı: düğmenin erişilebilir adının parçası; `^` ile başlayan ad yalnız baştan eşleşir ('^Defter': "Türkiye Defteri" kartına değil Yol Defteri'ne)
+const nameOf = (st) => {
+  const n = st.replace(/^tab:/, '').replace(/^[^\p{L}\p{N}^]+\s/u, '')
+  return n.startsWith('^') ? new RegExp('^' + n.slice(1).replace(/[.*+?()[\]{}|\\$]/g, '\\$&')) : n
+}
 /** ekran adı → [kayıt, adımlar]. Adım: düğme adı · tab:ad · key:Tuş · wait:ms · eval:js */
 const SCREENS = {
   'ana-menu': [SAVE, []],
@@ -46,11 +51,12 @@ const SCREENS = {
   // dolu kayıt, giriş yapmış yolcu, İngilizce: uzun etiketler ve büyük sayılarla alt şerit taşmasın
   'ana-menu-en': [{ ...ALL, stamps: Object.fromEntries(LEVEL_IDS.map((id) => [id, true])), charms: Object.fromEntries(LEVEL_IDS.map((id) => [id, true])), lang: 'en', player: { id: 'x', name: 'ahmet', token: 't' } }, []],
   'guncelleme-notu': [NEWS, []],
-  sehirler: [SAVE, ['Şehirler']],
-  defter: [SAVE, ['Defter']],
-  'defter-profil-yeni': [null, ['Defter']],
-  'defter-profil-tam': [ALL, ['Defter']],
-  'defter-sehirler': [SAVE, ['Defter', 'tab:Şehirler']],
+  sehirler: [SAVE, ['Türkiye Defteri']],
+  defter: [SAVE, ['^Defter']],
+  'defter-profil-yeni': [null, ['^Defter']],
+  'defter-profil-tam': [ALL, ['^Defter']],
+  'defter-sehirler': [SAVE, ['^Defter', 'tab:Şehirler']],
+  'avrupa-defteri': [SAVE, ['Avrupa Defteri']],
   karakter: [SAVE, ['Karakter']],
   modlar: [SAVE, ['Modlar']],
   'modlar-yeni-oyuncu': [null, ['Modlar']],
@@ -101,8 +107,8 @@ const SCREENS = {
   'hikaye-kur': [STORY, ['Modlar', 'Keşfet', 'Hikâye Gezisi']],
   'hikaye-konus': [STORY, ['Modlar', 'Keşfet', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600']],
   'hikaye-tanisma': [null, ['Modlar', 'Keşfet', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600', 'key:1', 'wait:2800']],
-  'hikaye-defter': [STORY, ['Defter', 'tab:Tanıştık']],
-  'hikaye-defter-bos': [null, ['Defter', 'tab:Tanıştık']],
+  'hikaye-defter': [STORY, ['^Defter', 'tab:Tanıştık']],
+  'hikaye-defter-bos': [null, ['^Defter', 'tab:Tanıştık']],
   'sinir-bozucu': [SAVE, ['Modlar', 'Sinir Bozucu', 'Sinir Bozucu']],
   // Çarkıfelek: çark, çevrilmiş sonuç (dönüş biter), çarkın koşusu bitince bölüm sonu
   cark: [SAVE, ['Modlar', 'Kurallı Koşu', 'Çarkıfelek']],
@@ -142,8 +148,8 @@ const SCREENS = {
   'gunluk-sonu': [SAVE, ['Modlar', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
   'mucadeleler-kesit': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler']],
   'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
-  'defter-basarim': [SAVE, ['Defter', 'tab:Başarımlar']],
-  'defter-album': [SAVE, ['Defter', 'tab:Albüm']],
+  'defter-basarim': [SAVE, ['^Defter', 'tab:Başarımlar']],
+  'defter-album': [SAVE, ['^Defter', 'tab:Albüm']],
   turnuva: [SAVE, ['Modlar', 'Turnuvaya Gir']],
   'turnuva-sonu': [SAVE, ['Modlar', 'Turnuvaya Gir', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
   // Görevler (günlük + haftalık + sandık + Sezon Yolu), Haftanın Etkinliği, Günün Vitrini, ödül atkıları, Sezon ve Etkinlik sıralamaları
@@ -216,9 +222,9 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
           // opt: yalnız bazı boyutlarda olan adım (ör. geniş ekranda sekme yok, iki sütun yan yana): yoksa geçilir
           else if (st.startsWith('opt:')) {
             const s2 = st.slice(4)
-            const loc = page.getByRole(s2.startsWith('tab:') ? 'tab' : 'button', { name: s2.replace(/^tab:/, '').replace(/^[^\p{L}\p{N}]+\s/u, '') }).first()
+            const loc = page.getByRole(s2.startsWith('tab:') ? 'tab' : 'button', { name: nameOf(s2) }).first()
             if (await loc.isVisible()) await loc.click({ timeout: STEP_MS })
-          } else await page.getByRole(st.startsWith('tab:') ? 'tab' : 'button', { name: st.replace(/^tab:/, '').replace(/^[^\p{L}\p{N}]+\s/u, '') }).first().click({ timeout: STEP_MS })
+          } else await page.getByRole(st.startsWith('tab:') ? 'tab' : 'button', { name: nameOf(st) }).first().click({ timeout: STEP_MS })
           await page.waitForTimeout(350)
         }
         await page.waitForTimeout(400)

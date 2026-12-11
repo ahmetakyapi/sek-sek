@@ -88,6 +88,13 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 - Ölçüm ve görsel betikleri `?debug` ile açar: güncelleme notu o zaman çıkmaz (ekranı kapatıp tıklamaları yutmasın).
 - Satır kırma: başlık ve düğmeler `text-wrap: balance`, paragraflar `pretty` (globals.css); bölünmemesi gereken kısa
   parçaya `.nowrap`.
+- **Ana menü defterlerle açılır (11 Aralık 2026, kullanıcı: "üstte Türkiye ve Avrupa Defteri, altında Skorlar ve Modlar").** `TitleMenu`
+  Oyna öbeği: üstte defter kartları (`BookCard`: plaka çipi, büyük bölge adı, altında defter renginde "DEFTERİ · n/m", dipte ince
+  ilerleme çizgisi), altında Modlar ve Skorlar. Türkiye kartı şehirler ekranını, öbürleri `openBook(id)` ile defter ekranını açar
+  (Avrupa `EuropeBook`, öbürleri `WorldBook`); yalnız şehri olan defter (`WORLD_BOOKS`, `levels.length`) görünür. Kartın erişilebilir
+  adı "Türkiye Defteri: …" olduğundan `audit-menus` adımında Yol Defteri `'^Defter'` (baştan eşleşme), şehirler `'Türkiye Defteri'` yazılır.
+- **Avrupa Defteri telefonda sayfayı kaydırmaz.** Panel ekran boyunu geçmez; dikeyde harita üstte sabit, şehir kartları kendi
+  alanında kayar; yatay telefonda harita gizlenir, yalnız liste kalır (`ONLY=avrupa-defteri`).
 - **Çıkış ve Mağaza ilk bakışta bulunur (11 Aralık 2026, kullanıcı).** Oyun içi HUD'daki Mola düğmesi geniş ekranda "❚❚ Menü"
   yazar. Mola'da "Devam Et"in yanında altın çerçeveli "⌂ Ana Menü" (M); eylem ızgarası Checkpoint, Baştan Başla, Şehirler,
   Mağaza (D; koşu kaybolur onayıyla). Ana menünün "Senin" öbeğinde Mağaza kendi altın kutucuğundadır (yolcu Mağaza'da da

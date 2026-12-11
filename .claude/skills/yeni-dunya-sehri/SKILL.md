@@ -12,20 +12,28 @@ Avrupa Defteri 11 Aralık 2026'da Atina ve Roma ile açıldı (kullanıcı: "Avr
 şehri Türkiye şehriyle **aynı yoldan** yapılır (`yeni-sehir` yeteneğinin 0-5. adımları, `CLAUDE.md` "Bölüm ölçütleri"nin sekiz maddesi,
 `city-check` OK); bu yetenek yalnız farkları ve defter düzenini anlatır. Önce `yeni-sehir`i oku.
 
+Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
+
 ## Defter düzeni (değiştirmeden önce bil)
 
-- `game/levels.ts`: `LEVELS` yalnız Türkiye'dir (81 il, iki defter). Yurt dışı defteri ayrı dizidir: `EUROPE` (+ `EUROPE_PLAN`: defterin
-  sırası, "Yakında" görünenler dahil, ad/ülke/kısaltma TR+EN). `ALL_LEVELS = [...LEVELS, ...EUROPE]` oyunun yükleme sırasıdır.
-- `LevelDef.book` ('avrupa') ve `country`: Türkiye'ye özgü her şey (il sayıları, `unlocked` sırası, Ayna Yolu, Tam Tur, Boss Rush,
+- `game/levels.ts`: `LEVELS` yalnız Türkiye'dir (81 il, iki defter). Her yurt dışı defteri ayrı dizidir: `EUROPE`, `AMERICA`, `ASIA`
+  (+ `*_PLAN: BookPlace[]`: defterin sırası, "Yakında" görünenler dahil, ad/ülke/kısaltma TR+EN). `WORLD_BOOKS` her defteri bir
+  kayıtla tutar (ad, `region`, alt yazı, plaka şeridi, renk, dizi, plan); `bookById`, `bookPlace(id)` (defter + sıra),
+  `nextInBook(id)`. `ALL_LEVELS = [...LEVELS, ...defterler]` oyunun yükleme sırasıdır.
+- `LevelDef.book` (`BookId`: 'avrupa' | 'amerika' | 'asya', `game/types.ts`) ve `country`: Türkiye'ye özgü her şey (il sayıları, `unlocked` sırası, Ayna Yolu, Tam Tur, Boss Rush,
   günlük şehir, kural listeleri, Türkiye haritası, plaka testi, `MAP_VERSION`/`ORDERS`) `LEVELS` kullanır ve defteri görmez.
   Yükleme, bölüm sonu, şehir kartı, `cityVersion`, skor API'si (`LEVEL_IDS`), hile önleme (`byId`) ve doğrulama betikleri `ALL_LEVELS`.
-- Açılma: `europeOpen(id, best)`: defterin ilki her zaman açık, sonraki bir öncekini bitirince. Türkiye ilerlemesine bağlı değil.
-- Plaka: `plateOf(level)`: Türkiye'de il kodu; defterde AB şeridi ("EU") + ülke kısaltması (`.plate[data-code]`). `plate` alanına
+- Açılma: `bookOpen(id, best)`: defterin ilki her zaman açık, sonraki bir öncekini bitirince. Türkiye ilerlemesine bağlı değil.
+- Plaka: `plateOf(level)`: Türkiye'de il kodu; defterde defterin şeridi (EU, AM, AS) + ülke kısaltması (`.plate[data-code][data-book]`,
+  şerit renkleri globals.css). `plate` alanına
   ülkenin telefon kodu yazılır (yalnız sıralama/rozet için).
-- Ekran: `components/EuropeBook.tsx` (ana menü → "Avrupa Defteri" kutucuğu, `screen === 'europe'`): kendi teması (lacivert + altın,
+- Ana menü: üstte Türkiye kartı ve şehri olan her defterin kartı (`TitleMenu` `BookCard`), altında Modlar ve Skorlar; şehri olmayan
+  defter menüde görünmez. Kart `openBook(id)` → `screen === 'book'` (`bookId`).
+- Ekran: Amerika ve Asya kendi ekranları yapılana dek genel `components/WorldBook.tsx` (kart ızgarası, defterin `blurb`u). Avrupa:
+  `components/EuropeBook.tsx`: kendi teması (lacivert + altın,
   `.eu-*` globals.css), on iki yıldızlı halka (biten şehir kadar dolar), İstanbul'dan çıkan rotanın çizildiği gerçek Avrupa haritası
   (`components/euMap.ts`: Natural Earth 1:50m, Merkator 1000×760; `EU_PIN` şehir yerleri, `EU_COUNTRY` plandaki ülkeler; yeni plan şehrinde
-  pinini ve ülkesini oraya ekle), kağıt uçak sıradaki şehre süzülür, haritanın altında seçili şehrin notu, sağda kartlar (`li[data-city]`). Bölüm sonunda "Sıradaki" defterin sıradaki şehri, sonda "▶ Avrupa Defteri" (`endLabel`).
+  pinini ve ülkesini oraya ekle), kağıt uçak sıradaki şehre süzülür, haritanın altında seçili şehrin notu, sağda kartlar (`li[data-city]`). Bölüm sonunda "Sıradaki" defterin sıradaki şehri (`nextInBook`; başka deftere geçmez), sonda "▶ <defter adı>" (`endLabel`).
 - İngilizce ad: `content.en.ts`'te `name` (Athens, Rome); Türkiye illeri adını korur.
 
 ## 1. İskelet: tek komut
@@ -79,12 +87,14 @@ Makinede 2 çekirdek varsa ajanlara komutları tek tek koşmalarını söyle. Ka
 
 ## 5. Yeni defter (Amerika, Asya…)
 
-1. `game/levels.ts`: `EUROPE` kalıbında yeni dizi (`AMERICA`), `*_PLAN`, `for` döngüsü (enrich → addFinale → medalsFor) ve
-   `ALL_LEVELS`'a ekle; `LevelDef.book` türüne yeni değeri (`'amerika'`) yaz; `europeOpen` gibi açılma işlevi.
-2. `scripts/new-city.ts` `BOOKS` ve `BOOKS_LISTS` tablolarına defteri ekle (liste + plan adı).
-3. `EuropeBook` bileşenini genelleştir (defter adı, plan, renk, plaka şeridi; AB şeridi yerine ülke/kıta rengi) ve ana menüye kutucuk.
-4. `plateOf`, `city-check` (`l.book`), bölüm sonu `endLabel` ve şehir kartının Geri düğmesi defteri tanır; yeni defterde de bak.
-5. Testler: `tests/story.test.ts` ve `tests/customLevel.test.ts` `ALL_LEVELS` okur; yeni defter otomatik girer.
+Amerika ve Asya hazır (11 Aralık 2026): dizi, plan, `WORLD_BOOKS` kaydı, şerit rengi, `new-city.ts --defter amerika|asya`. İlk şehir
+yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter (Afrika, Okyanusya…) için:
+
+1. `game/types.ts` `BookId`'ye değer; `game/levels.ts`'te `AMERICA` kalıbında dizi + `*_PLAN`, `for` döngüsüne ekle, `WORLD_BOOKS`'a kayıt.
+2. `scripts/new-city.ts` `BOOKS` tablosuna dizi ve plan adı.
+3. `app/globals.css` `.plate[data-book="…"]::before` şerit rengi; `lib/ui.en.ts` defterin adı, `region`, `blurb`.
+4. İsteğe bağlı kendi ekranı (Avrupa'nın haritalı `EuropeBook`'u gibi): `Game.tsx` `screen === 'book'` satırında `bookId`ye göre seç.
+5. Testler: `tests/books.test.ts` bütün defterleri dolaşır; `story` ve `customLevel` testleri `ALL_LEVELS` okur.
 
 ## Öğrenilenler
 

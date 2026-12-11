@@ -76,7 +76,7 @@ import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
 import { PRELUDES, buildArena, buildFinale } from './finales'
 import { SIGNATURES } from './signatures'
-import type { LevelDef } from './types'
+import type { BookId, LevelDef } from './types'
 
 /**
  * Harita lejantı
@@ -4185,14 +4185,25 @@ export const EUROPE: LevelDef[] = [
   },
 ]
 
-for (const l of EUROPE) {
+/** Amerika Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter amerika` yazar */
+export const AMERICA: LevelDef[] = [
+]
+
+/** Asya Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */
+export const ASIA: LevelDef[] = [
+]
+
+for (const l of [...EUROPE, ...AMERICA, ...ASIA]) {
   l.map = applyAssists(l.id, enrich(l.map, l.city))
   addFinale(l)
   l.medals = medalsFor(l.id, l.medals)
 }
 
+/** Defter planındaki yer: `id` defterin dizisindeyse oynanır, değilse "Yakında" */
+export interface BookPlace { id: string; name: string; nameEn: string; country: string; countryEn: string; code: string }
+
 /** Avrupa Defteri'nin planı: sırayla; `id` olan EUROPE'ta oynanır, olmayan "Yakında" */
-export const EUROPE_PLAN: { id: string; name: string; nameEn: string; country: string; countryEn: string; code: string }[] = [
+export const EUROPE_PLAN: BookPlace[] = [
   { id: 'atina', name: 'Atina', nameEn: 'Athens', country: 'Yunanistan', countryEn: 'Greece', code: 'GR' },
   { id: 'roma', name: 'Roma', nameEn: 'Rome', country: 'İtalya', countryEn: 'Italy', code: 'IT' },
   { id: 'paris', name: 'Paris', nameEn: 'Paris', country: 'Fransa', countryEn: 'France', code: 'FR' },
@@ -4207,16 +4218,92 @@ export const EUROPE_PLAN: { id: string; name: string; nameEn: string; country: s
   { id: 'budapeste', name: 'Budapeşte', nameEn: 'Budapest', country: 'Macaristan', countryEn: 'Hungary', code: 'HU' },
 ]
 
-/** plakada yazacak: Türkiye'de il kodu, Avrupa Defteri'nde ülke kısaltması (şeritte "EU") */
-export const plateOf = (l: Pick<LevelDef, 'id' | 'plate' | 'book'>) => (l.book ? { text: EUROPE_PLAN.find((p) => p.id === l.id)?.code ?? '', strip: 'EU' as string | undefined } : { text: String(l.plate).padStart(2, '0'), strip: undefined })
+/** Amerika Defteri'nin planı (henüz şehri yok: menüde görünmez) */
+export const AMERICA_PLAN: BookPlace[] = [
+  { id: 'newyork', name: 'New York', nameEn: 'New York', country: 'ABD', countryEn: 'USA', code: 'US' },
+  { id: 'meksiko', name: 'Meksiko', nameEn: 'Mexico City', country: 'Meksika', countryEn: 'Mexico', code: 'MX' },
+  { id: 'havana', name: 'Havana', nameEn: 'Havana', country: 'Küba', countryEn: 'Cuba', code: 'CU' },
+  { id: 'rio', name: 'Rio de Janeiro', nameEn: 'Rio de Janeiro', country: 'Brezilya', countryEn: 'Brazil', code: 'BR' },
+  { id: 'buenosaires', name: 'Buenos Aires', nameEn: 'Buenos Aires', country: 'Arjantin', countryEn: 'Argentina', code: 'AR' },
+  { id: 'cusco', name: 'Cusco', nameEn: 'Cusco', country: 'Peru', countryEn: 'Peru', code: 'PE' },
+]
 
-/** Bütün oynanır bölümler (Türkiye + Avrupa): oyun yükleme sırası. Türkiye'ye özgü sayım, ilerleme ve modlar LEVELS kullanır. */
-export const ALL_LEVELS: LevelDef[] = [...LEVELS, ...EUROPE]
+/** Asya Defteri'nin planı (henüz şehri yok: menüde görünmez) */
+export const ASIA_PLAN: BookPlace[] = [
+  { id: 'tokyo', name: 'Tokyo', nameEn: 'Tokyo', country: 'Japonya', countryEn: 'Japan', code: 'JP' },
+  { id: 'kyoto', name: 'Kyoto', nameEn: 'Kyoto', country: 'Japonya', countryEn: 'Japan', code: 'JP' },
+  { id: 'seul', name: 'Seul', nameEn: 'Seoul', country: 'Güney Kore', countryEn: 'South Korea', code: 'KR' },
+  { id: 'pekin', name: 'Pekin', nameEn: 'Beijing', country: 'Çin', countryEn: 'China', code: 'CN' },
+  { id: 'bangkok', name: 'Bangkok', nameEn: 'Bangkok', country: 'Tayland', countryEn: 'Thailand', code: 'TH' },
+  { id: 'semerkant', name: 'Semerkant', nameEn: 'Samarkand', country: 'Özbekistan', countryEn: 'Uzbekistan', code: 'UZ' },
+]
 
-/** Avrupa Defteri'nde açık mı: ilki her zaman, sonrakiler bir öncekini bitirince */
-export const europeOpen = (id: string, best: Record<string, unknown>) => {
-  const i = EUROPE.findIndex((l) => l.id === id)
-  return i === 0 || (i > 0 && !!best[EUROPE[i - 1].id])
+/** Yurt dışı defteri: ana menüde kutucuk (en az bir şehri varsa), defter ekranı, plaka şeridi, açılma sırası.
+ *  Ad ve alt yazı Türkçe yazılır, İngilizcesi `lib/ui.en.ts`te (`t()` ile okunur). */
+export interface WorldBook {
+  id: BookId
+  name: string
+  /** ana menüdeki defter kartının büyük yazısı ("Avrupa"; altında küçük "Defteri") */
+  region: string
+  /** genel defter ekranının (`WorldBook.tsx`) alt yazısı; Avrupa'nın kendi ekranı var (`EuropeBook.tsx`) */
+  blurb?: string
+  /** plakanın sol şeridinde yazan kısaltma; şeridin renkleri `app/globals.css` `.plate[data-book]` */
+  strip: string
+  /** defterin vurgu rengi (kutucuk simgesi, panel tonu) */
+  tone: string
+  levels: LevelDef[]
+  plan: BookPlace[]
+}
+
+/** Yurt dışı defterleri, menüdeki sırasıyla. Yeni defter: `BookId`, dizi + plan, buraya bir kayıt, `ui.en.ts` adları, `globals.css` şerit
+ *  rengi, `scripts/new-city.ts` BOOKS (`.claude/skills/yeni-dunya-sehri` "Yeni defter"). */
+export const WORLD_BOOKS: WorldBook[] = [
+  {
+    id: 'avrupa', name: 'Avrupa Defteri', region: 'Avrupa', strip: 'EU', tone: '#ffd84a',
+    levels: EUROPE, plan: EUROPE_PLAN,
+  },
+  {
+    id: 'amerika', name: 'Amerika Defteri', region: 'Amerika', strip: 'AM', tone: '#7fd1ff',
+    blurb: 'Kuzeyden güneye bir kıta: gökdelenler, Karayip, And Dağları. Her şehrin kendi yolu, meydanı ve boss’u var; sırayla açılır.',
+    levels: AMERICA, plan: AMERICA_PLAN,
+  },
+  {
+    id: 'asya', name: 'Asya Defteri', region: 'Asya', strip: 'AS', tone: '#ff8a8a',
+    blurb: 'İpek Yolu’ndan Uzak Doğu’ya: tapınaklar, neon sokaklar, çarşılar. Her şehrin kendi yolu, meydanı ve boss’u var; sırayla açılır.',
+    levels: ASIA, plan: ASIA_PLAN,
+  },
+]
+
+/** Kimliğiyle defter (`WORLD_BOOKS` her `BookId`yi taşır) */
+export const bookById = (id: BookId) => WORLD_BOOKS.find((b) => b.id === id) as WorldBook
+
+/** plakada yazacak: Türkiye'de il kodu, yurt dışı defterinde ülke kısaltması (şeritte defterin kısaltması) */
+export const plateOf = (l: Pick<LevelDef, 'id' | 'plate' | 'book'>) => {
+  if (!l.book) return { text: String(l.plate).padStart(2, '0'), strip: undefined as string | undefined, book: undefined as BookId | undefined }
+  const b = bookById(l.book)
+  return { text: b.plan.find((p) => p.id === l.id)?.code ?? '', strip: b.strip as string | undefined, book: b.id as BookId | undefined }
+}
+
+/** Bütün oynanır bölümler (Türkiye + yurt dışı defterleri): oyun yükleme sırası. Türkiye'ye özgü sayım, ilerleme ve modlar LEVELS kullanır. */
+export const ALL_LEVELS: LevelDef[] = [...LEVELS, ...WORLD_BOOKS.flatMap((b) => b.levels)]
+
+/** Yurt dışı defterinde açık mı: defterin ilki her zaman, sonrakiler bir öncekini bitirince */
+export const bookOpen = (id: string, best: Record<string, unknown>) => {
+  const at = bookPlace(id)
+  return !!at && (at.index === 0 || !!best[at.book.levels[at.index - 1].id])
+}
+
+/** Şehrin defteri ve defterdeki sırası (Türkiye şehrinde null) */
+export const bookPlace = (id: string) => {
+  const book = WORLD_BOOKS.find((b) => b.levels.some((l) => l.id === id))
+  return book ? { book, index: book.levels.findIndex((l) => l.id === id) } : null
+}
+
+/** Defterde bu şehirden sonraki şehrin `ALL_LEVELS` sırası (yoksa null: defterin sonu) */
+export const nextInBook = (id: string) => {
+  const at = bookPlace(id)
+  const next = at?.book.levels[at.index + 1]
+  return next ? ALL_LEVELS.indexOf(next) : null
 }
 
 /** İlk defterin şehir sayısı: final sahnesi ve Ayna Yolu buna bağlı. İkinci defter (Rize'den Denizli'ye) bunun ardından gelir. */

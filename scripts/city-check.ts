@@ -10,7 +10,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
-import { ALL_LEVELS as LEVELS } from '../game/levels'
+import { ALL_LEVELS as LEVELS, bookById } from '../game/levels'
 import { LEVELS_EN } from '../game/content.en'
 import { PRELUDES } from '../game/finales'
 import { talkOf } from '../game/stories'
@@ -111,7 +111,8 @@ for (const l of list) {
     .map(([f]) => f(l.id))
   need(!draftSrc.length, `taslak kod/çizim kaldı: ${draftSrc.join(', ')}`)
   // kayıtlar
-  // Avrupa Defteri'nin şehirleri Türkiye haritasında, plaka listesinde ve README'nin il tablosunda yer almaz
+  // yurt dışı defterinin şehirleri Türkiye haritasında, plaka listesinde ve README'nin il tablosunda yer almaz; defterin planında durur
+  if (l.book) need(bookById(l.book).plan.some((p) => p.id === l.id), `game/levels.ts ${l.book} planında (WORLD_BOOKS) yok`)
   if (!l.book) need(new RegExp(`\\b${l.id}: \\[`).test(map), 'components/TurkeyMap.tsx COORDS koordinatı yok')
   need(new RegExp(`level: \\[[^\\]]*\\b${l.id}\\b`).test(ci), '.github/workflows/ci.yml matrisinde yok')
   need((CITY_CODES as readonly string[]).includes(l.id), 'lib/customLevel.ts CITY_CODES sonuna ekle (düzenleyici kodu)')
