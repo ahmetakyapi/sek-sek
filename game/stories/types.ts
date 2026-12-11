@@ -2,11 +2,13 @@
  * Hikâye Gezisi diyalog verisi (DOM'suz, testli). Her şehir insanının kısa bir konuşması var: selam, oyuncunun
  * üç tonda sorusu (meraklı, şakacı, saygılı) ve karakterin tepkisi, üç soru da sorulunca verilen bir "defter sayfası".
  * Metinler [Türkçe, İngilizce] çiftidir. Metinde:
- *  - `{rol}`: oyuncunun mesleği (Uktun: Haritacı, Memo: Telefoncu)
- *  - `«Uktun’a söz||Memo’ya söz»`: yolcuya göre küçük fark
+ *  - `{rol}`: oyuncunun mesleği (Uktun: Haritacı, Memo: Telefoncu, Lina: Kemancı, Teo: Kurye)
+ *  - `«Uktun’a söz||Memo’ya söz»`: yolcuya göre küçük fark; Avrupa yolcuları dolap havuzundaki kardeşinin sözünü alır (Lina Uktun'un, Teo Memo'nun)
  */
+import { CHARACTERS, type CharacterId } from '../characters'
+
 export type Bi = readonly [string, string]
-export type Hero = 'uktun' | 'memo'
+export type Hero = CharacterId
 
 export interface Ask {
   /** oyuncunun söylediği (seçenek) */
@@ -30,12 +32,12 @@ export function talk(hi: Bi, asks: readonly [readonly [Bi, Bi], readonly [Bi, Bi
 
 export const TONE_NAMES = ['Merak', 'Şaka', 'Saygı'] as const
 
-const ROLE: Record<Hero, Bi> = { uktun: ['Haritacı', 'Mapper'], memo: ['Telefoncu', 'Phone Fixer'] }
+const ROLE: Record<Hero, Bi> = { uktun: ['Haritacı', 'Mapper'], memo: ['Telefoncu', 'Phone Fixer'], lina: ['Kemancı', 'Violinist'], teo: ['Kurye', 'Courier'] }
 
 /** Metni dile ve yolcuya göre doldurur */
 export function fill(b: Bi, lang: 'tr' | 'en', hero: Hero): string {
   const i = lang === 'en' ? 1 : 0
-  return b[i].replace(/\{rol\}/g, ROLE[hero][i]).replace(/«(.*?)\|\|(.*?)»/g, (_, u: string, m: string) => (hero === 'memo' ? m : u))
+  return b[i].replace(/\{rol\}/g, ROLE[hero][i]).replace(/«(.*?)\|\|(.*?)»/g, (_, u: string, m: string) => (CHARACTERS[hero].pool === 'memo' ? m : u))
 }
 
 export interface Choice {

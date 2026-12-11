@@ -1,6 +1,6 @@
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana'
 
 export interface Fact {
   title: string
@@ -147,6 +147,13 @@ export type GameEvent =
   /** hazine sandığı anahtarla açıldı: gizli köprü taşları belirir */
   | { type: 'chest'; x: number; y: number }
   | { type: 'beat' }
+  /** binilen araca binildi: kanal teknesinin düdüğü ya da tramvayın çanı; araç az sonra kalkar */
+  | { type: 'boat'; x: number; y: number }
+  | { type: 'tram'; x: number; y: number }
+  /** açılır köprü birazdan kalkacak: zil (sarı ışığı render çizer) */
+  | { type: 'bridgeBell' }
+  /** açılır köprü kalktı ya da indi (yakındaysa): tahta gıcırtısı yerine yumuşak bir tok ses */
+  | { type: 'bridgeMove' }
   | { type: 'freeze' }
   | { type: 'thaw' }
   | { type: 'shriek'; x: number; y: number }
@@ -185,3 +192,7 @@ export type GameEvent =
   | { type: 'ping'; kind: 'here' | 'wait' | 'danger' | 'nice'; who: 0 | 1 }
   /** dost bir hayvanı sevdin */
   | { type: 'pet'; x: number; y: number }
+
+/** şehrin vakti (oyuncu seçer, yalnız görünüş): gündüz, gün batımı, gece */
+export type Vakit = 'gunduz' | 'aksam' | 'gece'
+export const VAKITLER: readonly Vakit[] = ['gunduz', 'aksam', 'gece']

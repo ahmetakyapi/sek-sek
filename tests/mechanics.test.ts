@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS, bossLevel } from '../game/levels'
-import { AIR, AUNT, BELT, CHASE, EMPTY, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
+import { ALL_LEVELS, LEVELS, bossLevel } from '../game/levels'
+import { AIR, AUNT, BELT, CHASE, DRAW_CYCLE, EMPTY, VEHICLE, drawPhase, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve } from '../scripts/solver'
 import { mirrorLevel } from '../game/mirror'
 import { T, emptyInput, type Input } from '../game/types'
@@ -1544,5 +1544,232 @@ describe('güç kuralları (Kanatlı, Hızlı Koşu, Süzülüş)', () => {
     expect(v.player.vy).toBeGreaterThan(GLIDE.fall)
     // güç tükenince süzülüş biter: havada kalış en çok güç süresi kadar uzar
     expect(g.air).toBeLessThan(plain.air + GLIDE.time + 0.2)
+  })
+})
+
+describe('binilen araç (- tekne, / tramvay; Avrupa Defteri)', () => {
+  // solda kıyı, üç karoluk tekne suyun en üst satırında, hattın sonu sağdaki kıyı (#)
+  const canal = (water: string, exit = ' ') => ['                       ', '                       ', '                       ', ' P                   ' + exit + ' ', '###---' + water.repeat(13) + '####', '###' + water.repeat(16) + '####', '#######################']
+  const tram = ['                        ', '                        ', '                        ', '                        ', ' P  ///           |     ', '########################']
+  const board = (w: World) => {
+    step(w, 0.3)
+    // kıyıdan tekneye yürü
+    step(w, 0.5, { right: true })
+    step(w, 0.2)
+  }
+  it('durakta bekler; binince ~0,4 sn sonra sabit hızla kalkar, hattın sonunda durur', () => {
+    const w = mk(canal('W'))
+    const car = w.platforms.find((q) => q.axis === 'v')!
+    expect(car.look).toBe('boat')
+    expect(car.w).toBe(3 * T)
+    expect(car.dir).toBe(1)
+    expect(car.max).toBe(16 * T)
+    // teknenin altı ve karoları sudur
+    expect(w.tile(4, 4)).toBe(SWIM)
+    step(w, 2)
+    expect(car.x).toBe(car.home)
+    step(w, 0.3)
+    // kıyıdan tekneye yürü: bindiği an çan/düdük olayı
+    let rang = false
+    for (let i = 0; i < 120 && w.player.onPlatform !== car; i++) {
+      w.step(1 / 120, { ...emptyInput(), right: true })
+      rang ||= w.events.some((e) => e.type === 'boat')
+    }
+    expect(w.player.onPlatform).toBe(car)
+    w.step(1 / 120, emptyInput())
+    rang ||= w.events.some((e) => e.type === 'boat')
+    expect(rang).toBe(true)
+    const x0 = car.x
+    step(w, VEHICLE.board - 0.05)
+    // kalkış beklemesi
+    expect(car.x).toBe(x0)
+    step(w, 1)
+    expect(car.x - x0).toBeGreaterThan(VEHICLE.speed * 0.6)
+    expect(car.dx).toBeCloseTo(VEHICLE.speed / 120, 3)
+    // oyuncu taşınır (araçta kalır)
+    expect(w.player.onPlatform).toBe(car)
+    step(w, (13 * T) / VEHICLE.speed)
+    expect(car.x).toBe(car.max)
+    expect(car.vs).toBe(3)
+    // üstünde kaldıkça sonda bekler, geri dönmez
+    step(w, 4)
+    expect(car.x).toBe(car.max)
+  })
+  it('inince birkaç saniye sonra durağına döner; düşen ya da inen kilitlenmez', () => {
+    const w = mk(canal('W'))
+    const car = w.platforms.find((q) => q.axis === 'v')!
+    board(w)
+    for (let i = 0; i < 120 * 6 && car.vs !== 3; i++) w.step(1 / 120, emptyInput())
+    expect(car.vs).toBe(3)
+    // karşı kıyıya in
+    for (let i = 0; i < 120 && w.player.onPlatform; i++) w.step(1 / 120, { ...emptyInput(), right: true })
+    expect(w.player.onPlatform).toBe(null)
+    step(w, VEHICLE.lonely - 0.2)
+    expect(car.x).toBe(car.max)
+    step(w, 0.3 + (13 * T) / VEHICLE.back + 0.1)
+    expect(car.x).toBe(car.home)
+    expect(car.vs).toBe(0)
+    // yolun ortasında suya atlayan: araç bir süre sonra döner (hattın sonuna dek gitmez)
+    const v = mk(canal('W'))
+    const c2 = v.platforms.find((q) => q.axis === 'v')!
+    board(v)
+    step(v, VEHICLE.board + 1)
+    step(v, 0.8, { left: true })
+    step(v, 0.4)
+    expect(v.player.onPlatform).toBe(null)
+    expect(v.player.swim).toBe(true)
+    step(v, VEHICLE.lonely + 3)
+    expect(c2.x).toBe(c2.home)
+  })
+  it('ölünce araç durağına döner; anlık görüntüyle geri yüklenir', () => {
+    const w = mk(canal('W'))
+    const car = w.platforms.find((q) => q.axis === 'v')!
+    board(w)
+    step(w, VEHICLE.board + 1)
+    const snap = snapshot(w)
+    const x = car.x
+    step(w, 1)
+    restore(w, snap)
+    expect(car.x).toBe(x)
+    expect(car.vs).toBe(2)
+    w.retryFromCheckpoint()
+    expect(car.x).toBe(car.home)
+    expect(car.vs).toBe(0)
+  })
+  it('tramvay rayda gider; dönen tramvay sokakta duranı itmez, ezmez', () => {
+    const w = mk(tram)
+    const car = w.platforms.find((q) => q.axis === 'v')!
+    expect(car.look).toBe('tram')
+    // hattın sonu ray sonu işaretinde (|)
+    expect(car.max + car.w).toBe(18 * T)
+    step(w, 0.3)
+    // tramvaya zıplayarak bin
+    step(w, 0.4, { right: true, jump: true }, true)
+    step(w, 0.4)
+    expect(w.player.onPlatform).toBe(car)
+    step(w, VEHICLE.board + (11 * T) / VEHICLE.speed + 0.5)
+    expect(car.x).toBe(car.max)
+    // geriye, rayın üstüne (sokağa) in: dönen tramvay içinden geçer
+    step(w, 0.5, { left: true })
+    step(w, 0.3)
+    expect(w.player.onPlatform).toBe(null)
+    expect(w.player.grounded).toBe(true)
+    const px = w.player.x
+    step(w, VEHICLE.lonely + (11 * T) / VEHICLE.back + 0.5)
+    expect(car.x).toBe(car.home)
+    expect(w.player.x).toBe(px)
+    expect(w.player.dead).toBe(false)
+  })
+  it('çözücü tekneye binip öldüren suyu geçer', () => {
+    const res = solve({ ...LEVELS[0], map: canal('~', 'E'), wind: 0 }, { exitOnly: true, budget: 6000 })
+    expect(res.won).toBe(true)
+  })
+  it('haritalarda: araç 3 karo, hattı en çok VEHICLE.maxRun karo, güvertenin üstünde hat boyunca 2 karo boşluk', () => {
+    for (const l of ALL_LEVELS) {
+      const w = new World(l)
+      for (const car of w.platforms) {
+        if (car.axis !== 'v') continue
+        const where = `${l.id} (${car.home! / T})`
+        expect(car.w, where).toBe(3 * T)
+        expect((car.max + car.w - car.min) / T, where).toBeLessThanOrEqual(VEHICLE.maxRun)
+        const row = Math.floor(car.y / T)
+        for (let x = car.min / T; x < (car.max + car.w) / T; x++)
+          for (const r of [row - 1, row - 2]) expect(w.isSolid(x, r), `${where}: (${x}, ${r}) dolu`).toBe(false)
+      }
+    }
+  })
+})
+
+describe('açılır köprü (,; Amsterdam, Prag)', () => {
+  // dokuz karoluk köprü, altı derin su; iki yanda kıyı
+  const canal = (under: string, start = 2) => ['                      ', '                      ', ' '.repeat(start) + 'P' + ' '.repeat(18 - start) + 'E ', '#####,,,,,,,,,########', '#####' + under.repeat(9) + '########', '#####' + under.repeat(9) + '########', '######################']
+  const solidAt = (w: World) => w.isSolid(8, 3)
+  it('saate bağlı: inik başlar, DRAW_CYCLE.down saniye sonra kalkar, döngü sonunda iner; kalkmadan önce zil', () => {
+    const w = mk(canal('W'))
+    expect(w.drawSpans).toHaveLength(1)
+    expect(solidAt(w)).toBe(true)
+    // kıyıda dur: köprünün yakını
+    let bell = -1
+    for (let i = 0; i < Math.round(DRAW_CYCLE.down * 120) + 2; i++) {
+      w.step(1 / 120, emptyInput())
+      if (bell < 0 && w.events.some((e) => e.type === 'bridgeBell')) bell = w.clock
+    }
+    expect(bell).toBeGreaterThan(DRAW_CYCLE.down - DRAW_CYCLE.warn - 0.02)
+    expect(bell).toBeLessThan(DRAW_CYCLE.down - DRAW_CYCLE.warn + 0.02)
+    expect(solidAt(w)).toBe(false)
+    expect(drawPhase(w.clock).up).toBe(true)
+    step(w, DRAW_CYCLE.up)
+    expect(solidAt(w)).toBe(true)
+  })
+  it('üstünde biri varken kalkmaz; inince kalkar', () => {
+    const w = mk(canal('W', 8))
+    step(w, DRAW_CYCLE.down + 0.3)
+    // oyuncu köprünün üstünde: bekler
+    expect(w.player.grounded).toBe(true)
+    expect(solidAt(w)).toBe(true)
+    // üstünde zıplayan da bekletir
+    step(w, 0.2, { jump: true }, true)
+    expect(solidAt(w)).toBe(true)
+    step(w, 0.45)
+    // köprüden kıyıya yürü: kalkar
+    step(w, 1.1, { right: true })
+    expect(w.player.x).toBeGreaterThan(14 * T)
+    expect(solidAt(w)).toBe(false)
+  })
+  it('inecek köprü içindekini sıkıştırmaz: içinden çıkana dek açık kalır; düşen yüzüp çıkar', () => {
+    const w = mk(canal('W'))
+    step(w, DRAW_CYCLE.down + 0.1)
+    expect(solidAt(w)).toBe(false)
+    // köprünün satırına (boşluğa) konan oyuncu: iniş anında köprü açık kalır
+    Object.assign(w.player, { x: 8 * T + 2, y: 3 * T + 1, vx: 0, vy: 0 })
+    const period = DRAW_CYCLE.down + DRAW_CYCLE.up
+    while (drawPhase(w.clock).up) {
+      Object.assign(w.player, { x: 8 * T + 2, y: 3 * T + 1, vy: 0 })
+      w.step(1 / 120, emptyInput())
+    }
+    expect(w.clock % period).toBeLessThan(0.1)
+    expect(solidAt(w)).toBe(false)
+    expect(w.player.dead).toBe(false)
+    // oyuncu suya düşünce köprü iner
+    step(w, 0.6)
+    expect(w.player.swim).toBe(true)
+    expect(solidAt(w)).toBe(true)
+  })
+  it('anlık görüntü köprünün hâlini taşır', () => {
+    const w = mk(canal('W'))
+    step(w, DRAW_CYCLE.down + 0.2)
+    const snap = snapshot(w)
+    step(w, DRAW_CYCLE.up)
+    expect(solidAt(w)).toBe(true)
+    restore(w, snap)
+    expect(solidAt(w)).toBe(false)
+  })
+  it('çözücü bekleyerek öldüren suyun üstündeki köprüyü geçer', () => {
+    // geç kalan çözücü: köprü kalkıkken varır, bekleyip geçer (başlangıç köprüden uzak)
+    const lv = { ...LEVELS[0], map: canal('~'), wind: 0 }
+    expect(solve(lv, { exitOnly: true, budget: 6000 }).won).toBe(true)
+    // köprü az önce kalktı: dokuz karo dash'li zıplayışla da aşılmaz, çözücü kıyıda inmesini bekler
+    const late = new World(lv)
+    late.clock = DRAW_CYCLE.down + 0.05
+    late.step(1 / 120, emptyInput())
+    expect(late.isSolid(8, 3)).toBe(false)
+    const r2 = solve(lv, { exitOnly: true, budget: 6000, start: snapshot(late), order: 'time' })
+    expect(r2.won).toBe(true)
+    // en hızlı yol da köprünün inmesini bekler
+    expect(r2.best).toBeGreaterThan(DRAW_CYCLE.up - 0.2)
+  })
+  it('haritalarda: köprünün altı su ya da sığ çukur (en çok bir boş satır, sonra zemin); öldüren su, diken, dipsiz boşluk yok', () => {
+    for (const l of ALL_LEVELS) {
+      const w = new World(l)
+      for (const s of w.drawSpans)
+        for (let x = s.x0; x <= s.x1; x++) {
+          let y = s.ty + 1
+          while (y < w.rows && w.tile(x, y) === EMPTY) y++
+          const t = w.tile(x, y)
+          const where = `${l.id} (${x}, ${s.ty})`
+          expect(y < w.rows, `${where}: dipsiz`).toBe(true)
+          expect(t === SWIM || w.isTide(x, y) || (w.isSolid(x, y) && y - s.ty <= 2), `${where}: altı ${t}`).toBe(true)
+        }
+    }
   })
 })

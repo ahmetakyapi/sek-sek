@@ -5,7 +5,7 @@ import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
 import { drawHero } from '@/game/heroDraw'
 import { drawHeroTurn } from '@/game/heroTurn'
-import { demoPose, newDemo, type DemoMode } from '@/game/stance'
+import { demoPose, newDemo, signatureOf, type DemoMode } from '@/game/stance'
 
 interface ScarfColor {
   color: string
@@ -135,7 +135,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       last = now
       const t = (now - t0) / 1000
       const k = kitRef.current
-      const d = demoPose(demo, still ? 'dur' : mode, t, k.look?.st, k.look?.rs)
+      const d = demoPose(demo, still ? 'dur' : mode, t, k.look?.st, k.look?.rs, signatureOf(hero))
       // görünen açı → iki komşu görüş ve aralarındaki geçiş payı
       const u = shown(s.a) / Q
       const i0 = Math.floor(u)

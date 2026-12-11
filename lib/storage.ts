@@ -1,4 +1,6 @@
 import { HEROES, kitFor, type Hero } from '@/game/accessories'
+import { isCharacterId, type CharacterId } from '@/game/characters'
+import type { Vakit } from '@/game/types'
 import { normalizeLook, type LookPrefs } from '@/game/looks'
 import { cleanOutfits, mergeOutfits, type Outfits } from '@/game/sets'
 import { LEVELS } from '@/game/levels'
@@ -125,13 +127,18 @@ export interface Save {
   sfx: boolean
   music: boolean
   touch: 'auto' | 'on' | 'off'
-  character: 'uktun' | 'memo' | null
+  /** seçili yolcu; Avrupa yolcuları (Lina, Teo) kilitliyken seçilse bile oyuna Uktun girer (`playableHero`) */
+  character: CharacterId | null
+  /** açılışı kutlanmış yolcular ("Yeni Yolcu" kutusu bir kez çıkar; buluta gider, birleşimi bileşim) */
+  heroSeen?: Partial<Record<CharacterId, true>>
   /** hikâye kendiliğinden açılmasın: okundu, geçildi ya da yeni oyuncu doğrudan oyuna girdi */
   seenStory: boolean
   /** oyun içi adım adım rehber (yalnız ilk oynayış): ilk bölüm bitince ya da adımlar tamamlanınca kapanır */
   tutorial: boolean
   controlSize: 'normal' | 'buyuk'
   keyHints: boolean
+  /** şehir başına seçilen vakit (gündüz / gün batımı / gece): yalnız görünüş, şehir kartından */
+  vakit?: Record<string, Vakit>
   /** Rahat Mod: dünya yavaş akar (relaxedSpeed, varsayılan %80); skorlar tabloya yazılmaz */
   relaxed: boolean
   /** Rahat Mod hızı: 0.6 / 0.7 / 0.8 / 0.9 */
@@ -401,7 +408,7 @@ const mergeLooks = (local: Save['looks'], cloud: Save['looks']): Save['looks'] =
 }
 
 /** Buluta giden kısım: ilerleme ve kimlik seçimleri. Cihaza ait ayarlar (ses, tuşlar, dil, oturum) yerelde kalır. */
-const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'bossLog', 'scarf', 'daily', 'weekly', 'rush', 'character', 'seenStory', 'tutorial', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'outfits', 'scarfs', 'sawEnding', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains', 'kupa', 'gorev', 'odul', 'etkinlik', 'kumsaati'] as const
+const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'bossLog', 'scarf', 'daily', 'weekly', 'rush', 'character', 'seenStory', 'tutorial', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'outfits', 'scarfs', 'heroSeen', 'sawEnding', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains', 'kupa', 'gorev', 'odul', 'etkinlik', 'kumsaati'] as const
 export const cloudPart = (s: Save) => Object.fromEntries(CLOUD_KEYS.map((k) => [k, s[k]])) as Partial<Save>
 
 /**
@@ -483,6 +490,7 @@ export function mergeSaves(local: Save, cloud: Save): Save {
     aynaTur: !local.aynaTur ? cloud.aynaTur : !cloud.aynaTur ? local.aynaTur : local.aynaTur.timeMs <= cloud.aynaTur.timeMs ? local.aynaTur : cloud.aynaTur,
     maraton: !local.maraton ? cloud.maraton : !cloud.maraton ? local.maraton : local.maraton.timeMs <= cloud.maraton.timeMs ? local.maraton : cloud.maraton,
     character: local.character ?? cloud.character,
+    heroSeen: local.heroSeen || cloud.heroSeen ? { ...cloud.heroSeen, ...local.heroSeen } : undefined,
     scarf: local.scarf !== 'al' ? local.scarf : cloud.scarf,
     seenStory: local.seenStory || cloud.seenStory,
     tutorial: local.tutorial && cloud.tutorial,
@@ -651,6 +659,13 @@ function cleanLooks(x: unknown): Save['looks'] {
   return Object.keys(out).length ? out : undefined
 }
 
+/** bulut gövdesindeki açılış kutlamaları: yalnız bilinen yolcular */
+function cleanHeroSeen(x: unknown): Save['heroSeen'] {
+  if (!isObj(x)) return undefined
+  const out = Object.fromEntries(Object.entries(x).filter(([k, v]) => v === true && isCharacterId(k))) as Save['heroSeen']
+  return Object.keys(out ?? {}).length ? out : undefined
+}
+
 export function cleanIncoming(raw: Record<string, unknown>): Partial<Save> {
   const best: Record<string, Best> = {}
   if (isObj(raw.best))
@@ -659,5 +674,5 @@ export function cleanIncoming(raw: Record<string, unknown>): Partial<Save> {
       const items = b.items as unknown[]
       best[id] = { ...(b as unknown as Best), items: [0, 1, 2].map((i) => items[i] === true) }
     }
-  return { ...(raw as Partial<Save>), looks: cleanLooks(raw.looks), outfits: cleanOutfits(raw.outfits), trio: cleanTrio(raw.trio), story: cleanStory(raw.story), cark: cleanCark(raw.cark), quiz: cleanQuiz(raw.quiz), kule: cleanTower(raw.kule), chains: cleanChains(raw.chains), kupa: cleanKupa(raw.kupa), gorev: cleanProgress(raw.gorev), odul: cleanRewards(raw.odul), etkinlik: cleanEvent(raw.etkinlik), kumsaati: cleanKum(raw.kumsaati), best, stamps: flags(raw.stamps), charms: flags(raw.charms), bosses: flags(raw.bosses), bossLog: cleanBossLog(raw.bossLog), unlocked: Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(LEVELS.length - 1, raw.unlocked as number)) : 0 }
+  return { ...(raw as Partial<Save>), ...(raw.character == null || isCharacterId(raw.character) || raw.character === 'ayla' || raw.character === 'kerem' ? {} : { character: null }), heroSeen: cleanHeroSeen(raw.heroSeen), looks: cleanLooks(raw.looks), outfits: cleanOutfits(raw.outfits), trio: cleanTrio(raw.trio), story: cleanStory(raw.story), cark: cleanCark(raw.cark), quiz: cleanQuiz(raw.quiz), kule: cleanTower(raw.kule), chains: cleanChains(raw.chains), kupa: cleanKupa(raw.kupa), gorev: cleanProgress(raw.gorev), odul: cleanRewards(raw.odul), etkinlik: cleanEvent(raw.etkinlik), kumsaati: cleanKum(raw.kumsaati), best, stamps: flags(raw.stamps), charms: flags(raw.charms), bosses: flags(raw.bosses), bossLog: cleanBossLog(raw.bossLog), unlocked: Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(LEVELS.length - 1, raw.unlocked as number)) : 0 }
 }

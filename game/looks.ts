@@ -7,6 +7,10 @@
  * Sahiplik `owned['uktun:hs:topuz']` (ücretli seçenek); ücretsiz seçenekler herkesin. Fiyatlar parçayla ödenir (accessories.ts walletOf).
  */
 import type { Hero } from './accessories'
+import { CHARACTERS } from './characters'
+
+/** yolcunun dolap havuzu (accessories.ts `poolOf` ile aynı; döngüsel içe aktarma olmasın diye burada da) */
+const poolOf = (hero: Hero) => CHARACTERS[hero].pool
 
 /** kayıttaki seçimler: ekseni anlatan kısa anahtar → seçenek kimliği. Boş anahtar = yolcunun kendi görünümü */
 export interface LookPrefs {
@@ -38,8 +42,8 @@ export interface LookOption {
   nameEn: string
   /** parça; 0 ücretsiz */
   price: number
-  /** yalnız bu yolcunun dolabında */
-  for?: Hero
+  /** yalnız bu havuzun yolcularının dolabında (Uktun ve Lina, Memo ve Teo) */
+  for?: 'uktun' | 'memo'
   /** seçici kutucuktaki renk (varsa) */
   swatch?: string
   /**
@@ -48,7 +52,7 @@ export interface LookOption {
    */
   since?: string
   /** eskiden yalnız bu yolcuya özgüydü (`for`); `since` gününden önce vitrinde yalnız onun havuzunda sayılır */
-  wasFor?: Hero
+  wasFor?: 'uktun' | 'memo'
 }
 
 export interface AxisDef {
@@ -100,8 +104,13 @@ export const HAIR_STYLES: Record<string, HairStyle> = {
   kivirciat: { front: 'curly', back: 'tail' },
   daginikuzun: { front: 'messy', back: 'long' },
 }
-/** yolcunun kendi saçı: Uktun'da omuza dökülen perçemli saç, Memo'da kabarık kısa saç */
-export const OWN_HAIR: Record<Hero, { front: Front; back: Back }> = { uktun: { front: 'fringe', back: 'long' }, memo: { front: 'quiff', back: 'none' } }
+/** yolcunun kendi saçı: Uktun'da omuza dökülen perçemli saç, Memo'da kabarık kısa saç, Lina'da yan taranmış topuz, Teo'da kıvırcık */
+export const OWN_HAIR: Record<Hero, { front: Front; back: Back }> = {
+  uktun: { front: 'fringe', back: 'long' },
+  memo: { front: 'quiff', back: 'none' },
+  lina: { front: 'side', back: 'bun' },
+  teo: { front: 'curly', back: 'none' },
+}
 
 /** saç rengi: tabanın gölgesi ve ışığı türetilir (`shade` / `light`) */
 export const HAIR_COLORS: Record<string, string> = {
@@ -217,7 +226,7 @@ const opt = (id: string, name: string, nameEn: string, price = 0, extra: Partial
 /** 5 Aralık 2026 genişlemesi: yeni seçenekler o günden vitrine girer; eskiden tek yolcuya özgü saç stilleri artık ikisine de açık */
 export const LOOKS_GROWTH_DAY = '2026-12-05'
 const NEW: Partial<LookOption> = { since: LOOKS_GROWTH_DAY }
-const NEW_FOR_ALL = (was: Hero): Partial<LookOption> => ({ since: LOOKS_GROWTH_DAY, wasFor: was })
+const NEW_FOR_ALL = (was: 'uktun' | 'memo'): Partial<LookOption> => ({ since: LOOKS_GROWTH_DAY, wasFor: was })
 
 /** eksenler ve seçenekler (sıra: seçicide görünen sıra) */
 export const LOOK_AXES: AxisDef[] = [
@@ -358,13 +367,13 @@ export const LOOK_AXES: AxisDef[] = [
 export const axisDef = (id: Axis) => LOOK_AXES.find((a) => a.id === id)!
 
 /** yolcunun görebildiği seçenekler (yolcuya özgü olanlar yalnız onun listesinde) */
-export const optionsFor = (hero: Hero, axis: Axis) => axisDef(axis).options.filter((o) => !o.for || o.for === hero)
+export const optionsFor = (hero: Hero, axis: Axis) => axisDef(axis).options.filter((o) => !o.for || o.for === poolOf(hero))
 
 /**
  * Günün Vitrini havuzunda mı (o gün, o yolcu): `since`ten önce eklenmemiş sayılır, eskiden başka yolcuya özgü olan o güne dek
  * yalnız onun havuzundadır. Böylece geçmiş günlerin vitrini (ve `dealRefund`) yeni seçeneklerle kaymaz.
  */
-export const inVitrin = (x: { since?: string; wasFor?: Hero }, hero: Hero, day: string) => !x.since || day >= x.since || x.wasFor === hero
+export const inVitrin = (x: { since?: string; wasFor?: 'uktun' | 'memo' }, hero: Hero, day: string) => !x.since || day >= x.since || x.wasFor === poolOf(hero)
 
 /** sahiplik anahtarı: ücretli seçenek yolcuya özgü alınır ("uktun:hs:topuz") */
 export const lookKey = (hero: Hero, axis: Axis, id: string) => `${hero}:${axis}:${id}`

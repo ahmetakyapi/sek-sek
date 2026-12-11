@@ -2505,6 +2505,118 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     quips: ['Rome wasn’t built in a day; you won’t clear it on the first try.', 'The gelato melted; don’t you melt.', 'Gladiators fell too.', 'All roads lead to Rome; this one leads to the flag.'],
   },
+  paris: {
+    name: 'Paris',
+    subtitle: 'Both Banks of the Seine',
+    item: 'Croissant',
+    nickname: 'City of Light',
+    intro: 'Ride Montmartre’s funicular up the hill, hop on a bateau-mouche on the Seine, learn to dash over the Louvre’s dry pool and wall-jump up the Eiffel Tower’s iron shafts. On Notre-Dame’s roof, the planks swap with every stroke of the bell.',
+    note: 'A metro ticket is pinned to this page, with a pencil note on the back: ‘Montmartre’s steps tire you, the Seine rests you. On Notre-Dame’s roof, count your steps while the bell rings.’',
+    facts: [
+      { title: 'The Eiffel Tower', text: 'It was built of iron for the 1889 World’s Fair; it was meant to be temporary but became the symbol of Paris.' },
+      { title: 'The Glass Pyramid', text: 'The glass pyramid in the Louvre’s courtyard opened in 1989 and is the museum’s main entrance.' },
+      { title: 'The Bouquinistes', text: 'The green booksellers’ boxes along the Seine have stood in the same place for centuries and stretch for kilometres along the river.' },
+    ],
+    secret: { title: 'Pont Neuf', text: 'Its name means “new bridge”, yet it is the oldest of the bridges still standing in Paris.' },
+    hints: [
+      'Montmartre: the funicular climbs the hill for you; step on and get off to the right at the top. The second one rises over a spiked gap to the high rock.',
+      'The banks of the Seine: the bateau-mouche goes back and forth, jump on and cross. If you fall in, swim to the bank.',
+      'The Louvre: jump over the dry pool and dash in mid-air. Practise here first; the pool further on has spikes at the bottom.',
+      'The Eiffel Tower: step in under the iron leg and wall-jump up between the two walls. The shaft on the first floor leads to the second.',
+      'Île de la Cité: the boat carries you under the spiked arch and the lift takes you up to the bridge. Cross the gap on the bridge with a jump and a dash.',
+    ],
+    npcs: [
+      { name: 'Lucien the Baker', text: 'Bonjour! My croissants are waiting in three places: on the dome of Sacré-Cœur, on top of the glass pyramid and on the second floor of the Eiffel Tower. I roll the dough layer by layer; you can’t rush it.' },
+      { name: 'Odette the Bookseller', text: 'Our green boxes have looked over the Seine for centuries. In the dark tunnel under the bridge, climb the stone in the middle and look up: an old postage stamp was forgotten there.' },
+      { name: 'Bastien the Painter', text: 'I copy paintings at the Louvre, but the real art is this dash! Try it over the dry pool; you will need it over the spiked one.' },
+      { name: 'Gaston the Boatman', text: 'My boat takes you under the arch and the lift brings you up to the bridge. Notre-Dame’s door is at the end of the bridge; mind the stone beast on the roof.' },
+    ],
+    quips: ['You folded like a croissant, get up!', 'The Seine will wait for you, no rush.', 'Everyone trips once in Montmartre.', 'Bonjour again!'],
+  },
+  amsterdam: {
+    name: 'Amsterdam',
+    subtitle: 'Canals and Bridges',
+    item: 'Stroopwafel',
+    nickname: 'Venice of the North',
+    intro: 'Ride a canal boat on the Singel, cross over the flower barges of the Bloemenmarkt and listen for the drawbridge bells on the Canal Ring. Dash across the pond in Vondelpark, slip through the cycle passage under the Rijksmuseum and reach the square by the Magere Brug.',
+    note: 'A pressed tulip petal is tucked between these pages. Below it: ‘Here even the bridges wait; when the bell rings, you wait too. The canal isn’t going anywhere.’',
+    facts: [
+      { title: 'The Canal Ring', text: 'The city’s half-ring of canals was dug in the 17th century; the Canal Ring is on the UNESCO World Heritage list.' },
+      { title: 'City of Bikes', text: 'In Amsterdam the bicycle is the most common way to get around; the city is said to have about as many bikes as people.' },
+      { title: 'Stroopwafel', text: 'Caramel syrup is spread between two thin waffles; it spread from the Dutch town of Gouda.' },
+    ],
+    secret: { title: 'Magere Brug', text: 'Its name means “skinny bridge”; this drawbridge over the Amstel glows with hundreds of lamps at night.' },
+    hints: [
+      'The Singel and the Bloemenmarkt: the canal boat waits at its stop; step on and it carries you across. The second boat stops short of the jetty: jump across from there.',
+      'The Canal Ring: when the bell rings, the drawbridge lifts. Wait on the quay and cross once it is down; it never lifts while you are on it.',
+      'Vondelpark: cross the duck pond with a jump and a mid-air dash; if you fall in, just swim out. The next gap has spikes: same move.',
+      'Rijksmuseum: the cycle passage runs right under the museum. Stomp the crab, then jump the spiked pond in the garden.',
+      'The Amstel and the Magere Brug: wait when the bridge lifts. The canal boat stops four tiles short of the jetty: jump and dash in mid-air.',
+    ],
+    npcs: [
+      { name: 'Henk the Stroopwafel Maker', text: 'Welcome! I press stroopwafels on the hot iron myself. I left three on the road: one on the roof of the flower barge, one above the alley between the canal houses and the last on the tall plinth in the museum garden.' },
+      { name: 'Aunt Griet', text: 'These houses are narrow but deep; they say tax was once charged by the width of the front. When the bridge bell rings, don’t rush: the bridge comes down, the canal isn’t going anywhere.' },
+      { name: 'Sem the Cyclist', text: 'Everyone in Vondelpark rides a bike; even the ducks won’t give way. Once you pass the grassy mound beyond the pond, turn and look at its far side: there’s a dark opening, and someone forgot something inside.' },
+      { name: 'Uncle Kees the Boatman', text: 'Magere Brug means “skinny bridge”; at night it glows with lights. My boat takes you along the Amstel but can’t tie up at the jetty: jump, and the square gate is just ahead.' },
+    ],
+    quips: ['Fall in the canal, get wet, dry off!', 'Bike coming through, step aside.', 'The bridge waits, so can you.', 'Have a stroopwafel and try again.'],
+  },
+  prag: {
+    name: 'Prague',
+    subtitle: 'In the Shadow of the Clock Tower',
+    item: 'Trdelník',
+    nickname: 'City of a Hundred Spires',
+    intro: 'Dash over the trenches on Old Town Square and wall-jump up the Town Hall tower. Ride the tram over Legion Bridge and through Malá Strana, then climb the walls of Prague Castle and the tower of St. Vitus. On the square road, the Orloj’s gear teeth swap places, tick-tock.',
+    note: 'Half a tram ticket sits on this page. In the margin: ‘The Orloj’s figures come out on the hour, the tram waits at its stop. In Prague, the patient reach the castle.’',
+    facts: [
+      { title: 'The Orloj', text: 'The Old Town Hall’s astronomical clock has been working since 1410; on the hour, figures of the apostles pass the windows.' },
+      { title: 'Charles Bridge', text: 'Work on this stone bridge over the Vltava began in the 14th century; thirty statues line its parapets.' },
+      { title: 'Trdelník', text: 'Dough is wrapped around a spit, turned over the fire, then rolled in sugar and walnuts; it is the warm treat of Prague’s streets.' },
+    ],
+    secret: { title: 'The Golem', text: 'Legend says that in the 16th century a sage shaped a clay giant to protect the Old Town and brought it to life with a word written on its brow.' },
+    hints: [
+      'Old Town Square: run and jump over the trench, then dash in mid-air. Slip under the buttress into the Town Hall tower and climb by bouncing between the two walls.',
+      'Legion Bridge: jump onto the tram and let it carry you over the Vltava. If you fall, don’t worry: swim back to the bank.',
+      'The road at Újezd is dug up: you can’t walk across the spiked trench. The tram waits at its stop; hop on and get off where the rails end.',
+      'Castle Steps: bounce up the shaft at the foot of the wall. Cross the gap on top with a dash jump, then wall-jump up the tower of St. Vitus.',
+      'Hradčany: tram 22 takes you to the end of the trench and waits until you step off. Run, jump and dash across; leap over the wild boar and wall-jump up the Loreto’s wall.',
+    ],
+    npcs: [
+      { name: 'Vojtěch the Trdelník Maker', text: 'Trdelník is best eaten warm! I lost three today: one on top of the Town Hall tower, one on the Nerudova steps, one on the tower of St. Vitus. When you climb down from the tower, turn and look behind you: that old building has one more dark doorway.' },
+      { name: 'Jarmila the Tram Driver', text: 'I’ve driven Prague’s red trams for thirty years. We wait at the stop: jump aboard and I’ll ring the bell. Look downstream: the statues of Charles Bridge stand in a row.' },
+      { name: 'Kryštof the Puppeteer', text: 'I keep a puppet workshop on Nerudova and tie every string myself. Because of the dig at Újezd, the tram runs over the trench; don’t get off before the rails end. Then climb the steps: there’s a sweet smell on the top one.' },
+      { name: 'Zdeněk the Castle Guard', text: 'At the castle the guard changes every hour. Take the 22; when the rails end, the tram stops and waits for you. Run, dash across and get over the Loreto’s wall: the square gate is ahead.' },
+    ],
+    quips: ['Even the Orloj stops sometimes, get up!', 'The tram will wait, no rush.', 'The cobbles are slippery.', 'Have a trdelník and try again.'],
+  },
+  viyana: {
+    name: 'Vienna',
+    subtitle: 'Palaces and Waltzes',
+    item: 'Sachertorte',
+    nickname: 'Capital of the Waltz',
+    intro: 'Learn to dash at the Naschmarkt, then wall-jump up to Stephansdom’s tiled roof and the Steffl tower. Ride the Prater’s Ferris wheel cabins, find your way through the Schönbrunn maze and put it all together on the Ring. On the square road, the Opera’s curtains lift at the press of a button and the stage stones swap in waltz time.',
+    note: 'An opera ticket stub is glued to this page. Below it: ‘In Vienna everything turns in three beats: the Ferris wheel, the waltz and the traveller’s head. One, two, three; then jump.’',
+    facts: [
+      { title: 'The Riesenrad', text: 'The giant Ferris wheel in the Prater has been turning since 1897; it is one of the city’s best-known landmarks.' },
+      { title: 'Stephansdom', text: 'The cathedral’s roof is covered with hundreds of thousands of coloured glazed tiles; its zigzag pattern stands out from afar.' },
+      { title: 'Sachertorte', text: 'This chocolate cake with a layer of apricot jam was born in 19th-century Vienna; it is eaten with whipped cream.' },
+    ],
+    secret: { title: 'Schönbrunn Zoo', text: 'The zoo in the palace grounds was founded in the 18th century; it is considered the oldest zoo still open today.' },
+    hints: [
+      'Naschmarkt: run, jump and dash in mid-air. Fall into this trough and you simply walk out; the next one has spikes at the bottom.',
+      'Stephansdom: slip under the wall and wall-jump up to the roof. Dash across the gap between the roofs, then climb the shaft of the Steffl.',
+      'The Prater: the Ferris wheel cabins keep turning. Step on as a cabin swings toward you and cross when the next one comes close.',
+      'The Schönbrunn maze: the hedge tops are thorny, so go through. Wall-jump up the shaft, dash over the spikes in the corridor and step on the cracked stone to drop down.',
+      'The Ring: everything at once. Wait for the cabin, wall-jump up the courtyard shaft and keep running over the cracked bridge above the spikes. The Opera is ahead.',
+    ],
+    npcs: [
+      { name: 'Leopold the Confectioner', text: 'I make my Sachertorte with apricot jam and dark chocolate; no arguing about it in Vienna! Three slices have wandered off: one above the first trough, one at the top of Stephansdom’s tower and one on the roof of the Gloriette at Schönbrunn.' },
+      { name: 'Aunt Kathi', text: 'The roof of Stephansdom is covered with hundreds of thousands of coloured tiles that shimmer in the sun. Whoever wants to climb the tower must know how to bounce between two walls; don’t rush, turn back to the wall and jump again.' },
+      { name: 'Lukas the Guide', text: 'The Riesenrad has been turning since 1897, and its cabins still rise and fall with the same patience. When you come down from the ghost train building, look behind you; someone dropped a stamp in the dark doorway.' },
+      { name: 'Uncle Ferdl the Fiaker Driver', text: 'My horses know the Ring by heart. Wait for the cabin, bounce up the courtyard walls and don’t stop on the cracked bridge. At the end of the road the Opera’s door is open; music has filled its stage since 1869.' },
+    ],
+    quips: ['One, two, three… again!', 'Even a waltz stumbles on the first step.', 'Have a slice of Sachertorte and get up.', 'The Ferris wheel will wait, no rush.'],
+  },
 }
 
 export const STORY_EN: { title: string; text: string }[] = [
@@ -2527,7 +2639,15 @@ export const ENDING_EN: { title: string; text: string } = {
   text: '{name} opened the last page of the notebook on the tower of Bayburt Castle. All three boxes are full. Who the Traveller was, and why the road began here, the notebook does not say; there is only a small note in the corner of the page: “Your turn.” The road has ended, but the homeland never does: the next cities are on their way.',
 }
 
-export const CHARACTERS_EN: Record<'uktun' | 'memo', { role: string; bio: string }> = {
+export const CHARACTERS_EN: Record<'uktun' | 'memo' | 'lina' | 'teo', { role: string; bio: string }> = {
+  lina: {
+    role: 'Violinist',
+    bio: 'From Vienna, 24 years old. In the evenings she plays violin on the Graben and buys train tickets with the coins that land in her hat. She found the European pages of the Traveller’s notebook at a bookshop; in every city she leaves a phrase of a waltz.',
+  },
+  teo: {
+    role: 'Courier',
+    bio: 'From Lisbon, 27 years old. By day he hauls parcels up the hills of Alfama; in the evenings he shoots the streets with his grandfather’s old camera. He set off to see every place on the notebook’s European pages with his own eyes.',
+  },
   uktun: {
     role: 'Mapmaker',
     bio: 'From Istanbul, 26 years old. She grew up on the Kadıköy ferries and knows maps by heart, but no road ever intrigued her as much as the notebook she found at that bookshop. She lets her long hair fly in the wind and always finds the way herself.',
@@ -2544,4 +2664,5 @@ export const CREATURE_NAMES_EN: Record<string, string> = {
   hedgehog: 'Hedgehog', boar: 'Wild Boar', crab: 'Crab', pigeon: 'Pigeon', goat: 'Goat', scorpion: 'Scorpion', wolf: 'Gökçekurt',
   snake: 'Snake', lizard: 'Lizard', rat: 'Rat', wasp: 'Wasp',
   cat: 'Street Cat', flamingo: 'Flamingo', angora: 'Angora Goat', vanCat: 'Van Cat', lion: 'Hittite Lion', cow: 'Cow', kangal: 'Kangal', horse: 'Horse', partridge: 'Partridge', turtle: 'Loggerhead Turtle',
+  squirrel: 'Squirrel', poodle: 'Poodle', duck: 'Mallard', swan: 'Swan', peacock: 'Peacock',
 }

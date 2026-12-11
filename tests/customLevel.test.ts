@@ -310,7 +310,7 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.bridges).toHaveLength(9)
   })
   it('yürüyen bant (7 8) ve kanat halkası (9) listenin sonunda; kod gidip gelir, bant katıdır', () => {
-    expect(SYMBOLS.slice(-6)).toEqual(['7', '8', '9', '0', '(', ')'])
+    expect(SYMBOLS.slice(-9, -3)).toEqual(['7', '8', '9', '0', '(', ')'])
     const map = SAMPLE_MAP.map((r, y) => (y === 21 ? r.slice(0, 6) + '7777888' + r.slice(13) : y === 17 ? r.slice(0, 9) + '9  0 ()' + r.slice(16) : r))
     expect(validateMap(map)).toBeNull()
     const back = decodeMap(encodeMap(map, 'istanbul'))
@@ -323,6 +323,18 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.realmGates).toHaveLength(1)
     expect(w.isSolid(14, 17)).toBe(true)
     expect(w.isSolid(15, 17)).toBe(false)
+  })
+  it('açılır köprü (,), kanal teknesi (-), tramvay (/) listenin sonunda; kod gidip gelir, eski simgelerin sırası değişmez', () => {
+    expect(SYMBOLS.slice(-3)).toEqual([',', '-', '/'])
+    expect(SYMBOLS.indexOf('+')).toBe(57)
+    const map = SAMPLE_MAP.map((r, y) => (y === 21 ? r.slice(0, 6) + ',,,,' + r.slice(10) : y === 17 ? r.slice(0, 9) + '---  ///' + r.slice(17) : r))
+    expect(validateMap(map)).toBeNull()
+    const back = decodeMap(encodeMap(map, 'istanbul'))
+    expect('error' in back).toBe(false)
+    if (!('error' in back)) expect(back.map).toEqual(map)
+    const w = new World(customLevel(map, 'istanbul'))
+    expect(w.drawSpans).toHaveLength(1)
+    expect(w.platforms.filter((q) => q.axis === 'v').map((q) => q.look)).toEqual(['boat', 'tram'])
   })
   it('doğrulama: kapı çifti tam iki, sandık anahtarsız olmaz; sandıksız köprü taşı yalnız uyarı', () => {
     const put = (y: number, x: number, ch: string) => SAMPLE_MAP.map((r, i) => (i === y ? r.slice(0, x) + ch + r.slice(x + ch.length) : r))

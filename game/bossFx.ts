@@ -59,6 +59,12 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   // Akropolis Baykuşu olgun zeytin (zeytin moru, parıltısı zeytin yeşili); Kolezyum Aslanı arena kumu dalgası (okra, koyu kum)
   atina: ['#5e2e5e', '#9ab04e'],
   roma: ['#e2b468', '#9a6a34'],
+  // Notre-Dame Gargoyle'ü kireçtaşı parçası ve oluk suyu (taş grisi, su mavisi); Kanal Balıkçılı ringa (gümüş, deniz mavisi);
+  // Prag Golemi kil topak (kil kızılı, kuru kil kreması); Çift Başlı Kartal vals notası (yaldız, koyu altın)
+  paris: ['#aca6a0', '#8ac8e8'],
+  amsterdam: ['#c4d2dc', '#3e6488'],
+  prag: ['#a8704a', '#ecd0a2'],
+  viyana: ['#ecbe4e', '#6e4e14'],
 }
 
 /** '#rrggbb' + saydamlık */

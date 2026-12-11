@@ -4,7 +4,7 @@
  * verify-levels (geçilebilir mi) ve audit-difficulty (ne kadar hassas oyun istiyor) kullanır.
  */
 import type { LevelDef } from '../game/types'
-import { FROST, FROST_CYCLE, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, World, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
+import { DRAW_CYCLE, FROST, FROST_CYCLE, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, World, drawPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
 import { T, emptyInput, type Input } from '../game/types'
 
 const DT = 1 / 120
@@ -155,14 +155,28 @@ function tideNear(w: World, x: number, y: number) {
   return w.tidePools.some((q) => q.x0 - 12 <= cx && cx <= q.x1 + 12 && q.top / 16 - 9 <= cy && cy <= q.bottom / 16 + 9)
 }
 
+/** binilen araç: yeri, durumu (durak, binildi, gidiyor, sonda, dönüyor), sayacı ve boş kaldığı süre (yarım saniyelik dilimler) */
+const vehicleKey = (q: Snapshot['platforms'][number]) =>
+  `v${Math.round(q.x / 8)}.${q.vs}${q.vs === 1 || q.vs === 3 ? Math.ceil((q.vt ?? 0) * 4) : ''}.${Math.floor((q.vl ?? 0) * 2)}`
+
+/** açılır köprü saate bağlı: yakında köprü varsa evre (0,6 sn'lik dilimler; kalkış sınırına oturur) ve yakın köprülerin hâli */
+function drawKey(s: Snapshot, w: World, x: number, y: number): string {
+  if (!w.hasDraw) return ''
+  const cx = x / 16
+  const cy = y / 16
+  const near = w.drawSpans.flatMap((q, i) => (q.x0 - 12 <= cx && cx <= q.x1 + 13 && Math.abs(q.ty - cy) <= 9 ? [s.draws[i] ? 1 : 0] : []))
+  if (!near.length) return ''
+  return `|d${Math.floor(drawPhase(s.clock).ph / ((DRAW_CYCLE.down + DRAW_CYCLE.up) / 10))}.${near.join('')}`
+}
+
 function key(s: Snapshot, w: World) {
   const p = s.player
   // sema halkaları ve tokmaklar ortak saate bağlı: konumları yerine saatin evresi yeter
   const near = s.platforms.map((q, i) => ({ q, a: w.platforms[i].axis })).filter(({ q }) => Math.abs(q.x - p.x) < 260 && Math.abs(q.y - p.y) < 200)
   // yüzen ada: batma derinliği ve suyun altında kalma süresi (yarım saniyelik dilimler) durumun parçası
   const plats = near
-    .filter(({ a }) => a === 'x' || a === 'y' || a === 'b' || a === 'f')
-    .map(({ q, a }) => (a === 'b' ? `b${Math.round(q.y / 16)}` : a === 'f' ? `f${Math.round(q.y / 4)}${q.under ? 'u' + Math.ceil(q.under * 2) : ''}` : `${Math.round((q.x + q.y) / 12)}${q.dir}`))
+    .filter(({ a }) => a === 'x' || a === 'y' || a === 'b' || a === 'f' || a === 'v')
+    .map(({ q, a }) => (a === 'b' ? `b${Math.round(q.y / 16)}` : a === 'f' ? `f${Math.round(q.y / 4)}${q.under ? 'u' + Math.ceil(q.under * 2) : ''}` : a === 'v' ? vehicleKey(q) : `${Math.round((q.x + q.y) / 12)}${q.dir}`))
   const clocked = near.some(({ q, a }) => (a === 'o' || a === 'h') && Math.abs(q.x - p.x) < 120) || w.hammers.some((h) => Math.abs(h.x - p.x) < 40 && p.y > h.top - 8)
   const phase = clocked ? Math.floor(((s.clock * 1.35) / (Math.PI * 2)) * 8) % 8 + '/' + Math.floor((s.clock % 3.11) * 4) : ''
   // bayrak numarası anahtarda yok: çözücü ölen dalı atar, bayraktan hiç doğmaz; bayrak eklemek aramayı katlamasın
@@ -193,7 +207,7 @@ function key(s: Snapshot, w: World) {
   const wing = w.hasWing ? (p.wing ? 'g' : '') + s.wings.flatMap(([a], i) => (!a && Math.abs(w.wings[i].x - p.x) < 260 ? [i] : [])).join('.') : ''
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + drawKey(s, w, p.x, p.y)
 }
 
 export interface SolveResult {

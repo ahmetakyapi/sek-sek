@@ -43,6 +43,8 @@ export const SYMBOLS = [
   '7', '8', '9',
   // evren kapısı, güneş taşı, gölge taşı (2 Aralık 2026)
   '0', '(', ')',
+  // açılır köprü, kanal teknesi, tramvay (11 Aralık 2026, Avrupa Defteri)
+  ',', '-', '/',
 ] as const
 /**
  * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,
@@ -103,7 +105,7 @@ export const CITY_CODES = [
   'adana', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon',
   'sivas', 'van', 'erzurum', 'kayseri', 'hatay', 'eskisehir', 'ardahan', 'amasya', 'mugla', 'bayburt',
   'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak',
-  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma',
+  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana',
 ] as const satisfies readonly CityKey[]
 
 const V1_SYMBOLS = 25

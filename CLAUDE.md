@@ -30,7 +30,7 @@ Her oturumda yüklenen kısa haritadır; konuların ayrıntısı `.claude/rules/
 
 ```text
 game/          DOM'suz oyun çekirdeği (testlenebilir)
-  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, sandık + BRIDGE…)
+  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, sandık + BRIDGE…)
   levels.ts    bütün bölümler (ASCII, 24 satır; `FIRST_BOOK`'tan sonrası ikinci defter) + şehir metinleri; extend, addSignature, addFinale, bossLevel;
                `EUROPE` Avrupa Defteri (ayrı defter, `ALL_LEVELS` = LEVELS + EUROPE; Türkiye sayımı LEVELS'tan)
   cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
@@ -40,7 +40,7 @@ game/          DOM'suz oyun çekirdeği (testlenebilir)
   audio.ts, music.ts, ambience.ts  ses (tek beste, şehir makamı, doğa sesi) · content.en.ts bölüm metinlerinin İngilizcesi
   challenges.ts, puzzles/, rageCourses.ts, mirror.ts  mücadeleler, Usta/Efsane/Öfke Parkurları, Ayna Yolu
   looks.ts, accessories.ts, stance.ts  Mağaza · stories/ Hikâye Gezisi diyalogları · medals.ts madalya süreleri
-components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu…)
+components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu, EuropeBook + euMap, VakitPicker, NewHero…)
 lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), sürekli içerik (gorevler: günlük/haftalık görev, sandık, Sezon Yolu, vitrin, Haftanın Şehri), modlar (kupa: Bölge Kupası, kumsaati, chain, tower), bossMemory (boss hafızası: oyuncunun boss'a karşı geçmişi), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
 app/           / oyun · /duzenle · /hakkinda · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/*
 scripts/       new-city (yeni şehir iskeleti) · city-check · check-text · sehir-bul (mekaniğe dokunan şehirler) · verify-* ve audit-* doğrulama botları · preview.cjs · art/ görsel üreteçleri

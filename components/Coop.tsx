@@ -12,7 +12,7 @@ import { CardToggles, Toggle } from '@/components/CityBanner'
 import { SetupHead } from '@/components/Modes'
 import { medalFor } from '@/components/medal'
 import type { Sound } from '@/game/audio'
-import { CHARACTERS, type CharacterId } from '@/game/characters'
+import { finishedBest, CHARACTERS, type CharacterId } from '@/game/characters'
 import type { HeroLook } from '@/game/accessories'
 import { LEVELS, bossLevel } from '@/game/levels'
 import { BOSSES } from '@/game/boss'
@@ -202,6 +202,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
                       <HeroPicker
                         size="sm"
                         stack
+                        best={finishedBest(finished)}
                         label={t('{n}. Oyuncunun Yolcusu', { n: k + 1 })}
                         tone={k === 0 ? 'var(--color-accent-2)' : 'var(--color-gold)'}
                         value={heroes[k]}

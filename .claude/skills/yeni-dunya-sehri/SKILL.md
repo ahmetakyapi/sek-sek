@@ -22,8 +22,10 @@ Avrupa Defteri 11 Aralık 2026'da Atina ve Roma ile açıldı (kullanıcı: "Avr
 - Açılma: `europeOpen(id, best)`: defterin ilki her zaman açık, sonraki bir öncekini bitirince. Türkiye ilerlemesine bağlı değil.
 - Plaka: `plateOf(level)`: Türkiye'de il kodu; defterde AB şeridi ("EU") + ülke kısaltması (`.plate[data-code]`). `plate` alanına
   ülkenin telefon kodu yazılır (yalnız sıralama/rozet için).
-- Ekran: `components/EuropeBook.tsx` (ana menü → "Avrupa Defteri" kutucuğu, `screen === 'europe'`): altı kart, sırayla açılır,
-  "Yakında" pul, rekor/madalya/hatıra. Bölüm sonunda "Sıradaki" defterin sıradaki şehri, sonda "▶ Avrupa Defteri" (`endLabel`).
+- Ekran: `components/EuropeBook.tsx` (ana menü → "Avrupa Defteri" kutucuğu, `screen === 'europe'`): kendi teması (lacivert + altın,
+  `.eu-*` globals.css), on iki yıldızlı halka (biten şehir kadar dolar), İstanbul'dan çıkan rotanın çizildiği gerçek Avrupa haritası
+  (`components/euMap.ts`: Natural Earth 1:50m, Merkator 1000×760; `EU_PIN` şehir yerleri, `EU_COUNTRY` plandaki ülkeler; yeni plan şehrinde
+  pinini ve ülkesini oraya ekle), kağıt uçak sıradaki şehre süzülür, haritanın altında seçili şehrin notu, sağda kartlar (`li[data-city]`). Bölüm sonunda "Sıradaki" defterin sıradaki şehri, sonda "▶ Avrupa Defteri" (`endLabel`).
 - İngilizce ad: `content.en.ts`'te `name` (Athens, Rome); Türkiye illeri adını korur.
 
 ## 1. İskelet: tek komut
@@ -58,7 +60,8 @@ detaylar çok güzel olsun". Aday fikirler (her biri sim + çözücü + çizim +
 
 | Defter / şehir | Fikir | Kısa kural taslağı |
 |---|---|---|
-| Amsterdam | Kanal köprüsü (açılır kapanır) | saate bağlı, açılmadan 0,7 sn önce zil; açıkken boşluk |
+| Amsterdam | **Yapıldı:** açılır köprü `,` ve kanal teknesi `-` | `bolumler.md` lejantı; Amsterdam kullanır |
+| Prag | **Yapıldı:** tramvay `/` (teknenin sokak görünümü) | Prag kullanır |
 | Paris | Metro vagonu (yatay hızlı platform, tünelde) | sabit hatta gider gelir, durakta bekler; içine binilir |
 | Prag | Astronomik saat dişlisi (dönen platform) | saat yönünde döner, tepe noktada kısa bekler |
 | Viyana | Vals pisti (ritimle kayan zemin) | ritim bloklarının yatay akrabası; 3/4 tempoda yön değiştirir |

@@ -657,6 +657,23 @@ export class Sound {
       case 'beat':
         // ritim blokları değişti: çok kısık, yumuşak bir tık (metronom)
         return this.chime(this.scaleNote(4, 0), 0.03, now, 0.12)
+      case 'tram':
+        // tramvaya binildi: pirinç çanın iki yumuşak vuruşu ("çın çın"), makamdan tiz
+        this.chime(this.scaleNote(7, 1), 0.045, now, 0.45)
+        return this.chime(this.scaleNote(7, 1), 0.04, now + 0.16, 0.6)
+      case 'boat':
+        // tekneye binildi: kısık, yumuşak bir düdük (iki sinüs, alçak) ve suyun şırıltısı
+        this.tone(196 * vary, 0.32, 'sine', 0.045, 0, now)
+        this.tone(247 * vary, 0.32, 'sine', 0.03, 0, now)
+        return this.noise(0.3, 0.02, 700, now + 0.05, 0.5, 'lowpass')
+      case 'bridgeBell':
+        // açılır köprü kalkacak: makamdan üç kısa, aynı perdede çan (geçit zili; uyarır, ürkütmez)
+        ;[0, 0.18, 0.36].forEach((d) => this.chime(this.scaleNote(4, 1), 0.035, now + d, 0.3))
+        return
+      case 'bridgeMove':
+        // köprü kalktı ya da indi: tahtanın tok, yumuşak sesi ve kısa hışırtı
+        this.tone(130 * vary, 0.2, 'sine', 0.045, -30, now)
+        return this.noise(0.25, 0.02, 500, now, 0.5, 'lowpass')
       case 'perfect':
         ;[0, 4, 7, 12].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.05, now + i * 0.04, 0.35))
         return

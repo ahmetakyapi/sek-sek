@@ -288,6 +288,14 @@ STAMPS.push(
     id: 'ropeWell', cat: 'su', name: 'Halatlı Kuyu', desc: 'Üç karo derin kuyu: in ve halatla tırman. Düşmek zarar vermez.',
     rows: ['...L...', '...L...', '...L...', '...L...', '.. L ..', '.. L ..', '.. L ..', '.......'], ax: 0, ay: 3,
   },
+  {
+    id: 'canalBoat', cat: 'su', name: 'Kanal Teknesi', desc: 'Kıyıdaki tekneye bin: kanalın öbür ucuna götürür. İnince durağına döner.',
+    rows: ['...............', '##---WWWWWWW|##', '##WWWWWWWWWWW##', '###############'], ax: 0, ay: 0,
+  },
+  {
+    id: 'drawbridge', cat: 'su', name: 'Açılır Köprü', desc: 'Altı saniyede bir kalkan köprü: zil çalınca kıyıda bekle, inince geç. Üstündeyken kalkmaz.',
+    rows: ['.............', '###,,,,,,,###', '###WWWWWWW###', '#############'], ax: 0, ay: 0,
+  },
   // Tehlike
   {
     id: 'thornField', cat: 'tehlike', name: 'Diken Tarlası', desc: 'Üç karo genişliğinde, dikenleri bir karo gömülü çukur: tek zıplayışla geç.',
@@ -996,7 +1004,7 @@ export function thumbColors(p: CityStyle): Record<string, string> {
     '^': p.spike[0], v: p.spike[0], S: p.accent, C: gold, F: red, E: gold, P: '#f3f1ff', e: enemy, f: enemy, h: enemy, c: enemy,
     u: enemy, x: enemy, j: enemy, W: '#3fa9b8', L: '#c49a5a', R: '#8f96a3', $: gold, '!': '#4aa8ff', K: gold, D: p.plank,
     '%': p.tileLight, '*': '#9fd8ff', T: '#ff9a3c', '{': '#ff9a7a', '}': '#5ad6c6', p: p.plank, _: p.accent, '[': '#4a7bd8', ']': '#e0b030', M: p.plank, N: p.plank, B: red,
-    Y: p.tileDark,
+    Y: p.tileDark, ',': '#e2d6bc', '-': '#2f5d7a', '/': '#c8382e',
   }
 }
 
@@ -1013,7 +1021,7 @@ export interface MapNote {
 }
 
 /** üstünde durulan karolar (çözücünün katı saydıkları ve platformlar) */
-const STAND = new Set('#=IiX[]DG><{}pMNWS_'.split(''))
+const STAND = new Set('#=IiX[]DG><{}pMNWS_,-/'.split(''))
 const DEADLY = new Set(['~', '^'])
 
 /** (x, y) noktasından aşağı düşen oyuncu güvenli bir yere mi iner? */

@@ -1,5 +1,6 @@
 'use client'
 
+import { isCharacterId, type CharacterId } from '@/game/characters'
 import { ProfileLink } from '@/components/ProfileLink'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -69,6 +70,9 @@ export interface DrawerRow {
  * vitrin; altta "Profili Aç", isteğe bağlı "◌ Hayaletiyle Yarış" ve ☆ arkadaş. Esc, Geri ya da arka plana basmak kapatır;
  * kapanınca odak açan satıra döner. Veri `/api/players/profile` (salt okunur); gelene dek satırdaki bilgi görünür.
  */
+/** profil yüklenene dek çekmecenin tonu: yolcunun kendi atkısı */
+const HERO_TINT: Record<CharacterId, string> = { uktun: '#5ad6c6', memo: '#e0574f', lina: '#e8c88a', teo: '#6a8ee0' }
+
 export default function PlayerDrawer({
   row,
   board,
@@ -135,8 +139,8 @@ export default function PlayerDrawer({
 
   if (!mounted) return null
   const d = state.status === 'ok' ? state.data : null
-  const hero = d?.hero ?? (row.hero === 'memo' ? 'memo' : 'uktun')
-  const tint = d ? tintOf(d) : hero === 'memo' ? '#e0574f' : '#5ad6c6'
+  const hero = d?.hero ?? (isCharacterId(row.hero) ? row.hero : 'uktun')
+  const tint = d ? tintOf(d) : HERO_TINT[hero]
   const scarf = d ? scarfFor(d.scarf) : null
   const ownScarf = !scarf || scarf.id === SCARVES[0].id
   const since = d?.since ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'tr-TR', { month: 'long', year: 'numeric' }).format(new Date(d.since)) : null

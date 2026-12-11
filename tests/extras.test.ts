@@ -4,7 +4,7 @@ import { World } from '../game/sim'
 import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, GEZGIN_SIZES, gezginFor, gezginKey, gezginSeed, gezginTotal, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts, RULES, POWER_RULES, FREE_RULES, POWER_RULES_FROM, DAILY_RULES, dailyRules, hash, WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK } from '../lib/extras'
 import { bossLevel } from '../game/levels'
 import { mirrorLevel } from '../game/mirror'
-import { ACCESSORIES, HEROES, NO_KIT, closetPrice, earned, forHero, kitFor, kitKey, walletOf } from '../game/accessories'
+import { ACCESSORIES, HEROES, NO_KIT, closetPrice, earned, forHero, kitFor, poolOf, kitKey, walletOf } from '../game/accessories'
 import { AXES, HAIR_COLORS, HAIR_STYLES, LOOK_AXES, OUTFIT_COLORS, SKIN_TONES, STANCES, hasLook, lookKey, normalizeLook, optionsFor } from '../game/looks'
 import { drawHero, gaitInto, newPose, resolveSkin, LOOKS } from '../game/heroDraw'
 import { idlePose } from '../game/stance'
@@ -413,12 +413,14 @@ describe('Mağaza', () => {
   })
   it('her karakterin her yuvada en az üç özel parçası var; ortak parçalar iki dolapta da', () => {
     for (const h of HEROES)
-      for (const slot of ['head', 'face', 'back'] as const) expect(ACCESSORIES.filter((a) => a.for === h && a.slot === slot).length).toBeGreaterThanOrEqual(3)
+      for (const slot of ['head', 'face', 'back'] as const) expect(ACCESSORIES.filter((a) => a.for === poolOf(h) && a.slot === slot).length).toBeGreaterThanOrEqual(3)
     const common = ACCESSORIES.filter((a) => !a.for)
     expect(common.length).toBeGreaterThan(0)
-    for (const a of common) expect(forHero('uktun')).toContain(a), expect(forHero('memo')).toContain(a)
-    // özel parça öbür karakterin dolabında yok
-    for (const a of ACCESSORIES.filter((x) => x.for)) expect(forHero(a.for === 'uktun' ? 'memo' : 'uktun')).not.toContain(a)
+    for (const a of common) for (const h of HEROES) expect(forHero(h)).toContain(a)
+    // özel parça öbür havuzun dolabında yok; Lina Uktun'un, Teo Memo'nun havuzunu paylaşır
+    for (const a of ACCESSORIES.filter((x) => x.for)) for (const h of HEROES) (poolOf(h) === a.for ? expect(forHero(h)).toContain(a) : expect(forHero(h)).not.toContain(a))
+    expect(forHero('lina')).toEqual(forHero('uktun'))
+    expect(forHero('teo')).toEqual(forHero('memo'))
   })
   it('kombin: yuva başına bir parça; eski tek aksesuar kendi yuvasına geçer, bilinmeyen, yanlış yuva ya da başka karakterin parçası boş sayılır', () => {
     expect(kitFor('uktun', undefined, undefined)).toEqual(NO_KIT)

@@ -295,7 +295,7 @@ export default function TitleMenu(props: {
             />
               <Tile icon="trophy" hue="#f5b84a" label={t('Skorlar')} sub={t('Sıralaman ve rekorlar')} onClick={() => props.onScreen('scores')} />
               {/* Avrupa Defteri (11 Aralık 2026, kullanıcı): ayrı defter; Harita Yap Modlar'da (Bölüm Düzenleyici kutucuğu) */}
-              <Tile icon="star" hue="#ffd84a" label={t('Avrupa Defteri')} sub={t('{n}/{m} şehir · Atina, Roma…', { n: props.europeDone, m: props.europeTotal })} badge={props.europeDone === 0 ? t('Yeni') : undefined} onClick={() => props.onScreen('europe')} />
+              <Tile icon="star" hue="#ffd84a" label={t('Avrupa Defteri')} sub={t('{n}/{m} şehir · Atina’dan Viyana’ya', { n: props.europeDone, m: props.europeTotal })} badge={props.europeDone === 0 ? t('Yeni') : undefined} onClick={() => props.onScreen('europe')} />
             </div>
             <Group label={t('Senin')} />
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">

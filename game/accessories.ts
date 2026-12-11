@@ -9,6 +9,7 @@
  * Yer: başa takılanlar kılığın kendi şapkasının (kasket, kalfa, kalpak) yerine geçer; yazma örtüdür, kalır ve
  * başlık onun üstüne oturur. Gözlükler yüzde, sırttakiler gövdenin arkasında durur.
  */
+import { CHARACTERS, CHARACTER_IDS, type CharacterId } from './characters'
 import { lookPrice, normalizeLook, lookKeyOf, type LookPrefs } from './looks'
 
 export type AccessoryId =
@@ -87,9 +88,11 @@ export type AccessoryId =
   | 'pece'
   | 'fener'
 
-/** kombini ayrı ayrı kurulan iki yolcu */
-export type Hero = 'uktun' | 'memo'
-export const HEROES: readonly Hero[] = ['uktun', 'memo']
+/** kombini ayrı ayrı kurulan yolcular (game/characters.ts) */
+export type Hero = CharacterId
+export const HEROES: readonly Hero[] = CHARACTER_IDS
+/** yolcunun dolap havuzu: yolcuya özgü parçalarda (`for`) Lina Uktun'un, Teo Memo'nun parçalarını görür */
+export const poolOf = (hero: Hero): 'uktun' | 'memo' => CHARACTERS[hero].pool
 
 export type Slot = 'head' | 'face' | 'back'
 
@@ -105,8 +108,8 @@ export interface Accessory {
   name: string
   nameEn: string
   price: number
-  /** yalnız bu yolcunun dükkânında görünür ve yalnız ona alınır; yoksa ortak: iki yolcuya ayrı ayrı alınır */
-  for?: Hero
+  /** yalnız bu havuzun yolcularında görünür (`poolOf`: Uktun ve Lina, Memo ve Teo), yolcu başına alınır; yoksa ortak */
+  for?: 'uktun' | 'memo'
   /** parayla alınmaz, bu kadar Usta Mührü kazanılınca kendiliğinden açılır */
   seals?: number
   /** Günün Vitrini havuzuna giriş günü (looks.ts `inVitrin`): sonradan eklenen parça geçmiş günlerin vitrinini kaydırmaz */
@@ -197,7 +200,7 @@ export const ACCESSORIES: Accessory[] = [
 ]
 
 /** yolcunun dükkânında görünen parçalar: ortaklar ve kendine özgüler */
-export const forHero = (hero: Hero) => ACCESSORIES.filter((a) => !a.for || a.for === hero)
+export const forHero = (hero: Hero) => ACCESSORIES.filter((a) => !a.for || a.for === poolOf(hero))
 
 /** bir yolcunun oyundaki görünümü: atkı (null: kendi atkısı) ve kombin */
 export interface HeroLook {

@@ -5,7 +5,7 @@ import { fitName, ic } from '@/components/ui'
 import Portrait from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { sprite } from '@/game/art'
-import { CHARACTERS } from '@/game/characters'
+import { CHARACTERS, CHARACTER_IDS, unlockNeed } from '@/game/characters'
 import { FEATURES } from '@/game/features'
 import { LEVELS } from '@/game/levels'
 import { STORY } from '@/game/story'
@@ -212,14 +212,15 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
 
         {tab === 'yolcular' && (
           <section>
-            <Head eyebrow={t('YOLCULAR')} title={t('İki Yolcu, Tek Defter')} />
+            <Head eyebrow={t('YOLCULAR')} title={t('Dört Yolcu, Tek Defter')} />
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {(['uktun', 'memo'] as const).map((id, k) => {
+              {CHARACTER_IDS.map((id, k) => {
                 const c = CHARACTERS[id]
                 const en = characterFor(lang, id)
+                const need = unlockNeed(id, undefined, lang === 'en')
                 return (
                   <article key={id} className="about-card flex gap-4">
-                    <figure className={`polaroid w-[104px] shrink-0 self-start sm:w-[124px] ${k ? 'rotate-[3deg]' : 'rotate-[-3deg]'}`}>
+                    <figure className={`polaroid w-[104px] shrink-0 self-start sm:w-[124px] ${k % 2 ? 'rotate-[3deg]' : 'rotate-[-3deg]'}`}>
                       <span className="tape" />
                       <Portrait id={id} className="w-full" />
                       <figcaption>{c.short}</figcaption>
@@ -228,6 +229,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
                       <p className="text-[12px] font-bold tracking-[0.14em] text-accent">{(en?.role ?? c.role).toLocaleUpperCase(lang)}</p>
                       <h4 className="font-display text-2xl text-cream">{c.name}</h4>
                       <p className="mt-1 text-[13px] leading-relaxed text-muted">{en?.bio ?? c.bio}</p>
+                      {need && <p className="mt-1 text-[12px] font-semibold text-gold">{t('Avrupa Defteri’nde açılır: {need}', { need: need.text })}</p>}
                     </div>
                   </article>
                 )

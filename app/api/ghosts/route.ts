@@ -1,4 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm'
+import { isCharacterId } from '@/game/characters'
 import { NextResponse, type NextRequest } from 'next/server'
 import { GHOST_HZ } from '@/game/ghost'
 import { LEVELS } from '@/game/levels'
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
   }
   const level = typeof b.level === 'string' ? b.level : ''
   const timeMs = Number(b.timeMs)
-  const hero = b.hero === 'memo' ? 'memo' : 'uktun'
+  const hero = isCharacterId(b.hero) ? b.hero : 'uktun'
   const data = b.data
   if (!LEVEL_IDS.has(level) || !Number.isInteger(timeMs) || timeMs < 5000) return bad('Geçersiz istek')
   if (!Array.isArray(data) || data.length > MAX_NUMS || data.length % 3 !== 0 || !data.every((n) => Number.isInteger(n) && Math.abs(n) < 100_000)) return bad('Geçersiz hayalet')

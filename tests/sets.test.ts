@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACCESSORIES, HEROES, NO_KIT, earned, walletOf, type Kit } from '../game/accessories'
+import { ACCESSORIES, HEROES, NO_KIT, earned, poolOf, walletOf, type Kit } from '../game/accessories'
 import { HAIR_STYLES, LOOK_AXES, inVitrin, optionsFor } from '../game/looks'
 import { OUTFIT_SETS, OUTFIT_SLOTS, bundleStatus, cleanOutfits, kitParts, mergeOutfits, outfitKit, outfitOwned, planBundleBuy, planSetBuy, setOutfit, setParts, setStatus, setsFor, toOutfit, wearSet, wearingSet, type OutfitSet } from '../game/sets'
 import { vitrinFor } from '../lib/gorevler'
@@ -129,7 +129,7 @@ describe('5 Aralık genişlemesi', () => {
         for (const d of vitrinFor(day, h)) {
           const x = d.kind === 'acc' ? ACCESSORIES.find((a) => a.id === d.id)! : optionsFor(h, d.axis).find((o) => o.id === d.id)!
           expect(inVitrin(x, h, day)).toBe(true)
-          expect(x.since === undefined || ('wasFor' in x && x.wasFor === h)).toBe(true)
+          expect(x.since === undefined || ('wasFor' in x && x.wasFor === poolOf(h))).toBe(true)
         }
       }
     // genişleme gününden sonra yeni öğeler havuza girer

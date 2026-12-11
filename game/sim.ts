@@ -61,6 +61,14 @@ export const BRIDGE = 24
  */
 export const REALM_SUN = 25
 export const REALM_SHADE = 26
+/**
+ * Açılır köprü (`,`, Amsterdam'ın kanal köprüleri, Prag): bir satırdaki bitişik `,` karoları tek köprüdür. Saate bağlı
+ * (DRAW_CYCLE): inikken katı taş gibi yürünür, kalkınca boşluk olur (iki ucunda dikilmiş kanatlar çizilir). Oyuncu köprünün
+ * üstündeyken (ya da 3 karo üstünde zıplarken) köprü kalkmaz, o inene dek bekler; inerken oyuncunun içine gelecekse oyuncu
+ * çıkana dek açık kalır (kimse sıkışmaz). Altı su (W) ya da sığ çukurdur: düşen yüzüp ya da yürüyüp çıkar, ölmez.
+ * tile() ham karoyu verir; katılığını isSolid köprünün o anki hâlinden verir (`World.drawSpans`).
+ */
+export const DRAWBRIDGE = 27
 
 /* ── Fizik sabitleri (dünya pikseli / saniye) ───────────────── */
 /** dash halkası harcandıktan sonra yeniden dolma süresi (sn) */
@@ -214,6 +222,33 @@ export function auntFacing(clock: number, offset: number, mirror = false): { dir
  * Batmaya başlayınca sallanır, gömülmeden önce kabarcık çıkar (render).
  */
 export const SINK = { rate: 11, depth: 11, under: 1.5, rise: 26 }
+
+/**
+ * Binilen araç (`-` kanal teknesi: su üstünde, Amsterdam ve Paris'in Seine kıyısı; `/` tramvay: sokakta rayda, Prag ve
+ * Viyana). İki görünüm, aynı fizik: bir satırdaki bitişik karolar tek araçtır (3 karo), üstüne yalnız yukarıdan inilen bir
+ * tahtadır (yandan itmez, ezmez). Hattı aracın satırında iki yana `|` işaretine ya da katı bir karoya dek uzanır; araç hattın
+ * bir ucunda durur ve öbür ucuna (uzun yana; eşitse sağa, aynalı haritada sola) gider. Biniş: üstüne inen oyuncuyla `board`
+ * saniye sonra `speed` px/sn ile yola çıkar, hattın sonunda durur ve en az `rest` saniye bekler. Üstünde kimse kalmayınca
+ * (indi, düştü, zıpladı ve dönmedi) `lonely` saniye sonra `back` px/sn ile durağına döner; dönen araca binen durakta yeniden
+ * kalkar. Ölünce (bayraktan doğuşta) bütün araçlar durağına döner. Fizik sabit; tekne çizimde sallanır.
+ * Ölçü: hat en çok `maxRun` karo (en uzun yolculuk ~7,5 sn, dönüş ~5 sn); güvertenin üstünde hattın boyunca en az 2 karo boşluk.
+ */
+export const VEHICLE = { speed: 64, back: 96, board: 0.4, rest: 1, lonely: 2.5, maxRun: 30 }
+/** aracın hattını bitiren karolar (aracın satırında): duvar, ray sonu ve öbür katı karolar */
+const VEHICLE_STOP = '#|IiX=78()[]{}D%G6,-/^v'
+
+/**
+ * Açılır köprü döngüsü (saate bağlı, `period` = down + up = 6 sn): saat 0'da iner; `down` saniye iner (yürünür), `up` saniye
+ * kalkık (boşluk). Kalkmadan `warn` saniye önce zil çalar ve köprü başlarında sarı ışık yanıp söner. Kalkış ve iniş çizimde
+ * `swing` saniye sürer; iniş kalkık sürenin son `swing` saniyesinde çizilir, fizikte köprü ancak inince katılaşır.
+ */
+export const DRAW_CYCLE = { down: 3.6, up: 2.4, warn: 0.7, swing: 0.35 }
+/** açılır köprünün verilen saatteki evresi: kalkık olmalı mı, uyarı mı, evre içindeki saniye */
+export function drawPhase(clock: number): { up: boolean; warn: boolean; ph: number } {
+  const period = DRAW_CYCLE.down + DRAW_CYCLE.up
+  const ph = ((clock % period) + period) % period
+  return { up: ph >= DRAW_CYCLE.down, warn: ph >= DRAW_CYCLE.down - DRAW_CYCLE.warn && ph < DRAW_CYCLE.down, ph }
+}
 
 /** tam zamanında yay: yaya inerken zıplama basılıysa (tampon içinde) sekiş bu kat güçlü */
 export const PERFECT_SPRING = 1.22
@@ -410,9 +445,16 @@ export interface Portal extends Box {
 
 export interface Platform extends Box {
   /** x/y: gidip gelir · o: çember çizer (sema) · b: binince yükselen balon · h: horon halkası (ritimle zıplar) · f: yüzen ada (basınca batar) */
-  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f'
+  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v'
   /** yüzen ada: suyun altında kalacağı süre (sn); 0 ise yüzeyde (üstüne basılır) */
   under?: number
+  /** binilen araç (v, VEHICLE): görünüm, durak (x), durum (0 durakta, 1 binildi, 2 gidiyor, 3 hattın sonunda, 4 dönüyor),
+   *  durumun sayacı (sn) ve üstünde kimsenin olmadığı süre (sn; en çok VEHICLE.lonely) */
+  look?: 'boat' | 'tram'
+  home?: number
+  vs?: 0 | 1 | 2 | 3 | 4
+  vt?: number
+  vl?: number
   /** çember için merkez, yarıçap, başlangıç açısı */
   cx?: number
   cy?: number
@@ -667,6 +709,13 @@ export class World {
   /** bayrak alındığı andaki evren (ölünce o evrende doğulur) */
   cpRealm: 0 | 1 = 0
   hasRealm = false
+  /** haritada binilen araç (tekne, tramvay) var mı */
+  hasVehicle = false
+  /** açılır köprüler: satırı, sütun aralığı, şu an kalkık mı, son değiştiği saat (çizimde kalkış/iniş için) */
+  readonly drawSpans: Array<{ ty: number; x0: number; x1: number; up: boolean; at: number }> = []
+  /** açılır köprü karosunun köprüsü (y * cols + x → drawSpans sırası) */
+  private readonly drawOf = new Map<number, number>()
+  hasDraw = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
   private frostLast = -1
@@ -937,6 +986,29 @@ export class World {
           case 'n':
             this.npcs.push({ x: px, y: py, w: T, h: T, index: 0 })
             break
+          case ',':
+            // açılır köprü: köprüler (bitişik karolar) satır taranınca kurulur
+            this.set(tx, ty, DRAWBRIDGE)
+            this.hasDraw = true
+            break
+          case '-':
+          case '/': {
+            // binilen araç: kanal teknesi (-) ya da tramvay (/); bitişik karolar tek araç
+            if (row[tx - 1] === ch) break
+            let n = 1
+            while (row[tx + n] === ch) n++
+            const car = this.makeVehicle(row, tx, ty, n, ch === '-' ? 'boat' : 'tram')
+            // tekne suyun en üst satırında yüzer: altı suysa aracın (ve hattın ucundaki ray sonunun) karoları da sudur
+            for (const k of [...Array.from({ length: n }, (_, i) => tx + i), car.min / T - 1, (car.max + car.w) / T]) {
+              if (k < 0 || k >= this.cols || (k !== tx && (k < tx || k >= tx + n) && row[k] !== '|')) continue
+              const below = map[ty + 1]?.[k] ?? ''
+              if (below === 'W') this.set(k, ty, SWIM)
+              else if (below === '~') this.set(k, ty, WATER)
+            }
+            this.platforms.push(car)
+            this.hasVehicle = true
+            break
+          }
           case '+':
             this.hasFloat = true
           // falls through
@@ -1015,6 +1087,17 @@ export class World {
       }
     }
     if (this.hasTide) this.buildTidePools()
+    if (this.hasDraw) {
+      // bir satırdaki bitişik açılır köprü karoları tek köprüdür: birlikte kalkar, birlikte iner (saat 0'da inik)
+      for (let ty = 0; ty < this.rows; ty++)
+        for (let tx = 0; tx < this.cols; tx++) {
+          if (this.raw(tx, ty) !== DRAWBRIDGE || this.raw(tx - 1, ty) === DRAWBRIDGE) continue
+          let x1 = tx
+          while (this.raw(x1 + 1, ty) === DRAWBRIDGE) x1++
+          for (let x = tx; x <= x1; x++) this.drawOf.set(ty * this.cols + x, this.drawSpans.length)
+          this.drawSpans.push({ ty, x0: tx, x1, up: false, at: -1 })
+        }
+    }
     if (this.hasPortal) {
       // aynı rakamdan tam iki kapı bir çifttir; tek kalan kapı ışınlamaz
       for (const d of PORTAL_PAIRS) {
@@ -1126,6 +1209,117 @@ export class World {
     }
     // aynalı haritada yatay platform ilk önce sola gider (asıl haritanın ayna görüntüsü)
     return { x, y, w, h: 6, axis, min, max, dir: axis === 'x' && this.level.mirror ? -1 : 1, speed: axis === 'x' ? 42 : 36, dx: 0, dy: 0 }
+  }
+
+  /**
+   * Binilen aracın hattı: aracın satırında iki yana `|` ya da katı karoya dek. Araç uzun yana gider (eşitse sağa; aynalı
+   * haritada sola). Güverte: teknede su yüzünün 3 px üstü (su yüzü karonun 4 px altında), tramvayda sokağın 10 px üstü.
+   */
+  private makeVehicle(row: string, tx: number, ty: number, n: number, look: 'boat' | 'tram'): Platform {
+    const w = n * T
+    const x = tx * T
+    const stop = (c: string | undefined) => c === undefined || VEHICLE_STOP.includes(c)
+    let l = tx - 1
+    while (l >= 0 && !stop(row[l])) l--
+    let r = tx + n
+    while (r < this.cols && !stop(row[r])) r++
+    const min = (l + 1) * T
+    const max = r * T - w
+    const left = x - min
+    const right = max - x
+    const dir: 1 | -1 = right > left ? 1 : right < left ? -1 : this.level.mirror ? -1 : 1
+    const y = ty * T + (look === 'boat' ? 1 : 6)
+    return { x, y, w, h: 6, axis: 'v', min, max, dir, speed: VEHICLE.speed, dx: 0, dy: 0, look, home: x, vs: 0, vt: 0, vl: VEHICLE.lonely }
+  }
+
+  /** binilen aracın bir adımı (VEHICLE): durakta bekler, binilince kalkar, hattın sonunda durur, kimse kalmayınca döner */
+  private updateVehicle(pl: Platform, dt: number) {
+    const p = this.player
+    const q = this.partner
+    const ridden = (!p.dead && p.onPlatform === pl) || (!!q && !q.dead && q.onPlatform === pl)
+    pl.vl = ridden ? 0 : Math.min(VEHICLE.lonely, pl.vl! + dt)
+    const end = pl.dir > 0 ? pl.max : pl.min
+    const toward = (to: number, v: number) => (pl.x < to ? Math.min(to, pl.x + v * dt) : Math.max(to, pl.x - v * dt))
+    let nx = pl.x
+    switch (pl.vs) {
+      case 0:
+        if (ridden) {
+          pl.vs = 1
+          pl.vt = VEHICLE.board
+          this.events.push({ type: pl.look === 'tram' ? 'tram' : 'boat', x: pl.x + pl.w / 2, y: pl.y })
+        }
+        break
+      case 1:
+        pl.vt = Math.max(0, pl.vt! - dt)
+        if (pl.vl >= VEHICLE.lonely) pl.vs = 4
+        else if (pl.vt <= 0) pl.vs = 2
+        break
+      case 2:
+        nx = toward(end, VEHICLE.speed)
+        if (nx === end) {
+          pl.vs = 3
+          pl.vt = VEHICLE.rest
+        } else if (pl.vl >= VEHICLE.lonely) pl.vs = 4
+        break
+      case 3:
+        pl.vt = Math.max(0, pl.vt! - dt)
+        if (pl.vt <= 0 && pl.vl >= VEHICLE.lonely) pl.vs = 4
+        break
+      case 4:
+        nx = toward(pl.home!, VEHICLE.back)
+        if (nx === pl.home) pl.vs = 0
+        break
+    }
+    pl.dx = nx - pl.x
+    pl.dy = 0
+    pl.x = nx
+    if (!p.dead && p.onPlatform === pl) {
+      // taşı: yatayda duvara çarpmasın (çarpacaksa oyuncu yerinde kalır, araçtan kayar; ezilmez)
+      if (pl.dx !== 0 && !this.boxHitsSolid(p.x + pl.dx, p.y, p.w, p.h)) p.x += pl.dx
+      p.y = pl.y - p.h
+    }
+  }
+
+  /** açılır köprü kalkık mı (fizikte boşluk) */
+  private drawUp(tx: number, ty: number): boolean {
+    return this.drawSpans[this.drawOf.get(ty * this.cols + tx) ?? -1]?.up ?? false
+  }
+
+  /**
+   * Açılır köprüler (DRAW_CYCLE): saat "kalk" deyince köprü üstünde ya da 3 karo yukarısında kimse yoksa kalkar (varsa
+   * bekler); saat "in" deyince köprünün karolarında kimse yoksa iner (varsa açık kalır). Uyarı anında yakındaki oyuncuya zil.
+   */
+  private updateDraw(clock0: number) {
+    const a = drawPhase(clock0)
+    const b = drawPhase(this.clock)
+    const p = this.player
+    const near = (s: { ty: number; x0: number; x1: number }, n: number) => {
+      const cx = (p.x + p.w / 2) / T
+      return cx > s.x0 - n && cx < s.x1 + 1 + n && Math.abs(p.y / T - s.ty) < 10
+    }
+    if (b.warn && !a.warn && this.drawSpans.some((s) => near(s, 14))) this.events.push({ type: 'bridgeBell' })
+    const bodies = [p, ...(this.partner ? [this.partner] : [])].filter((q) => !q.dead)
+    let moved = false
+    for (const s of this.drawSpans) {
+      const top = s.ty * T
+      const x0 = s.x0 * T
+      const x1 = (s.x1 + 1) * T
+      const inX = (q: Box) => q.x + q.w > x0 && q.x < x1
+      if (b.up && !s.up) {
+        // üstünde (ya da üstünde zıplayan) varsa kalkmaz: o inene dek bekler
+        if (bodies.some((q) => inX(q) && q.y + q.h >= top - 3 * T && q.y < top + T)) continue
+        s.up = true
+        s.at = this.clock
+        if (near(s, 18)) moved = true
+      } else if (!b.up && s.up) {
+        // inecek köprü oyuncunun içine gelecekse oyuncu çıkana dek açık kalır
+        if (bodies.some((q) => inX(q) && q.y + q.h > top && q.y < top + T)) continue
+        s.up = false
+        s.at = this.clock
+        if (near(s, 18)) moved = true
+      }
+    }
+    if (moved) this.events.push({ type: 'bridgeMove' })
   }
 
   private freshPlayer(x: number, y: number): Player {
@@ -1310,6 +1504,7 @@ export class World {
     if (t === CRUMBLE) return !this.crumbles.get(ty * this.cols + tx)?.broken
     if (t === DOOR) return !this.doorPassable
     if (t === BRIDGE) return this.chestOpen && !this.bridgeHold.has(ty * this.cols + tx)
+    if (t === DRAWBRIDGE) return !this.drawUp(tx, ty)
     if (t === REALM_SUN) return this.realm === 0
     if (t === REALM_SHADE) return this.realm === 1
     if (t === BLOCK_A) return !this.switchOn
@@ -1338,6 +1533,7 @@ export class World {
     const clock0 = this.clock
     this.updatePlatforms(dt)
     if (this.hasTide) this.tideCue(clock0)
+    if (this.hasDraw) this.updateDraw(clock0)
     this.updateCrumbles(dt)
     this.updateRhythm()
     if (this.hasFrost) this.updateFrost()
@@ -1475,6 +1671,7 @@ export class World {
       else if (pl.axis === 'y') pad(pl.x, pl.min, pl.x + pl.w, pl.max + pl.h)
       else if (pl.axis === 'o' && pl.cx !== undefined && pl.cy !== undefined && pl.r !== undefined) pad(pl.cx - pl.r, pl.cy - pl.r, pl.cx + pl.r + pl.w, pl.cy + pl.r + pl.h)
       else if (pl.axis === 'f') pad(pl.x, pl.min, pl.x + pl.w, pl.max + pl.h, 3 * T, 4 * T, 3 * T)
+      else if (pl.axis === 'v') pad(pl.min, pl.y, pl.max + pl.w, pl.y + pl.h, 3 * T, 4 * T, 3 * T)
       else pad(pl.x, pl.y - HORON.lift - 6 * T, pl.x + pl.w, pl.y + pl.h)
     }
     for (const h of this.hammers) pad(h.x - T, h.top, h.x + 2 * T, h.bottom, 2 * T, T, 2 * T)
@@ -1494,6 +1691,8 @@ export class World {
         if (t === FROST) pad(tx * T, ty * T, tx * T + T, ty * T + T, 3 * T, 4 * T, 2 * T)
         else if (t === LIFT || t === WATERFALL) pad(tx * T, ty * T, tx * T + T, ty * T + T, 3 * T, 4 * T, 3 * T)
       }
+    // açılır köprü: kalkmasını beklemek zorunlu, altındaki sudan yüzüp çıkan cezalanmasın
+    for (const s of this.drawSpans) pad(s.x0 * T, s.ty * T, s.x1 * T + T, s.ty * T + T, 3 * T, 4 * T, 4 * T)
   }
 
   /** köpeği yeniden doğuş yerine (ya da verilen ayak noktasına) koyar: iz silinir, bekler */
@@ -1515,6 +1714,10 @@ export class World {
     const p = this.player
     this.clock += dt
     for (const pl of this.platforms) {
+      if (pl.axis === 'v') {
+        this.updateVehicle(pl, dt)
+        continue
+      }
       if (pl.axis === 'f') {
         // yüzen ada: basılıyken batar, gömülünce bir süre suyun altında kalır, sonra çıkar
         const ridden = !p.dead && p.onPlatform === pl
@@ -3076,6 +3279,9 @@ export class World {
     }
     this.bridgeHold.clear()
     for (const pl of this.platforms) if (pl.axis === 'b') pl.y = pl.max
+    // binilen araçlar durağına döner (kimse aracın hattın öbür ucunda kalmasını beklemez)
+    for (const pl of this.platforms)
+      if (pl.axis === 'v') Object.assign(pl, { x: pl.home, dx: 0, vs: 0, vt: 0, vl: VEHICLE.lonely })
     for (const pl of this.platforms)
       if (pl.axis === 'f') {
         pl.y = pl.min
@@ -3122,7 +3328,9 @@ function shrink(b: Box, n: number): Box {
 /* ── Anlık görüntü (çözücü ve testler için) ─────────────────── */
 export interface Snapshot {
   player: Omit<Player, 'onPlatform'> & { onPlatform: number }
-  platforms: Array<Pick<Platform, 'x' | 'y' | 'dir' | 'dx' | 'dy' | 'under'>>
+  platforms: Array<Pick<Platform, 'x' | 'y' | 'dir' | 'dx' | 'dy' | 'under' | 'vs' | 'vt' | 'vl'>>
+  /** açılır köprülerin kalkık olup olmadığı (drawSpans sırasıyla) */
+  draws: boolean[]
   crumbles: Array<[number, CrumbleState]>
   time: number
   complete: boolean
@@ -3156,7 +3364,8 @@ export function snapshot(w: World): Snapshot {
   const { onPlatform, ...rest } = w.player
   return {
     player: { ...rest, dashDir: [...rest.dashDir] as [number, number], onPlatform: onPlatform ? w.platforms.indexOf(onPlatform) : -1 },
-    platforms: w.platforms.map((p) => ({ x: p.x, y: p.y, dir: p.dir, dx: p.dx, dy: p.dy, under: p.under })),
+    platforms: w.platforms.map((p) => ({ x: p.x, y: p.y, dir: p.dir, dx: p.dx, dy: p.dy, under: p.under, vs: p.vs, vt: p.vt, vl: p.vl })),
+    draws: w.drawSpans.map((s) => s.up),
     crumbles: [...w.crumbles].map(([k, v]) => [k, { ...v }]),
     time: w.time,
     complete: w.complete,
@@ -3191,6 +3400,7 @@ export function restore(w: World, s: Snapshot) {
   const { onPlatform, ...rest } = s.player
   Object.assign(w.player, rest, { dashDir: [...rest.dashDir], onPlatform: onPlatform >= 0 ? w.platforms[onPlatform] : null })
   s.platforms.forEach((p, i) => Object.assign(w.platforms[i], p))
+  s.draws.forEach((up, i) => (w.drawSpans[i].up = up))
   w.crumbles.clear()
   for (const [k, v] of s.crumbles) w.crumbles.set(k, { ...v })
   w.time = s.time

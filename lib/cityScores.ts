@@ -1,3 +1,4 @@
+import { isCharacterId, type CharacterId } from '@/game/characters'
 /**
  * Şehir kartının skor paneli: bir şehrin ilk sıraları (`GET /api/scores?level=<şehir>`), oyuncunun kendi satırı ve
  * liderle fark. Saf işlevler testli (`tests/cityScores.test.ts`); istemci önbelleği kısa ömürlüdür ve aynı anda gelen
@@ -9,8 +10,8 @@ export interface CityScoreRow {
   rank: number
   total: number
   me: boolean
-  /** oynanan yolcu: uktun | memo */
-  hero: 'uktun' | 'memo' | null
+  /** oynanan yolcu (game/characters.ts) */
+  hero: CharacterId | null
   timeMs: number
   /** en iyi süreli koşunun düşüşü ve hatırası */
   deaths: number
@@ -54,7 +55,7 @@ export function parseCityScores(json: unknown): CityScores {
         rank: int(o.rank, 1),
         total: int(o.total),
         me: o.me === true,
-        hero: o.hero === 'uktun' || o.hero === 'memo' ? o.hero : null,
+        hero: isCharacterId(o.hero) ? o.hero : null,
         timeMs: int(o.timeMs),
         deaths: int(o.deaths),
         items: int(o.items, 0, 3),

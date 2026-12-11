@@ -72,4 +72,4 @@ export function localize(level: LevelDef, lang: Lang): LevelDef {
 
 export const storyFor = (lang: Lang) => (lang === 'en' ? STORY_EN : null)
 export const endingFor = (lang: Lang) => (lang === 'en' ? ENDING_EN : null)
-export const characterFor = (lang: Lang, id: 'uktun' | 'memo') => (lang === 'en' ? CHARACTERS_EN[id] : null)
+export const characterFor = (lang: Lang, id: keyof typeof CHARACTERS_EN) => (lang === 'en' ? CHARACTERS_EN[id] : null)

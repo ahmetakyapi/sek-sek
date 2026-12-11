@@ -32,7 +32,7 @@ const only = process.argv[3] || 'hepsi'
     `<!doctype html><body style="margin:0;background:#4a3550"><canvas id="c"></canvas><script src="s.js"></script><script>
 const only = ${JSON.stringify(only)}
 const sec = (n) => only === 'hepsi' || only === n
-const heroes = ['uktun', 'memo']
+const heroes = ['uktun', 'memo', 'lina', 'teo']
 const none = { head: 'yok', face: 'yok', back: 'yok' }
 const withLook = (hero, o) => ({ ...none, look: S.normalizeLook(hero, o) })
 const axis = (id) => S.LOOK_AXES.find((a) => a.id === id)

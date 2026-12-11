@@ -503,4 +503,28 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Forum’un yıkık sütunları arasında bir martı dolaşıyor.', 'A gull wanders among the broken columns of the Forum.'],
     ['Kolezyum’un kemerlerinde akşam serinliği dolaştı.', 'The evening cool drifted through the arches of the Colosseum.'],
   ],
+  paris: [
+    ['Sacré-Cœur’ün basamaklarında bir akordeon çalıyor.', 'An accordion plays on the steps of Sacré-Cœur.'],
+    ['Seine’in üstünde bir bateau-mouche düdük çaldı.', 'A bateau-mouche whistled on the Seine.'],
+    ['Cam piramit akşam güneşinde altın gibi parladı.', 'The glass pyramid glowed like gold in the evening sun.'],
+    ['Eyfel’in ışıkları bir an pırıl pırıl yanıp söndü.', 'The Eiffel Tower’s lights sparkled for a moment.'],
+  ],
+  amsterdam: [
+    ['Bir bisiklet zili çınladı, ardından bir tane daha.', 'A bicycle bell rang, then another.'],
+    ['Kanal teknesi düdüğünü öttürüp köprünün altından geçti.', 'A canal boat tooted and slid under the bridge.'],
+    ['Bloemenmarkt’tan lale kokusu geliyor.', 'The scent of tulips drifts from the Bloemenmarkt.'],
+    ['Uzakta bir yel değirmeni ağır ağır dönüyor.', 'Far off, a windmill turns slowly.'],
+  ],
+  prag: [
+    ['Orloj’un penceresinde havariler bir an göründü.', 'The apostles appeared for a moment in the Orloj’s windows.'],
+    ['Bir tramvay çanını iki kez çaldı.', 'A tram rang its bell twice.'],
+    ['Karlov Köprüsü’nde bir kemancı çalmaya başladı.', 'A violinist began to play on Charles Bridge.'],
+    ['Aziz Vitus’un çanları kalenin üstünde yankılandı.', 'The bells of St. Vitus echoed over the castle.'],
+  ],
+  viyana: [
+    ['Naschmarkt’tan taze kahve kokusu geliyor.', 'The smell of fresh coffee drifts from the Naschmarkt.'],
+    ['Stephansdom’un çanı Pummerin derinden çaldı.', 'Stephansdom’s great bell, the Pummerin, rang deep and low.'],
+    ['Riesenrad’ın kabini en tepeye vardı.', 'A Riesenrad cabin reached the very top.'],
+    ['Bir faytonun nal sesleri Ring’de uzaklaştı.', 'A fiaker’s hoofbeats faded away along the Ring.'],
+  ],
 }

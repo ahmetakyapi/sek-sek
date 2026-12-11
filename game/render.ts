@@ -1,13 +1,13 @@
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
-import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawRealmGate, drawRealmStone, drawBridgeStone, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
-import { CHARACTERS, type CharacterDef } from './characters'
+import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawRealmGate, drawRealmStone, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
+import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossCues, drawBossShots } from './bossFx'
 import { INK, LOOKS, POSES, setPainted, airPoseInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
-import { idlePose, landInto } from './stance'
+import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
 import { TerrainHD } from './terrainDraw'
 import { drawPortrait } from './portraitDraw'
@@ -16,8 +16,8 @@ import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player } from './sim'
-import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, hammerState, tideFill, tidePhase, type World } from './sim'
-import { T, type CityKey, type GameEvent } from './types'
+import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, drawPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
 interface Particle {
@@ -235,6 +235,11 @@ export class Renderer {
   private bossWas = ''
   /** gece-gündüz geçişinin yumuşak değeri (0 gündüz, 1 gece) */
   private nightK = 0
+  /** oyuncunun seçtiği vakit (şehir kartında; yalnız görünüş, fizik ve süre aynı): Game.tsx yazar */
+  vakit: Vakit = 'gunduz'
+  /** vakitlerin yumuşak geçişi: gün batımı ve gece (0..1) */
+  private duskV = 0
+  private nightV = 0
   /** bu karede çizilecek karakterler (hayalet, dash izi, oyuncu): dünya tamponundan sonra ana tuvalde */
   private heroes: HeroDraw[] = []
 
@@ -1204,6 +1209,11 @@ export class Renderer {
     // gece-gündüz şehirlerinde düğme geceyi getirir: gök kararır, yıldızlar çıkar
     const night = SWITCH_SKIN[this.city] === 'daynight' && w.switchOn
     this.nightK += ((night ? 1 : 0) - this.nightK) * Math.min(1, dt * 5)
+    // oyuncunun seçtiği vakit: gökte güneş ya da ay, yıldızlar; zemin ve su sonra tek örtüyle tonlanır
+    const ease = Math.min(1, dt * 3)
+    this.duskV += ((this.vakit === 'aksam' ? 1 : 0) - this.duskV) * ease
+    this.nightV += ((this.vakit === 'gece' ? 1 : 0) - this.nightV) * ease
+    if (this.duskV > 0.01 || this.nightV > 0.01) this.drawVakitSky(b)
     if (this.nightK > 0.01) {
       b.fillStyle = `rgba(16,20,56,${(0.55 * this.nightK).toFixed(3)})`
       b.fillRect(0, 0, this.viewW, this.viewH)
@@ -1275,15 +1285,19 @@ export class Renderer {
     // atmosferin ışık örtüsü (ışık, ılık ton, vinyet, fener halesi) düşük çözünürlükte kurulur; temel kademede ön
     // tampona biner (ek tam ekran karışım yok), zengin kademede karakterlerin de üstüne tam çözünürlükte basılır
     if (this.atmo) {
-      this.atmo.light(this.viewW, this.viewH, this.t, this.nightK, this.lamps)
+      this.atmo.light(this.viewW, this.viewH, this.t, Math.max(this.nightK, this.nightV), this.lamps)
       if (this.tier < 2) {
         this.atmo.overlay(f, this.viewW, this.viewH)
       }
     }
     c.imageSmoothingEnabled = false
     c.drawImage(this.fbuf, 0, 0, this.viewW, this.viewH, -offX, -offY, this.viewW * this.scale, this.viewH * this.scale)
+    // vakit örtüsü: gök, zemin, su ve düşmanlar tonlanır; karakterler, boss ve toplananlar üstte kalır (okunur)
+    if (this.duskV > 0.01 || this.nightV > 0.01) this.drawVakitTint()
 
     this.drawRopesHD(w, hdX, hdY)
+    if (w.hasDraw) this.drawDrawbridgesHD(w, hdX, hdY)
+    if (w.hasVehicle) this.drawVehiclesHD(w, hdX, hdY)
     this.drawThingsHD(w, hdX, hdY)
     this.drawCratesHD(w, hdX, hdY)
     this.drawBossHD(w, hdX, hdY)
@@ -1300,7 +1314,7 @@ export class Renderer {
     // ışık, renk tonu, süzülenler ve vinyet: dünyanın üstünde, yazıların altında
     if (this.atmo) {
       if (this.tier === 2) this.atmo.overlay(this.ctx, this.canvas.width, this.canvas.height)
-      this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.dpr, this.nightK, this.tier === 2)
+      this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.dpr, Math.max(this.nightK, this.nightV), this.tier === 2)
     }
     if (this.dark) this.drawDarkness(w, hdX, hdY)
     this.drawGlints(hdX, hdY)
@@ -3505,6 +3519,149 @@ export class Renderer {
         rect(b, x + 11, bot - 35 - (fl < 0 ? 1 : 0), 3, 1, '#c83a2a')
         break
       }
+      case 'paris': {
+        // boulangerie tezgâhı: hasır sepetlerde dik baget, tepside sıra sıra altın kruvasan, cam fanusta pain au chocolat;
+        // kirişte sallanan kâğıt torba; lacivert-krem çizgili tente
+        rect(b, x - 4, bot - 8, 26, 8, '#7a5a3e')
+        rect(b, x - 4, bot - 8, 26, 1, '#a07a56')
+        rect(b, x - 4, bot - 5, 26, 1, 'rgba(60,40,24,0.35)')
+        // baget sepeti
+        rect(b, x - 3, bot - 13, 7, 5, '#c8a060')
+        for (let i = 0; i < 3; i++) rect(b, x - 3, bot - 12 + i * 2, 7, 1, '#a07a40')
+        for (const [dx, h] of [[-2, 9], [0, 11], [2, 8]] as const) {
+          rect(b, x + dx, bot - 12 - h, 2, h, '#d89a4a')
+          rect(b, x + dx, bot - 12 - h, 1, h, '#f0c070')
+          for (let k = 2; k < h; k += 3) rect(b, x + dx + 1, bot - 12 - h + k, 1, 1, '#a86a2a')
+        }
+        // kruvasan tepsisi
+        rect(b, x + 6, bot - 9, 11, 1, '#9a7a5a')
+        for (const dx of [6, 10, 14]) {
+          rect(b, x + dx, bot - 11, 3, 2, '#e0a04e')
+          rect(b, x + dx + 1, bot - 12, 2, 1, '#f0c070')
+          rect(b, x + dx, bot - 10, 1, 1, '#a86a2a')
+          rect(b, x + dx + 3, bot - 10, 1, 1, '#c8843a')
+        }
+        // cam fanus
+        rect(b, x + 18, bot - 15, 6, 7, 'rgba(220,236,244,0.55)')
+        rect(b, x + 18, bot - 15, 6, 1, '#ffffff')
+        rect(b, x + 19, bot - 11, 4, 2, '#c88a4a')
+        rect(b, x + 20, bot - 11, 2, 1, '#4a2a1e')
+        // kirişte kâğıt torba
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        const s2 = Math.round(Math.sin(this.t * 1.2) * 0.6)
+        rect(b, x + 10 + s2, bot - 27, 1, 3, '#5a3c26')
+        rect(b, x + 8 + s2, bot - 24, 5, 6, '#e8d4ac')
+        rect(b, x + 8 + s2, bot - 24, 1, 6, '#f6e6c4')
+        rect(b, x + 9 + s2, bot - 22, 3, 1, '#2e4e96')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6ecdc' : '#2e4e96')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'amsterdam': {
+        // stroopwafel tezgâhı: sıcak demir kalıp, tepside üst üste dizili gofretler, karamel kavanozu, yanında kova dolusu lale;
+        // turuncu-beyaz çizgili tente
+        rect(b, x - 4, bot - 8, 26, 8, '#5e4432')
+        rect(b, x - 4, bot - 8, 26, 1, '#8a6a4e')
+        // gofret kalıbı: iki demir plaka, aradan buhar
+        rect(b, x - 3, bot - 11, 8, 3, '#3a3a40')
+        rect(b, x - 3, bot - 11, 8, 1, '#6a6a72')
+        rect(b, x - 2, bot - 13, 6, 2, '#2a2a30')
+        for (let i = 0; i < 2; i++) {
+          const k = (this.t * 0.5 + i / 2) % 1
+          disc(b, x + 1 + Math.round(Math.sin(k * 6 + i) * 1.5), bot - 14 - Math.round(k * 9), 1 + Math.round(k * 2), `rgba(250,248,244,${(0.55 * (1 - k)).toFixed(2)})`)
+        }
+        // gofret yığını
+        for (let i = 0; i < 5; i++) {
+          rect(b, x + 7, bot - 9 - i * 2, 7, 1, '#d8a050')
+          rect(b, x + 7, bot - 10 - i * 2, 7, 1, i % 2 ? '#a8541e' : '#b8642a')
+          rect(b, x + 7, bot - 9 - i * 2, 2, 1, '#f0c070')
+        }
+        rect(b, x + 8, bot - 19, 5, 1, '#e8b060')
+        // karamel kavanozu
+        rect(b, x + 15, bot - 13, 4, 5, '#c0661e')
+        rect(b, x + 15, bot - 13, 1, 5, '#e08a3a')
+        rect(b, x + 15, bot - 14, 4, 1, '#f4ece0')
+        // lale kovası
+        rect(b, x + 20, bot - 12, 5, 4, '#8a9aa8')
+        rect(b, x + 20, bot - 12, 1, 4, '#b8c4ce')
+        for (const [dx, col] of [[20, '#d8384a'], [22, '#f2c84a'], [24, '#e874a0']] as const) {
+          rect(b, x + dx + 0, bot - 17, 1, 5, '#4e7a34')
+          rect(b, x + dx, bot - 19, 2, 2, col)
+        }
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6f2ea' : '#e8762a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'prag': {
+        // trdelník tezgâhı: kor üstünde dönen şişlere sarılı hamur boruları (sarmal izi döner), tepside şekerli ve dolgulu
+        // trdelník; kırmızı-beyaz çizgili tente
+        rect(b, x - 4, bot - 8, 26, 8, '#6a4630')
+        rect(b, x - 4, bot - 8, 26, 1, '#8e6a4a')
+        // kor ızgarası
+        rect(b, x - 3, bot - 11, 14, 3, '#3a2a26')
+        for (let k = 0; k < 6; k++) rect(b, x - 2 + k * 2, bot - 10, 1, 1, (Math.floor(this.t * 5) + k) % 3 ? '#e8682a' : '#ffc060')
+        // dönen şişler
+        for (const [dy, ph] of [[-15, 0], [-20, 1.3]] as const) {
+          rect(b, x - 4, bot + dy + 1, 16, 1, '#8a8a90')
+          rect(b, x - 1, bot + dy - 1, 10, 4, '#c8843a')
+          rect(b, x - 1, bot + dy - 1, 10, 1, '#e8a85a')
+          const sh = Math.floor((this.t * 4 + ph) % 3)
+          for (let k = 0; k < 4; k++) rect(b, x + sh + k * 3 - 1, bot + dy, 1, 2, '#8a4e1e')
+          for (let k = 0; k < 3; k++) rect(b, x + k * 3 + 1, bot + dy - 1, 1, 1, '#fbf0d8')
+        }
+        // tepside trdelník: biri kremli
+        for (const dx of [13, 18]) {
+          rect(b, x + dx, bot - 14, 4, 6, '#c8843a')
+          rect(b, x + dx, bot - 14, 1, 6, '#e8a85a')
+          rect(b, x + dx + 1, bot - 12, 2, 1, '#8a4e1e')
+          rect(b, x + dx + 1, bot - 10, 2, 1, '#8a4e1e')
+        }
+        disc(b, x + 20, bot - 15, 2, '#fbf6ea')
+        rect(b, x + 20, bot - 17, 1, 1, '#e0384a')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6f2ea' : '#c8402e')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'viyana': {
+        // Konditorei tezgâhı: cam vitrinde Sachertorte ve dilimleri, krem şantili fincan, üç katlı pasta standı; kirişte
+        // sallanan altın zil; kırmızı-beyaz-kırmızı tente
+        rect(b, x - 4, bot - 8, 26, 8, '#7a5636')
+        rect(b, x - 4, bot - 8, 26, 1, '#a07a50')
+        // vitrinde bütün Sachertorte
+        rect(b, x - 2, bot - 18, 13, 10, 'rgba(220,236,244,0.5)')
+        rect(b, x - 2, bot - 18, 13, 1, '#ffffff')
+        rect(b, x, bot - 12, 9, 4, '#3a2018')
+        rect(b, x, bot - 12, 9, 1, '#5a3424')
+        rect(b, x, bot - 10, 9, 1, '#e88a2a')
+        rect(b, x + 4, bot - 13, 2, 1, '#e8b84a')
+        // dilim ve krem
+        rect(b, x + 13, bot - 11, 5, 3, '#3a2018')
+        rect(b, x + 13, bot - 10, 5, 1, '#e88a2a')
+        for (let i = 0; i < 3; i++) rect(b, x + 13 + i, bot - 12 - i, 5 - i * 2 + 2, 1, '#2e1810')
+        disc(b, x + 19, bot - 10, 1, '#fbf6ea')
+        // fincan
+        rect(b, x + 20, bot - 12, 4, 4, '#f4f0e8')
+        rect(b, x + 24, bot - 11, 1, 2, '#f4f0e8')
+        rect(b, x + 20, bot - 13, 4, 1, '#fbf6ea')
+        // altın zil
+        rect(b, x - 5, bot - 28, 30, 1, '#5a3c26')
+        const sw = Math.round(Math.sin(this.t * 1.6) * 1)
+        rect(b, x + 10 + sw, bot - 27, 1, 2, '#5a3c26')
+        rect(b, x + 9 + sw, bot - 25, 3, 3, '#e8b84a')
+        rect(b, x + 9 + sw, bot - 25, 1, 3, '#fbe090')
+        rect(b, x + 10 + sw, bot - 22, 1, 1, '#a8781e')
+        rect(b, x - 6, bot - 31, 1, 23, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 23, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i === 3 || i === 4 ? '#f6f2ea' : '#c8323a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
       case 'elazig': {
         // orcikçi: askıda sallanan kayısı rengi orcik dizileri, tezgâhta kayısı kasaları ve kuru kayısı
         rect(b, x - 4, bot - 8, 26, 8, '#6e4c34')
@@ -5175,6 +5332,116 @@ export class Renderer {
         }
         break
       }
+      case 'paris': {
+        // Guimard metro girişi: iki kıvrık yeşil dökme demir sap, uçlarında turuncu fener, aralarında krem "Métropolitain"
+        // levhası; aşağı inen merdivenin korkuluğu; fenerler ağır ağır soluk alır
+        rect(b, x - 1, bot - 3, 22, 3, '#8a8478')
+        rect(b, x - 1, bot - 3, 22, 1, '#b4ae9e')
+        rect(b, x + 3, bot - 2, 14, 2, '#3a3436')
+        for (const [sx, dir] of [[2, -1], [18, 1]] as const) {
+          for (let i = 0; i < 26; i++) {
+            const curl = i > 18 ? Math.round((i - 18) * 0.5) * dir : 0
+            rect(b, x + sx + curl, bot - 3 - i, 2, 1, '#2e5a3e')
+            if (i < 18) rect(b, x + sx, bot - 3 - i, 1, 1, '#4e8a5e')
+          }
+          const fx = x + sx + 4 * dir
+          const gl = 0.75 + 0.25 * Math.sin(this.t * 1.6 + sx)
+          rect(b, fx - 1, bot - 32, 3, 4, `rgba(240,120,50,${gl.toFixed(2)})`)
+          rect(b, fx - 1, bot - 32, 1, 4, '#ffc080')
+          rect(b, fx, bot - 33, 1, 1, '#2e5a3e')
+        }
+        rect(b, x + 3, bot - 26, 16, 5, '#2e5a3e')
+        rect(b, x + 4, bot - 25, 14, 3, '#f0e2b8')
+        for (let k = 0; k < 6; k++) rect(b, x + 5 + k * 2, bot - 24, 1, 1, '#2e5a3e')
+        for (let i = 0; i < 8; i++) rect(b, x + 4 + i * 2, bot - 12, 1, 9, '#2e5a3e')
+        rect(b, x + 3, bot - 12, 16, 1, '#2e5a3e')
+        break
+      }
+      case 'amsterdam': {
+        // laterna (draaiorgel): oymalı, renkli boyalı tekerlekli org; önde altın borular, figürler, tepede dönen kol; ağzından
+        // nota uçar
+        rect(b, x - 1, bot - 3, 22, 3, '#6a5a4e')
+        rect(b, x - 1, bot - 3, 22, 1, '#9a8a7a')
+        for (const dx of [3, 17]) {
+          disc(b, x + dx, bot - 3, 3, '#3a2a24')
+          disc(b, x + dx, bot - 3, 1, '#e8b84a')
+        }
+        rect(b, x, bot - 22, 20, 16, '#c8323a')
+        rect(b, x, bot - 22, 3, 16, '#e85a5a')
+        rect(b, x + 18, bot - 22, 2, 16, '#8a1e24')
+        rect(b, x + 2, bot - 20, 16, 9, '#2e4a6a')
+        for (let k = 0; k < 7; k++) {
+          const h = 3 + Math.abs(3 - k)
+          rect(b, x + 3 + k * 2, bot - 12 - h, 1, h, '#f2c84a')
+          rect(b, x + 3 + k * 2, bot - 12 - h, 1, 1, '#fff0b0')
+        }
+        rect(b, x + 2, bot - 10, 16, 3, '#f4e8c8')
+        for (let k = 0; k < 4; k++) rect(b, x + 4 + k * 4, bot - 9, 2, 1, k % 2 ? '#e8762a' : '#3a6aa8')
+        for (let i = 0; i < 4; i++) rect(b, x + 2 + i * 0.5, bot - 23 - i, 16 - i, 1, i % 2 ? '#e8b84a' : '#c8323a')
+        disc(b, x + 10, bot - 27, 2, '#e8b84a')
+        const a = this.t * 2
+        rect(b, x + 21 + Math.round(Math.cos(a) * 2), bot - 15 + Math.round(Math.sin(a) * 2), 2, 1, '#3a2a24')
+        rect(b, x + 20, bot - 15, 1, 1, '#3a2a24')
+        const k = (this.t * 0.6) % 1
+        rect(b, x + 22 + Math.round(k * 6), bot - 24 - Math.round(k * 10), 1, 3, `rgba(42,36,48,${(1 - k).toFixed(2)})`)
+        rect(b, x + 21 + Math.round(k * 6), bot - 22 - Math.round(k * 10), 2, 1, `rgba(42,36,48,${(1 - k).toFixed(2)})`)
+        break
+      }
+      case 'prag': {
+        // astronomik saat (Orloj): gotik taş kule parçası, mavi-altın kadran, burç halkası, dönen altın akrep; tepede iki pencere
+        // ve kara sivri külah
+        rect(b, x - 1, bot - 3, 22, 3, '#6e6a64')
+        rect(b, x - 1, bot - 3, 22, 1, '#9a948a')
+        rect(b, x + 1, bot - 34, 18, 31, '#b4a488')
+        rect(b, x + 1, bot - 34, 4, 31, '#d4c4a4')
+        rect(b, x + 17, bot - 34, 2, 31, '#8a7a64')
+        const cx = x + 10
+        const cy = bot - 18
+        disc(b, cx, cy, 7, '#c8a040')
+        disc(b, cx, cy, 6, '#3a5a9a')
+        disc(b, cx, cy + 2, 4, '#c87a3a', true)
+        disc(b, cx, cy, 3, '#2a2a3a')
+        for (let k = 0; k < 12; k++) {
+          const ang = (k / 12) * Math.PI * 2
+          rect(b, cx + Math.round(Math.cos(ang) * 5.5), cy + Math.round(Math.sin(ang) * 5.5), 1, 1, '#f2d26a')
+        }
+        const h = this.t * 0.25
+        for (let r = 1; r <= 5; r++) rect(b, cx + Math.round(Math.cos(h) * r), cy + Math.round(Math.sin(h) * r), 1, 1, '#f6e08a')
+        disc(b, cx + Math.round(Math.cos(h) * 5), cy + Math.round(Math.sin(h) * 5), 1, '#ffe8a0')
+        rect(b, cx, cy, 1, 1, '#f6e08a')
+        for (const dx of [5, 13]) {
+          rect(b, x + dx, bot - 31, 3, 4, '#3a3036')
+          rect(b, x + dx, bot - 31, 3, 1, '#f2c84a')
+        }
+        for (let i = 0; i < 9; i++) rect(b, x + 1 + i, bot - 35 - i, 18 - i * 2, 1, '#3e3a40')
+        rect(b, cx, bot - 46, 1, 2, '#e0c060')
+        break
+      }
+      case 'viyana': {
+        // Stadtpark'ın yaldızlı Strauss heykeli: ak mermer kemer altında kemanlı altın figür; kemerin ardında güller, kemanın
+        // yayı ağır ağır iner kalkar
+        rect(b, x - 1, bot - 3, 22, 3, '#c8bca8')
+        rect(b, x - 1, bot - 3, 22, 1, '#ece2d0')
+        rect(b, x + 1, bot - 32, 3, 29, '#ece4d4')
+        rect(b, x + 1, bot - 32, 1, 29, '#fbf6ea')
+        rect(b, x + 16, bot - 32, 3, 29, '#d8ccb8')
+        for (let dx = -6; dx <= 6; dx++) {
+          const hh = Math.round(5 * Math.sqrt(1 - (dx * dx) / 49))
+          rect(b, x + 10 + dx, bot - 32 - hh, 1, hh + 2, '#ece4d4')
+        }
+        rect(b, x + 4, bot - 30, 12, 27, 'rgba(70,90,60,0.55)')
+        for (let k = 0; k < 6; k++) rect(b, x + 5 + ((k * 5) % 10), bot - 27 + k * 4, 2, 2, k % 2 ? '#d8485a' : '#f4c2c8')
+        rect(b, x + 6, bot - 7, 8, 4, '#d8ccb8')
+        // altın figür
+        rect(b, x + 8, bot - 18, 4, 11, '#d8a838')
+        rect(b, x + 8, bot - 18, 1, 11, '#fbe090')
+        disc(b, x + 10, bot - 21, 2, '#e8b84a')
+        rect(b, x + 9, bot - 22, 1, 1, '#fff0b0')
+        rect(b, x + 11, bot - 17, 3, 2, '#c8902a')
+        const bow = Math.round(Math.sin(this.t * 1.8) * 1.5)
+        rect(b, x + 6, bot - 17 + bow, 7, 1, '#f2c84a')
+        break
+      }
       case 'elazig': {
         // Harput Ulu Camii'nin eğri minaresi: kalın tuğla gövde sağa yatık, tuğla örgü kuşakları, kısa külah
         rect(b, x, bot - 3, 16, 3, '#8a7462')
@@ -6436,6 +6703,90 @@ export class Renderer {
    * dipte nabız gibi soluyan sıcak kor ışığı (düz yarı saydam bantlar), dipten yükselip sönen kıvılcımlar, ağızda ince ılık kenar
    * ışığı; üç karodan derin çukurda ortada aşağı süzülüp sönen iki ok (dibi ekrana girmeyebilir). Hepsi saate bağlı.
    */
+  /** vakit göğü (arka tampon, düşük çözünürlük): gün batımında ufukta alçak güneş, gecede ay ve göz kırpan yıldızlar */
+  private drawVakitSky(b: Ctx) {
+    const W = this.viewW
+    const H = this.viewH
+    const d = this.duskV
+    const n = this.nightV
+    if (d > 0.01) {
+      const g = b.createLinearGradient(0, 0, 0, H)
+      g.addColorStop(0, `rgba(255,150,96,${(0.3 * d).toFixed(3)})`)
+      g.addColorStop(0.55, `rgba(255,186,120,${(0.22 * d).toFixed(3)})`)
+      g.addColorStop(1, `rgba(150,70,110,${(0.16 * d).toFixed(3)})`)
+      b.fillStyle = g
+      b.fillRect(0, 0, W, H)
+      const sx = W * 0.78
+      const sy = H * 0.42
+      const halo = b.createRadialGradient(sx, sy, 2, sx, sy, H * 0.5)
+      halo.addColorStop(0, `rgba(255,236,170,${(0.55 * d).toFixed(3)})`)
+      halo.addColorStop(0.18, `rgba(255,170,90,${(0.28 * d).toFixed(3)})`)
+      halo.addColorStop(1, 'rgba(255,140,80,0)')
+      b.fillStyle = halo
+      b.fillRect(0, 0, W, H)
+      b.fillStyle = `rgba(255,244,214,${(0.85 * d).toFixed(3)})`
+      b.beginPath()
+      b.arc(sx, sy, Math.max(6, H * 0.05), 0, Math.PI * 2)
+      b.fill()
+    }
+    if (n > 0.01) {
+      b.fillStyle = `rgba(14,18,52,${(0.5 * n).toFixed(3)})`
+      b.fillRect(0, 0, W, H)
+      // yıldızlar: sabit yerlerde, yavaş göz kırpar (azaltılmış harekette durgun)
+      const top = Math.round(H * 0.6)
+      for (let i = 0; i < 70; i++) {
+        const tw = this.still ? 0.8 : 0.55 + 0.45 * Math.sin(this.t * (0.6 + (i % 5) * 0.23) + i * 1.7)
+        b.fillStyle = `rgba(255,252,236,${(0.9 * n * tw).toFixed(3)})`
+        const big = i % 11 === 0 ? 2 : 1
+        b.fillRect((i * 97 + 13) % W, (i * 53 + 7) % top, big, big)
+      }
+      const mx = W * 0.8
+      const my = H * 0.16
+      const r = Math.max(5, H * 0.045)
+      const glow = b.createRadialGradient(mx, my, r * 0.6, mx, my, r * 5)
+      glow.addColorStop(0, `rgba(230,236,255,${(0.34 * n).toFixed(3)})`)
+      glow.addColorStop(1, 'rgba(230,236,255,0)')
+      b.fillStyle = glow
+      b.fillRect(mx - r * 5, my - r * 5, r * 10, r * 10)
+      b.fillStyle = `rgba(246,244,226,${n.toFixed(3)})`
+      b.beginPath()
+      b.arc(mx, my, r, 0, Math.PI * 2)
+      b.fill()
+      // hilal: ayın bir yanı gece rengine gömülür
+      b.fillStyle = `rgba(40,46,92,${(0.85 * n).toFixed(3)})`
+      b.beginPath()
+      b.arc(mx + r * 0.45, my - r * 0.2, r * 0.86, 0, Math.PI * 2)
+      b.fill()
+    }
+  }
+
+  /** vakit örtüsü (ana tuval): gece mavi-mor çarpma, gün batımında sıcak çarpma ve ufukta hafif parıltı */
+  private drawVakitTint() {
+    const c = this.ctx
+    const W = this.canvas.width
+    const H = this.canvas.height
+    c.save()
+    c.globalCompositeOperation = 'multiply'
+    if (this.nightV > 0.01) {
+      c.globalAlpha = this.nightV
+      c.fillStyle = '#6a72b4'
+      c.fillRect(0, 0, W, H)
+    }
+    if (this.duskV > 0.01) {
+      c.globalAlpha = this.duskV
+      c.fillStyle = '#ffd2b0'
+      c.fillRect(0, 0, W, H)
+      c.globalCompositeOperation = 'lighter'
+      const g = c.createLinearGradient(0, H * 0.35, 0, H)
+      g.addColorStop(0, 'rgba(255,150,80,0)')
+      g.addColorStop(1, 'rgba(255,120,60,0.07)')
+      c.globalAlpha = this.duskV
+      c.fillStyle = g
+      c.fillRect(0, 0, W, H)
+    }
+    c.restore()
+  }
+
   private drawPitsHD(cx: number, cy: number) {
     const c = this.ctx
     const sc = this.scale
@@ -6803,6 +7154,8 @@ export class Renderer {
         this.drawIsland(b, pl, w.clock)
         continue
       }
+      // binilen araç (tekne, tramvay) ekran çözünürlüğünde çizilir: drawVehiclesHD
+      if (pl.axis === 'v') continue
       if (pl.axis === 'o') {
         // sema halkası: merkeze ince ip, turkuaz dönen tepsi
         const cx = Math.round(pl.cx!)
@@ -7064,8 +7417,28 @@ export class Renderer {
       c.closePath()
       c.fillStyle = '#e30a17'
       c.fill()
+      // Avrupa Defteri'nde bayrak o ülkenin bayrağıdır: kumaş sütun sütun, kıvrımı izleyen dörtgenlerle boyanır
+      const flagOf = w.level.book ? COUNTRY_FLAG[w.level.country ?? ''] : undefined
+      if (flagOf) {
+        const ROWS = 6
+        for (let i = 0; i < FW; i++)
+          for (let r = 0; r < ROWS; r++) {
+            const t0 = r / ROWS
+            const t1 = (r + 1) / ROWS
+            const yA = (j: number, t: number) => Y(y0 + off(j) + t * (FH + off(j) * 0.15))
+            c.fillStyle = flagOf((i + 0.5) / FW, (r + 0.5) / ROWS)
+            c.beginPath()
+            c.moveTo(X(fx + i), yA(i, t0))
+            c.lineTo(X(fx + i + 1.05), yA(i + 1, t0))
+            c.lineTo(X(fx + i + 1.05), yA(i + 1, t1))
+            c.lineTo(X(fx + i), yA(i, t1))
+            c.closePath()
+            c.fill()
+          }
+      }
       // ay ve yıldız (TS 2994 oranları küçültülmüş): kıvrımla birlikte iner çıkar
       const mo = off(6)
+      if (!flagOf) {
       c.fillStyle = '#ffffff'
       c.beginPath()
       c.arc(X(fx + 6), Y(y0 + 5.5 + mo), 3.6 * sc, 0, Math.PI * 2)
@@ -7088,6 +7461,7 @@ export class Renderer {
       }
       c.closePath()
       c.fill()
+      }
       // kıvrımın ışığı: eğim ışığa dönükse açık, sırtı dönükse koyu (sütun sütun dörtgen, iki katman)
       const lit = new Path2D()
       const shade = new Path2D()
@@ -7388,9 +7762,9 @@ export class Renderer {
       // bekleme pozu: oyuncuyla aynı kod; kıpırdamadan geçen süre kayıttan geriye sayılır (en çok 12 sn)
       let still = 0
       for (let j = i; j > 0 && still < 12 * GHOST_HZ / (g.step ?? 1) && (g.data[j * 3 + 2] & 7) === 0; j--) still++
-      body = idlePose(this.ghostPose, undefined, (still * (g.step ?? 1)) / GHOST_HZ, this.t)
+      body = idlePose(this.ghostPose, undefined, (still * (g.step ?? 1)) / GHOST_HZ, this.t, signatureOf(g.hero))
     }
-    this.heroes.push({ look: g.hero === 'memo' ? 'memo' : 'uktun', pose: body, x: x + 6, y: y + 14, flip: code >= 8, alpha, ghost: true, scarf: GHOST_SCARF, scarfS: GHOST_SCARF_SHADE, moving: pose === 1 || pose === 4, sx, sy, rot, pivot: pose === 4 ? DASH_PIVOT : 0, flow: Math.min(1.3, Math.hypot(vx, vy * 0.6) / PHYS.run) })
+    this.heroes.push({ look: isCharacterId(g.hero) ? g.hero : 'uktun', pose: body, x: x + 6, y: y + 14, flip: code >= 8, alpha, ghost: true, scarf: GHOST_SCARF, scarfS: GHOST_SCARF_SHADE, moving: pose === 1 || pose === 4, sx, sy, rot, pivot: pose === 4 ? DASH_PIVOT : 0, flow: Math.min(1.3, Math.hypot(vx, vy * 0.6) / PHYS.run) })
   }
 
   /** İtilebilen sandıklar: tahta kasa, çapraz kuşak; oyundaki öbür vektör çizimlerle aynı mürekkep hat. */
@@ -7990,6 +8364,44 @@ export class Renderer {
       const right = w.belts.get(idx + 1) !== dir
       // Mardin'de bant Kasımiye'nin akan su kanalı (selsebil) olarak çizilir; kural aynı
       drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed, this.city === 'mardin')
+    }
+  }
+
+  /**
+   * Binilen araçlar (sim VEHICLE): kanal teknesi ya da tramvay, ekran çözünürlüğünde vektör (enemyDraw drawVehicle). Konum
+   * blend() ile ara değerli; tekne çizimde saatle sallanır (fizik sabit). Tramvayın hattı boyunca havai tel çizilir.
+   */
+  private drawVehiclesHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    for (const pl of w.platforms) {
+      if (pl.axis !== 'v') continue
+      if (pl.max + pl.w < cx - 3 * T || pl.min > cx + this.viewW + 3 * T || pl.y < cy - 4 * T || pl.y > cy + this.viewH + 4 * T) continue
+      const moving = pl.vs === 2 || pl.vs === 4
+      drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1, dir: pl.dir })
+    }
+  }
+
+  /**
+   * Açılır köprüler (sim DRAWBRIDGE, DRAW_CYCLE): inikken tahta güverte, kalkarken iki kanat uçlarından dikilir. Kalkmadan önce
+   * ve üstündeki oyuncuyu beklerken köprü başlarındaki sarı ışık yanıp söner. Saat ara değerli (tideT).
+   */
+  private drawDrawbridgesHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    const clock = this.tideT
+    const { ph, up, warn } = drawPhase(clock)
+    const period = DRAW_CYCLE.down + DRAW_CYCLE.up
+    for (const s of w.drawSpans) {
+      const x = s.x0 * T
+      const y = s.ty * T
+      const n = s.x1 - s.x0 + 1
+      if (x + n * T < cx - 3 * T || x > cx + this.viewW + 3 * T || y < cy - 6 * T || y > cy + this.viewH + 2 * T) continue
+      let open = 0
+      if (s.up) {
+        const rise = s.at < 0 ? 1 : Math.min(1, Math.max(0, (clock - s.at) / DRAW_CYCLE.swing))
+        const lower = ph >= DRAW_CYCLE.down ? Math.min(1, (period - ph) / DRAW_CYCLE.swing) : 1
+        open = Math.min(rise, lower)
+      }
+      drawDrawbridge(this.ctx, (x - cx) * sc, (y - cy) * sc, sc, this.t, n, open, warn || (up && !s.up))
     }
   }
 
@@ -9109,7 +9521,7 @@ export class Renderer {
       } else {
         mode = 'idle'
         // bekleme: seçili duruş, nefes, göz kırpma ve bir süre kıpırdamayınca küçük hareketler (bakınma, ayak oynatma, esneme, el sallama)
-        pose = idlePose(a.out, look?.st, a.idleT, this.t + (self ? 0 : 1.9))
+        pose = idlePose(a.out, look?.st, a.idleT, this.t + (self ? 0 : 1.9), signatureOf(self ? this.character.id : this.partnerLook))
         // durunca gövde biraz öne gider, hafifçe geri gelip oturur (denge)
         if (a.mode === 'run') a.stopT = 0
         if (a.stopT < 0.6) pose.tilt = (pose.tilt ?? 0) + 0.11 * Math.exp(-a.stopT / 0.13) * Math.cos((a.stopT * Math.PI * 2) / 0.42)
@@ -10018,7 +10430,11 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   kirikkale: 'ŞIRNAK',
   sirnak: null,
   atina: 'ROMA',
-  roma: null,
+  roma: 'PARİS',
+  paris: 'AMSTERDAM',
+  amsterdam: 'PRAG',
+  prag: 'VİYANA',
+  viyana: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -10092,3 +10508,14 @@ const AUNT_HM: [string, string][] = [
   ['Çay demlendi mi?', 'Is the tea ready?'],
   ['Biri mi dikiziyor?', 'Is someone peeking?'],
 ]
+
+/** Avrupa Defteri'nde checkpoint bayrağı: ülkenin bayrağı, kumaşın (u yatay, v dikey; 0..1) bir noktasının rengi */
+const tri = (a: string, b: string, c: string) => (t: number) => (t < 1 / 3 ? a : t < 2 / 3 ? b : c)
+const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
+  Yunanistan: (u, v) => (u < 0.4 && v < 0.5 ? (Math.abs(u - 0.2) < 0.05 || Math.abs(v - 0.25) < 0.09 ? '#ffffff' : '#0d5eaf') : Math.floor(v * 6) % 2 ? '#ffffff' : '#0d5eaf'),
+  İtalya: (u) => tri('#009246', '#f4f5f0', '#ce2b37')(u),
+  Fransa: (u) => tri('#0055a4', '#f4f5f0', '#ef4135')(u),
+  Hollanda: (_u, v) => tri('#ae1c28', '#f4f5f0', '#21468b')(v),
+  Çekya: (u, v) => (u < 0.5 * (1 - Math.abs(v - 0.5) * 2) ? '#11457e' : v < 0.5 ? '#f4f5f0' : '#d7141a'),
+  Avusturya: (_u, v) => tri('#c8102e', '#f4f5f0', '#c8102e')(v),
+}

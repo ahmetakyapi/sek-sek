@@ -9,7 +9,7 @@
  * başlar: etrafa bakınma, ayak oynatma, esneme, el sallama, tek ayak sekme. Sürekli olanlar: nefes (heroDraw), göz kırpma, saç ve atkının hafif salınımı.
  */
 import { STANCES, type IdleMove } from './looks'
-import { POSES, airPoseInto, gaitInto, lerpPoseInto, newPose, type Pose } from './heroDraw'
+import { POSES, airPoseInto, bowAt, bowFrog, gaitInto, lerpPoseInto, newPose, type Pose } from './heroDraw'
 
 const PI2 = Math.PI * 2
 const smooth = (u: number) => u * u * (3 - 2 * u)
@@ -46,10 +46,74 @@ const WAVE: [number, number] = [105, 140]
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u
 
 /**
- * Bekleme pozu. stance: duruş kimliği (boş: rahat), idleT: kıpırdamadan geçen süre (sn), t: saat (sn).
- * `out` döner. Hareketsiz süre kısaysa yalnız taban duruş + nefes + göz kırpma.
+ * Yolcunun imza bekleme hareketi (Avrupa Defteri yolcuları, 11 Aralık 2026): duruşun küçük hareketleriyle sırayla yapılır
+ * (ilk hareket ve sonra her iki hareketten biri). 'keman': Lina kemanı çıkarıp kısa bir vals cümlesi çalar (yay gider gelir,
+ * notalar süzülür); 'foto': Teo makineyi göze kaldırıp bir kare çeker (deklanşörde kısa flaş). Elde çizilen eşya heroDraw'da
+ * (`Pose.play`, `playT`); hangi yolcunun hangi hareketi yaptığı `signatureOf`.
  */
-export function idlePose(out: Pose, stance: string | undefined, idleT: number, t: number): Pose {
+export type Signature = 'keman' | 'foto'
+const SIG_DUR: Record<Signature, number> = { keman: 4.4, foto: 2.8 }
+export const signatureOf = (look: string | undefined): Signature | undefined => (look === 'lina' ? 'keman' : look === 'teo' ? 'foto' : undefined)
+
+/** omuzdan bileğe iki kemikli ters kinematik (heroDraw ile aynı uzunluklar): [üst kol, ön kol] açısı, derece */
+const UPPER = 16
+const FORE = 14
+function reachArm(sx: number, sy: number, hx: number, hy: number, elbow: 1 | -1): [number, number] {
+  const dx = hx - sx
+  const dy = hy - sy
+  const d = Math.max(Math.abs(UPPER - FORE) + 0.5, Math.min(UPPER + FORE - 0.3, Math.hypot(dx, dy)))
+  const cosA = Math.max(-1, Math.min(1, (UPPER * UPPER + d * d - FORE * FORE) / (2 * UPPER * d)))
+  const a1 = Math.atan2(dx, dy) + elbow * Math.acos(cosA)
+  const ex = sx + Math.sin(a1) * UPPER
+  const ey = sy + Math.cos(a1) * UPPER
+  const a2 = Math.atan2(hx - ex, hy - ey)
+  return [(a1 * 180) / Math.PI, (a2 * 180) / Math.PI]
+}
+/** omuzlar (heroDraw drawHero: bel hizasına göre; omuz dönüşü kolun açısıyla en çok 1,6 birim kayar) */
+const SHOULDER_Y = -22
+const armTo = (out: [number, number], near: boolean, hx: number, hy: number, elbow: 1 | -1, u: number) => {
+  const [a1, a2] = reachArm(near ? 5.6 : -2.4, SHOULDER_Y, hx, hy, elbow)
+  out[0] = lerp(out[0], a1, u)
+  out[1] = lerp(out[1], a2, u)
+}
+
+/** imza hareketi: kollar eşyaya uzanır, zarf (`play`) ve saat (`playT`) çizime gider */
+function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
+  // giriş ve çıkış kısa, arası tam: eşya ancak kollar yerine varınca belirir (heroDraw play > 0,35)
+  const env = smooth(Math.min(1, u / 0.16, (1 - u) / 0.14))
+  out.play = env
+  out.playT = sec
+  if (sig === 'keman') {
+    // keman sol omuzda, çenenin altında; uzak el sapı tutar, yakın el yayı çeker (yay köprünün üstünde gider gelir)
+    armTo(out.arms[0], false, 24.4, -31.4, -1, env)
+    const [bx, by] = bowFrog(bowAt(sec))
+    armTo(out.arms[1], true, bx - 1, by + 0.8, -1, env)
+    // vals: gövde üç zamanlı salınır, baş kemana eğilir, gözler arada kapanır
+    const waltz = Math.sin((sec * Math.PI * 2) / 1.35)
+    out.tilt = (out.tilt ?? 0) + 0.03 * waltz * env
+    out.lean = 0.8 * waltz * env
+    out.head = lerp(out.head ?? 0, 0.16, env)
+    out.legs[1][1] += 6 * Math.max(0, waltz) * env
+    out.hair = (out.hair ?? 0) + 0.12 * Math.abs(waltz) * env
+    if (env > 0.6 && sec % 2.2 > 1.1) out.blink = true
+    if (env > 0.5) out.mood = undefined
+  } else {
+    // makine göze: iki el makinede, baş hafif öne; deklanşörde (heroDraw FLASH_AT) gövde bir tık irkilir
+    armTo(out.arms[0], false, 11, -42.4, -1, env)
+    armTo(out.arms[1], true, 15, -38.2, -1, env)
+    out.head = lerp(out.head ?? 0, 0.06, env)
+    out.gaze = lerp(out.gaze ?? 0, 0.6, env)
+    const click = Math.max(0, 1 - Math.abs(sec - 1.5) / 0.12)
+    out.bob = (out.bob ?? 0) + 0.5 * click
+    if (sec > 1.9 && env > 0.3) out.mood = 'happy'
+  }
+}
+
+/**
+ * Bekleme pozu. stance: duruş kimliği (boş: rahat), idleT: kıpırdamadan geçen süre (sn), t: saat (sn), sig: yolcunun imza
+ * hareketi (`signatureOf`; yoksa yalnız duruşun hareketleri). `out` döner. Hareketsiz süre kısaysa yalnız taban duruş + nefes + göz kırpma.
+ */
+export function idlePose(out: Pose, stance: string | undefined, idleT: number, t: number, sig?: Signature): Pose {
   const def = STANCES[stance ?? 'rahat'] ?? STANCES.rahat
   const b = BASE[def.base]
   // nefes: dizler hafifçe esner
@@ -81,6 +145,8 @@ export function idlePose(out: Pose, stance: string | undefined, idleT: number, t
   out.gaze = def.base === 'cene' ? 0.5 : 0
   out.mouth = undefined
   out.mood = undefined
+  out.play = 0
+  out.playT = 0
   // göz kırpma: ~3,6 sn'de bir, ara sıra çift
   const bt = (t + 1.7) % 3.6
   out.blink = bt < 0.11 || (t % 11.3 < 0.3 && bt > 0.22 && bt < 0.33)
@@ -96,7 +162,12 @@ export function idlePose(out: Pose, stance: string | undefined, idleT: number, t
   const u0 = idleT - FIRST
   if (u0 < 0) return out
   const slot = Math.floor(u0 / SLOT)
-  const move = def.moves[slot % def.moves.length]
+  if (sig && slot % 2 === 0) {
+    const sec = u0 - slot * SLOT
+    if (sec < SIG_DUR[sig]) signatureInto(out, sig, sec / SIG_DUR[sig], sec)
+    return out
+  }
+  const move = def.moves[(sig ? slot >> 1 : slot) % def.moves.length]
   const d = DUR[move]
   const u = (u0 - slot * SLOT) / d
   if (u >= 1) return out
@@ -202,7 +273,7 @@ const JUMP_T = 1.7
  * Mağaza önizlemesi: oyundaki pozlarla aynı kod. mode 'dur': bekleme (etkinlikler hemen görünür: `t` hareketsiz süreyi de verir),
  * 'kos': koşu tarzıyla, 'zipla': zıplama ve iniş, 'dongu': üçü sırayla (3,6 sn dur · 2,4 sn koş · 1,7 sn zıpla).
  */
-export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, runStyle?: string): Demo {
+export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, runStyle?: string, sig?: Signature): Demo {
   let m = mode
   let lt = t
   if (mode === 'dongu') {
@@ -220,7 +291,7 @@ export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, ru
   d.flow = 0.2
   if (m === 'dur') {
     // önizlemede ilk hareket erken gelsin: hareketsiz süre FIRST'ten başlar
-    idlePose(d.pose, stance, FIRST + (mode === 'dongu' ? lt : t % 20), t)
+    idlePose(d.pose, stance, FIRST + (mode === 'dongu' ? lt : t % 20), t, sig)
     return d
   }
   if (m === 'kos') {

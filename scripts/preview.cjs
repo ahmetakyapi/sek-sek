@@ -7,7 +7,7 @@
  *
  * yer:  start (varsayılan) · arrival (meydan yolunun başı) · arrival:+20 (varıştan 20 karo ileri)
  *       boss (arena, boss uyanmış) · x,y (karo koordinatı) · npc:2 (üçüncü kişinin yanı, diyalog açık)
- * seçenekler: --telefon (iPhone yatay) · --dikey (telefon dikey) · --memo · --en · --bekle=ms · --port=3100
+ * seçenekler: --telefon (iPhone yatay) · --dikey (telefon dikey) · --memo · --lina · --teo (Avrupa yolcuları: kayda açacak kadar Avrupa şehri yazılır) · --en · --bekle=ms · --port=3100
  *             --temel (zayıf cihaz kademesi: düz karakter, keskin arka plan; varsayılan zengin kademe, `?zengin`)
  */
 const { chromium, devices } = require('playwright')
@@ -25,14 +25,22 @@ const port = val('port', '3100')
   const ctx = await b.newContext(opt)
   const pg = await ctx.newPage()
   pg.on('pageerror', (e) => console.log('SAYFA HATASI:', e.message))
-  const save = { character: has('memo') ? 'memo' : 'uktun', skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: { atina: { timeMs: 90000, deaths: 0, items: [false, false, false] } }, lang: has('en') ? 'en' : 'tr' }
+  const hero = ['memo', 'lina', 'teo'].find(has) ?? 'uktun'
+  const done = { timeMs: 90000, deaths: 0, items: [false, false, false] }
+  const save = { character: hero, heroSeen: { lina: true, teo: true }, skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: { atina: done, roma: done, paris: done, amsterdam: done, prag: done }, lang: has('en') ? 'en' : 'tr' }
   // KAYIT='{"looks":{...}}': kayda ek alan (ör. Mağaza görünümü)
   Object.assign(save, JSON.parse(process.env.KAYIT || '{}'))
   await pg.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
   await pg.goto(`http://localhost:${port}/?debug${has('temel') ? '' : '&zengin'}&sehir=${city}`)
   await pg.waitForTimeout(3000)
   const tap = (l) => (opt.hasTouch ? l.tap() : l.click())
-  await tap(pg.getByRole('button', { name: /Devam|Başla|Yolculu|Continue|Start/ }).first())
+  // Avrupa Defteri şehri kapaktan değil defterden açılır (kapağın "Devam"ı Türkiye'nin sıradaki şehrine gider)
+  const BOOK = { atina: 'Atina', roma: 'Roma', paris: 'Paris', amsterdam: 'Amsterdam', prag: 'Prag', viyana: 'Viyana' }
+  if (BOOK[city]) {
+    await tap(pg.getByRole('button', { name: /Avrupa Defteri|Europe Book/ }).first())
+    await pg.waitForTimeout(500)
+    await tap(pg.locator(`li[data-city="${city}"] button`))
+  } else await tap(pg.getByRole('button', { name: /Devam|Başla|Yolculu|Continue|Start/ }).first())
   await pg.waitForTimeout(700)
   await tap(pg.getByRole('button', { name: /^(Başla|Start)$/ }))
   await pg.waitForTimeout(1200)

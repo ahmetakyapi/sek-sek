@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { NO_KIT, kitKey, type Kit } from '@/game/accessories'
-import type { CharacterId } from '@/game/characters'
+import { CHARACTERS, isCharacterId, type CharacterId } from '@/game/characters'
 import type { Look } from '@/game/heroDraw'
 import { drawPortrait } from '@/game/portraitDraw'
 
@@ -101,7 +101,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
  */
 export default function Portrait({ id, className = '', scarf, accessory }: { id: Look; className?: string; scarf?: ScarfColor | null; accessory?: Kit }) {
   const ref = usePortraitCanvas(id, false, scarf, accessory)
-  const name = id === 'uktun' ? 'Uktun' : id === 'memo' ? 'Memo' : null
+  const name = isCharacterId(id) ? CHARACTERS[id].name : null
   return (
     <span
       className={`relative block aspect-[64/76] bg-cover ${className}`}

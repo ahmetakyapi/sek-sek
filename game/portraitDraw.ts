@@ -7,7 +7,7 @@
  */
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
 import { PORTRAIT_HEAD, PORTRAIT_HEAD_BEARD, drawFaceItem, drawHeadItem, drawPortraitBack, drawPortraitBackFront } from './accessoryDraw'
-import { INK, LOOKS, blob, drawPattern, resolveSkin, setInkWidth, setShadeBox, setSoft, stroke, type Look } from './heroDraw'
+import { INK, LOOKS, blob, drawPattern, isHeroLook, resolveSkin, setInkWidth, setShadeBox, setSoft, stroke, type Look } from './heroDraw'
 import { drawHairBack, drawHairTop } from './hairDraw'
 import type { Expr, Front } from './looks'
 
@@ -49,6 +49,8 @@ export interface PortraitOpts {
 const BACKDROP: Record<Look, [string, string]> = {
   uktun: ['#b9c6e6', '#7f90c2'],
   memo: ['#f6dcae', '#e2a878'],
+  lina: ['#f4e2d0', '#d8a894'],
+  teo: ['#d6e4f2', '#94b2d4'],
   amca: ['#f2dcb6', '#d8a67e'],
   teyze: ['#cfe6d6', '#8fbfa8'],
   usta: ['#f8dcaa', '#e6a672'],
@@ -178,7 +180,7 @@ const BOKEH: ReadonlyArray<[number, number, number, number]> = [
  * yumuşak radyal geçiş (ışık sol üstte), başın arkasında ılık hale, silik ışık lekeleri ve hafif vinyet.
  */
 function background(c: Ctx, look: Look, s: Skin) {
-  const hero = look === 'uktun' || look === 'memo'
+  const hero = isHeroLook(look)
   const [m0, e0] = BACKDROP[look]
   const mid = hero ? mix(s.scarf, '#fff8ee', 0.7) : m0
   const edge = hero ? mix(s.scarf, '#2a2040', 0.12) : e0
@@ -238,7 +240,19 @@ function shoulders(c: Ctx, look: Look, s: Skin) {
     stitch(c, 6.4, 110.2, 14.4, 105.4, 22.6, 105.8, s.coatL)
     stitch(c, 79, 105.6, 88, 104.8, 95, 110.4, s.coat)
   }
-  if (look !== 'uktun' && look !== 'memo') {
+  if (look === 'lina') {
+    // palto: omuz dikişi ve yakada kruvaze düğmeler (dar omuzlu, yünlü kumaş)
+    stitch(c, 21.8, 119, 20.8, 110.4, 23.6, 104, s.coatL)
+    stitch(c, 80.2, 119, 81.2, 110.4, 78.4, 104, s.coat)
+    for (const [x, y] of [[40.6, 114.4], [63.4, 114.4], [41.6, 121], [62.4, 121]]) ell(c, x, y, 1.6, 1.6, '#e8c88a')
+  }
+  if (look === 'teo') {
+    // yağmurluk: omuzda kapüşon dikişi ve ışıklı mumlu kumaş
+    curve(c, 12, 101.6, 19, 97.4, 27, 96.6, 1, s.coatS)
+    curve(c, 76, 96.6, 84, 97.4, 91, 101.6, 1, s.coatS)
+    curve(c, 14.4, 108, 18, 101.6, 26, 99, 1.6, 'rgba(255,248,220,0.5)')
+  }
+  if (!isHeroLook(look)) {
     // kumaş kıvrımları: koltuk altından yakaya doğru toplanır
     curve(c, 9, 113, 15, 108.4, 19.6, 108.6, 1, s.coatS)
     curve(c, 24.4, 105, 28.6, 100.4, 33.6, 99.4, 1, s.coatS)
@@ -344,7 +358,7 @@ function collar(c: Ctx, look: Look, s: Skin) {
     s.coat,
     { color: s.coatS, dx: -3, dy: -1 },
   )
-  if (look === 'uktun' || look === 'memo') {
+  if (isHeroLook(look)) {
     // yaka kenarında dikiş
     stitch(c, 35.4, 96, 35.6, 108, 49.6, 121, s.coat)
     stitch(c, 68.4, 96, 68.2, 108, 55, 121, s.coatS)
@@ -603,7 +617,7 @@ function face(c: Ctx, look: Look, s: Skin, shut: boolean, fem: boolean, ex: Expr
   eye(c, s, 45.2, 55.2, fem ? 4.1 : 3.9, ry, shut, look === 'uktun' ? 2 : fem ? 1 : 0, gx, -1, ex === 'gozkirp' ? 'sevecen' : ex)
   eye(c, s, 63.6, 55, fem ? 3.9 : 3.7, ry, shut, look === 'uktun' ? 1 : 0, gx, 1, ex)
   // kaşlar: gözün üstünde, yukarı kavisli (dostça); iç uç (buruna yakın) dolgun
-  const th = look === 'uktun' ? 0.95 : fem ? 0.85 : look === 'memo' ? 1.35 : look === 'genc' ? 0.95 : 1.7
+  const th = look === 'uktun' ? 0.95 : fem ? 0.85 : look === 'memo' ? 1.35 : look === 'teo' ? 1.15 : look === 'genc' ? 0.95 : 1.7
   // ifade kaşı oynatır: [yakın kaş yukarı, uzak kaş yukarı, yakın kaş iç ucu aşağı]
   const [bl, br, inner] = ex === 'saskin' ? [-2.8, -2.8, 0] : ex === 'neseli' ? [-1.6, -1.6, 0] : ex === 'sevecen' || ex === 'utangac' ? [-1.2, -1.2, 0] : ex === 'kahkaha' ? [-2.2, -2.2, 0] : ex === 'uykulu' ? [2, 2, 0] : ex === 'kurnaz' ? [0.6, -3, 2.6] : ex === 'kararli' ? [0.9, 0.6, 0.9] : ex === 'gozkirp' ? [0.8, -2.4, 0] : [0, 0, 0]
   brow(c, 51.8, 45.6 + bl + inner, 45.4, 41.2 + bl + inner * 0.2, 38, 46.4 + bl, th, s.brow)
@@ -1596,6 +1610,25 @@ function hat(c: Ctx, s: Skin) {
         { color: s.hatS!, dx: -3, dy: -2.4 },
       )
       break
+    case 'beret':
+      // bere: kıvırcık saçın üstüne yayvan oturur, öne ve yana taşar; altında bant, tepede küçük sap
+      blob(
+        c,
+        () => {
+          c.moveTo(25, 36)
+          c.quadraticCurveTo(52, 26.6, 80.4, 33.4)
+          c.bezierCurveTo(93, 28, 86, 8.4, 60, 7.4)
+          c.bezierCurveTo(36, 6.4, 13, 14, 16.6, 28.6)
+          c.quadraticCurveTo(19, 34, 25, 36)
+        },
+        col,
+        sh,
+      )
+      curve(c, 25.6, 34, 52, 26, 80, 31.4, 1.6, s.hatS!)
+      curve(c, 22, 24, 40, 18.4, 60, 19, 0.9, s.hatS!)
+      curve(c, 24, 19, 32, 11.6, 48, 9.6, 2.2, 'rgba(255,240,214,0.42)')
+      stroke(c, [58.6, 7.8, 59.4, 5], 2, s.hatS!)
+      break
     case 'kalpak':
       // yün kalpak: yüksek silindir, üstü bombeli, yün dokusu
       blob(
@@ -1620,7 +1653,22 @@ function hat(c: Ctx, s: Skin) {
 
 // ── kılığa özgü eşya ─────────────────────────────────────────────────────
 
-function propBack(c: Ctx, s: Skin) {
+function propBack(c: Ctx, s: Skin, gear = true) {
+  if (gear && s.role === 'violin') {
+    // keman kutusu: sap ucu omzun arkasından yükselir, pirinç kilitli
+    blob(
+      c,
+      () => {
+        c.moveTo(10, 104)
+        c.lineTo(15.6, 66)
+        c.quadraticCurveTo(19, 61.6, 22.4, 66.4)
+        c.lineTo(22.6, 104)
+      },
+      '#4a3026',
+      { color: '#2e1c16', dx: -2, dy: 0 },
+    )
+    ell(c, 18.8, 80, 1.4, 1.2, '#d8aa52')
+  }
   if (s.prop === 'staff') {
     // çoban değneği: omzun arkasında, başı kıvrık
     stroke(c, [13, 124, 12, 44], 3.4, '#6a4a2e')
@@ -1634,7 +1682,17 @@ function propBack(c: Ctx, s: Skin) {
   }
 }
 
-function propFront(c: Ctx, s: Skin) {
+function propFront(c: Ctx, s: Skin, gear = true) {
+  if (gear && s.role === 'violin') {
+    // kutunun göğüsten geçen kayışı
+    stroke(c, [26, 96, 44, 108, 62, 124], 2.6, '#3a221a')
+  }
+  if (s.role === 'courier') {
+    // kurye çantasının askısı (sırt yuvası boşken) ve boyundaki fotoğraf makinesinin kayışı (hep)
+    if (gear) stroke(c, [72, 94, 58, 108, 44, 124], 3, '#3e4a2c')
+    stroke(c, [43.4, 96, 45, 110, 47, 122], 1.1, '#3a2a24')
+    stroke(c, [61.4, 96, 60, 110, 58, 122], 1.1, '#3a2a24')
+  }
   if (s.prop === 'apron') {
     // önlük: göğüslük ve boyun askısı
     stroke(c, [41, 91, 37, 104], 2, '#f6f2ea')
@@ -2145,6 +2203,7 @@ function frame(s: Skin, acc: AccessoryId): [number, number, number] {
   if (s.hat === 'toque') return [0.98, 52, -5.5]
   if (s.hat === 'kalpak') return [1.04, 52, 5]
   if (s.hat === 'kasket') return [1.06, 55, 8.5]
+  if (s.hat === 'beret') return [1.06, 52, 6]
   if (s.hat === 'yazma') return [1.14, 51.4, 10.5]
   return [1.07, 52, 8]
 }
@@ -2406,7 +2465,7 @@ export function drawPortrait(c: Ctx, look: Look, w: number, h: number, t: number
   // omuzlar: nefesle hafifçe iner kalkar
   c.save()
   c.translate(0, breath + BODY_DY)
-  propBack(c, s)
+  propBack(c, s, kit.back === 'yok')
   if (kit.back === 'heybe') bagBack(c)
   else if (!BEHIND_ALL.has(kit.back)) drawPortraitBack(c, kit.back)
   ink(INKW)
@@ -2414,7 +2473,7 @@ export function drawPortrait(c: Ctx, look: Look, w: number, h: number, t: number
   ink(MID_INKW)
   if (look === 'genc') hoodie(c, s)
   else collar(c, look, s)
-  propFront(c, s)
+  propFront(c, s, kit.back === 'yok')
   if (kit.back === 'heybe') bagStrap(c)
   if (kit.back === 'saz') sazStrap(c)
   if (kit.back === 'pelerin') capeClasp(c)

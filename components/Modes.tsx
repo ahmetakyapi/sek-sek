@@ -10,7 +10,7 @@ import { Overlay, SectionTitle, displayName, ic } from '@/components/ui'
 import { CityPicker } from '@/components/CityPicker'
 import { CourseScene } from '@/components/MapThumb'
 import { FAMILIES, FAMILY_ORDER, Heat, RULE_ART, RuleIcon, byHeat, rulePerks } from '@/components/RuleArt'
-import { type CharacterId } from '@/game/characters'
+import { finishedBest, type CharacterId } from '@/game/characters'
 import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, RAGE_COURSES, challengeLevel } from '@/game/challenges'
 import { useLastWinner } from '@/components/Tournament'
 import { eventFor, mondayOf } from '@/lib/gorevler'
@@ -1584,6 +1584,7 @@ export function DuelSetup({ initial, unlocked, finished, canSide, onStart, onBac
                     <HeroPicker
                       size="sm"
                       stack
+                      best={finishedBest(finished)}
                       className="mt-2"
                       label={t('{n}. Oyuncunun Yolcusu', { n: k + 1 })}
                       tone={k === 0 ? 'var(--color-accent-2)' : 'var(--color-gold)'}

@@ -39,6 +39,7 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   // balon ve iniş-çıkış platformları binilince oynar: bütün yolları sayılır
   for (const q of w.platforms as unknown as { axis: string; x: number; w: number; min: number; max: number }[])
     if (q.axis === 'b' || q.axis === 'y') for (let y = q.min; y <= q.max; y += 8) tops.push({ x0: q.x, x1: q.x + q.w, y })
+    else if (q.axis === 'v') for (let x = q.min; x <= q.max; x += 8) tops.push({ x0: x, x1: x + q.w, y: (q as unknown as { y: number }).y })
   const springs = w.springs.map((s) => ({ x: s.x + s.w / 2, y: s.y }))
   // sandık: itildiği sırada üstüne çıkılır (başladığı satırda birkaç karo öteye gidebilir)
   for (const k of w.crates) tops.push({ x0: k.x - 6 * T, x1: k.x + 7 * T, y: k.y })

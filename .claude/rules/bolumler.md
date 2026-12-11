@@ -32,7 +32,8 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `P` başlangıç · `F` bayrak · `C` hatıra · `$` pul · `!` nazar boncuğu · `E` çıkış (ana yolda meydan kapısına döner) ·
 `W` derin su (yüzülür; `~` öldürür) · `Z` donan su · `?` tabela · `n` kişi · `k` dost hayvan · `e f h c u x j` düşmanlar · süs: `l t s z q w a o b` ·
 `1 2 3` ışınlanma kapısı çiftleri · `4` uçuş tüyü · `5` hazine sandığı (anahtarla açılır) · `6` gizli köprü taşı (sandık açılınca katılaşır) ·
-`7 8` yürüyen bant (sağa, sola) · `9` kanat halkası · `0` evren kapısı · `(` güneş taşı (Gün Evreni'nde katı) · `)` gölge taşı (Gölge Evreni'nde katı).
+`7 8` yürüyen bant (sağa, sola) · `9` kanat halkası · `0` evren kapısı · `(` güneş taşı (Gün Evreni'nde katı) · `)` gölge taşı (Gölge Evreni'nde katı) ·
+`-` kanal teknesi, `/` tramvay (binilen araç; hattın sonu `|` ya da duvar) · `,` açılır köprü (Avrupa Defteri; aşağıda "Tasarım tuzakları").
 
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
@@ -211,6 +212,38 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   ve kapı kilidini anahtarda sayar, kapıdan geçince dal açar. Kimse sıkışmaz: her evrende oyuncunun bir çıkışı olsun.
   Tepeye dayanan evren taşı duvarı (o evrende katıyken) göğe uzanır, üstünden tırmanılmaz. Dash'li zıplayış düz zeminde 8 karo
   aşar: yanlış evrende atlanmasın istenen evren taşı tarlasında iki katı nokta arası en az 9 karo olsun.
+- `-` kanal teknesi ve `/` tramvay (Avrupa Defteri: Amsterdam, Paris'in Seine kıyısı / Prag, Viyana; `sim.ts` VEHICLE,
+  Platform axis `v`, 11 Aralık 2026): iki görünüm, aynı fizik. Bir satırdaki bitişik karolar tek araçtır: **tam 3 karo** yaz.
+  Yalnız yukarıdan inilen tahtadır: yandan itmez, ezmez, altından ve içinden geçilir. **Hat** aracın satırında iki yana `|`
+  (ray sonu) ya da katı karoya (`#`, `=`, `X`, köprü, başka araç…) dek uzanır; araç hattın bir ucunda durur ve **öbür ucuna**
+  (uzun yana; eşitse sağa, aynalı haritada sola) gider: aracı hattın başına, kıyıya/durağa dayalı koy. Döngü: durakta bekler →
+  üstüne inilince (`boat`/`tram` olayı: düdük ya da çan) 0,4 sn sonra 64 px/sn (4 karo/sn) kalkar → hattın sonunda durur,
+  en az 1 sn bekler; üstünde kalan oldukça orada kalır → üstünde kimse kalmayınca (indi, düştü) 2,5 sn sonra 96 px/sn ile
+  durağına döner (yolun ortasında inilirse de); dönen araca binen durakta yeniden kalkar. Ölünce bütün araçlar durağa döner.
+  Tekne: suyun **en üst satırına** yaz, altı `W` (karoları ve hattın ucundaki `|` su olur); güverte su yüzünün 3 px üstünde.
+  Tramvay: sokağın (zeminin) bir üst satırına yaz; güverte sokaktan 10 px yukarıda (üstüne zıplanarak binilir, yürüyerek
+  değil); çizim hattın boyunca havai tel, iki uçta direk ve rayı da çizer. Ölçü (`tests/mechanics.test.ts` "binilen araç"):
+  hat en çok **30 karo** (en uzun yolculuk ~7,5 sn, dönüş ~5 sn); güvertenin üstünde hattın boyunca **2 karo** boş (tabela,
+  kişi, köprü, tavan yok: üstündeki taşa çarparsa araçtan kayar). Teknenin iki ucundaki kıyı (`#`) teknenin satırındadır:
+  kıyının üst yüzü güvertenin 1 px üstü, yürüyerek inilir; tramvaydan sokağa 10 px inilir. Zorunlu yol olabilir (çözücü
+  biner ve bekler); öldüren suyun (`~`) üstünde kullanılırsa düşen bayraktan doğar ve araç durağındadır: bayrağı durağa yakın
+  koy. Tek araca zorunlu yolda iki kez binmek gerekmesin (dönüşü 2,5 + hat/6 sn bekletir). Çözücü aracın yerini, durumunu ve
+  boş kalma süresini durum sayar (`solver.ts` `vehicleKey`); köpek hattın çevresinde oturur. Çizim `enemyDraw.ts` `drawVehicle`
+  (`render.ts` `drawVehiclesHD`): tekne su yüzünde saatle sallanır (fizik sabit).
+- `,` açılır köprü (Amsterdam'ın kanal köprüleri, Prag; `sim.ts` DRAWBRIDGE, DRAW_CYCLE, 11 Aralık 2026): bir satırdaki
+  bitişik `,` tek köprüdür; kıyıyla **aynı satıra** (yürüme yüzeyine) yaz. Saate bağlı 6 sn döngü, saat 0'da iner: 3,6 sn
+  inik (katı taş gibi yürünür), 2,4 sn kalkık (boşluk; iki ucundaki menteşeden kanatlar dikilir). Kalkmadan **0,7 sn önce**
+  köprü başlarında sarı lamba yanıp söner ve yakındaki (14 karo) oyuncuya zil (`bridgeBell`). Bütün köprüler aynı anda döner.
+  **Üstünde biri varken kalkmaz:** oyuncu köprünün üstündeyse ya da 3 karo üstünde zıplıyorsa köprü o inene dek bekler
+  (lamba yanıp sönmeyi sürdürür), sonra kalkar; inerken içinde biri varsa o çıkana dek açık kalır (kimse sıkışmaz).
+  **Altı su ya da sığ çukur (bölüm kuralı, test bekler):** köprünün her karosunun altında ilk dolu karo `W` (ya da gelgit),
+  veya köprünün **en çok bir boş satır** altında zemin (sığ çukur: düşen yürüyüp 2 karo zıplayarak çıkar). Öldüren `~`,
+  diken, dipsiz boşluk yok. Su ise kıyıya çıkış en çok 2 karo yüksek olsun (yüzeyden sıçrayarak). Ölçü: dash'li zıplayış
+  8 karo aşar: bekletmesi istenen köprü **en az 9 karo**; daha kısası atlanabilir kestirmedir (Kolay şehirde 4-6 karo, düşen
+  yüzer). Hatıra, pul, nazarı köprünün üstüne ya da kanat yayına koyma. Bayrağı köprünün üstüne koyma. Çözücü yakındaki
+  köprünün evresini (0,6 sn dilimler) ve kalkık/inik hâlini durum sayar, kıyıda bekleyerek geçer (`solver.ts` `drawKey`);
+  hâl anlık görüntüde (`Snapshot.draws`), `verify-respawn` her anda doğru izler. Köpek köprünün çevresinde oturur. Çizim
+  `enemyDraw.ts` `drawDrawbridge` (`render.ts` `drawDrawbridgesHD`); zemin önbelleğine girmez (`terrainDraw.ts` `tileOf`).
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
   itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya

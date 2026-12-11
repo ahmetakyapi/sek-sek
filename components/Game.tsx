@@ -9,6 +9,7 @@ import Portrait, { PortraitFace } from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { BossFigure } from '@/components/Figures'
 import CityBanner, { Choice, CompactToggles, Level, Toggle } from '@/components/CityBanner'
+import VakitPicker from '@/components/VakitPicker'
 import NameForm from '@/components/NameForm'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
@@ -46,7 +47,7 @@ import MirrorList from '@/components/Mirror'
 import Shop from '@/components/Shop'
 import { lookKey, normalizeLook, optionsFor, type Axis } from '@/game/looks'
 import { kitParts, partKey, planBundleBuy, setOutfit, toOutfit } from '@/game/sets'
-import { ACCESSORIES, earned, kitKey, ownedKey, walletOf, type AccessoryId, type Hero, type HeroLook, type Kit } from '@/game/accessories'
+import { ACCESSORIES, HEROES, earned, kitKey, ownedKey, walletOf, type AccessoryId, type Hero, type HeroLook, type Kit } from '@/game/accessories'
 import { mirrorLevel } from '@/game/mirror'
 import { customLevel, decodeMap } from '@/lib/customLevel'
 import type { LevelDef } from '@/game/types'
@@ -58,7 +59,11 @@ import { LevelComplete, type RunResult as Result } from '@/components/LevelCompl
 import { CITY_FILTERS, CityStats, FilterHint, cityMatches, type CityFilter } from '@/components/CityList'
 import { MedalBadge, SectionTitle, SetRow, SetSection, Overlay, displayName, fitName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
 import { Sound } from '@/game/audio'
-import { CHARACTERS, type CharacterId } from '@/game/characters'
+import { CHARACTERS, CHARACTER_IDS, heroOpen, playableHero, type CharacterId } from '@/game/characters'
+import NewHero from '@/components/NewHero'
+
+/** yolcu başına değer (Mağaza ve kılık): bütün yolcular için tek yazım */
+const byHero = <T,>(f: (h: Hero) => T) => Object.fromEntries(HEROES.map((h) => [h, f(h)])) as Record<Hero, T>
 import { InputManager, normalizeDuo, normalizeKeys } from '@/game/input'
 import PhotoMode from '@/components/PhotoMode'
 import KeyRemap, { DuoRemap } from '@/components/KeyRemap'
@@ -67,7 +72,7 @@ import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/ustalar'
 import { BOSSES } from '@/game/boss'
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
-import { ALL_LEVELS, EUROPE, EUROPE_PLAN, LEVELS, europeOpen, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
+import { ALL_LEVELS, EUROPE, LEVELS, europeOpen, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
 import { Renderer } from '@/game/render'
 import type { CbMode } from '@/game/colorBlind'
 import CbPreview from '@/components/CbPreview'
@@ -116,6 +121,9 @@ interface Tutorial {
   dashed: boolean
 }
 const freshTutorial = (startX: number): Tutorial => ({ startX, walked: false, jumped: false, got: false, flag: false, dashed: false })
+
+/** "Yeni Yolcu" kutlamasının çıkabildiği ekranlar */
+const CALM_SCREENS: ReadonlySet<string> = new Set(['title', 'intro', 'map', 'europe', 'shop', 'modes', 'character'])
 
 type Screen = 'title' | 'europe' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
 
@@ -443,7 +451,11 @@ export default function Game() {
   const lang = save.lang ?? 'tr'
   const t = makeT(lang)
   const level = localize(ALL_LEVELS[levelIdx], lang)
-  const hero = CHARACTERS[save.character ?? 'uktun']
+  // kilitli yolcu seçili kalmışsa (ilerleme silindi, bulut) oyuna Uktun girer; seçim kayıtta durur, açılınca geri gelir
+  const heroId = playableHero(save.character, save.best)
+  const hero = CHARACTERS[heroId]
+  // yeni açılan Avrupa yolcusu: sakin ekranlarda bir defalık "Yeni Yolcu" kutlaması (oyun, mola, bölüm sonu araya girmez)
+  const newHero = CALM_SCREENS.has(screen) ? (CHARACTER_IDS.find((id) => CHARACTERS[id].unlock && !save.heroSeen?.[id] && heroOpen(id, save.best)) ?? null) : null
   const beaten = LEVELS.filter((l) => save.bosses[l.id]).length
   /** seçilen atkı (al ise karakterin kendi atkısı: null) */
   const scarfOfHero = (id: CharacterId) => {
@@ -452,7 +464,7 @@ export default function Game() {
   }
   const heroScarf = scarfOfHero(hero.id)
   /** Co-op ve Düello: her oyuncu seçtiği karakterin kendi kılığını giyer */
-  const looks = Object.fromEntries((['uktun', 'memo'] as const).map((id) => [id, { scarf: scarfOfHero(id), kit: kitOf(save, id) }])) as Record<CharacterId, HeroLook>
+  const looks = byHero((id) => ({ scarf: scarfOfHero(id), kit: kitOf(save, id) })) as Record<CharacterId, HeroLook>
   const charmCount = LEVELS.filter((l) => save.charms[l.id]).length
   /** Mağaza'nın parası (parça): hatıra + pul + nazar 1, yenilen boss 2, Usta Mührü 3 (game/accessories.ts) */
   const ustaCount = Object.values(save.ustalar ?? {}).filter(Boolean).length
@@ -544,8 +556,8 @@ export default function Game() {
     setCanFull(!!document.documentElement.requestFullscreen)
     const canvas = canvasRef.current!
     const renderer = new Renderer(canvas)
-    renderer.character = CHARACTERS[s.character ?? 'uktun']
-    renderer.accessory = kitOf(s, CHARACTERS[s.character ?? 'uktun'].id)
+    renderer.character = CHARACTERS[playableHero(s.character, s.best)]
+    renderer.accessory = kitOf(s, playableHero(s.character, s.best))
     const input = new InputManager()
     const sound = new Sound()
     sound.sfxOn = s.sfx
@@ -2077,7 +2089,7 @@ export default function Game() {
     try {
       const r = await fetch(`/api/ghosts?level=${LEVELS[idx].id}&name=${encodeURIComponent(name)}`)
       if (!r.ok) return t('Bu yolcunun bu şehirde hayaleti yok.')
-      const g = (await r.json()) as { name: string; hero: 'uktun' | 'memo'; timeMs: number; data: number[] }
+      const g = (await r.json()) as { name: string; hero: CharacterId; timeMs: number; data: number[] }
       soundRef.current?.unlock()
       ui()
       modeRef.current = null
@@ -2205,7 +2217,7 @@ export default function Game() {
     if (modeRef.current) {
       modeRef.current = null
       duelGhostRef.current = null
-      if (rendererRef.current) rendererRef.current.character = CHARACTERS[save.character ?? 'uktun']
+      if (rendererRef.current) rendererRef.current.character = CHARACTERS[heroId]
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen])
@@ -2213,7 +2225,7 @@ export default function Game() {
   // oyundaki karakter her an kayıttakini izler: kayıt hangi yoldan değişirse değişsin (seçim, bulut birleşmesi, giriş)
   // oyunda çizilen ile bölüm sonu, portre ve kartpostalda görünen hep aynı kişidir
   useEffect(() => {
-    if (rendererRef.current) rendererRef.current.character = CHARACTERS[save.character ?? 'uktun']
+    if (rendererRef.current) rendererRef.current.character = CHARACTERS[heroId]
   }, [save.character, ready])
 
   // atkı rengi: karakterin kendi atkısı (al) dışındaki seçim çizime bildirilir
@@ -2595,7 +2607,7 @@ export default function Game() {
       const best = prev.best[w.level.id]
       const newBest = !best || !!best.stale || timeMs < best.timeMs
       if (w.level.difficulty === 'Çok Zor' && w.deaths === 0 && !relaxedRef.current) queueMicrotask(() => addFeat('flawlessHard'))
-      if (newBest) saveGhost(w.level.id, { hero: prev.character ?? 'uktun', data: ghostRecRef.current })
+      if (newBest) saveGhost(w.level.id, { hero: playableHero(prev.character, prev.best), data: ghostRecRef.current })
       const mergedItems = items.map((v, i) => v || !!best?.items[i])
       // speedrun %100: üç hatıra, gizli pul ve nazar boncuğu aynı koşuda (boss zaten yenildi: kapıdan geçildi)
       const full = items.every(Boolean) && (!w.stampBox || w.stampTaken) && (!w.charmBox || w.charmTaken)
@@ -2635,7 +2647,7 @@ export default function Game() {
       const beaten = !!rival && timeMs < rival.timeMs
       // Rahat Mod'da geçmek başarım saymaz
       if (beaten && !relaxedRef.current) queueMicrotask(() => addFeat('ghostBeaten'))
-      setResult({ timeMs, deaths: w.deaths, items, newBest, relaxed: relaxedRef.current, earned, ...(newBest ? { ghost: { hero: prev.character ?? 'uktun', data: [...ghostRecRef.current] } } : {}), ...(rival ? { rival: { name: rival.name, timeMs: rival.timeMs, beaten } } : {}), ...(full && !run.relaxed ? { full: { best: fullBest, prev: oldFull } } : {}) })
+      setResult({ timeMs, deaths: w.deaths, items, newBest, relaxed: relaxedRef.current, earned, ...(newBest ? { ghost: { hero: playableHero(prev.character, prev.best), data: [...ghostRecRef.current] } } : {}), ...(rival ? { rival: { name: rival.name, timeMs: rival.timeMs, beaten } } : {}), ...(full && !run.relaxed ? { full: { best: fullBest, prev: oldFull } } : {}) })
       return next
     })
     setScreen('complete')
@@ -2723,6 +2735,10 @@ export default function Game() {
   const introBest = save.best[level.id]?.stale ? undefined : save.best[level.id]
   /** defterde boş kalan sayfalar: hatıra + gizli pul + nazar boncuğu (şehir başına beş) */
   const notebookLeft = LEVELS.length * 5 - LEVELS.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0) + (save.stamps[l.id] ? 1 : 0) + (save.charms[l.id] ? 1 : 0), 0)
+  // vakit yalnız çizimi değiştirir: şehir ya da seçim değişince çiziciye geçer
+  useEffect(() => {
+    if (rendererRef.current) rendererRef.current.vakit = save.vakit?.[level.id] ?? 'gunduz'
+  }, [save.vakit, level.id, ready])
   // Türkiye defterinin hatıraları (Avrupa Defteri kendi ekranında sayılır)
   const totalFound = LEVELS.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0), 0)
 
@@ -2770,7 +2786,7 @@ export default function Game() {
   const introHero = (
     <div className="mt-3">
       <SectionTitle title={t('Yolcu')} note={t('Kimin kılığında koşacaksın?')} tone="var(--color-accent-2)" className="mb-2" />
-      <HeroPicker size="lg" value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
+      <HeroPicker size="lg" best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
     </div>
   )
   const introFacts = (
@@ -3215,7 +3231,7 @@ export default function Game() {
               }}
             />
           )}
-          {customRef.current?.story && talkNpc >= 0 && <StoryTalk key={`${levelIdx}:${talkNpc}`} level={ALL_LEVELS[levelIdx]} npc={talkNpc} hero={save.character ?? 'uktun'} mask={save.story?.[npcKey(ALL_LEVELS[levelIdx].id, talkNpc)] ?? 0} onMeet={meetNpc} onAsk={askNpc} onGift={giftNpc} onClose={closeTalk} />}
+          {customRef.current?.story && talkNpc >= 0 && <StoryTalk key={`${levelIdx}:${talkNpc}`} level={ALL_LEVELS[levelIdx]} npc={talkNpc} hero={heroId} mask={save.story?.[npcKey(ALL_LEVELS[levelIdx].id, talkNpc)] ?? 0} onMeet={meetNpc} onAsk={askNpc} onGift={giftNpc} onClose={closeTalk} />}
           {showTouch && inputRef.current && <TouchControls input={inputRef.current} big={save.controlSize === 'buyuk'} canDash={hud.canDash} focus={tutStep === 'walk' ? 'stick' : tutStep === 'jump' ? 'jump' : tutStep === 'dash' ? 'dash' : null} />}
           {!showTouch && save.keyHints && !save.tutorial && <KeyHints canDash={hud.canDash} idle={hud.idle} keys={normalizeKeys(save.keys)} />}
         </>
@@ -3324,7 +3340,7 @@ export default function Game() {
             trio={trioCount(trioParts(save.trio, today, save.meydan))}
             wallet={wallet}
             europeDone={EUROPE.filter((l) => save.best[l.id]).length}
-            europeTotal={EUROPE_PLAN.length}
+            europeTotal={EUROPE.length}
             modeHint={
               isFresh(save)
                 ? undefined
@@ -3776,6 +3792,7 @@ export default function Game() {
                       {k} {v}
                     </span>
                   ))}
+                  <VakitPicker value={save.vakit?.[level.id] ?? 'gunduz'} onChange={(v) => (ui(), patch({ vakit: { ...save.vakit, [level.id]: v } }))} />
                   {/* skor listesi kartta açık durur; yalnız alçak ekranda (yatay telefon) özet çip çekmeceyi açar */}
                   <span className="hidden [@media(max-height:500px)]:block">
                     <CityScoreChip level={level.id} me={save.player?.name ?? ''} onOpen={() => (ui(), setIntroScores(true))} />
@@ -3838,14 +3855,14 @@ export default function Game() {
             {/* yola çıkmadan yolcuyu seç: bölüm başlamadığı için hemen değişir */}
             {/* dar ekranda yolcu seçici küçük ve başlıksız: yer skor listesine kalır */}
             <div className="mt-3 wide:hidden [@media(max-height:500px)]:hidden">
-              <HeroPicker size="sm" value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
+              <HeroPicker size="sm" best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
             </div>
             {/* dikey telefonda skor listesi kalan yeri doldurur ve kendi içinde kayar: kart ekrandan taşmaz */}
             <div className="mt-3 flex min-h-[150px] flex-col wide:hidden tall:!shrink tall:flex-1 [@media(max-height:500px)]:hidden">{introBoard()}</div>
             <div className="sticky bottom-0 z-10 -mx-6 mt-3 grid grid-cols-[1fr_auto] [@media(max-height:500px)]:grid-cols-[auto_1fr_auto] wide:-mx-8 wide:mt-5 wide:flex wide:justify-end wide:px-8 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2 gap-3 border-t-2 border-line bg-[#171538]/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))]">
               {/* alçak ekranda (yatay telefon) yolcu seçici çubukta */}
               <span className="hidden [@media(max-height:500px)]:block">
-                <HeroPicker size="sm" className="min-w-max" value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
+                <HeroPicker size="sm" className="min-w-max" best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
               </span>
               <button className="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[360px]" onClick={beginPlay} autoFocus>
                 {ic(t("▶ Başla"))}
@@ -3973,6 +3990,7 @@ export default function Game() {
                     <SectionTitle title={t('Yolcu')} tone="var(--color-teal)" className="mb-2 short:hidden [@media(max-height:700px)]:hidden" />
                     <HeroPicker
                       size="sm"
+                      best={save.best}
                       value={hero.id}
                       scarfOf={scarfOfHero}
                       kitOf={(id) => kitOf(save, id)}
@@ -4177,7 +4195,14 @@ export default function Game() {
         </Overlay>
       )}
 
-      {screen === 'notebook' && <Defter save={save} today={today} hero={save.character ?? 'uktun'} sound={soundRef.current} onClose={() => setScreen('title')} onModes={() => setScreen('modes')} onMusicOn={() => patch({ music: true })} onPins={(pins) => patch({ pins })} />}
+      {newHero && (
+        <NewHero
+          id={newHero}
+          onPick={() => (ui(), persist((s) => ({ ...s, character: newHero, heroSeen: { ...s.heroSeen, [newHero]: true } })))}
+          onClose={() => persist((s) => ({ ...s, heroSeen: { ...s.heroSeen, [newHero]: true } }))}
+        />
+      )}
+      {screen === 'notebook' && <Defter save={save} today={today} hero={heroId} sound={soundRef.current} onClose={() => setScreen('title')} onModes={() => setScreen('modes')} onMusicOn={() => patch({ music: true })} onPins={(pins) => patch({ pins })} />}
 
       {screen === 'modes' && (
         <ModesHub
@@ -4503,16 +4528,17 @@ export default function Game() {
         <Shop
           hero={hero.id}
           onHero={(id) => (ui(), patch({ character: id }))}
-          scarfIds={{ uktun: scarfIdOf(save, 'uktun'), memo: scarfIdOf(save, 'memo') }}
+          best={save.best}
+          scarfIds={byHero((h) => scarfIdOf(save, h))}
           charms={charmCount}
           onScarf={(who, id) => (ui(), persist((s) => ({ ...s, scarfs: { ...s.scarfs, [who]: id } })))}
           owned={save.owned ?? {}}
           seals={ustaCount}
-          kits={{ uktun: kitOf(save, 'uktun'), memo: kitOf(save, 'memo') }}
+          kits={byHero((h) => kitOf(save, h))}
           earnedTotal={earned(foundTotal, bossCount, ustaCount) + modeCoins + rewardCoins(save.odul)}
           parts={{ found: foundTotal, bosses: bossCount, seals: ustaCount }}
-          deals={{ uktun: vitrinFor(today, 'uktun'), memo: vitrinFor(today, 'memo') }}
-          refunds={{ uktun: dealRefund(save.odul, 'uktun'), memo: dealRefund(save.odul, 'memo') }}
+          deals={byHero((h) => vitrinFor(today, h))}
+          refunds={byHero((h) => dealRefund(save.odul, h))}
           rewardScarves={rewardScarves(save.odul)}
           onBuyDeal={buyDeal}
           onBuy={buyAccessory}

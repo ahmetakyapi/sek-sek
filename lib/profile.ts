@@ -1,4 +1,5 @@
 import { medalFor, type Medal } from '@/components/medal'
+import { isCharacterId } from '@/game/characters'
 import { NO_KIT, type Hero, type Kit } from '@/game/accessories'
 import { LEVELS } from '@/game/levels'
 import { ACHIEVEMENTS, isEarned } from '@/lib/achievements'
@@ -48,7 +49,7 @@ export interface ProfileData {
   playMs: number
 }
 
-const isHero = (h: unknown): h is Hero => h === 'uktun' || h === 'memo'
+const isHero = (h: unknown): h is Hero => isCharacterId(h)
 
 /** Vitrin: sabitlenenler (kazanılmış olanlar); hiç sabitlenmediyse en son kazanılan üç başarım */
 export function showcase(earned: string[], pins: string[] | undefined): string[] {

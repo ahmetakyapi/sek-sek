@@ -9,14 +9,14 @@
  * Kayıtlı kombin: yolcu başına üç yuvada takılı kombinin (aksesuarlar + görünüm) kopyası (`save.outfits[yolcu]`),
  * Dolabım'dan tek dokunuşla giyilir. Bulutla yuva yuva birleşir (bu cihazınki önce), `cleanOutfits` bozuk girdiyi düşürür.
  */
-import { ACCESSORIES, forHero, hasAccessory, kitFor, ownedKey, type AccessoryId, type Hero, type Kit, type Slot } from './accessories'
+import { ACCESSORIES, HEROES, forHero, hasAccessory, kitFor, ownedKey, poolOf, type AccessoryId, type Hero, type Kit, type Slot } from './accessories'
 import { AXES, axisDef, hasLook, lookKey, normalizeLook, optionsFor, type Axis, type LookPrefs } from './looks'
 
 export interface OutfitSet {
   id: string
   name: string
   nameEn: string
-  /** yalnız bu yolcunun dükkânında; yoksa ikisinde de (parçaları iki dolapta da bulunur) */
+  /** yalnız bu yolcunun dükkânında (Uktun ya da Memo'ya özgü set, havuzunu paylaşan Lina ya da Teo'da da görünür); yoksa hepsinde */
   for?: Hero
   head?: AccessoryId
   face?: AccessoryId
@@ -38,10 +38,13 @@ export const OUTFIT_SETS: readonly OutfitSet[] = [
   { id: 'muzisyen', name: 'Sokak Müzisyeni', nameEn: 'Street Musician', head: 'kulaklik', face: 'gunes', back: 'gitar', look: { op: 'cizgili', hc: 'erik' } },
   { id: 'gezgin', name: 'Anadolu Gezgini', nameEn: 'Anatolian Traveller', head: 'fes', face: 'gozluk', back: 'heybe', look: { op: 'cini', oc: 'gece' } },
   { id: 'ninja', name: 'Gece Koşucusu', nameEn: 'Night Runner', look: { hs: 'kazitopuz', oc: 'antrasit', rs: 'ninja', ex: 'kararli' } },
+  // Avrupa Defteri yolcuları (11 Aralık 2026)
+  { id: 'opera', name: 'Opera Gecesi', nameEn: 'Night at the Opera', for: 'lina', head: 'tac', face: 'kedi', back: 'pelerin', look: { oc: 'lacivert', hs: 'orgutac', ex: 'sevecen' } },
+  { id: 'tramvay', name: 'Tramvay 28', nameEn: 'Tram 28', for: 'teo', head: 'kasket', face: 'gunes', back: 'sirtcanta', look: { oc: 'safran', op: 'cizgili' } },
 ]
 
 /** yolcunun dükkânındaki setler */
-export const setsFor = (hero: Hero) => OUTFIT_SETS.filter((s) => !s.for || s.for === hero)
+export const setsFor = (hero: Hero) => OUTFIT_SETS.filter((s) => !s.for || s.for === hero || s.for === poolOf(hero))
 
 /** setin bir parçası: aksesuar ya da görünüm seçeneği */
 export type SetPart =
@@ -171,11 +174,11 @@ export function setOutfit(all: Outfits | undefined, hero: Hero, i: number, o: Sa
   return { ...all, [hero]: list }
 }
 
-/** dışarıdan (bulut) gelen kayıtlı kombinler: yalnız iki yolcu, en çok üç yuva, doğrulanmış parçalar */
+/** dışarıdan (bulut) gelen kayıtlı kombinler: yalnız bilinen yolcular, en çok üç yuva, doğrulanmış parçalar */
 export function cleanOutfits(x: unknown): Outfits | undefined {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return undefined
   const out: Outfits = {}
-  for (const h of ['uktun', 'memo'] as const) {
+  for (const h of HEROES) {
     const raw = (x as Record<string, unknown>)[h]
     if (!Array.isArray(raw)) continue
     out[h] = Array.from({ length: OUTFIT_SLOTS }, (_, i) => {

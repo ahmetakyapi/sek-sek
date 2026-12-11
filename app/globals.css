@@ -3687,3 +3687,82 @@ blockquote {
     min-height: 34px;
   }
 }
+
+/* Avrupa Defteri (11 Aralık 2026): kendi kapağı, lacivert + altın yıldız; harita animasyonları azaltılmış harekette durur */
+.eu-book {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 204, 0, 0.1), transparent 40%),
+    linear-gradient(160deg, #18236e 0%, #10184a 55%, #0b1238 100%);
+  border: 3px solid #e9c25a;
+  box-shadow: inset 0 0 0 2px #10184a, inset 0 0 0 4px rgba(233, 194, 90, 0.45), 0 18px 40px rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+  color: #fff4d6;
+}
+.eu-map {
+  border: 2px solid rgba(233, 194, 90, 0.7);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
+  background: #14315a;
+}
+.eu-c-land { fill: #6f7a8c; stroke: #4c5566; stroke-width: 1.2; }
+.eu-c-home { fill: #b8846a; stroke: #7a523e; stroke-width: 1.4; }
+.eu-c-soon { fill: #a59a7e; stroke: #6f6650; stroke-width: 1.4; }
+.eu-c-open { fill: #e8d8a8; stroke: #8a7440; stroke-width: 1.6; }
+.eu-c-done { fill: #f2c14e; stroke: #8a5a10; stroke-width: 1.8; }
+.eu-label {
+  font: 700 26px var(--font-title), system-ui, sans-serif;
+  fill: #fff4d6;
+  stroke: #0d1640;
+  stroke-width: 6px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.eu-label-sm { font-size: 20px; }
+.eu-label-dim { fill: rgba(255, 244, 214, 0.6); font-size: 21px; }
+.eu-pin { cursor: pointer; }
+.eu-pin-zoom { transition: transform 0.2s ease; }
+.eu-pin-focus .eu-pin-zoom, .eu-pin:hover .eu-pin-zoom { transform: scale(1.2); }
+.eu-pulse { fill: none; stroke: #ff6b4a; stroke-width: 4; transform-box: fill-box; transform-origin: center; }
+.eu-card {
+  border: 2px solid rgba(233, 194, 90, 0.35);
+  background: linear-gradient(180deg, rgba(40, 52, 140, 0.55), rgba(16, 24, 74, 0.7));
+  border-radius: 5px;
+  min-height: 76px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.eu-card-shut { border-style: dashed; background: rgba(10, 16, 50, 0.55); }
+.eu-card-open:hover, .eu-card-focus.eu-card-open { border-color: #ffcc00; transform: translateX(3px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+.eu-card-focus.eu-card-shut { border-color: rgba(233, 194, 90, 0.7); }
+@media (prefers-reduced-motion: no-preference) {
+  .eu-star-on { animation: eu-star 0.5s backwards cubic-bezier(0.3, 1.6, 0.5, 1); transform-box: fill-box; transform-origin: center; }
+  .eu-route { stroke-dasharray: 1; stroke-dashoffset: 1; animation: eu-route 1.8s 0.3s forwards ease-in-out; }
+  .eu-pin-in { animation: eu-pop 0.45s backwards cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .eu-pin-open .eu-pin-body { animation: eu-bob 1.6s ease-in-out infinite; }
+  .eu-pulse { animation: eu-pulse 1.8s ease-out infinite; }
+  .eu-waves { animation: eu-waves 9s linear infinite; }
+  .eu-play { animation: eu-nudge 1.4s ease-in-out infinite; display: inline-block; }
+}
+@keyframes eu-star { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
+@keyframes eu-route { to { stroke-dashoffset: 0; } }
+@keyframes eu-pop { from { transform: translateY(-30px) scale(0.4); opacity: 0; } }
+@keyframes eu-bob { 50% { transform: translateY(-6px); } }
+@keyframes eu-pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+@keyframes eu-waves { to { transform: translateX(40px); } }
+@keyframes eu-nudge { 50% { transform: translateX(3px); } }
+.eu-note {
+  border: 2px solid rgba(233, 194, 90, 0.45);
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(40, 52, 140, 0.5), rgba(16, 24, 74, 0.65));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eu-note { animation: eu-note 0.3s ease-out; }
+}
+@keyframes eu-note { from { opacity: 0; transform: translateY(6px); } }
+
+/* "Yeni Yolcu" kutlaması (components/NewHero.tsx): kart büyüyerek gelir, figür ışıkta, konfeti bir kez savrulur */
+.nh-stage { background: radial-gradient(closest-side, rgba(255, 228, 170, 0.32), rgba(255, 228, 170, 0) 72%); }
+.nh-bit { position: absolute; left: 0; top: 0; width: 7px; height: 11px; border-radius: 2px; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .nh-card { animation: nh-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .nh-bit { animation: lb-confetti 1.5s ease-out both; }
+}
+@keyframes nh-in { from { opacity: 0; transform: translateY(18px) scale(0.86); } }

@@ -833,6 +833,44 @@ const ENEMIES: Record<string, EnemyPainter> = {
     if (fl > 0.05) line(c, [7.7, -4 + hy, 7.9 + fl * 1.9, -3.7 + hy], 0.4, '#e0303a', false)
     eye(c, 5.6, -5 + hy, 1.15, a.mood, a.t)
   },
+  // Sincap: kızıl-kahve gövde, sırtın üstüne kıvrılan gür kuyruk, püsküllü kulak, ak göğüs; kuyruğu ağır ağır dalgalanır,
+  // kulağı seğirir, burnu koklar; ön patiler göğsünde
+  squirrel: (c, a) => {
+    const FUR = '#c46a32'
+    const SH = '#8a4220'
+    const w = a.sway
+    const sn = Math.sin(a.t * 13) * 0.15 + a.tw * 0.3
+    shape(
+      c,
+      () => {
+        c.moveTo(-3, -2.2)
+        c.quadraticCurveTo(-8.6 - w * 0.4, -3.2, -7.8 - w * 0.6, -8.6)
+        c.quadraticCurveTo(-7.2 - w * 0.7, -12.8, -3 - w * 0.4, -12)
+        c.quadraticCurveTo(-0.8 - w * 0.2, -11.4, -2.2 - w * 0.2, -9.2)
+        c.quadraticCurveTo(-4.6, -9.4, -4.6, -7.4)
+        c.quadraticCurveTo(-4.4, -5, -1.6, -4.6)
+      },
+      FUR,
+      SH,
+    )
+    if (!halo) {
+      line(c, [-6.6 - w * 0.5, -5, -6.9 - w * 0.6, -9, -4.4 - w * 0.4, -11.2], 0.5, 'rgba(244,170,110,0.7)', false)
+      for (const [x, y] of [[-7.4, -7], [-5.4, -11.6], [-3, -11.8]] as const) dab(c, x - w * 0.5, y, 0.6, 0.35, 'rgba(255,214,170,0.55)')
+    }
+    legs(c, [-1.6, 2.4], -2, '#9a5228', a.step, 1)
+    ell(c, 0.2, -4.2, 3.9, 3.1, FUR, SH, -0.2)
+    dab(c, 1.8, -3.6, 1.7, 1.9, '#f4e2c4')
+    lit(c, -0.2, -5.2, 2, 0.8)
+    line(c, [2.6, -4.6, 3.6, -3.6], 0.8, '#b05c2a')
+    // baş: kulak püskülü, burun ucu seğirir
+    poly(c, [2.4, -8.2, 2.4 - a.tw * 0.6, -11.4, 3.9, -8.8], FUR, SH)
+    line(c, [2.4 - a.tw * 0.6, -11.4, 2.2 - a.tw * 0.7, -12.2], 0.5, '#8a4220', false)
+    ell(c, 4, -6.8, 2.7, 2.3, FUR, SH)
+    dab(c, 5.4, -6, 1.5, 1, '#f4e2c4')
+    dab(c, 6.6, -6.5 + sn, 0.5, 0.42, '#3a2218')
+    line(c, [6, -5.8 + sn, 7.6, -5.4], 0.22, 'rgba(58,26,20,0.7)', false)
+    eye(c, 4.4, -7.4, 1.15, a.mood, a.t)
+  },
   // Fare: gri gövde, pembe yuvarlak kulak, sivri burun; kuyruğu kamçılanır, kulağı seğirir, burnu ve bıyıkları koklar
   rat: (c, a) => {
     const w = Math.sin(a.t * 4.4)
@@ -2011,6 +2049,147 @@ const FRIENDS: Record<string, FriendPainter> = {
     dab(c, 3.2, -1.5, 0.32, 0.26, '#c9783c')
     dab(c, 4.3, -0.8, 0.28, 0.22, '#c9783c')
   },
+  // Kaniş (Paris): krem-ak, kırpılmış bel, kabarık göğüs, bilekte ve kuyruk ucunda ponpon, tepede topuz ve pembe kurdele;
+  // kuyruğu ponponuyla sallanır, kulağı oynar, başını ağır ağır kaldırır
+  poodle: (c, p) => {
+    const F = '#f6f0e8'
+    const S = '#d2c4be'
+    line(c, [-4.4, -7, -5.4 + p.wag * 0.6, -10], 0.8, F)
+    puff(c, -5.5 + p.wag * 0.8, -10.9, 1.1, 1.1, 7, 1, F, S)
+    for (const x of [-3.6, -2, 2, 3.4]) {
+      line(c, [x, -5.2, x, -1.4], 0.8, x === -2 || x === 3.4 ? F : '#e2d8d0')
+      puff(c, x, -1.2, 0.8, 0.6, 6, 0.8, F, S)
+    }
+    ell(c, -1.8, -6.2, 2.8, 1.7, F, S)
+    puff(c, 2.2, -7.2, 2.4, 2.2, 9, 1.3, F, S)
+    lit(c, 1.6, -8.2, 1.6, 0.8, 'rgba(255,255,250,0.6)')
+    const hy = p.sway * 0.25 - p.tw2 * 0.3
+    puff(c, 4.2, -12.4 + hy, 1.8, 1.3, 8, 1.1, F, S)
+    ell(c, 4.6, -10.2 + hy, 2.2, 2, F, S)
+    ell(c, 7, -9.3 + hy, 1.6, 1, '#f0e8e0', S)
+    dab(c, 8.4, -9.6 + hy, 0.5, 0.42, '#3a2a2a')
+    puff(c, 3.1, -8.8 + hy + p.tw * 0.3, 1, 1.8, 7, 0.9, '#ece2da', S)
+    // pembe kurdele
+    poly(c, [3.8, -14 + hy, 2.7, -15 + hy, 2.7, -13.1 + hy], '#f07aa0', '#b8466e')
+    poly(c, [3.8, -14 + hy, 4.9, -15 + hy, 4.9, -13.1 + hy], '#f07aa0', '#b8466e')
+    dab(c, 3.8, -14 + hy, 0.45, 0.45, '#d85a86')
+    // tasma
+    line(c, [3, -7.6 + hy * 0.5, 5.4, -7.8 + hy * 0.6], 0.6, '#2e4e96', false)
+    softEye(c, 5.4, -10.6 + hy, 0.65, p.happy)
+    if (p.happy) {
+      blush(c, 5.4, -9.2 + hy)
+      ell(c, 7.6, -8.2 + hy + Math.abs(Math.sin(p.t * 12)) * 0.3, 0.6, 0.9, '#f07a8a', '#c8506a')
+    }
+  },
+  // Yeşilbaş ördek (Amsterdam): parlak yeşil baş, ak gerdanlık, kestane göğüs, gri gövde, mavi kanat aynası, kıvrık kuyruk
+  // tüyü, sarı gaga ve turuncu ayak; başını ağır ağır sallar, ara sıra kuyruğunu titretir
+  duck: (c, p) => {
+    for (const x of [-0.8, 1.2]) {
+      line(c, [x, -2, x, -0.5], 0.6, '#e8862a')
+      dab(c, x + 0.6, -0.4, 1, 0.38, '#e8862a')
+    }
+    c.save()
+    c.translate(-4.6, -4.4)
+    c.rotate(p.tw2 * 0.25)
+    poly(c, [0.6, -0.8, -2.6, -1.6, -1.6, 0.4, 0.8, 0.6], '#3a3a3e', '#1e1e22')
+    line(c, [-1.4, -1.4, -1.8, -2.8, -1, -3.2], 0.45, '#2a2a2e', false)
+    c.restore()
+    ell(c, -0.6, -4, 4.8, 2.8, '#bcb8b0', '#8a8680')
+    lit(c, -1, -5, 2.6, 0.8, 'rgba(255,255,250,0.4)')
+    ell(c, 3, -4.4, 2.4, 2.4, '#8a4a34', '#5e2e20')
+    ell(c, -1.4, -4.4, 3.2, 1.6, '#9a948c', '#6a665e', 0.12)
+    dab(c, -2.2, -3.6, 1.2, 0.45, '#3a5ab8', 0.12)
+    dab(c, -2.2, -3.2, 1.2, 0.2, '#f4f0e8', 0.12)
+    const bob = p.sway * 0.35
+    const hx = 4.2 + bob * 0.3
+    const hy = -8.2 + Math.abs(bob) * 0.2
+    line(c, [3.2, -5.6, hx - 0.4, hy + 1.4], 1.6, '#2e6a4a')
+    line(c, [3, -5.8, hx - 0.6, -5.9 + 0.2], 0.5, '#f4f0e8', false)
+    ell(c, hx, hy, 2.2, 1.9, '#2e6a4a', '#1a4430')
+    dab(c, hx - 0.6, hy - 0.8, 1, 0.5, 'rgba(120,220,190,0.55)')
+    poly(c, [hx + 1.6, hy - 0.2, hx + 4, hy + 0.3, hx + 3.8, hy + 1, hx + 1.6, hy + 0.9], '#f0c040', '#b08a20')
+    dab(c, hx + 3.6, hy + 0.3, 0.3, 0.25, '#3a3020')
+    softEye(c, hx + 0.6, hy - 0.4, 0.55, p.happy)
+    if (p.happy) blush(c, hx + 0.2, hy + 0.8)
+  },
+  // Kuğu (Prag): bembeyaz, kabarık sırt tüyleri, S boyun, turuncu gaga ve siyah gaga dibi; boynu ağır ağır salınır, sevilince
+  // kanatlarını hafifçe kabartır
+  swan: (c, p) => {
+    const W = '#fbf8f2'
+    const S = '#d4ccc6'
+    poly(c, [-5.8, -4.6, -8.2, -6.2 + p.wag * 0.3, -6, -3], W, S)
+    ell(c, -0.6, -3.6, 5.8, 3, W, S)
+    const lift = p.happy ? 1.2 : 0
+    shape(
+      c,
+      () => {
+        c.moveTo(-4.6, -4.2)
+        c.quadraticCurveTo(-3.4, -8.4 - lift, 0.6, -7.4 - lift * 0.6)
+        c.quadraticCurveTo(2, -6.4, 1.6, -4.4)
+        c.quadraticCurveTo(-1.4, -3.2, -4.6, -4.2)
+      },
+      '#f4efe6',
+      S,
+    )
+    for (const x of [-2.6, -1, 0.4]) line(c, [x, -6.4 - lift * 0.5, x + 0.8, -4.8], 0.3, 'rgba(190,180,176,0.8)', false)
+    lit(c, -1.4, -5.4, 2.6, 0.8, 'rgba(255,255,255,0.6)')
+    const nx = p.sway * 0.5
+    line(c, [3, -5, 4.8, -7.6, 3.4 + nx, -10.6, 4.4 + nx * 1.3, -13.2], 1.3, W)
+    const hx = 4.8 + nx * 1.4
+    ell(c, hx, -13.6, 1.7, 1.3, W, S)
+    poly(c, [hx + 1, -14.2, hx + 3.6, -13.2, hx + 1.2, -12.6], '#e8742a', '#a84a1a')
+    dab(c, hx + 1.2, -13.6, 0.5, 0.6, '#2a2220')
+    softEye(c, hx - 0.1, -14, 0.5, p.happy)
+    if (p.happy) blush(c, hx - 0.4, -12.9)
+  },
+  // Tavus kuşu (Viyana, Schönbrunn bahçesi): kobalt mavisi göğüs ve boyun, tepede yelpaze ibik, yerde sürünen uzun yeşil kuyruk
+  // ve göz benekleri; sevilince kuyruğunu yelpaze gibi açar
+  peacock: (c, p) => {
+    const BLUE = '#2a5aa8'
+    const BLUE_D = '#1a3a78'
+    if (p.happy) {
+      for (let i = 0; i < 11; i++) {
+        const a = -Math.PI * (0.2 + (i / 10) * 0.66) + Math.sin(p.t * 6) * 0.03
+        const ex = -2 + Math.cos(a) * 11
+        const ey = -5 + Math.sin(a) * 9
+        line(c, [-2, -5, ex, ey], 1.6, i % 2 ? '#3e8a4a' : '#2e7a5a')
+        dab(c, ex, ey, 1.2, 1, '#2a6ab8')
+        dab(c, ex, ey, 0.6, 0.5, '#f2c84a')
+        dab(c, ex, ey, 0.3, 0.25, '#1a2a4a')
+      }
+    } else {
+      shape(
+        c,
+        () => {
+          c.moveTo(-2.6, -4.8)
+          c.quadraticCurveTo(-8, -3.4 + p.wag * 0.2, -11.4, -0.6)
+          c.lineTo(-10.6, 0)
+          c.quadraticCurveTo(-6, -0.6, -2.4, -2.6)
+        },
+        '#3e8a4a',
+        '#1e5a34',
+      )
+      for (const [x, y] of [[-10, -0.6], [-7.4, -1.6], [-5, -2.8]] as const) {
+        dab(c, x, y, 0.8, 0.55, '#2a6ab8')
+        dab(c, x, y, 0.35, 0.3, '#f2c84a')
+      }
+    }
+    for (const x of [-0.4, 1.4]) line(c, [x, -3, x, -0.4], 0.5, '#8a7a6a')
+    ell(c, 0.4, -5, 3.4, 2.5, BLUE, BLUE_D)
+    ell(c, -1.2, -5, 2.4, 1.5, '#9a8a62', '#6a5a3a', 0.1)
+    for (const x of [-2.2, -1.2, -0.2]) line(c, [x, -6, x - 0.2, -4], 0.25, 'rgba(60,40,24,0.7)', false)
+    lit(c, 0.6, -6, 1.6, 0.7, 'rgba(180,220,255,0.45)')
+    const hy = p.sway * 0.3 - p.tw * 0.4
+    line(c, [2.4, -6, 3.6, -9.6 + hy], 1.3, BLUE)
+    ell(c, 4, -10.8 + hy, 1.4, 1.3, BLUE, BLUE_D)
+    for (const dx of [-0.8, 0, 0.8]) {
+      line(c, [3.8, -11.8 + hy, 3.8 + dx, -13.6 + hy], 0.2, BLUE_D, false)
+      dab(c, 3.8 + dx, -13.7 + hy, 0.35, 0.35, '#2a7ab8')
+    }
+    dab(c, 4.4, -10.4 + hy, 0.8, 0.3, '#f4f0e8')
+    poly(c, [5.2, -11.1 + hy, 6.5, -10.6 + hy, 5.2, -10.2 + hy], '#c8b090')
+    softEye(c, 4.3, -11 + hy, 0.5, p.happy)
+  },
 }
 
 /** bilinmeyen dost: sarı civciv */
@@ -2025,7 +2204,7 @@ const unknownFriend: FriendPainter = (c, p) => {
 }
 
 /** dostların boyu (kalbin çıkacağı yer) */
-const FRIEND_TOP: Record<string, number> = { flamingo: 16, horse: 16, cow: 12.5, lion: 13, turtle: 10 }
+const FRIEND_TOP: Record<string, number> = { flamingo: 16, horse: 16, cow: 12.5, lion: 13, turtle: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15 }
 
 function heart(c: Ctx, x: number, y: number, s: number) {
   c.save()
@@ -4661,6 +4840,114 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     poly(c, [1.6, -7.2, 3.2, -9, 3.9, -8.4, 2.4, -6.6], '#f0c878', '#9a6a2a')
     c.restore()
   },
+  // Kruvasan: fırından yeni çıkmış altın hilal; ortada tombul, uçlara incelip aşağı kıvrılan kat kat hamur sargısı (her kat
+  // ayrı tombul dilim, uçtan ortaya doğru üst üste), cilalı tepede ılık parıltı
+  paris: (c) => {
+    const LOBES: [number, number, number, number, number, string][] = [
+      [-6.4, 2.6, 0.8, 1.2, -1.1, '#c8843a'],
+      [6.4, 2.6, 0.8, 1.2, 1.1, '#c8843a'],
+      [-5.2, 0.8, 1.4, 2, -0.85, '#d89444'],
+      [5.2, 0.8, 1.4, 2, 0.85, '#d89444'],
+      [-3.2, -1, 2, 2.8, -0.45, '#e0a04e'],
+      [3.2, -1, 2, 2.8, 0.45, '#e0a04e'],
+      [0, -1.6, 2.6, 3.4, 0, '#e8ac58'],
+    ]
+    for (const [x, y, rx, ry, rot, fill] of LOBES) {
+      ell(c, x, y, rx, ry, fill, '#8a5420', rot)
+      if (!halo) {
+        dab(c, x - rx * 0.35 + rot * 0.4, y - ry * 0.45, rx * 0.42, ry * 0.3, 'rgba(255,226,160,0.6)', rot - 0.3)
+        dab(c, x + rx * 0.3, y + ry * 0.5, rx * 0.5, ry * 0.25, 'rgba(120,60,20,0.25)', rot)
+      }
+    }
+    if (!halo) dab(c, -0.7, -3.6, 1, 0.45, 'rgba(255,250,230,0.85)', -0.3)
+  },
+  // Stroopwafel: iki ince gözlemeli gofret arasında karamel şurup; üstte ızgara deseni, kenardan sızan karamel, ışık sol üstte
+  amsterdam: (c) => {
+    ell(c, 0, 1.6, 6, 2.6, '#c8883a', '#7a4a1a')
+    ell(c, 0, 0.7, 5.8, 2.4, '#a8541e')
+    dab(c, 3.8, 1.8, 0.9, 0.7, '#c0661e')
+    ell(c, 0, -0.5, 6, 2.6, '#e0aa56', '#8a5a20')
+    if (!halo) {
+      // ızgara: eşkenar dörtgen gözler, kenara yaklaştıkça küçülür
+      for (let i = -6; i <= 6; i++)
+        for (let j = -3; j <= 3; j++) {
+          const x = i * 1.25 + (j % 2 ? 0.62 : 0)
+          const y = -0.5 + j * 0.62
+          const d = (x / 5.2) ** 2 + ((y + 0.5) / 2.1) ** 2
+          if (d < 0.85) dab(c, x, y, 0.42 * (1 - d * 0.4), 0.2, 'rgba(150,90,32,0.6)')
+        }
+      dab(c, -2.2, -1.6, 2.2, 0.6, 'rgba(255,236,190,0.55)', -0.1)
+      dab(c, -2.8, -1.8, 0.8, 0.25, 'rgba(255,252,236,0.85)')
+    }
+    // karamel damlası
+    poly(c, [-4.6, 1.8, -3.8, 1.8, -4, 3.6, -4.3, 3.9, -4.6, 3.6], '#a8541e')
+  },
+  // Trdelník: şişte pişmiş, sarmal sarılmış hamur boru; tarçınlı şeker ve badem kırığı, ağzında krem ve çilek
+  prag: (c) => {
+    // öbür hatıralarla aynı boyda dursun: boru ve tepesindeki krem uzun, biraz küçültülüp ortalanır
+    c.save()
+    c.translate(0, 0.6)
+    c.scale(0.88, 0.88)
+    const body = () => {
+      c.moveTo(-3.6, 6.4)
+      c.lineTo(-2.8, -3)
+      c.lineTo(2.8, -3)
+      c.lineTo(3.6, 6.4)
+    }
+    shape(c, body, '#d08a3e', '#7a4418')
+    if (!halo) {
+      // sarmal sargı: çapraz koyu kızarmış şeritler ve aralarında açık hamur
+      for (let k = 0; k < 7; k++) {
+        const y = -2.6 + k * 1.35
+        const hw = 2.85 + (y + 3) * 0.085
+        line(c, [-hw, y + 0.9, hw, y], 0.55, 'rgba(120,58,20,0.7)', false)
+        line(c, [-hw + 0.3, y + 0.35, hw - 0.6, y - 0.4], 0.35, 'rgba(255,214,150,0.55)', false)
+      }
+      for (const [x, y] of [[-1.6, -1.6], [1.2, 0.4], [-0.6, 2.2], [1.8, 3.6], [-2, 4.6], [0.4, 5.4], [-1.2, 0.8]] as const) dab(c, x, y, 0.32, 0.22, '#fbf0d8')
+      for (const [x, y] of [[0.4, -1.2], [-1.8, 2.8], [2, 1.8]] as const) dab(c, x, y, 0.5, 0.3, '#f0d6a4', 0.5)
+      dab(c, -2, 1.6, 0.8, 3.8, 'rgba(255,226,170,0.35)')
+    }
+    // ağızda krem ve çilek
+    puff(c, 0, -3.8, 2.6, 1.3, 9, 1.2, '#fbf6ea', '#d8c8b4')
+    shape(
+      c,
+      () => {
+        c.moveTo(-0.2, -6.6)
+        c.quadraticCurveTo(1.8, -7.2, 1.8, -5.4)
+        c.quadraticCurveTo(1.2, -4, 0.4, -4.6)
+        c.quadraticCurveTo(-0.6, -5.2, -0.2, -6.6)
+      },
+      '#e0384a',
+      '#8a1a2a',
+    )
+    line(c, [0.6, -6.8, 0.2, -7.6, 1.2, -7.4], 0.5, '#4e8a3a', false)
+    dab(c, 0.4, -5.9, 0.35, 0.2, 'rgba(255,240,230,0.8)')
+    c.restore()
+  },
+  // Sachertorte dilimi: koyu parlak çikolata sır, iki kat çikolatalı kek arasında kayısı reçeli, tepede çikolata mühür;
+  // yanında bir kaşık krem şanti
+  viyana: (c) => {
+    // üst yüz: sırlı üçgen, uç solda
+    poly(c, [-6.6, -0.6, 3.8, -0.8, 5.8, -4], '#3a2018', '#1e0e0a')
+    // sağ yüz: kesilmemiş dış kenar, baştan aşağı sır
+    poly(c, [3.8, -0.8, 5.8, -4, 5.8, 1.4, 3.8, 4.6], '#2e1810', '#160a06')
+    // ön yüz: kesik yüzde katlar
+    poly(c, [-6.6, -0.6, 3.8, -0.8, 3.8, 4.6, -6.6, 4.4], '#6a3a24', '#3a1e12')
+    if (!halo) {
+      line(c, [-6.4, 0.1, 3.6, -0.1], 0.7, '#2e1810', false)
+      line(c, [-6.3, 1.9, 3.6, 1.9], 0.55, '#e88a2a', false)
+      line(c, [-6.3, 2.3, 3.6, 2.3], 0.25, 'rgba(255,200,120,0.6)', false)
+      for (const [x, y] of [[-4, 1], [-1, 3.2], [1.8, 1.2], [-2.6, 3.6], [2.4, 3.6]] as const) dab(c, x, y, 0.3, 0.2, 'rgba(40,20,10,0.5)')
+      dab(c, -1.4, -1.6, 2.6, 0.35, 'rgba(255,236,220,0.45)', -0.18)
+      dab(c, 4.4, -1.6, 0.3, 1.4, 'rgba(255,236,220,0.35)')
+    }
+    // çikolata mühür, altın kenarlı
+    ell(c, 1.6, -2.3, 1.4, 0.6, '#4a2a1e', '#1e0e0a')
+    if (!halo) dab(c, 1.6, -2.4, 0.9, 0.3, 'rgba(232,184,74,0.7)')
+    // krem şanti
+    puff(c, 5.6, 4, 1.8, 1.3, 8, 1, '#fbf6ea', '#d8c8b4')
+    if (!halo) dab(c, 5, 3.4, 0.7, 0.4, 'rgba(255,255,255,0.9)')
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
@@ -4848,6 +5135,152 @@ export function drawBridgeStone(c: CanvasRenderingContext2D, x: number, y: numbe
     line(c, [12, 8.6, 12, 15], 0.45, '#8a6e4a', false)
     dab(c, 3.4, 5.4, 2, 0.8, 'rgba(255,248,220,0.35)')
     c.globalAlpha = 1
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Binilen araç (sim VEHICLE). (x, y): güvertenin sol üst köşesi (ekran pikseli), w: güverte genişliği (dünya pikseli).
+ * Kanal teknesi: alçak lacivert gövde, beyaz şerit, ahşap güverte, gidiş yönünde kalkık baş, kıçta küçük bayrak; su hattının
+ * altı suya gömülü (yarı saydam su bandı). Saatle hafifçe sallanır (yalnız çizim). Tramvay: yazlık açık vagon, kırmızı-krem
+ * gövde, dört ince direk, tente, tenteden havai tele uzanan pantograf, ön direkte pirinç çan; hattın boyunca tel ve ray
+ * (`wire`: hattın iki ucu, güvertenin soluna göre dünya pikseli). ready: binildi, kalkmak üzere (çan/baca kıpırdar).
+ */
+export function drawVehicle(
+  c: CanvasRenderingContext2D,
+  look: 'boat' | 'tram',
+  x: number,
+  y: number,
+  sc: number,
+  t: number,
+  w: number,
+  opt: { wire: [number, number]; moving: boolean; ready: boolean; dir: 1 | -1 },
+): void {
+  begin(c, x, y, sc)
+  try {
+    if (look === 'boat') drawBoat(c, t, w, opt.moving, opt.dir)
+    else drawTram(c, t, w, opt.wire, opt.ready || opt.moving)
+  } finally {
+    end(c)
+  }
+}
+
+function drawBoat(c: Ctx, t: number, w: number, moving: boolean, dir: 1 | -1) {
+  // sallantı: su yüzünde yavaş iniş çıkış ve hafif yatma (fizik sabit; yalnız çizim)
+  const bob = Math.sin(t * 2.1) * 0.7
+  const tilt = Math.sin(t * 1.6 + 0.8) * 0.025
+  c.translate(w / 2, bob)
+  c.rotate(tilt)
+  c.translate(-w / 2, 0)
+  const bow = dir > 0 ? w : 0
+  const stern = dir > 0 ? 0 : w
+  const s = dir
+  // gövde: gidiş yönünde yukarı kıvrılan baş, kıç düz; kendi koyusundan hat, alt yarısı serin gölge
+  poly(c, [stern, 0.6, bow - s * 4, 0.6, bow + s * 1.6, -2.2, bow - s * 1.5, 6.4, stern + s * 2, 7.6, stern, 5.4], '#2f5d7a', '#1f3e56')
+  // beyaz şerit ve lomboz sırası
+  line(c, [stern + s * 1, 3, bow - s * 3, 3], 1.1, '#f2ece0', false)
+  for (let k = 7; k < w - 8; k += 9) dab(c, dir > 0 ? k : w - k, 4.8, 1, 0.8, '#bfe0ea')
+  // ahşap güverte: üstte ılık ışık bandı (sol üstten), uçta korkuluk direkleri (yürüme yolunu kapatmaz)
+  poly(c, [stern, -0.4, bow - s * 4, -0.4, bow - s * 4, 1.2, stern, 1.2], '#c79a62', '#8a5a34')
+  line(c, [stern + s * 0.5, -0.2, bow - s * 5, -0.2], 0.45, '#f0d2a0', false)
+  // can simidi (gövde yanında)
+  ring(c, stern + s * 9, 3.6, 1.5, 0.9, '#e8573e')
+  // kıçta küçük bayrak (Amsterdam'ın kırmızı-siyah-kırmızısı yerine sade kırmızı-beyaz), rüzgârda dalgalanır
+  line(c, [stern + s * 1.2, 0, stern + s * 1.2, -9], 0.5, '#5a4632', false)
+  const fl = Math.sin(t * 6) * 0.6
+  poly(c, [stern + s * 1.2, -9, stern - s * 3.6, -8.4 + fl, stern + s * 1.2, -6.6], '#d6403a')
+  lit(c, w * 0.35, 1.6, w * 0.22, 1.2)
+  // su hattı: gövdenin altı suya gömülü görünür (yarı saydam su bandı), giderken pruvada köpük
+  c.fillStyle = 'rgba(70,160,180,0.5)'
+  c.fillRect(-2, 4.6, w + 4, 3.4)
+  line(c, [-1, 4.6, w + 1, 4.6], 0.5, 'rgba(225,248,250,0.8)', false)
+  if (moving) for (let k = 0; k < 3; k++) dab(c, bow + s * (1 + k * 1.6), 4.4 - (k % 2) * 0.5, 1.2 - k * 0.25, 0.5, 'rgba(255,255,255,0.75)')
+}
+
+function drawTram(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean) {
+  const WIRE = -44
+  // havai tel ve hattın iki ucunda direk (tel boyunca), sokakta ray
+  for (const px of [wire[0] - 1, wire[1] + 1]) line(c, [px, 10, px, WIRE - 2], 0.9, '#4a4f5a', false)
+  line(c, [wire[0] - 1, WIRE, wire[1] + 1, WIRE], 0.4, '#2e323a', false)
+  line(c, [wire[0], 10.2, wire[1], 10.2], 0.7, '#8a929e', false)
+  // tekerlekler ve şasi
+  for (const wx of [7, w - 7]) {
+    ell(c, wx, 8, 2.2, 2.2, '#3a3440', '#24202c')
+    dab(c, wx - 0.6, 7.4, 0.6, 0.6, '#9a96a6')
+  }
+  // gövde: kırmızı alt panel, krem şerit (Prag/Viyana tramvayları); kendi koyusundan hat
+  poly(c, [-1, -0.2, w + 1, -0.2, w + 0.4, 6.8, -0.4, 6.8], '#c8382e', '#8a2420')
+  line(c, [0, 2.2, w, 2.2], 1, '#f0e2c0', false)
+  lit(c, w * 0.3, 1.4, w * 0.2, 1.1)
+  // taban: güverte (yürünen yer), ılık ışık bandı
+  poly(c, [-1.2, -1, w + 1.2, -1, w + 1.2, 0.6, -1.2, 0.6], '#9a6a3e', '#6a4426')
+  // açık vagonun dört ince direği ve tente
+  for (const px of [0.6, w * 0.34, w * 0.66, w - 0.6]) line(c, [px, -1, px, -31], 0.7, '#e6d6b0', false)
+  poly(c, [-2.4, -34, w + 2.4, -34, w + 1.4, -30.6, -1.4, -30.6], '#f0e2c0', '#b8a27a')
+  line(c, [-2, -33.6, w + 2, -33.6], 0.5, '#fff6e0', false)
+  line(c, [-1.4, -30.8, w + 1.4, -30.8], 0.8, '#c8382e', false)
+  // pantograf: tenteden tele elmas kollar; kalkarken hafifçe kıpırdar
+  const mx = w / 2
+  const k = busy ? Math.sin(t * 9) * 0.4 : 0
+  line(c, [mx - 4, -34, mx - 1.5, -39 + k, mx + 3, WIRE + 0.8, mx - 3, WIRE + 0.8], 0.6, '#3a3e48', false)
+  line(c, [mx + 4, -34, mx + 1.5, -39 + k, mx - 3, WIRE + 0.8], 0.6, '#3a3e48', false)
+  // ön direkte pirinç çan (binince sallanır)
+  const swing = busy ? Math.sin(t * 14) * 0.5 : 0
+  c.save()
+  c.translate(w - 0.6, -27)
+  c.rotate(swing)
+  ell(c, 0, 2, 1.6, 1.7, '#e0b04a', '#9a6e24')
+  dab(c, -0.5, 1.4, 0.5, 0.5, '#fff2c0')
+  c.restore()
+}
+
+/**
+ * Açılır köprü (sim DRAWBRIDGE): (x, y) köprünün sol üst köşesi (ekran pikseli), n karo. open (0..1): 0 inik (beyaz boyalı
+ * tahta güverte, ince korkuluk, altta kiriş), 1 kalkık (iki kanat uçlarındaki menteşeden dikilir: Amsterdam'ın Magere Brug'u).
+ * Köprü başlarında sarı uyarı lambası: warn iken yanıp söner (kalkmak üzere ya da üstündekini bekliyor). Tehlike değil
+ * uyarıdır: siyah mürekkep yok.
+ */
+export function drawDrawbridge(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, n: number, open: number, warn: boolean): void {
+  begin(c, x, y, sc)
+  try {
+    const L = n * 16
+    const half = L / 2
+    const a = open * 1.32
+    // menteşe kirişleri (iki uçta, taşın üstünde)
+    for (const hx of [0, L]) ell(c, hx, 2, 2, 2, '#6a5a44', '#3e3428')
+    // kanatlar: her biri kendi ucundaki menteşe çevresinde döner
+    for (const side of [-1, 1] as const) {
+      c.save()
+      c.translate(side < 0 ? 0 : L, 0)
+      c.rotate(side < 0 ? -a : a)
+      const x0 = side < 0 ? 0 : -half
+      const x1 = side < 0 ? half : 0
+      poly(c, [x0, 0, x1, 0, x1, 4.2, x0, 4.2], '#e2d6bc', '#9a8a6a')
+      line(c, [x0 + 0.4, 0.5, x1 - 0.4, 0.5], 0.5, '#fff8e6', false)
+      for (let k = x0 + 4; k < x1 - 1; k += 4) line(c, [k, 1.2, k, 4], 0.35, '#a89a7a', false)
+      // ince korkuluk: kanat kalkarken solar (dik kanatta merdiven gibi okunmasın)
+      const rail = Math.max(0, 1 - open * 1.8)
+      if (rail > 0) {
+        c.globalAlpha = rail
+        line(c, [x0 + 1, -6.5, x1 - 1, -6.5], 0.55, '#f4ecdc', false)
+        for (let k = x0 + 2; k < x1; k += 6) line(c, [k, 0, k, -6.5], 0.4, '#d8ccb0', false)
+        c.globalAlpha = 1
+      }
+      c.restore()
+    }
+    // köprü başı lambaları: iki uçta direk, sarı ışık (uyarıda yanıp söner)
+    const on = warn && Math.sin(t * 11) > -0.2
+    for (const px of [-2.5, L + 2.5]) {
+      line(c, [px, 0, px, -13], 0.8, '#5a4e3e', false)
+      if (on) {
+        c.save()
+        c.translate(px, -14.5)
+        glow(c, 4.2, 'rgba(255,214,80,0.55)')
+        c.restore()
+      }
+      ell(c, px, -14.5, 1.6, 1.6, on ? '#ffd23a' : '#8a7a4a', on ? '#b8901c' : '#5a4e30')
+    }
   } finally {
     end(c)
   }

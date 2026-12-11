@@ -361,7 +361,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   if (view === 'front') {
     // gövdenin ardında: pelerin, sırt eşyasının taşan kısmı, uzun saç
     if (back === 'pelerin') cape(c, 'front', hipX, ty + breath, t, flow)
-    else if (back !== 'yok' || s.role === 'tube') {
+    else if (back !== 'yok' || s.role === 'tube' || s.role === 'violin') {
       gear('back', false, 1)
       if (PAIRED.has(back)) gear('back', true, 1)
     }
@@ -396,7 +396,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
     else if (back !== 'yok' || s.role) {
       gear('back', false, WIDE_BACK.has(back) ? 1.6 : 1)
       if (PAIRED.has(back)) gear('back', true, 1)
-      if (back === 'yok' && s.role === 'satchel') gear('front', true, 1)
+      if (back === 'yok' && (s.role === 'satchel' || s.role === 'courier')) gear('front', true, 1)
     }
     head('back')
   }

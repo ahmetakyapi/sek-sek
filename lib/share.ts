@@ -1,5 +1,5 @@
 import { LEVELS } from '@/game/levels'
-import type { CharacterId } from '@/game/characters'
+import { isCharacterId, type CharacterId } from '@/game/characters'
 import { isRude } from '@/lib/communityMaps'
 import { SCARVES } from '@/lib/extras'
 
@@ -35,7 +35,7 @@ export function parseShare(p: Record<string, string | string[] | undefined>): Sh
   if (!Number.isInteger(timeMs) || timeMs < 1000 || timeMs > 3_600_000) return null
   if (!Number.isInteger(deaths) || deaths < 0 || deaths > 9999) return null
   if (!Number.isInteger(items) || items < 0 || items > 3) return null
-  const character: CharacterId = g('c') === 'memo' ? 'memo' : 'uktun'
+  const character: CharacterId = isCharacterId(g('c')) ? (g('c') as CharacterId) : 'uktun'
   // bağlantıdaki ad doğrulanmaz (kart herkesin kurabileceği bir davettir): kaba söz kartın başlığına ve görseline çıkmasın
   const raw = g('n').replace(/[^\p{L}\p{N} _.-]/gu, '').slice(0, 16)
   const name = isRude(raw) ? '' : raw

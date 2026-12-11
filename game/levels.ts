@@ -67,6 +67,10 @@ import { road as kirikkaleRoad } from './cities/kirikkale'
 import { road as sirnakRoad } from './cities/sirnak'
 import { road as atinaRoad } from './cities/atina'
 import { road as romaRoad } from './cities/roma'
+import { road as parisRoad } from './cities/paris'
+import { road as amsterdamRoad } from './cities/amsterdam'
+import { road as pragRoad } from './cities/prag'
+import { road as viyanaRoad } from './cities/viyana'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -85,6 +89,7 @@ import type { LevelDef } from './types'
  *  A  gelgit suyu: saatle dolar (yüzülür) ve çekilir (yürünür); sim.ts TIDE_CYCLE
  *  1 2 3  ışınlanma kapısı (aynı rakamdan tam iki: eşine çıkar; PORTAL_PAIRS)   4  uçuş tüyü (FLIGHT)
  *  5  hazine sandığı (anahtarla açılır)   6  gizli köprü taşı (sandık açılınca katılaşır; BRIDGE)
+ *  -  kanal teknesi   /  tramvay (binilen araç, 3 karo; hattın sonu | ya da duvar; VEHICLE)   ,  açılır köprü (DRAW_CYCLE)
  *  tamamı ve öbür karolar: .claude/rules/bolumler.md lejantı
  *  süs: l fener · t ağaç · k şehrin hayvanı · w pencere · a kemer · o kasa/küp · b bayrak süsü
  */
@@ -1233,6 +1238,10 @@ const DECOR_CYCLE: Record<string, string> = {
   sirnak: 'tzl',
   atina: 'lzt',
   roma: 'tzl',
+  paris: 'lzt',
+  amsterdam: 'tzl',
+  prag: 'lzt',
+  viyana: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4030,6 +4039,150 @@ export const EUROPE: LevelDef[] = [
     ],
     map: roadMap(romaRoad),
   },
+  {
+    id: 'paris',
+    city: 'paris',
+    book: 'avrupa',
+    country: 'Fransa',
+    name: 'Paris',
+    nickname: 'Işık Şehri',
+    plate: 33,
+    subtitle: 'Seine’in İki Yakası',
+    difficulty: 'Orta',
+    note: 'Bu sayfaya bir metro bileti iliştirilmiş, arkasına kurşun kalemle yazılmış: ‘Montmartre’ın merdivenleri yorar, Seine dinlendirir. Notre-Dame’ın çatısında çan çalarken adımını say.’',
+    npcs: [
+      { name: 'Fırıncı Lucien Usta', look: 'usta', text: 'Bonjour! Kruvasanım üç yerde seni bekliyor: Sacré-Cœur’ün kubbesinde, cam piramidin tepesinde, Eyfel’in ikinci katında. Hamuru kat kat açarım; aceleyle olmaz.' },
+      { name: 'Sahaf Odette', look: 'teyze', text: 'Yeşil kutularımız yüzyıllardır Seine’e bakar. Köprünün altındaki karanlık tünelde ortadaki taşa çık ve başını kaldır: eski bir mektup pulu orada unutulmuş.' },
+      { name: 'Ressam Bastien', look: 'genc', text: 'Louvre’da tablo kopyalıyorum ama asıl sanat bu dash! Kuru havuzda dene; dikenlisinde yapacaksın.' },
+      { name: 'Kayıkçı Gaston', look: 'amca', text: 'Kayığım kemerin altından süzülür, asansör köprüye çıkarır. Notre-Dame’ın kapısı köprünün ucunda; çatıdaki taş canavara dikkat et.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Kruvasan gibi katlandın, kalk!', 'Seine seni bekler, acele etme.', 'Montmartre’da herkes bir kez tökezler.', 'Bonjour yeniden!'],
+    item: 'Kruvasan',
+    intro: 'Montmartre’ın füniküleriyle tepeye çık, Seine’de bateau-mouche’ya atla, Louvre’un kuru havuzunda dash’i öğren, Eyfel’in demir bacalarında duvardan duvara sek. Notre-Dame’ın çatısında kalaslar çan vuruşuyla yer değiştirir.',
+    facts: [
+      { title: 'Eyfel Kulesi', text: '1889 Dünya Fuarı için demirden kuruldu; geçici olması düşünülmüştü ama Paris’in simgesi oldu.' },
+      { title: 'Cam Piramit', text: 'Louvre’un avlusundaki cam piramit 1989’da açıldı; müzenin ana girişidir.' },
+      { title: 'Bukinistler', text: 'Seine kıyısındaki yeşil sahaf kutuları yüzyıllardır aynı yerde durur; nehir boyunca kilometrelerce uzanır.' },
+    ],
+    secret: { title: 'Pont Neuf', text: 'Adı “yeni köprü” demektir ama bugün ayakta duran Paris köprülerinin en eskisidir.' },
+    hints: [
+      'Montmartre: füniküler yokuşu senin yerine tırmanır; tahtaya bin, tepede sağa in. İkincisi dikenli yarığın üstünden yüksek kayaya çıkar.',
+      'Seine kıyısı: bateau-mouche gidip gelir, üstüne atla ve karşıya geç. Suya düşersen yüzerek kıyıya çık.',
+      'Louvre: kuru havuzun üstünden zıpla ve havada dash’e bas. Önce burada dene; ilerideki havuzun dibi dikenli.',
+      'Eyfel Kulesi: demir ayağın altından gir, iki duvar arasında sekerek tırman. Birinci kattaki baca ikinci kata çıkar.',
+      'Île de la Cité: bateau-mouche dikenli kemerin altından geçer, asansör köprüye çıkarır. Köprüdeki yarığı zıpla + dash ile geç.',
+    ],
+    map: roadMap(parisRoad),
+  },
+  {
+    id: 'amsterdam',
+    city: 'amsterdam',
+    book: 'avrupa',
+    country: 'Hollanda',
+    name: 'Amsterdam',
+    nickname: 'Kuzeyin Venediği',
+    plate: 31,
+    subtitle: 'Kanallar ve Köprüler',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın arasına kurutulmuş bir lale yaprağı sıkışmış. Altında: ‘Burada köprüler bile bekler; zil çalınca sen de bekle. Kanal kaçmaz.’',
+    npcs: [
+      { name: 'Stroopwafelci Henk Usta', look: 'usta', text: 'Hoş geldin! Stroopwafel’i sıcak demirde ben basarım. Üçünü yola bıraktım: biri çiçek mavnasının damında, biri kanal evlerinin arasındaki sokağın üstünde, sonuncusu müzenin bahçesindeki yüksek kaidede.' },
+      { name: 'Griet Teyze', look: 'teyze', text: 'Bu evler dar ama derindir; eskiden vergi cephenin genişliğine göre alınırmış, derler. Köprünün zili çalınca acele etme: köprü iner, kanal bir yere kaçmaz.' },
+      { name: 'Bisikletli Sem', look: 'genc', text: 'Vondelpark’ta herkes bisikletle gezer, ördekler bile yol vermez. Gölün ilerisindeki çimenli tepeciği geçince dönüp arkasına bak: karanlık bir ağız var, biri içinde bir şey unutmuş.' },
+      { name: 'Kayıkçı Kees Amca', look: 'amca', text: 'Magere Brug “cılız köprü” demek; geceleri ışıl ışıl yanar. Teknem seni Amstel boyunca götürür ama iskeleye yanaşamaz: atla, meydan kapısı hemen ileride.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Kanala düşen ıslanır, sonra kurur!', 'Bisikletli geçiyor, kenara çekil.', 'Köprü bekler, sen de bekle.', 'Bir stroopwafel ye, yeniden dene.'],
+    item: 'Stroopwafel',
+    intro: 'Singel’de kanal teknesine bin, Bloemenmarkt’ın çiçek mavnalarının üstünden geç, kanal kuşağında açılır köprülerin zilini dinle. Vondelpark’ın göletini dash’le aş, Rijksmuseum’un altındaki bisiklet geçidinden geç, Magere Brug’dan meydana var.',
+    facts: [
+      { title: 'Kanal Kuşağı', text: 'Şehrin yarım halka kanalları 17. yüzyılda kazıldı; kanal kuşağı UNESCO Dünya Mirası listesindedir.' },
+      { title: 'Bisiklet Şehri', text: 'Amsterdam’da bisiklet en yaygın ulaşım aracıdır; şehirde insan sayısına yakın bisiklet olduğu söylenir.' },
+      { title: 'Stroopwafel', text: 'İki ince gofretin arasına karamel şurubu sürülür; Hollanda’nın Gouda kentinden yayıldı.' },
+    ],
+    secret: { title: 'Magere Brug', text: 'Adı “cılız köprü” demektir; Amstel’in üstündeki bu açılır köprü geceleri yüzlerce lambayla yanar.' },
+    hints: [
+      'Singel ve Bloemenmarkt: kanal teknesi durakta bekler; üstüne in, seni karşı kıyıya taşır. İkinci tekne iskeleye varmadan durur: oradan karşıya atla.',
+      'Kanal kuşağı: açılır köprü zil çalınca kalkar. Kıyıda bekle, inince geç; üstündeyken kalkmaz.',
+      'Vondelpark: ördek göletini zıpla ve havada dash’le geç; düşersen yüzüp çıkarsın. Sonraki yarıkta diken var: aynı hamle.',
+      'Rijksmuseum: bisiklet geçidi müzenin tam altından geçer. Yengecin üstüne bas, bahçede dikenli havuzun üstünden atla.',
+      'Amstel ve Magere Brug: köprü kalkınca bekle. Kanal teknesi iskeleye dört karo kala durur: zıpla ve havada dash’le.',
+    ],
+    map: roadMap(amsterdamRoad),
+  },
+  {
+    id: 'prag',
+    city: 'prag',
+    book: 'avrupa',
+    country: 'Çekya',
+    name: 'Prag',
+    nickname: 'Yüz Kuleli Şehir',
+    plate: 420,
+    subtitle: 'Saat Kulesinin Gölgesinde',
+    difficulty: 'Zor',
+    note: 'Bu sayfada bir tramvay biletinin yarısı duruyor. Kenarına yazılmış: ‘Orloj’un kuklaları saat başı çıkar, tramvay durakta bekler. Prag’da sabırlı olan kaleye varır.’',
+    npcs: [
+      { name: 'Trdelníkçi Vojtěch Usta', look: 'usta', text: 'Trdelník sıcakken yenir! Bugün üç tanesini kaybettim: biri Belediye kulesinin tepesinde, biri Nerudova’nın basamaklarında, biri Aziz Vitus’un kulesinde. Kuleden inince dönüp arkana bak: o eski binanın karanlık bir kapısı daha var.' },
+      { name: 'Vatman Jarmila', look: 'teyze', text: 'Otuz yıldır Prag’ın kırmızı tramvaylarını sürerim. Durakta bekleriz: zıplayıp bin, çanı ben çalarım. Aşağıya bak: Karlov Köprüsü’nün heykelleri sıra sıra durur.' },
+      { name: 'Kuklacı Kryštof', look: 'genc', text: 'Nerudova’da kukla atölyem var, her ipi ben bağlarım. Újezd’deki kazı yüzünden tramvay hendeğin üstünden geçer; ray bitene dek inme. Sonra basamakları tırman: en üst basamakta tatlı bir koku var.' },
+      { name: 'Kale Muhafızı Zdeněk', look: 'amca', text: 'Kalede nöbet her saat başı değişir. 22’liye bin; ray bitince tramvay durur ve sen inene dek bekler. Koşup dash’le karşıya atla, Loreta’nın duvarını aş: meydan kapısı karşında.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Orloj bile bazen durur, kalk!', 'Tramvay seni bekler, acele etme.', 'Kaldırım taşı kaygandır.', 'Bir trdelník ye, yeniden dene.'],
+    item: 'Trdelník',
+    intro: 'Eski Şehir Meydanı’nda hendekleri dash’le aş, Belediye kulesine duvardan duvara sekerek tırman. Most Legií’de ve Malá Strana’da tramvaya bin, Prag Kalesi’nin surlarına ve Aziz Vitus’un kulesine çık. Meydan yolunda Orloj’un çark dişleri tik-tak yer değiştirir.',
+    facts: [
+      { title: 'Orloj', text: 'Eski Belediye binasının astronomik saati 1410’dan beri çalışır; saat başı havari kuklaları pencerelerden geçer.' },
+      { title: 'Karlov Köprüsü', text: 'Vltava’nın üstündeki bu taş köprünün yapımı 14. yüzyılda başladı; korkuluklarında otuz heykel durur.' },
+      { title: 'Trdelník', text: 'Hamur bir şişe sarılıp ateşte çevrilir, sonra şekere ve cevize bulanır; Prag sokaklarının sıcak tatlısıdır.' },
+    ],
+    secret: { title: 'Golem', text: 'Efsaneye göre 16. yüzyılda bir bilge, Eski Şehir’i korumak için kilden bir dev yaptı ve alnına yazdığı harfle canlandırdı.' },
+    hints: [
+      'Eski Şehir Meydanı: hendeğin üstünden koşup zıpla, havadayken dash’e bas. Belediye kulesine payandanın altından gir; iki duvarın arasında seke seke tırman.',
+      'Most Legií: tramvaya zıplayarak bin, seni Vltava’nın üstünden taşısın. Düşersen korkma: yüzüp kıyıya çık.',
+      'Újezd’de yol kazısı var: dikenli hendek yürüyerek geçilmez. Tramvay durakta bekler; bin, ray bitince in.',
+      'Kale Merdivenleri: surun dibindeki bacada sekerek tırman. Surun üstündeki yarığı dash’li zıplayışla aş, Aziz Vitus’un kulesine yine sekerek çık.',
+      'Hradçany: 22’lik tramvay seni hendeğin ucuna götürür, sen inene dek bekler. Oradan koş, zıpla, dash’e bas; yaban domuzunun üstünden atla, Loreta’nın duvarında sek.',
+    ],
+    map: roadMap(pragRoad),
+  },
+  {
+    id: 'viyana',
+    city: 'viyana',
+    book: 'avrupa',
+    country: 'Avusturya',
+    name: 'Viyana',
+    nickname: 'Valsin Başkenti',
+    plate: 43,
+    subtitle: 'Saraylar ve Valsler',
+    difficulty: 'Zor',
+    note: 'Bu sayfaya bir opera biletinin koçanı yapıştırılmış. Altında: ‘Viyana’da her şey üç vuruşla döner: dönme dolap, vals, bir de yolcunun başı. Bir, iki, üç; sonra zıpla.’',
+    npcs: [
+      { name: 'Pastacı Leopold Usta', look: 'usta', text: 'Sachertorte’yi kayısı reçeli ve bitter çikolatayla yaparım; Viyana’da tartışılmaz! Üç dilim yola çıkmış: biri ilk oluğun üstünde, biri Stephansdom’un kulesinin tepesinde, biri de Schönbrunn’da Gloriette’nin çatısında.' },
+      { name: 'Kathi Teyze', look: 'teyze', text: 'Stephansdom’un çatısı yüz binlerce renkli çiniyle kaplıdır, güneşte desen desen parlar. Kuleye çıkmak isteyen iki duvar arasında sekmeyi bilmeli; acele etme, duvara dön, yeniden zıpla.' },
+      { name: 'Rehber Lukas', look: 'genc', text: 'Riesenrad 1897’den beri dönüyor, kabinleri hâlâ aynı sabırla iner, kalkar. Hayalet treninin binasından inince arkana bak; karanlık ağızda biri bir pul düşürmüş.' },
+      { name: 'Faytoncu Ferdl Amca', look: 'amca', text: 'Atlarım Ring’i ezbere bilir. Kabini bekle, avlunun duvarlarında sek, çatlak köprüde durma. Yolun sonunda Opera’nın kapısı açık; 1869’dan beri sahnesinde müzik susmaz.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Bir, iki, üç… bir daha!', 'Vals bile ilk adımda tökezler.', 'Bir dilim Sachertorte ye, kalk.', 'Dönme dolap bekler, acele etme.'],
+    item: 'Sachertorte',
+    intro: 'Naschmarkt’ta dash’i öğren, Stephansdom’un çinili çatısına ve Steffl’in kulesine duvardan duvara sekerek çık. Prater’in dönme dolap kabinlerine bin, Schönbrunn labirentinin içinden geç, Ring’de hepsini bir arada dene. Meydan yolunda Opera’nın perdeleri düğmeyle kalkar, sahne taşları valsle yer değiştirir.',
+    facts: [
+      { title: 'Riesenrad', text: 'Prater’deki dev dönme dolap 1897’den beri döner; şehrin en tanınmış simgelerindendir.' },
+      { title: 'Stephansdom', text: 'Katedralin çatısı yüz binlerce renkli sırlı kiremitle kaplıdır; zikzak deseni uzaktan seçilir.' },
+      { title: 'Sachertorte', text: 'Kayısı reçelli, bitter çikolata kaplı bu pasta 19. yüzyılda Viyana’da doğdu; krem şantiyle yenir.' },
+    ],
+    secret: { title: 'Schönbrunn Hayvanat Bahçesi', text: 'Sarayın bahçesindeki hayvanat bahçesi 18. yüzyılda kuruldu; bugün hâlâ açık olan en eski hayvanat bahçesi sayılır.' },
+    hints: [
+      'Naschmarkt: koşup zıpla, havadayken dash at. Bu oluğa düşersen yürüyüp çıkarsın; ilerideki oluğun dibi dikenli.',
+      'Stephansdom: duvarın altından gir, iki duvar arasında sekerek çatıya çık. Çatıların arasındaki yarığı dash’le aş, sonra Steffl’in bacasından tırman.',
+      'Prater: dönme dolabın kabinleri döner. Kabin sana yaklaşırken bin, öbür kabin yanına gelince geç.',
+      'Schönbrunn labirenti: çitlerin tepesi gül dikenli, içinden geç. Bacada sek, koridordaki dikeni dash’le aş, çatlak taşa basıp aşağı in.',
+      'Ring: hepsi bir arada. Kabini bekle, avlunun bacasında sek, dikenin üstündeki çatlak köprüde durmadan koş. Opera ileride.',
+    ],
+    map: roadMap(viyanaRoad),
+  },
 ]
 
 for (const l of EUROPE) {
@@ -4046,6 +4199,12 @@ export const EUROPE_PLAN: { id: string; name: string; nameEn: string; country: s
   { id: 'amsterdam', name: 'Amsterdam', nameEn: 'Amsterdam', country: 'Hollanda', countryEn: 'Netherlands', code: 'NL' },
   { id: 'prag', name: 'Prag', nameEn: 'Prague', country: 'Çekya', countryEn: 'Czechia', code: 'CZ' },
   { id: 'viyana', name: 'Viyana', nameEn: 'Vienna', country: 'Avusturya', countryEn: 'Austria', code: 'AT' },
+  { id: 'barselona', name: 'Barselona', nameEn: 'Barcelona', country: 'İspanya', countryEn: 'Spain', code: 'ES' },
+  { id: 'lizbon', name: 'Lizbon', nameEn: 'Lisbon', country: 'Portekiz', countryEn: 'Portugal', code: 'PT' },
+  { id: 'londra', name: 'Londra', nameEn: 'London', country: 'Birleşik Krallık', countryEn: 'United Kingdom', code: 'UK' },
+  { id: 'berlin', name: 'Berlin', nameEn: 'Berlin', country: 'Almanya', countryEn: 'Germany', code: 'DE' },
+  { id: 'venedik', name: 'Venedik', nameEn: 'Venice', country: 'İtalya', countryEn: 'Italy', code: 'IT' },
+  { id: 'budapeste', name: 'Budapeşte', nameEn: 'Budapest', country: 'Macaristan', countryEn: 'Hungary', code: 'HU' },
 ]
 
 /** plakada yazacak: Türkiye'de il kodu, Avrupa Defteri'nde ülke kısaltması (şeritte "EU") */

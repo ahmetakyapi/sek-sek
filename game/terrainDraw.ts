@@ -11,7 +11,7 @@
  */
 import { CITY } from './art'
 import { cb, cbSpike } from './colorBlind'
-import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
+import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, DRAWBRIDGE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
 import { T, type CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
@@ -169,6 +169,14 @@ const LOOK: Record<CityKey, Look> = {
   atina: { mat: 'marble', cap: 'stone' },
   // Roma: Forum ve Kolezyum duvarlarının ılık kiremit-okra Roma tuğlası; üstü Palatin yamacının çimeni
   roma: { mat: 'brick', cap: 'grass' },
+  // Paris: Haussmann cephelerinin ve Seine rıhtımının krem kesme taşı (Lutetia kireçtaşı); üstü parke taşı silme
+  paris: { mat: 'ashlar', cap: 'stone' },
+  // Amsterdam: kanal evlerinin ve rıhtımın koyu kırmızı tuğlası; üstü gri kenar taşı silme
+  amsterdam: { mat: 'brick', cap: 'stone' },
+  // Prag: eski şehrin gri bazalt kaldırımı, iri yuvarlanmış benekli bloklar; üstü kumtaşı silme
+  prag: { mat: 'granite', cap: 'stone' },
+  // Viyana: Ring'in açık granit kesme taşı, sıra sıra; üstü saray bahçesinin budanmış çimeni
+  viyana: { mat: 'quadratum', cap: 'grass' },
 }
 
 /**
@@ -202,6 +210,10 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   kirikkale: { mat: 'brick', cap: 'stone', pal: { tile: '#8e4c3c', tileLight: '#ba6e56', tileDark: '#2e2224', tileTop: '#a49a92' } },
   // Cudi'nin doruğu (Şırnak): serin mor-gri dağ kayası; üstü dağın karı
   sirnak: { mat: 'rock', cap: 'snow', pal: { tile: '#86808e', tileLight: '#b0a8b6', tileDark: '#36303e', tileTop: '#f4f4f8' } },
+  // Karlov Köprüsü (Prag): köprü ayaklarının ve korkuluğun bal rengi Bohemya kumtaşı, petek oyuklu; üstü bazalt silme
+  prag: { mat: 'sand', cap: 'stone', pal: { tile: '#c4a476', tileLight: '#e8cc9a', tileDark: '#4e3e2e', tileTop: '#9a928a' } },
+  // Hofburg avlusu (Viyana): sarayın krem-ak mermeri, damarlı iri bloklar; üstü taş silme
+  viyana: { mat: 'marble', cap: 'stone', pal: { tile: '#dccfb8', tileLight: '#f6ead4', tileDark: '#5e5246', tileTop: '#ece0c8' } },
 }
 
 /** konumdan türeyen 0..1 sayı: aynı yer hep aynı değeri verir */
@@ -432,7 +444,8 @@ function seedOf(key: string, k: number): [number, number] {
  */
 const tileOf = (w: World, tx: number, ty: number) => {
   const r = w.raw(tx, ty)
-  return r === FROST || r === BRIDGE || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
+  // açılır köprü (DRAWBRIDGE) saate bağlı kalkar: render.ts drawDrawbridgesHD çizer
+  return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 
 export class TerrainHD {

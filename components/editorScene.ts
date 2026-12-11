@@ -960,6 +960,41 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.fillRect(x + 2 * u, y + 4 * u, 4 * u, u)
       c.fillRect(x + 10 * u, y + 4 * u, 4 * u, u)
       break
+    case '-':
+      // kanal teknesi: su üstünde lacivert gövde, beyaz şerit, ahşap güverte
+      c.fillStyle = '#3fa9b8'
+      c.fillRect(x, y + 10 * u, s, s - 10 * u)
+      c.fillStyle = '#2f5d7a'
+      c.fillRect(x, y + 3 * u, s, 8 * u)
+      c.fillStyle = '#f2ece0'
+      c.fillRect(x, y + 6 * u, s, u)
+      c.fillStyle = '#c79a62'
+      c.fillRect(x, y + u, s, 2 * u)
+      break
+    case '/':
+      // tramvay: kırmızı gövde, krem şerit, tente ve pantograf
+      c.fillStyle = '#c8382e'
+      c.fillRect(x, y + 8 * u, s, 6 * u)
+      c.fillStyle = '#f0e2c0'
+      c.fillRect(x, y + 10 * u, s, u)
+      c.fillRect(x, y + u, s, 2 * u)
+      c.fillStyle = '#e6d6b0'
+      c.fillRect(x + u, y + 3 * u, u, 5 * u)
+      c.fillRect(x + 14 * u, y + 3 * u, u, 5 * u)
+      c.fillStyle = '#2a2632'
+      c.fillRect(x + 4 * u, y + 14 * u, 2 * u, 2 * u)
+      c.fillRect(x + 10 * u, y + 14 * u, 2 * u, 2 * u)
+      break
+    case ',':
+      // açılır köprü: beyaz boyalı tahta, ortasında ayrılan iki kanadın çizgisi, sarı lamba
+      c.fillStyle = '#e2d6bc'
+      c.fillRect(x, y, s, 5 * u)
+      c.fillStyle = '#9a8a6a'
+      c.fillRect(x, y + 5 * u, s, u)
+      c.fillRect(x + 7.5 * u, y, u, 5 * u)
+      c.fillStyle = '#ffd23a'
+      c.fillRect(x + 7 * u, y + 8 * u, 2 * u, 2 * u)
+      break
     case '+':
       // yüzen ada: su üstünde çimenli turba, üstünde kamış
       c.fillStyle = '#3fa9b8'

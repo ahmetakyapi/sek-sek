@@ -9,7 +9,10 @@ import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead }
 import { drawHairBack, drawHairTop } from './hairDraw'
 import { EYE_COLORS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OWN_HAIR, SKIN_TONES, light, lum, shade, type Back, type Expr, type Front, type LookPrefs, type Pattern } from './looks'
 
-export type Look = 'uktun' | 'memo' | 'amca' | 'teyze' | 'usta' | 'genc' | 'coban' | 'ozan'
+export type Look = 'uktun' | 'memo' | 'lina' | 'teo' | 'amca' | 'teyze' | 'usta' | 'genc' | 'coban' | 'ozan'
+
+/** oynanabilir yolcu kılıkları (Mağaza görünümü yalnız bunlara işlenir) */
+export const isHeroLook = (look: Look) => look === 'uktun' || look === 'memo' || look === 'lina' || look === 'teo'
 
 export interface Pose {
   /** [uyluk açısı, diz bükümü] uzak ve yakın bacak */
@@ -43,6 +46,13 @@ export interface Pose {
   feet?: [number, number]
   /** sırt eşyasının (çanta, saz, kanat, jet) ikincil salınımı: yürürken gövdeyi geriden izler; yoksa yakın uyluktan türer */
   sway?: number
+  /**
+   * Yolcunun imza bekleme hareketi (stance.ts `SIGNATURE`): 0..1 zarf. Kılığın rol eşyası elde çizilir: kemancıda keman ve yay
+   * (notalar süzülür), kuryede fotoğraf makinesi (deklanşörde kısa flaş). 0 ya da yoksa yok
+   */
+  play?: number
+  /** imza hareketinin başından geçen süre (sn): yayın gidip gelişi, notaların ve flaşın saati */
+  playT?: number
 }
 
 export const INK = '#22161f'
@@ -90,7 +100,7 @@ interface Skin {
   pat?: Pattern
   patC?: string
   mustache?: string
-  hat?: 'kasket' | 'yazma' | 'toque' | 'kalpak'
+  hat?: 'kasket' | 'yazma' | 'toque' | 'kalpak' | 'beret'
   hatC?: string
   hatS?: string
   /** atkısız */
@@ -100,8 +110,13 @@ interface Skin {
   /** dize kadar inen giysi (etek, cübbe, kepenek) */
   robe?: boolean
   prop?: 'apron' | 'staff' | 'saz'
-  /** rolünü anlatan eşya (sırt yuvası boşken): haritacıda harita tüpü, telefoncuda omuz çantası */
-  role?: 'tube' | 'satchel'
+  /**
+   * rolünü anlatan eşya (sırt yuvası boşken): haritacıda harita tüpü, telefoncuda omuz çantası, kemancıda keman kutusu,
+   * kuryede kurye çantası ve boynunda fotoğraf makinesi (makine sırt yuvasından bağımsız hep boyunda)
+   */
+  role?: 'tube' | 'satchel' | 'violin' | 'courier'
+  /** palto eteği: belden uyluğun ortasına iner, önde kruvaze düğmeler (Lina) */
+  coatTail?: boolean
 }
 
 export const LOOKS: Record<Look, Skin> = {
@@ -120,6 +135,23 @@ export const LOOKS: Record<Look, Skin> = {
     scarf: '#d83c36', scarfS: '#9e2430', pants: '#3e3e4e', pantsS: '#2a2a36',
     boot: '#6a3e2a', bootS: '#3e2418', brow: '#241612',
     trim: '#5c4234', trimS: '#412c22', role: 'satchel',
+  },
+  // Avrupa Defteri yolcuları (11 Aralık 2026): Viyanalı kemancı (bordo palto, krem atkı, kestane topuz), Lizbonlu kurye
+  // (hardal yağmurluk, deniz mavisi bere, kıvırcık siyah saç)
+  lina: {
+    skin: '#f9d9c0', skinS: '#e2ad92', blush: 'rgba(238,118,112,0.42)',
+    hair: '#7a4128', hairS: '#4e2618', hairL: '#a8643e', iris: '#4f6e8e',
+    coat: '#8e2c3e', coatS: '#64202e', coatL: '#b84e5e', shirt: '#f4ead8',
+    scarf: '#efe2c2', scarfS: '#c4ad84', pants: '#3c3448', pantsS: '#28222f',
+    boot: '#4a2c22', bootS: '#2c1a14', brow: '#5a2e1e', fem: true, front: 'side', back: 'bun', coatTail: true, role: 'violin',
+  },
+  teo: {
+    skin: '#d8a07a', skinS: '#b47a56', blush: 'rgba(196,104,86,0.3)',
+    hair: '#231d20', hairS: '#120e10', hairL: '#4c424a', iris: '#4a2e1c',
+    coat: '#e0a62a', coatS: '#b07818', coatL: '#f6cc5e', shirt: '#f2eee6',
+    scarf: '#3b62b4', scarfS: '#26407e', pants: '#44495a', pantsS: '#2e3240',
+    boot: '#5e3a24', bootS: '#3a2216', brow: '#1a1416',
+    curly: true, front: 'curly', hat: 'beret', hatC: '#1f7894', hatS: '#145468', role: 'courier',
   },
   // ── şehir insanları: aynı çizgi, başka kılık
   amca: {
@@ -187,9 +219,9 @@ const skinSlots: SkinSlot[] = []
 function buildSkin(look: Look, prefs: LookPrefs | undefined, scarf?: string, scarfS?: string): Skin {
   const b = LOOKS[look]
   const s: Skin = scarf ? { ...b, scarf, scarfS: scarfS ?? b.scarfS } : { ...b }
-  if (!prefs || (look !== 'uktun' && look !== 'memo')) return s
+  if (!prefs || !isHeroLook(look)) return s
   // saç stili: ön saç ve arka saç; 'ozgun' kılığın kendi saçıdır
-  const own = OWN_HAIR[look]
+  const own = OWN_HAIR[look as keyof typeof OWN_HAIR]
   const hs = prefs.hs && prefs.hs !== 'ozgun' ? HAIR_STYLES[prefs.hs] : undefined
   const front = hs?.front ?? own.front
   s.front = front
@@ -1933,6 +1965,26 @@ function drawHat(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number) {
       c.stroke()
       fine(c, hx - 12.4, hy - 13, hx - 12.6, hy - 19, hx - 11.8, hy - 24.4, 1.5, GLINT)
       break
+    case 'beret':
+      // bere (Lizbonlu kurye): tepeye yayvan oturan yumuşak keçe, ensede taşar, öne hafif eğik; tepede küçük sap
+      blob(
+        c,
+        () => {
+          c.moveTo(hx - 16.4, hy - 15.4)
+          c.quadraticCurveTo(hx, hy - 19.6, hx + 16.4, hy - 15)
+          c.bezierCurveTo(hx + 24, hy - 20, hx + 15, hy - 34.4, hx - 1, hy - 33.6)
+          c.bezierCurveTo(hx - 17, hy - 33, hx - 28, hy - 25, hx - 21.4, hy - 18)
+          c.quadraticCurveTo(hx - 18.6, hy - 16, hx - 16.4, hy - 15.4)
+        },
+        col,
+        sh,
+      )
+      // bant (alt kenarda koyu şerit), keçe kıvrımı ve tepede ışık
+      fine(c, hx - 16, hy - 16.8, hx, hy - 20.6, hx + 16, hy - 16.6, 1.4, dark)
+      fine(c, hx - 18, hy - 21, hx - 6, hy - 23.6, hx + 8, hy - 22.8, 0.8, dark)
+      fine(c, hx - 15, hy - 26, hx - 9, hy - 31.4, hx + 1, hy - 32, 1.8, 'rgba(255,240,214,0.42)')
+      stroke(c, [hx - 0.6, hy - 33.4, hx + 0.6, hy - 36], 1.4, dark)
+      break
     case 'yazma':
       // yazma: başı sarar, enseden omuza düşer, çenenin altında düğümlenir
       blob(
@@ -2506,6 +2558,138 @@ function drawSatchel(c: CanvasRenderingContext2D, tx: number, ty: number, sw: nu
   c.restore()
 }
 
+/** Kemancının keman kutusu: sırtta çapraz, alt ucu geniş, boynu dar; pirinç kilitler, kenarda ince ışık */
+const CASE = '#4a3026'
+const CASE_S = '#2e1c16'
+const BRASS = '#d8aa52'
+function drawViolinCase(c: CanvasRenderingContext2D, tx: number, ty: number, sw: number) {
+  c.save()
+  c.translate(tx - 8.6, ty - 12)
+  c.rotate(-0.5 + sw * 0.02)
+  blob(
+    c,
+    () => {
+      c.moveTo(-2.4, -26)
+      c.quadraticCurveTo(0, -28.6, 2.4, -26)
+      c.lineTo(2.9, -13)
+      c.quadraticCurveTo(5.6, -8, 4.8, -1)
+      c.quadraticCurveTo(6.2, 6.6, 3.6, 11.4)
+      c.quadraticCurveTo(0, 13.4, -3.6, 11.4)
+      c.quadraticCurveTo(-6.2, 6.6, -4.8, -1)
+      c.quadraticCurveTo(-5.6, -8, -2.9, -13)
+    },
+    CASE,
+    { color: CASE_S, dx: -1.8, dy: 0 },
+  )
+  // kapak dikişi, kilitler ve tutma kulpu; ışık sol kenarda
+  fine(c, -3.8, -1, -4.6, 6, -2.6, 10.2, 0.6, 'rgba(255,214,170,0.35)')
+  stroke(c, [-1.6, -20, -1.8, -6, -3.4, 4], 0.8, 'rgba(255,226,196,0.4)', false)
+  blob(c, () => c.roundRect(-1.1, 2.6, 2.2, 1.8, 0.5), BRASS, { color: '#9a7430', dx: -0.5, dy: -0.5 })
+  blob(c, () => c.roundRect(-1, -15.4, 2, 1.6, 0.5), BRASS, { color: '#9a7430', dx: -0.5, dy: -0.5 })
+  c.restore()
+}
+
+/** Kuryenin çantası: kalçada, kapaklı kanvas, kapakta yansıtıcı şerit; askı yakın omuzdan çapraz iner */
+function drawCourierBag(c: CanvasRenderingContext2D, tx: number, ty: number, sw: number) {
+  stroke(c, [tx + 6.4, ty - 25, tx - 1, ty - 14, tx - 7.4, ty - 5], 1.9, '#3e4a2c')
+  c.save()
+  c.translate(tx - 8.2, ty - 2.4 + Math.abs(sw) * 0.5)
+  c.rotate(sw * 0.06)
+  blob(c, () => c.roundRect(-7, -4.8, 13.2, 10.6, 2.4), '#6f7a44', { color: '#4c5630', dx: -1.8, dy: -1.6 })
+  blob(
+    c,
+    () => {
+      c.moveTo(-7.2, -5)
+      c.lineTo(6.4, -5)
+      c.lineTo(6.4, 1.4)
+      c.quadraticCurveTo(-0.4, 3.2, -7.2, 1.4)
+    },
+    '#5c6638',
+    { color: '#3e4a2c', dx: 0, dy: -1 },
+  )
+  // yansıtıcı şerit ve toka
+  stroke(c, [-6.2, -1.6, 5.4, -1.6], 1.1, '#e8e2c8', false)
+  blob(c, () => c.roundRect(-1.3, 0.8, 2.6, 2.2, 0.6), '#c8c2b4', { color: '#8a8478', dx: -0.6, dy: -0.6 })
+  c.restore()
+}
+
+/** Eski fotoğraf makinesi (yan görünüş): gümüş üst kapak, deri gövde, öne çıkan objektif; (x, y) gövdenin ortası */
+function drawCamera(c: CanvasRenderingContext2D, x: number, y: number, rot: number) {
+  c.save()
+  c.translate(x, y)
+  c.rotate(rot)
+  blob(c, () => c.roundRect(-3.6, -3.2, 7.2, 6.4, 1.4), '#2e2a30', { color: '#18151a', dx: -1, dy: -1 })
+  blob(c, () => c.roundRect(-3.6, -3.4, 7.2, 2.4, 1), '#d2cdc2', { color: '#9a958c', dx: -0.6, dy: -0.6 })
+  blob(c, () => c.roundRect(3.2, -1.6, 3.4, 4, 1), '#3a3640', { color: '#1c1a20', dx: -0.8, dy: -0.6 })
+  // objektifin camı ve deklanşör düğmesi
+  c.beginPath()
+  c.ellipse(6.6, 0.4, 0.8, 1.6, 0, 0, TAU)
+  c.fillStyle = '#7ab4d8'
+  c.fill()
+  blob(c, () => c.roundRect(1, -4.6, 1.8, 1.3, 0.4), '#d2cdc2')
+  c.restore()
+}
+
+/** imza bekleme hareketinde keman: çene dayağı sol omuzda, sap öne ve hafif yukarı (yakın kolun önünde çizilir) */
+function drawViolinPlay(c: CanvasRenderingContext2D, tx: number, ty: number) {
+  c.save()
+  c.translate(tx + 5, ty - 27.5)
+  c.rotate(-0.24)
+  c.scale(1.2, 1.2)
+  // gövde (iki loblu), klavye ve sap, burgu kafası
+  blob(
+    c,
+    () => {
+      c.moveTo(0, -3.4)
+      c.quadraticCurveTo(3.4, -4.8, 6, -3)
+      c.quadraticCurveTo(7.6, -2.4, 9, -3.2)
+      c.quadraticCurveTo(13.4, -4.6, 14.4, 0)
+      c.quadraticCurveTo(13.4, 4.6, 9, 3.2)
+      c.quadraticCurveTo(7.6, 2.4, 6, 3)
+      c.quadraticCurveTo(3.4, 4.8, 0, 3.4)
+      c.quadraticCurveTo(-1.6, 0, 0, -3.4)
+    },
+    '#b8642a',
+    { color: '#7e3c16', dx: -1, dy: -1 },
+  )
+  stroke(c, [9, -0.2, 23.4, -0.2], 1.6, '#2e221e')
+  blob(c, () => c.ellipse(24.6, -0.4, 1.7, 1.3, 0, 0, TAU), '#9a5222')
+  // köprü, telin ışığı ve gövdede parıltı
+  stroke(c, [5.6, -1.6, 5.6, 1.4], 0.7, '#f0dcb0', false)
+  stroke(c, [2, -0.3, 23, -0.3], 0.35, 'rgba(255,240,210,0.7)', false)
+  fine(c, 1.6, -2.4, 4, -3.6, 7, -2.6, 0.9, GLINT)
+  c.restore()
+}
+
+/** keman yayı: köprünün üstünden geçer, el (kurbağa) ucu önde aşağıda, uç omzun arkasında; yay ekseni boyunca gider gelir (başın arkasında kalır) */
+const BOW_U: [number, number] = [-0.86, -0.5]
+export const bowFrog = (bow: number): [number, number] => [13 - BOW_U[0] * (4 + 10 * bow), -29 - BOW_U[1] * (4 + 10 * bow)]
+function drawBow(c: CanvasRenderingContext2D, tx: number, ty: number, bow: number) {
+  const [bx, by] = bowFrog(bow)
+  const fx = tx + bx
+  const fy = ty + by
+  const [ux, uy] = BOW_U
+  stroke(c, [fx, fy, fx + ux * 27, fy + uy * 27], 0.9, '#7a4a26')
+  stroke(c, [fx + ux * 1.4 + 0.4, fy + uy * 1.4 + 0.8, fx + ux * 26 + 0.4, fy + uy * 26 + 0.8], 0.45, '#f6efe0', false)
+}
+
+/** keman notaları: kemandan yükselir, salınarak söner (imza hareketinin saatine bağlı; üç nota sırayla) */
+function drawNotes(c: CanvasRenderingContext2D, tx: number, ty: number, playT: number, env: number) {
+  for (let i = 0; i < 4; i++) {
+    const at = 0.5 + i * 0.7
+    const u = (playT - at) / 1.7
+    if (u <= 0 || u >= 1) continue
+    const a = Math.sin(Math.PI * u) * env
+    const x = tx + 18 + i * 2.6 + Math.sin(u * 5 + i) * 3
+    const y = ty - 38 - u * 22
+    c.globalAlpha = a
+    blob(c, () => c.ellipse(x, y, 2, 1.5, -0.4, 0, TAU), '#f6d98a')
+    stroke(c, [x + 1.7, y - 0.4, x + 1.7, y - 7.6], 0.8, '#a8782e', false)
+    if (i % 2) stroke(c, [x + 1.7, y - 7.6, x + 4.2, y - 5.2], 0.8, '#a8782e', false)
+  }
+  c.globalAlpha = 1
+}
+
 function drawSazStrap(c: CanvasRenderingContext2D, tx: number, ty: number) {
   stroke(c, [tx - 9.4, ty - 12, tx - 8, ty - 21.6, tx - 3.6, ty - 26.4, tx + 1.4, ty - 22, tx + 9.4, ty - 5], 2.2, '#b0302e')
   c.setLineDash([1.2, 1.6])
@@ -2643,10 +2827,16 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   if (kit.back === 'saz') drawBackSaz(c, tx, ty, bagSw)
   drawHeroBack(c, kit.back, tx, ty, t, bagSw, opts.flow ?? (moving ? 1 : 0), lift)
   const role = kit.back === 'yok' ? s.role : undefined
+  const play = pose.play ?? 0
+  const playT = pose.playT ?? 0
   if (role === 'tube') drawTube(c, tx, ty, bagSw)
+  if (role === 'violin') drawViolinCase(c, tx, ty, bagSw)
   drawTorso(c, s, tx, ty, tw)
+  if (s.coatTail) drawCoatTail(c, s, tx, ty, moving ? 1 : 0, nl[0], fl[0])
   if (role === 'tube') drawRoleStrap(c, tx, ty, '#6a3e24')
+  if (role === 'violin') drawRoleStrap(c, tx, ty, '#3a221a')
   if (role === 'satchel') drawSatchel(c, tx, ty, bagSw)
+  if (role === 'courier') drawCourierBag(c, tx, ty, bagSw)
   if (s.robe) {
     // etek / cübbe: belden bileğe, hafif açılarak iner
     blob(
@@ -2707,6 +2897,12 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     fine(c, tx - 4.6, ty - 5.4, tx - 3.4, ty - 9.4, tx + 0.4, ty - 11, 1.2, GLINT)
   }
   if (!s.bare) drawScarf(c, s, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift)
+  // kuryenin boynundaki fotoğraf makinesi (imza hareketinde göze kalkar); askı boyundan iner
+  const shoot = s.role === 'courier' && play > 0.35
+  const cam = s.role === 'courier' ? (shoot ? CAM_EYE : CAM_CHEST) : null
+  if (cam) stroke(c, [tx + 0.4, ty - 26 + breath, tx + cam[0] - 2.6, ty + cam[1] - 2.8 + (shoot ? 0 : breath)], 0.7, '#3a2a24', false)
+  const bowing = s.role === 'violin' && play > 0.35
+  if (bowing) drawBow(c, tx, ty, bowAt(playT))
   // kafa boyuna göre biraz büyük: sevimli oran
   c.save()
   c.translate(tx + 1, ty - 28 + breath)
@@ -2715,10 +2911,77 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   c.translate(-(tx + 1), -(ty - 28))
   drawHead(c, s, tx + 1, ty, !!pose.blink, pose.hair ?? 0, lift, t, moving, pose.mood === 'happy', kit, pose.gaze ?? 0, pose.mouth)
   c.restore()
+  // makine göze kalkınca yüzün önünde, ellerin arasında (yakın el altından tutar)
+  if (shoot) drawCamera(c, tx + CAM_EYE[0], ty + CAM_EYE[1], 0)
   drawArm(c, s, tx + 4 + twist(na[0]) + tw * 2.8, sY, na[0], na[1], true, armReach(pose, 1))
+  // boyunda asılı makine göğsün önünde, yakın kolun önünde sallanır
+  if (cam && !shoot) drawCamera(c, tx + CAM_CHEST[0], ty + CAM_CHEST[1] + breath, 0.1 + bagSw * 0.04)
+  // keman yakın kolun önünde (gövdesi ve sapı okunsun), yay gövdenin üstünden geçer
+  if (bowing) drawViolinPlay(c, tx, ty)
+  if (s.role === 'violin' && play > 0) drawNotes(c, tx, ty, playT, play)
+  if (shoot) drawFlash(c, tx + CAM_EYE[0] + 0.6, ty + CAM_EYE[1] - 3.8, playT)
   c.restore()
   c.restore()
   soft = wasSoft
+}
+
+/** yayın evresi 0..1 (imza hareketinin saatinden; stance.ts aynı işlevle yakın eli kurbağaya götürür) */
+export const bowAt = (playT: number) => 0.5 + 0.5 * Math.sin(playT * Math.PI * 2 * 0.95)
+
+/** fotoğraf makinesinin yeri (bel hizasına göre): göğüste asılı ve göze kalkmış */
+const CAM_CHEST: [number, number] = [11.4, -15]
+const CAM_EYE: [number, number] = [14.6, -41.6]
+/** deklanşör anında makinenin üstünde kısa beyaz flaş: küçük ışık halesi ve dört ışın (yalnız karakterin çevresinde) */
+const FLASH_AT = 1.45
+function drawFlash(c: CanvasRenderingContext2D, x: number, y: number, playT: number) {
+  const u = (playT - FLASH_AT) / 0.18
+  if (u < 0 || u > 1) return
+  const a = 1 - u
+  c.fillStyle = `rgba(255,255,250,${0.22 * a})`
+  c.beginPath()
+  c.arc(x, y, 7 + 6 * u, 0, TAU)
+  c.fill()
+  c.fillStyle = `rgba(255,255,255,${0.9 * a})`
+  c.beginPath()
+  c.arc(x, y, 2.2 + u, 0, TAU)
+  c.fill()
+  c.strokeStyle = `rgba(255,252,236,${0.8 * a})`
+  c.lineWidth = 0.9
+  c.lineCap = 'round'
+  c.beginPath()
+  for (let i = 0; i < 4; i++) {
+    const ang = i * (Math.PI / 2) + 0.4
+    c.moveTo(x + Math.cos(ang) * (3.4 + u * 2), y + Math.sin(ang) * (3.4 + u * 2))
+    c.lineTo(x + Math.cos(ang) * (6.4 + u * 5), y + Math.sin(ang) * (6.4 + u * 5))
+  }
+  c.stroke()
+}
+
+/** palto eteği (Lina): belden uyluğun ortasına; koşarken arka kenarı savrulur, önde kruvaze düğmeler ve bel kuşağı */
+function drawCoatTail(c: CanvasRenderingContext2D, s: Skin, tx: number, ty: number, flow: number, near: number, far: number) {
+  const fw = Math.max(0, near) * 0.07
+  const bk = flow * 2.6 + Math.max(0, -far) * 0.05
+  const tail = () => {
+    c.moveTo(tx - 10.2, ty - 1.4)
+    c.lineTo(tx + 10.4, ty - 1.4)
+    c.quadraticCurveTo(tx + 11.8, ty + 6, tx + 12 + fw, ty + 14)
+    c.quadraticCurveTo(tx + 1, ty + 16.4, tx - 12.4 - bk, ty + 14 - bk * 0.6)
+    c.quadraticCurveTo(tx - 11.8, ty + 6, tx - 10.2, ty - 1.4)
+  }
+  blob(c, tail, s.coat, { color: s.coatS, dx: -3, dy: -0.6 })
+  if (s.pat && s.patC) drawPattern(c, s.pat, s.patC, tx - 14, ty - 2, 28, 19, 1, tail)
+  // yırtmaç, etek ucunda ışık, kuşak
+  fine(c, tx + 4.6, ty + 3, tx + 4.4, ty + 9, tx + 5.2, ty + 15, 0.8, s.coatS)
+  fine(c, tx - 10.6, ty + 2, tx - 11.4, ty + 8, tx - 11.2 - bk * 0.6, ty + 12.6, 1.1, s.coatL)
+  stroke(c, [tx - 10.4, ty - 3, tx + 10.6, ty - 3], 1.8, s.coatS, false)
+  // kruvaze düğmeler: iki sıra
+  c.fillStyle = '#e8c88a'
+  c.beginPath()
+  for (const [dx, dy] of [[3.4, -19], [7.6, -19], [3.6, -13], [7.8, -13], [3.8, -7], [8, -7]]) {
+    c.moveTo(tx + dx + 0.85, ty + dy)
+    c.arc(tx + dx, ty + dy, 0.85, 0, TAU)
+  }
+  c.fill()
 }
 
 /**
@@ -2735,9 +2998,12 @@ export function drawBackGear(c: CanvasRenderingContext2D, look: Look, kit: Kit, 
     if (kit.back === 'saz') drawBackSaz(c, tx, ty, sw)
     drawHeroBack(c, kit.back, tx, ty, t, sw, flow, lift)
     if (role === 'tube') drawTube(c, tx, ty, sw)
+    if (role === 'violin') drawViolinCase(c, tx, ty, sw)
   } else {
     if (role === 'tube') drawRoleStrap(c, tx, ty, '#6a3e24')
+    if (role === 'violin') drawRoleStrap(c, tx, ty, '#3a221a')
     if (role === 'satchel') drawSatchel(c, tx, ty, sw)
+    if (role === 'courier') drawCourierBag(c, tx, ty, sw)
     if (kit.back === 'heybe') drawStrap(c, tx, ty)
     if (kit.back === 'saz') drawSazStrap(c, tx, ty)
     drawHeroBackFront(c, kit.back, tx, ty)
@@ -2752,7 +3018,7 @@ export function gait(phase: number, speed = 1): Pose {
 
 /** Boş poz: kare başına ayırmamak için çağıranın tuttuğu, her karede üstüne yazılan tampon */
 export function newPose(): Pose {
-  return { legs: [[0, 0], [0, 0]], arms: [[0, 0], [0, 0]], lean: 0, tilt: 0, bob: 0, hair: 0, lift: 0, ground: true, reach: 1, head: 0, gaze: 0, twist: 0, blink: false, mouth: undefined, mood: undefined, feet: [0, 0], sway: undefined }
+  return { legs: [[0, 0], [0, 0]], arms: [[0, 0], [0, 0]], lean: 0, tilt: 0, bob: 0, hair: 0, lift: 0, ground: true, reach: 1, head: 0, gaze: 0, twist: 0, blink: false, mouth: undefined, mood: undefined, feet: [0, 0], sway: undefined, play: 0, playT: 0 }
 }
 
 /** `src` pozunu `out` tamponuna kopyalar (yeni nesne ayırmaz); `out` döner */
@@ -2778,6 +3044,8 @@ export function copyPose(out: Pose, src: Pose): Pose {
   out.blink = !!src.blink
   out.mouth = src.mouth
   out.mood = src.mood
+  out.play = src.play ?? 0
+  out.playT = src.playT ?? 0
   out.sway = src.sway
   const f = out.feet ?? (out.feet = [0, 0])
   const f0 = footOf(src, 0)
@@ -3222,6 +3490,7 @@ export function gaitInto(out: Pose, phase: number, speed = 1, style?: string): P
   out.blink = false
   out.mouth = undefined
   out.mood = undefined
+  out.play = 0
   return out
 }
 
@@ -3239,6 +3508,9 @@ export function lerpPoseInto(out: Pose, a: Pose, b: Pose, u: number): Pose {
   const blink = !!a.blink
   const mouth = a.mouth
   const mood = a.mood
+  // imza hareketi (keman, fotoğraf) yalnız ilk pozdan gelir, karışımla söner (iniş ve kayma onu bitirir)
+  const play = (a.play ?? 0) * (1 - u)
+  const playT = a.playT ?? 0
   const gz = m(a.gaze ?? 0, b.gaze ?? 0)
   const sw = a.sway === undefined || b.sway === undefined ? (u < 0.5 ? a.sway : b.sway) : m(a.sway, b.sway)
   // ayak açıları önce okunur: out a ya da b ile aynı nesne olabilir
@@ -3267,6 +3539,8 @@ export function lerpPoseInto(out: Pose, a: Pose, b: Pose, u: number): Pose {
   out.blink = blink
   out.mouth = mouth
   out.mood = mood
+  out.play = play
+  out.playT = playT
   return out
 }
 
@@ -3431,6 +3705,7 @@ export function swimStrokeInto(out: Pose, f: number): Pose {
   out.blink = false
   out.mouth = undefined
   out.mood = undefined
+  out.play = 0
   return out
 }
 
@@ -3468,5 +3743,6 @@ export function swimTreadInto(out: Pose, f: number, surf: number): Pose {
   out.blink = false
   out.mouth = undefined
   out.mood = undefined
+  out.play = 0
   return out
 }
