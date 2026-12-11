@@ -96,13 +96,14 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 - **Avrupa Defteri telefonda sayfayı kaydırmaz.** Panel ekran boyunu geçmez; dikeyde harita üstte sabit, şehir kartları kendi
   alanında kayar; yatay telefonda harita gizlenir, yalnız liste kalır (`ONLY=avrupa-defteri`).
 - **Çıkış ve Mağaza ilk bakışta bulunur (11 Aralık 2026, kullanıcı).** Oyun içi HUD'daki Mola düğmesi geniş ekranda "❚❚ Menü"
-  yazar. Mola'da "Devam Et"in yanında altın çerçeveli "⌂ Ana Menü" (M); eylem ızgarası Checkpoint, Baştan Başla, Şehirler,
+  yazar. Mola'da "Devam Et"in yanında altın çerçeveli "⌂ Ana Menü" (M), ikisi eşit genişlikte; eylem ızgarası Checkpoint, Baştan Başla, Şehirler,
   Mağaza (D; koşu kaybolur onayıyla). Ana menünün "Senin" öbeğinde Mağaza kendi altın kutucuğundadır (yolcu Mağaza'da da
   seçilir); Mağaza'nın Geri'si açıldığı yere döner (`shopBackRef`: ana menü ya da karakter ekranı).
 - **Tuşlar ve eylemler resimli (11 Aralık 2026, kullanıcı: tuş ipuçları ve menü ayrıntıları çok daha görsel olsun).** `HudBits.tsx`
   `Key` basılabilir 3B tuştur (açık üst yüz, kalın alt kenar; ok tuşları çizilmiş ok, boşluk altında ⎵; `tone="gold"` dash),
-  `ActionIcon` yürü/zıpla/dash/mola resmi. Oyun içi tuş ipuçları (`KeyHints`) her eylem için resim + tuş + ad kartıdır; dash
-  hazırken kart altın parlar ve yıldız dolar, değilse soluk ve kesik halka. Mola düğmelerinin simgesi `MenuIcon` (renkli rozet:
+  `ActionIcon` yürü/zıpla/dash/mola resmi. Oyun içi tuş ipuçları (`KeyHints`) tek ince hap şerittir (küçük resim + küçük tuş + ad, araları
+  ince çizgi; dash hazırken yıldız dolar, değilse soluk ve kesik halka). Göz yormasın diye hep görünmez (11 Aralık 2026, kullanıcı): yalnız
+  koşunun ilk 5 saniyesinde ve oyuncu 4 saniye durunca kayarak gelir, hareket edince söner (`HudState.hints`); arada yarı saydamlık yok. Mola düğmelerinin simgesi `MenuIcon` (renkli rozet:
   bayrak, yeniden başla, harita, çarşı tezgâhı, ev); menülerde harf ya da imleç işareti (⚑ ⌖ ◆) simge olarak kullanılmaz.
   `.key-cap` (menü tuş rozeti) de küçük 3B tuştur.
 - **Geri düğmesi** `pixel-btn back-btn` + `data-back`: turkuaz, en az 44 px, klavyeli cihazda "Esc" ipucu; menülerde Esc
@@ -171,3 +172,12 @@ Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yan�
   böldüren şeyi kaldır (simge, uzun etiket) ya da kısa etiket ver (`pf-tot-short`), yazıyı kesme.
 - `audit-menus.cjs` her ekranda üç noktayla kesilen öğeleri "kesik" diye listeler (başarısız saymaz); listeye bak: yer varken
   kesilen her şey düzeltilir. `sr-only` öğeler yanlış alarmdır.
+
+## Mola paneli (11 Aralık 2026, kullanıcı: "daha güzel premium bir menü", "sağdaki menüde boşluk durmasın")
+
+- Panel `.mola` sınıfı taşır; görünüş `globals.css` sonundaki `.mola` bloğunda (katman dışı): öbekler `.mola-card` (14 px köşe, koyu cam
+  yüzey, 1 px tonlu kenar, üstte ince parıltı), düğmeler yuvarlak ve yumuşak gölgeli, Ana Menü `.mola-home` (altın ton), sıkı ayar
+  kutucuğu `.ctog` (açıkken altın kenar), anahtar hap biçiminde. Sert 2 px çerçeve (`border-2 border-line`) Mola'da kullanılmaz.
+  Blur ve büyük gölge yok (oyunun üstünde açılır). Yeni öbek eklersen `mola-card` ver.
+- Sağ sütunun ayar kutucukları geniş ekranda kalan boyu eşit satırlarla doldurur (`side:flex-1 side:auto-rows-fr`); Tuşları Değiştir /
+  Tam Ekran soldaki Fotoğraf / Hayalet satırıyla aynı hizada biter. Denetim: `ONLY=mola` (altı varyant, altı boy).

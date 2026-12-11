@@ -256,10 +256,11 @@ interface HudState {
   deaths: number
   items: boolean[]
   canDash: boolean
-  idle: boolean
+  /** tuş ipucu şeridi görünsün mü: şehrin ilk saniyeleri ya da bir süre kıpırdamadan durunca (KeyHints) */
+  hints: boolean
   goal: Goal
 }
-const EMPTY_HUD: HudState = { time: 0, deaths: 0, items: [false, false, false], canDash: true, idle: true, goal: 'square' }
+const EMPTY_HUD: HudState = { time: 0, deaths: 0, items: [false, false, false], canDash: true, hints: true, goal: 'square' }
 
 /**
  * Rehberin şu anki adımı: sırayla yürü → zıpla → (ekranda hatıra varsa) topla → bayrak → dash.
@@ -947,9 +948,9 @@ export default function Game() {
           idleRef.current = moving ? 0 : idleRef.current + 0.1
           // HUD süreyi tam saniyeyle gösterir: durum yalnız gösterilen bir şey değişince yazılır (eskiden saniyede 10 kez
           // yazılıyor, koca Game bileşeni her seferinde baştan çiziliyordu; 30 Kasım 2026 profil: oynanışta işin ~%18'i)
-          const nh: HudState = { time: w.time, deaths: w.deaths, items: w.pickups.map((p) => p.taken), canDash: w.player.canDash && w.player.dashCool <= 0, idle: w.time < 6 || idleRef.current > 1.5, goal: goalRef.current }
+          const nh: HudState = { time: w.time, deaths: w.deaths, items: w.pickups.map((p) => p.taken), canDash: w.player.canDash && w.player.dashCool <= 0, hints: w.time < 5 || idleRef.current > 4, goal: goalRef.current }
           const ph = hudRef.current
-          if (Math.floor(nh.time) !== Math.floor(ph.time) || (nh.time < 0.05) !== (ph.time < 0.05) || nh.deaths !== ph.deaths || nh.canDash !== ph.canDash || nh.idle !== ph.idle || nh.goal !== ph.goal || nh.items.length !== ph.items.length || nh.items.some((v, i) => v !== ph.items[i])) {
+          if (Math.floor(nh.time) !== Math.floor(ph.time) || (nh.time < 0.05) !== (ph.time < 0.05) || nh.deaths !== ph.deaths || nh.canDash !== ph.canDash || nh.hints !== ph.hints || nh.goal !== ph.goal || nh.items.length !== ph.items.length || nh.items.some((v, i) => v !== ph.items[i])) {
             hudRef.current = nh
             setHud(nh)
           }
@@ -3024,23 +3025,24 @@ export default function Game() {
   ) : (
     <>
       {/* ses tek kartta (düzey çubuklarıyla); altında öbür ayarlar iki sütunlu sıkı kutucuklar; tuş atama ve tam ekran sütunun dibinde */}
-      <div className="mt-2 grid divide-y-2 divide-line/60 border-2 border-line bg-ink/30 px-2">{soundSet}</div>
+      <div className="mola-card mt-2 grid divide-y divide-line/50 px-2.5">{soundSet}</div>
       <CompactToggles.Provider value>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        {/* geniş molada kutucuklar sütunun kalan boyunu eşit satırlarla doldurur: sol sütunla aynı hizada biter, arada boşluk kalmaz */}
+        <div className="mt-2 grid grid-cols-2 gap-2 side:min-h-0 side:flex-1 side:auto-rows-fr">
           {controlSet}
           {gameSet}
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-2 side:mt-auto side:pt-2">
+        <div className="mt-2 grid grid-cols-2 gap-2">
           {screen === 'pause' && (
             <button type="button" className="pixel-btn min-h-[40px] min-w-0 justify-between gap-2 px-2.5 py-2 text-left text-[13px] short:min-h-[36px] short:py-1.5" onClick={() => setPauseKeys(true)}>
               <span className="truncate">{t('Tuşları Değiştir')}</span>
-              <span aria-hidden className="text-accent-2">⌨</span>
+              <span aria-hidden className="text-[18px] leading-none text-accent-2">⌨</span>
             </button>
           )}
           {canFull && (
             <button type="button" className="pixel-btn min-h-[40px] min-w-0 justify-between gap-2 px-2.5 py-2 text-left text-[13px] short:min-h-[36px] short:py-1.5" onClick={fullscreen}>
               <span className="truncate">{t('Tam Ekran')}</span>
-              <span aria-hidden className="text-accent-2">⛶</span>
+              <span aria-hidden className="text-[18px] leading-none text-accent-2">⛶</span>
             </button>
           )}
         </div>
@@ -3097,8 +3099,8 @@ export default function Game() {
   const modeRule = modeRef.current?.kind === 'daily' ? DAILY_RULES[modeRef.current.run.rule] : null
   const modeLimit = modeRef.current?.kind === 'daily' ? ruleLimit(modeRef.current.run.rule, level) : null
   const modeCard = modeLabel ? (
-    <div className="mt-3 border-2 border-accent/60 bg-accent/10 px-3 py-2 short:mt-2 short:py-1.5">
-      <p className="text-[12px] font-bold tracking-[0.12em] text-accent-2">{t('Mod').toLocaleUpperCase(lang)}</p>
+    <div className="mola-card mt-3 px-3.5 py-2.5 short:mt-2 short:py-1.5">
+      <p className="mola-eyebrow !text-accent-2">{t('Mod').toLocaleUpperCase(lang)}</p>
       <p className="text-[14px] font-semibold leading-snug text-cream">{modeLabel}</p>
       {modeRule && (
         <p className="mt-0.5 text-[13px] leading-snug text-cream/85">
@@ -3121,7 +3123,7 @@ export default function Game() {
   const cityMedal = cityBest && !cityBest.stale ? medalFor(level, cityBest.timeMs) : null
   const nextMedal = cityMedal === 'altin' ? null : cityMedal === 'gumus' ? 0 : cityMedal === 'bronz' ? 1 : 2
   const cityCard = (
-    <div className="mt-3 border-2 border-line bg-ink/40 px-3 py-2.5 short:hidden">
+    <div className="mola-card mt-3 px-3.5 py-2.5 short:hidden">
       <div className="flex items-center gap-2">
         <SectionTitle title={t('Bu Şehirde')} className="min-w-0 flex-1" />
         <span className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] ${save.bosses[level.id] ? 'text-gold' : 'text-muted'}`}>
@@ -3133,7 +3135,7 @@ export default function Game() {
         {[0, 1, 2].map((k) => (
           <ItemIcon key={k} city={level.city} taken={hud.items[k] || !!cityBest?.items[k]} size={24} />
         ))}
-        <span className="mx-1 h-5 w-px bg-line" />
+        <span className="mx-1 h-5 w-px bg-line/70" />
         <ThingIcon kind="stamp" taken={!!save.stamps[level.id]} size={24} />
         <ThingIcon kind="charm" taken={!!save.charms[level.id]} size={24} />
       </div>
@@ -3273,7 +3275,7 @@ export default function Game() {
           )}
           {customRef.current?.story && talkNpc >= 0 && <StoryTalk key={`${levelIdx}:${talkNpc}`} level={ALL_LEVELS[levelIdx]} npc={talkNpc} hero={heroId} mask={save.story?.[npcKey(ALL_LEVELS[levelIdx].id, talkNpc)] ?? 0} onMeet={meetNpc} onAsk={askNpc} onGift={giftNpc} onClose={closeTalk} />}
           {showTouch && inputRef.current && <TouchControls input={inputRef.current} big={save.controlSize === 'buyuk'} canDash={hud.canDash} focus={tutStep === 'walk' ? 'stick' : tutStep === 'jump' ? 'jump' : tutStep === 'dash' ? 'dash' : null} />}
-          {!showTouch && save.keyHints && !save.tutorial && <KeyHints canDash={hud.canDash} idle={hud.idle} keys={normalizeKeys(save.keys)} />}
+          {!showTouch && save.keyHints && !save.tutorial && <KeyHints canDash={hud.canDash} show={hud.hints} keys={normalizeKeys(save.keys)} />}
         </>
       )}
 
@@ -3954,14 +3956,14 @@ export default function Game() {
 
       {screen === 'pause' && resumeN === null && (
         <Overlay dim blur>
-          <div className="rise pixel-panel overlay-scroll max-h-[calc(100dvh-32px)] w-full max-w-md overflow-x-clip overflow-y-auto px-6 pb-5 short:max-w-[min(820px,100%)] short:pb-3 wide:max-w-[min(900px,100%)] wide:px-8 wide:pb-7">
+          <div className="rise pixel-panel mola overlay-scroll max-h-[calc(100dvh-32px)] w-full max-w-md overflow-x-clip overflow-y-auto px-6 pb-5 short:max-w-[min(820px,100%)] short:pb-3 wide:max-w-[min(900px,100%)] wide:px-8 wide:pb-7">
             <CityBanner level={level} eyebrow={t('Mola')} height={104} short={60} />
             {/* geniş ekranda ve yatay telefonda: solda süre ve eylemler, sağda ayarlar (kaydırmadan); iki sütun aynı hizada biter */}
             <div className="side:grid side:grid-cols-2 side:gap-8 short:gap-5">
               {/* dar ekranda (dikey telefon) ayarlar ayrı görünümdür: Mola tek bakışta sığar */}
               <div className={`min-w-0 flex-col ${pauseSet ? 'hidden side:flex' : 'flex'}`}>
                 {/* koşunun özeti: tek ince şerit (süre öne çıkar) */}
-                <dl className="grid grid-cols-[1.4fr_1fr_1fr] divide-x-2 divide-line/70 border-2 border-line bg-ink/40">
+                <dl className="mola-card mola-stats grid grid-cols-[1.4fr_1fr_1fr] overflow-hidden">
                   {(
                     [
                       [t('Süre'), formatTime(hud.time * 1000)],
@@ -3969,26 +3971,27 @@ export default function Game() {
                       [t('Hatıra'), hud.items.length ? `${hud.items.filter(Boolean).length}/${hud.items.length}` : '—'],
                     ] as const
                   ).map(([k, v], i) => (
-                    <div key={k} className="flex flex-col items-center justify-center px-2 py-1.5 short:py-1">
-                      <dt className="text-[11px] font-bold tracking-[0.1em] text-muted">{k.toLocaleUpperCase(lang)}</dt>
-                      <dd className={`font-display leading-tight tabular-nums ${i === 0 ? 'text-[20px] text-gold' : 'text-[18px] text-cream'}`}>{v}</dd>
+                    <div key={k} className="flex flex-col items-center justify-center px-2 py-2 short:py-1">
+                      <dt className="mola-eyebrow">{k.toLocaleUpperCase(lang)}</dt>
+                      <dd className={`font-display leading-tight tabular-nums ${i === 0 ? 'text-[22px] text-gold' : 'text-[20px] text-cream'}`}>{v}</dd>
                     </div>
                   ))}
                 </dl>
-                {/* Devam Et'in yanında altın çerçeveli Ana Menü (11 Aralık 2026, kullanıcı: oyundan çıkış yolu zor bulunuyordu) */}
-                <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2.5 short:mt-2 short:gap-2">
-                  <button className="pixel-btn primary w-full justify-center py-3 text-lg short:py-2" onClick={resume} autoFocus aria-keyshortcuts="Escape">
+                {/* Devam Et'in yanında altın çerçeveli Ana Menü (11 Aralık 2026, kullanıcı: oyundan çıkış yolu zor bulunuyordu); ikisi eşit genişlikte,
+                    alttaki eylem ızgarasıyla aynı sütunlarda */}
+                <div className="mt-3 grid grid-cols-2 gap-2.5 short:mt-2 short:gap-2">
+                  <button className="pixel-btn primary w-full min-w-0 justify-center py-3 text-lg short:py-2" onClick={resume} autoFocus aria-keyshortcuts="Escape">
                     {ic(t("▶ Devam Et"))}
                     <span className="key-cap ml-1 !bg-black/25 !text-white/85" aria-hidden>Esc</span>
                   </button>
-                  <button className="pixel-btn justify-center gap-2 px-3.5 text-[15px] font-semibold text-gold [box-shadow:inset_0_0_0_2px_#d9a441]" onClick={() => leaveRun('title')} aria-label={t('Ana Menü')} aria-keyshortcuts="M" title={`${t('Ana Menü')} (M)`}>
+                  <button className="pixel-btn min-w-0 justify-center gap-2 px-3.5 py-3 text-lg font-semibold text-gold mola-home short:py-2" onClick={() => leaveRun('title')} aria-label={t('Ana Menü')} aria-keyshortcuts="M" title={`${t('Ana Menü')} (M)`}>
                     <MenuIcon kind="home" size={26} />
                     {t('Ana Menü')}
                     <span className="key-cap max-sm:hidden" aria-hidden>M</span>
                   </button>
                 </div>
                 {exitAsk ? (
-                  <div className="mt-3 border-2 border-accent bg-ink/50 px-3 py-3 short:mt-2 short:py-2" role="alertdialog" aria-label={t('Çıkış Onayı')}>
+                  <div className="mola-card mt-3 px-3.5 py-3 short:mt-2 short:py-2" role="alertdialog" aria-label={t('Çıkış Onayı')}>
                     <p className="text-[14px] leading-snug text-cream">{exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : exitAsk === 'shop' ? t('Mağaza’ya gidersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}{chainRef.current && <strong className="block text-gold">{t('Çıkarsan zincir kopar, rekor yazılmaz.')}</strong>}{kumRef.current && <strong className="block text-gold">{t('Çıkarsan kum saati biter, skor yazılmaz.')}</strong>}</p>
                     <div className="mt-2.5 grid grid-cols-2 gap-2">
                       <button className="pixel-btn primary min-h-[44px] justify-center text-[14px]" onClick={() => setScreen(exitAsk)} autoFocus>
@@ -4027,7 +4030,7 @@ export default function Game() {
                 {modeCard}
                 {cityCard}
                 {plainRun && (
-                  <div className="mt-3 border-2 border-line bg-ink/40 px-3 py-2.5 short:mt-2 short:py-2">
+                  <div className="mola-card mt-3 px-3.5 py-2.5 short:mt-2 short:py-2">
                     <SectionTitle title={t('Yolcu')} tone="var(--color-teal)" className="mb-2 short:hidden [@media(max-height:700px)]:hidden" />
                     <HeroPicker
                       size="sm"
@@ -4043,7 +4046,7 @@ export default function Game() {
                       }}
                     />
                     {pauseHero && (
-                      <div className="mt-2.5 border-t-2 border-line pt-2.5">
+                      <div className="mt-2.5 border-t border-line/60 pt-2.5">
                         <p className="text-[13px] leading-snug text-cream/85">{t('{name} ile devam etmek için şehrin başına dönülür; süre ve düşüş sıfırlanır.', { name: CHARACTERS[pauseHero].name })}</p>
                         <div className="mt-2 grid grid-cols-[1fr_auto] gap-2">
                           <button

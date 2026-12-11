@@ -55,15 +55,15 @@ export function ThingIcon({ kind, taken, size = 18 }: { kind: 'stamp' | 'charm';
 }
 
 /** Ok tuşları çizilmiş okla, boşluk tuşu altında ⎵ çizgisiyle gösterilir: harf değil simge okunur. */
-function KeyGlyph({ label }: { label: React.ReactNode }) {
+function KeyGlyph({ label, small = false }: { label: React.ReactNode; small?: boolean }) {
   const rot: Record<string, number> = { '←': 180, '→': 0, '↑': -90, '↓': 90 }
   if (typeof label === 'string' && label in rot)
     return (
-      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden style={{ transform: `rotate(${rot[label]}deg)` }}>
+      <svg width={small ? 11 : 14} height={small ? 11 : 14} viewBox="0 0 14 14" aria-hidden style={{ transform: `rotate(${rot[label]}deg)` }}>
         <path d="M2 7h8M7 3.2 10.8 7 7 10.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     )
-  if (label === 'Boşluk' || label === 'Space')
+  if ((label === 'Boşluk' || label === 'Space') && !small)
     return (
       <span className="flex flex-col items-center leading-none">
         <span>{label}</span>
@@ -79,20 +79,21 @@ function KeyGlyph({ label }: { label: React.ReactNode }) {
  * Klavye tuşu: üst yüzü açık, altında kalın kenarı olan basılabilir tuş (11 Aralık 2026, kullanıcı: tuş ipuçları çok daha
  * görsel olsun). `tone` tuşu eylemin rengine boyar (dash altın).
  */
-export function Key({ children, wide = false, dim = false, tone }: { children: React.ReactNode; wide?: boolean; dim?: boolean; tone?: 'gold' }) {
+export function Key({ children, wide = false, dim = false, tone, small = false }: { children: React.ReactNode; wide?: boolean; dim?: boolean; tone?: 'gold'; /** oyun içi ipucu şeridi: alçak tuş, ince kenar */ small?: boolean }) {
   const gold = tone === 'gold'
+  const edge = small ? 3 : 4
   return (
     <kbd
-      className={`relative inline-flex h-8 items-center justify-center rounded-[7px] px-2 pb-[3px] font-mono text-[12px] font-bold leading-none transition-[opacity,filter] duration-200 ${wide ? 'min-w-[66px]' : 'min-w-8'} ${dim ? 'opacity-45 grayscale' : ''}`}
+      className={`relative inline-flex items-center justify-center font-mono font-bold leading-none transition-[opacity,filter] duration-200 ${small ? 'h-[22px] rounded-[5px] px-1.5 pb-[2px] text-[11px]' : 'h-8 rounded-[7px] px-2 pb-[3px] text-[12px]'} ${wide ? (small ? 'min-w-[44px]' : 'min-w-[66px]') : small ? 'min-w-[22px]' : 'min-w-8'} ${dim ? 'opacity-45 grayscale' : ''}`}
       style={{
         background: gold ? 'linear-gradient(180deg,#ffe29a 0%,#f2c14e 55%,#d99a2b 100%)' : 'linear-gradient(180deg,#4a45a0 0%,#36317e 55%,#2a2666 100%)',
         color: gold ? '#3a2208' : '#f6f4ff',
         boxShadow: gold
-          ? 'inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -4px 0 #a8701c, 0 2px 0 #5a3a0c, 0 3px 6px rgba(0,0,0,0.45)'
-          : 'inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -4px 0 #1c1946, 0 2px 0 #0b0a1e, 0 3px 6px rgba(0,0,0,0.45)',
+          ? `inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -${edge}px 0 #a8701c, 0 ${small ? 1 : 2}px 0 #5a3a0c, 0 ${small ? 2 : 3}px ${small ? 3 : 6}px rgba(0,0,0,0.45)`
+          : `inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -${edge}px 0 #1c1946, 0 ${small ? 1 : 2}px 0 #0b0a1e, 0 ${small ? 2 : 3}px ${small ? 3 : 6}px rgba(0,0,0,0.45)`,
       }}
     >
-      <KeyGlyph label={children} />
+      <KeyGlyph label={children} small={small} />
     </kbd>
   )
 }
@@ -134,44 +135,43 @@ export function ActionIcon({ kind, size = 22 }: { kind: 'walk' | 'jump' | 'dash'
   )
 }
 
-/** Masaüstü tuş ipuçları: her eylem resmi + tuşu + adıyla bir kart; oyuncu hareketsiz kaldıkça belirginleşir; dash hazır olunca altın kart parlar, değilse dolan halka. */
-export function KeyHints({ canDash, idle, keys }: { canDash: boolean; idle: boolean; keys?: KeyBindings }) {
+/**
+ * Oyun içi tuş ipucu şeridi (11 Aralık 2026, kullanıcı: "göz yoruyor, kompakt olsun, yarı saydam kalmasın"): tek ince şerit, küçük
+ * tuşlar, eylem resmi ve kısa ad; aralarında ince çizgi. Yalnız şehrin ilk saniyelerinde ve oyuncu bir süre kıpırdamadan durunca
+ * görünür (`show`), oynarken tamamen çekilir: yarı saydam ara hâl yok. Dash hazırken altın yıldız.
+ */
+export function KeyHints({ canDash, show, keys }: { canDash: boolean; show: boolean; keys?: KeyBindings }) {
   const t = useT()
   const k = keyNames(keys, useLang())
-  const card = 'flex items-center gap-2 rounded-[10px] py-1.5 pl-1.5 pr-3'
-  const plain = { background: 'linear-gradient(180deg,rgba(54,49,126,0.92),rgba(30,27,72,0.92))', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1.5px #4a4596, 0 4px 10px rgba(0,0,0,0.35)' }
+  const item = 'flex items-center gap-1.5 px-2.5'
+  const sep = <span className="h-4 w-px bg-[#8f88e8]/30" />
   return (
     <div
-      className={`pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4 transition-opacity duration-500 ${idle ? 'opacity-100' : 'opacity-35'}`}
+      className={`pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-4 transition-[opacity,transform] duration-500 ease-out ${show ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}
       aria-hidden
     >
-      <div className="flex flex-wrap items-center justify-center gap-2 rounded-[14px] bg-ink/60 p-1.5 text-[13px] font-semibold text-cream [box-shadow:0_0_0_1.5px_rgba(143,136,232,0.35),0_6px_16px_rgba(0,0,0,0.4)]">
-        <span className={card} style={plain}>
-          <ActionIcon kind="walk" />
-          <Key>{k.left}</Key>
-          <Key>{k.right}</Key>
+      <div className="flex items-center rounded-full py-1 pl-1 pr-1.5 text-[12px] font-semibold text-cream [background:linear-gradient(180deg,rgba(40,36,96,0.94),rgba(24,21,60,0.94))] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.1),0_0_0_1px_rgba(143,136,232,0.45),0_4px_12px_rgba(0,0,0,0.35)]">
+        <span className={item}>
+          <ActionIcon kind="walk" size={16} />
+          <Key small>{k.left}</Key>
+          <Key small>{k.right}</Key>
           <span>{t('Yürü')}</span>
         </span>
-        <span className={card} style={plain}>
-          <ActionIcon kind="jump" />
-          <Key>{k.jump}</Key>
+        {sep}
+        <span className={item}>
+          <ActionIcon kind="jump" size={16} />
+          <Key small>{k.jump}</Key>
           <span>{t('Zıpla')}</span>
         </span>
-        <span
-          className={`${card} transition-[box-shadow,filter] duration-300`}
-          style={
-            canDash
-              ? { background: 'linear-gradient(180deg,rgba(120,72,18,0.95),rgba(70,40,10,0.95))', boxShadow: 'inset 0 1px 0 rgba(255,226,154,0.35), 0 0 0 1.5px #f2c14e, 0 0 14px rgba(242,193,78,0.45), 0 4px 10px rgba(0,0,0,0.35)' }
-              : { ...plain, filter: 'saturate(0.4)' }
-          }
-        >
-          <ActionIcon kind="dash" />
-          <Key wide={k.dash.length > 2} dim={!canDash} tone="gold">
+        {sep}
+        <span className={`${item} transition-[filter] duration-300 ${canDash ? '' : 'saturate-[0.4]'}`}>
+          <ActionIcon kind="dash" size={16} />
+          <Key small wide={k.dash.length > 2} dim={!canDash} tone="gold">
             {k.dash}
           </Key>
           <span className={canDash ? 'text-gold' : 'text-muted'}>{t('Dash')}</span>
           {/* hak göstergesi: dolu altın yıldız = hazır, boş halka = dolmayı bekliyor */}
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+          <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden>
             {canDash ? (
               <path d="M8 1.2 9.9 5.6l4.8.4-3.6 3.1 1.1 4.7L8 11.3l-4.2 2.5 1.1-4.7-3.6-3.1 4.8-.4z" fill="#ffd56b" stroke="#a8701c" strokeWidth="1" strokeLinejoin="round" />
             ) : (
@@ -179,9 +179,9 @@ export function KeyHints({ canDash, idle, keys }: { canDash: boolean; idle: bool
             )}
           </svg>
         </span>
-        <span className={card} style={plain}>
-          <ActionIcon kind="pause" />
-          <Key>Esc</Key>
+        {sep}
+        <span className={item}>
+          <Key small>Esc</Key>
           <span>{t('Mola')}</span>
         </span>
       </div>
