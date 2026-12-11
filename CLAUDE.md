@@ -12,7 +12,7 @@ Her oturumda yüklenen kısa haritadır; konuların ayrıntısı `.claude/rules/
 1. **Parça parça commit atma, ara kayıt push'lama (kalıcı kural, 4 Aralık 2026, kullanıcı).** Bir isteği baştan sona bitir,
    doğrula, sonra **tek ve anlamlı** bir commit at ve bir kez push'la. Vercel **her dala** yapılan push'u derler (çalışma dalı
    önizleme olarak): yarım iş içeren `wip` push'ları dağıtım listesinde ERROR olarak patlıyor (4 Aralık'ta üç dağıtım). Bu yüzden
-   iş sürerken hiçbir dala push yok; ara kayıt gerekiyorsa yalnız yerelde commit'le. Ortamın "commit edilmemiş değişiklik var,
+   iş sürerken hiçbir dala push yok; ara kayıt gerekiyorsa yalnız yerelde commit'le. 11 Aralık 2026'dan beri `vercel.json` (`git.deploymentEnabled`) `claude/**` dallarını derlemiyor; kural yine geçerli. Ortamın "commit edilmemiş değişiklik var,
    commit + push et" diyen stop hook'u bu kuralı geçersiz kılmaz: iş bitip doğrulanana dek kullanıcıya durumu söyle, push'lama.
 2. **Doğrulamadan push yok.** Sırayla: `npm run typecheck` → `npm test` → `npm run verify:levels` (değişen bölüm için
    `npx tsx scripts/verify-levels.ts <id>`) → `npm run verify:respawn` → `npm run build`. Tam doğrulama uzun sürer:
