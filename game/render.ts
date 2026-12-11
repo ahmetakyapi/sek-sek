@@ -3663,6 +3663,128 @@ export class Renderer {
         rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
+      case 'barselona': {
+        // xurrería arabası: iki tekerlekli krem araba, kızgın yağ tavasında kabarcıklar, tepside yıldız yivli altın churros,
+        // fincanda koyu sıcak çikolata; sarı-kırmızı çizgili tente
+        rect(b, x - 4, bot - 12, 26, 8, '#f0e2c4')
+        rect(b, x - 4, bot - 12, 3, 8, '#fff4dc')
+        rect(b, x - 4, bot - 12, 26, 1, '#fff4dc')
+        rect(b, x - 4, bot - 9, 26, 1, '#c8323a')
+        rect(b, x - 4, bot - 5, 26, 1, '#c8a878')
+        for (const dx of [1, 17]) {
+          disc(b, x + dx, bot - 3, 3, '#4a3428')
+          disc(b, x + dx, bot - 3, 1, '#e8b84a')
+        }
+        // yağ tavası: kabarcıklar ve buhar
+        rect(b, x - 3, bot - 15, 10, 3, '#3a3438')
+        rect(b, x - 2, bot - 15, 8, 1, '#e8a83a')
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 1.4 + i / 3) % 1
+          rect(b, x - 1 + i * 3, bot - 16 - Math.round(k * 2), 1, 1, `rgba(255,232,170,${(1 - k).toFixed(2)})`)
+        }
+        for (let i = 0; i < 2; i++) {
+          const k = (this.t * 0.5 + i / 2) % 1
+          disc(b, x + 2 + Math.round(Math.sin(k * 6 + i) * 1.5), bot - 18 - Math.round(k * 9), 1 + Math.round(k * 2), `rgba(250,246,238,${(0.5 * (1 - k)).toFixed(2)})`)
+        }
+        // churros: yivli altın çubuklar, üstünde şeker
+        rect(b, x + 8, bot - 13, 11, 1, '#9a7a5a')
+        for (let i = 0; i < 3; i++) {
+          rect(b, x + 8, bot - 15 - i * 2, 11, 2, '#d8943a')
+          rect(b, x + 8, bot - 15 - i * 2, 11, 1, '#f2c26a')
+          for (let k = 0; k < 4; k++) rect(b, x + 9 + k * 3 + (i % 2), bot - 15 - i * 2, 1, 1, '#fbf2dc')
+        }
+        // sıcak çikolata
+        rect(b, x + 19, bot - 16, 3, 4, '#f8f4ec')
+        rect(b, x + 22, bot - 15, 1, 2, '#f8f4ec')
+        rect(b, x + 19, bot - 16, 3, 1, '#4a2418')
+        rect(b, x - 6, bot - 31, 1, 19, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 19, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#c8323a' : '#f2c232')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'lizbon': {
+        // pastelaria tezgâhı: önü mavi-beyaz azulejo çinili, tepside fırından yeni çıkmış pastel de nata (kıtır kenar, yanık
+        // lekeli muhallebi), tarçın serpme kutusu, fincanda bica; mavi-beyaz tente
+        rect(b, x - 4, bot - 9, 26, 9, '#f4f0e6')
+        for (let i = 0; i < 6; i++)
+          for (let j = 0; j < 2; j++) {
+            const tx = x - 3 + i * 4
+            const ty = bot - 8 + j * 4
+            rect(b, tx, ty, 3, 3, '#f8f6f0')
+            rect(b, tx + 1, ty, 1, 3, '#2e5aa8')
+            rect(b, tx, ty + 1, 3, 1, '#2e5aa8')
+            rect(b, tx + 1, ty + 1, 1, 1, '#f2c84a')
+          }
+        rect(b, x - 5, bot - 10, 28, 2, '#8a5a36')
+        rect(b, x - 5, bot - 10, 28, 1, '#b4825a')
+        // tepside pastéis
+        rect(b, x - 2, bot - 11, 17, 1, '#a8a8b0')
+        for (const [dx, dy] of [[0, 0], [4, 0], [8, 0], [12, 0], [2, -3], [6, -3], [10, -3]] as const) {
+          disc(b, x + dx, bot - 13 + dy, 2, '#c87a2a')
+          disc(b, x + dx, bot - 13 + dy, 1, '#f8d47a')
+          rect(b, x + dx - 1 + ((dx / 2) % 2), bot - 14 + dy, 1, 1, '#7a3e1a')
+        }
+        // tarçın kutusu ve bica
+        rect(b, x + 15, bot - 16, 3, 5, '#ece6da')
+        rect(b, x + 15, bot - 17, 3, 1, '#9a9aa4')
+        rect(b, x + 16, bot - 14, 1, 2, '#a8643a')
+        rect(b, x + 19, bot - 13, 3, 3, '#f8f4ec')
+        rect(b, x + 22, bot - 12, 1, 1, '#f8f4ec')
+        rect(b, x + 18, bot - 11, 5, 1, '#e8e2d6')
+        rect(b, x + 19, bot - 13, 3, 1, '#5a3420')
+        const k = (this.t * 0.6) % 1
+        rect(b, x + 20 + Math.round(Math.sin(k * 6) * 1), bot - 15 - Math.round(k * 6), 1, 2, `rgba(250,246,238,${(0.6 * (1 - k)).toFixed(2)})`)
+        rect(b, x - 6, bot - 31, 1, 21, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 21, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f6f2ea' : '#2e5aa8')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'londra': {
+        // çay tezgâhı: koyu yeşil tahta tezgâh, musluklu gümüş çay kazanı (buhar), örgü kılıflı demlik, mavi bantlı fincan,
+        // pasta tabağında kaymak ve çilek reçelli scone'lar; yeşil-krem çizgili tente
+        rect(b, x - 4, bot - 9, 26, 9, '#2e5a3e')
+        rect(b, x - 4, bot - 9, 3, 9, '#4e7e5a')
+        rect(b, x - 4, bot - 10, 26, 1, '#c8b48a')
+        for (let i = 0; i < 5; i++) rect(b, x - 2 + i * 5, bot - 7, 3, 5, '#264c34')
+        // çay kazanı
+        rect(b, x - 3, bot - 20, 7, 10, '#b4b8c0')
+        rect(b, x - 3, bot - 20, 2, 10, '#e4e8ee')
+        rect(b, x + 3, bot - 20, 1, 10, '#7a7e88')
+        rect(b, x - 2, bot - 21, 5, 1, '#8a8e98')
+        rect(b, x, bot - 22, 1, 1, '#2a2a30')
+        rect(b, x + 4, bot - 13, 2, 1, '#7a7e88')
+        rect(b, x + 5, bot - 12, 1, 1, '#7a7e88')
+        for (let i = 0; i < 2; i++) {
+          const k = (this.t * 0.45 + i / 2) % 1
+          disc(b, x + Math.round(Math.sin(k * 6 + i) * 1.5), bot - 23 - Math.round(k * 8), 1 + Math.round(k * 2), `rgba(246,246,250,${(0.5 * (1 - k)).toFixed(2)})`)
+        }
+        // örgü kılıflı demlik ve fincan
+        disc(b, x + 9, bot - 13, 3, '#c8323a')
+        rect(b, x + 6, bot - 13, 7, 3, '#c8323a')
+        rect(b, x + 7, bot - 14, 1, 3, '#f4ece0')
+        rect(b, x + 10, bot - 14, 1, 3, '#f4ece0')
+        rect(b, x + 9, bot - 17, 1, 1, '#f4ece0')
+        rect(b, x + 13, bot - 12, 2, 1, '#c8323a')
+        rect(b, x + 15, bot - 13, 3, 3, '#f8f6f0')
+        rect(b, x + 15, bot - 12, 3, 1, '#2e5aa8')
+        rect(b, x + 18, bot - 12, 1, 1, '#f8f6f0')
+        // scone tabağı: kabarık altın scone, üstünde kaymak ve reçel
+        rect(b, x + 19, bot - 11, 6, 1, '#f4f0e8')
+        rect(b, x + 21, bot - 19, 1, 8, '#c8b06a')
+        for (const [dx, dy] of [[19, -13], [23, -13], [21, -21]] as const) {
+          disc(b, x + dx, bot + dy, 2, '#d8a04a')
+          rect(b, x + dx - 1, bot + dy - 2, 3, 1, '#fbf2dc')
+          rect(b, x + dx, bot + dy - 2, 1, 1, '#c8243a')
+        }
+        rect(b, x + 19, bot - 19, 5, 1, '#f4f0e8')
+        rect(b, x - 6, bot - 31, 1, 21, '#3a2a22')
+        rect(b, x + 25, bot - 31, 1, 21, '#3a2a22')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f2ead4' : '#2e5a3e')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
       case 'elazig': {
         // orcikçi: askıda sallanan kayısı rengi orcik dizileri, tezgâhta kayısı kasaları ve kuru kayısı
         rect(b, x - 4, bot - 8, 26, 8, '#6e4c34')
@@ -5416,6 +5538,94 @@ export class Renderer {
         }
         for (let i = 0; i < 9; i++) rect(b, x + 1 + i, bot - 35 - i, 18 - i * 2, 1, '#3e3a40')
         rect(b, cx, bot - 46, 1, 2, '#e0c060')
+        break
+      }
+      case 'barselona': {
+        // Plaça Reial'in Gaudí feneri: taş kaide, kızıl-bronz gövde, kıvrık kollarda camlı fenerler, tepede Hermes'in kanatlı
+        // miğferi; fenerler ağır ağır soluk alır
+        rect(b, x - 1, bot - 3, 22, 3, '#b8a488')
+        rect(b, x - 1, bot - 3, 22, 1, '#dcc8a8')
+        rect(b, x + 5, bot - 8, 10, 5, '#c8b496')
+        rect(b, x + 5, bot - 8, 3, 5, '#e4d2b4')
+        rect(b, x + 8, bot - 33, 4, 25, '#9a3a2a')
+        rect(b, x + 8, bot - 33, 1, 25, '#c8604a')
+        rect(b, x + 11, bot - 33, 1, 25, '#6a2418')
+        for (const y of [12, 20, 28]) rect(b, x + 7, bot - y, 6, 1, '#c89a4a')
+        for (const [dx, dy] of [[-8, -31], [8, -31], [-5, -37], [5, -37]] as const) {
+          const lx = x + 10 + dx
+          const ly = bot + dy
+          rect(b, Math.min(lx, x + 10), ly + 4, Math.abs(dx), 1, '#6a2418')
+          rect(b, lx, ly + 3, 1, 2, '#6a2418')
+          const gl = 0.75 + 0.25 * Math.sin(this.t * 1.5 + dx)
+          rect(b, lx - 1, ly - 1, 3, 4, `rgba(255,214,130,${gl.toFixed(2)})`)
+          rect(b, lx - 1, ly - 1, 1, 4, '#fff0c0')
+          rect(b, lx - 2, ly - 2, 5, 1, '#4a2a22')
+        }
+        // kanatlı miğfer
+        disc(b, x + 10, bot - 39, 3, '#c89a4a', true)
+        rect(b, x + 9, bot - 41, 1, 1, '#f2d27a')
+        for (const d of [-1, 1]) {
+          rect(b, x + 10 + d * 4 - (d < 0 ? 2 : 0), bot - 42, 3, 1, '#e8c070')
+          rect(b, x + 10 + d * 5 - (d < 0 ? 1 : 0), bot - 43, 2, 1, '#e8c070')
+        }
+        rect(b, x + 7, bot - 39, 7, 1, '#8a6a2a')
+        break
+      }
+      case 'lizbon': {
+        // Santa Justa Asansörü: oyma demir neo-gotik kule, kat kat sivri kemerli açıklıklar, içinde inip çıkan ahşap kabin,
+        // tepede korkuluklu teras ve seyir köşkü; ayakta siyah-beyaz calçada
+        rect(b, x - 1, bot - 3, 22, 3, '#ece6d8')
+        for (let k = 0; k < 7; k++) rect(b, x + k * 3, bot - 2 + (k % 2), 2, 1, '#2e2a2e')
+        rect(b, x + 3, bot - 41, 14, 38, '#5e5a66')
+        rect(b, x + 3, bot - 41, 2, 38, '#8e8a98')
+        rect(b, x + 15, bot - 41, 2, 38, '#46424e')
+        for (let j = 0; j < 4; j++) {
+          const y0 = bot - 6 - j * 9
+          rect(b, x + 3, y0, 14, 1, '#46424e')
+          for (let k = 0; k < 3; k++) {
+            rect(b, x + 5 + k * 4, y0 - 6, 2, 5, '#b8c4d4')
+            rect(b, x + 5 + k * 4, y0 - 7, 1, 1, '#b8c4d4')
+          }
+        }
+        const cy = bot - 12 - Math.round((0.5 + 0.5 * Math.sin(this.t * 0.5)) * 22)
+        rect(b, x + 6, cy, 8, 6, '#b4783a')
+        rect(b, x + 6, cy, 8, 1, '#d8a060')
+        rect(b, x + 7, cy + 2, 2, 2, '#ffe4a0')
+        rect(b, x + 11, cy + 2, 2, 2, '#ffe4a0')
+        rect(b, x + 1, bot - 43, 18, 2, '#46424e')
+        rect(b, x + 1, bot - 46, 18, 1, '#5e5a66')
+        for (let i = 0; i < 9; i++) rect(b, x + 1 + i * 2, bot - 45, 1, 2, '#5e5a66')
+        rect(b, x - 1, bot - 39, 4, 2, '#46424e')
+        rect(b, x + 7, bot - 50, 6, 4, '#5e5a66')
+        rect(b, x + 7, bot - 50, 2, 4, '#8e8a98')
+        disc(b, x + 10, bot - 50, 3, '#5e5a66', true)
+        rect(b, x + 10, bot - 55, 1, 2, '#c8a040')
+        break
+      }
+      case 'londra': {
+        // K6 kırmızı telefon kulübesi: kubbeli tepe, taç, beyaz TELEPHONE bandı, sık kayıtlı camlar, içinde ılık ışık; yanında
+        // altın armalı silindir posta kutusu
+        rect(b, x - 1, bot - 3, 22, 3, '#8a8478')
+        rect(b, x - 1, bot - 3, 22, 1, '#b4ae9e')
+        rect(b, x + 1, bot - 4, 14, 1, '#8a1418')
+        rect(b, x + 2, bot - 31, 12, 27, '#c8202a')
+        rect(b, x + 2, bot - 31, 2, 27, '#e84a4a')
+        rect(b, x + 12, bot - 31, 2, 27, '#8a1418')
+        rect(b, x + 3, bot - 30, 10, 2, '#f4f0e6')
+        for (let k = 0; k < 4; k++) rect(b, x + 4 + k * 2, bot - 29, 1, 1, '#3a3a40')
+        const gl = 0.8 + 0.2 * Math.sin(this.t * 1.2)
+        for (let row = 0; row < 6; row++)
+          for (let col = 0; col < 3; col++) rect(b, x + 4 + col * 3, bot - 26 + row * 3, 2, 2, `rgba(255,226,150,${(gl - (col === 2 ? 0.2 : 0)).toFixed(2)})`)
+        for (let i = 0; i < 3; i++) rect(b, x + 2 + i, bot - 32 - i, 12 - i * 2, 1, i === 0 ? '#e84a4a' : '#c8202a')
+        rect(b, x + 7, bot - 37, 2, 2, '#e8b84a')
+        rect(b, x + 16, bot - 14, 5, 11, '#c8202a')
+        rect(b, x + 16, bot - 14, 1, 11, '#e84a4a')
+        rect(b, x + 20, bot - 14, 1, 11, '#8a1418')
+        rect(b, x + 15, bot - 15, 7, 1, '#a81820')
+        rect(b, x + 16, bot - 16, 5, 1, '#c8202a')
+        rect(b, x + 17, bot - 17, 3, 1, '#c8202a')
+        rect(b, x + 17, bot - 12, 3, 1, '#2a1a1a')
+        rect(b, x + 17, bot - 9, 3, 2, '#f2c84a')
         break
       }
       case 'viyana': {
@@ -8378,7 +8588,8 @@ export class Renderer {
       if (pl.axis !== 'v') continue
       if (pl.max + pl.w < cx - 3 * T || pl.min > cx + this.viewW + 3 * T || pl.y < cy - 4 * T || pl.y > cy + this.viewH + 4 * T) continue
       const moving = pl.vs === 2 || pl.vs === 4
-      drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1, dir: pl.dir })
+      // şehir kılığı seçer (Londra otobüsü telsiz, Lizbon 28, nehir tekneleri); tel ve ray drawVehicle içinde çizilir
+      drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1, dir: pl.dir, city: this.city })
     }
   }
 
@@ -10477,7 +10688,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   paris: 'AMSTERDAM',
   amsterdam: 'PRAG',
   prag: 'VİYANA',
-  viyana: null,
+  viyana: 'BARSELONA',
+  barselona: 'LİZBON',
+  lizbon: 'LONDRA',
+  londra: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
