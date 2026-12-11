@@ -527,4 +527,22 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Riesenrad’ın kabini en tepeye vardı.', 'A Riesenrad cabin reached the very top.'],
     ['Bir faytonun nal sesleri Ring’de uzaklaştı.', 'A fiaker’s hoofbeats faded away along the Ring.'],
   ],
+  barselona: [
+    ['La Rambla’da bir sokak sanatçısı heykel gibi kıpırdamadan duruyor.', 'A street performer on La Rambla stands as still as a statue.'],
+    ['Limandan bir golondrina düdük çaldı.', 'A golondrina whistled in the harbour.'],
+    ['Sagrada Família’nın vinçleri gökte ağır ağır döndü.', 'The cranes over the Sagrada Família turned slowly in the sky.'],
+    ['Park Güell’in mozaik kertenkelesi güneşte parladı.', 'The mosaic lizard of Park Güell glittered in the sun.'],
+  ],
+  lizbon: [
+    ['Bir pencereden fado sesi yükseldi.', 'The sound of fado rose from a window.'],
+    ['Sarı bir tramvay çanını çalarak yokuştan indi.', 'A yellow tram rang its bell on the way down the hill.'],
+    ['Tejo’nun üstünde martılar çığlık attı.', 'Gulls cried over the Tagus.'],
+    ['Bir fırından taze tarçın kokusu geliyor.', 'The smell of fresh cinnamon drifts from a bakery.'],
+  ],
+  londra: [
+    ['Big Ben saat başını çaldı; bütün Westminster bir an sustu.', 'Big Ben struck the hour; all of Westminster fell quiet for a moment.'],
+    ['Kırmızı bir otobüs köprüde kornasını kısaca çaldı.', 'A red bus gave a short toot on the bridge.'],
+    ['Thames’in üstünden ince bir sis geçti.', 'A thin mist drifted over the Thames.'],
+    ['Kalenin kuzgunlarından biri surda bir kez gakladı.', 'One of the Tower’s ravens cawed once from the wall.'],
+  ],
 }

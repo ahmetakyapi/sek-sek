@@ -4948,6 +4948,119 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     puff(c, 5.6, 4, 1.8, 1.3, 8, 1, '#fbf6ea', '#d8c8b4')
     if (!halo) dab(c, 5, 3.4, 0.7, 0.4, 'rgba(255,255,255,0.9)')
   },
+  // Churros: beyaz porselen fincanda koyu sıcak çikolata, biri fincana batırılmış (ucu çikolatalı), biri önünde yatan iki
+  // yıldız kesitli, şekerli çubuk; oluklar boyunca ılık ışık ve koyu kızarıklık
+  barselona: (c) => {
+    const churro = (x0: number, y0: number, x1: number, y1: number, dip: boolean) => {
+      line(c, [x0, y0, x1, y1], 2.5, '#d48a3a')
+      if (halo) return
+      const dx = x1 - x0
+      const dy = y1 - y0
+      const l = Math.hypot(dx, dy)
+      const nx = -dy / l
+      const ny = dx / l
+      // oluklar: koyu kızarık iki şerit, aralarında açık hamur
+      for (const [k, col, w] of [[-0.55, 'rgba(140,70,24,0.65)', 0.35], [0.5, 'rgba(140,70,24,0.65)', 0.35], [-0.05, 'rgba(255,214,150,0.7)', 0.4]] as const)
+        line(c, [x0 + nx * k, y0 + ny * k, x1 + nx * k, y1 + ny * k], w, col, false)
+      // şeker taneleri: konumdan türeyen sabit benekler
+      for (let i = 1; i < 7; i++) {
+        const u = i / 7
+        const off = Math.sin(i * 2.7) * 0.8
+        dab(c, x0 + dx * u + nx * off, y0 + dy * u + ny * off, 0.26, 0.2, '#fffaf0')
+      }
+      if (dip) line(c, [x1 - dx * 0.22, y1 - dy * 0.22, x1, y1], 2.6, '#5a2a16')
+    }
+    // fincan: ardında batırılmış churro
+    churro(-6, -6, 2.4, 0.4, true)
+    shape(
+      c,
+      () => {
+        c.moveTo(0.4, 0)
+        c.lineTo(7, 0)
+        c.quadraticCurveTo(6.8, 5.4, 3.7, 5.6)
+        c.quadraticCurveTo(0.6, 5.4, 0.4, 0)
+      },
+      '#f6eee2',
+      '#b8a48c',
+    )
+    ring(c, 7.2, 2.2, 1.3, 0.7, '#f6eee2', '#9a8a74')
+    ell(c, 3.7, 0.1, 3.2, 0.95, '#5a2a16', '#2e140a')
+    if (!halo) {
+      dab(c, 2.8, -0.1, 1.2, 0.3, 'rgba(200,130,90,0.55)')
+      dab(c, 1.8, 2.4, 0.5, 1.6, 'rgba(255,255,255,0.7)')
+    }
+    // önde yatan churro
+    churro(-7, 4.6, -0.6, 3, false)
+  },
+  // Pastel de nata: kat kat çıtır hamur kabında muhallebi; tepesinde fırının kararttığı karamel lekeleri, üstte tarçın tozu
+  lizbon: (c) => {
+    // kabın yan yüzü: sarmal katları gösteren altın hamur
+    shape(
+      c,
+      () => {
+        c.moveTo(-6.4, -0.6)
+        c.lineTo(-5.2, 4.4)
+        c.quadraticCurveTo(0, 6.6, 5.2, 4.4)
+        c.lineTo(6.4, -0.6)
+      },
+      '#d8934a',
+      '#8a5420',
+    )
+    if (!halo) for (let i = 0; i < 4; i++) line(c, [-6 + i * 0.3, 0.6 + i * 1.1, 0, 2.2 + i * 1.1, 6 - i * 0.3, 0.6 + i * 1.1], 0.3, i % 2 ? 'rgba(255,220,160,0.6)' : 'rgba(130,70,26,0.55)', false)
+    // hamur ağzı ve muhallebi
+    ell(c, 0, -0.8, 6.6, 3.2, '#e8ac5e', '#9a6026')
+    ell(c, 0, -0.9, 5.2, 2.4, '#f8d878', '#c89a3a')
+    if (!halo) {
+      // karamel lekeleri: koyu çekirdek, çevresinde yanık kahve hale
+      for (const [x, y, r] of [[-2.2, -1.4, 1.2], [1.6, -0.4, 1.4], [2.8, -2, 0.8], [-0.4, 0.2, 0.7], [-3.4, -0.2, 0.6]] as const) {
+        dab(c, x, y, r * 1.5, r * 0.8, 'rgba(176,92,30,0.45)')
+        dab(c, x, y, r, r * 0.55, 'rgba(90,40,14,0.85)')
+      }
+      dab(c, -1.6, -2.4, 1.8, 0.4, 'rgba(255,248,220,0.7)')
+      for (const [x, y] of [[0.6, -2], [-1.2, -0.8], [3.4, -0.6]] as const) dab(c, x, y, 0.2, 0.15, 'rgba(110,60,30,0.8)')
+    }
+  },
+  // Scone: altın kabuklu yuvarlak çörek, ortadan bölünmüş; üstünde kaymak (clotted cream) ve parlak çilek reçeli
+  londra: (c) => {
+    // alt yarı: kısa silindir, yanı açık hamur, üstü kesik yüz
+    shape(
+      c,
+      () => {
+        c.moveTo(-6, 0.4)
+        c.lineTo(-5.6, 4.2)
+        c.quadraticCurveTo(0, 6.4, 5.6, 4.2)
+        c.lineTo(6, 0.4)
+      },
+      '#d49a52',
+      '#8a5a22',
+    )
+    if (!halo) {
+      line(c, [-5.6, 2.2, 0, 3.6, 5.6, 2.2], 0.45, 'rgba(255,230,180,0.6)', false)
+      for (const [x, y] of [[-3.6, 3.6], [2.6, 4.2], [-0.6, 4.6]] as const) dab(c, x, y, 0.5, 0.3, 'rgba(130,76,30,0.5)')
+    }
+    ell(c, 0, 0.4, 6, 2.6, '#f2dcaa', '#b8925a')
+    if (!halo) for (const [x, y] of [[-3.8, 0.6], [3.6, 1.2], [4.2, -0.2], [-2.6, 1.6]] as const) dab(c, x, y, 0.35, 0.22, 'rgba(170,120,60,0.6)')
+    // kaymak: kabarık krem
+    puff(c, 0, -1.2, 4, 1.8, 10, 1.4, '#fbf2d8', '#d8c49a')
+    // reçel: parlak koyu kırmızı damla, yanından süzülen
+    shape(
+      c,
+      () => {
+        c.moveTo(-2.6, -2.6)
+        c.quadraticCurveTo(-2.4, -5.4, 0.4, -5.2)
+        c.quadraticCurveTo(3, -5, 2.8, -2.6)
+        c.quadraticCurveTo(2.6, -1.2, 1.2, -1.6)
+        c.quadraticCurveTo(0.6, 0.2, -0.2, -1.4)
+        c.quadraticCurveTo(-2.6, -1.2, -2.6, -2.6)
+      },
+      '#c8283a',
+      '#6a0e1a',
+    )
+    if (!halo) {
+      dab(c, -0.8, -4, 0.9, 0.5, 'rgba(255,220,220,0.75)')
+      dab(c, 1.4, -3, 0.5, 0.3, 'rgba(120,10,30,0.6)')
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
@@ -5155,18 +5268,111 @@ export function drawVehicle(
   sc: number,
   t: number,
   w: number,
-  opt: { wire: [number, number]; moving: boolean; ready: boolean; dir: 1 | -1 },
+  opt: { wire: [number, number]; moving: boolean; ready: boolean; dir: 1 | -1; city?: CityKey },
 ): void {
   begin(c, x, y, sc)
   try {
-    if (look === 'boat') drawBoat(c, t, w, opt.moving, opt.dir)
-    else drawTram(c, t, w, opt.wire, opt.ready || opt.moving)
+    // şehre özgü görünüm (fizik ve boy aynı): Londra'da tramvay kırmızı iki katlı otobüs, tekne Thames nehir otobüsü; Lizbon'da
+    // sarı 28 numara tramvay ve turuncu-beyaz cacilheiro vapuru; Barselona'da tekne golondrina gezi teknesi
+    const busy = opt.ready || opt.moving
+    if (look === 'boat') drawBoat(c, t, w, opt.moving, opt.dir, BOAT_SKIN[opt.city ?? ''] ?? CANAL_BOAT)
+    else if (opt.city === 'londra') drawBus(c, t, w, busy, opt.dir)
+    else if (opt.city === 'lizbon') drawTram28(c, t, w, opt.wire, busy, opt.dir)
+    else drawTram(c, t, w, opt.wire, busy)
   } finally {
     end(c)
   }
 }
 
-function drawBoat(c: Ctx, t: number, w: number, moving: boolean, dir: 1 | -1) {
+/** teknenin kılığı: gövde ve şerit renkleri, lomboz, can simidi, kıç bayrağı, güvertenin ardındaki üst yapı (oyuncunun arkasında kalır) */
+type BoatSkin = {
+  hull: string
+  hullD: string
+  stripe: string
+  port: string | null
+  deck: [string, string, string]
+  ring: string | null
+  flag: string | null
+  top?: (c: Ctx, t: number, w: number, bow: number, stern: number, s: number) => void
+}
+
+const CANAL_BOAT: BoatSkin = { hull: '#2f5d7a', hullD: '#1f3e56', stripe: '#f2ece0', port: '#bfe0ea', deck: ['#c79a62', '#8a5a34', '#f0d2a0'], ring: '#e8573e', flag: '#d6403a' }
+
+/** kıça yakın alçak kabin: güvertenin kıç yarısında, yuvarlak köşeli; pencere şeridi gövdenin rengine göre */
+function cabin(c: Ctx, stern: number, s: number, len: number, h: number, fill: string, edge: string, glass: string) {
+  const a = stern + s * 1.5
+  const b = stern + s * len
+  const x0 = Math.min(a, b)
+  const x1 = Math.max(a, b)
+  shape(c, () => c.roundRect(x0, -0.4 - h, x1 - x0, h, 2.2), fill, edge)
+  poly(c, [x0 + 1.4, -h + 1.8, x1 - 1.4, -h + 1.8, x1 - 1.4, -h + 4.8, x0 + 1.4, -h + 4.8], glass)
+  for (let k = x0 + 5.2; k < x1 - 2; k += 4.4) line(c, [k, -h + 1.8, k, -h + 4.8], 0.5, fill, false)
+  dab(c, x0 + 3 + (x1 - x0) * 0.1, -h + 2.6, 1.6, 0.4, 'rgba(255,255,255,0.45)')
+}
+
+const BOAT_SKIN: Record<string, BoatSkin> = {
+  // Thames nehir otobüsü (katamaran): lacivert gövde, ince kırmızı şerit, kıçta uzun alçak kabin, koyu cam
+  londra: {
+    hull: '#26324e',
+    hullD: '#141c30',
+    stripe: '#d8403a',
+    port: null,
+    deck: ['#9aa4b4', '#5a6474', '#e0e6ee'],
+    ring: null,
+    flag: null,
+    top: (c, _t, w, _bow, stern, s) => {
+      cabin(c, stern, s, w * 0.62, 9, '#e6eaf0', '#8a94a6', '#2e3e5e')
+      line(c, [stern + s * 3, -9.6, stern + s * w * 0.56, -9.6], 0.6, '#d8403a', false)
+    },
+  },
+  // cacilheiro: Tejo'nun turuncu-beyaz vapuru; turuncu gövde, beyaz bant, kıçta beyaz kabin ve turuncu-siyah baca
+  lizbon: {
+    hull: '#e8742a',
+    hullD: '#9a4214',
+    stripe: '#f6f0e4',
+    port: '#8ab8cc',
+    deck: ['#b8a68c', '#7a6a52', '#e8dcc4'],
+    ring: '#f6f0e4',
+    flag: null,
+    top: (c, t, w, _bow, stern, s) => {
+      cabin(c, stern, s, w * 0.5, 8, '#f6f0e4', '#a89a84', '#4a6a82')
+      const fx = stern + s * w * 0.24
+      poly(c, [fx - 1.6, -8.4, fx + 1.6, -8.4, fx + 1.3, -14, fx - 1.3, -14], '#e8742a', '#9a4214')
+      poly(c, [fx - 1.4, -14, fx + 1.4, -14, fx + 1.3, -15.4, fx - 1.3, -15.4], '#2a2630')
+      // bacadan ağır duman
+      for (let i = 0; i < 2; i++) {
+        const k = (t * 0.5 + i * 0.5) % 1
+        c.globalAlpha = 0.5 * (1 - k)
+        dab(c, fx - s * k * 4, -16.6 - k * 4, 1.2 + k * 1.4, 0.9 + k, '#eeeaf0')
+        c.globalAlpha = 1
+      }
+    },
+  },
+  // golondrina: Barselona limanının beyaz gezi teknesi; mavi şerit, cilalı ahşap küpeşte, uçtan uca tente ve direkler
+  barselona: {
+    hull: '#f2eee4',
+    hullD: '#a8a090',
+    stripe: '#2c62c8',
+    port: null,
+    deck: ['#b88452', '#7a5030', '#eccaa0'],
+    ring: '#e8573e',
+    flag: '#f6c835',
+    top: (c, _t, w) => {
+      for (const px of [1.2, w - 1.2]) line(c, [px, -0.4, px, -27], 0.7, '#8a5a34', false)
+      poly(c, [-1.6, -30, w + 1.6, -30, w + 0.8, -26.8, -0.8, -26.8], '#f6f2e8', '#b8ae9a')
+      // tente eteğinde mavi-beyaz fistolar
+      c.beginPath()
+      for (let k = -0.8; k < w + 0.8; k += 3.2) {
+        c.moveTo(k, -26.8)
+        c.quadraticCurveTo(k + 1.6, -24.6, k + 3.2, -26.8)
+      }
+      c.fillStyle = '#2c62c8'
+      c.fill()
+    },
+  },
+}
+
+function drawBoat(c: Ctx, t: number, w: number, moving: boolean, dir: 1 | -1, sk: BoatSkin) {
   // sallantı: su yüzünde yavaş iniş çıkış ve hafif yatma (fizik sabit; yalnız çizim)
   const bob = Math.sin(t * 2.1) * 0.7
   const tilt = Math.sin(t * 1.6 + 0.8) * 0.025
@@ -5177,19 +5383,23 @@ function drawBoat(c: Ctx, t: number, w: number, moving: boolean, dir: 1 | -1) {
   const stern = dir > 0 ? 0 : w
   const s = dir
   // gövde: gidiş yönünde yukarı kıvrılan baş, kıç düz; kendi koyusundan hat, alt yarısı serin gölge
-  poly(c, [stern, 0.6, bow - s * 4, 0.6, bow + s * 1.6, -2.2, bow - s * 1.5, 6.4, stern + s * 2, 7.6, stern, 5.4], '#2f5d7a', '#1f3e56')
-  // beyaz şerit ve lomboz sırası
-  line(c, [stern + s * 1, 3, bow - s * 3, 3], 1.1, '#f2ece0', false)
-  for (let k = 7; k < w - 8; k += 9) dab(c, dir > 0 ? k : w - k, 4.8, 1, 0.8, '#bfe0ea')
-  // ahşap güverte: üstte ılık ışık bandı (sol üstten), uçta korkuluk direkleri (yürüme yolunu kapatmaz)
-  poly(c, [stern, -0.4, bow - s * 4, -0.4, bow - s * 4, 1.2, stern, 1.2], '#c79a62', '#8a5a34')
-  line(c, [stern + s * 0.5, -0.2, bow - s * 5, -0.2], 0.45, '#f0d2a0', false)
+  poly(c, [stern, 0.6, bow - s * 4, 0.6, bow + s * 1.6, -2.2, bow - s * 1.5, 6.4, stern + s * 2, 7.6, stern, 5.4], sk.hull, sk.hullD)
+  // şerit ve lomboz sırası
+  line(c, [stern + s * 1, 3, bow - s * 3, 3], 1.1, sk.stripe, false)
+  if (sk.port) for (let k = 7; k < w - 8; k += 9) dab(c, dir > 0 ? k : w - k, 4.8, 1, 0.8, sk.port)
+  // üst yapı (kabin, baca, tente): güvertenin ardında, yolcunun arkasında kalır
+  sk.top?.(c, t, w, bow, stern, s)
+  // güverte: üstte ılık ışık bandı (sol üstten), uçta korkuluk direkleri (yürüme yolunu kapatmaz)
+  poly(c, [stern, -0.4, bow - s * 4, -0.4, bow - s * 4, 1.2, stern, 1.2], sk.deck[0], sk.deck[1])
+  line(c, [stern + s * 0.5, -0.2, bow - s * 5, -0.2], 0.45, sk.deck[2], false)
   // can simidi (gövde yanında)
-  ring(c, stern + s * 9, 3.6, 1.5, 0.9, '#e8573e')
-  // kıçta küçük bayrak (Amsterdam'ın kırmızı-siyah-kırmızısı yerine sade kırmızı-beyaz), rüzgârda dalgalanır
-  line(c, [stern + s * 1.2, 0, stern + s * 1.2, -9], 0.5, '#5a4632', false)
-  const fl = Math.sin(t * 6) * 0.6
-  poly(c, [stern + s * 1.2, -9, stern - s * 3.6, -8.4 + fl, stern + s * 1.2, -6.6], '#d6403a')
+  if (sk.ring) ring(c, stern + s * 9, 3.6, 1.5, 0.9, sk.ring)
+  // kıçta küçük bayrak, rüzgârda dalgalanır
+  if (sk.flag) {
+    line(c, [stern + s * 1.2, 0, stern + s * 1.2, -9], 0.5, '#5a4632', false)
+    const fl = Math.sin(t * 6) * 0.6
+    poly(c, [stern + s * 1.2, -9, stern - s * 3.6, -8.4 + fl, stern + s * 1.2, -6.6], sk.flag)
+  }
   lit(c, w * 0.35, 1.6, w * 0.22, 1.2)
   // su hattı: gövdenin altı suya gömülü görünür (yarı saydam su bandı), giderken pruvada köpük
   c.fillStyle = 'rgba(70,160,180,0.5)'
@@ -5233,6 +5443,93 @@ function drawTram(c: Ctx, t: number, w: number, wire: [number, number], busy: bo
   ell(c, 0, 2, 1.6, 1.7, '#e0b04a', '#9a6e24')
   dab(c, -0.5, 1.4, 0.5, 0.5, '#fff2c0')
   c.restore()
+}
+
+/**
+ * Lizbon'un 28 numara tramvayı (Remodelado): kapalı sarı vagon, krem çatı, ahşap çerçeveli pencereler, tek tel çubuğu
+ * (pantograf yok: ucunda tekerlekli sırık gidişin tersine yatar), önde hat tabelası. Havai tel, direkler ve ray aynı.
+ */
+function drawTram28(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1) {
+  const WIRE = -44
+  for (const px of [wire[0] - 1, wire[1] + 1]) line(c, [px, 10, px, WIRE - 2], 0.9, '#4a4f5a', false)
+  line(c, [wire[0] - 1, WIRE, wire[1] + 1, WIRE], 0.4, '#2e323a', false)
+  line(c, [wire[0], 10.2, wire[1], 10.2], 0.7, '#8a929e', false)
+  for (const wx of [7, w - 7]) {
+    ell(c, wx, 8, 2.2, 2.2, '#3a3440', '#24202c')
+    dab(c, wx - 0.6, 7.4, 0.6, 0.6, '#9a96a6')
+  }
+  const Y = '#f2c230'
+  const YD = '#a8780e'
+  // tel çubuğu: çatıdan tele, gidişin tersine yatık; kalkarken titrer
+  const mx = w / 2
+  const k = busy ? Math.sin(t * 9) * 0.4 : 0
+  line(c, [mx + dir * 3, -33, mx - dir * 8, WIRE + 1 + k], 0.6, '#3a3e48', false)
+  ell(c, mx - dir * 8, WIRE + 0.6 + k, 0.9, 0.9, '#5a5e68')
+  // gövde: alt panel, pencere kuşağı (yolcu önünde durur), üst panel, krem çatı
+  poly(c, [-1, -0.2, w + 1, -0.2, w + 0.4, 6.8, -0.4, 6.8], Y, YD)
+  line(c, [0, 2.4, w, 2.4], 0.8, '#f6ecd4', false)
+  shape(c, () => c.roundRect(-1, -30, w + 2, 30, 2.4), Y, YD)
+  // pencereler: ahşap çerçeve, soluk cam (arkası seçilir)
+  const n = Math.max(2, Math.round(w / 11))
+  const pw = (w - 2) / n
+  for (let i = 0; i < n; i++) {
+    const x0 = 1 + i * pw
+    poly(c, [x0 + 0.7, -25, x0 + pw - 0.7, -25, x0 + pw - 0.7, -10, x0 + 0.7, -10], 'rgba(204,228,236,0.85)', '#7a5a34')
+    dab(c, x0 + pw * 0.35, -22, pw * 0.18, 1.6, 'rgba(255,255,255,0.45)')
+  }
+  line(c, [-1, -8, w + 1, -8], 0.9, '#f6ecd4', false)
+  poly(c, [-2, -33.4, w + 2, -33.4, w + 1, -29.6, -1, -29.6], '#f4ecd8', '#b8a27a')
+  line(c, [-1.6, -33, w + 1.6, -33], 0.5, '#fffaf0', false)
+  // önde hat tabelası: koyu kutu, açık hat
+  const fx = dir > 0 ? w - 7 : 1
+  poly(c, [fx, -32.6, fx + 6, -32.6, fx + 6, -30.2, fx, -30.2], '#2a2630')
+  line(c, [fx + 1.4, -31.4, fx + 4.6, -31.4], 0.6, '#f6c835', false)
+  lit(c, w * 0.3, -20, w * 0.22, 1.4)
+  // ön direkte çan
+  const swing = busy ? Math.sin(t * 14) * 0.5 : 0
+  c.save()
+  c.translate(dir > 0 ? w - 0.6 : 0.6, -27)
+  c.rotate(swing)
+  ell(c, 0, 2, 1.4, 1.5, '#e0b04a', '#9a6e24')
+  c.restore()
+}
+
+/**
+ * Londra'nın kırmızı iki katlı otobüsü (tramvayın yerine; kural ve boy aynı): iki pencere katı (yolcu önünde durur), katlar
+ * arasında krem çizgi, yuvarlak çatı, önde hat tabelası ve far. Havai tel, direk ve ray yok; yolda yumuşak gölge.
+ */
+function drawBus(c: Ctx, t: number, w: number, busy: boolean, dir: 1 | -1) {
+  const R = '#d4302a'
+  const RD = '#8a1a16'
+  dab(c, w / 2, 10.2, w / 2 + 3, 1, 'rgba(30,20,30,0.3)')
+  const shake = busy ? Math.sin(t * 30) * 0.15 : 0
+  c.translate(0, shake)
+  // tekerlekler: siyah lastik değil koyu gri, kırmızı jant
+  for (const wx of [7, w - 7]) {
+    ell(c, wx, 7.6, 2.6, 2.6, '#3a3640', '#24202c')
+    ell(c, wx, 7.6, 1.2, 1.2, RD)
+    dab(c, wx - 0.7, 6.9, 0.6, 0.6, '#9a96a6')
+  }
+  poly(c, [-1, -0.2, w + 1, -0.2, w + 0.6, 6.4, -0.6, 6.4], R, RD)
+  // gövde: iki kat, yuvarlak çatı
+  shape(c, () => c.roundRect(-1.2, -31, w + 2.4, 31, [3.6, 3.6, 0.8, 0.8]), R, RD)
+  const n = Math.max(2, Math.round(w / 10))
+  const pw = (w - 2) / n
+  for (const [top, bot] of [[-27.4, -18.6], [-13.6, -3.4]] as const)
+    for (let i = 0; i < n; i++) {
+      const x0 = 1 + i * pw
+      poly(c, [x0 + 0.6, top, x0 + pw - 0.6, top, x0 + pw - 0.6, bot, x0 + 0.6, bot], 'rgba(196,220,234,0.86)', '#5a1612')
+      dab(c, x0 + pw * 0.32, top + 1.8, pw * 0.16, 1.4, 'rgba(255,255,255,0.45)')
+    }
+  // katlar arası krem çizgi, çatı ışığı
+  line(c, [-1, -16, w + 1, -16], 0.9, '#f2e6c8', false)
+  line(c, [1.4, -30.2, w - 1.4, -30.2], 0.5, 'rgba(255,214,200,0.6)', false)
+  lit(c, w * 0.3, -24, w * 0.24, 1.6)
+  // önde hat tabelası (koyu, kehribar yazı izi) ve far
+  const fx = dir > 0 ? w - 8 : 1
+  poly(c, [fx, -17.6, fx + 7, -17.6, fx + 7, -14.6, fx, -14.6], '#2a2630')
+  line(c, [fx + 1.2, -16.1, fx + 5.8, -16.1], 0.6, '#f6c835', false)
+  ell(c, dir > 0 ? w + 0.4 : -0.4, 4.2, 0.9, 0.9, '#fff2c0', '#b8901c')
 }
 
 /**

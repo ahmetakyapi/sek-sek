@@ -232,6 +232,12 @@ export const SCALES: Record<CityKey, Makam> = {
   prag: { root: 57, steps: [0, 2, 3, 5, 7, 8, 11, 12] },
   // Viyana: majör, vals
   viyana: { root: 58, steps: [0, 2, 4, 5, 7, 9, 11, 12] },
+  // Barselona: frigyen dominant, flamenko gitarının dizisi
+  barselona: { root: 52, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Lizbon: doğal minör, fadonun hüznü
+  lizbon: { root: 55, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Londra: majör, Westminster çanlarının dizisi
+  londra: { root: 62, steps: [0, 2, 4, 5, 7, 9, 11, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

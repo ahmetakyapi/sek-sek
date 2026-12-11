@@ -34,8 +34,9 @@ const BELOW = 16
  * benekli (mika ve feldispat) granit blok
  */
 type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'coal' | 'quadratum' | 'marble' | 'mossy' | 'canyon' | 'sand' | 'schist' | 'karst' | 'granite'
-/** merlon: taş silmenin altında mazgallı burç dişleri; cini: taş silmenin altında çini şerit (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot */
-type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'dry'
+/** merlon: taş silmenin altında mazgallı burç dişleri; cini: taş silmenin altında çini şerit; calcada: taş silmenin altında siyah-beyaz
+ *  Portekiz mozaiği (calçada) şeridi (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot */
+type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry'
 /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
 type Layered = 'strata' | 'earth' | 'coal' | 'canyon' | 'sand'
 const layered = (m: Material): m is Layered => m === 'strata' || m === 'earth' || m === 'coal' || m === 'canyon' || m === 'sand'
@@ -177,6 +178,12 @@ const LOOK: Record<CityKey, Look> = {
   prag: { mat: 'granite', cap: 'stone' },
   // Viyana: Ring'in açık granit kesme taşı, sıra sıra; üstü saray bahçesinin budanmış çimeni
   viyana: { mat: 'quadratum', cap: 'grass' },
+  // Barselona: Barri Gòtic duvarlarının bal rengi Montjuïc kumtaşı, kesme bloklar; üstü taş silme, altında Gaudí'nin trencadís şeridi
+  barselona: { mat: 'ashlar', cap: 'cini' },
+  // Lizbon: Belém'in ve Baixa'nın krem lioz kireçtaşı, damarlı iri bloklar; üstü taş silme, altında siyah-beyaz calçada şeridi
+  lizbon: { mat: 'marble', cap: 'calcada' },
+  // Londra: sarı-gri London stock tuğlası; üstü gri granit bordür taşı
+  londra: { mat: 'brick', cap: 'stone' },
 }
 
 /**
@@ -214,6 +221,10 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   prag: { mat: 'sand', cap: 'stone', pal: { tile: '#c4a476', tileLight: '#e8cc9a', tileDark: '#4e3e2e', tileTop: '#9a928a' } },
   // Hofburg avlusu (Viyana): sarayın krem-ak mermeri, damarlı iri bloklar; üstü taş silme
   viyana: { mat: 'marble', cap: 'stone', pal: { tile: '#dccfb8', tileLight: '#f6ead4', tileDark: '#5e5246', tileTop: '#ece0c8' } },
+  // Casa Batlló (Barselona): Gaudí'nin kemik gibi oyulmuş, yuvarlak kenarlı krem Montjuïc kumtaşı; üstü taş silme ve trencadís şeridi
+  barselona: { mat: 'karst', cap: 'cini', pal: { tile: '#e2d2b0', tileLight: '#f8eacc', tileDark: '#5e5040', tileTop: '#eedcb8' } },
+  // Londra Metrosu: peron duvarının krem sırlı karoları, sıra sıra; üstü hat renklerinde çini frizli peron kenarı
+  londra: { mat: 'quadratum', cap: 'cini', pal: { tile: '#d6ceb6', tileLight: '#f2ead4', tileDark: '#4a4440', tileTop: '#9a958c' } },
 }
 
 /** konumdan türeyen 0..1 sayı: aynı yer hep aynı değeri verir */
@@ -1059,7 +1070,7 @@ export class TerrainHD {
       // yüzeyin yaşanmışlığı: örtünün altından sarkan yosun, kök, akıntı izi, liken, çatlağa dolmuş kar
       for (const inside of this.zone ? [false, true] : [false]) {
       const lk = this.lookAt(inside)
-      const cap = lk.cap === 'merlon' || lk.cap === 'cini' ? 'stone' : lk.cap
+      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' ? 'stone' : lk.cap
       const patch = new Path2D()
       const fleck = new Path2D()
       const line = new Path2D()
@@ -2547,6 +2558,10 @@ export class TerrainHD {
       this.cini(c, x0, x1, y)
       cap = 'stone'
     }
+    if (cap === 'calcada') {
+      this.calcada(c, x0, x1, y)
+      cap = 'stone'
+    }
     const color = cap === 'snow' ? '#eef5fc' : cap === 'dry' ? mix(DRY, s.tileTop, 0.18) : s.tileTop
     const grassy = cap === 'grass' || cap === 'dry'
     // örtünün kalınlığı (x'e göre): taşta düz; çimende yuvarlak öbekler, yer yer sarkan tutam; karda yumuşak, iri sarkmalar
@@ -3023,6 +3038,37 @@ export class TerrainHD {
     c.fillStyle = 'rgba(255,255,255,0.7)'
     c.fill(glint)
     // şeridin altında ince koyu derz: taşa oturmuş dursun
+    c.strokeStyle = 'rgba(40,26,30,0.35)'
+    c.lineWidth = 0.6
+    c.beginPath()
+    c.moveTo(a, top + h + 0.3)
+    c.lineTo(b, top + h + 0.3)
+    c.stroke()
+  }
+
+  /** Lizbon kaldırımı (calçada portuguesa): kireçtaşı beyazı küçük küp taşlar, içinden Rossio'nun siyah bazalt dalgası geçer; desen
+   *  dünya x'ine bağlı, karodan karoya kesintisiz akar */
+  private calcada(c: Ctx, x0: number, x1: number, y: number) {
+    const top = y + 3.2
+    const h = 5.6
+    const a = x0 + 1.5
+    const b = x1 - 1.5
+    if (b - a < 3) return
+    const Q = 1.4
+    c.fillStyle = '#efe8d8'
+    c.fillRect(a, top, b - a, h)
+    const joint = new Path2D()
+    const ink = new Path2D()
+    for (let k = Math.ceil(a / Q); k * Q < b - 1; k++) {
+      const gx = k * Q
+      for (let j = 0; j < 4; j++) if ((k + j) % 2 === 0) joint.rect(gx, top + j * Q, Q - 0.25, Q - 0.25)
+      const wy = top + h / 2 + Math.sin(gx / 4.6) * 1.5 - 0.9
+      ink.rect(gx, wy, Q - 0.2, 1.9)
+    }
+    c.fillStyle = 'rgba(176,164,140,0.35)'
+    c.fill(joint)
+    c.fillStyle = '#2a282c'
+    c.fill(ink)
     c.strokeStyle = 'rgba(40,26,30,0.35)'
     c.lineWidth = 0.6
     c.beginPath()

@@ -10,7 +10,7 @@ görünmez. Avrupa'nın kendi haritalı ekranı var (`EuropeBook.tsx`); Amerika 
 ekranında açılır (`WorldBook.tsx`). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Avrupa Defteri (6/12 oynanır)
+## Avrupa Defteri (9/12 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -20,9 +20,9 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 4 | Amsterdam | Orta | kanal teknesi, açılır köprüler, Kanal Balıkçılı | ✅ 11 Aralık 2026 |
 | 5 | Prag | Zor | tramvay, açılır köprü, Prag Golemi | ✅ 11 Aralık 2026 |
 | 6 | Viyana | Zor | Ring tramvayı, Çift Başlı Kartal | ✅ 11 Aralık 2026 |
-| 7 | Barselona | | Sagrada Familia iskelesi, Park Güell mozaiği | Yakında |
-| 8 | Lizbon | | yokuş tramvayı (`/` akrabası), azulejo, Belém | Yakında |
-| 9 | Londra | | çift katlı otobüs, Thames, saat kulesi | Yakında |
+| 7 | Barselona | Orta | Sagrada Família iskelesi, Park Güell mozaiği, Mozaik Ejder | ✅ 12 Aralık 2026 |
+| 8 | Lizbon | Orta | Tramvay 28, Santa Justa asansörü, Belém gelgiti, Belém Gergedanı | ✅ 12 Aralık 2026 |
+| 9 | Londra | Zor | çift katlı otobüs, Thames, Tower Bridge, metro kapıları, Kule Kuzgunu | ✅ 12 Aralık 2026 |
 | 10 | Berlin | | duvar parçaları, U-Bahn, Brandenburg Kapısı | Yakında |
 | 11 | Venedik | | gondol (`-` teknesinin akrabası), köprüler, gelgit (Mersin `A`) | Yakında |
 | 12 | Budapeşte | | termal hamam (Afyon havuz teyzesi akrabası), Zincirli Köprü | Yakında |

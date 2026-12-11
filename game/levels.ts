@@ -71,6 +71,9 @@ import { road as parisRoad } from './cities/paris'
 import { road as amsterdamRoad } from './cities/amsterdam'
 import { road as pragRoad } from './cities/prag'
 import { road as viyanaRoad } from './cities/viyana'
+import { road as barselonaRoad } from './cities/barselona'
+import { road as lizbonRoad } from './cities/lizbon'
+import { road as londraRoad } from './cities/londra'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1242,6 +1245,9 @@ const DECOR_CYCLE: Record<string, string> = {
   amsterdam: 'tzl',
   prag: 'lzt',
   viyana: 'tzl',
+  barselona: 'lzt',
+  lizbon: 'tzl',
+  londra: 'lzt',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4182,6 +4188,114 @@ export const EUROPE: LevelDef[] = [
       'Ring: hepsi bir arada. Kabini bekle, avlunun bacasında sek, dikenin üstündeki çatlak köprüde durmadan koş. Opera ileride.',
     ],
     map: roadMap(viyanaRoad),
+  },
+  {
+    id: 'barselona',
+    city: 'barselona',
+    book: 'avrupa',
+    country: 'İspanya',
+    name: 'Barselona',
+    nickname: 'Gaudí’nin Şehri',
+    plate: 34,
+    subtitle: 'Mozaikler ve Kuleler',
+    difficulty: 'Orta',
+    note: 'Bu sayfaya kırık bir mavi çini parçası yapıştırılmış. Altında: ‘Barselona’da hiçbir şey dümdüz değil; bank kıvrılır, çatı pul pul parlar, kuleler yüz yıldır göğe uzanır. Yolu da churros gibi ye: acele etmeden, çikolataya batıra batıra.’',
+    npcs: [
+      { name: 'Churrero Jordi Usta', look: 'usta', text: 'Hola! Churros sıcakken, çikolataya banarak yenir. Üçünü yola düşürdüm: biri Boqueria’nın damında, biri Sagrada’nın kulesinin damında, biri Park Güell’in yılan bankında. Damdan inince dönüp pazarın arkasına bak: karanlık bir kapı daha var.' },
+      { name: 'Çiçekçi Montserrat Teyze', look: 'teyze', text: 'Kırk yıl Rambla’da çiçek sattım, şimdi limandayım. Golondrinalar yüz yılı aşkın süredir burada gider gelir. İkincisi iskeleye yanaşmaz, duruşu gibi atla; denize düşen yüzer, korkma.' },
+      { name: 'Mimarlık Öğrencisi Pau', look: 'genc', text: 'Gaudí bu kiliseye kırk yıldan fazla emek verdi, yapımı hâlâ sürüyor. Asansörler iskeleye malzeme taşır, sen de bin. Kulenin damına çıkmak istersen sütunun altından gir, duvardan duvara sek.' },
+      { name: 'Teleferikçi Xavi Amca', look: 'amca', text: 'Montjuïc’in teleferiği seni kaleye çıkarır; 1992 Olimpiyatları da bu tepedeydi. Halata asıl, vadinin öbür yanında bırak. Hendeğin köprüsü çatlak taş: durma, koş. Meydan kapısı kalenin önünde.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Churros gibi kıvrıldın, kalk!', 'Sagrada bile yüz yılı aşkındır bitmedi, acele etme.', 'Gaudí düz çizgiyi sevmezdi; sen de düz düşme.', 'Hola, yeniden!'],
+    item: 'Churros',
+    intro: 'La Rambla’nın kulübelerinden Boqueria’nın damına zıpla, Barceloneta’da golondrinaya bin. Sagrada Família’nın iskelesinde yük asansörleriyle ve duvar sekmesiyle tırman, Park Güell’de yayla terasa fırla, Montjuïc’te teleferikle vadiyi geç. Meydan yolunda Casa Batlló’nun renkli camları plakayla yer değiştirir.',
+    facts: [
+      { title: 'Sagrada Família', text: 'Yapımı 1882’de başladı; Gaudí 1926’daki ölümüne dek kırk yılı aşkın süre bu kilise üzerinde çalıştı. Bugün de yapımı sürüyor.' },
+      { title: 'Trencadís', text: 'Park Güell’in dalgalı bankı kırık çini ve cam parçalarıyla kaplıdır. Bu mozaiğe Katalanca trencadís denir.' },
+      { title: 'Churros', text: 'Yıldız ağızlı bir huniden sıkılıp kızgın yağda kızartılan hamur tatlısıdır; İspanya’da çoğu zaman koyu sıcak çikolataya batırılarak yenir.' },
+    ],
+    secret: { title: 'La Boqueria', text: 'La Boqueria, Orta Çağ’da şehir surlarının kapısı önünde kurulan açık pazardan doğdu. Bugünkü binasının yapımı 19. yüzyılda başladı.' },
+    hints: [
+      'La Rambla: kulübelerin üstünden zıpla, basamaktan Boqueria’nın damına çık. Kuru çukurun üstünde zıplarken dash’e bas; ilerideki çukurun dibi dikenli.',
+      'Barceloneta: golondrina iskelede bekler, üstüne zıpla ve karşıya geç. Suya düşersen yüzerek kıyıya çık. İkinci tekne iskeleye varmadan durur: oradan atla.',
+      'Sagrada Família: yük asansörü seni iskeleye çıkarır, ikincisi dikenli kuyunun üstünden kuleye. Sonra sütunun altından gir, iki duvar arasında sekerek tırman.',
+      'Park Güell: mozaik merdivenden çık, yay seni terasa fırlatır. Terasın çatlak taşı seni salona indirir. Dikenli çukurun üstündeki çatlak taşta durmadan koş.',
+      'Montjuïc: teleferik halatının altından zıpla, asıl ve ←→ ile vadiyi geç; düzlüğün üstünde bırak. Dikenli çukuru zıpla + dash ile aş, yayla sura çık.',
+    ],
+    map: roadMap(barselonaRoad),
+  },
+  {
+    id: 'lizbon',
+    city: 'lizbon',
+    book: 'avrupa',
+    country: 'Portekiz',
+    name: 'Lizbon',
+    nickname: 'Fado’nun Şehri',
+    plate: 351,
+    subtitle: 'Yokuşlar ve Tejo',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın arasına mavi beyaz bir azulejo kırığı sıkışmış. Kenarına yazılmış: ‘Lizbon’da yokuşu tramvay çıkar, nehri vapur geçer. Tejo gelir gider; bekleyen, kulenin dibinden yürür.’',
+    npcs: [
+      { name: 'Pastelci Duarte Usta', look: 'usta', text: 'Olá! Pastel de nata fırından çıktığı an yenir; üstüne tarçın, yanına bir kahve. Üçünü yola düşürdüm: biri Santa Luzia terasının üstünde, biri Carmo’nun yıkık kemerlerinin tepesinde, sonuncusu Belém’de Padrão’nun başında.' },
+      { name: 'Teresa Teyze', look: 'teyze', text: 'Alfama, 1755 depreminden en az zarar gören mahalledir; sokakları hâlâ eskisi gibi dolambaç. Terastan inince dönüp arkana bak: duvarın dibinde karanlık bir kemer var, biri içine eski bir pul düşürmüş.' },
+      { name: 'Vatman Rui', look: 'amca', text: 'Sarı tramvaylar yüz yılı aşkın süredir bu yokuşları tırmanır. Durakta bekleriz: zıpla, bin, çanı ben çalarım. Ray bitene dek inme; ikinci hattın altında diken var.' },
+      { name: 'Fado Şarkıcısı Inês', look: 'genc', text: 'Fado özlemin şarkısıdır; biz ona saudade deriz. Asansör seni Carmo’ya çıkarır; manastırın çatısı 1755 depreminde çöktü, kemerleri hâlâ göğe açık. Duvarın altından gir, iki duvar arasında sek: kemerlerin tepesinde tatlı bir koku var.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Yokuş yorar, tramvay bekler; kalk!', 'Saudade bile seni durduramaz.', 'Alfama’da herkes bir kez tökezler.', 'Bir pastel de nata ye, yeniden dene.'],
+    item: 'Pastel de nata',
+    intro: 'Alfama’nın dik basamaklarını tırman, sarı Tramvay 28’e bin, Santa Justa Asansörü’yle Carmo’nun yıkık manastırına çık. Praça do Comércio’dan cacilheiro vapuruyla Tejo’yu geç, Belém’de Padrão’nun tepesine var. Meydan yolunda Tejo’nun gelgiti Belém Kulesi’nin burcunu doldurup boşaltır.',
+    facts: [
+      { title: 'Tramvay 28', text: 'Lizbon’un sarı tramvayları dar ve dik sokaklara göre küçük yapılır; 28 numaralı hat Graça’dan, Alfama’dan ve Baixa’dan geçer.' },
+      { title: 'Santa Justa Asansörü', text: '1902’de açılan bu demir kule, aşağı şehir Baixa’yı tepedeki Largo do Carmo’ya bağlar.' },
+      { title: 'Pastel de nata', text: 'Tarifinin Belém’deki Jerónimos Manastırı’ndan kaldığı anlatılır; manastırın yanındaki fırın onu 1837’den beri satar.' },
+    ],
+    secret: { title: 'Belém Kulesi', text: 'Tejo’nun ağzını korumak için 16. yüzyılın başında yapıldı; duvarındaki taş gergedanın, 1515’te Lizbon’a getirilen gerçek bir gergedanı andığı söylenir.' },
+    hints: [
+      'Alfama: dik basamakları tırman, terastan aşağı atla. Çatlak taşta durma, koş. Hendeğin üstünden zıpla, havadayken dash’e bas; ilerideki hendeğin dibi dikenli.',
+      'Tramvay 28 durakta bekler: zıplayarak bin, ray bitince in. Çukura düşersen soldaki basamaklardan çık. İkinci hattın altı dikenli; ray bitene dek inme.',
+      'Santa Justa Asansörü: tahtaya zıpla, seni köprüye çıkarır; köprüden Carmo’ya yürü. Manastırın duvarının altından gir, iki duvar arasında seke seke kemerlerin tepesine tırman.',
+      'Cais das Colunas: cacilheiro iskelede bekler; üstüne in, seni karşıya taşır, düşersen yüz. İkinci vapur iskeleye dört karo kala durur, altında akıntı var: zıpla, havada dash at.',
+      'Belém: dikenli yarığı zıpla ve dash’le aş. Padrão’nun asansörü anıtın tepesine çıkarır. Kuleye giden çatlak taş geçitte durmadan koş; meydan kapısı kulenin önünde.',
+    ],
+    map: roadMap(lizbonRoad),
+  },
+  {
+    id: 'londra',
+    city: 'londra',
+    book: 'avrupa',
+    country: 'Birleşik Krallık',
+    name: 'Londra',
+    nickname: 'Sisli Şehir',
+    plate: 44,
+    subtitle: 'Thames Boyunca Kaleye',
+    difficulty: 'Zor',
+    note: 'Bu sayfada kurumuş bir çay lekesi var, yanına el yazısıyla bir metro haritası çizilmiş. Kenarında: ‘Londra’da her şey sıra bekler: otobüs, köprü, çay. Sırana sabret, sonra koş.’',
+    npcs: [
+      { name: 'Fırıncı Harriet Usta', look: 'teyze', text: 'Scone fırından yeni çıktı, kreması da reçeli de hazır! Bugün üç tanesi yola düştü: biri Big Ben’in tepesinde, biri South Bank’ta OXO Kulesi’nin damında, biri Tower Bridge’de, asansörün çıktığı yüksek geçitte. Big Ben’e sarayın duvarının altından gir, iki duvar arasında seke seke çık.' },
+      { name: 'Çaycı Margaret Teyze', look: 'teyze', text: 'Kırk yıldır bu köprünün başında çay demlerim; Big Ben her çaldığında bir fincan doldururum. Köprü onarımda: otobüse zıplayıp bin, düşersen Thames’te yüzerek kıyıya çıkarsın. South Bank’ta OXO Kulesi’nden inince arkana dön: alt katında karanlık bir kapı var.' },
+      { name: 'Otobüs Şoförü Reggie', look: 'genc', text: 'Kırmızı iki katlı otobüsler Londra’nın simgesidir, ben de en kırmızısını sürerim! Köprünün güney ucunda yol kazılmış: otobüs hendeğin üstünden geçer, durağa varana dek inme. Cheerio!' },
+      { name: 'Kule Bekçisi Nigel Amca', look: 'amca', text: 'Ben bir Yeoman Warder’ım, herkes bize Beefeater der. Kalenin kuzgunlarını da biz kollarız. Otobüs hendeğin ucunda durur ve sen inene dek bekler: koş, zıpla, dash’le karşıya geç. Beyaz Kule’ye surla kule arasında seke seke çık; meydan kapısı ardında.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Keep calm ve yeniden dene!', 'Bir fincan çay iç, kalk.', 'Londra’da yağmur da düşer, sen de kalkarsın.', 'Mind the gap!'],
+    item: 'Scone',
+    intro: 'Covent Garden’da dash’i öğren, Big Ben’e duvardan duvara sekerek tırman. Westminster Köprüsü’nde kırmızı iki katlı otobüse bin, nehir otobüsüyle Thames’i geçip South Bank’a var. Tower Bridge’in basküllerini bekle, asansörle yüksek geçide çık, Londra Kalesi’nde hepsini bir arada dene. Meydan yolunda metronun doğru hattını bul.',
+    facts: [
+      { title: 'Big Ben', text: 'Big Ben aslında saat kulesinin büyük çanının adıdır; çan 1859’dan beri çalar. Kule 2012’den beri Elizabeth Kulesi diye anılır.' },
+      { title: 'Tower Bridge', text: '1894’te açılan köprünün iki basküli gemiler geçsin diye bugün de kalkar; iki kulesini yukarıda iki yüksek geçit bağlar.' },
+      { title: 'Scone', text: 'Kaymak (clotted cream) ve çilek reçeliyle yenen yuvarlak, kabarık bir çörek; İngiliz ikindi çayının vazgeçilmezi.' },
+    ],
+    secret: { title: 'Kalenin Kuzgunları', text: 'Efsaneye göre kuzgunlar Londra Kalesi’ni terk ederse kale ve krallık yıkılır; bu yüzden kalede hep en az altı kuzgun bakılır.' },
+    hints: [
+      'Covent Garden: koş, zıpla, havadayken dash’e bas. Bu oluğa düşen yürüyüp çıkar; ilerideki oluğun dibi dikenli. Big Ben’e sarayın duvarının altından gir, iki duvar arasında seke seke tırman.',
+      'Westminster Köprüsü onarımda: kırmızı otobüse zıplayarak bin, seni Thames’in üstünden geçirsin; düşersen yüzerek kıyıya çık. Güney uçta yol kazılmış: otobüs dikenli hendeğin üstünden geçer, sonunda in.',
+      'Thames: nehir otobüsüne yürüyerek bin. OXO Kulesi’nin katlarına çık; güvercin üstüne gelirse bas ya da bekle. Bayraktan sonraki iskelede akıntı serttir: tekne durunca koş, zıpla, dash at.',
+      'Tower Bridge: zil çalınca basküller kalkar. Bekle, inince geç. Doğu kulesinin dibindeki asansör seni yüksek geçide çıkarır.',
+      'Londra Kalesi: hepsi bir arada. Otobüs hendeğin ucunda durur, sen inene dek bekler: koş, zıpla, dash’le karşıya geç. Sincabın üstünden atla, Beyaz Kule’ye surla kule arasında sekerek çık.',
+    ],
+    map: roadMap(londraRoad),
   },
 ]
 

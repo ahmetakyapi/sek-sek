@@ -65,6 +65,11 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   amsterdam: ['#c4d2dc', '#3e6488'],
   prag: ['#a8704a', '#ecd0a2'],
   viyana: ['#ecbe4e', '#6e4e14'],
+  // Mozaik Ejder trencadís çinisi (turkuaz, Gaudí sarısı); Belém Gergedanı azulejo (sırlı beyaz, kobalt mavisi); Kule Kuzgunu
+  // kara tüy ve Londra yağmuru (koyu mavi-mor, yanardöner lacivert parıltı: siyah mürekkep değil)
+  barselona: ['#2fb8b0', '#f6c835'],
+  lizbon: ['#f4f0e4', '#2c5cb0'],
+  londra: ['#302e52', '#8a96e6'],
 }
 
 /** '#rrggbb' + saydamlık */
