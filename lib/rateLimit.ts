@@ -37,6 +37,10 @@ export const LIMITS = {
   mapEdit: { action: 'harita-duzenle', max: 60, windowSec: 60 * 60 },
   // salt okunur yolcu profili (Skor Tablosu'ndaki ayrıntı): IP başına geniş bir tavan, adları taramayı keser
   profile: { action: 'profil', max: 600, windowSec: 60 * 60 },
+  // şikâyet: oyuncu başına (aynı hedef bir kez sayılır; bu, çok hedefe yağdırmayı keser)
+  report: { action: 'sikayet', max: 30, windowSec: 60 * 60 },
+  // hesap silme: IP başına (çalınmış anahtarla toplu silmeyi yavaşlatır, oyuncuyu kısıtlamaz)
+  deleteAccount: { action: 'hesap-sil', max: 5, windowSec: 60 * 60 },
 } satisfies Record<string, Limit>
 
 const digest = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 32)

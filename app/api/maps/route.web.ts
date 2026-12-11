@@ -1,6 +1,6 @@
 import { sql, type SQL } from 'drizzle-orm'
 import { NextResponse, type NextRequest } from 'next/server'
-import { DAILY_LIMIT, PAGE_SIZE, QUERY_MAX, likePattern, parseSort, type CommunityMap, type MapSort } from '@/lib/communityMaps'
+import { DAILY_LIMIT, MAP_HIDE_REPORTS, PAGE_SIZE, QUERY_MAX, likePattern, parseSort, type CommunityMap, type MapSort } from '@/lib/communityMaps'
 import { db } from '@/lib/db'
 import { LIMITS, hit, ipKey, tooMany } from '@/lib/rateLimit'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
@@ -19,6 +19,7 @@ const ORDER: Record<MapSort, SQL> = {
 
 /**
  * GET ?sort=yeni|begeni|oynanan&page=0[&q=başlık ya da yazar][&mine=1] → { maps, page, hasMore }. Giriş yapan oyuncu için her kartta `liked`.
+ * `MAP_HIDE_REPORTS` ayrı şikâyet alan harita listede yalnız sahibine görünür.
  * Tablo yoksa (göç henüz uygulanmamış) ya da veritabanı yanıt vermezse boş liste döner: galeri sessizce boş görünür.
  */
 export async function GET(req: NextRequest) {
@@ -39,6 +40,7 @@ export async function GET(req: NextRequest) {
              ${me ? sql`m.player_id = ${me.id}` : sql`false`} as mine
       from seksek_maps m left join seksek_players p on p.id = m.player_id
       where ${mineOnly && me ? sql`m.player_id = ${me.id}` : sql`true`}
+        and (m.reports < ${MAP_HIDE_REPORTS}${me ? sql` or m.player_id = ${me.id}` : sql``})
         and ${q ? sql`(m.title ilike ${likePattern(q)} or coalesce(p.name, m.author) ilike ${likePattern(q)})` : sql`true`}
       order by ${ORDER[sort]} limit ${PAGE_SIZE + 1} offset ${page * PAGE_SIZE}`)
     const rows = r.rows as unknown as CommunityMap[]

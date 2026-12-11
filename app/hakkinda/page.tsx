@@ -254,6 +254,9 @@ export default function Hakkinda() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-[12px] text-muted">
           <Logo size={24} />
           <p>Bütün çizimler ve müzik kodla üretildi. Bilgi kartları kaynaklarla doğrulandı.</p>
+          <Link href="/gizlilik" className="hover:text-cream">
+            Gizlilik
+          </Link>
         </div>
       </footer>
     </div>

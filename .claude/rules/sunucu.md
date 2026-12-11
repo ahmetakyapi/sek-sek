@@ -27,6 +27,10 @@ paths:
   - "tests/maps.test.ts"
   - "tests/cloud.test.ts"
   - "tests/antiCheat.test.ts"
+  - "lib/blocked.ts"
+  - "components/ReportMenu.tsx"
+  - "components/DeleteAccount.tsx"
+  - "app/gizlilik/**"
 ---
 
 # Kayıt, skor, sunucu ve güvenlik
@@ -133,3 +137,15 @@ saatiyle; yazılamazsa asıl skor yine kaydedilir). Bu anahtarlar `parseRun`da y
 şehrin kendi yolu. Yeni uç ya da göç yok (aynı `seksek_scores`, aynı hız sınırı). GET `level=haftasehir&week=` (süre sıralı, `points`), GET `level=ayin&month=` (oyuncu başına satır sayısı
 `cities`, eşitse şehir puanlarının toplamı `pointsSql`, sonra süre). Kanıt `tests/scores.test.ts` "Haftanın Şehri ve Ayın Gezgini".
 Yeni kayıt alanları `gorev`, `odul`, `etkinlik`: `CLOUD_KEYS`, `mergeSaves` (anahtarlı birleşme), `cleanIncoming`, `clearProgress`; eski kayıt alansız açılır.
+**Mağaza şartları: hesap silme, şikâyet, engel, ad süzgeci (11 Aralık 2026, App Store kuralları 1.2 ve 5.1.1).**
+- Hesap silme: `DELETE /api/players/me { id, token }` (IP başına saatte 5). Oyuncu satırı silinir, bağlı her tablo `ON DELETE CASCADE` ile gider; beğendiği başkasının
+  haritalarının `likes` sayacı aynı ifadede bir azalır. **Oyuncuya bağlı yeni tablo da `ON DELETE CASCADE` olmalı.** Arayüz: hesap ekranının dibinde `DeleteAccount`.
+- Şikâyet: `POST /api/reports { kind: 'map' | 'player', target, reason }` (giriş ister, oyuncu başına saatte 30), tablo `seksek_reports` (göç 0012), aynı hedefe ikinci şikâyet
+  sayılmaz, kendi haritası ve kendisi sayılmaz. Harita `MAP_HIDE_REPORTS` (3) ayrı şikâyette galeriden kalkar (`seksek_maps.reports`; sahibi görmeyi sürdürür). Yolcu
+  şikâyetleri elle incelenir: `select * from seksek_reports order by created_at desc`.
+- Engel: `lib/blocked.ts` (`seksek:engel`, yalnız cihazda): engellenen ad skor tablolarında (`ScoreBoard`) ve galeride görünmez; Ayarlar → Dil ve Yardım'dan kaldırılır.
+  `ReportMenu` (Şikâyet Et + Engelle) yolcu çekmecesinde ve harita kartında.
+- Kullanıcı adı haritalarınkiyle aynı kaba söz süzgecinden geçer (`isRude`: üyelik, ad değiştirme, uygunluk sorusu).
+- Galeri oturumu yerel kayıttaki anahtarı da yollar (`sessionHeader(localPlayer())`): iOS uygulamasında çerez yok.
+- `/gizlilik` (TR + EN) her tutulan bilgiyi sayar; yeni bir bilgi toplanırsa sayfa ve App Store gizlilik etiketi birlikte güncellenir. İletişim `lib/site.ts`
+  (`NEXT_PUBLIC_CONTACT_EMAIL` ya da GitHub sayfası).

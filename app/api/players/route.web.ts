@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isRude } from '@/lib/communityMaps'
 import { db } from '@/lib/db'
 import { NAME_ERR, PASS_ERR, cleanName, clearSessionCookie, closeSession, cookieSession, hashPassword, nameKey, nameTaken, openSession, setSessionCookie, validName, validPassword, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
@@ -9,12 +10,15 @@ import { players } from '@/lib/schema'
 export const dynamic = 'force-dynamic'
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
+/** kaba söz süzgeci (haritalarınkiyle aynı; App Store kuralı 1.2): skor tablolarında herkes görür */
+const RUDE_ERR = 'Bu kullanıcı adı kullanılamaz, başka bir ad dene'
 type Body = Record<string, unknown> | null
 
 /** GET ?name=  → kullanıcı adı boşta mı (I/ı/İ/i ve büyük/küçük harf farkı da çakışma sayılır) */
 export async function GET(req: NextRequest) {
   const name = cleanName(req.nextUrl.searchParams.get('name'))
   if (!validName(name)) return NextResponse.json({ available: false, reason: NAME_ERR })
+  if (isRude(name)) return NextResponse.json({ available: false, reason: RUDE_ERR })
   try {
     return NextResponse.json({ available: !(await nameTaken(name)) }, { headers: { 'Cache-Control': 'no-store' } })
   } catch {
@@ -29,6 +33,7 @@ export async function POST(req: NextRequest) {
   const name = cleanName(body?.name)
   const password = body?.password
   if (!validName(name)) return bad(NAME_ERR)
+  if (isRude(name)) return bad(RUDE_ERR)
   if (!validPassword(password)) return bad(PASS_ERR)
   const wait = await hit(LIMITS.signup, ipKey(req))
   if (wait) return tooMany(wait, 'Bu bağlantıdan çok fazla hesap açıldı, biraz sonra tekrar dene')
@@ -49,6 +54,7 @@ export async function PATCH(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as Body
   const name = cleanName(body?.name)
   if (!validName(name)) return bad(NAME_ERR)
+  if (isRude(name)) return bad(RUDE_ERR)
   try {
     const me = await verifyPlayer(body?.id, body?.token)
     if (!me) return bad('Oturum doğrulanamadı, yeniden giriş yap', 401)

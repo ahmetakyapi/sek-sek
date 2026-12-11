@@ -9,6 +9,9 @@ import type { CityKey } from '@/game/types'
 import { QUERY_MAX, type CommunityMap, type MapSort } from '@/lib/communityMaps'
 import { decodeMap } from '@/lib/customLevel'
 import MapThumb from '@/components/MapThumb'
+import ReportMenu from '@/components/ReportMenu'
+import { isBlocked, useBlocked } from '@/lib/blocked'
+import { localPlayer, sessionHeader } from '@/lib/cloud'
 import { LangProvider, useLang, useT, type Lang } from '@/lib/i18n'
 import { IS_APP } from '@/lib/site'
 
@@ -46,6 +49,7 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
   const size = decodeMap(m.code)
   const cols = 'error' in size ? 0 : size.map[0].length
   const [armed, setArmed] = useState(false)
+  const [flag, setFlag] = useState(false)
   return (
     <li className="pixel-panel no-kilim flex min-w-0 flex-col gap-3 p-3">
       <div className="h-20 overflow-hidden border-2 border-line bg-ink">
@@ -110,6 +114,12 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
             {armed ? t('Emin misin? Sil') : t('Sil')}
           </button>
         )}
+        {!m.mine && (
+          <button type="button" className="pixel-btn px-2.5 py-1.5 text-[13px]" aria-expanded={flag} aria-label={t('Şikâyet Et ya da Engelle')} onClick={() => setFlag((f) => !f)}>
+            ⚑
+          </button>
+        )}
+        {flag && <ReportMenu kind="map" target={m.id} name={m.author} className="basis-full" />}
       </div>
     </li>
   )
@@ -127,6 +137,9 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState<string | null>(null)
+  // engellenen yolcunun haritaları görünmez (kendi haritan hep görünür)
+  const blocked = useBlocked()
+  const shown = blocked.length ? maps.filter((m) => m.mine || !isBlocked(blocked, m.author)) : maps
 
   useEffect(() => {
     try {
@@ -137,13 +150,14 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
     }
   }, [setLang])
 
-  // "Haritalarım" için oturum var mı (çerez; çerezden önceki girişler yerel kayıttaki anahtarla)
+  // "Haritalarım" için oturum var mı (çerez; çerezden önceki girişler ve iOS uygulaması yerel kayıttaki anahtarla)
   useEffect(() => {
     let live = true
+    const local = !!localPlayer()
     fetch('/api/players/me', { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<{ player?: unknown }>) : null))
-      .then((j) => live && setSignedIn(!!j?.player))
-      .catch(() => live && setSignedIn(false))
+      .then((j) => live && setSignedIn(!!j?.player || local))
+      .catch(() => live && setSignedIn(local))
     return () => {
       live = false
     }
@@ -161,7 +175,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       const params = new URLSearchParams({ sort: s === 'benim' ? 'yeni' : s, page: String(p) })
       if (s === 'benim') params.set('mine', '1')
       if (text) params.set('q', text)
-      const r = await fetch(`/api/maps?${params}`, { cache: 'no-store' })
+      const r = await fetch(`/api/maps?${params}`, { cache: 'no-store', headers: sessionHeader(localPlayer()) })
       const j = (await r.json()) as { maps?: CommunityMap[]; hasMore?: boolean }
       setMaps((old) => (p === 0 ? (j.maps ?? []) : [...old, ...(j.maps ?? []).filter((m) => !old.some((o) => o.id === m.id))]))
       setHasMore(!!j.hasMore)
@@ -180,7 +194,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const remove = async (m: CommunityMap) => {
     setNotice(null)
     try {
-      const r = await fetch(`/api/maps/${m.id}`, { method: 'DELETE' })
+      const r = await fetch(`/api/maps/${m.id}`, { method: 'DELETE', headers: sessionHeader(localPlayer()) })
       if (!r.ok) return setNotice(t('Harita şu an silinemedi.'))
       setMaps((all) => all.filter((x) => x.id !== m.id))
     } catch {
@@ -191,7 +205,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const like = async (m: CommunityMap) => {
     setNotice(null)
     try {
-      const r = await fetch(`/api/maps/${m.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'like' }) })
+      const r = await fetch(`/api/maps/${m.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionHeader(localPlayer()) }, body: JSON.stringify({ action: 'like' }) })
       if (r.status === 401) return setNotice(t('Beğenmek için oyunda giriş yap.'))
       if (!r.ok) return setNotice(t('Beğeni şu an kaydedilemedi.'))
       const j = (await r.json()) as { liked: boolean; likes: number }
@@ -235,7 +249,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
           {notice}
         </p>
       )}
-      {!loading && maps.length === 0 && sort === 'benim' && signedIn === false ? (
+      {!loading && shown.length === 0 && sort === 'benim' && signedIn === false ? (
         <div className="pixel-panel grid justify-items-start gap-3 p-5">
           <p className="font-display text-2xl text-cream">{t('Giriş Yapman Gerek')}</p>
           <p className="text-[15px] text-muted">{t('Kendi haritalarını görmek için oyunda hesabınla gir.')}</p>
@@ -249,13 +263,13 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
             </Link>
           )}
         </div>
-      ) : !loading && maps.length === 0 && (q || sort === 'benim') ? (
+      ) : !loading && shown.length === 0 && (q || sort === 'benim') ? (
         <div className="pixel-panel grid justify-items-start gap-3 p-5">
           <p className="font-display text-2xl text-cream">{q ? t('Eşleşen Harita Yok') : t('Henüz Haritan Yok')}</p>
           <p className="text-[15px] text-muted">{q ? t('Başka bir söz dene ya da aramayı temizle.') : t('Düzenleyicide bir yol çiz, çözücüyle sına ve yayınla.')}</p>
           <DrawLink />
         </div>
-      ) : !loading && maps.length === 0 ? (
+      ) : !loading && shown.length === 0 ? (
         <div className="pixel-panel grid justify-items-start gap-3 p-5">
           <p className="font-display text-2xl text-cream">{t('Henüz Harita Yok')}</p>
           <p className="text-[15px] text-muted">{t('Düzenleyicide bir yol çiz, çözücüyle sına ve ilk haritayı sen yayınla.')}</p>
@@ -263,7 +277,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
-          {maps.map((m) => (
+          {shown.map((m) => (
             <Card key={m.id} m={m} onLike={like} onPlay={play} onDelete={remove} />
           ))}
         </ul>

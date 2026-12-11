@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Medallion } from '@/components/Medallion'
 import Portrait from '@/components/Portrait'
+import ReportMenu from '@/components/ReportMenu'
 import { ProgressRing, TotalsGrid, tintOf, totalTime } from '@/components/ProfileView'
 import { MedalBadge, ic } from '@/components/ui'
 import { LEVELS } from '@/game/levels'
@@ -315,6 +316,8 @@ export default function PlayerDrawer({
               {raceMsg}
             </span>
           )}
+          {/* engellenince satır tablodan kalkar, çekmece kapanır */}
+          {!row.me && <ReportMenu kind="player" target={row.name} name={row.name} onBlock={onClose} className="w-full" />}
         </footer>
       </div>
     </div>,

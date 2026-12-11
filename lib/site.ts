@@ -11,3 +11,10 @@ export const siteOrigin = () => (IS_APP ? SITE : location.origin)
 
 /** Sunucuda üretilen adres (skor kartı görseli): web'de göreli, uygulamada canlı site */
 export const remote = (path: string) => (IS_APP ? SITE + path : path)
+
+/**
+ * Destek ve iletişim (App Store kuralı 1.2: kullanıcı içeriği olan uygulamada iletişim bilgisi yayımlanır). E-posta adresi
+ * yalnız ortam değişkeninden gelir (`NEXT_PUBLIC_CONTACT_EMAIL`, depoya yazılmaz); yoksa projenin herkese açık GitHub sayfası.
+ */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? ''
+export const CONTACT_URL = 'https://github.com/ahmetakyapi/sek-sek/issues'

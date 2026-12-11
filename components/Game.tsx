@@ -2,7 +2,11 @@
 
 import dynamic from 'next/dynamic'
 import { InGameNavContext, type InGameNav } from '@/components/InGameNav'
+import Link from 'next/link'
 import { ProfileLink } from '@/components/ProfileLink'
+import DeleteAccount from '@/components/DeleteAccount'
+import { toggleBlock, useBlocked } from '@/lib/blocked'
+import { IS_APP } from '@/lib/site'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import TouchControls from '@/components/TouchControls'
 import Portrait, { PortraitFace } from '@/components/Portrait'
@@ -281,6 +285,7 @@ export default function Game() {
   const relaxedRef = useRef(false)
   // "Ana Ekrana Ekle": tarayıcının yükleme olayı oyun açılır açılmaz yakalanır, Ayarlar'da düğme olur
   const installer = useInstallPrompt()
+  const blocked = useBlocked()
   /** Rahat Mod hızı (0.6-0.9) */
   const speedRef = useRef(0.8)
   /** ara süreler: bu koşunun bayrak süreleri ve kıyaslanan rekor koşununkiler (yalnız yolculukta) */
@@ -2276,12 +2281,18 @@ export default function Game() {
     } else setScreen('title')
   }
 
-  const signOut = async () => {
-    const p = save.player
-    // ilerleme hesapta (veritabanında) kalır; tarayıcıdan silinir ki bu cihazı kullanan bir sonraki kişiye geçmesin
+  /** hesaptan ayrılınca (çıkış ya da silme) cihazdaki ilerleme temizlenir ki bu cihazı kullanan bir sonraki kişiye geçmesin */
+  const leaveAccount = () => {
     persist((s) => ({ ...clearProgress(s), player: null, skippedName: true }))
     setResumeIdx(0)
+    setConfirmOut(false)
     setScreen('title')
+  }
+
+  const signOut = async () => {
+    const p = save.player
+    // ilerleme hesapta (veritabanında) kalır
+    leaveAccount()
     if (p) await fetch('/api/players', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, token: p.token }) }).catch(() => {})
   }
 
@@ -2948,6 +2959,29 @@ export default function Game() {
         </SetRow>
       )}
       {installer.iosHint && <p className="px-1 py-2 text-[13px] text-muted">{t('Uygulama gibi açmak için Safari’de Paylaş → Ana Ekrana Ekle.')}</p>}
+      {blocked.length > 0 && (
+        <SetRow label={t('Engellenen Yolcular')} hint={t('Skor tablolarında ve haritalarda görünmezler. Kaldırmak için dokun.')}>
+          <span className="flex flex-wrap justify-end gap-1">
+            {blocked.map((n) => (
+              <button key={n} className="set-btn" aria-label={t('{name} Engelini Kaldır', { name: n })} onClick={() => toggleBlock(n)}>
+                {n} ✕
+              </button>
+            ))}
+          </span>
+        </SetRow>
+      )}
+      <SetRow label={t('Gizlilik')} hint={t('Hangi bilgiyi tuttuğumuz ve nasıl silindiği.')}>
+        {/* oyun başka sayfaya götürmez: sitede yeni sekmede açılır; uygulamada sekme yok, sayfa içinde açılır (Oyuna Dön ile geri) */}
+        {IS_APP ? (
+          <Link className="set-btn" href="/gizlilik">
+            {t('Gizlilik Politikası')}
+          </Link>
+        ) : (
+          <a className="set-btn" href="/gizlilik" target="_blank" rel="noopener">
+            {t('Gizlilik Politikası')}
+          </a>
+        )}
+      </SetRow>
     </SetSection>
   )
   /** dokunmatik ve oyun kolu: tuş atanmaz, yalnız ne neye yarar (Kontroller sütununun dibinde) */
@@ -3537,6 +3571,7 @@ export default function Game() {
                         </button>
                       )}
                     </div>
+                    <DeleteAccount player={save.player} onDeleted={leaveAccount} />
                   </div>
                 ) : (
                   <>

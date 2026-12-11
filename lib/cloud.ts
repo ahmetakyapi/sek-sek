@@ -3,6 +3,7 @@
 import { invalidateRanks } from './listRanks'
 import type { GhostRun } from '@/game/ghost'
 import { loadGhost } from './ghost'
+import type { ReportReason } from './communityMaps'
 import { cityVersion } from './mapVersion'
 import { adoptable, cloudPart, mergeSaves, normalizeSave, type Player, type Save } from '@/lib/storage'
 
@@ -14,6 +15,19 @@ import { adoptable, cloudPart, mergeSaves, normalizeSave, type Player, type Save
  * Bulut yanıt vermezse oyun yerel kayıtla sürer; hiçbir hata oyunu durdurmaz.
  */
 const auth = (p: Player) => ({ 'x-seksek-oyuncu': `${p.id}.${p.token}` })
+
+/** Oyun ekranı dışındaki sayfalar (galeri, yolcu çekmecesi) için yerel kayıttaki oturum; uygulamada çerez yok, oturum budur */
+export function localPlayer(): Player | null {
+  try {
+    const p = (JSON.parse(localStorage.getItem('seksek:v1') ?? 'null') as { player?: Player | null } | null)?.player
+    return p?.id && p.token ? p : null
+  } catch {
+    return null
+  }
+}
+
+/** oturum başlığı (girişsizse boş) */
+export const sessionHeader = (p: Player | null): Record<string, string> => (p ? auth(p) : {})
 
 /** Çerezden önceki girişler: yerel depodaki geçerli oturumdan çerezi bir kez kurar; geçersizse false (oturum kapanmış) */
 export async function bindCookie(p: Player): Promise<boolean> {
@@ -115,6 +129,37 @@ export async function uploadGhost(p: Player, level: string, timeMs: number, g: G
   } catch {
     /* bir sonraki rekorda yeniden denenir */
   }
+}
+
+/**
+ * Hesabı kalıcı olarak siler (skorlar, bulut kaydı, hayaletler, haritalar dahil). Başarıda null, yoksa arayüzde gösterilecek
+ * Türkçe hata (t() ile çevrilir).
+ */
+export async function deleteAccount(p: Player): Promise<string | null> {
+  try {
+    const r = await fetch('/api/players/me', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, token: p.token }) })
+    if (r.ok) return null
+    if (r.status === 401) return 'Oturum doğrulanamadı, yeniden giriş yap'
+    if (r.status === 429) return 'Çok fazla deneme, biraz sonra tekrar dene'
+  } catch {
+    /* ağ yok */
+  }
+  return 'Hesap şu an silinemedi, birazdan tekrar dene'
+}
+
+/**
+ * Bir haritayı ya da yolcuyu şikâyet eder. Oturum başlıkta (uygulama çerez taşımaz). Başarıda null, yoksa Türkçe hata.
+ */
+export async function sendReport(p: Player, kind: 'map' | 'player', target: number | string, reason: ReportReason): Promise<string | null> {
+  try {
+    const r = await fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth(p) }, body: JSON.stringify({ kind, target, reason }) })
+    if (r.ok) return null
+    if (r.status === 401) return 'Şikâyet için giriş yap.'
+    if (r.status === 429) return 'Çok fazla şikâyet gönderdin, biraz sonra tekrar dene'
+  } catch {
+    /* ağ yok */
+  }
+  return 'Şikâyet şu an gönderilemedi'
 }
 
 /** Bulut eşitleme durumu (ana menüdeki küçük gösterge): bekliyor → eşitlendi, ağ yoksa ya da gönderim bittiyse çevrimdışı */

@@ -17,6 +17,8 @@ vi.mock('@/lib/db', () => ({ db: () => drizzle(pg) }))
 
 const { GET, POST } = await import('../app/api/maps/route.web')
 const one = await import('../app/api/maps/[id]/route.web')
+const reportApi = await import('../app/api/reports/route.web')
+const meApi = await import('../app/api/players/me/route.web')
 
 const sha = (t: string) => createHash('sha256').update(t).digest('hex')
 const P = [
@@ -302,5 +304,81 @@ describe('güvenlik', () => {
     expect(statuses.slice(0, 30).every((x) => x === 200)).toBe(true)
     expect(statuses[30]).toBe(429)
     expect(Number(retry)).toBeGreaterThan(0)
+  })
+})
+
+describe('şikâyet ve hesap silme (App Store kuralları 1.2 ve 5.1.1)', () => {
+  const G = { id: '00000000-0000-4000-8000-000000000014', name: 'Gül', token: 'g'.repeat(40) }
+  // uygulama çerez taşımaz: oturum başlıkta
+  const header = (p?: Who): Record<string, string> => (p ? { 'x-seksek-oyuncu': `${p.id}.${p.token}` } : {})
+  const report = async (p: Who | undefined, body: Record<string, unknown>, extra: Record<string, string> = {}) => {
+    const r = await reportApi.POST(new NextRequest('http://x/api/reports', { method: 'POST', headers: { ...header(p), ...extra }, body: JSON.stringify(body) }))
+    return { status: r.status, j: (await r.json()) as Record<string, unknown> }
+  }
+  let ipN = 0
+  const remove = (body: unknown, extra: Record<string, string> = {}) =>
+    meApi.DELETE(new NextRequest('http://x/api/players/me', { method: 'DELETE', headers: { 'x-forwarded-for': `10.77.0.${++ipN}`, ...extra }, body: JSON.stringify(body) }))
+  beforeAll(async () => {
+    await pg.query(`insert into seksek_players (id, name, name_key, password_hash) values ($1, $2, $3, 'x')`, [G.id, G.name, G.name.toLocaleLowerCase('tr')])
+    await pg.query(`insert into seksek_sessions (player_id, token_hash) values ($1, $2)`, [G.id, sha(G.token)])
+  })
+
+  it('harita şikâyeti: giriş ister, oyuncu başına bir kez sayılır, kendi haritası sayılmaz; üç şikâyette galeriden kalkar, sahibi görür', async () => {
+    const m = (await list('sort=yeni&mine=1', P[0])).maps[0]
+    expect((await report(undefined, { kind: 'map', target: m.id, reason: 'kaba' })).status).toBe(401)
+    expect((await report(P[1], { kind: 'map', target: m.id, reason: 'yok' })).status).toBe(400)
+    expect((await report(P[1], { kind: 'ses', target: m.id, reason: 'kaba' })).status).toBe(400)
+    expect((await report(P[1], { kind: 'map', target: 999999, reason: 'kaba' })).status).toBe(404)
+    expect((await report(P[1], { kind: 'map', target: m.id, reason: 'kaba' }, { origin: 'https://kotu.example', 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+    expect((await report(P[0], { kind: 'map', target: m.id, reason: 'kaba' })).j).toEqual({ ok: true, hidden: false })
+    expect((await report(P[1], { kind: 'map', target: m.id, reason: 'kaba' })).j).toEqual({ ok: true, hidden: false })
+    expect((await report(P[1], { kind: 'map', target: m.id, reason: 'diger' })).j).toEqual({ ok: true, hidden: false })
+    expect((await report(P[2], { kind: 'map', target: m.id, reason: 'kaba' })).j).toEqual({ ok: true, hidden: false })
+    expect((await list('sort=yeni')).maps.some((x) => x.id === m.id)).toBe(true)
+    expect((await report(G, { kind: 'map', target: m.id, reason: 'kaba' }, { origin: 'capacitor://localhost', 'sec-fetch-site': 'cross-site' })).j).toEqual({ ok: true, hidden: true })
+    expect((await list('sort=yeni')).maps.some((x) => x.id === m.id)).toBe(false)
+    expect((await list('sort=yeni', P[1])).maps.some((x) => x.id === m.id)).toBe(false)
+    expect((await list('sort=yeni', P[0])).maps.some((x) => x.id === m.id)).toBe(true)
+  })
+
+  it('yolcu şikâyeti: adla, kayda geçer; olmayan ad 404, kendini şikâyet sayılmaz', async () => {
+    expect((await report(P[1], { kind: 'player', target: 'defne', reason: 'hile' })).j).toEqual({ ok: true, hidden: false })
+    expect((await report(P[1], { kind: 'player', target: 'Kimse Yok', reason: 'hile' })).status).toBe(404)
+    expect((await report(P[1], { kind: 'player', target: 'Emir', reason: 'kaba' })).status).toBe(200)
+    const rows = (await pg.query<{ target: string; reason: string }>(`select target, reason from seksek_reports where kind = 'player'`)).rows
+    expect(rows).toEqual([{ target: P[0].id, reason: 'hile' }])
+  })
+
+  it('şikâyet oyuncu başına saatte 30', async () => {
+    let last = 200
+    for (let i = 0; i < 31 && last !== 429; i++) last = (await report(P[2], { kind: 'player', target: 'Defne', reason: 'kaba' })).status
+    expect(last).toBe(429)
+  })
+
+  it('hesap silme: anahtar ister, başka siteden 403; hesabı ve her şeyini siler, beğendiği haritanın sayacı düşer', async () => {
+    const other = (await list('sort=yeni&mine=1', P[1])).maps[0]
+    expect((await act(G, other.id, 'like')).j).toMatchObject({ liked: true })
+    const before = (await list('sort=yeni', P[1])).maps.find((x) => x.id === other.id)!.likes
+    await pg.query(`insert into seksek_maps (code, title, player_id, author, city) values ('gul-kod', 'Gül Yolu', $1, 'Gül', 'van')`, [G.id])
+    await pg.query(`insert into seksek_saves (player_id, data) values ($1, '{}')`, [G.id])
+
+    expect((await remove({ id: G.id, token: 'yanlis' })).status).toBe(401)
+    expect((await remove({ id: G.id, token: G.token }, { origin: 'https://kotu.example', 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+    const ok = await remove({ id: G.id, token: G.token }, { origin: 'capacitor://localhost', 'sec-fetch-site': 'cross-site' })
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get('set-cookie')).toMatch(/seksek_oturum=;/)
+    for (const t of ['seksek_players where id', 'seksek_sessions where player_id', 'seksek_saves where player_id', 'seksek_maps where player_id', 'seksek_map_likes where player_id', 'seksek_reports where reporter_id']) {
+      expect((await pg.query<{ n: number }>(`select count(*)::int as n from ${t} = $1`, [G.id])).rows[0].n, t).toBe(0)
+    }
+    expect((await list('sort=yeni', P[1])).maps.find((x) => x.id === other.id)!.likes).toBe(before - 1)
+    // silinen hesabın anahtarı artık geçmez
+    expect((await remove({ id: G.id, token: G.token })).status).toBe(401)
+  })
+
+  it('hesap silme IP başına saatte 5', async () => {
+    const ip = { 'x-forwarded-for': '10.78.0.1' }
+    let last = 0
+    for (let i = 0; i < 6; i++) last = (await remove({ id: G.id, token: G.token }, ip)).status
+    expect(last).toBe(429)
   })
 })

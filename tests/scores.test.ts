@@ -550,6 +550,17 @@ describe('güvenlik', () => {
     expect(me.status).toBe(200)
   })
 
+  it('kaba kullanıcı adı alınamaz: üyelik, ad değiştirme ve uygunluk sorusu', async () => {
+    const signup = (name: string) => playersApi.POST(new NextRequest('http://x/api/players', { method: 'POST', body: JSON.stringify({ name, password: 'gizli123' }), headers: { 'x-forwarded-for': nextIp() } }))
+    const avail = (await (await playersApi.GET(new NextRequest(`http://x/api/players?name=${encodeURIComponent('Siktir Git')}`))).json()) as { available: boolean; reason: string }
+    expect(avail).toMatchObject({ available: false, reason: expect.stringMatching(/kullanılamaz/) })
+    expect((await signup('o r o s p u')).status).toBe(400)
+    const re = await playersApi.PATCH(new NextRequest('http://x/api/players', { method: 'PATCH', body: JSON.stringify({ id: H.id, token: H.token, name: 'amk' }) }))
+    expect(re.status).toBe(400)
+    // masum ad geçer
+    expect((await signup('Sikke Avcısı')).status).toBe(200)
+  })
+
   it('ad değiştirme oyuncu başına saatte 10', async () => {
     const rename = (name: string) => playersApi.PATCH(new NextRequest('http://x/api/players', { method: 'PATCH', body: JSON.stringify({ id: H.id, token: H.token, name }) }))
     let last = 200

@@ -1,10 +1,11 @@
 'use client'
 
 import { isCharacterId } from '@/game/characters'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
 import { EmptyPodium, Medallion, PODIUM, PODIUM_NAME } from '@/components/Medallion'
 import PlayerDrawer from '@/components/PlayerDrawer'
+import { isBlocked, useBlocked } from '@/lib/blocked'
 import { MedalBadge, SectionTitle, displayName, medalFor, ic } from '@/components/ui'
 import { CHALLENGES } from '@/game/challenges'
 import { BOSSES } from '@/game/boss'
@@ -145,7 +146,10 @@ export function Board({
   const [raceMsg, setRaceMsg] = useState<{ name: string; text: string } | null>(null)
   const [racing, setRacing] = useState('')
   const lng = useLang()
-  const [rows, setRows] = useState<Row[] | null>(null)
+  const [allRows, setRows] = useState<Row[] | null>(null)
+  // engellenen yolcular tabloda görünmez (sıra numaraları sunucudaki gibi kalır)
+  const blocked = useBlocked()
+  const rows = useMemo(() => (allRows && blocked.length ? allRows.filter((r) => r.me || !isBlocked(blocked, r.name)) : allRows), [allRows, blocked])
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
   const [limit, setLimit] = useState(0)

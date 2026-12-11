@@ -100,6 +100,8 @@ export const maps = pgTable(
     likes: integer('likes').default(0).notNull(),
     /** sahibi yayındaki haritayı güncelleyince dolar (galeride "Güncellendi" rozeti) */
     updatedAt: timestamp('updated_at', { withTimezone: true }),
+    /** kaç ayrı oyuncu şikâyet etti (göç 0012); `MAP_HIDE_REPORTS`a varınca galeride yalnız sahibine görünür */
+    reports: integer('reports').default(0).notNull(),
   },
   (t) => [
     uniqueIndex('seksek_maps_code_idx').on(t.code),
@@ -123,4 +125,20 @@ export const mapLikes = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.mapId, t.playerId] })],
+)
+
+/** Şikâyetler (App Store kuralı 1.2, göç 0012): oyuncu bir haritayı (`map`, hedef harita numarası) ya da yolcuyu (`player`, hedef
+ *  oyuncu kimliği) bir kez şikâyet eder. Haritanın şikâyet sayısı seksek_maps.reports'ta; yolcu şikâyetleri elle incelenir. */
+export const reports = pgTable(
+  'seksek_reports',
+  {
+    kind: text('kind').notNull(),
+    target: text('target').notNull(),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.target, t.reporterId] }), index('seksek_reports_created_idx').on(t.createdAt)],
 )

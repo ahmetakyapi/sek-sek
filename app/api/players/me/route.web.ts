@@ -1,5 +1,8 @@
+import { sql } from 'drizzle-orm'
 import { NextResponse, type NextRequest } from 'next/server'
-import { cookieSession, setSessionCookie, verifyPlayer } from '@/lib/players'
+import { db } from '@/lib/db'
+import { clearSessionCookie, cookieSession, setSessionCookie, verifyPlayer } from '@/lib/players'
+import { LIMITS, hit, ipKey, tooMany } from '@/lib/rateLimit'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
 
 export const dynamic = 'force-dynamic'
@@ -35,5 +38,28 @@ export async function POST(req: NextRequest) {
     return setSessionCookie(NextResponse.json({ player: { id: me.id, name: me.name } }), me.id, body!.token as string)
   } catch {
     return NextResponse.json({ error: 'Şu an doğrulanamıyor' }, { status: 503 })
+  }
+}
+
+/**
+ * DELETE { id, token } → hesabı kalıcı olarak siler (App Store kuralı 5.1.1(v): uygulamanın içinden silinebilmeli).
+ * Oyuncu satırı silinince oturumlar, bulut kaydı, skorlar, hayaletler, yayınladığı haritalar, beğenileri ve şikâyetleri
+ * zincirle gider (ON DELETE CASCADE). Beğendiği başkasının haritalarının beğeni sayısı tek ifadede bir azalır.
+ */
+export async function DELETE(req: NextRequest) {
+  if (crossSite(req)) return crossSiteError()
+  const body = (await req.json().catch(() => null)) as { id?: unknown; token?: unknown } | null
+  const wait = await hit(LIMITS.deleteAccount, ipKey(req))
+  if (wait) return tooMany(wait)
+  try {
+    const me = await verifyPlayer(body?.id, body?.token)
+    if (!me) return NextResponse.json({ error: 'Oturum doğrulanamadı, yeniden giriş yap' }, { status: 401 })
+    await db().execute(sql`
+      with gone as (delete from seksek_map_likes where player_id = ${me.id} returning map_id),
+      fix as (update seksek_maps set likes = greatest(0, likes - 1) where id in (select map_id from gone) and player_id <> ${me.id})
+      delete from seksek_players where id = ${me.id}`)
+    return clearSessionCookie(NextResponse.json({ ok: true }))
+  } catch {
+    return NextResponse.json({ error: 'Hesap şu an silinemedi, birazdan tekrar dene' }, { status: 503 })
   }
 }

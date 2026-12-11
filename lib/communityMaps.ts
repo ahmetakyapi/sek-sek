@@ -31,6 +31,13 @@ export interface CommunityMap {
   mine: boolean
 }
 
+/** bu kadar ayrı oyuncu şikâyet edince harita galeride yalnız sahibine görünür (App Store kuralı 1.2) */
+export const MAP_HIDE_REPORTS = 3
+
+/** şikâyet nedeni: kaba söz ya da görsel, hile (yolcu), başka */
+export const REPORT_REASONS = ['kaba', 'hile', 'diger'] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]
+
 /** arama kutusunun üst sınırı */
 export const QUERY_MAX = 40
 

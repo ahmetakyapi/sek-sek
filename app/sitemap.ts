@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [
     { url: `${SITE}/`, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE}/hakkinda`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE}/gizlilik`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE}/siralama`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${SITE}/haritalar`, changeFrequency: 'weekly', priority: 0.5 },
     { url: `${SITE}/duzenle`, changeFrequency: 'monthly', priority: 0.4 },
