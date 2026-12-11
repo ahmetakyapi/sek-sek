@@ -55,7 +55,7 @@ sütunda gösterilen değeri de değiştirir. Günlük Meydan Okuma satırları 
 
 **Puan (23 Kasım 2026).** `lib/points.ts` `runPoints(altın, süre, düşüş, hatıra)`: süre payı 1000 × altın / süre (200-1250), her hatıra 250,
 düşüş −20 (en çok −300), düşmeden +150. Sunucu şehir koşusunda aynısını hesaplar ve `seksek_scores.max_points`te en yükseğini tutar (göç `0011`);
-sütundan önceki satırlar için SQL karşılığı `pointsSql` (route.ts; formül değişirse ikisi birlikte). Skor Tablosu Şehirler ve Genel'de "Puan" süzgeci
+sütundan önceki satırlar için SQL karşılığı `pointsSql` (route.web.ts; formül değişirse ikisi birlikte). Skor Tablosu Şehirler ve Genel'de "Puan" süzgeci
 (`sort=points`; genelde şehir puanlarının toplamı); şehir bitişinde puan dökümü. Günlük Meydan Okuma'da hatıra (`DAILY_ITEMS_FROM` 24 Kasım'dan):
 kuralın kendi cezası yoksa eksik her hatıra +5 sn (`missingFor`, `extraMissing`; ceza süreye eklenir, alt sınırın altına inmez). Serbest Kurallı Koşu eski kuralla kalır.
 
@@ -67,7 +67,7 @@ sırası tek sorguda. `lib/listRanks.ts` `useListRanks` (30 sn önbellek, liste 
 alt sınır şehrin kendi yolu, kural `ruleOk`: bilinen, `hasOwnProperty`, `ruleFits`) ve `bossrush:<duz|kabus|cifte>:<boss sayısı>` (aynı sayıda boss'luk
 koşular yarışır; alt sınır `BOSS_FLOOR_MS` × boss). Skor Tablosu → Modlar sekmesi (Kurallı Koşu: şehir + kural; Boss Rush: çeşit + boss sayısı). Modlar
 kutucuklarındaki 🏆 çipi ilgili sekmeyi açar (`onBoard`). Sunucuya girmeyenler: Bölge Kupası (ayaklar oyuncunun bitirdiği şehirlere göre değişir; eski Maraton da öyleydi, 5 Aralık 2026'da kaldırıldı), Ayna Yolu (kasıtlı yerel),
-Düello ve Co-op (aynı cihazda iki kişi; rekoru cihazda). Yeni tablo eklerken: `lib/scoreKey.ts` anahtar, `antiCheat.minScoreMs`, `route.ts` parseRun + GET,
+Düello ve Co-op (aynı cihazda iki kişi; rekoru cihazda). Yeni tablo eklerken: `lib/scoreKey.ts` anahtar, `antiCheat.minScoreMs`, `route.web.ts` parseRun + GET,
 `tests/scores.test.ts`.
 
 **Arkadaşlar.** `save.friends` (yolcu adları, buluta da gider). Skor tablosunda ☆ ile ya da adla eklenir; her tabloya

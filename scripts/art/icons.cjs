@@ -11,6 +11,8 @@
  *   node scripts/art/icons.cjs                 ikon dosyalarını üretir
  *   node scripts/art/icons.cjs --og            ikonlar + paylaşım görseli
  *   node scripts/art/icons.cjs --foy [çıktı]   yalnız föy: bütün boyutlar, açık ve koyu sekme, iOS maskesi, maskable güvenli alan
+ *   node scripts/art/icons.cjs --ios           yalnız iOS uygulaması: 1024 ikon (dolu kare, saydamsız; köşeyi iOS yuvarlar) ve
+ *                                              2732 açılış ekranı (koyu zemin, ortada amblem); ios/App/App/Assets.xcassets
  */
 const { chromium } = require('playwright')
 const esbuild = require('esbuild')
@@ -23,6 +25,7 @@ const root = path.join(__dirname, '..', '..')
 const sheet = process.argv.indexOf('--foy')
 const out = sheet >= 0 ? process.argv[sheet + 1] || '/tmp/seksek-ikonlar.png' : null
 const og = process.argv.includes('--og')
+const ios = process.argv.includes('--ios')
 /** küçük boyda keskin kenar için tuval bu kat büyük çizilir, sonra küçültülür */
 const SS = 4
 
@@ -114,6 +117,28 @@ window.sheet = () => {
     return
   }
   const png = async (kind, n) => Buffer.from((await pg.evaluate(([k, s]) => window.one(k, s), [kind, n])).split(',')[1], 'base64')
+  if (ios) {
+    const assets = path.join(root, 'ios/App/App/Assets.xcassets')
+    const icon = path.join(assets, 'AppIcon.appiconset/AppIcon-512@2x.png')
+    fs.writeFileSync(icon, await png('square', 1024))
+    const mark = path.join(dir, 'splash-mark.png')
+    fs.writeFileSync(mark, await png('round', 560))
+    const splashes = ['', '-1', '-2'].map((k) => path.join(assets, `Splash.imageset/splash-2732x2732${k}.png`))
+    // ikon saydamsız (App Store reddeder); açılış ekranı oyunun zemin renginde, amblem ortada
+    execFileSync('python3', ['-c', [
+      'import sys',
+      'from PIL import Image',
+      'icon, mark, *outs = sys.argv[1:]',
+      'Image.open(icon).convert("RGB").save(icon, optimize=True)',
+      'bg = Image.new("RGB", (2732, 2732), (14, 13, 34))',
+      'm = Image.open(mark).convert("RGBA")',
+      'bg.paste(m, ((2732 - m.width) // 2, (2732 - m.height) // 2), m)',
+      'for o in outs: bg.save(o, optimize=True)',
+    ].join('\n'), icon, mark, ...splashes])
+    console.log('ok iOS ikon 1024 ve açılış ekranı 2732')
+    await b.close()
+    return
+  }
   const files = [['app/icon.png', 'round', 512], ['app/apple-icon.png', 'square', 180], ['public/logo-emblem.png', 'round', 256], ['public/icon-192.png', 'round', 192], ['public/icon-maskable.png', 'maskable', 512]]
   for (const [f, kind, n] of files) {
     fs.writeFileSync(path.join(root, f), await png(kind, n))

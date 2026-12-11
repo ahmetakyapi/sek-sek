@@ -1,5 +1,6 @@
 'use client'
 
+import { IS_APP, remote, siteOrigin } from '@/lib/site'
 import { invalidateRanks } from '@/lib/listRanks'
 import { useEffect, useState } from 'react'
 import Portrait from '@/components/Portrait'
@@ -94,7 +95,7 @@ export function LevelComplete({
   const fmt = (n: number) => Math.round(n).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR')
 
   const query = shareQuery({ level: level.id, timeMs: result.timeMs, deaths: result.deaths, items: found, character: heroId, name: player?.name ?? '', scarf: scarfIdOf(save, heroId), lang: lng })
-  const shareUrl = () => `${location.origin}/skor?${query}`
+  const shareUrl = () => `${siteOrigin()}/skor?${query}`
   const shareText = t('Sek-Sek’te {city} şehrini {time} sürede geçtim ({deaths} düşüş, {found}/3 hatıra). Sen de dene!', { city: level.name, time: formatTime(result.timeMs), deaths: result.deaths, found })
   const share = async () => {
     const url = shareUrl()
@@ -591,7 +592,7 @@ function SharePane({ level, query, shareText, shareUrl, onShare, player }: { lev
   const copyDare = async () => {
     if (!player) return
     try {
-      await navigator.clipboard.writeText(`${location.origin}/?yaris=${level.id}~${encodeURIComponent(player.name)}`)
+      await navigator.clipboard.writeText(`${siteOrigin()}/?yaris=${level.id}~${encodeURIComponent(player.name)}`)
       setDared(true)
       setTimeout(() => setDared(false), 2200)
     } catch {
@@ -603,7 +604,7 @@ function SharePane({ level, query, shareText, shareUrl, onShare, player }: { lev
       <SectionTitle title={t('Kartpostalın')} note={t('Paylaş, arkadaşını yarışa çağır')} tone="var(--color-accent-2)" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`/skor/kart?${query}`}
+        src={remote(`/skor/kart?${query}`)}
         alt={t('{city} skor kartı', { city: level.name })}
         width={1200}
         height={630}
@@ -620,9 +621,12 @@ function SharePane({ level, query, shareText, shareUrl, onShare, player }: { lev
         <button className="lc-mini" onClick={copy}>
           {copied ? t('Kopyalandı') : t('Bağlantıyı Kopyala')}
         </button>
-        <a className="lc-mini" href={`/skor/kart?${query}`} download={`sek-sek-${level.id}.png`}>
-          {t('Kartı İndir')}
-        </a>
+        {/* uygulamada başka kökenden indirme yok: kart Paylaş ile gider */}
+        {!IS_APP && (
+          <a className="lc-mini" href={`/skor/kart?${query}`} download={`sek-sek-${level.id}.png`}>
+            {t('Kartı İndir')}
+          </a>
+        )}
         {player ? (
           <button className="lc-mini" onClick={copyDare}>
             {ic(dared ? t('Kopyalandı: arkadaşına gönder') : t('⚔ Beni Geç Bağlantısı'))}

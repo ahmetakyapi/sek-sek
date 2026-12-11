@@ -7,9 +7,16 @@
  */
 import { NextResponse, type NextRequest } from 'next/server'
 
+/**
+ * iOS uygulamasının kökeni (Capacitor, WKWebView). Tarayıcıdaki bir site bu kökeni taklit edemez; uygulamanın istekleri çerez
+ * taşımaz (oturum gövdede ya da `x-seksek-oyuncu` başlığında), bu yüzden CSRF'in koruduğu şey burada yoktur. CORS: `proxy.web.ts`.
+ */
+export const APP_ORIGINS = ['capacitor://localhost']
+
 export function crossSite(req: NextRequest): boolean {
-  if (req.headers.get('sec-fetch-site') === 'cross-site') return true
   const origin = req.headers.get('origin')
+  if (origin && APP_ORIGINS.includes(origin)) return false
+  if (req.headers.get('sec-fetch-site') === 'cross-site') return true
   if (!origin) return false
   let host: string
   try {

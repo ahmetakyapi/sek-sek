@@ -3,6 +3,9 @@ import { LEVELS } from '@/game/levels'
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sek-sek.vercel.app'
 
+/** derleme anında bir kez üretilir (iOS uygulamasının statik dışa aktarımı da bunu ister) */
+export const dynamic = 'force-static'
+
 /** Dizinlenen sayfalar: oyun, tanıtım, sıralama, haritalar, düzenleyici ve 30 şehrin tanıtım sayfası. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [

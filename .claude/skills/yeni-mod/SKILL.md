@@ -41,7 +41,7 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
 
 ## 4. Sıralama (yalnız karşılaştırılabilir skorsa)
 
-`lib/scoreKey.ts` anahtar · `lib/antiCheat.ts` `minScoreMs` alt sınırı · `app/api/scores/route.ts` parseRun + GET ·
+`lib/scoreKey.ts` anahtar · `lib/antiCheat.ts` `minScoreMs` alt sınırı · `app/api/scores/route.web.ts` parseRun + GET ·
 `tests/scores.test.ts` (güvenlik blokları dahil: CSRF, hız sınırı) · Skor Tablosu sekmesi. Rastgele içerikli modlar (Maraton gibi) sunucuya girmez.
 
 ## 5. Kanıt

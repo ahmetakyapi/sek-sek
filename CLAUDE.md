@@ -42,7 +42,8 @@ game/          DOM'suz oyun çekirdeği (testlenebilir)
   looks.ts, accessories.ts, stance.ts  Mağaza · stories/ Hikâye Gezisi diyalogları · medals.ts madalya süreleri
 components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu, EuropeBook + euMap, WorldBook, VakitPicker, NewHero…)
 lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), sürekli içerik (gorevler: günlük/haftalık görev, sandık, Sezon Yolu, vitrin, Haftanın Şehri), modlar (kupa: Bölge Kupası, kumsaati, chain, tower), bossMemory (boss hafızası: oyuncunun boss'a karşı geçmişi), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
-app/           / oyun · /duzenle · /hakkinda · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/*
+app/           / oyun · /duzenle · /hakkinda · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/* (yalnız sunucuda olanlar `.web.ts(x)`: iOS derlemesine girmez)
+ios/           iOS uygulaması (Capacitor; `npm run build:ios`, ayrıntı `yayin.md`)
 scripts/       new-city (yeni şehir iskeleti) · city-check · check-text · sehir-bul (mekaniğe dokunan şehirler) · verify-* ve audit-* doğrulama botları · preview.cjs · art/ görsel üreteçleri
 tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story, extras, courses, antiCheat…
 ```
@@ -139,7 +140,7 @@ kare başına `Math.random()` yok); kare içinde ağır iş yok (zemin önceden,
 | Düzenleyici | `duzenleyici.md` | /duzenle, harita kodu, Hızlı Deneme |
 | Sunucu | `sunucu.md` | kayıt asla kaybolmaz, harita sürümü, skor tablosu, puan, sıralamalar, arkadaşlar, topluluk haritaları, hile önleme, güvenlik, veritabanı, hayalet, başarımlar |
 | Akıcılık | `akicilik.md` | kare hızından bağımsızlık, piksel bütçesi, kamera, dokunmatik, kanıt |
-| Yayın | `yayin.md` | çevrimdışı (sw.js), izleme, CI, fonksiyon boyutu |
+| Yayın | `yayin.md` | iOS uygulaması (Capacitor, `.web` dosyaları), çevrimdışı (sw.js), izleme, CI, fonksiyon boyutu |
 
 ## Yayın
 

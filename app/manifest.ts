@@ -1,5 +1,8 @@
 import type { MetadataRoute } from 'next'
 
+/** derleme anında bir kez üretilir (iOS uygulamasının statik dışa aktarımı da bunu ister) */
+export const dynamic = 'force-static'
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Sek-Sek · Şehir Şehir Anadolu',

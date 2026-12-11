@@ -1,6 +1,8 @@
 'use client'
 
 import { useT } from '@/lib/i18n'
+import { tapticPattern } from '@/lib/native'
+import { IS_APP } from '@/lib/site'
 import { useEffect, useRef } from 'react'
 import type { LevelDef } from '@/game/types'
 
@@ -84,7 +86,9 @@ export function haptic(ms0: number | number[]) {
     if (typeof navigator === 'undefined' || hapticScale <= 0) return
     // yoğunluk: titreşim süreleri (çift indisler) oranlanır, aralar aynı kalır
     const ms = Array.isArray(ms0) ? ms0.map((d, i) => (i % 2 === 0 ? Math.max(5, Math.round(d * hapticScale)) : d)) : Math.max(5, Math.round(ms0 * hapticScale))
-    if ('vibrate' in navigator) navigator.vibrate(ms)
+    // iOS uygulamasında navigator.vibrate yok: Taptic Engine
+    if (IS_APP) tapticPattern(Array.isArray(ms) ? ms : [ms])
+    else if ('vibrate' in navigator) navigator.vibrate(ms)
     const pads = navigator.getGamepads ? navigator.getGamepads() : []
     const parts = Array.isArray(ms) ? ms : [ms]
     for (const p of pads) {

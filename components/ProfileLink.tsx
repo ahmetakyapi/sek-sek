@@ -1,5 +1,6 @@
 'use client'
 
+import { siteOrigin } from '@/lib/site'
 import { useState } from 'react'
 import { useT } from '@/lib/i18n'
 
@@ -11,7 +12,7 @@ export function ProfileLink({ name, className = '', label }: { name: string; cla
   const t = useT()
   const [done, setDone] = useState(false)
   const copy = async () => {
-    const url = `${location.origin}/oyuncu/${encodeURIComponent(name)}`
+    const url = `${siteOrigin()}/oyuncu/${encodeURIComponent(name)}`
     try {
       await navigator.clipboard.writeText(url)
       setDone(true)

@@ -23,13 +23,13 @@ import { parseShare } from '../lib/share'
 const pg = new PGlite()
 vi.mock('@/lib/db', () => ({ db: () => drizzle(pg) }))
 
-const { GET, POST } = await import('../app/api/scores/route')
-const ghostApi = await import('../app/api/ghosts/route')
-const loginApi = await import('../app/api/players/login/route')
-const playersApi = await import('../app/api/players/route')
-const meApi = await import('../app/api/players/me/route')
-const saveApi = await import('../app/api/players/save/route')
-const profileApi = await import('../app/api/players/profile/route')
+const { GET, POST } = await import('../app/api/scores/route.web')
+const ghostApi = await import('../app/api/ghosts/route.web')
+const loginApi = await import('../app/api/players/login/route.web')
+const playersApi = await import('../app/api/players/route.web')
+const meApi = await import('../app/api/players/me/route.web')
+const saveApi = await import('../app/api/players/save/route.web')
+const profileApi = await import('../app/api/players/profile/route.web')
 
 const sha = (t: string) => createHash('sha256').update(t).digest('hex')
 const P = [

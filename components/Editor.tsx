@@ -1,5 +1,6 @@
 'use client'
 
+import { siteOrigin } from '@/lib/site'
 import { useInGameNav } from '@/components/InGameNav'
 import Link from 'next/link'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
@@ -1406,7 +1407,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
 
   const doShare = async () => {
     if (!code) return
-    const url = `${window.location.origin}/?ozel=${code}`
+    const url = `${siteOrigin()}/?ozel=${code}`
     let copied = false
     try {
       await navigator.clipboard.writeText(url)
@@ -1434,7 +1435,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       if (r.ok && j.id) {
         writeStore(PUBLISHED_KEY, { id: j.id })
         setTarget(j.id)
-        return setPub({ s: 'done', id: j.id, updated: updating, link: `${window.location.origin}/?ozel=${code}`, copied: false })
+        return setPub({ s: 'done', id: j.id, updated: updating, link: `${siteOrigin()}/?ozel=${code}`, copied: false })
       }
       if (r.status === 409) return setPub({ s: 'dup' })
       if (r.status === 401) setAuthor(null)

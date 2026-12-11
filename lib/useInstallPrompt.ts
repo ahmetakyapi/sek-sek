@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { IS_APP } from '@/lib/site'
 
 /** Chromium'un "uygulamayı yükle" olayı (standart TS tiplerinde yok) */
 interface BeforeInstallPromptEvent extends Event {
@@ -33,8 +34,8 @@ export function useInstallPrompt(): InstallPrompt {
   const [iosHint, setIosHint] = useState(false)
 
   useEffect(() => {
-    // tarayıcıya özgü bilgi yalnız istemcide okunur (sunucu çiziminde false kalır)
-    setIosHint(isIOS() && !standalone())
+    // tarayıcıya özgü bilgi yalnız istemcide okunur (sunucu çiziminde false kalır); iOS uygulaması zaten kurulu
+    setIosHint(!IS_APP && isIOS() && !standalone())
     const onPrompt = (e: Event) => {
       e.preventDefault()
       setDeferred(e as BeforeInstallPromptEvent)

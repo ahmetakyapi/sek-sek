@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import { Figtree, Rubik } from 'next/font/google'
+import NativeShell from '@/components/NativeShell'
 import PwaRegister from '@/components/PwaRegister'
 import Spotlight from '@/components/Spotlight'
 import Telemetry from '@/components/Telemetry'
+import { IS_APP, SITE } from '@/lib/site'
 import './globals.css'
 
 /**
@@ -13,8 +15,6 @@ import './globals.css'
  */
 const title = Rubik({ subsets: ['latin', 'latin-ext'], variable: '--font-title', weight: ['500', '600', '700', '800'] })
 const body = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-body', weight: ['400', '500', '600', '700'] })
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sek-sek.vercel.app'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -54,10 +54,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* iOS durum çubuğunun altı düz renk: Safari oraya kayan içeriği bulanıklaştırmasın */}
         <div className="status-cover" aria-hidden />
-        {children}
-        <PwaRegister />
+        <NativeShell>{children}</NativeShell>
+        {/* uygulamada service worker yok (oyun zaten pakette); Vercel ölçümü yalnız web sitesinde */}
+        {!IS_APP && <PwaRegister />}
         <Spotlight />
-        <Telemetry />
+        {!IS_APP && <Telemetry />}
       </body>
     </html>
   )

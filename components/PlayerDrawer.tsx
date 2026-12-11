@@ -10,6 +10,7 @@ import { ProgressRing, TotalsGrid, tintOf, totalTime } from '@/components/Profil
 import { MedalBadge, ic } from '@/components/ui'
 import { LEVELS } from '@/game/levels'
 import { ACHIEVEMENTS } from '@/lib/achievements'
+import { IS_APP } from '@/lib/site'
 import { SCARVES, scarfFor } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import type { ProfileCity, ProfileData } from '@/lib/profile'
@@ -281,8 +282,9 @@ export default function PlayerDrawer({
         </div>
 
         <footer className="pd-foot">
-          {/* oyunda başka sayfaya gidilmez: bağlantı kopyalanır; herkese açık sayfada (oyun dışı) profil açılır */}
-          {inGame ? (
+          {/* oyunda başka sayfaya gidilmez: bağlantı kopyalanır; herkese açık sayfada (oyun dışı) profil açılır. Uygulamada
+              /oyuncu sayfası yok (sunucuda çizilir): bağlantı kopyalanır */}
+          {inGame || IS_APP ? (
             <ProfileLink name={row.name} className="pixel-btn primary pd-btn" />
           ) : (
             <a data-first href={href} className="pixel-btn primary pd-btn">

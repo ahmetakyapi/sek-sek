@@ -10,6 +10,7 @@ import { QUERY_MAX, type CommunityMap, type MapSort } from '@/lib/communityMaps'
 import { decodeMap } from '@/lib/customLevel'
 import MapThumb from '@/components/MapThumb'
 import { LangProvider, useLang, useT, type Lang } from '@/lib/i18n'
+import { IS_APP } from '@/lib/site'
 
 /**
  * Topluluk Haritaları galerisi (/haritalar): yolcuların düzenleyicide çizip yayınladığı haritalar. Kartta haritanın
@@ -62,7 +63,7 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
           )}
         </h2>
         <p className="mt-0.5 truncate text-[13px] text-muted">
-          {nav ? (
+          {nav || IS_APP ? (
             <span className="text-accent-2">{m.author}</span>
           ) : (
             <Link href={`/oyuncu/${encodeURIComponent(m.author)}`} className="text-accent-2 hover:text-cream">

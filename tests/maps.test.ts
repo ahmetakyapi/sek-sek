@@ -15,8 +15,8 @@ import { SAMPLE_MAP, decodeMap, encodeMap } from '../lib/customLevel'
 const pg = new PGlite()
 vi.mock('@/lib/db', () => ({ db: () => drizzle(pg) }))
 
-const { GET, POST } = await import('../app/api/maps/route')
-const one = await import('../app/api/maps/[id]/route')
+const { GET, POST } = await import('../app/api/maps/route.web')
+const one = await import('../app/api/maps/[id]/route.web')
 
 const sha = (t: string) => createHash('sha256').update(t).digest('hex')
 const P = [
