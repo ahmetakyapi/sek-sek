@@ -12,7 +12,7 @@ import CityBanner, { Choice, CompactToggles, Level, Toggle } from '@/components/
 import NameForm from '@/components/NameForm'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
-import { ItemIcon, Key, KeyHints, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
+import { ActionIcon, ItemIcon, Key, KeyHints, MenuIcon, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
 import About from '@/components/About'
 import Bestiary from '@/components/Bestiary'
 import Defter, { RUSH_NEEDS } from '@/components/Defter'
@@ -22,7 +22,7 @@ import HeroPicker from '@/components/HeroPicker'
 import ScoreBoard, { Board } from '@/components/ScoreBoard'
 import Race from '@/components/Race'
 import { DNF, DailyEnd, DuelEnd, DuelSetup, DuelTurn, ModesHub, RuleSetup, duelLevel, duelTerms, type DailyResult, type DuelSetupValue } from '@/components/Modes'
-import { ChallengeEnd, ChallengeList, type ChallengeResult } from '@/components/Challenges'
+import { ChallengeEnd, ChallengeList, nextChallenge, type ChallengeResult } from '@/components/Challenges'
 import { TournamentHub } from '@/components/Tournament'
 import { EventHub } from '@/components/Etkinlik'
 import { GorevlerHub } from '@/components/Gorevler'
@@ -1705,12 +1705,17 @@ export default function Game() {
     setScreen('play')
   }
 
+  /** mücadele bitişinde aynı öbekte sıradaki açık mücadele: turnuva, günün mücadelesi ve Gezgin kendi sırasını izler */
+  const challengeNext =
+    screen === 'challengeEnd' && challengeResult && !challengeResult.week && !challengeResult.daily && !gezginRef.current?.ids.includes(challengeResult.id)
+      ? nextChallenge(ALL_CHALLENGES.find((c) => c.id === challengeResult.id)!, new Set(Object.keys(save.best)), save.challenges ?? {})
+      : null
   const restartRef = useRef<() => void>(() => {})
   restartRef.current = () => {
     if (keepRestart) restartKeep()
     else {
       loadLevel(levelRef.current, 'play')
-      setCpToast({ at: Date.now() + 1, text: t('Baştan başladın') })
+      setCpToast({ at: Date.now() + 1, text: challengeRef.current ? `▲ ${t(challengeRef.current.name)} · ${t('Baştan başladın')}` : t('Baştan başladın') })
     }
   }
 
@@ -2749,9 +2754,9 @@ export default function Game() {
     <>
       {!showTouch && (
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
-          <span className="flex items-center gap-1.5"><Key>←</Key><Key>→</Key> {t("Yürü")}</span>
-          <span className="flex items-center gap-1.5"><Key>↑</Key> {t("Zıpla")}</span>
-          <span className="flex items-center gap-1.5 text-gold"><Key wide>Space</Key> {t("Dash")}</span>
+          <span className="flex items-center gap-1.5"><ActionIcon kind="walk" size={20} /><Key>←</Key><Key>→</Key> {t("Yürü")}</span>
+          <span className="flex items-center gap-1.5"><ActionIcon kind="jump" size={20} /><Key>↑</Key> {t("Zıpla")}</span>
+          <span className="flex items-center gap-1.5 text-gold"><ActionIcon kind="dash" size={20} /><Key wide tone="gold">{lang === 'en' ? 'Space' : 'Boşluk'}</Key> {t("Dash")}</span>
         </div>
       )}
     </>
@@ -3107,9 +3112,10 @@ export default function Game() {
             <div key={titleCard} className={`title-card ${save.tutorial ? 'slow' : ''} pointer-events-none absolute inset-x-0 top-[30%] z-10 flex flex-col items-center ${save.tutorial ? '[@media(max-height:500px)]:top-[20%]' : '[@media(max-height:500px)]:top-[12%]'}`}>
               <div className="kilim w-[min(520px,80vw)]" />
               <p className="mt-3 max-w-[min(560px,92vw)] px-4 text-center text-[12px] font-bold tracking-[0.16em] text-accent-2 [text-shadow:0_2px_0_#0e0d22] [text-wrap:balance] sm:text-[13px] sm:tracking-[0.4em]">
-                {String(level.plate).padStart(2, '0')} · {level.subtitle.toLocaleUpperCase(lang)}
+                {/* mücadelede şehrin değil mücadelenin adı (11 Aralık 2026, kullanıcı: baştan başlayınca şehrin girişi gibi görünüyor, ana ekrana dönmüş sanılıyordu) */}
+                {challengeRef.current ? `▲ ${t('Mücadele')} · ${level.name.toLocaleUpperCase(lang)}` : `${String(level.plate).padStart(2, '0')} · ${level.subtitle.toLocaleUpperCase(lang)}`}
               </p>
-              <p className="px-4 text-center font-display text-5xl text-cream [text-shadow:0_4px_0_#0e0d22] min-[420px]:text-6xl sm:text-7xl [@media(max-height:500px)]:text-5xl">{level.name}</p>
+              <p className="px-4 text-center font-display text-5xl text-cream [text-shadow:0_4px_0_#0e0d22] min-[420px]:text-6xl sm:text-7xl [@media(max-height:500px)]:text-5xl">{challengeRef.current ? t(challengeRef.current.name) : level.name}</p>
               {save.tutorial && !rushRef.current && !modeRef.current ? (
                 <p className="mt-2 max-w-[min(520px,88vw)] px-2 text-center text-[15px] leading-snug text-gold [text-shadow:0_2px_0_#0e0d22,0_0_10px_#0e0d22] [text-wrap:balance] [@media(max-height:500px)]:mt-1 [@media(max-height:500px)]:text-[13px]">{t('Gezgin’in defterini tamamla: her şehirde 3 hatıra topla, meydandaki boss’u yen.')}</p>
               ) : (
@@ -3911,7 +3917,7 @@ export default function Game() {
                     <span className="key-cap ml-1 !bg-black/25 !text-white/85" aria-hidden>Esc</span>
                   </button>
                   <button className="pixel-btn justify-center gap-2 px-3.5 text-[15px] font-semibold text-gold [box-shadow:inset_0_0_0_2px_#d9a441]" onClick={() => leaveRun('title')} aria-label={t('Ana Menü')} aria-keyshortcuts="M" title={`${t('Ana Menü')} (M)`}>
-                    <span aria-hidden className="text-[18px] leading-none">⌂</span>
+                    <MenuIcon kind="home" size={26} />
                     {t('Ana Menü')}
                     <span className="key-cap max-sm:hidden" aria-hidden>M</span>
                   </button>
@@ -3933,16 +3939,16 @@ export default function Game() {
                   <div className="mt-3 grid grid-cols-2 gap-2.5 short:mt-2 short:gap-2">
                     {(
                       [
-                        ['⚑', t('Checkpoint'), t('Son bayraktan'), 'R', t('Checkpoint’e Dön'), pauseRetry],
-                        ['↺', t('Baştan Başla'), t('Şehrin başından'), '⇧R', t('Baştan Başla'), pauseRestart],
-                        ['⌖', t('Şehirler'), t('Şehir listesi'), 'S', t('Şehirler'), () => leaveRun('map')],
-                        ['◆', t('Mağaza'), t('{n} parça', { n: wallet }), 'D', t('Mağaza'), () => leaveRun('shop')],
+                        ['flag', t('Checkpoint'), t('Son bayraktan'), 'R', t('Checkpoint’e Dön'), pauseRetry],
+                        ['restart', t('Baştan Başla'), t('Şehrin başından'), '⇧R', t('Baştan Başla'), pauseRestart],
+                        ['map', t('Şehirler'), t('Şehir listesi'), 'S', t('Şehirler'), () => leaveRun('map')],
+                        ['shop', t('Mağaza'), t('{n} parça', { n: wallet }), 'D', t('Mağaza'), () => leaveRun('shop')],
                       ] as const
                     ).map(([icon, label, sub, key, name, act]) => {
                       const off = act === pauseRetry && noCheckpoint
                       return (
                         <button key={name} className="pixel-btn h-[54px] min-w-0 justify-start gap-2 px-2.5 py-1.5 text-left disabled:opacity-45 short:h-11 [@media(max-height:700px)]:h-11" onClick={act} disabled={off} aria-label={name} aria-keyshortcuts={key === '⇧R' ? 'Shift+R' : key} title={off ? t('Bu kuralda checkpoint yok') : `${name} (${key === '⇧R' ? 'Shift + R' : key})`}>
-                          <span className="grid h-7 w-7 shrink-0 place-items-center bg-ink/45 text-[16px] leading-none text-accent-2" aria-hidden>{icon}</span>
+                          <MenuIcon kind={icon} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-[14px] font-semibold leading-tight text-cream">{label}</span>
                             <span className="block truncate text-[12px] font-normal leading-tight text-muted short:hidden [@media(max-height:700px)]:hidden">{sub}</span>
@@ -4327,6 +4333,8 @@ export default function Game() {
           }}
           onList={() => setScreen(gezginRef.current?.ids.includes(challengeResult.id) ? 'gezgin' : challengeResult.daily ? 'modes' : challengeResult.week ? 'tournament' : RAGE_COURSES.some((c) => c.id === challengeResult.id) ? 'rageCourses' : ESCAPE_ROOMS.some((c) => c.id === challengeResult.id) ? 'rooms' : 'challenges')}
           onLogin={() => ((returnRef.current = 'challengeEnd'), setScreen('name'))}
+          next={challengeNext}
+          onNext={challengeNext ? () => startChallenge(challengeNext) : undefined}
         />
       )}
 

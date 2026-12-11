@@ -455,11 +455,12 @@ export class TerrainHD {
   private readonly seed: [number, number]
   private readonly seed2: [number, number]
   /**
-   * Öldüren çukurlar (dikenli dip ya da dipsiz boşluk): çukurun ağzından dibe dek havası koyulaşır, dibi kızıl ışır.
-   * Değer: dibe yakınlık (0 ağız, 1 dip) ve son iki satırda kızıl ışık (+2). 11 Aralık 2026, kullanıcı: Bolu ve Erzincan'da
-   * düşülen yerin öldürdüğü belli değildi.
+   * Öldüren çukurlar (dikenli dip ya da dipsiz boşluk): dipteki canlı kor ışığı, kıvılcım ve kayan oklar render'da
+   * (`drawPitsHD`); zemin önbelleğine bir şey çizilmez. 11 Aralık 2026, kullanıcı: Bolu,
+   * Erzincan, Gümüşhane, Hakkari'de düşülen yerin öldürdüğü belli değildi; karartı tek başına karanlık ve tuhaf duruyordu.
    */
-  private readonly pits = new Map<number, number>()
+  /** çukur koşuları (karo): ağız satırı, dip satırı (diken ya da haritanın altı); render bunlara canlı kor ışığı çizer */
+  readonly pitRuns: { a: number; b: number; top: number; h: number }[] = []
 
   constructor(
     private readonly w: World,
@@ -1407,8 +1408,6 @@ export class TerrainHD {
         const t = tileOf(w, tx, ty)
         const x = tx * T
         const y = ty * T
-        const pit = this.pits.get(ty * w.cols + tx)
-        if (pit !== undefined) this.pitShade(c, x, y, pit)
         if (t === ONEWAY) this.plank(c, x, y, tileOf(w, tx - 1, ty) !== ONEWAY, tileOf(w, tx + 1, ty) !== ONEWAY, s.plank, tx, ty)
         else if ((t === SPIKE_UP || t === SPIKE_DOWN) && !this.hideSpikes) this.spikes(c, x, y, t === SPIKE_UP, cbSpike(s.spike), tx)
         else if (t === TURRET) {
@@ -3229,14 +3228,7 @@ export class TerrainHD {
       }
       const depth = h - top
       if (depth < 1) return
-      const mid = (a + b) >> 1
-      for (let y = top; y <= Math.min(h, w.rows - 1); y++)
-        for (let x = a; x <= b; x++) {
-          const f = depth <= 1 ? 1 : (y - top) / depth
-          // derin çukurda (dibi ekrana girmeyebilir) ortada üç satırda bir kızıl "aşağısı tehlike" oku
-          const arrow = depth >= 3 && x === mid && y < h - 1 && (y - top) % 3 === 1 ? 4 : 0
-          this.pits.set(y * cols + x, Math.min(1, f) + (h - y <= 1 ? 2 : 0) + arrow)
-        }
+      this.pitRuns.push({ a, b, top, h })
     }
     for (let ty = 0; ty <= w.rows; ty++) {
       let a = -1
@@ -3248,36 +3240,6 @@ export class TerrainHD {
           a = -1
         }
       }
-    }
-  }
-
-  /** çukurun havası: ağızdan dibe koyulaşan serin gölge, dipte kızıl ışık (karo karo; hücre kenarında örtüşmez) */
-  private pitShade(c: Ctx, x: number, y: number, v: number) {
-    const arrow = v >= 4
-    if (arrow) v -= 4
-    const f = v % 2
-    const glow = v >= 2
-    c.fillStyle = `rgba(${this.deep[0]},${this.deep[1]},${this.deep[2]},${(0.28 + 0.42 * f).toFixed(3)})`
-    c.fillRect(x, y, T, T)
-    if (glow) {
-      c.fillStyle = 'rgba(214,58,40,0.22)'
-      c.fillRect(x, y, T, T)
-    }
-    if (arrow) {
-      c.beginPath()
-      c.moveTo(x + 3, y + 5)
-      c.lineTo(x + 8, y + 10)
-      c.lineTo(x + 13, y + 5)
-      c.lineWidth = 2.4
-      c.lineCap = 'round'
-      c.lineJoin = 'round'
-      c.strokeStyle = 'rgba(40,12,10,0.55)'
-      c.stroke()
-      c.lineWidth = 1.4
-      c.strokeStyle = 'rgba(240,96,70,0.85)'
-      c.stroke()
-      c.lineCap = 'butt'
-      c.lineJoin = 'miter'
     }
   }
 

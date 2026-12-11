@@ -1169,6 +1169,34 @@ describe('ışınlanma kapısı (1 2 3)', () => {
 
 describe('uçuş tüyü (4)', () => {
   const map = [...Array.from({ length: 22 }, () => '                              '), ' P 4                          ', '##############################']
+  it('uçuş haritanın tepesinin bir karo üstünde itmeyi keser (Şırnak)', () => {
+    const tall = [...Array.from({ length: 6 }, () => '                              '), ' P 4                          ', '##############################']
+    const w = mk(tall)
+    step(w, 0.3)
+    step(w, 0.5, { right: true })
+    let top = Infinity
+    for (let i = 0; i < 300; i++) {
+      w.step(1 / 120, { ...emptyInput(), jump: true })
+      top = Math.min(top, w.player.y)
+    }
+    expect(top).toBeGreaterThan(FLIGHT.ceil - 16)
+  })
+  it('alınır alınmaz zıplamaya basılmasa da kalkar: ilk FLIGHT.kick saniye kendiliğinden yükselir', () => {
+    const w = mk(map)
+    step(w, 0.3)
+    const y0 = w.player.y
+    let picked = false
+    for (let i = 0; i < 240 && !picked; i++) {
+      w.step(1 / 120, { ...emptyInput(), right: true })
+      picked = w.player.fly > 0
+    }
+    expect(picked).toBe(true)
+    step(w, FLIGHT.kick)
+    // zıplamasız da en az ~3 karo yükselmiş olur; sonra süzülür
+    expect(y0 - w.player.y).toBeGreaterThan(40)
+    step(w, 0.4)
+    expect(w.player.vy).toBeGreaterThan(0)
+  })
   it('alınınca zıplama basılıyken yükselir, bırakınca süzülür, süresi biter ve tüy yeniden dolar', () => {
     const w = mk(map)
     step(w, 0.3)

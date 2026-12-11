@@ -678,8 +678,11 @@ export class Renderer {
       }
       case 'feather':
         // uçuş tüyü alındı: açık mavi tüy kıvılcımı ve yazı
-        this.burst(e.x, e.y, 14, '#cfe6f8', 70, 1)
-        this.burst(e.x, e.y, 8, '#7cc4ee', 60, 1)
+        this.burst(e.x, e.y, 16, '#cfe6f8', 80, 1)
+        this.burst(e.x, e.y, 10, '#4aa6ec', 70, 1)
+        // kalkışta oyuncunun çevresinde açılan iki gök mavisi halka (11 Aralık 2026, kullanıcı: uçuş güzel animasyonla başlasın)
+        this.addFx({ kind: 'ring', x: p.x + p.w / 2, y: p.y + p.h / 2, life: 0.4, dir: 0, size: 16, color: '143,212,255' })
+        this.addFx({ kind: 'ring', x: p.x + p.w / 2, y: p.y + p.h / 2, life: 0.6, dir: 0, size: 26, color: '74,166,236' })
         this.pop(p.x + p.w / 2, p.y - 6, this.lang === 'en' ? 'Fly! Hold jump' : 'Uç! Zıplamayı basılı tut', '#9fd8ff')
         // alınca hemen havalanır (sim): kollar bir kanat vuruşuyla açılır, ardından çırpışa akar
         this.flapAt = this.t
@@ -1264,6 +1267,7 @@ export class Renderer {
     // Van gölünün canavarı ön tampondan (su) önce: su gövdesinin altını örter, hörgüçler sudan çıkar
     if (this.lakeRuns.length) this.drawLakeMonster(hdX, hdY)
     this.drawWaterHD(w, hdX, hdY)
+    if (this.terrain.pitRuns.length) this.drawPitsHD(hdX, hdY)
     this.drawFlagsHD(w, hdX, hdY)
     this.drawExitHD(w.exit, hdX, hdY)
     if (w.warp) this.drawExitHD(w.warp, hdX, hdY, true)
@@ -6305,6 +6309,98 @@ export class Renderer {
    * köpük. Öldüren su düz yüzlü, koyu ve sivri köpük dişlidir (yüzülen suyun yuvarlak dalgasından ayrı okunur). Her şey saatten
    * ve sütundan; kare başına rastgele yok. Ön tampondan önce çizilir: nesneler, ada ve parçacıklar suyun üstünde kalır.
    */
+  /**
+   * Öldüren çukurun canlı uyarısı (11 Aralık 2026, kullanıcı: düşülen yer karanlık ve tuhaf duruyordu, animasyonlu ve güzel olsun):
+   * dipte nabız gibi soluyan sıcak kor ışığı (düz yarı saydam bantlar), dipten yükselip sönen kıvılcımlar, ağızda ince ılık kenar
+   * ışığı; üç karodan derin çukurda ortada aşağı süzülüp sönen iki ok (dibi ekrana girmeyebilir). Hepsi saate bağlı.
+   */
+  private drawPitsHD(cx: number, cy: number) {
+    const c = this.ctx
+    const sc = this.scale
+    const t = this.t
+    const x0 = cx - T
+    const x1 = cx + this.viewW + T
+    const y1 = cy + this.viewH + T
+    const X = (x: number) => (x - cx) * sc
+    const Y = (y: number) => (y - cy) * sc
+    for (const p of this.terrain!.pitRuns) {
+      const L = p.a * T
+      const R = (p.b + 1) * T
+      if (R < x0 || L > x1 || p.top * T > y1) continue
+      const W = R - L
+      // dip: dikenli çukurda diken karosunun tabanı (dikenler karonun alt yarısında), dipsizde haritanın altı
+      const spiky = p.h < this.world!.rows
+      const bottom = spiky ? (p.h + 1) * T : p.h * T
+      const tips = spiky ? p.h * T + 7 : bottom
+      const depth = p.h - p.top
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + p.a * 0.7)
+      // kor ışığı: dipten yukarı sekiz ince bant (kenarı sert kutu gibi durmasın), nabızla güçlenip zayıflar
+      const glowH = (Math.min(depth, 3) + 1) * T
+      for (let k = 0; k < 8; k++) {
+        const h = glowH * (1 - k / 8)
+        c.fillStyle = `rgba(255,${(96 + k * 16) | 0},${(44 + k * 6) | 0},${(0.04 + 0.03 * pulse).toFixed(3)})`
+        c.fillRect(X(L), Y(bottom - h), W * sc, h * sc)
+      }
+      // diken uçlarında kızaran ışık
+      c.fillStyle = `rgba(255,190,110,${(0.22 + 0.22 * pulse).toFixed(3)})`
+      c.fillRect(X(L + 1), Y(tips - 1), (W - 2) * sc, 2 * sc)
+      // kıvılcımlar: karo başına üç, her biri kendi evresinde dipten yükselir, yalpalar, söner
+      if (!this.still) {
+        // derin çukurda kıvılcım ağza dek süzülür (dibi ekrana girmese de çukur kendini belli eder)
+        const n = (p.b - p.a + 1) * (depth >= 4 ? 5 : 3)
+        const rise = (depth >= 4 ? depth * 0.92 : Math.min(depth, 3.5)) * T
+        for (let i = 0; i < n; i++) {
+          const seed = Math.sin((p.a * 31 + i * 17) * 12.9898) * 43758.5453
+          const r = seed - Math.floor(seed)
+          const life = (1.6 + r * 1.2) * (depth >= 4 ? 2.2 : 1)
+          const ph = ((t + r * 7.3) / life) % 1
+          const sx = L + 2 + ((i * 5.3 + r * 9) % (W - 4)) + Math.sin(t * 3 + i) * 1.6
+          const sy = tips - 1 - ph * rise
+          const a = Math.sin(ph * Math.PI) * 0.9
+          const rad = (0.9 + r * 0.7) * (1 - ph * 0.45) * sc
+          c.fillStyle = `rgba(255,${(120 + r * 60) | 0},60,${(a * 0.4).toFixed(3)})`
+          c.beginPath()
+          c.arc(X(sx), Y(sy), rad * 2.4, 0, Math.PI * 2)
+          c.fill()
+          c.fillStyle = `rgba(255,240,200,${a.toFixed(3)})`
+          c.beginPath()
+          c.arc(X(sx), Y(sy), rad, 0, Math.PI * 2)
+          c.fill()
+        }
+      }
+      // ağız: yürünen çizginin hizasında ılık, soluyan kenar (buradan aşağısı tehlike)
+      const lip = p.top * T
+      c.fillStyle = `rgba(255,150,90,${(0.16 + 0.14 * pulse).toFixed(3)})`
+      c.fillRect(X(L), Y(lip), W * sc, 2 * sc)
+      // derin çukurda aşağı süzülen iki ok
+      if (depth >= 3) {
+        const mx = (L + R) / 2
+        const span = (depth - 1) * T
+        const n = depth >= 7 ? 3 : 2
+        for (let k = 0; k < n; k++) {
+          const ph = (t * 0.4 + k / n) % 1
+          const ay = lip + 6 + ph * span
+          const a = Math.sin(ph * Math.PI)
+          const s = 6.5 * sc
+          c.beginPath()
+          c.moveTo(X(mx) - s, Y(ay) - s * 0.6)
+          c.lineTo(X(mx), Y(ay) + s * 0.5)
+          c.lineTo(X(mx) + s, Y(ay) - s * 0.6)
+          c.lineCap = 'round'
+          c.lineJoin = 'round'
+          c.lineWidth = 3 * sc
+          c.strokeStyle = `rgba(178,30,22,${(0.85 * a).toFixed(3)})`
+          c.stroke()
+          c.lineWidth = 1.4 * sc
+          c.strokeStyle = `rgba(255,246,230,${(0.95 * a).toFixed(3)})`
+          c.stroke()
+        }
+        c.lineCap = 'butt'
+        c.lineJoin = 'miter'
+      }
+    }
+  }
+
   private drawWaterHD(w: World, cx: number, cy: number) {
     const c = this.ctx
     const sc = this.scale
@@ -7822,6 +7918,37 @@ export class Renderer {
       const y = (p.y + p.h / 2 - 5 - cy) * this.scale
       const r = (13 + Math.sin(this.t * 6) * 0.8) * this.scale
       c.save()
+      // yumuşak gök mavisi hale ve çevresinde dönen iki küçük tüy: uçtuğu tek bakışta okunur
+      c.globalAlpha = 0.14 * pulse
+      c.fillStyle = warn ? '#ffd36a' : '#8fd4ff'
+      c.beginPath()
+      c.ellipse(x, y, r * 0.95, r * 1.15, 0, 0, Math.PI * 2)
+      c.fill()
+      if (!this.still) {
+        for (let k = 0; k < 2; k++) {
+          const ang = this.t * 2.6 + k * Math.PI
+          const fx = x + Math.cos(ang) * r * 1.05
+          const fy = y + Math.sin(ang) * r * 0.55 + Math.sin(this.t * 5 + k) * this.scale
+          const behind = Math.sin(ang) < 0
+          c.globalAlpha = (behind ? 0.45 : 0.95) * pulse
+          c.save()
+          c.translate(fx, fy)
+          c.rotate(ang + Math.PI / 2 + Math.sin(this.t * 4 + k) * 0.3)
+          const fs = this.scale * (behind ? 0.85 : 1)
+          c.beginPath()
+          c.ellipse(0, 0, 1.6 * fs, 4.2 * fs, 0, 0, Math.PI * 2)
+          c.fillStyle = warn ? '#ffe29a' : '#bfe6ff'
+          c.fill()
+          c.lineWidth = Math.max(0.8, 0.5 * fs)
+          c.strokeStyle = warn ? '#b07a1c' : '#2f7fc0'
+          c.stroke()
+          c.beginPath()
+          c.moveTo(0, -4.2 * fs)
+          c.lineTo(0, 5.4 * fs)
+          c.stroke()
+          c.restore()
+        }
+      }
       c.globalAlpha = (warn ? 0.85 : 0.4) * pulse
       c.beginPath()
       c.ellipse(x, y, r * 0.8, r, 0, 0, Math.PI * 2)

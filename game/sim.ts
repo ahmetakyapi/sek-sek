@@ -162,7 +162,7 @@ export const PORTAL_PAIRS = '123'
  * oyuncunun çevresinde halka nabız gibi soluklaşır (render) ve bir kez `flyWarn` sesi çalar. Tüy `recharge` saniyede yeniden dolar.
  * Ölçü: tam uçuşta en çok ~300 px (~18 karo) yükselinir, bırakınca 2,5 sn süzülüşte ~250 px yatay yol alınır.
  */
-export const FLIGHT = { time: 2.5, rise: 120, accel: 900, glide: 70, warn: 0.6, recharge: 5 }
+export const FLIGHT = { time: 2.5, rise: 120, accel: 900, glide: 70, warn: 0.6, recharge: 5, kick: 0.5, ceil: -16 }
 
 /**
  * Yürüyen bant (`7` sağa, `8` sola): katı zemindir (her yönden taş gibi). Üstünde duran oyuncu (gövde ortasının altındaki
@@ -460,6 +460,9 @@ export interface Crate extends Box {
   oy: number
   /** suya ya da boşluğa düştükten sonra yerine dönene dek geçen süre */
   sunk: number
+  /** döneceği yer: son alınan bayraktaki konumu (ölünce ve suya düşünce buraya döner; ilk hâli başlangıç yeri) */
+  rx: number
+  ry: number
 }
 
 export interface Plate extends Box {
@@ -594,6 +597,8 @@ export class World {
   readonly plates: Plate[] = []
   /** itilebilen sandıklar: yandan itilir, üstüne çıkılır, boşluğa düşer; ölünce yerine döner */
   readonly crates: Crate[] = []
+  /** bu adımda basılan yatay yön: sandığı yalnız ona doğru basan iter (kayma, rüzgâr, bant itmez) */
+  private pushIx = 0
   keyBox: Box | null = null
   stampBox: Box | null = null
   /** her bölümde bir tane saklı nazar boncuğu */
@@ -744,7 +749,7 @@ export class World {
             this.hasRhythm = true
             break
           case 'p':
-            this.crates.push({ x: px, y: py, w: T, h: T, vy: 0, ox: px, oy: py, sunk: 0 })
+            this.crates.push({ x: px, y: py, w: T, h: T, vy: 0, ox: px, oy: py, sunk: 0, rx: px, ry: py })
             break
           case 'X':
             this.set(tx, ty, CRUMBLE)
@@ -1696,6 +1701,7 @@ export class World {
     } else p.air = AIR.max
 
     const ix = (input.right ? 1 : 0) - (input.left ? 1 : 0)
+    this.pushIx = ix
     const iy = (input.down ? 1 : 0) - (input.up ? 1 : 0)
     if (ix !== 0 && p.dashTime <= 0) p.facing = ix > 0 ? 1 : -1
 
@@ -1806,9 +1812,15 @@ export class World {
         else if (p.vy > GLIDE.fall) p.vy = Math.max(GLIDE.fall, p.vy - GLIDE.accel * dt)
         else p.vy = Math.min(GLIDE.fall, p.vy + g * dt)
       } else if (p.lift) p.vy = Math.max(-THERMAL.rise, p.vy - THERMAL.accel * dt)
-      else if (flying && input.jump && p.vy >= -FLIGHT.rise) p.vy = Math.max(-FLIGHT.rise, p.vy - FLIGHT.accel * dt)
-      else if (flying && !input.jump && p.vy > FLIGHT.glide) p.vy = Math.max(FLIGHT.glide, p.vy - FLIGHT.accel * dt)
-      else if (flying && !input.jump) p.vy = Math.min(FLIGHT.glide, p.vy + g * dt)
+      // tüy alındıktan sonraki ilk FLIGHT.kick saniye zıplama basılı olmasa da yükselir: uçuş alınır alınmaz başlar
+      // (11 Aralık 2026, kullanıcı: uçma kısmı direkt aldığımız gibi başlasın); sonra basılıyken yükselir, bırakınca süzülür
+      // uçuş haritanın tepesinden bir karo yukarıda (FLIGHT.ceil) itmeyi keser, oradan süzülür (11 Aralık 2026, kullanıcı:
+      // Şırnak'ta tüyle haritanın çok üstüne çıkılıyordu)
+      else if (flying && (input.jump || p.fly > FLIGHT.time - FLIGHT.kick) && p.y > FLIGHT.ceil) {
+        if (p.vy >= -FLIGHT.rise) p.vy = Math.max(-FLIGHT.rise, p.vy - FLIGHT.accel * dt)
+        else p.vy = Math.min(PHYS.fallMax, p.vy + g * dt)
+      } else if (flying && p.vy > FLIGHT.glide) p.vy = Math.max(FLIGHT.glide, p.vy - FLIGHT.accel * dt)
+      else if (flying) p.vy = Math.min(FLIGHT.glide, p.vy + g * dt)
       else p.vy = Math.min(p.swim ? (dive ? PHYS.swimDive : PHYS.swimSink) : PHYS.fallMax * (moon ? MOON.fall : 1) * (p.falls ? FALLS.fallMax : 1), p.vy + g * dt)
       if (p.swim) {
         p.canDash = true
@@ -2102,20 +2114,24 @@ export class World {
       if (p.dashTime > 0 && p.dashDir[1] === 0) p.dashTime = 0
       p.vx = 0
     }
-    // sandık: yandan çarpınca itilir; itilemiyorsa duvar gibi durdurur
+    // sandık: yandan çarpınca itilir; itilemiyorsa duvar gibi durdurur. Yalnız ona doğru yürüyen ve o yöne basan iter
+    // (11 Aralık 2026, kullanıcı: Amasya'da yanına gelince sandık kendiliğinden itiliyordu); duran ya da uzaklaşan oyuncu
+    // sandığa değse de onu kımıldatmaz
     for (const c of this.crates) {
-      if (c.vy !== 0 || c.sunk > 0) continue
+      if (c.vy !== 0 || c.sunk > 0 || dx === 0) continue
+      const dir = dx > 0 ? 1 : -1
+      if (dir !== Math.sign(c.x + c.w / 2 - (p.x + p.w / 2))) continue
       if (nx < c.x + c.w && nx + p.w > c.x && p.y < c.y + c.h && p.y + p.h > c.y + 0.5) {
-        const dir = dx > 0 ? 1 : -1
         // oyuncu sandığın öbür yanından içine girmediyse (üstünden kayıp düşme hariç) it
         const want = dir > 0 ? nx + p.w - c.x : nx - (c.x + c.w)
         const step = Math.sign(want) * Math.min(Math.abs(want), PHYS.push * (1 / 120))
         const cx = c.x + step
         const free = !this.boxHitsSolid(cx, c.y, c.w, c.h) && !this.crates.some((o) => o !== c && o.sunk <= 0 && cx < o.x + o.w && cx + c.w > o.x && c.y < o.y + o.h && c.y + c.h > o.y) && cx >= 0 && cx + c.w <= this.cols * T
-        if (free && p.dashTime <= 0) c.x = cx
+        const shove = free && p.dashTime <= 0 && this.pushIx === dir
+        if (shove) c.x = cx
         nx = dir > 0 ? c.x - p.w : c.x + c.w
         if (p.dashTime > 0 && p.dashDir[1] === 0) p.dashTime = 0
-        p.vx = free ? dir * PHYS.push : 0
+        p.vx = shove ? dir * PHYS.push : 0
       }
     }
     p.x = nx
@@ -2127,8 +2143,8 @@ export class World {
       if (c.sunk > 0) {
         c.sunk -= dt
         if (c.sunk <= 0) {
-          c.x = c.ox
-          c.y = c.oy
+          c.x = c.rx
+          c.y = c.ry
           c.vy = 0
         }
         continue
@@ -2826,6 +2842,8 @@ export class World {
         this.spawn = { x: cp.x + (T - PW) / 2, y: cp.y + T * 2 - PH }
         this.cpSwitch = this.switchOn
         this.cpRealm = this.realm
+        // sandıklar da bayrağı aldığın andaki yerinde kalır: ölünce geride, başka bir yerde belirmez (11 Aralık 2026, kullanıcı)
+        for (const c of this.crates) if (c.sunk <= 0 && c.vy === 0) Object.assign(c, { rx: c.x, ry: c.y })
         this.events.push({ type: 'checkpoint', index: cp.index })
       }
     }
@@ -3063,7 +3081,7 @@ export class World {
         pl.y = pl.min
         pl.under = 0
       }
-    for (const c of this.crates) Object.assign(c, { x: c.ox, y: c.oy, vy: 0, sunk: 0 })
+    for (const c of this.crates) Object.assign(c, { x: c.rx, y: c.ry, vy: 0, sunk: 0 })
     this.projectiles = []
     this.crumbles.clear()
     for (const t of this.turrets) t.timer = 0.9 + ((t.tx * 7 + t.ty * 3) % 10) / 10
@@ -3128,7 +3146,7 @@ export interface Snapshot {
   bridgeHold: number[]
   clock: number
   cpSwitch: boolean
-  crates: Array<[number, number, number, number]>
+  crates: Array<[number, number, number, number, number, number]>
   boss: Boss | null
   boss2: Boss | null
   projectiles: Projectile[]
@@ -3162,7 +3180,7 @@ export function snapshot(w: World): Snapshot {
     bridgeHold: [...w.bridgeHold],
     clock: w.clock,
     cpSwitch: w.checkpointSwitch,
-    crates: w.crates.map((c) => [c.x, c.y, c.vy, c.sunk]),
+    crates: w.crates.map((c) => [c.x, c.y, c.vy, c.sunk, c.rx, c.ry]),
     boss: w.boss ? { ...w.boss, home: { ...w.boss.home } } : null,
     boss2: w.boss2 ? { ...w.boss2, home: { ...w.boss2.home } } : null,
     projectiles: w.projectiles.map((q) => ({ ...q })),
@@ -3199,7 +3217,7 @@ export function restore(w: World, s: Snapshot) {
   w.clock = s.clock
   w.plates.forEach((pl) => (pl.pressed = false))
   w.checkpointSwitch = s.cpSwitch
-  s.crates.forEach(([x, y, vy, sunk], i) => Object.assign(w.crates[i], { x, y, vy, sunk }))
+  s.crates.forEach(([x, y, vy, sunk, rx, ry], i) => Object.assign(w.crates[i], { x, y, vy, sunk, rx, ry }))
   if (w.boss && s.boss) Object.assign(w.boss, s.boss, { home: { ...s.boss.home } })
   if (w.boss2 && s.boss2) Object.assign(w.boss2, s.boss2, { home: { ...s.boss2.home } })
   w.projectiles = s.projectiles.map((q) => ({ ...q }))

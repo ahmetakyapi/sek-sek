@@ -508,6 +508,39 @@ describe('yeni mekanikler: sandık ve ıslak taş', () => {
     expect(c.x).toBe(c.ox)
   })
 
+  it('sandığı yalnız ona doğru basan iter: kayarak, durarak ya da geri çekilerek değen kımıldatmaz', () => {
+    const w = mk(['                    ', ' P  p               ', 'IIIIIIIIIIIIIIIIIIII'])
+    const c = w.crates[0]
+    go(w, 0.3)
+    // buzda koşup bırak: kayarak sandığa değer ama itmez
+    go(w, 0.25, { right: true })
+    const x0 = c.x
+    go(w, 1.5)
+    expect(c.x).toBe(x0)
+    // sandığa yaslanıp duran oyuncu da itmez; geri çekilirken de
+    go(w, 0.6, { left: true })
+    expect(c.x).toBe(x0)
+    // basınca iter
+    go(w, 1.2, { right: true })
+    expect(c.x).toBeGreaterThan(x0 + 4)
+  })
+
+  it('bayrak alınınca sandık o anki yerinde kalır: ölünce geriye değil bayraktaki yerine döner', () => {
+    const w = mk(['                    ', ' P p   F      ^^    ', '####################'])
+    const c = w.crates[0]
+    go(w, 0.3)
+    // sandığı iterek bayrağı al: sandığın o anki yeri saklanır
+    for (let i = 0; i < 1200 && w.checkpointIndex < 0; i++) w.step(1 / 120, { ...emptyInput(), right: true })
+    expect(w.checkpointIndex).toBe(0)
+    const kept = c.x
+    expect(kept).toBeGreaterThan(c.ox + 32)
+    // ölmek için dikene yürü (sandığın üstünden atlayarak)
+    for (let i = 0; i < 1800 && w.deaths === 0; i++) w.step(1 / 120, { ...emptyInput(), right: true, jump: i % 60 < 20 })
+    expect(w.deaths).toBe(1)
+    go(w, 1)
+    expect(c.x).toBeCloseTo(kept, 5)
+  })
+
   it('ıslak taşta durmak normal zeminden uzun, buzdan kısa sürer', () => {
     const slide = (ch: string) => {
       const w = mk(['                              ', ' P                            ', ch.repeat(30)])

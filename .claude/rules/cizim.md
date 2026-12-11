@@ -152,14 +152,17 @@ paths:
 - Portreler vesikalık kadrajındadır: yakın yüz çekimi, baş tam, omuzların yalnız üstü, sade fon; oyundaki karakterle aynı kişi,
   aynı çizgi (vektör, mürekkep hat). Büst ya da tam boy portre çizilmez.
 
-- **Öldüren çukur belli olur (11 Aralık 2026, kullanıcı: Bolu, Erzincan, Gümüşhane'de düşülen yerin öldürdüğü belli değildi).**
-  `terrainDraw.ts` `findPits`: dikenli dip ya da dipsiz boşluğun üstündeki, iki yanı duvarlı hava sütunu ağzından dibe dek
-  koyulaşır (şehrin derin gölgesi, 0,28 → 0,70), son iki satırı kızıl ışır; üç karodan derin çukurda ortada üç satırda bir
-  kızıl "v" oku (dibi ekrana girmeyebilir). Karo karo çizilir (hücre kenarında örtüşmez); Görünmez Dikenler kipinde çizilmez.
-  Dikenler de uzadı (uç karonun 6,4 px'inde; öldürme çizgisi 9 px, ucuna değmek affedilir). Yeni haritada ölüm çukuru buna
-  kendiliğinden girer; ayrıca işaret koyma.
-- Kanat halkası (çift zıplama) altın-turuncu kanat ve çift "^" ok, uçuş tüyü gök mavisi gövde ve ak uç: ikisi tek bakışta
-  ayrılır (`enemyDraw.ts`, föyde "uçuş tüyü", "kanat halkası").
+- **Öldüren çukur belli olur (11 Aralık 2026, kullanıcı: Bolu, Erzincan, Gümüşhane, Hakkari'de düşülen yerin öldürdüğü belli
+  değildi; karartı tek başına karanlık ve tuhaf duruyordu, animasyonlu ve güzel olsun).** `terrainDraw.ts` `findPits` dikenli
+  dip ya da dipsiz boşluğun üstündeki, iki yanı duvarlı hava sütununu `pitRuns` olarak bulur (zemine bir şey çizmez);
+  `render.ts` `drawPitsHD` her karede: dipte nabız gibi soluyan sıcak kor ışığı (sekiz ince yarı saydam bant, sert kutu yok),
+  diken uçlarında kızaran çizgi, dipten yükselip sönen kıvılcımlar (derin çukurda ağza dek), ağızda ılık kenar, üç karodan
+  derin çukurda kırmızı hatlı ak "v" okları aşağı süzülür. Saate bağlı; "hareketi azalt"ta kıvılcım yok; Görünmez Dikenler
+  kipinde çizilmez. Dikenler de uzadı (uç karonun 6,4 px'inde; öldürme çizgisi 9 px, ucuna değmek affedilir).
+- Kanat halkası (çift zıplama) geniş, iki kat tüylü altın-turuncu kanat ve çift "^" ok; uçuş tüyü gök mavisi kabarcık içinde
+  mavi tüy, çevresinde dönen rüzgâr yayları: biri geniş altın, öbürü yuvarlak mavi siluet (`enemyDraw.ts`, föyde "uçuş tüyü",
+  "kanat halkası"). Uçarken oyuncunun çevresinde yumuşak mavi hale ve dönen iki küçük tüy, kalkışta iki halka açılır
+  (`render.ts` `drawFlyAura`, `feather` olayı).
 
 ## Bakmadan bitmez
 

@@ -5130,11 +5130,15 @@ export function drawThing(
         const live = opt?.ready !== false
         c.globalAlpha = live ? 1 : 0.55
         c.translate(0, Math.sin(t * 2.6) * 0.8)
-        if (live) glow(c, 9.5 + Math.sin(t * 4) * 0.5, 'rgba(255,190,70,0.3)')
-        // kanatlar altın-turuncu (uçuş tüyünün ak-mavisinden tek bakışta ayrılsın; 11 Aralık 2026, kullanıcı); saatle çırpar
-        const flap = Math.sin(t * 5) * 0.8
-        poly(c, [-4.2, -0.6, -9.6, -3.8 - flap, -8.8, -1, -9.8, 0.6 - flap * 0.5, -7.6, 1.8, -4.4, 1.6], '#ffd27a', '#c8781e')
-        poly(c, [4.2, -0.6, 9.6, -3.8 - flap, 8.8, -1, 9.8, 0.6 - flap * 0.5, 7.6, 1.8, 4.4, 1.6], '#f0a848', '#a85a14')
+        if (live) glow(c, 11 + Math.sin(t * 4) * 0.6, 'rgba(255,190,70,0.34)')
+        // kanatlar altın-turuncu, iki kat tüylü ve geniş (uçuş tüyünün yuvarlak mavi kabarcığından tek bakışta ayrılsın;
+        // 11 Aralık 2026, kullanıcı); saatle çırpar
+        const flap = Math.sin(t * 5) * 1.1
+        for (const d of [-1, 1]) {
+          const X = (x: number) => x * d
+          poly(c, [X(4.2), -0.8, X(11), -5.2 - flap, X(10.2), -2.4 - flap * 0.6, X(11.6), -0.6 - flap * 0.5, X(9.6), 1, X(10.6), 2.4 - flap * 0.3, X(7.4), 2.6, X(4.4), 1.8], d < 0 ? '#ffd27a' : '#f0a848', d < 0 ? '#c8781e' : '#a85a14')
+          line(c, [X(5.4), 0, X(9.4), -2.6 - flap * 0.7], 0.45, d < 0 ? '#fff0c0' : '#ffd27a', false)
+        }
         ell(c, 0, 0, 5.4, 5.4, '#4a2a10', '#2a1606')
         ring(c, 0, 0, 4.4, 1.3, GOLD)
         // çift yukarı ok ("havada bir zıplama daha"): hafifçe yükselir (saatle)
@@ -5167,10 +5171,35 @@ export function drawThing(
           c.globalAlpha = 1
           break
         }
-        // süzülür: yavaşça iner kalkar, hafifçe sallanır (saatle)
+        // süzülür: yavaşça iner kalkar (saatle)
         c.translate(0, Math.sin(t * 2.2) * 1.1)
+        glow(c, 11 + Math.sin(t * 3) * 0.6, 'rgba(90,190,255,0.34)')
+        // gök mavisi kabarcık ve çevresinde dönen iki rüzgâr yayı: yuvarlak mavi siluet, kanat halkasının altın kanatlı
+        // genişliğinden tek bakışta ayrılır (11 Aralık 2026, kullanıcı: uçuş ve çift zıplama simgeleri çok daha belirgin olsun)
+        c.beginPath()
+        c.arc(0, 0, 8.6, 0, TAU)
+        c.fillStyle = 'rgba(143,212,255,0.22)'
+        c.fill()
+        c.lineWidth = 0.8
+        c.strokeStyle = 'rgba(191,230,255,0.9)'
+        c.stroke()
+        c.beginPath()
+        c.arc(0, 0, 7.2, Math.PI * 1.05, Math.PI * 1.45)
+        c.lineWidth = 0.9
+        c.strokeStyle = 'rgba(255,255,255,0.75)'
+        c.stroke()
+        for (let k = 0; k < 2; k++) {
+          const a0 = t * 2.4 + k * Math.PI
+          c.beginPath()
+          c.arc(0, 0, 10.4, a0, a0 + 0.9)
+          c.lineWidth = 0.8
+          c.lineCap = 'round'
+          c.strokeStyle = 'rgba(159,216,255,0.85)'
+          c.stroke()
+          c.lineCap = 'butt'
+        }
         c.rotate(0.35 + Math.sin(t * 1.7) * 0.12)
-        glow(c, 9.5 + Math.sin(t * 3) * 0.5, 'rgba(90,190,255,0.32)')
+        c.scale(1.08, 1.08)
         // gövdesi gök mavisi (kanat halkasının altınından tek bakışta ayrılsın; 11 Aralık 2026, kullanıcı): sol yarı açık, sağ yarı koyu
         poly(c, [0, 6, -2.8, 3, -3.6, -1.5, -2.4, -5.4, 0, -7.6, 0, 6], '#8fd4ff', '#2f7fc0')
         poly(c, [0, 6, 2.6, 2.6, 3.2, -2, 2, -5.8, 0, -7.6, 0, 6], '#4aa6ec', '#1e5e9a')

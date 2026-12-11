@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
 import { CourseScene } from '@/components/MapThumb'
 import { RankTag } from '@/components/RankTag'
@@ -61,6 +61,19 @@ function Pips({ n, color, on }: { n: number; color: string; /** dolu sekmede: bo
   )
 }
 
+/**
+ * Aynı öbekte (Kesit, Usta, Efsane, Evren, Kâbus; Öfke Parkurları; Kaçış Odaları) listede bir sonraki açık mücadele.
+ * Sıra listedekiyle aynıdır (elle çizilmiş kademelerde kolaydan zora). Bitiş ekranında "Sıradaki" (Enter) buna gider.
+ */
+export function nextChallenge(c: Challenge, finished: Set<string>, best: Record<string, number>): Challenge | null {
+  const list = ESCAPE_ROOMS.some((x) => x.id === c.id) ? ESCAPE_ROOMS : RAGE_COURSES.some((x) => x.id === c.id) ? RAGE_COURSES : [...CHALLENGES, ...MASTER_COURSES]
+  const k = kindOf(c)
+  const group = list === ESCAPE_ROOMS || list === RAGE_COURSES ? list : k === 'kesit' ? list.filter((x) => kindOf(x) === k) : list.filter((x) => kindOf(x) === k).sort((a, b) => courseScore(a) - courseScore(b) || a.id.localeCompare(b.id))
+  const i = group.findIndex((x) => x.id === c.id)
+  for (let j = i + 1; j < group.length; j++) if (courseOpen(group[j], finished, best)) return group[j]
+  return null
+}
+
 export function ChallengeList({ rage: rageList, rooms, best, finished, player, onStart, onBack }: { /** Öfke Parkurları (RAGE_COURSES) */ rage?: boolean; /** Kaçış Odaları (ESCAPE_ROOMS) */ rooms?: boolean; best: Record<string, number>; finished: Set<string>; player: string; onStart: (c: Challenge) => void; onBack: () => void }) {
   const t = useT()
   const lng = useLang()
@@ -71,7 +84,16 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
   const isOpen = (c: Challenge) => courseOpen(c, finished, best)
   // Evren, Efsane gibi üç Usta Parkuru ister: zorluk sırasında Efsane ile Kâbus'un arasındadır
   const tabs = rage ? [] : (['kesit', 'usta', 'efsane', 'evren', 'kabus'] as const).filter((k) => list.some((c) => kindOf(c) === k))
-  const [pick, setPick] = useState(() => list.find(isOpen) ?? list[0])
+  // kaldığın yerden: kolaydan zora sırada açık ve henüz bitmemiş ilk mücadele (11 Aralık 2026, kullanıcı)
+  const resume = (() => {
+    for (const k of rage ? [null] : (['kesit', 'usta', 'efsane', 'evren', 'kabus'] as const)) {
+      const g = k === null ? list : k === 'kesit' ? list.filter((c) => kindOf(c) === k) : list.filter((c) => kindOf(c) === k).sort((a, b) => courseScore(a) - courseScore(b) || a.id.localeCompare(b.id))
+      const c = g.find((x) => isOpen(x) && !best[x.id])
+      if (c) return c
+    }
+    return null
+  })()
+  const [pick, setPick] = useState(() => resume ?? list.find(isOpen) ?? list[0])
   const [tab, setTab] = useState<Tab>(() => kindOf(pick))
   // elle çizilmiş kademelerde liste kolaydan zora (courseScore): oyuncu önce öğreten parkura varır
   const shown = rage ? list : tab === 'kesit' ? list.filter((c) => kindOf(c) === tab) : list.filter((c) => kindOf(c) === tab).sort((a, b) => courseScore(a) - courseScore(b) || a.id.localeCompare(b.id))
@@ -114,9 +136,20 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
             </h2>
             <p className={`mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden ${rage ? '[@media(max-height:700px)]:hidden' : '[@media(max-height:820px)]:hidden'}`}>{rooms ? t('Önce düşün, sonra koş: anahtarı bul, sandığı aç, ışınlanma kapılarını çöz.') : rage ? t('Elle çizilmiş uzun ve acımasız parkurlar. Görünüşünü veren şehri bitirince açılır.') : t('Kesitten Kâbus’a dört kademe, bir de iki dünyalı Evren: her biri bir öncekini ister.')}</p>
           </div>
-          <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
-            {ic(t('← Geri'))}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {resume && (
+              <button className="pixel-btn primary max-w-[min(260px,42vw)] gap-2 whitespace-nowrap px-3" onClick={() => onStart(resume)} title={t('Kaldığın yerden devam et')}>
+                <span aria-hidden>▶</span>
+                <span className="min-w-0 text-left leading-tight">
+                  <span className="block text-[11px] font-semibold text-cream/75">{t('Kaldığın Yerden')}</span>
+                  <span className="block truncate text-[14px] font-semibold">{t(resume.name)}</span>
+                </span>
+              </button>
+            )}
+            <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
+              {ic(t('← Geri'))}
+            </button>
+          </div>
         </div>
         {tabs.length > 1 && (
           <div className="mt-2.5 grid gap-1.5 short:mt-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} role="tablist" aria-label={t('Kademe')}>
@@ -230,7 +263,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
                         {open && (
                           <span className="flex shrink-0 items-center gap-1.5 font-display text-[14px] leading-none tabular-nums text-cream">
                             {medal && <MedalBadge medal={medal} />}
-                            {ms ? formatTime(ms) : <span className="text-muted">—</span>}
+                            {ms ? formatTime(ms) : <span className="rounded-[4px] bg-[var(--tone)]/20 px-1.5 py-0.5 text-[11px] font-bold text-[var(--tone)]">{t('Yeni')}</span>}
                           </span>
                         )}
                       </span>
@@ -383,6 +416,8 @@ export function ChallengeEnd({
   onRetry,
   onList,
   onLogin,
+  next,
+  onNext,
 }: {
   result: ChallengeResult
   player: string
@@ -393,9 +428,29 @@ export function ChallengeEnd({
   onRetry: () => void
   onList: () => void
   onLogin: () => void
+  /** aynı öbekte sıradaki açık mücadele (yoksa öbeğin sonu) */
+  next?: Challenge | null
+  onNext?: () => void
 }) {
   const t = useT()
   const c = ALL_CHALLENGES.find((x) => x.id === result.id)!
+  // kısayollar: Enter sıradaki (düğme odakta), R ya da Shift + R yeniden dene (11 Aralık 2026, kullanıcı: bitince hemen sıradakine geçilsin)
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      const el = e.target as HTMLElement | null
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
+      if (e.code === 'KeyR') {
+        e.preventDefault()
+        onRetry()
+      } else if (e.code === 'KeyN' && next && onNext) {
+        e.preventDefault()
+        onNext()
+      }
+    }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [onRetry, onNext, next])
   const level = challengeLevel(c)
   const medal = medalFor(level, result.timeMs)
   return (
@@ -454,9 +509,21 @@ export function ChallengeEnd({
               )
             })}
           </dl>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-auto sm:pt-4 short:mt-2 short:pt-2">
-            <button className="pixel-btn primary justify-center whitespace-nowrap px-3 short:py-2" onClick={onRetry} autoFocus>
+          {next && onNext && (
+            <button className="pixel-btn primary mt-4 w-full justify-between gap-3 px-4 py-3 text-left sm:mt-auto short:mt-2 short:py-2" onClick={onNext} autoFocus aria-keyshortcuts="Enter N">
+              <span className="min-w-0">
+                <span className="block text-[12px] font-semibold text-cream/75">{t('Sıradaki Mücadele')}</span>
+                <span className="block truncate text-[17px] font-semibold text-cream">{t(next.name)}</span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-semibold">
+                {t('Başla')} ▶<span className="key-cap !bg-black/25 !text-white/85" aria-hidden>Enter</span>
+              </span>
+            </button>
+          )}
+          <div className={`grid grid-cols-2 gap-2.5 short:mt-2 short:pt-0 ${next && onNext ? 'mt-2.5' : 'mt-4 sm:mt-auto sm:pt-4 short:pt-2'}`}>
+            <button className={`pixel-btn justify-center whitespace-nowrap px-3 short:py-2 ${next && onNext ? '' : 'primary'}`} onClick={onRetry} autoFocus={!(next && onNext)} aria-keyshortcuts="R">
               {ic(t('↺ Yeniden Dene'))}
+              <span className="key-cap ml-1" aria-hidden>R</span>
             </button>
             <button className="pixel-btn justify-center" onClick={onList}>
               {result.week ? t('Turnuva') : result.daily ? t('Modlar') : t('Mücadeleler')}

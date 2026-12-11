@@ -176,7 +176,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   dönüşü de düşün (her iki kapıdan da çıkış yolu olsun ya da arkası kapan olmasın). Çözücü kapıdan çıktığı anda (havada da)
   dal açar ve `warpLock`u durum sayar.
 - `4` uçuş tüyü (`sim.ts` FLIGHT): nitro gibi alınır, 5 sn'de yeniden dolar; alınınca hemen havalanır (yükselişi zayıfsa dikey hız
-  `-FLIGHT.rise` olur, kollar bir kanat vuruşuyla açılır; 9 Aralık 2026, kullanıcı: alınca direkt uçmaya başlasın). 2,5 sn uçuş: zıplama basılıyken yerçekimi yerine
+  `-FLIGHT.rise` olur, kollar bir kanat vuruşuyla açılır; 9 Aralık 2026, kullanıcı: alınca direkt uçmaya başlasın). İlk `FLIGHT.kick` (0,5 sn) zıplama basılı olmasa da itilir: uçuş alınır alınmaz başlar (11 Aralık 2026, kullanıcı). 2,5 sn uçuş: zıplama basılıyken yerçekimi yerine
   yukarı itilir (en çok 120 px/sn; yerden zıplayan önce kendi zıplamasını yaşar), bırakınca süzülür (düşüş en çok 70 px/sn).
   Dash ve duvar sekmesi uçuşta da çalışır; suda ve termalde uçuş itmez. Bitmeden 0,6 sn önce oyuncunun çevresindeki halka
   altın renge döner ve nabız gibi soluklaşıp parlar, bir kez `flyWarn` sesi. Tam uçuşta ~300 px (~18 karo) yükselinir; bırakarak süzülürken
@@ -212,6 +212,10 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   Tepeye dayanan evren taşı duvarı (o evrende katıyken) göğe uzanır, üstünden tırmanılmaz. Dash'li zıplayış düz zeminde 8 karo
   aşar: yanlış evrende atlanmasın istenen evren taşı tarlasında iki katı nokta arası en az 9 karo olsun.
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
+  Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
+  itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya
+  döner, geride başka bir yerde belirmez (11 Aralık 2026, kullanıcı: Amasya Usta Parkuru'nda sandık kendiliğinden itiliyor,
+  başka yerden doğuyordu).
   Plaka ve renkli bloklar şehre göre başka görünebilir (`render.ts` SWITCH_SKIN: Bursa gölge, Van gece/gündüz); kural değişmez.
 - Sandıklı bölümde gizli hedef (pul, nazar) ileri yolun üstünde dursun: geride kalan hedef çözücünün bütçesini yakar. Şehir başına en çok iki
   sandık, her biri birkaç karoluk kapalı alanda; plakaya yalnız oyuncu basar, sandık basmaz.

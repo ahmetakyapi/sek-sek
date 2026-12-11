@@ -2962,4 +2962,8 @@ export const UI_EN: Record<string, string> = {
   "Evet, Mağaza": "Yes, Shop",
   "{n} parça": "{n} coins",
   "Kılık, atkı, saç": "Outfit, scarf, hair",
+  "Sıradaki Mücadele": "Next Challenge",
+  "Başla": "Go",
+  "Kaldığın Yerden": "Continue",
+  "Kaldığın yerden devam et": "Continue where you left off",
 }

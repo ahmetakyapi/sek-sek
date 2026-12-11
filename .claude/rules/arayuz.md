@@ -81,6 +81,12 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   yazar. Mola'da "Devam Et"in yanında altın çerçeveli "⌂ Ana Menü" (M); eylem ızgarası Checkpoint, Baştan Başla, Şehirler,
   Mağaza (D; koşu kaybolur onayıyla). Ana menünün "Senin" öbeğinde Mağaza kendi altın kutucuğundadır (yolcu Mağaza'da da
   seçilir); Mağaza'nın Geri'si açıldığı yere döner (`shopBackRef`: ana menü ya da karakter ekranı).
+- **Tuşlar ve eylemler resimli (11 Aralık 2026, kullanıcı: tuş ipuçları ve menü ayrıntıları çok daha görsel olsun).** `HudBits.tsx`
+  `Key` basılabilir 3B tuştur (açık üst yüz, kalın alt kenar; ok tuşları çizilmiş ok, boşluk altında ⎵; `tone="gold"` dash),
+  `ActionIcon` yürü/zıpla/dash/mola resmi. Oyun içi tuş ipuçları (`KeyHints`) her eylem için resim + tuş + ad kartıdır; dash
+  hazırken kart altın parlar ve yıldız dolar, değilse soluk ve kesik halka. Mola düğmelerinin simgesi `MenuIcon` (renkli rozet:
+  bayrak, yeniden başla, harita, çarşı tezgâhı, ev); menülerde harf ya da imleç işareti (⚑ ⌖ ◆) simge olarak kullanılmaz.
+  `.key-cap` (menü tuş rozeti) de küçük 3B tuştur.
 - **Geri düğmesi** `pixel-btn back-btn` + `data-back`: turkuaz, en az 44 px, klavyeli cihazda "Esc" ipucu; menülerde Esc
   ekrandaki son görünen `data-back` düğmesine basar (Game.tsx; oyun, mola, fotoğraf, Co-op, yarışta Esc moladır).
   Yeni ekranın Geri düğmesine ikisini de ver. Alt gezinme (← Ayarlar, ← Mola) yalnız `back-btn`.
