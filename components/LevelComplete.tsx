@@ -134,7 +134,18 @@ export function LevelComplete({
       }
       if (!res.ok) throw new Error(j.error ?? t('Gönderilemedi'))
       setRank(j.rank ?? null)
-      setSent({ first: !!j.first, better: j.better ?? { time: true, deaths: false, items: false }, bestMs: j.bestMs ?? result.timeMs, total: j.total ?? 0 })
+      let bestMs = j.bestMs ?? result.timeMs
+      // listede en kısa süre dursun (11 Aralık 2026, kullanıcı: listede ilk süresi yazıyordu): cihazdaki rekor tablodakinden
+      // iyiyse (giriş yapmadan, çevrimdışı ya da gönderilemeden koşulmuş) o da tabloya yazılır; sunucu yalnız daha iyiyi tutar
+      const mine = best && !best.stale && !best.relaxed ? best : null
+      if (mine && mine.timeMs < bestMs) {
+        const up = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playerId: p.id, token: p.token, batch: [{ level: level.id, timeMs: mine.timeMs, deaths: mine.deaths, items: mine.items.filter(Boolean).length }] }) }).catch(() => null)
+        if (up?.ok) {
+          invalidateRanks()
+          bestMs = mine.timeMs
+        }
+      }
+      setSent({ first: !!j.first, better: j.better ?? { time: true, deaths: false, items: false }, bestMs, total: j.total ?? 0 })
       // yeni rekor tablodaysa hayaleti de sunucuya: öteki yolcular onunla yarışabilsin
       if (result.ghost && (j.first || j.better?.time)) void uploadGhost(p, level.id, result.timeMs, result.ghost)
       // %100 koşusu kendi tablosuna da (speedrun); hata sessiz: asıl skor yazıldı

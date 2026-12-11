@@ -403,9 +403,11 @@ export default function Game() {
   /** Mola'dan dönerken 3-2-1 geri sayım (null: sayım yok); sayım sırasında ekran 'pause' kalır, fizik akmaz */
   const [resumeN, setResumeN] = useState<number | null>(null)
   /** Ana Menü / Şehirler'e çıkmadan önce onay (koşu kaybolur) */
-  const [exitAsk, setExitAsk] = useState<null | 'title' | 'map'>(null)
+  const [exitAsk, setExitAsk] = useState<null | 'title' | 'map' | 'shop'>(null)
+  /** Mağaza'dan Geri: açıldığı yere (ana menü, Mola'dan çıkış → ana menü; karakter ekranı → karakter) */
+  const shopBackRef = useRef<'title' | 'character'>('character')
   const resumeNRef = useRef<number | null>(null)
-  const exitAskRef = useRef<null | 'title' | 'map'>(null)
+  const exitAskRef = useRef<null | 'title' | 'map' | 'shop'>(null)
   const noCheckpointRef = useRef(false)
   const resumeRef = useRef<() => void>(() => {})
   /** molada yolcu değiştirme onayı bekleyen karakter (yola çıkılmışsa şehrin başına dönülür) */
@@ -2993,7 +2995,10 @@ export default function Game() {
   }
   const pauseRestart = () => (keepRestart ? restartKeep() : loadLevel(levelIdx, 'play'))
   /** koşu sürüyorsa (süre işlemiş) çıkmadan önce onay ister */
-  const leaveRun = (to: 'title' | 'map') => (hud.time > 0.05 ? setExitAsk(to) : setScreen(to))
+  const leaveRun = (to: 'title' | 'map' | 'shop') => {
+    if (to === 'shop') shopBackRef.current = 'title'
+    return hud.time > 0.05 ? setExitAsk(to) : setScreen(to)
+  }
   const toggleGhost = () => {
     const on = !save.ghost
     patch({ ghost: on })
@@ -3013,6 +3018,7 @@ export default function Game() {
       if (e.code === 'KeyR') a.retry()
       else if (e.code === 'KeyM') a.leave('title')
       else if (e.code === 'KeyS') a.leave('map')
+      else if (e.code === 'KeyD') a.leave('shop')
       else if (e.code === 'KeyF') a.photo()
       else if (e.code === 'KeyG' && a.plain) a.ghost()
       else return
@@ -3338,6 +3344,7 @@ export default function Game() {
               if (s === 'story') setStoryPage(0)
               if (s === 'scores') (setBoardTab('genel'), setBoardSub({ sub: '' }))
               if (s === 'editor') return openEditor()
+              if (s === 'shop') shopBackRef.current = 'title'
               setScreen(s)
             }}
             onMusic={() => toggle('music')}
@@ -3410,7 +3417,7 @@ export default function Game() {
                   ].join(' · ')}
                 </p>
               </div>
-              <button className="pixel-btn primary shrink-0 px-4" onClick={() => (ui(), setScreen('shop'))}>
+              <button className="pixel-btn primary shrink-0 px-4" onClick={() => (ui(), (shopBackRef.current = 'character'), setScreen('shop'))}>
                 {t('Mağaza · {n} Parça', { n: wallet })}
               </button>
             </div>
@@ -3897,16 +3904,24 @@ export default function Game() {
                     </div>
                   ))}
                 </dl>
-                <button className="pixel-btn primary mt-3 w-full justify-center py-3 text-lg short:mt-2 short:py-2" onClick={resume} autoFocus aria-keyshortcuts="Escape">
-                  {ic(t("▶ Devam Et"))}
-                  <span className="key-cap ml-1 !bg-black/25 !text-white/85" aria-hidden>Esc</span>
-                </button>
+                {/* Devam Et'in yanında altın çerçeveli Ana Menü (11 Aralık 2026, kullanıcı: oyundan çıkış yolu zor bulunuyordu) */}
+                <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2.5 short:mt-2 short:gap-2">
+                  <button className="pixel-btn primary w-full justify-center py-3 text-lg short:py-2" onClick={resume} autoFocus aria-keyshortcuts="Escape">
+                    {ic(t("▶ Devam Et"))}
+                    <span className="key-cap ml-1 !bg-black/25 !text-white/85" aria-hidden>Esc</span>
+                  </button>
+                  <button className="pixel-btn justify-center gap-2 px-3.5 text-[15px] font-semibold text-gold [box-shadow:inset_0_0_0_2px_#d9a441]" onClick={() => leaveRun('title')} aria-label={t('Ana Menü')} aria-keyshortcuts="M" title={`${t('Ana Menü')} (M)`}>
+                    <span aria-hidden className="text-[18px] leading-none">⌂</span>
+                    {t('Ana Menü')}
+                    <span className="key-cap max-sm:hidden" aria-hidden>M</span>
+                  </button>
+                </div>
                 {exitAsk ? (
                   <div className="mt-3 border-2 border-accent bg-ink/50 px-3 py-3 short:mt-2 short:py-2" role="alertdialog" aria-label={t('Çıkış Onayı')}>
-                    <p className="text-[14px] leading-snug text-cream">{exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}{chainRef.current && <strong className="block text-gold">{t('Çıkarsan zincir kopar, rekor yazılmaz.')}</strong>}{kumRef.current && <strong className="block text-gold">{t('Çıkarsan kum saati biter, skor yazılmaz.')}</strong>}</p>
+                    <p className="text-[14px] leading-snug text-cream">{exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : exitAsk === 'shop' ? t('Mağaza’ya gidersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}{chainRef.current && <strong className="block text-gold">{t('Çıkarsan zincir kopar, rekor yazılmaz.')}</strong>}{kumRef.current && <strong className="block text-gold">{t('Çıkarsan kum saati biter, skor yazılmaz.')}</strong>}</p>
                     <div className="mt-2.5 grid grid-cols-2 gap-2">
                       <button className="pixel-btn primary min-h-[44px] justify-center text-[14px]" onClick={() => setScreen(exitAsk)} autoFocus>
-                        {exitAsk === 'title' ? t('Evet, Ana Menü') : t('Evet, Şehirler')}
+                        {exitAsk === 'title' ? t('Evet, Ana Menü') : exitAsk === 'shop' ? t('Evet, Mağaza') : t('Evet, Şehirler')}
                       </button>
                       <button className="pixel-btn min-h-[44px] justify-center text-[14px]" onClick={() => setExitAsk(null)}>
                         {t('Vazgeç')} <span className="ml-1 text-[12px] font-normal text-muted [@media(pointer:coarse)]:hidden">Esc</span>
@@ -3921,7 +3936,7 @@ export default function Game() {
                         ['⚑', t('Checkpoint'), t('Son bayraktan'), 'R', t('Checkpoint’e Dön'), pauseRetry],
                         ['↺', t('Baştan Başla'), t('Şehrin başından'), '⇧R', t('Baştan Başla'), pauseRestart],
                         ['⌖', t('Şehirler'), t('Şehir listesi'), 'S', t('Şehirler'), () => leaveRun('map')],
-                        ['⌂', t('Ana Menü'), t('Koşudan çık'), 'M', t('Ana Menü'), () => leaveRun('title')],
+                        ['◆', t('Mağaza'), t('{n} parça', { n: wallet }), 'D', t('Mağaza'), () => leaveRun('shop')],
                       ] as const
                     ).map(([icon, label, sub, key, name, act]) => {
                       const off = act === pauseRetry && noCheckpoint
@@ -4487,7 +4502,7 @@ export default function Game() {
           outfits={save.outfits}
           onSaveOutfit={saveOutfit}
           onWear={wearKit}
-          onBack={() => setScreen('character')}
+          onBack={() => setScreen(shopBackRef.current)}
         />
       )}
       {screen === 'mirror' && <MirrorList best={save.ayna ?? {}} open={LEVELS.slice(0, FIRST_BOOK).every((l) => save.best[l.id])} onStart={startMirror} onBack={() => setScreen('modes')} />}
@@ -4638,8 +4653,10 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
           </span>
           {penalty > 0 && <span className="hidden font-display text-[14px] leading-none text-accent-2 min-[380px]:inline">+{Math.round(penalty / 1000)}</span>}
         </div>
-        <button className="hud-pause pixel-btn h-11 w-11 justify-center p-0 sm:h-[52px] sm:w-[52px]" aria-label="Mola" onClick={onPause}>
-          ❚❚
+        {/* adlı düğme (11 Aralık 2026, kullanıcı: ana menü ve mağaza zor bulunuyordu): geniş ekranda "Menü" yazar */}
+        <button className="hud-pause pixel-btn h-11 min-w-11 justify-center gap-1.5 px-2 sm:h-[52px] sm:px-3.5" aria-label={t('Mola · Menü')} onClick={onPause}>
+          <span aria-hidden>❚❚</span>
+          <span className="hidden text-[15px] font-semibold sm:inline">{t('Menü')}</span>
         </button>
       </div>
     </div>

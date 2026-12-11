@@ -5130,17 +5130,18 @@ export function drawThing(
         const live = opt?.ready !== false
         c.globalAlpha = live ? 1 : 0.55
         c.translate(0, Math.sin(t * 2.6) * 0.8)
-        if (live) glow(c, 8.5 + Math.sin(t * 4) * 0.5, 'rgba(255,214,110,0.22)')
-        // kanatlar: sol ılık ak, sağ serin; saatle hafifçe çırpar
+        if (live) glow(c, 9.5 + Math.sin(t * 4) * 0.5, 'rgba(255,190,70,0.3)')
+        // kanatlar altın-turuncu (uçuş tüyünün ak-mavisinden tek bakışta ayrılsın; 11 Aralık 2026, kullanıcı); saatle çırpar
         const flap = Math.sin(t * 5) * 0.8
-        poly(c, [-4.2, -0.6, -9.2, -3.4 - flap, -8.6, -1, -9.4, 0.6 - flap * 0.5, -7.6, 1.6, -4.4, 1.4], '#fbf4e4', '#d6c8ae')
-        poly(c, [4.2, -0.6, 9.2, -3.4 - flap, 8.6, -1, 9.4, 0.6 - flap * 0.5, 7.6, 1.6, 4.4, 1.4], '#e2ecf6', '#9fb2c8')
-        ell(c, 0, 0, 5, 5, '#3a2c1c', '#24190e')
-        ring(c, 0, 0, 4, 1.05, GOLD)
-        // yukarı ok: hafifçe yükselir (saatle)
+        poly(c, [-4.2, -0.6, -9.6, -3.8 - flap, -8.8, -1, -9.8, 0.6 - flap * 0.5, -7.6, 1.8, -4.4, 1.6], '#ffd27a', '#c8781e')
+        poly(c, [4.2, -0.6, 9.6, -3.8 - flap, 8.8, -1, 9.8, 0.6 - flap * 0.5, 7.6, 1.8, 4.4, 1.6], '#f0a848', '#a85a14')
+        ell(c, 0, 0, 5.4, 5.4, '#4a2a10', '#2a1606')
+        ring(c, 0, 0, 4.4, 1.3, GOLD)
+        // çift yukarı ok ("havada bir zıplama daha"): hafifçe yükselir (saatle)
         const up = Math.sin(t * 6) * 0.35
-        line(c, [-1.8, 1.4 - up, 0, -1 - up, 1.8, 1.4 - up], 0.8, '#ffe7a0', false)
-        dab(c, -2.2, -2.4, 1, 0.6, 'rgba(255,255,255,0.5)')
+        line(c, [-2, 0.6 - up, 0, -1.4 - up, 2, 0.6 - up], 0.85, '#fff0c0', false)
+        line(c, [-2, 2.8 - up, 0, 0.8 - up, 2, 2.8 - up], 0.85, '#ffd27a', false)
+        dab(c, -2.4, -2.6, 1, 0.6, 'rgba(255,255,255,0.5)')
         c.globalAlpha = 1
         break
       }
@@ -5169,12 +5170,12 @@ export function drawThing(
         // süzülür: yavaşça iner kalkar, hafifçe sallanır (saatle)
         c.translate(0, Math.sin(t * 2.2) * 1.1)
         c.rotate(0.35 + Math.sin(t * 1.7) * 0.12)
-        glow(c, 8.5 + Math.sin(t * 3) * 0.5, 'rgba(170,220,255,0.2)')
-        // kanat yüzü: sol yarı ılık ak (ışık sol üstten), sağ yarı serin mavi gölge
-        poly(c, [0, 6, -2.6, 3, -3.4, -1.5, -2.2, -5.2, 0, -7.4, 0, 6], '#fbf6ec', '#d8d0c4')
-        poly(c, [0, 6, 2.4, 2.6, 3, -2, 1.8, -5.6, 0, -7.4, 0, 6], '#cfe6f8', '#8fb4d6')
-        // uçları gök mavisi, kenarında tırtık
-        poly(c, [-2.2, -5.2, 0, -7.4, 1.8, -5.6, 0, -4.6], '#7cc4ee', '#4a92c4')
+        glow(c, 9.5 + Math.sin(t * 3) * 0.5, 'rgba(90,190,255,0.32)')
+        // gövdesi gök mavisi (kanat halkasının altınından tek bakışta ayrılsın; 11 Aralık 2026, kullanıcı): sol yarı açık, sağ yarı koyu
+        poly(c, [0, 6, -2.8, 3, -3.6, -1.5, -2.4, -5.4, 0, -7.6, 0, 6], '#8fd4ff', '#2f7fc0')
+        poly(c, [0, 6, 2.6, 2.6, 3.2, -2, 2, -5.8, 0, -7.6, 0, 6], '#4aa6ec', '#1e5e9a')
+        // ucu ak, kenarında tırtık
+        poly(c, [-2.4, -5.4, 0, -7.6, 2, -5.8, 0, -4.6], '#f4fbff', '#9fc8e8')
         for (const yy of [-1, 1.6]) line(c, [-3.1, yy, -1.9, yy + 0.7], 0.35, '#c8beb0', false)
         line(c, [2.7, 0.2, 1.7, 1], 0.35, '#7fa6c8', false)
         // sap: ince altın, altta kalem ucu

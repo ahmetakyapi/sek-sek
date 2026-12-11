@@ -2957,4 +2957,9 @@ export const UI_EN: Record<string, string> = {
   "{a} ve {b}: biri haritacı, biri telefoncu.": "{a} and {b}: one a mapmaker, one a phone repairer.",
   "{n} şehir, Kolay’dan Zor’a; her şehirde bir boss.": "{n} cities from Easy to Hard; a boss in every city.",
   "Bayraktan ışınlanma kapısına, yolda ne varsa.": "From flags to portals, everything on the road.",
+  "Mola · Menü": "Pause · Menu",
+  "Mağaza’ya gidersen bu koşu kaybolur.": "If you go to the Shop, this run will be lost.",
+  "Evet, Mağaza": "Yes, Shop",
+  "{n} parça": "{n} coins",
+  "Kılık, atkı, saç": "Outfit, scarf, hair",
 }

@@ -88,6 +88,9 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   Tepeye dayanan duvar göğe kadar katıdır; haritanın `SKY_ROWS` (4) karo üstü tavandır (`sim.ts` `tile`): duvar dibinde
   sekerek ekranın dışına tırmanılmaz. Kamera bu gök payını gösterir, zemin çizimi tepeye dayanan sütunu ekranın üstüne
   dek sürdürür (`terrainDraw.ts` `drawAbove`): duvar "üstünden aşılır" gibi kesik görünmez.
+  Düğmeli blok (`[` `]`), ritim bloğu, kapı da tepeye dayanınca **o an katıysa** göğe kadar katıdır (`tile`: `isSolid(tx, 0)`)
+  ve çizimde göğe dek sürer (`render.ts` `SKY_PILLAR`): Manisa'da altın sütunun tepesinden tırmanıp haritanın üstüne çıkılıyor,
+  bulmaca atlanıyordu (11 Aralık 2026, kullanıcı).
 - Alçak tavanlı koridorda zıplama kısalır; dikenli çukur 2 karoyu geçmesin.
 - **Rüzgâr gerçek kuvvettir** (`LevelDef.wind`, `sim.ts` `PHYS.windAir` / `windGround`): havadaki hedef hızı kaydırır, yerde
   yalnız yürürken; dururken itmez. Bayburt'un karşı rüzgârında atlayış ~0,75 karo kısalır. Esinti ~5,7 sn'de güçlenip
@@ -143,6 +146,9 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   verify-levels / respawn / items koş. Suda aşağı basan dalar (`PHYS.swimDive` 150 px/sn, batma 70; çözücü aşağı basmaz, yalnız
   kolaylık) ve yan yüze çarpan geçidin ağzına `swimAssist` (8 px) kadar kayar: 2 karoluk su altı geçidine girerken baş ya da
   ayak taşa takılmaz (9 Aralık 2026, kullanıcı: su altı geçitlerine geçmek zordu).
+  Suda aşağı basanın ayağının altında bir karo içinde dar bir ağız (su altı ışınlanma kapısı, tek karoluk geçit) varsa gövde
+  o sütunun ortasına kayar (`diveFunnel`, 140 px/sn) ve dalarken kenar yardımı kapalıdır: 12 px gövdeyi 16 px ağza elle
+  hizalamak gerekmez (11 Aralık 2026, kullanıcı: Tunceli'nin meydan yolunda suyun dibindeki kapıya aşağı okla inilemiyordu).
 - `"` havuz teyzesi (Afyon'un termal oteli; `sim.ts` AUNT, `auntFacing`, `auntSees`): karesi derin sudur. Saate bağlı 2,8 sn'de bir
   döner, dönmeden 0,7 sn önce "Hı?" balonu (render `auntBubble`). Baktığı yönde 9 karo içinde, ±3 karo yükseklikte, arada katı
   karo yoksa ve oyuncunun başı su üstündeyse görür: "Aaaa!" (`shriek` olayı) diye bağırıp oyuncunun durduğu yere kavisli havlu fırlatır

@@ -152,6 +152,15 @@ paths:
 - Portreler vesikalık kadrajındadır: yakın yüz çekimi, baş tam, omuzların yalnız üstü, sade fon; oyundaki karakterle aynı kişi,
   aynı çizgi (vektör, mürekkep hat). Büst ya da tam boy portre çizilmez.
 
+- **Öldüren çukur belli olur (11 Aralık 2026, kullanıcı: Bolu, Erzincan, Gümüşhane'de düşülen yerin öldürdüğü belli değildi).**
+  `terrainDraw.ts` `findPits`: dikenli dip ya da dipsiz boşluğun üstündeki, iki yanı duvarlı hava sütunu ağzından dibe dek
+  koyulaşır (şehrin derin gölgesi, 0,28 → 0,70), son iki satırı kızıl ışır; üç karodan derin çukurda ortada üç satırda bir
+  kızıl "v" oku (dibi ekrana girmeyebilir). Karo karo çizilir (hücre kenarında örtüşmez); Görünmez Dikenler kipinde çizilmez.
+  Dikenler de uzadı (uç karonun 6,4 px'inde; öldürme çizgisi 9 px, ucuna değmek affedilir). Yeni haritada ölüm çukuru buna
+  kendiliğinden girer; ayrıca işaret koyma.
+- Kanat halkası (çift zıplama) altın-turuncu kanat ve çift "^" ok, uçuş tüyü gök mavisi gövde ve ak uç: ikisi tek bakışta
+  ayrılır (`enemyDraw.ts`, föyde "uçuş tüyü", "kanat halkası").
+
 ## Bakmadan bitmez
 
 - `node scripts/art/sheet.cjs out.png`: bütün kılıklar, hareketler ve boss’lar tek föyde.

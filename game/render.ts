@@ -5469,11 +5469,17 @@ export class Renderer {
   private drawDynamicTiles(b: Ctx, w: World, cx: number, cy: number) {
     const x0 = Math.max(0, Math.floor(cx / T))
     const x1 = Math.min(w.cols - 1, Math.ceil((cx + this.viewW) / T))
-    const y0 = Math.max(0, Math.floor(cy / T))
+    // haritanın üstü: tepeye dayanan blok sütunu (ilk üç satırı aynı karo) göğe dek sürer; sim de onu (katıyken) göğe kadar katı sayar
+    const y0 = Math.min(0, Math.floor(cy / T))
     const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T))
+    const pillar = (tx: number) => {
+      const t = w.raw(tx, 0)
+      return SKY_PILLAR.has(t) && w.raw(tx, 1) === t && w.raw(tx, 2) === t ? t : EMPTY
+    }
     for (let ty = y0; ty <= y1; ty++)
       for (let tx = x0; tx <= x1; tx++) {
-        const t = w.tile(tx, ty)
+        const t = ty < 0 ? pillar(tx) : w.tile(tx, ty)
+        if (t === EMPTY) continue
         const x = tx * T
         const y = ty * T
         if (t === DOOR) {
@@ -9672,6 +9678,8 @@ interface Pop {
 }
 
 /** Renkli blokların şehre özgü kılığı: mantık aynı (plaka rengi değiştirir), görüntü şehre göre */
+/** haritanın tepesine dayanınca göğe dek süren (çizilen) değişken karolar: sim'de o an katıysa göğe kadar katıdır */
+const SKY_PILLAR = new Set<number>([BLOCK_A, BLOCK_B, RHYTHM_A, RHYTHM_B, DOOR, BOSS_GATE])
 const SWITCH_SKIN: Partial<Record<CityKey, 'shadow' | 'daynight'>> = { bursa: 'shadow', van: 'daynight' }
 
 /** hayalet atkısı: soluk, gri-mavi (filtre yerine) */

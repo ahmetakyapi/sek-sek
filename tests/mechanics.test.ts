@@ -1078,6 +1078,20 @@ describe('yüzen ada (Bingöl)', () => {
   })
 })
 
+describe('haritanın tepesi', () => {
+  it('tepeye dayanan blok sütunu o an katıysa göğe dek katıdır: üstünden tırmanıp aşılmaz (Manisa)', () => {
+    const map = ['    [  ]    ', '    [  ]    ', '    [  ]    ', '    [  ]    ', ' P  [  ] _  ', '############']
+    const w = mk(map)
+    // altın blok ([) başta katı, gümüş (]) hayalet
+    expect(w.isSolid(4, -1)).toBe(true)
+    expect(w.isSolid(4, -4)).toBe(true)
+    expect(w.isSolid(7, -1)).toBe(false)
+    // duvardan duvara sekerek tırmanan oyuncu haritanın tepesini aşamaz
+    for (let k = 0; k < 40; k++) step(w, 0.12, { right: k % 2 === 0, left: k % 2 === 1, jump: true }, true)
+    expect(w.player.x + w.player.w).toBeLessThanOrEqual(4 * T + 0.5)
+  })
+})
+
 describe('ışınlanma kapısı (1 2 3)', () => {
   const map = ['                    ', '                    ', ' P  1        1      ', '####################']
   it('gövde ortası kapıya girince çiftine ışınlanır, hız korunur, çıkmadan geri ışınlanmaz', () => {
@@ -1123,6 +1137,21 @@ describe('ışınlanma kapısı (1 2 3)', () => {
     }
     expect(vy).toBeGreaterThan(0)
     expect(Math.floor((fall.player.x + fall.player.w / 2) / T)).toBe(8)
+  })
+  it('suyun dibindeki tek karoluk kapıya aşağı basan, hizasız da olsa iner (Tunceli)', () => {
+    const pool = ['                ', '                ', '                ', '#####WWW####   1', '######1#########', '################']
+    for (const off of [-12, -6, 0, 6, 12]) {
+      const w = mk(pool)
+      w.player.x = 6 * T + (T - w.player.w) / 2 + off
+      w.player.y = 1 * T
+      let warped = false
+      for (let i = 0; i < 360 && !warped; i++) {
+        w.step(1 / 120, { ...emptyInput(), down: true })
+        warped = w.events.some((e) => e.type === 'portal')
+        w.events.length = 0
+      }
+      expect(warped).toBe(true)
+    }
   })
   it("co-op'ta eş de ışınlanır; anlık görüntü kilidi taşır", () => {
     const w = mk(map)

@@ -77,6 +77,10 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 - Ölçüm ve görsel betikleri `?debug` ile açar: güncelleme notu o zaman çıkmaz (ekranı kapatıp tıklamaları yutmasın).
 - Satır kırma: başlık ve düğmeler `text-wrap: balance`, paragraflar `pretty` (globals.css); bölünmemesi gereken kısa
   parçaya `.nowrap`.
+- **Çıkış ve Mağaza ilk bakışta bulunur (11 Aralık 2026, kullanıcı).** Oyun içi HUD'daki Mola düğmesi geniş ekranda "❚❚ Menü"
+  yazar. Mola'da "Devam Et"in yanında altın çerçeveli "⌂ Ana Menü" (M); eylem ızgarası Checkpoint, Baştan Başla, Şehirler,
+  Mağaza (D; koşu kaybolur onayıyla). Ana menünün "Senin" öbeğinde Mağaza kendi altın kutucuğundadır (yolcu Mağaza'da da
+  seçilir); Mağaza'nın Geri'si açıldığı yere döner (`shopBackRef`: ana menü ya da karakter ekranı).
 - **Geri düğmesi** `pixel-btn back-btn` + `data-back`: turkuaz, en az 44 px, klavyeli cihazda "Esc" ipucu; menülerde Esc
   ekrandaki son görünen `data-back` düğmesine basar (Game.tsx; oyun, mola, fotoğraf, Co-op, yarışta Esc moladır).
   Yeni ekranın Geri düğmesine ikisini de ver. Alt gezinme (← Ayarlar, ← Mola) yalnız `back-btn`.

@@ -334,6 +334,8 @@ export const PHYS = {
   swimDive: 150,
   /** suda yan yüze çarpınca geçidin ağzına kayma payı (px): su altı geçidine girerken baş ya da ayak taşa takılmasın */
   swimAssist: 8,
+  /** suda aşağı basılıyken dipteki dar ağzın ortasına kayma hızı (px/sn; bir karo içindeki ağza) */
+  diveFunnel: 140,
 } as const
 
 export interface Box {
@@ -1177,11 +1179,9 @@ export class World {
     // tepeye dayanan duvar göğe kadar sürer: üstünden tırmanıp aşılmaz. Haritanın SKY_ROWS karo üstü tavandır:
     // duvar dibinde sekerek sonsuza (ekranın dışına) tırmanılmaz, oyuncu görünür bir yükseklikte durur
     // evren taşından duvar da (o evrende katıysa) göğe uzanır: tepeye dayanan evren duvarı yanlış evrende aşılmaz
-    if (ty < 0) {
-      const top = this.tiles[tx]
-      const up = top === SOLID || (top === REALM_SUN && this.realm === 0) || (top === REALM_SHADE && this.realm === 1)
-      return ty < -SKY_ROWS || up ? SOLID : EMPTY
-    }
+    // düğmeli blok, ritim bloğu, kapı da (o an katıysa) göğe uzanır (11 Aralık 2026, kullanıcı: Manisa'da altın sütunun
+    // tepesinden tırmanıp haritanın üstüne çıkılıyor, bulmaca atlanıyordu)
+    if (ty < 0) return ty < -SKY_ROWS || this.isSolid(tx, 0) ? SOLID : EMPTY
     if (ty >= this.rows) return EMPTY
     const t = this.tiles[ty * this.cols + tx]
     // gelgit karosu o anki hâlidir: su altındaysa derin su, açıktaysa boşluk
@@ -1873,13 +1873,17 @@ export class World {
 
     // ── X hareketi
     this.moveX(p.vx * dt)
+    // suda aşağı basan dipteki dar ağza (su altı ışınlanma kapısı, tek karoluk geçit) çekilir (11 Aralık 2026, kullanıcı:
+    // Tunceli'de suyun dibindeki kapıya aşağı okla inilemiyordu; 12 px gövdeyi 16 px ağza tam hizalamak gerekiyordu)
+    const diving = p.swim && iy > 0 && p.dashTime <= 0
+    if (diving) this.diveFunnel(dt)
     // ── Y hareketi
     p.grounded = false
     p.onIce = false
     p.onWet = false
     p.belt = 0
     const prevBottom = p.y + p.h
-    this.moveY(p.vy * dt, prevBottom)
+    this.moveY(p.vy * dt, prevBottom, diving)
 
     if (p.grounded) {
       p.wing = false
@@ -2209,7 +2213,32 @@ export class World {
     return landY === null ? null : { y: landY, plat: landPlat }
   }
 
-  private moveY(dy: number, prevBottom: number) {
+  /**
+   * Dalış hunisi: suda aşağı basan oyuncunun ayağının altı kısmen taşsa ve yakında (bir karo içinde) altı açık bir sütun
+   * varsa gövde o sütunun ortasına kayar; dar ağza (su altı kapısı, tek karoluk geçit) aşağı okla girilir.
+   */
+  private diveFunnel(dt: number) {
+    const p = this.player
+    const below = Math.floor((p.y + p.h + 1) / T)
+    const x0 = Math.floor(p.x / T)
+    const x1 = Math.floor((p.x + p.w - 0.001) / T)
+    let blocked = false
+    for (let tx = x0; tx <= x1; tx++) if (this.isSolid(tx, below)) blocked = true
+    if (!blocked) return
+    const cx = p.x + p.w / 2
+    let target: number | null = null
+    for (let tx = Math.floor((cx - T) / T); tx <= Math.floor((cx + T) / T); tx++) {
+      if (this.isSolid(tx, below)) continue
+      const x = tx * T + (T - p.w) / 2
+      if (Math.abs(x - p.x) > T) continue
+      if (target === null || Math.abs(x - p.x) < Math.abs(target - p.x)) target = x
+    }
+    if (target === null || target === p.x) return
+    const nx = p.x + Math.sign(target - p.x) * Math.min(Math.abs(target - p.x), PHYS.diveFunnel * dt)
+    if (!this.boxHitsSolid(nx, p.y, p.w, p.h)) p.x = nx
+  }
+
+  private moveY(dy: number, prevBottom: number, diving = false) {
     const p = this.player
     let ny = p.y + dy
     if (dy < 0) {
@@ -2248,7 +2277,8 @@ export class World {
     let hit = this.landingAt(p.x, ny, prevBottom)
     // kenar yardımı: düşerken zemini birkaç piksel ıskaladıysan üstüne al
     // yalnızca belirgin düşüşte ve gidilen yöne doğru: kenardan bilerek inen geri çekilmez
-    if (!hit && p.vy > 60 && p.dashTime <= 0) {
+    // dalan oyuncu kenara çekilmez: dipteki dar ağza inmek istiyor (diveFunnel)
+    if (!hit && p.vy > 60 && p.dashTime <= 0 && !diving) {
       const dir = Math.abs(p.vx) > 5 ? Math.sign(p.vx) : p.facing
       for (let n = 1; n <= PHYS.ledgeAssist; n++) {
         const nx = p.x + dir * n

@@ -32,6 +32,7 @@ const ICONS = {
   modes: 'M1 1h10v10H1zM2 2v8h8V2zM3 3h2v2H3zM5 5h2v2H5zM7 7h2v2H7z',
   trophy: 'M2 1h8v1h1v3h-1v1H9v1H7v2h2v1h1v1H2v-1h1V9h2V7H3V6H2V5H1V2h1zM4 2v3h1V2z',
   hero: 'M4 0h4v1h1v4H8v1H4V5H3V1h1zM3 7h6v1h1v4H2V8h1z',
+  bag: 'M4 1h4v1h1v2h2v7H1V4h2V2h1zM5 2v2h2V2zM2 5v5h8V5z',
   story: 'M2 1h8v2h-1v6h1v2H2V9h1V3H2zM4 4v1h4V4zM4 6v1h3V6z',
   gear: 'M4 0h4v2h1V1h2v2h-1v1h2v4h-2v1h1v2H9v-1H8v2H4v-2H3v1H1V9h1V8H0V4h2V3H1V1h2v1h1zM5 4v1H4v2h1v1h2V7h1V5H7V4z',
   music: 'M6 1h5v2H8v6H7v1H6v1H3v-1H2V8h1V7h3z',
@@ -89,7 +90,7 @@ export default function TitleMenu(props: {
   onCity: (index: number) => void
   /** açılan en ileri şehrin sırası */
   unlocked: number
-  onScreen: (s: 'map' | 'notebook' | 'character' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about' | 'editor') => void
+  onScreen: (s: 'map' | 'notebook' | 'character' | 'shop' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about' | 'editor') => void
   onMusic: () => void
   langSwitch: React.ReactNode
 }) {
@@ -294,7 +295,8 @@ export default function TitleMenu(props: {
             <Group label={t('Senin')} />
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">
               <Tile icon="book" hue="#f2a47e" label={t('Defter')} sub={t('{n} hatıra', { n: props.found })} onClick={() => props.onScreen('notebook')} />
-              <Tile icon="hero" hue="#ff9cc0" label={t('Karakter')} sub={t('Kılık, atkı, dükkân')} badge={props.wallet > 0 ? `◆ ${props.wallet}` : undefined} badgeLabel={props.wallet > 0 ? t('{n} Parça', { n: props.wallet }) : undefined} onClick={() => props.onScreen('character')} />
+              {/* Mağaza kendi kutucuğunda, altın (11 Aralık 2026, kullanıcı: mağaza zor bulunuyordu); yolcu Mağaza'da da seçilir */}
+              <Tile icon="bag" hue="#ffcc66" tone="gold" label={t('Mağaza')} sub={t('Kılık, atkı, saç')} badge={props.wallet > 0 ? `◆ ${props.wallet}` : undefined} badgeLabel={props.wallet > 0 ? t('{n} Parça', { n: props.wallet }) : undefined} onClick={() => props.onScreen('shop')} />
             </div>
           </div>
           <div className="mt-2 grid grid-cols-4 gap-1.5 max-sm:mt-1.5 short:mt-1.5">
