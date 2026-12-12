@@ -109,7 +109,7 @@ export const CITY_CODES = [
   'adana', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon',
   'sivas', 'van', 'erzurum', 'kayseri', 'hatay', 'eskisehir', 'ardahan', 'amasya', 'mugla', 'bayburt',
   'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak',
-  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco',
+  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant',
 ] as const satisfies readonly CityKey[]
 
 const V1_SYMBOLS = 25

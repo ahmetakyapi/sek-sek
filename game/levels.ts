@@ -83,6 +83,12 @@ import { road as havanaRoad } from './cities/havana'
 import { road as rioRoad } from './cities/rio'
 import { road as buenosairesRoad } from './cities/buenosaires'
 import { road as cuscoRoad } from './cities/cusco'
+import { road as tokyoRoad } from './cities/tokyo'
+import { road as kyotoRoad } from './cities/kyoto'
+import { road as seulRoad } from './cities/seul'
+import { road as pekinRoad } from './cities/pekin'
+import { road as bangkokRoad } from './cities/bangkok'
+import { road as semerkantRoad } from './cities/semerkant'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1266,6 +1272,12 @@ const DECOR_CYCLE: Record<string, string> = {
   rio: 'tzl',
   buenosaires: 'lzt',
   cusco: 'tzl',
+  tokyo: 'lzt',
+  kyoto: 'tzl',
+  seul: 'lzt',
+  pekin: 'tzl',
+  bangkok: 'lzt',
+  semerkant: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4648,6 +4660,228 @@ export const AMERICA: LevelDef[] = [
 
 /** Asya Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */
 export const ASIA: LevelDef[] = [
+  {
+    // TASLAK: Tokyo iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'tokyo',
+    city: 'tokyo',
+    book: 'asya',
+    country: 'Japonya',
+    name: 'Tokyo',
+    nickname: 'TASLAK takma ad',
+    plate: 81,
+    subtitle: 'TASLAK: Tokyo alt başlığı',
+    difficulty: 'Orta',
+    note: 'TASLAK: Gezgin’in defter notu (Tokyo): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Tokyo Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Tokyo Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Tokyo Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Tokyo Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['TASLAK: Tokyo düşüş lafı 1.', 'TASLAK: Tokyo düşüş lafı 2.', 'TASLAK: Tokyo düşüş lafı 3.', 'TASLAK: Tokyo düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Tokyo girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Tokyo hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Tokyo hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Tokyo hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Tokyo gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Tokyo 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Tokyo 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Tokyo 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Tokyo 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Tokyo 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(tokyoRoad),
+  },
+  {
+    // TASLAK: Kyoto iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'kyoto',
+    city: 'kyoto',
+    book: 'asya',
+    country: 'Japonya',
+    name: 'Kyoto',
+    nickname: 'TASLAK takma ad',
+    plate: 81,
+    subtitle: 'TASLAK: Kyoto alt başlığı',
+    difficulty: 'Kolay',
+    note: 'TASLAK: Gezgin’in defter notu (Kyoto): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Kyoto Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Kyoto Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Kyoto Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Kyoto Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [120, 170, 230],
+    quips: ['TASLAK: Kyoto düşüş lafı 1.', 'TASLAK: Kyoto düşüş lafı 2.', 'TASLAK: Kyoto düşüş lafı 3.', 'TASLAK: Kyoto düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Kyoto girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Kyoto hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Kyoto hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Kyoto hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Kyoto gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Kyoto 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Kyoto 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Kyoto 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Kyoto 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Kyoto 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(kyotoRoad),
+  },
+  {
+    // TASLAK: Seul iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'seul',
+    city: 'seul',
+    book: 'asya',
+    country: 'Güney Kore',
+    name: 'Seul',
+    nickname: 'TASLAK takma ad',
+    plate: 82,
+    subtitle: 'TASLAK: Seul alt başlığı',
+    difficulty: 'Orta',
+    note: 'TASLAK: Gezgin’in defter notu (Seul): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Seul Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Seul Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Seul Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Seul Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['TASLAK: Seul düşüş lafı 1.', 'TASLAK: Seul düşüş lafı 2.', 'TASLAK: Seul düşüş lafı 3.', 'TASLAK: Seul düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Seul girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Seul hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Seul hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Seul hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Seul gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Seul 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Seul 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Seul 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Seul 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Seul 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(seulRoad),
+  },
+  {
+    // TASLAK: Pekin iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'pekin',
+    city: 'pekin',
+    book: 'asya',
+    country: 'Çin',
+    name: 'Pekin',
+    nickname: 'TASLAK takma ad',
+    plate: 86,
+    subtitle: 'TASLAK: Pekin alt başlığı',
+    difficulty: 'Zor',
+    note: 'TASLAK: Gezgin’in defter notu (Pekin): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Pekin Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Pekin Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Pekin Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Pekin Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['TASLAK: Pekin düşüş lafı 1.', 'TASLAK: Pekin düşüş lafı 2.', 'TASLAK: Pekin düşüş lafı 3.', 'TASLAK: Pekin düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Pekin girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Pekin hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Pekin hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Pekin hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Pekin gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Pekin 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Pekin 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Pekin 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Pekin 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Pekin 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(pekinRoad),
+  },
+  {
+    // TASLAK: Bangkok iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'bangkok',
+    city: 'bangkok',
+    book: 'asya',
+    country: 'Tayland',
+    name: 'Bangkok',
+    nickname: 'TASLAK takma ad',
+    plate: 66,
+    subtitle: 'TASLAK: Bangkok alt başlığı',
+    difficulty: 'Orta',
+    note: 'TASLAK: Gezgin’in defter notu (Bangkok): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Bangkok Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Bangkok Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Bangkok Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Bangkok Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['TASLAK: Bangkok düşüş lafı 1.', 'TASLAK: Bangkok düşüş lafı 2.', 'TASLAK: Bangkok düşüş lafı 3.', 'TASLAK: Bangkok düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Bangkok girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Bangkok hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Bangkok hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Bangkok hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Bangkok gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Bangkok 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Bangkok 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Bangkok 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Bangkok 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Bangkok 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(bangkokRoad),
+  },
+  {
+    // TASLAK: Semerkant iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'semerkant',
+    city: 'semerkant',
+    book: 'asya',
+    country: 'Özbekistan',
+    name: 'Semerkant',
+    nickname: 'TASLAK takma ad',
+    plate: 998,
+    subtitle: 'TASLAK: Semerkant alt başlığı',
+    difficulty: 'Zor',
+    note: 'TASLAK: Gezgin’in defter notu (Semerkant): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Semerkant Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Semerkant Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Semerkant Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Semerkant Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['TASLAK: Semerkant düşüş lafı 1.', 'TASLAK: Semerkant düşüş lafı 2.', 'TASLAK: Semerkant düşüş lafı 3.', 'TASLAK: Semerkant düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Semerkant girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Semerkant hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Semerkant hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Semerkant hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Semerkant gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Semerkant 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Semerkant 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Semerkant 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Semerkant 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Semerkant 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(semerkantRoad),
+  },
 ]
 
 for (const l of [...EUROPE, ...AMERICA, ...ASIA]) {

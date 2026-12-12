@@ -599,4 +599,40 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Rengârenk püsküllü bir lama sürüsü önünden geçti.', 'A herd of llamas with bright tassels walked past.'],
     ['Uzakta bir quena flütü And ezgisi çalıyor.', 'Far off a quena flute plays an Andean tune.'],
   ],
+  tokyo: [
+    ['TASLAK: Tokyo bayrak sözü 1.', 'TASLAK: Tokyo flag line 1.'],
+    ['TASLAK: Tokyo bayrak sözü 2.', 'TASLAK: Tokyo flag line 2.'],
+    ['TASLAK: Tokyo bayrak sözü 3.', 'TASLAK: Tokyo flag line 3.'],
+    ['TASLAK: Tokyo bayrak sözü 4.', 'TASLAK: Tokyo flag line 4.'],
+  ],
+  kyoto: [
+    ['TASLAK: Kyoto bayrak sözü 1.', 'TASLAK: Kyoto flag line 1.'],
+    ['TASLAK: Kyoto bayrak sözü 2.', 'TASLAK: Kyoto flag line 2.'],
+    ['TASLAK: Kyoto bayrak sözü 3.', 'TASLAK: Kyoto flag line 3.'],
+    ['TASLAK: Kyoto bayrak sözü 4.', 'TASLAK: Kyoto flag line 4.'],
+  ],
+  seul: [
+    ['TASLAK: Seul bayrak sözü 1.', 'TASLAK: Seul flag line 1.'],
+    ['TASLAK: Seul bayrak sözü 2.', 'TASLAK: Seul flag line 2.'],
+    ['TASLAK: Seul bayrak sözü 3.', 'TASLAK: Seul flag line 3.'],
+    ['TASLAK: Seul bayrak sözü 4.', 'TASLAK: Seul flag line 4.'],
+  ],
+  pekin: [
+    ['TASLAK: Pekin bayrak sözü 1.', 'TASLAK: Pekin flag line 1.'],
+    ['TASLAK: Pekin bayrak sözü 2.', 'TASLAK: Pekin flag line 2.'],
+    ['TASLAK: Pekin bayrak sözü 3.', 'TASLAK: Pekin flag line 3.'],
+    ['TASLAK: Pekin bayrak sözü 4.', 'TASLAK: Pekin flag line 4.'],
+  ],
+  bangkok: [
+    ['TASLAK: Bangkok bayrak sözü 1.', 'TASLAK: Bangkok flag line 1.'],
+    ['TASLAK: Bangkok bayrak sözü 2.', 'TASLAK: Bangkok flag line 2.'],
+    ['TASLAK: Bangkok bayrak sözü 3.', 'TASLAK: Bangkok flag line 3.'],
+    ['TASLAK: Bangkok bayrak sözü 4.', 'TASLAK: Bangkok flag line 4.'],
+  ],
+  semerkant: [
+    ['TASLAK: Semerkant bayrak sözü 1.', 'TASLAK: Semerkant flag line 1.'],
+    ['TASLAK: Semerkant bayrak sözü 2.', 'TASLAK: Semerkant flag line 2.'],
+    ['TASLAK: Semerkant bayrak sözü 3.', 'TASLAK: Semerkant flag line 3.'],
+    ['TASLAK: Semerkant bayrak sözü 4.', 'TASLAK: Semerkant flag line 4.'],
+  ],
 }

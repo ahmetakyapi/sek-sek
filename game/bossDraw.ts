@@ -12736,6 +12736,18 @@ const PAINT: Record<CityKey, Painter> = {
       }
     c.restore()
   },
+  // TASLAK: artist ajanı Tokyo boss çizimini yazar
+  tokyo: (c, b, mood, t) => PAINT.sirnak(c, b, mood, t),
+  // TASLAK: artist ajanı Kyoto boss çizimini yazar
+  kyoto: (c, b, mood, t) => PAINT.tokyo(c, b, mood, t),
+  // TASLAK: artist ajanı Seul boss çizimini yazar
+  seul: (c, b, mood, t) => PAINT.kyoto(c, b, mood, t),
+  // TASLAK: artist ajanı Pekin boss çizimini yazar
+  pekin: (c, b, mood, t) => PAINT.seul(c, b, mood, t),
+  // TASLAK: artist ajanı Bangkok boss çizimini yazar
+  bangkok: (c, b, mood, t) => PAINT.pekin(c, b, mood, t),
+  // TASLAK: artist ajanı Semerkant boss çizimini yazar
+  semerkant: (c, b, mood, t) => PAINT.bangkok(c, b, mood, t),
 }
 
 /** Yerden çıkan boss'un işareti: kabaran toprak, sıçrayan çakıllar. Termal havuzlu şehirde (`wet`) toprak yerine fokurdayan

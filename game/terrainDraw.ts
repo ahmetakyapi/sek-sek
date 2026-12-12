@@ -205,6 +205,18 @@ const LOOK: Record<CityKey, Look> = {
   buenosaires: { mat: 'brick', cap: 'stone' },
   // Cusco: İnka duvarlarının harçsız, çok köşeli serin gri andezit blokları (Hatunrumiyoc'un on iki köşeli taşı gibi); üstü And yamacının çimeni
   cusco: { mat: 'cyclop', cap: 'grass' },
+  // TASLAK: Tokyo zemin malzemesi ve örtüsü
+  tokyo: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Kyoto zemin malzemesi ve örtüsü
+  kyoto: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Seul zemin malzemesi ve örtüsü
+  seul: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Pekin zemin malzemesi ve örtüsü
+  pekin: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Bangkok zemin malzemesi ve örtüsü
+  bangkok: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Semerkant zemin malzemesi ve örtüsü
+  semerkant: { mat: 'rock', cap: 'grass' },
 }
 
 /**

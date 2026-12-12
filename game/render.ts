@@ -11298,6 +11298,12 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   rio: 'BUENOS AİRES',
   buenosaires: 'CUSCO',
   cusco: null,
+  tokyo: 'KYOTO',
+  kyoto: 'SEUL',
+  seul: 'PEKİN',
+  pekin: 'BANGKOK',
+  bangkok: 'SEMERKANT',
+  semerkant: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */

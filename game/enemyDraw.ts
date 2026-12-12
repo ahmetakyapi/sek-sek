@@ -5402,6 +5402,18 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     // tepedeki ponpon
     ell(c, 0, -7.4, 1.5, 1.4, '#f2c232', '#9a6e0a')
   },
+  // TASLAK: artist ajanı Tokyo hatırasını çizer
+  tokyo: (c) => KEEPSAKES.sirnak(c),
+  // TASLAK: artist ajanı Kyoto hatırasını çizer
+  kyoto: (c) => KEEPSAKES.tokyo(c),
+  // TASLAK: artist ajanı Seul hatırasını çizer
+  seul: (c) => KEEPSAKES.kyoto(c),
+  // TASLAK: artist ajanı Pekin hatırasını çizer
+  pekin: (c) => KEEPSAKES.seul(c),
+  // TASLAK: artist ajanı Bangkok hatırasını çizer
+  bangkok: (c) => KEEPSAKES.pekin(c),
+  // TASLAK: artist ajanı Semerkant hatırasını çizer
+  semerkant: (c) => KEEPSAKES.bangkok(c),
 }
 
 /** bilinmeyen şehir: altın yıldız */
