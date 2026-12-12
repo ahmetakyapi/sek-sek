@@ -80,6 +80,8 @@ defter kendi misafir yolcusunu açabilir: Amerika'da biri, Asya'da biri):
 - ✅ 12 Aralık 2026: defter başına "Kartpostal" başarımı (`postcard-<defter>`, defterin planındaki bütün hatıralar) ve defter sonu
   sahnesi (`components/BookEnding.tsx`, `lib/bookEnding.ts`, `save.bookEndings`): planın son şehri ilk kez bitince açılır, defter
   ekranındaki küçük kartpostal düğmesi yeniden açar. Yeni defterin son sözü `game/story.ts` BOOK_ENDINGS + `content.en.ts`.
-- Haftanın Şehri ve Günlük'e yurt dışı şehirlerini katmak (şimdilik yalnız Türkiye: `LEVELS`); önce kural listelerinin
-  defter şehirlerinde doğrulanması gerekir (`verify-rules`, Ayna Yolu).
+- ✅ 12 Aralık 2026: Günlük Meydan Okuma ve Haftanın Şehri yurt dışı şehirlerini de seçer (`ALL_LEVELS`; günlükte
+  21 Aralık 2026 gününden, Haftanın Şehri'nde 21 Aralık 2026 haftasından; geçmiş günler ve haftalar kaymaz). Defter
+  şehirleri yalnız fiziği değiştirmeyen kuralları alır (`_OK` listeleri boş): yetenek ve Sinir Bozucu kuralları eklenirse
+  önce `verify-rules` ve çözücüyle kanıtlanır. Haftanın Şehri defter şehri kilitliyse Oyna kilitli (`cityOpenAt`).
 - Defter şehirlerine Usta Parkuru kesiti (`/yeni-parkur`).

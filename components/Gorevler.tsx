@@ -3,7 +3,7 @@
 import { ItemIcon } from '@/components/HudBits'
 import { daysLeft } from '@/components/Tournament'
 import { Overlay, ic } from '@/components/ui'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, cityOpenAt } from '@/game/levels'
 import { istanbulDay, scarfFor, type Scarf } from '@/lib/extras'
 import { COINS, PEAK_SCARF, POINTS, SCARF_TIER, SEASON_TIERS, TAKVIM_COINS, TAKVIM_DAYS, TAKVIM_SCARF, TIER_STEP, WEEK_CITY_SCARF, WEEK_CITY_WEEKS, seasonOf, seasonPoints, seasonScarf, takvimBoard, taskBoard, tierOf, tierReward, weekCityBoard, weekScarf, type Rewards, type TaskProgress } from '@/lib/gorevler'
 import { useLang, useT } from '@/lib/i18n'
@@ -84,13 +84,13 @@ function Takvim({ odul, today }: { odul: Rewards | undefined; today: string }) {
  * Haftanın Şehri: o hafta herkes için aynı öne çıkan şehir (lib/gorevler.ts cityOfWeek). Bitirmek ve altın madalya birer kez
  * parça + sezon puanı verir; sıralaması sunucuda o haftanın şehir koşularından türer. Şehir açık değilse Oyna yerine kilit.
  */
-function WeekCity({ odul, today, unlocked, onPlay, onBoard }: { odul: Rewards | undefined; today: string; unlocked: number; onPlay: (idx: number) => void; onBoard: () => void }) {
+function WeekCity({ odul, today, unlocked, best, onPlay, onBoard }: { odul: Rewards | undefined; today: string; unlocked: number; best: Record<string, unknown>; onPlay: (idx: number) => void; onBoard: () => void }) {
   const t = useT()
   const lng = useLang()
   const wc = weekCityBoard(odul, today)
-  const idx = LEVELS.findIndex((l) => l.id === wc.city)
-  const lv = LEVELS[idx]
-  const open = idx <= unlocked
+  const idx = ALL_LEVELS.findIndex((l) => l.id === wc.city)
+  const lv = ALL_LEVELS[idx]
+  const open = cityOpenAt(idx, unlocked, best)
   const scarf = scarfFor(WEEK_CITY_SCARF)
   return (
     <div className={`mode-tile px-2.5 py-2 short:py-1 ${wc.done ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'}`} data-haftasehir>
@@ -132,6 +132,7 @@ export function GorevlerHub({
   odul,
   eventDone,
   unlocked,
+  best,
   onEvent,
   onWeekCity,
   onBoard,
@@ -142,6 +143,8 @@ export function GorevlerHub({
   eventDone: number
   /** açık şehirlerin son sırası (save.unlocked): Haftanın Şehri yalnız açıksa oynanır */
   unlocked: number
+  /** en iyi süreler (save.best): yurt dışı defter şehri bir öncekini bitirince açılır */
+  best: Record<string, unknown>
   onEvent: () => void
   onWeekCity: (idx: number) => void
   /** Skor Tablosu → Günlük'ün alt tablosu: s Sezon, h Haftanın Şehri, a Ayın Gezgini */
@@ -219,7 +222,7 @@ export function GorevlerHub({
               </span>
               <span className="shrink-0 font-display text-[15px] tabular-nums text-cream">{weeklyDone}/4</span>
             </div>
-            <WeekCity odul={odul} today={today} unlocked={unlocked} onPlay={onWeekCity} onBoard={() => onBoard('h')} />
+            <WeekCity odul={odul} today={today} unlocked={unlocked} best={best} onPlay={onWeekCity} onBoard={() => onBoard('h')} />
             <button className="pixel-btn tone justify-center py-1.5 text-[13px] [--tone:var(--color-gold)]" onClick={onEvent}>
               {ic(t('🏆 Haftanın Etkinliği {n}/3', { n: eventDone }))}
             </button>

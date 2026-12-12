@@ -394,13 +394,26 @@ export const POWER_RULES_FROM = '2026-12-05'
 /** o günün kural havuzu (şehre uyma süzgecinden önce) */
 export const dailyRules = (day: string): DailyRule[] => (day >= POWER_RULES_FROM ? FREE_RULES : RULES)
 
-/** Günün meydan okuması: art arda iki gün aynı şehir gelmez */
+/**
+ * Günlük Meydan Okuma'nın şehir havuzu (12 Aralık 2026): `ALL_LEVELS` sırasının başı (Türkiye, sonra yurt dışı defterleri).
+ * Satır `[gün, o günden önceki günlerin havuz boyu]`; son satırın boyu üst sınırdır. Geçmiş günlerin şehri kaymaz
+ * (skor anahtarı `gunluk:<gün>`, sunucu şehri `dailyRun` ile yeniden bulur). Yurt dışı şehirleri 21 Aralık 2026'dan girer
+ * (Avrupa Defteri'nin 12 şehri). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
+ * yalnız kuralı fizik değiştirmeyen şehirler havuzdadır: yetenek ve Sinir Bozucu kuralları `_OK` listeleriyle şehre bağlıdır.
+ */
+const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 93]]
+export const WORLD_DAILY_FROM = DAILY_POOL[0][0]
+/** o günün havuz boyu (`levels` uzunluğuyla sınırlı: yalnız Türkiye verilirse eski davranış) */
+export const dailyPoolSize = (day: string, n: number) => Math.min(n, (DAILY_POOL.find(([d]) => day < d) ?? DAILY_POOL[DAILY_POOL.length - 1])[1])
+
+/** Günün meydan okuması: art arda iki gün aynı şehir gelmez. `levels`: `ALL_LEVELS` (havuz güne göre `DAILY_POOL`) */
 export function dailyRun(day: string, levels: LevelDef[]): DailyRun {
-  const pick = (k: string) => hash(`gunluk:${k}`) % levels.length
+  const size = (k: string) => dailyPoolSize(k, levels.length)
+  const pick = (k: string) => hash(`gunluk:${k}`) % size(k)
   // dünün gerçek seçimi de aynı kuralla bulunur (birkaç gün geriye bakmak yeter)
   const at = (k: string, depth: number): number => {
     const raw = pick(k)
-    return depth > 0 && raw === at(shiftDay(k, -1), depth - 1) ? (raw + 1) % levels.length : raw
+    return depth > 0 && raw === at(shiftDay(k, -1), depth - 1) ? (raw + 1) % size(k) : raw
   }
   const i = at(day, 6)
   // günün kuralı şehre uyanlardan seçilir (Dash’siz yalnız Kolay şehirde çıkar)
@@ -508,9 +521,9 @@ export function dailyMini(day: string): string {
   return pool[chainPick('gunluk-m', day, pool.length, () => -1)]
 }
 
-/** Günün boss'u (şehir dizini): ne dünkü boss ne de günün meydan okuma şehri olur */
-export function dailyBoss(day: string, levels: LevelDef[]): number {
-  return chainPick('gunluk-b', day, levels.length, (d) => levels.findIndex((l) => l.id === dailyRun(d, levels).levelId))
+/** Günün boss'u (`levels` dizini, Türkiye): ne dünkü boss ne de günün meydan okuma şehri olur. `dailyLevels`: günlüğün havuzu (`ALL_LEVELS`) */
+export function dailyBoss(day: string, levels: LevelDef[], dailyLevels: LevelDef[] = levels): number {
+  return chainPick('gunluk-b', day, levels.length, (d) => levels.findIndex((l) => l.id === dailyRun(d, dailyLevels).levelId))
 }
 
 /** Cihazdaki iz: bugünün iki serbest işi (en iyi süre, ms), tamamlanan Üçlü sayısı ve sonuncusunun günü */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { walletOf } from '../game/accessories'
-import { FIRST_BOOK, LEVELS } from '../game/levels'
+import { FIRST_BOOK, LEVELS, ALL_LEVELS } from '../game/levels'
 import { REWARD_SCARVES, ruleFits, scarfFor, shiftDay, tournamentWeek } from '../lib/extras'
 import { draftCity } from '../lib/quiz'
 import {
@@ -437,7 +437,7 @@ describe('Haftanın Şehri ve yeni görevler (5 Aralık 2026)', () => {
     let prev = ''
     for (const m of WEEKS) {
       const c = cityOfWeek(m)
-      const l = LEVELS.find((x) => x.id === c)!
+      const l = ALL_LEVELS.find((x) => x.id === c)!
       expect(l).toBeTruthy()
       expect(draftCity(l)).toBe(false)
       expect(c).not.toBe(prev)
