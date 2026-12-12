@@ -7,7 +7,7 @@ export const STORY_MEKSIKO: Record<string, Talk> = {
     [
       [['Alebrijenin rengini neye göre seçiyorsun?', 'How do you choose an alebrije’s colours?'], ['Düşüme göre! Rüyamda mor bir kedi gördüysem mor olur, kanadı da turuncu.', 'By my dreams! If I dreamed of a purple cat, it turns out purple, with orange wings.']],
       [['Kanatlı jaguar uçabiliyor mu?', 'Can a winged jaguar fly?'], ['Gece tezgâhtan kaçıyorsa uçuyordur! Sabah hep bir yerinde toz buluyorum.', 'If it escapes from the stall at night, it must! Every morning I find dust on it somewhere.']],
-      [['Bu zanaatı kimden öğrendiniz?', 'Who taught you this craft?'], ['Babamdan; o da bu meydanda Ölüler Günü için kâğıt iskelet yapardı. Ellerimiz aynı, düşlerimiz başka.', 'My father; he used to make paper skeletons for the Day of the Dead on this square. Our hands are the same, our dreams different.']],
+      [['Bu işi size kim öğretti?', 'Who taught you this work?'], ['Babam; o da bu meydanda Ölüler Günü için kâğıt iskelet yapardı. Ellerimiz aynı, düşlerimiz başka.', 'My father; he used to make paper skeletons for the Day of the Dead on this square. Our hands are the same, our dreams different.']],
     ],
     [['Chuy’nin sözü', 'Chuy’s saying'], ['Düşlediğini boya; renk korkağa yakışmaz.', 'Paint what you dream; colour doesn’t suit the timid.']],
   ),
