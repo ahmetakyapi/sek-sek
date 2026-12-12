@@ -630,9 +630,10 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Bir tuk-tuk şoförü korna çalıp el salladı.', 'A tuk-tuk driver honked and waved.'],
   ],
   semerkant: [
-    ['TASLAK: Semerkant bayrak sözü 1.', 'TASLAK: Semerkant flag line 1.'],
-    ['TASLAK: Semerkant bayrak sözü 2.', 'TASLAK: Semerkant flag line 2.'],
-    ['TASLAK: Semerkant bayrak sözü 3.', 'TASLAK: Semerkant flag line 3.'],
-    ['TASLAK: Semerkant bayrak sözü 4.', 'TASLAK: Semerkant flag line 4.'],
+    ['Tandırın kapağı açıldı; taze nan kokusu bütün pazara yayıldı.', 'The tandoor lid came off; the smell of fresh bread filled the whole bazaar.'],
+    ['Bir kervan çanı uzaktan, yavaş yavaş yaklaşıyor.', 'A caravan bell, far off, drawing slowly nearer.'],
+    ['Çayhanede kök çay geniş piyalelere döküldü.', 'In the teahouse, green tea was poured into wide piyala bowls.'],
+    ['Bir doyra davulu çalıyor, kubbelerde yankılanıyor.', 'A doira drum is playing, its echo rolling around the domes.'],
+    ['Güvercinler Registan’ın kubbesinden havalandı.', 'Pigeons rose from the dome of the Registan.'],
   ],
 }

@@ -217,8 +217,8 @@ const LOOK: Record<CityKey, Look> = {
   // Bangkok: tapınak kaidelerinin ve eski şehir surlarının (Phra Sumen) sıvası dökülmüş kiremit kırmızısı tuğlası; taş silmenin altında
   // Wat Arun prangını kaplayan mavi-firuze porselen kırıkları gibi çini şerit
   bangkok: { mat: 'brick', cap: 'cini' },
-  // TASLAK: Semerkant zemin malzemesi ve örtüsü
-  semerkant: { mat: 'rock', cap: 'grass' },
+  // Semerkant: Timurlu yapıların bal rengi pişmiş tuğlası, sıra sıra; üstü taş silme, altında firuze çini şerit
+  semerkant: { mat: 'brick', cap: 'cini' },
 }
 
 /**
@@ -268,6 +268,8 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   budapeste: { mat: 'ashlar', cap: 'merlon', pal: { tile: '#e0d6c0', tileLight: '#f6eed8', tileDark: '#5c5444', tileTop: '#eee4ce' } },
   // Qorikancha (Cusco): Güneş Tapınağı'nın kusursuz kesilmiş, sıra sıra dizili koyu andezit blokları; üstü taş silme
   cusco: { mat: 'quadratum', cap: 'stone', pal: { tile: '#6e6a68', tileLight: '#9a948e', tileDark: '#2c2a2c', tileTop: '#b0a898' } },
+  // Registan (Semerkant): meydanın iri, düzgün kesilmiş açık kum rengi taş döşemesi; üstü medrese cephesinin firuze çini şeridi
+  semerkant: { mat: 'quadratum', cap: 'cini', pal: { tile: '#cdb08a', tileLight: '#ecd6ae', tileDark: '#5a4432', tileTop: '#e6cfa2' } },
 }
 
 /** konumdan türeyen 0..1 sayı: aynı yer hep aynı değeri verir */

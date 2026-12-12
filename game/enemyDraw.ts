@@ -5533,8 +5533,36 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       c.restore()
     }
   },
-  // TASLAK: artist ajanı Semerkant hatırasını çizer
-  semerkant: (c) => KEEPSAKES.bangkok(c),
+  // Semerkant nanı: tandırda pişmiş yuvarlak ekmek. Kalın, kabarık, parlak kahve kenar; ortası ince ve düz, çekiç (damga)
+  // ile basılmış nokta halkaları ve yıldız; üstünde susam ve çörek otu
+  semerkant: (c) => {
+    // kabarık kenar
+    ell(c, 0, 0, 6.6, 6, '#c47a2e', '#7a4214')
+    if (!halo) {
+      dab(c, -2.2, -3.6, 3, 1.2, 'rgba(255,226,170,0.55)', -0.5)
+      dab(c, 2.6, 3.8, 3.2, 1, 'rgba(110,52,14,0.35)', -0.4)
+    }
+    // ince, açık renkli orta
+    ell(c, 0.2, 0.2, 3.9, 3.5, '#e8b86a', '#a8702c')
+    if (!halo) {
+      // damga: iki halka nokta ve ortada sekiz kollu yıldız
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6
+        dab(c, 0.2 + Math.cos(a) * 2.8, 0.2 + Math.sin(a) * 2.5, 0.28, 0.28, '#9a5a22')
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + 0.2
+        line(c, [0.2, 0.2, 0.2 + Math.cos(a) * 1.6, 0.2 + Math.sin(a) * 1.5], 0.35, '#a8642a', false)
+      }
+      dab(c, 0.2, 0.2, 0.5, 0.5, '#8a4e1a')
+      // kenarda susam (krem) ve çörek otu (siyah)
+      for (let i = 0; i < 14; i++) {
+        const a = i * 0.45 + 0.3
+        const r = 5 + (i % 3) * 0.35
+        dab(c, Math.cos(a) * r, Math.sin(a) * r * 0.9, i % 3 ? 0.38 : 0.3, i % 3 ? 0.2 : 0.3, i % 3 ? '#f8ead0' : '#2a1a14', a)
+      }
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
@@ -5760,6 +5788,7 @@ export function drawVehicle(
     else if (opt.city === 'newyork') drawSubwayNY(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'budapeste') drawTramBp(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'rio') drawBondinho(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'semerkant') drawSemerkantArba(c, t, w, opt.wire, opt.moving, busy, opt.dir)
     else if (opt.city === 'bangkok') drawBangkokRide(c, t, w, opt.wire, busy, opt.dir)
     else drawTram(c, t, w, opt.wire, busy)
   } finally {
@@ -7675,4 +7704,89 @@ function longtailTopBangkok(c: Ctx, t: number, w: number, bow: number, stern: nu
   line(c, [m, -3, stern - s * 9, 6.4], 0.8, '#8a8e98', false)
   ell(c, stern - s * 9.4, 6.8, 1.2, 0.7, '#5a5e68')
   void w
+}
+
+/**
+ * Semerkant'ın kervan arabası (tramvayın yerine; kural ve boy aynı): İpek Yolu'nun iki dev tekerlekli ahşap arbası, kasasında
+ * halı serili sedir ve arkada denk denk ipek; gidiş yönünde onu çeken iki hörgüçlü Baktriya devesi, boynunda kervan çanı.
+ * Havai tel ve ray yok; hattın boyunca tozlu tekerlek izi. Yürürken tekerlek parmakları döner, devenin bacakları adımlar.
+ */
+function drawSemerkantArba(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, busy: boolean, dir: 1 | -1) {
+  // yolda iki tekerlek izi
+  line(c, [wire[0], 10.2, wire[1], 10.2], 0.7, 'rgba(150,110,70,0.55)', false)
+  line(c, [wire[0], 9.2, wire[1], 9.2], 0.4, 'rgba(240,220,180,0.5)', false)
+  dab(c, w / 2, 10.2, w / 2 + 3, 1, 'rgba(30,20,30,0.28)')
+  const mx = w / 2
+  c.save()
+  // gidiş yönüne bak: çizim sağa gider gibi yapılır, sola giderken aynalanır
+  if (dir < 0) {
+    c.translate(w, 0)
+    c.scale(-1, 1)
+  }
+  const step = moving ? t * 7 : 0
+  // deve: kasanın önünde, sırtında kırmızı halı, boynunda çan
+  const CM = '#a87a48'
+  const CMD = '#6a4626'
+  const cx = w + 12
+  c.save()
+  c.translate(cx, 10)
+  c.scale(1.3, 1.3)
+  c.translate(-cx, -10)
+  for (const [k, ph] of [[-4.6, 0], [3.4, Math.PI]] as const) {
+    const sw = moving ? Math.sin(step + ph) * 1.6 : 0
+    line(c, [cx + k, -2, cx + k + sw * 0.4, 4, cx + k + sw, 10], 1.3, CMD)
+    line(c, [cx + k + 1.4, -2, cx + k + 1.4 - sw * 0.4, 4, cx + k + 1.4 - sw, 10], 1.3, CM)
+  }
+  ell(c, cx, -4, 7.4, 3.6, CM, CMD)
+  ell(c, cx - 3, -7.6, 2.6, 2.4, CM, CMD)
+  ell(c, cx + 2.6, -7.6, 2.6, 2.4, CM, CMD)
+  poly(c, [cx - 1.6, -8, cx + 1, -8, cx + 1.4, -1.6, cx - 2, -1.6], '#b8283a', '#6a1420')
+  line(c, [cx - 1.4, -1.6, cx + 1.2, -1.6], 0.6, '#f2c232', false)
+  const nod = moving ? Math.sin(step * 2) * 0.6 : busy ? Math.sin(t * 3) * 0.3 : 0
+  line(c, [cx + 6, -5, cx + 9, -10, cx + 10, -14 + nod], 2.2, CM)
+  ell(c, cx + 11.6, -14.6 + nod, 2.8, 1.6, CM, CMD, 0.15)
+  dab(c, cx + 11, -15.4 + nod, 0.4, 0.4, '#1e1410')
+  ell(c, cx + 9.6, -16.4 + nod, 0.7, 0.9, CM, CMD)
+  // çan: gidince sallanır
+  const swing = busy ? Math.sin(t * 12) * 0.5 : 0
+  c.save()
+  c.translate(cx + 8.4, -9)
+  c.rotate(swing)
+  line(c, [0, 0, 0, 2], 0.4, '#5a3c26', false)
+  ell(c, 0, 3, 1.1, 1.3, '#e0b04a', '#9a6e24')
+  c.restore()
+  c.restore()
+  // oklar: deveyi kasaya bağlayan iki ince sırık
+  line(c, [w - 1, 0.6, cx - 5.6, -6.4], 0.9, '#6a4428')
+  // kasa: ahşap taban, yanlarda alçak parmaklık, sarkan halı
+  poly(c, [-1.4, -1.2, w + 1.4, -1.2, w + 1, 2.6, -1, 2.6], '#9a6a3a', '#5a3a1e')
+  line(c, [-1.2, -0.6, w + 1.2, -0.6], 0.5, '#c8945a', false)
+  const n = Math.max(2, Math.round(w / 6))
+  for (let i = 0; i <= n; i++) line(c, [(i * w) / n, -1.2, (i * w) / n, -5.4], 0.6, '#7a5030', false)
+  line(c, [-0.6, -5.4, w + 0.6, -5.4], 0.7, '#7a5030', false)
+  poly(c, [2, 2.4, w * 0.55, 2.4, w * 0.55, 5.4, 2, 5.4], '#b8283a', '#6a1420')
+  for (let k = 3.2; k < w * 0.55 - 1; k += 2.4) line(c, [k, 3.2, k + 0.8, 4.4], 0.5, '#f2c232', false)
+  // arkada ipek denkleri: atlas desenli iki bohça
+  ell(c, 3.4, -8.2, 3.6, 3, '#2a5aa8', '#16305e')
+  line(c, [1, -9.6, 5.8, -6.4], 0.6, '#f2c232', false)
+  ell(c, 7.4, -7.4, 3, 2.4, '#d8246a', '#7a1440')
+  line(c, [5.2, -6.2, 9.4, -8.4], 0.5, '#2ab0bc', false)
+  // dev tekerlek: parmaklar dönüyor
+  const R = 6.6
+  const wx = mx
+  c.save()
+  c.translate(wx, 3.6)
+  c.rotate(moving ? t * 3 : 0)
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 6
+    line(c, [Math.cos(a) * (R - 0.6), Math.sin(a) * (R - 0.6), -Math.cos(a) * (R - 0.6), -Math.sin(a) * (R - 0.6)], 0.6, '#7a5030', false)
+  }
+  c.restore()
+  shape(c, () => {
+    c.ellipse(wx, 3.6, R, R, 0, 0, Math.PI * 2)
+    c.ellipse(wx, 3.6, R - 1.2, R - 1.2, 0, Math.PI * 2, 0, true)
+  }, '#8a5a2e', '#4a2e16')
+  ell(c, wx, 3.6, 1.3, 1.3, '#5a3a1e', '#2a1a0e')
+  lit(c, w * 0.3, -2, w * 0.22, 1)
+  c.restore()
 }
