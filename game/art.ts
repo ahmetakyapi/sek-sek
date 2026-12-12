@@ -2162,24 +2162,25 @@ export const CITY: Record<CityKey, CityStyle> = {
     animal: 'horse',
   },
   seul: {
-    // TASLAK: Seul paleti (artist ajanı şehre göre ayarlar; weather süzülenleri ve doğa sesini, sky + sun ışığı seçer)
-    sky: ['#3e78b8', '#94c4e8', '#f4ecd4'],
-    sun: { x: 0.3, y: 0.22, r: 14, color: '#fff4cc', glow: 'rgba(255,240,190,0.22)' },
-    far: '#8aa4c0',
-    mid: '#5a8a5e',
-    near: '#345a3e',
-    tileTop: '#9a8a6a',
-    tile: '#7a6a4e',
-    tileDark: '#4a3e2c',
-    tileLight: '#bcae8a',
-    plank: '#8a6a40',
-    accent: '#e8a43a',
-    water: ['#2a6a9a', '#18466e', '#cfe6f2'],
+    // Seul: güz sonu ikindisi; üstte berrak sonbahar mavisi, ufukta bal-şeftali; Bukhansan graniti, saray avlusunun açık
+    // granit döşemesi (bakseok), koyu ahşap, dancheong'un kızılı (vurgu); ginkgo ve akçaağaç yaprağı süzülür
+    sky: ['#3a6cb0', '#9cbcdc', '#f6d6aa'],
+    sun: { x: 0.74, y: 0.36, r: 15, color: '#fff2cc', glow: 'rgba(255,210,150,0.34)' },
+    far: '#8e9ab6',
+    mid: '#7a6a52',
+    near: '#3e3430',
+    tileTop: '#dcd2c0',
+    tile: '#aa9e8c',
+    tileDark: '#564c44',
+    tileLight: '#d2c6b2',
+    plank: '#6e3e2a',
+    accent: '#c83a2e',
+    water: ['#4a86a4', '#2c5e7a', '#d8ecf0'],
     spike: ['#3e3a34', '#1e1c18'],
     weather: 'leaves',
-    enemyGround: 'boar',
-    enemyFly: 'bee',
-    animal: 'horse',
+    enemyGround: 'squirrel',
+    enemyFly: 'raven',
+    animal: 'cat',
   },
   pekin: {
     // TASLAK: Pekin paleti (artist ajanı şehre göre ayarlar; weather süzülenleri ve doğa sesini, sky + sun ışığı seçer)
@@ -2613,10 +2614,11 @@ function buildLayersAt(city: CityKey): Layers {
       return cuscoLayers(s, B)
     case 'havana':
       return havanaLayers(s, B)
+    case 'seul':
+      return seulLayers(s, B)
     case 'semerkant': // TASLAK: artist ajanı kendi katmanını yazar
     case 'bangkok': // TASLAK: artist ajanı kendi katmanını yazar
     case 'pekin': // TASLAK: artist ajanı kendi katmanını yazar
-    case 'seul': // TASLAK: artist ajanı kendi katmanını yazar
     case 'kyoto': // TASLAK: artist ajanı kendi katmanını yazar
     case 'tokyo': // TASLAK: artist ajanı kendi katmanını yazar
     case 'sirnak':
@@ -18008,6 +18010,285 @@ function buenosairesLayers(s: CityStyle, B: number): Layers {
       disc(c, tx + 7, base - 22.5, 2.2, '#c89a7a')
       disc(c, tx + 8.2, base - 24, 1.8, '#2a1a1a')
       rect(c, tx + 5, base - 21, 2, 3, '#2a1a1a')
+    }),
+  }
+}
+
+/**
+ * Seul: arkada Bukhansan'ın ak granit dorukları, Namsan tepesinde N Seoul Kulesi, ufukta incelerek yükselen Lotte World Tower,
+ * kat kat apartman blokları ve Han Nehri'nin üstünde Banpo Köprüsü'nden dökülen gökkuşağı çeşmesi; ortada Gyeongbokgung'un
+ * kızıl sur duvarı, üç kemerli Gwanghwamun, iki katlı Geunjeongjeon, göl üstünde taş sütunlu Gyeonghoeru ve Bukchon'un hanok
+ * damları, güz renkli Bugaksan eteği; önde taş duvar (dol-dam), altın ginkgo ve kızıl akçaağaçlar, mavi-kırmızı ipek fenerler,
+ * turuncu brandalı hotteok tezgâhı ve taş bir haechi.
+ */
+function seulLayers(s: CityStyle, B: number): Layers {
+  // giwa damı: ortası düz mahya, iki yana inen kalça, saçak uçları yukarı kıvrık; kiremit sıraları dikey çizgi, saçakta ışık
+  const roof = (c: Ctx, cx: number, eave: number, hw: number, h: number, body: string, lit: string, dark: string, lift = 3) => {
+    const rh = hw * 0.55
+    for (let x = -hw; x <= hw; x += 0.5) {
+      const ax = Math.abs(x)
+      const top = ax <= rh ? eave - h : eave - h + ((ax - rh) / (hw - rh)) * h * 0.8
+      const bot = eave - lift * Math.pow(ax / hw, 4)
+      if (bot - top < 0.5) continue
+      rect(c, cx + x, top, 0.5, bot - top, Math.round((x + hw) * 2) % 4 === 0 ? dark : body)
+      rect(c, cx + x, bot - 0.8, 0.5, 0.8, lit)
+    }
+    rect(c, cx - rh - 1, eave - h - 1.2, rh * 2 + 2, 1.4, dark)
+    for (const d of [-1, 1]) rect(c, cx + d * (rh + 1) - 0.8, eave - h - 2.6, 1.6, 2, dark)
+  }
+  // saray salonu: granit kaide, kızıl sütunlar, ardında kafesli kapılar, saçak altında dancheong kuşağı, bir ya da iki dam
+  const hall = (c: Ctx, cx: number, base: number, w: number, colH: number, rh: number, two: boolean) => {
+    rect(c, cx - w / 2 - 5, base - 4, w + 10, 4, '#c4baa8')
+    rect(c, cx - w / 2 - 5, base - 4, w + 10, 0.8, '#e8e0cc')
+    const ct = base - 4 - colH
+    rect(c, cx - w / 2, ct, w, colH, '#5e3e30')
+    for (let x = cx - w / 2 + 2; x < cx + w / 2 - 1; x += 2.5) rect(c, x, ct + 2, 0.5, colH - 3, '#c8a46a')
+    for (let x = cx - w / 2; x <= cx + w / 2 + 0.1; x += w / 6) rect(c, x - 0.7, ct, 1.4, colH, '#a8362e')
+    rect(c, cx - w / 2 - 2, ct - 2.6, w + 4, 2.6, '#3a8a7a')
+    rect(c, cx - w / 2 - 2, ct - 1.2, w + 4, 0.6, '#c83a2e')
+    for (let x = cx - w / 2; x < cx + w / 2; x += 3) rect(c, x, ct - 2.2, 1, 0.6, '#f2d27a')
+    if (two) {
+      const ut = ct - 2 - rh * 0.55
+      roof(c, cx, ct - 2, w / 2 + 8, rh * 0.55, '#4a4c54', '#8a8c94', '#2e3036', 3)
+      rect(c, cx - w / 2 + 4, ut - 7, w - 8, 7, '#5e3e30')
+      for (let x = cx - w / 2 + 4; x <= cx + w / 2 - 4 + 0.1; x += (w - 8) / 4) rect(c, x - 0.6, ut - 7, 1.2, 7, '#a8362e')
+      rect(c, cx - w / 2 + 2, ut - 9.4, w - 4, 2.4, '#3a8a7a')
+      roof(c, cx, ut - 8, w / 2 + 4, rh * 0.75, '#4a4c54', '#8a8c94', '#2e3036', 3)
+    } else roof(c, cx, ct - 2, w / 2 + 8, rh, '#4a4c54', '#8a8c94', '#2e3036', 3)
+  }
+  // hanok: kireç sıvalı duvar, koyu ahşap çatkı, kâğıt kafes pencere, kısa giwa dam
+  const hanok = (c: Ctx, x: number, base: number, w: number, h: number) => {
+    rect(c, x, base - h, w, h, '#efe6d4')
+    rect(c, x, base - 2, w, 2, '#a89c88')
+    for (let k = 0; k <= w; k += w / 3) rect(c, x + k - 0.5, base - h, 1, h, '#5a3e2e')
+    rect(c, x, base - h, w, 0.8, '#5a3e2e')
+    rect(c, x + w / 3 + 1.5, base - h + 2, w / 3 - 3, h - 5, '#f6ecd0')
+    for (let k = 0; k < w / 3 - 3; k += 1.5) rect(c, x + w / 3 + 1.5 + k, base - h + 2, 0.4, h - 5, '#b49a74')
+    roof(c, x + w / 2, base - h, w / 2 + 4, 6, '#55565e', '#8c8e96', '#34353c', 2)
+  }
+  // ginkgo: düz koyu gövde, altın yaprak öbekleri (ışık sol üstte); akçaağaç aynı biçimde kızıl
+  const tree = (c: Ctx, x: number, base: number, r: number, seed: number, cols: [string, string, string]) => {
+    const rr = rng(seed)
+    rect(c, x - 0.9, base - r * 1.6, 1.8, r * 1.6, '#4a3a30')
+    seg(c, x, base - r * 1.2, x - r * 0.4, base - r * 1.6, '#4a3a30', 0.7)
+    seg(c, x, base - r * 1.3, x + r * 0.45, base - r * 1.75, '#4a3a30', 0.7)
+    oval(c, x, base - r * 1.75, r * 0.8, r * 1.0, cols[2], 0.25, seed)
+    for (let i = 0; i < 6; i++)
+      oval(c, x + (rr() - 0.55) * r * 0.9, base - r * 1.8 + (rr() - 0.5) * r * 1.1, r * 0.38, r * 0.3, cols[0], 0.2, seed + i)
+    oval(c, x - r * 0.35, base - r * 2.3, r * 0.28, r * 0.2, cols[1])
+    for (let i = 0; i < 5; i++) rect(c, x - r + rr() * r * 2, base - 0.6 - rr() * 0.6, 1, 0.6, cols[rr() < 0.5 ? 0 : 1])
+  }
+  const GINKGO: [string, string, string] = ['#f2c230', '#fbe27a', '#c8901a']
+  const MAPLE: [string, string, string] = ['#d8462e', '#f27a4a', '#9a2a22']
+  return {
+    far: layer((c) => {
+      const hz = B - 92
+      // Bukhansan: diş diş granit doruklar (Baegundae solda), arkasında puslu sıradağ
+      const back = (x: number) => {
+        const t = (x / LAYER_W) * Math.PI * 2
+        return hz - 46 - 8 * Math.sin(t * 2 + 0.7) - 4 * Math.sin(t * 5 + 1.9)
+      }
+      ridgeFill(c, back, hz + 0.5, '#b4b8d0', '#a2a8c4', '#fde4c8', 0, LAYER_W, 5, '#aab0ca', 4)
+      const bk = (x: number) => {
+        const t = (x / LAYER_W) * Math.PI * 2
+        const peak = 58 * Math.exp(-(((x - 120) / 34) ** 2)) + 40 * Math.exp(-(((x - 205) / 26) ** 2)) + 28 * Math.exp(-(((x - 280) / 30) ** 2))
+        return hz - 18 - peak - 5 * Math.abs(Math.sin(t * 13 + 0.4)) - 2 * Math.sin(t * 31)
+      }
+      ridgeFill(c, bk, hz + 0.5, '#9aa4bc', '#828ca8', '#fde8cc', 0, LAYER_W, 3, '#8c96b2', 8)
+      // granit yüzler: dorukta açık, dikey yağmur izli kaya
+      for (let x = 92; x < 300; x += 0.5) {
+        const y = bk(x)
+        if (y > hz - 40) continue
+        const d = (hz - 40 - y) * 0.55
+        rect(c, x, y + 0.5, 0.5, d, (Math.round(x * 2) % 5 === 0 ? '#9e9aa6' : x < 120 || (x > 180 && x < 205) || (x > 255 && x < 280) ? '#d2c8c2' : '#b0aab0'))
+      }
+      // Namsan ve N Seoul Kulesi
+      const nx = 432
+      const ns = (x: number) => {
+        const t = (x / LAYER_W) * Math.PI * 2
+        return hz - 6 - 44 * Math.exp(-(((x - nx) / 62) ** 2)) - 2 * Math.sin(t * 9)
+      }
+      ridgeFill(c, ns, hz + 0.5, '#7e8e8c', '#6c7a7c', '#fbe0bc', 340, 530, 5, '#748484', 6)
+      for (let i = 0; i < 26; i++) {
+        const x = nx - 52 + ((i * 37) % 104)
+        disc(c, x, ns(x) + 3 + (i % 4) * 2, 1.4, i % 3 ? 'rgba(220,120,60,0.45)' : 'rgba(240,200,80,0.5)')
+      }
+      const nt = ns(nx)
+      rect(c, nx - 2.5, nt - 4, 5, 4, '#d8d4cc')
+      rect(c, nx - 1, nt - 30, 2, 26, '#ece8e0')
+      rect(c, nx + 0.4, nt - 30, 0.6, 26, '#b8b4ae')
+      rect(c, nx - 3.5, nt - 36, 7, 6, '#ece8e0')
+      rect(c, nx - 3.5, nt - 34, 7, 1.4, '#5a6a8a')
+      rect(c, nx - 4, nt - 36.6, 8, 0.8, '#d8d4cc')
+      rect(c, nx - 0.4, nt - 48, 0.8, 12, '#d8d4cc')
+      for (let k = 0; k < 3; k++) rect(c, nx - 0.6, nt - 46 + k * 3.4, 1.2, 1.4, '#d8463a')
+      // apartman blokları: ufuk boyunca puslu levhalar, pencere sıraları
+      const r = rng(9137)
+      for (let x = 0; x < LAYER_W; ) {
+        const w = 8 + Math.floor(r() * 10)
+        const h = 8 + Math.floor(r() * 16)
+        const col = ['#b8b6c8', '#c6c0c8', '#aeb2c4', '#cac4bc'][Math.floor(r() * 4)]
+        rect(c, x, hz - h, w - 1, h, col)
+        rect(c, x, hz - h, 1, h, '#e4dcd4')
+        for (let wy = hz - h + 2; wy < hz - 1; wy += 2.5) rect(c, x + 1.5, wy, w - 3.5, 0.5, 'rgba(90,96,126,0.35)')
+        x += w + (r() < 0.2 ? 6 : 0)
+      }
+      // Lotte World Tower: incelerek yükselen gövde, açık ışık yüzü, tepede kafes taç
+      const lx = 584
+      const LH = 132
+      for (let y = 0; y < LH; y += 0.5) {
+        const k = y / LH
+        const hw = 6.5 * (1 - 0.78 * Math.pow(k, 1.6))
+        rect(c, lx - hw, hz - y, hw * 2, 0.5, '#a8b4c8')
+        rect(c, lx - hw, hz - y, hw * 0.7, 0.5, '#dce4ee')
+        if (Math.round(y * 2) % 6 === 0) rect(c, lx - hw, hz - y, hw * 2, 0.5, 'rgba(70,84,110,0.25)')
+      }
+      seg(c, lx - 1.3, hz - LH, lx - 0.4, hz - LH - 6, '#c4ccd8', 0.5)
+      seg(c, lx + 1.3, hz - LH, lx + 0.4, hz - LH - 6, '#c4ccd8', 0.5)
+      mist(c, hz - 44, hz + 2, '255,226,196', 0, 0.34)
+      // Han Nehri ve Banpo Köprüsü: güvertenin iki yanından gökkuşağı renkli çeşme yayları
+      rect(c, 0, hz, LAYER_W, B - hz, '#6a9ab4')
+      for (let y = hz + 1; y < B; y += 2) rect(c, 0, y, LAYER_W, 0.6, (y - hz) % 4 < 2 ? 'rgba(230,240,250,0.3)' : 'rgba(30,70,100,0.18)')
+      const dk = hz + 9
+      const RAIN = ['255,90,90', '255,170,60', '255,230,90', '110,220,120', '90,170,255', '170,120,255']
+      for (let x = 2; x < LAYER_W; x += 7) {
+        const rc = RAIN[Math.floor(x / 7) % RAIN.length]
+        for (let i = 0; i < 14; i += 0.5) rect(c, x + i * 0.45, dk + 2 + i * i * 0.08, 0.6, 0.8, `rgba(${rc},${(0.9 - i * 0.055).toFixed(2)})`)
+      }
+      rect(c, 0, dk, LAYER_W, 3, '#d8d4cc')
+      rect(c, 0, dk, LAYER_W, 0.8, '#f4eee4')
+      rect(c, 0, dk + 2.4, LAYER_W, 0.6, '#8a8680')
+      for (let x = 12; x < LAYER_W; x += 32) rect(c, x, dk + 3, 2.4, B - dk - 3, '#a8a49e')
+      for (let i = 0; i < 14; i++) rect(c, (i * 83 + 29) % LAYER_W, dk - 1.6, 3, 1.6, ['#3aa04a', '#e8e4dc', '#4a7ac8'][i % 3])
+    }),
+    mid: layer((c) => {
+      const base = B - 56
+      // Bugaksan'ın eteği: güz ormanı, sarı-kızıl benekler
+      const foot = (x: number) => {
+        const t = (x / LAYER_W) * Math.PI * 2
+        return base - 34 - 10 * Math.sin(t * 2 + 0.3) - 5 * Math.sin(t * 5 + 2.1)
+      }
+      ridgeFill(c, foot, base + 1, '#7a8a5a', '#66764e', '#d8c27a', 0, LAYER_W, 6, '#6e7e54', 6)
+      const r = rng(4471)
+      for (let i = 0; i < 160; i++) {
+        const x = r() * LAYER_W
+        const y = foot(x) + 2 + r() * 22
+        if (y < base - 2) oval(c, x, y, 2.2 + r() * 1.6, 1.6, ['#c8902a', '#b8482e', '#d8b040', '#8a6a3a', '#a03a2a'][i % 5], 0.2, i)
+      }
+      // avlu zemini: açık granit levhalar
+      rect(c, 0, base, LAYER_W, B - base, '#b4a68e')
+      paneHaze(c, 0, LAYER_W, base + 6, B, '70,56,44', 0, 0.35)
+      rect(c, 0, base, LAYER_W, 1, '#d8ccb4')
+      for (let x = 0; x < LAYER_W; x += 9) rect(c, x, base + 1, 0.5, B - base, 'rgba(120,104,84,0.25)')
+      for (let y = base + 5; y < B; y += 5) rect(c, 0, y, LAYER_W, 0.5, 'rgba(120,104,84,0.25)')
+      // Geunjeongjeon: iki basamaklı taş teras üstünde iki katlı taht salonu (sur duvarının ardında)
+      rect(c, 168, base - 16, 88, 16, '#c8bea8')
+      rect(c, 176, base - 22, 72, 6, '#d6ccb6')
+      rect(c, 168, base - 16, 88, 0.8, '#ece2cc')
+      rect(c, 176, base - 22, 72, 0.8, '#ece2cc')
+      hall(c, 212, base - 22, 54, 12, 22, true)
+      // sur duvarı: granit kaide, kızıl-toprak sıva, giwa kaplı başlık
+      const wt = base - 13
+      for (const [x0, x1] of [[0, 50], [110, 330]] as const) {
+        rect(c, x0, wt, x1 - x0, 13, '#b8604a')
+        rect(c, x0, base - 5, x1 - x0, 5, '#b8ae9c')
+        for (let x = x0; x < x1; x += 6) rect(c, x, base - 5, 0.5, 5, '#968c7c')
+        rect(c, x0 - 1, wt - 2.4, x1 - x0 + 2, 2.4, '#4a4c54')
+        rect(c, x0 - 1, wt - 0.6, x1 - x0 + 2, 0.6, '#8a8c94')
+      }
+      // Gwanghwamun: üç kemerli granit kaide, üstünde iki damlı köşk
+      const gx = 80
+      rect(c, gx - 30, base - 24, 60, 24, '#cec4b0')
+      rect(c, gx - 30, base - 24, 60, 1, '#ece2cc')
+      for (let y = base - 20; y < base; y += 4) rect(c, gx - 30, y, 60, 0.5, '#aaa08e')
+      for (const [ax, aw] of [[-14, 6], [0, 8], [14, 6]] as const) {
+        rect(c, gx + ax - aw / 2, base - 11, aw, 11, '#3a2e2a')
+        disc(c, gx + ax, base - 11, aw / 2, '#3a2e2a', true)
+      }
+      hall(c, gx, base - 24, 40, 7, 18, true)
+      // Gyeonghoeru: göl üstünde taş sütunlar, ahşap köşk, geniş kalçalı dam; suda yansıma
+      const px = 470
+      rect(c, px - 62, base - 3, 124, 3, '#5a8a9a')
+      rect(c, px - 62, base - 3, 124, 0.6, '#b8d4d8')
+      rect(c, px - 64, base - 4, 128, 1, '#b4aa98')
+      for (let x = px - 44; x <= px + 44; x += 8) {
+        rect(c, x - 1, base - 17, 2, 14, '#bcb4a6')
+        rect(c, x - 1, base - 17, 0.6, 14, '#e0d8ca')
+        rect(c, x - 1, base - 2.6, 2, 2.6, 'rgba(188,180,166,0.4)')
+      }
+      rect(c, px - 48, base - 19, 96, 2, '#6e3e2a')
+      hall(c, px, base - 15, 84, 9, 16, false)
+      // Bukchon hanokları ve ağaçlar
+      hanok(c, 338, base, 22, 9)
+      hanok(c, 366, base, 18, 8)
+      hanok(c, 548, base, 22, 9)
+      hanok(c, 578, base, 20, 8)
+      hanok(c, 604, base, 24, 10)
+      tree(c, 20, base, 9, 11, GINKGO)
+      tree(c, 140, base - 13, 7, 12, MAPLE)
+      tree(c, 392, base, 9, 13, GINKGO)
+      tree(c, 532, base, 8, 14, MAPLE)
+      tree(c, 630, base, 7, 15, GINKGO)
+    }),
+    near: layer((c) => {
+      const base = B - 24
+      rect(c, 0, base, LAYER_W, 40, s.near)
+      rect(c, 0, base, LAYER_W, 1, '#6a5a50')
+      // dol-dam: yuvarlak taşlı alçak duvar, giwa başlık
+      const r = rng(2287)
+      for (const [x0, x1] of [[0, 96], [196, 300], [444, 520]] as const) {
+        rect(c, x0, base - 10, x1 - x0, 10, '#8a7e70')
+        for (let i = 0; i < (x1 - x0) * 0.9; i++) oval(c, x0 + r() * (x1 - x0), base - 1.5 - r() * 7.5, 1.6 + r(), 1.1, ['#a69a88', '#968a7a', '#b8ac98', '#7a6e62'][i % 4])
+        rect(c, x0, base - 6, x1 - x0, 0.6, '#d8d0c0')
+        rect(c, x0 - 2, base - 13, x1 - x0 + 4, 3, '#45464e')
+        rect(c, x0 - 2, base - 13, x1 - x0 + 4, 0.8, '#7e8088')
+        for (let x = x0 - 2; x < x1 + 2; x += 2) rect(c, x, base - 12.2, 0.5, 2.2, '#2e3036')
+      }
+      // altın ginkgo ve kızıl akçaağaç
+      tree(c, 54, base, 15, 21, GINKGO)
+      tree(c, 236, base, 13, 22, MAPLE)
+      tree(c, 486, base, 16, 23, GINKGO)
+      tree(c, 612, base, 12, 24, MAPLE)
+      // cheongsachorong: direkte asılı, üstü kırmızı altı mavi ipek fener
+      for (const lx of [150, 560]) {
+        rect(c, lx - 0.6, base - 30, 1.2, 30, '#3a2e2a')
+        rect(c, lx - 0.6, base - 30, 7, 1, '#3a2e2a')
+        rect(c, lx + 5.6, base - 29, 0.5, 3, '#c8a46a')
+        rect(c, lx + 3.6, base - 26, 4.6, 4, '#c83a2e')
+        rect(c, lx + 3.6, base - 22, 4.6, 3.6, '#2e5ab4')
+        rect(c, lx + 3.6, base - 26, 1.2, 7.6, 'rgba(255,230,180,0.45)')
+        disc(c, lx + 5.9, base - 22, 5, 'rgba(255,210,140,0.12)')
+        rect(c, lx + 5.6, base - 18.4, 0.5, 2, '#c8a46a')
+      }
+      // hotteok tezgâhı (pojangmacha): turuncu branda, ızgara, buhar
+      const tx = 360
+      rect(c, tx - 16, base - 24, 1, 24, '#6a5a4a')
+      rect(c, tx + 15, base - 24, 1, 24, '#6a5a4a')
+      for (let i = 0; i < 6; i += 0.5) rect(c, tx - 18 + i * 0.4, base - 30 + i, 36 - i * 0.8, 0.5, i < 2 ? '#f0944a' : '#e8782a')
+      rect(c, tx - 18, base - 24, 36, 1, '#b8541a')
+      rect(c, tx - 14, base - 11, 28, 11, '#c8c0b0')
+      rect(c, tx - 14, base - 11, 28, 1, '#ece4d4')
+      rect(c, tx - 11, base - 13, 22, 2, '#3a3436')
+      for (let k = 0; k < 4; k++) {
+        oval(c, tx - 7.5 + k * 5, base - 13.6, 2.2, 0.9, '#c8823a')
+        rect(c, tx - 8.3 + k * 5, base - 14.2, 1.2, 0.5, '#e8b46a')
+      }
+      for (let k = 0; k < 3; k++) for (let i = 0; i < 6; i++) disc(c, tx - 6 + k * 6 + Math.sin(i * 0.9 + k) * 1.4, base - 16 - i * 1.6, 1.2, `rgba(255,255,255,${(0.3 - i * 0.045).toFixed(3)})`)
+      rect(c, tx - 13, base - 22, 9, 4, '#f4ecd8')
+      rect(c, tx - 12, base - 21, 7, 0.6, '#c83a2e')
+      rect(c, tx - 12, base - 19.6, 5, 0.6, '#3a3436')
+      // taş haechi: kaide üstünde oturan tek boynuzlu bekçi
+      const hx = 412
+      rect(c, hx - 7, base - 6, 14, 6, '#a69c8c')
+      rect(c, hx - 7, base - 6, 14, 0.8, '#ccc2b0')
+      oval(c, hx + 0.5, base - 10, 5, 4, '#b4aa9a')
+      oval(c, hx - 2.5, base - 15, 3.4, 3.2, '#bcb2a2')
+      for (let i = 0; i < 5; i++) disc(c, hx - 0.2 + (i % 2), base - 16 + i * 1.6, 1.3, '#9a907e')
+      rect(c, hx - 3, base - 20, 1, 2.4, '#9a907e')
+      rect(c, hx - 5.4, base - 15.6, 1, 1, '#4a423a')
+      rect(c, hx + 4, base - 8, 2, 2, '#9a907e')
+      // yere düşmüş yapraklar
+      for (let i = 0; i < 90; i++) rect(c, r() * LAYER_W, base + 0.4 + r() * 3, 1.2, 0.7, ['#f2c230', '#d8462e', '#e8a03a', '#fbe27a'][i % 4])
     }),
   }
 }

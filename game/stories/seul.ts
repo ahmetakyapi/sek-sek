@@ -1,23 +1,23 @@
 import { talk, type Talk } from './types'
 
-/** Seul: ilk iki şehir insanının Hikâye Gezisi konuşması. TASLAK (yeni-sehir: metin ajanı yazar; ad levels.ts ile aynı). */
+/** Seul: ilk iki şehir insanının Hikâye Gezisi konuşması (ad levels.ts ile aynı). */
 export const STORY_SEUL: Record<string, Talk> = {
-  'Seul Ustası (TASLAK)': talk(
-    ['TASLAK: Seul Ustası selam verir, kendini ve işini bir cümleyle anlatır.', 'TASLAK: The Master of Seul greets you and sums up their trade in a sentence.'],
+  'Hotteokçu Dongsu Usta': talk(
+    ['Annyeonghaseyo! Ben Dongsu. Gwanghwamun’un karşısındaki köşede yirmi kıştır hotteok tavası başındayım; tezgâhın önündeki kuyruk kar yağınca uzar.', 'Annyeonghaseyo! I’m Dongsu. I’ve stood at my hotteok griddle on the corner across from Gwanghwamun for twenty winters; the queue in front of my stall grows longer when it snows.'],
     [
-      [['TASLAK: Seul Ustası için merak sorusu', 'TASLAK: curious question for person 1'], ['TASLAK: Seul Ustası merak sorusuna cevap verir.', 'TASLAK: person 1 of Seul answers the curious question.']],
-      [['TASLAK: Seul Ustası için şaka sorusu', 'TASLAK: joking question for person 1'], ['TASLAK: Seul Ustası şakaya şakayla karşılık verir.', 'TASLAK: person 1 of Seul answers the joke with a joke.']],
-      [['TASLAK: Seul Ustası için saygı sorusu', 'TASLAK: respectful question for person 1'], ['TASLAK: Seul Ustası saygılı soruya içten cevap verir.', 'TASLAK: person 1 of Seul answers the respectful question warmly.']],
+      [['Hamuru tavada neden öyle bastırıyorsunuz?', 'Why do you press the dough down like that on the griddle?'], ['İçindeki şeker eriyip her yere yayılsın diye. Bastırmazsan ortası ham kalır, kenarı yanar; tahta damgayla bir kez, sıkıca, tereddüt etmeden.', 'So the sugar inside melts and spreads everywhere. If you don’t press it, the middle stays raw and the edges burn; once with the wooden stamp, firmly, without hesitating.']],
+      [['İlk ısırıkta dilini yakan çok olur mu?', 'Do many people burn their tongues on the first bite?'], ['Her gün! Kâğıt bardağa koyup uyarırım, “önce üfle” derim; yine de herkes hemen ısırır. Ben de çırakken öyle yapardım.', 'Every day! I put it in a paper cup and warn them, “blow on it first”; still, everyone bites right away. I did the same when I was an apprentice.']],
+      [['Hotteok yapmayı pazarda kimden kaptınız?', 'Who did you pick up hotteok-making from at the market?'], ['Pazarda tavasının başında hiç oturmayan yaşlı bir komşu. Şeker oranını hiç söylemedi; kokusundan anlamamı bekledi, ben de üç kış izleyerek öğrendim.', 'An old neighbour at the market who never once sat down at her griddle. She never told me the sugar ratio; she waited for me to learn it by the smell, so I learned by watching for three winters.']],
     ],
-    [['TASLAK: 1. defter sayfası', 'TASLAK: notebook page 1'], ['TASLAK: Seul Ustası deftere şehre özgü bir söz yazdırır.', 'TASLAK: person 1 of Seul has you write a saying in the notebook.']],
+    [['Dongsu’nun sözü', 'Dongsu’s saying'], ['Soğuk gün tatlıyı tatlandırır; sıcağı sabırla ye.', 'A cold day makes the sweet sweeter; eat the warm thing with patience.']],
   ),
-  'Seul Teyzesi (TASLAK)': talk(
-    ['TASLAK: Seul Teyzesi selam verir, kendini ve işini bir cümleyle anlatır.', 'TASLAK: The Auntie of Seul greets you and sums up their trade in a sentence.'],
+  'Bongsun Teyze': talk(
+    ['Ben Bongsun. Bukchon’daki bu hanokta gelin geldim, burada torun büyüttüm; avlumun kiremitlerini her bahar kendim sayarım.', 'I’m Bongsun. I came to this hanok in Bukchon as a bride and raised grandchildren here; every spring I count the tiles over my courtyard myself.'],
     [
-      [['TASLAK: Seul Teyzesi için merak sorusu', 'TASLAK: curious question for person 2'], ['TASLAK: Seul Teyzesi merak sorusuna cevap verir.', 'TASLAK: person 2 of Seul answers the curious question.']],
-      [['TASLAK: Seul Teyzesi için şaka sorusu', 'TASLAK: joking question for person 2'], ['TASLAK: Seul Teyzesi şakaya şakayla karşılık verir.', 'TASLAK: person 2 of Seul answers the joke with a joke.']],
-      [['TASLAK: Seul Teyzesi için saygı sorusu', 'TASLAK: respectful question for person 2'], ['TASLAK: Seul Teyzesi saygılı soruya içten cevap verir.', 'TASLAK: person 2 of Seul answers the respectful question warmly.']],
+      [['Hanokun yeri neden taşla ısınıyor?', 'Why is the floor of a hanok warmed by stone?'], ['Ondol, eskiden mutfaktaki ocağın dumanı taş döşemenin altından geçerdi, ev baştan başa ısınırdı. O yüzden biz yere otururuz, yerde uyuruz; en sıcak köşe misafirindir.', 'Ondol: in the old days the smoke from the kitchen fire passed under the stone floor and warmed the whole house. That’s why we sit on the floor and sleep on the floor; the warmest corner goes to the guest.']],
+      [['Bu kadar turist kapınızın önünden geçerken nasıl uyuyorsunuz?', 'How do you sleep with so many tourists walking past your door?'], ['Kapıya “sessiz olun, burada insanlar yaşıyor” yazdım. Okuyup fısıldaşıyorlar; fısıltı da bir ninni sayılır, iyi uyuyorum.', 'I put up a sign on my door: “please be quiet, people live here”. They read it and start whispering; whispers count as a lullaby, so I sleep well.']],
+      [['Avludaki toprak küplerde ne saklıyorsunuz?', 'What do you keep in the clay jars in the courtyard?'], ['Kimchi, soya ezmesi, biber ezmesi. Küpler güneşte nefes alır; kışın kimchi yapımına bütün komşular gelir, yüz lahanayı bir günde bitiririz.', 'Kimchi, soybean paste, chilli paste. The jars breathe in the sun; in winter all the neighbours come for kimchi-making day and we finish a hundred cabbages in a single day.']],
     ],
-    [['TASLAK: 2. defter sayfası', 'TASLAK: notebook page 2'], ['TASLAK: Seul Teyzesi deftere şehre özgü bir söz yazdırır.', 'TASLAK: person 2 of Seul has you write a saying in the notebook.']],
+    [['Bongsun Teyze’nin öğüdü', 'Auntie Bongsun’s advice'], ['Kiremit tek başına yağmuru tutmaz; damı yan yana duranlar korur.', 'A single tile can’t keep out the rain; it’s the ones lying side by side that protect the roof.']],
   ),
 }

@@ -12740,8 +12740,145 @@ const PAINT: Record<CityKey, Painter> = {
   tokyo: (c, b, mood, t) => PAINT.sirnak(c, b, mood, t),
   // TASLAK: artist ajanı Kyoto boss çizimini yazar
   kyoto: (c, b, mood, t) => PAINT.tokyo(c, b, mood, t),
-  // TASLAK: artist ajanı Seul boss çizimini yazar
-  seul: (c, b, mood, t) => PAINT.kyoto(c, b, mood, t),
+  // Taş Haechi: Gwanghwamun'un önünde nöbet tutan, haklıyı haksızdan ayıran efsanevi bekçi; açık gri granit post, kıvır kıvır
+  // halkalı yele, alnında tek boynuz, göğsünde pul deseni, boynunda dancheong renkli tasma ve bronz çan, alev gibi kıvrılan
+  // kuyruk. Hücumdan önce başını eğip boynuzunu öne verir, kiremit yağdırırken başını kaldırıp kükrer, zıplamadan önce
+  // çömelir; yorulunca yelesi sarkar, kuyruğu yere düşer, boynuzu yana yatar
+  seul: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const nap = mood === 'sleep'
+    const low = out || nap
+    const butt = b.move === 'charge' && (b.state === 'warn' || b.state === 'attack') && !air
+    const roar = b.move === 'rain' && b.state === 'warn'
+    const crouch = b.move === 'hop' && b.state === 'warn' && !air
+    const run = butt && b.state === 'attack' ? Math.sin(t * 22) * 1.4 : 0
+    const STONE = '#c4bcae'
+    const STONE_D = '#8a8274'
+    const STONE_L = '#e2dace'
+    const MANE = '#aca494'
+    const MANE_D = '#7c7466'
+    const HORN = '#5a5a62'
+    c.save()
+    c.scale(b.w / 28, b.h / 24)
+    const sq = crouch ? 2.2 : low ? 1.8 : 0
+    // kuyruk: arkada alev gibi üç kıvrım; yorulunca yere serilir
+    const sw = Math.sin(t * 3.2) * 0.8
+    const tb = low ? [-9, -6 + sq, -13, -4, -16, -2.6, -18.6, -3] : [-9, -9 + sq, -12.6, -13 + sw * 0.4, -12, -18 + sw, -9.6, -20.4 + sw]
+    stroke(c, tb, 2.6, MANE_D)
+    const te = tb.length - 2
+    puff(c, tb[te], tb[te + 1] - (low ? 0 : 1), 2.2, 2, 6, 1.3, MANE, MANE_D)
+    if (!low) for (const k of [-1, 1]) fine(() => stroke(c, [tb[4], tb[5], tb[4] + k * 2.4, tb[5] - 2.6 + sw], 0.9, MANE, false))
+    // arka bacaklar ve pençeler (uzak taraf koyu)
+    const leg = (x: number, near: boolean, ph: number) => {
+      const st = run * ph
+      const top = -7 + sq * 0.6
+      const fx = x + st + (butt && !run ? -0.8 : 0)
+      const fy = air ? -3 : 0
+      blob(c, () => c.roundRect(fx - 1.8, top, 3.6, -top + fy - 1.2, 1.4), near ? STONE : STONE_D, shade(STONE_D, 0.8, -0.6))
+      puff(c, fx + 0.6, fy - 1.2, 2.2, 1.2, 5, 1, near ? STONE_L : STONE, STONE_D)
+      fine(() => {
+        for (const d of [-0.6, 0.6, 1.8]) stroke(c, [fx + d, fy - 1.8, fx + d, fy - 0.6], 0.35, STONE_D, false)
+      })
+    }
+    leg(-6, false, 1)
+    leg(4.4, false, -1)
+    // gövde: tıknaz granit post, sırtta kıvrık yele halkaları, karında taş damarı
+    ell(c, -1.4, -10.4 + sq, 9.2, 5.8, STONE, STONE_D)
+    for (let i = 0; i < 4; i++) {
+      const x = -7.6 + i * 3.4
+      const y = -14.6 + sq + Math.abs(i - 1.5) * 0.5 - (low ? -0.8 : 0)
+      fine(() => {
+        ell(c, x, y, 1.5, 1.3, MANE, MANE_D)
+        stroke(c, [x - 0.6, y + 0.2, x, y - 0.5, x + 0.6, y, x + 0.2, y + 0.6], 0.4, MANE_D, false)
+      })
+    }
+    hair(c, [-7, -8 + sq, -3.4, -7.2 + sq, 0.6, -8 + sq], 0.5, 'rgba(110,100,86,0.45)')
+    // omuzda taş oymacının sarmal işareti
+    hair(c, [1.6, -10 + sq, 2.6, -11 + sq, 3.6, -10 + sq, 2.8, -8.8 + sq, 1.6, -9.4 + sq, 2.2, -10.2 + sq], 0.6, 'rgba(90,82,70,0.7)')
+    dab(c, -3.6 * LIT, -12.6 + sq, 3, 1.2, 'rgba(255,250,238,0.3)')
+    leg(-3.6, true, -1)
+    leg(6.4, true, 1)
+    // baş: hücumda eğik ve önde, kükrerken yukarıda; yorulunca öne düşer
+    let hx = 7.6
+    let hy = -16.6 + sq
+    let ha = 0
+    if (butt) [hx, hy, ha] = [9.4 + (run ? 0.6 : 0), -12.6, 0.45]
+    else if (roar) [hx, hy, ha] = [7, -18.4, -0.35]
+    else if (low) [hx, hy, ha] = [8.2, -12.6 + sq * 0.4, 0.35]
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(ha)
+    // yele: başın çevresinde halka halka kıvırcık bukleler; yorulunca aşağı sarkar
+    const droop = low ? 1.6 : 0
+    const fl = roar ? Math.sin(t * 24) * 0.4 : Math.sin(t * 4) * 0.15
+    for (let i = 0; i < 9; i++) {
+      const a = -2.9 + i * 0.62
+      const rr = 6.4 + (i % 2) * 0.5
+      const x = Math.cos(a) * rr * 0.95 - 0.8
+      const y = Math.sin(a) * rr + droop * (0.4 + Math.max(0, Math.sin(a + 1.6)))
+      puff(c, x, y + fl, 2, 1.9, 6, 1.15, i % 2 ? MANE : MANE_D, MANE_D)
+      fine(() => stroke(c, [x - 0.7, y + 0.3 + fl, x - 0.1, y - 0.6 + fl, x + 0.6, y + fl, x + 0.1, y + 0.6 + fl], 0.4, 'rgba(70,64,54,0.7)', false))
+    }
+    // tek boynuz: alnın ortasında, kara taş; yorulunca yana yatar
+    c.save()
+    c.translate(0.4, -4.4)
+    c.rotate(low ? 0.9 : butt ? 0.35 : 0)
+    fine(() => poly(c, [-1.3, 0.4, 1.3, 0.4, 0.4, -4.4, -0.2, -4.6], HORN, '#2e2e34'))
+    hair(c, [-0.6, -0.6, -0.2, -3.6], 0.4, 'rgba(220,220,230,0.5)')
+    c.restore()
+    // yüz: iri, yuvarlak, kaşları kıvrık bukle
+    ell(c, 0.8, 0, 5.4, 4.9, STONE_L, STONE)
+    // burun ve geniş ağız bölgesi
+    ell(c, 3.6, 2, 2.8, 2.1, '#f2ece0', STONE)
+    fine(() => ell(c, 4.4, 0.6, 1.1, 0.8, '#5a4e46'))
+    eye(c, -1.2, -1.4, 1.6, mood, t)
+    eye(c, 2.8, -1.6, 1.6, mood, t)
+    if (!mad(mood) && !out && !nap) {
+      for (const x of [-1.2, 2.8]) fine(() => stroke(c, [x - 1.4, -3.2, x - 0.2, -3.9, x + 1.2, -3.4], 0.5, MANE_D, false))
+    }
+    mouth(c, 3.4, 2.9, roar ? 1.8 : 1.3, roar ? 'angry' : mood, t)
+    if (roar || mood === 'angry') fine(() => {
+      for (const d of [-1.2, 1.2]) poly(c, [3.4 + d - 0.4, 2.2, 3.4 + d + 0.4, 2.2, 3.4 + d, 3.4], '#fffaf0')
+    })
+    dab(c, -2.6, 1.4, 1.1, 0.7, BLUSH)
+    gloss(c, 0.6, 0, -2.2, -2.6, 1.3, 0.3)
+    aura(c, mood, t, -3.6, -5, 6.4, 1.4)
+    c.restore()
+    // göğüs: pul deseni, dancheong renkli tasma ve bronz çan
+    const cx = hx - 2.8
+    const cy = hy + 5.2
+    for (let r = 0; r < 2; r++)
+      for (let k = 0; k < 3 - r; k++) fine(() => stroke(c, [cx - 2 + k * 1.6 + r * 0.8 - 0.7, cy + 1.6 + r * 1.3, cx - 2 + k * 1.6 + r * 0.8, cy + 2.4 + r * 1.3, cx - 2 + k * 1.6 + r * 0.8 + 0.7, cy + 1.6 + r * 1.3], 0.4, STONE_D, false))
+    fine(() => {
+      stroke(c, [cx - 3, cy - 0.4, cx, cy + 0.6, cx + 3, cy - 0.2], 1.3, '#2e7a6e')
+      hair(c, [cx - 2.6, cy - 0.3, cx, cy + 0.6, cx + 2.6, cy - 0.1], 0.4, '#c83a2e')
+      const sway = Math.sin(t * (roar ? 18 : 3)) * (roar ? 0.6 : 0.25)
+      ell(c, cx + sway, cy + 1.6, 1.2, 1.1, '#c8963a', '#7a5414')
+      dab(c, cx + sway - 0.3, cy + 1.2, 0.4, 0.3, 'rgba(255,240,200,0.7)')
+    })
+    // kükrerken başın üstünden saçılan kiremit kırıkları
+    if (roar)
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 1.6 + i / 3)
+        c.save()
+        c.globalAlpha *= 1 - k
+        c.translate(hx - 4 + i * 4, hy - 9 - k * 6)
+        c.rotate(k * 4 + i)
+        fine(() => poly(c, [-1.2, -0.5, 1.2, -0.5, 1, 0.6, -1, 0.6], '#4a4c54', '#2e3036'))
+        c.restore()
+      }
+    // hücum ederken ayak dibinde toz
+    if (run)
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 3 + i / 3)
+        c.save()
+        c.globalAlpha *= 0.6 * (1 - k)
+        dab(c, -9 - k * 5, -1 - k * 2 - i * 0.6, 1.2 + k * 1.4, 0.9 + k, '#e8e0d2')
+        c.restore()
+      }
+    c.restore()
+  },
   // TASLAK: artist ajanı Pekin boss çizimini yazar
   pekin: (c, b, mood, t) => PAINT.seul(c, b, mood, t),
   // TASLAK: artist ajanı Bangkok boss çizimini yazar
