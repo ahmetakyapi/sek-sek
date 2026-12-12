@@ -73,7 +73,7 @@ detaylar çok güzel olsun". Aday fikirler (her biri sim + çözücü + çizim +
 | Paris | Metro vagonu (yatay hızlı platform, tünelde) | sabit hatta gider gelir, durakta bekler; içine binilir |
 | Prag | Astronomik saat dişlisi (dönen platform) | saat yönünde döner, tepe noktada kısa bekler |
 | Viyana | Vals pisti (ritimle kayan zemin) | ritim bloklarının yatay akrabası; 3/4 tempoda yön değiştirir |
-| Amerika (New York) | Yangın merdiveni (yalnız yukarı tek yönlü merdiven) | aşağı düşülmez, yukarı tırmanılır |
+| Amerika (New York) | **Yapıldı (12 Aralık 2026):** yangın merdiveni `` ` `` | altına gelene iner, tutunulup tırmanılır, yalnız kalınca toplanır; `bolumler.md` |
 | Asya (Tokyo) | Rüzgâr çanı ve bambu yayı | bambu basınca eğilip fırlatır; yayın yönlü akrabası |
 
 Bir fikri seçince `yeni-mekanik` yeteneğini izle, `bolumler.md`'ye kesin ölçüyü yaz, sonra şehrin tasarımcısına ver.

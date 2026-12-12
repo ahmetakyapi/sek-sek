@@ -98,9 +98,15 @@ import { prelude as londra } from './londra'
 import { prelude as berlin } from './berlin'
 import { prelude as venedik } from './venedik'
 import { prelude as budapeste } from './budapeste'
+import { prelude as newyork } from './newyork'
+import { prelude as meksiko } from './meksiko'
+import { prelude as havana } from './havana'
+import { prelude as rio } from './rio'
+import { prelude as buenosaires } from './buenosaires'
+import { prelude as cusco } from './cusco'
 import type { Prelude } from './types'
 
-export const PRELUDES: Record<CityKey, Prelude> = { istanbul, kocaeli, canakkale, izmir, ankara, konya, nevsehir, adana, gaziantep, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, ardahan, bayburt, kayseri, hatay, eskisehir, edirne, bursa, antalya, sanliurfa, van, erzurum, amasya, mugla, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak, atina, roma, paris, amsterdam, prag, viyana, barselona, lizbon, londra, berlin, venedik, budapeste }
+export const PRELUDES: Record<CityKey, Prelude> = { istanbul, kocaeli, canakkale, izmir, ankara, konya, nevsehir, adana, gaziantep, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, ardahan, bayburt, kayseri, hatay, eskisehir, edirne, bursa, antalya, sanliurfa, van, erzurum, amasya, mugla, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak, atina, roma, paris, amsterdam, prag, viyana, barselona, lizbon, londra, berlin, venedik, budapeste, newyork, meksiko, havana, rio, buenosaires, cusco }
 
 const H = 24
 const ICE: CityKey[] = ['sivas', 'ardahan', 'erzurum']

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, bossLevel } from '../game/levels'
-import { AIR, AUNT, BELT, CHASE, DRAW_CYCLE, EMPTY, GEAR, WALTZ, gearPhase, waltzPhase, VEHICLE, drawPhase, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
+import { AIR, AUNT, BELT, CHASE, DRAW_CYCLE, EMPTY, FIRE_ESCAPE, ROPE, GEAR, WALTZ, gearPhase, waltzPhase, VEHICLE, drawPhase, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve } from '../scripts/solver'
 import { mirrorLevel } from '../game/mirror'
 import { T, emptyInput, type Input } from '../game/types'
@@ -1920,5 +1920,104 @@ describe('vals pisti (ş; Viyana)', () => {
     const map = ['                              ', '                              ', ' P                          E ', 'şşşşşşş^^şşşşşşş^^şşşşşşş#####']
     const r = solve({ ...LEVELS[0], map, wind: 0 }, { exitOnly: true, budget: 20000 })
     expect(r.won).toBe(true)
+  })
+})
+
+describe('yangın merdiveni (`; New York)', () => {
+  // merdiven 11. sütunda, 3-9. satırlar (dibi yürüme satırının bir üstünde); sahanlık 4. satırda solda, çıkış sahanlıkta
+  const street = (start = 2) => [
+    '                    ',
+    '                    ',
+    '                    ',
+    '      E    `        ',
+    '   =======#`        ',
+    '          #`        ',
+    '          #`        ',
+    '          #`        ',
+    '          #`        ',
+    '          #`        ',
+    ' '.repeat(start) + 'P' + ' '.repeat(19 - start),
+    '####################',
+  ].map((r) => r.replace('#`', ' `'))
+  const out = (w: World, ty: number) => w.tile(11, ty) === ROPE
+  it('toplanık başlar: yalnız üst iki karo tutunulur; uzakta beklerken inmez', () => {
+    const w = mk(street())
+    expect(w.ladders).toHaveLength(1)
+    expect(out(w, 3) && out(w, 4)).toBe(true)
+    expect(w.tile(11, 5)).toBe(EMPTY)
+    step(w, 2)
+    expect(w.tile(11, 9)).toBe(EMPTY)
+  })
+  it('altına gelince önce tıngırdar, sonra iner; zıplayan tutunur ve zıplaya zıplaya tırmanır', () => {
+    const w = mk(street(11))
+    w.events.length = 0
+    let rattle = -1
+    let drop = -1
+    for (let i = 0; i < 120; i++) {
+      w.step(1 / 120, emptyInput())
+      if (rattle < 0 && w.events.some((e) => e.type === 'ladderRattle')) rattle = w.clock
+      if (drop < 0 && w.events.some((e) => e.type === 'ladderDrop')) drop = w.clock
+    }
+    expect(rattle).toBeGreaterThan(0)
+    expect(drop - rattle).toBeGreaterThanOrEqual(FIRE_ESCAPE.warn - 0.02)
+    expect(out(w, 9)).toBe(true)
+    step(w, 0.4, { jump: true }, true)
+    expect(w.player.hang).toBe(1)
+    const y0 = w.player.y
+    // "yukarı" basmadan: zıpla, yeniden yakala (çözücünün yolu)
+    for (let k = 0; k < 6; k++) step(w, 0.45, { jump: true }, true)
+    expect(w.player.y).toBeLessThan(y0 - 3 * T)
+  })
+  it('asılı olanın altından toplanmaz; yanından uzaklaşınca bekler, tıngırdar, toplanır', () => {
+    const w = mk(street(11))
+    step(w, 1)
+    step(w, 0.4, { jump: true }, true)
+    expect(w.player.hang).toBe(1)
+    step(w, FIRE_ESCAPE.stay + 2)
+    expect(out(w, 9)).toBe(true)
+    expect(w.player.hang).toBe(1)
+    // bırak, sağa yürü
+    step(w, 0.1, { right: true, jump: true }, true)
+    step(w, 1.2, { right: true })
+    expect(w.player.x).toBeGreaterThan(14 * T)
+    w.events.length = 0
+    let rattle = -1
+    for (let i = 0; i < Math.round(FIRE_ESCAPE.stay * 120) && rattle < 0; i++) {
+      w.step(1 / 120, emptyInput())
+      if (w.events.some((e) => e.type === 'ladderRattle')) rattle = w.ladders[0].idle
+    }
+    expect(rattle).toBeCloseTo(FIRE_ESCAPE.stay - FIRE_ESCAPE.rattle, 1)
+    // uyarıdan sonra hâlâ inik: toplanmaya rattle saniye var
+    expect(out(w, 9)).toBe(true)
+    step(w, 2)
+    expect(w.tile(11, 9)).toBe(EMPTY)
+    expect(out(w, 4)).toBe(true)
+  })
+  it('ölünce toplanır; anlık görüntü merdivenin hâlini taşır', () => {
+    const w = mk(street(11))
+    step(w, 1)
+    const s = snapshot(w)
+    w.respawn()
+    expect(w.tile(11, 9)).toBe(EMPTY)
+    restore(w, s)
+    expect(out(w, 9)).toBe(true)
+  })
+  it('çözücü merdiveni indirip tırmanarak sahanlıktaki çıkışa varır', () => {
+    const r = solve({ ...LEVELS[0], map: street(), wind: 0 }, { exitOnly: true, budget: 20000 })
+    expect(r.won).toBe(true)
+  })
+  it('haritalarda: inik merdivenin dibi yürüme satırının en çok 2 karo, toplanık hâlinin dibi en az 4 karo üstünde; sütunu boş', () => {
+    for (const l of ALL_LEVELS) {
+      if (!l.map.some((r) => r.includes('`'))) continue
+      const w = new World(l)
+      for (const d of w.ladders) {
+        for (let ty = d.top; ty <= d.bottom; ty++) expect(w.isSolid(d.tx, ty), `${l.id} ${d.tx},${ty}`).toBe(false)
+        let g = d.bottom + 1
+        while (g < w.rows && !w.isSolid(d.tx, g) && w.tile(d.tx, g) !== 2) g++
+        const walk = g - 1
+        expect(walk - d.bottom, `${l.id} merdiven ${d.tx}: dibi yürüme satırından ${walk - d.bottom} karo yukarıda`).toBeLessThanOrEqual(2)
+        expect(walk - (d.top + FIRE_ESCAPE.fold - 1), `${l.id} merdiven ${d.tx}: toplanık dibi alçak`).toBeGreaterThanOrEqual(4)
+      }
+    }
   })
 })

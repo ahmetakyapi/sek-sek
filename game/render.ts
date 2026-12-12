@@ -1,7 +1,7 @@
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
-import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawGear, drawWaltz, drawRealmGate, drawRealmStone, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
+import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawFireLadder, drawGear, drawWaltz, drawRealmGate, drawRealmStone, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
@@ -17,7 +17,7 @@ import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player } from './sim'
-import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, GEAR, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FIRE_ESCAPE, GEAR, FROST_CYCLE, LADDER, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -1299,6 +1299,7 @@ export class Renderer {
     if (w.hasGear) this.drawGearsHD(w, hdX, hdY)
     this.drawRopesHD(w, hdX, hdY)
     if (w.hasDraw) this.drawDrawbridgesHD(w, hdX, hdY)
+    if (w.hasLadder) this.drawLaddersHD(w, hdX, hdY, dt)
     if (w.hasVehicle) this.drawVehiclesHD(w, hdX, hdY)
     this.drawThingsHD(w, hdX, hdY)
     this.drawCratesHD(w, hdX, hdY)
@@ -3742,6 +3743,196 @@ export class Renderer {
         rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
+      case 'buenosaires': {
+        // alfajor kioskosu: koyu yeşil tahta tezgâh, fileteado kıvrımlı kenar, üst üste dizili çikolatalı alfajorlar, cam
+        // kavanozda dulce de leche, oyma mate kabağı ve gümüş bombilla; gök mavisi-beyaz çizgili tente
+        rect(b, x - 4, bot - 9, 26, 9, '#2e5a46')
+        rect(b, x - 4, bot - 9, 3, 9, '#4a7e62')
+        rect(b, x - 4, bot - 10, 26, 1, '#e8c46a')
+        for (let i = 0; i < 4; i++) {
+          rect(b, x - 1 + i * 6, bot - 7, 3, 1, '#e8c46a')
+          rect(b, x + i * 6, bot - 6, 1, 2, '#d83a3a')
+          rect(b, x + 1 + i * 6, bot - 4, 2, 1, '#e8c46a')
+        }
+        // alfajor yığını: çikolata, dulce de leche bandı
+        for (let i = 0; i < 3; i++) {
+          rect(b, x - 2, bot - 13 - i * 3, 8, 2, '#5a3422')
+          rect(b, x - 2, bot - 13 - i * 3, 8, 1, '#7a4a30')
+          rect(b, x - 1, bot - 11 - i * 3, 6, 1, '#d89a4a')
+        }
+        rect(b, x + 7, bot - 13, 8, 2, '#5a3422')
+        rect(b, x + 8, bot - 11, 6, 1, '#d89a4a')
+        rect(b, x + 7, bot - 13, 8, 1, '#f4ece0')
+        // dulce de leche kavanozu
+        rect(b, x + 16, bot - 16, 5, 6, 'rgba(220,236,240,0.7)')
+        rect(b, x + 16, bot - 14, 5, 4, '#c8843a')
+        rect(b, x + 16, bot - 17, 5, 1, '#d83a3a')
+        // mate kabağı ve bombilla
+        disc(b, x + 11, bot - 17, 2.6, '#8a5a34')
+        rect(b, x + 9, bot - 20, 5, 1, '#c8c4bc')
+        rect(b, x + 12, bot - 24, 1, 5, '#d8d4cc')
+        rect(b, x + 10, bot - 18, 2, 1, '#b4844a')
+        rect(b, x - 6, bot - 31, 1, 21, '#4a3a30')
+        rect(b, x + 25, bot - 31, 1, 21, '#4a3a30')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#fbf8f0' : '#74acdf')
+        rect(b, x + 7, bot - 33, 3, 1, '#f2c84a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'newyork': {
+        // bagel arabası: gümüş paslanmaz tezgâh, camlı vitrinde susamlı ve haşhaşlı bageller, yanında kahve kabı; sarı-mavi
+        // şemsiye, iki tekerlek
+        rect(b, x - 4, bot - 12, 26, 9, '#c8ccd4')
+        rect(b, x - 4, bot - 12, 26, 1, '#eef0f4')
+        rect(b, x - 4, bot - 12, 2, 9, '#e4e8ee')
+        rect(b, x + 20, bot - 12, 2, 9, '#8a8e98')
+        for (const d of [0, 17]) {
+          disc(b, x + d, bot - 2, 2, '#2a2a2e')
+          disc(b, x + d, bot - 2, 1, '#9a9ea8')
+        }
+        rect(b, x - 2, bot - 19, 16, 7, 'rgba(210,230,240,0.55)')
+        rect(b, x - 2, bot - 19, 16, 1, '#eef0f4')
+        for (const [dx, dy] of [[0, 0], [5, 0], [10, 0], [2.5, -3], [7.5, -3]] as const) {
+          disc(b, x + dx + 1, bot - 14 + dy, 2, '#c8803a')
+          disc(b, x + dx + 1, bot - 14 + dy, 0.8, '#5a3a24')
+          rect(b, x + dx, bot - 16 + dy, 1, 1, (dx / 2.5) % 2 ? '#2a2224' : '#f8ecc8')
+        }
+        rect(b, x + 16, bot - 18, 4, 6, '#3a3a40')
+        rect(b, x + 16, bot - 18, 1, 6, '#6a6a72')
+        rect(b, x + 17, bot - 20, 2, 2, '#c8323a')
+        const k = (this.t * 0.6) % 1
+        rect(b, x + 18 + Math.round(Math.sin(k * 6)), bot - 22 - Math.round(k * 6), 1, 2, `rgba(250,246,238,${(0.6 * (1 - k)).toFixed(2)})`)
+        rect(b, x + 9, bot - 33, 1, 14, '#6a6a72')
+        for (let i = 0; i < 4; i++) rect(b, x - 4 + i * 2, bot - 33 - i, 28 - i * 4, 1, i % 2 ? '#2e6ab8' : '#f2c232')
+        for (let i = 0; i < 7; i++) rect(b, x - 4 + i * 4, bot - 32, 4, 2, i % 2 ? '#2e6ab8' : '#f2c232')
+        break
+      }
+      case 'cusco': {
+        // San Pedro Pazarı'nın dokuma tezgâhı: önü çizgili aguayo örtülü masa, üstünde katlı alpaka battaniyeleri, ipte sallanan
+        // kulaklıklı chullolar (ponponlu örgü başlık); tepede kırmızı-sarı-yeşil çizgili And tentesi
+        rect(b, x - 4, bot - 9, 26, 9, '#c8323a')
+        const AG = ['#f2c232', '#2e8a5a', '#e8467a', '#2e5aa8', '#f8f4ec']
+        for (let i = 0; i < 5; i++) rect(b, x - 4, bot - 8 + i * 2, 26, 1, AG[i])
+        for (let i = 0; i < 6; i++) rect(b, x - 2 + i * 4, bot - 7, 1, 1, '#1e1a24')
+        rect(b, x - 5, bot - 10, 28, 1, '#8a5a36')
+        // katlı battaniyeler
+        const ST = ['#a8643a', '#e8e2d6', '#c8323a', '#5a7ab0']
+        for (let i = 0; i < 4; i++) {
+          rect(b, x - 2, bot - 12 - i * 2, 10, 2, ST[i])
+          rect(b, x - 2, bot - 12 - i * 2, 10, 1, 'rgba(255,255,255,0.25)')
+        }
+        // ipte üç chullo, rüzgârda hafif sallanır
+        rect(b, x - 5, bot - 26, 30, 1, '#5a3c26')
+        const CH = [['#c8323a', '#f2c232'], ['#2e5aa8', '#f8f4ec'], ['#2e8a5a', '#e8467a']]
+        for (let i = 0; i < 3; i++) {
+          const cx = x + 1 + i * 8 + Math.round(Math.sin(this.t * 1.3 + i * 1.7) * 0.6)
+          const [m, s] = CH[i]
+          rect(b, cx, bot - 25, 5, 4, m)
+          rect(b, cx, bot - 23, 5, 1, s)
+          rect(b, cx - 1, bot - 21, 2, 3, m)
+          rect(b, cx + 4, bot - 21, 2, 3, m)
+          disc(b, cx - 1, bot - 17, 1, s)
+          disc(b, cx + 6, bot - 17, 1, s)
+          rect(b, cx + 2, bot - 26, 1, 1, s)
+        }
+        rect(b, x + 13, bot - 15, 6, 5, '#8a5a36')
+        rect(b, x + 13, bot - 15, 6, 1, '#b4825a')
+        rect(b, x + 14, bot - 14, 4, 3, '#e8e2d6')
+        rect(b, x - 6, bot - 31, 1, 21, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 21, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, ['#c8323a', '#f2c232', '#2e8a5a'][i % 3])
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'meksiko': {
+        // alebrije tezgâhı: boyalı ahşap masa, üstünde nokta nokta boyalı kanatlı jaguar, boynuzlu balık ve kedi; tepede papel
+        // picado (renkli delikli kâğıt bayraklar) sallanır
+        rect(b, x - 4, bot - 9, 26, 9, '#2a8a6a')
+        rect(b, x - 4, bot - 9, 3, 9, '#4aaa8a')
+        for (let i = 0; i < 6; i++) rect(b, x - 2 + i * 4, bot - 6, 2, 2, ['#f2c24a', '#e8467a', '#46a8d8'][i % 3])
+        rect(b, x - 5, bot - 10, 28, 1, '#f2c24a')
+        // kanatlı jaguar
+        rect(b, x - 1, bot - 15, 7, 4, '#f4a43a')
+        rect(b, x + 5, bot - 17, 3, 3, '#f4a43a')
+        rect(b, x + 1, bot - 19, 3, 4, '#a85ad0')
+        for (const d of [0, 2, 4]) rect(b, x + d, bot - 14, 1, 1, '#2a2224')
+        // boynuzlu balık
+        rect(b, x + 9, bot - 14, 6, 3, '#46a8d8')
+        rect(b, x + 15, bot - 15, 2, 5, '#e8467a')
+        rect(b, x + 10, bot - 16, 1, 2, '#f2d43a')
+        rect(b, x + 13, bot - 16, 1, 2, '#f2d43a')
+        // kedi
+        rect(b, x + 18, bot - 16, 3, 6, '#e8467a')
+        rect(b, x + 18, bot - 17, 1, 1, '#e8467a')
+        rect(b, x + 20, bot - 17, 1, 1, '#e8467a')
+        rect(b, x + 19, bot - 13, 1, 1, '#f2d43a')
+        rect(b, x - 6, bot - 31, 1, 21, '#7a4a2e')
+        rect(b, x + 25, bot - 31, 1, 21, '#7a4a2e')
+        rect(b, x - 6, bot - 31, 32, 1, '#4a3a3a')
+        const sw = Math.round(Math.sin(this.t * 1.6))
+        for (let i = 0; i < 7; i++) {
+          const col = ['#e8467a', '#f4a43a', '#46a8d8', '#8ac43a', '#a85ad0', '#f2d43a', '#e8467a'][i]
+          rect(b, x - 5 + i * 4.4, bot - 30 + (i % 2 ? sw : 0), 4, 4, col)
+          rect(b, x - 4 + i * 4.4, bot - 29 + (i % 2 ? sw : 0), 2, 1, 'rgba(255,255,255,0.45)')
+        }
+        break
+      }
+      case 'havana': {
+        // marakas tezgâhı: pastel turkuaz tahta masa, sepette kırmızı-sarı marakaslar, mango ve ananas; pembe-beyaz çizgili tente
+        rect(b, x - 4, bot - 9, 26, 9, '#4ab0c4')
+        rect(b, x - 4, bot - 9, 3, 9, '#7ac8d8')
+        for (let i = 0; i < 5; i++) rect(b, x - 2 + i * 5, bot - 8, 1, 8, '#3a8a9a')
+        rect(b, x - 5, bot - 10, 28, 1, '#f2e8d2')
+        // sepet ve marakaslar
+        rect(b, x - 2, bot - 14, 10, 4, '#b4844a')
+        for (let i = 0; i < 4; i++) rect(b, x - 2 + i * 3, bot - 13, 1, 3, '#8a5a2a')
+        for (const [dx, col] of [[0, '#d83a3a'], [3, '#f2c232'], [6, '#d83a3a']] as const) {
+          rect(b, x + dx + 1, bot - 18, 1, 4, '#8a5a34')
+          disc(b, x + dx + 1, bot - 19, 2, col)
+          rect(b, x + dx, bot - 20, 1, 1, '#fff6dc')
+        }
+        // mango ve ananas
+        disc(b, x + 12, bot - 12, 2, '#f4a43a')
+        disc(b, x + 15, bot - 12, 2, '#e8762a')
+        rect(b, x + 18, bot - 15, 3, 5, '#d8a43a')
+        for (let i = 0; i < 2; i++) rect(b, x + 18 + i, bot - 13 + i, 1, 1, '#8a6a1a')
+        rect(b, x + 18, bot - 18, 1, 3, '#4a8a3a')
+        rect(b, x + 20, bot - 18, 1, 3, '#4a8a3a')
+        rect(b, x - 6, bot - 31, 1, 21, '#6a4a34')
+        rect(b, x + 25, bot - 31, 1, 21, '#6a4a34')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#fbf4ea' : '#f29ab4')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'rio': {
+        // brigadeiro tezgâhı: önü yeşil boyalı tahta, sarı şerit; tepside kâğıt kapsüllerde çikolata kırıntılı brigadeirolar,
+        // yanında pipetli yeşil hindistancevizi; yeşil-sarı çizgili tente
+        rect(b, x - 4, bot - 9, 26, 9, '#2a8a4e')
+        rect(b, x - 4, bot - 9, 3, 9, '#4aac6a')
+        rect(b, x - 4, bot - 5, 26, 1, '#f2c232')
+        rect(b, x - 5, bot - 10, 28, 1, '#e8dcc0')
+        // tepsi ve brigadeirolar
+        rect(b, x - 2, bot - 11, 14, 1, '#c8ccd4')
+        for (let i = 0; i < 4; i++)
+          for (let j = 0; j < 2; j++) {
+            const bx = x - 1 + i * 3 + j
+            const by = bot - 13 - j * 2
+            rect(b, bx, by + 1, 3, 1, j ? '#2a8a4e' : '#f2c232')
+            disc(b, bx + 1, by, 1.3, '#4a2618')
+            rect(b, bx, by - 1, 1, 1, '#8a5a3a')
+          }
+        // hindistancevizi: yeşil kabuk, kesik tepe, pembe pipet
+        disc(b, x + 17, bot - 13, 3, '#5ab048')
+        rect(b, x + 15, bot - 15, 2, 2, '#8ad06a')
+        rect(b, x + 16, bot - 16, 3, 1, '#f4ecd2')
+        rect(b, x + 18, bot - 21, 1, 5, '#f28cb4')
+        rect(b, x + 18, bot - 21, 2, 1, '#f28cb4')
+        rect(b, x - 6, bot - 31, 1, 21, '#6a4a34')
+        rect(b, x + 25, bot - 31, 1, 21, '#6a4a34')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f2c232' : '#2a8a4e')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
       case 'londra': {
         // çay tezgâhı: koyu yeşil tahta tezgâh, musluklu gümüş çay kazanı (buhar), örgü kılıflı demlik, mavi bantlı fincan,
         // pasta tabağında kaymak ve çilek reçelli scone'lar; yeşil-krem çizgili tente
@@ -5723,6 +5914,135 @@ export class Renderer {
         rect(b, x + 7, bot - 50, 2, 4, '#8e8a98')
         disc(b, x + 10, bot - 50, 3, '#5e5a66', true)
         rect(b, x + 10, bot - 55, 1, 2, '#c8a040')
+        break
+      }
+      case 'buenosaires': {
+        // tango köşesi: hasır oturaklı tahta sandalye üstünde körüğü açılıp kapanan bandoneon, arkada fileteado porteño
+        // tabela (siyah zemin, kırmızı-sarı kıvrımlar, kenarda gök mavisi çerçeve)
+        rect(b, x + 2, bot - 34, 18, 12, '#74acdf')
+        rect(b, x + 3, bot - 33, 16, 10, '#1a1a22')
+        for (let i = 0; i < 4; i++) {
+          rect(b, x + 4 + i * 4, bot - 31 + (i % 2) * 3, 2, 2, i % 2 ? '#e8c43a' : '#d83a3a')
+          rect(b, x + 5 + i * 4, bot - 29 + (i % 2) * 3, 1, 2, '#3a9a5a')
+        }
+        rect(b, x + 7, bot - 27, 8, 1, '#f4ece0')
+        rect(b, x + 10, bot - 22, 1, 3, '#4a3a30')
+        rect(b, x + 12, bot - 22, 1, 3, '#4a3a30')
+        // sandalye
+        rect(b, x + 4, bot - 9, 12, 2, '#c8a46a')
+        rect(b, x + 4, bot - 9, 12, 1, '#e4c88a')
+        rect(b, x + 4, bot - 7, 1, 7, '#6a4a30')
+        rect(b, x + 15, bot - 7, 1, 7, '#6a4a30')
+        rect(b, x + 4, bot - 19, 1, 10, '#6a4a30')
+        rect(b, x + 4, bot - 17, 1, 1, '#8a6a48')
+        // bandoneon: iki tahta kapak arasında kıvrımlı körük
+        const bel = Math.round(2 + 2 * Math.sin(this.t * 2.4))
+        rect(b, x + 5, bot - 16, 3, 7, '#2a1a16')
+        rect(b, x + 5, bot - 16, 3, 1, '#4a3428')
+        for (let i = 0; i < 3; i++) rect(b, x + 6, bot - 15 + i * 2, 1, 1, '#f4ece0')
+        for (let i = 0; i < bel + 2; i++) rect(b, x + 8 + i, bot - 15, 1, 5, i % 2 ? '#1a1a1e' : '#a83a3a')
+        rect(b, x + 10 + bel, bot - 16, 3, 7, '#2a1a16')
+        rect(b, x + 10 + bel, bot - 16, 3, 1, '#4a3428')
+        for (let i = 0; i < 3; i++) rect(b, x + 11 + bel, bot - 15 + i * 2, 1, 1, '#f4ece0')
+        break
+      }
+      case 'newyork': {
+        // kırmızı yangın musluğu ve metro girişinin yeşil küre feneri; ayakta beton kaldırım
+        rect(b, x - 1, bot - 3, 22, 3, '#b8b4ac')
+        rect(b, x - 1, bot - 3, 22, 1, '#dedad2')
+        rect(b, x + 2, bot - 12, 6, 9, '#c8282a')
+        rect(b, x + 2, bot - 12, 2, 9, '#e85a5a')
+        rect(b, x + 1, bot - 13, 8, 2, '#a81a1e')
+        rect(b, x + 3, bot - 15, 4, 2, '#c8282a')
+        rect(b, x, bot - 9, 2, 2, '#a81a1e')
+        rect(b, x + 8, bot - 9, 2, 2, '#a81a1e')
+        rect(b, x + 4, bot - 5, 2, 2, '#e8c46a')
+        rect(b, x + 15, bot - 34, 2, 31, '#2e5a3a')
+        rect(b, x + 15, bot - 34, 1, 31, '#4e7e5a')
+        rect(b, x + 13, bot - 6, 6, 3, '#2e5a3a')
+        const gl = 0.75 + 0.25 * Math.sin(this.t * 1.4)
+        disc(b, x + 16, bot - 37, 3, `rgba(106,208,138,${gl.toFixed(2)})`)
+        rect(b, x + 15, bot - 39, 1, 1, '#d4f8e0')
+        break
+      }
+      case 'cusco': {
+        // Hatunrumiyoc'un on iki köşeli taşı: harçsız İnka duvarında komşularına kusursuz oturan iri andezit; ayakta bir saksı
+        // kırmızı sardunya
+        rect(b, x - 1, bot - 26, 22, 26, '#4e4a4c')
+        for (const [dx, dy, w, h] of [[0, -26, 7, 6], [8, -26, 12, 5], [0, -19, 4, 9], [17, -20, 4, 10], [0, -9, 9, 9], [10, -9, 11, 9]] as const) {
+          rect(b, x + dx, bot + dy, w, h, '#7a746e')
+          rect(b, x + dx, bot + dy, w, 1, '#9a948c')
+        }
+        // on iki köşe: kademeli kenarlarla çokgen
+        for (const [dx, dy, w] of [[7, -20, 7], [5, -19, 11], [5, -18, 12], [4, -17, 13], [4, -16, 13], [5, -15, 12], [4, -14, 13], [4, -13, 13], [5, -12, 11], [6, -11, 9], [8, -10, 6]] as const)
+          rect(b, x + dx, bot + dy, w, 1, '#8a847a')
+        rect(b, x + 7, bot - 20, 7, 1, '#b4ac9e')
+        rect(b, x + 5, bot - 19, 2, 1, '#b4ac9e')
+        rect(b, x + 4, bot - 17, 1, 3, '#b4ac9e')
+        rect(b, x + 14, bot - 15, 2, 4, '#5e5852')
+        rect(b, x + 8, bot - 11, 6, 1, '#5e5852')
+        rect(b, x + 8, bot - 17, 2, 1, '#a49c90')
+        // sardunya saksısı
+        rect(b, x + 21, bot - 5, 5, 5, '#b8643a')
+        rect(b, x + 21, bot - 5, 5, 1, '#d8885a')
+        rect(b, x + 22, bot - 8, 1, 3, '#3e7a3a')
+        rect(b, x + 24, bot - 9, 1, 4, '#3e7a3a')
+        disc(b, x + 22, bot - 9, 1.4, '#e8323a')
+        disc(b, x + 24.5, bot - 10, 1.4, '#e8323a')
+        break
+      }
+      case 'meksiko': {
+        // Ölüler Günü sunağı: mor örtülü basamak, şeker kafatası, turuncu cempasúchil, titreyen mum
+        rect(b, x, bot - 8, 20, 8, '#7a3a8a')
+        rect(b, x, bot - 8, 20, 1, '#e8467a')
+        rect(b, x + 3, bot - 14, 14, 6, '#8a4a9a')
+        rect(b, x + 3, bot - 14, 14, 1, '#f4a43a')
+        disc(b, x + 10, bot - 17, 3, '#f8f4ec')
+        rect(b, x + 8, bot - 18, 1, 1, '#3a3040')
+        rect(b, x + 11, bot - 18, 1, 1, '#3a3040')
+        rect(b, x + 9, bot - 15, 3, 1, '#e8467a')
+        for (const dx of [1, 4, 15, 18]) {
+          disc(b, x + dx, bot - 10, 1.6, '#f49a1a')
+          rect(b, x + dx, bot - 10, 1, 1, '#fcd27a')
+        }
+        for (const dx of [5, 15]) {
+          rect(b, x + dx, bot - 20, 1, 6, '#f8f4ec')
+          const f = Math.sin(this.t * 9 + dx) > 0 ? 1 : 0
+          rect(b, x + dx, bot - 22 - f, 1, 2, '#ffd27a')
+        }
+        break
+      }
+      case 'havana': {
+        // eski Amerikan arabası: pembe yuvarlak gövde, krom tampon, beyaz yanaklı tekerler
+        rect(b, x - 1, bot - 12, 22, 6, '#f29ab4')
+        rect(b, x + 4, bot - 16, 12, 4, '#f29ab4')
+        rect(b, x + 5, bot - 15, 4, 3, '#bcd4e0')
+        rect(b, x + 11, bot - 15, 4, 3, '#bcd4e0')
+        rect(b, x - 1, bot - 12, 22, 1, '#f8c4d4')
+        rect(b, x - 2, bot - 7, 24, 1, '#e4e4ea')
+        rect(b, x + 19, bot - 10, 2, 1, '#fff2c8')
+        for (const dx of [4, 16]) {
+          disc(b, x + dx, bot - 3, 3, '#222226')
+          disc(b, x + dx, bot - 3, 1.4, '#f4f4f0')
+        }
+        break
+      }
+      case 'rio': {
+        // Copacabana kaldırımı: siyah-beyaz dalga desenli taş döşeme parçası, üstünde çizgili plaj şemsiyesi ve kum
+        rect(b, x - 1, bot - 3, 22, 3, '#f4f0e6')
+        for (let i = 0; i < 22; i++) {
+          const wy = Math.round(Math.sin(i * 0.75) * 1)
+          rect(b, x - 1 + i, bot - 2 + wy, 1, 1, '#2a2a30')
+        }
+        rect(b, x + 1, bot - 5, 9, 2, '#ecd29a')
+        rect(b, x + 5, bot - 22, 1, 17, '#e8e4dc')
+        for (let i = 0; i < 4; i++) rect(b, x - 2 + i * 3, bot - 22 + Math.abs(i - 1.5) * 1, 3, 3, i % 2 ? '#f8f4ec' : '#e8463a')
+        rect(b, x, bot - 24, 11, 2, '#e8463a')
+        rect(b, x + 3, bot - 25, 5, 1, '#e8463a')
+        // hindistancevizi, pipetiyle
+        disc(b, x + 15, bot - 6, 2.4, '#5ab048')
+        rect(b, x + 14, bot - 8, 2, 1, '#f4ecd2')
+        rect(b, x + 16, bot - 12, 1, 4, '#f28cb4')
         break
       }
       case 'londra': {
@@ -8222,7 +8542,8 @@ export class Renderer {
     for (let tx = x0; tx <= x1; tx++) {
       for (let ty = y0; ty <= y1; ty++) {
         // koşunun başı görüş alanının üstünde kalsa da halat çizilir: ilk görünen hücreden tepeye yürü
-        if (w.tile(tx, ty) !== ROPE || (ty > y0 && w.tile(tx, ty - 1) === ROPE)) continue
+        // yangın merdiveni (LADDER) de inikken halat gibi tutunulur ama kendi çizimi var (drawLaddersHD)
+        if (w.tile(tx, ty) !== ROPE || w.raw(tx, ty) === LADDER || (ty > y0 && w.tile(tx, ty - 1) === ROPE)) continue
         let start = ty
         while (start > 0 && w.tile(tx, start - 1) === ROPE) start--
         let end = ty
@@ -8797,7 +9118,7 @@ export class Renderer {
       const left = w.belts.get(idx - 1) !== dir
       const right = w.belts.get(idx + 1) !== dir
       // Mardin'de bant Kasımiye'nin akan su kanalı (selsebil) olarak çizilir; kural aynı
-      drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed, this.city === 'mardin')
+      drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed, this.city === 'mardin', this.city === 'havana')
     }
   }
 
@@ -8843,6 +9164,30 @@ export class Renderer {
       // şehir kılığı seçer (Londra otobüsü telsiz, Lizbon 28, nehir tekneleri); tel ve ray drawVehicle içinde çizilir
       drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1, dir: pl.dir, city: this.city })
     }
+  }
+
+  /** yangın merdivenlerinin çizilen inik uzunluğu (px): fizik adımına değil zamana yaklaşır, her Hz'de akıcı */
+  private ladderShow: number[] = []
+
+  /**
+   * Yangın merdivenleri (sim LADDER, FIRE_ESCAPE): dökme demir merdiven, inik uzunluğu zamanla ara değerlenir. İnmeden önce
+   * (tıngırdarken) ve toplanmadan `rattle` saniye önce titrer.
+   */
+  private drawLaddersHD(w: World, cx: number, cy: number, dt: number) {
+    const sc = this.scale
+    const F = FIRE_ESCAPE
+    w.ladders.forEach((l, i) => {
+      const prev = this.ladderShow[i] ?? l.ext
+      const show = Math.abs(l.ext - prev) < 0.5 ? l.ext : prev + (l.ext - prev) * Math.min(1, dt * 30)
+      this.ladderShow[i] = show
+      const x = l.tx * T
+      const y = l.top * T
+      const n = l.bottom - l.top + 1
+      if (x + T < cx - 2 * T || x > cx + this.viewW + 2 * T || y + n * T < cy - 2 * T || y > cy + this.viewH + 2 * T) return
+      const fold = Math.min(F.fold, n) * T
+      const warn = l.shake > 0 ? 1 : l.ext > fold && l.idle >= F.stay - F.rattle && l.idle < F.stay ? 1 : 0
+      drawFireLadder(this.ctx, (x - cx) * sc, (y - cy) * sc, sc, this.t, n, show, fold, warn)
+    })
   }
 
   /**
@@ -10847,7 +11192,7 @@ interface Pop {
 /** Renkli blokların şehre özgü kılığı: mantık aynı (plaka rengi değiştirir), görüntü şehre göre */
 /** haritanın tepesine dayanınca göğe dek süren (çizilen) değişken karolar: sim'de o an katıysa göğe kadar katıdır */
 const SKY_PILLAR = new Set<number>([BLOCK_A, BLOCK_B, RHYTHM_A, RHYTHM_B, DOOR, BOSS_GATE])
-const SWITCH_SKIN: Partial<Record<CityKey, 'shadow' | 'daynight'>> = { bursa: 'shadow', van: 'daynight' }
+const SWITCH_SKIN: Partial<Record<CityKey, 'shadow' | 'daynight'>> = { bursa: 'shadow', van: 'daynight', cusco: 'daynight' }
 
 /** hayalet atkısı: soluk, gri-mavi (filtre yerine) */
 const GHOST_SCARF = '#aab6cc'
@@ -10947,6 +11292,12 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   berlin: 'VENEDİK',
   venedik: 'BUDAPEŞTE',
   budapeste: null,
+  newyork: 'MEKSİKO',
+  meksiko: 'HAVANA',
+  havana: 'RİO DE JANEİRO',
+  rio: 'BUENOS AİRES',
+  buenosaires: 'CUSCO',
+  cusco: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */

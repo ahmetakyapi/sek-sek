@@ -18,6 +18,19 @@ const [city = 'istanbul', where = 'start', out = `/tmp/seksek-${city}.png`] = ar
 const has = (f) => flags.includes(`--${f}`)
 const val = (f, d) => (flags.find((x) => x.startsWith(`--${f}=`)) || `=${d}`).split('=')[1]
 const port = val('port', '3100')
+/** defterler ve şehirleri, defterdeki sırayla (game/levels.ts WORLD_BOOKS); önizlenen şehre kadarkiler kayda bitmiş yazılır */
+const BOOKS = {
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco'],
+}
+const BOOK_EN = { 'Avrupa Defteri': 'Europe Book', 'Amerika Defteri': 'Americas Book' }
+const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
+/** --lina/--teo kaydı açacak kadar Avrupa, defter şehrinde de defterdeki öncekiler */
+const before = (id) => {
+  const b = bookOf(id)
+  const own = b ? BOOKS[b].slice(0, BOOKS[b].indexOf(id)) : []
+  return [...new Set([...BOOKS['Avrupa Defteri'].slice(0, 5), ...own])]
+}
 
 ;(async () => {
   const b = await chromium.launch()
@@ -27,17 +40,17 @@ const port = val('port', '3100')
   pg.on('pageerror', (e) => console.log('SAYFA HATASI:', e.message))
   const hero = ['memo', 'lina', 'teo'].find(has) ?? 'uktun'
   const done = { timeMs: 90000, deaths: 0, items: [false, false, false] }
-  const save = { character: hero, heroSeen: { lina: true, teo: true }, skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: { atina: done, roma: done, paris: done, amsterdam: done, prag: done }, lang: has('en') ? 'en' : 'tr' }
+  const save = { character: hero, heroSeen: { lina: true, teo: true }, skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries(before(city).map((c) => [c, done])), lang: has('en') ? 'en' : 'tr' }
   // KAYIT='{"looks":{...}}': kayda ek alan (ör. Mağaza görünümü)
   Object.assign(save, JSON.parse(process.env.KAYIT || '{}'))
   await pg.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
   await pg.goto(`http://localhost:${port}/?debug${has('temel') ? '' : '&zengin'}&sehir=${city}`)
   await pg.waitForTimeout(3000)
   const tap = (l) => (opt.hasTouch ? l.tap() : l.click())
-  // Avrupa Defteri şehri kapaktan değil defterden açılır (kapağın "Devam"ı Türkiye'nin sıradaki şehrine gider)
-  const BOOK = { atina: 'Atina', roma: 'Roma', paris: 'Paris', amsterdam: 'Amsterdam', prag: 'Prag', viyana: 'Viyana' }
-  if (BOOK[city]) {
-    await tap(pg.getByRole('button', { name: /Avrupa Defteri|Europe Book/ }).first())
+  // Defter şehri kapaktan değil defterinden açılır (kapağın "Devam"ı Türkiye'nin sıradaki şehrine gider)
+  const book = bookOf(city)
+  if (book) {
+    await tap(pg.getByRole('button', { name: new RegExp(`${book}|${BOOK_EN[book]}`) }).first())
     await pg.waitForTimeout(500)
     await tap(pg.locator(`li[data-city="${city}"] button`))
   } else await tap(pg.getByRole('button', { name: /Devam|Başla|Yolculu|Continue|Start/ }).first())

@@ -69,6 +69,16 @@ export const REALM_SHADE = 26
  * tile() ham karoyu verir; katılığını isSolid köprünün o anki hâlinden verir (`World.drawSpans`).
  */
 export const DRAWBRIDGE = 27
+/**
+ * Yangın merdiveni (`` ` ``, New York'un tuğla apartmanları): bir sütundaki bitişik `` ` `` karoları tek merdivendir; tepesi
+ * sahanlığa (yangın merdiveni balkonu) asılıdır. Toplanıkken yalnız üst `FIRE_ESCAPE.fold` karosu inik (halat gibi tutunulur),
+ * altı boşluktur. Oyuncu (ya da eş) merdivenin sütununda ya da bir yanındaki sütunda, merdivenin tepesinin altında durunca
+ * merdiven önce `warn` sn tıngırdar, sonra aşağı kayar (`drop` px/sn): inen karolar halat gibidir (havadayken değince tutunulur,
+ * ↑↓ tırmanılır, zıplayınca bırakılır). Yanında kimse kalmayınca `stay` sn sonra yavaşça (`rise` px/sn) yeniden toplanır;
+ * toplanmadan `rattle` sn önce tıngırdar. Yanında biri varken (asılı olan da yanındadır) toplanmaz: kimse sıkışmaz, düşmez.
+ * tile() karonun o anki hâlini verir (ROPE ya da EMPTY); ham hâli raw().
+ */
+export const LADDER = 28
 
 /* ── Fizik sabitleri (dünya pikseli / saniye) ───────────────── */
 /** dash halkası harcandıktan sonra yeniden dolma süresi (sn) */
@@ -289,6 +299,14 @@ export function waltzPhase(clock: number, mirror = false): { dir: 1 | -1; beat: 
   const dir = ((bar % 2 === 0 ? 1 : -1) * (mirror ? -1 : 1)) as 1 | -1
   return { dir, beat, warn: beat === 2, u: clock / WALTZ.beat - n }
 }
+
+/**
+ * Yangın merdiveni (LADDER): toplanıkken inik kalan üst karo sayısı, inmeden önce tıngırdama (sn), iniş hızı (px/sn),
+ * yanında kimse kalmayınca toplanmadan önce bekleme (sn), toplanma uyarısı (sn, beklemenin sonunda), toplanma hızı (px/sn).
+ * Ölçü (`bolumler.md`): inik merdivenin alt ucu yürüme satırının en çok 2 karo üstünde (zıplayan tutunur), toplanık
+ * hâlinin alt ucu en az 4 karo üstünde (merdiven inmeden tutunulmaz). Sütunu boyunca katı karo yok.
+ */
+export const FIRE_ESCAPE = { fold: 2, warn: 0.25, drop: 240, stay: 2.5, rattle: 0.6, rise: 80 }
 
 /** tam zamanında yay: yaya inerken zıplama basılıysa (tampon içinde) sekiş bu kat güçlü */
 export const PERFECT_SPRING = 1.22
@@ -763,6 +781,14 @@ export class World {
   /** vals pisti karoları (y * cols + x; WALTZ): fizikte SOLID, yönü saatten */
   readonly waltz = new Set<number>()
   hasWaltz = false
+  /**
+   * yangın merdivenleri: sütunu, tepe ve dip satırı, inik uzunluğu (px, tepeden), yanında kimse yokken geçen süre (sn),
+   * inmeden önceki tıngırdama süresi (sn)
+   */
+  readonly ladders: Array<{ tx: number; top: number; bottom: number; ext: number; idle: number; shake: number }> = []
+  /** yangın merdiveni karosunun merdiveni (y * cols + x → ladders sırası) */
+  private readonly ladderOf = new Map<number, number>()
+  hasLadder = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
   private frostLast = -1
@@ -855,6 +881,11 @@ export class World {
             break
           case 'L':
             this.set(tx, ty, ROPE)
+            break
+          case '`':
+            // yangın merdiveni: merdivenler (sütundaki bitişik karolar) harita kurulunca toplanır
+            this.set(tx, ty, LADDER)
+            this.hasLadder = true
             break
           case 'R':
             this.set(tx, ty, CABLE)
@@ -1159,6 +1190,17 @@ export class World {
           this.drawSpans.push({ ty, x0: tx, x1, up: false, at: -1 })
         }
     }
+    if (this.hasLadder) {
+      // bir sütundaki bitişik yangın merdiveni karoları tek merdivendir; toplanık başlar
+      for (let tx = 0; tx < this.cols; tx++)
+        for (let ty = 0; ty < this.rows; ty++) {
+          if (this.raw(tx, ty) !== LADDER || this.raw(tx, ty - 1) === LADDER) continue
+          let y1 = ty
+          while (this.raw(tx, y1 + 1) === LADDER) y1++
+          for (let y = ty; y <= y1; y++) this.ladderOf.set(y * this.cols + tx, this.ladders.length)
+          this.ladders.push({ tx, top: ty, bottom: y1, ext: Math.min(FIRE_ESCAPE.fold, y1 - ty + 1) * T, idle: 0, shake: 0 })
+        }
+    }
     if (this.hasPortal) {
       // aynı rakamdan tam iki kapı bir çifttir; tek kalan kapı ışınlamaz
       for (const d of PORTAL_PAIRS) {
@@ -1380,6 +1422,57 @@ export class World {
     }
   }
 
+  /** yangın merdiveninin bu karosu inik mi: karonun ortası merdivenin inik ucunun üstünde */
+  private ladderOut(tx: number, ty: number): boolean {
+    const l = this.ladders[this.ladderOf.get(ty * this.cols + tx) ?? -1]
+    return l !== undefined && (ty - l.top) * T + T / 2 < l.ext
+  }
+
+  /**
+   * Yangın merdivenleri (FIRE_ESCAPE): sütununda ya da bir yanındaki sütunda, tepesinin altında biri (oyuncu ya da eş) varsa
+   * tıngırdar ve iner; kimse kalmayınca bekler, tıngırdar, toplanır. Yanında biri varken toplanmaz (asılı olan da yanındadır).
+   */
+  private updateLadders(dt: number) {
+    const p = this.player
+    const bodies = [p, ...(this.partner ? [this.partner] : [])].filter((q) => !q.dead)
+    const F = FIRE_ESCAPE
+    for (const l of this.ladders) {
+      const fold = Math.min(F.fold, l.bottom - l.top + 1) * T
+      const full = (l.bottom - l.top + 1) * T
+      const x0 = (l.tx - 1) * T
+      const x1 = (l.tx + 2) * T
+      const near = bodies.some((q) => {
+        const cx = q.x + q.w / 2
+        return cx >= x0 && cx < x1 && q.y + q.h > l.top * T && q.y < (l.bottom + 4) * T
+      })
+      const heard = Math.abs((p.x + p.w / 2) / T - l.tx) < 16 && Math.abs(p.y / T - l.top) < 14
+      if (near) {
+        l.idle = 0
+        if (l.ext >= full) {
+          l.shake = 0
+          continue
+        }
+        if (l.shake < F.warn) {
+          if (l.shake === 0 && heard) this.events.push({ type: 'ladderRattle' })
+          l.shake += dt
+          continue
+        }
+        if (l.ext <= fold + 0.01 && heard) this.events.push({ type: 'ladderDrop' })
+        l.ext = Math.min(full, l.ext + F.drop * dt)
+        continue
+      }
+      l.shake = 0
+      if (l.ext <= fold) {
+        l.idle = 0
+        continue
+      }
+      const before = l.idle
+      l.idle += dt
+      if (before < F.stay - F.rattle && l.idle >= F.stay - F.rattle && heard) this.events.push({ type: 'ladderRattle' })
+      if (l.idle >= F.stay) l.ext = Math.max(fold, l.ext - F.rise * dt)
+    }
+  }
+
   /** açılır köprü kalkık mı (fizikte boşluk) */
   private drawUp(tx: number, ty: number): boolean {
     return this.drawSpans[this.drawOf.get(ty * this.cols + tx) ?? -1]?.up ?? false
@@ -1487,6 +1580,8 @@ export class World {
     if (t === TIDE) return this.tideCovers(tx, ty) ? SWIM : EMPTY
     // donan su: buzken buz, erimişken derin su (donduğu an oyuncunun içindeki karo çıkana dek su kalır)
     if (t === FROST) return this.frozen && !this.frostHold.has(ty * this.cols + tx) ? ICE : SWIM
+    // yangın merdiveni: inik karosu halat gibi tutunulur, toplanık karosu boşluk
+    if (t === LADDER) return this.ladderOut(tx, ty) ? ROPE : EMPTY
     // yükselen hava fizikte boşluktur (itişi updatePlayer verir)
     if (t === LIFT) return EMPTY
     // şelale de fizikte boşluktur (aşağı itişi updatePlayer verir)
@@ -1635,6 +1730,7 @@ export class World {
     if (this.hasTide) this.tideCue(clock0)
     if (this.hasDraw) this.updateDraw(clock0)
     if (this.hasGear || this.hasWaltz) this.clockCues(clock0)
+    if (this.hasLadder) this.updateLadders(dt)
     this.updateCrumbles(dt)
     this.updateRhythm()
     if (this.hasFrost) this.updateFrost()
@@ -1803,6 +1899,8 @@ export class World {
         while (x1 + 1 < this.cols && this.waltz.has(ty * this.cols + x1 + 1)) x1++
         pad(tx * T, ty * T, x1 * T + T, ty * T + T, 3 * T, 4 * T, T)
       }
+    // yangın merdiveni: köpek merdivenin dibinde, oyuncu inmesini bekleyip tırmanırken oturur
+    for (const l of this.ladders) pad(l.tx * T, l.top * T, l.tx * T + T, (l.bottom + 3) * T, 3 * T, 3 * T, 3 * T)
   }
 
   /** köpeği yeniden doğuş yerine (ya da verilen ayak noktasına) koyar: iz silinir, bekler */
@@ -3422,6 +3520,8 @@ export class World {
         pl.under = 0
       }
     for (const c of this.crates) Object.assign(c, { x: c.rx, y: c.ry, vy: 0, sunk: 0 })
+    // yangın merdivenleri toplanır (yanına gelen yeniden indirir)
+    for (const l of this.ladders) Object.assign(l, { ext: Math.min(FIRE_ESCAPE.fold, l.bottom - l.top + 1) * T, idle: 0, shake: 0 })
     this.projectiles = []
     this.crumbles.clear()
     for (const t of this.turrets) t.timer = 0.9 + ((t.tx * 7 + t.ty * 3) % 10) / 10
@@ -3465,6 +3565,8 @@ export interface Snapshot {
   platforms: Array<Pick<Platform, 'x' | 'y' | 'dir' | 'dx' | 'dy' | 'under' | 'vs' | 'vt' | 'vl'>>
   /** açılır köprülerin kalkık olup olmadığı (drawSpans sırasıyla) */
   draws: boolean[]
+  /** yangın merdivenleri (ladders sırasıyla): inik uzunluk, boş kalma süresi, tıngırdama */
+  ladders: Array<[number, number, number]>
   crumbles: Array<[number, CrumbleState]>
   time: number
   complete: boolean
@@ -3500,6 +3602,7 @@ export function snapshot(w: World): Snapshot {
     player: { ...rest, dashDir: [...rest.dashDir] as [number, number], onPlatform: onPlatform ? w.platforms.indexOf(onPlatform) : -1 },
     platforms: w.platforms.map((p) => ({ x: p.x, y: p.y, dir: p.dir, dx: p.dx, dy: p.dy, under: p.under, vs: p.vs, vt: p.vt, vl: p.vl })),
     draws: w.drawSpans.map((s) => s.up),
+    ladders: w.ladders.map((l) => [l.ext, l.idle, l.shake]),
     crumbles: [...w.crumbles].map(([k, v]) => [k, { ...v }]),
     time: w.time,
     complete: w.complete,
@@ -3535,6 +3638,7 @@ export function restore(w: World, s: Snapshot) {
   Object.assign(w.player, rest, { dashDir: [...rest.dashDir], onPlatform: onPlatform >= 0 ? w.platforms[onPlatform] : null })
   s.platforms.forEach((p, i) => Object.assign(w.platforms[i], p))
   s.draws.forEach((up, i) => (w.drawSpans[i].up = up))
+  s.ladders.forEach(([ext, idle, shake], i) => Object.assign(w.ladders[i], { ext, idle, shake }))
   w.crumbles.clear()
   for (const [k, v] of s.crumbles) w.crumbles.set(k, { ...v })
   w.time = s.time

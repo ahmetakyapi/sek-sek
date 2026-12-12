@@ -1,6 +1,6 @@
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco'
 
 export interface Fact {
   title: string
@@ -161,6 +161,10 @@ export type GameEvent =
   | { type: 'gearTick' }
   /** vals pisti ölçü sonunda yön değiştirecek (yakındaysa): üçüncü vuruşta iki yumuşak çan */
   | { type: 'waltzTurn' }
+  /** yangın merdiveni inmek ya da toplanmak üzere: demirin kısa tıngırtısı (uyarı) */
+  | { type: 'ladderRattle' }
+  /** yangın merdiveni iniyor: kayan demirin yumuşak, kademeli çınlaması */
+  | { type: 'ladderDrop' }
   | { type: 'freeze' }
   | { type: 'thaw' }
   | { type: 'shriek'; x: number; y: number }

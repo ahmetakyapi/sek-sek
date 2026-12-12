@@ -14,7 +14,12 @@ const args = process.argv.slice(2)
 const ids = args.filter((a) => !a.startsWith('--'))
 const port = (args.find((a) => a.startsWith('--port=')) || '--port=3100').split('=')[1]
 // ayrı defterlerin şehirleri: kapaktan değil, defterin kartından açılır
-const BOOK = new Set(['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste'])
+const BOOKS = {
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco'],
+}
+const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
+const BOOK = new Set(Object.values(BOOKS).flat())
 const save = { character: 'uktun', heroSeen: { lina: true, teo: true }, skippedName: true, seenStory: true, mapVersion: 99, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries([...BOOK].map((id) => [id, { timeMs: 90000, deaths: 0, items: [false, false, false] }])), touch: 'off' }
 
 ;(async () => {
@@ -27,8 +32,8 @@ const save = { character: 'uktun', heroSeen: { lina: true, teo: true }, skippedN
       await pg.goto(`http://localhost:${port}/?debug&zengin&sehir=${id}`)
       await pg.waitForTimeout(2500)
       if (BOOK.has(id)) {
-        // Avrupa Defteri şehri: kapakta kutucuk, defterde şehrin kartı
-        await pg.getByRole('button', { name: /Avrupa Defteri/ }).first().click()
+        // defter şehri: kapakta defterin kutucuğu, defterde şehrin kartı (li[data-city])
+        await pg.getByRole('button', { name: new RegExp(bookOf(id)) }).first().click()
         await pg.waitForTimeout(400)
         await pg.locator(`li[data-city="${id}"] button`).evaluate((el) => el.click()) // dar kadrajda harita kartın üstüne binebilir
       } else await pg.getByRole('button', { name: /Devam|Başla|Yolculu/ }).first().click()

@@ -1049,6 +1049,15 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.fillStyle = '#ffd23a'
       c.fillRect(x + 7 * u, y + 8 * u, 2 * u, 2 * u)
       break
+    case '`':
+      // yangın merdiveni: koyu yeşil demir iki dikme ve basamaklar
+      c.fillStyle = '#3e5a50'
+      c.fillRect(x + 2 * u, y, 2 * u, s)
+      c.fillRect(x + 12 * u, y, 2 * u, s)
+      for (const dy of [3, 7, 11, 15]) c.fillRect(x + 3 * u, y + (dy - 1) * u, 10 * u, u)
+      c.fillStyle = '#7fa292'
+      c.fillRect(x + 2 * u, y, u * 0.6, s)
+      break
     case '+':
       // yüzen ada: su üstünde çimenli turba, üstünde kamış
       c.fillStyle = '#3fa9b8'

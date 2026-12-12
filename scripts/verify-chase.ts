@@ -4,7 +4,7 @@
  * STRICT katıyla) yeniden oynatır: CHASE_NO (lib/extras.ts) dışındaki her şehir ısırılmadan çıkışa varmalı.
  * Kullanım: npx tsx scripts/verify-chase.ts [şehir ...] [--hepsi]   (açık şehirlerden biri FAIL ise çıkış kodu 1)
  */
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS } from '../game/levels'
 import { CHASE, World, restore, snapshot } from '../game/sim'
 import { chaseFits } from '../lib/extras'
 import { holdPlates, runMacro, solve } from './solver'
@@ -15,7 +15,7 @@ const rest = process.argv.slice(2)
 const all = rest.includes('--hepsi')
 const want = rest.filter((a) => !a.startsWith('--'))
 let failed = false
-for (const level of LEVELS.filter((l) => (all || want.length ? true : chaseFits(l.id)) && (!want.length || want.includes(l.id)))) {
+for (const level of ALL_LEVELS.filter((l) => (all || want.length ? true : chaseFits(l.id)) && (!want.length || want.includes(l.id)))) {
   const r = solve(level, { exitOnly: true, trace: true, budget: Number(process.env.BUDGET ?? 60000) })
   if (!r.won) {
     // bölümün kendisi bitmiyorsa onu verify-levels söyler; burada yalnız köpek sınanır

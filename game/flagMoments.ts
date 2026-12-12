@@ -563,4 +563,40 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Kaplıcanın sıcak havuzundan soğuk havaya buhar yükseldi.', 'Steam rose from the hot pool of the baths into the cold air.'],
     ['Zincirli Köprü’nün fenerleri Tuna’nın üstünde birer birer yandı.', 'The lamps of the Chain Bridge lit up one by one over the Danube.'],
   ],
+  newyork: [
+    ['Bir yangın merdiveninin sahanlığında biri saksısını suluyor.', 'Someone is watering a flowerpot on a fire escape landing.'],
+    ['Sokağın ızgarasından metronun gürültüsü yükseldi.', 'The rumble of the subway rose from a street grate.'],
+    ['Sarı bir taksi kornasını kısaca çaldı.', 'A yellow taxi gave a short honk.'],
+    ['Köşedeki tezgâhtan taze bagel kokusu geliyor.', 'The smell of fresh bagels drifts from the corner stall.'],
+  ],
+  meksiko: [
+    ['Meydanın köşesinde bir mariachi takımı çalmaya başladı.', 'On the corner of the square a mariachi band started to play.'],
+    ['Bir trajineradan kanala kadife çiçeği yaprakları döküldü.', 'Marigold petals spilled from a trajinera into the canal.'],
+    ['Bir sokak satıcısı ‘¡Elotes!’ diye seslendi.', 'A street vendor called out ‘¡Elotes!’.'],
+    ['Uzakta volkanın doruğundan ince bir duman yükseldi.', 'In the distance a thin plume of smoke rose from the volcano’s peak.'],
+  ],
+  havana: [
+    ['Malecón’da bir dalga duvarın üstünden yola sıçradı.', 'On the Malecón a wave splashed over the wall onto the road.'],
+    ['Pembe bir eski araba kornasını iki kez çaldı.', 'A pink old car honked twice.'],
+    ['Bir avludan salsa sesi ve kahkahalar geliyor.', 'Salsa music and laughter drift out of a courtyard.'],
+    ['El Morro’nun feneri limanın ağzında yanıp söndü.', 'The lighthouse of El Morro blinked at the mouth of the harbour.'],
+  ],
+  rio: [
+    ['Lapa’nın kemerlerinin altında biri cavaquinho çalmaya başladı.', 'Under the arches of Lapa someone started playing a cavaquinho.'],
+    ['Sarı bondinho çanını çalarak tepeye tırmandı.', 'The yellow bondinho rang its bell as it climbed the hill.'],
+    ['Corcovado’nun tepesinde bulutlar heykelin kollarından çekildi.', 'On top of Corcovado the clouds drifted away from the statue’s arms.'],
+    ['Kumsalda bir satıcı ‘Mate! Biscoito Globo!’ diye seslendi.', 'On the beach a vendor called out ‘Mate! Biscoito Globo!’.'],
+  ],
+  buenosaires: [
+    ['Caminito’da bir çift kaldırımın ortasında tango yapıyor.', 'In Caminito a couple is dancing tango in the middle of the pavement.'],
+    ['Bir bandoneon derin bir nefes aldı, ağır bir tango başladı.', 'A bandoneon took a deep breath and a slow tango began.'],
+    ['Bir köpek gezdirici on köpekle birden karşıdan karşıya geçti.', 'A dog walker crossed the street with ten dogs at once.'],
+    ['Puente de la Mujer’in beyaz direği akşam güneşinde parladı.', 'The white mast of the Puente de la Mujer gleamed in the evening sun.'],
+  ],
+  cusco: [
+    ['Pazarda bir teyze ‘¡Jugo, jugo!’ diye seslendi; taze meyve suyu sıkılıyor.', 'At the market an auntie called out ‘¡Jugo, jugo!’; fresh fruit juice is being pressed.'],
+    ['Katedralin büyük çanı derinden çaldı.', 'The cathedral’s great bell rang deep and slow.'],
+    ['Rengârenk püsküllü bir lama sürüsü önünden geçti.', 'A herd of llamas with bright tassels walked past.'],
+    ['Uzakta bir quena flütü And ezgisi çalıyor.', 'Far off a quena flute plays an Andean tune.'],
+  ],
 }
