@@ -1,0 +1,71 @@
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^(Başla|Start)$/ })
+    - locator resolved to <button class="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[360px]">…</button>
+  - attempting tap action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="m-auto flex w-full justify-center">…</div> intercepts pointer events
+    - retrying tap action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="m-auto flex w-full justify-center">…</div> intercepts pointer events
+    - retrying tap action
+      - waiting 100ms
+    44 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="m-auto flex w-full justify-center">…</div> intercepts pointer events
+     - retrying tap action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+
+    at tap (/home/runner/work/sek-sek/sek-sek/scripts/preview.cjs:57:40)
+    at /home/runner/work/sek-sek/sek-sek/scripts/preview.cjs:66:9 {
+  log: [
+    "  - waiting for getByRole('button', { name: /^(Başla|Start)$/ })",
+    '    - locator resolved to <button class="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[360px]">…</button>',
+    '  - attempting tap action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div class="m-auto flex w-full justify-center">…</div> intercepts pointer events',
+    '    - retrying tap action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div class="m-auto flex w-full justify-center">…</div> intercepts pointer events',
+    '    - retrying tap action',
+    '      - waiting 100ms',
+    '    44 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div class="m-auto flex w-full justify-center">…</div> intercepts pointer events',
+    '     - retrying tap action',
+    '       - waiting 500ms',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
