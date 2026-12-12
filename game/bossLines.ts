@@ -164,5 +164,5 @@ export const BOSS_LINES: Record<CityKey, { wake: [string, string]; tired: [strin
   seul: { wake: ['TASLAK: Seul uyanış', 'TASLAK: Seul wake'], tired: ['TASLAK: Seul yorgun', 'TASLAK: Seul tired'], ouch: ['TASLAK: Seul ah', 'TASLAK: Seul ouch'] },
   pekin: { wake: ['TASLAK: Pekin uyanış', 'TASLAK: Pekin wake'], tired: ['TASLAK: Pekin yorgun', 'TASLAK: Pekin tired'], ouch: ['TASLAK: Pekin ah', 'TASLAK: Pekin ouch'] },
   bangkok: { wake: ['TASLAK: Bangkok uyanış', 'TASLAK: Bangkok wake'], tired: ['TASLAK: Bangkok yorgun', 'TASLAK: Bangkok tired'], ouch: ['TASLAK: Bangkok ah', 'TASLAK: Bangkok ouch'] },
-  semerkant: { wake: ['TASLAK: Semerkant uyanış', 'TASLAK: Semerkant wake'], tired: ['TASLAK: Semerkant yorgun', 'TASLAK: Semerkant tired'], ouch: ['TASLAK: Semerkant ah', 'TASLAK: Semerkant ouch'] },
+  semerkant: { wake: ['Sırtımdaki güneş doğdu; ceylan kaçar, sen kaçamazsın!', 'The sun on my back has risen; the deer may run, but you can’t!'], tired: ['Dört yüz yıldır bu kapıda koşuyorum, biraz soluklanayım…', 'I’ve been running on this portal for four hundred years, let me catch my breath…'], ouch: ['Çinilerim çatladı! Ustayı çağırın!', 'My tiles are cracked! Call the tile master!'] },
 }

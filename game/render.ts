@@ -3844,6 +3844,40 @@ export class Renderer {
         rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
+      case 'semerkant': {
+        // Siyob Pazarı'nın nan tezgâhı: önü suzani örtülü masa (krem zemin, kırmızı yuvarlak çiçekler), üstünde damgalı ortası
+        // ve kabarık kenarıyla yığılmış Semerkant nanları; yanda ağzında köz parlayan kil tandır; tepede turkuaz-beyaz tente
+        rect(b, x - 4, bot - 9, 22, 9, '#f2e6cc')
+        for (let i = 0; i < 4; i++) {
+          disc(b, x - 1 + i * 5.5, bot - 5, 1.8, '#c8323a')
+          rect(b, x - 1 + i * 5.5, bot - 5, 1, 1, '#f2c232')
+          rect(b, x + 1.5 + i * 5.5, bot - 2, 2, 1, '#2e8a5a')
+        }
+        rect(b, x - 5, bot - 10, 24, 1, '#7a5434')
+        // nan yığını: kenar koyu altın, orta açık, damga noktası
+        for (const [dx, dy] of [[0, 0], [6, 0], [12, 0], [3, -3], [9, -3], [6, -6]] as const) {
+          rect(b, x + dx - 1, bot - 13 + dy, 7, 3, '#c47a2e')
+          rect(b, x + dx + 1, bot - 13 + dy, 3, 2, '#e8b86a')
+          rect(b, x + dx + 2, bot - 12 + dy, 1, 1, '#8a4e1a')
+          rect(b, x + dx - 1, bot - 13 + dy, 7, 1, '#dca052')
+        }
+        // tandır: kil kubbe, ağızda titreyen köz
+        rect(b, x + 19, bot - 12, 7, 12, '#b0603a')
+        rect(b, x + 20, bot - 14, 5, 2, '#b0603a')
+        rect(b, x + 23, bot - 12, 2, 12, '#d08a5a')
+        rect(b, x + 21, bot - 15, 3, 1, '#6a3a22')
+        const gl = Math.sin(this.t * 7) > 0 ? '#f8a03a' : '#e8642a'
+        rect(b, x + 21, bot - 14, 3, 1, gl)
+        const k = (this.t * 0.5) % 1
+        rect(b, x + 22 + Math.round(Math.sin(k * 6)), bot - 17 - Math.round(k * 7), 1, 2, `rgba(240,232,220,${(0.5 * (1 - k)).toFixed(2)})`)
+        // tente
+        rect(b, x - 6, bot - 31, 1, 21, '#5a3c26')
+        rect(b, x + 17, bot - 31, 1, 21, '#5a3c26')
+        for (let i = 0; i < 6; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4ecd8' : '#1e94a8')
+        for (let i = 0; i < 6; i++) rect(b, x - 6 + i * 4, bot - 29, 2, 1, i % 2 ? '#f4ecd8' : '#1e94a8')
+        rect(b, x - 7, bot - 28, 26, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
       case 'meksiko': {
         // alebrije tezgâhı: boyalı ahşap masa, üstünde nokta nokta boyalı kanatlı jaguar, boynuzlu balık ve kedi; tepede papel
         // picado (renkli delikli kâğıt bayraklar) sallanır
@@ -5989,6 +6023,44 @@ export class Renderer {
         rect(b, x + 24, bot - 9, 1, 4, '#3e7a3a')
         disc(b, x + 22, bot - 9, 1.4, '#e8323a')
         disc(b, x + 24.5, bot - 10, 1.4, '#e8323a')
+        break
+      }
+      case 'semerkant': {
+        // Şah-ı Zinde'den bir türbe kapısı: kobalt ve turkuaz çinili taç kapı, sivri kemerli oyukta oymalı ceviz kapı, tepede
+        // küçük turkuaz kubbe; ayakta sırlı bir su testisi
+        rect(b, x, bot - 26, 20, 26, '#d8b47c')
+        rect(b, x + 14, bot - 26, 6, 26, '#f0d4a0')
+        rect(b, x + 2, bot - 26, 16, 26, '#24509a')
+        rect(b, x + 13, bot - 26, 5, 26, '#2e62b0')
+        rect(b, x + 2, bot - 26, 2, 26, '#2ab0bc')
+        rect(b, x + 16, bot - 26, 2, 26, '#2ab0bc')
+        for (let i = 0; i < 8; i++) {
+          rect(b, x + 2.5, bot - 25 + i * 3, 1, 1, '#f4ecd8')
+          rect(b, x + 16.5, bot - 25 + i * 3, 1, 1, '#f4ecd8')
+        }
+        rect(b, x + 2, bot - 26, 16, 2, '#2ab0bc')
+        for (let i = 0; i < 5; i++) rect(b, x + 3 + i * 3, bot - 25.5, 1.5, 1, '#f4ecd8')
+        // sivri kemerli oyuk
+        for (const [dy, hw] of [[-21, 0.5], [-20, 1.5], [-19, 2.5], [-18, 3.5], [-17, 4], [-16, 4.5]] as const) rect(b, x + 10 - hw, bot + dy, hw * 2, 1, '#1e3458')
+        rect(b, x + 5.5, bot - 15, 9, 15, '#1e3458')
+        for (let i = 0; i < 3; i++) rect(b, x + 7 + i * 2.5, bot - 18 + (i === 1 ? -1 : 0), 1, 1, '#7ee0e0')
+        // oymalı kapı
+        rect(b, x + 7, bot - 12, 6, 12, '#6a4428')
+        rect(b, x + 7, bot - 12, 6, 1, '#8a5e38')
+        rect(b, x + 9.8, bot - 12, 0.6, 12, '#3a2414')
+        for (let i = 0; i < 3; i++) {
+          rect(b, x + 8, bot - 10 + i * 3.5, 1, 1, '#c8a060')
+          rect(b, x + 11, bot - 10 + i * 3.5, 1, 1, '#c8a060')
+        }
+        // kubbe
+        disc(b, x + 10, bot - 27, 5, '#2ab0bc', true)
+        rect(b, x + 11, bot - 31, 2, 3, '#7ee0e0')
+        rect(b, x + 9.5, bot - 35, 1, 4, '#e8c860')
+        // su testisi
+        rect(b, x + 21, bot - 7, 5, 7, '#1e94a8')
+        rect(b, x + 22, bot - 9, 3, 2, '#1e94a8')
+        rect(b, x + 21, bot - 7, 1, 7, '#5ac4d0')
+        rect(b, x + 21, bot - 4, 5, 1, '#f2c232')
         break
       }
       case 'meksiko': {

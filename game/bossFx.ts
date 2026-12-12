@@ -84,6 +84,8 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   cusco: ['#8a8478', '#d8d0c0'],
   // Urca Saguisi muz kabuğu fırlatır (muz sarısı, kabuk ucunun kahvesi)
   rio: ['#f2d43a', '#8a6a1a'],
+  // Şirdar Kaplanı cepheden turkuaz çini yağdırır, sırtındaki güneşten altın kıvılcım savurur (çini turkuazı, sır kreması)
+  semerkant: ['#2ab0bc', '#f4ecd8'],
 }
 
 /** '#rrggbb' + saydamlık */
