@@ -76,7 +76,7 @@ export const SOLVER_TIME: Record<string, number> = {
   seul: 104.3,
   pekin: 118.9,
   bangkok: 104.5,
-  semerkant: 98.6,
+  semerkant: 98.0,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */

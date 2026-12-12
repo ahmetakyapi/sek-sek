@@ -173,8 +173,8 @@ export default function Shop({
   const mineCount = closet.filter(isMine).length
   const lookCount = LOOK_AXES.reduce((a, ax) => a + optionsFor(hero, ax.id).filter((o) => lookMine(ax.id, o)).length, 0)
   const lookTotal = LOOK_AXES.reduce((a, ax) => a + optionsFor(hero, ax.id).length, 0)
-  // kopyanın gideceği yolcu: Uktun ile Memo, Lina ile Teo birbirine
-  const other: Hero = ({ uktun: 'memo', memo: 'uktun', lina: 'teo', teo: 'lina' } as const)[hero]
+  // kopyanın gideceği yolcu: Uktun ile Memo, Lina ile Teo, Defne ile Ayaz birbirine; Lale'den Uktun'a
+  const other: Hero = ({ uktun: 'memo', memo: 'uktun', lina: 'teo', teo: 'lina', defne: 'ayaz', ayaz: 'defne', lale: 'uktun' } as const)[hero]
   // öbür yolcuya kopya: yalnız onun dolabında olan ve ona uyan parçalar geçer; görünüm (saç, ten…) kopyalanmaz: herkes kendi yüzüyle
   const copyOver = () => {
     const mineFor = (a: Accessory) => hasAccessory(owned, other, a.id) || (a.seals !== undefined && seals >= a.seals)
@@ -653,7 +653,7 @@ export default function Shop({
                 </div>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-2 sm:mt-3 sm:flex-none short:!mt-0 short:!flex-1">
-                <HeroPicker size="sm" best={best} className="max-sm:!grid-cols-2 max-sm:!gap-1 short:!grid-cols-2 short:!gap-1" label={t('Karakter')} value={hero} onChange={(id) => (setNote(''), onHero(id))} scarfOf={scarfFor} kitOf={(id) => drafts[id]} />
+                <HeroPicker size="sm" best={best} className="max-sm:!grid-cols-3 max-sm:!gap-1 short:!grid-cols-3 short:!gap-1" label={t('Karakter')} value={hero} onChange={(id) => (setNote(''), onHero(id))} scarfOf={scarfFor} kitOf={(id) => drafts[id]} />
                 <ul className="grid gap-0.5 text-[13px] max-sm:hidden short:hidden [@media(max-height:800px)]:hidden">
                   {SLOTS.map((s) => {
                     const a = ACCESSORIES.find((x) => x.id === draft[s.id])

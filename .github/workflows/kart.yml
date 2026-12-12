@@ -8,33 +8,37 @@ jobs:
   kart:
     if: "!contains(github.event.head_commit.message, 'ekran görüntüleri')"
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm i --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: pip install pillow
+      - name: portreler ve föy
+        run: |
+          mkdir -p shots
+          node scripts/art/portraits.cjs --yalniz=defne,ayaz,lale > shots/portre.log 2>&1 || true
+          node scripts/art/portraits.cjs --buyuk shots/portre-buyuk.png >> shots/portre.log 2>&1 || true
+          node scripts/art/sheet.cjs shots/foy.png > shots/foy.log 2>&1 || true
       - name: dev sunucusu
         run: |
           nohup npx next dev -p 3100 > dev.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 2; done
           sleep 30
-      - name: kartlar ve önizlemeler
+      - name: ekranlar
         run: |
-          mkdir -p shots
-          (node scripts/art/banners.cjs $(cat .kart-sehirler) > shots/banners.log 2>&1; echo EXIT $? >> shots/banners.log) || true
+          node .kart-yolcu.cjs > shots/yolcu.log 2>&1 || true
           while read -r c w o rest; do node scripts/preview.cjs $c $w shots/$o $rest > shots/$o.log 2>&1 || true; done < .kart-onizleme
-          node .kart-defter.cjs > shots/defter.log 2>&1 || true
           tail -50 dev.log > shots/dev.log || true
       - name: görselleri dala yaz
         run: |
           git config user.name "kart-gorselleri"
           git config user.email "kart-gorselleri@users.noreply.github.com"
-          git add -f shots public/sehirler assets/cities
+          git add -f shots public/portreler
           git commit -m "geçici: ekran görüntüleri"
           git push origin HEAD:claude/kart-gorselleri

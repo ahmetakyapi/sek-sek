@@ -38,10 +38,10 @@ interface Particle {
  * Hepsi renderer saatine bağlıdır (`at` + `life`): her tazeleme hızında aynı sürer, kare başına rastgelelik yok.
  * puff: sert inişte yana açılan toz bulutu · ring: bayrak göndere çekilince ılık ışık halkası · ripple: su yüzünde
  * halka dalga · print: karda ayak izi · glint: bulunan şeyden HUD'a uçan pırıltı (x, y başlangıç dünya pikseli;
- * tx, ty hedef tuval pikseli)
+ * tx, ty hedef tuval pikseli) · splat: Lale'nin dash'inin bıraktığı boya lekesi (dir: dönüş)
  */
 interface Fx {
-  kind: 'puff' | 'ring' | 'ripple' | 'print' | 'glint' | 'streak'
+  kind: 'puff' | 'ring' | 'ripple' | 'print' | 'glint' | 'streak' | 'splat'
   x: number
   y: number
   at: number
@@ -53,6 +53,9 @@ interface Fx {
   tx: number
   ty: number
 }
+/** misafir yolcuların izlerinin renkleri: Defne'nin baharatı (pul biber, fıstık, safran), Lale'nin boyaları */
+const SPICE = ['#d8432c', '#8ab84a', '#f2b43a', '#b8321e']
+const PAINTS = ['224,64,90', '242,193,78', '47,179,192', '240,138,160', '79,154,74']
 /** aynı anda en çok efekt (eskisi düşer): çizim yükü sınırlı kalır */
 const FX_MAX = 48
 /** karda ayak izleri arası dünya pikseli (mesafeye göre bırakılır) ve izin ömrü (sn) */
@@ -446,6 +449,9 @@ export class Renderer {
           const back = Math.abs(p.vx) > 40 ? -Math.sign(p.vx) : 0
           for (const d of back ? [back] : [-1, 1]) this.addFx({ kind: 'puff', x: p.x + p.w / 2 + d * 2, y: p.y + p.h, life: 0.34, dir: d, size: back ? 2.6 : 2, color: this.dustTone() })
         }
+        // Ayaz: yükselirken altında kemençe yayı gibi iki ince çizgi kalır (reçine kremi ve atkı rengi)
+        if (!this.still && this.trail() === 'bow')
+          for (let i = 0; i < 2; i++) this.addFx({ kind: 'streak', x: p.x + p.w / 2 + (i ? 3 : -3), y: p.y + p.h * 0.45, life: 0.3, dir: i ? 0.8 : 1.1, size: 15 - i * 3, color: i ? rgbOf(this.scarf?.color ?? LOOKS.ayaz.scarf) : '250,240,214', tx: 0, ty: -1 }, i * 0.04)
         break
       case 'walljump': {
         // duvardan itiş: tabanın duvara değdiği yerde küçük toz ve yumuşak bir halka (duvar, gidişin tersinde)
@@ -471,6 +477,7 @@ export class Renderer {
             this.addFx({ kind: 'puff', x: p.x + p.w / 2 + d * 3, y: p.y + p.h, life: 0.36 + 0.32 * f, dir: d, size: (1.8 + 4 * f) * k, color: this.dustTone() })
           }
         }
+        if (!this.still && this.airVy > 160 && !p.swim) this.trailLand(p)
         this.airVy = 0
         this.stompChain = 0
         this.wallChain = 0
@@ -497,6 +504,21 @@ export class Renderer {
         this.addFx({ kind: 'ring', x: cx - dx * 3, y: cy - dy * 3, life: 0.26, dir: 0, size: 7, color: rgbOf(tint) }, 0.04)
         // yerdeyse dash yönünün tersine savrulan toz bulutu
         if (p.grounded) this.addFx({ kind: 'puff', x: cx - dx * 5, y: p.y + p.h, life: 0.42, dir: dx < 0 ? 1 : -1, size: 3.2, color: this.dustTone() })
+        const trail = this.still ? undefined : this.trail()
+        if (trail === 'paint') {
+          // Lale: dash'in gerisinde sırayla açılan renk renk boya lekeleri
+          for (let i = 0; i < 5; i++) {
+            const side = (i % 2 ? 1 : -1) * (2 + (i % 3))
+            this.addFx({ kind: 'splat', x: cx - dx * (3 + i * 7) - dy * side, y: cy - dy * (3 + i * 7) + dx * side, life: 0.9, dir: i * 1.3, size: 2.2 + (i % 3) * 0.7, color: PAINTS[i % PAINTS.length] }, i * 0.035)
+          }
+        } else if (trail === 'spice') {
+          // Defne: geriye pul biber, fıstık ve safran taneleri saçılır
+          for (let i = 0; i < 9; i++) {
+            const a = Math.atan2(-dy, -dx) + (i / 8 - 0.5) * 1.6
+            const v = 50 + (i % 3) * 30
+            this.particles.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: 0.5, max: 0.5, color: SPICE[i % SPICE.length], size: i % 3 === 0 ? 2 : 1, grav: 160 })
+          }
+        }
         this.streakAt = null
         break
       }
@@ -775,6 +797,27 @@ export class Renderer {
     }
   }
 
+  /** oyuncunun yolcusunun izi (heroMoves.ts `trail`) */
+  private trail() {
+    return moveStyle(this.character.id).trail
+  }
+
+  /** yolcuya özgü iniş: Defne'nin tavasından buhar, Ayaz'ın horon basışı, Lale'nin boya damlaları */
+  private trailLand(p: Player) {
+    const trail = this.trail()
+    const x = p.x + p.w / 2
+    const y = p.y + p.h
+    if (trail === 'spice') this.addFx({ kind: 'puff', x: x - p.facing * 5, y: y - 8, life: 0.6, dir: -p.facing, size: 2.2, color: '255,252,246' })
+    else if (trail === 'bow') {
+      this.addFx({ kind: 'ring', x, y: y - 1, life: 0.26, dir: 0, size: 9, color: rgbOf(this.scarf?.color ?? LOOKS.ayaz.scarf) })
+      this.addFx({ kind: 'ring', x, y: y - 1, life: 0.2, dir: 0, size: 5, color: '250,240,214' }, 0.08)
+    } else if (trail === 'paint')
+      for (let i = 0; i < 6; i++) {
+        const d = i % 2 ? 1 : -1
+        this.particles.push({ x: x + d * 2, y: y - 2, vx: d * (24 + i * 9), vy: -50 - (i % 3) * 22, life: 0.55, max: 0.55, color: `rgb(${PAINTS[i % PAINTS.length]})`, size: i % 3 === 0 ? 2 : 1, grav: 260 })
+      }
+  }
+
   /* ── Kısa ömürlü boyalı efektler (Fx) ─────────────────────── */
   private addFx(o: Omit<Fx, 'at' | 'tx' | 'ty'> & { tx?: number; ty?: number }, delay = 0) {
     this.fx.push({ ...o, at: this.t + delay, tx: o.tx ?? 0, ty: o.ty ?? 0 })
@@ -918,6 +961,24 @@ export class Renderer {
         c.moveTo(hx, hy)
         c.lineTo(hx + (ex - hx) * 0.55, hy + (ey - hy) * 0.55)
         c.stroke()
+      } else if (q.kind === 'splat') {
+        // boya lekesi: bir anda açılır, yanında iki küçük sıçrama damlası; sol üstünde ıslak parıltı, yavaşça solar
+        const a = 0.82 * Math.pow(1 - k, 1.5)
+        const r = q.size * (k < 0.1 ? 0.45 + 5.5 * k : 1)
+        const cs = Math.cos(q.dir)
+        const sn = Math.sin(q.dir)
+        c.fillStyle = `rgba(${q.color},${a.toFixed(3)})`
+        c.beginPath()
+        c.ellipse(X(q.x), Y(q.y), r * sc, r * 0.74 * sc, q.dir, 0, Math.PI * 2)
+        c.moveTo(X(q.x + cs * r * 1.6), Y(q.y + sn * r * 1.6))
+        c.arc(X(q.x + cs * r * 1.6), Y(q.y + sn * r * 1.6), r * 0.3 * sc, 0, Math.PI * 2)
+        c.moveTo(X(q.x - sn * r * 1.3), Y(q.y + cs * r * 1.3))
+        c.arc(X(q.x - sn * r * 1.3), Y(q.y + cs * r * 1.3), r * 0.2 * sc, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = `rgba(255,255,255,${(a * 0.55).toFixed(3)})`
+        c.beginPath()
+        c.ellipse(X(q.x - r * 0.35), Y(q.y - r * 0.3), r * 0.32 * sc, r * 0.18 * sc, -0.5, 0, Math.PI * 2)
+        c.fill()
       } else {
         // su halkası: yüzeyde yassı elips, genişleyip solar
         const rx = 2 + q.size * ease

@@ -30,8 +30,12 @@ yükler, hata + Tekrar Dene, boş durum "İlk Rekoru Sen Koy". Bayrak başına s
 **Dört yolcu (11 Aralık 2026, kullanıcı: Avrupa için iki yeni karakter).** Lina (Viyanalı kemancı) ve Teo (Lizbonlu kurye-fotoğrafçı) Avrupa Defteri'nin
 yolcularıdır; adları geçicidir ve yalnız `game/characters.ts` `CHARACTERS[id].name/short`tan değişir. Açılma `unlock` alanında (`heroOpen`, koşul metni
 `unlockNeed`): Lina Atina bitince, Teo Avrupa'da üç şehir bitince. Kilitli kart silüet + "🔒 Atina’yı Bitir"; ilk açılışta bir kez `NewHero` kutlaması.
-HeroPicker dört kart (yığında 2×2), kartta canlı küçük figür (`HeroMini`), rol kartta yazmaz (etikette). İmza bekleme hareketi `stance.ts`
+HeroPicker dörtlü sıralar (yedi kart 4+3; `stack` üçlü, `row` alçak ekran çubuğunda tek sıra), kartta canlı küçük figür (`HeroMini`,
+yolcu başına kayık saat `OFFSET`), rol kartta yazmaz (etikette), 1-7 tuşları seçer. İmza bekleme hareketi `stance.ts`
 (Lina vals çalar, Teo fotoğraf çeker). Dolap havuzu `CHARACTERS[id].pool` (`poolOf`): Lina Uktun'un, Teo Memo'nun parçalarını görür.
+**Misafir yolcular (12 Aralık 2026, kullanıcı: yol haritasındaki her şey).** Defne (Antakya, Amerika'da 3 şehir), Ayaz (Trabzon, Asya'da
+3 şehir), Lale (Balat, Türkiye'de 15 şehir): `unlock: { region, n }`, kart metni `REGION_NEED`. İmzalar `kunefe`, `horon`, `resim`.
+Defne ve Lale Uktun'un, Ayaz Memo'nun havuzunu görür.
 
 **Vakit (11 Aralık 2026, kullanıcı: "şehir başına gün/gece teması").** Şehir kartının durum şeridinin sonunda üç simgeli küçük seçici
 (`components/VakitPicker.tsx`: Gündüz, Gün Batımı, Gece); seçim şehir başına `save.vakit[id]`. Yalnız görünüş: `renderer.vakit` →

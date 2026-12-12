@@ -21,7 +21,7 @@ const BOOKS = {
 }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
 const BOOK = new Set(Object.values(BOOKS).flat())
-const save = { character: 'uktun', heroSeen: { lina: true, teo: true }, skippedName: true, seenStory: true, mapVersion: 99, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries([...BOOK].map((id) => [id, { timeMs: 90000, deaths: 0, items: [false, false, false] }])), touch: 'off' }
+const save = { character: 'uktun', heroSeen: { lina: true, teo: true, defne: true, ayaz: true, lale: true }, skippedName: true, seenStory: true, mapVersion: 99, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries([...BOOK].map((id) => [id, { timeMs: 90000, deaths: 0, items: [false, false, false] }])), touch: 'off' }
 
 ;(async () => {
   const all = ids.length ? ids : fs.readdirSync(path.join(root, 'game', 'finales')).map((f) => f.replace('.ts', '')).filter((f) => f !== 'index' && f !== 'types')

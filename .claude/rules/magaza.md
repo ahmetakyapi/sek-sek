@@ -90,5 +90,7 @@ Sekmeler iki sıra: Dolabım · Setler · Vitrin · Baş · Yüz · Sırt / Atk�
 
 Lina ve Teo (Avrupa Defteri yolcuları; `game/characters.ts`) Mağaza'nın tam yolcusudur. Dolap havuzu `CHARACTERS[id].pool` + `poolOf`
 (`accessories.ts`): Lina Uktun'un, Teo Memo'nun yolcuya özgü parça, görünüm ve setlerini görür; sahiplik ve cüzdan yine yolcu başına
-(`lina:fiyonk`). Kendi setleri: `opera` (Opera Gecesi, Lina), `tramvay` (Tramvay 28, Teo). İlk açılış kutlaması `components/NewHero.tsx`,
+(`lina:fiyonk`). Kendi setleri: `opera` (Opera Gecesi, Lina), `tramvay` (Tramvay 28, Teo). Misafir yolcular (12 Aralık 2026): Defne
+ve Lale Uktun'un, Ayaz Memo'nun havuzunu görür; setleri `uzuncarsi` (Defne), `yayla` (Ayaz), `atolye` (Lale), sırt yuvası boş kalır
+ki kendi eşyaları (tava, kemençe, boya çantası) görünsün. İlk açılış kutlaması `components/NewHero.tsx`,
 görüldü bilgisi `save.heroSeen` (buluta gider, birleşir). Yeni yolcu eklerken `tests/heroes.test.ts`'e bak.

@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { HEROES, closetPrice, forHero, kitFor, ownedKey, walletOf } from '../game/accessories'
 import { CHARACTERS, CHARACTER_IDS, europeDone, heroOpen, isCharacterId, playableHero, unlockNeed } from '../game/characters'
 import { CHARACTERS_EN } from '../game/content.en'
-import { LOOKS, newPose } from '../game/heroDraw'
-import { EUROPE } from '../game/levels'
+import { LOOKS, PLATE, brushAt, forkAt, newPose, withOwnHead } from '../game/heroDraw'
+import { AMERICA, ASIA, EUROPE, LEVELS } from '../game/levels'
 import { OWN_HAIR, optionsFor } from '../game/looks'
 import { OUTFIT_SETS, setsFor } from '../game/sets'
-import { idlePose, signatureOf } from '../game/stance'
+import { SIG_DUR, idlePose, signatureOf } from '../game/stance'
 import { fill } from '../game/stories/types'
 import { cleanIncoming, cloudPart, defaultSave, kitOf, mergeSaves, normalizeSave, type Save } from '../lib/storage'
 
@@ -14,8 +14,8 @@ const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 const done = { timeMs: 90000, deaths: 0, items: [false, false, false] as [boolean, boolean, boolean] }
 
 describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
-  it('dört yolcu her kayıtta: ad, rol, biyografi TR + EN, çizim, kendi saçı', () => {
-    expect(CHARACTER_IDS).toEqual(['uktun', 'memo', 'lina', 'teo'])
+  it('yedi yolcu her kayıtta: ad, rol, biyografi TR + EN, çizim, kendi saçı', () => {
+    expect(CHARACTER_IDS).toEqual(['uktun', 'memo', 'lina', 'teo', 'defne', 'ayaz', 'lale'])
     expect(HEROES).toEqual(CHARACTER_IDS)
     for (const id of CHARACTER_IDS) {
       expect(CHARACTERS[id].name.length).toBeGreaterThan(1)
@@ -23,6 +23,7 @@ describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
       expect(CHARACTERS_EN[id].bio.length).toBeGreaterThan(40)
       expect(LOOKS[id]).toBeDefined()
       expect(OWN_HAIR[id]).toBeDefined()
+      expect(CHARACTERS_EN[id].role.length).toBeGreaterThan(3)
     }
   })
 
@@ -90,6 +91,84 @@ describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
     const b = ['{rol} · «U||M»', '{rol} · «U||M»'] as const
     expect(fill(b, 'tr', 'lina')).toBe('Kemancı · U')
     expect(fill(b, 'tr', 'teo')).toBe('Kurye · M')
+  })
+})
+
+describe('misafir yolcular (Defne, Ayaz, Lale)', () => {
+  const all = (list: readonly { id: string }[], n: number) => Object.fromEntries(list.slice(0, n).map((l) => [l.id, done]))
+
+  it('Defne Amerika’da, Ayaz Asya’da üç şehir, Lale Türkiye’de on beş şehir bitince açılır; başka bölge sayılmaz', () => {
+    const eu = all(EUROPE, 8)
+    for (const id of ['defne', 'ayaz', 'lale'] as const) expect(heroOpen(id, eu)).toBe(false)
+    expect(heroOpen('defne', all(AMERICA, 2))).toBe(false)
+    expect(heroOpen('defne', all(AMERICA, 3))).toBe(true)
+    expect(heroOpen('ayaz', all(ASIA, 3))).toBe(true)
+    expect(heroOpen('ayaz', all(AMERICA, 3))).toBe(false)
+    expect(LEVELS.length).toBeGreaterThanOrEqual(15)
+    expect(heroOpen('lale', all(LEVELS, 14))).toBe(false)
+    expect(heroOpen('lale', all(LEVELS, 15))).toBe(true)
+    expect(unlockNeed('defne', all(AMERICA, 1), false)).toEqual({ text: 'Amerika’da 3 Şehir Bitir', progress: '1/3' })
+    expect(unlockNeed('ayaz', {}, true)?.text).toBe('Finish 3 Asian Cities')
+    expect(unlockNeed('lale', all(LEVELS, 4), false)).toEqual({ text: 'Türkiye’de 15 Şehir Bitir', progress: '4/15' })
+    expect(playableHero('ayaz', {})).toBe('uktun')
+  })
+
+  it('dolap havuzu ve kendi setleri: Defne ve Lale Uktun’un, Ayaz Memo’nun parçalarını görür', () => {
+    expect(forHero('defne')).toEqual(forHero('uktun'))
+    expect(forHero('lale')).toEqual(forHero('uktun'))
+    expect(forHero('ayaz')).toEqual(forHero('memo'))
+    for (const id of ['defne', 'ayaz', 'lale'] as const) {
+      const own = OUTFIT_SETS.filter((s) => s.for === id)
+      expect(own.length).toBe(1)
+      // sırt yuvası boş kalır: kendi eşyası (tava, kemençe, boya çantası) görünsün
+      expect(own[0].back).toBeUndefined()
+      expect(setsFor(id).some((s) => s.id === own[0].id)).toBe(true)
+      expect(setsFor('memo').some((s) => s.id === own[0].id)).toBe(false)
+    }
+  })
+
+  it('kendi başlığı: başı boşken Defne bandana, Lale lale tokası takar; takılan başlık öne geçer', () => {
+    const bare = kitFor('defne', {})
+    expect(withOwnHead('defne', bare).head).toBe('bandana')
+    expect(withOwnHead('lale', kitFor('lale', {})).head).toBe('lale')
+    expect(withOwnHead('ayaz', kitFor('ayaz', {})).head).toBe('yok')
+    expect(withOwnHead('defne', kitFor('defne', { head: 'tac' })).head).toBe('tac')
+    // aynı kombin aynı nesne: çizim her karede yeni nesne üretmez
+    expect(withOwnHead('defne', bare)).toBe(withOwnHead('defne', bare))
+  })
+
+  it('imzalar: Defne künefe yer, Ayaz horon oynar, Lale lale çizer; zarf dolar, süre sınırlı', () => {
+    expect(signatureOf('defne')).toBe('kunefe')
+    expect(signatureOf('ayaz')).toBe('horon')
+    expect(signatureOf('lale')).toBe('resim')
+    for (const sig of ['kunefe', 'horon', 'resim'] as const) {
+      expect(SIG_DUR[sig]).toBeGreaterThan(3)
+      expect(SIG_DUR[sig]).toBeLessThan(6)
+      expect(idlePose(newPose(), undefined, 3 + SIG_DUR[sig] / 2, 1, sig).play).toBeGreaterThan(0.9)
+    }
+  })
+
+  it('çatal tabaktan ağza gider gelir, fırça duvarda kalır: anahtar kareler sürekli', () => {
+    const [gx0, gy0] = forkAt(0)
+    expect(Math.hypot(gx0 - PLATE[0], gy0 - PLATE[1])).toBeLessThan(8)
+    expect(forkAt(1.9)[3]).toBeGreaterThan(0.9)
+    expect(forkAt(0.2)[3]).toBe(0)
+    for (const f of [forkAt, brushAt]) {
+      let prev = [...f(0)]
+      for (let t = 0.05; t < 4.8; t += 0.05) {
+        const cur = [...f(t)]
+        // en hızlı savuruş (fırça duvara kalkarken) bile 1/20 saniyede birkaç birim
+        expect(Math.hypot(cur[0] - prev[0], cur[1] - prev[1])).toBeLessThan(7)
+        prev = cur
+      }
+    }
+  })
+
+  it('Hikâye sözü: misafir yolcu havuzundaki kardeşinin sözünü ve kendi rolünü alır', () => {
+    const b = ['{rol} · «U||M»', '{rol} · «U||M»'] as const
+    expect(fill(b, 'tr', 'defne')).toBe('Aşçı Çırağı · U')
+    expect(fill(b, 'tr', 'ayaz')).toBe('Kemençeci · M')
+    expect(fill(b, 'en', 'lale')).toBe('Street Painter · U')
   })
 })
 

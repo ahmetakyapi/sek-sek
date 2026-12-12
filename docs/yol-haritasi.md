@@ -40,16 +40,16 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 5 | Buenos Aires | Zor | La Boca'nın renkli tenekeleri, Subte A vagonu, 9 de Julio ve Obelisk, Puerto Madero'nun açılır köprüsü, Plaza Dorrego'da milonga (vals pisti), Dev Hornero | ✅ 12 Aralık 2026 |
 | 6 | Cusco | Zor | San Pedro pazarı, Hatunrumiyoc'un inka taşları, Sacsayhuamán, Qhapaq Ñan'da rüzgâr ve kondor tüyü, Qorikancha'da gündüz/gece, lama dost, And Kondoru | ✅ 12 Aralık 2026 |
 
-## Asya Defteri (plan hazır, şehir yok)
+## Asya Defteri (6/6 oynanır)
 
-| Sıra | Şehir | Zorluk önerisi | Fikir |
-|---|---|---|---|
-| 1 | Tokyo | Orta | neon sokak, Shinkansen (hızlı yatay platform), Shibuya geçidi, bambu yayı (yeni mekanik adayı) |
-| 2 | Kyoto | Kolay | torii tüneli (Fushimi Inari), Arashiyama bambu ormanı, çay evi |
-| 3 | Seul | Orta | Gyeongbokgung, Namsan kulesi teleferiği, gece pazarı |
-| 4 | Pekin | Zor | Çin Seddi burçları, Yasak Şehir avluları, uçurtma (kanat halkası akrabası) |
-| 5 | Bangkok | Orta | yüzen pazar (yüzen ada akrabası), tuk-tuk, tapınak basamakları |
-| 6 | Semerkant | Zor | Registan'ın mavi çinileri, İpek Yolu kervanı, minare tırmanışı |
+| Sıra | Şehir | Zorluk | Fikir | Durum |
+|---|---|---|---|---|
+| 1 | Tokyo | Orta | Asakusa fenerleri, Meiji ormanında bambu yayı (yeni mekanik `ı` `ğ`), Shibuya geçidi, Shinkansen, Kabukichō neonları, Dev Kızıl Fener | ✅ 12 Aralık 2026 |
+| 2 | Kyoto | Kolay | Fushimi Inari'nin torii tüneli, Arashiyama bambusu, Gion fenerleri, Kamo'nun basamak taşları, Inari Tilkisi | ✅ 12 Aralık 2026 |
+| 3 | Seul | Orta | Gyeongbokgung kiremitleri, Bukchon hanokları, Myeongdong ışıkları, Namsan teleferiği, Taş Haechi | ✅ 12 Aralık 2026 |
+| 4 | Pekin | Zor | kuzeybatı rüzgârı ve uçurtma ipi (yeni mekanik `ü`), Yasak Şehir avluları, Çin Seddi burçları, Ejder Uçurtma | ✅ 12 Aralık 2026 |
+| 5 | Bangkok | Orta | yüzen pazar teknesi, tuk-tuk, Wat Arun basamakları, neon gece pazarı, Yeşil Yakşa | ✅ 12 Aralık 2026 |
+| 6 | Semerkant | Zor | Registan'ın mavi çinileri, İpek Yolu kervanı, minare tırmanışı, Şirdar Kaplanı; defterin son sayfası | ✅ 12 Aralık 2026 |
 
 ## Mekanik adayları (defter başına bir iki)
 
@@ -70,12 +70,15 @@ Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister 
 ## Karakter adayları
 
 Oynanır yolcular: Uktun, Memo ve Avrupa'da açılan Lina (Viyanalı kemancı, Atina bitince) ile Teo (Lizbonlu kurye-fotoğrafçı,
-Avrupa'da 3 şehir bitince). Fizik herkeste aynıdır; fark görünüm, imza bekleme hareketi ve sözdedir. Sonraki adaylar (her
-defter kendi misafir yolcusunu açabilir: Amerika'da biri, Asya'da biri):
+Avrupa'da 3 şehir bitince). Fizik herkeste aynıdır; fark görünüm, imza bekleme hareketi, koşu izi ve sözdedir. Misafir yolcular
+(✅ 12 Aralık 2026, `game/characters.ts` `unlock.region`):
 
-- **Defne** (Antakyalı aşçı çırak): koşarken önlük uçuşur, dash'te tava sallar, beklerken künefe tadar.
-- **Ayaz** (Trabzonlu kemençeci genç): zıplayışta kemençe yayı çizgi bırakır, beklerken horon adımı.
-- **Lale** (İstanbullu sokak ressamı): dash izinde boya lekesi, inişte renkli damla.
+- ✅ **Defne** (Antakyalı aşçı çırağı, Amerika'da 3 şehir bitince): önlüğü koşarken uçuşur, belinde bakır tava, başında bandana;
+  beklerken künefe tadar (iki lokma, peynir uzar), dash ve inişte baharat ve buhar.
+- ✅ **Ayaz** (Trabzonlu kemençeci, Asya'da 3 şehir bitince): sırtında kemençe, gümüş düğmeli yelek; beklerken horon oynar,
+  zıplayışta yay çizgisi, inişte iki halka.
+- ✅ **Lale** (Balatlı sokak ressamı, Türkiye'de 15 şehir bitince): boya lekeli tulum, boya çantası, saçında lale tokası; beklerken
+  duvara lale çizer, dash izinde boya lekesi, inişte renkli damla.
 
 ## Sonraki içerik fikirleri
 

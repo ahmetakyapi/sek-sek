@@ -212,7 +212,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
 
         {tab === 'yolcular' && (
           <section>
-            <Head eyebrow={t('YOLCULAR')} title={t('Dört Yolcu, Tek Defter')} />
+            <Head eyebrow={t('YOLCULAR')} title={t('Yedi Yolcu, Tek Defter')} />
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {CHARACTER_IDS.map((id, k) => {
                 const c = CHARACTERS[id]
@@ -229,7 +229,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
                       <p className="text-[12px] font-bold tracking-[0.14em] text-accent">{(en?.role ?? c.role).toLocaleUpperCase(lang)}</p>
                       <h4 className="font-display text-2xl text-cream">{c.name}</h4>
                       <p className="mt-1 text-[13px] leading-relaxed text-muted">{en?.bio ?? c.bio}</p>
-                      {need && <p className="mt-1 text-[12px] font-semibold text-gold">{t('Avrupa Defteri’nde açılır: {need}', { need: need.text })}</p>}
+                      {need && <p className="mt-1 text-[12px] font-semibold text-gold">{t('Açmak için: {need}', { need: need.text })}</p>}
                     </div>
                   </article>
                 )

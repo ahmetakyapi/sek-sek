@@ -7,7 +7,8 @@
  *
  * yer:  start (varsayılan) · arrival (meydan yolunun başı) · arrival:+20 (varıştan 20 karo ileri)
  *       boss (arena, boss uyanmış) · x,y (karo koordinatı) · npc:2 (üçüncü kişinin yanı, diyalog açık)
- * seçenekler: --telefon (iPhone yatay) · --dikey (telefon dikey) · --memo · --lina · --teo (Avrupa yolcuları: kayda açacak kadar Avrupa şehri yazılır) · --en · --bekle=ms · --port=3100
+ * seçenekler: --telefon (iPhone yatay) · --dikey (telefon dikey) · --memo · --lina · --teo · --defne · --ayaz · --lale (kilitli yolcular:
+ *             kayda açacak kadar şehir yazılır) · --en · --bekle=ms · --port=3100
  *             --temel (zayıf cihaz kademesi: düz karakter, keskin arka plan; varsayılan zengin kademe, `?zengin`)
  */
 const { chromium, devices } = require('playwright')
@@ -30,7 +31,13 @@ const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
 const before = (id) => {
   const b = bookOf(id)
   const own = b ? BOOKS[b].slice(0, BOOKS[b].indexOf(id)) : []
-  return [...new Set([...BOOKS['Avrupa Defteri'].slice(0, 5), ...own])]
+  return [...new Set([...BOOKS['Avrupa Defteri'].slice(0, 5), ...own, ...GUEST[['defne', 'ayaz', 'lale'].find(has)] ?? []])]
+}
+/** misafir yolcuyu açan şehirler: Defne Amerika'da 3, Ayaz Asya'da 3, Lale Türkiye'de 15 şehir */
+const GUEST = {
+  defne: BOOKS['Amerika Defteri'].slice(0, 3),
+  ayaz: BOOKS['Asya Defteri'].slice(0, 3),
+  lale: ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep'],
 }
 
 ;(async () => {
@@ -39,9 +46,9 @@ const before = (id) => {
   const ctx = await b.newContext(opt)
   const pg = await ctx.newPage()
   pg.on('pageerror', (e) => console.log('SAYFA HATASI:', e.message))
-  const hero = ['memo', 'lina', 'teo'].find(has) ?? 'uktun'
+  const hero = ['memo', 'lina', 'teo', 'defne', 'ayaz', 'lale'].find(has) ?? 'uktun'
   const done = { timeMs: 90000, deaths: 0, items: [false, false, false] }
-  const save = { character: hero, heroSeen: { lina: true, teo: true }, skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries(before(city).map((c) => [c, done])), lang: has('en') ? 'en' : 'tr' }
+  const save = { character: hero, heroSeen: { lina: true, teo: true, defne: true, ayaz: true, lale: true }, skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries(before(city).map((c) => [c, done])), lang: has('en') ? 'en' : 'tr' }
   // KAYIT='{"looks":{...}}': kayda ek alan (ör. Mağaza görünümü)
   Object.assign(save, JSON.parse(process.env.KAYIT || '{}'))
   await pg.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)

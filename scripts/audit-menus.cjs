@@ -23,7 +23,7 @@ const LEVEL_IDS = JSON.parse(require('node:child_process').execSync(`npx tsx -e 
 const ALL = { ...SAVE, unlocked: 99, best: Object.fromEntries(LEVEL_IDS.map((id, i) => [id, { timeMs: 60000 + i * 1000, deaths: 1, items: [true, true, true] }])), sawEnding: true }
 /** Avrupa Defteri'nin bütün şehirleri bitmiş, hatıraları toplanmış, defter sonu görülmüş yolcu (kartpostal kazanılmış) */
 const EU_IDS = JSON.parse(require('node:child_process').execSync(`npx tsx -e "import { EUROPE } from './game/levels'; console.log(JSON.stringify(EUROPE.map((l) => l.id)))"`, { encoding: 'utf8' }))
-const EU_DONE = { ...SAVE, best: { ...SAVE.best, ...Object.fromEntries(EU_IDS.map((id, i) => [id, { timeMs: 90000 + i * 4000, deaths: 2, items: [true, true, true] }])) }, bookEndings: { avrupa: true }, heroSeen: { lina: true, teo: true } }
+const EU_DONE = { ...SAVE, best: { ...SAVE.best, ...Object.fromEntries(EU_IDS.map((id, i) => [id, { timeMs: 90000 + i * 4000, deaths: 2, items: [true, true, true] }])) }, bookEndings: { avrupa: true }, heroSeen: { lina: true, teo: true, defne: true, ayaz: true, lale: true } }
 const STORY = { ...SAVE, story: { 'Simitçi Hasan Amca': 31, 'İskele Görevlisi Selin': 19, 'Cazgır Şaban Dayı': 17, 'Sabuncu Müzeyyen Hanım': 23, 'Kozacı Feride Teyze': 31, 'Hayalî Sabri Usta': 16 } }
 /** oyuncuyu ilk şehir insanının yanına götür */
 const TO_NPC = "eval:(()=>{const w=window.__mk.world();const n=w.npcs[0];w.player.x=n.x+2;w.player.y=n.y+16-w.player.h;w.player.vx=0;w.player.vy=0})()"
