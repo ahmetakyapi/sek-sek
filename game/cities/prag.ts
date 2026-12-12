@@ -1,12 +1,15 @@
 import type { CityRoad } from './types'
 
 /**
- * Prag ana yolu, beş parça (Zor: dash + duvar sekmesi + zamanlama; imza tramvay `/`, derin su W, diken, düşman e).
+ * Prag ana yolu, beş parça (Zor: dash + duvar sekmesi + zamanlama; imza tramvay `/` ve Orloj'un saat dişlisi `ç`, derin su W, diken, düşman e).
  *  1. Staroměstské náměstí ve Orloj: trdelníkçinin tezgâhı başta. Güvenli hendekte dash'li zıplayış, sonra dikenli hendekte.
  *     Eski Belediye kulesinin payandasının altından girilen 3 karoluk bacada duvar sekmesi; ilk trdelník kulenin tepesinde.
  *     Kulenin arka yüzündeki karanlık ağızda (%) gizli pul: kuleden inince arkana bak.
- *  2. Vltava ve Most Legií: tramvay güvenli yerde öğretilir (altı derin su: düşen yüzüp kıyıya çıkar). Tramvay Atıcılar
- *     Adası'nın üstünden geçer.
+ *  2. Orloj ve Most Legií: vatmanın durağı Orloj'un arkasında. Tribünden çıkılan ilk saat dişlisi (ç) güvenli çukurun üstünde
+ *     öğretilir (düşen dipteki tepsiye zıplar, tepsi onu kıyıya taşır). İkinci dişli dikenli çukurun üstünde, sağında kule:
+ *     tepsiyle tepeye çık, tepsi tepede beklerken galeriye zıpla (kaçırırsan tepsi dönüp seni yeniden sol kıyıya getirir).
+ *     Galeriden basamaklarla inilir; bayrak ve ikinci tabela tramvay durağında, tramvay güvenli yerde (altı derin su:
+ *     düşen yüzüp kıyıya çıkar) öğretilir.
  *  3. Malá Strana: Újezd'de yol kazısı, dikenli hendeğin üstünden tramvayla geçilir (bayrak durağın yanında); Nerudova'nın
  *     basamakları, ikinci trdelník basamağın üstünde; sokakta düşman e.
  *  4. Prag Kalesi: Zámecké schody'nin surunda duvar sekmesi bacası, tepede bayrak; surun üstünde dikenli yarıktan dash'li
@@ -43,30 +46,30 @@ export const road: CityRoad = {
       '########################################################################',
     ],
     [
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '                                                              ',
-      '  F  ?  n   |///                           |                  ',
-      '#################WWWWWWWWW####WWWWWWWWW#######################',
-      '#################WWWWWWWWW####WWWWWWWWW#######################',
-      '#################WWWWWWWWW####WWWWWWWWW#######################',
-      '##############################################################',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                                                                        ',
+      '                                            ############                                ',
+      '                                                ########                                ',
+      '                                                ########                                ',
+      '                                                ##########                              ',
+      '                                                ##########                              ',
+      '                          çç              çç    ##########                              ',
+      '                  ####          ######          ############                            ',
+      '                ######          ######          ############                            ',
+      '              ########          ######          ############                            ',
+      '  F  ?  n   ##########          ######          ############ F ? |///                |  ',
+      '######################          ######          ######################WWWWWWWWWW########',
+      '######################          ######          ######################WWWWWWWWWW########',
+      '######################################^^^^^^^^^^######################WWWWWWWWWW########',
+      '########################################################################################',
     ],
     [
       '                                                                      ',

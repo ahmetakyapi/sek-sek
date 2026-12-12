@@ -11,7 +11,7 @@
 import { BOSSES, makeBoss } from '@/game/boss'
 import { drawBoss } from '@/game/bossDraw'
 import { CITY, LAYER_H, LAYER_W, buildLayers, enemySpecies, type CityStyle, type Layers } from '@/game/art'
-import { drawBelt, drawEnemy, drawKeepsake, drawPortal, drawRealmGate, drawRealmStone, drawThing } from '@/game/enemyDraw'
+import { drawBelt, drawWaltz, drawEnemy, drawKeepsake, drawPortal, drawRealmGate, drawRealmStone, drawThing } from '@/game/enemyDraw'
 import { INK, POSES, drawHero, type Look as HeroLook } from '@/game/heroDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
@@ -150,6 +150,8 @@ const ART: Record<string, Art> = {
   // yürüyen bant: taş zemini TerrainHD çizer (World'de katı), şeridi burada üst yüze biner
   '7': { box: [20, 10], at: [8, 0], pad: 8, paint: (c, x, y, sc) => drawBelt(c, x - 8 * sc, y, sc, 0, 1, true, true, 0) },
   '8': { box: [20, 10], at: [8, 0], pad: 8, paint: (c, x, y, sc) => drawBelt(c, x - 8 * sc, y, sc, 0, -1, true, true, 0) },
+  // vals pisti: taşı TerrainHD çizer (World'de katı), parke ve pano burada biner
+  'ş': { box: [20, 20], at: [8, 0], pad: 18, paint: (c, x, y, sc) => drawWaltz(c, x - 8 * sc, y, sc, 0, { dir: 1, beat: 0, u: 0, warn: false, tx: 0, left: true, right: true, speed: 0 }) },
   '0': { box: [36, 40], at: [8, 8], pad: 20, paint: (c, x, y, sc) => drawRealmGate(c, x, y, sc, 0.6, 0, 0) },
   '(': { box: [20, 20], at: [8, 0], pad: 18, paint: (c, x, y, sc) => drawRealmStone(c, x - 8 * sc, y, sc, 0, 0, 1) },
   ')': { box: [20, 20], at: [8, 0], pad: 18, paint: (c, x, y, sc) => drawRealmStone(c, x - 8 * sc, y, sc, 0, 1, 1) },
@@ -742,6 +744,58 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.fillStyle = '#2f9a94'
       c.fillRect(x + 11 * u, y + 2 * u, 5 * u, 2 * u)
       break
+    case 'ç': {
+      // saat dişlisi: pirinç dişli çark, göbek ve tepedeki tepsi
+      const cx = x + 8 * u
+      const cy = y + 9 * u
+      c.fillStyle = '#c9a043'
+      c.beginPath()
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2
+        const r = (i % 2 ? 5 : 6.6) * u
+        c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
+      }
+      c.closePath()
+      c.fill()
+      disc(c, cx, cy, 3 * u, '#6e5222')
+      disc(c, cx, cy, 1.4 * u, '#f2e0a0')
+      c.fillStyle = '#6b4226'
+      c.fillRect(x + 4 * u, y + 0.5 * u, 8 * u, 2 * u)
+      c.fillStyle = '#e2b850'
+      c.fillRect(x + 4 * u, y + 0.5 * u, 8 * u, 0.8 * u)
+      break
+    }
+    case 'ş': {
+      // vals pisti: taş, üstünde balıksırtı parke ve iki yönlü ok (yön ölçüyle döner)
+      c.fillStyle = '#4e2c1a'
+      c.fillRect(x, y, s, s)
+      c.fillStyle = '#c88e4c'
+      c.fillRect(x, y, s, 5.5 * u)
+      c.strokeStyle = '#8a5a2c'
+      c.lineWidth = 0.5 * u
+      c.beginPath()
+      for (const k of [0, 4, 8, 12]) {
+        c.moveTo(x + k * u, y)
+        c.lineTo(x + (k + 2) * u, y + 2.75 * u)
+        c.lineTo(x + k * u, y + 5.5 * u)
+      }
+      c.stroke()
+      c.fillStyle = '#d8a848'
+      c.fillRect(x, y + 5.5 * u, s, 1.2 * u)
+      c.strokeStyle = '#fff0c0'
+      c.lineWidth = u
+      c.beginPath()
+      c.moveTo(x + 3 * u, y + 11 * u)
+      c.lineTo(x + 13 * u, y + 11 * u)
+      c.moveTo(x + 5 * u, y + 9 * u)
+      c.lineTo(x + 3 * u, y + 11 * u)
+      c.lineTo(x + 5 * u, y + 13 * u)
+      c.moveTo(x + 11 * u, y + 9 * u)
+      c.lineTo(x + 13 * u, y + 11 * u)
+      c.lineTo(x + 11 * u, y + 13 * u)
+      c.stroke()
+      break
+    }
     case 'Q':
       // boss: iri, öfkeli kaşlı gövde ve taç
       disc(c, x + 8 * u, y + 9 * u, 6.5 * u, '#d6403a')

@@ -6060,6 +6060,274 @@ export function drawBelt(c: CanvasRenderingContext2D, x: number, y: number, sc: 
 }
 
 /**
+ * Dönen saat dişlisi (sim GEAR, Prag'ın Orloj'u): (x, y) göbeğin merkezi (ekran pikseli), birimler dünya pikseli. Arkada
+ * sabit astronomik kadran (üstte gece mavisi gök, altta toprak kahvesi, ufukta alacakaranlık şeridi, dışta 24 çentikli altın
+ * halka ve XII, kaçık merkezli burç halkası), önünde dönen pirinç dişli (dişler, dört kol, perçinler), kolların ucunda hep yatay
+ * duran ceviz-pirinç tepsiler; ilk kolda Orloj'un güneş ibresi, karşısında gümüş ay. Göbeğin üstünde sabit küçük zil: dönmeden
+ * önce (warnK 0..1) çekiç iki kez vurur, göbekteki taş ve tepsi uçlarındaki lambalar parlar (renk değil parlaklık ve hareket:
+ * renk körü dostu). ang: dişlinin dönüşü (radyan, saat yönü artı).
+ */
+export function drawGear(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { r: number; w: number; ang: number; warnK: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const R = o.r
+    const Rd = R - 13
+    const warn = o.warnK >= 0
+    // kadran: dış altın halka
+    ell(c, 0, 0, Rd + 3.2, Rd + 3.2, '#c99a3a', '#7a5a1e')
+    c.save()
+    c.beginPath()
+    c.arc(0, 0, Rd, 0, TAU)
+    c.clip()
+    c.fillStyle = '#2c4f86'
+    c.fillRect(-Rd, -Rd, 2 * Rd, Rd)
+    c.fillStyle = '#4a2e22'
+    c.fillRect(-Rd, 0, 2 * Rd, Rd)
+    // alacakaranlık şeridi (ufuk) ve gece göğünde yıldızlar
+    c.fillStyle = 'rgba(214,122,64,0.75)'
+    c.fillRect(-Rd, -2.4, 2 * Rd, 2.4)
+    c.fillStyle = 'rgba(120,70,40,0.8)'
+    c.fillRect(-Rd, 0, 2 * Rd, 2)
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI + 0.25 + i * 0.33
+      const rr = Rd * (0.45 + ((i * 37) % 10) / 22)
+      dab(c, Math.cos(a) * rr, Math.sin(a) * rr, 0.5, 0.5, `rgba(255,246,214,${0.45 + 0.35 * Math.sin(t * 1.3 + i * 2.1) ** 2})`)
+    }
+    c.restore()
+    // kaçık merkezli burç halkası (Orloj'un zodyak çemberi)
+    ring(c, 0, -Rd * 0.24, Rd * 0.56, 1.1, '#d8b45a')
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU
+      const cxz = Math.cos(a) * Rd * 0.56
+      const cyz = -Rd * 0.24 + Math.sin(a) * Rd * 0.56
+      dab(c, cxz, cyz, 0.55, 0.55, '#f6e2a0')
+    }
+    // 24 saat çentiği ve tepede XII
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * TAU
+      const r0 = i % 6 === 0 ? Rd - 3.4 : Rd - 1.8
+      line(c, [Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a) * (Rd + 1.6), Math.sin(a) * (Rd + 1.6)], i % 6 === 0 ? 0.7 : 0.4, '#fff0c0', false)
+    }
+    const xy = -Rd - 0.2
+    for (const [a, b] of [[-3.2, -1.6], [-1.6, -3.2]] as const) line(c, [a, xy - 2.6, b, xy - 0.2], 0.45, '#3a2410', false)
+    for (const k of [0.2, 1.4, 2.6]) line(c, [k, xy - 2.6, k, xy - 0.2], 0.45, '#3a2410', false)
+
+    // dönen pirinç dişli
+    const Rg = 25
+    c.save()
+    c.rotate(o.ang)
+    const teeth = 16
+    const pts: number[] = []
+    for (let i = 0; i < teeth; i++) {
+      const a0 = (i / teeth) * TAU
+      const s = TAU / teeth
+      pts.push(Math.cos(a0) * Rg, Math.sin(a0) * Rg)
+      pts.push(Math.cos(a0 + s * 0.18) * (Rg + 3.6), Math.sin(a0 + s * 0.18) * (Rg + 3.6))
+      pts.push(Math.cos(a0 + s * 0.5) * (Rg + 3.6), Math.sin(a0 + s * 0.5) * (Rg + 3.6))
+      pts.push(Math.cos(a0 + s * 0.68) * Rg, Math.sin(a0 + s * 0.68) * Rg)
+    }
+    poly(c, pts, '#c9a043', '#7a5a1e')
+    ell(c, 0, 0, Rg - 5, Rg - 5, '#6e5222')
+    // dört kollu göbek (dişlinin içi oyuk: kolların arası kadranı gösterir)
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + Math.PI / 4
+      const ca = Math.cos(a)
+      const sa = Math.sin(a)
+      poly(c, [-sa * 2.4, ca * 2.4, ca * (Rg - 4) - sa * 2, sa * (Rg - 4) + ca * 2, ca * (Rg - 4) + sa * 2, sa * (Rg - 4) - ca * 2, sa * 2.4, -ca * 2.4], '#d8b050')
+    }
+    ring(c, 0, 0, Rg - 4.5, 1.6, '#d8b050')
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU
+      dab(c, Math.cos(a) * (Rg - 1.6), Math.sin(a) * (Rg - 1.6), 0.65, 0.65, '#fff0b8')
+    }
+    line(c, [-(Rg - 2), -0.5, -(Rg - 7), -0.5], 0.5, 'rgba(255,248,214,0.7)', false)
+    c.restore()
+
+    // kollar: göbekten tepsilerin mafsalına demir çubuk; ilk kolda güneş, karşısında ay
+    const plate = (i: number) => {
+      const a = (i * Math.PI) / 2 + o.ang - Math.PI / 2
+      return [Math.cos(a) * R, Math.sin(a) * R, a] as const
+    }
+    for (let i = 0; i < 4; i++) {
+      const [px, py] = plate(i)
+      line(c, [0, 0, px, py + 3], 2.1, '#3a3440')
+      line(c, [0, -0.4, px, py + 2.6], 0.5, '#8a8296', false)
+    }
+    {
+      const [, , a] = plate(0)
+      const sx = Math.cos(a) * R * 0.62
+      const sy = Math.sin(a) * R * 0.62
+      for (let k = 0; k < 12; k++) {
+        const b = (k / 12) * TAU + t * 0.4
+        line(c, [sx + Math.cos(b) * 3.6, sy + Math.sin(b) * 3.6, sx + Math.cos(b) * 5.4, sy + Math.sin(b) * 5.4], 0.6, '#f6cf52', false)
+      }
+      ell(c, sx, sy, 3.4, 3.4, '#f2c43e', '#a8781e')
+      lit(c, sx, sy, 1.6, 1.4)
+      const [, , a2] = plate(2)
+      const mx = Math.cos(a2) * R * 0.58
+      const my = Math.sin(a2) * R * 0.58
+      ell(c, mx, my, 2.8, 2.8, '#d8dce6', '#7a8090')
+      dab(c, mx + 0.9, my - 0.3, 1.9, 2.4, 'rgba(40,44,60,0.7)')
+    }
+
+    // göbek, üstünde sabit zil ve çekiç
+    ell(c, 0, 0, 6.2, 6.2, '#2a2630', '#141218')
+    ring(c, 0, 0, 5, 0.9, '#d8b050')
+    const pulse = warn ? 0.5 + 0.5 * Math.cos(o.warnK * Math.PI * 4) : 0
+    if (warn) {
+      c.save()
+      c.globalAlpha = 0.55 * pulse
+      glow(c, 9, '#fff2b0')
+      c.restore()
+    }
+    ell(c, 0, 0, 2.4, 2.4, warn && pulse > 0.4 ? '#fffbe6' : '#e2c886', '#8a6a2a')
+    dab(c, -0.7, -0.8, 0.8, 0.6, 'rgba(255,255,255,0.85)')
+    // zil: göbeğin üstünde kısa ayakta
+    line(c, [0, -6, 0, -9.4], 1, '#3a3440')
+    poly(c, [-2.6, -9.6, -2, -12.6, -0.8, -13.8, 0.8, -13.8, 2, -12.6, 2.6, -9.6], '#e6be52', '#8a6420')
+    dab(c, -0.9, -12, 0.5, 1, 'rgba(255,250,220,0.8)')
+    // çekiç: uyarıda iki kez vurur (tik-tak)
+    const strike = warn ? Math.abs(Math.sin(o.warnK * Math.PI * 2)) : 0
+    const ha = -0.95 + strike * 0.75
+    c.save()
+    c.translate(5.6, -8.4)
+    c.rotate(ha)
+    line(c, [0, 0, -5.4, 0], 0.7, '#3a3440')
+    ell(c, -5.6, 0, 1.2, 1.2, '#4a4452', '#222')
+    c.restore()
+    if (warn && strike > 0.85) for (const d of [-1, 1]) line(c, [d * 3.6, -14.6, d * 5, -16], 0.5, '#fff6d0', false)
+
+    // tepsiler: hep yatay, ceviz gövde, pirinç üst bant; uyarıda uç lambaları yanıp söner
+    for (let i = 0; i < 4; i++) {
+      const [px, py] = plate(i)
+      const x0 = px - o.w / 2
+      const x1 = px + o.w / 2
+      poly(c, [x0, py, x1, py, x1 - 1, py + 5.6, x0 + 1, py + 5.6], '#6b4226', '#3a2214')
+      c.fillStyle = '#e2b850'
+      c.fillRect(x0 + 0.3, py, o.w - 0.6, 1.7)
+      line(c, [x0 + 1, py + 0.3, x1 - 1, py + 0.3], 0.45, '#fff2c0', false)
+      for (let k = x0 + 6; k < x1 - 3; k += 6) line(c, [k, py + 2.4, k, py + 5], 0.35, 'rgba(30,16,8,0.6)', false)
+      ell(c, px, py + 3, 1.7, 1.7, '#c9a043', '#6e5222')
+      for (const ex of [x0 + 2, x1 - 2]) {
+        const on = warn && pulse > 0.4
+        dab(c, ex, py + 3.4, on ? 1.2 : 0.8, on ? 1.2 : 0.8, on ? '#fffbe0' : '#e8c878')
+      }
+    }
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Vals pisti (sim WALTZ, Viyana'nın balo salonu): bir karo, (x, y) karonun sol üstü (ekran pikseli). Üstte bal rengi meşe
+ * balıksırtı parke (cilalı: üst kenarda ışık, itiş yönünde kayan geniş parıltı, ara sıra avize yansıması), altında pirinç
+ * süpürgelik ve yaldız çerçeveli ceviz pano. Ortada itiş yönünü gösteren açık renk ok; pirinç kakma lambalar vuruşla
+ * (BİR-iki-üç) itiş yönünde sırayla yanar. Ölçünün üçüncü vuruşunda (warn) lambalar yanıp söner, ok solup yerine gelecek
+ * yönün içi boş oku belirir (biçim farkı: renk körü dostu). tx: karonun sütunu (parıltı ve lamba sırası dünyaya bağlı).
+ */
+export function drawWaltz(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { dir: 1 | -1; beat: number; u: number; warn: boolean; tx: number; left: boolean; right: boolean; speed: number }): void {
+  begin(c, x, y, sc)
+  try {
+    // süpürgelik ve pano
+    c.fillStyle = '#4e2c1a'
+    c.fillRect(0, 5.6, 16, 10.4)
+    c.fillStyle = '#6e4228'
+    c.fillRect(o.left ? 1.4 : 0, 7.6, 16 - (o.left ? 1.4 : 0) - (o.right ? 1.4 : 0), 7)
+    c.strokeStyle = '#d8b060'
+    c.lineWidth = 0.4
+    c.strokeRect(2, 8.4, 12, 5.4)
+    dab(c, 8, 11.1, 1.2, 0.9, '#e6c070')
+    dab(c, 7.6, 10.8, 0.4, 0.3, 'rgba(255,248,220,0.8)')
+    // parke: balıksırtı tahtalar (iki tonda), dikişler
+    const top = -0.8
+    const bot = 5.6
+    const mid = (top + bot) / 2
+    c.save()
+    c.beginPath()
+    c.rect(0, top, 16, bot - top)
+    c.clip()
+    c.fillStyle = '#c88e4c'
+    c.fillRect(0, top, 16, bot - top)
+    for (let k = -1; k < 5; k++) {
+      const x0 = k * 4
+      const odd = (k + o.tx * 4) % 2 !== 0
+      c.fillStyle = odd ? '#b47a3e' : '#d8a05c'
+      c.beginPath()
+      c.moveTo(x0, top)
+      c.lineTo(x0 + 2, top)
+      c.lineTo(x0 + 4, mid)
+      c.lineTo(x0 + 2, mid)
+      c.closePath()
+      c.fill()
+      c.fillStyle = odd ? '#d8a05c' : '#b47a3e'
+      c.beginPath()
+      c.moveTo(x0 + 2, mid)
+      c.lineTo(x0 + 4, mid)
+      c.lineTo(x0 + 2, bot)
+      c.lineTo(x0, bot)
+      c.closePath()
+      c.fill()
+    }
+    c.strokeStyle = 'rgba(96,56,24,0.6)'
+    c.lineWidth = 0.25
+    c.beginPath()
+    for (let k = -1; k < 5; k++) {
+      const x0 = k * 4
+      c.moveTo(x0, top)
+      c.lineTo(x0 + 2, mid)
+      c.lineTo(x0, bot)
+    }
+    c.stroke()
+    // cila: itiş yönünde kayan geniş parıltı (dünyaya bağlı: karolar arasında kesintisiz)
+    const off = (((t * o.speed * o.dir) % 32) + 32) % 32
+    const loc = (((off - o.tx * 16) % 32) + 32) % 32
+    for (const sx of [loc - 32, loc]) dab(c, sx + 4, 1.4, 6, 1.2, 'rgba(255,246,222,0.32)', -0.08)
+    // avize yansıması: ara sıra karoda bir parıltı
+    if ((o.tx * 7) % 5 === 0) {
+      const k = Math.sin(t * 1.7 + o.tx * 1.3)
+      if (k > 0.55) {
+        c.globalAlpha = (k - 0.55) / 0.45
+        twinkle(c, 4 + ((o.tx * 5) % 8), 1.2, 1.4)
+        c.globalAlpha = 1
+      }
+    }
+    c.restore()
+    line(c, [o.left ? 0.6 : 0, -0.5, o.right ? 15.4 : 16, -0.5], 0.5, '#ffe7b8', false)
+    // pirinç süpürgelik ve kakma lambalar (vuruş sırası itiş yönünde yürür)
+    c.fillStyle = '#d8a848'
+    c.fillRect(0, 5.4, 16, 1.3)
+    const blink = o.warn && o.u < 0.5
+    const lamp = ((o.tx * o.dir) % 3 + 3) % 3 === o.beat
+    const on = o.warn ? blink : lamp
+    if (on) dab(c, 8, 6.05, 2.2, 1.2, 'rgba(255,240,180,0.55)')
+    poly(c, [8, 4.9, 9.2, 6.05, 8, 7.2, 6.8, 6.05], on ? '#fff8d8' : '#8a6a2a')
+    // yön oku (dolu); uyarıda solar, gelecek yönün içi boş oku belirir
+    const cur = o.warn ? 1 - o.u : 1
+    const arrow = (d: number, a: number, hollow: boolean) => {
+      if (a <= 0.02) return
+      c.globalAlpha = a
+      const pts = [8 - d * 1.6, 0.6, 8 + d * 1.2, mid, 8 - d * 1.6, 4.2]
+      line(c, pts, hollow ? 1.3 : 1.1, 'rgba(60,32,12,0.55)', false)
+      line(c, pts, hollow ? 0.8 : 0.75, hollow ? '#ffffff' : '#fff0c0', false)
+      if (hollow) line(c, pts, 0.3, '#8a5a2c', false)
+      c.globalAlpha = 1
+    }
+    arrow(o.dir, cur * 0.9, false)
+    if (o.warn) arrow(-o.dir, o.u, true)
+    // uçlarda pirinç başlık
+    for (const [onEnd, ex] of [[o.left, 0], [o.right, 15]] as const) {
+      if (!onEnd) continue
+      c.fillStyle = '#c99a3a'
+      c.fillRect(ex, -0.8, 1, 7.5)
+      c.fillStyle = '#fff0b8'
+      c.fillRect(ex + 0.2, -0.6, 0.35, 6.8)
+    }
+  } finally {
+    end(c)
+  }
+}
+
+/**
  * Mardin'in bandı: Kasımiye Medresesi'nin selsebili. Bal rengi kalker taşa oyulmuş sığ kanal, içinde bandın yönüne akan
  * turkuaz su: kayan ışık şeritleri, yönü gösteren yumuşak dalga kıvrımları, uçta taş dudak ve köpük. Kural yürüyen bantla aynı.
  */

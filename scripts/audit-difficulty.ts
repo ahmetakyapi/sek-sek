@@ -50,7 +50,7 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   for (const e of w.enemies) if (seg[segOf(Math.floor(e.x / T))]) seg[segOf(Math.floor(e.x / T))].enemies++
   for (const tr of w.turrets) if (seg[segOf(tr.tx)]) seg[segOf(tr.tx)].turrets++
   for (const h of w.hammers) if (seg[segOf(Math.floor(h.x / T))]) seg[segOf(Math.floor(h.x / T))].hammers++
-  for (const p of w.platforms) if ((p.axis === 'o' || p.axis === 'h') && seg[segOf(Math.floor(p.x / T))]) seg[segOf(Math.floor(p.x / T))].clocked++
+  for (const p of w.platforms) if ((p.axis === 'o' || p.axis === 'h' || p.axis === 'g') && seg[segOf(Math.floor(p.x / T))]) seg[segOf(Math.floor(p.x / T))].clocked++
 
   const basic = technique ? solve(level, { moves: 'basic', exitOnly: true, budget: 8000 }) : null
   nerf()

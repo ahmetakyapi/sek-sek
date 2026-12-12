@@ -33,7 +33,7 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `W` derin su (yüzülür; `~` öldürür) · `Z` donan su · `?` tabela · `n` kişi · `k` dost hayvan · `e f h c u x j` düşmanlar · süs: `l t s z q w a o b` ·
 `1 2 3` ışınlanma kapısı çiftleri · `4` uçuş tüyü · `5` hazine sandığı (anahtarla açılır) · `6` gizli köprü taşı (sandık açılınca katılaşır) ·
 `7 8` yürüyen bant (sağa, sola) · `9` kanat halkası · `0` evren kapısı · `(` güneş taşı (Gün Evreni'nde katı) · `)` gölge taşı (Gölge Evreni'nde katı) ·
-`-` kanal teknesi, `/` tramvay (binilen araç; hattın sonu `|` ya da duvar) · `,` açılır köprü (Avrupa Defteri; aşağıda "Tasarım tuzakları").
+`-` kanal teknesi, `/` tramvay (binilen araç; hattın sonu `|` ya da duvar) · `,` açılır köprü · `ç` saat dişlisi (Prag) · `ş` vals pisti (Viyana) (Avrupa Defteri; aşağıda "Tasarım tuzakları").
 
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
@@ -244,6 +244,33 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   köprünün evresini (0,6 sn dilimler) ve kalkık/inik hâlini durum sayar, kıyıda bekleyerek geçer (`solver.ts` `drawKey`);
   hâl anlık görüntüde (`Snapshot.draws`), `verify-respawn` her anda doğru izler. Köpek köprünün çevresinde oturur. Çizim
   `enemyDraw.ts` `drawDrawbridge` (`render.ts` `drawDrawbridgesHD`); zemin önbelleğine girmez (`terrainDraw.ts` `tileOf`).
+- `ç` saat dişlisi (Prag'ın Orloj'u; `sim.ts` GEAR, `gearPhase`, Platform axis `g`, 12 Aralık 2026): bir satırdaki bitişik `ç`
+  tek dişlidir, **2 karo** yaz (tepsi genişliği = karo sayısı). Karo fizikte boşluk; göbek karoların ortasında, satırın **alt
+  kenarında**. Dört tepsi 4 karo (64 px) yarıçapla saat yönünde döner ve hep yatay kalır. Saate bağlı 2,8 sn döngü (saat 0'da
+  durur): kollar 12-3-6-9'da 1,4 sn bekler, sonra 1,4 sn'de yumuşak çeyrek tur. Dönmeden **0,45 sn önce** göbekteki çekiç zile
+  iki kez vurur, göbek taşı ve tepsi uçları yanıp söner; yakındaki oyuncuya tik-tak (`gearTick`). Bütün dişliler aynı anda döner;
+  aynalı haritada saatin tersine. Dururken tepsiler karo kafesine oturur: göbek `çç` satır h, sütun g, g+1 ise 9 ve 3'teki
+  tepsilerin üstü (h+1). satırın tepesi (yürüme yüzeyi h. satır), 9'daki tepsi g-4..g-3, 3'teki g+4..g+5; tepedeki tepsi
+  h-3. satırın tepesi, dipteki h+5. satırın tepesi (g..g+1). Tepsi binince taşır; binilen tepsi taşa yaklaşırsa üstündeki
+  düşer (taşa sokulmaz, o an tepsiye basılmaz). **Süpürme kutusu boş (bölüm kuralı):** g-4..g+5 sütunları, h-4..h+5
+  satırları arasında taş, köprü, tabela, kişi yok (tepedeki yolcunun başı h-4. satıra girer; dipteki tepsinin gövdesi h+5.
+  satırda). Kıyılar 9 ve 3'teki tepsinin hizasında, kenara dayalı (g-5 ve g+6. sütun): dururken yürüyerek binilir ve inilir.
+  9 ile 3'ün dış uçları arası **10 karo**: dash'li zıplayış (8) aşamaz, dişli zorunlu yol olabilir. Tepeden inilecek galeri
+  tepedeki tepsinin **2 karo** üstünde (h-5. satır; altı yolcunun başından 2 px yukarıda) ve g+2. sütundan başlar
+  (tepsinin üstü açık kalır). Dipteki tepsinin altında bir boş satır: çukurun tabanı ya da diken en erken h+7. satırda
+  (dipteki tepsinin yolcusu dikene değmez; güvenli çukurda tabandaki oyuncu tepsiye 2 karo zıplar). Kimse sıkışmaz: tepside kalan dört durakta kıyıya döner; güvenli çukurdan
+  dipteki tepsiye 2 karo zıplanarak çıkılır. Çözücü yakındaki dişlinin evresini (0,2 sn dilimler) durum sayar (`solver.ts`
+  `clockKey`, dişli yokken boş). Köpek dişlinin çevresinde oturur. Çizim `enemyDraw.ts` `drawGear` (`render.ts`
+  `drawGearsHD`): arkada sabit astronomik kadran, dönen pirinç dişli, kollar, güneş ve ay ibresi, göbekte zil ve çekiç.
+- `ş` vals pisti (Viyana'nın balo salonu; `sim.ts` WALTZ, `waltzPhase`, 12 Aralık 2026): fizikte tam katı taş, üstünde duranı
+  bant gibi taşır (`BELT.speed` 60 px/sn; zıplayan `BELT.carry` katını yanına alır) ama yönü saatten: ölçü 3 × 0,6 sn vuruş
+  (BİR-iki-üç), çift ölçüde sağa, tek ölçüde sola (saat 0'da sağa; aynada ters). Bütün pistler aynı anda döner. Ölçünün
+  **üçüncü vuruşu** uyarı: kakma lambalar yanıp söner, dolu ok solar, gelecek yönün içi boş oku belirir; yakındaki oyuncuya
+  iki çan (`waltzTurn`). Duran oyuncu bir ölçüde ~6,75 karo kayar: dikenli aralığın yanındaki ada en az **6 karo** (öğretici
+  pist güvenli zeminde, uçları duvar ya da düz zemin), aralık en çok **3 karo** (pistin ittiği yöne zıplayan rahat aşar, karşı
+  yöne zıplayan kısa düşer: Zor şehir). Pistin üstü kapalıysa çizilmez. Çözücü yakındaki pistin vuruşunu durum sayar
+  (`clockKey`). Çizim `enemyDraw.ts` `drawWaltz` (`render.ts` `drawWaltzHD`): balıksırtı meşe parke, kayan cila parıltısı,
+  pirinç süpürgelik ve ceviz pano.
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
   itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya

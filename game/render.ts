@@ -1,7 +1,7 @@
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
-import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawRealmGate, drawRealmStone, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
+import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawGear, drawWaltz, drawRealmGate, drawRealmStone, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
@@ -17,7 +17,7 @@ import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player } from './sim'
-import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, drawPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, GEAR, FROST_CYCLE, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -1296,6 +1296,7 @@ export class Renderer {
     // vakit örtüsü: gök, zemin, su ve düşmanlar tonlanır; karakterler, boss ve toplananlar üstte kalır (okunur)
     if (this.duskV > 0.01 || this.nightV > 0.01) this.drawVakitTint()
 
+    if (w.hasGear) this.drawGearsHD(w, hdX, hdY)
     this.drawRopesHD(w, hdX, hdY)
     if (w.hasDraw) this.drawDrawbridgesHD(w, hdX, hdY)
     if (w.hasVehicle) this.drawVehiclesHD(w, hdX, hdY)
@@ -7586,8 +7587,8 @@ export class Renderer {
         this.drawIsland(b, pl, w.clock)
         continue
       }
-      // binilen araç (tekne, tramvay) ekran çözünürlüğünde çizilir: drawVehiclesHD
-      if (pl.axis === 'v') continue
+      // binilen araç (tekne, tramvay) ve saat dişlisinin tepsileri ekran çözünürlüğünde çizilir: drawVehiclesHD, drawGearsHD
+      if (pl.axis === 'v' || pl.axis === 'g') continue
       if (pl.axis === 'o') {
         // sema halkası: merkeze ince ip, turkuaz dönen tepsi
         const cx = Math.round(pl.cx!)
@@ -8728,6 +8729,7 @@ export class Renderer {
     for (const r of w.wings)
       if (seen(r.x)) drawThing(c, 'wing', X(r.x + 6), Y(r.y + 6), sc, t, { active: r.active, ready: !w.player.wing, charge: 1 - r.timer / WING.recharge })
     if (w.hasBelt) this.drawBeltsHD(w, cx, cy)
+    if (w.hasWaltz) this.drawWaltzHD(w, cx, cy)
     if (w.hasRealm) this.drawRealmStonesHD(w, cx, cy)
     if (w.hasBridge) this.drawBridgesHD(w, cx, cy)
     if (w.chestBox && seen(w.chestBox.x)) {
@@ -8796,6 +8798,35 @@ export class Renderer {
       const right = w.belts.get(idx + 1) !== dir
       // Mardin'de bant Kasımiye'nin akan su kanalı (selsebil) olarak çizilir; kural aynı
       drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed, this.city === 'mardin')
+    }
+  }
+
+  /** vals pistleri: taşın üstünde balıksırtı parke, yönü ve vuruşu ara değerli saatten (tideT; görünür alanla sınırlı) */
+  private drawWaltzHD(w: World, cx: number, cy: number) {
+    const ph = waltzPhase(this.tideT, w.level.mirror)
+    for (const idx of w.waltz) {
+      const tx = idx % w.cols
+      const ty = Math.floor(idx / w.cols)
+      const x = tx * T
+      const y = ty * T
+      if (x < cx - T || x > cx + this.viewW || y < cy - T || y > cy + this.viewH) continue
+      if (w.isSolid(tx, ty - 1)) continue
+      const opt = { dir: ph.dir, beat: ph.beat, u: ph.u, warn: ph.warn, tx, left: !w.waltz.has(idx - 1), right: !w.waltz.has(idx + 1), speed: BELT.speed }
+      drawWaltz(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, opt)
+    }
+  }
+
+  /**
+   * Saat dişlileri (sim GEAR): kadran, dönen dişli, kollar ve tepsiler ekran çözünürlüğünde (enemyDraw drawGear). Dönüş ara
+   * değerli saatten (tideT): tepsiler fizikteki yerleriyle aynı formülden çizilir, titremez.
+   */
+  private drawGearsHD(w: World, cx: number, cy: number) {
+    const gp = gearPhase(this.tideT)
+    const warnK = gp.warn ? (gp.ph - (GEAR.rest - GEAR.warn)) / GEAR.warn : -1
+    for (const g of w.gears) {
+      const m = g.r + g.w
+      if (g.cx + m < cx || g.cx - m > cx + this.viewW || g.cy + m < cy || g.cy - m > cy + this.viewH) continue
+      drawGear(this.ctx, (g.cx - cx) * this.scale, (g.cy - cy) * this.scale, this.scale, this.t, { r: g.r, w: g.w, ang: g.dir * gp.turned, warnK })
     }
   }
 

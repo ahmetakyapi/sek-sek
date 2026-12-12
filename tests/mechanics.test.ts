@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, bossLevel } from '../game/levels'
-import { AIR, AUNT, BELT, CHASE, DRAW_CYCLE, EMPTY, VEHICLE, drawPhase, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
+import { AIR, AUNT, BELT, CHASE, DRAW_CYCLE, EMPTY, GEAR, WALTZ, gearPhase, waltzPhase, VEHICLE, drawPhase, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve } from '../scripts/solver'
 import { mirrorLevel } from '../game/mirror'
 import { T, emptyInput, type Input } from '../game/types'
@@ -1771,5 +1771,154 @@ describe('açılır köprü (,; Amsterdam, Prag)', () => {
           expect(t === SWIM || w.isTide(x, y) || (w.isSolid(x, y) && y - s.ty <= 2), `${where}: altı ${t}`).toBe(true)
         }
     }
+  })
+})
+
+describe('saat dişlisi (ç; Prag)', () => {
+  // göbek 8. satırda 10-11. sütunlarda (merkez x 176, y 144); 9 ve 3'teki tepsiler göbek hizasında, sol kıyı 0-5, sağ kıyı 16-
+  const gear = (pit = ' ', ceil = false) => [
+    '                          ',
+    '                          ',
+    '                          ',
+    '                          ',
+    ceil ? '         ####             ' : '                          ',
+    '                          ',
+    '                          ',
+    '   P                    E ',
+    '          çç              ',
+    '######          ##########',
+    '######          ##########',
+    '######          ##########',
+    '######          ##########',
+    '######          ##########',
+    '######          ##########',
+    '######' + pit.repeat(10) + '##########',
+  ]
+  const cx = 11 * T
+  const cy = 9 * T
+  it('saate bağlı döngü: tepede ve yanlarda bekler, sonra çeyrek tur döner; dönmeden önce uyarı', () => {
+    expect(gearPhase(0).turned).toBe(0)
+    expect(gearPhase(GEAR.rest - 0.01).turned).toBe(0)
+    expect(gearPhase(GEAR.rest - GEAR.warn + 0.01).warn).toBe(true)
+    expect(gearPhase(GEAR.rest + GEAR.turn / 2).moving).toBe(true)
+    expect(gearPhase(GEAR.rest + GEAR.turn).turned).toBeCloseTo(Math.PI / 2, 6)
+    expect(gearPhase(3 * (GEAR.rest + GEAR.turn) + 0.5).turned).toBeCloseTo((3 * Math.PI) / 2, 6)
+  })
+  it('dört tepsi: dururken karo kafesine oturur (12, 3, 6, 9)', () => {
+    const w = mk(gear())
+    expect(w.gears).toHaveLength(1)
+    const plates = w.platforms.filter((q) => q.axis === 'g')
+    expect(plates).toHaveLength(4)
+    const at = plates.map((q) => [Math.round(q.x), Math.round(q.y)]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    expect(at).toEqual([[cx - GEAR.r - T, cy], [cx - T, cy - GEAR.r], [cx - T, cy + GEAR.r], [cx + GEAR.r - T, cy]])
+    // dönüp yeniden durunca yine kafeste (çeyrek tur sonra)
+    step(w, GEAR.rest + GEAR.turn + 0.2)
+    const at2 = w.platforms.filter((q) => q.axis === 'g').map((q) => [Math.round(q.x), Math.round(q.y)]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    expect(at2).toEqual(at)
+  })
+  it('tepsi binince taşır: 9’dan tepeye çıkar, saat yönünde; dönmeden önce tik-tak', () => {
+    const w = mk(gear())
+    let tick = -1
+    // sol kıyıdan 9’daki tepsiye yürü
+    for (let i = 0; i < 120 && tick < 0; i++) {
+      w.step(1 / 120, { ...emptyInput(), right: w.player.x < cx - GEAR.r - 6 })
+      if (w.events.some((e) => e.type === 'gearTick')) tick = w.clock
+    }
+    expect(tick).toBeCloseTo(GEAR.rest - GEAR.warn, 1)
+    step(w, GEAR.rest - w.clock + 0.01)
+    expect(w.player.onPlatform?.axis).toBe('g')
+    const y0 = w.player.y
+    step(w, GEAR.turn)
+    // tepeye çıktı ve göbeğin üstüne geldi
+    expect(y0 - w.player.y).toBeCloseTo(GEAR.r, -1)
+    expect(Math.abs(w.player.x + w.player.w / 2 - cx)).toBeLessThan(T)
+    expect(w.player.onPlatform?.axis).toBe('g')
+  })
+  it('taşa sokmaz: tavana yaklaşan tepsiden düşer, ölmez', () => {
+    const w = mk(gear(' ', true))
+    for (let i = 0; i < 240; i++) w.step(1 / 120, { ...emptyInput(), right: w.player.x < cx - GEAR.r - 6 })
+    expect(w.player.onPlatform?.axis).toBe('g')
+    for (let i = 0; i < Math.round(GEAR.turn * 120) + 120; i++) {
+      w.step(1 / 120, emptyInput())
+      const p = w.player
+      for (const [px, py] of [[p.x + 1, p.y + 1], [p.x + p.w - 1, p.y + 1]]) expect(w.isSolid(Math.floor(px / T), Math.floor(py / T))).toBe(false)
+    }
+    expect(w.player.dead).toBe(false)
+    expect(w.player.y).toBeGreaterThan(5 * T)
+  })
+  it('aynalı haritada saatin tersine döner', () => {
+    const w = new World({ ...LEVELS[0], map: gear(), wind: 0, mirror: true })
+    expect(w.gears[0].dir).toBe(-1)
+    step(w, GEAR.rest + GEAR.turn + 0.05)
+    // 9’daki tepsi (asıl başlangıçta tepedeki kol) aşağı inmiş olmalı: tepe boş değil, sol yan dolu
+    const plates = w.platforms.filter((q) => q.axis === 'g')
+    const right = plates.find((q) => Math.round(q.y) === cy && q.x > cx)!
+    const firstArm = plates[0]
+    // ilk kol tepede başlar; saatin tersine çeyrek tur sonra 9’da
+    expect(Math.round(firstArm.x)).toBe(cx - GEAR.r - T)
+    expect(right).toBeTruthy()
+  })
+  it('anlık görüntü dişlinin evresini taşır', () => {
+    const w = mk(gear())
+    step(w, GEAR.rest + 0.3)
+    const snap = snapshot(w)
+    const pos = w.platforms.map((q) => [q.x, q.y])
+    step(w, 1)
+    restore(w, snap)
+    step(w, 1 / 120)
+    w.platforms.forEach((q, i) => expect(Math.abs(q.y - pos[i][1])).toBeLessThan(2))
+  })
+  it('çözücü öldüren çukurun üstünde dişliye binip karşıya geçer', () => {
+    const lv = { ...LEVELS[0], map: gear('~'), wind: 0 }
+    const r = solve(lv, { exitOnly: true, budget: 20000 })
+    expect(r.won).toBe(true)
+  })
+})
+
+describe('vals pisti (ş; Viyana)', () => {
+  const floor = (n = 22) => ['                              ', '                              ', ' P                            ', ('ş'.repeat(n)).padEnd(30, '#')]
+  it('üç vuruşluk ölçü: çift ölçüde sağa, tek ölçüde sola; üçüncü vuruş uyarı; aynada ters', () => {
+    expect(waltzPhase(0)).toMatchObject({ dir: 1, beat: 0, warn: false })
+    expect(waltzPhase(WALTZ.beat * 2 + 0.01)).toMatchObject({ dir: 1, beat: 2, warn: true })
+    expect(waltzPhase(WALTZ.beat * 3 + 0.01)).toMatchObject({ dir: -1, beat: 0 })
+    expect(waltzPhase(WALTZ.beat * 6 + 0.01).dir).toBe(1)
+    expect(waltzPhase(0.1, true).dir).toBe(-1)
+  })
+  it('katıdır ve üstünde durana ölçünün yönünde taşır; yön değişmeden önce çan', () => {
+    const w = mk(floor())
+    expect(w.waltz.size).toBe(22)
+    expect(w.isSolid(3, 3)).toBe(true)
+    step(w, 0.3)
+    const x0 = w.player.x
+    let turn = -1
+    for (let i = 0; i < Math.round((WALTZ.beat * 3 - 0.3) * 120); i++) {
+      w.step(1 / 120, emptyInput())
+      if (turn < 0 && w.events.some((e) => e.type === 'waltzTurn')) turn = w.clock
+    }
+    expect(turn).toBeCloseTo(WALTZ.beat * 2, 1)
+    expect(w.player.x - x0).toBeCloseTo(BELT.speed * (WALTZ.beat * 3 - 0.3), -1)
+    expect(w.player.grounded).toBe(true)
+    const x1 = w.player.x
+    step(w, WALTZ.beat * 3)
+    expect(x1 - w.player.x).toBeCloseTo(BELT.speed * WALTZ.beat * 3, -1)
+  })
+  it('pistten zıplayan ölçünün yönünü yanına alır', () => {
+    const w = mk(floor())
+    step(w, WALTZ.beat * 3 + 0.2)
+    expect(w.player.belt).toBe(-1)
+    step(w, 1 / 120, { jump: true }, true)
+    expect(w.player.vx).toBeCloseTo(-BELT.speed * BELT.carry, 0)
+  })
+  it('aynalı haritada ilk ölçü sola iter', () => {
+    const w = new World({ ...LEVELS[0], map: floor().map((r, y) => (y === 2 ? r.replace('P', ' ').slice(0, 12) + 'P' + r.slice(13) : r)), wind: 0, mirror: true })
+    step(w, 0.3)
+    const x0 = w.player.x
+    step(w, 0.8)
+    expect(w.player.x).toBeLessThan(x0 - 30)
+  })
+  it('çözücü dikenli yarıkları ölçüyü bekleyerek aşar', () => {
+    const map = ['                              ', '                              ', ' P                          E ', 'şşşşşşş^^şşşşşşş^^şşşşşşş#####']
+    const r = solve({ ...LEVELS[0], map, wind: 0 }, { exitOnly: true, budget: 20000 })
+    expect(r.won).toBe(true)
   })
 })
