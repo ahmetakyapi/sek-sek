@@ -1,52 +1,58 @@
+# Tek iş, tek koşu: GitHub Actions dakikası kıt (aylık 2.000 dk). Kural CLAUDE.md "CI ve test bütçesi"nde.
+# Önce aynı adımlar yerelde koşar; PR yalnız iş hazır olunca açılır ve PR başına tek CI koşusu hedeflenir.
+# Yeni test gerekirse bu işin içine eklenir; yeni workflow, matris ya da ikinci iş açılmaz.
 name: CI
 on:
-  push:
-    branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ['docs/**', '**/*.md', '.claude/**', 'shots/**']
+  workflow_dispatch:
+    inputs:
+      hepsi:
+        description: 'Bütün şehirleri çözücüyle tara (uzun sürer, dakika yer)'
+        type: boolean
+        default: false
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
-      # her şehir oyunun her köşesine kayıtlı mı (CI matrisi, madalya, görsel, metin, diyalog, koordinat)
+      # her şehir oyunun her köşesine kayıtlı mı (madalya, görsel, metin, diyalog, koordinat)
       - run: npx tsx scripts/city-check.ts
       - run: npm test
       - run: npm run build
-
-  # her şehir gerçek fizikle ayrı bir işte: bölüm (çözücü) → yeniden doğuş (her bayraktan çıkışa) → boss (bot + zayıf oyuncu).
-  # Üç denetim aynı işte sırayla koşar (npm ci bir kez); yavaş şehirler birbirini beklemez.
-  # Şehir listesi: npx tsx -e "import { LEVELS } from './game/levels'; console.log(LEVELS.map(l=>l.id).join(' '))"
-  levels:
-    runs-on: ubuntu-latest
-    # çözücüsü uzun süren şehirlere daha geniş süre. Yerelde (4 çekirdek, paralel) verify-levels: Nevşehir ~17 dk;
-    # İzmir, Konya, Gaziantep, Trabzon, Kayseri, Amasya, Ordu, Hatay, Çorum, Mersin 3-9 dk; gerisi 1 dk altı. verify-respawn
-    # her bayraktan yeniden çözdüğü için bunun birkaç katını sürebilir.
-    timeout-minutes: ${{ matrix.level == 'nevsehir' && 120 || contains(fromJSON('["izmir","konya","gaziantep","trabzon","kayseri","amasya","ordu","hatay","corum","mersin","karabuk","aydin","balikesir","elazig","afyon","bingol","kastamonu","samsun","bolu","erzincan","gumushane","tunceli","hakkari","nigde","siirt","batman","igdir","mus","sirnak","roma","prag","viyana","lizbon","londra","berlin","budapeste","newyork","buenosaires","cusco","pekin","semerkant"]'), matrix.level) && 75 || 30 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        level: [istanbul, edirne, kocaeli, bursa, eskisehir, canakkale, izmir, antalya, ankara, konya, nevsehir, kayseri, adana, hatay, gaziantep, sanliurfa, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, van, erzurum, ardahan, amasya, mugla, bayburt, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak, atina, roma, paris, amsterdam, prag, viyana, barselona, lizbon, londra, berlin, venedik, budapeste, newyork, meksiko, havana, rio, buenosaires, cusco, tokyo, kyoto, seul, pekin, bangkok, semerkant]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Bölüm (verify-levels)
-        run: npx tsx scripts/verify-levels.ts ${{ matrix.level }}
-      - name: Yeniden doğuş (verify-respawn)
-        if: ${{ !cancelled() }}
-        run: npx tsx scripts/verify-respawn.ts ${{ matrix.level }}
-      - name: Boss (bossbot)
-        if: ${{ !cancelled() }}
-        run: npx tsx scripts/bossbot.ts ${{ matrix.level }}
-      - name: Kovalamaca (verify-chase; yalnız CHASE_OK şehirleri FAIL verebilir)
-        if: ${{ !cancelled() }}
-        run: npx tsx scripts/verify-chase.ts ${{ matrix.level }}
+      # gerçek fizikle şehir denetimi yalnız değişen şehirlerde (+ motor değiştiyse her defterden bir nöbetçi şehir)
+      - name: Şehirler (bölüm, yeniden doğuş, boss, kovalamaca)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEPSI: ${{ inputs.hepsi }}
+        run: |
+          if [ "$HEPSI" = "true" ]; then cities=$(npx tsx scripts/ci-cities.ts --hepsi)
+          elif [ -n "$BASE" ]; then cities=$(npx tsx scripts/ci-cities.ts "$BASE")
+          else cities=""; fi
+          if [ -z "$cities" ]; then echo "değişen şehir yok"; exit 0; fi
+          echo "şehirler: $cities"
+          fail=0
+          for c in $cities; do
+            ok=1
+            npx tsx scripts/verify-levels.ts "$c" > "/tmp/$c.log" 2>&1 || ok=0
+            npx tsx scripts/verify-respawn.ts "$c" >> "/tmp/$c.log" 2>&1 || ok=0
+            npx tsx scripts/bossbot.ts "$c" >> "/tmp/$c.log" 2>&1 || ok=0
+            npx tsx scripts/verify-chase.ts "$c" >> "/tmp/$c.log" 2>&1 || ok=0
+            grep -q '^FAIL' "/tmp/$c.log" && ok=0
+            if [ $ok = 1 ]; then echo "✓ $c"; else echo "✗ $c"; tail -40 "/tmp/$c.log"; fail=1; fi
+          done
+          exit $fail

@@ -13326,7 +13326,6 @@ const PAINT: Record<CityKey, Painter> = {
     const slam = b.move === 'sweep' && b.state === 'attack'
     const SKIN = out ? '#5aa06a' : '#3e9a5e'
     const SKIN_D = '#1e5a36'
-    const SKIN_L = '#7ed08e'
     const GOLD = '#f2c23a'
     const GOLD_D = '#a8761a'
     const RED = '#c8302e'

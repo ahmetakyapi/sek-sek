@@ -25,6 +25,16 @@ Her oturumda yüklenen kısa haritadır; konuların ayrıntısı `.claude/rules/
    Model adı yazma.
 5. **Ölü kod bırakma.** Kullanılmayan export, prop, dosya ve yorum satırına alınmış kodu sil;
    `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz kalsın.
+6. **CI ve test bütçesi (kalıcı kural, 12 Aralık 2026, kullanıcı: "testleri azaltsınlar", "yeni test işi eklense bile tutarlı
+   olsun").** GitHub Actions dakikası ayda 2.000 ve Aralık'ta %90'ı doldu (eski matris bir PR'da ~430 dk yiyordu). Kural:
+   - Önce yerelde: 2. maddedeki zincir ve değişen şehirler için `bash scripts/verify-all.sh <id ...>` push'tan **önce** geçer.
+   - PR başına tek CI koşusu: iş parça parça PR'a bölünmez, az sayıda büyük PR açılır; PR'a düzeltme için art arda push atılmaz,
+     düzeltmeler yerelde doğrulanıp tek push'ta gider. Yarım iş taslak (draft) PR'dadır; CI taslakta koşmaz.
+   - CI tek workflow, tek iş: kurulum (önbellekli) → typecheck → city-check → test → build → yalnız değişen şehirlerin
+     çözücü denetimi (`scripts/ci-cities.ts`). `main`e push'ta CI koşmaz (aynı ağaç PR'da test edildi). Bütün şehir taraması yalnız elle.
+   - Yeni test gerçek bir davranışı koruyorsa eklenir ama mevcut `npm test`e ya da bu işin adımlarına; yeni workflow, matris
+     ya da ikinci iş açılmaz. Yinelenen ya da hiçbir şey yakalamayan testi silmek serbesttir.
+   - concurrency/cancel-in-progress, `paths-ignore` (docs, .md) ve `timeout-minutes` yerinde kalır.
 
 ## Proje haritası (kısa; uzunu `.claude/proje-haritasi.md`)
 
