@@ -254,8 +254,8 @@ export const SCALES: Record<CityKey, Makam> = {
   rio: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // TASLAK: Buenos Aires makamı (yalnız efektler; .claude/rules/ses.md)
   buenosaires: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
-  // TASLAK: Cusco makamı (yalnız efektler; .claude/rules/ses.md)
-  cusco: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Cusco: And pentatoniği (huaynonun beş perdelik minörü; quena ve charangonun dizisi), boş perdeler bir üst komşuyu tekrarlar
+  cusco: { root: 57, steps: [0, 3, 3, 5, 7, 10, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

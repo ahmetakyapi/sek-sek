@@ -158,5 +158,5 @@ export const BOSS_LINES: Record<CityKey, { wake: [string, string]; tired: [strin
   havana: { wake: ['Malecón benim kıyım! Kıskaçlarım hazır!', 'The Malecón is my shore! My claws are ready!'], tired: ['Dalga gelsin de biraz serinleyeyim…', 'Let a wave come so I can cool off…'], ouch: ['Kabuğum, kabuğum!', 'My shell, my shell!'] },
   rio: { wake: ['TASLAK: Rio de Janeiro uyanış', 'TASLAK: Rio de Janeiro wake'], tired: ['TASLAK: Rio de Janeiro yorgun', 'TASLAK: Rio de Janeiro tired'], ouch: ['TASLAK: Rio de Janeiro ah', 'TASLAK: Rio de Janeiro ouch'] },
   buenosaires: { wake: ['TASLAK: Buenos Aires uyanış', 'TASLAK: Buenos Aires wake'], tired: ['TASLAK: Buenos Aires yorgun', 'TASLAK: Buenos Aires tired'], ouch: ['TASLAK: Buenos Aires ah', 'TASLAK: Buenos Aires ouch'] },
-  cusco: { wake: ['TASLAK: Cusco uyanış', 'TASLAK: Cusco wake'], tired: ['TASLAK: Cusco yorgun', 'TASLAK: Cusco tired'], ouch: ['TASLAK: Cusco ah', 'TASLAK: Cusco ouch'] },
+  cusco: { wake: ['Apu’ların doruğundan seni gördüm, küçük yolcu!', 'From the peaks of the Apus I saw you, little traveller!'], tired: ['Bu ince havada benim bile soluğum kesildi…', 'Even I am out of breath in this thin air…'], ouch: ['Tüylerimi kabarttın; dağların efendisine bak!', 'You ruffled my feathers; behold the lord of the mountains!'] },
 }

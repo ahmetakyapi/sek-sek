@@ -3771,6 +3771,43 @@ export class Renderer {
         for (let i = 0; i < 7; i++) rect(b, x - 4 + i * 4, bot - 32, 4, 2, i % 2 ? '#2e6ab8' : '#f2c232')
         break
       }
+      case 'cusco': {
+        // San Pedro Pazarı'nın dokuma tezgâhı: önü çizgili aguayo örtülü masa, üstünde katlı alpaka battaniyeleri, ipte sallanan
+        // kulaklıklı chullolar (ponponlu örgü başlık); tepede kırmızı-sarı-yeşil çizgili And tentesi
+        rect(b, x - 4, bot - 9, 26, 9, '#c8323a')
+        const AG = ['#f2c232', '#2e8a5a', '#e8467a', '#2e5aa8', '#f8f4ec']
+        for (let i = 0; i < 5; i++) rect(b, x - 4, bot - 8 + i * 2, 26, 1, AG[i])
+        for (let i = 0; i < 6; i++) rect(b, x - 2 + i * 4, bot - 7, 1, 1, '#1e1a24')
+        rect(b, x - 5, bot - 10, 28, 1, '#8a5a36')
+        // katlı battaniyeler
+        const ST = ['#a8643a', '#e8e2d6', '#c8323a', '#5a7ab0']
+        for (let i = 0; i < 4; i++) {
+          rect(b, x - 2, bot - 12 - i * 2, 10, 2, ST[i])
+          rect(b, x - 2, bot - 12 - i * 2, 10, 1, 'rgba(255,255,255,0.25)')
+        }
+        // ipte üç chullo, rüzgârda hafif sallanır
+        rect(b, x - 5, bot - 26, 30, 1, '#5a3c26')
+        const CH = [['#c8323a', '#f2c232'], ['#2e5aa8', '#f8f4ec'], ['#2e8a5a', '#e8467a']]
+        for (let i = 0; i < 3; i++) {
+          const cx = x + 1 + i * 8 + Math.round(Math.sin(this.t * 1.3 + i * 1.7) * 0.6)
+          const [m, s] = CH[i]
+          rect(b, cx, bot - 25, 5, 4, m)
+          rect(b, cx, bot - 23, 5, 1, s)
+          rect(b, cx - 1, bot - 21, 2, 3, m)
+          rect(b, cx + 4, bot - 21, 2, 3, m)
+          disc(b, cx - 1, bot - 17, 1, s)
+          disc(b, cx + 6, bot - 17, 1, s)
+          rect(b, cx + 2, bot - 26, 1, 1, s)
+        }
+        rect(b, x + 13, bot - 15, 6, 5, '#8a5a36')
+        rect(b, x + 13, bot - 15, 6, 1, '#b4825a')
+        rect(b, x + 14, bot - 14, 4, 3, '#e8e2d6')
+        rect(b, x - 6, bot - 31, 1, 21, '#5a3c26')
+        rect(b, x + 25, bot - 31, 1, 21, '#5a3c26')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, ['#c8323a', '#f2c232', '#2e8a5a'][i % 3])
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
       case 'meksiko': {
         // alebrije tezgâhı: boyalı ahşap masa, üstünde nokta nokta boyalı kanatlı jaguar, boynuzlu balık ve kedi; tepede papel
         // picado (renkli delikli kâğıt bayraklar) sallanır
@@ -5831,6 +5868,32 @@ export class Renderer {
         const gl = 0.75 + 0.25 * Math.sin(this.t * 1.4)
         disc(b, x + 16, bot - 37, 3, `rgba(106,208,138,${gl.toFixed(2)})`)
         rect(b, x + 15, bot - 39, 1, 1, '#d4f8e0')
+        break
+      }
+      case 'cusco': {
+        // Hatunrumiyoc'un on iki köşeli taşı: harçsız İnka duvarında komşularına kusursuz oturan iri andezit; ayakta bir saksı
+        // kırmızı sardunya
+        rect(b, x - 1, bot - 26, 22, 26, '#4e4a4c')
+        for (const [dx, dy, w, h] of [[0, -26, 7, 6], [8, -26, 12, 5], [0, -19, 4, 9], [17, -20, 4, 10], [0, -9, 9, 9], [10, -9, 11, 9]] as const) {
+          rect(b, x + dx, bot + dy, w, h, '#7a746e')
+          rect(b, x + dx, bot + dy, w, 1, '#9a948c')
+        }
+        // on iki köşe: kademeli kenarlarla çokgen
+        for (const [dx, dy, w] of [[7, -20, 7], [5, -19, 11], [5, -18, 12], [4, -17, 13], [4, -16, 13], [5, -15, 12], [4, -14, 13], [4, -13, 13], [5, -12, 11], [6, -11, 9], [8, -10, 6]] as const)
+          rect(b, x + dx, bot + dy, w, 1, '#8a847a')
+        rect(b, x + 7, bot - 20, 7, 1, '#b4ac9e')
+        rect(b, x + 5, bot - 19, 2, 1, '#b4ac9e')
+        rect(b, x + 4, bot - 17, 1, 3, '#b4ac9e')
+        rect(b, x + 14, bot - 15, 2, 4, '#5e5852')
+        rect(b, x + 8, bot - 11, 6, 1, '#5e5852')
+        rect(b, x + 8, bot - 17, 2, 1, '#a49c90')
+        // sardunya saksısı
+        rect(b, x + 21, bot - 5, 5, 5, '#b8643a')
+        rect(b, x + 21, bot - 5, 5, 1, '#d8885a')
+        rect(b, x + 22, bot - 8, 1, 3, '#3e7a3a')
+        rect(b, x + 24, bot - 9, 1, 4, '#3e7a3a')
+        disc(b, x + 22, bot - 9, 1.4, '#e8323a')
+        disc(b, x + 24.5, bot - 10, 1.4, '#e8323a')
         break
       }
       case 'meksiko': {
@@ -11016,7 +11079,7 @@ interface Pop {
 /** Renkli blokların şehre özgü kılığı: mantık aynı (plaka rengi değiştirir), görüntü şehre göre */
 /** haritanın tepesine dayanınca göğe dek süren (çizilen) değişken karolar: sim'de o an katıysa göğe kadar katıdır */
 const SKY_PILLAR = new Set<number>([BLOCK_A, BLOCK_B, RHYTHM_A, RHYTHM_B, DOOR, BOSS_GATE])
-const SWITCH_SKIN: Partial<Record<CityKey, 'shadow' | 'daynight'>> = { bursa: 'shadow', van: 'daynight' }
+const SWITCH_SKIN: Partial<Record<CityKey, 'shadow' | 'daynight'>> = { bursa: 'shadow', van: 'daynight', cusco: 'daynight' }
 
 /** hayalet atkısı: soluk, gri-mavi (filtre yerine) */
 const GHOST_SCARF = '#aab6cc'
