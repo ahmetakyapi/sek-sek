@@ -5245,8 +5245,35 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     one(-2.4, -0.3, '#d83a3a', '#7a1414')
     one(2.4, 0.3, '#f2c232', '#9a6e0a')
   },
-  // TASLAK: artist ajanı Rio de Janeiro hatırasını çizer
-  rio: (c) => KEEPSAKES.havana(c),
+  // Brigadeiro: kakaolu koyu çikolata topu, üstü çikolata kırıntılı; kıvrımlı sarı-yeşil kâğıt kapsülün (forminha) içinde
+  rio: (c) => {
+    // kapsül: kenarı kıvrım kıvrım, ışık sol yanda
+    shape(
+      c,
+      () => {
+        c.moveTo(-6.4, 0.6)
+        for (let i = 0; i <= 8; i++) c.lineTo(-6.4 + i * 1.6, i % 2 ? 1.6 : 0.4)
+        c.lineTo(4.6, 5.2)
+        c.quadraticCurveTo(0, 6.2, -4.6, 5.2)
+        c.closePath()
+      },
+      '#f2c232',
+      '#9a6e0a',
+    )
+    if (!halo) {
+      for (let i = 0; i < 5; i++) line(c, [-4.4 + i * 2.2, 1.4, -3.6 + i * 1.8, 5.2], 0.4, '#2a9a5a', false)
+      dab(c, -4.4, 3, 0.8, 1.8, 'rgba(255,248,210,0.55)')
+    }
+    // çikolata topu
+    ell(c, 0, -2, 5.2, 4.6, '#5a3020', '#2e160c')
+    if (!halo) {
+      // kırıntılar: kısa, eğik çubuklar
+      const BITS = [[-3.4, -3.6, 0.6], [-1.6, -5.4, -0.5], [0.6, -4.2, 0.9], [2.6, -5, 0.2], [3.6, -2.6, -0.8], [-3.8, -1, -0.3], [-1.2, -1.8, 0.4], [1.4, -0.6, -0.6], [3.4, 0, 0.3], [-2.2, 0.6, 0.8], [0.2, -6.2, 0.1]] as const
+      for (const [x, y, a] of BITS) line(c, [x - Math.cos(a) * 0.7, y - Math.sin(a) * 0.7, x + Math.cos(a) * 0.7, y + Math.sin(a) * 0.7], 0.6, '#2a140a', false)
+      dab(c, -2, -4.4, 1.8, 0.9, 'rgba(255,214,180,0.45)')
+      dab(c, -2.6, -4.8, 0.5, 0.35, 'rgba(255,255,255,0.7)')
+    }
+  },
   // TASLAK: artist ajanı Buenos Aires hatırasını çizer
   buenosaires: (c) => KEEPSAKES.rio(c),
   // TASLAK: artist ajanı Cusco hatırasını çizer
@@ -5475,6 +5502,7 @@ export function drawVehicle(
     else if (opt.city === 'berlin') drawUBahn(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'newyork') drawSubwayNY(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'budapeste') drawTramBp(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'rio') drawBondinho(c, t, w, opt.wire, busy, opt.dir)
     else drawTram(c, t, w, opt.wire, busy)
   } finally {
     end(c)
@@ -6004,6 +6032,53 @@ function drawTram28(c: Ctx, t: number, w: number, wire: [number, number], busy: 
   const swing = busy ? Math.sin(t * 14) * 0.5 : 0
   c.save()
   c.translate(dir > 0 ? w - 0.6 : 0.6, -27)
+  c.rotate(swing)
+  ell(c, 0, 2, 1.4, 1.5, '#e0b04a', '#9a6e24')
+  c.restore()
+}
+
+/**
+ * Rio'nun Santa Teresa bondinhosu (tramvayın yerine; kural ve boy aynı): yanları açık sarı vagon, ahşap sıralar ve ince
+ * direkler (yolcu ortada görünür), üstte yeşil kenarlı tente çatı, havai tel ve tel çubuğu. Basamakta durmak burada gelenek:
+ * yan basamak tahtası gövdenin altından taşar. Kalkarken çan sallanır.
+ */
+function drawBondinho(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1) {
+  const WIRE = -44
+  for (const px of [wire[0] - 1, wire[1] + 1]) line(c, [px, 10, px, WIRE - 2], 0.9, '#4a4f5a', false)
+  line(c, [wire[0] - 1, WIRE, wire[1] + 1, WIRE], 0.4, '#2e323a', false)
+  line(c, [wire[0], 10.2, wire[1], 10.2], 0.7, '#8a929e', false)
+  for (const wx of [7, w - 7]) {
+    ell(c, wx, 8, 2.2, 2.2, '#3a3440', '#24202c')
+    dab(c, wx - 0.6, 7.4, 0.6, 0.6, '#9a96a6')
+  }
+  const Y = '#f4c42c'
+  const YD = '#a8780e'
+  const G = '#2a8a4e'
+  const mx = w / 2
+  const k = busy ? Math.sin(t * 9) * 0.4 : 0
+  line(c, [mx + dir * 3, -32, mx - dir * 8, WIRE + 1 + k], 0.6, '#3a3e48', false)
+  ell(c, mx - dir * 8, WIRE + 0.6 + k, 0.9, 0.9, '#5a5e68')
+  // alt gövde ve yan basamak tahtası
+  poly(c, [-1, -6, w + 1, -6, w + 0.4, 6.6, -0.4, 6.6], Y, YD)
+  line(c, [-0.6, -1.6, w + 0.6, -1.6], 0.8, G, false)
+  poly(c, [-2.4, 3.2, w + 2.4, 3.2, w + 2.4, 4.8, -2.4, 4.8], '#7a5634', '#4a3220')
+  // açık yan: ahşap sıra arkalıkları ve ince direkler (cam yok, arkası görünür)
+  const n = Math.max(2, Math.round(w / 9))
+  const pw = w / n
+  for (let i = 1; i < n; i++) line(c, [i * pw - 1.6, -6, i * pw - 1.6, -12.4], 0.9, '#8a5e34', false)
+  for (let i = 0; i <= n; i++) line(c, [i * pw, -6, i * pw, -29.4], 0.8, '#c8961e', false)
+  // tente çatı: krem üst, yeşil kenar şeridi; önde hat tabelası
+  poly(c, [-2.4, -33.6, w + 2.4, -33.6, w + 1.4, -29.2, -1.4, -29.2], '#f4ecd8', '#b8a27a')
+  line(c, [-1.6, -29.8, w + 1.6, -29.8], 1, G, false)
+  line(c, [-2, -33.2, w + 2, -33.2], 0.5, '#fffaf0', false)
+  const fx = dir > 0 ? w - 7 : 1
+  poly(c, [fx, -28.6, fx + 6, -28.6, fx + 6, -26.2, fx, -26.2], '#2a2630')
+  line(c, [fx + 1.4, -27.4, fx + 4.6, -27.4], 0.6, '#f6c835', false)
+  lit(c, w * 0.3, -2, w * 0.22, 1.2)
+  // ön direkte çan
+  const swing = busy ? Math.sin(t * 14) * 0.5 : 0
+  c.save()
+  c.translate(dir > 0 ? w - 0.6 : 0.6, -24)
   c.rotate(swing)
   ell(c, 0, 2, 1.4, 1.5, '#e0b04a', '#9a6e24')
   c.restore()

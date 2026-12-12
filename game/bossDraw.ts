@@ -12265,8 +12265,85 @@ const PAINT: Record<CityKey, Painter> = {
     c.restore()
     aura(c, mood, t, -8, -22, 8, -14)
   },
-  // TASLAK: artist ajanı Rio de Janeiro boss çizimini yazar
-  rio: (c, b, mood, t) => PAINT.havana(c, b, mood, t),
+  // Urca Saguisi: Şeker Somunu'nun ağaçlarında dolaşan küçük maymun, kocaman. Gri-kahve kırçıllı post, kulaklarında
+  // beyaz püskül, alnında beyaz leke, ince halkalı upuzun kuyruk. Sekerken kuyruğu kıvrılır; atarken muzu başının
+  // üstüne kaldırır; dalarken dört ayağını toplar. Yorgunken kuyruğunu yere sarkıtır, püskülleri iner
+  rio: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const low = beat(mood) || mood === 'sleep'
+    const toss = b.move === 'throw' && b.state === 'warn'
+    const tuck = air && b.move === 'dive'
+    const FUR = '#8a8278'
+    const FUR_D = '#5a5048'
+    const FUR_L = '#b4aca0'
+    const FACE = '#e8cdb0'
+    const TUFT = '#fbf8f0'
+    c.save()
+    c.scale(b.w / 22, b.h / 24)
+    const sq = low ? 2.4 : 0
+    // kuyruk: arkada S kıvrımı, halka halka; yorgunken yere sarkar
+    const sw = Math.sin(t * 3) * 1.4
+    const tail = low
+      ? [-6, -6 + sq, -10, -3, -14, -0.6, -18, -0.4, -21, -1.4]
+      : [-6, -7 + sq, -11, -10 + sw * 0.4, -14, -16 + sw, -12, -21 + sw, -8.4, -22.6 + sw * 0.6]
+    stroke(c, tail, 2.4, FUR_D)
+    for (let i = 1; i < tail.length / 2 - 1; i++) {
+      const x = (tail[i * 2] + tail[i * 2 + 2]) / 2
+      const y = (tail[i * 2 + 1] + tail[i * 2 + 3]) / 2
+      dab(c, x, y, 1, 1, FUR_L)
+    }
+    // arka bacaklar: çömelik; dalarken toplanır
+    const legY = tuck ? -5 : -2.6
+    for (const k of [-1, 1]) {
+      ell(c, k * 3.6 - 0.6, legY - 2 + sq * 0.4, 3.2, 3.6, k < 0 ? FUR_D : FUR, FUR_D)
+      fine(() => ell(c, k * 3.6 + 1.2, legY + 1.6 - (tuck ? 1 : 0), 2, 1.1, '#3e342e'))
+    }
+    // gövde: kırçıllı post, sırtta enine soluk çizgiler
+    ell(c, -0.6, -10 + sq, 6.4, 6.8, FUR, FUR_D)
+    for (const y of [-14, -11.4, -8.8]) hair(c, [-5.6, y + sq, -2.2, y - 0.8 + sq], 0.6, 'rgba(230,224,212,0.55)')
+    dab(c, -2.4 * LIT, -13.6 + sq, 2.6, 1.4, 'rgba(255,248,236,0.28)')
+    // ön kollar: atarken muz başın üstünde
+    const hand: [number, number] = toss ? [3.2, -26 + sq] : low ? [5, -2] : tuck ? [4, -6] : [5.6, -6.4 + sq]
+    stroke(c, [2.8, -12 + sq, toss ? 4.4 : 5.4, toss ? -18 + sq : -9 + sq, hand[0], hand[1]], 2, FUR_D)
+    if (toss || mood === 'angry') {
+      c.save()
+      c.translate(hand[0] + 0.6, hand[1] - (toss ? 1.2 : 0.4))
+      c.rotate(toss ? -0.6 + Math.sin(t * 12) * 0.2 : 0.4)
+      fine(() => {
+        blob(
+          c,
+          () => {
+            c.moveTo(-3.6, 0.6)
+            c.quadraticCurveTo(0, 3.6, 3.8, -0.8)
+            c.quadraticCurveTo(0, 1.4, -3.6, 0.6)
+          },
+          '#f2d43a',
+          shade('#b8941c', 0.6, -0.5),
+        )
+        ell(c, 3.9, -0.9, 0.6, 0.6, '#5a4418')
+      })
+      c.restore()
+    }
+    // baş: yuvarlak, açık ten rengi yüz, alında beyaz leke
+    const hx = 3.2
+    const hy = -18.6 + sq * 1.2
+    // kulak püskülleri: beyaz, kabarık; yorgunken iner
+    for (const k of [-1, 1]) {
+      const droop = low ? 2.4 : 0
+      const fl = Math.sin(t * 5 + k) * 0.3
+      puff(c, hx + k * 5.4, hy - 2.4 + droop, 2.6, 2.2 + fl, 6, 1.4, TUFT, '#cfc8bc')
+    }
+    ell(c, hx, hy, 5, 4.8, FUR_D, '#3a322c')
+    ell(c, hx + 0.8, hy + 0.8, 3.4, 3.4, FACE, '#c4a080')
+    dab(c, hx + 0.4, hy - 3.6, 1.2, 0.9, TUFT)
+    eye(c, hx - 0.6, hy - 0.4, 1.2, mood, t)
+    eye(c, hx + 2.4, hy - 0.4, 1.2, mood, t)
+    fine(() => ell(c, hx + 1, hy + 1.8, 0.7, 0.45, '#4a3a34'))
+    mouth(c, hx + 1, hy + 2.9, 1.2, mood, t)
+    gloss(c, hx, hy, -2.2, -2.8, 1.4, 0.35)
+    c.restore()
+    aura(c, mood, t, hx + 4, hy - 3, hx - 1, hy - 6)
+  },
   // TASLAK: artist ajanı Buenos Aires boss çizimini yazar
   buenosaires: (c, b, mood, t) => PAINT.rio(c, b, mood, t),
   // TASLAK: artist ajanı Cusco boss çizimini yazar

@@ -1,38 +1,43 @@
 import type { Prelude } from './types'
 
-/** Rio de Janeiro meydan yolu: TASLAK (level-designer dolduracak: şehre özgü tek bulmaca + saklı nazar boncuğu !). */
+/**
+ * Sambadrom: karnaval geçidinin caddesi (passarela) dikenli bir hendek; üstünde samba ritmiyle yanıp sönen taşlar ({ ve }
+ * iki takım, 1,6 sn'de bir yer değiştirir). Ortada bir alegori arabasının taş kaidesinde soluklanılır; ikinci dizi bir
+ * kademe yukarıda. Hendeğin ardında tribün (arquibancada) basamak basamak yükselir, tepesinde bayrak. Nazar boncuğu
+ * tribünün tepesinin üstünde, ritim taşının üstünde: taş belirince üstüne zıplayan alır (yüksek zıplayan tribünden de).
+ */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['TASLAK: meydan yolunun tabelası (Rio de Janeiro): bulmacanın kuralını tek cümlede söyle.'],
-  hintsEn: ['TASLAK: the square road sign (Rio de Janeiro): state the puzzle\'s rule in one sentence.'],
-  npcs: [{ name: 'Rio de Janeiro Meydancısı (TASLAK)', look: 'amca', text: 'TASLAK: Rio de Janeiro meydanını anlatır, nazar boncuğunun yerini üstü kapalı söyler.' }],
-  npcsEn: [{ name: 'The Square Keeper of Rio de Janeiro (TASLAK)', text: 'TASLAK: describes the square of Rio de Janeiro and hints where the evil eye bead hides.' }],
+  hints: ['Sambadrom: taşlar samba ritmiyle yanar söner. Yanıp sönen az sonra kaybolur, öbürü belirir: belirirken üstüne zıpla, hendeğe düşme. Sonra tribünün basamaklarından çık.'],
+  hintsEn: ['The Sambadrome: the stones flash on and off to the rhythm of samba. The flashing one will soon disappear and the other appears: jump onto it as it appears, and don’t fall into the trench. Then climb the steps of the stands.'],
+  npcs: [{ name: 'Bateri Şefi Tião', look: 'amca', text: 'Karnavalda okulumuzun davulcuları çalmaya başladı mı tribünler titrer; bu taşlar bile ritme uyar, biri sönerken öbürü yanar. Tribünün tepesine çıkınca başını kaldır: bir ritim taşının üstünde mavi bir parıltı var.' }],
+  npcsEn: [{ name: 'Tião the Bateria Leader', text: 'At Carnival, when our school’s drummers start to play, the stands shake; even these stones keep the rhythm, one goes dark as the other lights up. When you reach the top of the stands, look up: there’s a blue glint above a rhythm stone.' }],
   chunks: [
     [
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      ' ?  n                         !                             ',
-      '############################################################',
-      '############################################################',
-      '############################################################',
-      '############################################################',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                                        ',
+      '                                                        !               ',
+      '                                                       }}               ',
+      '                                                                        ',
+      '                                                      F                 ',
+      '                                                    ######              ',
+      '                                                    ######              ',
+      '                                                  ##########            ',
+      '                               {{  }}             ##########            ',
+      '                {{  }}   ###           {{       ##############          ',
+      '   ?   n                 ###                    ##############          ',
+      '##############           ###                ############################',
+      '##############^^^^^^^^^^^###^^^^^^^^^^^^^^^^############################',
+      '########################################################################',
+      '########################################################################',
     ],
   ],
 }

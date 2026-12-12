@@ -250,8 +250,8 @@ export const SCALES: Record<CityKey, Makam> = {
   meksiko: { root: 57, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
   // Havana: majör, son cubano'nun ve salsanın açık dizisi
   havana: { root: 60, steps: [0, 2, 4, 5, 7, 9, 11, 12] },
-  // TASLAK: Rio de Janeiro makamı (yalnız efektler; .claude/rules/ses.md)
-  rio: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Rio de Janeiro: lidya dominant (akustik dizi), choronun ve Brezilya şarkılarının parlak, artırılmış dördüncülü dizisi
+  rio: { root: 55, steps: [0, 2, 4, 6, 7, 9, 10, 12] },
   // TASLAK: Buenos Aires makamı (yalnız efektler; .claude/rules/ses.md)
   buenosaires: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // TASLAK: Cusco makamı (yalnız efektler; .claude/rules/ses.md)

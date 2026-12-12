@@ -3831,6 +3831,35 @@ export class Renderer {
         rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
+      case 'rio': {
+        // brigadeiro tezgâhı: önü yeşil boyalı tahta, sarı şerit; tepside kâğıt kapsüllerde çikolata kırıntılı brigadeirolar,
+        // yanında pipetli yeşil hindistancevizi; yeşil-sarı çizgili tente
+        rect(b, x - 4, bot - 9, 26, 9, '#2a8a4e')
+        rect(b, x - 4, bot - 9, 3, 9, '#4aac6a')
+        rect(b, x - 4, bot - 5, 26, 1, '#f2c232')
+        rect(b, x - 5, bot - 10, 28, 1, '#e8dcc0')
+        // tepsi ve brigadeirolar
+        rect(b, x - 2, bot - 11, 14, 1, '#c8ccd4')
+        for (let i = 0; i < 4; i++)
+          for (let j = 0; j < 2; j++) {
+            const bx = x - 1 + i * 3 + j
+            const by = bot - 13 - j * 2
+            rect(b, bx, by + 1, 3, 1, j ? '#2a8a4e' : '#f2c232')
+            disc(b, bx + 1, by, 1.3, '#4a2618')
+            rect(b, bx, by - 1, 1, 1, '#8a5a3a')
+          }
+        // hindistancevizi: yeşil kabuk, kesik tepe, pembe pipet
+        disc(b, x + 17, bot - 13, 3, '#5ab048')
+        rect(b, x + 15, bot - 15, 2, 2, '#8ad06a')
+        rect(b, x + 16, bot - 16, 3, 1, '#f4ecd2')
+        rect(b, x + 18, bot - 21, 1, 5, '#f28cb4')
+        rect(b, x + 18, bot - 21, 2, 1, '#f28cb4')
+        rect(b, x - 6, bot - 31, 1, 21, '#6a4a34')
+        rect(b, x + 25, bot - 31, 1, 21, '#6a4a34')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f2c232' : '#2a8a4e')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
       case 'londra': {
         // çay tezgâhı: koyu yeşil tahta tezgâh, musluklu gümüş çay kazanı (buhar), örgü kılıflı demlik, mavi bantlı fincan,
         // pasta tabağında kaymak ve çilek reçelli scone'lar; yeşil-krem çizgili tente
@@ -5867,6 +5896,24 @@ export class Renderer {
           disc(b, x + dx, bot - 3, 3, '#222226')
           disc(b, x + dx, bot - 3, 1.4, '#f4f4f0')
         }
+        break
+      }
+      case 'rio': {
+        // Copacabana kaldırımı: siyah-beyaz dalga desenli taş döşeme parçası, üstünde çizgili plaj şemsiyesi ve kum
+        rect(b, x - 1, bot - 3, 22, 3, '#f4f0e6')
+        for (let i = 0; i < 22; i++) {
+          const wy = Math.round(Math.sin(i * 0.75) * 1)
+          rect(b, x - 1 + i, bot - 2 + wy, 1, 1, '#2a2a30')
+        }
+        rect(b, x + 1, bot - 5, 9, 2, '#ecd29a')
+        rect(b, x + 5, bot - 22, 1, 17, '#e8e4dc')
+        for (let i = 0; i < 4; i++) rect(b, x - 2 + i * 3, bot - 22 + Math.abs(i - 1.5) * 1, 3, 3, i % 2 ? '#f8f4ec' : '#e8463a')
+        rect(b, x, bot - 24, 11, 2, '#e8463a')
+        rect(b, x + 3, bot - 25, 5, 1, '#e8463a')
+        // hindistancevizi, pipetiyle
+        disc(b, x + 15, bot - 6, 2.4, '#5ab048')
+        rect(b, x + 14, bot - 8, 2, 1, '#f4ecd2')
+        rect(b, x + 16, bot - 12, 1, 4, '#f28cb4')
         break
       }
       case 'londra': {

@@ -198,8 +198,9 @@ const LOOK: Record<CityKey, Look> = {
   meksiko: { mat: 'cyclop', cap: 'dry' },
   // Havana: mercan kireçtaşı (piedra de cantería), gözenekli krem kaya; üstü taş silme
   havana: { mat: 'karst', cap: 'stone' },
-  // TASLAK: Rio de Janeiro zemin malzemesi ve örtüsü
-  rio: { mat: 'rock', cap: 'grass' },
+  // Rio de Janeiro: Şeker Somunu'nun ve Corcovado'nun ılık gri granit-gnays kayası, iri yuvarlanmış benekli bloklar; üstü taş silme,
+  // altında Copacabana'nın siyah-beyaz dalgalı calçada şeridi
+  rio: { mat: 'granite', cap: 'calcada' },
   // TASLAK: Buenos Aires zemin malzemesi ve örtüsü
   buenosaires: { mat: 'rock', cap: 'grass' },
   // TASLAK: Cusco zemin malzemesi ve örtüsü
