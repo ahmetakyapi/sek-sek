@@ -11,7 +11,7 @@
  */
 import { CITY } from './art'
 import { cb, cbSpike } from './colorBlind'
-import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, DRAWBRIDGE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
+import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, DRAWBRIDGE, LADDER, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
 import { T, type CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
@@ -192,6 +192,18 @@ const LOOK: Record<CityKey, Look> = {
   venedik: { mat: 'quadratum', cap: 'stone' },
   // Budapeşte: Buda'nın krem kireçtaşı, kesme bloklar; üstü taş silme, altında Zsolnay çini şeridi
   budapeste: { mat: 'ashlar', cap: 'zsolnay' },
+  // New York: brownstone cephelerin kahverengi kumtaşı, kesme bloklar; üstü gri beton kaldırım silmesi
+  newyork: { mat: 'ashlar', cap: 'stone' },
+  // Meksiko: tezontle, kızıl volkan taşı; Teotihuacan'ın düzensiz örülmüş taşları gibi çok köşeli; üstü kuru toprak
+  meksiko: { mat: 'cyclop', cap: 'dry' },
+  // Havana: mercan kireçtaşı (piedra de cantería), gözenekli krem kaya; üstü taş silme
+  havana: { mat: 'karst', cap: 'stone' },
+  // TASLAK: Rio de Janeiro zemin malzemesi ve örtüsü
+  rio: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Buenos Aires zemin malzemesi ve örtüsü
+  buenosaires: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Cusco zemin malzemesi ve örtüsü
+  cusco: { mat: 'rock', cap: 'grass' },
 }
 
 /**
@@ -469,8 +481,9 @@ function seedOf(key: string, k: number): [number, number] {
  */
 const tileOf = (w: World, tx: number, ty: number) => {
   const r = w.raw(tx, ty)
-  // açılır köprü (DRAWBRIDGE) saate bağlı kalkar: render.ts drawDrawbridgesHD çizer
-  return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
+  // açılır köprü (DRAWBRIDGE) saate bağlı kalkar: render.ts drawDrawbridgesHD çizer; yangın merdiveni (LADDER) iner ve
+  // toplanır: render.ts drawLaddersHD çizer
+  return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 
 export class TerrainHD {

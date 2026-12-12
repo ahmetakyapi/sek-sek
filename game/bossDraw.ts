@@ -12084,6 +12084,193 @@ const PAINT: Record<CityKey, Painter> = {
     else vapor(-2, top, out ? 2 : 3, 0, 0.5)
     c.restore()
   },
+  // Sarı Taksi: yuvarlak hatlı eski New York taksisi; farları göz, ızgarası ağız, tepesinde TAXI lambası. Toslarken öne
+  // eğilir, tekerleri döner, egzozdan duman; seker; bavul atarken bagajı açılır. Yorulunca kaputundan buhar çıkar.
+  newyork: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const run = b.move === 'charge' && b.state === 'attack' && !air
+    const toss = b.move === 'throw' && (b.state === 'warn' || b.state === 'attack')
+    const low = beat(mood) || mood === 'sleep'
+    const YEL = '#f2c232'
+    const YEL_D = '#b8861a'
+    c.save()
+    c.scale(b.w / 30, b.h / 22)
+    const sq = low ? 1.6 : 0
+    const tilt = run ? 0.06 : air ? -0.05 : 0
+    c.rotate(tilt)
+    // egzoz dumanı
+    if (run || mad(mood))
+      for (let i = 0; i < 4; i++) {
+        const k = frac(t * 2 + i / 4)
+        dab(c, -15 - k * 7, -3 - k * 3, 1.2 + k * 2, 1 + k * 1.4, `rgba(200,200,206,${(0.6 * (1 - k)).toFixed(3)})`)
+      }
+    // tekerler: dönen jant
+    const spin = run ? t * 18 : 0
+    for (const x of [-8.6, 8.6]) {
+      ell(c, x, -3.2, 3.4, 3.4, '#26262a')
+      ell(c, x, -3.2, 1.6, 1.6, '#c8c8d0')
+      hair(c, [x + Math.cos(spin) * 1.4, -3.2 + Math.sin(spin) * 1.4, x - Math.cos(spin) * 1.4, -3.2 - Math.sin(spin) * 1.4], 0.4, '#6a6a72')
+    }
+    // gövde: alçak yuvarlak kasa, kabin
+    blob(
+      c,
+      () => {
+        c.moveTo(-14.6, -4.6 + sq)
+        c.quadraticCurveTo(-15, -10.6 + sq, -10, -11 + sq)
+        c.lineTo(-6.4, -11.2 + sq)
+        c.quadraticCurveTo(-4.6, -17.4 + sq, 1.6, -17.4 + sq)
+        c.quadraticCurveTo(6.6, -17.4 + sq, 8, -11.2 + sq)
+        c.lineTo(12, -10.6 + sq)
+        c.quadraticCurveTo(15.4, -9.6 + sq, 14.8, -4.6 + sq)
+        c.closePath()
+      },
+      YEL,
+      shade(YEL_D),
+    )
+    // camlar, damalı şerit, krom tampon
+    poly(c, [-4.8, -11.6 + sq, -3.4, -16 + sq, 1, -16 + sq, 1, -11.6 + sq], '#9ec0d4')
+    poly(c, [2.2, -11.6 + sq, 2.2, -16 + sq, 5.4, -16 + sq, 7, -11.6 + sq], '#9ec0d4')
+    for (let i = 0; i < 9; i++) dab(c, -11 + i * 2.6, -8.4 + sq, 0.6, 0.6, i % 2 ? '#26262a' : '#f8f0d8')
+    stroke(c, [-15, -4.2 + sq, 15, -4.2 + sq], 1, '#e4e4ea')
+    gloss(c, 0, -14 + sq, -2, -1, 2.4, 0.4)
+    // tepe lambası
+    fine(() => poly(c, [-1.6, -17.2 + sq, -1.2, -19.4 + sq, 3.4, -19.4 + sq, 3.8, -17.2 + sq], mad(mood) ? '#ffe07a' : '#f8f0d8'))
+    // bagaj: bavul atarken açılır
+    if (toss) fine(() => poly(c, [-14.4, -10.6 + sq, -16, -15.4, -12.2, -15.6, -10.4, -11 + sq], YEL, YEL_D))
+    // farlar göz, ızgara ağız
+    eye(c, 11.4, -8.4 + sq, 1.9, mood, t)
+    fine(() => poly(c, [9.8, -6.4 + sq, 14.6, -6.4 + sq, 14.2, -4.8 + sq, 10.2, -4.8 + sq], '#c8c8d0'))
+    for (let i = 0; i < 3; i++) hair(c, [10.8 + i * 1.3, -6.2 + sq, 10.8 + i * 1.3, -5 + sq], 0.3, '#6a6a72')
+    // yorgunken kaputtan buhar
+    if (low && mood !== 'sleep')
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 1.4 + i / 3)
+        dab(c, 10 + i, -11 - k * 8, 1 + k * 1.6, 0.8 + k, `rgba(240,240,244,${(0.7 * (1 - k)).toFixed(3)})`)
+      }
+    c.restore()
+    aura(c, mood, t, -12, -20, 12, -12)
+  },
+  // Tüylü Yılan (Quetzalcóatl): piramit basamağındaki taş yılan başı canlanmış; yeşil tüy yakalı, pullu kıvrımlı gövde,
+  // turkuaz ve kırmızı boyalı. Toslarken yere yatar, kuyruk vuruşunda kalkar; yeşim atarken ağzını açar.
+  meksiko: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const run = b.move === 'charge' && b.state === 'attack' && !air
+    const lift = b.move === 'sweep' && b.state === 'warn'
+    const spit = b.move === 'volley' && (b.state === 'warn' || b.state === 'attack')
+    const low = beat(mood) || mood === 'sleep'
+    const SC = '#4aa88a'
+    const SC_D = '#2a6a5a'
+    const FE = ['#3ac46a', '#2a9a4a', '#f2c24a', '#e8467a']
+    c.save()
+    c.scale(b.w / 30, b.h / 22)
+    const wave = (x: number) => Math.sin(x * 0.45 + t * (run ? 14 : 3)) * (low ? 0.6 : 1.6)
+    // kuyruk ve gövde: kıvrım kıvrım halkalar (arkadan öne)
+    const tailUp = lift ? -6 : 0
+    for (let i = 0; i < 8; i++) {
+      const x = -13 + i * 2.6
+      const y = -3.6 + wave(x) + (i < 3 ? tailUp * (1 - i / 3) : 0)
+      ell(c, x, y, 2.6 + i * 0.12, 2.6 + i * 0.12, i % 2 ? SC : '#58b89a', SC_D)
+      dab(c, x, y + 1.2, 1.4, 0.6, 'rgba(242,194,74,0.7)')
+    }
+    // çıngırak ucu
+    fine(() => poly(c, [-15.4, -4 + tailUp, -18, -6.4 + tailUp, -17.4, -2.6 + tailUp], '#f2c24a', '#a8862a'))
+    // tüy yakası: başın arkasında yelpaze
+    const hx = 9.6
+    const hy = low ? -6 : run ? -7.4 : -10.6
+    const flare = mad(mood) ? 1.25 : low ? 0.7 : 1
+    for (let i = 0; i < 9; i++) {
+      const a = -Math.PI * 0.95 + (i / 8) * Math.PI * 0.9
+      const L = 7.4 * flare
+      blob(
+        c,
+        () => {
+          c.ellipse(hx - 1 + Math.cos(a) * L * 0.55, hy + Math.sin(a) * L * 0.55, L * 0.5, 1.3, a, 0, Math.PI * 2)
+        },
+        FE[i % FE.length],
+      )
+    }
+    // baş: iri taş başı, kare çene, kırmızı boyalı burun
+    blob(
+      c,
+      () => {
+        c.moveTo(hx - 5, hy - 4.6)
+        c.quadraticCurveTo(hx + 2, hy - 7, hx + 6.6, hy - 3)
+        c.lineTo(hx + 7, hy + (spit ? 0.4 : 1.6))
+        c.lineTo(hx - 4.4, hy + 3.4)
+        c.quadraticCurveTo(hx - 6.4, hy - 0.6, hx - 5, hy - 4.6)
+      },
+      SC,
+      shade(SC_D),
+    )
+    if (spit) {
+      poly(c, [hx + 1, hy + 1.6, hx + 7, hy + 1.2, hx + 6, hy + 4.2, hx - 0.4, hy + 3.4], '#4a1420')
+      dab(c, hx + 4, hy + 2.6, 1.2, 0.7, '#7ad8a8')
+    }
+    dab(c, hx + 5.6, hy - 2.4, 1.2, 0.8, '#d8463a')
+    for (const [dx, dy] of [[-2.4, -3.4], [0, -4.6], [-3.4, -0.6]] as const) dab(c, hx + dx, hy + dy, 0.8, 0.5, 'rgba(242,194,74,0.7)')
+    fine(() => poly(c, [hx + 6.2, hy + 1.4, hx + 6.8, hy + 3.4, hx + 5.4, hy + 1.6], CREAM))
+    eye(c, hx + 2.2, hy - 2.2, 1.7, mood, t)
+    c.restore()
+    aura(c, mood, t, 2, hy - 14, 16, hy - 4)
+  },
+  // Malecón Yengeci: dev kara yengeç; kızıl-mor kabuk, iki iri kıskaç, uzun saplı gözler. Yan yan toslar, kıskaçlarını
+  // şaklatır; sıçrarken bacaklarını toplar. Yorulunca kabuğundan köpük kabarcıkları çıkar.
+  havana: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const run = b.move === 'charge' && b.state === 'attack' && !air
+    const low = beat(mood) || mood === 'sleep'
+    const SH = '#8a2a3a'
+    const SH_L = '#c8465a'
+    c.save()
+    c.scale(b.w / 28, b.h / 20)
+    const sq = low ? 2 : 0
+    // bacaklar: dört çift, yürürken sırayla
+    for (let i = 0; i < 4; i++)
+      for (const s of [-1, 1]) {
+        const ph = t * 16 + i * 1.3 + (s > 0 ? Math.PI : 0)
+        const lift = run ? Math.max(0, Math.sin(ph)) * 1.6 : 0
+        const fx = s * (9 + i * 1.6) + (air ? -s * 2 : 0)
+        stroke(c, [s * (4 + i * 1.4), -6 + sq, s * (8 + i * 1.6), -8 + sq - lift, fx, (air ? -3 : -0.4) - lift], 1.1, i % 2 ? SH : '#7a2232')
+      }
+    // kabuk: geniş yassı oval
+    blob(c, () => c.ellipse(0, -8 + sq, 10.4, 6.4, 0, 0, Math.PI * 2), SH_L, shade(SH))
+    dab(c, -2.4 * LIT, -11 + sq, 4.4, 1.6, 'rgba(255,214,200,0.35)')
+    for (const [x, y] of [[-4, -9], [3, -10], [0, -6.6], [5.4, -7.4], [-6, -6.8]] as const) dab(c, x, y + sq, 0.7, 0.5, 'rgba(90,20,40,0.45)')
+    // kıskaçlar: şaklar
+    const snap = mad(mood) || run ? Math.abs(Math.sin(t * 10)) * 0.5 : 0.15
+    for (const s of [-1, 1]) {
+      const cx = s * 12.4
+      const cy = -10.6 + sq - (run ? 1.2 : 0)
+      stroke(c, [s * 7.6, -9 + sq, s * 10, -11 + sq, cx, cy], 1.6, SH)
+      ell(c, cx + s * 1.6, cy - 1.2, 3, 2.2, SH_L, SH, -s * 0.3)
+      c.save()
+      c.translate(cx + s * 3.6, cy - 1.6)
+      c.rotate(-s * snap)
+      fine(() => poly(c, [0, 0, s * 3.2, -1.6, s * 2.6, 0.4], '#e8c8b0', SH))
+      c.restore()
+    }
+    // saplı gözler
+    const sway = Math.sin(t * 3) * 0.4
+    for (const s of [-1, 1]) {
+      hair(c, [s * 2.2, -13.4 + sq, s * 2.8 + sway, -17 + sq * 1.4], 0.8, SH)
+      eye(c, s * 2.8 + sway, -17.6 + sq * 1.4, 1.5, mood, t)
+    }
+    mouth(c, 0, -6.4 + sq, 1.4, mood, t)
+    // yorgunken köpük kabarcıkları
+    if (low && mood !== 'sleep')
+      for (let i = 0; i < 4; i++) {
+        const k = frac(t * 0.9 + i / 4)
+        dab(c, -3 + i * 2, -10 - k * 9, 0.8 + k * 0.6, 0.8 + k * 0.6, `rgba(240,250,255,${(0.75 * (1 - k)).toFixed(3)})`)
+      }
+    c.restore()
+    aura(c, mood, t, -8, -22, 8, -14)
+  },
+  // TASLAK: artist ajanı Rio de Janeiro boss çizimini yazar
+  rio: (c, b, mood, t) => PAINT.havana(c, b, mood, t),
+  // TASLAK: artist ajanı Buenos Aires boss çizimini yazar
+  buenosaires: (c, b, mood, t) => PAINT.rio(c, b, mood, t),
+  // TASLAK: artist ajanı Cusco boss çizimini yazar
+  cusco: (c, b, mood, t) => PAINT.buenosaires(c, b, mood, t),
 }
 
 /** Yerden çıkan boss'un işareti: kabaran toprak, sıçrayan çakıllar. Termal havuzlu şehirde (`wet`) toprak yerine fokurdayan

@@ -190,6 +190,22 @@ function clockKey(s: Snapshot, w: World, x: number, y: number): string {
   return out
 }
 
+/**
+ * yangın merdiveni oyuncunun yanına gelişine bağlı iner ve toplanır: yakındaki merdivenlerin inik uzunluğu (karo), tıngırdıyor
+ * mu ve boş kaldığı süre (saniyelik dilimler) durumun parçası. Kaba tutulur: merdiven yanındaki her konum bu hâllerle çarpılır
+ */
+function ladderKey(s: Snapshot, w: World, x: number, y: number): string {
+  if (!w.hasLadder) return ''
+  const cx = x / 16
+  const cy = y / 16
+  const near = w.ladders.flatMap((l, i) => {
+    if (Math.abs(l.tx - cx) > 10 || cy < l.top - 8 || cy > l.bottom + 8) return []
+    const [ext, idle, shake] = s.ladders[i]
+    return [`${Math.round(ext / 16)}${shake > 0 ? 's' : ''}${idle > 0 ? 'i' + Math.floor(idle) : ''}`]
+  })
+  return near.length ? `|L${near.join('.')}` : ''
+}
+
 function key(s: Snapshot, w: World) {
   const p = s.player
   // sema halkaları ve tokmaklar ortak saate bağlı: konumları yerine saatin evresi yeter
@@ -228,7 +244,7 @@ function key(s: Snapshot, w: World) {
   const wing = w.hasWing ? (p.wing ? 'g' : '') + s.wings.flatMap(([a], i) => (!a && Math.abs(w.wings[i].x - p.x) < 260 ? [i] : [])).join('.') : ''
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y)
 }
 
 export interface SolveResult {

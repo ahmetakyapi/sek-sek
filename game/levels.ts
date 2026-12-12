@@ -77,6 +77,12 @@ import { road as londraRoad } from './cities/londra'
 import { road as berlinRoad } from './cities/berlin'
 import { road as venedikRoad } from './cities/venedik'
 import { road as budapesteRoad } from './cities/budapeste'
+import { road as newyorkRoad } from './cities/newyork'
+import { road as meksikoRoad } from './cities/meksiko'
+import { road as havanaRoad } from './cities/havana'
+import { road as rioRoad } from './cities/rio'
+import { road as buenosairesRoad } from './cities/buenosaires'
+import { road as cuscoRoad } from './cities/cusco'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1254,6 +1260,12 @@ const DECOR_CYCLE: Record<string, string> = {
   berlin: 'tzl',
   venedik: 'lzt',
   budapeste: 'tzl',
+  newyork: 'lzt',
+  meksiko: 'tzl',
+  havana: 'lzt',
+  rio: 'tzl',
+  buenosaires: 'lzt',
+  cusco: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4416,6 +4428,225 @@ export const EUROPE: LevelDef[] = [
 
 /** Amerika Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter amerika` yazar */
 export const AMERICA: LevelDef[] = [
+  {
+    id: 'newyork',
+    city: 'newyork',
+    book: 'amerika',
+    country: 'ABD',
+    name: 'New York',
+    nickname: 'Hiç Uyumayan Şehir',
+    plate: 1,
+    subtitle: 'Yangın merdivenleri ve metro',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın arasına sarı bir metro kartı sıkışmış. Kenarına yazılmış: ‘New York’ta evlerin sırtında demir merdiven asılı durur; altına gelene iner, kimse kalmayınca toplanır. Yukarı çıkmak isteyen, önce merdivenin altına gelir.’',
+    npcs: [
+      { name: 'Bagelcı Sol Usta', look: 'usta', text: 'Hey! Bagel önce kaynar suda haşlanır, sonra fırına girer; içi yumuşak, kabuğu parlak olur. Üçünü yola düşürdüm: biri bu sokağın yangın merdiveninin en üst sahanlığında, biri metronun tavanındaki havalandırma bacasında, sonuncusu Hell’s Kitchen’da bir çatının su deposunun tepesinde.' },
+      { name: 'Rosa Teyze', look: 'teyze', text: 'Lower East Side’a yüz yıl önce dünyanın dört yanından göçmenler geldi, hepsi bu dar apartmanlara sığdı; yaz sıcağında yangın merdiveninde uyuyan bile olurdu. Şu kahverengi taş evin sağına dolan: bodruma karanlık bir kapı açılır, içinde biri eski bir pul unutmuş.' },
+      { name: 'Kondüktör Marcus', look: 'amca', text: 'Bu tünellerden yüz yılı aşkın süredir tren geçer, gece gündüz. Vagon perondan bekler: zıpla, bin; ray bitene dek inme. İkinci hattın altı dikenli, ray bitince zıpla, havada dash at. Tavana da bak: havalandırma bacasında duvardan duvara seken bir şey bulur.' },
+      { name: 'Köprü Bekçisi Ana', look: 'genc', text: 'Brooklyn Köprüsü’nün kuleleri taştan, telleri çeliktendir; sağlam mı diye bir zamanlar üstünden yirmi bir fil geçirildi. Telin altından zıpla, asıl, kuleye dek git; kulenin dibinde bırak, sonra ikinci tele asıl. Meydan kapısı köprünün Brooklyn ucunda.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Merdiven iner, sen düşersin; olur böyle.', 'New York’ta herkes acele eder; sen bir nefes al.', 'Metro mu kaçtı? Bir sonraki hemen gelir.', 'Bir bagel ye, yeniden dene.'],
+    item: 'Bagel',
+    intro: 'Lower East Side’ın yangın merdivenlerinden çatılara tırman, metroya inip vagonlara bin, Central Park’ın gölünü kayıkla geç. Hell’s Kitchen’da su depolarına çık, Brooklyn Köprüsü’nün tellerine asılıp East River’ı aş. Meydan yolunda Times Square’in ışıklı panoları ritimle yanıp söner.',
+    facts: [
+      { title: 'Yangın merdivenleri', text: 'New York’un eski apartmanlarının cephesindeki demir yangın merdivenleri 19. yüzyılın ikinci yarısında yasayla zorunlu oldu; en alttaki kol çoğu zaman yukarıda durur, gerekince aşağı indirilir.' },
+      { title: 'Metro', text: 'New York metrosunun ilk yer altı hattı 1904’te açıldı; trenleri gece gündüz, günün 24 saati çalışır.' },
+      { title: 'Brooklyn Köprüsü', text: 'Manhattan’ı East River’ın üstünden Brooklyn’e bağlayan köprü 1883’te açıldı; açıldığında dünyanın en uzun asma köprüsüydü.' },
+    ],
+    secret: { title: 'Kahverengi taş evler', text: 'Brownstone denen bu sıra evler 19. yüzyılda yayıldı; cephelerindeki kahverengi kumtaşı çoğunlukla New Jersey ve Connecticut ocaklarından geldi.' },
+    hints: [
+      'Lower East Side: yangın merdiveninin altına gel, merdiven iner. Zıpla, tutun, zıplaya zıplaya tırman; yanında kimse kalmayınca toplanır. Sahanlıklardan dikenli sokağın üstünden atla.',
+      'Metro: vagon perondan bekler. Zıplayarak bin, ray bitince in; çukura düşersen soldan çık. İkinci hattın altı dikenli: ray bitince zıpla ve havada dash at.',
+      'Central Park: kayalara basamak basamak çık, öbür yandan in. Gölün kayığı iskelede bekler: üstüne in, seni karşıya taşır; düşersen yüz. Kale kayalığının basamaklarından geç.',
+      'Hell’s Kitchen: yangın merdivenine tutun, sahanlıktan sahanlığa tırman, çatıya çık. Su deposunun halatına tutunan tepeye varır. Ara sokağın uzun merdiveni ikinci çatıya çıkar.',
+      'Brooklyn Köprüsü: telin altından zıpla, asıl ve ←→ ile nehrin üstünden geç; kulenin dibinde bırak, ikinci tele asıl. Meydan kapısı köprünün Brooklyn ucunda.',
+    ],
+    map: roadMap(newyorkRoad),
+  },
+  {
+    id: 'meksiko',
+    city: 'meksiko',
+    book: 'amerika',
+    country: 'Meksika',
+    name: 'Meksiko',
+    nickname: 'Göl Üstündeki Başkent',
+    plate: 52,
+    subtitle: 'Piramitler ve trajineralar',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın arasına turuncu bir kadife çiçeği yaprağı sıkışmış. Kenarına yazılmış: ‘Meksiko eski bir gölün üstüne kurulmuş; kanalları hâlâ Xochimilco’da akar. Ölüler Günü’nde iki dünya arasındaki kapı aralanır; taşlar hangi dünyadaysan ona göre belirir.’',
+    npcs: [
+      { name: 'Alebrijeci Chuy Usta', look: 'usta', text: '¡Hola! Alebrije rengârenk bir düş hayvanıdır: kanatlı jaguar, boynuzlu balık, ne düşlersen. Bu şehirde kâğıt hamurundan yapılır, Oaxaca’da tahtadan oyulur. Üçünü yola düşürdüm: biri Templo Mayor’un basamaklarının tepesinde, biri Coyoacán’da Mavi Ev’in çatısında, sonuncusu Teotihuacan’da Güneş Piramidi’nin tepesinde.' },
+      { name: 'Guadalupe Teyze', look: 'teyze', text: 'Bu meydanın adı Zócalo; Aztek başkenti Tenochtitlan’ın tam kalbine kurulmuş. Tapınağın kalıntıları bugün bile meydanın yanından çıkar. Yıkık duvarın sağına dolan: karanlık bir oyuk var, içinde biri eski bir pul unutmuş.' },
+      { name: 'Trajineracı Beto', look: 'amca', text: 'Xochimilco’nun kanalları Aztek’lerin göl üstündeki yüzer bahçelerinin, chinampaların arasından akar. Trajineram iskelede bekler: üstüne in, seni karşıya taşırım; düşersen yüzersin. Mariachi çalınca dans etme, sallanırız!' },
+      { name: 'Rehber Xóchitl', look: 'genc', text: 'Teotihuacan’ın piramitleri Aztek’lerden de eskidir; terk edilmiş şehri bulan Aztek’ler ona tanrıların doğduğu yer dedi. Ölüler Caddesi’nin dikenli yarığını zıpla ve dash’le aş, Ay Piramidi’nin basamaklarından geç. Meydan kapısı caddenin sonunda.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Piramidin basamağı yüksek, sen daha yükseksin!', 'Trajinera bekler, kalk bakalım.', 'Ölüler Günü’nde bile pes edilmez.', 'Bir churro ye, yeniden dene.'],
+    item: 'Alebrije',
+    intro: 'Zócalo’dan Templo Mayor’un basamaklarına çık, Xochimilco’nun kanallarında rengârenk trajineralara bin, Coyoacán’da Mavi Ev’in avlusunda duvardan duvara sek. Teotihuacan’da Güneş Piramidi’ne tırman, Ölüler Caddesi’nden Ay Piramidi’ne var. Meydan yolunda Ölüler Günü’nün kapıları iki evreni değiştirir.',
+    facts: [
+      { title: 'Xochimilco', text: 'Xochimilco’nun kanalları, Aztek’lerin göl üstünde kurduğu yüzer tarlaların, chinampaların arasında kalan sulardır; Meksiko’nun tarihî merkeziyle birlikte UNESCO Dünya Mirası listesindedir.' },
+      { title: 'Teotihuacan', text: 'Güneş Piramidi Amerika kıtasının en büyük piramitlerinden biridir; şehir Aztek’lerden yüzyıllar önce kurulmuş, Aztek’ler onu terk edilmiş bulmuştu.' },
+      { title: 'Ölüler Günü', text: 'Her yıl 1 ve 2 Kasım’da kutlanır; evlerde ve mezarlıklarda turuncu cempasúchil çiçekleriyle süslü sunaklar kurulur. UNESCO’nun Somut Olmayan Kültürel Miras listesindedir.' },
+    ],
+    secret: { title: 'Templo Mayor', text: 'Aztek’lerin büyük tapınağının kalıntıları 1978’de elektrik işçilerinin bulduğu dev bir taş diskle ortaya çıktı; disk ay tanrıçası Coyolxauhqui’yi gösterir.' },
+    hints: [
+      'Templo Mayor: tapınağın basamaklarını çık, öbür yandan in. Hendeğin üstünden zıpla, havadayken dash’e bas; düşersen dibinden yürüyüp çık.',
+      'Xochimilco: trajinera iskelede bekler. Zıpla, üstüne in, seni karşıya taşır; düşersen yüz. İkinci kanalda da öyle.',
+      'Coyoacán: Mavi Ev’in kemerinin altından geç. Karşındaki yüksek duvarı iki duvar arasında seke seke tırman, çatıdan öbür yana in.',
+      'Teotihuacan: Güneş Piramidi’nin basamaklarını birer birer çık, tepeden öbür yana in. Dikenli çukuru zıpla + dash ile aş.',
+      'Ölüler Caddesi: dikenli yarığı zıpla ve dash’le aş. Ay Piramidi’nin basamaklarından geç; meydan kapısı caddenin sonunda.',
+    ],
+    map: roadMap(meksikoRoad),
+  },
+  {
+    id: 'havana',
+    city: 'havana',
+    book: 'amerika',
+    country: 'Küba',
+    name: 'Havana',
+    nickname: 'Salsanın Şehri',
+    plate: 53,
+    subtitle: 'Malecón ve eski arabalar',
+    difficulty: 'Kolay',
+    note: 'Bu sayfanın arasına pembe bir otomobil kartpostalı sıkışmış. Kenarına yazılmış: ‘Havana’da arabalar yarım asırlık, müzik hiç susmaz. Malecón’da dalga gelir gider; su çekilince yürü, dolunca yüz.’',
+    npcs: [
+      { name: 'Marakasçı Yoel Usta', look: 'usta', text: '¡Hola! Marakas kurutulmuş su kabağından yapılır, içindeki tohumlar şıkır şıkır eder. Üçünü yola düşürdüm: biri Habana Vieja’da balkonların en üstünde, biri Malecón’da dalgaların üstünde, sonuncusu Callejón de Hamel’in boyalı çatısında.' },
+      { name: 'Caridad Teyze', look: 'teyze', text: 'Habana Vieja’nın evleri İspanyollar zamanından kalma; kapılarının ardında serin avlular olur, zaguán dediğimiz geçitler. İlerideki evin sağına dolan: karanlık bir kapı aralığı var, içinde biri eski bir pul unutmuş.' },
+      { name: 'Şoför Ernesto', look: 'amca', text: 'Bu sokaklardaki arabaların çoğu 1950’lerden kalma; parçası bulunmaz, biz el emeğiyle yaşatırız. Arabalar ağır ağır kayar: tavanına binen onunla gider, karşı yöne zor yürür. Bir tavandan öbürüne zıpla.' },
+      { name: 'Kale Bekçisi Mercedes', look: 'genc', text: 'El Morro kalesi limanın ağzını dört yüz yıldır bekler; feneri gemilere yol gösterir. Surun basamaklarından çık, öbür yandan in. Meydan kapısı kalenin önünde.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Dalga ıslatır, sen kurursun!', 'Salsada da bir adım geri, iki adım ileri.', 'Malecón’da herkes bir kez ıslanır.', 'Bir mango ye, yeniden dene.'],
+    item: 'Marakas',
+    intro: 'Habana Vieja’nın balkonlarına zıpla, Paseo del Prado’da rengârenk eski arabaların tavanlarında kay. Malecón’da dalgalar dolup çekilir; Callejón de Hamel’de duvar resimleri salsa ritmiyle yanıp söner. El Morro’nun surlarından geçip limanın ağzına var. Meydan yolunda eski evlerin panjurları bir zil plakasıyla açılıp kapanır.',
+    facts: [
+      { title: 'Malecón', text: 'Havana’nın yaklaşık sekiz kilometrelik deniz kıyısı yolu ve dalgakıranıdır; fırtınalı günlerde dalgalar duvarı aşıp yola vurur.' },
+      { title: 'Eski arabalar', text: 'Havana sokaklarında 1950’lerden kalma Amerikan otomobilleri hâlâ dolaşır; çoğu yıllardır yerel ustaların elinde onarılarak yaşatılır.' },
+      { title: 'Callejón de Hamel', text: 'Duvarları rengârenk resimlerle, heykellerle süslü dar bir sokaktır; 1990’da bir sanatçının duvar resimleriyle başladı. Pazar günleri burada rumba çalınır.' },
+    ],
+    secret: { title: 'Habana Vieja', text: 'Eski Havana ve onu koruyan tahkimatlar 1982’de UNESCO Dünya Mirası listesine alındı.' },
+    hints: [
+      'Habana Vieja: balkonlara basamak basamak zıpla. Eski evin önündeki basamaktan üstüne çık, öbür yandan in. Küçük dikenli çukuru zıpla.',
+      'Paseo del Prado: arabaların tavanları kayar; seninle aynı yöne giden seni taşır, karşı giden yavaşlatır. Tavandan tavana zıpla.',
+      'Malecón: dalga gelir gider. Su çekilince havuzun dibinden yürü, dolunca yüz ve kıyıya sıçra. Havuzun üstünde bir hatıra var.',
+      'Callejón de Hamel: renkli taşlar ritimle yanıp söner. Yanıp sönen kaybolur, öbürü belirir: belirince üstüne zıpla. Boyalı çatıda bir hatıra var.',
+      'El Morro: surun basamaklarından çık, öbür yandan in. Meydan kapısı kalenin önünde.',
+    ],
+    map: roadMap(havanaRoad),
+  },
+  {
+    // TASLAK: Rio de Janeiro iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'rio',
+    city: 'rio',
+    book: 'amerika',
+    country: 'Brezilya',
+    name: 'Rio de Janeiro',
+    nickname: 'TASLAK takma ad',
+    plate: 55,
+    subtitle: 'TASLAK: Rio de Janeiro alt başlığı',
+    difficulty: 'Orta',
+    note: 'TASLAK: Gezgin’in defter notu (Rio de Janeiro): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Rio de Janeiro Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Rio de Janeiro Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Rio de Janeiro Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Rio de Janeiro Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['TASLAK: Rio de Janeiro düşüş lafı 1.', 'TASLAK: Rio de Janeiro düşüş lafı 2.', 'TASLAK: Rio de Janeiro düşüş lafı 3.', 'TASLAK: Rio de Janeiro düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Rio de Janeiro girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Rio de Janeiro hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Rio de Janeiro hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Rio de Janeiro hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Rio de Janeiro gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Rio de Janeiro 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Rio de Janeiro 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Rio de Janeiro 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Rio de Janeiro 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Rio de Janeiro 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(rioRoad),
+  },
+  {
+    // TASLAK: Buenos Aires iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'buenosaires',
+    city: 'buenosaires',
+    book: 'amerika',
+    country: 'Arjantin',
+    name: 'Buenos Aires',
+    nickname: 'TASLAK takma ad',
+    plate: 54,
+    subtitle: 'TASLAK: Buenos Aires alt başlığı',
+    difficulty: 'Zor',
+    note: 'TASLAK: Gezgin’in defter notu (Buenos Aires): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Buenos Aires Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Buenos Aires Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Buenos Aires Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Buenos Aires Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['TASLAK: Buenos Aires düşüş lafı 1.', 'TASLAK: Buenos Aires düşüş lafı 2.', 'TASLAK: Buenos Aires düşüş lafı 3.', 'TASLAK: Buenos Aires düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Buenos Aires girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Buenos Aires hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Buenos Aires hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Buenos Aires hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Buenos Aires gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Buenos Aires 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Buenos Aires 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Buenos Aires 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Buenos Aires 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Buenos Aires 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(buenosairesRoad),
+  },
+  {
+    // TASLAK: Cusco iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'cusco',
+    city: 'cusco',
+    book: 'amerika',
+    country: 'Peru',
+    name: 'Cusco',
+    nickname: 'TASLAK takma ad',
+    plate: 51,
+    subtitle: 'TASLAK: Cusco alt başlığı',
+    difficulty: 'Zor',
+    note: 'TASLAK: Gezgin’in defter notu (Cusco): sayfanın görünüşü, şehrin bir sırrı, bu yolun öğüdü.',
+    npcs: [
+      { name: 'Cusco Ustası (TASLAK)', look: 'usta', text: 'TASLAK: 1. kişi (esnaf ve şehrin ustası: hatıranın üç yerini söyler).' },
+      { name: 'Cusco Teyzesi (TASLAK)', look: 'teyze', text: 'TASLAK: 2. kişi (şehri anlatır, ikinci parçanın nasıl geçileceğini söyler).' },
+      { name: 'Cusco Rehberi (TASLAK)', look: 'genc', text: 'TASLAK: 3. kişi (gizli pulun yerini üstü kapalı söyler).' },
+      { name: 'Cusco Bekçisi (TASLAK)', look: 'amca', text: 'TASLAK: 4. kişi (son parçayı ve meydan kapısını anlatır).' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['TASLAK: Cusco düşüş lafı 1.', 'TASLAK: Cusco düşüş lafı 2.', 'TASLAK: Cusco düşüş lafı 3.', 'TASLAK: Cusco düşüş lafı 4.'],
+    item: 'TASLAK hatıra',
+    intro: 'TASLAK: Cusco girişi: dört gerçek yer ve şehrin mekaniği.',
+    facts: [
+      { title: 'TASLAK bilgi 1', text: 'TASLAK: Cusco hakkında doğrulanmış bilgi 1.' },
+      { title: 'TASLAK bilgi 2', text: 'TASLAK: Cusco hakkında doğrulanmış bilgi 2.' },
+      { title: 'TASLAK bilgi 3', text: 'TASLAK: Cusco hakkında doğrulanmış bilgi 3.' },
+    ],
+    secret: { title: 'TASLAK gizli bilgi', text: 'TASLAK: Cusco gizli bilgisi (pul alınınca açılır).' },
+    hints: [
+      'TASLAK: Cusco 1. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Cusco 2. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Cusco 3. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Cusco 4. tabela: parçanın adı ve ne yapılacağı.',
+      'TASLAK: Cusco 5. tabela: parçanın adı ve ne yapılacağı.',
+    ],
+    map: roadMap(cuscoRoad),
+  },
 ]
 
 /** Asya Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */

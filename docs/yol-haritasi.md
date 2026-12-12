@@ -27,16 +27,16 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 11 | Venedik | Orta | gondol, Rialto, San Marco'da acqua alta (gelgit `A`), Murano fırınında bantlar ve sıcak hava, Cam Ahtapot | ✅ 12 Aralık 2026 |
 | 12 | Budapeşte | Zor | 2 numara tramvay, Széchenyi Kaplıcası'nda havuz teyzeleri ve buhar, Zincirli Köprü, Sikló, Kahramanlar Meydanı'nda kanat halkaları, Tuna Yayını | ✅ 12 Aralık 2026 |
 
-## Amerika Defteri (plan hazır, şehir yok)
+## Amerika Defteri (3/6 oynanır)
 
-| Sıra | Şehir | Zorluk önerisi | Fikir |
-|---|---|---|---|
-| 1 | New York | Orta | yangın merdiveni (yeni mekanik adayı), metro, Central Park, köprü kablosu teleferik |
-| 2 | Meksiko | Orta | Teotihuacan basamakları, trajinera kanalları, Ölüler Günü çiçek tarlası |
-| 3 | Havana | Kolay | Malecón dalgaları (gelgit akrabası), eski arabalar (yürüyen bant), salsa ritmi |
-| 4 | Rio de Janeiro | Orta | Şeker Somunu teleferiği, Selarón merdiveni, sahil |
-| 5 | Buenos Aires | Zor | La Boca'nın renkli tenekeleri, tango ritmi (ritim blokları), Obelisk |
-| 6 | Cusco | Zor | And Dağları, inka taş duvarları, rüzgâr (gerçek kuvvet), lama dost |
+| Sıra | Şehir | Zorluk | Fikir | Durum |
+|---|---|---|---|---|
+| 1 | New York | Orta | yangın merdiveni (yeni mekanik `` ` ``), metro vagonu, Central Park kayığı, Brooklyn Köprüsü'nün telleri, Times Square'in ritim panoları, Sarı Taksi | ✅ 12 Aralık 2026 |
+| 2 | Meksiko | Orta | Templo Mayor, Xochimilco'da trajinera (`-`), Coyoacán'da duvar sekmesi, Teotihuacan basamakları, Ölüler Günü kapıları (evren `0`), Tüylü Yılan | ✅ 12 Aralık 2026 |
+| 3 | Havana | Kolay | Malecón dalgaları (gelgit `A`), eski arabalar (yürüyen bant), Callejón de Hamel'de salsa ritmi (ritim blokları), panjur plakaları, Malecón Yengeci | ✅ 12 Aralık 2026 |
+| 4 | Rio de Janeiro | Orta | Şeker Somunu teleferiği, Selarón merdiveni, sahil | |
+| 5 | Buenos Aires | Zor | La Boca'nın renkli tenekeleri, tango ritmi (ritim blokları), Obelisk | |
+| 6 | Cusco | Zor | And Dağları, inka taş duvarları, rüzgâr (gerçek kuvvet), lama dost | |
 
 ## Asya Defteri (plan hazır, şehir yok)
 
@@ -57,7 +57,7 @@ Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen p
 
 | Mekanik | Nerede | Kısa kural taslağı |
 |---|---|---|
-| Yangın merdiveni | New York | yalnız yukarı geçilen tek yönlü basamak; aşağı düşülmez, yukarı tırmanılır |
+| Yangın merdiveni `` ` `` | New York | ✅ 12 Aralık 2026: altına gelene iner (0,25 sn sallanır, sonra iner), halat gibi tutunulur ve tırmanılır, yanında kimse kalmayınca 2,5 sn sonra toplanır (`bolumler.md`) |
 | Bambu yayı | Tokyo, Kyoto | üstüne basınca eğilir, bırakınca yönlü fırlatır (yayın yönlü akrabası) |
 | Vals pisti | Viyana ikinci parça | ritimle yön değiştiren kayan zemin (bandın 3/4 tempolu akrabası) · ✅ `ş` 12 Aralık 2026 |
 | Dönen saat dişlisi | Prag ikinci parça | saat yönünde dönen platform, tepede kısa bekler · ✅ `ç` 12 Aralık 2026 |

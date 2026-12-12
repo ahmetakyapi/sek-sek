@@ -68,6 +68,7 @@ export const MECHS: Mech[] = [
   { name: 'tramvay', re: /tramvaya bin|tramvay(ı)? (kalk|seni|bekle)/, chars: '/' },
   { name: 'saat dişlisi', re: /saat dişli|dişlinin tepsi|dişli(nin)? (döner|seni)|tepsiye bin/, chars: 'ç' },
   { name: 'vals pisti', re: /vals pist|pist (seni|yön|döner)|parke (seni|kayar|yön)/, chars: 'ş' },
+  { name: 'yangın merdiveni', re: /yangın merdiven|merdiven (iner|in(ip|di)|toplan)/, chars: '`' },
 ]
 
 const sim = readFileSync(join(import.meta.dirname, '../game/sim.ts'), 'utf8')

@@ -56,7 +56,7 @@ export function WorldBookScreen({ book, save, onPlay, onBack, onEnding }: { book
             const name = lng === 'en' ? p.nameEn : p.name
             const country = lng === 'en' ? p.countryEn : p.country
             return (
-              <li key={p.id}>
+              <li key={p.id} data-city={p.id}>
                 <button
                   className={`group relative flex h-full w-full flex-col overflow-hidden border-2 text-left transition-[transform,box-shadow] duration-200 ${open ? 'border-gold/60 bg-panel-2 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(0,0,0,0.35)]' : 'border-dashed border-line bg-ink/40'}`}
                   disabled={!open}

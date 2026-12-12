@@ -683,6 +683,15 @@ export class Sound {
         // vals pisti dönecek: ölçünün "iki-üç"ü gibi, makamdan aşağı inen iki yumuşak çan
         this.chime(this.scaleNote(4, 1), 0.03, now, 0.3)
         return this.chime(this.scaleNote(2, 1), 0.03, now + 0.2, 0.35)
+      case 'ladderRattle':
+        // yangın merdiveni inecek ya da toplanacak: demirin kısa, kısık tıngırtısı (iki tiz tık ve ince bir hışırtı)
+        this.chime(this.scaleNote(9, 1), 0.025, now, 0.12)
+        this.chime(this.scaleNote(9, 1), 0.02, now + 0.07, 0.12)
+        return this.noise(0.12, 0.012, 2600, now, 0.8, 'bandpass')
+      case 'ladderDrop':
+        // yangın merdiveni iniyor: kayan demirin makamdan inen dört yumuşak çınlaması ve tok bir oturuş
+        ;[7, 5, 4, 2].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.03, now + i * 0.07, 0.2))
+        return this.tone(150 * vary, 0.18, 'sine', 0.04, -30, now + 0.3)
       case 'perfect':
         ;[0, 4, 7, 12].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.05, now + i * 0.04, 0.35))
         return

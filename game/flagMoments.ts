@@ -563,4 +563,40 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Kaplıcanın sıcak havuzundan soğuk havaya buhar yükseldi.', 'Steam rose from the hot pool of the baths into the cold air.'],
     ['Zincirli Köprü’nün fenerleri Tuna’nın üstünde birer birer yandı.', 'The lamps of the Chain Bridge lit up one by one over the Danube.'],
   ],
+  newyork: [
+    ['Bir yangın merdiveninin sahanlığında biri saksısını suluyor.', 'Someone is watering a flowerpot on a fire escape landing.'],
+    ['Sokağın ızgarasından metronun gürültüsü yükseldi.', 'The rumble of the subway rose from a street grate.'],
+    ['Sarı bir taksi kornasını kısaca çaldı.', 'A yellow taxi gave a short honk.'],
+    ['Köşedeki tezgâhtan taze bagel kokusu geliyor.', 'The smell of fresh bagels drifts from the corner stall.'],
+  ],
+  meksiko: [
+    ['Meydanın köşesinde bir mariachi takımı çalmaya başladı.', 'On the corner of the square a mariachi band started to play.'],
+    ['Bir trajineradan kanala kadife çiçeği yaprakları döküldü.', 'Marigold petals spilled from a trajinera into the canal.'],
+    ['Bir sokak satıcısı ‘¡Elotes!’ diye seslendi.', 'A street vendor called out ‘¡Elotes!’.'],
+    ['Uzakta volkanın doruğundan ince bir duman yükseldi.', 'In the distance a thin plume of smoke rose from the volcano’s peak.'],
+  ],
+  havana: [
+    ['Malecón’da bir dalga duvarın üstünden yola sıçradı.', 'On the Malecón a wave splashed over the wall onto the road.'],
+    ['Pembe bir eski araba kornasını iki kez çaldı.', 'A pink old car honked twice.'],
+    ['Bir avludan salsa sesi ve kahkahalar geliyor.', 'Salsa music and laughter drift out of a courtyard.'],
+    ['El Morro’nun feneri limanın ağzında yanıp söndü.', 'The lighthouse of El Morro blinked at the mouth of the harbour.'],
+  ],
+  rio: [
+    ['TASLAK: Rio de Janeiro bayrak sözü 1.', 'TASLAK: Rio de Janeiro flag line 1.'],
+    ['TASLAK: Rio de Janeiro bayrak sözü 2.', 'TASLAK: Rio de Janeiro flag line 2.'],
+    ['TASLAK: Rio de Janeiro bayrak sözü 3.', 'TASLAK: Rio de Janeiro flag line 3.'],
+    ['TASLAK: Rio de Janeiro bayrak sözü 4.', 'TASLAK: Rio de Janeiro flag line 4.'],
+  ],
+  buenosaires: [
+    ['TASLAK: Buenos Aires bayrak sözü 1.', 'TASLAK: Buenos Aires flag line 1.'],
+    ['TASLAK: Buenos Aires bayrak sözü 2.', 'TASLAK: Buenos Aires flag line 2.'],
+    ['TASLAK: Buenos Aires bayrak sözü 3.', 'TASLAK: Buenos Aires flag line 3.'],
+    ['TASLAK: Buenos Aires bayrak sözü 4.', 'TASLAK: Buenos Aires flag line 4.'],
+  ],
+  cusco: [
+    ['TASLAK: Cusco bayrak sözü 1.', 'TASLAK: Cusco flag line 1.'],
+    ['TASLAK: Cusco bayrak sözü 2.', 'TASLAK: Cusco flag line 2.'],
+    ['TASLAK: Cusco bayrak sözü 3.', 'TASLAK: Cusco flag line 3.'],
+    ['TASLAK: Cusco bayrak sözü 4.', 'TASLAK: Cusco flag line 4.'],
+  ],
 }

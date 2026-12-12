@@ -244,6 +244,18 @@ export const SCALES: Record<CityKey, Makam> = {
   venedik: { root: 59, steps: [0, 2, 4, 6, 7, 9, 11, 12] },
   // Budapeşte: Macar minörü, çardaşın artırılmış dördüncüsü
   budapeste: { root: 50, steps: [0, 2, 3, 6, 7, 8, 11, 12] },
+  // New York: blues dizisi, cazın hüzünlü beşinci basamağı (blue note)
+  newyork: { root: 53, steps: [0, 2, 3, 5, 6, 7, 10, 12] },
+  // Meksiko: miksolidyen, mariachi trompetlerinin parlak dizisi
+  meksiko: { root: 57, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Havana: majör, son cubano'nun ve salsanın açık dizisi
+  havana: { root: 60, steps: [0, 2, 4, 5, 7, 9, 11, 12] },
+  // TASLAK: Rio de Janeiro makamı (yalnız efektler; .claude/rules/ses.md)
+  rio: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // TASLAK: Buenos Aires makamı (yalnız efektler; .claude/rules/ses.md)
+  buenosaires: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // TASLAK: Cusco makamı (yalnız efektler; .claude/rules/ses.md)
+  cusco: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────
