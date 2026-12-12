@@ -35,8 +35,10 @@ const BELOW = 16
  */
 type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'coal' | 'quadratum' | 'marble' | 'mossy' | 'canyon' | 'sand' | 'schist' | 'karst' | 'granite'
 /** merlon: taş silmenin altında mazgallı burç dişleri; cini: taş silmenin altında çini şerit; calcada: taş silmenin altında siyah-beyaz
- *  Portekiz mozaiği (calçada) şeridi (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot */
-type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry'
+ *  Portekiz mozaiği (calçada) şeridi (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot; pflaster: taş silmenin altında
+ *  Berlin kaldırımının yelpaze (Segmentbogen) dizili küçük granit küp taşları; zsolnay: taş silmenin altında Zsolnay'ın baklava
+ *  desenli sırlı çini şeridi (yeşil, altın, kiremit) */
+type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay'
 /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
 type Layered = 'strata' | 'earth' | 'coal' | 'canyon' | 'sand'
 const layered = (m: Material): m is Layered => m === 'strata' || m === 'earth' || m === 'coal' || m === 'canyon' || m === 'sand'
@@ -184,6 +186,12 @@ const LOOK: Record<CityKey, Look> = {
   lizbon: { mat: 'marble', cap: 'calcada' },
   // Londra: sarı-gri London stock tuğlası; üstü gri granit bordür taşı
   londra: { mat: 'brick', cap: 'stone' },
+  // Berlin: kaldırımın iri, ılık gri granit levhaları (Gehwegplatten), sıra sıra; üstü granit bordür, altında yelpaze dizili küp taş şeridi
+  berlin: { mat: 'quadratum', cap: 'pflaster' },
+  // Venedik: calle'lerin ılık gri trakit döşemesi (masegni), iri düzgün bloklar; üstü Istria taşının ak silmesi
+  venedik: { mat: 'quadratum', cap: 'stone' },
+  // Budapeşte: Buda'nın krem kireçtaşı, kesme bloklar; üstü taş silme, altında Zsolnay çini şeridi
+  budapeste: { mat: 'ashlar', cap: 'zsolnay' },
 }
 
 /**
@@ -225,6 +233,12 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   barselona: { mat: 'karst', cap: 'cini', pal: { tile: '#e2d2b0', tileLight: '#f8eacc', tileDark: '#5e5040', tileTop: '#eedcb8' } },
   // Londra Metrosu: peron duvarının krem sırlı karoları, sıra sıra; üstü hat renklerinde çini frizli peron kenarı
   londra: { mat: 'quadratum', cap: 'cini', pal: { tile: '#d6ceb6', tileLight: '#f2ead4', tileDark: '#4a4440', tileTop: '#9a958c' } },
+  // Oberbaum Köprüsü (Berlin): köprü kemerlerinin ve kulelerin kızıl tuğlası; üstü granit silme
+  berlin: { mat: 'brick', cap: 'stone', pal: { tile: '#b25e44', tileLight: '#d27e60', tileDark: '#4a2a24', tileTop: '#c4beb2' } },
+  // Dükler Sarayı (Venedik): pembe-ak Verona mermeri, damarlı iri bloklar; üstü Istria taşı silme
+  venedik: { mat: 'marble', cap: 'stone', pal: { tile: '#e6c4b8', tileLight: '#f8e2d8', tileDark: '#5e4644', tileTop: '#f4ece0' } },
+  // Balıkçı Tabyası (Budapeşte): bembeyaz kireçtaşı kesme blok; üstü mazgallı burç
+  budapeste: { mat: 'ashlar', cap: 'merlon', pal: { tile: '#e0d6c0', tileLight: '#f6eed8', tileDark: '#5c5444', tileTop: '#eee4ce' } },
 }
 
 /** konumdan türeyen 0..1 sayı: aynı yer hep aynı değeri verir */
@@ -1070,7 +1084,7 @@ export class TerrainHD {
       // yüzeyin yaşanmışlığı: örtünün altından sarkan yosun, kök, akıntı izi, liken, çatlağa dolmuş kar
       for (const inside of this.zone ? [false, true] : [false]) {
       const lk = this.lookAt(inside)
-      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' ? 'stone' : lk.cap
+      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' ? 'stone' : lk.cap
       const patch = new Path2D()
       const fleck = new Path2D()
       const line = new Path2D()
@@ -2562,6 +2576,14 @@ export class TerrainHD {
       this.calcada(c, x0, x1, y)
       cap = 'stone'
     }
+    if (cap === 'pflaster') {
+      this.pflaster(c, x0, x1, y)
+      cap = 'stone'
+    }
+    if (cap === 'zsolnay') {
+      this.zsolnay(c, x0, x1, y)
+      cap = 'stone'
+    }
     const color = cap === 'snow' ? '#eef5fc' : cap === 'dry' ? mix(DRY, s.tileTop, 0.18) : s.tileTop
     const grassy = cap === 'grass' || cap === 'dry'
     // örtünün kalınlığı (x'e göre): taşta düz; çimende yuvarlak öbekler, yer yer sarkan tutam; karda yumuşak, iri sarkmalar
@@ -3069,6 +3091,112 @@ export class TerrainHD {
     c.fill(joint)
     c.fillStyle = '#2a282c'
     c.fill(ink)
+    c.strokeStyle = 'rgba(40,26,30,0.35)'
+    c.lineWidth = 0.6
+    c.beginPath()
+    c.moveTo(a, top + h + 0.3)
+    c.lineTo(b, top + h + 0.3)
+    c.stroke()
+  }
+
+  /** Berlin kaldırımı (Mosaikpflaster): granit küp taşlar yelpaze (Segmentbogen) yaylarıyla dizilir; taş başına konumdan türeyen ılık
+   *  gri, pembe ya da serin ton, tepesinde ışık; desen dünya x'ine bağlı, karodan karoya kesintisiz akar */
+  private pflaster(c: Ctx, x0: number, x1: number, y: number) {
+    const top = y + 3.2
+    const h = 5.6
+    const a = x0 + 1.5
+    const b = x1 - 1.5
+    if (b - a < 3) return
+    const Q = 1.25
+    const P = 8.75
+    c.fillStyle = '#7e7870'
+    c.fillRect(a, top, b - a, h)
+    const tone = [new Path2D(), new Path2D(), new Path2D(), new Path2D()]
+    const lit = new Path2D()
+    for (let k = Math.ceil(a / Q); k * Q < b - 1; k++) {
+      const gx = k * Q
+      const u = (((gx % P) + P) % P) / P
+      // yay: her yelpazenin ortası yukarı kabarır, iki yayın birleştiği yerde taşlar aşağı iner
+      const off = (1 - Math.sin(u * Math.PI)) * 2.6
+      for (let j = -2; j < 5; j++) {
+        const sy = top + j * Q + off - 0.6
+        const y0 = Math.max(top, sy)
+        const y1 = Math.min(top + h, sy + Q - 0.3)
+        if (y1 - y0 < 0.4) continue
+        // sıralar dönüşümlü açık-koyu: yaylar okunsun; taş başına küçük ton sapması
+        const v = hash(k, j + 7, 231)
+        tone[(j & 1) === 0 ? (v < 0.75 ? 1 : 3) : v < 0.8 ? 0 : 2].rect(gx, y0, Q - 0.3, y1 - y0)
+        if (y0 === sy) lit.rect(gx, y0, Q - 0.3, 0.4)
+      }
+    }
+    const COL = ['#99938a', '#c2baae', '#86807a', '#cab2a6']
+    for (let i = 0; i < 4; i++) {
+      c.fillStyle = COL[i]
+      c.fill(tone[i])
+    }
+    c.fillStyle = 'rgba(255,250,240,0.45)'
+    c.fill(lit)
+    c.strokeStyle = 'rgba(40,30,30,0.35)'
+    c.lineWidth = 0.6
+    c.beginPath()
+    c.moveTo(a, top + h + 0.3)
+    c.lineTo(b, top + h + 0.3)
+    c.stroke()
+  }
+
+  /** Zsolnay çinisi (Budapeşte): krem sır zeminde altın kenarlı baklavalar, sırayla eozin yeşili ve bal altını, ortasında kiremit
+   *  beneği; aralarda küçük firuze üçgenler. Kareler mutlak kafeste: koşu hangi hücrede kesilirse kesilsin aynı */
+  private zsolnay(c: Ctx, x0: number, x1: number, y: number) {
+    const P = 6
+    const top = y + 3.2
+    const h = 5.6
+    const a = x0 + 1.5
+    const b = x1 - 1.5
+    if (b - a < 3) return
+    c.fillStyle = '#f0e6cc'
+    c.fillRect(a, top, b - a, h)
+    const green = new Path2D()
+    const gold = new Path2D()
+    const dot = new Path2D()
+    const tri = new Path2D()
+    const glint = new Path2D()
+    const cy = top + h / 2
+    for (let k = Math.floor(a / P); k * P < b; k++) {
+      const cx = k * P + P / 2
+      if (cx - 2.6 < a || cx + 2.6 > b) continue
+      const p = k % 2 ? green : gold
+      p.moveTo(cx, top + 0.5)
+      p.lineTo(cx + 2.6, cy)
+      p.lineTo(cx, top + h - 0.5)
+      p.lineTo(cx - 2.6, cy)
+      p.closePath()
+      dot.ellipse(cx, cy, 0.8, 0.9, 0, 0, Math.PI * 2)
+      glint.rect(cx - 1.2, top + 1.6, 0.8, 0.5)
+      const ex = k * P
+      if (ex - 1 > a && ex + 1 < b) {
+        tri.moveTo(ex - 1, top)
+        tri.lineTo(ex + 1, top)
+        tri.lineTo(ex, top + 1.4)
+        tri.closePath()
+        tri.moveTo(ex - 1, top + h)
+        tri.lineTo(ex + 1, top + h)
+        tri.lineTo(ex, top + h - 1.4)
+        tri.closePath()
+      }
+    }
+    c.fillStyle = '#2e8a5e'
+    c.fill(green)
+    c.fillStyle = '#d8a83a'
+    c.fill(gold)
+    c.strokeStyle = 'rgba(200,150,50,0.9)'
+    c.lineWidth = 0.5
+    c.stroke(green)
+    c.fillStyle = '#c8502e'
+    c.fill(dot)
+    c.fillStyle = '#3a9ab4'
+    c.fill(tri)
+    c.fillStyle = 'rgba(255,255,255,0.65)'
+    c.fill(glint)
     c.strokeStyle = 'rgba(40,26,30,0.35)'
     c.lineWidth = 0.6
     c.beginPath()

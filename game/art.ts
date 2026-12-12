@@ -1928,6 +1928,71 @@ export const CITY: Record<CityKey, CityStyle> = {
     enemyFly: 'pigeon',
     animal: 'swan',
   },
+  berlin: {
+    // Berlin: Spree üstünde yumuşak yaz sonu ışığı; üstte açık Prusya mavisi, ufukta soluk şeftali; iri granit kaldırım
+    // levhalarının ılık grisi, kumtaşı cephelerin kreması, ıhlamurların gri-yeşili, Kuadriga'nın ve Viktorya'nın yaldızı
+    // (ıhlamur yaprağı süzülür)
+    sky: ['#4a7cbc', '#a6c8e4', '#f6d6b0'],
+    sun: { x: 0.26, y: 0.34, r: 15, color: '#fff2cc', glow: 'rgba(255,214,160,0.34)' },
+    far: '#a8aec2',
+    mid: '#7e8a76',
+    near: '#4e5448',
+    tileTop: '#bdb8ae',
+    tile: '#aaa496',
+    tileDark: '#48443e',
+    tileLight: '#d0cab8',
+    plank: '#6a5038',
+    accent: '#d8a830',
+    water: ['#5a8296', '#365a6e', '#d8e6ea'],
+    spike: ['#3e3a34', '#1e1c18'],
+    weather: 'leaves',
+    enemyGround: 'boar',
+    enemyFly: 'raven',
+    animal: 'duck',
+  },
+  venedik: {
+    // Venedik: lagünün altın-pembe akşamüstü; üstte lavanta-mavi, ortada gül pembesi, ufukta bal; masegni'nin ılık gri trakit
+    // döşemesi, kenarında Istria taşının ak silmesi, pastel sıvalar (gül, okra, kayısı), San Marco tuğlası, lagünün yeşili
+    // (martı süzülür)
+    sky: ['#5c7ab8', '#dcaab6', '#fcd29c'],
+    sun: { x: 0.22, y: 0.46, r: 16, color: '#fff0c8', glow: 'rgba(255,186,150,0.42)' },
+    far: '#c4aab8',
+    mid: '#b48c7e',
+    near: '#7a5a50',
+    tileTop: '#f2eadc',
+    tile: '#a29a90',
+    tileDark: '#403a38',
+    tileLight: '#ccc2b2',
+    plank: '#5a3a28',
+    accent: '#c8a040',
+    water: ['#4e8c8a', '#2a5c62', '#eee2c8'],
+    spike: ['#3e3a34', '#1e1c18'],
+    weather: 'gulls',
+    enemyGround: 'crab',
+    enemyFly: 'pigeon',
+    animal: 'cat',
+  },
+  budapeste: {
+    // Budapeşte: Tuna üstünde ılık ikindi; üstte berrak mavi, ufukta şeftali-bal; Buda kireçtaşının kreması, Zsolnay çinisinin
+    // yeşil-altın-kiremit sırrı, Parlamento'nun ak gotiği ve kızıl kubbesi, Széchenyi sarısı (taç yaprağı süzülür)
+    sky: ['#4470b0', '#a4c2dc', '#f6cfa8'],
+    sun: { x: 0.3, y: 0.34, r: 15, color: '#fff0c8', glow: 'rgba(255,206,150,0.36)' },
+    far: '#a2a8bc',
+    mid: '#8a9474',
+    near: '#4e5444',
+    tileTop: '#e8dabc',
+    tile: '#d2c2a0',
+    tileDark: '#544636',
+    tileLight: '#f0e0be',
+    plank: '#6e4c30',
+    accent: '#2e8a5a',
+    water: ['#5a8a8e', '#345e66', '#dceae6'],
+    spike: ['#3e3a34', '#1e1c18'],
+    weather: 'petals',
+    enemyGround: 'squirrel',
+    enemyFly: 'gull',
+    animal: 'horse',
+  },
 }
 
 /* ── Arka plan katmanları (bir kez çizilir, yatayda tekrarlanır) ── */
@@ -2276,6 +2341,12 @@ function buildLayersAt(city: CityKey): Layers {
       return barselonaLayers(s, B)
     case 'lizbon':
       return lizbonLayers(s, B)
+    case 'berlin':
+      return berlinLayers(s, B)
+    case 'venedik':
+      return venedikLayers(s, B)
+    case 'budapeste':
+      return budapesteLayers(s, B)
     case 'londra':
       return londraLayers(s, B)
     case 'viyana':
@@ -15294,6 +15365,1278 @@ function londraLayers(s: CityStyle, B: number): Layers {
       for (const d of [449, 476]) rect(c, d, base - 15, 1.4, 6, '#2a2e34')
       plane(c, 140, base - 6, 22, 9941)
       plane(c, 590, base - 6, 20, 9942)
+    }),
+  }
+}
+
+/** Ihlamur (Unter den Linden): ince koyu gövde, yukarı doğru oval, öbek öbek gri-yeşil taç; ışık sol üstte; `far` puslu */
+function linden(c: Ctx, x: number, base: number, r: number, seed: number, far = false) {
+  const rr = rng(seed)
+  const L = far ? ['#8e9888', '#a6ae9a', '#c0c4ac'] : ['#36502e', '#4e6e3a', '#7e9a52']
+  const th = r * 0.9
+  rect(c, x - 1, base - th, 2.2, th, far ? '#8a8680' : '#4a3e34')
+  rect(c, x - 1, base - th, 0.7, th, far ? '#a6a29a' : '#76665a')
+  const cy = base - th - r * 0.7
+  for (let i = 0; i < 7; i++) oval(c, x + (rr() - 0.5) * r * 1.1, cy + (rr() - 0.5) * r * 1.1, r * (0.42 + rr() * 0.16), r * (0.46 + rr() * 0.16), L[0], 0.2, seed + i)
+  for (let i = 0; i < 4; i++) oval(c, x - r * 0.2 + (rr() - 0.5) * r * 0.7, cy - r * 0.3 + (rr() - 0.5) * r * 0.6, r * 0.3, r * 0.3, L[1], 0.18, seed + i * 3)
+  for (let i = 0; i < 3; i++) oval(c, x - r * 0.35 + (rr() - 0.5) * r * 0.4, cy - r * 0.55 + rr() * r * 0.3, r * 0.16, r * 0.13, L[2])
+}
+
+/** Berlin: arkada pus içinde Fernsehturm'un küresi ve kırmızı-beyaz anteni, Rotes Rathaus, Marienkirche'nin sivrisi, Siegessäule'nin
+ *  altın Viktorya'sı; ortada Spree kıyısında Reichstag'ın cam kubbesi, Berliner Dom'un yeşil bakır kubbeleri, Oberbaum Köprüsü'nün
+ *  kızıl tuğla kuleleri ve üst katında sarı U-Bahn; önde Kuadriga'lı Brandenburg Kapısı, East Side Gallery'nin boyalı duvarı
+ *  (duvarı delen Trabant), Litfaß direkleri, gaz fenerleri ve ıhlamurlar */
+function berlinLayers(s: CityStyle, B: number): Layers {
+  const SAND: [string, string, string] = ['#d8ccb4', '#eee4cc', '#a89c86']
+  const COPPER = ['#6aa48e', '#94c8b0', '#46786a']
+  // Berlin Altbau cephesi: sıva, kat silmeleri, sıra pencere, mansart dam
+  const altbau = (c: Ctx, x: number, y0: number, w: number, h: number, r: () => number) => {
+    const P = [['#e6d6b8', '#f6ead2', '#b8a68a'], ['#d8b48a', '#ecceaa', '#a88660'], ['#c8c4bc', '#e0dcd4', '#9a968e'], ['#e2c4a8', '#f2dcc4', '#b2947a'], ['#b8c0b0', '#d4dac8', '#8a927e']][Math.floor(r() * 5)]
+    rect(c, x, y0 - h, w, h, P[0])
+    rect(c, x, y0 - h, Math.max(1, w * 0.16), h, P[1])
+    rect(c, x + w - 1, y0 - h, 1, h, P[2])
+    for (let wy = y0 - h + 3; wy < y0 - 3; wy += 5) {
+      rect(c, x, wy - 1, w, 0.5, 'rgba(255,250,240,0.4)')
+      for (let wx = x + 2; wx < x + w - 2.5; wx += 4) rect(c, wx, wy, 1.8, 2.8, 'rgba(70,72,88,0.6)')
+    }
+    for (let i = 0; i < 3; i += 0.5) rect(c, x + i * 0.7, y0 - h - i - 0.5, w - i * 1.4, 0.5, i < 0.6 ? '#5a5e6a' : '#7a7e8a')
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 116
+      // uzak şehir: pus içinde dam sıraları, yer yer Plattenbau blokları
+      for (let x = 0; x < LAYER_W; x += 6 + ((x * 3) % 5)) {
+        const h = 5 + ((x * 13) % 11) + ((x * 7) % 29 === 0 ? 14 : 0)
+        rect(c, x, hz - h, 7, h + 4, (x * 5) % 3 ? '#b8bccc' : '#acb0c2')
+        rect(c, x, hz - h, 2, h + 4, '#c8ccd8')
+        if (h > 14) for (let wy = hz - h + 2; wy < hz; wy += 2) rect(c, x + 1, wy, 5, 0.5, 'rgba(140,146,170,0.5)')
+      }
+      // Siegessäule: kızıl granit kaide, sütun, altın Viktorya
+      const vx = 604
+      rect(c, vx - 7, hz - 8, 14, 8, '#b8aab4')
+      rect(c, vx - 7, hz - 8, 4, 8, '#ccc0c8')
+      rect(c, vx - 2, hz - 40, 4, 32, '#c4bccc')
+      rect(c, vx - 2, hz - 40, 1.4, 32, '#dcd6e0')
+      for (const y of [hz - 30, hz - 22, hz - 14]) rect(c, vx - 2.6, y, 5.2, 1.4, '#d8b860')
+      rect(c, vx - 3.4, hz - 42, 6.8, 2, '#c4bccc')
+      rect(c, vx - 1, hz - 49, 2.2, 7, '#e2bc50')
+      rect(c, vx - 1, hz - 49, 0.8, 7, '#fbe090')
+      disc(c, vx, hz - 50, 1.2, '#e2bc50')
+      rect(c, vx - 4.6, hz - 47, 3.6, 1.2, '#e2bc50')
+      rect(c, vx + 1, hz - 47, 3.6, 1.2, '#e2bc50')
+      // Marienkirche: tuğla gövde, yeşil sivri
+      const mx = 340
+      rect(c, mx - 5, hz - 26, 10, 26, '#b8a4a8')
+      rect(c, mx - 5, hz - 26, 3, 26, '#ccbcbe')
+      for (let i = 0; i < 18; i += 0.5) {
+        const hw = 4 * (1 - i / 18) + 0.2
+        rect(c, mx - hw, hz - 26 - i, hw * 2, 0.5, '#98b4aa')
+        rect(c, mx - hw, hz - 26 - i, hw * 0.6, 0.5, '#b4ccc2')
+      }
+      // Rotes Rathaus: kızıl tuğla blok ve saat kulesi
+      const rx = 490
+      rect(c, rx - 30, hz - 18, 60, 18, '#c49a96')
+      rect(c, rx - 30, hz - 18, 12, 18, '#d4aea8')
+      for (let wy = hz - 15; wy < hz - 2; wy += 5) for (let wx = rx - 28; wx < rx + 28; wx += 4) rect(c, wx, wy, 1.6, 3, 'rgba(120,96,110,0.5)')
+      rect(c, rx - 6, hz - 46, 12, 28, '#c49a96')
+      rect(c, rx - 6, hz - 46, 3.4, 28, '#d4aea8')
+      for (const wy of [hz - 40, hz - 32]) {
+        rect(c, rx - 3, wy, 6, 5, 'rgba(120,96,110,0.55)')
+        disc(c, rx, wy, 3, 'rgba(120,96,110,0.55)', true)
+      }
+      rect(c, rx - 7, hz - 47, 14, 1.4, '#dcbab4')
+      for (let i = 0; i < 5; i++) rect(c, rx - 6.5 + i * 3, hz - 49, 1.6, 2, '#c49a96')
+      rect(c, rx - 0.4, hz - 54, 0.8, 5, '#b4a4ac')
+      // Fernsehturm: incelen beton gövde, aynalı çelik küre (ışık ile çapraz parıltı), ince boyun, kırmızı-beyaz anten
+      const fx = 418
+      const sy = hz - 66
+      for (let y = hz; y > sy + 6; y -= 0.5) {
+        const k = (hz - y) / (hz - sy)
+        const hw = 4.2 - k * 2.2
+        rect(c, fx - hw, y, hw * 2, 0.5, '#bcbcca')
+        rect(c, fx - hw, y, hw * 0.7, 0.5, '#e2e2ea')
+        rect(c, fx + hw - 0.6, y, 0.6, 0.5, '#a8a8b8')
+      }
+      rect(c, fx - 6, hz - 3, 12, 3, '#b8b4c4')
+      disc(c, fx, sy, 8.6, '#a8b0c4')
+      disc(c, fx - 1.4, sy - 1.6, 6.4, '#c4ccdc')
+      disc(c, fx - 3, sy - 3.4, 2.6, '#eef2f8')
+      // facet ızgarası ve teleCafé kuşağı
+      for (let a = -7; a <= 7; a += 2.4) rect(c, fx + a, sy - Math.sqrt(Math.max(0, 74 - a * a)) + 0.5, 0.4, Math.sqrt(Math.max(0, 74 - a * a)) * 2 - 1, 'rgba(110,118,140,0.35)')
+      rect(c, fx - 8.8, sy - 0.8, 17.6, 2.4, '#8a92a8')
+      for (let wx = fx - 8; wx < fx + 8; wx += 1.6) rect(c, wx, sy - 0.4, 1, 1.4, '#e8d8a8')
+      rect(c, fx - 1.4, sy - 16, 2.8, 8, '#d4d4dc')
+      rect(c, fx - 1.4, sy - 16, 1, 8, '#ececf2')
+      for (let i = 0; i < 26; i++) rect(c, fx - 0.6, sy - 16 - i - 1, 1.2, 1, Math.floor(i / 3) % 2 ? '#f2f0f0' : '#d4625a')
+      rect(c, fx - 0.3, sy - 46, 0.6, 3, '#f2f0f0')
+      mist(c, hz - 60, hz + 4, '248,226,206', 0, 0.48)
+      for (let i = 0; i < 7; i++) rect(c, (i * 97 + 20) % LAYER_W, B - 250 + ((i * 37) % 70), 34 + (i % 3) * 24, 2.4, 'rgba(255,236,216,0.32)')
+    }),
+    mid: layer((c) => {
+      const r = rng(4417)
+      const base = B - 58
+      const river = base - 12
+      // Spree kıyısı boyunca Altbau cepheler (arka sıra)
+      for (let x = -4; x < LAYER_W; ) {
+        const w = 16 + Math.floor(r() * 12)
+        altbau(c, x, river, w, 20 + Math.floor(r() * 12), r)
+        x += w
+      }
+      // Reichstag: uzun kumtaşı blok, dört köşe kulesi, altı sütunlu revak ve alınlık, üstte cam kubbe; kulelerde bayrak
+      const rx0 = 20
+      const rw = 150
+      const top = river - 34
+      rect(c, rx0, top, rw, 34, SAND[0])
+      rect(c, rx0, top, 18, 34, SAND[1])
+      rect(c, rx0 + rw - 2, top, 2, 34, SAND[2])
+      for (let wy = top + 5; wy < river - 4; wy += 7)
+        for (let wx = rx0 + 22; wx < rx0 + rw - 22; wx += 5) if (wx < rx0 + rw / 2 - 20 || wx > rx0 + rw / 2 + 18) rect(c, wx, wy, 2, 4, 'rgba(80,80,96,0.55)')
+      rect(c, rx0 - 1, top - 1.4, rw + 2, 1.6, '#f4ecd8')
+      for (const tx of [rx0, rx0 + rw - 20]) {
+        rect(c, tx, top - 10, 20, river - top + 10, SAND[0])
+        rect(c, tx, top - 10, 5, river - top + 10, SAND[1])
+        rect(c, tx + 18, top - 10, 2, river - top + 10, SAND[2])
+        rect(c, tx - 0.5, top - 11, 21, 1.4, '#f4ecd8')
+        for (let wy = top - 6; wy < river - 4; wy += 7) rect(c, tx + 8, wy, 4, 4, 'rgba(80,80,96,0.55)')
+        // bayrak: siyah-kırmızı-altın
+        rect(c, tx + 10, top - 24, 0.6, 13, '#6a6a72')
+        rect(c, tx + 10.6, top - 24, 7, 1.6, '#2a2a2e')
+        rect(c, tx + 10.6, top - 22.4, 7, 1.6, '#d8302a')
+        rect(c, tx + 10.6, top - 20.8, 7, 1.6, '#f2c232')
+      }
+      const px = rx0 + rw / 2
+      rect(c, px - 18, top + 4, 36, river - top - 4, SAND[1])
+      for (let i = 0; i < 6; i++) {
+        rect(c, px - 16 + i * 6.2, top + 8, 2.4, river - top - 9, '#fbf4e2')
+        rect(c, px - 14.6 + i * 6.2, top + 8, 1, river - top - 9, 'rgba(150,140,120,0.5)')
+      }
+      rect(c, px - 19, top + 4, 38, 3.4, '#f4ecd8')
+      rect(c, px - 12, top + 4.8, 24, 1.6, 'rgba(150,130,100,0.6)')
+      for (let i = 0; i < 7; i += 0.5) rect(c, px - 19 + i * 2.6, top + 4 - i - 0.5, 38 - i * 5.2, 0.5, i < 0.6 ? '#bcae94' : SAND[0])
+      // cam kubbe: ince çelik kaburgalar, gökyüzünü yansıtan açık mavi, tepede açık göz
+      const dy0 = top - 2
+      for (let dy = 0; dy < 20; dy += 0.5) {
+        const k = dy / 20
+        const hw = 17 * Math.sqrt(Math.max(0, 1 - k * k)) * (1 - k * 0.25)
+        rect(c, px - hw, dy0 - dy, hw * 2, 0.5, 'rgba(170,200,224,0.85)')
+        rect(c, px - hw, dy0 - dy, hw * 0.5, 0.5, 'rgba(240,248,252,0.8)')
+        if (Math.round(dy * 2) % 6 === 0) rect(c, px - hw, dy0 - dy, hw * 2, 0.5, 'rgba(90,100,120,0.6)')
+      }
+      for (let a = -14; a <= 14; a += 4) seg(c, px + a, dy0, px + a * 0.25, dy0 - 19, 'rgba(90,100,120,0.55)', 0.4)
+      rect(c, px - 3, dy0 - 20, 6, 1, '#7a8498')
+      // Berliner Dom: kumtaşı gövde, büyük yeşil bakır kubbe ve fener, dört köşe kulesi, kemerli giriş
+      const dx = 340
+      const dtop = river - 30
+      rect(c, dx - 40, dtop, 80, 30, '#c8bca6')
+      rect(c, dx - 40, dtop, 12, 30, '#ddd2bc')
+      rect(c, dx + 38, dtop, 2, 30, '#968a76')
+      for (let i = -2; i <= 2; i++) {
+        rect(c, dx + i * 12 - 3, dtop + 10, 6, 16, 'rgba(70,64,80,0.55)')
+        disc(c, dx + i * 12, dtop + 10, 3, 'rgba(70,64,80,0.55)', true)
+      }
+      rect(c, dx - 41, dtop - 1.4, 82, 1.6, '#e8dcc6')
+      rect(c, dx - 16, dtop - 10, 32, 10, '#c8bca6')
+      for (let i = 0; i < 8; i++) rect(c, dx - 15 + i * 4, dtop - 9, 1.4, 8, '#e8dcc6')
+      for (let ddy = 0; ddy < 24; ddy += 0.5) {
+        const k = ddy / 24
+        const hw = 17 * Math.sqrt(Math.max(0, 1 - k * k)) * (1 - k * 0.15)
+        rect(c, dx - hw, dtop - 10 - ddy, hw * 2, 0.5, COPPER[0])
+        rect(c, dx - hw, dtop - 10 - ddy, hw * 0.55, 0.5, COPPER[1])
+        rect(c, dx + hw * 0.7, dtop - 10 - ddy, hw * 0.3, 0.5, COPPER[2])
+      }
+      for (let a = -12; a <= 12; a += 6) seg(c, dx + a, dtop - 11, dx + a * 0.3, dtop - 32, 'rgba(240,220,140,0.55)', 0.5)
+      rect(c, dx - 2.4, dtop - 40, 4.8, 7, COPPER[0])
+      rect(c, dx - 2.4, dtop - 40, 1.4, 7, COPPER[1])
+      disc(c, dx, dtop - 41, 2.4, COPPER[0], true)
+      rect(c, dx - 0.4, dtop - 48, 0.8, 6, '#e8c050')
+      rect(c, dx - 1.6, dtop - 46.5, 3.2, 0.7, '#e8c050')
+      for (const tx of [dx - 36, dx + 36]) {
+        rect(c, tx - 5, dtop - 16, 10, 16, '#c8bca6')
+        rect(c, tx - 5, dtop - 16, 3, 16, '#ddd2bc')
+        rect(c, tx - 1.4, dtop - 12, 2.8, 6, 'rgba(70,64,80,0.55)')
+        for (let ddy = 0; ddy < 8; ddy += 0.5) {
+          const hw = 5 * Math.sqrt(Math.max(0, 1 - (ddy / 8) ** 2))
+          rect(c, tx - hw, dtop - 16 - ddy, hw * 2, 0.5, COPPER[0])
+          rect(c, tx - hw, dtop - 16 - ddy, hw * 0.55, 0.5, COPPER[1])
+        }
+        rect(c, tx - 0.4, dtop - 28, 0.8, 4, '#e8c050')
+      }
+      // Oberbaum Köprüsü: kızıl tuğla kemerler, ortada iki gotik kule (mazgallı taç, sivri kulecikler), üst katta sarı U-Bahn
+      const BR = ['#b4523a', '#d0705a', '#7e3426']
+      const b0 = 440
+      const b1 = 620
+      const deck = river - 12
+      rect(c, b0, deck, b1 - b0, river - deck, BR[0])
+      rect(c, b0, deck, b1 - b0, 1.4, BR[1])
+      for (let x = b0 + 4; x < b1 - 6; x += 14) {
+        rect(c, x + 2, deck + 4, 10, river - deck - 4, 'rgba(60,40,40,0.7)')
+        disc(c, x + 7, deck + 5, 5, 'rgba(60,40,40,0.7)', true)
+        rect(c, x + 1, deck + 3, 1, river - deck - 3, BR[1])
+      }
+      // arkad (U-Bahn viyadüğü): sıra sıra küçük kemerler, üstünde ray
+      const ub = deck - 9
+      rect(c, b0, ub, b1 - b0, 9, BR[0])
+      for (let x = b0 + 2; x < b1 - 3; x += 5) {
+        rect(c, x + 1, ub + 3, 3, 6, 'rgba(70,44,40,0.65)')
+        disc(c, x + 2.5, ub + 3, 1.5, 'rgba(70,44,40,0.65)', true)
+      }
+      rect(c, b0, ub - 1.2, b1 - b0, 1.4, BR[2])
+      // sarı U-Bahn treni
+      const tx0 = 452
+      for (let k = 0; k < 3; k++) {
+        const x = tx0 + k * 22
+        rect(c, x, ub - 8, 20, 7, '#f2c232')
+        rect(c, x, ub - 8, 20, 1.2, '#fbe080')
+        rect(c, x + 19, ub - 8, 1, 7, '#c89a1a')
+        for (let i = 0; i < 4; i++) rect(c, x + 2 + i * 4.4, ub - 6, 3, 2.4, '#4a5262')
+        rect(c, x, ub - 2.6, 20, 0.8, '#8a6a1a')
+      }
+      const tw = [516, 542]
+      for (const t of tw) {
+        rect(c, t - 6, ub - 40, 12, 40, BR[0])
+        rect(c, t - 6, ub - 40, 3, 40, BR[1])
+        rect(c, t + 5, ub - 40, 1, 40, BR[2])
+        for (const wy of [ub - 34, ub - 22]) {
+          rect(c, t - 1.6, wy, 3.2, 6, 'rgba(60,40,40,0.75)')
+          disc(c, t, wy, 1.6, 'rgba(60,40,40,0.75)', true)
+        }
+        for (let y = ub - 30; y < ub; y += 10) rect(c, t - 6, y, 12, 0.8, '#e8dcc6')
+        rect(c, t - 7, ub - 42, 14, 2, BR[2])
+        for (let i = 0; i < 4; i++) rect(c, t - 6.5 + i * 3.6, ub - 45, 2, 3, BR[0])
+        for (const d of [-6, 5]) {
+          rect(c, t + d, ub - 48, 1.4, 6, BR[0])
+          for (let i = 0; i < 4; i += 0.5) rect(c, t + d + 0.7 - (1 - i / 4), ub - 48 - i, 2 * (1 - i / 4), 0.5, '#5a6a72')
+        }
+        for (let i = 0; i < 8; i += 0.5) {
+          const hw = 3 * (1 - i / 8) + 0.2
+          rect(c, t - hw, ub - 45 - i, hw * 2, 0.5, '#5a6a72')
+          rect(c, t - hw, ub - 45 - i, hw * 0.5, 0.5, '#7e9098')
+        }
+      }
+      // kıyıda ıhlamurlar
+      for (const [tx, tr] of [[196, 9], [214, 8], [410, 10], [428, 8]] as const) linden(c, tx, river, tr, tx, true)
+      // Spree: yeşil-gri su, kıyı ve köprü yansıması
+      rect(c, 0, river, LAYER_W, base - river + 2, '#6e8e98')
+      for (let y = river + 1; y < base; y += 2) rect(c, 0, y, LAYER_W, 0.6, (y - river) % 4 < 2 ? 'rgba(220,230,228,0.3)' : 'rgba(40,70,84,0.25)')
+      for (let x = b0; x < b1; x += 14) rect(c, x + 3, river + 2, 8, 5, 'rgba(150,70,50,0.25)')
+      for (let i = 0; i < 26; i++) rect(c, (i * 53 + 11) % LAYER_W, river + 2 + (i % 5) * 2, 5 + (i % 3) * 4, 0.6, 'rgba(250,238,216,0.5)')
+      rect(c, 0, river, LAYER_W, 1, '#dce8ea')
+      // gezi teknesi
+      rect(c, 230, river + 1, 40, 4, '#f4f0e8')
+      rect(c, 230, river + 4, 40, 1.2, '#3a5a7a')
+      rect(c, 236, river - 3, 26, 4, 'rgba(120,150,170,0.8)')
+      rect(c, 236, river - 3.6, 26, 0.8, '#f4f0e8')
+      // rıhtım duvarı
+      rect(c, 0, base, LAYER_W, B - base, '#8e8a84')
+      rect(c, 0, base, LAYER_W, 1.4, '#c4c0b6')
+      for (let x = 0; x < LAYER_W; x += 7) rect(c, x + ((x / 7) % 2) * 3, base + 2, 0.6, 4, 'rgba(70,66,60,0.45)')
+    }),
+    near: layer((c) => {
+      const base = B - 24
+      rect(c, 0, base, LAYER_W, 40, s.near)
+      // granit kaldırım şeridi
+      rect(c, 0, base - 3, LAYER_W, 3, '#8a867e')
+      rect(c, 0, base - 3, LAYER_W, 0.8, '#b4b0a6')
+      for (let x = 0; x < LAYER_W; x += 9) rect(c, x, base - 2.2, 0.5, 2.2, 'rgba(60,58,54,0.4)')
+      // Brandenburg Kapısı: kumtaşı, altı Dor sütunu, arşitrav, kabartmalı atik, basamaklı tepe; üstte yeşil bakır Kuadriga
+      const gx = 240
+      const gw = 84
+      const gb = base - 3
+      const colTop = gb - 32
+      const G: [string, string, string] = ['#d6c296', '#eedcb0', '#9e8a62']
+      // yan kanatlar (Torhaus)
+      for (const sx of [gx - gw / 2 - 16, gx + gw / 2 + 2]) {
+        rect(c, sx, gb - 22, 14, 22, G[0])
+        rect(c, sx, gb - 22, 4, 22, G[1])
+        for (let i = 0; i < 3; i++) rect(c, sx + 2 + i * 4, gb - 18, 1.6, 18, '#f8eed8')
+        rect(c, sx - 0.5, gb - 24, 15, 2, G[2])
+        for (let i = 0; i < 4; i += 0.5) rect(c, sx + i * 1.6, gb - 24 - i - 0.5, 14 - i * 3.2, 0.5, G[0])
+      }
+      rect(c, gx - gw / 2 - 2, gb - 2, gw + 4, 2, G[2])
+      for (let i = 0; i < 6; i++) {
+        const cx = gx - gw / 2 + 4 + i * ((gw - 10) / 5)
+        rect(c, cx - 2.6, colTop, 5.2, 30, G[0])
+        rect(c, cx - 2.6, colTop, 1.6, 30, G[1])
+        rect(c, cx + 1.6, colTop, 1, 30, G[2])
+        for (let k = -1.4; k <= 1.4; k += 1.4) rect(c, cx + k, colTop + 2, 0.3, 26, 'rgba(150,130,100,0.35)')
+        rect(c, cx - 3.4, colTop, 6.8, 1.6, G[1])
+      }
+      // geçitlerin gölgesi
+      for (let i = 0; i < 5; i++) {
+        const a = gx - gw / 2 + 6.6 + i * ((gw - 10) / 5)
+        const pw = (gw - 10) / 5 - 5.2
+        rect(c, a, colTop + 1.6, pw, 28.4, '#8a7e70')
+        rect(c, a, colTop + 1.6, pw, 3, '#6e6458')
+        rect(c, a + pw * 0.25, colTop + 8, pw * 0.5, 22, 'rgba(232,226,210,0.55)')
+        rect(c, a, colTop + 26, pw, 4, 'rgba(70,64,58,0.35)')
+      }
+      rect(c, gx - gw / 2 - 1, colTop - 6, gw + 2, 6, G[0])
+      rect(c, gx - gw / 2 - 1, colTop - 6, gw + 2, 1.2, G[1])
+      for (let x = gx - gw / 2 + 1; x < gx + gw / 2 - 1; x += 4) rect(c, x, colTop - 4, 1.6, 2.6, '#c8b896')
+      rect(c, gx - gw / 2 - 2, colTop - 7.4, gw + 4, 1.4, '#f8eed8')
+      // atik ve kabartma
+      rect(c, gx - gw / 2 + 4, colTop - 15, gw - 8, 8, G[0])
+      rect(c, gx - gw / 2 + 4, colTop - 15, 8, 8, G[1])
+      rect(c, gx - 20, colTop - 13, 40, 4, '#cbbc98')
+      for (let x = gx - 19; x < gx + 19; x += 3) rect(c, x, colTop - 12.4 + (x % 2), 1.4, 2.4, '#b0a07e')
+      for (let i = 0; i < 4; i += 0.5) rect(c, gx - 26 + i * 3, colTop - 15 - i - 0.5, 52 - i * 6, 0.5, i < 0.6 ? '#f8eed8' : G[0])
+      // Kuadriga (önden): yan yana şaha kalkmış dört at, ardında araba, ortada kanatlı Viktorya; asasında defne çelengi, Demir Haç
+      // ve kartal. Koyu bakır pası gökten ayrılsın diye bir ton koyu
+      const qy = colTop - 19
+      const QD = '#3e7464'
+      const QL = '#78b09a'
+      rect(c, gx - 6, qy - 5, 12, 5, '#2e5a4e')
+      for (const [d, turn] of [[-11, -1], [-4, -0.4], [4, 0.4], [11, 1]] as const) {
+        const hx = gx + d
+        oval(c, hx, qy - 3, 2.6, 3.4, QD)
+        rect(c, hx - 1.8, qy - 0.4, 1, 2.6, QD)
+        rect(c, hx + 0.8, qy - 1.6, 1, 2, QD)
+        seg(c, hx, qy - 5, hx + turn * 1.6, qy - 9, QD, 2)
+        oval(c, hx + turn * 2, qy - 10, 1.6, 1.2, QD)
+        rect(c, hx + turn * 1.2 - 0.6, qy - 11.6, 0.8, 1.4, QD)
+        rect(c, hx - 1.6, qy - 5, 1, 3.6, QL)
+        rect(c, hx + turn * 1.6 - 0.8, qy - 9, 0.7, 2.6, QL)
+      }
+      // Viktorya: gövde, açık kanatlar, asa
+      rect(c, gx - 1.4, qy - 15, 2.8, 9, QD)
+      rect(c, gx - 1.4, qy - 15, 0.9, 9, QL)
+      disc(c, gx, qy - 16.6, 1.5, QD)
+      for (const d of [-1, 1]) {
+        seg(c, gx + d * 1.2, qy - 13, gx + d * 6, qy - 18, QD, 1.4)
+        seg(c, gx + d * 1.2, qy - 11.6, gx + d * 5.4, qy - 15, QD, 1)
+      }
+      seg(c, gx - 5.4, qy - 17.6, gx - 2, qy - 14, QL, 0.6)
+      rect(c, gx + 3, qy - 27, 0.8, 16, QD)
+      disc(c, gx + 3.4, qy - 27.4, 2.2, QD)
+      disc(c, gx + 3.4, qy - 27.4, 1.1, '#9ac8b4')
+      rect(c, gx + 2.4, qy - 31.6, 2, 0.8, '#d8c060')
+      rect(c, gx + 3, qy - 32.6, 0.8, 2.8, '#d8c060')
+      // East Side Gallery: borulu tepeli beton duvar, parçadan parçaya akan resimler (Thierry Noir'ın renkli başları, gökkuşağı
+      // dalgası, kalpli gök, Kardeş Öpücüğü'nün iki yüzü); ortada duvarı delen ak Trabant ("Test the Best")
+      const ex0 = 386
+      const ex1 = 626
+      const wb = base - 3
+      const wt = wb - 17
+      rect(c, ex0, wt, ex1 - ex0, 17, '#dcd8ce')
+      const BW = 28.8
+      for (let bx = ex0, k = 0; bx < ex1 - 1; bx += BW, k++) {
+        const w = Math.min(BW, ex1 - bx)
+        const th = k % 5
+        if (th === 0) {
+          rect(c, bx, wt + 1, w, 15, '#f2c232')
+          const HC = ['#e85a4a', '#4a8ad8', '#5ab87a', '#e888b8']
+          for (let i = 0; i < 4; i++) {
+            const hx = bx + 4 + i * 6.8
+            if (hx > bx + w - 3) break
+            oval(c, hx, wt + 8, 2.8, 4, HC[i])
+            rect(c, hx + 1.6, wt + 9.6, 2, 1.2, '#c8202a')
+            disc(c, hx + 0.6, wt + 6.4, 0.8, '#ffffff')
+            rect(c, hx + 0.8, wt + 6.4, 0.6, 0.6, '#2a2430')
+            rect(c, hx - 1.4, wt + 12, 3, 3.4, HC[(i + 2) % 4])
+          }
+        } else if (th === 1) {
+          const RB = ['#e85a4a', '#f29a3a', '#f2c232', '#5ab87a', '#4a8ad8', '#8a6ad8']
+          for (let x = bx; x < bx + w; x += 0.5)
+            for (let j = 0; j < 6; j++) rect(c, x, wt + 1.5 + j * 2.4 + Math.sin((x - ex0) / 4.4) * 1.4, 0.5, 2.4, RB[j])
+        } else if (th === 2) {
+          rect(c, bx, wt + 1, w, 15, '#6aa8d8')
+          rect(c, bx, wt + 10, w, 6, '#4a8ad8')
+          disc(c, bx + 7, wt + 5, 3, '#fbe080')
+          const hx = bx + 18
+          disc(c, hx - 2, wt + 6.4, 2.6, '#e8303a')
+          disc(c, hx + 2, wt + 6.4, 2.6, '#e8303a')
+          for (let i = 0; i < 5; i++) rect(c, hx - 4.4 + i * 0.9, wt + 7 + i, 8.8 - i * 1.8, 1, '#e8303a')
+          rect(c, hx - 2.6, wt + 5, 1.2, 1, '#ff8a8a')
+        } else if (th === 3) {
+          // Kardeş Öpücüğü: kurşuni zeminde birbirine eğilmiş iki yüz
+          rect(c, bx, wt + 1, w, 15, '#e2dccc')
+          oval(c, bx + 10, wt + 8, 5, 6, '#c8a088')
+          oval(c, bx + 18.6, wt + 8, 5, 6, '#b89078')
+          rect(c, bx + 6, wt + 3, 8, 2.4, '#6a6a72')
+          rect(c, bx + 15, wt + 3, 8, 2.4, '#4a4a52')
+          rect(c, bx + 9, wt + 7, 1.6, 0.8, '#3a3034')
+          rect(c, bx + 19, wt + 7, 1.6, 0.8, '#3a3034')
+          rect(c, bx + 13.6, wt + 10, 1.8, 1, '#a8404a')
+          rect(c, bx + 2, wt + 14, w - 4, 1, '#c8202a')
+        } else {
+          rect(c, bx, wt + 1, w, 15, '#3a7a5a')
+          for (let i = 0; i < 9; i++) {
+            const fx = bx + 2 + ((i * 11) % 25)
+            const fy = wt + 3 + ((i * 7) % 10)
+            disc(c, fx, fy, 1.6, ['#f2c232', '#e888b8', '#f4f0e6'][i % 3])
+            disc(c, fx, fy, 0.6, '#e85a4a')
+          }
+        }
+      }
+      for (let x = ex0 + 7.2; x < ex1; x += 7.2) rect(c, x, wt, 0.5, 17, 'rgba(80,76,70,0.35)')
+      rect(c, ex0, wt, 1.4, 17, 'rgba(255,252,244,0.45)')
+      rect(c, ex1 - 1, wt, 1, 17, 'rgba(80,76,70,0.45)')
+      // tepe borusu: ışıklı üst, altında gölge
+      rect(c, ex0 - 1, wt - 2.6, ex1 - ex0 + 2, 3, '#e8e4da')
+      rect(c, ex0 - 1, wt - 2.6, ex1 - ex0 + 2, 0.9, '#f8f6f0')
+      rect(c, ex0 - 1, wt + 0.4, ex1 - ex0 + 2, 0.8, 'rgba(90,86,80,0.45)')
+      // Trabant: duvardan burnu çıkmış ak araba, kırık beton
+      const tx = 534
+      rect(c, tx - 3, wb - 13, 20, 9, 'rgba(70,64,60,0.5)')
+      rect(c, tx - 1, wb - 10, 17, 6, '#f2eee4')
+      rect(c, tx - 1, wb - 10, 17, 1.2, '#fffaf2')
+      rect(c, tx + 15, wb - 9, 1, 5, '#c8c0b4')
+      for (let i = 0; i < 4; i += 0.5) rect(c, tx + 2 + i * 0.6, wb - 10 - i - 0.5, 10 - i * 1.2, 0.5, '#f2eee4')
+      rect(c, tx + 3, wb - 13, 3.4, 2.6, '#7a8aa0')
+      rect(c, tx + 7, wb - 13, 3.4, 2.6, '#7a8aa0')
+      rect(c, tx + 3, wb - 13, 1, 2.6, '#b8c8d8')
+      rect(c, tx + 14, wb - 8.6, 2, 1.4, '#ffe4a0')
+      rect(c, tx - 1, wb - 6, 17, 0.8, '#a8a49a')
+      disc(c, tx + 3, wb - 4, 2.4, '#2a2830')
+      disc(c, tx + 12, wb - 4, 2.4, '#2a2830')
+      disc(c, tx + 3, wb - 4, 0.8, '#9a9aa4')
+      disc(c, tx + 12, wb - 4, 0.8, '#9a9aa4')
+      for (const [dx, dy, w] of [[-5, -14, 2], [-6, -9, 1.6], [-4, -5, 1.4], [18, -12, 1.6], [19, -7, 1.2]] as const) rect(c, tx + dx, wb + dy, w, w, '#c8c4bc')
+      // Litfaß direği: yeşil kubbeli silindir, renkli afişler
+      for (const lx of [146, 352]) {
+        rect(c, lx - 5, base - 26, 10, 23, '#e8e0cc')
+        const PO = ['#e85a4a', '#4a8ad8', '#f2c232', '#5ab87a']
+        for (let i = 0; i < 4; i++) rect(c, lx - 5, base - 25 + i * 5.4, 10, 4.6, PO[(i + lx) % 4])
+        for (let i = 0; i < 4; i++) rect(c, lx - 3, base - 24 + i * 5.4, 4, 1, 'rgba(255,255,255,0.7)')
+        rect(c, lx - 5, base - 26, 2.4, 23, 'rgba(255,250,240,0.3)')
+        rect(c, lx + 3.6, base - 26, 1.4, 23, 'rgba(40,40,50,0.3)')
+        rect(c, lx - 6, base - 27.4, 12, 1.6, '#3e6a4e')
+        disc(c, lx, base - 27.4, 5, '#3e6a4e', true)
+        disc(c, lx - 1.6, base - 29.4, 1.8, '#6a9a7a')
+        rect(c, lx - 0.5, base - 35, 1, 3, '#3e6a4e')
+        rect(c, lx - 6, base - 3.6, 12, 1.4, '#3e6a4e')
+      }
+      // Berlin gaz feneri: ince yeşil-gri direk, dört camlı fener
+      for (const lx of [30, 162, 336, 372]) {
+        rect(c, lx - 1, base - 34, 2, 31, '#3e4a48')
+        rect(c, lx - 1, base - 34, 0.6, 31, '#6a7a76')
+        rect(c, lx - 2, base - 6, 4, 3, '#3e4a48')
+        rect(c, lx - 3.4, base - 41, 6.8, 7, '#3e4a48')
+        rect(c, lx - 2.6, base - 40, 5.2, 5, '#fff0c4')
+        rect(c, lx - 2.6, base - 40, 1.6, 5, '#fffaf0')
+        rect(c, lx - 4.4, base - 42, 8.8, 1.2, '#3e4a48')
+        rect(c, lx - 2, base - 43.4, 4, 1.4, '#3e4a48')
+        rect(c, lx - 0.4, base - 45, 0.8, 1.6, '#3e4a48')
+      }
+      linden(c, 22, base - 3, 18, 7711)
+      linden(c, 70, base - 3, 15, 7712)
+      linden(c, 110, base - 3, 19, 7713)
+      linden(c, 318, base - 3, 17, 7714)
+    }),
+  }
+}
+
+/** Venedik gondolu: uzun, kara, iki ucu kalkık; pruvada gümüş ferro (altı diş), ortada kırmızı kadife koltuk; `oar` kürekçi */
+function gondola(c: Ctx, x: number, y: number, len: number, oar: boolean) {
+  const K = '#1e1c24'
+  for (let i = 0; i <= len; i += 0.5) {
+    const k = i / len
+    const lift = Math.pow(Math.abs(k - 0.5) * 2, 3) * 4.2
+    rect(c, x + i, y - 1.6 - lift, 0.5, 2.2 + lift * 0.4, K)
+  }
+  rect(c, x + len * 0.18, y - 1.8, len * 0.64, 0.6, '#4a4656')
+  rect(c, x + len * 0.18, y + 0.4, len * 0.64, 0.5, 'rgba(255,240,220,0.25)')
+  // ferro: pruvada gümüş tarak
+  const fx = x + len
+  rect(c, fx - 0.6, y - 8, 1, 4, '#d8dce4')
+  rect(c, fx - 1.4, y - 8.4, 2.6, 0.8, '#d8dce4')
+  for (let k = 0; k < 3; k++) rect(c, fx - 2.8, y - 7 + k * 1.1, 2, 0.5, '#d8dce4')
+  rect(c, x + len * 0.42, y - 3.4, 4, 1.8, '#b02a34')
+  rect(c, x + len * 0.42, y - 3.4, 4, 0.6, '#d8505a')
+  if (oar) {
+    // kürekçi: çizgili tişört, hasır şapka, uzun kürek
+    const gx = x + len * 0.12
+    rect(c, gx - 1, y - 9, 2.2, 6, '#f4f0e8')
+    for (let k = 0; k < 3; k++) rect(c, gx - 1, y - 8.4 + k * 2, 2.2, 0.8, '#2a3a6a')
+    rect(c, gx - 0.8, y - 3.4, 0.8, 2, '#2a2a30')
+    rect(c, gx + 0.4, y - 3.4, 0.8, 2, '#2a2a30')
+    disc(c, gx, y - 10.4, 1.2, '#d8a888')
+    rect(c, gx - 2, y - 11.6, 4, 0.7, '#e8c878')
+    rect(c, gx - 1, y - 12.4, 2, 1, '#e8c878')
+    rect(c, gx - 1, y - 11.8, 2, 0.4, '#2a3a6a')
+    seg(c, gx + 1, y - 7, gx - 5, y + 2, '#6a4a30', 0.6)
+  }
+}
+
+/** Palina: kanalda bağlama kazığı, sarmal boyalı (mavi-beyaz, kırmızı-beyaz), tepesinde altın topuz */
+function palina(c: Ctx, x: number, base: number, h: number, col: string) {
+  for (let y = 0; y < h; y += 0.5) rect(c, x - 0.9, base - y, 1.8, 0.5, Math.floor((y + (x % 3)) / 2.2) % 2 ? col : '#f4f0e6')
+  rect(c, x - 0.9, base - h, 0.6, h, 'rgba(255,255,255,0.3)')
+  disc(c, x, base - h - 0.6, 1.1, '#d8b04a')
+}
+
+/** Venedik: arkada lagünün ardında Redentore, San Giorgio Maggiore'nin Palladio cephesi ve çan kulesi, Salute'nin iri ak kubbesi;
+ *  ortada San Marco havzasında Dükler Sarayı'nın pembe-ak baklava cephesi ve iki kat kemeri, aslanlı sütun, Campanile, Bazilika'nın
+ *  beş kubbesi; önde Büyük Kanal'da pastel palazzolar (sivri gotik pencereler, huni bacalar), Rialto Köprüsü, çizgili paline'ler,
+ *  gondollar */
+function venedikLayers(s: CityStyle, B: number): Layers {
+  const IST: [string, string, string] = ['#efe6d6', '#fcf6ea', '#b8ac98']
+  // gotik pencere: sivri kemerli, ak çerçeveli (Istria taşı), içi koyu
+  const ogee = (c: Ctx, x: number, y: number, w: number, h: number, dark = 'rgba(70,56,70,0.75)') => {
+    rect(c, x - 0.5, y - 0.5, w + 1, h + 1, '#f6eee0')
+    rect(c, x, y, w, h, dark)
+    for (let i = 0; i < w / 2; i += 0.5) rect(c, x + i, y - i * 0.9 - 0.5, w - i * 2, 0.5, i < 0.6 ? '#f6eee0' : dark)
+    rect(c, x + w / 2 - 0.25, y - w * 0.45 - 1.2, 0.5, 0.8, '#f6eee0')
+  }
+  const PAL = [['#e8a89a', '#f6c4b6', '#b47a6e'], ['#e8c27a', '#f6d89a', '#b89250'], ['#f2b48a', '#fccaa4', '#c0845e'], ['#e4d8c4', '#f4ecdc', '#b0a48e'], ['#d88878', '#eaa898', '#a45e52'], ['#c8b4c8', '#dccce0', '#9a86a0']]
+  // palazzo: pastel sıva, kat kat gotik pencereler (ortada çoklu pencere ve balkon), kiremit saçak, huni bacalar
+  const palazzo = (c: Ctx, x: number, y0: number, w: number, h: number, r: () => number) => {
+    const [body, lit, dark] = PAL[Math.floor(r() * PAL.length)]
+    rect(c, x, y0 - h, w, h, body)
+    rect(c, x, y0 - h, Math.max(1, w * 0.14), h, lit)
+    rect(c, x + w - 1.2, y0 - h, 1.2, h, dark)
+    // su kapısı ve ıslak taban
+    rect(c, x, y0 - 4, w, 4, IST[2])
+    rect(c, x, y0 - 4, w, 0.8, IST[0])
+    rect(c, x + w / 2 - 2.5, y0 - 9, 5, 9, 'rgba(50,40,50,0.8)')
+    disc(c, x + w / 2, y0 - 9, 2.5, 'rgba(50,40,50,0.8)', true)
+    rect(c, x, y0 - 2, w, 2, 'rgba(60,80,70,0.45)')
+    const floors = Math.max(2, Math.floor((h - 14) / 10))
+    for (let f = 0; f < floors; f++) {
+      const wy = y0 - 18 - f * 10
+      rect(c, x, wy + 6.6, w, 0.8, IST[0])
+      const mid = f === floors - 2 || floors === 2 ? 1 : 0
+      if (mid && w > 22) {
+        // çoklu pencere (quadrifora) ve taş balkon
+        const n = 4
+        const pw = 2
+        const tot = n * pw + (n - 1) * 1.2
+        for (let i = 0; i < n; i++) ogee(c, x + w / 2 - tot / 2 + i * (pw + 1.2), wy, pw, 5)
+        rect(c, x + w / 2 - tot / 2 - 1.4, wy + 5.2, tot + 2.8, 1.4, IST[1])
+        for (let i = 0; i < tot + 2; i += 1.2) rect(c, x + w / 2 - tot / 2 - 1 + i, wy + 5.2, 0.5, 1.4, 'rgba(120,110,100,0.6)')
+        for (const sx of [x + 3, x + w - 5]) ogee(c, sx, wy, 2, 5)
+      } else for (let wx = x + 3; wx < x + w - 3.5; wx += 5) ogee(c, wx, wy, 2, 5)
+    }
+    // saçak ve kiremit dam
+    rect(c, x - 0.6, y0 - h - 1, w + 1.2, 1.2, IST[1])
+    for (let i = 0; i < 2.5; i += 0.5) rect(c, x + i * 0.8, y0 - h - 1.5 - i, w - i * 1.6, 0.5, i < 0.6 ? '#a8503a' : '#c8704e')
+    // Venedik bacası: ince gövde, ters huni tepe
+    for (let k = 0; k < 1 + Math.floor(w / 26); k++) {
+      const cx = x + 4 + r() * (w - 8)
+      const cy = y0 - h - 2.5
+      rect(c, cx - 0.8, cy - 6, 1.6, 6, '#c88a6a')
+      for (let i = 0; i < 3; i += 0.5) rect(c, cx - 1 - i * 0.5, cy - 6 - i, 2 + i, 0.5, i > 2.2 ? '#7a4a3a' : '#d8a080')
+    }
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 116
+      const sea = hz - 16
+      // lagün: altın-pembe ışıkta sedef su
+      rect(c, 0, sea, LAYER_W, B - sea, '#a8b8b6')
+      for (let y = sea + 1; y < B; y += 2) rect(c, 0, y, LAYER_W, 0.6, (y - sea) % 4 < 2 ? 'rgba(252,226,206,0.35)' : 'rgba(110,140,150,0.2)')
+      for (let i = 0; i < 30; i++) rect(c, (i * 71 + 13) % LAYER_W, sea + 3 + (i % 9) * 3, 4 + (i % 4) * 3, 0.5, 'rgba(255,236,200,0.75)')
+      // Giudecca ve Lido: alçak ev şeridi
+      for (let x = 0; x < LAYER_W; x += 5 + ((x * 7) % 4)) {
+        const h = 3 + ((x * 11) % 5)
+        rect(c, x, sea - h, 6, h, (x * 3) % 4 ? '#d4bcc4' : '#c8b0bc')
+        rect(c, x, sea - h, 1.4, h, '#e2ccd2')
+      }
+      // Redentore: ak kubbe, iki ince çan kulesi
+      const rx = 96
+      rect(c, rx - 10, sea - 12, 20, 9, '#e8dcdc')
+      for (let i = 0; i < 5; i += 0.5) rect(c, rx - 10 + i * 2, sea - 12 - i - 0.5, 20 - i * 4, 0.5, '#e8dcdc')
+      for (let dy = 0; dy < 9; dy += 0.5) {
+        const hw = 7 * Math.sqrt(Math.max(0, 1 - (dy / 9) ** 2))
+        rect(c, rx - hw, sea - 17 - dy, hw * 2, 0.5, '#e0d4d8')
+        rect(c, rx - hw, sea - 17 - dy, hw * 0.6, 0.5, '#f4ecee')
+      }
+      rect(c, rx - 0.5, sea - 30, 1, 4, '#e0d4d8')
+      for (const d of [-9, 9]) {
+        rect(c, rx + d - 0.8, sea - 26, 1.6, 12, '#e0d4d8')
+        rect(c, rx + d - 0.3, sea - 29, 0.6, 3, '#e0d4d8')
+      }
+      // San Giorgio Maggiore: adacık, Palladio'nun tapınak cephesi, kubbe, ince uzun çan kulesi (yeşil külah, melek)
+      const gx = 300
+      rect(c, gx - 40, sea - 4, 80, 4, '#d8c4c4')
+      rect(c, gx - 30, sea - 18, 20, 14, '#ece0dc')
+      rect(c, gx - 14, sea - 22, 28, 18, '#f4ecea')
+      rect(c, gx - 14, sea - 22, 6, 18, '#fcf8f6')
+      for (let i = 0; i < 4; i++) rect(c, gx - 11 + i * 7, sea - 21, 1.6, 17, '#d8ccca')
+      for (let i = 0; i < 6; i += 0.5) rect(c, gx - 15 + i * 2.5, sea - 22 - i - 0.5, 30 - i * 5, 0.5, i < 0.6 ? '#d8ccca' : '#f4ecea')
+      for (let dy = 0; dy < 12; dy += 0.5) {
+        const hw = 9 * Math.sqrt(Math.max(0, 1 - (dy / 12) ** 2))
+        rect(c, gx + 6 - hw, sea - 26 - dy, hw * 2, 0.5, '#d8ccd0')
+        rect(c, gx + 6 - hw, sea - 26 - dy, hw * 0.6, 0.5, '#ece4e8')
+      }
+      rect(c, gx + 5.5, sea - 41, 1, 3, '#d8ccd0')
+      const cx = gx + 26
+      rect(c, cx - 3, sea - 50, 6, 46, '#dcc4c0')
+      rect(c, cx - 3, sea - 50, 1.8, 46, '#ecdcd8')
+      rect(c, cx - 3.6, sea - 56, 7.2, 6, '#f4ecea')
+      for (let i = 0; i < 3; i++) rect(c, cx - 2.6 + i * 2, sea - 55, 1.2, 3.6, 'rgba(120,100,120,0.6)')
+      for (let i = 0; i < 9; i += 0.5) {
+        const hw = 3.4 * (1 - i / 9) + 0.2
+        rect(c, cx - hw, sea - 56 - i, hw * 2, 0.5, '#a8c0b4')
+        rect(c, cx - hw, sea - 56 - i, hw * 0.5, 0.5, '#c4d8cc')
+      }
+      rect(c, cx - 0.4, sea - 68, 0.8, 3, '#e8c060')
+      // Santa Maria della Salute: sekizgen kasnak, kıvrık payandalar (orecchioni), iri ak kubbe ve fener; ardında küçük kubbe ve iki kule
+      const sx = 520
+      const sb = sea - 2
+      rect(c, sx - 34, sb - 16, 68, 16, '#e8dcda')
+      rect(c, sx + 20, sb - 16, 14, 16, '#cebec2')
+      rect(c, sx - 34, sb - 16, 12, 16, '#fcf6f2')
+      rect(c, sx - 10, sb - 22, 20, 22, '#f4ecea')
+      for (let i = 0; i < 6; i += 0.5) rect(c, sx - 11 + i * 2, sb - 22 - i - 0.5, 22 - i * 4, 0.5, i < 0.6 ? '#d8ccca' : '#f4ecea')
+      rect(c, sx - 3, sb - 14, 6, 14, 'rgba(130,110,120,0.55)')
+      disc(c, sx, sb - 14, 3, 'rgba(130,110,120,0.55)', true)
+      rect(c, sx - 18, sb - 34, 36, 12, '#e2d4d2')
+      rect(c, sx + 10, sb - 34, 8, 12, '#c8b6bc')
+      rect(c, sx - 18, sb - 34, 8, 12, '#faf4f0')
+      for (let i = 0; i < 6; i++) rect(c, sx - 15 + i * 6, sb - 32, 2, 7, 'rgba(130,110,120,0.5)')
+      for (const d of [-1, 1]) for (let k = 0; k < 4; k++) disc(c, sx + d * (20 + k * 1.2), sb - 26 + k * 2.4, 2.4 - k * 0.3, '#e4d8d6')
+      for (let dy = 0; dy < 20; dy += 0.5) {
+        const k = dy / 20
+        const hw = 17 * Math.sqrt(Math.max(0, 1 - k * k))
+        rect(c, sx - hw, sb - 34 - dy, hw * 2, 0.5, '#d2c4cc')
+        rect(c, sx - hw, sb - 34 - dy, hw * 0.6, 0.5, '#f4eef0')
+        rect(c, sx + hw * 0.6, sb - 34 - dy, hw * 0.4, 0.5, '#ae9cb0')
+      }
+      for (let a = -12; a <= 12; a += 6) seg(c, sx + a, sb - 35, sx + a * 0.35, sb - 52, 'rgba(160,140,160,0.45)', 0.4)
+      rect(c, sx - 3, sb - 60, 6, 6, '#ece2de')
+      disc(c, sx, sb - 60, 3, '#dcd2d8', true)
+      rect(c, sx - 0.4, sb - 68, 0.8, 5, '#e0c070')
+      for (let dy = 0; dy < 10; dy += 0.5) {
+        const hw = 8 * Math.sqrt(Math.max(0, 1 - (dy / 10) ** 2))
+        rect(c, sx + 32 - hw, sb - 22 - dy, hw * 2, 0.5, '#d4cad0')
+      }
+      for (const d of [24, 42]) {
+        rect(c, sx + d - 1.4, sb - 36, 2.8, 20, '#e8dede')
+        disc(c, sx + d, sb - 36, 1.4, '#d4cad0', true)
+      }
+      rect(c, sx - 40, sb, 90, 2, '#d0c0c0')
+      mist(c, sea - 30, sea + 6, '252,214,196', 0, 0.42)
+      for (let i = 0; i < 6; i++) rect(c, (i * 109 + 30) % LAYER_W, B - 248 + ((i * 29) % 60), 30 + (i % 3) * 22, 2, 'rgba(255,226,214,0.34)')
+    }),
+    mid: layer((c) => {
+      const r = rng(5531)
+      const base = B - 58
+      const river = base - 12
+      // Riva boyu palazzolar (arka sıra)
+      for (let x = 330; x < LAYER_W + 4; ) {
+        const w = 20 + Math.floor(r() * 16)
+        const h = 26 + Math.floor(r() * 12)
+        const [body, lit, dark] = PAL[Math.floor(r() * PAL.length)]
+        rect(c, x, river - h, w, h, body)
+        rect(c, x, river - h, w * 0.16, h, lit)
+        rect(c, x + w - 1, river - h, 1, h, dark)
+        for (let wy = river - h + 4; wy < river - 6; wy += 7) for (let wx = x + 2.5; wx < x + w - 3; wx += 4) ogee(c, wx, wy, 1.6, 3.6)
+        rect(c, x - 0.5, river - h - 1, w + 1, 1.2, IST[1])
+        for (let i = 0; i < 2; i += 0.5) rect(c, x + i, river - h - 1.5 - i, w - i * 2, 0.5, '#c06a4a')
+        x += w
+      }
+      // Dükler Sarayı: altta kalın gotik kemerler, üstte sık kemerli loca ve dörtyaprak sırası, en üstte pembe-ak baklava duvar, ak tepelik
+      const dx0 = 8
+      const dw = 150
+      const arc = river - 10
+      const lg = arc - 9
+      const wall = lg - 20
+      rect(c, dx0, arc, dw, 10, IST[0])
+      for (let x = dx0 + 2; x < dx0 + dw - 6; x += 8.6) {
+        rect(c, x + 1.4, arc + 3.4, 5.8, 6.6, 'rgba(90,70,80,0.62)')
+        for (let i = 0; i < 2.9; i += 0.5) rect(c, x + 1.4 + i, arc + 3.4 - i, 5.8 - i * 2, 0.5, 'rgba(90,70,80,0.62)')
+        rect(c, x + 0.4, arc, 1, 10, IST[1])
+      }
+      rect(c, dx0, lg, dw, 9, IST[0])
+      for (let x = dx0 + 1; x < dx0 + dw - 3; x += 4.3) {
+        rect(c, x + 0.8, lg + 3.6, 2.6, 5.4, 'rgba(90,70,80,0.62)')
+        for (let i = 0; i < 1.3; i += 0.5) rect(c, x + 0.8 + i, lg + 3.6 - i, 2.6 - i * 2, 0.5, 'rgba(90,70,80,0.62)')
+        disc(c, x + 2.1, lg + 1.4, 0.8, 'rgba(90,70,80,0.5)')
+      }
+      rect(c, dx0, lg + 8.4, dw, 0.8, IST[1])
+      rect(c, dx0, wall, dw, 20, '#f0c8bc')
+      for (let y = wall; y < lg; y += 2.4)
+        for (let x = dx0 + ((y - wall) / 2.4) % 2 * 1.6; x < dx0 + dw; x += 3.2) {
+          rect(c, x, y, 1.6, 1.2, '#e2a89a')
+          rect(c, x + 0.4, y + 1.2, 0.8, 0.6, '#fbe4da')
+        }
+      rect(c, dx0, wall, 12, 20, 'rgba(255,240,232,0.35)')
+      for (const wx of [dx0 + 18, dx0 + 44, dx0 + 70, dx0 + 100, dx0 + 128]) ogee(c, wx, wall + 7, 4.4, 9, 'rgba(80,60,80,0.75)')
+      ogee(c, dx0 + 84, wall + 4, 5, 12, 'rgba(80,60,80,0.75)')
+      rect(c, dx0 - 0.5, wall - 1, dw + 1, 1.2, IST[1])
+      for (let x = dx0; x < dx0 + dw - 1; x += 3.4) {
+        rect(c, x + 0.6, wall - 3, 1.8, 2.2, IST[0])
+        rect(c, x + 1.2, wall - 4, 0.6, 1, IST[0])
+      }
+      // San Marco ve San Todaro sütunları: gri granit, altın aslan
+      for (const [cx, lion] of [[168, true], [186, false]] as const) {
+        rect(c, cx - 2.4, river - 3, 4.8, 3, '#c4bcb0')
+        rect(c, cx - 1.6, river - 34, 3.2, 31, '#a8a4a8')
+        rect(c, cx - 1.6, river - 34, 1, 31, '#c8c4c8')
+        rect(c, cx - 2.6, river - 36, 5.2, 2.2, '#e8e0d0')
+        if (lion) {
+          rect(c, cx - 3.4, river - 40, 6.8, 3.4, '#c8a040')
+          rect(c, cx + 2, river - 42.4, 2, 3, '#c8a040')
+          rect(c, cx - 3.4, river - 40, 6.8, 0.8, '#f2d27a')
+          seg(c, cx - 1, river - 40, cx - 4, river - 44, '#c8a040', 1)
+        } else {
+          rect(c, cx - 0.8, river - 44, 2, 8, '#d8d4cc')
+          disc(c, cx + 0.2, river - 45, 1.2, '#d8d4cc')
+          rect(c, cx - 2.4, river - 38, 3, 1.6, '#a8a49c')
+        }
+      }
+      // Basilica San Marco: beş büyük kemer (altın mozaik), üstte sivri tepelikler, ardında kurşun beş kubbe ve soğan fenerler
+      const bx = 268
+      const bt = river - 26
+      for (const [dx, rr, h] of [[-26, 9, 6], [0, 12, 10], [26, 9, 6], [-13, 7, 4], [13, 7, 4]] as const) {
+        const cy = bt - 6 - h
+        rect(c, bx + dx - rr * 0.8, cy, rr * 1.6, h + 6, '#e8dcc8')
+        for (let dy = 0; dy < rr; dy += 0.5) {
+          const hw = rr * Math.sqrt(Math.max(0, 1 - (dy / rr) ** 2))
+          rect(c, bx + dx - hw, cy - dy, hw * 2, 0.5, '#9a9aa6')
+          rect(c, bx + dx - hw, cy - dy, hw * 0.6, 0.5, '#bcbcc6')
+          rect(c, bx + dx + hw * 0.6, cy - dy, hw * 0.4, 0.5, '#80808e')
+        }
+        rect(c, bx + dx - 1, cy - rr - 3, 2, 3, '#9a9aa6')
+        disc(c, bx + dx, cy - rr - 3.6, 1.4, '#c8a040')
+        rect(c, bx + dx - 0.3, cy - rr - 7, 0.6, 2.6, '#c8a040')
+      }
+      rect(c, bx - 40, bt, 80, river - bt, '#eee2cc')
+      rect(c, bx - 40, bt, 10, river - bt, '#faf2e2')
+      for (let i = -2; i <= 2; i++) {
+        const w = i === 0 ? 11 : 9
+        const ax = bx + i * 16
+        rect(c, ax - w / 2, bt + 10, w, river - bt - 10, 'rgba(90,70,80,0.55)')
+        disc(c, ax, bt + 10, w / 2, '#d8a84a', true)
+        rect(c, ax - w / 2 + 1, bt + 10, w - 2, 2.4, '#e8bc5a')
+        for (let k = 0; k < 2; k++) rect(c, ax - 1.6 + k * 2.4, bt + 6.6, 0.8, 1.4, '#6a8ac0')
+      }
+      rect(c, bx - 41, bt + 8, 82, 1.2, '#f8f0e0')
+      for (let i = -2; i <= 2; i++) {
+        const ax = bx + i * 16
+        for (let k = 0; k < 4; k += 0.5) rect(c, ax - 6 + k * 1.5, bt - k * 1.6, 12 - k * 3, 0.5, '#f2e8d4')
+        rect(c, ax - 0.3, bt - 9, 0.6, 3, '#f8f0e0')
+      }
+      for (let x = bx - 40; x <= bx + 40; x += 8) {
+        rect(c, x - 0.6, bt - 5, 1.2, 5, '#f8f0e0')
+        rect(c, x - 0.2, bt - 7, 0.4, 2, '#c8a040')
+      }
+      // Campanile: kızıl tuğla gövde, ak kemerli çan katı, aslan kabartmalı atik, yeşil piramit külah, altın melek
+      const kx = 210
+      const kb = river
+      rect(c, kx - 6, kb - 62, 12, 62, '#c4664a')
+      rect(c, kx - 6, kb - 62, 3.4, 62, '#dc866a')
+      rect(c, kx + 4.6, kb - 62, 1.4, 62, '#8e4430')
+      for (const d of [-3, 0, 3]) rect(c, kx + d - 0.3, kb - 58, 0.6, 50, 'rgba(120,50,36,0.5)')
+      rect(c, kx - 7, kb - 9, 14, 9, '#e8dcc8')
+      for (let i = 0; i < 3; i++) {
+        rect(c, kx - 5.4 + i * 4, kb - 6.6, 2.6, 6.6, 'rgba(90,70,80,0.55)')
+        disc(c, kx - 4.1 + i * 4, kb - 6.6, 1.3, 'rgba(90,70,80,0.55)', true)
+      }
+      rect(c, kx - 6.6, kb - 64, 13.2, 1.6, IST[1])
+      rect(c, kx - 6, kb - 72, 12, 8, '#f2ead8')
+      for (let i = 0; i < 4; i++) {
+        rect(c, kx - 5 + i * 2.8, kb - 71, 1.8, 6, 'rgba(90,70,80,0.6)')
+        disc(c, kx - 4.1 + i * 2.8, kb - 71, 0.9, 'rgba(90,70,80,0.6)', true)
+      }
+      rect(c, kx - 6.6, kb - 73.4, 13.2, 1.4, IST[1])
+      rect(c, kx - 6, kb - 79, 12, 5.6, '#e8dcc8')
+      rect(c, kx - 2, kb - 78, 4, 3, '#c8a040')
+      for (let i = 0; i < 18; i += 0.5) {
+        const hw = 6 * (1 - i / 18) + 0.2
+        rect(c, kx - hw, kb - 79 - i, hw * 2, 0.5, '#5e9a82')
+        rect(c, kx - hw, kb - 79 - i, hw * 0.55, 0.5, '#86baa2')
+      }
+      rect(c, kx - 0.6, kb - 101, 1.2, 4, '#e8c050')
+      rect(c, kx - 2, kb - 99.6, 4, 0.8, '#e8c050')
+      // havza: yeşil lagün, altın ışık; bağlı gondollar ve paline sırası
+      rect(c, 0, river, LAYER_W, base - river + 2, '#6e9c94')
+      for (let y = river + 1; y < base; y += 2) rect(c, 0, y, LAYER_W, 0.6, (y - river) % 4 < 2 ? 'rgba(252,230,200,0.35)' : 'rgba(40,80,80,0.25)')
+      for (let i = 0; i < 26; i++) rect(c, (i * 53 + 11) % LAYER_W, river + 2 + (i % 5) * 2, 5 + (i % 3) * 4, 0.6, 'rgba(255,236,190,0.6)')
+      rect(c, 0, river, LAYER_W, 1, '#f2e8d4')
+      for (let x = 360; x < 630; x += 22) {
+        palina(c, x, river + 3, 9, x % 44 ? '#2e5aa8' : '#c8323a')
+        gondola(c, x + 2, river + 4, 16, false)
+      }
+      // rıhtım
+      rect(c, 0, base, LAYER_W, B - base, '#a49c92')
+      rect(c, 0, base, LAYER_W, 1.4, '#efe6d6')
+      for (let x = 0; x < LAYER_W; x += 7) rect(c, x + ((x / 7) % 2) * 3, base + 2, 0.6, 4, 'rgba(70,60,60,0.4)')
+    }),
+    near: layer((c) => {
+      const r = rng(6643)
+      const base = B - 24
+      rect(c, 0, base, LAYER_W, 40, s.near)
+      // Büyük Kanal: palazzoların ayağında yeşil su
+      const wy = base - 7
+      // palazzolar: solda ve sağda, Rialto'nun iki yanında
+      for (let x = -6; x < 118; ) {
+        const w = 26 + Math.floor(r() * 14)
+        palazzo(c, x, wy, w, 34 + Math.floor(r() * 12), r)
+        x += w
+      }
+      for (let x = 512; x < LAYER_W + 6; ) {
+        const w = 26 + Math.floor(r() * 14)
+        palazzo(c, x, wy, w, 34 + Math.floor(r() * 12), r)
+        x += w
+      }
+      // Rialto Köprüsü: tek iri ak kemer, iki yanda dükkân kemerli rampalar, ortada alınlıklı geçit
+      const rx = 340
+      const span = 76
+      const deckY = wy - 26
+      for (let x = -span / 2 - 10; x <= span / 2 + 10; x += 0.5) {
+        const k = Math.min(1, Math.abs(x) / (span / 2))
+        const archTop = wy - 22 * Math.sqrt(Math.max(0, 1 - k * k))
+        const ramp = deckY - 10 + Math.abs(x) * 0.22
+        rect(c, rx + x, ramp, 0.5, (Math.abs(x) <= span / 2 ? archTop : wy) - ramp, Math.abs(x) < 12 ? IST[1] : IST[0])
+        if (Math.abs(x) <= span / 2) rect(c, rx + x, archTop, 0.5, 1, '#d8ccb8')
+        rect(c, rx + x, ramp, 0.5, 0.8, IST[1])
+      }
+      // kemer altı gölgesi ve suya inen yansıma
+      for (let x = -span / 2; x <= span / 2; x += 0.5) {
+        const k = Math.abs(x) / (span / 2)
+        const archTop = wy - 22 * Math.sqrt(Math.max(0, 1 - k * k))
+        rect(c, rx + x, archTop + 1, 0.5, Math.max(0, wy - archTop - 1), 'rgba(70,90,90,0.28)')
+      }
+      // rampa dükkânları: sıra sıra küçük kemerler
+      for (const d of [-1, 1])
+        for (let i = 0; i < 6; i++) {
+          const ax = rx + d * (16 + i * 5.4)
+          const ay = deckY - 6 + (16 + i * 5.4) * 0.22
+          rect(c, ax - 1.6, ay, 3.2, 4.4, 'rgba(90,70,70,0.6)')
+          disc(c, ax, ay, 1.6, 'rgba(90,70,70,0.6)', true)
+          rect(c, ax - 2.4, ay - 2.4, 0.8, 7, IST[2])
+        }
+      rect(c, rx - 10, deckY - 16, 20, 14, IST[0])
+      rect(c, rx - 10, deckY - 16, 4, 14, IST[1])
+      rect(c, rx - 4, deckY - 11, 8, 9, 'rgba(90,70,70,0.6)')
+      disc(c, rx, deckY - 11, 4, 'rgba(90,70,70,0.6)', true)
+      for (let i = 0; i < 5; i += 0.5) rect(c, rx - 11 + i * 2.2, deckY - 16 - i - 0.5, 22 - i * 4.4, 0.5, i < 0.6 ? IST[2] : IST[0])
+      rect(c, rx - 11, deckY - 16.6, 22, 1, IST[1])
+      for (let x = rx - span / 2 - 8; x < rx + span / 2 + 8; x += 2.2) {
+        const ry = deckY - 10 + Math.abs(x - rx) * 0.22
+        rect(c, x, ry - 2.4, 0.6, 2.4, IST[2])
+      }
+      // kanal suyu: yeşil, altın pırıltı, palazzo yansımaları
+      rect(c, 0, wy, LAYER_W, base - wy + 1, '#5e968c')
+      for (let y = wy + 1; y < base; y += 1.5) rect(c, 0, y, LAYER_W, 0.5, (y - wy) % 3 < 1.5 ? 'rgba(255,232,196,0.3)' : 'rgba(30,70,70,0.25)')
+      for (let i = 0; i < 40; i++) rect(c, (i * 37 + 5) % LAYER_W, wy + 1 + (i % 4) * 1.5, 3 + (i % 3) * 3, 0.5, 'rgba(255,240,200,0.7)')
+      rect(c, 0, wy, LAYER_W, 0.8, 'rgba(250,240,220,0.7)')
+      // paline ve gondollar
+      for (const [px, col] of [[24, '#2e5aa8'], [30, '#2e5aa8'], [96, '#c8323a'], [102, '#c8323a'], [180, '#2e8a5a'], [186, '#2e8a5a'], [470, '#c8323a'], [530, '#2e5aa8'], [536, '#2e5aa8'], [604, '#e8b84a'], [610, '#e8b84a']] as const)
+        palina(c, px, base - 1, 22, col)
+      gondola(c, 36, base - 2, 30, false)
+      gondola(c, 192, base - 2, 30, false)
+      gondola(c, 240, base - 2, 34, true)
+      gondola(c, 540, base - 2, 30, false)
+    }),
+  }
+}
+
+/** Zsolnay çini dam: baklava desenli sırlı kiremit (yeşil, altın, kiremit kırmızısı, koyu kahve); dikdörtgen bir alana sığar,
+ *  `edge(y)` her sıranın sol-sağ sınırını verir (üçgen ya da kırma dam) */
+function zsolnayRoof(c: Ctx, x0: number, x1: number, y0: number, y1: number, edge: (y: number) => [number, number], q = 2.2) {
+  const Z = ['#3e8a5a', '#e8b83a', '#c8502e', '#5a3a2e', '#2e6a8a']
+  for (let y = y0; y < y1; y += q / 2) {
+    const [a, b] = edge(y)
+    for (let x = Math.max(x0, a); x < Math.min(x1, b); x += q / 2) {
+      const u = Math.floor((x - x0) / q + (y - y0) / q)
+      const v = Math.floor((x - x0) / q - (y - y0) / q)
+      const k = ((u % 4) + 4) % 4 === 0 || ((v % 4) + 4) % 4 === 0 ? (Math.floor(u / 4) + Math.floor(v / 4)) % 2 ? 1 : 2 : (u + v) % 2 ? 0 : 3
+      rect(c, x, y, q / 2, q / 2, Z[k === 3 && (Math.floor(u / 2) % 3 === 0) ? 4 : k])
+    }
+  }
+}
+
+/** Budapeşte: arkada Buda tepeleri, Gellért Tepesi'nde Özgürlük Anıtı ve Citadella, Kale Tepesi'nde Kraliyet Sarayı'nın yeşil
+ *  kubbesi, Matyas Kilisesi'nin çini damı ve oymalı kulesi, Balıkçı Tabyası'nın ak sivri kuleleri; ortada Tuna kıyısında
+ *  Parlamento'nun ak gotiği ve kızıl kubbesi, Zincirli Köprü'nün taş zafer kemerli ayakları ve zincirleri, Pest damlarının
+ *  üstünde Aziz István Bazilikası; önde Széchenyi Hamamı'nın sarı neobarok cephesi ve buğulu havuzu, sarı tramvay, Zsolnay
+ *  çinili Büyük Çarşı, Tuna gezinti yolunun fenerleri ve kestaneler */
+function budapesteLayers(s: CityStyle, B: number): Layers {
+  const WHITE: [string, string, string] = ['#ece4d4', '#faf4e6', '#b4a890']
+  const COPPER = ['#6aa48e', '#94c8b0', '#46786a']
+  return {
+    far: layer((c) => {
+      const hz = B - 116
+      // Buda tepeleri
+      const hillsY = (x: number) => {
+        const t = (x / LAYER_W) * Math.PI * 2
+        return hz - 18 - 8 * Math.sin(t * 2 + 0.8) - 4 * Math.sin(t * 5 + 1.3)
+      }
+      ridgeFill(c, hillsY, B, '#aab0c0', '#9aa0b6', '#f6dcc4', 0, LAYER_W, 6, '#a2a8bc', 5)
+      // Gellért Tepesi: yeşil sırt, Citadella duvarı, Özgürlük Anıtı (palm yaprağı tutan kadın)
+      const gh = (x: number) => hz - 4 - 52 * Math.min(1, 1.25 * Math.exp(-(((x - 548) / 56) ** 2)))
+      ridgeFill(c, gh, B, '#9aaa98', '#8a9a8e', '#f6dcc4', 470, 630, 6, '#92a292', 8)
+      for (let x = 480; x < 620; x += 4) for (let y = Math.round(gh(x)) + 4; y < hz; y += 4) if ((x * 3 + y * 5) % 7 < 3) disc(c, x, y, 1.4, 'rgba(110,130,110,0.5)')
+      const gt = gh(548)
+      rect(c, 520, gt - 2, 46, 5, '#c4bcb4')
+      rect(c, 520, gt - 2, 46, 1, '#dcd6ce')
+      for (let x = 521; x < 566; x += 3) rect(c, x, gt - 3, 1.6, 1, '#c4bcb4')
+      const lx = 540
+      rect(c, lx - 3, gt - 16, 6, 14, '#d8d2ca')
+      rect(c, lx - 3, gt - 16, 2, 14, '#ece8e2')
+      rect(c, lx - 1.2, gt - 28, 2.6, 12, '#c8c2b4')
+      rect(c, lx - 1.2, gt - 28, 0.9, 12, '#e2ded4')
+      disc(c, lx, gt - 29, 1.2, '#c8c2b4')
+      seg(c, lx + 0.6, gt - 27, lx + 2, gt - 33, '#c8c2b4', 0.8)
+      for (let i = 0; i < 6; i += 0.5) rect(c, lx - 2 + i * 0.5, gt - 33 - i * 0.3, 6 - i, 0.6, '#c8c2b4')
+      // Kale Tepesi: dik yamaç, surlar
+      const castleY = (x: number) => hz - 34 - 4 * ease01((x - 40) / 40) + 4 * ease01((x - 380) / 40) + 30 * (1 - ease01((x - 20) / 50)) + 30 * ease01((x - 390) / 60)
+      ridgeFill(c, castleY, B, '#9cac96', '#8c9c8a', '#f6dcc4', 0, 470, 6, '#94a490', 10)
+      for (let x = 6; x < 466; x += 4) for (let y = Math.round(castleY(x)) + 8; y < hz + 6; y += 4) if ((x * 5 + y * 3) % 7 < 3) disc(c, x, y, 1.5, (x + y) % 3 ? 'rgba(100,124,100,0.5)' : 'rgba(130,150,120,0.5)')
+      rect(c, 50, hz - 40, 340, 6, '#c4bca8')
+      rect(c, 50, hz - 40, 340, 1, '#dcd4c0')
+      for (let x = 52; x < 388; x += 9) rect(c, x, hz - 38, 0.6, 4, 'rgba(110,100,90,0.4)')
+      // Kraliyet Sarayı: uzun krem kanat, sıra pencereler, ortada kasnak, yeşil bakır kubbe ve fener
+      const px = 300
+      rect(c, 220, hz - 58, 160, 18, '#e2d8c4')
+      rect(c, 220, hz - 58, 14, 18, '#f0e8d6')
+      for (let wy = hz - 55; wy < hz - 42; wy += 5) for (let wx = 224; wx < 376; wx += 4) rect(c, wx, wy, 1.6, 2.8, 'rgba(120,116,130,0.55)')
+      rect(c, 219, hz - 59.6, 162, 1.6, '#f4ecdc')
+      rect(c, px - 18, hz - 64, 36, 6, '#e2d8c4')
+      for (let i = 0; i < 9; i++) rect(c, px - 17 + i * 4, hz - 63, 1.2, 5, '#f4ecdc')
+      rect(c, px - 9, hz - 72, 18, 8, '#e2d8c4')
+      for (let i = 0; i < 6; i++) rect(c, px - 8 + i * 3, hz - 71, 1, 6, 'rgba(120,116,130,0.55)')
+      for (let dy = 0; dy < 12; dy += 0.5) {
+        const hw = 10 * Math.sqrt(Math.max(0, 1 - (dy / 12) ** 2))
+        rect(c, px - hw, hz - 72 - dy, hw * 2, 0.5, '#7eac98')
+        rect(c, px - hw, hz - 72 - dy, hw * 0.55, 0.5, '#a2cab6')
+      }
+      rect(c, px - 1.6, hz - 89, 3.2, 5, '#7eac98')
+      disc(c, px, hz - 89, 1.6, '#7eac98', true)
+      rect(c, px - 0.3, hz - 94, 0.6, 3, '#d8c070')
+      // Matyas Kilisesi: çini damlı nef, oymalı ak çan kulesi ve sivri külah
+      const mx = 150
+      const mb = hz - 40
+      rect(c, mx - 20, mb - 16, 40, 16, '#ece4d6')
+      rect(c, mx - 20, mb - 16, 8, 16, '#faf4ea')
+      for (let i = 0; i < 4; i++) {
+        rect(c, mx - 15 + i * 9, mb - 12, 3, 7, 'rgba(110,100,120,0.55)')
+        disc(c, mx - 13.5 + i * 9, mb - 12, 1.5, 'rgba(110,100,120,0.55)', true)
+      }
+      zsolnayRoof(c, mx - 22, mx + 22, mb - 30, mb - 16, (y) => {
+        const k = (y - (mb - 30)) / 14
+        return [mx - 4 - k * 18, mx + 4 + k * 18]
+      }, 1.6)
+      rect(c, mx - 22, mb - 16.6, 44, 0.8, '#7a4a3a')
+      const tx = mx + 22
+      rect(c, tx - 4, mb - 46, 8, 46, '#ece4d6')
+      rect(c, tx - 4, mb - 46, 2.4, 46, '#faf4ea')
+      rect(c, tx + 3, mb - 46, 1, 46, '#bcb0a0')
+      for (const wy of [mb - 42, mb - 32, mb - 22]) {
+        rect(c, tx - 1.6, wy, 3.2, 6, 'rgba(110,100,120,0.6)')
+        disc(c, tx, wy, 1.6, 'rgba(110,100,120,0.6)', true)
+        rect(c, tx - 4.6, wy + 7, 9.2, 0.8, '#faf4ea')
+      }
+      for (const d of [-4, 3]) rect(c, tx + d, mb - 52, 1.2, 6, '#ece4d6')
+      for (let i = 0; i < 18; i += 0.5) {
+        const hw = 4 * (1 - i / 18) + 0.2
+        rect(c, tx - hw, mb - 46 - i, hw * 2, 0.5, '#d8ccbc')
+        rect(c, tx - hw, mb - 46 - i, hw * 0.5, 0.5, '#f4ece0')
+        if (Math.round(i * 2) % 5 === 0) rect(c, tx - hw, mb - 46 - i, hw * 2, 0.5, '#a89a88')
+      }
+      rect(c, tx - 0.3, mb - 68, 0.6, 4, '#d8c070')
+      // Balıkçı Tabyası: yamaç kenarında ak sur, kemerler, külahlı yuvarlak kuleler
+      const fb = mb + 6
+      rect(c, 60, fb - 10, 110, 10, '#f2ece0')
+      for (let x = 64; x < 168; x += 6) {
+        rect(c, x, fb - 7, 3, 5, 'rgba(120,110,120,0.5)')
+        disc(c, x + 1.5, fb - 7, 1.5, 'rgba(120,110,120,0.5)', true)
+      }
+      for (const [bx, bh] of [[66, 10], [88, 14], [110, 18], [128, 12], [160, 10]] as const) {
+        rect(c, bx - 3, fb - 10 - bh, 6, bh, '#f4eee2')
+        rect(c, bx - 3, fb - 10 - bh, 2, bh, '#fffaf0')
+        rect(c, bx - 1, fb - 10 - bh + 3, 2, 3, 'rgba(120,110,120,0.55)')
+        for (let i = 0; i < 7; i += 0.5) {
+          const hw = 3.6 * (1 - i / 7) + 0.2
+          rect(c, bx - hw, fb - 10 - bh - i, hw * 2, 0.5, '#e8e0d0')
+          rect(c, bx - hw, fb - 10 - bh - i, hw * 0.5, 0.5, '#fffaf0')
+        }
+      }
+      mist(c, hz - 50, hz + 4, '248,224,204', 0, 0.45)
+      for (let i = 0; i < 7; i++) rect(c, (i * 97 + 20) % LAYER_W, B - 250 + ((i * 37) % 70), 34 + (i % 3) * 24, 2.4, 'rgba(255,236,216,0.32)')
+      // tepenin yapılardan ayrı boyanması için surun ve Citadella'nın altında ince saydam çizgi: paintLayer sütunun tepesinden
+      // gölgelediği için yoksa kulelerin altında yamaçta dikey açık şerit kalıyor
+      c.clearRect(50, hz - 34, 345, 0.5)
+      c.clearRect(520, gt + 3, 46, 0.5)
+    }),
+    mid: layer((c) => {
+      const r = rng(6151)
+      const base = B - 58
+      const river = base - 12
+      // Pest damları (arka sıra)
+      for (let x = 250; x < LAYER_W + 4; ) {
+        const w = 16 + Math.floor(r() * 14)
+        const h = 18 + Math.floor(r() * 12)
+        const P = [['#e4d4b4', '#f2e6cc', '#b4a284'], ['#d8c0a0', '#ead6b8', '#a88e70'], ['#c8c8c0', '#e0e0d8', '#9a9a92'], ['#e2c8a4', '#f2dcbc', '#b29674']][Math.floor(r() * 4)]
+        rect(c, x, river - h, w, h, P[0])
+        rect(c, x, river - h, w * 0.18, h, P[1])
+        rect(c, x + w - 1, river - h, 1, h, P[2])
+        for (let wy = river - h + 3; wy < river - 3; wy += 5) for (let wx = x + 2; wx < x + w - 3; wx += 4) rect(c, wx, wy, 1.8, 3, 'rgba(70,70,90,0.5)')
+        for (let i = 0; i < 2.5; i += 0.5) rect(c, x + i * 0.8, river - h - 0.5 - i, w - i * 1.6, 0.5, i < 0.6 ? '#7a4a3a' : '#a8604a')
+        x += w
+      }
+      // Aziz István Bazilikası: iki çan kulesi, kasnaklı yeşil-gri kubbe, fener
+      const sx = 440
+      const sb = river - 18
+      rect(c, sx - 26, sb - 14, 52, 14, '#e6dac2')
+      rect(c, sx - 26, sb - 14, 8, 14, '#f4ead6')
+      for (const d of [-20, 20]) {
+        rect(c, sx + d - 4, sb - 34, 8, 34, '#e6dac2')
+        rect(c, sx + d - 4, sb - 34, 2.4, 34, '#f4ead6')
+        rect(c, sx + d - 1.4, sb - 30, 2.8, 5, 'rgba(90,90,110,0.55)')
+        disc(c, sx + d, sb - 30, 1.4, 'rgba(90,90,110,0.55)', true)
+        for (let dy = 0; dy < 6; dy += 0.5) {
+          const hw = 4 * Math.sqrt(Math.max(0, 1 - (dy / 6) ** 2))
+          rect(c, sx + d - hw, sb - 34 - dy, hw * 2, 0.5, '#6a8a84')
+          rect(c, sx + d - hw, sb - 34 - dy, hw * 0.5, 0.5, '#8eaaa4')
+        }
+        rect(c, sx + d - 0.3, sb - 44, 0.6, 4, '#d8c070')
+      }
+      rect(c, sx - 11, sb - 30, 22, 16, '#e6dac2')
+      for (let i = 0; i < 7; i++) rect(c, sx - 10 + i * 3.2, sb - 28, 1.2, 12, '#f8f0de')
+      for (let dy = 0; dy < 16; dy += 0.5) {
+        const k = dy / 16
+        const hw = 12 * Math.sqrt(Math.max(0, 1 - k * k))
+        rect(c, sx - hw, sb - 30 - dy, hw * 2, 0.5, '#6a8a84')
+        rect(c, sx - hw, sb - 30 - dy, hw * 0.55, 0.5, '#90aca6')
+        rect(c, sx + hw * 0.65, sb - 30 - dy, hw * 0.35, 0.5, '#4a6662')
+      }
+      for (let a = -9; a <= 9; a += 4.5) seg(c, sx + a, sb - 31, sx + a * 0.3, sb - 45, 'rgba(40,60,60,0.5)', 0.5)
+      rect(c, sx - 2.4, sb - 52, 4.8, 7, '#e6dac2')
+      disc(c, sx, sb - 52, 2.4, '#6a8a84', true)
+      rect(c, sx - 0.4, sb - 59, 0.8, 5, '#d8c070')
+      rect(c, sx - 1.6, sb - 57.4, 3.2, 0.7, '#d8c070')
+      // Parlamento: uzun ak neogotik cephe, sık sivri kuleler, iki yanda dik kızıl damlı köşkler, ortada kaburgalı kızıl kubbe ve sivri
+      const p0 = 6
+      const p1 = 250
+      const pt = river - 26
+      rect(c, p0, pt, p1 - p0, 26, WHITE[0])
+      rect(c, p0, pt, 12, 26, WHITE[1])
+      rect(c, p0, river - 6, p1 - p0, 6, '#d8ccb4')
+      for (let x = p0 + 2; x < p1 - 3; x += 4) {
+        rect(c, x, river - 5, 2.4, 5, 'rgba(90,80,90,0.5)')
+        disc(c, x + 1.2, river - 5, 1.2, 'rgba(90,80,90,0.5)', true)
+      }
+      for (let wy = pt + 4; wy < river - 9; wy += 6)
+        for (let x = p0 + 3; x < p1 - 3; x += 3.6) {
+          rect(c, x, wy, 1.6, 3.6, 'rgba(90,86,104,0.55)')
+          rect(c, x + 0.4, wy - 0.8, 0.8, 0.8, 'rgba(90,86,104,0.55)')
+        }
+      for (let x = p0; x < p1; x += 3.6) {
+        rect(c, x, pt - 4, 0.8, 4, WHITE[0])
+        rect(c, x + 0.2, pt - 5.2, 0.4, 1.2, WHITE[2])
+      }
+      // kırmızı damlar
+      const roof = (x0: number, x1: number, y: number, h: number) => {
+        for (let i = 0; i < h; i += 0.5) {
+          const k = i / h
+          rect(c, x0 + k * 3, y - i, x1 - x0 - k * 6, 0.5, '#b4523e')
+          rect(c, x0 + k * 3, y - i, (x1 - x0) * 0.2, 0.5, '#cc705a')
+        }
+      }
+      roof(p0 + 4, p1 - 4, pt - 1, 5)
+      for (const [kx, kw, kh] of [[p0 + 14, 22, 36], [p1 - 36, 22, 36], [p0 + 62, 14, 32], [p1 - 76, 14, 32]] as const) {
+        rect(c, kx, river - kh, kw, kh, WHITE[0])
+        rect(c, kx, river - kh, 4, kh, WHITE[1])
+        rect(c, kx + kw - 1, river - kh, 1, kh, WHITE[2])
+        for (let wy = river - kh + 4; wy < river - 8; wy += 6) for (let x = kx + 3; x < kx + kw - 3; x += 4) rect(c, x, wy, 1.6, 4, 'rgba(90,86,104,0.55)')
+        for (let i = 0; i < 12; i += 0.5) {
+          const hw = (kw / 2) * (1 - i / 12) + 0.3
+          rect(c, kx + kw / 2 - hw, river - kh - i, hw * 2, 0.5, '#b4523e')
+          rect(c, kx + kw / 2 - hw, river - kh - i, hw * 0.5, 0.5, '#d07a62')
+        }
+        for (const d of [0, kw]) {
+          rect(c, kx + d - 0.8, river - kh - 8, 1.6, 8, WHITE[0])
+          for (let i = 0; i < 4; i += 0.5) rect(c, kx + d - 0.8 + i * 0.2, river - kh - 8 - i, 1.6 - i * 0.4, 0.5, WHITE[2])
+        }
+      }
+      const cx = (p0 + p1) / 2
+      rect(c, cx - 16, river - 40, 32, 40, WHITE[0])
+      rect(c, cx - 16, river - 40, 5, 40, WHITE[1])
+      for (let i = 0; i < 8; i++) {
+        rect(c, cx - 14 + i * 4, river - 36, 1.6, 10, 'rgba(90,86,104,0.6)')
+        disc(c, cx - 13.2 + i * 4, river - 36, 0.8, 'rgba(90,86,104,0.6)', true)
+      }
+      for (let i = 0; i < 9; i++) rect(c, cx - 16 + i * 4, river - 44, 1, 4, WHITE[0])
+      for (let dy = 0; dy < 22; dy += 0.5) {
+        const k = dy / 22
+        const hw = 15 * Math.sqrt(Math.max(0, 1 - k * k)) * (1 - k * 0.15)
+        rect(c, cx - hw, river - 41 - dy, hw * 2, 0.5, '#a84e3a')
+        rect(c, cx - hw, river - 41 - dy, hw * 0.55, 0.5, '#c86c54')
+        rect(c, cx + hw * 0.65, river - 41 - dy, hw * 0.35, 0.5, '#843a2c')
+      }
+      for (let a = -12; a <= 12; a += 4) seg(c, cx + a, river - 42, cx + a * 0.3, river - 61, 'rgba(250,240,224,0.7)', 0.5)
+      for (let i = 0; i < 26; i += 0.5) {
+        const hw = 3 * (1 - i / 26) + 0.2
+        rect(c, cx - hw, river - 62 - i, hw * 2, 0.5, WHITE[0])
+        rect(c, cx - hw, river - 62 - i, hw * 0.5, 0.5, WHITE[1])
+      }
+      rect(c, cx - 0.3, river - 92, 0.6, 4, '#d8c070')
+      // Zincirli Köprü: zafer kemeri biçimli iki taş ayak, sarkan zincirler, tabliye, uçlarda aslanlar
+      const a0 = 270
+      const t1 = 380
+      const t2 = 560
+      const a1 = 640
+      const deck = river - 8
+      const ptop = river - 40
+      const chain = (x: number) => {
+        if (x < t1) return ptop + 4 + (deck - 2 - ptop - 4) * ((t1 - x) / (t1 - a0)) ** 1.3
+        if (x > t2) return ptop + 4 + (deck - 2 - ptop - 4) * ((x - t2) / (a1 - t2)) ** 1.3
+        const m = (t1 + t2) / 2
+        return ptop + 4 + (deck - 3 - ptop - 4) * (1 - ((x - m) / ((t2 - t1) / 2)) ** 2)
+      }
+      for (let x = a0; x < a1; x += 3) rect(c, x, chain(x), 0.4, deck - chain(x), 'rgba(80,80,90,0.45)')
+      wire(c, a0, a1, chain, '#5a5a66', 1)
+      wire(c, a0, a1, (x) => chain(x) + 1.6, '#6e6e7a', 1)
+      rect(c, a0, deck, a1 - a0, 3, '#7a7a84')
+      rect(c, a0, deck, a1 - a0, 0.8, '#a8a8b0')
+      for (let x = a0; x < a1; x += 2.4) rect(c, x, deck - 2, 0.5, 2, '#5a5a66')
+      for (const t of [t1, t2]) {
+        rect(c, t - 12, ptop, 24, river - ptop, '#d8ccb4')
+        rect(c, t - 12, ptop, 6, river - ptop, '#ece2cc')
+        rect(c, t + 10, ptop, 2, river - ptop, '#a89a80')
+        rect(c, t - 6, ptop + 12, 12, deck - ptop - 12, 'rgba(110,130,140,0.65)')
+        disc(c, t, ptop + 12, 6, 'rgba(110,130,140,0.65)', true)
+        rect(c, t - 13, ptop - 2, 26, 2.4, '#f2e8d4')
+        rect(c, t - 12, ptop + 3, 24, 1, '#bcae94')
+        rect(c, t - 3, ptop - 6, 6, 4, '#d8ccb4')
+        rect(c, t - 2, ptop - 4.6, 4, 2, '#3e6a4e')
+        rect(c, t - 13, river - 4, 26, 4, '#bcae94')
+      }
+      for (const lx of [a0 + 6, a1 - 10]) {
+        rect(c, lx - 2, deck - 5, 8, 5, '#bcae94')
+        rect(c, lx - 1, deck - 8, 6, 3, '#c8c0b0')
+        disc(c, lx + 4, deck - 8.6, 1.6, '#c8c0b0')
+      }
+      // Tuna: geniş, yeşil-mavi, yansımalar; bir gezi teknesi
+      rect(c, 0, river, LAYER_W, base - river + 2, '#6a9498')
+      for (let y = river + 1; y < base; y += 2) rect(c, 0, y, LAYER_W, 0.6, (y - river) % 4 < 2 ? 'rgba(226,236,230,0.3)' : 'rgba(40,74,84,0.25)')
+      for (let x = p0; x < p1; x += 6) rect(c, x, river + 2, 4, 3 + (x % 3), 'rgba(250,244,230,0.22)')
+      rect(c, cx - 6, river + 2, 12, 6, 'rgba(180,82,62,0.25)')
+      for (let i = 0; i < 26; i++) rect(c, (i * 53 + 11) % LAYER_W, river + 2 + (i % 5) * 2, 5 + (i % 3) * 4, 0.6, 'rgba(255,240,214,0.5)')
+      rect(c, 0, river, LAYER_W, 1, '#e2ece8')
+      rect(c, 300, river + 1, 44, 4, '#f4f0e8')
+      rect(c, 300, river + 4, 44, 1.2, '#2a5a8a')
+      rect(c, 306, river - 3, 30, 4, 'rgba(130,160,180,0.85)')
+      rect(c, 306, river - 3.6, 30, 0.8, '#f4f0e8')
+      // rıhtım
+      rect(c, 0, base, LAYER_W, B - base, '#a49a88')
+      rect(c, 0, base, LAYER_W, 1.4, '#d8ccb4')
+      for (let x = 0; x < LAYER_W; x += 7) rect(c, x + ((x / 7) % 2) * 3, base + 2, 0.6, 4, 'rgba(70,64,56,0.45)')
+    }),
+    near: layer((c) => {
+      const base = B - 24
+      rect(c, 0, base, LAYER_W, 40, s.near)
+      rect(c, 0, base - 3, LAYER_W, 3, '#b4a88e')
+      rect(c, 0, base - 3, LAYER_W, 0.8, '#dccfb2')
+      for (let x = 0; x < LAYER_W; x += 6) rect(c, x, base - 2.2, 0.5, 2.2, 'rgba(80,70,56,0.4)')
+      // Széchenyi Hamamı: sarı neobarok cephe, ak silmeler, kemerli pencereler; ortada yeşil bakır kubbe, yanlarda küçük kubbeler;
+      // önde turkuaz havuz ve buğu
+      const hx = 330
+      const hb = base - 3
+      const Y: [string, string, string] = ['#e8c45a', '#f6da82', '#b8943a']
+      rect(c, hx - 58, hb - 30, 116, 30, Y[0])
+      rect(c, hx - 58, hb - 30, 14, 30, Y[1])
+      rect(c, hx + 56, hb - 30, 2, 30, Y[2])
+      for (let x = hx - 54; x < hx + 52; x += 8) {
+        rect(c, x, hb - 26, 4, 8, 'rgba(110,96,90,0.6)')
+        disc(c, x + 2, hb - 26, 2, 'rgba(110,96,90,0.6)', true)
+        rect(c, x - 0.5, hb - 29, 5, 0.8, '#fbf2dc')
+        rect(c, x - 1.4, hb - 26, 0.8, 10, '#fbf2dc')
+      }
+      rect(c, hx - 59, hb - 31.4, 118, 1.6, '#fbf2dc')
+      rect(c, hx - 59, hb - 17, 118, 1.2, '#fbf2dc')
+      for (let x = hx - 58; x < hx + 58; x += 3) rect(c, x, hb - 34, 1.4, 2.6, '#fbf2dc')
+      for (const [dx, rr] of [[-42, 7], [0, 14], [42, 7]] as const) {
+        const by = hb - 34
+        rect(c, hx + dx - rr * 0.7, by - 4, rr * 1.4, 4, Y[0])
+        for (let dy = 0; dy < rr; dy += 0.5) {
+          const hw = rr * 0.8 * Math.sqrt(Math.max(0, 1 - (dy / rr) ** 2))
+          rect(c, hx + dx - hw, by - 4 - dy, hw * 2, 0.5, COPPER[0])
+          rect(c, hx + dx - hw, by - 4 - dy, hw * 0.55, 0.5, COPPER[1])
+          rect(c, hx + dx + hw * 0.65, by - 4 - dy, hw * 0.35, 0.5, COPPER[2])
+        }
+        rect(c, hx + dx - 1.2, by - rr - 8, 2.4, 4, COPPER[0])
+        disc(c, hx + dx, by - rr - 8, 1.2, COPPER[0], true)
+        rect(c, hx + dx - 0.3, by - rr - 12, 0.6, 3, '#e0c060')
+      }
+      rect(c, hx - 12, hb - 16, 24, 16, 'rgba(110,96,90,0.55)')
+      disc(c, hx, hb - 16, 12, Y[1], true)
+      disc(c, hx, hb - 16, 10, 'rgba(110,96,90,0.55)', true)
+      // havuz ve buğu
+      rect(c, hx - 52, hb - 5, 104, 5, '#5ac0c8')
+      rect(c, hx - 52, hb - 5, 104, 1, '#f2ece0')
+      for (let x = hx - 48; x < hx + 48; x += 7) rect(c, x, hb - 3, 4, 0.6, 'rgba(255,255,255,0.6)')
+      for (let i = 0; i < 9; i++) {
+        const px = hx - 46 + i * 11.4
+        oval(c, px, hb - 10 - (i % 3) * 3, 5, 2.4, 'rgba(250,250,252,0.28)')
+      }
+      // Büyük Çarşı (Nagyvásárcsarnok): kızıl tuğla gotik kapı, Zsolnay çini kırma dam
+      const mx = 572
+      const mt = base - 30
+      rect(c, mx - 52, mt, 104, 27, '#c4704e')
+      rect(c, mx - 52, mt, 12, 27, '#d8896a')
+      for (let x = mx - 48; x < mx + 48; x += 8) {
+        rect(c, x, mt + 6, 4, 14, 'rgba(70,50,50,0.6)')
+        disc(c, x + 2, mt + 6, 2, 'rgba(70,50,50,0.6)', true)
+        rect(c, x - 0.6, mt + 4, 5.2, 0.8, '#f2e4c8')
+      }
+      rect(c, mx - 52, mt + 22, 104, 1, '#f2e4c8')
+      zsolnayRoof(c, mx - 54, mx + 54, mt - 16, mt, (y) => {
+        const k = (y - (mt - 16)) / 16
+        return [mx - 30 - k * 24, mx + 30 + k * 24]
+      })
+      rect(c, mx - 54, mt - 0.8, 108, 1, '#7a3e2e')
+      // ortada sivri alınlıklı kapı kulesi
+      rect(c, mx - 12, mt - 10, 24, 37, '#c4704e')
+      rect(c, mx - 12, mt - 10, 4, 37, '#d8896a')
+      rect(c, mx - 6, mt + 4, 12, 23, 'rgba(70,50,50,0.65)')
+      disc(c, mx, mt + 4, 6, 'rgba(70,50,50,0.65)', true)
+      for (let i = 0; i < 14; i += 0.5) {
+        const hw = 13 * (1 - i / 14)
+        rect(c, mx - hw, mt - 10 - i, hw * 2, 0.5, i < 0.6 ? '#f2e4c8' : '#c4704e')
+      }
+      zsolnayRoof(c, mx - 12, mx + 12, mt - 24, mt - 11, (y) => {
+        const k = (y - (mt - 24)) / 13
+        return [mx - k * 11, mx + k * 11]
+      }, 1.6)
+      for (const d of [-13, 12]) {
+        rect(c, mx + d, mt - 18, 1.6, 8, '#c4704e')
+        rect(c, mx + d + 0.3, mt - 21, 1, 3, '#3e8a5a')
+      }
+      // sarı tramvay (2 numara, Tuna kıyısı)
+      const tx = 410
+      const tb = base - 3
+      rect(c, tx, tb - 16, 56, 13, '#f2c232')
+      rect(c, tx, tb - 16, 56, 1.4, '#fbe080')
+      rect(c, tx, tb - 6, 56, 1.4, '#c89a1a')
+      rect(c, tx + 1, tb - 17.6, 54, 1.6, '#f4f0e6')
+      for (let i = 0; i < 7; i++) rect(c, tx + 3 + i * 7.4, tb - 13.6, 5.4, 5, '#4a5262')
+      for (let i = 0; i < 7; i++) rect(c, tx + 3 + i * 7.4, tb - 13.6, 1.4, 5, '#8a96a8')
+      rect(c, tx + 24, tb - 13.6, 5, 9.6, '#3a3a44')
+      rect(c, tx + 54, tb - 12, 2, 1.6, '#fff0b0')
+      for (const d of [8, 46]) {
+        disc(c, tx + d, tb - 2.4, 2.4, '#2a2830')
+        disc(c, tx + d, tb - 2.4, 0.9, '#9a9aa4')
+      }
+      seg(c, tx + 28, tb - 18, tx + 22, tb - 26, '#3a3a44', 0.6)
+      seg(c, tx + 22, tb - 26, tx + 30, tb - 30, '#3a3a44', 0.6)
+      rect(c, 396, tb - 31, 120, 0.5, '#3a3a44')
+      // Tuna gezinti yolu fenerleri: koyu yeşil oymalı direk, üç kollu
+      for (const lx of [34, 160, 262, 488]) {
+        rect(c, lx - 1, base - 34, 2, 31, '#2e4a40')
+        rect(c, lx - 1, base - 34, 0.6, 31, '#5a7a6e')
+        rect(c, lx - 2.4, base - 7, 4.8, 4, '#2e4a40')
+        for (const d of [-5, 0, 5]) {
+          if (d) seg(c, lx, base - 32, lx + d, base - 35, '#2e4a40', 0.8)
+          disc(c, lx + d, base - 37.4 - (d ? 0 : 2), 2, '#fff0c4')
+          disc(c, lx + d - 0.6, base - 38 - (d ? 0 : 2), 0.8, '#fffaf0')
+          rect(c, lx + d - 1.6, base - 40 - (d ? 0 : 2), 3.2, 0.8, '#2e4a40')
+        }
+      }
+      // Tuna rıhtımının taş korkuluğu (Parlamento açıkta kalsın diye alçak)
+      rect(c, 0, base - 9, 262, 6, '#c8bc9e')
+      rect(c, 0, base - 9, 262, 1.2, '#ece0c2')
+      for (let x = 2; x < 260; x += 4) {
+        rect(c, x, base - 7.4, 1.6, 4.4, '#e2d6b8')
+        rect(c, x + 1.2, base - 7.4, 0.5, 4.4, 'rgba(110,96,76,0.5)')
+      }
+      chestnut(c, 96, base - 3, 15, 8811)
+      chestnut(c, 216, base - 3, 17, 8812)
+      chestnut(c, 500, base - 3, 14, 8813)
     }),
   }
 }

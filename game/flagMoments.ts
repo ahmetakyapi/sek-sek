@@ -545,4 +545,22 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Thames’in üstünden ince bir sis geçti.', 'A thin mist drifted over the Thames.'],
     ['Kalenin kuzgunlarından biri surda bir kez gakladı.', 'One of the Tower’s ravens cawed once from the wall.'],
   ],
+  berlin: [
+    ['Kreuzberg’de bir sokak müzisyeni trenin kemerlerinin altında çalmaya başladı.', 'In Kreuzberg a busker started playing under the train’s arches.'],
+    ['Sarı bir tren köprünün üst katından tıkırdayarak geçti.', 'A yellow train clattered across the bridge’s upper deck.'],
+    ['Spree’de bir gezi teknesi düdüğünü çaldı.', 'A tour boat sounded its horn on the Spree.'],
+    ['Fernsehturm’ün küresi güneşte parıldadı; yüzünde ışıktan bir haç belirdi.', 'The Fernsehturm’s sphere gleamed in the sun, and a cross of light appeared on it.'],
+  ],
+  venedik: [
+    ['Kanalın dönemecinde bir gondolcu ‘Oe!’ diye seslendi.', 'At a bend in the canal a gondolier called out ‘Oe!’.'],
+    ['San Marco’nun çanları bir kez çaldı.', 'The bells of San Marco rang once.'],
+    ['Bir vaporetto düdüğünü çalıp iskeleden ayrıldı.', 'A vaporetto sounded its horn and pulled away from the pier.'],
+    ['Bir bacarodan taze cicchetti kokusu geliyor.', 'The smell of fresh cicchetti drifts from a bacaro.'],
+  ],
+  budapeste: [
+    ['Halın içinden sıcak kürtős ve kızarmış lángos kokusu geliyor.', 'The smell of warm kürtős and fried lángos drifts out of the market hall.'],
+    ['Sarı bir tramvay çanını çalarak Tuna kıyısından geçti.', 'A yellow tram rang its bell as it passed along the Danube.'],
+    ['Kaplıcanın sıcak havuzundan soğuk havaya buhar yükseldi.', 'Steam rose from the hot pool of the baths into the cold air.'],
+    ['Zincirli Köprü’nün fenerleri Tuna’nın üstünde birer birer yandı.', 'The lamps of the Chain Bridge lit up one by one over the Danube.'],
+  ],
 }
