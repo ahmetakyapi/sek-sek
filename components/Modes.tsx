@@ -1545,7 +1545,8 @@ export function DuelSetup({ initial, unlocked, finished, canSide, onStart, onBac
     return { ...base, terms: duelTerms(base) }
   })
   const open = LEVELS.slice(0, Math.min(unlocked, LEVELS.length - 1) + 1)
-  const courses = ALL_CHALLENGES.filter((c) => finished.has(c.level))
+  // iki kişilik düello şehir sırasıyla çalışır (`LEVELS`): yurt dışı şehrinin parkuru burada yok
+  const courses = ALL_CHALLENGES.filter((c) => finished.has(c.level) && LEVELS.some((l) => l.id === c.level))
   const terms = duelTerms(v)
   const setTerms = (p: Partial<DuelTerms>) => setV((x) => ({ ...x, terms: { ...duelTerms(x), ...p } }))
   const lv = localize(LEVELS[v.level], lng)
