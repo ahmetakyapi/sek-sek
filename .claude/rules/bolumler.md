@@ -34,6 +34,7 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `1 2 3` ışınlanma kapısı çiftleri · `4` uçuş tüyü · `5` hazine sandığı (anahtarla açılır) · `6` gizli köprü taşı (sandık açılınca katılaşır) ·
 `7 8` yürüyen bant (sağa, sola) · `9` kanat halkası · `0` evren kapısı · `(` güneş taşı (Gün Evreni'nde katı) · `)` gölge taşı (Gölge Evreni'nde katı) ·
 `-` kanal teknesi, `/` tramvay (binilen araç; hattın sonu `|` ya da duvar) · `,` açılır köprü · `ç` saat dişlisi (Prag) · `ş` vals pisti (Viyana) (Avrupa Defteri; aşağıda "Tasarım tuzakları").
+`` ` `` yangın merdiveni (Amerika Defteri, New York: altına gelene iner, halat gibi tırmanılır; aşağıda "Tasarım tuzakları").
 
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
@@ -271,6 +272,20 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   yöne zıplayan kısa düşer: Zor şehir). Pistin üstü kapalıysa çizilmez. Çözücü yakındaki pistin vuruşunu durum sayar
   (`clockKey`). Çizim `enemyDraw.ts` `drawWaltz` (`render.ts` `drawWaltzHD`): balıksırtı meşe parke, kayan cila parıltısı,
   pirinç süpürgelik ve ceviz pano.
+- `` ` `` yangın merdiveni (Amerika Defteri, New York; `sim.ts` LADDER, FIRE_ESCAPE, 12 Aralık 2026): bir sütundaki üst üste
+  karolar tek merdivendir (`World.ladders`: sütun, üst ve alt satır, `ext` inik boy). Toplanıkken yalnız üstteki `fold` (2) karo
+  iniktir; altına gelen oyuncu (gövde ortası sütunun bir karo yanına dek, gövdesi merdivenin üst ucu ile alt ucunun 4 karo altı
+  arasında) `warn` (0,25 sn) tıngırtıdan (`ladderRattle`) sonra merdiveni indirir: 240 px/sn ile alt ucuna dek (`ladderDrop`).
+  İnik karo fizikte halattır (`ROPE`: havadayken değince tutunulur, ↑↓ ya da zıplayıp yeniden yakalayarak tırmanılır, zıplayınca
+  bırakılır), inmemiş karo boşluktur. Yanında kimse kalmayınca `stay` (2,5 sn) bekler, son `rattle` (0,6 sn) tıngırdar ve 80 px/sn
+  ile toplanır; asılı olan ya da altında duran varken toplanmaz. Ölünce bütün merdivenler toplanır; hâl anlık görüntüde
+  (`Snapshot.ladders`), çözücü yakındaki merdivenin inik boyunu ve bekleme süresini durum sayar (`solver.ts` `ladderKey`, kaba
+  dilimler: merdivenli parça yavaş çözülür, parça başına bir iki merdiven yeter). Ölçü (`tests/mechanics.test.ts` "yangın
+  merdiveni"): inik merdivenin alt ucu yürüme satırının **en çok 2 karo** üstünde (zıplayan tutunur), toplanık hâlinin alt ucu
+  **en az 4 karo** üstünde (inmeden tutunulmaz: merdivenin anlamı bu), sütunu boyunca katı karo yok. Merdivenin üst ucunun
+  yanına sahanlık (`=`) koy: tırmanan oraya çıkar. Hatıra, pul, nazarı merdivenin sütununa koyma. Çizim `enemyDraw.ts`
+  `drawFireLadder` (`render.ts` `drawLaddersHD`: demir korkuluk, kayan alt kol, tıngırtıda titrer); zemin önbelleğine girmez
+  (`terrainDraw.ts` `tileOf`). Düzenleyicide de karo (`` ` ``), ses `audio.ts` `ladderRattle` / `ladderDrop`.
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
   itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya

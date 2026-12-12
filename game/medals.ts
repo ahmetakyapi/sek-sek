@@ -65,6 +65,12 @@ export const SOLVER_TIME: Record<string, number> = {
   berlin: 119.5,
   venedik: 86.7,
   budapeste: 97.9,
+  newyork: 102.2,
+  meksiko: 95.8,
+  havana: 91.0,
+  rio: 103.4,
+  buenosaires: 87.0,
+  cusco: 87.8,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -131,6 +137,12 @@ export const BOSS_TIME: Record<string, number> = {
   berlin: 32,
   venedik: 24,
   budapeste: 30,
+  newyork: 21,
+  meksiko: 18,
+  havana: 16,
+  rio: 27,
+  buenosaires: 47,
+  cusco: 30,
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

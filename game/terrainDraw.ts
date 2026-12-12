@@ -11,7 +11,7 @@
  */
 import { CITY } from './art'
 import { cb, cbSpike } from './colorBlind'
-import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, DRAWBRIDGE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
+import { BLOCK_A, BLOCK_B, BRIDGE, CRUMBLE, DRAWBRIDGE, LADDER, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WET, type World } from './sim'
 import { T, type CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
@@ -192,6 +192,19 @@ const LOOK: Record<CityKey, Look> = {
   venedik: { mat: 'quadratum', cap: 'stone' },
   // Budapeşte: Buda'nın krem kireçtaşı, kesme bloklar; üstü taş silme, altında Zsolnay çini şeridi
   budapeste: { mat: 'ashlar', cap: 'zsolnay' },
+  // New York: brownstone cephelerin kahverengi kumtaşı, kesme bloklar; üstü gri beton kaldırım silmesi
+  newyork: { mat: 'ashlar', cap: 'stone' },
+  // Meksiko: tezontle, kızıl volkan taşı; Teotihuacan'ın düzensiz örülmüş taşları gibi çok köşeli; üstü kuru toprak
+  meksiko: { mat: 'cyclop', cap: 'dry' },
+  // Havana: mercan kireçtaşı (piedra de cantería), gözenekli krem kaya; üstü taş silme
+  havana: { mat: 'karst', cap: 'stone' },
+  // Rio de Janeiro: Şeker Somunu'nun ve Corcovado'nun ılık gri granit-gnays kayası, iri yuvarlanmış benekli bloklar; üstü taş silme,
+  // altında Copacabana'nın siyah-beyaz dalgalı calçada şeridi
+  rio: { mat: 'granite', cap: 'calcada' },
+  // Buenos Aires: Puerto Madero rıhtımlarının ve La Boca ambarlarının kızıl tuğlası; üstü granit adoquín bordür taşı
+  buenosaires: { mat: 'brick', cap: 'stone' },
+  // Cusco: İnka duvarlarının harçsız, çok köşeli serin gri andezit blokları (Hatunrumiyoc'un on iki köşeli taşı gibi); üstü And yamacının çimeni
+  cusco: { mat: 'cyclop', cap: 'grass' },
 }
 
 /**
@@ -239,6 +252,8 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   venedik: { mat: 'marble', cap: 'stone', pal: { tile: '#e6c4b8', tileLight: '#f8e2d8', tileDark: '#5e4644', tileTop: '#f4ece0' } },
   // Balıkçı Tabyası (Budapeşte): bembeyaz kireçtaşı kesme blok; üstü mazgallı burç
   budapeste: { mat: 'ashlar', cap: 'merlon', pal: { tile: '#e0d6c0', tileLight: '#f6eed8', tileDark: '#5c5444', tileTop: '#eee4ce' } },
+  // Qorikancha (Cusco): Güneş Tapınağı'nın kusursuz kesilmiş, sıra sıra dizili koyu andezit blokları; üstü taş silme
+  cusco: { mat: 'quadratum', cap: 'stone', pal: { tile: '#6e6a68', tileLight: '#9a948e', tileDark: '#2c2a2c', tileTop: '#b0a898' } },
 }
 
 /** konumdan türeyen 0..1 sayı: aynı yer hep aynı değeri verir */
@@ -469,8 +484,9 @@ function seedOf(key: string, k: number): [number, number] {
  */
 const tileOf = (w: World, tx: number, ty: number) => {
   const r = w.raw(tx, ty)
-  // açılır köprü (DRAWBRIDGE) saate bağlı kalkar: render.ts drawDrawbridgesHD çizer
-  return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
+  // açılır köprü (DRAWBRIDGE) saate bağlı kalkar: render.ts drawDrawbridgesHD çizer; yangın merdiveni (LADDER) iner ve
+  // toplanır: render.ts drawLaddersHD çizer
+  return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 
 export class TerrainHD {
