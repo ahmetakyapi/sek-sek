@@ -80,6 +80,8 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   newyork: ['#8a5a3a', '#e8c46a'],
   meksiko: ['#3ab07a', '#f2c24a'],
   havana: ['#f2ece0', '#3ab0c4'],
+  // And Kondoru Sacsayhuamán'ın andezit kırığını yağdırır (taş grisi, aşınmış kenar kreması)
+  cusco: ['#8a8478', '#d8d0c0'],
   // Urca Saguisi muz kabuğu fırlatır (muz sarısı, kabuk ucunun kahvesi)
   rio: ['#f2d43a', '#8a6a1a'],
 }

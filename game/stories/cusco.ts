@@ -1,23 +1,23 @@
 import { talk, type Talk } from './types'
 
-/** Cusco: ilk iki şehir insanının Hikâye Gezisi konuşması. TASLAK (yeni-sehir: metin ajanı yazar; ad levels.ts ile aynı). */
+/** Cusco: ilk iki şehir insanının Hikâye Gezisi konuşması (ad levels.ts ile aynı). */
 export const STORY_CUSCO: Record<string, Talk> = {
-  'Cusco Ustası (TASLAK)': talk(
-    ['TASLAK: Cusco Ustası selam verir, kendini ve işini bir cümleyle anlatır.', 'TASLAK: The Master of Cusco greets you and sums up their trade in a sentence.'],
+  'Chullocu Teófilo Usta': talk(
+    ['¡Allillanchu! Ben Teófilo. San Pedro Pazarı’nda tezgâhım var; alpaka yününden chullo örerim, kulaklı, ponponlu, rengârenk.', '¡Allillanchu! I’m Teófilo. I have a stall in San Pedro Market; I knit chullos from alpaca wool, with earflaps, pompoms and every colour there is.'],
     [
-      [['TASLAK: Cusco Ustası için merak sorusu', 'TASLAK: curious question for person 1'], ['TASLAK: Cusco Ustası merak sorusuna cevap verir.', 'TASLAK: person 1 of Cusco answers the curious question.']],
-      [['TASLAK: Cusco Ustası için şaka sorusu', 'TASLAK: joking question for person 1'], ['TASLAK: Cusco Ustası şakaya şakayla karşılık verir.', 'TASLAK: person 1 of Cusco answers the joke with a joke.']],
-      [['TASLAK: Cusco Ustası için saygı sorusu', 'TASLAK: respectful question for person 1'], ['TASLAK: Cusco Ustası saygılı soruya içten cevap verir.', 'TASLAK: person 1 of Cusco answers the respectful question warmly.']],
+      [['Desenler bir şey anlatıyor mu?', 'Do the patterns tell you something?'], ['Hepsi! Baklava dağı, zikzak nehri, küçük kareler tarlayı anlatır. Bir chulloya bakan, örenin hangi köyden olduğunu bilir.', 'All of them! A diamond means a mountain, a zigzag a river, little squares the fields. Anyone who looks at a chullo knows which village its knitter is from.']],
+      [['Lama da chullo takıyor mu?', 'Does the llama wear a chullo too?'], ['Takmaz, kulakları sığmaz! Ama bayramda kulağına renkli püskül bağlarız, o da çok yakışıklı olur.', 'It doesn’t, its ears won’t fit! But at festivals we tie coloured tassels to its ears, and it looks very handsome.']],
+      [['Örmeyi kimden öğrendiniz?', 'Who taught you to knit?'], ['Dedemden. Bizim gibi bazı dağ köylerinde chulloyu erkekler örer; çocukken şişleri elime ilk o verdi, ben de torunuma verdim.', 'My grandfather. In some mountain villages like ours, the men knit the chullos; he put the needles in my hands when I was a boy, and I passed them on to my grandson.']],
     ],
-    [['TASLAK: 1. defter sayfası', 'TASLAK: notebook page 1'], ['TASLAK: Cusco Ustası deftere şehre özgü bir söz yazdırır.', 'TASLAK: person 1 of Cusco has you write a saying in the notebook.']],
+    [['Teófilo’nun sözü', 'Teófilo’s saying'], ['Her ilmek bir nefes: acele eden yünü düğümler.', 'Every stitch is a breath: whoever rushes knots the wool.']],
   ),
-  'Cusco Teyzesi (TASLAK)': talk(
-    ['TASLAK: Cusco Teyzesi selam verir, kendini ve işini bir cümleyle anlatır.', 'TASLAK: The Auntie of Cusco greets you and sums up their trade in a sentence.'],
+  'Saturnina Teyze': talk(
+    ['Ben Saturnina. Hatunrumiyoc sokağında oturur, kapımın önünde mor mısırdan chicha morada satarım; tarçınlı, karanfilli, buz gibi.', 'I’m Saturnina. I live on Hatunrumiyoc street and sell chicha morada made from purple corn in front of my door; with cinnamon and cloves, ice cold.'],
     [
-      [['TASLAK: Cusco Teyzesi için merak sorusu', 'TASLAK: curious question for person 2'], ['TASLAK: Cusco Teyzesi merak sorusuna cevap verir.', 'TASLAK: person 2 of Cusco answers the curious question.']],
-      [['TASLAK: Cusco Teyzesi için şaka sorusu', 'TASLAK: joking question for person 2'], ['TASLAK: Cusco Teyzesi şakaya şakayla karşılık verir.', 'TASLAK: person 2 of Cusco answers the joke with a joke.']],
-      [['TASLAK: Cusco Teyzesi için saygı sorusu', 'TASLAK: respectful question for person 2'], ['TASLAK: Cusco Teyzesi saygılı soruya içten cevap verir.', 'TASLAK: person 2 of Cusco answers the respectful question warmly.']],
+      [['Taşlar nasıl bu kadar iyi oturmuş?', 'How do the stones fit so well?'], ['İnka ustaları her taşı komşusuna göre yonttu, harç koymadı. Aralarına bıçak bile girmez; depremlerde bile yerinden oynamadılar.', 'The Inca masons cut every stone to fit its neighbour and used no mortar. Not even a knife blade fits between them; they didn’t budge even in earthquakes.']],
+      [['Mısır gerçekten mor mu?', 'Is the corn really purple?'], ['Mor tabii! İçen çocuğun dili de mor olur; annesi bakınca “yine Saturnina’ya mı gittin?” der.', 'Purple, of course! The tongue of every child who drinks it turns purple too; their mother takes one look and says, “Been to Saturnina’s again?”']],
+      [['Cusco’da yaşamak nasıl bir şey?', 'What is it like to live in Cusco?'], ['Hava ince, merdiven çok; ilk gün soluğun kesilir. Ama sabah güneşi dağların üstünden doğunca her yorgunluğa değer.', 'The air is thin and the stairs are many; on your first day you run out of breath. But when the morning sun rises over the mountains, it is worth every bit of it.']],
     ],
-    [['TASLAK: 2. defter sayfası', 'TASLAK: notebook page 2'], ['TASLAK: Cusco Teyzesi deftere şehre özgü bir söz yazdırır.', 'TASLAK: person 2 of Cusco has you write a saying in the notebook.']],
+    [['Saturnina Teyze’nin öğüdü', 'Auntie Saturnina’s advice'], ['Taş taşa yaslanır, insan insana: harç sevgidir.', 'Stone leans on stone, and people on people: the mortar is love.']],
   ),
 }

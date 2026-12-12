@@ -1880,6 +1880,42 @@ const FRIENDS: Record<string, FriendPainter> = {
     softEye(c, 5.2, -8.7 + hy, 0.75, p.happy)
     if (p.happy) blush(c, 4.4, -7.4 + hy)
   },
+  // Lama (Cusco): kabarık krem yün gövde, uzun dik boyun, muz biçimli kulaklarda rengârenk püsküller, sırtında And dokuması
+  // örtü; ağır ağır geviş getirir, boynu salınır, kısa kuyruğu oynar
+  llama: (c, p) => {
+    for (const x of [-4, -2.2, 2, 3.8]) line(c, [x, -5.4, x + (x === 3.8 ? p.tw2 * 0.8 : 0), -0.8 - (x === 3.8 ? p.tw2 * 0.8 : 0)], 1.1, x === -2.2 || x === 3.8 ? '#e4d8c4' : '#cbbca4')
+    for (const x of [-4, -2.2, 2, 3.8]) dab(c, x + (x === 3.8 ? p.tw2 * 0.8 : 0), -0.6 - (x === 3.8 ? p.tw2 * 0.8 : 0), 0.7, 0.5, '#4a3a2e')
+    ell(c, -6.2, -7.8 + p.wag * 0.5, 1.2, 1.4, '#f4ecdc', '#cdbfa6')
+    puff(c, -0.6, -7.2, 5.6, 2.8, 10, 2.2, '#f6eedf', '#cdbfa6')
+    lit(c, -1, -8.6, 3, 0.9, 'rgba(255,252,240,0.6)')
+    // And dokuması sırt örtüsü: kırmızı zemin, sarı-turkuaz şeritler, altında püskül saçak
+    poly(c, [-3.6, -9.2, 2.2, -9.2, 2.6, -5.6, -4, -5.6], '#c8323a', '#8a1e26')
+    line(c, [-3.8, -8, 2.3, -8], 0.55, '#f2c232', false)
+    line(c, [-3.9, -7, 2.45, -7], 0.55, '#2aa8a0', false)
+    for (let i = 0; i < 6; i++) line(c, [-3.6 + i * 1.2, -5.6, -3.7 + i * 1.2 - p.sway * 0.15, -4.7], 0.4, i % 2 ? '#f2c232' : '#e86a2a', false)
+    // boyun ve baş: ağır ağır salınır
+    const hy = p.sway * 0.3
+    c.save()
+    c.translate(3.2, -8.4)
+    c.rotate(p.sway * 0.04 + (p.happy ? Math.sin(p.t * 8) * 0.06 : 0))
+    c.translate(-3.2, 8.4)
+    poly(c, [2.2, -8.6, 3.2, -15.4 + hy, 5.6, -15.4 + hy, 5, -8.2], '#f4ecdc', '#cdbfa6')
+    lit(c, 3.4, -13.2 + hy, 0.6, 2.4, 'rgba(255,252,240,0.55)')
+    ell(c, 5.2, -15.8 + hy, 2.4, 1.7, '#f4ecdc', '#cdbfa6')
+    // geviş: çene yana yana oynar
+    const chew = Math.sin(p.t * 6)
+    ell(c, 7.2 + chew * 0.12, -15.2 + hy + Math.abs(chew) * 0.1, 1.4, 1.1, '#efe4d0', '#cdbfa6')
+    dab(c, 8.3 + chew * 0.12, -15.4 + hy, 0.35, 0.3, '#5a4436')
+    // muz biçimli kulaklar ve püsküller
+    poly(c, [3.8, -16.8 + hy, 3.4 - p.tw * 0.5, -19.4 + hy, 4.6, -17 + hy], '#efe4d0', '#cdbfa6')
+    poly(c, [5.2, -17 + hy, 5.6 - p.tw * 0.3, -19.6 + hy, 6.2, -16.8 + hy], '#efe4d0', '#cdbfa6')
+    dab(c, 3.4 - p.tw * 0.5, -19.2 + hy, 0.75, 0.7, '#e8467a')
+    dab(c, 5.6 - p.tw * 0.3, -19.4 + hy, 0.75, 0.7, '#f2c232')
+    dab(c, 4.4, -17.4 + hy, 0.55, 0.5, '#2aa8a0')
+    softEye(c, 5.6, -16.2 + hy, 0.7, p.happy)
+    if (p.happy) blush(c, 6.2, -14.8 + hy)
+    c.restore()
+  },
   // Flamingo: pembe, tek ayak üstünde, S boyun, ucu siyah gaga; boynu ağır ağır salınır, kalkık ayağı ara sıra kıpırdar
   flamingo: (c, p) => {
     line(c, [0.4, -6, 0.4, -0.5], 0.6, '#d8707a')
@@ -2204,7 +2240,7 @@ const unknownFriend: FriendPainter = (c, p) => {
 }
 
 /** dostların boyu (kalbin çıkacağı yer) */
-const FRIEND_TOP: Record<string, number> = { flamingo: 16, horse: 16, cow: 12.5, lion: 13, turtle: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15 }
+const FRIEND_TOP: Record<string, number> = { flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15 }
 
 function heart(c: Ctx, x: number, y: number, s: number) {
   c.save()
@@ -5322,8 +5358,50 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, 3.6, 3.2, 2, 0.6, 'rgba(30,12,6,0.35)')
     }
   },
-  // TASLAK: artist ajanı Cusco hatırasını çizer
-  cusco: (c) => KEEPSAKES.buenosaires(c),
+  // Chullo: And Dağları'nın kulaklı örgü başlığı; kırmızı kubbe, sarı-turkuaz şeritlerde baklava deseni, tepede ponpon, iki yanda
+  // kulaklık ve ucunda ponponlu örgü bağcık
+  cusco: (c) => {
+    // kulaklıklar ve bağcıklar
+    for (const sx of [-1, 1]) {
+      poly(c, [sx * 3.4, 1, sx * 5.8, 1, sx * 4.8, 4.6, sx * 4, 4.6], '#c8323a', '#7a141c')
+      line(c, [sx * 4.4, 4.4, sx * 4.6, 6.6], 0.6, '#f2c232', true)
+      ell(c, sx * 4.6, 7.2, 1, 1, '#2aa8a0', '#146a64')
+    }
+    // kubbe
+    shape(
+      c,
+      () => {
+        c.moveTo(-6, 1.4)
+        c.quadraticCurveTo(-6.4, -6.2, 0, -6.6)
+        c.quadraticCurveTo(6.4, -6.2, 6, 1.4)
+        c.closePath()
+      },
+      '#c8323a',
+      '#7a141c',
+    )
+    // alt bant: sarı zemin, kırmızı baklavalar
+    shape(
+      c,
+      () => {
+        c.moveTo(-6.1, -1.2)
+        c.lineTo(6.1, -1.2)
+        c.lineTo(6, 1.4)
+        c.lineTo(-6, 1.4)
+        c.closePath()
+      },
+      '#f2c232',
+      '#9a6e0a',
+    )
+    if (!halo) {
+      for (let i = 0; i < 5; i++) poly(c, [-4.8 + i * 2.4, 0.1, -3.9 + i * 2.4, -0.9, -3 + i * 2.4, 0.1, -3.9 + i * 2.4, 1.1], '#c8323a')
+      // turkuaz şerit ve beyaz noktalar
+      line(c, [-5.7, -3.4, 5.7, -3.4], 0.9, '#2aa8a0', false)
+      for (let i = 0; i < 6; i++) dab(c, -4.4 + i * 1.8, -3.4, 0.3, 0.3, '#fff6e6')
+      dab(c, -2.4, -5, 1.6, 0.6, 'rgba(255,230,220,0.45)', -0.3)
+    }
+    // tepedeki ponpon
+    ell(c, 0, -7.4, 1.5, 1.4, '#f2c232', '#9a6e0a')
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
