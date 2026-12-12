@@ -5456,8 +5456,83 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
   },
   // TASLAK: artist ajanı Pekin hatırasını çizer
   pekin: (c) => KEEPSAKES.seul(c),
-  // TASLAK: artist ajanı Bangkok hatırasını çizer
-  bangkok: (c) => KEEPSAKES.pekin(c),
+  // Mangolu pirinç (khao niao mamuang): muz yaprağının üstünde tepecik yapışkan pirinç, üstünde hindistancevizi kreması ve çıtır
+  // sarı maş fasulyesi; yanında yelpaze gibi dilimlenmiş olgun sarı mango
+  bangkok: (c) => {
+    // muz yaprağı: uçları sivri, ortası damarlı yeşil tabak
+    shape(
+      c,
+      () => {
+        c.moveTo(-7.6, 2.4)
+        c.quadraticCurveTo(-2, 6.2, 7.6, 2.6)
+        c.quadraticCurveTo(1, 0.2, -7.6, 2.4)
+        c.closePath()
+      },
+      '#3e9a4a',
+      '#1e5a2a',
+    )
+    if (!halo) {
+      line(c, [-7, 2.5, 7, 2.7], 0.35, '#8ad07a', false)
+      for (let i = 0; i < 6; i++) line(c, [-5 + i * 2, 2.6, -4.2 + i * 2, 4.4], 0.25, 'rgba(30,90,42,0.6)', false)
+    }
+    // yapışkan pirinç: inci beyazı tepecik
+    shape(
+      c,
+      () => {
+        c.moveTo(-6, 2.6)
+        c.quadraticCurveTo(-6.4, -3.4, -2.2, -3.6)
+        c.quadraticCurveTo(1.4, -3.4, 1.2, 2.6)
+        c.closePath()
+      },
+      '#f6f0e2',
+      '#b8ac94',
+    )
+    if (!halo) {
+      for (const [x, y, r] of [[-4.6, 0.6, 0.4], [-3.2, -1.6, -0.3], [-1.4, 0, 0.6], [-0.2, 1.4, -0.5], [-4, 1.8, 0.2], [-2.2, 1.6, -0.2], [0.2, -1.2, 0.5], [-5, -0.8, -0.6], [-2.8, 0.4, 0.1]] as const) {
+        dab(c, x + 0.15, y + 0.15, 0.6, 0.3, 'rgba(184,168,140,0.45)', r)
+        dab(c, x, y, 0.5, 0.26, '#ffffff', r)
+      }
+      // hindistancevizi kreması: üstten süzülen akı
+      shape(
+        c,
+        () => {
+          c.moveTo(-5, -2.2)
+          c.quadraticCurveTo(-2.2, -4.4, 0.4, -2)
+          c.quadraticCurveTo(0.2, -0.6, -0.6, -1)
+          c.quadraticCurveTo(-1.4, -0.4, -2, -1.4)
+          c.quadraticCurveTo(-3.2, -0.6, -3.6, -1.6)
+          c.quadraticCurveTo(-4.6, -1, -5, -2.2)
+          c.closePath()
+        },
+        '#fffdf6',
+        '#d8ccb4',
+      )
+      for (const [x, y] of [[-3.4, -2.8], [-2.2, -3.2], [-1.2, -2.6], [-2.8, -2.2]] as const) dab(c, x, y, 0.35, 0.3, '#e8b832')
+      dab(c, -4.2, -2.6, 1.2, 0.6, 'rgba(255,255,255,0.8)', -0.4)
+    }
+    // mango dilimleri: yelpaze gibi açılmış, dışı turuncu, içi altın sarısı
+    for (let i = 0; i < 4; i++) {
+      c.save()
+      c.translate(2.6 + i * 1.1, 2.2 - i * 0.2)
+      c.rotate(-1 + i * 0.32)
+      shape(
+        c,
+        () => {
+          c.moveTo(-0.6, 0.6)
+          c.quadraticCurveTo(-1.2, -4.6, 1.6, -5.6)
+          c.quadraticCurveTo(2.2, -2.4, 0.8, 0.6)
+          c.closePath()
+        },
+        i === 3 ? '#f8c43a' : '#f4b02e',
+        '#b06a10',
+      )
+      if (!halo) {
+        line(c, [-0.2, -0.4, 0.8, -4.4], 0.4, 'rgba(255,240,170,0.75)', false)
+        line(c, [0.7, 0.2, 1.4, -3.6], 0.3, 'rgba(200,110,20,0.45)', false)
+      }
+      c.restore()
+    }
+  },
   // TASLAK: artist ajanı Semerkant hatırasını çizer
   semerkant: (c) => KEEPSAKES.bangkok(c),
 }
@@ -5685,6 +5760,7 @@ export function drawVehicle(
     else if (opt.city === 'newyork') drawSubwayNY(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'budapeste') drawTramBp(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'rio') drawBondinho(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'bangkok') drawBangkokRide(c, t, w, opt.wire, busy, opt.dir)
     else drawTram(c, t, w, opt.wire, busy)
   } finally {
     end(c)
@@ -5718,6 +5794,18 @@ function cabin(c: Ctx, stern: number, s: number, len: number, h: number, fill: s
 }
 
 const BOAT_SKIN: Record<string, BoatSkin> = {
+  // uzun kuyruklu tekne (rua hang yao): Chao Phraya'nın ve Damnoen Saduak kanallarının dar, koyu tik ağacı gövdeli teknesi; kızıl
+  // ve yeşil şerit, pruvada çiçek çelengi, kıçta uzun saplı motor
+  bangkok: {
+    hull: '#5a3422',
+    hullD: '#32190e',
+    stripe: '#d8302e',
+    port: null,
+    deck: ['#b88a5a', '#7a5434', '#e8c89a'],
+    ring: null,
+    flag: null,
+    top: (c, t, w, bow, stern, s) => longtailTopBangkok(c, t, w, bow, stern, s),
+  },
   // Central Park gölünün kiralık kayığı: koyu yeşil ahşap gövde, krem şerit, kürek çatalları; üst yapı yok
   newyork: {
     hull: '#2e5a3e',
@@ -7493,4 +7581,98 @@ export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: 
   } finally {
     end(c)
   }
+}
+
+/**
+ * Bangkok'un binilen aracı (tramvayın yerine; kural ve boy aynı). Kısa sokak hattında (Yaowarat) tuk-tuk: üç tekerli, kızıl-
+ * mavi gövde, önde şoför kabini ve ön cam, arkada açık yolcu sırası, tepede çizgili tente ve TAXI levhası. Uzun yüksek hatta
+ * (Sukhumvit) BTS havarayı vagonu: ak gövde, yeşil ve lacivert şerit, koyu camlar, altta beton kiriş ray. Hangisi olduğu hattın
+ * uzunluğundan anlaşılır (sokaktaki tuk-tuk hattı kısa, havaray hattı uzun).
+ */
+function drawBangkokRide(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1) {
+  const span = wire[1] - wire[0]
+  if (span > 448) {
+    // BTS: hat boyunca beton kiriş (raylı yol) ve vagon
+    poly(c, [wire[0] - 2, 7, wire[1] + 2, 7, wire[1] + 2, 13, wire[0] - 2, 13], '#c8c4bc', '#8a8680')
+    line(c, [wire[0] - 1, 7.8, wire[1] + 1, 7.8], 0.6, '#ece8e0', false)
+    const sway = busy ? Math.sin(t * 20) * 0.12 : 0
+    c.save()
+    c.translate(0, sway)
+    for (const wx of [8, w - 8]) ell(c, wx, 6.4, 2, 1.4, '#3a3640', '#24202c')
+    shape(c, () => c.roundRect(-3, -31, w + 6, 37, [6, 6, 1.2, 1.2]), '#f4f4f0', '#9aa0a8')
+    // pencere şeridi (oyuncunun arkasında), kapı çizgileri
+    const n = Math.max(2, Math.round(w / 12))
+    const pw = (w + 2) / n
+    for (let i = 0; i < n; i++) {
+      const x0 = -1 + i * pw
+      poly(c, [x0 + 0.8, -26, x0 + pw - 0.8, -26, x0 + pw - 0.8, -14, x0 + 0.8, -14], 'rgba(58,84,112,0.9)', '#2a3848')
+      dab(c, x0 + pw * 0.3, -23.6, pw * 0.16, 1.4, 'rgba(255,255,255,0.4)')
+    }
+    for (const dx of [w * 0.34, w * 0.66]) line(c, [dx, -12.4, dx, 4], 0.5, '#b8bec6', false)
+    // yeşil ve lacivert şeritler
+    line(c, [-2.6, -9, w + 2.6, -9], 2.2, '#2e9a4a', false)
+    line(c, [-2.6, -6.4, w + 2.6, -6.4], 1.2, '#1e3e7a', false)
+    line(c, [-1.6, -29.6, w + 1.6, -29.6], 0.6, '#ffffff', false)
+    // burun: koyu ön cam, far
+    const fx = dir > 0 ? w + 2.6 : -2.6
+    poly(c, [fx - dir * 4.4, -26, fx, -24, fx, -14, fx - dir * 4.4, -14], '#2a3848')
+    ell(c, fx - dir * 1.2, -2, 0.9, 0.9, '#fff2c0', '#b8901c')
+    lit(c, w * 0.3, -28, w * 0.26, 1.2)
+    c.restore()
+    return
+  }
+  // tuk-tuk: yolda gölge, motor titremesi
+  dab(c, w / 2, 9.6, w / 2 + 2, 1, 'rgba(30,20,30,0.3)')
+  const shake = busy ? Math.sin(t * 36) * 0.2 : 0
+  c.translate(0, shake)
+  const B = '#1e5aa8'
+  const BD = '#0e3468'
+  const R = '#d8302e'
+  const front = dir > 0 ? w - 6 : 6
+  // üç teker: önde tek küçük, arkada iki
+  for (const [wx, r] of [[front, 2.2], [dir > 0 ? 8 : w - 8, 2.8]] as const) {
+    ell(c, wx, 7, r, r, '#2e2a32', '#1a1820')
+    ell(c, wx, 7, r * 0.4, r * 0.4, '#b8bcc4')
+  }
+  // gövde: alt şasi, arkada yolcu sırası, önde şoför kabini
+  poly(c, [-1, -6, w + 1, -6, w + 0.4, 5, -0.4, 5], B, BD)
+  line(c, [-0.6, -2.6, w + 0.6, -2.6], 1, R, false)
+  line(c, [-0.6, 3.6, w + 0.6, 3.6], 0.6, '#d8dce4', false)
+  // tente direkleri ve çizgili tente
+  for (const px of [0.6, w * 0.5, w - 0.6]) line(c, [px, -6, px, -25], 0.8, '#c8ccd4', false)
+  poly(c, [-2.6, -28.6, w + 2.6, -28.6, w + 1.6, -24.4, -1.6, -24.4], B, BD)
+  for (let i = 0; i < 6; i++) {
+    const x0 = -1.6 + i * ((w + 3.2) / 6)
+    poly(c, [x0, -27.8, x0 + (w + 3.2) / 12, -27.8, x0 + (w + 3.2) / 12, -24.8, x0, -24.8], i % 2 ? '#f2c232' : R)
+  }
+  // ön cam ve TAXI levhası
+  const gx = dir > 0 ? w - 9 : 1
+  poly(c, [gx, -22, gx + 8, -22, gx + 8, -13, gx, -13], 'rgba(196,220,234,0.7)', '#5a6474')
+  dab(c, gx + 2, -20, 1.4, 1, 'rgba(255,255,255,0.5)')
+  const sx = w / 2 - 6
+  poly(c, [sx, -33.6, sx + 12, -33.6, sx + 12, -29, sx, -29], '#f2c232', '#a8780e')
+  line(c, [sx + 2, -31.3, sx + 10, -31.3], 0.8, '#2a2630', false)
+  // far ve arka stop
+  ell(c, dir > 0 ? w + 0.6 : -0.6, -1, 1, 1, '#fff2c0', '#b8901c')
+  ell(c, dir > 0 ? -0.6 : w + 0.6, -1, 0.8, 0.8, '#ff6a5a', '#8a1a16')
+  lit(c, w * 0.3, -4, w * 0.22, 1)
+}
+
+/** Bangkok'un uzun kuyruklu teknesi (rua hang yao) üst yapısı: pruvada çiçek çelengi ve renkli kurdeleler, kıçta uzun saplı motor */
+function longtailTopBangkok(c: Ctx, t: number, w: number, bow: number, stern: number, s: number) {
+  // pruva direği ve çelenkler
+  line(c, [bow - s * 2, -1, bow - s * 2.6, -9], 0.9, '#7a4a2a', false)
+  const RIB = ['#e83a4a', '#f2c232', '#2e9a5a', '#e86aa8', '#3a8ad8']
+  for (let i = 0; i < RIB.length; i++) {
+    const fl = Math.sin(t * 5 + i) * 0.8
+    line(c, [bow - s * 2.5, -8.6 + i * 0.4, bow - s * (5 + i * 0.6), -6 + i * 1.1 + fl], 0.7, RIB[i], false)
+  }
+  for (let i = 0; i < 4; i++) dab(c, bow - s * 2.4, -2 - i * 1.6, 0.9, 0.9, ['#f8f4ec', '#f2c232', '#e83a4a', '#f8f4ec'][i])
+  // kıçta motor ve suya uzanan uzun şaft
+  const m = stern + s * 1.6
+  poly(c, [m - 2.6, -5.6, m + 2.6, -5.6, m + 2.6, -1.4, m - 2.6, -1.4], '#5a5e68', '#2e3038')
+  dab(c, m - 0.8, -4.8, 1, 0.6, 'rgba(255,255,255,0.35)')
+  line(c, [m, -3, stern - s * 9, 6.4], 0.8, '#8a8e98', false)
+  ell(c, stern - s * 9.4, 6.8, 1.2, 0.7, '#5a5e68')
+  void w
 }
