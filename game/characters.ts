@@ -118,12 +118,12 @@ export const regionDone = (region: Region, best: Record<string, unknown> | undef
 /** Avrupa Defteri'nde bitirilmiş şehir sayısı (`save.best` anahtarları) */
 export const europeDone = (best: Record<string, unknown> | undefined) => regionDone('avrupa', best)
 
-/** kilit kartında bölgenin adı: "Avrupa’da 3 Şehir Bitir", "Finish 3 European Cities" */
+/** kilitli yolcunun koşulunda bölge: "Avrupa’da 3 Şehir", "3 European Cities" (tam metin başına "Bitir"/"Finish" alır) */
 const REGION_NEED: Record<Region, (n: number, en: boolean) => string> = {
-  avrupa: (n, en) => (en ? `Finish ${n} European Cities` : `Avrupa’da ${n} Şehir Bitir`),
-  amerika: (n, en) => (en ? `Finish ${n} American Cities` : `Amerika’da ${n} Şehir Bitir`),
-  asya: (n, en) => (en ? `Finish ${n} Asian Cities` : `Asya’da ${n} Şehir Bitir`),
-  turkiye: (n, en) => (en ? `Finish ${n} Cities in Türkiye` : `Türkiye’de ${n} Şehir Bitir`),
+  avrupa: (n, en) => (en ? `${n} European Cities` : `Avrupa’da ${n} Şehir`),
+  amerika: (n, en) => (en ? `${n} American Cities` : `Amerika’da ${n} Şehir`),
+  asya: (n, en) => (en ? `${n} Asian Cities` : `Asya’da ${n} Şehir`),
+  turkiye: (n, en) => (en ? `${n} Cities in Türkiye` : `Türkiye’de ${n} Şehir`),
 }
 
 /**
@@ -137,12 +137,19 @@ export function heroOpen(id: CharacterId, best: Record<string, unknown> | undefi
   return regionDone(u.region, best) >= u.n
 }
 
-/** kilitli yolcunun kartındaki koşul (TR + EN) ve ilerleme ("1/3"; tek şehirde boş) */
-export function unlockNeed(id: CharacterId, best: Record<string, unknown> | undefined, en: boolean): { text: string; progress: string } | null {
+/**
+ * kilitli yolcunun koşulu (TR + EN): `text` tam ("Avrupa’da 3 Şehir Bitir"; etiket ve ipucu), `short` dar kart için ("Avrupa’da
+ * 3 Şehir"; tek şehirde tam metin), ilerleme ("1/3"; tek şehirde boş)
+ */
+export function unlockNeed(id: CharacterId, best: Record<string, unknown> | undefined, en: boolean): { text: string; short: string; progress: string } | null {
   const u = CHARACTERS[id].unlock
   if (!u || heroOpen(id, best)) return null
-  if ('city' in u) return { text: en ? u.needEn : u.need, progress: '' }
-  return { text: REGION_NEED[u.region](u.n, en), progress: `${regionDone(u.region, best)}/${u.n}` }
+  if ('city' in u) {
+    const text = en ? u.needEn : u.need
+    return { text, short: text, progress: '' }
+  }
+  const short = REGION_NEED[u.region](u.n, en)
+  return { text: en ? `Finish ${short}` : `${short} Bitir`, short, progress: `${regionDone(u.region, best)}/${u.n}` }
 }
 
 /** kayıttaki seçim oynanabilir değilse (kilitli ya da bilinmeyen) Uktun: kilitli yolcuyla oyuna girilmez */

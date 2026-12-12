@@ -3914,10 +3914,10 @@ export default function Game() {
             </div>
             {/* dikey telefonda skor listesi kalan yeri doldurur ve kendi içinde kayar: kart ekrandan taşmaz */}
             <div className="mt-3 flex min-h-[150px] flex-col wide:hidden tall:!shrink tall:flex-1 [@media(max-height:500px)]:hidden">{introBoard()}</div>
-            <div className="sticky bottom-0 z-10 -mx-6 mt-3 grid grid-cols-[1fr_auto] [@media(max-height:500px)]:grid-cols-[auto_1fr_auto] wide:-mx-8 wide:mt-5 wide:flex wide:justify-end wide:px-8 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2 gap-3 border-t-2 border-line bg-[#171538]/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))]">
-              {/* alçak ekranda (yatay telefon) yolcu seçici çubukta */}
-              <span className="hidden [@media(max-height:500px)]:block">
-                <HeroPicker size="sm" row className="min-w-max" best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
+            <div className="sticky bottom-0 z-10 -mx-6 mt-3 grid grid-cols-[1fr_auto] wide:-mx-8 wide:mt-5 wide:flex wide:justify-end wide:px-8 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2 gap-3 border-t-2 border-line bg-[#171538]/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))]">
+              {/* alçak ekranda (yatay telefon) yolcu seçici çubukta, düğmelerin üstünde tek sıra (yedi kart Başla'yı sıkıştırmasın) */}
+              <span className="col-span-2 hidden [@media(max-height:500px)]:block">
+                <HeroPicker size="sm" row best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
               </span>
               <button className="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[360px]" onClick={beginPlay} autoFocus>
                 {ic(t("▶ Başla"))}

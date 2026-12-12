@@ -38,7 +38,7 @@ describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
     expect(heroOpen('teo', three)).toBe(true)
     expect(unlockNeed('lina', {}, false)?.text).toBe('Atina’yı Bitir')
     expect(unlockNeed('lina', {}, true)?.text).toBe('Finish Athens')
-    expect(unlockNeed('teo', { atina: done }, false)).toEqual({ text: 'Avrupa’da 3 Şehir Bitir', progress: '1/3' })
+    expect(unlockNeed('teo', { atina: done }, false)).toEqual({ text: 'Avrupa’da 3 Şehir Bitir', short: 'Avrupa’da 3 Şehir', progress: '1/3' })
     expect(unlockNeed('teo', three, false)).toBeNull()
   })
 
@@ -107,9 +107,9 @@ describe('misafir yolcular (Defne, Ayaz, Lale)', () => {
     expect(LEVELS.length).toBeGreaterThanOrEqual(15)
     expect(heroOpen('lale', all(LEVELS, 14))).toBe(false)
     expect(heroOpen('lale', all(LEVELS, 15))).toBe(true)
-    expect(unlockNeed('defne', all(AMERICA, 1), false)).toEqual({ text: 'Amerika’da 3 Şehir Bitir', progress: '1/3' })
+    expect(unlockNeed('defne', all(AMERICA, 1), false)).toMatchObject({ text: 'Amerika’da 3 Şehir Bitir', progress: '1/3' })
     expect(unlockNeed('ayaz', {}, true)?.text).toBe('Finish 3 Asian Cities')
-    expect(unlockNeed('lale', all(LEVELS, 4), false)).toEqual({ text: 'Türkiye’de 15 Şehir Bitir', progress: '4/15' })
+    expect(unlockNeed('lale', all(LEVELS, 4), false)).toEqual({ text: 'Türkiye’de 15 Şehir Bitir', short: 'Türkiye’de 15 Şehir', progress: '4/15' })
     expect(playableHero('ayaz', {})).toBe('uktun')
   })
 

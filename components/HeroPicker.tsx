@@ -26,8 +26,8 @@ const SIZE: Record<HeroPickerSize, { card: string; fig: string; name: string }> 
  * canlı küçük figür (nefes, göz kırpma, imza hareketi: Lina keman çalar, Teo fotoğraf çeker, Defne künefe yer, Ayaz horon
  * oynar, Lale duvara lale çizer) ve ad; rol erişilebilirlik etiketinde ve ipucunda (kartlar kısa kalsın diye kartta yazmaz).
  * Seçilince figür küçük bir zıplama ve dönüş yapar; seçili kart tonlu çerçeve ve tikli. Kilitli yolcu (`best`e göre,
- * game/characters.ts `heroOpen`) silüet olarak görünür, silüetin üstünde açılma koşulu ("Atina’yı Bitir", "Avrupa’da 3 Şehir
- * Bitir · 1/3"; alçak ekranda yalnız kilit ve ilerleme, tamamı etikette); seçilemez.
+ * game/characters.ts `heroOpen`) silüet olarak görünür, silüetin üstünde kısa açılma koşulu ("Atina’yı Bitir", "Avrupa’da 3
+ * Şehir · 1/3"; alçak ekranda yalnız kilit ve ilerleme, tamamı etikette ve ipucunda); seçilemez.
  * Şehir kartında, Düello ve Co-op kurulumunda, molada ve Mağaza'da aynı görünüm; yalnız boyut değişir. Klavye: ←/→ (ve ↑/↓)
  * açık komşuya geçer, 1-7 doğrudan seçer (odak seçicideyken); Tab yalnız seçili karta durur (radyo grubu). Odak halkası
  * altın, hedef en az 56 px (alçak ekranda 48 px). Hareketi azalt açıkken figür durgun, geçiş animasyonu yok.
@@ -58,7 +58,7 @@ export default function HeroPicker({
   kitOf?: (id: CharacterId) => Kit | undefined
   /** dar kutularda üçlü sıralar (oyuncu başına seçici) */
   stack?: boolean
-  /** tek sıra (alçak ekranın alt çubuğu): kartlar yan yana, kutu genişliği kadar */
+  /** tek sıra (alçak ekranın alt çubuğu, düğmelerin üstünde): kartlar yan yana, kutuyu eşit paylaşır */
   row?: boolean
   className?: string
 }) {
@@ -93,7 +93,7 @@ export default function HeroPicker({
   }
 
   return (
-    <div ref={box} role="radiogroup" aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(50px,1fr)]' : stack ? 'grid-cols-3' : 'grid-cols-4'} ${className}`}>
+    <div ref={box} role="radiogroup" aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(0,1fr)]' : stack ? 'grid-cols-3' : 'grid-cols-4'} ${className}`}>
       {CHARACTER_IDS.map((id) => {
         const on = value === id
         const c = CHARACTERS[id]
@@ -120,7 +120,7 @@ export default function HeroPicker({
                 <span className="absolute inset-0 flex flex-col items-center justify-center px-0.5 text-[11px] font-semibold leading-[1.15] text-cream [text-shadow:0_1px_2px_#000]">
                   <span>
                     <span aria-hidden>🔒</span>
-                    <span className="short:hidden"> {need.text}</span>
+                    <span className="short:hidden"> {need.short}</span>
                   </span>
                   {need.progress && <span className="nowrap text-gold">{need.progress}</span>}
                 </span>
