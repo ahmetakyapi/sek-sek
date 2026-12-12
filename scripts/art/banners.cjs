@@ -14,7 +14,7 @@ const args = process.argv.slice(2)
 const ids = args.filter((a) => !a.startsWith('--'))
 const port = (args.find((a) => a.startsWith('--port=')) || '--port=3100').split('=')[1]
 // ayrı defterlerin şehirleri: kapaktan değil, defterin kartından açılır
-const BOOK = new Set(['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra'])
+const BOOK = new Set(['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste'])
 const save = { character: 'uktun', heroSeen: { lina: true, teo: true }, skippedName: true, seenStory: true, mapVersion: 99, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries([...BOOK].map((id) => [id, { timeMs: 90000, deaths: 0, items: [false, false, false] }])), touch: 'off' }
 
 ;(async () => {

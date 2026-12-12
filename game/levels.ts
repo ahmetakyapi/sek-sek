@@ -74,6 +74,9 @@ import { road as viyanaRoad } from './cities/viyana'
 import { road as barselonaRoad } from './cities/barselona'
 import { road as lizbonRoad } from './cities/lizbon'
 import { road as londraRoad } from './cities/londra'
+import { road as berlinRoad } from './cities/berlin'
+import { road as venedikRoad } from './cities/venedik'
+import { road as budapesteRoad } from './cities/budapeste'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1248,6 +1251,9 @@ const DECOR_CYCLE: Record<string, string> = {
   barselona: 'lzt',
   lizbon: 'tzl',
   londra: 'lzt',
+  berlin: 'tzl',
+  venedik: 'lzt',
+  budapeste: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4296,6 +4302,114 @@ export const EUROPE: LevelDef[] = [
       'Londra Kalesi: hepsi bir arada. Otobüs hendeğin ucunda durur, sen inene dek bekler: koş, zıpla, dash’le karşıya geç. Sincabın üstünden atla, Beyaz Kule’ye surla kule arasında sekerek çık.',
     ],
     map: roadMap(londraRoad),
+  },
+  {
+    id: 'berlin',
+    city: 'berlin',
+    book: 'avrupa',
+    country: 'Almanya',
+    name: 'Berlin',
+    nickname: 'Ayının Şehri',
+    plate: 49,
+    subtitle: 'Duvardan Kapıya',
+    difficulty: 'Zor',
+    note: 'Bu sayfaya renkli bir beton parçası yapıştırılmış; üstünde yarım kalmış bir boya izi var. Kenarında: ‘Berlin’de duvar bile resme döndü. Tren köprünün üst katından geçer, kubbe gece yanar. Gündüzle geceyi karıştırma, gerisi kendiliğinden gelir.’',
+    npcs: [
+      { name: 'Currywurstçu Horst Usta', look: 'usta', text: 'Na, hungrig? Currywurst sıcak yenir, üstüne bol köri serpilir! Bugün üç tanesi yola düştü: biri Markthalle Neun’un damında, biri East Side Gallery’de boyalı Duvar’ın tepesinde, biri de Fernsehturm’de, antenin ucunda.' },
+      { name: 'U-Bahn Sürücüsü Jonas', look: 'genc', text: 'Sarı trenlerimiz Oberbaum Köprüsü’nün üst katından geçer, arabalar alt katından. Perona çık, trene zıpla; peronun hemen ardında dikenli bir kazı çukuru var, ray bitene dek inme. Zurückbleiben, bitte!' },
+      { name: 'Sokak Ressamı Nele', look: 'genc', text: 'Bu Duvar bir zamanlar şehri ikiye böldü; yıkılınca üstünü resimle doldurduk. İki parçanın arasında seke seke tepeye çık. İnince arkana dön: boyalı parçanın dibinde karanlık bir ağız var, içine eski bir pul düşürdüm.' },
+      { name: 'Laternacı Fritz Amca', look: 'ozan', text: 'Laternamı çevirdikçe Unter den Linden’e eski Berlin şarkıları dolar. Kapıya sol kanadın altından gir, iki duvar arasında seke seke Quadriga’nın yanına çık. Tiergarten’deki çatlak taşlarda durma; meydan kapısı Reichstag’ın önünde.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Ayı da düşer, kalkar!', 'Bir currywurst ye, yeniden dene.', 'U-Bahn birkaç dakikada bir gelir; sen de bir daha dene.', 'Weiter geht’s, devam!'],
+    item: 'Currywurst',
+    intro: 'Kreuzberg’de Markthalle Neun’un damından in, dash’i öğren; Oberbaum Köprüsü’nün üst katında sarı U-Bahn trenine bin. East Side Gallery’de boyalı Duvar’ın parçaları arasında sek, Fernsehturm’ün asansörüyle küreye çık, Spree teknesiyle Müzeler Adası’na geç. Brandenburg Kapısı’nı aşıp Tiergarten’den Reichstag’a var. Meydan yolunda kubbenin gündüzü ile gecesi yer değiştirir.',
+    facts: [
+      { title: 'Oberbaum Köprüsü', text: '1896’da açılan çift katlı köprü, Kreuzberg ile Friedrichshain’ı Spree’nin üstünden bağlar; alt katından arabalar, üst katından U1 hattının sarı trenleri geçer.' },
+      { title: 'Fernsehturm', text: '1969’da açılan 368 metrelik televizyon kulesi Almanya’nın en yüksek yapısıdır; asansörü 200 metreyi aşkın seyir katına yaklaşık 40 saniyede çıkar.' },
+      { title: 'Currywurst', text: 'Domates ve köri soslu, dilimlenmiş sosis. 1949’da Herta Heuwer’in Berlin’deki büfesinde doğduğu kabul edilir.' },
+    ],
+    secret: { title: 'East Side Gallery', text: 'Berlin Duvarı’nın ayakta kalan en uzun parçasıdır, yaklaşık 1,3 km. 1990’da yüzden fazla sanatçı boyadı; en ünlü resmi Dmitri Vrubel’in Brejnev ile Honecker’i öpüşürken gösteren “Kardeş Öpücüğü”dür.' },
+    hints: [
+      'Kreuzberg: basamaklardan Markthalle Neun’un damına çık. Koş, zıpla, havadayken dash’e bas: bu oluğa düşen yürüyüp çıkar, ilerideki oluğun dibi dikenli.',
+      'Oberbaum Köprüsü: merdivenle perona çık, sarı trene zıplayarak bin. Tren önce dikenli kazı çukurunun, sonra Spree’nin üstünden geçer; ray bitene dek inme. Spree’ye düşersen karşı kıyıya yüz, basamaklardan perona çık.',
+      'East Side Gallery: Duvar’ın altından gir, iki duvar arasında seke seke boyalı parçanın tepesine çık. Kıyıdaki çatlak taş iskelede durma, koş; sonunda yüksek kıyıya zıpla.',
+      'Fernsehturm: asansörün tahtasına zıpla, seni küreye çıkarır; kuleyi ancak böyle aşarsın. İskeledeki tekne seni Spree’nin üstünden taşır, adaya dört karo kala durur: koş, zıpla, havada dash at.',
+      'Brandenburg Kapısı: hepsi bir arada. Çukuru zıpla ve dash’le aş, kapının sol kanadının altından gir, iki duvar arasında seke seke tepeye çık. Tiergarten’deki çatlak taş köprüde durmadan koş; meydan kapısı Reichstag’ın önünde.',
+    ],
+    map: roadMap(berlinRoad),
+  },
+  {
+    id: 'venedik',
+    city: 'venedik',
+    book: 'avrupa',
+    country: 'İtalya',
+    name: 'Venedik',
+    nickname: 'Kanalların Şehri',
+    plate: 39,
+    subtitle: 'Rialto’dan San Marco’ya',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın arasına küçük, renkli bir cam boncuk sıkışmış. Kenarına yazılmış: ‘Venedik’te sokak biter, kanal başlar. Su yükselince bekle, çekilince yürü; acqua alta acele edeni sevmez.’',
+    npcs: [
+      { name: 'Boncukçu Ornella Teyze', look: 'teyze', text: 'Ciao! Ben impiraressayım: Murano’nun cam boncuklarını ince bir iğneyle ipe dizerim. Üç boncuğumu yola düşürdüm: biri Rialto Köprüsü’nün tepesinde, biri bir sarayın damındaki altanada, sonuncusu San Marco’nun çan kulesinin tepesinde.' },
+      { name: 'Gondolcu Bepi', look: 'genc', text: 'Gondolu tek kürekle, kıçında ayakta durarak çekeriz. Köprüden inince az ileride alçak bir sundurma var: Sotoportego del Banco Giro. Karanlık ağzından gir, en dibine dek yürü; biri oraya eski bir pul unutmuş.' },
+      { name: 'Maskeci Alvise', look: 'amca', text: 'Maskelerimi kâğıt hamurundan yaparım; karnavalda bütün şehir yüzünü saklar. Bu sokaklarda saraylar birbirine öyle yakındır ki taşan üst katın altından avluya girip iki duvar arasında seke seke dama çıkılır. Damdaki ahşap terasa altana deriz.' },
+      { name: 'Dantelci Nives Teyze', look: 'teyze', text: 'Her sabah Burano’dan dantellerimle gelirim. Su yükselince meydan göle döner, buna acqua alta deriz; biz de tahta passerelle üstünden geçeriz. Çan kulesinin asansörüne bin: çanların yanında tatlı bir parıltı var.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Gondol bekler, sen de kalk!', 'Acqua alta herkesi bir kez ıslatır.', 'Venedik’te kaybolmak da gezmenin parçası.', 'Bir cicchetti ye, yeniden dene.'],
+    item: 'Murano Boncuğu',
+    intro: 'Rialto Köprüsü’nün basamaklarını çık, Canal Grande’yi gondolla geç. Dar calli’lerden bir sarayın damındaki altanaya sek, acqua alta basmış Piazza San Marco’da gelgiti kolla ve çan kulesine asansörle çık. Doçlar Sarayı’nın su basmış revaklarından San Zaccaria iskelesine var. Meydan yolunda Murano’nun cam fırınlarında bantlar ve sıcak hava seni bekliyor.',
+    facts: [
+      { title: 'Rialto Köprüsü', text: 'Bugünkü taş köprü 1591’de tamamlandı; yerinde daha önce ahşap köprüler vardı. Canal Grande’nin üstündeki en eski köprüdür ve sırtında iki sıra dükkân taşır.' },
+      { title: 'Acqua alta', text: 'Venedik’te olağandışı yüksek gelgitlere acqua alta denir. Piazza San Marco şehrin en alçak yerlerinden biridir, ilk orası dolar; yayalar yükseltilmiş tahta yollardan, passerelle’den geçer.' },
+      { title: 'Murano camı', text: 'Venedik Cumhuriyeti 1291’de cam fırınlarını yangın korkusuyla Murano adasına taşıdı. Ada o günden beri cam ustalarıyla ve renkli cam boncuklarıyla ünlüdür.' },
+    ],
+    secret: { title: 'San Marco’nun Çan Kulesi', text: 'Kule 1902’de bir sabah kendiliğinden çöktü. ‘Nasıldıysa, neredeyse’ sözüyle aynı yerde yeniden yapıldı ve 1912’de açıldı.' },
+    hints: [
+      'Rialto: pazar kasalarının üstünden zıpla, köprünün basamaklarını çık. Rio’nun üstünden zıpla, havadayken dash’e bas; düşersen yüzüp çık.',
+      'Canal Grande: gondol iskelede bekler; üstüne in, seni karşıya taşır, düşersen yüz. İkinci gondol rıhtıma dört karo kala durur, altında akıntı var: zıpla, havada dash at.',
+      'Calli: sotoportegonun altından geç, çatlak taşta durma, koş. Sarayın taşan üst katının altından avluya gir, iki duvar arasında seke seke damdaki altanaya tırman.',
+      'Acqua alta: su çekilince passerelle basamaklarından inip dipten yürü, yükselince yüz. Çan kulesine asansörle çık, Bazilika’nın kubbelerinden in. Molo’nun yüksek passerellasına ancak su yükselince yüzeyden sıçrayarak çıkılır.',
+      'Molo’nun çatlak taşlarında durmadan koş. Sarayın revakları su altında: su çekilince altlarından yürü. Riva’da kanal ağzını zıpla ve dash’le aş; meydan kapısı San Zaccaria iskelesinde.',
+    ],
+    map: roadMap(venedikRoad),
+  },
+  {
+    id: 'budapeste',
+    city: 'budapeste',
+    book: 'avrupa',
+    country: 'Macaristan',
+    name: 'Budapeşte',
+    nickname: 'Tuna’nın İncisi',
+    plate: 36,
+    subtitle: 'Pest’ten Buda’ya, Tuna Boyunca',
+    difficulty: 'Zor',
+    note: 'Defterin Avrupa yolunun son sayfası. Köşesine şekerli bir kürtős kâğıdı yapıştırılmış, altında el yazısı: ‘Buda ile Pest’i bir köprü birleştirdi; bu yolu da sen birleştir. Avrupa’da öğrendiğin her şey burada bir kez daha lazım.’',
+    npcs: [
+      { name: 'Kürtőskalácsçı Imre Usta', look: 'usta', text: 'Jó napot! Hamuru tahta şişe sarar, kömür ateşinde çevirip şekere bularım; kokusu bütün hale yayılır. Bugün üç kürtős yola düştü: biri halın çinili damında, biri Széchenyi Kaplıcası’nın kubbesinde, biri Halászbástya’nın en yüksek kulesinde. Dama halın köşe kulesinin altından gir, iki duvar arasında seke seke çık.' },
+      { name: 'Vatman Zsuzsa', look: 'genc', text: 'İki numaralı tramvay Tuna’nın Pest kıyısından geçer; manzarasıyla ünlüdür, karşıda Vár tepesi görünür. Alt rıhtımı su basmış: tramvaya zıplayıp bin, ray bitene dek inme, düşersen yüzerek kıyıya çık. Rıhtımın ucundaki tekne seni karşı iskeleye taşır.' },
+      { name: 'Satranççı Gyula Amca', look: 'amca', text: 'Kırk yıldır bu sıcak havuzun kenarında satranç oynarım, kar yağsa da bırakmam! Teyzeler ızgarayı görür ama taş kenarı göremez: sırtları dönünce ızgaradan geç, bu adada nefeslen. Sonra öbür teyzenin sırtı dönünce koş.' },
+      { name: 'Sikló Görevlisi Ilona Teyze', look: 'teyze', text: 'Sikló 1870’ten beri yolcuları Vár tepesine taşır: tahtaya zıpla, seni yukarı çıkarsın. Halászbástya’nın kulesine asılı duvarla kule arasında seke seke çık. Tepeden inince arkana bak: Alagút’un karanlık ağzında eski bir pul saklıdır.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Hajrá! Bir daha dene.', 'Tuna bile taşar, sonra yatağına döner; sen de yola dön.', 'Kürtős gibi: çevir, çevir, sonunda kızarır.', 'Teyze gördü, havlu uçtu!'],
+    item: 'Kürtős',
+    intro: 'Nagyvásárcsarnok’ta dash’i öğren, halın damına duvardan duvara sekerek çık. İki numaralı tramvayla Tuna kıyısından geç, tekneyle karşı iskeleye var. Széchenyi Kaplıcası’nda havuz teyzelerine görünmeden geç, buharla kubbeye yüksel. Zincirli Köprü’nün askılarına ve zincirine tutunup Tuna’yı aş, Sikló’yla Vár tepesine çık, Halászbástya’da hepsini bir arada dene. Meydan yolunda Hősök tere’nin kanat halkalarıyla uç.',
+    facts: [
+      { title: 'Zincirli Köprü', text: '1849’da açılan Széchenyi Lánchíd, Buda ile Pest arasındaki ilk kalıcı köprüdür; iki ucunu taş aslanlar bekler.' },
+      { title: 'Széchenyi Kaplıcası', text: '1913’te açılan kaplıcanın suyu derin bir termal kuyudan gelir; sıcak dış havuzlarında kışın bile satranç oynanır.' },
+      { title: 'Kürtőskalács', text: 'Hamur şeridi tahta bir şişe sarılır, kömür ateşinde çevrilerek pişer; dışındaki şeker karamelleşip çıtır bir kabuk olur. İngilizcede “baca keki” (chimney cake) diye bilinir.' },
+    ],
+    secret: { title: 'Alagút', text: 'Lánchíd’in Buda ucundaki tünel 19. yüzyılın ortasında Vár tepesinin altına açıldı. Budapeştelilerin eski şakasına göre yağmur yağınca köprü, ıslanmasın diye tünele itilir.' },
+    hints: [
+      'Nagyvásárcsarnok: koş, zıpla, havadayken dash’e bas. Bu çukura düşen yürüyüp çıkar; ilerideki çukurun dibi dikenli. Halın köşe kulesinin altından gir, iki duvar arasında seke seke dama tırman.',
+      'Pest rıhtımı: 2 numaralı tramvaya zıplayarak bin, ray bitene dek inme; düşersen yüzerek kıyıya çık. Rıhtımın ucunda tekneye yürüyerek bin, seni karşı iskeleye taşır.',
+      'Széchenyi Kaplıcası: teyze ızgarayı görür, taş kenarı göremez. Sırtı dönükken geç; görürse havlu atar, durmadan koş. Buhar seni yukarı taşır, tepede yana süzül; kaynak suyuna düşme.',
+      'Zincirli Köprü: askıya havadayken tutun, zıplayıp öbürüne geç. Kemerin altında zıplayıp zincire asıl, Buda’ya elle ilerle; altında azgın akıntı var. Son iki askı birbirinden uzak: zıpla, havada dash at.',
+      'Budai Vár: Sikló’nun tahtasına zıpla, seni tepeye çıkarır. Sur hendeğini zıpla ve dash’le aş. Halászbástya’nın asılı duvarının altından gir, kuleyle arasında seke seke çık; meydan kapısı tepenin ardında.',
+    ],
+    map: roadMap(budapesteRoad),
   },
 ]
 

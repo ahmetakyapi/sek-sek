@@ -70,6 +70,11 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   barselona: ['#2fb8b0', '#f6c835'],
   lizbon: ['#f4f0e4', '#2c5cb0'],
   londra: ['#302e52', '#8a96e6'],
+  // Renkli Ayı Berlin Duvarı'ndan kopmuş beton parçası (beton grisi, üstünde grafiti kırmızısı); Cam Ahtapot millefiori cam boncuk
+  // (Murano kobaltı, altın-sarı çiçek kuşağı); Tuna Yayını termal havuzun sıcak suyu ve buharı (sıcak su mavisi, buhar beyazı)
+  berlin: ['#b4b0a8', '#e8404a'],
+  venedik: ['#2a7ad0', '#f6c040'],
+  budapeste: ['#8ad0e4', '#fff2de'],
 }
 
 /** '#rrggbb' + saydamlık */
