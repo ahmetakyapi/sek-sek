@@ -6,7 +6,8 @@ import { medalFor } from '@/components/medal'
 import { MedalBadge, Overlay, ic } from '@/components/ui'
 import { EU_COUNTRY, EU_LAND, EU_MAP_H, EU_MAP_W, EU_PIN } from '@/components/euMap'
 import { BOSSES } from '@/game/boss'
-import { ALL_LEVELS, EUROPE, EUROPE_PLAN, bookOpen } from '@/game/levels'
+import { PostcardButton } from '@/components/Postcard'
+import { ALL_LEVELS, EUROPE, EUROPE_PLAN, bookById, bookOpen } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime, type Save } from '@/lib/storage'
 
@@ -106,7 +107,7 @@ function CityNote({ c, lng, best, onPlay }: { c: PlanCity; lng: 'tr' | 'en'; bes
  * Solda İstanbul'dan çıkan rota çizilen Avrupa haritası (iğneler, kağıt uçak, biten şehirde altın pul); sağda şehir kartları.
  * Şehirler sırayla açılır (ilki her zaman açık); plandaki henüz yapılmamış şehirler "Yakında" durur.
  */
-export function EuropeBook({ save, onPlay, onBack }: { save: Save; onPlay: (idx: number) => void; onBack: () => void }) {
+export function EuropeBook({ save, onPlay, onBack, onEnding }: { save: Save; onPlay: (idx: number) => void; onBack: () => void; /** defter sonu sahnesini yeniden aç (defter bitince ya da sahne görülünce) */ onEnding?: () => void }) {
   const t = useT()
   const lng = useLang()
   const done = EUROPE.filter((l) => save.best[l.id]).length
@@ -170,9 +171,12 @@ export function EuropeBook({ save, onPlay, onBack }: { save: Save; onPlay: (idx:
               </p>
             </div>
           </div>
-          <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
-            {ic(t('← Geri'))}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {onEnding && <PostcardButton book={bookById('avrupa')} best={save.best} onOpen={onEnding} />}
+            <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
+              {ic(t('← Geri'))}
+            </button>
+          </div>
         </div>
 
         <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-4 short:grid-rows-1 wide:grid-cols-[1.2fr_1fr] wide:grid-rows-1">

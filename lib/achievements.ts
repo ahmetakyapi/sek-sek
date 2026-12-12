@@ -2,6 +2,7 @@ import { medalFor } from '@/components/medal'
 import { CHALLENGES, RAGE_COURSES } from '@/game/challenges'
 import { LEVELS } from '@/game/levels'
 import { STORY_KEYS } from '@/game/stories'
+import { POSTCARD_BOOKS, postcardId, postcardProgress } from './bookEnding'
 import { RAGE_RULES, emptyStats, type RageRule } from './extras'
 import type { Save } from './storage'
 import { storyStats } from './storyRules'
@@ -53,6 +54,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   // toplananlar
   { id: 'keeps30', name: 'Cep Dolusu', text: 'Otuz hatıra topla.', icon: '✦', progress: (s) => [Math.min(30, keeps(s)), 30] },
   { id: 'keepsAll', name: 'Defter Dolu', text: 'Bütün hatıraları topla.', icon: '❖', progress: (s) => [keeps(s), N * 3] },
+  // yurt dışı defterlerinin kartpostalı: defterin planındaki bütün şehirlerin hatıraları ("Yakında" şehir varken kazanılmaz)
+  ...POSTCARD_BOOKS.map((b): Achievement => ({ id: postcardId(b.id), name: `${b.region} Kartpostalı`, text: `${b.name}’nin bütün hatıralarını topla.`, icon: '✈', progress: (s) => postcardProgress(b, s.best) })),
   { id: 'stamps10', name: 'Pul Meraklısı', text: 'On gizli pul bul.', icon: '✉', progress: (s) => [Math.min(10, count(s.stamps)), 10] },
   { id: 'stampsAll', name: 'Pul Koleksiyoncusu', text: 'Bütün gizli pulları bul.', icon: '✉', progress: (s) => [count(s.stamps), N] },
   { id: 'charms10', name: 'Göz Değmesin', text: 'On nazar boncuğu bul.', icon: '◉', progress: (s) => [Math.min(10, count(s.charms)), 10] },

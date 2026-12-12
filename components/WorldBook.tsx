@@ -2,6 +2,7 @@
 
 import { ItemIcon } from '@/components/HudBits'
 import { medalFor } from '@/components/medal'
+import { PostcardButton } from '@/components/Postcard'
 import { MedalBadge, Overlay, ic } from '@/components/ui'
 import { ALL_LEVELS, bookOpen, type WorldBook } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
@@ -12,7 +13,7 @@ import { formatTime, type Save } from '@/lib/storage'
  * Planın şehirleri sırayla açılır (ilki her zaman açık); henüz yapılmamış olanlar "Yakında" pulu olarak durur. Kartta şehrin
  * görseli, defterin plakası, ülke, zorluk, rekor ve hatıralar.
  */
-export function WorldBookScreen({ book, save, onPlay, onBack }: { book: WorldBook; save: Save; onPlay: (idx: number) => void; onBack: () => void }) {
+export function WorldBookScreen({ book, save, onPlay, onBack, onEnding }: { book: WorldBook; save: Save; onPlay: (idx: number) => void; onBack: () => void; /** defter sonu sahnesini yeniden aç */ onEnding?: () => void }) {
   const t = useT()
   const lng = useLang()
   const { levels, plan } = book
@@ -32,9 +33,12 @@ export function WorldBookScreen({ book, save, onPlay, onBack }: { book: WorldBoo
             </h2>
             {book.blurb && <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t(book.blurb)}</p>}
           </div>
-          <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
-            {ic(t('← Geri'))}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {onEnding && <PostcardButton book={book} best={save.best} onOpen={onEnding} />}
+            <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
+              {ic(t('← Geri'))}
+            </button>
+          </div>
         </div>
         <div className="mt-2 flex items-center gap-3 text-[13px] font-bold tabular-nums text-cream/85">
           <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-ink/70" aria-hidden>

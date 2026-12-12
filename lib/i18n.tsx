@@ -2,10 +2,11 @@
 
 import { createContext, useContext } from 'react'
 import { BOSSES } from '@/game/boss'
-import { CHARACTERS_EN, ENDING_EN, LEVELS_EN, STORY_EN } from '@/game/content.en'
+import { BOOK_ENDINGS_EN, CHARACTERS_EN, ENDING_EN, LEVELS_EN, STORY_EN } from '@/game/content.en'
 import { PRELUDES } from '@/game/finales'
 import { SIGNATURES } from '@/game/signatures'
-import type { LevelDef } from '@/game/types'
+import { BOOK_ENDINGS } from '@/game/story'
+import type { BookId, LevelDef } from '@/game/types'
 import { UI_EN } from './ui.en'
 
 export type Lang = 'tr' | 'en'
@@ -72,4 +73,6 @@ export function localize(level: LevelDef, lang: Lang): LevelDef {
 
 export const storyFor = (lang: Lang) => (lang === 'en' ? STORY_EN : null)
 export const endingFor = (lang: Lang) => (lang === 'en' ? ENDING_EN : null)
+/** yurt dışı defterinin son sözü (defter sonu sahnesi) */
+export const bookEndingFor = (lang: Lang, id: BookId) => (lang === 'en' ? BOOK_ENDINGS_EN[id] : BOOK_ENDINGS[id])
 export const characterFor = (lang: Lang, id: keyof typeof CHARACTERS_EN) => (lang === 'en' ? CHARACTERS_EN[id] : null)
