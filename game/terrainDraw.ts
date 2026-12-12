@@ -213,8 +213,9 @@ const LOOK: Record<CityKey, Look> = {
   seul: { mat: 'rock', cap: 'grass' },
   // TASLAK: Pekin zemin malzemesi ve örtüsü
   pekin: { mat: 'rock', cap: 'grass' },
-  // TASLAK: Bangkok zemin malzemesi ve örtüsü
-  bangkok: { mat: 'rock', cap: 'grass' },
+  // Bangkok: tapınak kaidelerinin ve eski şehir surlarının (Phra Sumen) sıvası dökülmüş kiremit kırmızısı tuğlası; taş silmenin altında
+  // Wat Arun prangını kaplayan mavi-firuze porselen kırıkları gibi çini şerit
+  bangkok: { mat: 'brick', cap: 'cini' },
   // TASLAK: Semerkant zemin malzemesi ve örtüsü
   semerkant: { mat: 'rock', cap: 'grass' },
 }

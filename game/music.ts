@@ -264,8 +264,9 @@ export const SCALES: Record<CityKey, Makam> = {
   seul: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // TASLAK: Pekin makamı (yalnız efektler; .claude/rules/ses.md)
   pekin: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
-  // TASLAK: Bangkok makamı (yalnız efektler; .claude/rules/ses.md)
-  bangkok: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Bangkok: Tay pentatoniği (piphat topluluğunun eşit aralıklı yedi sesli dizisinden ranat ve khong wongun öne çıkardığı beş
+  // perde, majöre yakın), boş perdeler bir üst komşuyu tekrarlar
+  bangkok: { root: 58, steps: [0, 2, 4, 4, 7, 9, 9, 12] },
   // TASLAK: Semerkant makamı (yalnız efektler; .claude/rules/ses.md)
   semerkant: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
 }

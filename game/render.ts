@@ -3807,6 +3807,42 @@ export class Renderer {
         for (let i = 0; i < 7; i++) rect(b, x - 4 + i * 4, bot - 32, 4, 2, i % 2 ? '#2e6ab8' : '#f2c232')
         break
       }
+      case 'bangkok': {
+        // mangolu pirinç arabası: paslanmaz çelik tezgâh, camlı vitrinde dizili altın sarısı mangolar, buharda yapışkan pirinç
+        // sepeti (huad), muz yaprağı tabaklar; tepede kızıl-beyaz dilimli koca sokak şemsiyesi
+        rect(b, x - 4, bot - 10, 26, 8, '#b4bcc4')
+        rect(b, x - 4, bot - 10, 26, 1, '#e4eaf0')
+        rect(b, x - 4, bot - 4, 26, 1, '#8a929a')
+        for (const d of [-1, 19]) {
+          disc(b, x + d, bot - 2, 2, '#2a2a2e')
+          disc(b, x + d, bot - 2, 0.8, '#9a9ea8')
+        }
+        // camlı vitrin ve mangolar
+        rect(b, x - 2, bot - 18, 15, 8, 'rgba(210,232,240,0.5)')
+        rect(b, x - 2, bot - 18, 15, 1, '#eef4f8')
+        rect(b, x - 2, bot - 18, 1, 8, '#c8d0d8')
+        rect(b, x + 12, bot - 18, 1, 8, '#c8d0d8')
+        for (const [dx, dy] of [[0, 0], [4, 0], [8, 0], [2, -3], [6, -3]] as const) {
+          rect(b, x + dx, bot - 13 + dy, 3, 2, '#f4b02e')
+          rect(b, x + dx, bot - 13 + dy, 2, 1, '#f8d45a')
+          rect(b, x + dx + 3, bot - 12 + dy, 1, 1, '#8ac43a')
+        }
+        // bambu sepette buharda pirinç, üstünden tüten buhar
+        rect(b, x + 15, bot - 17, 6, 7, '#c8a05a')
+        for (let i = 0; i < 3; i++) rect(b, x + 15, bot - 16 + i * 2, 6, 1, '#a8803e')
+        rect(b, x + 14, bot - 18, 8, 1, '#8a6a34')
+        const k = (this.t * 0.7) % 1
+        rect(b, x + 17 + Math.round(Math.sin(k * 6)), bot - 20 - Math.round(k * 6), 1, 2, `rgba(250,246,238,${(0.6 * (1 - k)).toFixed(2)})`)
+        // muz yaprağı tabaklar
+        rect(b, x - 3, bot - 11, 6, 1, '#3e9a4a')
+        rect(b, x + 4, bot - 11, 6, 1, '#3e9a4a')
+        rect(b, x - 2, bot - 12, 3, 1, '#f6f0e2')
+        // şemsiye: direk ve dilimli kubbe
+        rect(b, x + 9, bot - 33, 1, 15, '#6a6a72')
+        for (let i = 0; i < 4; i++) rect(b, x - 4 + i * 2, bot - 33 - i, 28 - i * 4, 1, i % 2 ? '#c8282a' : '#f8f4ec')
+        for (let i = 0; i < 7; i++) rect(b, x - 4 + i * 4, bot - 32, 4, 2, i % 2 ? '#c8282a' : '#f8f4ec')
+        break
+      }
       case 'cusco': {
         // San Pedro Pazarı'nın dokuma tezgâhı: önü çizgili aguayo örtülü masa, üstünde katlı alpaka battaniyeleri, ipte sallanan
         // kulaklıklı chullolar (ponponlu örgü başlık); tepede kırmızı-sarı-yeşil çizgili And tentesi
@@ -5963,6 +5999,38 @@ export class Renderer {
         const gl = 0.75 + 0.25 * Math.sin(this.t * 1.4)
         disc(b, x + 16, bot - 37, 3, `rgba(106,208,138,${gl.toFixed(2)})`)
         rect(b, x + 15, bot - 39, 1, 1, '#d4f8e0')
+        break
+      }
+      case 'bangkok': {
+        // ruh evi (san phra phum): ak sütun üstünde minik altın-kızıl tapınak, kat kat damı ve chofa boynuzları; önünde çiçek
+        // çelengi (phuang malai), kamışlı kırmızı gazoz şişeleri ve küçük fil heykelcikleri
+        rect(b, x + 7, bot - 18, 3, 18, '#ece4d4')
+        rect(b, x + 7, bot - 18, 1, 18, '#fffaf0')
+        rect(b, x + 2, bot - 19, 13, 2, '#d8c8a8')
+        rect(b, x + 4, bot - 26, 9, 7, '#f4ecd8')
+        rect(b, x + 7, bot - 25, 3, 6, '#c8302e')
+        rect(b, x + 7, bot - 25, 3, 1, '#f2c23a')
+        for (let i = 0; i < 3; i++) rect(b, x + 3 + i, bot - 27 - i * 2, 11 - i * 2, 2, i === 0 ? '#2e8a5a' : '#d84a32')
+        for (const d of [2, 14]) rect(b, x + d, bot - 29, 1, 2, '#f2c23a')
+        rect(b, x + 8, bot - 34, 1, 4, '#f2c23a')
+        // çiçek çelengi: yasemin beyazı, kadife sarısı, gül kırmızısı
+        for (let i = 0; i < 6; i++) rect(b, x + 3 + i * 2, bot - 18, 1, 2, ['#f8f4ec', '#f2c232', '#e83a4a'][i % 3])
+        // kırmızı gazoz şişeleri, kamışlar
+        for (const d of [-3, 17]) {
+          rect(b, x + d, bot - 6, 2, 6, '#e8283a')
+          rect(b, x + d, bot - 6, 1, 6, '#f86a7a')
+          rect(b, x + d + 1, bot - 9, 1, 3, '#f8f4ec')
+        }
+        // fil heykelcikleri
+        for (const d of [0, 13]) {
+          rect(b, x + d, bot - 4, 4, 2, '#d8d0c0')
+          rect(b, x + d, bot - 2, 1, 2, '#d8d0c0')
+          rect(b, x + d + 3, bot - 2, 1, 2, '#d8d0c0')
+          rect(b, x + d + (d ? -1 : 4), bot - 4, 1, 3, '#d8d0c0')
+        }
+        // tütsü dumanı
+        const k = (this.t * 0.5) % 1
+        rect(b, x + 8 + Math.round(Math.sin(k * 5)), bot - 21 - Math.round(k * 8), 1, 2, `rgba(240,236,228,${(0.5 * (1 - k)).toFixed(2)})`)
         break
       }
       case 'cusco': {
