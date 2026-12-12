@@ -256,8 +256,8 @@ export const SCALES: Record<CityKey, Makam> = {
   buenosaires: { root: 57, steps: [0, 2, 3, 5, 7, 8, 11, 12] },
   // Cusco: And pentatoniği (huaynonun beş perdelik minörü; quena ve charangonun dizisi), boş perdeler bir üst komşuyu tekrarlar
   cusco: { root: 57, steps: [0, 3, 3, 5, 7, 10, 10, 12] },
-  // TASLAK: Tokyo makamı (yalnız efektler; .claude/rules/ses.md)
-  tokyo: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Tokyo: miyako-bushi (in dizisi), koto ve shamisenin beş perdesi (la-si♭-re-mi-fa); boş perdeler bir alt komşuyu tekrarlar
+  tokyo: { root: 57, steps: [0, 1, 1, 5, 7, 8, 8, 12] },
   // TASLAK: Kyoto makamı (yalnız efektler; .claude/rules/ses.md)
   kyoto: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // Seul: pyeongjo, Arirang'ın ve gugak'ın beş perdeli dizisi (sol-la-do-re-mi); boş perdeler bir alt komşuyu tekrarlar

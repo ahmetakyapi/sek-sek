@@ -38,7 +38,7 @@ type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'c
  *  Portekiz mozaiği (calçada) şeridi (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot; pflaster: taş silmenin altında
  *  Berlin kaldırımının yelpaze (Segmentbogen) dizili küçük granit küp taşları; zsolnay: taş silmenin altında Zsolnay'ın baklava
  *  desenli sırlı çini şeridi (yeşil, altın, kiremit) */
-type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong'
+type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong' | 'sakura'
 /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
 type Layered = 'strata' | 'earth' | 'coal' | 'canyon' | 'sand'
 const layered = (m: Material): m is Layered => m === 'strata' || m === 'earth' || m === 'coal' || m === 'canyon' || m === 'sand'
@@ -205,8 +205,9 @@ const LOOK: Record<CityKey, Look> = {
   buenosaires: { mat: 'brick', cap: 'stone' },
   // Cusco: İnka duvarlarının harçsız, çok köşeli serin gri andezit blokları (Hatunrumiyoc'un on iki köşeli taşı gibi); üstü And yamacının çimeni
   cusco: { mat: 'cyclop', cap: 'grass' },
-  // TASLAK: Tokyo zemin malzemesi ve örtüsü
-  tokyo: { mat: 'rock', cap: 'grass' },
+  // Tokyo: Edo Kalesi'nin ishigaki surları gibi sıkı oturtulmuş açık gri kesme granit; üstü taş silme, üstüne dökülmüş
+  // kiraz yaprakları (sakura: salt görünüş, yürünen yüz düz kalır)
+  tokyo: { mat: 'ashlar', cap: 'sakura' },
   // TASLAK: Kyoto zemin malzemesi ve örtüsü
   kyoto: { mat: 'rock', cap: 'grass' },
   // Seul: saray teraslarının ve Hanyang surunun açık gri kesme granit blokları; üstü taş silme, altında saray saçaklarının
@@ -1117,7 +1118,7 @@ export class TerrainHD {
       // yüzeyin yaşanmışlığı: örtünün altından sarkan yosun, kök, akıntı izi, liken, çatlağa dolmuş kar
       for (const inside of this.zone ? [false, true] : [false]) {
       const lk = this.lookAt(inside)
-      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' ? 'stone' : lk.cap
+      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' || lk.cap === 'sakura' ? 'stone' : lk.cap
       const patch = new Path2D()
       const fleck = new Path2D()
       const line = new Path2D()
@@ -2621,6 +2622,8 @@ export class TerrainHD {
       seulDancheong(c, x0, x1, y)
       cap = 'stone'
     }
+    const sakura = cap === 'sakura'
+    if (sakura) cap = 'stone'
     const color = cap === 'snow' ? '#eef5fc' : cap === 'dry' ? mix(DRY, s.tileTop, 0.18) : s.tileTop
     const grassy = cap === 'grass' || cap === 'dry'
     // örtünün kalınlığı (x'e göre): taşta düz; çimende yuvarlak öbekler, yer yer sarkan tutam; karda yumuşak, iri sarkmalar
@@ -2883,6 +2886,7 @@ export class TerrainHD {
       c.fillStyle = LEAF[k]
       c.fill(leafs[k])
     }
+    if (sakura) tokyoSakura(c, x0 + ra * 0.5, x1 - rb * 0.5, y, hy)
     if (grassy) {
       const dry = cap === 'dry'
       // çimen: kenardan sarkan tutamlar (koyu, sivrilen), üstte alçak, yana yatık yaprak öbekleri (dipte koyu, uçta ışık).
@@ -3568,4 +3572,28 @@ function seulDancheong(c: Ctx, x0: number, x1: number, y: number) {
   c.moveTo(a, top + h + 0.3)
   c.lineTo(b, top + h + 0.3)
   c.stroke()
+}
+
+/** Tokyo: taş silmenin üstüne dökülmüş kiraz yaprakları; mutlak kafeste serpilmiş beş tonlu pembe yaprak (biri yamuk, biri ters),
+ *  yer yer kenardan sarkan ve küme olmuş yaprak. Kafes mutlak: koşu nerede kesilirse kesilsin aynı yaprak aynı yerde */
+function tokyoSakura(c: Ctx, x0: number, x1: number, y: number, hy: number) {
+  const PINK = ['#f8c8d8', '#f2a6c0', '#fde4ec', '#e88aa8', '#ffffff']
+  const paths = PINK.map(() => new Path2D())
+  for (let k = Math.floor(x0 / 2.6); k * 2.6 < x1; k++) {
+    const h = hash(k, hy, 251)
+    if (h > 0.42) continue
+    const px = k * 2.6 + hash(k, hy, 252) * 2.2
+    if (px < x0 + 1 || px > x1 - 1) continue
+    // çoğu yaprak yüzde, azı silmenin alnına dökülür
+    const py = y + (h < 0.07 ? 2.2 + hash(k, hy, 253) * 1.4 : 0.4 + hash(k, hy, 254) * 1.1)
+    const ang = (hash(k, hy, 255) - 0.5) * 2.4
+    const rx = 0.75 + hash(k, hy, 256) * 0.45
+    const p = paths[Math.floor(hash(k, hy, 257) * PINK.length)]
+    p.moveTo(px + Math.cos(ang) * rx, py + Math.sin(ang) * rx)
+    p.ellipse(px, py, rx, rx * 0.55, ang, 0, Math.PI * 2)
+  }
+  for (let i = 0; i < PINK.length; i++) {
+    c.fillStyle = PINK[i]
+    c.fill(paths[i])
+  }
 }
