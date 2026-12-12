@@ -5454,8 +5454,27 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, -3.4, 4.6, 0.8, 1.6, 'rgba(255,255,255,0.6)', 0.2)
     }
   },
-  // TASLAK: artist ajanı Pekin hatırasını çizer
-  pekin: (c) => KEEPSAKES.seul(c),
+  // Tanghulu: bambu şişe dizilmiş beş kızıl alıç, üstleri camsı şeker kabuğuyla kaplı; şekerin parlaklığı ve topların dibinde
+  // donmuş şeker damlası, şişin ucunda tutulacak çıplak bambu
+  pekin: (c) => {
+    // bambu şiş: sol alttan sağ üste çapraz, alt ucu çıplak
+    line(c, [-6.6, 8, 5.4, -7.8], 0.9, '#d8b878', true)
+    if (!halo) line(c, [-6.2, 7.2, -4.4, 4.8], 0.3, '#f2dca8', false)
+    // alıçlar: alttan üste, her biri bir öncekinin biraz üstünde ve sağında; şeker kabuğu kızılı koyulaştırır
+    const BALLS = [[-3.6, 4.2], [-1.6, 1.6], [0.4, -1], [2.4, -3.6], [4.2, -6]] as const
+    for (const [x, y] of BALLS) ell(c, x, y, 2.3, 2.2, '#d42a24', '#7a0e10')
+    if (!halo) {
+      for (const [x, y] of BALLS) {
+        // şekerin camsı parlaması ve tepedeki kuru çanak (alıcın burnu)
+        dab(c, x - 0.9, y - 0.9, 0.9, 0.55, 'rgba(255,240,220,0.8)', -0.6)
+        dab(c, x + 0.9, y + 1.1, 0.8, 0.35, 'rgba(255,170,150,0.45)', -0.6)
+        dab(c, x + 1.4, y - 0.6, 0.35, 0.35, '#5a1a10')
+      }
+      // şekerin donup kaldığı ince kanat: en alttaki topun altında amber yaprak
+      dab(c, -4.8, 6.4, 1.6, 0.5, 'rgba(242,196,96,0.75)', -0.5)
+      dab(c, -5.2, 6.2, 0.6, 0.2, 'rgba(255,248,220,0.85)', -0.5)
+    }
+  },
   // Mangolu pirinç (khao niao mamuang): muz yaprağının üstünde tepecik yapışkan pirinç, üstünde hindistancevizi kreması ve çıtır
   // sarı maş fasulyesi; yanında yelpaze gibi dilimlenmiş olgun sarı mango
   bangkok: (c) => {

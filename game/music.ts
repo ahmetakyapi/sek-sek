@@ -262,8 +262,9 @@ export const SCALES: Record<CityKey, Makam> = {
   kyoto: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // Seul: pyeongjo, Arirang'ın ve gugak'ın beş perdeli dizisi (sol-la-do-re-mi); boş perdeler bir alt komşuyu tekrarlar
   seul: { root: 55, steps: [0, 2, 2, 5, 7, 9, 9, 12] },
-  // TASLAK: Pekin makamı (yalnız efektler; .claude/rules/ses.md)
-  pekin: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Pekin: shang kipi, Çin beşlisinin re'den başlayan dizisi (re-mi-sol-la-do; erhunun ve Pekin operası ezgilerinin sık
+  // kullandığı perdeler), boş perdeler bir alt komşuyu tekrarlar
+  pekin: { root: 57, steps: [0, 2, 2, 5, 7, 7, 10, 12] },
   // Bangkok: Tay pentatoniği (piphat topluluğunun eşit aralıklı yedi sesli dizisinden ranat ve khong wongun öne çıkardığı beş
   // perde, majöre yakın), boş perdeler bir üst komşuyu tekrarlar
   bangkok: { root: 58, steps: [0, 2, 4, 4, 7, 9, 9, 12] },

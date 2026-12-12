@@ -212,8 +212,9 @@ const LOOK: Record<CityKey, Look> = {
   // Seul: saray teraslarının ve Hanyang surunun açık gri kesme granit blokları; üstü taş silme, altında saray saçaklarının
   // dancheong şeridi (yeşil-mavi zeminde kızıl ve ak lotus beneği)
   seul: { mat: 'ashlar', cap: 'dancheong' },
-  // TASLAK: Pekin zemin malzemesi ve örtüsü
-  pekin: { mat: 'rock', cap: 'grass' },
+  // Pekin: hutong avlularının ve sur gövdesinin pişmiş gri tuğlası (qingzhuan), sıra sıra; üstü saray teraslarının ak mermer
+  // silmesi
+  pekin: { mat: 'brick', cap: 'stone' },
   // Bangkok: tapınak kaidelerinin ve eski şehir surlarının (Phra Sumen) sıvası dökülmüş kiremit kırmızısı tuğlası; taş silmenin altında
   // Wat Arun prangını kaplayan mavi-firuze porselen kırıkları gibi çini şerit
   bangkok: { mat: 'brick', cap: 'cini' },

@@ -12879,8 +12879,127 @@ const PAINT: Record<CityKey, Painter> = {
       }
     c.restore()
   },
-  // TASLAK: artist ajanı Pekin boss çizimini yazar
-  pekin: (c, b, mood, t) => PAINT.seul(c, b, mood, t),
+  // Ejder Uçurtma: ipini koparıp göğü sahiplenmiş kırkayak uçurtma; önde bambu çatkılı kâğıt ejder başı (kızıl yüz, altın burun,
+  // pörtlek gözler, geyik boynuzu, yeşim yele, rüzgârda savrulan bıyıklar), ardında bambu çubuklara gerili kızıl-altın kâğıt
+  // diskler dalga dalga kıvrılır; her çubuğun iki ucunda tüy püskülü, kuyrukta kurdeleler, gövdeden kopuk ip sarkar. Dalışta
+  // gövde arkada yukarı kalkar, fişek yağdırmadan ve fener savurmadan önce ağzını açıp kükrer. Yorulunca ıslanan kâğıt sarkar,
+  // disklerden su damlar, bıyıklar düşer; uyurken diskler yere serilir
+  pekin: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const nap = mood === 'sleep'
+    const low = out || nap
+    const diving = b.move === 'dive' && (b.state === 'attack' || b.state === 'warn') && air
+    const roar = (b.move === 'rain' || b.move === 'volley') && (b.state === 'warn' || b.state === 'attack')
+    const RED = out ? '#c0483e' : '#d8322a'
+    const RED_D = '#7a1414'
+    const GOLD = out ? '#d8b05a' : '#f2c040'
+    const GOLD_D = '#9a680e'
+    const JADE = '#2e9a7a'
+    const JADE_D = '#14584a'
+    const BAMBOO = '#c8a060'
+    c.save()
+    c.scale(b.w / 30, b.h / 24)
+    if (!air) dab(c, -2, 0, 12, 1.2, 'rgba(40,24,30,0.2)')
+    // gövde diskleri: baştan geriye küçülür; uçarken sinüs dalgası, dalışta arkada yukarı kalkar, yerdeyken serilir
+    const N = 6
+    const spd = mad(mood) ? 7.5 : 3.4
+    const wave = low ? 0.15 : diving ? 0.45 : 1
+    const pts: [number, number, number][] = []
+    for (let i = 0; i < N; i++) {
+      const x = 0.6 - i * 3
+      const base = low ? -3.4 + (i === 0 ? -0.6 : 0) : diving ? -13 - i * 1.5 : -13.4 + i * 0.7
+      const y = base + Math.sin(t * spd - i * 0.95) * 1.9 * wave * (0.45 + i * 0.16)
+      pts.push([x, y, 3.5 - i * 0.3])
+    }
+    // kuyruk kurdeleleri: son diskten geriye, rüzgârda dalgalanır
+    const [lx, ly, lr] = pts[N - 1]
+    for (const k of [-1, 0, 1]) {
+      const f = low ? 0.2 : 1
+      stroke(c, [lx - lr + 0.4, ly + k * 0.6, lx - 4, ly + k * 1.3 + Math.sin(t * 6 + k) * 0.9 * f, lx - 6.6, ly + k * 2.2 + Math.sin(t * 6 + k + 1.2) * 1.5 * f + (low ? 1.4 : 0)], 0.75, k === 0 ? GOLD : RED, false)
+    }
+    // kopuk ip: ikinci diskin altından sarkar, ucu püskül gibi açılmış
+    if (!low) {
+      const [sx, sy, sr] = pts[1]
+      const sw = Math.sin(t * 2.3)
+      stroke(c, [sx, sy + sr, sx + sw * 1.2, sy + sr + 4, sx - 0.6 + sw * 2.4, sy + sr + 8], 0.32, '#f4ecdc', false)
+      for (const d of [-0.5, 0, 0.5]) stroke(c, [sx - 0.6 + sw * 2.4, sy + sr + 8, sx - 0.6 + sw * 2.6 + d, sy + sr + 9.2], 0.25, '#f4ecdc', false)
+    }
+    for (let i = N - 1; i >= 0; i--) {
+      const [x, y, r] = pts[i]
+      // bambu çubuk: diskin içinden dikine geçer, dalgaya göre eğilir; iki ucunda tüy püskülü
+      const tilt = low ? 1.35 : Math.sin(t * spd - i * 0.95 + 0.8) * 0.3 * wave
+      const ex = Math.sin(tilt) * r * 1.85
+      const ey = Math.cos(tilt) * r * 1.85
+      fine(() => stroke(c, [x - ex, y - ey, x + ex, y + ey], 0.5, BAMBOO))
+      for (const s of [-1, 1]) {
+        const px = x + s * ex
+        const py = y + s * ey
+        fine(() => ell(c, px, py, 0.95, 0.95, s < 0 ? JADE : GOLD, s < 0 ? JADE_D : GOLD_D))
+        if (!low) for (const d of [-0.6, 0.6]) stroke(c, [px, py, px - 1.4 + d * 0.4, py + s * 0.4 + d, px - 2.6, py + s * 0.6 + d * 1.6 + Math.sin(t * 8 + i + d) * 0.4], 0.3, s < 0 ? '#8ad0b4' : '#f8e08a', false)
+      }
+      const odd = i % 2 === 1
+      ell(c, x, y, r, r * (low ? 0.8 : 1), odd ? GOLD : RED, odd ? GOLD_D : RED_D)
+      // kâğıdın üstünde boyalı pul: iç halka ve üç benek, ışıkta parıltı
+      dab(c, x, y, r * 0.56, r * 0.56 * (low ? 0.8 : 1), odd ? 'rgba(216,50,42,0.55)' : 'rgba(242,192,64,0.6)')
+      for (let k = 0; k < 3; k++) dab(c, x + Math.cos(k * 2.1 + 0.4) * r * 0.75, y + Math.sin(k * 2.1 + 0.4) * r * 0.75, 0.35, 0.35, odd ? RED_D : '#fff0c0')
+      gloss(c, x, y, -r * 0.4, -r * 0.45, r * 0.35, 0.35)
+      // ıslanınca disklerden su damlar
+      if (out) {
+        const k = frac(t * 1.4 + i * 0.37)
+        dab(c, x + 0.4, y + r + k * 3.2, 0.35, 0.55, `rgba(150,200,236,${(0.85 * (1 - k)).toFixed(2)})`)
+      }
+    }
+    // baş: ilk diskin önünde; yorulunca öne düşer, uyurken yere yaslanır, kükrerken geriye kalkar
+    const hx = pts[0][0] + 6.6
+    const hy = pts[0][1] - (low ? 1.6 : 1.4)
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(out ? 0.32 : nap ? 0.18 : diving ? 0.45 : roar ? -0.16 : Math.sin(t * 2.2) * 0.05)
+    // yeşim yele: başın arkasında kabarık püskül
+    puff(c, -3.6, -0.6, 3.8, 4.4, 9, 1.5, JADE, JADE_D)
+    // geyik boynuzları: altın, iki çatallı; yorgunken geriye yatar
+    for (const [ox, k] of [[-2.6, 1], [-0.6, 0.85]] as const) {
+      const bend = out ? 1.6 : 0
+      fine(() => stroke(c, [ox, -4.4, ox - 1.6 - bend, -7.6 * k + bend, ox - 3.4 - bend * 1.6, -9.8 * k + bend * 1.6], 0.95, GOLD))
+      fine(() => stroke(c, [ox - 1.4 - bend, -7 * k + bend, ox - 0.2 - bend, -9 * k + bend], 0.7, GOLD))
+    }
+    // yüz: kızıl kâğıt, bambu çatkının gölgesi, altın kaş kemeri
+    ell(c, 0, 0, 5.8, 5.2, RED, RED_D)
+    hair(c, [-5.2, 0.6, 5.4, 0.6], 0.28, 'rgba(110,30,16,0.35)')
+    hair(c, [-0.6, -5, -0.6, 5], 0.28, 'rgba(110,30,16,0.35)')
+    dab(c, -2.4 * LIT, -2.8, 2.2, 1, 'rgba(255,236,214,0.35)')
+    // burun: altın top, iki geniş burun deliği
+    ell(c, 4.2, 1.2, 3, 2.3, GOLD, GOLD_D)
+    dab(c, 5.4, 0.6, 0.5, 0.4, '#6a2a10')
+    dab(c, 5.6, 2, 0.5, 0.4, '#6a2a10')
+    gloss(c, 4.2, 1.2, -1, -0.9, 0.9, 0.45)
+    // ağız: kükrerken açık çene, sıra sıra kâğıt diş; yoksa ortak ağız çizgisi
+    if (roar || (mood === 'angry' && !diving)) {
+      poly(c, [0.6, 3.4, 6.8, 3.2, 6, 6.4, 1.6, 5.6], '#5a0e12')
+      fine(() => {
+        for (let k = 0; k < 4; k++) poly(c, [1.6 + k * 1.2, 3.4, 2.2 + k * 1.2, 4.6, 2.8 + k * 1.2, 3.35], '#fff6e6')
+      })
+      dab(c, 3.4, 5.2, 1.4, 0.6, TONGUE)
+      // ağzın içinde fişek kıvılcımı
+      if (b.move === 'rain') spark(c, 4.4, 4.6, 1 + Math.sin(t * 30) * 0.3, t * 9, '#ffd86a')
+    } else mouth(c, 2.6, 3.6, 1.6, mood, t)
+    // pörtlek gözler: ak top, üstünde altın kaş; ortak göz bebeği
+    for (const [ex, er] of [[-0.6, 1.7], [1.8, 2]] as const) {
+      fine(() => ell(c, ex, -2, er, er, '#fff8ec'))
+      eye(c, ex + 0.3, -1.9, er * 0.62, mood, t)
+    }
+    fine(() => stroke(c, [-2.6, -4, -0.4, -4.6, 1.6, -4.4, 3.8, -3.4], 0.8, GOLD))
+    // bıyıklar: burnun iki yanından uzun, rüzgârda kıvrılan; yorgunken yere sarkar
+    const wv = Math.sin(t * 5.4)
+    for (const [k, y0] of [[1, 1.8], [-1, 2.6]] as const) {
+      const droop = out || nap ? 3.4 : 0
+      stroke(c, [6, y0, 8 + wv * 0.4, y0 - 1.6 * k + droop * 0.5, 9.6, y0 + 0.6 * k + wv * 0.8 * k + droop, 8.6, y0 + 2.4 * k + droop * 1.2], 0.45, GOLD, false)
+    }
+    c.restore()
+    aura(c, mood, t, hx - 3, hy - 5, hx + 6, hy - 6)
+    c.restore()
+  },
   // Yeşil Yakşa: Wat Phra Kaew'in kapısını bekleyen dev muhafız heykellerinden; yeşil yüz, yuvarlak pörtlek gözler, ağzın iki
   // köşesinden yukarı kıvrılan fildişi dişler, kat kat sivrilen altın taç (chada), altın-kızıl işlemeli zırh, beline sarılı
   // kızıl kumaş, iki eliyle önünde dikili tuttuğu koca topuz (krabong). Toslarken topuzu omzuna yatırıp öne eğilir; porselen

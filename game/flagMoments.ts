@@ -618,10 +618,10 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Han’ın üstünde bir metro treni köprüden geçti.', 'A subway train crossed a bridge over the Han.'],
   ],
   pekin: [
-    ['TASLAK: Pekin bayrak sözü 1.', 'TASLAK: Pekin flag line 1.'],
-    ['TASLAK: Pekin bayrak sözü 2.', 'TASLAK: Pekin flag line 2.'],
-    ['TASLAK: Pekin bayrak sözü 3.', 'TASLAK: Pekin flag line 3.'],
-    ['TASLAK: Pekin bayrak sözü 4.', 'TASLAK: Pekin flag line 4.'],
+    ['Bir hutongda yaşlı bir amca kafesteki ötücü kuşunu sabah gezmesine çıkardı.', 'In a hutong an old man took his caged songbird out for its morning stroll.'],
+    ['Kızıl duvarın dibinde bir saray kedisi gerinip esnedi.', 'At the foot of a red wall a palace cat stretched and yawned.'],
+    ['Meydanda bir çocuğun kırlangıç uçurtması ipini çekiştirdi.', 'On the square a child’s swallow kite tugged at its string.'],
+    ['Burçtan bakınca sur, dağların sırtında kıvrılan taş bir ejder gibi göründü.', 'From the tower the wall looked like a stone dragon coiling along the mountain ridges.'],
   ],
   bangkok: [
     ['Bir sampandan ‘Mamuang, mamuang!’ diye seslendiler; taze mango satılıyor.', 'Someone called out ‘Mamuang, mamuang!’ from a sampan; fresh mangoes are for sale.'],
