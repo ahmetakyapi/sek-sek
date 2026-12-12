@@ -9,13 +9,16 @@ import { isBlocked, useBlocked } from '@/lib/blocked'
 import { MedalBadge, SectionTitle, displayName, medalFor, ic } from '@/components/ui'
 import { CHALLENGES } from '@/game/challenges'
 import { BOSSES } from '@/game/boss'
-import { ALL_LEVELS, LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS, plateOf } from '@/game/levels'
+import { cityThumb, scenePosition } from '@/game/paintings'
+import { nameFold } from '@/lib/playerName'
 import { DAILY_RULES, RAGE_RULES, FREE_RULES, extraMissing, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
 import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
 import { kumOrder, kumWeek } from '@/lib/kumsaati'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
 import styles from './Progress.module.css'
+import board from './Leaderboard.module.css'
 
 /** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası, etkinliği, kum saati ya da şehri, ayın sezonu ya da gezgini */
 export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur' | 'aynatur'
@@ -46,23 +49,10 @@ interface Row {
 }
 
 const n = (x: number | null | undefined) => x ?? 0
-/** kürsüde birincinin üstüne bir kez saçılan konfeti: [x, y (yukarı eksi), dönüş, renk] */
-const CONFETTI: [number, number, number, string][] = [
-  [-62, -54, 220, '#ffcc66'],
-  [-44, -78, -160, '#8ecae6'],
-  [-22, -92, 300, '#f4a261'],
-  [0, -100, -240, '#f3f1ff'],
-  [22, -90, 180, '#81b29a'],
-  [44, -76, -300, '#ffcc66'],
-  [62, -52, 260, '#c8a2d6'],
-  [-34, -40, -200, '#f2cc8f'],
-  [34, -42, 210, '#e07a5f'],
-  [-8, -64, 150, '#ffcc66'],
-  [12, -58, -170, '#a8dadc'],
-]
 /** adın baş harfi için sabit, sıcak bir renk (adın özetinden) */
 const AVATARS = ['#e07a5f', '#81b29a', '#f2cc8f', '#8ecae6', '#c8a2d6', '#f4a261', '#a8dadc', '#e9c46a']
-const avatarColor = (name: string) => AVATARS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % AVATARS.length]
+const nameHash = (name: string) => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+const avatarColor = (name: string) => AVATARS[nameHash(name) % AVATARS.length]
 /** her sayfada kaç satır daha açılır; sunucu en çok 100 satır verir */
 const PAGE = 20
 const MAX_LIST = 100
@@ -105,23 +95,7 @@ export function Avatar({ name, hero }: { name: string; hero?: string | null }) {
  * hem görünen değer değişir. Üstte yapışkan "Senin Sıran" şeridi (sıra, liderle fark, son bakıştan beri değişim, kendine git),
  * altta "Daha Fazla Göster" ve ok tuşlarıyla satırlar arasında gezinme.
  */
-export function Board({
-  kind,
-  level = '',
-  sort = '',
-  day = '',
-  week = '',
-  extra,
-  me,
-  refresh = 0,
-  compact = false,
-  onRace,
-  names,
-  friends,
-  onFriend,
-  search = '',
-  title = '',
-}: {
+interface BoardProps {
   kind: BoardKind
   level?: string
   sort?: string
@@ -142,7 +116,31 @@ export function Board({
   search?: string
   /** tablonun adı: yolcu ayrıntısının bağlam şeridinde */
   title?: string
-}) {
+}
+
+export function Board(props: BoardProps) {
+  const { kind, level, sort, day, week, extra, names, search, me } = props
+  const identity = JSON.stringify([kind, level, sort, day, week, extra, names, search, me])
+  return <BoardResults key={identity} {...props} />
+}
+
+function BoardResults({
+  kind,
+  level = '',
+  sort = '',
+  day = '',
+  week = '',
+  extra,
+  me,
+  refresh = 0,
+  compact = false,
+  onRace,
+  names,
+  friends,
+  onFriend,
+  search = '',
+  title = '',
+}: BoardProps) {
   const t = useT()
   const [raceMsg, setRaceMsg] = useState<{ name: string; text: string } | null>(null)
   const [racing, setRacing] = useState('')
@@ -150,7 +148,12 @@ export function Board({
   const [allRows, setRows] = useState<Row[] | null>(null)
   // engellenen yolcular tabloda görünmez (sıra numaraları sunucudaki gibi kalır)
   const blocked = useBlocked()
-  const rows = useMemo(() => (allRows && blocked.length ? allRows.filter((r) => r.me || !isBlocked(blocked, r.name)) : allRows), [allRows, blocked])
+  // Sunucu kendi satırını aramaya uymasa da ekler. Sonuçlarda yalnız gerçek eşleşmeleri göster.
+  const rows = useMemo(() => {
+    if (!allRows) return null
+    const query = search.toLocaleLowerCase('tr')
+    return allRows.filter((r) => (r.me || !isBlocked(blocked, r.name)) && r.name.toLocaleLowerCase('tr').includes(query))
+  }, [allRows, blocked, search])
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
   const [limit, setLimit] = useState(0)
@@ -165,48 +168,45 @@ export function Board({
   const extraKey = JSON.stringify(extra ?? {})
   /** tablonun kimliği (sıra, sayfa ve arama hariç): son bakıştaki sırayı bu anahtarla hatırlarız */
   const boardId = [kind, level, sort, day, week, extraKey, nameList].join('|')
-  const lastBoard = useRef('')
+  const emptyScope = names?.length === 0
 
   useEffect(() => {
-    // yalnız sayfalama değiştiyse eski satırlar yerinde kalır (liste zıplamasın); başka her değişimde iskelet
-    if (lastBoard.current !== boardId + '|' + search + '|' + me) {
-      lastBoard.current = boardId + '|' + search + '|' + me
-      setRows(null)
-      setLimit(0)
-    }
-  }, [boardId, search, me])
-
-  useEffect(() => {
-    let live = true
+    if (emptyScope) return
+    const request = new AbortController()
     setFailed(false)
     setRaceMsg(null)
     const q = new URLSearchParams({ level: kind === 'city' ? level : kind, ...(kind === 'yuzde' ? { city: level } : {}), ...(sort ? { sort } : {}), ...(day ? { day } : {}), ...(week ? { week } : {}), ...(extra ?? {}), ...(nameList ? { names: nameList } : {}), ...(me ? { me } : {}), ...(search ? { q: search } : {}), ...(limit ? { lim: String(limit) } : {}), ...(refresh || retry ? { r: `${refresh}.${retry}` } : {}) })
     setMore(!!limit)
-    fetch(`/api/scores?${q}`)
+    fetch(`/api/scores?${q}`, { signal: request.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('x'))))
       .then((j: { scores: Row[] }) => {
-        if (!live) return
+        if (request.signal.aborted) return
+        if (!Array.isArray(j.scores)) throw new Error('scores')
         setRows(j.scores)
         setMore(false)
       })
-      .catch(() => live && (setFailed(true), setMore(false)))
-    return () => {
-      live = false
-    }
+      .catch(() => {
+        if (!request.signal.aborted) {
+          setFailed(true)
+          setMore(false)
+        }
+      })
+    return () => request.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, level, sort, day, week, extraKey, nameList, me, search, limit, refresh, retry])
+  }, [kind, level, sort, day, week, extraKey, nameList, emptyScope, me, search, limit, refresh, retry])
 
   // son bakıştaki sıra: yalnız süzgeçsiz tabloda tutulur (arkadaş ya da arama sırası herkesinki değildir)
   const mine = rows?.find((r) => r.me)
   useEffect(() => {
-    if (!mine || search || nameList) return setPrevRank(null)
-    const key = `seksek:rank:${boardId}`
+    if (!mine || !me || search || nameList || compact) return setPrevRank(null)
+    const key = `seksek:rank:${nameHash(nameFold(me))}:${boardId}`
     const was = Number(stored.get(key))
     setPrevRank(Number.isInteger(was) && was > 0 ? was : null)
     stored.set(key, String(mine.rank))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mine?.rank, boardId, search, nameList])
+  }, [mine?.rank, boardId, search, nameList, me, compact])
 
+  if (emptyScope) return <EmptyPodium small title={t('Henüz Arkadaşın Yok')} text={t('Yolcu adı gir veya tabloda ☆ ile arkadaş ekle.')} />
   if (failed && !rows)
     return (
       <div className="mt-3 border-2 border-dashed border-line/70 px-3 py-5 text-center" role="alert">
@@ -221,22 +221,23 @@ export function Board({
     return (
       <ol className="mt-2 grid gap-1.5" aria-busy="true" aria-label={t('Yükleniyor')}>
         {[0, 1, 2, 3, 4].map((i) => (
-          <li key={i} className="h-[52px] animate-pulse bg-panel-2/50" style={{ animationDelay: `${i * 90}ms`, opacity: 1 - i * 0.14 }} />
+          <li key={i} className="h-[52px] rounded-xl motion-safe:animate-pulse bg-panel-2/50" style={{ animationDelay: `${i * 90}ms`, opacity: 1 - i * 0.14 }} />
         ))}
       </ol>
     )
-  if (!rows.length)
-    return search ? (
-      <p className="mt-3 border-2 border-dashed border-line/70 px-3 py-4 text-center text-[13px] text-muted">{t('“{q}” adında bir yolcu yok.', { q: search })}</p>
-    ) : (
+  if (!rows.length) {
+    if (search) return <p role="status" className={board.empty}>{t('“{q}” ile eşleşen skor yok.', { q: search })}</p>
+    if (allRows?.length) return <p role="status" className={board.empty}>{t('Gösterilecek skor yok.')}</p>
+    return (
       <EmptyPodium
         small={compact}
-        title={t('Kürsü Seni Bekliyor')}
-        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? (day && day !== istanbulDay(new Date()) ? t('O gün kimse koşmamış.') : t('Bugün henüz skor yok.')) : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren yok.') : kind === 'etkinlik' ? t('Bu hafta üç şehri de bitiren yok.') : kind === 'kumsaati' ? t('Bu hafta Kum Saati skoru yok.') : kind === 'sezon' ? t('Bu sezon henüz puan yok.') : kind === 'haftasehir' ? t('Bu şehirde bu hafta skor yok.') : kind === 'ayin' ? t('Bu ay henüz şehir bitiren yok.') : t('Henüz skor yok.')}
+        title={t('Henüz Skor Yok')}
+        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'city' ? t('İlk skor için bu parkuru bitir.') : kind === 'genel' ? t('Sıralamaya girmek için bir koşu bitir.') : kind === 'koleksiyon' ? t('Hatıra, pul veya nazar boncuğu topla.') : t('Bu seçimde henüz kayıtlı bir sonuç yok.')}
       />
     )
+  }
 
-  const lv = kind === 'city' ? LEVELS.find((l) => l.id === level) : undefined
+  const lv = kind === 'city' ? ALL_LEVELS.find((l) => l.id === level) : undefined
   const race = kind === 'city' && (!sort || sort === 'time') ? onRace : undefined
   const plural = (k: number, one: string, many: string) => (lng === 'en' ? `${k} ${k === 1 ? one : many}` : `${k} ${one}`)
   /** süreyle sıralanan tablolarda liderle fark gösterilir (genel, koleksiyon ve düşüş/hatıra sıralamasında yok) */
@@ -251,6 +252,7 @@ export function Board({
   const gapText = (r: Row) => {
     if (lead === undefined || r.rank <= 1 || r.timeMs === undefined) return null
     const d = r.timeMs - lead
+    if (d === 0) return t('Liderle Aynı Süre')
     return t('lidere +{d}', { d: d >= 100000 ? formatTime(d) : `${(d / 1000).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: d < 100 ? 3 : 1 })} ${t('sn')}` })
   }
 
@@ -294,7 +296,7 @@ export function Board({
     if (level.startsWith('mucadele-')) return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
     if (sort === 'points') return [<>{n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR')}<span className="ml-1 text-[12px] text-muted">{t('puan')}</span></>, `${formatTime(n(r.timeMs))} · ${n(r.maxItems)}/3 · ✕${n(r.minDeaths)}${plays}`]
     if (sort === 'deaths') return [<>✕{n(r.minDeaths)}</>, `${formatTime(n(r.timeMs))} · ${n(r.maxItems)}/3${plays}`]
-    if (sort === 'items') return [<>{n(r.maxItems)}<span className="ml-0.5 text-[13px] text-muted">/3</span><span className="ml-2 text-[15px] text-cream/80">{formatTime(n(r.timeMs))}</span></>, `✕${n(r.minDeaths)}${plays}`]
+    if (sort === 'items') return [<>{n(r.maxItems)}<span className="ml-0.5 text-[13px] text-muted">/3</span></>, `${formatTime(n(r.timeMs))} · ✕${n(r.minDeaths)}${plays}`]
     return [formatTime(n(r.timeMs)), `✕${n(r.deaths)} · ${n(r.items)}/3${plays}`]
   }
 
@@ -304,7 +306,7 @@ export function Board({
   const progress = (r: Row): number | null => {
     if (scoring) return n(r.points) / peak
     if (kind === 'genel') return sort === 'deaths' ? null : sort === 'items' ? n(r.items) / (LEVELS.length * 3) : n(r.cities) / LEVELS.length
-    if (kind === 'koleksiyon') return n(r.found) / (LEVELS.length * 5)
+    if (kind === 'koleksiyon') return n(r.found) / (ALL_LEVELS.length * 5)
     if (kind === 'kumsaati') return n(r.n) / peak
     if (kind === 'ayin') return n(r.cities) / LEVELS.length
     if (kind === 'city' && sort === 'items') return n(r.maxItems) / 3
@@ -337,11 +339,27 @@ export function Board({
     el.querySelector<HTMLElement>('[data-nav]')?.focus({ preventScroll: true })
   }
 
-  const asked = limit || 0
-  const shown = rows.length
-  const canMore = !search && shown < rows[0].total && Math.max(asked, shown) < MAX_LIST
+  const shown = allRows?.length ?? 0
+  const canMore = !search && shown < rows[0].total && Math.max(limit, shown) < MAX_LIST
   const strip = !compact && !search && (!!me || !!mine)
   const delta = mine && prevRank !== null ? prevRank - mine.rank : 0
+  const leader = rows.find((r) => r.rank === 1)
+  const myGap = () => {
+    if (!leader || !mine || mine.rank === 1) return null
+    if (byTime) return gapText(mine)
+    const field = scoring ? 'points' : kind === 'koleksiyon' ? 'found' : kind === 'kumsaati' ? 'n'
+      : sort === 'items' ? (kind === 'city' ? 'maxItems' : 'items')
+      : kind === 'city' && sort === 'deaths' ? 'minDeaths' : 'cities'
+    const diff = Math.abs(n(leader[field]) - n(mine[field]))
+    if (!diff) return null
+    const count = field === 'cities' ? plural(diff, t('şehir'), 'cities')
+      : field === 'minDeaths' ? plural(diff, t('düşüş'), 'falls')
+      : field === 'found' ? plural(diff, t('parça'), 'pieces')
+      : field === 'n' ? plural(diff, t('kesit'), 'sections')
+      : field === 'points' ? plural(diff, t('puan'), 'points')
+      : plural(diff, t('hatıra'), 'keepsakes')
+    return t('Lidere Fark {count}', { count })
+  }
   // podyum yalnız geniş tabloda, aramasız ve ilk üç tam doluysa
   const top3 = [1, 2, 3].map((k) => rows.find((r) => r.rank === k)).filter((r): r is Row => !!r)
   const podiumOn = !compact && !search && top3.length === 3
@@ -351,7 +369,7 @@ export function Board({
     if ((e.target as HTMLElement).closest('button, a, input')) return
     setPick(r)
   }
-  const raceBtn = (r: Row, cls: string, label: React.ReactNode) =>
+  const raceBtn = (r: Row, cls: string, small = false) =>
     race && !r.me ? (
       <button
         className={`pixel-btn ${styles.raceAction} ${cls}`}
@@ -365,10 +383,19 @@ export function Board({
           setRaceMsg(err ? { name: r.name, text: err } : null)
         }}
       >
-        {racing === r.name ? '…' : label}
+        {racing === r.name ? '…' : (
+          <>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+              <path d="M4 21V3h16v12H4" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+              <path fill="currentColor" d="M4 3h4v4H4zm8 0h4v4h-4zM8 7h4v4H8zm8 0h4v4h-4zM4 11h4v4H4zm8 0h4v4h-4z" />
+            </svg>
+            <span className={small ? 'max-sm:hidden' : undefined}>{t('Yarış')}</span>
+          </>
+        )}
       </button>
     ) : null
   // dar listede de ad ayrıntı çekmecesini açar (oyun başka sayfaya götürmez)
+  const isFriend = (name: string) => !!friends?.some((f) => nameFold(f) === nameFold(name))
   const nameEl = (r: Row, cls: string) =>
     compact ? (
       <button data-nav type="button" className={`sb-link ${cls} underline-offset-4 hover:underline`} onClick={() => setPick(r)} aria-haspopup="dialog">
@@ -383,83 +410,46 @@ export function Board({
   return (
     <>
       {strip && (
-        <div className={`sb-me sticky top-0 z-[5] mb-1.5 flex min-h-[46px] flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 short:min-h-[38px] ${styles.rankLine}`} role="status">
+        <div className={`sb-me sticky top-0 z-[5] ${board.mine}`} role="status">
           {mine ? (
             <>
-              <span className={styles.rankTrack} aria-hidden>
-                <span style={{ width: `${mine.total <= 1 ? 100 : 100 * (mine.total - mine.rank) / (mine.total - 1)}%` }} />
-              </span>
-              <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted max-[440px]:tracking-normal">{t('Senin Sıran')}</span>
-              <span className="font-display text-[20px] leading-none tabular-nums text-cream">
-                #{mine.rank}
-                <span className="ml-1 text-[12px] text-muted">/ {mine.total}</span>
-              </span>
-              {mine.rank === 1 ? <span className="text-[13px] font-semibold text-gold">{t('Lider Sensin')}</span> : gapText(mine) && <span className="text-[13px] tabular-nums text-muted">{gapText(mine)}</span>}
+              <span className={board.place}>{t('Senin Sıran')} <strong>#{mine.rank}</strong> <small>/ {mine.total}</small></span>
               {delta !== 0 && (
-                <span className="text-[13px] font-bold tabular-nums" style={{ color: delta > 0 ? '#8fe3a1' : '#ff9d8a' }} title={t('Son bakışından beri')}>
+                <span className={board.delta} style={{ color: delta > 0 ? 'var(--color-teal)' : 'var(--color-coral)' }} title={t('Son bakışından beri')}>
                   {delta > 0 ? '▲' : '▼'} {Math.abs(delta)}
                 </span>
               )}
-              {/* dar telefonda yalnız ok: sıra, fark ve düğme tek satırda kalır (yazı ekran okuyucuya) */}
-              <button className="sb-jump ml-auto" onClick={jumpToMe} aria-label={t('Kendine Git')}>
-                <span aria-hidden className="ico">↓</span>
-                <span className="max-[440px]:sr-only">{t('Kendine Git')}</span>
+              <span className={board.gap}>{mine.rank === 1 ? t('Lider Sensin') : myGap()}</span>
+              <button className={`sb-jump ${board.jump}`} onClick={jumpToMe} aria-label={t('Kendine Git')}>
+                <span aria-hidden>↓</span> <span className="max-[460px]:sr-only">{t('Kendine Git')}</span>
               </button>
             </>
           ) : (
-            <span className="text-[13px] text-muted">{t('Sıralamaya girmek için bir koşu bitir.')}</span>
+            <span className="text-[13px] text-muted">{t('Bu sıralamada henüz skorun yok.')}</span>
           )}
         </div>
       )}
-      {/* podyum: ilk üç (ikinci, birinci, üçüncü sırayla) hacimli basamaklarda; açılışta basamaklar 3 → 2 → 1 yükselir,
-          yolcular üstüne konar, birincinin üstüne bir kez konfeti saçılır (yalnız transform / opacity, hareketi azaltta yok).
-          Tablo değişince (boardId) baştan oynar. Dar ve alçak ekranda gizli, orada ilk üç listede kalır. */}
       {podiumOn && (
-        <div key={`podium:${boardId}`} ref={podiumList} onKeyDown={navigate} className="lb-podium mt-6 grid grid-cols-3 items-end gap-2.5 max-sm:hidden short:hidden" role="list" aria-label={t('İlk Üç')}>
+        <div ref={podiumList} onKeyDown={navigate} className={board.podium} role="list" aria-label={t('İlk Üç')}>
           {[1, 0, 2].map((k) => {
             const r = top3[k]
             const [big] = cells(r)
             return (
-              <div key={r.name} role="listitem" ref={r.me ? mePodium : undefined} onClick={open(r)} className={`lb-step lb-step-${k + 1} ${r.me ? 'me' : ''}`} style={{ ['--podium' as string]: PODIUM[k] }}>
-                <div className="lb-figure">
-                  {k === 0 && <span className="lb-glow" aria-hidden />}
-                  {k === 0 && (
-                    <span className="lb-confetti" aria-hidden>
-                      {CONFETTI.map(([x, y, rot, c], i) => (
-                        <i key={i} style={{ ['--x' as string]: `${x}px`, ['--y' as string]: `${y}px`, ['--r' as string]: `${rot}deg`, ['--c' as string]: c, animationDelay: `${1000 + (i % 4) * 40}ms` }} />
-                      ))}
-                    </span>
-                  )}
-                  <span className="lb-face">
-                    {k === 0 && (
-                      <span className="lb-crown" aria-hidden>
-                        ♛
-                      </span>
-                    )}
-                    <span className="lb-pic">
-                      <Avatar name={r.name} hero={r.hero} />
-                    </span>
-                    {r.me && <span className="lb-you">{t('Sen')}</span>}
-                  </span>
-                  {nameEl(r, 'mt-2 max-w-full truncate text-[15px] font-semibold leading-tight text-cream')}
-                  <span className="lb-value mt-1 whitespace-nowrap font-display leading-none text-cream">{big}</span>
-                  <span className="mt-1.5 flex min-h-[32px] items-center gap-1.5">
-                    {raceBtn(r, 'min-h-[32px] px-2.5 py-0.5 text-[12px]', <>◌&nbsp;{t('Yarış')}</>)}
-                    {gapText(r) && !race ? (
-                      <span className="text-[13px] tabular-nums text-muted">{gapText(r)}</span>
-                    ) : <span className="sb-more" aria-hidden>{t('Ayrıntı')} ›</span>}
-                  </span>
-                  {raceMsg?.name === r.name && <span className="mt-1 text-[12px] text-muted">{raceMsg.text}</span>}
+              <div key={r.name} role="listitem" ref={r.me ? mePodium : undefined} onClick={open(r)}
+                className={board.winner} data-you={r.me} data-place={k + 1} style={{ ['--podium' as string]: PODIUM[k] }}>
+                <div className={board.face}>
+                  <Avatar name={r.name} hero={r.hero} />
+                  <Medallion rank={r.rank} size="sm" />
                 </div>
-                <div className="lb-base" aria-hidden>
-                  <div className="lb-block">
-                    <span className="lb-top" />
-                    <span className="lb-front">
-                      <span className="lb-num">{k + 1}</span>
-                    </span>
-                  </div>
+                <div className={board.champion}>
+                  {nameEl(r, board.winnerName)}
+                  <span className={board.score}>{big}</span>
                 </div>
-                <span className="sr-only">{t(PODIUM_NAME[k])}</span>
+                <div className={board.detail}>
+                  <span>{r.me ? t('Sen') : gapText(r) ?? t(PODIUM_NAME[k])}</span>
+                  {race && !r.me ? raceBtn(r, 'min-h-9 gap-1 px-2.5 text-[12px]') : <span aria-hidden>›</span>}
+                </div>
+                {raceMsg?.name === r.name && <small role="status">{raceMsg.text}</small>}
               </div>
             )
           })}
@@ -474,10 +464,10 @@ export function Board({
           const podium = r.rank <= 3 ? PODIUM[r.rank - 1] : null
           const behind = gapText(r)
           return (
-            <li key={`${r.name}-${r.rank}`} ref={r.me ? meRow : undefined} className={`sb-row lb-in ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''} ${podiumOn && r.rank <= 3 ? 'sm:hidden short:block' : ''}`} style={{ animationDelay: `${Math.min(i, 10) * 45}ms` }}>
+            <li key={`${r.name}-${r.rank}`} ref={r.me ? meRow : undefined} className={`sb-row ${board.row} ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''} ${podiumOn && r.rank <= 3 ? board.podiumRow : ''}`} style={{ animationDelay: `${Math.min(i, 5) * 18}ms` }}>
               <div
                 onClick={compact ? undefined : open(r)}
-                className={`sb-item grid items-center gap-x-2 px-2.5 ${compact ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto] py-1.5' : 'sb-click grid-cols-[2rem_minmax(0,1fr)_auto] py-2 sm:grid-cols-[2.25rem_2.5rem_minmax(0,1fr)_auto] sm:gap-x-3 sm:py-2.5 short:grid-cols-[2.25rem_minmax(0,1fr)_auto] short:py-1.5'} ${r.me ? 'me' : ''} ${podium ? 'top' : ''} ${i % 2 ? 'odd' : ''}`}
+                className={`sb-item ${board.item} grid items-center gap-x-2 px-2.5 ${compact ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto] py-1.5' : 'sb-click grid-cols-[2rem_minmax(0,1fr)_auto] py-2 sm:grid-cols-[2.25rem_2.5rem_minmax(0,1fr)_auto] sm:gap-x-3 sm:py-2.5 short:grid-cols-[2.25rem_minmax(0,1fr)_auto] short:py-1.5'} ${r.me ? 'me' : ''} ${podium ? 'top' : ''} ${i % 2 ? 'odd' : ''}`}
                 style={podium ? { ['--podium' as string]: podium } : undefined}
               >
                 <span className="flex justify-center">
@@ -492,20 +482,20 @@ export function Board({
                 <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                   <span className={`flex min-w-0 max-w-full items-center gap-1.5 ${compact ? '' : styles.player}`}>
                     {nameEl(r, `min-w-0 truncate text-left font-semibold leading-tight text-cream ${compact ? '' : 'text-[16px]'}`)}
-                    {r.me && <span className="shrink-0 rounded-sm border border-gold/70 bg-gold/10 px-1.5 text-[12px] font-bold leading-snug text-gold">{t('Sen')}</span>}
+                    {r.me && <span className={board.you}>{t('Sen')}</span>}
                     {onFriend && !r.me && (
                       <button
-                        className={`sb-star -my-2 flex h-11 w-9 shrink-0 max-[440px]:w-7 items-center justify-center text-[17px] leading-none ${friends?.includes(r.name) ? 'text-teal' : 'text-muted hover:text-cream'}`}
-                        aria-label={friends?.includes(r.name) ? t('{name} Arkadaşlarından Çıkar', { name: r.name }) : t('{name} Arkadaş Ekle', { name: r.name })}
-                        aria-pressed={friends?.includes(r.name)}
+                        className={`sb-star -my-2 flex h-11 w-9 shrink-0 max-[440px]:w-7 items-center justify-center text-[17px] leading-none ${isFriend(r.name) ? 'text-teal' : 'text-muted hover:text-cream'}`}
+                        aria-label={isFriend(r.name) ? t('{name} Arkadaşlarından Çıkar', { name: r.name }) : t('{name} Arkadaş Ekle', { name: r.name })}
+                        aria-pressed={isFriend(r.name)}
                         onClick={() => onFriend(r.name)}
                       >
-                        {friends?.includes(r.name) ? '★' : '☆'}
+                        {isFriend(r.name) ? '★' : '☆'}
                       </button>
                     )}
                   </span>
                   {/* dar telefonda çipler tek satır: düşüş ve hatıra görünür, koşu sayısı ve lidere fark satır açılınca (ayrıntıda) */}
-                  <span className={`flex flex-wrap gap-1 ${compact ? 'max-h-[22px] overflow-hidden' : 'max-[440px]:max-h-[22px] max-[440px]:overflow-hidden'}`}>
+                  <span className={`${board.stats} flex flex-wrap gap-1 ${compact ? 'max-h-[22px] overflow-hidden' : 'max-[440px]:max-h-[22px] max-[440px]:overflow-hidden'}`}>
                     {sub.split(' · ').map((part) => (
                       <span key={part} className="sb-chip">
                         {part}
@@ -515,17 +505,17 @@ export function Board({
                   </span>
                 </span>
                 {/* sağ blok sabit sütunlu: rozet, değer, Yarış düğmesi ve ayrıntı oku her satırda aynı hizada */}
-                <span className={`grid items-center gap-x-2 ${race ? 'grid-cols-[1rem_minmax(3.75rem,auto)_2.25rem] sm:grid-cols-[1.25rem_minmax(5.5rem,auto)_4.75rem]' : 'grid-cols-[1rem_minmax(3.75rem,auto)] sm:grid-cols-[1.25rem_minmax(5.5rem,auto)]'} ${compact ? '' : race ? 'sm:pr-5' : 'pr-4 sm:pr-5'}`}>
+                <span className={`${board.right} grid items-center gap-x-2 ${race ? 'grid-cols-[1rem_minmax(3.75rem,auto)_2.5rem] sm:grid-cols-[1.25rem_minmax(5.5rem,auto)_4.75rem]' : 'grid-cols-[1rem_minmax(3.75rem,auto)] sm:grid-cols-[1.25rem_minmax(5.5rem,auto)]'} ${compact ? '' : race ? 'sm:pr-5' : 'pr-4 sm:pr-5'}`}>
                   <span className="flex justify-center">{medal && <MedalBadge medal={medal} />}</span>
                   <span className="flex flex-col items-end gap-1.5">
                     <span className={`whitespace-nowrap text-right font-display leading-none text-cream ${compact ? 'text-[19px]' : 'text-[19px] sm:text-[22px]'}`}>{big}</span>
                     {fill !== null && (
                       <span className="lb-bar block h-1.5 w-full min-w-[3.75rem] overflow-hidden rounded-full bg-ink/70 sm:min-w-[4.5rem]" aria-hidden>
-                        <span className="lb-bar-fill block h-full rounded-full" style={{ width: `${Math.round(Math.min(1, fill) * 100)}%`, background: podium ?? 'var(--color-accent)', animationDelay: `${Math.min(i, 10) * 45 + 180}ms` }} />
+                        <span className="lb-bar-fill block h-full rounded-full" style={{ width: `${Math.round(Math.min(1, fill) * 100)}%`, background: r.me ? 'var(--color-teal)' : podium ?? 'var(--color-accent)', animationDelay: `${Math.min(i, 5) * 18}ms` }} />
                       </span>
                     )}
                   </span>
-                  {race && (r.me ? <span /> : raceBtn(r, 'min-h-[44px] w-full justify-center px-1.5 py-1 font-mono text-[13px]', <>◌<span className="max-sm:hidden">&nbsp;{t('Yarış')}</span></>))}
+                  {race && (r.me ? <span /> : raceBtn(r, 'min-h-[44px] w-full justify-center gap-1 px-1.5 py-1 text-[13px]', true))}
                 </span>
                 {!compact && (
                   <span className={`sb-chev ${race ? 'max-sm:hidden' : ''}`} aria-hidden>
@@ -539,9 +529,11 @@ export function Board({
         })}
       </ol>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] text-muted">{t('{n} yolcu bu tabloda', { n: rows[0].total })}</p>
-        {canMore && (
-          <button className="pixel-btn min-h-[44px] px-4 text-[13px]" disabled={more} onClick={() => setLimit(Math.max(asked, shown) + PAGE)}>
+        <p className="text-[13px] text-muted" role="status">{search ? t('{n} sonuç gösteriliyor', { n: rows.length }) : t('{n} yolcu bu tabloda', { n: rows[0].total })}</p>
+        {failed ? (
+          <button className="pixel-btn min-h-[44px] px-4 text-[13px]" onClick={() => setRetry((x) => x + 1)}>{ic(t('↻ Tekrar Dene'))}</button>
+        ) : canMore && (
+          <button className="pixel-btn min-h-[44px] px-4 text-[13px]" disabled={more} onClick={() => setLimit(Math.min(MAX_LIST, Math.max(limit, shown) + PAGE))}>
             {more ? '…' : ic(t('＋ Daha Fazla Göster'))}
           </button>
         )}
@@ -552,7 +544,7 @@ export function Board({
           board={title || t('Sıralama')}
           value={cells(pick)[0]}
           onClose={() => setPick(null)}
-          friend={friends?.includes(pick.name)}
+          friend={isFriend(pick.name)}
           onFriend={onFriend ? () => onFriend(pick.name) : undefined}
           onRace={race ? () => race(pick.name) : undefined}
         />
@@ -608,7 +600,10 @@ export default function ScoreBoard({
   const lng = useLang()
   const hasFriends = !!(friends && onFriend)
   const [tab, setTabState] = useState<Tab>(startTab === 'arkadaslar' && !hasFriends ? 'genel' : startTab)
-  const [idx, setIdx] = useState(startCity)
+  const [cityIndex, setCityIndex] = useState(ALL_LEVELS[startCity] ? startCity : 0)
+  // Şehir ve %100 tabloları yurt dışını destekler. Kurallı Koşu Türkiye şehirlerindedir.
+  const cities = tab === 'modlar' ? LEVELS : ALL_LEVELS
+  const idx = cities[cityIndex] ? cityIndex : 0
   const [sort, setSort] = useState(startSub)
   const [rule, setRule] = useState<DailyRule>(startRule ?? 'tekcan')
   const [rv, setRv] = useState<'duz' | 'kabus' | 'cifte'>('duz')
@@ -619,10 +614,11 @@ export default function ScoreBoard({
   const [ago, setAgo] = useState(0)
   const [find, setFind] = useState('')
   const [search, setSearch] = useState('')
-  const strip = useRef<HTMLDivElement>(null)
+  const results = useRef<HTMLDivElement>(null)
   const tabBar = useRef<HTMLDivElement>(null)
   const setTab = (k: Tab) => {
     setTabState(k)
+    if (tab === 'arkadaslar' || k === 'arkadaslar') setOnlyFriends(false)
     setSort('')
     setAgo(0)
     stored.set(TAB_KEY, k)
@@ -639,12 +635,7 @@ export default function ScoreBoard({
     const id = setTimeout(() => setSearch(find.trim()), 300)
     return () => clearTimeout(id)
   }, [find])
-  useEffect(() => {
-    const st = strip.current
-    const el = st?.querySelector<HTMLElement>('[data-on="1"]')
-    if (st && el) st.scrollTo({ left: el.offsetLeft - st.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' })
-  }, [idx, tab])
-  const step = (d: number) => setIdx((i) => (i + d + LEVELS.length) % LEVELS.length)
+  const step = (d: number) => setCityIndex((idx + d + cities.length) % cities.length)
   // Günlük'ün altı bölmesi dar ekranda tek satırda kayar: seçili bölme görünür alana gelir (Görevler'den Haftanın Şehri ile açılınca da)
   const sortBar = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -685,7 +676,7 @@ export default function ScoreBoard({
             : tab === 'modlar'
               ? [['', t('Kurallı Koşu')], ['rush', t('Boss Rush')], ['etkinlik', t('Etkinlik')], ['kumsaati', t('Kum Saati')]]
               : []
-  const lv = localize(LEVELS[idx], lng)
+  const lv = localize(cities[idx], lng)
   const daily = dailyRun(day, ALL_LEVELS)
   const dailyLevel = ALL_LEVELS.find((l) => l.id === daily.levelId)!
   const dRule = DAILY_RULES[daily.rule]
@@ -693,9 +684,9 @@ export default function ScoreBoard({
   const miniLv = LEVELS.find((l) => l.id === miniC.level)!
   const bossLv = LEVELS[dailyBoss(day, LEVELS, ALL_LEVELS)]
   const bossDef = BOSSES[bossLv.city]
-  const ruleList = [...FREE_RULES, ...RAGE_RULES].filter((r) => ruleFits(r, LEVELS[idx]))
+  const ruleList = [...FREE_RULES, ...RAGE_RULES].filter((r) => ruleFits(r, LEVELS[idx] ?? LEVELS[0]))
   const ruleNow = ruleList.includes(rule) ? rule : ruleList[0]
-  const noFriends = tab === 'arkadaslar' && !(friends?.length)
+  const noFriends = hasFriends && !friends?.length && (tab === 'arkadaslar' || (onlyFriends && tab !== 'koleksiyon'))
   /** Sezon ve Etkinlik: bu dönem ya da bir önceki */
   const season = tab === 'gunluk' && sort === 's'
   /** Haftanın Şehri (h) ve Ayın Gezgini (a): Sezon gibi dönem tabloları (sunucuda şehir koşusundan türer) */
@@ -705,6 +696,7 @@ export default function ScoreBoard({
   const eventTab = tab === 'modlar' && sort === 'etkinlik'
   const kumTab = tab === 'modlar' && sort === 'kumsaati'
   const kumW = kumWeek(shiftDay(today, -7 * ago))
+  const segments = kumTab ? kumOrder(kumW).map((id) => t(CHALLENGES.find((c) => c.id === id)!.name)) : []
   const thisMonth = today.slice(0, 7)
   const month = ago ? shiftDay(`${thisMonth}-01`, -1).slice(0, 7) : thisMonth
   const ev = eventFor(mondayOf(shiftDay(today, -7 * ago)))
@@ -712,7 +704,7 @@ export default function ScoreBoard({
   const wcLevel = LEVELS.find((l) => l.id === cityOfWeek(wcMonday))!
   const note =
     tab === 'genel' || tab === 'arkadaslar'
-      ? (tab === 'arkadaslar' ? t('Yalnız arkadaşların ve sen. ') : '') +
+      ? (tab === 'arkadaslar' || onlyFriends ? t('Yalnız arkadaşların ve sen. ') : '') +
         (sort === 'points'
           ? t('Şehirlerdeki en yüksek puanların toplamı.')
           : sort === 'items'
@@ -722,7 +714,7 @@ export default function ScoreBoard({
             : t('Önce şehir sayısı, eşitlikte en kısa toplam süre.'))
       : tab === 'city'
         ? sort === 'points'
-          ? t('Her yolcunun bu şehirdeki en yüksek puanı: altın süreye yakınlık, her hatıra 250, düşmeden bitirmek 150.')
+          ? t('En yüksek puan, eşitlikte en kısa süre.')
           : sort === 'deaths'
           ? t('Her oyuncunun en az düştüğü koşu.')
           : sort === 'items'
@@ -735,7 +727,7 @@ export default function ScoreBoard({
               ? t('Otuz şehir aynada, arka arkaya: toplam süre.')
               : t('Üç hatıra, gizli pul ve nazar boncuğu aynı koşuda alınarak bitirilen en hızlı koşu.')
           : tab === 'koleksiyon'
-          ? t('Toplam hatıra, gizli pul ve nazar boncuğu sayısı.')
+          ? t('Hatıra, pul ve nazar boncuğu toplamı. Eşitlikte daha çok boss yenen önde.')
           : tab === 'gunluk'
             ? season
               ? t('Ayın günlük, turnuva, etkinlik ve Haftanın Şehri skorlarından puan; yalnız sunucuda doğrulanan koşular sayılır.')
@@ -761,7 +753,7 @@ export default function ScoreBoard({
   const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' || sort === 'aynatur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : season ? 'sezon' : weekCity ? 'haftasehir' : traveler ? 'ayin' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : kumTab ? 'kumsaati' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
   const boardTitle =
     tab === 'city' || (tab === 'speedrun' && !sort)
-      ? displayName(LEVELS[idx])
+      ? displayName(lv)
       : tab === 'genel'
         ? t('Genel Sıralama')
         : tab === 'arkadaslar'
@@ -789,12 +781,16 @@ export default function ScoreBoard({
                   ? t('Kum Saati')
                   : sort === 'rush'
                   ? t('Boss Rush')
-                  : `${LEVELS[idx].name} · ${t(DAILY_RULES[ruleNow]?.name ?? '')}`
+                  : `${lv.name} · ${t(DAILY_RULES[ruleNow]?.name ?? '')}`
                 : t('Koleksiyoncular')
   const names = tab === 'arkadaslar' ? friends : onlyFriends && tab !== 'koleksiyon' ? friends : undefined
+  const cityPicker = tab === 'city' || (tab === 'speedrun' && !sort) || (tab === 'modlar' && !sort)
+  useEffect(() => {
+    if (results.current) results.current.scrollTop = 0
+  }, [tab, idx, day, sort, search, onlyFriends, ruleNow, rv, rn, ago])
 
   return (
-    <div className="mt-3 flex min-h-0 flex-1 flex-col short:mt-1.5">
+    <div className={`mt-3 flex min-h-0 flex-1 flex-col short:mt-1.5 ${board.shell}`}>
       <div ref={tabBar} className="seg seg-tabs sb-tabs sb-wrap sb-wrap-4 shrink-0" role="tablist" aria-label={t('Skor Tablosu')} onKeyDown={tabKeys}>
         {tabs.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>
@@ -803,32 +799,28 @@ export default function ScoreBoard({
         ))}
       </div>
 
-      {(tab === 'city' || (tab === 'speedrun' && !sort) || (tab === 'modlar' && !sort)) && (
-        <div className="mt-3 flex items-center gap-2 short:mt-1.5">
-          <button aria-label={t('Önceki Şehir')} className="pixel-btn h-11 shrink-0 px-3 text-lg short:h-9" onClick={() => step(-1)}>
-            ‹
-          </button>
-          <div ref={strip} className="strip-fade no-scrollbar flex flex-1 snap-x gap-2 overflow-x-auto scroll-px-6 px-6 py-1">
-            {LEVELS.map((l, i) => (
-              <button
-                key={l.id}
-                data-on={i === idx ? 1 : 0}
-                aria-pressed={i === idx}
-                className={`${styles.cityChoice} flex h-11 shrink-0 snap-center items-center gap-2 border pl-1.5 pr-3 text-left transition-colors short:h-9`}
-                onClick={() => setIdx(i)}
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#221f4a]">
-                  <ItemIcon city={l.city} taken size={18} />
-                </span>
-                {/* plaka ve ad yan yana, tek satır: üst üste dururken Ç, İ, Ş'nin işaretleri plakaya değiyordu */}
-                <span className={`shrink-0 border px-1 text-[11px] font-bold leading-[16px] tabular-nums ${i === idx ? 'border-gold/60 text-gold' : 'border-line text-muted'}`}>{String(l.plate).padStart(2, '0')}</span>
-                <span className="whitespace-nowrap text-[14px] font-semibold leading-tight">{l.name}</span>
-              </button>
-            ))}
-          </div>
-          <button aria-label={t('Sonraki Şehir')} className="pixel-btn h-11 shrink-0 px-3 text-lg short:h-9" onClick={() => step(1)}>
-            ›
-          </button>
+      {cityPicker && (
+        <div className={board.city}>
+          <button type="button" aria-label={t('Önceki Şehir')} className="pixel-btn" onClick={() => step(-1)}>‹</button>
+          <label className={board.citySelector}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cityThumb(lv.city)} alt="" width="134" height="48" style={{ objectPosition: scenePosition(lv.city) }} />
+            <span aria-hidden className={board.plate}>{plateOf(lv).text}</span>
+            <strong>{lv.name}</strong>
+            <span aria-hidden className={board.subtitle}>{lv.subtitle}</span>
+            <span aria-hidden className={board.arrow}>⌄</span>
+            <select value={idx} aria-label={t('Şehir Seç')} onChange={(e) => setCityIndex(Number(e.target.value))}>
+              <optgroup label={t('Türkiye')}>
+                {LEVELS.map((l, i) => <option key={l.id} value={i}>{l.name}</option>)}
+              </optgroup>
+              {cities === ALL_LEVELS && WORLD_BOOKS.map((b) => (
+                <optgroup key={b.id} label={t(b.region)}>
+                  {b.levels.map((l) => <option key={l.id} value={ALL_LEVELS.indexOf(l)}>{localize(l, lng).name}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <button type="button" aria-label={t('Sonraki Şehir')} className="pixel-btn" onClick={() => step(1)}>›</button>
         </div>
       )}
 
@@ -896,7 +888,14 @@ export default function ScoreBoard({
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-gold">{season ? t('Sezon Sıralaması') : kumTab ? t('Kum Saati') : t('Haftanın Etkinliği')}</p>
-            <p className={`${kumTab ? 'line-clamp-1' : 'truncate'} font-display text-lg leading-tight text-cream`}>{season ? t(seasonOf(month).name) : kumTab ? `${t('{n} Kesit', { n: kumOrder(kumW).length })} · ${kumOrder(kumW).map((id) => t(CHALLENGES.find((c) => c.id === id)!.name)).join(', ')}` : `${t(DAILY_RULES[ev.rule].name)} · ${ev.cities.map((c) => LEVELS.find((l) => l.id === c)!.name).join(', ')}`}</p>
+            {kumTab ? (
+              <details key={kumW}>
+                <summary className="cursor-pointer font-display text-lg leading-tight text-cream">{t('{n} Kesit', { n: segments.length })}</summary>
+                <p className="mt-1 text-[13px] leading-snug text-cream">{segments.join(' · ')}</p>
+              </details>
+            ) : (
+              <p className="font-display text-lg leading-tight text-cream">{season ? t(seasonOf(month).name) : `${t(DAILY_RULES[ev.rule].name)} · ${ev.cities.map((c) => LEVELS.find((l) => l.id === c)!.name).join(', ')}`}</p>
+            )}
             <p className="text-[13px] leading-snug text-muted max-sm:hidden short:hidden">{season ? t('Günlük 30, mücadele ve boss 15, haftalık her şehir 20, üçü birden +30 puan.') : kumTab ? t('Kesitler başa döner, her turda eklenen süre azalır.') : t(DAILY_RULES[ev.rule].text)}</p>
           </div>
           <div className="seg shrink-0 max-sm:w-full" role="group" aria-label={season ? t('Ay Seç') : t('Hafta Seç')}>
@@ -908,7 +907,7 @@ export default function ScoreBoard({
           </div>
         </div>
       ) : tab === 'gunluk' ? (
-        <div className="mt-2.5 flex items-center gap-3 border-2 border-gold/70 bg-gold/5 px-3 py-2 short:mt-1.5 short:py-1">
+        <div className={`${board.daily} mt-2.5 flex items-center gap-3 border-2 border-gold/70 bg-gold/5 px-3 py-2 short:mt-1.5 short:py-1`}>
           <span className="flex h-11 w-11 max-[430px]:hidden shrink-0 items-center justify-center rounded-full bg-[#221f4a] shadow-[0_0_0_2px_#d9a441]">
             <ItemIcon city={sort === 'm' ? miniLv.city : sort === 'b' ? bossLv.city : dailyLevel.city} taken size={30} />
           </span>
@@ -950,18 +949,15 @@ export default function ScoreBoard({
           </div>
         </div>
       ) : null}
-      <div className="mt-2.5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 short:mt-1.5">
+      {!(noFriends && tab === 'arkadaslar') && <div className={board.tools}>
         <div className={`min-w-0 flex-1 basis-[260px] short:hidden ${styles.rules}`}>
-          {tab !== 'gunluk' && !eventTab && !kumTab && (
-            <SectionTitle
-              title={boardTitle}
-              note={tab === 'city' ? lv.subtitle : undefined}
-            />
+          {tab !== 'gunluk' && !cityPicker && !eventTab && !kumTab && (
+            <SectionTitle title={boardTitle} />
           )}
           {/* telefonda: üstte kural kartı olan sekmede (Günlük, Etkinlik, Kum Saati) kart zaten anlatır, açıklama gizli; öbürlerinde en çok iki satır */}
           <p className={`text-[13px] leading-snug text-muted ${tab === 'gunluk' || eventTab || kumTab ? 'max-sm:hidden' : 'mt-0.5 pl-[18px] max-sm:line-clamp-2'}`}>{note}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+        <div className={board.filters}>
           {sorts.length > 0 && (
             <div ref={sortBar} className={`seg ${styles.sortBar} ${tab === 'gunluk' ? 'sb-wrap sb-wrap-3 no-scrollbar max-w-full overflow-x-auto max-sm:w-full short:max-w-[300px]' : ''}`} role="group" aria-label={t('Sırala')}>
               {sorts.map(([k, label]) => (
@@ -978,8 +974,8 @@ export default function ScoreBoard({
               </button>
             </div>
           )}
-          <label className="sb-search max-sm:flex-1">
-            <span aria-hidden>⌕</span>
+          <label className={`sb-search ${board.search}`}>
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
             <input value={find} onChange={(e) => setFind(e.target.value.slice(0, 16))} type="search" enterKeyHint="search" autoComplete="off" spellCheck={false} placeholder={t('Yolcu Ara')} aria-label={t('Yolcu Ara')} />
             {find && (
               <button type="button" aria-label={t('Aramayı Temizle')} onClick={() => setFind('')}>
@@ -988,9 +984,9 @@ export default function ScoreBoard({
             )}
           </label>
         </div>
-      </div>
+      </div>}
       {(tab === 'arkadaslar' || (onlyFriends && friendFilter)) && hasFriends && <AddFriend friends={friends!} me={me} onAdd={onFriend!} />}
-      <div className={`overlay-scroll mt-1 min-h-[160px] flex-1 overflow-y-auto overscroll-contain pr-1 short:min-h-[72px] ${styles.standings}`}>
+      <div ref={results} className={`overlay-scroll flex-1 overflow-y-auto overscroll-contain ${board.standings}`}>
         {noFriends ? (
           <div className="mt-3 border-2 border-dashed border-line/70 px-3 py-5 text-center">
             <p className="font-display text-[17px] text-cream">{t('Henüz Arkadaşın Yok')}</p>
@@ -999,7 +995,7 @@ export default function ScoreBoard({
         ) : (
           <Board
             kind={boardKind}
-            level={LEVELS[idx].id}
+            level={boardKind === 'city' || boardKind === 'yuzde' ? lv.id : undefined}
             sort={tab === 'speedrun' || tab === 'gunluk' || tab === 'modlar' ? '' : sort}
             day={tab === 'gunluk' && !season && !weekCity && !traveler ? day : ''}
             week={eventTab ? ev.week : kumTab ? kumW : weekCity ? ev.week : ''}
@@ -1010,7 +1006,7 @@ export default function ScoreBoard({
             title={boardTitle}
             friends={friends}
             onFriend={onFriend}
-            onRace={tab === 'city' && onRace && canRace?.(idx) ? (name) => onRace(idx, name) : undefined}
+            onRace={tab === 'city' && !lv.book && onRace && canRace?.(idx) ? (name) => onRace(idx, name) : undefined}
           />
         )}
       </div>
@@ -1023,17 +1019,31 @@ function AddFriend({ friends, me, onAdd }: { friends: string[]; me: string; onAd
   const t = useT()
   const [name, setName] = useState('')
   const [msg, setMsg] = useState('')
+  const [pending, setPending] = useState(false)
+  const request = useRef<AbortController | null>(null)
+  useEffect(() => () => request.current?.abort(), [me])
   const add = async () => {
+    if (request.current) return
     const n = name.trim().replace(/\s+/g, ' ')
     if (!n) return
-    const key = n.toLocaleLowerCase('tr')
-    if (key === me.toLocaleLowerCase('tr')) return setMsg(t('Kendini ekleyemezsin.'))
-    if (friends.some((f) => f.toLocaleLowerCase('tr') === key)) return setMsg(t('Zaten arkadaşın.'))
+    const key = nameFold(n)
+    if (key === nameFold(me)) return setMsg(t('Kendini ekleyemezsin.'))
+    if (friends.some((f) => nameFold(f) === key)) return setMsg(t('Zaten arkadaşın.'))
+    const ac = new AbortController()
+    request.current = ac
+    setPending(true)
     try {
-      const r = (await (await fetch(`/api/players?name=${encodeURIComponent(n)}`)).json()) as { available?: boolean; reason?: string }
+      const response = await fetch(`/api/players?name=${encodeURIComponent(n)}`, { signal: ac.signal })
+      if (!response.ok) throw new Error('players')
+      const r = (await response.json()) as { available?: boolean; reason?: string }
+      if (ac.signal.aborted) return
       if (r.available !== false || r.reason) return setMsg(t('Bu adla bir yolcu yok.'))
     } catch {
-      return setMsg(t('Şu an kontrol edilemiyor.'))
+      if (!ac.signal.aborted) setMsg(t('Şu an kontrol edilemiyor.'))
+      return
+    } finally {
+      request.current = null
+      setPending(false)
     }
     onAdd(n)
     setName('')
@@ -1050,15 +1060,16 @@ function AddFriend({ friends, me, onAdd }: { friends: string[]; me: string; onAd
       <input
         className="min-w-0 flex-1 border-2 border-line bg-ink/60 px-2 py-1.5 text-[13px] text-cream placeholder:text-muted"
         value={name}
+        readOnly={pending}
         maxLength={16}
         onChange={(e) => (setName(e.target.value), setMsg(''))}
         placeholder={t('Yolcu adı')}
         aria-label={t('Arkadaş Adı')}
       />
-      <button className="pixel-btn px-2.5 py-1.5 text-[13px]" type="submit">
-        {ic(t('＋ Ekle'))}
+      <button className="pixel-btn primary min-h-[40px] px-2.5 py-1.5 text-[13px]" type="submit" disabled={pending || !name.trim()}>
+        {pending ? t('Yükleniyor') : ic(t('＋ Ekle'))}
       </button>
-      <span className="w-full text-[13px] text-muted">{msg || t('Satırlardaki ☆ ile de ekleyebilirsin.')}</span>
+      {msg && <span className="w-full text-[13px] text-muted" role="status">{msg}</span>}
     </form>
   )
 }

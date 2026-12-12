@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Portrait from '@/components/Portrait'
 import { Overlay, SectionTitle, ic } from '@/components/ui'
 import { HEROES, NO_KIT, SLOTS, forHero, hasAccessory, kitFor, kitKey, walletOf, ACCESSORIES, type Accessory, type AccessoryId, type Hero, type Kit, type Slot } from '@/game/accessories'
@@ -48,6 +48,17 @@ export interface WalletParts {
   found: number
   bosses: number
   seals: number
+}
+
+/** Ekran daralınca yalnız yatay şeridi kaydır. Dikey ürün listesi ve sayfa yerinde kalır. */
+function revealSelection(rail: HTMLElement) {
+  if (rail.scrollWidth <= rail.clientWidth) return
+  const selected = rail.querySelector<HTMLElement>('[aria-selected=true], [aria-checked=true]')
+  if (!selected) return
+  const outer = rail.getBoundingClientRect()
+  const inner = selected.getBoundingClientRect()
+  const delta = Math.min(0, inner.left - outer.left - 5) || Math.max(0, inner.right - outer.right + 5)
+  if (delta) rail.scrollLeft += delta * rail.offsetWidth / outer.width
 }
 
 /**
@@ -156,12 +167,24 @@ export default function Shop({
   useEffect(clearPreview, [hero, worn])
   useEffect(() => {
     listRef.current?.scrollTo(0, 0)
-    tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     setConfirm(null)
   }, [hero, tab, show, cheap])
-  useEffect(() => {
-    pickerRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [hero])
+  useLayoutEffect(() => {
+    const tabs = tabsRef.current
+    const heroes = pickerRef.current?.querySelector<HTMLElement>('[role=radiogroup]')
+    if (!tabs || !heroes) return
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) revealSelection(entry.target as HTMLElement)
+    })
+    observer.observe(tabs)
+    observer.observe(heroes)
+    return () => observer.disconnect()
+  }, [])
+  useLayoutEffect(() => {
+    if (tabsRef.current) revealSelection(tabsRef.current)
+    const heroes = pickerRef.current?.querySelector<HTMLElement>('[role=radiogroup]')
+    if (heroes) revealSelection(heroes)
+  }, [hero, tab, lng])
   useEffect(() => {
     if (!note) return
     const id = window.setTimeout(() => setNote(''), 3200)
@@ -686,8 +709,14 @@ export default function Shop({
             {t('{n} Parça', { n: wallet })}
           </span>
           {affordTotal > 0 && (
-            <button onClick={showAfford} className={styles.afford} title={t('Alabileceklerini göster')}>
-              {t('{n} Öğeye Yetiyor', { n: affordTotal })}
+            <button onClick={showAfford} className={styles.afford} title={t('Alabileceklerini göster')} aria-label={t('{n} Öğeye Yetiyor', { n: affordTotal })}>
+              <span>{t('{n} Öğeye Yetiyor', { n: affordTotal })}</span>
+              <span aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                  <path d="M3 4h9l9 9-8 8-10-10Z"/><circle cx="8" cy="9" r="1.2"/>
+                </svg>
+                {affordTotal}
+              </span>
             </button>
           )}
           <button data-back className="pixel-btn back-btn ml-auto shrink-0 whitespace-nowrap" onClick={onBack}>
@@ -727,11 +756,11 @@ export default function Shop({
                 <HeroPicker size="sm" best={best} label={t('Karakter')} value={hero} onChange={(id) => (setNote(''), onHero(id))} scarfOf={scarfFor} kitOf={(id) => drafts[id]} />
               </div>
               <div className={styles.trial}>
-                <button onClick={mix} title={t('Sadece dolabındaki parçalarla yeni bir kombin dene.')}>
+                <button onClick={mix} aria-label={t('Kombin Öner')} title={t('Sadece dolabındaki parçalarla yeni bir kombin dene.')}>
                   <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M2 5h2c5 0 6 10 11 10h3m-3-3 3 3-3 3M2 15h2c2 0 3-1 4-2.5m4-5C13 6 14 5 16 5h2m-3-3 3 3-3 3" />
                   </svg>
-                  {t('Kombin Öner')}
+                  <span className={styles.mixLabel}>{t('Kombin Öner')}</span>
                 </button>
                 {changed && (
                   <>

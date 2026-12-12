@@ -36,6 +36,7 @@ const shade = (color: string, dx = 1.4, dy = -1.1) => ({ color, dx, dy })
 
 /** gövdenin baktığı yön (1 sağ, -1 sol): çizim aynalanınca gölge ve kenar ışığı ekranda yer değiştirmesin */
 let LIT = 1
+let relief = true
 /** gölgenin geniş, soluk kademesi (serin mor) ve ışık yanındaki ılık kenar ışığı */
 const COOL = 'rgba(52,30,98,0.15)'
 const RIM = 'rgba(255,240,212,0.42)'
@@ -51,6 +52,7 @@ function blob(c: Ctx, build: () => void, fill: string, sh?: { color: string; dx:
 
 /** `blob`un hacim katmanı tek başına: dolgunun üstüne yüzey deseni (mozaik) çizildikten sonra gölge ve kenar ışığı biner */
 function volume(c: Ctx, build: () => void, sh: { color: string; dx: number; dy: number }) {
+  if (!relief) return
   c.save()
   c.beginPath()
   build()
@@ -13933,7 +13935,7 @@ function paintBody(c: Ctx, city: CityKey, b: Boss, mood: Mood, t: number, flash:
 /**
  * Boss'u ekran pikselinde çizer. (x, y): gövde kutusunun taban ortası, sc: bir dünya pikseli kaç ekran pikseli.
  */
-export function drawBoss(c: Ctx, city: CityKey, b: Boss, x: number, y: number, sc: number, t: number): void {
+export function drawBoss(c: Ctx, city: CityKey, b: Boss, x: number, y: number, sc: number, t: number, detail = true, still = false): void {
   c.save()
   c.translate(x, y)
   c.scale(sc, sc)
@@ -13941,9 +13943,11 @@ export function drawBoss(c: Ctx, city: CityKey, b: Boss, x: number, y: number, s
   setInkWidth(BODY_INK)
   const wasSoft = setSoft(true)
   LIT = b.dir
+  relief = detail
   try {
-    paintBoss(c, city, b, t)
+    paintBoss(c, city, b, still ? 0 : t, still)
   } finally {
+    relief = true
     LIT = 1
     setSoft(wasSoft)
     setInkWidth(3.2)
@@ -13955,7 +13959,7 @@ const MOODS: Record<Boss['state'], Mood> = { sleep: 'sleep', intro: 'calm', move
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
-function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number) {
+function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
   if (b.hidden) {
     if (b.state === 'warn') mound(c, t, true, city === 'budapeste')
     return
@@ -13994,7 +13998,7 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number) {
     case 'warn': {
       // gerilme: saldırıya yaklaştıkça daha çok çöker, daha çok titrer; koşu ve atıştan önce geriye yaslanır
       const k = clamp01(1 - b.timer / 0.75)
-      c.translate(Math.sin(t * 46) * (0.45 + 0.5 * k), 0)
+      if (!still) c.translate(Math.sin(t * 46) * (0.45 + 0.5 * k), 0)
       syk = 0.965 - 0.06 * k + Math.sin(t * 23) * 0.012
       sxk = 1.03 + 0.045 * k
       if (b.move === 'charge' || b.move === 'throw' || b.move === 'volley') lean = -(0.02 + 0.05 * k)
@@ -14040,16 +14044,16 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number) {
       const k = hit < 0.25 ? Math.sin((hit / 0.25) * (Math.PI / 2)) : Math.cos(((hit - 0.25) / 0.75) * Math.PI * 2.5) * (1 - hit)
       sxk = 1 + 0.3 * k
       syk = 1 - 0.34 * k
-      flash = hit < 0.18 ? 1 - hit / 0.18 : 0
+      flash = !still && hit < 0.18 ? 1 - hit / 0.18 : 0
       if (!flash && Math.floor(t * 14) % 2) c.globalAlpha = 0.72
       break
     }
     case 'down': {
       // veda: bir an şişip parlar, sonra sersemleyip küçülerek kaybolur
       const pop = b.timer < 0.16 ? Math.sin((b.timer / 0.16) * Math.PI) : 0
-      flash = b.timer < 0.22 ? 1 - b.timer / 0.22 : 0
+      flash = !still && b.timer < 0.22 ? 1 - b.timer / 0.22 : 0
       c.globalAlpha = 1 - gone * gone
-      c.rotate(gone * 1.2 * b.dir)
+      if (!still) c.rotate(gone * 1.2 * b.dir)
       sxk = syk = 1 - gone * 0.5 + pop * 0.16
       c.translate(0, -gone * 14)
       break

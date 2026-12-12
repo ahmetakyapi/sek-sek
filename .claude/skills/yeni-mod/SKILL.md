@@ -47,14 +47,13 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
 ## 5. Kanıt
 
 - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, çalışırken `npm run test:hizli` (~25 sn), push'tan önce tam `npm test`.
-- `scripts/audit-menus.cjs` `SCREENS`'e yeni ekranlar; sunucu açıkken `ONLY=<ekran> node scripts/audit-menus.cjs`: dört boyutta taşma yok.
-- Oyun içinden ekran görüntüsü (Playwright betiği ya da `scripts/preview.cjs`) ve Mola'yı açıp Devam Et / Çıkış'ı dene.
-- `ONLY=modlar node scripts/audit-menus.cjs`: yeni kutucuk Modlar ekranını da taşırabilir (beş boyutta).
+- [Ekran turunda](../ekran-turu/SKILL.md) Modlar kutucuğunu ve yeni ekranı altı boyutta incele.
+  `scripts/audit-menus.cjs` içindeki `SCREENS` listesine yeni akışı ekle. Mola, Devam Et ve Çıkış'ı denetle.
 - Fizik bayrağı eklediysen `*_OK` listesindeki her şehirde `npx tsx scripts/verify-rage.ts <kip> <şehir>` (şehirleri ayrı süreçlerde, `xargs -P`).
 - Sürüm notu: `components/Game.tsx` `RELEASE_NOTES` (yeni şehirle geliyorsa). Kuralı `.claude/rules/modlar.md`'ye kısa bölüm olarak yaz
   (CLAUDE.md'ye yalnız "Konu kuralları" tablosunda gerekiyorsa bir sözcük); yeni dosya açtıysan kuralın `paths:` listesine ekle.
-- Kodu ajana yazdırıyorsan: ajan `Game.tsx`, `Modes.tsx`, `lib/extras.ts` gibi paylaşılan dosyada `Write` değil `Edit` kullanır.
-- Yayın için `yayinla` yeteneği.
+- [Ortak çalışmada](../../../CLAUDE.md#ortak-çalışma) saf mantık ve testleri ayır. `Game.tsx`, `Modes.tsx` ve `lib/extras.ts`
+  için yazma sorumluluğunu netleştir. Son doğrulama ve istenen yayın ana oturumundur.
 
 ## Öğrenilenler
 

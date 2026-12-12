@@ -19,9 +19,9 @@ paths:
   Kişi adları oyun genelinde tekrar etmez. Tarih ve sayı içeren bilgiler doğrulanmış olmalı; emin değilsen yuvarla ("15. yüzyılda").
 - Okunaklılık: gövde metni en az 14 px, yardımcı metin en az 11 px; soluk metin `text-muted`, daha soluğu yok.
 - Yeni düğme ya da kutu telefonda yatay ekranda kontrolleri ve karakteri kapatmasın (`node scripts/preview.cjs <şehir> start out.png --telefon`).
-- **Ad koyarken kişi adı yok (1 Aralık 2026, kullanıcı).** Boss, mücadele, parkur ve bölüm parçasının adı bir kişinin adını
-  taşımaz ("Ferhat Su Kanalı" değil "Amasya Su Kanalı"). Yer adı (İshak Paşa Sarayı), herkesin bildiği ikonik figür ya da masal
-  kahramanı (Karagöz, Diyojen, Tepegöz) olabilir. Efsaneyi şehir insanı anlatabilir; ad olarak kullanılmaz.
+- **Adlandırma.** Boss, mücadele, parkur ve bölüm parçasında kişi adı kullanma. Anlamı açık coğrafi adlar ve gerçek yapı adları kalabilir.
+  Boss için her dilde kısa, şehir ve çizimle ilişkili bir unvan seç. Efsane ve kişi öykülerini şehir insanları anlatabilir.
+  Ad değişikliği kullanıcı adlarına, yolculara veya ilgisiz kişilere taşınmaz. Ayrıntılar [boss rehberinde](boss.md).
 - **Oyun terimleri Türkçeleştirilmez.** Türkçede de yaygın bilinen oyun ve yazılım sözleri olduğu gibi kullanılır:
   Boss, Boss Rush, Dash, Checkpoint, Skor, Mod, Rekor, Combo, Speedrun, Easter egg. "Patron", "bekçi" (boss anlamında),
   "atıl / atılma", "kontrol noktası" yazılmaz. Türkçe ek kesmeyle gelir: boss’u, boss’lar, dash’i, checkpoint’e.

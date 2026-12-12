@@ -1,7 +1,7 @@
 ---
 name: yeni-dunya-sehri
-description: Sek-Sek'e yurt dışı defterine (Avrupa Defteri; ileride Amerika, Asya) şehir ya da yepyeni bir defter ekle. "Avrupa'ya şehir ekle", "Paris'i yap", "Amerika defteri", "Asya modülü", "yurt dışı şehri" dendiğinde kullan. Türkiye ili için `yeni-sehir`.
-argument-hint: "<şehir> [defter: avrupa] [zorluk] [yeni mekanik fikri]"
+description: Sek-Sek'te Avrupa, Amerika veya Asya defterine yeni şehir eklerken ya da yeni bir dünya defteri açarken kullan.
+argument-hint: "<şehir> [defter] [zorluk] [yeni mekanik fikri]"
 ---
 
 # Yurt Dışı Defterine Şehir
@@ -83,10 +83,9 @@ Bir fikri seçince `yeni-mekanik` yeteneğini izle, `bolumler.md`'ye kesin ölç
 
 ## 4. Paralel iş ve kanıt
 
-`yeni-sehir` 2-3. adımlarıyla aynı: ana oturum boss kaydını (`boss.ts`) ve şehir geneli ayarı yazar; şehir başına bir `level-designer`
-(yalnız `game/cities/<id>.ts` ve `game/finales/<id>.ts`), iki şehre bir `artist` (art, KEEPSAKES, PAINT, SHOT, LOOK, tezgâh/simge).
-Doğrulama betikleri (`verify-*`, `audit-*`, `bossbot`, `solver-time`, `check-text`, `city-check`) `ALL_LEVELS` okur: id ile koş.
-Makinede 2 çekirdek varsa ajanlara komutları tek tek koşmalarını söyle. Kart görseli en sonda: `node scripts/art/banners.cjs <id>`.
+[Yeni şehir](../yeni-sehir/SKILL.md) rehberinin 2. ve 3. adımlarını izle. Ana oturum ortak şehir ve boss kayıtlarını birleştirir.
+Harita, final, çizim ve metin görevlerinin dosyalarını ayır. `ALL_LEVELS` kullanan doğrulama betiklerine dünya şehrinin kimliğini açıkça ver.
+Kartları harita ve çizim bittikten sonra üret. Yurt dışı Öfke veya Yetenek Parkuru da ekleniyorsa [parkur rehberini](../yeni-parkur/SKILL.md) izle.
 
 ## 5. Yeni defter (Amerika, Asya…)
 

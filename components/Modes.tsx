@@ -12,7 +12,7 @@ import { CityPicker } from '@/components/CityPicker'
 import { CourseScene } from '@/components/MapThumb'
 import { FAMILIES, FAMILY_ORDER, Heat, RULE_ART, RuleIcon, byHeat, rulePerks } from '@/components/RuleArt'
 import { finishedBest, type CharacterId } from '@/game/characters'
-import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, RAGE_COURSES, challengeLevel } from '@/game/challenges'
+import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeLevel } from '@/game/challenges'
 import { useLastWinner } from '@/components/Tournament'
 import { eventFor, mondayOf } from '@/lib/gorevler'
 import { CarkGlyph } from '@/components/Cark'
@@ -98,6 +98,8 @@ export function ModesHub({
   onRageCourses,
   rageCoursesDone,
   rulesOpen,
+  onPowers,
+  powersDone,
   onChallenges,
   challengeDone,
   onTournament,
@@ -178,6 +180,8 @@ export function ModesHub({
   rageCoursesDone: number
   /** en az bir şehir bitirildi mi (Kurallı Koşu bitirilen şehirlerde açılır) */
   rulesOpen: boolean
+  onPowers: () => void
+  powersDone: number
   onChallenges: () => void
   /** bitirilen mücadele sayısı */
   challengeDone: number
@@ -230,7 +234,7 @@ export function ModesHub({
   const rageTried = RAGE_RULES.filter((r) => tried.includes(r)).length
   // Günün Üçlüsü: meydan okuma + günün mücadelesi + günün boss'u
   const miniC = CHALLENGES.find((c) => c.id === dailyMini(today))!
-  const miniLv = LEVELS.find((l) => l.id === miniC.level)!
+  const miniLv = ALL_LEVELS.find((l) => l.id === miniC.level)!
   const bossLv = LEVELS[dailyBoss(today, LEVELS, ALL_LEVELS)]
   const bossDef = BOSSES[bossLv.city]
   const parts = trioParts(trio, today, mark)
@@ -247,6 +251,7 @@ export function ModesHub({
     chase: { name: t('Kovalamaca'), ok: chaseCities > 0, fn: onChase },
     rush: { name: t('Boss Rush'), ok: rushOpen, fn: () => onRush() },
     kupa: { name: t('Bölge Kupası'), ok: kupa.open > 0, fn: onKupa },
+    powers: { name: t('Yetenek Parkurları'), ok: true, fn: onPowers },
     challenges: { name: t('Mücadeleler'), ok: true, fn: onChallenges },
     tournament: { name: t('Haftalık Turnuva'), ok: true, fn: onTournament },
     duel: { name: t('Düello'), ok: true, fn: onDuel },
@@ -279,6 +284,7 @@ export function ModesHub({
     rage: rulesOpen,
     chase: chaseCities > 0,
     rageCourses: rulesOpen && RAGE_COURSES.length > 0,
+    powers: true,
     challenges: true,
     rooms: rooms.open > 0,
     chain: chain.open,
@@ -312,6 +318,7 @@ export function ModesHub({
     rage: go('rage', onRage),
     chase: go('chase', onChase),
     rageCourses: onRageCourses,
+    powers: go('powers', onPowers),
     challenges: go('challenges', onChallenges),
     rooms: onRooms,
     chain: onChain,
@@ -454,6 +461,19 @@ export function ModesHub({
       status: rulesOpen ? t('{n}/{m} bitti', { n: rageCoursesDone, m: RAGE_COURSES.length }) : t('Bir şehri bitirince açılır'),
       progress: rulesOpen && RAGE_COURSES.length ? rageCoursesDone / RAGE_COURSES.length : undefined,
       art: <RuleIcon rule="cehennem" size={34} className={`text-coral ${off(rulesOpen)}`} />,
+    },
+    powers: {
+      desc: t('Hava Adımı ve Çift Dash ile dünyayı gez.'),
+      status: t('{n}/{m} bitti', { n: powersDone, m: POWER_COURSES.length }),
+      progress: powersDone / POWER_COURSES.length,
+      art: (
+        <svg viewBox="0 0 56 44" className="h-11 w-14" aria-hidden>
+          <path fill="#594341" stroke="#ffce75" strokeWidth="1.7" d="M27 4 37 20 27 36 17 20Z" />
+          <path fill="#ffe6a5" d="M27 10 32 21 27 29 22 21Z" />
+          <path fill="#80e2d0" stroke="#254762" strokeWidth="1.3" d="M20 17 2 10Q4 22 16 23L7 22Q11 31 21 30ZM34 17 52 10Q50 22 38 23L47 22Q43 31 33 30Z" />
+          <path fill="none" stroke="#ffd58b" strokeWidth="2.5" strokeLinecap="round" d="M17 39H37" />
+        </svg>
+      ),
     },
     challenges: {
       desc: t('Kısa parkurlarda zamana karşı yarış.'),
@@ -615,10 +635,6 @@ export function ModesHub({
     kesif: t('Tanış, sakin gez, tur at, bilmece çöz.'),
     atolye: t('Bölüm çiz, topluluğun yollarını oyna.'),
   }
-  const TILE_ART: Partial<Record<TileId, React.ReactNode>> = {
-    kesif: <CompassGlyph className="h-[44px] w-[44px]" />,
-    atolye: <AtelierGlyph className="h-[42px] w-[46px]" />,
-  }
   const modeName = (id: ModeId) => t(NAME[id])
   const heatWord = (id: ModeId) => t((['Kolay', 'Orta', 'Zor'] as const)[MODES[id].heat - 1])
   // aramada çeşidin rozeti de sayılır: "zor", "kolay", "yeni", "2 kişi" yazan da bulur
@@ -647,7 +663,7 @@ export function ModesHub({
   const hubTile = (tile: Tile) => {
     const lead = tile.variants[0] as VId
     const anyOpen = tile.variants.some((id) => open[id])
-    const others = tile.variants.filter((id) => NAME[id] !== tile.name).map(modeName)
+    const others = tile.variants.filter((id) => NAME[id] !== tile.name).slice(0, 2).map(modeName)
     return (
       <HubTile
         key={tile.id}
@@ -657,7 +673,7 @@ export function ModesHub({
         desc={TILE_DESC[tile.id] ?? V[lead].desc}
         status={V[lead].status}
         more={others.length ? others.join(' · ') : null}
-        art={TILE_ART[tile.id] ?? V[lead].art}
+        art={<ModeEmblem id={tile.id} />}
         locked={!anyOpen}
         progress={open[lead] ? V[lead].progress : undefined}
         heat={MODES[tile.variants[0]].heat}
@@ -683,8 +699,7 @@ export function ModesHub({
       <div className={`${styles.hub} rise pixel-panel modes-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-5 short:py-3 wide:max-w-[min(1240px,100%)]`} inert={!!intro} data-single={searching && !stripShown && results.length <= 1 || undefined}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
-            <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t('Modlar')}</h2>
-            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Mod skorları şehir rekorlarından ayrı tutulur.')}</p>
+            <h2 className="font-display text-3xl leading-none text-cream short:text-2xl" title={t('Mod skorları şehir rekorlarından ayrı tutulur.')}>{t('Modlar')}</h2>
           </div>
           <label className="mode-search order-last flex min-w-0 basis-full items-center gap-2 px-2.5 py-1.5 sm:order-none sm:basis-auto sm:flex-1 sm:max-w-sm short:order-none short:basis-auto">
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
@@ -727,8 +742,8 @@ export function ModesHub({
             {ic(sheet ? t('← Modlar') : t('← Geri'))}
           </button>
         </div>
-        {/* Geniş ve yüksek ekranda üst bölge (Bugün) sabit durur, yalnız mod ızgarası kayar; küçük ekranda hepsi birlikte kayar */}
-        <div className="overlay-scroll -mx-1 mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 short:mt-2 wide:overflow-hidden">
+        {/* Dikeyde günün kartları tek şeritte, yatay telefonda ana modlar takvimin yanında. */}
+        <div className={`${styles.layout} overlay-scroll -mx-1 mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 short:mt-2 wide:overflow-hidden`} data-home={stripShown && !searching && todayOpen || undefined}>
           {stripShown && (
             <section className="shrink-0" aria-label={t('Bugün')}>
               {/* başlık satırı: Bugün, Devam Et + Sana Önerilen şeridi, Görevler */}
@@ -749,7 +764,7 @@ export function ModesHub({
                     {cont && (
                       <button className="mode-strip-btn flex min-w-0 items-center gap-1.5 px-2.5 text-[13px] font-bold text-cream" onClick={cont.fn}>
                         <span aria-hidden className="text-accent-2">
-                          ▶
+                          <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M5 4a1.3 1.3 0 0 1 2-1l10 6a1.2 1.2 0 0 1 0 2L7 17a1.3 1.3 0 0 1-2-1z" /></svg>
                         </span>
                         <span className="truncate">
                           {t('Devam Et')}: {cont.name}
@@ -769,11 +784,11 @@ export function ModesHub({
                   </span>
                 )}
                 <button className="mode-strip-btn hit shrink-0 whitespace-nowrap text-[13px] font-semibold text-gold" onClick={onTasks} title={t('Günlük ve haftalık görevler, Haftalık Sandık ve Sezon Yolu')}>
-                  ◎ {t('Görevler {n}/3', { n: tasks.daily })} · {t('Basamak {k}', { k: tasks.tier })} ›
+                  ◎ {t('Görevler {n}/3', { n: tasks.daily })}<span className={styles.tier}> · {t('Basamak {k}', { k: tasks.tier })}</span> ›
                 </button>
               </h3>
               {/* öne çıkan kart (Günlük Meydan Okuma) + üç yan kart */}
-              <div id="mode-calendar" className={`${todayOpen || searching ? 'grid' : 'hidden'} stagger gap-2 sm:grid-cols-3 lg:grid-cols-[1.55fr_1fr_1fr_1fr]`}>
+              <div id="mode-calendar" className={`${styles.calendar} ${todayOpen || searching ? 'grid' : 'hidden'} stagger gap-2 sm:grid-cols-3 lg:grid-cols-[1.55fr_1fr_1fr_1fr]`}>
                 {todayShown('daily') && (
                   <div className={`${styles.daily} mode-card today-hero flex min-w-0 flex-col gap-2 p-3 sm:col-span-3 lg:col-span-1 short:p-2.5 [--tone:var(--color-gold)]`}>
                     <span aria-hidden className={styles.sky} style={{ backgroundImage: `url(${cityThumb(lv.id)})` }} />
@@ -786,7 +801,7 @@ export function ModesHub({
                           <span className="truncate">{t('Günlük Meydan Okuma')}</span>
                           {streak > 0 && <span className="shrink-0 tabular-nums text-cream/85">🔥 {streak}</span>}
                         </p>
-                        <p className="font-display text-[24px] leading-tight text-cream short:text-lg">{displayName(lv)}</p>
+                        <p className="font-display text-[24px] leading-tight text-cream short:text-lg">{lv.name}</p>
                         <p className="flex min-w-0 items-center gap-1.5 text-[13px] leading-snug text-cream/85" title={ruleFull}>
                           <span className="shrink-0 text-accent-2">
                             <RuleIcon rule={daily.rule} size={15} />
@@ -834,11 +849,11 @@ export function ModesHub({
                           <span className={`text-[12px] font-bold ${c.best !== undefined ? 'text-gold' : 'text-muted'}`}>
                             {c.best !== undefined ? '✓ ' : ''}
                             {c.label}
-                          </span>{' '}
-                          <span className="font-semibold text-cream">{c.name}</span>
+                          </span>
+                          <span className="block font-semibold text-cream">{c.name}</span>
                         </span>
-                        <button className="pixel-btn primary hit hit-sq justify-center text-[13px]" onClick={go(c.id, c.play)} aria-label={`${c.full}: ${t('Oyna')}`} title={c.best !== undefined ? formatTime(c.best) : t('Oyna')}>
-                          ▶
+                        <button className={`pixel-btn hit hit-sq justify-center ${styles.play}`} onClick={go(c.id, c.play)} aria-label={`${c.full}: ${t('Oyna')}`} title={c.best !== undefined ? formatTime(c.best) : t('Oyna')}>
+                          <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M5 4a1.3 1.3 0 0 1 2-1l10 6a1.2 1.2 0 0 1 0 2L7 17a1.3 1.3 0 0 1-2-1z" /></svg>
                         </button>
                         <button className="pixel-btn hit hit-sq justify-center text-[14px]" onClick={c.board} aria-label={`${c.full}: ${t('Sıralama')}`} title={t('Sıralama')}>
                           <KupaGlyph className="h-6 w-6" />
@@ -866,14 +881,14 @@ export function ModesHub({
                         ) : null
                       })}
                     </span>
-                    <span className="mt-auto flex items-center justify-end gap-2 text-[13px] font-bold text-gold">{t('Turnuvaya Gir')} ›</span>
+                    <span className={styles.weekLink}>{t('Turnuvaya Gir')} ›</span>
                   </button>
                 )}
                 {/* Haftanın Etkinliği: haftanın Sinir Bozucu kuralı ve üç şehri; kartın tamamı açar */}
                 {todayShown('event') && (
                   <button className="mode-card flex min-w-0 flex-col gap-1.5 p-3 text-left short:p-2.5 [--tone:var(--color-coral)]" onClick={() => activate('event')} title={t('Her hafta bir Sinir Bozucu kuralıyla üç şehir; toplam skor sıralanır.')}>
                     <span className="flex items-center justify-between gap-2 text-[12px] font-bold">
-                      <span className="text-coral">{t('Haftanın Etkinliği')}</span>
+                      <span className="text-gold">{t('Haftanın Etkinliği')}</span>
                       <span className="tabular-nums text-cream/80">{t('{n}/3 bitti', { n: eventDone })}</span>
                     </span>
                     <span className="flex min-w-0 items-center gap-2">
@@ -885,7 +900,7 @@ export function ModesHub({
                         <span className="block truncate text-[12px] text-muted">{t('Üç şehir, toplam skor')}</span>
                       </span>
                     </span>
-                    <span className="mt-auto flex items-center justify-end gap-2 text-[13px] font-bold text-coral">{t('Etkinliğe Gir')} ›</span>
+                    <span className={styles.weekLink}>{t('Etkinliğe Gir')} ›</span>
                   </button>
                 )}
               </div>
@@ -897,7 +912,7 @@ export function ModesHub({
             {sheetTile ? (
               <section key={sheetTile.id} className="sheet-in" style={{ ['--tone' as string]: familyOf(sheetTile).tone }} aria-label={t(sheetTile.name)}>
                 <div className="mb-2.5 flex min-w-0 items-center gap-3">
-                  <span className="mode-art big flex h-[60px] w-[60px] shrink-0 items-center justify-center short:hidden">{TILE_ART[sheetTile.id] ?? V[sheetTile.variants[0] as VId].art}</span>
+                  <span className="mode-art big flex h-[60px] w-[60px] shrink-0 items-center justify-center short:hidden"><ModeEmblem id={sheetTile.id} /></span>
                   <div className="min-w-0">
                     <p className="text-[12px] font-bold text-[var(--tone)]">
                       <span aria-hidden>{familyOf(sheetTile).glyph}</span> {t(familyOf(sheetTile).name)} · {t('{n} Çeşit', { n: sheetTile.variants.length })}
@@ -968,6 +983,15 @@ function TileGroup({ label, glyph, tone, className = '', cols, children }: { lab
   )
 }
 
+function ModeStatus({ locked, status }: { locked: boolean; status: string }) {
+  return (
+    <span className={`min-w-0 text-[12px] font-semibold leading-tight ${locked ? 'text-muted' : 'text-cream/85'}`}>
+      {locked && <svg aria-hidden width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="mr-1 inline align-text-bottom"><rect x="3.5" y="8" width="13" height="10" rx="2" /><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v2" /></svg>}
+      {status}
+    </span>
+  )
+}
+
 /**
  * Izgaranın kutucuğu: aile renginde madalyonlu büyük çizim, ad (sağda çeşit sayısı ya da 🏆), kısa açıklama (kırpılmaz), öbür çeşitlerin
  * adları ve tek durum satırı (tek rozet: iki kişilik modda "2 Kişi", öbürlerinde zorluk). Kutucuğun tamamı açar; kilitliyse kesik çizgili.
@@ -996,13 +1020,12 @@ function HubTile({ tile, tone, title, desc, status, more, art, locked, progress,
               <RankChip onClick={rank} />
             </span>
           ) : count > 1 ? (
-            <span className="ml-auto shrink-0 text-[12px] font-bold text-[var(--tone)]" aria-hidden>
+            <span className="ml-auto shrink-0 text-[12px] font-semibold text-muted" aria-hidden>
               {t('{n} Çeşit', { n: count })} ›
             </span>
           ) : null}
         </span>
-        {/* açıklamalar kısa yazılır (kart satırına sığar), kırpılmaz: üç noktayla kesilen yazı yok */}
-        <span className="mt-0.5 text-[13px] leading-snug text-muted" title={desc}>{more ?? desc}</span>
+        <span className={`${styles.tileHint} mt-0.5 text-[13px] leading-snug text-muted`}>{more ?? desc}</span>
         {/* başlık üstte, durum satırı dipte: aynı sıradaki kartlar yazı uzunluğundan bağımsız hizalı */}
         <span className="mt-auto flex min-w-0 items-center gap-2 pt-1.5">
           {players === 2 ? (
@@ -1012,7 +1035,7 @@ function HubTile({ tile, tone, title, desc, status, more, art, locked, progress,
               {t((['Kolay', 'Orta', 'Zor'] as const)[heat - 1])}
             </span>
           )}
-          <span className={`min-w-0 text-[12px] font-bold leading-tight ${locked ? 'text-muted' : 'text-[var(--tone)]'}`}>{locked ? `🔒 ${status}` : status}</span>
+          <ModeStatus locked={locked} status={status} />
         </span>
       </span>
     </div>
@@ -1055,7 +1078,7 @@ function ModeTile({ id, tone, title, desc, status, art, onClick, locked = false,
               {t(heat)}
             </span>
           )}
-          <span className={`min-w-0 text-[12px] font-bold leading-tight ${locked ? 'text-muted' : 'text-[var(--tone)]'}`}>{locked ? `🔒 ${status}` : status}</span>
+          <ModeStatus locked={locked} status={status} />
         </span>
       </span>
     </div>
@@ -1127,18 +1150,15 @@ function PeakGlyph({ className = '' }: { className?: string }) {
   )
 }
 
-/** Keşfet çizimi: pusula gülü (ışık sol üstten) */
-function CompassGlyph({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 44 44" className={className} aria-hidden>
-      <circle cx="22" cy="22" r="18" fill="#221f4a" stroke="#b4bcff" strokeWidth="2" />
-      <circle cx="22" cy="22" r="14" fill="none" stroke="#b4bcff" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 3" />
-      <path d="M22 7 L26 22 L22 37 L18 22 Z" fill="#e9ecff" />
-      <path d="M22 7 L26 22 L18 22 Z" fill="#ff9a7a" />
-      <path d="M7 22 L22 18 L37 22 L22 26 Z" fill="#b4bcff" opacity="0.55" />
-      <circle cx="22" cy="22" r="2.4" fill="#ffcc66" stroke="#5a3a12" strokeWidth="1" />
-    </svg>
-  )
+// Tek WebP'nin sırası klavye kısayollarından bağımsızdır.
+const EMBLEM: Record<TileId, number> = {
+  mucadele: 0, kural: 1, sinir: 2, speedrun: 3, kupa: 4,
+  boss: 5, duel: 6, coop: 7, kesif: 8, atolye: 9,
+}
+
+function ModeEmblem({ id }: { id: TileId }) {
+  const i = EMBLEM[id]
+  return <span className={styles.emblem} aria-hidden style={{ backgroundPosition: `${(i % 5) * 25}% ${i < 5 ? 0 : 100}%` }} />
 }
 
 /** Atölye çizimi: kareli harita sayfası ve üstünde kalem */
@@ -1324,7 +1344,7 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
         <div className="mt-5 flex min-h-0 flex-1 flex-col short:mt-0 wide:relative wide:mt-0">
           {result.event ? (
             <>
-              <SectionTitle title={t('Bu Haftanın Sıralaması')} note={`${t('Haftanın Etkinliği')} · ${t(rule.name)}`} tone={fam.color} />
+              <SectionTitle title={t('Bu Haftanın Sıralaması')} tone={fam.color} />
               <div className="overlay-scroll mt-2 min-h-[120px] flex-1 overflow-y-auto pr-1 wide:absolute wide:inset-x-0 wide:bottom-0 wide:top-8 wide:mt-0">
                 <Board kind="etkinlik" week={result.event} me={player} refresh={status === 'sent' ? 1 : 0} compact />
               </div>

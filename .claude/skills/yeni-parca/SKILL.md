@@ -42,4 +42,5 @@ Boss değiştiyse: `npx tsx scripts/bossbot.ts <id>` (dört bot yenmeli) → `BO
 
 ## 4. Görsel ve yayın
 
-`node scripts/preview.cjs <id> x,y out.png` ile yeni parçaya bak (önce eski dev sunucusunu kapat). Sonra `yayinla`.
+[Ekran turundaki](../ekran-turu/SKILL.md) yerel sunucuyla `node scripts/preview.cjs <id> x,y out.png` kullan.
+Yeni parçayı incele, bulguları ve değişen kimlikleri ana oturuma bildir. Yayın istendiyse [yayın rehberini](../yayinla/SKILL.md) izle.

@@ -121,6 +121,8 @@ export interface Player {
 }
 
 export interface Save {
+  /** Yalnız bu cihazın çizim tercihi. */
+  graphics?: import('@/game/graphics').Graphics
   unlocked: number
   best: Record<string, Best>
   name: string
@@ -323,6 +325,7 @@ export function loadSave(): Save {
 /** Ham kaydı (yerel depodan ya da buluttan) bugünkü biçime getirir: eski sürümlerin alanları ve şehir sırası taşınır. */
 export function normalizeSave(parsed: Partial<Save>): Save {
   const s = { ...defaultSave(), ...parsed }
+  if (s.graphics !== 'rich' && s.graphics !== 'smooth' && s.graphics !== 'auto') delete s.graphics
   if (parsed.mapVersion === undefined) s.mapVersion = 1
   // rehber alanından önceki kayıt: yalnız henüz hiç oynamamış oyuncu rehberi görür
   if (parsed.tutorial === undefined) s.tutorial = !parsed.seenStory && !parsed.unlocked && !Object.keys(parsed.best ?? {}).length

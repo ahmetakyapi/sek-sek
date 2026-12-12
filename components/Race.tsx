@@ -56,6 +56,7 @@ interface Hud {
  */
 export default function Race({
   level,
+  graphics,
   names,
   heroes,
   looks,
@@ -68,6 +69,7 @@ export default function Race({
   onQuit,
 }: {
   level: LevelDef
+  graphics?: import('@/game/graphics').Graphics
   names: [string, string]
   heroes: [CharacterId, CharacterId]
   /** her yolcunun Mağaza'daki atkısı ve kombini: her oyuncu seçtiği karakterin kılığını giyer */ looks?: Partial<Record<CharacterId, HeroLook>>
@@ -110,7 +112,7 @@ export default function Race({
   useEffect(() => {
     sides.current = [0, 1].map((k) => {
       const canvas = canvases[k].current!
-      const renderer = new Renderer(canvas)
+      const renderer = new Renderer(canvas, graphics, true)
       renderer.character = CHARACTERS[heroes[k]]
       const look = looks?.[heroes[k]]
       if (look) {
@@ -127,10 +129,10 @@ export default function Race({
         // iki tuval aynı anda boyanır: piksel bütçesi ikisine birlikte uygulanır (her yarı bütçenin yarısı)
         const half = Math.sqrt(PIXEL_BUDGET / 2 / Math.max(1, c.clientWidth * c.clientHeight))
         s.renderer.resize(c.clientWidth, c.clientHeight, Math.max(1, Math.min(window.devicePixelRatio || 1, half)))
-        s.renderer.setLevel(s.world)
       })
     }
     fit()
+    for (const s of sides.current) s.renderer.setLevel(s.world)
     window.addEventListener('resize', fit)
 
     const keys = new Set<string>()
@@ -263,7 +265,10 @@ export default function Race({
         }
         if (sides.current.every((s) => s.doneMs !== null || s.out)) finish()
       } else acc = 0
-      for (const s of sides.current) s.renderer.render(s.world, dt, ph === 'run' && s.doneMs === null && !s.out ? acc / STEP : 1)
+      for (const s of sides.current) {
+        const running = ph === 'run' && s.doneMs === null && !s.out
+        s.renderer.render(s.world, dt, running ? acc / STEP : 1, running)
+      }
     }
     raf = requestAnimationFrame(frame)
     return () => {

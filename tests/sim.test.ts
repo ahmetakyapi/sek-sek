@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BOSSES } from '../game/boss'
 import { POSES, gait, groundBob } from '../game/heroDraw'
 import { LEVELS } from '../game/levels'
-import { FAKE, PHYS, World } from '../game/sim'
+import { FAKE, PERFECT_SPRING, PHYS, POWER_PULSE, ROPE, SOLID, SWIM, World, restore, snapshot } from '../game/sim'
 import { T, emptyInput, type Input, type LevelDef } from '../game/types'
 
 const mk = (map: string[], extra: Partial<LevelDef> = {}): World =>
@@ -11,6 +11,158 @@ const mk = (map: string[], extra: Partial<LevelDef> = {}): World =>
 const run = (w: World, secs: number, patch: Partial<ReturnType<typeof emptyInput>> = {}) => {
   for (let i = 0; i < secs * 120; i++) w.step(1 / 120, { ...emptyInput(), ...patch, jumpPressed: i === 0 && !!patch.jumpPressed })
 }
+
+describe('özel parkur güçleri', () => {
+  const flat = [...Array<string>(12).fill('                    '), '    P               ', '####################']
+  const press = (w: World, input: Partial<Input>) => w.step(1 / 120, { ...emptyInput(), ...input })
+  const jump = { jump: true, jumpPressed: true }
+  const dash = { dashPressed: true, up: true }
+  const count = (w: World, type: string) => w.events.filter((e) => e.type === type).length
+
+  it('ilk karedeki normal zıplama ve basılı tutma hakkı tüketmez, havada yalnız bir yeni basış fazladan sıçratır', () => {
+    const w = mk(flat, { power: 'step' })
+    run(w, 0.24, jump)
+    expect(count(w, 'jump')).toBe(1)
+    expect(w.player.powerReady).toBe(true)
+    press(w, jump)
+    expect(w.player).toMatchObject({ powerReady: false, powerPulse: 0.32, vy: -PHYS.jumpV, buffer: 0 })
+    run(w, 0.1, { jump: true })
+    expect(w.player.powerPulse).toBeCloseTo(0.22)
+    press(w, jump)
+    expect(count(w, 'jump')).toBe(2)
+    run(w, 1.2)
+    expect(w.player).toMatchObject({ grounded: true, powerReady: true, powerPulse: 0 })
+    expect(count(w, 'jump')).toBe(2)
+  })
+
+  it('dash sırasındaki eski zıplama tamponu hava hakkını kendiliğinden tüketmez', () => {
+    const w = mk(flat, { power: 'step' })
+    run(w, 0.1)
+    press(w, dash)
+    run(w, 0.1)
+    run(w, 0.1, jump)
+    expect(w.player.grounded).toBe(false)
+    expect(w.player.buffer).toBeGreaterThan(0)
+    expect(w.player.powerReady).toBe(true)
+    expect(count(w, 'jump')).toBe(0)
+  })
+
+  it('hava adımı dash hakkını yeniler, beklemeyi kısaltmaz ve eski bir dash komutunu çalıştırmaz', () => {
+    const w = mk(flat, { power: 'step' })
+    run(w, 0.1)
+    press(w, dash)
+    run(w, PHYS.dashCooldown - 0.09)
+    press(w, dash)
+    expect(w.player.canDash).toBe(false)
+    expect(w.player.dashQueued).toBeGreaterThan(0)
+    const left = w.player.dashCool
+    press(w, jump)
+    expect(w.player).toMatchObject({ grounded: false, canDash: true, powerReady: false, dashQueued: 0 })
+    expect(w.player.dashCool).toBeCloseTo(left - 1 / 120)
+    run(w, 0.1)
+    expect(count(w, 'dash')).toBe(1)
+    press(w, dash)
+    expect(count(w, 'dash')).toBe(2)
+    expect(w.player.canDash).toBe(false)
+    expect(w.player.powerReady).toBe(false)
+  })
+
+  it('su, halat, duvar ve kanat halkası önceliklidir', () => {
+    for (const action of ['swim', 'grab', 'walljump', 'wingJump'] as const) {
+      const w = mk(flat, { power: 'step' })
+      const p = w.player
+      p.y = 5 * T
+      if (action === 'swim') w.set(4, 5, SWIM)
+      if (action === 'grab') w.set(4, 5, ROPE)
+      if (action === 'walljump') {
+        w.set(3, 5, SOLID)
+        p.x = 4 * T
+      }
+      if (action === 'wingJump') p.wing = true
+      press(w, jump)
+      expect(count(w, action), action).toBe(1)
+      expect(p.powerReady, action).toBe(true)
+      expect(p.powerPulse).toBe(0)
+    }
+  })
+
+  it('yaya inerken erken basış tam zamanında sekmeye ayrılır', () => {
+    const w = mk([...flat.slice(0, 11), '    P               ', '    S               ', flat[13]], { power: 'step' })
+    w.player.vy = 105
+    run(w, 0.1, jump)
+    expect(count(w, 'perfect')).toBe(1)
+    expect(count(w, 'jump')).toBe(0)
+    expect(w.player.vy).toBeLessThan(-PHYS.springV * PERFECT_SPRING + 65)
+    expect(w.player.powerReady).toBe(true)
+  })
+
+  it('ikinci hak bekleme bitince tuşta ve atkıda kullanılabilir görünür', () => {
+    const w = mk(flat, { power: 'echo' })
+    run(w, 0.1)
+    press(w, { jump: true, jumpPressed: true })
+    run(w, 0.21, { jump: true })
+    press(w, dash)
+    expect(w.dashReady()).toBe(false)
+    run(w, PHYS.dashCooldown + 0.01)
+    expect(w.player.canDash).toBe(false)
+    expect(w.dashReady()).toBe(true)
+    press(w, dash)
+    expect(w.dashReady()).toBe(false)
+    expect(w.player.powerReady).toBe(false)
+  })
+
+  it('ek dash normal beklemeyi ve son andaki basışı korur, üçüncüsü için iniş gerekir', () => {
+    const w = mk(flat, { power: 'echo' })
+    run(w, 0.1)
+    press(w, dash)
+    run(w, PHYS.dashCooldown - 0.08)
+    press(w, dash)
+    expect(count(w, 'dash')).toBe(1)
+    expect(w.player.powerReady).toBe(true)
+    expect(w.player.dashQueued).toBeGreaterThan(0)
+    run(w, 0.09, { up: true })
+    expect(count(w, 'dash')).toBe(2)
+    expect(w.player.powerReady).toBe(false)
+    expect(w.player.powerPulse).toBeGreaterThan(POWER_PULSE - 0.04)
+    expect(w.player.dashDir).toEqual([0, -1])
+    const s = snapshot(w)
+    run(w, PHYS.dashCooldown + 0.04)
+    press(w, dash)
+    expect(count(w, 'dash')).toBe(2)
+    expect(w.player.powerPulse).toBe(0)
+    run(w, 1)
+    expect(w.player).toMatchObject({ grounded: true, canDash: true, powerReady: true })
+    restore(w, s)
+    expect(w.player.powerReady).toBe(false)
+    expect(w.player.powerPulse).toBe(s.player.powerPulse)
+    w.respawn()
+    expect(w.player).toMatchObject({ powerReady: true, powerPulse: 0 })
+  })
+
+  it('suya yeni girmişken ek dash harcanmaz, suyun doldurduğu normal dash kullanılır', () => {
+    const w = mk(flat, { power: 'echo' })
+    w.set(4, 5, SWIM)
+    Object.assign(w.player, { y: 5 * T, canDash: false })
+    press(w, dash)
+    expect(w.player).toMatchObject({ swim: true, canDash: true, powerReady: true })
+    press(w, dash)
+    expect(count(w, 'dash')).toBe(1)
+    expect(w.player.powerReady).toBe(true)
+  })
+
+  it('güçsüz parkurda ek zıplama ve ek dash kapalıdır', () => {
+    const w = mk(flat)
+    run(w, 0.1)
+    run(w, 0.18, jump)
+    press(w, jump)
+    press(w, dash)
+    run(w, PHYS.dashCooldown + 0.03)
+    press(w, dash)
+    expect(w.player).toMatchObject({ grounded: false, powerReady: false, powerPulse: 0 })
+    expect(count(w, 'jump')).toBe(1)
+    expect(count(w, 'dash')).toBe(1)
+  })
+})
 
 describe('bölüm verisi', () => {
   it.each(LEVELS.map((l) => [l.name, l]))('%s: başlangıç, çıkış, 3 hatıra, 3 bilgi', (_n, l) => {

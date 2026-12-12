@@ -15,6 +15,7 @@ export interface Macro {
   jump: number // zıpla basılı süre (0: zıplama yok)
   jump2: number // ikinci zıplama anı (duvar sekmesi), 0: yok
   dashAt: number // 0: dash yok
+  dashAgain?: number // yetenek parkurunda ikinci basış
   dashDir: [number, number]
   wait: number
   repeat?: number
@@ -61,7 +62,8 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
   const j2 = m.jump2 > 0 && t >= m.jump2 && t < m.jump2 + 0.25
   i.jump = j1 || j2
   i.jumpPressed = i.jump && !prev.jump
-  const dashNow = m.dashAt > 0 && t >= m.dashAt && t < m.dashAt + DT * 1.5
+  const dashNow = (m.dashAt > 0 && t >= m.dashAt && t < m.dashAt + DT * 1.5)
+    || (m.dashAgain !== undefined && t >= m.dashAgain && t < m.dashAgain + DT * 1.5)
   if (dashNow) {
     i.left = m.dashDir[0] < 0
     i.right = m.dashDir[0] > 0
@@ -267,8 +269,9 @@ function key(s: Snapshot, w: World) {
   // kanat halkası: havada zıplama hakkı ve yakındaki boşalmış halkalar (dolana dek kullanılamaz) durumun parçası
   const wing = w.hasWing ? (p.wing ? 'g' : '') + s.wings.flatMap(([a], i) => (!a && Math.abs(w.wings[i].x - p.x) < 260 ? [i] : [])).join('.') : ''
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
+  const power = w.level.power ? `|p${+p.powerReady}${+p.canDash}` : ''
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x)
 }
 
 export interface SolveResult {
@@ -312,6 +315,17 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   w.boss = null
   w.boss2 = null
   const ms = macros(opts.moves ?? 'all')
+  if (level.power && (!opts.moves || opts.moves === 'all')) {
+    // Yetenekli rotalarda ilk dash'in ardından ya doğrudan ikinci dash ya da bir hava adımı gelir.
+    for (const dir of [1, -1] as const) {
+      for (const dashAt of [0.18, 0.28, 0.36]) {
+        const jump2 = level.power === 'step' ? dashAt + 0.18 : 0
+        for (const dy of [0, -1]) {
+          ms.push({ dir, hold: 2.5, jump: dashAt, jump2, dashAt, dashAgain: jump2 ? jump2 + 0.25 : dashAt + 0.31, dashDir: [dir, dy], wait: 0 })
+        }
+      }
+    }
+  }
   // ilerleme yönü: Ayna Yolu'nda çıkış solda, arama da sola doğru ilerlemeyi öne alır
   const mx = (x: number) => (level.mirror ? w.cols * T - x : x)
   let far = { x: w.player.x, y: w.player.y }

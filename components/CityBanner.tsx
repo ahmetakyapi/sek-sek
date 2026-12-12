@@ -17,7 +17,7 @@ export default function CityBanner({ level, index, total, eyebrow, height = 120,
       style={{ '--bh': `${height}px`, '--bh-short': `${short ?? height}px`, '--bh-wide': `${wide ?? height}px` } as React.CSSProperties}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={cityImage(level.id)} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 45%' }} />
+      <img src={cityImage(level.city)} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 45%' }} />
       <div className="banner-light absolute inset-0" />
       {time && <CityTrail level={level} reached={reached} />}
       <div className="stamp absolute right-4 top-5 origin-top-right rotate-[5deg] text-center text-[#0c142b] shadow-lg short:top-3 short:scale-[0.7]">
@@ -108,9 +108,9 @@ export function Choice<T extends string | number>({ label, value, options, onCha
       <span className="shrink-0">{label}</span>
       {/* seçenekler eşit genişlikte; yanına sığmazsa etiketin altına kendi satırına iner: dar sütunda (molanın sağ sütunu)
           panelden taşmaz, yazısı kesilmez (1 Aralık 2026) */}
-      <span className="ml-auto grid min-w-0 max-w-[240px] shrink grow basis-[176px] auto-cols-fr grid-flow-col gap-1">
+      <span className="choice-opts ml-auto grid min-w-0 max-w-[240px] shrink grow basis-[176px] auto-cols-fr grid-flow-col">
         {options.map((o) => (
-          <button key={String(o.v)} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={`min-h-[28px] min-w-0 px-1 py-1 text-[13px] font-bold tabular-nums ${value === o.v ? 'bg-gold text-ink' : 'bg-ink/40 text-muted hover:text-cream [box-shadow:inset_0_0_0_2px_#37337a]'}`}>
+          <button key={String(o.v)} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className="min-w-0 px-1 py-1 text-[13px] font-bold tabular-nums text-muted hover:text-cream">
             {o.label}
           </button>
         ))}

@@ -264,7 +264,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
                   </p>
                   <p className="mt-0.5 truncate text-[12px] text-muted">{locked ? t('🔒 Önceki şehri bitirince açılır') : beaten ? (lang === 'en' ? boss.nameEn : boss.name) : t('Boss: ???')}</p>
                 </div>
-                <BossFigure city={l.city} className={`h-10 w-10 shrink-0 ${beaten ? '' : locked ? 'opacity-20 brightness-0' : 'opacity-40 brightness-0'}`} />
+                <BossFigure city={l.city} concealed={!beaten} className={`h-10 w-10 shrink-0 ${beaten ? '' : locked ? 'opacity-20 brightness-0' : 'opacity-40 brightness-0'}`} />
               </li>
             )
           })}

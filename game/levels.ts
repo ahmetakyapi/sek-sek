@@ -1402,7 +1402,7 @@ export const LEVELS: LevelDef[] = [
     plate: 16,
     subtitle: 'Yeşil Bursa',
     difficulty: 'Kolay',
-    note: 'Uludağ’ın eteğinde perde kurulmuş. Karagöz’ün gölgesi perdeden kaçmış diyorlar; görürsen korkma, ışığı yakınca şaşırır.',
+    note: 'Uludağ’ın eteğinde Karagöz perdesi kurulmuş. Kaçak Gölge’yi görürsen korkma, ışığı yakınca şaşırır.',
     npcs: [
       { name: 'Hayalî Sabri Usta', look: 'zanaatkar', text: 'Karagöz oynatana hayalî denir. Perde deve derisinden suretlerle, arkadaki tek bir ışıkla canlanır. Işık dönünce gölge yer değiştirir; aklında olsun.' },
       { name: 'Kozacı Feride Teyze', look: 'teyze', text: 'Koza Han’da beş yüz yıldır ipek satılır. Bir koza bin metreden uzun ipek verir, düşün! Kestane şekerlerimi gördün mü? Üçü de yolda kaldı.' },
@@ -2978,7 +2978,7 @@ export const LEVELS: LevelDef[] = [
       { name: 'Aşçı Kadri Usta', look: 'usta', text: 'Mengen’in aşçıları dünyanın mutfaklarını doyurur, çikolatamız da yol azığıdır! Hatıraları sakladım: biri Gölcük’ün yarında bir dalın üstünde, biri Abant’ın ortasındaki kayada, biri Mengen aşevinin rafında.' },
       { name: 'Ormancı Leman Abla', look: 'teyze', text: 'Kışın Abant buz tutar, kenarı bile kaydırır. Buzlu taşlarda erken dur, kaymayı hesaba kat. İleride göl donar, çözülür: buzken yürü, suyken yüz.' },
       { name: 'Kayakçı Cengiz', look: 'genc', text: 'Kartalkaya’nın pistleri benden sorulur! Raylı tahtaya bin, vadinin üstünden tepeye geç. Tepeden inince dönüp yamaca bak; karanlık bir oyuk kayakçılardan bir şey saklar.' },
-      { name: 'Hikâyeci Selami Dede', look: 'amca', text: 'Köroğlu bu dağlarda Bolu Beyi’ne kafa tuttu, Kırat’ı rüzgâr gibi koşardı. Derler ki Kırat hâlâ meydanda dolaşır. Meydan kapısından geç, yedi gölü in; at seni orada bekler.' },
+      { name: 'Hikâyeci Selami Dede', look: 'amca', text: 'Köroğlu bu dağlarda Bolu Beyi’ne kafa tuttu, Kırat’ı rüzgâr gibi koşardı. Meydan kapısından geç, yedi gölü in. Gümüş Yeleli At seni orada bekler.' },
     ],
     medals: [150, 210, 290],
     quips: ['Buzda acele eden kızağa döner.', 'Göl derin, nefes kısa.', 'Kepçe vurdu, aşçı güldü.', 'Köroğlu da düştü, kalktı.'],

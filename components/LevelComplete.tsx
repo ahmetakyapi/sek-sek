@@ -220,7 +220,7 @@ export function LevelComplete({
         {/* ── sonuç şeridi: şehrin görseli soluk zeminde; ilk bakışta "ne yaptım" */}
         <header className="lc-hero relative -mx-6 -mt-[calc(14px+1.25rem)] shrink-0 overflow-hidden px-6 pb-4 pt-[calc(10px+1.1rem)] max-sm:pb-3 short:col-span-2 short:-mx-4 short:px-4 short:pb-2 short:pt-[calc(10px+0.5rem)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cityImage(level.id)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" style={{ objectPosition: '50% 47%' }} />
+          <img src={cityImage(level.city)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" style={{ objectPosition: '50% 47%' }} />
           <div className="lc-hero-fade absolute inset-0" />
           <div className="kilim absolute inset-x-0 top-0" />
           <div className="relative flex items-center gap-4 short:gap-3">

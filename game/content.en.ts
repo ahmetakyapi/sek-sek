@@ -48,7 +48,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     subtitle: 'Green Bursa',
     item: 'Candied Chestnut',
     intro: 'From the stone lanes of Cumalıkızık to Koza Han, from the Grand Mosque to the Uludağ cable car. The first Ottoman capital, city of silk and shadow.',
-    note: 'A shadow screen has been set up at the foot of Uludağ. They say Karagöz’s shadow has run away from it; if you see it, do not be afraid. It gets confused when the light comes on.',
+    note: 'The stage is set for a Karagöz shadow play at the foot of Uludağ. If you see the Runaway Shadow, have no fear. It gets confused when the light comes on.',
     facts: [
       { title: 'The Grand Mosque', text: 'The Grand Mosque of Bursa was completed in 1399. It is known for its twenty domes and the fountain inside.' },
       { title: 'Koza Han', text: 'Koza Han was built in 1491. For centuries it was the heart of the silk cocoon trade; people still drink tea in its courtyard.' },
@@ -1536,6 +1536,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
   },
   zonguldak: {
     subtitle: 'The Bottom of the Sea, the Depth of the Mine',
+    nickname: 'Black Diamond',
     item: 'Miner’s Lamp',
     intro: 'From Kapuz Shore down to the sea floor, through the mine Uzun Mehmet opened to the underground lake of Gökgöl Cave, and on to Cehennemağzı in Ereğli. This road runs underground.',
     note: 'This page of the notebook is coal-black. In Zonguldak the sea breaks on the shore, a shift whistle sounds from the mine, drops patter in the cave lake. This time the road runs under the earth and along the bottom of the sea.',
@@ -1717,7 +1718,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Kadri Usta the Cook', text: 'The cooks of Mengen feed the kitchens of the world, and our chocolate is food for the road! I hid the keepsakes: one on a branch on the cliff at Gölcük, one on the rock in the middle of Abant, one on the shelf of the Mengen cookhouse.' },
       { name: 'Leman Abla the Forester', text: 'In winter Abant freezes over, even its shore is slippery. Stop early on the icy stones and allow for the slide. Further on the lake freezes and thaws: walk when it is ice, swim when it is water.' },
       { name: 'Cengiz the Skier', text: 'Ask me anything about the slopes of Kartalkaya! Ride the rail board over the valley to the peak. When you come down from the peak, turn and look at the slope; a dark hollow hides something from the skiers.' },
-      { name: 'Selami Dede the Storyteller', text: 'Köroğlu stood up to the Bey of Bolu in these mountains, and his steed Kırat ran like the wind. They say Kırat still roams the square. Go through the square gate and down past the seven lakes; the horse is waiting for you there.' },
+      { name: 'Selami Dede the Storyteller', text: 'Köroğlu stood up to the Bey of Bolu in these mountains, and his steed Kırat ran like the wind. Go through the square gate and down past the seven lakes. The Silver-Maned Steed awaits you there.' },
     ],
     quips: ['Rush on the ice and you become a sled.', 'The lake is deep, the breath is short.', 'The ladle struck, the cook laughed.', 'Even Köroğlu fell and got back up.'],
   },
@@ -2428,7 +2429,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
   sirnak: {
     subtitle: 'Cizre, the Tigris Bank, the Uludere Plateau, Gabar and Mount Cudi',
     item: 'Şal Şapik',
-    nickname: 'The Tigris Bank at the Foot of Cudi',
+    nickname: 'The Tigris below Mount Cudi',
     intro: 'Şırnak at the foot of Mount Cudi: Cizre, the city of Mem and Zin, with its Red Madrasa; the Tigris bank with its kelek rafts; the Uludere plateau where partridges call; the steep slopes of Gabar; and Cudi, where the ark is believed to have come to rest. The wind blows at your back: wall-jump at the madrasa, hop from raft to raft on the Tigris, never stand still on the cracked stones of the bridge and of Gabar, and fly with the feather on Cudi.',
     note: 'A thin thread of mohair is caught between these pages. The Traveller wrote: “In Şırnak the wind blows from Cudi at your back and stretches your jumps. Wall-jump in the madrasa chimney, wait for the raft on the Tigris, never stand on the cracked stones of the bridge. The stones of Gabar are the same: jump the moment you land. The peak of Cudi is close to the sky; hold on to your feather.”',
     facts: [

@@ -17,6 +17,7 @@ import SyncStatus from './SyncStatus'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { NAME, type ModeId } from '@/lib/modeHints'
 import { seenIntros } from '@/lib/recentCities'
+import type { Best } from '@/lib/storage'
 
 /** Ana menüdeki küçük simgeler. Kalınlık ve köşeler küçük boyda da aynı kalır. */
 const ICONS = {
@@ -45,7 +46,7 @@ export interface TitleDaily {
 }
 
 /**
- * Tam ekran kapak. Durak seçilince yolcu yerini şehir manzarasına bırakır.
+ * Tam ekran kapak. İstanbul'da yolcu kapak resminde, diğer duraklarda seyir terasında.
  * Yatay telefon iki sütun, dikey telefon alttan hizalı, geniş ekranda menü solda.
  */
 export default function TitleMenu(props: {
@@ -56,7 +57,7 @@ export default function TitleMenu(props: {
   scarf: { color: string; shade: string } | null
   /** yolcunun Mağaza kombini (aksesuar + görünüm): yolcu ve hesap satırı onu giyer */
   kit?: Kit
-  best: Record<string, unknown>
+  best: Record<string, Best>
   found: number
   stamps: number
   charms: number
@@ -105,39 +106,49 @@ export default function TitleMenu(props: {
   const up = (s: string) => s.toLocaleUpperCase(lang === 'en' ? 'en' : 'tr')
   const art = level.id !== 'istanbul' && hasPainting(level.id) ? level.id : props.character ?? 'uktun'
   const showRoute = !props.fresh && props.unlocked > 0
+  const stopText = level.subtitle.length > 42 && level.nickname ? level.nickname : level.subtitle
 
   return (
     <>
       <div className="title-scene" aria-hidden>
         <StopLandscape id={art} />
         <div className="cover-shadow absolute inset-0" />
+        {hasPainting(art) && <Lookout hero={props.hero.id} level={level} best={props.best[level.id]} />}
         <div className="cover-motes" />
       </div>
       <div ref={root} className="rise title-panel" data-route={showRoute}>
         <section className="min-w-0" aria-label={t('Sıradaki Durak')}>
           <h1 className="cover-logo"><HopTitle /></h1>
           <button className="pixel-btn primary cta w-full" onClick={() => (pick !== null ? props.onCity(pick) : props.onStart())} autoFocus data-primary>
+            <svg className="sunset" viewBox="0 0 260 76" preserveAspectRatio="xMaxYMax slice" aria-hidden>
+              <circle cx="146" cy="45" r="23" fill="#fff1ad" opacity=".58" />
+              <path d="M0 64 40 54 52 56 88 38 119 50 149 44 163 45 198 29 232 42 260 37V76H0Z" fill="#bc5426" opacity=".18" />
+              <path d="M0 72 43 56 68 61 96 53 137 62 193 45 216 48 260 32V76H0Z" fill="#a63d25" opacity=".21" />
+              <path d="M0 76 71 65 90 68 136 60 186 65 222 54 260 49V76Z" fill="#9a391e" opacity=".28" />
+              <path d="M113 18q5-1 9 4 2-6 8-6m-31 12q4-1 6 2 1-3 5-4" fill="none" stroke="#813d2b" strokeWidth="1.6" strokeLinecap="round" opacity=".64" />
+            </svg>
             <span className="flex min-w-0 flex-col gap-0.5 text-left">
-              <span>{allDone ? t('Serbest Gezi') : pick !== null ? t('{city} Şehrine Git', { city: level.name }) : started ? t('Devam Et') : t('Yolculuğa Başla')}</span>
-              <span className="truncate font-mono text-[13px] font-semibold opacity-85">{level.name} · {level.subtitle}</span>
+              <span>{allDone ? level.name : pick !== null ? t('{city} Şehrine Git', { city: level.name }) : started ? t('Devam Et') : t('Yolculuğa Başla')}</span>
+              <span className="truncate font-mono text-[13px] font-semibold">
+                {allDone ? t('Serbest Gezi') : pick !== null ? stopText : `${level.name} · ${stopText}`}
+              </span>
             </span>
-            <svg width="25" height="25" viewBox="0 0 24 24" className="shrink-0" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+            {allDone && <span className="ml-auto mr-2 text-[17px]">{t('Oyna')}</span>}
+            <span className="cta-arrow" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+            </span>
           </button>
           {/* yol çizgisi: bitenler turkuaz, seçili durak altın; açık bir durağa dokununca kartpostal o şehri gösterir */}
           {showRoute && <div className="cover-route">
-            <div className="mb-0.5 flex items-baseline justify-between text-[12px] font-bold tracking-[0.14em] text-muted">
+            <div className="route-heading mb-1 flex items-baseline justify-between text-[13px] font-bold text-cream">
               {/* durağın üstüne gelince başlıkta o şehrin adı ve plakası */}
               <span className="min-w-0 truncate" aria-live="polite">
                 {peek !== null ? (
                   <span className="text-cream">
-                    {up(LEVELS[peek].name)} <span className="text-gold">{String(LEVELS[peek].plate).padStart(2, '0')}</span>
+                    {LEVELS[peek].name} <span className="text-gold">{String(LEVELS[peek].plate).padStart(2, '0')}</span>
                     {props.best[LEVELS[peek].id] ? <span className="text-teal"> ✓</span> : null}
                   </span>
-                ) : allDone ? (
-                  up(t('Hepsi Bitti: Bir Şehir Seç'))
-                ) : (
-                  up(t('Yolculuk'))
-                )}
+                ) : t('Şehir Seç')}
               </span>
               <span className="flex items-baseline gap-2 tabular-nums tracking-normal text-cream">
                 {pick !== null && !allDone && (
@@ -145,9 +156,8 @@ export default function TitleMenu(props: {
                     {ic(t('↺ Sıradaki'))}
                   </button>
                 )}
-                <span>
-                  {done}
-                  <span className="text-muted">/{total}</span>
+                <span className={allDone ? 'text-teal' : 'text-cream'}>
+                  {allDone && <span aria-hidden>✓ </span>}{t('{n}/{m} şehir bitti', { n: done, m: total })}
                 </span>
               </span>
             </div>
@@ -242,7 +252,7 @@ export default function TitleMenu(props: {
                 {props.character ? props.hero.name : t('Karakter')}
                 <span aria-hidden>›</span>
               </button>
-              <span className="flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[12px] tabular-nums max-sm:hidden short:hidden">
+              <span className="cover-counts flex min-w-0 items-center justify-center gap-x-2 text-[12px] tabular-nums max-sm:hidden short:hidden">
                 <Count label={t('Hatıra')} n={props.found} m={total * 3} />
                 <Count label={t('Pul')} n={props.stamps} m={total} />
                 <Count label={t('Nazar')} n={props.charms} m={total} />
@@ -253,6 +263,28 @@ export default function TitleMenu(props: {
         </nav>
       </div>
     </>
+  )
+}
+
+/** Manzara değişirken teras ve yolcu yerinde kalır. Çevrimdışıyken eksik sahneyi gösterme. */
+function Lookout({ hero, level, best }: { hero: CharacterId; level: LevelDef; best?: Best }) {
+  const [ledge, setLedge] = useState(false)
+  const [traveller, setTraveller] = useState<CharacterId>()
+  return (
+    <div className="cover-outlook" data-ready={traveller === hero} data-ledge={ledge}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="cover-ledge" src="/resimler/seyir.webp" alt="" loading="lazy" onLoad={() => setLedge(true)} />
+      <div className="cover-lantern" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="cover-traveller" key={hero} src={`/resimler/figur/${hero}.webp`} alt="" loading="lazy" onLoad={() => setTraveller(hero)} />
+      <div key={level.id} className="cover-inscription">
+        <ItemIcon city={level.city as CityKey} taken size={48} />
+        <div>
+          <strong><span>{String(level.plate).padStart(2, '0')}</span>{level.name}</strong>
+          <p>{level.item} <b>{best?.items.filter(Boolean).length ?? 0}/3</b></p>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -294,12 +326,9 @@ function BookCard({ label, book, done, total, onClick }: { label: string; book?:
   return (
     <button data-book={book ?? 'turkiye'} className="menu-tile book-card" onClick={onClick} aria-label={`${label} ${t('Defteri')}: ${t('{n}/{m} şehir bitti', { n: done, m: total })}`}>
       <BookArt book={book} />
-      <span className="min-w-0 flex-1 leading-none">
-        <span className="font-display text-[19px] text-cream max-sm:text-[16px] short:text-[14px]">{label}</span>
-        <span className="mt-1 block whitespace-nowrap text-[12px] text-muted max-sm:hidden short:hidden">
-          <span className="font-bold text-[color:var(--tone)]">{t('Defteri')}</span>
-          <span className="ml-2 tabular-nums">{done}/{total}</span>
-        </span>
+      <span className="book-label">
+        <span className="font-display text-cream">{label}</span>
+        <span className="book-count">{done}/{total}</span>
       </span>
       <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-ink/40">
         <span className="block h-full origin-left bg-[color:var(--tone)]" style={{ transform: `scaleX(${total ? done / total : 0})` }} />
@@ -351,8 +380,9 @@ function Chip({ icon, label, aria, onClick, off }: { icon: IconName; label: stri
 /** Sayaç: tamamlanınca altın (halka yok: panel her ekranda aynı genişlikte, büyük sayılarla sığmıyordu) */
 function Count({ label, n, m }: { label: string; n: number; m: number }) {
   return (
-    <span className="whitespace-nowrap">
-      {label} <strong className={n >= m && m > 0 ? 'text-gold' : 'text-cream'}>{n}</strong>/{m}
+    <span className="grid justify-items-center gap-0.5 whitespace-nowrap leading-tight">
+      {label}
+      <span><strong className={n >= m && m > 0 ? 'text-gold' : 'text-cream'}>{n}</strong>/{m}</span>
     </span>
   )
 }
@@ -381,10 +411,21 @@ function useMenuNav(root: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current
     if (!el) return
+    const revealFocus = () => { el.dataset.navigated = 'true' }
     const items = () => [...el.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')].filter((b) => !b.closest('[data-nonav]') && b.offsetParent !== null)
     const move = (dx: number, dy: number) => {
-      const list = items()
+      revealFocus()
       const cur = document.activeElement as HTMLElement | null
+      // Yeni yolcu kutlaması açıkken odak yalnız kutlamadaki iki seçenek arasında gezer.
+      if (cur && !el.contains(cur) && cur !== document.body) {
+        const dialog = cur.closest('[aria-modal=true]')
+        if (!dialog) return false
+        const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('button:enabled')]
+        if (!buttons.length) return false
+        buttons[(buttons.indexOf(cur as HTMLButtonElement) + (dx || dy) + buttons.length) % buttons.length]?.focus()
+        return true
+      }
+      const list = items()
       if (!cur || !list.includes(cur)) return (list.find((b) => b.hasAttribute('data-primary')) ?? list[0])?.focus(), true
       const a = cur.getBoundingClientRect()
       const ax = a.left + a.width / 2
@@ -410,19 +451,36 @@ function useMenuNav(root: React.RefObject<HTMLElement | null>) {
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.target !== document.body && !el.contains(e.target as Node)) return
+      if (e.key === 'Tab') revealFocus()
+      if (e.code === 'Space' && e.target instanceof HTMLButtonElement) {
+        e.preventDefault()
+        e.stopPropagation()
+        if (!e.repeat) e.target.click()
+        return
+      }
       const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key]
       if (!d) return
-      if (move(d[0], d[1])) e.preventDefault()
+      if (move(d[0], d[1])) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
     }
-    window.addEventListener('keydown', onKey)
+    // Durakların kendi ok tuşlarından sonra, oyun girdisinin window dinleyicisinden önce.
+    document.addEventListener('keydown', onKey)
     // oyun kolu: yön tuşu ya da sol çubuk gezer, A tıklar; basılı tutunca yavaşça tekrarlar
     let raf = 0
     let held = 0
-    let prevA = false
+    let prevA = true
     const poll = (now: number) => {
-      raf = requestAnimationFrame(poll)
       const pad = (navigator.getGamepads?.() ?? []).find((g) => g?.connected)
-      if (!pad) return
+      if (!pad) {
+        raf = 0
+        held = 0
+        prevA = true
+        return
+      }
+      raf = requestAnimationFrame(poll)
       const b = (i: number) => !!pad.buttons[i]?.pressed
       const dx = b(15) || pad.axes[0] > 0.6 ? 1 : b(14) || pad.axes[0] < -0.6 ? -1 : 0
       const dy = b(13) || pad.axes[1] > 0.6 ? 1 : b(12) || pad.axes[1] < -0.6 ? -1 : 0
@@ -434,9 +492,14 @@ function useMenuNav(root: React.RefObject<HTMLElement | null>) {
       if (a && !prevA) (document.activeElement as HTMLElement | null)?.click()
       prevA = a
     }
-    raf = requestAnimationFrame(poll)
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(poll)
+    }
+    window.addEventListener('gamepadconnected', start)
+    start()
     return () => {
-      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('gamepadconnected', start)
       cancelAnimationFrame(raf)
     }
   }, [root])

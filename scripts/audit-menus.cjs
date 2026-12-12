@@ -160,6 +160,7 @@ const SCREENS = {
   'bolum-sonu-giris': [{ ...SAVE, player: { id: '00000000-0000-4000-8000-000000000001', name: 'Deniz', token: 'x'.repeat(40) } }, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:1600']],
   'bolum-sonu-paylas': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:900', 'tab:Paylaş']],
   'gunluk-sonu': [SAVE, ['Modlar', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
+  'yetenek-parkurlari': [SAVE, ['Modlar', 'Mücadeleler', 'Yetenek Parkurları']],
   'mucadeleler-kesit': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler']],
   'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler', 'Madalyaya Yakın', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
   'defter-basarim': [SAVE, ['^Defter', 'tab:Başarımlar']],
@@ -225,7 +226,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
     for (const [name, [save, steps, query]] of screens) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 800 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
-      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
+      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'powers', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
       if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       const page = await ctx.newPage()
       await page.route('**/api/scores**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, first: true, improved: true, better: { time: true, deaths: true, items: true }, bestMs: 73400, rank: 3, total: 11 } }) : r.fulfill({ json: { scores: rows(), total: 11 } })))

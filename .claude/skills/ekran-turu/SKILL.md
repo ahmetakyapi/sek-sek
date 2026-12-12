@@ -5,34 +5,50 @@ description: Sek-Sek menülerini, mobil dokunmatik oynanışı ve masaüstü kla
 
 # Sek-Sek ekran turu
 
-Önce `CLAUDE.md`, `.claude/memory/MEMORY.md` ve ilgili konu kurallarını oku. Tarayıcı çalıştırma iznini o oturumun talimatlarından belirle. İzin yoksa görüntü adımlarını çalıştırma. Hangi ekranların yalnız kod üzerinden incelendiğini raporla.
+Önce [ortak çalışma düzenini](../../../CLAUDE.md#ortak-çalışma), [oyuncu önceliklerini](../../memory/MEMORY.md) ve ilgili konu kurallarını oku.
+Kullanıcı kalıcı tarayıcı izni verdi. Masaüstü Chrome bu makinede çökebiliyor.
+Playwright'ın başsız Chromium'unu geçici ve izole profille kullanmayı tercih et. Kişisel profil veya gerçek hesap verisi gerekmez.
+Ana oturum görsel turu koordine eder. Sunucu, port, ekranlar ve çıktı dizinlerini paylaş. Aynı anda aynı turu çoğaltma.
 
 ## Görsel denetim
 
 1. `scripts/audit-menus.cjs` içindeki `SCREENS` ve `SIZES` tanımlarını kontrol et. Yeni ekrana, gerçek düğme veya sekme adlarını izleyen bir senaryo ekle. `?debug` sürüm notunu bastırır. Yeni yolcu kutlaması için ayrıca `heroSeen` kullanılır.
-2. İzin varsa yerel sunucuyu aç. Playwright bu projede harici bir test aracıdır. Çıktıyı depo dışında tut. Aşağıdaki örneklerde portu yerel sunucuya uyarla.
+2. Yerel sunucunun bu projeye ve güncel sürüme ait olduğunu doğrula. Playwright bu projede harici bir test aracıdır. Çıktıyı depo dışında her koşuya ayrı dizinde tut. Aşağıdaki örneklerde portu yerel sunucuya uyarla.
 
 ```sh
-PORT=3100 REFLOW=1 SHOT_SIZE=masaustu,dikey,yatay node scripts/audit-menus.cjs --goster /tmp/sek-tur
-PORT=3100 SIZE=dikey,yatay ONLY='=ana-menu,hesap,=mola,=sehir-karti' node scripts/audit-menus.cjs --goster /tmp/sek-dokunma
+tur="$(mktemp -d)"
+mkdir -p "$tur/genel" "$tur/telefon"
+PORT=3100 REFLOW=1 SHOT_SIZE=masaustu,dikey,yatay node scripts/audit-menus.cjs --goster "$tur/genel"
+PORT=3100 SIZE=dikey,yatay ONLY='=ana-menu,hesap,=mola,=sehir-karti' node scripts/audit-menus.cjs --goster "$tur/telefon"
 ```
 
 3. İlk komut her akışı tek kez açıp altı boyuta getirir. Dokunmatik algısı ve koşullu adımlar başlangıç boyuna göre kurulur. Bu yüzden ikinci komutla telefonu doğrudan aç. `ONLY` virgülle ayrılmış kısmi adları kabul eder. Başına eşittir işareti koyarsan yalnız tam ad eşleşir.
-4. Önce adım ve sayfa hatalarını gider. Görüntüden doğru ekrana gelindiğini kontrol et. Ardından panel taşmasını, kesilen metni, dar ekranda kilit açıklamasını ve kendi içinde kaydırılabilen son satırı denetle. Ekran boyu değişince odak veya seçim kaybolmamalı. İngilizce ve Türkçe uzun adları da incele.
+4. Altı boyut 1280×720, 1512×860, 1440×1040, 1024×640, 390×664 ve 750×342. Çok küçük telefon ve yön değişiminde 320×568 ve 844×390 sınırlarını da değerlendir.
+   İlk giriş ve devam eden kaydı ayır. Sunucunun ürettiği ilk HTML hemen tıklanabilir olmayabilir. `?debug` ile `window.__mk.world()` kurulmasını bekle.
+   Hızla girip çıkınca eski yanıtların, animasyon ve dinleyicilerin sonraki ekranı etkilemediğini kontrol et.
+   Önce adım ve sayfa hatalarını gider. Görüntüden doğru ekrana gelindiğini kontrol et. Ardından panel taşmasını, kesilen metni, dar ekranda kilit açıklamasını ve kendi içinde kaydırılabilen son satırı denetle. Ekran boyu değişince odak veya seçim kaybolmamalı. İngilizce ve Türkçe uzun adları da incele.
 5. Oyunda en az bir dikey ve bir yatay telefonda iki parmakla yön, zıplama ve Dash'i dene. Parmağı düğmeler arasında kaydır, sonra dokunmayı iptal et. Zıplamadan hemen sonra (200 ms içinde) Mola'yı aç ve devam et. Menü, süre ve hedef birlikte okunmalı. Masaüstünde Tab, oklar, Enter, Esc ve yeniden atanmış tuşlarla aynı akışa bak.
 6. `prefers-reduced-motion` ile ana eylem, saldırı işareti ve seçili durum görünür kalmalı. Performans ölçümünü üretim derlemesinde, ekran turu ve çözücüler bittikten sonra `scripts/verify-perf.cjs` ile yap. Kare sürelerini, koşulan cihaz profilini ve açık kalan denetimleri kaydet.
+
+## Node ile ölçüm ve sınırlar
+
+- İlgili kontrolleri [test tablosundan](../../../CLAUDE.md#hedefli-kontroller) seç. Şehir, boyut ve örnek sayısını kaydet.
+  Görsel ölçülerini ve şeffaflık kanalını `sharp` ile kontrol edebilirsin.
+- Yerel Node Canvas desteği varsa gerçek `World` ve `Renderer` ile aynı şehir ve hareket dizisini karşılaştır.
+  DPR, `graphics`, oyuncu sayısı, çizim süresi p95/p99 ve `syncBands` değerini kaydet. Menü ile oynanışı ayrı ölç.
+- Ekran başına hangi boyut ve dilde kontrol yapıldığını belirt. Node ölçümünden tarayıcı FPS'i, CSS taşması veya gerçek çoklu dokunma sonucu çıkarma.
+  Tarayıcı kullanılamıyorsa kod ve mevcut görüntülerden ilerle. Eski görüntünün sürümünü ve cihazda açık kalan konuları belirt.
 
 ## Harita ve hareket kontrolü
 
 - Yolcu galerisinde kilitli ve açık kartı, kıyafet önizlemesini ve PNG dışa aktarımını dene. Yedi yolcunun kapaklarını, tüm tam boy çizimlerde şeffaf payı, rehber ve zanaatkârın defter portresini kontrol et. Telefon paylaşımı iptal edildiğinde dosya indirme de başlamamalı.
 - Şehir manzarası değiştiyse küçük kartları yenile. Dikeyde odak noktası, şehir seçimi, arka plan, kapak ve skor kartı aynı durağa ait olmalı.
+- Ana menüde ilk açılışın yanında 81/81 tamamlanmış Şırnak kaydını 1799×1013 ve 390×844 boyutlarında da dene. Durak sırasındayken Home, sağ ok ve End ile İstanbul, Edirne ve Şırnak'a geç. Yolcu yalnız bir kez görünmeli. Terasta ayakların taşa bastığını, şehrin plakasını ve hatıra sayısını kontrol et.
 - Dört defterde açık, tamamlanmış, sıradaki ve kilitli durakları karşılaştır. Son şehrin bitişi `best` kaydına bağlıdır.
   Harita altlığını ilk ve son şehir açıkken kontrol et. Dar ekranda İstanbul ve Kahramanmaraş adlarını, çok duraklı rotada birbirine yakın işaretleri dene.
   Hızla şehir değiştirince son seçim ve görsel eşleşmeli. Az hareket açıkken içerik ilk karede görünür olmalı.
 - Düşüş için Bolu, Gümüşhane, Erzincan ve Hakkari'de asimetrik duvar, diken, kırılan taş, portal ve güvenli platformu ayır.
   Kısa Dash, çapraz Dash, Co-op, ikinci zıplama, uçuş ve süzülüşte yüz, el, ayak ve enerji göstergesini birlikte kontrol et.
-- Tarayıcı çalıştırılamıyorsa gerçek `World` ve `Renderer` ile yerel Canvas üzerinden oyun karelerini inceleyebilirsin.
-  Böyle bir ölçüm HTML ve dokunmatik denetimlerin ya da tarayıcı kare süresinin yerine geçmez.
 
 ## Kayıt ve içerik
 

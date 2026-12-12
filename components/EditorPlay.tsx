@@ -24,7 +24,7 @@ const STEP = 1 / 120
  * Esc düzenlemeye döner, R baştan başlatır. Dönüşte koşunun izi ve düşülen yerler ızgaraya çizilir.
  * Kayda, rekora ve deftere dokunmaz; `?ozel=` ile tam oyunda açma ayrı düğmedir.
  */
-export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit: (trace: PlayTrace) => void }) {
+export default function EditorPlay({ level, graphics, onExit }: { level: LevelDef; graphics: import('@/game/graphics').Graphics; onExit: (trace: PlayTrace) => void }) {
   const t = useT()
   const lang = useLang()
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -46,7 +46,7 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
     const el = box.current
     const inp = input.current!
     if (!cv || !el) return
-    const renderer = new Renderer(cv)
+    const renderer = new Renderer(cv, graphics)
     renderer.lang = lang === 'en' ? 'en' : 'tr'
     renderer.bossCity = level.bossOf ?? level.city
     let world = new World(level)
@@ -58,9 +58,9 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
       const h = Math.max(1, el.clientHeight)
       const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, Math.sqrt(PIXEL_BUDGET / (w * h))))
       renderer.resize(w, h, dpr)
-      renderer.setLevel(world)
     }
     fit()
+    renderer.setLevel(world)
     const ro = new ResizeObserver(fit)
     ro.observe(el)
     const leave = () => exitRef.current(trace.current)
@@ -109,7 +109,7 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
         world.events.length = 0
       } else acc = 0
       hudT += dt
-      const canDash = world.player.canDash && world.player.dashCool <= 0
+      const canDash = world.dashReady()
       if (world.started && !finished && (hudT > 0.1 || canDash !== lastDash)) {
         lastDash = canDash
         hudT = 0

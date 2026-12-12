@@ -9,7 +9,7 @@
 import { INK, blob, setInkWidth, setSoft, stroke } from './heroDraw'
 import { cbHalo, cbHaloScale, cbc } from './colorBlind'
 import type { Enemy, EnemyKind } from './sim'
-import type { CityKey } from './types'
+import { T, type CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
 type Mood = 'stern' | 'angry' | 'dizzy'
@@ -260,9 +260,9 @@ function stars(c: Ctx, y: number, t: number) {
   }
 }
 
-/** işaret: hücumdan önce kırmızı ünlem */
-function bang(c: Ctx, y: number, t: number) {
-  const k = 1 + Math.sin(t * 18) * 0.08
+/** Hücum yaklaştıkça ünlem büyür. Yönünü önceden seçenlerde yanındaki çentik de o yöne bakar. */
+function bang(c: Ctx, y: number, tense: number, dir: number) {
+  const k = 0.9 + tense * 0.22
   c.save()
   c.translate(0, y)
   c.scale(k, k)
@@ -271,17 +271,23 @@ function bang(c: Ctx, y: number, t: number) {
   c.lineWidth = 0.9
   c.fillStyle = cbc('#ff4a3a')
   c.beginPath()
-  c.moveTo(-1.2, -6.4)
-  c.lineTo(1.2, -6.4)
+  c.moveTo(-1.2, -6.6)
+  c.lineTo(1.2, -6.6)
   c.lineTo(0.6, -2.3)
   c.lineTo(-0.6, -2.3)
   c.closePath()
-  c.stroke()
-  c.fill()
-  c.beginPath()
+  c.moveTo(0.95, -0.6)
   c.arc(0, -0.6, 0.95, 0, TAU)
+  if (dir) {
+    c.moveTo(2.3 * dir, -5.6)
+    c.lineTo(4.7 * dir, -3.7)
+    c.lineTo(2.3 * dir, -1.8)
+    c.closePath()
+  }
   c.stroke()
   c.fill()
+  c.fillStyle = '#fff2c8'
+  c.fillRect(-0.8, -6.25, 1.6, 0.7)
   c.restore()
 }
 
@@ -323,6 +329,7 @@ interface Anim {
   tw2: number
   /** işaretin gerilimi 0..1: saldırı yaklaştıkça artar */
   tense: number
+  still: boolean
 }
 
 type EnemyPainter = (c: Ctx, a: Anim) => void
@@ -455,7 +462,7 @@ const ENEMIES: Record<string, EnemyPainter> = {
     const BACK_SH = beast ? '#2a3a4c' : '#4e6e8c'
     const BELLY = beast ? '#e4e2dc' : '#f6f6f0'
     // hız çizgileri: hamlede kuyruğun ardında
-    if (charge && !halo)
+    if (charge && !halo && !a.still)
       for (const [y, l, ph] of [[-7.4, 5, 0], [-5, 7, 0.4], [-2.8, 4.4, 0.7]] as const) {
         const k = (a.t * 6 + ph) % 1
         const x0 = -11.6 - k * 2.4
@@ -526,6 +533,19 @@ const ENEMIES: Record<string, EnemyPainter> = {
         BACK,
         BACK_SH,
       )
+    // Sırt yüzgecinin sıcak kenarı dinlenirken de kalır. Esoli'nin üstüne hiçbir evrede basılamaz.
+    if (!halo) {
+      c.beginPath()
+      c.moveTo(-2.7, -8.7)
+      c.quadraticCurveTo(-1.7, beast ? -10.1 : -11.1, beast ? 0 : 0.5, beast ? -12.6 : -11.2)
+      c.lineTo(0.65, -9.4)
+      c.closePath()
+      c.fillStyle = cbc('#ff5f52')
+      c.fill()
+      c.strokeStyle = '#fff0c5'
+      c.lineWidth = 0.35
+      c.stroke()
+    }
     // göğüs yüzgeci: sevimlide küçük el sallar
     if (beast) poly(c, [3, -2.8, 1.4, 0.6, 5.6, -2.4], BACK, BACK_SH)
     else ell(c, 2.4, -1.8, 1.9, 1, BACK, BACK_SH, 0.5 + f * 0.25)
@@ -992,7 +1012,7 @@ const ENEMIES: Record<string, EnemyPainter> = {
   hedgehog: (c, a) => {
     legs(c, [-2.6, 2], -1.8, '#c8b48a', a.step, 1)
     const n = 6
-    const tips: number[] = []
+    const tips: number[] | null = halo ? null : []
     shape(
       c,
       () => {
@@ -1006,7 +1026,7 @@ const ENEMIES: Record<string, EnemyPainter> = {
           const br = 1 + Math.sin(a.t * 4.6 - i * 0.8) * 0.07
           const tx = -1 + Math.cos(a1) * 7.2 * br
           const ty = -2.6 + Math.sin(a1) * 6.4 * br
-          tips.push(tx, ty)
+          tips?.push(tx, ty)
           c.lineTo(tx, ty)
           c.lineTo(-1 + Math.cos(a2) * 4.6, -2.6 + Math.sin(a2) * 3.6)
         }
@@ -1015,8 +1035,22 @@ const ENEMIES: Record<string, EnemyPainter> = {
       '#6a4a30',
       '#3a2618',
     )
-    // diken uçları açık renk: sivrilik uzaktan okunsun
-    for (let i = 0; i < tips.length; i += 2) line(c, [-1 + (tips[i] + 1) * 0.72, -2.6 + (tips[i + 1] + 2.6) * 0.72, -1 + (tips[i] + 1) * 0.93, -2.6 + (tips[i + 1] + 2.6) * 0.93], 0.55, '#f4e6c4', false)
+    // Kirpinin uçları zemindeki dikenle aynı sıcak yüzü taşır. Altı ayrı çizgi yerine tek yol.
+    if (tips) {
+      c.beginPath()
+      for (let i = 0; i < tips.length; i += 2) {
+        const dx = tips[i] + 1
+        const dy = tips[i + 1] + 2.6
+        c.moveTo(-1 + dx * 0.65, -2.6 + dy * 0.65)
+        c.lineTo(-1 + dx * 0.94, -2.6 + dy * 0.94)
+      }
+      c.strokeStyle = cbc('#ff5f52')
+      c.lineWidth = 1.25
+      c.stroke()
+      c.strokeStyle = '#fff0c5'
+      c.lineWidth = 0.55
+      c.stroke()
+    }
     const sn = Math.sin(a.t * 12) * 0.16 - a.tw * 0.6
     ell(c, 4.4, -2.6 + sn * 0.4, 2.8, 2.2, '#e0cfa8', '#b8a47a')
     dab(c, 3, -1.6 + sn * 0.4, 0.8, 0.5, 'rgba(232,150,140,0.5)')
@@ -1128,7 +1162,8 @@ const ENEMIES: Record<string, EnemyPainter> = {
     ring(false)
     c.save()
     // suda hafifçe inip kalkar; çığlıkta titrer
-    c.translate(scream ? Math.sin(a.t * 70) * 0.25 : 0, Math.sin(a.t * 2.3) * 0.3 - 1)
+    // Halka su çizgisinde kalır. Mayonun altı 18 px'lik temas kutusunun tabanına oturur.
+    c.translate(scream ? Math.sin(a.t * 70) * 0.25 : 0, Math.sin(a.t * 2.3) * 0.3 + 2.35)
     const hx = 0.6
     const hy = -10.4
     const paddle = Math.sin(a.t * 3) * 0.5
@@ -1171,11 +1206,11 @@ const ENEMIES: Record<string, EnemyPainter> = {
     // baş: işarette burnu havaya kalkar (geriye yatar), çığlıkta öne atılır
     c.save()
     c.translate(hx, hy + 3)
-    c.rotate(hm ? -0.2 : scream ? 0.06 : Math.sin(a.t * 1.6) * 0.05)
+    c.rotate(hm ? -0.2 * a.tense : scream ? 0.06 : Math.sin(a.t * 1.6) * 0.05)
     c.translate(-hx, -hy - 3)
     ell(c, hx, hy, 4.1, 3.8, SKIN, SKIN_SH)
     // yüz baktığı yöne döner; işarette ortaya, arkaya bakmaya başlar
-    const f = hm ? 0.4 : scream ? 0.3 : 0.9
+    const f = hm ? 0.9 - a.tense * 0.94 : scream ? 0.3 : 0.9
     const e1 = hx - 0.3 + f
     const e2 = hx + 1.9 + f
     const ey = hy + 0.2
@@ -1459,12 +1494,14 @@ const unknownEnemy: EnemyPainter = (c, a) => {
 export function drawEnemy(
   c: CanvasRenderingContext2D,
   species: string,
-  e: { kind: EnemyKind; state: Enemy['state']; w: number; h: number; phase: number; timer: number },
+  e: { kind: EnemyKind; state: Enemy['state']; w: number; h: number; phase: number; timer: number; vy?: number },
   x: number,
   y: number,
   sc: number,
   dir: 1 | -1,
   t: number,
+  still = false,
+  windupLeft = e.timer,
 ): void {
   const paint = ENEMIES[species] ?? unknownEnemy
   const st = e.state
@@ -1474,11 +1511,15 @@ export function drawEnemy(
   const swims = e.kind === 'shark' || e.kind === 'piranha'
   // havuz teyzesi suda durur: gölgesi yok, öne eğilmez, ünlemi yok (balonunu render.ts çizer)
   const aunt = e.kind === 'aunt'
-  // işaretin gerilimi: sayaç bittikçe artar (hamlenin geldiği an okunur)
-  const tense = st === 'windup' ? Math.min(1, Math.max(0.35, 1 - e.timer / 0.6)) : 0
-  const ph = e.phase
+  // World.updateEnemies ile aynı hazırlık süreleri. Kısa hamle de uzun hamle de aynı görsel eşiğe ulaşır.
+  const duration = e.kind === 'hopper' ? 0.4 : e.kind === 'shark' || aunt ? 0.7 : 0.5
+  const tense = st === 'windup' ? 1 - 0.65 * Math.min(1, Math.max(0, windupLeft / duration)) : 0
+  // Hareket azaltıldığında oyun saati ve fiziksel konum korunur, yalnız süs hareketleri durur.
+  if (still) t = 0
+  const ph = still ? 0 : e.phase
   const a: Anim = {
-    mood: st === 'stun' ? 'dizzy' : st === 'windup' || st === 'charge' ? 'angry' : 'stern',
+    // Köpekbalığı duraklasa da temas ölümcüldür. Ezilebilir düşmanların sarmal gözünü kullanma.
+    mood: st === 'stun' && !swims ? 'dizzy' : st === 'windup' || st === 'charge' ? 'angry' : 'stern',
     t,
     step: !walks || st === 'windup' || st === 'stun' ? 0 : Math.sin(ph * (st === 'charge' ? 34 : 13)),
     flap: swims
@@ -1493,9 +1534,10 @@ export function drawEnemy(
     tw: st === 'idle' ? twitchAt(ph, 2.3, 0.32) : 0,
     tw2: st === 'idle' ? twitchAt(ph + 1.2, 3.1, 0.4) : 0,
     tense,
+    still,
   }
   a.lag = e.kind === 'fly' || e.kind === 'bat' ? Math.sin(ph * (e.kind === 'bat' ? 15 : 19) - 0.7) : a.flap
-  const top = -e.h * 1.25 - 1.5
+  const top = -e.h * 1.25 - (e.kind === 'shark' ? 4 : 1.5)
   c.save()
   c.translate(x, y)
   c.scale(sc, sc)
@@ -1508,10 +1550,10 @@ export function drawEnemy(
   try {
     if (!flying && !swims && !aunt && st !== 'air') groundShadow(c, e.w * 0.48, st === 'stun' ? 1.1 : 1)
     c.save()
-    if (st === 'windup') c.translate(Math.sin(t * 46) * (aunt ? 0.25 : 0.2 + tense * 0.45), 0)
+    if (st === 'windup' && !still) c.translate(Math.sin(t * 46) * (aunt ? 0.25 : 0.2 + tense * 0.45), 0)
     // köpekbalığı uzun ve yassı: boyuna göre ölçeklenir (10 birim = gövde boyu)
-    let kx = e.kind === 'shark' ? e.h / 10 : e.w / 12
-    let ky = kx
+    let ky = e.kind === 'shark' ? e.h / 10 : e.w / 12
+    let kx = e.kind === 'spiky' ? e.w / 14.5 : ky
     let rot = 0
     let back = 0
     if (st === 'windup') {
@@ -1538,11 +1580,12 @@ export function drawEnemy(
       ky *= 1.12
     } else if (st === 'charge') {
       // uzama: hamlede gövde gidiş yönünde gerilir
-      if (swims) kx *= 1.1
-      else if (!aunt) {
-        kx *= 1.1
+      if (e.kind === 'shark') kx = e.w / 24
+      else if (!swims && !aunt) {
+        kx *= e.kind === 'magpie' ? 1 : 1.1
         ky *= 0.94
-        rot = e.kind === 'magpie' ? 0.42 : 0.17
+        // Saksağanın dalış eğimi simülasyondaki 4·k·(1-k) yayının türevini izler. Dipte yatay, çıkışta yukarı.
+        rot = e.kind === 'magpie' ? Math.atan2(4 * (e.vy ?? T * 3) * (1 - 2 * e.timer), T * 6) * 0.44 : 0.17
       }
     } else if (!swims && !aunt) {
       // devriye: nefes (ayak yerde kalır, gövde tabandan uzar) ve yürüyüşte adım başına yaylanma
@@ -1556,11 +1599,16 @@ export function drawEnemy(
       // yüzme dalgası: hafifçe süzülür; sersemken yan yatar
       c.translate(0, Math.sin(t * 3 + ph) * 0.4)
       if (st === 'stun') c.rotate(Math.sin(t * 4) * 0.12 + 0.12)
-    } else if (rot) c.rotate(rot)
+    } else if (rot) {
+      // Tüneğe dönerken başın yönü değişir, gövdenin merkezi temas kutusundan uzaklaşmaz.
+      if (flying) c.translate(0, -4.2)
+      c.rotate(rot)
+      if (flying) c.translate(0, 4.2)
+    }
     // kanat inerken gövde kalkar (çırpışın ağırlığı)
     if (flying && !perched && st === 'idle') c.translate(0, a.flap * 0.3)
     // hamlede ardında hız çizgileri (koç, saksağan); Esoli kendininkini çizer
-    if (st === 'charge' && (e.kind === 'charger' || e.kind === 'magpie'))
+    if (st === 'charge' && !still && (e.kind === 'charger' || e.kind === 'magpie'))
       for (let i = 0; i < 3; i++) {
         const k = (t * 5 + i * 0.37) % 1
         const yy = -e.h * (0.25 + i * 0.27)
@@ -1570,14 +1618,15 @@ export function drawEnemy(
         c.globalAlpha = 1
       }
     // dikenli tür daha kalın ve sabit parlar: üstüne basılmaz
-    haloW = e.kind === 'spiky' || e.kind === 'shark' || aunt ? 0.75 : 0.45 + Math.sin(t * 5 + ph) * 0.12
+    haloW = e.kind === 'spiky' || e.kind === 'shark' || aunt ? 0.95 : 0.45 + Math.sin(t * 5 + ph) * 0.12
     halo = true
     paint(c, a)
     halo = false
     paint(c, a)
     c.restore()
-    if (st === 'windup' && !aunt) bang(c, top, t)
-    if (st === 'stun') stars(c, top - 0.5, t)
+    // Sıçrayan havalanırken yön seçer. Daha önce yön göstermek yanıltır.
+    if (st === 'windup' && !aunt) bang(c, top, tense, e.kind === 'hopper' ? 0 : dir)
+    if (st === 'stun' && !swims) stars(c, top - 0.5, t)
   } finally {
     halo = false
     lid = 0
@@ -5739,26 +5788,25 @@ function end(c: Ctx) {
 
 /**
  * Hatıra: şehrin toplanan nesnesi; (x, y) kutunun merkezi (ekran pikseli). Süzülme (bob) çağıranındır.
- * opt.taken: alınmış hatıra soluk siluet olarak kalır (rehber ve sayaç için).
+ * Menüdeki resim henüz çözülmediyse veya çevrimdışıysa yerel şehir çizimi kalır.
  */
-export function drawKeepsake(c: CanvasRenderingContext2D, city: CityKey, x: number, y: number, sc: number, t: number, opt?: { taken?: boolean }): void {
+export function drawKeepsake(c: CanvasRenderingContext2D, city: CityKey, x: number, y: number, sc: number, t: number, image?: HTMLImageElement): void {
   begin(c, x, y, sc)
   try {
-    if (opt?.taken) c.globalAlpha = 0.28
-    else {
-      const pulse = Math.sin(t * 3)
-      glow(c, 8.6 + pulse * 0.6, 'rgba(255,222,130,0.2)')
-      burst(c, 9.6 + pulse * 0.5, t * 0.35, 'rgba(255,240,190,0.13)')
-      // hafif salınım: ipte asılı gibi iki yana yatar (süzülme çağıranındır)
-      c.rotate(Math.sin(t * 1.9) * 0.06)
+    const pulse = Math.sin(t * 3)
+    glow(c, 8.6 + pulse * 0.6, 'rgba(255,222,130,0.2)')
+    burst(c, 9.6 + pulse * 0.5, t * 0.35, 'rgba(255,240,190,0.13)')
+    c.rotate(Math.sin(t * 1.9) * 0.06)
+    if (image) {
+      c.imageSmoothingEnabled = true
+      c.drawImage(image, -7, -7, 14, 14)
+    } else {
+      const draw = KEEPSAKES[city] ?? unknownKeepsake
+      draw(c)
     }
-    ;(KEEPSAKES[city] ?? unknownKeepsake)(c)
-    if (!opt?.taken) {
-      // pırıltı: sağ üstte ve sol altta sırayla yanıp söner (saatle)
-      const k = (t * 0.9) % 1
-      if (k < 0.3) twinkle(c, 4.4, -4.4, Math.sin((k / 0.3) * Math.PI) * 1.6)
-      else if (k > 0.5 && k < 0.74) twinkle(c, -4.8, 3.2, Math.sin(((k - 0.5) / 0.24) * Math.PI) * 1.1)
-    }
+    const k = (t * 0.9) % 1
+    if (k < 0.3) twinkle(c, 4.4, -4.4, Math.sin((k / 0.3) * Math.PI) * 1.6)
+    else if (k > 0.5 && k < 0.74) twinkle(c, -4.8, 3.2, Math.sin(((k - 0.5) / 0.24) * Math.PI) * 1.1)
   } finally {
     end(c)
   }
@@ -7448,6 +7496,17 @@ export function drawThing(
       case 'spring': {
         // kutu 14x8: tabla üstte (y = -4), taban altta (y = 4); basılınca tabla 3 piksel iner
         const sq = Math.max(0, Math.min(1, opt?.squash ?? 0)) * 3
+        // İniş yaklaşırken iki uç aydınlanır. Tamponda hazır bir basış varsa ışık birleşir.
+        const charge = opt?.charge ?? 0
+        if (charge > 0) {
+          const y = (opt?.crate ? -5.3 : -4.5) + sq
+          const lit = charge === 1 ? '#8affde' : '#ffdb78'
+          dab(c, 0, y, 9, 1.7 + charge * 1.1, charge === 1 ? 'rgba(94,252,213,0.29)' : 'rgba(255,202,87,0.28)')
+          for (let d = -1; d <= 1; d += 2) {
+            line(c, [d * 6.6, y, d * (1 - charge) * 6.6, y], 0.85, lit)
+            twinkle(c, d * 6.6, y - 0.3, 1 + charge)
+          }
+        }
         if (opt?.crate) {
           for (let i = 0; i < 5; i++) ell(c, -4.8 + i * 2.4, -3.6 + sq, 1.6, 1.5, i % 2 ? '#f39a2e' : '#ffb84a')
           for (let i = 0; i < 5; i++) dab(c, -5.3 + i * 2.4, -4.2 + sq, 0.5, 0.3, 'rgba(255,244,200,0.7)', -0.5)
@@ -7458,9 +7517,10 @@ export function drawThing(
         }
         poly(c, [-5, 2.2, 5, 2.2, 5.6, 4, -5.6, 4], '#4a4458', '#2e2a3a')
         const top = -2.6 + sq
-        const pts: number[] = []
-        for (let i = 0; i <= 4; i++) pts.push(i % 2 ? 3.4 : -3.4, top + ((2.2 - top) * i) / 4)
-        line(c, pts, 0.8, '#b4bccb')
+        const pitch = (2.2 - top) / 4
+        line(c, [-3.4, top, 3.4, top + pitch, -3.4, top + pitch * 2, 3.4, top + pitch * 3, -3.4, 2.2], 0.8, '#c4d7e5')
+        dab(c, -4.1, 3.15, 0.56, 0.47, '#a8b8cd')
+        dab(c, 4.1, 3.15, 0.56, 0.47, '#a8b8cd')
         // tabla: üstte ışık çizgisi, alt kenarda gölge bandı (iki kademe); boştayken hafifçe titrer (yay gergin)
         const hum = sq ? 0 : Math.sin(t * 5) * 0.12
         poly(c, [-7, -4 + sq + hum, 7, -4 + sq + hum, 6.4, -2 + sq, -6.4, -2 + sq], accent)

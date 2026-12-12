@@ -79,6 +79,8 @@ export interface LevelDef {
   shortDash?: boolean
   /** Kanatlı (yetenek kuralı): kanat halkasının havada zıplaması her havada bir kez açık (Player.airJump) */
   wingAlways?: boolean
+  /** Özel parkurda iki iniş arasında dash hakkını yenileyen bir hava adımı (step) veya bir ek dash (echo). */
+  power?: 'step' | 'echo'
   /** Hızlı Koşu (yetenek kuralı): oyuncunun koşu hızı FAST_RUN.speed katı; dünya normal hızda */
   fastRun?: boolean
   /** Süzülüş (yetenek kuralı): havada zıplama basılıyken kısa yükseliş ve yavaş süzülüş (GLIDE; yerde dolar) */

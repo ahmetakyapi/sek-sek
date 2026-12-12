@@ -248,7 +248,7 @@ export const DAILY_RULES: Record<DailyRule, DailyRuleDef> = {
   kovala: { name: 'Kovalamaca', text: 'Bir Kangal izini sürüyor: koştukça aranı açarsın, durursan yetişir. Yakalanırsan bayraktan. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, chase: true },
   agir: { name: 'Ağır Yerçekimi', text: 'Yerçekimi güçlendi: atlayışlar kısalır, yere daha çabuk inersin. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, heavy: true },
   kisadash: { name: 'Kısa Dash', text: 'Dash yarı yarıya kısaldı: her dash’i yerini hesaplayarak at. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, shortDash: true },
-  afyok: { name: 'Af Yok', text: 'Kenardan düştüğün anda zıplama hakkın biter, erken basılan zıplama da sayılmaz: tuşa tam zamanında bas. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, noMercy: true },
+  afyok: { name: 'Af Yok', text: 'Yere basarken zıpla. Erken ya da geç basarsan zıplayamazsın. Her düşüş 3 saniye ekler.', speed: 1, perDeath: 3, perMissing: 0, noMercy: true },
   deprem: { name: 'Deprem', text: 'Yer hiç durmadan sarsılır: kadraj titrer, atlayışlar aynı kalır. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, view: { quake: true } },
   kanatli: { name: 'Kanatlı', text: 'Her havada bir kez daha zıplarsın: yere, halata ya da duvara değince kanat yenilenir. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, wingAlways: true },
   hizlikosu: { name: 'Hızlı Koşu', text: 'Koşun %30 hızlı, dünya aynı hızda: atlayışlar uzar, frenlemeyi erken yap. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, fastRun: true },

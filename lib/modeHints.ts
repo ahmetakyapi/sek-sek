@@ -18,6 +18,7 @@ export type ModeId =
   | 'rage'
   | 'chase'
   | 'rageCourses'
+  | 'powers'
   | 'challenges'
   | 'rooms'
   | 'chain'
@@ -66,6 +67,7 @@ export const NAME: Record<ModeId, string> = {
   rage: 'Sinir Bozucu',
   chase: 'Kovalamaca',
   rageCourses: 'Öfke Parkurları',
+  powers: 'Yetenek Parkurları',
   challenges: 'Mücadeleler',
   rooms: 'Kaçış Odaları',
   chain: 'Parkur Zinciri',
@@ -100,6 +102,11 @@ export const MODES: Record<ModeId, ModeMeta> = {
   rage: m('rage', 3, true, 'sinir bozucu öfke kaygan karanlık ters tuş rage cehennem', ['Her kural dünyayı bir yerinden bozar: kaygan, karanlık, ters tuşlar…', 'Kolaydan zora sıralıdır; sevdiğini seç.', 'Bitirdiğin her şehirde her kuralın kendi rekoru var.']),
   chase: m('chase', 2, true, 'kovalamaca kangal köpek chase dog', ['Bir Kangal izini sürer ve gittikçe hızlanır.', 'Durma; bulmaca ve beklemede köpek de oturur.', 'Yakalanmadan şehri bitir.']),
   rageCourses: m('rageCourses', 3, false, 'öfke parkurları parkur elle çizilmiş uzun zor rage courses'),
+  powers: m('powers', 2, true, 'yetenek parkurları hava adımı çift dash adım dünya power dash ability', [
+    'Hava Adımı ile havada tekrar zıpla ve dash hakkını yenile.',
+    'Çift Dash ile yere inmeden bir kez daha atıl.',
+    'Yere inince yeteneğin yenilenir.',
+  ], { isNew: true }),
   challenges: m('challenges', 3, false, 'parkur kesit kısa madalya challenge usta efsane kabus kâbus evren gölge dünya bant kanat ışınlanma uçuş realm nightmare', ['Zor şehirlerden kesilmiş kısa parkurlar.', 'Süreni madalya sürelerine göre geç.', 'Her parkurun en iyisi cihazında kalır.']),
   rooms: m('rooms', 3, true, 'kaçış odaları oda bulmaca anahtar sandık hazine ışınlanma kapı portal uçuş tüy kafa escape room puzzle key chest teleport flight', ['Her oda kapalı bir bulmaca: anahtarı bul, sandığı aç, gizli köprü belirsin.', 'Işınlanma kapıları eşine çıkar; hangisinin nereye gittiğini çöz. Tüy kısa bir uçuş verir.', 'Önce düşün, sonra koş: çıkışa en hızlı varan sıralamada.']),
   chain: m('chain', 3, false, 'parkur zinciri usta efsane kabus kâbus can arka arkaya mücadele chain gauntlet master legend nightmare lives', ['Bir kademe seç: Usta, Efsane ya da Kâbus; o kademenin açık parkurları sırayla gelir.', 'Zincir boyunca beş canın var: her düşüş bir can, bayraktan sürersin.', 'Hepsini bitir; toplam süren ve kalan canın kademenin rekoru olur.']),
@@ -153,7 +160,7 @@ export interface Tile {
 
 /** Kutucuk sırası (ızgaradaki sıra, aile aile): ilk dokuzu sayı tuşlarıyla odaklanır; Mücadeleler en başta (5 Aralık 2026, kullanıcı) */
 export const TILES: Tile[] = [
-  { id: 'mucadele', name: 'Mücadeleler', family: 'yol', variants: ['challenges', 'rooms', 'chain', 'kumsaati'] },
+  { id: 'mucadele', name: 'Mücadeleler', family: 'yol', variants: ['challenges', 'powers', 'rooms', 'chain', 'kumsaati'] },
   { id: 'kural', name: 'Kurallı Koşu', family: 'yol', variants: ['rules', 'cark'] },
   { id: 'sinir', name: 'Sinir Bozucu', family: 'yol', variants: ['rage', 'chase', 'rageCourses'] },
   { id: 'speedrun', name: 'Speedrun', family: 'yol', variants: ['tour', 'aynaTour', 'mirror'] },

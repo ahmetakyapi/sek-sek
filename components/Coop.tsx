@@ -114,7 +114,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
   const t = useT()
   const lng = useLang()
   const open = LEVELS.slice(0, Math.min(unlocked, LEVELS.length - 1) + 1)
-  const courses = ALL_CHALLENGES.filter((c) => finished.has(c.level))
+  const courses = ALL_CHALLENGES.filter((c) => c.power || finished.has(c.level))
   const [plan, setPlan] = useState<CoopPlan>(
     () =>
       initial ?? {
@@ -225,14 +225,14 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
               {mode === 'boss' && (
                 <div className="mt-4 flex min-h-0 flex-1 flex-col short:mt-0">
                   <SectionTitle title={t('Arena')} note={t('Yuvaya dokun, listeden boss seç')} tone="var(--color-coral)" className="short:hidden" />
-                  {/* seçilen boss'lar: canlı çizim; tıklanan yuva yandaki listeden doldurulur */}
+                  {/* seçilen boss portreleri; tıklanan yuva yandaki listeden doldurulur */}
                   <div className="mt-2 grid grid-cols-2 gap-2 short:mt-0" style={{ '--tone': 'var(--color-coral)' } as React.CSSProperties}>
                     {(['a', 'b'] as const).map((k) => {
                       const i = boss[k]
                       return (
                         <div key={k} className="relative flex min-h-0">
                           <button onClick={() => setSlot(k)} aria-pressed={slot === k} className="seg-opt flex min-h-[84px] w-full items-center gap-2 px-2 py-2 text-left max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:text-center short:min-h-[60px]">
-                            {i !== null ? <BossFigure city={LEVELS[i].city} className="h-14 w-20 shrink-0 max-sm:h-11 max-sm:w-16 short:h-10 short:w-14" /> : <span className="flex h-14 w-20 shrink-0 items-center justify-center text-3xl text-muted max-sm:h-11 short:h-10 short:w-14">＋</span>}
+                            {i !== null ? <BossFigure city={LEVELS[i].city} className="h-14 w-14 shrink-0 max-sm:h-11 max-sm:w-11 short:h-10 short:w-10" /> : <span className="flex h-14 w-20 shrink-0 items-center justify-center text-3xl text-muted max-sm:h-11 short:h-10 short:w-14">＋</span>}
                             <span className="min-w-0 pr-5 max-sm:pr-0">
                               <span className="block text-[12px] font-semibold text-muted">{k === 'a' ? t('1. Boss') : t('2. Boss')}</span>
                               <span className="block text-[14px] font-semibold leading-tight text-cream">{i !== null ? bossName(i) : t('İsteğe Bağlı')}</span>
@@ -268,7 +268,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
             <div className="flex min-h-0 flex-col">
               <SectionTitle
                 title={mode === 'yol' ? t('Şehir') : mode === 'parkur' ? t('Parkur') : slot === 'a' ? t('1. Boss’u Seç') : t('2. Boss’u Seç')}
-                note={mode === 'parkur' ? (courses.length ? t('Bitirdiğin Zor şehirlerden') : undefined) : mode === 'yol' ? t('Açtığın şehirlerden biri') : t('Arena birinci boss’un şehri')}
+                note={mode === 'parkur' ? (courses.length ? t('Yetenek Parkurları herkese açık') : undefined) : mode === 'yol' ? t('Açtığın şehirlerden biri') : t('Arena birinci boss’un şehri')}
                 tone={mode === 'boss' ? 'var(--color-coral)' : 'var(--color-gold)'}
               />
               {mode === 'parkur' ? (
@@ -285,7 +285,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
                           <span className="min-w-0 flex-1 leading-tight">
                             <span className="block text-[14px] font-semibold">{t(c.name)}</span>
                             <span className="block text-[12px] text-muted short:hidden">
-                              {lvl.name} · {rage ? t('Öfke Parkuru') : t('Mücadele')}
+                              {lvl.name} · {c.power ? t(c.power === 'step' ? 'Hava Adımı' : 'Çift Dash') : rage ? t('Öfke Parkuru') : t('Mücadele')}
                             </span>
                           </span>
                           {won !== undefined ? <span className="shrink-0 text-[13px] tabular-nums text-gold">★ {formatTime(won)}</span> : rage ? <span className="shrink-0 text-[13px] text-coral">🔥</span> : null}
@@ -363,7 +363,7 @@ interface CoopHud {
  * Olaylar onları üreten adıma göre oyunculara yazılır (kim düştü, kim hatıra aldı, kim boss'a bastı).
  * İlerlemeye ve şehir rekorlarına dokunmaz.
  */
-export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit }: { plan: CoopPlan; /** her yolcunun Mağaza'daki atkısı ve kombini: her oyuncu seçtiği karakterin kılığını giyer */ looks?: Partial<Record<CharacterId, HeroLook>>; sound: Sound | null; /** iki oyuncunun tuşları (save.duoKeys); molada değişirse hemen uyar */ keys: DuoKeys; onKeys: (k: DuoKeys) => void; onDone: (r: CoopResult) => void; onQuit: () => void }) {
+export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDone, onQuit }: { plan: CoopPlan; graphics?: import('@/game/graphics').Graphics; /** her yolcunun Mağaza'daki atkısı ve kombini: her oyuncu seçtiği karakterin kılığını giyer */ looks?: Partial<Record<CharacterId, HeroLook>>; sound: Sound | null; /** iki oyuncunun tuşları (save.duoKeys); molada değişirse hemen uyar */ keys: DuoKeys; onKeys: (k: DuoKeys) => void; onDone: (r: CoopResult) => void; onQuit: () => void }) {
   const keysRef = useRef(keys)
   keysRef.current = keys
   const t = useT()
@@ -385,7 +385,7 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
 
   useEffect(() => {
     const c = canvas.current!
-    const renderer = new Renderer(c)
+    const renderer = new Renderer(c, graphics)
     renderer.character = CHARACTERS[heroes[0]]
     renderer.partnerLook = heroes[1]
     const l0 = looks?.[heroes[0]]
@@ -417,9 +417,9 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
     const tether = plan.shortRope ? 0.45 : 0.8
     const fit = () => {
       renderer.resize(c.clientWidth || window.innerWidth, c.clientHeight || window.innerHeight, Math.min(window.devicePixelRatio || 1, 3))
-      renderer.setLevel(world)
     }
     fit()
+    renderer.setLevel(world)
     window.addEventListener('resize', fit)
 
     const keys = new Set<string>()
@@ -704,7 +704,7 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
           }
         }
       } else acc = 0
-      renderer.render(world, dt, ph === 'run' ? acc / STEP : 1)
+      renderer.render(world, dt, ph === 'run' ? acc / STEP : 1, ph === 'run')
       drawTags()
     }
     raf = requestAnimationFrame(frame)

@@ -5,7 +5,8 @@ import { CHARACTERS, CHARACTER_IDS, europeDone, heroOpen, isCharacterId, playabl
 import { NPC_LOOKS } from '../lib/customLevel'
 import { CHARACTERS_EN } from '../game/content.en'
 import { LOOKS, PLATE, brushAt, forkAt, newPose, withOwnHead } from '../game/heroDraw'
-import { AMERICA, ASIA, EUROPE, LEVELS } from '../game/levels'
+import { bossArt, keepsakeArt } from '../game/paintings'
+import { ALL_LEVELS, AMERICA, ASIA, EUROPE, LEVELS } from '../game/levels'
 import { OWN_HAIR, optionsFor } from '../game/looks'
 import { OUTFIT_SETS, setsFor } from '../game/sets'
 import { SIG_DUR, idlePose, signatureOf } from '../game/stance'
@@ -24,6 +25,15 @@ it('galeride her kılığın portresi ve tam boyu, her yolcunun İstanbul kapağ
     }
   }
   for (const id of CHARACTER_IDS) expect(existsSync(`public/resimler/${id}.webp`), id).toBe(true)
+})
+
+it('her şehrin boss portresi ve hatırası var', () => {
+  for (const l of ALL_LEVELS) {
+    for (const asset of [bossArt(l.city), keepsakeArt(l.city)]) {
+      const file = `public/resimler/${asset}.webp`
+      expect(existsSync(file), file).toBe(true)
+    }
+  }
 })
 
 describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {

@@ -2260,7 +2260,14 @@ export interface Layers {
   near: HTMLCanvasElement
 }
 
-function layer(draw: (c: Ctx) => void): HTMLCanvasElement {
+type LayerPlan = Record<keyof Layers, () => HTMLCanvasElement>
+
+/** Boyanmış manzarada yalnız yakın siluet çizilir. Diğer iki tuvali hiç ayırma. */
+function layer(draw: (c: Ctx) => void) {
+  return () => renderLayer(draw)
+}
+
+function renderLayer(draw: (c: Ctx) => void): HTMLCanvasElement {
   const cv = document.createElement('canvas')
   cv.width = LAYER_W * LK
   cv.height = LAYER_H * LK
@@ -2315,16 +2322,20 @@ function palm(c: Ctx, x: number, base: number, color: string) {
 }
 
 /** Şehrin üç parallax katmanı; `k` çözünürlük katı (oyun arka tamponunun katı; küçük resim ve düzenleyici 1 kullanır) */
-export function buildLayers(city: CityKey, k = 1): Layers {
+export function buildLayers(city: CityKey, k?: number): Layers
+export function buildLayers(city: CityKey, k: number, nearOnly: boolean): Layers | Pick<Layers, 'near'>
+export function buildLayers(city: CityKey, k = 1, nearOnly = false) {
   LK = k
   try {
-    return buildLayersAt(city)
+    const plan = buildLayersAt(city)
+    if (nearOnly) return { near: plan.near() }
+    return { far: plan.far(), mid: plan.mid(), near: plan.near() }
   } finally {
     LK = 1
   }
 }
 
-function buildLayersAt(city: CityKey): Layers {
+function buildLayersAt(city: CityKey): LayerPlan {
   const s = CITY[city]
   const B = LAYER_H
   switch (city) {
@@ -4693,7 +4704,7 @@ function buildLayersAt(city: CityKey): Layers {
 /** Mardin: arkada Mezopotamya ovası (tarla şeritleri, ufukta pus); ortada kalenin oturduğu tepe, yamaçtan basamak basamak
  *  inen bal rengi taş evler (bir evin damı öbürünün terası), Ulu Cami'nin oluklu minaresi ve dilimli kubbesi, Zinciriye'nin
  *  ak kubbeleri, kale surları ve beyaz radar kubbeleri; önde abbaralı, kemer pencereli, damında kerevet olan taş evler */
-function mardinLayers(B: number): Layers {
+function mardinLayers(B: number): LayerPlan {
   const TAU = Math.PI * 2
   // kemer pencere: koyu boşluk, tepede yarım yuvarlak; ışıklı taş söve
   const archWin = (c: Ctx, x: number, y: number, w: number, h: number, dark: string, frame: string | null) => {
@@ -4862,7 +4873,7 @@ function seg(c: Ctx, x0: number, y0: number, x1: number, y1: number, color: stri
 }
 
 /** Zonguldak: yağmurlu Karadeniz, yamaçta evler, maden kuyusu kuleleri, kömür yığınları; önde liman vinci ve vagonlar */
-function zonguldakLayers(s: CityStyle, B: number): Layers {
+function zonguldakLayers(s: CityStyle, B: number): LayerPlan {
   // maden kuyusu kulesi: iki ayaklı kafes çerçeve, tepede iki çark, arkada eğik payanda; altında kuyu binası
   const headframe = (c: Ctx, x: number, base: number, h: number, col: string, lit: string, t: number) => {
     const top = base - h
@@ -5041,7 +5052,7 @@ function zonguldakLayers(s: CityStyle, B: number): Layers {
 
 /** Aydın: Efes. Uzakta Panayır Dağı'nın yamacına oyulmuş Büyük Tiyatro ve Selçuk'taki tek Artemis sütunu (tepesinde leylek yuvası),
  * ortada Celsus Kütüphanesi'nin iki katlı cephesi ve zeytinlik, önde devrik sütun kaideleri, incir ağaçları ve selvi */
-function aydinLayers(s: CityStyle, B: number): Layers {
+function aydinLayers(s: CityStyle, B: number): LayerPlan {
   const MARBLE = '#f0ece2'
   const MARBLE_SH = '#c4beb0'
   const MARBLE_DK = '#8c8678'
@@ -5155,7 +5166,7 @@ function aydinLayers(s: CityStyle, B: number): Layers {
 }
 
 /** Mersin: Toroslar, denizde Kızkalesi, kıyıda Metropol kulesi ve apartmanlar, önde marina: yelkenli direkleri, palmiyeler */
-function mersinLayers(s: CityStyle, B: number): Layers {
+function mersinLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       // Toroslar: mor-mavi sırtlar, tepelerinde ince kar
@@ -5261,7 +5272,7 @@ function mersinLayers(s: CityStyle, B: number): Layers {
 }
 
 /** Balıkesir: Kaz Dağları’nın çamlı sırtı, gökte pelikanlar ve leylekler, Manyas’ın sazlığı; Ayvalık’ın taş evleri, zeytinlik ve Saat Kulesi */
-function balikesirLayers(s: CityStyle, B: number): Layers {
+function balikesirLayers(s: CityStyle, B: number): LayerPlan {
   // gökte süzülen kuş: açık kanat, gövde, gaga; pelikanda turuncu gaga ve kara kanat ucu, leylekte kırmızı gaga
   const bird = (c: Ctx, x: number, y: number, k: number, pelican: boolean) => {
     const W = pelican ? '#f4f4f0' : '#f8f6f2'
@@ -5398,7 +5409,7 @@ function balikesirLayers(s: CityStyle, B: number): Layers {
 }
 
 /** Elazığ: karlı dağlar ve Hazar Gölü, kayalık tepede Harput Kalesi ve surları, eğri tuğla minare, Buzluk Mağarası’nın buzlu ağzı; önde bağlar */
-function elazigLayers(s: CityStyle, B: number): Layers {
+function elazigLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       // Doğu Toroslar: karlı sıra
@@ -5518,7 +5529,7 @@ function elazigLayers(s: CityStyle, B: number): Layers {
 
 /** Afyon: ufukta yayla ve Frig Vadisi'nin peri bacaları; ortada sarp kara volkanik kayanın tepesinde Afyon Kalesi,
  *  eteğinde kubbeli kaplıcalar ve termal oteller, yükselen buhar; yanda Aslantaş; önde mermer ocağı, çınar ve söğüt */
-function afyonLayers(s: CityStyle, B: number): Layers {
+function afyonLayers(s: CityStyle, B: number): LayerPlan {
   // buhar bulutu: üst üste binen soluk diskler (aşağıda yoğun, yukarı inceler)
   const steamCloud = (c: Ctx, x: number, y: number, h: number, seed: number) => {
     const r = rng(seed)
@@ -5708,7 +5719,7 @@ function afyonLayers(s: CityStyle, B: number): Layers {
 
 /** Adıyaman: gün doğumunda Nemrut Dağı, tepesinde çakıl tümülüs, terasta taş heykeller ve dibine düşmüş başları; Fırat vadisi;
  * Cendere'nin tek kemerli Roma köprüsü ve sütunları, Perre'nin kaya mezarları, düz damlı evler; önde tütün dizileri ve fıstık ağaçları */
-function adiyamanLayers(s: CityStyle, B: number): Layers {
+function adiyamanLayers(s: CityStyle, B: number): LayerPlan {
   // Nemrut'un taş başı: sivri külahlı (tiara) yüz, sol yüz ılık, sağ yüz gölge; h: yüz boyu
   const head = (c: Ctx, x: number, base: number, h: number, lit: string, mid: string, dark: string) => {
     const w = Math.max(3, Math.round(h * 0.7))
@@ -5922,7 +5933,7 @@ function adiyamanLayers(s: CityStyle, B: number): Layers {
 
 /** Kastamonu: Ilgaz'ın karlı doruklarının önünde karaçam ormanı, kayalık tepede burçlu Kastamonu Kalesi, Nasrullah'ın
  * çıkmalı konakları ve kurşun kubbeli camisi; önde Horma Kanyonu'nun yarları, kayaya çakılmış ahşap yol ve şelale */
-function kastamonuLayers(s: CityStyle, B: number): Layers {
+function kastamonuLayers(s: CityStyle, B: number): LayerPlan {
   // karaçam: kat kat üçgen dal kümeleri, sol yanı ışıkta; h: boy
   const pine = (c: Ctx, x: number, base: number, h: number, lit: string, dark: string, deep: string) => {
     rect(c, x, base - Math.round(h * 0.25), 2, Math.round(h * 0.25), '#4a3626')
@@ -6080,7 +6091,7 @@ function kastamonuLayers(s: CityStyle, B: number): Layers {
 
 /** Kütahya: uzakta Aizanoi'nin Zeus Tapınağı sütunları; ortada kale tepesinin yuvarlak burçlu surları, çini atölyelerinin
  *  tuğla fırın bacaları ve Germiyan konakları; önde çini panolu bahçe duvarı, laleler ve kavaklar */
-function kutahyaLayers(s: CityStyle, B: number): Layers {
+function kutahyaLayers(s: CityStyle, B: number): LayerPlan {
   // çini atölyesinin fırın bacası: tuğla gövde, yukarı incelir; ağzında ince duman
   const kiln = (c: Ctx, x: number, base: number, h: number) => {
     for (let i = 0; i < h; i++) {
@@ -6241,7 +6252,7 @@ function kutahyaLayers(s: CityStyle, B: number): Layers {
 
 /** Samsun: Karadeniz'de Bandırma Vapuru; solda Amisos Tepesi'nin tümülüsleri ve denize inen teleferik hattı; ortada sahil
  *  şehri; önde Kızılırmak deltasının sazlıkları, su kanalı, balıkçıllar ve uçuşan kuşlar */
-function samsunLayers(s: CityStyle, B: number): Layers {
+function samsunLayers(s: CityStyle, B: number): LayerPlan {
   // saz: ince yeşil-sarı gövde, tepesinde kahve püskül
   const reed = (c: Ctx, x: number, base: number, h: number, lean: number) => {
     for (let i = 0; i < h; i++) rect(c, x + Math.round((i / h) * lean), base - i, 1, 1, i < h * 0.4 ? '#4e7a46' : i % 3 ? '#7aa050' : '#9ab860')
@@ -6380,7 +6391,7 @@ function samsunLayers(s: CityStyle, B: number): Layers {
 
 /** Isparta: arkada Davraz Dağı'nın karlı doruğu ve Eğirdir Gölü'nün mavi-yeşil suyu; ortada gül ve lavanta tarlalarıyla
  *  sıra sıra çizgili tepeler, kireçtaşı burunda Eğirdir Kalesi; önde gül fidanları, lavanta öbekleri ve kuru taş duvar */
-function ispartaLayers(s: CityStyle, B: number): Layers {
+function ispartaLayers(s: CityStyle, B: number): LayerPlan {
   // tarla sırası: tepenin üstünden dibine ılık-serin iki tonlu şeritler; aralarda yeşil
   const rows = (c: Ctx, x: number, y0: number, y1: number, kind: 'rose' | 'lav' | 'green') => {
     for (let y = y0 + 1; y < y1; y++) {
@@ -6536,7 +6547,7 @@ function ispartaLayers(s: CityStyle, B: number): Layers {
 
 /** Kahramanmaraş: arkada Ahır Dağı'nın çam ormanlı koyu yamaçları; ortada tepedeki kale surları, Ulu Cami'nin taş minaresi ve
  *  yamaca dizilen krem taş evler; önde krem taş bahçe duvarı, iplere dizilmiş kırmızı biberler ve çamlar */
-function kahramanmarasLayers(s: CityStyle, B: number): Layers {
+function kahramanmarasLayers(s: CityStyle, B: number): LayerPlan {
   // çam: koyu, sivri; sol yanı ışıkta
   const pine = (c: Ctx, x: number, base: number, h: number, dark = '#26402e', light = '#3e6044') => {
     rect(c, x, base - 3, 1, 3, '#3a2a20')
@@ -6729,7 +6740,7 @@ function mist(c: Ctx, y0: number, y1: number, rgb: string, a0: number, a1: numbe
 
 /** Manisa: arkada Spil Dağı'nın sarp mor kütlesi ve Ağlayan Kaya; ortada Sultaniye bağlarının sıra sıra asmaları, Sardes'in iyon
  *  sütunları ve Mermer Avlu, Sultan Camii'nin kubbesi ve iki minaresi, zeytin ve servi; önde asma çardağı, üzüm salkımları, kurutma sergileri */
-function manisaLayers(s: CityStyle, B: number): Layers {
+function manisaLayers(s: CityStyle, B: number): LayerPlan {
   // iyon sütunu: yivli mermer gövde, sol yanı ışıkta; başlıkta iki yanda sarmal (volüt)
   const column = (c: Ctx, x: number, base: number, h: number, capital = true) => {
     rect(c, x, base - h, 5, h, '#e6d8b8')
@@ -6969,7 +6980,7 @@ function manisaLayers(s: CityStyle, B: number): Layers {
 
 /** Bolu: arkada Kartalkaya'nın gün doğumunda pembeleşen karlı tepeleri, puslu göknar sırtı ve donmuş Abant Gölü; ortada karlı göknar
  *  ormanı, Yedigöller'in basamaklı gölleri, bacası tüten ahşap dağ evleri ve bakır yapraklı kayınlar; önde karlı göknar, çit, odun yığını */
-function boluLayers(s: CityStyle, B: number): Layers {
+function boluLayers(s: CityStyle, B: number): LayerPlan {
   // karlı göknar: kat kat dallar, her katın üstünde kar (sol yanı pembe-beyaz, sağı mavi gölge)
   const fir = (c: Ctx, x: number, base: number, h: number, dark = '#22443a', light = '#3a6650') => {
     rect(c, x, base - 3, 2, 3, '#4a3428')
@@ -7157,7 +7168,7 @@ function boluLayers(s: CityStyle, B: number): Layers {
 /** Erzincan: arkada Munzur'un ikindide şeftaliye dönen karlı sırtları; ortada Karanlık Kanyon'un kızıl kat kat kaya duvarları,
  *  kayaya oyulmuş Taş Yolu ve tünel ağızları, dipte Fırat, Girlevik'in donmuş şelalesi, yamaçta Kemaliye evleri ve dut ağaçları;
  *  önde kızıl taş duvar, dut ağaçları, iplere serilmiş pestil ve köme */
-function erzincanLayers(s: CityStyle, B: number): Layers {
+function erzincanLayers(s: CityStyle, B: number): LayerPlan {
   // dut ağacı: koyu yeşil yuvarlak taç, aralarda mor ve beyaz dut
   const mulberry = (c: Ctx, x: number, base: number, w: number) => {
     rect(c, x, base - w, 2, w, '#5a3c2c')
@@ -7358,7 +7369,7 @@ function erzincanLayers(s: CityStyle, B: number): Layers {
 /** Tekirdağ: arkada gün batımında parıldayan Marmara ve Ganos Dağı'nın sırtında beyaz rüzgâr gülleri; ortada Uçmakdere'nin bağlı
  *  yamacı ve üstünde süzülen yamaç paraşütleri, Rüstem Paşa Camii, Rakoczi Müzesi'nin ahşap konağı, iskele ve deniz feneri;
  *  önde Şarköy bağları ve Trakya'nın ayçiçekleri */
-function tekirdagLayers(s: CityStyle, B: number): Layers {
+function tekirdagLayers(s: CityStyle, B: number): LayerPlan {
   // rüzgâr gülü: ince beyaz kule (sol yanı ışıkta), göbek, üç kanat
   const turbine = (c: Ctx, x: number, base: number, h: number, a: number) => {
     rect(c, x, base - h, 1, h, '#f6ecee')
@@ -7603,7 +7614,7 @@ function tekirdagLayers(s: CityStyle, B: number): Layers {
 /** Gümüşhane: arkada Zigana'nın karlı sivri doruklarıyla ladin dişli sırtlar ve aralarında sis; ortada sarp yeşil vadi, yamaca
  *  tutunmuş Santa Harabeleri'nin taş evleri ve kilisesi, karşı yamaçta ahşap dikmeli eski gümüş madeni ağızları, vagon rayı ve
  *  dipte dere; önde karlı ladinler, ray, gümüş pırıltılı cevher yığınları */
-function gumushaneLayers(s: CityStyle, B: number): Layers {
+function gumushaneLayers(s: CityStyle, B: number): LayerPlan {
   // ladin: kat kat dallı sivri çam; sol yarısı ışıkta, isteğe bağlı karlı dal uçları
   const spruce = (c: Ctx, x: number, base: number, h: number, dark: string, lit: string, snow: string | null = null) => {
     rect(c, x, base - 3, 1, 3, '#4a3a2c')
@@ -7841,7 +7852,7 @@ function gumushaneLayers(s: CityStyle, B: number): Layers {
 /** Tunceli: arkada sabah ışığında pembe-altın Munzur Dağları ve Ovacık'ın geniş yaylası; ortada Munzur Vadisi'nin kireçtaşı
  *  yarı, kayadan fışkıran Munzur Gözeleri, yeşil-mavi Munzur Çayı, Keban Baraj Gölü'nde kayalık üstünde Pertek Kalesi;
  *  önde meşe çalıları, renkli arı kovanları ve yayla çiçekleri */
-function tunceliLayers(s: CityStyle, B: number): Layers {
+function tunceliLayers(s: CityStyle, B: number): LayerPlan {
   // arı kovanı: boyalı tahta kutu, ışıklı kapak, uçuş deliği, ayaklar
   const hive = (c: Ctx, x: number, base: number, col: string) => {
     rect(c, x + 1, base - 3, 1, 3, '#5a4030')
@@ -8048,7 +8059,7 @@ function tunceliLayers(s: CityStyle, B: number): Layers {
 /** Burdur: uzakta Toros eteğinin lavanta sırtları ve tuzlu Burdur Gölü'nde pembe flamingo sıraları; ortada yamaçta Sagalassos'un
  *  sütunları ve Antoninler Çeşmesi, İnsuyu'nun kaya ağzı, Taş Oda konağı, sağda Salda'nın bembeyaz kumsalı, turkuaz suyu ve karaçamlar;
  *  önde kıyı sazları, ak kayalar ve ceviz ağaçları */
-function burdurLayers(s: CityStyle, B: number): Layers {
+function burdurLayers(s: CityStyle, B: number): LayerPlan {
   // karaçam: koyu, katlı; ışığa (sola) bakan yanı ılık
   const pine = (c: Ctx, x: number, base: number, h: number) => {
     rect(c, x, base - 4, 1, 4, '#4a3a2c')
@@ -8266,7 +8277,7 @@ function burdurLayers(s: CityStyle, B: number): Layers {
 /** Aksaray: uzakta Hasan Dağı'nın karlı ikiz konisi ve Tuz Gölü'nün pembe-beyaz sonsuz düzlüğü; ortada Ihlara Vadisi'nin
  *  bej-pembe tüf yarı ve kayaya oyulmuş kilise ağızları, Melendiz Çayı ve kavaklar, Sultanhanı Kervansarayı'nın taçkapısı;
  *  önde bozkır otu, tüf kayalar ve serilmiş Taşpınar halıları */
-function aksarayLayers(s: CityStyle, B: number): Layers {
+function aksarayLayers(s: CityStyle, B: number): LayerPlan {
   // kavak: ince uzun, altın-yeşil; solu ışıkta
   const poplar = (c: Ctx, x: number, base: number, h: number) => {
     rect(c, x, base - 4, 1, 4, '#6a5440')
@@ -8461,7 +8472,7 @@ function aksarayLayers(s: CityStyle, B: number): Layers {
 
 /** Hakkari: uzakta Cilo-Sat'ın bıçak gibi karlı zirveleri ve buzulu; ortada Zap'ın dik yamaçlı vadisi, köpüklü süt-turkuaz su,
  *  asma köprü, yamaca basamak basamak düz damlı taş evler ve Meydan Medresesi; önde Berçelan yaylası: çiçekler, ters laleler, kıl çadırlar */
-function hakkariLayers(s: CityStyle, B: number): Layers {
+function hakkariLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       // Cilo-Sat: keskin, yüksek dişler (boyları değişken); kar çok, kaburgalarda kara kaya
@@ -8705,7 +8716,7 @@ function strataBluff(c: Ctx, top: (x: number) => number, bottom: number, bands: 
 /** Sakarya: uzakta Samanlı Dağları'nın sisli mavi-yeşil sırtları ve Sapanca Gölü'nün sabah aynası; ortada Acarlar Longozu'nun
  *  suya basmış dişbudak ormanı, Justinianus Köprüsü'nün (Beşköprü) taş kemerleri ve zafer takı, Taraklı'nın cumbalı ahşap
  *  konakları; önde sazlık, nilüfer ve fındık çalıları */
-function sakaryaLayers(s: CityStyle, B: number): Layers {
+function sakaryaLayers(s: CityStyle, B: number): LayerPlan {
   // dişbudak: ince gövde, katlı yuvarlak taç; ışığa bakan sol yanı ılık; uzaktaki sisle maviye çalar
   const ash = (c: Ctx, x: number, base: number, h: number, far: boolean, r: () => number) => {
     const k = Math.max(3, Math.round(h * 0.28))
@@ -8944,7 +8955,7 @@ function sakaryaLayers(s: CityStyle, B: number): Layers {
 /** Uşak: uzakta Murat Dağı'nın lavanta sırtı ve kehribar ovanın tarlaları, kavak dizileri; ortada Ulubey Kanyonu'nun pembe-krem
  *  katmanlı yarları ve cam seyir terası, dipte kıvrılan Banaz Çayı, Clandras Köprüsü'nün tek kemeri, boyahanede sırıklara asılı
  *  renkli yün çileleri; önde kuru ot, çite serilmiş Uşak halıları ve meşeler */
-function usakLayers(s: CityStyle, B: number): Layers {
+function usakLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       // Murat Dağı: geniş, yumuşak lavanta sırt; doruklarda ince kar
@@ -9176,7 +9187,7 @@ function usakLayers(s: CityStyle, B: number): Layers {
 /** Niğde: uzakta Aladağlar'ın karlı kalker dişleri ve Demirkazık doruğu; ortada tüf tepede Niğde Kalesi'nin kulesi ve surları,
  *  Alaaddin Camii'nin üç kubbesi ve minaresi, yamaçta düz damlı evler, Gümüşler Manastırı'nın kayaya oyulmuş cephesi,
  *  Kayaaltı'nın tahta kapılı elma depoları, elma bahçeleri; önde elma ağaçları, elma kasaları ve kuru taş duvar */
-function nigdeLayers(s: CityStyle, B: number): Layers {
+function nigdeLayers(s: CityStyle, B: number): LayerPlan {
   // elma ağacı: kısa gövde, yuvarlak taç, kırmızı elmalar
   const apple = (c: Ctx, x: number, base: number, w: number) => {
     rect(c, x - 1, base - w, 2, w, '#6a5040')
@@ -9375,7 +9386,7 @@ function nigdeLayers(s: CityStyle, B: number): Layers {
 /** Siirt: uzakta bakır-kızıl, eğik katmanlı dağlar; ortada Botan Vadisi'nin dik yarları ve dipte zümrüt yeşili Botan, solda
  *  Tillo tepesinde İbrahim Hakkı'nın türbesi, minaresi ve kubbeye düşen ışık, sağda sekili fıstık bahçeleri; önde fıstık ağaçları,
  *  pembe fıstık salkımları, Pervari'nin renkli kovanları */
-function siirtLayers(s: CityStyle, B: number): Layers {
+function siirtLayers(s: CityStyle, B: number): LayerPlan {
   // fıstık ağacı: kısa, eğri gövde, yayvan zeytin yeşili taç; salkımlarda pembe-kızıl kabuk
   const pistachio = (c: Ctx, x: number, base: number, w: number, nuts: boolean) => {
     rect(c, x - 1, base - w + 2, 2, w - 2, '#6a5040')
@@ -9534,7 +9545,7 @@ function siirtLayers(s: CityStyle, B: number): Layers {
 
 /** Bingöl: uzakta Şerafettin Dağları’nın yeşil-mor karlı sırtları ve aralarında parıldayan küçük göller (bin göl);
  *  ortada Solhan’ın sazlıklı gölü ve üstünde yüzen yeşil adalar, Çır Şelalesi, arı kovanlı yayla evleri; önde kavak, söğüt ve dağ çiçekleri */
-function bingolLayers(s: CityStyle, B: number): Layers {
+function bingolLayers(s: CityStyle, B: number): LayerPlan {
   // küçük dağ gölü: yassı elips, parlak üst kenar ve ışıltı
   const tarn = (c: Ctx, x: number, y: number, w: number) => {
     const h = Math.max(2, Math.round(w / 5))
@@ -9670,7 +9681,7 @@ function bingolLayers(s: CityStyle, B: number): Layers {
 }
 
 /** Karabük: Küre Dağları’nın ormanı, kiremit çatılı ahşap Safranbolu konakları, öndeki haddehanenin bacaları ve dumanı */
-function karabukLayers(s: CityStyle, B: number): Layers {
+function karabukLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       // Küre Dağları: mavi-mor sırtlar, ardında daha sisli sıra
@@ -9734,7 +9745,7 @@ function karabukLayers(s: CityStyle, B: number): Layers {
  *  Kırklareli evleri, Hızırbey Camii'nin kubbesi ve minaresi, çok kubbeli hamamı ve kemerli arastası, kayın korusu ve Dupnisa
  *  Mağarası'nın kireçtaşı yarında sarkıtlı ağzı, içinden akan dere; önde İğneada longozunun suya basmış dişbudakları, tahta yürüyüş
  *  yolu, sazlık ve eğreltiotu */
-function kirklareliLayers(s: CityStyle, B: number): Layers {
+function kirklareliLayers(s: CityStyle, B: number): LayerPlan {
   // kayın (uzakta) ya da dişbudak (longozda): düz gümüşi gövde, öbek öbek yuvarlak taç; ışık sol üstten, sisle maviye çalar
   const tree = (c: Ctx, x: number, base: number, h: number, far: boolean, r: () => number) => {
     const top = base - h
@@ -9959,7 +9970,7 @@ function kirklareliLayers(s: CityStyle, B: number): Layers {
 /** Yozgat: uzakta Kerkenes Dağı'nın granit sırtı ve tepesinde kıvrılarak giden Frig kentinin sur hattı, önünde ekin tarlalı altın
  *  bozkır; ortada Yozgat Çamlığı'nın koyu karaçam ormanı, Çapanoğlu Camii'nin kubbesi ve minaresi, taş saat kulesi, Sorgun'un
  *  buğusu tüten termal havuzları ve kaplıca kubbesi; önde kuru ot, ekin başakları, harman tınazları ve granit kayalar */
-function yozgatLayers(s: CityStyle, B: number): Layers {
+function yozgatLayers(s: CityStyle, B: number): LayerPlan {
   // karaçam: düz kızıl-kahve gövde, kat kat yassı yeşil öbek; yaşlısı şemsiye taçlı
   const pine = (c: Ctx, x: number, base: number, h: number, far: boolean) => {
     const D = far ? ['#3e5a4a', '#4e6c56', '#6e8a6a'] : ['#20382a', '#2e4c34', '#4e7044']
@@ -10151,7 +10162,7 @@ function yozgatLayers(s: CityStyle, B: number): Layers {
  *  buğday sarısı ova; ortada höyük üstünde Karaman Kalesi'nin yuvarlak burçları, Yunus Emre Camii'nin kubbesi ve minaresi, Taşkale'nin
  *  dik kayasına sıra sıra oyulmuş tahıl ambarları, merdivenler ve eteğindeki köy; önde başaklar, gelincik, kuru taş duvar ve yıkık
  *  kilise kemeri */
-function karamanLayers(s: CityStyle, B: number): Layers {
+function karamanLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       // Karadağ: geniş volkan konisi (tepesi kesik krater), yanlarda küçük koniler; yamaçta ışınsal sel yarıntıları
@@ -10328,7 +10339,7 @@ function karamanLayers(s: CityStyle, B: number): Layers {
  *  Hasankeyf'in mağaralarla delik deşik bal rengi kayası, tepesinde kale surları, Dicle kıyısında El Rızk minaresi, eski köprünün
  *  dev ayakları, firuze çinili Zeynel Bey Türbesi ve Batman Çayı'nın üstünde Malabadi Köprüsü'nün tek sivri kemeri; önde kuru ot,
  *  çakır dikeni, nar çalısı, boru hattı ve küçük bir tulumba */
-function batmanLayers(s: CityStyle, B: number): Layers {
+function batmanLayers(s: CityStyle, B: number): LayerPlan {
   // tulumba (at başı): ayak, eğik kiriş, kavisli kafa, karşı ağırlık
   const pump = (c: Ctx, x: number, base: number, k: number, body: string, lit: string) => {
     seg(c, x - 3 * k, base, x, base - 7 * k, body, Math.max(1, Math.round(k * 0.7)))
@@ -10604,7 +10615,7 @@ function ridgeWall(c: Ctx, top: (x: number) => number, x0: number, x1: number, t
  *  tepesinde Ertuğrul Gazi Türbesi'nin kubbesi, servileri ve Ertuğrul şenliğinin yörük çadırları, kayalık tepede Bilecik Kalesi'nin
  *  surları ve Orhan Gazi Camii, sağda vadi yamacında taş istinat duvarlı demiryolu ve kesme taş tünel ağzı; önde Osmaneli'nin ayva
  *  bahçesi, cumbalı ahşap konak ve ayva çiçeği serpili çimen */
-function bilecikLayers(s: CityStyle, B: number): Layers {
+function bilecikLayers(s: CityStyle, B: number): LayerPlan {
   const QUINCE: [string, string, string] = ['#2e5a30', '#4a7e3a', '#7aa84a']
   const river = (x: number) => Math.round(B - 96 + 3 * Math.sin(x * 0.021) + 2 * Math.sin(x * 0.053 + 1))
   return {
@@ -10809,7 +10820,7 @@ function bilecikLayers(s: CityStyle, B: number): Layers {
  *  tepede Çankırı Kalesi'nin surları, Taş Mektep'in iki katlı kesme taş cephesi ve alınlıklı girişi, Yaren gecesi ışığı yanan evler,
  *  sağda Tuz Mağarası'nın tabakalı pembe-ak tuz kayası, ahşap dikmeli galeri ağzı, ray ve tuz yüklü vagon; önde bozkır otu,
  *  pembe-ak tuz kristali öbekleri ve Ilgaz karaçamları */
-function cankiriLayers(s: CityStyle, B: number): Layers {
+function cankiriLayers(s: CityStyle, B: number): LayerPlan {
   const SALT = ['#f4ece8', '#e6d0cc', '#faf4f0', '#dcc0bc', '#eedcd6']
   return {
     far: layer((c) => {
@@ -10984,7 +10995,7 @@ function cankiriLayers(s: CityStyle, B: number): Layers {
  *  Ahora vadisinin koyu yarığı, önde kayısı bahçeleri ve kavak sıralı ova; ortada pamuk tarlası, kavak perdesi, kılıç biçimli beş
  *  sütunuyla Iğdır Şehitler Anıtı, kayısı ağaçları, damında kayısı kuruyan düz damlı evler ve Aras'ın bulanık yeşil suyu, söğütler;
  *  önde kayısı ağaçları, ak kozalı pamuk ve kayısı kasası */
-function igdirLayers(s: CityStyle, B: number): Layers {
+function igdirLayers(s: CityStyle, B: number): LayerPlan {
   const APRICOT: [string, string, string] = ['#3a5a2e', '#5a7e3a', '#8aa44c']
   const FRUIT: [string, string] = ['#f08a2a', '#ffc070']
   return {
@@ -11129,7 +11140,7 @@ function igdirLayers(s: CityStyle, B: number): Layers {
  *  Aslantaş baraj gölünün aynası, gölde ormanlı Karatepe yarımadası; ortada sarp kayada Hemite Kalesi'nin surları, Kastabala'nın
  *  sütunlu yolu, Karatepe'nin kabartmalı bazalt ortostatları ve kapı yanlarındaki aslanlar, çamlar; önde kızıl topraklı yer fıstığı
  *  tarlası, sökülmüş kabuklu fıstık yığını ve çuvalı, pembe çiçekli zakkum, Toros çamları */
-function osmaniyeLayers(s: CityStyle, B: number): Layers {
+function osmaniyeLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       const back = (x: number) => {
@@ -11307,7 +11318,7 @@ function osmaniyeLayers(s: CityStyle, B: number): Layers {
  *  burnunda Ceneviz Kalesi'nin yıkık surları ve köpüklü dalgalar, ormanlık yarda Güzeldere Şelalesi'nin ak suyu ve köpüklü havuzu,
  *  Efteni Gölü'nün sazlığı, kuş gözlem kulesi ve sığ suda turna; önde fındık ocakları, harmanda kuruyan fındık, kara lahana
  *  bahçesi ve saçağında mısır dizileri asılı ahşap ev */
-function duzceLayers(s: CityStyle, B: number): Layers {
+function duzceLayers(s: CityStyle, B: number): LayerPlan {
   const HAZEL: [string, string, string] = ['#2a5a2e', '#438a3a', '#7ab44c']
   return {
     far: layer((c) => {
@@ -11562,7 +11573,7 @@ function duzceLayers(s: CityStyle, B: number): Layers {
  *  tuz kıyılı sığ suyunda pembe flamingo dizisi; ortada Cacabey Medresesi'nin taç kapısı, kasnaklı kubbesi ve firuze çinili
  *  tuğla minaresi, Ahi Evran Türbesi'nin kubbesi ve camii, kerpiç damlı evler, Kızılırmak üstünde Kesikköprü'nün sivri kemerleri
  *  ve kervansarayı, kıyıda kavaklar; önde kuru bozkır otu, geven, kuru taş duvar, ahlat ağacı ve sedirde dinlenen bağlama */
-function kirsehirLayers(s: CityStyle, B: number): Layers {
+function kirsehirLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       for (let i = 0; i < 22; i++) {
@@ -11801,7 +11812,7 @@ function kirsehirLayers(s: CityStyle, B: number): Layers {
  *  ortada kıyıları buzlu Murat Nehri, tümsekte Malazgirt Kalesi'nin koyu bazalt surları ve yuvarlak burçları, Malazgirt
  *  Meydan Muharebesi anıtının basamaklı kaidesi ve yükselen taş sütunları, Haspet'in sarp kaya sütunları ve dibindeki taş
  *  köy, kıyıda kavaklar; önde Muş lalesi tarlası, ot yığınları ve taş çit */
-function musLayers(s: CityStyle, B: number): Layers {
+function musLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       const peak = (x: number, px: number, w: number, h: number, flat: number) => {
@@ -11990,7 +12001,7 @@ function musLayers(s: CityStyle, B: number): Layers {
  *  tepede Ravanda Kalesi'nin surları ve yuvarlak burçları, kesme taş konakların kemerli pencereleri, demir balkonları ve
  *  avlu duvarları, Cuma Camii'nin kubbesi ve kesme taş minaresi, servi; önde yaşlı zeytin ağaçları, bezde toplanmış kara
  *  zeytin, yağ küpleri ve kuru taş duvar */
-function kilisLayers(s: CityStyle, B: number): Layers {
+function kilisLayers(s: CityStyle, B: number): LayerPlan {
   const OLIVE: [string, string, string] = ['#56664a', '#7a8a62', '#b4bc96']
   return {
     far: layer((c) => {
@@ -12216,7 +12227,7 @@ function plume(c: Ctx, x: number, y: number, h: number, a: number, rgb: string, 
  *  yanaşmış feribot, Karaca Arboretumu'nun dört yandan gelmiş ağaçları (sekoya, mavi atlas sediri, kızıl akçaağaç, altın
  *  ginkgo, salkım söğüt) ve göleti, Termal'de kubbeleri buhar tüten Kurşunlu hamam, Yürüyen Köşk ve yaşlı çınar; önde
  *  fidanlığın camlı seraları, sıra sıra çiçek tarhları ve saksıda fideler */
-function yalovaLayers(s: CityStyle, B: number): Layers {
+function yalovaLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       const back = (x: number) => {
@@ -12426,7 +12437,7 @@ function yalovaLayers(s: CityStyle, B: number): Layers {
  *  kıyısında çıkmalı ahşap yalılar ve ırmakta yük teknesi, Amasra'nın Büyük Liman'ında renkli balıkçı tekneleri, yamaca dizilmiş
  *  kiremit damlı evler, Kemere Köprüsü'nün tek kemeri ve Boztepe yarımadasında Ceneviz surları; önde Kuşkayası Yol Anıtı'nın
  *  nişli kayası ve Roma yolu, kıyıya çekilmiş tekneler, kurumaya asılmış ağlar ve orman tomrukları */
-function bartinLayers(s: CityStyle, B: number): Layers {
+function bartinLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       const back = (x: number) => {
@@ -12623,7 +12634,7 @@ function bartinLayers(s: CityStyle, B: number): Layers {
  *  rafinerinin damıtma kuleleri, tankları ve alevli bacası; ortada Makine Kimya fabrikasının testere dişi çatılı tuğla salonları,
  *  duman tüten bacaları ve su kulesi, Kızılırmak üstünde Çeşnigir Köprüsü'nün sivri kemerleri ve kavaklar, Hasandede tepesinde
  *  türbe, minare ve şenlik çadırları; önde fabrika rayında boru yüklü vagon, yere bırakılmış dişli çarklar, varil ve kuru bozkır otu */
-function kirikkaleLayers(s: CityStyle, B: number): Layers {
+function kirikkaleLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       const back = (x: number) => {
@@ -12833,7 +12844,7 @@ function kirikkaleLayers(s: CityStyle, B: number): Layers {
  *  ortada Dicle'nin yeşil suyu, Cizre'nin düz damlı taş evleri, Kırmızı Medrese'nin kızıl taç kapısı ve kubbesi, Mem û Zin
  *  Türbesi'nin iki kubbesi, Ulu Cami'nin minaresi, ırmakta yıkık taş köprünün ayakları, sağda Uludere yaylasının taraçaları ve
  *  kıl çadırları; önde kuru ot, meşe çalısı, kızıl sumak, taş duvar, kıl çadırın gölgesinde kilim ve keklik kafesi */
-function sirnakLayers(s: CityStyle, B: number): Layers {
+function sirnakLayers(s: CityStyle, B: number): LayerPlan {
   return {
     far: layer((c) => {
       const peak = (x: number, px: number, w: number, h: number) => {
@@ -13088,7 +13099,7 @@ function stonePine(c: Ctx, x: number, base: number, h: number, w: number, lean: 
 /** Atina: arkada Hymettos'un lavanta sırtı; sağda Likavitos'un sivri tepesi ve beyaz şapeli; solda kayalık Akropolis, üstünde
  *  Parthenon, Erechtheion ve Propylaia; ortada Plaka ve Anafiotika'nın beyaz badanalı kübik evleri, kiremit damlar, mavi pancurlar,
  *  bizans kilisesinin kiremit kubbesi, servi ve zeytin; önde zeytinlik, badanalı alçak duvar, bugenvil ve amforalar */
-function atinaLayers(s: CityStyle, B: number): Layers {
+function atinaLayers(s: CityStyle, B: number): LayerPlan {
   // dor sütunlu tapınak cephesi: basamaklar, sütunlar (ışık solda), arşitrav, alınlık; `broken` sağ alınlık köşesi düşmüş
   const temple = (c: Ctx, cx: number, base: number, w: number, h: number, n: number, lit: string, body: string, shade: string, broken: boolean) => {
     const x0 = cx - w / 2
@@ -13294,7 +13305,7 @@ function atinaLayers(s: CityStyle, B: number): Layers {
 /** Roma: arkada puslu Gianicolo sırtı, Aziz Petrus'un kubbesi ve fenerli kubbeler, sırtta şemsiye çamları; ortada kemer kemer
  *  Kolezyum (sağ yanı yıkık), okra-pembe-kiremit evler, yeşil pancurlar, çan kulesi; altta Tiber ve kemerli taş köprü;
  *  önde şemsiye çamları, Forum'un yıkık sütunları, zakkum ve okra duvar */
-function romaLayers(s: CityStyle, B: number): Layers {
+function romaLayers(s: CityStyle, B: number): LayerPlan {
   // kaburgalı kubbe: kasnak, kubbe, fener
   const cupola = (c: Ctx, cx: number, base: number, r: number, lit: string, body: string, shade: string) => {
     rect(c, cx - r * 0.95, base - r * 0.55, r * 1.9, r * 0.55, body)
@@ -13554,7 +13565,7 @@ function chestnut(c: Ctx, x: number, base: number, r: number, seed: number, far 
 /** Paris: arkada lavanta pusunda Eyfel Kulesi ve Montmartre tepesinde Sacré-Cœur'ün ak kubbeleri; ortada krem Haussmann
  *  cepheleri, gri-mavi çinko mansard çatılar, baca saksıları, dökme demir balkonlar, Invalides'in yaldızlı kubbesi; altta Seine,
  *  taş rıhtım ve kemerli taş köprü; önde kestane ağaçları, yeşil kitapçı sandıkları, kırmızı tenteli kafe, Morris sütunu ve fener */
-function parisLayers(s: CityStyle, B: number): Layers {
+function parisLayers(s: CityStyle, B: number): LayerPlan {
   // Haussmann binası (kat sayısıyla): krem kesme taş, kat silmeleri, uzun ince pencereler, birinci ve son katta boydan dökme
   // demir balkon; üstte gri-mavi çinko mansard, çatı pencereleri ve kiremit rengi baca saksıları
   const mirror: [number, number, string][] = []
@@ -13861,7 +13872,7 @@ function parisLayers(s: CityStyle, B: number): Layers {
 /** Amsterdam: arkada düz polderde yel değirmenleri, sıra sıra lale tarlaları ve Westerkerk'in kulesi; ortada kanal boyunca
  *  dar uzun kanal evleri (basamaklı, çan ve boyun alınlıklı; koyu tuğla, beyaz pencere, alınlıkta yük kirişi), karaağaçlar,
  *  kanalda yansımalar, kambur köprü ve ev teknesi; önde kanal korkuluğu, bisikletler, Amsterdammertje direkleri ve lale saksıları */
-function amsterdamLayers(s: CityStyle, B: number): Layers {
+function amsterdamLayers(s: CityStyle, B: number): LayerPlan {
   const BRICK: [string, string, string][] = [
     ['#8a3e2e', '#a85a42', '#5e261c'],
     ['#5e3a30', '#7a5440', '#3e2620'],
@@ -14158,7 +14169,7 @@ function amsterdamLayers(s: CityStyle, B: number): Layers {
  *  yanan lambalar; ortada kızıl kiremit denizi, pastel barok cepheler, Týn Kilisesi'nin kara sivri kuleleri ve Aziz Nikola'nın
  *  yeşil bakır kubbesi; önde Karlův Most'un taş korkuluğu, kaidelerde kara barok heykeller (Nepomuk'un yıldız halesi),
  *  gaz lambaları ve Eski Şehir köprü kulesi */
-function pragLayers(s: CityStyle, B: number): Layers {
+function pragLayers(s: CityStyle, B: number): LayerPlan {
   // gotik sivri kule: gövde, dört köşede ve yarı boyda sivri kuleler, uçlarda altın top; ışık solda
   const spire = (c: Ctx, x: number, base: number, w: number, bodyH: number, spH: number, body: string, lit: string, shade: string, gold: string) => {
     rect(c, x - w / 2, base - bodyH, w, bodyH, body)
@@ -14415,7 +14426,7 @@ function pragLayers(s: CityStyle, B: number): Layers {
 /** Viyana: arkada Viyana Ormanı'nın yeşil-mavi tepeleri ve Kahlenberg bağları, sağda Prater'in Riesenrad dönme dolabı, Karlskirche'nin
  *  yeşil kubbesi ve iki sütunu; ortada Stephansdom'un yüksek gotik kulesi ve zikzak desenli çinili çatısı, Schönbrunn'un uzun sarı
  *  barok cephesi; önde saray bahçesi: koni budanmış ağaçlar, çit, çiçek tarhı, kaide üstünde barok heykel ve fener */
-function viyanaLayers(s: CityStyle, B: number): Layers {
+function viyanaLayers(s: CityStyle, B: number): LayerPlan {
   const GOLD = '#e8b84a'
   // Riesenrad: ince çelik çember, tel kollar, kırmızı kabinler; sabit
   const wheel = (c: Ctx, cx: number, cy: number, R: number) => {
@@ -14679,7 +14690,7 @@ function medPalm(c: Ctx, x: number, base: number, h: number, lean: number, far =
  *  çini pullu cephe, kemik balkonlar) ve Casa Milà'sı (dalgalı taş katlar, deniz yosunu balkonlar, miğferli bacalar),
  *  palmiyeler; sağda Barceloneta: kum, şemsiyeler, altın balık ve yelken otel. Önde Park Güell'in yılan bankı (trencadís),
  *  Passeig de Gràcia'nın bank-feneri, La Rambla'nın çiçek kulübesi, portakal ağacı ve bugenvilli duvar */
-function barselonaLayers(s: CityStyle, B: number): Layers {
+function barselonaLayers(s: CityStyle, B: number): LayerPlan {
   // trencadís: kırık çini mozaiği; renkler konumdan türer
   const TREN = ['#2e7ab8', '#4aaec0', '#e8c43a', '#d8542e', '#f4efe2', '#6aa84a', '#e87a9a']
   const trencadis = (c: Ctx, x0: number, x1: number, top: (x: number) => number, bot: (x: number) => number, seed: number) => {
@@ -15043,7 +15054,7 @@ function barselonaLayers(s: CityStyle, B: number): Layers {
  *  kulesi, tepede São Jorge Kalesi ve şemsiye çamları; sokakta sarı 28 tramvayı ve teli, mor jakarandalar. Önde miradouro'nun
  *  azulejo panolu duvarı, siyah-beyaz calçada, dökme demir fener, Santo António şenliğinin renkli bayrakları, yeşil quiosque,
  *  limon ağacı ve jakaranda */
-function lizbonLayers(s: CityStyle, B: number): Layers {
+function lizbonLayers(s: CityStyle, B: number): LayerPlan {
   const PASTEL = [['#f2cc62', '#fbe08a', '#c89e3a'], ['#eaa898', '#f6c4b4', '#bc7a6c'], ['#9cc4d8', '#c0dcea', '#6e98ae'], ['#f4ece0', '#fffaf2', '#c8bca8'], ['#b8d0a4', '#d4e6c0', '#86a274'], ['#e88a5a', '#f6aa7e', '#b45e3a']]
   // azulejo: beyaz zeminde mavi desen (yıldız-artı), konumdan türeyen sıra
   const azulejo = (c: Ctx, x0: number, y0: number, w: number, h: number, blue: string, ground = '#f2f0ea') => {
@@ -15352,7 +15363,7 @@ function lizbonLayers(s: CityStyle, B: number): Layers {
  *  kadranı, çan katı, sivri dam), yeşil Westminster Köprüsü; sağda Tower Bridge'in iki gotik kulesi, mavi yüksek geçitleri ve
  *  zincirleri; Portland taşı ve kırmızı tuğla cepheler, çınarlar. Önde Victoria Embankment'ın granit rıhtımı ve yunuslu fenerleri,
  *  kırmızı çift katlı otobüs, kara taksi, çınarlar, demir parmaklık ve bank */
-function londraLayers(s: CityStyle, B: number): Layers {
+function londraLayers(s: CityStyle, B: number): LayerPlan {
   // Londra çınarı: alacalı gövde, geniş, öbekli taç
   const plane = (c: Ctx, x: number, base: number, r: number, seed: number, far = false) => {
     const rr = rng(seed)
@@ -15665,7 +15676,7 @@ function linden(c: Ctx, x: number, base: number, r: number, seed: number, far = 
  *  altın Viktorya'sı; ortada Spree kıyısında Reichstag'ın cam kubbesi, Berliner Dom'un yeşil bakır kubbeleri, Oberbaum Köprüsü'nün
  *  kızıl tuğla kuleleri ve üst katında sarı U-Bahn; önde Kuadriga'lı Brandenburg Kapısı, East Side Gallery'nin boyalı duvarı
  *  (duvarı delen Trabant), Litfaß direkleri, gaz fenerleri ve ıhlamurlar */
-function berlinLayers(s: CityStyle, B: number): Layers {
+function berlinLayers(s: CityStyle, B: number): LayerPlan {
   const SAND: [string, string, string] = ['#d8ccb4', '#eee4cc', '#a89c86']
   const COPPER = ['#6aa48e', '#94c8b0', '#46786a']
   // Berlin Altbau cephesi: sıva, kat silmeleri, sıra pencere, mansart dam
@@ -16148,7 +16159,7 @@ function palina(c: Ctx, x: number, base: number, h: number, col: string) {
  *  ortada San Marco havzasında Dükler Sarayı'nın pembe-ak baklava cephesi ve iki kat kemeri, aslanlı sütun, Campanile, Bazilika'nın
  *  beş kubbesi; önde Büyük Kanal'da pastel palazzolar (sivri gotik pencereler, huni bacalar), Rialto Köprüsü, çizgili paline'ler,
  *  gondollar */
-function venedikLayers(s: CityStyle, B: number): Layers {
+function venedikLayers(s: CityStyle, B: number): LayerPlan {
   const IST: [string, string, string] = ['#efe6d6', '#fcf6ea', '#b8ac98']
   // gotik pencere: sivri kemerli, ak çerçeveli (Istria taşı), içi koyu
   const ogee = (c: Ctx, x: number, y: number, w: number, h: number, dark = 'rgba(70,56,70,0.75)') => {
@@ -16523,7 +16534,7 @@ function zsolnayRoof(c: Ctx, x0: number, x1: number, y0: number, y1: number, edg
  *  Parlamento'nun ak gotiği ve kızıl kubbesi, Zincirli Köprü'nün taş zafer kemerli ayakları ve zincirleri, Pest damlarının
  *  üstünde Aziz István Bazilikası; önde Széchenyi Hamamı'nın sarı neobarok cephesi ve buğulu havuzu, sarı tramvay, Zsolnay
  *  çinili Büyük Çarşı, Tuna gezinti yolunun fenerleri ve kestaneler */
-function budapesteLayers(s: CityStyle, B: number): Layers {
+function budapesteLayers(s: CityStyle, B: number): LayerPlan {
   const WHITE: [string, string, string] = ['#ece4d4', '#faf4e6', '#b4a890']
   const COPPER = ['#6aa48e', '#94c8b0', '#46786a']
   return {
@@ -16949,7 +16960,7 @@ export const FRIEND_NAMES: Record<string, string> = { sakarya: 'Benekli Kaplumba
 
 /* ── Amerika Defteri (12 Aralık 2026) ── */
 
-function newyorkLayers(s: CityStyle, B: number): Layers {
+function newyorkLayers(s: CityStyle, B: number): LayerPlan {
   // gökdelen: gövde, ışık yanı, pencere ızgarası (akşam: kimi pencere sarı yanar), tepede setback ve anten
   const tower = (c: Ctx, x: number, base: number, w: number, h: number, body: string, lit: string, r: () => number, crown: 'flat' | 'step' | 'spire' = 'flat') => {
     rect(c, x, base - h, w, h, body)
@@ -17108,7 +17119,7 @@ function newyorkLayers(s: CityStyle, B: number): Layers {
   }
 }
 
-function meksikoLayers(s: CityStyle, B: number): Layers {
+function meksikoLayers(s: CityStyle, B: number): LayerPlan {
   // basamaklı piramit: her basamakta ışık yanı, ortada merdiven
   const pyramid = (c: Ctx, x: number, base: number, w: number, tiers: number, th: number, body: string, lit: string, dark: string) => {
     for (let i = 0; i < tiers; i++) {
@@ -17256,7 +17267,7 @@ function meksikoLayers(s: CityStyle, B: number): Layers {
 /** Cusco: arkada And Dağları'nın mor-mavi sıraları, karlı Ausangate ve katman katman renkli Vinicunca (Gökkuşağı Dağı); ortada yeşil yamaçta
  *  İnka setleri (andenes), kiremit damlı badanalı evler, mavi ahşap balkonlar, iki çan kuleli katedral, tepede kollarını açmış Cristo Blanco
  *  ve gökkuşağı renkli şehir bayrağı; önde harçsız çok köşeli İnka duvarı, ipte asılı And dokumaları, sardunya saksıları */
-function cuscoLayers(s: CityStyle, B: number): Layers {
+function cuscoLayers(s: CityStyle, B: number): LayerPlan {
   // çok köşeli İnka taşı: gövde, sol üstte ışık, harçsız ince derz
   const incaStone = (c: Ctx, x: number, y: number, w: number, h: number, body: string, lit: string, seam: string) => {
     rect(c, x, y, w, h, body)
@@ -17437,7 +17448,7 @@ function cuscoLayers(s: CityStyle, B: number): Layers {
   }
 }
 
-function havanaLayers(s: CityStyle, B: number): Layers {
+function havanaLayers(s: CityStyle, B: number): LayerPlan {
   // eski Amerikan arabası: yuvarlak hatlı gövde, krom tampon, beyaz yanaklı teker
   const car = (c: Ctx, x: number, base: number, body: string, lit: string) => {
     rect(c, x - 14, base - 8, 28, 5, body)
@@ -17560,7 +17571,7 @@ function havanaLayers(s: CityStyle, B: number): Layers {
  * üstünde sarı bondinho. Önde Copacabana'nın siyah-beyaz dalgalı kaldırımı (calçadão), kumda renkli şemsiyeler, hindistancevizi
  * tezgâhı, cankurtaran kulesi ve palmiyeler.
  */
-function rioLayers(s: CityStyle, B: number): Layers {
+function rioLayers(s: CityStyle, B: number): LayerPlan {
   // granit kubbe (pão de açúcar biçimi): yanları dik, tepesi yuvarlak; sol yan ışıkta, sağ yan gölgede, dikey yağmur izleri
   const granite = (c: Ctx, cx: number, base: number, hw: number, h: number, lit: string, shade: string, rim: string) => {
     for (let x = -hw; x <= hw; x += 0.5) {
@@ -17783,7 +17794,7 @@ function rioLayers(s: CityStyle, B: number): Layers {
  * conventilloları (kırmızı, sarı, mavi, yeşil), demir balkonlar, çamaşır ipleri, mor jakarandalar ve Puente de la Mujer'in eğik
  * beyaz direği; önde granit adoquín kaldırım, porteño fenerleri, fileteado tabelalı kafe, bandoneoncu ve tango yapan bir çift.
  */
-function buenosairesLayers(s: CityStyle, B: number): Layers {
+function buenosairesLayers(s: CityStyle, B: number): LayerPlan {
   // jakaranda: ince eğri gövde, mor çiçek öbekleri (ışık sol üstte)
   const jacaranda = (c: Ctx, x: number, base: number, r: number, seed: number) => {
     const rr = rng(seed)
@@ -18032,7 +18043,7 @@ function buenosairesLayers(s: CityStyle, B: number): Layers {
  * damları, güz renkli Bugaksan eteği; önde taş duvar (dol-dam), altın ginkgo ve kızıl akçaağaçlar, mavi-kırmızı ipek fenerler,
  * turuncu brandalı hotteok tezgâhı ve taş bir haechi.
  */
-function seulLayers(s: CityStyle, B: number): Layers {
+function seulLayers(s: CityStyle, B: number): LayerPlan {
   // giwa damı: ortası düz mahya, iki yana inen kalça, saçak uçları yukarı kıvrık; kiremit sıraları dikey çizgi, saçakta ışık
   const roof = (c: Ctx, cx: number, eave: number, hw: number, h: number, body: string, lit: string, dark: string, lift = 3) => {
     const rh = hw * 0.55
@@ -18311,7 +18322,7 @@ function seulLayers(s: CityStyle, B: number): Layers {
  * tel yumakları; BTS havarayının beton rayı ve yeşil şeritli treni, sokakta tuk-tuk. Önde Damnoen Saduak kanalı: hasır şapkalı
  * satıcıların meyve dolu sampanları, sütun üstünde ruh evi (san phra phum), muz ve hindistancevizi ağaçları.
  */
-function bangkokLayers(s: CityStyle, B: number): Layers {
+function bangkokLayers(s: CityStyle, B: number): LayerPlan {
   // prang: Khmer biçimli mısır koçanı kule; kat kat daralan gövde, her katta porselen benekler, tepede üç dişli çatal (trishula)
   const prang = (c: Ctx, cx: number, base: number, h: number, hw: number, lit: string, body: string, shade: string, seed: number) => {
     const rr = rng(seed)
@@ -18641,7 +18652,7 @@ function bangkokLayers(s: CityStyle, B: number): Layers {
 /** Semerkant: arkada karlı Zerefşan dağları ve Afrasiyab tepesinde Şah-ı Zinde'nin küçük mavi kubbeleri; ortada Registan'ın üç
  *  medresesi (Uluğ Bey, altın Tilla Kari, kaplanlı Şirdar), Gur-i Emir'in dilimli kavun kubbesi ve Bibi Hanım'ın dev kubbesi;
  *  önde Siyob pazarı: tandır, nan yığınları, kavun ve nar tezgâhı, ipte atlas kumaşlar, kavaklar, çökmüş bir deve */
-function semerkantLayers(s: CityStyle, B: number): Layers {
+function semerkantLayers(s: CityStyle, B: number): LayerPlan {
   const TQ = '#2ab0bc' // turkuaz
   const TQL = '#7ee0e0'
   const TQD = '#16808e'
@@ -19044,7 +19055,7 @@ function semerkantLayers(s: CityStyle, B: number): Layers {
  * kapısı, önünde beyaz mermer köprüler ve oymalı sütunlar; sağda Cennet Tapınağı'nın üç katlı mavi yuvarlak damı.
  * Önde hutong: gri tuğla avlu duvarları, kızıl kapılar, kapı taşları, sarkık söğütler, hurma ağacı, kafeste kuş, bisiklet.
  */
-function pekinLayers(s: CityStyle, B: number): Layers {
+function pekinLayers(s: CityStyle, B: number): LayerPlan {
   // Çin damı: ortada düz mahya, iki yana önce dik sonra yataylaşan içbükey eğim, saçak uçları yukarı kalkık; mahyanın iki
   // ucunda ejder başı (chiwen), saçak kenarında ışık çizgisi, kiremit sıraları dikey koyu çizgi
   const roof = (c: Ctx, cx: number, eave: number, hw: number, h: number, body: string, lit: string, dark: string, lift = 3) => {
@@ -19474,7 +19485,7 @@ function pekinLayers(s: CityStyle, B: number): Layers {
  * Önde kiraz ağaçları, iplere dizili kızıl kâğıt fenerler, Hachikō'nun tunç heykeli, yuvarlak kırmızı posta kutusu, ışıklı
  * içecek otomatları, taiyaki arabası ve taş fener (tōrō).
  */
-function tokyoLayers(s: CityStyle, B: number): Layers {
+function tokyoLayers(s: CityStyle, B: number): LayerPlan {
   const SAKURA: [string, string, string] = ['#f4b4ca', '#fde0ea', '#d8809e']
   // kiraz: kara-mor eğri gövde, yana açılan dallar, öbek öbek pembe taç (ışık sol üstte), dipte dökülmüş yaprak
   const sakura = (c: Ctx, x: number, base: number, r: number, seed: number) => {
@@ -19901,7 +19912,7 @@ function tokyoLayers(s: CityStyle, B: number): Layers {
  * Heian Tapınağı'nın dev kızıl toriisi ve açmış sakuralar. Önde Arashiyama'nın bambuları, Fushimi Inari'nin sık dizili toriileri,
  * taş fenerler, kızıl önlüklü taş tilki ve Gion'da kâğıt fenerleri yanan bir çay evi.
  */
-function kyotoLayers(s: CityStyle, B: number): Layers {
+function kyotoLayers(s: CityStyle, B: number): LayerPlan {
   // Japon damı: ortadan iki yana içbükey süzülen yüz, uçlarda hafif kalkık saçak, mahyada koyu kapak ve uç süsleri
   const roofJ = (c: Ctx, cx: number, eave: number, hw: number, h: number, body: string, lit: string, dark: string, lift = 1.6) => {
     for (let x = -hw; x <= hw; x += 0.5) {

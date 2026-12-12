@@ -216,7 +216,7 @@ export default function Album({ save }: { save: Save }) {
                 </section>
 
                 <section className="flex items-center gap-3 border-2 border-line bg-panel-2 px-3 py-2">
-                  <BossFigure city={l.city} className={`h-16 w-16 shrink-0 ${beaten ? '' : 'opacity-40 brightness-0'}`} />
+                  <BossFigure city={l.city} concealed={!beaten} className={`h-20 w-20 sm:h-24 sm:w-24 shrink-0 ${beaten ? '' : 'opacity-40 brightness-0'}`} />
                   <div className="min-w-0">
                     <p className="text-[12px] text-muted">{t('Meydanın Boss’u')}</p>
                     <p className="font-display text-[15px] leading-tight text-cream">{beaten ? (lang === 'en' ? boss.nameEn : boss.name) : '???'}</p>

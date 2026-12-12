@@ -15,6 +15,8 @@ paths:
 
 <!-- CLAUDE.md'den taşındı (26 Kasım 2026): bu dosya yalnız ilgili dosyalar okununca yüklenir. -->
 
+**Modlar ve hatıralar.** Ana mod resimleri `public/resimler/modlar.webp` içinde beş sütun ve iki satırdır. `Modes.tsx` içindeki `EMBLEM` konumları kısayolların sırasından bağımsızdır. Bir şehrin hatıra çizimi `public/resimler/hatira/<city>.webp` altında saydamdır. `ItemIcon` ve `Renderer` aynı dosyayı kullanır. Ağ kapalıyken yerel çizimi, şehir değiştirince doğru simgeyi kontrol et.
+
 **Şehir kartında skorlar (21 Kasım 2026; 5 Aralık 2026'dan beri basmadan görünür, kullanıcı: "tekrar bir yere basmadan").** Şehir kartı
 (`screen === 'intro'`) skor listesini kendi içinde gösterir (`CityScores inCard`, Game.tsx `introBoard`): 1280 px'ten geniş ekranda
 üçüncü sütun (kart en çok 1400 px), 900-1279 px'te sol sütunda defter notunun yerinde (alçak pencerede Kontroller gizlenir), dikey
@@ -133,8 +135,7 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   genişlik "wide" sayılır ama `lg` değildir; Modlar orada iki sütun) ve telefonda (dikey 390×664, yatay 750×342) tek bakışta sığar;
   hiçbir düğme, rozet ya da yazı panelin yan kenarından taşmaz (denetim bunu da ölçer, kayan kabın içi sayılmaz). Rozet ada sığmıyorsa
   köşede etiket olur (`.tile-badge`); kapak her boyutta görünür ve panel ekranın yan kenarından taşmaz; 700 pikselden alçak geniş ekranda ikincil bilgi gizlenir (`wide:[@media(max-height:700px)]:hidden`). Uzun liste (şehirler, defter, skor, bölüm sonu) panelin içinde kendi alanında kayar; panel ekran boyunu geçmez.
-  Kanıtı `node scripts/audit-menus.cjs` (sunucu açıkken, `PORT=`; `ONLY=` ekran, `SIZE=orta,dikey` boyut süzer): her menü altı boyutta açılır, taşan hücre FAIL verir;
-  yeni ekran eklersen betikteki SCREENS listesine yaz.
+  [Ekran turundaki](../skills/ekran-turu/SKILL.md) altı boyutu denetle. Yeni ekranı `scripts/audit-menus.cjs` içindeki `SCREENS` listesine ekle.
   Düzen değişkenleri `app/globals.css`te: `wide` (geniş ve yüksek), `short` (alçak, yatay telefon), `side` (ikisinde de yan yana).
 
 **Oyundan dışarı yönlendirme yok (1 Aralık 2026, kullanıcı).** Her iş oyun menüsünden yapılır: Bölüm Düzenleyici ve Topluluk Haritaları `Game.tsx` ekranlarıdır (`editor`, `community`; `next/dynamic`), bileşenler `InGameNavContext` (`components/InGameNav.tsx`) varken bağlantı yerine onu çağırır; profil için sayfa bağlantısı değil `ProfileLink` (bağlantıyı panoya kopyalar). `/duzenle`, `/haritalar`, `/oyuncu` sayfaları dışarıdan gelen bağlantılar için kalır. Şehirler ekranının özet sayıları (`CityStats`) süzgeç düğmesidir; seçilince `FilterHint` neyin eksik olduğunu ve nasıl tamamlanacağını söyler. Günlük sıralamada gün seçici: tarih + Bugün/Dün, son `DAY_BACK` (30) gün (`dayLabel`).
@@ -160,7 +161,7 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   satır (`max-sm:line-clamp-1`). Yeni bir kurulum ekranında açıklamayı `SetupHead`'e ver, kendi `<p>`'ni yazma.
 - Profil toplamları dikeyde üç sütunlu tek satırlık hücredir ve kısa ad gösterir (`TotalsGrid`: Pul, Nazar, Altın;
   `.pf-tot-short`). Altı dar sütunda uzun adlar kesiliyordu.
-- Kanıt: `PORT=3100 SIZE=dikey,yatay node scripts/audit-menus.cjs --goster <klasör>` (ONLY tek bir ad parçası alır).
+- `SIZE=dikey,yatay` ile telefondan başlat. `ONLY` virgülle ayrılmış adları kabul eder. Başına `=` koyarsan yalnız tam adı seçer.
 
 ## Yan yana, iç içe değil (5 Aralık 2026, kullanıcı: "yer varken alt satıra gelmek yerine yanına yazmak daha mantıklı")
 

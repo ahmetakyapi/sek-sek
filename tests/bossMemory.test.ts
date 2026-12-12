@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { cleanBossLog, markFall, markMeet, markWin, memoOf, mergeBossLog, type BossMemo } from '../lib/bossMemory'
 import { cleanIncoming, defaultSave, mergeSaves } from '../lib/storage'
+import { BOSSES } from '../game/boss'
 import { BOSS_LINES, memoBadge, memoryLine } from '../game/bossLines'
+import { ALL_LEVELS } from '../game/levels'
 
 const memo = (o: Partial<BossMemo>): BossMemo => ({ meets: 0, falls: 0, wins: 0, now: 0, ...o })
 
@@ -42,8 +44,8 @@ describe('boss hafızası: kayıt', () => {
 
 describe('boss hafızası: laflar', () => {
   it('ilk karşılaşmada şehrin kendi lafı kalır; etiket "İlk Karşılaşma"', () => {
-    expect(memoryLine('wake', memo({}), 'Ayaz Ata', false)).toBeNull()
-    expect(memoryLine('wake', null, 'Ayaz Ata', false)).toBeNull()
+    expect(memoryLine('wake', memo({}), BOSSES.sivas.name, false)).toBeNull()
+    expect(memoryLine('wake', null, BOSSES.sivas.name, false)).toBeNull()
     expect(memoBadge(memo({}), false)).toBe('İlk Karşılaşma')
     expect(memoBadge(memo({}), true)).toBe('First Encounter')
   })
@@ -57,10 +59,11 @@ describe('boss hafızası: laflar', () => {
   })
 
   it('daha önce yenen oyuncuya rövanş: son süreyi, adını, yeniş sayısını hatırlar', () => {
-    const seen = [0, 1, 2].map((meets) => memoryLine('wake', memo({ meets, wins: 3, lastMs: 23_400 }), 'Ayaz Ata', false))
+    const seen = [0, 1, 2].map((meets) => memoryLine('wake', memo({ meets, wins: 3, lastMs: 23_400 }), BOSSES.sivas.name, false))
     expect(seen).toEqual(['Rövanş zamanı!', 'Geçen sefer 23 sn. Bu sefer yok!', '3 kez yendin. Yeter!'])
-    expect(memoryLine('wake', memo({ meets: 1, wins: 1, lastMs: 9_400 }), 'Father Frost', true)).toBe('Last time: 9.4s. Not again!')
-    expect(memoryLine('wake', memo({ meets: 2, wins: 1 }), 'Ayaz Ata', false)).toBe('Ayaz Ata unutmaz!')
+    expect(memoryLine('wake', memo({ meets: 1, wins: 1, lastMs: 9_400 }), BOSSES.sivas.nameEn, true)).toBe('Last time: 9.4s. Not again!')
+    expect(memoryLine('wake', memo({ meets: 2, wins: 1 }), BOSSES.sivas.name, false)).toBe('Kışın Kralı unutmaz!')
+    expect(memoryLine('wake', memo({ meets: 2, wins: 1 }), BOSSES.sivas.nameEn, true)).toBe('The Winter King never forgets!')
     expect(memoBadge(memo({ meets: 2, wins: 1 }), true)).toBe('Rematch · 1 Win')
     expect(memoBadge(memo({ meets: 2, wins: 2 }), false)).toBe('Rövanş · 2 Galibiyet')
   })
@@ -74,13 +77,20 @@ describe('boss hafızası: laflar', () => {
     expect(memoryLine('tired', memo({ meets: 1 }), 'X', false)).toBeNull()
   })
 
-  it('kalıplar balona sığar (en uzun boss adıyla da), TR ve EN ayrı', () => {
-    const names = Object.keys(BOSS_LINES).length
-    expect(names).toBeGreaterThan(60)
-    for (const m of [memo({ now: 1 }), memo({ now: 3 }), memo({ now: 9 }), memo({ meets: 4, wins: 12, lastMs: 123_400 }), memo({ meets: 2, wins: 1 }), memo({ meets: 3, falls: 120 })])
-      for (const en of [false, true]) {
-        const s = memoryLine('wake', m, 'Sagalassos Taş Aslanı', en)!
-        expect(s.length, s).toBeLessThanOrEqual(40)
+  it('her şehirde boss adları ayırt edilir ve konuşma balonuna sığar', () => {
+    const cities = ALL_LEVELS.map((l) => l.city)
+    expect(Object.keys(BOSS_LINES).sort()).toEqual([...cities].sort())
+    const cases = [memo({ now: 1 }), memo({ now: 3 }), memo({ now: 9 }), memo({ meets: 4, wins: 12, lastMs: 123_400 }), memo({ meets: 2, wins: 1 }), memo({ meets: 3, falls: 120 })]
+    for (const en of [false, true]) {
+      const names = cities.map((city) => en ? BOSSES[city].nameEn : BOSSES[city].name)
+      expect(new Set(names).size).toBe(cities.length)
+      for (const name of names) {
+        expect(name.trim()).toBeTruthy()
+        for (const m of cases) {
+          const s = memoryLine('wake', m, name, en)!
+          expect(s.length, s).toBeLessThanOrEqual(40)
+        }
       }
+    }
   })
 })

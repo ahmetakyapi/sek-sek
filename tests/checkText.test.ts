@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS } from '../game/levels'
+import { LEVELS_EN } from '../game/content.en'
+import { localize } from '../lib/i18n'
 import type { LevelDef } from '../game/types'
 import { MECHS, live, textProblems } from '../scripts/check-text'
 
@@ -19,6 +21,15 @@ const lv = (row: string, over: Partial<LevelDef> = {}): LevelDef =>
   }) as LevelDef
 
 describe('check-text: metin ve harita uyumu', () => {
+  it('menüdeki şehir lakapları dil değiştirince şehirle birlikte çevrilir', () => {
+    for (const level of LEVELS.filter(l => l.nickname)) {
+      const nickname = LEVELS_EN[level.id].nickname
+      expect(nickname, level.id).toBeTruthy()
+      expect(localize(level, 'en').nickname, level.id).toBe(nickname)
+      expect(localize(level, 'tr').nickname, level.id).toBe(level.nickname)
+    }
+  })
+
   it('sayılar: tabela ve kişi metni haritayla aynı sayıda', () => {
     const p = textProblems(lv('  ?   n  ', { hints: [] }), { features: '' })
     expect(p.join('\n')).toMatch(/tabela: haritada 1 \?, metinde 0/)

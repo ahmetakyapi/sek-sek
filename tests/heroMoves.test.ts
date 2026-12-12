@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FLIP_T, flipAt, hopAt, moveStyle } from '@/game/heroMoves'
-import { POSES, airPoseInto, dashPoseInto, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
+import { CABLE_Y, POSES, ROPE_HIGH, ROPE_X, airPoseInto, cablePose, climbPose, dashPoseInto, handPos, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
 import { demoPose, newDemo } from '@/game/stance'
 import { LEVELS } from '@/game/levels'
 import { World } from '@/game/sim'
@@ -30,6 +30,28 @@ it('aynı anda tüy ve halka alan yolcuların çırpışları kendi oyuncuların
 
 /** Yolcuya özgü hareket üslubu (game/heroMoves.ts): yalnız çizim, saate bağlı ve sınırlı. */
 describe('hareket üslubu', () => {
+  it('iki avuç sarkaç dönüşünde telin eğrisini izler, tırmanırken halattan ayrılmaz', () => {
+    const cable = newPose()
+    const rope = newPose()
+    for (const phase of [-1, -0.5, 0, 0.5, 1]) {
+      const hands = handPos(climbPose(phase, rope))
+      for (const h of hands) expect(h.x).toBeCloseTo(ROPE_X, 5)
+      expect(hands[0].y - hands[1].y).toBeCloseTo(-28 * phase, 5)
+      if (Math.abs(phase) === 1) expect(Math.min(...hands.map(h => h.y))).toBeCloseTo(ROPE_HIGH, 5)
+      for (const rot of [-0.32, 0, 0.32]) {
+        for (const slope of [-0.08, 0.08]) {
+          const curve = -0.0004
+          const pose = cablePose(phase, phase, rot, slope, curve, cable)
+          for (const h of handPos(pose)) {
+            const x = h.x * Math.cos(rot) - (h.y - CABLE_Y) * Math.sin(rot)
+            const y = h.x * Math.sin(rot) + (h.y - CABLE_Y) * Math.cos(rot)
+            expect(y).toBeCloseTo(x * (slope + x * curve), 5)
+          }
+        }
+      }
+    }
+  })
+
   it('kısa ve uzun adımda taban yere kilitlenir, kol döngü sınırında sıçramaz', () => {
     const p = newPose()
     const rad = Math.PI / 180

@@ -1,6 +1,7 @@
+import { fitSurface, FramePressure, limitedDevice, PIXEL_BUDGET, type Graphics } from './graphics'
 import { drawBalloon } from './balloonDraw'
 import { drawSimitCart, drawTree } from './marketArt'
-import { loadArt, paintBackdrop, painting } from './paintings'
+import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './paintings'
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
@@ -11,7 +12,7 @@ import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossCues, drawBossShots } from './bossFx'
 import { FLIP_COOL, FLIP_ROOM, FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, flipAt, hopAt, moveStyle } from './heroMoves'
-import { INK, LOOKS, POSES, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
+import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
 import { TerrainHD, loadSurfaces } from './terrainDraw'
@@ -22,7 +23,7 @@ import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type Cam
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
-import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FIRE_ESCAPE, GEAR, KITE, FROST_CYCLE, LADDER, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -108,8 +109,9 @@ export class Renderer {
   private terrain: TerrainHD | null = null
   private world: World | null = null
   /** son fizik adımından önceki konumlar: çizim adımlar arasında ara değerlenir */
-  private prev = new WeakMap<object, { x: number; y: number }>()
-  private layers: Layers | null = null
+  private prev = new WeakMap<object, { x: number; y: number; realX: number; realY: number }>()
+  private moved: { x: number; y: number }[] = []
+  private layers: Layers | Pick<Layers, 'near'> | null = null
   private layerFor = ''
   private bk = 1
   private props = new WeakMap<object, { big: boolean; live: boolean; at: number; cv: HTMLCanvasElement | null; dx: number; dy: number; w: number; h: number }>()
@@ -210,6 +212,8 @@ export class Renderer {
   private wasSwim = false
   /** işletim sisteminde "hareketi azalt" açık: pırıltı HUD'a uçmaz, halkalar küçük kalır */
   private still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  private keepsake: ReturnType<typeof loadArt> = null
+  private bossPortrait: ReturnType<typeof loadArt> = null
   /** boss’un uyandığı an: adı kısa süre yazılır */
   private bossWoke = -99
   /** boss'un konuşma balonu: ne dedi, ne zaman */
@@ -229,7 +233,13 @@ export class Renderer {
   /** bu karede çizilecek karakterler (hayalet, dash izi, oyuncu): dünya tamponundan sonra ana tuvalde */
   private heroes: HeroDraw[] = []
 
-  constructor(canvas: HTMLCanvasElement) {
+  private graphics: Graphics = 'auto'
+  private light = false
+  private resizeNextFrame = false
+  private surface: [number, number, number] | null = null
+  private pressure = new FramePressure()
+
+  constructor(canvas: HTMLCanvasElement, mode: Graphics = 'auto', private readonly split = false) {
     loadSurfaces()
     this.canvas = canvas
     this.ctx = canvas.getContext('2d')!
@@ -237,30 +247,60 @@ export class Renderer {
     this.b = this.buf.getContext('2d')!
     this.fbuf = document.createElement('canvas')
     this.f = this.fbuf.getContext('2d')!
+    this.setGraphics(mode)
+  }
+
+  setGraphics(mode: Graphics) {
+    if (this.surface && mode === this.graphics) return
+    this.resizeNextFrame = false
+    this.graphics = mode
+    this.light = mode === 'smooth' || (mode === 'auto' && limitedDevice())
+    if (!this.light && mode === 'auto' && Renderer.probed === null) this.probeTier()
+    this.tier = this.light ? 1 : mode === 'rich' ? 2 : Renderer.probed ?? 1
+    this.pressure.reset()
+    if (this.surface) this.resize(...this.surface)
   }
 
   resize(cssW: number, cssH: number, deviceDpr: number) {
-    // Piksel bütçesi: kare başına en çok ~2,6 milyon piksel çizilir (aşağı yukarı 1080p). Retina, 4K ve DPR 3 telefonlarda
-    // tuval ekranın tam yoğunluğunda çizilince boyama yükü 2-3 katına çıkıyor, kare kaçıyordu; tarayıcı ölçekler
+    if (cssW <= 0 || cssH <= 0) return
+    this.surface = [cssW, cssH, deviceDpr]
     const dpr = backingDpr(cssW, cssH, deviceDpr)
-    this.dpr = dpr
-    const devW = Math.round(cssW * dpr)
-    const devH = Math.round(cssH * dpr)
-    this.canvas.width = devW
-    this.canvas.height = devH
+    const w = Math.round(cssW * dpr)
+    const h = Math.round(cssH * dpr)
     const portrait = cssH > cssW
-    // Kadraj karakter boyundan bağımsızdır. Yatayda ~21x13, dikeyde ~13 karo.
-    const target = portrait ? Math.min(devW / (13 * T), devH / (21 * T)) : Math.min(devW / (21 * T), devH / (13 * T))
-    // yatayda en yakın tam sayı: karakter masaüstünde de okunur kalsın
-    this.scale = Math.max(1, portrait ? Math.floor(target * this.zoom * this.userZoom) : Math.round(target * this.zoom * this.userZoom))
-    // bir piksel fazla: kamera kesirli kayarken kenarda boşluk kalmasın
-    this.viewW = Math.ceil(devW / this.scale) + 1
-    this.viewH = Math.ceil(devH / this.scale) + 1
-    this.bk = 0
+    const target = portrait ? Math.min(w / (13 * T), h / (21 * T)) : Math.min(w / (21 * T), h / (13 * T))
+    const z = target * this.zoom * this.userZoom
+    const base = Math.max(1, portrait ? Math.floor(z) : Math.round(z))
+    const { width, height, scale } = fitSurface(w, h, base, this.light, this.split)
+    this.dpr = width / cssW
+    const scaleChanged = this.scale !== scale
+    if (!scaleChanged && this.canvas.width === width && this.canvas.height === height &&
+      this.viewW === Math.ceil(w / base) + 1 && this.viewH === Math.ceil(h / base) + 1) return
+    const oldW = this.viewW
+    const oldH = this.viewH
+    // Pırıltının çıkışı dünyada, varışı HUD üzerindedir. Yalnız varış noktası piksel ölçeğiyle taşınır.
+    for (const q of this.fx) {
+      if (q.kind !== 'glint') continue
+      q.tx *= width / Math.max(1, this.canvas.width)
+      q.ty *= height / Math.max(1, this.canvas.height)
+    }
+    this.canvas.width = width
+    this.canvas.height = height
+    this.scale = scale
+    // Ölçek değişse de kesirli kamera ve görüş alanı aynı kalsın.
+    this.viewW = Math.ceil(w / base) + 1
+    this.viewH = Math.ceil(h / base) + 1
     this.fitBack()
     this.fbuf.width = this.viewW
     this.fbuf.height = this.viewH
-    this.terrain = null
+    if (scaleChanged && !this.terrain?.reduceScale(scale)) this.terrain = null
+    if (this.world && (oldW !== this.viewW || oldH !== this.viewH)) {
+      this.camX += (oldW - this.viewW) / 2
+      this.camY += (oldH - this.viewH) / 2
+      this.clampCam(this.world)
+      this.cam.x = this.camX
+      this.cam.y = this.camY
+    }
   }
 
   /** Her fizik adımından ÖNCE çağrılır: hareketli her şeyin konumunu saklar. */
@@ -270,7 +310,7 @@ export class Renderer {
       if (q) {
         q.x = o.x
         q.y = o.y
-      } else this.prev.set(o, { x: o.x, y: o.y })
+      } else this.prev.set(o, { x: o.x, y: o.y, realX: o.x, realY: o.y })
     }
     keep(w.player)
     if (w.partner) keep(w.partner)
@@ -283,13 +323,15 @@ export class Renderer {
     if (w.boss2) keep(w.boss2)
   }
 
-  /** Konumları iki adım arasına çeker; dönen işlev gerçek konumları geri koyar. Işınlanmada (doğuş, kapı) ara değerleme yok. */
-  private blend(w: World, alpha: number): () => void {
-    const moved: Array<[{ x: number; y: number }, number, number]> = []
+  /** Konumları iki adım arasına çeker. Işınlanmada (doğuş, kapı) ara değerleme yok. */
+  private blend(w: World, alpha: number) {
+    if (alpha === 1) return
     const mix = (o: { x: number; y: number }) => {
       const q = this.prev.get(o)
       if (!q || (q.x === o.x && q.y === o.y) || Math.abs(o.x - q.x) > 24 || Math.abs(o.y - q.y) > 24) return
-      moved.push([o, o.x, o.y])
+      q.realX = o.x
+      q.realY = o.y
+      this.moved.push(o)
       o.x = q.x + (o.x - q.x) * alpha
       o.y = q.y + (o.y - q.y) * alpha
     }
@@ -302,15 +344,23 @@ export class Renderer {
     for (const o of w.kites) mix(o)
     if (w.boss) mix(w.boss)
     if (w.boss2) mix(w.boss2)
-    return () => {
-      for (const [o, x, y] of moved) {
-        o.x = x
-        o.y = y
-      }
+  }
+
+  private unblend() {
+    for (const o of this.moved) {
+      const q = this.prev.get(o)!
+      o.x = q.realX
+      o.y = q.realY
     }
+    this.moved.length = 0
   }
 
   setLevel(world: World) {
+    this.pressure.reset()
+    this.bossSay = null
+    this.bossWoke = -99
+    this.bossWas = ''
+    this.bossTiredSaid = false
     this.city = world.level.city
     // düşüş işaretleri aynı bölümde kalır (Tek Can'da baştan başlansa da öğrenilen yer unutulmaz)
     if (this.marksFor !== world.level.id) this.deathMarks = []
@@ -337,11 +387,12 @@ export class Renderer {
     this.npcCache.clear()
     loadSurfaces()
     this.art = w0Indoor(world) ? null : painting(this.city)
-    this.clouds = w0Indoor(world) ? null : new Clouds(this.city, CITY[this.city], this.atmo.mood)
+    this.keepsake = world.pickups.length ? loadArt(keepsakeArt(this.city)) : null
+    this.bossPortrait = world.boss && !world.boss2 ? loadArt(bossArt(this.bossCity)) : null
+    this.clouds = null
     // boya hacmi: kenar ışığı, tepede ılık, dipte gölge, fırça dokusu (katman başına bir kez)
     this.layerFor = ''
     this.props = new WeakMap()
-    this.ensureLayers()
     this.world = world
     this.terrain = null
     this.particles = []
@@ -376,10 +427,12 @@ export class Renderer {
    */
   private fitBack() {
     const bk = this.tier === 2 ? Math.min(2, this.scale) : 1
-    if (bk === this.bk) return
-    this.bk = bk
-    this.layerFor = ''
-    this.props = new WeakMap()
+    if (bk === this.bk && this.buf.width === this.viewW * bk && this.buf.height === this.viewH * bk) return
+    if (bk !== this.bk) {
+      this.bk = bk
+      this.layerFor = ''
+      this.props = new WeakMap()
+    }
     this.buf.width = this.viewW * bk
     this.buf.height = this.viewH * bk
   }
@@ -390,12 +443,13 @@ export class Renderer {
     if (this.layerFor === key || !this.atmo) return
     this.layerFor = key
     const k = this.bk
-    const { far, mid, near } = buildLayers(this.city, k)
-    // boya hacmi: kenar ışığı, tepede ılık, dipte gölge, fırça dokusu (katman başına bir kez)
-    paintLayer(far, this.atmo.mood, 0, 11, k)
-    paintLayer(mid, this.atmo.mood, 0.5, 23, k)
-    paintLayer(near, this.atmo.mood, 1, 37, k)
-    this.layers = { far, mid, near }
+    const layers = buildLayers(this.city, k, !!this.art?.ready && this.art.name !== 'gok')
+    if ('far' in layers) {
+      paintLayer(layers.far, this.atmo.mood, 0, 11, k)
+      paintLayer(layers.mid, this.atmo.mood, 0.5, 23, k)
+    }
+    paintLayer(layers.near, this.atmo.mood, 1, 37, k)
+    this.layers = layers
   }
 
   private skyCanvas(sky: [string, string, string]) {
@@ -1046,7 +1100,7 @@ export class Renderer {
 
   /** doğrulama sayaçları (?debug): kare içinde tek seferde çizilmek zorunda kalan zemin bandı */
   get stats() {
-    return { syncBands: this.terrain?.syncBands ?? 0 }
+    return { syncBands: this.terrain?.syncBands ?? 0, graphics: this.graphics, tier: this.tier, light: this.light }
   }
 
   /** ekran pikselinin CSS pikseline oranı: baloncuk yazısı her ekranda aynı okunur boyda */
@@ -1090,13 +1144,18 @@ export class Renderer {
   /* ── Çizim ────────────────────────────────────────────────── */
   /** alpha: son fizik adımından bu yana geçen sürenin adıma oranı (0..1); her tazeleme hızında akıcı çizim için */
   render(w: World, dt: number, alpha = 1, measure = true) {
+    // Tuval boyutunu değiştirmek bütün pikselleri siler. Geçişi çizmeden hemen önce yap.
+    if (this.resizeNextFrame) {
+      this.resizeNextFrame = false
+      if (this.surface) this.resize(...this.surface)
+    }
     this.t += dt
     // boyalı karakter, boss ve canlılar yalnız zengin kademede (kare sonunda önizlemeler için yeniden açılır)
     setPainted(this.tier === 2)
     this.frameDt = dt
     // gelgit saati de iki fizik adımı (1/120 sn) arasına çekilir: su yüzü her tazeleme hızında akıcı iner çıkar
     this.tideT = w.clock - (1 - alpha) / 120
-    const unblend = this.blend(w, alpha)
+    this.blend(w, alpha)
     const b = this.b
     const f = this.f
     const s = CITY[this.city]
@@ -1183,7 +1242,11 @@ export class Renderer {
       b.restore()
     }
 
-    if (!painted) this.clouds?.draw(b, this.viewW, this.viewH, this.t, cx)
+    if (painted) this.clouds = null
+    else if (!w0Indoor(w) && this.atmo) {
+      this.clouds ??= new Clouds(this.city, s, this.atmo.mood)
+      this.clouds.draw(b, this.viewW, this.viewH, this.t, cx)
+    }
 
     const lh = w.rows * T
     // katmanların tabanı bölümün zemin çizgisine (satır 20) oturur, dikeyde parallax
@@ -1206,6 +1269,8 @@ export class Renderer {
 
     // parallax katmanlar
     if (this.layers) {
+      // Manzara sonradan yüklendiyse görünmez olan tuvalleri bırak.
+      if (painted && 'far' in this.layers) this.layers = { near: this.layers.near }
       // katmanlar kesirli konuma, yumuşak örneklenerek çizilir: tam piksele yuvarlanınca kamera kesirli kayarken her
       // katman 4-5 ekran pikseli adımlarla ve farklı hızlarda zıplıyordu, zemin pürüzsüz aktığı için ekran sallanıyor
       // gibi görünüyordu (25 Kasım 2026). Tampon ekrana (hdX - cx) kadar ötelenerek basıldığından o pay eklenir
@@ -1221,11 +1286,11 @@ export class Renderer {
         if (x > 0) x -= LAYER_W
         for (; x < this.viewW; x += LAYER_W) b.drawImage(cv, x, y, LAYER_W, LAYER_H)
         if (y + LAYER_H < this.viewH) {
-          b.fillStyle = cv === this.layers!.near ? s.near : cv === this.layers!.mid ? s.mid : s.far
+          b.fillStyle = cv === this.layers!.near ? s.near : this.layers && 'mid' in this.layers && cv === this.layers.mid ? s.mid : s.far
           b.fillRect(0, y + LAYER_H, this.viewW, this.viewH - y - LAYER_H)
         }
       }
-      if (!painted) {
+      if (!painted && 'far' in this.layers) {
         drawLayer(this.layers.far, 0.12, 0.08, drop)
         // hava perspektifi: uzak katman gökyüzünün rengine yaslanır
         b.fillStyle = hexA(s.sky[2], 0.07)
@@ -1363,6 +1428,10 @@ export class Renderer {
     if (w.hasFeather || w.level.glide) this.drawFlyAura(w, hdX, hdY)
     this.dashTrail.draw(c, this.t, hdX, hdY, this.scale, this.scarf?.color ?? LOOKS[this.character.id].scarf)
     if (w.partner) this.partnerTrail.draw(c, this.t, hdX, hdY, this.scale, this.partnerScarf?.color ?? LOOKS[this.partnerLook].scarf)
+    if (w.level.power) {
+      this.drawPower(w.player, w.level.power, hdX, hdY)
+      if (w.partner) this.drawPower(w.partner, w.level.power, hdX, hdY)
+    }
     this.drawHeroes(hdX, hdY)
     if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
     if (this.dashMeter) this.drawDashMeter(w, hdX, hdY)
@@ -1377,26 +1446,21 @@ export class Renderer {
     if (this.dark) this.drawDarkness(w, hdX, hdY)
     this.drawGlints(hdX, hdY)
     this.drawLabels(w, hdX, hdY)
-    unblend()
+    this.unblend()
     setPainted(true)
-    // kademe sayfa başına bir kez, ilk yarım saniyeden sonra (arka tampon dolu) ölçülür
-    if (Renderer.probed === null) this.probeTier()
-    else this.tier = Renderer.probed
-    // Menüdeki bilinçli 30 Hz sınırı, cihazın yavaşlığı gibi yorumlanmasın.
-    if (measure) this.judgeTier()
+    // Menüler, ilk yükleme ve vuruş anındaki bilinçli yavaşlama performans örneği değildir.
+    if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt)) {
+      if (this.tier === 2) this.tier = 1
+      else {
+        this.light = true
+        this.resizeNextFrame = true
+      }
+    }
   }
 
-  /**
-   * Kalite kademesi (25 Kasım 2026): boyalı görünümün pahalı iki parçası (arka planı yumuşak büyütmek, tam
-   * çözünürlükte ışık örtüsü ve ılık yumuşak ışık) yalnız boyamayı rahat yapan cihazda açılır: 1 temel (her cihaz),
-   * 2 zengin. Karar bir kez verilir (`probeTier`: yazılımla boyayan tarayıcı temel, GPU'lu cihaz zengin). Zengin kademede
-   * kare aralığı 2 sn boyunca ortalama 25 ms'yi aşarsa kademe iner ve o sayfada bir daha çıkmaz.
-   */
+  /** 1 temel ışık, 2 tam çözünürlükte ışık ve çift çözünürlüklü dekor. */
   private tier: 1 | 2 = 1
-  private tierSum = 0
-  /** şehrin yüklendiği an (kademe yargısı ilk saniyeleri saymaz) */
   private levelAt = 0
-  private tierN = 0
 
   private probeTier() {
     // tanıtım görselleri (şehir kartı, README) yazılımla boyayan tarayıcıda çekilir: `?zengin` zengin kademeyi zorlar
@@ -1408,7 +1472,7 @@ export class Renderer {
     // GPU'su olan her cihaz zengin kademeyle başlar; yalnız yazılımla boyayan tarayıcı (SwiftShader, llvmpipe) temel
     // kademede kalır. Eskiden tam ekran çizim + piksel okumasıyla ölçülüyordu: piksel okuma GPU'lu cihazda da birkaç ms
     // tutuyor, güçlü Mac'ler bile temel kademeye düşüp arka planı keskin piksel ve titreşimli görüyordu (25 Kasım 2026).
-    // Gerçekten zorlanan cihaz `judgeTier` ile iner
+    // Gerçekten zorlanan cihaz süre ölçümüne göre kademeyi düşürür.
     let soft = true
     try {
       const gl = document.createElement('canvas').getContext('webgl')
@@ -1427,21 +1491,6 @@ export class Renderer {
   private static probed: 1 | 2 | null = null
   /** `?zengin` ile zorlandı: kare aralığına bakılıp inilmez */
   private static forced = false
-
-  private judgeTier() {
-    // şehir yüklendikten sonraki ilk 3 sn sayılmaz (zemin önbelleği ısınırken kareler doğal olarak ağır)
-    if (this.tier < 2 || Renderer.forced || this.t - this.levelAt < 3) return
-    this.tierSum += this.frameDt
-    this.tierN++
-    if (this.tierSum < 2) return
-    const slow = this.tierSum / this.tierN > 0.025
-    this.tierSum = this.tierN = 0
-    if (slow) {
-      this.tier = 1
-      Renderer.probed = 1
-    }
-  }
-
 
   private drawBosphorus(b: Ctx, y: number, cx: number) {
     const s = CITY.istanbul
@@ -7692,7 +7741,7 @@ export class Renderer {
     const x1 = Math.ceil((cx + this.viewW) / T) + 1
     const y0 = Math.max(0, Math.floor(cy / T) - 1)
     const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T) + 1)
-    const t = w.clock
+    const t = this.still ? 0 : w.clock
     for (let tx = x0; tx <= x1; tx++)
       for (let ty = y0; ty <= y1; ty++) {
         if (!w.isLift(tx, ty)) continue
@@ -7702,19 +7751,11 @@ export class Renderer {
         // ılık turuncu sütun, kenarlarında ışık (1 Aralık 2026, kullanıcı: yukarı taşıyan hava ile aşağı iten şelale
         // belirgin değildi): sütun her zeminde okunur, şelalenin serin turkuazıyla karışmaz
         rect(b, x, y, T, T, top ? 'rgba(255,186,96,0.2)' : 'rgba(255,186,96,0.3)')
-        if (!w.isLift(tx - 1, ty)) rect(b, x, y, 1, T, 'rgba(255,214,140,0.7)')
+        const leftEdge = !w.isLift(tx - 1, ty)
+        if (leftEdge) rect(b, x, y, 1, T, 'rgba(255,214,140,0.7)')
         if (!w.isLift(tx + 1, ty)) rect(b, x + T - 1, y, 1, T, 'rgba(255,214,140,0.7)')
-        // yukarı kayan "^" oklar: sütunun ortasında, iki karoda bir, termalin hızıyla yükselir (yönü tek bakışta söyler)
-        if ((tx + ty) % 2 === 0) {
-          const cyy = y + T - ((((t * THERMAL.rise * 0.35) + tx * 5) % (T + 8)) | 0)
-          if (cyy > y - 2 && cyy < y + T - 3) {
-            const mx = x + T / 2
-            for (let i = 0; i < 4; i++) {
-              rect(b, mx - 1 - i, cyy + i, 1, 2, 'rgba(255,240,200,0.85)')
-              rect(b, mx + i, cyy + i, 1, 2, 'rgba(255,240,200,0.85)')
-            }
-          }
-        }
+        // Yön bütün akımda ortak. Tek, kesintisiz işaret hareket azaltılınca da okunur.
+        if (leftEdge && (top || ty % 4 === 0)) this.flowMark(b, x, y, true)
         // yukarı akan ince çizgiler: karoya göre kaymış, hızı termalin hızıyla orantılı
         for (let k = 0; k < 3; k++) {
           const ph = (tx * 37 + k * 53) % 97
@@ -7737,6 +7778,19 @@ export class Renderer {
       }
   }
 
+  private flowMark(b: Ctx, x: number, y: number, up: boolean) {
+    const mid = x + T / 2
+    const tip = y + (up ? 5 : 11)
+    for (let i = 0; i < 2; i++) {
+      const color = i ? (up ? '#fff1c2' : '#f2ffff') : (up ? '#945036' : '#286784')
+      for (let j = 0; j < 4; j++) {
+        const dy = (up ? j : -j) + i - 1
+        rect(b, mid - 1 - j, tip + dy, 1, i ? 1 : 3, color)
+        rect(b, mid + j, tip + dy, 1, i ? 1 : 3, color)
+      }
+    }
+  }
+
   /**
    * Şelale (`;`): yarı saydam açık turkuaz su perdesi; içinde aşağı akan beyaz ve turkuaz şeritler (sütuna göre kaymış, ayrı
    * hızlarda), sol kenarda ılık parıltı, sağ kenarda serin gölge (ışık sol üstten). Tepede kayadan dökülen parlak dudak, dipte
@@ -7748,7 +7802,7 @@ export class Renderer {
     const x1 = Math.ceil((cx + this.viewW) / T) + 1
     const y0 = Math.max(0, Math.floor(cy / T) - 1)
     const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T) + 1)
-    const t = this.tideT
+    const t = this.still ? 0 : this.tideT
     for (let tx = x0; tx <= x1; tx++)
       for (let ty = y0; ty <= y1; ty++) {
         if (!w.isFalls(tx, ty)) continue
@@ -7766,17 +7820,6 @@ export class Renderer {
         rect(b, x + 3, y, T - 6, h, 'rgba(206,242,244,0.22)')
         if (leftEdge) rect(b, x, y, 1, h, 'rgba(255,250,232,0.65)')
         if (rightEdge) rect(b, x + T - 1, y, 1, h, 'rgba(70,140,168,0.5)')
-        // aşağı inen "v" oklar (yukarı taşıyan sıcak havanın tersi; yön tek bakışta okunsun), iki karoda bir
-        if ((tx + ty) % 2 === 1) {
-          const cyy = y + ((((t * 70) + tx * 9) % (T + 8)) | 0) - 6
-          if (cyy > y - 2 && cyy < y + T - 3) {
-            const mx = x + T / 2
-            for (let i = 0; i < 4; i++) {
-              rect(b, mx - 4 + i, cyy + i, 1, 2, 'rgba(255,255,255,0.55)')
-              rect(b, mx + 3 - i, cyy + i, 1, 2, 'rgba(255,255,255,0.55)')
-            }
-          }
-        }
         // aşağı akan şeritler: her biri kendi hızında, sütuna göre kaymış (karo sınırında kesintisiz: konum dünya y'sinden)
         for (let k = 0; k < 6; k++) {
           const lane = (tx * 7 + k * 5) % 15
@@ -7786,7 +7829,8 @@ export class Renderer {
           const head = (t * speed + (tx * 41 + k * 67)) % period
           // şeridin başı sütun boyunca period aralıklarla tekrar eder: bu karoya düşen parçayı çiz
           const off = (((head - y) % period) + period) % period
-          for (const sy of [y + off - period, y + off]) {
+          for (let i = -1; i <= 0; i++) {
+            const sy = y + off + i * period
             const a = Math.max(y, sy - len)
             const z = Math.min(y + T, sy)
             if (z > a) rect(b, x + 1 + Math.min(lane, 13), a, k % 3 === 0 ? 2 : 1, z - a, k % 2 ? 'rgba(255,255,255,0.62)' : 'rgba(214,248,250,0.5)')
@@ -7797,8 +7841,9 @@ export class Renderer {
           rect(b, x, y, T, 2, 'rgba(240,253,255,0.7)')
           for (let i = 0; i < T; i += 2) rect(b, x + i, y + 2 + Math.round(1 + Math.sin(t * 5 + (x + i) * 0.5)), 2, 1, 'rgba(255,255,255,0.55)')
         }
-        if (bottom) {
-          // dipte köpük: kabarıp sönen tümsekler (biraz yana taşar) ve yukarı süzülen sis
+        if (leftEdge && (top || ty % 4 === 0)) this.flowMark(b, x, y, false)
+        // Boşluğa akan perdenin sonunda sahte bir iniş yüzeyi oluşturma.
+        if (bottom && (below === SWIM || below === ONEWAY || w.isSolid(tx, ty + 1))) {
           const by = y + h
           for (let i = -4; i < T + 4; i += 3) {
             const puff = 1.5 + Math.sin(t * 6 + (x + i) * 0.7) * 1.2 + Math.sin(t * 2.3 + i) * 0.6
@@ -7963,6 +8008,7 @@ export class Renderer {
   private pitHaze?: CanvasGradient
   private drawPitsHD(cx: number, cy: number) {
     const c = this.ctx
+    const w = this.world!
     const sc = this.scale
     const t = this.still ? 0 : this.t
     if (!this.pitHaze) {
@@ -7978,7 +8024,7 @@ export class Renderer {
       const x = p.a * T
       const top = p.top * T
       if (x > cx + this.viewW || (p.b + 1) * T < cx || top > cy + this.viewH) continue
-      const tips = p.h * T + (p.h < this.world!.rows ? 9 : 0)
+      const tips = p.h * T + (p.h < w.rows ? 9 : 0)
       const depth = tips - top
       if (tips <= cy || depth <= 0) continue
       const width = (p.b - p.a + 1) * T
@@ -7989,9 +8035,12 @@ export class Renderer {
       c.fillStyle = this.pitHaze
       c.fillRect(0, 0, 1, 1)
       c.restore()
+      let exposed = false
       for (let edge = 0; edge < 2; edge++) {
         const lip = edge ? p.rightTop : p.leftTop
-        if (lip === -1) continue
+        // Kırılan ve faz değiştiren taşlar çalışma sırasında açılıp kapanabilir.
+        if (lip < 0 || w.isSolid(edge ? p.b + 1 : p.a - 1, lip - 1)) continue
+        exposed = true
         const h = Math.min(27, (tips - lip * T) * 0.8)
         c.save()
         c.translate(0, lip * T - top)
@@ -8015,7 +8064,7 @@ export class Renderer {
         c.fillRect(-0.8, 1.2, 1, 3.5)
         c.restore()
       }
-      if (!this.still) {
+      if (!this.still && exposed) {
         // Sabit evreler. Derin çukurda dip kadraj dışındayken de birkaç kıvılcım görünür.
         const n = Math.min(14, Math.ceil(width / 13) + (depth > 54 ? 4 : 1))
         c.fillStyle = '#ffcc87'
@@ -8415,75 +8464,10 @@ export class Renderer {
         rect(b, pl.x + pl.w - 8, pl.y + 6, 6, 3, '#e8794a')
       }
     }
-    // bakırcı tokmakları
-    for (const h of w.hammers) {
-      const st = hammerState(h, w.clock)
-      const shake = st.phase === 1 ? Math.round(Math.sin(this.t * 70)) : 0
-      const hx = h.x + shake
-      // sap: tavana kadar
-      let topY = h.top - T
-      while (topY > 0 && !w.isSolid(Math.floor((h.x + 8) / T), Math.floor(topY / T))) topY -= T
-      rect(b, hx + 7, topY + T, 2, st.y - topY - T + 2, '#5a3c26')
-      rect(b, hx + 6, topY + T, 4, 2, '#3a2a1e')
-      // baş: bakır, alt yüzü parlak
-      rect(b, hx, st.y + 2, T, T - 2, '#b8682e')
-      rect(b, hx, st.y + 2, T, 2, '#e8904a')
-      rect(b, hx, st.y + T - 2, T, 2, '#7a3a14')
-      rect(b, hx + 2, st.y + 5, 3, 6, '#f0b070')
-      if (st.phase === 1) {
-        // uyarı: yerde gölge ve kıvılcım
-        rect(b, h.x + 1, h.bottom + T - 1, T - 2, 1, 'rgba(255,80,60,0.6)')
-      }
-      if (st.phase === 3 && this.chance(0.3)) this.particles.push({ x: h.x + Math.random() * T, y: h.bottom + T - 1, vx: (Math.random() - 0.5) * 80, vy: -40 - Math.random() * 40, life: 0.3, max: 0.3, color: '#ffd36a', size: 1, grav: 300 })
-    }
     // basınç plakaları
     for (const pl of w.plates) {
       rect(b, pl.x, pl.y + (pl.pressed ? 2 : 0), pl.w, pl.pressed ? 2 : 4, cbc(w.switchOn ? '#4aa8e0' : '#e8794a'))
       rect(b, pl.x - 1, pl.y + 3, pl.w + 2, 1, '#2a2438')
-    }
-    // ok tuzağı yükleniyor: atıştan hemen önce yarık kızarır
-    for (const tr of w.turrets) {
-      if (tr.timer < 0.5) {
-        const a = 1 - tr.timer / 0.5
-        b.globalAlpha = 0.4 + a * 0.6
-        rect(b, tr.tx * T + 3, tr.ty * T + 6, 10, 3, cbc('#ff4a3a'))
-        disc(b, tr.tx * T + (tr.dir > 0 ? 15 : 1), tr.ty * T + 7, 2 + Math.round(a * 2), 'rgba(255,90,60,0.5)')
-        b.globalAlpha = 1
-      }
-    }
-    // oklar
-    for (const pr of w.projectiles) {
-      if (pr.towel) {
-        // havuz teyzesinin havlusu: dönerek uçan, pembe-beyaz çizgili, saçaklı katlı havlu (dönüş saatten ve konumdan)
-        const px = Math.round(pr.x + pr.w / 2)
-        const py = Math.round(pr.y + pr.h / 2)
-        const spin = Math.floor((this.t * 14 + pr.x * 0.05) % 4)
-        const flat = spin === 0 || spin === 2
-        const hw = flat ? 6 : 3
-        const hh = flat ? 3 : 5
-        rect(b, px - hw - 1, py - hh - 1, hw * 2 + 2, hh * 2 + 2, '#1a1424')
-        rect(b, px - hw, py - hh, hw * 2, hh * 2, '#fff4f4')
-        if (flat) for (let i = -hw + 1; i < hw; i += 3) rect(b, px + i, py - hh, 1, hh * 2, '#f08aa8')
-        else for (let j = -hh + 1; j < hh; j += 3) rect(b, px - hw, py + j, hw * 2, 1, '#f08aa8')
-        // saçak ve arkasında kısa iz
-        rect(b, flat ? px + hw : px - 1, flat ? py - 1 : py + hh, flat ? 2 : 3, flat ? 3 : 2, '#ffffff')
-        rect(b, px - Math.sign(pr.vx) * (hw + 4), py, 3, 1, 'rgba(255,255,255,0.45)')
-        continue
-      }
-      // boss’un mermileri (atış, yağmur, dalga) ekran çözünürlüğünde çizilir (5 Aralık 2026): drawBossHD → bossFx.ts
-      // drawBossShots. Şehre özgü mermi rengi bossFx.ts SHOT tablosunda
-      if (pr.w > 6) continue
-      // ok: koyu mürekkep hat, açık gövde, kırmızı uç ve arkasında kısa iz; açık gökte (Muğla, Denizli) de seçilsin
-      const x = Math.round(pr.x)
-      const y = Math.round(pr.y)
-      const f = pr.vx > 0 ? 1 : -1
-      const tail = f > 0 ? x - 6 : x + 6
-      rect(b, Math.min(tail, x), y + 1, 6, 1, 'rgba(255,255,255,0.35)')
-      rect(b, x - 1, y, 8, 3, '#1a1220')
-      rect(b, x, y + 1, 6, 1, '#f4e6c0')
-      rect(b, f > 0 ? x + 5 : x - 1, y - 1, 2, 5, '#1a1220')
-      rect(b, f > 0 ? x + 6 : x - 1, y, 1, 3, cbc('#e5484d'))
-      rect(b, f > 0 ? x : x + 5, y, 1, 3, '#c8553d')
     }
   }
 
@@ -8976,7 +8960,7 @@ export class Renderer {
         const top = start * T
         const bot = (end + 1) * T - 2
         const mx = tx * T + T / 2
-        const sway = Math.sin(this.t * 1.6 + tx) * 1.6
+        const sway = this.ropeSway(tx)
         const path = () => {
           c.beginPath()
           c.moveTo(X(mx), Y(top))
@@ -8995,7 +8979,7 @@ export class Renderer {
         c.lineWidth = sc * 0.7
         for (let y = top + 3; y < bot - 2; y += 4) {
           const k = (y - top) / Math.max(1, bot - top)
-          const ox = mx + sway * k * k
+          const ox = mx + sway * k * (0.8 + 0.2 * k)
           c.beginPath()
           c.moveTo(X(ox - 0.9), Y(y))
           c.lineTo(X(ox + 0.9), Y(y + 1.6))
@@ -9454,41 +9438,243 @@ export class Renderer {
     c.restore()
   }
 
+  /** Tokmağın başı ve uçan engeller temas kutusuna oturur. Ara değerlenmiş konumu tam dünya pikseline yuvarlama. */
+  private drawHazardsHD(w: World, cx: number, cy: number) {
+    const c = this.ctx
+    const sc = this.scale
+    const right = cx + this.viewW
+    const bottom = cy + this.viewH
+    const danger = cbc('#ff4a3a')
+    c.save()
+    c.setTransform(sc, 0, 0, sc, -cx * sc, -cy * sc)
+    c.lineJoin = 'round'
+    c.lineCap = 'round'
+    for (const h of w.hammers) {
+      if (h.x + T + 6 < cx || h.x - 6 > right || h.bottom + T < cy) continue
+      const st = hammerState(h, w.clock)
+      const warn = st.phase === 1
+      const live = st.phase >= 2 // Geri kalkarken de başa dokunulmaz.
+      const x = h.x + 1 + (warn && !this.still ? Math.sin(this.t * 52) * 0.5 : 0)
+      const y = st.y + 2
+      const d = T - 2
+      const mid = x + d / 2
+      let ceiling = h.top - T
+      while (ceiling > 0 && !w.isSolid(Math.floor(h.x / T), Math.floor(ceiling / T))) ceiling -= T
+      const stem = ceiling + T
+      if (stem < bottom) {
+        c.fillStyle = '#412633'
+        c.fillRect(mid - 1.65, stem, 3.3, y - stem + 1)
+        c.fillStyle = '#b66c3e'
+        c.fillRect(mid - 0.85, stem, 1.45, y - stem)
+        c.fillStyle = '#542e31'
+        c.fillRect(mid - 3.3, stem, 6.6, 1.65)
+      }
+      const phase = (w.clock + h.offset) % HAMMER_CYCLE
+      if (warn || st.phase === 2) {
+        // Kızan zeminin genişliği, tokmağın vurduğu aralıktır. Sarsıntı kapalıyken de okunur.
+        const k = Math.min(1, (phase - HAMMER.rest) / HAMMER.warn)
+        const floor = h.bottom + T
+        c.fillStyle = '#422235'
+        c.beginPath()
+        c.ellipse(h.x + T / 2, floor - 0.55, d * 0.5, 1.15, 0, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = danger
+        c.fillRect(h.x + 1, floor - 1.6, d, 1.35)
+        c.fillStyle = '#ffedbd'
+        c.fillRect(h.x + 1, floor - 1.55, k * d / 2, 0.8)
+        c.fillRect(h.x + T - 1 - k * d / 2, floor - 1.55, k * d / 2, 0.8)
+      }
+      if (y > bottom || y + d < cy) continue
+      // Dövülmüş bakır, kararmış sağ yüz, sol üstte aşınmış bir ışık kenarı.
+      c.beginPath()
+      c.roundRect(x + 0.5, y + 0.5, d - 1, d - 1, 1.8)
+      c.fillStyle = '#9c452d'
+      c.fill()
+      c.strokeStyle = '#391e2a'
+      c.lineWidth = 1
+      c.stroke()
+      c.fillStyle = '#dc7c3e'
+      c.fillRect(x + 1, y + 1.5, d - 3.5, d - 4.8)
+      c.fillStyle = '#ffc77e'
+      c.fillRect(x + 1.6, y + 1.2, d - 3.8, 0.82)
+      c.fillRect(x + 2, y + 2.4, 1.6, 5.7)
+      c.fillStyle = '#ffebaf'
+      c.fillRect(x + 2, y + 2.4, 1.6, 1.1)
+      c.fillStyle = '#572734'
+      c.fillRect(x + 0.6, y + d - 4.2, d - 1.2, 3.2)
+      c.fillStyle = warn || live ? danger : '#a25734'
+      c.fillRect(x + 1, y + d - 3.55, d - 2, 1.85)
+      c.fillStyle = '#ffe8b1'
+      c.fillRect(x + 1.3, y + d - 3.5, 2.25, 0.75)
+      if (warn || live) {
+        c.strokeStyle = '#501f29'
+        c.lineWidth = 2.25
+        c.beginPath()
+        c.moveTo(mid, y + 3.9)
+        c.lineTo(mid, y + 6.1)
+        c.moveTo(mid, y + 8.5)
+        c.lineTo(mid, y + 8.55)
+        c.stroke()
+        c.lineWidth = 1.35
+        c.strokeStyle = '#fff1cc'
+        c.stroke()
+      }
+      // İlk temasta kısa kıvılcım. Hangi karede çizildiğine ya da parçacık havuzuna bağlı değil.
+      if (st.phase === 3 && !this.still) {
+        const k = (phase - HAMMER.rest - HAMMER.warn - HAMMER.fall) / 0.24
+        if (k < 1) {
+          c.fillStyle = '#ffda83'
+          for (let i = 0; i < 4; i++) {
+            const dx = d / 2 + k * (i < 2 ? 6 : 3)
+            const dy = k * (i < 2 ? 12 : 19) * (1 - k)
+            c.fillRect(mid + (i % 2 ? dx : -dx) - 0.5, y + d - dy - 1, 1.3 - k, 1.4 - k)
+          }
+        }
+      }
+    }
+    for (const tr of w.turrets) {
+      if (tr.timer >= 0.5) continue
+      const x = tr.tx * T
+      const y = tr.ty * T
+      if (x + T < cx || x > right || y + T < cy || y > bottom) continue
+      const k = 1 - tr.timer / 0.5
+      const width = 2 + 7 * k
+      // Dolan yarık, beklerken de görünen sabit çentiğin yönünü izler.
+      c.fillStyle = danger
+      c.fillRect(x + (tr.dir > 0 ? 3.5 : 12.5 - width), y + 7, width, 2)
+      c.fillStyle = '#fff4c0'
+      c.fillRect(x + (tr.dir > 0 ? 2.5 + width : 12.5 - width), y + 7, 1, 2)
+    }
+    for (const pr of w.projectiles) {
+      if (!pr.towel && pr.w > 6) continue // Boss atışlarını drawBossShots çizer.
+      if (pr.x + pr.w + 6 < cx || pr.x - 6 > right || pr.y + pr.h < cy || pr.y > bottom) continue
+      c.save()
+      c.translate(pr.x + pr.w / 2, pr.y + pr.h / 2)
+      if (pr.vx < 0) c.scale(-1, 1)
+      c.strokeStyle = '#251627'
+      c.lineWidth = 0.8
+      if (pr.towel) {
+        // 10×6'lık kat açılıp kapanır. Dönen şerit ışığı taşır, çarpışma alanı dönmez.
+        const roll = this.still ? 0 : Math.sin(this.t * 13 + pr.x * 0.05)
+        const x = -pr.w / 2 + 0.4
+        const y = -pr.h / 2 + 0.4
+        c.fillStyle = '#fff3da'
+        c.beginPath()
+        c.roundRect(x, y, -2 * x, -2 * y, 1.3)
+        c.fill()
+        c.stroke()
+        c.beginPath()
+        for (let i = -1; i <= 1; i++) {
+          c.moveTo(i * 3 - roll, y + 0.6)
+          c.quadraticCurveTo(i * 3 + roll, 0, i * 3, -y - 0.7)
+        }
+        c.strokeStyle = danger
+        c.lineWidth = 1.05
+        c.stroke()
+        c.fillStyle = 'rgba(76,23,46,0.32)'
+        c.fillRect(x + 0.7, -y - 1.15, pr.w - 2.2, 0.9)
+      } else {
+        // Kırmızı uç ve tüyler 6×4 kutunun içinde. İnce soluk iz yön gösterir.
+        c.fillStyle = 'rgba(255,245,211,0.56)'
+        c.fillRect(-8, -0.35, 5.2, 0.7)
+        c.fillStyle = '#fff1b7'
+        c.beginPath()
+        c.moveTo(-2.6, -1.3)
+        c.lineTo(-1.15, -0.62)
+        c.lineTo(-0.25, -0.62)
+        c.lineTo(-0.25, -1.6)
+        c.lineTo(2.6, 0)
+        c.lineTo(-0.25, 1.6)
+        c.lineTo(-0.25, 0.62)
+        c.lineTo(-1.15, 0.62)
+        c.lineTo(-2.6, 1.3)
+        c.closePath()
+        c.fill()
+        c.stroke()
+        c.fillStyle = danger
+        c.beginPath()
+        c.moveTo(-0.1, -1.25)
+        c.lineTo(2.2, 0)
+        c.lineTo(-0.1, 1.25)
+        c.fill()
+      }
+      c.restore()
+    }
+    c.restore()
+  }
+
+  /** Yalnız düşüş doğrultusu tabla ile kesişip basış tamponu yetiştiğinde tabla ışık alır. */
+  private springCue(w: World, p: Player, sp: World['springs'][number]): number {
+    if (p.dead || p.grounded || p.hang || p.lift || p.swim || p.fly > 0 || p.gliding || p.dashTime > 0 || p.vy <= 0) return 0
+    // Duvar, kanat ve kenar payı basışı yaydan önce tüketir.
+    if (p.wallDir || p.coyote > 0 || p.wing || (w.level.wingAlways && p.airJump)) return 0
+    const gap = sp.y - p.y - p.h
+    if (gap < 0 || gap > T * 2.5 || p.x >= sp.x + sp.w || p.x + p.w <= sp.x) return 0
+    const buffer = w.level.noMercy ? NO_MERCY.buffer : PHYS.buffer
+    const g = PHYS.gravity * (w.level.lowGravity ? MOON.gravity : 1) * (w.level.heavy ? HEAVY.gravity : 1) * (p.falls ? FALLS.gravity : 1)
+    const maxV = PHYS.fallMax * (w.level.lowGravity ? MOON.fall : 1) * (p.falls ? FALLS.fallMax : 1)
+    const accelerating = Math.max(0, (maxV - p.vy) / g)
+    const dist = (p.vy + maxV) * accelerating * 0.5
+    const eta = gap > dist ? accelerating + (gap - dist) / maxV : (Math.sqrt(p.vy * p.vy + 2 * g * gap) - p.vy) / g
+    if (eta >= buffer) return 0
+    const x = p.x + p.vx * eta
+    if (x >= sp.x + sp.w || x + p.w <= sp.x || this.groundBelow(p, true) < gap) return 0
+    return p.buffer > eta ? 1 : 0.85 - 0.5 * eta / buffer
+  }
+
   /** Toplananlar, yaylar, dost hayvanlar ve düşmanlar: ekran çözünürlüğünde, vektör (enemyDraw.ts). */
   private drawThingsHD(w: World, cx: number, cy: number) {
     const c = this.ctx
     const sc = this.scale
-    const t = this.t
+    const t = this.still ? 0 : this.t
     const X = (x: number) => (x - cx) * sc
     const Y = (y: number) => (y - cy) * sc
-    const seen = (x: number) => x > cx - 28 && x < cx + this.viewW + 28
+    const seen = (x: number, y: number) => x > cx - 28 && x < cx + this.viewW + 28 && y > cy - 28 && y < cy + this.viewH + 28
     const accent = CITY[this.city].accent
-    for (const sp of w.springs) if (seen(sp.x)) drawThing(c, 'spring', X(sp.x + 7), Y(sp.y + 4), sc, t, { squash: sp.squash > 0 ? 1 : 0, accent, crate: this.city === 'malatya' })
-    for (const p of w.pickups) if (!p.taken && seen(p.x)) drawKeepsake(c, this.city, X(p.x + 5), Y(p.y + 5 + Math.sin(t * 3 + p.index) * 2), sc, t)
-    for (const f of this.friends) drawFriend(c, CITY[this.city].animal, X(f.x), Y(f.bot), sc, t, this.petTimer > 0)
+    if (w.hammers.length || w.turrets.length || w.projectiles.length) this.drawHazardsHD(w, cx, cy)
+    for (const sp of w.springs) if (seen(sp.x, sp.y)) {
+      const k = this.still ? 0 : smooth01(sp.squash / 0.2)
+      const cue = Math.max(this.springCue(w, w.player, sp), w.partner ? this.springCue(w, w.partner, sp) : 0)
+      drawThing(c, 'spring', X(sp.x + 7), Y(sp.y + 4), sc, t, { squash: k, charge: cue, accent, crate: this.city === 'malatya' })
+    }
+    const keepsake = this.keepsake?.ready ? this.keepsake.image : undefined
+    for (const p of w.pickups) if (!p.taken && seen(p.x, p.y)) {
+      const bob = this.still ? 0 : Math.sin(t * 3 + p.index) * 1.5
+      drawKeepsake(c, this.city, X(p.x + 5), Y(p.y + 5 + bob), sc, t, keepsake)
+    }
+    for (const f of this.friends) if (seen(f.x, f.bot)) drawFriend(c, CITY[this.city].animal, X(f.x), Y(f.bot), sc, t, this.petTimer > 0)
     this.friends.length = 0
     const ready = !w.player.canDash
     for (const k of w.crystals)
-      if (seen(k.x)) drawThing(c, 'crystal', X(k.x + 5), Y(k.y + 5 + Math.sin(t * 3 + k.x) * 1.5), sc, t, { active: k.active, ready, charge: 1 - k.timer / CRYSTAL_RECHARGE })
-    for (const n of w.nitros) if (seen(n.x)) drawThing(c, 'nitro', X(n.x + 5), Y(n.y + 8), sc, t, { active: n.active, charge: 1 - n.timer / NITRO.recharge })
-    for (const f of w.feathers) if (seen(f.x)) drawThing(c, 'feather', X(f.x + 5), Y(f.y + 6), sc, t, { active: f.active, charge: 1 - f.timer / FLIGHT.recharge })
+      if (seen(k.x, k.y)) drawThing(c, 'crystal', X(k.x + 5), Y(k.y + 5 + Math.sin(t * 3 + k.x) * 1.5), sc, t, { active: k.active, ready, charge: 1 - k.timer / CRYSTAL_RECHARGE })
+    for (const n of w.nitros) if (seen(n.x, n.y)) drawThing(c, 'nitro', X(n.x + 5), Y(n.y + 8), sc, t, { active: n.active, charge: 1 - n.timer / NITRO.recharge })
+    for (const f of w.feathers) if (seen(f.x, f.y)) drawThing(c, 'feather', X(f.x + 5), Y(f.y + 6), sc, t, { active: f.active, charge: 1 - f.timer / FLIGHT.recharge })
+    const wingReady = (!w.player.dead && !w.player.hang && !w.player.wing) || !!(w.partner && !w.partner.dead && !w.partner.hang && !w.partner.wing)
     for (const r of w.wings)
-      if (seen(r.x)) drawThing(c, 'wing', X(r.x + 6), Y(r.y + 6), sc, t, { active: r.active, ready: !w.player.wing, charge: 1 - r.timer / WING.recharge })
+      if (seen(r.x, r.y)) drawThing(c, 'wing', X(r.x + 6), Y(r.y + 6), sc, t, { active: r.active, ready: wingReady, charge: 1 - r.timer / WING.recharge })
     if (w.hasBelt) this.drawBeltsHD(w, cx, cy)
     if (w.hasWaltz) this.drawWaltzHD(w, cx, cy)
     if (w.hasRealm) this.drawRealmStonesHD(w, cx, cy)
     if (w.hasBridge) this.drawBridgesHD(w, cx, cy)
-    if (w.chestBox && seen(w.chestBox.x)) {
-      const open = w.chestOpen ? (this.chestAt < 0 ? 1 : Math.min(1, (t - this.chestAt) / 0.35)) : 0
+    if (w.chestBox && seen(w.chestBox.x, w.chestBox.y)) {
+      const open = w.chestOpen ? (this.still || this.chestAt < 0 ? 1 : Math.min(1, (t - this.chestAt) / 0.35)) : 0
       drawThing(c, 'chest', X(w.chestBox.x + 7), Y(w.chestBox.y + 6), sc, t, { open })
     }
-    if (w.keyBox && !w.hasKey && !w.keySpent) drawThing(c, 'key', X(w.keyBox.x + 5), Y(w.keyBox.y + 5 + Math.sin(t * 3) * 2), sc, t)
-    if (w.stampBox && !w.stampTaken) drawThing(c, 'stamp', X(w.stampBox.x + 6), Y(w.stampBox.y + 6 + Math.sin(t * 2) * 1.5), sc, t, { accent })
-    if (w.charmBox && !w.charmTaken) drawThing(c, 'charm', X(w.charmBox.x + 5), Y(w.charmBox.y + 5), sc, t)
-    for (const e of w.enemies) if (e.alive && seen(e.x)) drawEnemy(c, enemySpecies(e.kind, this.city), e, X(e.x + e.w / 2), Y(e.y + e.h), sc, e.dir > 0 ? 1 : -1, t)
+    if (w.keyBox && !w.hasKey && !w.keySpent && seen(w.keyBox.x, w.keyBox.y)) drawThing(c, 'key', X(w.keyBox.x + 5), Y(w.keyBox.y + 5 + Math.sin(t * 3) * 2), sc, t)
+    if (w.stampBox && !w.stampTaken && seen(w.stampBox.x, w.stampBox.y)) drawThing(c, 'stamp', X(w.stampBox.x + 6), Y(w.stampBox.y + 6 + Math.sin(t * 2) * 1.5), sc, t, { accent })
+    if (w.charmBox && !w.charmTaken && seen(w.charmBox.x, w.charmBox.y)) drawThing(c, 'charm', X(w.charmBox.x + 5), Y(w.charmBox.y + 5), sc, t)
+    // Kanat, kuyruk ve işaret payı dahil. Ekran dışındaki canlıya iki çizim geçişi ayırma.
+    const visible = (e: World['enemies'][number]) =>
+      e.alive && e.x + e.w > cx - 16 && e.x < cx + this.viewW + 16 && e.y + e.h > cy - 6 && e.y < cy + this.viewH + 24
+    for (const e of w.enemies) {
+      if (!visible(e)) continue
+      // Teyzenin dönüşü saldırı sayacına değil, kendi saatine bağlı.
+      const left = e.kind === 'aunt' && e.state === 'windup' ? auntFacing(w.clock, e.phase0 ?? 0, !!w.level.mirror).left : e.timer
+      drawEnemy(c, enemySpecies(e.kind, this.city), e, X(e.x + e.w / 2), Y(e.y + e.h), sc, e.dir > 0 ? 1 : -1, t, this.still, left)
+    }
     // havuz teyzesi: dönmeden önce "Hı?", görünce "Aaaa!" (konuşma balonu başının üstünde)
     for (const e of w.enemies)
-      if (e.kind === 'aunt' && seen(e.x) && e.state !== 'idle') {
+      if (e.kind === 'aunt' && e.state !== 'idle' && visible(e)) {
         // söz teyzeye ve döneme göre seçilir (bir bağırış boyunca aynı kalır); Memo'ya telefon sözü daha sık
         const lines = e.state === 'charge' ? AUNT_SHOUT : AUNT_HM
         let k = (Math.floor(e.ox / T) * 7 + Math.floor(w.clock / AUNT.turn)) % lines.length
@@ -9884,11 +10070,12 @@ export class Renderer {
     const sc = this.scale
     const size = Math.round(sc * 5.2)
     c.font = `700 ${size}px ${this.popFont()}`
-    const w = c.measureText(text).width + sc * 7
+    const w = Math.min(this.canvas.width - sc * 4, c.measureText(text).width + sc * 7)
     const h = size + sc * 5
     // ekrandan taşmasın
     const bx = Math.min(this.canvas.width - w - sc * 2, Math.max(sc * 2, x - w * 0.3))
     const by = y - sc * 5 - h
+    if (by < 0) return
     c.save()
     c.translate(x, y)
     c.scale(k, k)
@@ -9907,7 +10094,7 @@ export class Renderer {
     c.fillStyle = '#22161f'
     c.textAlign = 'left'
     c.textBaseline = 'middle'
-    c.fillText(text, bx + sc * 3.5, by + h / 2 + sc * 0.3)
+    c.fillText(text, bx + sc * 3.5, by + h / 2 + sc * 0.3, w - sc * 7)
     c.restore()
   }
 
@@ -9968,7 +10155,7 @@ export class Renderer {
     const x = (b.x + b.w / 2 - cx) * sc
     const y = (b.y + b.h - cy) * sc
     if (x < -200 * sc || x > this.canvas.width + 200 * sc) return
-    drawBoss(c, city, b, x, y, sc, this.t)
+    drawBoss(c, city, b, x, y, sc, this.t, !this.light, this.still)
     if (b.state === 'sleep' || b.state === 'down') return
     // canlar: dolu kalp kırmızı, giden kalp boş
     const top = b.hidden ? (b.floor - 16 - cy) * sc : (b.y - 12 - cy) * sc
@@ -9991,85 +10178,79 @@ export class Renderer {
       c.stroke()
       c.restore()
     }
-    if (this.t - this.bossWoke < 3) {
-      const def = b.def
-      const a = Math.min(1, (3 - (this.t - this.bossWoke)) / 0.5)
-      c.globalAlpha = a
-      c.font = `700 ${Math.round(sc * 6.5)}px ${this.popFont()}`
-      c.textAlign = 'center'
-      c.textBaseline = 'middle'
-      c.lineJoin = 'round'
-      c.lineWidth = Math.max(2, sc * 1.3)
-      c.strokeStyle = '#120f1a'
-      const label = this.lang === 'en' ? def.nameEn : def.name
-      c.strokeText(label, x, top - sc * 9)
-      c.fillStyle = '#ffd36a'
-      c.fillText(label, x, top - sc * 9)
-      // boss hafızası: adın üstünde küçük etiket (İlk Karşılaşma, 3. Deneme, Rövanş · 2 Galibiyet)
-      const badge = main ? memoBadge(this.bossMemo, this.lang === 'en') : null
-      if (badge) {
-        c.font = `700 ${Math.round(sc * 4.4)}px ${this.popFont()}`
-        c.lineWidth = Math.max(2, sc * 1)
-        c.strokeText(badge, x, top - sc * 16)
-        c.fillStyle = '#f4ead8'
-        c.fillText(badge, x, top - sc * 16)
-      }
-      c.globalAlpha = 1
-    }
-    // yorgun: basılacak an. Zıplayan ok ve tek söz; kural her boss'ta aynı okunur.
-    if (b.state === 'tired' && !b.hidden) {
-      const bob = Math.abs(Math.sin(this.t * 7)) * sc * 2.5
-      const ay = top - sc * 11 - bob
-      c.save()
-      c.lineJoin = 'round'
-      c.lineWidth = Math.max(2, sc * 1.2)
-      c.strokeStyle = '#22161f'
-      c.fillStyle = '#ffd36a'
-      c.beginPath()
-      c.moveTo(x, ay + sc * 5)
-      c.lineTo(x - sc * 4, ay)
-      c.lineTo(x - sc * 1.6, ay)
-      c.lineTo(x - sc * 1.6, ay - sc * 4)
-      c.lineTo(x + sc * 1.6, ay - sc * 4)
-      c.lineTo(x + sc * 1.6, ay)
-      c.lineTo(x + sc * 4, ay)
-      c.closePath()
-      c.stroke()
-      c.fill()
-      c.font = `700 ${Math.round(sc * 5.5)}px ${this.popFont()}`
-      c.textAlign = 'center'
-      c.textBaseline = 'middle'
-      const now = this.lang === 'en' ? 'Stomp Now!' : 'Şimdi Bas!'
-      // yazı ve geri sayım sabit durur (okunsun), yalnız ok zıplar
-      const ty = top - sc * 25
-      c.strokeText(now, x, ty)
-      c.fillText(now, x, ty)
-      // geri sayım: üstüne basabileceğin süre boşalan çubuk ve kalan saniye; azaldıkça sarıdan kırmızıya döner
+    // Çifte arenada iki etiket birbirinin üzerine binebilir. Saldırıda yalnız işaret ve canlar kalır.
+    const age = this.t - this.bossWoke
+    const waking = age < 3 && !this.world?.boss2 && (b.state === 'intro' || b.state === 'move')
+    const tired = b.state === 'tired' && !b.hidden
+    let up = sc * 6
+    if ((waking || tired) && x >= 0 && x <= this.canvas.width) {
+      const en = this.lang === 'en'
       const left = Math.max(0, b.timer)
-      const k = b.span ? Math.min(1, left / b.span) : 1
-      const bw = sc * 24
-      const bh = sc * 3.2
-      const bx = x - bw / 2 - sc * 4
-      const by = top - sc * 20.5
-      c.fillStyle = '#22161f'
-      c.fillRect(bx - sc * 0.6, by - sc * 0.6, bw + sc * 1.2, bh + sc * 1.2)
-      c.fillStyle = k > 0.5 ? '#ffd36a' : k > 0.25 ? cbc('#ff9a4a') : cbc('#ff5a4a')
-      c.fillRect(bx, by, bw * k, bh)
-      c.font = `700 ${Math.round(sc * 6)}px ${this.popFont()}`
-      c.textAlign = 'left'
-      c.lineWidth = Math.max(2, sc * 1)
-      const sec = left.toFixed(1)
-      c.strokeText(sec, bx + bw + sc * 2, by + bh / 2)
-      c.fillStyle = k > 0.25 ? '#ffd36a' : cbc('#ff5a4a')
-      c.fillText(sec, bx + bw + sc * 2, by + bh / 2)
+      const label = tired ? (en ? 'Stomp Now!' : 'Şimdi Bas!') : en ? b.def.nameEn : b.def.name
+      const badge = waking ? memoBadge(this.bossMemo, en) : null
+      const portrait = waking && this.bossPortrait?.ready ? this.bossPortrait.image : null
+      const face = portrait ? sc * 14 : 0
+      const font = `700 ${Math.max(10, Math.round(sc * 5.8))}px ${this.popFont()}`
+      const small = `700 ${Math.max(9, Math.round(sc * 4.5))}px ${this.popFont()}`
+      c.save()
+      c.font = font
+      let textWidth = c.measureText(label).width + (tired ? sc * 14 : 0)
+      if (badge) {
+        c.font = small
+        textWidth = Math.max(textWidth, c.measureText(badge).width)
+      }
+      const width = Math.min(this.canvas.width - 6 * sc, textWidth + 7 * sc + face)
+      const height = (tired ? 13 : portrait || badge ? 16 : 10) * sc
+      const bx = Math.max(sc * 3, Math.min(x - width / 2, this.canvas.width - width - 3 * sc))
+      const by = top - sc * 5 - height
+      if (by >= 0) {
+        up = height + sc * 6
+        if (waking) c.globalAlpha = Math.min(1, (3 - age) * 2)
+        c.beginPath()
+        c.roundRect(bx, by, width, height, 3 * sc)
+        c.fillStyle = 'rgba(18,23,40,0.94)'
+        c.fill()
+        c.strokeStyle = tired ? '#ffdc84' : '#b58856'
+        c.lineWidth = Math.max(1, sc * 0.45)
+        c.stroke()
+        if (portrait) {
+          c.save()
+          c.beginPath()
+          c.roundRect(bx + sc, by + sc, face, face, sc * 2.4)
+          c.clip()
+          c.imageSmoothingEnabled = true
+          c.drawImage(portrait, bx + sc, by + sc, face, face)
+          c.restore()
+        }
+        const tx = bx + sc * 3.5 + face
+        const span = width - sc * 7 - face
+        c.textAlign = 'left'
+        c.textBaseline = 'middle'
+        c.font = font
+        c.fillStyle = '#ffdc84'
+        c.fillText(label, tx, by + height / 2 - (tired ? 1.5 : badge ? 2.5 : 0) * sc, span - (tired ? 14 * sc : 0))
+        if (badge) {
+          c.font = small
+          c.fillStyle = '#ffefd9'
+          c.fillText(badge, tx, by + height * 0.72, span)
+        }
+        if (tired) {
+          const k = b.span ? Math.min(1, left / b.span) : 1
+          const bar = by + height - sc * 3.4
+          c.fillStyle = '#47536b'
+          c.fillRect(tx, bar, span, 1.65 * sc)
+          c.fillStyle = k > 0.25 ? '#ffdc84' : cbc('#ff7965')
+          c.fillRect(tx, bar, span * k, 1.65 * sc)
+          c.textAlign = 'right'
+          c.fillText((Math.ceil(left * 10) / 10).toFixed(1), tx + span, by + sc * 5, sc * 12)
+        }
+      }
       c.restore()
     }
     const s = this.bossSay
-    if (main && s && this.t - s.at < s.hold && !b.hidden) {
+    if (main && s && this.t - s.at < s.hold && !b.hidden && b.state !== 'warn' && b.state !== 'attack') {
       const age = this.t - s.at
       const k = Math.min(1, age / 0.12) * Math.min(1, (s.hold - age) / 0.15)
-      // uyanışta adın (ve hafıza etiketinin) üstünde durur
-      const up = b.state === 'tired' ? sc * 32 : this.t - this.bossWoke < 3 ? (this.bossMemo ? sc * 21 : sc * 15) : sc * 6
       this.bubble(s.text, x + b.w * sc * 0.25, top - up, k)
     }
   }
@@ -10183,7 +10364,7 @@ export class Renderer {
       c.stroke()
       c.beginPath()
       c.arc(x, y, r, 0, Math.PI * 2)
-      if (p.canDash) {
+      if (w.dashReady(p)) {
         c.fillStyle = '#7fe8d6'
         c.fill()
       } else {
@@ -10192,6 +10373,68 @@ export class Renderer {
       }
       c.restore()
     }
+  }
+
+  /** Elmas doluyken hak var. Adımın izi basılan noktada, ikinci dash'in halkaları çıkışta kalır. */
+  private drawPower(p: Player, power: 'step' | 'echo', cx: number, cy: number) {
+    if (p.dead) return
+    const c = this.ctx
+    const sc = this.scale
+    const step = power === 'step'
+    const color = step ? '#ffdc84' : '#80f1e1'
+    c.save()
+    c.scale(sc, sc)
+    c.lineJoin = 'round'
+    c.lineCap = 'round'
+    const x = p.x + p.w / 2 - cx
+    const y = p.y + p.h - HERO_SIZE - 6 - cy
+    c.beginPath()
+    c.moveTo(x, y - 3.1)
+    c.lineTo(x + 2.5, y)
+    c.lineTo(x, y + 3.1)
+    c.lineTo(x - 2.5, y)
+    c.closePath()
+    c.lineWidth = 1.8
+    c.strokeStyle = '#131d30'
+    c.stroke()
+    c.fillStyle = p.powerReady ? color : '#17243d'
+    c.fill()
+    if (!p.powerReady) {
+      c.strokeStyle = color
+      c.lineWidth = 0.65
+      c.stroke()
+    }
+    if (p.powerPulse > 0 && !this.still) {
+      const t = 1 - p.powerPulse / POWER_PULSE
+      const r = 1 - (1 - t) ** 3
+      c.translate(p.powerX - cx, p.powerY - cy - (step ? 0 : 12))
+      if (!step) c.rotate(Math.atan2(p.dashDir[1], p.dashDir[0]))
+      c.globalAlpha = 1 - t * t
+      c.lineWidth = 1.6 - t
+      c.strokeStyle = color
+      c.beginPath()
+      if (step) {
+        c.ellipse(0, 0, 5 + 11 * r, 1 + 2 * r, 0, 0, Math.PI * 2)
+        for (let side = -1; side <= 1; side += 2) {
+          c.moveTo(4 * side, 0)
+          c.quadraticCurveTo(14 * side, 0, (10 + 9 * r) * side, -9 * r)
+          c.lineTo((8 + 5 * r) * side, -3 * r)
+        }
+      } else {
+        c.ellipse(0, 0, 2 + 3 * r, 6 + 10 * r, 0, 0, Math.PI * 2)
+        c.moveTo(8 + 6 * r, 0)
+        c.ellipse(6 + 6 * r, 0, 2, 4 + 7 * r, 0, 0, Math.PI * 2)
+      }
+      c.stroke()
+      if (this.tier === 2) {
+        c.fillStyle = '#fff8df'
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4
+          c.fillRect(Math.cos(a) * (6 + 15 * r), Math.sin(a) * (6 + 11 * r), 1.4, 1.4)
+        }
+      }
+    }
+    c.restore()
   }
 
   private drawBreath(w: World, cx: number, cy: number) {
@@ -10427,21 +10670,36 @@ export class Renderer {
     this.ctx.drawImage(e.cv, Math.round((h.x - cx) * sc - W / 2), Math.round((h.y - cy) * sc - oy))
   }
 
-  /** teleferik telinin `x`teki sarkması (dünya px): drawRopes'taki ikinci derece eğriyle aynı */
-  private cableSag(x: number, y: number) {
+  private ropeSway(tx: number) {
+    return this.still ? 0 : Math.sin(this.t * 1.6 + tx) * 1.6
+  }
+
+  /** Asılma tamponları her oyuncunun kendi animasyonuna kopyalanır. */
+  private cableGrip = newPose()
+  private ropeGrip = newPose()
+
+  /** Telin iki ucunda da avuçlar hat üzerinde kalır. Eğri drawRopesHD ile aynıdır. */
+  private onCable(p: Player, phase: number, rot: number, moving: boolean) {
     const w = this.world
-    if (!w) return 0
-    const ty = Math.floor(y / T)
+    const x = p.x + p.w / 2
+    const ty = Math.floor((p.y + 1) / T)
     const tx = Math.floor(x / T)
-    if (w.tile(tx, ty) !== CABLE) return 0
     let start = tx
-    while (start > 0 && w.tile(start - 1, ty) === CABLE) start--
+    while (start > 0 && w?.tile(start - 1, ty) === CABLE) start--
     let end = tx
-    while (w.tile(end + 1, ty) === CABLE) end++
+    while (w?.tile(end + 1, ty) === CABLE) end++
     const a = start * T
     const b = (end + 1) * T
-    const u = Math.max(0, Math.min(1, (x - a) / (b - a)))
-    return 4 * Math.min(4, (b - a) / 40) * u * (1 - u)
+    const span = b - a
+    const center = Math.min(b - T / 2, Math.max(a + T / 2, x))
+    const u = (center - a) / span
+    const arch = 4 * Math.min(4, span / 40)
+    const slope = p.facing * arch * (1 - 2 * u) / span
+    const curve = -arch * (HERO_SIZE / 100) / (span * span)
+    const pose = cablePose(phase, this.still ? 0 : phase, rot, slope, curve, this.cableGrip)
+    const pivot = -CABLE_Y * HERO_SIZE / 100
+    const dy = ty * T + 8 + arch * u * (1 - u) + pivot - (p.y + p.h)
+    return { pose, rot, pivot, dy, dx: center - x, moving }
   }
 
   /** asılma ve yüzme pozlarının evresi (oyuncu başına): yalnız hareket ederken ilerler */
@@ -10456,7 +10714,7 @@ export class Renderer {
    * Suda ilerlerken gövde yatar ve serbest stil kulaç atar (kollar sırayla döner, bacaklar çırpar); dururken dik durup
    * kollarıyla suyu iter. Saate bağlı; evre yalnız hareket ederken ilerler.
    */
-  private holdPose(p: Player): { pose: Pose; rot: number; pivot: number; dy: number; dx?: number; moving: boolean } | null {
+  private holdPose(p: Player, anim: HeroAnim): { pose: Pose; rot: number; pivot: number; dy: number; dx?: number; moving: boolean } | null {
     if (p.hang === 3) {
       // İki avuç küçük makarayı birlikte kavrar. Rüzgâr ayakları geriye savururken eller yerinde kalır.
       const kite = this.world?.kites[p.kite]
@@ -10471,41 +10729,54 @@ export class Renderer {
     if (!p.hang && !(p.swim && (!p.grounded || under))) return null
     let st = this.holdPhase.get(p)
     if (!st) this.holdPhase.set(p, (st = { x: p.x, y: p.y, ph: 0, rot: 0, at: -9, k: 0, up: 0, surf: 0 }))
-    const moved = Math.hypot(p.x - st.x, p.y - st.y) > 0.05
+    const first = anim.mode !== 'hold'
+    const travel = first ? 0 : p.hang === 2 ? p.x - st.x : st.y - p.y
+    const moved = Math.abs(travel) > 0.005
     st.x = p.x
     st.y = p.y
-    const dt = this.frameDt
+    const dt = Math.min(0.1, this.frameDt)
     const size = HERO_SIZE
     if (p.hang === 2) {
-      if (moved) st.ph += dt * 7.5
-      const r = moved ? Math.sin(st.ph) : 0
-      const sway = moved ? Math.sin(st.ph) : Math.sin(this.t * 1.7) * 0.25
-      // eller başın üstünde telde, baş telin altında; kollar normal boyda, dirsekler hafif bükük (heroDraw cablePose)
-      const pose = cablePose(r, sway)
-      const top = Math.min(...handPos(pose).map((h) => h.y)) * (size / 100)
-      // tel, oyuncu kutusunun 1 px üstünde: en yüksek el tam tele değer; tel ortada sarkar (drawRopes ile aynı eğri)
-      const dy = p.y + 1 + this.cableSag(p.x + p.w / 2, p.y + 1) - top - (p.y + p.h)
-      return { pose, rot: sway * 0.07, pivot: -top, dy, moving: moved }
+      if (first) st.ph = anim.ang = anim.angV = anim.cvx = 0
+      st.ph += Math.abs(travel) * 0.15
+      // Teleferikte simülasyon hız yazmaz. Konum farkı sarkacı ve atkıyı sürer.
+      if (dt > 0) anim.cvx += (travel / dt - anim.cvx) * (1 - Math.exp(-dt / 0.06))
+      const target = Math.max(-1, Math.min(1, anim.cvx / PHYS.cableMove)) * 0.22
+      for (let left = dt; left > 1e-6; left -= 1 / 240) {
+        const h = Math.min(left, 1 / 240)
+        anim.angV += (-58 * (anim.ang - target) - 6.8 * anim.angV) * h
+        anim.ang += anim.angV * h
+      }
+      return this.onCable(p, Math.sin(st.ph), this.still ? 0 : p.facing * anim.ang, moved)
     }
     if (p.hang === 1) {
-      if (moved) st.ph += dt * 5.5
-      // Halat tırmanışı (yan profil): karakter halatın biraz arkasında, halat yüzünün önünden geçer. İki el de önde,
-      // halatın üstünde: ikisi de başın üstünde, biri yukarı uzanırken öbürü aşağı çeker; tırmanırken sırayla yer değiştirirler.
-      // Eller ters kinematikle (iki kemik) tam halata oturur; dizler öne, halatı sarar.
-      const pose = climbPose(moved ? Math.sin(st.ph) : 0.6)
+      if (first) st.ph = 0.65
+      st.ph += travel * 0.17
+      const pose = climbPose(Math.sin(st.ph), this.ropeGrip)
       // halatın tepesinde eller boşta kalmasın: en yüksek el halatın ucunun biraz altında tutulur (yalnız çizim)
       const w = this.world
       let dy = 0
+      let dx = -p.facing * ROPE_X * size / 100
       if (w) {
-        const tx = Math.floor((p.x + p.w / 2) / T)
+        const x = p.x + p.w / 2
+        let tx = Math.floor(x / T)
         // halatın tepesi: ayak hizasından (oyuncu halatın ucunun üstüne taşmış olabilir) yukarı doğru
         let ty = Math.floor((p.y + p.h - 2) / T)
+        // İlk ara karede fizik merkezde, çizim hâlâ bir önceki sütunda olabilir.
+        const next = tx + (x % T > T / 2 ? 1 : -1)
+        if (w.tile(tx, ty) !== ROPE && w.tile(next, ty) === ROPE) tx = next
         while (ty > 0 && w.tile(tx, ty - 1) === ROPE) ty--
-        const top = Math.min(...handPos(pose).map((h) => h.y)) * (size / 100)
-        dy = Math.max(0, ty * T + 3 - (p.y + p.h + top))
+        const top = ty * T
+        dx += tx * T + T / 2 - x
+        dy = Math.max(0, top + 2 - (p.y + p.h + ROPE_HIGH * size / 100))
+        if (w.raw(tx, ty) !== LADDER && !this.still) {
+          while (w.tile(tx, ty + 1) === ROPE) ty++
+          const u = Math.max(0, Math.min(1, (p.y + p.h + dy - size * 0.87 - top) / ((ty + 1) * T - 2 - top)))
+          dx += this.ropeSway(tx) * u * (0.8 + 0.2 * u)
+        }
       }
       // karakter halatın arkasında: halat yüzünün önünden geçsin
-      return { pose, rot: 0, pivot: 0, dy, dx: -p.facing * 7, moving: moved }
+      return { pose, rot: 0, pivot: 0, dy, dx, moving: moved }
     }
     // su: kulaç ile suda durma arasında ağırlıkla (`st.k`) geçilir, gövdenin yatışı (`st.rot`) hedefini gecikmeyle izler:
     // durunca, yeniden yüzünce, suya girince poz ve gövde sıçramaz (sudan çıkışı heroAnim `swimRot` ile taşır)
@@ -10581,7 +10852,7 @@ export class Renderer {
     let a = this.anims.get(p)
     if (!a) {
       a = {
-        flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, px: p.x, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
+        flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
         wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false,
@@ -10591,7 +10862,7 @@ export class Renderer {
     const dt = Math.min(0.1, this.frameDt)
     const ease = (tau: number) => 1 - Math.exp(-dt / tau)
     const dashing = p.dashTime > 0
-    const hold = dashing ? null : this.holdPose(p)
+    const hold = dashing ? null : this.holdPose(p, a)
     // geçen karede çizilen poz: kip değişirse geçiş buradan başlar (yeni poz aynı tampona yazılmadan önce saklanır)
     copyPose(a.prev, a.out)
     // yolcunun hareket üslubu (Lina takla atar ve süzülür, Teo omuz atar: game/heroMoves.ts)
@@ -10638,9 +10909,6 @@ export class Renderer {
     a.idleT = p.grounded && Math.abs(p.vx) < 5 && p.dashTime <= 0 ? a.idleT + dt : 0
     const look = (self ? this.accessory : this.partnerAcc).look
     a.grounded = p.grounded
-    // teleferikte ilerleme hızı konumdan (teleferik vx yazmaz)
-    a.cvx += ((dt > 0 ? (p.x - a.px) / dt : 0) - a.cvx) * ease(0.06)
-    a.px = p.x
     let pose: Pose
     let mode: AnimMode
     let rot = 0
@@ -10723,17 +10991,7 @@ export class Renderer {
       dy = hold.dy
       flowT = p.hang === 1 ? 0.15 : hold.moving ? 0.7 : 0.25
       a.swimRot = p.hang ? 0 : hold.rot
-      if (p.hang === 2) {
-        // sarkaç: gövde ilerleme yönünün tersine geride kalır; durunca birkaç kez salınıp oturur (sabit alt adımlarla)
-        const target = Math.max(-1, Math.min(1, a.cvx / PHYS.cableMove)) * 0.3
-        for (let left = dt; left > 1e-6; left -= 1 / 240) {
-          const h = Math.min(left, 1 / 240)
-          a.angV += (-58 * (a.ang - target) - 3.2 * a.angV) * h
-          a.ang += a.angV * h
-        }
-        rot = (p.facing < 0 ? -a.ang : a.ang) + hold.rot * 0.5
-        flowT = Math.min(1, Math.abs(a.cvx) / PHYS.cableMove) * 0.8
-      }
+      if (p.hang === 2) flowT = Math.min(1, Math.abs(a.cvx) / PHYS.cableMove) * 0.8
     } else if (!p.grounded) {
       if (p.wallDir !== 0 && p.vy > 0) {
         // yüz duvara döner, el ve taban duvara yaslanır (gövde duvardan biraz geri çizilir); kayarken el ve taban
@@ -10867,7 +11125,7 @@ export class Renderer {
     }
     // takla (Lina): yüksek zıplamanın tepesinde öne, yalnız çizim. Her zıplamada değil: tam zıplama, altta boşluk, son
     // takladan biraz zaman geçmiş olmalı; duvarda, dash'te, tutunurken, uçarken ve "hareketi azalt"ta yok
-    if (mv.flip && !this.still && mode === 'air' && !a.flipped && a.jumped && a.soar === 0 && a.wjT > 0.4 && a.jv < -PHYS.jumpV * 0.85 && p.vy > -140 && p.vy < 60 && this.t - a.flipT0 > FLIP_COOL && this.groundBelow(p) >= FLIP_ROOM) {
+    if (mv.flip && !this.still && mode === 'air' && !a.flipped && a.jumped && a.soar === 0 && a.wjT > 0.4 && a.jv < -PHYS.jumpV * 0.85 && p.vy > -140 && p.vy < 60 && this.t - a.flipT0 > FLIP_COOL && this.groundBelow(p, true) >= FLIP_ROOM) {
       a.flipT0 = this.t
       a.flipped = true
     }
@@ -10917,16 +11175,34 @@ export class Renderer {
       a.xfDur = a.mode === 'dash' && mode !== 'hold' ? 0 : a.mode === 'air' && mode !== 'wall' ? Math.min(d, 0.07) : d
       a.xf = 0
       copyPose(a.from, a.prev)
+      // Teli ya da suyu bırakırken dirseğin ±180° sınırını geçmesi tam tura dönüşmesin.
+      if (a.mode === 'hold') {
+        for (let i = 0; i < 2; i++)
+          for (let j = 0; j < 2; j++)
+            a.from.arms[i][j] += Math.round((pose.arms[i][j] - a.from.arms[i][j]) / 360) * 360
+      }
       a.mode = mode
     }
-    // Yakalandığı anda makara elde olmalı. Bırakınca kutu gövdeye yetişene kadar
+    // Tutuşta avuçlar ilk kareden itibaren sabit. Bırakınca kutu gövdeye yetişene kadar
     // düşüş kadar pay al, aşağı basarak inen oyuncu yukarı sıçramasın.
-    if (p.hang === 3) {
+    if (p.hang) {
       a.xf = a.xfDur
-      a.kiteDy = dy
-    } else if (a.kiteDy) {
-      a.kiteDy = mode === 'air' ? Math.max(0, a.kiteDy - (p.vy < 0 ? 160 : p.vy) * dt) : 0
-      if (a.kiteDy) dy += Math.min(a.kiteDy, this.groundBelow(p))
+      a.vflip = flip
+      a.turnT = TURN_IN + TURN_OUT
+      a.holdDx = dx
+      a.holdDy = dy
+      a.holdRot = rot
+    } else if (a.holdDy || a.holdDx || a.holdRot) {
+      a.holdDy = mode === 'air' ? Math.max(0, a.holdDy - (p.vy < 0 ? 160 : p.vy) * dt) : 0
+      if (a.holdDy) dy += Math.min(a.holdDy, this.groundBelow(p, true))
+      if (mode === 'air' && a.xf < a.xfDur) {
+        const remaining = 1 - smooth01((a.xf + dt) / a.xfDur)
+        dx += a.holdDx * remaining
+        if (a.holdRot) {
+          rot += a.holdRot * remaining
+          pivot = -CABLE_Y * HERO_SIZE / 100
+        }
+      } else a.holdDx = a.holdRot = 0
     }
     if (a.xf < a.xfDur) {
       a.xf += dt
@@ -10934,7 +11210,7 @@ export class Renderer {
     }
     // yön değişimi: gövde kâğıt gibi daralıp döner (önce eski yöne bakarak daralır, sonra yeni yönde açılır);
     // dash anında döner, yalnız açılması görünür
-    if (flip !== a.vflip && a.turnT >= TURN_IN) {
+    if (flip !== a.vflip && (dashing || a.turnT >= TURN_IN)) {
       a.turnT = dashing ? TURN_IN : 0
       if (dashing) a.vflip = flip
     }
@@ -10962,17 +11238,44 @@ export class Renderer {
     return { pose, rot, pivot, dx, dy, flip, kx, ky, moving, flow: a.flow, brake }
   }
 
-  /** ayak tabanından aşağıdaki ilk katı zemine (ya da tek yönlü tahtaya) uzaklık, dünya pikseli; üç karoda yoksa 99 */
-  private groundBelow(p: Player): number {
+  /** İniş pozu ve toz yalnız basılacak yüzeyde. Takla içinse tehlikeye kadar olan boşluğu ölç. */
+  private groundBelow(p: Player, clearance = false): number {
     const w = this.world
-    if (!w) return 99
+    if (!w || (!clearance && (p.swim || p.lift))) return 99
     const foot = p.y + p.h
-    const tx0 = Math.floor((p.x + 1) / T)
-    const tx1 = Math.floor((p.x + p.w - 1) / T)
+    const tx0 = Math.floor(p.x / T)
+    const tx1 = Math.floor((p.x + p.w - 0.001) / T)
     const ty0 = Math.floor(foot / T)
-    for (let ty = ty0; ty <= ty0 + 2; ty++)
-      for (let tx = tx0; tx <= tx1; tx++) if (w.isSolid(tx, ty) || w.tile(tx, ty) === ONEWAY) return Math.max(0, ty * T - foot)
-    return 99
+    let surface = foot + 99
+    let stop = Infinity
+    for (let ty = ty0; ty <= ty0 + 2 && ty * T < Math.min(surface, stop); ty++) {
+      const top = ty * T
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const tile = w.tile(tx, ty)
+        if (w.isSolid(tx, ty) || (tile === ONEWAY && p.dropTimer <= 0 && foot <= top + 0.5)) surface = top
+        // Diken ve suda World.interactions yanlardan iki piksel bağışlar.
+        if (p.x + 2 >= (tx + 1) * T || p.x + p.w - 2 <= tx * T) continue
+        if (tile === WATER) stop = Math.min(stop, top + 6)
+        else if (tile === SWIM) stop = Math.min(stop, top)
+        else if (!this.hiddenSpikes && tile === SPIKE_UP) stop = Math.min(stop, top + 9)
+        else if (!this.hiddenSpikes && tile === SPIKE_DOWN) stop = Math.min(stop, top)
+      }
+    }
+    if (p.dropTimer <= 0 && surface > foot) {
+      for (const c of w.crates)
+        if (c.vy === 0 && c.sunk <= 0 && c.y < surface && foot <= c.y + 0.5 && p.x < c.x + c.w && p.x + p.w > c.x) surface = c.y
+      platforms: for (const pl of w.platforms) {
+        if (pl.under || pl.y >= surface || foot > pl.y + Math.abs(pl.dy) + 1 || p.x >= pl.x + pl.w || p.x + p.w <= pl.x) continue
+        // Dönen tepsi taşa gömülmüşken basılamaz (World.landingAt).
+        if (pl.axis === 'g') {
+          for (let ty = Math.floor((pl.y - p.h) / T); ty * T < pl.y; ty++)
+            for (let tx = tx0; tx <= tx1; tx++) if (w.isSolid(tx, ty)) continue platforms
+        }
+        surface = pl.y
+      }
+    }
+    if (stop < surface) return clearance ? Math.max(0, stop - foot) : 99
+    return Math.max(0, surface - foot)
   }
 
   /** Simülasyonun ortak dash sesi tek olaydır. Görsel efekt her oyuncunun kendi hareketinden doğar. */
@@ -11018,7 +11321,7 @@ export class Renderer {
     if (!q || q.dead) return
     const m = this.heroAnim(q, false)
     if ((this.t + 1.7) % 3.4 < 0.12) m.pose.blink = true
-    const spent = !q.canDash
+    const spent = !w.dashReady(q)
     this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner' })
   }
 
@@ -11066,7 +11369,7 @@ export class Renderer {
     const footX = p.x + p.w / 2
     const footY = p.y + p.h
     // dash hakkı bitince atkı soluklaşır: ne zaman yeniden dash atabileceğin görünür
-    const spent = !p.canDash
+    const spent = !w.dashReady(p)
     this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow, rim: 'light' })
 
     this.petTimer = Math.max(0, this.petTimer - dt)
@@ -11222,7 +11525,7 @@ export class Renderer {
       this.dlgAt = this.t
     }
     const c = this.ctx
-    const u = this.dpr
+    const u = Math.max(0.75, this.dpr)
     const W = this.canvas.width
     const small = this.canvas.height / u < 520 || this.canvas.width / u < 500
     // okunaklı: gövde 13/15 px, satır aralığı geniş, satır en çok ~42 harf
@@ -11539,7 +11842,7 @@ export function placeBubble(
 }
 
 /** kare başına çizilecek en çok piksel (tuvalin arka çözünürlüğü): aşağı yukarı 1080p */
-export const PIXEL_BUDGET = 2_600_000
+export { PIXEL_BUDGET }
 
 /**
  * Tuvalin arka çözünürlük oranı: ekranın yoğunluğu (deviceDpr) ama kare başına PIXEL_BUDGET'ı aşmadan, en az 1.
@@ -11622,7 +11925,10 @@ interface HeroAnim {
   angV: number
   /** teleferikte ilerleme hızı (konumdan; teleferik vx yazmaz) */
   cvx: number
-  px: number
+  /** Tutamak ve kutu arasındaki fark, bırakınca yumuşakça kapanır. */
+  holdDx: number
+  holdDy: number
+  holdRot: number
   /** dash bitince toparlanma süresi, dash'in son pozu ve dönüşü */
   rec: number
   recPose: Pose
@@ -11641,7 +11947,6 @@ interface HeroAnim {
   ph: number
   /** poz kipi ve kip değişince geçişin başladığı poz, geçen süre ve geçiş süresi */
   mode: AnimMode
-  kiteDy?: number
   from: Pose
   prev: Pose
   xf: number

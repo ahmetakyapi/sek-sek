@@ -2,6 +2,7 @@
 paths:
   - "game/camera.ts"
   - "game/render.ts"
+  - "game/graphics.ts"
   - "game/terrainDraw.ts"
   - "game/heroDraw.ts"
   - "game/atmosphere.ts"
@@ -29,7 +30,7 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
 - **Kare temposu ve göz yorgunluğu (26 Kasım 2026).** Yüksek Hz ekranda (≥90 Hz) kareler düzensizse çizim sabit yarı hıza iner
   (`Game.tsx` kare temposu kilidi; fizik etkilenmez). Tam ekran beyaz parıltı en çok %4, sarsıntı varsayılan kapalı, alt kenarda
   ön plan otu yok, koşu sekmesi boyun ~%6'sı (`heroDraw.ts` `RUN`), dash izi iki karakter için ayrı ayrı, atkı renginde sivrilen bir şerit.
-  Kalite kademesi yazılımla boyayan tarayıcıyı WebGL'den tanır (`probeTier`), GPU'lu cihaz zengin kademede başlar.
+  Otomatik ayarda `probeTier` yazılımla çizimi algılar. Cihazın özelliklerine ve kare ölçümüne göre ayrıntı azalabilir.
 - **Oynanışta React az çizilir (30 Kasım 2026, profil).** Oyun döngüsü HUD durumunu yalnız gösterilen bir şey değişince yazar
   (`Game.tsx` `hudRef`: tam saniye, düşüş, hatıra, dash hakkı, hedef); eskiden saniyede 10 kez yazılıyor, koca `Game` bileşeni her
   seferinde baştan çiziliyordu. HUD portresi oyunda tek kare (`PortraitFace still`). Döngüden yeni `setX` eklersen aynı değerde
@@ -48,16 +49,14 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   pay ile çalışır (basmak 0,28, bırakmak 0,18). Sarsıntı küçük ekranda orana göre küçülür.
 - **Efekt sesleri yumuşak.** Efekt dizileri setTimeout'la değil ses saatine (`at`) göre zamanlanır. Kare ve testere dalga efektte kullanılmaz (bip, yapışkan tuş uyarısı gibi duyuluyordu); efektler
   alçak geçiren süzgeçten geçer, aynı efekt 60 ms içinde ikinci kez çalmaz (`tests/music.test.ts` bekler).
-- **Piksel bütçesi.** Tuval ekranın tam yoğunluğunda değil, `backingDpr()` ile kare başına en çok `PIXEL_BUDGET`
-  (~2,6 Mpx, aşağı yukarı 1080p) çizilir. Kasmanın asıl nedeni JavaScript değil boyamaydı (profilin %85'i): Retina, 4K ve DPR 3
-  telefonda 5-8 Mpx çizmek kare kaçırtıyordu. Tuvali büyütecek, kare başına yeni tam ekran katman ya da `filter` / büyük
-  gölge ekleyecek değişiklikten önce ölç. Tuval `imageRendering: pixelated` olmaz (tam sayı olmayan ölçekte titrer).
-- **Kanıt:** `tests/camera.test.ts` (döngüyü 60-240 Hz'de koşar: dash'te ekranda geri tepme yok, her Hz'de aynı yol),
-  `tests/perf.test.ts` (bilinen ekranlarda piksel bütçesi), `node scripts/verify-frames.cjs` (geliştirme sunucusu açıkken;
-  hazır olmayan zemin hücresi 0 olmalı) ve `node scripts/verify-perf.cjs` (üretim sunucusunda gerçek oynanış: karelerin
-  en çok %2'si 25 ms'yi aşar, p95 ≤ 20 ms). Kamera, çizim, tuval ya da zemin önbelleğine dokunduysan hepsini koş;
-  geliştirme modunda ölçme (React geliştirme modu yavaştır, yanıltır).
-  Bulut kapsayıcısında (4 çekirdek, GPU yok, yazılımla çizim) `verify-perf` gürültülüdür: 3 Aralık 2026'da aynı yapı,
-  aynı şehir ve cihazda bir koşu OK, sonraki FAIL verdi; eski zemin de aynı biçimde düştü. Orada karar verdiren
-  `verify-frames`tir (kare çizim süresi p99 ≤ ~13 ms, hazır olmayan hücre 0); `verify-perf`i tek başına, başka iş yokken
-  ve iki kez koş, sonucu gerçek cihazda/canlıda doğrula. Tek koşudaki FAIL'i regresyon sayma, iki yapıyı karşılaştır.
+- **Grafikler** Ayarlar ve Mola'dan değişir. `game/graphics.ts` içindeki `auto` (Otomatik), `smooth` (Akıcı) ve `rich` (Ayrıntılı)
+  cihaz tercihidir. `lib/storage.ts` kaydı yerel tutar. Bulut birleşmesine veya simülasyona taşıma.
+  Otomatik seçim sınırlı cihazda hafif başlar. `FramePressure` ilk yükleme sonrası iki saniyelik aralıklarda yinelenen gecikmeyi izler.
+  `Renderer` gerekirse önce ayrıntıyı, ardından piksel bütçesini düşürür. Akıcı hafif çizimi, Ayrıntılı zengin çizimi seçer.
+- **Piksel bütçesi.** `fitSurface` normalde 2,6 milyon, hafif çizimde 1,25 milyon piksel hedefler. İki ekran bütçeyi paylaşır.
+  Tam sayı ölçeğini ve görünür dünya genişliğini koru. Büyük gölge, `filter` ve tam ekran katman eklemeden önce çizim maliyetini ölç.
+- **Ölçüm.** `tests/camera.test.ts` farklı tazeleme hızlarında kamera hareketini, `tests/perf.test.ts` piksel bütçesini denetler.
+  [Ekran turundaki](../skills/ekran-turu/SKILL.md) Node karşılaştırmasına şehir, DPR, grafik ayarı, oyuncu sayısı ve cihaz bilgisi ekle.
+  `npm run verify:frames` ile hazır olmayan zemin hücresini (hedef 0) kontrol et. `npm run verify:perf` için üretim sunucusunda,
+  çözücüler ve diğer ağır işler durduğunda ölç. Hedef p95 ≤ 20 ms ve 25 ms'yi aşan karelerin oranı en çok %2.
+  Yazılımla çizimde gürültülü sonuçları aynı koşullarda tekrarla. Node çizim süresini, tarayıcı kare süresini ve cihaz deneyimini ayrı bildir.

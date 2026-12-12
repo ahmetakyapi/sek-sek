@@ -101,62 +101,66 @@ export default function HeroPicker({
     pick(next, true)
   }
 
+  const requirement = hint && unlockNeed(hint, best, lng === 'en')
   return (
-    <div ref={box} role="radiogroup" data-pair={stack || undefined} onBlur={(e) => {
-      if (!e.currentTarget.contains(e.relatedTarget)) setHint(null)
-    }} aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`hero-picker relative grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(0,1fr)]' : stack ? 'grid-cols-3' : 'grid-cols-4'} ${className}`}>
-      {CHARACTER_IDS.map((id) => {
-        const on = value === id
-        const c = CHARACTERS[id]
-        const role = characterFor(lng, id)?.role ?? c.role
-        const need = unlockNeed(id, best, lng === 'en')
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            aria-disabled={need ? true : undefined}
-            aria-label={need ? `${c.name}, ${t('Kilitli')}: ${need.text}${need.progress ? ` (${need.progress})` : ''}` : `${c.name}, ${role}`}
-            title={need ? `${need.text}${need.progress ? ` · ${need.progress}` : ''}` : role}
-            data-hero={id}
-            tabIndex={on ? 0 : -1}
-            onClick={() => pick(id)}
-            className={`hero-card relative flex min-w-0 flex-col items-center border-2 text-center transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${s.card} ${need ? 'cursor-not-allowed border-line/60 bg-ink/40' : on ? 'bg-ink/60' : 'border-line bg-panel-2 opacity-90 hover:border-accent-2 hover:opacity-100'}`}
-            style={on ? { borderColor: tone, boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${tone} 35%, transparent)` } : undefined}
-          >
-            <span className={`relative block w-full shrink-0 ${s.fig}`}>
-              {illustrated ? (
-                <span key={hops.current[id]} className="gallery-face"><ArtPortrait id={id} /></span>
-              ) : (
-                <HeroMini id={id} scarf={scarfOf?.(id) ?? null} kit={kitOf?.(id)} locked={!!need} hop={hops.current[id] ?? 0} className="absolute inset-0 h-full w-full" />
-              )}
-              {need && (
-                <span className="hero-lock absolute inset-0 flex flex-col items-center justify-center px-0.5 text-[11px] font-semibold leading-[1.15] text-cream [text-shadow:0_1px_2px_#000]">
-                  <span>
-                    <svg aria-hidden className="inline-block align-text-bottom text-gold" width="13" height="15" viewBox="0 0 16 18" fill="none">
-                      <path d="M4 8V6a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="2"/>
-                      <rect x="1" y="7" width="14" height="10" rx="3" fill="currentColor"/>
-                      <path d="M8 11v2" stroke="#141b34" strokeWidth="2" strokeLinecap="round"/>
-                    </svg>
-                    <span className="hero-requirement short:hidden"> {need.short}</span>
+    <div className={`relative min-w-0 ${className}`}>
+      <div ref={box} role="radiogroup" data-pair={stack || undefined} onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setHint(null)
+      }} aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`hero-picker grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(0,1fr)]' : stack ? 'grid-cols-3' : 'grid-cols-4'}`}>
+        {CHARACTER_IDS.map((id) => {
+          const on = value === id
+          const c = CHARACTERS[id]
+          const role = characterFor(lng, id)?.role ?? c.role
+          const need = unlockNeed(id, best, lng === 'en')
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-disabled={need ? true : undefined}
+              aria-label={need ? `${c.name}, ${t('Kilitli')}: ${need.text}${need.progress ? ` (${need.progress})` : ''}` : `${c.name}, ${role}`}
+              title={need ? `${need.text}${need.progress ? ` · ${need.progress}` : ''}` : role}
+              data-hero={id}
+              tabIndex={on ? 0 : -1}
+              onClick={() => pick(id)}
+              className={`hero-card relative flex min-w-0 flex-col items-center border-2 text-center transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${s.card} ${need ? 'cursor-not-allowed border-line/60 bg-ink/40' : on ? 'bg-ink/60' : 'border-line bg-panel-2 opacity-90 hover:border-accent-2 hover:opacity-100'}`}
+              style={on ? { borderColor: tone, boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${tone} 35%, transparent)` } : undefined}
+            >
+              <span className={`relative block w-full shrink-0 ${s.fig}`}>
+                {illustrated ? (
+                  <span key={hops.current[id]} className="gallery-face"><ArtPortrait id={id} /></span>
+                ) : (
+                  <HeroMini id={id} scarf={scarfOf?.(id) ?? null} kit={kitOf?.(id)} locked={!!need} hop={hops.current[id] ?? 0} className="absolute inset-0 h-full w-full" />
+                )}
+                {need && (
+                  <span className="hero-lock absolute inset-0 flex flex-col items-center justify-center px-0.5 text-[11px] font-semibold leading-[1.15] text-cream [text-shadow:0_1px_2px_#000]">
+                    <span>
+                      <svg aria-hidden className="inline-block align-text-bottom text-gold" width="13" height="15" viewBox="0 0 16 18" fill="none">
+                        <path d="M4 8V6a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="2"/>
+                        <rect x="1" y="7" width="14" height="10" rx="3" fill="currentColor"/>
+                        <path d="M8 11v2" stroke="#141b34" strokeWidth="2" strokeLinecap="round"/>
+                      </svg>
+                      <span className="hero-requirement short:hidden"> {need.short}</span>
+                    </span>
+                    {need.progress && <span className="nowrap text-gold">{need.progress}</span>}
                   </span>
-                  {need.progress && <span className="nowrap text-gold">{need.progress}</span>}
+                )}
+              </span>
+              <span className={`block max-w-full font-display leading-tight ${need ? 'text-muted' : 'text-cream'} ${s.name}`}>{c.name}</span>
+              {on && (
+                <span aria-hidden className="hero-selected absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border-2 border-ink text-[13px] font-bold leading-none text-ink" style={{ background: tone }}>
+                  ✓
                 </span>
               )}
-            </span>
-            <span className={`block max-w-full font-display leading-tight ${need ? 'text-muted' : 'text-cream'} ${s.name}`}>{c.name}</span>
-            {hint === id && need && (
-              <span role="status" className="hero-locked-note">{c.name} · {need.text} {need.progress}</span>
-            )}
-            {on && (
-              <span aria-hidden className="hero-selected absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border-2 border-ink text-[13px] font-bold leading-none text-ink" style={{ background: tone }}>
-                ✓
-              </span>
-            )}
-          </button>
-        )
-      })}
+            </button>
+          )
+        })}
+      </div>
+      {/* Açılma koşulu yatay kayan kartların dışında kalır. */}
+      {hint && requirement && (
+        <span role="status" className="hero-locked-note">{CHARACTERS[hint].name} · {requirement.text} {requirement.progress}</span>
+      )}
     </div>
   )
 }

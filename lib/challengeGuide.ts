@@ -1,4 +1,4 @@
-import { CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES, challengeMedals, courseOpen, courseScore, type Challenge } from '@/game/challenges'
+import { CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeMedals, courseOpen, courseScore, type Challenge } from '@/game/challenges'
 
 export const tierOrder = ['kesit', 'usta', 'efsane', 'evren', 'kabus'] as const
 export type ChallengeTier = (typeof tierOrder)[number]
@@ -19,6 +19,7 @@ export function coursesIn(tier: ChallengeTier): Challenge[] {
 }
 
 export function challengeGroup(c: Challenge) {
+  if (c.power) return POWER_COURSES
   if (ESCAPE_ROOMS.some((x) => x.id === c.id)) return ESCAPE_ROOMS
   if (RAGE_COURSES.some((x) => x.id === c.id)) return RAGE_COURSES
   return coursesIn(kindOf(c))

@@ -23,20 +23,37 @@ export default function NewHero({ id, onPick, onClose }: { id: CharacterId; onPi
   const c = CHARACTERS[id]
   const en = characterFor(lang, id)
   const first = useRef<HTMLButtonElement>(null)
+  const later = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    first.current?.focus()
+    const opener = document.activeElement
+    first.current?.focus({ preventScroll: true })
     const key = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return
       if (e.key === 'Escape') {
+        e.preventDefault()
         e.stopPropagation()
-        onClose()
+        if (!e.repeat) later.current?.click()
+      } else if (e.key === 'Tab' || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault()
+        e.stopPropagation()
+        const target = document.activeElement === first.current ? later.current : first.current
+        target?.focus()
+      } else if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault()
+        e.stopPropagation()
+        const target = document.activeElement
+        if (!e.repeat && target instanceof HTMLButtonElement && (target === first.current || target === later.current)) target.click()
       }
     }
     window.addEventListener('keydown', key, true)
-    return () => window.removeEventListener('keydown', key, true)
-  }, [onClose])
+    return () => {
+      window.removeEventListener('keydown', key, true)
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [id])
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="nh-title" className="nh-card pixel-panel relative w-full max-w-[420px] p-4 text-center sm:p-6" onClick={(e) => e.stopPropagation()}>
+    <div className="overlay-scroll fixed inset-0 z-50 flex overflow-y-auto bg-ink/70 p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="nh-title" className="nh-card pixel-panel relative m-auto w-full max-w-[420px] shrink-0 p-4 text-center sm:p-6" onClick={(e) => e.stopPropagation()}>
         <span aria-hidden className="pointer-events-none absolute left-1/2 top-[38%]">
           {BITS.map(([x, y, r, col], i) => (
             <i key={i} className="nh-bit" style={{ '--x': `${x}px`, '--y': `${y}px`, '--r': `${r}deg`, background: col, animationDelay: `${0.15 + i * 0.03}s` } as React.CSSProperties} />
@@ -53,7 +70,7 @@ export default function NewHero({ id, onPick, onClose }: { id: CharacterId; onPi
           <button ref={first} className="pixel-btn primary cta justify-center py-2.5" onClick={onPick}>
             {ic(t('▶ {name} ile Yola Çık', { name: c.name }))}
           </button>
-          <button data-back className="pixel-btn justify-center py-2.5" onClick={onClose}>
+          <button ref={later} data-back className="pixel-btn justify-center py-2.5" onClick={onClose}>
             {t('Sonra')}
           </button>
         </div>

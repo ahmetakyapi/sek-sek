@@ -1,6 +1,6 @@
 ---
 name: yeni-sehir
-description: Sek-Sek'e yeni şehir ekle, baştan sona: araştırma, iskelet, harita, meydan yolu, boss, çizim, ses, metin (TR+EN), hikâye diyaloğu, kayıt geçişi, doğrulama ve yayın. "Yeni şehir ekle", "X şehrini yap", "iki şehir daha" dendiğinde kullan. Argüman: şehir adı(ları), isteğe bağlı zorluk.
+description: Sek-Sek'e bir veya daha fazla şehir eklerken araştırmayı, harita ve finali, boss çizimini, TR ve EN metinleri, sesleri, kayıt geçişini ve doğrulamayı birlikte planla.
 argument-hint: "<şehir adı> [zorluk] [yeni mekanik fikri]"
 ---
 
@@ -47,10 +47,10 @@ KEEPSAKES (son şehrin çizimini ödünç alır) · `flagMoments.ts` · `feature
 - **İki şehir tek sürümde:** ikinci şehirde betik MAP_VERSION'ı yeniden artırmaz (dalda `origin/main`'den büyükse "aynı sürüm"; `--surum yeni|ayni` ile zorla).
   "Bu Sürümde" notunu ilk şehrin satırında iki şehre göre yaz. İkinci çalıştırmada dosyalar kirli olduğu için `--zorla` gerekir.
 - **İdempotent:** şehir varsa dokunmaz. Bir çapa bulunamazsa hiçbir dosya yazılmaz, hangi çapanın kaydığı söylenir: betiği düzelt, elle yazma.
-- **Geri almak:** betik sonunda tam `git checkout -- … && rm …` komutunu basar (temiz ağaçta çalıştırılmalı; kirliyse `--zorla` ister).
+- Geri alma gerekiyorsa yalnız bu görevdeki taslak farklarını ayır. Paylaşılan ağaçta betiğin önerdiği toplu geri alma başka değişiklikleri de silebilir.
 - Doldurulacakları bul: `grep -rn TASLAK game components lib README.md app .github`. `city-check` TASLAK kalan her tabloyu ve dosyayı FAIL sayar.
 
-## 2. Paralel iş (ajanlar arka planda; ana oturum bu sırada metinlere, testlere, kayıtlara bakar)
+## 2. Paralel iş
 
 **Ajanları açmadan önce ana oturum** `game/boss.ts` kaydını (ad, hareketler, `tier`, kutu `w/h`, taunt) ve şehir geneli ayarları
 (`LevelDef.wind`, `indoor`) yazar: tasarımcı yalnız harita dosyalarına dokunur, bunları değiştiremez. Boss TASLAK kalırsa tasarımcının
@@ -59,34 +59,26 @@ ana oturum yazmayı unutursa harita rüzgârsız oynanır. Tasarımcı rüzgâr 
 `audit-difficulty`, `verify-levels` ve **`verify-chase`**'i yeniden koşar: Erzincan'da -110 (hatta -80) karşı rüzgâr bölümü
 yavaşlattı, Kangal bölümün sonunda yetişti; rüzgâr kaldırıldı, metinler yeniden yazıldı.
 
-Her şehre bir **`level-designer`** ve iki şehre birlikte tek bir **`artist`** ajanı aç, hepsini aynı mesajda.
-Görev tanımı ajanın tek bağlamıdır. İçine şunları yaz:
-- dokunabileceği dosyalar (tasarımcı yalnız `game/cities/<id>.ts` ve `game/finales/<id>.ts`). Ortak dosyalara dokunmaz, metin değişikliği önerir.
-- **paylaşılan dosyada `Write` değil `Edit`** (art.ts, render.ts, bossDraw.ts, enemyDraw.ts): iki ajan aynı dosyayı `Write` ile baştan yazarsa birinin işi kaybolur.
-- parça parça ne anlatılacağı: tabela ve kişi sırası, hatıranın, pulun ve nazarın tarifi (kişi metinleriyle aynı)
-- yeni mekaniğin **kesin tasarım kuralı**: sabitler (süre, hız, mesafe), çözücünün onu nasıl gördüğü, `CLAUDE.md` / `.claude/rules/bolumler.md`'deki
-  ölçü (ör. "termalin en üst V satırı inilecek taşın yürüme satırından en az bir satır yukarıda", "havuzun üstü kıyıyla aynı hizada"). Ajan bunu tahmin etmez.
-- bütün doğrulama listesi (aşağıda 3) ve "commit atma"
-- **kendi scratchpad alt klasörü** (`<scratchpad>/<id>_ld/`, `<scratchpad>/artist_<iş>/`): scratchpad bütün ajanlarda ortaktır.
-  3 Aralık'ta bir ajan öbürünün `gen.py`'sini ezdi ve çalıştırdı, başka biri ortak klasörü temizleyip çizerin dosyalarını sildi.
-- lejantı doğru ver: derin su `W` (yüzülür), `~` öldüren sudur; donan su `Z`. Görev tanımındaki yanlış karakteri ajan sorgusuz kullanabilir.
-- makinede çekirdek az ise (`nproc`) doğrulamayı `xargs -P 2` ile sınırla: 4 çekirdekte altı ajan ~15-17 dk'da bitirdi.
-- **çizer ajanı:** `art.ts` katmanları ve palet, `enemyDraw.ts` `KEEPSAKES` (hatıra), `bossDraw.ts` `PAINT` (boss), `render.ts` tezgâh `s` ve simge `z`
-  (`case '<son şehir>'` bloklarının yanına), `terrainDraw.ts` LOOK. TASLAK satırlarını kaldırmak onun işi. Önizleme için **boş bir port** ver (3103 gibi).
-  3100'de başka oturumdan kalmış eski sunucu olabilir.
+[Ortak çalışma düzenine](../../../CLAUDE.md#ortak-çalışma) göre aşağıdaki görevleri bağımsız dosyalara ayır.
 
-Ajan raporu kanıt değildir: ajan bitince değişen dosyaları ve doğrulamaları kendin koş. Ara kayıt (wip commit) alırken ajan hâlâ
-çalışıyorsa onun yarım dosyası da kayda girer: ara kaydı ajanlar bitince al ya da yalnız kendi dosyalarını `git add` et.
+- Harita ve final aynı kişide kalabilir. `level-designer` için `game/cities/<id>.ts` ile `game/finales/<id>.ts` dosyalarını,
+  gerçek yerleri, tabela ve kişi sırasını, hatıra, pul ve nazar konumlarını paylaş. Kesin mekanik ölçüsünü ve çözücünün sınırlarını belirt.
+  Derin su `W` yüzülür, `~` öldürür, `Z` donar. Harita değişince metinlere etkisini raporlat.
+- Çizim için palet ve katmanlar (`art.ts`), hatıra (`enemyDraw.ts`), boss (`bossDraw.ts`, `bossFx.ts`,
+  `public/resimler/boss/<city>.webp`), tezgâh ve simge (`render.ts`) ile zemin (`terrainDraw.ts`) sorumlularını ayır.
+  Aynı dosyada birden çok şehir varsa tek kişi birleştirir. [Boss adını ve portresini](../../rules/boss.md) önceden eşleştir.
+- Ana oturum kayıtları ve ortak dizileri toplar. Harita raporuna göre `levels.ts`, `content.en.ts` ve `features.ts` metinlerini eşleştirir.
+  Her ajan kendi geçici dizininde çalışır, kimliği, değiştirdiği dosyaları ve ölçtüğü süreleri teslim eder.
 
 ## 3. Kanıt (hepsi OK olmadan şehir bitmedi)
 
-Şehir başına, ayrı süreçlerde paralel (`xargs -P 6`):
+Şehir başına ilgili denetimleri paylaş. Süreç sayısını makine yüküne göre seç.
 `verify-prelude` · `verify-levels` · `verify-respawn` · `verify-items` · `verify-enemies` · `verify-chase` · `audit-difficulty` ·
 `audit-reach` · `bossbot` · `audit-clearance`.
 Sonra `npx tsx scripts/solver-time.ts <id>` → `game/medals.ts` `SOLVER_TIME` (TASLAK yorumunu sil); bossbot'un "insan paylı" süresi → `BOSS_TIME`.
 Metinler: `npx tsx scripts/check-text.ts <id>` (tabela/kişi sayısı, metinde geçen mekanik haritada var mı) ve `--hepsi` ile kişi sözlerine de göz at.
-Çalışırken hızlı tur: `npm run test:hizli` (~25 sn) ve yeni şehirlerin boss botları `SEHIR=<id>,<id> npx vitest run tests/bossbots` (~10 sn).
-En son `npx tsx scripts/city-check.ts <id>`, `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, `npm test` (tam, ~3 dk), `npm run build`.
+`npx tsx scripts/city-check.ts <id>` ile kalan taslakları ara. [Hedefli kontrolleri](../../../CLAUDE.md#hedefli-kontroller)
+ajanlar görevlerinde, tam test ve derlemeyi ana oturum birleşik sürümde çalıştırır.
 Kural listeleri (Sinir Bozucu fizikleri, Dash'siz) için `yeni-parca` 3. adımındaki tablo yeni şehirde de geçerli.
 
 Yeni mekanik bir doğrulama botunu takarsa (bugün `verify-enemies` yükselen havada takıldı), haritayı değil botu düzelt:
@@ -94,21 +86,19 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 
 ## 4. Görsel
 
-- Dev sunucusu: önce eski sunucuyu kapat (`pkill -f "next dev"`; gerekirse `ps aux | grep next-server` ile bulunan süreç),
-  sonra `npx next dev -p 3100`. Günlükte `EADDRINUSE` varsa sayfa **eski kodu** gösterir: şehir görseli Aydın gibi başka bir şehirden çıkar.
-- `node scripts/preview.cjs <id> start|arrival|boss|x,y out.png` çıktısını Read ile aç. Saate bağlı mekaniği iki ayrı anda çek (`--bekle=900`, `--bekle=3300`).
+- [Ekran turunda](../ekran-turu/SKILL.md) ana oturumun doğruladığı yerel sunucuyu ve portunu kullan.
+  `node scripts/preview.cjs <id> start|arrival|boss|x,y out.png` ile ilgili konumu incele. Saate bağlı mekaniği iki ayrı anda karşılaştır.
 - **Boyalı görünüm** (`.claude/rules/cizim.md` "Atmosfer"): gök çok soluk ya da her şey gri kaldıysa `sky` paletini doygunlaştır (ufuk beyaza
   değil ılık renge insin); arka plan katmanını düz tek renk bloklarla değil, açık-koyu iki üç tonla çiz.
 - `node scripts/art/banners.cjs <id>` (şehir kartı ve kartpostal görseli). Çıkan `public/sehirler/<id>.webp`'yi aç, gerçekten o şehir mi bak.
   Betik `assets/cities/<id>.png` kartpostalını da yazar: depoda izlenir, commit'e girer. Kartı harita, zemin ve boss bittikten **sonra**
   yeniden üret: çizer ajan TASLAK haritayla çektiyse kartta boş yol görünür.
-- `node scripts/art/icons.cjs --og` (paylaşım görselindeki sayılar). Yanında değişen ikon PNG'leri gereksizse `git checkout` ile geri al.
-- "Yolda Neler Değişti" notu: `mapVersion` bir eksik bir kayıtla, `?debug` olmadan aç. Yeni şehirler ve "Bu Sürümde" satırları görünmeli.
+- Paylaşım görselinde şehir sayısı değiştiyse `node scripts/art/icons.cjs --og` çıktısını incele. İlgisiz dosyaları koru.
+- “Yolda Neler Değişti” için `mapVersion` değeri bir sürüm eski yerel kaydı `?debug` olmadan aç. Yeni şehirleri ve sürüm satırlarını denetle.
 
 ## 5. Yayın
 
-`yayinla` yeteneğini izle: tek ve anlamlı commit (`feat(sehir): …`, gövde madde madde). Ara kayıtlar çalışma dalında kalır,
-`main`'e squash edilerek tek commit gider. Push, Vercel READY ve canlı sayfa denetimi.
+[Yayın rehberini](../yayinla/SKILL.md) izle. Son doğrulama ve istenen tek commit ana oturumundur.
 
 ## Öğrenilenler
 
@@ -129,18 +119,12 @@ bot da çözücüyle aynı durumlarda karar vermeli.
   Metinde geçen mekanik haritada yoksa metin yalan söyler: Adıyaman'ın ilk metni "rüzgâr karşından eser" diyordu, haritada rüzgâr yoktu.
   `check-text` bunu yakalar; kişi sözlerini `--hepsi` ile gözden geçir.
 - **Yeni mekanik önce, şehir sonra.** Mekanik yarımken çizilen harita kural değişince bozulur (Kastamonu'nun şelalesi).
-- **Ajanlar paylaşılan dosyada `Edit` kullanır.** Ara kayıtlar ajanların yarım dosyalarını da alabilir: kaydı ajanlar bitince al.
 - Termal, donan su, gelgit gibi saate bağlı mekanik çözücüyü yavaşlatır. Bölgeleri dar tut: Elazığ'ın ilk meydan yolunda havuz geniş ve derindi, çözücü 5 dk sürdü ve zayıf oyuncu takıldı.
 - Pul ve nazarın yeri çözücüyü çok etkiler: bir karo kaydırmak 220 sn'yi 1,6 sn'ye indirdi.
 - Zor ve Çok Zor şehirde verify-levels birkaç dakika sürebilir; CI yalnız değişen şehri denetler (tek iş, 60 dk), o yüzden önce yerelde tam koş.
 - **Üç şehir tek sürümde (3 Aralık 2026):** ilk şehir `--surum` vermeden (yeni sürüm), sonrakiler `--sonra <önceki> --surum ayni --zorla`.
-  Altı ajan: şehir başına `level-designer`, üç şehre birlikte bir arka plan çizeri (art.ts + render.ts tezgâh/simge + kart), bir boss ve hatıra
-  çizeri (bossDraw.ts + enemyDraw.ts), istenirse bir zemin çizeri (terrainDraw.ts). Her çizer ayrı dosyada olduğu için çakışmadı.
-  Ana oturum bu sırada boss.ts, bossLines, music SCALES, flagMoments, stories yazar; tabela/kişi/giriş metnini her harita bitince
-  `levels.ts` + `content.en.ts`'e haritanın raporuna göre yazar (ajandan kişi sırasını, hatıra/pul/nazar yerini raporlamasını iste).
 - Taslak harita `hints` sayısıyla uyuşmasa da derlenir (`addFinale` boşlukla doldurur). Sayıların birebir tuttuğunu `city-check` ve `check-text` söyler.
-- **Tekirdağ, Gümüşhane, Tunceli (3 Aralık 2026, ikinci tur):** yedi paralel ajan (3 tasarımcı, arka plan, boss+hatıra, zemin, içerik sistemi)
-  4 çekirdekte ~50 dk'da bitti. Dersler:
+- **Harita ve içerik uyumu**
   - **Boss'u bossbot ile hemen ölç.** Gümüşhane'nin Maden Vagonu (tier 3, speed 1.15, w 28) "insan paylı" 220 sn ve 10 düşüş verdi; hız
     1,05'e inince 74 sn. Kardeş şehirlerin `BOSS_TIME`'ı (Bolu 67, Erzincan 82) ölçüdür; iki katını aşan boss'un hızını düşür.
   - **Kişi sırası haritadan gelir.** Pul çoğu zaman birinci parçada çıkıyor: "3. kişi pulu söyler" kalıbı tutmaz, pul ipucunu 1. ya da 2.
@@ -153,23 +137,9 @@ bot da çözücüyle aynı durumlarda karar vermeli.
   - **Doğrulayıcıyı yavaşlatan şey çoğu zaman pul:** derin suyun ortasındaki ya da dalılan cepteki pul `verify-items`/`verify-levels`'ı
     dakikalarca uzattı (9 dk → 8 sn, 8,5 dk → 25 sn); pulu kıyıya ya da yolun yanındaki `%` cebine koy.
   - **Duvar sekmesi bacası düz zeminden 3 karo** (4 karoyu zayıf oyuncu çıkamadı; Manisa'da yandaki seki sayesinde geçiyor).
-  - **Next 16 aynı klasörde ikinci `next dev`'i reddeder:** çizer ajanlara ayrı port vermek yetmez; önizlemeyi sırayla yaptır ya da
-    çalışan sunucunun portunu paylaştır. `banners.cjs` kartlarını en sonda, tek sunucuyla, harita + zemin + boss bittikten sonra üret.
-  - Yeni şehir metinleri (takma ad, giriş, bilgi, not, laflar, bayrak sözleri, hikâye) haritadan bağımsızdır: ajanlar çalışırken yaz;
-    tabela ve kişi sözünü harita raporu gelince `scratchpad/main/settext.py` gibi küçük bir betikle levels.ts + content.en.ts + features.ts'e bas.
-- **Burdur, Aksaray, Hakkari (4 Aralık 2026, üçüncü tur):** sekiz paralel ajan (3 tasarımcı, arka plan, boss+hatıra, genel görsel kalite,
-  içerik sistemi, parkur) 4 çekirdekte ~45 dk. Dersler:
-  - **Ara kayıt push'lanmaz.** Vercel çalışma dalını da derliyor; ajanlar çalışırken atılan `wip` push'ları dağıtım listesinde ERROR verdi,
-    kullanıcı kalıcı kural koydu (`CLAUDE.md` altın kural 1). Ara kayıt yalnız yerelde; stop hook push istese de iş bitene dek push yok.
-  - **`verify-all.sh` ortak günlük klasörünü siler** (`rm -f $OUT/*.log`): ajan görev tanımına `OUT=<kendi scratchpad klasörü>` yaz.
-  - **Ad havuzu:** oyunda 60 şehir ve yüzlerce kişi var, yaygın adların çoğu kullanılmış. Adları bir döngüyle say
-    (`for n in …; do grep -rlw "$n" game lib components | wc -l; done`) ve sıfır çıkanları seç.
-  - Boss mermisi şehre göre çizilmez (`render.ts` boss mermisi dalı): fırlatılan nesne şehre özgüyse orada renk/biçim dalı ekle.
+  - Hikâyeyi haritayla eş zamanlı yazabilirsin. Tabela ve kişi sözlerini harita tamamlanınca yeniden karşılaştır.
   - Donan suya bitişik gizli cep yapma (çözücü `frostHold`'u görmez; `bolumler.md`).
-- **Yirmi şehir tek sürümde, 81 il tamam (5 Aralık 2026, dördüncü tur):** Sakarya'dan Şırnak'a 20 şehir beş öbekte; ana oturum orkestra,
-  aynı anda en çok ~10 şehir ajanı + arka plan çizeri + boss/hatıra çizeri. 4 çekirdekte yük 20-28: doğrulamalar ~6 kat yavaşladı. Dersler:
-  - **Ortak brief + öbek şartnamesi.** Her ajana aynı üç dosya (ortak kurallar, şehir görevi, öbek şartnamesi: gerçek yerler, boss fikri,
-    hatıra, kişi adları + yedek ad); hatıra ve boss adını önceden kesinleştir ki çizer şehir ajanını beklemesin.
+- **Birden çok şehri birlikte eklerken**
   - **Kanıt listesi tarih zincirini kaydırır.** RAGE_PROVEN Haftanın Etkinliği havuzunu besler: yeni şehri doğrudan eklemek geçmiş haftaların
     seçimini değiştirir. `lib/gorevler.ts` `LATE_CITIES` / `LATE_CITY_FROM` kapısıyla ekle; CHALLENGES'a kesit ekleme (günlük, turnuva, Gezgin, Kum Saati kayar).
   - **Çözücü sağa açgözlüdür.** Yolun dışında (halatla çıkılan dal, geri dönülen oyuk, sekinin dibindeki cep) kalan hatıra ya da pul
@@ -181,7 +151,6 @@ bot da çözücüyle aynı durumlarda karar vermeli.
   - **Hikâye soruları:** "Bu işi kimden öğrendiniz?", "Bu tezgâh ne zamandan beri burada?" gibi kalıplar çoktan kullanılmış; `tests/story.test.ts`
     aynı cümleyi yakalar, şehre özgü soru yaz.
   - Göletin ortasındaki tek satırlık taşın altında 1 karoluk su koridoru kalır ("alçak koridorlar" testi): taşı göl dibine dek uzat.
-  - Yükte doğrulamaya uzun süre ver (`timeout` ≥ 3600 sn); 900 sn verify-items/enemies'i yarıda kesti. Kart görselleri (`banners.cjs`) en sonda, tek seferde.
 - **Arka plan katmanı yüksek çözünürlükte kurulur (5 Aralık 2026, görsel revizyon).** `buildLayers(city, k)` oyunda 2 katta çalışır:
   `rect` 1/k piksele oturur, `disc` gerçek yay olur. Yeni şehrin katmanında yamaç ve eğimi kesirli hesapla (`hills` gibi), daireyi
   `disc` ile çiz; tam sayılı döngüyle piksel piksel dizilen basamak (çatı, dokulu yamaç) oyunda basamaklı kalır. Sokak süsü ve

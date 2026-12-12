@@ -198,6 +198,8 @@ export const BELT = { speed: 60, carry: 0.8 }
  */
 export const WING = { recharge: 2.5 }
 
+/** Özel parkur gücü harcanınca oyuncudaki ışığın sönme süresi (sn). */
+export const POWER_PULSE = 0.32
 
 /**
  * Şelale (`;`): yükselen havanın tersi. Gövdenin ortası içindeyken yerçekimi `gravity` katı, yukarı giderken `up` katıdır
@@ -497,6 +499,12 @@ export interface Player extends Box {
   dashCool: number
   /** bekleme sırasında basılmış dash (sn) */
   dashQueued: number
+  /** Özel parkurun tek kullanımlık hava hakkı. Yalnız zemine inişte yenilenir. */
+  powerReady: boolean
+  /** Güç kullanıldığında POWER_PULSE değerinden sıfıra iner (sn). */
+  powerPulse: number
+  powerX: number
+  powerY: number
   wallDir: -1 | 0 | 1
   wallLock: number
   dropTimer: number
@@ -1662,6 +1670,10 @@ export class World {
       canDash: true,
       dashCool: 0,
       dashQueued: 0,
+      powerReady: !!this.level.power,
+      powerPulse: 0,
+      powerX: 0,
+      powerY: 0,
       wallDir: 0,
       wallLock: 0,
       dropTimer: 0,
@@ -2297,6 +2309,39 @@ export class World {
     p.gliding = false
   }
 
+  /** Dash tuşu, atkı ve fizik aynı hakkı gösterir. Suya giriş anında p.swim bir adım geride kalabilir. */
+  private hasEcho(p: Player) {
+    return !p.canDash && p.powerReady && this.level.power === 'echo' && !p.grounded
+      && this.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T)) !== SWIM
+  }
+
+  dashReady(p = this.player) {
+    return p.dashCool <= 0 && p.dashTime <= 0 && (p.canDash || this.hasEcho(p))
+  }
+
+  private spendPower(p: Player) {
+    p.powerReady = false
+    p.powerPulse = POWER_PULSE
+    p.powerX = p.x + p.w / 2
+    p.powerY = p.y + p.h
+  }
+
+  /** İlk adımda ayaklar yerde olabilir. İniş ve yay sekmesi hareketten sonra çözülür, basışı onlara bırak. */
+  private landingJump(p: Player, dt: number, gravity: number) {
+    if (p.vy < 0) return false
+    const feet = p.y + p.h
+    if (this.landingAt(p.x, p.y + p.vy * dt, feet)) return true
+    for (const s of this.springs) {
+      const gap = s.y - feet
+      if (gap < -4 || gap > p.buffer * (p.vy + gravity * p.buffer / 2)) continue
+      // Zıplama tamponu içinde yaya inecekse “tam zamanında” sekmesi, yanından geçiyorsa hava adımı.
+      const t = gap <= 0 ? dt : Math.max(dt, (Math.sqrt(p.vy * p.vy + 2 * gravity * gap) - p.vy) / gravity)
+      const x = p.x + p.vx * t
+      if (x < s.x + s.w && x + p.w > s.x) return true
+    }
+    return false
+  }
+
   private updatePlayer(dt: number, input: Input) {
     const p = this.player
     const wasGrounded = p.grounded
@@ -2307,6 +2352,7 @@ export class World {
     p.wallLock = Math.max(0, p.wallLock - dt)
     p.dropTimer = Math.max(0, p.dropTimer - dt)
     p.landTimer = Math.max(0, p.landTimer - dt)
+    if (p.powerPulse > 0) p.powerPulse = Math.max(0, p.powerPulse - dt)
     p.fling = Math.max(0, p.fling - dt)
     // uçuş tüyü: süre her durumda akar; bitmesine `warn` kala bir kez uyarı sesi (halka render'da nabız gibi soluklaşır)
     if (p.fly > 0) {
@@ -2360,9 +2406,11 @@ export class World {
 
     // dash: art arda basışta kısa bekleme; beklemenin sonuna doğru basılan dash sırada bekler
     p.dashCool = Math.max(0, p.dashCool - dt)
+    const echo = (input.dashPressed || p.dashQueued > 0) && this.hasEcho(p)
     // yalnız dash hakkı varken ya da bekleme sırasında basılan sıraya girer (hakkı yokken basılan yere inince patlamaz)
-    p.dashQueued = input.dashPressed && (p.canDash || p.dashCool > 0) ? PHYS.dashBuffer : Math.max(0, p.dashQueued - dt)
-    if (p.dashQueued > 0 && p.canDash && p.dashTime <= 0 && p.dashCool <= 0) {
+    p.dashQueued = input.dashPressed && (p.canDash || echo || p.dashCool > 0) ? PHYS.dashBuffer : Math.max(0, p.dashQueued - dt)
+    if (p.dashQueued > 0 && (p.canDash || echo) && p.dashTime <= 0 && p.dashCool <= 0) {
+      if (echo) this.spendPower(p)
       p.dashQueued = 0
       p.dashCool = PHYS.dashCooldown
       let dx = ix
@@ -2515,6 +2563,16 @@ export class World {
           p.vy = -PHYS.jumpV
           p.buffer = 0
           this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h, partner: p === this.partner })
+        } else if (input.jumpPressed && p.powerReady && this.level.power === 'step' && !flying && !p.lift && !this.landingJump(p, dt, g)) {
+          // Yalnız yeni basış. Dash veya kulaç sırasında beklemiş bir tuş hava hakkını harcamasın.
+          this.spendPower(p)
+          p.vy = -PHYS.jumpV
+          p.buffer = 0
+          p.gliding = false
+          // Dash → hava adımı → dash. Normal bekleme sürer, adımdan önceki dash komutu taşınmaz.
+          p.canDash = true
+          if (!input.dashPressed) p.dashQueued = 0
+          this.events.push({ type: 'jump' })
         }
       }
     }
@@ -2536,6 +2594,7 @@ export class World {
     if (p.grounded) {
       p.wing = false
       p.fling = 0
+      if (this.level.power) p.powerReady = true
       this.refillAir(p)
       // yürüyen bant üstündekini taşır (yatay hızına dokunmadan; duvara dayanınca durur)
       if (p.belt && p.dashTime <= 0) this.moveX(p.belt * BELT.speed * dt)

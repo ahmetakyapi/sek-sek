@@ -34,6 +34,7 @@ paths:
   - "lib/ustalar.ts"
   - "game/challenges.ts"
   - "game/rageCourses.ts"
+  - "game/powerCourses.ts"
   - "game/puzzles/**"
   - "game/mirror.ts"
   - "scripts/verify-rage.ts"
@@ -97,7 +98,7 @@ haftalık `guc` (`RunReport.rule`), 7 Aralık satırına bağlı. Çark ve Gün�
 bir **öne çıkan kart + üç yan kart** (`sm:grid-cols-3`, `lg:grid-cols-[1.55fr_1fr_1fr_1fr]`): Günlük Meydan Okuma (`.mode-card.today-hero`: degrade + üstte ince şerit, şehrin hatıra madalyonu `.today-medal`, kural · "Günde tek hak", büyük Oyna + 🏆),
 Günün Üçlüsü (Mücadele ve Boss birer satır: ▶ ve 🏆 kare düğmeler), Haftalık Turnuva (kartın tamamı açar) ve Haftanın Etkinliği (kiremit; eskiden ızgarada kutucuktu, artık Bugün kartı: haftanın kuralı, "Üç şehir, toplam skor", "Etkinliğe Gir ›").
 Geniş ve yüksek ekranda (`wide`) üst bölge sabittir, yalnız ızgara kendi alanında kayar (`.mode-grid`); küçük ekranda hepsi tek kaydırma alanındadır (ızgara orada `shrink-0`: `min-h-0` verme, taşan içerik tıklanamaz olur).
-**On kutucuk** (`lib/modeHints.ts` `TILES`, `TILE_ORDER`; her kutucuk bir ya da birkaç **çeşit**, yani `ModeId`): Yol (çivit) Mücadeleler [Mücadeleler, Kaçış Odaları, Parkur Zinciri, Kum Saati] (en başta, 1 tuşu; 5 Aralık 2026, kullanıcı) ·
+**On kutucuk** (`lib/modeHints.ts` `TILES`, `TILE_ORDER`; her kutucuk bir ya da birkaç **çeşit**, yani `ModeId`): Yol (çivit) Mücadeleler [Mücadeleler, Yetenek Parkurları, Kaçış Odaları, Parkur Zinciri, Kum Saati] (en başta, 1 tuşu; 5 Aralık 2026, kullanıcı) ·
 Kurallı Koşu [Kurallı Koşu, Çarkıfelek] · Sinir Bozucu [Sinir Bozucu, Kovalamaca, Öfke Parkurları] · Speedrun [Tam Tur, Ayna Tam Tur, Ayna Yolu]; Arena (kiremit; eski adı Meydan Okuma, İngilizcede Mücadeleler'le aynı "Challenges" okunuyordu) Bölge Kupası · Boss Rush [Boss Rush, Kâbus Rush, Çifte Rush, Boss Kulesi]; Birlikte (turkuaz) Düello · Co-op;
 Keşfet ve Üret (açık çivit) Keşfet [Hikâye Gezisi, Sakin Gezi, Gezgin Turu, Defter Bilmecesi] · Atölye [Bölüm Düzenleyici, Topluluk Haritaları]. Gruplar `TileGroup` (şekil + ad + çizgi; şekil renk körü için ikinci işaret).
 Yerleşim: Yol 1280 px+ (`xl`) dört sütun, altında iki; Arena ve Birlikte `xl`de yan yana; 1024 px'te dört sütun ve yan yana aile adları kesiyordu, kullanma. **Tek çeşitli kutucuk** doğrudan açar; **çok çeşitli kutucuk** aynı panelde **çeşit sayfası** açar
@@ -115,9 +116,17 @@ hiç oynamamışa günlük + Co-op, yeni bitirene Kurallı Koşu, boss yenene Bo
 alt yazıda söyler ve ekran açılana dek "Yeni" yazar. Bir moda ilk girişte kısa "Nasıl Oynanır" kartı (`HowToCard`) bir kez çıkar (`seksek:modeIntro`, yalnız bu tarayıcıda; Geri sayılmaz, "Anladım, Başla" sayılır);
 `audit-menus` o anahtarı önceden doldurur (yalnız `modlar-nasil` ekranı boş açar).
 
-**Öfke Parkurları.** `game/rageCourses.ts` RAGE_COURSES: elle çizilmiş uzun, çok zor parkurlar (mücadele altyapısı: `Challenge.map`,
-madalya `gold`dan (`fast-time`), skor `mucadele:<id>`, ALL_CHALLENGES ile aranır; turnuvaya girmez). Modlar → Sinir Bozucu → Öfke Parkurları (çeşit sayfası).
-`level` görünüşü veren şehirdir, parkur o şehir bitince açılır. Kanıt `npx tsx scripts/verify-challenges.ts`.
+**Yetenek Parkurları** Modlar → Mücadeleler altında baştan açıktır. `game/powerCourses.ts` içindeki `POWER_COURSES`
+haritaları `guc-` öneki taşır. `challengeLevel` yalnız ilgili parkurun `LevelDef.power` değerini aktarır.
+`step` (Hava Adımı) havada bir ek zıplama ve Dash hakkı verir. `echo` (Çift Dash) havada ikinci Dash'e izin verir.
+`powerReady` yere basınca yenilenir. Girdi, gösterge ve çözücü aynı hakkı izlemeli. Olağan bölümde güç yoktur.
+
+**Öfke Parkurları** Modlar → Sinir Bozucu altındadır. `game/rageCourses.ts` içindeki `RAGE_COURSES` uzun ve çok zor haritalardır.
+`level` görünüş şehrini belirler. O şehir bitince parkur açılır. Yurt dışında Prag'da çarklar, New York'ta yangın merdivenleri,
+Pekin'de uçurtmalar ana mekaniktir. Şehir aramasında `ALL_LEVELS` kullan.
+
+Her iki tür `ALL_CHALLENGES` üzerinden bulunur. Skor anahtarı `mucadele:<id>`. Tarihli seçimleri korumak için `CHALLENGES` havuzuna ekleme.
+Harita, madalya ve çözücü kontrolleri [parkur rehberinde](../skills/yeni-parkur/SKILL.md).
 
 **Mücadele seçimi.** `lib/challengeGuide.ts` içindeki sıra liste, devam ve bitiş ekranlarında ortaktır.
 Kilitleri, madalya eşiklerini ve puanlamayı parkur verisinden al. `MapThumb` önizlemesinin sonuna sürükleyerek

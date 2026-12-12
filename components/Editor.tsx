@@ -445,9 +445,11 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
     setDrag(d)
   }
 
+  const graphics = useRef<import('@/game/graphics').Graphics>('auto')
   // açılış: dil, ?kod=, son çalışma, taslaklar
   useEffect(() => {
-    const save = readStore<{ lang?: Lang }>('seksek:v1')
+    const save = readStore<{ lang?: Lang; graphics?: import('@/game/graphics').Graphics }>('seksek:v1')
+    if (save?.graphics === 'smooth' || save?.graphics === 'rich') graphics.current = save.graphics
     if (save?.lang === 'en') setLang('en')
     setDrafts(readStore<Draft[]>(DRAFTS_KEY) ?? [])
     const prefs = readStore<{ view?: ViewMode; grid?: boolean; recent?: Sym[] }>(VIEW_KEY)
@@ -2367,7 +2369,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const sep = <span className="h-5 w-px shrink-0 bg-gradient-to-b from-transparent via-line to-transparent" aria-hidden />
 
   const fullTrial = !!playing && layout !== 'wide'
-  const play$ = playing && <EditorPlay level={playing} onExit={endPlay} />
+  const play$ = playing && <EditorPlay graphics={graphics.current} level={playing} onExit={endPlay} />
 
   const currentStep = steps.find((st) => !st.done)
   const guideCard = guide && !playing && currentStep && (

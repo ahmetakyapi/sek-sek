@@ -4,29 +4,34 @@ import { useLang, useT } from '@/lib/i18n'
 import { keyLabel, normalizeKeys, type KeyBindings } from '@/game/input'
 import { useEffect, useState } from 'react'
 import { drawKeepsake, drawThing } from '@/game/enemyDraw'
+import { keepsakeArt } from '@/game/paintings'
 import type { CityKey } from '@/game/types'
 
 const cache = new Map<string, string>()
 
-/** Şehrin hatıra çizimi, küçük bir simge olarak (oyundaki vektör çizimin aynısı). */
+/** Ağ yoksa ilk hata anında yerel simgeyi üret. Defterin açılışında her şehir için tuval oluşturma. */
+function localItem(city: CityKey) {
+  let url = cache.get(city)
+  if (!url) {
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = 72
+    drawKeepsake(cv.getContext('2d')!, city, 36, 36, 5, 0)
+    url = cv.toDataURL()
+    cache.set(city, url)
+  }
+  return url
+}
+
 export function ItemIcon({ city, taken, size = 18 }: { city: CityKey; taken: boolean; size?: number }) {
-  const [src, setSrc] = useState<string | null>(null)
-  useEffect(() => {
-    let url = cache.get(city)
-    if (!url) {
-      const cv = document.createElement('canvas')
-      cv.width = cv.height = 72
-      drawKeepsake(cv.getContext('2d')!, city, 36, 36, 5, 0)
-      url = cv.toDataURL()
-      cache.set(city, url)
-    }
-    setSrc(url)
-  }, [city])
-  if (!src) return <span style={{ width: size, height: size }} className="inline-block" />
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={`/resimler/${keepsakeArt(city)}.webp`}
+      decoding="async"
+      loading="lazy"
+      onError={(e) => {
+        if (!e.currentTarget.src.startsWith('data:')) e.currentTarget.src = localItem(city)
+      }}
       width={size}
       height={size}
       alt=""

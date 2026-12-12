@@ -1,7 +1,52 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, challengeLevel, courseOpen, courseScore, courseStars, goldOf } from '../game/challenges'
+import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, courseScore, courseStars, goldOf } from '../game/challenges'
 import { ALL_LEVELS } from '../game/levels'
+import { World } from '../game/sim'
+import { T } from '../game/types'
 import { minTimeMs } from '../lib/antiCheat'
+import { UI_EN } from '../lib/ui.en'
+
+describe('Yurt dışı Öfke Parkurları', () => {
+  it.each([
+    ['ofke-orloj', 'prag', 'gears', 10],
+    ['ofke-soho', 'newyork', 'ladders', 7],
+    ['ofke-mutianyu', 'pekin', 'kites', 10],
+  ] as const)('%s kendi şehriyle açılır ve ana mekaniği kurulur', (id, city, mechanic, count) => {
+    const c = RAGE_COURSES.find((course) => course.id === id)!
+    expect(c.level).toBe(city)
+    expect(UI_EN[c.name]).toBeTruthy()
+    expect(courseOpen(c, new Set(['istanbul']), {})).toBe(false)
+    expect(courseOpen(c, new Set([city]), {})).toBe(true)
+    const map = c.map!
+    expect(map).toHaveLength(24)
+    expect(new Set(map.map((row) => row.length)).size).toBe(1)
+    const tiles = map.join('')
+    expect(tiles.match(/P/g)).toHaveLength(1)
+    expect(tiles.match(/E/g)).toHaveLength(1)
+    expect(tiles).not.toMatch(/[C$!n?@&QG]/)
+    const w = new World(challengeLevel(c))
+    expect(w[mechanic]).toHaveLength(count)
+    expect(w.checkpoints).toHaveLength(3)
+    const stops = [w.start, ...w.checkpoints, w.exit]
+    for (let i = 1; i < stops.length; i++) expect(stops[i].x - stops[i - 1].x).toBeLessThanOrEqual(60 * T)
+    if (city === 'prag') {
+      // Dönen tepsiler ve üstlerindeki yolcu için dişli çevresinde boşluk kalmalı.
+      for (const { cx, cy, r, w: width } of w.gears) {
+        const reach = (r + width / 2) / T
+        const span = map.slice(cy / T - reach, cy / T + reach)
+        for (const row of span) expect(row.slice(cx / T - reach, cx / T + reach)).toMatch(/^[ ç]+$/)
+      }
+    }
+    if (city === 'newyork') {
+      expect(w.portals).toHaveLength(6)
+      w.portals.forEach((p, i) => expect(w.portals[p.to].to).toBe(i))
+    }
+    if (city === 'pekin') {
+      // Rüzgârsız parkurda durak işaretleri her uçurtmayı bir sonraki tutamağa doğru götürmeli.
+      for (const kite of w.kites) expect(kite.end - kite.home).toBeGreaterThanOrEqual(10 * T)
+    }
+  })
+})
 
 describe('Usta ve Efsane Parkurları', () => {
   it('kimlikler tekil, haritalar düzgün', () => {

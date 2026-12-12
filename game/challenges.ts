@@ -1,5 +1,6 @@
 import { ALL_LEVELS } from './levels'
 import { MASTER_COURSES } from './puzzles'
+import { POWER_COURSES } from './powerCourses'
 import { RAGE_COURSES } from './rageCourses'
 import { ESCAPE_ROOMS } from './rooms'
 import type { LevelDef } from './types'
@@ -27,6 +28,8 @@ export interface Challenge {
   gold?: number
   /** elle çizilmiş harita (Öfke Parkurları, game/rageCourses.ts): varsa şehirden kesilmez, `level` yalnız görünüşü verir */
   map?: string[]
+  /** Yalnız Yetenek Parkurlarında kullanılabilir. */
+  power?: LevelDef['power']
   /**
    * zorluk kademesi: yoksa kesit ya da Usta Parkuru; 'efsane' Efsane Parkurları (game/puzzles/efsane.ts), 'kabus' Kâbus Parkurları
    * (game/puzzles/kabus*.ts), 'evren' Evren Parkurları (game/puzzles/evren-*.ts: Gün ve Gölge evrenleri arasında)
@@ -61,8 +64,8 @@ const STRIP = /[PEFC$!n?@&QGK]/g
 const NO_ITEMS = /[C$!]/g
 
 /** Bütün mücadeleler: şehirden kesilenler, Usta/Efsane/Kâbus, Öfke Parkurları ve Kaçış Odaları (kimlikle arama, skor ve hile önleme bunu kullanır) */
-export const ALL_CHALLENGES: Challenge[] = [...CHALLENGES, ...MASTER_COURSES, ...RAGE_COURSES, ...ESCAPE_ROOMS]
-export { ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES }
+export const ALL_CHALLENGES: Challenge[] = [...CHALLENGES, ...MASTER_COURSES, ...RAGE_COURSES, ...ESCAPE_ROOMS, ...POWER_COURSES]
+export { ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES, POWER_COURSES }
 
 /** altın süre: `gold` (fast-time) varsa o, yoksa çözücünün süresinden (kesit ve Usta Parkuru ×0,85; uzun Öfke Parkuru kendi süresi) */
 export const goldOf = (c: Challenge) => c.gold ?? Math.ceil(c.par * (c.map && !c.id.startsWith('usta-') && !c.tier ? 1 : 0.85))
@@ -78,6 +81,7 @@ export const NIGHTMARE_UNLOCK = 3
  * NIGHTMARE_UNLOCK Efsane Parkuru ister (saf)
  */
 export function courseOpen(c: Challenge, finished: Set<string>, best: Record<string, number | undefined>): boolean {
+  if (c.power) return true
   if (!finished.has(c.level)) return false
   if (c.tier === 'efsane' || c.tier === 'evren') return MASTER_COURSES.filter((m) => !m.tier && best[m.id]).length >= LEGEND_UNLOCK
   if (c.tier === 'kabus') return MASTER_COURSES.filter((m) => m.tier === 'efsane' && best[m.id]).length >= NIGHTMARE_UNLOCK
@@ -122,7 +126,7 @@ export function challengeLevel(c: Challenge): LevelDef {
   const l = ALL_LEVELS.find((x) => x.id === c.level)!
   const medals = challengeMedals(c)
   // mücadelede hatıra, pul ve nazar toplanmaz (1 Aralık 2026, kullanıcı): elle çizilmiş parkurdan da kalkar, iş yalnız yoldur
-  if (c.map) return { ...l, id: `mucadele-${c.id}`, name: c.name, map: c.map.map((r) => r.replace(NO_ITEMS, ' ')), medals, hints: [], npcs: [], finaleAt: undefined, wind: undefined }
+  if (c.map) return { ...l, power: c.power, id: `mucadele-${c.id}`, name: c.name, map: c.map.map((r) => r.replace(NO_ITEMS, ' ')), medals, hints: [], npcs: [], finaleAt: undefined, wind: undefined }
   const door = Math.min(...l.map.map((r) => (r.includes('@') ? r.indexOf('@') : Infinity)))
   const flags: [number, number][] = []
   for (let x = 0; x < door; x++)

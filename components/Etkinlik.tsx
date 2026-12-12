@@ -6,7 +6,7 @@ import { CourseScene } from '@/components/MapThumb'
 import { RuleIcon } from '@/components/RuleArt'
 import { Board } from '@/components/ScoreBoard'
 import { daysLeft } from '@/components/Tournament'
-import { Overlay, SectionTitle, displayName, ic } from '@/components/ui'
+import { Overlay, SectionTitle, ic } from '@/components/ui'
 import { LEVELS } from '@/game/levels'
 import { DAILY_RULES, istanbulDay } from '@/lib/extras'
 import { eventFor, eventTotal, mondayOf, type EventMark } from '@/lib/gorevler'
@@ -67,7 +67,7 @@ export function EventHub({ mark, player, friends, onStart, onBack }: { mark: Eve
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 font-display text-[16px] leading-tight text-cream">
                         <ItemIcon city={lv.city} taken size={18} />
-                        <span className="truncate">{displayName(lv)}</span>
+                        <span className="truncate">{lv.name}</span>
                       </span>
                       <span className="block truncate text-[13px] text-muted">
                         {ms !== undefined ? <strong className="font-semibold tabular-nums text-cream">{formatTime(ms)}</strong> : t('henüz koşulmadı')}

@@ -37,7 +37,7 @@ export function localize(level: LevelDef, lang: Lang): LevelDef {
   if (!LEVELS_EN[level.id] && !level.hints.length && !level.npcs.length) {
     const base = LEVELS_EN[level.city]
     if (!base) return level
-    const out: LevelDef = { ...level, subtitle: base.subtitle, item: base.item, intro: base.intro, note: base.note, facts: base.facts, secret: base.secret, quips: base.quips }
+    const out: LevelDef = { ...level, subtitle: base.subtitle, nickname: base.nickname, item: base.item, intro: base.intro, note: base.note, facts: base.facts, secret: base.secret, quips: base.quips }
     cache.set(level.id, out)
     return out
   }
@@ -58,6 +58,7 @@ export function localize(level: LevelDef, lang: Lang): LevelDef {
     ...level,
     ...(en.name ? { name: en.name } : {}),
     subtitle: en.subtitle,
+    nickname: en.nickname,
     item: en.item,
     intro: en.intro,
     note: en.note,

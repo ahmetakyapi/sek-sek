@@ -129,7 +129,7 @@ export function CarkScreen({ mark, today, cities, rules, onSpin, onStart, onBack
   const pending = !!open && phase !== 'spinning'
   return (
     <Overlay>
-      <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-6 short:max-w-[min(860px,100%)] short:py-3">
+      <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-6 short:max-w-[min(860px,100%)] short:py-2">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t('Çarkıfelek')}</h2>
@@ -141,12 +141,12 @@ export function CarkScreen({ mark, today, cities, rules, onSpin, onStart, onBack
         </div>
         <div className="overlay-scroll -mx-1 mt-3 min-h-0 flex-1 overflow-y-auto px-1 short:mt-2">
           <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] short:grid-cols-[auto_minmax(0,1fr)] short:gap-4">
-            <div className="mx-auto aspect-square w-[min(300px,72vw)] short:w-[min(230px,calc(100dvh-120px))]">
+            <div className="mx-auto aspect-square w-[min(300px,72vw)] short:w-[min(27vw,230px,calc(100dvh-120px))]">
               <Wheel wheel={wheel} angle={angle} animate={animate} winner={phase === 'done' ? slot : null} />
             </div>
             <div className="flex min-w-0 flex-col gap-3 short:gap-2">
               {/* bugünün durumu: ödüllü çevirme hakkı (üç nokta), seri, toplam parça */}
-              <div className="opt-card flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-[13px]">
+              <div className="opt-card flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-[13px] short:py-1">
                 <span className="flex items-center gap-1.5 text-cream" title={t('Günün ilk üç çevirmesi bitince parça verir.')}>
                   <span className="flex gap-1" aria-hidden>
                     {Array.from({ length: CARK_PAID }, (_, k) => (
@@ -165,17 +165,17 @@ export function CarkScreen({ mark, today, cities, rules, onSpin, onStart, onBack
                 </span>
               </div>
               {res && lv && rule && fam ? (
-                <div className="rise opt-card flex min-w-0 gap-3 p-3" style={{ ['--tone' as string]: fam.color }}>
+                <div className="rise opt-card flex min-w-0 gap-3 p-3 short:gap-2 short:p-2" style={{ ['--tone' as string]: fam.color }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={cityThumb(resLv!.id)} alt="" className="h-[84px] w-[84px] shrink-0 rounded-sm object-cover shadow-[0_0_0_2px_#37337a] short:h-[64px] short:w-[64px]" />
+                  <img src={cityThumb(resLv!.id)} alt="" className="h-[84px] w-[84px] shrink-0 rounded-lg object-cover ring-1 ring-white/20 short:h-[56px] short:w-[56px]" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-[22px] leading-tight text-cream short:text-lg">{lv.name}</p>
+                    <p className="font-display text-[22px] leading-tight text-cream short:text-lg short:leading-tight">{lv.name}</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-[14px] font-bold" style={{ color: fam.color }}>
                       <RuleIcon rule={res.rule} size={16} />
                       <span className="truncate">{t(rule.name)}</span>
                       <Heat n={heat} label={t('Zorluk {n}/5', { n: heat })} className="ml-1" />
                     </p>
-                    <p className="mt-1 text-[13px] leading-snug text-cream/85 short:line-clamp-2">{t(rule.text)}</p>
+                    <p className="mt-1 text-[13px] leading-snug text-cream/85 short:leading-tight">{t(rule.text)}</p>
                     <p className="mt-1 text-[12px] text-muted">
                       {res.paid ? <span className="font-bold text-gold">{t('Bitirirsen +{n} parça', { n: carkReward(heat) })}</span> : t('Ödülsüz çevirme')}
                       {record !== undefined && <span> · {t('Rekorun {time}', { time: formatTime(record) })}</span>}

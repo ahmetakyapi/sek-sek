@@ -5,8 +5,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PIXEL_BUDGET, backingDpr } from '../game/render'
+import { fitSurface, FramePressure } from '../game/graphics'
+import { cloudPart, normalizeSave } from '../lib/storage'
 import { driftAt } from '../game/atmosphere'
 import { DashTrail } from '../game/dashTrail'
+import { drawEnemy } from '../game/enemyDraw'
 import { TerrainHD } from '../game/terrainDraw'
 import { LEVELS } from '../game/levels'
 import { World } from '../game/sim'
@@ -43,6 +46,43 @@ describe('tuval piksel bütçesi', () => {
     if (d > 1) expect(Math.round(w * d) * Math.round(h * d)).toBeLessThanOrEqual(PIXEL_BUDGET * 1.01)
   })
 
+  it('4K, bölünmüş ekran ve Akıcı seçimi görünür dünya boyutunu korur', () => {
+    for (const [, w, h, dpr] of SCREENS) {
+      const d = backingDpr(w, h, dpr)
+      const width = Math.round(w * d)
+      const height = Math.round(h * d)
+      const scale = Math.max(1, Math.round(Math.min(width, height) / 208))
+      for (const light of [true, false]) for (const split of [true, false]) {
+        const s = fitSurface(width, height, scale, light, split)
+        expect(s.width * s.height * (split ? 2 : 1)).toBeLessThanOrEqual((light ? 1_250_000 : PIXEL_BUDGET) * 1.001)
+        expect(Math.abs(s.width / s.scale - width / scale)).toBeLessThanOrEqual(0.5)
+        expect(Math.abs(s.height / s.scale - height / scale)).toBeLessThanOrEqual(0.5)
+      }
+    }
+    expect(fitSurface(2040, 1275, 6, false, false).scale).toBe(6)
+  })
+
+  it('tek duraklama kaliteyi düşürmez, sürekli gecikme ve 120 Hz içinde yinelenen uzun kareler düşürür', () => {
+    const pressure = new FramePressure()
+    const trial = (frames: number, dt: (i: number) => number) => {
+      pressure.reset()
+      for (let i = 0; i < frames; i++) if (pressure.add(dt(i))) return true
+      return false
+    }
+    expect(trial(300, (i) => i === 60 ? 0.05 : 1 / 60)).toBe(false)
+    expect(trial(300, () => 1 / 120)).toBe(false)
+    expect(trial(50, () => 1 / 30)).toBe(false)
+    expect(trial(80, () => 1 / 30)).toBe(true)
+    expect(trial(300, (i) => i % 10 ? 1 / 120 : 1 / 30)).toBe(true)
+  })
+
+  it('grafik tercihi cihazda kalır, bozuk değerde otomatik ayara dönülür', () => {
+    const s = normalizeSave({ graphics: 'smooth' })
+    expect(s.graphics).toBe('smooth')
+    expect(cloudPart(s)).not.toHaveProperty('graphics')
+    expect(normalizeSave(JSON.parse('{"graphics":"ultra"}')).graphics).toBeUndefined()
+  })
+
   it('oyun tuvali boyutunu backingDpr ile kurar, ekran yoğunluğunu doğrudan kullanmaz', () => {
     const src = readFileSync('game/render.ts', 'utf8')
     expect(src).toMatch(/const dpr = backingDpr\(cssW, cssH, deviceDpr\)/)
@@ -51,6 +91,29 @@ describe('tuval piksel bütçesi', () => {
 })
 
 describe('hareket ve tehlike çizimi', () => {
+  it('hareket azaltılınca düşman titreşmez, saldırı süresi ve dalış yönü hâlâ okunur', () => {
+    const commands = (state: 'windup' | 'charge', timer: number, clock: number, still: boolean) => {
+      // Sonuçları bir resim kodlayıcısına veya tarayıcının kenar yumuşatmasına bağlamadan tuval işlemlerini karşılaştır.
+      const calls: unknown[][] = []
+      const c = new Proxy({ globalAlpha: 1 } as CanvasRenderingContext2D, {
+        get: (obj, key) => Reflect.get(obj, key) ?? ((...args: unknown[]) => { calls.push([key, ...args]) }),
+        set(obj, key, value) {
+          calls.push([key, value])
+          return Reflect.set(obj, key, value)
+        },
+      })
+      drawEnemy(c, 'magpie', { kind: 'magpie', w: 12, h: 9, state, timer, phase: clock, vy: 64 }, 60, 90, 2, 1, clock, still)
+      return calls
+    }
+    const waiting = commands('windup', 0.45, 0.3, true)
+    expect(commands('windup', 0.45, 0.8, true)).toEqual(waiting)
+    expect(commands('windup', 0.1, 0.3, true)).not.toEqual(waiting)
+    expect(commands('windup', 0.45, 0.3, false)).not.toEqual(commands('windup', 0.45, 0.8, false))
+    const tilt = (k: number) => commands('charge', k, 0.3, true).find(([op]) => op === 'rotate')?.[1]
+    expect(tilt(0.25)).toBeGreaterThan(0)
+    expect(tilt(0.75)).toBeLessThan(0)
+  })
+
   it('iki ayrı dash izi duvarda biter, yeni yönü ve ışınlanmayı eski yola bağlamaz', () => {
     const a = new DashTrail()
     const b = new DashTrail()

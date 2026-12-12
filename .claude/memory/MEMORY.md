@@ -11,14 +11,22 @@
 - Aynı eylemin rengi ekrana göre değişmez. Gece laciverti yüzeylerde altın ana eylem, turkuaz seçim ve tamamlanma, açık mavi gezinme, mercan kayıp onayı içindir.
 - Türkiye ve yurt dışı defterlerinde eski basılı harita görünümünü koru. Kâğıt, toprak, yeşil, açık su, kiremit yol ve sarı işaret kullan. Haritayı maviye boyama. Coğrafyayı il sınırları, akarsu, göl ve yer şekilleriyle göster. Süs eklemek yerine seçilen durağı okunur tut.
 - Harita ve şehir kararı sırasında başlık, fotoğraf, pul ve seçili durak birlikte değişir. Yeni fotoğraf yüklenirken son manzara görünür kalır.
+- Ana menü geniş ekranda alanı dengeli kullanır. Sol sütun ekranın hem enine hem boyuna göre büyür. Sağdaki seyir terasında seçili yolcu, plaka ve şehrin hatırası yer alır. İstanbul kapağı yolcuyu içerir. Dikey telefonda üstteki manzarayı ve yüzü koru.
+- Modlar ekranında her aile kendi boyalı simgesiyle tanınır. Zorluk ve kilit koşulu yazıyla da belirtilir. Ana eylemler ve etkin seçimler Modlar, Ayarlar ve Mola'da aynı renkleri kullanır.
+- Hatıra resmi `keepsakeArt(level.city)` ile alınır. Parkur kimliği şehirden farklı olabilir. Menü ve oyun aynı resmi kullanır, çevrimdışı yedeği `drawKeepsake` çizer.
+- Boss adı her defterde çizime ve şehre uyan kısa bir unvan ya da metafor olmalı. TR ve EN adlarında kişi adı kullanma. Portre ve oyun içi silüet aynı karakteri anlatmalı.
 
 ## Tekrar karşılaşılabilecek durumlar
 
 - Türkiye rota sırası plaka sırası değildir. `LEVELS` Türkiye, `WORLD_BOOKS` diğer bölgeler, `ALL_LEVELS` ortak sayımlar içindir. Başarı ve kilit koşulunda hangi dizinin geçerli olduğunu kontrol et.
 - Yolcunun görünüm havuzu ve sahiplik anahtarı farklı amaçlar taşır. Özel parçanın uygunluğu havuzdan, ödeme ve kayıt ilgili yolcudan gelir. Deneme veya öneri kaydı değiştirmez.
-- Başlangıçta görünen sunucu HTML'i tıklamaya hazır olmayabilir. Yerel denetimde `?debug` ile `window.__mk.world()` kurulmasını bekle. Geliştirme sırasında yeniden derleme sayfayı değiştirdiyse adımı yeniden çalıştır.
+- Grafik tercihi (`auto`, `smooth`, `rich`) cihazda kalır. Görsel ayrıntı azaldığında fizik, vuruş işareti ve güvenli iniş okunurluğu korunur.
+- Yetenek Parkurları baştan açıktır. Havadaki ek zıplama veya ikinci Dash yalnız ilgili parkurda çalışır. Yurt dışı Öfke Parkurlarında da görünüş şehrini bitirme koşulu vardır.
 - Oyun ve fotoğraf saniyede 30 çizimle sınırlı menülerden ayrı ölçülür. Oyun simülasyonu 1/120 saniyelik sabit adımla çalışır. Saldırının hedefini simülasyon belirler, görsel işaret aynı veriyi okur.
 - Yakınlaştırmayı oyun alanındaki `touch-action` ile yönet. Belgede art arda gelen `touchend` olaylarını iptal etmek zıplamanın hemen ardından Mola'ya veya başka bir düğmeye basılmasını engeller.
 - Uçurtma ve ince platformlarda iki kare arasında basılıp bırakılan iniş tuşunu da dene. Yeni tuş ataması, Co-op ve Yan Yana Yarış aynı davranışı vermeli.
 
-Yeniden denetim için [ekran turunu](../skills/ekran-turu/SKILL.md) kullan. Tarayıcı izni her oturumda ayrıca değerlendirilir.
+## Birlikte çalışma
+
+Ortak dosyaları ve son doğrulamayı [ana oturum](../../CLAUDE.md#ortak-çalışma) koordine eder. Tek iş tek commit ile teslim edilir.
+Kullanıcının kalıcı tarayıcı izni var. İzole profilde başsız Playwright Chromium tercih et. [Ekran turunda](../skills/ekran-turu/SKILL.md) kod ve Node ölçümlerini gerçek cihazda açık kalan konulardan ayır.

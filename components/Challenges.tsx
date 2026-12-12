@@ -10,7 +10,7 @@ import { challengeGroup, challengeTargets, coursesIn, kindOf, nextMedal, tierOrd
 import styles from './Modes.module.css'
 import { Board } from '@/components/ScoreBoard'
 import { MedalBadge, Overlay, SectionTitle, displayName, ic } from '@/components/ui'
-import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, LEGEND_UNLOCK, MASTER_COURSES, NIGHTMARE_UNLOCK, RAGE_COURSES, challengeLevel, challengeMedals, courseOpen, type Challenge } from '@/game/challenges'
+import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, LEGEND_UNLOCK, MASTER_COURSES, NIGHTMARE_UNLOCK, POWER_COURSES, RAGE_COURSES, challengeLevel, challengeMedals, courseOpen, type Challenge } from '@/game/challenges'
 import { ALL_LEVELS } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
@@ -68,13 +68,13 @@ export function nextChallenge(c: Challenge, finished: Set<string>, best: Record<
   return null
 }
 
-export function ChallengeList({ rage: rageList, rooms, best, finished, player, onStart, onBack }: { /** Öfke Parkurları (RAGE_COURSES) */ rage?: boolean; /** Kaçış Odaları (ESCAPE_ROOMS) */ rooms?: boolean; best: Record<string, number>; finished: Set<string>; player: string; onStart: (c: Challenge) => void; onBack: () => void }) {
+export function ChallengeList({ powers, rage: rageList, rooms, best, finished, player, onStart, onBack }: { /** Öfke Parkurları (RAGE_COURSES) */ rage?: boolean; powers?: boolean; /** Kaçış Odaları (ESCAPE_ROOMS) */ rooms?: boolean; best: Record<string, number>; finished: Set<string>; player: string; onStart: (c: Challenge) => void; onBack: () => void }) {
   const t = useT()
   const lng = useLang()
   // Mücadeleler: önce şehir kesitleri, sonra elle çizilmiş Usta, Efsane ve Kâbus parkurları (kendi sekmesinde)
   // Öfke Parkurları ve Kaçış Odaları sekmesiz tek liste (aynı görünüş, kendi rengi ve metni)
-  const rage = rageList || rooms
-  const list = rooms ? ESCAPE_ROOMS : rageList ? RAGE_COURSES : BASE_COURSES
+  const rage = rageList || rooms || powers
+  const list = powers ? POWER_COURSES : rooms ? ESCAPE_ROOMS : rageList ? RAGE_COURSES : BASE_COURSES
   const isOpen = (c: Challenge) => courseOpen(c, finished, best)
   const tabs = rage ? [] : tierOrder.filter((k) => coursesIn(k).length)
   const resume = useMemo(() => {
@@ -121,7 +121,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
     return MEDALS[thresholds.findIndex((s) => best[c.id] <= s * 1000)] ?? null
   }
   const done = list.filter((c) => best[c.id]).length
-  const tone = rooms ? 'var(--color-teal)' : rage ? 'var(--color-coral)' : TIERS[tab].color
+  const tone = powers ? 'var(--color-gold)' : rooms ? 'var(--color-teal)' : rage ? 'var(--color-coral)' : TIERS[tab].color
   // her mücadelenin lideri ve oyuncunun sırası: satırda, tıklamadan
   const ranks = useListRanks('mucadele', player)
   const doneIn = (k: Tab) => list.filter((c) => kindOf(c) === k && best[c.id]).length
@@ -148,7 +148,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-3xl leading-none text-cream short:text-2xl">
-              {rooms ? t('Kaçış Odaları') : rage ? t('Öfke Parkurları') : t('Mücadeleler')}
+              {powers ? t('Yetenek Parkurları') : rooms ? t('Kaçış Odaları') : rage ? t('Öfke Parkurları') : t('Mücadeleler')}
               <span className="flex items-center gap-2 font-mono text-[13px] font-bold text-[var(--tone)]">
                 {t('{n}/{m} bitti', { n: done, m: list.length })}
                 <span className="h-1 w-16 overflow-hidden rounded-full bg-ink/70" aria-hidden>
@@ -156,14 +156,14 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
                 </span>
               </span>
             </h2>
-            <p className={`mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden ${rage ? '[@media(max-height:700px)]:hidden' : '[@media(max-height:820px)]:hidden'}`}>{rooms ? t('Önce düşün, sonra koş: anahtarı bul, sandığı aç, ışınlanma kapılarını çöz.') : rage ? t('Elle çizilmiş uzun ve acımasız parkurlar. Görünüşünü veren şehri bitirince açılır.') : t('Kesitten Kâbus’a dört kademe, bir de iki dünyalı Evren: her biri bir öncekini ister.')}</p>
+            <p className={`mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden ${rage ? '[@media(max-height:700px)]:hidden' : '[@media(max-height:820px)]:hidden'}`}>{powers ? t('Yere inince yeteneğin yenilenir.') : rooms ? t('Önce düşün, sonra koş: anahtarı bul, sandığı aç, ışınlanma kapılarını çöz.') : rage ? t('Elle çizilmiş uzun ve acımasız parkurlar. Görünüşünü veren şehri bitirince açılır.') : t('Kesitten Kâbus’a dört kademe, bir de iki dünyalı Evren: her biri bir öncekini ister.')}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {resume && (
-              <button className="pixel-btn primary max-w-[min(260px,38vw)] gap-2 px-3 max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center max-[360px]:hidden" onClick={() => onStart(resume)} title={t('Kaldığın yerden devam et')}>
+            {done > 0 && resume && (
+              <button className="pixel-btn primary max-w-[min(260px,38vw)] gap-2 px-3 max-sm:hidden" onClick={() => onStart(resume)} title={t('Kaldığın yerden devam et')}>
                 <span aria-hidden>▶</span>
                 <span className="min-w-0 text-left leading-tight max-sm:sr-only">
-                  <span className="block text-[11px] font-semibold text-cream/75">{t('Kaldığın Yerden')}</span>
+                  <span className="block text-[11px] font-semibold text-ink/80">{t('Kaldığın Yerden')}</span>
                   <span className="block text-[14px] font-semibold">{t(resume.name)}</span>
                 </span>
               </button>
@@ -307,6 +307,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
                         <span className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                           <span className="min-w-0 text-[12px] leading-snug text-muted">
                             {open ? lv.name : lockText(c, lv.name)}
+                            {c.power && <span className="ml-1 text-accent-2">· {t(c.power === 'step' ? 'Hava Adımı' : 'Çift Dash')}</span>}
                             {open && <Stars n={stars(c)} />}
                           </span>
                           {open && (
@@ -381,14 +382,16 @@ function ChallengeCard({ c, open, cityDone, best, tone, badge, onStart }: { c: C
         {badge && <span className="tier-chip">{badge}</span>}
         {!open && <span className="course-lock" aria-hidden>🔒</span>}
       </div>
-      <dl className={styles.facts}>
+      {c.power ? (
+        <p className="my-2 text-sm leading-snug text-cream">{t(c.power === 'step' ? 'Hava Adımı ile havada tekrar zıpla ve dash hakkını yenile.' : 'Çift Dash ile yere inmeden bir kez daha atıl.')}</p>
+      ) : <dl className={styles.facts}>
         {facts.filter(([, count]) => count > 0).map(([k, v]) => (
           <div key={k}>
             <dt>{k}</dt>
             <dd>{v}</dd>
           </div>
         ))}
-      </dl>
+      </dl>}
       <MedalTrack key={c.id} medals={m} best={best} />
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] tabular-nums text-cream/85">
         {(

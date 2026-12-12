@@ -1,5 +1,7 @@
 'use client'
 
+import { isBlocked, useBlocked } from '@/lib/blocked'
+import board from './Leaderboard.module.css'
 import { ProfileLink } from '@/components/ProfileLink'
 import { useEffect, useRef, useState } from 'react'
 import { EmptyPodium, Medallion, PODIUM } from '@/components/Medallion'
@@ -19,19 +21,26 @@ export function useCityScores(level: string, me: string, enabled = true) {
     const hit = cachedCityScores(level, me)
     return hit ? { status: 'ok', data: hit } : { status: 'load' }
   })
+  const blocked = useBlocked()
+  const identity = JSON.stringify([level, me])
+  const [loadedFor, setLoadedFor] = useState(identity)
   const [retry, setRetry] = useState(0)
   useEffect(() => {
     if (!enabled) return
+    setLoadedFor(identity)
     const hit = retry ? null : cachedCityScores(level, me)
     if (hit) return setState({ status: 'ok', data: hit })
     setState({ status: 'load' })
     const ac = new AbortController()
     loadCityScores(level, me, ac.signal, retry)
-      .then((data) => setState({ status: 'ok', data }))
+      .then((data) => { if (!ac.signal.aborted) setState({ status: 'ok', data }) })
       .catch(() => !ac.signal.aborted && setState({ status: 'err' }))
     return () => ac.abort()
-  }, [level, me, retry, enabled])
-  return { state, retry: () => setRetry((x) => x + 1) }
+  }, [level, me, retry, enabled, identity])
+  const visible: State = loadedFor !== identity ? { status: 'load' } : state.status === 'ok' && blocked.length
+    ? { status: 'ok', data: { ...state.data, rows: state.data.rows.filter((r) => r.me || !isBlocked(blocked, r.name)) } }
+    : state
+  return { state: visible, retry: () => setRetry((x) => x + 1) }
 }
 
 const sec = (ms: number, lng: string) => `${(ms / 1000).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
@@ -55,7 +64,7 @@ export function CityScoreChip({ level, me, onOpen }: { level: string; me: string
           {mine && <span className="text-accent-2">· #{mine.rank}</span>}
         </>
       ) : (
-        <span className="text-muted">{state.status === 'err' ? t('Skorlar') : t('İlk Rekoru Sen Koy')}</span>
+        <span className="text-muted">{state.status === 'err' || state.data.total > 0 ? t('Skorlar') : t('İlk Rekoru Sen Koy')}</span>
       )}
     </button>
   )
@@ -184,7 +193,7 @@ export default function CityScores({
             ))}
           </ol>
         ) : !rows.length ? (
-          <EmptyPodium title={t('İlk Rekoru Sen Koy')} text={t('{city} için henüz skor yok. Bitir, listenin başına yaz.', { city: level.name })} />
+          data?.total ? <p className={board.empty}>{t('Gösterilecek skor yok.')}</p> : <EmptyPodium title={t('İlk Rekoru Sen Koy')} text={t('{city} için henüz skor yok. Bitir, listenin başına yaz.', { city: level.name })} />
         ) : (
           <ol key={level.id} ref={list} onKeyDown={nav} className="grid gap-1 tabular-nums">
             {rows.map((r, i) => {
@@ -194,13 +203,13 @@ export default function CityScores({
               const fav = friends.some((f) => f.toLocaleLowerCase('tr') === r.name.toLocaleLowerCase('tr'))
               const medal = medalFor(level, r.timeMs)
               return (
-                <li key={r.name} className={`lb-in ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''}`} style={{ animationDelay: `${Math.min(i, 10) * 45}ms` }}>
-                  <div className={`sb-item sb-click flex items-stretch ${r.me ? 'me' : ''} ${podium ? 'top' : ''} ${i % 2 ? 'odd' : ''}`} style={podium ? { ['--podium' as string]: podium } : undefined}>
+                <li key={r.name} className={`${board.row} ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''}`} style={{ animationDelay: `${Math.min(i, 5) * 18}ms` }}>
+                  <div className={`sb-item sb-click ${board.item} flex items-stretch ${r.me ? 'me' : ''} ${podium ? 'top' : ''} ${i % 2 ? 'odd' : ''}`} style={podium ? { ['--podium' as string]: podium } : undefined}>
                     <button
                       type="button"
                       data-row
                       aria-expanded={on}
-                      aria-label={t('{name}: {time}, ayrıntıyı aç', { name: r.name, time: formatTime(r.timeMs) })}
+                      aria-label={t(on ? '{name}: {time}, ayrıntıyı kapat' : '{name}: {time}, ayrıntıyı aç', { name: r.name, time: formatTime(r.timeMs) })}
                       onClick={() => setOpen(on ? null : r.name)}
                       className={`grid ${inCard ? 'min-h-[46px]' : 'min-h-[52px]'} min-w-0 flex-1 grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[1.75rem_2.5rem_minmax(0,1fr)_auto] short:!grid-cols-[1.75rem_minmax(0,1fr)_auto] ${inCard ? '@max-[400px]:!grid-cols-[1.75rem_minmax(0,1fr)_auto]' : ''} gap-x-2 px-2 py-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold short:min-h-[44px]`}
                     >
@@ -212,7 +221,7 @@ export default function CityScores({
                       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                         <span className="flex min-w-0 max-w-full items-center gap-1.5">
                           <span className="truncate text-[15px] font-semibold leading-tight text-cream">{r.name}</span>
-                          {r.me && <span className="shrink-0 border border-gold/70 bg-gold/10 px-1.5 text-[12px] font-bold leading-snug text-gold">{t('Sen')}</span>}
+                          {r.me && <span className={board.you}>{t('Sen')}</span>}
                         </span>
                         <span className="shrink-0 text-[12px] text-muted">✕{r.deaths} · {r.items}/3</span>
                       </span>
@@ -221,7 +230,7 @@ export default function CityScores({
                         <span className="flex flex-col items-end gap-1">
                           <span className={`font-display leading-none text-cream ${inCard ? 'text-[17px]' : 'text-[19px]'}`}>{formatTime(r.timeMs)}</span>
                           <span className="lb-bar block h-1 w-full min-w-[3.5rem] overflow-hidden rounded-full bg-ink/70" aria-hidden>
-                            <span className="lb-bar-fill block h-full rounded-full" style={{ width: `${Math.round(leadFill(r.timeMs) * 100)}%`, background: podium ?? 'var(--color-accent)', animationDelay: `${Math.min(i, 10) * 45 + 180}ms` }} />
+                            <span className="lb-bar-fill block h-full rounded-full" style={{ width: `${Math.round(leadFill(r.timeMs) * 100)}%`, background: r.me ? 'var(--color-teal)' : podium ?? 'var(--color-accent)', animationDelay: `${Math.min(i, 5) * 18}ms` }} />
                           </span>
                         </span>
                         <span aria-hidden className={`text-[12px] text-muted transition-transform motion-reduce:transition-none ${on ? 'rotate-180' : ''}`}>▾</span>
@@ -230,7 +239,7 @@ export default function CityScores({
                     {onFriend && !r.me && (
                       <button
                         type="button"
-                        className={`flex w-10 shrink-0 items-center justify-center text-[18px] leading-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold ${fav ? 'text-gold' : 'text-muted hover:text-cream'}`}
+                        className={`flex w-10 shrink-0 items-center justify-center text-[18px] leading-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold ${fav ? 'text-teal' : 'text-muted hover:text-cream'}`}
                         aria-pressed={fav}
                         aria-label={fav ? t('{name} Arkadaşlarından Çıkar', { name: r.name }) : t('{name} Arkadaş Ekle', { name: r.name })}
                         onClick={() => onFriend(r.name)}

@@ -1,10 +1,10 @@
 ---
 name: yeni-parkur
-description: Sek-Sek'e yeni Usta ya da Efsane Parkuru (elle çizilmiş mücadele haritası) ekle; harita, kanıt, madalya, liste, metin ve test. "Yeni mücadele", "yeni parkur", "usta parkuru gibi", "daha zor challenge", "efsane parkur" dendiğinde kullan. Şehir kesiti (CHALLENGES) ve Öfke Parkuru bu yeteneğin işi değildir.
-argument-hint: "<usta|efsane> <şehir> <fikir>"
+description: Sek-Sek'e Usta, Efsane, Kâbus, Evren, Öfke veya Yetenek Parkuru ya da Kaçış Odası ekle. Harita, kilit, madalya ve metinleri birlikte doğrula.
+argument-hint: "<usta|efsane|kabus|evren|ofke|guc|oda> <şehir> <fikir>"
 ---
 
-# Yeni Parkur (Usta / Efsane)
+# Yeni parkur
 
 İş: $ARGUMENTS
 
@@ -15,30 +15,38 @@ argument-hint: "<usta|efsane> <şehir> <fikir>"
 | Usta | `game/puzzles/zamanlama.ts` (zamanlama), `bulmaca.ts` (anahtar, sandık, düğme), `doga.ts` (ikinci defterin doğa mekanikleri) ya da yeni tema dosyası | `usta-<fikir>-<yer>` | 120-200 sütun, 2-4 bayrak, çözücü ~18-32 sn | görünüş şehri (`level`) bitince |
 | Efsane | `game/puzzles/efsane.ts`, `tier: 'efsane'` | `efsane-<yer>-<fikir>` | 200-300 sütun, 3-5 bayrak, çözücü ~30-50 sn; her parçada iki üç mekanik birden | şehir + `LEGEND_UNLOCK` (3) Usta Parkuru (`courseOpen`) |
 | Kâbus | `game/puzzles/kabus-*.ts`, `tier: 'kabus'` | `kabus-<yer>-<fikir>` | Efsane ölçüsü, ışınlanma / tüy / sandık + köprü / bant / kanat halkası zorunlu olabilir | şehir + `NIGHTMARE_UNLOCK` (3) Efsane |
-| Evren | `game/puzzles/evren-*.ts`, `tier: 'evren'` | `evren-<yer>-<fikir>` | 150-240 sütun, 2-4 bayrak; Evren Kapısı (`0`) ile Gün/Gölge taşları (`(` `)`) ana fikir, yanına bir mekanik | şehir + `LEGEND_UNLOCK` (3) Usta |
+| Evren | `game/puzzles/evren-*.ts`, `tier: 'evren'` | `evren-<yer>-<fikir>` | 150-240 sütun, 2-4 bayrak. Evren Kapısı (`0`) ile Gün/Gölge taşları (`(` `)`) ana fikir. | şehir + `LEGEND_UNLOCK` (3) Usta |
 | Kaçış Odası | `game/rooms/oda-*.ts` (`ESCAPE_ROOMS`) | `oda-<yer>-<fikir>` | 60-100 sütun, tek kapalı bulmaca | görünüş şehri |
+| Öfke | `game/rageCourses.ts` (`RAGE_COURSES`) | `ofke-<fikir>` | Uzun ve çok zor. Yurt dışına Prag, New York ve Pekin örnek olur. | görünüş şehri |
+| Yetenek | `game/powerCourses.ts` (`POWER_COURSES`) | `guc-<yer>` | Tek güce odaklanan özel harita | baştan açık |
 
-Yeni tema dosyası açarsan dizisini `game/puzzles/index.ts` `MASTER_COURSES`e ekle (Efsane her zaman en sonda: listede başlığı ilk Efsane'den önce çıkar).
-Parkurlar `CHALLENGES`e girmez: turnuva, Günün Mücadelesi ve Gezgin Turu seçimi kaymasın. Skor `mucadele:<id>`, en iyisi `save.challenges`.
+Yeni Usta veya Efsane tema dosyasını `game/puzzles/index.ts` içindeki `MASTER_COURSES` dizisine ekle.
+Öfke ve Yetenek parkurlarının kendi dizilerini kullan. `game/challenges.ts` içindeki `ALL_CHALLENGES` kimlik ve skor aramalarını birleştirir.
+Tarihli seçimlerin kaymaması için `CHALLENGES` sırasını koru. Skor anahtarı `mucadele:<id>`, en iyi süre `save.challenges` içindedir.
+
+Yetenek Parkurlarında `Challenge.power` değeri `challengeLevel` üzerinden `LevelDef.power` alanına geçer.
+`step` havada yeni zıplama basışıyla ek sıçrayış ve Dash hakkı verir. `echo` ilk Dash'ten sonra havada ikinci Dash'e izin verir.
+`powerReady` inişte yenilenir. Güç olmadan sıradan bölüm davranışının korunduğunu `tests/sim.test.ts` ile denetle.
+Çözücünün `scripts/solver.ts` içindeki güç durumunu ve ek hamleleri haritayla birlikte kontrol et.
 
 ## 2. Harita
 
 - 24 satır ASCII, bütün satırlar aynı uzunlukta; `from: 0, to: 0`, `map: [...]`. Tam bir `P`, en az bir `E`, bayrak `F`.
 - Parkurda toplanan, konuşan ve final işareti yok: `C $ ! n ? @ & Q G` yasak (`K` anahtar bulmacası serbest). `tests/courses.test.ts` bekler.
 - Her parkur **tek fikir** işler: önce güvenli yerde öğret (dibi taş), sonra dikenin / derin suyun üstünde sına, sonda ikinci bir mekanikle birleştir. Efsane'de birleşim baştan gelir, dinlenme azdır.
-- `.claude/rules/bolumler.md` "Tasarım tuzakları" aynen geçerli: platform ≤ 2 karo, boşluk ≤ 3, bayraklar arası ≤ 75 karo, baş payı 2 karo, kapalı alan duvarı tepeye dek,
-  ok hattında bayrak yok, raylı platform çiftleri eşit aralık + ters faz, sandık en çok iki. Zor ama adil: kıl payı ya da kör atlayış, uzun cezalı tekrar yok.
+- Öğretici alanlarda [bölüm kurallarını](../../rules/bolumler.md) gözet. Güvenli inişte 2 karo baş payı bırak. Bayrak aralığı en çok 75 karo olsun.
+  Yetenek Parkurlarındaki geniş aralıkları `game/powerCourses.ts` teras örnekleri ile karşılaştır. Gerekli ek hamleyi çözücüyle sınamadan mesafeyi kesinleştirme.
+  Ok hattına bayrak koyma. Raylı platform çiftleri eşit aralıklı ve ters fazlı olsun. En çok iki sandık kullan.
 - Çözücü düşman ve boss'u görmez, "aşağı" tuşuna basmaz; dönen platform ve tokmak durum sayısını katlar: yavaşsa sadeleştir.
-- Haritayı `level-designer` ajanı çizebilir; her ajan yalnız kendi dosyasına dokunur (paralel çalışır), `index.ts` ve `challenges.ts`'e ana oturum dokunur.
-  Aynı tema dosyasına (ör. `doga.ts`) iki ajan yazacaksa ikisi de `Write` değil `Edit` kullanır: biri öbürünün parkurunu silmesin.
-  Görev tanımına kademe, kimlik, ölçü, kullanılacak mekaniklerin kesin kuralı (`.claude/rules/bolumler.md`) ve 3. adımdaki kanıtı yaz.
+- [Ortak çalışma](../../../CLAUDE.md#ortak-çalışma) sırasında tema dosyalarını ayrı paylaştır. Aynı dosyaya eklenecek parkurları tek kişi birleştirir.
+  Her görevde kademe, kimlik, ölçü, mekanik ve beklenen kanıtı belirt. Ortak dizileri ana oturum birleştirir.
 
 ## 3. Kanıt ve madalya
 
 1. `npx tsx scripts/verify-challenges.ts <id>` OK (büyük parkurda `BUDGET=40000`); yazdırdığı süre `par` olur (bir ondalık).
 2. Madalya: `npx tsx scripts/fast-time.ts <id>` (en hızlı makro yolu; büyük parkurda `BUDGET=40000`, "bütçe" yazmamalı) → yazdırdığı `öneri` (hızlı süre × 1,15, yukarı) `gold` alanına. `par` altına dayanmaz (çözücünün ilk bulduğu yol, en hızlısı değil). Gümüş ×1,5, bronz ×2,2 altından türer. Yol düşman ya da okla ölüyorsa (`yol N kez ölür`) × 1,3 kullan; varamazsa `SPEED=120` dene. Ölçülmüş usta koşusu (× 1,08) daha sıkıysa o kalır. `tests/courses.test.ts` altının hile önleme alt sınırının 1,3 katından büyük olduğunu bekler.
 3. Hile önleme alt sınırı haritadan hesaplanır (`minScoreMs`); ayrı iş yok. `npx vitest run tests/courses.test.ts tests/antiCheat.test.ts`.
-4. Görsel: Modlar → Mücadeleler listesinde başlık, kart görseli (`CourseScene`), kilit metni; `ONLY=mucadeleler node scripts/audit-menus.cjs` (sunucu açıkken).
+4. [Ekran turunda](../ekran-turu/SKILL.md) parkurun bağlı olduğu menüyü, kartını, kilit gerekçesini ve güç anlatımını incele.
 
 ## 4. Metin
 
@@ -47,7 +55,8 @@ kilit metni eklersen o da TR + EN.
 
 ## 5. Bitiş
 
-`npx tsc --noEmit --noUnusedLocals --noUnusedParameters` → `npm run test:hizli` (çalışırken) / `npm test` (push'tan önce) → değişen parkurlar için `verify-challenges` → `npm run build` → `/yayinla`.
+Parkur kimliğini, çözücünün yazdırdığı sonucu ve madalya sürelerini ana oturuma bildir. Çıktıda beklenen kimliği ara.
+Yayın istenmişse son doğrulama [yayın rehberinde](../yayinla/SKILL.md).
 
 ## Öğrenilenler
 

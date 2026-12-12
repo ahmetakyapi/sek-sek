@@ -12,6 +12,8 @@ export function scenePosition(name: string) {
   return `${x * 100}% ${y * 100}%`
 }
 
+export const keepsakeArt = (city: CityKey) => `hatira/${city}`
+export const bossArt = (city: CityKey) => `boss/${city}`
 export const cityThumb = (city: string) => hasPainting(city) ? `/resimler/kart/${city}.webp` : cityImage(city)
 export const cityImage = (city: string) => `/${hasPainting(city) ? 'resimler' : 'sehirler'}/${city}.webp`
 

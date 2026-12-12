@@ -1,8 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { CHALLENGES, ESCAPE_ROOMS, RAGE_COURSES, challengeMedals, courseStars } from '../game/challenges'
+import { CHALLENGES, ESCAPE_ROOMS, POWER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, challengeMedals, courseStars } from '../game/challenges'
 import { challengeGroup, challengeTargets, coursesIn, nextMedal, tierOrder } from '../lib/challengeGuide'
 
 describe('Mücadele hedefleri', () => {
+  it('yetenekler şehir kilidi istemez ve sonraki parkur kendi listesinde kalır', () => {
+    expect(new Set(POWER_COURSES.map((c) => c.power))).toEqual(new Set(['step', 'echo']))
+    for (const c of POWER_COURSES) {
+      expect(courseOpen(c, new Set(), {})).toBe(true)
+      expect(challengeGroup(c)).toBe(POWER_COURSES)
+      const level = challengeLevel(c)
+      expect(level.power).toBe(c.power)
+      expect(level.map.length).toBe(24)
+      expect(new Set(level.map.map((row) => row.length)).size).toBe(1)
+      expect(level.map.join('').match(/[PE]/g)?.sort()).toEqual(['E', 'P'])
+      expect(level.map.join('').match(/F/g)?.length).toBeGreaterThan(0)
+    }
+    expect(CHALLENGES.every((c) => !challengeLevel(c).power)).toBe(true)
+  })
+
   it('madalya sınırında bir üst hedefi seçer, 1 ms farkı kaybetmez', () => {
     const m = [10, 15, 22]
     expect(nextMedal(m, 22001)).toEqual({ index: 2, gap: 1 })

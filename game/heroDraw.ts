@@ -370,37 +370,42 @@ function joint(x: number, y: number, a1: number, l1: number, a2: number, l2: num
 
 /** Halat tırmanışında halatın gövdeye göre yeri (çizim biriminde, ileri +): karakter halatın biraz arkasında durur */
 export const ROPE_X = 24
+export const ROPE_HIGH = -101
+const PALM = 3
+
+/** Parmaklar hedefi kavrar. Omuz kayması ve avucun bileğe uzaklığı iki kemiğin hesabına dahildir. */
+function grip(out: Pose, arm: 0 | 1, x: number, y: number, elbow: 1 | -1) {
+  const dx = x - (arm ? 4 : -4) - (x < 0 ? -1.6 : 1.6)
+  const dy = y - (HIP_Y + 1 - 22)
+  const distance = Math.hypot(dx, dy)
+  const reach = Math.max(1, (distance * 1.055 - PALM) / (UPPER + FORE))
+  const upper = UPPER * reach
+  const lower = FORE * reach + PALM
+  const cos = (upper * upper + distance * distance - lower * lower) / (2 * upper * distance)
+  const a = Math.atan2(dx, dy) + elbow * Math.acos(Math.max(-1, Math.min(1, cos)))
+  const b = Math.atan2(dx - Math.sin(a) * upper, dy - Math.cos(a) * upper)
+  out.arms[arm][0] = a * 180 / Math.PI
+  out.arms[arm][1] = b * 180 / Math.PI + Math.round((a - b) / TAU) * 360
+  out.reach![arm] = reach
+}
 
 /**
  * Halat tırmanışı (yan profil): iki el de önde, halatın üstünde; biri başın üstünde kavrar, öbürü göğüs hizasında
  * çeker. `k` (-1..1) döngünün evresi: eller sırayla yer değiştirir. Eller ters kinematikle (iki kemik) tam halata
  * oturur, kol hedefe hafif bükük varacak kadar uzar (çizgi film esnemesi); dizler öne, halatı sarar.
  */
-export function climbPose(k: number): Pose {
-  const low = -72
-  const high = -102
-  const u = (k + 1) / 2
-  const reachTo = (sx: number, ty: number, elbow: number): { a: [number, number]; r: number } => {
-    // omuz, çizimdeki gerçek yerinde (handPos ile aynı); eskiden 15 birim aşağıda varsayılıyor, kollar fazladan uzayıp eller
-    // halatın üstüne taşıyordu (1 Aralık 2026)
-    const sy = HIP_Y + 1 - 22
-    const dx = ROPE_X - sx
-    const dy = ty - sy
-    const d = Math.hypot(dx, dy)
-    const r = Math.max(1, (d / (UPPER + FORE)) * 1.08)
-    const l1 = UPPER * r
-    const l2 = FORE * r
-    const cosA = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))
-    // uzak kolun dirseği geriye, yakın kolunki öne bakar: yakın kol yüzün önünden geçmez
-    const a1 = Math.atan2(dx, dy) + elbow * Math.acos(cosA)
-    const ex = sx + Math.sin(a1) * l1
-    const ey = sy + Math.cos(a1) * l1
-    const a2 = Math.atan2(ROPE_X - ex, ty - ey)
-    return { a: [(a1 * 180) / Math.PI, (a2 * 180) / Math.PI], r }
-  }
-  const fa = reachTo(-4, low + (high - low) * u, 1)
-  const na = reachTo(4, high + (low - high) * u, -1)
-  return { reach: [fa.r, na.r], arms: [fa.a, na.a], legs: [[38 + 14 * k, 78], [52 - 14 * k, 92]], hair: 0.2, lift: 0.1 }
+export function climbPose(k: number, out = newPose()): Pose {
+  grip(out, 0, ROPE_X, ROPE_HIGH + 14 * (1 - k), 1)
+  grip(out, 1, ROPE_X, ROPE_HIGH + 14 * (1 + k), -1)
+  out.legs[0][0] = 38 + 14 * k
+  out.legs[0][1] = 78
+  out.legs[1][0] = 52 - 14 * k
+  out.legs[1][1] = 92
+  out.hair = 0.2
+  out.lift = 0.1
+  out.ground = false
+  out.feet![0] = out.feet![1] = 18
+  return out
 }
 
 /** teleferikte telin gövdeye göre yüksekliği (çizim biriminde, ayak tabanından): saçın üstünden geçer, baş telin altında */
@@ -412,26 +417,26 @@ export const CABLE_Y = -104
  * kemik) normal boyda ve dirsekleri hafif bükük tele varır (uzak kolun dirseği geriye, yakın kolunki öne). `k` (-1..1)
  * ilerlerken ellerin tel boyunca sırayla kayması; `sway` (-1..1) bacakların sarkaç salınımı. Dizler hafif bükük sarkar.
  */
-export function cablePose(k: number, sway: number): Pose {
-  const sy = HIP_Y + 1 - 22
-  const grab = (sx: number, hx: number, elbow: number): { a: [number, number]; r: number } => {
-    // el ucu (avuç) bileğin 2,6 birim ilerisinde: bilek hedefi telin o kadar altında
-    const dx = hx - sx
-    const dy = CABLE_Y + 2.6 - sy
-    const d = Math.hypot(dx, dy)
-    const r = Math.max(1, (d / (UPPER + FORE)) * 1.06)
-    const l1 = UPPER * r
-    const l2 = FORE * r
-    const cosA = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))
-    const a1 = Math.atan2(dx, dy) + elbow * Math.acos(cosA)
-    const ex = sx + Math.sin(a1) * l1
-    const ey = sy + Math.cos(a1) * l1
-    const a2 = Math.atan2(hx - ex, CABLE_Y + 2.6 - ey)
-    return { a: [(a1 * 180) / Math.PI, (a2 * 180) / Math.PI], r }
-  }
-  const fa = grab(-4, -16 - 5 * k, 1)
-  const na = grab(4, 20 + 5 * k, -1)
-  return { reach: [fa.r, na.r], arms: [fa.a, na.a], legs: [[-6 + sway * 14, 16 + Math.abs(sway) * 6], [6 + sway * 10, 24]], hair: 0.25, lift: 0.12, head: -0.15 }
+export function cablePose(k: number, sway: number, rot = 0, slope = 0, curve = 0, out = newPose()): Pose {
+  // Avuçları telin eğrisi üzerinde seç, gövdenin sarkaç dönüşünü tersine uygulayarak omuzlara bağla.
+  const cos = Math.cos(rot)
+  const sin = Math.sin(rot)
+  const far = -16 - 5 * k
+  const near = 20 + 5 * k
+  const fy = far * (slope + curve * far)
+  const ny = near * (slope + curve * near)
+  grip(out, 0, far * cos + fy * sin, CABLE_Y + fy * cos - far * sin, 1)
+  grip(out, 1, near * cos + ny * sin, CABLE_Y + ny * cos - near * sin, -1)
+  out.legs[0][0] = -6 + sway * 14
+  out.legs[0][1] = 16 + Math.abs(sway) * 6
+  out.legs[1][0] = 6 + sway * 10
+  out.legs[1][1] = 24
+  out.hair = 0.25
+  out.lift = 0.12
+  out.head = -0.15
+  out.ground = false
+  out.feet![0] = out.feet![1] = 18
+  return out
 }
 
 const armReach = (pose: Pose, i: number) => pose.reach?.[i] ?? 1
@@ -454,7 +459,7 @@ export function handPos(pose: Pose): { x: number; y: number }[] {
   return pose.arms.map(([a1, a2], i) => {
     const r = armReach(pose, i)
     const j = joint(tx + (i ? 4 : -4) + twist(a1), sY, a1, UPPER * r, a2, FORE * r)
-    return { x: j.ex + Math.sin(rad(a2)) * 2.6, y: j.ey + Math.cos(rad(a2)) * 2.6 }
+    return { x: j.ex + Math.sin(rad(a2)) * PALM, y: j.ey + Math.cos(rad(a2)) * PALM }
   })
 }
 
@@ -802,8 +807,8 @@ function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a
   }
   // el: bileğin ucunda yumuk avuç (eldiven biçimi), öne bakan ayrık başparmak, parmak boğumu çizgisi
   const sk = near ? s.skin : s.skinS
-  const px = j.ex + dx * (3 + palm * 1.2)
-  const py = j.ey + dy * (3 + palm * 1.2)
+  const px = j.ex + dx * (PALM + palm * 1.2)
+  const py = j.ey + dy * (PALM + palm * 1.2)
   const tx = px + dy * (2.5 + palm * 0.55) - dx * (0.9 + palm)
   const ty = py - dx * (2.5 + palm * 0.55) - dy * (0.9 + palm)
   const ang = Math.atan2(dy, dx)
