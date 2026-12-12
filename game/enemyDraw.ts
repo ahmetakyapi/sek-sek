@@ -5460,8 +5460,43 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, -6.8, 1.55, 0.3, 0.15, 'rgba(255,180,170,0.5)')
     }
   },
-  // TASLAK: artist ajanı Kyoto hatırasını çizer
-  kyoto: (c) => KEEPSAKES.tokyo(c),
+  // Yatsuhashi: Kyoto'nun hediyelik tatlısı; arkada koto gibi kavisli, yivli, fırınlanmış tarçınlı bisküvi, önde üçgen katlanmış iki
+  // yumuşak (nama) yatsuhashi: biri tarçınlı krem, biri matcha yeşili; katın arasından kırmızı fasulye ezmesi (anko) görünür
+  kyoto: (c) => {
+    // fırınlanmış yatsuhashi: koto gövdesi gibi kavisli şerit
+    shape(
+      c,
+      () => {
+        c.moveTo(-7.2, -1.4)
+        c.quadraticCurveTo(0, -8.6, 7.2, -1.4)
+        c.lineTo(7, 0.4)
+        c.quadraticCurveTo(0, -6.4, -7, 0.4)
+        c.closePath()
+      },
+      '#c8843a',
+      '#7a4616',
+    )
+    if (!halo) {
+      // koto telleri gibi boyuna yivler, üstte tarçın parıltısı
+      line(c, [-6.2, -1.2, -3, -4.4, 0, -5.2, 3, -4.4, 6.2, -1.2], 0.35, 'rgba(122,70,22,0.7)', false)
+      dab(c, -2.8, -4.2, 1.8, 0.45, 'rgba(255,226,170,0.55)', -0.45)
+    }
+    // tarçınlı nama yatsuhashi: altta fasulye ezmesi, üstte katlanan ince hamur
+    poly(c, [-6.6, 6.4, 1.4, 6.4, -2.6, 0.2], '#6e2a2c', '#3e1216')
+    poly(c, [-6.4, 5.4, 1.2, 5.4, -2.6, -0.2], '#ecd6a6', '#a8865a')
+    // matcha nama yatsuhashi
+    poly(c, [-0.6, 6.8, 7, 6.8, 3.2, 0.8], '#6e2a2c', '#3e1216')
+    poly(c, [-0.4, 5.9, 6.8, 5.9, 3.2, 0.4], '#a2bc6a', '#5a7630')
+    if (!halo) {
+      // katın kıvrımı, tarçın ve matcha tozu, yumuşak parıltı
+      line(c, [-5.4, 4.6, -2.6, 0.9, 0.2, 4.6], 0.35, 'rgba(168,134,90,0.7)', false)
+      line(c, [0.6, 5.1, 3.2, 1.5, 5.8, 5.1], 0.35, 'rgba(90,118,48,0.7)', false)
+      for (const [x, y] of [[-4, 4.2], [-2.2, 2.6], [-1.2, 4.6], [-3.4, 3.2]] as const) dab(c, x, y, 0.3, 0.3, 'rgba(150,90,40,0.55)')
+      for (const [x, y] of [[2.4, 4.4], [4.4, 3.8], [3.4, 2.4]] as const) dab(c, x, y, 0.3, 0.3, 'rgba(60,96,30,0.5)')
+      dab(c, -3.6, 2.2, 1, 0.5, 'rgba(255,250,236,0.6)', -0.9)
+      dab(c, 2.2, 2.8, 0.9, 0.45, 'rgba(240,255,220,0.5)', -0.9)
+    }
+  },
   // Hotteok: Seul sokaklarının kışlık tatlı gözlemesi; katlanmış kâğıt bardağın içinde altın-kızıl, kenarları çıtır yassı pide,
   // ortasındaki yarıktan esmer şeker şurubu, tarçın ve ay çekirdeği taşar
   seul: (c) => {

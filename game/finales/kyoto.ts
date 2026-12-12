@@ -1,38 +1,44 @@
 import type { Prelude } from './types'
 
-/** Kyoto meydan yolu: TASLAK (level-designer dolduracak: şehre özgü tek bulmaca + saklı nazar boncuğu !). */
+/**
+ * Nijō Kalesi: Ninomaru Sarayı'nın bülbül döşemeleri (uguisubari). Basılınca öten döşeme (_) sürgülü kapıları değiştirir:
+ * turuncu [ kapılar ve bambu basamaklar ilk başta kapalı (katı), mavi ] kapılar açık. 1. döşeme ilk kapıyı açar, hendeğin
+ * mavi köprüsünü kurar; 2. döşeme ikinci kapıyı açar, bu kez turuncu basamakları ve ikinci hendeğin köprüsünü kurar;
+ * 3. döşeme son kapıyı açar. Kapan yok: hendeğe düşen sudan (~) doğuş noktasına döner. Nazar boncuğu ikinci döşemenin
+ * solundaki rafta: döşemeye basınca kurulan turuncu basamaklardan geri dönüp tırmanan alır.
+ */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['TASLAK: meydan yolunun tabelası (Kyoto): bulmacanın kuralını tek cümlede söyle.'],
-  hintsEn: ['TASLAK: the square road sign (Kyoto): state the puzzle\'s rule in one sentence.'],
-  npcs: [{ name: 'Kyoto Meydancısı (TASLAK)', look: 'amca', text: 'TASLAK: Kyoto meydanını anlatır, nazar boncuğunun yerini üstü kapalı söyler.' }],
-  npcsEn: [{ name: 'The Square Keeper of Kyoto (TASLAK)', text: 'TASLAK: describes the square of Kyoto and hints where the evil eye bead hides.' }],
+  hints: ['Nijō Kalesi: bülbül döşemesine bas, öter ve sürgülü kapılar yer değiştirir; turuncular kapanırsa maviler açılır. Önündeki kapı kapalıysa geri dönüp öbür döşemeye bas.'],
+  hintsEn: ['Nijō Castle: step on a nightingale floorboard and it chirps as the sliding doors swap; when the orange ones close, the blue ones open. If the door ahead is shut, go back and step on the other floorboard.'],
+  npcs: [{ name: 'Kapı Bekçisi Shozo', look: 'amca', text: 'Ninomaru Sarayı’nın döşemeleri bülbül gibi öter; eskiden gizlice yaklaşan kimse duyulmadan içeri giremezdi. İkinci döşemeye bastıktan sonra arkana dön ve basamaklara bak: raftan mavi bir parıltı göz kırpıyor.' }],
+  npcsEn: [{ name: 'Shozo the Gatekeeper', text: 'The floors of Ninomaru Palace sing like nightingales; in the old days nobody creeping up could get in without being heard. After you step on the second floorboard, turn around and look at the steps: a blue glint is winking from the shelf.' }],
   chunks: [
     [
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      ' ?  n                         !                             ',
-      '############################################################',
-      '############################################################',
-      '############################################################',
-      '############################################################',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #                  #                     #         ',
+      '             #            !     #                     #         ',
+      '             #            ##    #                     #         ',
+      '             #                  #                     #         ',
+      '             #               [[ #                     #         ',
+      '             [                  ]                     [         ',
+      '             [            [[    ]                     [         ',
+      '             [                  ]                     [         ',
+      ' ?  n    _   [               _  ]              F  _   [         ',
+      '##################]]]]]]]#############[[[[[[[###################',
+      '##################       #############       ###################',
+      '##################~~~~~~~#############~~~~~~~###################',
+      '################################################################',
     ],
   ],
 }

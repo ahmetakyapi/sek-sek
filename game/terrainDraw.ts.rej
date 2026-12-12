@@ -1,0 +1,16 @@
+--- game/terrainDraw.ts
++++ game/terrainDraw.ts
+@@ -39,5 +39,5 @@ type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'c
+  *  Berlin kaldırımının yelpaze (Segmentbogen) dizili küçük granit küp taşları; zsolnay: taş silmenin altında Zsolnay'ın baklava
+  *  desenli sırlı çini şeridi (yeşil, altın, kiremit) */
+-type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong'
++type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong' | 'tamagaki'
+ /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
+ type Layered = 'strata' | 'earth' | 'coal' | 'canyon' | 'sand'
+@@ -1118,5 +1119,5 @@ export class TerrainHD {
+       for (const inside of this.zone ? [false, true] : [false]) {
+       const lk = this.lookAt(inside)
+-      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' ? 'stone' : lk.cap
++      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' || lk.cap === 'tamagaki' ? 'stone' : lk.cap
+       const patch = new Path2D()
+       const fleck = new Path2D()

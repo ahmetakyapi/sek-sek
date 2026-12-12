@@ -12881,8 +12881,174 @@ const PAINT: Record<CityKey, Painter> = {
     c.restore()
     c.restore()
   },
-  // TASLAK: artist ajanı Kyoto boss çizimini yazar
-  kyoto: (c, b, mood, t) => PAINT.tokyo(c, b, mood, t),
+  // Inari Tilkisi: Fushimi Inari'nin kapısında nöbet tutan taş tilki (kitsune); ak taş post, sivri kulakların içi pembe, boynunda
+  // kızıl önlük (yodarekake), ağzında pirinç ambarının altın anahtarı, kalkık gür kuyruğunun ucunda alev biçimli inci (hōju).
+  // Hücumdan önce kuyruğunu kabartıp başını eğer, koşarken bacakları çözülür; tilki ateşi savurmadan önce oturup kuyruğunu kaldırır,
+  // ucunda üç mavi alev döner; zıplamadan önce çömelir. Yorulunca kulakları düşer, kuyruğu yere serilir, anahtar ağzından sarkar
+  kyoto: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const nap = mood === 'sleep'
+    const low = out || nap
+    const rush = b.move === 'charge' && (b.state === 'warn' || b.state === 'attack') && !air
+    const fluff = b.move === 'charge' && b.state === 'warn'
+    const call = b.move === 'throw' && b.state === 'warn'
+    const crouch = b.move === 'hop' && b.state === 'warn' && !air
+    const run = rush && b.state === 'attack' ? Math.sin(t * 24) * 1.5 : 0
+    const FUR = '#f2eee4'
+    const FUR_D = '#b4ac9e'
+    const FUR_L = '#fffcf4'
+    const RED = '#d8402c'
+    const RED_D = '#8a2418'
+    const GOLD = '#e2b84a'
+    const GOLD_D = '#8a6414'
+    const FIRE = '#7ad0f4'
+    const FIRE_L = '#f0fbff'
+    c.save()
+    c.scale(b.w / 28, b.h / 24)
+    const sq = crouch ? 2.4 : low ? 1.8 : call ? -1 : 0
+    // kuyruk: gövdenin arkasından yukarı kıvrılan gür bukleler; hücumdan önce kabarır, yorulunca yere serilir
+    const sw = Math.sin(t * 3) * 0.7
+    const big = fluff ? 1.3 : 1
+    const tail: number[] = low
+      ? [-8, -7 + sq, -11.4, -5, -14.6, -3.4, -17.4, -2.6]
+      : call
+        ? [-7.6, -9 + sq, -10.6, -14, -10.4, -19.4 + sw * 0.3, -8.4, -23 + sw]
+        : [-8, -8.6 + sq, -11.6, -12.4, -12.4, -17 + sw * 0.4, -10.6, -20.6 + sw]
+    for (let i = 0; i < tail.length; i += 2) {
+      const k = i / (tail.length - 2)
+      puff(c, tail[i], tail[i + 1], (2.2 + k * 1.2) * big, (2 + k * 1) * big, 7, 1.2, k > 0.8 ? FUR_L : FUR, FUR_D)
+    }
+    const tx = tail[tail.length - 2]
+    const ty = tail[tail.length - 1] - (low ? 0.4 : 2.4 * big)
+    // kuyruk ucundaki hōju: alev biçimli inci
+    fine(() => {
+      blob(
+        c,
+        () => {
+          c.moveTo(tx - 1.6, ty + 1)
+          c.quadraticCurveTo(tx - 1.8, ty - 1, tx, ty - 2.8)
+          c.quadraticCurveTo(tx + 1.8, ty - 1, tx + 1.6, ty + 1)
+          c.quadraticCurveTo(tx, ty + 2, tx - 1.6, ty + 1)
+        },
+        GOLD,
+        shade(GOLD_D, 0.6, -0.5),
+      )
+      dab(c, tx - 0.5, ty - 0.4, 0.5, 0.7, 'rgba(255,248,210,0.8)')
+    })
+    // tilki ateşi: savurmadan önce kuyruğun ucunda dönen üç mavi alev
+    if (call)
+      for (let i = 0; i < 3; i++) {
+        const a = t * 5 + (i * Math.PI * 2) / 3
+        const fx = tx + Math.cos(a) * 4.4
+        const fy = ty - 1 + Math.sin(a) * 2.6
+        const fl = Math.sin(t * 20 + i) * 0.4
+        fine(() => {
+          dab(c, fx, fy, 2.6, 2.6, 'rgba(122,208,244,0.25)')
+          blob(
+            c,
+            () => {
+              c.moveTo(fx - 1.3, fy + 0.8)
+              c.quadraticCurveTo(fx - 1.2, fy - 1.2, fx + fl, fy - 3)
+              c.quadraticCurveTo(fx + 1.2, fy - 1.2, fx + 1.3, fy + 0.8)
+              c.quadraticCurveTo(fx, fy + 1.8, fx - 1.3, fy + 0.8)
+            },
+            FIRE,
+          )
+          dab(c, fx, fy, 0.6, 0.9, FIRE_L)
+        })
+      }
+    // bacaklar: ince, uzun; uzak taraf koyu, pençeler küçük
+    const leg = (x: number, near: boolean, ph: number) => {
+      const st = run * ph
+      const top = -7.4 + sq * 0.6
+      const fx = x + st + (fluff ? -0.6 : 0)
+      const fy = air ? -2.6 : 0
+      stroke(c, [x, top, fx + st * 0.2, top * 0.45 + fy * 0.5, fx, fy - 0.8], 2, near ? FUR : FUR_D)
+      fine(() => ell(c, fx + 0.6, fy - 0.7, 1.4, 0.8, near ? FUR_L : FUR, FUR_D))
+    }
+    leg(-5.6, false, 1)
+    leg(4, false, -1)
+    // gövde: ince uzun, göğüs öne kalkık; sırtta taşın yağmur izi
+    ell(c, -1, -10 + sq, 8, 4.4, FUR, FUR_D, call ? -0.25 : 0)
+    hair(c, [-7, -11.6 + sq, -3, -13.4 + sq, 1.6, -13 + sq], 0.5, 'rgba(150,140,124,0.45)')
+    dab(c, -3.4 * LIT, -12.4 + sq, 3, 1, 'rgba(255,255,248,0.45)')
+    leg(-3.4, true, -1)
+    leg(6, true, 1)
+    // baş: hücumda eğik ve önde, ateş çağırırken yukarıda; yorulunca öne düşer
+    let hx = 7.6
+    let hy = -15.6 + sq
+    let ha = 0
+    if (rush) [hx, hy, ha] = [9.4 + (run ? 0.6 : 0), -12.4, 0.4]
+    else if (call) [hx, hy, ha] = [6.6, -18, -0.3]
+    else if (low) [hx, hy, ha] = [8.4, -11.8 + sq * 0.4, 0.4]
+    // kızıl önlük: boynun altından sarkan yarım ay bez
+    fine(() => {
+      blob(
+        c,
+        () => {
+          c.moveTo(hx - 5.2, hy + 2.6)
+          c.quadraticCurveTo(hx - 2.4, hy + 9, hx + 1.4, hy + 4)
+          c.lineTo(hx - 0.4, hy + 2.4)
+          c.closePath()
+        },
+        RED,
+        shade(RED_D, 0.6, -0.5),
+      )
+      hair(c, [hx - 4.6, hy + 3, hx - 2.2, hy + 3.6, hx + 0.6, hy + 3], 0.5, 'rgba(255,190,160,0.7)')
+    })
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(ha)
+    // kulaklar: uzun, sivri; içleri pembe, uçları koyu; yorulunca yana düşer
+    const ear = (x: number, rot: number) => {
+      c.save()
+      c.translate(x, -2.6)
+      c.rotate(rot + (low ? -0.9 : fluff ? -0.25 : 0))
+      poly(c, [-1.6, 0.6, 1.6, 0.6, 0.2, -5.6], x < 0 ? FUR_D : FUR, FUR_D)
+      fine(() => poly(c, [-0.8, 0, 0.9, 0, 0.2, -3.8], '#f2a6a6'))
+      c.restore()
+    }
+    ear(-1.6, -0.2)
+    ear(1.4, 0.15)
+    // yüz: yuvarlak alın, sivri burun; burnun ucu kara
+    ell(c, 0, 0, 4.2, 3.6, FUR_L, FUR)
+    poly(c, [1.6, -1.6, 7, 1, 6.6, 2, 1.6, 2.6], FUR_L, FUR)
+    fine(() => ell(c, 6.8, 1.2, 0.7, 0.6, '#3a2a2a'))
+    // gözlerin üstünde kızıl kaş işareti (taş tilkilerin boyalı yüzü)
+    fine(() => {
+      hair(c, [-2.2, -2.4, -0.8, -2.9], 0.6, RED)
+      hair(c, [1.4, -2.6, 2.8, -2.2], 0.6, RED)
+    })
+    eye(c, -1.3, -1, 1.2, mood, t)
+    eye(c, 2.2, -1.2, 1.2, mood, t)
+    mouth(c, 3.6, 2.4, 1, mood, t)
+    // ağızdaki altın anahtar: yorulunca bir ucu aşağı sarkar
+    c.save()
+    c.translate(4.2, 2.2)
+    c.rotate(low ? 0.7 : call ? -0.15 : 0)
+    fine(() => {
+      blob(c, () => c.roundRect(-3.2, -0.45, 7, 0.9, 0.4), GOLD, shade(GOLD_D, 0.4, -0.3))
+      ell(c, 4.6, 0, 1.3, 1.3, GOLD, GOLD_D)
+      dab(c, 4.6, 0, 0.5, 0.5, FUR_L)
+      poly(c, [-3.2, 0.3, -2.2, 0.3, -2.2, 1.8, -2.8, 1.8, -2.8, 1, -3.2, 1], GOLD, GOLD_D)
+    })
+    c.restore()
+    dab(c, -2.2, 1.2, 0.9, 0.6, BLUSH)
+    gloss(c, 0, 0, -1.8, -2, 1.2, 0.3)
+    aura(c, mood, t, -3.4, -4.4, 5.6, 0.6)
+    c.restore()
+    // hücum ederken ayak dibinde toz
+    if (run)
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 3 + i / 3)
+        c.save()
+        c.globalAlpha *= 0.6 * (1 - k)
+        dab(c, -9 - k * 5, -1 - k * 2 - i * 0.6, 1.2 + k * 1.4, 0.9 + k, '#efe6d6')
+        c.restore()
+      }
+    c.restore()
+  },
   // Taş Haechi: Gwanghwamun'un önünde nöbet tutan, haklıyı haksızdan ayıran efsanevi bekçi; açık gri granit post, kıvır kıvır
   // halkalı yele, alnında tek boynuz, göğsünde pul deseni, boynunda dancheong renkli tasma ve bronz çan, alev gibi kıvrılan
   // kuyruk. Hücumdan önce başını eğip boynuzunu öne verir, kiremit yağdırırken başını kaldırıp kükrer, zıplamadan önce
