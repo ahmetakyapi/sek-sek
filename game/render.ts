@@ -1,7 +1,7 @@
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
-import { PORTAL_COLORS, REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFireLadder, drawGear, drawWaltz, drawRealmGate, drawRealmStone, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
+import { PORTAL_COLORS, REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFireLadder, drawGear, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
@@ -3978,6 +3978,47 @@ export class Renderer {
         rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
+      case 'tokyo': {
+        // taiyaki arabası (yatai): ahşap gövde ve tekerler, lacivert noren üstünde ak balık, demir kalıpta kızaran balık kekleri,
+        // saçakta sallanan kızıl kâğıt fener, buhar
+        rect(b, x - 4, bot - 11, 26, 9, '#8a5a34')
+        rect(b, x - 4, bot - 11, 26, 1, '#b4824e')
+        for (let i = 0; i < 6; i++) rect(b, x - 2 + i * 4, bot - 10, 1, 8, '#6a4226')
+        for (const wx of [x, x + 18]) {
+          disc(b, wx, bot - 2, 2, '#3a2a20')
+          rect(b, wx, bot - 2, 1, 1, '#8a6a4a')
+        }
+        rect(b, x - 2, bot - 13, 20, 2, '#2e2c30')
+        rect(b, x - 2, bot - 13, 20, 1, '#5a5860')
+        for (let i = 0; i < 4; i++) {
+          rect(b, x + i * 5, bot - 15, 4, 2, '#c8822e')
+          rect(b, x + 3 + i * 5, bot - 16, 1, 2, '#c8822e')
+          rect(b, x + i * 5, bot - 15, 2, 1, '#f0b860')
+        }
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.7 + i / 3) % 1
+          rect(b, x + 3 + i * 6 + Math.round(Math.sin(k * 6 + i)), bot - 18 - Math.round(k * 8), 1, 2, `rgba(255,255,255,${(0.55 * (1 - k)).toFixed(2)})`)
+        }
+        rect(b, x - 5, bot - 32, 1, 21, '#5a3a24')
+        rect(b, x + 22, bot - 32, 1, 21, '#5a3a24')
+        rect(b, x - 7, bot - 34, 32, 3, '#4a3020')
+        rect(b, x - 7, bot - 34, 32, 1, '#7a5a3a')
+        for (let i = 0; i < 4; i++) {
+          rect(b, x - 4 + i * 7, bot - 31, 6, 8, '#24346a')
+          rect(b, x - 4 + i * 7, bot - 31, 1, 8, '#34488a')
+        }
+        rect(b, x + 5, bot - 28, 7, 2, '#f4f0e8')
+        rect(b, x + 12, bot - 29, 2, 4, '#f4f0e8')
+        rect(b, x + 6, bot - 28, 1, 1, '#24346a')
+        const sw = Math.round(Math.sin(this.t * 2.4))
+        rect(b, x + 25 + sw, bot - 30, 1, 2, '#2a2026')
+        rect(b, x + 23 + sw, bot - 28, 5, 6, '#d8302a')
+        rect(b, x + 24 + sw, bot - 29, 3, 8, '#d8302a')
+        rect(b, x + 24 + sw, bot - 27, 1, 4, '#ff9a6a')
+        rect(b, x + 24 + sw, bot - 29, 3, 1, '#2a2026')
+        rect(b, x + 24 + sw, bot - 22, 3, 1, '#2a2026')
+        break
+      }
       case 'seul': {
         // hotteok arabası (pojangmacha): turuncu branda, paslanmaz tezgâh, ızgarada kızaran hotteoklar, kâğıt bardaklar, buhar
         rect(b, x - 4, bot - 10, 26, 10, '#b8bcc4')
@@ -6199,6 +6240,26 @@ export class Renderer {
           disc(b, x + dx, bot - 3, 3, '#222226')
           disc(b, x + dx, bot - 3, 1.4, '#f4f4f0')
         }
+        break
+      }
+      case 'tokyo': {
+        // Hachikō: Shibuya İstasyonu önünde granit kaide üstünde oturan tunç Akita; dik kulaklar, sırtına kıvrık kuyruk
+        rect(b, x + 1, bot - 8, 16, 8, '#8a8490')
+        rect(b, x + 1, bot - 8, 16, 1, '#b4aebc')
+        rect(b, x + 4, bot - 5, 10, 2, '#6e6876')
+        rect(b, x + 6, bot - 17, 8, 9, '#5a4a3a')
+        rect(b, x + 5, bot - 15, 10, 7, '#5a4a3a')
+        rect(b, x + 4, bot - 24, 6, 8, '#5a4a3a')
+        rect(b, x + 2, bot - 21, 3, 2, '#5a4a3a')
+        rect(b, x + 4, bot - 26, 2, 2, '#4a3c30')
+        rect(b, x + 8, bot - 26, 2, 2, '#4a3c30')
+        rect(b, x + 4, bot - 13, 2, 5, '#4a3c30')
+        rect(b, x + 14, bot - 18, 3, 3, '#4a3c30')
+        rect(b, x + 15, bot - 19, 2, 1, '#4a3c30')
+        rect(b, x + 5, bot - 23, 1, 7, '#8a7458')
+        rect(b, x + 7, bot - 16, 1, 6, '#8a7458')
+        rect(b, x + 2, bot - 21, 1, 1, '#2a2020')
+        rect(b, x + 6, bot - 22, 1, 1, '#2a2020')
         break
       }
       case 'seul': {
@@ -9271,7 +9332,7 @@ export class Renderer {
         if (r !== REALM_SUN && r !== REALM_SHADE) continue
         const own: 0 | 1 = r === REALM_SUN ? 0 : 1
         const on = own === w.realm
-        drawRealmStone(this.ctx, (tx * T - cx) * this.scale, (ty * T - cy) * this.scale, this.scale, this.t, own, on ? k : 1 - k)
+        ;(this.city === 'tokyo' ? drawRealmStoneTokyo : drawRealmStone)(this.ctx, (tx * T - cx) * this.scale, (ty * T - cy) * this.scale, this.scale, this.t, own, on ? k : 1 - k)
       }
   }
 
@@ -9280,7 +9341,7 @@ export class Renderer {
     const flash = Math.max(0, 1 - (this.t - this.realmAt) / 0.4)
     for (const q of w.realmGates) {
       if (q.x < cx - 2 * T || q.x > cx + this.viewW + T || q.y < cy - 2 * T || q.y > cy + this.viewH + T) continue
-      drawRealmGate(this.ctx, (q.x + T / 2 - cx) * this.scale, (q.y + T / 2 - cy) * this.scale, this.scale, this.t, w.realm, flash)
+      ;(this.city === 'tokyo' ? drawRealmGateTokyo : drawRealmGate)(this.ctx, (q.x + T / 2 - cx) * this.scale, (q.y + T / 2 - cy) * this.scale, this.scale, this.t, w.realm, flash)
     }
   }
 

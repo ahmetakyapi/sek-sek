@@ -5402,8 +5402,64 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     // tepedeki ponpon
     ell(c, 0, -7.4, 1.5, 1.4, '#f2c232', '#9a6e0a')
   },
-  // TASLAK: artist ajanı Tokyo hatırasını çizer
-  tokyo: (c) => KEEPSAKES.sirnak(c),
+  // Taiyaki: demir kalıpta pişen balık biçimli kek; çıtır altın-kahve kabuk, kalıbın bastığı pullar, yüzgeçler ve iri göz,
+  // ağzından taşan tatlı kırmızı fasulye ezmesi (anko)
+  tokyo: (c) => {
+    // kuyruk yüzgeci: sağda yelpaze
+    shape(
+      c,
+      () => {
+        c.moveTo(3.6, -0.6)
+        c.quadraticCurveTo(6.2, -3.4, 7.6, -5.2)
+        c.quadraticCurveTo(7, -1.6, 7.8, 0.4)
+        c.quadraticCurveTo(7.2, 2.6, 7.6, 4.6)
+        c.quadraticCurveTo(5.8, 2.8, 3.6, 1.4)
+        c.closePath()
+      },
+      '#c8822e',
+      '#7a4210',
+    )
+    // gövde: solda yuvarlak baş, sağa incelen karın
+    shape(
+      c,
+      () => {
+        c.moveTo(-7, 0.2)
+        c.quadraticCurveTo(-6.8, -4.6, -2, -4.9)
+        c.quadraticCurveTo(2.4, -4.8, 4.4, -1.2)
+        c.quadraticCurveTo(4.8, 0.4, 4.4, 1.8)
+        c.quadraticCurveTo(2, 4.8, -2.4, 4.6)
+        c.quadraticCurveTo(-6.6, 4.2, -7, 0.2)
+        c.closePath()
+      },
+      '#d8913a',
+      '#8a4e14',
+    )
+    // sırt ve karın yüzgeçleri
+    poly(c, [-2.2, -4.8, 0.2, -6.6, 2.6, -4.2], '#c8822e', '#7a4210')
+    poly(c, [-1, 4.5, 0.8, 6, 2.2, 3.8], '#c8822e', '#7a4210')
+    if (!halo) {
+      dab(c, -2.4, -2.6, 3.4, 1.3, 'rgba(255,226,170,0.5)', -0.15)
+      // kalıbın bastığı pullar: küçük yaylar sıra sıra
+      for (let row = 0; row < 3; row++)
+        for (let k = 0; k < 3 - (row === 1 ? 0 : 1); k++) {
+          const x = -0.6 + k * 1.8 + (row % 2) * 0.9
+          const y = -1.8 + row * 1.6
+          line(c, [x - 0.8, y - 0.3, x, y + 0.5, x + 0.8, y - 0.3], 0.35, 'rgba(122,62,14,0.7)', false)
+        }
+      // solungaç kıvrımı, kuyruk çizgileri
+      line(c, [-3.8, -3, -3.2, 0, -3.8, 3], 0.45, 'rgba(122,62,14,0.75)', false)
+      for (const y of [-2.6, 0.3, 3]) line(c, [4.6, y * 0.5, 7, y * 1.2], 0.3, 'rgba(122,62,14,0.6)', false)
+      // kenardaki çıtır kalıp taşkını (hane): ince açık çizgi
+      line(c, [-6.4, -2.2, -4.6, -4.3, -2, -4.6], 0.4, 'rgba(255,236,190,0.7)', false)
+      // göz
+      ell(c, -5, -1.3, 1, 1, '#f4e2b8', '#8a4e14')
+      dab(c, -5.1, -1.3, 0.5, 0.55, '#3a1e0c')
+      dab(c, -5.35, -1.6, 0.2, 0.2, 'rgba(255,255,255,0.85)')
+      // ağızdan taşan anko
+      ell(c, -6.6, 1.7, 0.8, 0.5, '#6a1e22', '#3a0a0e', -0.4)
+      dab(c, -6.8, 1.55, 0.3, 0.15, 'rgba(255,180,170,0.5)')
+    }
+  },
   // TASLAK: artist ajanı Kyoto hatırasını çizer
   kyoto: (c) => KEEPSAKES.tokyo(c),
   // Hotteok: Seul sokaklarının kışlık tatlı gözlemesi; katlanmış kâğıt bardağın içinde altın-kızıl, kenarları çıtır yassı pide,
@@ -5790,6 +5846,7 @@ export function drawVehicle(
     else if (opt.city === 'rio') drawBondinho(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'semerkant') drawSemerkantArba(c, t, w, opt.wire, opt.moving, busy, opt.dir)
     else if (opt.city === 'bangkok') drawBangkokRide(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'tokyo') drawShinkansenTokyo(c, t, w, opt.wire, busy, opt.dir)
     else drawTram(c, t, w, opt.wire, busy)
   } finally {
     end(c)
@@ -5823,6 +5880,18 @@ function cabin(c: Ctx, stern: number, s: number, len: number, h: number, fill: s
 }
 
 const BOAT_SKIN: Record<string, BoatSkin> = {
+  // Sumida su otobüsü: ak gövde, lacivert şerit, kıçta geniş camlı alçak kabin; damında bir sıra kızıl kâğıt fener
+  // (nehrin yakatabune tekneleri gibi), kıçta küçük Japon bayrağı
+  tokyo: {
+    hull: '#f4f2f0',
+    hullD: '#a8a4a6',
+    stripe: '#24346a',
+    port: '#9ac4dc',
+    deck: ['#a8a2a8', '#5e5a62', '#e4e0e6'],
+    ring: '#e8573e',
+    flag: null,
+    top: (c, t, w, _bow, stern, s) => sumidaTopTokyo(c, t, w, stern, s),
+  },
   // uzun kuyruklu tekne (rua hang yao): Chao Phraya'nın ve Damnoen Saduak kanallarının dar, koyu tik ağacı gövdeli teknesi; kızıl
   // ve yeşil şerit, pruvada çiçek çelengi, kıçta uzun saplı motor
   bangkok: {
@@ -7789,4 +7858,232 @@ function drawSemerkantArba(c: Ctx, t: number, w: number, wire: [number, number],
   ell(c, wx, 3.6, 1.3, 1.3, '#5a3a1e', '#2a1a0e')
   lit(c, w * 0.3, -2, w * 0.22, 1)
   c.restore()
+}
+
+/** Sumida su otobüsünün kabini: kıçta geniş camlı alçak kabin, damında ipe dizili kızıl kâğıt fenerler, kıçta Japon bayrağı */
+function sumidaTopTokyo(c: Ctx, t: number, w: number, stern: number, s: number) {
+  cabin(c, stern, s, w * 0.6, 8.6, '#f4f2f0', '#9a969a', '#2a3a5e')
+  const x0 = stern + s * 2.4
+  const x1 = stern + s * w * 0.56
+  line(c, [x0, -9.6, (x0 + x1) / 2, -8.8, x1, -9.6], 0.35, '#3a2a2a', false)
+  for (let k = 0; k < 4; k++) {
+    const lx = x0 + ((x1 - x0) * (k + 0.5)) / 4
+    const sw = Math.sin(t * 2.2 + k) * 0.25
+    ell(c, lx + sw, -7.8, 1, 1.25, k % 2 ? '#f4ece0' : '#d8302a', '#7a1a1a')
+    if (!halo) dab(c, lx + sw - 0.3, -8.1, 0.3, 0.6, 'rgba(255,220,170,0.7)')
+  }
+  const gx = stern - s * 0.6
+  line(c, [gx, -0.4, gx, -13], 0.5, '#5e5a62', false)
+  const fl = Math.sin(t * 6) * 0.4
+  poly(c, [gx, -13, gx - s * 5, -12.6 + fl, gx - s * 5, -9.6 + fl, gx, -10], '#fbf8f0', '#9a968c')
+  dab(c, gx - s * 2.5, -11.3 + fl * 0.5, 0.95, 0.95, '#d8282a')
+}
+
+/**
+ * Shinkansen (N700): Tokyo İstasyonu'ndan kalkan ak hızlı tren vagonu; gidiş yönünde uzun, yassı "ördek gagası" burun, burnun
+ * sırtında koyu sürücü camı, pencere altında kalın lacivert ve ince mavi şerit, koyu etek ve boji; hat boyunca beton ray yatağı.
+ * Fizik ve boy öbür tramvaylarla aynı; güverte tam boy yürünür.
+ */
+function drawShinkansenTokyo(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1) {
+  // beton ray yatağı ve raylar
+  poly(c, [wire[0] - 2, 9.6, wire[1] + 2, 9.6, wire[1] + 2, 13, wire[0] - 2, 13], '#bcb8c0', '#8a8690')
+  line(c, [wire[0] - 2, 9.9, wire[1] + 2, 9.9], 0.6, '#9aa2ae', false)
+  const shake = busy ? Math.sin(t * 34) * 0.1 : 0
+  c.translate(0, shake)
+  for (const wx of [6, 10, w - 10, w - 6]) {
+    ell(c, wx, 8.2, 1.7, 1.7, '#3a3440', '#24202c')
+    dab(c, wx - 0.4, 7.8, 0.4, 0.4, '#9a96a6')
+  }
+  const WH = '#f6f6f4'
+  const WHD = '#a4a8b0'
+  const nose = dir > 0 ? w : 0
+  const back = dir > 0 ? 0 : w
+  const s = dir
+  // gövde: arka düz; burun uzun, yassı, aşağı inen gaga
+  shape(
+    c,
+    () => {
+      c.moveTo(back - s * 1, -26)
+      c.lineTo(nose - s * 16, -26)
+      c.bezierCurveTo(nose - s * 8, -25.6, nose - s * 1, -16, nose + s * 2.6, -4)
+      c.quadraticCurveTo(nose + s * 3.4, 2, nose + s * 1, 6.8)
+      c.lineTo(back - s * 1, 6.8)
+    },
+    WH,
+    WHD,
+  )
+  // etek: koyu gri, boji örtüsü
+  poly(c, [back - s * 1, 3.6, nose + s * 1.8, 3.6, nose + s * 1, 6.8, back - s * 1, 6.8], '#4a4e58', '#2a2e38')
+  poly(c, [-1.2, -1, w + 1.2, -1, w + 1.2, 0.6, -1.2, 0.6], '#8a8690', '#5a5660')
+  // pencere sırası: küçük, köşeleri yuvarlak; burunda biter
+  const x0 = Math.min(back + s * 2, nose - s * 15)
+  const x1 = Math.max(back + s * 2, nose - s * 15)
+  for (let k = x0; k + 3.4 <= x1; k += 5) shape(c, () => c.roundRect(k, -21.6, 3.4, 4.2, 1), 'rgba(52,70,98,0.85)', '#2a3448')
+  dab(c, x0 + (x1 - x0) * 0.3, -20.6, (x1 - x0) * 0.14, 0.6, 'rgba(255,255,255,0.35)')
+  // lacivert ve ince mavi şerit: gövde boyunca, burnun altına dek kıvrılır
+  if (!halo) {
+    c.beginPath()
+    c.moveTo(back - s * 1, -14.2)
+    c.lineTo(nose - s * 10, -14.2)
+    c.quadraticCurveTo(nose - s * 2, -13.6, nose + s * 2.4, -5)
+    c.strokeStyle = '#1e3a8a'
+    c.lineWidth = 2
+    c.stroke()
+    c.beginPath()
+    c.moveTo(back - s * 1, -11.4)
+    c.lineTo(nose - s * 8, -11.4)
+    c.quadraticCurveTo(nose - s * 1, -10.6, nose + s * 2.6, -2.6)
+    c.strokeStyle = '#3a8ae0'
+    c.lineWidth = 0.6
+    c.stroke()
+  }
+  // sürücü camı: burnun sırtında koyu, eğik
+  poly(c, [nose - s * 13.6, -25, nose - s * 8.4, -24.2, nose - s * 5.4, -20.4, nose - s * 11.4, -21.6], 'rgba(30,40,60,0.92)', '#1a2232')
+  dab(c, nose - s * 11, -23.6, 1.6, 0.45, 'rgba(255,255,255,0.45)')
+  // kapı (oyuncunun arkasında): ince çerçeve
+  const dx = back + s * w * 0.28
+  line(c, [dx - 2.4, -22.2, dx - 2.4, 3.2, dx + 2.4, 3.2, dx + 2.4, -22.2], 0.45, '#b4b8c0', false)
+  // çatı: açık gri, yuvarlak; arkada pantograf örtüsü
+  shape(c, () => c.roundRect(Math.min(back, nose - s * 16) - 0.4, -27.6, w - 14, 2.2, 1.1), '#e4e6ea', '#9aa0aa')
+  lit(c, w * 0.3, -19, w * 0.22, 1.2)
+  // farlar: gaganın iki yanında
+  ell(c, nose + s * 1.2, -2.4, 0.9, 0.6, '#fff6d0', '#b8a060')
+}
+
+/**
+ * Tokyo evren taşları (Kabukichō): Gün taşı (güneş) dükkânın çizgili kumaş tentesi: üstte koyu ahşap çıta, altın ve krem
+ * şeritler, alt kenarı fistolu; Gölge taşı (gece) neon tabela: koyu pano, mor çerçeve, içinde yanıp sönen pembe-mor ışık
+ * çizgileri. Renkler evrenin renkleri (REALM_COLORS): hangi evrende katı olduğu ortak dilde okunur. Hayalet hâli aynı.
+ */
+export function drawRealmStoneTokyo(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, realm: 0 | 1, k: number): void {
+  const [fill, dark, light] = REALM_COLORS[realm]
+  begin(c, x, y, sc)
+  try {
+    if (k < 1) {
+      c.globalAlpha = (0.3 + Math.sin(t * 2 + x * 0.013) * 0.06) * (1 - k)
+      c.setLineDash([1.6, 1.4])
+      c.strokeStyle = light
+      c.lineWidth = 0.7
+      c.strokeRect(1, 1, 14, 14)
+      c.setLineDash([])
+    }
+    if (k > 0) {
+      c.globalAlpha = k
+      if (realm === 0) {
+        // tente: kumaş gövde, dikey şeritler, fistolu alt kenar
+        shape(
+          c,
+          () => {
+            c.moveTo(0.4, 0.6)
+            c.lineTo(15.6, 0.6)
+            c.lineTo(15.6, 12.6)
+            for (let i = 3; i >= 0; i--) c.quadraticCurveTo(i * 4 + 2, 16.6, i * 4 + 0.4, 12.6)
+            c.closePath()
+          },
+          fill,
+          dark,
+        )
+        if (!halo) {
+          for (let i = 0; i < 4; i++) {
+            c.beginPath()
+            c.moveTo(i * 4 + 2.2, 2.4)
+            c.lineTo(i * 4 + 4, 2.4)
+            c.lineTo(i * 4 + 4, 12.8)
+            c.quadraticCurveTo(i * 4 + 3.1, 14.4, i * 4 + 2.2, 13.6)
+            c.closePath()
+            c.fillStyle = '#fff4dc'
+            c.fill()
+          }
+          dab(c, 4, 4.6, 2.4, 0.8, 'rgba(255,255,255,0.3)')
+        }
+        poly(c, [0, 0.2, 16, 0.2, 16, 2.6, 0, 2.6], '#6a4226', '#3a2210')
+      } else {
+        // neon tabela: koyu pano, evren moru çerçeve, yanıp sönen ışık çizgileri
+        poly(c, [0.4, 0.6, 15.6, 0.6, 15.6, 15.4, 0.4, 15.4], '#1c1630', '#0e0a1c')
+        if (!halo) {
+          c.strokeStyle = fill
+          c.lineWidth = 1.2
+          c.strokeRect(1.4, 1.6, 13.2, 12.8)
+          const on = 0.75 + 0.25 * Math.sin(t * 7 + x * 0.05)
+          c.globalAlpha = k * on
+          dab(c, 8, 8, 6.4, 5.8, 'rgba(255,110,200,0.16)')
+          c.lineCap = 'round'
+          c.lineJoin = 'round'
+          for (const [col, lw] of [['rgba(255,120,210,0.45)', 2.2], ['#ffd2f2', 0.8]] as const) {
+            c.strokeStyle = col
+            c.lineWidth = lw
+            c.beginPath()
+            c.moveTo(4, 5)
+            c.lineTo(12, 5)
+            c.moveTo(8, 3.6)
+            c.lineTo(8, 12.2)
+            c.moveTo(4.4, 8.6)
+            c.lineTo(11.6, 8.6)
+            c.moveTo(5, 12)
+            c.lineTo(11, 12)
+            c.stroke()
+          }
+          c.globalAlpha = k
+          dab(c, 4, 3.4, 2.2, 0.6, `rgba(205,191,255,0.35)`)
+        }
+        c.strokeStyle = light
+        c.lineWidth = 0.5
+        c.strokeRect(0.6, 0.8, 14.8, 14.4)
+      }
+    }
+    c.globalAlpha = 1
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Tokyo evren kapısı: kızıl torii (iki sütun, uçları kalkık kara kasagi, altında nuki); sütunların arasında evrenlerin iki rengi
+ * birbirinin çevresinde döner, şu anki evrenin rengi önde. (x, y) karonun merkezi (ekran pikseli). flash (0..1): az önce geçildi.
+ */
+export function drawRealmGateTokyo(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, realm: 0 | 1, flash: number): void {
+  begin(c, x, y, sc)
+  try {
+    const front = REALM_COLORS[realm]
+    const back = REALM_COLORS[realm === 0 ? 1 : 0]
+    glow(c, 11 + Math.sin(t * 3) * 0.6 + flash * 4, realm === 0 ? 'rgba(255,214,120,0.22)' : 'rgba(150,120,255,0.24)')
+    ell(c, 0, 1, 4.6, 7.4, '#1c1630', '#120e20')
+    for (const [col, ph, a] of [[back[0], Math.PI, 0.5], [front[0], 0, 1]] as const) {
+      c.globalAlpha = a
+      c.beginPath()
+      c.ellipse(0, 1, 3.6, 6.2, 0, t * 2.2 + ph, t * 2.2 + ph + Math.PI * 1.1)
+      c.strokeStyle = col
+      c.lineWidth = 1.3
+      c.stroke()
+    }
+    c.globalAlpha = 1
+    ell(c, 0, 1, 1.4 + flash * 1.4, 1.4 + flash * 1.4, front[2])
+    // torii: kızıl sütunlar, kara taban, nuki ve uçları kalkık kasagi
+    for (const d of [-1, 1]) {
+      poly(c, [d * 5.4 - 0.9, -8.4, d * 5.4 + 0.9, -8.4, d * 5.8 + 0.9, 8.2, d * 5.8 - 0.9, 8.2], '#e0402e', '#8a1e14')
+      poly(c, [d * 5.8 - 1.2, 6.8, d * 5.8 + 1.2, 6.8, d * 5.8 + 1.2, 8.4, d * 5.8 - 1.2, 8.4], '#2a2024')
+    }
+    poly(c, [-7.4, -6.4, 7.4, -6.4, 7.4, -5, -7.4, -5], '#e0402e', '#8a1e14')
+    poly(c, [-0.7, -8.4, 0.7, -8.4, 0.7, -6.4, -0.7, -6.4], '#e0402e', '#8a1e14')
+    shape(
+      c,
+      () => {
+        c.moveTo(-9.6, -10.8)
+        c.quadraticCurveTo(0, -9.4, 9.6, -10.8)
+        c.lineTo(9, -8.4)
+        c.quadraticCurveTo(0, -7.6, -9, -8.4)
+        c.closePath()
+      },
+      '#2a2024',
+      '#100a0c',
+    )
+    if (!halo) line(c, [-8.6, -9.4, 0, -8.6, 8.6, -9.4], 0.5, '#e0402e', false)
+    if (flash > 0) {
+      c.globalAlpha = flash
+      dab(c, 0, 0, 7, 9, 'rgba(255,255,255,0.35)')
+      c.globalAlpha = 1
+    }
+  } finally {
+    end(c)
+  }
 }

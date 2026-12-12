@@ -12736,8 +12736,151 @@ const PAINT: Record<CityKey, Painter> = {
       }
     c.restore()
   },
-  // TASLAK: artist ajanı Tokyo boss çizimini yazar
-  tokyo: (c, b, mood, t) => PAINT.sirnak(c, b, mood, t),
+  // Dev Kızıl Fener: Kabukichō'nün meyhane kapısında sallanan kızıl kâğıt fenerlerin en büyüğü, canlanmış bir chōchin-obake.
+  // Bambu kaburgalı kızıl kâğıt gövde, kara cilalı üst ve alt halka, tepede ahşap askı; kâğıdın yırtığından ağız açılmış,
+  // içinden uzun pembe dil sarkar; içindeki mumun ışığı gövdeyi ortadan aydınlatır; altında küçük takunyalar (geta).
+  // Sıçrayacakken çöker; havai fişek yağdıracakken tepesindeki ağızdan alev ve kıvılcım fışkırır; süpürecekken geriye yaslanıp
+  // dilini kamçı gibi öne savurur. Yorulunca mumu titreyip söner: kâğıt kararır, buruşur, tepesinden ince duman tüter
+  tokyo: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const nap = mood === 'sleep'
+    const low = out || nap
+    const crouch = b.move === 'hop' && b.state === 'warn' && !air
+    const fire = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const lash = b.move === 'sweep' && (b.state === 'warn' || b.state === 'attack')
+    const whip = lash && b.state === 'attack'
+    const RED = out ? '#a8382e' : '#d8302a'
+    const RED_D = out ? '#5a1a1a' : '#8a1a1a'
+    const LAC = '#2a2024'
+    const LAC_L = '#5a4a50'
+    c.save()
+    c.scale(b.w / 26, b.h / 28)
+    const sq = crouch ? 2.6 : low ? 1.6 : 0
+    // takunyalar (geta): kısa bacaklar, iki dişli ahşap taban; havada sarkar
+    for (const k of [-1, 1]) {
+      const fy = air ? -1.6 : 0
+      const fx = k * 3.6 + (air ? k * 0.6 : 0)
+      fine(() => {
+        stroke(c, [k * 3, -4.6 + sq * 0.4, fx, fy - 2.2], 1.1, '#3a2a24')
+        blob(c, () => c.roundRect(fx - 2.4, fy - 2.2, 4.8, 1.2, 0.4), '#9a6a3e', shade('#5a3a20', 0.6, -0.4))
+        for (const d of [-1.3, 1.3]) blob(c, () => c.rect(fx + d - 0.4, fy - 1, 0.8, 1), '#6a4426')
+        hair(c, [fx - 0.8, fy - 2.2, fx, fy - 3, fx + 0.8, fy - 2.2], 0.4, '#c8302a')
+      })
+    }
+    c.save()
+    const sway = low ? -0.05 : lash ? (whip ? 0.12 : -0.14) : Math.sin(t * 2.2) * 0.05
+    c.translate(0, -4 + sq * 0.5)
+    c.rotate(sway)
+    const rx = 9.8 + sq * 0.5
+    const ry = 10.6 - sq * 0.5
+    const cy = -ry - 0.4
+    // mumun hâlesi (gövdenin arkasında)
+    if (!low) {
+      dab(c, 0, cy, rx + 4.6, ry + 4.2, fire ? 'rgba(255,170,80,0.2)' : 'rgba(255,170,100,0.12)')
+      dab(c, 0, cy, rx + 2.2, ry + 2, 'rgba(255,190,120,0.12)')
+    }
+    // gövde: kızıl kâğıt
+    ell(c, 0, cy, rx, ry, RED, RED_D)
+    // içerden yanan mum: gövdenin ortası ılık parlar (sönünce kararır)
+    const lit = low ? 0.12 : fire ? 0.62 : 0.42 + Math.sin(t * 9) * 0.05
+    dab(c, 0.4, cy + 0.8, rx * 0.62, ry * 0.66, `rgba(255,150,80,${(lit * 0.6).toFixed(3)})`)
+    dab(c, 0.4, cy + 1.2, rx * 0.36, ry * 0.4, `rgba(255,226,150,${(lit * 0.7).toFixed(3)})`)
+    // bambu kaburgalar: kâğıdın altından yatay yaylar
+    for (let i = -4; i <= 4; i++) {
+      const y = cy + (i * ry) / 5
+      const hw = rx * Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2)) - 0.3
+      hair(c, [-hw, y, 0, y + 0.7, hw, y], 0.32, out ? 'rgba(40,8,10,0.5)' : 'rgba(110,20,20,0.5)')
+    }
+    // yorgunken buruşuk kâğıt: kırık kıvrım çizgileri
+    if (out) {
+      hair(c, [-6, cy - 5, -4, cy - 3, -5.4, cy - 0.6, -3.2, cy + 2], 0.45, 'rgba(40,8,10,0.6)')
+      hair(c, [5.6, cy + 3, 3.6, cy + 5, 5, cy + 7], 0.45, 'rgba(40,8,10,0.6)')
+    }
+    gloss(c, 0, cy, -4.6, -5.4, 2.2, low ? 0.2 : 0.4)
+    // kara cilalı halkalar ve ahşap askı
+    const top = cy - ry
+    const bot = cy + ry
+    blob(c, () => c.roundRect(-rx * 0.6, top - 1.6, rx * 1.2, 2.8, 1), LAC, shade('#100a0c', 0.6, -0.5))
+    blob(c, () => c.roundRect(-rx * 0.6, bot - 1.2, rx * 1.2, 2.8, 1), LAC, shade('#100a0c', 0.6, -0.5))
+    hair(c, [-rx * 0.5, top - 0.6, rx * 0.5, top - 0.6], 0.4, LAC_L)
+    hair(c, [-rx * 0.5, bot - 0.2, rx * 0.5, bot - 0.2], 0.4, LAC_L)
+    fine(() => {
+      stroke(c, [0, top - 1.6, 0, top - 3.6], 0.9, '#6a4426')
+      hair(c, [-1.6, top - 3.6, 0, top - 5.2, 1.6, top - 3.6], 0.7, '#6a4426')
+    })
+    // tepedeki ağız: havai fişek atacakken alev ve kıvılcım, yorulunca ince duman
+    if (fire) {
+      flame(c, 0, top - 1.4, 1.8 + (b.state === 'attack' ? 0.6 : 0), 6 + Math.sin(t * 20), t)
+      for (let i = 0; i < 4; i++) {
+        const k = frac(t * 2.2 + i / 4)
+        const a = -Math.PI / 2 + (i - 1.5) * 0.55
+        c.save()
+        c.globalAlpha *= 1 - k
+        spark(c, Math.cos(a) * (2 + k * 8), top - 3 + Math.sin(a) * (2 + k * 8), 1.1 - k * 0.4, t * 6 + i, i % 2 ? '#ffe68a' : '#ff7a2a')
+        c.restore()
+      }
+    } else if (out) {
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 0.7 + i / 3)
+        c.save()
+        c.globalAlpha *= 0.55 * (1 - k)
+        dab(c, Math.sin(k * 5 + i) * 1.4, top - 2 - k * 8, 1 + k * 1.6, 0.8 + k * 1.2, '#c8c4cc')
+        c.restore()
+      }
+    }
+    // yüz: kâğıda boyanmış iri gözler (ileri bakar), yanaklar
+    const fx = 1.6
+    eye(c, fx - 2.8, cy - 3, 1.9, mood, t)
+    eye(c, fx + 2.6, cy - 3.2, 1.9, mood, t)
+    if (mad(mood) && !out) fine(() => {
+      for (const x of [fx - 2.8, fx + 2.6]) stroke(c, [x - 1.6, -6.4 + cy + (x < fx ? -0.2 : 0.4), x + 1.4, -5.6 + cy + (x < fx ? 0.4 : -0.2)], 0.6, LAC, false)
+    })
+    dab(c, fx - 5, cy + 0.4, 1.3, 0.8, BLUSH)
+    dab(c, fx + 5.2, cy + 0.2, 1.3, 0.8, BLUSH)
+    // yırtık ağız: kâğıdın yarığı, kenarı tırtıklı; içinden uzun pembe dil
+    const open = fire || lash || mood === 'angry' || mood === 'warn'
+    const my = cy + 2.6
+    const mh = open ? 2.6 : out ? 1 : 1.6
+    blob(
+      c,
+      () => {
+        c.moveTo(fx - 3.6, my)
+        c.lineTo(fx - 2.4, my - 0.6)
+        c.lineTo(fx - 1.4, my + 0.1)
+        c.lineTo(fx, my - 0.7)
+        c.lineTo(fx + 1.4, my)
+        c.lineTo(fx + 2.6, my - 0.5)
+        c.lineTo(fx + 3.6, my + 0.2)
+        c.quadraticCurveTo(fx + 1.6, my + mh * 1.4, fx - 0.6, my + mh)
+        c.quadraticCurveTo(fx - 2.6, my + mh * 0.8, fx - 3.6, my)
+      },
+      GOB,
+    )
+    if (!nap) {
+      // dil: dururken salınarak sarkar; süpürürken kamçı gibi öne uzar
+      const wig = Math.sin(t * (open ? 9 : 3.4)) * (open ? 0.9 : 0.6)
+      const tip = whip ? [fx + 13 + wig, my + 3.4] : lash ? [fx + 3, my + 7.6] : out ? [fx + 0.4, my + 4.6] : [fx + 1.2 + wig, my + 6.4 + Math.abs(wig) * 0.4]
+      const ctl = whip ? [fx + 7, my + 6] : [fx + 2.6 + wig * 0.5, my + 4]
+      fine(() =>
+        blob(
+          c,
+          () => {
+            c.moveTo(fx - 1.2, my + 0.4)
+            c.quadraticCurveTo(ctl[0] - 1.2, ctl[1], tip[0] - 0.8, tip[1] + 0.4)
+            c.quadraticCurveTo(tip[0] + 1.4, tip[1] + 1.2, tip[0] + 1, tip[1] - 0.8)
+            c.quadraticCurveTo(ctl[0] + 1.4, ctl[1] - 1.4, fx + 1.6, my + 0.4)
+          },
+          TONGUE,
+          shade('#d0506a', 0.5, -0.4),
+        ),
+      )
+      hair(c, [fx + 0.2, my + 1, (ctl[0] + fx) / 2, (ctl[1] + my) / 2 + 0.6, tip[0] - 0.2, tip[1]], 0.3, 'rgba(160,40,70,0.55)')
+    }
+    aura(c, mood, t, fx + 6.4, cy - 5.6, fx + 4.6, my - 1)
+    c.restore()
+    c.restore()
+  },
   // TASLAK: artist ajanı Kyoto boss çizimini yazar
   kyoto: (c, b, mood, t) => PAINT.tokyo(c, b, mood, t),
   // Taş Haechi: Gwanghwamun'un önünde nöbet tutan, haklıyı haksızdan ayıran efsanevi bekçi; açık gri granit post, kıvır kıvır
