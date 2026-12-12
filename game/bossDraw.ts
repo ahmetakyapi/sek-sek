@@ -12344,8 +12344,172 @@ const PAINT: Record<CityKey, Painter> = {
     c.restore()
     aura(c, mood, t, hx + 4, hy - 3, hx - 1, hy - 6)
   },
-  // TASLAK: artist ajanı Buenos Aires boss çizimini yazar
-  buenosaires: (c, b, mood, t) => PAINT.rio(c, b, mood, t),
+  // Dev Hornero: Arjantin'in milli kuşu fırıncı kuş; kızıl-tarçın sırt, kum rengi karın, bembeyaz gırtlak, gözün üstünde
+  // soluk kaş çizgisi, ince hafif kıvrık gaga, uzun ince bacaklar, kısa pas renkli kuyruk. Hat kendi koyusundan. Zıplamadan
+  // önce çöküp kuyruğunu diker, dalarken kanatlarını geriye yatırır, çamur topu fırlatmadan önce gagasında çamur tutup
+  // kanadını öne savurur; yorulunca tüyleri kabarır, kanatları yanlara sarkar, başı öne düşer
+  buenosaires: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const nap = mood === 'sleep'
+    const load = b.move === 'volley' && b.state === 'warn'
+    const flick = b.move === 'volley' && b.state === 'attack'
+    const diving = b.move === 'dive' && b.state === 'attack' && air
+    const crouch = b.state === 'warn' && !load && !air
+    const F = out ? '#b87a4e' : '#b0683a'
+    const F_D = '#8a4e2a'
+    const SH = '#4a2414'
+    const BELLY = '#ecd2a8'
+    const THROAT = '#fbf2e2'
+    const BEAK = '#5a4a40'
+    const LEG = '#9a8270'
+    const LINE = '#f4e2c8'
+    const MUD = '#7a5434'
+    c.save()
+    c.scale(b.w / 26, b.h / 24)
+    const sq = crouch ? 1.8 : out ? 1.2 : nap ? 0.6 : 0
+    let ang = 0
+    if (diving) ang = 0.5
+    else if (load) ang = -0.1
+    else if (out) ang = 0.12 + Math.sin(t * 2.6) * 0.04
+    c.translate(0, -6)
+    c.rotate(ang)
+    c.translate(0, 6 + sq)
+    // bacaklar: uzun, ince; fırıncı kuş yerde yürüyen bir kuştur, uçarken geriye toplanır
+    const legAt = (x: number, col: string) => {
+      if (air) {
+        stroke(c, [x, -7, x - 3.2, -5, x - 4.6, -4.4], 0.8, col)
+        return
+      }
+      stroke(c, [x, -7 - sq * 0.5, x + 0.6, -3.4 - sq * 0.3, x + 0.2, -0.6 - sq], 0.8, col)
+      for (const d of [-1.3, 0.3, 1.7]) stroke(c, [x + 0.2, -0.6 - sq, x + 0.2 + d, -sq], 0.4, col, false)
+    }
+    legAt(2, '#7e6858')
+    const wing = (sx: number, sy: number, a: number, len: number, col: string, near: boolean) => {
+      c.save()
+      c.translate(sx, sy)
+      c.rotate(a)
+      blob(
+        c,
+        () => {
+          c.moveTo(0, -1.8)
+          c.quadraticCurveTo(len * 0.5, -3.2, len, -1.4)
+          c.lineTo(len * 1.02, -0.2)
+          c.lineTo(len * 0.86, 0.4)
+          c.lineTo(len * 0.9, 1.4)
+          c.lineTo(len * 0.7, 1.6)
+          c.quadraticCurveTo(len * 0.3, 3.2, 0, 2.2)
+        },
+        col,
+        shade(SH),
+      )
+      // kanat ucunda koyu birincil tüyler, ortasında soluk kanat bandı
+      hair(c, [len * 0.62, -1.8, len * 0.98, -0.6], 0.5, 'rgba(60,30,16,0.6)')
+      hair(c, [len * 0.3, 0.6, len * 0.62, 0.4], 0.5, near ? 'rgba(240,196,140,0.6)' : 'rgba(240,196,140,0.3)')
+      c.restore()
+    }
+    const spread = air || out
+    const beat2 = air && !diving ? Math.sin(t * 9) * 0.3 : 0
+    if (diving) wing(1, -14, -2.7, 11.5, F_D, false)
+    else if (out) wing(-1, -12, -2.6 + Math.sin(t * 2) * 0.05, 9.5, F_D, false)
+    else if (spread) wing(1.4, -14.4, -1.2 - beat2, 12, F_D, false)
+    // kısa pas renkli kuyruk: çömelince dikilir
+    const tail = crouch ? -0.5 : out ? 0.25 : 0
+    c.save()
+    c.translate(-5, -9.6)
+    c.rotate(tail)
+    blob(
+      c,
+      () => {
+        c.moveTo(0, -1)
+        c.lineTo(-7.2, 0.4)
+        c.lineTo(-7.4, 2.2)
+        c.lineTo(0.6, 2.2)
+      },
+      '#c0703a',
+      shade(SH),
+    )
+    hair(c, [-1, 0.6, -6.6, 1.2], 0.3, 'rgba(74,36,20,0.4)')
+    c.restore()
+    // gövde: tombul damla; sırtı kızıl, karnı kum rengi
+    const pf = load ? 0.6 : out ? 0.6 : 0
+    blob(c, () => c.ellipse(-0.6, -10.6, 7 + pf, 5.6 + pf, -0.36, 0, Math.PI * 2), F, shade(SH))
+    blob(c, () => c.ellipse(1.4, -8.6, 4.8 + pf, 3.6 + pf * 0.6, -0.5, 0, Math.PI * 2), BELLY)
+    hair(c, [-5.2, -12.4, -2.4, -15, 1.2, -15.8], 0.8, 'rgba(240,170,110,0.45)')
+    if (out)
+      for (let i = 0; i < 6; i++) {
+        const a = -2.6 + i * 0.7
+        const x = -0.6 + Math.cos(a) * 7
+        const y = -10.6 + Math.sin(a) * 5.8
+        const w = Math.sin(t * 6 + i) * 0.3
+        fine(() => poly(c, [x - Math.sin(a) * 0.9, y + Math.cos(a) * 0.9, x + Math.cos(a + w) * 2.4, y + Math.sin(a + w) * 2.4, x + Math.sin(a) * 0.9, y - Math.cos(a) * 0.9], F))
+      }
+    legAt(-0.2, LEG)
+    if (diving) wing(-1, -13.4, -2.9, 12, F, true)
+    else if (out) wing(-2, -12.2, 2.5 + Math.sin(t * 2) * 0.05, 9.5, F, true)
+    else if (flick) wing(0.6, -13.6, -0.3 + Math.sin(t * 18) * 0.25, 10.5, F, true)
+    else if (spread) wing(-1.6, -14, -2.3 + beat2, 12.5, F, true)
+    else wing(2.2, -13.2, 2.78, 9.5, '#a85e32', true)
+    // baş: yuvarlak, beyaz gırtlak, soluk kaş; ince kıvrık gaga
+    let hx = 5
+    let hy = -16.2
+    let ha = 0
+    if (nap) [hx, hy, ha] = [4.4, -14.2, 0.5]
+    else if (out) [hx, hy, ha] = [5.6, -13.4, 0.42]
+    else if (diving) [hx, hy, ha] = [5.6, -15.4, 0.1]
+    else if (load) [hx, hy, ha] = [4.8, -17.2, -0.15]
+    else if (crouch) [hx, hy, ha] = [5.2, -15, 0.1]
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(ha)
+    blob(c, () => c.ellipse(0, 0, 3.9, 3.6, -0.1, 0, Math.PI * 2), F, shade(SH))
+    blob(c, () => c.ellipse(1.2, 2, 2.4, 1.6, -0.3, 0, Math.PI * 2), THROAT)
+    hair(c, [-2.2, -2.2, 0, -3.3, 2.2, -2.8], 0.5, 'rgba(240,170,110,0.5)')
+    // kaş çizgisi
+    hair(c, [-1.6, -1.6, 0.6, -2.2, 2.8, -1.4], 0.45, 'rgba(250,236,210,0.85)')
+    fine(() =>
+      blob(
+        c,
+        () => {
+          c.moveTo(2.6, -0.6)
+          c.quadraticCurveTo(6, -0.6, 8.4, 1.6)
+          c.quadraticCurveTo(6, 0.6, 2.8, 0.7)
+        },
+        BEAK,
+        shade(SH),
+      ),
+    )
+    // gagada çamur topu: fırlatmadan önce
+    if (load) {
+      ell(c, 8.4, 1.8, 1.5, 1.3, MUD, SH)
+      dab(c, 8, 1.3, 0.5, 0.35, 'rgba(220,180,140,0.5)')
+    }
+    eye(c, 0, -0.6, mood === 'dizzy' ? 2.2 : 2, mood, t, LINE)
+    if (!load) mouth(c, 3.2, 1.4, 0.8, mood, t, LINE)
+    aura(c, mood, t, -3, -3.2, 8.6, 0.8)
+    c.restore()
+    // fırlatırken saçılan çamur damlaları
+    if (flick)
+      for (let i = 0; i < 4; i++) {
+        const k = frac(t * 2 + i / 4)
+        c.save()
+        c.globalAlpha *= 1 - k
+        dab(c, 8 + k * 6 + i, -14 + i * 1.2 + k * 3, 0.6, 0.5, MUD)
+        c.restore()
+      }
+    // yorgunken dökülen tüy
+    if (out)
+      for (let i = 0; i < 2; i++) {
+        const k = frac(t * 0.7 + i / 2)
+        c.save()
+        c.globalAlpha *= 1 - k
+        c.translate(-4 + i * 7 + Math.sin(k * 9) * 1.4, -16 + k * 14)
+        c.rotate(Math.sin(k * 7) * 0.8)
+        dab(c, 0, 0, 0.5, 1.5, F)
+        c.restore()
+      }
+    c.restore()
+  },
   // TASLAK: artist ajanı Cusco boss çizimini yazar
   cusco: (c, b, mood, t) => PAINT.buenosaires(c, b, mood, t),
 }

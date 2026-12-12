@@ -588,10 +588,10 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Kumsalda bir satıcı ‘Mate! Biscoito Globo!’ diye seslendi.', 'On the beach a vendor called out ‘Mate! Biscoito Globo!’.'],
   ],
   buenosaires: [
-    ['TASLAK: Buenos Aires bayrak sözü 1.', 'TASLAK: Buenos Aires flag line 1.'],
-    ['TASLAK: Buenos Aires bayrak sözü 2.', 'TASLAK: Buenos Aires flag line 2.'],
-    ['TASLAK: Buenos Aires bayrak sözü 3.', 'TASLAK: Buenos Aires flag line 3.'],
-    ['TASLAK: Buenos Aires bayrak sözü 4.', 'TASLAK: Buenos Aires flag line 4.'],
+    ['Caminito’da bir çift kaldırımın ortasında tango yapıyor.', 'In Caminito a couple is dancing tango in the middle of the pavement.'],
+    ['Bir bandoneon derin bir nefes aldı, ağır bir tango başladı.', 'A bandoneon took a deep breath and a slow tango began.'],
+    ['Bir köpek gezdirici on köpekle birden karşıdan karşıya geçti.', 'A dog walker crossed the street with ten dogs at once.'],
+    ['Puente de la Mujer’in beyaz direği akşam güneşinde parladı.', 'The white mast of the Puente de la Mujer gleamed in the evening sun.'],
   ],
   cusco: [
     ['TASLAK: Cusco bayrak sözü 1.', 'TASLAK: Cusco flag line 1.'],

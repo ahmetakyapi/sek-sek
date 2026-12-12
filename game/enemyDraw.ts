@@ -5274,8 +5274,54 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, -2.6, -4.8, 0.5, 0.35, 'rgba(255,255,255,0.7)')
     }
   },
-  // TASLAK: artist ajanı Buenos Aires hatırasını çizer
-  buenosaires: (c) => KEEPSAKES.rio(c),
+  // Alfajor: çikolataya batırılmış iki yumuşak bisküvi, aradan taşan karamel renkli dulce de leche; üstte beyaz çikolata çizgileri
+  buenosaires: (c) => {
+    // alt bisküvi: koyu çikolata kaplı kalın disk
+    shape(
+      c,
+      () => {
+        c.ellipse(0, 2.6, 6.6, 2.6, 0, 0, Math.PI)
+        c.lineTo(-6.6, 0.8)
+        c.ellipse(0, 0.8, 6.6, 2.6, 0, Math.PI, 0, true)
+        c.closePath()
+      },
+      '#5a3220',
+      '#2e160c',
+    )
+    // dulce de leche: kenardan taşan karamel bant
+    shape(
+      c,
+      () => {
+        c.ellipse(0, 0.4, 6.8, 2.5, 0, 0, Math.PI)
+        c.lineTo(-6.8, -0.8)
+        c.ellipse(0, -0.8, 6.8, 2.5, 0, Math.PI, 0, true)
+        c.closePath()
+      },
+      '#d8913a',
+      '#8a4e14',
+    )
+    // üst bisküvi: parlak çikolata kubbe
+    shape(
+      c,
+      () => {
+        c.ellipse(0, -1.6, 6.4, 2.6, 0, 0, Math.PI)
+        c.lineTo(-6.4, -2.4)
+        c.ellipse(0, -2.4, 6.4, 2.8, 0, Math.PI, 0, true)
+        c.closePath()
+      },
+      '#6a3c24',
+      '#2e160c',
+    )
+    ell(c, 0, -2.6, 6.2, 2.6, '#7a4628', '#3e1e10')
+    if (!halo) {
+      // çikolatanın parlaklığı, karamel damlası, beyaz çikolata çizgileri
+      dab(c, -2.6, -3.6, 2.4, 0.8, 'rgba(255,226,190,0.45)')
+      dab(c, 4.2, 0.6, 0.9, 0.7, '#e8a64a')
+      dab(c, -5.4, 0.2, 0.7, 0.55, '#e8a64a')
+      line(c, [-4.2, -2.2, -2.4, -3.8, -0.6, -2, 1.2, -3.8, 3, -2.2, 4.4, -3.4], 0.45, '#f6eedc', false)
+      dab(c, 3.6, 3.2, 2, 0.6, 'rgba(30,12,6,0.35)')
+    }
+  },
   // TASLAK: artist ajanı Cusco hatırasını çizer
   cusco: (c) => KEEPSAKES.buenosaires(c),
 }

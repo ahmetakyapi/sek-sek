@@ -201,8 +201,8 @@ const LOOK: Record<CityKey, Look> = {
   // Rio de Janeiro: Şeker Somunu'nun ve Corcovado'nun ılık gri granit-gnays kayası, iri yuvarlanmış benekli bloklar; üstü taş silme,
   // altında Copacabana'nın siyah-beyaz dalgalı calçada şeridi
   rio: { mat: 'granite', cap: 'calcada' },
-  // TASLAK: Buenos Aires zemin malzemesi ve örtüsü
-  buenosaires: { mat: 'rock', cap: 'grass' },
+  // Buenos Aires: Puerto Madero rıhtımlarının ve La Boca ambarlarının kızıl tuğlası; üstü granit adoquín bordür taşı
+  buenosaires: { mat: 'brick', cap: 'stone' },
   // TASLAK: Cusco zemin malzemesi ve örtüsü
   cusco: { mat: 'rock', cap: 'grass' },
 }
