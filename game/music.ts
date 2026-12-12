@@ -260,8 +260,8 @@ export const SCALES: Record<CityKey, Makam> = {
   tokyo: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // TASLAK: Kyoto makamı (yalnız efektler; .claude/rules/ses.md)
   kyoto: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
-  // TASLAK: Seul makamı (yalnız efektler; .claude/rules/ses.md)
-  seul: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Seul: pyeongjo, Arirang'ın ve gugak'ın beş perdeli dizisi (sol-la-do-re-mi); boş perdeler bir alt komşuyu tekrarlar
+  seul: { root: 55, steps: [0, 2, 2, 5, 7, 9, 9, 12] },
   // TASLAK: Pekin makamı (yalnız efektler; .claude/rules/ses.md)
   pekin: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
   // TASLAK: Bangkok makamı (yalnız efektler; .claude/rules/ses.md)

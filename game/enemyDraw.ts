@@ -5406,8 +5406,54 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
   tokyo: (c) => KEEPSAKES.sirnak(c),
   // TASLAK: artist ajanı Kyoto hatırasını çizer
   kyoto: (c) => KEEPSAKES.tokyo(c),
-  // TASLAK: artist ajanı Seul hatırasını çizer
-  seul: (c) => KEEPSAKES.kyoto(c),
+  // Hotteok: Seul sokaklarının kışlık tatlı gözlemesi; katlanmış kâğıt bardağın içinde altın-kızıl, kenarları çıtır yassı pide,
+  // ortasındaki yarıktan esmer şeker şurubu, tarçın ve ay çekirdeği taşar
+  seul: (c) => {
+    // gözleme: bardağın arkasından taşan yuvarlak, kızarmış yüz
+    ell(c, 0, -2.2, 6.4, 5.2, '#d8913a', '#8a4e14')
+    if (!halo) {
+      dab(c, 0, -2, 5.2, 4.2, '#e8a84a')
+      dab(c, -2.6, -4.6, 2.2, 1, 'rgba(255,236,196,0.55)', -0.3)
+      // tavanın bıraktığı koyu kızarma lekeleri
+      for (const [x, y] of [[3.4, -4.4], [-4.2, -1.2], [2.6, 0.4], [-1.4, -5.8]] as const) dab(c, x, y, 0.9, 0.6, 'rgba(140,70,20,0.45)')
+      // kenarın çıtır, koyu kıvrımı
+      line(c, [-5.6, -0.6, -6, -2.6, -5.2, -5, -3, -6.8], 0.5, 'rgba(150,80,24,0.6)', false)
+      // ısırılmış köşeden taşan esmer şeker şurubu, ay çekirdekleri
+      shape(
+        c,
+        () => {
+          c.moveTo(1.2, -6.9)
+          c.quadraticCurveTo(3.4, -5.6, 5.8, -4.4)
+          c.quadraticCurveTo(4.8, -2.2, 3.6, -2.8)
+          c.quadraticCurveTo(2.2, -4.6, 1.2, -6.9)
+          c.closePath()
+        },
+        '#7a3c14',
+        '#3e1a08',
+      )
+      dab(c, 3.2, -5, 1, 0.35, 'rgba(255,200,120,0.55)', 0.5)
+      for (const [x, y] of [[4.4, -4], [2.6, -5.4]] as const) dab(c, x, y, 0.4, 0.25, '#f6eedc', 0.6)
+      line(c, [5.4, -3.4, 5.8, -1.4], 0.7, '#8a4614', false)
+    }
+    // katlanmış kâğıt bardak: alta doğru daralan, ağzı kıvrık
+    shape(
+      c,
+      () => {
+        c.moveTo(-6, 0.6)
+        c.lineTo(6, 0.6)
+        c.lineTo(4.4, 7)
+        c.lineTo(-4.4, 7)
+        c.closePath()
+      },
+      '#f4ecd8',
+      '#9a8a6a',
+    )
+    if (!halo) {
+      line(c, [-6, 0.9, 6, 0.9], 0.8, '#c83a2e', false)
+      line(c, [-5.3, 3.4, 5.3, 3.4], 0.5, '#2e7a6e', false)
+      dab(c, -3.4, 4.6, 0.8, 1.6, 'rgba(255,255,255,0.6)', 0.2)
+    }
+  },
   // TASLAK: artist ajanı Pekin hatırasını çizer
   pekin: (c) => KEEPSAKES.seul(c),
   // TASLAK: artist ajanı Bangkok hatırasını çizer
@@ -5823,6 +5869,28 @@ const BOAT_SKIN: Record<string, BoatSkin> = {
       const fl = Math.sin(t * 6) * 0.5
       for (const [k, col] of [[0, '#d8343a'], [1, '#fbf6ec'], [2, '#3a9a4a']] as const)
         poly(c, [gx, -14 + k * 1.3, gx - s * 5, -13.6 + k * 1.3 + fl, gx - s * 5, -12.3 + k * 1.3 + fl, gx, -12.7 + k * 1.3], col)
+    },
+  },
+  // Han Nehri su taksisi: ak gövde, gök mavisi şerit, kıçta yuvarlak camlı kabin, damında küçük sarı ışık ve Güney Kore bayrağı
+  seul: {
+    hull: '#f4f2ec',
+    hullD: '#a8a49a',
+    stripe: '#2e78c8',
+    port: '#9ac4dc',
+    deck: ['#9aa4b4', '#5a6474', '#e0e6ee'],
+    ring: '#e8573e',
+    flag: null,
+    top: (c, t, w, _bow, stern, s) => {
+      cabin(c, stern, s, w * 0.55, 8.5, '#f4f2ec', '#9a968c', '#2e4e6e')
+      const lx = stern + s * w * 0.3
+      line(c, [lx, -8.9, lx, -10.6], 0.6, '#5a6474', false)
+      dab(c, lx, -11, 0.9, 0.7, '#f6c835')
+      const gx = stern - s * 0.6
+      line(c, [gx, -0.4, gx, -13], 0.5, '#5a6474', false)
+      const fl = Math.sin(t * 6) * 0.4
+      poly(c, [gx, -13, gx - s * 5, -12.6 + fl, gx - s * 5, -9.6 + fl, gx, -10], '#fbf8f0', '#9a968c')
+      dab(c, gx - s * 2.5, -11.4 + fl * 0.5, 0.9, 0.9, '#c8342e')
+      dab(c, gx - s * 2.5, -10.9 + fl * 0.5, 0.9, 0.45, '#2e5ab4')
     },
   },
 }

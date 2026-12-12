@@ -3904,6 +3904,36 @@ export class Renderer {
         rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
+      case 'seul': {
+        // hotteok arabası (pojangmacha): turuncu branda, paslanmaz tezgâh, ızgarada kızaran hotteoklar, kâğıt bardaklar, buhar
+        rect(b, x - 4, bot - 10, 26, 10, '#b8bcc4')
+        rect(b, x - 4, bot - 10, 26, 1, '#e4e8ee')
+        rect(b, x - 4, bot - 5, 26, 1, '#8a8e96')
+        rect(b, x, bot - 12, 18, 2, '#3a3436')
+        for (let i = 0; i < 4; i++) {
+          rect(b, x + 1 + i * 4, bot - 14, 3, 2, '#c8823a')
+          rect(b, x + 1 + i * 4, bot - 14, 2, 1, '#e8b46a')
+        }
+        for (const dx of [19, 22]) {
+          rect(b, x + dx, bot - 14, 2, 4, '#f4ecd8')
+          rect(b, x + dx, bot - 14, 2, 1, '#c83a2e')
+        }
+        for (let i = 0; i < 3; i++) {
+          const k = (this.t * 0.8 + i / 3) % 1
+          rect(b, x + 3 + i * 5 + Math.round(Math.sin(k * 6 + i)), bot - 16 - Math.round(k * 7), 1, 2, `rgba(255,255,255,${(0.55 * (1 - k)).toFixed(2)})`)
+        }
+        rect(b, x - 6, bot - 31, 1, 21, '#5a5a62')
+        rect(b, x + 25, bot - 31, 1, 21, '#5a5a62')
+        rect(b, x - 7, bot - 32, 34, 3, '#e8782a')
+        rect(b, x - 7, bot - 32, 34, 1, '#f49a5a')
+        rect(b, x - 7, bot - 29, 34, 1, 'rgba(40,20,10,0.3)')
+        // tabela: hangeul yerine iki sıcak renk şerit
+        rect(b, x + 4, bot - 28, 12, 4, '#f4ecd8')
+        rect(b, x + 5, bot - 27, 4, 1, '#c83a2e')
+        rect(b, x + 10, bot - 27, 5, 1, '#3a3436')
+        rect(b, x + 5, bot - 25.5, 8, 1, '#3a3436')
+        break
+      }
       case 'rio': {
         // brigadeiro tezgâhı: önü yeşil boyalı tahta, sarı şerit; tepside kâğıt kapsüllerde çikolata kırıntılı brigadeirolar,
         // yanında pipetli yeşil hindistancevizi; yeşil-sarı çizgili tente
@@ -6024,6 +6054,18 @@ export class Renderer {
         for (const dx of [4, 16]) {
           disc(b, x + dx, bot - 3, 3, '#222226')
           disc(b, x + dx, bot - 3, 1.4, '#f4f4f0')
+        }
+        break
+      }
+      case 'seul': {
+        // onggi küpleri: avluda sıra sıra sırlı kahverengi kimchi küpleri, kapakları ve sırın parıltısı
+        for (const [dx, w, h] of [[0, 7, 9], [7, 9, 12], [17, 6, 7]] as const) {
+          rect(b, x + dx + 1, bot - h, w - 2, h, '#6a3e24')
+          rect(b, x + dx, bot - h + 2, w, h - 4, '#6a3e24')
+          rect(b, x + dx + 1, bot - h + 2, 1, h - 4, '#9a6440')
+          rect(b, x + dx + 2, bot - h - 1, w - 4, 1, '#4a2a18')
+          rect(b, x + dx + w / 2 - 1, bot - h - 2, 2, 1, '#4a2a18')
+          rect(b, x + dx + 1, bot - h + 3, w - 2, 1, '#8a5432')
         }
         break
       }

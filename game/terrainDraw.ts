@@ -38,7 +38,7 @@ type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'c
  *  Portekiz mozaiği (calçada) şeridi (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot; pflaster: taş silmenin altında
  *  Berlin kaldırımının yelpaze (Segmentbogen) dizili küçük granit küp taşları; zsolnay: taş silmenin altında Zsolnay'ın baklava
  *  desenli sırlı çini şeridi (yeşil, altın, kiremit) */
-type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay'
+type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong'
 /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
 type Layered = 'strata' | 'earth' | 'coal' | 'canyon' | 'sand'
 const layered = (m: Material): m is Layered => m === 'strata' || m === 'earth' || m === 'coal' || m === 'canyon' || m === 'sand'
@@ -209,8 +209,9 @@ const LOOK: Record<CityKey, Look> = {
   tokyo: { mat: 'rock', cap: 'grass' },
   // TASLAK: Kyoto zemin malzemesi ve örtüsü
   kyoto: { mat: 'rock', cap: 'grass' },
-  // TASLAK: Seul zemin malzemesi ve örtüsü
-  seul: { mat: 'rock', cap: 'grass' },
+  // Seul: saray teraslarının ve Hanyang surunun açık gri kesme granit blokları; üstü taş silme, altında saray saçaklarının
+  // dancheong şeridi (yeşil-mavi zeminde kızıl ve ak lotus beneği)
+  seul: { mat: 'ashlar', cap: 'dancheong' },
   // TASLAK: Pekin zemin malzemesi ve örtüsü
   pekin: { mat: 'rock', cap: 'grass' },
   // TASLAK: Bangkok zemin malzemesi ve örtüsü
@@ -1112,7 +1113,7 @@ export class TerrainHD {
       // yüzeyin yaşanmışlığı: örtünün altından sarkan yosun, kök, akıntı izi, liken, çatlağa dolmuş kar
       for (const inside of this.zone ? [false, true] : [false]) {
       const lk = this.lookAt(inside)
-      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' ? 'stone' : lk.cap
+      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' ? 'stone' : lk.cap
       const patch = new Path2D()
       const fleck = new Path2D()
       const line = new Path2D()
@@ -2612,6 +2613,10 @@ export class TerrainHD {
       this.zsolnay(c, x0, x1, y)
       cap = 'stone'
     }
+    if (cap === 'dancheong') {
+      seulDancheong(c, x0, x1, y)
+      cap = 'stone'
+    }
     const color = cap === 'snow' ? '#eef5fc' : cap === 'dry' ? mix(DRY, s.tileTop, 0.18) : s.tileTop
     const grassy = cap === 'grass' || cap === 'dry'
     // örtünün kalınlığı (x'e göre): taşta düz; çimende yuvarlak öbekler, yer yer sarkan tutam; karda yumuşak, iri sarkmalar
@@ -3509,3 +3514,54 @@ export class TerrainHD {
 
 /** parça tuvalinin kenar payı (dünya pikseli): dış hat ve çimen taşsın */
 const MARGIN = 4
+
+/** Seul: saray saçaklarının dancheong şeridi; yeşil-mavi (noerok) zeminde mutlak kafeste dizili kızıl lotus beneği, ak halkası ve
+ *  sarı göbeği, aralarında lacivert-ak kuşak çizgileri. Kareler mutlak kafeste: koşu hangi hücrede kesilirse kesilsin aynı */
+function seulDancheong(c: Ctx, x0: number, x1: number, y: number) {
+  const P = 7
+  const top = y + 3.2
+  const h = 5.2
+  const a = x0 + 1.5
+  const b = x1 - 1.5
+  if (b - a < 3) return
+  c.fillStyle = '#2e7a6e'
+  c.fillRect(a, top, b - a, h)
+  c.fillStyle = '#1e3e6a'
+  c.fillRect(a, top, b - a, 0.8)
+  c.fillRect(a, top + h - 0.8, b - a, 0.8)
+  c.fillStyle = 'rgba(255,255,255,0.75)'
+  c.fillRect(a, top + 0.8, b - a, 0.4)
+  c.fillRect(a, top + h - 1.2, b - a, 0.4)
+  const ring = new Path2D()
+  const lotus = new Path2D()
+  const core = new Path2D()
+  const bar = new Path2D()
+  const cy = top + h / 2
+  for (let k = Math.floor(a / P); k * P < b; k++) {
+    const cx = k * P + P / 2
+    if (cx - 2.2 >= a && cx + 2.2 <= b) {
+      ring.moveTo(cx + 2.1, cy)
+      ring.arc(cx, cy, 2.1, 0, Math.PI * 2)
+      lotus.moveTo(cx + 1.5, cy)
+      lotus.arc(cx, cy, 1.5, 0, Math.PI * 2)
+      core.moveTo(cx + 0.6, cy)
+      core.arc(cx, cy, 0.6, 0, Math.PI * 2)
+    }
+    const ex = k * P
+    if (ex - 0.5 > a && ex + 0.5 < b) bar.rect(ex - 0.4, top + 1.4, 0.8, h - 2.8)
+  }
+  c.fillStyle = '#f4eee0'
+  c.fill(ring)
+  c.fillStyle = '#c83a2e'
+  c.fill(lotus)
+  c.fillStyle = '#f2c84a'
+  c.fill(core)
+  c.fillStyle = '#e88a5a'
+  c.fill(bar)
+  c.strokeStyle = 'rgba(40,26,30,0.35)'
+  c.lineWidth = 0.6
+  c.beginPath()
+  c.moveTo(a, top + h + 0.3)
+  c.lineTo(b, top + h + 0.3)
+  c.stroke()
+}

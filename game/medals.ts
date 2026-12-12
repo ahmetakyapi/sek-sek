@@ -73,7 +73,7 @@ export const SOLVER_TIME: Record<string, number> = {
   cusco: 87.8,
   tokyo: 60, // TASLAK: npx tsx scripts/solver-time.ts tokyo
   kyoto: 60, // TASLAK: npx tsx scripts/solver-time.ts kyoto
-  seul: 60, // TASLAK: npx tsx scripts/solver-time.ts seul
+  seul: 104.3,
   pekin: 60, // TASLAK: npx tsx scripts/solver-time.ts pekin
   bangkok: 60, // TASLAK: npx tsx scripts/solver-time.ts bangkok
   semerkant: 60, // TASLAK: npx tsx scripts/solver-time.ts semerkant
@@ -151,7 +151,7 @@ export const BOSS_TIME: Record<string, number> = {
   cusco: 30,
   tokyo: 40, // TASLAK: npx tsx scripts/bossbot.ts tokyo ("insan paylı")
   kyoto: 40, // TASLAK: npx tsx scripts/bossbot.ts kyoto ("insan paylı")
-  seul: 40, // TASLAK: npx tsx scripts/bossbot.ts seul ("insan paylı")
+  seul: 19,
   pekin: 40, // TASLAK: npx tsx scripts/bossbot.ts pekin ("insan paylı")
   bangkok: 40, // TASLAK: npx tsx scripts/bossbot.ts bangkok ("insan paylı")
   semerkant: 40, // TASLAK: npx tsx scripts/bossbot.ts semerkant ("insan paylı")
