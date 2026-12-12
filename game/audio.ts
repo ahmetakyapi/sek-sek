@@ -674,6 +674,15 @@ export class Sound {
         // köprü kalktı ya da indi: tahtanın tok, yumuşak sesi ve kısa hışırtı
         this.tone(130 * vary, 0.2, 'sine', 0.045, -30, now)
         return this.noise(0.25, 0.02, 500, now, 0.5, 'lowpass')
+      case 'gearTick':
+        // saat dişlisi dönecek: çarkın iki kısık, tahta gibi tok tik-taku ve göbekteki küçük pirinç zilin tek vuruşu
+        this.noise(0.03, 0.03, 2600 * vary, now, 1.4, 'bandpass')
+        this.noise(0.03, 0.025, 1900 * vary, now + 0.2, 1.4, 'bandpass')
+        return this.chime(this.scaleNote(7, 1), 0.03, now + 0.36, 0.45)
+      case 'waltzTurn':
+        // vals pisti dönecek: ölçünün "iki-üç"ü gibi, makamdan aşağı inen iki yumuşak çan
+        this.chime(this.scaleNote(4, 1), 0.03, now, 0.3)
+        return this.chime(this.scaleNote(2, 1), 0.03, now + 0.2, 0.35)
       case 'perfect':
         ;[0, 4, 7, 12].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.05, now + i * 0.04, 0.35))
         return

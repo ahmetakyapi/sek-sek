@@ -157,6 +157,10 @@ export type GameEvent =
   | { type: 'bridgeBell' }
   /** açılır köprü kalktı ya da indi (yakındaysa): tahta gıcırtısı yerine yumuşak bir tok ses */
   | { type: 'bridgeMove' }
+  /** saat dişlisi birazdan dönecek (yakındaysa): saat çarkının iki kısık tik-taku ve göbekteki küçük zil */
+  | { type: 'gearTick' }
+  /** vals pisti ölçü sonunda yön değiştirecek (yakındaysa): üçüncü vuruşta iki yumuşak çan */
+  | { type: 'waltzTurn' }
   | { type: 'freeze' }
   | { type: 'thaw' }
   | { type: 'shriek'; x: number; y: number }

@@ -235,7 +235,7 @@ export const SINK = { rate: 11, depth: 11, under: 1.5, rise: 26 }
  */
 export const VEHICLE = { speed: 64, back: 96, board: 0.4, rest: 1, lonely: 2.5, maxRun: 30 }
 /** aracın hattını bitiren karolar (aracın satırında): duvar, ray sonu ve öbür katı karolar */
-const VEHICLE_STOP = '#|IiX=78()[]{}D%G6,-/^v'
+const VEHICLE_STOP = '#|IiX=78ş()[]{}D%G6,-/^v'
 
 /**
  * Açılır köprü döngüsü (saate bağlı, `period` = down + up = 6 sn): saat 0'da iner; `down` saniye iner (yürünür), `up` saniye
@@ -248,6 +248,46 @@ export function drawPhase(clock: number): { up: boolean; warn: boolean; ph: numb
   const period = DRAW_CYCLE.down + DRAW_CYCLE.up
   const ph = ((clock % period) + period) % period
   return { up: ph >= DRAW_CYCLE.down, warn: ph >= DRAW_CYCLE.down - DRAW_CYCLE.warn && ph < DRAW_CYCLE.down, ph }
+}
+
+/**
+ * Dönen saat dişlisi (`ç`, Prag'ın Orloj'u; 12 Aralık 2026): bir satırdaki bitişik `ç` tek dişlidir (karo fizikte boşluk).
+ * Göbek karoların ortasında, göbek satırının alt kenarında (yürüme yüzeyi) durur; dört kolun ucunda birer tepsi (`ç` sayısı kadar
+ * geniş: 2 yaz) `r` piksel yarıçapla saat yönünde döner ve hep yatay kalır. Saate bağlı döngü (`rest + turn` = 2,8 sn, saat 0'da
+ * durur): kollar 12, 3, 6, 9'da `rest` sn bekler (tepedeki tepsi tepede kısa bekler), sonra `turn` sn'de çeyrek tur döner
+ * (yumuşak kalkış ve duruş). Dururken tepsiler karo kafesine oturur: 9 ve 3'teki tepsinin üstü göbeğin yürüme yüzeyiyle, tepedeki
+ * 4 karo yukarıyla, dipteki 4 karo aşağıyla aynı hizada; 2 karoluk göbekte 9'daki tepsinin sol ucu göbeğin sol karosundan 4 karo,
+ * 3'tekinin sağ ucu sağ karosundan 4 karo ötede (9 ile 3'ün dış uçları arası 10 karo: dash'li zıplayış aşamaz). Dönmeden `warn` sn
+ * önce göbekteki çekiç zile vurur, mücevher yanıp söner (render) ve yakındaki (14 karo) oyuncuya tik-tak (`gearTick`). Tepsi
+ * üstündekini taşır; taşırken oyuncu taşa girecekse tepsiden düşer (kimse sıkışmaz). Aynalı haritada saatin tersine döner.
+ */
+export const GEAR = { r: 4 * T, rest: 1.4, turn: 1.4, warn: 0.45 }
+/** dişlinin verilen saatteki dönüşü (radyan, saat yönünde artar), evre içindeki saniye, uyarı anı mı, dönüyor mu */
+export function gearPhase(clock: number): { turned: number; ph: number; warn: boolean; moving: boolean } {
+  const period = GEAR.rest + GEAR.turn
+  const k = Math.floor(clock / period)
+  const ph = clock - k * period
+  const u = ph <= GEAR.rest ? 0 : (ph - GEAR.rest) / GEAR.turn
+  const ease = (1 - Math.cos(Math.PI * u)) / 2
+  return { turned: (k + ease) * (Math.PI / 2), ph, warn: ph >= GEAR.rest - GEAR.warn && ph < GEAR.rest, moving: ph > GEAR.rest }
+}
+
+/**
+ * Vals pisti (`ş`, Viyana'nın balo salonu; 12 Aralık 2026): yürüyen bandın (`7` `8`) üç vuruşluk akrabası. Fizikte tam katı taş
+ * (`World.waltz` karoları ayrı tutar); üstünde duran bandın hızıyla (`BELT.speed`) taşınır, pistten zıplayan hızın `BELT.carry`
+ * katını yanına alır (bantla aynı). Yönü saate bağlı: ölçü `beat` sn'lik üç vuruştur (BİR-iki-üç); çift ölçüde sağa, tek ölçüde
+ * sola iter (saat 0'da sağa). Bütün pistler aynı anda döner. Ölçünün üçüncü vuruşu uyarıdır: kakma lambaları ve oklar yanıp söner,
+ * gelecek yönün oku belirir (render), yakındaki (14 karo) oyuncuya iki yumuşak çan (`waltzTurn`). Aynalı haritada yön ters.
+ * Ölçü: bir ölçüde duran oyuncu `BELT.speed * 3 * beat` = 108 px (~6,75 karo) kayar.
+ */
+export const WALTZ = { beat: 0.6 }
+/** vals pistinin verilen saatteki yönü, ölçünün kaçıncı vuruşu (0: BİR), uyarı vuruşu mu ve vuruş içindeki pay (0..1) */
+export function waltzPhase(clock: number, mirror = false): { dir: 1 | -1; beat: number; warn: boolean; u: number } {
+  const n = Math.floor(clock / WALTZ.beat)
+  const bar = Math.floor(n / 3)
+  const beat = ((n % 3) + 3) % 3
+  const dir = ((bar % 2 === 0 ? 1 : -1) * (mirror ? -1 : 1)) as 1 | -1
+  return { dir, beat, warn: beat === 2, u: clock / WALTZ.beat - n }
 }
 
 /** tam zamanında yay: yaya inerken zıplama basılıysa (tampon içinde) sekiş bu kat güçlü */
@@ -444,8 +484,9 @@ export interface Portal extends Box {
 }
 
 export interface Platform extends Box {
-  /** x/y: gidip gelir · o: çember çizer (sema) · b: binince yükselen balon · h: horon halkası (ritimle zıplar) · f: yüzen ada (basınca batar) */
-  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v'
+  /** x/y: gidip gelir · o: çember çizer (sema) · b: binince yükselen balon · h: horon halkası (ritimle zıplar) · f: yüzen ada (basınca batar) ·
+   *  v: binilen araç · g: saat dişlisinin tepsisi (GEAR; cx, cy, r, a0: kolun açısı) */
+  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v' | 'g'
   /** yüzen ada: suyun altında kalacağı süre (sn); 0 ise yüzeyde (üstüne basılır) */
   under?: number
   /** binilen araç (v, VEHICLE): görünüm, durak (x), durum (0 durakta, 1 binildi, 2 gidiyor, 3 hattın sonunda, 4 dönüyor),
@@ -716,6 +757,12 @@ export class World {
   /** açılır köprü karosunun köprüsü (y * cols + x → drawSpans sırası) */
   private readonly drawOf = new Map<number, number>()
   hasDraw = false
+  /** saat dişlileri (GEAR): göbeğin merkezi, yarıçap, tepsi genişliği, dönüş yönü (1: saat yönü); tepsiler platforms'ta (axis 'g') */
+  readonly gears: Array<{ cx: number; cy: number; r: number; w: number; dir: 1 | -1 }> = []
+  hasGear = false
+  /** vals pisti karoları (y * cols + x; WALTZ): fizikte SOLID, yönü saatten */
+  readonly waltz = new Set<number>()
+  hasWaltz = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
   private frostLast = -1
@@ -910,6 +957,20 @@ export class World {
             this.belts.set(ty * this.cols + tx, ch === '7' ? 1 : -1)
             this.hasBelt = true
             break
+          case 'ş':
+            // vals pisti: fizikte taş; yönü saatten (üstünde duranı updatePlayer bant gibi taşır)
+            this.set(tx, ty, SOLID)
+            this.waltz.add(ty * this.cols + tx)
+            this.hasWaltz = true
+            break
+          case 'ç': {
+            // saat dişlisi: bitişik karolar tek dişli; karo boşluk kalır, dört tepsi göbeğin çevresinde döner
+            if (row[tx - 1] === ch) break
+            let n = 1
+            while (row[tx + n] === ch) n++
+            this.makeGear(tx, ty, n)
+            break
+          }
           case '0':
             this.realmGates.push({ x: px, y: py, w: T, h: T })
             this.hasRealm = true
@@ -1033,7 +1094,7 @@ export class World {
           }
           case 'Y': {
             let d = ty + 1
-            while (d < map.length && !'#I=X78'.includes(map[d][tx] ?? ' ')) d++
+            while (d < map.length && !'#I=X78ş'.includes(map[d][tx] ?? ' ')) d++
             this.hammers.push({ x: px, top: py, bottom: (d - 1) * T, offset: (ox * 0.37) % HAMMER_CYCLE })
             break
           }
@@ -1160,6 +1221,24 @@ export class World {
       }
   }
 
+  /**
+   * Saat dişlisi (GEAR): göbek karoların ortasında, satırın alt kenarında; dört tepsi 12, 3, 6, 9'dan başlar. Aynalı haritada
+   * saatin tersine döner (asıl dişlinin ayna görüntüsü: kolların takımı simetrik).
+   */
+  private makeGear(tx: number, ty: number, n: number) {
+    const w = n * T
+    const cx = tx * T + w / 2
+    const cy = (ty + 1) * T
+    const dir: 1 | -1 = this.level.mirror ? -1 : 1
+    this.gears.push({ cx, cy, r: GEAR.r, w, dir })
+    for (let i = 0; i < 4; i++) {
+      const a0 = (i * Math.PI) / 2
+      const a = a0 - Math.PI / 2
+      this.platforms.push({ x: cx + Math.cos(a) * GEAR.r - w / 2, y: cy + Math.sin(a) * GEAR.r, w, h: 6, axis: 'g', min: 0, max: 0, dir, speed: 0, dx: 0, dy: 0, cx, cy, r: GEAR.r, a0 })
+    }
+    this.hasGear = true
+  }
+
   private makePlatform(map: string[], tx: number, ty: number, n: number, axis: Platform['axis']): Platform {
     const w = n * T
     const x = tx * T
@@ -1277,6 +1356,27 @@ export class World {
       // taşı: yatayda duvara çarpmasın (çarpacaksa oyuncu yerinde kalır, araçtan kayar; ezilmez)
       if (pl.dx !== 0 && !this.boxHitsSolid(p.x + pl.dx, p.y, p.w, p.h)) p.x += pl.dx
       p.y = pl.y - p.h
+    }
+  }
+
+  /**
+   * Saate bağlı uyarı sesleri: dişli dönmeden önce tik-tak (`gearTick`), vals pisti yön değiştirmeden önce (ölçünün üçüncü
+   * vuruşu) iki çan (`waltzTurn`). Yalnız yakındaki (14 karo yan, 10 karo dikey) oyuncuya.
+   */
+  private clockCues(clock0: number) {
+    const p = this.player
+    if (p.dead) return
+    const px = (p.x + p.w / 2) / T
+    const py = p.y / T
+    if (this.hasGear && gearPhase(this.clock).warn && !gearPhase(clock0).warn) {
+      if (this.gears.some((g) => Math.abs(g.cx / T - px) < 14 + g.r / T && Math.abs(g.cy / T - py) < 10 + g.r / T)) this.events.push({ type: 'gearTick' })
+    }
+    if (this.hasWaltz && waltzPhase(this.clock).warn && !waltzPhase(clock0).warn) {
+      const cx = Math.floor(px)
+      const cy = Math.floor(py)
+      let near = false
+      for (let ty = cy - 10; ty <= cy + 10 && !near; ty++) for (let tx = cx - 14; tx <= cx + 14 && !near; tx++) if (tx >= 0 && tx < this.cols && this.waltz.has(ty * this.cols + tx)) near = true
+      if (near) this.events.push({ type: 'waltzTurn' })
     }
   }
 
@@ -1534,6 +1634,7 @@ export class World {
     this.updatePlatforms(dt)
     if (this.hasTide) this.tideCue(clock0)
     if (this.hasDraw) this.updateDraw(clock0)
+    if (this.hasGear || this.hasWaltz) this.clockCues(clock0)
     this.updateCrumbles(dt)
     this.updateRhythm()
     if (this.hasFrost) this.updateFrost()
@@ -1672,6 +1773,7 @@ export class World {
       else if (pl.axis === 'o' && pl.cx !== undefined && pl.cy !== undefined && pl.r !== undefined) pad(pl.cx - pl.r, pl.cy - pl.r, pl.cx + pl.r + pl.w, pl.cy + pl.r + pl.h)
       else if (pl.axis === 'f') pad(pl.x, pl.min, pl.x + pl.w, pl.max + pl.h, 3 * T, 4 * T, 3 * T)
       else if (pl.axis === 'v') pad(pl.min, pl.y, pl.max + pl.w, pl.y + pl.h, 3 * T, 4 * T, 3 * T)
+      else if (pl.axis === 'g') pad(pl.cx! - pl.r! - pl.w / 2, pl.cy! - pl.r!, pl.cx! + pl.r! + pl.w / 2, pl.cy! + pl.r! + pl.h)
       else pad(pl.x, pl.y - HORON.lift - 6 * T, pl.x + pl.w, pl.y + pl.h)
     }
     for (const h of this.hammers) pad(h.x - T, h.top, h.x + 2 * T, h.bottom, 2 * T, T, 2 * T)
@@ -1693,6 +1795,14 @@ export class World {
       }
     // açılır köprü: kalkmasını beklemek zorunlu, altındaki sudan yüzüp çıkan cezalanmasın
     for (const s of this.drawSpans) pad(s.x0 * T, s.ty * T, s.x1 * T + T, s.ty * T + T, 3 * T, 4 * T, 4 * T)
+    // vals pisti: doğru ölçüyü beklemek zorunlu (satırdaki bitişik karolar tek kutu)
+    for (let ty = 0; ty < this.rows; ty++)
+      for (let tx = 0; tx < this.cols; tx++) {
+        if (!this.waltz.has(ty * this.cols + tx) || this.waltz.has(ty * this.cols + tx - 1)) continue
+        let x1 = tx
+        while (x1 + 1 < this.cols && this.waltz.has(ty * this.cols + x1 + 1)) x1++
+        pad(tx * T, ty * T, x1 * T + T, ty * T + T, 3 * T, 4 * T, T)
+      }
   }
 
   /** köpeği yeniden doğuş yerine (ya da verilen ayak noktasına) koyar: iz silinir, bekler */
@@ -1738,6 +1848,24 @@ export class World {
         pl.dy = ny - pl.y
         pl.y = ny
         if (ridden && p.onPlatform === pl) p.y = pl.y - p.h
+        continue
+      }
+      if (pl.axis === 'g') {
+        // saat dişlisinin tepsisi: konumu saatten (GEAR), hep yatay; taşırken oyuncu taşa girecekse tepsiden düşer
+        const a = pl.a0! + pl.dir * gearPhase(this.clock).turned - Math.PI / 2
+        const nx = pl.cx! + Math.cos(a) * pl.r! - pl.w / 2
+        const ny = pl.cy! + Math.sin(a) * pl.r!
+        pl.dx = nx - pl.x
+        pl.dy = ny - pl.y
+        pl.x = nx
+        pl.y = ny
+        if (!p.dead && p.onPlatform === pl) {
+          if (pl.dx !== 0 && !this.boxHitsSolid(p.x + pl.dx, p.y, p.w, p.h)) p.x += pl.dx
+          if (this.boxHitsSolid(p.x, pl.y - p.h, p.w, p.h)) {
+            p.onPlatform = null
+            p.grounded = false
+          } else p.y = pl.y - p.h
+        }
         continue
       }
       if (pl.axis === 'o' || pl.axis === 'b' || pl.axis === 'h') {
@@ -2419,6 +2547,8 @@ export class World {
         if (x + p.w <= pl.x || x >= pl.x + pl.w) continue
         // suya gömülmüş yüzen adaya basılmaz
         if (pl.under) continue
+        // saat dişlisinin tepsisi taşa yaklaşırken üstündekini taşa sokmaz: o an basılmaz (düşen düşer)
+        if (pl.axis === 'g' && this.boxHitsSolid(x, pl.y - p.h, p.w, p.h)) continue
         const top = pl.y
         if (prevBottom <= top + Math.max(1, Math.abs(pl.dy) + 1) && bottom >= top) {
           const cand = top - p.h
@@ -2523,6 +2653,8 @@ export class World {
         p.onIce = this.tile(cx, ty) === ICE || !!this.level.slippery
         p.onWet = this.tile(cx, ty) === WET
         if (this.hasBelt) p.belt = this.belts.get(ty * this.cols + cx) ?? 0
+        // vals pisti bant gibi taşır; yönü ölçüden (WALTZ)
+        if (this.hasWaltz && this.waltz.has(ty * this.cols + cx)) p.belt = waltzPhase(this.clock, this.level.mirror).dir
       }
     } else {
       p.y = ny
@@ -3194,7 +3326,9 @@ export class World {
     const pl = q.onPlatform
     if (pl && !q.dead) {
       if (pl.dx !== 0 && !this.boxHitsSolid(q.x + pl.dx, q.y, q.w, q.h)) q.x += pl.dx
-      q.y = pl.y - q.h
+      // saat dişlisi eşi de taşa sokmaz: tepsiden düşer
+      if (pl.axis === 'g' && this.boxHitsSolid(q.x, pl.y - q.h, q.w, q.h)) q.onPlatform = null
+      else q.y = pl.y - q.h
     }
     if (q.dead) {
       q.deadTimer -= dt

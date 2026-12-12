@@ -241,6 +241,12 @@ export const UI_EN: Record<string, string> = {
   'Kanal Teknesi': 'Canal Boat',
   'Tramvay': 'Tram',
   'Açılır Köprü': 'Drawbridge',
+  'Saat Dişlisi': 'Clock Gear',
+  'Vals Pisti': 'Waltz Floor',
+  'Yan yana iki karo bir dişli (göbek). Dört tepsisi dört karo yarıçapla saat yönünde döner, 12-3-6-9’da kısa bekler; dönmeden önce zil çalar. Tepsi binince taşır. Çevresinde dört karo boşluk bırak.':
+    'Two tiles side by side make one gear (the hub). Its four trays turn clockwise on a four-tile radius and pause briefly at 12, 3, 6 and 9; a bell rings before it turns. A tray carries whoever rides it. Leave four tiles of space around it.',
+  'Taş gibi katı; üstünde duranı bant gibi taşır ama yönü vals ölçüsüyle döner: üç vuruş sağa, üç vuruş sola. Üçüncü vuruşta lambalar yanıp söner, yön değişecek demektir.':
+    'Solid as stone; carries whoever stands on it like a belt, but its direction turns with the waltz: three beats right, three beats left. On the third beat the lamps blink: the direction is about to change.',
   'Üç karo yan yana, suyun en üst satırına koy (altı su). Binince kalkar, hattın öbür ucuna (ray sonu | ya da kıyı) gider; inince birkaç saniyede durağına döner.':
     'Three tiles side by side, on the top row of the water (water below). It sets off when you board, sails to the other end of its line (a rail end | or the quay) and returns to its stop a few seconds after you get off.',
   'Üç karo yan yana, sokağın üstüne koy. Binince kalkar, hattın öbür ucuna (ray sonu | ya da duvar) gider; inince birkaç saniyede durağına döner.':
