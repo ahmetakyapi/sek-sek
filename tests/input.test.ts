@@ -1,7 +1,36 @@
-import { describe, expect, it } from 'vitest'
-import { DEFAULT_KEYS, KEY_ACTIONS, bindKey, keyLabel, normalizeKeys, DEFAULT_DUO, bindDuo, normalizeDuo } from '../game/input'
+import { describe, expect, it, vi } from 'vitest'
+import { DEFAULT_KEYS, InputManager, KEY_ACTIONS, bindKey, keyLabel, normalizeKeys, DEFAULT_DUO, bindDuo, normalizeDuo } from '../game/input'
 
 describe('tuş atama', () => {
+  it('iki kare arasındaki kısa iniş basışını bir kez okur, moladan veya odak kaybından taşımaz', () => {
+    const events = new EventTarget()
+    vi.stubGlobal('window', events)
+    vi.stubGlobal('document', new EventTarget())
+    vi.stubGlobal('HTMLInputElement', class {})
+    const input = new InputManager()
+    input.setBindings(normalizeKeys({ down: ['KeyV'] }))
+    const press = (type: string) => events.dispatchEvent(Object.assign(new Event(type), { code: 'KeyV' }))
+    input.attach()
+    try {
+      press('keydown')
+      press('keyup')
+      expect(input.sample().down).toBe(true)
+      expect(input.sample().down).toBe(false)
+      press('keydown')
+      press('keyup')
+      input.clearPresses()
+      expect(input.sample().down).toBe(false)
+      press('keydown')
+      input.clearPresses()
+      expect(input.sample().down).toBe(true)
+      events.dispatchEvent(new Event('blur'))
+      expect(input.sample().down).toBe(false)
+    } finally {
+      input.detach()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('eksik ya da bozuk kayıt varsayılana döner', () => {
     expect(normalizeKeys(undefined)).toEqual(DEFAULT_KEYS)
     expect(normalizeKeys({ jump: [] })).toEqual(DEFAULT_KEYS)

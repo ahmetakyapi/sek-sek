@@ -424,8 +424,8 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
 
     const keys = new Set<string>()
     const latch = [
-      { jump: false, dash: false, padJump: false, padDash: false, padL: false, padR: false },
-      { jump: false, dash: false, padJump: false, padDash: false, padL: false, padR: false },
+      { jump: false, dash: false, down: false, padJump: false, padDash: false, padL: false, padR: false },
+      { jump: false, dash: false, down: false, padJump: false, padDash: false, padL: false, padR: false },
     ]
     const togglePause = () => {
       if (phase.current === 'run') {
@@ -450,16 +450,21 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
       }
       const pg = pingFromKey(k, keysRef.current)
       if (pg) ping(pg.who, pg.kind)
+      if (phase.current !== 'run') return
       latch.forEach((s, i) => {
         if (keysRef.current[i].jump.includes(k)) s.jump = true
         if (keysRef.current[i].dash.includes(k)) s.dash = true
+        if (keysRef.current[i].down.includes(k)) s.down = true
       })
     }
     const up = (e: KeyboardEvent) => {
       keys.delete(e.code)
       if (e.key === 'Meta') keys.clear()
     }
-    const blur = () => keys.clear()
+    const blur = () => {
+      keys.clear()
+      latch.forEach((s) => (s.jump = s.dash = s.down = false))
+    }
     // başlat düğmesinde kalan odak: Enter (dash) ya da Boşluk o düğmeye basmasın
     ;(document.activeElement as HTMLElement | null)?.blur?.()
     if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __coop: unknown }).__coop = world
@@ -480,7 +485,7 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
       inp.left = has(m.left)
       inp.right = has(m.right)
       inp.up = has(m.jump)
-      inp.down = has(m.down)
+      inp.down = s.down || has(m.down)
       inp.jump = has(m.jump)
       const p = list.length === 1 ? (i === 1 ? list[0] : undefined) : list[i]
       if (p) {
@@ -511,6 +516,7 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
       inp.dashPressed = s.dash
       s.jump = false
       s.dash = false
+      s.down = false
       return inp
     }
 
@@ -634,7 +640,7 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
         if (countLeft <= 0) {
           phase.current = 'run'
           world.started = true
-          latch.forEach((s) => (s.jump = s.dash = false))
+          latch.forEach((s) => (s.jump = s.dash = s.down = false))
           sound?.sfx('checkpoint')
         }
       }

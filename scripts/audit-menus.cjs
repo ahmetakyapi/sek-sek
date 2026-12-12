@@ -201,7 +201,7 @@ const SCREENS = {
   'kacis-odalari': [ALL, ['Modlar', 'Mücadeleler', 'Kaçış Odaları']],
   topluluk: [ALL, ['Modlar', 'Atölye', 'Topluluk Haritaları', 'wait:800']],
   // final ilk kez: Bayburt'u bitiren, finali henüz görmemiş yolcu (görmüş olan Bayburt'tan sonra Rize'ye geçer)
-  final: [{ ...ALL, sawEnding: false }, ['Şehrinde Oyna', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:1200', '▶ Defteri Kapat', 'wait:600'], '?sehir=bayburt'],
+  final: [{ ...ALL, sawEnding: false }, ['Serbest Gezi', 'Başla', 'wait:600', FINISH, '▶ Defteri Kapat', 'see:h2:has-text("Bütün Yol, Bir Bakışta")', 'wait:600'], '?sehir=bayburt'],
   'yaris-daveti': [SAVE, [], '?yaris=konya~ahmet'],
 }
 

@@ -112,6 +112,8 @@ export class InputManager {
   private keys = new Set<string>()
   private jumpLatch = false
   private dashLatch = false
+  // Tek basışla platformdan inme veya uçurtmayı bırakma iki kare arasına denk gelebilir.
+  private downLatch = false
   private prevPadJump = false
   private prevPadDash = false
   touch = { x: 0, y: 0, jump: false, dash: false }
@@ -132,6 +134,7 @@ export class InputManager {
     if (e.repeat) return
     if (this.bind.jump.includes(k)) this.jumpLatch = true
     if (this.bind.dash.includes(k)) this.dashLatch = true
+    if (this.bind.down.includes(k)) this.downLatch = true
     if (k === 'Escape' || k === 'KeyP') this.onPause?.()
     if (k === 'KeyR') (e.shiftKey ? this.onRestart : this.onRetry)?.()
   }
@@ -142,10 +145,7 @@ export class InputManager {
     // macOS'ta ⌘ basılıyken öteki tuşların bırakılışı gelmez: ⌘ kalkınca takılı tuş kalmasın
     if (e.key === 'Meta') this.keys.clear()
   }
-  private blur = () => {
-    this.keys.clear()
-    this.touch = { x: 0, y: 0, jump: false, dash: false }
-  }
+  private blur = () => this.clear()
 
   setBindings(b: KeyBindings) {
     this.bind = b
@@ -180,10 +180,16 @@ export class InputManager {
     this.touch.dash = false
   }
 
-  clear() {
-    this.keys.clear()
+  clearPresses() {
     this.jumpLatch = false
     this.dashLatch = false
+    this.downLatch = false
+  }
+
+  clear() {
+    this.keys.clear()
+    this.clearPresses()
+    this.stickDir = 0
     this.touch = { x: 0, y: 0, jump: false, dash: false }
   }
 
@@ -195,7 +201,7 @@ export class InputManager {
     i.left = b.left.some((c) => k.has(c))
     i.right = b.right.some((c) => k.has(c))
     i.up = k.has('ArrowUp') || k.has('KeyW')
-    i.down = b.down.some((c) => k.has(c))
+    i.down = this.downLatch || b.down.some((c) => k.has(c))
     i.jump = b.jump.some((c) => k.has(c)) || this.touch.jump
 
     // dokunmatik joystick: basmak için 0,28, bırakmak için 0,18 (eşikte titreyen başparmak yönü açıp kapatmasın)
@@ -229,8 +235,7 @@ export class InputManager {
 
     i.jumpPressed = this.jumpLatch
     i.dashPressed = this.dashLatch
-    this.jumpLatch = false
-    this.dashLatch = false
+    this.clearPresses()
     return i
   }
 }

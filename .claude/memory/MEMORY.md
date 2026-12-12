@@ -18,5 +18,7 @@
 - Yolcunun görünüm havuzu ve sahiplik anahtarı farklı amaçlar taşır. Özel parçanın uygunluğu havuzdan, ödeme ve kayıt ilgili yolcudan gelir. Deneme veya öneri kaydı değiştirmez.
 - Başlangıçta görünen sunucu HTML'i tıklamaya hazır olmayabilir. Yerel denetimde `?debug` ile `window.__mk.world()` kurulmasını bekle. Geliştirme sırasında yeniden derleme sayfayı değiştirdiyse adımı yeniden çalıştır.
 - Oyun ve fotoğraf saniyede 30 çizimle sınırlı menülerden ayrı ölçülür. Oyun simülasyonu 1/120 saniyelik sabit adımla çalışır. Saldırının hedefini simülasyon belirler, görsel işaret aynı veriyi okur.
+- Yakınlaştırmayı oyun alanındaki `touch-action` ile yönet. Belgede art arda gelen `touchend` olaylarını iptal etmek zıplamanın hemen ardından Mola'ya veya başka bir düğmeye basılmasını engeller.
+- Uçurtma ve ince platformlarda iki kare arasında basılıp bırakılan iniş tuşunu da dene. Yeni tuş ataması, Co-op ve Yan Yana Yarış aynı davranışı vermeli.
 
 Yeniden denetim için [ekran turunu](../skills/ekran-turu/SKILL.md) kullan. Tarayıcı izni her oturumda ayrıca değerlendirilir.

@@ -400,11 +400,19 @@ export class Renderer {
 
   private skyCanvas(sky: [string, string, string]) {
     const art = this.art?.ready ? this.art : null
-    const key = `${art?.name ?? ''}:${this.buf.width}x${this.buf.height}:${sky.join()}:${this.atmo?.mood.key.join() ?? ''}`
+    // Manzarayı dünya tamponuna küçültüp 4–8 kat büyütmek, özellikle temel kademede
+    // evleri ve ağaçları karelere ayırır. Ana tuvalin piksel bütçesinde bir kez hazırla.
+    const target = art && art.name !== 'gok' ? this.canvas : this.buf
+    const key = `${art?.name ?? ''}:${target.width}x${target.height}:${sky.join()}:${this.atmo?.mood.key.join() ?? ''}`
     if (this.skyCache?.key === key) return this.skyCache.cv
     const cv = document.createElement('canvas')
-    cv.width = this.buf.width
-    cv.height = this.buf.height
+    cv.width = target.width
+    cv.height = target.height
+    if (art && art.name !== 'gok') {
+      paintBackdrop(cv, art)
+      this.skyCache = { key, cv }
+      return cv
+    }
     const c = cv.getContext('2d')!
     const N = 12
     const at = (t: number) => (t < 0.6 ? mixHex(sky[0], sky[1], t / 0.6) : mixHex(sky[1], sky[2], (t - 0.6) / 0.4))
@@ -1148,10 +1156,15 @@ export class Renderer {
     setHiCtx(this.bk > 1 ? b : null)
     // gökyüzü: yumuşak geçişli boyalı gök
     const backdrop = this.skyCanvas(s.sky)
-    const painted = backdrop.width > this.buf.width
-    const trip = this.still ? 0 : Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
-    const pan = Math.round((backdrop.width - this.buf.width) * trip)
-    b.drawImage(backdrop, pan, 0, this.buf.width, this.buf.height, 0, 0, this.viewW, this.viewH)
+    const painted = this.art?.ready && this.art.name !== 'gok'
+    if (painted) {
+      const trip = this.still ? 0 : Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
+      const pan = Math.round((backdrop.width - this.canvas.width) * trip)
+      this.ctx.drawImage(backdrop, -pan, 0)
+      b.clearRect(0, 0, this.viewW, this.viewH)
+    } else {
+      b.drawImage(backdrop, 0, 0, this.viewW, this.viewH)
+    }
     // güneşli şehirlerde süzülen ışık huzmeleri
     if (!painted && s.sun) {
       const sunX = this.viewW * s.sun.x
@@ -10438,12 +10451,21 @@ export class Renderer {
   private swimB = newPose()
 
   /**
-   * Halatta, teleferikte ve suda poz. Teleferikte eller tam tele oturur (karakter pozun el yüksekliği kadar aşağı çizilir),
+   * Halatta, teleferikte, uçurtmada ve suda poz. Teleferikte eller tam tele oturur (karakter pozun el yüksekliği kadar aşağı çizilir),
    * ilerlerken eller sırayla tele uzanır, gövde ve bacaklar salınır. Halatta eller sırayla tırmanır, bacaklar halatı kavrar.
    * Suda ilerlerken gövde yatar ve serbest stil kulaç atar (kollar sırayla döner, bacaklar çırpar); dururken dik durup
    * kollarıyla suyu iter. Saate bağlı; evre yalnız hareket ederken ilerler.
    */
   private holdPose(p: Player): { pose: Pose; rot: number; pivot: number; dy: number; dx?: number; moving: boolean } | null {
+    if (p.hang === 3) {
+      // İki avuç küçük makarayı birlikte kavrar. Rüzgâr ayakları geriye savururken eller yerinde kalır.
+      const kite = this.world?.kites[p.kite]
+      const speed = Math.min(1, (kite?.v ?? 0) / KITE.speed)
+      const rot = this.still ? 0 : (kite?.dir ?? p.facing) * p.facing * (0.22 * speed + 0.035 * Math.sin(this.t * 3))
+      const dx = kite ? kite.x - (p.x + p.w / 2) : 0
+      const dy = (kite?.y ?? p.y - KITE.hang) + KITE_REACH - (p.y + p.h)
+      return { pose: KITE_GRIP, rot, pivot: KITE_REACH, dx, dy, moving: speed > 0 }
+    }
     // suda: yüzerken ya da başı suyun içindeyken (dibe bassa da) yüzme pozu
     const under = p.swim && this.world?.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + 1) / T)) === SWIM
     if (!p.hang && !(p.swim && (!p.grounded || under))) return null
@@ -10896,6 +10918,15 @@ export class Renderer {
       a.xf = 0
       copyPose(a.from, a.prev)
       a.mode = mode
+    }
+    // Yakalandığı anda makara elde olmalı. Bırakınca kutu gövdeye yetişene kadar
+    // düşüş kadar pay al, aşağı basarak inen oyuncu yukarı sıçramasın.
+    if (p.hang === 3) {
+      a.xf = a.xfDur
+      a.kiteDy = dy
+    } else if (a.kiteDy) {
+      a.kiteDy = mode === 'air' ? Math.max(0, a.kiteDy - (p.vy < 0 ? 160 : p.vy) * dt) : 0
+      if (a.kiteDy) dy += Math.min(a.kiteDy, this.groundBelow(p))
     }
     if (a.xf < a.xfDur) {
       a.xf += dt
@@ -11522,6 +11553,13 @@ export function backingDpr(cssW: number, cssH: number, deviceDpr: number) {
 /** Ayaklar 12×14 çarpışma kutusunun tabanında kalır. İki karoluk açıklığın yüksekliği 32. */
 const HERO_SIZE = 31
 
+/** Makarada avuçlar birbirine yakın, iki diz de kalkıştaki zeminin üzerinde kalacak kadar kırık. */
+const KITE_GRIP: Pose = {
+  arms: [[-158, 156], [158, -156]], reach: [1.32, 1.32], legs: [[8, 66], [40, 80]],
+  head: -0.12, hair: 0.55, lift: 0.18,
+}
+const KITE_REACH = -handPos(KITE_GRIP)[0].y * HERO_SIZE / 100
+
 /** yatay çarpan: 30 Kasım 2026'da 1,14'ten 1'e (kullanıcı: karakter inceltilsin) */
 const HERO_WIDE = 1
 
@@ -11603,6 +11641,7 @@ interface HeroAnim {
   ph: number
   /** poz kipi ve kip değişince geçişin başladığı poz, geçen süre ve geçiş süresi */
   mode: AnimMode
+  kiteDy?: number
   from: Pose
   prev: Pose
   xf: number

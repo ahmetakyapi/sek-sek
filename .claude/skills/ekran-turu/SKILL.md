@@ -19,7 +19,7 @@ PORT=3100 SIZE=dikey,yatay ONLY='=ana-menu,hesap,=mola,=sehir-karti' node script
 
 3. İlk komut her akışı tek kez açıp altı boyuta getirir. Dokunmatik algısı ve koşullu adımlar başlangıç boyuna göre kurulur. Bu yüzden ikinci komutla telefonu doğrudan aç. `ONLY` virgülle ayrılmış kısmi adları kabul eder. Başına eşittir işareti koyarsan yalnız tam ad eşleşir.
 4. Önce adım ve sayfa hatalarını gider. Görüntüden doğru ekrana gelindiğini kontrol et. Ardından panel taşmasını, kesilen metni, dar ekranda kilit açıklamasını ve kendi içinde kaydırılabilen son satırı denetle. Ekran boyu değişince odak veya seçim kaybolmamalı. İngilizce ve Türkçe uzun adları da incele.
-5. Oyunda en az bir dikey ve bir yatay telefonda iki parmakla yön, zıplama ve Dash'i dene. Parmağı düğmeler arasında kaydır, sonra dokunmayı iptal et. Menü, süre ve hedef birlikte okunmalı. Masaüstünde Tab, oklar, Enter, Esc ve yeniden atanmış tuşlarla aynı akışa bak.
+5. Oyunda en az bir dikey ve bir yatay telefonda iki parmakla yön, zıplama ve Dash'i dene. Parmağı düğmeler arasında kaydır, sonra dokunmayı iptal et. Zıplamadan hemen sonra (200 ms içinde) Mola'yı aç ve devam et. Menü, süre ve hedef birlikte okunmalı. Masaüstünde Tab, oklar, Enter, Esc ve yeniden atanmış tuşlarla aynı akışa bak.
 6. `prefers-reduced-motion` ile ana eylem, saldırı işareti ve seçili durum görünür kalmalı. Performans ölçümünü üretim derlemesinde, ekran turu ve çözücüler bittikten sonra `scripts/verify-perf.cjs` ile yap. Kare sürelerini, koşulan cihaz profilini ve açık kalan denetimleri kaydet.
 
 ## Harita ve hareket kontrolü

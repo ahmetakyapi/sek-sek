@@ -463,6 +463,8 @@ export default function Game() {
   const langRef = useRef<'tr' | 'en'>('tr')
 
   const setScreen = useCallback((s: Screen) => {
+    // Molada menüyü gezen kısa tuş basışları koşuya taşınmasın. Basılı yönler korunur.
+    if (s === 'play' && screenRef.current !== 'play') inputRef.current?.clearPresses()
     screenRef.current = s
     setScreenState(s)
   }, [])
@@ -628,14 +630,6 @@ export default function Game() {
     }
     document.addEventListener('contextmenu', noMenu)
     document.addEventListener('selectstart', noMenu)
-    // iOS çift dokunuş yakınlaştırması
-    let lastTouch = 0
-    const noDoubleTap = (e: TouchEvent) => {
-      const now = Date.now()
-      if (now - lastTouch < 320 && !(e.target instanceof HTMLInputElement)) e.preventDefault()
-      lastTouch = now
-    }
-    document.addEventListener('touchend', noDoubleTap, { passive: false })
 
     let raf = 0
     // fotoğraf kipi: ok tuşları / WASD kadrajı kaydırır (dünya pikseli/sn; kare hızından bağımsız)
@@ -1048,7 +1042,6 @@ export default function Game() {
       window.removeEventListener('keydown', firstTouch)
       document.removeEventListener('contextmenu', noMenu)
       document.removeEventListener('selectstart', noMenu)
-      document.removeEventListener('touchend', noDoubleTap)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -2274,7 +2267,7 @@ export default function Game() {
   // oyunda çizilen ile bölüm sonu, portre ve kartpostalda görünen hep aynı kişidir
   useEffect(() => {
     if (rendererRef.current) rendererRef.current.character = CHARACTERS[heroId]
-  }, [save.character, ready])
+  }, [heroId, ready])
 
   // atkı rengi: karakterin kendi atkısı (al) dışındaki seçim çizime bildirilir
   useEffect(() => {
@@ -3227,7 +3220,7 @@ export default function Game() {
             penaltyFor={modeRef.current?.kind === 'daily' ? ((r, day) => (d: number, f: number) => dailyScore(r, 0, d, f, day))(modeRef.current.run.rule, modeRef.current.free ? '' : modeRef.current.run.day) : modeRef.current?.kind === 'duel' && duel ? (d: number, f: number) => d * duelTerms(duel.setup).penalty * 1000 - f * duelTerms(duel.setup).itemBonus * 1000 : undefined}
             onPause={() => setScreen('pause')} />
           {titleCard > 0 && hud.time < 0.05 && (
-            <div key={titleCard} className={`title-card ${save.tutorial ? 'slow' : ''} pointer-events-none absolute inset-x-0 top-[30%] z-10 flex flex-col items-center ${save.tutorial ? '[@media(max-height:500px)]:top-[20%]' : '[@media(max-height:500px)]:top-[12%]'}`}>
+            <div key={titleCard} className={`title-card ${save.tutorial ? 'slow' : ''} pointer-events-none absolute inset-x-0 top-[30%] z-10 flex flex-col items-center`}>
               <div className="kilim w-[min(520px,80vw)]" />
               <p className="mt-3 max-w-[min(560px,92vw)] px-4 text-center text-[12px] font-bold tracking-[0.16em] text-accent-2 [text-shadow:0_2px_0_#0c142b] [text-wrap:balance] sm:text-[13px] sm:tracking-[0.4em]">
                 {/* mücadelede şehrin değil mücadelenin adı (11 Aralık 2026, kullanıcı: baştan başlayınca şehrin girişi gibi görünüyor, ana ekrana dönmüş sanılıyordu) */}
@@ -3235,7 +3228,7 @@ export default function Game() {
               </p>
               <p className="px-4 text-center font-display text-5xl text-cream [text-shadow:0_4px_0_#0c142b] min-[420px]:text-6xl sm:text-7xl [@media(max-height:500px)]:text-5xl">{challengeRef.current ? t(challengeRef.current.name) : level.name}</p>
               {save.tutorial && !rushRef.current && !modeRef.current ? (
-                <p className="mt-2 max-w-[min(520px,88vw)] px-2 text-center text-[15px] leading-snug text-gold [text-shadow:0_2px_0_#0c142b,0_0_10px_#0c142b] [text-wrap:balance] [@media(max-height:500px)]:mt-1 [@media(max-height:500px)]:text-[13px]">{t('Gezgin’in defterini tamamla: her şehirde 3 hatıra topla, meydandaki boss’u yen.')}</p>
+                <p className="mt-2 max-w-[min(520px,88vw)] rounded-lg bg-ink/75 px-3 py-1 text-center text-[15px] font-semibold leading-snug text-gold [text-wrap:balance] short:mt-1 short:text-[13px]">{t('Her şehirde 3 hatıra topla, meydandaki boss’u yen.')}</p>
               ) : (
                 <p className="mt-2 bg-ink/70 px-2.5 py-0.5 text-[13px] font-semibold text-cream">{t("Hareket Edince Süre Başlar")}</p>
               )}
@@ -3424,7 +3417,7 @@ export default function Game() {
             key={save.player?.id ?? 'guest'}
             fresh={isFresh(save)}
             resume={resumeIdx}
-            character={save.character ?? null}
+            character={save.character ? heroId : null}
             hero={hero}
             scarf={heroScarf}
             kit={heroAcc}
@@ -3521,7 +3514,7 @@ export default function Game() {
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-3 short:mt-2">
               {(['uktun', 'memo'] as const).map((id) => {
                 const c = CHARACTERS[id]
-                const on = save.character === id
+                const on = !!save.character && heroId === id
                 return (
                   <button
                     key={id}
@@ -3534,13 +3527,13 @@ export default function Game() {
                         if (e.currentTarget.src.endsWith('.webp')) e.currentTarget.src = `/portreler/${id}.png`
                       }} />
                     </span>
-                    <div className="mt-2 flex w-full min-w-0 flex-col short:mt-0 wide:mt-0">
+                    <div className="mt-2 flex w-full min-w-0 flex-1 flex-col short:mt-0 wide:mt-0">
                       <p className="flex flex-wrap items-baseline justify-between gap-x-2 font-display text-lg text-cream sm:text-2xl short:text-lg">
                         {c.name}
                         <span className="rounded-sm bg-accent/15 px-2 py-0.5 font-mono text-[13px] font-semibold text-accent-2">{characterFor(lang, id)?.role ?? c.role}</span>
                       </p>
-                      <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-muted sm:line-clamp-none sm:text-[13px] short:line-clamp-3 short:text-[13px]">{characterFor(lang, id)?.bio ?? c.bio}</p>
-                      <p className={`pixel-btn ${on ? 'chosen' : 'primary'} mt-2 w-full justify-center py-1.5 text-[13px] sm:mt-3 sm:py-2 sm:text-sm short:mt-auto short:py-1.5 short:text-[13px] wide:mt-auto`}>{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
+                      <p className="mb-2 mt-1 line-clamp-3 text-[13px] leading-snug text-muted max-sm:hidden sm:line-clamp-none short:mb-1 short:line-clamp-3">{characterFor(lang, id)?.bio ?? c.bio}</p>
+                      <p className={`pixel-btn ${on ? 'chosen' : 'primary'} mt-auto w-full justify-center py-1.5 text-center text-[13px] [text-wrap:balance] sm:py-2 sm:text-sm short:py-1.5 short:text-[13px]`}>{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
                     </div>
                   </button>
                 )

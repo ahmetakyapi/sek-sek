@@ -1036,6 +1036,12 @@ button.mode-card:focus-visible {
 .title-card {
   animation: title-card 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+@media (max-width: 680px) {
+  .title-card { top: max(90px, 19%); }
+}
+@media (max-height: 500px) {
+  .title-card { top: max(44px, 12%); }
+}
 @media (prefers-reduced-motion: reduce) {
   .title-card { animation: card-still 2s step-end both; }
   @keyframes card-still { from { opacity: 1; } to { opacity: 0; } }
@@ -1524,6 +1530,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
   .starter-art { width: 43%; flex-shrink: 0; }
 }
 @media (max-width: 680px) and (min-height: 501px) {
+  .traveller-card > div > p:first-child { flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 10px; }
   .gallery-stage { grid-template-columns: 1fr; gap: 12px; }
   .gallery-stage .hero-card > span:first-child { height: clamp(38px, 7.5dvh, 64px); }
   .gallery-stage .hero-card { min-height: 52px; padding-bottom: 2px; gap: 0; }

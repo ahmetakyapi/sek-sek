@@ -30,6 +30,7 @@ interface Side {
   renderer: Renderer
   jumpLatch: boolean
   dashLatch: boolean
+  downLatch: boolean
   padJump: boolean
   padDash: boolean
   /** bitirdiği an (ms); bitmediyse null */
@@ -118,7 +119,7 @@ export default function Race({
       }
       renderer.lang = lang
       const world = new World(level)
-      return { world, renderer, jumpLatch: false, dashLatch: false, padJump: false, padDash: false, doneMs: null, out: false, splits: [] }
+      return { world, renderer, jumpLatch: false, dashLatch: false, downLatch: false, padJump: false, padDash: false, doneMs: null, out: false, splits: [] }
     })
     const fit = () => {
       sides.current.forEach((s, k) => {
@@ -147,16 +148,21 @@ export default function Race({
           setPaused(false)
         }
       }
+      if (phase.current !== 'run') return
       sides.current.forEach((s, i) => {
         if (keysRef.current[i].jump.includes(k)) s.jumpLatch = true
         if (keysRef.current[i].dash.includes(k)) s.dashLatch = true
+        if (keysRef.current[i].down.includes(k)) s.downLatch = true
       })
     }
     const up = (e: KeyboardEvent) => {
       keys.delete(e.code)
       if (e.key === 'Meta') keys.clear()
     }
-    const blur = () => keys.clear()
+    const blur = () => {
+      keys.clear()
+      sides.current.forEach((s) => (s.jumpLatch = s.dashLatch = s.downLatch = false))
+    }
     ;(document.activeElement as HTMLElement | null)?.blur?.()
     if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __race: unknown }).__race = () => sides.current.map((x) => x.world)
     window.addEventListener('keydown', down)
@@ -171,7 +177,7 @@ export default function Race({
       inp.left = has(m.left)
       inp.right = has(m.right)
       inp.up = has(m.jump)
-      inp.down = has(m.down)
+      inp.down = s.downLatch || has(m.down)
       inp.jump = has(m.jump)
       const p = (typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [])[i]
       if (p) {
@@ -197,6 +203,7 @@ export default function Race({
       inp.dashPressed = s.dashLatch
       s.jumpLatch = false
       s.dashLatch = false
+      s.downLatch = false
       return inp
     }
 
@@ -219,7 +226,7 @@ export default function Race({
           // iki süre aynı anda başlar: ilk tuşu bekleyen avantaj kazanmasın
           for (const s of sides.current) {
             s.world.started = true
-            s.jumpLatch = s.dashLatch = false
+            s.jumpLatch = s.dashLatch = s.downLatch = false
           }
           sound?.sfx('checkpoint')
         }
