@@ -23,6 +23,8 @@ jobs:
         run: |
           mkdir -p shots
           node scripts/art/sheet.cjs shots/foy.png > shots/foy.log 2>&1 || true
+          python3 -c "from PIL import Image; im=Image.open('shots/foy.png'); im.crop((0,1690,2990,2370)).save('shots/foy-imza.png')" || true
+          rm -f shots/foy.png
       - name: dev sunucusu
         run: |
           nohup npx next dev -p 3100 > dev.log 2>&1 &

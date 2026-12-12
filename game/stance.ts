@@ -119,7 +119,7 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
     // (sallama), dizler sırayla kalkar, gövde ritimle iner kalkar, ikinci ölçüde yüz güler
     const beat = sec * Math.PI * 2 * 2.4
     const sh = Math.sin(sec * Math.PI * 2 * 7) * env
-    armTo(out.arms[0], false, -7 + sh * 0.9, -47 + sh * 0.6, -1, env)
+    armTo(out.arms[0], false, -12.5 + sh * 0.9, -44 + sh * 0.6, -1, env)
     armTo(out.arms[1], true, 13.5 + sh * 0.9, -47.5 - sh * 0.6, -1, env)
     out.twist = (out.twist ?? 0) + 0.55 * sh
     const kf = Math.max(0, Math.sin(beat)) * env
