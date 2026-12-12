@@ -2630,7 +2630,8 @@ function buildLayersAt(city: CityKey): Layers {
       return semerkantLayers(s, B)
     case 'pekin':
       return pekinLayers(s, B)
-    case 'tokyo': // TASLAK: artist ajanı kendi katmanını yazar
+    case 'tokyo':
+      return tokyoLayers(s, B)
     case 'sirnak':
       return sirnakLayers(s, B)
     case 'hakkari':
