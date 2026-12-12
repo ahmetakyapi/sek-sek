@@ -27,16 +27,16 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 11 | Venedik | Orta | gondol, Rialto, San Marco'da acqua alta (gelgit `A`), Murano fırınında bantlar ve sıcak hava, Cam Ahtapot | ✅ 12 Aralık 2026 |
 | 12 | Budapeşte | Zor | 2 numara tramvay, Széchenyi Kaplıcası'nda havuz teyzeleri ve buhar, Zincirli Köprü, Sikló, Kahramanlar Meydanı'nda kanat halkaları, Tuna Yayını | ✅ 12 Aralık 2026 |
 
-## Amerika Defteri (3/6 oynanır)
+## Amerika Defteri (6/6 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
 | 1 | New York | Orta | yangın merdiveni (yeni mekanik `` ` ``), metro vagonu, Central Park kayığı, Brooklyn Köprüsü'nün telleri, Times Square'in ritim panoları, Sarı Taksi | ✅ 12 Aralık 2026 |
 | 2 | Meksiko | Orta | Templo Mayor, Xochimilco'da trajinera (`-`), Coyoacán'da duvar sekmesi, Teotihuacan basamakları, Ölüler Günü kapıları (evren `0`), Tüylü Yılan | ✅ 12 Aralık 2026 |
 | 3 | Havana | Kolay | Malecón dalgaları (gelgit `A`), eski arabalar (yürüyen bant), Callejón de Hamel'de salsa ritmi (ritim blokları), panjur plakaları, Malecón Yengeci | ✅ 12 Aralık 2026 |
-| 4 | Rio de Janeiro | Orta | Şeker Somunu teleferiği, Selarón merdiveni, sahil | |
-| 5 | Buenos Aires | Zor | La Boca'nın renkli tenekeleri, tango ritmi (ritim blokları), Obelisk | |
-| 6 | Cusco | Zor | And Dağları, inka taş duvarları, rüzgâr (gerçek kuvvet), lama dost | |
+| 4 | Rio de Janeiro | Orta | Lapa'da Selarón merdiveni, Arcos da Lapa tramvayı, Şeker Somunu teleferiği, Copacabana gelgiti, Sambadrom ritmi, Urca Saguisi | ✅ 12 Aralık 2026 |
+| 5 | Buenos Aires | Zor | La Boca'nın renkli tenekeleri, Subte A vagonu, 9 de Julio ve Obelisk, Puerto Madero'nun açılır köprüsü, Plaza Dorrego'da milonga (vals pisti), Dev Hornero | ✅ 12 Aralık 2026 |
+| 6 | Cusco | Zor | San Pedro pazarı, Hatunrumiyoc'un inka taşları, Sacsayhuamán, Qhapaq Ñan'da rüzgâr ve kondor tüyü, Qorikancha'da gündüz/gece, lama dost, And Kondoru | ✅ 12 Aralık 2026 |
 
 ## Asya Defteri (plan hazır, şehir yok)
 
