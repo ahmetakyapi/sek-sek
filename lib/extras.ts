@@ -401,7 +401,7 @@ export const dailyRules = (day: string): DailyRule[] => (day >= POWER_RULES_FROM
  * (Avrupa Defteri'nin 12 şehri). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
  * yalnız kuralı fizik değiştirmeyen şehirler havuzdadır: yetenek ve Sinir Bozucu kuralları `_OK` listeleriyle şehre bağlıdır.
  */
-const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 99]]
+const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 105]]
 export const WORLD_DAILY_FROM = DAILY_POOL[0][0]
 /** o günün havuz boyu (`levels` uzunluğuyla sınırlı: yalnız Türkiye verilirse eski davranış) */
 export const dailyPoolSize = (day: string, n: number) => Math.min(n, (DAILY_POOL.find(([d]) => day < d) ?? DAILY_POOL[DAILY_POOL.length - 1])[1])
