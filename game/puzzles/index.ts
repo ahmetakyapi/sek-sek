@@ -1,4 +1,5 @@
 import type { Challenge } from '../challenges'
+import { EUROPE_COURSES } from './avrupa'
 import { PUZZLE_COURSES_B } from './bulmaca'
 import { NATURE_COURSES } from './doga'
 import { LEGEND_COURSES } from './efsane'
@@ -24,6 +25,7 @@ import { TIMING_COURSES } from './zamanlama'
  * üst kademedir: Efsane'den uzun, dinlenmesiz, düşman ve ok tuzağı da yolda; üç Efsane Parkuru bitince açılır. Evren Parkurları (`tier: 'evren'`,
  * evren-*.ts) Gün ve Gölge evrenleri arasında geçer (Evren Kapısı `0`, güneş taşı `(`, gölge taşı `)`); Efsane gibi üç Usta Parkuru ister.
  * ustalik.ts ikinci defterin mekaniklerini (ıslak taş, bant, ışınlanma, kanat halkası, tüy, halat) Usta ve Efsane kademesinde öğretir.
+ * avrupa.ts Avrupa Defteri'nin mekaniklerini (açılır köprü, kanal teknesi, tramvay) işler; görünüş şehri yurt dışındadır (`ALL_LEVELS`).
  * Yeni parkur yolu: `.claude/skills/yeni-parkur`.
  */
-export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...MASTERY_COURSES, ...LEGEND_COURSES, ...MASTERY_LEGENDS, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...REALM_COURSES_A, ...REALM_COURSES_B]
+export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...MASTERY_COURSES, ...EUROPE_COURSES, ...LEGEND_COURSES, ...MASTERY_LEGENDS, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...REALM_COURSES_A, ...REALM_COURSES_B]

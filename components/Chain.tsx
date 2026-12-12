@@ -33,6 +33,7 @@ export function ChainSetup({ best, finished, marks, relaxed, onStart, onBack }: 
     if (tier === 'kabus' && done('efsane') < NIGHTMARE_UNLOCK) return t('🔒 {n} Efsane Parkuru bitince açılır ({k}/{n})', { n: NIGHTMARE_UNLOCK, k: done('efsane') })
     const first = tierCourses(tier, MASTER_COURSES)
       .map((c) => LEVELS.findIndex((l) => l.id === c.level))
+      .filter((i) => i >= 0)
       .sort((a, b) => a - b)[0]
     return t('🔒 {city} bitince açılır', { city: localize(LEVELS[first], lng).name })
   }

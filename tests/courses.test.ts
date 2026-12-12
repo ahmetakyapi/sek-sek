@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, challengeLevel, courseOpen, courseScore, courseStars, goldOf } from '../game/challenges'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS } from '../game/levels'
 import { minTimeMs } from '../lib/antiCheat'
 
 describe('Usta ve Efsane Parkurları', () => {
@@ -8,7 +8,7 @@ describe('Usta ve Efsane Parkurları', () => {
     const ids = ALL_CHALLENGES.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const c of MASTER_COURSES) {
-      expect(LEVELS.some((l) => l.id === c.level), c.id).toBe(true)
+      expect(ALL_LEVELS.some((l) => l.id === c.level), c.id).toBe(true)
       expect(c.map, c.id).toBeDefined()
       const map = c.map!
       expect(map.length, c.id).toBe(24)

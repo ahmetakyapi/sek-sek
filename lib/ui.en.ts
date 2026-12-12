@@ -2539,6 +2539,8 @@ export const UI_EN: Record<string, string> = {
   'Zil Kale Burcu': 'Zil Castle Tower',
   'Pamukkale Travertenleri': 'Pamukkale Travertines',
   'Ayder Şelale Yolu': 'Ayder Waterfall Trail',
+  'Herengracht Köprüleri': 'Herengracht Bridges',
+  'Malá Strana Tramvayı': 'Malá Strana Tram',
   'SEKA Kâğıt Fabrikası': 'SEKA Paper Mill',
   'Kapalıçarşı Kapıları': 'Grand Bazaar Gates',
   'Manyas Kuş Cenneti': 'Manyas Bird Paradise',

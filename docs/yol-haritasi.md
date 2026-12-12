@@ -84,4 +84,6 @@ defter kendi misafir yolcusunu açabilir: Amerika'da biri, Asya'da biri):
   21 Aralık 2026 gününden, Haftanın Şehri'nde 21 Aralık 2026 haftasından; geçmiş günler ve haftalar kaymaz). Defter
   şehirleri yalnız fiziği değiştirmeyen kuralları alır (`_OK` listeleri boş): yetenek ve Sinir Bozucu kuralları eklenirse
   önce `verify-rules` ve çözücüyle kanıtlanır. Haftanın Şehri defter şehri kilitliyse Oyna kilitli (`cityOpenAt`).
-- Defter şehirlerine Usta Parkuru kesiti (`/yeni-parkur`).
+- ✅ 12 Aralık 2026: Defter şehirlerine Usta Parkuru (`game/puzzles/avrupa.ts`): Amsterdam'da Herengracht Köprüleri
+  (açılır köprü, kanal teknesi, çatlak taşlar), Prag'da Malá Strana Tramvayı (tramvay, ritim taşları). Görünüş şehri bitince açılır;
+  iki kişilik düelloda yok (düello Türkiye sırasıyla çalışır).
