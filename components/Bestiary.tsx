@@ -1,7 +1,7 @@
 'use client'
 import { SectionTitle } from '@/components/ui'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CITY, CREATURE_NAMES, FRIEND_NAMES, enemySpecies, rect, type Ctx } from '@/game/art'
 import { drawEnemy, drawFriend, drawThing } from '@/game/enemyDraw'
 import type { EnemyKind } from '@/game/sim'
@@ -157,7 +157,7 @@ function Icon({ entry, small = false }: { entry: Entry; small?: boolean }) {
     setSrc(cv.toDataURL())
   }, [entry])
   return (
-    <span className={`grid shrink-0 place-items-center bg-ink/60 [box-shadow:inset_0_0_0_2px_#37337a] ${small ? 'h-7 w-7' : 'h-10 w-10'}`}>
+    <span className={`grid shrink-0 place-items-center rounded-lg bg-ink/35 ${small ? 'h-7 w-7' : 'h-10 w-10'}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && <img src={src} alt="" width={40} height={40} className={small ? 'h-7 w-7' : 'h-10 w-10'} />}
     </span>
@@ -168,8 +168,7 @@ function Icon({ entry, small = false }: { entry: Entry; small?: boolean }) {
 export default function Bestiary({ level, only }: { level: LevelDef; /** canlılar (dost, tehlike) ya da yetenekler; yoksa ikisi */ only?: 'creatures' | 'help' }) {
   const t = useT()
   const lang = useLang()
-  const [list, setList] = useState<Entry[]>([])
-  useEffect(() => setList([...(only === 'help' ? [] : bestiary(level)), ...(only === 'creatures' ? [] : helpEntries(level))]), [level, only])
+  const list = useMemo(() => [...(only === 'help' ? [] : bestiary(level)), ...(only === 'creatures' ? [] : helpEntries(level))], [level, only])
   if (!list.length) return null
   return (
     <div className={only === 'help' ? 'mt-3' : 'mt-4'}>
@@ -178,17 +177,17 @@ export default function Bestiary({ level, only }: { level: LevelDef; /** canlıl
         {list.map((e) =>
           only === 'help' ? (
             // yetenek: tek satır (simge, ad, ne yaptığı); sol sütuna sığar
-            <li key={e.id} className="flex min-w-0 items-center gap-2 border-2 border-[#4a8ad8]/70 bg-[#4a8ad8]/10 py-0.5 pl-0.5 pr-2">
+            <li key={e.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-[#4a8ad8]/35 bg-[#4a8ad8]/10 py-0.5 pl-0.5 pr-2">
               <Icon entry={e} small />
-              <span className="min-w-0 truncate text-[12px] leading-tight">
+              <span className="min-w-0 text-[12px] leading-tight">
                 <strong className="font-display text-[13px] font-normal text-cream">{t(e.name)}</strong> <span className="text-[#9cc8ff]">{t(e.note)}</span>
               </span>
             </li>
           ) : (
-            <li key={e.id} className={`flex min-w-0 items-center gap-2 border-2 py-1 pl-1 pr-2.5 ${e.friend ? 'border-[#4f9a5a] bg-[#4f9a5a]/10' : 'border-[#c8283a]/80 bg-[#c8283a]/10'}`}>
+            <li key={e.id} className={`flex min-w-0 items-center gap-2 rounded-xl border py-1 pl-1 pr-2 ${e.friend ? 'border-[#4f9a5a]/60 bg-[#4f9a5a]/10' : 'border-[#eb7779]/30 bg-[#c8283a]/10'}`}>
               <Icon entry={e} />
               <span className="leading-tight">
-                <span className="block truncate font-display text-[13px] text-cream">{lang === 'en' ? (CREATURE_NAMES_EN[e.key] ?? t(e.name)) : e.name}</span>
+                <span className="block font-display text-[13px] text-cream">{lang === 'en' ? (CREATURE_NAMES_EN[e.key] ?? t(e.name)) : e.name}</span>
                 <span className={`block text-[12px] leading-snug ${e.friend ? 'text-[#8fd09a]' : 'text-[#ff8a8a]'}`}>{t(e.note)}</span>
               </span>
             </li>

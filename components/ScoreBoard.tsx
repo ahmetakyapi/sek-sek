@@ -15,6 +15,7 @@ import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
 import { kumOrder, kumWeek } from '@/lib/kumsaati'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
+import styles from './Progress.module.css'
 
 /** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası, etkinliği, kum saati ya da şehri, ayın sezonu ya da gezgini */
 export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur' | 'aynatur'
@@ -90,7 +91,7 @@ export function Avatar({ name, hero }: { name: string; hero?: string | null }) {
     <span aria-hidden className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full font-display text-[15px] text-ink sm:h-10 sm:w-10 sm:text-[18px]" style={{ background: avatarColor(name), boxShadow: '0 0 0 2px rgba(0,0,0,0.35)' }}>
       {known ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/portreler/${hero}.png`} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+        <img src={`/resimler/yolcu/${hero}.webp`} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
       ) : (
         name.slice(0, 1).toLocaleUpperCase('tr')
       )}
@@ -156,10 +157,9 @@ export function Board({
   const [more, setMore] = useState(false)
   const [prevRank, setPrevRank] = useState<number | null>(null)
   const [pick, setPick] = useState<Row | null>(null)
-  const meRow = useRef<HTMLElement | null>(null)
-  const setMe = (el: HTMLElement | null) => {
-    meRow.current = el
-  }
+  const meRow = useRef<HTMLLIElement>(null)
+  const mePodium = useRef<HTMLDivElement>(null)
+  const podiumList = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
   const nameList = names?.join(',') ?? ''
   const extraKey = JSON.stringify(extra ?? {})
@@ -232,7 +232,7 @@ export function Board({
       <EmptyPodium
         small={compact}
         title={t('Kürsü Seni Bekliyor')}
-        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? (day && day !== istanbulDay(new Date()) ? t('O gün kimse koşmamış.') : t('Bugün henüz kimse koşmadı. İlk skor senin olsun!')) : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren henüz yok. İlk sen ol!') : kind === 'etkinlik' ? t('Bu hafta üç şehri de bitiren henüz yok. İlk sen ol!') : kind === 'kumsaati' ? t('Bu hafta kum saatini kimse çevirmedi. İlk sen ol!') : kind === 'sezon' ? t('Bu sezon henüz kimse puan almadı. İlk sen ol!') : kind === 'haftasehir' ? t('Bu hafta bu şehirde kimse koşmadı. İlk sen ol!') : kind === 'ayin' ? t('Bu ay henüz kimse şehir bitirmedi. İlk sen ol!') : t('Henüz skor yok. İlk sen ol!')}
+        text={names ? t('Arkadaşların bu tabloda henüz yok.') : kind === 'gunluk' || kind === 'gunluk-m' || kind === 'gunluk-b' ? (day && day !== istanbulDay(new Date()) ? t('O gün kimse koşmamış.') : t('Bugün henüz skor yok.')) : kind === 'turnuva' ? t('Bu hafta üç mücadeleyi de bitiren yok.') : kind === 'etkinlik' ? t('Bu hafta üç şehri de bitiren yok.') : kind === 'kumsaati' ? t('Bu hafta Kum Saati skoru yok.') : kind === 'sezon' ? t('Bu sezon henüz puan yok.') : kind === 'haftasehir' ? t('Bu şehirde bu hafta skor yok.') : kind === 'ayin' ? t('Bu ay henüz şehir bitiren yok.') : t('Henüz skor yok.')}
       />
     )
 
@@ -251,7 +251,7 @@ export function Board({
   const gapText = (r: Row) => {
     if (lead === undefined || r.rank <= 1 || r.timeMs === undefined) return null
     const d = r.timeMs - lead
-    return t('lidere +{d}', { d: d >= 100000 ? formatTime(d) : `${(d / 1000).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${t('sn')}` })
+    return t('lidere +{d}', { d: d >= 100000 ? formatTime(d) : `${(d / 1000).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: d < 100 ? 3 : 1 })} ${t('sn')}` })
   }
 
   /** sağdaki büyük değer ve adın altındaki ayrıntı */
@@ -298,21 +298,27 @@ export function Board({
     return [formatTime(n(r.timeMs)), `✕${n(r.deaths)} · ${n(r.items)}/3${plays}`]
   }
 
-  /** sağdaki değerin dolu oranı: bitirilen şehir, hatıra, koleksiyon (süre ve düşüşte çubuk yok) */
+  /** Puan ve kesitlerde ortak ölçeği bir kez hesapla. */
+  const scoring = kind === 'sezon' || ((kind === 'genel' || kind === 'city') && sort === 'points')
+  const peak = scoring || kind === 'kumsaati' ? rows.reduce((max, r) => Math.max(max, n(scoring ? r.points : r.n)), 1) : 1
   const progress = (r: Row): number | null => {
+    if (scoring) return n(r.points) / peak
     if (kind === 'genel') return sort === 'deaths' ? null : sort === 'items' ? n(r.items) / (LEVELS.length * 3) : n(r.cities) / LEVELS.length
     if (kind === 'koleksiyon') return n(r.found) / (LEVELS.length * 5)
-    if (kind === 'kumsaati') return n(r.n) / Math.max(1, ...rows.map((x) => n(x.n)))
+    if (kind === 'kumsaati') return n(r.n) / peak
     if (kind === 'ayin') return n(r.cities) / LEVELS.length
     if (kind === 'city' && sort === 'items') return n(r.maxItems) / 3
     return null
   }
 
   /** ok tuşları satır adları arasında gezdirir (Home / End baş ve son) */
-  const navigate = (e: React.KeyboardEvent<HTMLOListElement>) => {
+  const navigate = (e: React.KeyboardEvent<HTMLElement>) => {
     const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End']
     if (!keys.includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return
-    const items = [...(list.current?.querySelectorAll<HTMLElement>('[data-nav]') ?? [])]
+    const podium = [...(podiumList.current?.querySelectorAll<HTMLElement>('[data-nav]') ?? [])]
+    // Görsel sıra 2-1-3. Ok tuşları sıralamayı izler.
+    if (podium.length === 3) podium.unshift(...podium.splice(1, 1))
+    const items = [...podium, ...(list.current?.querySelectorAll<HTMLElement>('[data-nav]') ?? [])].filter((item) => item.getClientRects().length)
     if (!items.length) return
     const at = items.indexOf(document.activeElement as HTMLElement)
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : Math.max(0, Math.min(items.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))
@@ -323,7 +329,8 @@ export function Board({
   }
 
   const jumpToMe = () => {
-    const el = meRow.current
+    // Telefonda ve kısa ekranda kürsü CSS ile gizlenir, ilk üç listede görünür.
+    const el = meRow.current?.getClientRects().length ? meRow.current : mePodium.current
     if (!el) return
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
@@ -347,7 +354,7 @@ export function Board({
   const raceBtn = (r: Row, cls: string, label: React.ReactNode) =>
     race && !r.me ? (
       <button
-        className={`pixel-btn ${cls}`}
+        className={`pixel-btn ${styles.raceAction} ${cls}`}
         disabled={!!racing}
         aria-label={t('{name} ile Yarış', { name: r.name })}
         title={t('Hayaletiyle yan yana koş')}
@@ -376,9 +383,12 @@ export function Board({
   return (
     <>
       {strip && (
-        <div className="sb-me sticky top-0 z-[5] mb-1.5 flex min-h-[46px] flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 short:min-h-[38px]" role="status">
+        <div className={`sb-me sticky top-0 z-[5] mb-1.5 flex min-h-[46px] flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 short:min-h-[38px] ${styles.rankLine}`} role="status">
           {mine ? (
             <>
+              <span className={styles.rankTrack} aria-hidden>
+                <span style={{ width: `${mine.total <= 1 ? 100 : 100 * (mine.total - mine.rank) / (mine.total - 1)}%` }} />
+              </span>
               <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted max-[440px]:tracking-normal">{t('Senin Sıran')}</span>
               <span className="font-display text-[20px] leading-none tabular-nums text-cream">
                 #{mine.rank}
@@ -397,7 +407,7 @@ export function Board({
               </button>
             </>
           ) : (
-            <span className="text-[13px] text-muted">{t('Bu tabloda henüz yoksun: bir koşu bitir, sıran burada görünsün.')}</span>
+            <span className="text-[13px] text-muted">{t('Sıralamaya girmek için bir koşu bitir.')}</span>
           )}
         </div>
       )}
@@ -405,12 +415,12 @@ export function Board({
           yolcular üstüne konar, birincinin üstüne bir kez konfeti saçılır (yalnız transform / opacity, hareketi azaltta yok).
           Tablo değişince (boardId) baştan oynar. Dar ve alçak ekranda gizli, orada ilk üç listede kalır. */}
       {podiumOn && (
-        <div key={`podium:${boardId}`} className="lb-podium mt-6 grid grid-cols-3 items-end gap-2.5 max-sm:hidden short:hidden" role="list" aria-label={t('İlk Üç')}>
+        <div key={`podium:${boardId}`} ref={podiumList} onKeyDown={navigate} className="lb-podium mt-6 grid grid-cols-3 items-end gap-2.5 max-sm:hidden short:hidden" role="list" aria-label={t('İlk Üç')}>
           {[1, 0, 2].map((k) => {
             const r = top3[k]
             const [big] = cells(r)
             return (
-              <div key={r.name} role="listitem" ref={r.me ? setMe : undefined} onClick={open(r)} className={`lb-step lb-step-${k + 1} ${r.me ? 'me' : ''}`} style={{ ['--podium' as string]: PODIUM[k] }}>
+              <div key={r.name} role="listitem" ref={r.me ? mePodium : undefined} onClick={open(r)} className={`lb-step lb-step-${k + 1} ${r.me ? 'me' : ''}`} style={{ ['--podium' as string]: PODIUM[k] }}>
                 <div className="lb-figure">
                   {k === 0 && <span className="lb-glow" aria-hidden />}
                   {k === 0 && (
@@ -435,9 +445,9 @@ export function Board({
                   <span className="lb-value mt-1 whitespace-nowrap font-display leading-none text-cream">{big}</span>
                   <span className="mt-1.5 flex min-h-[32px] items-center gap-1.5">
                     {raceBtn(r, 'min-h-[32px] px-2.5 py-0.5 text-[12px]', <>◌&nbsp;{t('Yarış')}</>)}
-                    <span className="sb-more" aria-hidden>
-                      {t('Ayrıntı')} ›
-                    </span>
+                    {gapText(r) && !race ? (
+                      <span className="text-[13px] tabular-nums text-muted">{gapText(r)}</span>
+                    ) : <span className="sb-more" aria-hidden>{t('Ayrıntı')} ›</span>}
                   </span>
                   {raceMsg?.name === r.name && <span className="mt-1 text-[12px] text-muted">{raceMsg.text}</span>}
                 </div>
@@ -464,7 +474,7 @@ export function Board({
           const podium = r.rank <= 3 ? PODIUM[r.rank - 1] : null
           const behind = gapText(r)
           return (
-            <li key={`${r.name}-${r.rank}`} ref={r.me && !(podiumOn && r.rank <= 3) ? setMe : undefined} className={`sb-row lb-in ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''} ${podiumOn && r.rank <= 3 ? 'sm:hidden short:block' : ''}`} style={{ animationDelay: `${Math.min(i, 10) * 45}ms` }}>
+            <li key={`${r.name}-${r.rank}`} ref={r.me ? meRow : undefined} className={`sb-row lb-in ${gap ? 'mt-2 border-t-2 border-dashed border-line/70 pt-2' : ''} ${podiumOn && r.rank <= 3 ? 'sm:hidden short:block' : ''}`} style={{ animationDelay: `${Math.min(i, 10) * 45}ms` }}>
               <div
                 onClick={compact ? undefined : open(r)}
                 className={`sb-item grid items-center gap-x-2 px-2.5 ${compact ? 'grid-cols-[2.25rem_minmax(0,1fr)_auto] py-1.5' : 'sb-click grid-cols-[2rem_minmax(0,1fr)_auto] py-2 sm:grid-cols-[2.25rem_2.5rem_minmax(0,1fr)_auto] sm:gap-x-3 sm:py-2.5 short:grid-cols-[2.25rem_minmax(0,1fr)_auto] short:py-1.5'} ${r.me ? 'me' : ''} ${podium ? 'top' : ''} ${i % 2 ? 'odd' : ''}`}
@@ -480,12 +490,12 @@ export function Board({
                 )}
                 {/* ad ve rozetler yan yana; sığmazsa rozetler alt satıra iner (satırlar kısa, okunaklı) */}
                 <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="flex min-w-0 max-w-full items-center gap-1.5">
+                  <span className={`flex min-w-0 max-w-full items-center gap-1.5 ${compact ? '' : styles.player}`}>
                     {nameEl(r, `min-w-0 truncate text-left font-semibold leading-tight text-cream ${compact ? '' : 'text-[16px]'}`)}
                     {r.me && <span className="shrink-0 rounded-sm border border-gold/70 bg-gold/10 px-1.5 text-[12px] font-bold leading-snug text-gold">{t('Sen')}</span>}
                     {onFriend && !r.me && (
                       <button
-                        className={`sb-star -my-2 flex h-11 w-9 shrink-0 max-[440px]:w-7 items-center justify-center text-[17px] leading-none ${friends?.includes(r.name) ? 'text-gold' : 'text-muted hover:text-cream'}`}
+                        className={`sb-star -my-2 flex h-11 w-9 shrink-0 max-[440px]:w-7 items-center justify-center text-[17px] leading-none ${friends?.includes(r.name) ? 'text-teal' : 'text-muted hover:text-cream'}`}
                         aria-label={friends?.includes(r.name) ? t('{name} Arkadaşlarından Çıkar', { name: r.name }) : t('{name} Arkadaş Ekle', { name: r.name })}
                         aria-pressed={friends?.includes(r.name)}
                         onClick={() => onFriend(r.name)}
@@ -704,20 +714,20 @@ export default function ScoreBoard({
     tab === 'genel' || tab === 'arkadaslar'
       ? (tab === 'arkadaslar' ? t('Yalnız arkadaşların ve sen. ') : '') +
         (sort === 'points'
-          ? t('Şehirlerdeki en yüksek puanların toplamı: süre, hatıra ve temiz koşu birlikte sayılır.')
+          ? t('Şehirlerdeki en yüksek puanların toplamı.')
           : sort === 'items'
-          ? t('Bütün şehirlerde bulunan en çok hatıra. Eşitlikte çok şehir bitiren önde.')
+          ? t('En çok hatıra, eşitlikte en çok şehir.')
           : sort === 'deaths'
-            ? t('Önce bitirilen şehir sayısı, sonra şehirlerdeki en az düşüşlerin toplamı.')
-            : t('Önce bitirilen şehir sayısı, sonra en iyi sürelerin toplamı.'))
+            ? t('Önce şehir sayısı, eşitlikte en az düşüş.')
+            : t('Önce şehir sayısı, eşitlikte en kısa toplam süre.'))
       : tab === 'city'
         ? sort === 'points'
           ? t('Her yolcunun bu şehirdeki en yüksek puanı: altın süreye yakınlık, her hatıra 250, düşmeden bitirmek 150.')
           : sort === 'deaths'
-          ? t('Her yolcunun bu şehirdeki en az düşüşlü koşusu.')
+          ? t('Her oyuncunun en az düştüğü koşu.')
           : sort === 'items'
-            ? t('Her yolcunun bu şehirde bulduğu en çok hatıra; eşitlikte hızlı olan önde.')
-            : t('Her yolcunun bu şehirdeki en iyi süresi.')
+            ? t('En çok hatıra, eşitlikte en kısa süre.')
+            : t('Her oyuncunun en iyi süresi.')
         : tab === 'speedrun'
           ? sort === 'tur'
             ? t('İlk defterin otuz şehri baştan sona, arka arkaya: toplam süre.')
@@ -725,7 +735,7 @@ export default function ScoreBoard({
               ? t('Otuz şehir aynada, arka arkaya: toplam süre.')
               : t('Üç hatıra, gizli pul ve nazar boncuğu aynı koşuda alınarak bitirilen en hızlı koşu.')
           : tab === 'koleksiyon'
-          ? t('Hesaba kayıtlı defterden: hatıra, gizli pul ve nazar boncuğu toplamı.')
+          ? t('Toplam hatıra, gizli pul ve nazar boncuğu sayısı.')
           : tab === 'gunluk'
             ? season
               ? t('Ayın günlük, turnuva, etkinlik ve Haftanın Şehri skorlarından puan; yalnız sunucuda doğrulanan koşular sayılır.')
@@ -804,7 +814,7 @@ export default function ScoreBoard({
                 key={l.id}
                 data-on={i === idx ? 1 : 0}
                 aria-pressed={i === idx}
-                className={`flex h-11 shrink-0 snap-center items-center gap-2 border-2 pl-1.5 pr-3 text-left transition-colors short:h-9 ${i === idx ? 'border-gold bg-gold/15 text-cream' : 'border-line bg-ink/40 text-cream/80 hover:border-accent-2'}`}
+                className={`${styles.cityChoice} flex h-11 shrink-0 snap-center items-center gap-2 border pl-1.5 pr-3 text-left transition-colors short:h-9`}
                 onClick={() => setIdx(i)}
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#221f4a]">
@@ -909,7 +919,7 @@ export default function ScoreBoard({
           </div>
           <div className="flex shrink-0 flex-col gap-1.5">
             {day === today && (sort === 'm' ? onMini : sort === 'b' ? onBoss : onDaily) ? (
-              <button className="pixel-btn tone justify-center px-3 py-1.5 text-[13px] [--tone:var(--color-gold)]" onClick={sort === 'm' ? onMini : sort === 'b' ? onBoss : onDaily}>
+              <button className="pixel-btn primary justify-center px-3 py-1.5 text-[13px]" onClick={sort === 'm' ? onMini : sort === 'b' ? onBoss : onDaily}>
                 {ic(t('▶ Oyna'))}
               </button>
             ) : null}
@@ -941,7 +951,7 @@ export default function ScoreBoard({
         </div>
       ) : null}
       <div className="mt-2.5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 short:mt-1.5">
-        <div className="min-w-0 flex-1 basis-[260px] short:hidden">
+        <div className={`min-w-0 flex-1 basis-[260px] short:hidden ${styles.rules}`}>
           {tab !== 'gunluk' && !eventTab && !kumTab && (
             <SectionTitle
               title={boardTitle}
@@ -953,7 +963,7 @@ export default function ScoreBoard({
         </div>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
           {sorts.length > 0 && (
-            <div ref={sortBar} className={`seg ${tab === 'gunluk' ? 'sb-wrap sb-wrap-3 no-scrollbar max-w-full overflow-x-auto max-sm:w-full short:max-w-[300px]' : ''}`} role="group" aria-label={t('Sırala')}>
+            <div ref={sortBar} className={`seg ${styles.sortBar} ${tab === 'gunluk' ? 'sb-wrap sb-wrap-3 no-scrollbar max-w-full overflow-x-auto max-sm:w-full short:max-w-[300px]' : ''}`} role="group" aria-label={t('Sırala')}>
               {sorts.map(([k, label]) => (
                 <button key={k || 'default'} data-on={sort === k ? 1 : 0} aria-pressed={sort === k} onClick={() => setSort(k)}>
                   {label}
@@ -962,7 +972,7 @@ export default function ScoreBoard({
             </div>
           )}
           {friendFilter && (
-            <div className="seg [--seg-on:var(--color-gold)]">
+            <div className="seg [--seg-on:var(--color-teal)]">
               <button aria-pressed={onlyFriends} aria-label={t('Yalnız Arkadaşlar')} onClick={() => setOnlyFriends((v) => !v)}>
                 {onlyFriends ? '★' : '☆'} <span className="max-sm:hidden">{t('Arkadaşlar')}</span> {friends && friends.length ? `(${friends.length})` : ''}
               </button>
@@ -980,11 +990,11 @@ export default function ScoreBoard({
         </div>
       </div>
       {(tab === 'arkadaslar' || (onlyFriends && friendFilter)) && hasFriends && <AddFriend friends={friends!} me={me} onAdd={onFriend!} />}
-      <div className="overlay-scroll mt-1 min-h-[160px] flex-1 overflow-y-auto overscroll-contain pr-1 short:min-h-[72px]">
+      <div className={`overlay-scroll mt-1 min-h-[160px] flex-1 overflow-y-auto overscroll-contain pr-1 short:min-h-[72px] ${styles.standings}`}>
         {noFriends ? (
           <div className="mt-3 border-2 border-dashed border-line/70 px-3 py-5 text-center">
             <p className="font-display text-[17px] text-cream">{t('Henüz Arkadaşın Yok')}</p>
-            <p className="mt-1 text-[13px] leading-snug text-muted">{t('Yukarıya bir yolcu adı yaz ya da herhangi bir tabloda ☆ ile ekle; burada yalnız onların sıralaması görünür.')}</p>
+            <p className="mt-1 text-[13px] leading-snug text-muted">{t('Yolcu adı gir veya tabloda ☆ ile arkadaş ekle.')}</p>
           </div>
         ) : (
           <Board

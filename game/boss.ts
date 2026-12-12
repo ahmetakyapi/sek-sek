@@ -180,6 +180,10 @@ export interface Boss extends Box {
   still?: number
   /** yağmurun sütunları ve üçlü atışın düşeceği yerler (gövde ortası x): işaret başında seçilir, işaret boyunca çizilir */
   cols?: number[]
+  /** Son işaretteki oyuncu merkezi. Bir sonraki yağmur / üçlü atış yalnız gerçekleşen kaçışı görür. */
+  readX?: number
+  /** Fırlatma öncesinde sabitlenen gerçek hedefler. Son anda yön değiştirerek kaçılabilir. */
+  lockedAim?: number[]
   home: { x: number; y: number }
 }
 
@@ -250,6 +254,9 @@ export const BOSS = {
   throwMove: 4.5,
   /** oyuncu çekildiği yöne geçerse en çok bu kadar kez öbür köşeye döner */
   throwTurns: 2,
+  aimLock: 0.16,
+  /** Tek salvoluk hafıza. Kaçışın en çok %10’unu kapatır, aralığı daraltmaz. */
+  dodgeWeight: 0.1,
   lobTop: 190,
   lowTop: 300,
   airMax: 1.5,
@@ -268,7 +275,7 @@ export const BOSS = {
 
 export function makeBoss(def: BossDef, x: number, floor: number, min: number, max: number): Boss {
   const hx = Math.min(max, Math.max(min, x))
-  return { def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0 }
+  return { def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0, readX: undefined, lockedAim: undefined, cols: undefined, span: undefined }
 }
 
 export function resetBoss(b: Boss) {
@@ -315,6 +322,8 @@ function begin(b: Boss, host: BossHost) {
   b.move = b.def.moves[(b.def.hp - b.hp) % b.def.moves.length]
   b.n = 0
   b.still = 0
+  b.readX = undefined
+  b.lockedAim = b.cols = undefined
   b.vx = 0
   b.vy = 0
   b.hidden = false
@@ -354,12 +363,12 @@ function begin(b: Boss, host: BossHost) {
     case 'rain':
       b.state = 'warn'
       b.timer = BOSS.rainWarn
-      b.cols = rainCols(b, host)
+      planColumns(b, host)
       break
     case 'volley':
       b.state = 'warn'
       b.timer = BOSS.volleyWarn
-      b.cols = volleyCols(b, host)
+      planColumns(b, host)
       break
   }
 }
@@ -391,16 +400,22 @@ function spread(b: Boss, center: number, gap: number, count: number, shift: bool
   return out.length ? out : [Math.min(hi, Math.max(lo, center))]
 }
 
-/** yağmurun sütunları: kademe 1 oyuncunun durduğu yere, 2-3 işaret + düşüş boyunca varacağı yere göre; sonraki yağmur yarım aralık kayar */
-function rainCols(b: Boss, host: BossHost): number[] {
+/** İlk işaretten sonrakiler daha kısa. Önceki kaçışın yönü anlık koşuyla çelişiyorsa yeni yön öncelikli.
+ * Kademe 3, durmuş ya da aynı yana kaçan oyuncunun bir önceki kaçışından en çok %10 aralık öğrenir.
+ * Yalnız işarete girerken çalışır: yerler sonrasında oynamaz. */
+function planColumns(b: Boss, host: BossHost) {
   const i = b.def.tier - 1
-  return spread(b, ahead(b, host, BOSS.rainWarn + rainFall()), BOSS.rainGap[i], BOSS.rainCols[i], b.n % 2 === 1)
-}
-
-/** üçlü atışın düşeceği yerler (işaretin başında seçilir, yerde görünür) */
-function volleyCols(b: Boss, host: BossHost): number[] {
-  const i = b.def.tier - 1
-  return spread(b, ahead(b, host, BOSS.volleyWarn + BOSS.lobAir), BOSS.volleyGap[i], 3, b.n % 2 === 1)
+  const rain = b.move === 'rain'
+  const gap = rain ? BOSS.rainGap[i] : BOSS.volleyGap[i]
+  const center = host.player.x + host.player.w / 2
+  const travel = center - (b.readX ?? center)
+  let lead = ahead(b, host, b.timer + (rain ? rainFall() : BOSS.lobAir))
+  if (b.def.tier === 3 && travel * host.player.vx >= 0) {
+    lead += Math.max(-gap, Math.min(gap, travel)) * BOSS.dodgeWeight
+    lead = Math.min(b.max + b.w, Math.max(b.min, lead))
+  }
+  b.readX = center
+  b.cols = spread(b, lead, gap, rain ? BOSS.rainCols[i] : 3, b.n % 2 === 1)
 }
 
 /** yer dalgası: boss'un iki yanından yerden gider; arena kadar yol alınca yere gömülüp söner */
@@ -423,7 +438,7 @@ function tire(b: Boss) {
 }
 
 /** atış türünün uçuş süresi: yakında sabit, uzakta yatay hız sınırını aşmasın diye uzar */
-function airFor(b: Boss, cx: number, low: boolean) {
+export function airFor(b: Boss, cx: number, low: boolean) {
   const base = low ? BOSS.lowAir : BOSS.lobAir
   const dist = Math.abs(cx - (b.x + b.w / 2))
   return Math.min(base * BOSS.airMax, Math.max(base, dist / (low ? BOSS.lowTop : BOSS.lobTop)))
@@ -455,6 +470,7 @@ export function throwTargets(b: Boss, host: BossHost): { xs: number[]; low: bool
   const p = host.player
   const here = p.x + p.w / 2
   const low = b.def.tier === 3 && b.n % 2 === 1
+  if (b.lockedAim) return { xs: b.lockedAim, low }
   const there = aim(b, host, low)
   // kademe 3: duran oyuncuda iki mermi aynı yere düşerdi, tek mermi yeter
   if (b.def.tier === 3) return { xs: Math.abs(there - here) > 12 ? [here, there] : [here], low }
@@ -463,7 +479,7 @@ export function throwTargets(b: Boss, host: BossHost): { xs: number[]; low: bool
 
 /**
  * Boss'un şu anki işaretinin okunur hedefleri (çizim için; dünyayı değiştirmez): atışta mermilerin şimdi atılsa düşeceği
- * yerler (işaret sürerken oyuncuyla kayar, atılınca gölgeye döner), yağmurda sütunlar, üçlü atışta üç düşüş yeri.
+ * yerler (kademe 2 son anda sabitler, 3 son ana dek izler, atılınca gölgeye döner), yağmurda sütunlar, üçlü atışta üç düşüş yeri.
  * İşaret yoksa boş.
  */
 export function bossCues(b: Boss, host: BossHost): number[] {
@@ -698,10 +714,12 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
           b.timer = 0.6
         }
       } else if (b.state === 'warn') {
-        b.dir = pcx > bcx() ? 1 : -1
+        if (!b.lockedAim) b.dir = pcx > bcx() ? 1 : -1
         b.timer -= dt
+        if (tier === 2 && !b.lockedAim && b.timer <= BOSS.aimLock) b.lockedAim = throwTargets(b, host).xs
         if (b.timer <= 0) {
           const extra = lob(b, host)
+          b.lockedAim = undefined
           b.n++
           b.state = 'attack'
           // kademe 3 sırayla yüksek ve alçak atar: uzak atış uzun uçtuğunda sonraki salvo o kadar gecikir, yüksek mermi
@@ -763,7 +781,7 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
           else {
             b.state = 'warn'
             b.timer = BOSS.rainChain
-            b.cols = rainCols(b, host)
+            planColumns(b, host)
           }
         }
       }
@@ -789,7 +807,7 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
           else {
             b.state = 'warn'
             b.timer = BOSS.volleyChain
-            b.cols = volleyCols(b, host)
+            planColumns(b, host)
           }
         }
       }

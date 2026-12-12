@@ -1,8 +1,125 @@
 import { describe, expect, it } from 'vitest'
 import { FLIP_T, flipAt, hopAt, moveStyle } from '@/game/heroMoves'
+import { POSES, airPoseInto, dashPoseInto, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
+import { demoPose, newDemo } from '@/game/stance'
+import { LEVELS } from '@/game/levels'
+import { World } from '@/game/sim'
+import { emptyInput } from '@/game/types'
+
+it('aynı anda tüy ve halka alan yolcuların çırpışları kendi oyuncularına gider', () => {
+  const map = ['              ', '              ', '   4      9   ', ' P            ', '##############']
+  const jump = { ...emptyInput(), jump: true, jumpPressed: true }
+  for (const partner of [true, false]) {
+    const world = new World({ ...LEVELS[0], map, wind: 0 })
+    world.enableCoop()
+    const flyer = partner ? world.partner! : world.player
+    const jumper = partner ? world.player : world.partner!
+    flyer.x = world.feathers[0].x
+    flyer.y = world.feathers[0].y
+    jumper.x = world.wings[0].x
+    jumper.y = world.wings[0].y
+    world.step(1 / 120, emptyInput())
+    world.stepPartner(1 / 120, emptyInput())
+    world.step(1 / 120, partner ? jump : emptyInput())
+    world.stepPartner(1 / 120, partner ? emptyInput() : jump)
+    expect(world.events.find((e) => e.type === 'feather')).toMatchObject({ partner })
+    expect(world.events.find((e) => e.type === 'wing')).toMatchObject({ partner: !partner })
+    expect(world.events.find((e) => e.type === 'wingJump')).toMatchObject({ partner: !partner })
+  }
+})
 
 /** Yolcuya özgü hareket üslubu (game/heroMoves.ts): yalnız çizim, saate bağlı ve sınırlı. */
 describe('hareket üslubu', () => {
+  it('kısa ve uzun adımda taban yere kilitlenir, kol döngü sınırında sıçramaz', () => {
+    const p = newPose()
+    const rad = Math.PI / 180
+    for (const hero of ['lina', 'teo'] as const) {
+      const scale = moveStyle(hero).stride
+      const x = (phase: number) => {
+        gaitInto(p, phase, 1, 'normal', scale)
+        const [a, k] = p.legs[1]
+        const f = footOf(p, 1) * rad
+        const pivot = f < 0 ? -4.5 : 8.6
+        return phase * strideLength(1) * scale + 21 * Math.sin(rad * a) + 18.5 * Math.sin(rad * (a - k)) + pivot * (Math.cos(f) - 1) - 3.4 * Math.sin(f)
+      }
+      expect(x(0.02)).toBeCloseTo(x(0.25), 5)
+      for (const style of ['normal', 'sportif', 'ninja', 'tirisa', 'omuz']) {
+        const angle = gaitInto(p, 0.99999, 1.6, style, scale).arms[1][1]
+        expect(gaitInto(p, 0, 1.6, style, scale).arms[1][1]).toBeCloseTo(angle, 1)
+        for (let i = 0; i < 48; i++) {
+          gaitInto(p, i / 48, 1.6, style, scale)
+          expect(groundBob(p) + (p.bob ?? 0)).toBeLessThan(7)
+          expect(p.bob).toBeLessThanOrEqual(1e-6)
+        }
+      }
+    }
+  })
+
+  it('dash sonrasında kollar ayrı ayrı toparlanır, kulaç ve iz anahtar pozu değiştirmez', () => {
+    const p = copyPose(newPose(), POSES.dash)
+    const held = p.reach
+    lerpPoseInto(p, p, POSES.rocket, 0.5)
+    expect(p.reach?.[0]).toBeCloseTo(1.18)
+    expect(p.reach?.[1]).toBeCloseTo(1.06)
+    swimStrokeInto(p, 0.7)
+    expect(p.reach).toBe(held)
+    expect(POSES.dash.reach).toEqual([1, 1.12])
+  })
+
+  it('yüksek sıçrama, tepe ve düşüşte dizler toplanıp çözülür, ayak bilekleri hareketi izler', () => {
+    const p = newPose()
+    const rise = airPoseInto(p, -470, 1, 1).legs[1][1]
+    const apex = airPoseInto(p, 0, 1, 1).legs[1][1]
+    const fall = airPoseInto(p, 285, 1, 1).legs[1][1]
+    expect(apex).toBeGreaterThan(rise)
+    expect(apex).toBeGreaterThan(fall)
+    expect(footOf(p, 1)).toBeLessThan(0)
+    expect(p.palm).toBeCloseTo(1)
+    const toe = footOf(airPoseInto(p, -0.001, 1, 1), 0)
+    expect(footOf(airPoseInto(p, 0.001, 1, 1), 0)).toBeCloseTo(toe, 5)
+    expect(gaitInto(p, 0.3).palm).toBe(0)
+  })
+
+  it('kanat çırpışı başta ve sonda pozu korur, güçlenirken açık el omzu izler', () => {
+    const p = airPoseInto(newPose(), -80)
+    const base = copyPose(newPose(), p)
+    const tmp = newPose()
+    expect(wingBeatInto(p, tmp, 0)).toEqual(base)
+    const lift = wingBeatInto(p, tmp, 0.19).arms[1][0]
+    expect(p.palm).toBe(1)
+    expect(wingBeatInto(p, tmp, 0.56).arms[1][0]).toBeLessThan(lift)
+    expect(wingBeatInto(copyPose(p, base), tmp, 1)).toEqual(base)
+    const glide = (phase: number, power: number, still = false) => soarInto(copyPose(p, base), phase, 1, power, 1, still)
+    const raised = glide(Math.PI / 2, 0).arms[1][0]
+    expect(glide(Math.PI / 2, 1).arms[1][0]).toBeGreaterThan(raised)
+    const quiet = copyPose(newPose(), glide(0, 1, true))
+    expect(glide(2.5, 1, true)).toEqual(quiet)
+    expect(soarInto(copyPose(p, base), 0.5, 0, 1, 1)).toEqual(base)
+  })
+
+  it('beş dash yönü aynı tampona yazılır, hamle sonrası iz ve anahtar pozlar sabit kalır', () => {
+    const p = newPose()
+    const snapshot = JSON.stringify(POSES)
+    for (const target of [POSES.dash, POSES.dashUp, POSES.rocket, POSES.dashDown, POSES.stomp]) {
+      const knee = dashPoseInto(p, target, 0, 1).legs[1][1]
+      expect(dashPoseInto(p, target, 0.42, 0)).toBe(p)
+      expect(p.legs[1][1]).toBeLessThan(knee)
+      const held = copyPose(newPose(), p)
+      dashPoseInto(p, target, 1, 0)
+      expect(p.legs[0][1]).toBeGreaterThan(held.legs[0][1])
+      expect(held.legs[0][1]).toEqual(target.legs[0][1])
+    }
+    expect(JSON.stringify(POSES)).toBe(snapshot)
+  })
+
+  it('mağaza zıplamasında kalkış ve inişte boy ve dirsek açısı kesintisizdir', () => {
+    for (const at of [0.14, 0.76]) {
+      const a = demoPose(newDemo(), 'zipla', at * 1.7 - 1e-6)
+      const b = demoPose(newDemo(), 'zipla', at * 1.7 + 1e-6)
+      expect(a.ky).toBeCloseTo(b.ky, 3)
+      expect(a.pose.arms[1][1]).toBeCloseTo(b.pose.arms[1][1], 2)
+    }
+  })
   it('takla tam bir tur döner, başta ve sonda toplanma yok', () => {
     const r: [number, number] = [0, 0]
     expect(flipAt(0, r)).toEqual([0, 0])

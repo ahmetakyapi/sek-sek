@@ -1,0 +1,79 @@
+.art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0d1428;
+  box-shadow: 0 0 0 1px #efc7914d;
+}
+.window {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 224px;
+  overflow: hidden;
+  background: #15243e;
+}
+.window img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: center 32%; }
+.art[data-view=kapak] .window { background: #10152a; }
+.art[data-view=kapak] img { object-fit: contain; }
+.art[data-view=figur] .window {
+  background: linear-gradient(#16193210, transparent 60%, #29182a5c), url('/resimler/teras.webp') center bottom / cover;
+}
+.art[data-view=figur] .window::before {
+  position: absolute;
+  content: "";
+  bottom: 4%;
+  width: 56%;
+  height: 7%;
+  left: 22%;
+  background: radial-gradient(ellipse closest-side,#241727ab, transparent);
+}
+.art[data-view=figur] img { object-fit: contain; padding: 3% 3% 5%; object-position: center bottom; }
+.art figcaption { display: flex; gap: 6px; padding: 7px; align-items: center; }
+.art figcaption > div { display: flex; flex: 1; min-width: 0; }
+.art figcaption button { white-space: nowrap; flex: 1; font-weight: 700; font-size: 13px; min-height: 36px; padding: 3px 6px; }
+.art figcaption .save {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  border-radius: 9px;
+  color: var(--color-gold);
+  background: #f8c36b16;
+}
+.save:disabled { opacity: .5; }
+.save:enabled:hover { background: #f8c36b30; }
+.error { position: absolute; inset: auto 10px 60px; font-size: 13px; background: #0c142be8; padding: 7px; border-radius: 8px; }
+@container (max-width: 300px) {
+  .save span { display: none; }
+  .art figcaption { padding: 5px; gap: 3px; }
+  .art figcaption button { font-size: 12px; padding-inline: 3px; }
+}
+@container (max-width: 218px) {
+  .art figcaption { flex-wrap: wrap; }
+  .art figcaption > div { flex-basis: 100%; }
+  .art figcaption .save { width: 100%; }
+  .save span { display: inline; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .window img { animation: reveal .28s ease-out both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (max-width: 680px) and (min-height: 501px) {
+  .window { min-height: clamp(154px, 29dvh, 286px); }
+  .art[data-view=figur] .window { background-position: center 76%; }
+  .art[data-view=figur] img { padding: 3px 4px 9px; }
+}
+@media (max-height: 500px) {
+  .window { min-height: 108px; }
+  .art figcaption { padding: 4px; gap: 3px; }
+  .art figcaption button { font-size: 12px; min-height: 32px; padding-inline: 3px; }
+  .save span { display: none; }
+}

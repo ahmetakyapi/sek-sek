@@ -24,19 +24,19 @@ export default function DeleteAccount({ player, onDeleted }: { player: Player; o
 
   if (step === 'idle')
     return (
-      <button type="button" className="justify-self-start text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-cream" onClick={() => setStep('ask')}>
+      <button type="button" className="justify-self-start text-[13px] text-coral underline decoration-coral/50 underline-offset-4 hover:text-cream" onClick={() => setStep('ask')}>
         {t('Hesabı Sil')}
       </button>
     )
   return (
-    <div className="grid gap-2 border-2 border-accent-2/60 p-3" role="alertdialog" aria-label={t('Hesabı Sil')}>
+    <div className="grid gap-2 rounded-xl border border-coral/60 bg-coral/5 p-3" role="alertdialog" aria-label={t('Hesabı Sil')}>
       <p className="text-[14px] leading-snug text-cream">{t('Hesabın, skorların, bulut kaydın, hayaletlerin ve yayınladığın haritalar kalıcı olarak silinir. Bu geri alınamaz.')}</p>
       {err && <p className="text-[13px] text-accent-2">{err}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="pixel-btn px-3 py-1.5 text-[13px]" disabled={step === 'busy'} onClick={() => (setErr(null), setStep('idle'))}>
+        <button type="button" className="pixel-btn hit px-3 py-1.5 text-[13px]" disabled={step === 'busy'} onClick={() => (setErr(null), setStep('idle'))}>
           {t('Vazgeç')}
         </button>
-        <button type="button" className="pixel-btn tone px-3 py-1.5 text-[13px] [--tone:var(--color-accent-2)]" disabled={step === 'busy'} onClick={() => void go()}>
+        <button type="button" className="pixel-btn danger confirm hit px-3 py-1.5 text-[13px]" disabled={step === 'busy'} onClick={() => void go()}>
           {step === 'busy' ? '…' : t('Kalıcı Olarak Sil')}
         </button>
       </div>

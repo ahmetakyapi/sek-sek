@@ -190,7 +190,7 @@ export function KeyHints({ canDash, show, keys }: { canDash: boolean; show: bool
 }
 
 /** Atanmış tuşların ilk (birincil) olanlarının okunur adı: rehber ve ipuçları oyuncunun tuşunu gösterir */
-function keyNames(keys: KeyBindings | undefined, lang: string) {
+export function keyNames(keys: Partial<KeyBindings> | undefined, lang: string) {
   const b = normalizeKeys(keys)
   const l = lang === 'en' ? 'en' : 'tr'
   return { left: keyLabel(b.left[0], l), right: keyLabel(b.right[0], l), jump: keyLabel(b.jump[0], l), dash: keyLabel(b.dash[0], l) }

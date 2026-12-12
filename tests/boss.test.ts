@@ -482,3 +482,51 @@ describe('boss atışı (30 Kasım 2026: kısa kalıyor, atmayı unutuyor)', () 
     }
   })
 })
+
+describe('saldırıyı okuma ve kaçış', () => {
+  it('son anda yön değiştirince orta kademe kilidi korur, zor kademe izlemeyi sürdürür', () => {
+    for (const tier of [2, 3] as const) {
+      const b = makeBoss(solo('throw', tier), 300, FLOOR, 100, 420)
+      const h = hostAt(160, FLOOR - 14, 70)
+      for (let i = 0; i < 1200 && !(b.state === 'warn' && b.timer <= BOSS.aimLock); i++) updateBoss(b, h, DT)
+      const marked = [...bossCues(b, h)]
+      expect(marked.length).toBe(tier === 2 ? 1 : 2)
+      h.player.x += 10
+      h.player.vx = -90
+      const final = [...bossCues(b, h)]
+      if (tier === 2) expect(final).toEqual(marked)
+      else expect(final).not.toEqual(marked)
+      for (let i = 0; i < 40 && !h.projectiles.length; i++) updateBoss(b, h, DT)
+      expect(h.projectiles.map((q) => q.land)).toEqual(final)
+      for (let i = 0; i < 240 && b.state !== 'warn'; i++) updateBoss(b, h, DT)
+      expect(bossCues(b, h).length).toBeGreaterThan(0)
+      expect(bossCues(b, h)).not.toEqual(marked)
+    }
+  })
+
+  it('aynı noktaya iki taraftan kaçan yolcuda yalnız zor kademe son kaçışı hesaba katar', () => {
+    for (const move of ['volley', 'rain'] as const) {
+      const read = (start: number, tier: 2 | 3) => {
+        const b = makeBoss(solo(move, tier), 300, FLOOR, 0, 640)
+        const h = hostAt(start, FLOOR - 14)
+        for (let i = 0; i < 900; i++) {
+          updateBoss(b, h, DT)
+          if (b.state === 'attack') h.player.x = 230
+          if (b.n === 1 && b.state === 'warn') {
+            const xs = [...bossCues(b, h)]
+            h.player.x = 90
+            updateBoss(b, h, DT)
+            expect(bossCues(b, h)).toEqual(xs)
+            return xs
+          }
+        }
+        throw Error('İkinci işaret gelmedi')
+      }
+      expect(read(140, 2)).toEqual(read(320, 2))
+      const right = read(140, 3)
+      const left = read(320, 3)
+      expect(right[0] - left[0]).toBeCloseTo(11.2)
+      expect(right[1] - right[0]).toBeCloseTo(56)
+    }
+  })
+})

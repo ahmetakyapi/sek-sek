@@ -42,7 +42,7 @@ function keepFrame(key: string, from: HTMLCanvasElement) {
  * İlk kare boyamadan önce çizilir (önbellekte varsa oradan basılır): tuval hiçbir karede boş görünmez.
  * Saniyede ~24 kare yeter; hareket azaltma seçiliyse tek kare çizilir, yalnız boyut değişince yenilenir.
  */
-function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null, kit: Kit = NO_KIT, frozen = false) {
+function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null, kit: Kit = NO_KIT, frozen = false, transparent = false) {
   const ref = useRef<HTMLCanvasElement>(null)
   // kombin nesnesi her çizimde yeni olabilir: yeniden kurulum yalnız içeriği değişince (anahtar)
   const key = kitKey(kit)
@@ -54,7 +54,8 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     const cv = ref.current
     if (!cv) return
     const c = cv.getContext('2d')!
-    const still = frozen || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let still = frozen || reduced.matches
     let raf = 0
     let last = -1
     const t0 = performance.now()
@@ -72,25 +73,52 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
       // ilk kare (t = 0): önbellekte varsa basılır, yoksa çizilip saklanır
       const first = last < 0
       last = now
-      const id = first ? `${look}|${face ? 1 : 0}|${color ?? ''}|${shade ?? ''}|${key}|${still ? 1 : 0}|${w}x${h}` : ''
+      const id = first ? `${look}|${face ? 1 : 0}|${color ?? ''}|${shade ?? ''}|${key}|${still ? 1 : 0}|${w}x${h}|${transparent}` : ''
       const hit = first ? cachedFrame(id) : undefined
       if (hit) {
         c.clearRect(0, 0, w, h)
         c.drawImage(hit, 0, 0)
         return
       }
-      drawPortrait(c, look, w, h, (now - t0) / 1000, { scarf: color, scarfS: shade, face, still, acc: kitRef.current })
+      drawPortrait(c, look, w, h, (now - t0) / 1000, { scarf: color, scarfS: shade, face, still, acc: kitRef.current, transparent })
       if (first) keepFrame(id, cv)
     }
-    // boyamadan önce: düzen burada hesaplanır, tuval ilk karede dolu
-    draw(t0)
+    // İlk kare boyamadan önce hazır. Uzun dolap listelerinde yalnız görünür portreler saat tutar.
+    let visible = true
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       draw(now)
     }
-    raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
-  }, [look, face, color, shade, key, frozen])
+    const sync = () => {
+      cancelAnimationFrame(raf)
+      still = frozen || reduced.matches
+      if (!visible) return
+      draw(performance.now())
+      if (!still) raf = requestAnimationFrame(frame)
+    }
+    const resize = new ResizeObserver(() => {
+      if (visible && still) draw(performance.now())
+    })
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (visible === entry.isIntersecting) return
+      visible = entry.isIntersecting
+      sync()
+    })
+    const motion = () => {
+      last = -1
+      sync()
+    }
+    sync()
+    visibility.observe(cv)
+    resize.observe(cv)
+    if (!frozen) reduced.addListener(motion)
+    return () => {
+      cancelAnimationFrame(raf)
+      visibility.disconnect()
+      resize.disconnect()
+      if (!frozen) reduced.removeListener(motion)
+    }
+  }, [look, face, color, shade, key, frozen, transparent])
   return ref
 }
 
@@ -99,13 +127,13 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
  * atkı rengi, `accessory` verilirse Mağaza kombini giydirilir. Tuval çizilene dek (ve betiksiz)
  * public/portreler'deki hazır kare görünür (aksesuarlı ya da atkılı portrede görünmez: hazır kare aksesuarsızdır).
  */
-export default function Portrait({ id, className = '', scarf, accessory }: { id: Look; className?: string; scarf?: ScarfColor | null; accessory?: Kit }) {
-  const ref = usePortraitCanvas(id, false, scarf, accessory)
+export default function Portrait({ id, className = '', scarf, accessory, transparent = false }: { id: Look; className?: string; scarf?: ScarfColor | null; accessory?: Kit; transparent?: boolean }) {
+  const ref = usePortraitCanvas(id, false, scarf, accessory, false, transparent)
   const name = isCharacterId(id) ? CHARACTERS[id].name : null
   return (
     <span
       className={`relative block aspect-[64/76] bg-cover ${className}`}
-      style={scarf || (accessory && kitKey(accessory) !== kitKey(NO_KIT)) ? undefined : { backgroundImage: `url(/portreler/${id}.png)` }}
+      style={transparent || scarf || (accessory && kitKey(accessory) !== kitKey(NO_KIT)) ? undefined : { backgroundImage: `url(/portreler/${id}.png)` }}
       role={name ? 'img' : undefined}
       aria-label={name ? `${name} portresi` : undefined}
       aria-hidden={name ? undefined : true}

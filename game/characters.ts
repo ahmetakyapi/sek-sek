@@ -5,7 +5,7 @@
  * Adlar TEK YERDEN değişir: aşağıdaki `name` / `short` alanları (menüler, Mağaza, Co-op, Hikâye, portre etiketi hepsi buradan okur).
  *
  * Avrupa Defteri'nin yolcuları (Lina, Teo; 11 Aralık 2026) ve misafir yolcular (Defne, Ayaz, Lale; 12 Aralık 2026) sonradan açılır
- * (`unlock`, `heroOpen`): kilitliyken seçicide silüet olarak görünür. Her defter kendi misafirini açar: Amerika Defteri Defne'yi,
+ * (`unlock`, `heroOpen`): kilitliyken seçicide kilit ve açılma koşulu görünür. Her defter kendi misafirini açar: Amerika Defteri Defne'yi,
  * Asya Defteri Ayaz'ı, Türkiye yolu Lale'yi. Dolapları kardeş yolcunun havuzunu paylaşır (`pool`: Lina, Defne ve Lale Uktun'un,
  * Teo ve Ayaz Memo'nun yolcuya özgü parçalarını görür), sahiplik ve cüzdan yine yolcu başınadır (`ownedKey('lina', …)`).
  */

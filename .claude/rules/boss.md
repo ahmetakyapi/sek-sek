@@ -2,6 +2,7 @@
 paths:
   - "game/boss.ts"
   - "game/bossDraw.ts"
+  - "game/bossFx.ts"
   - "scripts/bossbot.ts"
   - "tests/boss.test.ts"
 ---
@@ -12,6 +13,10 @@ Kural her şehirde aynıdır ve değişmez: **işaret → saldırı → yorgunlu
 yorgunken yandan dokunmak zararsızdır; basış ya da dash can götürür. Hareketler saate ve oyuncunun durumuna (yeri, hızı)
 bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
+- Orta kademede `throw` son `BOSS.aimLock` süresinde hedefi kilitler. Zor kademede son ana kadar izler.
+  `planColumns` yağmur ve üçlü atışta o salvanın gerçek uyarı süresini kullanır. Üçüncü kademe yalnız son kaçışın yönünü
+  hesaba katar. Kayma bir sütun aralığının en çok onda biridir. İşaretlenen sütunlar sonradan oynamaz.
+  `readX` ve `lockedAim` dövüş, hareket ve kayıt geri yükleme sınırlarında eski hedeften arındırılmalıdır.
 - **Ad (kullanıcı kararı, 26 Kasım 2026):** boss adı yaygın Türkçe sözcüklerle kurulur. Efsane, masal, mit ve kurgu adları ve onların nitelikleri kalır (Nemrut’un Taş Kartalı, Didim Medusası, Diyojen’in Fıçısı, Karagöz’ün Gölgesi, Tepegöz, Şahmaran, Ayaz Ata); bir kişiye ait eşya adı kurulmaz ("Ferhat’ın Kazması" değil "Dağ Delen Kazma"). Az bilinen yerel sözcük yerine yaygın olanı seç ("Kafkasör Boğası" değil "Yayla Boğası", "Hadde Çekici" değil "Dev Çekiç"). Şehir ya da yer adı olabilir ("Malatya Kayısısı").
 - Yeni boss: `BOSSES` (ad TR/EN, can ≥ 3, `moves` sırası, hız, `tier`, kutu, nasıl yenileceğini söyleyen `taunt` TR/EN) +
   `bossDraw.ts` içinde `PAINT[şehir]`. Şehrin bir ayrıntısından doğar; şehrin dost hayvanıyla aynı tür olmaz.

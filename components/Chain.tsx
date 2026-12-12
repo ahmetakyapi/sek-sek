@@ -40,7 +40,7 @@ export function ChainSetup({ best, finished, marks, relaxed, onStart, onBack }: 
   return (
     <Overlay>
       <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-6 short:py-3">
-        <SetupHead title={t('Parkur Zinciri')} note={t('Bir kademenin açık parkurları arka arkaya: tek süre, zincir boyunca beş can.')} onBack={onBack} />
+        <SetupHead title={t('Parkur Zinciri')} note={t('Açık parkurları sırayla bitir. Tüm zincir için beş canın var.')} onBack={onBack} />
         <div className="overlay-scroll mt-3 grid min-h-0 flex-1 content-start gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 short:mt-2 short:gap-2">
           {tiers.map((k) => {
             const L = CHAIN_LOOK[k]
@@ -59,7 +59,7 @@ export function ChainSetup({ best, finished, marks, relaxed, onStart, onBack }: 
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="flex min-w-0 items-center gap-2 font-display text-[20px] leading-none short:text-[17px]" style={{ color: L.color }}>
-                    <span aria-hidden>{locked ? '🔒' : L.icon}</span>
+                    <span aria-hidden>{L.icon}</span>
                     <span className="truncate">{t(L.name)}</span>
                   </span>
                   <span className="shrink-0 font-mono text-[12px] font-bold tabular-nums text-cream/85">{t('{n}/{m} Açık', { n: open.length, m: all.length })}</span>
@@ -67,7 +67,14 @@ export function ChainSetup({ best, finished, marks, relaxed, onStart, onBack }: 
                 {locked ? (
                   <span className="text-[13px] leading-snug text-muted">{lockText(k)}</span>
                 ) : (
-                  <span className="line-clamp-2 text-[13px] leading-snug text-cream/90 short:line-clamp-1">{open.map((c) => t(c.name)).join(' → ')}</span>
+                  <span className="chain-itinerary" title={open.map((c) => t(c.name)).join(' → ')}>
+                    {open.map((course, i) => (
+                      <span key={course.id} className="flex items-center gap-2">
+                        <span className="w-5 shrink-0 text-center text-[11px] font-bold tabular-nums">{i + 1}</span>
+                        <span>{t(course.name)}</span>
+                      </span>
+                    ))}
+                  </span>
                 )}
                 <span className="mt-auto flex items-baseline justify-between gap-2 border-t-2 border-line/50 pt-1.5 text-[13px] short:pt-1">
                   <span className="text-muted">{t('Rekor')}</span>
@@ -80,7 +87,7 @@ export function ChainSetup({ best, finished, marks, relaxed, onStart, onBack }: 
           })}
         </div>
         <p className="mt-3 text-[13px] leading-snug text-muted short:mt-2 short:text-[12px]">
-          {t('Her düşüş bir can yer; parkurda bayraktan sürersin. Can biterse zincir kopar.')} {relaxed ? t('Rahat Mod açık: rekor yazılmaz.') : t('Mücadele rekorlarına ve ilerlemene dokunmaz.')}
+          {t('Düşünce bir can kaybedip son bayrağa dönersin.')} {relaxed ? t('Rahat Mod’da rekor kaydedilmez.') : t('Mücadele rekorların ve şehir ilerlemen değişmez.')}
         </p>
       </div>
     </Overlay>

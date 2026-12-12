@@ -2,6 +2,9 @@
 paths:
   - "lib/gorevler.ts"
   - "components/Shop.tsx"
+  - "components/Shop.module.css"
+  - "components/ShopBackdrop.tsx"
+  - "lib/wardrobe.ts"
   - "components/HeroTurntable.tsx"
   - "components/Portrait.tsx"
   - "game/accessories.ts"
@@ -19,11 +22,11 @@ paths:
 
 <!-- CLAUDE.md'den taşındı (26 Kasım 2026): bu dosya yalnız ilgili dosyalar okununca yüklenir. -->
 
-**Mağaza.** Bütün kılık tek yerde (`components/Shop.tsx`), **iki yolcu ayrı ayrı** giydirilir (Uktun ve Memo sekmeleri, "Öbürüne Kopyala"):
-baş, yüz ve sırtta birer parça (kombin, `Kit`; kayıtta `save.kits[yolcu]`) ve atkı rengi (`save.scarfs[yolcu]`, nazar boncuğuyla açılır).
+**Mağaza.** `components/Shop.tsx` yedi yolcuyu destekler. `lib/wardrobe.ts` içindeki `offerIndex` aynı adlı seçenekleri eksene göre ayırır.
+`suggestOutfit` yalnız kullanılabilir parçaları önerir. Karşılaştırırken ve denerken para harcanmaz.
+Yolcuya ait görünümde baş, yüz ve sırtta birer parça (kombin, `Kit`; kayıtta `save.kits[yolcu]`) ve atkı rengi (`save.scarfs[yolcu]`, nazar boncuğuyla açılır).
 Eski ortak `kit` / `accessory` / `scarf` ilk yüklemede (`normalizeSave`) iki yolcuya kopyalanır, okuma `kitOf(save, yolcu)` /
-`scarfIdOf(save, yolcu)` ile (geriye düşer; bulut birleşmesi yolcu başına). Parçaların `for` alanı var: `for: 'uktun'|'memo'` yalnız o
-yolcunun dolabında görünür (her yuvada en az üç özel parça), alanı olmayan ortaktır. **Sahiplik yolcuya özgü**: `owned['uktun:fiyonk']`
+`scarfIdOf(save, yolcu)` ile (geriye düşer; bulut birleşmesi yolcu başına). Parçaların `for` alanı var: `for: 'uktun'|'memo'` yalnız eşleşen `CHARACTERS[id].pool` havuzunda görünür (her yuvada en az üç özel parça), alanı olmayan ortaktır. **Sahiplik yolcuya özgü**: `owned['uktun:fiyonk']`
 (`ownedKey`, `hasAccessory`); düz kimlik (`owned['fes']`) karakter ayrımından önce alınmıştır ve iki yolcuya da açıktır. Para birimi
 **parça**: hatıra, pul, nazar 1 · yenilen boss 2 · Usta Mührü 3 (`earned`); kazanç iki yolcuya da tamdır, her yolcunun cüzdanı kazanç
 eksi kendi dolabında alınanların fiyatıdır (`walletOf(kazanç, owned, yolcu)`). Fiyatlar, bütün oyunun parçasıyla her yolcunun dolabının
@@ -56,6 +59,7 @@ kalkışta daha çok uzama, tepede yuvarlaklaşma. Mağaza önizlemesi `demoPose
 arka) arasında kısa yatay sıkıştırma + çapraz geçiş (en dar anda gövdenin ~%62'si dolu). Önden ve arkadan tam boy çizim yalnız Mağaza
 içindir: `game/heroTurn.ts` `drawHeroTurn`; yüz portrenin parçalarından (`portraitDraw.ts` `drawTurnHead`), sırt eşyası oyundaki yan
 çizimden (`heroDraw.ts` `drawBackGear`). Oyundaki karakter yan görünüşte kalır. Yeni aksesuar ya da görünüm eklerken dört görüşte de bak.
+Karakter galerisinde yazısız orijinal çizim indirilir. Mağazada saç, atkı ve satın alınan parçalar canlı çizimle gösterilir.
 Portrelerin ilk karesi önbellekte (`components/Portrait.tsx`): sekme geçişinde boş kare yok.
 
 **Günün Vitrini ve ödül atkıları (3 Aralık 2026).** Mağaza'nın ilk sekmesi "Vitrin": `vitrinFor(gün, yolcu)` her gün yolcu başına iki indirimli öğe (%35; aksesuar fiyatı ≥ 5,

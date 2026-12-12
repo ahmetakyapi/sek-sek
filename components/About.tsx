@@ -1,13 +1,16 @@
 'use client'
 
+import { cityThumb } from '@/game/paintings'
 import { useEffect, useState } from 'react'
 import { fitName, ic } from '@/components/ui'
+import TravellerArt from '@/components/TravellerArt'
+import ArtPortrait from '@/components/ArtPortrait'
 import Portrait from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { sprite } from '@/game/art'
 import { CHARACTERS, CHARACTER_IDS, unlockNeed } from '@/game/characters'
 import { FEATURES } from '@/game/features'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS } from '@/game/levels'
 import { STORY } from '@/game/story'
 import { characterFor, localize, storyFor, useLang, useT } from '@/lib/i18n'
 
@@ -69,7 +72,7 @@ const MECHANICS: [string, string, string][] = [
   ['horon', 'Horon ve Koçari', 'Trabzon’da oyuncular kol kola zıplar; ellerine bin, en tepede atla. Koçari daha ağır vurur.'],
   ['wind', 'Rüzgâr', 'Doğuda rüzgâr seni geri iter. Uzun boşluklarda tepede dash at.'],
   ['portal', 'Işınlanma Kapısı', 'Aynı renkteki iki kapı birbirine bağlıdır: birinden girersen öbüründen çıkarsın, hızın da seninle gelir.'],
-  ['feather', 'Uçuş Tüyü', 'Alınca kısa bir uçuş verir: zıplamayı basılı tut, yüksel; bırak, süzül. Bitmeden halka yanıp söner.'],
+  ['feather', 'Uçuş Tüyü', 'Yükselmek için zıplama tuşunu basılı tut, süzülmek için bırak. Süre azalınca halka altın rengine döner.'],
   ['belt', 'Yürüyen Bant', 'Üstünde durursan seni taşır. Bantla koşmak hızlı, banda karşı yavaş; banttan zıplayan hızını yanına alır.'],
   ['wing', 'Kanat Halkası', 'İçinden geçince havada bir kez daha zıplarsın. Yere değince hak söner, halka biraz sonra yeniden dolar.'],
   ['realm', 'Evren Kapısı', 'İki dünya, tek yol: kapıdan geçince Gün Evreni ile Gölge Evreni yer değiştirir; bir evrende olmayan taş öbüründe köprü olur.'],
@@ -104,6 +107,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
   const t = useT()
   const lang = useLang()
   const story = storyFor(lang) ?? STORY
+  const [art, setArt] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('hikaye')
   const tabKeys = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
@@ -114,10 +118,10 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
   }
   const stats = (
     [
-      [LEVELS.length, t('Şehir')],
-      [LEVELS.length * 3, t('Hatıra')],
-      [LEVELS.length, t('Boss')],
-      [2, t('Defter')],
+      [ALL_LEVELS.length, t('Şehir')],
+      [ALL_LEVELS.length * 3, t('Hatıra')],
+      [CHARACTER_IDS.length, t('Yolcu')],
+      [1 + WORLD_BOOKS.length, t('Defter')],
     ] as const
   ).map(([v, k]) => (
     <div key={k} className="bg-panel px-2 py-2.5 text-center">
@@ -127,17 +131,17 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
   ))
 
   return (
-    <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col overflow-hidden p-0 lg:max-w-[min(1120px,100%)]" role="dialog" aria-label={t('Oyun Hakkında')}>
+    <div className="about-panel rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col overflow-hidden p-0 lg:max-w-[min(1120px,100%)]" role="dialog" aria-label={t('Oyun Hakkında')}>
       {/* kapak: kısa şerit, başlık ve Geri */}
       <header className="relative h-[136px] shrink-0 overflow-hidden sm:h-[156px] sm:[@media(max-height:760px)]:h-[118px] short:h-[78px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/sehirler/nevsehir.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_65%]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#171538]/10 via-[#171538]/45 to-[#171538]" />
+        <img src="/resimler/uktun.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[62%_18%]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#101229]/90 via-[#171538]/35 to-[#171538]/5" />
         <div className="kilim absolute inset-x-0 top-0" />
         <div className="absolute inset-x-5 bottom-3 flex items-end justify-between gap-3 sm:inset-x-7">
           <div className="min-w-0">
-            <p className="text-[12px] font-bold tracking-[0.18em] text-accent-2 short:hidden">{t('SEK-SEK · ARTBOOK')}</p>
-            <h2 className="font-display text-[clamp(28px,5vw,46px)] leading-[0.95] text-cream [text-shadow:0_3px_0_#0e0d22] short:text-[26px]">{t('Şehir Şehir Anadolu')}</h2>
+            <p className="text-[12px] font-bold tracking-[0.18em] text-accent-2 short:hidden">{t('Oyun Hakkında')}</p>
+            <h2 className="font-display text-[clamp(28px,5vw,46px)] leading-[0.95] text-cream [text-shadow:0_3px_0_#0e0d22] short:text-[26px]">{t('Gezgin’in Yol Defteri')}</h2>
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onClose}>
             {ic(t('← Geri'))}
@@ -159,11 +163,11 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
             <div className="flex min-w-0 flex-col gap-4">
               <div className="notebook rotate-[-1deg] p-4 sm:p-5">
                 <p className="flex items-baseline justify-between gap-3 font-display text-2xl">
-                  {t('Memleket')}
+                  {t('Türkiye Defteri')}
                   <span className="text-[12px] font-bold opacity-60">{t('{n} Sayfa', { n: LEVELS.length })}</span>
                 </p>
                 <p className="mt-0.5 text-[13px] opacity-70">{t('Gezgin’in Yol Defteri')}</p>
-                <p className="mt-3 text-[14px] leading-relaxed">{t('Gezgin’in yarım kalmış defteri, iki yolcu ve {n} şehir. Her sayfa bir şehrin sesi, tadı ve insanı.', { n: LEVELS.length })}</p>
+                <p className="mt-3 text-[14px] leading-relaxed">{t('Yolculuk İstanbul’da başlar. Türkiye’nin {n} şehrini gez, hatıraları topla ve defterin eksik sayfalarını tamamla.', { n: LEVELS.length })}</p>
                 <p className="mt-3 text-[13px] italic">{t('“Yolun sonu, başladığım yer.”')}</p>
               </div>
               {/* defterin içinden: öbür sekmelere kısa yollar (ilk sayfa boş kalmasın, nereden başlanacağı görünsün) */}
@@ -171,8 +175,8 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
                 <p className="px-4 pb-1 pt-3 text-[12px] font-bold tracking-[0.18em] text-accent">{t('DEFTERİN İÇİNDEN')}</p>
                 {(
                   [
-                    ['yolcular', t('Yolcular'), t('{a} ve {b}: biri haritacı, biri telefoncu.', { a: CHARACTERS.uktun.short, b: CHARACTERS.memo.short })],
-                    ['rota', t('Rota'), t('{n} şehir, Kolay’dan Zor’a; her şehirde bir boss.', { n: LEVELS.length })],
+                    ['yolcular', t('Yolcular'), t('Yolcuları ve nasıl açıldıklarını gör.')],
+                    ['rota', t('Rota'), t('Türkiye’deki {n} şehri haritada incele.', { n: LEVELS.length })],
                     ['sozluk', t('Sözlük'), t('Bayraktan ışınlanma kapısına, yolda ne varsa.')],
                   ] as const
                 ).map(([k, title, text]) => (
@@ -219,18 +223,22 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
                 const en = characterFor(lang, id)
                 const need = unlockNeed(id, undefined, lang === 'en')
                 return (
-                  <article key={id} className="about-card flex gap-4">
+                  <article key={id} className="about-card flex flex-wrap items-start gap-4">
                     <figure className={`polaroid w-[104px] shrink-0 self-start sm:w-[124px] ${k % 2 ? 'rotate-[3deg]' : 'rotate-[-3deg]'}`}>
                       <span className="tape" />
-                      <Portrait id={id} className="w-full" />
+                      <ArtPortrait id={id} />
                       <figcaption>{c.short}</figcaption>
                     </figure>
-                    <div className="min-w-0">
+                    <div className="min-w-[min(145px,100%)] flex-1">
                       <p className="text-[12px] font-bold tracking-[0.14em] text-accent">{(en?.role ?? c.role).toLocaleUpperCase(lang)}</p>
                       <h4 className="font-display text-2xl text-cream">{c.name}</h4>
                       <p className="mt-1 text-[13px] leading-relaxed text-muted">{en?.bio ?? c.bio}</p>
                       {need && <p className="mt-1 text-[12px] font-semibold text-gold">{t('Açmak için: {need}', { need: need.text })}</p>}
+                      <button className="pixel-btn mt-2 px-3 py-2 text-sm" aria-expanded={art === id} onClick={() => setArt(art === id ? null : id)}>
+                        {t('Karakter Çizimi')}
+                      </button>
                     </div>
+                    {art === id && <div className="w-full"><TravellerArt id={id} name={c.name} /></div>}
                   </article>
                 )
               })}
@@ -260,7 +268,7 @@ export default function About({ onClose, onPlay, heroName }: { onClose: () => vo
                   <li key={l.id} className="flex min-w-0 flex-col border-2 border-line bg-ink/50" title={FEATURES[l.id]?.[lang]}>
                     <span className="relative block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/sehirler/${l.id}.webp`} alt="" loading="lazy" className="block aspect-[40/21] w-full object-cover" />
+                      <img src={cityThumb(l.id)} alt="" loading="lazy" className="block aspect-[40/21] w-full object-cover" />
                       <span className="absolute left-1 top-1 bg-cream px-1 text-[11px] font-bold text-ink" style={{ boxShadow: `inset 0 -2px 0 ${DIFF_COLOR[l.difficulty]}` }}>{plate(l.plate)}</span>
                       <span className="absolute right-1 top-1 bg-ink/85 px-1 text-[11px] font-bold max-sm:hidden" style={{ color: DIFF_COLOR[l.difficulty] }}>
                         {t(l.difficulty).toLocaleUpperCase(lang)}

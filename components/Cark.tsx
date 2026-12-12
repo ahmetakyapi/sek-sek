@@ -1,4 +1,5 @@
 'use client'
+import { cityThumb } from '@/game/paintings'
 import { useEffect, useRef, useState } from 'react'
 import { Overlay, ic } from '@/components/ui'
 import { FAMILIES, Heat, RULE_ART, RuleIcon } from '@/components/RuleArt'
@@ -166,7 +167,7 @@ export function CarkScreen({ mark, today, cities, rules, onSpin, onStart, onBack
               {res && lv && rule && fam ? (
                 <div className="rise opt-card flex min-w-0 gap-3 p-3" style={{ ['--tone' as string]: fam.color }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/sehirler/${resLv!.id}.webp`} alt="" className="h-[84px] w-[84px] shrink-0 rounded-sm object-cover shadow-[0_0_0_2px_#37337a] short:h-[64px] short:w-[64px]" />
+                  <img src={cityThumb(resLv!.id)} alt="" className="h-[84px] w-[84px] shrink-0 rounded-sm object-cover shadow-[0_0_0_2px_#37337a] short:h-[64px] short:w-[64px]" />
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-[22px] leading-tight text-cream short:text-lg">{lv.name}</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-[14px] font-bold" style={{ color: fam.color }}>

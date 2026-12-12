@@ -9,7 +9,8 @@
  * başlar: etrafa bakınma, ayak oynatma, esneme, el sallama, tek ayak sekme. Sürekli olanlar: nefes (heroDraw), göz kırpma, saç ve atkının hafif salınımı.
  */
 import { STANCES, type IdleMove } from './looks'
-import { BRUSH_DIR, POSES, PLATE, airPoseInto, bowAt, bowFrog, brushAt, forkAt, gaitInto, lerpPoseInto, newPose, type Pose } from './heroDraw'
+import { BRUSH_DIR, POSES, PLATE, airPoseInto, bowAt, bowFrog, brushAt, forkAt, gaitInto, lerpPoseInto, mapFold, newPose, phoneTap, setArmReach, strideLength, type Look, type Pose } from './heroDraw'
+import { moveStyle } from './heroMoves'
 
 const PI2 = Math.PI * 2
 const smooth = (u: number) => u * u * (3 - 2 * u)
@@ -54,9 +55,9 @@ const lerp = (a: number, b: number, u: number) => a + (b - a) * u
  * 'horon': Ayaz kollarını kaldırıp omuz titreterek kısa bir horon adımı atar; 'resim': Lale paletten boya alıp havaya
  * fırçayla küçük bir lale çizer.
  */
-export type Signature = 'keman' | 'foto' | 'kunefe' | 'horon' | 'resim'
-export const SIG_DUR: Record<Signature, number> = { keman: 4.4, foto: 2.8, kunefe: 4.5, horon: 3.8, resim: 4.8 }
-const SIG_OF: Readonly<Record<string, Signature>> = { lina: 'keman', teo: 'foto', defne: 'kunefe', ayaz: 'horon', lale: 'resim' }
+export type Signature = 'harita' | 'telefon' | 'keman' | 'foto' | 'kunefe' | 'horon' | 'resim'
+export const SIG_DUR: Record<Signature, number> = { harita: 3.5, telefon: 3.2, keman: 4.4, foto: 2.8, kunefe: 4.5, horon: 3.8, resim: 4.8 }
+const SIG_OF: Readonly<Record<string, Signature>> = { uktun: 'harita', memo: 'telefon', lina: 'keman', teo: 'foto', defne: 'kunefe', ayaz: 'horon', lale: 'resim' }
 export const signatureOf = (look: string | undefined): Signature | undefined => (look ? SIG_OF[look] : undefined)
 
 /** omuzdan bileğe iki kemikli ters kinematik (heroDraw ile aynı uzunluklar): [üst kol, ön kol] açısı, derece */
@@ -87,7 +88,25 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
   const env = smooth(Math.min(1, u / 0.16, (1 - u) / 0.14))
   out.play = env
   out.playT = sec
-  if (sig === 'keman') {
+  if (sig === 'harita') {
+    // Uktun katlı haritayı açar. Bakış rotayı izler, yolu bulunca karşıya döner.
+    const fold = mapFold(sec)
+    const found = smooth(Math.max(0, Math.min(1, (sec - 2.1) / 0.45)))
+    armTo(out.arms[0], false, 11, -10, -1, env)
+    armTo(out.arms[1], true, 14 + fold * 12, -9 - 2 * fold, -1, env)
+    out.head = lerp(out.head ?? 0, 0.28 - found * 0.38, env)
+    out.gaze = lerp(out.gaze ?? 0, -0.3 + 0.9 * fold + 0.4 * found, env)
+    out.tilt = lerp(out.tilt ?? 0, 0.05 - found * 0.08, env)
+    if (found > 0.6 && env > 0.65) out.mood = 'happy'
+  } else if (sig === 'telefon') {
+    // Memo eski telefonuna iki kez dokunup kaydı kontrol eder.
+    const tap = phoneTap(sec)
+    armTo(out.arms[0], false, 22, -16, -1, env)
+    armTo(out.arms[1], true, 13 + tap * 7, -15 - tap * 6, -1, env)
+    out.head = lerp(out.head ?? 0, 0.18 + 0.04 * tap, env)
+    out.gaze = lerp(out.gaze ?? 0, 0.55, env)
+    if (sec > 2.2 && env > 0.6) out.mood = 'happy'
+  } else if (sig === 'keman') {
     // keman sol omuzda, çenenin altında; uzak el sapı tutar, yakın el yayı çeker (yay köprünün üstünde gider gelir)
     armTo(out.arms[0], false, 24.4, -31.4, -1, env)
     const [bx, by] = bowFrog(bowAt(sec))
@@ -181,10 +200,12 @@ export function idlePose(out: Pose, stance: string | undefined, idleT: number, t
   out.hair = 0.1 + 0.08 * Math.sin(t * 1.3)
   out.lift = 0.06 * Math.sin(t * 0.9 + 0.5)
   out.ground = true
-  out.reach = 1
+  setArmReach(out, 1)
+  out.palm = 0
   // düşünceli: baş hafif kalkık, gözler yukarı-ileri
   out.head = HEAD[def.base] ?? 0
   out.twist = 0
+  out.sway = undefined
   // tabanlar yere düz basar (koşudan kalan topuk-parmak açısı taşınmaz); gevşek yakın ayağın burnu hafifçe yere değer
   const feet = out.feet ?? (out.feet = [0, 0])
   feet[0] = 0
@@ -249,7 +270,7 @@ export function idlePose(out: Pose, stance: string | undefined, idleT: number, t
       out.tilt = -0.13 * e
       out.lean = -1.1 * e
       out.head = -0.16 * e
-      out.reach = 1 + 0.1 * e
+      setArmReach(out, 1 + 0.1 * e)
       if (e > 0.3) out.blink = true
       if (e > 0.62) out.mouth = 'yawn'
       break
@@ -318,17 +339,19 @@ const JUMP_T = 1.7
 
 /**
  * Mağaza önizlemesi: oyundaki pozlarla aynı kod. mode 'dur': bekleme (etkinlikler hemen görünür: `t` hareketsiz süreyi de verir),
- * 'kos': koşu tarzıyla, 'zipla': zıplama ve iniş, 'dongu': üçü sırayla (3,6 sn dur · 2,4 sn koş · 1,7 sn zıpla).
+ * 'kos': koşu tarzıyla, 'zipla': zıplama ve iniş, 'dongu': imza sonuna kadar bekle, 2,4 sn koş, 1,7 sn zıpla.
  */
-export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, runStyle?: string, sig?: Signature): Demo {
+export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, runStyle?: string, sig?: Signature, hero?: Look): Demo {
   let m = mode
   let lt = t
+  const style = moveStyle(hero ?? 'uktun')
   if (mode === 'dongu') {
-    const cyc = 3.6 + 2.4 + JUMP_T
+    const rest = sig ? Math.max(3.6, SIG_DUR[sig] + 0.1) : 3.6
+    const cyc = rest + 2.4 + JUMP_T
     lt = t % cyc
-    if (lt < 3.6) m = 'dur'
-    else if (lt < 6) (m = 'kos'), (lt -= 3.6)
-    else (m = 'zipla'), (lt -= 6)
+    if (lt < rest) m = 'dur'
+    else if (lt < rest + 2.4) (m = 'kos'), (lt -= rest)
+    else (m = 'zipla'), (lt -= rest + 2.4)
     // dur: hareketsiz kalma saati döngü başından sayılır; önizleme hemen bir hareket gösterir
   }
   d.dy = 0
@@ -338,13 +361,19 @@ export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, ru
   d.flow = 0.2
   if (m === 'dur') {
     // önizlemede ilk hareket erken gelsin: hareketsiz süre FIRST'ten başlar
-    idlePose(d.pose, stance, FIRST + (mode === 'dongu' ? lt : t % 20), t, sig)
+    idlePose(d.pose, stance, FIRST + lt, t, sig)
     return d
   }
   if (m === 'kos') {
-    gaitInto(d.pose, (lt * 1.6) % 1, 1, runStyle)
+    const ph = (lt * 1.6 * strideLength(1)) / (strideLength(1, runStyle) * style.stride)
+    gaitInto(d.pose, ph, 1, runStyle, style.stride)
+    const weight = mode === 'dongu' ? smooth(Math.min(1, lt / 0.2, (2.4 - lt) / 0.2)) : 1
+    if (weight < 1) lerpPoseInto(d.pose, idlePose(scratch, stance, 0, t), d.pose, weight)
+    const step = Math.cos(PI2 * 2 * (ph - 0.07)) * 0.028 * style.bob * weight
+    d.kx += 0.7 * step
+    d.ky -= step
     d.moving = true
-    d.flow = 1
+    d.flow += 0.8 * weight
     return d
   }
   // zıpla
@@ -353,15 +382,23 @@ export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, ru
   const air = 0.62
   if (u < crouch) {
     // eğilme: çömelir, gövde genişler
-    const k = smooth(u / crouch)
+    const k = smooth(Math.min(1, u / 0.09))
     lerpPoseInto(d.pose, idlePose(scratch, stance, 0, t), land, k)
-    d.kx = 1 + 0.14 * k
-    d.ky = 1 - 0.12 * k
+    const push = smooth(Math.max(0, (u - 0.09) / (crouch - 0.09)))
+    lerpPoseInto(d.pose, d.pose, POSES.launch, push)
+    // Arka ayak bileği dönerken parmak ucu en son kareye dek tablada kalsın.
+    d.pose.ground = true
+    d.pose.bob = 0
+    d.kx = 1 + 0.14 * k - 0.245 * push
+    d.ky = 1 - 0.12 * k + 0.26 * push
+    d.flow += 0.5 * push
   } else if (u < crouch + air) {
     const a = (u - crouch) / air
     // basit balistik: vy yukarıdan aşağıya doğrusal, yükseklik parabol
     const vy = lerp(-420, 420, a)
-    airPoseInto(d.pose, vy, t)
+    airPoseInto(d.pose, vy, t, 0.75 * style.stride)
+    if (a < 0.12) lerpPoseInto(d.pose, POSES.launch, d.pose, smooth(a / 0.12))
+    if (a > 0.86) lerpPoseInto(d.pose, d.pose, POSES.preland, smooth((a - 0.86) / 0.14))
     d.dy = 4 * a * (1 - a) * 0.72
     const up = Math.max(0, -vy / 420) * 0.14
     const down = Math.max(0, vy / 420) * 0.07
@@ -373,10 +410,13 @@ export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, ru
   } else {
     // iniş: sönümlü yay (önce çöker, sonra hafifçe uzar)
     const lt2 = (u - crouch - air) * JUMP_T
-    const sq = Math.exp(-lt2 / 0.1) * Math.cos((PI2 * lt2) / 0.3)
-    lerpPoseInto(d.pose, idlePose(scratch, stance, 0, t), land, Math.max(0, sq))
-    d.kx = 1 + 0.2 * sq
-    d.ky = 1 - 0.16 * sq
+    const sq = style.land * 1.85 * Math.exp(-11 * lt2) * Math.sin(26 * lt2)
+    const contact = 1 - smooth(Math.min(1, lt2 / 0.09))
+    lerpPoseInto(d.pose, idlePose(scratch, stance, 0, t), POSES.preland, contact)
+    landInto(d.pose, d.pose, Math.max(0, Math.min(1, sq)))
+    d.kx = 1 + 0.18 * sq - 0.0525 * contact
+    d.ky = 1 - 0.15 * sq + 0.07 * contact
+    d.flow += 0.5 * contact
   }
   return d
 }

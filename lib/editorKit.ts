@@ -2,6 +2,7 @@
  * Bölüm Düzenleyici'nin DOM'suz yardımcıları: başlangıç şablonları, hazır parçalar, dolgu, dikdörtgen, ayna ve
  * kuşbakışı renkleri. Hepsi saf işlev; tests/editorKit.test.ts her şablonun ve her parçanın çözücüyle bitirildiğini sınar.
  */
+import type { Npc } from '@/game/types'
 import type { CityStyle } from '@/game/art'
 import { MAX_W, MIN_W, ROWS, SAMPLE_MAP, SINGLES } from '@/lib/customLevel'
 
@@ -847,7 +848,7 @@ export const SIGN_TIPS = [
 ] as const
 
 /** Şehir insanı için hazır sözler: [ad, söz, kılık] */
-export const NPC_TIPS: ReadonlyArray<readonly [string, string, 'amca' | 'teyze' | 'usta' | 'genc' | 'coban' | 'ozan']> = [
+export const NPC_TIPS: ReadonlyArray<readonly [string, string, Npc['look']]> = [
   ['Simitçi Hasan', 'Çay da var, simit de! Şşş… duvarın ardına bak.', 'usta'],
   ['Fenerci Ayşe', 'Fenerler her akşam yanar. Yolun sonunda biri seni bekliyor.', 'teyze'],
   ['Çoban Yusuf', 'Yukarı çık, rüzgâra karşı sıçra. Sürüm oradan geçer.', 'coban'],

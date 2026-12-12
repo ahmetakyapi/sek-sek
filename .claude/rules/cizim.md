@@ -12,7 +12,7 @@ paths:
 
 # Çizim dili
 
-- Oynanan her şey vektördür ve **boyalı** görünür (25 Kasım 2026, kullanıcı kararı): siyah kalın mürekkep yerine dolgunun
+- Hareketli oyuncu ve engeller vektördür ve **boyalı** görünür (25 Kasım 2026, kullanıcı kararı): siyah kalın mürekkep yerine dolgunun
   kendi koyu-sıcak tonundan ince dış hat, yumuşak hacim (sol üstten ılık ışık, gölgede serin-mor, iki kademe), ince kenar
   ışığı, ayak altında yumuşak temas gölgesi. `blob()` ve `stroke()` ortak fırçalardır; `heroDraw.ts` içindeki `soft` bayrağı
   boyalı görünümü açar (karakter, şehir insanı ve ona geçen çizimler). Yüzde göz, kaş, ağız koyu kalır (okunurluk). Siyah
@@ -104,8 +104,8 @@ paths:
 - Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRim`;
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
   Hat yalnız zengin kademede çizilir (temel kademede silüet kopyaları yazılımla boyayan cihazda kareyi kaçırtıyordu, verify-perf).
-  Karakter 28 dünya pikseli boyunda, yatay çarpan 1 (kullanıcı: çok yer kaplıyordu, inceltilsin); kadraj yatayda ~21x13 karo
-  (`resize`). Okunurluk boyla değil hatla sağlanır: karakteri yeniden büyütme, kamerayı yeniden yaklaştırma.
+  Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
+  Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
 - Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına
   uzatılmış düz bir V'ydi): eller başın üstünde telde, biri önde biri arkada; kollar ters kinematikle normal boyda, dirsekler
   dışa bükük, yüz açıkta; baş telin altında (`CABLE_Y`). Eller telin sarkmasına oturur (`render.ts` `cableSag`).
@@ -116,16 +116,16 @@ paths:
   saçın önünden geçmez: telefonda saç üstünde şerit gibi duruyordu), inişe az kala preland. Kanat zıplamasında kollar bir an kalkıp
   `POSES.beat`e vurur (`render.ts` flapAt, FLAP_T). Uçarken (tüy, termal, Süzülüş) `POSES.soar` üstünde gerçek kanat çırpışı: iki kol birlikte
   iner kalkar, ön kol geriden izler, güçte geniş ve hızlı, termalde dar ve yavaş; evre `HeroAnim.wingPh`te (hız değişince kol sıçramaz).
-  Zıplarken, inerken (boy düşüş hızıyla sürekli) ve duvardan sekerken yumuşak toz (Fx puff/ring). Dash izi kopyalarının tuvalleri havuzda
-  (`ghostPool`). Başsız tarayıcıda zengin kademenin ekran görüntüsü boş düşer; `preview.cjs` tuvali toDataURL ile basar. Halatta omuz IK'ı
+  Zıplarken, inerken (boy düşüş hızıyla sürekli) ve duvardan sekerken yumuşak toz (Fx puff/ring). Dash izleri ayrı tuval gerektirmez. Başsız tarayıcıda zengin kademenin ekran görüntüsü boş düşer; `preview.cjs` tuvali toDataURL ile basar. Halatta omuz IK'ı
   çizimdeki gerçek omuzdan (`climbPose`, eskiden 15 birim aşağıdaydı, kollar uzuyordu).
   **Dash ve canlılık (5 Aralık 2026, görsel revizyon).** Dash pozu yöne göre hamledir: yatayda yakın kol çenenin altından
   yöne uzanır, uzak kol ve arka bacak geride akar; yukarıda uzak kol başın ardından uzanır; çapraz aşağıda uçan tekme (yöne
   uzanan yakın kol yüzü örtmez). Dört evre (`render.ts` heroAnim): hazırlık (`DASH_GATHER`, gövde toplanır ve yönün tersine
   1,6 px çekilir, yalnız çizim) → gerilme (zarf dash'in ~%30'unda tepede) → iz → çıkışta sıfırın ötesine geçip oturan
-  toparlanma; "hareketi azalt" açıkken çekilme ve basılma yok, gerilme yarım. İz kopyasının rengi iz boyunca akar
-  (`Ghost.tone`: kuyruk atkının doygun rengi, gövdeye yakın ılık ve açık; kopya doğarken bir kez boyanır), hız çizgisi (Fx
-  `streak`) fırça damlasıdır. Uçarken gövdenin yöne yatması `HeroAnim.fly`'dan gelir (pozun `tilt`'ine yazma, giriş çıkışta
+  toparlanma; "hareketi azalt" açıkken çekilme ve basılma yok, gerilme yarım. İki oyuncunun `DashTrail` izleri birbirinden bağımsızdır.
+  Yön değişimi, ışınlanma, ölüm ve şehir değişimi önceki yolu keser. Yerdeki tozu havada üretme.
+  Uçuş ve süzülüş halkaları karakterin arkasına çizilir. Kalan süre yayı sağda biter.
+  Uçarken gövdenin yöne yatması `HeroAnim.fly`'dan gelir (pozun `tilt`'ine yazma, giriş çıkışta
   sıçrar); kulaç altı anahtar pozdur, gövde dalgalanması `tilt`/`head` ve `holdPose`'ta. Bekleme canlıdır (`stance.ts`
   idlePose): nefeste gövde %1,2 esner, üst gövde salınır (ayak kaymasın diye `lean` değil `tilt`), esinti, göz ucuyla bakış.
   **Yolcuya özgü hareket üslubu (11 Aralık 2026, `game/heroMoves.ts` `moveStyle`):** fizik herkeste aynı, çizim değil. Lina
@@ -144,7 +144,7 @@ paths:
   çıkışı `HeroAnim.swimRot` taşır: suda poz ya da gövde tek karede değişmez. Koşuda adım başına %2,8 basılma/uzama
   (`RUN_SQUASH`; fazlası lastik gibi durur), tuş bırakılınca kısa kayma (`POSES.skid`). Yukarı dash'te uzak kol başın ardından
   dümdüz yukarı uzanır; kol uzaması 1,36'yı geçerse yumruk karakter tuvalinin (`paintHero`) dışına taşar. `copyPose` `reach`
-  dizisini paylaşır: tampona yazan poz işlevi diziyi yerinde değiştirmez, yenisini atar.
+  değerlerini hedef tamponun kendi dizisine kopyalar. İki poz birbirinin kol mesafesini değiştirmemeli.
   Geçişe bakmak için oyun içinden film şeridi çek (rAF'ta oyuncunun çevresini kırpıp yan yana basan betik); föy tek pozu gösterir.
 - Düşman kırmızı haleyle çizilir (iki geçiş: önce kalın kırmızı hat), dost hayvanda hale yoktur; ikisi karışmasın.
   **Canlılık (5 Aralık 2026, görsel revizyon).** Düşman ve dost hayvan saate bağlı yaşar: devriyede nefes ve adım yaylanması
@@ -161,13 +161,10 @@ paths:
 - Portreler vesikalık kadrajındadır: yakın yüz çekimi, baş tam, omuzların yalnız üstü, sade fon; oyundaki karakterle aynı kişi,
   aynı çizgi (vektör, mürekkep hat). Büst ya da tam boy portre çizilmez.
 
-- **Öldüren çukur belli olur (11 Aralık 2026, kullanıcı: Bolu, Erzincan, Gümüşhane, Hakkari'de düşülen yerin öldürdüğü belli
-  değildi; karartı tek başına karanlık ve tuhaf duruyordu, animasyonlu ve güzel olsun).** `terrainDraw.ts` `findPits` dikenli
-  dip ya da dipsiz boşluğun üstündeki, iki yanı duvarlı hava sütununu `pitRuns` olarak bulur (zemine bir şey çizmez);
-  `render.ts` `drawPitsHD` her karede: dipte nabız gibi soluyan sıcak kor ışığı (sekiz ince yarı saydam bant, sert kutu yok),
-  diken uçlarında kızaran çizgi, dipten yükselip sönen kıvılcımlar (derin çukurda ağza dek), ağızda ılık kenar, üç karodan
-  derin çukurda kırmızı hatlı ak "v" okları aşağı süzülür. Saate bağlı; "hareketi azalt"ta kıvılcım yok; Görünmez Dikenler
-  kipinde çizilmez. Dikenler de uzadı (uç karonun 6,4 px'inde; öldürme çizgisi 9 px, ucuna değmek affedilir).
+- **Düşüş tehlikesi.** Boşluğun içine aşağı ok, üstüne basılabilir görünen yatay şerit koyma.
+  `terrainDraw.ts` içindeki `findPits` gerçek zemini ve güvenli geçişleri ayırır. `drawPitsHD` yalnız kayaya
+  bitişik yana sıcak bir yansıma ekler. Derinlik tonu diken ucunda biter. Hareket azaltıldığında korlar durur.
+  Görünmez dikenlerde ek ipucu çizilmez. Dikenin görünen ucunu çarpışma sınırıyla aynı hizada tut.
 - Kanat halkası (çift zıplama) geniş, iki kat tüylü altın-turuncu kanat ve çift "^" ok; uçuş tüyü gök mavisi kabarcık içinde
   mavi tüy, çevresinde dönen rüzgâr yayları: biri geniş altın, öbürü yuvarlak mavi siluet (`enemyDraw.ts`, föyde "uçuş tüyü",
   "kanat halkası"). Uçarken oyuncunun çevresinde yumuşak mavi hale ve dönen iki küçük tüy, kalkışta iki halka açılır
@@ -209,3 +206,13 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
   bekleyene; boss uyanıkken tabela susar; belirme 0,3 sn yumuşak. Uçuş halkasının bitiş uyarısı sert yanıp sönmez, nabız gibi
   soluklaşır; kanat pozuna giriş ve çıkış `HeroAnim.soar` ile ~0,1 sn'de akar (tek karede değişmez).
   Oynanış sırasında çıkan yazılar (bayrak sözü, ölüm lafı) üstte HUD'ın altında, küçük ve soluk durur; oynanış alanına girmez.
+
+- **Eşli kapılar.** Portal çiftleri aynı ritim, renk ve nokta sayısıyla tanınır. Giriş büzüşürken çıkış açılır.
+  `portalDraw.ts` çizimi kahramanların arkasındadır. Meydan kemerinin altın ışığı tam ekran flaşa dönüşmemeli.
+
+## Manzaralar ve portreler
+
+- `game/sceneFocus.json` içinde şehrin odak noktası, kaynak resim boyutuna göre 0 ile 1 arasında tanımlanır. Dikey kadrajda simgesel yapı çerçevede, kahramanın geçtiği alan sakin kalmalı. `resimler/kart` küçük liste görselleri içindir. Tam boy dosyayı yalnız seçilen manzara kullanır. Çizim gelmeden şehir katmanları çalışmaya devam eder. Kapalı mekân ve mağara kendi ışığını korur.
+- `dokular.webp` dört eşit parçadan oluşur. Üstte pişmiş toprak ve kireçtaşı, altta ceviz ve yosun vardır. Kenarlar dünyaya göre yansıtılır. Bu yüzeyler yalnız arazi hücresi hazırlanırken basılır. Yükleme gecikirse o koşuda üretilen kâğıt dokusu korunur.
+- `game/heroDraw.ts` içindeki her `Look` için `resimler/yolcu` altında kare portre, `resimler/figur` altında saydam, 920 piksel yüksekliğinde tam boy çizim var. Saç, atkı, bot ve eşyalar için dört yanda en az 8 piksel pay bırak. Oynanabilir yolcunun ayrıca yatay İstanbul kapağı bulunur.
+- Yeni bir şehir insanı tipi eklediğinde `Npc`, `LOOKS`, `BACKDROP`, `NPC_LOOKS`, düzenleyici seçenekleri ve iki dildeki adını kontrol et. Kayıt anahtarı Türkçe kişi adıdır. Görünüm değişikliği hikâye yıldızlarını sıfırlamamalı.

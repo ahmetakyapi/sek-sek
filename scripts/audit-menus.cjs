@@ -1,9 +1,11 @@
 /**
- * "Menülerde sayfa kaymaz" kuralının kanıtı: her menü ekranı dört boyutta açılır, panelin ekran boyunu aşıp aşmadığı
+ * "Menülerde sayfa kaymaz" kuralının kanıtı: her menü ekranı altı boyutta açılır, panelin ekran boyunu aşıp aşmadığı
  * ölçülür (Overlay kabında scrollHeight - clientHeight; uzun listeler panelin içinde kendi alanında kayar, o sayılmaz).
  *
  * Kullanım: geliştirme ya da üretim sunucusu açıkken  node scripts/audit-menus.cjs [--goster klasör]
- *   PORT=3000 (varsayılan), ONLY=<ad parçası> yalnız o ekranlar, SIZE=orta,dikey yalnız o boyutlar. --goster verilirse her hücrenin ekran görüntüsü klasöre yazılır. SCALE=2 ekran görüntüsünü iki kat keskin alır.
+ *   PORT=3000 (varsayılan), ONLY=ana-menu,=mola ad parçası veya tam eşleşme, SIZE=orta,dikey yalnız o boyutlar. --goster verilirse her hücrenin ekran görüntüsü klasöre yazılır. SCALE=2 ekran görüntüsünü iki kat keskin alır. SHARD=1/3 ekranların ilk üçte birini koşar (sonra 2/3, 3/3).
+ * REFLOW=1 her ekranı bir kez açıp seçilen boyutlara sırayla getirir. Dokunma ve yalnız telefondaki adımlar için ayrıca SIZE=dikey,yatay ile aç.
+ * SHOT_SIZE=masaustu,dikey yalnız bu boyutlarda görüntü kaydeder.
  * Üç noktayla kesilen yazılar (truncate, line-clamp) satırın sonunda "kesik" diye listelenir: hata sayılmaz, gözle bakılır.
  * Skor API'si yakalanır ve örnek satırlar döner (veritabanı gerekmez). Kayan hücre varsa çıkış kodu 1.
  */
@@ -17,7 +19,7 @@ const TOLERANCE = 2
 
 const IDS = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay']
 const best = Object.fromEntries(IDS.map((id, i) => [id, { timeMs: 60000 + i * 7000, deaths: i % 4, items: [true, i % 2 === 0, i % 3 === 0] }]))
-const SAVE = { character: 'uktun', seenStory: true, tutorial: false, unlocked: 16, best: { ...best, corum: { timeMs: 140000, deaths: 9, items: [true, true, true] } }, challenges: { 'corum-leblebi-2': 15200 }, ach: { firstCity: true }, stamps: { istanbul: true }, charms: { istanbul: true, bursa: true }, bosses: { istanbul: true, edirne: true, kocaeli: true, bursa: true }, skippedName: true, mapVersion: 8, migrated: true, accountVersion: 2, stats: { runs: 40, deaths: 120, jumps: 3000, dashes: 500, stomps: 40, playMs: 5400000 } }
+const SAVE = { heroSeen: { lina: true, teo: true, defne: true, ayaz: true, lale: true }, character: 'uktun', seenStory: true, tutorial: false, unlocked: 16, best: { ...best, corum: { timeMs: 140000, deaths: 9, items: [true, true, true] } }, challenges: { 'corum-leblebi-2': 15200 }, ach: { firstCity: true }, stamps: { istanbul: true }, charms: { istanbul: true, bursa: true }, bosses: { istanbul: true, edirne: true, kocaeli: true, bursa: true }, skippedName: true, mapVersion: 8, migrated: true, accountVersion: 2, stats: { runs: 40, deaths: 120, jumps: 3000, dashes: 500, stomps: 40, playMs: 5400000 } }
 /** bütün şehirlerin kimlikleri (oyunun kendisinden): final ve Ayna Yolu için hepsi bitmiş yolcu */
 const LEVEL_IDS = JSON.parse(require('node:child_process').execSync(`npx tsx -e "import { LEVELS } from './game/levels'; console.log(JSON.stringify(LEVELS.map((l) => l.id)))"`, { encoding: 'utf8' }))
 const ALL = { ...SAVE, unlocked: 99, best: Object.fromEntries(LEVEL_IDS.map((id, i) => [id, { timeMs: 60000 + i * 1000, deaths: 1, items: [true, true, true] }])), sawEnding: true }
@@ -50,6 +52,7 @@ const nameOf = (st) => {
 /** ekran adı → [kayıt, adımlar]. Adım: düğme adı · tab:ad · key:Tuş · wait:ms · eval:js */
 const SCREENS = {
   'ana-menu': [SAVE, []],
+  'yeni-yolcu': [{ ...SAVE, heroSeen: {} }, []],
   'ana-menu-yeni': [null, []],
   // dolu kayıt, giriş yapmış yolcu, İngilizce: uzun etiketler ve büyük sayılarla alt şerit taşmasın
   'ana-menu-en': [{ ...ALL, stamps: Object.fromEntries(LEVEL_IDS.map((id) => [id, true])), charms: Object.fromEntries(LEVEL_IDS.map((id) => [id, true])), lang: 'en', player: { id: 'x', name: 'ahmet', token: 't' } }, []],
@@ -137,14 +140,16 @@ const SCREENS = {
   'ayarlar-renk-korlugu': [{ ...SAVE, colorBlind: 'kirmizi-yesil' }, ['Ayarlar']],
   'ayarlar-tuslar': [SAVE, ['Ayarlar', 'opt:tab:Kontroller']],
   'foto-kipi': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'key:Escape', 'Fotoğraf Kipi', 'wait:300']],
-  hesap: [SAVE, ['Giriş Yap']],
+  hesap: [SAVE, ['Giriş Yap', 'see:input[autocomplete=current-password]']],
+  'hesap-uyelik': [SAVE, ['Giriş Yap', 'tab:Üye Ol', 'see:input[autocomplete=new-password]']],
+  'hesap-en': [{ ...SAVE, lang: 'en' }, ['Log In', 'see:input[autocomplete=current-password]']],
   'sehir-karti': [SAVE, ['Devam Et']],
   // şehir kartının skor paneli: liste, açılmış satır (oyuncu girişli: kendi satırı vurgulu, arkadaş yıldızı)
   'sehir-skorlar': [SAVE, ['Devam Et', 'wait:300', "eval:[...document.querySelectorAll('button')].find((b) => b.textContent.includes('🏆') && b.offsetParent)?.click()", 'wait:400']],
   'sehir-skorlar-detay': [{ ...SAVE, player: { id: '00000000-0000-4000-8000-000000000001', name: 'Deniz', token: 'x'.repeat(40) }, friends: ['ahmet'] }, ['Devam Et', 'wait:300', "eval:[...document.querySelectorAll('button')].find((b) => b.textContent.includes('🏆') && b.offsetParent)?.click()", 'wait:400', "eval:document.querySelectorAll('[data-row]')[4]?.click()", 'wait:300']],
   mola: [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'key:ArrowRight', 'wait:400', 'key:Escape']],
-  'mola-onay': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'key:ArrowRight', 'wait:400', 'key:Escape', 'wait:300', 'key:m', 'wait:200']],
-  'mola-sayim': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'key:ArrowRight', 'wait:400', 'key:Escape', 'wait:300', 'key:Escape', 'wait:350']],
+  'mola-onay': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'eval:window.__mk.world().started = true', 'wait:500', 'key:Escape', 'wait:300', 'key:m', 'see:[role=alertdialog]']],
+  'mola-sayim': [{ ...SAVE, countdown: true }, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'eval:window.__mk.world().started = true', 'wait:500', 'key:Escape', 'wait:300', 'key:Escape', 'see:.count-pop']],
   'mola-mod': [SAVE, ['Modlar', '▶ Oyna', 'wait:600', 'key:Enter', 'wait:600', 'key:ArrowRight', 'wait:400', 'key:Escape', 'wait:300']],
   // Rahat Mod açık: altında "Oyun Hızı" seçenekleri çıkar (1 Aralık 2026: dar sütunda panelden taşıyordu)
   'mola-rahat': [{ ...SAVE, relaxed: true }, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'key:ArrowRight', 'wait:400', 'key:Escape', 'wait:300', 'opt:⚙ Ayarlar']],
@@ -155,8 +160,8 @@ const SCREENS = {
   'bolum-sonu-giris': [{ ...SAVE, player: { id: '00000000-0000-4000-8000-000000000001', name: 'Deniz', token: 'x'.repeat(40) } }, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:1600']],
   'bolum-sonu-paylas': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:900', 'tab:Paylaş']],
   'gunluk-sonu': [SAVE, ['Modlar', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
-  'mucadeleler-kesit': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler']],
-  'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
+  'mucadeleler-kesit': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler']],
+  'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler', 'Madalyaya Yakın', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
   'defter-basarim': [SAVE, ['^Defter', 'tab:Başarımlar']],
   'defter-album': [SAVE, ['^Defter', 'tab:Albüm']],
   turnuva: [SAVE, ['Modlar', 'Turnuvaya Gir']],
@@ -169,8 +174,8 @@ const SCREENS = {
   'gorevler-haftasehir': [{ ...GOREV, odul: { ...GOREV.odul, [`s:${MONDAY}`]: 1 } }, ['Modlar', 'Görevler', "eval:document.querySelector('[data-haftasehir]')?.scrollIntoView({ block: 'center' })"]],
   etkinlik: [SAVE, ['Modlar', 'Haftanın Etkinliği']],
   'etkinlik-sonu': [SAVE, ['Modlar', 'Haftanın Etkinliği', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
-  'dukkan-vitrin': [GOREV, ['Karakter', 'Mağaza', 'tab:Vitrin']],
-  'dukkan-atki-odul': [GOREV, ['Karakter', 'Mağaza', 'tab:Atkı']],
+  'dukkan-vitrin': [GOREV, ['Mağaza', 'tab:Vitrin']],
+  'dukkan-atki-odul': [GOREV, ['Mağaza', 'tab:Atkı']],
   'skorlar-sezon': [SAVE, ['Skorlar', 'tab:Günlük', 'Sezon']],
   'skorlar-etkinlik': [SAVE, ['Skorlar', 'tab:Modlar', 'Etkinlik']],
   'skorlar-haftasehir': [SAVE, ['Skorlar', 'tab:Günlük', 'Haftanın Şehri']],
@@ -181,15 +186,15 @@ const SCREENS = {
   'kumsaati-sonu': [KUM, ['Modlar', 'Mücadeleler', 'Kum Saati', '▶ Kum Saatini Çevir', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
   'kumsaati-sonu-en': [{ ...KUM, lang: 'en' }, ['Modes', 'Challenges', 'Hourglass', '▶ Turn the Hourglass', 'wait:900', FINISH, 'wait:900', TIME_UP, 'wait:900']],
   'skorlar-kumsaati': [SAVE, ['Skorlar', 'tab:Modlar', 'Kum Saati']],
-  dukkan: [SAVE, ['Karakter', 'Mağaza']],
-  'dukkan-dolap': [SAVE, ['Karakter', 'Mağaza', 'tab:Dolabım']],
-  'dukkan-bas': [SAVE, ['Karakter', 'Mağaza', 'tab:Baş']],
-  'dukkan-sac': [SAVE, ['Karakter', 'Mağaza', 'tab:Saç']],
-  'dukkan-ten': [SAVE, ['Karakter', 'Mağaza', 'tab:Ten ve Göz']],
-  'dukkan-kiyafet': [SAVE, ['Karakter', 'Mağaza', 'tab:Kıyafet']],
-  'dukkan-ifade': [SAVE, ['Karakter', 'Mağaza', 'tab:İfade']],
-  'dukkan-durus': [SAVE, ['Karakter', 'Mağaza', 'tab:Duruş']],
-  'dukkan-atki': [SAVE, ['Karakter', 'Mağaza', 'tab:Atkı']],
+  dukkan: [SAVE, ['Mağaza']],
+  'dukkan-dolap': [SAVE, ['Mağaza', 'tab:Dolabım']],
+  'dukkan-bas': [SAVE, ['Mağaza', 'tab:Baş']],
+  'dukkan-sac': [SAVE, ['Mağaza', 'tab:Saç']],
+  'dukkan-ten': [SAVE, ['Mağaza', 'tab:Ten ve Göz']],
+  'dukkan-kiyafet': [SAVE, ['Mağaza', 'tab:Kıyafet']],
+  'dukkan-ifade': [SAVE, ['Mağaza', 'tab:İfade']],
+  'dukkan-durus': [SAVE, ['Mağaza', 'tab:Duruş']],
+  'dukkan-atki': [SAVE, ['Mağaza', 'tab:Atkı']],
   'ayna-yolu': [ALL, ['Modlar', 'Speedrun', 'Ayna Yolu']],
   mucadeleler: [ALL, ['Modlar', 'Mücadeleler', 'Mücadeleler']],
   'ofke-parkurlari': [ALL, ['Modlar', 'Sinir Bozucu', 'Öfke Parkurları']],
@@ -205,11 +210,19 @@ const PROFILE = (name) => ({ name, since: '2026-09-14T10:00:00.000Z', hero: 'mem
 const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'Elif Su', 'Mert', 'Zeynep', 'Baran', 'Ada'].map((name, i) => ({ name, timeMs: 52000 + i * 4300, deaths: i % 7, items: 3 - (i % 3), minDeaths: i % 5, maxItems: 3, plays: 1 + (i % 6), cities: 28 - i * 2, keeps: 84 - i * 6, stamps: 28 - i * 2, charms: 20 - i, bosses: 28 - i * 2, found: 132 - i * 9, n: 14 - i, rank: i + 1, total: 11, me: name === 'Deniz', hero: i % 2 ? 'memo' : 'uktun' }))
 
 ;(async () => {
+  const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number)
+  if (!Number.isInteger(parts) || !Number.isInteger(part) || part < 1 || part > parts) throw new Error('SHARD=1/3')
+  const screens = Object.entries(SCREENS).filter(([n]) => !process.env.ONLY || process.env.ONLY.split(',').some((key) => key.startsWith('=') ? n === key.slice(1) : n.includes(key))).filter((_, i) => i % parts === part - 1)
+  if (!screens.length) throw new Error('Bu seçimde ekran yok.')
   const browser = await chromium.launch()
   const bad = []
   // SIZE=orta,dikey: yalnız bu boyutlar (uzun koşuyu bölmek için)
-  for (const [size, [w, h]] of Object.entries(SIZES).filter(([n]) => !process.env.SIZE || process.env.SIZE.split(',').includes(n))) {
-    for (const [name, [save, steps, query]] of Object.entries(SCREENS).filter(([n]) => !process.env.ONLY || n.includes(process.env.ONLY))) {
+  const sizes = Object.entries(SIZES).filter(([n]) => !process.env.SIZE || process.env.SIZE.split(',').includes(n))
+  if (!sizes.length) throw new Error('Geçerli ekran boyutu seçilmeli.')
+  const reflow = process.env.REFLOW === '1'
+  for (const group of reflow ? [sizes] : sizes.map((size) => [size])) {
+    const [, [w, h]] = group[0]
+    for (const [name, [save, steps, query]] of screens) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 800 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
       if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
@@ -218,13 +231,19 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
       await page.route('**/api/scores**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, first: true, improved: true, better: { time: true, deaths: true, items: true }, bestMs: 73400, rank: 3, total: 11 } }) : r.fulfill({ json: { scores: rows(), total: 11 } })))
       await page.route('**/api/players/**', (r) => r.fulfill({ status: 401, json: {} }))
       await page.route('**/api/players/profile**', (r) => r.fulfill({ json: { profile: PROFILE(new URL(r.request().url()).searchParams.get('name') || 'x') } }))
-      let note = ''
+      let stepNote = ''
+      let error = ''
+      page.on('pageerror', (e) => { error = e.message.slice(0, 120) })
       try {
         // ?debug güncelleme notunu susturur; notun kendisi ölçülürken parametresiz açılır
-        await page.goto(`http://localhost:${PORT}/${name === 'guncelleme-notu' ? '' : `?debug${query ? `&${query.slice(1)}` : ''}`}`, { waitUntil: 'networkidle' })
-        await page.waitForTimeout(500)
+        await page.goto(`http://localhost:${PORT}/${name === 'guncelleme-notu' ? '' : `?debug${query ? `&${query.slice(1)}` : ''}`}`, { waitUntil: reflow ? 'domcontentloaded' : 'networkidle' })
+        if (name !== 'guncelleme-notu') await page.waitForFunction(() => !!window.__mk?.world(), undefined, { timeout: 30000 })
+        await page.locator('.game-root button:visible').first().waitFor({ timeout: 20000 })
+        await page.evaluate(() => document.fonts.ready)
+        await page.waitForTimeout(reflow ? 350 : 500)
         for (const st of steps) {
           if (st.startsWith('key:')) await page.keyboard.press(st.slice(4))
+          else if (st.startsWith('see:')) await page.locator(st.slice(4)).first().waitFor({ state: 'visible', timeout: STEP_MS })
           else if (st.startsWith('type:')) await page.keyboard.type(st.slice(5))
           else if (st.startsWith('wait:')) await page.waitForTimeout(Number(st.slice(5)))
           else if (st.startsWith('eval:')) await page.evaluate(st.slice(5))
@@ -234,64 +253,72 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
             const loc = page.getByRole(s2.startsWith('tab:') ? 'tab' : 'button', { name: nameOf(s2) }).first()
             if (await loc.isVisible()) await loc.click({ timeout: STEP_MS })
           } else await page.getByRole(st.startsWith('tab:') ? 'tab' : 'button', { name: nameOf(st) }).first().click({ timeout: STEP_MS })
-          await page.waitForTimeout(350)
+          await page.waitForTimeout(reflow ? 180 : 350)
         }
         await page.waitForTimeout(400)
       } catch (e) {
-        note = ` (adım tamamlanamadı: ${String(e.message).split('\n')[0].slice(0, 60)})`
+        stepNote = ` (adım tamamlanamadı: ${String(e.message).split('\n')[0].slice(0, 60)})`
       }
-      // sayfa düzeyinde kayma: Overlay kabı ya da gövde
-      const over = await page.evaluate(() => {
-        const els = [...document.querySelectorAll('.overlay-scroll.absolute, [role="dialog"]')]
-        const o = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight), document.documentElement.scrollWidth - window.innerWidth)
-        return o
-      })
-      // panelin kenarından yatayda taşan öğe (rozet, dil düğmesi, uzun yazı): kayan ya da kırpan bir kabın içindekiler sayılmaz
-      const spill = await page.evaluate(() => {
-        const bad = []
-        for (const panel of document.querySelectorAll('.pixel-panel')) {
-          const pr = panel.getBoundingClientRect()
-          if (!pr.width) continue
-          for (const el of panel.querySelectorAll('button, a, input, select, .mode-badge, h1, h2, h3, p')) {
-            const r = el.getBoundingClientRect()
-            if (!r.width || !r.height) continue
-            let clipped = false
-            for (let a = el.parentElement; a && a !== panel; a = a.parentElement) {
-              const cs = getComputedStyle(a)
-              if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') { clipped = true; break }
+      for (const [size, [width, height]] of group) {
+        let note = stepNote
+        if (width !== w || height !== h) {
+          await page.setViewportSize({ width, height })
+          await page.waitForTimeout(200)
+        }
+        if (error) note += ` (sayfa hatası: ${error})`
+        // sayfa düzeyinde kayma: Overlay kabı ya da gövde
+        const over = await page.evaluate(() => {
+          const els = [...document.querySelectorAll('.overlay-scroll.absolute, [role="dialog"]')]
+          const o = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight), document.documentElement.scrollWidth - window.innerWidth)
+          return o
+        })
+        // panelin kenarından yatayda taşan öğe (rozet, dil düğmesi, uzun yazı): kayan ya da kırpan bir kabın içindekiler sayılmaz
+        const spill = await page.evaluate(() => {
+          const bad = []
+          for (const panel of document.querySelectorAll('.pixel-panel')) {
+            const pr = panel.getBoundingClientRect()
+            if (!pr.width) continue
+            for (const el of panel.querySelectorAll('button, a, input, select, .mode-badge, h1, h2, h3, p')) {
+              const r = el.getBoundingClientRect()
+              if (!r.width || !r.height) continue
+              let clipped = false
+              for (let a = el.parentElement; a && a !== panel; a = a.parentElement) {
+                const cs = getComputedStyle(a)
+                if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') { clipped = true; break }
+              }
+              if (clipped) continue
+              if (r.right > pr.right + 2 || r.left < pr.left - 2) bad.push((el.textContent || el.tagName).trim().slice(0, 24))
             }
-            if (clipped) continue
-            if (r.right > pr.right + 2 || r.left < pr.left - 2) bad.push((el.textContent || el.tagName).trim().slice(0, 24))
           }
-        }
-        // panel ve yanına iliştirilen fotoğraf ekranın yan kenarından taşmaz
-        for (const el of document.querySelectorAll('.pixel-panel, .polaroid')) {
-          const r = el.getBoundingClientRect()
-          if (r.width && getComputedStyle(el).visibility !== 'hidden' && (r.left < -2 || r.right > innerWidth + 2)) bad.push(`ekrandan: ${el.className.split(' ')[0]}`)
-        }
-        return bad
-      })
-      if (spill.length) note += ` (panelden taşan: ${spill.slice(0, 3).join(' | ')})`
-      // üç noktayla kesilen yazı (truncate / line-clamp): hata sayılmaz ama listelenir; yer varken kesilen ad olmamalı
-      // (5 Aralık 2026, kullanıcı: "hiçbir şey 3 noktayla bölünmesin, yanında boşluk varsa"). Yatay kayan şeritler sayılmaz.
-      const cut = await page.evaluate(() => {
-        const out = []
-        for (const el of document.querySelectorAll('.pixel-panel *')) {
-          const cs = getComputedStyle(el)
-          const one = cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1
-          const many = cs.webkitLineClamp !== 'none' && cs.webkitLineClamp !== '' && el.scrollHeight > el.clientHeight + 2
-          if (!one && !many) continue
-          if (!el.getClientRects().length) continue
-          let strip = false
-          for (let a = el.parentElement; a; a = a.parentElement) if (getComputedStyle(a).overflowX === 'auto' || getComputedStyle(a).overflowX === 'scroll') { strip = true; break }
-          if (!strip) out.push((el.textContent || '').trim().slice(0, 28))
-        }
-        return out
-      })
-      if (shotDir) await page.screenshot({ path: `${shotDir}/${name}-${size}.png` })
-      const ok = over <= TOLERANCE && !note
-      console.log(`${ok ? 'OK  ' : 'FAIL'} ${name.padEnd(16)} ${size.padEnd(9)} taşma:${over}px${note}${cut.length ? `  · kesik ${cut.length}: ${cut.slice(0, 4).join(' | ')}` : ''}`)
-      if (!ok) bad.push(`${name}/${size}`)
+          // panel ve yanına iliştirilen fotoğraf ekranın yan kenarından taşmaz
+          for (const el of document.querySelectorAll('.pixel-panel, .polaroid')) {
+            const r = el.getBoundingClientRect()
+            if (r.width && getComputedStyle(el).visibility !== 'hidden' && (r.left < -2 || r.right > innerWidth + 2)) bad.push(`ekrandan: ${el.className.split(' ')[0]}`)
+          }
+          return bad
+        })
+        if (spill.length) note += ` (panelden taşan: ${spill.slice(0, 3).join(' | ')})`
+        // üç noktayla kesilen yazı (truncate / line-clamp): hata sayılmaz ama listelenir; yer varken kesilen ad olmamalı
+        // (5 Aralık 2026, kullanıcı: "hiçbir şey 3 noktayla bölünmesin, yanında boşluk varsa"). Yatay kayan şeritler sayılmaz.
+        const cut = await page.evaluate(() => {
+          const out = []
+          for (const el of document.querySelectorAll('.pixel-panel *')) {
+            const cs = getComputedStyle(el)
+            const one = cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1
+            const many = cs.webkitLineClamp !== 'none' && cs.webkitLineClamp !== '' && el.scrollHeight > el.clientHeight + 2
+            if (!one && !many) continue
+            if (!el.getClientRects().length) continue
+            let strip = false
+            for (let a = el.parentElement; a; a = a.parentElement) if (getComputedStyle(a).overflowX === 'auto' || getComputedStyle(a).overflowX === 'scroll') { strip = true; break }
+            if (!strip) out.push((el.textContent || '').trim().slice(0, 28))
+          }
+          return out
+        })
+        if (shotDir && (!process.env.SHOT_SIZE || process.env.SHOT_SIZE.split(',').includes(size))) await page.screenshot({ path: `${shotDir}/${name}-${size}.png` })
+        const ok = over <= TOLERANCE && !note
+        console.log(`${ok ? 'OK  ' : 'FAIL'} ${name.padEnd(16)} ${size.padEnd(9)} taşma:${over}px${note}${cut.length ? `  · kesik ${cut.length}: ${cut.slice(0, 4).join(' | ')}` : ''}`)
+        if (!ok) bad.push(`${name}/${size}`)
+      }
       await ctx.close()
     }
   }

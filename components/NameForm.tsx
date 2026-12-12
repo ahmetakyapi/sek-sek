@@ -1,72 +1,48 @@
 'use client'
 
 import { useT } from '@/lib/i18n'
-import { useEffect, useState } from 'react'
-import { cleanName, validName } from '@/lib/playerName'
+import { useState } from 'react'
+import { cleanName, nameFold, validName } from '@/lib/playerName'
+import { useAccountRequest, useNameCheck } from './useNameCheck'
 import type { Player } from '@/lib/storage'
 
 /** Kullanıcı adını değiştir: yazdıkça uygunluğu sorar, oturum anahtarıyla kaydeder. */
 export default function NameForm({ player, onDone }: { player: Player; onDone: (p: Player) => void }) {
   const t = useT()
   const [name, setName] = useState(player.name)
-  const [state, setState] = useState<'idle' | 'checking' | 'free' | 'taken' | 'invalid' | 'saving' | 'error'>('idle')
+  const { busy: saving, send } = useAccountRequest()
   const [err, setErr] = useState('')
   const clean = cleanName(name)
-  const same = clean.toLocaleLowerCase('tr') === player.name.toLocaleLowerCase('tr')
-
-  useEffect(() => {
-    if (!clean) return setState('idle')
-    if (!validName(clean)) return setState('invalid')
-    if (same) return setState('free')
-    setState('checking')
-    const ctl = new AbortController()
-    const id = setTimeout(() => {
-      fetch(`/api/players?name=${encodeURIComponent(clean)}`, { signal: ctl.signal })
-        .then((r) => r.json())
-        .then((j: { available?: boolean }) => setState(j.available ? 'free' : 'taken'))
-        .catch(() => {})
-    }, 350)
-    return () => {
-      clearTimeout(id)
-      ctl.abort()
-    }
-  }, [clean, same])
+  const mine = nameFold(clean) === nameFold(player.name) && validName(clean)
+  const { state, retry, taken } = useNameCheck(mine ? '' : clean)
+  const ready = !saving && clean !== player.name && (mine || state === 'free')
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (state !== 'free') return
-    if (same) return onDone({ ...player, name: clean })
-    setState('saving')
-    try {
-      const res = await fetch('/api/players', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: player.id, token: player.token, name: clean }),
-      })
-      const j = (await res.json()) as { name?: string; error?: string }
-      if (!res.ok) throw new Error(j.error ?? t('Kaydedilemedi'))
-      onDone({ ...player, name: j.name ?? clean })
-    } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : t('Kaydedilemedi'))
-      setState(e2 instanceof Error && /alınmış/.test(e2.message) ? 'taken' : 'error')
+    if (!ready) return
+    setErr('')
+    const response = await send('/api/players', 'PATCH', { id: player.id, token: player.token, name: clean })
+    if (response === undefined) return
+    if (!response) return setErr(t('Bağlantı kurulamadı. Tekrar dene.'))
+    const { res, data } = response
+    if (!res.ok) {
+      if (res.status === 409 && !mine) taken()
+      else if (res.status === 409) setErr(t('Bu ad alınmış, başka bir ad dene.'))
+      else setErr(data.error ? t(data.error) : t('Kaydedilemedi'))
+      return
     }
+    onDone({ ...player, name: data.name ?? clean })
   }
 
-  const hint = t(
-    state === 'invalid'
-      ? '2–16 karakter: harf, rakam, boşluk, - _ .'
-      : state === 'checking'
-        ? 'Bakılıyor…'
-        : state === 'free'
-          ? same
-            ? 'Bu senin adın.'
-            : 'Bu ad boşta.'
-          : state === 'taken'
-            ? 'Bu ad alınmış, başka bir ad dene.'
-            : state === 'error'
-              ? err
-              : 'Skor tablosunda ve kullanıcı sayfanda bu adla görünürsün.',
-  )
+  const hint = err || {
+    idle: t('Bu ad profilinde ve sıralamada görünür.'),
+    invalid: t('2–16 karakter: harf, rakam, boşluk, - _ .'),
+    checking: t('Kontrol ediliyor…'),
+    free: t('Bu adı kullanabilirsin.'),
+    taken: t('Bu ad alınmış, başka bir ad dene.'),
+    blocked: t('Bu kullanıcı adı kullanılamaz, başka bir ad dene'),
+    offline: t('Şu an kontrol edilemiyor.'),
+  }[state]
 
   return (
     <form onSubmit={submit} className="grid gap-2">
@@ -77,19 +53,26 @@ export default function NameForm({ player, onDone }: { player: Player; onDone: (
         <input
           id="yolcu-adi"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          readOnly={saving}
+          onChange={(e) => { setErr(''); setName(e.target.value) }}
           maxLength={16}
           autoComplete="nickname"
-          autoCapitalize="words"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           enterKeyHint="done"
           placeholder={t("Adın")}
-          className="min-w-0 flex-1 bg-ink px-3 py-2.5 font-display text-xl text-cream outline-none [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a] focus:[box-shadow:0_-2px_0_0_#ffcc66,0_2px_0_0_#ffcc66,-2px_0_0_0_#ffcc66,2px_0_0_0_#ffcc66]"
+          className="min-w-0 flex-1 rounded-xl border border-line bg-ink/60 px-3 py-2.5 font-display text-xl text-cream outline-none focus:border-gold focus:ring-2 focus:ring-gold/25"
         />
-        <button className="pixel-btn primary shrink-0 justify-center" disabled={state !== 'free'}>
-          {state === 'saving' ? '…' : t('Adı Kaydet')}
-        </button>
+        {state === 'offline' ? (
+          <button type="button" className="pixel-btn shrink-0 justify-center" onClick={retry}>{t('Tekrar Dene')}</button>
+        ) : (
+          <button className="pixel-btn shrink-0 justify-center" disabled={!ready}>
+            {saving ? t('Kaydediliyor…') : t('Adı Kaydet')}
+          </button>
+        )}
       </div>
-      <p className={`text-[13px] ${state === 'free' ? 'text-gold' : state === 'taken' || state === 'error' ? 'text-accent-2' : 'text-muted'}`} aria-live="polite">
+      <p className={`text-[13px] ${err || state === 'taken' || state === 'blocked' || state === 'invalid' ? 'text-coral' : state === 'free' ? 'text-teal' : 'text-muted'}`} aria-live="polite">
         {hint}
       </p>
     </form>

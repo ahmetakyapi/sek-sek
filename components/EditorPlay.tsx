@@ -1,5 +1,6 @@
 'use client'
 
+import styles from './Editor.module.css'
 import { useEffect, useRef, useState } from 'react'
 import TouchControls from '@/components/TouchControls'
 import { InputManager } from '@/game/input'
@@ -30,7 +31,7 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
   const box = useRef<HTMLDivElement>(null)
   const input = useRef<InputManager | null>(null)
   if (!input.current) input.current = new InputManager()
-  const [hud, setHud] = useState({ ms: 0, deaths: 0, items: 0, total: 0 })
+  const [hud, setHud] = useState({ ms: 0, deaths: 0, items: 0, total: 0, canDash: true })
   const [done, setDone] = useState<PlayTrace['done']>(null)
   const [touch, setTouch] = useState(false)
   const [run, setRun] = useState(0)
@@ -51,6 +52,7 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
     let world = new World(level)
     trace.current = { path: [], falls: [], done: null }
     setDone(null)
+    setHud({ ms: 0, deaths: 0, items: 0, total: world.pickups.length, canDash: true })
     const fit = () => {
       const w = Math.max(1, el.clientWidth)
       const h = Math.max(1, el.clientHeight)
@@ -72,6 +74,7 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
     let last = performance.now()
     let acc = 0
     let hudT = 0
+    let lastDash = true
     let sample = 0
     let finished = false
     const frame = (now: number) => {
@@ -100,14 +103,17 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
             const d = { ms: Math.round(world.time * 1000), deaths: world.deaths, items: world.pickups.filter((p) => p.taken).length, total: world.pickups.length }
             trace.current.done = d
             setDone(d)
+            setHud({ ...d, canDash: false })
           }
         }
         world.events.length = 0
       } else acc = 0
       hudT += dt
-      if (hudT > 0.1) {
+      const canDash = world.player.canDash && world.player.dashCool <= 0
+      if (world.started && !finished && (hudT > 0.1 || canDash !== lastDash)) {
+        lastDash = canDash
         hudT = 0
-        setHud({ ms: Math.round(world.time * 1000), deaths: world.deaths, items: world.pickups.filter((p) => p.taken).length, total: world.pickups.length })
+        setHud({ canDash, ms: Math.round(world.time * 1000), deaths: world.deaths, items: world.pickups.filter((p) => p.taken).length, total: world.pickups.length })
       }
       renderer.render(world, dt, finished ? 1 : acc / STEP)
     }
@@ -124,7 +130,7 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
   }, [level, lang, run])
 
   return (
-    <div ref={box} className="absolute inset-0 z-20 overflow-hidden border-2 border-teal bg-ink" role="region" aria-label={t('Hızlı Deneme')}>
+    <div ref={box} className={`${styles.trial} absolute inset-0 z-20 overflow-hidden bg-ink`} role="region" aria-label={t('Hızlı Deneme')}>
       <canvas ref={canvas} className="absolute inset-0 block h-full w-full" aria-hidden />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2">
         <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
@@ -136,14 +142,15 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
             <kbd className="ml-1.5 hidden text-[12px] opacity-80 [@media(pointer:fine)]:inline">R</kbd>
           </button>
         </div>
-        <p className="rounded-sm bg-ink/80 px-2.5 py-1 text-[14px] tabular-nums text-cream" aria-live="off">
-          {formatTime(hud.ms)} · {t('Düşüş')} {hud.deaths}
-          {hud.total > 0 && ` · ${t('Hatıra')} ${hud.items}/${hud.total}`}
+        <p className={styles.hud} aria-live="off">
+          <time>{formatTime(hud.ms)}</time>
+          <span>{t('Düşüş')} {hud.deaths}</span>
+          {hud.total > 0 && <span>{t('Hatıra')} {hud.items}/{hud.total}</span>}
         </p>
       </div>
       {done && (
         <div className="absolute inset-0 grid place-items-center bg-ink/55 p-3">
-          <div role="status" className="grid max-w-sm gap-2 border-2 border-gold bg-panel px-5 py-4 text-center shadow-[0_6px_0_#0e0d22]">
+          <div role="status" className={`${styles.finish} grid max-w-sm gap-2 px-5 py-4 text-center shadow-xl`}>
             <h2 className="font-display text-[22px] text-gold">{t('Çıkışa Vardın')}</h2>
             <p className="text-[15px] tabular-nums text-cream">
               {formatTime(done.ms)} · {t('Düşüş')} {done.deaths}
@@ -161,7 +168,7 @@ export default function EditorPlay({ level, onExit }: { level: LevelDef; onExit:
           </div>
         </div>
       )}
-      {touch && !done && <TouchControls input={input.current} />}
+      {touch && !done && <TouchControls key={run} input={input.current} canDash={hud.canDash} />}
     </div>
   )
 }

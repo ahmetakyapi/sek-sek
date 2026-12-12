@@ -1,3 +1,4 @@
+import { cityImage, cityThumb } from '@/game/paintings'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = LEVELS.find((x) => x.id === id)
   if (!l) return {}
   const title = `${l.name} · ${l.subtitle} · Sek-Sek`
-  const image = { url: `/sehirler/${l.id}.webp`, width: 800, height: 420, alt: `${l.name} bölümünden görüntü` }
+  const image = { url: cityImage(l.id), alt: `${l.name} manzarası` }
   return {
     title,
     description: l.intro,
@@ -57,14 +58,14 @@ export default async function Sehir({ params }: Props) {
       </SiteHeader>
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
-        <div className="grid gap-8 md:grid-cols-[1.15fr_1fr] md:items-start">
-          <figure className="relative border-2 border-line bg-panel">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center">
+          <figure className="relative overflow-hidden rounded-3xl border border-accent-2/30 bg-panel shadow-xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/sehirler/${l.id}.webp`} alt={`${l.name} bölümünden görüntü`} width={800} height={420} className="block aspect-[40/21] h-auto w-full" style={{ imageRendering: 'pixelated' }} />
+            <img src={cityImage(l.id)} alt={`${l.name} manzarası`} width={800} height={420} className="block aspect-[40/21] h-auto w-full object-cover" />
             <span className="plate absolute left-3 top-3 text-2xl">
               <span>{plate(l.plate)}</span>
             </span>
-            <span className="absolute right-3 top-3 bg-ink/85 px-2 py-1 text-[12px] font-bold" style={{ color: DIFF_COLOR[l.difficulty] }}>
+            <span className="absolute right-3 top-3 rounded-lg bg-ink/85 px-2 py-1 text-[12px] font-bold" style={{ color: DIFF_COLOR[l.difficulty] }}>
               {plate(i + 1)}. Şehir · {l.difficulty}
             </span>
             <div className="kilim absolute inset-x-0 bottom-0" />
@@ -72,13 +73,13 @@ export default async function Sehir({ params }: Props) {
 
           <div>
             <p className="text-[14px] font-semibold text-accent-2">{l.subtitle}</p>
-            <h1 className="mt-2 font-display text-5xl leading-[1] text-cream sm:text-6xl">
+            <h1 className="mt-2 font-display text-[clamp(32px,9vw,48px)] leading-[1.08] text-cream md:text-[clamp(32px,4.1vw,48px)]">
               {l.name}
               {l.nickname && <span className="block text-2xl text-accent-2 sm:text-3xl">({l.nickname})</span>}
             </h1>
             <p className="mt-4 text-[16px] leading-relaxed text-cream/85">{l.intro}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={`/?sehir=${l.id}`} className="pixel-btn primary px-6 py-3 text-lg">
+              <Link href={`/?sehir=${l.id}`} className="pixel-btn primary justify-center px-6 py-3 text-lg max-sm:w-full">
                 ▶ Bu Şehirde Oyna
               </Link>
             </div>
@@ -103,27 +104,31 @@ export default async function Sehir({ params }: Props) {
           </div>
         </section>
 
-        <section className="mt-6 border-2 border-line p-5" aria-label="Defterden Bir Sayfa">
+        <section className="mt-6 rounded-2xl border border-gold/25 bg-gold/5 p-5" aria-label="Defterden Bir Sayfa">
           <p className="text-[14px] font-semibold text-accent-2">Defterden Bir Sayfa</p>
           <h2 className="mt-1 font-display text-2xl text-gold">{l.facts[0].title}</h2>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">{l.facts[0].text}</p>
           <p className="mt-2 text-[12px] text-muted">Diğer iki sayfa ve gizli pulun sayfası oyunda, hatıraları toplayınca açılır.</p>
         </section>
 
-        <nav className="mt-10 grid grid-cols-2 gap-4" aria-label="Önceki ve Sonraki Şehir">
+        <nav className="mt-8 grid grid-cols-2 gap-3 max-sm:grid-cols-1" aria-label="Önceki ve Sonraki Şehir">
           {prev ? (
-            <Link href={`/sehir/${prev.id}`} className="pixel-btn justify-start py-3 text-sm sm:text-base">
+            <Link href={`/sehir/${prev.id}`} className="pixel-btn min-w-0 justify-start py-3 text-sm sm:text-base">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt="" src={cityThumb(prev.id)} width={76} height={40} loading="lazy" className="shrink-0 rounded-lg" />
               ← {plate(prev.plate)} {prev.name}
             </Link>
           ) : (
-            <span />
+            <span className="max-sm:hidden" />
           )}
           {next ? (
-            <Link href={`/sehir/${next.id}`} className="pixel-btn justify-end py-3 text-right text-sm sm:text-base">
+            <Link href={`/sehir/${next.id}`} className="pixel-btn min-w-0 justify-end py-3 text-right text-sm sm:text-base">
               {plate(next.plate)} {next.name} →
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt="" src={cityThumb(next.id)} width={76} height={40} loading="lazy" className="shrink-0 rounded-lg" />
             </Link>
           ) : (
-            <span />
+            <span className="max-sm:hidden" />
           )}
         </nav>
       </main>

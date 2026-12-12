@@ -23,6 +23,8 @@ paths:
   - "components/Chain.tsx"
   - "tests/carkQuiz.test.ts"
   - "components/Challenges.tsx"
+  - "lib/challengeGuide.ts"
+  - "components/MapThumb.tsx"
   - "components/Tournament.tsx"
   - "components/Mirror.tsx"
   - "components/RuleArt.tsx"
@@ -116,6 +118,10 @@ alt yazıda söyler ve ekran açılana dek "Yeni" yazar. Bir moda ilk girişte k
 **Öfke Parkurları.** `game/rageCourses.ts` RAGE_COURSES: elle çizilmiş uzun, çok zor parkurlar (mücadele altyapısı: `Challenge.map`,
 madalya `gold`dan (`fast-time`), skor `mucadele:<id>`, ALL_CHALLENGES ile aranır; turnuvaya girmez). Modlar → Sinir Bozucu → Öfke Parkurları (çeşit sayfası).
 `level` görünüşü veren şehirdir, parkur o şehir bitince açılır. Kanıt `npx tsx scripts/verify-challenges.ts`.
+
+**Mücadele seçimi.** `lib/challengeGuide.ts` içindeki sıra liste, devam ve bitiş ekranlarında ortaktır.
+Kilitleri, madalya eşiklerini ve puanlamayı parkur verisinden al. `MapThumb` önizlemesinin sonuna sürükleyerek
+ve klavyeyle erişilebilmeli. Günün Mücadelesi yurt dışındaki bir şehirde de olabilir.
 
 **Mücadele haritaları.** `game/challenges.ts` CHALLENGES: şehir + bayrak aralığı (`from`, `to`) + `par` (çözücünün süresi).
 Harita şehirden kesildiği için şehir haritası değişince kesit de değişir: Zor şehre dokununca `npx tsx scripts/verify-challenges.ts`

@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import ArtPortrait from '@/components/ArtPortrait'
 import HeroMini from '@/components/HeroMini'
 import type { Kit } from '@/game/accessories'
 import { CHARACTERS, CHARACTER_IDS, heroOpen, unlockNeed, type CharacterId } from '@/game/characters'
@@ -43,6 +44,7 @@ export default function HeroPicker({
   kitOf,
   stack = false,
   row = false,
+  illustrated = false,
   className = '',
 }: {
   value: CharacterId
@@ -60,6 +62,8 @@ export default function HeroPicker({
   stack?: boolean
   /** tek sıra (alçak ekranın alt çubuğu, düğmelerin üstünde): kartlar yan yana, kutuyu eşit paylaşır */
   row?: boolean
+  /** Karakter galerisinde açık yolcuları resimli portreleriyle göster. */
+  illustrated?: boolean
   className?: string
 }) {
   const t = useT()
@@ -67,11 +71,16 @@ export default function HeroPicker({
   const box = useRef<HTMLDivElement>(null)
   // seçim sayacı: her yeni seçimde seçilen kartın figürü bir kez zıplar
   const hops = useRef<Partial<Record<CharacterId, number>>>({})
+  const [hint, setHint] = useState<CharacterId | null>(null)
   const s = SIZE[size]
   const open = (id: CharacterId) => heroOpen(id, best)
 
   const pick = (id: CharacterId, focus = false) => {
-    if (!open(id)) return
+    if (!open(id)) {
+      setHint((current) => current === id ? null : id)
+      return
+    }
+    setHint(null)
     if (id !== value) {
       hops.current[id] = (hops.current[id] ?? 0) + 1
       onChange(id)
@@ -93,7 +102,9 @@ export default function HeroPicker({
   }
 
   return (
-    <div ref={box} role="radiogroup" aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(0,1fr)]' : stack ? 'grid-cols-3' : 'grid-cols-4'} ${className}`}>
+    <div ref={box} role="radiogroup" data-pair={stack || undefined} onBlur={(e) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) setHint(null)
+    }} aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`hero-picker relative grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(0,1fr)]' : stack ? 'grid-cols-3' : 'grid-cols-4'} ${className}`}>
       {CHARACTER_IDS.map((id) => {
         const on = value === id
         const c = CHARACTERS[id]
@@ -115,20 +126,31 @@ export default function HeroPicker({
             style={on ? { borderColor: tone, boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${tone} 35%, transparent)` } : undefined}
           >
             <span className={`relative block w-full shrink-0 ${s.fig}`}>
-              <HeroMini id={id} scarf={scarfOf?.(id) ?? null} kit={kitOf?.(id)} locked={!!need} hop={hops.current[id] ?? 0} className="absolute inset-0 h-full w-full" />
+              {illustrated ? (
+                <span key={hops.current[id]} className="gallery-face"><ArtPortrait id={id} /></span>
+              ) : (
+                <HeroMini id={id} scarf={scarfOf?.(id) ?? null} kit={kitOf?.(id)} locked={!!need} hop={hops.current[id] ?? 0} className="absolute inset-0 h-full w-full" />
+              )}
               {need && (
-                <span className="absolute inset-0 flex flex-col items-center justify-center px-0.5 text-[11px] font-semibold leading-[1.15] text-cream [text-shadow:0_1px_2px_#000]">
+                <span className="hero-lock absolute inset-0 flex flex-col items-center justify-center px-0.5 text-[11px] font-semibold leading-[1.15] text-cream [text-shadow:0_1px_2px_#000]">
                   <span>
-                    <span aria-hidden>🔒</span>
-                    <span className="short:hidden"> {need.short}</span>
+                    <svg aria-hidden className="inline-block align-text-bottom text-gold" width="13" height="15" viewBox="0 0 16 18" fill="none">
+                      <path d="M4 8V6a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="2"/>
+                      <rect x="1" y="7" width="14" height="10" rx="3" fill="currentColor"/>
+                      <path d="M8 11v2" stroke="#141b34" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                    <span className="hero-requirement short:hidden"> {need.short}</span>
                   </span>
                   {need.progress && <span className="nowrap text-gold">{need.progress}</span>}
                 </span>
               )}
             </span>
             <span className={`block max-w-full font-display leading-tight ${need ? 'text-muted' : 'text-cream'} ${s.name}`}>{c.name}</span>
+            {hint === id && need && (
+              <span role="status" className="hero-locked-note">{c.name} · {need.text} {need.progress}</span>
+            )}
             {on && (
-              <span aria-hidden className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border-2 border-ink text-[13px] font-bold leading-none text-ink" style={{ background: tone }}>
+              <span aria-hidden className="hero-selected absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border-2 border-ink text-[13px] font-bold leading-none text-ink" style={{ background: tone }}>
                 ✓
               </span>
             )}

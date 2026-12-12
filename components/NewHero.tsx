@@ -48,7 +48,7 @@ export default function NewHero({ id, onPick, onClose }: { id: CharacterId; onPi
         </div>
         <h2 id="nh-title" className="mt-1 font-display text-3xl text-cream">{c.name}</h2>
         <p className="mt-0.5 text-[13px] font-semibold text-accent-2">{en?.role ?? c.role}</p>
-        <p className="mt-2 text-[14px] leading-snug text-muted short:line-clamp-2">{en?.bio ?? c.bio}</p>
+        <p className="mt-2 text-[14px] leading-snug text-muted nh-bio">{en?.bio ?? c.bio}</p>
         <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
           <button ref={first} className="pixel-btn primary cta justify-center py-2.5" onClick={onPick}>
             {ic(t('▶ {name} ile Yola Çık', { name: c.name }))}

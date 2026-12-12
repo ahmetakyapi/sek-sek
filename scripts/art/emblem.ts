@@ -1,6 +1,6 @@
 /**
  * Amblem ve paylaşım sahnesi: oyunun çizim diliyle (heroDraw fırçaları, mürekkep hat, tek kademe gölge).
- * Tarayıcıda çalışır; scripts/art/icons.cjs esbuild ile paketleyip tuvale çizer ve dosyaya basar.
+ * Canvas 2D bağlamına çizilir. Uktun'un saç, tunik ve atkı renkleri oyunla aynı kaynaktan gelir.
  * Birim: amblem 100x100'lük karede çizilir, `size` ile ölçeklenir.
  */
 import { INK, LOOKS, POSES, blob, drawHero, gait, setInkWidth, stroke } from '../../game/heroDraw'
@@ -15,8 +15,8 @@ const RING = '#6b7cff'
 const RING_S = '#4a56c9'
 const HILL = '#120f2e'
 const FAR = '#33307a'
-const SCARF = '#2fb3c0'
-const SCARF_S = '#1a7f8c'
+const SCARF = LOOKS.uktun.scarf
+const SCARF_S = LOOKS.uktun.scarfS
 const CREAM = '#f3f1ff'
 const SKIN = LOOKS.uktun.skin
 /** heroDraw'ın kendi dış hat kalınlığı (çizim biriminde) */
@@ -60,7 +60,7 @@ function scarfTail(c: Ctx, x: number, y: number, size: number, ink: number, len 
 function hopper(c: Ctx, x: number, y: number, size: number, ink: number) {
   scarfTail(c, x, y, size, ink, 1.22)
   setInkWidth(ink)
-  drawHero(c, 'uktun', { ...POSES.jump, mood: 'happy' }, x, y, size, false, 0.3, { scarf: SCARF, scarfS: SCARF_S })
+  drawHero(c, 'uktun', { ...POSES.jump, mood: 'happy' }, x, y, size, false, 0.3)
   setInkWidth(HERO_INK)
 }
 
@@ -97,7 +97,7 @@ export interface EmblemOpts {
   inset?: number
 }
 
-/** Ana amblem: gün batımı diskinin önünde seken turkuaz atkılı Uktun (sarı güneş ve ceketle kırmızı yan yana gelmesin). */
+/** Gün batımı diskinin önünde seken petrol yeşili tunikli, kırmızı atkılı Uktun. */
 export function drawEmblem(c: Ctx, size: number, o: EmblemOpts = {}) {
   const k = size / 100
   c.save()
@@ -136,9 +136,9 @@ function frame(c: Ctx, size: number) {
   c.restore()
 }
 
-// ── sekme işareti (favicon): cepheden yüz + turkuaz atkı, altın güneşin önünde ──
+// ── sekme işareti (favicon): cepheden yüz + kırmızı atkı, altın güneşin önünde ──
 
-const MARK_HAIR = '#c4532a'
+const MARK_HAIR = LOOKS.uktun.hair
 const BLUSH = '#f0a08c'
 const LIP = '#b23a4a'
 
@@ -196,7 +196,7 @@ export function drawMark(c: Ctx, n: number, scale: number) {
   c.arc(7.4, 6.9, 5.6, 0, Math.PI * 2)
   c.fill()
   setInkWidth(1)
-  // saç: tepeden omuza inen uzun kızıl saç
+  // saç: tepeden omuza inen koyu kestane saç
   blob(
     c,
     () => {

@@ -892,7 +892,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     },
     hints: [
       'Wild boars roam the slopes: jump on them or dash past. The wet rocks on the shore are slippery: slide down under the cliff, dash the moment you clear it, then wall-jump up between the two walls.',
-      'Tree hollows hide secrets. Use the crate spring to reach the key and open the door.',
+      'Check the tree hollow when you get off the cable car. Then bounce off the spring to grab the key above.',
     ],
     npcs: [
       {
@@ -1018,7 +1018,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'Welcome to Amasya! The bay windows of the riverside houses are steps: hop from house to house, and climb the tallest roof too.',
       'The Royal Rock Tombs: climb the rock steps to the top. Where you cannot reach, jump at the wall and jump again when you touch it.',
-      'The water channel: step on the plate and the blue bridge appears while the orange one lifts. The second plate brings the orange back.',
+      'At the channel, the first plate brings up the blue bridge and the second brings up the orange one. Look for the third plate on the aqueduct.',
       'The Sultan Bayezid II Complex: cross the domes into the courtyard. The square gate is at the far end.',
     ],
     npcs: [

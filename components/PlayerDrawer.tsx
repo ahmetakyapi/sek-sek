@@ -1,13 +1,13 @@
 'use client'
 
-import { isCharacterId, type CharacterId } from '@/game/characters'
+import { isCharacterId } from '@/game/characters'
 import { ProfileLink } from '@/components/ProfileLink'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Medallion } from '@/components/Medallion'
 import Portrait from '@/components/Portrait'
 import ReportMenu from '@/components/ReportMenu'
-import { ProgressRing, TotalsGrid, tintOf, totalTime } from '@/components/ProfileView'
+import { HERO_TINT, ProgressRing, TotalsGrid, tintOf, totalTime } from '@/components/ProfileView'
 import { MedalBadge, ic } from '@/components/ui'
 import { LEVELS } from '@/game/levels'
 import { ACHIEVEMENTS } from '@/lib/achievements'
@@ -72,9 +72,6 @@ export interface DrawerRow {
  * vitrin; altta "Profili Aç", isteğe bağlı "◌ Hayaletiyle Yarış" ve ☆ arkadaş. Esc, Geri ya da arka plana basmak kapatır;
  * kapanınca odak açan satıra döner. Veri `/api/players/profile` (salt okunur); gelene dek satırdaki bilgi görünür.
  */
-/** profil yüklenene dek çekmecenin tonu: yolcunun kendi atkısı */
-const HERO_TINT: Record<CharacterId, string> = { uktun: '#5ad6c6', memo: '#e0574f', lina: '#e8c88a', teo: '#6a8ee0', defne: '#e07a5a', ayaz: '#c8505a', lale: '#f0b43a' }
-
 export default function PlayerDrawer({
   row,
   board,
@@ -163,7 +160,7 @@ export default function PlayerDrawer({
                 <Portrait id={hero} className="w-full" scarf={ownScarf || !scarf ? null : { color: scarf.color, shade: scarf.shade }} accessory={d.kit} />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/portreler/${hero}.png`} alt="" width={96} height={96} className="h-full w-full object-cover object-top" />
+                <img src={`/resimler/yolcu/${hero}.webp`} alt="" width={96} height={96} className="h-full w-full object-cover object-top" />
               )}
             </div>
             <div className="min-w-0 flex-1">

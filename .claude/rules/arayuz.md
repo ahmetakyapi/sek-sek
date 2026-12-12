@@ -27,9 +27,13 @@ yolcu, lidere fark, "Profil Bağlantısını Kopyala" (`ProfileLink`), "◌ Haya
 Veri mevcut `GET /api/scores?level=<şehir>` (sunucu değişmedi); saf mantık, kısa ömürlü önbellek (20 sn), uçuştaki isteğin paylaşımı ve iptal `lib/cityScores.ts` (`tests/cityScores.test.ts`); `useCityScores` şehir değişince yeniden
 yükler, hata + Tekrar Dene, boş durum "İlk Rekoru Sen Koy". Bayrak başına süre API'de yok (hayalet dosyasında var, listede değil), bu yüzden ayrıntıda gösterilmez. Şehirler listesinde lider ve sıra toplu uçtan gelir ("Listede sıran"). Şehirler ekranı: başlıkta özet şeridi (`CityStats`), listede arama ve "oynamaya değer" süzgeçleri (`lib/cityFilter.ts`: Oynanmadı, Eksik Hatıra, Altın Yok; düzenli 2×2 ızgara, tek çip alta kaymaz; testi `tests/cityFilter.test.ts`), listede üstüne gelinen şehir haritada öne çıkar (`TurkeyMap peek`; kart yalnız fare ve klavye odağıyla açılır). Skor Tablosu: geniş tabloda ilk üç podyumda (ikinci, birinci, üçüncü; taç, ◌ Yarış), liste dördüncüden sürer; dar ve alçak ekranda podyum gizli, ilk üç listede. Mücadele kartı: madalya çizgisi (`MedalTrack`: işaretler + rekorun + sıradaki madalyaya kalan) ve eğilen parkur görseli (`components/useTilt.ts`, ana menü kartpostalıyla ortak). **Sütunlar eşit biter (kullanıcı kararı, 23 Kasım 2026):** yan yana sütunlu her ekranda (bölüm sonu, şehir kartı, Defter, düzenleyici) sütunların alt kenarı aynı hizada olur; kısa kalan sütunun son öbeği `mt-auto` ile dibe yaslanır (sütun `flex flex-col`). Bölüm sonu: süre sayarak gelir (`components/CountUp.tsx`), mühür basılır (`.seal-slam`), puan sayarak dolar. Düzenleyici: `.ed-shell` / `.ed-top` / `.ed-panel` / `.ed-canvas` (globals.css), Oyna düğmesi `cta`.
 
-**Dört yolcu (11 Aralık 2026, kullanıcı: Avrupa için iki yeni karakter).** Lina (Viyanalı kemancı) ve Teo (Lizbonlu kurye-fotoğrafçı) Avrupa Defteri'nin
+**Yolcu galerisi.** `TravellerArt` tam boy çizim, portre ve oynanabilir kişilerde kapak sunar. PNG çizim dosyasıdır.
+Giyilen kombini Mağaza, oyun ve canlı `Portrait` gösterir. Hikâye Gezisi konuşmasında yer darsa kare portre kullanılır.
+Defterde tanışılmış kişiye dokununca aynı galeri açılır. Çizimi görmek kilit veya cüzdanı değiştirmez.
+
+**Yedi yolcu.** Lina (Viyanalı kemancı) ve Teo (Lizbonlu kurye-fotoğrafçı) Avrupa Defteri'nin
 yolcularıdır; adları geçicidir ve yalnız `game/characters.ts` `CHARACTERS[id].name/short`tan değişir. Açılma `unlock` alanında (`heroOpen`, koşul metni
-`unlockNeed`): Lina Atina bitince, Teo Avrupa'da üç şehir bitince. Kilitli kart silüet + "🔒 Atina’yı Bitir"; ilk açılışta bir kez `NewHero` kutlaması.
+`unlockNeed`): Lina Atina bitince, Teo Avrupa'da üç şehir bitince. Galeride kilitli kartın portresi soluktur. Koşul dokununca görünür. İlk açılışta bir kez `NewHero` kutlaması.
 HeroPicker dörtlü sıralar (yedi kart 4+3; `stack` üçlü, `row` alçak ekran çubuğunda tek sıra), kartta canlı küçük figür (`HeroMini`,
 yolcu başına kayık saat `OFFSET`), rol kartta yazmaz (etikette), 1-7 tuşları seçer. İmza bekleme hareketi `stance.ts`
 (Lina vals çalar, Teo fotoğraf çeker). Dolap havuzu `CHARACTERS[id].pool` (`poolOf`): Lina Uktun'un, Teo Memo'nun parçalarını görür.
@@ -42,7 +46,7 @@ Defne ve Lale Uktun'un, Ayaz Memo'nun havuzunu görür.
 `drawVakitSky` (arka tamponda güneş/ay, göz kırpan yıldızlar) ve `drawVakitTint` (fbuf'tan sonra çarpma örtüsü; karakterler, boss ve
 toplananlar üstte kalır, okunur). Fenerler gece parlar (`atmo.light` gece değeri). Fizik, süre, skor değişmez.
 
-**Yolcu seçici `HeroPicker` (21 Kasım 2026).** Uktun / Memo seçimi her yerde `components/HeroPicker.tsx`: iki kart (portre, ad, rol), seçili kart tonlu çerçeve + tik, `role="radiogroup"` (←/→/↑/↓ geçer, 1 ve 2 seçer, Tab seçili karta
+**Yolcu seçici `HeroPicker`.** `components/HeroPicker.tsx` yedi yolcuyu gösterir. Kilit koşulu dar ekranda dokununca açılır. Seçili kartta çerçeve ve onay işareti bulunur. `role="radiogroup"` (oklar açık yolcuları gezer, 1–7 konuma göre seçer, Tab seçili karta
 durur), altın odak halkası, hedef en az 56 px (alçak ekranda 48), hareketi azalt desteği. Boyutlar: `lg` şehir kartı (geniş ekranda sağ sütunun altı, dar ekranda alt çubuğun üstü; yatay telefonda alt çubukta `sm`),
 `sm` mola (`plainRun` onayı aynen: `setPauseHero`), Mağaza, Düello ve Co-op kurulumunda oyuncu başına (`stack`, `tone` oyuncunun rengi). Yeni yolcu seçeneği gerekirse yalnız buraya yaz. İlk açılıştaki "Karakterini Seç"
 ekranı biyografili kendi büyük kartlarıyla kalır.
@@ -76,13 +80,24 @@ kapalı: 25 Kasım 2026 kullanıcı kararı, göz yormasın; çizimde `renderer.
 süreleri `splitTimes`, harita sürümüyle), Rahat Mod hızı (`relaxedSpeed` %60-90), tuş atama (`keys`; Esc, P, R sabit).
 Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** (Ayarlar → Kolaylıklar, cihaz ayarı: buluta gitmez, fizik değişmez): hayalet görünürlüğü (`ghostAlpha`), kamera yakınlığı (`camZoom` → `renderer.userZoom`), sarsıntı şiddeti (`shakePower`), titreşim yoğunluğu (`hapticPower` → `setHapticScale`), Dash Göstergesi (`dashMeter`), Basılı Tut Zıplama (`holdJump`: yalnız girdi, yere inişte `jumpPressed`), Büyük Yazı (`bigText`, panel `zoom`). **Renk körü paleti** (Ayarlar → Kolaylıklar, `save.colorBlind`: yok / kırmızı-yeşil / mavi-sarı; cihaz ayarı, yalnız çizim): `game/colorBlind.ts` `cbc(hex)` kritik renkleri (diken, tehlike, düşman halesi, A/B blok ve plaka, nefes ve boss süre uyarıları, ok tuzağı) Okabe-Ito tabanlı güvenli renge çevirir, mod kapalıyken tek karşılaştırma; süzgeç ya da katman yok. Renge ikinci işaret: blokta daire (A) / üçgen (B), öldüren suda çizgili yüzey, diken ucunda açık nokta, kalın düşman halesi, madalya rozetinde 1-2-3 (`.cb-mark`); arayüz `:root[data-cb]` CSS değişkenleri. Önizleme `components/CbPreview.tsx`. Yeni kritik renk eklersen `cbc` ile sar, tabloya yaz ve `tests/colorBlind.test.ts` çiftine ekle (Machado simülasyonunda ΔE ≥ 30). `CB=kirmizi-yesil node scripts/verify-perf.cjs` ile ölç. Tuş ipuçları ve rehber atanan tuşu gösterir.
 
+## Mobil ve masaüstü
+
+- `CityTrail` haritadaki bayrakların konumunu ve molada geçilenleri gösterir. Özel parkurda ana şehrin bayraklarını gösterme.
+- `HeroPicker` içindeki küçük kartların yararlanabildiği genişliği konteyner belirler. Dar seçimde kilide dokununca açılma koşulu okunabilmeli.
+- Küçük ekranda mola düğmesini, uzun şehir adını, süreyi ve görev metnini birlikte denetle. Dokunma alanı ve çizimin çapı farklı olabilir.
+- Ekran taraması ve örnek kayıtlar için [ekran turu](../skills/ekran-turu/SKILL.md).
+
 ## Öğrenilmiş kurallar
 
 - **Kayan sekme sırası taşırır (4 Aralık 2026, Mağaza).** Tek satırda yatay kayan sekme ya da çip sırası bir flex/grid sütununun içindeyse
   o sütuna `min-w-0` ver: yoksa sütun içeriğin doğal genişliğine açılır ve dar ekranda bütün panel taşar. `audit-menus` bunu yakalar.
-- **Renk (Alacakaranlık teması).** Tokenlar `app/globals.css` `@theme`: koyu zeminde yazı ve çizgi için `accent` / `accent-2`
-  (açık çivit, en az 4.5:1), dolu düğme zemini için `accent-deep` ve üstünde beyaz yazı. Mavi üstüne koyu yazı yazılmaz.
-  Amblem renkleri `scripts/art/emblem.ts`; değişince `node scripts/art/icons.cjs --og`.
+- **Arayüz paleti.** Ortak renkler ve yüzeyler `app/globals.css` içinde. Ana eylem altın, seçim turkuaz, ikincil gezinme açık mavi,
+  veri kaybı ve hata mercan. Her durumda metin veya simge de kullan. `pixel-btn primary` koyu metin taşır. `danger confirm`
+  yalnız kayıp onayında kullanılır. Düğmenin alt öğesine sabit beyaz yazma.
+- **Harita bir yol defteri sayfasıdır.** Kullanıcının tercihi eski haritanın doğal kâğıdı, toprak ve yeşil tonları, açık su,
+  koyu mürekkep, kiremit rota ve sarı sıradaki durak. Mavi arayüz paletini coğrafyaya taşıma. `.tmap, .eu-map` değişkenleri
+  `app/globals.css` içinde. Her durak ulaşılabilir kalır. Seçili şehrin adına yer açmak için önce süsü ve ikincil adları azalt.
+  Altlıklar `public/atlas` içinde yereldir. Kaynaklar ve üretim komutları `scripts/art/atlas.mjs` dosyasında.
 - **Yazı dili.** Başlıklar Rubik, gövde Figtree (5 Aralık 2026: Grandstander'ın zıplayan harfleri "büyüklü küçüklü, tam okunmuyor"
   dendiği için bırakıldı; Fredoka'da İ, Ş, Ğ yok, Baloo 2'nin satırı çok yüksek) (`app/layout.tsx` `--font-title` / `--font-body`; tuvalde
   `render.ts` popFont / textFont; kartpostalda `assets/fonts/*.ttf`). Piksel font kullanılmaz: küçük boyda yoruyor,
@@ -93,8 +108,8 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 - Satır kırma: başlık ve düğmeler `text-wrap: balance`, paragraflar `pretty` (globals.css); bölünmemesi gereken kısa
   parçaya `.nowrap`.
 - **Ana menü defterlerle açılır (11 Aralık 2026, kullanıcı: "üstte Türkiye ve Avrupa Defteri, altında Skorlar ve Modlar").** `TitleMenu`
-  Oyna öbeği: üstte defter kartları (`BookCard`: plaka çipi, büyük bölge adı, altında defter renginde "DEFTERİ · n/m", dipte ince
-  ilerleme çizgisi), altında Modlar ve Skorlar. Türkiye kartı şehirler ekranını, öbürleri `openBook(id)` ile defter ekranını açar
+  tam ekran resimli kapağın üzerinde açık şehirleri `RouteStops` ile seçtirir. Yedi duraklık sıra, oklar, Home ve End oyun sırasını izler.
+  `BookCard` bölgenin `BookArt` çizimini ve ilerlemeyi gösterir. Altta Modlar ve Skorlar vardır. Türkiye kartı şehirler ekranını, öbürleri `openBook(id)` ile defter ekranını açar
   (üçü de haritalı `BookMap`); yalnız şehri olan defter (`WORLD_BOOKS`, `levels.length`) görünür. Kartın erişilebilir
   adı "Türkiye Defteri: …" olduğundan `audit-menus` adımında Yol Defteri `'^Defter'` (baştan eşleşme), şehirler `'Türkiye Defteri'` yazılır.
 - **Defter ekranı telefonda sayfayı kaydırmaz (Avrupa, Amerika, Asya).** Panel ekran boyunu geçmez; dikeyde harita üstte sabit, şehir
@@ -102,7 +117,7 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   geniş ekranda solda sabit boyda durur, not ve kartlar sağda (`BookMap.tsx` `portrait`).
 - **Çıkış ve Mağaza ilk bakışta bulunur (11 Aralık 2026, kullanıcı).** Oyun içi HUD'daki Mola düğmesi geniş ekranda "❚❚ Menü"
   yazar. Mola'da "Devam Et"in yanında altın çerçeveli "⌂ Ana Menü" (M), ikisi eşit genişlikte; eylem ızgarası Checkpoint, Baştan Başla, Şehirler,
-  Mağaza (D; koşu kaybolur onayıyla). Ana menünün "Senin" öbeğinde Mağaza kendi altın kutucuğundadır (yolcu Mağaza'da da
+  Mağaza (D; koşu kaybolur onayıyla). Ana menüde Defter’in yanında Mağaza kendi altın kutucuğundadır (yolcu Mağaza'da da
   seçilir); Mağaza'nın Geri'si açıldığı yere döner (`shopBackRef`: ana menü ya da karakter ekranı).
 - **Tuşlar ve eylemler resimli (11 Aralık 2026, kullanıcı: tuş ipuçları ve menü ayrıntıları çok daha görsel olsun).** `HudBits.tsx`
   `Key` basılabilir 3B tuştur (açık üst yüz, kalın alt kenar; ok tuşları çizilmiş ok, boşluk altında ⎵; `tone="gold"` dash),
@@ -111,14 +126,14 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   koşunun ilk 5 saniyesinde ve oyuncu 4 saniye durunca kayarak gelir, hareket edince söner (`HudState.hints`); arada yarı saydamlık yok. Mola düğmelerinin simgesi `MenuIcon` (renkli rozet:
   bayrak, yeniden başla, harita, çarşı tezgâhı, ev); menülerde harf ya da imleç işareti (⚑ ⌖ ◆) simge olarak kullanılmaz.
   `.key-cap` (menü tuş rozeti) de küçük 3B tuştur.
-- **Geri düğmesi** `pixel-btn back-btn` + `data-back`: turkuaz, en az 44 px, klavyeli cihazda "Esc" ipucu; menülerde Esc
+- **Geri düğmesi** `pixel-btn back-btn` + `data-back`: açık mavi, en az 44 px, klavyeli cihazda "Esc" ipucu; menülerde Esc
   ekrandaki son görünen `data-back` düğmesine basar (Game.tsx; oyun, mola, fotoğraf, Co-op, yarışta Esc moladır).
   Yeni ekranın Geri düğmesine ikisini de ver. Alt gezinme (← Ayarlar, ← Mola) yalnız `back-btn`.
 - **Menülerde sayfa kaymaz, panelden taşma olmaz.** Her ekran masaüstünde (1280×720, 1512×860), ara boyda (1024×640: 900-1023 piksel
   genişlik "wide" sayılır ama `lg` değildir; Modlar orada iki sütun) ve telefonda (dikey 390×664, yatay 750×342) tek bakışta sığar;
   hiçbir düğme, rozet ya da yazı panelin yan kenarından taşmaz (denetim bunu da ölçer, kayan kabın içi sayılmaz). Rozet ada sığmıyorsa
-  köşede etiket olur (`.tile-badge`); panel ve ana menünün fotoğrafı ekranın yan kenarından taşmaz (fotoğraf yalnız 1220 px+); 700 pikselden alçak geniş ekranda ikincil bilgi gizlenir (`wide:[@media(max-height:700px)]:hidden`). Uzun liste (şehirler, defter, skor, bölüm sonu) panelin içinde kendi alanında kayar; panel ekran boyunu geçmez.
-  Kanıtı `node scripts/audit-menus.cjs` (sunucu açıkken, `PORT=`; `ONLY=` ekran, `SIZE=orta,dikey` boyut süzer): her menü beş boyutta açılır, taşan hücre FAIL verir;
+  köşede etiket olur (`.tile-badge`); kapak her boyutta görünür ve panel ekranın yan kenarından taşmaz; 700 pikselden alçak geniş ekranda ikincil bilgi gizlenir (`wide:[@media(max-height:700px)]:hidden`). Uzun liste (şehirler, defter, skor, bölüm sonu) panelin içinde kendi alanında kayar; panel ekran boyunu geçmez.
+  Kanıtı `node scripts/audit-menus.cjs` (sunucu açıkken, `PORT=`; `ONLY=` ekran, `SIZE=orta,dikey` boyut süzer): her menü altı boyutta açılır, taşan hücre FAIL verir;
   yeni ekran eklersen betikteki SCREENS listesine yaz.
   Düzen değişkenleri `app/globals.css`te: `wide` (geniş ve yüksek), `short` (alçak, yatay telefon), `side` (ikisinde de yan yana).
 

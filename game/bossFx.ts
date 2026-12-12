@@ -8,7 +8,7 @@
  * hale (şehir rengi ne olursa olsun tehlike kırmızısı halka: düşmandaki kırmızı haleyle aynı dil) ve çekirdek (hacimli, dönen
  * ayrıntı). Yerdeki hedefte dıştan içe daralan halka "buraya düşecek" der; yağmur sütununda aşağı akan oklar.
  */
-import { BOSS, type Boss } from './boss'
+import { BOSS, airFor, type Boss } from './boss'
 import { cbc } from './colorBlind'
 import type { Projectile } from './sim'
 import type { CityKey } from './types'
@@ -201,6 +201,13 @@ function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number) 
  * `cues` dünya pikseli x; (cx, cy) kamera, `sc` ölçek.
  */
 export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: number, sc: number, t: number) {
+  // Sıçrama hedefi kalkışta kesinleşir. Yalnız gerçek inişi göster.
+  if (b.state === 'attack' && b.move === 'hop' && !b.hidden) {
+    c.save()
+    target(c, (b.tx + b.w / 2 - cx) * sc, (b.floor - 0.5 - cy) * sc, sc, t, Math.min(1, b.timer / BOSS.hopAir))
+    c.restore()
+    return
+  }
   if (b.state !== 'warn' || b.hidden) return
   const X = (x: number) => (x - cx) * sc
   const Y = (y: number) => (y - cy) * sc
@@ -230,6 +237,30 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
       }
       c.stroke()
     }
+  }
+  // Atışın son anında, kavsin ilk yarısı. Yüksek/alçak ayrımı renksiz de okunur.
+  if (b.move === 'throw' && (b.lockedAim || (b.def.tier === 3 && b.timer <= BOSS.aimLock))) {
+    const low = b.def.tier === 3 && b.n % 2 === 1
+    const sx = b.x + b.w / 2
+    const sy = low ? b.floor - 14 : b.y + 6
+    const g = low ? BOSS.lowG : BOSS.lobG
+    c.fillStyle = '#fff4c9'
+    c.strokeStyle = rgba(cbc('#e5484d'), 0.8)
+    c.lineWidth = Math.max(1, sc * 0.6)
+    c.beginPath()
+    for (const x of cues) {
+      const air = airFor(b, x, low)
+      for (let i = 1; i <= 6; i++) {
+        const u = i / 12
+        const ax = X(sx + (x - sx) * u)
+        const ay = Y(sy + (b.floor - 4 - sy) * u - 0.5 * g * air * air * u * (1 - u))
+        const r = (1.65 - 0.14 * i) * sc
+        c.moveTo(ax + r, ay)
+        c.arc(ax, ay, r, 0, Math.PI * 2)
+      }
+    }
+    c.fill()
+    c.stroke()
   }
   for (const x of cues) target(c, X(x), fy, sc, t, k)
   if (b.move === 'sweep') {

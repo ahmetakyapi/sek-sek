@@ -14,11 +14,11 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 45,
   hints: [
-    'Aksu Şenliği! Dilek taşına bas: gelgit döner. Mavi taşlar sudan çıkar, turuncular batar; bir daha basarsan geri döner.',
+    'Aksu Şenliği’nde dilek taşına bas, mavi taşlardan adaya geç. Bir daha basarsan maviler batar, turuncular sudan çıkar.',
     'Karşıya turuncu köprü gider, şimdi suyun altında. Tepedeki dilek taşına bas, köprü çıksın.',
   ],
   hintsEn: [
-    'The Aksu Festival! Step on a wishing stone and the tide turns: the blue stones rise from the sea and the orange ones sink. Step again and it turns back.',
+    'At the Aksu Festival, step on the wishing stone and cross to the island on the blue stones. Step again and the blue stones sink while the orange ones rise.',
     'The orange bridge leads across, but it is under water now. Step on the wishing stone up here and the bridge will rise.',
   ],
   npcs: [{ name: 'Çiçekçi Şükran Teyze', look: 'teyze', text: 'Mayısın yirmisinde bütün Giresun kıyıya iner: başımızda çiçek, cebimizde yedi taş. Dileğini taşa söyler, denize atarsın. Adanın dibindeki mavi taşın ardında bir kovuk var; gelgit çekilmeden açılmaz, merdiven batar diye korkma.' }],

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import SiteHeader from '@/components/SiteHeader'
+import SiteHeader, { SiteCover } from '@/components/SiteHeader'
 import MapGallery from '@/components/MapGallery'
 
 export const metadata: Metadata = {
@@ -19,11 +19,13 @@ export default function Haritalar() {
         </Link>
       </SiteHeader>
       <main className="mx-auto max-w-5xl px-4 py-8">
-        <p className="text-[14px] font-semibold text-accent-2">Yolcuların Çizdiği</p>
-        <h1 className="mt-2 font-display text-4xl text-cream sm:text-5xl">Topluluk Haritaları</h1>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          Her biri Bölüm Düzenleyici’de çizildi ve çözücüyle bitirilebilir olduğu kanıtlandı. Birini seç, oyna, beğendiysen kalbini bırak.
-        </p>
+        <SiteCover city="artvin">
+          <p className="text-[14px] font-semibold text-accent-2">Yolcuların Çizdiği</p>
+          <h1 className="mt-2 font-display text-4xl text-cream sm:text-5xl">Topluluk Haritaları</h1>
+          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
+            Her biri Bölüm Düzenleyici’de çizildi ve çözücüyle bitirilebilir olduğu kanıtlandı. Birini seç, oyna, beğendiysen kalbini bırak.
+          </p>
+        </SiteCover>
         <div className="mt-6">
           <MapGallery />
         </div>

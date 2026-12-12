@@ -9,6 +9,8 @@ paths:
 
 # Metin ve arayüz
 
+- Durum metni sonucu, düğme yapılacak eylemi söyler. Giriş Yap giriş sekmesini, Üye Ol kayıt sekmesini açar.
+  `SyncStatus` yalnız başarılı eşitlemeden sonra Eşitlendi yazar. Misafire cihazdaki kayıt ile ilgili bilgi ver.
 - Her metin TR + EN: arayüzde `t('…')` + `lib/ui.en.ts`; bölüm metni `levels.ts` + `content.en.ts`;
   finalde `hints` / `hintsEn`, `npcs` / `npcsEn` yan yana.
 - Başlık, alt başlık, düğme, rozet ve erişilebilirlik etiketi **Title Case**; paragraf ve ipucu cümle düzeni.

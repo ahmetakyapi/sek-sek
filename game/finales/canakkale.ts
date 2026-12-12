@@ -18,7 +18,7 @@ export const prelude: Prelude = {
     'A layer is missing ahead, with the Troy I pit beneath it. The plate on the shelf brings the red layer but takes the blue steps away.',
     'The red gate is shut: the colour that brings the layer also closes the gate. Step on the plate to the left!',
   ],
-  npcs: [{ name: 'Kazıcı Nazım Usta', look: 'usta', text: 'Kırk yazdır bu höyükte mala sallarım. Her katman bir şehir, en eskisi en dipte. Yukarıda eksik katmanı görünce hemen kapatma; önce çukura in, Troya I’in köşesine bak. İçerideki basamaktan geri çıkarsın.' }],
+  npcs: [{ name: 'Kazıcı Nazım Usta', look: 'zanaatkar', text: 'Kırk yazdır bu höyükte mala sallarım. Her katman bir şehir, en eskisi en dipte. Yukarıda eksik katmanı görünce hemen kapatma; önce çukura in, Troya I’in köşesine bak. İçerideki basamaktan geri çıkarsın.' }],
   npcsEn: [{ name: 'Master Nazım the Digger', text: 'Forty summers I have swung a trowel on this mound. Every layer is a city, the oldest at the very bottom. When you see the missing layer up there, don’t close it right away; drop into the pit first and look in the corner of Troy I. The step inside will get you back out.' }],
   chunks: [
     [

@@ -187,7 +187,7 @@ export function KupaSetup({ marks, finished, relaxed, onStart, onBack }: { marks
               <span className="text-gold">●</span> {t('Düşmeden Altın')} · <span className="text-[#d5dcef]">●</span> {t('En çok {n} düşüşle Gümüş', { n: KUPA_SILVER })} · <span className="text-[#d79a62]">●</span> {t('Bitirince Bronz')}
             </p>
             <div className="mt-auto flex items-center justify-between gap-2 border-t-2 border-line/50 pt-2">
-              <span className="min-w-0 truncate text-[13px] text-muted">{mark ? t('Rekor: {time} · {n} ayak · {d} düşüş', { time: formatTime(mark.ms), n: mark.n, d: mark.deaths }) : relaxed ? t('Rahat Mod açık: rekor yazılmaz.') : t('Henüz kupa yok')}</span>
+              <span className="min-w-0 truncate text-[13px] text-muted">{mark ? t('Rekor: {time} · {n} ayak · {d} düşüş', { time: formatTime(mark.ms), n: mark.n, d: mark.deaths }) : relaxed ? t('Rahat Mod’da rekor kaydedilmez.') : t('Henüz kupa yok')}</span>
               <button className="pixel-btn primary cta hit shrink-0 justify-center px-4" disabled={!legs.length} onClick={() => onStart(sel)} autoFocus={legs.length > 0}>
                 {ic(t('▶ Kupaya Başla'))}
               </button>

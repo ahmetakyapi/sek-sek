@@ -1,0 +1,22 @@
+# Sek-Sek proje hafızası
+
+## Oyuncunun öncelikleri
+
+- Mobil ve web eşit önemde. Ana eylem ilk bakışta bulunmalı. Bilgi, kararın verildiği yere yakın durmalı. Uzun açıklamalar ikincil alanda kalmalı.
+- Şehir ve yolcu kimliği görsel olarak okunmalı. Hareket seçim, hız, temas, tehlike ve ödülü anlatmalı. Düşük hareket ayarı açıkken oyun bilgisi kaybolmamalı.
+- Düğme yaptığı işi söyler. Misafir kaydı cihazdadır. Bulut durumu yalnız doğrulanmış sonuca dayanır. Giriş işlemiyle ilgili güvenlik vaadi kullanma.
+- Terimleri ekranlar arasında koru. Günlük Meydan Okuma bir şehir koşusu, Günün Mücadelesi ayrı bir parkurdur. Menüde Mağaza, Skorlar ve Defter sözcükleri kullanılır.
+- Düşüldüğünde can kaybettiren boşluğa yön oku veya yatay ışık şeridi koyma. İki duvarın kenarını ayrı yükseklikte aydınlat. Diken ucunu gerçek hasar çizgisiyle hizala.
+- Manzara ve karakterlerde yağlıboya ve guaj dokusunu, sıcak kenar ışığını ve serin gölgeyi koru. Kıyafetler, saç ve ayırt edici eşya portre, tam boy çizim ve koşuda eşleşmeli. Oynanan karakterin boyu 31, şehir insanının 27 dünya pikseli. Dar ekranda odak noktasını şehir başına kontrol et.
+- Aynı eylemin rengi ekrana göre değişmez. Gece laciverti yüzeylerde altın ana eylem, turkuaz seçim ve tamamlanma, açık mavi gezinme, mercan kayıp onayı içindir.
+- Türkiye ve yurt dışı defterlerinde eski basılı harita görünümünü koru. Kâğıt, toprak, yeşil, açık su, kiremit yol ve sarı işaret kullan. Haritayı maviye boyama. Coğrafyayı il sınırları, akarsu, göl ve yer şekilleriyle göster. Süs eklemek yerine seçilen durağı okunur tut.
+- Harita ve şehir kararı sırasında başlık, fotoğraf, pul ve seçili durak birlikte değişir. Yeni fotoğraf yüklenirken son manzara görünür kalır.
+
+## Tekrar karşılaşılabilecek durumlar
+
+- Türkiye rota sırası plaka sırası değildir. `LEVELS` Türkiye, `WORLD_BOOKS` diğer bölgeler, `ALL_LEVELS` ortak sayımlar içindir. Başarı ve kilit koşulunda hangi dizinin geçerli olduğunu kontrol et.
+- Yolcunun görünüm havuzu ve sahiplik anahtarı farklı amaçlar taşır. Özel parçanın uygunluğu havuzdan, ödeme ve kayıt ilgili yolcudan gelir. Deneme veya öneri kaydı değiştirmez.
+- Başlangıçta görünen sunucu HTML'i tıklamaya hazır olmayabilir. Yerel denetimde `?debug` ile `window.__mk.world()` kurulmasını bekle. Geliştirme sırasında yeniden derleme sayfayı değiştirdiyse adımı yeniden çalıştır.
+- Oyun ve fotoğraf saniyede 30 çizimle sınırlı menülerden ayrı ölçülür. Oyun simülasyonu 1/120 saniyelik sabit adımla çalışır. Saldırının hedefini simülasyon belirler, görsel işaret aynı veriyi okur.
+
+Yeniden denetim için [ekran turunu](../skills/ekran-turu/SKILL.md) kullan. Tarayıcı izni her oturumda ayrıca değerlendirilir.

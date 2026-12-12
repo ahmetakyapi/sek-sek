@@ -1,5 +1,6 @@
 'use client'
 
+import { cityThumb } from '@/game/paintings'
 import { useId } from 'react'
 import type { WorldBook } from '@/game/levels'
 import { postcardEarned, postcardProgress } from '@/lib/bookEnding'
@@ -34,7 +35,7 @@ export function Postcard({ book, earned, keeps, max, mini = false, slam = false,
           <div className="pc-mosaic" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
             {pics.map((p) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={p.id} src={`/sehirler/${p.id}.webp`} alt="" loading="lazy" />
+              <img key={p.id} src={cityThumb(p.id)} alt="" loading="lazy" />
             ))}
           </div>
           <div className="pc-title">

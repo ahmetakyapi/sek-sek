@@ -1,5 +1,6 @@
 'use client'
 
+import { cityThumb } from '@/game/paintings'
 import { useEffect, useRef, useState } from 'react'
 import { BossFigure } from '@/components/Figures'
 import { ItemIcon, ThingIcon } from '@/components/HudBits'
@@ -97,7 +98,7 @@ export default function Album({ save }: { save: Save }) {
                 className={`relative block w-full overflow-hidden border-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${i === sel ? 'border-gold' : off ? 'border-dashed border-line/80 hover:border-muted' : 'border-line hover:border-muted'} ${seen ? 'bg-panel-2' : 'bg-ink/40'}`}
               >
                 <span className="relative block aspect-[16/7] overflow-hidden">
-                  <img src={`/sehirler/${c.id}.webp`} alt="" className={`h-full w-full object-cover ${seen ? '' : off ? 'opacity-20 brightness-0' : 'opacity-35 grayscale'}`} style={{ imageRendering: 'pixelated', objectPosition: '50% 70%' }} />
+                  <img src={cityThumb(c.id)} alt="" className={`h-full w-full object-cover ${seen ? '' : off ? 'opacity-20 brightness-0' : 'opacity-35 grayscale'}`} style={{ objectPosition: '50% 45%' }} />
                   <span className="plate absolute left-1 top-1 text-[12px]">
                     <span>{String(c.plate).padStart(2, '0')}</span>
                   </span>
@@ -132,7 +133,7 @@ export default function Album({ save }: { save: Save }) {
 
         <div ref={pageRef} className="overlay-scroll min-h-0 flex-1 overflow-y-auto">
           <div className="relative aspect-[16/6] max-h-[200px] w-full overflow-hidden short:max-h-[96px]">
-            <img src={`/sehirler/${l.id}.webp`} alt="" className={`absolute inset-0 h-full w-full object-cover ${visited ? '' : locked ? 'opacity-25 brightness-0' : 'opacity-40 grayscale'}`} style={{ imageRendering: 'pixelated', objectPosition: '50% 70%' }} />
+            <img src={cityThumb(l.id)} alt="" className={`absolute inset-0 h-full w-full object-cover ${visited ? '' : locked ? 'opacity-25 brightness-0' : 'opacity-40 grayscale'}`} style={{ objectPosition: '50% 45%' }} />
             <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/90 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-end gap-2 px-3 pb-2">
               <span className="plate shrink-0 text-[13px]">
@@ -229,7 +230,7 @@ export default function Album({ save }: { save: Save }) {
                     <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                       {npcs.map((p) => (
                         <li key={p.name} className="flex gap-2.5 border-2 border-line bg-panel-2 px-2.5 py-2">
-                          <img src={`/portreler/${p.look}.png`} alt="" className="h-12 w-10 shrink-0 object-cover" />
+                          <img src={`/resimler/yolcu/${p.look}.webp`} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
                           <div className="min-w-0">
                             <p className="font-display text-[14px] leading-tight text-cream">{p.name}</p>
                             <p className="mt-0.5 text-[13px] leading-snug text-muted">“{p.text}”</p>

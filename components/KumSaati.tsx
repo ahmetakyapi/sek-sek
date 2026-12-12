@@ -59,7 +59,7 @@ export function KumSetup({ mark, relaxed, player, friends, onStart, onBack }: { 
                 {left === 1 ? t('Bugün Son Gün') : t('{n} Gün Kaldı', { n: left })}
               </span>
             </h2>
-            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Haftanın kesitleri arka arkaya: her kesit kum saatine süre ekler, kum bitince koşu biter.')}</p>
+            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Süre bitmeden olabildiğince çok kesit tamamla.')}</p>
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
             {ic(t('← Geri'))}
@@ -72,7 +72,7 @@ export function KumSetup({ mark, relaxed, player, friends, onStart, onBack }: { 
               <HourglassGlyph className="h-[38px] w-[28px] shrink-0" fill={0.8} />
               <span className="min-w-0">
                 <span className="block font-display text-[17px] leading-tight text-cream">{t('{s} sn ile Başla', { s: secs(KUM_BANK) })}</span>
-                <span className="line-clamp-2 text-[13px] leading-snug text-muted">{t('Her kesit kum saatine süre ekler; kesitler başa dönünce eklenen süre azalır.')}</span>
+                <span className="line-clamp-2 text-[13px] leading-snug text-muted">{t('Her kesit süre kazandırır. Ek süre her turda azalır.')}</span>
               </span>
             </div>
             <ol className="overlay-scroll min-h-0 flex-1 overflow-y-auto border-2 border-line/60 bg-ink/40 pr-1 text-[14px]" aria-label={t('Haftanın Kesitleri')}>
@@ -95,7 +95,7 @@ export function KumSetup({ mark, relaxed, player, friends, onStart, onBack }: { 
             <div className="flex shrink-0 items-end justify-between gap-3 border-t-2 border-line px-1 pt-2">
               <span className="min-w-0 text-[13px] leading-snug text-muted">
                 <strong className="block font-bold text-gold">{t('Bu Haftaki Rekorun')}</strong>
-                {relaxed ? t('Rahat Mod açık: rekor yazılmaz.') : t('Mücadele rekorlarına ve ilerlemene dokunmaz.')}
+                {relaxed ? t('Rahat Mod’da rekor kaydedilmez.') : t('Mücadele rekorların ve şehir ilerlemen değişmez.')}
               </span>
               <span className="shrink-0 text-right font-display text-2xl leading-none tabular-nums text-cream">
                 {best ? kesit(t, best.n) : '—'}

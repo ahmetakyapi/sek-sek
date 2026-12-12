@@ -1,5 +1,6 @@
 'use client'
 
+import { cityThumb } from '@/game/paintings'
 import dynamic from 'next/dynamic'
 import { InGameNavContext, type InGameNav } from '@/components/InGameNav'
 import Link from 'next/link'
@@ -12,12 +13,14 @@ import TouchControls from '@/components/TouchControls'
 import Portrait, { PortraitFace } from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { BossFigure } from '@/components/Figures'
+import TravellerArt from '@/components/TravellerArt'
 import CityBanner, { Choice, CompactToggles, Level, Toggle } from '@/components/CityBanner'
 import VakitPicker from '@/components/VakitPicker'
 import NameForm from '@/components/NameForm'
+import SyncStatus from '@/components/SyncStatus'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
-import { ActionIcon, ItemIcon, Key, KeyHints, MenuIcon, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
+import { ActionIcon, ItemIcon, Key, keyNames, KeyHints, MenuIcon, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
 import About from '@/components/About'
 import Bestiary from '@/components/Bestiary'
 import Defter, { RUSH_NEEDS } from '@/components/Defter'
@@ -84,7 +87,7 @@ import CbPreview from '@/components/CbPreview'
 import { World } from '@/game/sim'
 import { STORY, fill } from '@/game/story'
 import { emptyInput } from '@/game/types'
-import { bindCookie, pullMerge, pushSave, restorePlayer, syncBests } from '@/lib/cloud'
+import { bindCookie, createSaveSync, restorePlayer, signOutPlayer, syncBests } from '@/lib/cloud'
 import { gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyRun, dailyScore, dailyTaken, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travelerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
 import { FLAG_MOMENTS } from '@/game/flagMoments'
 import { record, type GhostRun } from '@/game/ghost'
@@ -102,12 +105,12 @@ import { adoptable, clearProgress, cloudPart, defaultSave, formatSec, formatTime
 const Editor = dynamic(() => import('@/components/Editor'), { ssr: false })
 const MapGallery = dynamic(() => import('@/components/MapGallery'), { ssr: false })
 
-/** zorluk rozeti: yeşilden kırmızıya */
+/** zorluk rozeti: metin ve ton birlikte değişir */
 const DIFF_TONE: Record<string, string> = {
-  Kolay: 'border-[#6aa04a] text-[#a8d88a]',
-  Orta: 'border-[#d9a441] text-[#f2c86a]',
-  Zor: 'border-[#e8794a] text-[#f5a571]',
-  'Çok Zor': 'border-[#d6403a] text-[#f08a80]',
+  Kolay: 'border-teal/55 text-teal',
+  Orta: 'border-accent/50 text-accent-2',
+  Zor: 'border-gold/60 text-gold',
+  'Çok Zor': 'border-coral/65 text-coral',
 }
 
 /** Henüz hiç oynamamış oyuncu: hikâye ve ad ekranı atlanır, doğrudan İstanbul'a girer. */
@@ -132,6 +135,10 @@ const freshTutorial = (startX: number): Tutorial => ({ startX, walked: false, ju
 const CALM_SCREENS: ReadonlySet<string> = new Set(['title', 'intro', 'map', 'book', 'shop', 'modes', 'character'])
 
 type Screen = 'title' | 'book' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'bookEnd' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
+
+// Bu ekranlar tam boy bir resimle örtülür. Arkada fizik ve çizim çalıştırmaya gerek yok.
+const workshop = new Set<Screen>(['name', 'controls', 'shop', 'notebook', 'story', 'character'])
+
 
 /** Yolun dışındaki koşu: ilerlemeye ve şehir rekoruna dokunmaz */
 /** daily: kurallı koşu (günün meydan okuması ya da free: oyuncunun seçtiği şehir ve kural) */
@@ -260,8 +267,10 @@ interface HudState {
   /** tuş ipucu şeridi görünsün mü: şehrin ilk saniyeleri ya da bir süre kıpırdamadan durunca (KeyHints) */
   hints: boolean
   goal: Goal
+  flags: number
+  reached: number
 }
-const EMPTY_HUD: HudState = { time: 0, deaths: 0, items: [false, false, false], canDash: true, hints: true, goal: 'square' }
+const EMPTY_HUD: HudState = { time: 0, deaths: 0, items: [false, false, false], canDash: true, hints: true, goal: 'square', flags: 0, reached: 0 }
 
 /**
  * Rehberin şu anki adımı: sırayla yürü → zıpla → (ekranda hatıra varsa) topla → bayrak → dash.
@@ -373,7 +382,7 @@ export default function Game() {
   useEffect(() => {
     const w = worldRef.current
     if (screen !== 'pause' || !w) return
-    const nh = { ...hudRef.current, time: w.time, deaths: w.deaths }
+    const nh = { ...hudRef.current, time: w.time, deaths: w.deaths, reached: w.checkpointIndex + 1 }
     hudRef.current = nh
     setHud(nh)
   }, [screen])
@@ -389,8 +398,9 @@ export default function Game() {
   /** Tek Can / Bayraksız / süre sınırı: koşu şehrin başına dönünce ekranın ortasında nedenini söyleyen kart */
   const [resetCard, setResetCard] = useState<{ at: number; title: string; text: string } | null>(null)
   // hesap ekranı: üye ol / giriş sekmesi (başlık ona göre) ve çıkış onayı
-  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup')
-  const [confirmOut, setConfirmOut] = useState(false)
+  const [logout, setLogout] = useState<'idle' | 'ask' | 'syncing' | 'leaving' | 'unsynced' | 'offline'>('idle')
+  const loggingOut = logout === 'syncing' || logout === 'leaving'
+  const logoutRequest = useRef<symbol | null>(null)
   const idleRef = useRef(0)
   const [hint, setHint] = useState<string | null>(null)
   const [npc, setNpc] = useState<number>(-1)
@@ -499,6 +509,7 @@ export default function Game() {
   const [cityPeek, setCityPeek] = useState<number | null>(null)
   // ?debug (ölçüm ve görsel betikleri): güncelleme notu ekranı kapatmasın
   const mapNotice = quiet ? { renewed: [], added: [] } : mapNews(save)
+  const showNews = mapNotice.renewed.length > 0 || mapNotice.added.length > 0
   const now = new Date()
   const challenges: [string, Challenge, boolean][] = [
     [t('Günün Şehri'), dailyChallenge(now, LEVELS, save.unlocked), false],
@@ -648,11 +659,20 @@ export default function Game() {
     // sabit yarı hıza (120 Hz'de 60) iner; fizik etkilenmez (dt toplanır). Sayfa boyunca kalır
     const gaps: number[] = []
     let lastRaf = 0
+    let lastMenu = 0
     let half = false
     let flip = 0
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
-      if (!half && lastRaf) {
+      // Arkada kalan şehir menülerde saniyede en çok 30 kez çizilir. Oyun ve fotoğraf modunun
+      // saatine, yüksek Hz ölçümüne ya da sabit fizik adımına menü örneği girmez.
+      const active = screenRef.current === 'play' || screenRef.current === 'photo'
+      if (!active) {
+        lastRaf = 0
+        if (now - lastMenu < 1000 / 30 - 0.8) return
+        lastMenu = now
+      }
+      if (active && !half && lastRaf) {
         gaps.push(now - lastRaf)
         if (gaps.length >= 240) {
           const med = [...gaps].sort((a, b) => a - b)[gaps.length >> 1]
@@ -661,13 +681,21 @@ export default function Game() {
           gaps.length = 0
         }
       }
-      lastRaf = now
-      if (half && ++flip % 2) return
+      if (active && lastMenu) {
+        last = now
+        lastMenu = 0
+      }
+      if (active) lastRaf = now
+      if (active && half && ++flip % 2) return
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000))
       last = now
       const w = worldRef.current
       if (!w) return
       const sc = screenRef.current
+      if (sc === 'title' || workshop.has(sc)) {
+        acc = 0
+        return
+      }
       if (sc === 'play' && talkRef.current >= 0) {
         // Hikâye Gezisi: konuşurken fizik akmaz, yalnız çizim (kişiler nefes alır)
         acc = 0
@@ -960,11 +988,14 @@ export default function Game() {
           idleRef.current = moving ? 0 : idleRef.current + 0.1
           // HUD süreyi tam saniyeyle gösterir: durum yalnız gösterilen bir şey değişince yazılır (eskiden saniyede 10 kez
           // yazılıyor, koca Game bileşeni her seferinde baştan çiziliyordu; 30 Kasım 2026 profil: oynanışta işin ~%18'i)
-          const nh: HudState = { time: w.time, deaths: w.deaths, items: w.pickups.map((p) => p.taken), canDash: w.player.canDash && w.player.dashCool <= 0, hints: w.time < 5 || idleRef.current > 4, goal: goalRef.current }
           const ph = hudRef.current
-          if (Math.floor(nh.time) !== Math.floor(ph.time) || (nh.time < 0.05) !== (ph.time < 0.05) || nh.deaths !== ph.deaths || nh.canDash !== ph.canDash || nh.hints !== ph.hints || nh.goal !== ph.goal || nh.items.length !== ph.items.length || nh.items.some((v, i) => v !== ph.items[i])) {
-            hudRef.current = nh
-            setHud(nh)
+          const canDash = w.player.canDash && w.player.dashCool <= 0
+          const hints = w.time < 5 || idleRef.current > 4
+          const reached = w.checkpointIndex + 1
+          const itemsChanged = w.pickups.length !== ph.items.length || w.pickups.some((p, i) => p.taken !== ph.items[i])
+          if (Math.floor(w.time) !== Math.floor(ph.time) || (w.time < 0.05) !== (ph.time < 0.05) || w.deaths !== ph.deaths || canDash !== ph.canDash || hints !== ph.hints || goalRef.current !== ph.goal || reached !== ph.reached || itemsChanged) {
+            hudRef.current = { time: w.time, deaths: w.deaths, items: itemsChanged ? w.pickups.map((p) => p.taken) : ph.items, canDash, hints, goal: goalRef.current, flags: w.checkpoints.length, reached }
+            setHud(hudRef.current)
           }
           if (tutorialOnRef.current && !rushRef.current && !modeRef.current) {
             const tut = tutRef.current
@@ -976,7 +1007,7 @@ export default function Game() {
           setHint(w.nearSign >= 0 ? (localize(w.level, langRef.current).hints[w.nearSign] ?? null) : null)
           setNpc(w.nearNpc)
         }
-      } else if (sc === 'title' || sc === 'map' || sc === 'scores' || sc === 'controls' || sc === 'character' || sc === 'story' || sc === 'name' || sc === 'notebook' || sc === 'modes' || sc === 'duelSetup' || sc === 'ruleSetup' || sc === 'rageSetup' || sc === 'rageCourses' || sc === 'rooms' || sc === 'community' || sc === 'challenges' || sc === 'tournament' || sc === 'gezgin' || sc === 'calmSetup' || sc === 'storySetup' || sc === 'invite' || sc === 'shop' || sc === 'mirror' || sc === 'coopSetup' || sc === 'cark' || sc === 'quiz' || sc === 'gorevler' || sc === 'etkinlik' || sc === 'kumsaati') {
+      } else if (sc === 'map' || sc === 'scores' || sc === 'modes' || sc === 'duelSetup' || sc === 'ruleSetup' || sc === 'rageSetup' || sc === 'rageCourses' || sc === 'rooms' || sc === 'community' || sc === 'challenges' || sc === 'tournament' || sc === 'gezgin' || sc === 'calmSetup' || sc === 'storySetup' || sc === 'invite' || sc === 'mirror' || sc === 'coopSetup' || sc === 'cark' || sc === 'quiz' || sc === 'gorevler' || sc === 'etkinlik' || sc === 'kumsaati') {
         w.step(dt, emptyInput())
         w.events.length = 0
       } else if (sc === 'photo') {
@@ -989,7 +1020,7 @@ export default function Game() {
         if (sc === 'race' || sc === 'coop' || sc === 'editor') return
       }
       // adımlar arası ara değerleme yalnız oyun akarken: menüde dünya değişken adımla ilerler
-      renderer.render(w, dt, sc === 'play' ? acc / STEP : 1)
+      renderer.render(w, dt, sc === 'play' ? acc / STEP : 1, active)
     }
     raf = requestAnimationFrame(frame)
 
@@ -1154,155 +1185,148 @@ export default function Game() {
     if (screen !== 'play' && screen !== 'pause') closeTalk()
   }, [screen, closeTalk])
 
-  // Hesap: yerel depo silinmişse (Safari 7 gün kullanılmayan sitenin deposunu siler) giriş oturum çerezinden geri gelir
+  // Yalnız açılışta yerel oturumu doğrula veya çerezden geri al.
+  const startup = useRef<AbortController | null>(null)
   useEffect(() => {
     if (!ready) return
-    // girişli oyuncu: çerez yoksa kurulur (çerezden önceki girişler); oturum sunucuda kapanmışsa yerelden de düşer
-    if (save.player) {
-      const p = save.player
-      void bindCookie(p).then((ok) => {
-        if (!ok) setSave((prev) => (prev.player?.id === p.id ? (writeSave({ ...prev, player: null }), { ...prev, player: null }) : prev))
-      })
-      return
-    }
-    let live = true
-    void restorePlayer().then((p) => {
-      if (!live || !p) return
-      setSave((prev) => {
-        if (prev.player) return prev
-        const next = { ...prev, player: p, skippedName: false }
+    const ctl = new AbortController()
+    startup.current = ctl
+    const player = saveRef.current?.player
+    queueMicrotask(async () => {
+      if (ctl.signal.aborted) return
+      if (player) {
+        const valid = await bindCookie(player, ctl.signal)
+        if (!valid && !ctl.signal.aborted && saveRef.current?.player?.token === player.token) {
+          setLogout('idle')
+          persist((s) => s.player?.token === player.token ? { ...s, player: null } : s)
+        }
+      } else {
+        const restored = await restorePlayer(ctl.signal)
+        if (restored && !ctl.signal.aborted && !saveRef.current?.player) {
+          persist((s) => s.player ? s : { ...s, player: restored, skippedName: false })
+        }
+      }
+    })
+    return () => ctl.abort()
+  }, [ready, persist])
+
+  // İlk okumadan önce yerel kayıt buluta gitmez. Oturum değişince zamanlayıcılar ve eski yanıtlar da bırakılır.
+  const syncRef = useRef<ReturnType<typeof createSaveSync> | null>(null)
+  const ensureRead = useRef<(() => Promise<void>) | null>(null)
+  const playerId = save.player?.id
+  const playerToken = save.player?.token
+  useLayoutEffect(() => {
+    startup.current?.abort()
+    logoutRequest.current = null
+    const player = saveRef.current?.player
+    if (!player || player.id !== playerId || player.token !== playerToken) return
+    const sync = createSaveSync(player)
+    syncRef.current = sync
+    let reading: Promise<void> | null = null
+    let first = true
+    let tries = 0
+    let retry: ReturnType<typeof setTimeout> | undefined
+    const read = async () => {
+      const current = saveRef.current
+      if (!current || current.player?.token !== playerToken || syncRef.current !== sync) return
+      clearTimeout(retry)
+      const merged = await sync.read(current)
+      const latest = saveRef.current
+      if (syncRef.current !== sync || !latest || latest.player?.token !== playerToken) return
+      if (!merged) {
+        if (first && tries < 3) retry = setTimeout(() => void refresh(), [5000, 15000, 45000][tries++])
+        return
+      }
+      const initial = first
+      first = false
+      const combine = (cur: Save) => ({ ...mergeSaves(adoptable(cur, player.id), merged), owner: player.id })
+      const snapshot = combine(latest)
+      sync.queue(snapshot)
+      setSave((cur) => {
+        if (cur.player?.token !== playerToken || syncRef.current !== sync) return cur
+        const next = cur === latest ? snapshot : combine(cur)
+        if (!initial && JSON.stringify(cloudPart(next)) === JSON.stringify(cloudPart(cur))) return cur
         writeSave(next)
+        setResumeIdx(resumeFor(next))
         return next
       })
-    })
-    return () => {
-      live = false
+      if (initial) void syncBests(snapshot)
     }
-    // yalnız açılışta bir kez
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready])
-
-  // Bulut kaydı: giriş yapan oyuncunun ilerlemesi buluttakiyle birleşir; birleşmeden önce hiçbir şey buluta yazılmaz
-  const pulledFor = useRef<string | null>(null)
-  const playerId = save.player?.id ?? null
-  // bulut okunamazsa (ağ, sunucu) 5, 15, 45 sn sonra yeniden denenir; okunmadan buluta yazılmaz (eski ilerleme ezilmesin)
-  const [pullTry, setPullTry] = useState(0)
-  useEffect(() => {
-    if (!playerId || pulledFor.current === playerId) return
-    let live = true
-    let retry: ReturnType<typeof setTimeout> | undefined
-    setSave((prev) => {
-      void pullMerge(prev).then((merged) => {
-        if (!live) return
-        if (!merged) {
-          if (pullTry < 3) retry = setTimeout(() => setPullTry((n) => n + 1), [5000, 15000, 45000][pullTry])
-          return
-        }
-        pulledFor.current = playerId
-        setSave((cur) => {
-          // çekme sürerken yerelde ilerleme olduysa o da korunur; cihaz ayarları yerelde kalır. Bundan sonra
-          // bu tarayıcıdaki ilerleme bu hesabındır
-          const next = { ...mergeSaves(adoptable(cur, playerId), merged), owner: playerId }
-          writeSave(next)
-          setResumeIdx(resumeFor(next))
-          void pushSave(next)
-          void syncBests(next)
-          return next
-        })
-      })
-      return prev
-    })
-    return () => {
-      live = false
-      if (retry) clearTimeout(retry)
-    }
-  }, [playerId, pullTry])
-
-  // Hesap tek doğru kaynak: sekme yeniden görününce ve açıkken dakikada bir buluttaki ilerleme çekilip birleştirilir.
-  // Telefonda biten şehir, açık kalmış bilgisayar sekmesinde de (ve tersi) yeniden yüklemeden görünür.
-  useEffect(() => {
-    if (!playerId) return
-    let busy = false
     const refresh = () => {
-      if (busy || document.visibilityState !== 'visible' || pulledFor.current !== playerId) return
-      busy = true
-      setSave((prev) => {
-        void pullMerge(prev)
-          .then((merged) => {
-            if (!merged) return
-            setSave((cur) => {
-              const next = { ...mergeSaves(adoptable(cur, playerId), merged), owner: playerId }
-              if (JSON.stringify(cloudPart(next)) === JSON.stringify(cloudPart(cur))) return cur
-              writeSave(next)
-              setResumeIdx(resumeFor(next))
-              return next
-            })
-          })
-          .finally(() => {
-            busy = false
-          })
-        return prev
-      })
+      reading ??= read().finally(() => { reading = null })
+      return reading
     }
-    const id = setInterval(refresh, 60_000)
-    document.addEventListener('visibilitychange', refresh)
-    window.addEventListener('focus', refresh)
+    ensureRead.current = () => first ? refresh() : Promise.resolve()
+    const visible = () => {
+      if (document.visibilityState === 'visible' && !logoutRequest.current) void refresh()
+    }
+    const flush = () => { void sync.flush() }
+    const online = () => {
+      visible()
+      flush()
+    }
+    const visibility = () => document.visibilityState === 'hidden' ? flush() : visible()
+    const interval = setInterval(visible, 60_000)
+    window.addEventListener('pagehide', flush)
+    window.addEventListener('focus', visible)
+    window.addEventListener('online', online)
+    document.addEventListener('visibilitychange', visibility)
+    // Strict Mode'un ilk kurup kaldırdığı oturum ağ isteği başlatmasın.
+    queueMicrotask(() => void refresh())
     return () => {
-      clearInterval(id)
-      document.removeEventListener('visibilitychange', refresh)
-      window.removeEventListener('focus', refresh)
+      ensureRead.current = null
+      syncRef.current = null
+      sync.close()
+      clearTimeout(retry)
+      clearInterval(interval)
+      window.removeEventListener('pagehide', flush)
+      window.removeEventListener('focus', visible)
+      window.removeEventListener('online', online)
+      document.removeEventListener('visibilitychange', visibility)
     }
-  }, [playerId])
+  }, [playerId, playerToken])
+  useLayoutEffect(() => {
+    syncRef.current?.queue(save)
+  }, [save])
 
-  // iki sekme açıksa: öbür sekmenin yazdığı kayıt buradakiyle birleşir (ilerleme en iyisi, ayarlar buradaki); yoksa bu
-  // sekmenin bir sonraki yazışı öbüründe bitirilen şehri ezerdi. Öbür sekmede ilerleme sıfırlandıysa o kabul edilir.
+  // Başka sekmedeki çıkış veya hesap değişimi eski hesabın verisini yeni oturuma taşımamalı.
   useEffect(() => {
     const on = (e: StorageEvent) => {
       if (e.key !== SAVE_KEY) return
       const other = parseSaveText(e.newValue)
       if (!other) return
+      try {
+        if (localStorage.getItem(SAVE_KEY) !== e.newValue) return
+      } catch {
+        // Depo erişimi kısıtlandıysa son geçerli olay kullanılır.
+      }
+      if (saveRef.current?.player?.token !== other.player?.token) {
+        startup.current?.abort()
+        setSave(other)
+        setResumeIdx(resumeFor(other))
+        setLogout('idle')
+        returnRef.current = null
+        setScreen('title')
+        return
+      }
+      const current = saveRef.current
+      if (current && screenRef.current === 'title') {
+        const reset = (other.timesReset ?? 0) > (current.timesReset ?? 0)
+        setResumeIdx(resumeFor(reset ? other : mergeSaves(other, current)))
+      }
       setSave((cur) => {
+        if (cur.player?.token !== other.player?.token) return cur
         const reset = (other.timesReset ?? 0) > (cur.timesReset ?? 0)
-        const next = reset ? { ...other } : { ...mergeSaves(cur, other), player: cur.player ?? other.player }
-        writeSave(next)
+        // Tercihler son yazan sekmeden, rekorlar ve koleksiyonlar ikisinin birleşiminden.
+        const next = reset ? other : mergeSaves(other, cur)
+        const text = JSON.stringify(next)
+        if (text !== JSON.stringify(other) && text !== JSON.stringify(cur)) writeSave(next)
         return next
       })
     }
     window.addEventListener('storage', on)
     return () => window.removeEventListener('storage', on)
-  }, [])
-
-  // her ilerlemede hesaba yaz: yeni şehir, süre, pul, nazar ya da rozet hemen; ayar gibi küçük değişiklikler toplanıp
-  // 1,5 sn sonra. Sekme kapanırken ya da arka plana geçerken bekleyen kayıt gönderilir (bölüm biter bitmez kapatan kaybetmez)
-  const lastPushed = useRef('')
-  const pending = useRef<Save | null>(null)
-  useEffect(() => {
-    if (!save.player || pulledFor.current !== save.player.id) return
-    const progress = JSON.stringify([save.unlocked, save.best, save.stamps, save.charms, save.bosses, save.rush])
-    pending.current = save
-    const flush = () => {
-      if (!pending.current) return
-      lastPushed.current = JSON.stringify([pending.current.unlocked, pending.current.best, pending.current.stamps, pending.current.charms, pending.current.bosses, pending.current.rush])
-      void pushSave(pending.current)
-      pending.current = null
-    }
-    if (progress !== lastPushed.current) return flush()
-    const id = setTimeout(flush, 1500)
-    return () => clearTimeout(id)
-  }, [save])
-  useEffect(() => {
-    const out = () => {
-      if (pending.current) void pushSave(pending.current)
-      pending.current = null
-    }
-    const onHide = () => document.visibilityState === 'hidden' && out()
-    window.addEventListener('pagehide', out)
-    document.addEventListener('visibilitychange', onHide)
-    return () => {
-      window.removeEventListener('pagehide', out)
-      document.removeEventListener('visibilitychange', onHide)
-    }
-  }, [])
+  }, [setScreen])
 
   const ui = () => soundRef.current?.sfx('ui')
 
@@ -1378,8 +1402,8 @@ export default function Game() {
         rendererRef.current.ghostRun = mode ? (mode.kind === 'duel' ? duelGhostRef.current : null) : rival ?? (!rush && !ch && !ay && !cu && !kupaBoss && ghostOnRef.current && !saveRef.current?.best[ALL_LEVELS[idx].id]?.stale ? loadGhost(ALL_LEVELS[idx].id) : null)
       }
       inputRef.current?.clear()
-      hudRef.current = EMPTY_HUD
-      setHud(EMPTY_HUD)
+      hudRef.current = { ...EMPTY_HUD, flags: w.checkpoints.length }
+      setHud(hudRef.current)
       goalRef.current = 'square'
       tutRef.current = freshTutorial(w.player.x)
       setTutStep(null)
@@ -1939,7 +1963,7 @@ export default function Game() {
   const buyAccessory = (who: Hero, id: AccessoryId) => {
     const item = ACCESSORIES.find((a) => a.id === id)
     const cur = saveRef.current ?? save
-    if (!item || item.seals !== undefined || (item.for && item.for !== who) || walletFor(cur, who) < item.price) return
+    if (!item || item.seals !== undefined || (item.for && item.for !== CHARACTERS[who].pool) || walletFor(cur, who) < item.price) return
     ui()
     persist((s) => ({ ...s, owned: { ...(s.owned ?? {}), [ownedKey(who, id)]: true }, kits: { ...s.kits, [who]: { ...kitOf(s, who), [item.slot]: id } } }))
   }
@@ -2176,7 +2200,7 @@ export default function Game() {
   useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.enter = '1'
-    const id = window.setTimeout(() => delete root.dataset.enter, 800)
+    const id = window.setTimeout(() => delete root.dataset.enter, 360)
     return () => window.clearTimeout(id)
   }, [screen])
 
@@ -2296,40 +2320,62 @@ export default function Game() {
 
   /** hesaptan ayrılınca (çıkış ya da silme) cihazdaki ilerleme temizlenir ki bu cihazı kullanan bir sonraki kişiye geçmesin */
   const leaveAccount = () => {
-    persist((s) => ({ ...clearProgress(s), player: null, skippedName: true }))
+    const token = save.player?.token
+    if (!token || saveRef.current?.player?.token !== token) return
+    startup.current?.abort()
+    persist((s) => s.player?.token === token ? { ...clearProgress(s), player: null, skippedName: true } : s)
     setResumeIdx(0)
-    setConfirmOut(false)
+    setLogout('idle')
+    returnRef.current = null
     setScreen('title')
   }
 
-  const signOut = async () => {
-    const p = save.player
-    // ilerleme hesapta (veritabanında) kalır
-    leaveAccount()
-    if (p) await fetch('/api/players', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, token: p.token }) }).catch(() => {})
+  const signOut = async (skipSync = false) => {
+    const player = save.player
+    const sync = syncRef.current
+    if (!player || !sync || loggingOut || logoutRequest.current || saveRef.current?.player?.token !== player.token) return
+    startup.current?.abort()
+    const request = Symbol()
+    logoutRequest.current = request
+    const current = () => logoutRequest.current === request && syncRef.current === sync && saveRef.current?.player?.token === player.token
+    try {
+      if (!skipSync) {
+        setLogout('syncing')
+        await ensureRead.current?.()
+        if (!current()) return
+        const saved = await sync.flush()
+        if (!current()) return
+        if (!saved) return setLogout('unsynced')
+      }
+      setLogout('leaving')
+      const closed = await signOutPlayer(player)
+      if (!current()) return
+      if (!closed) return setLogout('offline')
+      leaveAccount()
+    } finally {
+      if (logoutRequest.current === request) logoutRequest.current = null
+    }
   }
 
-  /** hesap ekranında misafirin alt şeridi: solda Geri (menüden gelince), sağda Şimdilik Geç ve tek satır not */
+  // Sonuç ekranından gelen misafir geri dönünce aynı sonucunu görür.
   const guestFooter = (cls: string) => (
-    <div className={`${cls} items-center justify-between gap-3 border-t-2 border-line pt-3`}>
-      {save.seenStory ? (
-        <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
-          {ic(t('← Geri'))}
+    <div className={`${cls} items-center justify-between gap-3 border-t border-line pt-3`}>
+      <button data-back className="pixel-btn back-btn shrink-0" onClick={() => {
+        const target = returnRef.current ?? 'title'
+        returnRef.current = null
+        setScreen(target)
+      }}>{ic(t('← Geri'))}</button>
+      {!returnRef.current && (
+        <button className="pixel-btn text-[14px]" onClick={() => afterName({ skippedName: true })}>
+          {t('Misafir Olarak Devam Et')}
         </button>
-      ) : (
-        <span />
       )}
-      <span className="text-right text-[13px] leading-snug text-muted">
-        <button className="text-cream underline-offset-4 hover:underline" onClick={() => afterName({ skippedName: true })}>
-          {t('Şimdilik Geç')}
-        </button>
-        <span className="block">{t('Misafir ilerlemesi bu tarayıcıda kalır.')}</span>
-      </span>
     </div>
   )
 
   const afterName = (part: Partial<Save>) => {
     // giriş async biter: eski kopyayı değil yalnız değişen alanı yaz (arada yazılan rekor korunur)
+    startup.current?.abort()
     patch(part)
     const next = { ...save, ...part }
     // günlük bitiş ekranından giriş yapmaya gelen oraya döner: skoru şimdi tabloya yazılır
@@ -2801,28 +2847,25 @@ export default function Game() {
     />
   )
   /** şehrin madalya süreleri ve (klavyede) tuşlar: geniş ekranda sol sütunun altı, dar ekranda Şehir Hakkında'nın sonu */
-  const introGoals = (
-    <>
-      {!showTouch && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
-          <span className="flex items-center gap-1.5"><ActionIcon kind="walk" size={20} /><Key>←</Key><Key>→</Key> {t("Yürü")}</span>
-          <span className="flex items-center gap-1.5"><ActionIcon kind="jump" size={20} /><Key>↑</Key> {t("Zıpla")}</span>
-          <span className="flex items-center gap-1.5 text-gold"><ActionIcon kind="dash" size={20} /><Key wide tone="gold">{lang === 'en' ? 'Space' : 'Boşluk'}</Key> {t("Dash")}</span>
-        </div>
-      )}
-    </>
+  const controls = screen === 'intro' && !showTouch ? keyNames(save.keys, lang) : null
+  const introGoals = controls && (
+    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
+      <span className="flex items-center gap-1.5"><ActionIcon kind="walk" size={20} /><Key>{controls.left}</Key><Key>{controls.right}</Key> {t("Yürü")}</span>
+      <span className="flex items-center gap-1.5"><ActionIcon kind="jump" size={20} /><Key>{controls.jump}</Key> {t("Zıpla")}</span>
+      <span className="flex items-center gap-1.5 text-gold"><ActionIcon kind="dash" size={20} /><Key wide tone="gold">{controls.dash}</Key> {t("Dash")}</span>
+    </div>
   )
   /** yolcu seçimi: yola çıkmadan hemen değişir (geniş ekranda sağ sütunun altı, dar ekranda alt çubuğun üstü) */
   const introHero = (
-    <div className="mt-3">
-      <SectionTitle title={t('Yolcu')} note={t('Kimin kılığında koşacaksın?')} tone="var(--color-accent-2)" className="mb-2" />
+    <div className="intro-party mt-auto shrink-0 pt-2">
+      <SectionTitle title={t('Yolcu')} tone="var(--color-accent-2)" className="mb-2" />
       <HeroPicker size="lg" best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
     </div>
   )
   const introFacts = (
     <>
       <Bestiary level={level} only="creatures" />
-      <div className="mt-4 flex items-center gap-3 border-2 border-line bg-ink/40 px-3 py-2">
+      <div className="intro-boss mt-3 flex items-center gap-3 rounded-xl border border-line bg-ink/40 px-3 py-2">
         <BossFigure city={level.city} className="h-[64px] w-[72px] shrink-0" />
         <div className="min-w-0">
           <p className="text-[13px] font-semibold text-accent-2">{t('Şehrin Boss’u')}</p>
@@ -2830,10 +2873,9 @@ export default function Game() {
           <p className="mt-0.5 text-[13px] leading-snug text-muted">{t('İşaretini bekle, yorulunca üstüne bas.')}</p>
         </div>
       </div>
-      {/* alçak geniş ekranda (700 px altı) gizli: madalya süreleri bölüm sonunda ve skor çekmecesinde de var */}
-      <div className="mt-4 grid grid-cols-3 gap-2 text-center wide:[@media(max-height:700px)]:hidden">
+      <div className="intro-times mt-2 grid grid-cols-3 gap-2 text-center">
         {(['altin', 'gumus', 'bronz'] as const).map((m, k) => (
-          <div key={m} className="border-2 border-line bg-ink/40 px-1 py-2">
+          <div key={m} className="rounded-xl bg-ink/40 px-1 py-2">
             <p className="flex items-center justify-center gap-1.5 font-display text-lg leading-none text-cream">
               <MedalBadge medal={m} />
               {formatSec(level.medals[k])}
@@ -2869,9 +2911,9 @@ export default function Game() {
   )
   const gameSet = (
     <>
-      <Toggle label={t('Hayalet Koşu')} hint={t('En iyi koşunun hayaleti yanında koşar.')} on={save.ghost} onChange={() => patch({ ghost: !save.ghost })} />
+      <Toggle label={t('Hayalet Koşu')} hint={t('En iyi koşunla yarış.')} on={save.ghost} onChange={() => patch({ ghost: !save.ghost })} />
       <Toggle label={t('Devam Ederken Geri Sayım')} hint={t('Moladan dönünce 3-2-1 sayılır.')} on={save.countdown !== false} onChange={() => patch({ countdown: save.countdown === false })} />
-      <Toggle label={t('Ara Süreler')} hint={t('Her bayrakta rekoruna göre farkın.')} on={save.splits !== false} onChange={() => patch({ splits: save.splits === false })} />
+      <Toggle label={t('Ara Süreler')} hint={t('Her bayrakta rekorunla arandaki farkı gör.')} on={save.splits !== false} onChange={() => patch({ splits: save.splits === false })} />
       <Toggle label={t('Ekran Sarsıntısı')} hint={t('Vuruşta ve boss inişinde ekran hafifçe sarsılır (varsayılan kapalı).')} on={save.shake ?? false} onChange={() => patch({ shake: !(save.shake ?? false) })} />
       {/* kart görünümünde anahtar h-full: hız seçimi aynı hücrede altına sığsın diye sütun ve kendi yüksekliği (yoksa alttaki bölüme taşıyordu) */}
       <div className="flex flex-col [&>button]:h-auto [&>button]:flex-1">
@@ -3135,7 +3177,7 @@ export default function Game() {
   const cityMedal = cityBest && !cityBest.stale ? medalFor(level, cityBest.timeMs) : null
   const nextMedal = cityMedal === 'altin' ? null : cityMedal === 'gumus' ? 0 : cityMedal === 'bronz' ? 1 : 2
   const cityCard = (
-    <div className="mola-card mt-3 px-3.5 py-2.5 short:hidden">
+    <div className="mola-city mola-card mt-3 px-3.5 py-2.5 short:hidden">
       <div className="flex items-center gap-2">
         <SectionTitle title={t('Bu Şehirde')} className="min-w-0 flex-1" />
         <span className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] ${save.bosses[level.id] ? 'text-gold' : 'text-muted'}`}>
@@ -3165,7 +3207,7 @@ export default function Game() {
             )}
           </>
         ) : (
-          <span>{t('Henüz rekorun yok. Bronz {b}, gümüş {g}, altın {a}.', { b: formatSec(level.medals[2]), g: formatSec(level.medals[1]), a: formatSec(level.medals[0]) })}</span>
+          <span>{t('İlk hedef · Bronz {time}', { time: formatSec(level.medals[2]) })}</span>
         )}
       </p>
     </div>
@@ -3173,9 +3215,10 @@ export default function Game() {
 
   return (
     <LangProvider value={lang}>
-    <div className="game-root">
+    <div className="game-root" data-screen={screen}>
       <canvas ref={canvasRef} className="absolute inset-x-0 bottom-0 w-full" style={{ top: 'env(safe-area-inset-top)', height: 'calc(100% - env(safe-area-inset-top))' }} aria-label={t("Oyun Alanı")} />
 
+      {workshop.has(screen) && <div aria-hidden className="room-scene" />}
       {screen === 'play' && (
         <>
           <Hud level={level} hud={hud} hero={hero.id} scarf={heroScarf} kit={heroAcc} showGoal={levelIdx < GOAL_CITIES && !rushRef.current && !modeRef.current}
@@ -3186,13 +3229,13 @@ export default function Game() {
           {titleCard > 0 && hud.time < 0.05 && (
             <div key={titleCard} className={`title-card ${save.tutorial ? 'slow' : ''} pointer-events-none absolute inset-x-0 top-[30%] z-10 flex flex-col items-center ${save.tutorial ? '[@media(max-height:500px)]:top-[20%]' : '[@media(max-height:500px)]:top-[12%]'}`}>
               <div className="kilim w-[min(520px,80vw)]" />
-              <p className="mt-3 max-w-[min(560px,92vw)] px-4 text-center text-[12px] font-bold tracking-[0.16em] text-accent-2 [text-shadow:0_2px_0_#0e0d22] [text-wrap:balance] sm:text-[13px] sm:tracking-[0.4em]">
+              <p className="mt-3 max-w-[min(560px,92vw)] px-4 text-center text-[12px] font-bold tracking-[0.16em] text-accent-2 [text-shadow:0_2px_0_#0c142b] [text-wrap:balance] sm:text-[13px] sm:tracking-[0.4em]">
                 {/* mücadelede şehrin değil mücadelenin adı (11 Aralık 2026, kullanıcı: baştan başlayınca şehrin girişi gibi görünüyor, ana ekrana dönmüş sanılıyordu) */}
                 {challengeRef.current ? `▲ ${t('Mücadele')} · ${level.name.toLocaleUpperCase(lang)}` : `${level.book ? (level.country ?? '').toLocaleUpperCase(lang) : String(level.plate).padStart(2, '0')} · ${level.subtitle.toLocaleUpperCase(lang)}`}
               </p>
-              <p className="px-4 text-center font-display text-5xl text-cream [text-shadow:0_4px_0_#0e0d22] min-[420px]:text-6xl sm:text-7xl [@media(max-height:500px)]:text-5xl">{challengeRef.current ? t(challengeRef.current.name) : level.name}</p>
+              <p className="px-4 text-center font-display text-5xl text-cream [text-shadow:0_4px_0_#0c142b] min-[420px]:text-6xl sm:text-7xl [@media(max-height:500px)]:text-5xl">{challengeRef.current ? t(challengeRef.current.name) : level.name}</p>
               {save.tutorial && !rushRef.current && !modeRef.current ? (
-                <p className="mt-2 max-w-[min(520px,88vw)] px-2 text-center text-[15px] leading-snug text-gold [text-shadow:0_2px_0_#0e0d22,0_0_10px_#0e0d22] [text-wrap:balance] [@media(max-height:500px)]:mt-1 [@media(max-height:500px)]:text-[13px]">{t('Gezgin’in defterini tamamla: her şehirde 3 hatıra topla, meydandaki boss’u yen.')}</p>
+                <p className="mt-2 max-w-[min(520px,88vw)] px-2 text-center text-[15px] leading-snug text-gold [text-shadow:0_2px_0_#0c142b,0_0_10px_#0c142b] [text-wrap:balance] [@media(max-height:500px)]:mt-1 [@media(max-height:500px)]:text-[13px]">{t('Gezgin’in defterini tamamla: her şehirde 3 hatıra topla, meydandaki boss’u yen.')}</p>
               ) : (
                 <p className="mt-2 bg-ink/70 px-2.5 py-0.5 text-[13px] font-semibold text-cream">{t("Hareket Edince Süre Başlar")}</p>
               )}
@@ -3209,14 +3252,14 @@ export default function Game() {
           {quip && (
             // ölünce şehrin lafı: oynanış alanında değil, üstte HUD'ın altında; küçük ve soluk (yeniden doğuşu kapatmaz)
             <div key={quip.key} className="pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+62px)] z-10 flex justify-center px-4">
-              <p className="rise max-w-[min(90vw,420px)] rounded-full bg-[#17142f]/75 px-3 py-1 text-center font-display text-[14px] leading-snug text-cream/95 shadow-[0_2px_0_rgba(0,0,0,0.3)] ring-1 ring-white/10">{quip.text}</p>
+              <p className="rise max-w-[min(90vw,420px)] rounded-full bg-panel/75 px-3 py-1 text-center font-display text-[14px] leading-snug text-cream/95 shadow-[0_2px_0_rgba(0,0,0,0.3)] ring-1 ring-white/10">{quip.text}</p>
             </div>
           )}
           {toast && (
             // bulunan şey: sakin kart (yuvarlak köşe, ince altın çerçeve), simgesi kendi türünde; iki satır, okunaklı ama küçük
             <div key={toast.key} className="toast-strip pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+58px)] z-10 flex justify-center px-4">
-              <div className="flex max-w-[min(92vw,420px)] items-center gap-2.5 rounded-xl bg-[#17142f]/90 py-1.5 pl-1.5 pr-3 text-left shadow-[0_3px_0_rgba(0,0,0,0.35)] ring-1 ring-gold/55">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2a2552] ring-1 ring-gold/30">
+              <div className="flex max-w-[min(92vw,420px)] items-center gap-2.5 rounded-xl bg-panel/90 py-1.5 pl-1.5 pr-3 text-left shadow-[0_3px_0_rgba(0,0,0,0.35)] ring-1 ring-gold/55">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-panel-2 ring-1 ring-gold/30">
                   {toast.kind === 'item' ? <ItemIcon city={level.city} taken size={24} /> : <ThingIcon kind={toast.kind} taken size={24} />}
                 </span>
                 <span className="min-w-0">
@@ -3243,7 +3286,7 @@ export default function Game() {
             // başa dönüşün nedeni: ekranın ortasında, oynanışı kapatmadan (karakter şehrin başında, kartın altında kalır)
             <div key={resetCard.at} className="rise pointer-events-none absolute inset-x-0 top-[24%] z-10 flex justify-center px-4 [@media(max-height:500px)]:top-[16%]" role="status" aria-live="assertive">
               <div className="max-w-[min(92vw,460px)] border-2 border-[#e30a17] bg-ink/85 px-4 py-2.5 text-center">
-                <p className="font-display text-2xl leading-none text-cream [text-shadow:0_2px_0_#0e0d22] sm:text-3xl">
+                <p className="font-display text-2xl leading-none text-cream [text-shadow:0_2px_0_#0c142b] sm:text-3xl">
                   <span className="text-[#e30a17]">♥</span> {resetCard.title}
                 </p>
                 <p className="mt-1.5 text-[14px] leading-snug text-cream/90 [text-wrap:balance]">{resetCard.text}</p>
@@ -3260,7 +3303,7 @@ export default function Game() {
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-[16px] leading-tight text-cream">
                       {t('Checkpoint Alındı')}
                       {cpToast.delta != null && (
-                        <span className={`rounded-md px-1.5 py-px font-mono text-[13px] font-bold leading-snug tabular-nums ${cpToast.delta <= 0 ? 'bg-[#1f4a2c] text-[#a6f0b2]' : 'bg-[#5a2328] text-[#ffc0b8]'}`} title={t('Rekor Koşuya Göre')}>
+                        <span className={`rounded-md px-1.5 py-px font-mono text-[13px] font-bold leading-snug tabular-nums ${cpToast.delta <= 0 ? 'bg-teal/15 text-teal' : 'bg-coral/15 text-coral'}`} title={t('Rekor Koşuya Göre')}>
                           {cpToast.delta <= 0 ? '−' : '+'}
                           {(Math.abs(cpToast.delta) / 1000).toFixed(2)} {t('sn')}
                         </span>
@@ -3307,16 +3350,16 @@ export default function Game() {
         </div>
       )}
 
-      {screen === 'title' && (mapNotice.renewed.length > 0 || mapNotice.added.length > 0) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e0d22]/80 p-4" role="dialog" aria-modal="true" aria-labelledby="harita-notu">
+      {screen === 'title' && showNews && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4" role="dialog" aria-modal="true" aria-labelledby="harita-notu">
           <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col p-5 sm:p-6 short:py-3">
             <p className="text-[14px] font-semibold text-accent-2">{t('Deftere Yeni Sayfalar')}</p>
             <h2 id="harita-notu" className="mt-1 font-display text-3xl text-cream short:text-2xl">{t('Yolda Neler Değişti')}</h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-cream/85 max-sm:text-[13px] max-sm:leading-snug">{t('İlerlemen yerinde: açtığın şehirler, hatıraların, pulların ve nazar boncukların duruyor. Bir şehre dokun, hemen oyna.')}</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-cream/85 max-sm:text-[13px] max-sm:leading-snug">{t('Açtığın şehirler ve koleksiyonun burada. Oynamak için bir şehir seç.')}</p>
             <div className="overlay-scroll -mx-1 mt-3 min-h-0 flex-1 overflow-y-auto px-1">
               {(
                 [
-                  ['added', t('Yeni Şehirler'), t('Yola katıldı'), 'border-[#7ad88a] text-[#a8e8b2]'],
+                  ['added', t('Yeni Şehirler'), t('Yola katıldı'), 'border-teal text-teal'],
                   ['renewed', t('Yenilenen Haritalar'), t('Rekorun ve sıralaman duruyor; yeni yolu görmek için yeniden oyna'), 'border-gold text-gold'],
                 ] as const
               ).map(([k, title, note, tone]) =>
@@ -3357,7 +3400,7 @@ export default function Game() {
                   <SectionTitle title={t('Bu Sürümde')} tone="var(--color-gold)" />
                   <ul className="mt-2 grid gap-1.5">
                     {mapNotice.added.flatMap((id) => RELEASE_NOTES[id] ?? []).map(([head, body]) => (
-                      <li key={head} className="border-l-2 border-accent pl-2.5 text-[14px] leading-snug text-cream/85">
+                      <li key={body} className="border-l-2 border-accent pl-2.5 text-[14px] leading-snug text-cream/85">
                         <strong className="font-display text-cream">{t(head)}</strong> · {t(body)}
                       </li>
                     ))}
@@ -3375,10 +3418,10 @@ export default function Game() {
         </div>
       )}
 
-      {screen === 'title' && (
+      {screen === 'title' && !showNews && (
         <Overlay>
-          <div className="title-vignette pointer-events-none fixed inset-0 -z-10" />
           <TitleMenu
+            key={save.player?.id ?? 'guest'}
             fresh={isFresh(save)}
             resume={resumeIdx}
             character={save.character ?? null}
@@ -3393,7 +3436,7 @@ export default function Game() {
             dailyPending={!isFresh(save) && !dailyUsed}
             trio={trioCount(trioParts(save.trio, today, save.meydan))}
             wallet={wallet}
-            books={WORLD_BOOKS.filter((b) => b.levels.length).map((b) => ({ id: b.id, region: b.region, strip: b.strip, tone: b.tone, done: b.levels.filter((l) => save.best[l.id]).length, total: b.plan.length }))}
+            books={WORLD_BOOKS.filter((b) => b.levels.length).map((b) => ({ id: b.id, region: b.region, done: b.levels.filter((l) => save.best[l.id]).length, total: b.plan.length }))}
             onBook={openBook}
             modeHint={
               isFresh(save)
@@ -3416,6 +3459,7 @@ export default function Game() {
             hasProgress={save.unlocked > 0 || Object.keys(save.best).length > 0}
             onStart={startJourney}
             onCity={(i) => {
+              if (!cityOpenAt(i, save.unlocked, save.best)) return
               soundRef.current?.unlock()
               ui()
               loadLevel(i)
@@ -3423,6 +3467,7 @@ export default function Game() {
             unlocked={save.unlocked}
             onScreen={(s) => {
               ui()
+              if (s === 'name' && !save.player) returnRef.current = 'title'
               if (s === 'character') pickThenPlayRef.current = false
               if (s === 'story') setStoryPage(0)
               if (s === 'scores') (setBoardTab('genel'), setBoardSub({ sub: '' }))
@@ -3451,19 +3496,28 @@ export default function Game() {
 
       {screen === 'character' && (
         <Overlay>
-          <div className="rise pixel-panel w-full max-w-2xl p-4 sm:p-6 short:py-3 wide:max-w-[min(1120px,100%)] wide:px-8">
+          <div className="gallery-panel overlay-scroll rise pixel-panel w-full max-w-2xl p-4 sm:p-6 short:py-3 wide:max-w-[min(1040px,100%)] wide:px-8">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="font-display text-2xl text-cream sm:text-4xl short:text-2xl">{t("Karakterini Seç")}</h2>
-                <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Yolculukta kimin kılığında koşacağını seç; sonra da değiştirebilirsin.')}</p>
               </div>
-              {save.character && (
-                <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
-                  {ic(t("← Geri"))}
-                </button>
-              )}
+              <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
+                {ic(t("← Geri"))}
+              </button>
             </div>
-            {/* iki kart her ekranda yan yana: telefonda küçülür, alçak ekranda yatay dizilir; sayfa kaymaz */}
+            {save.character && !isFresh(save) ? (
+              <div className="gallery-stage mt-4 short:mt-2">
+                <TravellerArt id={hero.id} name={hero.name} />
+                <section className="min-w-0">
+                  <div className="mb-3 flex items-center gap-3 short:mb-1" aria-live="polite">
+                    <h3 className="font-display text-2xl leading-none text-cream short:text-lg">{hero.name}</h3>
+                    <span className="text-[14px] font-semibold text-gold">{characterFor(lang, hero.id)?.role ?? hero.role}</span>
+                  </div>
+                  <HeroPicker illustrated best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} />
+                  <p className="gallery-bio mt-3 text-sm text-muted short:hidden">{characterFor(lang, hero.id)?.bio ?? hero.bio}</p>
+                </section>
+              </div>
+            ) : (
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-3 short:mt-2">
               {(['uktun', 'memo'] as const).map((id) => {
                 const c = CHARACTERS[id]
@@ -3472,35 +3526,40 @@ export default function Game() {
                   <button
                     key={id}
                     onClick={() => pickCharacter(id)}
-                    className={`group flex min-w-0 flex-col items-center border-2 bg-panel-2 p-2.5 text-left transition-colors duration-150 sm:p-4 short:flex-row short:items-stretch short:gap-3 short:p-2.5 wide:flex-row wide:items-stretch wide:gap-4 hover:border-accent-2 focus-visible:outline-2 focus-visible:outline-gold ${on ? 'border-gold' : 'border-line'}`}
+                    className={`traveller-card group flex min-w-0 flex-col items-center border-2 bg-panel-2 p-2.5 text-left transition-colors duration-150 sm:p-4 short:flex-row short:items-stretch short:gap-3 short:p-2.5 wide:flex-row wide:items-stretch wide:gap-4 hover:border-accent-2 focus-visible:outline-2 focus-visible:outline-gold ${on ? 'border-gold' : 'border-line'}`}
                   >
-                    <div className="portrait-frame mx-auto w-full max-w-[150px] shrink-0 sm:w-[220px] sm:max-w-none short:mx-0 short:w-[96px] short:self-center wide:mx-0 wide:w-[190px] wide:self-center">
-                      <Portrait id={id} scarf={scarfOfHero(id)} accessory={kitOf(save, id)} className="block w-full" />
-                    </div>
+                    <span className="starter-art">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img alt="" src={`/resimler/figur/${id}.webp`} onError={(e) => {
+                        if (e.currentTarget.src.endsWith('.webp')) e.currentTarget.src = `/portreler/${id}.png`
+                      }} />
+                    </span>
                     <div className="mt-2 flex w-full min-w-0 flex-col short:mt-0 wide:mt-0">
                       <p className="flex flex-wrap items-baseline justify-between gap-x-2 font-display text-lg text-cream sm:text-2xl short:text-lg">
                         {c.name}
                         <span className="rounded-sm bg-accent/15 px-2 py-0.5 font-mono text-[13px] font-semibold text-accent-2">{characterFor(lang, id)?.role ?? c.role}</span>
                       </p>
                       <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-muted sm:line-clamp-none sm:text-[13px] short:line-clamp-3 short:text-[13px]">{characterFor(lang, id)?.bio ?? c.bio}</p>
-                      <p className="pixel-btn primary mt-2 w-full justify-center py-1.5 text-[13px] sm:mt-3 sm:py-2 sm:text-sm short:mt-auto short:py-1.5 short:text-[13px] wide:mt-auto">{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
+                      <p className={`pixel-btn ${on ? 'chosen' : 'primary'} mt-2 w-full justify-center py-1.5 text-[13px] sm:mt-3 sm:py-2 sm:text-sm short:mt-auto short:py-1.5 short:text-[13px] wide:mt-auto`}>{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
                     </div>
                   </button>
                 )
               })}
             </div>
+            )}
             {/* kılık: takılı kombin ve atkı tek satırda; seçimi Mağaza'da (baş, yüz, sırt, atkı) */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-2 border-line bg-ink/40 px-3 py-2.5 short:mt-2 short:py-2">
-              <div className="min-w-0">
+            <div className="gallery-outfit mt-4 flex items-center gap-3 rounded-xl bg-ink/40 px-3 py-2.5 short:mt-2 short:py-2">
+              <Portrait id={hero.id} scarf={heroScarf} accessory={heroAcc} className="h-11 w-11 shrink-0 rounded-full object-cover short:h-9 short:w-9" />
+              <div className="min-w-0 flex-1">
                 <SectionTitle title={t('Kılık')} tone="var(--color-gold)" />
-                <p className="mt-0.5 text-[13px] leading-snug text-muted">
+                <p className="mt-0.5 truncate text-[13px] leading-snug text-muted">
                   {[
                     ...(['head', 'face', 'back'] as const).map((k) => ACCESSORIES.find((a) => a.id === heroAcc[k])).filter((a) => !!a).map((a) => (lang === 'en' ? a!.nameEn : a!.name)),
                     lang === 'en' ? scarfFor(scarfIdOf(save, hero.id)).nameEn : scarfFor(scarfIdOf(save, hero.id)).name,
                   ].join(' · ')}
                 </p>
               </div>
-              <button className="pixel-btn primary shrink-0 px-4" onClick={() => (ui(), (shopBackRef.current = 'character'), setScreen('shop'))}>
+              <button className="pixel-btn primary ml-auto shrink-0 px-4 max-sm:px-2 max-sm:text-[13px] short:py-2" onClick={() => (ui(), (shopBackRef.current = 'character'), setScreen('shop'))}>
                 {t('Mağaza · {n} Parça', { n: wallet })}
               </button>
             </div>
@@ -3520,11 +3579,11 @@ export default function Game() {
                     <figcaption>{hero.short}</figcaption>
                   </figure>
                   <div className="min-w-0 pb-1">
-                    <p className="text-[14px] font-semibold text-accent-2">{save.player ? t('Hesabım') : t('Defterin Sahibi')}</p>
+                    {save.player && <p className="text-[14px] font-semibold text-accent-2">{t('Hesabım')}</p>}
                     <h2 className="mt-1 font-display text-[26px] leading-tight text-cream [overflow-wrap:anywhere]">
-                      {save.player ? save.player.name : authMode === 'login' ? t('Tekrar Hoş Geldin') : t('Defterini Kaydet')}
+                      {save.player ? save.player.name : t('Oyuncu Hesabı')}
                     </h2>
-                    {save.player && <p className="mt-1 text-[13px] text-[#7ad88a]">☁ {t('İlerlemen hesabında kayıtlı')}</p>}
+                    {save.player ? <SyncStatus /> : <p className="mt-1 text-[14px] leading-snug text-muted">{t('Hesabınla diğer cihazlarda da kaldığın yerden devam edebilirsin.')}</p>}
                   </div>
                 </div>
                 {save.player ? (
@@ -3536,63 +3595,80 @@ export default function Game() {
                       [Object.values(save.stamps ?? {}).filter(Boolean).length, t('Gizli Pul')],
                       [Object.values(save.charms ?? {}).filter(Boolean).length, t('Nazar')],
                     ] as const).map(([n, label]) => (
-                      <div key={label} className="bg-ink/50 px-1 py-2 [box-shadow:inset_0_0_0_2px_#37337a]">
+                      <div key={label} className="rounded-xl border border-line bg-ink/50 px-1 py-2">
                         <p className="font-display text-lg leading-none text-cream tabular-nums">{n}</p>
                         <p className="mt-1 text-[12px] leading-tight text-muted">{label}</p>
                       </div>
                     ))}
                   </div>
-                ) : (
-                  // hesap ne kazandırır: üç kısa madde
-                  <ul className="mt-3 grid gap-1 text-[13px] text-cream/90 sm:mt-4 sm:gap-1.5">
-                    <li className="flex items-center gap-2"><span className="w-5 text-center text-gold">☁</span>{t('İlerleme hesabında kalır')}</li>
-                    <li className="flex items-center gap-2"><span className="w-5 text-center text-gold">★</span>{t('Süren skor tablosuna girer')}</li>
-                    <li className="flex items-center gap-2"><span className="w-5 text-center text-gold">⇄</span>{t('Her cihazdan kaldığın yerden')}</li>
-                  </ul>
-                )}
+                ) : null}
                 {/* yatay telefonda alt şerit sol sütunda: sağdaki form ekrana sığsın */}
                 {!save.player && guestFooter('mt-4 hidden short:flex')}
               </div>
               <div className="mt-4 sm:mt-5 short:mt-0">
                 {save.player ? (
                   <div className="grid gap-4">
-                    <ProfileLink name={save.player.name} className="pixel-btn primary justify-center" />
-                    <div>
-                      <p className="mb-1.5 text-[14px] font-semibold text-muted">{t('Adını Değiştir')}</p>
-                      <NameForm
-                        player={save.player}
-                        onDone={(p: Player) => {
-                          ui()
-                          patch({ player: p })
-                        }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-3 border-t-2 border-line pt-3">
-                      <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => (setConfirmOut(false), setScreen('title'))}>
-                        {ic(t('← Geri'))}
-                      </button>
-                      {confirmOut ? (
-                        // çıkışta onay: yanlışlıkla basılmasın
-                        <span className="flex items-center gap-2 text-[13px] text-muted">
-                          {t('İlerlemen hesabında kalır.')}
-                          <button className="pixel-btn px-3 py-1.5 text-[13px] text-accent-2" onClick={() => (setConfirmOut(false), void signOut())}>
+                    {logout === 'idle' ? (
+                      <>
+                        <ProfileLink name={save.player.name} className="pixel-btn primary justify-center" />
+                        <div>
+                          <p className="mb-1.5 text-[14px] font-semibold text-muted">{t('Adını Değiştir')}</p>
+                          <NameForm
+                            key={save.player.id}
+                            player={save.player}
+                            onDone={(p: Player) => {
+                              if (screenRef.current !== 'name' || saveRef.current?.player?.token !== p.token) return
+                              ui()
+                              persist((s) => s.player?.token === p.token ? { ...s, player: p } : s)
+                            }}
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-3">
+                          <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
+                            {ic(t('← Geri'))}
+                          </button>
+                          <button className="pixel-btn hit px-3 py-1.5 text-[13px]" onClick={() => setLogout('ask')}>
                             {t('Çıkış Yap')}
                           </button>
-                        </span>
-                      ) : (
-                        <button className="pixel-btn px-3 py-1.5 text-[13px]" onClick={() => setConfirmOut(true)}>
-                          {t('Çıkış Yap')}
-                        </button>
-                      )}
-                    </div>
-                    <DeleteAccount player={save.player} onDeleted={leaveAccount} />
+                        </div>
+                        <DeleteAccount player={save.player} onDeleted={leaveAccount} />
+                      </>
+                    ) : (
+                      <div className="grid gap-3">
+                        <p role="status" className={logout === 'unsynced' || logout === 'offline' ? 'text-coral' : 'text-cream'}>
+                          {logout === 'unsynced' ? t('Eşitlenemedi. Çıkarsan son değişikliklerin silinir.')
+                            : logout === 'offline' ? t('Çıkış yapılamadı. Bağlantını kontrol et.')
+                            : logout === 'syncing' ? t('Eşitleniyor…')
+                            : logout === 'leaving' ? t('Çıkış yapılıyor…')
+                            : t('Çıkıştan önce ilerlemen eşitlenir.')}
+                        </p>
+                        <div className="flex flex-wrap justify-between gap-2">
+                          <button data-back className="pixel-btn back-btn" disabled={logout === 'leaving'} onClick={() => {
+                            logoutRequest.current = null
+                            setLogout('idle')
+                          }}>
+                            {t('Vazgeç')}
+                          </button>
+                          <button className="pixel-btn primary" disabled={loggingOut} onClick={() => void signOut()}>
+                            {logout === 'unsynced' || logout === 'offline' ? t('Tekrar Dene') : t('Çıkış Yap')}
+                          </button>
+                        </div>
+                        {logout === 'unsynced' && (
+                          <button className="pixel-btn danger justify-center" onClick={() => void signOut(true)}>
+                            {t('Eşitlemeden Çık')}
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <>
                     <AuthForm
                       suggestion={hero.short}
-                      onMode={setAuthMode}
+                      initialMode={returnRef.current ? 'login' : 'signup'}
+                      autoFocus={!coarse}
                       onDone={(p: Player) => {
+                        if (screenRef.current !== 'name' || saveRef.current?.player) return
                         ui()
                         afterName({ player: p, skippedName: false })
                       }}
@@ -3608,7 +3684,7 @@ export default function Game() {
 
       {screen === 'story' && (
         <Overlay dim>
-          <div className="rise pixel-panel w-full max-w-lg p-4 sm:p-6 short:grid short:max-w-[min(820px,100%)] short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:gap-x-6 short:py-3" key={storyPage}>
+          <div className="rise pixel-panel w-full max-w-2xl p-4 sm:p-6 short:grid short:max-w-[min(820px,100%)] short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:gap-x-6 short:py-3" key={storyPage}>
             {/* alçak ekranda (yatay telefon) iki sütun: solda defter, sağda metin ve düğmeler */}
             <div className="flex items-center justify-between short:col-span-2">
               <p className="text-[14px] font-semibold text-accent-2">{t("Yol Defteri")}</p>
@@ -3616,11 +3692,9 @@ export default function Game() {
                 {storyPage + 1} / {STORY.length}
               </p>
             </div>
-            <div className="mt-2 flex items-end gap-4 sm:mt-3 short:row-span-3 short:mt-2 short:self-start">
-              <div className="portrait-frame w-[90px] shrink-0 sm:w-[130px] short:hidden">
-                <Portrait id={hero.id} scarf={heroScarf} accessory={heroAcc} className="block w-full" />
-              </div>
-              <Notebook page={storyPage} />
+            <div className="story-art mt-3 short:row-span-3 short:self-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt="" width={1672} height={941} src={`/resimler/${storyPage === 0 ? 'atolye' : storyPage === 1 ? 'defter' : hero.id === 'uktun' || hero.id === 'memo' ? hero.id : 'istanbul'}.webp`} />
             </div>
             <h2 className="mt-3 font-display text-2xl text-cream sm:text-3xl short:col-start-2 short:row-start-2 short:mt-2 short:text-2xl">{(storyFor(lang) ?? STORY)[storyPage].title}</h2>
             <p className="mt-2 text-[14px] leading-relaxed text-cream/90 sm:text-[15px] short:col-start-2 short:row-start-3 short:text-[14px] short:leading-snug">{fill((storyFor(lang) ?? STORY)[storyPage].text, hero.short)}</p>
@@ -3675,7 +3749,7 @@ export default function Game() {
                       <button key={title} className={`pixel-btn flex-col items-start gap-0.5 px-3 py-2 text-left ${done ? 'opacity-70' : ''}`} onClick={() => loadLevel(i)}>
                         <span className="flex w-full items-center justify-between gap-2 text-[14px] font-semibold text-gold">
                           {title}
-                          {done && <span className="text-[#7ad88a]">✓ {t('Tamam')}</span>}
+                          {done && <span className="text-teal">✓ {t('Tamam')}</span>}
                         </span>
                         <span className="font-display text-base leading-tight">{displayName(LEVELS[i])}</span>
                         <span className="text-[13px] leading-snug text-muted">{ch.kinds.map((k) => t(CHALLENGE_TEXT[k])).join(' · ')}</span>
@@ -3685,6 +3759,7 @@ export default function Game() {
                 </div>
                 <div className="mt-3 short:mt-0">
                   <TurkeyMap
+                    best={save.best}
                     unlocked={save.unlocked}
                     selected={levelIdx}
                     peek={cityPeek}
@@ -3748,6 +3823,7 @@ export default function Game() {
                     return (
                       <li key={l.id}>
                         <button
+                          data-state={locked ? 'locked' : best ? 'done' : i === save.unlocked ? 'next' : 'open'}
                           className="city-row pixel-btn w-full items-stretch gap-0 overflow-hidden p-0 text-left"
                           disabled={locked}
                           onClick={() => loadLevel(i)}
@@ -3757,13 +3833,13 @@ export default function Game() {
                         >
                           <span className="relative w-[92px] short:w-[60px] shrink-0 overflow-hidden">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`/sehirler/${l.id}.webp`} alt="" className={`h-full w-full object-cover ${locked ? 'opacity-30 grayscale' : ''}`} style={{ imageRendering: 'pixelated' }} />
+                            <img src={cityThumb(l.id)} loading="lazy" decoding="async" alt="" className={`h-full w-full object-cover ${locked ? 'opacity-45 grayscale' : ''}`} />
                             <span className="plate absolute bottom-1 left-1 text-[12px]">
                               <span>{String(l.plate).padStart(2, '0')}</span>
                             </span>
-                            {/* geçildi: yeşil onay; sıradaki: altın şerit (hangi şehrin bittiği bir bakışta) */}
+                            {/* geçildi: turkuaz onay; sıradaki: altın şerit (hangi şehrin bittiği bir bakışta) */}
                             {best && !locked && (
-                              <span className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2f7a3a] text-[12px] font-bold text-white shadow-[0_0_0_2px_#0e0d22]" aria-label={t('Geçildi')}>
+                              <span className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-teal text-[12px] font-bold text-ink shadow-[0_0_0_2px_#0c142b]" aria-label={t('Geçildi')}>
                                 ✓
                               </span>
                             )}
@@ -3780,7 +3856,7 @@ export default function Game() {
                               <span className="block font-display text-base leading-tight break-words">{displayName(l)}</span>
                               <span className="block text-[12px] leading-snug text-muted">
                                 {localize(l, lang).subtitle}
-                                <span className={`ml-2 inline-block border px-1.5 py-px align-middle text-[12px] font-bold ${DIFF_TONE[l.difficulty]}`}>{t(l.difficulty)}</span>
+                                <span className={`ml-2 inline-block rounded-md border px-1.5 py-px align-middle text-[12px] font-bold ${DIFF_TONE[l.difficulty]}`}>{t(l.difficulty)}</span>
                               </span>
                             </span>
                             <span className="flex shrink-0 flex-col items-end gap-1 text-[12px] text-muted">
@@ -3815,17 +3891,17 @@ export default function Game() {
 
       {screen === 'intro' && (
         <Overlay>
-          <div className="rise pixel-panel w-full max-w-md overflow-clip px-6 wide:max-w-[min(1040px,100%)] wide:px-8 min-[1280px]:wide:max-w-[min(1400px,100%)] tall:flex tall:max-h-[calc(100dvh-32px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] tall:flex-col tall:overflow-y-auto tall:[&>*]:shrink-0">
-            <CityBanner level={level} index={levelBook ? levelBook.index : levelIdx} total={levelBook ? levelBook.book.levels.length : LEVELS.length} eyebrow={levelBook ? `${t(levelBook.book.name)} · ${levelBook.index + 1} / ${levelBook.book.levels.length} · ${t(level.difficulty)}` : undefined} height={104} short={84} wide={124} />
+          <div className="city-intro rise pixel-panel w-full max-w-md overflow-clip px-6 wide:max-w-[min(1040px,100%)] wide:px-8 min-[1280px]:wide:max-w-[min(1400px,100%)] tall:flex tall:max-h-[calc(100dvh-32px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] tall:flex-col tall:overflow-y-auto tall:[&>*]:shrink-0">
+            <CityBanner level={level} time={save.vakit?.[level.id] ?? 'gunduz'} index={levelBook ? levelBook.index : levelIdx} total={levelBook ? levelBook.book.levels.length : LEVELS.length} eyebrow={levelBook ? `${t(levelBook.book.name)} · ${levelBook.index + 1} / ${levelBook.book.levels.length} · ${t(level.difficulty)}` : undefined} height={104} short={84} wide={124} />
             {/* geniş ekranda sütunlar aynı yerde biter: solun son öbeği (yolda ne var, tuşlar) dibe yaslanır; 1280 px'ten genişte
                 skorlar üçüncü sütun, daha darda defter notunun yerinde */}
-            <div className="wide:grid wide:grid-cols-[1.1fr_1fr] wide:gap-8 min-[1280px]:wide:grid-cols-[1.1fr_1fr_0.95fr] min-[1280px]:wide:gap-7">
+            <div className="intro-columns wide:grid wide:grid-cols-[1.1fr_1fr] wide:gap-8 min-[1280px]:wide:grid-cols-[1.1fr_1fr_0.95fr] min-[1280px]:wide:gap-7">
               <div className="min-w-0 wide:flex wide:flex-col">
                 <p className="-mt-1 text-[15px] font-semibold text-cream/80 [@media(max-height:500px)]:hidden tall:max-sm:text-[13px]">{level.subtitle}</p>
                 {/* bu şehrin durumu bir bakışta: geçildi mi, rekor, madalya, hatıra, pul, nazar, boss */}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-bold tabular-nums [@media(max-height:500px)]:mt-0 max-sm:gap-1 max-sm:text-[11px] max-sm:[&>span]:px-1.5">
                   {introBest ? (
-                    <span className="rounded-sm bg-[#2f7a3a] px-2 py-0.5 text-white">{t('✓ Geçildi')}</span>
+                    <span className="rounded-md bg-teal/15 px-2 py-0.5 text-teal">{t('✓ Geçildi')}</span>
                   ) : (
                     <span className="rounded-sm border border-dashed border-line px-2 py-0.5 text-muted">{t('Henüz Geçilmedi')}</span>
                   )}
@@ -3863,33 +3939,32 @@ export default function Game() {
                   const done = !!save.ustalar?.[level.id]
                   return (
                     <p className="mt-2 flex items-start gap-2 text-[13px] leading-snug text-muted [@media(max-height:500px)]:hidden">
-                      <span className={`mt-px shrink-0 font-bold ${done ? 'text-[#7ad88a]' : 'text-gold'}`} aria-hidden>
+                      <span className={`mt-px shrink-0 font-bold ${done ? 'text-teal' : 'text-gold'}`} aria-hidden>
                         {done ? '✓' : '✦'}
                       </span>
                       <span>
                         <strong className="font-semibold text-cream">{usta.name}:</strong> {t(USTA_TEXT[ustaTask(levelIdx)], { item: level.item })}
-                        {done && <span className="ml-1 whitespace-nowrap text-[#7ad88a]">{t('Mühür Alındı')}</span>}
+                        {done && <span className="ml-1 whitespace-nowrap text-teal">{t('Mühür Alındı')}</span>}
                       </span>
                     </p>
                   )
                 })()}
-                <div className="mt-4 hidden wide:flex wide:flex-1 wide:flex-col">
-                  {/* alçak geniş ekranda (700 px altı) defter notu gizlenir: sütunlar sığar, Kontroller yine dipte */}
-                  <div className="hidden min-[1280px]:block [@media(max-height:700px)]:!hidden">{introNote}</div>
+                <div className="mt-2 hidden min-h-0 wide:flex wide:flex-1 wide:flex-col">
+                  <div className="intro-paper hidden min-[1280px]:block">{introNote}</div>
                   <div className="relative mt-1 min-h-[168px] flex-1 min-[1280px]:hidden">
                     <div className="absolute inset-0 flex flex-col">{introBoard()}</div>
                   </div>
-                  <div className="[@media(max-height:700px)]:hidden"><Bestiary level={level} only="help" /></div>
+                  <div className="intro-hazards overlay-scroll min-h-0 overflow-y-auto"><Bestiary level={level} only="help" /></div>
                   {/* sağdaki "Yolcu" öbeğinin eşi: başlıklı kutu, iki sütunun dibi aynı hizada */}
                   {/* 1280 px'ten dar ve alçak pencerede tuşlar gizli (Ayarlar'da var): yer skor listesine kalır */}
-                  <div className="wide:mt-auto max-[1279px]:[@media(max-height:759px)]:hidden">
+                  <div className="intro-bindings wide:mt-auto max-[1279px]:[@media(max-height:759px)]:hidden">
                     <SectionTitle title={t('Kontroller')} note={t('Tuşlar Ayarlar’dan değişir')} tone="var(--color-accent-2)" className="mt-3" />
                     <div className="intro-keys mt-2 [&>*:first-child]:mt-0">{introGoals}</div>
                   </div>
                 </div>
               </div>
-              <div className="hidden min-w-0 wide:block [&>*:first-child]:mt-0">
-                {introFacts}
+              <div className="hidden min-h-0 min-w-0 wide:flex wide:flex-col">
+                <div className="intro-guide overlay-scroll min-h-0 overflow-y-auto">{introFacts}</div>
                 {introHero}
               </div>
               <div className="relative hidden min-w-0 min-[1280px]:wide:block">
@@ -3914,7 +3989,7 @@ export default function Game() {
             </div>
             {/* dikey telefonda skor listesi kalan yeri doldurur ve kendi içinde kayar: kart ekrandan taşmaz */}
             <div className="mt-3 flex min-h-[150px] flex-col wide:hidden tall:!shrink tall:flex-1 [@media(max-height:500px)]:hidden">{introBoard()}</div>
-            <div className="sticky bottom-0 z-10 -mx-6 mt-3 grid grid-cols-[1fr_auto] wide:-mx-8 wide:mt-5 wide:flex wide:justify-end wide:px-8 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2 gap-3 border-t-2 border-line bg-[#171538]/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))]">
+            <div className="intro-actions sticky bottom-0 z-10 -mx-6 mt-3 grid grid-cols-[1fr_auto] wide:-mx-8 wide:mt-5 wide:flex wide:justify-end wide:px-8 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2 gap-3 border-t-2 border-line bg-panel/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))]">
               {/* alçak ekranda (yatay telefon) yolcu seçici çubukta, düğmelerin üstünde tek sıra (yedi kart Başla'yı sıkıştırmasın) */}
               <span className="col-span-2 hidden [@media(max-height:500px)]:block">
                 <HeroPicker size="sm" row best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
@@ -3960,7 +4035,7 @@ export default function Game() {
       {screen === 'pause' && resumeN !== null && (
         <div className="absolute inset-0 z-20 grid place-items-center bg-ink/30 backdrop-blur-[2px]" role="status" aria-live="assertive">
           <div className="text-center">
-            <p key={resumeN} className="count-pop font-display text-[min(32vw,200px)] leading-none text-cream [text-shadow:0_6px_0_#0e0d22]">{Math.max(resumeN, 1)}</p>
+            <p key={resumeN} className="count-pop font-display text-[min(32vw,200px)] leading-none text-cream [text-shadow:0_6px_0_#0c142b]">{Math.max(resumeN, 1)}</p>
             <p className="mt-2 bg-ink/70 px-3 py-1 text-[14px] font-semibold text-cream">{t('Hazır Ol · Esc: Molaya Dön')}</p>
           </div>
         </div>
@@ -3969,11 +4044,11 @@ export default function Game() {
       {screen === 'pause' && resumeN === null && (
         <Overlay dim blur>
           <div className="rise pixel-panel mola overlay-scroll max-h-[calc(100dvh-32px)] w-full max-w-md overflow-x-clip overflow-y-auto px-6 pb-5 short:max-w-[min(820px,100%)] short:pb-3 wide:max-w-[min(900px,100%)] wide:px-8 wide:pb-7">
-            <CityBanner level={level} eyebrow={t('Mola')} height={104} short={60} />
+            <CityBanner level={level} time={plainRun ? save.vakit?.[level.id] ?? 'gunduz' : undefined} reached={hud.reached} eyebrow={t('Mola')} height={104} short={60} />
             {/* geniş ekranda ve yatay telefonda: solda süre ve eylemler, sağda ayarlar (kaydırmadan); iki sütun aynı hizada biter */}
             <div className="side:grid side:grid-cols-2 side:gap-8 short:gap-5">
               {/* dar ekranda (dikey telefon) ayarlar ayrı görünümdür: Mola tek bakışta sığar */}
-              <div className={`min-w-0 flex-col ${pauseSet ? 'hidden side:flex' : 'flex'}`}>
+              <div className={`mola-left min-w-0 flex-col ${pauseSet ? 'hidden side:flex' : 'flex'}`}>
                 {/* koşunun özeti: tek ince şerit (süre öne çıkar) */}
                 <dl className="mola-card mola-stats grid grid-cols-[1.4fr_1fr_1fr] overflow-hidden">
                   {(
@@ -3992,11 +4067,11 @@ export default function Game() {
                 {/* Devam Et'in yanında altın çerçeveli Ana Menü (11 Aralık 2026, kullanıcı: oyundan çıkış yolu zor bulunuyordu); ikisi eşit genişlikte,
                     alttaki eylem ızgarasıyla aynı sütunlarda */}
                 <div className="mt-3 grid grid-cols-2 gap-2.5 short:mt-2 short:gap-2">
-                  <button className="pixel-btn primary w-full min-w-0 justify-center py-3 text-lg short:py-2" onClick={resume} autoFocus aria-keyshortcuts="Escape">
+                  <button className="mola-resume pixel-btn primary w-full min-w-0 justify-center py-3 text-lg short:py-2" onClick={resume} autoFocus aria-keyshortcuts="Escape">
                     {ic(t("▶ Devam Et"))}
-                    <span className="key-cap ml-1 !bg-black/25 !text-white/85" aria-hidden>Esc</span>
+                    <span className="key-cap ml-1" aria-hidden>Esc</span>
                   </button>
-                  <button className="pixel-btn min-w-0 justify-center gap-2 px-3.5 py-3 text-lg font-semibold text-gold mola-home short:py-2" onClick={() => leaveRun('title')} aria-label={t('Ana Menü')} aria-keyshortcuts="M" title={`${t('Ana Menü')} (M)`}>
+                  <button className="pixel-btn min-w-0 justify-center gap-2 px-3.5 py-3 text-lg font-semibold mola-home short:py-2" onClick={() => leaveRun('title')} aria-label={t('Ana Menü')} aria-keyshortcuts="M" title={`${t('Ana Menü')} (M)`}>
                     <MenuIcon kind="home" size={26} />
                     {t('Ana Menü')}
                     <span className="key-cap max-sm:hidden" aria-hidden>M</span>
@@ -4006,10 +4081,10 @@ export default function Game() {
                   <div className="mola-card mt-3 px-3.5 py-3 short:mt-2 short:py-2" role="alertdialog" aria-label={t('Çıkış Onayı')}>
                     <p className="text-[14px] leading-snug text-cream">{exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : exitAsk === 'shop' ? t('Mağaza’ya gidersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}{chainRef.current && <strong className="block text-gold">{t('Çıkarsan zincir kopar, rekor yazılmaz.')}</strong>}{kumRef.current && <strong className="block text-gold">{t('Çıkarsan kum saati biter, skor yazılmaz.')}</strong>}</p>
                     <div className="mt-2.5 grid grid-cols-2 gap-2">
-                      <button className="pixel-btn primary min-h-[44px] justify-center text-[14px]" onClick={() => setScreen(exitAsk)} autoFocus>
+                      <button className="pixel-btn danger confirm min-h-[44px] justify-center text-[14px]" onClick={() => setScreen(exitAsk)}>
                         {exitAsk === 'title' ? t('Evet, Ana Menü') : exitAsk === 'shop' ? t('Evet, Mağaza') : t('Evet, Şehirler')}
                       </button>
-                      <button className="pixel-btn min-h-[44px] justify-center text-[14px]" onClick={() => setExitAsk(null)}>
+                      <button className="pixel-btn min-h-[44px] justify-center text-[14px]" onClick={() => setExitAsk(null)} autoFocus>
                         {t('Vazgeç')} <span className="ml-1 text-[12px] font-normal text-muted [@media(pointer:coarse)]:hidden">Esc</span>
                       </button>
                     </div>
@@ -4030,7 +4105,7 @@ export default function Game() {
                         <button key={name} className="pixel-btn h-[54px] min-w-0 justify-start gap-2 px-2.5 py-1.5 text-left disabled:opacity-45 short:h-11 [@media(max-height:700px)]:h-11" onClick={act} disabled={off} aria-label={name} aria-keyshortcuts={key === '⇧R' ? 'Shift+R' : key} title={off ? t('Bu kuralda checkpoint yok') : `${name} (${key === '⇧R' ? 'Shift + R' : key})`}>
                           <MenuIcon kind={icon} />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14px] font-semibold leading-tight text-cream">{label}</span>
+                            <span className="block text-[14px] font-semibold leading-tight text-cream">{label}</span>
                             <span className="block truncate text-[12px] font-normal leading-tight text-muted short:hidden [@media(max-height:700px)]:hidden">{sub}</span>
                           </span>
                           <span className="key-cap shrink-0" aria-hidden>{key}</span>
@@ -4062,7 +4137,7 @@ export default function Game() {
                         <p className="text-[13px] leading-snug text-cream/85">{t('{name} ile devam etmek için şehrin başına dönülür; süre ve düşüş sıfırlanır.', { name: CHARACTERS[pauseHero].name })}</p>
                         <div className="mt-2 grid grid-cols-[1fr_auto] gap-2">
                           <button
-                            className="pixel-btn primary justify-center py-2 text-[14px]"
+                            className="pixel-btn danger justify-center py-2 text-[14px]"
                             onClick={() => {
                               const id = pauseHero
                               setPauseHero(null)
@@ -4081,9 +4156,9 @@ export default function Game() {
                   </div>
                 )}
                 {/* sütunun son öbeği dibe yaslanır: iki sütun aynı hizada biter */}
-                <div className="mt-3 flex gap-2 side:mt-auto side:pt-3 short:mt-2 short:pt-2">
+                <div className="mola-quick mt-3 flex gap-2 side:mt-auto side:pt-3 short:mt-2 short:pt-2">
                   <button className="pixel-btn min-h-[44px] min-w-0 flex-1 justify-center gap-2 px-2 py-2 text-[13px]" onClick={openPhoto} aria-keyshortcuts="F">
-                    <span className="truncate">{ic(t('◉ Fotoğraf Kipi'))}</span>
+                    <span className="leading-tight">{ic(t('◉ Fotoğraf Kipi'))}</span>
                     <span className="key-cap" aria-hidden>F</span>
                   </button>
                   {plainRun && (
@@ -4104,7 +4179,7 @@ export default function Game() {
                     {ic(t('← Mola'))}
                   </button>
                 )}
-                <SectionTitle title={t('Ayarlar')} note={t('Değişiklik hemen uyar')} tone="var(--color-accent-2)" />
+                <SectionTitle title={t('Ayarlar')} tone="var(--color-accent-2)" />
                 {settingsPause}
               </div>
             </div>
@@ -4550,7 +4625,7 @@ export default function Game() {
             {!rushResult.best && !rushResult.relaxed && rushResult.kind === 'boss' && !rushResult.variant && save.rush && <p className="mt-2 text-[13px] text-muted">{t('Rekor: {time} · {n} boss', { time: formatTime(save.rush.timeMs), n: save.rush.bosses })}</p>}
             {!rushResult.best && !rushResult.relaxed && (rushResult.kind === 'tur' || rushResult.kind === 'aynaTur') && save[rushResult.kind] && <p className="mt-2 text-[13px] text-muted">{t('Rekorun: {time}', { time: formatTime(save[rushResult.kind]!.timeMs) })}</p>}
             {!rushResult.best && !rushResult.relaxed && rushResult.kind === 'kule' && save.kule && <p className="mt-2 text-[13px] text-muted">{t('Rekor: {n}. kat · {time}', { n: save.kule.floors, time: formatTime(save.kule.timeMs) })}</p>}
-            {tourSent && <p className="mt-2 text-[13px] text-[#7ad88a]">{tourSent}</p>}
+            {tourSent && <p className="mt-2 text-[13px] text-teal">{tourSent}</p>}
             {!rushResult.relaxed && rushResult.kind !== 'kule' && !save.player && (
               <p className="mt-2 text-[13px]">
                 <button className="text-gold underline underline-offset-4" onClick={() => ((returnRef.current = 'rushEnd'), setScreen('name'))}>
@@ -4643,7 +4718,7 @@ export default function Game() {
             <p className="text-[14px] font-semibold text-accent-2">{t('Bölüm Düzenleyici')}</p>
             <h2 className="mt-2 font-display text-3xl text-cream">{'error' in custom ? t('Bu Harita Açılamadı') : t('Özel Harita')}</h2>
             <p className="mt-2 text-[14px] leading-relaxed text-cream/85">
-              {'error' in custom ? t(custom.error) : t('Biri senin için bir yol çizmiş: {city} temasında, {w} sütun. Rekorlarına ve ilerlemene dokunmaz.', { city: displayName(LEVELS.find((l) => l.city === custom.level.city)!), w: custom.level.map[0].length })}
+              {'error' in custom ? t(custom.error) : t('{city} temalı özel parkur · {w} sütun', { city: displayName(LEVELS.find((l) => l.city === custom.level.city)!), w: custom.level.map[0].length })}
             </p>
             <div className="mt-5 grid grid-cols-2 gap-2.5">
               {'error' in custom ? null : (
@@ -4719,23 +4794,6 @@ export default function Game() {
 
 /* ── Parçalar ───────────────────────────────────────────────── */
 
-function Notebook({ page }: { page: number }) {
-  const t = useT()
-  return (
-    <div className="relative min-h-[96px] flex-1 border-2 border-[#5a3c26] bg-[#e9dcc0] p-2 text-[#3a2a1e] shadow-[inset_0_-3px_0_rgba(0,0,0,0.15)]">
-      <p className="font-display text-[13px] leading-none">Memleket</p>
-      <div className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-3">
-        {LEVELS.map((l) => (
-          <span key={l.id} className={`truncate border border-[#5a3c26]/40 px-1 text-[11px] leading-4 ${page >= 1 ? 'opacity-100' : 'opacity-40'}`}>
-            {String(l.plate).padStart(2, "0")} {l.name}
-          </span>
-        ))}
-      </div>
-      {page === 2 && <p className="mt-1 text-[12px] italic">{t("“Yolun sonu, başladığım yer.”")}</p>}
-    </div>
-  )
-}
-
 const GOAL_TEXT: Record<Goal, string> = { square: 'Meydana Git', boss: 'Boss’u Yen', exit: 'Çıkışa Git' }
 
 function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countdown, onPause }: { kit: Kit; scarf: { color: string; shade: string } | null; level: (typeof LEVELS)[number]; hud: HudState; hero: CharacterId; showGoal: boolean; /** modlarda süreye eklenen ceza (ms) */ penaltyFor?: (deaths: number, found: number) => number; /** şehir adının altındaki satır (mod adı); yoksa zorluk */ label?: string; /** Kum Saati: süre yerine bankada kalan (ms) */ countdown?: number; onPause: () => void }) {
@@ -4752,7 +4810,12 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
     >
       {/* iki kart aynı boyda. Telefonda (dar ya da alçak ekran) sade: ince, yarı saydam şerit, yalnız plaka + hatıra + düşüş +
           süre (`.hud-root` kuralları globals.css); geniş ekranda 52 px, büyük ekranda orantılı büyür */}
-      <div className="hud-card flex h-11 min-w-0 items-center gap-2.5 px-1.5 max-[399px]:shrink-0 min-[400px]:pr-3 sm:h-[52px] sm:pl-[5px]">
+      <div className="hud-card relative flex h-11 min-w-0 items-center gap-2.5 px-1.5 min-[400px]:pr-3 sm:h-[52px] sm:pl-[5px]">
+        {hud.flags > 0 && !label && (
+          <span className="flag-track" role="progressbar" aria-label={t('Checkpoint')} aria-valuenow={hud.reached} aria-valuemax={hud.flags}>
+            {Array.from({ length: hud.flags }, (_, i) => <i key={i} data-on={i < hud.reached} />)}
+          </span>
+        )}
         <span className="hud-extra hidden min-[400px]:block">
           <PortraitFace id={hero} scarf={scarf} accessory={kit} still />
         </span>
@@ -4767,7 +4830,7 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
       <div className="pointer-events-auto flex shrink-0 items-center gap-2">
         <div className="hud-card flex h-11 items-center gap-1.5 px-2 text-[14px] font-semibold tabular-nums text-cream min-[400px]:gap-2 min-[400px]:px-2.5 sm:h-[52px] sm:gap-3 sm:px-3.5">
           {showGoal && (
-            <span key={hud.goal} className="rise flex h-full items-center whitespace-nowrap border-r border-white/15 pr-2 text-[13px] font-bold text-gold sm:pr-3" role="status">
+            <span key={hud.goal} className="hud-goal rise flex h-full items-center whitespace-nowrap border-r border-white/15 pr-2 text-[13px] font-bold text-gold sm:pr-3" role="status">
               {t(GOAL_TEXT[hud.goal])}
             </span>
           )}
@@ -4786,8 +4849,10 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
         </div>
         {/* adlı düğme (11 Aralık 2026, kullanıcı: ana menü ve mağaza zor bulunuyordu): geniş ekranda "Menü" yazar */}
         <button className="hud-pause pixel-btn h-11 min-w-11 justify-center gap-1.5 px-2 sm:h-[52px] sm:px-3.5" aria-label={t('Mola · Menü')} onClick={onPause}>
-          <span aria-hidden>❚❚</span>
-          <span className="hidden text-[15px] font-semibold sm:inline">{t('Menü')}</span>
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+            <rect x="4" y="2" width="4" height="16" rx="1.5" /><rect x="12" y="2" width="4" height="16" rx="1.5" />
+          </svg>
+          <span className="hidden text-[14px] font-semibold sm:inline">{t('Menü')}</span>
         </button>
       </div>
     </div>

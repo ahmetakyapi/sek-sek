@@ -1,7 +1,8 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CityPicker } from '@/components/CityPicker'
-import Portrait from '@/components/Portrait'
+import TravellerArt from '@/components/TravellerArt'
+import ArtPortrait from '@/components/ArtPortrait'
 import { Overlay, SectionTitle, displayName, ic } from '@/components/ui'
 import { LEVELS } from '@/game/levels'
 import type { LevelDef, Npc } from '@/game/types'
@@ -205,9 +206,11 @@ export function StoryTalk({ level, npc, hero, mask, onMeet, onAsk, onGift, onClo
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex justify-center p-2 short:p-1.5" role="dialog" aria-label={person.name}>
       <div className="rise pixel-panel pointer-events-auto flex max-h-[44dvh] w-full max-w-[780px] gap-3 overflow-y-auto p-3 short:max-h-[68dvh] short:gap-2 short:p-2">
-        <div className="shrink-0 max-sm:w-[54px] sm:w-[84px] short:w-[46px]">
-          <Portrait id={person.look} className="w-full" />
-        </div>
+        <picture className="story-speaker">
+          <source media="(max-width: 520px), (max-height: 500px)" srcSet={`/resimler/yolcu/${person.look}.webp`} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/resimler/figur/${person.look}.webp`} alt="" />
+        </picture>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <h3 className="font-display text-[18px] leading-tight text-cream short:text-[16px]">{person.name}</h3>
@@ -222,7 +225,7 @@ export function StoryTalk({ level, npc, hero, mask, onMeet, onAsk, onGift, onClo
           {typed.done && (
             <div className="mt-2 flex flex-col gap-1 short:mt-1 short:flex-row short:flex-wrap" role="group" aria-label={t('Cevabın')}>
               {opts.map((o, i) => (
-                <button key={o.key} className={`pixel-btn flex items-baseline gap-2 px-3 py-1.5 text-left text-[14px] short:py-1 short:text-[13px] ${i === sel ? 'primary' : ''}`} onMouseEnter={() => setSel(i)} onClick={() => act(i)}>
+                <button key={o.key} className={`pixel-btn flex items-baseline gap-2 px-3 py-1.5 text-left text-[14px] short:py-1 short:text-[13px] ${i === sel ? 'tone [--tone:var(--color-teal)]' : ''}`} onMouseEnter={() => setSel(i)} onClick={() => act(i)}>
                   <span className="shrink-0 tabular-nums text-muted">{i + 1}</span>
                   {o.tone && <span className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-gold">{t(o.tone)}</span>}
                   <span className="min-w-0">{o.label}</span>
@@ -243,6 +246,7 @@ export default function MetView({ story, hero }: { story: StoryLog | undefined; 
   const lang = useLang()
   const L = lang === 'en' ? 'en' : 'tr'
   const [open, setOpen] = useState<string | null>(null)
+  const [art, setArt] = useState<string | null>(null)
   const st = storyStats(story, (k) => STORY_KEYS.includes(k))
   const rows = useMemo(
     () =>
@@ -264,7 +268,7 @@ export default function MetView({ story, hero }: { story: StoryLog | undefined; 
         {st.met === 0 && <p className="border-2 border-dashed border-line px-3 py-4 text-[14px] text-muted">{t('Henüz kimseyle tanışmadın. Modlar → Hikâye Gezisi ile bir şehre çık ve şehir insanlarıyla konuş.')}</p>}
         {rows.map(({ l, loc, people }) => (
           <section key={l.id} className="mb-3">
-            <SectionTitle title={displayName(loc)} note={`${people.filter((p) => ((story?.[p.n.name] ?? 0) & MET_BIT) !== 0).length}/${people.length}`} />
+            <SectionTitle className="story-city" title={displayName(loc)} note={`${people.filter((p) => ((story?.[p.n.name] ?? 0) & MET_BIT) !== 0).length}/${people.length}`} />
             <ul className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
               {people.map(({ n, i }) => {
                 const m = story?.[n.name] ?? 0
@@ -277,9 +281,11 @@ export default function MetView({ story, hero }: { story: StoryLog | undefined; 
                 return (
                   <li key={id} className={`mode-card flex flex-col gap-1 px-2.5 py-2 ${met ? '' : 'opacity-60'}`}>
                     <div className="flex items-center gap-2.5">
-                      <div className={`w-[40px] shrink-0 ${met ? '' : 'brightness-0 opacity-50'}`}>
-                        <Portrait id={n.look} className="w-full" />
-                      </div>
+                      {met ? (
+                        <button className="story-face" aria-expanded={art === id} aria-label={p.name + ' · ' + t('Karakter Çizimi')} onClick={() => setArt(art === id ? null : id)}>
+                          <ArtPortrait id={n.look} />
+                        </button>
+                      ) : <span className="story-face text-center font-display text-xl text-muted" aria-hidden>?</span>}
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-display text-[15px] leading-tight text-cream">{met ? p.name : '???'}</p>
                         <Stars n={b} className="text-[13px]" />
@@ -290,6 +296,7 @@ export default function MetView({ story, hero }: { story: StoryLog | undefined; 
                         </button>
                       )}
                     </div>
+                    {met && art === id && <TravellerArt id={n.look} name={p.name} />}
                     {gift && open === id && (
                       <p className="border-t-2 border-line/60 pt-1.5 text-[13px] leading-snug text-cream">
                         <strong className="mb-0.5 block font-display text-gold">{fill(talk.gift.title, L, hero)}</strong>

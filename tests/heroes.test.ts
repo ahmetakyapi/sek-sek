@@ -1,6 +1,8 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { HEROES, closetPrice, forHero, kitFor, ownedKey, walletOf } from '../game/accessories'
 import { CHARACTERS, CHARACTER_IDS, europeDone, heroOpen, isCharacterId, playableHero, unlockNeed } from '../game/characters'
+import { NPC_LOOKS } from '../lib/customLevel'
 import { CHARACTERS_EN } from '../game/content.en'
 import { LOOKS, PLATE, brushAt, forkAt, newPose, withOwnHead } from '../game/heroDraw'
 import { AMERICA, ASIA, EUROPE, LEVELS } from '../game/levels'
@@ -12,6 +14,17 @@ import { cleanIncoming, cloudPart, defaultSave, kitOf, mergeSaves, normalizeSave
 
 const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 const done = { timeMs: 90000, deaths: 0, items: [false, false, false] as [boolean, boolean, boolean] }
+
+it('galeride her kılığın portresi ve tam boyu, her yolcunun İstanbul kapağı var', () => {
+  for (const id of [...CHARACTER_IDS, ...NPC_LOOKS]) {
+    expect(LOOKS[id], id).toBeDefined()
+    for (const folder of ['figur', 'yolcu']) {
+      const file = `public/resimler/${folder}/${id}.webp`
+      expect(existsSync(file), file).toBe(true)
+    }
+  }
+  for (const id of CHARACTER_IDS) expect(existsSync(`public/resimler/${id}.webp`), id).toBe(true)
+})
 
 describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
   it('yedi yolcu her kayıtta: ad, rol, biyografi TR + EN, çizim, kendi saçı', () => {
@@ -72,14 +85,18 @@ describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
     expect(setsFor('teo').some((s) => s.id === 'tramvay')).toBe(true)
   })
 
-  it('imza bekleme hareketi: Lina keman, Teo fotoğraf; başkasında yok, duruşun hareketleriyle sırayla', () => {
+  it('imza bekleme hareketleri duruşun hareketleriyle sırayla oynar', () => {
     expect(signatureOf('lina')).toBe('keman')
     expect(signatureOf('teo')).toBe('foto')
-    expect(signatureOf('uktun')).toBeUndefined()
+    expect(signatureOf('uktun')).toBe('harita')
+    expect(signatureOf('memo')).toBe('telefon')
+    expect(signatureOf('genc')).toBeUndefined()
     const p = newPose()
     // ilk dilim imza hareketi (3 sn sonra), ortasında zarf dolu
     expect(idlePose(p, undefined, 5.2, 1, 'keman').play).toBeGreaterThan(0.9)
     expect(idlePose(p, undefined, 4.5, 1, 'foto').play).toBeGreaterThan(0.9)
+    expect(idlePose(p, undefined, 4.5, 1, 'harita').play).toBeGreaterThan(0.9)
+    expect(idlePose(p, undefined, 4.5, 1, 'telefon').play).toBeGreaterThan(0.9)
     // hareketsiz kalmadan yok; imzasız yolcuda hiç yok
     expect(idlePose(p, undefined, 1, 1, 'keman').play).toBe(0)
     expect(idlePose(p, undefined, 5.2, 1).play).toBe(0)

@@ -1,11 +1,19 @@
 # Sek-Sek · Claude için çalışma rehberi
 
-Türkiye'nin 81 ilini iki defterde (ilk defter 30 şehir, gerisi ikinci defter) gezen platform oyunu (el boyaması görünüm: boyalı arka plan, sıcak sinematik ışık, yumuşak hacimli vektör karakter ve zemin; davulsuz sakin müzik ve doğa sesi). Next.js 16 + React 19.2 + Tailwind v4, kendi canvas motoru,
+Türkiye'nin 81 ilinde ve Avrupa, Amerika, Asya defterlerinde geçen platform oyunu (el boyaması görünüm: boyalı arka plan, sıcak sinematik ışık, yumuşak hacimli vektör karakter ve zemin; davulsuz sakin müzik ve doğa sesi). Next.js 16 + React 19.2 + Tailwind v4, kendi canvas motoru,
 Neon/Drizzle skor tablosu, Vercel’de `main`den otomatik yayın: https://sek-sek.vercel.app
 
 Bu dosya oyunu “vibe coding” ile geliştirirken hızlı ve güvenli kalmak içindir: önce burayı oku, sonra koda dokun.
 Her oturumda yüklenen kısa haritadır; konuların ayrıntısı `.claude/rules/` altındadır ve ilgili dosyalar okununca kendiliğinden yüklenir
 (aşağıda "Konu kuralları"). Ayrıntılı dosya haritası: `.claude/proje-haritasi.md`.
+
+Kalıcı tasarım tercihlerini ve doğrulamada öğrenilenleri [proje hafızasında](.claude/memory/MEMORY.md) tut.
+Mobil ve web ekranları değiştiğinde [ekran turunu](.claude/skills/ekran-turu/SKILL.md) izle.
+Şehir sayılarını `game/levels.ts` içindeki `LEVELS`, `WORLD_BOOKS` ve `ALL_LEVELS` üzerinden hesapla.
+
+Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. Oynanış hareketleri
+`game/heroDraw.ts` ve `game/render.ts` içinde kalır. `public/resimler/` altındaki şehirlerden biri değişince
+`npx tsx scripts/art/postcards.ts` ile küçük kartları yenile. Görsel kimlikler [çizim kurallarında](.claude/rules/cizim.md).
 
 ## Altın kurallar
 
@@ -46,6 +54,7 @@ game/          DOM'suz oyun çekirdeği (testlenebilir)
   cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
   boss.ts      boss tanımı ve durum makinesi · bossLines.ts lafları · bossDraw.ts çizimi · bossFx.ts mermi renkleri ve izleri (SHOT)
   art.ts       şehir paletleri ve arka plan katmanları · atmosphere.ts ışık, bulut, süzülenler · render.ts çizici · camera.ts kamera
+  paintings.ts   şehir manzaraları, dar kadraj odakları ve küçük kart yolları · public/resimler/ resim arşivi
   terrainDraw.ts zemin · heroDraw.ts karakterler · enemyDraw.ts düşman, hatıra, nesne · portraitDraw.ts portreler
   audio.ts, music.ts, ambience.ts  ses (tek beste, şehir makamı, doğa sesi) · content.en.ts bölüm metinlerinin İngilizcesi
   challenges.ts, puzzles/, rageCourses.ts, mirror.ts  mücadeleler, Usta/Efsane/Öfke Parkurları, Ayna Yolu
@@ -71,6 +80,7 @@ Bu oyun ajanla geliştiriliyor; her iş için hazır bir yol var. Yeni bir araç
 | Yeni mod | `/yeni-mod` yeteneği (saf mantık + test, Modlar kutucuğu, oyun akışı, sıralama, menü denetimi) |
 | Yeni Usta / Efsane Parkuru | `/yeni-parkur` yeteneği (harita, `verify-challenges`, `par`, kilit, `tests/courses.test.ts`) |
 | Var olan şehre parça | `/yeni-parca` yeteneği (harita değişince madalya, mücadele, kural listeleri, ayna) |
+| Mobil ve web ekranları, metin, dokunmatik | `/ekran-turu` · `.claude/rules/arayuz.md` · `.claude/rules/metin.md` |
 | Bitince canlıya | `/yayinla` yeteneği (doğrula → tek commit → main → Vercel READY → canlı sayfa) |
 | Harita, bulmaca, zorluk | `level-designer` ajanı · `.claude/rules/bolumler.md` |
 | Karakter, boss, kaplama çizimi | `artist` ajanı · `.claude/rules/cizim.md` |

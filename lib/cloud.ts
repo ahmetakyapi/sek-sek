@@ -30,18 +30,18 @@ export function localPlayer(): Player | null {
 export const sessionHeader = (p: Player | null): Record<string, string> => (p ? auth(p) : {})
 
 /** Çerezden önceki girişler: yerel depodaki geçerli oturumdan çerezi bir kez kurar; geçersizse false (oturum kapanmış) */
-export async function bindCookie(p: Player): Promise<boolean> {
+export async function bindCookie(p: Player, signal?: AbortSignal): Promise<boolean> {
   try {
-    const r = await fetch('/api/players/me', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, token: p.token }) })
+    const r = await fetch('/api/players/me', { method: 'POST', signal, redirect: 'error', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, token: p.token }) })
     return r.status !== 401
   } catch {
     return true
   }
 }
 
-export async function restorePlayer(): Promise<Player | null> {
+export async function restorePlayer(signal?: AbortSignal): Promise<Player | null> {
   try {
-    const r = await fetch('/api/players/me', { cache: 'no-store' })
+    const r = await fetch('/api/players/me', { cache: 'no-store', signal, redirect: 'error' })
     if (!r.ok) return null
     const j = (await r.json()) as { player?: Player | null }
     return j.player ?? null
@@ -50,41 +50,164 @@ export async function restorePlayer(): Promise<Player | null> {
   }
 }
 
-/** Birleşmiş kaydı döndürür; bulut okunamazsa null (o durumda yerel kayıt buluta yazılmaz ki eski ilerleme ezilmesin). */
-export async function pullMerge(local: Save): Promise<Save | null> {
+/** İstek yalnız ait olduğu hesabın anahtarını kullanır. Başka bir sekmenin çerezi öncelik alamaz. */
+async function pullMerge(local: Save, signal: AbortSignal): Promise<Save | null> {
   if (!local.player) return null
-  try {
-    const r = await fetch('/api/players/save', { cache: 'no-store', headers: auth(local.player) })
-    if (!r.ok) return setSync('offline'), null
-    const j = (await r.json()) as { data: Partial<Save> | null }
-    setSync('ok')
-    // asıl kayıt veritabanı: yereldeki başka bir hesabın ilerlemesi karışmaz (misafirinki hesaba aktarılır)
-    const mine = adoptable(local, local.player.id)
-    return j.data ? mergeSaves(mine, normalizeSave({ ...j.data, accountVersion: 2 })) : mine
-  } catch {
-    return setSync('offline'), null
-  }
+  const r = await fetch('/api/players/save', { cache: 'no-store', credentials: 'omit', redirect: 'error', headers: auth(local.player), signal })
+  if (!r.ok) return null
+  const j = (await r.json()) as { data: Partial<Save> | null }
+  if (j.data !== null && (typeof j.data !== 'object' || Array.isArray(j.data))) return null
+  const mine = adoptable(local, local.player.id)
+  return j.data ? mergeSaves(mine, normalizeSave({ ...j.data, accountVersion: 2 })) : mine
+}
+
+async function pushSave(player: Player, body: string, signal: AbortSignal) {
+  const r = await fetch('/api/players/save', {
+    method: 'PUT',
+    credentials: 'omit',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json', ...auth(player) },
+    body,
+    keepalive: body.length < 60_000,
+    signal,
+  })
+  if (!r.ok) return r.status
+  return (await r.json()).ok === true ? r.status : null
 }
 
 /**
- * Hesaba yazar; başarısızsa (ağ, sunucu) 3, 10, 30 sn sonra yeniden dener. Sunucu birleştirdiği için yeniden
- * göndermek güvenlidir. Başarıyı döner. keepalive yalnız küçük gövdede (tarayıcı sınırı 64 KB).
+ * Bir oturumda tek yazma kuyruğu. Yazılırken yeni bir kayıt gelirse sıraya yalnız en günceli alınır.
+ * Başarısız kaydı yeni bir istek geçersiz kılar, bekleyen eski bir deneme yeni kombini ezemez.
  */
-export async function pushSave(s: Save, tries = 0): Promise<boolean> {
-  if (!s.player) return false
+export function createSaveSync(player: Player) {
+  let closed = false
+  let ready = false
+  let reading = false
+  let lastSaved = ''
+  let lastProgress = ''
+  let pending = ''
+  let writing: Promise<boolean> | null = null
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let attempt = 0
+  const requests = new Set<AbortController>()
+  const delays = [3000, 10000, 30000]
   setSync('pending')
-  const body = JSON.stringify({ data: cloudPart(s) })
-  try {
-    const r = await fetch('/api/players/save', { method: 'PUT', headers: { 'Content-Type': 'application/json', ...auth(s.player) }, body, keepalive: body.length < 60_000 })
-    if (r.ok) return setSync('ok'), true
-    // oturum kapanmış ya da kayıt geçersiz: yeniden denemek düzeltmez
-    if (r.status === 401 || r.status === 400 || r.status === 413) return setSync('offline'), false
-  } catch {
-    /* ağ yok: yeniden denenir */
+
+  async function request<T>(send: (signal: AbortSignal) => Promise<T>) {
+    const ctl = new AbortController()
+    requests.add(ctl)
+    const limit = setTimeout(() => ctl.abort(), 6000)
+    try {
+      return await send(ctl.signal)
+    } catch {
+      return null
+    } finally {
+      requests.delete(ctl)
+      clearTimeout(limit)
+    }
   }
-  if (tries >= 3 || typeof window === 'undefined') return setSync('offline'), false
-  await new Promise((res) => setTimeout(res, [3000, 10000, 30000][tries]))
-  return pushSave(s, tries + 1)
+
+  async function read(local: Save) {
+    if (closed || reading || local.player?.token !== player.token) return null
+    reading = true
+    const previous = lastSaved
+    if (!ready) setSync('pending')
+    const merged = await request((signal) => pullMerge(local, signal))
+    reading = false
+    if (closed) return null
+    if (!merged) {
+      if (!pending && lastSaved === previous) setSync('offline')
+      return null
+    }
+    if (lastSaved && !pending) setSync('ok')
+    // Denemeler tükendiyse ilk başarılı okumada bekleyen kayda bir şans daha ver.
+    if (pending && !writing && attempt >= delays.length) {
+      clearTimeout(timer)
+      timer = setTimeout(flush, 1500)
+    }
+    ready = true
+    return merged
+  }
+
+  async function drain() {
+    while (pending && !closed) {
+      const body = pending
+      setSync('pending')
+      const status = await request((signal) => pushSave(player, body, signal))
+      if (closed) return false
+      // Önceki yanıt yalnız gönderildiği sürümü onaylar.
+      if (body !== pending) continue
+      if (status === null || status < 200 || status >= 300) {
+        setSync('offline')
+        if (status !== 401 && status !== 400 && status !== 413 && attempt < delays.length) {
+          timer = setTimeout(flush, delays[attempt++])
+        }
+        return false
+      }
+      lastSaved = body
+      pending = ''
+      attempt = 0
+      setSync('ok')
+    }
+    return !closed
+  }
+
+  function flush(): Promise<boolean> {
+    clearTimeout(timer)
+    if (closed || !ready) return Promise.resolve(false)
+    if (writing) return writing
+    if (!pending) return Promise.resolve(!!lastSaved)
+    writing = drain().then((saved) => {
+      writing = null
+      return saved && pending ? flush() : saved
+    })
+    return writing
+  }
+
+  function queue(save: Save) {
+    if (closed || !ready || save.player?.token !== player.token || save.owner !== player.id) return
+    const body = JSON.stringify({ data: cloudPart(save) })
+    if (pending === body || (!pending && lastSaved === body)) return
+    const progress = JSON.stringify([save.unlocked, save.best, save.stamps, save.charms, save.bosses, save.rush])
+    const immediate = progress !== lastProgress
+    lastProgress = progress
+    clearTimeout(timer)
+    attempt = 0
+    pending = body
+    setSync('pending')
+    if (writing) return
+    if (immediate) void flush()
+    else timer = setTimeout(flush, 1500)
+  }
+
+  function close() {
+    closed = true
+    clearTimeout(timer)
+    for (const ctl of requests) ctl.abort()
+    setSync('idle')
+  }
+
+  return { read, queue, flush, close }
+}
+
+/** Oturumu kapatırken bağlantı kesilirse kullanıcı bekleyen düğmede kalmaz. */
+export async function signOutPlayer(player: Player) {
+  const ctl = new AbortController()
+  const timeout = setTimeout(() => ctl.abort(), 5000)
+  try {
+    const res = await fetch('/api/players', {
+      method: 'DELETE',
+      redirect: 'error',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: player.id, token: player.token }),
+      signal: ctl.signal,
+    })
+    return res.ok && (await res.json()).ok === true
+  } catch {
+    return false
+  } finally {
+    clearTimeout(timeout)
+  }
 }
 
 /**

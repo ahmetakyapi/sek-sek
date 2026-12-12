@@ -11,12 +11,12 @@ export const prelude: Prelude = {
   medal: 50,
   hints: [
     'Arkeoloji Müzesi. Plakaya bas: turuncu taşlar kalkar, mavi taşlar yerine oturur. Bir daha basarsan geri döner.',
-    'Köprü mavi taştan. Önündeki plakaya basarsan köprü kalkar: üstünden atla. Bastıysan in, yeniden bas.',
+    'Mavi köprünün başındaki plakanın üstünden atla. Köprü kaybolursa plakadan inip tekrar bas.',
     'Dikenli salon. Turuncu taşlara bas, adaya çık. Adadaki plaka sıradaki mavi taşı getirir.',
   ],
   hintsEn: [
     'The Archaeology Museum. Step on the plate: the orange stones lift away and the blue ones settle into place. Step again and they swap back.',
-    'The bridge is made of blue stones. Step on the plate in front of it and the bridge lifts: hop over it. If you pressed it, step off and press again.',
+    'Jump over the plate at the start of the blue bridge. If the bridge disappears, step off the plate and back on.',
     'The hall of spikes. Cross on the orange stones and climb onto the island. The plate there brings the next blue stone.',
   ],
   npcs: [{ name: 'Müze Bekçisi Mustafa', look: 'amca', text: 'Bu salonlarda Roma’dan kalma mozaikler yatar evlat; Okeanos ile Tethys bile burada. Taşlar renk renk dizilir, her plaka resmi değiştirir. Köprünün başındaki plakaya bir kez bilerek bas, sonra başını kaldır: tavana çıkan turuncu taşlar bir şey saklıyor.' }],

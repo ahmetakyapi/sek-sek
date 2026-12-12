@@ -304,7 +304,7 @@ export const EXTENSIONS: Record<string, Extension> = {
     mode: 'append',
     base: 20,
     medal: 45,
-    hints: ["Ağaç kovukları sır saklar. Kasa yayıyla anahtara uzan, kapıyı aç."],
+    hints: ["Teleferikten inince ağaç kovuğuna göz at. Sonra yaydan sekip yukarıdaki anahtarı al."],
     chunks: [
       [
         '',

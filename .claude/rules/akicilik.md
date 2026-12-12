@@ -7,6 +7,7 @@ paths:
   - "game/atmosphere.ts"
   - "components/Game.tsx"
   - "components/TouchControls.tsx"
+  - "components/menuCanvas.ts"
   - "tests/camera.test.ts"
   - "tests/perf.test.ts"
   - "scripts/verify-perf.cjs"
@@ -19,13 +20,15 @@ paths:
 
 Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte aynı akar; kasma bir kez düzeltildi, geri gelmesin:
 
+- Menüde arka plan en çok 30 Hz çizilir. Bu örnekleri cihazın kalite ölçümüne katma. `animatePreview` ekrandan çıkan
+  küçük tuvalleri durdurur, düşük hareket ayarında ve kilitli yolcuda tek kare çizer. Görünürlük veya ölçü değişince tekrar çiz.
 - **Zamana bağla, kareye değil.** Kameranın yatay yaklaşımı `approach()` (üstel, `Math.pow(keep, dt)`), dikeyi kritik sönümlü
   yay `spring()` (kapalı biçim: inişte, basamakta kadraj hızı sıçramaz, hedefi aşmaz; 25 Kasım 2026), sarsıntı `shakeOffset(t)`
   (zamanla dalgalanır, üstel söner, olaylarda `CAM.shakeGain` ile kısık: düşük kortizol). Kare başına `Math.random()` ile titreme ya da `Math.random() < p` ile olasılık yazma: yüksek Hz'de
   daha çok titrer, daha çok parçacık yağar. Olasılık için `this.chance(p)` (60 Hz karşılığı, saniyede aynı sıklık).
 - **Kare temposu ve göz yorgunluğu (26 Kasım 2026).** Yüksek Hz ekranda (≥90 Hz) kareler düzensizse çizim sabit yarı hıza iner
   (`Game.tsx` kare temposu kilidi; fizik etkilenmez). Tam ekran beyaz parıltı en çok %4, sarsıntı varsayılan kapalı, alt kenarda
-  ön plan otu yok, koşu sekmesi boyun ~%6'sı (`heroDraw.ts` `RUN`), dash izi atkı renginde siluet.
+  ön plan otu yok, koşu sekmesi boyun ~%6'sı (`heroDraw.ts` `RUN`), dash izi iki karakter için ayrı ayrı, atkı renginde sivrilen bir şerit.
   Kalite kademesi yazılımla boyayan tarayıcıyı WebGL'den tanır (`probeTier`), GPU'lu cihaz zengin kademede başlar.
 - **Oynanışta React az çizilir (30 Kasım 2026, profil).** Oyun döngüsü HUD durumunu yalnız gösterilen bir şey değişince yazar
   (`Game.tsx` `hudRef`: tam saniye, düşüş, hatıra, dash hakkı, hedef); eskiden saniyede 10 kez yazılıyor, koca `Game` bileşeni her

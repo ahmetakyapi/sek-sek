@@ -84,22 +84,33 @@ function candidates(l: LevelDef): Pick<QuizQ, 'kind' | 'fact'>[] {
 /** şehrin bu türdeki bütün ipuçları (karışıklık denetimi: aynı ipucu başka şehirde de varsa o şehir seçenek olmaz) */
 const clues = (l: LevelDef, lang: 'tr' | 'en') => [0, 1, 2].map((i) => fold(quizPrompt({ kind: 'fact', fact: i }, l, lang))).concat([fold(quizPrompt({ kind: 'item' }, l, lang)), fold(quizPrompt({ kind: 'subtitle' }, l, lang))])
 
+// Şehir verileri sabit. Her seçenek için aynı Türkçe ve İngilizce metni yeniden normalleştirme.
+const poolInfo = new WeakMap<LevelDef, { questions: ReturnType<typeof candidates>; tr: string[]; en: string[] }>()
+function info(level: LevelDef) {
+  let result = poolInfo.get(level)
+  if (!result) {
+    result = { questions: candidates(level), tr: clues(level, 'tr'), en: clues(level, 'en') }
+    poolInfo.set(level, result)
+  }
+  return result
+}
+
 /**
  * Tohumdan sınav: en çok QUIZ_SIZE soru, her soruda başka bir şehir; seçenekler havuzdan, ipucu başka bir seçenek şehrine de
  * uyuyorsa (aynı adlı hatıra gibi) o şehir seçenek olmaz. Havuz QUIZ_MIN'den küçükse boş dizi.
  */
 export function makeQuiz(seed: string, pool: LevelDef[], size = QUIZ_SIZE): QuizQ[] {
-  const cities = pool.filter((l) => !draftCity(l) && candidates(l).length > 0)
+  const cities = pool.filter((l) => !draftCity(l) && info(l).questions.length > 0)
   if (cities.length < QUIZ_MIN) return []
   const order = [...cities].sort((a, b) => hash(`${seed}:o:${a.id}`) - hash(`${seed}:o:${b.id}`) || a.id.localeCompare(b.id))
   const out: QuizQ[] = []
   for (const l of order) {
     if (out.length >= Math.min(size, cities.length)) break
-    const cand = candidates(l)
+    const cand = info(l).questions
     const pick = cand[hash(`${seed}:k:${l.id}`) % cand.length]
     const prompts = (['tr', 'en'] as const).map((lang) => fold(quizPrompt(pick, l, lang)))
     const others = cities
-      .filter((o) => o.id !== l.id && (['tr', 'en'] as const).every((lang, i) => !clues(o, lang).includes(prompts[i])))
+      .filter((o) => o.id !== l.id && (['tr', 'en'] as const).every((lang, i) => !info(o)[lang].includes(prompts[i])))
       .sort((a, b) => hash(`${seed}:d:${l.id}:${a.id}`) - hash(`${seed}:d:${l.id}:${b.id}`) || a.id.localeCompare(b.id))
       .slice(0, 3)
     if (others.length < 3) continue

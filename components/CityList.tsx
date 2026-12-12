@@ -7,6 +7,7 @@ import { useT } from '@/lib/i18n'
 import type { ListRank } from '@/lib/listRanks'
 import type { Best } from '@/lib/storage'
 import type { CityFilter } from '@/lib/cityFilter'
+import styles from './Atlas.module.css'
 
 export { CITY_FILTERS, cityMatches, type CityFilter } from '@/lib/cityFilter'
 
@@ -31,7 +32,7 @@ function summary(save: { best: Record<string, Best>; unlocked: number }, ranks: 
     /** hatırası eksik şehirler ve eksik sayısı */
     missing: open.map((l) => [l, 3 - (save.best[l.id]?.items.filter(Boolean).length ?? 0)] as const).filter(([, n]) => n > 0),
     nogold: open.filter((l) => !goldOf(l)),
-    notlead: open.filter((l) => save.best[l.id] && ranks[l.id]?.myRank !== 1),
+    notlead: open.filter((l) => ranks[l.id]?.myRank !== 1),
     locked: LEVELS.length - open.length,
   }
 }
@@ -40,7 +41,7 @@ function summary(save: { best: Record<string, Best>; unlocked: number }, ranks: 
  * Şehirler ekranının başlık şeridi: geçilen şehir (ilerleme çubuğuyla), altın madalya, hatıra ve lider olunan şehir sayısı.
  * Her sayı bir düğmedir (1 Aralık 2026, kullanıcı isteği): basınca liste o eksiği gösteren süzgece geçer, altında ipucu şeridi
  * (`FilterHint`) neyin eksik olduğunu ve nasıl tamamlanacağını söyler; bir daha basınca süzgeç kalkar.
- * Dar ve alçak ekranda gizlenir (başlık ve Geri yalnız kalır; süzgeç çipleri yine listede).
+ * Dar ekranda yalnız yol ilerlemesi ve giriş yapıldıysa lider sayısı görünür. Yatay telefonda süzgeç yoktur.
  */
 export function CityStats({ save, ranks, filter, player, onFilter }: { save: { best: Record<string, Best>; unlocked: number }; ranks: Record<string, ListRank>; filter: CityFilter; /** giriş yapılmış mı (Lider süzgeci) */ player: boolean; onFilter: (f: CityFilter) => void }) {
   const t = useT()
@@ -48,7 +49,7 @@ export function CityStats({ save, ranks, filter, player, onFilter }: { save: { b
   const cell = 'city-stat flex min-w-0 flex-col items-center px-3 py-1 leading-none'
   const tap = (f: CityFilter) => ({ type: 'button' as const, 'aria-pressed': filter === f, onClick: () => onFilter(filter === f ? 'all' : f) })
   return (
-    <div className="city-stats mx-auto flex items-stretch divide-x divide-line max-md:hidden short:hidden" role="group" aria-label={t('Yolun Özeti')}>
+    <div className={`${styles.stats} city-stats mx-auto flex items-stretch short:hidden`} role="group" aria-label={t('Yolun Özeti')}>
       <button className={cell} {...tap('new')} title={t('Bitmemiş şehirleri göster')}>
         <span className="font-display text-[18px] tabular-nums text-cream">
           {s.done}
@@ -107,8 +108,8 @@ export function FilterHint({ save, ranks, filter, onPick, onClear }: { save: { b
           ? t('Kartta altın süresi yazar. Bayrak bayrak koş, hayaletinle yarış, gereksiz dönüşleri kes.')
           : t('Liderin süresini kartta gör, hayaletiyle yarış.')
   return (
-    <div className="filter-hint rise mt-1.5 grid gap-1.5 px-3 py-2 text-[13px]" role="status">
-      <div className="flex items-center justify-between gap-2">
+    <div className={`${styles.hint} filter-hint rise grid gap-1.5 px-3 py-2 text-[13px]`} role="status">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <strong className="font-display text-[14px] font-normal text-gold">{list.length ? head : t('Burada eksik yok, aferin!')}</strong>
         <button type="button" className="shrink-0 text-[12px] font-bold text-accent-2 hover:text-cream" onClick={onClear}>
           {t('✕ Süzgeci Kaldır')}
@@ -118,7 +119,7 @@ export function FilterHint({ save, ranks, filter, onPick, onClear }: { save: { b
         <>
           <span className="text-muted">{how}</span>
           <span className="flex flex-wrap gap-1">
-            {list.slice(0, 8).map((l) => {
+            {list.slice(0, 3).map((l) => {
               const miss = filter === 'missing' ? s.missing.find(([m]) => m.id === l.id)?.[1] : 0
               return (
                 <button key={l.id} type="button" className="tile-chip px-1.5 py-0.5 text-[12px] font-bold" style={{ ['--tone' as string]: 'var(--color-gold)' }} onClick={() => onPick(LEVELS.indexOf(l))}>
@@ -127,7 +128,7 @@ export function FilterHint({ save, ranks, filter, onPick, onClear }: { save: { b
                 </button>
               )
             })}
-            {list.length > 8 && <span className="self-center text-[12px] text-muted">{t('+{n} daha', { n: list.length - 8 })}</span>}
+            {list.length > 3 && <span className="self-center text-[12px] text-muted">{t('+{n} daha', { n: list.length - 3 })}</span>}
           </span>
         </>
       )}

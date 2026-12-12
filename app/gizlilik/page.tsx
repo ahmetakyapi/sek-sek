@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import SiteHeader from '@/components/SiteHeader'
+import SiteHeader, { SiteCover } from '@/components/SiteHeader'
 import { CONTACT_EMAIL, CONTACT_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -73,10 +73,10 @@ const EN: Array<[string, string[]]> = [
 function Part({ lang, title, sections, contact }: { lang: 'tr' | 'en'; title: string; sections: Array<[string, string[]]>; contact: string }) {
   return (
     <section lang={lang} className="grid gap-6">
-      <div>
+      <SiteCover city="amasya">
         <h1 className="font-display text-4xl text-cream sm:text-5xl">{title}</h1>
         <p className="mt-2 text-[13px] text-muted">{lang === 'tr' ? `Son güncelleme: ${UPDATED.tr}` : `Last updated: ${UPDATED.en}`}</p>
-      </div>
+      </SiteCover>
       {sections.map(([h, ps]) => (
         <div key={h} className="grid gap-2">
           <h2 className="font-display text-2xl text-gold">{h}</h2>

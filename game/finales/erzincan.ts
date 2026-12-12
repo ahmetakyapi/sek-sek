@@ -18,7 +18,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Tünelci Orhan Usta',
-      look: 'usta',
+      look: 'zanaatkar',
       text: 'Bu yolu köylüler kazmayla, kürekle, yıllarca oydu; kayada tünel üstüne tünel. Mercan ağız insanı geri yollar ama kızma: kayanın gözüne çıkarsın. Çıkınca hemen atlama, bir arkana bak.',
     },
   ],

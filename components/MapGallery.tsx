@@ -107,7 +107,7 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
         {m.mine && (
           <button
             type="button"
-            className={`pixel-btn px-2.5 py-1.5 text-[13px] ${armed ? 'primary' : ''}`}
+            className={`pixel-btn danger px-2.5 py-1.5 text-[13px] ${armed ? 'confirm' : ''}`}
             onClick={() => (armed ? onDelete(m) : setArmed(true))}
             onBlur={() => setArmed(false)}
           >

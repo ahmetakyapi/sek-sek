@@ -5766,71 +5766,8 @@ export function drawKeepsake(c: CanvasRenderingContext2D, city: CityKey, x: numb
 
 /* ── Ortak nesneler ───────────────────────────────────────────── */
 
-/** ışınlanma kapılarının renkleri (1 turkuaz, 2 mercan, 3 altın): dolgu ve kendi koyusundan hat */
-export const PORTAL_COLORS: Record<number, [string, string, string]> = {
-  1: ['#4fd6cc', '#1f8a84', 'rgba(79,214,204,0.22)'],
-  2: ['#ff8a6a', '#b84a32', 'rgba(255,138,106,0.22)'],
-  3: ['#f6c651', '#a87a1c', 'rgba(246,198,81,0.22)'],
-}
-
-/**
- * Işınlanma kapısı: dönen parlak halka (karonun ortası (x, y), ekran pikseli). Kendi koyusundan hat, sol üstte kenar
- * ışığı, içinde girdap gibi dönen üç yay; renk körü için ortada kapının rakamı kadar nokta. flash (0..1): az önce
- * geçildi, halka bir an büyür ve parlar.
- */
-export function drawPortal(c: CanvasRenderingContext2D, pair: number, x: number, y: number, sc: number, t: number, flash = 0): void {
-  const [col, deep, haze] = PORTAL_COLORS[pair] ?? PORTAL_COLORS[1]
-  begin(c, x, y, sc)
-  try {
-    const dir = pair % 2 ? 1 : -1
-    const s = 1 + flash * 0.25
-    c.scale(s, s)
-    glow(c, 10.5 + Math.sin(t * 3 + pair) * 0.6, haze)
-    // halkanın içi: koyu, hafif renkli
-    c.beginPath()
-    c.ellipse(0, 0, 5.6, 7, 0, 0, TAU)
-    c.fillStyle = 'rgba(24,18,36,0.45)'
-    c.fill()
-    // girdap: içte dönen üç yay
-    c.lineCap = 'round'
-    for (let i = 0; i < 3; i++) {
-      const a = dir * t * 2.6 + (i * TAU) / 3
-      c.beginPath()
-      c.ellipse(0, 0, 3.6 - i * 0.6, 4.6 - i * 0.8, 0, a, a + 1.6)
-      c.strokeStyle = col
-      c.globalAlpha = 0.55 + i * 0.12
-      c.lineWidth = 0.8
-      c.stroke()
-    }
-    c.globalAlpha = 1
-    // dış halka: önce kendi koyusundan hat, sonra dolgu rengi, sol üstte kenar ışığı
-    c.beginPath()
-    c.ellipse(0, 0, 6.6, 8, 0, 0, TAU)
-    c.strokeStyle = deep
-    c.lineWidth = 2.8
-    c.stroke()
-    c.strokeStyle = col
-    c.lineWidth = 1.8
-    c.stroke()
-    c.beginPath()
-    c.ellipse(0, 0, 6.6, 8, 0, Math.PI * 1.05, Math.PI * 1.55)
-    c.strokeStyle = 'rgba(255,255,255,0.7)'
-    c.lineWidth = 0.6
-    c.stroke()
-    // halkanın üstünde dönen ışık tanesi
-    const b = -dir * t * 1.8
-    dab(c, Math.cos(b) * 6.6, Math.sin(b) * 8, 1, 1, '#ffffff')
-    // renk körü: kapının rakamı kadar nokta
-    for (let i = 0; i < pair; i++) dab(c, (i - (pair - 1) / 2) * 2.2, 0, 0.75, 0.75, '#fff7e6')
-    if (flash > 0) {
-      c.globalAlpha = flash * 0.6
-      glow(c, 9, '#ffffff')
-      c.globalAlpha = 1
-    }
-  } finally {
-    end(c)
-  }
-}
+// Düzenleyici küçük resimleri oyundaki geçitle aynı çizimi kullanır.
+export { PORTAL_COLORS, drawPortal } from './portalDraw'
 
 /**
  * Gizli köprü taşı (karonun sol üstü (x, y), ekran pikseli, karo 16 birim). Sandık açılmadan: soluk kesik hatlı hayalet;

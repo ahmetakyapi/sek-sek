@@ -15,7 +15,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Murano’nun cam atölyesi: bant seni taşır, fırının sıcak havası yukarı kaldırır; tepede yana atla. Sana karşı akan bantta yavaş yürürsün, zıplayarak geç.'],
   hintsEn: ['The glassworks of Murano: the belt carries you and the furnace’s hot air lifts you up; jump sideways at the top. On a belt running against you, you walk slowly, so jump across.'],
-  npcs: [{ name: 'Cam Ustası Zorzi', look: 'usta', text: 'Murano’da camı fırının ağzında üfleriz; fırının sıcak havası tavana dek yükselir, bantlar da camı fırından fırına taşır. En sıcak fırının havasında tavana dek kal, tepede sola bak: dar rafta mavi bir göz parlar.' }],
+  npcs: [{ name: 'Cam Ustası Zorzi', look: 'zanaatkar', text: 'Murano’da camı fırının ağzında üfleriz; fırının sıcak havası tavana dek yükselir, bantlar da camı fırından fırına taşır. En sıcak fırının havasında tavana dek kal, tepede sola bak: dar rafta mavi bir göz parlar.' }],
   npcsEn: [{ name: 'Zorzi the Glassblower', text: 'On Murano we blow glass at the mouth of the furnace; the furnace’s hot air rises all the way to the ceiling, and the belts carry the glass from furnace to furnace. Stay in the hottest furnace’s air right up to the ceiling and look left at the top: a blue eye glints on the narrow shelf.' }],
   chunks: [
     [

@@ -17,6 +17,7 @@ export interface BookMap {
   w: number
   h: number
   land: string
+  relief: string
   country: Record<string, string>
   lakes?: string
   pin: Record<string, [number, number, LabelAt?]>
@@ -41,6 +42,7 @@ export interface BookMap {
 /** defterin haritası; haritası olmayan defter (ileride yenisi) kart listesiyle açılır */
 export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
   avrupa: {
+    relief: '/atlas/avrupa.webp',
     w: EU_MAP_W,
     h: EU_MAP_H,
     land: EU_LAND,
@@ -51,6 +53,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     bend: 0,
   },
   amerika: {
+    relief: '/atlas/amerika.webp',
     w: AM_MAP_W,
     h: AM_MAP_H,
     land: AM_LAND,
@@ -65,6 +68,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     compass: AM_COMPASS,
   },
   asya: {
+    relief: '/atlas/asya.webp',
     w: AS_MAP_W,
     h: AS_MAP_H,
     land: AS_LAND,

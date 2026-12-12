@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { cityThumb } from '@/game/paintings'
+import { BookTerrain } from './AtlasArt'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { BOOK_CLASS, BOOK_MAPS, legD, routeD, type BookMap, type LabelAt } from '@/components/bookMaps'
 import { ItemIcon } from '@/components/HudBits'
 import { medalFor } from '@/components/medal'
@@ -11,6 +13,7 @@ import { ALL_LEVELS, bookOpen, type BookPlace, type WorldBook } from '@/game/lev
 import type { BookId } from '@/game/types'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime, type Save } from '@/lib/storage'
+import styles from './Atlas.module.css'
 
 type State = 'done' | 'open' | 'locked' | 'soon'
 type Ring = (p: { filled: number; total: number }) => React.ReactNode
@@ -20,7 +23,7 @@ function StarRing({ filled, total }: { filled: number; total: number }) {
   const r = 38
   return (
     <svg viewBox="0 0 100 100" width={54} height={54} className="eu-ring shrink-0" aria-hidden>
-      <circle cx="50" cy="50" r="48" fill="#13206a" stroke="#e9c25a" strokeWidth="2.5" />
+      <circle cx="50" cy="50" r="48" fill="var(--color-panel)" stroke="var(--tone)" strokeWidth="2.5" />
       {Array.from({ length: total }, (_, i) => {
         const a = (i / total) * Math.PI * 2 - Math.PI / 2
         const x = 50 + Math.cos(a) * r
@@ -32,7 +35,7 @@ function StarRing({ filled, total }: { filled: number; total: number }) {
             className={on ? 'eu-star-on' : ''}
             style={{ animationDelay: `${0.25 + i * 0.07}s` }}
             d={`M${x} ${y - 6.5}l1.9 4.2 4.6.5-3.4 3.1 1 4.5-4.1-2.4-4.1 2.4 1-4.5-3.4-3.1 4.6-.5z`}
-            fill={on ? '#ffcc00' : 'none'}
+            fill={on ? 'var(--tone)' : 'none'}
             stroke={on ? '#ffe680' : 'rgba(255,204,0,0.45)'}
             strokeWidth="1.1"
           />
@@ -48,7 +51,7 @@ function CompassRing({ filled, total }: { filled: number; total: number }) {
   const needle = filled >= total ? 0 : (filled / total) * 360
   return (
     <svg viewBox="0 0 100 100" width={54} height={54} className="eu-ring shrink-0" aria-hidden>
-      <circle cx="50" cy="50" r="48" fill="#0a3a3b" stroke="#d8b45c" strokeWidth="2.5" />
+      <circle cx="50" cy="50" r="48" fill="var(--color-panel)" stroke="var(--tone)" strokeWidth="2.5" />
       <circle cx="50" cy="50" r="31" fill="none" stroke="rgba(216,180,92,0.5)" strokeWidth="1" />
       {[0, 90, 180, 270].map((d) => (
         <g key={d} transform={`rotate(${d} 50 50)`}>
@@ -70,14 +73,14 @@ function CompassRing({ filled, total }: { filled: number; total: number }) {
             className={on ? 'eu-star-on' : ''}
             style={{ animationDelay: `${0.25 + i * 0.09}s` }}
             d={`M${x} ${y - 5.5}l4.2 5.5-4.2 5.5-4.2-5.5z`}
-            fill={on ? '#7fd1ff' : 'none'}
+            fill={on ? 'var(--tone)' : 'none'}
             stroke={on ? '#e6f7ff' : 'rgba(127,209,255,0.5)'}
             strokeWidth="1.2"
           />
         )
       })}
       <g className="bk-needle" style={{ transform: `rotate(${needle}deg)` }}>
-        <path d="M50 21L53.4 50 46.6 50z" fill="#ff6f61" stroke="#5a1e18" strokeWidth="0.8" />
+        <path d="M50 21L53.4 50 46.6 50z" fill="var(--color-coral)" stroke="#5a1e18" strokeWidth="0.8" />
         <path d="M50 79L53.4 50 46.6 50z" fill="#fff6e0" stroke="#3a4a48" strokeWidth="0.8" />
       </g>
       <circle cx="50" cy="50" r="3.2" fill="#d8b45c" stroke="#5a4320" strokeWidth="0.8" />
@@ -90,7 +93,7 @@ function LanternRing({ filled, total }: { filled: number; total: number }) {
   const r = 37
   return (
     <svg viewBox="0 0 100 100" width={54} height={54} className="eu-ring shrink-0" aria-hidden>
-      <circle cx="50" cy="50" r="48" fill="#4e0d1b" stroke="#e3b04b" strokeWidth="2.5" />
+      <circle cx="50" cy="50" r="48" fill="var(--color-panel)" stroke="var(--tone)" strokeWidth="2.5" />
       <circle cx="50" cy="50" r="17" fill="#e3b04b" stroke="#8a5a10" strokeWidth="1.5" />
       <circle cx="50" cy="50" r="13" fill="none" stroke="#8a5a10" strokeWidth="0.8" opacity="0.7" />
       <rect x="45" y="45" width="10" height="10" fill="#4e0d1b" stroke="#8a5a10" strokeWidth="1" />
@@ -104,7 +107,7 @@ function LanternRing({ filled, total }: { filled: number; total: number }) {
           <g key={i} transform={`translate(${x} ${y})`}>
             <g className={on ? 'eu-star-on' : ''} style={{ animationDelay: `${0.25 + i * 0.09}s` }}>
               {on && <circle r="8.5" fill="rgba(255,190,90,0.28)" />}
-              <rect x="-4.2" y="-5.4" width="8.4" height="10.8" rx="3.8" fill={on ? '#ff5a3c' : 'none'} stroke={line} strokeWidth="1.2" />
+              <rect x="-4.2" y="-5.4" width="8.4" height="10.8" rx="3.8" fill={on ? 'var(--tone)' : 'none'} stroke={line} strokeWidth="1.2" />
               <path d="M-2.6-6.6h5.2M-2.6 6.6h5.2M0 5.4v3.4" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
             </g>
           </g>
@@ -117,9 +120,9 @@ function LanternRing({ filled, total }: { filled: number; total: number }) {
 /** Avrupa'nın kağıt uçağı */
 function Plane() {
   return (
-    <g>
-      <path d="M-15 0L13 -9 4 0 13 9z" fill="#fff8e6" stroke="#5a4320" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M4 0L13 -9" stroke="#5a4320" strokeWidth="1.5" />
+    <g transform="scale(-1 1)">
+      <path d="M-15 0L13 -9 4 0 13 9z" fill="var(--color-cream)" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M4 0L13 -9" stroke="var(--color-ink)" strokeWidth="1.5" />
     </g>
   )
 }
@@ -128,8 +131,8 @@ function Plane() {
 function PropPlane() {
   return (
     <g strokeLinejoin="round">
-      <path d="M5 -1.8L-1 -16 -5.5 -16 -3.5 -1.8zM5 1.8L-1 16 -5.5 16 -3.5 1.8z" fill="#7fd1ff" stroke="#0a3a3b" strokeWidth="1.6" />
-      <path d="M-11 -1.2L-15 -7 -18 -7 -16 -1zM-11 1.2L-15 7 -18 7 -16 1z" fill="#7fd1ff" stroke="#0a3a3b" strokeWidth="1.4" />
+      <path d="M5 -1.8L-1 -16 -5.5 -16 -3.5 -1.8zM5 1.8L-1 16 -5.5 16 -3.5 1.8z" fill="var(--color-accent)" stroke="var(--color-ink)" strokeWidth="1.6" />
+      <path d="M-11 -1.2L-15 -7 -18 -7 -16 -1zM-11 1.2L-15 7 -18 7 -16 1z" fill="var(--color-accent)" stroke="var(--color-ink)" strokeWidth="1.4" />
       <path d="M15 0C13 -3 -6 -3.2 -17 -1.4L-17 1.4C-6 3.2 13 3 15 0z" fill="#fff6e0" stroke="#0a3a3b" strokeWidth="1.8" />
       <path d="M16.5 -7L16.5 7" stroke="#0a3a3b" strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
     </g>
@@ -143,7 +146,7 @@ function Crane() {
       <path d="M-3 0L3 -17 8 0 3 17z" fill="#fff1de" stroke="#7a1a2a" strokeWidth="1.6" />
       <path d="M3 -17L3 17" stroke="#7a1a2a" strokeWidth="0.9" opacity="0.5" />
       <path d="M-17 0L-4 -3.2 13 0 -4 3.2z" fill="#ffd9cc" stroke="#7a1a2a" strokeWidth="1.5" />
-      <path d="M13 0L18.5 -2.6 16 0z" fill="#ff5a3c" stroke="#7a1a2a" strokeWidth="1.1" />
+      <path d="M13 0L18.5 -2.6 16 0z" fill="var(--color-coral)" stroke="var(--color-ink)" strokeWidth="1.1" />
     </g>
   )
 }
@@ -160,9 +163,6 @@ function Ornaments({ map, still, lng }: { map: BookMap; still: boolean; lng: 'tr
   const t = useT()
   return (
     <g aria-hidden>
-      {map.peaks?.map(([x, y], i) => (
-        <path key={i} d={`M${x - 11} ${y + 7}L${x} ${y - 9}L${x + 11} ${y + 7}`} className="bk-peak" />
-      ))}
       {map.silk && (
         <>
           <path d={routeD(map.silk, 0)} className="bk-silk-bed" />
@@ -205,53 +205,56 @@ function labelAt(at: LabelAt | undefined, state: State) {
   return { x: 0, y: open ? -56 : -22, anchor: 'middle' as const }
 }
 
+// Orta Avrupa'nın yakın duraklarını ve kıyıdaki adları birbirinden uzağa aç.
+const LABELS: Partial<Record<string, LabelAt>> = { viyana: 'left', budapeste: 'right', prag: 'right', londra: 'left', buenosaires: 'down' }
+
 type PlanCity = {
   p: BookPlace
   i: number
   raw: WorldBook['levels'][number] | undefined
   state: State
+  previous?: BookPlace
 }
 
-/** seçili şehrin notu (geniş ekranda): giriş yazısı, boss, hatıra, rekor, Oyna */
-function CityNote({ c, lng, best, onPlay, compact }: { c: PlanCity; lng: 'tr' | 'en'; best: Save['best'][string] | undefined; onPlay: (idx: number) => void; /** dikey haritanın yanında: liste sığsın diye kısa */ compact?: boolean }) {
+function UnlockCondition({ previous }: { previous: BookPlace }) {
   const t = useT()
-  const lv = c.raw ? localize(c.raw, lng) : null
-  const name = lng === 'en' ? c.p.nameEn : c.p.name
-  const boss = c.raw ? BOSSES[c.raw.city] : null
+  const lng = useLang()
   return (
-    <div key={c.p.id} className={`eu-note hidden min-h-0 flex-col gap-2 overflow-hidden p-4 wide:flex ${compact ? 'shrink-0' : 'flex-1'}`}>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-display text-[24px] leading-none text-[var(--bk-cream)]">{name}</span>
-        <span className="text-[13px] font-semibold text-[var(--bk-muted)]">
-          {lng === 'en' ? c.p.countryEn : c.p.country}
-          {lv ? ` · ${lv.subtitle}` : ''}
-        </span>
-      </div>
-      {lv ? (
-        <>
-          <p className={`text-[14px] leading-snug text-[var(--bk-text)] ${compact ? 'line-clamp-2' : 'line-clamp-3 [@media(max-height:760px)]:line-clamp-2'}`}>{lv.intro}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-2 text-[13px] font-bold">
-            <span className="flex items-center gap-1.5 rounded-sm bg-[var(--bk-deep)]/80 px-2 py-1 text-[var(--bk-cream)]">
-              <ItemIcon city={c.raw!.city} taken size={18} />
-              {lv.item}
-            </span>
-            {boss && (
-              <span className="rounded-sm bg-[var(--bk-deep)]/80 px-2 py-1 text-[var(--bk-boss)]">
-                {t('Boss: {name}', {
-                  name: lng === 'en' ? boss.nameEn : boss.name,
-                })}
-              </span>
-            )}
-            {best && <span className="rounded-sm bg-[var(--bk-deep)]/80 px-2 py-1 tabular-nums text-[var(--bk-gold)]">{formatTime(best.timeMs)}</span>}
-            {(c.state === 'open' || c.state === 'done') && (
-              <button className="pixel-btn cta ml-auto" tabIndex={-1} aria-hidden onClick={() => onPlay(ALL_LEVELS.findIndex((l) => l.id === c.raw!.id))}>
-                {c.state === 'done' ? t('▶ Yeniden Oyna') : t('▶ Oyna')}
-              </button>
-            )}
+    <span className={`${styles.condition} mt-auto text-[12px] font-semibold`}>
+      <svg width={13} height={13} viewBox="-10 -10 20 20" aria-hidden><Lock /></svg>
+      {t('{city} bitince açılır', { city: lng === 'en' ? previous.nameEn : previous.name })}
+    </span>
+  )
+}
+
+/** Seçili şehrin imzası. Uzun giriş yazısı şehrin kendi kartında. */
+function CityNote({ c, lng, onPlay }: { c: PlanCity; lng: 'tr' | 'en'; onPlay: (idx: number) => void }) {
+  const t = useT()
+  const { raw, state, p } = c
+  const lv = raw ? localize(raw, lng) : null
+  const name = lng === 'en' ? p.nameEn : p.name
+  const boss = raw ? BOSSES[raw.city] : null
+  return (
+    <div className={`eu-note ${styles.note}`}>
+      {raw && <span key={p.id} className={styles.backdrop} aria-hidden style={{ backgroundImage: `url(${cityThumb(raw.id)})` }} />}
+      <div key={`${p.id}-text`} className={`min-w-0 ${styles.summary}`}>
+        <h3 className="font-display text-2xl leading-tight">{name}</h3>
+        {state === 'locked' && c.previous ? (
+          <UnlockCondition previous={c.previous} />
+        ) : (
+          <p className="text-[13px] font-semibold text-muted">{lv ? lv.subtitle : t('Yakında')}</p>
+        )}
+        {lv && (
+          <div className={styles.details}>
+            <span><ItemIcon city={lv.city} taken size={20} />{lv.item}</span>
+            {boss && <span>{t('Boss: {name}', { name: lng === 'en' ? boss.nameEn : boss.name })}</span>}
           </div>
-        </>
-      ) : (
-        <p className="text-[14px] leading-snug text-[var(--bk-muted)]">{t('Bu sayfa henüz boş: Gezgin’in yolu yakında buradan da geçecek.')}</p>
+        )}
+      </div>
+      {raw && (state === 'open' || state === 'done') && (
+        <button className="pixel-btn primary cta" onClick={() => onPlay(ALL_LEVELS.indexOf(raw))}>
+          {ic(state === 'done' ? t('▶ Yeniden Oyna') : t('▶ Oyna'))}
+        </button>
       )}
     </div>
   )
@@ -261,7 +264,7 @@ function CityNote({ c, lng, best, onPlay, compact }: { c: PlanCity; lng: 'tr' | 
  * Yurt dışı defterinin haritalı ekranı (Avrupa 11 Aralık 2026; Amerika ve Asya 12 Aralık 2026, aynı bileşen). Her defterin
  * kendi kapağı ve rengi (`.eu-book` + `.bk-<id>`), ilerleme halkası (Avrupa yıldız, Amerika pusula, Asya fener) ve taşıtı
  * (kağıt uçak, pervaneli uçak, kâğıt turna). Solda İstanbul'dan çıkan rotanın çizildiği harita (`bookMaps.ts`; iğneler, biten
- * şehirde altın pul, plandaki ülkeler biten/açık şehre göre boyanır), altında (dikey haritada yanında) seçili şehrin notu;
+ * şehirde turkuaz pul, plandaki ülkeler biten/açık şehre göre boyanır), altında (dikey haritada yanında) seçili şehrin notu;
  * sağda şehir kartları (`li[data-city]`). Şehirler sırayla açılır (ilki her zaman açık); plandaki henüz yapılmamış şehirler
  * "Yakında" durur. Haritası olmayan defter yalnız kartlarla açılır.
  */
@@ -275,7 +278,13 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
   const done = levels.filter((l) => save.best[l.id]).length
   const items = levels.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0), 0)
   const [still, setStill] = useState(true)
-  useEffect(() => setStill(window.matchMedia('(prefers-reduced-motion: reduce)').matches), [])
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setStill(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
   const [focus, setFocus] = useState<string | null>(null)
   const listRef = useRef<HTMLOListElement>(null)
 
@@ -284,92 +293,84 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
       bookPlan.map((p, i) => {
         const raw = levels.find((l) => l.id === p.id)
         const state: State = !raw ? 'soon' : save.best[raw.id] ? 'done' : bookOpen(p.id, save.best) ? 'open' : 'locked'
-        return { p, i, raw, state }
+        return { p, i, raw, state, previous: bookPlan[i - 1] }
       }),
     [bookPlan, levels, save.best],
   )
   const reach = plan.findIndex((c) => c.state !== 'done')
-  const shown = focus ?? plan[Math.max(0, reach)]?.p.id ?? plan[0]?.p.id
+  const upcoming = plan.filter((c) => c.state === 'soon').length
+  const start = plan[Math.max(0, reach)]?.p.id
+  const shown = focus ?? start
+  // İlerleyen yolcuda listeyi ilk şehre başlatma. Yalnız liste kayar, panel yerinde kalır.
+  useEffect(() => {
+    const list = listRef.current
+    const entry = list?.querySelector<HTMLElement>(`[data-city="${start}"]`)
+    if (!list || !entry) return
+    list.scrollTop = Math.max(0, entry.offsetTop - (list.clientHeight - entry.offsetHeight) / 2)
+  }, [start])
   const sel = plan.find((c) => c.p.id === shown)
   const pick = (id: string) => {
     setFocus(id)
     const el = listRef.current?.querySelector<HTMLElement>(`[data-city="${id}"]`)
-    el?.scrollIntoView({
-      block: 'nearest',
-      behavior: still ? 'auto' : 'smooth',
-    })
+    if (el && listRef.current) {
+      const list = listRef.current
+      list.scrollTo({ top: el.offsetTop - (list.clientHeight - el.offsetHeight) / 2, behavior: still ? 'instant' : 'smooth' })
+    }
     el?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus({
       preventScroll: true,
     })
   }
-  const note = sel && <CityNote c={sel} lng={lng} best={sel.raw ? save.best[sel.raw.id] : undefined} onPlay={onPlay} compact={portrait} />
+  const note = sel && <CityNote c={sel} lng={lng} onPlay={onPlay} />
 
   return (
     <Overlay>
-      <div className={`rise eu-book ${BOOK_CLASS[book.id]} flex max-h-[calc(100dvh-32px)] w-full max-w-6xl flex-col p-4 sm:p-6 short:py-3`} style={{ ['--tone' as string]: book.tone }}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <look.Ring filled={done} total={plan.length} />
-            <div className="min-w-0">
-              <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-3xl leading-none text-[var(--bk-cream)] short:text-2xl">
-                {t(book.name)}
-                <span className="font-mono text-[13px] font-bold text-[var(--bk-gold)]">{t('{n}/{m} bitti', { n: done, m: plan.length })}</span>
-              </h2>
-              {book.blurb && <p className="mt-1.5 text-[14px] text-[var(--bk-muted)] max-sm:hidden short:hidden">{t(book.blurb)}</p>}
-            </div>
+      <div className={`${styles.book} rise eu-book ${BOOK_CLASS[book.id]} flex max-h-[calc(100dvh-32px)] w-full max-w-6xl flex-col`} data-portrait={portrait || undefined}>
+        <header className={styles.header}>
+          <look.Ring filled={done} total={plan.length} />
+          <div className="min-w-0">
+            <h2 className="font-display text-3xl leading-tight">{t(book.name)}</h2>
+            <p className={styles.progress}>
+              <span>{t('{n}/{m} bitti', { n: done, m: plan.length })}</span>
+              <span>{t('Hatıra {n}/{m}', { n: items, m: levels.length * 3 })}</span>
+              {upcoming > 0 && <span>{t('{n} şehir yakında', { n: upcoming })}</span>}
+            </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             {onEnding && <PostcardButton book={book} best={save.best} onOpen={onEnding} />}
             <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
               {ic(t('← Geri'))}
             </button>
           </div>
-        </div>
+        </header>
 
-        <div
-          className={`mt-3 grid min-h-0 flex-1 grid-cols-1 gap-4 short:grid-rows-1 ${
-            !map ? 'grid-rows-1' : portrait ? 'grid-rows-[auto_minmax(0,1fr)] wide:grid-cols-[auto_minmax(0,1fr)] wide:grid-rows-1' : 'grid-rows-[auto_minmax(0,1fr)] wide:grid-cols-[1.2fr_1fr] wide:grid-rows-1'
-          }`}
-        >
-          {/* harita (yatay telefonda yer yok: yalnız liste) */}
+        <div className={styles.layout} data-map={!!map}>
           {map && (
-            <div className="flex min-h-0 flex-col gap-3 short:hidden">
-              <figure className={`eu-map relative m-0 shrink-0 overflow-hidden rounded-md ${portrait ? 'mx-auto h-[38dvh] wide:h-[min(calc(100dvh_-_190px),780px)]' : ''}`} style={{ aspectRatio: `${map.w} / ${map.h}` }}>
-                <RouteMap map={map} plan={plan} reach={reach} focus={focus} still={still} lng={lng} Vehicle={look.Vehicle} label={t('{book} rotası', { book: t(book.name) })} onPick={pick} onHover={setFocus} />
-                <figcaption className="pointer-events-none absolute bottom-2 left-2 flex flex-wrap gap-1.5 text-[12px] font-bold">
-                  <span className="rounded-sm bg-[var(--bk-deep)]/85 px-2 py-0.5 text-[var(--bk-gold)]">{t('Hatıra {n}/{m}', { n: items, m: levels.length * 3 })}</span>
-                  <span className="rounded-sm bg-[var(--bk-deep)]/85 px-2 py-0.5 text-[var(--bk-cream)] max-[380px]:hidden">
-                    {t('{n} şehir yakında', {
-                      n: plan.filter((c) => c.state === 'soon').length,
-                    })}
-                  </span>
-                </figcaption>
+            <div className={styles.frame}>
+              <figure className={`eu-map ${styles.map}`} style={{ aspectRatio: `${map.w} / ${map.h}` }}>
+                <RouteMap map={map} plan={plan} reach={reach} focus={shown} still={still} lng={lng} Vehicle={look.Vehicle} label={t('{book} rotası', { book: t(book.name) })} onPick={pick} onHover={setFocus} />
               </figure>
               {!portrait && note}
             </div>
           )}
 
-          {/* şehir kartları (dikey haritada üstünde seçili şehrin notu) */}
-          <div className={portrait ? 'flex min-h-0 flex-col gap-3' : 'contents'}>
+          {/* Dikey harita yanında şehir kartlarının üstüne, yatay haritada altına not düşülür. */}
+          <div className={styles.stack}>
             {portrait && note}
-            <ol
-              ref={listRef}
-              className={`stagger overlay-scroll grid min-h-0 grid-cols-1 content-start gap-2 pr-1 min-[560px]:grid-cols-2 overflow-y-auto ${!map ? 'wide:grid-cols-3' : portrait ? 'flex-1 wide:grid-cols-[repeat(auto-fill,minmax(250px,1fr))]' : 'wide:grid-cols-1'}`}
-            >
-              {plan.map(({ p, i, raw, state }) => {
+            <ol ref={listRef} className={`${styles.list} stagger overlay-scroll`}>
+              {plan.map(({ p, i, raw, state, previous }) => {
                 const lv = raw ? localize(raw, lng) : null
                 const best = raw ? save.best[raw.id] : undefined
-                const medal = raw && best ? medalFor(raw, best.timeMs) : null
+                const medal = raw && best && !best.stale ? medalFor(raw, best.timeMs) : null
                 const name = lng === 'en' ? p.nameEn : p.name
                 const country = lng === 'en' ? p.countryEn : p.country
                 const open = state === 'open' || state === 'done'
                 return (
-                  <li key={p.id} data-city={p.id} onMouseEnter={() => setFocus(p.id)}>
+                  <li key={p.id} data-city={p.id} data-status={state} onPointerMove={(e) => e.pointerType === 'mouse' && setFocus(p.id)}>
                     <button
-                      className={`eu-card group relative flex w-full items-stretch gap-3 overflow-hidden text-left ${open ? 'eu-card-open' : 'eu-card-shut'} ${focus === p.id ? 'eu-card-focus' : ''}`}
+                      className={`eu-card group relative flex w-full items-stretch gap-3 overflow-hidden text-left ${open ? 'eu-card-open' : 'eu-card-shut'} ${shown === p.id ? 'eu-card-focus' : ''}`}
                       disabled={!open}
                       onFocus={() => setFocus(p.id)}
-                      onClick={() => raw && onPlay(ALL_LEVELS.findIndex((l) => l.id === raw.id))}
+                      onClick={() => raw && onPlay(ALL_LEVELS.indexOf(raw))}
                       aria-label={
                         open
                           ? t('{city} oyna', { city: name })
@@ -384,8 +385,8 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
                         {raw ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={`/sehirler/${raw.id}.webp`}
-                            alt=""
+                            src={cityThumb(raw.id)}
+                            alt="" loading="lazy" decoding="async"
                             className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 ${open ? '' : 'opacity-50 grayscale'}`}
                             style={{ objectPosition: '40% 70%' }}
                           />
@@ -398,8 +399,8 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2 pr-3">
                         <span className="flex items-center justify-between gap-2">
-                          <span className={`font-display text-[19px] leading-tight ${open ? 'text-[var(--bk-cream)]' : 'text-[var(--bk-cream)]/60'}`}>
-                            <span className="mr-1.5 font-mono text-[12px] text-[var(--bk-gold)]/80">{i + 1}</span>
+                          <span className={`font-display text-[19px] leading-tight ${open ? 'text-cream' : 'text-muted'}`}>
+                            <span className={`${styles.order} mr-1.5 font-mono text-[12px]`}>{i + 1}</span>
                             {name}
                           </span>
                           {medal && <MedalBadge medal={medal} />}
@@ -410,12 +411,8 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
                         </span>
                         {state === 'soon' ? (
                           <span className="mt-auto w-fit rounded-sm border border-dashed border-[var(--bk-gold)]/50 px-2 py-0.5 text-[12px] font-bold text-[var(--bk-gold)]/85">{t('Yakında')}</span>
-                        ) : state === 'locked' ? (
-                          <span className="mt-auto text-[12px] font-semibold text-[var(--bk-muted)]">
-                            {t('🔒 {city} bitince açılır', {
-                              city: lng === 'en' ? bookPlan[i - 1].nameEn : bookPlan[i - 1].name,
-                            })}
-                          </span>
+                        ) : state === 'locked' && previous ? (
+                          <UnlockCondition previous={previous} />
                         ) : (
                           <span className="mt-auto flex items-center justify-between gap-2">
                             <span className="flex items-center gap-1">
@@ -424,7 +421,7 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
                               ))}
                             </span>
                             <span className="font-display text-[15px] tabular-nums text-[var(--bk-cream)]">
-                              {best ? formatTime(best.timeMs) : <span className="eu-play text-[13px] font-bold text-[var(--bk-gold)]">{t('▶ Oyna')}</span>}
+                              {best && !best.stale ? formatTime(best.timeMs) : <span className="eu-play text-[13px] font-bold text-[var(--bk-gold)]">{t('▶ Oyna')}</span>}
                             </span>
                           </span>
                         )}
@@ -441,7 +438,17 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
   )
 }
 
-/** harita: deniz, kara, boyanan ülkeler, süsler, rota (soluk kesik bütün plan, altın gidilen yol), taşıt, İstanbul, iğneler */
+function Lock() {
+  return (
+    <g fill="currentColor">
+      <path d="M-4-1v-3a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      <rect x="-7" y="-2" width="14" height="10" rx="2" />
+      <circle cy="2.7" r="1.6" fill="var(--tm-paper, var(--color-ink))" />
+    </g>
+  )
+}
+
+/** Deniz, kara, defter süsleri, rota, taşıt ve şehirler. */
 function RouteMap({
   map,
   plan,
@@ -467,35 +474,29 @@ function RouteMap({
   onHover: (id: string) => void
 }) {
   const { w, h, origin, bend } = map
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const t = useT()
   // kenardaki okta yön: batı kenarında +1, doğu kenarında -1 (ok dışa, yazı içe)
   const side = origin.edge === 'e' ? -1 : 1
-  // yol İstanbul'dan çıkar (haritada değilse kenardaki oktan), planın sırasıyla gider; biten ve sıradaki şehre dek altın
+  // İlk durak İstanbul. Harita dışındaysa yol kenardaki işaretten çıkar.
   const start: [number, number] = origin.edge ? [origin.at[0] + side * 30, origin.at[1]] : origin.at
   const route = [start, ...plan.map((c) => [map.pin[c.p.id][0], map.pin[c.p.id][1]] as [number, number])]
-  const goldTo = reach < 0 ? plan.length : reach + 1
-  const from = route[goldTo - 1]
-  const to = route[goldTo]
+  const visited = reach < 0 ? plan.length : reach
+  const current = plan[reach]?.state === 'open' ? legD(route[reach], route[reach + 1], bend) : null
+  const selected = plan.findIndex((city) => city.p.id === focus)
+  const preview = selected >= 0 && selected !== reach ? legD(route[selected], route[selected + 1], bend) : null
+  const marker = selected >= 0 ? route[selected + 1] : null
   const tint = (code: string) => {
     const cs = plan.filter((c) => c.p.code === code)
     if (!cs.length) return code === map.home ? 'eu-c-home' : 'eu-c-land'
-    if (cs.some((c) => c.state === 'done')) return 'eu-c-done'
     if (cs.some((c) => c.state === 'open')) return 'eu-c-open'
+    if (cs.some((c) => c.state === 'done')) return 'eu-c-done'
     return 'eu-c-soon'
   }
   const istanbul = lng === 'en' ? 'Istanbul' : 'İstanbul'
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="block h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
-      <defs>
-        <radialGradient id="eu-sea" cx="0.4" cy="0.3" r="0.9">
-          <stop offset="0" className="bk-sea-1" />
-          <stop offset="1" className="bk-sea-2" />
-        </radialGradient>
-        <pattern id="eu-wave" width="40" height="22" patternUnits="userSpaceOnUse">
-          <path d="M0 11q10-7 20 0t20 0" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="2" />
-        </pattern>
-      </defs>
-      <rect width={w} height={h} fill="url(#eu-sea)" />
-      <rect width={w} height={h} fill="url(#eu-wave)" className={still ? '' : 'eu-waves'} />
+    <svg viewBox={`0 0 ${w} ${h}`} className="block h-full w-full" preserveAspectRatio="xMidYMid meet" role="group" aria-label={label}>
+      <BookTerrain id={uid} map={map} tint={tint} />
       {map.equator !== undefined && (
         <g aria-hidden>
           <path d={`M0 ${map.equator}H${w}`} className="bk-equator" />
@@ -504,18 +505,38 @@ function RouteMap({
           </text>
         </g>
       )}
-      <path d={map.land} className="eu-c-land" />
-      {Object.entries(map.country).map(([code, path]) => (
-        <path key={code} d={path} className={tint(code)} />
-      ))}
-      {map.lakes && <path d={map.lakes} className="bk-lake" />}
       <Ornaments map={map} still={still} lng={lng} />
-      {/* rota: soluk kesik çizgi bütün plan, altın çizgi gidilen yol (açılışta çizilir) */}
-      <path d={routeD(route, bend)} fill="none" className="bk-route-soon" strokeWidth="4" strokeDasharray="2 12" strokeLinecap="round" />
-      <path d={routeD(route.slice(0, goldTo + 1), bend)} pathLength={1} fill="none" className={`bk-route ${still ? '' : 'eu-route'}`} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      {!still && to && (
-        <g>
-          <animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" path={legD(from, to, bend)} keyTimes="0;1" keySplines="0.45 0 0.55 1" calcMode="spline" />
+      {/* Gidilen yol turkuaz, sıradaki açık yol altın. Kilitli durağın bağlantısı kesik kalır. */}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" aria-hidden>
+        <path d={routeD(route, bend)} className="bk-route-soon" strokeWidth="4" strokeDasharray="2 12" />
+        {visited > 0 && (
+          <g opacity=".8">
+            <path d={routeD(route.slice(0, visited + 1), bend)} stroke="var(--tm-paper)" strokeWidth="10" opacity=".63" />
+            <path d={routeD(route.slice(0, visited + 1), bend)} pathLength={1} className={still ? '' : 'eu-route'} stroke="var(--tm-route)" strokeWidth="5" />
+          </g>
+        )}
+        {current && (
+          <>
+            <path d={current} stroke="var(--tm-paper)" strokeWidth="11" opacity=".58" />
+            <path d={current} pathLength={1} className={`bk-route ${still ? '' : 'eu-route'}`} strokeWidth="6" />
+          </>
+        )}
+        {preview && (
+          <path
+            key={focus}
+            d={preview}
+            pathLength={1}
+            stroke="var(--tm-route)"
+            strokeWidth="5"
+            className={styles.trace}
+            strokeDasharray={selected < visited ? '1' : '0.035 0.045'}
+            data-future={selected >= visited || undefined}
+          />
+        )}
+      </g>
+      {!still && current && (
+        <g pointerEvents="none" aria-hidden>
+          <animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" path={current} keyTimes="0;1" keySplines="0.45 0 0.55 1" calcMode="spline" />
           <Vehicle />
         </g>
       )}
@@ -538,12 +559,45 @@ function RouteMap({
           </>
         )}
       </g>
+      {marker && (
+        <g aria-hidden className={styles.selection} style={{ transform: `translate(${marker[0]}px, ${marker[1]}px)` }}>
+          <circle r="21" stroke="var(--tm-paper)" strokeWidth="7" />
+          <circle r="21" strokeWidth="3.8" fill="var(--tm-gold)" fillOpacity=".15" />
+        </g>
+      )}
       {plan.map(({ p, i, state }) => {
         const [x, y, at] = map.pin[p.id]
         const name = lng === 'en' ? p.nameEn : p.name
-        const lab = labelAt(at, state)
+        const lab = labelAt(LABELS[p.id] ?? at, state)
         return (
-          <g key={p.id} transform={`translate(${x} ${y})`} className={`eu-pin eu-pin-${state} ${focus === p.id ? 'eu-pin-focus' : ''}`} onClick={() => onPick(p.id)} onMouseEnter={() => onHover(p.id)}>
+          <g
+            key={p.id}
+            transform={`translate(${x} ${y})`}
+            className={`eu-pin eu-pin-${state} ${focus === p.id ? 'eu-pin-focus' : ''}`}
+            role="button"
+            aria-label={state === 'locked' ? t('{city}: Kilitli', { city: name }) : state === 'soon' ? t('{city}: yakında', { city: name }) : name}
+            aria-pressed={focus === p.id}
+            tabIndex={focus === p.id ? 0 : -1}
+            data-stop={i}
+            data-nonav
+            onClick={() => onPick(p.id)}
+            onPointerMove={(e) => e.pointerType === 'mouse' && onHover(p.id)}
+            onFocus={(e) => e.currentTarget.matches(':focus-visible') && onHover(p.id)}
+            onKeyDown={(e) => {
+              if (e.altKey || e.ctrlKey || e.metaKey) return
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onPick(p.id)
+                return
+              }
+              const to = ({ ArrowLeft: i - 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowDown: i + 1, Home: 0, End: plan.length - 1 } as Record<string, number>)[e.key]
+              if (to === undefined) return
+              e.preventDefault()
+              const index = Math.max(0, Math.min(plan.length - 1, to))
+              e.currentTarget.ownerSVGElement?.querySelector<SVGGElement>(`[data-stop="${index}"]`)?.focus({ preventScroll: true })
+            }}
+          >
+            <circle r="29" fill="transparent" className={styles.keyboard} />
             <g className="eu-pin-in" style={{ animationDelay: `${0.15 + i * 0.06}s` }}>
               <g className="eu-pin-zoom">
                 {state === 'open' && !still && <circle r="12" className="eu-pulse" />}
@@ -559,7 +613,10 @@ function RouteMap({
                       <circle cy="-32" r="5" className="bk-pin-eye" />
                     </>
                   ) : state === 'locked' ? (
-                    <circle r="10" className="bk-pin-lock" strokeWidth="2.5" />
+                    <g className={styles.lock}>
+                      <circle r="14" className="bk-pin-lock" strokeWidth="2.5" />
+                      <Lock />
+                    </g>
                   ) : (
                     <circle r="9" className="bk-pin-soon" strokeWidth="2.5" strokeDasharray="4 4" />
                   )}

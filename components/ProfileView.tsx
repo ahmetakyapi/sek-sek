@@ -1,24 +1,26 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { cityThumb } from '@/game/paintings'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Portrait from '@/components/Portrait'
 import { MedalBadge } from '@/components/ui'
 import { ACHIEVEMENTS } from '@/lib/achievements'
 import { SCARVES, scarfFor } from '@/lib/extras'
 import { LEVELS } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
-import type { ProfileCity, ProfileData } from '@/lib/profile'
+import { bestCity, type ProfileCity, type ProfileData } from '@/lib/profile'
 import { formatTime } from '@/lib/storage'
+import styles from './Progress.module.css'
 
 /** kürsü renkleri: altın, gümüş, bronz (skor tablosuyla aynı) */
 const PODIUM = ['#ffcc66', '#d7dde6', '#d08a52']
-/** yolcunun kendi atkısının rengi: kartın tonu (Uktun turkuaz, Memo kırmızı) */
-const OWN_TINT: Record<string, string> = { uktun: '#5ad6c6', memo: '#e0574f' }
+/** Kartlarda atkının koyu yüzey üstünde seçilebilen açık tonu kullanılır. */
+export const HERO_TINT = { uktun: '#ff725b', memo: '#e0574f', lina: '#e8c88a', teo: '#6a8ee0', defne: '#e07a5a', ayaz: '#c8505a', lale: '#f0b43a' }
 
 /** Kartın tonu: seçili atkının rengi, kendi atkısıysa yolcunun rengi */
 export function tintOf(d: Pick<ProfileData, 'scarf' | 'hero'>) {
   const s = scarfFor(d.scarf)
-  return s.id === SCARVES[0].id ? (OWN_TINT[d.hero] ?? OWN_TINT.uktun) : s.color
+  return s.id === SCARVES[0].id ? HERO_TINT[d.hero] : s.color
 }
 
 /** Bütün şehirlerin toplam en iyi süresi */
@@ -58,16 +60,16 @@ export function TotalsGrid({ data, className = '' }: { data: ProfileData; classN
     ['★', t('Altın Madalya'), t('Altın'), data.totals.golds, n],
   ]
   return (
-    <dl className={`pf-totals ${className}`}>
+    <dl className={`pf-totals ${styles.metrics} ${className}`}>
       {totals.map(([g, k, sk, v, max]) => (
         <div key={k} className={`pf-tot ${v === max ? 'pf-tot-full' : ''}`}>
-          <dt className="pf-tot-k" title={k}>
+          <dt className="pf-tot-k" title={k} aria-label={k}>
             <span aria-hidden>{g}</span> <span className="pf-tot-long">{k}</span>
             <span className="pf-tot-short" aria-hidden>
               {sk}
             </span>
           </dt>
-          <dd className="pf-tot-v">
+          <dd className="pf-tot-v" aria-label={`${v}/${max}`}>
             {v}
             <small>/{max}</small>
           </dd>
@@ -113,36 +115,59 @@ export function Collected({ c }: { c: ProfileCity }) {
   )
 }
 
+const medals = ['altin', 'gumus', 'bronz'] as const
+
 function CityRow({ c }: { c: ProfileCity }) {
   const t = useT()
   const lang = useLang()
   const l = LEVELS.find((x) => x.id === c.id)!
+  const [expanded, setExpanded] = useState(false)
+  const details = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (expanded) details.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [expanded])
+  const earned = c.medal ? medals.indexOf(c.medal) : medals.length
+  const gap = earned > 0 ? c.timeMs - l.medals[earned - 1] * 1000 : 0
   return (
-    <li className="pf-row" data-full={c.full ? '1' : undefined}>
-      <span className="plate shrink-0 justify-self-start text-[11px]">
-        <span>{String(l.plate).padStart(2, '0')}</span>
-      </span>
-      <span className="min-w-0">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-[14px] font-semibold leading-tight text-cream">{localize(l, lang).name}</span>
-          {c.full && (
-            <span className="pf-tag" title={t('Üç hatıra, pul ve nazar aynı koşuda')}>
-              %100
-            </span>
-          )}
+    <li className={styles.entry}>
+      <button type="button" className={`pf-row ${styles.city}`} data-full={c.full ? '1' : undefined} aria-expanded={expanded} title={t('Madalya Süreleri')} onClick={() => setExpanded((v) => !v)}>
+        <span className="plate shrink-0 justify-self-start text-[11px]">
+          <span>{String(l.plate).padStart(2, '0')}</span>
         </span>
-        <span className="pf-col-sm">
+        <span className="min-w-0">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+            <span className="min-w-0 break-words text-[14px] font-semibold leading-tight text-cream">{localize(l, lang).name}</span>
+            {c.full && (
+              <span className="pf-tag" title={t('Üç hatıra, pul ve nazar aynı koşuda')}>
+                %100
+              </span>
+            )}
+          </span>
+          <span className="pf-col-sm">
+            <Collected c={c} />
+          </span>
+        </span>
+        <span className="pf-col-lg">
           <Collected c={c} />
         </span>
-      </span>
-      <span className="pf-col-lg">
-        <Collected c={c} />
-      </span>
-      <span className="pf-time">
-        <span className="inline-flex w-4 justify-center">{c.medal && <MedalBadge medal={c.medal} />}</span>
-        {formatTime(c.timeMs)}
-      </span>
-      <span className="pf-rank">{c.rank ? `#${c.rank}` : <span className="text-muted">✕{c.deaths}</span>}</span>
+        <span className="pf-time">
+          <span className="inline-flex w-4 justify-center">{c.medal && <MedalBadge medal={c.medal} />}</span>
+          {formatTime(c.timeMs)}
+        </span>
+        <span className="pf-rank">{c.rank ? `#${c.rank}` : <span className="text-muted">✕{c.deaths}</span>}</span>
+      </button>
+      {expanded && (
+        <div ref={details} className={styles.medals} role="group" aria-label={t('Madalya Süreleri')}>
+          <img className={styles.landscape} src={cityThumb(l.id)} alt="" width={800} height={420} />
+          {medals.map((m, i) => (
+            <dl key={m} className={earned === i ? 'text-gold' : ''}>
+              <dt><MedalBadge medal={m} />{[t('Altın'), t('Gümüş'), t('Bronz')][i]}</dt>
+              <dd>{formatTime(l.medals[i] * 1000)}</dd>
+            </dl>
+          ))}
+          {gap > 0 && <p>{t('Sıradaki madalyaya {s}', { s: formatTime(Math.ceil(gap / 100) * 100) })}</p>}
+        </div>
+      )}
     </li>
   )
 }
@@ -169,6 +194,7 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
   const mins = Math.round(data.playMs / 60000)
   const Heading = `h${headingLevel}` as 'h1' | 'h2'
   const fresh = done === 0
+  const featured = useMemo(() => bestCity(data)?.id ?? LEVELS[0].id, [data])
   const podiumChips = ([1, 2, 3] as const).filter((r) => data.podium[r])
   const [filter, setFilter] = useState<Filter>('hepsi')
   const ranked = Object.values(data.cities).some((c) => c.rank)
@@ -193,12 +219,13 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
     ['tam', '%100'],
     ['eksik', t('Eksik')],
   ]
-  const sorts: [Sort, string][] = [['plaka', t('Plaka')], ['sure', t('Süre')], ...(ranked ? ([['sira', t('Sıra')]] as [Sort, string][]) : [])]
+  const sorts: [Sort, string][] = [['plaka', t('Plaka No')], ['sure', t('Süre')], ...(ranked ? ([['sira', t('Sıra')]] as [Sort, string][]) : [])]
 
   return (
-    <div className={`pf ${fit ? 'pf-fit' : ''}`} style={{ ['--tint' as string]: tintOf(data) }}>
+    <div className={`pf ${fit ? `pf-fit ${styles.profile}` : ''}`} style={{ ['--tint' as string]: tintOf(data) }}>
       <div className="pf-side">
-        <section className="pf-ident" aria-label={t('Kimlik')}>
+        <section className={`pf-ident ${styles.identity}`} aria-label={t('Kimlik')}>
+          <img className={styles.landscape} src={cityThumb(featured)} alt="" width={800} height={420} />
           <div className="pf-portrait" aria-hidden>
             <Portrait id={data.hero} className="w-full" scarf={own ? null : { color: scarf.color, shade: scarf.shade }} accessory={data.kit} />
           </div>
@@ -214,7 +241,7 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
                 {lang === 'en' ? scarf.nameEn : scarf.name}
               </p>
             )}
-            <p className="mt-1 text-[13px] text-muted">{since ? t('{d} tarihinden beri yolda.', { d: since }) : t('Yolculuk sürüyor.')}</p>
+            {since && <p className="mt-1 text-[13px] text-muted">{t('{d} tarihinden beri yolda.', { d: since })}</p>}
             {podiumChips.length > 0 && (
               <p className="mt-1.5 flex flex-wrap gap-1.5" aria-label={t('Haftalık Turnuva kürsüleri')}>
                 {podiumChips.map((r) => (
@@ -283,10 +310,10 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
         </section>
       </div>
 
-      <section className="pf-main" aria-label={t('Şehir Şehir')}>
-        <div className="pf-head">
+      <section className="pf-main" aria-label={t('Şehirler')}>
+        <div className={`pf-head ${styles.cityHead}`}>
           <h3 className="pf-h">
-            {t('Şehir Şehir')} <span className="text-[13px] font-normal tabular-nums text-muted">{done}/{n}</span>
+            {t('Şehirler')} <span className="text-[13px] font-normal tabular-nums text-muted">{done}/{n}</span>
           </h3>
           {!fresh && (
             <div className="pf-tools">
@@ -310,13 +337,12 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
         <div className="pf-table">
           {fresh ? (
             <div className="pf-empty">
-              <b className="block font-display text-[17px] text-cream">{t('Yolun Başındaki Yolcu')}</b>
               {t('İlk şehir bitince süre, madalya ve hatıralar burada sıralanır.')}
             </div>
           ) : (
             <>
               <div className="pf-row pf-row-h" aria-hidden>
-                <span>{t('Plaka')}</span>
+                <span>{t('Plaka No')}</span>
                 <span>{t('Şehir')}</span>
                 <span className="pf-col-lg">{t('Toplananlar')}</span>
                 <span className="text-right">{t('Süre')}</span>

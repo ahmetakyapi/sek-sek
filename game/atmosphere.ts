@@ -77,6 +77,12 @@ export function moodOf(s: CityStyle): Mood {
   }
 }
 
+/** Adın tamamı kullanılır. Aynı harfle başlayan eşit uzunlukta iki şehir aynı manzarayı paylaşmaz. */
+function citySeed(city: CityKey, seed: number) {
+  for (let i = 0; i < city.length; i++) seed = (Math.imul(seed, 31) + city.charCodeAt(i)) | 0
+  return seed
+}
+
 interface Mite {
   kind: Kind
   /** derinlik 0 uzak, 1 orta, 2 ön (büyük, bulanık) */
@@ -89,21 +95,32 @@ interface Mite {
   hue: number
 }
 
-/** Süzülenlerin hızı ve sallanışı (ekran CSS pikseli / sn); test edilebilir saf hesap */
-export function driftAt(kind: Kind, t: number, m: { phase: number; speed: number }): { dx: number; dy: number } {
+/** Süzülenlerin yer değiştirmesi (CSS pikseli). Yalnız sabit hız zamanla çarpılır.
+ * Esinti sınırlı kalır, uzun koşuda yapraklar hızlanıp ekranı taramaz. */
+export function driftAt(kind: Kind, t: number, m: { phase: number; speed: number }, out = { dx: 0, dy: 0 }) {
   const p = m.phase + t
   switch (kind) {
     case 'leaf':
-      return { dx: 18 * m.speed + Math.sin(p * 1.1) * 14, dy: 14 * m.speed + Math.cos(p * 1.7) * 6 }
+      out.dx = 18 * m.speed * t + Math.sin(p * 1.1) * 12
+      out.dy = 14 * m.speed * t + Math.cos(p * 1.7) * 3.5
+      break
     case 'petal':
-      return { dx: 14 * m.speed + Math.sin(p * 1.6) * 10, dy: 10 * m.speed + Math.cos(p * 1.2) * 5 }
+      out.dx = 14 * m.speed * t + Math.sin(p * 1.6) * 7
+      out.dy = 10 * m.speed * t + Math.cos(p * 1.2) * 4
+      break
     case 'snow':
-      return { dx: Math.sin(p * 0.9) * 9, dy: 16 * m.speed }
+      out.dx = Math.sin(p * 0.9) * 10
+      out.dy = 16 * m.speed * t
+      break
     case 'firefly':
-      return { dx: Math.sin(p * 0.7) * 10, dy: Math.cos(p * 0.9) * 8 }
+      out.dx = Math.sin(p * 0.7) * 10
+      out.dy = Math.cos(p * 0.9) * 8
+      break
     default:
-      return { dx: 4 * m.speed + Math.sin(p * 0.5) * 3, dy: -2 * m.speed + Math.cos(p * 0.6) * 3 }
+      out.dx = 4 * m.speed * t + Math.sin(p * 0.5) * 6
+      out.dy = Math.sin(t * 0.6 + m.phase) * 10
   }
+  return out
 }
 
 const LEAF_COLORS = ['#e8742a', '#d8452a', '#f0a830', '#b8582a', '#e8c040']
@@ -114,6 +131,7 @@ export class Atmosphere {
   private l: Ctx
   private mites: Mite[] = []
   private sprites = new Map<string, HTMLCanvasElement>()
+  private drift = { dx: 0, dy: 0 }
 
   readonly mood: Mood
 
@@ -121,7 +139,7 @@ export class Atmosphere {
     this.mood = moodOf(style)
     this.lightCv = document.createElement('canvas')
     this.l = this.lightCv.getContext('2d')!
-    const r = rng(city.length * 977 + city.charCodeAt(0) * 31)
+    const r = rng(citySeed(city, 977))
     for (let i = 0; i < 46; i++) {
       const z = i < 22 ? 0 : i < 40 ? 1 : 2
       this.mites.push({
@@ -313,14 +331,13 @@ export class Atmosphere {
     const alphas = [0.55, 0.8, 0.55]
     for (const mt of this.mites) {
       if ((mt.kind === 'firefly' && night < 0.3) || (!rich && mt.z !== 1)) continue
-      const d = driftAt(mt.kind, t, mt)
+      const d = driftAt(mt.kind, t, mt, this.drift)
       const span = W + 80 * css
       const spanY = H + 80 * css
-      const ox = mt.x * span + t * d.dx * css - camX * scale * par[mt.z] * 0.35
-      const oy = mt.y * spanY + t * (mt.kind === 'mote' ? 0 : 1) * d.dy * css - camY * scale * par[mt.z] * 0.25
+      const ox = mt.x * span + d.dx * css - camX * scale * par[mt.z] * 0.35
+      const oy = mt.y * spanY + d.dy * css - camY * scale * par[mt.z] * 0.25
       const px = (((ox % span) + span) % span) - 40 * css
-      let py = (((oy % spanY) + spanY) % spanY) - 40 * css
-      if (mt.kind === 'mote') py += Math.sin(t * 0.6 + mt.phase) * 10 * css
+      const py = (((oy % spanY) + spanY) % spanY) - 40 * css
       const size = Math.round(sizes[mt.z] * css * (mt.kind === 'mote' ? 1.4 : 1))
       const img = this.sprite(mt.kind, mt.hue, size, Math.round(blurs[mt.z] * css))
       const twinkle = mt.kind === 'mote' ? 0.55 + 0.45 * Math.sin(t * 1.3 + mt.phase * 3) : 1
@@ -485,74 +502,130 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
   c.putImageData(img, 0, 0)
 }
 
-/**
- * Boyalı bulutlar: yuvarlak öbeklerin birleşimi, tepesi ışık renginde yanar, altı gökyüzünün gölgeli rengine döner.
- * Şehir başına birkaç imge bir kez çizilir (dünya tamponu çözünürlüğünde; tampon yumuşak büyütülür), sonra çok yavaş
- * süzülür ve kameradan çok az kayar.
- */
-/** Bulut imgeleri arka tamponun en yüksek katında çizilir (tampon 3 kata kadar çıkar) */
+/** Şehir başına 4-5 küçük resim. Gövde tek bir dış hat, üstündeki fırça darbeleri ve
+ * ufka karışan ince lifler yalnız yüklemede boyanır. */
 const CLOUD_K = 3
 
 export class Clouds {
-  private sprites: HTMLCanvasElement[] = []
-  private place: { x: number; y: number; s: number; v: number }[] = []
+  private place: { x: number; y: number; image: HTMLCanvasElement; v: number }[] = []
 
   constructor(city: CityKey, style: CityStyle, mood: Mood) {
-    const r = rng(city.charCodeAt(1) * 401 + city.length * 17)
-    const grey = style.weather === 'rain' || style.weather === 'storm' || style.weather === 'snow'
-    const top = mix(hex(style.sky[1]), [255, 255, 255], grey ? 0.25 : 0.55)
-    const lit = mix(top, mood.key, grey ? 0.15 : 0.45)
-    const under = mix(hex(style.sky[0]), mood.shade, grey ? 0.25 : 0.35)
+    const r = rng(citySeed(city, 401))
+    const wet = style.weather === 'rain' || style.weather === 'storm'
+    const grey = wet || style.weather === 'snow'
+    const wind = style.weather === 'gulls' || style.weather === 'dust'
+    const top = mix(hex(style.sky[1]), [255, 255, 255], grey ? 0.36 : 0.61)
+    const lit = mix(top, mood.key, grey ? 0.16 : 0.46)
+    const rim = mix(lit, [255, 252, 230], grey ? 0.26 : 0.64)
+    const under = mix(hex(style.sky[1]), mood.shade, wet ? 0.52 : 0.31)
     const n = grey ? 5 : 4
+    const offset = r()
     for (let i = 0; i < n; i++) {
-      const w = 70 + Math.floor(r() * 90)
-      const h = Math.round(w * (0.32 + r() * 0.12))
+      // Uzakta ince tüller, yakında ışıklı kümeler. Yağmurda ağır, kıyıda rüzgârla uzamış.
+      const thin = i % 2 === 0
+      const w = 88 + Math.floor(r() * 66)
+      const h = Math.round(w * ((thin ? 0.14 : wet ? 0.38 : wind ? 0.26 : 0.32) + r() * 0.075))
       const cv = document.createElement('canvas')
       cv.width = w * CLOUD_K
       cv.height = h * CLOUD_K
       const c = cv.getContext('2d')!
-      c.scale(CLOUD_K, CLOUD_K)
-      const puffs: [number, number, number][] = []
-      const k = 5 + Math.floor(r() * 4)
-      for (let j = 0; j < k; j++) {
-        const u = (j + 0.5) / k
-        const rad = h * (0.22 + Math.sin(u * Math.PI) * 0.26 + r() * 0.08)
-        puffs.push([w * (0.12 + u * 0.76), h - rad * 0.9 - h * 0.08, rad])
+      c.scale(cv.width / 100, cv.height / 40)
+      if (r() < 0.5) {
+        c.translate(100, 0)
+        c.scale(-1, 1)
       }
-      // gövde: dikey geçiş (ışık → gölge), öbeklerin birleşimine kırpılır
-      c.beginPath()
-      for (const [x, y, rad] of puffs) {
-        c.moveTo(x + rad, y)
-        c.arc(x, y, rad, 0, Math.PI * 2)
+      const peak = 39 + r() * 20
+      const shoulder = 13 + r() * 6
+      const rise = 14 + r() * 8
+      const bank = new Path2D()
+      bank.moveTo(2, 31)
+      bank.quadraticCurveTo(6, 28, 12, 28)
+      bank.bezierCurveTo(14, 23, 19, 20, 23, 22)
+      if (thin) {
+        bank.bezierCurveTo(peak - 23, 20, peak - 16, 10, peak - 6, 12)
+        bank.bezierCurveTo(peak, shoulder - 7, peak + 7, 6, peak + 13, rise - 4)
+        bank.quadraticCurveTo(peak + 15, rise - 4, peak + 18, rise)
+      } else {
+        bank.quadraticCurveTo(peak - 17, shoulder - 1, peak - 14, shoulder)
+        bank.quadraticCurveTo(peak - 11, shoulder - 9, peak - 6, 9)
+        bank.bezierCurveTo(peak, 2, peak + 8, 2, peak + 10, rise - 6)
+        bank.quadraticCurveTo(peak + 16, rise - 7, peak + 18, rise)
       }
-      c.rect(w * 0.12, h * 0.55, w * 0.76, h * 0.37)
-      const g = c.createLinearGradient(0, 0, 0, h)
-      g.addColorStop(0, rgba(lit, 0.95))
-      g.addColorStop(0.55, rgba(mix(lit, under, 0.45), 0.9))
-      g.addColorStop(1, rgba(under, 0.75))
+      bank.bezierCurveTo(74, rise - 1, 78, 20, 81, 25)
+      bank.quadraticCurveTo(85, 24, 88, 28)
+      bank.quadraticCurveTo(94, 28, 99, 31)
+      bank.bezierCurveTo(80, 30, 75, 36, 55, 33)
+      bank.bezierCurveTo(40, 36, 30, 30, 2, 31)
+      bank.closePath()
+      const g = c.createLinearGradient(0, 3, 0, 35)
+      g.addColorStop(0, rgba(lit, 0.92))
+      g.addColorStop(0.48, rgba(mix(lit, top, 0.55), 0.75))
+      g.addColorStop(0.82, rgba(under, 0.62))
+      g.addColorStop(1, rgba(under, 0.09))
+      c.globalAlpha = thin ? 0.6 : 0.88
       c.fillStyle = g
-      c.fill()
-      // öbeklerin tepesinde ışık
-      for (const [x, y, rad] of puffs) {
-        c.fillStyle = rgba(mix(lit, [255, 255, 255], 0.35), 0.5)
+      c.fill(bank)
+      c.save()
+      c.clip(bank)
+      // Tepeye vuran ışık ve gövdenin içinde öne kıvrılan iki kat. Gölge alt kenarda dağılır.
+      const silver = c.createLinearGradient(0, 3, 0, 30)
+      silver.addColorStop(0, rgba(rim, 0.89))
+      silver.addColorStop(0.65, rgba(lit, 0.55))
+      silver.addColorStop(1, rgba(lit, 0))
+      c.lineWidth = 1.4
+      c.strokeStyle = silver
+      c.stroke(bank)
+      for (let j = 0; j < 2; j++) {
+        const x = peak + (j ? 10 : -12)
+        const y = j ? 25 : 20
         c.beginPath()
-        c.ellipse(x - rad * 0.2, y - rad * 0.35, rad * 0.55, rad * 0.4, 0, 0, Math.PI * 2)
+        c.moveTo(x - 21, y + 6)
+        c.quadraticCurveTo(x - 17, y - 2, x - 8, y)
+        c.bezierCurveTo(x - 5, y - 9, x + 4, y - 8, x + 7, y - 3)
+        c.quadraticCurveTo(x + 15, y - 6, x + 19, y + 1)
+        c.bezierCurveTo(x + 12, y, x + 1, y + 8, x - 21, y + 6)
+        const fold = c.createLinearGradient(0, y - 7, 0, y + 5)
+        fold.addColorStop(0, rgba(rim, 0.42))
+        fold.addColorStop(0.36, rgba(lit, 0.16))
+        fold.addColorStop(1, rgba(under, 0))
+        c.fillStyle = fold
         c.fill()
       }
-      this.sprites.push(cv)
-      this.place.push({ x: r(), y: 0.08 + r() * 0.32, s: i, v: 1.2 + r() * 2 })
+      // İnce yatay boya izi. Lifler kabın dışına taşmaz.
+      for (let j = 0; j < 32; j++) {
+        const x = 12 + r() * 72
+        const y = 6 + r() * 25
+        c.fillStyle = rgba(j % 3 ? rim : under, 0.1)
+        c.beginPath()
+        c.moveTo(x, y)
+        c.quadraticCurveTo(x + 3, y - r() * 1.8, x + 4 + r() * 11, y - 0.5)
+        c.fill()
+      }
+      c.restore()
+      c.fillStyle = rgba(lit, grey ? 0.18 : 0.27)
+      for (let j = 0; j < 3; j++) {
+        const x = 2 + r() * 60
+        const y = 33 + r() * 6
+        c.beginPath()
+        c.moveTo(x, y)
+        c.quadraticCurveTo(x + 7, y - 2, x + 14 + r() * 21, y - 0.4)
+        c.quadraticCurveTo(x + 11, y + 0.5, x, y)
+        c.fill()
+      }
+      this.place.push({ x: offset + (i + r() * 0.32) / n, y: (thin ? 0.24 : 0.055) + r() * 0.11, image: cv, v: (thin ? 0.9 : 1.75) + r() * 0.85 })
     }
   }
 
   draw(b: CanvasRenderingContext2D, vw: number, vh: number, t: number, cx: number) {
-    // kesirli konum, yumuşak örnekleme: bulut yavaş süzülürken piksel piksel zıplamasın
+    const smoothing = b.imageSmoothingEnabled
     b.imageSmoothingEnabled = true
     const span = vw + 200
     for (const p of this.place) {
-      const cv = this.sprites[p.s]
+      const cv = p.image
       const x = ((((p.x * span + t * p.v - cx * 0.04) % span) + span) % span) - 160
-      b.drawImage(cv, x, p.y * vh, cv.width / CLOUD_K, cv.height / CLOUD_K)
+      const width = cv.width / CLOUD_K
+      if (x + width > 0 && x < vw) b.drawImage(cv, x, p.y * vh, width, cv.height / CLOUD_K)
     }
-    b.imageSmoothingEnabled = false
+    b.imageSmoothingEnabled = smoothing
   }
 }

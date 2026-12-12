@@ -34,6 +34,8 @@ const GLOSS = 'rgba(255,255,255,0.5)'
 const BODY_DY = 6
 
 export interface PortraitOpts {
+  /** Mağazada manzara karttan gelir. */
+  transparent?: boolean
   /** oyuncunun seçtiği atkı (lib/extras.ts SCARVES): renk ve gölgesi */
   scarf?: string
   scarfS?: string
@@ -58,6 +60,8 @@ const BACKDROP: Record<Look, [string, string]> = {
   teyze: ['#cfe6d6', '#8fbfa8'],
   usta: ['#f8dcaa', '#e6a672'],
   genc: ['#e4dcf6', '#a89ad6'],
+  rehber: ['#f3cdba', '#9295b4'],
+  zanaatkar: ['#ffe4ac', '#ce8961'],
   coban: ['#d2e6ee', '#92bcd2'],
   ozan: ['#f4dc9e', '#d8a45c'],
 }
@@ -2434,7 +2438,7 @@ function headPart(c: Ctx, h: HeadCtx) {
 
 /**
  * Portreyi (w x h) kutusuna çizer: kutuyu doldurur, taban ortalanır. t: saniye (nefes, saç, göz kırpma).
- * Fon dahil bütün kutu boyanır; çerçeveyi çağıran çizer.
+ * Varsayılan olarak fon dahil bütün kutu boyanır. Çerçeveyi çağıran çizer.
  */
 export function drawPortrait(c: Ctx, look: Look, w: number, h: number, t: number, opts: PortraitOpts = {}) {
   const kit = withOwnHead(look, opts.acc ?? NO_KIT)
@@ -2453,6 +2457,7 @@ export function drawPortrait(c: Ctx, look: Look, w: number, h: number, t: number
   // gölge bandı portrenin birimine göre: kökeni sol üstte (karakterin kutusu tabana göredir, alt yarı ters gölgelenirdi)
   setShadeBox([-60, -80, 220, 280])
   c.save()
+  if (opts.transparent) c.clearRect(0, 0, w, h)
   c.beginPath()
   c.rect(0, 0, w, h)
   c.clip()
@@ -2460,7 +2465,7 @@ export function drawPortrait(c: Ctx, look: Look, w: number, h: number, t: number
   c.translate(w / 2, h)
   c.scale(k, k)
   c.translate(-PORTRAIT_W / 2, -PORTRAIT_H)
-  background(c, look, s)
+  if (!opts.transparent) background(c, look, s)
   if (opts.face) {
     // yalnız baş: saçın tepesinden çeneye kare kırpım (küçük gösterge pulu). 26 Kasım 2026: kırpım genişledi, alın,
     // saç ve baş aksesuarı (fiyonk, şapka) kesilmiyordu, yüz kutuyu dolduruyordu
@@ -2513,7 +2518,7 @@ export function drawPortrait(c: Ctx, look: Look, w: number, h: number, t: number
   ink(INKW)
   shoulders(c, look, s)
   ink(MID_INKW)
-  if (look === 'genc') hoodie(c, s)
+  if (look === 'genc' || look === 'rehber') hoodie(c, s)
   else collar(c, look, s)
   propFront(c, s, kit.back === 'yok')
   if (kit.back === 'heybe') bagStrap(c)

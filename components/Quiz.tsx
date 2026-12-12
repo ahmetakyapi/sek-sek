@@ -1,4 +1,5 @@
 'use client'
+import { cityThumb } from '@/game/paintings'
 import { useEffect, useRef, useState } from 'react'
 import { Overlay, ic } from '@/components/ui'
 import { LEVELS } from '@/game/levels'
@@ -162,7 +163,7 @@ export function QuizScreen({ mark, pool, onFinish, onBack }: { mark: QuizMark | 
             const right = pick && id === q.city
             const wrong = pick === id && id !== q.city
             return (
-              <button key={id} className={`pixel-btn hit justify-start gap-2 px-3 text-left ${right ? 'primary' : ''} ${wrong ? 'opacity-70 line-through' : ''}`} onClick={() => answer(id)} disabled={!!pick && !right && !wrong} aria-pressed={pick === id}>
+              <button key={id} className={`pixel-btn hit justify-start gap-2 px-3 text-left ${right ? 'chosen' : wrong ? 'danger line-through' : ''}`} onClick={() => answer(id)} disabled={!!pick && !right && !wrong} aria-pressed={pick === id}>
                 <kbd className="mode-kbd shrink-0 max-sm:hidden">{k + 1}</kbd>
                 <span className="truncate">{byId(id).name}</span>
                 {right && <span className="ml-auto shrink-0">✓</span>}
@@ -174,7 +175,7 @@ export function QuizScreen({ mark, pool, onFinish, onBack }: { mark: QuizMark | 
         {pick && (
           <div className="rise opt-card flex min-w-0 gap-3 p-3" role="status">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/sehirler/${lv.id}.webp`} alt={loc.name} className="h-[86px] w-[120px] shrink-0 rounded-sm object-cover shadow-[0_0_0_2px_#37337a] max-sm:h-[64px] max-sm:w-[80px] short:h-[60px] short:w-[84px]" />
+            <img src={cityThumb(lv.id)} alt={loc.name} className="h-[86px] w-[120px] shrink-0 rounded-sm object-cover shadow-[0_0_0_2px_#37337a] max-sm:h-[64px] max-sm:w-[80px] short:h-[60px] short:w-[84px]" />
             <div className="min-w-0 flex-1">
               <p className={`text-[14px] font-bold ${ok ? 'text-gold' : 'text-coral'}`}>
                 {ok ? <span className="count-pop inline-block">{t('Doğru! +{n}', { n: score.last })}</span> : t('Doğrusu: {city}', { city: loc.name })}

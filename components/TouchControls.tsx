@@ -1,9 +1,10 @@
 'use client'
 
 import { useT } from '@/lib/i18n'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { InputManager } from '@/game/input'
 import { haptic } from '@/components/ui'
+import styles from './TouchControls.module.css'
 
 type Kind = 'jump' | 'dash'
 
@@ -15,42 +16,81 @@ type Kind = 'jump' | 'dash'
  *   Başparmak ZIPLA'dan DASH'a kayınca kaldırmadan geçiş olur.
  */
 export default function TouchControls({ input, big = false, canDash = true, focus = null }: { input: InputManager; big?: boolean; canDash?: boolean; focus?: 'stick' | 'jump' | 'dash' | null }) {
-  const [stick, setStick] = useState<{ ox: number; oy: number; x: number; y: number } | null>(null)
   const [pressed, setPressed] = useState({ jump: false, dash: false })
-  const stickId = useRef<number | null>(null)
-  /** joystick bölgesinin ekrandaki sol üst köşesi: parmak ekran koordinatında, çizim bölgeye göre */
-  const zone = useRef({ x: 0, y: 0 })
+  const fingers = useRef(new Map<number, Kind>())
+  const dial = useRef<HTMLDivElement>(null)
+  const knob = useRef<HTMLSpanElement>(null)
+  const stick = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null)
   const R = big ? 56 : 46
-  const jumpD = big ? 112 : 94
-  const dashD = big ? 92 : 78
 
-  const move = (e: React.PointerEvent, ox: number, oy: number) => {
-    let dx = e.clientX - ox
-    let dy = e.clientY - oy
+  // Merkez, yön ve tutamak aynı olayda güncellenir. Sürükleme sırasında React çizimi gerekmez.
+  const move = (e: React.PointerEvent) => {
+    const origin = stick.current
+    const ring = dial.current
+    if (!origin || e.pointerId !== origin.id || !ring || !knob.current) return
+    let dx = e.clientX - origin.x
+    let dy = e.clientY - origin.y
     const len = Math.hypot(dx, dy)
     if (len > R) {
-      // merkez parmağın peşinden gelir: ters yöne dönmek için parmak yalnız R kadar geri gider
-      ox += dx * (1 - R / len)
-      oy += dy * (1 - R / len)
-      dx = (dx / len) * R
-      dy = (dy / len) * R
+      dx *= R / len
+      dy *= R / len
+      origin.x = e.clientX - dx
+      origin.y = e.clientY - dy
     }
-    input.touch.x = dx / R
-    input.touch.y = dy / R
-    setStick({ ox, oy, x: dx, y: dy })
+    const x = dx / R
+    const y = dy / R
+    input.touch.x = x
+    input.touch.y = y
+    ring.style.transform = `translate3d(${origin.x - origin.left - R - 14}px, ${origin.y - origin.top - R - 14}px, 0)`
+    knob.current.style.transform = `translate3d(${dx}px, ${dy}px, 0)`
+
+    // game/input.ts ile aynı basma ve bırakma eşikleri
+    const last = ring.dataset.x
+    const dir = x < (last === 'left' ? -0.18 : -0.28) ? 'left' : x > (last === 'right' ? 0.18 : 0.28) ? 'right' : ''
+    const vertical = y < -0.5 ? 'up' : y > 0.72 && Math.abs(x) < y * 0.7 ? 'down' : ''
+    if (dir !== last) ring.dataset.x = dir
+    if (vertical !== ring.dataset.y) ring.dataset.y = vertical
   }
 
-  const end = () => {
-    stickId.current = null
+  const end = (e?: React.PointerEvent) => {
+    if (e && e.pointerId !== stick.current?.id) return
+    stick.current = null
     input.touch.x = 0
     input.touch.y = 0
-    setStick(null)
+    const ring = dial.current
+    if (ring) {
+      delete ring.dataset.held
+      delete ring.dataset.x
+      delete ring.dataset.y
+      ring.style.transform = ''
+    }
+    if (knob.current) knob.current.style.transform = ''
   }
+
+  // Uygulama arka plana alınırsa tarayıcı parmakların kalkışını bildirmeyebilir.
+  useEffect(() => {
+    const reset = () => {
+      end()
+      fingers.current.clear()
+      input.releaseJump()
+      input.releaseDash()
+    }
+    const cancel = () => {
+      reset()
+      setPressed({ jump: false, dash: false })
+    }
+    window.addEventListener('blur', cancel)
+    document.addEventListener('visibilitychange', cancel)
+    return () => {
+      window.removeEventListener('blur', cancel)
+      document.removeEventListener('visibilitychange', cancel)
+      reset()
+    }
+  }, [input])
 
   const block = (e: React.SyntheticEvent) => e.preventDefault()
 
   // her parmak hangi tuşta: başparmak ZIPLA'dan DASH'a kayınca kaldırmadan geçiş olur
-  const fingers = useRef(new Map<number, Kind>())
   const sync = () => {
     const on = [...fingers.current.values()]
     const jump = on.includes('jump')
@@ -64,8 +104,7 @@ export default function TouchControls({ input, big = false, canDash = true, focu
     setPressed((p) => (p.jump === jump && p.dash === dash ? p : { jump, dash }))
   }
   const lift = (e: React.PointerEvent) => {
-    fingers.current.delete(e.pointerId)
-    sync()
+    if (fingers.current.delete(e.pointerId)) sync()
   }
 
   const btn = (kind: Kind) => ({
@@ -90,79 +129,56 @@ export default function TouchControls({ input, big = false, canDash = true, focu
     onContextMenu: block,
   })
 
-  // okların yanması girdinin eşikleriyle aynı (game/input.ts: yukarı -0,5, aşağı 0,72 ve çoğunlukla dikey)
-  const dir = stick ? (stick.x < -R * 0.35 ? 'left' : stick.x > R * 0.35 ? 'right' : null) : null
-  const vdir = stick ? (stick.y < -R * 0.5 ? 'up' : stick.y > R * 0.72 && Math.abs(stick.x) < stick.y * 0.7 ? 'down' : null) : null
-
   const t = useT()
   return (
-    <div className="touch-layer pointer-events-none absolute inset-0 z-10" onContextMenu={block}>
-      {/* joystick bölgesi: sol yarının alt %60'ı */}
+    <div className={`touch-layer ${styles.controls}`} data-big={big} onContextMenu={block}>
       <div
-        className="pointer-events-auto absolute bottom-0 left-0 h-[60%] w-1/2"
-        onContextMenu={block}
+        className={styles.zone}
+        aria-hidden
         onPointerDown={(e) => {
-          if (stickId.current !== null) return
+          if (stick.current || !dial.current) return
           e.preventDefault()
-          stickId.current = e.pointerId
           e.currentTarget.setPointerCapture(e.pointerId)
-          const r = e.currentTarget.getBoundingClientRect()
-          zone.current = { x: r.left, y: r.top }
-          move(e, e.clientX, e.clientY)
+          const { left, top } = e.currentTarget.getBoundingClientRect()
+          stick.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left, top }
+          dial.current.dataset.held = ''
+          move(e)
         }}
-        onPointerMove={(e) => {
-          if (e.pointerId !== stickId.current || !stick) return
-          move(e, stick.ox, stick.oy)
-        }}
-        onPointerUp={(e) => e.pointerId === stickId.current && end()}
-        onPointerCancel={(e) => e.pointerId === stickId.current && end()}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerCancel={end}
+        onLostPointerCapture={end}
       >
-        {stick ? (
-          <div className="absolute" style={{ left: stick.ox - zone.current.x - R - 14, top: stick.oy - zone.current.y - R - 14 }}>
-            <div className="relative rounded-full border-2 border-white/30 bg-black/25 shadow-[inset_0_0_18px_rgba(255,255,255,0.08)]" style={{ width: (R + 14) * 2, height: (R + 14) * 2 }}>
-              <span className={`absolute left-2 top-1/2 -translate-y-1/2 text-lg ${dir === 'left' ? 'text-gold' : 'text-white/35'}`}>◀</span>
-              <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-lg ${dir === 'right' ? 'text-gold' : 'text-white/35'}`}>▶</span>
-              <span className={`absolute left-1/2 top-1 -translate-x-1/2 text-[13px] ${vdir === 'up' ? 'text-gold' : 'text-white/25'}`}>▲</span>
-              <span className={`absolute bottom-1 left-1/2 -translate-x-1/2 text-[13px] ${vdir === 'down' ? 'text-gold' : 'text-white/25'}`}>▼</span>
-            </div>
-            <div
-              className="absolute rounded-full border-2 border-white/70 bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.6),rgba(255,255,255,0.25))] shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
-              style={{ width: 56, height: 56, left: R + 14 - 28 + stick.x, top: R + 14 - 28 + stick.y }}
-            />
-          </div>
-        ) : (
-          <div
-            className={`absolute flex items-center justify-between rounded-full border-2 bg-black/15 px-4 text-lg text-white/35 ${focus === 'stick' ? 'tut-focus border-gold' : 'border-white/15'}`}
-            style={{ width: (R + 14) * 2, height: (R + 14) * 2, left: 'max(20px, env(safe-area-inset-left))', bottom: 'max(28px, env(safe-area-inset-bottom))' }}
-          >
-            <span>◀</span>
-            <span className="h-12 w-12 rounded-full border-2 border-white/25 bg-white/10" />
-            <span>▶</span>
-          </div>
-        )}
+        <div ref={dial} className={`${styles.dial} ${focus === 'stick' ? 'tut-focus' : ''}`}>
+          <svg viewBox="0 0 120 120" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="60" cy="60" r="39" stroke="currentColor" opacity=".23" strokeDasharray="1 8.42" />
+            <path className={styles.left} d="m18 52-8 8 8 8" />
+            <path className={styles.right} d="m102 52 8 8-8 8" />
+            <path className={styles.up} d="m53 17 7-7 7 7" />
+            <path className={styles.down} d="m53 103 7 7 7-7" />
+          </svg>
+          <span ref={knob} className={styles.knob} />
+        </div>
       </div>
 
-      {/* geniş zıplama bölgesi: sağ yarının alt %62'si; DASH ve ZIPLA daireleri bunun üstünde */}
-      <div className="pointer-events-auto absolute bottom-0 right-0 h-[62%] w-1/2" aria-hidden {...btn('jump')} />
-      <div
-        className="pointer-events-none absolute flex items-end gap-3"
-        style={{ right: 'max(14px, env(safe-area-inset-right))', bottom: 'max(22px, env(safe-area-inset-bottom))' }}
-      >
-        <button type="button" aria-label={t("Dash")} className="pointer-events-auto p-3" {...btn('dash')}>
-          <span
-            className={`flex flex-col items-center justify-center rounded-full border-2 font-display text-sm text-cream shadow-[inset_0_-4px_0_rgba(0,0,0,0.35)] transition-transform duration-75 ${focus === 'dash' ? 'tut-focus' : ''} ${pressed.dash ? 'translate-y-0.5 scale-95 border-gold bg-[#2f2b6a]/90 shadow-[0_0_0_5px_rgba(244,180,0,0.28)]' : canDash ? 'border-[#e2554e] bg-[radial-gradient(circle_at_32%_26%,rgba(86,78,160,0.78),rgba(30,27,70,0.72))] shadow-[0_0_12px_rgba(214,64,58,0.45),inset_0_-4px_0_rgba(0,0,0,0.3)]' : 'border-white/20 bg-[#221f4a]/50 opacity-55'}`}
-            style={{ width: dashD, height: dashD }}
-          >
-            <span className="text-xl leading-none">»</span>
+      {/* Sağ yarının alt kısmı da zıplatır. Tuşların dairesel alanları bu bölgenin önündedir. */}
+      <div className={styles.jumpZone} aria-hidden {...btn('jump')} />
+      <div className={styles.actions}>
+        <button type="button" aria-label={t('Dash')} aria-pressed={pressed.dash} data-ready={canDash} className={styles.dash} {...btn('dash')}>
+          <span className={`${styles.face} ${focus === 'dash' ? 'tut-focus' : ''}`}>
+            <svg viewBox="0 0 36 28" aria-hidden fill="currentColor">
+              <path d="M8 3h7l10 11-10 11H8l10-11ZM20 3h6l10 11-10 11h-6l10-11Z" />
+              <path d="M4 10h5M1 15h11m-6 5h2" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.3" />
+            </svg>
             {t('DASH')}
           </span>
         </button>
-        <button type="button" aria-label={t("Zıpla")} className="pointer-events-auto mb-8 p-2" {...btn('jump')}>
-          <span
-            className={`flex flex-col items-center justify-center rounded-full border-2 border-[#b4bcff] font-display text-base text-white shadow-[inset_0_-5px_0_rgba(0,0,0,0.3)] transition-transform duration-75 ${focus === 'jump' ? 'tut-focus' : ''} ${pressed.jump ? 'translate-y-0.5 scale-95 bg-[#4554d8]/95 shadow-[0_0_0_6px_rgba(180,188,255,0.3)]' : 'bg-[radial-gradient(circle_at_32%_26%,rgba(96,110,236,0.86),rgba(44,52,168,0.8))]'}`}
-            style={{ width: jumpD, height: jumpD }}
-          >
-            <span className="text-2xl leading-none">▲</span>
+        <button type="button" aria-label={t('Zıpla')} aria-pressed={pressed.jump} className={styles.jump} {...btn('jump')}>
+          <span className={`${styles.face} ${focus === 'jump' ? 'tut-focus' : ''}`}>
+            <svg viewBox="0 0 36 34" aria-hidden fill="currentColor">
+              <path d="M17 2q1-1 2 0l14 15q1 2-1 2l-10-4v13q0 2-2 2h-4q-2 0-2-2V15L4 19q-2 0-1-2Z" />
+              <path d="M8 22v5m20-5v5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.4" />
+            </svg>
             {t('ZIPLA')}
           </span>
         </button>

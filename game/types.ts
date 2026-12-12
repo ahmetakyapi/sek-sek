@@ -9,7 +9,7 @@ export interface Fact {
 
 export interface Npc {
   name: string
-  look: 'amca' | 'teyze' | 'usta' | 'genc' | 'coban' | 'ozan'
+  look: 'amca' | 'teyze' | 'usta' | 'genc' | 'coban' | 'ozan' | 'rehber' | 'zanaatkar'
   text: string
 }
 
@@ -140,10 +140,10 @@ export type GameEvent =
   | { type: 'nitro' }
   /** ışınlanma kapısından geçildi: girilen yer (x, y) ve varılan yer (tx, ty), gövde ortası; partner: co-op'ta eş mi */
   | { type: 'portal'; x: number; y: number; tx: number; ty: number; partner: boolean }
-  /** uçuş tüyü alındı */
-  | { type: 'feather'; x: number; y: number }
-  | { type: 'wing'; x: number; y: number }
-  | { type: 'wingJump'; x: number; y: number }
+  /** Tüy ve kanat etkilerinin sahibi. İki oyuncu aynı adımda ayrı güçler alabilir. */
+  | { type: 'feather'; x: number; y: number; partner: boolean }
+  | { type: 'wing'; x: number; y: number; partner: boolean }
+  | { type: 'wingJump'; x: number; y: number; partner: boolean }
   | { type: 'realm'; x: number; y: number; realm: 0 | 1; blocked: boolean }
   /** uçuşun bitmesine az kaldı */
   | { type: 'flyWarn' }

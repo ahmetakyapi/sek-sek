@@ -2508,13 +2508,13 @@ export class World {
           p.wing = false
           p.vy = -PHYS.jumpV
           p.buffer = 0
-          this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h })
+          this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h, partner: p === this.partner })
         } else if (this.level.wingAlways && p.airJump) {
           // Kanatlı kuralı: kanat halkasının havadaki zıplaması her havada bir kez (yerdekiyle aynı hız)
           p.airJump = false
           p.vy = -PHYS.jumpV
           p.buffer = 0
-          this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h })
+          this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h, partner: p === this.partner })
         }
       }
     }
@@ -3283,7 +3283,7 @@ export class World {
         r.active = false
         r.timer = WING.recharge
         b.wing = true
-        this.events.push({ type: 'wing', x: r.x + r.w / 2, y: r.y + r.h / 2 })
+        this.events.push({ type: 'wing', x: r.x + r.w / 2, y: r.y + r.h / 2, partner: b === this.partner })
       }
       for (const f of this.feathers) {
         if (!f.active || !overlap(reach(b), f)) continue
@@ -3298,7 +3298,7 @@ export class World {
           b.onPlatform = null
           b.coyote = 0
         }
-        this.events.push({ type: 'feather', x: f.x + f.w / 2, y: f.y + f.h / 2 })
+        this.events.push({ type: 'feather', x: f.x + f.w / 2, y: f.y + f.h / 2, partner: b === this.partner })
       }
       const box = this.chestBox
       if (!box || !this.hasKey) continue

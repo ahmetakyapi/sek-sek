@@ -162,7 +162,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
       <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col p-4 sm:p-6 short:max-w-[min(900px,100%)] short:py-3 wide:h-[min(700px,calc(100dvh-32px))] wide:max-w-[min(1040px,100%)]">
         <SetupHead
           title={t('Co-op')}
-          note={mode === 'yol' ? t('Bütün şehri birlikte gezin: hatıralar ve düğmeler ortak.') : mode === 'boss' ? t('Bir ya da iki boss birden, üç zorlukta.') : t('Zor şehirlerin en sıkı yerleri, madalyalı.')}
+          note={mode === 'yol' ? t('Bütün şehri birlikte gezin: hatıralar ve düğmeler ortak.') : mode === 'boss' ? t('Bir ya da iki boss birden, üç zorlukta.') : t('Kısa parkurlarda birlikte madalya kazan.')}
           onBack={onBack}
         />
         {/* kip: şehir yolu, yalnız boss'lar ya da mücadele parkuru */}
@@ -324,7 +324,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
                 </div>
               </div>
               <CardToggles.Provider value>
-                <Toggle label={t('Kurtarma')} on={plan.rescue !== false} onChange={() => set({ rescue: plan.rescue === false })} hint={t('Düşen eş {s} sn balonda bekler: yanına gidip kaldırın, bayrağa dönmeyin.', { s: RESCUE_TIME })} />
+                <Toggle label={t('Kurtarma')} on={plan.rescue !== false} onChange={() => set({ rescue: plan.rescue === false })} hint={t('Eşini kurtarmak için {s} sn içinde balona dokun.', { s: RESCUE_TIME })} />
                 <Toggle label={t('Kısa İp')} on={plan.shortRope} onChange={() => set({ shortRope: !plan.shortRope })} hint={t('Yarım ekrandan uzağa gidilmez; geride kalan öne ışınlanır.')} />
                 <Toggle label={t('Zamana Karşı')} on={plan.clock} onChange={() => set({ clock: !plan.clock })} hint={limit ? t('{s} saniye içinde bitirin, yoksa yolculuk biter.', { s: limit }) : t('Süre sınırı yok.')} />
               </CardToggles.Provider>
@@ -770,7 +770,7 @@ export default function Coop({ plan, looks, sound, keys, onKeys, onDone, onQuit 
               </li>
               {plan.rescue !== false && (
                 <li>
-                  <strong className="text-teal">{t('Kurtarma')}</strong> · {t('Düşen eşin balonuna değ, {s} sn içinde.', { s: RESCUE_TIME })}
+                  <strong className="text-teal">{t('Kurtarma')}</strong> · {t('Eşini kurtarmak için {s} sn içinde balona dokun.', { s: RESCUE_TIME })}
                 </li>
               )}
               {plan.lives > 0 && (

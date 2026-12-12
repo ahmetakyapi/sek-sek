@@ -1,0 +1,164 @@
+/* Sol yarı her ekran boyunda joystick'e kalır. Büyük düğmeler dar ekranda çapraz dizilir. */
+.controls {
+  --edge: max(14px, env(safe-area-inset-right));
+  --base: max(22px, env(safe-area-inset-bottom));
+  --jump: 110px;
+  --dash: 102px;
+  --span: calc(var(--jump) + var(--dash));
+  --stick: 120px;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.controls[data-big='true'] {
+  --jump: 128px;
+  --dash: 116px;
+  --stick: 140px;
+}
+.zone, .jumpZone {
+  position: absolute;
+  width: 50%;
+  bottom: 0;
+  pointer-events: auto;
+}
+.zone { left: 0; height: 60%; }
+.jumpZone { right: 0; height: 62%; }
+.dial {
+  position: absolute;
+  width: var(--stick);
+  height: var(--stick);
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: max(20px, env(safe-area-inset-left));
+  border-radius: 50%;
+  pointer-events: none;
+  color: #f1f6ff;
+  background: radial-gradient(circle, #171c43a6 25%, #1116305c 56%, #23284580);
+  box-shadow: inset 0 0 0 1.5px #d7efff91, inset 0 2px 2px #fff3;
+  opacity: .59;
+}
+.dial[data-held] { top: 0; left: 0; bottom: auto; opacity: 1; }
+.dial:global(.tut-focus) { opacity: 1; }
+@media (max-height: 420px) {
+  .dial { bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+/* Tutamağın altında kalan okun yönü çemberde de görünür. */
+.dial[data-held]::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+}
+.dial[data-x='left']::before { border-left-color: var(--color-gold); }
+.dial[data-x='right']::before { border-right-color: var(--color-gold); }
+.dial[data-y='up']::before { border-top-color: var(--color-gold); }
+.dial[data-y='down']::before { border-bottom-color: var(--color-gold); }
+.dial svg { width: 100%; height: 100%; }
+.dial path { stroke: currentColor; opacity: .78; }
+.dial[data-x='left'] .left, .dial[data-x='right'] .right,
+.dial[data-y='up'] .up, .dial[data-y='down'] .down {
+  opacity: 1;
+  stroke: var(--color-gold);
+  stroke-width: 4px;
+}
+.knob {
+  position: absolute;
+  inset: 29%;
+  border-radius: 50%;
+  border: 1.5px solid #e6faffac;
+  background: radial-gradient(circle at 36% 16%, #f2fcff78, #acc7ee3d 57%, #8294e16b);
+  box-shadow: inset 0 2px 1px #fff3, inset 0 -3px 0 #1b28524a, 0 3px 5px #070c323d;
+}
+.dial[data-held] .knob {
+  border-color: #befff6;
+  background: radial-gradient(circle at 36% 16%, #e2fffcdf, #61deceae 50%, #2384a49c);
+}
+.actions {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--base);
+  width: min(calc(50% - var(--edge)), calc(var(--span) + 12px));
+}
+.actions button {
+  display: grid;
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: none;
+  pointer-events: auto;
+  outline-offset: -6px;
+}
+.dash {
+  --tint: 98 241 216;
+  --face: 12 65 85;
+  left: 0;
+  bottom: 0;
+  width: var(--dash);
+  padding: 12px;
+  font-size: 12px;
+}
+.jump {
+  --tint: 255 217 131;
+  --face: 102 63 52;
+  right: 0;
+  bottom: clamp(32px, calc(var(--span) + 48px + var(--edge) - 50vw), 122px);
+  width: var(--jump);
+  padding: 8px;
+  font-size: 14px;
+}
+.face {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  pointer-events: none;
+  gap: 1px;
+  color: #fff;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-shadow: 0 1px 3px #10132c;
+  background:
+    radial-gradient(ellipse 68% 48% at 32% 4%, #ffffff42, transparent),
+    linear-gradient(145deg, rgb(var(--face) / .82), #10172dd1);
+  box-shadow:
+    inset 0 0 0 2px rgb(var(--tint) / .86),
+    inset 0 3px 0 #fff4,
+    inset 0 -5px 0 #0c102d42,
+    0 2px 5px #1012263d;
+}
+.face svg { width: 42%; height: 35%; color: rgb(var(--tint)); }
+.actions [data-ready='false'] .face {
+  --tint: 202 209 238;
+  opacity: .79;
+  background: #141b34c4;
+  box-shadow: inset 0 0 0 1px #d6dcff99;
+}
+.actions [aria-pressed='true'] .face {
+  color: white;
+  opacity: 1;
+  background: linear-gradient(155deg, rgb(var(--face) / .9), #111930ed);
+  box-shadow: inset 0 0 0 2px white, 0 0 0 5px rgb(var(--tint) / .38);
+}
+.actions [aria-pressed='true'] svg { color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .face { transition: transform 90ms ease-out, opacity 120ms ease; }
+  [aria-pressed='true'] .face { transform: translateY(2px) scale(.94); }
+  [aria-pressed='true'] .face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid rgb(var(--tint));
+    border-radius: inherit;
+    animation: pulse .23s ease-out both;
+  }
+}
+@keyframes pulse {
+  from { opacity: .95; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.36); }
+}

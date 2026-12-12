@@ -87,7 +87,7 @@ export const MAX_NPCS = 4
 export const SIGN_MAX = 140
 export const NPC_NAME_MAX = 24
 export const NPC_TEXT_MAX = 160
-export const NPC_LOOKS: Npc['look'][] = ['amca', 'teyze', 'usta', 'genc', 'coban', 'ozan']
+export const NPC_LOOKS: Npc['look'][] = ['amca', 'teyze', 'usta', 'genc', 'coban', 'ozan', 'rehber', 'zanaatkar']
 export const emptyTexts = (): CustomTexts => ({ signs: [], npcs: [] })
 
 /** Metinlerdeki ilk sorun (uzunluk, kaba söz); yoksa null */

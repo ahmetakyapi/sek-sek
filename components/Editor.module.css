@@ -1,0 +1,167 @@
+/* Çalışma alanı sakin kalır. Seçili karo ve araç aynı turkuazı paylaşır. */
+.studio:global(.ed-shell) {
+  background: radial-gradient(100% 70% at 12% 0%, var(--color-panel), var(--color-ink));
+}
+.studio :global(.ed-top) {
+  background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
+  box-shadow: inset 0 -1px 0 var(--color-line);
+}
+.studio :global(.ed-panel) {
+  background: linear-gradient(160deg, var(--color-panel), color-mix(in srgb, var(--color-ink) 54%, var(--color-panel)));
+  border: 1px solid var(--color-line);
+  border-radius: 13px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+.studio :global(.ed-canvas) {
+  border-radius: 9px;
+  box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 3px var(--color-line);
+}
+.studio :global(.ed-canvas):focus-within { border-color: var(--color-teal); }
+.studio :is(select, input, textarea) { accent-color: var(--color-teal); }
+.studio :is(select, input:not([type='checkbox']), textarea),
+.studio :global(.ed-panel) [aria-pressed],
+.studio [role='group'] button,
+.studio [role='tabpanel'] .frame {
+  border-radius: 9px;
+  border-width: 1px;
+}
+.studio :global(.ed-panel) button[aria-pressed='true'],
+.studio :global(.ed-top) button[aria-pressed='true'],
+.studio :global(.ed-panel) button[aria-selected='true'] {
+  color: var(--ink-chosen);
+  border-color: var(--color-teal);
+  background: var(--surface-chosen);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+.studio :global(.ed-panel) .tabs button[aria-selected='true'] {
+  box-shadow: inset 0 -2px 0 var(--color-teal);
+}
+.studio :global(.ed-panel) [role='tablist']:not(.tabs) button {
+  border-width: 1px;
+  border-radius: 8px;
+}
+/* Şehir örneği harita göğünün kendi rengiyle çizilir. */
+.studio button[aria-pressed] > span[aria-hidden][style*='background'] {
+  width: 19px;
+  height: 14px;
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 20%), inset 0 -4px 0 rgb(12 20 43 / 20%);
+}
+.studio button[aria-pressed='true'] > span[aria-hidden][style*='background'] {
+  border-color: var(--color-teal);
+}
+.studio :global(.ed-top) [role='group'] {gap:4px}
+.studio :global(.ed-top) select { min-height: 31px; }
+.studio :global(.ed-panel) :is(button, input, select, textarea):focus-visible,
+.studio :global(.ed-top) :focus-visible { outline: 2px solid var(--color-teal); outline-offset: -2px; }
+.tools button {
+  background: linear-gradient(var(--color-panel-2), var(--color-panel));
+  min-width: 0;
+  min-height: 33px;
+  padding-inline: 2px;
+}
+.icon {
+  display: inline-block;
+  flex: none;
+  color: var(--color-accent-2);
+  vertical-align: middle;
+}
+[aria-pressed='true'] .icon { color: var(--color-teal); }
+.studio .tabs button {
+  flex: 1 0 auto;
+  padding: 9px 3px;
+  border: 0;
+}
+@media (min-width: 560px) and (max-height: 500px), (max-width: 350px) {
+  .studio .tabs button {font-size:12px; padding-inline:2px;}
+}
+.studio :global(.ed-top) > div {mask-image:linear-gradient(to left, transparent, black 12px);}
+.studio :global(.ed-top) > div::after {content:""; flex:0 0 7px;}
+.studio :global(.ed-top) select {max-width: min(30vw, 132px);}
+.tools button:hover, .inventory button:hover {border-color:var(--color-teal);}
+.guide, .frame, .help {
+  background: linear-gradient(125deg, color-mix(in srgb, var(--color-panel-2) 68%, var(--color-panel)), var(--color-panel));
+  border: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  border-radius: 12px;
+}
+.guide {
+  display: grid;
+  gap: 5px;
+  padding: 5px 10px 9px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-teal) 17%, var(--color-panel)), var(--color-panel) 86%);
+  border-color: color-mix(in srgb, var(--color-teal) 42%, var(--color-line));
+}
+.steps { display:flex; gap:4px; flex:1; }
+.steps span { flex:1; height:4px; border-radius:4px; background:rgb(190 207 229 / 24%); }
+.steps [data-done='true'] { background:var(--color-teal); }
+.steps [aria-current] { background:var(--color-gold); }
+.actions {
+  display:grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap:7px;
+}
+.actions > :first-child {grid-column:span 2;}
+.actions > :is(button,a) {justify-content:center; font-size:13px; padding:7px 3px; min-height:37px; line-height:1.2;}
+.actions > :first-child {font-size:16px;}
+.inventory {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+}
+.inventory button {
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  border:1px solid var(--color-line);
+  padding:7px 1px 5px;
+  font-size:12px;
+  color:var(--color-muted);
+}
+.inventory strong {color:var(--color-cream); font-size:15px; font-variant-numeric:tabular-nums;}
+.frame dt { flex-shrink:0; }
+.frame dl > div { border-top:1px solid rgb(190 207 229 / 14%); padding:4px 0; }
+.help {padding:8px;}
+.strip {border-radius:7px;}
+.strip:focus-visible {outline:2px solid var(--color-teal);}
+.trial {
+  border:1px solid var(--color-teal);
+  border-radius:12px;
+  isolation:isolate;
+}
+/* Dar ekranlarda deneme, düzenleme çubuğunun alanını da kullanır. */
+.studio > main > .trial {
+  position: fixed;
+  border-radius: 0;
+  border-width: 0;
+}
+.studio > main > .trial > div:first-of-type {
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-left: max(8px, env(safe-area-inset-left));
+  padding-right: max(8px, env(safe-area-inset-right));
+}
+.hud {
+  display:flex; flex-wrap:wrap; align-items:center; gap:3px 10px; justify-content:flex-end; border:1px solid rgb(193 220 255 / 34%);
+  background:rgb(12 20 43 / 88%); border-radius:11px; padding:5px 9px; font-size:13px; font-variant-numeric:tabular-nums;
+}
+.hud span { white-space:nowrap; }
+.hud time { color:var(--color-gold); font-weight:800; }
+.finish { border:1px solid var(--color-gold); border-radius:18px; background:linear-gradient(150deg,var(--color-panel-2),var(--color-panel)); }
+@media (prefers-reduced-motion:no-preference) {
+  .studio button:is([aria-pressed], [aria-selected]) {
+    transition: color .14s ease, border-color .14s ease, background-color .14s ease;
+  }
+  .tools button .icon {transition:transform .14s ease, color .14s ease;}
+  .tools [aria-pressed='true'] .icon {transform:translateY(-1px) scale(1.05);}
+  .finish, .guide {animation:enter .18s ease-out backwards;}
+  .steps span {transition:background-color .2s;}
+}
+@keyframes enter {from{opacity:.58;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:540px), (max-height:450px) {
+  .tools button {min-height:36px;}
+  .guide {gap:2px; padding:3px 8px 6px;}
+  .studio .tabs button {padding-block:7px;}
+  .hud {font-size:12px; padding:4px 6px; gap:3px 6px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .studio button:is([aria-pressed], [aria-selected]) { transition: none; }
+}

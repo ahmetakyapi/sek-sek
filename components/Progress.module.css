@@ -1,0 +1,356 @@
+.identity {
+  isolation: isolate;
+}
+.landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .36;
+  mask-image: linear-gradient(115deg, #000 15%, #0004 70%, #0008);
+}
+.metrics > div {
+  container-type: inline-size;
+}
+.metrics :global(.pf-tot) {
+  background: linear-gradient(138deg, var(--color-panel-2), var(--color-panel));
+  border: 1px solid color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+.metrics :global(.pf-bar) > span, .meter > span {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-teal));
+}
+.metrics :global(.pf-tot-full .pf-bar) > span {
+  background: var(--color-gold);
+}
+@container (max-width: 120px) {
+  .metrics :global(.pf-tot-k .pf-tot-long) {
+    display: none;
+  }
+  .metrics :global(.pf-tot-k .pf-tot-short) {
+    display: inline;
+  }
+}
+@container (max-width: 88px) {
+  .metrics :global(.pf-tot-k) > span:first-child {
+    display: none;
+  }
+}
+@container (max-width: 64px) {
+  .metrics :global(.pf-tot-v) small {
+    display: none;
+  }
+}
+@container (max-width: 46px) {
+  .metrics :global(.pf-tot-k) > span:first-child {
+    display: inline;
+  }
+  .metrics :global(.pf-tot-k .pf-tot-short) {
+    display: none;
+  }
+}
+.entry:nth-child(even) {
+  background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+}
+.city.city {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  cursor: pointer;
+  padding-right: 24px;
+}
+.city::after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  top: calc(50% - 5px);
+  width: 7px;
+  height: 7px;
+  border: solid var(--color-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.city:hover { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+.city[aria-expanded=true] {
+  background: color-mix(in srgb, var(--color-teal) 12%, transparent);
+  color: var(--color-teal);
+}
+.city:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -3px;
+}
+.city[aria-expanded=true]::after {
+  transform: translateY(3px) rotate(225deg);
+  border-color: var(--color-teal);
+}
+.medals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  isolation: isolate;
+  position: relative;
+  margin: 0 5px 5px;
+  padding: 10px 0;
+  border-radius: 12px;
+  background: var(--color-ink);
+  overflow: hidden;
+  color: var(--color-cream);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.medals .landscape {
+  mask-image: linear-gradient(#000, #0004);
+  opacity: .25;
+}
+.medals > dl + dl {
+  border-left: 1px solid var(--color-line);
+}
+.medals dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.medals dd {
+  font: 600 16px var(--font-title), system-ui, sans-serif;
+}
+.medals > p {
+  grid-column: 1 / -1;
+  color: var(--color-teal);
+  margin-top: 6px;
+}
+.tabs.tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs > button {
+  flex-shrink: 0;
+}
+.awards {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.filter.filter > button {
+  padding-inline: 9px;
+  min-height: 36px;
+}
+.prize {
+  background-image: linear-gradient(130deg, color-mix(in srgb, var(--color-gold) 10%, transparent), transparent);
+  border-color: color-mix(in srgb, var(--color-gold) 44%, transparent);
+}
+.meter {
+  border-radius: 10px;
+}
+.rankTrack {
+  position: absolute;
+  inset: auto 14px 0;
+  height: 3px;
+  border-radius: 10px;
+  background: var(--color-line);
+  pointer-events: none;
+}
+.rankTrack > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-teal) 65%, var(--color-gold));
+  border-radius: inherit;
+  position: relative;
+}
+.rankTrack > span::after {
+  position: absolute;
+  right: -3px;
+  top: -2px;
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-cream);
+  box-shadow: 0 0 10px var(--color-gold);
+}
+@media (max-width: 440px) {
+  .sortBar.sortBar {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .sortBar.sortBar > button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rankTrack > span, .metrics :global(.pf-bar) > span, .meter > span {
+    transform-origin: left;
+    animation: fill 240ms cubic-bezier(.21,.76,.42,1) backwards;
+  }
+  .medals {
+    animation: reveal 160ms ease-out both;
+  }
+  .city::after {
+    transition: transform 160ms ease-out, border-color 130ms ease-out;
+  }
+  .city, .pin, .cityChoice, .tabs > button, .filter > button, .cityHead button {
+    transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cityChoice, .tabs > button, .filter > button, .cityHead button { transition: none; }
+}
+@keyframes fill {
+  from { transform: scaleX(0); }
+}
+@keyframes reveal {
+  from { transform: translateY(-2px); opacity: .4; }
+}
+
+/* Yüksekliği belirli panelde tablo masaüstünde kendi içinde kayar.
+   Tek sütunda ise kart ve şehirler tek yüzeyde, sekmeler yerinde kalır. */
+.profilePanel {
+  height: min(840px, calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}
+@media (max-width: 899px) and (min-height: 501px), (min-height: 501px) and (max-height: 599px), (max-width: 649px) {
+  .profile.profile {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 0 2px 6px;
+  }
+  .profile.profile :global(.pf-side) {
+    overflow: visible;
+  }
+  .profile.profile :global(.pf-main),
+  .profile.profile :global(.pf-table) {
+    flex: none;
+    overflow: visible;
+  }
+}
+@container (max-width: 460px) {
+  .cityHead.cityHead :global(.pf-tools) {
+    display: contents;
+  }
+  .cityHead.cityHead :global(.pf-seg) {
+    max-width: 100%;
+  }
+  .cityHead.cityHead :global(.pf-seg):first-child {
+    order: 2;
+    width: 100%;
+  }
+  .cityHead.cityHead :global(.pf-seg) > button {
+    padding-inline: 7px;
+    flex: 1 1 auto;
+    font-size: 12px;
+  }
+  .cityHead.cityHead :global(.pf-h) {
+    font-size: 14px;
+  }
+}
+@container (max-width: 319px) {
+  .cityHead.cityHead :global(.pf-count) {
+    display: none;
+  }
+  .city.city {
+    gap: 5px;
+    grid-template-columns: 2.35rem minmax(0, 1fr) auto 2rem;
+    padding-left: 6px;
+    padding-right: 18px;
+  }
+  .city::after {
+    right: 6px;
+  }
+}
+@media (max-width: 385px) and (min-height: 501px) {
+  .tabs.tabs.tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tabs.tabs.tabs > button {
+    min-height: 36px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 444px) and (min-height: 501px) {
+  .profile.profile :global(.pf-tot-v) small {
+    display: none;
+  }
+  .metrics.metrics :global(.pf-tot-k) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .standings.standings {
+    min-height: 112px;
+    scroll-padding-top: 60px;
+  }
+}
+@media (max-width: 444px) and (max-height: 650px) {
+  .rules {
+    display: none;
+  }
+  .rankLine.rankLine {
+    column-gap: 6px;
+    padding: 3px 7px;
+  }
+  .rankLine :global(.sb-jump) {
+    padding: 0 9px;
+  }
+  .rankLine > span:nth-child(2) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 440px) {
+  .player.player {
+    flex-wrap: wrap;
+    column-gap: 4px;
+    row-gap: 3px;
+  }
+  .player.player :global(.sb-name) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+}
+
+
+/* Skor tablosunda yarış ve kendi sırana dönme ikincil eylemlerdir. */
+.rankLine :global(.sb-jump), .raceAction.raceAction:not(:disabled) {
+  color: var(--color-accent-2);
+  background: linear-gradient(150deg, var(--color-line), var(--color-panel-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent), inset 0 -2px 0 #0a163831;
+}
+.rankLine :global(.sb-jump):hover, .raceAction.raceAction:not(:disabled):hover {
+  color: var(--color-cream);
+  background: var(--color-line);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.cityChoice {
+  border-color: var(--color-line);
+  border-radius: 11px;
+  color: var(--color-accent-2);
+  background: var(--color-panel);
+}
+.cityChoice:hover { background: var(--color-panel-2); border-color: var(--color-accent); }
+.cityChoice[aria-pressed=true] {
+  color: var(--color-cream);
+  background: color-mix(in srgb, var(--color-gold) 13%, var(--color-panel));
+  border-color: var(--color-gold);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-gold) 30%, transparent);
+}
+.cityChoice:focus-visible, .pin:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -3px;
+}
+.pin { color: var(--color-accent-2); border-radius: 12px; }
+.pin:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+.pin[aria-pressed=true] { color: var(--color-teal); background: color-mix(in srgb, var(--color-teal) 10%, transparent); }
+.pin:disabled { color: color-mix(in srgb, var(--color-muted) 72%, var(--color-panel)); cursor: not-allowed; }

@@ -5,11 +5,14 @@
  *  - /api/* asla önbelleğe alınmaz (skor, hesap, hayalet: hep canlı).
  *  - Sürüm adı değişince eski önbellekler silinir.
  */
-const VERSION = 'seksek-v1'
-const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon.png', '/apple-icon.png', '/logo-emblem.png']
+const VERSION = 'seksek-v4'
+const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon.png', '/apple-icon.png', '/logo-emblem.png',
+  '/resimler/uktun.webp', '/resimler/memo.webp', '/resimler/teras.webp', '/resimler/dokular.webp',
+  '/resimler/figur/uktun.webp', '/resimler/figur/memo.webp', '/resimler/yolcu/uktun.webp', '/resimler/yolcu/memo.webp',
+  '/resimler/istanbul.webp', '/resimler/gok.webp', '/atlas/anadolu.webp', '/atlas/avrupa.webp', '/atlas/amerika.webp', '/atlas/asya.webp']
 
 const sameOrigin = (url) => url.origin === self.location.origin
-const isStatic = (url) => url.pathname.startsWith('/_next/static/') || /^\/(sehirler|portreler)\//.test(url.pathname) || SHELL.includes(url.pathname)
+const isStatic = (url) => url.pathname.startsWith('/_next/static/') || /^\/(sehirler|portreler|resimler)\//.test(url.pathname) || SHELL.includes(url.pathname)
 
 /** "/" sayfasının yüklediği /_next/static dosyaları: ilk ziyarette sayfa denetim altında değilken indirildiler */
 async function precacheShell(cache) {

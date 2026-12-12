@@ -4,12 +4,14 @@
  * yan profilden çizilir; kol ve bacaklar eklem açılarıyla (dikeyden derece, + ileri) döner.
  * Birim: karakter boyu ~100 birim, ayak tabanı orta noktası (0, 0), y yukarı eksi.
  */
+import type { CharacterId } from './characters'
+import type { Npc } from './types'
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
 import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead } from './accessoryDraw'
 import { drawHairBack, drawHairTop } from './hairDraw'
 import { EYE_COLORS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OWN_HAIR, SKIN_TONES, light, lum, shade, type Back, type Expr, type Front, type LookPrefs, type Pattern } from './looks'
 
-export type Look = 'uktun' | 'memo' | 'lina' | 'teo' | 'defne' | 'ayaz' | 'lale' | 'amca' | 'teyze' | 'usta' | 'genc' | 'coban' | 'ozan'
+export type Look = CharacterId | Npc['look']
 
 const HERO_LOOKS: ReadonlySet<Look> = new Set<Look>(['uktun', 'memo', 'lina', 'teo', 'defne', 'ayaz', 'lale'])
 /** oynanabilir yolcu kılıkları (Mağaza görünümü yalnız bunlara işlenir) */
@@ -31,9 +33,11 @@ export interface Pose {
   /** atkı ucunun ve saç uçlarının dikey savrulması (-1 aşağı çekilir: yükseliş · 1 yukarı kalkar: düşüş) */
   lift?: number
   blink?: boolean
-  /** kol uzunluğu çarpanı (uzak, yakın kol ya da ikisi): asılırken kollar çizgi film gibi esner, eller başın üstünde tutar */
-  reach?: number | [number, number]
-  /** neşeli yüz (amblem, paylaşım görseli): yüksek kavisli kaş, iri göz, açık gülümseme; oyunda kullanılmaz */
+  /** Uzak ve yakın kolun uzunluk çarpanı. Asılma ve dash sırasında her kol bağımsız esner. */
+  reach?: [number, number]
+  /** Parmakların açılması (0 yumruk, 1 uçuşta açık el). */
+  palm?: number
+  /** neşeli yüz (amblem, paylaşım görseli ve imza hareketleri): yüksek kavisli kaş, iri göz, açık gülümseme */
   mood?: 'happy'
   /** başın gövdeden bağımsız dönüşü (radyan, + öne): etrafa bakınma, esneme */
   head?: number
@@ -113,6 +117,7 @@ interface Skin {
   prop?: 'apron' | 'staff' | 'saz'
   /** önlüğün kenar şeridi (Defne): varsa önlük koşarken savrulur */
   apronTrim?: string
+  leatherApron?: boolean
   /**
    * rolünü anlatan eşya (sırt yuvası boşken): haritacıda harita tüpü, telefoncuda omuz çantası, kemancıda keman kutusu,
    * kuryede kurye çantası ve boynunda fotoğraf makinesi (makine sırt yuvasından bağımsız hep boyunda), aşçı çırağında
@@ -132,11 +137,10 @@ interface Skin {
 export const LOOKS: Record<Look, Skin> = {
   uktun: {
     skin: '#fbd3b4', skinS: '#e8a98a', blush: 'rgba(240,120,110,0.45)',
-    hair: '#b4482a', hairS: '#7e2c20', hairL: '#e07a46', iris: '#7a4a26',
-    coat: '#efb440', coatS: '#c98424', coatL: '#ffd878', shirt: '#fbf3e2',
-    // sarı ceketin üstünde kırmızı yerine turkuaz atkı (logoyla aynı)
-    scarf: '#2fb3c0', scarfS: '#1a7f8c', pants: '#4f62a0', pantsS: '#35467c',
-    boot: '#7a4630', bootS: '#4c2a1c', brow: '#7e2c20', fringe: true, fem: true, back: 'long', quilt: true, role: 'tube',
+    hair: '#512f27', hairS: '#281b22', hairL: '#a8633e', iris: '#7a4a26',
+    coat: '#31787a', coatS: '#204351', coatL: '#80b1a1', shirt: '#fbf3e2',
+    scarf: '#e54232', scarfS: '#942229', pants: '#43466a', pantsS: '#2b2c4b',
+    boot: '#7a4630', bootS: '#4c2a1c', brow: '#46251f', fringe: true, fem: true, back: 'long', quilt: true, role: 'tube',
   },
   memo: {
     skin: '#e2ad84', skinS: '#c08460', blush: 'rgba(200,110,90,0.3)',
@@ -214,6 +218,22 @@ export const LOOKS: Record<Look, Skin> = {
     scarf: '#d83c36', scarfS: '#9e2430', pants: '#3e3a48', pantsS: '#2a2632',
     boot: '#3a2a26', bootS: '#241a18', brow: '#2a1c16',
     mustache: '#3a2a22', hat: 'toque', hatC: '#f6f2ea', hatS: '#cfc8ba', bare: true, prop: 'apron',
+  },
+  zanaatkar: {
+    skin: '#e6b088', skinS: '#c48860', blush: 'rgba(210,110,90,0.3)',
+    hair: '#332723', hairS: '#241812', hairL: '#765339', iris: '#3a2618',
+    coat: '#33496b', coatS: '#25314c', coatL: '#677ea2', shirt: '#fff0d8',
+    scarf: '#bd4636', scarfS: '#9e2430', pants: '#3e3a48', pantsS: '#2a2632',
+    boot: '#56382c', bootS: '#30211d', brow: '#2a1c16',
+    mustache: '#3a2a22', bare: true, prop: 'apron', leatherApron: true,
+  },
+  rehber: {
+    skin: '#f7c9a3', skinS: '#dc9776', blush: 'rgba(225,102,84,0.4)',
+    hair: '#723d29', hairS: '#45222a', hairL: '#c87b43', iris: '#784a2c',
+    coat: '#db6934', coatS: '#973929', coatL: '#ffac5e', shirt: '#fff2d7',
+    scarf: '#ebbc4a', scarfS: '#ba7820', pants: '#3e4963', pantsS: '#222c45',
+    boot: '#f9efda', bootS: '#baa68f', brow: '#603026',
+    fem: true, front: 'side', back: 'tail', bare: true,
   },
   genc: {
     skin: '#f8d0b0', skinS: '#dca884', blush: 'rgba(235,120,105,0.4)',
@@ -414,8 +434,14 @@ export function cablePose(k: number, sway: number): Pose {
   return { reach: [fa.r, na.r], arms: [fa.a, na.a], legs: [[-6 + sway * 14, 16 + Math.abs(sway) * 6], [6 + sway * 10, 24]], hair: 0.25, lift: 0.12, head: -0.15 }
 }
 
-/** kolun uzunluk çarpanı: pozda tek sayı ya da [uzak, yakın] */
-const armReach = (pose: Pose, i: number) => (Array.isArray(pose.reach) ? pose.reach[i] : (pose.reach ?? 1))
+const armReach = (pose: Pose, i: number) => pose.reach?.[i] ?? 1
+
+/** Her tampon kendi dizisini tutar. Anahtar pozlar ve dash izleri bir sonraki kulaçtan etkilenmez. */
+export function setArmReach(out: Pose, far: number, near = far) {
+  const r = out.reach ?? (out.reach = [1, 1])
+  r[0] = far
+  r[1] = near
+}
 
 /**
  * Pozdaki iki elin yeri (çizim biriminde, ayak tabanı 0,0; çevrilmemiş): asılan karakter ellerini tele / halata
@@ -453,11 +479,8 @@ export function groundBob(p: Pose) {
   let low = -Infinity
   for (let i = 0; i < 2; i++) {
     const [t, k] = p.legs[i]
-    const a = rad(footOf(p, i))
-    const sa = Math.sin(a)
-    const ca = Math.cos(a)
-    const drop = Math.max(TOE * sa, -HEEL * sa) + SOLE * ca - SOLE
-    low = Math.max(low, joint(0, HIP_Y, t, THIGH, t - k, SHIN).ey + drop)
+    const ankle = HIP_Y + THIGH * Math.cos(rad(t)) + SHIN * Math.cos(rad(t - k))
+    low = Math.max(low, ankle + dropOf(footOf(p, i)))
   }
   return -4.5 - low
 }
@@ -489,9 +512,9 @@ export function setSoft(on: boolean): boolean {
 /** yumuşak kipte iç çizgi ve parça hatlarının ortak koyu-sıcak tonu (siyah değil) */
 const SOFT_EDGE = 'rgba(58,26,34,0.82)'
 /** kenar ışığı (ılık) */
-const RIM = 'rgba(255,236,204,0.32)'
+const RIM = 'rgba(255,236,204,0.42)'
 /** koyu dolguda (mor cübbe, lacivert ceket) kenar ışığı güçlenir: koyu zeminde siluet ayrılsın */
-const RIM_DARK = 'rgba(255,226,196,0.55)'
+const RIM_DARK = 'rgba(255,226,196,0.65)'
 const darkCache = new Map<string, boolean>()
 function isDark(fill: string): boolean {
   let d = darkCache.get(fill)
@@ -615,7 +638,7 @@ export function blob(c: CanvasRenderingContext2D, build: () => void, fill: strin
       c.globalAlpha = prev * 0.8
       band(shade.dx * 1.3, shade.dy * 1.3, shade.color)
       c.globalAlpha = prev
-      band(1.1 * u, 1.1 * u, isDark(fill) ? RIM_DARK : RIM)
+      band(1.35 * u, 1.25 * u, isDark(fill) ? RIM_DARK : RIM)
     } else band(shade.dx, shade.dy, shade.color)
     c.restore()
   }
@@ -640,25 +663,44 @@ function sheen(c: CanvasRenderingContext2D, x0: number, y0: number, cx: number, 
   c.globalAlpha = a
 }
 
-function drawLeg(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, t: number, k: number, near: boolean, foot: number) {
+function drawLeg(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, t: number, k: number, near: boolean, foot: number, ground: boolean) {
   const j = joint(hx, hy, t, THIGH, t - k, SHIN)
+  if (ground) {
+    // Tabanın ağırlığı topuktan burna geçerken temas gölgesi daralır. Havalanınca silinir.
+    const weight = clamp01(1 + (j.ey + 4.5 + dropOf(foot)) / 5)
+    if (weight > 0) {
+      const roll = Math.max(-1, Math.min(1, foot / 22))
+      const center = j.ex + 2 + 5 * roll - rockX(foot)
+      c.beginPath()
+      c.ellipse(center, -0.15, 8 - Math.abs(roll) * 3.5, 1.4 * weight, 0, 0, TAU)
+      c.fillStyle = 'rgba(42,23,47,0.29)'
+      c.fill()
+    }
+  }
   const pants = near ? s.pants : s.pantsS
-  const lx = Math.sin(rad(t - k))
-  const ly = Math.cos(rad(t - k))
+  const ux = (j.kx - hx) / THIGH
+  const uy = (j.ky - hy) / THIGH
+  const lx = (j.ex - j.kx) / SHIN
+  const ly = (j.ey - j.ky) / SHIN
   // paça bileğin biraz üstünde biter: yuvarlak uç botun tabanından aşağı taşmaz (eskiden ayağın altında top gibi görünüyordu)
-  stroke(c, [hx, hy, j.kx, j.ky, j.ex - lx * 2.4, j.ey - ly * 2.4], 10.2, pants)
+  limb(c, hx, hy, j.kx, j.ky, j.ex - lx * 2.4, j.ey - ly * 2.4, 11.3, 9.2, pants)
   // paça: bileğin üstünde bir kat kıvrılmış kenar (pantolondan biraz geniş)
   stroke(c, [j.ex - lx * 5.4, j.ey - ly * 5.4, j.ex - lx * 3.2, j.ey - ly * 3.2], 11, pants)
   if (near) {
     // ön kenarda tek kademe gölge, yan dikiş (kesik), dizde kıvrım, paça katında ışık
-    stroke(c, [hx + 1.8, hy + 1, j.kx + 1.8, j.ky, j.ex + 1.6 - lx * 5.2, j.ey - 1 - ly * 5.2], 2.4, s.pantsS, false)
+    // Dikiş ve katlar bükülürken dizin dışına, düz bacakta kavalın kenarına oturur.
+    const nx = (uy + ly) * 0.5
+    const ny = -(ux + lx) * 0.5
+    stroke(c, [hx + uy * 2, hy - ux * 2, j.kx + nx * 2, j.ky + ny * 2, j.ex + ly * 1.6 - lx * 5.2, j.ey - lx * 1.6 - ly * 5.2], 2.4, s.pantsS, false)
     c.setLineDash(SEAM_DASH)
-    stroke(c, [hx - 1.2, hy + 2, j.kx - 1.4, j.ky, j.ex - 1.2 - lx * 5.8, j.ey - ly * 5.8], 0.55, 'rgba(255,226,170,0.38)', false)
+    stroke(c, [hx - uy * 1.4, hy + ux * 1.4, j.kx - nx * 1.4, j.ky - ny * 1.4, j.ex - ly * 1.2 - lx * 5.8, j.ey + lx * 1.2 - ly * 5.8], 0.55, 'rgba(255,226,170,0.38)', false)
     c.setLineDash(NO_DASH)
-    const kxn = j.kx
-    fine(c, kxn - 2.6, j.ky - 1.4, kxn - 0.4, j.ky + 0.4, kxn + 2.4, j.ky - 0.6, 0.8, s.pantsS)
-    fine(c, kxn - 2, j.ky + 1.4, kxn, j.ky + 2.6, kxn + 2.2, j.ky + 1.8, 0.7, s.pantsS)
-    stroke(c, [j.ex - lx * 5.2 - 2.6, j.ey - ly * 5.2, j.ex - lx * 5.2 + 2.6, j.ey - ly * 5.2], 0.7, GLINT, false)
+    const crease = Math.min(1, k / 90)
+    fine(c, j.kx - uy * 3, j.ky + ux * 3, j.kx + ux * 1.5, j.ky + uy * 1.5, j.kx + uy * 2, j.ky - ux * 2, 0.65 + 0.36 * crease, s.pantsS)
+    if (crease > 0.25) fine(c, j.kx - ly * 2, j.ky + lx * 2, j.kx + lx * 3, j.ky + ly * 3, j.kx + ly * 2.2, j.ky - lx * 2.2, 0.8, s.pantsS)
+    const px = j.ex - lx * 5.2
+    const py = j.ey - ly * 5.2
+    fine(c, px - ly * 3, py + lx * 3, px + lx * 1.1, py + ly * 1.1, px + ly * 3, py - lx * 3, 0.9, GLINT)
   }
   // bot: tabanın zemine göre açısıyla döner (topuk-parmak), burnu ileri bakar
   c.save()
@@ -683,6 +725,7 @@ function drawLeg(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, t
   )
   // taban: koyu kalın şerit, topukta basamak
   stroke(c, [-4.5, 2.7, 8.6, 2.7], 1.5, 'rgba(28,16,18,0.5)', false)
+  fine(c, -4.2, 1.6, 1.8, 2.4, 8, 1.4, 0.85, near ? '#e2b67b' : 'rgba(250,210,170,0.4)')
   if (near) {
     // bağcık çaprazları, konç kıvrımı ve burunda ışık
     stroke(c, [0.6, -3.4, 2.6, -1.8, 1.4, -1.8, 3.4, -0.6], 0.6, 'rgba(255,236,206,0.6)', false)
@@ -733,12 +776,12 @@ function limb(c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y
   }
 }
 
-function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a1: number, a2: number, near: boolean, reach = 1) {
+function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a1: number, a2: number, near: boolean, reach = 1, palm = 0) {
   const j = joint(sx, sy, a1, UPPER * reach, a2, FORE * reach)
-  const dx = Math.sin(rad(a2))
-  const dy = Math.cos(rad(a2))
-  const ux = Math.sin(rad(a1))
-  const uy = Math.cos(rad(a1))
+  const dx = (j.ex - j.kx) / (FORE * reach)
+  const dy = (j.ey - j.ky) / (FORE * reach)
+  const ux = (j.kx - sx) / (UPPER * reach)
+  const uy = (j.ky - sy) / (UPPER * reach)
   const coat = near ? s.coat : s.coatS
   // kol: omuzda dolgun (kabarık kol başı), bileğe doğru incelir; dirsek yumuşak bükülür
   limb(c, sx, sy, j.kx, j.ky, j.ex, j.ey, 9.4, 7.8, coat)
@@ -759,15 +802,15 @@ function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a
   }
   // el: bileğin ucunda yumuk avuç (eldiven biçimi), öne bakan ayrık başparmak, parmak boğumu çizgisi
   const sk = near ? s.skin : s.skinS
-  const px = j.ex + dx * 3
-  const py = j.ey + dy * 3
-  const tx = px + dy * 2.5 - dx * 0.9
-  const ty = py - dx * 2.5 - dy * 0.9
+  const px = j.ex + dx * (3 + palm * 1.2)
+  const py = j.ey + dy * (3 + palm * 1.2)
+  const tx = px + dy * (2.5 + palm * 0.55) - dx * (0.9 + palm)
+  const ty = py - dx * (2.5 + palm * 0.55) - dy * (0.9 + palm)
   const ang = Math.atan2(dy, dx)
   c.beginPath()
-  c.ellipse(px, py, 3.5, 2.9, ang, 0, TAU)
-  c.moveTo(tx + 1.8, ty)
-  c.ellipse(tx, ty, 1.8, 1.2, ang - 0.5, 0, TAU)
+  c.ellipse(px, py, 3.5 + palm * 1.5, 2.9 - palm * 0.35, ang, 0, TAU)
+  c.moveTo(tx + dx * (1.8 + palm), ty + dy * (1.8 + palm))
+  c.ellipse(tx, ty, 1.8 + palm, 1.2, ang - 0.5 - 0.33 * palm, 0, TAU)
   c.strokeStyle = edgeOf(sk)
   c.lineWidth = edgeW()
   c.stroke()
@@ -775,7 +818,8 @@ function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a
   c.fill()
   if (near) {
     // parmak boğumu (avucun ucunda kısa kavis) ve elin sırtında ışık
-    fine(c, px + dx * 1.3 + dy * 1.4, py + dy * 1.3 - dx * 1.4, px + dx * 2.4, py + dy * 2.4, px + dx * 1.2 - dy * 2, py + dy * 1.2 + dx * 2, 0.7, s.skinS)
+    if (palm > 0.5) fine(c, px + dy, py - dx, px + dx * 2 + dy, py + dy * 2 - dx, px + dx * 4, py + dy * 4, 0.75, s.skinS)
+    else fine(c, px + dx * 1.3 + dy * 1.4, py + dy * 1.3 - dx * 1.4, px + dx * 2.4, py + dy * 2.4, px + dx * 1.2 - dy * 2, py + dy * 1.2 + dx * 2, 0.7, s.skinS)
     fine(c, px - dx * 1.6 - dy * 1.6, py - dy * 1.6 + dx * 1.6, px - dy * 2.2, py + dx * 2.2, px + dx * 1.4 - dy * 1.8, py + dy * 1.4 + dx * 1.8, 0.8, GLINT)
   }
 }
@@ -1103,6 +1147,9 @@ function drawTorso(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   stroke(c, [x - 8.8, y - 11, x - 8.2, y - 4], 1.3, s.coatL, false)
 }
 
+// Aynı anda bir karakter boyanır. Kurdele her kare on yeni nokta ayırmasın.
+const scarfPoints = Array.from({ length: 10 }, (): [number, number] => [0, 0])
+
 /**
  * Atkı. Arka uç ensedeki düğümden çıkan bir kurdeledir: dururken sırta sarkar ve hafifçe salınır, koşarken geriye
  * uzanıp dalga dalga çırpınır (dalga düğümden uca doğru yürür), düşerken yukarı savrulur. lift: -1 aşağı .. 1 yukarı.
@@ -1113,9 +1160,11 @@ function drawScarf(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   // flow: 0 sarkık .. 1 koşu .. 1,4 dash; ara değerler sürekli (oyunda gecikmeli izler: render.ts heroAnim)
   const f = Math.max(0, Math.min(1, flow))
   const over = Math.max(0, Math.min(0.4, flow - 1))
-  // uzun saçlıda uç saçın arkasından çıkacak kadar uzar (yoksa yalnız ucu görünür, yumru gibi durur)
-  const ex = (-5.5 - Math.abs(lift) * 6) * (1 - f) + (s.back === 'long' || s.back === 'tail' || s.back === 'braid' || s.back === 'pigtails' ? -29 : -19) * f * (1 + over * 0.35)
-  const ey = (11 - lift * 14) * (1 - f) + (1 - lift * 10) * f
+  // Rüzgâr dururken de rengi görünür kılar. Sıçrayışta atkı arkada kalır, hareket yönünü kapatmaz.
+  const long = s.back === 'long' || s.back === 'tail' || s.back === 'braid' || s.back === 'pigtails'
+  const breeze = Math.sin(t * 2.6)
+  const ex = (-(long ? 20 : 14) - Math.abs(lift) * 6 + 1.8 * breeze) * (1 - f) - (long ? 37 : 30) * f * (1 + over * 0.32)
+  const ey = (12 - lift * 18 + 2.3 * breeze) * (1 - f) + (1 - lift * 13) * f
   const len = Math.hypot(ex, ey)
   const nx = -ey / len
   const ny = ex / len
@@ -1123,10 +1172,16 @@ function drawScarf(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   const fast = 2.8 * (f + over * 1.5)
   const slow = 0.8 * (1 - f)
   // kurdelenin iki kenarı: u düğümden uca 0..1, side +1 / -1
-  const P = (u: number, side: number): [number, number] => {
-    const wv = (Math.sin(t * 13 - u * 4.4) * fast + Math.sin(t * 2.6 - u * 4.4) * slow) * u
-    const off = wv + side * (2.3 + u * 1.2)
-    return [ox + ex * u + nx * off, oy + ey * u + ny * off - Math.sin(u * Math.PI) * 1.6 * (1 - f)]
+  let index = 0
+  const P = (u: number, side: number) => {
+    const wave = Math.sin(t * 13 - u * 5.6)
+    const wv = (wave * fast + Math.sin(t * 2.6 - u * 4.4) * slow) * u
+    // Dalganın kıvrılan yüzü daralır, serbest uçta savrulma genişler.
+    const off = wv + side * (2.65 + u * (1.7 + f * 0.75 * wave))
+    const p = scarfPoints[index++]
+    p[0] = ox + ex * u + nx * off
+    p[1] = oy + ey * u + ny * off - Math.sin(u * Math.PI) * (1.6 - f * (1.6 + 2.2 * lift))
+    return p
   }
   const a1 = P(0.34, 1)
   const a2 = P(0.7, 1)
@@ -1148,6 +1203,13 @@ function drawScarf(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   c.stroke()
   c.fillStyle = s.scarf
   c.fill()
+  // Üst kenardaki ipek parıltısı ve örgü ucundaki açık şerit dalgayla gezer.
+  c.beginPath()
+  c.moveTo(ox, oy - 1.4)
+  c.bezierCurveTo(a1[0] - nx, a1[1] - ny, a2[0] - nx, a2[1] - ny, a3[0] - nx, a3[1] - ny)
+  c.strokeStyle = GLINT
+  c.lineWidth = 1
+  c.stroke()
   // kurdelenin alt yarısı gölgede
   const m1 = P(0.34, -0.5)
   const m2 = P(0.7, -0.5)
@@ -1159,6 +1221,7 @@ function drawScarf(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   c.lineWidth = 2.1
   c.lineCap = 'butt'
   c.stroke()
+  fine(c, a2[0] - nx, a2[1] - ny, (a2[0] + b2[0]) * 0.5, (a2[1] + b2[1]) * 0.5, b2[0] + nx, b2[1] + ny, 1.15, 'rgba(255,243,205,0.65)')
   // boyun sargısı
   blob(
     c,
@@ -1307,11 +1370,12 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
   drawHairBack(c, s.back ?? 'none', heroHead(hx, hy), { t, moving, hair, lift }, s)
   // arka saç (uzun): omuzların arkasından sırta dökülür, uçları tutam tutam ayrılır; savruldukça uçlar gecikerek izler
   if (s.back === 'long') {
-    const fl = moving ? 1 : 0.3
-    const sw = hair * 3.4 + Math.sin(t * (moving ? 11 : 1.7)) * 0.5 * fl
+    // Karışım gecikmeli saç hızından gelir. Hız eşiğinde iki ayrı saatin evresi birden atlamaz.
+    const fl = clamp01(hair)
+    const sw = hair * 4.3 + Math.sin(t * 11) * 0.66 * fl + Math.sin(t * 1.7) * 0.24 * (1 - fl)
     // uçların gecikmeli salınımı ve düşerken yukarı kalkışı
-    const tp = Math.sin(t * (moving ? 11 : 1.7) - 1.4) * 1.5 * fl
-    const up = lift * 5.5
+    const tp = Math.sin(t * 11 - 1.4) * 1.9 * fl + Math.sin(t * 1.7 - 1.4) * 0.45 * (1 - fl)
+    const up = lift * 7 + tp * 0.45
     blob(
       c,
       () => {
@@ -2792,6 +2856,87 @@ function drawSplats(c: CanvasRenderingContext2D, tx: number, ty: number) {
   }
 }
 
+// Uktun ve Memo'nun eli, haritanın kıvrımı ve telefonun ışığı aynı saatten ilerler.
+export function mapFold(sec: number) {
+  return smooth(clamp01(Math.min((sec - 0.54) / 0.6, (2.98 - sec) / 0.35)))
+}
+
+export function phoneTap(sec: number) {
+  return smooth(clamp01(1 - Math.min(Math.abs(sec - 1.15), Math.abs(sec - 1.95)) / 0.32))
+}
+
+/** Üç kırımlı harita. Uktun'un iki eli arasında açılır, son kıvrımdan kırmızı iğne çıkar. */
+function drawFieldMap(c: CanvasRenderingContext2D, x: number, y: number, sec: number, env: number) {
+  const f = mapFold(sec)
+  c.save()
+  c.globalAlpha *= smooth(clamp01((env - 0.74) / 0.26))
+  c.translate(x + 11.8, y - 11)
+  c.rotate(-0.08 * f)
+  c.scale(0.38 + 0.62 * f, 1)
+  blob(c, () => {
+    c.moveTo(-1, -10)
+    c.lineTo(6, -12.5)
+    c.lineTo(12, -10.5)
+    c.lineTo(19, -13)
+    c.lineTo(19, 1)
+    c.lineTo(12, 3.5)
+    c.lineTo(6, 1.5)
+    c.lineTo(-1, 4)
+  }, '#ffe8ae')
+  // Kıyı ve kat izi
+  c.fillStyle = '#75c9c4'
+  c.beginPath()
+  c.moveTo(-1, -10)
+  c.lineTo(6, -12.5)
+  c.bezierCurveTo(3, -9, 10, -8, 4, -7)
+  c.quadraticCurveTo(0, -7.5, -1, -3.5)
+  c.fill()
+  c.fillStyle = 'rgba(130,67,52,0.24)'
+  c.beginPath()
+  c.moveTo(6, -12.5)
+  c.lineTo(12, -10.5)
+  c.lineTo(12, 3.5)
+  c.lineTo(6, 1.5)
+  c.fill()
+  c.setLineDash(SEAM_DASH)
+  fine(c, 1, -1, 6, -10, 9, -5, 1.1, '#995338')
+  fine(c, 9, -5, 12, -2, 15, -6, 1.1, '#995338')
+  c.setLineDash(NO_DASH)
+  c.fillStyle = '#ce4245'
+  c.beginPath()
+  c.arc(15, -7.5, 2.1, 0, TAU)
+  c.fill()
+  c.restore()
+}
+
+/** Memo'nun eski telefonu. İkinci dokunuşta ekranda kayıt işareti belirir. */
+function drawPhone(c: CanvasRenderingContext2D, x: number, y: number, sec: number, env: number) {
+  const tap = phoneTap(sec)
+  c.save()
+  c.globalAlpha *= smooth(clamp01((env - 0.74) / 0.26))
+  c.translate(x + 23, y - 17)
+  c.rotate(0.21 + tap * 0.06)
+  blob(c, () => {
+    c.moveTo(-4.3, -11)
+    c.quadraticCurveTo(-4.3, -13, -2.5, -13)
+    c.lineTo(2.5, -13)
+    c.quadraticCurveTo(4.3, -13, 4.3, -11)
+    c.lineTo(4.3, 1)
+    c.quadraticCurveTo(4.3, 3, 2, 3)
+    c.lineTo(-2, 3)
+    c.quadraticCurveTo(-4.3, 3, -4.3, 1)
+  }, '#393959')
+  c.fillStyle = '#6ecac6'
+  c.fillRect(-3.2, -10.8, 6.4, 10)
+  c.fillStyle = '#fff2cf'
+  c.fillRect(-1.3, -12.3, 2.6, 0.7)
+  c.fillRect(-0.8, 0.3, 1.6, 1.4)
+  c.globalAlpha *= 0.22 + 0.45 * tap
+  c.fillRect(-3.2, -10.8, 6.4, 10)
+  c.restore()
+  if (env > 0.95 && sec > 2.08) stroke(c, [x + 22, y - 23, x + 23.3, y - 21.5, x + 26.5, y - 24.2], 1.2, '#214457', false)
+}
+
 /** imza hareketlerinin anahtar kareleri: [sn, değerler...] düz dizide; aralar yumuşak geçer */
 function keyAt(keys: readonly number[], n: number, sec: number, out: number[]) {
   const w = n + 1
@@ -3191,8 +3336,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     c.translate(-hipX, -hipY)
   }
   if (pose.ground) {
-    // temas gölgesi: yerde, ayakların altında
-    // temas gölgesi: üç iç içe elips, kenarı yumuşak
+    // Yumuşak gövde gölgesi, tek tek tabanların teması drawLeg'de.
     c.fillStyle = CONTACT
     for (let i = 0; i < 3; i++) {
       c.beginPath()
@@ -3204,10 +3348,10 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   c.save()
   upper()
   if (kit.back === 'pelerin') drawCape(c, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift)
-  drawArm(c, s, tx - 4 + twist(fa[0]) - tw * 2.4, sY + Math.abs(tw) * 0.4, fa[0], fa[1], false, armReach(pose, 0))
+  drawArm(c, s, tx - 4 + twist(fa[0]) - tw * 2.4, sY + Math.abs(tw) * 0.4, fa[0], fa[1], false, armReach(pose, 0), pose.palm)
   c.restore()
-  drawLeg(c, s, hipX - 2.5, hipY, fl[0], fl[1], false, footOf(pose, 0))
-  drawLeg(c, s, hipX + 2, hipY, nl[0], nl[1], true, footOf(pose, 1))
+  drawLeg(c, s, hipX - 2.5, hipY, fl[0], fl[1], false, footOf(pose, 0), !!pose.ground)
+  drawLeg(c, s, hipX + 2, hipY, nl[0], nl[1], true, footOf(pose, 1), !!pose.ground)
   c.save()
   upper()
   if (s.prop === 'staff') {
@@ -3217,7 +3361,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     stroke(c, [tx - 15.6, ty - 40, tx - 14.5, ty - 12], 0.9, '#9a744a', false)
   }
   // çanta ve tüp: koşarken adımla birlikte sallanır (yakın uyluğun tersine), dururken ağır ağır, havada savrulmayla
-  const bagSw = moving && pose.ground ? (pose.sway ?? -nl[0] * 0.028) : Math.sin(t * 2.2) * 0.3 + (pose.ground ? 0 : lift * 2)
+  const bagSw = pose.sway ?? (moving && pose.ground ? -nl[0] * 0.028 : Math.sin(t * 2.2) * 0.3 + (pose.ground ? 0 : lift * 2))
   if (kit.back === 'heybe') drawBag(c, tx, ty, bagSw)
   if (kit.back === 'saz') drawBackSaz(c, tx, ty, bagSw)
   drawHeroBack(c, kit.back, tx, ty, t, bagSw, opts.flow ?? (moving ? 1 : 0), lift)
@@ -3230,7 +3374,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   drawTorso(c, s, tx, ty, tw)
   if (s.silver) drawSilver(c, tx, ty)
   if (s.splat) drawSplats(c, tx, ty)
-  if (s.coatTail) drawCoatTail(c, s, tx, ty, moving ? 1 : 0, nl[0], fl[0])
+  if (s.coatTail) drawCoatTail(c, s, tx, ty, opts.flow ?? (moving ? 1 : 0), nl[0], fl[0])
   if (role === 'tube') drawRoleStrap(c, tx, ty, '#6a3e24')
   if (role === 'violin') drawRoleStrap(c, tx, ty, '#3a221a')
   if (role === 'kemence') drawRoleStrap(c, tx, ty, '#7a1e28')
@@ -3260,7 +3404,8 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   }
   if (s.prop === 'apron') {
     // önlük: göğüsten dize; şeritli önlük (Defne) koşarken etek ucundan geriye savrulur
-    const fl = s.apronTrim && moving ? -1.8 + Math.sin(t * 11) * 0.9 : 0
+    const seam = s.leatherApron ? '#683224' : '#cfc8ba'
+    const fl = s.apronTrim ? (opts.flow ?? (moving ? 1 : 0)) * (-1.8 + Math.sin(t * 11) * 0.9 - 1.1 * lift) : 0
     blob(
       c,
       () => {
@@ -3270,12 +3415,12 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
         c.quadraticCurveTo(tx + 3 + fl, ty + 11, tx - 4.5 + fl * 1.5, ty + 9 - fl * 0.3)
         c.closePath()
       },
-      '#f6f2ea',
-      { color: '#cfc8ba', dx: -2, dy: 0 },
+      s.leatherApron ? '#aa5e35' : '#f6f2ea',
+      { color: seam, dx: -2, dy: 0 },
     )
     // bel bağı ve cep
-    fine(c, tx - 4, ty - 5, tx + 2, ty - 4, tx + 7.6, ty - 5.2, 0.9, '#cfc8ba')
-    fine(c, tx - 1.6, ty + 1, tx + 1.6, ty + 3.4, tx + 5, ty + 1, 0.9, '#cfc8ba')
+    fine(c, tx - 4, ty - 5, tx + 2, ty - 4, tx + 7.6, ty - 5.2, 0.9, seam)
+    fine(c, tx - 1.6, ty + 1, tx + 1.6, ty + 3.4, tx + 5, ty + 1, 0.9, seam)
     if (s.apronTrim) {
       // kırmızı kenar şeridi (üstte ve etek ucunda), bel bağının sarkan ucu
       fine(c, tx + 10 + fl * 0.4, ty + 8.4, tx + 3 + fl, ty + 10.4, tx - 4.3 + fl * 1.5, ty + 8.4 - fl * 0.3, 1.4, s.apronTrim)
@@ -3320,9 +3465,11 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   c.translate(-(tx + 1), -(ty - 28))
   drawHead(c, s, tx + 1, ty, !!pose.blink, pose.hair ?? 0, lift, t, moving, pose.mood === 'happy', kit, pose.gaze ?? 0, pose.mouth)
   c.restore()
+  if (held && s.role === 'tube') drawFieldMap(c, tx, ty, playT, play)
+  if (held && s.role === 'satchel') drawPhone(c, tx, ty, playT, play)
   // makine göze kalkınca yüzün önünde, ellerin arasında (yakın el altından tutar)
   if (shoot) drawCamera(c, tx + CAM_EYE[0], ty + CAM_EYE[1], 0)
-  drawArm(c, s, tx + 4 + twist(na[0]) + tw * 2.8, sY, na[0], na[1], true, armReach(pose, 1))
+  drawArm(c, s, tx + 4 + twist(na[0]) + tw * 2.8, sY, na[0], na[1], true, armReach(pose, 1), pose.palm)
   // boyunda asılı makine göğsün önünde, yakın kolun önünde sallanır
   if (cam && !shoot) drawCamera(c, tx + CAM_CHEST[0], ty + CAM_CHEST[1] + breath, 0.1 + bagSw * 0.04)
   // keman yakın kolun önünde (gövdesi ve sapı okunsun), yay gövdenin üstünden geçer
@@ -3438,7 +3585,7 @@ export function gait(phase: number, speed = 1): Pose {
 
 /** Boş poz: kare başına ayırmamak için çağıranın tuttuğu, her karede üstüne yazılan tampon */
 export function newPose(): Pose {
-  return { legs: [[0, 0], [0, 0]], arms: [[0, 0], [0, 0]], lean: 0, tilt: 0, bob: 0, hair: 0, lift: 0, ground: true, reach: 1, head: 0, gaze: 0, twist: 0, blink: false, mouth: undefined, mood: undefined, feet: [0, 0], sway: undefined, play: 0, playT: 0 }
+  return { legs: [[0, 0], [0, 0]], arms: [[0, 0], [0, 0]], lean: 0, tilt: 0, bob: 0, hair: 0, lift: 0, ground: true, reach: [1, 1], palm: 0, head: 0, gaze: 0, twist: 0, blink: false, mouth: undefined, mood: undefined, feet: [0, 0], sway: undefined, play: 0, playT: 0 }
 }
 
 /** `src` pozunu `out` tamponuna kopyalar (yeni nesne ayırmaz); `out` döner */
@@ -3457,7 +3604,8 @@ export function copyPose(out: Pose, src: Pose): Pose {
   out.hair = src.hair ?? 0
   out.lift = src.lift ?? 0
   out.ground = src.ground
-  out.reach = src.reach ?? 1
+  out.palm = src.palm ?? 0
+  setArmReach(out, armReach(src, 0), armReach(src, 1))
   out.head = src.head ?? 0
   out.gaze = src.gaze ?? 0
   out.twist = src.twist ?? 0
@@ -3490,7 +3638,7 @@ interface RunCfg {
 const RUN_CFG: Record<string, RunCfg> = {
   normal: { stride: 1, knee: 1, swing: 1, elbow: 1, tilt: 0, hop: 1, lean: 0 },
   // sportif: uzun adım, yüksek diz, dirsekler 90 derece bükük ve güçlü kol salınımı, gövde öne eğik
-  sportif: { stride: 1.2, knee: 1.3, swing: 1.22, elbow: 1.5, tilt: 0.05, hop: 1.5, lean: 0.8 },
+  sportif: { stride: 1.2, knee: 1.12, swing: 1.16, elbow: 1.05, tilt: 0.05, hop: 1.3, lean: 0.8 },
   // tırıs: kısa, sık adımlar (adım boyu yarısı: aynı yolda iki kat adım, ayak yerde kaymaz), dirsekler gövdeye yakın, yaylanan sekme
   tirisa: { stride: 0.5, knee: 0.7, swing: 0.5, elbow: 0.85, tilt: -0.02, hop: 1.8, lean: 0 },
   // tek omuz: gövde bir omzu öne verir, uzak kol göğse toplanır, yakın kol salınır
@@ -3683,10 +3831,10 @@ let gS = 0.5
 let gStride = 100
 let gA0 = 20
 
-/** eşit olmayan aralıklı, döngüsel Catmull-Rom (Hermite): ts artan, ts[0] = 0, dönem 1 */
+/** Döngüsel Catmull-Rom. Kolun ilk anahtarı ayaktan sonra gelir. Dönemi ilk anahtarda kapat. */
 function cyc(ts: Float64Array, vs: Float64Array, x: number): number {
   const n = ts.length
-  x -= Math.floor(x)
+  x -= Math.floor(x - ts[0])
   let i = n - 1
   for (let j = 0; j < n - 1; j++)
     if (x < ts[j + 1]) {
@@ -3697,7 +3845,7 @@ function cyc(ts: Float64Array, vs: Float64Array, x: number): number {
   const i1 = (i + 1) % n
   const i2 = (i + 2) % n
   const t0 = ts[i]
-  const t1 = i + 1 < n ? ts[i1] : 1
+  const t1 = i + 1 < n ? ts[i1] : 1 + ts[0]
   const tp = i > 0 ? ts[ip] : ts[ip] - 1
   const tn = i + 2 < n ? ts[i2] : ts[i2] + 1
   return hermite(x, tp, t0, t1, tn, vs[ip], vs[i], vs[i1], vs[i2])
@@ -3794,7 +3942,7 @@ function reachLeg(leg: [number, number], dx: number, dy: number) {
  * Yürüme / koşu pozu, `out` tamponuna yazılır (ayırma yok). phase: döngü evresi (0..1, katedilen yoldan:
  * `strideLength`), speed: tam koşuya oran (0,3 yürüme .. 1 koşu .. 1,6 nitro), style: koşu tarzı (game/looks.ts RUN_STYLES).
  */
-export function gaitInto(out: Pose, phase: number, speed = 1, style?: string): Pose {
+export function gaitInto(out: Pose, phase: number, speed = 1, style?: string, strideScale = 1): Pose {
   const cfg = RUN_CFG[style ?? 'normal'] ?? RUN_CFG.normal
   const k = Math.max(0.3, Math.min(1.6, speed))
   const fast = Math.max(0, k - 1)
@@ -3816,10 +3964,11 @@ export function gaitInto(out: Pose, phase: number, speed = 1, style?: string): P
     SW_K[i] = mix(WALK.swing[i].knee, RUN.swing[i].knee) * (1 + (cfg.knee - 1) * w)
     SW_F[i] = mix(WALK.swing[i].foot, RUN.swing[i].foot)
   }
-  // nitro: uçuş yükselir, yerde kalma kısalır
+  // Evre hangi yolcuya göre ilerliyorsa taban da aynı yolu geri alır. Uzun adımda yerde kalma
+  // süresini kısalt: koşucu nitroda öne uzanmak için kalçasını aniden yere indirmesin.
   BD[3] += 1.2 * fast
-  gS = mix(WALK.stance, RUN.stance) - 0.03 * fast
-  gStride = strideLength(k, style)
+  gStride = strideLength(k, style) * strideScale
+  gS = smin(mix(WALK.stance, RUN.stance) - 0.03 * fast, 51.5 / gStride, 0.012)
   gA0 = gS * gStride * mix(WALK.front, RUN.front)
   // tarzın sekmesi kalçanın iniş çıkışını büyütür (yarı yarıya: kısa adımlı tırısta bile gövde zıplamaz)
   const hop = 1 + (cfg.hop - 1) * 0.5
@@ -3827,6 +3976,8 @@ export function gaitInto(out: Pose, phase: number, speed = 1, style?: string): P
   const s = gS
   const feet = out.feet ?? (out.feet = [0, 0])
   const d = hipLift(ph, hop, dm)
+  // İki bacak aynı yayı yarım tur arayla izler. Uçuşta bile yolun iki ucunu yalnız bir kez çöz.
+  let swingReady = false
   for (let i = 0; i < 2; i++) {
     // uzak bacak (0) yarım tur geriden
     let u = ph + (i ? 0 : 0.5)
@@ -3838,28 +3989,36 @@ export function gaitInto(out: Pose, phase: number, speed = 1, style?: string): P
       reachLeg(leg, stanceX(u, a), LEG_Y + d - dropOf(a))
       feet[i] = a
     } else {
-      // havada: itişteki açıdan anahtar pozlardan geçerek temas açısına
-      const pg = ph + (s - u)
-      reachLeg(LEG_TMP, stanceX(s, FA[3]), LEG_Y + hipLift(pg, hop, dm) - dropOf(FA[3]))
-      ST[0] = s
-      STH[0] = LEG_TMP[0]
-      SKN[0] = LEG_TMP[1]
-      SFT[0] = FA[3]
-      reachLeg(LEG_TMP, stanceX(0, FA[0]), LEG_Y + hipLift(ph + (1 - u), hop, dm) - dropOf(FA[0]))
-      ST[5] = 1
-      STH[5] = LEG_TMP[0]
-      SKN[5] = LEG_TMP[1]
-      SFT[5] = FA[0]
-      for (let j = 0; j < 4; j++) {
-        // anahtarın evresi itişten sonra kalsın (nitroda yerde kalma kısalır)
-        ST[j + 1] = Math.max(s + 0.02 * (j + 1), SW_U[j])
-        STH[j + 1] = SW_T[j]
-        SKN[j + 1] = SW_K[j]
-        SFT[j + 1] = SW_F[j]
+      if (!swingReady) {
+        swingReady = true
+        reachLeg(LEG_TMP, stanceX(s, FA[3]), LEG_Y + hipLift(s, hop, dm) - dropOf(FA[3]))
+        ST[0] = s
+        STH[0] = LEG_TMP[0]
+        SKN[0] = LEG_TMP[1]
+        SFT[0] = FA[3]
+        reachLeg(LEG_TMP, stanceX(0, FA[0]), LEG_Y + hipLift(0, hop, dm) - dropOf(FA[0]))
+        ST[5] = 1
+        STH[5] = LEG_TMP[0]
+        SKN[5] = LEG_TMP[1]
+        SFT[5] = FA[0]
+        for (let j = 0; j < 4; j++) {
+          ST[j + 1] = Math.max(s + 0.02 * (j + 1), SW_U[j])
+          STH[j + 1] = SW_T[j]
+          SKN[j + 1] = SW_K[j]
+          SFT[j + 1] = SW_F[j]
+        }
       }
       leg[0] = open(ST, STH, u)
       leg[1] = Math.max(2, open(ST, SKN, u))
       feet[i] = open(ST, SFT, u)
+      // Kısa adımda diz çözülürken ön ayak zemini kesmesin. Yalnız bileği kaldır, kalça ve
+      // yük taşıyan öbür ayağı oynatma.
+      const thigh = rad(leg[0])
+      const shin = rad(leg[0] - leg[1])
+      const floor = LEG_Y + d - dropOf(feet[i])
+      if (THIGH * Math.cos(thigh) + SHIN * Math.cos(shin) > floor) {
+        reachLeg(leg, THIGH * Math.sin(thigh) + SHIN * Math.sin(shin), floor)
+      }
     }
   }
   // kollar: bacağın tersine, tablo zaten bir tık geriden; tarz salınımı ve dirseği ölçekler
@@ -3904,13 +4063,15 @@ export function gaitInto(out: Pose, phase: number, speed = 1, style?: string): P
   out.lift = lf
   out.hair = 0.4 + 0.42 * w + 0.12 * fast + 0.25 * lf
   // sırt eşyası kolların salınımını geriden izler
-  out.sway = (cyc(AT, AU, ph - 0.12) / mix(30, 56)) * Math.min(1, sa + 0.3)
-  out.reach = 1
+  out.sway = (cyc(AT, AU, ph - 0.12) / mix(30, 56)) * Math.min(1, sa + 0.3) + lf * 0.8
+  setArmReach(out, 1)
+  out.palm = 0
   out.gaze = 0
   out.blink = false
   out.mouth = undefined
   out.mood = undefined
   out.play = 0
+  out.playT = 0
   return out
 }
 
@@ -3922,9 +4083,11 @@ export function lerpPose(a: Pose, b: Pose, u: number): Pose {
 /** `lerpPose`, `out` tamponuna (ayırma yok); `out` a ya da b ile aynı nesne olabilir */
 export function lerpPoseInto(out: Pose, a: Pose, b: Pose, u: number): Pose {
   const m = (x: number, y: number) => x + (y - x) * u
-  const ra = Array.isArray(a.reach) ? (u < 0.5 ? a.reach[0] : b.reach === undefined ? a.reach[0] : 1) : (a.reach ?? 1)
-  const rb = Array.isArray(b.reach) ? (u < 0.5 ? 1 : b.reach[0]) : (b.reach ?? 1)
   const grd = u < 0.5 ? a.ground : b.ground
+  // Yer ve hava farklı başlangıç noktaları kullanır. Kip değişirken kalçanın gerçek yüksekliğini
+  // karıştır, yoksa geçişin ortasında taban hizası bir karede başa kadar sıçrama olarak yansır.
+  const crosses = !!a.ground !== !!b.ground
+  const bob = m((a.bob ?? 0) + (crosses && a.ground ? groundBob(a) : 0), (b.bob ?? 0) + (crosses && b.ground ? groundBob(b) : 0))
   const blink = !!a.blink
   const mouth = a.mouth
   const mood = a.mood
@@ -3944,7 +4107,6 @@ export function lerpPoseInto(out: Pose, a: Pose, b: Pose, u: number): Pose {
   }
   out.lean = m(a.lean ?? 0, b.lean ?? 0)
   out.tilt = m(a.tilt ?? 0, b.tilt ?? 0)
-  out.bob = m(a.bob ?? 0, b.bob ?? 0)
   out.hair = m(a.hair ?? 0, b.hair ?? 0)
   out.lift = m(a.lift ?? 0, b.lift ?? 0)
   out.head = m(a.head ?? 0, b.head ?? 0)
@@ -3952,10 +4114,12 @@ export function lerpPoseInto(out: Pose, a: Pose, b: Pose, u: number): Pose {
   out.twist = m(a.twist ?? 0, b.twist ?? 0)
   out.sway = sw
   out.ground = grd
-  out.reach = m(ra, rb)
+  out.palm = m(a.palm ?? 0, b.palm ?? 0)
+  setArmReach(out, m(armReach(a, 0), armReach(b, 0)), m(armReach(a, 1), armReach(b, 1)))
   const f = out.feet ?? (out.feet = [0, 0])
   f[0] = fa0
   f[1] = fa1
+  out.bob = bob - (crosses && grd ? groundBob(out) : 0)
   out.blink = blink
   out.mouth = mouth
   out.mood = mood
@@ -3976,22 +4140,104 @@ export function airPose(vy: number, t = 0): Pose {
 }
 
 /** `airPose`, `out` tamponuna (kare içinde: ayırma yok) */
-export function airPoseInto(out: Pose, vy: number, t = 0): Pose {
-  const u = Math.max(0, Math.min(1, 0.5 + vy / 560))
-  if (u < 0.5) lerpPoseInto(out, POSES.rise, POSES.apex, smooth(u * 2))
-  else lerpPoseInto(out, POSES.apex, POSES.fall, smooth((u - 0.5) * 2))
-  const fl = Math.max(0, u - 0.6) / 0.4
-  if (fl > 0) {
-    // düşüşte kollar ağır ağır dengelenir, bacaklar sırayla inişi yoklar (telaşsız)
-    const w = Math.sin(t * 4.6) * 6 * fl
+export function airPoseInto(out: Pose, vy: number, t = 0, forward = 0, still = false): Pose {
+  const rise = smooth(clamp01(-vy / 295))
+  const fall = smooth(clamp01(vy / 285))
+  const apex = 1 - rise - fall
+  if (vy < 0) lerpPoseInto(out, POSES.apex, POSES.rise, rise)
+  else lerpPoseInto(out, POSES.apex, POSES.fall, fall)
+
+  // Dize ayak bileği, omza dirsek biraz geriden yetişir. Hızlı bir atlayışta
+  // arkadaki ayak geriye uzanır, öndeki topuk daha ileride iniş arar.
+  const run = clamp01(forward)
+  const stretch = smooth(clamp01((-vy - 300) / 170))
+  const arch = apex * (1 - run * 0.5)
+  out.legs[0][0] -= run * (12 + 9 * apex)
+  out.legs[0][1] += 16 * arch - stretch * 8
+  out.legs[1][0] += 12 * arch + run * (5 + fall * 6)
+  out.legs[1][1] += 11 * arch - 10 * fall * run - stretch * 20
+  out.feet![0] += 14 * (run + stretch)
+  out.feet![1] += 10 * rise - 13 * run * fall
+  out.arms[0][1] += 22 * rise * apex + 9 * stretch
+  out.arms[1][1] += 30 * rise * apex
+  out.twist = (out.twist ?? 0) - 0.15 * run * rise
+  out.palm = 0.16 + 0.57 * apex + 0.84 * fall
+  out.sway = -1.5 * rise + 1.7 * fall + (still ? 0 : 0.35 * Math.sin(t * 6.5))
+  if (!still && fall > 0) {
+    const w = Math.sin(t * 4.6) * 6 * fall
     out.arms[0][0] -= w
     out.arms[0][1] -= w * 1.4
     out.arms[1][0] += w
     out.arms[1][1] += w * 1.4
-    const k = Math.sin(t * 3.8 + 1) * 4 * fl
+    const k = Math.sin(t * 3.8 + 1) * 4 * fall
     out.legs[0][0] += k
     out.legs[1][0] -= k
+    out.feet![0] -= k
+    out.feet![1] += k
   }
+  return out
+}
+
+/** Hızlanan kanat vuruşunda omuz yön değiştirir, dirsek ve el onu izler.
+ * Termalde kollar daha az hareket eder. Çıkarken vuruş ve bacaklar birlikte söner. */
+export function soarInto(out: Pose, phase: number, weight: number, power: number, forward: number, still = false): Pose {
+  if (weight <= 0) return out
+  lerpPoseInto(out, out, POSES.soar, weight)
+  const glide = clamp01(forward) * weight
+  const wave = (still ? 0 : 0.34 + 0.66 * power) * weight
+  const shoulder = Math.sin(phase) * wave
+  const elbow = Math.sin(phase - 0.77) * wave
+  const tip = Math.sin(phase - 1.32) * wave
+  const pressure = Math.max(0, -Math.cos(phase)) * wave
+  out.arms[0][0] -= 27 * shoulder - 7 * glide
+  out.arms[0][1] -= 39 * elbow + 6 * glide
+  out.arms[1][0] += 23 * shoulder + 9 * glide
+  out.arms[1][1] += 35 * elbow + 15 * glide
+  out.twist = (out.twist ?? 0) + 0.32 * glide + 0.17 * elbow
+  out.tilt = (out.tilt ?? 0) + 0.052 * tip
+  out.head = (out.head ?? 0) - 0.22 * glide + 0.048 * elbow
+  out.bob = (out.bob ?? 0) - 2.6 * pressure
+  out.lift = (out.lift ?? 0) + (0.73 - 0.52 * power) * weight + 0.22 * tip
+  out.sway = (out.sway ?? 0) * (1 - weight) + 1.6 * tip - glide
+  const kick = Math.sin(phase * 2 + 0.6) * 7 * wave
+  out.legs[0][0] += -18 * glide + kick
+  out.legs[0][1] += 8 * glide + kick * 0.6
+  out.legs[1][0] += -3 * glide - kick
+  out.legs[1][1] += 16 * glide - kick * 0.6
+  out.feet![0] += 22 * glide - kick
+  out.feet![1] += 15 * glide + kick
+  return out
+}
+
+/** Kanatlı kuralı, kanat halkası ve uçuş tüyündeki ilk güçlü vuruş. */
+export function wingBeatInto(out: Pose, tmp: Pose, phase: number, still = false): Pose {
+  if (phase <= 0 || phase >= 1) return out
+  const draw = smooth(clamp01(phase / 0.19))
+  const push = smooth(clamp01((phase - 0.19) / 0.37))
+  const release = smooth(clamp01((phase - 0.56) / 0.44))
+  lerpPoseInto(tmp, POSES.spread, POSES.beat, push)
+  const lag = push - smooth(clamp01((phase - 0.28) / 0.37))
+  tmp.arms[0][1] -= 42 * lag
+  tmp.arms[1][1] += 42 * lag
+  return lerpPoseInto(out, out, tmp, draw * (1 - release) * (still ? 0.46 : 1))
+}
+
+/** Fırlamada omuz ve kalça önce açılır, bilekler sonradan uzanır.
+ * Çıkışta gerideki diz çözülmeye başlar. Anahtar pozlar değişmeden kalır. */
+export function dashPoseInto(out: Pose, target: Pose, phase: number, gather: number, still = false): Pose {
+  const hold = still ? 0 : gather
+  lerpPoseInto(out, target, POSES.gather, hold * 0.85)
+  const lag = hold * (1 - hold) * 0.74
+  for (let i = 0; i < 2; i++) {
+    out.arms[i][1] += (POSES.gather.arms[i][1] - target.arms[i][1]) * lag
+    out.legs[i][1] += (POSES.gather.legs[i][1] - target.legs[i][1]) * lag
+  }
+  const settle = still ? 0 : smooth(clamp01((phase - 0.58) / 0.42))
+  out.legs[0][1] += 11 * settle
+  out.legs[1][1] += 6 * settle
+  out.head = (out.head ?? 0) - 0.06 * settle
+  out.sway = -1.5 * (1 - hold) + settle * 1.4
+  out.gaze = 0.9 - 0.5 * hold
   return out
 }
 
@@ -4002,22 +4248,24 @@ export const POSES: Record<string, Pose> = {
    * kalkış (yerden kopan ilk an): arka bacak itişten dümdüz, parmak ucu sivri; ön diz kalkar. Kollar bacağın tersine
    * (koşudaki gibi): kalkan yakın dizin karşısında uzak kol öne-yukarı atılır, yakın kol geride kalır; yüz açıkta
    */
-  launch: { legs: [[-14, 4], [40, 58]], arms: [[132, 156], [-46, -20]], hair: 0.55, lift: -0.9, tilt: 0.06, feet: [52, 30] },
+  launch: { legs: [[-14, 4], [40, 58]], arms: [[132, 156], [-46, -20]], hair: 0.55, lift: -0.9, tilt: 0.06, feet: [52, 30], bob: -4, head: -0.12, twist: -0.55, gaze: 0.55 },
   /** yükseliş: gövde uzun, yakın diz göğse, uzak kol başın ardından göğe uzanır, yakın kol geride; arka bacak itişten düz kalır */
-  rise: { legs: [[-20, 12], [64, 102]], arms: [[140, 166], [-40, -12]], hair: 0.75, lift: -0.7, tilt: 0.03, feet: [40, 26] },
+  rise: { legs: [[-20, 12], [64, 102]], arms: [[140, 166], [-40, -12]], hair: 0.75, lift: -0.7, tilt: 0.03, feet: [40, 26], head: -0.11, twist: -0.7, gaze: 0.6 },
   /** tepe: asılı an; dizler toplanır (yakın diz yüksekte), gövde hafif öne kıvrılır, yakın kol önde dirsekten bükük, uzak kol geride */
-  apex: { legs: [[20, 72], [60, 106]], arms: [[-84, -36], [54, 100]], hair: 0.55, lift: 0.2, bob: -2, tilt: 0.07, feet: [24, 18] },
+  apex: { legs: [[20, 72], [60, 106]], arms: [[-38, 24], [50, 102]], hair: 0.55, lift: 0.2, bob: -2, tilt: 0.07, feet: [24, 18], head: 0.03, twist: 0.44, gaze: 0.65 },
   /**
    * düşüş: uzak kol yukarı-geriye kalkar, yakın kol önde dirsekten bükük dengede (yüzün ve sırttaki saçın önünden geçmez:
    * telefonda saç üstünde şerit gibi duruyordu), bacaklar açılıp inişe uzanır
    */
-  fall: { legs: [[-4, 34], [28, 52]], arms: [[-150, -116], [62, 112]], hair: 0.95, lift: 1, tilt: -0.04, feet: [16, 8] },
+  fall: { legs: [[-4, 34], [28, 52]], arms: [[-150, -116], [62, 112]], hair: 0.95, lift: 1, tilt: -0.04, feet: [16, 8], head: 0.14, twist: 0.62, gaze: 0.35 },
+  /** Kanatlar geriye açılır, ayak uçları geride kalır. */
+  spread: { legs: [[-19, 12], [33, 62]], arms: [[-138, -154], [116, 143]], hair: 0.8, lift: 0.15, tilt: -0.06, feet: [44, 28], head: -0.12, palm: 1 },
   /** kanat zıplamasının vuruşu: kollar kanat gibi aşağı-yana iner, dizler toplanır, gövde öne kıvrılır (render.ts önce kolları kaldırır) */
-  beat: { legs: [[30, 84], [58, 104]], arms: [[-44, -22], [34, 14]], hair: 0.8, lift: -0.8, tilt: 0.1, feet: [30, 20] },
+  beat: { legs: [[30, 84], [58, 104]], arms: [[-44, -22], [34, 14]], hair: 0.8, lift: -0.8, tilt: 0.18, feet: [30, 20], palm: 0.82, twist: 0.36, head: -0.11, bob: -2 },
   /** inişe az kala: yakın bacak öne uzanır (topuk hazır), kollar öne-yana dengeye açılır, gövde hafif geride */
-  preland: { legs: [[-6, 20], [26, 12]], arms: [[-72, -38], [70, 36]], hair: 0.85, lift: 1, tilt: -0.06, feet: [10, -8] },
+  preland: { legs: [[-6, 20], [26, 12]], arms: [[-72, -38], [70, 36]], hair: 0.85, lift: 1, tilt: -0.06, feet: [10, -8], head: 0.17, twist: 0.4, gaze: 0.15 },
   /** iniş: dizler bükük, kollar dengeye açılır (squash render.ts'te) */
-  land: { legs: [[26, 78], [46, 96]], arms: [[-36, -8], [52, 86]], ground: true, hair: 0.5, lift: 0.55, tilt: 0.16, feet: [0, 0] },
+  land: { legs: [[26, 78], [47, 77]], arms: [[-36, -8], [52, 86]], ground: true, hair: 0.5, lift: 0.55, tilt: 0.16, feet: [0, 0], head: 0.1, twist: 0.24, sway: 1.2 },
   /**
    * duvar kayması: yüz duvara dönük; uzak el başın üstünde duvarda, yakın el göğüs hizasında duvara yaslanır,
    * yakın dizin tabanı duvara basar (sürtünür), uzak bacak sarkar; gövde duvardan hafifçe geri yaslanır
@@ -4037,23 +4285,23 @@ export const POSES: Record<string, Pose> = {
    * yatay dash: hamle; yakın kol çenenin altından yöne uzanır (yumruk önde), uzak kol gövde boyunca geride akar, uzak bacak
    * dümdüz geride, yakın diz bükük (render.ts gövdeyi yöne yatırır ve yön boyunca gerer)
    */
-  dash: { legs: [[-56, 4], [6, 74]], arms: [[-46, -58], [124, 130]], lean: -2.5, tilt: 0.4, hair: 1.3, head: -0.04, reach: [1, 1.12], feet: [58, 46] },
+  dash: { legs: [[-56, 4], [6, 74]], arms: [[-42, -54], [131, 141]], lean: -2.5, tilt: 0.4, hair: 1.3, head: -0.04, reach: [1, 1.12], feet: [58, 46] },
   /** çapraz yukarı dash: uzak kol başın ardından yöne uzanır (yüz açık), yakın kol geride akar, yakın diz kalkık, arka bacak itişten düz */
-  dashUp: { legs: [[-24, 4], [40, 86]], arms: [[138, 158], [-40, -56]], lean: -1, tilt: 0.1, hair: 1.25, lift: -0.8, reach: [1.28, 1], feet: [56, 40] },
+  dashUp: { legs: [[-24, 4], [40, 86]], arms: [[132, 168], [-40, -56]], lean: -1, tilt: 0.06, twist: -0.65, head: -0.28, hair: 1.25, lift: -0.8, reach: [1.28, 1], feet: [56, 40] },
   /**
    * yukarı dash: roket; uzak kol başın ardından dümdüz göğe uzanır (yumruk saçın üstünde: hamlenin yönü tek bakışta okunur; eskiden
    * kol 38° öne açılıydı, çapraz dash gibi duruyordu), baş yukarı bakar, yakın kol gövde boyunca geride, bacaklar toplu, parmak uçları sivri (kalem gibi ince siluet)
    */
-  rocket: { legs: [[-12, 4], [16, 40]], arms: [[170, 179], [-16, -28]], hair: 1.2, lift: -1, tilt: -0.02, head: -0.1, reach: [1.36, 1], feet: [56, 46] },
+  rocket: { legs: [[-12, 4], [16, 40]], arms: [[129, 174], [-16, -28]], twist: -0.65, hair: 1.2, lift: -1, tilt: -0.02, head: -0.1, reach: [1.36, 1], feet: [56, 46] },
   /** çapraz aşağı dash: uçan tekme; yakın bacak öne dümdüz (topuk önde), uzak diz karına toplu, uzak kol geride, yakın kol göğüste bükük (yüz açık) */
-  dashDown: { legs: [[34, 104], [38, 3]], arms: [[-112, -132], [-34, 58]], tilt: -0.06, hair: 0.6, lift: 1, feet: [12, -14] },
+  dashDown: { legs: [[42, 111], [27, 5]], arms: [[-112, -132], [-34, 58]], tilt: -0.06, twist: -0.58, head: 0.35, hair: 0.6, lift: 1, feet: [12, -14] },
   /** aşağı dash: ayakla iner; yakın bacak dümdüz aşağı, uzak diz bükük, uzak kol yukarıda kalır, yakın kol geride savrulur */
   stomp: { legs: [[28, 74], [4, 3]], arms: [[140, 164], [-66, -92]], reach: [1.25, 1], hair: 0.1, lift: 1, tilt: 0.03, feet: [6, -6] },
   wave: { legs: [[-5, 4], [10, 26]], arms: [[-14, -4], [105, 140]], ground: true, tilt: -0.05, head: 0.05 },
   /** suda yükselirken (kulaç atmadan): kollar aşağı iter, bacaklar birlikte vurur */
   swimUp: { arms: [[-38, -16], [34, 14]], legs: [[-12, 18], [14, 22]], hair: 0.5, lift: -0.7, tilt: 0.06 },
   /** sıcak havada süzülme (yükselen hava): kollar kanat gibi yana açık, dirsekler hafif bükük; bacaklar gevşek sarkar, saç ve atkı yukarı akar */
-  soar: { legs: [[-8, 16], [10, 30]], arms: [[-104, -84], [104, 84]], hair: 1.1, lift: -0.6, tilt: 0.02, head: -0.08, feet: [26, 20] },
+  soar: { legs: [[-8, 16], [10, 30]], arms: [[-104, -84], [104, 84]], hair: 1.1, lift: -0.6, tilt: 0.02, head: -0.08, feet: [26, 20], palm: 1, gaze: 0.65 },
 }
 
 /**
@@ -4098,8 +4346,8 @@ export function swimStrokeInto(out: Pose, f: number): Pose {
   const w = f * TAU
   const rn = swimArm(out.arms[1], f, 13)
   const rf = swimArm(out.arms[0], (f + 0.5) % 1, -3)
-  // yeni dizi: `copyPose` uzunluk dizisini paylaşır, hazır pozlarınki (POSES.dash) yerinde değiştirilmez
-  out.reach = [rf, rn]
+  setArmReach(out, rf, rn)
+  out.palm = 1
   // çırpış: kalçadan, sürekli; aşağı vuran bacağın dizi hafifçe bükülür, ayak burnu sivri
   const k = Math.sin(w * 3)
   out.legs[0][0] = -5 + 15 * k
@@ -4149,7 +4397,8 @@ export function swimTreadInto(out: Pose, f: number, surf: number): Pose {
   const feet = out.feet ?? (out.feet = [0, 0])
   feet[0] = m(18, 34)
   feet[1] = m(18, 34)
-  out.reach = 1
+  setArmReach(out, 1)
+  out.palm = 0.8
   out.twist = 0
   out.tilt = m(0.05, -0.03 + 0.02 * k2)
   out.head = m(0, -0.08 + 0.02 * k)

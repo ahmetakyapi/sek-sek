@@ -14,7 +14,6 @@ import { formatTime } from '@/lib/storage'
 
 export const runtime = 'nodejs'
 
-const file = (p: string) => readFile(join(process.cwd(), p))
 const dataUrl = (b: Buffer, type = 'image/png') => `data:${type};base64,${b.toString('base64')}`
 
 const SEAL = {
@@ -34,17 +33,22 @@ export async function GET(req: NextRequest) {
   // atkı: dosya adı bağlantıdaki değerden değil, SCARVES içinde bulunan kimlikten kurulur; ilk atkı adsız dosyadır
   const scarf = SCARVES.find((s) => s.id === d?.scarf) ?? SCARVES[0]
   const portraitFile = scarf === SCARVES[0] ? `${ch.id}.png` : `${ch.id}-${scarf.id}.png`
+  const packed = process.env.NODE_ENV === 'production'
   const [pixel, bold, semi, scene, paper, stamp, kh, kv, portrait] = await Promise.all([
-    file('assets/fonts/Rubik-Bold.ttf'),
-    file('assets/fonts/Figtree-Bold.ttf'),
-    file('assets/fonts/Figtree-SemiBold.ttf'),
-    file(`assets/cities/${level.id}.png`),
-    file('assets/card/paper.png'),
-    file('assets/card/stamp.png'),
-    file('assets/card/kilim-h.png'),
-    file('assets/card/kilim-v.png'),
-    // vektör portrenin hazır karesi: scripts/art/portraits.cjs üretir
-    file(`public/portreler/${portraitFile}`),
+    readFile(join(process.cwd(), 'assets', 'fonts/Rubik-Bold.ttf')),
+    readFile(join(process.cwd(), 'assets', 'fonts/Figtree-Bold.ttf')),
+    readFile(join(process.cwd(), 'assets', 'fonts/Figtree-SemiBold.ttf')),
+    packed
+      ? readFile(join(process.cwd(), '.score-card/cities', `${level.id}.jpg`))
+      : readFile(join(process.cwd(), 'assets/cities', `${level.id}.png`)),
+    readFile(join(process.cwd(), 'assets', 'card/paper.png')),
+    readFile(join(process.cwd(), 'assets', 'card/stamp.png')),
+    readFile(join(process.cwd(), 'assets', 'card/kilim-h.png')),
+    readFile(join(process.cwd(), 'assets', 'card/kilim-v.png')),
+    // Varsayılan görünümde boyalı portre, değişik atkılarda scripts/art/portraits.cjs çıktısı
+    packed
+      ? readFile(join(process.cwd(), '.score-card/portraits', portraitFile))
+      : readFile(join(process.cwd(), 'public/portreler', portraitFile)),
   ])
   const medal = d ? medalFor(level, d.timeMs) : null
   const seal = medal ? SEAL[medal] : null
@@ -53,7 +57,7 @@ export async function GET(req: NextRequest) {
   const T = (s: string) => (en ? (UI_EN[s] ?? s) : s)
   const lv = en && LEVELS_EN[level.id] ? { ...level, ...LEVELS_EN[level.id] } : level
   const role = en ? CHARACTERS_EN[ch.id].role : ch.role
-  const sceneUrl = dataUrl(scene)
+  const sceneUrl = dataUrl(scene, packed ? 'image/jpeg' : 'image/png')
   const who = d?.name || ch.short
   const host = req.nextUrl.host.replace(/^www\./, '')
 
@@ -82,13 +86,13 @@ export async function GET(req: NextRequest) {
 
   return new ImageResponse(
     (
-      <div style={{ width: 1200, height: 630, display: 'flex', position: 'relative', background: '#0e0d22', fontFamily: 'Plex' }}>
+      <div style={{ width: 1200, height: 630, display: 'flex', position: 'relative', background: '#0c142b', fontFamily: 'Plex' }}>
         {/* ── illüstrasyon levhası: şehrin piksel sahnesi */}
         <div style={{ position: 'absolute', left: 20, top: 20, width: 720, height: 590, display: 'flex' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={sceneUrl} width={720} height={590} alt="" style={{ position: 'absolute', left: 0, top: 0 }} />
           <div style={{ position: 'absolute', left: 0, top: 0, width: 720, height: 590, display: 'flex', background: 'linear-gradient(180deg, rgba(14,13,34,0.55) 0%, rgba(14,13,34,0) 28%, rgba(14,13,34,0) 48%, rgba(14,13,34,0.92) 100%)' }} />
-          <div style={{ position: 'absolute', left: 36, top: 30, display: 'flex', color: '#b4bcff', fontSize: 20, letterSpacing: 5, fontWeight: 700 }}>
+          <div style={{ position: 'absolute', left: 36, top: 30, display: 'flex', color: '#c1dcff', fontSize: 20, letterSpacing: 5, fontWeight: 700 }}>
             {`${en ? 'THE ROAD NOTEBOOK · PAGE' : 'YOL DEFTERİ · SAYFA'} ${String(idx + 1).padStart(2, '0')} / ${String(LEVELS.length).padStart(2, '0')}`}
           </div>
           {/* posta damgası */}
@@ -100,9 +104,9 @@ export async function GET(req: NextRequest) {
             </div>
           </div>
           <div style={{ position: 'absolute', left: 36, bottom: 34, display: 'flex', flexDirection: 'column' }}>
-            {level.nickname ? <div style={{ display: 'flex', fontFamily: 'Pixel', fontSize: 34, color: '#b4bcff', textShadow: '0 4px 0 #0e0d22', marginBottom: 4 }}>{`(${level.nickname})`}</div> : null}
-            <div style={{ display: 'flex', color: '#f3f1ff', fontFamily: 'Pixel', fontSize: 104, lineHeight: 1, textShadow: '0 6px 0 #0e0d22', whiteSpace: 'nowrap' }}>{level.name}</div>
-            <div style={{ display: 'flex', marginTop: 10, color: '#d8cfe6', fontSize: 24, fontWeight: 600 }}>{`${lv.subtitle} · ${T(level.difficulty)}`}</div>
+            {level.nickname ? <div style={{ display: 'flex', fontFamily: 'Pixel', fontSize: 34, color: '#c1dcff', textShadow: '0 4px 0 #0c142b', marginBottom: 4 }}>{`(${level.nickname})`}</div> : null}
+            <div style={{ display: 'flex', color: '#fff9ee', fontFamily: 'Pixel', fontSize: 104, lineHeight: 1, textShadow: '0 6px 0 #0c142b', whiteSpace: 'nowrap' }}>{level.name}</div>
+            <div style={{ display: 'flex', marginTop: 10, color: '#becfe5', fontSize: 24, fontWeight: 600 }}>{`${lv.subtitle} · ${T(level.difficulty)}`}</div>
           </div>
         </div>
 
@@ -127,7 +131,7 @@ export async function GET(req: NextRequest) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={sceneUrl} width={420} height={344} alt="" style={{ position: 'absolute', left: -150, top: -150 }} />
             </div>
-            <div style={{ position: 'absolute', left: 20, top: 116, width: 128, display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#12112c' }}>
+            <div style={{ position: 'absolute', left: 20, top: 116, width: 128, display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#0c142b' }}>
               <div style={{ display: 'flex', fontFamily: 'Pixel', fontSize: 42, lineHeight: 1 }}>{plate}</div>
               <div style={{ display: 'flex', fontSize: 13, letterSpacing: 2, fontWeight: 700 }}>{level.name.toLocaleUpperCase('tr')}</div>
             </div>

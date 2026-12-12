@@ -54,22 +54,27 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
   const box = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLCanvasElement>(null)
   const key = kitKey(kit)
-  const kitRef = useRef(kit)
-  kitRef.current = kit
+  const kitRef = useRef({ kit, scarf })
+  kitRef.current = { kit, scarf }
+  const wake = useRef<() => void>(() => {})
   /** dönüş durumu: açı, hız, hedef, sürükleme */
-  const turn = useRef({ a: 0, v: 0, target: 0, drag: false, px: 0, pa: 0, pt: 0, spin, settle: true, dirty: true })
+  const turn = useRef({ a: 0, v: 0, target: 0, drag: false, px: 0, pa: 0, pt: 0, spin, dirty: true })
   turn.current.spin = spin
 
   // dönüş kapanınca en yakın görüşe otur
   useEffect(() => {
     const s = turn.current
+    if (spin && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      s.target = Math.round(s.a / Q) * Q + Q
+      onStopSpin()
+    }
     // (ok tuşu durdurduysa hedefi zaten koymuştur: hedef açıdan ayrıysa dokunma)
     if (!spin && !s.drag && s.target === s.a) {
       s.target = Math.round(s.a / Q) * Q
-      s.settle = true
     }
     s.dirty = true
-  }, [spin])
+    wake.current()
+  }, [spin, key, scarf?.color, scarf?.shade])
 
   useEffect(() => {
     const cv = ref.current
@@ -78,9 +83,8 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
     const c = cv.getContext('2d')!
     const layer = document.createElement('canvas')
     const lc = layer.getContext('2d')!
-    const layer2 = document.createElement('canvas')
-    const lc2 = layer2.getContext('2d')!
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let still = reduced.matches
     const demo = newDemo()
     const s = turn.current
     s.dirty = true
@@ -125,17 +129,10 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
         cv.width = w
         cv.height = h
       }
-      // katman her kurulumda yenidir (tuval ise eski boyunu korur): ayrı denetlenir
-      for (const L of [layer, layer2]) {
-        if (L.width !== w || L.height !== h) {
-          L.width = w
-          L.height = h
-        }
-      }
       last = now
-      const t = (now - t0) / 1000
-      const k = kitRef.current
-      const d = demoPose(demo, still ? 'dur' : mode, t, k.look?.st, k.look?.rs, signatureOf(hero))
+      const t = still ? (mode === 'zipla' ? .48 : .08) : (now - t0) / 1000
+      const { kit: k, scarf } = kitRef.current
+      const d = demoPose(demo, mode, t, k.look?.st, k.look?.rs, signatureOf(hero), hero)
       // görünen açı → iki komşu görüş ve aralarındaki geçiş payı
       const u = shown(s.a) / Q
       const i0 = Math.floor(u)
@@ -148,51 +145,36 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       // gölge ve ışık için ağırlıklı görüş: yan görüşte geniş, önde/arkada dar; arka koyu, ön ılık
       const wOf = (v: number) => (v % 2 === 0 ? 1 : 0)
       const wide = wOf(viewOf(i0)) * (1 - topA) + wOf(viewOf(i0 + 1)) * topA
-      // büyük sahnede altta düğme şeridi, üstte parçanın adı var: karakter ikisinin arasına sığar (boyu ~ size)
-      const big = w > 200 * dpr
-      const ground = big ? h - 54 * dpr : h * 0.9
-      const size = Math.min(ground - (big ? 44 : 10) * dpr, w * 0.95)
+      // Denetimler tuvalin dışında. Sahne daraldığında karakter tablanın üstünde ortalı kalsın.
+      const size = Math.min(h * .72, w * .84)
+      const ground = h * .53 + size * .46
       const cx = w / 2
       c.clearRect(0, 0, w, h)
-
-      // ışık: sol üstten ılık huzme ve karakterin ardında yumuşak hale
-      const beam = c.createLinearGradient(w * 0.15, 0, cx, ground)
-      beam.addColorStop(0, 'rgba(255,214,150,0.16)')
-      beam.addColorStop(1, 'rgba(255,214,150,0)')
-      c.fillStyle = beam
-      c.beginPath()
-      c.moveTo(w * 0.05, 0)
-      c.lineTo(w * 0.42, 0)
-      c.lineTo(cx + size * 0.5, ground)
-      c.lineTo(cx - size * 0.62, ground)
-      c.closePath()
-      c.fill()
-      const halo = c.createRadialGradient(cx, ground - size * 0.5, 0, cx, ground - size * 0.5, size * 0.72)
-      halo.addColorStop(0, 'rgba(255,224,170,0.22)')
-      halo.addColorStop(0.55, 'rgba(160,150,255,0.08)')
-      halo.addColorStop(1, 'rgba(160,150,255,0)')
-      c.fillStyle = halo
-      c.fillRect(0, 0, w, h)
 
       // sahne tablası: dönen çivileriyle derinlik ipucu
       const rx = Math.min(w * 0.46, size * 0.6)
       const ry = rx * 0.2
       const plate = c.createLinearGradient(0, ground - ry, 0, ground + ry)
-      plate.addColorStop(0, 'rgba(70,62,140,0.55)')
-      plate.addColorStop(1, 'rgba(20,18,48,0.75)')
+      plate.addColorStop(0, '#575382')
+      plate.addColorStop(.26, '#45446e')
+      plate.addColorStop(1, '#252646')
       c.fillStyle = plate
       c.beginPath()
       c.ellipse(cx, ground, rx, ry, 0, 0, Math.PI * 2)
       c.fill()
       c.lineWidth = Math.max(1, dpr * 1.5)
-      c.strokeStyle = 'rgba(255,204,102,0.32)'
+      c.strokeStyle = 'rgba(255,213,129,0.72)'
       c.stroke()
       // tablanın ön kenarı: kalınlık
-      c.fillStyle = 'rgba(12,11,30,0.7)'
+      c.fillStyle = '#171933'
       c.beginPath()
       c.ellipse(cx, ground, rx, ry, 0, 0, Math.PI)
       c.ellipse(cx, ground + ry * 0.35, rx, ry, 0, Math.PI, 0, true)
       c.fill()
+      c.beginPath()
+      c.ellipse(cx, ground, rx * .91, ry * .91, 0, 0, Math.PI)
+      c.strokeStyle = 'rgba(255,225,155,0.5)'
+      c.stroke()
       for (let i = 0; i < 12; i++) {
         const th = (i / 12) * Math.PI * 2 + s.a
         const front = Math.sin(th)
@@ -205,38 +187,39 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
 
       // gölge: zıplarken küçülür, önden/arkadan bakınca daralır
       // zıplayış sahnenin tepesine çarpmasın: üst payın altında yumuşakça kısılır
-      const room = Math.max(1, ground - size - 6 * dpr)
+      const room = Math.max(1, ground - size * 1.1 - 3 * dpr)
       const lift = room * Math.tanh((d.dy * size) / room)
       c.fillStyle = `rgba(10,9,26,${0.5 - Math.min(0.25, d.dy * 0.3)})`
       c.beginPath()
       c.ellipse(cx, ground, size * 0.24 * (1 - d.dy * 0.35) * (0.72 + 0.28 * wide) * sx, size * 0.04, 0, 0, Math.PI * 2)
       c.fill()
 
-      // karakter: her görüş ayrı katmanda çizilir, arkası dönükken koyulaşır, önü dönükken ılık ışık alır
-      const paint = (g: CanvasRenderingContext2D, v: number) => {
-        g.clearRect(0, 0, w, h)
+      // Yan görünüşü doğrudan çiz. Ön/arka ışığı ve dönüş geçişi için tek tamponu yeniden kullan.
+      const paint = (v: number, alpha: number) => {
+        const direct = (v === 0 || v === 2) && alpha === 1
+        const g = direct ? c : lc
+        if (!direct) {
+          if (layer.width !== w) layer.width = w
+          if (layer.height !== h) layer.height = h
+          g.clearRect(0, 0, w, h)
+        }
         const o = { moving: d.moving, flow: d.flow, sx: d.kx * sx, sy: d.ky, scarf: scarf?.color, scarfS: scarf?.shade, acc: k }
         if (v === 0 || v === 2) drawHero(g, hero, d.pose, cx, ground - lift, size, v === 2, t, o)
         else drawHeroTurn(g, hero, v === 1 ? 'front' : 'back', d.pose, cx, ground - lift, size, t, o)
+        if (direct) return
         g.globalCompositeOperation = 'source-atop'
         g.fillStyle = v === 3 ? 'rgba(18,14,44,0.16)' : v === 1 ? 'rgba(255,222,170,0.07)' : 'rgba(0,0,0,0)'
         if (v === 1 || v === 3) g.fillRect(0, 0, w, h)
         g.globalCompositeOperation = 'source-over'
-      }
-      if (baseA > 0.001) {
-        paint(lc, viewOf(i0))
-        c.globalAlpha = baseA
+        c.globalAlpha = alpha
         c.drawImage(layer, 0, 0)
+        c.globalAlpha = 1
       }
-      if (topA > 0.001) {
-        paint(lc2, viewOf(i0 + 1))
-        c.globalAlpha = topA
-        c.drawImage(layer2, 0, 0)
-      }
-      c.globalAlpha = 1
+      if (baseA > 0.001) paint(viewOf(i0), baseA)
+      if (topA > 0.001) paint(viewOf(i0 + 1), topA)
 
       // erişilebilirlik: kaydırıcının değeri (yalnız değişince)
-      const deg = Math.round((((-s.a * 180) / Math.PI) % 360 + 360) % 360)
+      const deg = Math.round((((-s.a * 180) / Math.PI) % 360 + 360) % 360) % 360
       if (deg !== shownDeg) {
         shownDeg = deg
         el.setAttribute('aria-valuenow', String(deg))
@@ -244,13 +227,28 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       }
     }
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame)
+      raf = still ? 0 : requestAnimationFrame(frame)
       draw(now)
     }
-    draw(prev)
-    raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
-  }, [hero, key, scarf?.color, scarf?.shade, mode])
+    wake.current = () => {
+      if (!raf) raf = requestAnimationFrame(frame)
+    }
+    const motion = () => {
+      still = reduced.matches
+      s.dirty = true
+      wake.current()
+    }
+    const resize = new ResizeObserver(wake.current)
+    resize.observe(cv)
+    reduced.addListener(motion)
+    frame(prev)
+    return () => {
+      wake.current = () => {}
+      cancelAnimationFrame(raf)
+      reduced.removeListener(motion)
+      resize.disconnect()
+    }
+  }, [hero, mode])
 
   const onDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
@@ -261,6 +259,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
     s.pt = performance.now()
     s.v = 0
     s.dirty = true
+    wake.current()
     e.currentTarget.setPointerCapture(e.pointerId)
   }
   const onMove = (e: React.PointerEvent) => {
@@ -275,6 +274,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
     s.a = a
     s.pt = now
     s.dirty = true
+    wake.current()
   }
   const onUp = () => {
     const s = turn.current
@@ -285,6 +285,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
     s.v = Math.max(-12, Math.min(12, s.v))
     s.target = Math.round((s.a + s.v * 0.18) / Q) * Q
     s.dirty = true
+    wake.current()
   }
   const onKey = (e: React.KeyboardEvent) => {
     const s = turn.current
@@ -306,6 +307,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       s.target = Math.round(s.a / (Math.PI * 2)) * Math.PI * 2
     } else return
     s.dirty = true
+    wake.current()
   }
 
   return (

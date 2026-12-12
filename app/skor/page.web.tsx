@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import SiteHeader from '@/components/SiteHeader'
+import SiteHeader, { SiteCover } from '@/components/SiteHeader'
 import { LEVELS } from '@/game/levels'
 import { parseShare, shareQuery } from '@/lib/share'
 import { formatTime } from '@/lib/storage'
@@ -12,7 +12,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (!d) return { title: 'Skor Kartı · Sek-Sek' }
   const l = LEVELS.find((x) => x.id === d.level)!
   const title = `${d.name || 'Bir yolcu'} · ${l.name} · ${formatTime(d.timeMs)} · Sek-Sek`
-  const description = `${d.deaths} düşüş, ${d.items}/3 hatıra. Aynı parkurda sen de süreni ölç.`
+  const description = `${d.deaths} düşüş, ${d.items}/3 hatıra. İstanbul’dan Pamukkale’ye ${LEVELS.length} şehirlik platform oyunu: sen de dene!`
   const image = `/skor/kart?${shareQuery(d)}`
   return {
     title,
@@ -37,7 +37,7 @@ export default async function SkorPage({ searchParams }: Props) {
               {d.name || 'Bir Yolcu'} {l.name} Şehrini Geçti
             </h1>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/skor/kart?${shareQuery(d)}`} alt={`${l.name}: ${formatTime(d.timeMs)}, ${d.deaths} düşüş, ${d.items}/3 hatıra`} width={1200} height={630} className="pixel-panel mt-6 h-auto w-full p-0" />
+            <img src={`/skor/kart?${shareQuery(d)}`} alt={`${l.name}: ${formatTime(d.timeMs)}, ${d.deaths} düşüş, ${d.items}/3 hatıra`} width={1200} height={630} className="mt-6 h-auto w-full rounded-2xl border border-accent-2/30 shadow-xl" />
             <div className="mt-6 flex flex-wrap gap-3">
               {d.name ? (
                 <Link href={`/?yaris=${l.id}~${encodeURIComponent(d.name)}`} className="pixel-btn primary px-6 py-3">
@@ -54,13 +54,13 @@ export default async function SkorPage({ searchParams }: Props) {
             </div>
           </>
         ) : (
-          <>
+          <SiteCover city="izmir">
             <h1 className="font-display text-4xl">Bu Skor Kartı Açılamadı</h1>
             <p className="mt-3 text-muted">Bağlantı eksik ya da bozuk olabilir. Oyuna buradan başlayabilirsin.</p>
             <Link href="/" className="pixel-btn primary mt-6 px-6 py-3">
               ▶ Hemen Oyna
             </Link>
-          </>
+          </SiteCover>
         )}
       </main>
     </div>

@@ -34,7 +34,7 @@ export default async function OyuncuPage({ params }: Props) {
       </SiteHeader>
       <main className="mx-auto max-w-5xl px-4 pb-10 pt-5 sm:pt-8" style={{ paddingBottom: 'max(40px, env(safe-area-inset-bottom))' }}>
         <nav className="mb-3 text-[14px]">
-          <Link href="/siralama" className="text-accent-2 underline-offset-4 hover:underline">
+          <Link href="/siralama" className="inline-flex min-h-11 items-center rounded-xl border border-teal/30 bg-teal/10 px-4 font-semibold text-teal hover:bg-teal/20">
             ← Sıralamaya Dön
           </Link>
         </nav>

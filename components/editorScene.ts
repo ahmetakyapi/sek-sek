@@ -23,7 +23,7 @@ export type ViewMode = 'oyun' | 'sema'
 type Ctx = CanvasRenderingContext2D
 const T = 16
 /** zeminin (TerrainHD) çizdiği karolar */
-const TERRAIN = new Set('#=^vIi><%'.split(''))
+const TERRAIN = new Set('#=^vIi><%X'.split(''))
 const HERO_SIZE = 28
 const NPC_SIZE = 26
 

@@ -1,5 +1,6 @@
 'use client'
 
+import styles from './Editor.module.css'
 import { siteOrigin } from '@/lib/site'
 import { useInGameNav } from '@/components/InGameNav'
 import Link from 'next/link'
@@ -79,7 +80,7 @@ const TILES: TileDef[] = [
   { sym: 'S', name: 'Yay', desc: 'Üstüne basanı yedi karo kadar yukarı fırlatır.', key: '9', cat: 'nesne' },
   { sym: '*', name: 'Dash Halkası', desc: 'Değince dash’i yeniler: havada ikinci dash için.', key: '*', cat: 'nesne' },
   { sym: 'T', name: 'Nitro Tüpü', desc: 'Alınınca 3 saniye hızlı koşu, atlayış uzar; birkaç saniyede yeniden dolar.', key: 'S', cat: 'nesne' },
-  { sym: '4', name: 'Uçuş Tüyü', desc: 'Alınınca iki buçuk saniye uçuş: zıplamayı basılı tut, yavaşça yükselirsin; bırakınca süzülürsün. Beş saniyede yeniden dolar.', cat: 'nesne' },
+  { sym: '4', name: 'Uçuş Tüyü', desc: '2,5 saniye uçuş sağlar. Yükselmek için zıplama tuşunu basılı tut, süzülmek için bırak. 5 saniyede yenilenir.', cat: 'nesne' },
   { sym: '5', name: 'Hazine Sandığı', desc: 'Anahtarla açılır (anahtar harcanır); açılınca bütün gizli köprü taşları belirir. Haritada bir tane.', cat: 'nesne' },
   { sym: '7', name: 'Yürüyen Bant →', desc: 'Taş gibi katı; üstünde duranı sağa taşır. Banda karşı yürümek yavaş, bantla koşmak hızlı; banttan zıplayan hızını yanına alır.', cat: 'zemin' },
   { sym: '8', name: 'Yürüyen Bant ←', desc: 'Taş gibi katı; üstünde duranı sola taşır. Banda karşı yürümek yavaş, bantla koşmak hızlı; banttan zıplayan hızını yanına alır.', cat: 'zemin' },
@@ -138,13 +139,31 @@ const CATS: Array<{ id: Cat; name: string }> = [
   { id: 'parca', name: 'Parçalar' },
 ]
 
-const TOOLS: Array<{ id: Exclude<ToolId, 'stamp'>; name: string; glyph: string; key: string; desc: string }> = [
-  { id: 'brush', name: 'Fırça', glyph: '✎', key: 'Q', desc: 'Karoyu tek tek ya da sürükleyerek boyar.' },
-  { id: 'rect', name: 'Dikdörtgen', glyph: '▭', key: 'R', desc: 'Sürükle, bırakınca dikdörtgen seçili karoyla dolar.' },
-  { id: 'fill', name: 'Kova', glyph: '◩', key: 'G', desc: 'Tıkladığın yerdeki bitişik aynı karoların hepsini doldurur.' },
-  { id: 'pick', name: 'Damlalık', glyph: '⊙', key: 'I', desc: 'Haritada bir karoya tıkla, o karo seçilsin. Her araçta Alt+tık da seçer.' },
-  { id: 'select', name: 'Seçim', glyph: '⬚', key: 'M', desc: 'Sürükleyerek alan seç, içinden tutup taşı. Ctrl+C kopyalar, Ctrl+V yapıştırır.' },
-  { id: 'pan', name: 'Kaydır', glyph: '✥', key: 'H', desc: 'Haritayı sürükleyerek kaydırır; telefonda parmakla kaydırmak için.' },
+const TOOL_PATH: Record<ToolId, string> = {
+  brush: 'M9 14 18 3a2 2 0 0 1 3 3l-11 9M9 14c-6-3-3 6-7 6 5 2 12-2 7-6Z',
+  rect: 'M3 5h18v14H3zM7 15l6-6m-1 6 5-5',
+  fill: 'm3 12 9-9 8 8-9 9-8-8ZM6 2l7 7M4 13h13m3 2s-4 6 0 6 0-6 0-6Z',
+  pick: 'M13 7 4 16l-1 5 5-1 9-9M11 5l8 8m-5-5 4-5a2.2 2.2 0 0 1 3 3l-5 4',
+  select: 'M3 7V3h4m4 0h2m4 0h4v4m0 4v2M3 11v2m0 4v4h4m4 0h2m0-8 8 3-4 1-1 4z',
+  pan: 'M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3',
+  stamp: 'M8 8h13v13H8zM4 16H3V3h13v1',
+}
+
+function ToolIcon({ id }: { id: ToolId }) {
+  return (
+    <svg className={styles.icon} width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={TOOL_PATH[id]} />
+    </svg>
+  )
+}
+
+const TOOLS: Array<{ id: Exclude<ToolId, 'stamp'>; name: string; key: string; desc: string }> = [
+  { id: 'brush', name: 'Fırça', key: 'Q', desc: 'Karoyu tek tek ya da sürükleyerek boyar.' },
+  { id: 'rect', name: 'Dikdörtgen', key: 'R', desc: 'Sürükle, bırakınca dikdörtgen seçili karoyla dolar.' },
+  { id: 'fill', name: 'Kova', key: 'G', desc: 'Tıkladığın yerdeki bitişik aynı karoların hepsini doldurur.' },
+  { id: 'pick', name: 'Damlalık', key: 'I', desc: 'Haritada bir karoya tıkla, o karo seçilsin. Her araçta Alt+tık da seçer.' },
+  { id: 'select', name: 'Seçim', key: 'M', desc: 'Sürükleyerek alan seç, içinden tutup taşı. Ctrl+C kopyalar, Ctrl+V yapıştırır.' },
+  { id: 'pan', name: 'Kaydır', key: 'H', desc: 'Haritayı sürükleyerek kaydırır; telefonda parmakla kaydırmak için.' },
 ]
 
 /** Sayısı sınırlı karolar dolgu ve dikdörtgende tek hücre boyanır */
@@ -1604,7 +1623,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   /** Araçlar, fırça boyutu, arama, karo sekmeleri, karolar ve seçilenin açıklaması */
   const palette = (inPanel: boolean) => (
     <>
-      <section aria-label={t('Araçlar')} className="grid shrink-0 grid-cols-3 gap-1 min-[480px]:grid-cols-6 wide:grid-cols-3">
+      <section aria-label={t('Araçlar')} className={`${styles.tools} grid shrink-0 grid-cols-3 gap-1 min-[480px]:grid-cols-6 wide:grid-cols-3`}>
         {TOOLS.map((x) => (
           <button
             key={x.id}
@@ -1615,7 +1634,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
             className={`flex flex-row items-center justify-center gap-1.5 border-2 px-1 py-1.5 text-[12px] leading-tight transition-colors min-[480px]:flex-col min-[480px]:gap-0.5 min-[480px]:py-1 ${tool === x.id ? 'border-gold bg-panel-2 text-cream' : 'border-line bg-panel text-muted hover:border-accent hover:text-cream'}`}
           >
             <span className="text-[17px] leading-none text-cream" aria-hidden>
-              {x.glyph}
+              <ToolIcon id={x.id} />
             </span>
             <span className={`max-w-full truncate ${inPanel && layout === 'side' ? 'sr-only' : ''}`}>{t(x.name)}</span>
           </button>
@@ -1711,8 +1730,8 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         </>
       )}
       {/* seçili araç ve karonun kısa açıklaması */}
-      <div aria-live="polite" className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 gap-y-1 border-2 border-line bg-panel p-2.5">
-        {paints && tileDef ? <Swatch sym={tileDef.sym} look={look} city={city} mode={view} px={36} /> : <span className="grid size-9 place-items-center border-2 border-line text-[18px] text-cream" aria-hidden>{tool === 'stamp' ? '⧉' : toolDef?.glyph}</span>}
+      <div aria-live="polite" className={`${styles.help} grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 gap-y-1 border-2 border-line bg-panel p-2.5`}>
+        {paints && tileDef ? <Swatch sym={tileDef.sym} look={look} city={city} mode={view} px={36} /> : <span className="grid size-9 place-items-center border-2 border-line text-[18px] text-cream" aria-hidden><ToolIcon id={tool} /></span>}
         <div className="grid min-w-0 gap-0.5">
           <p className="font-display text-[15px] leading-tight text-cream">{paints && tileDef ? t(tileDef.name) : t(help.title)}</p>
           {paints && tileDef && <p className="text-[12px] text-gold">{t(help.title)}</p>}
@@ -1745,7 +1764,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
 
   const dene = (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={styles.actions}>
         {playBtn('py-1.5 text-sm')}
         {pickBtn('py-1.5 text-sm')}
         <button type="button" className="pixel-btn py-1.5 text-sm" onClick={runSolver} disabled={!!problem || solveState.s === 'running'}>
@@ -1842,13 +1861,31 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
           </ul>
         </section>
       )}
-      <p className="text-[13px] text-muted">
-        {t('Hatıra {c}/3 · Bayrak {f} · Sandık {p}/2', { c: counts.c, f: counts.f, p: counts.p })}
-        {counts.stamp ? ` · ${t('Pul')}` : ''}
-        {counts.charm ? ` · ${t('Nazar')}` : ''}
-        {counts.key ? ` · ${t('Anahtar')}` : ''}
-      </p>
-      <section aria-label={t('Harita İstatistiği')} className="grid gap-1 border-2 border-line p-2 text-[13px]">
+      <div className={styles.inventory}>
+        {([['C', 'Hatıra', `${counts.c}/3`], ['F', 'Bayrak', counts.f], ['p', 'Sandık', `${counts.p}/2`]] as const).map(([sym, name, n]) => (
+          <button
+            type="button"
+            key={sym}
+            aria-pressed={tile === sym && paints}
+            onClick={() => {
+              chooseTile(sym)
+              setQuery('')
+              setCat('nesne')
+              if (layout !== 'wide') setTab('karolar')
+            }}
+          >
+            <Swatch sym={sym} look={look} city={city} mode={view} px={22} />
+            {t(name)}
+            <strong>{n}</strong>
+          </button>
+        ))}
+      </div>
+      {!!(counts.stamp || counts.charm || counts.key) && (
+        <p className="text-[13px] text-muted">
+          {[counts.stamp && t('Pul'), counts.charm && t('Nazar'), counts.key && t('Anahtar')].filter(Boolean).join(' · ')}
+        </p>
+      )}
+      <section aria-label={t('Harita İstatistiği')} className={`${styles.frame} grid gap-1 border-2 border-line p-2 text-[13px]`}>
         <h2 className="font-display text-[15px] text-cream">{t('Harita İstatistiği')}</h2>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-muted">
           {[
@@ -2097,7 +2134,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
               <select value={npc.look} onChange={(e) => put({ look: e.target.value as CustomTexts['npcs'][number]['look'] })} className={field} aria-label={t('Kılığı')}>
                 {NPC_LOOKS.map((l) => (
                   <option key={l} value={l}>
-                    {t({ amca: 'Amca', teyze: 'Teyze', usta: 'Usta', genc: 'Genç', coban: 'Çoban', ozan: 'Ozan' }[l])}
+                    {t({ amca: 'Amca', teyze: 'Teyze', usta: 'Usta', genc: 'Genç', coban: 'Çoban', ozan: 'Ozan', rehber: 'Rehber', zanaatkar: 'Zanaatkâr' }[l])}
                   </option>
                 ))}
               </select>
@@ -2311,7 +2348,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
               <button type="button" className="pixel-btn px-2.5 py-1 text-[13px]" onClick={() => openDraft(d)}>
                 {t('Aç')}
               </button>
-              <button type="button" className="pixel-btn px-2.5 py-1 text-[13px]" onClick={() => deleteDraft(d.id)} aria-label={t('{name} Taslağını Sil', { name: d.name })}>
+              <button type="button" className="pixel-btn danger px-2.5 py-1 text-[13px]" onClick={() => deleteDraft(d.id)} aria-label={t('{name} Taslağını Sil', { name: d.name })}>
                 {t('Sil')}
               </button>
             </li>
@@ -2329,27 +2366,22 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const btn = 'pixel-btn shrink-0 px-2.5 py-1 text-sm'
   const sep = <span className="h-5 w-px shrink-0 bg-gradient-to-b from-transparent via-line to-transparent" aria-hidden />
 
+  const fullTrial = !!playing && layout !== 'wide'
   const play$ = playing && <EditorPlay level={playing} onExit={endPlay} />
 
-  const guideCard = guide && !playing && (
-    <aside aria-label={t('İlk Adımlar')} className="absolute left-2 top-9 z-10 grid w-[min(18rem,calc(100%-1rem))] gap-2 border-2 border-accent bg-panel/95 p-3 shadow-[0_6px_0_#0e0d22]">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-[17px] text-cream">{t('İlk Adımlar')}</h2>
+  const currentStep = steps.find((st) => !st.done)
+  const guideCard = guide && !playing && currentStep && (
+    <aside aria-label={t('İlk Adımlar')} className={styles.guide}>
+      <div className="flex items-center gap-2">
+        <h2 className="font-display text-[15px] text-cream">{t('İlk Adımlar')}</h2>
+        <div className={styles.steps}>
+          {steps.map((st, i) => <span key={i} data-done={st.done} aria-current={st === currentStep ? 'step' : undefined} />)}
+        </div>
         <button type="button" className="grid size-8 place-items-center text-[18px] text-muted hover:text-cream" onClick={closeGuide} aria-label={t('Rehberi Kapat')}>
           ×
         </button>
       </div>
-      <ol className="grid gap-1.5">
-        {steps.map((st, k) => (
-          <li key={k} className={`flex items-start gap-2 text-[14px] leading-snug ${st.done ? 'text-muted line-through decoration-1' : 'text-cream'}`}>
-            <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[11px] font-bold ${st.done ? 'border-teal bg-teal text-ink' : 'border-gold text-gold'}`} aria-hidden>
-              {st.done ? '✓' : k + 1}
-            </span>
-            <span>{t(st.text)}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="hidden text-[12px] leading-snug text-muted wide:block">{t('Hızlı yol: Sihirbaz şehri, şablonu, boyutu ve boss’u sorup haritayı kurar. Parçalar sekmesinde {n} hazır parça var.', { n: STAMPS.length })}</p>
+      <p className="text-[14px] leading-snug text-cream" aria-live="polite">{t(currentStep.text)}</p>
       <div className="flex flex-wrap gap-1.5">
         <button
           type="button"
@@ -2361,18 +2393,9 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         >
           ✦ {t('Sihirbazla Başla')}
         </button>
-        {!(hasP && hasE) ? (
-          <>
-            <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => chooseTile('P')}>
-              {t('Başlangıç Seç')}
-            </button>
-            <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => chooseTile('E')}>
-              {t('Çıkış Seç')}
-            </button>
-          </>
-        ) : (
-          !tested && playBtn('px-2.5 py-0.5 text-[13px]')
-        )}
+        {!hasP && <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => chooseTile('P')}>{t('Başlangıç Seç')}</button>}
+        {!hasE && <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => chooseTile('E')}>{t('Çıkış Seç')}</button>}
+        {tab === 'karolar' && hasP && hasE && !tested && playBtn('px-2.5 py-0.5 text-[13px]')}
       </div>
     </aside>
   )
@@ -2417,7 +2440,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                 <li key={x.id} className="flex items-center gap-2 border-2 border-line px-1.5 py-1 text-[14px] text-cream">
                   <kbd className="min-w-6 rounded-[3px] border border-line bg-panel-2 text-center text-[13px]">{x.key}</kbd>
                   <span aria-hidden className="w-[26px] text-center text-[16px]">
-                    {x.glyph}
+                    <ToolIcon id={x.id} />
                   </span>
                   <span className="min-w-0 truncate">{t(x.name)}</span>
                 </li>
@@ -2437,9 +2460,9 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   )
 
   return (
-    <div className="ed-shell flex h-dvh flex-col overflow-hidden text-cream">
+    <div className={`${styles.studio} ed-shell flex h-dvh flex-col overflow-hidden text-cream`}>
       {/* üst çubuk: geri, amblem + başlık, harita araçları (dar ekranda yana kayar), dene ve oyna */}
-      <header className="ed-top flex shrink-0 items-center gap-2 px-2 py-1.5">
+      <header inert={fullTrial} className="ed-top flex shrink-0 items-center gap-2 px-2 py-1.5">
         {nav ? (
           <button type="button" className="pixel-btn back-btn shrink-0 px-2.5 py-1 text-sm" aria-label={t('Oyuna Dön')} onClick={nav.back}>
             ← <span className="hidden wide:inline">{t('Oyuna Dön')}</span>
@@ -2543,7 +2566,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       >
         {layout === 'wide' && <aside className="ed-panel flex min-h-0 min-w-0 flex-col gap-2 p-2 [--tone:var(--color-gold)]">{palette(false)}</aside>}
 
-        <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
+        <div inert={fullTrial} className="flex min-h-0 min-w-0 flex-col gap-1.5">
           {/* ızgara: kutuya sığar; kaydırma kutusu tam genişlikte, tuvaller yalnız görünen bölgeyi çizer */}
           <div ref={fitBox} className="relative min-h-0 flex-1">
             <div className="absolute inset-x-0 top-0 flex h-full max-h-full flex-col gap-1.5">
@@ -2567,7 +2590,6 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                     </div>
                   </div>
                 </div>
-                {guideCard}
                 {layout === 'wide' && play$}
               </div>
 
@@ -2619,7 +2641,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={rotate} title="Shift+R">
                       ↻ {t('Döndür')}
                     </button>
-                    <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={clearSel} title="Delete">
+                    <button type="button" className="pixel-btn danger px-2 py-0.5 text-[13px]" onClick={clearSel} title={t('Sil')}>
                       {t('Boşalt')}
                     </button>
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => void dupSel()} title="Ctrl+D">
@@ -2665,7 +2687,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                     {t('{n} uyarı: Dene sekmesinde', { n: notes.length })}
                   </button>
                 ) : (
-                  <span className="px-1 text-muted">{t('Harita hazır: ▶ Oyna ile burada dene, ✓ ile çözücüye sor.')}</span>
+                  <span className="px-1 text-muted">{layout === 'wide' ? t('Harita hazır: ▶ Oyna ile burada dene, ✓ ile çözücüye sor.') : <span className="text-teal">{t('✓ Hazır')}</span>}</span>
                 )}
                 {clip && !float && !picking && (
                   <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={paste} title="Ctrl+V">
@@ -2675,14 +2697,14 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
               </div>
 
               {/* bütün harita: dokun ya da sürükle, oraya git */}
-              <canvas ref={strip} className="block h-7 w-full shrink-0 cursor-pointer touch-none border-2 border-line wide:h-10" onPointerDown={stripJump} onPointerMove={stripJump} aria-label={t('Harita Şeridi')} />
+              <canvas ref={strip} className={`${styles.strip} block h-7 w-full shrink-0 cursor-pointer touch-none border-2 border-line wide:h-10`} onPointerDown={stripJump} onPointerMove={stripJump} aria-label={t('Harita Şeridi')} />
             </div>
           </div>
         </div>
 
         {/* sekmeli panel: içerik kendi alanında kayar */}
-        <section className="ed-panel flex min-h-0 min-w-0 flex-col overflow-hidden [--tone:var(--color-accent-2)]">
-          <div role="tablist" aria-label={t('Panel')} className="flex shrink-0 overflow-x-auto border-b-2 border-line">
+        <section inert={fullTrial} className="ed-panel flex min-h-0 min-w-0 flex-col overflow-hidden [--tone:var(--color-accent-2)]">
+          <div role="tablist" aria-label={t('Panel')} className={`${styles.tabs} flex shrink-0 overflow-x-auto border-b-2 border-line`}>
             {TABS.map((x) => (
               <button
                 key={x.id}
@@ -2699,6 +2721,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
             ))}
           </div>
           <div role="tabpanel" aria-label={t(TABS.find((x) => x.id === tab)?.name ?? '')} className="grid min-h-0 flex-1 content-start gap-2.5 overflow-y-auto overflow-x-hidden p-2.5">
+            {(tab === 'dene' || tab === 'karolar') && guideCard}
             {notice && (
               <p role="status" className="text-[13px] text-accent-2">
                 {t(notice)}

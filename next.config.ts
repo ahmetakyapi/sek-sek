@@ -1,4 +1,7 @@
 import type { NextConfig } from 'next'
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js'
+import { mkdir, readdir, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 const dev = process.env.NODE_ENV !== 'production'
 
@@ -46,21 +49,20 @@ const native: NextConfig = {
 const web: NextConfig = {
   poweredByHeader: false,
   pageExtensions: ['tsx', 'ts', 'web.tsx', 'web.ts'],
-  // skor kartı görseli fontları, amblemi ve portreyi dosyadan okur
-  outputFileTracingIncludes: { '/skor/kart': ['./assets/**', './public/portreler/**'] },
+  // Skor kartı yalnızca kartın ölçülerine göre hazırlanmış görselleri ve fontları okur.
+  outputFileTracingIncludes: { '/skor/kart': ['./assets/fonts/**', './assets/card/**', './.score-card/**'] },
   // Vercel fonksiyonları küçük kalsın (23 Kasım 2026: /skor/kart 80 MB'tı). sharp Next'in isteğe bağlı görsel kütüphanesi:
   // görsel iyileştirmesi Vercel'de, skor kartı next/og (resvg) ile çizilir, hiçbir fonksiyon sharp'ı çağırmaz. README görselleri,
   // betikler, testler ve iOS uygulaması (ios/, out/) sunucuda okunmaz; dinamik `readFile(join(process.cwd(), …))` izleyiciye bunları da katıyordu.
   outputFileTracingExcludes: {
     '*': ['node_modules/@img/**', 'node_modules/sharp/**', 'docs/**', 'scripts/**', 'tests/**', '.claude/**', 'ios/**', 'out/**', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'tsconfig.tsbuildinfo'],
-    // kart yalnız assets/ ve public/portreler okur (tek dosya okuyan yer); kaynak kod derlenmiş hâliyle .next/server'dadır
-    '/skor/kart': ['public/sehirler/**', 'app/**', 'components/**', 'game/**', 'lib/**', 'drizzle/**'],
+    '/skor/kart': ['public/sehirler/**', 'public/resimler/**', 'public/atlas/**', 'public/portreler/**', 'assets/cities/**', 'app/**', 'components/**', 'game/**', 'lib/**', 'drizzle/**'],
   },
   async headers() {
     return [
       // şehir görselleri ve portreler: adı sabit, içeriği seyrek değişir; bir gün önbellek, arka planda tazeleme
       {
-        source: '/(sehirler|portreler)/:path*',
+        source: '/(sehirler|portreler|resimler|atlas)/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
       },
       // service worker: tarayıcı her açılışta yeni sürümü sorsun (eski worker eski önbellekte takılı kalmasın)
@@ -81,4 +83,38 @@ const web: NextConfig = {
   },
 }
 
-export default mobile ? native : web
+// next/og için arka planı küçük JPEG, portreyi basıldığı boyda PNG olarak hazırla.
+// Kaynakları ve oyun içindeki yüksek çözünürlüklü portreleri koru. sharp yalnız derlemede çalışır.
+async function prepareScoreCard() {
+  const { default: sharp } = await import('sharp')
+  const focus: Record<string, number[]> = JSON.parse(await readFile('game/sceneFocus.json', 'utf8'))
+  const faces = new Set(await readdir('public/resimler/yolcu'))
+  for (const [source, target] of [['assets/cities', 'cities'], ['public/portreler', 'portraits']]) {
+    const dir = join('.score-card', target)
+    await mkdir(dir, { recursive: true })
+    const files = (await readdir(source)).filter((name) => name.endsWith('.png'))
+    await Promise.all(files.map(async (file) => {
+      const id = file.slice(0, -4)
+      const landscape = `${id}.webp`
+      if (target === 'portraits' && faces.has(landscape)) {
+        return sharp(join('public/resimler/yolcu', landscape)).resize(152, 180, { fit: 'cover' }).png().toFile(join(dir, file))
+      }
+      if (target === 'portraits') {
+        return sharp(join(source, file)).resize(152, 180, { fit: 'fill' }).png({ palette: true }).toFile(join(dir, file))
+      }
+      const scene = sharp(join('public/resimler', landscape))
+      const { width, height } = await scene.metadata()
+      const w = Math.min(width, Math.round(height * 720 / 590))
+      // Otomatik kırpma kuleleri ve köprüleri kesebiliyor. Oyunla aynı odak noktasını kullan.
+      const left = Math.min(width - w, Math.max(0, Math.round(width * focus[id][0] - w / 2)))
+      return scene.extract({ left, top: 0, width: w, height }).resize(612, 502)
+        .jpeg({ quality: 74, mozjpeg: true }).toFile(join(dir, `${id}.jpg`))
+    }))
+  }
+}
+
+export default async function config(phase: string) {
+  if (mobile) return native
+  if (phase === PHASE_PRODUCTION_BUILD) await prepareScoreCard()
+  return web
+}

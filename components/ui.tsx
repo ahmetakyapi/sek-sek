@@ -15,7 +15,7 @@ export function Overlay({ children, dim = false, blur = false }: { children: Rea
   return (
     <div
       ref={ref}
-      className={`overlay-scroll absolute inset-0 z-20 flex overflow-y-auto p-4 ${dim ? 'bg-ink/60' : 'bg-ink/35'} ${blur ? 'backdrop-blur-[3px]' : ''}`}
+      className={`scene-shade overlay-scroll absolute inset-0 z-20 flex overflow-y-auto p-4 ${dim ? 'bg-ink/60' : 'bg-ink/35'} ${blur ? 'backdrop-blur-[3px]' : ''}`}
       // kayan katman çentiğin altından başlar: iOS Safari durum çubuğunun altına giren kayan içeriği bulanıklaştırıyordu
       style={{ top: 'env(safe-area-inset-top)', paddingTop: '16px', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
     >

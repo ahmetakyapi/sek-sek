@@ -1,5 +1,6 @@
 'use client'
 
+import Collectible from './Collectible'
 import { ProfileLink } from '@/components/ProfileLink'
 import { useMemo, useState } from 'react'
 import Album from '@/components/Album'
@@ -15,7 +16,8 @@ import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
 import { SCARVES, emptyStats, liveStreak, travelerTitle } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
-import { ACHIEVEMENTS, isEarned } from '@/lib/achievements'
+import { ACHIEVEMENTS } from '@/lib/achievements'
+import styles from './Progress.module.css'
 import { profileFromSave } from '@/lib/profile'
 import { formatTime, titleFacts, type Save } from '@/lib/storage'
 
@@ -39,17 +41,25 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
   const [tab, setTab] = useState<'profil' | 'sehir' | 'album' | 'basarim' | 'tanis' | 'muzik'>('profil')
   const who = save.player?.name || save.name || t('Gezgin')
   const profile = useMemo(() => profileFromSave(save, today, { name: who }), [save, today, who])
-  const got = ACHIEVEMENTS.filter((a) => isEarned(a, save)).length
+  const [awardFilter, setAwardFilter] = useState<'all' | 'earned' | 'remaining'>('all')
+  const awards = useMemo(() => ACHIEVEMENTS.map((a) => {
+    const [now, goal] = a.progress(save)
+    return { a, now, goal, done: now >= goal }
+  }), [save])
+  const got = awards.filter((entry) => entry.done).length
+  const visibleAwards = awardFilter === 'all' ? awards : awardFilter === 'earned'
+    ? awards.filter((entry) => entry.done)
+    : awards.filter((entry) => !entry.done).sort((a, b) => b.now / b.goal - a.now / a.goal)
   const streak = liveStreak(save.meydan, today)
   const mins = Math.round(stats.playMs / 60000)
   const hours = mins >= 60 ? t('{h} sa {m} dk', { h: Math.floor(mins / 60), m: mins % 60 }) : t('{m} dk', { m: mins })
-  const totals: [string, number, number][] = [
-    [t('Hatıra'), items, n * 3],
+  const totals: [string, number, number, ('atki' | 'sandik' | 'nazar' | 'kupa')?][] = [
+    [t('Hatıra'), items, n * 3, 'sandik'],
     [t('Gizli Pul'), stamps, n],
-    [t('Nazar Boncuğu'), charms, n],
-    [t('Boss'), bosses, n],
+    [t('Nazar Boncuğu'), charms, n, 'nazar'],
+    [t('Boss'), bosses, n, 'kupa'],
     [t('Usta Mührü'), LEVELS.filter((l) => save.ustalar?.[l.id]).length, n],
-    [t('Atkı'), scarves, SCARVES.length],
+    [t('Atkı'), scarves, SCARVES.length, 'atki'],
   ]
   const journey: [string, string][] = [
     [t('Koşu'), stats.runs.toLocaleString(lang)],
@@ -59,22 +69,21 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
     [t('Ezilen Düşman'), stats.stomps.toLocaleString(lang)],
     [t('Yolda Geçen Süre'), hours],
   ]
-  const compact = tab === 'album' || tab === 'muzik' || tab === 'profil' || tab === 'tanis'
+  const compact = tab === 'album' || tab === 'muzik' || tab === 'profil' || tab === 'tanis' || tab === 'basarim'
   return (
     <Overlay>
-      <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-6 short:py-3 wide:max-w-[min(1100px,100%)]">
+      <div className={`rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-6 short:py-3 wide:max-w-[min(1100px,100%)] ${tab === 'profil' ? styles.profilePanel : ''}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-display text-3xl leading-none text-cream short:text-2xl">
               {t('Yol Defteri')}
               {/* unvan rozeti profilde kimlik kartında yazar; başlıkta ikinci kez durmaz */}
               {tab !== 'profil' && (
-                <span className="border-2 border-gold/80 bg-gold/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-gold" title={t('Unvanın: yolculuğunun en parlak yanı')}>
+                <span className="max-sm:hidden border-2 border-gold/80 bg-gold/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-gold" title={t('Unvanın: yolculuğunun en parlak yanı')}>
                   ★ {t(travelerTitle(titleFacts(save, today)))}
                 </span>
               )}
             </h2>
-            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Yolculukta topladığın her şey: şehirler, albüm, başarımlar ve tanıştığın insanlar.')}</p>
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onClose}>
             {ic(t('← Geri'))}
@@ -83,13 +92,14 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
 
         {/* toplamlar tek şeritte; albüm ve müzik açıkken telefonda sayfaya yer bırakır */}
         <dl className={`mt-4 grid grid-cols-3 gap-[2px] border-2 border-line bg-line/70 sm:grid-cols-6 short:mt-2 short:grid-cols-6 ${tab === 'profil' ? 'hidden' : compact ? 'max-sm:hidden short:hidden' : ''}`}>
-          {totals.map(([k, v, max]) => (
-            <div key={k} className="min-w-0 bg-panel px-2 py-2 text-center short:py-1">
+          {totals.map(([k, v, max, emblem]) => (
+            <div key={k} className="relative isolate min-w-0 overflow-hidden bg-panel px-2 py-2 text-center short:py-1">
+              {emblem && <span className="absolute -left-1 -top-1 -z-10 opacity-45 [mask-image:linear-gradient(90deg,black,transparent_95%)]"><Collectible name={emblem} size={64} /></span>}
               <dd className={`font-display text-lg leading-none tabular-nums short:text-base ${v === max ? 'text-gold' : 'text-cream'}`}>
                 {v}
                 <span className="text-[13px] text-muted">/{max}</span>
               </dd>
-              <dt className="mt-1 truncate text-[12px] text-muted">{k}</dt>
+              <dt className="mt-1 text-[12px] leading-tight text-muted">{k}</dt>
               <span className="mx-auto mt-1.5 block h-1 w-full max-w-[96px] overflow-hidden rounded-full bg-ink/80 max-sm:hidden short:hidden" aria-hidden>
                 <span className={`block h-full rounded-full ${v === max ? 'bg-gold' : 'bg-accent'}`} style={{ width: `${Math.round((v / max) * 100)}%` }} />
               </span>
@@ -97,7 +107,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
           ))}
         </dl>
 
-        <div className="seg seg-tabs mt-3 shrink-0 short:mt-2" role="tablist">
+        <div className={`seg seg-tabs mt-3 shrink-0 short:mt-2 ${styles.tabs}`} role="tablist">
           {(
             [
               ['profil', t('Profil')],
@@ -141,7 +151,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
                 save.player ? (
                   <ProfileLink name={save.player.name} className="pixel-btn inline-flex items-center px-3 text-[14px]" />
                 ) : (
-                  <p className="text-[13px] leading-snug text-muted max-sm:hidden">{t('Hesap açınca profilin herkese açılır ve sıralamada görünür.')}</p>
+                  <p className="text-[13px] leading-snug text-muted max-sm:hidden">{t('Üye olunca profilin herkese açık olur.')}</p>
                 )
               }
             />
@@ -183,20 +193,25 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
                 </button>
               </div>
             </section>
-            <SectionTitle className="mt-4" title={t('Başarımlar')} note={t('{n}/{m} açıldı', { n: got, m: ACHIEVEMENTS.length })} />
+            <div className={styles.awards}>
+              <SectionTitle title={t('Başarımlar')} note={t('{n}/{m} açıldı', { n: got, m: ACHIEVEMENTS.length })} />
+              <div className={`seg ${styles.filter}`} role="group" aria-label={t('Başarımlar')}>
+                {([['all', t('Hepsi'), awards.length], ['earned', t('Kazanılanlar'), got], ['remaining', t('Eksik'), awards.length - got]] as const).map(([id, label, count]) => (
+                  <button key={id} aria-pressed={awardFilter === id} disabled={!count} onClick={() => setAwardFilter(id)}>{label}</button>
+                ))}
+              </div>
+            </div>
           <ul className="stagger mt-2 grid grid-cols-1 content-start gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {ACHIEVEMENTS.map((a) => {
-              const [now, goal] = a.progress(save)
-              const done = now >= goal
+            {visibleAwards.map(({ a, now, goal, done }) => {
               return (
-                <li key={a.id} className={`flex items-center gap-3 border-2 px-3 py-2 ${done ? 'border-gold bg-gold/10' : 'border-line bg-ink/40'}`}>
+                <li key={a.id} className={`flex items-center gap-3 border-2 px-3 py-2 rounded-xl ${done ? styles.prize : 'border-line bg-ink/40'}`}>
                   <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-xl ${done ? 'bg-gold text-ink shadow-[0_3px_0_rgba(0,0,0,0.3)]' : 'bg-panel-2 text-muted'}`}>{a.icon}</span>
                   <span className="min-w-0 flex-1">
                     <span className={`block font-display text-[15px] leading-tight ${done ? 'text-cream' : 'text-cream/80'}`}>{t(a.name)}</span>
                     <span className="block text-[13px] leading-snug text-muted">{t(a.text)}</span>
                     {!done && goal > 1 && (
                       <span className="mt-1 flex items-center gap-2">
-                        <span className="h-1.5 flex-1 overflow-hidden bg-ink">
+                        <span className={`h-1.5 flex-1 overflow-hidden bg-ink ${styles.meter}`}>
                           <span className="block h-full bg-accent" style={{ width: `${Math.round((now / goal) * 100)}%` }} />
                         </span>
                         <span className="shrink-0 text-[12px] tabular-nums text-muted">
@@ -207,7 +222,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
                   </span>
                   {done && onPins && (
                     <button
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center text-[20px] leading-none ${profile.pins.includes(a.id) ? 'text-gold' : 'text-muted hover:text-cream'}`}
+                      className={`${styles.pin} flex h-11 w-11 shrink-0 items-center justify-center text-[20px] leading-none`}
                       aria-pressed={profile.pins.includes(a.id)}
                       aria-label={profile.pins.includes(a.id) ? t('{name} Vitrinden Kaldır', { name: t(a.name) }) : t('{name} Vitrine Sabitle', { name: t(a.name) })}
                       title={profile.pins.includes(a.id) ? t('Vitrinden Kaldır') : profile.pins.length >= 3 ? t('Vitrin dolu: önce birini kaldır') : t('Profil vitrinine sabitle')}

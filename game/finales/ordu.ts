@@ -9,11 +9,11 @@ export const prelude: Prelude = {
   medal: 70,
   hints: [
     'Boztepe teleferiği: kabine bin, karşıya varınca yamaca zıpla. Alttaki fındık bahçesi yumuşaktır, düşersen korkma.',
-    'İki kabin vadinin ortasında kavuşur: yan yana geldiklerinde ötekine atla. Karşıdaki dalda saksağan bekler; kanat çırparsa dalacak demektir, durma, altından koşup geç!',
+    'Vadinin ortasında kabinler yan yana gelince ötekine atla. Saksağanın tepesinde ünlem belirince hemen altından koşup geç!',
   ],
   hintsEn: [
     'Boztepe cable car: ride the cabin and hop onto the slope on the far side. The hazelnut grove below is soft, so do not fear a fall.',
-    'The two cabins meet in the middle of the valley: jump across when they are side by side. A magpie waits on the branch beyond; when it flaps it is about to dive, so do not stop, run under it!',
+    'Jump across when the cabins meet in the middle of the valley. When an exclamation mark appears above the magpie, run under it before it dives!',
   ],
   npcs: [{ name: 'Çaycı Nuriye Abla', look: 'teyze', text: 'Boztepe’nin çayı demli, manzarası bedava. Kabinler acele etmez, sen de etme; ikisi ortada kavuşunca geç. Bahçenin dibine de bir bak: sincaplar fındığı kovuğa saklar.' }],
   npcsEn: [{ name: 'Nuriye the Tea Seller', text: 'Boztepe’s tea is strong and the view is free. The cabins never hurry, and neither should you; cross when the two meet in the middle. Take a look at the bottom of the grove too: squirrels hide their hazelnuts in a hollow.' }],

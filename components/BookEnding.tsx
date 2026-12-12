@@ -1,5 +1,7 @@
 'use client'
 
+import { cityThumb } from '@/game/paintings'
+import { BookTerrain } from './AtlasArt'
 import { useEffect, useId, useState } from 'react'
 import { CountUp } from '@/components/CountUp'
 import { BOOK_CLASS, BOOK_MAPS, legD, routeD, type BookMap } from '@/components/bookMaps'
@@ -35,19 +37,8 @@ function RouteMap({ map, plan, lit, lng }: { map: BookMap; plan: BookPlace[]; li
   const last = lit > 0 ? plan[lit - 1] : null
   return (
     <svg viewBox={`0 0 ${map.w} ${map.h}`} className="block h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
-      <defs>
-        <radialGradient id={`${uid}-sea`} cx="0.4" cy="0.3" r="0.9">
-          <stop offset="0" className="bk-sea-1" />
-          <stop offset="1" className="bk-sea-2" />
-        </radialGradient>
-      </defs>
-      <rect width={map.w} height={map.h} fill={`url(#${uid}-sea)`} />
-      <path d={map.land} className="eu-c-land" />
-      {Object.entries(map.country).map(([code, d]) => (
-        <path key={code} d={d} className={`be-country ${tint(code)}`} />
-      ))}
-      {map.lakes && <path d={map.lakes} className="bk-lake" />}
-      <path d={routeD(route, map.bend)} fill="none" stroke="rgba(255,244,214,0.3)" strokeWidth="4" strokeDasharray="2 12" strokeLinecap="round" />
+      <BookTerrain id={uid} map={map} tint={tint} />
+      <path d={routeD(route, map.bend)} fill="none" className="bk-route-soon" strokeWidth="4" strokeDasharray="2 12" strokeLinecap="round" />
       {/* altın yol: her yanan şehirle bir parça çizilir */}
       {route.slice(1, lit + 1).map((to, i) => (
         <path key={i} d={legD(route[i], to, map.bend)} pathLength={1} fill="none" className="be-seg bk-route" strokeWidth="5" strokeLinecap="round" />
@@ -66,7 +57,7 @@ function RouteMap({ map, plan, lit, lng }: { map: BookMap; plan: BookPlace[]; li
                 <path d="M-6 0l4 4 8-9" fill="none" className="bk-pin-tick" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
               </g>
             ) : (
-              <circle r="8" fill="rgba(20,30,80,0.6)" stroke="rgba(255,244,214,0.55)" strokeWidth="2.5" strokeDasharray="4 4" />
+              <circle r="8" className="bk-pin-soon" strokeWidth="2.5" strokeDasharray="4 4" />
             )}
           </g>
         )
@@ -142,7 +133,7 @@ export default function BookEnding({
 
   return (
     <Overlay>
-      <div className={`rise eu-book be-book ${BOOK_CLASS[book.id]} flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-5 text-center sm:p-6 short:py-3`} style={{ ['--tone' as string]: book.tone }}>
+      <div className={`rise eu-book ${BOOK_CLASS[book.id]} flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-5 text-center sm:p-6 short:py-3`}>
         <p className="text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{[t('{n} ŞEHİR', { n: plan.length }), t('DEFTERİN SON SAYFASI'), t('JENERİK')][page]}</p>
         <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden" key={page}>
           {page === 0 && (
@@ -165,7 +156,7 @@ export default function BookEnding({
                       <li key={p.id} className={`be-tile ${on ? 'be-tile-on' : ''}`} title={nameOf(p)}>
                         {playable ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={`/sehirler/${p.id}.webp`} alt="" />
+                          <img src={cityThumb(p.id)} alt="" />
                         ) : (
                           <span className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.05)_0_8px,transparent_8px_16px)]" />
                         )}
@@ -204,8 +195,8 @@ export default function BookEnding({
                 <div className="portrait-frame w-[132px] max-sm:w-[100px]">
                   <Portrait id={hero} scarf={scarf} accessory={accessory} className="block w-full" />
                 </div>
-                <div className="stamp be-seal absolute -right-16 top-2 rotate-[8deg] text-center text-[#12112c] max-sm:-right-12">
-                  <div className="border-2 border-dashed border-[#12112c]/40 px-2 py-1">
+                <div className="stamp be-seal absolute -right-16 top-2 rotate-[8deg] text-center text-ink max-sm:-right-12">
+                  <div className="border-2 border-dashed border-ink/40 px-2 py-1">
                     <p className="font-display text-2xl leading-none">{book.strip}</p>
                     <p className="text-[11px] font-bold tracking-[0.1em]">{region.toLocaleUpperCase(lng === 'en' ? 'en' : 'tr')}</p>
                   </div>

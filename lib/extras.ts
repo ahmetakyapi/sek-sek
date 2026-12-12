@@ -19,7 +19,7 @@ export interface Scarf {
 
 /** Atkı renkleri: ilki herkese açık, ötekiler bulunan nazar boncuklarıyla açılır. */
 export const SCARVES: Scarf[] = [
-  // ilk atkı karakterin kendi atkısıdır (Uktun turkuaz, Memo kırmızı); renk örneği kılıktan gelir (ownScarf)
+  // ilk atkı karakterin kendi atkısıdır; renk örneği kılıktan gelir (ownScarf)
   { id: 'al', name: 'Kendi Atkısı', nameEn: 'Own Scarf', color: '#d83c36', shade: '#9e2430', need: 0 },
   { id: 'kizil', name: 'Al', nameEn: 'Crimson', color: '#d83c36', shade: '#9e2430', need: 0 },
   { id: 'safran', name: 'Safran', nameEn: 'Saffron', color: '#f2b632', shade: '#c08a24', need: 1 },

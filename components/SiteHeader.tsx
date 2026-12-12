@@ -1,5 +1,18 @@
+import { cityImage } from '@/game/paintings'
 import Link from 'next/link'
 import Logo from '@/components/Logo'
+import styles from './SiteHeader.module.css'
+
+/** Sayfa başlığı, oyunun şehir resimlerinden bir kesit üzerinde. */
+export function SiteCover({ city, children }: { city: string; children: React.ReactNode }) {
+  return (
+    <div className={styles.cover}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={cityImage(city)} alt="" width={800} height={420} />
+      {children}
+    </div>
+  )
+}
 
 /**
  * Oyun dışı sayfaların üst çubuğu: yapışkan, opak ve telefonun güvenli alanını bilir. iOS 26 Safari durum çubuğunun
@@ -9,7 +22,7 @@ import Logo from '@/components/Logo'
 export default function SiteHeader({ children, wide = false }: { children?: React.ReactNode; wide?: boolean }) {
   return (
     <header
-      className="sticky top-0 z-30 border-b-2 border-line bg-ink"
+      className={`sticky top-0 z-30 ${styles.header}`}
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
     >
       <div className={`mx-auto flex items-center justify-between gap-3 px-4 py-2.5 sm:py-3 ${wide ? 'max-w-6xl' : 'max-w-5xl'}`}>

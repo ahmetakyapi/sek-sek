@@ -22,7 +22,7 @@ export const prelude: Prelude = {
     'Rize Tea Factory. Step on a plate: the orange blocks open and the blue blocks close. Swim across the vat and stroke your way up onto the edge.',
     'This vat’s lid is shut: walk across it. The plate that opens it is at the far end; press it, jump into the open vat and dive under the wall.',
   ],
-  npcs: [{ name: 'Harman Ustası Şevket Dayı', look: 'usta', text: 'Yaş yaprak buraya gelir evlat: yıkanır, soldurulur, kıvrılır, mayalanır. Kazanların kapağı plakaya bağlıdır; acele eden kapağı arkasından kapatır. İkinci kazanın duvarının altından geçerken başını kaldır: taşın içinde bir hava cebi var, orada bir şey parlar.' }],
+  npcs: [{ name: 'Harman Ustası Şevket Dayı', look: 'zanaatkar', text: 'Yaş yaprak buraya gelir evlat: yıkanır, soldurulur, kıvrılır, mayalanır. Kazanların kapağı plakaya bağlıdır; acele eden kapağı arkasından kapatır. İkinci kazanın duvarının altından geçerken başını kaldır: taşın içinde bir hava cebi var, orada bir şey parlar.' }],
   npcsEn: [{ name: 'Uncle Şevket the Tea Blender', text: 'The fresh leaf comes here, my child: washed, withered, rolled and fermented. The vat lids are tied to the plates; whoever hurries shuts the lid behind him. When you swim under the wall of the second vat, look up: there is an air pocket inside the stone, and something shines there.' }],
   chunks: [
     [

@@ -1,11 +1,12 @@
+import { cityThumb } from '@/game/paintings'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Logo from '@/components/Logo'
 import SiteHeader from '@/components/SiteHeader'
-import Portrait from '@/components/Portrait'
+import ArtPortrait from '@/components/ArtPortrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { cityCount, keepsakeCount, gameDescription } from '@/lib/game-description'
-import { CHARACTERS } from '@/game/characters'
+import { CHARACTERS, CHARACTER_IDS, unlockNeed } from '@/game/characters'
 import { FEATURES as FEATURE_TEXT } from '@/game/features'
 import { LEVELS } from '@/game/levels'
 
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function Hakkinda() {
   return (
-    <div className="landing min-h-dvh bg-ink text-cream">
+    <div className="landing min-h-dvh overflow-x-clip bg-ink text-cream">
       {/* ── üst bar */}
       <SiteHeader wide>
         <span className="hidden items-center gap-6 md:flex">
@@ -38,10 +39,10 @@ export default function Hakkinda() {
       {/* ── kahraman: tam genişlik illüstrasyon levhası */}
       <section className="relative isolate overflow-hidden border-b-2 border-line">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/sehirler/istanbul.webp" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover object-[60%_80%]" style={{ imageRendering: 'pixelated' }} />
+        <img src="/resimler/uktun.webp" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover object-[66%_20%]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0e0d22_0%,rgba(14,13,34,0.92)_38%,rgba(14,13,34,0.35)_70%,rgba(14,13,34,0.15)_100%)] max-md:bg-[linear-gradient(180deg,rgba(14,13,34,0.35)_0%,rgba(14,13,34,0.82)_45%,#0e0d22_100%)]" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-ink to-transparent" />
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-20 pt-14 md:min-h-[640px] md:grid-cols-[1.1fr_1fr] md:pt-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-[34vh] lg:min-h-[640px] lg:grid-cols-[1.1fr_1fr] md:pt-16">
           <div>
             <h1 className="font-display leading-[0.95] text-cream [text-shadow:0_5px_0_#0e0d22]">
               <span className="block whitespace-nowrap text-[clamp(44px,9vw,88px)]">Şehir Şehir</span>
@@ -64,7 +65,7 @@ export default function Hakkinda() {
               <br />
               <span className="text-muted">{cityCount} şehirde {keepsakeCount} hatıra seni bekliyor.</span>
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-wrap gap-4 max-sm:[&>a]:w-full max-sm:[&>a]:justify-center">
               <Link href="/" className="pixel-btn primary px-7 py-3.5 text-lg">
                 ▶ Hemen Oyna
               </Link>
@@ -74,25 +75,6 @@ export default function Hakkinda() {
             </div>
           </div>
 
-          {/* polaroidler ve pul */}
-          <div className="relative mx-auto h-[300px] w-full max-w-[420px] sm:h-[380px]">
-            <figure className="polaroid absolute left-0 top-8 w-[44%] rotate-[-7deg]">
-              <span className="tape" />
-              <Portrait id="uktun" className="w-full" />
-              <figcaption>Uktun · İstanbul</figcaption>
-            </figure>
-            <figure className="polaroid absolute right-0 top-0 w-[44%] rotate-[6deg]">
-              <span className="tape" />
-              <Portrait id="memo" className="w-full" />
-              <figcaption>Memo · Diyarbakır</figcaption>
-            </figure>
-            <div className="stamp absolute bottom-2 left-[38%] rotate-[-4deg] text-center text-[#12112c]">
-              <div className="border-2 border-dashed border-[#12112c]/40 px-3 py-1.5">
-                <p className="font-display text-4xl leading-none">34</p>
-                <p className="text-[10px] font-bold tracking-[0.2em]">İSTANBUL</p>
-              </div>
-            </div>
-          </div>
         </div>
         <div className="kilim absolute inset-x-0 bottom-0" />
       </section>
@@ -104,11 +86,11 @@ export default function Hakkinda() {
             <p className="flex items-baseline justify-between gap-3 font-display text-2xl">Memleket <span className="text-[12px] font-bold opacity-60">□□□ × {LEVELS.length}</span></p>
             <p className="mt-1 text-[12px] opacity-70">Gezgin’in Yol Defteri</p>
             {/* defterin sayfaları: dar ekranda üç, ara boyda dört sütun (52 şehir uzun bir şerit olmasın) */}
-            <ul className="mt-4 grid grid-cols-3 gap-1 text-[12px] sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-4">
+            <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(112px,1fr))] gap-1 text-[12px]">
               {LEVELS.map((l) => (
                 <li key={l.id} className="flex min-w-0 items-center gap-1.5 border border-[#5a3c26]/30 px-1.5 py-0.5" title={l.name}>
                   <span className="shrink-0 font-bold">{plate(l.plate)}</span>
-                  <span className="truncate">{l.name}</span>
+                  <span className="leading-tight [overflow-wrap:anywhere]">{l.name}</span>
                 </li>
               ))}
             </ul>
@@ -129,22 +111,25 @@ export default function Hakkinda() {
       {/* ── karakterler */}
       <section id="karakterler" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-10 sm:py-16">
         <p className="text-[14px] font-semibold text-accent-2">Yol Arkadaşın</p>
-        <h2 className="mt-2 font-display text-4xl text-cream">İlk Yolcuların</h2>
+        <h2 className="mt-2 font-display text-4xl text-cream">Yedi Yolcu, Tek Defter</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
-          {(['uktun', 'memo'] as const).map((id) => {
+          {CHARACTER_IDS.map((id) => {
             const c = CHARACTERS[id]
+            const need = unlockNeed(id, undefined, false)
             return (
               <article key={id} className="pixel-panel flex gap-4 p-4 sm:gap-5 sm:p-5">
                 <div className="portrait-frame w-[88px] shrink-0 sm:w-[150px]">
-                  <Portrait id={id} className="w-full" />
+                  <ArtPortrait id={id} />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-accent-2">{c.role}</p>
                   <h3 className="font-display text-3xl text-cream">{c.name}</h3>
-                  <p className="mt-2 line-clamp-4 text-[14px] leading-relaxed text-muted sm:line-clamp-none">{c.bio}</p>
-                  <Link href={`/?karakter=${id}`} className="pixel-btn primary mt-4 py-2 text-sm">
-                    {c.short} ile Oyna
-                  </Link>
+                  <p className="mt-2 text-[14px] leading-relaxed text-muted">{c.bio}</p>
+                  {need && <p className="mt-2 text-sm font-semibold text-gold">{need.text}</p>}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {!need && <Link href={`/?karakter=${id}`} className="pixel-btn primary px-3 py-2 text-sm">{c.short} ile Oyna</Link>}
+                    <a href={`/resimler/figur/${id}.webp`} download={`sek-sek-${id}.webp`} className="pixel-btn px-3 py-2 text-sm" aria-label={c.name + ' tam boy çizimini indir'}>Çizimi İndir</a>
+                  </div>
                 </div>
               </article>
             )
@@ -171,28 +156,28 @@ export default function Hakkinda() {
           {/* telefonda iki, ara boyda üç, genişte dört sütun: telefonda yalnız görsel, ad ve hatıra (sayfa beş kat kısaldı) */}
           <ol className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {LEVELS.map((l, i) => (
-              <li key={l.id} className="group flex flex-col border-2 border-line bg-ink">
+              <li key={l.id} className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-accent-2/20 bg-ink shadow-md transition-colors hover:border-gold/80 focus-within:border-gold">
                 <div className="relative overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/sehirler/${l.id}.webp`} alt={`${l.name} bölümünden görüntü`} loading="lazy" className="block aspect-[40/21] w-full transition-transform duration-300 group-hover:scale-[1.04]" style={{ imageRendering: 'pixelated' }} />
+                  <img src={cityThumb(l.id)} alt={`${l.name} manzarası`} loading="lazy" className="block aspect-[40/21] w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.04]" />
                   <span className="plate absolute left-1.5 top-1.5 text-[13px] sm:left-2 sm:top-2 sm:text-base">
                     <span>{plate(l.plate)}</span>
                   </span>
-                  <span className="absolute right-1.5 top-1.5 bg-ink/80 px-1.5 py-0.5 text-[10px] font-bold sm:right-2 sm:top-2 sm:px-2 sm:text-[11px]" style={{ color: DIFF_COLOR[l.difficulty] }}>
+                  <span className="absolute right-1.5 top-1.5 bg-ink/80 px-1.5 py-0.5 text-[10px] font-bold sm:right-2 sm:top-2 sm:px-2 sm:text-[11px]" style={{ color: DIFF_COLOR[l.difficulty], borderRadius: 8 }}>
                     <span className="max-sm:hidden">{String(i + 1).padStart(2, '0')} · </span>{l.difficulty}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-2.5 sm:p-4">
                   <h3 className="font-display text-[16px] leading-tight text-cream sm:text-xl">
-                    <Link href={`/sehir/${l.id}`} className="hover:text-accent-2">
+                    <Link href={`/sehir/${l.id}`} className="after:absolute after:inset-0 hover:text-accent-2">
                       {l.name}
                       {l.nickname && <span className="text-accent-2 max-sm:hidden"> ({l.nickname})</span>}
                     </Link>
                   </h3>
                   <p className="text-[12px] text-muted max-sm:hidden">{l.subtitle}</p>
                   <p className="mt-2 line-clamp-3 text-[13px] leading-snug text-cream/85 max-sm:hidden">{FEATURES[l.id]}</p>
-                  <p className="mt-auto truncate pt-1.5 text-[11px] text-gold sm:pt-3 sm:text-[12px]">◆ {l.item}</p>
-                  <Link href={`/sehir/${l.id}`} className="mt-2 text-[12px] font-bold text-accent hover:text-cream max-sm:hidden">
+                  <p className="mt-auto pt-1.5 text-[11px] text-gold sm:pt-3 sm:text-[12px]">◆ {l.item}</p>
+                  <Link href={`/sehir/${l.id}`} className="relative mt-2 text-[12px] font-bold text-accent-2 hover:text-cream max-sm:hidden">
                     Şehri Tanı →
                   </Link>
                 </div>
