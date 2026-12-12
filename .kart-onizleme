@@ -1,0 +1,10 @@
+tokyo start tk-start.png --bekle=800
+tokyo 136,19 tk-bambu.png --bekle=800
+tokyo boss tk-boss.png --bekle=1500
+kyoto start ky-start.png --bekle=800
+kyoto npc:2 ky-npc.png --bekle=800
+kyoto boss ky-boss.png --bekle=1500
+pekin start pk-start.png --bekle=800
+pekin 499,5 pk-ucurtma.png --bekle=800
+pekin boss pk-boss.png --bekle=1500
+semerkant boss sm-boss.png --bekle=1500 --telefon
