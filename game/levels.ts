@@ -4937,7 +4937,7 @@ export interface WorldBook {
   name: string
   /** ana menüdeki defter kartının büyük yazısı ("Avrupa"; altında küçük "Defteri") */
   region: string
-  /** genel defter ekranının (`WorldBook.tsx`) alt yazısı; Avrupa'nın kendi ekranı var (`EuropeBook.tsx`) */
+  /** defter ekranının (`BookMap.tsx`) başlığının altındaki yazı */
   blurb?: string
   /** plakanın sol şeridinde yazan kısaltma; şeridin renkleri `app/globals.css` `.plate[data-book]` */
   strip: string
@@ -4952,6 +4952,7 @@ export interface WorldBook {
 export const WORLD_BOOKS: WorldBook[] = [
   {
     id: 'avrupa', name: 'Avrupa Defteri', region: 'Avrupa', strip: 'EU', tone: '#ffd84a',
+    blurb: 'Gezgin’in defterine yeni sayfalar: İstanbul’dan çıkıp Avrupa’yı dolaşan on iki şehir. Her şehrin kendi yolu, meydanı ve boss’u var; sırayla açılır.',
     levels: EUROPE, plan: EUROPE_PLAN,
   },
   {

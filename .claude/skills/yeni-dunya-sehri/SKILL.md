@@ -29,11 +29,12 @@ Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
   ülkenin telefon kodu yazılır (yalnız sıralama/rozet için).
 - Ana menü: üstte Türkiye kartı ve şehri olan her defterin kartı (`TitleMenu` `BookCard`), altında Modlar ve Skorlar; şehri olmayan
   defter menüde görünmez. Kart `openBook(id)` → `screen === 'book'` (`bookId`).
-- Ekran: Amerika ve Asya kendi ekranları yapılana dek genel `components/WorldBook.tsx` (kart ızgarası, defterin `blurb`u). Avrupa:
-  `components/EuropeBook.tsx`: kendi teması (lacivert + altın,
-  `.eu-*` globals.css), on iki yıldızlı halka (biten şehir kadar dolar), İstanbul'dan çıkan rotanın çizildiği gerçek Avrupa haritası
-  (`components/euMap.ts`: Natural Earth 1:50m, Merkator 1000×760; `EU_PIN` şehir yerleri, `EU_COUNTRY` plandaki ülkeler; yeni plan şehrinde
-  pinini ve ülkesini oraya ekle), kağıt uçak sıradaki şehre süzülür, haritanın altında seçili şehrin notu, sağda kartlar (`li[data-city]`). Bölüm sonunda "Sıradaki" defterin sıradaki şehri (`nextInBook`; başka deftere geçmez), sonda "▶ <defter adı>" (`endLabel`).
+- Ekran: üç defter de `components/BookMap.tsx` (`BookMapScreen`): defterin teması (`.eu-book` değişkenleri; Avrupa lacivert + altın,
+  `.bk-amerika` deniz yeşili + pirinç, `.bk-asya` lake kırmızısı + altın, globals.css), biten şehir kadar dolan halka (Avrupa yıldız,
+  Amerika pusula, Asya fener), İstanbul'dan çıkan rotanın çizildiği harita (`components/bookMaps.ts` `BOOK_MAPS`; Avrupa
+  `components/euMap.ts`: Natural Earth 1:50m, Merkator 1000×760; Amerika `amMap.ts` (Miller) ve Asya `asMap.ts` (Merkator)
+  `scripts/art/kita-haritalari.mjs` üretir: yeni plan şehrinde pinini (ve gerekirse ülkesini) oraya ekleyip komutu çalıştır; pini olmayan
+  plan şehri varsa ekran haritasız açılır), kağıt uçak sıradaki şehre süzülür, haritanın altında seçili şehrin notu, sağda kartlar (`li[data-city]`). Bölüm sonunda "Sıradaki" defterin sıradaki şehri (`nextInBook`; başka deftere geçmez), sonda "▶ <defter adı>" (`endLabel`).
 - İngilizce ad: `content.en.ts`'te `name` (Athens, Rome); Türkiye illeri adını korur.
 
 ## 1. İskelet: tek komut
@@ -95,7 +96,7 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 1. `game/types.ts` `BookId`'ye değer; `game/levels.ts`'te `AMERICA` kalıbında dizi + `*_PLAN`, `for` döngüsüne ekle, `WORLD_BOOKS`'a kayıt.
 2. `scripts/new-city.ts` `BOOKS` tablosuna dizi ve plan adı.
 3. `app/globals.css` `.plate[data-book="…"]::before` şerit rengi; `lib/ui.en.ts` defterin adı, `region`, `blurb`.
-4. İsteğe bağlı kendi ekranı (Avrupa'nın haritalı `EuropeBook`'u gibi): `Game.tsx` `screen === 'book'` satırında `bookId`ye göre seç.
+4. Haritası: `components/bookMaps.ts` `BOOK_MAPS`'e kayıt (harita verisi `scripts/art/kita-haritalari.mjs` kalıbında), `BOOK_CLASS` ve `globals.css` `.eu-book.bk-<id>` teması, `BookMap.tsx` `LOOK` (halka + araç). Haritası yoksa ekran kart listesiyle açılır.
 5. Testler: `tests/books.test.ts` bütün defterleri dolaşır; `story` ve `customLevel` testleri `ALL_LEVELS` okur.
 
 ## Öğrenilenler

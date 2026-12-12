@@ -60,6 +60,8 @@ const SCREENS = {
   'defter-profil-tam': [ALL, ['^Defter']],
   'defter-sehirler': [SAVE, ['^Defter', 'tab:Şehirler']],
   'avrupa-defteri': [SAVE, ['Avrupa Defteri']],
+  'amerika-defteri': [SAVE, ['Amerika Defteri']],
+  'asya-defteri': [SAVE, ['Asya Defteri']],
   // defter sonu (yeniden izleme düğmesi sahne görülünce çıkar): harita sahnesi ve son sayfa (jenerik + kartpostal)
   'defter-sonu': [EU_DONE, ['Avrupa Defteri', 'Defter Sonunu İzle', 'wait:3600']],
   'defter-sonu-soz': [EU_DONE, ['Avrupa Defteri', 'Defter Sonunu İzle', 'Devam →', 'wait:1200']],

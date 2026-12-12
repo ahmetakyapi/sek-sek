@@ -6,8 +6,10 @@ Nasıl yapılır: `.claude/skills/yeni-dunya-sehri` (şehir ya da yeni defter), 
 
 Altyapı (11 Aralık 2026): `game/levels.ts` `WORLD_BOOKS` her defteri bir kayıtla tutar (ad, alt yazı, plaka şeridi, renk,
 oynanır şehirler, plan). Şehri olan her defter ana menüde Türkiye kartının yanında kendi defter kartını alır; şehri olmayan defter
-görünmez. Avrupa'nın kendi haritalı ekranı var (`EuropeBook.tsx`); Amerika ve Asya kendi haritaları yapılana dek genel defter
-ekranında açılır (`WorldBook.tsx`). İskelet tek
+görünmez. Üç defter de aynı haritalı ekranda açılır (`BookMap.tsx`, 12 Aralık 2026): harita verisi `components/bookMaps.ts`
+(Avrupa `euMap.ts`; Amerika `amMap.ts` ve Asya `asMap.ts` elle çizilmiş kıyılardan `node scripts/art/kita-haritalari.mjs` ile üretilir),
+tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkası (Avrupa yıldız, Amerika pusula, Asya fener) ve aracı
+(kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
 ## Avrupa Defteri (12/12 oynanır)

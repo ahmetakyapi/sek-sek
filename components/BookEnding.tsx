@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import { CountUp } from '@/components/CountUp'
-import { EU_COUNTRY, EU_LAND, EU_MAP_H, EU_MAP_W, EU_PIN } from '@/components/euMap'
+import { BOOK_CLASS, BOOK_MAPS, legD, routeD, type BookMap } from '@/components/bookMaps'
 import { BossFigure } from '@/components/Figures'
 import { ItemIcon } from '@/components/HudBits'
 import Portrait from '@/components/Portrait'
@@ -21,46 +21,49 @@ import { formatTime, type Save } from '@/lib/storage'
 const LIGHT_MS = 260
 
 /**
- * Avrupa rotası (planın bütün şehirleri haritada iğneli ise): İstanbul'dan çıkan yol şehir şehir altına döner, ülkeler boyanır,
- * son yanan şehrin adı belirir. Avrupa Defteri ekranının haritasıyla aynı kara ve renkler (`euMap`, `.eu-c-*`).
+ * Defterin rotası (planın bütün şehirleri haritada iğneli ise): İstanbul'dan çıkan yol şehir şehir altına döner, ülkeler boyanır,
+ * son yanan şehrin adı belirir. Defter ekranının haritasıyla aynı kara, renkler ve yay (`bookMaps.ts`, `.eu-c-*`).
  */
-function RouteMap({ plan, lit, lng }: { plan: BookPlace[]; lit: number; lng: 'tr' | 'en' }) {
+function RouteMap({ map, plan, lit, lng }: { map: BookMap; plan: BookPlace[]; lit: number; lng: 'tr' | 'en' }) {
   const uid = useId().replace(/:/g, '')
-  const route = ['istanbul', ...plan.map((p) => p.id)].map((id) => EU_PIN[id])
+  const side = map.origin.edge === 'e' ? -1 : 1
+  const start: [number, number] = map.origin.edge ? [map.origin.at[0] + side * 30, map.origin.at[1]] : map.origin.at
+  const route = [start, ...plan.map((p) => [map.pin[p.id][0], map.pin[p.id][1]] as [number, number])]
   const litCodes = new Set(plan.slice(0, lit).map((p) => p.code))
   const planCodes = new Set(plan.map((p) => p.code))
-  const tint = (code: string) => (litCodes.has(code) ? 'eu-c-done' : code === 'TR' ? 'eu-c-home' : planCodes.has(code) ? 'eu-c-soon' : 'eu-c-land')
+  const tint = (code: string) => (litCodes.has(code) ? 'eu-c-done' : code === map.home ? 'eu-c-home' : planCodes.has(code) ? 'eu-c-soon' : 'eu-c-land')
   const last = lit > 0 ? plan[lit - 1] : null
   return (
-    <svg viewBox={`0 0 ${EU_MAP_W} ${EU_MAP_H}`} className="block h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
+    <svg viewBox={`0 0 ${map.w} ${map.h}`} className="block h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
       <defs>
         <radialGradient id={`${uid}-sea`} cx="0.4" cy="0.3" r="0.9">
-          <stop offset="0" stopColor="#2a5b8c" />
-          <stop offset="1" stopColor="#14315a" />
+          <stop offset="0" className="bk-sea-1" />
+          <stop offset="1" className="bk-sea-2" />
         </radialGradient>
       </defs>
-      <rect width={EU_MAP_W} height={EU_MAP_H} fill={`url(#${uid}-sea)`} />
-      <path d={EU_LAND} className="eu-c-land" />
-      {Object.entries(EU_COUNTRY).map(([code, d]) => (
+      <rect width={map.w} height={map.h} fill={`url(#${uid}-sea)`} />
+      <path d={map.land} className="eu-c-land" />
+      {Object.entries(map.country).map(([code, d]) => (
         <path key={code} d={d} className={`be-country ${tint(code)}`} />
       ))}
-      <path d={route.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('')} fill="none" stroke="rgba(255,244,214,0.3)" strokeWidth="4" strokeDasharray="2 12" strokeLinecap="round" />
+      {map.lakes && <path d={map.lakes} className="bk-lake" />}
+      <path d={routeD(route, map.bend)} fill="none" stroke="rgba(255,244,214,0.3)" strokeWidth="4" strokeDasharray="2 12" strokeLinecap="round" />
       {/* altın yol: her yanan şehirle bir parça çizilir */}
-      {route.slice(1, lit + 1).map(([x, y], i) => (
-        <path key={i} d={`M${route[i][0]} ${route[i][1]}L${x} ${y}`} pathLength={1} fill="none" stroke="#ffcc00" strokeWidth="5" strokeLinecap="round" className="be-seg" />
+      {route.slice(1, lit + 1).map((to, i) => (
+        <path key={i} d={legD(route[i], to, map.bend)} pathLength={1} fill="none" className="be-seg bk-route" strokeWidth="5" strokeLinecap="round" />
       ))}
-      <g transform={`translate(${EU_PIN.istanbul[0]} ${EU_PIN.istanbul[1]})`}>
-        <circle r="9" fill="#e5484d" stroke="#fff4d6" strokeWidth="3" />
+      <g transform={`translate(${start[0]} ${start[1]})`}>
+        <circle r="9" className="bk-home" strokeWidth="3" />
       </g>
       {plan.map((p, i) => {
-        const [x, y] = EU_PIN[p.id]
+        const [x, y] = map.pin[p.id]
         const on = i < lit
         return (
           <g key={p.id + (on ? '-on' : '')} transform={`translate(${x} ${y})`}>
             {on ? (
               <g className="be-pin">
-                <circle r="15" fill="#ffcc00" stroke="#8a5a10" strokeWidth="3" />
-                <path d="M-6 0l4 4 8-9" fill="none" stroke="#5a3608" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                <circle r="15" className="bk-pin-done" strokeWidth="3" />
+                <path d="M-6 0l4 4 8-9" fill="none" className="bk-pin-tick" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
               </g>
             ) : (
               <circle r="8" fill="rgba(20,30,80,0.6)" stroke="rgba(255,244,214,0.55)" strokeWidth="2.5" strokeDasharray="4 4" />
@@ -69,7 +72,7 @@ function RouteMap({ plan, lit, lng }: { plan: BookPlace[]; lit: number; lng: 'tr
         )
       })}
       {last && (
-        <g key={last.id} transform={`translate(${EU_PIN[last.id][0]} ${EU_PIN[last.id][1] - 26})`}>
+        <g key={last.id} transform={`translate(${map.pin[last.id][0]} ${map.pin[last.id][1] - 26})`}>
           <text textAnchor="middle" className="eu-label be-label">
             {lng === 'en' ? last.nameEn : last.name}
           </text>
@@ -115,7 +118,9 @@ export default function BookEnding({
   const earned = postcardEarned(book, save.best)
   // planın şehirleri (sırasıyla); sahne yalnız defter eksiksizken açılır ama yeniden izlerken eksik şehir olabilir
   const levels = plan.map((p) => book.levels.find((l) => l.id === p.id)).filter((l): l is NonNullable<typeof l> => !!l)
-  const map = plan.every((p) => EU_PIN[p.id]) && !!EU_PIN.istanbul
+  const bookMap = BOOK_MAPS[book.id]
+  const map = bookMap && plan.every((p) => bookMap.pin[p.id]) ? bookMap : null
+  const portrait = !!map && map.h > map.w
   const region = t(book.region)
   const nameOf = (p: BookPlace) => (lng === 'en' ? p.nameEn : p.name)
 
@@ -137,16 +142,19 @@ export default function BookEnding({
 
   return (
     <Overlay>
-      <div className="rise eu-book be-book flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-5 text-center sm:p-6 short:py-3" style={{ ['--tone' as string]: book.tone }}>
-        <p className="text-[12px] font-bold tracking-[0.18em] text-[#ffcc00]">{[t('{n} ŞEHİR', { n: plan.length }), t('DEFTERİN SON SAYFASI'), t('JENERİK')][page]}</p>
+      <div className={`rise eu-book be-book ${BOOK_CLASS[book.id]} flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-5 text-center sm:p-6 short:py-3`} style={{ ['--tone' as string]: book.tone }}>
+        <p className="text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{[t('{n} ŞEHİR', { n: plan.length }), t('DEFTERİN SON SAYFASI'), t('JENERİK')][page]}</p>
         <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden" key={page}>
           {page === 0 && (
             <div className="flex min-h-0 flex-1 flex-col items-center">
-              <h2 className="font-display text-3xl leading-tight text-[#fff4d6] short:text-2xl">{t('{book}, Bir Bakışta', { book: t(book.name) })}</h2>
+              <h2 className="font-display text-3xl leading-tight text-[var(--bk-cream)] short:text-2xl">{t('{book}, Bir Bakışta', { book: t(book.name) })}</h2>
               <div className={`mt-3 grid min-h-0 w-full items-center gap-3 ${map ? 'wide:grid-cols-[1.35fr_1fr]' : ''}`}>
                 {map && (
-                  <figure className="eu-map m-0 mx-auto aspect-[1000/760] w-full max-w-[460px] overflow-hidden rounded-md short:hidden [@media(max-height:760px)]:max-w-[380px]">
-                    <RouteMap plan={plan} lit={lit} lng={lng} />
+                  <figure
+                    className={`eu-map m-0 mx-auto w-full overflow-hidden rounded-md short:hidden ${portrait ? 'max-w-[300px] [@media(max-height:760px)]:max-w-[230px]' : 'max-w-[460px] [@media(max-height:760px)]:max-w-[380px]'}`}
+                    style={{ aspectRatio: `${map.w} / ${map.h}` }}
+                  >
+                    <RouteMap map={map} plan={plan} lit={lit} lng={lng} />
                   </figure>
                 )}
                 <ol className={`grid w-full gap-1.5 ${map ? 'grid-cols-6 wide:grid-cols-3' : 'grid-cols-3 sm:grid-cols-4 short:grid-cols-6'}`}>
@@ -203,62 +211,62 @@ export default function BookEnding({
                   </div>
                 </div>
               </div>
-              <h2 className="mt-3 font-display text-4xl leading-tight text-[#fff4d6] short:mt-0 short:text-3xl">{words.title}</h2>
-              <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[#fff4d6]/90">{text}</p>
+              <h2 className="mt-3 font-display text-4xl leading-tight text-[var(--bk-cream)] short:mt-0 short:text-3xl">{words.title}</h2>
+              <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[var(--bk-cream)]/90">{text}</p>
             </div>
           )}
           {page === 2 && (
             <div className="grid min-h-0 flex-1 grid-cols-1 content-start items-center gap-4 overflow-y-auto pt-2 sm:content-center wide:grid-cols-[minmax(0,1fr)_300px]">
               <div className="flex flex-col items-center gap-2 short:hidden wide:order-2">
                 <Postcard book={book} earned={earned} keeps={sum.keeps} max={sum.keepsMax} slam className="w-[260px] max-sm:w-[220px] wide:w-[290px]" />
-                <p className="font-display text-[17px] leading-tight text-[#fff4d6]">{t('{region} Kartpostalı', { region })}</p>
-                <p className="max-w-[290px] text-[13px] leading-snug text-[#c9cdf0]">
+                <p className="font-display text-[17px] leading-tight text-[var(--bk-cream)]">{t('{region} Kartpostalı', { region })}</p>
+                <p className="max-w-[290px] text-[13px] leading-snug text-[var(--bk-muted)]">
                   {earned ? t('Bütün hatıralar toplandı: kartpostal defterine yapıştırıldı.') : t('Defterin bütün hatıralarını topla, kartpostal pullansın: {n}/{m}.', { n: sum.keeps, m: sum.keepsMax })}
                 </p>
               </div>
               <div className="credits-mask relative h-[26vh] overflow-hidden sm:h-[34vh] short:h-[58vh] wide:order-1 wide:h-[min(52vh,420px)]">
                 <div className="credits-roll mx-auto max-w-md" style={{ animationDuration: `${Math.max(18, 10 + levels.length * 1.6)}s` }}>
-                  <p className="font-display text-3xl text-[#fff4d6]">Sek-Sek</p>
-                  <p className="mt-1 text-[13px] text-[#c9cdf0]">{t('{book}: {n} şehirlik bir yol', { book: t(book.name), n: plan.length })}</p>
-                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[#ffcc00]">{t('YOLCULAR')}</p>
+                  <p className="font-display text-3xl text-[var(--bk-cream)]">Sek-Sek</p>
+                  <p className="mt-1 text-[13px] text-[var(--bk-muted)]">{t('{book}: {n} şehirlik bir yol', { book: t(book.name), n: plan.length })}</p>
+                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('YOLCULAR')}</p>
                   <div className="mt-2 flex justify-center gap-2">
                     {CHARACTER_IDS.map((id) => (
                       <span key={id} className="flex flex-col items-center gap-1">
                         <Portrait id={id} className="w-[52px]" />
-                        <span className="text-[13px] text-[#fff4d6]">{CHARACTERS[id].short}</span>
+                        <span className="text-[13px] text-[var(--bk-cream)]">{CHARACTERS[id].short}</span>
                       </span>
                     ))}
                   </div>
-                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[#ffcc00]">{t('DEFTERİN BOSS’LARI')}</p>
+                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('DEFTERİN BOSS’LARI')}</p>
                   <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-left">
                     {levels.map((l) => {
                       const boss = BOSSES[l.city]
                       return (
-                        <p key={l.id} className="flex items-center gap-2 text-[13px] text-[#fff4d6]/90">
+                        <p key={l.id} className="flex items-center gap-2 text-[13px] text-[var(--bk-cream)]/90">
                           <BossFigure city={l.city} className="h-[30px] w-[34px] shrink-0" />
                           <span className="min-w-0">
                             <span className="block leading-tight">{boss ? (lng === 'en' ? boss.nameEn : boss.name) : '…'}</span>
-                            <span className="block text-[12px] text-[#c9cdf0]">{nameOf(plan.find((p) => p.id === l.id)!)}</span>
+                            <span className="block text-[12px] text-[var(--bk-muted)]">{nameOf(plan.find((p) => p.id === l.id)!)}</span>
                           </span>
                         </p>
                       )
                     })}
                   </div>
-                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[#ffcc00]">{t('YOLDA TANIŞTIKLARIN')}</p>
+                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('YOLDA TANIŞTIKLARIN')}</p>
                   <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
                     {people.map((p, i) => (
-                      <p key={i} className="text-[#fff4d6]/85">
-                        {p.name} <span className="text-[12px] text-[#c9cdf0]">· {p.city}</span>
+                      <p key={i} className="text-[var(--bk-cream)]/85">
+                        {p.name} <span className="text-[12px] text-[var(--bk-muted)]">· {p.city}</span>
                       </p>
                     ))}
                   </div>
-                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[#ffcc00]">{t('HATIRALAR')}</p>
+                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('HATIRALAR')}</p>
                   <div className="mt-2 flex flex-wrap justify-center gap-1.5">
                     {levels.map((l) => (
                       <ItemIcon key={l.id} city={l.city} taken size={24} />
                     ))}
                   </div>
-                  <p className="mt-10 font-display text-2xl text-[#fff4d6]">{t('İyi yolculuklar.')}</p>
+                  <p className="mt-10 font-display text-2xl text-[var(--bk-cream)]">{t('İyi yolculuklar.')}</p>
                 </div>
               </div>
             </div>
@@ -267,7 +275,7 @@ export default function BookEnding({
         <div className="mt-4 flex items-center justify-between gap-3 short:mt-2">
           <span className="flex gap-1.5" aria-hidden>
             {[0, 1, 2].map((i) => (
-              <span key={i} className={`h-2 w-2 rounded-full ${i === page ? 'bg-[#ffcc00]' : 'bg-[#fff4d6]/25'}`} />
+              <span key={i} className={`h-2 w-2 rounded-full ${i === page ? 'bg-[var(--bk-gold)]' : 'bg-[var(--bk-cream)]/25'}`} />
             ))}
           </span>
           {page < 2 ? (
