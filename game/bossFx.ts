@@ -84,6 +84,16 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   cusco: ['#8a8478', '#d8d0c0'],
   // Urca Saguisi muz kabuğu fırlatır (muz sarısı, kabuk ucunun kahvesi)
   rio: ['#f2d43a', '#8a6a1a'],
+  // Şirdar Kaplanı cepheden turkuaz çini yağdırır, sırtındaki güneşten altın kıvılcım savurur (çini turkuazı, sır kreması)
+  semerkant: ['#2ab0bc', '#f4ecd8'],
+  // Yeşil Yakşa Wat Arun'un porselen kırıklarını fırlatır (porselen kobaltı, sır beyazı)
+  bangkok: ['#2f6fb4', '#f4f0e6'],
+  // Inari Tilkisi kuyruğunun ucundan mavi tilki ateşi (kitsunebi) savurur (alev mavisi, akkor beyazı)
+  kyoto: ['#7ad0f4', '#f0fbff'],
+  // Dev Kızıl Fener Sumida havai fişeğinin kıvılcımlarını yağdırır (alev turuncusu, kıvılcım sarısı)
+  tokyo: ['#ff7a2a', '#ffe68a'],
+  // Ejder Uçurtma Bahar Bayramı'nın kâğıt fişeklerini ve kızıl fenerlerini yağdırır (fişek kızılı, altın püskül)
+  pekin: ['#d8302a', '#f2c040'],
 }
 
 /** '#rrggbb' + saydamlık */

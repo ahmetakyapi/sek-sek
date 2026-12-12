@@ -25,14 +25,24 @@ Her oturumda yüklenen kısa haritadır; konuların ayrıntısı `.claude/rules/
    Model adı yazma.
 5. **Ölü kod bırakma.** Kullanılmayan export, prop, dosya ve yorum satırına alınmış kodu sil;
    `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz kalsın.
+6. **CI ve test bütçesi (kalıcı kural, 12 Aralık 2026, kullanıcı: "testleri azaltsınlar", "yeni test işi eklense bile tutarlı
+   olsun").** GitHub Actions dakikası ayda 2.000 ve Aralık'ta %90'ı doldu (eski matris bir PR'da ~430 dk yiyordu). Kural:
+   - Önce yerelde: 2. maddedeki zincir ve değişen şehirler için `bash scripts/verify-all.sh <id ...>` push'tan **önce** geçer.
+   - PR başına tek CI koşusu: iş parça parça PR'a bölünmez, az sayıda büyük PR açılır; PR'a düzeltme için art arda push atılmaz,
+     düzeltmeler yerelde doğrulanıp tek push'ta gider. Yarım iş taslak (draft) PR'dadır; CI taslakta koşmaz.
+   - CI tek workflow, tek iş: kurulum (önbellekli) → typecheck → city-check → test → build → yalnız değişen şehirlerin
+     çözücü denetimi (`scripts/ci-cities.ts`). `main`e push'ta CI koşmaz (aynı ağaç PR'da test edildi). Bütün şehir taraması yalnız elle.
+   - Yeni test gerçek bir davranışı koruyorsa eklenir ama mevcut `npm test`e ya da bu işin adımlarına; yeni workflow, matris
+     ya da ikinci iş açılmaz. Yinelenen ya da hiçbir şey yakalamayan testi silmek serbesttir.
+   - concurrency/cancel-in-progress, `paths-ignore` (docs, .md) ve `timeout-minutes` yerinde kalır.
 
 ## Proje haritası (kısa; uzunu `.claude/proje-haritasi.md`)
 
 ```text
 game/          DOM'suz oyun çekirdeği (testlenebilir)
-  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, sandık + BRIDGE…)
+  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, sandık + BRIDGE…)
   levels.ts    bütün bölümler (ASCII, 24 satır; `FIRST_BOOK`'tan sonrası ikinci defter) + şehir metinleri; extend, addSignature, addFinale, bossLevel;
-               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 12/12, Amerika 6/6 şehir; Asya planlı): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
+               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 12/12, Amerika 6/6, Asya 6/6 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
   cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
   boss.ts      boss tanımı ve durum makinesi · bossLines.ts lafları · bossDraw.ts çizimi · bossFx.ts mermi renkleri ve izleri (SHOT)
   art.ts       şehir paletleri ve arka plan katmanları · atmosphere.ts ışık, bulut, süzülenler · render.ts çizici · camera.ts kamera
@@ -40,7 +50,7 @@ game/          DOM'suz oyun çekirdeği (testlenebilir)
   audio.ts, music.ts, ambience.ts  ses (tek beste, şehir makamı, doğa sesi) · content.en.ts bölüm metinlerinin İngilizcesi
   challenges.ts, puzzles/, rageCourses.ts, mirror.ts  mücadeleler, Usta/Efsane/Öfke Parkurları, Ayna Yolu
   looks.ts, accessories.ts, stance.ts  Mağaza · stories/ Hikâye Gezisi diyalogları · medals.ts madalya süreleri
-components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu, EuropeBook + euMap, WorldBook, VakitPicker, NewHero…)
+components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu, BookMap + bookMaps (eu/am/asMap), VakitPicker, NewHero…)
 lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), sürekli içerik (gorevler: günlük/haftalık görev, sandık, Sezon Yolu, vitrin, Haftanın Şehri), modlar (kupa: Bölge Kupası, kumsaati, chain, tower), bossMemory (boss hafızası: oyuncunun boss'a karşı geçmişi), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
 app/           / oyun · /duzenle · /hakkinda · /gizlilik · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/* (yalnız sunucuda olanlar `.web.ts(x)`: iOS derlemesine girmez)
 ios/           iOS uygulaması (Capacitor; `npm run build:ios`, ayrıntı `yayin.md`)

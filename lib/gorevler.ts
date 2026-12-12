@@ -600,7 +600,7 @@ export function cleanEvent(x: unknown): EventMark | null {
  * sonra yurt dışı defterleri): Avrupa Defteri'nin 12 şehri 21 Aralık 2026 haftasından girer. Defter şehri kilitliyse Oyna kilitli.
  * Ödülü `odul['s:<pazartesi>']`; sıralaması sunucuda şehir koşusundan türer (`weekCityKey`), istemci ayrı skor göndermez.
  */
-const CITY_GROWTH: [string, number][] = [['2026-12-14', 61], ['2026-12-21', 81], ['9999-12-27', 99]]
+const CITY_GROWTH: [string, number][] = [['2026-12-14', 61], ['2026-12-21', 81], ['9999-12-27', 105]]
 const cityPoolAt = (i: number) => {
   const row = CITY_GROWTH.find(([day]) => i < weekNum(day)) ?? CITY_GROWTH[CITY_GROWTH.length - 1]
   return Math.min(ALL_LEVELS.length, row[1])

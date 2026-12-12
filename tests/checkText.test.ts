@@ -52,6 +52,9 @@ describe('check-text: metin ve harita uyumu', () => {
     const yay = MECHS.find((m) => m.name === 'yay')!
     expect(yay.re.test('yaylaya çık')).toBe(false)
     expect(yay.re.test('kasa yayıyla uzan')).toBe(true)
+    // bambu yayı ayrı mekaniktir (ı ğ)
+    expect(yay.re.test('bambu yayı seni fırlatır')).toBe(false)
+    expect(MECHS.find((m) => m.name === 'bambu yayı')!.re.test('bambu yayı seni fırlatır')).toBe(true)
     const lift = MECHS.find((m) => m.name === 'yükselen hava')!
     expect(lift.re.test('termal otel: döner kapı')).toBe(false)
     expect(lift.re.test('termalin tepesinde asılı kal')).toBe(true)

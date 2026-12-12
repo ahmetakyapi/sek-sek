@@ -61,7 +61,8 @@ export const MECHS: Mech[] = [
   { name: 'diken', re: /diken/, chars: '^vx' },
   { name: 'dash halkası', re: /dash halka|kristal/, chars: '*' },
   { name: 'raylı taş', re: /raylı|gidip gelen (taş|tahta|platform)|asansör/, chars: 'MNOBHJ' },
-  { name: 'yay', re: w('yay|yaya|yayı|yayın|yayıyla|yaylar'), chars: 'S' },
+  // "bambu yayı" yay (S) değil, bambu yayıdır (ığ)
+  { name: 'yay', re: w('(?<!bambu )(?:yay|yaya|yayı|yayın|yayıyla|yaylar)'), chars: 'S' },
   { name: 'şelale', re: /şelalenin içinde|şelaleye girme|su seni aşağı/, chars: ';' },
   { name: 'açılır köprü', re: /açılır köprü|köprü (kalk|açıl)|kalkan köprü/, chars: ',' },
   { name: 'kanal teknesi', re: /tekneye bin|kanal tekne|tekne(si)? (kalk|seni)/, chars: '-' },
@@ -69,6 +70,8 @@ export const MECHS: Mech[] = [
   { name: 'saat dişlisi', re: /saat dişli|dişlinin tepsi|dişli(nin)? (döner|seni)|tepsiye bin/, chars: 'ç' },
   { name: 'vals pisti', re: /vals pist|pist (seni|yön|döner)|parke (seni|kayar|yön)/, chars: 'ş' },
   { name: 'yangın merdiveni', re: /yangın merdiven|merdiven (iner|in(ip|di)|toplan)/, chars: '`' },
+  { name: 'bambu yayı', re: /bambu(nun)? (yay|eğil|seni|fırlat)|bambuya (bas|çık|bin)/, chars: 'ığ' },
+  { name: 'uçurtma', re: /uçurtma/, chars: 'ü' },
 ]
 
 const sim = readFileSync(join(import.meta.dirname, '../game/sim.ts'), 'utf8')

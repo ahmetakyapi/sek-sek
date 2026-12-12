@@ -256,6 +256,21 @@ export const SCALES: Record<CityKey, Makam> = {
   buenosaires: { root: 57, steps: [0, 2, 3, 5, 7, 8, 11, 12] },
   // Cusco: And pentatoniği (huaynonun beş perdelik minörü; quena ve charangonun dizisi), boş perdeler bir üst komşuyu tekrarlar
   cusco: { root: 57, steps: [0, 3, 3, 5, 7, 10, 10, 12] },
+  // Tokyo: miyako-bushi (in dizisi), koto ve shamisenin beş perdesi (la-si♭-re-mi-fa); boş perdeler bir alt komşuyu tekrarlar
+  tokyo: { root: 57, steps: [0, 1, 1, 5, 7, 8, 8, 12] },
+  // Kyoto: hirajōshi, koto'nun ve “Sakura sakura” ezgisinin beş perdeli dizisi (la-si-do-mi-fa); boş perdeler bir alt komşuyu tekrarlar
+  kyoto: { root: 57, steps: [0, 2, 3, 3, 7, 8, 8, 12] },
+  // Seul: pyeongjo, Arirang'ın ve gugak'ın beş perdeli dizisi (sol-la-do-re-mi); boş perdeler bir alt komşuyu tekrarlar
+  seul: { root: 55, steps: [0, 2, 2, 5, 7, 9, 9, 12] },
+  // Pekin: shang kipi, Çin beşlisinin re'den başlayan dizisi (re-mi-sol-la-do; erhunun ve Pekin operası ezgilerinin sık
+  // kullandığı perdeler), boş perdeler bir alt komşuyu tekrarlar
+  pekin: { root: 57, steps: [0, 2, 2, 5, 7, 7, 10, 12] },
+  // Bangkok: Tay pentatoniği (piphat topluluğunun eşit aralıklı yedi sesli dizisinden ranat ve khong wongun öne çıkardığı beş
+  // perde, majöre yakın), boş perdeler bir üst komşuyu tekrarlar
+  bangkok: { root: 58, steps: [0, 2, 4, 4, 7, 9, 9, 12] },
+  // Semerkant: Şaşmakam'dan esinli, frigyen dizinin yükselen yedincisiyle artırılmış ikili (Irak makamına yakın); tanburun ve
+  // doyranın Buhara-Semerkant havası
+  semerkant: { root: 52, steps: [0, 1, 3, 5, 7, 8, 11, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────
