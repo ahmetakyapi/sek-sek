@@ -183,12 +183,59 @@ function torso(c: CanvasRenderingContext2D, s: Skin, view: TurnView, x: number, 
         { color: s.coatS, dx: 0, dy: -1 },
       )
     }
+    if (s.silver) {
+      // kemençecinin gümüş düğmeleri: fermuarın yanında dizi, her birinde ışık
+      for (const dy of [-15, -11.4, -7.8, -4.2]) {
+        blob(c, () => c.arc(x + 2.2, y + dy, 1, 0, Math.PI * 2), '#dfe3ea', { color: '#8a909c', dx: 0.4, dy: 0.4 })
+        c.fillStyle = 'rgba(255,255,255,0.9)'
+        c.beginPath()
+        c.arc(x + 1.9, y + dy - 0.3, 0.32, 0, Math.PI * 2)
+        c.fill()
+      }
+    }
+    if (s.splat) {
+      // ressamın önlüğünde boya lekeleri
+      for (const [dx, dy, r, col] of [[-6.4, -14, 1.2, '#f2c14e'], [6, -18, 0.9, '#e0405a'], [4.6, -3, 1, '#2fb3c0'], [-4, -4.6, 0.7, '#f08aa0']] as const) {
+        c.fillStyle = col
+        c.beginPath()
+        c.ellipse(x + dx, y + dy, r, r * 0.8, 0.4, 0, Math.PI * 2)
+        c.arc(x + dx + r * 1.3, y + dy + r * 0.5, r * 0.3, 0, Math.PI * 2)
+        c.fill()
+      }
+    }
+    if (s.prop === 'apron') {
+      // önlük: göğüslükten dize, kenarında şerit
+      blob(
+        c,
+        () => {
+          c.moveTo(x - 6, y - 21)
+          c.lineTo(x + 6, y - 21)
+          c.lineTo(x + 9.6, y + 8)
+          c.quadraticCurveTo(x, y + 9.6, x - 9.6, y + 8)
+        },
+        '#f6f2ea',
+        { color: '#cfc8ba', dx: -2.4, dy: 0 },
+      )
+      fine(c, x - 9.6, y - 3.6, x, y - 2.4, x + 9.6, y - 3.6, 0.9, '#cfc8ba')
+      if (s.apronTrim) {
+        stroke(c, [x - 5.8, y - 20.4, x + 5.8, y - 20.4], 1.2, s.apronTrim, false)
+        fine(c, x - 9.2, y + 7.2, x, y + 8.8, x + 9.2, y + 7.2, 1.4, s.apronTrim)
+      }
+    }
   } else {
     // sırt: omuz arası dikişi (boyunduruk) ve orta dikiş
     fine(c, x - 10, y - 20.4, x, y - 18.6, x + 10, y - 20.4, 0.8, s.coatS)
     c.setLineDash([1.2, 1])
     fine(c, x, y - 18.6, x + 0.3, y - 9, x, y + 1, 0.6, s.coatS)
     c.setLineDash([])
+    if (s.prop === 'apron') {
+      // önlüğün bel bağı: sırtta fiyonk, iki ucu sarkar
+      stroke(c, [x - 11, y - 3.4, x + 11, y - 3.4], 1.2, '#e8e2d6')
+      blob(c, () => c.ellipse(x - 2.4, y - 3.6, 2.4, 1.4, 0.3, 0, Math.PI * 2), '#f6f2ea')
+      blob(c, () => c.ellipse(x + 2.4, y - 3.6, 2.4, 1.4, -0.3, 0, Math.PI * 2), '#f6f2ea')
+      stroke(c, [x - 0.6, y - 3, x - 2.4, y + 4], 1, '#e8e2d6')
+      stroke(c, [x + 0.6, y - 3, x + 2.2, y + 4.4], 1, '#e8e2d6')
+    }
   }
   // dik yaka
   blob(
@@ -361,7 +408,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   if (view === 'front') {
     // gövdenin ardında: pelerin, sırt eşyasının taşan kısmı, uzun saç
     if (back === 'pelerin') cape(c, 'front', hipX, ty + breath, t, flow)
-    else if (back !== 'yok' || s.role === 'tube' || s.role === 'violin') {
+    else if (back !== 'yok' || s.role === 'tube' || s.role === 'violin' || s.role === 'kemence') {
       gear('back', false, 1)
       if (PAIRED.has(back)) gear('back', true, 1)
     }
@@ -396,7 +443,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
     else if (back !== 'yok' || s.role) {
       gear('back', false, WIDE_BACK.has(back) ? 1.6 : 1)
       if (PAIRED.has(back)) gear('back', true, 1)
-      if (back === 'yok' && (s.role === 'satchel' || s.role === 'courier')) gear('front', true, 1)
+      if (back === 'yok' && (s.role === 'satchel' || s.role === 'courier' || s.role === 'pan' || s.role === 'paint')) gear('front', true, 1)
     }
     head('back')
   }

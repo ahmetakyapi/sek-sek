@@ -13,8 +13,8 @@ const BITS: ReadonlyArray<[number, number, number, string]> = [
 ]
 
 /**
- * "Yeni Yolcu" kutlaması (Avrupa Defteri yolcuları açılınca bir kez; game/characters.ts `unlock`): figür imza hareketini yapar
- * (Lina keman çalar, Teo fotoğraf çeker), konfeti bir kez savrulur, ad, rol ve biyografi. "{ad} ile Yola Çık" yolcuyu seçer,
+ * "Yeni Yolcu" kutlaması (kilitli yolcu açılınca bir kez; game/characters.ts `unlock`): figür imza hareketini yapar
+ * (Lina keman çalar, Teo fotoğraf çeker, Defne künefe yer, Ayaz horon oynar, Lale lale çizer), konfeti bir kez savrulur, ad, rol ve biyografi. "{ad} ile Yola Çık" yolcuyu seçer,
  * "Sonra" yalnız kapatır; ikisi de `save.heroSeen`e yazar (Game.tsx). Esc ve arka plan kapatır. Hareketi azalt açıkken konfeti yok.
  */
 export default function NewHero({ id, onPick, onClose }: { id: CharacterId; onPick: () => void; onClose: () => void }) {

@@ -131,8 +131,12 @@ paths:
   **Yolcuya özgü hareket üslubu (11 Aralık 2026, `game/heroMoves.ts` `moveStyle`):** fizik herkeste aynı, çizim değil. Lina
   yüksek zıplamanın tepesinde öne takla atar (`flipAt`, `TUCK`; tam zıplama, altta 30 px boşluk, 1,6 sn arayla; duvarda, dash'te,
   uçarken ve hareketi azalt'ta yok), yatay dash'te süzülür (`GLIDE_DASH`), inişte sığ çöker ve küçük seker (`hopAt`), kısa
-  adım atar; Teo omuz atar gibi dash atar (`SHOULDER_DASH`), uzun adım, az seken gövde. Yeni yolcu üslubu `STYLES`e yazılır,
-  föyün 6. sırasında görünür (`scripts/art/sheet.cjs`), `tests/heroMoves.test.ts`.
+  adım atar; Teo omuz atar gibi dash atar (`SHOULDER_DASH`), uzun adım, az seken gövde. Misafir yolcular (12 Aralık 2026) iz
+  bırakır (`trail`, çizimi `render.ts` `trail`/`trailLand`): Defne baharat ve buhar, Ayaz yay çizgisi ve halka, Lale boya lekesi
+  ve damla. Kendi eşyaları `role` (`pan` bakır tava, `kemence`, `paint` boya çantası; sırt aksesuarı takılınca gizlenir), kendi
+  başlıkları `own` (`withOwnHead`: baş boşken Defne bandana, Lale lale tokası). İmza çizimleri anahtar karelidir (`forkAt`,
+  `brushAt`; kol `stance.ts` `armTo` ile ele gider). Yeni yolcu üslubu `STYLES`e yazılır, föyün 6. ve 7. sırasında görünür
+  (`scripts/art/sheet.cjs`), `tests/heroMoves.test.ts`.
   Uzuv ucunun yuvarlak başı komşu parçadan taşmasın (paça bileğin 2,4 birim üstünde biter, yoksa botun altında top görünür).
   **Yüzme, koşu, kayma (ikinci geçiş).** Yüzme serbest stildir (`swimStrokeInto`): kollar sırayla döner, el yolu omuz
   çevresinde elips, kol iki kemikli ters kinematikle oturur ve dirsek hep aynı yanda kalır; bacak çırpışı süreklidir, omuzlar

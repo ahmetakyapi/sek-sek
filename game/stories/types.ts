@@ -32,7 +32,15 @@ export function talk(hi: Bi, asks: readonly [readonly [Bi, Bi], readonly [Bi, Bi
 
 export const TONE_NAMES = ['Merak', 'Şaka', 'Saygı'] as const
 
-const ROLE: Record<Hero, Bi> = { uktun: ['Haritacı', 'Mapper'], memo: ['Telefoncu', 'Phone Fixer'], lina: ['Kemancı', 'Violinist'], teo: ['Kurye', 'Courier'] }
+const ROLE: Record<Hero, Bi> = {
+  uktun: ['Haritacı', 'Mapper'],
+  memo: ['Telefoncu', 'Phone Fixer'],
+  lina: ['Kemancı', 'Violinist'],
+  teo: ['Kurye', 'Courier'],
+  defne: ['Aşçı Çırağı', 'Apprentice Cook'],
+  ayaz: ['Kemençeci', 'Kemençe Player'],
+  lale: ['Sokak Ressamı', 'Street Painter'],
+}
 
 /** Metni dile ve yolcuya göre doldurur */
 export function fill(b: Bi, lang: 'tr' | 'en', hero: Hero): string {

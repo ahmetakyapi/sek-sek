@@ -38,7 +38,7 @@ window.one = (look, scarf) => {
 }
 window.big = () => {
   const bw = 440, bh = Math.round(bw * 76 / 64), pad = 12
-  const who = ['uktun', 'memo', 'lina', 'teo', 'genc']
+  const who = ['uktun', 'memo', 'lina', 'teo', 'defne', 'ayaz', 'lale', 'genc']
   const cv = document.getElementById('c'); cv.width = who.length * (bw + pad) + pad; cv.height = bh + 3 * pad + 48
   const c = cv.getContext('2d'); c.fillStyle = '#2a2438'; c.fillRect(0, 0, cv.width, cv.height)
   who.forEach((k, i) => {
@@ -88,11 +88,11 @@ window.sheet = () => {
     const target = path.join(root, 'public', 'portreler')
     fs.mkdirSync(target, { recursive: true })
     const { looks, scarves } = await pg.evaluate(() => ({ looks: Object.keys(S.LOOKS), scarves: S.SCARVES.map((x) => x.id) }))
-    // her kılık varsayılan atkıyla; dört yolcu ayrıca öteki atkı renkleriyle (ilk atkı adsız dosyadır)
+    // her kılık varsayılan atkıyla; yedi yolcu ayrıca öteki atkı renkleriyle (ilk atkı adsız dosyadır)
     const only = (process.argv.find((a) => a.startsWith('--yalniz=')) || '').slice(9).split(',').filter(Boolean)
     const want = (k) => !only.length || only.includes(k)
     const jobs = looks.filter(want).map((k) => [k, null])
-    for (const k of ['uktun', 'memo', 'lina', 'teo'].filter(want)) for (const id of scarves.slice(1)) jobs.push([k, id])
+    for (const k of ['uktun', 'memo', 'lina', 'teo', 'defne', 'ayaz', 'lale'].filter(want)) for (const id of scarves.slice(1)) jobs.push([k, id])
     for (const [k, id] of jobs) {
       const name = id ? `${k}-${id}.png` : `${k}.png`
       const data = await pg.evaluate(([look, scarf]) => window.one(look, scarf), [k, id])

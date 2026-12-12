@@ -70,12 +70,15 @@ Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister 
 ## Karakter adayları
 
 Oynanır yolcular: Uktun, Memo ve Avrupa'da açılan Lina (Viyanalı kemancı, Atina bitince) ile Teo (Lizbonlu kurye-fotoğrafçı,
-Avrupa'da 3 şehir bitince). Fizik herkeste aynıdır; fark görünüm, imza bekleme hareketi ve sözdedir. Sonraki adaylar (her
-defter kendi misafir yolcusunu açabilir: Amerika'da biri, Asya'da biri):
+Avrupa'da 3 şehir bitince). Fizik herkeste aynıdır; fark görünüm, imza bekleme hareketi, koşu izi ve sözdedir. Misafir yolcular
+(✅ 12 Aralık 2026, `game/characters.ts` `unlock.region`):
 
-- **Defne** (Antakyalı aşçı çırak): koşarken önlük uçuşur, dash'te tava sallar, beklerken künefe tadar.
-- **Ayaz** (Trabzonlu kemençeci genç): zıplayışta kemençe yayı çizgi bırakır, beklerken horon adımı.
-- **Lale** (İstanbullu sokak ressamı): dash izinde boya lekesi, inişte renkli damla.
+- ✅ **Defne** (Antakyalı aşçı çırağı, Amerika'da 3 şehir bitince): önlüğü koşarken uçuşur, belinde bakır tava, başında bandana;
+  beklerken künefe tadar (iki lokma, peynir uzar), dash ve inişte baharat ve buhar.
+- ✅ **Ayaz** (Trabzonlu kemençeci, Asya'da 3 şehir bitince): sırtında kemençe, gümüş düğmeli yelek; beklerken horon oynar,
+  zıplayışta yay çizgisi, inişte iki halka.
+- ✅ **Lale** (Balatlı sokak ressamı, Türkiye'de 15 şehir bitince): boya lekeli tulum, boya çantası, saçında lale tokası; beklerken
+  duvara lale çizer, dash izinde boya lekesi, inişte renkli damla.
 
 ## Sonraki içerik fikirleri
 

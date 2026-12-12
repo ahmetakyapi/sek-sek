@@ -31,4 +31,16 @@ describe('hareket üslubu', () => {
     expect(moveStyle('teo').flip).toBeFalsy()
     for (const k of ['uktun', 'memo'] as const) expect(moveStyle(k)).toEqual({ stride: 1, bob: 1, land: 1 })
   })
+
+  it('misafir yolcular iz bırakır: Defne baharat, Ayaz yay, Lale boya; takla ve özel dash yok', () => {
+    expect(moveStyle('defne').trail).toBe('spice')
+    expect(moveStyle('ayaz').trail).toBe('bow')
+    expect(moveStyle('lale').trail).toBe('paint')
+    for (const k of ['defne', 'ayaz', 'lale'] as const) {
+      expect(moveStyle(k).flip).toBeFalsy()
+      expect(moveStyle(k).dash).toBeUndefined()
+      expect(moveStyle(k).stride).toBeGreaterThan(0.9)
+      expect(moveStyle(k).stride).toBeLessThan(1.1)
+    }
+  })
 })

@@ -1,6 +1,7 @@
 // English text content for Sek-Sek. Mirrors game/levels.ts (final hints, after
 // extensions), game/story.ts, game/characters.ts and CREATURE_NAMES in game/art.ts.
 
+import type { CharacterId } from './characters'
 import type { BookId } from './types'
 
 export interface LevelEn {
@@ -3158,7 +3159,7 @@ export const ENDING_EN: { title: string; text: string } = {
   text: '{name} opened the last page of the notebook on the tower of Bayburt Castle. All three boxes are full. Who the Traveller was, and why the road began here, the notebook does not say; there is only a small note in the corner of the page: “Your turn.” The road has ended, but the homeland never does: the next cities are on their way.',
 }
 
-export const CHARACTERS_EN: Record<'uktun' | 'memo' | 'lina' | 'teo', { role: string; bio: string }> = {
+export const CHARACTERS_EN: Record<CharacterId, { role: string; bio: string }> = {
   lina: {
     role: 'Violinist',
     bio: 'From Vienna, 24 years old. In the evenings she plays violin on the Graben and buys train tickets with the coins that land in her hat. She found the European pages of the Traveller’s notebook at a bookshop; in every city she leaves a phrase of a waltz.',
@@ -3174,6 +3175,17 @@ export const CHARACTERS_EN: Record<'uktun' | 'memo' | 'lina' | 'teo', { role: st
   memo: {
     role: 'Phone Repairer',
     bio: 'From Diyarbakır, 28 years old. He has a little phone shop at the foot of the city walls and can spot a cracked screen at a glance. In his pocket: the Traveller’s notebook and an old phone where he logs every city.',
+  },  defne: {
+    role: 'Apprentice Cook',
+    bio: 'From Antakya, 22 years old. She apprentices at a künefe shop in the Long Bazaar, carrying a pan in one hand and the notebook in the other. She believes every city in the Traveller’s pages has a taste of its own, and set off to try them all.',
+  },
+  ayaz: {
+    role: 'Kemençe Player',
+    bio: 'From Trabzon, 23 years old. He learned the kemençe from his grandfather and can play a horon on the high pastures without missing a beat. Wondering whether a horon circle could form in the faraway cities of the notebook too, he slung his kemençe on his back.',
+  },
+  lale: {
+    role: 'Street Painter',
+    bio: 'From Istanbul, 25 years old. She sets up her easel in front of the colourful houses of Balat and paints the passers-by. She wants to fill the Traveller’s notebook with paintings of its cities; wherever her brush touches, it leaves a colour.',
   },
 }
 

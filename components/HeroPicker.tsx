@@ -21,14 +21,15 @@ const SIZE: Record<HeroPickerSize, { card: string; fig: string; name: string }> 
 }
 
 /**
- * Yolcu seçici (Uktun, Memo ve Avrupa Defteri'nin Lina ile Teo'su): dört kart yan yana (`stack`: 2×2), her kartta oyundaki
- * çizimle canlı küçük figür (nefes, göz kırpma, imza hareketi: Lina keman çalar, Teo fotoğraf çeker) ve ad; rol erişilebilirlik
- * etiketinde ve ipucunda (dört kart eski iki kartın boyunu aşmasın diye kartta yazmaz). Seçilince figür küçük bir zıplama ve
- * dönüş yapar; seçili kart tonlu çerçeve ve tikli. Kilitli yolcu (`best`e göre, game/characters.ts `heroOpen`) silüet olarak
- * görünür, silüetin üstünde açılma koşulu ("Atina’yı Bitir", "Avrupa’da 3 Şehir Bitir · 1/3"; alçak ekranda yalnız kilit ve
- * ilerleme, tamamı etikette); seçilemez.
+ * Yolcu seçici (Uktun, Memo, Avrupa Defteri'nin Lina ile Teo'su ve misafir yolcular Defne, Ayaz, Lale): kartlar dörtlü
+ * sıralarda (yedi kart 4+3; `stack`: dar kutularda üçlü; `row`: alçak ekran çubuğunda tek sıra), her kartta oyundaki çizimle
+ * canlı küçük figür (nefes, göz kırpma, imza hareketi: Lina keman çalar, Teo fotoğraf çeker, Defne künefe yer, Ayaz horon
+ * oynar, Lale duvara lale çizer) ve ad; rol erişilebilirlik etiketinde ve ipucunda (kartlar kısa kalsın diye kartta yazmaz).
+ * Seçilince figür küçük bir zıplama ve dönüş yapar; seçili kart tonlu çerçeve ve tikli. Kilitli yolcu (`best`e göre,
+ * game/characters.ts `heroOpen`) silüet olarak görünür, silüetin üstünde kısa açılma koşulu ("Atina’yı Bitir", "Avrupa’da 3
+ * Şehir · 1/3"; alçak ekranda yalnız kilit ve ilerleme, tamamı etikette ve ipucunda); seçilemez.
  * Şehir kartında, Düello ve Co-op kurulumunda, molada ve Mağaza'da aynı görünüm; yalnız boyut değişir. Klavye: ←/→ (ve ↑/↓)
- * açık komşuya geçer, 1-4 doğrudan seçer (odak seçicideyken); Tab yalnız seçili karta durur (radyo grubu). Odak halkası
+ * açık komşuya geçer, 1-7 doğrudan seçer (odak seçicideyken); Tab yalnız seçili karta durur (radyo grubu). Odak halkası
  * altın, hedef en az 56 px (alçak ekranda 48 px). Hareketi azalt açıkken figür durgun, geçiş animasyonu yok.
  */
 export default function HeroPicker({
@@ -41,6 +42,7 @@ export default function HeroPicker({
   scarfOf,
   kitOf,
   stack = false,
+  row = false,
   className = '',
 }: {
   value: CharacterId
@@ -54,8 +56,10 @@ export default function HeroPicker({
   tone?: string
   scarfOf?: (id: CharacterId) => ScarfColor | null
   kitOf?: (id: CharacterId) => Kit | undefined
-  /** kartlar 2×2 (dar kutularda: oyuncu başına seçici) */
+  /** dar kutularda üçlü sıralar (oyuncu başına seçici) */
   stack?: boolean
+  /** tek sıra (alçak ekranın alt çubuğu, düğmelerin üstünde): kartlar yan yana, kutuyu eşit paylaşır */
+  row?: boolean
   className?: string
 }) {
   const t = useT()
@@ -81,7 +85,7 @@ export default function HeroPicker({
     let next: CharacterId | null = null
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = list[(at + list.length - 1) % list.length]
     else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = list[(at + 1) % list.length]
-    else if (/^[1-4]$/.test(e.key)) next = CHARACTER_IDS[Number(e.key) - 1]
+    else if (/^[1-7]$/.test(e.key)) next = CHARACTER_IDS[Number(e.key) - 1]
     if (!next) return
     e.preventDefault()
     e.stopPropagation()
@@ -89,7 +93,7 @@ export default function HeroPicker({
   }
 
   return (
-    <div ref={box} role="radiogroup" aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`grid gap-1.5 short:gap-1 ${stack ? 'grid-cols-2' : 'grid-cols-4'} ${className}`}>
+    <div ref={box} role="radiogroup" aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(0,1fr)]' : stack ? 'grid-cols-3' : 'grid-cols-4'} ${className}`}>
       {CHARACTER_IDS.map((id) => {
         const on = value === id
         const c = CHARACTERS[id]
@@ -116,7 +120,7 @@ export default function HeroPicker({
                 <span className="absolute inset-0 flex flex-col items-center justify-center px-0.5 text-[11px] font-semibold leading-[1.15] text-cream [text-shadow:0_1px_2px_#000]">
                   <span>
                     <span aria-hidden>🔒</span>
-                    <span className="short:hidden"> {need.text}</span>
+                    <span className="short:hidden"> {need.short}</span>
                   </span>
                   {need.progress && <span className="nowrap text-gold">{need.progress}</span>}
                 </span>

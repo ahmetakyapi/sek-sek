@@ -6,6 +6,9 @@
  * - Lina (kemancı): hafif ve zarif. Yüksek zıplamanın tepesinde öne takla (`flipAt`), dash'te yatay süzülüş (`GLIDE_DASH`),
  *   inişte sığ çöküş ve küçük bir sekme (`hopAt`), kısa ve sık adım.
  * - Teo (kurye): kalabalığı yararak giden kurye. Dash'te omuz atar gibi öne eğik hamle (`SHOULDER_DASH`), uzun adım, az seken gövde.
+ * - Misafir yolcular (12 Aralık 2026) iz bırakır (`trail`, render.ts): Defne'nin dash'inden pul biber, fıstık ve safran
+ *   taneleri saçılır, inişte tavadan buhar tüter; Ayaz zıplarken altında iki yay çizgisi kalır, inişi horon gibi tok
+ *   basar; Lale'nin dash'i arkasında renk renk boya lekeleri bırakır, inişinde boya damlaları sıçrar.
  */
 import type { Look, Pose } from './heroDraw'
 
@@ -21,6 +24,8 @@ export interface MoveStyle {
   /** iniş çöküşünün derinliği; `hop` inişte küçük sekme */
   land: number
   hop?: boolean
+  /** yolcunun izi (render.ts efektleri): baharat, yay çizgisi ya da boya */
+  trail?: 'spice' | 'bow' | 'paint'
 }
 
 const PLAIN: MoveStyle = { stride: 1, bob: 1, land: 1 }
@@ -29,6 +34,9 @@ const PLAIN: MoveStyle = { stride: 1, bob: 1, land: 1 }
 const STYLES: Partial<Record<Look, MoveStyle>> = {
   lina: { flip: true, dash: 'glide', stride: 0.88, bob: 1, land: 0.8, hop: true },
   teo: { dash: 'shoulder', stride: 1.14, bob: 0.5, land: 1.15 },
+  defne: { stride: 1, bob: 1.1, land: 1, trail: 'spice' },
+  ayaz: { stride: 1.06, bob: 1.3, land: 1.2, trail: 'bow' },
+  lale: { stride: 0.96, bob: 1, land: 0.9, trail: 'paint' },
 }
 
 export const moveStyle = (look: Look): MoveStyle => STYLES[look] ?? PLAIN

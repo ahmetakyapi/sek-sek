@@ -23,6 +23,9 @@ const SHADOW = '#1d1828'
  * fotoğraf çeker). `hop` değişince (seçilince) küçük bir zıplama ve dönüş; `locked` silüet çizer (renksiz, kıpırtısız).
  * Hareketi azalt açıkken tek kare: durgun bekleme pozu. Saniyede ~30 kare yeter; görünmüyorsa (boyutsuz) çizmez.
  */
+/** kartlar aynı anda aynı hareketi yapmasın: yolcuya göre kayık saat (sn) */
+const OFFSET: Record<CharacterId, number> = { uktun: 6.1, memo: 2.2, lina: 0, teo: 4.8, defne: 1.3, ayaz: 3.6, lale: 5.4 }
+
 export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; kit?: Kit; locked?: boolean; hop?: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const kitRef = useRef(kit)
@@ -44,7 +47,7 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, clas
     const pose = newPose()
     const sig = signatureOf(id)
     // kartlar aynı anda aynı hareketi yapmasın: yolcuya göre kayık saat
-    const offset = id === 'teo' ? 4.8 : id === 'memo' ? 2.2 : id === 'lina' ? 0 : 6.1
+    const offset = OFFSET[id]
     const t0 = performance.now()
     let raf = 0
     let last = -1

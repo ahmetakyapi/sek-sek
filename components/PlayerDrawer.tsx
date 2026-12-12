@@ -73,7 +73,7 @@ export interface DrawerRow {
  * kapanınca odak açan satıra döner. Veri `/api/players/profile` (salt okunur); gelene dek satırdaki bilgi görünür.
  */
 /** profil yüklenene dek çekmecenin tonu: yolcunun kendi atkısı */
-const HERO_TINT: Record<CharacterId, string> = { uktun: '#5ad6c6', memo: '#e0574f', lina: '#e8c88a', teo: '#6a8ee0' }
+const HERO_TINT: Record<CharacterId, string> = { uktun: '#5ad6c6', memo: '#e0574f', lina: '#e8c88a', teo: '#6a8ee0', defne: '#e07a5a', ayaz: '#c8505a', lale: '#f0b43a' }
 
 export default function PlayerDrawer({
   row,
