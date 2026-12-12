@@ -29,8 +29,7 @@ import Race from '@/components/Race'
 import { DNF, DailyEnd, DuelEnd, DuelSetup, DuelTurn, ModesHub, RuleSetup, duelLevel, duelTerms, type DailyResult, type DuelSetupValue } from '@/components/Modes'
 import { ChallengeEnd, ChallengeList, nextChallenge, type ChallengeResult } from '@/components/Challenges'
 import BookEnding from '@/components/BookEnding'
-import { EuropeBook } from '@/components/EuropeBook'
-import { WorldBookScreen } from '@/components/WorldBook'
+import { BookMapScreen } from '@/components/BookMap'
 import { TournamentHub } from '@/components/Tournament'
 import { EventHub } from '@/components/Etkinlik'
 import { GorevlerHub } from '@/components/Gorevler'
@@ -4347,17 +4346,17 @@ export default function Game() {
           onBack={() => setScreen('modes')}
         />
       )}
-      {/* Avrupa'nın kendi haritalı ekranı; öbür defterler kendi ekranı yapılana dek genel defter ekranında */}
-      {screen === 'book' &&
-        (() => {
+      {/* yurt dışı defterinin haritalı ekranı (Avrupa, Amerika, Asya: her biri kendi haritası, rengi ve halkasıyla) */}
+      {screen === 'book' && (
+        <BookMapScreen
+          book={bookById(bookId)}
+          save={save}
+          onPlay={(idx) => (ui(), loadLevel(idx))}
+          onBack={() => setScreen('title')}
           // defter bitince ya da sonu görülünce başlıkta "Defter Sonu" (kartpostal) düğmesi: sahneyi yeniden açar
-          const onEnding = bookEndingOpen(bookById(bookId), save) ? () => (ui(), setScreen('bookEnd')) : undefined
-          return bookId === 'avrupa' ? (
-            <EuropeBook save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} onEnding={onEnding} />
-          ) : (
-            <WorldBookScreen book={bookById(bookId)} save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} onEnding={onEnding} />
-          )
-        })()}
+          onEnding={bookEndingOpen(bookById(bookId), save) ? () => (ui(), setScreen('bookEnd')) : undefined}
+        />
+      )}
       {screen === 'challenges' && <ChallengeList best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'rooms' && <ChallengeList rooms best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'rageCourses' && <ChallengeList rage best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}

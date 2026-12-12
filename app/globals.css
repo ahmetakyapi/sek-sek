@@ -3696,8 +3696,33 @@ blockquote {
   }
 }
 
-/* Avrupa Defteri (11 Aralık 2026): kendi kapağı, lacivert + altın yıldız; harita animasyonları azaltılmış harekette durur */
+/* Yurt dışı defterinin haritalı ekranı (`BookMap.tsx`; Avrupa 11 Aralık 2026, Amerika ve Asya 12 Aralık 2026). Kapak `.eu-book`
+   (Avrupa: lacivert + altın yıldız); öbür defterler `.bk-amerika` (koyu deniz yeşili + pirinç, gök mavisi pusula) ve `.bk-asya`
+   (kırmızı lake + altın fener) ile renk değişkenlerini değiştirir. Defter sonu (`.be-book`) de aynı kapağı ve değişkenleri kullanır.
+   Harita animasyonları azaltılmış harekette durur. */
 .eu-book {
+  --bk-cream: #fff4d6;
+  --bk-muted: #c9cdf0;
+  --bk-text: #e6e2f6;
+  --bk-gold: #ffcc00;
+  --bk-deep: #0d1640;
+  --bk-boss: #ffb07a;
+  --bk-hot: #ff6b4a;
+  --bk-home: #e5484d;
+  --bk-sea-1: #2a5b8c;
+  --bk-sea-2: #14315a;
+  --bk-route-soon: rgba(255, 244, 214, 0.35);
+  --bk-pin-done-rim: #8a5a10;
+  --bk-pin-done-mark: #5a3608;
+  --bk-pin-lock: #4a5280;
+  --bk-pin-soon: rgba(20, 30, 80, 0.6);
+  --bk-pin-soon-rim: rgba(255, 244, 214, 0.6);
+  --bk-card-rim: rgba(233, 194, 90, 0.35);
+  --bk-card-bg: linear-gradient(180deg, rgba(40, 52, 140, 0.55), rgba(16, 24, 74, 0.7));
+  --bk-card-shut: rgba(10, 16, 50, 0.55);
+  --bk-note-bg: linear-gradient(180deg, rgba(40, 52, 140, 0.5), rgba(16, 24, 74, 0.65));
+  --bk-note-rim: rgba(233, 194, 90, 0.45);
+  --bk-map-rim: rgba(233, 194, 90, 0.7);
   background:
     radial-gradient(circle at 12% 0%, rgba(255, 204, 0, 0.1), transparent 40%),
     linear-gradient(160deg, #18236e 0%, #10184a 55%, #0b1238 100%);
@@ -3706,40 +3731,133 @@ blockquote {
   border-radius: 6px;
   color: #fff4d6;
 }
+/* Amerika Defteri: koyu deniz yeşili kapak, pirinç kenar, gök mavisi (defterin tonu) ışık; biten ülke güneş altını */
+.eu-book.bk-amerika {
+  --bk-cream: #fff6e0;
+  --bk-muted: #b9e2dc;
+  --bk-text: #e4f3ef;
+  --bk-gold: #ffc94a;
+  --bk-deep: #062a2c;
+  --bk-hot: #ff6f61;
+  --bk-sea-1: #2a7fa0;
+  --bk-sea-2: #0e3f5a;
+  --bk-route-soon: rgba(255, 246, 224, 0.4);
+  --bk-pin-lock: #3d6b66;
+  --bk-pin-soon: rgba(6, 42, 44, 0.6);
+  --bk-pin-soon-rim: rgba(255, 246, 224, 0.6);
+  --bk-card-rim: rgba(216, 180, 92, 0.35);
+  --bk-card-bg: linear-gradient(180deg, rgba(20, 100, 94, 0.55), rgba(6, 42, 44, 0.72));
+  --bk-card-shut: rgba(4, 30, 32, 0.55);
+  --bk-note-bg: linear-gradient(180deg, rgba(20, 100, 94, 0.5), rgba(6, 42, 44, 0.68));
+  --bk-note-rim: rgba(216, 180, 92, 0.45);
+  --bk-map-rim: rgba(216, 180, 92, 0.75);
+  background:
+    radial-gradient(circle at 88% 0%, rgba(127, 209, 255, 0.16), transparent 42%),
+    radial-gradient(circle at 8% 100%, rgba(255, 201, 74, 0.08), transparent 40%),
+    linear-gradient(160deg, #0f5550 0%, #0a3a3b 55%, #072729 100%);
+  border-color: #d8b45c;
+  box-shadow: inset 0 0 0 2px #0a3a3b, inset 0 0 0 4px rgba(216, 180, 92, 0.45), 0 18px 40px rgba(0, 0, 0, 0.45);
+  color: #fff6e0;
+}
+/* Asya Defteri: kırmızı lake kapak, altın kenar, fener ışığı (defterin tonu); biten ülke mercan */
+.eu-book.bk-asya {
+  --bk-cream: #fff1de;
+  --bk-muted: #f1c6bd;
+  --bk-text: #f7e4dc;
+  --bk-gold: #ffcf4a;
+  --bk-deep: #2a0710;
+  --bk-hot: #ff4f3f;
+  --bk-sea-1: #2b6a86;
+  --bk-sea-2: #12344f;
+  --bk-route-soon: rgba(255, 241, 222, 0.4);
+  --bk-pin-lock: #7a3a44;
+  --bk-pin-soon: rgba(42, 7, 16, 0.6);
+  --bk-pin-soon-rim: rgba(255, 241, 222, 0.6);
+  --bk-card-rim: rgba(227, 176, 75, 0.35);
+  --bk-card-bg: linear-gradient(180deg, rgba(140, 30, 48, 0.5), rgba(42, 7, 16, 0.72));
+  --bk-card-shut: rgba(30, 4, 10, 0.55);
+  --bk-note-bg: linear-gradient(180deg, rgba(140, 30, 48, 0.45), rgba(42, 7, 16, 0.68));
+  --bk-note-rim: rgba(227, 176, 75, 0.45);
+  --bk-map-rim: rgba(227, 176, 75, 0.75);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 138, 138, 0.18), transparent 42%),
+    radial-gradient(circle at 92% 100%, rgba(255, 207, 74, 0.08), transparent 40%),
+    linear-gradient(160deg, #7a1a2a 0%, #4e0d1b 55%, #2e0711 100%);
+  border-color: #e3b04b;
+  box-shadow: inset 0 0 0 2px #4e0d1b, inset 0 0 0 4px rgba(227, 176, 75, 0.45), 0 18px 40px rgba(0, 0, 0, 0.45);
+  color: #fff1de;
+}
 .eu-map {
-  border: 2px solid rgba(233, 194, 90, 0.7);
+  border: 2px solid var(--bk-map-rim);
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
-  background: #14315a;
+  background: var(--bk-sea-2);
 }
 .eu-c-land { fill: #6f7a8c; stroke: #4c5566; stroke-width: 1.2; }
 .eu-c-home { fill: #b8846a; stroke: #7a523e; stroke-width: 1.4; }
 .eu-c-soon { fill: #a59a7e; stroke: #6f6650; stroke-width: 1.4; }
 .eu-c-open { fill: #e8d8a8; stroke: #8a7440; stroke-width: 1.6; }
 .eu-c-done { fill: #f2c14e; stroke: #8a5a10; stroke-width: 1.8; }
+.bk-amerika .eu-c-land { fill: #6b877d; stroke: #45605a; }
+.bk-amerika .eu-c-soon { fill: #a9a47f; stroke: #6c6a4e; }
+.bk-amerika .eu-c-open { fill: #eadcae; stroke: #8a7440; }
+.bk-amerika .eu-c-done { fill: #ffc94a; stroke: #8a5a10; }
+.bk-asya .eu-c-land { fill: #85766a; stroke: #5a4a40; }
+.bk-asya .eu-c-soon { fill: #b59f86; stroke: #76634e; }
+.bk-asya .eu-c-open { fill: #f0dcb4; stroke: #8a6a40; }
+.bk-asya .eu-c-done { fill: #ff9d8a; stroke: #9a3328; }
+.bk-sea-1 { stop-color: var(--bk-sea-1); }
+.bk-sea-2 { stop-color: var(--bk-sea-2); }
+.bk-lake { fill: var(--bk-sea-2); stroke: rgba(0, 0, 0, 0.25); stroke-width: 1; }
+.bk-route-soon { stroke: var(--bk-route-soon); }
+.bk-route { stroke: var(--bk-gold); }
+.bk-home { fill: var(--bk-home); stroke: var(--bk-cream); }
+.bk-home-arrow { stroke: var(--bk-cream); }
+.bk-pin-done { fill: var(--bk-gold); stroke: var(--bk-pin-done-rim); }
+.bk-pin-tick { stroke: var(--bk-pin-done-mark); }
+.bk-pin-open { fill: var(--bk-hot); stroke: var(--bk-cream); }
+.bk-pin-eye { fill: var(--bk-cream); }
+.bk-pin-lock { fill: var(--bk-pin-lock); stroke: var(--bk-muted); }
+.bk-pin-soon { fill: var(--bk-pin-soon); stroke: var(--bk-pin-soon-rim); }
+/* harita süsleri: dağ sırtı, ekvator, deniz adları, pusula gülü, İpek Yolu kervan çizgisi (yürür) */
+.bk-peak { fill: rgba(255, 255, 255, 0.14); stroke: rgba(255, 255, 255, 0.5); stroke-width: 2.5; stroke-linejoin: round; }
+.bk-equator { stroke: rgba(255, 246, 224, 0.3); stroke-width: 2; stroke-dasharray: 12 9; }
+.bk-sea {
+  font: italic 600 26px var(--font-body), system-ui, sans-serif;
+  fill: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.06em;
+}
+.bk-rose-ring { fill: none; stroke: rgba(255, 246, 224, 0.4); stroke-width: 2; }
+.bk-rose-dash { stroke-dasharray: 2 7; }
+.bk-rose-a { fill: rgba(255, 246, 224, 0.55); }
+.bk-rose-b { fill: rgba(216, 180, 92, 0.45); }
+.bk-rose-n { font: 700 20px var(--font-title), system-ui, sans-serif; fill: rgba(255, 246, 224, 0.7); }
+.bk-silk-bed { fill: none; stroke: rgba(90, 50, 20, 0.35); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.bk-silk { fill: none; stroke: #f0cf86; stroke-width: 4; stroke-dasharray: 1 11; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.bk-needle { transform-origin: 50px 50px; transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .eu-label {
   font: 700 26px var(--font-title), system-ui, sans-serif;
-  fill: #fff4d6;
-  stroke: #0d1640;
+  fill: var(--bk-cream);
+  stroke: var(--bk-deep);
   stroke-width: 6px;
   paint-order: stroke;
   stroke-linejoin: round;
 }
 .eu-label-sm { font-size: 20px; }
-.eu-label-dim { fill: rgba(255, 244, 214, 0.6); font-size: 21px; }
+.eu-label-dim { fill: var(--bk-pin-soon-rim); font-size: 21px; }
 .eu-pin { cursor: pointer; }
 .eu-pin-zoom { transition: transform 0.2s ease; }
 .eu-pin-focus .eu-pin-zoom, .eu-pin:hover .eu-pin-zoom { transform: scale(1.2); }
-.eu-pulse { fill: none; stroke: #ff6b4a; stroke-width: 4; transform-box: fill-box; transform-origin: center; }
+.eu-pulse { fill: none; stroke: var(--bk-hot); stroke-width: 4; transform-box: fill-box; transform-origin: center; }
 .eu-card {
-  border: 2px solid rgba(233, 194, 90, 0.35);
-  background: linear-gradient(180deg, rgba(40, 52, 140, 0.55), rgba(16, 24, 74, 0.7));
+  border: 2px solid var(--bk-card-rim);
+  background: var(--bk-card-bg);
   border-radius: 5px;
   min-height: 76px;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-.eu-card-shut { border-style: dashed; background: rgba(10, 16, 50, 0.55); }
-.eu-card-open:hover, .eu-card-focus.eu-card-open { border-color: #ffcc00; transform: translateX(3px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
-.eu-card-focus.eu-card-shut { border-color: rgba(233, 194, 90, 0.7); }
+.eu-card-shut { border-style: dashed; background: var(--bk-card-shut); }
+.eu-card-open:hover, .eu-card-focus.eu-card-open { border-color: var(--bk-gold); transform: translateX(3px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+.eu-card-focus.eu-card-shut { border-color: var(--bk-map-rim); }
 @media (prefers-reduced-motion: no-preference) {
   .eu-star-on { animation: eu-star 0.5s backwards cubic-bezier(0.3, 1.6, 0.5, 1); transform-box: fill-box; transform-origin: center; }
   .eu-route { stroke-dasharray: 1; stroke-dashoffset: 1; animation: eu-route 1.8s 0.3s forwards ease-in-out; }
@@ -3748,6 +3866,7 @@ blockquote {
   .eu-pulse { animation: eu-pulse 1.8s ease-out infinite; }
   .eu-waves { animation: eu-waves 9s linear infinite; }
   .eu-play { animation: eu-nudge 1.4s ease-in-out infinite; display: inline-block; }
+  .bk-silk-go { animation: bk-caravan 2.4s linear infinite; }
 }
 @keyframes eu-star { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
 @keyframes eu-route { to { stroke-dashoffset: 0; } }
@@ -3756,10 +3875,11 @@ blockquote {
 @keyframes eu-pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
 @keyframes eu-waves { to { transform: translateX(40px); } }
 @keyframes eu-nudge { 50% { transform: translateX(3px); } }
+@keyframes bk-caravan { to { stroke-dashoffset: -24; } }
 .eu-note {
-  border: 2px solid rgba(233, 194, 90, 0.45);
+  border: 2px solid var(--bk-note-rim);
   border-radius: 5px;
-  background: linear-gradient(180deg, rgba(40, 52, 140, 0.5), rgba(16, 24, 74, 0.65));
+  background: var(--bk-note-bg);
 }
 @media (prefers-reduced-motion: no-preference) {
   .eu-note { animation: eu-note 0.3s ease-out; }

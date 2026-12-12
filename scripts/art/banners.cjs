@@ -17,6 +17,7 @@ const port = (args.find((a) => a.startsWith('--port=')) || '--port=3100').split(
 const BOOKS = {
   'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste'],
   'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant'],
 }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
 const BOOK = new Set(Object.values(BOOKS).flat())
