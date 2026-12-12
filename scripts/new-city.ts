@@ -466,18 +466,13 @@ plan.edit('game/stories/index.ts', 'import + STORIES', (s) => {
   return extendLine('export const STORIES: Record<string, Talk> = {', ' }', `, ...STORY_${VAR}`)(s)
 })
 
-// 7. kayıtlar: harita, düzenleyici, CI, testler
+// 7. kayıtlar: harita, düzenleyici, testler (CI şehir listesi tutmaz: değişen şehri kendisi bulur)
 if (!book) plan.edit('components/TurkeyMap.tsx', 'COORDS', intoTable('const COORDS: Record<string, [number, number]> = {', `  ${id}: [${coords[0]}, ${coords[1]}],\n`))
 plan.edit('lib/customLevel.ts', 'CITY_CODES', (s) => {
   const i = once(s, 'export const CITY_CODES = [')
   const j = s.indexOf('\n] as const', i)
   if (j < 0) throw new Error('CITY_CODES kapanışı yok')
   return s.slice(0, j) + ` '${id}',` + s.slice(j)
-})
-plan.edit('.github/workflows/ci.yml', 'matris', (s) => {
-  s = extendLine('        level: [', ']', `, ${id}`)(s)
-  if (tier === 3) s = replaceOnce(`"]'), matrix.level) && 75`, `","${id}"]'), matrix.level) && 75`)(s)
-  return s
 })
 // taslak madalya süreleri: hile önleme testi her şehirde SOLVER_TIME ister; city-check "TASLAK" yorumlu satırı eksik sayar
 plan.edit('game/medals.ts', 'SOLVER_TIME + BOSS_TIME (taslak)', (s) => {
@@ -599,7 +594,7 @@ console.log(`
   çizim        game/art.ts CITY + buildLayers case · game/enemyDraw.ts KEEPSAKES · game/render.ts tezgâh s / simge z · game/terrainDraw.ts LOOK  → artist
   ses          game/music.ts SCALES (makam)${bump ? `\n  sürüm notu   components/Game.tsx RELEASE_NOTES.${id} + lib/ui.en.ts` : `\n  sürüm notu   bu sürümün ilk şehrinin RELEASE_NOTES satırına ${name} şehrini de yaz (aynı sürüm)`}
   görsel       node scripts/art/banners.cjs ${id} · node scripts/art/icons.cjs --og
-  madalya      npx tsx scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME${tier === 3 ? '' : `\n  CI           çözücü uzun sürerse ci.yml 75 dk listesine ekle`}
+  madalya      npx tsx scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME
 Denetim: npx tsc --noEmit && npx tsx scripts/city-check.ts ${id} && npx tsx scripts/check-text.ts ${id}
 
 Geri al (deneme için):

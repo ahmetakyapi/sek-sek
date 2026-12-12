@@ -5402,6 +5402,277 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     // tepedeki ponpon
     ell(c, 0, -7.4, 1.5, 1.4, '#f2c232', '#9a6e0a')
   },
+  // Taiyaki: demir kalıpta pişen balık biçimli kek; çıtır altın-kahve kabuk, kalıbın bastığı pullar, yüzgeçler ve iri göz,
+  // ağzından taşan tatlı kırmızı fasulye ezmesi (anko)
+  tokyo: (c) => {
+    // kuyruk yüzgeci: sağda yelpaze
+    shape(
+      c,
+      () => {
+        c.moveTo(3.6, -0.6)
+        c.quadraticCurveTo(6.2, -3.4, 7.6, -5.2)
+        c.quadraticCurveTo(7, -1.6, 7.8, 0.4)
+        c.quadraticCurveTo(7.2, 2.6, 7.6, 4.6)
+        c.quadraticCurveTo(5.8, 2.8, 3.6, 1.4)
+        c.closePath()
+      },
+      '#c8822e',
+      '#7a4210',
+    )
+    // gövde: solda yuvarlak baş, sağa incelen karın
+    shape(
+      c,
+      () => {
+        c.moveTo(-7, 0.2)
+        c.quadraticCurveTo(-6.8, -4.6, -2, -4.9)
+        c.quadraticCurveTo(2.4, -4.8, 4.4, -1.2)
+        c.quadraticCurveTo(4.8, 0.4, 4.4, 1.8)
+        c.quadraticCurveTo(2, 4.8, -2.4, 4.6)
+        c.quadraticCurveTo(-6.6, 4.2, -7, 0.2)
+        c.closePath()
+      },
+      '#d8913a',
+      '#8a4e14',
+    )
+    // sırt ve karın yüzgeçleri
+    poly(c, [-2.2, -4.8, 0.2, -6.6, 2.6, -4.2], '#c8822e', '#7a4210')
+    poly(c, [-1, 4.5, 0.8, 6, 2.2, 3.8], '#c8822e', '#7a4210')
+    if (!halo) {
+      dab(c, -2.4, -2.6, 3.4, 1.3, 'rgba(255,226,170,0.5)', -0.15)
+      // kalıbın bastığı pullar: küçük yaylar sıra sıra
+      for (let row = 0; row < 3; row++)
+        for (let k = 0; k < 3 - (row === 1 ? 0 : 1); k++) {
+          const x = -0.6 + k * 1.8 + (row % 2) * 0.9
+          const y = -1.8 + row * 1.6
+          line(c, [x - 0.8, y - 0.3, x, y + 0.5, x + 0.8, y - 0.3], 0.35, 'rgba(122,62,14,0.7)', false)
+        }
+      // solungaç kıvrımı, kuyruk çizgileri
+      line(c, [-3.8, -3, -3.2, 0, -3.8, 3], 0.45, 'rgba(122,62,14,0.75)', false)
+      for (const y of [-2.6, 0.3, 3]) line(c, [4.6, y * 0.5, 7, y * 1.2], 0.3, 'rgba(122,62,14,0.6)', false)
+      // kenardaki çıtır kalıp taşkını (hane): ince açık çizgi
+      line(c, [-6.4, -2.2, -4.6, -4.3, -2, -4.6], 0.4, 'rgba(255,236,190,0.7)', false)
+      // göz
+      ell(c, -5, -1.3, 1, 1, '#f4e2b8', '#8a4e14')
+      dab(c, -5.1, -1.3, 0.5, 0.55, '#3a1e0c')
+      dab(c, -5.35, -1.6, 0.2, 0.2, 'rgba(255,255,255,0.85)')
+      // ağızdan taşan anko
+      ell(c, -6.6, 1.7, 0.8, 0.5, '#6a1e22', '#3a0a0e', -0.4)
+      dab(c, -6.8, 1.55, 0.3, 0.15, 'rgba(255,180,170,0.5)')
+    }
+  },
+  // Yatsuhashi: Kyoto'nun hediyelik tatlısı; arkada koto gibi kavisli, yivli, fırınlanmış tarçınlı bisküvi, önde üçgen katlanmış iki
+  // yumuşak (nama) yatsuhashi: biri tarçınlı krem, biri matcha yeşili; katın arasından kırmızı fasulye ezmesi (anko) görünür
+  kyoto: (c) => {
+    // fırınlanmış yatsuhashi: koto gövdesi gibi kavisli şerit
+    shape(
+      c,
+      () => {
+        c.moveTo(-7.2, -1.4)
+        c.quadraticCurveTo(0, -8.6, 7.2, -1.4)
+        c.lineTo(7, 0.4)
+        c.quadraticCurveTo(0, -6.4, -7, 0.4)
+        c.closePath()
+      },
+      '#c8843a',
+      '#7a4616',
+    )
+    if (!halo) {
+      // koto telleri gibi boyuna yivler, üstte tarçın parıltısı
+      line(c, [-6.2, -1.2, -3, -4.4, 0, -5.2, 3, -4.4, 6.2, -1.2], 0.35, 'rgba(122,70,22,0.7)', false)
+      dab(c, -2.8, -4.2, 1.8, 0.45, 'rgba(255,226,170,0.55)', -0.45)
+    }
+    // tarçınlı nama yatsuhashi: altta fasulye ezmesi, üstte katlanan ince hamur
+    poly(c, [-6.6, 6.4, 1.4, 6.4, -2.6, 0.2], '#6e2a2c', '#3e1216')
+    poly(c, [-6.4, 5.4, 1.2, 5.4, -2.6, -0.2], '#ecd6a6', '#a8865a')
+    // matcha nama yatsuhashi
+    poly(c, [-0.6, 6.8, 7, 6.8, 3.2, 0.8], '#6e2a2c', '#3e1216')
+    poly(c, [-0.4, 5.9, 6.8, 5.9, 3.2, 0.4], '#a2bc6a', '#5a7630')
+    if (!halo) {
+      // katın kıvrımı, tarçın ve matcha tozu, yumuşak parıltı
+      line(c, [-5.4, 4.6, -2.6, 0.9, 0.2, 4.6], 0.35, 'rgba(168,134,90,0.7)', false)
+      line(c, [0.6, 5.1, 3.2, 1.5, 5.8, 5.1], 0.35, 'rgba(90,118,48,0.7)', false)
+      for (const [x, y] of [[-4, 4.2], [-2.2, 2.6], [-1.2, 4.6], [-3.4, 3.2]] as const) dab(c, x, y, 0.3, 0.3, 'rgba(150,90,40,0.55)')
+      for (const [x, y] of [[2.4, 4.4], [4.4, 3.8], [3.4, 2.4]] as const) dab(c, x, y, 0.3, 0.3, 'rgba(60,96,30,0.5)')
+      dab(c, -3.6, 2.2, 1, 0.5, 'rgba(255,250,236,0.6)', -0.9)
+      dab(c, 2.2, 2.8, 0.9, 0.45, 'rgba(240,255,220,0.5)', -0.9)
+    }
+  },
+  // Hotteok: Seul sokaklarının kışlık tatlı gözlemesi; katlanmış kâğıt bardağın içinde altın-kızıl, kenarları çıtır yassı pide,
+  // ortasındaki yarıktan esmer şeker şurubu, tarçın ve ay çekirdeği taşar
+  seul: (c) => {
+    // gözleme: bardağın arkasından taşan yuvarlak, kızarmış yüz
+    ell(c, 0, -2.2, 6.4, 5.2, '#d8913a', '#8a4e14')
+    if (!halo) {
+      dab(c, 0, -2, 5.2, 4.2, '#e8a84a')
+      dab(c, -2.6, -4.6, 2.2, 1, 'rgba(255,236,196,0.55)', -0.3)
+      // tavanın bıraktığı koyu kızarma lekeleri
+      for (const [x, y] of [[3.4, -4.4], [-4.2, -1.2], [2.6, 0.4], [-1.4, -5.8]] as const) dab(c, x, y, 0.9, 0.6, 'rgba(140,70,20,0.45)')
+      // kenarın çıtır, koyu kıvrımı
+      line(c, [-5.6, -0.6, -6, -2.6, -5.2, -5, -3, -6.8], 0.5, 'rgba(150,80,24,0.6)', false)
+      // ısırılmış köşeden taşan esmer şeker şurubu, ay çekirdekleri
+      shape(
+        c,
+        () => {
+          c.moveTo(1.2, -6.9)
+          c.quadraticCurveTo(3.4, -5.6, 5.8, -4.4)
+          c.quadraticCurveTo(4.8, -2.2, 3.6, -2.8)
+          c.quadraticCurveTo(2.2, -4.6, 1.2, -6.9)
+          c.closePath()
+        },
+        '#7a3c14',
+        '#3e1a08',
+      )
+      dab(c, 3.2, -5, 1, 0.35, 'rgba(255,200,120,0.55)', 0.5)
+      for (const [x, y] of [[4.4, -4], [2.6, -5.4]] as const) dab(c, x, y, 0.4, 0.25, '#f6eedc', 0.6)
+      line(c, [5.4, -3.4, 5.8, -1.4], 0.7, '#8a4614', false)
+    }
+    // katlanmış kâğıt bardak: alta doğru daralan, ağzı kıvrık
+    shape(
+      c,
+      () => {
+        c.moveTo(-6, 0.6)
+        c.lineTo(6, 0.6)
+        c.lineTo(4.4, 7)
+        c.lineTo(-4.4, 7)
+        c.closePath()
+      },
+      '#f4ecd8',
+      '#9a8a6a',
+    )
+    if (!halo) {
+      line(c, [-6, 0.9, 6, 0.9], 0.8, '#c83a2e', false)
+      line(c, [-5.3, 3.4, 5.3, 3.4], 0.5, '#2e7a6e', false)
+      dab(c, -3.4, 4.6, 0.8, 1.6, 'rgba(255,255,255,0.6)', 0.2)
+    }
+  },
+  // Tanghulu: bambu şişe dizilmiş beş kızıl alıç, üstleri camsı şeker kabuğuyla kaplı; şekerin parlaklığı ve topların dibinde
+  // donmuş şeker damlası, şişin ucunda tutulacak çıplak bambu
+  pekin: (c) => {
+    // bambu şiş: sol alttan sağ üste çapraz, alt ucu çıplak
+    line(c, [-6.6, 8, 5.4, -7.8], 0.9, '#d8b878', true)
+    if (!halo) line(c, [-6.2, 7.2, -4.4, 4.8], 0.3, '#f2dca8', false)
+    // alıçlar: alttan üste, her biri bir öncekinin biraz üstünde ve sağında; şeker kabuğu kızılı koyulaştırır
+    const BALLS = [[-3.6, 4.2], [-1.6, 1.6], [0.4, -1], [2.4, -3.6], [4.2, -6]] as const
+    for (const [x, y] of BALLS) ell(c, x, y, 2.3, 2.2, '#d42a24', '#7a0e10')
+    if (!halo) {
+      for (const [x, y] of BALLS) {
+        // şekerin camsı parlaması ve tepedeki kuru çanak (alıcın burnu)
+        dab(c, x - 0.9, y - 0.9, 0.9, 0.55, 'rgba(255,240,220,0.8)', -0.6)
+        dab(c, x + 0.9, y + 1.1, 0.8, 0.35, 'rgba(255,170,150,0.45)', -0.6)
+        dab(c, x + 1.4, y - 0.6, 0.35, 0.35, '#5a1a10')
+      }
+      // şekerin donup kaldığı ince kanat: en alttaki topun altında amber yaprak
+      dab(c, -4.8, 6.4, 1.6, 0.5, 'rgba(242,196,96,0.75)', -0.5)
+      dab(c, -5.2, 6.2, 0.6, 0.2, 'rgba(255,248,220,0.85)', -0.5)
+    }
+  },
+  // Mangolu pirinç (khao niao mamuang): muz yaprağının üstünde tepecik yapışkan pirinç, üstünde hindistancevizi kreması ve çıtır
+  // sarı maş fasulyesi; yanında yelpaze gibi dilimlenmiş olgun sarı mango
+  bangkok: (c) => {
+    // muz yaprağı: uçları sivri, ortası damarlı yeşil tabak
+    shape(
+      c,
+      () => {
+        c.moveTo(-7.6, 2.4)
+        c.quadraticCurveTo(-2, 6.2, 7.6, 2.6)
+        c.quadraticCurveTo(1, 0.2, -7.6, 2.4)
+        c.closePath()
+      },
+      '#3e9a4a',
+      '#1e5a2a',
+    )
+    if (!halo) {
+      line(c, [-7, 2.5, 7, 2.7], 0.35, '#8ad07a', false)
+      for (let i = 0; i < 6; i++) line(c, [-5 + i * 2, 2.6, -4.2 + i * 2, 4.4], 0.25, 'rgba(30,90,42,0.6)', false)
+    }
+    // yapışkan pirinç: inci beyazı tepecik
+    shape(
+      c,
+      () => {
+        c.moveTo(-6, 2.6)
+        c.quadraticCurveTo(-6.4, -3.4, -2.2, -3.6)
+        c.quadraticCurveTo(1.4, -3.4, 1.2, 2.6)
+        c.closePath()
+      },
+      '#f6f0e2',
+      '#b8ac94',
+    )
+    if (!halo) {
+      for (const [x, y, r] of [[-4.6, 0.6, 0.4], [-3.2, -1.6, -0.3], [-1.4, 0, 0.6], [-0.2, 1.4, -0.5], [-4, 1.8, 0.2], [-2.2, 1.6, -0.2], [0.2, -1.2, 0.5], [-5, -0.8, -0.6], [-2.8, 0.4, 0.1]] as const) {
+        dab(c, x + 0.15, y + 0.15, 0.6, 0.3, 'rgba(184,168,140,0.45)', r)
+        dab(c, x, y, 0.5, 0.26, '#ffffff', r)
+      }
+      // hindistancevizi kreması: üstten süzülen akı
+      shape(
+        c,
+        () => {
+          c.moveTo(-5, -2.2)
+          c.quadraticCurveTo(-2.2, -4.4, 0.4, -2)
+          c.quadraticCurveTo(0.2, -0.6, -0.6, -1)
+          c.quadraticCurveTo(-1.4, -0.4, -2, -1.4)
+          c.quadraticCurveTo(-3.2, -0.6, -3.6, -1.6)
+          c.quadraticCurveTo(-4.6, -1, -5, -2.2)
+          c.closePath()
+        },
+        '#fffdf6',
+        '#d8ccb4',
+      )
+      for (const [x, y] of [[-3.4, -2.8], [-2.2, -3.2], [-1.2, -2.6], [-2.8, -2.2]] as const) dab(c, x, y, 0.35, 0.3, '#e8b832')
+      dab(c, -4.2, -2.6, 1.2, 0.6, 'rgba(255,255,255,0.8)', -0.4)
+    }
+    // mango dilimleri: yelpaze gibi açılmış, dışı turuncu, içi altın sarısı
+    for (let i = 0; i < 4; i++) {
+      c.save()
+      c.translate(2.6 + i * 1.1, 2.2 - i * 0.2)
+      c.rotate(-1 + i * 0.32)
+      shape(
+        c,
+        () => {
+          c.moveTo(-0.6, 0.6)
+          c.quadraticCurveTo(-1.2, -4.6, 1.6, -5.6)
+          c.quadraticCurveTo(2.2, -2.4, 0.8, 0.6)
+          c.closePath()
+        },
+        i === 3 ? '#f8c43a' : '#f4b02e',
+        '#b06a10',
+      )
+      if (!halo) {
+        line(c, [-0.2, -0.4, 0.8, -4.4], 0.4, 'rgba(255,240,170,0.75)', false)
+        line(c, [0.7, 0.2, 1.4, -3.6], 0.3, 'rgba(200,110,20,0.45)', false)
+      }
+      c.restore()
+    }
+  },
+  // Semerkant nanı: tandırda pişmiş yuvarlak ekmek. Kalın, kabarık, parlak kahve kenar; ortası ince ve düz, çekiç (damga)
+  // ile basılmış nokta halkaları ve yıldız; üstünde susam ve çörek otu
+  semerkant: (c) => {
+    // kabarık kenar
+    ell(c, 0, 0, 6.6, 6, '#c47a2e', '#7a4214')
+    if (!halo) {
+      dab(c, -2.2, -3.6, 3, 1.2, 'rgba(255,226,170,0.55)', -0.5)
+      dab(c, 2.6, 3.8, 3.2, 1, 'rgba(110,52,14,0.35)', -0.4)
+    }
+    // ince, açık renkli orta
+    ell(c, 0.2, 0.2, 3.9, 3.5, '#e8b86a', '#a8702c')
+    if (!halo) {
+      // damga: iki halka nokta ve ortada sekiz kollu yıldız
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6
+        dab(c, 0.2 + Math.cos(a) * 2.8, 0.2 + Math.sin(a) * 2.5, 0.28, 0.28, '#9a5a22')
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + 0.2
+        line(c, [0.2, 0.2, 0.2 + Math.cos(a) * 1.6, 0.2 + Math.sin(a) * 1.5], 0.35, '#a8642a', false)
+      }
+      dab(c, 0.2, 0.2, 0.5, 0.5, '#8a4e1a')
+      // kenarda susam (krem) ve çörek otu (siyah)
+      for (let i = 0; i < 14; i++) {
+        const a = i * 0.45 + 0.3
+        const r = 5 + (i % 3) * 0.35
+        dab(c, Math.cos(a) * r, Math.sin(a) * r * 0.9, i % 3 ? 0.38 : 0.3, i % 3 ? 0.2 : 0.3, i % 3 ? '#f8ead0' : '#2a1a14', a)
+      }
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
@@ -5627,6 +5898,9 @@ export function drawVehicle(
     else if (opt.city === 'newyork') drawSubwayNY(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'budapeste') drawTramBp(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'rio') drawBondinho(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'semerkant') drawSemerkantArba(c, t, w, opt.wire, opt.moving, busy, opt.dir)
+    else if (opt.city === 'bangkok') drawBangkokRide(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'tokyo') drawShinkansenTokyo(c, t, w, opt.wire, busy, opt.dir)
     else drawTram(c, t, w, opt.wire, busy)
   } finally {
     end(c)
@@ -5660,6 +5934,30 @@ function cabin(c: Ctx, stern: number, s: number, len: number, h: number, fill: s
 }
 
 const BOAT_SKIN: Record<string, BoatSkin> = {
+  // Sumida su otobüsü: ak gövde, lacivert şerit, kıçta geniş camlı alçak kabin; damında bir sıra kızıl kâğıt fener
+  // (nehrin yakatabune tekneleri gibi), kıçta küçük Japon bayrağı
+  tokyo: {
+    hull: '#f4f2f0',
+    hullD: '#a8a4a6',
+    stripe: '#24346a',
+    port: '#9ac4dc',
+    deck: ['#a8a2a8', '#5e5a62', '#e4e0e6'],
+    ring: '#e8573e',
+    flag: null,
+    top: (c, t, w, _bow, stern, s) => sumidaTopTokyo(c, t, w, stern, s),
+  },
+  // uzun kuyruklu tekne (rua hang yao): Chao Phraya'nın ve Damnoen Saduak kanallarının dar, koyu tik ağacı gövdeli teknesi; kızıl
+  // ve yeşil şerit, pruvada çiçek çelengi, kıçta uzun saplı motor
+  bangkok: {
+    hull: '#5a3422',
+    hullD: '#32190e',
+    stripe: '#d8302e',
+    port: null,
+    deck: ['#b88a5a', '#7a5434', '#e8c89a'],
+    ring: null,
+    flag: null,
+    top: (c, t, w, bow, stern, s) => longtailTopBangkok(c, t, w, bow, stern, s),
+  },
   // Central Park gölünün kiralık kayığı: koyu yeşil ahşap gövde, krem şerit, kürek çatalları; üst yapı yok
   newyork: {
     hull: '#2e5a3e',
@@ -5811,6 +6109,28 @@ const BOAT_SKIN: Record<string, BoatSkin> = {
       const fl = Math.sin(t * 6) * 0.5
       for (const [k, col] of [[0, '#d8343a'], [1, '#fbf6ec'], [2, '#3a9a4a']] as const)
         poly(c, [gx, -14 + k * 1.3, gx - s * 5, -13.6 + k * 1.3 + fl, gx - s * 5, -12.3 + k * 1.3 + fl, gx, -12.7 + k * 1.3], col)
+    },
+  },
+  // Han Nehri su taksisi: ak gövde, gök mavisi şerit, kıçta yuvarlak camlı kabin, damında küçük sarı ışık ve Güney Kore bayrağı
+  seul: {
+    hull: '#f4f2ec',
+    hullD: '#a8a49a',
+    stripe: '#2e78c8',
+    port: '#9ac4dc',
+    deck: ['#9aa4b4', '#5a6474', '#e0e6ee'],
+    ring: '#e8573e',
+    flag: null,
+    top: (c, t, w, _bow, stern, s) => {
+      cabin(c, stern, s, w * 0.55, 8.5, '#f4f2ec', '#9a968c', '#2e4e6e')
+      const lx = stern + s * w * 0.3
+      line(c, [lx, -8.9, lx, -10.6], 0.6, '#5a6474', false)
+      dab(c, lx, -11, 0.9, 0.7, '#f6c835')
+      const gx = stern - s * 0.6
+      line(c, [gx, -0.4, gx, -13], 0.5, '#5a6474', false)
+      const fl = Math.sin(t * 6) * 0.4
+      poly(c, [gx, -13, gx - s * 5, -12.6 + fl, gx - s * 5, -9.6 + fl, gx, -10], '#fbf8f0', '#9a968c')
+      dab(c, gx - s * 2.5, -11.4 + fl * 0.5, 0.9, 0.9, '#c8342e')
+      dab(c, gx - s * 2.5, -10.9 + fl * 0.5, 0.9, 0.45, '#2e5ab4')
     },
   },
 }
@@ -7211,6 +7531,611 @@ export function drawThing(
         line(c, [-5.6, -3.4 + sq + hum, 5.6, -3.4 + sq + hum], 0.4, 'rgba(255,255,255,0.55)', false)
         break
       }
+    }
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Bambu yayı (sim BAMBOO, Platform axis `k`): (x, y) salın o anki üst ortası (ekran pikseli). Japon bahçesinin taze yeşil
+ * bambusu: dipteki toprak yığınından eğik yükselen boğumlu gövde (boğumlarda koyu halka ve ışık), üst boğumlardan sarkan mızrak
+ * yapraklar, tepede iple bağlanmış iki kısa kamıştan sal ve salın ucunda fırlatma yönüne uçuşan kırmızı-beyaz kâğıt şerit
+ * (shide): yön uzaktan okunur. o.dir fırlatma yönü (bambu öbür yana eğik dikilmiştir), o.len salın dik duruştaki üstünden zemine
+ * (px), o.ox / o.oy salın dik duruşundan kayması (px; eğildikçe büyür), o.bend eğilme (0..1), o.taut gerili mi (dolu: titrer,
+ * gövdede gerilme parıltısı; renk değil hareket ve parlaklık), o.since son fırlatmadan beri sn (gövde ileri geri sallanıp durulur).
+ */
+export function drawBamboo(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { dir: 1 | -1; len: number; ox: number; oy: number; bend: number; taut: boolean; since: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const GREEN = '#6fae3e'
+    const DEEP = '#3f7424'
+    const PALE = '#b8e07c'
+    const d = o.dir
+    // fırlatmadan sonra gövde fırlatma yönüne savrulup sönerek durulur (yalnız çizim; sal fizikte dik)
+    const wob = o.since < 1.2 ? Math.exp(-o.since * 6) * Math.sin(o.since * 26) * 5 : 0
+    const jig = o.taut ? Math.sin(t * 70) * 0.6 : 0
+    const tipX = d * wob + jig
+    const tipY = -Math.abs(wob) * 0.25
+    // dip: salın dik duruşundan zemine; bambu fırlatma yönünün tersine eğik dikilir (dip fırlatma yönünde)
+    const lean = Math.min(22, o.len * 0.42)
+    const bx = -o.ox + d * lean
+    const by = -o.oy + o.len
+    // gövde: dipten uca ikinci dereceden eğri; eğildikçe yay eğilme yanına (fırlatmanın tersine) şişer
+    const bow = 2.5 + 9 * o.bend
+    const mx = (bx + tipX) / 2
+    const my = (by + tipY + 3) / 2
+    const ln = Math.hypot(tipX - bx, tipY + 3 - by) || 1
+    // gövdeye dik birim (eğilme yanına bakan)
+    let nx = -(tipY + 3 - by) / ln
+    let ny = (tipX - bx) / ln
+    if (nx * -d < 0) {
+      nx = -nx
+      ny = -ny
+    }
+    const kx = mx + nx * bow
+    const ky = my + ny * bow
+    const at = (s: number): [number, number] => {
+      const u = 1 - s
+      return [u * u * bx + 2 * u * s * kx + s * s * tipX, u * u * by + 2 * u * s * ky + s * s * (tipY + 3)]
+    }
+    // dipteki toprak ve yanında küçük bir filiz
+    ell(c, bx, by, 5.2, 1.8, '#6b4a2e', '#3e2a18')
+    dab(c, bx - 1.5, by - 0.6, 2.4, 0.6, 'rgba(255,232,190,0.25)')
+    line(c, [bx + d * 3.4, by, bx + d * 4.2, by - 5], 1.1, '#7cba48')
+    line(c, [bx + d * 4.2, by - 5, bx + d * 6.6, by - 6.6], 0.8, '#8ccc54', false)
+    // gövde
+    const pts: number[] = []
+    for (let i = 0; i <= 12; i++) {
+      const [px, py] = at(i / 12)
+      pts.push(px, py)
+    }
+    line(c, pts, 3.4, GREEN)
+    // ışık yanı (sol üst) ve boğumlar
+    const glint: number[] = []
+    for (let i = 0; i <= 12; i++) {
+      const [px, py] = at(i / 12)
+      glint.push(px - 0.8, py - 0.3)
+    }
+    line(c, glint, 0.7, PALE, false)
+    const nodes = Math.max(2, Math.round(o.len / 11))
+    for (let i = 1; i <= nodes; i++) {
+      const s = i / (nodes + 1)
+      const [px, py] = at(s)
+      const [qx, qy] = at(Math.min(1, s + 0.02))
+      const tl = Math.hypot(qx - px, qy - py) || 1
+      const ex = (-(qy - py) / tl) * 2.3
+      const ey = ((qx - px) / tl) * 2.3
+      line(c, [px - ex, py - ey, px + ex, py + ey], 1, DEEP)
+      dab(c, px - ex * 0.5 - 0.4, py - ey * 0.5 - 0.6, 0.7, 0.45, 'rgba(240,255,210,0.7)')
+    }
+    // gerilme parıltısı: eğildikçe gövdenin dış yayında açık çizgiler (dolunca titreyerek parlar)
+    if (o.bend > 0.35) {
+      c.globalAlpha = Math.min(1, (o.bend - 0.35) * 1.6) * (o.taut ? 0.75 + 0.25 * Math.sin(t * 30) : 0.6)
+      for (const s of [0.3, 0.5, 0.7]) {
+        const [px, py] = at(s)
+        line(c, [px - nx * 3.2, py - ny * 3.2, px - nx * 5, py - ny * 5], 0.5, '#fffbe0', false)
+      }
+      c.globalAlpha = 1
+    }
+    // yapraklar: üst boğumlardan, eğilme ve esintiyle sallanır
+    const leaf = (s: number, side: number, ph: number, size: number) => {
+      const [px, py] = at(s)
+      const a = side * (0.7 + 0.25 * Math.sin(t * 1.4 + ph)) + d * o.bend * 0.6 + (o.taut ? Math.sin(t * 40 + ph) * 0.08 : 0)
+      const ca = Math.cos(a)
+      const sa = Math.sin(a)
+      const L = size
+      const W = size * 0.22
+      const P = (u: number, v: number) => [px + ca * u - sa * v, py + sa * u + ca * v]
+      poly(c, [...P(0, 0), ...P(L * 0.35, -W), ...P(L, 0), ...P(L * 0.35, W)], side > 0 ? '#7cc04a' : '#66a83a', '#3f7424')
+      line(c, [...P(0.5, 0), ...P(L * 0.85, 0)], 0.3, 'rgba(230,255,200,0.6)', false)
+    }
+    leaf(0.62, -1, 0.3, 7.5)
+    leaf(0.66, 1, 1.7, 6.5)
+    leaf(0.82, 1, 2.9, 8)
+    leaf(0.86, -1, 4.1, 6)
+    // kâğıt şerit (shide): salın ucundan fırlatma yönüne uçuşur; dolarken hızlanır
+    const flap = t * (5 + o.bend * 7)
+    const sh: number[] = []
+    for (let i = 0; i <= 4; i++) sh.push(tipX + d * (2 + i * 2.6), tipY + 2.5 + i * 0.9 + Math.sin(flap - i * 0.9) * (0.5 + i * 0.35))
+    line(c, sh, 1.6, '#e0463a')
+    for (let i = 1; i <= 4; i += 2) dab(c, sh[i * 2], sh[i * 2 + 1], 1, 0.7, '#fff6e8')
+    // sal: iki kısa kamış üst üste, ortada çapraz ip
+    const sx = tipX
+    const sy = tipY
+    poly(c, [sx - 8, sy + 0.4, sx + 8, sy + 0.4, sx + 8, sy + 2.9, sx - 8, sy + 2.9], '#8cc152', '#4e8a2e')
+    poly(c, [sx - 7.2, sy + 3, sx + 7.2, sy + 3, sx + 7.2, sy + 5.4, sx - 7.2, sy + 5.4], '#78ae44', '#3f7424')
+    line(c, [sx - 7.6, sy + 1, sx + 7.6, sy + 1], 0.45, 'rgba(240,255,210,0.75)', false)
+    for (const ex of [-4.5, 4.5]) line(c, [sx + ex, sy + 0.4, sx + ex, sy + 2.9], 0.5, '#4e8a2e', false)
+    line(c, [sx - 1.6, sy + 0.2, sx + 1.6, sy + 5.6], 0.7, '#c8a066', false)
+    line(c, [sx + 1.6, sy + 0.2, sx - 1.6, sy + 5.6], 0.7, '#c8a066', false)
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Uçurtma ipi (sim KITE): (x, y) ipin ucundaki tutamak (ekran pikseli). Pekin'in kırlangıç uçurtması (sha yan): beyaz gövde,
+ * kırmızı-altın kanat bantları, mavi ayrıntılar, çatal kuyruk; kuyruktan rüzgâra savrulan iki uzun renkli şerit. Uçurtma tutamağın
+ * yukarısında, gideceği yöne (o.dir) doğru durur; ip hafif sarkık (yolcuyla gerilir). Tutamak, oyuncunun asıldığı tahta makara.
+ * Uçurtmanın önünde gidiş yönüne akan rüzgâr çizgileri yönü uzaktan okutur. o.ride yolcusu var mı, o.v hat boyunca hız (px/sn),
+ * o.back evine dönüyor mu, o.warn (0..1) dönmeden önceki pırpır (kanat titrer, şeritler düşer).
+ */
+export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { dir: 1 | -1; ride: boolean; v: number; back: boolean; warn: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const d = o.dir
+    const speed = Math.min(1, Math.abs(o.v) / 90)
+    // uçurtmanın yeri: tutamağın üstünde, gidiş yönüne; hızlandıkça öne yatar, esintiyle salınır
+    const bob = Math.sin(t * 1.7) * 2.2 + Math.sin(t * 0.63 + 1) * 1.4
+    const kx = d * (13 + speed * 9) + Math.sin(t * 1.1) * 1.6
+    const ky = -50 + bob + speed * 4
+    const tilt = d * (0.12 + speed * 0.18) + Math.sin(t * 1.3) * 0.06 + (o.warn > 0 ? Math.sin(t * 34) * 0.12 * o.warn : 0) + (o.back ? -d * 0.2 : 0)
+    // rüzgâr çizgileri: uçurtmanın çevresinde gidiş yönüne akar
+    for (let i = 0; i < 3; i++) {
+      const u = ((t * (26 + speed * 40) + i * 17) % 48) / 48
+      const wx = kx + d * (-24 + u * 48)
+      const wy = ky - 10 + i * 9
+      c.globalAlpha = Math.sin(u * Math.PI) * 0.5
+      line(c, [wx, wy, wx + d * 7, wy - 0.6, wx + d * 10, wy + 0.4], 0.5, '#ffffff', false)
+    }
+    c.globalAlpha = 1
+    // ip: tutamaktan uçurtmanın köprüsüne, ortası sarkık (yolcuyla gerili)
+    const bx = kx - Math.sin(tilt) * 3
+    const by = ky + 6
+    const sag = o.ride ? 2 : 7 + Math.sin(t * 1.2) * 1.2
+    const string: number[] = []
+    for (let i = 0; i <= 10; i++) {
+      const s = i / 10
+      string.push(bx * s, -3 + (by + 3) * s + Math.sin(Math.PI * s) * sag)
+    }
+    line(c, string, 0.55, '#3a2a20', false)
+    line(c, string, 0.28, '#fff4dc', false)
+    // kuyruk şeritleri: çatal kuyruğun uçlarından rüzgâra (gidişin tersine) savrulur
+    c.save()
+    c.translate(kx, ky)
+    c.rotate(tilt)
+    const droop = o.warn * 6 + (o.ride ? 0 : 3)
+    for (const [side, col] of [[-1, '#e0463a'], [1, '#f2c03e']] as const) {
+      const rb: number[] = []
+      for (let i = 0; i <= 7; i++) {
+        const u = i / 7
+        rb.push(side * 5 - d * u * (22 + speed * 10), 15 + u * (6 + droop) + Math.sin(t * (6 + speed * 6) - i * 0.9 + side) * (0.6 + u * 2.6))
+      }
+      line(c, rb, 1.5, col)
+      for (let i = 2; i <= 6; i += 2) dab(c, rb[i * 2], rb[i * 2 + 1], 0.9, 0.6, 'rgba(255,255,255,0.7)')
+    }
+    // kanatlar (titreşim uyarıda büyür): beyaz zemin, kırmızı bant, mavi uç
+    const flutter = Math.sin(t * 9) * (0.6 + o.warn * 1.6)
+    for (const s of [-1, 1]) {
+      poly(c, [0, -6, s * 6, -8.5 - flutter * 0.3, s * 17, -5 + flutter, s * 16, -1 + flutter, s * 7, 0.5, s * 2.6, 4], '#fbf3e4', '#b8a888')
+      poly(c, [s * 5.5, -7.2, s * 12, -6.4 + flutter * 0.6, s * 11.2, -2.8 + flutter * 0.6, s * 5, -1.6], '#d8362e', '#8a1e1a')
+      poly(c, [s * 13.6, -5.6 + flutter, s * 17, -5 + flutter, s * 16, -1 + flutter, s * 13, -1.8 + flutter], '#2f6fb3', '#1a3e66')
+      dab(c, s * 8.6, -4.4 + flutter * 0.6, 1.1, 1.1, '#f2c03e')
+    }
+    // çatal kuyruk ve gövde
+    for (const s of [-1, 1]) poly(c, [s * 1.2, 6, s * 2.8, 6.4, s * 6, 15.5, s * 4, 15.8], '#fbf3e4', '#b8a888')
+    poly(c, [0, -12, 3, -6, 2.6, 7, 0, 9, -2.6, 7, -3, -6], '#fbf3e4', '#b8a888')
+    poly(c, [0, -4, 2, -1, 0, 6, -2, -1], '#d8362e', '#8a1e1a')
+    lit(c, -0.8, -6, 1.6, 2.4)
+    // baş: kırlangıcın gözleri ve altın gaga çizgisi
+    for (const s of [-1, 1]) dab(c, s * 1.2, -8.6, 0.75, 0.75, '#1c1820')
+    line(c, [-1.4, -11, 0, -12.6, 1.4, -11], 0.5, '#f2c03e', false)
+    c.restore()
+    // tutamak: tahta makara (oyuncu buna asılır), ipin sargısı
+    ell(c, 0, 0, 3.4, 3.4, '#a8743a', '#5e3e1c')
+    ring(c, 0, 0, 2.2, 0.7, '#f3e6c4')
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * TAU + 0.4
+      line(c, [Math.cos(a) * 0.8, Math.sin(a) * 0.8, Math.cos(a) * 2.8, Math.sin(a) * 2.8], 0.35, '#5e3e1c', false)
+    }
+    dab(c, -1, -1.1, 1, 0.7, 'rgba(255,240,210,0.6)')
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Bangkok'un binilen aracı (tramvayın yerine; kural ve boy aynı). Kısa sokak hattında (Yaowarat) tuk-tuk: üç tekerli, kızıl-
+ * mavi gövde, önde şoför kabini ve ön cam, arkada açık yolcu sırası, tepede çizgili tente ve TAXI levhası. Uzun yüksek hatta
+ * (Sukhumvit) BTS havarayı vagonu: ak gövde, yeşil ve lacivert şerit, koyu camlar, altta beton kiriş ray. Hangisi olduğu hattın
+ * uzunluğundan anlaşılır (sokaktaki tuk-tuk hattı kısa, havaray hattı uzun).
+ */
+function drawBangkokRide(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1) {
+  const span = wire[1] - wire[0]
+  if (span > 448) {
+    // BTS: hat boyunca beton kiriş (raylı yol) ve vagon
+    poly(c, [wire[0] - 2, 7, wire[1] + 2, 7, wire[1] + 2, 13, wire[0] - 2, 13], '#c8c4bc', '#8a8680')
+    line(c, [wire[0] - 1, 7.8, wire[1] + 1, 7.8], 0.6, '#ece8e0', false)
+    const sway = busy ? Math.sin(t * 20) * 0.12 : 0
+    c.save()
+    c.translate(0, sway)
+    for (const wx of [8, w - 8]) ell(c, wx, 6.4, 2, 1.4, '#3a3640', '#24202c')
+    shape(c, () => c.roundRect(-3, -31, w + 6, 37, [6, 6, 1.2, 1.2]), '#f4f4f0', '#9aa0a8')
+    // pencere şeridi (oyuncunun arkasında), kapı çizgileri
+    const n = Math.max(2, Math.round(w / 12))
+    const pw = (w + 2) / n
+    for (let i = 0; i < n; i++) {
+      const x0 = -1 + i * pw
+      poly(c, [x0 + 0.8, -26, x0 + pw - 0.8, -26, x0 + pw - 0.8, -14, x0 + 0.8, -14], 'rgba(58,84,112,0.9)', '#2a3848')
+      dab(c, x0 + pw * 0.3, -23.6, pw * 0.16, 1.4, 'rgba(255,255,255,0.4)')
+    }
+    for (const dx of [w * 0.34, w * 0.66]) line(c, [dx, -12.4, dx, 4], 0.5, '#b8bec6', false)
+    // yeşil ve lacivert şeritler
+    line(c, [-2.6, -9, w + 2.6, -9], 2.2, '#2e9a4a', false)
+    line(c, [-2.6, -6.4, w + 2.6, -6.4], 1.2, '#1e3e7a', false)
+    line(c, [-1.6, -29.6, w + 1.6, -29.6], 0.6, '#ffffff', false)
+    // burun: koyu ön cam, far
+    const fx = dir > 0 ? w + 2.6 : -2.6
+    poly(c, [fx - dir * 4.4, -26, fx, -24, fx, -14, fx - dir * 4.4, -14], '#2a3848')
+    ell(c, fx - dir * 1.2, -2, 0.9, 0.9, '#fff2c0', '#b8901c')
+    lit(c, w * 0.3, -28, w * 0.26, 1.2)
+    c.restore()
+    return
+  }
+  // tuk-tuk: yolda gölge, motor titremesi
+  dab(c, w / 2, 9.6, w / 2 + 2, 1, 'rgba(30,20,30,0.3)')
+  const shake = busy ? Math.sin(t * 36) * 0.2 : 0
+  c.translate(0, shake)
+  const B = '#1e5aa8'
+  const BD = '#0e3468'
+  const R = '#d8302e'
+  const front = dir > 0 ? w - 6 : 6
+  // üç teker: önde tek küçük, arkada iki
+  for (const [wx, r] of [[front, 2.2], [dir > 0 ? 8 : w - 8, 2.8]] as const) {
+    ell(c, wx, 7, r, r, '#2e2a32', '#1a1820')
+    ell(c, wx, 7, r * 0.4, r * 0.4, '#b8bcc4')
+  }
+  // gövde: alt şasi, arkada yolcu sırası, önde şoför kabini
+  poly(c, [-1, -6, w + 1, -6, w + 0.4, 5, -0.4, 5], B, BD)
+  line(c, [-0.6, -2.6, w + 0.6, -2.6], 1, R, false)
+  line(c, [-0.6, 3.6, w + 0.6, 3.6], 0.6, '#d8dce4', false)
+  // tente direkleri ve çizgili tente
+  for (const px of [0.6, w * 0.5, w - 0.6]) line(c, [px, -6, px, -25], 0.8, '#c8ccd4', false)
+  poly(c, [-2.6, -28.6, w + 2.6, -28.6, w + 1.6, -24.4, -1.6, -24.4], B, BD)
+  for (let i = 0; i < 6; i++) {
+    const x0 = -1.6 + i * ((w + 3.2) / 6)
+    poly(c, [x0, -27.8, x0 + (w + 3.2) / 12, -27.8, x0 + (w + 3.2) / 12, -24.8, x0, -24.8], i % 2 ? '#f2c232' : R)
+  }
+  // ön cam ve TAXI levhası
+  const gx = dir > 0 ? w - 9 : 1
+  poly(c, [gx, -22, gx + 8, -22, gx + 8, -13, gx, -13], 'rgba(196,220,234,0.7)', '#5a6474')
+  dab(c, gx + 2, -20, 1.4, 1, 'rgba(255,255,255,0.5)')
+  const sx = w / 2 - 6
+  poly(c, [sx, -33.6, sx + 12, -33.6, sx + 12, -29, sx, -29], '#f2c232', '#a8780e')
+  line(c, [sx + 2, -31.3, sx + 10, -31.3], 0.8, '#2a2630', false)
+  // far ve arka stop
+  ell(c, dir > 0 ? w + 0.6 : -0.6, -1, 1, 1, '#fff2c0', '#b8901c')
+  ell(c, dir > 0 ? -0.6 : w + 0.6, -1, 0.8, 0.8, '#ff6a5a', '#8a1a16')
+  lit(c, w * 0.3, -4, w * 0.22, 1)
+}
+
+/** Bangkok'un uzun kuyruklu teknesi (rua hang yao) üst yapısı: pruvada çiçek çelengi ve renkli kurdeleler, kıçta uzun saplı motor */
+function longtailTopBangkok(c: Ctx, t: number, w: number, bow: number, stern: number, s: number) {
+  // pruva direği ve çelenkler
+  line(c, [bow - s * 2, -1, bow - s * 2.6, -9], 0.9, '#7a4a2a', false)
+  const RIB = ['#e83a4a', '#f2c232', '#2e9a5a', '#e86aa8', '#3a8ad8']
+  for (let i = 0; i < RIB.length; i++) {
+    const fl = Math.sin(t * 5 + i) * 0.8
+    line(c, [bow - s * 2.5, -8.6 + i * 0.4, bow - s * (5 + i * 0.6), -6 + i * 1.1 + fl], 0.7, RIB[i], false)
+  }
+  for (let i = 0; i < 4; i++) dab(c, bow - s * 2.4, -2 - i * 1.6, 0.9, 0.9, ['#f8f4ec', '#f2c232', '#e83a4a', '#f8f4ec'][i])
+  // kıçta motor ve suya uzanan uzun şaft
+  const m = stern + s * 1.6
+  poly(c, [m - 2.6, -5.6, m + 2.6, -5.6, m + 2.6, -1.4, m - 2.6, -1.4], '#5a5e68', '#2e3038')
+  dab(c, m - 0.8, -4.8, 1, 0.6, 'rgba(255,255,255,0.35)')
+  line(c, [m, -3, stern - s * 9, 6.4], 0.8, '#8a8e98', false)
+  ell(c, stern - s * 9.4, 6.8, 1.2, 0.7, '#5a5e68')
+  void w
+}
+
+/**
+ * Semerkant'ın kervan arabası (tramvayın yerine; kural ve boy aynı): İpek Yolu'nun iki dev tekerlekli ahşap arbası, kasasında
+ * halı serili sedir ve arkada denk denk ipek; gidiş yönünde onu çeken iki hörgüçlü Baktriya devesi, boynunda kervan çanı.
+ * Havai tel ve ray yok; hattın boyunca tozlu tekerlek izi. Yürürken tekerlek parmakları döner, devenin bacakları adımlar.
+ */
+function drawSemerkantArba(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, busy: boolean, dir: 1 | -1) {
+  // yolda iki tekerlek izi
+  line(c, [wire[0], 10.2, wire[1], 10.2], 0.7, 'rgba(150,110,70,0.55)', false)
+  line(c, [wire[0], 9.2, wire[1], 9.2], 0.4, 'rgba(240,220,180,0.5)', false)
+  dab(c, w / 2, 10.2, w / 2 + 3, 1, 'rgba(30,20,30,0.28)')
+  const mx = w / 2
+  c.save()
+  // gidiş yönüne bak: çizim sağa gider gibi yapılır, sola giderken aynalanır
+  if (dir < 0) {
+    c.translate(w, 0)
+    c.scale(-1, 1)
+  }
+  const step = moving ? t * 7 : 0
+  // deve: kasanın önünde, sırtında kırmızı halı, boynunda çan
+  const CM = '#a87a48'
+  const CMD = '#6a4626'
+  const cx = w + 12
+  c.save()
+  c.translate(cx, 10)
+  c.scale(1.3, 1.3)
+  c.translate(-cx, -10)
+  for (const [k, ph] of [[-4.6, 0], [3.4, Math.PI]] as const) {
+    const sw = moving ? Math.sin(step + ph) * 1.6 : 0
+    line(c, [cx + k, -2, cx + k + sw * 0.4, 4, cx + k + sw, 10], 1.3, CMD)
+    line(c, [cx + k + 1.4, -2, cx + k + 1.4 - sw * 0.4, 4, cx + k + 1.4 - sw, 10], 1.3, CM)
+  }
+  ell(c, cx, -4, 7.4, 3.6, CM, CMD)
+  ell(c, cx - 3, -7.6, 2.6, 2.4, CM, CMD)
+  ell(c, cx + 2.6, -7.6, 2.6, 2.4, CM, CMD)
+  poly(c, [cx - 1.6, -8, cx + 1, -8, cx + 1.4, -1.6, cx - 2, -1.6], '#b8283a', '#6a1420')
+  line(c, [cx - 1.4, -1.6, cx + 1.2, -1.6], 0.6, '#f2c232', false)
+  const nod = moving ? Math.sin(step * 2) * 0.6 : busy ? Math.sin(t * 3) * 0.3 : 0
+  line(c, [cx + 6, -5, cx + 9, -10, cx + 10, -14 + nod], 2.2, CM)
+  ell(c, cx + 11.6, -14.6 + nod, 2.8, 1.6, CM, CMD, 0.15)
+  dab(c, cx + 11, -15.4 + nod, 0.4, 0.4, '#1e1410')
+  ell(c, cx + 9.6, -16.4 + nod, 0.7, 0.9, CM, CMD)
+  // çan: gidince sallanır
+  const swing = busy ? Math.sin(t * 12) * 0.5 : 0
+  c.save()
+  c.translate(cx + 8.4, -9)
+  c.rotate(swing)
+  line(c, [0, 0, 0, 2], 0.4, '#5a3c26', false)
+  ell(c, 0, 3, 1.1, 1.3, '#e0b04a', '#9a6e24')
+  c.restore()
+  c.restore()
+  // oklar: deveyi kasaya bağlayan iki ince sırık
+  line(c, [w - 1, 0.6, cx - 5.6, -6.4], 0.9, '#6a4428')
+  // kasa: ahşap taban, yanlarda alçak parmaklık, sarkan halı
+  poly(c, [-1.4, -1.2, w + 1.4, -1.2, w + 1, 2.6, -1, 2.6], '#9a6a3a', '#5a3a1e')
+  line(c, [-1.2, -0.6, w + 1.2, -0.6], 0.5, '#c8945a', false)
+  const n = Math.max(2, Math.round(w / 6))
+  for (let i = 0; i <= n; i++) line(c, [(i * w) / n, -1.2, (i * w) / n, -5.4], 0.6, '#7a5030', false)
+  line(c, [-0.6, -5.4, w + 0.6, -5.4], 0.7, '#7a5030', false)
+  poly(c, [2, 2.4, w * 0.55, 2.4, w * 0.55, 5.4, 2, 5.4], '#b8283a', '#6a1420')
+  for (let k = 3.2; k < w * 0.55 - 1; k += 2.4) line(c, [k, 3.2, k + 0.8, 4.4], 0.5, '#f2c232', false)
+  // arkada ipek denkleri: atlas desenli iki bohça
+  ell(c, 3.4, -8.2, 3.6, 3, '#2a5aa8', '#16305e')
+  line(c, [1, -9.6, 5.8, -6.4], 0.6, '#f2c232', false)
+  ell(c, 7.4, -7.4, 3, 2.4, '#d8246a', '#7a1440')
+  line(c, [5.2, -6.2, 9.4, -8.4], 0.5, '#2ab0bc', false)
+  // dev tekerlek: parmaklar dönüyor
+  const R = 6.6
+  const wx = mx
+  c.save()
+  c.translate(wx, 3.6)
+  c.rotate(moving ? t * 3 : 0)
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 6
+    line(c, [Math.cos(a) * (R - 0.6), Math.sin(a) * (R - 0.6), -Math.cos(a) * (R - 0.6), -Math.sin(a) * (R - 0.6)], 0.6, '#7a5030', false)
+  }
+  c.restore()
+  shape(c, () => {
+    c.ellipse(wx, 3.6, R, R, 0, 0, Math.PI * 2)
+    c.ellipse(wx, 3.6, R - 1.2, R - 1.2, 0, Math.PI * 2, 0, true)
+  }, '#8a5a2e', '#4a2e16')
+  ell(c, wx, 3.6, 1.3, 1.3, '#5a3a1e', '#2a1a0e')
+  lit(c, w * 0.3, -2, w * 0.22, 1)
+  c.restore()
+}
+
+/** Sumida su otobüsünün kabini: kıçta geniş camlı alçak kabin, damında ipe dizili kızıl kâğıt fenerler, kıçta Japon bayrağı */
+function sumidaTopTokyo(c: Ctx, t: number, w: number, stern: number, s: number) {
+  cabin(c, stern, s, w * 0.6, 8.6, '#f4f2f0', '#9a969a', '#2a3a5e')
+  const x0 = stern + s * 2.4
+  const x1 = stern + s * w * 0.56
+  line(c, [x0, -9.6, (x0 + x1) / 2, -8.8, x1, -9.6], 0.35, '#3a2a2a', false)
+  for (let k = 0; k < 4; k++) {
+    const lx = x0 + ((x1 - x0) * (k + 0.5)) / 4
+    const sw = Math.sin(t * 2.2 + k) * 0.25
+    ell(c, lx + sw, -7.8, 1, 1.25, k % 2 ? '#f4ece0' : '#d8302a', '#7a1a1a')
+    if (!halo) dab(c, lx + sw - 0.3, -8.1, 0.3, 0.6, 'rgba(255,220,170,0.7)')
+  }
+  const gx = stern - s * 0.6
+  line(c, [gx, -0.4, gx, -13], 0.5, '#5e5a62', false)
+  const fl = Math.sin(t * 6) * 0.4
+  poly(c, [gx, -13, gx - s * 5, -12.6 + fl, gx - s * 5, -9.6 + fl, gx, -10], '#fbf8f0', '#9a968c')
+  dab(c, gx - s * 2.5, -11.3 + fl * 0.5, 0.95, 0.95, '#d8282a')
+}
+
+/**
+ * Shinkansen (N700): Tokyo İstasyonu'ndan kalkan ak hızlı tren vagonu; gidiş yönünde uzun, yassı "ördek gagası" burun, burnun
+ * sırtında koyu sürücü camı, pencere altında kalın lacivert ve ince mavi şerit, koyu etek ve boji; hat boyunca beton ray yatağı.
+ * Fizik ve boy öbür tramvaylarla aynı; güverte tam boy yürünür.
+ */
+function drawShinkansenTokyo(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1) {
+  // beton ray yatağı ve raylar
+  poly(c, [wire[0] - 2, 9.6, wire[1] + 2, 9.6, wire[1] + 2, 13, wire[0] - 2, 13], '#bcb8c0', '#8a8690')
+  line(c, [wire[0] - 2, 9.9, wire[1] + 2, 9.9], 0.6, '#9aa2ae', false)
+  const shake = busy ? Math.sin(t * 34) * 0.1 : 0
+  c.translate(0, shake)
+  for (const wx of [6, 10, w - 10, w - 6]) {
+    ell(c, wx, 8.2, 1.7, 1.7, '#3a3440', '#24202c')
+    dab(c, wx - 0.4, 7.8, 0.4, 0.4, '#9a96a6')
+  }
+  const WH = '#f6f6f4'
+  const WHD = '#a4a8b0'
+  const nose = dir > 0 ? w : 0
+  const back = dir > 0 ? 0 : w
+  const s = dir
+  // gövde: arka düz; burun uzun, yassı, aşağı inen gaga
+  shape(
+    c,
+    () => {
+      c.moveTo(back - s * 1, -26)
+      c.lineTo(nose - s * 16, -26)
+      c.bezierCurveTo(nose - s * 8, -25.6, nose - s * 1, -16, nose + s * 2.6, -4)
+      c.quadraticCurveTo(nose + s * 3.4, 2, nose + s * 1, 6.8)
+      c.lineTo(back - s * 1, 6.8)
+    },
+    WH,
+    WHD,
+  )
+  // etek: koyu gri, boji örtüsü
+  poly(c, [back - s * 1, 3.6, nose + s * 1.8, 3.6, nose + s * 1, 6.8, back - s * 1, 6.8], '#4a4e58', '#2a2e38')
+  poly(c, [-1.2, -1, w + 1.2, -1, w + 1.2, 0.6, -1.2, 0.6], '#8a8690', '#5a5660')
+  // pencere sırası: küçük, köşeleri yuvarlak; burunda biter
+  const x0 = Math.min(back + s * 2, nose - s * 15)
+  const x1 = Math.max(back + s * 2, nose - s * 15)
+  for (let k = x0; k + 3.4 <= x1; k += 5) shape(c, () => c.roundRect(k, -21.6, 3.4, 4.2, 1), 'rgba(52,70,98,0.85)', '#2a3448')
+  dab(c, x0 + (x1 - x0) * 0.3, -20.6, (x1 - x0) * 0.14, 0.6, 'rgba(255,255,255,0.35)')
+  // lacivert ve ince mavi şerit: gövde boyunca, burnun altına dek kıvrılır
+  if (!halo) {
+    c.beginPath()
+    c.moveTo(back - s * 1, -14.2)
+    c.lineTo(nose - s * 10, -14.2)
+    c.quadraticCurveTo(nose - s * 2, -13.6, nose + s * 2.4, -5)
+    c.strokeStyle = '#1e3a8a'
+    c.lineWidth = 2
+    c.stroke()
+    c.beginPath()
+    c.moveTo(back - s * 1, -11.4)
+    c.lineTo(nose - s * 8, -11.4)
+    c.quadraticCurveTo(nose - s * 1, -10.6, nose + s * 2.6, -2.6)
+    c.strokeStyle = '#3a8ae0'
+    c.lineWidth = 0.6
+    c.stroke()
+  }
+  // sürücü camı: burnun sırtında koyu, eğik
+  poly(c, [nose - s * 13.6, -25, nose - s * 8.4, -24.2, nose - s * 5.4, -20.4, nose - s * 11.4, -21.6], 'rgba(30,40,60,0.92)', '#1a2232')
+  dab(c, nose - s * 11, -23.6, 1.6, 0.45, 'rgba(255,255,255,0.45)')
+  // kapı (oyuncunun arkasında): ince çerçeve
+  const dx = back + s * w * 0.28
+  line(c, [dx - 2.4, -22.2, dx - 2.4, 3.2, dx + 2.4, 3.2, dx + 2.4, -22.2], 0.45, '#b4b8c0', false)
+  // çatı: açık gri, yuvarlak; arkada pantograf örtüsü
+  shape(c, () => c.roundRect(Math.min(back, nose - s * 16) - 0.4, -27.6, w - 14, 2.2, 1.1), '#e4e6ea', '#9aa0aa')
+  lit(c, w * 0.3, -19, w * 0.22, 1.2)
+  // farlar: gaganın iki yanında
+  ell(c, nose + s * 1.2, -2.4, 0.9, 0.6, '#fff6d0', '#b8a060')
+}
+
+/**
+ * Tokyo evren taşları (Kabukichō): Gün taşı (güneş) dükkânın çizgili kumaş tentesi: üstte koyu ahşap çıta, altın ve krem
+ * şeritler, alt kenarı fistolu; Gölge taşı (gece) neon tabela: koyu pano, mor çerçeve, içinde yanıp sönen pembe-mor ışık
+ * çizgileri. Renkler evrenin renkleri (REALM_COLORS): hangi evrende katı olduğu ortak dilde okunur. Hayalet hâli aynı.
+ */
+export function drawRealmStoneTokyo(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, realm: 0 | 1, k: number): void {
+  const [fill, dark, light] = REALM_COLORS[realm]
+  begin(c, x, y, sc)
+  try {
+    if (k < 1) {
+      c.globalAlpha = (0.3 + Math.sin(t * 2 + x * 0.013) * 0.06) * (1 - k)
+      c.setLineDash([1.6, 1.4])
+      c.strokeStyle = light
+      c.lineWidth = 0.7
+      c.strokeRect(1, 1, 14, 14)
+      c.setLineDash([])
+    }
+    if (k > 0) {
+      c.globalAlpha = k
+      if (realm === 0) {
+        // tente: kumaş gövde, dikey şeritler, fistolu alt kenar
+        shape(
+          c,
+          () => {
+            c.moveTo(0.4, 0.6)
+            c.lineTo(15.6, 0.6)
+            c.lineTo(15.6, 12.6)
+            for (let i = 3; i >= 0; i--) c.quadraticCurveTo(i * 4 + 2, 16.6, i * 4 + 0.4, 12.6)
+            c.closePath()
+          },
+          fill,
+          dark,
+        )
+        if (!halo) {
+          for (let i = 0; i < 4; i++) {
+            c.beginPath()
+            c.moveTo(i * 4 + 2.2, 2.4)
+            c.lineTo(i * 4 + 4, 2.4)
+            c.lineTo(i * 4 + 4, 12.8)
+            c.quadraticCurveTo(i * 4 + 3.1, 14.4, i * 4 + 2.2, 13.6)
+            c.closePath()
+            c.fillStyle = '#fff4dc'
+            c.fill()
+          }
+          dab(c, 4, 4.6, 2.4, 0.8, 'rgba(255,255,255,0.3)')
+        }
+        poly(c, [0, 0.2, 16, 0.2, 16, 2.6, 0, 2.6], '#6a4226', '#3a2210')
+      } else {
+        // neon tabela: koyu pano, evren moru çerçeve, yanıp sönen ışık çizgileri
+        poly(c, [0.4, 0.6, 15.6, 0.6, 15.6, 15.4, 0.4, 15.4], '#1c1630', '#0e0a1c')
+        if (!halo) {
+          c.strokeStyle = fill
+          c.lineWidth = 1.2
+          c.strokeRect(1.4, 1.6, 13.2, 12.8)
+          const on = 0.75 + 0.25 * Math.sin(t * 7 + x * 0.05)
+          c.globalAlpha = k * on
+          dab(c, 8, 8, 6.4, 5.8, 'rgba(255,110,200,0.16)')
+          c.lineCap = 'round'
+          c.lineJoin = 'round'
+          for (const [col, lw] of [['rgba(255,120,210,0.45)', 2.2], ['#ffd2f2', 0.8]] as const) {
+            c.strokeStyle = col
+            c.lineWidth = lw
+            c.beginPath()
+            c.moveTo(4, 5)
+            c.lineTo(12, 5)
+            c.moveTo(8, 3.6)
+            c.lineTo(8, 12.2)
+            c.moveTo(4.4, 8.6)
+            c.lineTo(11.6, 8.6)
+            c.moveTo(5, 12)
+            c.lineTo(11, 12)
+            c.stroke()
+          }
+          c.globalAlpha = k
+          dab(c, 4, 3.4, 2.2, 0.6, `rgba(205,191,255,0.35)`)
+        }
+        c.strokeStyle = light
+        c.lineWidth = 0.5
+        c.strokeRect(0.6, 0.8, 14.8, 14.4)
+      }
+    }
+    c.globalAlpha = 1
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Tokyo evren kapısı: kızıl torii (iki sütun, uçları kalkık kara kasagi, altında nuki); sütunların arasında evrenlerin iki rengi
+ * birbirinin çevresinde döner, şu anki evrenin rengi önde. (x, y) karonun merkezi (ekran pikseli). flash (0..1): az önce geçildi.
+ */
+export function drawRealmGateTokyo(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, realm: 0 | 1, flash: number): void {
+  begin(c, x, y, sc)
+  try {
+    const front = REALM_COLORS[realm]
+    const back = REALM_COLORS[realm === 0 ? 1 : 0]
+    glow(c, 11 + Math.sin(t * 3) * 0.6 + flash * 4, realm === 0 ? 'rgba(255,214,120,0.22)' : 'rgba(150,120,255,0.24)')
+    ell(c, 0, 1, 4.6, 7.4, '#1c1630', '#120e20')
+    for (const [col, ph, a] of [[back[0], Math.PI, 0.5], [front[0], 0, 1]] as const) {
+      c.globalAlpha = a
+      c.beginPath()
+      c.ellipse(0, 1, 3.6, 6.2, 0, t * 2.2 + ph, t * 2.2 + ph + Math.PI * 1.1)
+      c.strokeStyle = col
+      c.lineWidth = 1.3
+      c.stroke()
+    }
+    c.globalAlpha = 1
+    ell(c, 0, 1, 1.4 + flash * 1.4, 1.4 + flash * 1.4, front[2])
+    // torii: kızıl sütunlar, kara taban, nuki ve uçları kalkık kasagi
+    for (const d of [-1, 1]) {
+      poly(c, [d * 5.4 - 0.9, -8.4, d * 5.4 + 0.9, -8.4, d * 5.8 + 0.9, 8.2, d * 5.8 - 0.9, 8.2], '#e0402e', '#8a1e14')
+      poly(c, [d * 5.8 - 1.2, 6.8, d * 5.8 + 1.2, 6.8, d * 5.8 + 1.2, 8.4, d * 5.8 - 1.2, 8.4], '#2a2024')
+    }
+    poly(c, [-7.4, -6.4, 7.4, -6.4, 7.4, -5, -7.4, -5], '#e0402e', '#8a1e14')
+    poly(c, [-0.7, -8.4, 0.7, -8.4, 0.7, -6.4, -0.7, -6.4], '#e0402e', '#8a1e14')
+    shape(
+      c,
+      () => {
+        c.moveTo(-9.6, -10.8)
+        c.quadraticCurveTo(0, -9.4, 9.6, -10.8)
+        c.lineTo(9, -8.4)
+        c.quadraticCurveTo(0, -7.6, -9, -8.4)
+        c.closePath()
+      },
+      '#2a2024',
+      '#100a0c',
+    )
+    if (!halo) line(c, [-8.6, -9.4, 0, -8.6, 8.6, -9.4], 0.5, '#e0402e', false)
+    if (flash > 0) {
+      c.globalAlpha = flash
+      dab(c, 0, 0, 7, 9, 'rgba(255,255,255,0.35)')
+      c.globalAlpha = 1
     }
   } finally {
     end(c)

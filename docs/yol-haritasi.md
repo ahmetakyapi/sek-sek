@@ -6,8 +6,10 @@ Nasıl yapılır: `.claude/skills/yeni-dunya-sehri` (şehir ya da yeni defter), 
 
 Altyapı (11 Aralık 2026): `game/levels.ts` `WORLD_BOOKS` her defteri bir kayıtla tutar (ad, alt yazı, plaka şeridi, renk,
 oynanır şehirler, plan). Şehri olan her defter ana menüde Türkiye kartının yanında kendi defter kartını alır; şehri olmayan defter
-görünmez. Avrupa'nın kendi haritalı ekranı var (`EuropeBook.tsx`); Amerika ve Asya kendi haritaları yapılana dek genel defter
-ekranında açılır (`WorldBook.tsx`). İskelet tek
+görünmez. Üç defter de aynı haritalı ekranda açılır (`BookMap.tsx`, 12 Aralık 2026): harita verisi `components/bookMaps.ts`
+(Avrupa `euMap.ts`; Amerika `amMap.ts` ve Asya `asMap.ts` elle çizilmiş kıyılardan `node scripts/art/kita-haritalari.mjs` ile üretilir),
+tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkası (Avrupa yıldız, Amerika pusula, Asya fener) ve aracı
+(kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
 ## Avrupa Defteri (12/12 oynanır)
@@ -38,16 +40,16 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 5 | Buenos Aires | Zor | La Boca'nın renkli tenekeleri, Subte A vagonu, 9 de Julio ve Obelisk, Puerto Madero'nun açılır köprüsü, Plaza Dorrego'da milonga (vals pisti), Dev Hornero | ✅ 12 Aralık 2026 |
 | 6 | Cusco | Zor | San Pedro pazarı, Hatunrumiyoc'un inka taşları, Sacsayhuamán, Qhapaq Ñan'da rüzgâr ve kondor tüyü, Qorikancha'da gündüz/gece, lama dost, And Kondoru | ✅ 12 Aralık 2026 |
 
-## Asya Defteri (plan hazır, şehir yok)
+## Asya Defteri (6/6 oynanır)
 
-| Sıra | Şehir | Zorluk önerisi | Fikir |
-|---|---|---|---|
-| 1 | Tokyo | Orta | neon sokak, Shinkansen (hızlı yatay platform), Shibuya geçidi, bambu yayı (yeni mekanik adayı) |
-| 2 | Kyoto | Kolay | torii tüneli (Fushimi Inari), Arashiyama bambu ormanı, çay evi |
-| 3 | Seul | Orta | Gyeongbokgung, Namsan kulesi teleferiği, gece pazarı |
-| 4 | Pekin | Zor | Çin Seddi burçları, Yasak Şehir avluları, uçurtma (kanat halkası akrabası) |
-| 5 | Bangkok | Orta | yüzen pazar (yüzen ada akrabası), tuk-tuk, tapınak basamakları |
-| 6 | Semerkant | Zor | Registan'ın mavi çinileri, İpek Yolu kervanı, minare tırmanışı |
+| Sıra | Şehir | Zorluk | Fikir | Durum |
+|---|---|---|---|---|
+| 1 | Tokyo | Orta | Asakusa fenerleri, Meiji ormanında bambu yayı (yeni mekanik `ı` `ğ`), Shibuya geçidi, Shinkansen, Kabukichō neonları, Dev Kızıl Fener | ✅ 12 Aralık 2026 |
+| 2 | Kyoto | Kolay | Fushimi Inari'nin torii tüneli, Arashiyama bambusu, Gion fenerleri, Kamo'nun basamak taşları, Inari Tilkisi | ✅ 12 Aralık 2026 |
+| 3 | Seul | Orta | Gyeongbokgung kiremitleri, Bukchon hanokları, Myeongdong ışıkları, Namsan teleferiği, Taş Haechi | ✅ 12 Aralık 2026 |
+| 4 | Pekin | Zor | kuzeybatı rüzgârı ve uçurtma ipi (yeni mekanik `ü`), Yasak Şehir avluları, Çin Seddi burçları, Ejder Uçurtma | ✅ 12 Aralık 2026 |
+| 5 | Bangkok | Orta | yüzen pazar teknesi, tuk-tuk, Wat Arun basamakları, neon gece pazarı, Yeşil Yakşa | ✅ 12 Aralık 2026 |
+| 6 | Semerkant | Zor | Registan'ın mavi çinileri, İpek Yolu kervanı, minare tırmanışı, Şirdar Kaplanı; defterin son sayfası | ✅ 12 Aralık 2026 |
 
 ## Mekanik adayları (defter başına bir iki)
 
@@ -58,10 +60,10 @@ Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen p
 | Mekanik | Nerede | Kısa kural taslağı |
 |---|---|---|
 | Yangın merdiveni `` ` `` | New York | ✅ 12 Aralık 2026: altına gelene iner (0,25 sn sallanır, sonra iner), halat gibi tutunulur ve tırmanılır, yanında kimse kalmayınca 2,5 sn sonra toplanır (`bolumler.md`) |
-| Bambu yayı | Tokyo, Kyoto | üstüne basınca eğilir, bırakınca yönlü fırlatır (yayın yönlü akrabası) |
+| Bambu yayı `ı` `ğ` | Tokyo, Kyoto | ✅ 12 Aralık 2026: üstünde durana eğilir (0,75 sn dolar, gıcırdar, 0,5 sn sonra kendiliğinden fırlatır: ~10,5 karo öte, ~5,7 karo yukarı); zıplayan o anki eğilmeyle fırlar, titrerken zıplayan en uzağa (~12 karo); `ı` sağa, `ğ` sola (`bolumler.md`) |
 | Vals pisti | Viyana ikinci parça | ritimle yön değiştiren kayan zemin (bandın 3/4 tempolu akrabası) · ✅ `ş` 12 Aralık 2026 |
 | Dönen saat dişlisi | Prag ikinci parça | saat yönünde dönen platform, tepede kısa bekler · ✅ `ç` 12 Aralık 2026 |
-| Uçurtma ipi | Pekin | rüzgârla yükselen tutunma noktası (halatın havadaki akrabası) |
+| Uçurtma ipi `ü` | Pekin | ✅ 12 Aralık 2026: tutamağa asılanı rüzgârın yönünde (rüzgârsız: hattın uzun yanına) `|` ya da duvara dek 4,5 karo/sn taşır, yol ortasında 2 karo yükselir; zıplayan hızını yanına alır, bırakılan 2 sn sonra evine döner (`bolumler.md`) |
 
 Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister (`yeni-mekanik`); şehir haritası mekanik bitmeden çizilmez.
 

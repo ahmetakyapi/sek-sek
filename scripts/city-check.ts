@@ -1,7 +1,7 @@
 /**
  * Şehir kayıt denetimi: bir şehrin (ya da bütün şehirlerin) oyunun her köşesine eksiksiz kaydedildiğini saniyeler içinde
  * söyler. Tip denetimi `Record<CityKey, …>` tablolarını (art, boss, bossDraw, enemyDraw, music, flagMoments, terrainDraw,
- * finales, NEXT_CITY) zaten yakalar; bu betik tipin göremediklerine bakar: CI matrisi, madalya süreleri, şehir görselleri,
+ * finales, NEXT_CITY) zaten yakalar; bu betik tipin göremediklerine bakar: madalya süreleri, şehir görselleri,
  * hikâye diyalogları, İngilizce metin, harita koordinatı, düzenleyici kodu, eski şehir sırası, plaka testi, README, haritanın
  * toplanabilirleri, metin sayıları ve iskeletten kalan TASLAK işaretleri (scripts/new-city.ts). Yeni şehirde (`/yeni-sehir`) her adımdan sonra koş; FAIL kalan şehir bitmemiştir.
  *
@@ -24,7 +24,6 @@ import { MAP_VERSION } from '../lib/storage'
 
 const root = join(import.meta.dirname, '..')
 const read = (p: string) => readFileSync(join(root, p), 'utf8')
-const ci = read('.github/workflows/ci.yml')
 const map = read('components/TurkeyMap.tsx')
 const storage = read('lib/storage.ts')
 const simTest = read('tests/sim.test.ts')
@@ -114,7 +113,6 @@ for (const l of list) {
   // yurt dışı defterinin şehirleri Türkiye haritasında, plaka listesinde ve README'nin il tablosunda yer almaz; defterin planında durur
   if (l.book) need(bookById(l.book).plan.some((p) => p.id === l.id), `game/levels.ts ${l.book} planında (WORLD_BOOKS) yok`)
   if (!l.book) need(new RegExp(`\\b${l.id}: \\[`).test(map), 'components/TurkeyMap.tsx COORDS koordinatı yok')
-  need(new RegExp(`level: \\[[^\\]]*\\b${l.id}\\b`).test(ci), '.github/workflows/ci.yml matrisinde yok')
   need((CITY_CODES as readonly string[]).includes(l.id), 'lib/customLevel.ts CITY_CODES sonuna ekle (düzenleyici kodu)')
   if (!l.book) need(simTest.includes(`['${l.name}', ${l.plate}]`), `tests/sim.test.ts plaka listesinde yok: ['${l.name}', ${l.plate}]`)
   if (!l.book) need(readme.includes(`| ${l.name} ·`), 'README.md şehir tablosunda satırı yok')

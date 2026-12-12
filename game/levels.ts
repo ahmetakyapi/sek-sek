@@ -83,6 +83,12 @@ import { road as havanaRoad } from './cities/havana'
 import { road as rioRoad } from './cities/rio'
 import { road as buenosairesRoad } from './cities/buenosaires'
 import { road as cuscoRoad } from './cities/cusco'
+import { road as tokyoRoad } from './cities/tokyo'
+import { road as kyotoRoad } from './cities/kyoto'
+import { road as seulRoad } from './cities/seul'
+import { road as pekinRoad } from './cities/pekin'
+import { road as bangkokRoad } from './cities/bangkok'
+import { road as semerkantRoad } from './cities/semerkant'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -102,6 +108,7 @@ import type { BookId, LevelDef } from './types'
  *  1 2 3  ışınlanma kapısı (aynı rakamdan tam iki: eşine çıkar; PORTAL_PAIRS)   4  uçuş tüyü (FLIGHT)
  *  5  hazine sandığı (anahtarla açılır)   6  gizli köprü taşı (sandık açılınca katılaşır; BRIDGE)
  *  -  kanal teknesi   /  tramvay (binilen araç, 3 karo; hattın sonu | ya da duvar; VEHICLE)   ,  açılır köprü (DRAW_CYCLE)
+ *  ı ğ  bambu yayı (üstünde durana eğilir, ı sağa ğ sola fırlatır; BAMBOO)   ü  uçurtma ipi (asılana rüzgârla taşır; KITE)
  *  tamamı ve öbür karolar: .claude/rules/bolumler.md lejantı
  *  süs: l fener · t ağaç · k şehrin hayvanı · w pencere · a kemer · o kasa/küp · b bayrak süsü
  */
@@ -1266,6 +1273,12 @@ const DECOR_CYCLE: Record<string, string> = {
   rio: 'tzl',
   buenosaires: 'lzt',
   cusco: 'tzl',
+  tokyo: 'lzt',
+  kyoto: 'tzl',
+  seul: 'lzt',
+  pekin: 'tzl',
+  bangkok: 'lzt',
+  semerkant: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4648,6 +4661,226 @@ export const AMERICA: LevelDef[] = [
 
 /** Asya Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */
 export const ASIA: LevelDef[] = [
+  {
+    id: 'tokyo',
+    city: 'tokyo',
+    book: 'asya',
+    country: 'Japonya',
+    name: 'Tokyo',
+    nickname: 'Doğunun Başkenti',
+    plate: 81,
+    subtitle: 'Tapınak fenerleri, bambu ve neon',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın köşesine pembe bir kiraz yaprağı yapışmış, altına bir tren biletinin yarısı. Kenarına yazılmış: ‘Tokyo’da her şey vaktinde gelir; tren de, ışık da, kalabalık da. Asakusa’da tütsünün dumanından geç, Meiji’nin ormanında bambuya güven: sabreden uzağa uçar. Shibuya’da akıntıya karşı koşma. Gece Kabukichō’ye varınca neonlara bak; bir kapıdan geçince sokak başka bir sokağa döner.’',
+    npcs: [
+      { name: 'Taiyakici Genzō Usta', look: 'usta', text: 'Konnichiwa! Taiyaki balık biçimli bir kektir: demir kalıba hamur dökerim, içini kuyruğuna dek tatlı kırmızı fasulye ezmesiyle doldururum. Üçünü yola düşürdüm: biri Sensō-ji’nin beş katlı pagodasının tepesinde, biri Meiji’nin bambu korusunda havadaki ahşap sahanlıkta, sonuncusu Skytree’nin seyir terasında.' },
+      { name: 'Çekçekçi Sōta', look: 'genc', text: 'Turistleri iki tekerlekli arabamla Asakusa’da gezdiririm, günde otuz kilometre koşarım! Sensō-ji Tokyo’nun en eski tapınağıdır. Pagodadan inince ana salonun karanlık kapısından içeri gir, öbür kapıdan çıkarsın. Tütsü kovuğunun altında biri eski bir pul unutmuş.' },
+      { name: 'Fumiko Teyze', look: 'teyze', text: 'Bu orman yüz yıl önce elle dikildi; fidanlar Japonya’nın dört bir yanından geldi. Bambunun tepesindeki sala çık ve kıpırdama: bambu eğilir, dolunca titreyip seni ileri fırlatır. Telaşla zıplayan yakına düşer. Üçüncü bambu seni havadaki ahşap sahanlığa kadar yükseltir.' },
+      { name: 'Fotoğrafçı Daichi', look: 'genc', text: 'Shibuya Kavşağı’nda ışık yeşile dönünce bir seferde binlerce kişi karşıdan karşıya geçer; ben en iyi kareyi kollarım. Kalabalığa kapılan sürüklenir: akıntıyla koş, karşı akıntıda adım adım yürü. İstasyonun önündeki Hachikō heykelini gördün mü? O sadık köpek sahibini yaklaşık on yıl bekledi.' },
+      { name: 'Kaptan Tetsuo', look: 'amca', text: 'Skytree 634 metredir, dünyanın en yüksek kulesidir; açık havada terasından Fuji Dağı görünür. Halata tutunup yukarı tırman, sonra in ve su otobüsüme bin: seni Sumida’nın öbür yakasına götürürüm. Düşersen yüzersin. Meydan kapısı karşı kıyıda; ardından Shinjuku’nun ışıkları başlar.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Ganbatte! Bir daha dene!', 'Bir taiyaki ye, yeniden dene.', 'Kaçan trene üzülme, Yamanote’de bir sonraki üç dakikada gelir.', 'Bambu eğilir ama kırılmaz; sen de öyle.'],
+    item: 'Taiyaki',
+    intro: 'Asakusa’da Kaminarimon’un dev fenerinin altından geç, Nakamise’nin dükkân damlarından Sensō-ji’nin beş katlı pagodasına saçaktan saçağa tırman. Meiji’nin ormanında bambu yayına çık ve bekle: eğilen bambu seni çukurların öbür yanına fırlatır. Shibuya Kavşağı’nda kalabalığın akıntısına uy, iki bina arasında duvardan duvara sekerek çatıya çık. Tokyo İstasyonu’nda Shinkansen’e bin, Akihabara’nın yanıp sönen neonlarından geç. Skytree’nin halatına tutun, Sumida’yı su otobüsüyle aş. Meydan yolunda Kabukichō’nün kapıları gündüzü geceye çevirir.',
+    facts: [
+      { title: 'Sensō-ji', text: 'Tokyo’nun en eski tapınağıdır; geleneğe göre 7. yüzyılda kuruldu. Dış kapısı Kaminarimon’da yaklaşık dört metre boyunda, 700 kiloya yakın kırmızı bir kâğıt fener asılıdır; kapıdan ana salona Nakamise-dōri’nin dükkânları uzanır.' },
+      { title: 'Tokyo Skytree', text: '2012’de açılan kule 634 metre boyuyla dünyanın en yüksek kulesidir. Seyir terasları 350 ve 450 metrededir. Shinkansen ise 1964’te Tokyo ile Osaka arasında açıldı; dünyanın ilk hızlı treniydi.' },
+      { title: 'Taiyaki', text: 'Balık biçimli demir kalıplarda pişirilen, içi tatlı kırmızı fasulye ezmesiyle (anko) dolu bir kektir. 20. yüzyılın başında Tokyo’da doğduğu anlatılır; adını Japonya’da uğurlu sayılan kırmızı mercan balığından (tai) alır.' },
+    ],
+    secret: { title: 'Edo', text: 'Tokyo’nun adı 1868’e dek Edo’ydu; o yıl şehre ‘doğu başkenti’ anlamına gelen Tokyo adı verildi, ertesi yıl imparator Kyoto’dan buraya taşındı. Bugün çevresiyle birlikte dünyanın en kalabalık kent bölgesidir.' },
+    hints: [
+      'Asakusa: Nakamise’nin dükkân damlarından geç. Sensō-ji’nin beş katlı pagodası yolu keser: saçaktan saçağa zıplayarak tepesine çık, öbür yandan in. Ana salonun içinden de geçilir, damından da.',
+      'Meiji’nin bambu korusu: bambunun tepesindeki sala zıpla ve bekle. Bambu eğilir, dolunca titreyip seni ileri fırlatır; erken zıplarsan kısa düşersin. Önce hendeğin üstünde dene, sonra dikenli çukurun. Sabırla bekleyen en yükseğe uçar.',
+      'Shibuya Kavşağı: kalabalık iki yana akar; akıntıyla hızlanırsın, karşı akıntıda yavaşlarsın. Bandın ucundaki çukuru zıpla. Binanın altındaki geçitten dar ara sokağa gir, duvardan duvara sekerek çatıya çık.',
+      'Tokyo İstasyonu: Shinkansen’in üstüne zıpla, tren seni karşıya götürür; durana dek inme. Akihabara’nın neon tabelaları yanıp söner: yanıp sönen birazdan kaybolur, öbürü belirir; belirirken üstüne atla.',
+      'Skytree: Solamachi’nin basamaklarından çık, halata tutunup seyir terasına tırman. Sumida’da su otobüsüne bin, seni karşı kıyıya taşır; düşersen yüzersin. Meydan kapısı nehrin öbür yakasında.',
+    ],
+    map: roadMap(tokyoRoad),
+  },
+  {
+    id: 'kyoto',
+    city: 'kyoto',
+    book: 'asya',
+    country: 'Japonya',
+    name: 'Kyoto',
+    nickname: 'Bin Kapının Şehri',
+    plate: 81,
+    subtitle: 'Kızıl toriiler ve bambu rüzgârı',
+    difficulty: 'Kolay',
+    note: 'Bu sayfanın arasına kurutulmuş bir akçaağaç yaprağı sıkışmış, kenarında da kızıl bir mürekkep lekesi var. Altına yazılmış: ‘Kyoto bin yılı aşkın imparatorluk başkentiydi; tapınakları savaşlardan çoğunlukla sağ çıktı. Fushimi Inari’de kapıları sayma, şaşırırsın. Arashiyama’da bambuya güven: eğilir ama kırılmaz, seni öbür yana atar. Gion’da fenerlerin ritmini dinle, Kamo’da taşlara bas. Yolun sonunda taş tilki ambarın anahtarını bırakmak istemez.’',
+    npcs: [
+      { name: 'Yatsuhashici Genzo Usta', look: 'usta', text: 'Irasshaimase! Yatsuhashi pirinç unu, şeker ve tarçınla yapılır; fırınlarsam çıtır olur, pişirmeden katlarsam içine kırmızı fasulye ezmesi koyarım. Üç paketi yola düşürdüm: biri Senbon Torii’den çıkınca taş fenerin tepesinde, biri Arashiyama’da ilk bambunun fırlattığı yayın en yüksek yerinde, havada; sonuncusu Kiyomizu’nun ahşap sahnesinde.' },
+      { name: 'Rikşacı Rentaro', look: 'genc', text: 'Rikşamla Arashiyama’yı günde on kez dolaşırım, bambu ormanını en iyi ben bilirim. Bambunun salına çık ve kıpırdama: eğilir, dolunca seni kendiliğinden öbür yana atar. Gerilip titrediği an zıplarsan daha yükseğe uçarsın. Sola eğik bambu seni geri ve yukarı atar; önce güvenli çukurda dene, dikenlinin üstünde sonra.' },
+      { name: 'Çömlekçi Isamu', look: 'amca', text: 'Gojozaka’da kırk yıldır Kiyomizu çanağı pişiririm. Yukarıdaki ahşap sahne on üç metre yüksekte durur, tek bir çivi kullanılmamış; altındaki kirişlerin arası kafes gibidir. Kirişten kirişe zıplayarak sahneye çık. Aşağıda Otowa şelalesinin üç kolu akar.' },
+      { name: 'Tsuruko Hanım', look: 'teyze', text: 'Gion’daki çay evimin kapısında akşamları fenerleri ben yakarım. Maikolar yüksek tahta takunyalarla geçer, sokağın taşı hiç susmaz. Shirakawa kanalının üstündeki kâğıt fenerler sırayla yanıp söner: yanan fenere bas, sönmeden öbürüne geç. Suya düşersen yüzersin, telaşa gerek yok.' },
+      { name: 'Öğrenci Mitsuki', look: 'genc', text: 'Ders çıkışı Kamo kıyısında otururuz; yazın lokantalar nehrin üstüne ahşap teraslar kurar. Nehrin ortasındaki taşlardan bazıları kaplumbağa biçiminde: taştan taşa sek, suya düşersen yüzerek kıyıya çık. Demachiyanagi’de bir bambu seni karşıya atar. Meydan kapısı Nijō Kalesi’nin önünde.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Taş tilki bile kıs kıs güldü.', 'Bir yatsuhashi ye, yeniden dene.', 'Bambu bile bir kez eğilir, sonra doğrulur.', 'Kamo’nun ördekleri sana el sallıyor.'],
+    item: 'Yatsuhashi',
+    intro: 'Fushimi Inari’de kızıl torii tünelinden geç, dağın içindeki karanlık yoldan çık. Arashiyama’nın bambu ormanında bambunun salına çık: eğilir, dolunca seni fırlatır; sağa eğik olan ileri, sola eğik olan geri ve yukarı atar. Kiyomizu-dera’da yokuşu tırman, kirişten kirişe zıplayarak ahşap sahneye çık. Gion’da çay evlerinin damlarından geç, Shirakawa kanalının fenerleri sırayla yanıp söner. Kamo Nehri’ni taşlara basarak geç. Meydan yolunda Nijō Kalesi’nin bülbül döşemeleri sürgülü kapıları açıp kapar.',
+    facts: [
+      { title: 'Fushimi Inari', text: 'Pirinç ve bereket tanrısı Inari’ye adanmış bu tapınağın 8. yüzyılın başında kurulduğu söylenir. Dağa tırmanan yolun üstüne binlerce kızıl torii dizilir; her biri bir kişinin ya da şirketin bağışıdır ve adı arkasına yazılır. Tanrının habercisi sayılan taş tilkiler ağızlarında çoğunlukla bir anahtar ya da mücevher tutar.' },
+      { title: 'Kiyomizu-dera', text: '778’de kurulan tapınağın bugünkü ana salonu 1633’te yeniden yapıldı. Önündeki ahşap sahne yaklaşık 13 metre yüksektedir ve tek çivi kullanılmadan, birbirine geçen zelkova direklerinin üstüne oturtulmuştur. Japoncada büyük bir karar vermeye “Kiyomizu’nun sahnesinden atlamak” denir.' },
+      { title: 'Yatsuhashi', text: 'Kyoto’nun en bilinen hediyelik tatlısıdır: pirinç unu, şeker ve tarçınla yoğrulur. Fırınlanan türü kavisli, çıtır bir bisküvidir ve biçimi kotoya benzetilir. Pişirilmeyen yumuşak türü üçgen biçiminde katlanıp içine tatlı kırmızı fasulye ezmesi konur.' },
+    ],
+    secret: { title: 'Heian-kyō', text: 'Kyoto 794’te Heian-kyō, yani “barış ve huzur başkenti” adıyla kuruldu. Sokakları Çin’in Tang başkenti Chang’an örnek alınarak satranç tahtası gibi çizildi. İmparatorluk sarayı 1869’da Tokyo’ya taşınana kadar şehir bin yılı aşkın başkent kaldı.' },
+    hints: [
+      'Fushimi Inari: kızıl torii tünelinden yukarı yürü, taş feneri zıplayarak aş. Dağın içinden geçen karanlık yolda başının üstüne bak. Çıkınca basamaklardan in.',
+      'Arashiyama: bambunun salına çık ve bekle, eğilip seni ileri atar. Önce güvenli çukurun üstünden geç, sonra dikenli çukurun. Sola eğik bambu seni geri ve yukarı atar; basamak basamak tepeye çık.',
+      'Kiyomizu-dera: Sannenzaka’nın taş basamaklarını tırman. Vadide kirişten kirişe zıplayarak ahşap sahneye çık, sahnenin üstünden ana salona yürü.',
+      'Gion: çay evlerinin damlarından geç. Shirakawa kanalının fenerleri sırayla yanıp söner: yanan fenere bas, sönmeden öbürüne zıpla. Suya düşersen yüzerek kıyıya çık.',
+      'Kamo Nehri: kaplumbağa taşlarından taştan taşa sek. Demachiyanagi’de bambunun salına çık, seni suyun üstünden atar. Meydan kapısı Nijō Kalesi’nin önünde.',
+    ],
+    map: roadMap(kyotoRoad),
+  },
+  {
+    id: 'seul',
+    city: 'seul',
+    book: 'asya',
+    country: 'Güney Kore',
+    name: 'Seul',
+    nickname: 'Sakin Sabahın Başkenti',
+    plate: 82,
+    subtitle: 'Saray kiremitleri ve Han’ın ışıkları',
+    difficulty: 'Orta',
+    note: 'Bu sayfaya sapsarı bir ginkgo yaprağı yapışmış. Kenarına yazılmış: ‘Seul’de eskiyle yeni yan yana durur; altı yüz yıllık sarayın kiremitlerinin ardında cam kuleler yükselir. Hanok sokaklarında sessiz yürü, Myeongdong’da ışıkların ritmine uy. Namsan’ın tepesinden bütün şehir görünür. Yolun sonunda saray kapısının taş bekçisi uyanır, boynuzuna dikkat et.’',
+    npcs: [
+      { name: 'Hotteokçu Dongsu Usta', look: 'usta', text: 'Annyeonghaseyo! Hotteok kışın Seul’ün en sıcak tatlısıdır: hamurun içine esmer şeker, tarçın ve fıstık koyar, tavada bastırırım. Üçünü yola düşürdüm: biri Gyeonghoeru gölündeki köşkün taş kaidesinin üstünde, havada; biri Bukchon’da en yüksek hanokun damında; sonuncusu Namsan’daki kulenin seyir terasında.' },
+      { name: 'Bongsun Teyze', look: 'teyze', text: 'Elli yıldır bu hanokta otururum. Kışın ondol taban taşını ısıtır, kiremit damın altında kar sesi bile duyulmaz. Damın üstünden yürü, öbür yana inince arkana dön: avlu kapısı o yana açılır, karanlık aralıkta biri eski bir pul unutmuş.' },
+      { name: 'Sokak Dansçısı Jiwoo', look: 'genc', text: 'Myeongdong’da akşam olunca sokak tezgâhları kurulur, ışıklı tabelalar ritimle yanıp söner; ben de o ritimle dans ederim! Yanıp sönen tabela birazdan kaybolur, öbürü belirir: belirirken üstüne atla. Kazıyı geçince tepedeki kırmızı tuğlalı katedrale bak, 1898’de tamamlandı.' },
+      { name: 'Kaptan Gwangho', look: 'amca', text: 'Han Nehri Seul’ü ikiye böler, üstünde yirmiden fazla köprü var. Banpo Köprüsü’nün iki yanından akşamları renk renk su fışkırır. Su taksime bin, seni karşıya götüreyim. Alttaki Jamsu Köprüsü nehir kabarınca su altında kalır: su çekilince dipten yürü. Meydan kapısı Yeouido’da.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Hwaiting! Kalk, bir daha dene!', 'Bir hotteok ye, yeniden dene.', 'Hanok damında kiremit bile bir kez kayar.', 'Kaçan metroya üzülme, bir sonrakisi hemen gelir.'],
+    item: 'Hotteok',
+    intro: 'Gwanghwamun’un taş kaidesinden Gyeongbokgung Sarayı’na gir: saray arkını zıpla ve dash ile aş, Gyeonghoeru gölünde taş ayaktan taş ayağa sek. Bukchon’un hanok sokaklarında dar ara sokakta duvardan duvara sekerek damlara çık. Myeongdong’un ışıklı tabelaları ritimle yanıp söner. Namsan’a teleferikle çık, N Seoul Tower’ın halatına tutunup seyir terasına tırman. Han Nehri’ni su taksisiyle geç, Jamsu Köprüsü’nde suyun çekilmesini bekle. Meydan yolunda Namdaemun Pazarı’nın sandıklarını it.',
+    facts: [
+      { title: 'Gyeongbokgung', text: '1395’te Joseon hanedanının ana sarayı olarak kuruldu. 1592’deki savaşta yandı, 1860’larda yeniden yapıldı. Gölün ortasındaki Gyeonghoeru köşkü 48 taş sütunun üstünde durur; krallar yabancı elçileri burada ağırlardı.' },
+      { title: 'Namsan', text: 'Şehrin ortasındaki bu dağın tepesine 1962’den beri teleferikle çıkılır. Tepedeki N Seoul Tower’ın yapımına 1969’da başlandı, kule 1980’de halka açıldı; terasın parmaklıklarına çiftler kilit asar.' },
+      { title: 'Hotteok', text: 'İçi esmer şeker, tarçın ve kırık fıstıkla doldurulup tavada bastırılarak kızartılan tatlı bir hamur köftesidir. 19. yüzyılın sonunda Çinli tüccarlarla Kore’ye geldiği söylenir; kışın sokak tezgâhlarından eksik olmaz.' },
+    ],
+    secret: { title: 'Hangeul', text: 'Kore alfabesi Hangeul 1443’te saray bilginlerince yaratıldı; harflerin biçimi sesi çıkaran ağzın ve dilin duruşundan alınmıştır. Güney Kore’de 9 Ekim Hangeul Günü olarak kutlanır.' },
+    hints: [
+      'Gyeongbokgung: Gwanghwamun’un taş kaidesini aş. Saray arkını zıpla, havadayken dash’e bas; düşersen dibinden yürüyüp çık. Gyeonghoeru gölünde taş ayaktan taş ayağa zıpla + dash ile geç; düşen yüzer.',
+      'Bukchon: hanokun damından geç, yokuşu basamak basamak çık. Dar ara sokağa duvarın altından gir; iki hanok duvarı arasında duvardan duvara sekerek damlara çık. İnince dikenli arkı zıpla.',
+      'Myeongdong: ışıklı tabelalar ritim taşı gibi yanar söner. Yanıp sönen az sonra kaybolur, öbürü belirir: belirirken üstüne zıpla. Önce güvenli çukurda dene, sonra dikenli kazının üstünden geç.',
+      'Namsan: istasyondan teleferik teline zıpla, asıl ve sağa ilerle; dikenli çalılığa düşme. Kulenin dibinde halata tutun, yukarı tırman, tepede seyir terasına atla. Surun basamaklarından in.',
+      'Han Nehri: su taksisine bin, tekne seni karşı kıyıya taşır; düşersen yüzersin. Jamsu Köprüsü nehir kabarınca su altında kalır: su çekilince dipten yürü ya da yüzerek geç. Meydan kapısı Yeouido’da.',
+    ],
+    map: roadMap(seulRoad),
+  },
+  {
+    id: 'pekin',
+    city: 'pekin',
+    book: 'asya',
+    country: 'Çin',
+    name: 'Pekin',
+    nickname: 'Kuzeyin Başkenti',
+    plate: 86,
+    subtitle: 'Kızıl duvarlar ve rüzgârda uçurtmalar',
+    difficulty: 'Zor',
+    wind: 90,
+    note: 'Bu sayfaya kırmızı kâğıttan kesilmiş bir fener ve bir karış uçurtma ipi yapıştırılmış. Kenarına yazılmış: ‘Pekin’in adı Kuzey Başkent demek. Baharda kuzeybatıdan sert bir rüzgâr eser, toz kaldırır, meydanları uçurtmayla doldurur. Rüzgârı arkana al, ipi ne zaman bırakacağını bil. Kızıl duvarların ardında beş yüz yıllık bir saray, şehrin dışında dağdan dağa uzanan bir sur var; ikisi de acele edene kapısını açmaz.’',
+    npcs: [
+      { name: 'Tanghulucu Baoshan Usta', look: 'usta', text: 'Ni hao! Tanghulu Pekin kışının şekeridir: kıpkırmızı alıçları bambu şişe dizer, kaynar şekere batırırım; şeker soğuyunca cam gibi çıtırdar. Üçünü rüzgâra kaptırdım: biri Davul Kulesi’nin damında, biri Yasak Şehir’in büyük salonunun damında, sonuncusu Cennet Tapınağı’nın en tepesinde.' },
+      { name: 'Kedici Lanfang Teyze', look: 'teyze', text: 'Otuz yıldır Yasak Şehir’in avlularını süpürürüm; saray kedileri de benim misafirim, fareleri onlar kovalar. Büyük salonun damından inince arkana dön: salonun arka yüzünün dibinde karanlık bir kapı var, içinde biri eski bir pul unutmuş.' },
+      { name: 'Uçurtmacı Xiaoyu', look: 'genc', text: 'Baharda kuzeybatıdan rüzgâr eser, meydan uçurtmayla dolar! Tutamağın altında zıpla, tutun; rüzgâr seni sağa taşır, yolun ortasında biraz yükselirsin. Hendeğin sonunda bırak. Asıl uzun uçuş kapının üstünden: aşağıdaki dikenlere bakma, uçurtma seni öbür yana bırakır.' },
+      { name: 'Erhucu Dehai', look: 'ozan', text: 'Erhumun iki teli var ama bin türkü çalar. Bu tapınakta imparatorlar iyi hasat için dua ederdi; sunağın üç katı göğe çıkan basamaktır. Dikenlerin üstündeki iki uçurtmayı art arda kullan: birincisi durunca sağa basıp zıpla, ikincisi seni bekler. Salonun damlarına kanat halkasıyla çıkılır.' },
+      { name: 'Sur Bekçisi Guofeng Amca', look: 'amca', text: 'Kırk yıldır Mutianyu’nun burçlarında bekçilik ederim. Sur dağın sırtını izler, basamakları diktir; teleferikle çık, soluğunu burçta topla. Burçtan burca uçurtmayla geçilir; yıkık gediği zıpla + dash ile aş. Meydan kapısı aşağıda, yolun sonunda.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Rüzgâr döner, sen de dön: bir daha!', 'Bir tanghulu ısır, yeniden dene.', 'Uçurtma da ilk seferde havalanmaz.', 'Sur on bin li uzunluğunda; bir adım daha at.'],
+    item: 'Tanghulu',
+    intro: 'Nanluoguxiang’ın hutonglarında saçaklardan gri kiremitli damlara çık, Davul Kulesi’ne tırman. Yasak Şehir’de Altın Su Nehri’nin köprü ayaklarından sek, kızıl duvarla büyük salonun arasında duvardan duvara sekerek dama çık. Tiananmen’de uçurtmanın tutamağına asıl: bahar rüzgârı seni hendeklerin ve kapının üstünden taşır. Cennet Tapınağı’nda iki uçurtma arasında zıpla, kanat halkasıyla salonun tepesine çık. Çin Seddi’ne teleferikle çık, burçtan burca uçurtmayla geç. Meydan yolunda Ditan’ın Bahar Bayramı fenerleri kırmızıdan altına döner.',
+    facts: [
+      { title: 'Yasak Şehir', text: '1420’de tamamlanan saray kenti beş yüz yıl boyunca Ming ve Qing imparatorlarının evi oldu; içinde yaklaşık 980 yapı vardır. Halk arasında 9.999 buçuk odası olduğu anlatılır. 1925’ten beri müzedir.' },
+      { title: 'Çin Seddi', text: 'Sur tek bir duvar değil, yüzyıllar boyunca örülmüş kesimlerden oluşur; bütün kolları yirmi bin kilometreyi aşar. Pekin’in kuzeyindeki Mutianyu kesimi Ming döneminde granitten yeniden örüldü, dağın sırtında yirmiden fazla burcu vardır.' },
+      { title: 'Tanghulu', text: 'Pekin’in kış sokak tatlısıdır: alıç meyveleri bambu şişe dizilip kaynar şeker şurubuna batırılır, şeker soğuyunca cam gibi sertleşir. Satıcılar şişleri saman demetine saplayıp omuzlarında taşır.' },
+    ],
+    secret: { title: 'Kırlangıç Uçurtma', text: 'Uçurtma Çin’de iki bin yılı aşkın süre önce icat edildi. Pekin’in geleneksel sha yan uçurtması kanatlarını açmış bir kırlangıca benzer; bambu çubuk ve kâğıttan yapılır. Baharda Tiananmen’de ve Cennet Tapınağı’nın parkında gök uçurtmayla dolar.' },
+    hints: [
+      'Nanluoguxiang: kuru çukuru zıpla, havadayken dash’e bas; düşersen dibinden yürüyüp çık. Saçaklardan damlara çık, dar ara sokağın üstünden atla, Davul Kulesi’ne tırman. İnince dikenli çukuru zıpla + dash ile aş.',
+      'Yasak Şehir: Altın Su Nehri’nde köprü ayağından köprü ayağına zıpla; düşen yüzer. Mermer terası basamak basamak çık. Kızıl duvarla büyük salonun arasındaki dar bacada duvardan duvara sekerek dama çık.',
+      'Tiananmen: tutamağın altında zıpla, uçurtmaya asılırsın; rüzgâr seni hattın sonuna taşır. Zıplarsan ya da aşağı basarsan bırakırsın. Önce kuru hendekte dene, sonra Altın Su’nun üstünden geç; kapının üstündeki uçurtma dikenli meydanı aşar.',
+      'Cennet Tapınağı: dikenlerin üstünde iki uçurtma art arda. Birincisi durunca ya da durmadan az önce sağa basıp zıpla, ikincinin tutamağına tutun. Sunakta kanat halkasından geç: havadayken bir kez daha zıplarsın.',
+      'Mutianyu: peronda zıpla, teleferiğin teline asıl, sağa ilerle. Basamaklarla burca çık, burçtan burca uçurtmayla geç. Yıkık surun gediğini zıpla + dash ile aş. Meydan kapısı yolun sonunda.',
+    ],
+    map: roadMap(pekinRoad),
+  },
+  {
+    id: 'bangkok',
+    city: 'bangkok',
+    book: 'asya',
+    country: 'Tayland',
+    name: 'Bangkok',
+    nickname: 'Meleklerin Şehri',
+    plate: 66,
+    subtitle: 'Yüzen pazarlar ve şafak tapınağı',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın arasına kurumuş bir yasemin çelengi ve buruşuk bir tekne bileti sıkışmış. Kenarına yazılmış: ‘Bangkok suyun üstünde kurulmuş; bir zamanlar sokaklarından çok kanalı varmış. Burada her şey akar: tekne, trafik, neon. Akıntıya karşı koşma, ona bin.’',
+    npcs: [
+      { name: 'Mangolu Pirinççi Somsak Usta', look: 'usta', text: 'Sawasdee krap! Mangolu pirinç, hindistancevizi sütüne bulanmış yapışkan pirincin yanına olgun sarı mango dilimlenerek yapılır. Üçünü yola düşürdüm: biri yüzen pazarda ortadaki salın üstünde, biri Wat Arun’da prangın tepesinde, sonuncusu Yaowarat’ta bir neon tabelanın kasasında.' },
+      { name: 'Sampancı Malee Teyze', look: 'teyze', text: 'Gün doğmadan sampanımla kanala çıkarım; muz, rambutan, tekneden tekneye uzatılan bir kâse erişte çorbası… Sallara uzun basma, su altına çekilirler. Şu tik ağacından evin öbür yanına dolan: karanlık bir kapı aralığı var, içinde biri eski bir pul unutmuş.' },
+      { name: 'Kaptan Prasert', look: 'amca', text: 'Turuncu bayraklı ekspres teknelerimiz Chao Phraya’da iskeleden iskeleye koşar. Teknem durakta bekler: zıpla, bin, karşı iskeleye zıpla. Öbür yakaya geçen küçük tekne kıyıya varmadan durur; akıntı serttir, tekne durunca koşup zıpla.' },
+      { name: 'Bilet Görevlisi Nok', look: 'genc', text: 'BTS havarayı 1999’dan beri şehrin üstünden geçer, aşağıdaki trafiğe hiç takılmaz. İstasyonun merdivenlerinden çık, vagona zıpla, kanal bitene dek inme; altındaki su kara ve derindir. Öbür istasyondan in, meydan kapısı Sukhumvit’in sonunda.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Mai pen rai: dert etme, bir daha dene.', 'Chao Phraya her şeyi taşır, seni de taşır.', 'Tuk-tuk seni bekler; bir nefes al.', 'Neon söndü mü, öbürü yanar. Acele etme.'],
+    item: 'Mangolu Pirinç',
+    intro: 'Damnoen Saduak’ın yüzen pazarında sampana bin, batan salların üstünden geç. Chao Phraya’da çürük iskele tahtalarından ekspres tekneye atla, karşı yakaya akıntının üstünden zıpla. Wat Arun’un dik basamaklarından prangın tepesine çık, Yaowarat’ta tuk-tukla kazılmış yolu aş ve neon tabelaların ritmini yakala. Sukhumvit’te BTS havarayıyla kara kanalın üstünden süzül. Meydan yolunda Büyük Saray’ın gongları altın ve kırmızı kapıların yerini değiştirir.',
+    facts: [
+      { title: 'Krung Thep', text: 'Tayca konuşanlar şehre Bangkok değil Krung Thep, yani Meleklerin Şehri der. Tam törensel adı Guinness Rekorlar Kitabı’na dünyanın en uzun yer adı olarak girmiştir.' },
+      { title: 'Wat Arun', text: 'Chao Phraya’nın batı kıyısındaki Şafak Tapınağı’nın yaklaşık 70 metrelik ana prangı 19. yüzyılın başında yükseltildi; yüzeyi gemilerin safra olarak getirdiği renkli Çin porseleni kırıklarıyla kaplıdır.' },
+      { title: 'Damnoen Saduak', text: 'Bangkok’un yaklaşık 100 kilometre güneybatısındaki yüzen pazar, 19. yüzyılın ortasında kazılan bir kanalın üstündedir; satıcılar meyveyi, sebzeyi ve sıcak yemeği sampan denen küçük kayıklardan satar.' },
+    ],
+    secret: { title: 'Mae Nam', text: 'Tayca nehre mae nam denir; kelime kelime ‘suların anası’ demektir. Chao Phraya’nın tam adı Mae Nam Chao Phraya’dır.' },
+    hints: [
+      'Damnoen Saduak: kıyıdaki sampana zıpla, seni kanalın öbür yanına götürür. Yüzen sallar üstüne basınca batar: durmadan bir saldan öbürüne geç. Suya düşen yüzer; ortadaki salın üstünde bir hatıra var.',
+      'Chao Phraya: iskelenin çürük tahtaları basınca kırılır, durmadan koş. Ekspres tekneye bin, karşı iskeleye zıpla. Öbür yakaya geçen tekne kıyıya üç karo kala durur: koşup zıpla.',
+      'Wat Arun: prangın dik basamaklarını birer birer çık, bekçi sütununun altındaki geçitten gir. Sütunla prangın arasındaki dar boşlukta duvardan duvara sekerek prangın tepesine çık; hatıra orada. Öbür yandan basamak basamak in.',
+      'Yaowarat: tuk-tuka zıpla, kazılmış yolun üstünden geçirir. Neon tabelalar ritimle yanıp söner: yanıp sönen kaybolur, öbürü belirir; belirince üstüne zıpla. Yol bir tabelanın kasasından geçer, hatıra orada; inerken aşağıdaki taşın yanmasını bekle.',
+      'Sukhumvit: istasyonun merdivenlerinden çık, BTS havarayına zıpla; kanalın üstünden öbür istasyona götürür. Merdivenlerden in; meydan kapısı caddenin sonunda.',
+    ],
+    map: roadMap(bangkokRoad),
+  },
+  {
+    id: 'semerkant',
+    city: 'semerkant',
+    book: 'asya',
+    country: 'Özbekistan',
+    name: 'Semerkant',
+    nickname: 'Doğu’nun Gözbebeği',
+    plate: 998,
+    subtitle: 'Mavi kubbeler ve İpek Yolu',
+    difficulty: 'Zor',
+    note: 'Bu son sayfanın arasına bir tutam kurutulmuş kayısı kokusu sinmiş, kenarları firuze mürekkeple boyanmış. Kenarına yazılmış: ‘Semerkant İpek Yolu’nun kavşağıydı; Çin’den gelen ipek, Hindistan’dan gelen baharat burada el değiştirdi. Kubbelerin mavisine bakarken ayağının altını unutma: bazı tuğlalar senden yaşlı. Defter burada bitiyor; acele etme, son sayfa yavaş okunur.’',
+    npcs: [
+      { name: 'Fırıncı Bahodir Usta', look: 'usta', text: 'Assalomu alaykum! Nanımı tandırın kızgın duvarına yapıştırıp pişiririm, ortasına çekiçle desen basarım. Üçünü yola düşürdüm: biri Siyob Pazarı’nın kubbesinde, biri kervansarayın çatısında, sonuncusu rasathanenin kulesinde.' },
+      { name: 'Gulnora Teyze', look: 'teyze', text: 'Şah-ı Zinde “yaşayan şah” demek; türbeler yamaca dizilmiş, kubbeleri gökten mavi. Asılı türbe ile büyük türbe arasında duvardan duvara sekerek çık. Büyük türbeden inince arkana bak: karanlık kapının içinde biri eski bir pul unutmuş.' },
+      { name: 'Deveci Sardor', look: 'genc', text: 'Dedemin dedesi bu yolda deve güderdi; İpek Yolu Çin’den Akdeniz’e uzanırdı. Arbaya zıpla, devem seni vadinin öbür yanına götürür. Deve dikeni adını deveden alır ama sen deve değilsin: düşme!' },
+      { name: 'Çinici Anvar Amca', look: 'amca', text: 'Kırk yıldır bu caminin kırık çinilerini yeniden döşerim. Bibi Hanım öyle çabuk yapılmış ki tuğlaları daha o zamandan dökülmeye başlamış. Tepedeki çatlak tuğlalarda durma, koş. Meydan kapısı minarenin ötesinde, Registan’a çıkar.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Çini kırılır, yeniden döşenir; sen de kalk!', 'Kervan yolda düzülür, yeniden dene.', 'Tandırdan yeni nan çıktı; bir lokma al, yeniden dene.', 'Yıldızları sayan sabırlı olur; bir daha dene.'],
+    item: 'Semerkant Nanı',
+    intro: 'Siyob Pazarı’nın tentelerinden çarşının kubbesine çık, Şah-ı Zinde’nin mavi türbeleri arasında duvardan duvara sek. İpek Yolu’nda deve arabasıyla deve dikenli vadiyi geç, kervansarayın balkonlarından çatıya tırman. Uluğ Bey Rasathanesi’nin dönen dişlileriyle kuleye çık, Bibi Hanım’ın çatlak tuğlalarında durmadan koş. Meydan yolunda Registan’ın plakaları tuğla ile firuze çiniyi yer değiştirir.',
+    facts: [
+      { title: 'Registan', text: 'Şehrin ana meydanında üç medrese karşı karşıya durur: Uluğ Bey Medresesi 15. yüzyılda, Şirdar ile Tilla Kari 17. yüzyılda yapıldı. Şirdar’ın taç kapısında sırtında güneş taşıyan iki kaplan beyaz ceylanları kovalar.' },
+      { title: 'Uluğ Bey Rasathanesi', text: '15. yüzyılda kurulan rasathanenin dev sekstantının yer altındaki yayı bugün de görülebilir. Burada hazırlanan yıldız kataloğunda yaklaşık bin yıldızın yeri ölçüldü.' },
+      { title: 'Semerkant nanı', text: 'Tandırın iç duvarına yapıştırılarak pişirilir; ortasına çekiç denen damgayla desen basılır. Uzun süre bayatlamamasıyla ünlüdür; eskiden yola çıkan kervancılara azık diye verilirdi.' },
+    ],
+    secret: { title: 'Yaşayan şah', text: 'Şah-ı Zinde “yaşayan şah” demektir. Söylenceye göre burada yatan kişi ölmedi, yer altındaki bir kuyuya indi ve orada hâlâ yaşıyor; türbeler yüzyıllar boyunca onun mezarının çevresine dizildi.' },
+    hints: [
+      'Siyob Pazarı: kuru çukuru zıpla, havadayken dash’e bas; düşersen dibinden yürüyüp çık. Kavun tezgâhlarının tentelerinden çarşının kubbesine çık. Öbür yandaki dikenli çukuru zıpla + dash ile aş.',
+      'Şah-ı Zinde: türbelere çıkan basamakları tırman. Asılı türbenin altından geç, iki türbenin arasında duvardan duvara sekerek tepeye çık. İnince dikenli hendeği zıpla + dash ile aş, eşek arısına dikkat.',
+      'İpek Yolu: deve arabasına zıplayarak bin, kervan seni vadinin öbür yanına taşır. İkinci araba deve dikenli vadiden geçer: durana dek üstünde kal. Kervansarayın balkonlarından çatısına çık.',
+      'Uluğ Bey Rasathanesi: dişli dururken kolundaki tepsiye yürüyerek bin; tepsi hep düz kalır, seni çevirir. Düşersen dipteki tepsiye zıpla. İkinci dişliyle tepeye çık, tepsi tepedeyken galeriye zıpla.',
+      'Bibi Hanım: kemerin ayağının altından geç, taç kapıyla arasında duvardan duvara sekerek tepeye çık. Çatlak tuğlalar basınca dökülür: durma, koşarak geç. Minareden in, meydan kapısı yolun sonunda.',
+    ],
+    map: roadMap(semerkantRoad),
+  },
 ]
 
 for (const l of [...EUROPE, ...AMERICA, ...ASIA]) {
@@ -4702,7 +4935,7 @@ export interface WorldBook {
   name: string
   /** ana menüdeki defter kartının büyük yazısı ("Avrupa"; altında küçük "Defteri") */
   region: string
-  /** genel defter ekranının (`WorldBook.tsx`) alt yazısı; Avrupa'nın kendi ekranı var (`EuropeBook.tsx`) */
+  /** defter ekranının (`BookMap.tsx`) başlığının altındaki yazı */
   blurb?: string
   /** plakanın sol şeridinde yazan kısaltma; şeridin renkleri `app/globals.css` `.plate[data-book]` */
   strip: string
@@ -4717,6 +4950,7 @@ export interface WorldBook {
 export const WORLD_BOOKS: WorldBook[] = [
   {
     id: 'avrupa', name: 'Avrupa Defteri', region: 'Avrupa', strip: 'EU', tone: '#ffd84a',
+    blurb: 'Gezgin’in defterine yeni sayfalar: İstanbul’dan çıkıp Avrupa’yı dolaşan on iki şehir. Her şehrin kendi yolu, meydanı ve boss’u var; sırayla açılır.',
     levels: EUROPE, plan: EUROPE_PLAN,
   },
   {

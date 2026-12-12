@@ -599,4 +599,41 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Rengârenk püsküllü bir lama sürüsü önünden geçti.', 'A herd of llamas with bright tassels walked past.'],
     ['Uzakta bir quena flütü And ezgisi çalıyor.', 'Far off a quena flute plays an Andean tune.'],
   ],
+  tokyo: [
+    ['Sensō-ji’nin avlusunda biri tütsü kazanının dumanını avuçlayıp başına sürdü.', 'In the courtyard of Sensō-ji someone scooped smoke from the incense burner over their head.'],
+    ['Peronda tren kapıları tam vaktinde kapandı; kimse koşmadı.', 'On the platform the train doors closed right on time; nobody ran.'],
+    ['Bir otomattan sıcak kutu çay tıkırdayarak düştü.', 'A hot can of tea dropped with a clunk from a vending machine.'],
+    ['Kiraz dallarının altında bir aile hanami için örtüsünü serdi.', 'Under the cherry branches a family spread out its blanket for hanami.'],
+  ],
+  kyoto: [
+    ['Tapınağın önünde biri iki kez el çırptı, çanın ipini salladı.', 'In front of the shrine someone clapped twice and swung the bell rope.'],
+    ['Rüzgâr bambuların arasından geçti; bütün orman fısıldadı.', 'The wind passed through the bamboo, and the whole grove whispered.'],
+    ['Bir maikonun tahta takunyaları taş sokakta tıkırdadı.', 'A maiko’s wooden clogs clattered along the stone lane.'],
+    ['Kamo’nun sığında bir balıkçıl tek ayağının üstünde bekliyor.', 'In the shallows of the Kamo a heron waits on one leg.'],
+  ],
+  seul: [
+    ['Saray kapısında nöbet değişti; davul üç kez vurdu.', 'The guard changed at the palace gate; the drum struck three times.'],
+    ['Bir hanokun avlusunda biri kimchi küplerinin kapağını açtı.', 'In a hanok courtyard someone lifted the lids of the kimchi jars.'],
+    ['Bir tezgâhtan tteokbokki kokusu yükseldi.', 'The smell of tteokbokki rose from a stall.'],
+    ['Han’ın üstünde bir metro treni köprüden geçti.', 'A subway train crossed a bridge over the Han.'],
+  ],
+  pekin: [
+    ['Bir hutongda yaşlı bir amca kafesteki ötücü kuşunu sabah gezmesine çıkardı.', 'In a hutong an old man took his caged songbird out for its morning stroll.'],
+    ['Kızıl duvarın dibinde bir saray kedisi gerinip esnedi.', 'At the foot of a red wall a palace cat stretched and yawned.'],
+    ['Meydanda bir çocuğun kırlangıç uçurtması ipini çekiştirdi.', 'On the square a child’s swallow kite tugged at its string.'],
+    ['Burçtan bakınca sur, dağların sırtında kıvrılan taş bir ejder gibi göründü.', 'From the tower the wall looked like a stone dragon coiling along the mountain ridges.'],
+  ],
+  bangkok: [
+    ['Bir sampandan ‘Mamuang, mamuang!’ diye seslendiler; taze mango satılıyor.', 'Someone called out ‘Mamuang, mamuang!’ from a sampan; fresh mangoes are for sale.'],
+    ['Bir tapınağın saçağındaki küçük çanlar tınladı.', 'The little bells on a temple’s eaves chimed.'],
+    ['Turuncu cüppeli bir keşiş sessizce önünden geçti.', 'A monk in an orange robe walked quietly past.'],
+    ['Bir tuk-tuk şoförü korna çalıp el salladı.', 'A tuk-tuk driver honked and waved.'],
+  ],
+  semerkant: [
+    ['Tandırın kapağı açıldı; taze nan kokusu bütün pazara yayıldı.', 'The tandoor lid came off; the smell of fresh bread filled the whole bazaar.'],
+    ['Bir kervan çanı uzaktan, yavaş yavaş yaklaşıyor.', 'A caravan bell, far off, drawing slowly nearer.'],
+    ['Çayhanede kök çay geniş piyalelere döküldü.', 'In the teahouse, green tea was poured into wide piyala bowls.'],
+    ['Bir doyra davulu çalıyor, kubbelerde yankılanıyor.', 'A doira drum is playing, its echo rolling around the domes.'],
+    ['Güvercinler Registan’ın kubbesinden havalandı.', 'Pigeons rose from the dome of the Registan.'],
+  ],
 }

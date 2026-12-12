@@ -41,7 +41,7 @@ Betik bütün kayıtları **TASLAK** işaretli, derlenen ve testleri geçen değ
 taslak haritası + `finales/index.ts` · `art.ts` CITY + `buildLayers` case · `boss.ts` · `bossLines.ts` · `bossDraw.ts` PAINT ve `enemyDraw.ts`
 KEEPSAKES (son şehrin çizimini ödünç alır) · `flagMoments.ts` · `features.ts` · `music.ts` SCALES · `terrainDraw.ts` LOOK · `render.ts` NEXT_CITY ·
 `stories/<id>.ts` (ilk iki kişinin diyaloğu) + `index.ts` · `TurkeyMap` COORDS · `customLevel.ts` CITY_CODES (sona) · `medals.ts` taslak süre ·
-`ci.yml` matris (Zor/Çok Zor'da 75 dk listesi) · `sim.test.ts` plaka · `storage.ts` MAP_VERSION + ORDERS · `cloud.test.ts` mapNews ·
+`sim.test.ts` plaka · `storage.ts` MAP_VERSION + ORDERS · `cloud.test.ts` mapNews ·
 `Game.tsx` RELEASE_NOTES + `ui.en.ts` · `layout.tsx`, `hakkinda`, `icons.cjs` sayıları · README satırı.
 
 - **İki şehir tek sürümde:** ikinci şehirde betik MAP_VERSION'ı yeniden artırmaz (dalda `origin/main`'den büyükse "aynı sürüm"; `--surum yeni|ayni` ile zorla).
@@ -132,7 +132,7 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 - **Ajanlar paylaşılan dosyada `Edit` kullanır.** Ara kayıtlar ajanların yarım dosyalarını da alabilir: kaydı ajanlar bitince al.
 - Termal, donan su, gelgit gibi saate bağlı mekanik çözücüyü yavaşlatır. Bölgeleri dar tut: Elazığ'ın ilk meydan yolunda havuz geniş ve derindi, çözücü 5 dk sürdü ve zayıf oyuncu takıldı.
 - Pul ve nazarın yeri çözücüyü çok etkiler: bir karo kaydırmak 220 sn'yi 1,6 sn'ye indirdi.
-- Zor ve Çok Zor şehirde verify-levels birkaç dakika sürebilir; betik onu CI'da 75 dk listesine yazar, Orta şehir uzun sürerse elle ekle.
+- Zor ve Çok Zor şehirde verify-levels birkaç dakika sürebilir; CI yalnız değişen şehri denetler (tek iş, 60 dk), o yüzden önce yerelde tam koş.
 - **Üç şehir tek sürümde (3 Aralık 2026):** ilk şehir `--surum` vermeden (yeni sürüm), sonrakiler `--sonra <önceki> --surum ayni --zorla`.
   Altı ajan: şehir başına `level-designer`, üç şehre birlikte bir arka plan çizeri (art.ts + render.ts tezgâh/simge + kart), bir boss ve hatıra
   çizeri (bossDraw.ts + enemyDraw.ts), istenirse bir zemin çizeri (terrainDraw.ts). Her çizer ayrı dosyada olduğu için çakışmadı.

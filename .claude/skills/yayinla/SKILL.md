@@ -31,6 +31,8 @@ Değişen: $ARGUMENTS
   (yalnız kendi dalında).
 - `.env*`, sırlar, `tsconfig.tsbuildinfo` gibi üretilmiş dosyalar commit'e girmez (`git status` ile bak).
 - Kullanıcı ayrıca istemedikçe PR açılmaz.
+- PR açılıyorsa (kullanıcı istediğinde) PR başına tek CI koşusu: 1. adım yerelde geçmeden push yok, PR'a art arda düzeltme push'u yok,
+  iş parça parça PR'a bölünmez (`CLAUDE.md` Altın kural 6, Actions dakika bütçesi).
 
 ## Ara kayıt push'lanmaz (kalıcı kural, 4 Aralık 2026, kullanıcı)
 

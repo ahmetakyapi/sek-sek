@@ -2,12 +2,12 @@ import type { LevelDef } from './types'
 
 /**
  * Ayna Yolu (Yeni Oyun+): şehrin haritası sağdan sola çevrilir. Fizik sağ-sol simetrik olduğu için asıl harita
- * bitirilebiliyorsa aynası da bitirilir (ok tuzakları ters yöne döner, rüzgâr ters eser, platformlar ayna fazında
- * başlar: sim.ts `mirror`). Toplananlar, tabelalar ve şehir insanları çıkarılır: Ayna Yolu yalnız koşudur.
+ * bitirilebiliyorsa aynası da bitirilir (ok tuzakları ters yöne döner, rüzgâr ters eser, bambu yayları öbür yana fırlatır,
+ * platformlar ayna fazında başlar: sim.ts `mirror`). Toplananlar, tabelalar ve şehir insanları çıkarılır: Ayna Yolu yalnız koşudur.
  * Kanıt: `npx tsx scripts/verify-mirror.ts [şehir]` (çözücü aynalı haritayı baştan sona bitirir; çözücü de Ayna Yolu'nda
  * sola doğru arar). Şehir haritası değişince o şehrin aynasını da koş.
  */
-const SWAP: Record<string, string> = { '<': '>', '>': '<', '7': '8', '8': '7' }
+const SWAP: Record<string, string> = { '<': '>', '>': '<', '7': '8', '8': '7', 'ı': 'ğ', 'ğ': 'ı' }
 const STRIP = /[C$!n?]/g
 
 export function mirrorLevel(l: LevelDef): LevelDef {

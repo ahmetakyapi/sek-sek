@@ -1,7 +1,8 @@
 /**
  * Toplanacak şeyler oyuncuya "buraya çıkılır" dedirtiyor mu: her hatıra, pul, nazar ve anahtar görünür bir
  * dayanağın zıplama menzilinde olmalı. Dayanak: üstünde durulan zemin ya da tahta, hareketli platformların
- * (iskele, kabin, halka, balon) geçtiği yol, yay (fırlattığı yükseklik), itilen sandık, tırmanılan duvar.
+ * (iskele, kabin, halka, balon) geçtiği yol, yay (fırlattığı yükseklik), bambu yayının fırlatış yayı, uçurtma ipinin hattı,
+ * itilen sandık, tırmanılan duvar.
  * Menzil: dayanağın 3 karo yanı içinde ve en çok 4 karo yukarısı (zıplama + gövde boyu).
  * Gökyüzünde dayanaksız asılı duran şey, çözücü bir yol bulsa bile oyuncuya "ulaşılmaz" görünür: FAIL.
  *
@@ -9,7 +10,7 @@
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'
-import { CRUMBLE, DOOR, ICE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE } from '../game/sim'
+import { BAMBOO, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE } from '../game/sim'
 import { T, emptyInput } from '../game/types'
 
 const UP = 4 * T
@@ -41,6 +42,19 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
     if (q.axis === 'b' || q.axis === 'y') for (let y = q.min; y <= q.max; y += 8) tops.push({ x0: q.x, x1: q.x + q.w, y })
     else if (q.axis === 'v') for (let x = q.min; x <= q.max; x += 8) tops.push({ x0: x, x1: x + q.w, y: (q as unknown as { y: number }).y })
   const springs = w.springs.map((s) => ({ x: s.x + s.w / 2, y: s.y }))
+  // bambu yayı: en güçlü fırlatışın yayının altı (fırlatma yönüne; tepeye dek tepe yüksekliği, sonra iniş eğrisi)
+  const bamboos = (w.platforms as unknown as { cx?: number; dir?: number; y: number }[])
+    .filter((q) => q.cx !== undefined && q.dir !== undefined)
+    .map((q) => ({ x: q.cx!, y: q.y, dir: q.dir! }))
+  const flingVy = BAMBOO.upHi * BAMBOO.perfect
+  const flingVx = BAMBOO.sideHi * BAMBOO.perfect
+  const apexT = flingVy / PHYS.gravity
+  const flingH = (d: number) => {
+    const t = Math.max(apexT, d / flingVx)
+    return flingVy * t - (PHYS.gravity * t * t) / 2
+  }
+  // uçurtma ipi: tutamağa asılan hat boyunca taşınır, yolun ortasında `swell` yükselir; asılıyken zıplayabilir
+  for (const k of w.kites) tops.push({ x0: Math.min(k.home, k.end), x1: Math.max(k.home, k.end), y: k.y0 - KITE.swell + T })
   // sandık: itildiği sırada üstüne çıkılır (başladığı satırda birkaç karo öteye gidebilir)
   for (const k of w.crates) tops.push({ x0: k.x - 6 * T, x1: k.x + 7 * T, y: k.y })
 
@@ -61,6 +75,11 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
     if (!ok) ok = tops.some((t) => cx > t.x0 - SIDE && cx < t.x1 + SIDE && t.y - cy <= UP && t.y >= cy - 4)
     // yay: üstündeki sütunda fırlattığı yükseklik
     if (!ok) ok = springs.some((s) => Math.abs(s.x - cx) <= SIDE && s.y - cy <= SPRING_UP && s.y >= cy)
+    if (!ok)
+      ok = bamboos.some((b) => {
+        const d = (cx - b.x) * b.dir
+        return d >= -SIDE && cy <= b.y + UP && b.y - cy <= flingH(Math.max(0, d)) + T
+      })
     // tırmanılan duvar: şeyin yanında (1-2 karo) yere kadar inen duvar yüzü (havada asılı duvar dayanak sayılmaz:
     // aradan sekerek çıkmayı oyunun başında kimse tahmin etmez; Diyarbakır'ın başlangıç burcu bu yüzden basamak aldı)
     if (!ok)
