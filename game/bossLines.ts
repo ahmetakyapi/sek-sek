@@ -157,6 +157,6 @@ export const BOSS_LINES: Record<CityKey, { wake: [string, string]; tired: [strin
   meksiko: { wake: ['Piramidin tepesinde bin yıl uyudum! Tüylerim kabardı!', 'I slept a thousand years atop the pyramid! My feathers bristle!'], tired: ['Kanatlarım ağırlaştı… biraz güneşleneyim…', 'My wings grow heavy… let me bask a little…'], ouch: ['Tüyüm döküldü!', 'You plucked a feather!'] },
   havana: { wake: ['Malecón benim kıyım! Kıskaçlarım hazır!', 'The Malecón is my shore! My claws are ready!'], tired: ['Dalga gelsin de biraz serinleyeyim…', 'Let a wave come so I can cool off…'], ouch: ['Kabuğum, kabuğum!', 'My shell, my shell!'] },
   rio: { wake: ['TASLAK: Rio de Janeiro uyanış', 'TASLAK: Rio de Janeiro wake'], tired: ['TASLAK: Rio de Janeiro yorgun', 'TASLAK: Rio de Janeiro tired'], ouch: ['TASLAK: Rio de Janeiro ah', 'TASLAK: Rio de Janeiro ouch'] },
-  buenosaires: { wake: ['TASLAK: Buenos Aires uyanış', 'TASLAK: Buenos Aires wake'], tired: ['TASLAK: Buenos Aires yorgun', 'TASLAK: Buenos Aires tired'], ouch: ['TASLAK: Buenos Aires ah', 'TASLAK: Buenos Aires ouch'] },
+  buenosaires: { wake: ['Yuvam çamurdan, gagam demirden! Fırınım hazır!', 'My nest is mud, my beak is iron! My oven is ready!'], tired: ['Çamurum kurudu… biraz su lazım…', 'My mud has dried out… I need some water…'], ouch: ['Tüylerim, tüylerim!', 'My feathers, my feathers!'] },
   cusco: { wake: ['TASLAK: Cusco uyanış', 'TASLAK: Cusco wake'], tired: ['TASLAK: Cusco yorgun', 'TASLAK: Cusco tired'], ouch: ['TASLAK: Cusco ah', 'TASLAK: Cusco ouch'] },
 }

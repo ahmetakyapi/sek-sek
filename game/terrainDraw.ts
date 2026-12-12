@@ -200,8 +200,8 @@ const LOOK: Record<CityKey, Look> = {
   havana: { mat: 'karst', cap: 'stone' },
   // TASLAK: Rio de Janeiro zemin malzemesi ve örtüsü
   rio: { mat: 'rock', cap: 'grass' },
-  // TASLAK: Buenos Aires zemin malzemesi ve örtüsü
-  buenosaires: { mat: 'rock', cap: 'grass' },
+  // Buenos Aires: Puerto Madero rıhtımlarının ve La Boca ambarlarının kızıl tuğlası; üstü granit adoquín bordür taşı
+  buenosaires: { mat: 'brick', cap: 'stone' },
   // TASLAK: Cusco zemin malzemesi ve örtüsü
   cusco: { mat: 'rock', cap: 'grass' },
 }

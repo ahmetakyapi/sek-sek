@@ -3743,6 +3743,42 @@ export class Renderer {
         rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
+      case 'buenosaires': {
+        // alfajor kioskosu: koyu yeşil tahta tezgâh, fileteado kıvrımlı kenar, üst üste dizili çikolatalı alfajorlar, cam
+        // kavanozda dulce de leche, oyma mate kabağı ve gümüş bombilla; gök mavisi-beyaz çizgili tente
+        rect(b, x - 4, bot - 9, 26, 9, '#2e5a46')
+        rect(b, x - 4, bot - 9, 3, 9, '#4a7e62')
+        rect(b, x - 4, bot - 10, 26, 1, '#e8c46a')
+        for (let i = 0; i < 4; i++) {
+          rect(b, x - 1 + i * 6, bot - 7, 3, 1, '#e8c46a')
+          rect(b, x + i * 6, bot - 6, 1, 2, '#d83a3a')
+          rect(b, x + 1 + i * 6, bot - 4, 2, 1, '#e8c46a')
+        }
+        // alfajor yığını: çikolata, dulce de leche bandı
+        for (let i = 0; i < 3; i++) {
+          rect(b, x - 2, bot - 13 - i * 3, 8, 2, '#5a3422')
+          rect(b, x - 2, bot - 13 - i * 3, 8, 1, '#7a4a30')
+          rect(b, x - 1, bot - 11 - i * 3, 6, 1, '#d89a4a')
+        }
+        rect(b, x + 7, bot - 13, 8, 2, '#5a3422')
+        rect(b, x + 8, bot - 11, 6, 1, '#d89a4a')
+        rect(b, x + 7, bot - 13, 8, 1, '#f4ece0')
+        // dulce de leche kavanozu
+        rect(b, x + 16, bot - 16, 5, 6, 'rgba(220,236,240,0.7)')
+        rect(b, x + 16, bot - 14, 5, 4, '#c8843a')
+        rect(b, x + 16, bot - 17, 5, 1, '#d83a3a')
+        // mate kabağı ve bombilla
+        disc(b, x + 11, bot - 17, 2.6, '#8a5a34')
+        rect(b, x + 9, bot - 20, 5, 1, '#c8c4bc')
+        rect(b, x + 12, bot - 24, 1, 5, '#d8d4cc')
+        rect(b, x + 10, bot - 18, 2, 1, '#b4844a')
+        rect(b, x - 6, bot - 31, 1, 21, '#4a3a30')
+        rect(b, x + 25, bot - 31, 1, 21, '#4a3a30')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#fbf8f0' : '#74acdf')
+        rect(b, x + 7, bot - 33, 3, 1, '#f2c84a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
       case 'newyork': {
         // bagel arabası: gümüş paslanmaz tezgâh, camlı vitrinde susamlı ve haşhaşlı bageller, yanında kahve kabı; sarı-mavi
         // şemsiye, iki tekerlek
@@ -5812,6 +5848,36 @@ export class Renderer {
         rect(b, x + 7, bot - 50, 2, 4, '#8e8a98')
         disc(b, x + 10, bot - 50, 3, '#5e5a66', true)
         rect(b, x + 10, bot - 55, 1, 2, '#c8a040')
+        break
+      }
+      case 'buenosaires': {
+        // tango köşesi: hasır oturaklı tahta sandalye üstünde körüğü açılıp kapanan bandoneon, arkada fileteado porteño
+        // tabela (siyah zemin, kırmızı-sarı kıvrımlar, kenarda gök mavisi çerçeve)
+        rect(b, x + 2, bot - 34, 18, 12, '#74acdf')
+        rect(b, x + 3, bot - 33, 16, 10, '#1a1a22')
+        for (let i = 0; i < 4; i++) {
+          rect(b, x + 4 + i * 4, bot - 31 + (i % 2) * 3, 2, 2, i % 2 ? '#e8c43a' : '#d83a3a')
+          rect(b, x + 5 + i * 4, bot - 29 + (i % 2) * 3, 1, 2, '#3a9a5a')
+        }
+        rect(b, x + 7, bot - 27, 8, 1, '#f4ece0')
+        rect(b, x + 10, bot - 22, 1, 3, '#4a3a30')
+        rect(b, x + 12, bot - 22, 1, 3, '#4a3a30')
+        // sandalye
+        rect(b, x + 4, bot - 9, 12, 2, '#c8a46a')
+        rect(b, x + 4, bot - 9, 12, 1, '#e4c88a')
+        rect(b, x + 4, bot - 7, 1, 7, '#6a4a30')
+        rect(b, x + 15, bot - 7, 1, 7, '#6a4a30')
+        rect(b, x + 4, bot - 19, 1, 10, '#6a4a30')
+        rect(b, x + 4, bot - 17, 1, 1, '#8a6a48')
+        // bandoneon: iki tahta kapak arasında kıvrımlı körük
+        const bel = Math.round(2 + 2 * Math.sin(this.t * 2.4))
+        rect(b, x + 5, bot - 16, 3, 7, '#2a1a16')
+        rect(b, x + 5, bot - 16, 3, 1, '#4a3428')
+        for (let i = 0; i < 3; i++) rect(b, x + 6, bot - 15 + i * 2, 1, 1, '#f4ece0')
+        for (let i = 0; i < bel + 2; i++) rect(b, x + 8 + i, bot - 15, 1, 5, i % 2 ? '#1a1a1e' : '#a83a3a')
+        rect(b, x + 10 + bel, bot - 16, 3, 7, '#2a1a16')
+        rect(b, x + 10 + bel, bot - 16, 3, 1, '#4a3428')
+        for (let i = 0; i < 3; i++) rect(b, x + 11 + bel, bot - 15 + i * 2, 1, 1, '#f4ece0')
         break
       }
       case 'newyork': {
