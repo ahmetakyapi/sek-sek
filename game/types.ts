@@ -165,6 +165,12 @@ export type GameEvent =
   | { type: 'ladderRattle' }
   /** yangın merdiveni iniyor: kayan demirin yumuşak, kademeli çınlaması */
   | { type: 'ladderDrop' }
+  /** bambu yayı doldu, gerildi: birazdan kendiliğinden fırlatacak (uyarı): kuru bambunun kısa gıcırtısı */
+  | { type: 'bambooCreak'; x: number; y: number }
+  /** bambu yayı fırlattı (power: eğilme 0..1): yaprak hışırtısı ve tok bir "vınn" */
+  | { type: 'bambooFling'; x: number; y: number; power: number }
+  /** uçurtmaya tutunuldu, uçurtma yola çıkıyor: kumaşın rüzgârla dolup pırpırlaması */
+  | { type: 'kiteFlap'; x: number; y: number }
   | { type: 'freeze' }
   | { type: 'thaw' }
   | { type: 'shriek'; x: number; y: number }

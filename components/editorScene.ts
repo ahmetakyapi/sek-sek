@@ -1058,6 +1058,52 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.fillStyle = '#7fa292'
       c.fillRect(x + 2 * u, y, u * 0.6, s)
       break
+    case 'ı':
+    case 'ğ': {
+      // bambu yayı: eğik yeşil boğumlu gövde, tepede sal ve fırlatma yönüne uçuşan kırmızı şerit
+      const d = ch === 'ı' ? 1 : -1
+      const bx = x + (8 + d * 4) * u
+      const tx = x + (8 - d * 2) * u
+      c.strokeStyle = '#6fae3e'
+      c.lineWidth = 2.2 * u
+      c.beginPath()
+      c.moveTo(bx, y + s)
+      c.quadraticCurveTo(x + (8 - d * 3) * u, y + 9 * u, tx, y + 3 * u)
+      c.stroke()
+      c.fillStyle = '#3f7424'
+      for (const k of [6.5, 11]) c.fillRect(x + (8 - d * (k < 8 ? 1.6 : 0.4)) * u - 1.4 * u, y + k * u, 2.8 * u, 0.8 * u)
+      c.fillStyle = '#8cc152'
+      c.fillRect(tx - 5 * u, y + 1.5 * u, 10 * u, 2 * u)
+      c.fillStyle = '#e0463a'
+      c.fillRect(d > 0 ? tx + 4 * u : tx - 9 * u, y + 2.5 * u, 5 * u, 1.2 * u)
+      break
+    }
+    case 'ü': {
+      // uçurtma: renkli kırlangıç, kuyruk şeridi, ip ve altta tahta makara
+      c.strokeStyle = '#3a2a20'
+      c.lineWidth = 0.5 * u
+      c.beginPath()
+      c.moveTo(x + 8 * u, y + 14 * u)
+      c.lineTo(x + 10 * u, y + 7 * u)
+      c.stroke()
+      c.fillStyle = '#fbf3e4'
+      c.beginPath()
+      c.moveTo(x + 10 * u, y)
+      c.lineTo(x + 16 * u, y + 3 * u)
+      c.lineTo(x + 10 * u, y + 7 * u)
+      c.lineTo(x + 4 * u, y + 3 * u)
+      c.closePath()
+      c.fill()
+      c.fillStyle = '#d8362e'
+      c.fillRect(x + 6 * u, y + 2.4 * u, 8 * u, 1.4 * u)
+      c.fillStyle = '#2f6fb3'
+      c.fillRect(x + 9.4 * u, y + u, 1.2 * u, 5 * u)
+      c.fillStyle = '#f2c03e'
+      c.fillRect(x + 3 * u, y + 7 * u, 5 * u, u)
+      c.fillRect(x + 1 * u, y + 8.5 * u, 3 * u, u)
+      disc(c, x + 8 * u, y + 14 * u, 1.8 * u, '#a8743a')
+      break
+    }
     case '+':
       // yüzen ada: su üstünde çimenli turba, üstünde kamış
       c.fillStyle = '#3fa9b8'

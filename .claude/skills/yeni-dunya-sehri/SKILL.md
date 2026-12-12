@@ -74,7 +74,9 @@ detaylar çok güzel olsun". Aday fikirler (her biri sim + çözücü + çizim +
 | Prag | Astronomik saat dişlisi (dönen platform) | saat yönünde döner, tepe noktada kısa bekler |
 | Viyana | Vals pisti (ritimle kayan zemin) | ritim bloklarının yatay akrabası; 3/4 tempoda yön değiştirir |
 | Amerika (New York) | **Yapıldı (12 Aralık 2026):** yangın merdiveni `` ` `` | altına gelene iner, tutunulup tırmanılır, yalnız kalınca toplanır; `bolumler.md` |
-| Asya (Tokyo) | Rüzgâr çanı ve bambu yayı | bambu basınca eğilip fırlatır; yayın yönlü akrabası |
+| Asya (Tokyo, Kyoto) | **Yapıldı (12 Aralık 2026):** bambu yayı `ı` (sağa) `ğ` (sola) | üstünde durana eğilir, dolunca ya da zıplayınca yönlü fırlatır; `bolumler.md` |
+| Asya (Pekin) | **Yapıldı (12 Aralık 2026):** uçurtma ipi `ü` | tutamağa asılanı rüzgârla hattın sonuna taşır, bırakınca hız kalır; `bolumler.md` |
+| Asya (Tokyo) | Rüzgâr çanı | (aday) |
 
 Bir fikri seçince `yeni-mekanik` yeteneğini izle, `bolumler.md`'ye kesin ölçüyü yaz, sonra şehrin tasarımcısına ver.
 

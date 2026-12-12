@@ -49,6 +49,8 @@ export const SYMBOLS = [
   'ç', 'ş',
   // yangın merdiveni (12 Aralık 2026, Amerika Defteri)
   '`',
+  // bambu yayı (sağa ve sola fırlatan) ve uçurtma ipi (12 Aralık 2026, Asya Defteri)
+  'ı', 'ğ', 'ü',
 ] as const
 /**
  * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,

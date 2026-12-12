@@ -1,7 +1,7 @@
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
-import { PORTAL_COLORS, REALM_COLORS, drawBelt, drawFireLadder, drawGear, drawWaltz, drawRealmGate, drawRealmStone, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
+import { PORTAL_COLORS, REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFireLadder, drawGear, drawWaltz, drawRealmGate, drawRealmStone, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawPortal, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
@@ -17,7 +17,7 @@ import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player } from './sim'
-import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FIRE_ESCAPE, GEAR, FROST_CYCLE, LADDER, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FIRE_ESCAPE, GEAR, KITE, FROST_CYCLE, LADDER, ICE, NITRO, PHYS, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -293,6 +293,7 @@ export class Renderer {
     for (const o of w.enemies) keep(o)
     for (const o of w.projectiles) keep(o)
     for (const o of w.crates) keep(o)
+    for (const o of w.kites) keep(o)
     if (w.boss) keep(w.boss)
     if (w.boss2) keep(w.boss2)
   }
@@ -313,6 +314,7 @@ export class Renderer {
     for (const o of w.enemies) mix(o)
     for (const o of w.projectiles) mix(o)
     for (const o of w.crates) mix(o)
+    for (const o of w.kites) mix(o)
     if (w.boss) mix(w.boss)
     if (w.boss2) mix(w.boss2)
     return () => {
@@ -1301,6 +1303,8 @@ export class Renderer {
     if (w.hasDraw) this.drawDrawbridgesHD(w, hdX, hdY)
     if (w.hasLadder) this.drawLaddersHD(w, hdX, hdY, dt)
     if (w.hasVehicle) this.drawVehiclesHD(w, hdX, hdY)
+    if (w.hasBamboo) this.drawBamboosHD(w, hdX, hdY)
+    if (w.hasKite) this.drawKitesHD(w, hdX, hdY)
     this.drawThingsHD(w, hdX, hdY)
     this.drawCratesHD(w, hdX, hdY)
     this.drawBossHD(w, hdX, hdY)
@@ -7907,8 +7911,8 @@ export class Renderer {
         this.drawIsland(b, pl, w.clock)
         continue
       }
-      // binilen araç (tekne, tramvay) ve saat dişlisinin tepsileri ekran çözünürlüğünde çizilir: drawVehiclesHD, drawGearsHD
-      if (pl.axis === 'v' || pl.axis === 'g') continue
+      // binilen araç (tekne, tramvay), saat dişlisinin tepsileri ve bambu yayları ekran çözünürlüğünde çizilir: drawVehiclesHD, drawGearsHD, drawBamboosHD
+      if (pl.axis === 'v' || pl.axis === 'g' || pl.axis === 'k') continue
       if (pl.axis === 'o') {
         // sema halkası: merkeze ince ip, turkuaz dönen tepsi
         const cx = Math.round(pl.cx!)
@@ -9163,6 +9167,70 @@ export class Renderer {
       const moving = pl.vs === 2 || pl.vs === 4
       // şehir kılığı seçer (Londra otobüsü telsiz, Lizbon 28, nehir tekneleri); tel ve ray drawVehicle içinde çizilir
       drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1, dir: pl.dir, city: this.city })
+    }
+  }
+
+  /** bambu yaylarının boyu (px): salın dik duruştaki üstünden altındaki ilk katı karoya; harita değişmez, bölümde bir kez ölçülür */
+  private bambooLen = new WeakMap<object, number>()
+
+  /**
+   * Bambu yayları (sim BAMBOO, Platform axis `k`): boğumlu yeşil bambu, salın konumu blend() ile ara değerli. Eğilme (bend)
+   * gövdeyi yayar, dolu bekleyişte (bt > 0) titrer; fırlatmadan sonra (vt) gövde savrulup durulur. Şerit fırlatma yönünü gösterir.
+   */
+  private drawBamboosHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    for (const pl of w.platforms) {
+      if (pl.axis !== 'k') continue
+      if (pl.x + 4 * T < cx || pl.x - 4 * T > cx + this.viewW || pl.y - 3 * T > cy + this.viewH || pl.y + 8 * T < cy) continue
+      let len = this.bambooLen.get(pl)
+      if (len === undefined) {
+        const tx = Math.floor((pl.cx! + T / 2) / T)
+        let ty = Math.floor(pl.cy! / T) + 1
+        while (ty < w.rows && ty - pl.cy! / T < 12 && !w.isSolid(tx, ty)) ty++
+        len = Math.max(T, ty * T - pl.cy!)
+        this.bambooLen.set(pl, len)
+      }
+      const bend = pl.bend ?? 0
+      drawBamboo(this.ctx, (pl.x + pl.w / 2 - cx) * sc, (pl.y - cy) * sc, sc, this.t, {
+        dir: pl.dir > 0 ? 1 : -1,
+        len,
+        ox: pl.x - pl.cx!,
+        oy: pl.y - pl.cy!,
+        bend,
+        taut: (pl.bt ?? 0) > 0,
+        since: pl.vt ?? 9,
+      })
+    }
+  }
+
+  /**
+   * Uçurtmalar (sim KITE): tutamak konumu blend() ile ara değerli. Yolcusu yokken evinde dururken ya da dönerken ipi sarkık,
+   * terk edilip dönmeden önceki son 0,6 sn kanatları pırpır eder. Hat boyunca ince kesikli bir rüzgâr izi yolu gösterir.
+   */
+  private drawKitesHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    const c = this.ctx
+    for (const k of w.kites) {
+      const lo = Math.min(k.home, k.end)
+      const hi = Math.max(k.home, k.end)
+      if (hi + 4 * T < cx || lo - 4 * T > cx + this.viewW || k.y0 - 6 * T > cy + this.viewH || k.y0 + 3 * T < cy) continue
+      // yol izi: evden hat sonuna yayın üstünde seyrek noktalar (uzaktan nereye taşıyacağı okunur)
+      c.save()
+      c.fillStyle = 'rgba(255,255,255,0.32)'
+      const span = Math.max(1, Math.abs(k.end - k.home))
+      for (let d = 10; d < span; d += 14) {
+        const a = d / span
+        const px = k.home + k.dir * d
+        const py = k.y0 - KITE.swell * Math.sin(Math.PI * a)
+        c.beginPath()
+        c.arc((px - cx) * sc, (py - cy) * sc, sc * 0.7, 0, Math.PI * 2)
+        c.fill()
+      }
+      c.restore()
+      const ride = (w.player.hang === 3 && w.kites[w.player.kite] === k) || (!!w.partner && w.partner.hang === 3 && w.kites[w.partner.kite] === k)
+      // bırakılmış uçurtma dönmeden son 0,6 sn pırpır eder (lonely yolcusuz geçen süre, KITE.lonely'de döner)
+      const warn = k.s === 2 ? Math.max(0, (k.lonely - (KITE.lonely - 0.6)) / 0.6) : 0
+      drawKite(c, (k.x - cx) * sc, (k.y - cy) * sc, sc, this.t, { dir: k.dir, ride, v: k.v, back: k.s === 3, warn })
     }
   }
 

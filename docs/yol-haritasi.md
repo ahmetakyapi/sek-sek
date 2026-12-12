@@ -58,10 +58,10 @@ Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen p
 | Mekanik | Nerede | Kısa kural taslağı |
 |---|---|---|
 | Yangın merdiveni `` ` `` | New York | ✅ 12 Aralık 2026: altına gelene iner (0,25 sn sallanır, sonra iner), halat gibi tutunulur ve tırmanılır, yanında kimse kalmayınca 2,5 sn sonra toplanır (`bolumler.md`) |
-| Bambu yayı | Tokyo, Kyoto | üstüne basınca eğilir, bırakınca yönlü fırlatır (yayın yönlü akrabası) |
+| Bambu yayı `ı` `ğ` | Tokyo, Kyoto | ✅ 12 Aralık 2026: üstünde durana eğilir (0,75 sn dolar, gıcırdar, 0,5 sn sonra kendiliğinden fırlatır: ~10,5 karo öte, ~5,7 karo yukarı); zıplayan o anki eğilmeyle fırlar, titrerken zıplayan en uzağa (~12 karo); `ı` sağa, `ğ` sola (`bolumler.md`) |
 | Vals pisti | Viyana ikinci parça | ritimle yön değiştiren kayan zemin (bandın 3/4 tempolu akrabası) · ✅ `ş` 12 Aralık 2026 |
 | Dönen saat dişlisi | Prag ikinci parça | saat yönünde dönen platform, tepede kısa bekler · ✅ `ç` 12 Aralık 2026 |
-| Uçurtma ipi | Pekin | rüzgârla yükselen tutunma noktası (halatın havadaki akrabası) |
+| Uçurtma ipi `ü` | Pekin | ✅ 12 Aralık 2026: tutamağa asılanı rüzgârın yönünde (rüzgârsız: hattın uzun yanına) `|` ya da duvara dek 4,5 karo/sn taşır, yol ortasında 2 karo yükselir; zıplayan hızını yanına alır, bırakılan 2 sn sonra evine döner (`bolumler.md`) |
 
 Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister (`yeni-mekanik`); şehir haritası mekanik bitmeden çizilmez.
 

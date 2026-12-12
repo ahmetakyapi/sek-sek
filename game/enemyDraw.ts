@@ -7228,3 +7228,201 @@ export function drawThing(
     end(c)
   }
 }
+
+/**
+ * Bambu yayı (sim BAMBOO, Platform axis `k`): (x, y) salın o anki üst ortası (ekran pikseli). Japon bahçesinin taze yeşil
+ * bambusu: dipteki toprak yığınından eğik yükselen boğumlu gövde (boğumlarda koyu halka ve ışık), üst boğumlardan sarkan mızrak
+ * yapraklar, tepede iple bağlanmış iki kısa kamıştan sal ve salın ucunda fırlatma yönüne uçuşan kırmızı-beyaz kâğıt şerit
+ * (shide): yön uzaktan okunur. o.dir fırlatma yönü (bambu öbür yana eğik dikilmiştir), o.len salın dik duruştaki üstünden zemine
+ * (px), o.ox / o.oy salın dik duruşundan kayması (px; eğildikçe büyür), o.bend eğilme (0..1), o.taut gerili mi (dolu: titrer,
+ * gövdede gerilme parıltısı; renk değil hareket ve parlaklık), o.since son fırlatmadan beri sn (gövde ileri geri sallanıp durulur).
+ */
+export function drawBamboo(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { dir: 1 | -1; len: number; ox: number; oy: number; bend: number; taut: boolean; since: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const GREEN = '#6fae3e'
+    const DEEP = '#3f7424'
+    const PALE = '#b8e07c'
+    const d = o.dir
+    // fırlatmadan sonra gövde fırlatma yönüne savrulup sönerek durulur (yalnız çizim; sal fizikte dik)
+    const wob = o.since < 1.2 ? Math.exp(-o.since * 6) * Math.sin(o.since * 26) * 5 : 0
+    const jig = o.taut ? Math.sin(t * 70) * 0.6 : 0
+    const tipX = d * wob + jig
+    const tipY = -Math.abs(wob) * 0.25
+    // dip: salın dik duruşundan zemine; bambu fırlatma yönünün tersine eğik dikilir (dip fırlatma yönünde)
+    const lean = Math.min(22, o.len * 0.42)
+    const bx = -o.ox + d * lean
+    const by = -o.oy + o.len
+    // gövde: dipten uca ikinci dereceden eğri; eğildikçe yay eğilme yanına (fırlatmanın tersine) şişer
+    const bow = 2.5 + 9 * o.bend
+    const mx = (bx + tipX) / 2
+    const my = (by + tipY + 3) / 2
+    const ln = Math.hypot(tipX - bx, tipY + 3 - by) || 1
+    // gövdeye dik birim (eğilme yanına bakan)
+    let nx = -(tipY + 3 - by) / ln
+    let ny = (tipX - bx) / ln
+    if (nx * -d < 0) {
+      nx = -nx
+      ny = -ny
+    }
+    const kx = mx + nx * bow
+    const ky = my + ny * bow
+    const at = (s: number): [number, number] => {
+      const u = 1 - s
+      return [u * u * bx + 2 * u * s * kx + s * s * tipX, u * u * by + 2 * u * s * ky + s * s * (tipY + 3)]
+    }
+    // dipteki toprak ve yanında küçük bir filiz
+    ell(c, bx, by, 5.2, 1.8, '#6b4a2e', '#3e2a18')
+    dab(c, bx - 1.5, by - 0.6, 2.4, 0.6, 'rgba(255,232,190,0.25)')
+    line(c, [bx + d * 3.4, by, bx + d * 4.2, by - 5], 1.1, '#7cba48')
+    line(c, [bx + d * 4.2, by - 5, bx + d * 6.6, by - 6.6], 0.8, '#8ccc54', false)
+    // gövde
+    const pts: number[] = []
+    for (let i = 0; i <= 12; i++) {
+      const [px, py] = at(i / 12)
+      pts.push(px, py)
+    }
+    line(c, pts, 3.4, GREEN)
+    // ışık yanı (sol üst) ve boğumlar
+    const glint: number[] = []
+    for (let i = 0; i <= 12; i++) {
+      const [px, py] = at(i / 12)
+      glint.push(px - 0.8, py - 0.3)
+    }
+    line(c, glint, 0.7, PALE, false)
+    const nodes = Math.max(2, Math.round(o.len / 11))
+    for (let i = 1; i <= nodes; i++) {
+      const s = i / (nodes + 1)
+      const [px, py] = at(s)
+      const [qx, qy] = at(Math.min(1, s + 0.02))
+      const tl = Math.hypot(qx - px, qy - py) || 1
+      const ex = (-(qy - py) / tl) * 2.3
+      const ey = ((qx - px) / tl) * 2.3
+      line(c, [px - ex, py - ey, px + ex, py + ey], 1, DEEP)
+      dab(c, px - ex * 0.5 - 0.4, py - ey * 0.5 - 0.6, 0.7, 0.45, 'rgba(240,255,210,0.7)')
+    }
+    // gerilme parıltısı: eğildikçe gövdenin dış yayında açık çizgiler (dolunca titreyerek parlar)
+    if (o.bend > 0.35) {
+      c.globalAlpha = Math.min(1, (o.bend - 0.35) * 1.6) * (o.taut ? 0.75 + 0.25 * Math.sin(t * 30) : 0.6)
+      for (const s of [0.3, 0.5, 0.7]) {
+        const [px, py] = at(s)
+        line(c, [px - nx * 3.2, py - ny * 3.2, px - nx * 5, py - ny * 5], 0.5, '#fffbe0', false)
+      }
+      c.globalAlpha = 1
+    }
+    // yapraklar: üst boğumlardan, eğilme ve esintiyle sallanır
+    const leaf = (s: number, side: number, ph: number, size: number) => {
+      const [px, py] = at(s)
+      const a = side * (0.7 + 0.25 * Math.sin(t * 1.4 + ph)) + d * o.bend * 0.6 + (o.taut ? Math.sin(t * 40 + ph) * 0.08 : 0)
+      const ca = Math.cos(a)
+      const sa = Math.sin(a)
+      const L = size
+      const W = size * 0.22
+      const P = (u: number, v: number) => [px + ca * u - sa * v, py + sa * u + ca * v]
+      poly(c, [...P(0, 0), ...P(L * 0.35, -W), ...P(L, 0), ...P(L * 0.35, W)], side > 0 ? '#7cc04a' : '#66a83a', '#3f7424')
+      line(c, [...P(0.5, 0), ...P(L * 0.85, 0)], 0.3, 'rgba(230,255,200,0.6)', false)
+    }
+    leaf(0.62, -1, 0.3, 7.5)
+    leaf(0.66, 1, 1.7, 6.5)
+    leaf(0.82, 1, 2.9, 8)
+    leaf(0.86, -1, 4.1, 6)
+    // kâğıt şerit (shide): salın ucundan fırlatma yönüne uçuşur; dolarken hızlanır
+    const flap = t * (5 + o.bend * 7)
+    const sh: number[] = []
+    for (let i = 0; i <= 4; i++) sh.push(tipX + d * (2 + i * 2.6), tipY + 2.5 + i * 0.9 + Math.sin(flap - i * 0.9) * (0.5 + i * 0.35))
+    line(c, sh, 1.6, '#e0463a')
+    for (let i = 1; i <= 4; i += 2) dab(c, sh[i * 2], sh[i * 2 + 1], 1, 0.7, '#fff6e8')
+    // sal: iki kısa kamış üst üste, ortada çapraz ip
+    const sx = tipX
+    const sy = tipY
+    poly(c, [sx - 8, sy + 0.4, sx + 8, sy + 0.4, sx + 8, sy + 2.9, sx - 8, sy + 2.9], '#8cc152', '#4e8a2e')
+    poly(c, [sx - 7.2, sy + 3, sx + 7.2, sy + 3, sx + 7.2, sy + 5.4, sx - 7.2, sy + 5.4], '#78ae44', '#3f7424')
+    line(c, [sx - 7.6, sy + 1, sx + 7.6, sy + 1], 0.45, 'rgba(240,255,210,0.75)', false)
+    for (const ex of [-4.5, 4.5]) line(c, [sx + ex, sy + 0.4, sx + ex, sy + 2.9], 0.5, '#4e8a2e', false)
+    line(c, [sx - 1.6, sy + 0.2, sx + 1.6, sy + 5.6], 0.7, '#c8a066', false)
+    line(c, [sx + 1.6, sy + 0.2, sx - 1.6, sy + 5.6], 0.7, '#c8a066', false)
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Uçurtma ipi (sim KITE): (x, y) ipin ucundaki tutamak (ekran pikseli). Pekin'in kırlangıç uçurtması (sha yan): beyaz gövde,
+ * kırmızı-altın kanat bantları, mavi ayrıntılar, çatal kuyruk; kuyruktan rüzgâra savrulan iki uzun renkli şerit. Uçurtma tutamağın
+ * yukarısında, gideceği yöne (o.dir) doğru durur; ip hafif sarkık (yolcuyla gerilir). Tutamak, oyuncunun asıldığı tahta makara.
+ * Uçurtmanın önünde gidiş yönüne akan rüzgâr çizgileri yönü uzaktan okutur. o.ride yolcusu var mı, o.v hat boyunca hız (px/sn),
+ * o.back evine dönüyor mu, o.warn (0..1) dönmeden önceki pırpır (kanat titrer, şeritler düşer).
+ */
+export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { dir: 1 | -1; ride: boolean; v: number; back: boolean; warn: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const d = o.dir
+    const speed = Math.min(1, Math.abs(o.v) / 90)
+    // uçurtmanın yeri: tutamağın üstünde, gidiş yönüne; hızlandıkça öne yatar, esintiyle salınır
+    const bob = Math.sin(t * 1.7) * 2.2 + Math.sin(t * 0.63 + 1) * 1.4
+    const kx = d * (13 + speed * 9) + Math.sin(t * 1.1) * 1.6
+    const ky = -50 + bob + speed * 4
+    const tilt = d * (0.12 + speed * 0.18) + Math.sin(t * 1.3) * 0.06 + (o.warn > 0 ? Math.sin(t * 34) * 0.12 * o.warn : 0) + (o.back ? -d * 0.2 : 0)
+    // rüzgâr çizgileri: uçurtmanın çevresinde gidiş yönüne akar
+    for (let i = 0; i < 3; i++) {
+      const u = ((t * (26 + speed * 40) + i * 17) % 48) / 48
+      const wx = kx + d * (-24 + u * 48)
+      const wy = ky - 10 + i * 9
+      c.globalAlpha = Math.sin(u * Math.PI) * 0.5
+      line(c, [wx, wy, wx + d * 7, wy - 0.6, wx + d * 10, wy + 0.4], 0.5, '#ffffff', false)
+    }
+    c.globalAlpha = 1
+    // ip: tutamaktan uçurtmanın köprüsüne, ortası sarkık (yolcuyla gerili)
+    const bx = kx - Math.sin(tilt) * 3
+    const by = ky + 6
+    const sag = o.ride ? 2 : 7 + Math.sin(t * 1.2) * 1.2
+    const string: number[] = []
+    for (let i = 0; i <= 10; i++) {
+      const s = i / 10
+      string.push(bx * s, -3 + (by + 3) * s + Math.sin(Math.PI * s) * sag)
+    }
+    line(c, string, 0.55, '#3a2a20', false)
+    line(c, string, 0.28, '#fff4dc', false)
+    // kuyruk şeritleri: çatal kuyruğun uçlarından rüzgâra (gidişin tersine) savrulur
+    c.save()
+    c.translate(kx, ky)
+    c.rotate(tilt)
+    const droop = o.warn * 6 + (o.ride ? 0 : 3)
+    for (const [side, col] of [[-1, '#e0463a'], [1, '#f2c03e']] as const) {
+      const rb: number[] = []
+      for (let i = 0; i <= 7; i++) {
+        const u = i / 7
+        rb.push(side * 5 - d * u * (22 + speed * 10), 15 + u * (6 + droop) + Math.sin(t * (6 + speed * 6) - i * 0.9 + side) * (0.6 + u * 2.6))
+      }
+      line(c, rb, 1.5, col)
+      for (let i = 2; i <= 6; i += 2) dab(c, rb[i * 2], rb[i * 2 + 1], 0.9, 0.6, 'rgba(255,255,255,0.7)')
+    }
+    // kanatlar (titreşim uyarıda büyür): beyaz zemin, kırmızı bant, mavi uç
+    const flutter = Math.sin(t * 9) * (0.6 + o.warn * 1.6)
+    for (const s of [-1, 1]) {
+      poly(c, [0, -6, s * 6, -8.5 - flutter * 0.3, s * 17, -5 + flutter, s * 16, -1 + flutter, s * 7, 0.5, s * 2.6, 4], '#fbf3e4', '#b8a888')
+      poly(c, [s * 5.5, -7.2, s * 12, -6.4 + flutter * 0.6, s * 11.2, -2.8 + flutter * 0.6, s * 5, -1.6], '#d8362e', '#8a1e1a')
+      poly(c, [s * 13.6, -5.6 + flutter, s * 17, -5 + flutter, s * 16, -1 + flutter, s * 13, -1.8 + flutter], '#2f6fb3', '#1a3e66')
+      dab(c, s * 8.6, -4.4 + flutter * 0.6, 1.1, 1.1, '#f2c03e')
+    }
+    // çatal kuyruk ve gövde
+    for (const s of [-1, 1]) poly(c, [s * 1.2, 6, s * 2.8, 6.4, s * 6, 15.5, s * 4, 15.8], '#fbf3e4', '#b8a888')
+    poly(c, [0, -12, 3, -6, 2.6, 7, 0, 9, -2.6, 7, -3, -6], '#fbf3e4', '#b8a888')
+    poly(c, [0, -4, 2, -1, 0, 6, -2, -1], '#d8362e', '#8a1e1a')
+    lit(c, -0.8, -6, 1.6, 2.4)
+    // baş: kırlangıcın gözleri ve altın gaga çizgisi
+    for (const s of [-1, 1]) dab(c, s * 1.2, -8.6, 0.75, 0.75, '#1c1820')
+    line(c, [-1.4, -11, 0, -12.6, 1.4, -11], 0.5, '#f2c03e', false)
+    c.restore()
+    // tutamak: tahta makara (oyuncu buna asılır), ipin sargısı
+    ell(c, 0, 0, 3.4, 3.4, '#a8743a', '#5e3e1c')
+    ring(c, 0, 0, 2.2, 0.7, '#f3e6c4')
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * TAU + 0.4
+      line(c, [Math.cos(a) * 0.8, Math.sin(a) * 0.8, Math.cos(a) * 2.8, Math.sin(a) * 2.8], 0.35, '#5e3e1c', false)
+    }
+    dab(c, -1, -1.1, 1, 0.7, 'rgba(255,240,210,0.6)')
+  } finally {
+    end(c)
+  }
+}

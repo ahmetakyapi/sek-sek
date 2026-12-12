@@ -308,6 +308,51 @@ export function waltzPhase(clock: number, mirror = false): { dir: 1 | -1; beat: 
  */
 export const FIRE_ESCAPE = { fold: 2, warn: 0.25, drop: 240, stay: 2.5, rattle: 0.6, rise: 80 }
 
+/**
+ * Bambu yayı (`ı` sağa fırlatır: sola eğik dikilmiş; `ğ` sola fırlatır: sağa eğik dikilmiş; Tokyo, Kyoto; 12 Aralık 2026): yayın
+ * yönlü akrabası. Karo bambunun tepesidir: üstünde tek karoluk, yalnız yukarıdan basılan bir sal (Platform axis `k`; gövde
+ * fizikte boşluk, içinden geçilir). Üstünde duran (oyuncu ya da eş) bambuyu eğer: eğilme `charge` sn'de dolar (0 → 1), sal
+ * eğildiği yana `sway` px kayar ve `sink` px iner (yumuşak). Dolunca bambu gerilir: titrer, gıcırdar (`bambooCreak`, uyarı) ve
+ * `hold` sn sonra kendiliğinden fırlatır. Üstündeyken zıplayan o anki eğilmeyle fırlar: dikey hız `upLo` → `upHi`, yatay hız
+ * (eğildiği yönün tersine) `sideLo` → `sideHi` (eğilmeyle doğrusal). Gerilmişken (titrerken) zıplayan "tam zamanında" fırlar:
+ * iki hız `perfect` katı. Fırlayan `keep` sn boyunca havada yön tuşuyla az döner (FLING_CONTROL) ve zıplama tuşunu bıraksa da
+ * kısa zıplamaya düşmez: atış yayı oyuncunun elinden çok bambunun. Üstünden yürüyerek inen fırlamaz; bambu `back` sn'de doğrulur.
+ * Ölçüler `bolumler.md`'de (`tests/mechanics.test.ts` "bambu yayı" ölçer). Aynalı haritada `ı` ile `ğ` yer değiştirir.
+ */
+export const BAMBOO = { charge: 0.75, hold: 0.5, back: 0.12, sink: 10, sway: 6, upLo: 340, upHi: 450, sideLo: 120, sideHi: 230, perfect: 1.08, keep: 0.5 }
+/** bambudan fırlayan ya da uçurtmadan bırakan oyuncunun `Player.fling` süresince havadaki ivme katı (atış yayı korunur) */
+export const FLING_CONTROL = 0.15
+
+/**
+ * Uçurtma ipi (`ü`, Pekin; 12 Aralık 2026): halatın havadaki akrabası. Karo uçurtmanın ipinin ucundaki tutamaktır (karonun
+ * tepesine yakın, `y0`); uçurtma ipin üstünde süzülür (çizim). Havadaki oyuncunun gövdesinin üstü tutamağa değince tutunur
+ * (`Player.hang` 3), altında asılı kalır. Hattı tutamağın satırında, uçurtmanın gideceği yöne `|` işaretine ya da katı bir karoya
+ * dek uzanır (en çok `maxRun` karo). Yönü rüzgârdan: haritanın rüzgârı (`level.wind`) varsa onun estiği yöne, yoksa hattın uzun
+ * yanına (eşitse sağa; aynalı haritada sola). Tutunulunca `accel` ile hızlanıp `speed` px/sn ile hattın sonuna gider; rüzgâr
+ * gidiş yönünde estikçe (esinti dalgasıyla) `gust` katı kadar hızlanır. Yol boyunca süzülerek yükselip alçalır: tutamak
+ * hattın ortasında `swell` px yukarıda, iki ucunda kendi satırında (sinüs yayı). Hattın sonunda yolcusunu tutup havada bekler.
+ * Zıplayınca bırakılır: oyuncu uçurtmanın hızını yanına alır (momentum) ve `keep` sn havada az döner (FLING_CONTROL); dash da
+ * bırakır. Taşırken oyuncu taşa girecekse elinden kayar (kimse sıkışmaz). Bırakılan uçurtma olduğu yerde `lonely` sn bekler, sonra
+ * `back` px/sn ile evine döner; yolda (dönerken de) tutunan onu yeniden hattın sonuna götürür. Ölünce uçurtmalar evine döner.
+ */
+export const KITE = { speed: 72, accel: 260, gust: 0.25, back: 96, lonely: 2, swell: 2 * T, keep: 0.45, maxRun: 30, hang: 1 }
+
+/** uçurtma: ev (tutamağın x'i), hattın sonu, satır (tutamağın y'si), yön; anlık yer, hız (hat boyunca, px/sn), durum, boş süre */
+export interface Kite {
+  home: number
+  end: number
+  y0: number
+  dir: 1 | -1
+  x: number
+  y: number
+  /** hat boyunca hız (px/sn, gidiş yönünde artı) */
+  v: number
+  /** 0 evde · 1 yolcuyla gidiyor (sonda bekliyor) · 2 bırakıldı, bekliyor · 3 evine dönüyor */
+  s: 0 | 1 | 2 | 3
+  /** yolcusuz geçen süre (sn; en çok KITE.lonely) */
+  lonely: number
+}
+
 /** tam zamanında yay: yaya inerken zıplama basılıysa (tampon içinde) sekiş bu kat güçlü */
 export const PERFECT_SPRING = 1.22
 
@@ -462,8 +507,12 @@ export interface Player extends Box {
   deadTimer: number
   runTime: number
   landTimer: number
-  /** 0: serbest · 1: halatta · 2: teleferikte */
-  hang: 0 | 1 | 2
+  /** 0: serbest · 1: halatta · 2: teleferikte · 3: uçurtmada (KITE) */
+  hang: 0 | 1 | 2 | 3
+  /** tutunulan uçurtmanın sırası (World.kites); -1 yok */
+  kite: number
+  /** bambudan fırlayınca ya da uçurtmadan bırakınca kalan süre (sn): havada yön tuşu az döndürür (FLING_CONTROL) */
+  fling: number
   /** halattan bırakıldıktan sonra yeniden tutma beklemesi */
   regrab: number
   /** suyun içinde (gövdenin ortası W karosunda) */
@@ -503,8 +552,12 @@ export interface Portal extends Box {
 
 export interface Platform extends Box {
   /** x/y: gidip gelir · o: çember çizer (sema) · b: binince yükselen balon · h: horon halkası (ritimle zıplar) · f: yüzen ada (basınca batar) ·
-   *  v: binilen araç · g: saat dişlisinin tepsisi (GEAR; cx, cy, r, a0: kolun açısı) */
-  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v' | 'g'
+   *  v: binilen araç · g: saat dişlisinin tepsisi (GEAR; cx, cy, r, a0: kolun açısı) ·
+   *  k: bambu yayının salı (BAMBOO; cx, cy: dik duruşta salın yeri, dir: fırlatma yönü, bend, bt; vt: son fırlatmadan beri sn) */
+  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v' | 'g' | 'k'
+  /** bambu yayı: eğilme (0..1) ve gerili (dolu) kaldığı süre (sn) */
+  bend?: number
+  bt?: number
   /** yüzen ada: suyun altında kalacağı süre (sn); 0 ise yüzeyde (üstüne basılır) */
   under?: number
   /** binilen araç (v, VEHICLE): görünüm, durak (x), durum (0 durakta, 1 binildi, 2 gidiyor, 3 hattın sonunda, 4 dönüyor),
@@ -789,6 +842,11 @@ export class World {
   /** yangın merdiveni karosunun merdiveni (y * cols + x → ladders sırası) */
   private readonly ladderOf = new Map<number, number>()
   hasLadder = false
+  /** bambu yayları: salları platforms'ta (axis 'k') */
+  hasBamboo = false
+  /** uçurtmalar (KITE) */
+  readonly kites: Kite[] = []
+  hasKite = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
   private frostLast = -1
@@ -987,6 +1045,19 @@ export class World {
             this.set(tx, ty, SOLID)
             this.belts.set(ty * this.cols + tx, ch === '7' ? 1 : -1)
             this.hasBelt = true
+            break
+          case 'ı':
+          case 'ğ': {
+            // bambu yayı: karo bambunun tepesi; üstünde yalnız yukarıdan basılan sal (gövde boşluk). ı sağa, ğ sola fırlatır
+            const dir: 1 | -1 = ch === 'ı' ? 1 : -1
+            this.platforms.push({ x: px, y: py, w: T, h: 6, axis: 'k', min: 0, max: 0, dir, speed: 0, dx: 0, dy: 0, cx: px, cy: py, bend: 0, bt: 0, vt: 9 })
+            this.hasBamboo = true
+            break
+          }
+          case 'ü':
+            // uçurtma ipi: karo tutamağın yeri; hattı satırın boyunca rüzgârın estiği yöne
+            this.kites.push(this.makeKite(row, tx, ty))
+            this.hasKite = true
             break
           case 'ş':
             // vals pisti: fizikte taş; yönü saatten (üstünde duranı updatePlayer bant gibi taşır)
@@ -1353,6 +1424,65 @@ export class World {
     return { x, y, w, h: 6, axis: 'v', min, max, dir, speed: VEHICLE.speed, dx: 0, dy: 0, look, home: x, vs: 0, vt: 0, vl: VEHICLE.lonely }
   }
 
+  /**
+   * Uçurtma (KITE): hattı tutamağın satırında, gideceği yöne durak karosuna (VEHICLE_STOP: `|`, duvar, öbür katı karolar) dek.
+   * Yön haritanın rüzgârından (aynalı haritada rüzgâr da ters eser); rüzgârsız haritada uzun yana (eşitse sağa, aynada sola).
+   */
+  private makeKite(row: string, tx: number, ty: number): Kite {
+    const stop = (c: string | undefined) => c === undefined || VEHICLE_STOP.includes(c)
+    const run = (d: 1 | -1) => {
+      let n = 0
+      while (n < KITE.maxRun && !stop(row[tx + d * (n + 1)])) n++
+      return n
+    }
+    const right = run(1)
+    const left = run(-1)
+    const wind = this.level.wind ?? 0
+    const dir: 1 | -1 = wind > 0 ? 1 : wind < 0 ? -1 : right > left ? 1 : right < left ? -1 : this.level.mirror ? -1 : 1
+    const home = tx * T + T / 2
+    const y0 = ty * T + 2
+    return { home, end: home + dir * (dir > 0 ? right : left) * T, y0, dir, x: home, y: y0, v: 0, s: 0, lonely: KITE.lonely }
+  }
+
+  /** haritanın o anki rüzgârı (px/sn; esinti dalgası ve Fırtına dahil): oyuncunun hedef hızına ve uçurtmanın hızına katılır */
+  private windAt(): number {
+    const L = this.level
+    return !L.wind ? 0 : L.storm ? L.wind * Math.sin(this.time * STORM.freq) : L.wind * (0.55 + 0.45 * Math.sin(this.time * 1.1))
+  }
+
+  /**
+   * Uçurtmalar (KITE): yolcusu varken hattın sonuna gider (rüzgâr gidiş yönünde estikçe hızlanır), sonda bekler; bırakılınca
+   * olduğu yerde `lonely` sn bekler, sonra evine döner. Tutamağın yüksekliği hattaki yerinden (sinüs yayı). Yolcuyu taşımak
+   * oyuncunun adımında (updateHang): o, tutamağın altına asılır.
+   */
+  private updateKites(dt: number) {
+    const bodies = [this.player, ...(this.partner ? [this.partner] : [])]
+    this.kites.forEach((k, i) => {
+      const ridden = bodies.some((b) => !b.dead && b.hang === 3 && b.kite === i)
+      k.lonely = ridden ? 0 : Math.min(KITE.lonely, k.lonely + dt)
+      const along = (k.x - k.home) * k.dir
+      const span = Math.abs(k.end - k.home)
+      let a = along
+      if (ridden) {
+        k.s = 1
+        const top = KITE.speed + KITE.gust * Math.max(0, this.windAt() * k.dir)
+        k.v = Math.min(top, k.v + KITE.accel * dt)
+        a = Math.min(span, along + k.v * dt)
+        if (a >= span) k.v = 0
+      } else {
+        if (k.s === 1) k.s = 2
+        if (k.s === 2 && k.lonely >= KITE.lonely) k.s = 3
+        if (k.s === 3) {
+          a = Math.max(0, along - KITE.back * dt)
+          if (a <= 0) k.s = 0
+        }
+        k.v = 0
+      }
+      k.x = k.home + a * k.dir
+      k.y = k.y0 - KITE.swell * (span > 0 ? Math.sin((Math.PI * a) / span) : 0)
+    })
+  }
+
   /** binilen aracın bir adımı (VEHICLE): durakta bekler, binilince kalkar, hattın sonunda durur, kimse kalmayınca döner */
   private updateVehicle(pl: Platform, dt: number) {
     const p = this.player
@@ -1558,6 +1688,8 @@ export class World {
       glide: GLIDE.time,
       gliding: false,
       realmLock: -1,
+      kite: -1,
+      fling: 0,
     }
   }
 
@@ -1731,6 +1863,7 @@ export class World {
     if (this.hasDraw) this.updateDraw(clock0)
     if (this.hasGear || this.hasWaltz) this.clockCues(clock0)
     if (this.hasLadder) this.updateLadders(dt)
+    if (this.hasKite) this.updateKites(dt)
     this.updateCrumbles(dt)
     this.updateRhythm()
     if (this.hasFrost) this.updateFrost()
@@ -1901,6 +2034,8 @@ export class World {
       }
     // yangın merdiveni: köpek merdivenin dibinde, oyuncu inmesini bekleyip tırmanırken oturur
     for (const l of this.ladders) pad(l.tx * T, l.top * T, l.tx * T + T, (l.bottom + 3) * T, 3 * T, 3 * T, 3 * T)
+    // uçurtma: köpek uçamaz; hattın boyunca ve altında oturur (bambu salı platformların genel kutusunda)
+    for (const k of this.kites) pad(Math.min(k.home, k.end) - T, k.y0 - KITE.swell, Math.max(k.home, k.end) + T, k.y0 + 2 * T, 3 * T, 3 * T, 4 * T)
   }
 
   /** köpeği yeniden doğuş yerine (ya da verilen ayak noktasına) koyar: iz silinir, bekler */
@@ -1946,6 +2081,10 @@ export class World {
         pl.dy = ny - pl.y
         pl.y = ny
         if (ridden && p.onPlatform === pl) p.y = pl.y - p.h
+        continue
+      }
+      if (pl.axis === 'k') {
+        this.updateBamboo(pl, dt)
         continue
       }
       if (pl.axis === 'g') {
@@ -2014,6 +2153,64 @@ export class World {
         p.y = pl.y - p.h
       }
     }
+  }
+
+  /**
+   * Bambu yayı (BAMBOO): üstünde duran (oyuncu ya da eş) eğer; dolunca gerilir (uyarı), `hold` sn sonra kendiliğinden fırlatır.
+   * Kimse yokken `back` sn'de doğrulur. Salın yeri eğilmeden: eğildiği yana kayar, iner; üstündekini taşır.
+   */
+  private updateBamboo(pl: Platform, dt: number) {
+    const riders = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead && b.grounded && b.onPlatform === pl)
+    pl.vt = Math.min(9, pl.vt! + dt)
+    if (riders.length) {
+      const before = pl.bend!
+      pl.bend = Math.min(1, before + dt / BAMBOO.charge)
+      if (pl.bend >= 1) {
+        if (before < 1) this.events.push({ type: 'bambooCreak', x: pl.x + pl.w / 2, y: pl.y })
+        pl.bt = pl.bt! + dt
+        if (pl.bt >= BAMBOO.hold) for (const r of riders) this.flingFrom(r, pl, false)
+      }
+    } else {
+      pl.bend = Math.max(0, pl.bend! - dt / BAMBOO.back)
+      pl.bt = 0
+    }
+    const e = pl.bend! * pl.bend! * (3 - 2 * pl.bend!)
+    const nx = pl.cx! - pl.dir * BAMBOO.sway * e
+    const ny = pl.cy! + BAMBOO.sink * e
+    pl.dx = nx - pl.x
+    pl.dy = ny - pl.y
+    pl.x = nx
+    pl.y = ny
+    const p = this.player
+    if (!p.dead && p.onPlatform === pl) {
+      if (pl.dx !== 0 && !this.boxHitsSolid(p.x + pl.dx, p.y, p.w, p.h)) p.x += pl.dx
+      p.y = pl.y - p.h
+    }
+  }
+
+  /**
+   * Bambudan fırlatma: o anki eğilmeyle (BAMBOO upLo..upHi, sideLo..sideHi), fırlatma yönüne; zıplayan gerilmişken basarsa tam
+   * zamanında (`perfect` katı). Bambu fırlatınca boşalır (doğrulması updateBamboo'da).
+   */
+  private flingFrom(q: Player, pl: Platform, jumped: boolean) {
+    const c = pl.bend!
+    const perfect = jumped && pl.bt! > 0
+    const k = perfect ? BAMBOO.perfect : 1
+    q.vy = -(BAMBOO.upLo + (BAMBOO.upHi - BAMBOO.upLo) * c) * k
+    q.vx = pl.dir * (BAMBOO.sideLo + (BAMBOO.sideHi - BAMBOO.sideLo) * c) * k
+    q.y = pl.y - q.h
+    q.facing = pl.dir
+    q.fling = BAMBOO.keep
+    q.grounded = false
+    q.onPlatform = null
+    q.coyote = 0
+    q.buffer = 0
+    q.canDash = true
+    q.dashTime = 0
+    pl.bt = 0
+    pl.vt = 0
+    if (perfect) this.events.push({ type: 'perfect' })
+    this.events.push({ type: 'bambooFling', x: pl.x + pl.w / 2, y: pl.y, power: c })
   }
 
   /** ritim takımı şu an katı mı (saatten; aynalı haritada da aynı ritim) */
@@ -2110,6 +2307,7 @@ export class World {
     p.wallLock = Math.max(0, p.wallLock - dt)
     p.dropTimer = Math.max(0, p.dropTimer - dt)
     p.landTimer = Math.max(0, p.landTimer - dt)
+    p.fling = Math.max(0, p.fling - dt)
     // uçuş tüyü: süre her durumda akar; bitmesine `warn` kala bir kez uyarı sesi (halka render'da nabız gibi soluklaşır)
     if (p.fly > 0) {
       const before = p.fly
@@ -2140,6 +2338,7 @@ export class World {
     if (p.hang === 0 && p.regrab <= 0 && !p.grounded && p.dashTime <= 0) this.tryGrab()
     if (p.hang !== 0) {
       p.wing = false
+      p.fling = 0
       this.refillAir(p)
       if (this.updateHang(dt, input, ix, iy)) {
         // halatta tırmanırken de evren kapısından geçilir
@@ -2177,12 +2376,13 @@ export class World {
       p.dashTime = PHYS.dashTime * (this.level.shortDash ? SHORT_DASH.time : 1)
       p.canDash = false
       p.gliding = false
+      p.fling = 0
       p.grounded = false
       p.onPlatform = null
       this.events.push({ type: 'dash' })
     }
 
-    const wind = !this.level.wind ? 0 : this.level.storm ? this.level.wind * Math.sin(this.time * STORM.freq) : this.level.wind * (0.55 + 0.45 * Math.sin(this.time * 1.1))
+    const wind = this.windAt()
     this.windNow = wind
 
     if (p.dashTime > 0) {
@@ -2217,6 +2417,8 @@ export class World {
       } else accel = ix !== 0 ? PHYS.accelAir : PHYS.dragAir
       if (p.swim) accel = 520
       if (p.wallLock > 0) accel *= 0.25
+      // bambudan fırlayan, uçurtmadan bırakan: atış yayı korunur, yön tuşu az döndürür
+      if (p.fling > 0 && !p.grounded) accel *= FLING_CONTROL
       if (p.vx < target) p.vx = Math.min(target, p.vx + accel * dt)
       else if (p.vx > target) p.vx = Math.max(target, p.vx - accel * dt)
 
@@ -2224,7 +2426,7 @@ export class World {
       // aşağı basan dalar (9 Aralık 2026, kullanıcı: su altı geçitlerine girmek zordu; yalnız batarak iniliyordu)
       const dive = p.swim && iy > 0
       let g = p.swim ? PHYS.swimGravity * (dive ? PHYS.swimDiveG : 1) : PHYS.gravity
-      if (p.vy < 0 && !input.jump && !p.swim) g *= PHYS.lowJumpMul
+      if (p.vy < 0 && !input.jump && !p.swim && p.fling <= 0) g *= PHYS.lowJumpMul
       const moon = this.level.lowGravity && !p.swim
       if (moon) g *= MOON.gravity
       if (this.level.heavy && !p.swim) g *= HEAVY.gravity
@@ -2254,6 +2456,7 @@ export class World {
       if (p.swim) {
         p.canDash = true
         p.wing = false
+        p.fling = 0
         this.refillAir(p)
         // kulaç: her zıplama basışı; başı yüzeye yakınsa sudan sıçrayarak çıkar
         if (p.buffer > 0 && p.strokeCool <= 0) {
@@ -2276,7 +2479,11 @@ export class World {
 
       // zıplama
       if (p.buffer > 0 && !p.swim) {
-        if (p.grounded || p.coyote > 0) {
+        if (p.grounded && p.onPlatform?.axis === 'k') {
+          // bambu yayının salından zıplayan bambunun eğilmesiyle fırlar (BAMBOO)
+          this.flingFrom(p, p.onPlatform, true)
+          this.events.push({ type: 'jump' })
+        } else if (p.grounded || p.coyote > 0) {
           p.vy = -PHYS.jumpV
           p.buffer = 0
           p.coyote = 0
@@ -2328,6 +2535,7 @@ export class World {
 
     if (p.grounded) {
       p.wing = false
+      p.fling = 0
       this.refillAir(p)
       // yürüyen bant üstündekini taşır (yatay hızına dokunmadan; duvara dayanınca durur)
       if (p.belt && p.dashTime <= 0) this.moveX(p.belt * BELT.speed * dt)
@@ -2431,6 +2639,23 @@ export class World {
         }
       }
     }
+    // uçurtma: gövdenin üstü (eller) tutamağa değince; tutamağın altına asılır
+    if (!p.hang && this.hasKite) {
+      const cx = p.x + p.w / 2
+      const i = this.kites.findIndex((k) => Math.abs(k.x - cx) <= 7 && p.y >= k.y - 8 && p.y <= k.y + 9)
+      if (i >= 0) {
+        const k = this.kites[i]
+        const nx = k.x - p.w / 2
+        const ny = k.y + KITE.hang
+        if (!this.boxHitsSolid(nx, ny, p.w, p.h)) {
+          p.x = nx
+          p.y = ny
+          p.hang = 3
+          p.kite = i
+          if (k.s !== 1) this.events.push({ type: 'kiteFlap', x: k.x, y: k.y })
+        }
+      }
+    }
     if (p.hang) {
       p.vx = 0
       p.vy = 0
@@ -2455,10 +2680,43 @@ export class World {
     if (input.dashPressed) {
       // dash atınca bırakır, dash normal yoldan atılır
       p.hang = 0
+      p.kite = -1
       p.regrab = PHYS.regrab
       return false
     }
-    if (p.hang === 1) {
+    if (p.hang === 3) {
+      // uçurtma: tutamağın altında asılı gider; zıplayınca (ya da aşağı basınca) uçurtmanın hızıyla bırakır
+      const k = this.kites[p.kite]
+      const kvx = k.v * k.dir
+      // tutamağın dikey hızı: yayın eğimi × hat boyunca hız (yükselirken eksi)
+      const span = Math.abs(k.end - k.home)
+      const kvy = span > 0 ? ((-KITE.swell * Math.PI) / span) * Math.cos((Math.PI * (k.x - k.home) * k.dir) / span) * k.v : 0
+      const letGo = (vy: number) => {
+        release(vy, kvx)
+        p.kite = -1
+        p.fling = KITE.keep
+      }
+      if (p.buffer > 0) {
+        letGo(-PHYS.jumpV * 0.92 + Math.min(0, kvy))
+        if (ix !== 0) p.vx += ix * PHYS.run * 0.4
+        this.events.push({ type: 'jump' })
+        return false
+      }
+      if (input.down && iy > 0) {
+        letGo(Math.max(0, kvy))
+        return false
+      }
+      if (ix !== 0) p.facing = ix > 0 ? 1 : -1
+      const nx = k.x - p.w / 2
+      const ny = k.y + KITE.hang
+      // taşa sokmaz: uçurtma yolcusunu taşın içine taşıyacaksa oyuncu elinden kayar (düşer)
+      if (this.boxHitsSolid(nx, ny, p.w, p.h)) {
+        letGo(0)
+        return false
+      }
+      p.x = nx
+      p.y = ny
+    } else if (p.hang === 1) {
       if (p.buffer > 0) {
         release(-PHYS.jumpV * 0.92, ix * PHYS.run)
         this.events.push({ type: 'jump' })
@@ -3522,6 +3780,9 @@ export class World {
     for (const c of this.crates) Object.assign(c, { x: c.rx, y: c.ry, vy: 0, sunk: 0 })
     // yangın merdivenleri toplanır (yanına gelen yeniden indirir)
     for (const l of this.ladders) Object.assign(l, { ext: Math.min(FIRE_ESCAPE.fold, l.bottom - l.top + 1) * T, idle: 0, shake: 0 })
+    // bambular doğrulur, uçurtmalar evine döner
+    for (const pl of this.platforms) if (pl.axis === 'k') Object.assign(pl, { x: pl.cx, y: pl.cy, dx: 0, dy: 0, bend: 0, bt: 0, vt: 9 })
+    for (const k of this.kites) Object.assign(k, { x: k.home, y: k.y0, v: 0, s: 0, lonely: KITE.lonely })
     this.projectiles = []
     this.crumbles.clear()
     for (const t of this.turrets) t.timer = 0.9 + ((t.tx * 7 + t.ty * 3) % 10) / 10
@@ -3562,7 +3823,9 @@ function shrink(b: Box, n: number): Box {
 /* ── Anlık görüntü (çözücü ve testler için) ─────────────────── */
 export interface Snapshot {
   player: Omit<Player, 'onPlatform'> & { onPlatform: number }
-  platforms: Array<Pick<Platform, 'x' | 'y' | 'dir' | 'dx' | 'dy' | 'under' | 'vs' | 'vt' | 'vl'>>
+  platforms: Array<Pick<Platform, 'x' | 'y' | 'dir' | 'dx' | 'dy' | 'under' | 'vs' | 'vt' | 'vl' | 'bend' | 'bt'>>
+  /** uçurtmalar (kites sırasıyla): yer, hız, durum, boş süre */
+  kites: Array<Pick<Kite, 'x' | 'y' | 'v' | 's' | 'lonely'>>
   /** açılır köprülerin kalkık olup olmadığı (drawSpans sırasıyla) */
   draws: boolean[]
   /** yangın merdivenleri (ladders sırasıyla): inik uzunluk, boş kalma süresi, tıngırdama */
@@ -3600,7 +3863,8 @@ export function snapshot(w: World): Snapshot {
   const { onPlatform, ...rest } = w.player
   return {
     player: { ...rest, dashDir: [...rest.dashDir] as [number, number], onPlatform: onPlatform ? w.platforms.indexOf(onPlatform) : -1 },
-    platforms: w.platforms.map((p) => ({ x: p.x, y: p.y, dir: p.dir, dx: p.dx, dy: p.dy, under: p.under, vs: p.vs, vt: p.vt, vl: p.vl })),
+    platforms: w.platforms.map((p) => ({ x: p.x, y: p.y, dir: p.dir, dx: p.dx, dy: p.dy, under: p.under, vs: p.vs, vt: p.vt, vl: p.vl, bend: p.bend, bt: p.bt })),
+    kites: w.kites.map((k) => ({ x: k.x, y: k.y, v: k.v, s: k.s, lonely: k.lonely })),
     draws: w.drawSpans.map((s) => s.up),
     ladders: w.ladders.map((l) => [l.ext, l.idle, l.shake]),
     crumbles: [...w.crumbles].map(([k, v]) => [k, { ...v }]),
@@ -3638,6 +3902,7 @@ export function restore(w: World, s: Snapshot) {
   Object.assign(w.player, rest, { dashDir: [...rest.dashDir], onPlatform: onPlatform >= 0 ? w.platforms[onPlatform] : null })
   s.platforms.forEach((p, i) => Object.assign(w.platforms[i], p))
   s.draws.forEach((up, i) => (w.drawSpans[i].up = up))
+  s.kites.forEach((k, i) => Object.assign(w.kites[i], k))
   s.ladders.forEach(([ext, idle, shake], i) => Object.assign(w.ladders[i], { ext, idle, shake }))
   w.crumbles.clear()
   for (const [k, v] of s.crumbles) w.crumbles.set(k, { ...v })

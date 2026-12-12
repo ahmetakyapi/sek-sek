@@ -248,6 +248,13 @@ export const UI_EN: Record<string, string> = {
   'Taş gibi katı; üstünde duranı bant gibi taşır ama yönü vals ölçüsüyle döner: üç vuruş sağa, üç vuruş sola. Üçüncü vuruşta lambalar yanıp söner, yön değişecek demektir.':
     'Solid as stone; carries whoever stands on it like a belt, but its direction turns with the waltz: three beats right, three beats left. On the third beat the lamps blink: the direction is about to change.',
   'Yangın Merdiveni': 'Fire Escape',
+  'Bambu Yayı (Sağa)': 'Bamboo Spring (Right)',
+  'Bambu Yayı (Sola)': 'Bamboo Spring (Left)',
+  'Uçurtma': 'Kite',
+  'Salın üstünde dur: bambu eğilir, yaklaşık 0,75 saniyede dolup gıcırdar, yarım saniye sonra seni şeridin gösterdiği yana fırlatır (yaklaşık 6 karo yukarı, 10 karo öteye). Dolu titrerken zıplarsan en uzağa gider; hemen zıplarsan kısa sıçrar. Altında zemin olsun, önünde boşluk bırak.':
+    'Stand on the slats: the bamboo bends, fills up in about 0.75 seconds and creaks, then half a second later it flings you the way its ribbon points (about 6 tiles up and 10 tiles across). Jump while it trembles at full bend to go the farthest; jump straight away for a short hop. Put ground under it and leave open space in front.',
+  'Tutamağa zıplayıp asıl: uçurtma seni rüzgârın yönünde (rüzgâr yoksa hattın uzun yanına) ray sonuna ya da duvara kadar taşır, yolun ortasında iki karo yükselir. Zıplayınca hızınla bırakır. Bırakılan uçurtma iki saniye sonra evine döner. Hattın sonu bir iniş yerinin üstünde bitsin.':
+    'Jump up and hang from the reel: the kite carries you with the wind (with no wind, toward the longer side of its line) until a rail end or a wall, rising two tiles mid-way. Jump to let go and keep your speed. A kite left alone flies back home after two seconds. End its line above a landing spot.',
   'Üst üste karolar tek merdiven: altına gelince iner, zıplayıp tutun ve tırman. Yanında kimse kalmayınca toplanır. Alt ucu yerden en çok 2 karo yukarıda bitsin.':
     'Tiles stacked on top of each other form one ladder: it drops when you step under it, so jump, grab and climb. It folds back up when nobody is near. Its bottom end should stop at most 2 tiles above the ground.',
   'Üç karo yan yana, suyun en üst satırına koy (altı su). Binince kalkar, hattın öbür ucuna (ray sonu | ya da kıyı) gider; inince birkaç saniyede durağına döner.':

@@ -692,6 +692,21 @@ export class Sound {
         // yangın merdiveni iniyor: kayan demirin makamdan inen dört yumuşak çınlaması ve tok bir oturuş
         ;[7, 5, 4, 2].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.03, now + i * 0.07, 0.2))
         return this.tone(150 * vary, 0.18, 'sine', 0.04, -30, now + 0.3)
+      case 'bambooCreak':
+        // bambu yayı gerildi, birazdan fırlatacak: kuru kamışın iki kısık, tahta gibi gıcırtısı ve yaprak hışırtısı
+        this.tone(240 * vary, 0.16, 'triangle', 0.03, -60, now)
+        this.tone(300 * vary, 0.12, 'triangle', 0.025, -70, now + 0.14)
+        return this.noise(0.22, 0.012, 3200, now, 0.7, 'bandpass')
+      case 'bambooFling':
+        // bambu fırlattı: tok bir "vınn" (yükselen sinüs), boşalan kamışın tıkırtısı ve yaprakların hışırtısı
+        this.tone(170 * vary, 0.26, 'sine', 0.06, 260, now)
+        this.noise(0.05, 0.03, 1500 * vary, now, 1.2, 'bandpass')
+        return this.noise(0.3, 0.02, 4200, now + 0.04, 0.6, 'bandpass')
+      case 'kiteFlap':
+        // uçurtma rüzgârı aldı: kumaşın pır-pır dolması (üç kısa hışırtı) ve makamdan yükselen iki yumuşak çan
+        ;[0, 0.07, 0.13].forEach((d) => this.noise(0.06, 0.018, 1800 * vary, now + d, 0.9, 'bandpass'))
+        this.chime(this.scaleNote(4, 1), 0.025, now + 0.08, 0.3)
+        return this.chime(this.scaleNote(7, 1), 0.025, now + 0.2, 0.4)
       case 'perfect':
         ;[0, 4, 7, 12].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.05, now + i * 0.04, 0.35))
         return

@@ -35,6 +35,7 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `7 8` yürüyen bant (sağa, sola) · `9` kanat halkası · `0` evren kapısı · `(` güneş taşı (Gün Evreni'nde katı) · `)` gölge taşı (Gölge Evreni'nde katı) ·
 `-` kanal teknesi, `/` tramvay (binilen araç; hattın sonu `|` ya da duvar) · `,` açılır köprü · `ç` saat dişlisi (Prag) · `ş` vals pisti (Viyana) (Avrupa Defteri; aşağıda "Tasarım tuzakları").
 `` ` `` yangın merdiveni (Amerika Defteri, New York: altına gelene iner, halat gibi tırmanılır; aşağıda "Tasarım tuzakları").
+`ı ğ` bambu yayı (`ı` sağa, `ğ` sola fırlatır; Tokyo, Kyoto) · `ü` uçurtma ipi (asılana rüzgârla taşır; Pekin) (Asya Defteri; aşağıda "Tasarım tuzakları").
 
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
@@ -286,6 +287,42 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   yanına sahanlık (`=`) koy: tırmanan oraya çıkar. Hatıra, pul, nazarı merdivenin sütununa koyma. Çizim `enemyDraw.ts`
   `drawFireLadder` (`render.ts` `drawLaddersHD`: demir korkuluk, kayan alt kol, tıngırtıda titrer); zemin önbelleğine girmez
   (`terrainDraw.ts` `tileOf`). Düzenleyicide de karo (`` ` ``), ses `audio.ts` `ladderRattle` / `ladderDrop`.
+- `ı ğ` bambu yayı (Asya Defteri, Tokyo, Kyoto; `sim.ts` BAMBOO, FLING_CONTROL, 12 Aralık 2026): yayın yönlü akrabası. Karo
+  bambunun tepesidir: tek karoluk, yalnız yukarıdan basılan sal (Platform axis `k`; gövde fizikte boşluk). `ı` sola eğik dikilir,
+  **sağa** fırlatır; `ğ` sağa eğik, **sola** (aynada yer değiştirir; şeritten okunur). Üstünde duran bambuyu eğer: `charge`
+  **0,75 sn**'de dolar (sal 6 px eğildiği yana kayar, 10 px iner), dolunca titrer ve gıcırdar (`bambooCreak`), **0,5 sn** sonra
+  kendiliğinden fırlatır. Zıplayan o anki eğilmeyle fırlar: dikey hız 340 → 450, yatay 120 → 230 px/sn (eğilmeyle doğrusal);
+  gerilmişken (gıcırtıdan sonraki 0,5 sn) zıplayan "tam zamanında" ×1,08 (`perfect` olayı). Fırlayan 0,5 sn havada az döner
+  (ivme ×0,15) ve tuşu bıraksa da kısa zıplamaya düşmez; sonra hava denetimi normal (karşı yöne basan ~5 karo kısaltır).
+  Yön tuşuna basan saldan yürür, **yürüyerek inen fırlamaz** (bambu 0,12 sn'de doğrulur); dash da fırlatmaz. Ölçü (sal zeminden 1
+  karo yukarıda, iniş sal satırının bir altında; `tests/mechanics.test.ts` "bambu yayı"): hemen zıplayış **~4 karo** öte, 3,8
+  yukarı · yarı eğilme (0,4 sn) **~7 karo**, 4,75 yukarı · kendiliğinden fırlayış **~10,5 karo**, 5,7 yukarı, 0,96 sn havada ·
+  tam zamanında **~12 karo**, 7 yukarı. Bambunun önündeki ölümcül çukur **en çok 9 karo** (beklemek yeter, öğretici), **10-11
+  karo** tam zamanında zıplayış ister (Zor); 12'den geniş koyma. Kısa sıçrama için öndeki iniş 4-7 karoda olsun. Atış yayının
+  altı boş: salın önünde ilk 6 karoda en az **7 satır** baş payı (tavan, tabela yok), iniş yerinde düz zemin. Altında zemin
+  olsun (gövde sal satırından aşağı ilk katı karoya dek çizilir, en çok 12 karo). Salın üstüne hatıra koyma. Çözücü
+  bekleme makrosunda fırlatılanı inene dek uçurur, eğilmeyi ve gerilme süresini durum sayar (`solver.ts` `bambooKey`). Köpek salın
+  üstünde oturur. Çizim `enemyDraw.ts` `drawBamboo` (`render.ts` `drawBamboosHD`): eğik, boğumlu, yapraklı yeşil gövde, iple
+  bağlı kamış sal, fırlatma yönüne uçuşan kırmızı-beyaz kâğıt şerit; eğildikçe yaylanır, dolunca titrer, fırlatınca savrulup
+  durulur. Ses `audio.ts` `bambooCreak` / `bambooFling`. Düzenleyicide `ı` "Bambu Yayı (Sağa)", `ğ` "Bambu Yayı (Sola)".
+- `ü` uçurtma ipi (Asya Defteri, Pekin; `sim.ts` KITE, 12 Aralık 2026): halatın havadaki akrabası. Karo ipin ucundaki tutamaktır
+  (`Kite.y0` = karonun tepesinin 2 px altı). Havadaki oyuncunun başı tutamağa değince (gövde ortası 7 px yakın) tutunur
+  (`hang` 3), altında asılı kalır. **Yörünge haritadan:** hat tutamağın satırında, gideceği yöne `|` işaretine ya da katı karoya
+  (tramvayın durakları: `#|IiX=78ş()[]{}D%G6,-/^v`) dek uzanır, en çok 30 karo; uçurtma hattın sonunda, durağın bir önceki
+  karosunda durur. **Yön rüzgârdan:** `level.wind` varsa estiği yöne; yoksa hattın uzun yanına (eşitse sağa, aynada sola).
+  Tutunulunca 260 px/sn² hızlanıp **72 px/sn** (4,5 karo/sn) gider; rüzgâr gidiş yönünde estikçe esintiyle ×0,25 kadar hızlanır
+  (rüzgâr 120: ~100 px/sn). Yol bir **sinüs yayı**: tutamak uçlarda kendi satırında, hattın ortasında **2 karo** yukarıda. Sonda
+  yolcusunu havada tutar (bekler). Zıplayan uçurtmanın hızını yanına alır (yatay 72+, dikey zıplama ×0,92 + yükselişin hızı;
+  basılan yön ±40) ve 0,45 sn havada az döner; ↓ da bırakır (yalnız düşer), dash da bırakır. Taşırken oyuncu taşa girecekse
+  elinden kayar. Bırakılan uçurtma **2 sn** bekler (son 0,6 sn kanat çırpar), sonra 96 px/sn evine döner; dönerken de tutunulur.
+  Ölünce uçurtmalar evine döner. Ölçü: hat satırı (r) yürüme satırının (g) 2-4 satır üstünde (r = g-2: yerden sıradan zıplayış
+  yetişir; g-4'e dek zıplamanın tepesi yetişir); hat boyunca r ve r+1 satırları boş (asılan gövde 14 px), hattın ortasında r-3'e
+  dek baş payı. Yol süresi ≈ hat boyu / 4,5 sn (18 karo ~4,1 sn). Hattın sonu iniş kıyısının üstünde ya da bir karo önünde bitsin
+  (uçurtma sonda durur: yolcu düz düşer ya da zıplar; zıplayan ~3 karo öteye gider). Hatıra hat boyunca asılı yolcunun gövde
+  hizasına (r satırı) konursa uçarken alınır. Çözücü yakındaki uçurtmaların yerini, durumunu, hızını ve bekleme süresini durum
+  sayar (`solver.ts` `kiteKey`, uçurtma yokken boş). Köpek hat boyunca oturur. Çizim `enemyDraw.ts` `drawKite` (`render.ts`
+  `drawKitesHD`): kırlangıç (sha yan) uçurtma, kırmızı-altın-mavi kanatlar, iki uzun şerit kuyruk, sarkık (yolcuyla gerili) ip,
+  tahta makara tutamak, rüzgâr çizgileri; hat boyunca soluk noktalar yolu gösterir. Ses `audio.ts` `kiteFlap` (tutunuş).
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
   itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya

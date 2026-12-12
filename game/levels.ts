@@ -108,6 +108,7 @@ import type { BookId, LevelDef } from './types'
  *  1 2 3  ışınlanma kapısı (aynı rakamdan tam iki: eşine çıkar; PORTAL_PAIRS)   4  uçuş tüyü (FLIGHT)
  *  5  hazine sandığı (anahtarla açılır)   6  gizli köprü taşı (sandık açılınca katılaşır; BRIDGE)
  *  -  kanal teknesi   /  tramvay (binilen araç, 3 karo; hattın sonu | ya da duvar; VEHICLE)   ,  açılır köprü (DRAW_CYCLE)
+ *  ı ğ  bambu yayı (üstünde durana eğilir, ı sağa ğ sola fırlatır; BAMBOO)   ü  uçurtma ipi (asılana rüzgârla taşır; KITE)
  *  tamamı ve öbür karolar: .claude/rules/bolumler.md lejantı
  *  süs: l fener · t ağaç · k şehrin hayvanı · w pencere · a kemer · o kasa/küp · b bayrak süsü
  */

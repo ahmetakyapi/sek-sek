@@ -75,7 +75,7 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
 }
 
 /**
- * Çözücünün dal açtığı (karar verilebilir) durum: yerde, halatta/teleferikte, suda, termalde, uçuşta (tüy) ya da
+ * Çözücünün dal açtığı (karar verilebilir) durum: yerde (bambu salında da), halatta/teleferikte/uçurtmada, suda, termalde, uçuşta (tüy) ya da
  * ışınlanma kapısından yeni çıkmış ya da evren kapısından yeni geçmiş ya da kanat halkasından havada zıplama hakkı almış (her makro onu zıplamayla harcayabilir). verify-enemies de aynı durumlarda karar verir.
  */
 export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number }) =>
@@ -87,8 +87,10 @@ export function runMacro(w: World, m: Macro, each: () => void) {
   const deaths = w.deaths
   let t = 0
   let air = false
-  const limit = m.wait > 0 ? m.wait : 2.6
+  let limit = m.wait > 0 ? m.wait : 2.6
   let hang = w.player.hang
+  // bambu yayı bekleyen oyuncuyu kendiliğinden fırlatabilir: bekleme makrosu da o zaman inişe dek sürer
+  let flung = false
   while (t < limit) {
     w.step(DT, inputAt(m, t, prev))
     t += DT
@@ -96,6 +98,10 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     // kanat halkasından geçti (havada): havadaki zıplamanın anı buradan dallanır
     // evren kapısından geçti: dünya değişti, yeni dallar buradan
     const warped = w.events.some((e) => e.type === 'portal' || e.type === 'realm' || (e.type === 'wing' && !w.player.grounded))
+    if (m.wait > 0 && !flung && w.events.some((e) => e.type === 'bambooFling')) {
+      flung = true
+      limit = t + 2.6
+    }
     each()
     if (warped) break
     if (w.complete) break
@@ -111,6 +117,7 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     // uçuşta da (tüy): zıplama basılı tutup yükselmek ya da bırakıp süzülmek kısa kısa dallanır
     if (p.fly > 0 && !p.grounded && t >= 0.3) break
     if (!w.player.grounded) air = true
+    if (flung && air && w.player.grounded) break
     const jumping = m.jump > 0 || m.dashAt > 0
     if (m.wait === 0 && w.player.grounded && t > 0.05) {
       if (jumping && air && !m.repeat && (m.jump2 === 0 || t > m.jump2 + 0.05)) break
@@ -158,6 +165,23 @@ function tideNear(w: World, x: number, y: number) {
 /** binilen araç: yeri, durumu (durak, binildi, gidiyor, sonda, dönüyor), sayacı ve boş kaldığı süre (yarım saniyelik dilimler) */
 const vehicleKey = (q: Snapshot['platforms'][number]) =>
   `v${Math.round(q.x / 8)}.${q.vs}${q.vs === 1 || q.vs === 3 ? Math.ceil((q.vt ?? 0) * 4) : ''}.${Math.floor((q.vl ?? 0) * 2)}`
+
+/** bambu yayı: eğilme (beşte bir dilimler) ve gerili kaldığı süre (çeyrek saniyelik dilimler); dik duran bambu kısa anahtar */
+const bambooKey = (q: Snapshot['platforms'][number]) => (q.bend ? `k${Math.round(q.bend * 5)}${q.bt ? 't' + Math.floor(q.bt * 4) : ''}` : 'k')
+
+/**
+ * Uçurtmalar: yakındakilerin (20 karo) hattaki yeri (yarım karo), durumu, hızı (yolcuyla giderken) ve bırakılınca bekleme
+ * süresi (yarım saniyelik dilimler). Uçurtma yoksa boş: başka şehirlerin anahtarı değişmez.
+ */
+function kiteKey(s: Snapshot, w: World, x: number): string {
+  if (!w.hasKite) return ''
+  const near = w.kites.flatMap((k, i) => {
+    if (x < Math.min(k.home, k.end) - 320 || x > Math.max(k.home, k.end) + 320) return []
+    const q = s.kites[i]
+    return [`${Math.round(q.x / 8)}.${q.s}${q.s === 1 ? 'v' + Math.round(q.v / 24) : q.s === 2 ? 'l' + Math.floor(q.lonely * 2) : ''}`]
+  })
+  return near.length ? `|u${near.join(',')}` : ''
+}
 
 /** açılır köprü saate bağlı: yakında köprü varsa evre (0,6 sn'lik dilimler; kalkış sınırına oturur) ve yakın köprülerin hâli */
 function drawKey(s: Snapshot, w: World, x: number, y: number): string {
@@ -212,8 +236,8 @@ function key(s: Snapshot, w: World) {
   const near = s.platforms.map((q, i) => ({ q, a: w.platforms[i].axis })).filter(({ q }) => Math.abs(q.x - p.x) < 260 && Math.abs(q.y - p.y) < 200)
   // yüzen ada: batma derinliği ve suyun altında kalma süresi (yarım saniyelik dilimler) durumun parçası
   const plats = near
-    .filter(({ a }) => a === 'x' || a === 'y' || a === 'b' || a === 'f' || a === 'v')
-    .map(({ q, a }) => (a === 'b' ? `b${Math.round(q.y / 16)}` : a === 'f' ? `f${Math.round(q.y / 4)}${q.under ? 'u' + Math.ceil(q.under * 2) : ''}` : a === 'v' ? vehicleKey(q) : `${Math.round((q.x + q.y) / 12)}${q.dir}`))
+    .filter(({ a }) => a === 'x' || a === 'y' || a === 'b' || a === 'f' || a === 'v' || a === 'k')
+    .map(({ q, a }) => (a === 'b' ? `b${Math.round(q.y / 16)}` : a === 'f' ? `f${Math.round(q.y / 4)}${q.under ? 'u' + Math.ceil(q.under * 2) : ''}` : a === 'v' ? vehicleKey(q) : a === 'k' ? bambooKey(q) : `${Math.round((q.x + q.y) / 12)}${q.dir}`))
   const clocked = near.some(({ q, a }) => (a === 'o' || a === 'h') && Math.abs(q.x - p.x) < 120) || w.hammers.some((h) => Math.abs(h.x - p.x) < 40 && p.y > h.top - 8)
   const phase = clocked ? Math.floor(((s.clock * 1.35) / (Math.PI * 2)) * 8) % 8 + '/' + Math.floor((s.clock % 3.11) * 4) : ''
   // bayrak numarası anahtarda yok: çözücü ölen dalı atar, bayraktan hiç doğmaz; bayrak eklemek aramayı katlamasın
@@ -244,7 +268,7 @@ function key(s: Snapshot, w: World) {
   const wing = w.hasWing ? (p.wing ? 'g' : '') + s.wings.flatMap(([a], i) => (!a && Math.abs(w.wings[i].x - p.x) < 260 ? [i] : [])).join('.') : ''
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x)
 }
 
 export interface SolveResult {
