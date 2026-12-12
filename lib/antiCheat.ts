@@ -67,7 +67,7 @@ const byId = new Map(ALL_LEVELS.map((l) => [l.id, l]))
 export function minScoreMs(key: string): number {
   const [head, ...rest] = key.split(':')
   if (head === 'gunluk') {
-    const l = byId.get(dailyRun(rest[0], LEVELS).levelId)
+    const l = byId.get(dailyRun(rest[0], ALL_LEVELS).levelId)
     return l ? minTimeMs(l) : 0
   }
   // Günün Mücadelesi: o günün kesiti; Günün Boss'u arenada boss'un üç işareti için sabit alt sınır; Boss Rush boss başına aynı

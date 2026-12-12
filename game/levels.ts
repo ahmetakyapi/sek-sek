@@ -4521,6 +4521,10 @@ export const bookOpen = (id: string, best: Record<string, unknown>) => {
   return !!at && (at.index === 0 || !!best[at.book.levels[at.index - 1].id])
 }
 
+/** `ALL_LEVELS` sırasındaki şehir açık mı: Türkiye şehri `save.unlocked`a kadar, yurt dışı şehri defterinde açıksa */
+export const cityOpenAt = (idx: number, unlocked: number, best: Record<string, unknown>) =>
+  idx >= 0 && idx < ALL_LEVELS.length && (idx >= LEVELS.length ? bookOpen(ALL_LEVELS[idx].id, best) : idx <= unlocked)
+
 /** Şehrin defteri ve defterdeki sırası (Türkiye şehrinde null) */
 export const bookPlace = (id: string) => {
   const book = WORLD_BOOKS.find((b) => b.levels.some((l) => l.id === id))

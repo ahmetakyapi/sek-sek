@@ -9,7 +9,7 @@ import { isBlocked, useBlocked } from '@/lib/blocked'
 import { MedalBadge, SectionTitle, displayName, medalFor, ic } from '@/components/ui'
 import { CHALLENGES } from '@/game/challenges'
 import { BOSSES } from '@/game/boss'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { DAILY_RULES, RAGE_RULES, FREE_RULES, extraMissing, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
 import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
 import { kumOrder, kumWeek } from '@/lib/kumsaati'
@@ -676,12 +676,12 @@ export default function ScoreBoard({
               ? [['', t('Kurallı Koşu')], ['rush', t('Boss Rush')], ['etkinlik', t('Etkinlik')], ['kumsaati', t('Kum Saati')]]
               : []
   const lv = localize(LEVELS[idx], lng)
-  const daily = dailyRun(day, LEVELS)
-  const dailyLevel = LEVELS.find((l) => l.id === daily.levelId)!
+  const daily = dailyRun(day, ALL_LEVELS)
+  const dailyLevel = ALL_LEVELS.find((l) => l.id === daily.levelId)!
   const dRule = DAILY_RULES[daily.rule]
   const miniC = CHALLENGES.find((c) => c.id === dailyMini(day))!
   const miniLv = LEVELS.find((l) => l.id === miniC.level)!
-  const bossLv = LEVELS[dailyBoss(day, LEVELS)]
+  const bossLv = LEVELS[dailyBoss(day, LEVELS, ALL_LEVELS)]
   const bossDef = BOSSES[bossLv.city]
   const ruleList = [...FREE_RULES, ...RAGE_RULES].filter((r) => ruleFits(r, LEVELS[idx]))
   const ruleNow = ruleList.includes(rule) ? rule : ruleList[0]
