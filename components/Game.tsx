@@ -28,6 +28,7 @@ import ScoreBoard, { Board } from '@/components/ScoreBoard'
 import Race from '@/components/Race'
 import { DNF, DailyEnd, DuelEnd, DuelSetup, DuelTurn, ModesHub, RuleSetup, duelLevel, duelTerms, type DailyResult, type DuelSetupValue } from '@/components/Modes'
 import { ChallengeEnd, ChallengeList, nextChallenge, type ChallengeResult } from '@/components/Challenges'
+import BookEnding from '@/components/BookEnding'
 import { EuropeBook } from '@/components/EuropeBook'
 import { WorldBookScreen } from '@/components/WorldBook'
 import { TournamentHub } from '@/components/Tournament'
@@ -91,6 +92,7 @@ import { record, type GhostRun } from '@/game/ghost'
 import { loadGhost, saveGhost } from '@/lib/ghost'
 import { cityVersion } from '@/lib/mapVersion'
 import { freshAchievements, type Feat } from '@/lib/achievements'
+import { bookEndingDue, bookEndingOpen } from '@/lib/bookEnding'
 import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/tower'
 import { isKumRecord, kumCourse, kumDone, kumLeft, kumMark, kumNext, kumOver, kumWeek, startKum as newKum, type KumRun } from '@/lib/kumsaati'
 import { chainBroken, chainCourses, chainDeath, chainDone, chainMark, chainNext, isChainRecord, startChain as newChain, type ChainRun, type ChainTier } from '@/lib/chain'
@@ -130,7 +132,7 @@ const freshTutorial = (startX: number): Tutorial => ({ startX, walked: false, ju
 /** "Yeni Yolcu" kutlamasının çıkabildiği ekranlar */
 const CALM_SCREENS: ReadonlySet<string> = new Set(['title', 'intro', 'map', 'book', 'shop', 'modes', 'character'])
 
-type Screen = 'title' | 'book' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
+type Screen = 'title' | 'book' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'bookEnd' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
 
 /** Yolun dışındaki koşu: ilerlemeye ve şehir rekoruna dokunmaz */
 /** daily: kurallı koşu (günün meydan okuması ya da free: oyuncunun seçtiği şehir ve kural) */
@@ -523,6 +525,17 @@ export default function Game() {
       return next
     })
   }, [screen])
+
+  // defter sonu görüldü (defter başına): sıradaki bitişte bir daha açılmaz, defter ekranından yeniden izlenir
+  useEffect(() => {
+    if (screen !== 'bookEnd') return
+    setSave((prev) => {
+      if (prev.bookEndings?.[bookId]) return prev
+      const next = { ...prev, bookEndings: { ...prev.bookEndings, [bookId]: true as const } }
+      writeSave(next)
+      return next
+    })
+  }, [screen, bookId])
 
   useEffect(() => {
     relaxedRef.current = save.relaxed
@@ -4110,12 +4123,15 @@ export default function Game() {
           onPlayer={(p) => patch({ player: p, skippedName: !p })}
           // ilk defterin son şehri ilk kez bitince sıradaki şehir yerine final sahnesi ("Defteri Kapat")
           nextIdx={levelBook ? nextInBook(level.id) : levelIdx === FIRST_BOOK - 1 && !save.sawEnding ? null : levelIdx + 1 < LEVELS.length ? levelIdx + 1 : nextUnplayed(save, levelIdx)}
-          endLabel={levelBook ? `▶ ${t(levelBook.book.name)}` : undefined}
+          // yurt dışı defterinin bütün şehirleri ilk kez bitince sıradaki şehir yerine defter sonu ("Defteri Kapat")
+          endLabel={levelBook && !bookEndingDue(levelBook.book, save) ? `▶ ${t(levelBook.book.name)}` : undefined}
           onNext={() => {
-            // yurt dışı defteri: defterin sıradaki şehri, yoksa defterin sayfası
+            // yurt dışı defteri: defterin sıradaki şehri, yoksa defter sonu (bir kez) ya da defterin sayfası
             if (levelBook) {
               const n = nextInBook(level.id)
-              return n !== null ? loadLevel(n) : openBook(levelBook.book.id)
+              if (n !== null) return loadLevel(n)
+              if (bookEndingDue(levelBook.book, save)) return (setBookId(levelBook.book.id), setScreen('bookEnd'))
+              return openBook(levelBook.book.id)
             }
             // sondaki şehirden sonra: oynanmamış bir şehir varsa ona, yoksa defterin sonuna
             const n = levelIdx + 1 < LEVELS.length ? levelIdx + 1 : nextUnplayed(save, levelIdx)
@@ -4332,7 +4348,16 @@ export default function Game() {
         />
       )}
       {/* Avrupa'nın kendi haritalı ekranı; öbür defterler kendi ekranı yapılana dek genel defter ekranında */}
-      {screen === 'book' && (bookId === 'avrupa' ? <EuropeBook save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} /> : <WorldBookScreen book={bookById(bookId)} save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} />)}
+      {screen === 'book' &&
+        (() => {
+          // defter bitince ya da sonu görülünce başlıkta "Defter Sonu" (kartpostal) düğmesi: sahneyi yeniden açar
+          const onEnding = bookEndingOpen(bookById(bookId), save) ? () => (ui(), setScreen('bookEnd')) : undefined
+          return bookId === 'avrupa' ? (
+            <EuropeBook save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} onEnding={onEnding} />
+          ) : (
+            <WorldBookScreen book={bookById(bookId)} save={save} onPlay={(idx) => (ui(), loadLevel(idx))} onBack={() => setScreen('title')} onEnding={onEnding} />
+          )
+        })()}
       {screen === 'challenges' && <ChallengeList best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'rooms' && <ChallengeList rooms best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'rageCourses' && <ChallengeList rage best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
@@ -4570,6 +4595,19 @@ export default function Game() {
           onScores={() => setScreen('scores')}
           onMirror={() => setScreen('mirror')}
           onSecondBook={() => loadLevel(FIRST_BOOK)}
+        />
+      )}
+      {screen === 'bookEnd' && (
+        <BookEnding
+          book={bookById(bookId)}
+          save={save}
+          hero={hero.id}
+          heroShort={hero.short}
+          scarf={heroScarf}
+          accessory={heroAcc}
+          onBook={() => openBook(bookId)}
+          onCities={() => setScreen('map')}
+          onTitle={() => setScreen('title')}
         />
       )}
       {screen === 'shop' && (

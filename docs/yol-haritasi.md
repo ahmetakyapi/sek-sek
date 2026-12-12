@@ -76,7 +76,9 @@ defter kendi misafir yolcusunu açabilir: Amerika'da biri, Asya'da biri):
 
 ## Sonraki içerik fikirleri
 
-- Defter başına bir "kartpostal" başarımı (defterin bütün hatıraları) ve defter sonu sahnesi (Türkiye'nin `Ending`i gibi kısa).
+- ✅ 12 Aralık 2026: defter başına "Kartpostal" başarımı (`postcard-<defter>`, defterin planındaki bütün hatıralar) ve defter sonu
+  sahnesi (`components/BookEnding.tsx`, `lib/bookEnding.ts`, `save.bookEndings`): planın son şehri ilk kez bitince açılır, defter
+  ekranındaki küçük kartpostal düğmesi yeniden açar. Yeni defterin son sözü `game/story.ts` BOOK_ENDINGS + `content.en.ts`.
 - Haftanın Şehri ve Günlük'e yurt dışı şehirlerini katmak (şimdilik yalnız Türkiye: `LEVELS`); önce kural listelerinin
   defter şehirlerinde doğrulanması gerekir (`verify-rules`, Ayna Yolu).
 - Defter şehirlerine Usta Parkuru kesiti (`/yeni-parkur`).

@@ -1,6 +1,8 @@
 // English text content for Sek-Sek. Mirrors game/levels.ts (final hints, after
 // extensions), game/story.ts, game/characters.ts and CREATURE_NAMES in game/art.ts.
 
+import type { BookId } from './types'
+
 export interface LevelEn {
   /** şehrin İngilizce adı (Avrupa Defteri: Athens, Rome; Türkiye illeri adını korur) */
   name?: string
@@ -2801,6 +2803,22 @@ export const STORY_EN: { title: string; text: string }[] = [
     text: 'The last page held just one sentence: “The end of the road is where I began.” {name} packed a backpack and wrapped the red scarf around their neck. The notebook would be finished.',
   },
 ]
+
+/** yurt dışı defterlerinin son sözü (game/story.ts BOOK_ENDINGS) */
+export const BOOK_ENDINGS_EN: Record<BookId, { title: string; text: string }> = {
+  avrupa: {
+    title: 'The Europe Pages Are Full',
+    text: '{name} closed the last of the Europe pages in the square of {city}. From the marble of Athens to the fog of London, from the canals of Venice to the steam of the Danube, the road ran city by city, each one a page in the notebook. In the margins of these pages the Traveller kept writing the same note: “The farther you go, the clearer home looks.” A blank postcard slipped out from between the last pages; the stamp is on, the address is not. Perhaps it is the first line of the next notebook.',
+  },
+  amerika: {
+    title: 'The Americas Pages Are Full',
+    text: '{name} closed the last of the Americas pages in the streets of {city}. From the towers of the north to the slopes of the Andes, the road ran city by city, each one a page in the notebook. The Traveller left a short note here: “Tea brews on the far side of the ocean too; you only have to know how to sit at the table.” Another postcard slipped out of the notebook. The road grows longer the more you walk it.',
+  },
+  asya: {
+    title: 'The Asia Pages Are Full',
+    text: '{name} closed the last of the Asia pages in the bazaar of {city}. From the caravanserais of the Silk Road to the temples of the Far East, the road ran city by city, each one a page in the notebook. The Traveller wrote a single sentence on the last page: “A road is also walked to return to where you began.” One last postcard slipped out of the notebook, a familiar hand on its back: Your turn.',
+  },
+}
 
 export const ENDING_EN: { title: string; text: string } = {
   title: 'The Notebook Is Complete',
