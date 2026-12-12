@@ -3026,8 +3026,8 @@ export const UI_EN: Record<string, string> = {
   "{city}: önceki şehri bitirince açılır": "{city}: opens after the previous city",
   "Yakında": "Coming Soon",
   // Avrupa Defteri yolcuları (Lina, Teo)
-  "Dört Yolcu, Tek Defter": "Four Travellers, One Notebook",
-  "Avrupa Defteri’nde açılır: {need}": "Unlocks in the Europe Notebook: {need}",
+  "Yedi Yolcu, Tek Defter": "Seven Travellers, One Notebook",
+  "Açmak için: {need}": "To unlock: {need}",
   "YENİ YOLCU": "NEW TRAVELLER",
   "▶ {name} ile Yola Çık": "▶ Set Off with {name}",
   "Sonra": "Later",

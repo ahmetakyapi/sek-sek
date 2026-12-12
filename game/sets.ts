@@ -16,7 +16,7 @@ export interface OutfitSet {
   id: string
   name: string
   nameEn: string
-  /** yalnız bu yolcunun dükkânında (Uktun ya da Memo'ya özgü set, havuzunu paylaşan Lina ya da Teo'da da görünür); yoksa hepsinde */
+  /** yalnız bu yolcunun dükkânında (Uktun ya da Memo'ya özgü set, havuzunu paylaşan öbür yolcularda da görünür); yoksa hepsinde */
   for?: Hero
   head?: AccessoryId
   face?: AccessoryId
@@ -41,6 +41,10 @@ export const OUTFIT_SETS: readonly OutfitSet[] = [
   // Avrupa Defteri yolcuları (11 Aralık 2026)
   { id: 'opera', name: 'Opera Gecesi', nameEn: 'Night at the Opera', for: 'lina', head: 'tac', face: 'kedi', back: 'pelerin', look: { oc: 'lacivert', hs: 'orgutac', ex: 'sevecen' } },
   { id: 'tramvay', name: 'Tramvay 28', nameEn: 'Tram 28', for: 'teo', head: 'kasket', face: 'gunes', back: 'sirtcanta', look: { oc: 'safran', op: 'cizgili' } },
+  // misafir yolcular (12 Aralık 2026): sırt yuvası boş, kendi eşyaları (bakır tava, kemençe, boya çantası) görünsün
+  { id: 'uzuncarsi', name: 'Uzun Çarşı', nameEn: 'Long Bazaar', for: 'defne', head: 'defne', face: 'cil', look: { oc: 'nar', op: 'kilim' } },
+  { id: 'yayla', name: 'Yayla Şenliği', nameEn: 'Highland Festival', for: 'ayaz', head: 'kece', face: 'biyik', look: { oc: 'lacivert', op: 'dalga' } },
+  { id: 'atolye', name: 'Balat Atölyesi', nameEn: 'Balat Studio', for: 'lale', head: 'ressam', face: 'cicekboya', look: { oc: 'lila', op: 'gokkusagi' } },
 ]
 
 /** yolcunun dükkânındaki setler */

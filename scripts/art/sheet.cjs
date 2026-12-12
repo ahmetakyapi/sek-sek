@@ -20,9 +20,9 @@ const out = process.argv[2] || '/tmp/seksek-foy.png'
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'silent' })
   fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><body style="margin:0;background:#4a3550"><canvas id="c"></canvas><script src="s.js"></script><script>
 const looks = Object.keys(S.LOOKS), bosses = Object.keys(S.BOSSES)
-const cols = 10, cw = 230, W = cols * cw
-const heroes = ['uktun', 'memo', 'lina', 'teo']
-const heroRows = 6, bossRows = Math.ceil(bosses.length / cols)
+const cols = 13, cw = 230, W = cols * cw
+const heroes = ['uktun', 'memo', 'lina', 'teo', 'defne', 'ayaz', 'lale']
+const heroRows = 7, bossRows = Math.ceil(bosses.length / cols)
 const H = 340 * heroRows + 60 + bossRows * 420
 const cv = document.getElementById('c'); cv.width = W; cv.height = H
 const c = cv.getContext('2d'); c.fillStyle = '#5a4660'; c.fillRect(0, 0, W, H)
@@ -30,6 +30,7 @@ const label = (t, x, y) => { c.fillStyle = '#fff'; c.font = '14px sans-serif'; c
 const floor = (x, y) => { c.fillStyle = '#8a95a8'; c.fillRect(x - 90, y, 180, 5) }
 // 1. sıra: bütün kılıklar bekleme pozunda · 2.-4. sıra: dört yolcunun hareketleri · 5. sıra: imza bekleme hareketleri (keman, fotoğraf)
 // 6. sıra: hareket üslubu (game/heroMoves.ts): Lina'nın taklası ve süzülüşü, Teo'nun omuz hamlesi
+// 7. sıra: misafir yolcuların imzaları (Defne künefe, Ayaz horon, Lale lale çizer)
 looks.forEach((k, i) => { const x = cw / 2 + i * cw, y = 300; floor(x, y); S.drawHero(c, k, S.POSES.idle, x, y, 260, false, 0.3, {}); label(k, x, 24) })
 const moves = [['koşu', S.gait(0), 1], ['koşu', S.gait(0.25), 1], ['yüksel', S.airPose(-260), 0.2], ['tepe', S.airPose(0), 0.6], ['düş', S.airPose(260, 0.1), 0.7], ['in', S.POSES.land, 0], ['fren', S.POSES.brake, 0.8], ['duvar', S.POSES.wall, 0.4],
   ['dash', S.POSES.dash, 1.4, 0.5], ['roket (yukarı)', S.POSES.rocket, 1.4], ['ayakla (aşağı)', S.POSES.stomp, 1], ['halat', S.climbPose(0.6), 0.2], ['yavaş koşu', S.gait(0.1, 0.45), 0.5], ['nitro', S.gait(0.1, 1.55), 1.2], ['el salla', S.POSES.wave, 0], ['kalkış', S.POSES.launch, 0.6],
@@ -41,13 +42,21 @@ moves.forEach(([n, p, flow, rot], i) => {
   floor(x, y)
   c.save()
   if (rot) { c.translate(x, y - 130); c.rotate(rot); c.translate(-x, -(y - 130)) }
-  S.drawHero(c, heroes[i % 4], p, x, y, 260, false, 0.3, { moving: flow > 0.5, flow })
+  S.drawHero(c, heroes[i % heroes.length], p, x, y, 260, false, 0.3, { moving: flow > 0.5, flow })
   c.restore()
   label(n, x, y - 276)
 })
 // imza hareketleri: Lina (keman: giriş, yay iki uçta, notalar) ve Teo (fotoğraf: kaldırış, flaş anı, sonrası)
 ;[['lina', 0.3], ['lina', 1.0], ['lina', 1.6], ['lina', 2.4], ['lina', 4.2], ['teo', 0.25], ['teo', 0.9], ['teo', 1.5], ['teo', 2.2], ['teo', 2.7]].forEach(([who, sec], i) => {
   const x = cw / 2 + i * cw, y = 640 + 3 * 340
+  floor(x, y)
+  const p = S.idlePose({ legs: [[0, 0], [0, 0]], arms: [[0, 0], [0, 0]] }, undefined, 3 + sec, 0.3 + sec, S.signatureOf(who))
+  S.drawHero(c, who, p, x, y, 260, false, 0.3 + sec, {})
+  label(who + ' imza ' + sec + ' sn', x, y - 276)
+})
+// misafir yolcular: Defne (tabak, çatal ağızda, ikinci lokma), Ayaz (horon: diz kalkışları), Lale (fırça duvarda, lale bitti)
+;[['defne', 0.5], ['defne', 1.3], ['defne', 1.95], ['defne', 3.0], ['ayaz', 0.6], ['ayaz', 1.4], ['ayaz', 2.2], ['ayaz', 3.0], ['lale', 1.2], ['lale', 2.0], ['lale', 3.0], ['lale', 3.7], ['lale', 4.3]].forEach(([who, sec], i) => {
+  const x = cw / 2 + i * cw, y = 640 + 5 * 340
   floor(x, y)
   const p = S.idlePose({ legs: [[0, 0], [0, 0]], arms: [[0, 0], [0, 0]] }, undefined, 3 + sec, 0.3 + sec, S.signatureOf(who))
   S.drawHero(c, who, p, x, y, 260, false, 0.3 + sec, {})

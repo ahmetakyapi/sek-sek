@@ -104,12 +104,18 @@ export const HAIR_STYLES: Record<string, HairStyle> = {
   kivirciat: { front: 'curly', back: 'tail' },
   daginikuzun: { front: 'messy', back: 'long' },
 }
-/** yolcunun kendi saçı: Uktun'da omuza dökülen perçemli saç, Memo'da kabarık kısa saç, Lina'da yan taranmış topuz, Teo'da kıvırcık */
+/**
+ * yolcunun kendi saçı: Uktun'da omuza dökülen perçemli saç, Memo'da kabarık kısa saç, Lina'da yan taranmış topuz, Teo'da kıvırcık,
+ * Defne'de bandananın altından at kuyruğu, Ayaz'da dalgalı kısa saç, Lale'de yan ayrımlı küt kesim
+ */
 export const OWN_HAIR: Record<Hero, { front: Front; back: Back }> = {
   uktun: { front: 'fringe', back: 'long' },
   memo: { front: 'quiff', back: 'none' },
   lina: { front: 'side', back: 'bun' },
   teo: { front: 'curly', back: 'none' },
+  defne: { front: 'side', back: 'tail' },
+  ayaz: { front: 'wave', back: 'none' },
+  lale: { front: 'side', back: 'bob' },
 }
 
 /** saç rengi: tabanın gölgesi ve ışığı türetilir (`shade` / `light`) */

@@ -127,7 +127,7 @@ export interface Save {
   sfx: boolean
   music: boolean
   touch: 'auto' | 'on' | 'off'
-  /** seçili yolcu; Avrupa yolcuları (Lina, Teo) kilitliyken seçilse bile oyuna Uktun girer (`playableHero`) */
+  /** seçili yolcu; kilitli yolcular (Lina, Teo, Defne, Ayaz, Lale) seçilse bile oyuna Uktun girer (`playableHero`) */
   character: CharacterId | null
   /** açılışı kutlanmış yolcular ("Yeni Yolcu" kutusu bir kez çıkar; buluta gider, birleşimi bileşim) */
   heroSeen?: Partial<Record<CharacterId, true>>
