@@ -4,9 +4,10 @@ const done = { timeMs: 90000, deaths: 0, items: [true, true, false] }
 const TR = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep']
 const ALL = [...TR, 'atina', 'roma', 'paris', 'newyork', 'meksiko', 'havana', 'tokyo', 'kyoto', 'seul']
 const best = (ids) => Object.fromEntries(ids.map((id) => [id, done]))
-const base = { character: 'uktun', skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 15, lang: 'tr' }
+const base = { character: 'uktun', skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, lang: 'tr' }
 const VIEWS = [['masa', { viewport: { width: 1280, height: 720 } }], ['tel', { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }], ['dikey', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }]]
-const step = async (n, f) => { try { await f() } catch (e) { console.log('HATA', n, e.message.split('\n')[0]) } }
+let cur = null
+const step = async (n, f) => { try { await f() } catch (e) { console.log('HATA', n, e.message.split('\n')[0]); if (cur) await cur.screenshot({ path: `shots/hata-${n}.png` }).catch(() => {}) } }
 ;(async () => {
   const b = await chromium.launch()
   for (const [name, opt] of VIEWS) {
@@ -16,7 +17,8 @@ const step = async (n, f) => { try { await f() } catch (e) { console.log('HATA',
     ]) {
       const pg = await (await b.newContext(opt)).newPage()
       pg.on('pageerror', (e) => console.log('SAYFA HATASI', e.message))
-      const tap = (l) => (opt.hasTouch ? l.tap() : l.click())
+      cur = pg
+      const tap = (l) => (opt.hasTouch ? l.tap({ timeout: 8000 }) : l.click({ timeout: 8000 }))
       await pg.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       await step(name + tag, async () => {
         await pg.goto('http://localhost:3100/')

@@ -3305,10 +3305,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     fine(c, tx - 4.6, ty - 5.4, tx - 3.4, ty - 9.4, tx + 0.4, ty - 11, 1.2, GLINT)
   }
   if (!s.bare) drawScarf(c, s, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift)
-  // imza hareketinde uzak elde künefe tabağı ya da palet: göğsün önünde, yakın kolun arkasında
   const held = play > 0.35
-  if (held && s.role === 'pan') drawKunefe(c, tx, ty, playT, play)
-  if (held && s.role === 'paint') drawPalette(c, tx, ty)
   // kuryenin boynundaki fotoğraf makinesi (imza hareketinde göze kalkar); askı boyundan iner
   const shoot = s.role === 'courier' && play > 0.35
   const cam = s.role === 'courier' ? (shoot ? CAM_EYE : CAM_CHEST) : null
@@ -3331,7 +3328,10 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   // keman yakın kolun önünde (gövdesi ve sapı okunsun), yay gövdenin üstünden geçer
   if (bowing) drawViolinPlay(c, tx, ty)
   if (s.role === 'violin' && play > 0) drawNotes(c, tx, ty, playT, play)
-  // çatal ve fırça yakın elde; fırçanın havaya çizdiği lale yüzün önünde
+  // imza hareketinde uzak elde künefe tabağı ya da palet: göğsün önünde, yakın kolun önünde (kol arkasında kalınca tabak
+  // görünmüyordu); çatal ve fırça yakın elde, tabağın ve paletin üstünde; fırçanın havaya çizdiği lale yüzün önünde
+  if (held && s.role === 'pan') drawKunefe(c, tx, ty, playT, play)
+  if (held && s.role === 'paint') drawPalette(c, tx, ty)
   if (held && s.role === 'pan') drawFork(c, tx, ty, playT)
   if (held && s.role === 'paint') drawBrush(c, tx, ty, playT)
   if (s.role === 'paint' && play > 0) drawTulip(c, tx, ty, playT, play)

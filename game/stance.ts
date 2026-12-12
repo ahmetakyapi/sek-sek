@@ -115,19 +115,19 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
     if (bite > 0.92) out.head += 0.025 * Math.sin(sec * 22) * env
     if (sec > 2.1 && env > 0.4) out.mood = 'happy'
   } else if (sig === 'horon') {
-    // horon: kollar omzun üstünde, dirsekler kıvrık; omuzlar hızlı titrer (sallama), dizler sırayla yaylanır, gövde
-    // ritimle iner kalkar, ikinci ölçüde yüz güler
+    // horon: kollar başın üstünde iki yana açık (yanındakinin elini tutar gibi), dirsekler kıvrık; omuzlar hızlı titrer
+    // (sallama), dizler sırayla kalkar, gövde ritimle iner kalkar, ikinci ölçüde yüz güler
     const beat = sec * Math.PI * 2 * 2.4
     const sh = Math.sin(sec * Math.PI * 2 * 7) * env
-    armTo(out.arms[0], false, 1.5 + sh * 0.8, -39.5, -1, env)
-    armTo(out.arms[1], true, 10 + sh * 0.8, -40.5, -1, env)
+    armTo(out.arms[0], false, -7 + sh * 0.9, -47 + sh * 0.6, -1, env)
+    armTo(out.arms[1], true, 13.5 + sh * 0.9, -47.5 - sh * 0.6, -1, env)
     out.twist = (out.twist ?? 0) + 0.55 * sh
     const kf = Math.max(0, Math.sin(beat)) * env
     const kn = Math.max(0, -Math.sin(beat)) * env
-    out.legs[0][0] += 12 * kf
-    out.legs[0][1] += 24 * kf
-    out.legs[1][0] += 12 * kn
-    out.legs[1][1] += 24 * kn
+    out.legs[0][0] += 26 * kf
+    out.legs[0][1] += 44 * kf
+    out.legs[1][0] += 26 * kn
+    out.legs[1][1] += 44 * kn
     out.bob = (out.bob ?? 0) + 0.8 * Math.abs(Math.sin(beat)) * env
     out.head = lerp(out.head ?? 0, -0.05 + 0.04 * Math.sin(beat * 2), env)
     out.hair = (out.hair ?? 0) + 0.3 * Math.abs(sh)

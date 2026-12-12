@@ -22,8 +22,6 @@ jobs:
       - name: portreler ve föy
         run: |
           mkdir -p shots
-          node scripts/art/portraits.cjs --yalniz=defne,ayaz,lale > shots/portre.log 2>&1 || true
-          node scripts/art/portraits.cjs --buyuk shots/portre-buyuk.png >> shots/portre.log 2>&1 || true
           node scripts/art/sheet.cjs shots/foy.png > shots/foy.log 2>&1 || true
       - name: dev sunucusu
         run: |

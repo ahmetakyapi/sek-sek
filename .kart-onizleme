@@ -1,4 +1,2 @@
-istanbul start oy-defne.png --defne --bekle=5000
-newyork start oy-ayaz.png --ayaz --bekle=6500
-istanbul start oy-lale.png --lale --bekle=7000
-istanbul arrival:+8 oy-lale-tel.png --lale --telefon --bekle=1500
+newyork start oy-ayaz.png --ayaz --bekle=5200
+istanbul start oy-lale-tel.png --lale --telefon --bekle=1500
