@@ -19,7 +19,7 @@ import { QuizGlyph } from '@/components/Quiz'
 import { HourglassGlyph } from '@/components/KumSaati'
 import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/kumsaati'
 import { BOSSES } from '@/game/boss'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
 import { DAILY_RULES, extraMissing, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentFor, tournamentTotal, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
@@ -228,7 +228,7 @@ export function ModesHub({
   // Günün Üçlüsü: meydan okuma + günün mücadelesi + günün boss'u
   const miniC = CHALLENGES.find((c) => c.id === dailyMini(today))!
   const miniLv = LEVELS.find((l) => l.id === miniC.level)!
-  const bossLv = LEVELS[dailyBoss(today, LEVELS)]
+  const bossLv = LEVELS[dailyBoss(today, LEVELS, ALL_LEVELS)]
   const bossDef = BOSSES[bossLv.city]
   const parts = trioParts(trio, today, mark)
   const trioN = trioCount(parts)

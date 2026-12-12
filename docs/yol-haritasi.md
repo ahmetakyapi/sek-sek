@@ -52,14 +52,15 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 ## Mekanik adayları (defter başına bir iki)
 
 Avrupa ile gelenler (11 Aralık 2026): binilen araç (kanal teknesi `-`, tramvay `/`) ve açılır köprü `,` (`bolumler.md`).
-Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen pazarında tekne).
+Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen pazarında tekne). 12 Aralık 2026: saat dişlisi `ç`
+(Prag ikinci parça, Orloj) ve vals pisti `ş` (Viyana ikinci parça, Hofburg balo salonu) eklendi (`bolumler.md`).
 
 | Mekanik | Nerede | Kısa kural taslağı |
 |---|---|---|
 | Yangın merdiveni | New York | yalnız yukarı geçilen tek yönlü basamak; aşağı düşülmez, yukarı tırmanılır |
 | Bambu yayı | Tokyo, Kyoto | üstüne basınca eğilir, bırakınca yönlü fırlatır (yayın yönlü akrabası) |
-| Vals pisti | Viyana ikinci parça | ritimle yön değiştiren kayan zemin (bandın 3/4 tempolu akrabası) |
-| Dönen saat dişlisi | Prag ikinci parça | saat yönünde dönen platform, tepede kısa bekler |
+| Vals pisti | Viyana ikinci parça | ritimle yön değiştiren kayan zemin (bandın 3/4 tempolu akrabası) · ✅ `ş` 12 Aralık 2026 |
+| Dönen saat dişlisi | Prag ikinci parça | saat yönünde dönen platform, tepede kısa bekler · ✅ `ç` 12 Aralık 2026 |
 | Uçurtma ipi | Pekin | rüzgârla yükselen tutunma noktası (halatın havadaki akrabası) |
 
 Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister (`yeni-mekanik`); şehir haritası mekanik bitmeden çizilmez.
@@ -79,8 +80,10 @@ defter kendi misafir yolcusunu açabilir: Amerika'da biri, Asya'da biri):
 - ✅ 12 Aralık 2026: defter başına "Kartpostal" başarımı (`postcard-<defter>`, defterin planındaki bütün hatıralar) ve defter sonu
   sahnesi (`components/BookEnding.tsx`, `lib/bookEnding.ts`, `save.bookEndings`): planın son şehri ilk kez bitince açılır, defter
   ekranındaki küçük kartpostal düğmesi yeniden açar. Yeni defterin son sözü `game/story.ts` BOOK_ENDINGS + `content.en.ts`.
-- Haftanın Şehri ve Günlük'e yurt dışı şehirlerini katmak (şimdilik yalnız Türkiye: `LEVELS`); önce kural listelerinin
-  defter şehirlerinde doğrulanması gerekir (`verify-rules`, Ayna Yolu).
+- ✅ 12 Aralık 2026: Günlük Meydan Okuma ve Haftanın Şehri yurt dışı şehirlerini de seçer (`ALL_LEVELS`; günlükte
+  21 Aralık 2026 gününden, Haftanın Şehri'nde 21 Aralık 2026 haftasından; geçmiş günler ve haftalar kaymaz). Defter
+  şehirleri yalnız fiziği değiştirmeyen kuralları alır (`_OK` listeleri boş): yetenek ve Sinir Bozucu kuralları eklenirse
+  önce `verify-rules` ve çözücüyle kanıtlanır. Haftanın Şehri defter şehri kilitliyse Oyna kilitli (`cityOpenAt`).
 - ✅ 12 Aralık 2026: Defter şehirlerine Usta Parkuru (`game/puzzles/avrupa.ts`): Amsterdam'da Herengracht Köprüleri
   (açılır köprü, kanal teknesi, çatlak taşlar), Prag'da Malá Strana Tramvayı (tramvay, ritim taşları). Görünüş şehri bitince açılır;
   iki kişilik düelloda yok (düello Türkiye sırasıyla çalışır).

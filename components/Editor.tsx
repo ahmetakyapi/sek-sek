@@ -98,6 +98,8 @@ const TILES: TileDef[] = [
   { sym: 'B', name: 'Balon', desc: 'Üstüne binince yükselir, inince yavaşça alçalır.', cat: 'hareketli' },
   { sym: '-', name: 'Kanal Teknesi', desc: 'Üç karo yan yana, suyun en üst satırına koy (altı su). Binince kalkar, hattın öbür ucuna (ray sonu | ya da kıyı) gider; inince birkaç saniyede durağına döner.', cat: 'hareketli' },
   { sym: '/', name: 'Tramvay', desc: 'Üç karo yan yana, sokağın üstüne koy. Binince kalkar, hattın öbür ucuna (ray sonu | ya da duvar) gider; inince birkaç saniyede durağına döner.', cat: 'hareketli' },
+  { sym: 'ç', name: 'Saat Dişlisi', desc: 'Yan yana iki karo bir dişli (göbek). Dört tepsisi dört karo yarıçapla saat yönünde döner, 12-3-6-9’da kısa bekler; dönmeden önce zil çalar. Tepsi binince taşır. Çevresinde dört karo boşluk bırak.', cat: 'hareketli' },
+  { sym: 'ş', name: 'Vals Pisti', desc: 'Taş gibi katı; üstünde duranı bant gibi taşır ama yönü vals ölçüsüyle döner: üç vuruş sağa, üç vuruş sola. Üçüncü vuruşta lambalar yanıp söner, yön değişecek demektir.', cat: 'zemin' },
   { sym: ',', name: 'Açılır Köprü', desc: 'Yan yana karolar tek köprü: altı saniyede bir kalkar, zil çalınca bekle. Üstündeyken kalkmaz. Altına su (W) ya da sığ çukur koy.', cat: 'hareketli' },
   { sym: '{', name: 'Ritim Bloğu (Önce)', desc: 'Saatle belirip kaybolur: 1,6 saniye var, 1,6 saniye yok. Kaybolmadan önce yanıp söner.', cat: 'hareketli' },
   { sym: '}', name: 'Ritim Bloğu (Sonra)', desc: 'Öbür takım: önce olan kaybolunca belirir. İkisini sırayla dizersen ritimle geçilen bir yol olur.', cat: 'hareketli' },

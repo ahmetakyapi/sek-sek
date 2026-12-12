@@ -45,6 +45,8 @@ export const SYMBOLS = [
   '0', '(', ')',
   // açılır köprü, kanal teknesi, tramvay (11 Aralık 2026, Avrupa Defteri)
   ',', '-', '/',
+  // saat dişlisi (Prag'ın Orloj'u) ve vals pisti (Viyana'nın balo salonu) (12 Aralık 2026)
+  'ç', 'ş',
 ] as const
 /**
  * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,

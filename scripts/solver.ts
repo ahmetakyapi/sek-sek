@@ -4,7 +4,7 @@
  * verify-levels (geçilebilir mi) ve audit-difficulty (ne kadar hassas oyun istiyor) kullanır.
  */
 import type { LevelDef } from '../game/types'
-import { DRAW_CYCLE, FROST, FROST_CYCLE, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, World, drawPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
+import { DRAW_CYCLE, FROST, FROST_CYCLE, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
 import { T, emptyInput, type Input } from '../game/types'
 
 const DT = 1 / 120
@@ -169,6 +169,27 @@ function drawKey(s: Snapshot, w: World, x: number, y: number): string {
   return `|d${Math.floor(drawPhase(s.clock).ph / ((DRAW_CYCLE.down + DRAW_CYCLE.up) / 10))}.${near.join('')}`
 }
 
+/**
+ * Saat dişlisi ve vals pisti saate bağlı: yakında varsa evre durumun parçası (yoksa boş: başka şehirlerin anahtarı değişmez).
+ * Dişli: evre içindeki 0,2 sn'lik dilim (dört kol eş: tepsilerin yeri evreden çıkar). Vals: ölçü çifti içindeki vuruş (6) ve
+ * vuruşun hangi yarısı (yön ve uyarı vuruştan çıkar).
+ */
+function clockKey(s: Snapshot, w: World, x: number, y: number): string {
+  let out = ''
+  if (w.hasGear && w.gears.some((g) => Math.abs(g.cx - x) < 260 + g.r && Math.abs(g.cy - y) < 200 + g.r)) out += `|g${Math.floor(gearPhase(s.clock).ph / 0.2)}`
+  if (w.hasWaltz) {
+    const cx = Math.floor(x / 16)
+    const cy = Math.floor(y / 16)
+    let near = false
+    for (let ty = cy - 10; ty <= cy + 10 && !near; ty++) for (let tx = cx - 16; tx <= cx + 16 && !near; tx++) if (tx >= 0 && tx < w.cols && w.waltz.has(ty * w.cols + tx)) near = true
+    if (near) {
+      const b = s.clock / WALTZ.beat
+      out += `|z${Math.floor(b) % 6}.${Math.floor((b % 1) * 2)}`
+    }
+  }
+  return out
+}
+
 function key(s: Snapshot, w: World) {
   const p = s.player
   // sema halkaları ve tokmaklar ortak saate bağlı: konumları yerine saatin evresi yeter
@@ -207,7 +228,7 @@ function key(s: Snapshot, w: World) {
   const wing = w.hasWing ? (p.wing ? 'g' : '') + s.wings.flatMap(([a], i) => (!a && Math.abs(w.wings[i].x - p.x) < 260 ? [i] : [])).join('.') : ''
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + drawKey(s, w, p.x, p.y)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y)
 }
 
 export interface SolveResult {

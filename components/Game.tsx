@@ -78,7 +78,7 @@ import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/ustalar'
 import { BOSSES } from '@/game/boss'
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
-import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookById, bookOpen, bookPlace, nextInBook, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookById, bookOpen, bookPlace, cityOpenAt, nextInBook, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
 import { Renderer } from '@/game/render'
 import type { CbMode } from '@/game/colorBlind'
 import CbPreview from '@/components/CbPreview'
@@ -1658,13 +1658,13 @@ export default function Game() {
   }
 
   const today = istanbulDay(now)
-  const daily = dailyRun(today, LEVELS)
+  const daily = dailyRun(today, ALL_LEVELS)
   /** Haftanın Etkinliği ve Görevler girişinin özeti (Modlar'ın Bugün başlığı) */
   const eventNow = eventFor(mondayOf(today))
   const taskSummary = { daily: taskBoard(save.gorev, save.odul, today).daily.filter((x) => x.done).length, tier: tierOf(seasonPoints(save.odul)[today.slice(0, 7)] ?? 0) }
   /** Etkinlik ekranının Geri'si: Modlar'dan mı, Görevler'den mi gelindi */
   const returnFromEvent = useRef<Screen>('modes')
-  const dailyLevel = LEVELS.find((l) => l.id === daily.levelId)!
+  const dailyLevel = ALL_LEVELS.find((l) => l.id === daily.levelId)!
 
   if (pauseKeys && screen !== 'pause') setPauseKeys(false)
   /** iki kişilik tuşlar: oyuncunun ataması ya da varsayılan (WASD + Shift, oklar + Enter) */
@@ -1686,7 +1686,7 @@ export default function Game() {
     triesRef.current = 0
     modeRef.current = { kind: 'daily', run: daily }
     setDailySend({ status: 'idle', rank: null })
-    loadLevel(LEVELS.findIndex((l) => l.id === daily.levelId), 'play')
+    loadLevel(ALL_LEVELS.findIndex((l) => l.id === daily.levelId), 'play')
     beginPlay()
     const miss = extraMissing(daily.rule, daily.day)
     setCpToast({ at: Date.now() + 1, text: `${t(DAILY_RULES[daily.rule].name)}: ${t(ruleText(daily.rule, true))}${miss ? ` ${t('Eksik her hatıra +{s} sn.', { s: miss })}` : ''}` })
@@ -1831,7 +1831,7 @@ export default function Game() {
 
   /** Haftanın Şehri (Görevler): açık şehrin kartı düz şehir koşusu olarak açılır; ödül ve sıralama koşu sonunda kendiliğinden */
   const startWeekCity = (idx: number) => {
-    if (idx < 0 || idx > save.unlocked) return
+    if (!cityOpenAt(idx, save.unlocked, save.best)) return
     ui()
     rushRef.current = null
     modeRef.current = null
@@ -1874,7 +1874,7 @@ export default function Game() {
 
   /** Günün Boss'u: bugünün şehrinin boss arenası; serbest tekrar, skor yalnız en iyisi */
   const startDailyBoss = () => {
-    const idx = dailyBoss(today, LEVELS)
+    const idx = dailyBoss(today, LEVELS, ALL_LEVELS)
     soundRef.current?.unlock()
     ui()
     modeRef.current = null
@@ -4387,6 +4387,7 @@ export default function Game() {
           odul={save.odul}
           eventDone={eventNow.cities.filter((c) => save.etkinlik?.week === eventNow.week && save.etkinlik.best[c] !== undefined).length}
           unlocked={save.unlocked}
+          best={save.best}
           onEvent={() => (ui(), (returnFromEvent.current = 'gorevler'), setScreen('etkinlik'))}
           onWeekCity={startWeekCity}
           onBoard={(sub) => (ui(), setBoardTab('gunluk'), setBoardSub({ sub }), setScreen('scores'))}

@@ -1,11 +1,12 @@
 import type { CityRoad } from './types'
 
 /**
- * Viyana ana yolu, beş parça (Zor: dash + duvar sekmesi + zamanlama; sema halkası O dönme dolabın kabini, çatlak taş X).
+ * Viyana ana yolu, beş parça (Zor: dash + duvar sekmesi + zamanlama; sema halkası O dönme dolabın kabini, vals pisti ş, çatlak taş X).
  *  1. Naschmarkt: tezgâhçının tezgâhı başta. Güvenli olukta dash'li zıplayış öğretilir, sonra aynı atlayış dikenli olukta.
  *     İlk Sachertorte dilimi güvenli oluğun üstünde, atlayışın tepesinde.
- *  2. Stephansdom: dış duvarın altından girilen 3 karoluk bacada duvar sekmesi, nefin çinili çatısında bayrak; çatılar
- *     arasındaki dikenli yarıktan dash'li zıplayış; Steffl'in bacasından (sağ ayak yolu keser) tepeye: ikinci dilim kulenin başında.
+ *  2. Hofburg'un balo salonu: vals pisti (ş) önce güvenli zeminde öğretilir (üç vuruş sağa, üç vuruş sola; üçüncü vuruşta
+ *     lambalar yanıp söner), sonra üç parke adası arasında iki dikenli aralık (3 karo). Salonun sonunda asılı duvarın altından
+ *     girilen 3 karoluk bacada duvar sekmesi, müzisyen balkonuna çıkılır: ikinci dilim balkonun üstünde.
  *  3. Prater: dönme dolabın kabini (O) önce güvenli oluğun üstünde, sonra iki kabin dikenli çukurun üstünde (biri gelirken bin,
  *     öbürü yaklaşınca geç). Hayalet treni binasının arka yüzündeki karanlık ağızda (%) gizli pul: binadan inince arkana bak.
  *  4. Schönbrunn: labirentin çitleri gül dikenli, üstünden aşılmaz; içinden geçilir: bacada sek, üst koridorda dikenli
@@ -42,28 +43,28 @@ export const road: CityRoad = {
       '########################################################',
     ],
     [
-      '            ##                                                      ',
-      '            ##                                                      ',
-      '            ##                        C                             ',
-      '            ##                      #   #                           ',
-      '            ##                      #   #                           ',
-      '            ##                      #   #                           ',
-      '            ##                      #   #                           ',
-      '            ##                      #   #                           ',
-      '            ##                      #   #                           ',
-      '            ##                      #   #                           ',
-      '            ##                          #                           ',
-      '            ##      F                   #                           ',
-      '            ##   ############     ############                      ',
-      '            ##   ############     ############                      ',
-      '            ##   ############     ############                      ',
-      '            ##   ############     ############                      ',
-      '            ##   ############     ############                      ',
-      '            ##   ############     ############                      ',
-      '                 ############     ############                      ',
-      '  F  ?  n        ############^^^^^############                      ',
-      '####################################################################',
-      '####################################################################',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##      C      ',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##             ',
+      '                                                     ##   ##########',
+      '                                                     ##   ##########',
+      '                                                     ##   ##########',
+      '                                                     ##   ##########',
+      '                                                     ##   ##########',
+      '                                                     ##   ##########',
+      '                                                          ##########',
+      '  F  ?  n                                                 ##########',
+      '###########şşşşşşşşşşşş###şşşşşşş   şşşşşşş   şşşşşş################',
+      '#################################^^^#######^^^######################',
       '####################################################################',
       '####################################################################',
     ],

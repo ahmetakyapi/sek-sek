@@ -4136,14 +4136,14 @@ export const EUROPE: LevelDef[] = [
     note: 'Bu sayfada bir tramvay biletinin yarısı duruyor. Kenarına yazılmış: ‘Orloj’un kuklaları saat başı çıkar, tramvay durakta bekler. Prag’da sabırlı olan kaleye varır.’',
     npcs: [
       { name: 'Trdelníkçi Vojtěch Usta', look: 'usta', text: 'Trdelník sıcakken yenir! Bugün üç tanesini kaybettim: biri Belediye kulesinin tepesinde, biri Nerudova’nın basamaklarında, biri Aziz Vitus’un kulesinde. Kuleden inince dönüp arkana bak: o eski binanın karanlık bir kapısı daha var.' },
-      { name: 'Vatman Jarmila', look: 'teyze', text: 'Otuz yıldır Prag’ın kırmızı tramvaylarını sürerim. Durakta bekleriz: zıplayıp bin, çanı ben çalarım. Aşağıya bak: Karlov Köprüsü’nün heykelleri sıra sıra durur.' },
+      { name: 'Vatman Jarmila', look: 'teyze', text: 'Otuz yıldır Prag’ın kırmızı tramvaylarını sürerim; durağım Orloj’un hemen arkasında. Saatin dişlisi her çeyrek turda bir durur, zil çalınca yine döner: tepsiye bin, tepede kısa bekler. Tramvay da durakta bekler: zıplayıp bin, çanı ben çalarım.' },
       { name: 'Kuklacı Kryštof', look: 'genc', text: 'Nerudova’da kukla atölyem var, her ipi ben bağlarım. Újezd’deki kazı yüzünden tramvay hendeğin üstünden geçer; ray bitene dek inme. Sonra basamakları tırman: en üst basamakta tatlı bir koku var.' },
       { name: 'Kale Muhafızı Zdeněk', look: 'amca', text: 'Kalede nöbet her saat başı değişir. 22’liye bin; ray bitince tramvay durur ve sen inene dek bekler. Koşup dash’le karşıya atla, Loreta’nın duvarını aş: meydan kapısı karşında.' },
     ],
     medals: [180, 245, 330],
     quips: ['Orloj bile bazen durur, kalk!', 'Tramvay seni bekler, acele etme.', 'Kaldırım taşı kaygandır.', 'Bir trdelník ye, yeniden dene.'],
     item: 'Trdelník',
-    intro: 'Eski Şehir Meydanı’nda hendekleri dash’le aş, Belediye kulesine duvardan duvara sekerek tırman. Most Legií’de ve Malá Strana’da tramvaya bin, Prag Kalesi’nin surlarına ve Aziz Vitus’un kulesine çık. Meydan yolunda Orloj’un çark dişleri tik-tak yer değiştirir.',
+    intro: 'Eski Şehir Meydanı’nda hendekleri dash’le aş, Belediye kulesine duvardan duvara sekerek tırman. Orloj’un dönen saat dişlisinin tepsilerine binip kuleye geç; Most Legií’de ve Malá Strana’da tramvaya bin, Prag Kalesi’nin surlarına ve Aziz Vitus’un kulesine çık. Meydan yolunda Orloj’un çark dişleri tik-tak yer değiştirir.',
     facts: [
       { title: 'Orloj', text: 'Eski Belediye binasının astronomik saati 1410’dan beri çalışır; saat başı havari kuklaları pencerelerden geçer.' },
       { title: 'Karlov Köprüsü', text: 'Vltava’nın üstündeki bu taş köprünün yapımı 14. yüzyılda başladı; korkuluklarında otuz heykel durur.' },
@@ -4152,6 +4152,7 @@ export const EUROPE: LevelDef[] = [
     secret: { title: 'Golem', text: 'Efsaneye göre 16. yüzyılda bir bilge, Eski Şehir’i korumak için kilden bir dev yaptı ve alnına yazdığı harfle canlandırdı.' },
     hints: [
       'Eski Şehir Meydanı: hendeğin üstünden koşup zıpla, havadayken dash’e bas. Belediye kulesine payandanın altından gir; iki duvarın arasında seke seke tırman.',
+      'Orloj: saat dişlisi saat yönünde döner, her çeyrek turda kısa durur; zil çalınca yeniden döner. Dururken tepsiye bin; ilk çukur güvenli, düşersen dipteki tepsiye zıpla. İkinci dişlide tepeye çık, tepsi tepede beklerken sağdaki galeriye zıpla.',
       'Most Legií: tramvaya zıplayarak bin, seni Vltava’nın üstünden taşısın. Düşersen korkma: yüzüp kıyıya çık.',
       'Újezd’de yol kazısı var: dikenli hendek yürüyerek geçilmez. Tramvay durakta bekler; bin, ray bitince in.',
       'Kale Merdivenleri: surun dibindeki bacada sekerek tırman. Surun üstündeki yarığı dash’li zıplayışla aş, Aziz Vitus’un kulesine yine sekerek çık.',
@@ -4171,24 +4172,24 @@ export const EUROPE: LevelDef[] = [
     difficulty: 'Zor',
     note: 'Bu sayfaya bir opera biletinin koçanı yapıştırılmış. Altında: ‘Viyana’da her şey üç vuruşla döner: dönme dolap, vals, bir de yolcunun başı. Bir, iki, üç; sonra zıpla.’',
     npcs: [
-      { name: 'Pastacı Leopold Usta', look: 'usta', text: 'Sachertorte’yi kayısı reçeli ve bitter çikolatayla yaparım; Viyana’da tartışılmaz! Üç dilim yola çıkmış: biri ilk oluğun üstünde, biri Stephansdom’un kulesinin tepesinde, biri de Schönbrunn’da Gloriette’nin çatısında.' },
-      { name: 'Kathi Teyze', look: 'teyze', text: 'Stephansdom’un çatısı yüz binlerce renkli çiniyle kaplıdır, güneşte desen desen parlar. Kuleye çıkmak isteyen iki duvar arasında sekmeyi bilmeli; acele etme, duvara dön, yeniden zıpla.' },
+      { name: 'Pastacı Leopold Usta', look: 'usta', text: 'Sachertorte’yi kayısı reçeli ve bitter çikolatayla yaparım; Viyana’da tartışılmaz! Üç dilim yola çıkmış: biri ilk oluğun üstünde, biri Hofburg’un balo salonunda, müzisyen balkonunun üstünde, biri de Schönbrunn’da Gloriette’nin çatısında.' },
+      { name: 'Kathi Teyze', look: 'teyze', text: 'Gençliğimde Hofburg’un balolarında sabaha dek vals yaptım. Salonun parkesi hâlâ dans eder: vals pisti seni üç vuruş bir yana, üç vuruş öbür yana taşır. Lambalar yanıp sönünce yön dönecek demektir. Balkona çıkmak isteyen iki duvar arasında sekmeyi bilmeli.' },
       { name: 'Rehber Lukas', look: 'genc', text: 'Riesenrad 1897’den beri dönüyor, kabinleri hâlâ aynı sabırla iner, kalkar. Hayalet treninin binasından inince arkana bak; karanlık ağızda biri bir pul düşürmüş.' },
       { name: 'Faytoncu Ferdl Amca', look: 'amca', text: 'Atlarım Ring’i ezbere bilir. Kabini bekle, avlunun duvarlarında sek, çatlak köprüde durma. Yolun sonunda Opera’nın kapısı açık; 1869’dan beri sahnesinde müzik susmaz.' },
     ],
     medals: [180, 245, 330],
     quips: ['Bir, iki, üç… bir daha!', 'Vals bile ilk adımda tökezler.', 'Bir dilim Sachertorte ye, kalk.', 'Dönme dolap bekler, acele etme.'],
     item: 'Sachertorte',
-    intro: 'Naschmarkt’ta dash’i öğren, Stephansdom’un çinili çatısına ve Steffl’in kulesine duvardan duvara sekerek çık. Prater’in dönme dolap kabinlerine bin, Schönbrunn labirentinin içinden geç, Ring’de hepsini bir arada dene. Meydan yolunda Opera’nın perdeleri düğmeyle kalkar, sahne taşları valsle yer değiştirir.',
+    intro: 'Naschmarkt’ta dash’i öğren, Hofburg’un balo salonunda üç vuruşta yön değiştiren vals pistinde dans et, müzisyen balkonuna duvardan duvara sekerek çık. Prater’in dönme dolap kabinlerine bin, Schönbrunn labirentinin içinden geç, Ring’de hepsini bir arada dene. Meydan yolunda Opera’nın perdeleri düğmeyle kalkar, sahne taşları valsle yer değiştirir.',
     facts: [
       { title: 'Riesenrad', text: 'Prater’deki dev dönme dolap 1897’den beri döner; şehrin en tanınmış simgelerindendir.' },
-      { title: 'Stephansdom', text: 'Katedralin çatısı yüz binlerce renkli sırlı kiremitle kaplıdır; zikzak deseni uzaktan seçilir.' },
+      { title: 'Viyana baloları', text: 'Her kış Viyana’da yüzlerce balo düzenlenir; birçoğu Hofburg gibi saraylarda yapılır ve açılış valsiyle başlar.' },
       { title: 'Sachertorte', text: 'Kayısı reçelli, bitter çikolata kaplı bu pasta 19. yüzyılda Viyana’da doğdu; krem şantiyle yenir.' },
     ],
     secret: { title: 'Schönbrunn Hayvanat Bahçesi', text: 'Sarayın bahçesindeki hayvanat bahçesi 18. yüzyılda kuruldu; bugün hâlâ açık olan en eski hayvanat bahçesi sayılır.' },
     hints: [
       'Naschmarkt: koşup zıpla, havadayken dash at. Bu oluğa düşersen yürüyüp çıkarsın; ilerideki oluğun dibi dikenli.',
-      'Stephansdom: duvarın altından gir, iki duvar arasında sekerek çatıya çık. Çatıların arasındaki yarığı dash’le aş, sonra Steffl’in bacasından tırman.',
+      'Hofburg balo salonu: vals pisti seni üç vuruş sağa, üç vuruş sola taşır. Üçüncü vuruşta lambalar yanıp söner: yön dönecek. Dikenli aralıklara yaklaşırken yönü izle, pist seni aralığa doğru iterken atla. Sonra duvarın altından gir, iki duvar arasında sekerek balkona çık.',
       'Prater: dönme dolabın kabinleri döner. Kabin sana yaklaşırken bin, öbür kabin yanına gelince geç.',
       'Schönbrunn labirenti: çitlerin tepesi gül dikenli, içinden geç. Bacada sek, koridordaki dikeni dash’le aş, çatlak taşa basıp aşağı in.',
       'Ring: hepsi bir arada. Kabini bekle, avlunun bacasında sek, dikenin üstündeki çatlak köprüde durmadan koş. Opera ileride.',
@@ -4520,6 +4521,10 @@ export const bookOpen = (id: string, best: Record<string, unknown>) => {
   const at = bookPlace(id)
   return !!at && (at.index === 0 || !!best[at.book.levels[at.index - 1].id])
 }
+
+/** `ALL_LEVELS` sırasındaki şehir açık mı: Türkiye şehri `save.unlocked`a kadar, yurt dışı şehri defterinde açıksa */
+export const cityOpenAt = (idx: number, unlocked: number, best: Record<string, unknown>) =>
+  idx >= 0 && idx < ALL_LEVELS.length && (idx >= LEVELS.length ? bookOpen(ALL_LEVELS[idx].id, best) : idx <= unlocked)
 
 /** Şehrin defteri ve defterdeki sırası (Türkiye şehrinde null) */
 export const bookPlace = (id: string) => {
