@@ -2,66 +2,129 @@
 
 # Sek-Sek · Şehir Şehir Anadolu
 
-**Gezgin’in yarım kalmış defterini tamamla. Kırk sekiz şehir, yüz kırk dört hatıra, iki defter, tek yolculuk.**
+**105 şehir · 315 hatıra · 7 yolcu**
 
-İstanbul’dan Kastamonu’ya, her şehri kendi sesi, tadı ve insanıyla aşan, el boyaması görünümlü sakin bir platform oyunu.<br>
-Telefonda ve tarayıcıda oynanır; Türkçe ve İngilizce.
-
-[**▶ Hemen Oyna · sek-sek.vercel.app**](https://sek-sek.vercel.app)
-
-<img src="docs/img/title.png" alt="Sek-Sek başlık ekranı: Uktun'un portresi ve oyunun menüsü" width="860">
+[**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/duzenle) · [Topluluk Haritaları](https://sek-sek.vercel.app/haritalar) · [Sıralama](https://sek-sek.vercel.app/siralama)
 
 </div>
 
----
+Bir sahafın en alt rafında eski bir yol defteri buluyorsun. Kapağında *Memleket* yazıyor.
+Her sayfada Gezgin’in elinden kısa bir not ve altında üç boş kutu var.
+İstanbul’da ilk kutuyu bir simitle doldurabilirsin. Tabii martılardan önce davranırsan.
 
-## Bir Bakışta
+**Sek-Sek**, Türkiye’nin 81 ilinden Avrupa, Amerika ve Asya’ya uzanan bir platform oyunu.
+Telefonda ve bilgisayarda, Türkçe veya İngilizce oynayabilirsin.
 
-<img src="docs/img/hammers.gif" alt="Gaziantep Bakırcılar Çarşısı'nda inip kalkan bakırcı tokmakları" width="420" align="right">
+<img src="docs/img/mechanics.png" alt="Konya’nın sema halkaları, Kapadokya’nın balonları, Gaziantep’in tokmakları, Edirne’nin sandıkları, Van’ın gece ve gündüz taşları ile Ankara’nın boss’u" width="100%">
 
-- **48 Şehir, İki Defter.** Trabzon’da ritimle zıplayan horon halkası, Konya’da dönen sema halkaları, Kapadokya’da binince yükselen balonlar,
-  Gaziantep’te ritimle inen bakırcı tokmakları, Bayburt’ta karşı rüzgâr. İkinci defterde Rize’de derede yüzme, Artvin’de köy
-  teleferikleri, Mersin’de gelgit, Balıkesir’de yükselen sıcak hava, Elazığ’da saat gibi donup eriyen su, Afyon’un havuz teyzeleri,
-  Bingöl’ün batan yüzen adaları, Adıyaman’da Nemrut’un taş başları ve Kastamonu’da içine gireni aşağı çeken şelaleler.
-- **El Boyaması Görünüm.** Boyalı arka planlar, altın saat ışığı, havada süzülen yapraklar; karakterler, boss’lar ve zemin
-  ekran çözünürlüğünde vektör çizilir. Müzik davulsuz ve sakin (keçeli piyano, ney, kanun, müzik kutusu), altında şehrin doğa sesi.
-- **Gerçek Bilgiler.** Her hatıra o şehre dair doğrulanmış bir bilgi kartı açar; her şehirde saklı bir **gizli pul** ve
-  meydan yolunda bir **nazar boncuğu** var.
-- **Konuşan Şehir.** Simitçiden vapur kaptanına 200’ü aşkın şehir insanı; Hikâye Gezisi’nde onlarla sohbet edip defter sayfası kazanırsın.
-  Dost hayvanları sevebilirsin; kırmızı hatla parlayan canlılar tehlikelidir.
-- **Boss’lar.** Her şehrin sonunda o şehrin bir ayrıntısından doğan bir boss: Galata Martısı, Diyojen’in Fıçısı, Nemrut’un Taş Kartalı,
-  Taşköprü Sarımsağı… Kural hep aynı: işareti gör, saldırıdan kaç, yorulunca üstüne bas.
-- **Mücadeleler.** Zor şehirlerin en sıkı kesitleri, elle çizilmiş Usta Parkurları ve onların üstünde yeni Efsane Parkurları;
-  altın, gümüş, bronz madalya ve parkur başına sıralama. Haftalık Turnuva ve Günün Üçlüsü.
-- **Modlar.** Günlük Meydan Okuma, Düello (yan yana bölünmüş ekran), Co-op (iki kişi aynı ekranda; kurtarma, eşi fırlatma),
-  Boss Rush, Maraton, Kovalamaca, Ayna Yolu, Speedrun, Sakin Gezi, Gezgin Turu ve Hikâye Gezisi.
-- **Sinir Bozucu.** Yirmi üç zor mod (Cehennem Yolu, Kaygan Dünya, Ters Tuşlar, Çöken Dünya, Ağır Yerçekimi, Af Yok…) ve elle
-  çizilmiş Öfke Parkurları. Hikâyeye ve ilerlemeye dokunmaz.
-- **Mağaza.** İki yolcuyu ayrı giydir: saç, ten, göz, kıyafet rengi ve deseni, ifade, bekleme duruşu, koşu tarzı, baş, yüz ve
-  sırt aksesuarları, atkı rengi. Karakteri 360° döndürüp önden ve arkadan bak.
-- **Skor Tablosu.** Genel, şehirler, günlük, modlar, Speedrun, koleksiyon ve arkadaşlar; yolcuya tıklayınca profil ayrıntısı,
-  rakibin hayaletiyle yarış.
-- **Bölüm Düzenleyici.** 600 sütuna dek harita, oyunun kendi görünüşünde çizim, hazır parçalar, şablonlar, boss tasarımcısı;
-  çözücüyle sına, bağlantıyla paylaş, topluluğa yayınla.
-- **Erişilebilirlik.** Renk körü paleti, büyük yazı, kamera yakınlığı, ekran sarsıntısı varsayılan kapalı, Rahat Mod, tuş atama,
-  dokunmatik ve oyun kolu.
-- **Güncelleme hiçbir şeyi silmez.** Bir şehrin haritası yenilense de rekorun, hatıraların ve sıralaman durur; giriş yapınca ilerlemen
-  buluta yedeklenir.
+## Nereden Başlamak İstersin?
 
-<br clear="right">
+Türkiye yolculuğu İstanbul’da başlıyor. Yurt dışı defterlerinin de ilk şehirleri baştan açık.
+Her defterde bir şehri bitirdiğinde sıradaki açılıyor. Aşağıdaki görseller seni ilk duraklara götürür.
 
-<img src="docs/img/mechanics.png" alt="Konya'da Sema Halkası, Nevşehir'de Balon, Gaziantep'te Bakırcı Tokmağı, Edirne'de İtilen Sandık, Van'da Gece ile Gündüz Taşları, Ankara'da Boss" width="100%">
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://sek-sek.vercel.app/?sehir=istanbul"><img src="public/sehirler/istanbul.webp" alt="Türkiye yolculuğuna İstanbul’da başla" width="100%"></a>
+<br><strong>Türkiye · 81 şehir</strong><br>
+İstanbul’da Simitçi Hasan Amca’ya uğra. Yerebatan Sarnıcı’nda yüz, Kız Kulesi’ne giden vapuru yakala.
+</td>
+<td width="50%" valign="top">
+<a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/sehirler/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
+<br><strong>Avrupa · 12 şehir</strong><br>
+Atina’da Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<a href="https://sek-sek.vercel.app/?sehir=newyork"><img src="public/sehirler/newyork.webp" alt="Amerika Defteri’ni New York’ta aç" width="100%"></a>
+<br><strong>Amerika · 6 şehir</strong><br>
+New York’ta yangın merdiveninin altına gelince biraz bekle. Merdiven inince zıpla, tutun ve çatıya çık.
+</td>
+<td valign="top">
+<a href="https://sek-sek.vercel.app/?sehir=tokyo"><img src="public/sehirler/tokyo.webp" alt="Asya Defteri’ni Tokyo’da aç" width="100%"></a>
+<br><strong>Asya · 6 şehir</strong><br>
+Tokyo’da Asakusa’nın dükkân damlarından tapınağa geç. Beş katlı pagodaya saçaktan saçağa tırman.
+</td>
+</tr>
+</table>
 
-## Rota
+## Bir Şehrin İçinden Geçerken
 
-<img src="docs/img/cities.png" alt="Şehirlerin oyun içinden görüntüleri" width="100%">
+Gaziantep’te Bakırcılar Çarşısı’na vardığında tokmakları izle. İlkini geçmek için aradaki boşluğu
+kollaman yeterli. Birkaç tezgâh sonra çarşının ritmini duyunca ne zaman koşacağını da biliyorsun.
+Viyana’da aynı dikkat bu kez balo salonunda işine yarıyor. Valsin her üç vuruşunda zemin yön değiştiriyor.
 
-| # | Şehir | Plaka | Zorluk | Kendine Has | Hatıra |
-|---|-------|:-----:|--------|-------------|--------|
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/hammers.gif" alt="Gaziantep Bakırcılar Çarşısı’nda sırayla inip kalkan tokmaklar" width="100%"><br><strong>Gaziantep</strong> · Bakırcılar Çarşısı</td>
+<td width="50%" valign="top"><img src="public/sehirler/viyana.webp" alt="Viyana bölümünün oyun içi çizimi" width="100%"><br><strong>Viyana</strong> · Saraylar ve Valsler</td>
+</tr>
+</table>
+
+Her şehirde **üç hatıra** bulabilirsin. Her biri o şehre dair bir bilgi kartı açar.
+Yol üstünde insanlarla konuş. Kimi bir kestirmeyi tarif eder, kimi gizli pulun yerini sezdirir.
+Meydan kapısından sonra şehre özgü bir bulmaca, saklı bir nazar boncuğu ve bir boss seni bekler.
+Boss’un işaretini izle, saldırıyı atlat ve yorulduğunda üstüne zıpla.
+
+## Yolcular
+
+Başlangıçta İstanbullu haritacı **Uktun** ve Diyarbakırlı telefoncu **Memo** arasında seçim yaparsın.
+Yol boyunca beş kişi daha aralarına katılır. Mağazada her yolcunun kıyafetini, atkısını ve koşu tarzını ayrı ayrı seçebilirsin.
+
+<img src="docs/img/portraits.png" alt="Uktun, Memo ve yol boyunca karşılaştıkları şehir insanlarının portreleri" width="100%">
+
+| Yolcu | Nereden geliyor? | Ne zaman açılır? |
+| --- | --- | --- |
+| Lina | Viyanalı kemancı | Atina’yı bitirince |
+| Teo | Lizbonlu kurye | Avrupa’da 3 şehir bitirince |
+| Defne | Antakyalı aşçı çırağı | Amerika’da 3 şehir bitirince |
+| Ayaz | Trabzonlu kemençeci | Asya’da 3 şehir bitirince |
+| Lale | İstanbullu sokak ressamı | Türkiye’de 15 şehir bitirince |
+
+## Tek Başına veya Birlikte
+
+- **Hikâye Gezisi** ile şehir insanlarını dinle ve defterin eksik sayfalarını tamamla. Manzarayı izlemek için **Sakin Gezi**’yi seç.
+- **Co-op** ile aynı ekranda birbirinizi kurtarın. **Düello** ile bölünmüş ekranda yarışın.
+- **Günlük Meydan Okuma**, **Günün Üçlüsü** ve **Haftalık Turnuva** ile sürelerini diğer oyuncularınkilerle karşılaştır.
+- **Boss Rush**, **Ayna Yolu**, **Speedrun** ve **Sinir Bozucu** modlarında farklı kurallar dene.
+- [**Bölüm Düzenleyici**](https://sek-sek.vercel.app/duzenle) ile kendi haritanı çiz, çözücüyle sına ve bağlantısını arkadaşlarına gönder.
+
+<img src="docs/img/mobile-dialog.png" alt="Telefonda yatay ekranda Mardin’de bir şehir insanıyla konuşma ve dokunmatik kontroller" width="100%">
+
+## Kontroller
+
+| Hareket | Klavye | Dokunmatik | Oyun kolu |
+| --- | --- | --- | --- |
+| Yürü | ← → veya A D | Soldaki çubuk | Sol çubuk veya yön tuşları |
+| Zıpla | ↑, W, Z, K veya C | Zıpla | A veya Y |
+| Dash at | Boşluk, X, J veya L | Dash | X, B veya RT |
+| İnce platformdan in | ↓ veya S | Çubuğu aşağı çek | Aşağı |
+| Mola ver | Esc veya P | Mola | Start |
+
+Zıplama tuşunu basılı tutarsan daha yükseğe çıkarsın. Duvarda sekmek için duvara doğru ilerlerken tekrar zıpla.
+**R** son bayrağa döner. **Shift + R** şehri baştan başlatır.
+
+İki kişi aynı klavyeyi paylaşıyorsanız soldaki oyuncu **WASD** ve **Sol Shift**, sağdaki oyuncu **yön tuşları** ve **Enter** kullanır.
+Ayarlar’dan tuşları değiştirebilir, büyük yazıyı, renk körlüğü paletini ve Rahat Mod’u açabilirsin.
+
+## Şehir Rehberi
+
+<img src="public/sehirler/kyoto.webp" alt="Kyoto bölümünün oyun içi çizimi" width="100%">
+
+*Kyoto’da Arashiyama’nın bambusu üstüne basınca eğilir. Tam eğilene kadar beklersen seni karşıya fırlatır.*
+
+Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt’ta biter. İkinci defter Rize’den Şırnak’a uzanır.
+
+<details>
+<summary><strong>Türkiye · İlk Defter · İstanbul’dan Bayburt’a 30 şehir</strong></summary>
+
+| # | Şehir | Plaka | Zorluk | Yol Üstünde | Hatıra |
+| --- | --- | --- | --- | --- | --- |
 | 1 | İstanbul · Boğaz Kıyısı | 34 | Kolay | Zıplama, Yerebatan’da yüzme, Kız Kulesi vapuru | Simit |
-| 2 | Edirne · Selimiye ve Kırkpınar | 22 | Kolay | Karaağaç garı, Meriç Köprüsü, çarşı, Selimiye; itilen sandıklar | Meyve Sabunu |
+| 2 | Edirne · Selimiye ve Kırkpınar | 22 | Kolay | Karaağaç garı, Meriç Köprüsü, çarşı, Selimiye, itilen sandıklar | Meyve Sabunu |
 | 3 | Kocaeli · Körfez ve SEKA | 41 | Kolay | Körfez kıyısı, SEKA rıhtımı, anahtarlı depo | Pişmaniye |
-| 4 | Bursa · Yeşil Bursa | 16 | Kolay | Cumalıkızık, Koza Han, teleferik; Karagöz’ün gölge platformları | Kestane Şekeri |
+| 4 | Bursa · Yeşil Bursa | 16 | Kolay | Cumalıkızık, Koza Han, teleferik, Karagöz’ün gölge platformları | Kestane Şekeri |
 | 5 | Eskişehir · Porsuk’un Kıyısı | 26 | Kolay | Odunpazarı, Porsuk gondolları, Sazova şatosu, Kurşunlu | Lületaşı |
 | 6 | Çanakkale · Boğaz ve Truva | 17 | Kolay | Kordon, Boğaz feribotu, Kilitbahir, Truva’nın katmanları | Testi |
 | 7 | İzmir · Kordon Boyu | 35 | Kolay | Kordon yengeçleri, Kemeraltı tenteleri, Tarihi Asansör | Boyoz |
@@ -82,13 +145,20 @@ Telefonda ve tarayıcıda oynanır; Türkçe ve İngilizce.
 | 22 | Ordu · Fındık ve Boztepe | 52 | Zor | Dalgalı sahil, fındık yamaçları, Boztepe teleferiği | Fındık |
 | 23 | Trabzon · Horon ve Yayla | 61 | Zor | Horon halkası, çay terasları, Sümela kayalığı, Uzungöl | Sütlaç |
 | 24 | Sivas · Buzlu Kızılırmak | 58 | Zor | Kaygan buz, kurtlar, Gök Medrese bilmecesi | Kangal rozeti |
-| 25 | Van · Göl ve Kale | 65 | Zor | Van Kalesi, göl kıyısı, Akdamar; gece ile gündüz taşları | Otlu Peynir |
+| 25 | Van · Göl ve Kale | 65 | Zor | Van Kalesi, göl kıyısı, Akdamar, gece ile gündüz taşları | Otlu Peynir |
 | 26 | Erzurum · Dadaş Diyarı | 25 | Zor | Medrese, kümbetler, Palandöken buzu, cirit meydanı | Oltu Taşı |
 | 27 | Ardahan · Donmuş Çıldır | 75 | Zor | Donmuş Çıldır Gölü, buz delikleri, rüzgâr | Kızak Çanı |
-| 28 | Amasya · Yeşilırmak’ın İki Yakası | 5 | Çok Zor | Yalıboyu evleri, kral kaya mezarları, Ferhat’ın su kanalı, Bayezid Külliyesi | Elma |
-| 29 | Muğla · Bodrum’dan Ölüdeniz’e | 48 | Çok Zor | Bodrum Kalesi, yel değirmenleri, Dalyan kaya mezarları, Ölüdeniz; arkadan esen meltem | Sünger |
+| 28 | Amasya · Yeşilırmak’ın İki Yakası | 05 | Çok Zor | Yalıboyu evleri, kral kaya mezarları, Ferhat’ın su kanalı, Bayezid Külliyesi | Elma |
+| 29 | Muğla · Bodrum’dan Ölüdeniz’e | 48 | Çok Zor | Bodrum Kalesi, yel değirmenleri, Dalyan kaya mezarları, Ölüdeniz, arkadan esen meltem | Sünger |
 | 30 | Bayburt · Kale ve Fırtına | 69 | Çok Zor | Karşı rüzgâr, Çoruh salları, kale burcu | Kopuz |
-| | **İkinci Defter** | | | | |
+
+</details>
+
+<details>
+<summary><strong>Türkiye · İkinci Defter · Rize’den Şırnak’a 51 şehir</strong></summary>
+
+| # | Şehir | Plaka | Zorluk | Yol Üstünde | Hatıra |
+| --- | --- | --- | --- | --- | --- |
 | 31 | Rize · Çay Bahçelerinden Yaylaya | 53 | Orta | Çay terasları, Fırtına Deresi’nde yüzme, taş kemer köprüler, Zil Kale | Çay |
 | 32 | Artvin · Çoruh’un Yamaçları | 08 | Zor | Köy teleferikleri, sarkan halatlar, Çoruh vadisi, Kafkasör Yaylası | Bal Peteği |
 | 33 | Kars · Ani’den Sarıkamış’a | 36 | Zor | Taş bina saçakları, kale halatları, buzlu Sarıkamış yamacı, Ani harabeleri | Gravyer |
@@ -103,9 +173,9 @@ Telefonda ve tarayıcıda oynanır; Türkçe ve İngilizce.
 | 42 | Aydın · Efes’in Sütunları | 09 | Çok Zor | Mermer Cadde, tiyatronun ritim sıraları, Didim, Nysa tüneli | İncir |
 | 43 | Balıkesir · Termal, Zeytin ve Kuşlar | 10 | Zor | Yükselen sıcak havayla uçuş, Şeytan Sofrası, Hasanboğuldu, Kuşcenneti | Höşmerim |
 | 44 | Elazığ · Süt Kalesi, Buzluk ve Hazar | 23 | Çok Zor | Saat gibi donup eriyen su, Harput Kalesi, yeraltında Buzluk Mağarası, Hazar’ın batık şehri | Orcik |
-| 45 | Afyon · Kara Kale, Kaymak ve Kaplıca | 03 | Zor | Termal otel: döner kapı, açık büfe, buhar odası; havuz teyzelerine görünmeden geç | Kaymak |
+| 45 | Afyon · Kara Kale, Kaymak ve Kaplıca | 03 | Zor | Termal otel, döner kapı, açık büfe, buhar odası, havuz teyzelerine görünmeden geç | Kaymak |
 | 46 | Bingöl · Bin Göl ve Yüzen Adalar | 12 | Zor | Üstüne basınca batan yüzen adalar, Çır Şelalesi, arılı yayla | Bingöl Balı |
-| 47 | Adıyaman · Nemrut’un Taş Başları | 2 | Orta | Cendere Köprüsü, Perre’nin kaya mezarları, Nemrut’un yarığı ve devrik taş başlar | Çiğ Köfte |
+| 47 | Adıyaman · Nemrut’un Taş Başları | 02 | Orta | Cendere Köprüsü, Perre’nin kaya mezarları, Nemrut’un yarığı ve devrik taş başlar | Çiğ Köfte |
 | 48 | Kastamonu · Kale, Hasır ve Şelaleler | 37 | Zor | İçine gireni aşağı çeken şelaleler, kale burcu, Ilgaz’ın karlı ormanı, Horma Kanyonu | Etli Ekmek |
 | 49 | Kütahya · Çini, Kale ve Zeus’un Sütunları | 43 | Orta | Yukarı taşıyan çini fırını sıcak havası, kale burçları, Aizanoi’nin sütunları, desen atölyesinde renk plakaları | Çini Tabak |
 | 50 | Samsun · Vapur, Teleferik ve Delta | 55 | Zor | Bandırma Vapuru’nun halatları, Atakum mendireği, Amisos teleferiği, Kızılırmak Deltası’nda dalış, makine dairesinde vanalar | Bafra Pidesi |
@@ -141,79 +211,102 @@ Telefonda ve tarayıcıda oynanır; Türkçe ve İngilizce.
 | 80 | Kırıkkale · Fabrikalar, Çeşnigir Köprüsü, Hasandede ve Kapulukaya | 71 | Orta | Fabrika avlusunda yürüyen bant ve dash, Çeşnigir Köprüsü’nün yıkık kemerinde ayaktan ayağa ve Kızılırmak’ta yüzme, Hasandede’de bacada duvar sekmesi, Kapulukaya Barajı’nda asansör ve dalış, fabrika atölyesinde pres tokmakları ve düğmeli kalıp kapısı | Dişli Çark Anahtarlığı |
 | 81 | Şırnak · Cizre, Dicle Kıyısı, Uludere Yaylası, Gabar ve Cudi Dağı | 73 | Çok Zor | Arkadan esen rüzgâr, Kırmızı Medrese’de duvar sekmesi, Dicle’de kelek salları ve yıkık köprünün çatlak taşları, Gabar’da çatlak taş basamaklar ve halatlar, Cudi eteğinde tüy ve kanat halkaları, Cudi’nin zirvesine dikey tırmanış | Şal Şapik |
 
-## Yolcular ve Şehir İnsanları
+</details>
 
-<img src="docs/img/portraits.png" alt="Uktun, Memo ve şehir insanlarının vesikalık portreleri" width="100%">
+<details>
+<summary><strong>Avrupa Defteri · Atina’dan Budapeşte’ye 12 şehir</strong></summary>
 
-**Uktun**, İstanbullu bir haritacı; **Memo**, Diyarbakırlı bir telefoncu. İkisinden biri, bir sahafta “Gezgin” imzalı
-eski bir yol defteri bulur; kapağında “Memleket” yazar. Her sayfa bir şehre ayrılmış, son sayfada tek bir cümle var:
-“Yolun sonu, başladığım yer.”
+| # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Atina · Akropolis’in Gölgesi | Yunanistan | Orta | Agora’nın çatlak sütunları ve teleferik | Zeytin |
+| 2 | Roma · Yedi Tepenin Şehri | İtalya | Zor | Trevi’de dalış ve Kolezyum’un kemerleri | Gelato |
+| 3 | Paris · Seine’in İki Yakası | Fransa | Orta | Montmartre füniküleri ve Eyfel’de duvar sekmesi | Kruvasan |
+| 4 | Amsterdam · Kanallar ve Köprüler | Hollanda | Orta | Kanal tekneleri ve açılır köprüler | Stroopwafel |
+| 5 | Prag · Saat Kulesinin Gölgesinde | Çekya | Zor | Orloj’un dişlileri ve kırmızı tramvaylar | Trdelník |
+| 6 | Viyana · Saraylar ve Valsler | Avusturya | Zor | Hofburg’un vals pisti ve Prater’in dönme dolabı | Sachertorte |
+| 7 | Barselona · Mozaikler ve Kuleler | İspanya | Orta | Sagrada Família iskelesinde yük asansörü | Churros |
+| 8 | Lizbon · Yokuşlar ve Tejo | Portekiz | Orta | 28 numaralı tramvay ve Santa Justa Asansörü | Pastel de nata |
+| 9 | Londra · Thames Boyunca Kaleye | Birleşik Krallık | Zor | Big Ben’de tırmanış ve çift katlı otobüsler | Scone |
+| 10 | Berlin · Duvardan Kapıya | Almanya | Zor | Oberbaum Köprüsü ve sarı metro treni | Currywurst |
+| 11 | Venedik · Rialto’dan San Marco’ya | İtalya | Orta | Rialto’nun basamakları ve gondol yolculuğu | Murano Boncuğu |
+| 12 | Budapeşte · Pest’ten Buda’ya, Tuna Boyunca | Macaristan | Zor | Tuna’da tekne ve kaplıcada yükselen buhar | Kürtős |
 
-Portreler vesikalık kadrajında, oyundaki karakterlerle aynı elle çizilmiş çizgiyle (`game/portraitDraw.ts`) çizilir;
-menüde göz kırpar, seçtiğin atkı rengini taşır.
+</details>
 
-## Ekranlar
+<details>
+<summary><strong>Amerika Defteri · New York’tan Cusco’ya 6 şehir</strong></summary>
 
-<table>
-<tr>
-<td width="50%"><img src="docs/img/intro.png" alt="Gaziantep giriş ekranı: Gezgin’in notu ve şehirdeki dost ile tehlikeler"><br><sub>Her şehrin girişinde Gezgin’in notu ve <b>Bu Şehirde</b> rehberi: kim dost, kim tehlikeli.</sub></td>
-<td width="50%"><img src="docs/img/complete.png" alt="Bölüm sonu: süre, madalya, hatıralar, kartpostal ve skor tablosu"><br><sub>Bölüm sonu: süre ve madalya, bulunan hatıralar, kartpostal, skor tablosu.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/img/mobile-dialog.png" alt="Telefonda yatay ekranda Mardin'de bir şehir insanıyla konuşma"><br><sub>Telefonda yatay: diyalog iki kontrolün arasına oturur, karakteri kapatmaz.</sub></td>
-<td><img src="docs/img/about.png" alt="Oyun içi Hakkında ekranı, artbook düzeninde"><br><sub>“Oyun Hakkında” menüden açılan bir artbook: Hikâye, Yolcular, Rota, Küçük Bir Sözlük.</sub></td>
-</tr>
-</table>
+| # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
+| --- | --- | --- | --- | --- | --- |
+| 1 | New York · Yangın merdivenleri ve metro | ABD | Orta | Yangın merdivenleri ve metro vagonları | Bagel |
+| 2 | Meksiko · Piramitler ve trajineralar | Meksika | Orta | Templo Mayor ve Xochimilco’nun kanal tekneleri | Alebrije |
+| 3 | Havana · Malecón ve eski arabalar | Küba | Kolay | Klasik otomobiller ve Malecón’da gelgit | Marakas |
+| 4 | Rio de Janeiro · Şeker Somunu ve Copacabana | Brezilya | Orta | Selarón Merdiveni ve Lapa’nın sarı tramvayı | Brigadeiro |
+| 5 | Buenos Aires · Renkli teneke evler ve tango | Arjantin | Zor | La Boca’da duvar sekmesi ve ahşap vagonlar | Alfajor |
+| 6 | Cusco · İnka taşları ve And rüzgârı | Peru | Zor | San Pedro Pazarı’nın tenteleri ve İnka duvarları | Chullo |
 
-<p align="center"><img src="docs/img/title-en.png" alt="İngilizce başlık ekranı" width="640"><br><sub>Başlık ekranındaki TR / EN düğmesiyle bütün oyun İngilizceye geçer.</sub></p>
+</details>
 
-## Kontroller
+<details>
+<summary><strong>Asya Defteri · Tokyo’dan Semerkant’a 6 şehir</strong></summary>
 
-| | Hareket | Zıpla | Dash at | Diğer |
-|---|---|---|---|---|
-| **Klavye** | ← → · A D | ↑ · W · Z (basılı tut, daha yükseğe) | Space · X (8 yöne) | ↓ ince platformdan in · Esc mola · R bayraktan dön · tuşlar Ayarlar'dan değişir |
-| **Dokunmatik** | Sol yarıda yüzen joystick | ZIPLA | DASH (joystick yönünde) | Büyük tuş seçeneği |
-| **Oyun kolu** | Sol çubuk | A · Y | X · B · RT | Start mola · destekleyen kollarda titreşim |
+| # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tokyo · Tapınak fenerleri, bambu ve neon | Japonya | Orta | Tapınak saçakları ve Meiji ormanında bambu | Taiyaki |
+| 2 | Kyoto · Kızıl toriiler ve bambu rüzgârı | Japonya | Kolay | Arashiyama’nın bambu yayları ve Gion’un fenerleri | Yatsuhashi |
+| 3 | Seul · Saray kiremitleri ve Han’ın ışıkları | Güney Kore | Orta | Hanok damları ve Namsan teleferiği | Hotteok |
+| 4 | Pekin · Kızıl duvarlar ve rüzgârda uçurtmalar | Çin | Zor | Hutong damları ve uçurtmalar | Tanghulu |
+| 5 | Bangkok · Yüzen pazarlar ve şafak tapınağı | Tayland | Orta | Yüzen pazarda tekneler ve batan sallar | Mangolu Pirinç |
+| 6 | Semerkant · Mavi kubbeler ve İpek Yolu | Özbekistan | Zor | Siyob Pazarı ve rasathanenin dişlileri | Semerkant Nanı |
 
-Duvara doğru basılı tutup zıplarsan tırmanırsın. Dash yere değince ya da bir düşmana basınca yenilenir:
-atkın kırmızıysa hazırsın, griyse harcadın.
+</details>
 
 ## Geliştirme
 
+Oyun çekirdeği React’ten bağımsız çalışır. Fizik motoru saniyede 120 sabit adım hesaplar.
+Canvas çizicisi boyalı arka planları, vektör karakterleri ve ışığı bir araya getirir.
+Müzik ve doğa sesleri Web Audio ile oyun sırasında üretilir.
+
+| Alan | Kaynak |
+| --- | --- |
+| Fizik ve kontroller | [Simülasyon](game/sim.ts) · [Girişler](game/input.ts) |
+| Şehirler ve yolcular | [Rotalar](game/levels.ts) · [Ana yollar](game/cities) · [Meydanlar](game/finales) · [Karakterler](game/characters.ts) |
+| Görüntü ve ses | [Çizici](game/render.ts) · [Atmosfer](game/atmosphere.ts) · [Müzik](game/music.ts) · [Doğa sesleri](game/ambience.ts) |
+| Next.js, React ve Tailwind CSS | [Sayfalar](app) · [Arayüz](components) |
+| Kayıt ve sıralama | [Yerel kayıt](lib/storage.ts) · [Bulut](lib/cloud.ts) · [Neon ve Drizzle](lib/db.ts) |
+| Doğrulama | [Testler](tests) · [Betikler](scripts) |
+
+### Yerel Kurulum
+
+CI ile aynı ortam için Node.js 22 ve npm kullan. Skor ve hesap özellikleri için ayrı bir Neon geliştirme veritabanı hazırla.
+
 ```bash
-npm install
-cp .env.example .env.local   # DATABASE_URL (Neon)
-npm run db:migrate           # seksek_* tablolarını oluşturur (oyunun kendi Neon veritabanı)
+npm ci
+cp .env.example .env.local
+```
+
+`.env.local` içinde `DATABASE_URL` değerini geliştirme veritabanının bağlantısıyla doldur.
+Ardından tabloları oluştur ve yerel sunucuyu başlat.
+
+```bash
+npm run db:migrate
 npm run dev
 ```
 
-| Komut | Ne Yapar |
-|-------|----------|
-| `npm run typecheck` | TypeScript |
-| `npm test` | Fizik, mekanik ve bölüm verisi testleri (vitest) |
-| `npm run verify:levels` | Her bölümü gerçek fizik motoruyla oynayan çözücü: çıkış, her hatıra, bayrak, anahtar ve gizli pul ulaşılabilir mi |
-| `bash scripts/verify-all.sh <şehir>` | Bir şehrin bütün doğrulama zinciri: meydan yolu, yeniden doğuş, boss botu, zayıf oyuncu, düşmanlar |
-| `npx tsx scripts/city-check.ts <şehir>` | Şehir oyunun her köşesine kayıtlı mı (metin, çizim, madalya, görsel) |
+### Doğrulama
+
+| Komut | Kapsam |
+| --- | --- |
+| `npm run typecheck` | TypeScript denetimi |
+| `npx tsx scripts/city-check.ts` | Şehir kayıtları, görseller, metinler ve bu rehberdeki il tablosu |
+| `npm test` | Vitest ile fizik, bölümler, kayıt ve skor testleri |
+| `npm run verify:levels` | Çıkışa ve toplanabilir nesnelere erişim |
+| `npm run verify:respawn` | Bayraklardan yeniden başlayınca çıkışa ulaşma |
+| `bash scripts/verify-all.sh istanbul` | Tek şehir için çözücü, boss ve düşman denetimleriyle tam doğrulama |
 | `npm run build` | Üretim derlemesi |
 
-Claude ya da başka bir ajanla çalışıyorsan önce **[CLAUDE.md](CLAUDE.md)**: altın kurallar, kısa proje haritası ve hangi iş için
-hangi yetenek. Konu kuralları `.claude/rules/`, iş yolları `.claude/skills/` altında (yeni şehir, yeni mekanik, yeni mod, yeni parkur…).
-Yeni şehrin iskeleti tek komutla kurulur: `npx tsx scripts/new-city.ts <id> --zorluk Orta`.
-
-```text
-game/          DOM'suz oyun çekirdeği: fizik (sim), bölümler, çizim, ses, karakterler, portreler, İngilizce metinler
-components/    React arayüzü: bütün ekranlar, artbook, şehir rehberi, diyalog, HUD, dokunmatik kontroller
-lib/           kayıt ve harita sürümü, TR/EN, paylaşım, veritabanı
-app/           / oyun · /hakkinda · /skor paylaşım sayfası · /skor/kart kartpostal · /api skor ve oyuncu
-scripts/       çözücü ve doğrulama botları, new-city iskelet, migrate, art/ (portre, çizim föyleri, şehir kartları, harita üreteçleri)
-tests/         vitest: fizik, mekanik, boss, kamera, kayıt, skor API'si, hikâye, mücadeleler
-```
-
-Her şey kodla üretilir: harici sprite ya da ses dosyası yoktur. Müzik ve doğa sesi oynarken WebAudio ile üretilir.
-
-**Teknoloji:** Next.js 16 · React 19.2 · TypeScript · Tailwind CSS v4 · kendi canvas motoru (120 Hz sabit adım) ·
-Neon + Drizzle · Vercel.
+Katkı yaparken [çalışma rehberine](CLAUDE.md) ve [ajan talimatlarına](AGENTS.md) bakabilirsin.
 
 ---
 
-<div align="center"><sub>Tasarım ve geliştirme: Ahmet Akyapı</sub></div>
+Tasarım ve geliştirme · **Ahmet Akyapı**

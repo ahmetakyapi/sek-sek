@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { gameDescription } from '@/lib/game-description'
 
 /** derleme anında bir kez üretilir (iOS uygulamasının statik dışa aktarımı da bunu ister) */
 export const dynamic = 'force-static'
@@ -7,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Sek-Sek · Şehir Şehir Anadolu',
     short_name: 'Sek-Sek',
-    description: 'İstanbul’dan Pamukkale’ye 38 şehirlik platform oyunu.',
+    description: gameDescription,
     start_url: '/',
     display: 'fullscreen',
     orientation: 'any',

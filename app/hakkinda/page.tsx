@@ -4,6 +4,7 @@ import Logo from '@/components/Logo'
 import SiteHeader from '@/components/SiteHeader'
 import Portrait from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
+import { cityCount, keepsakeCount, gameDescription } from '@/lib/game-description'
 import { CHARACTERS } from '@/game/characters'
 import { FEATURES as FEATURE_TEXT } from '@/game/features'
 import { LEVELS } from '@/game/levels'
@@ -16,7 +17,7 @@ const plate = (n: number) => String(n).padStart(2, '0')
 
 export const metadata: Metadata = {
   title: 'Oyun Hakkında · Sek-Sek',
-  description: 'Sek-Sek nedir: İstanbul’dan Şırnak’a 81 şehir, 243 hatıra, iki yolcu ve Gezgin’in yarım kalmış defteri.',
+  description: gameDescription,
   alternates: { canonical: '/hakkinda' },
 }
 
@@ -61,7 +62,7 @@ export default function Hakkinda() {
             <p className="mt-7 max-w-md text-[17px] leading-relaxed text-cream/85">
               Gezgin’in yarım kalmış defterini tamamla.
               <br />
-              <span className="text-muted">{LEVELS.length} şehir. {LEVELS.length * 3} hatıra. Tek yolculuk.</span>
+              <span className="text-muted">{cityCount} şehirde {keepsakeCount} hatıra seni bekliyor.</span>
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link href="/" className="pixel-btn primary px-7 py-3.5 text-lg">
@@ -117,10 +118,10 @@ export default function Hakkinda() {
             <p className="text-[14px] font-semibold text-accent-2">Hikâye</p>
             <h2 className="mt-2 font-display text-4xl text-cream">Sahaftaki Defter</h2>
             <p className="mt-4 leading-relaxed text-muted">
-              Bir sahafın rafından tozlu bir yol defteri çıkar; altındaki imza tek kelime: Gezgin. Her sayfa bir şehre ayrılmış, her şehirde üç boş kutu var. Sırt çantanı hazırla, kırmızı atkını
-              boynuna dola: İstanbul’dan başlayıp Bayburt Kalesi’nin burcunda biten bir yolculuk seni bekliyor.
+              Sahafta bulduğun defterin ilk sayfasında tek kelimelik bir imza var. Gezgin. Her şehre bir sayfa ayırmış, her sayfada üç kutuyu boş bırakmış.
+              İlk sayfayı doldurmak için İstanbul’un çatılarına çıkıyorsun. Yolun bir ucu Şırnak’a, öbürü Semerkant’a uzanıyor.
             </p>
-            <p className="mt-3 leading-relaxed text-muted">Topladığın her hatıra deftere bir sayfa ekler: Galata Kulesi’nin yaşı, Kadeş Antlaşması, Divriği’nin taş kapısı…</p>
+            <p className="mt-3 leading-relaxed text-muted">Bulduğun her hatıra o şehirle ilgili bir bilgi kartı açıyor. Divriği’nin taş kapısına biraz daha yakından bakmak için üç kutuyu da doldur.</p>
           </div>
         </div>
       </section>
@@ -128,7 +129,7 @@ export default function Hakkinda() {
       {/* ── karakterler */}
       <section id="karakterler" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-10 sm:py-16">
         <p className="text-[14px] font-semibold text-accent-2">Yol Arkadaşın</p>
-        <h2 className="mt-2 font-display text-4xl text-cream">İki Yolcu, Tek Defter</h2>
+        <h2 className="mt-2 font-display text-4xl text-cream">İlk Yolcuların</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {(['uktun', 'memo'] as const).map((id) => {
             const c = CHARACTERS[id]
@@ -157,10 +158,10 @@ export default function Hakkinda() {
           <div className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-end md:gap-8">
             <div>
               <p className="text-[14px] font-semibold text-accent-2">Rota</p>
-              <h2 className="mt-2 font-display text-4xl text-cream">{LEVELS.length} Şehir, İki Defter</h2>
+              <h2 className="mt-2 font-display text-4xl text-cream">Türkiye’nin {LEVELS.length} İli</h2>
               <p className="mt-3 leading-relaxed text-muted">
-                Her şehir yeni bir şey öğretir, bir sonraki onu bekler. Kolay İstanbul’dan Çok Zor Bayburt’a; her şehirde üç hatıra, altın-gümüş-bronz süre madalyaları
-                ve konuşmayı seven yerel insanlar.
+                Nevşehir’de bir balonun sepetine bin, Gaziantep’te bakırcıların ritmini dinle, Mardin’de damdan dama atla.
+                Türkiye’nin ardından Avrupa, Amerika ve Asya defterlerinde {cityCount - LEVELS.length} şehir daha keşfedebilirsin.
               </p>
             </div>
             <div className="pixel-panel p-3">

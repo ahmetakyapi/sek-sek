@@ -4,6 +4,7 @@ import NativeShell from '@/components/NativeShell'
 import PwaRegister from '@/components/PwaRegister'
 import Spotlight from '@/components/Spotlight'
 import Telemetry from '@/components/Telemetry'
+import { gameDescription } from '@/lib/game-description'
 import { IS_APP, SITE } from '@/lib/site'
 import './globals.css'
 
@@ -19,18 +20,18 @@ const body = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-body',
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: 'Sek-Sek · Şehir Şehir Anadolu',
-  keywords: ['platform oyunu', 'piksel oyun', 'Türkiye şehirleri', 'mobil oyun', 'tarayıcı oyunu', 'İstanbul', 'Bayburt'],
+  keywords: ['platform oyunu', 'iki kişilik oyun', 'Türkiye şehirleri', 'mobil oyun', 'tarayıcı oyunu', 'Anadolu', 'Avrupa', 'Amerika', 'Asya'],
   alternates: { canonical: '/' },
   twitter: {
     card: 'summary_large_image',
     title: 'Sek-Sek · Şehir Şehir Anadolu',
-    description: 'İstanbul’dan Pamukkale’ye 38 şehirlik platform oyunu. Simitçiden kale burcuna tek defterde bir yolculuk.',
+    description: gameDescription,
   },
-  description: 'İstanbul’dan Şırnak’a 81 şehir: her şehri kendi dokusu, insanları ve hikâyeleriyle aşan bir platform oyunu.',
+  description: gameDescription,
   applicationName: 'Sek-Sek',
   openGraph: {
     title: 'Sek-Sek · Şehir Şehir Anadolu',
-    description: 'İstanbul’dan Şırnak’a 81 şehir ve 243 hatıra. Martılar, cumbalar, kayısı kasaları ve Hitit ok tuzakları seni bekliyor.',
+    description: gameDescription,
     locale: 'tr_TR',
     type: 'website',
     siteName: 'Sek-Sek',
