@@ -88,6 +88,8 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   semerkant: ['#2ab0bc', '#f4ecd8'],
   // Yeşil Yakşa Wat Arun'un porselen kırıklarını fırlatır (porselen kobaltı, sır beyazı)
   bangkok: ['#2f6fb4', '#f4f0e6'],
+  // Inari Tilkisi kuyruğunun ucundan mavi tilki ateşi (kitsunebi) savurur (alev mavisi, akkor beyazı)
+  kyoto: ['#7ad0f4', '#f0fbff'],
 }
 
 /** '#rrggbb' + saydamlık */

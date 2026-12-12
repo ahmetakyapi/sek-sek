@@ -2142,24 +2142,25 @@ export const CITY: Record<CityKey, CityStyle> = {
     animal: 'horse',
   },
   kyoto: {
-    // TASLAK: Kyoto paleti (artist ajanı şehre göre ayarlar; weather süzülenleri ve doğa sesini, sky + sun ışığı seçer)
-    sky: ['#3e78b8', '#94c4e8', '#f4ecd4'],
-    sun: { x: 0.3, y: 0.22, r: 14, color: '#fff4cc', glow: 'rgba(255,240,190,0.22)' },
-    far: '#8aa4c0',
-    mid: '#5a8a5e',
-    near: '#345a3e',
-    tileTop: '#9a8a6a',
-    tile: '#7a6a4e',
-    tileDark: '#4a3e2c',
-    tileLight: '#bcae8a',
-    plank: '#8a6a40',
-    accent: '#e8a43a',
-    water: ['#2a6a9a', '#18466e', '#cfe6f2'],
-    spike: ['#3e3a34', '#1e1c18'],
-    weather: 'leaves',
-    enemyGround: 'boar',
-    enemyFly: 'bee',
-    animal: 'horse',
+    // Kyoto: bahar akşamüstü; üstte lavanta, ufukta şeftali; Higashiyama'nın mor-mavi tepeleri, gri kiremit, koyu ahşap,
+    // torii kızılı (vurgu); sakura taç yaprakları süzülür, Kamo'nun ördekleri
+    sky: ['#5868a6', '#c8a6c4', '#fbd6b2'],
+    sun: { x: 0.64, y: 0.42, r: 16, color: '#ffe4bc', glow: 'rgba(255,192,156,0.32)' },
+    far: '#9a96b8',
+    mid: '#62725a',
+    near: '#2e282c',
+    tileTop: '#c8bea8',
+    tile: '#9a8e7a',
+    tileDark: '#4e4440',
+    tileLight: '#ddd4c0',
+    plank: '#6e4a32',
+    accent: '#d8442c',
+    water: ['#4e8aa2', '#2c5e76', '#dcecf0'],
+    spike: ['#3a3438', '#1c181c'],
+    weather: 'petals',
+    enemyGround: 'frog',
+    enemyFly: 'raven',
+    animal: 'duck',
   },
   seul: {
     // Seul: güz sonu ikindisi; üstte berrak sonbahar mavisi, ufukta bal-şeftali; Bukhansan graniti, saray avlusunun açık
@@ -2618,12 +2619,13 @@ function buildLayersAt(city: CityKey): Layers {
       return havanaLayers(s, B)
     case 'seul':
       return seulLayers(s, B)
+    case 'kyoto':
+      return kyotoLayers(s, B)
     case 'bangkok':
       return bangkokLayers(s, B)
     case 'semerkant':
       return semerkantLayers(s, B)
     case 'pekin': // TASLAK: artist ajanı kendi katmanını yazar
-    case 'kyoto': // TASLAK: artist ajanı kendi katmanını yazar
     case 'tokyo': // TASLAK: artist ajanı kendi katmanını yazar
     case 'sirnak':
       return sirnakLayers(s, B)
@@ -19025,6 +19027,305 @@ function semerkantLayers(s: CityStyle, B: number): Layers {
         rect(c, px - 1.6, base - 9, 3.2, 1, col)
         rect(c, px - 3, base - 5, 6, 0.8, TQ)
       }
+    }),
+  }
+}
+
+/**
+ * Kyoto: bahar akşamüstü, lavanta gökten şeftaliye. Arkada Higashiyama'nın yuvarlak, ağaçlı otuz altı tepesi; birinin yamacında
+ * Daimonji'nin “大” harfi, ufukta kiremit denizi ve Kyoto Tower'ın beyaz fener gövdesi. Ortada tepenin yamacına kirişlerle
+ * tutturulmuş Kiyomizu-dera'nın ahşap sahnesi ve kızıl üç katlı pagodası, Yasaka Pagodası'nın beş katı, machiya sıraları,
+ * Heian Tapınağı'nın dev kızıl toriisi ve açmış sakuralar. Önde Arashiyama'nın bambuları, Fushimi Inari'nin sık dizili toriileri,
+ * taş fenerler, kızıl önlüklü taş tilki ve Gion'da kâğıt fenerleri yanan bir çay evi.
+ */
+function kyotoLayers(s: CityStyle, B: number): Layers {
+  // Japon damı: ortadan iki yana içbükey süzülen yüz, uçlarda hafif kalkık saçak, mahyada koyu kapak ve uç süsleri
+  const roofJ = (c: Ctx, cx: number, eave: number, hw: number, h: number, body: string, lit: string, dark: string, lift = 1.6) => {
+    for (let x = -hw; x <= hw; x += 0.5) {
+      const k = Math.abs(x) / hw
+      const top = eave - h + h * 0.86 * Math.pow(k, 1.7)
+      const bot = eave - lift * Math.pow(k, 5)
+      if (bot - top < 0.5) continue
+      rect(c, cx + x, top, 0.5, bot - top, Math.round((x + hw) * 2) % 3 === 0 ? dark : body)
+      rect(c, cx + x, bot - 0.7, 0.5, 0.7, lit)
+    }
+    const rw = hw * 0.32
+    rect(c, cx - rw, eave - h - 1, rw * 2, 1.3, dark)
+    for (const d of [-1, 1]) rect(c, cx + d * rw - 0.6, eave - h - 2.2, 1.2, 1.6, dark)
+  }
+  // beş katlı pagoda (Yasaka): taş kaide, her katta beyaz sıvalı gövde ve kızıl kapı, kat kat daralan geniş dam, tepede bronz sorin
+  const pagoda = (c: Ctx, cx: number, base: number, sc: number, tiers: number, wall: string, post: string, roofCol: [string, string, string]) => {
+    rect(c, cx - 13 * sc, base - 3 * sc, 26 * sc, 3 * sc, '#a69c8e')
+    rect(c, cx - 13 * sc, base - 3 * sc, 26 * sc, 0.7, '#d0c6b6')
+    let y = base - 3 * sc
+    for (let i = 0; i < tiers; i++) {
+      const ww = (8.5 - i * 0.9) * sc
+      const bh = (i === 0 ? 7 : 5.2) * sc
+      rect(c, cx - ww, y - bh, ww * 2, bh, wall)
+      for (const px of [-ww, -ww * 0.34, ww * 0.34, ww - 1]) rect(c, cx + px, y - bh, 1, bh, post)
+      rect(c, cx - ww * 0.3, y - bh + 1.4, ww * 0.6, bh - 1.4, i === 0 ? '#3a2a26' : post)
+      rect(c, cx - ww - 1, y - bh, ww * 2 + 2, 1, post)
+      y -= bh
+      roofJ(c, cx, y + 0.5, ww + (7 - i * 0.35) * sc, 4.2 * sc, roofCol[0], roofCol[1], roofCol[2], 1.4 * sc)
+      y -= 3.6 * sc
+    }
+    // sorin: dokuz halkalı bronz direk, tepede su alevi
+    rect(c, cx - 0.6, y - 19 * sc, 1.4, 19 * sc, '#8a7a52')
+    for (let k = 0; k < 9; k++) rect(c, cx - 1.6, y - 4 * sc - k * 1.6 * sc, 3.4, 0.7, '#b8a46a')
+    disc(c, cx + 0.1, y - 20 * sc, 1.2, '#c8b478')
+  }
+  // torii: kızıl iki direk, siyah kasagi (uçları kalkık), altında shimaki, aşağıda nuki, ortada gakuzuka; direk dipleri siyah
+  const torii = (c: Ctx, cx: number, base: number, h: number, w: number, col: string, lit: string, dark: string) => {
+    const pw = Math.max(1, w * 0.09)
+    for (const d of [-1, 1]) {
+      const px = cx + d * w * 0.36 - pw / 2
+      rect(c, px, base - h + 2, pw, h - 2, col)
+      rect(c, px, base - h + 2, Math.max(0.5, pw * 0.35), h - 2, lit)
+      rect(c, px - 0.3, base - Math.max(1.5, h * 0.07), pw + 0.6, Math.max(1.5, h * 0.07), dark)
+    }
+    const kw = w * 0.62
+    for (let x = -kw; x <= kw; x += 0.5) {
+      const k = Math.abs(x) / kw
+      const up = Math.pow(k, 3) * Math.max(1, h * 0.07)
+      rect(c, cx + x, base - h - up, 0.5, Math.max(1, h * 0.06), dark)
+      rect(c, cx + x, base - h + Math.max(1, h * 0.06) - up, 0.5, Math.max(1, h * 0.06), col)
+    }
+    rect(c, cx - w * 0.5, base - h * 0.74, w, Math.max(1, h * 0.06), col)
+    rect(c, cx - w * 0.5, base - h * 0.74, w, 0.5, lit)
+    rect(c, cx - 0.6, base - h + Math.max(1, h * 0.12), 1.2, h * 0.14, dark)
+  }
+  // sakura: koyu eğri gövde, pembe çiçek öbekleri (ışık sol üstte), dibinde dökülmüş yapraklar
+  const sakura = (c: Ctx, x: number, base: number, r: number, seed: number) => {
+    const rr = rng(seed)
+    seg(c, x, base, x + r * 0.15, base - r * 1.1, '#4a3238', Math.max(1, r * 0.16))
+    seg(c, x + r * 0.1, base - r * 0.8, x - r * 0.6, base - r * 1.4, '#4a3238', 0.8)
+    seg(c, x + r * 0.12, base - r * 0.9, x + r * 0.7, base - r * 1.5, '#4a3238', 0.8)
+    oval(c, x, base - r * 1.45, r * 1.05, r * 0.72, '#d88aa0', 0.25, seed)
+    for (let i = 0; i < 7; i++) oval(c, x + (rr() - 0.5) * r * 1.5, base - r * 1.5 + (rr() - 0.5) * r * 0.9, r * 0.36, r * 0.26, i % 3 ? '#f4b8c8' : '#eaa2b6', 0.2, seed + i)
+    oval(c, x - r * 0.4, base - r * 1.85, r * 0.3, r * 0.18, '#fde2ea')
+    for (let i = 0; i < 6; i++) rect(c, x - r + rr() * r * 2, base - 0.6 - rr() * 0.6, 1, 0.6, '#f4b8c8')
+  }
+  // taş fener (tōrō): kaide, direk, ışık odası (içinde sıcak ışık), geniş taş dam, tepede inci (hōju)
+  const toro = (c: Ctx, x: number, base: number, sc: number) => {
+    const st = '#9a968c'
+    const lt = '#c4c0b4'
+    rect(c, x - 4 * sc, base - 2 * sc, 8 * sc, 2 * sc, st)
+    rect(c, x - 1.2 * sc, base - 10 * sc, 2.4 * sc, 8 * sc, st)
+    rect(c, x - 1.2 * sc, base - 10 * sc, 0.8 * sc, 8 * sc, lt)
+    rect(c, x - 3.4 * sc, base - 11.4 * sc, 6.8 * sc, 1.4 * sc, st)
+    rect(c, x - 2.8 * sc, base - 16 * sc, 5.6 * sc, 4.6 * sc, st)
+    rect(c, x - 1.6 * sc, base - 15 * sc, 3.2 * sc, 2.8 * sc, '#ffcf7a')
+    disc(c, x, base - 13.6 * sc, 4 * sc, 'rgba(255,200,120,0.14)')
+    for (let i = 0; i < 3 * sc; i += 0.5) rect(c, x - 5 * sc + i * 0.9, base - 16 * sc - i, 10 * sc - i * 1.8, 0.5, i < 0.6 ? lt : st)
+    disc(c, x, base - 19.6 * sc, 1.1 * sc, st)
+  }
+  // bambu sapı: boğumlu yeşil gövde, sol yanı ışıkta, boğumlarda açık halka, tepede ince dallı yaprak öbekleri
+  const bamboo = (c: Ctx, x: number, base: number, top: number, w: number, seed: number, cols: [string, string, string]) => {
+    const rr = rng(seed)
+    rect(c, x, top, w, base - top, cols[0])
+    rect(c, x, top, Math.max(0.5, w * 0.35), base - top, cols[1])
+    rect(c, x + w - 0.5, top, 0.5, base - top, cols[2])
+    for (let y = base - 6 - rr() * 4; y > top + 2; y -= 9 + rr() * 3) {
+      rect(c, x - 0.3, y, w + 0.6, 0.7, cols[1])
+      if (rr() < 0.35) for (let k = 0; k < 5; k++) rect(c, x + w + k * 0.9, y - k * 0.7, 0.6, 0.6, cols[2])
+    }
+    for (let i = 0; i < 9; i++) {
+      const ly = top + rr() * 26
+      const d = rr() < 0.5 ? -1 : 1
+      for (let k = 0; k < 5; k++) rect(c, x + w / 2 + d * (2 + k * 1.1), ly + k * 0.55, 1.2, 0.7, k < 2 ? cols[1] : '#4e8a3a')
+    }
+  }
+  // machiya: koyu ahşap kafes (kōshi) cephe, üst katta mushiko pencere, kiremit saçak
+  const machiya = (c: Ctx, x: number, base: number, w: number, h: number, tone: string) => {
+    rect(c, x, base - h, w, h, tone)
+    rect(c, x, base - h * 0.46, w, 0.8, '#2e2420')
+    for (let k = 1; k < w - 0.5; k += 1.2) rect(c, x + k, base - h * 0.42, 0.5, h * 0.42 - 0.6, '#5a4232')
+    rect(c, x + 1.5, base - h + 1.6, w - 3, h * 0.28, '#e8dcc2')
+    for (let k = 2; k < w - 2; k += 1.4) rect(c, x + k, base - h + 1.6, 0.5, h * 0.28, '#6a5040')
+    for (let i = 0; i < 2.4; i += 0.5) rect(c, x - 1.6 + i * 0.4, base - h - i, w + 3.2 - i * 0.8, 0.5, i < 0.6 ? '#7e7c80' : '#45464c')
+    for (let i = 0; i < 1.6; i += 0.5) rect(c, x - 1.2, base - h * 0.46 - 1.4 + i, w + 2.4, 0.5, i < 0.6 ? '#7e7c80' : '#45464c')
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 92
+      // Kitayama: en arkada lavanta sırt
+      const back = (x: number) => {
+        const t = (x / LAYER_W) * Math.PI * 2
+        return hz - 40 - 9 * Math.sin(t * 2 + 1.1) - 4 * Math.sin(t * 5 + 0.4)
+      }
+      ridgeFill(c, back, hz + 0.5, '#bcb2cc', '#aca2c0', '#f6dcd2', 0, LAYER_W, 5, '#b2a8c4', 4)
+      // Higashiyama: yan yana yuvarlak ağaçlı tepeler (otuz altı tepe)
+      const hy = (x: number) => {
+        let y = hz - 6
+        for (const [px, w, hh] of [[40, 40, 22], [120, 46, 34], [196, 38, 26], [262, 44, 30], [340, 40, 20], [470, 52, 24], [620, 46, 28]] as const) y = Math.min(y, hz - 6 - hh * Math.exp(-(((x - px) / w) ** 2)) - 0 * px)
+        return y - 1.5 * Math.sin(x * 0.31) - Math.sin(x * 0.11)
+      }
+      ridgeFill(c, hy, hz + 0.5, '#8e92a8', '#7c8098', '#e8d0c8', 0, LAYER_W, 3, '#84889e', 7)
+      // ağaç dokusu: tepe yamacında koyu benekler, arada açmış sakura pembesi
+      const rr = rng(6011)
+      for (let i = 0; i < 260; i++) {
+        const x = rr() * LAYER_W
+        const y = hy(x) + 2 + rr() * 18
+        if (y < hz - 1) disc(c, x, y, 1 + Math.floor(rr() * 2), i % 9 === 0 ? 'rgba(236,190,206,0.75)' : i % 2 ? 'rgba(96,104,126,0.55)' : 'rgba(132,140,160,0.5)')
+      }
+      // Daimonji: Nyoigatake yamacında kızılağaç kesilerek açılmış “大” harfi
+      const dx = 352
+      const dy = hy(dx) + 7
+      seg(c, dx - 7, dy, dx + 7, dy, '#efe2dc', 1)
+      seg(c, dx, dy - 5, dx, dy, '#efe2dc', 1)
+      seg(c, dx, dy + 1, dx - 7, dy + 9, '#efe2dc', 1)
+      seg(c, dx, dy + 1, dx + 7, dy + 9, '#efe2dc', 1)
+      // kiremit denizi: ufukta alçak, gri damlar; arada beyaz duvarlar
+      const r = rng(7753)
+      for (let x = 0; x < LAYER_W; ) {
+        const w = 7 + Math.floor(r() * 9)
+        const h = 4 + Math.floor(r() * 6)
+        rect(c, x, hz - h + 2, w - 1, h, ['#d8d0cc', '#cac2c4', '#e2dad2'][Math.floor(r() * 3)])
+        for (let i = 0; i < 2; i += 0.5) rect(c, x - 0.5 + i * 0.5, hz - h + 1 - i, w - i, 0.5, '#8a8698')
+        x += w + (r() < 0.15 ? 4 : 0)
+      }
+      // Tōji'nin beş katlı pagodası: güneyde, ufkun üstünde koyu silüet
+      pagoda(c, 222, hz + 2, 0.75, 5, '#8c8496', '#7a7286', ['#6e6880', '#9a94a8', '#5e5870'])
+      // Kyoto Tower: beyaz kaide binası, beyaz fener gövdesi, kızıl kuşaklı seyir katı, kızıl-beyaz anten
+      const kx = 470
+      rect(c, kx - 22, hz - 12, 44, 13, '#e4e0dc')
+      rect(c, kx - 22, hz - 12, 44, 1, '#f8f4f0')
+      for (let y = hz - 10; y < hz; y += 2.4) rect(c, kx - 21, y, 42, 0.6, 'rgba(110,116,140,0.35)')
+      for (let y = 0; y < 34; y += 0.5) {
+        const hw = 3.6 - (y / 34) * 1.2 + (y < 4 ? (4 - y) * 0.5 : 0)
+        rect(c, kx - hw, hz - 12 - y, hw * 2, 0.5, '#f2f0ec')
+        rect(c, kx + hw * 0.3, hz - 12 - y, hw * 0.7, 0.5, '#cfcbd0')
+      }
+      const ky = hz - 46
+      rect(c, kx - 5.5, ky - 6, 11, 6, '#f6f4f0')
+      rect(c, kx - 5.5, ky - 4.4, 11, 1.6, '#d8463a')
+      rect(c, kx + 2, ky - 6, 3.5, 6, '#d2cdd2')
+      rect(c, kx - 3.4, ky - 10, 6.8, 4, '#f2f0ec')
+      for (let k = 0; k < 6; k++) rect(c, kx - 0.6, ky - 11 - k * 2, 1.2, 2, k % 2 ? '#f6f4f0' : '#d8463a')
+      mist(c, hz - 40, hz + 2, '252,214,196', 0, 0.36)
+      rect(c, 0, hz + 1, LAYER_W, B - hz, '#b8b0bc')
+    }),
+    mid: layer((c) => {
+      const base = B - 56
+      // Higashiyama eteği: koyu ağaçlık, sakura öbekleri
+      const foot = (x: number) => {
+        const t = (x / LAYER_W) * Math.PI * 2
+        const kiyo = 50 * Math.exp(-(((x - 52) / 56) ** 2))
+        return base - 16 - kiyo - 6 * Math.sin(t * 3 + 0.7) - 3 * Math.sin(t * 7 + 2)
+      }
+      ridgeFill(c, foot, base + 1, '#6e7e62', '#5a6a54', '#c8c49a', 0, LAYER_W, 6, '#62725a', 6)
+      const r = rng(3319)
+      for (let i = 0; i < 170; i++) {
+        const x = r() * LAYER_W
+        const y = foot(x) + 2 + r() * 26
+        if (y < base - 1) oval(c, x, y, 2 + r() * 1.6, 1.5, ['#4e6048', '#5e7052', '#f0b4c4', '#46583e', '#e6a0b4'][i % 5], 0.2, i)
+      }
+      // Kiyomizu-dera: tepe yamacına kirişlerle tutturulmuş sahne (kakezukuri), ardında ana salonun geniş hinoki damı
+      const deck = base - 50
+      const slope = (x: number) => Math.min(base, foot(x) + 3)
+      for (let x = 72; x <= 150; x += 3.5) {
+        const yb = slope(x)
+        rect(c, x, deck, 1.4, yb - deck, '#7a5a40')
+        rect(c, x, deck, 0.5, yb - deck, '#a8805a')
+      }
+      for (let y = deck + 5; y < base; y += 5) for (let x = 72; x < 151; x++) if (slope(x) > y + 1) rect(c, x, y, 1, 0.9, '#5e4430')
+      rect(c, 68, deck - 1.6, 86, 1.8, '#9a7450')
+      rect(c, 68, deck - 1.6, 86, 0.6, '#d0aa7a')
+      rect(c, 68, deck - 4.6, 86, 0.6, '#7a5a40')
+      for (let x = 69; x < 154; x += 3) rect(c, x, deck - 4.6, 0.5, 3, '#7a5a40')
+      rect(c, 48, deck - 17, 56, 13, '#e4d8c0')
+      for (let x = 48; x <= 104; x += 5.6) rect(c, x, deck - 17, 1.2, 13, '#8a3a2a')
+      roofJ(c, 76, deck - 16, 42, 16, '#6e5a52', '#a48c80', '#54443e', 2.2)
+      // kızıl Niōmon ve üç katlı pagoda (Sanjūnotō) tepenin üstünde
+      pagoda(c, 16, foot(16) + 4, 0.62, 3, '#e8d8c0', '#d0472e', ['#5e4c48', '#8e7870', '#46383a'])
+      rect(c, 168, foot(174) - 8, 14, 10, '#d0472e')
+      roofJ(c, 175, foot(174) - 8, 11, 5, '#5e4c48', '#8e7870', '#46383a')
+      // Yasaka Pagodası (Hōkan-ji): Higashiyama'nın simgesi
+      pagoda(c, 300, base, 1.15, 5, '#e2d4bc', '#5a3a2a', ['#4e4a50', '#86828a', '#38353c'])
+      // Ninenzaka-Sannenzaka machiyaları
+      const mr = rng(8831)
+      for (let x = 186; x < 272; ) {
+        const w = 13 + Math.floor(mr() * 6)
+        machiya(c, x, base, w, 12 + Math.floor(mr() * 4), ['#6a4c3a', '#5e4436', '#74543e'][Math.floor(mr() * 3)])
+        x += w + 2
+      }
+      for (let x = 336; x < 460; ) {
+        const w = 13 + Math.floor(mr() * 6)
+        machiya(c, x, base, w, 12 + Math.floor(mr() * 4), ['#6a4c3a', '#5e4436', '#74543e'][Math.floor(mr() * 3)])
+        x += w + 2
+      }
+      // Heian Tapınağı'nın dev kızıl toriisi
+      torii(c, 540, base, 62, 52, '#d6442c', '#f07a5a', '#2a2426')
+      sakura(c, 176, base, 11, 31)
+      sakura(c, 478, base, 12, 32)
+      sakura(c, 612, base, 13, 33)
+      sakura(c, 590, base, 9, 34)
+      rect(c, 0, base, LAYER_W, B - base, '#8e8478')
+      rect(c, 0, base, LAYER_W, 1, '#b4aa98')
+      // ishidatami: taş döşeli yol, sıra sıra kesme taş
+      for (let y = base + 4, row = 0; y < B; y += 5, row++) {
+        rect(c, 0, y, LAYER_W, 0.5, 'rgba(70,60,56,0.3)')
+        for (let x = (row % 2) * 6; x < LAYER_W; x += 12) rect(c, x, y - 4.5, 0.5, 4.5, 'rgba(70,60,56,0.25)')
+      }
+      paneHaze(c, 0, LAYER_W, base + 4, B, '60,48,52', 0, 0.35)
+    }),
+    near: layer((c) => {
+      const base = B - 24
+      rect(c, 0, base, LAYER_W, 40, s.near)
+      rect(c, 0, base, LAYER_W, 1, '#5a4a4a')
+      // Arashiyama bambuları: iki koru, uzun boğumlu saplar
+      const G: [string, string, string] = ['#5e9a44', '#9cd06a', '#3e6e30']
+      const D: [string, string, string] = ['#3e6e34', '#6a9a4a', '#2a4e26']
+      for (const [x0, x1, sd] of [[0, 52, 1], [596, 640, 2]] as const) {
+        const rr = rng(4100 + sd)
+        for (let x = x0; x < x1; x += 4 + rr() * 5) bamboo(c, x, base, 96 + rr() * 50, 2, Math.floor(rr() * 999), D)
+        for (let x = x0 + 2; x < x1; x += 7 + rr() * 7) bamboo(c, x, base, 80 + rr() * 40, 3, Math.floor(rr() * 999), G)
+      }
+      // Fushimi Inari: sık dizili kızıl toriiler (Senbon Torii) ve önde iki taş fener
+      for (let i = 0; i < 8; i++) torii(c, 146 + i * 11, base, 40 - i * 0.6, 16, i % 2 ? '#d84a2e' : '#e05634', '#f88a62', '#2a2224')
+      toro(c, 124, base, 1)
+      toro(c, 250, base, 1)
+      // taş tilki: kaide üstünde oturan, kuyruğu kalkık, kızıl önlüklü kitsune; ağzında anahtar
+      const fx = 278
+      rect(c, fx - 7, base - 8, 14, 8, '#a8a49a')
+      rect(c, fx - 7, base - 8, 14, 0.8, '#d0ccc0')
+      oval(c, fx, base - 13, 4, 5, '#c8c4b8')
+      oval(c, fx + 4.6, base - 17, 2, 5, '#bab6aa')
+      oval(c, fx - 1.5, base - 20, 3, 2.8, '#ccc8bc')
+      rect(c, fx - 3.4, base - 24, 1.2, 2.6, '#bab6aa')
+      rect(c, fx - 0.4, base - 24, 1.2, 2.6, '#bab6aa')
+      rect(c, fx - 5.6, base - 19.6, 2.2, 1.2, '#bab6aa')
+      rect(c, fx - 6.6, base - 19.6, 1.4, 0.8, '#c8a43a')
+      for (let i = 0; i < 3; i += 0.5) rect(c, fx - 3.6 + i * 0.5, base - 17.6 + i, 6 - i, 0.5, '#d8402c')
+      // Gion çay evi: kızıl-toprak sıvalı duvar, ahşap kafes, bambu inuyarai, lacivert noren, kâğıt fenerler
+      const gx = 400
+      rect(c, gx, base - 32, 92, 32, '#b8483a')
+      rect(c, gx, base - 32, 92, 1, '#d8705a')
+      rect(c, gx + 6, base - 28, 34, 12, '#e8dcc2')
+      for (let k = 0; k < 34; k += 1.4) rect(c, gx + 6 + k, base - 28, 0.5, 12, '#5a3e2e')
+      rect(c, gx + 52, base - 14, 30, 14, '#2a2430')
+      for (let k = 0; k < 3; k++) rect(c, gx + 53 + k * 10, base - 14, 9, 7, '#2e3a68')
+      rect(c, gx + 53, base - 13.6, 29, 0.6, '#e8dcc2')
+      for (let i = 0; i < 6; i += 0.5) rect(c, gx + 2 + i * 0.4, base - 5 + i * 0.6 - 1, 44 - i * 0.8, 0.5, '#8a6a40')
+      for (let k = 2; k < 46; k += 2) rect(c, gx + k, base - 6, 0.6, 6, '#a6845a')
+      for (let i = 0; i < 3; i += 0.5) rect(c, gx - 3 + i * 0.4, base - 32 - i, 98 - i * 0.8, 0.5, i < 0.6 ? '#7e7c80' : '#3e3e44')
+      for (let i = 0; i < 2; i += 0.5) rect(c, gx - 2, base - 16.5 + i, 50, 0.5, i < 0.6 ? '#7e7c80' : '#3e3e44')
+      // chōchin: ipe dizili kâğıt fenerler, sıcak ışık halesi
+      for (let i = 0; i < 9; i++) {
+        const lx = 330 + i * 9
+        const ly = base - 38 + Math.sin(i * 0.7) * 1.2
+        disc(c, lx, ly, 6, 'rgba(255,200,130,0.1)')
+        oval(c, lx, ly, 2.4, 3, i % 3 === 1 ? '#f4ecd8' : '#d8402c')
+        rect(c, lx - 1.6, ly - 3.4, 3.2, 0.8, '#2a2224')
+        rect(c, lx - 1.6, ly + 2.6, 3.2, 0.8, '#2a2224')
+        rect(c, lx - 1.2, ly - 2, 0.8, 3.6, 'rgba(255,240,200,0.5)')
+      }
+      for (let x = 326; x < 410; x++) rect(c, x, base - 42 + Math.sin(((x - 326) / 84) * Math.PI) * 2, 1, 0.5, '#3a2e2a')
+      // sakura ve yere dökülmüş taç yaprakları
+      sakura(c, 520, base, 17, 41)
+      sakura(c, 360, base, 12, 42)
+      const pr = rng(9917)
+      for (let i = 0; i < 110; i++) rect(c, pr() * LAYER_W, base + 0.4 + pr() * 3, 1, 0.6, ['#f4b8c8', '#fde2ea', '#eaa2b6'][i % 3])
     }),
   }
 }

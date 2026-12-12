@@ -1579,6 +1579,27 @@ export class Renderer {
       const paint = (b: Ctx) => {
       switch (d.ch) {
         case 'l': {
+          if (this.city === 'kyoto') {
+            // Gion'un kâğıt feneri (chōchin): taş ayaklı koyu ahşap direk, küçük kiremit şapka, kola asılı kızıl fener; üstte ve
+            // altta siyah halka, ortasında ışığın vurduğu kâğıt kaburgaları
+            const K = '#2a2224'
+            rect(b, x + 4, bot - 3, 8, 3, '#8e8a80')
+            rect(b, x + 4, bot - 3, 8, 1, '#b8b4aa')
+            rect(b, x + 3, bot - 44, 2, 41, K)
+            rect(b, x + 3, bot - 44, 1, 41, '#5a4636')
+            rect(b, x + 1, bot - 46, 6, 2, '#45464c')
+            rect(b, x + 3, bot - 43, 9, 1, K)
+            rect(b, x + 8, bot - 42, 1, 1, K)
+            rect(b, x + 5, bot - 41, 7, 1, K)
+            rect(b, x + 4, bot - 40, 9, 10, '#d8402c')
+            rect(b, x + 5, bot - 41, 7, 12, '#d8402c')
+            rect(b, x + 5, bot - 39, 2, 8, '#f47a5a')
+            for (let i = 0; i < 4; i++) rect(b, x + 4, bot - 38 + i * 2, 9, 1, 'rgba(255,220,170,0.35)')
+            rect(b, x + 6, bot - 37, 5, 3, '#fff0d0')
+            rect(b, x + 5, bot - 29, 7, 1, K)
+            rect(b, x + 8, bot - 28, 1, 2, '#c8a43a')
+            break
+          }
           // sokak feneri: ayak, direk, camlı fener, şapka; bayrak direğiyle (kırmızı bez, altın topuz) karışmasın
           const K = '#2a2236'
           rect(b, x + 5, bot - 2, 6, 2, K)
@@ -1602,6 +1623,20 @@ export class Renderer {
             for (let i = 0; i < 26; i++) rect(b, x + 7 + Math.round(Math.sin(i / 9) * 2), bot - i, 2, 1, '#6a4a30')
             for (const [dx, dy] of [[-1, 0], [1, 0], [-1, 0.6], [1, 0.6], [-0.3, -0.7], [0.3, -0.7]] as const)
               for (let k = 0; k < 10; k++) rect(b, x + 8 + dx * k, bot - 26 + dy * k + (k * k) / 22, 2, 1, '#3f7a3a')
+          } else if (this.city === 'kyoto') {
+            // sakura: kara, eğri gövde ve iki dal; pembe çiçek öbekleri, açık pembe ışık, dibine dökülen taç yaprakları
+            const TR = '#4a3238'
+            for (let i = 0; i < 16; i++) rect(b, x + 7 + Math.round(Math.sin(i / 5) * 1.5), bot - i, 3, 1, TR)
+            for (let k = 0; k < 6; k++) {
+              rect(b, x + 7 - k, bot - 16 - k, 2, 1, TR)
+              rect(b, x + 9 + k, bot - 15 - k, 2, 1, TR)
+            }
+            disc(b, x + 8, bot - 25, 10, '#e89ab0')
+            disc(b, x + 3, bot - 24, 6, '#f4b8c8')
+            disc(b, x + 13, bot - 23, 6, '#eaa2b6')
+            disc(b, x + 6, bot - 30, 6, '#f8c8d6')
+            disc(b, x + 4, bot - 31, 3, '#fde2ea')
+            for (let i = 0; i < 7; i++) rect(b, x - 2 + ((i * 7) % 20), bot - 1 - (i % 2), 2, 1, i % 2 ? '#f4b8c8' : '#fde2ea')
           } else if (this.city === 'sivas' || this.city === 'bayburt' || this.city === 'ardahan') {
             for (let i = 0; i < 26; i++) {
               const hw = Math.floor((i / 26) * 9)
@@ -3978,6 +4013,40 @@ export class Renderer {
         rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
+      case 'kyoto': {
+        // yatsuhashi dükkânı: koyu ahşap tezgâh, lacivert noren perde (tarçın dalı ve beyaz hilal), tepside üçgen katlanmış krem,
+        // matcha yeşili ve sakura pembesi yatsuhashiler, kavisli fırınlanmış olanlar; yanında kızıl kâğıt şemsiye (nodategasa)
+        rect(b, x - 4, bot - 10, 26, 10, '#5e3e2a')
+        rect(b, x - 4, bot - 10, 26, 1, '#8a6040')
+        for (let i = 0; i < 26; i += 3) rect(b, x - 4 + i, bot - 9, 1, 9, '#4a2e1e')
+        rect(b, x - 5, bot - 11, 28, 1, '#d8ccb0')
+        rect(b, x - 2, bot - 12, 16, 1, '#2a2224')
+        for (let i = 0; i < 4; i++) {
+          const c = ['#ecd6a6', '#a2bc6a', '#f4b8c8', '#ecd6a6'][i]
+          const bx = x - 1 + i * 4
+          rect(b, bx, bot - 13, 3, 1, c)
+          rect(b, bx + 1, bot - 14, 1, 1, c)
+          rect(b, bx, bot - 12, 3, 1, '#6e2a2c')
+        }
+        rect(b, x + 1, bot - 16, 6, 1, '#c8843a')
+        rect(b, x + 2, bot - 17, 4, 1, '#c8843a')
+        rect(b, x - 6, bot - 31, 1, 20, '#4a2e1e')
+        rect(b, x + 25, bot - 31, 1, 20, '#4a2e1e')
+        rect(b, x - 7, bot - 32, 34, 2, '#45464c')
+        rect(b, x - 7, bot - 32, 34, 1, '#7e7c80')
+        for (let i = 0; i < 4; i++) {
+          const sway = Math.round(Math.sin(this.t * 1.4 + i) * 0.6)
+          rect(b, x - 5 + i * 8, bot - 30, 7, 9 + sway, '#2e3a68')
+          rect(b, x - 5 + i * 8, bot - 30, 7, 1, '#1e2648')
+        }
+        rect(b, x + 6, bot - 27, 5, 1, '#f4eee0')
+        rect(b, x + 7, bot - 26, 3, 1, '#c8843a')
+        rect(b, x + 28, bot - 24, 1, 24, '#2a2224')
+        for (let i = 0; i < 4; i++) rect(b, x + 21 + i, bot - 27 - i, 15 - i * 2, 1, '#d8402c')
+        rect(b, x + 21, bot - 26, 15, 1, '#a82e1e')
+        for (const dx of [23, 27, 31]) rect(b, x + dx, bot - 26, 1, 1, '#f4eee0')
+        break
+      }
       case 'seul': {
         // hotteok arabası (pojangmacha): turuncu branda, paslanmaz tezgâh, ızgarada kızaran hotteoklar, kâğıt bardaklar, buhar
         rect(b, x - 4, bot - 10, 26, 10, '#b8bcc4')
@@ -6199,6 +6268,31 @@ export class Renderer {
           disc(b, x + dx, bot - 3, 3, '#222226')
           disc(b, x + dx, bot - 3, 1.4, '#f4f4f0')
         }
+        break
+      }
+      case 'kyoto': {
+        // Fushimi Inari'nin kızıl toriisi (Senbon Torii'nin bir halkası): iki karo genişliğinde; kalkık uçlu kara kasagi, altında
+        // kızıl shimaki ve nuki, ortada gakuzuka; direk dipleri kara, ön direkte bağışçının adı (koyu dikey yazı)
+        const V = '#e0482e'
+        const VL = '#f2765a'
+        const VD = '#a82e1e'
+        const K = '#2a2224'
+        for (const px of [x + 3, x + 25]) {
+          rect(b, px, bot - 38, 4, 38, V)
+          rect(b, px, bot - 38, 1, 38, VL)
+          rect(b, px + 3, bot - 38, 1, 38, VD)
+          rect(b, px - 1, bot - 4, 6, 4, K)
+        }
+        for (let i = 0; i < 5; i++) rect(b, x + 5, bot - 26 + i * 3, 1, 2, '#3a1a14')
+        rect(b, x, bot - 31, 32, 3, V)
+        rect(b, x, bot - 31, 32, 1, VL)
+        rect(b, x + 14, bot - 37, 4, 6, K)
+        rect(b, x - 1, bot - 39, 34, 2, V)
+        rect(b, x - 1, bot - 39, 34, 1, VL)
+        rect(b, x - 3, bot - 42, 38, 3, K)
+        rect(b, x - 4, bot - 43, 3, 2, K)
+        rect(b, x + 33, bot - 43, 3, 2, K)
+        rect(b, x - 2, bot - 42, 36, 1, '#4e4448')
         break
       }
       case 'seul': {

@@ -606,10 +606,10 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['TASLAK: Tokyo bayrak sözü 4.', 'TASLAK: Tokyo flag line 4.'],
   ],
   kyoto: [
-    ['TASLAK: Kyoto bayrak sözü 1.', 'TASLAK: Kyoto flag line 1.'],
-    ['TASLAK: Kyoto bayrak sözü 2.', 'TASLAK: Kyoto flag line 2.'],
-    ['TASLAK: Kyoto bayrak sözü 3.', 'TASLAK: Kyoto flag line 3.'],
-    ['TASLAK: Kyoto bayrak sözü 4.', 'TASLAK: Kyoto flag line 4.'],
+    ['Tapınağın önünde biri iki kez el çırptı, çanın ipini salladı.', 'In front of the shrine someone clapped twice and swung the bell rope.'],
+    ['Rüzgâr bambuların arasından geçti; bütün orman fısıldadı.', 'The wind passed through the bamboo, and the whole grove whispered.'],
+    ['Bir maikonun tahta takunyaları taş sokakta tıkırdadı.', 'A maiko’s wooden clogs clattered along the stone lane.'],
+    ['Kamo’nun sığında bir balıkçıl tek ayağının üstünde bekliyor.', 'In the shallows of the Kamo a heron waits on one leg.'],
   ],
   seul: [
     ['Saray kapısında nöbet değişti; davul üç kez vurdu.', 'The guard changed at the palace gate; the drum struck three times.'],

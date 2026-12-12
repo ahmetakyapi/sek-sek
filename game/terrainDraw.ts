@@ -38,7 +38,7 @@ type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'c
  *  Portekiz mozaiği (calçada) şeridi (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot; pflaster: taş silmenin altında
  *  Berlin kaldırımının yelpaze (Segmentbogen) dizili küçük granit küp taşları; zsolnay: taş silmenin altında Zsolnay'ın baklava
  *  desenli sırlı çini şeridi (yeşil, altın, kiremit) */
-type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong'
+type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong' | 'tamagaki'
 /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
 type Layered = 'strata' | 'earth' | 'coal' | 'canyon' | 'sand'
 const layered = (m: Material): m is Layered => m === 'strata' || m === 'earth' || m === 'coal' || m === 'canyon' || m === 'sand'
@@ -207,8 +207,9 @@ const LOOK: Record<CityKey, Look> = {
   cusco: { mat: 'cyclop', cap: 'grass' },
   // TASLAK: Tokyo zemin malzemesi ve örtüsü
   tokyo: { mat: 'rock', cap: 'grass' },
-  // TASLAK: Kyoto zemin malzemesi ve örtüsü
-  kyoto: { mat: 'rock', cap: 'grass' },
+  // Kyoto: Nijō Kalesi'nin ve tapınak kaidelerinin harçsız örülmüş iri ishigaki taşları (çok köşeli); üstü taş silme, altında
+  // Inari tapınağının kızıl lake (shu) tamagaki çiti şeridi
+  kyoto: { mat: 'cyclop', cap: 'tamagaki' },
   // Seul: saray teraslarının ve Hanyang surunun açık gri kesme granit blokları; üstü taş silme, altında saray saçaklarının
   // dancheong şeridi (yeşil-mavi zeminde kızıl ve ak lotus beneği)
   seul: { mat: 'ashlar', cap: 'dancheong' },
@@ -1116,7 +1117,7 @@ export class TerrainHD {
       // yüzeyin yaşanmışlığı: örtünün altından sarkan yosun, kök, akıntı izi, liken, çatlağa dolmuş kar
       for (const inside of this.zone ? [false, true] : [false]) {
       const lk = this.lookAt(inside)
-      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' ? 'stone' : lk.cap
+      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' || lk.cap === 'tamagaki' ? 'stone' : lk.cap
       const patch = new Path2D()
       const fleck = new Path2D()
       const line = new Path2D()
@@ -2620,6 +2621,10 @@ export class TerrainHD {
       seulDancheong(c, x0, x1, y)
       cap = 'stone'
     }
+    if (cap === 'tamagaki') {
+      kyotoTamagaki(c, x0, x1, y)
+      cap = 'stone'
+    }
     const color = cap === 'snow' ? '#eef5fc' : cap === 'dry' ? mix(DRY, s.tileTop, 0.18) : s.tileTop
     const grassy = cap === 'grass' || cap === 'dry'
     // örtünün kalınlığı (x'e göre): taşta düz; çimende yuvarlak öbekler, yer yer sarkan tutam; karda yumuşak, iri sarkmalar
@@ -3561,6 +3566,50 @@ function seulDancheong(c: Ctx, x0: number, x1: number, y: number) {
   c.fill(core)
   c.fillStyle = '#e88a5a'
   c.fill(bar)
+  c.strokeStyle = 'rgba(40,26,30,0.35)'
+  c.lineWidth = 0.6
+  c.beginPath()
+  c.moveTo(a, top + h + 0.3)
+  c.lineTo(b, top + h + 0.3)
+  c.stroke()
+}
+
+/** Kyoto: taş silmenin altında tapınak çiti (tamagaki) şeridi; kızıl lake (shu) kuşak, siyah alt kuşak, mutlak kafeste dizili
+ *  ak başlıklı kısa kazıklar ve aralarında altın çivi beneği. Kazıklar mutlak kafeste: koşu hangi hücrede kesilirse kesilsin aynı */
+function kyotoTamagaki(c: Ctx, x0: number, x1: number, y: number) {
+  const P = 6
+  const top = y + 3.2
+  const h = 4.6
+  const a = x0 + 1.5
+  const b = x1 - 1.5
+  if (b - a < 3) return
+  c.fillStyle = '#d4432a'
+  c.fillRect(a, top, b - a, h)
+  c.fillStyle = 'rgba(255,170,130,0.55)'
+  c.fillRect(a, top + 0.5, b - a, 0.5)
+  c.fillStyle = '#231c20'
+  c.fillRect(a, top + h - 1.1, b - a, 1.1)
+  const post = new Path2D()
+  const cap = new Path2D()
+  const nail = new Path2D()
+  for (let k = Math.floor(a / P); k * P < b; k++) {
+    const px = k * P + P / 2
+    if (px - 0.6 > a && px + 0.6 < b) {
+      post.rect(px - 0.55, top + 0.9, 1.1, h - 2)
+      cap.rect(px - 0.75, top + 0.5, 1.5, 0.7)
+    }
+    const nx = k * P
+    if (nx - 0.4 > a && nx + 0.4 < b) {
+      nail.moveTo(nx + 0.45, top + h / 2 - 0.4)
+      nail.arc(nx, top + h / 2 - 0.4, 0.45, 0, Math.PI * 2)
+    }
+  }
+  c.fillStyle = '#a82e1e'
+  c.fill(post)
+  c.fillStyle = '#f6efe2'
+  c.fill(cap)
+  c.fillStyle = '#e8c45a'
+  c.fill(nail)
   c.strokeStyle = 'rgba(40,26,30,0.35)'
   c.lineWidth = 0.6
   c.beginPath()
