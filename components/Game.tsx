@@ -1548,7 +1548,7 @@ export default function Game() {
   const chainList = (tier: ChainTier) => chainCourses(tier, MASTER_COURSES, (c) => courseOpen(c, new Set(Object.keys(save.best)), save.challenges ?? {}))
   /** Parkur Zinciri kapalıyken kutucuğun söylediği şehir: Usta Parkurlarından ilk açılacağın görünüş şehri */
   const chainCity = (() => {
-    const i = Math.min(...MASTER_COURSES.filter((c) => !c.tier && c.id.startsWith('usta-')).map((c) => LEVELS.findIndex((l) => l.id === c.level)))
+    const i = Math.min(...MASTER_COURSES.filter((c) => !c.tier && c.id.startsWith('usta-')).map((c) => LEVELS.findIndex((l) => l.id === c.level)).filter((i) => i >= 0))
     return LEVELS[i] ? localize(LEVELS[i], lang).name : ''
   })()
   /** zincirin sıradaki parkurunu açar (mücadele haritası yolu: dünya `challengeRef`ten kurulur) */
@@ -1557,7 +1557,7 @@ export default function Game() {
     const c = run && ALL_CHALLENGES.find((x) => x.id === run.ids[run.i])
     if (!run || !c) return
     challengeRef.current = c
-    loadLevel(LEVELS.findIndex((l) => l.id === c.level), 'play')
+    loadLevel(ALL_LEVELS.findIndex((l) => l.id === c.level), 'play')
     beginPlay()
     setCpToast({ at: Date.now() + 1, text: `${t('Parkur Zinciri')} · ${run.i + 1}/${run.ids.length} · ${t(c.name)}` })
   }
@@ -1609,7 +1609,7 @@ export default function Game() {
     const c = run && kumCourse(run.ids, run.i)
     if (!run || !c) return
     challengeRef.current = c
-    loadLevel(LEVELS.findIndex((l) => l.id === c.level), 'play')
+    loadLevel(ALL_LEVELS.findIndex((l) => l.id === c.level), 'play')
     beginPlay()
     setCpToast({ at: Date.now() + 1, text: `${t('Kum Saati')} · ${t('{i}. Kesit', { i: run.i + 1 })} · ${t(c.name)} · ⧗ ${formatTime(run.bankMs).slice(0, -2)}` })
   }
@@ -1800,7 +1800,7 @@ export default function Game() {
     gezginRef.current = null
     setWeekRank(null)
     setChallengeSend({ status: 'idle', rank: null })
-    loadLevel(LEVELS.findIndex((l) => l.id === c.level), 'play')
+    loadLevel(ALL_LEVELS.findIndex((l) => l.id === c.level), 'play')
     beginPlay()
     setCpToast({ at: Date.now() + 1, text: `${week ? `${t('Turnuva')} · ` : dailyDay ? `${t('Günün Mücadelesi')} · ` : '▲ '}${t(c.name)}` })
   }

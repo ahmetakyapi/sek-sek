@@ -81,4 +81,6 @@ defter kendi misafir yolcusunu açabilir: Amerika'da biri, Asya'da biri):
   ekranındaki küçük kartpostal düğmesi yeniden açar. Yeni defterin son sözü `game/story.ts` BOOK_ENDINGS + `content.en.ts`.
 - Haftanın Şehri ve Günlük'e yurt dışı şehirlerini katmak (şimdilik yalnız Türkiye: `LEVELS`); önce kural listelerinin
   defter şehirlerinde doğrulanması gerekir (`verify-rules`, Ayna Yolu).
-- Defter şehirlerine Usta Parkuru kesiti (`/yeni-parkur`).
+- ✅ 12 Aralık 2026: Defter şehirlerine Usta Parkuru (`game/puzzles/avrupa.ts`): Amsterdam'da Herengracht Köprüleri
+  (açılır köprü, kanal teknesi, çatlak taşlar), Prag'da Malá Strana Tramvayı (tramvay, ritim taşları). Görünüş şehri bitince açılır;
+  iki kişilik düelloda yok (düello Türkiye sırasıyla çalışır).

@@ -14,7 +14,7 @@ import { medalFor } from '@/components/medal'
 import type { Sound } from '@/game/audio'
 import { finishedBest, CHARACTERS, type CharacterId } from '@/game/characters'
 import type { HeroLook } from '@/game/accessories'
-import { LEVELS, bossLevel } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, bossLevel } from '@/game/levels'
 import { BOSSES } from '@/game/boss'
 import { ALL_CHALLENGES, RAGE_COURSES, challengeLevel } from '@/game/challenges'
 import { BossFigure } from '@/components/Figures'
@@ -275,7 +275,7 @@ export function CoopSetup({ unlocked, finished, initial, hero, canPlay, keys, be
                 courses.length ? (
                   <div ref={listRef} className="relative mt-2 grid max-h-[180px] auto-rows-min gap-1.5 overflow-y-auto pr-1 max-sm:grid-cols-1 short:max-h-[120px] short:grid-cols-2 wide:max-h-none wide:min-h-0 wide:flex-1" style={pickTone}>
                     {courses.map((c) => {
-                      const lvl = LEVELS.find((l) => l.id === c.level)!
+                      const lvl = ALL_LEVELS.find((l) => l.id === c.level)!
                       const on = c.id === course?.id
                       const rage = RAGE_COURSES.includes(c)
                       const won = best[`parkur:${c.id}`]

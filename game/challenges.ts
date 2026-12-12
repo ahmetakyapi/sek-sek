@@ -1,4 +1,4 @@
-import { LEVELS } from './levels'
+import { ALL_LEVELS } from './levels'
 import { MASTER_COURSES } from './puzzles'
 import { RAGE_COURSES } from './rageCourses'
 import { ESCAPE_ROOMS } from './rooms'
@@ -119,7 +119,7 @@ export function challengeMedals(c: Challenge): [number, number, number] {
 }
 
 export function challengeLevel(c: Challenge): LevelDef {
-  const l = LEVELS.find((x) => x.id === c.level)!
+  const l = ALL_LEVELS.find((x) => x.id === c.level)!
   const medals = challengeMedals(c)
   // mücadelede hatıra, pul ve nazar toplanmaz (1 Aralık 2026, kullanıcı): elle çizilmiş parkurdan da kalkar, iş yalnız yoldur
   if (c.map) return { ...l, id: `mucadele-${c.id}`, name: c.name, map: c.map.map((r) => r.replace(NO_ITEMS, ' ')), medals, hints: [], npcs: [], finaleAt: undefined, wind: undefined }

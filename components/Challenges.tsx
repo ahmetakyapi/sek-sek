@@ -9,7 +9,7 @@ import { medalFor } from '@/components/medal'
 import { Board } from '@/components/ScoreBoard'
 import { MedalBadge, Overlay, SectionTitle, displayName, ic } from '@/components/ui'
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, LEGEND_UNLOCK, MASTER_COURSES, NIGHTMARE_UNLOCK, RAGE_COURSES, challengeLevel, courseOpen, courseScore, courseStars, type Challenge } from '@/game/challenges'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
 import { formatGap, formatSec, formatTime } from '@/lib/storage'
@@ -230,7 +230,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
         <div className="mt-3 grid min-h-0 flex-1 gap-4 max-sm:grid-rows-[minmax(120px,1fr)_auto] max-sm:gap-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] wide:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] short:mt-1.5 short:grid-cols-2 short:gap-3">
           <ol className="stagger overlay-scroll grid min-h-[120px] content-start gap-1.5 overflow-y-auto overscroll-contain pr-1 wide:grid-cols-2">
             {shown.map((c, i) => {
-              const lv = localize(LEVELS.find((l) => l.id === c.level)!, lng)
+              const lv = localize(ALL_LEVELS.find((l) => l.id === c.level)!, lng)
               const open = isOpen(c)
               const ms = best[c.id]
               const medal = ms ? medalFor(challengeLevel(c), ms) : null
@@ -296,7 +296,7 @@ export function ChallengeList({ rage: rageList, rooms, best, finished, player, o
 function ChallengeCard({ c, open, cityDone, best, tone, badge, onStart }: { c: Challenge; open: boolean; cityDone: boolean; best?: number; /** kademenin rengi */ tone: string; /** görselin köşesindeki kademe etiketi */ badge: string | null; onStart: () => void }) {
   const t = useT()
   const lng = useLang()
-  const lv = localize(LEVELS.find((l) => l.id === c.level)!, lng)
+  const lv = localize(ALL_LEVELS.find((l) => l.id === c.level)!, lng)
   const level = challengeLevel(c)
   const m = level.medals
   const tilt = useTilt()
@@ -489,7 +489,7 @@ export function ChallengeEnd({
             ) : null}
           </p>
           {/* parkurun kuşbakışı ve madalya hedefleri: hangisine yetiştin, sıradaki ne kadar uzakta */}
-          <CourseScene map={level.map} city={LEVELS.find((l) => l.id === c.level)!.city} className="mt-4 h-[clamp(64px,20vh,170px)] max-sm:hidden short:hidden" />
+          <CourseScene map={level.map} city={ALL_LEVELS.find((l) => l.id === c.level)!.city} className="mt-4 h-[clamp(64px,20vh,170px)] max-sm:hidden short:hidden" />
           <dl className="mt-2 grid grid-cols-3 gap-[2px] border-2 border-line bg-line/70 text-center short:hidden">
             {(
               [
