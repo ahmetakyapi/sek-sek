@@ -271,6 +271,10 @@ export const SCALES: Record<CityKey, Makam> = {
   // Semerkant: Şaşmakam'dan esinli, frigyen dizinin yükselen yedincisiyle artırılmış ikili (Irak makamına yakın); tanburun ve
   // doyranın Buhara-Semerkant havası
   semerkant: { root: 52, steps: [0, 1, 3, 5, 7, 8, 11, 12] },
+  // San Francisco: Sol miksolidyen (majörün yedisi pes): körfez sisinde tramvay ziliyle açık, aydınlık, hafif blues
+  sanfrancisco: { root: 55, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Jaipur: Re üzerinde Yaman ragası (Kalyan thaat; dördüncü tiz, lidyen): akşam ragası, sıcak ve geniş
+  jaipur: { root: 50, steps: [0, 2, 4, 6, 7, 9, 11, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

@@ -29,7 +29,7 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 11 | Venedik | Orta | gondol, Rialto, San Marco'da acqua alta (gelgit `A`), Murano fırınında bantlar ve sıcak hava, Cam Ahtapot | ✅ 12 Aralık 2026 |
 | 12 | Budapeşte | Zor | 2 numara tramvay, Széchenyi Kaplıcası'nda havuz teyzeleri ve buhar, Zincirli Köprü, Sikló, Kahramanlar Meydanı'nda kanat halkaları, Tuna Yayını | ✅ 12 Aralık 2026 |
 
-## Amerika Defteri (6/6 oynanır)
+## Amerika Defteri (7/7 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -39,8 +39,9 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 4 | Rio de Janeiro | Orta | Lapa'da Selarón merdiveni, Arcos da Lapa tramvayı, Şeker Somunu teleferiği, Copacabana gelgiti, Sambadrom ritmi, Urca Saguisi | ✅ 12 Aralık 2026 |
 | 5 | Buenos Aires | Zor | La Boca'nın renkli tenekeleri, Subte A vagonu, 9 de Julio ve Obelisk, Puerto Madero'nun açılır köprüsü, Plaza Dorrego'da milonga (vals pisti), Dev Hornero | ✅ 12 Aralık 2026 |
 | 6 | Cusco | Zor | San Pedro pazarı, Hatunrumiyoc'un inka taşları, Sacsayhuamán, Qhapaq Ñan'da rüzgâr ve kondor tüyü, Qorikancha'da gündüz/gece, lama dost, And Kondoru | ✅ 12 Aralık 2026 |
+| 7 | San Francisco | Zor | Fisherman's Wharf ve Pier 39'un deniz aslanları, Ghirardelli'de duvar sekmesi, Powell–Hyde kablolu tramvayı (`/`) ve tramvay müzesi, Lombard'ın zikzak dönemeçleri, Chinatown'da Ejderha Kapısı, pagoda kulesi ve Grant Avenue fenerleri, sisli Golden Gate'te sis düdüğü ritmi (ritim blokları) ve askı halatı, Dev Tramvay Zili | ✅ 13 Aralık 2026 |
 
-## Asya Defteri (6/6 oynanır)
+## Asya Defteri (7/7 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -50,6 +51,7 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 4 | Pekin | Zor | kuzeybatı rüzgârı ve uçurtma ipi (yeni mekanik `ü`), Yasak Şehir avluları, Çin Seddi burçları, Ejder Uçurtma | ✅ 12 Aralık 2026 |
 | 5 | Bangkok | Orta | yüzen pazar teknesi, tuk-tuk, Wat Arun basamakları, neon gece pazarı, Yeşil Yakşa | ✅ 12 Aralık 2026 |
 | 6 | Semerkant | Zor | Registan'ın mavi çinileri, İpek Yolu kervanı, minare tırmanışı, Şirdar Kaplanı; defterin son sayfası | ✅ 12 Aralık 2026 |
+| 7 | Jaipur | Orta | Johari Bazaar'ın pembe kemerleri, Hawa Mahal cephesinde duvar sekmesi, Jantar Mantar'ın güneş saati, Panna Meena Kund basamak kuyusu, Amber Kalesi surları, Makar Sankranti uçurtmaları (`ü`), Şahane Tavus | ✅ 13 Aralık 2026 |
 
 ## Mekanik adayları (defter başına bir iki)
 

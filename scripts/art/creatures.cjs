@@ -87,13 +87,13 @@ friends.forEach((an, i) => {
   label((S.CREATURE_NAMES[an] || (an === 'angoraCat' ? 'Ankara Kedisi (seçenek)' : 'bilinmeyen')) + '  (' + an + ')', x0 + fw / 2, yy + 20, (i + 1) % 3 === 1 ? '#fff' : '#1e1626', 14)
 })
 y0 += fRows * fh
-head('HATIRALAR  ·  büyük / oyundaki boy / alınmış (taken)', y0); y0 += 40
+head('HATIRALAR  ·  büyük / oyundaki boy (iki an)', y0); y0 += 40
 const kw = W / 9
 cities.forEach((id, i) => {
   const x0 = (i % 9) * kw, yy = y0 + Math.floor(i / 9) * kh
   c.fillStyle = BG[i % 3]; c.fillRect(x0 + 2, yy + 2, kw - 4, kh - 4)
   S.drawKeepsake(c, id, x0 + kw / 2, yy + 92, 10, 0.2)
-  S.drawKeepsake(c, id, x0 + kw * 0.2, yy + 168, 3, 0.5); S.drawKeepsake(c, id, x0 + kw * 0.5, yy + 168, 4, 0.5); S.drawKeepsake(c, id, x0 + kw * 0.8, yy + 168, 4, 0.5, { taken: true })
+  S.drawKeepsake(c, id, x0 + kw * 0.2, yy + 168, 3, 0.5); S.drawKeepsake(c, id, x0 + kw * 0.5, yy + 168, 4, 0.5); S.drawKeepsake(c, id, x0 + kw * 0.8, yy + 168, 4, 1.1)
   label(id + ' · ' + (itemName[id] || '?'), x0 + kw / 2, yy + 20, i % 3 === 1 ? '#fff' : '#1e1626', 13)
 })
 y0 += kRows * kh

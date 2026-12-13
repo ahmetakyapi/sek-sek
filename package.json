@@ -20,6 +20,7 @@
     "verify:enemies": "tsx scripts/verify-enemies.ts",
     "verify:frames": "node scripts/verify-frames.cjs",
     "verify:perf": "node scripts/verify-perf.cjs",
+    "profile:render": "node scripts/profile-render.cjs",
     "verify:menus": "node scripts/audit-menus.cjs",
     "verify:all": "bash scripts/verify-all.sh",
     "preview": "node scripts/preview.cjs",

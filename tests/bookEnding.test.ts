@@ -66,6 +66,13 @@ describe('Kartpostal başarımı', () => {
     expect(ACHIEVEMENTS.find((a) => a.id === 'postcard-avrupa')?.name).toBe('Avrupa Kartpostalı')
   })
 
+  it('kazanılmış başarım deftere şehir eklenince düşmez (save.ach kalıcıdır)', () => {
+    const a = ACHIEVEMENTS.find((x) => x.id === postcardId('asya'))!
+    expect(isEarned(a, save({}))).toBe(false)
+    expect(isEarned(a, save({ ach: { [a.id]: true } }))).toBe(true)
+    expect(freshAchievements(save({ ach: { [a.id]: true } })).some((x) => x.id === a.id)).toBe(false)
+  })
+
   it('ilerleme planın bütün hatıralarına göre: "Yakında" şehir varken kazanılmaz', () => {
     const half = mini(3, 2)
     const best = { atina: all, roma: all }

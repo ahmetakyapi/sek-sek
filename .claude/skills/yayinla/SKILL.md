@@ -17,6 +17,9 @@ Değişen şehirler `$ARGUMENTS`. `main` dalına push Vercel dağıtımı başla
   `HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>` ile çalıştır. Bu seçenek betikteki tam test ile derleme tekrarını kaldırır.
   Kimlik verilmezse betik `LEVELS` üzerinden Türkiye'yi tarar. Yurt dışı için ilgili kimlikleri açıkça ver.
   Ortak fizik ya da çözücü değişikliğinde etkilenen defterleri `ALL_LEVELS` üzerinden kapsa.
+- `npm run verify:levels` ve `verify:respawn` 107 şehri tek süreçte tarar; yavaş şehirlerle (Konya ~10 dk) bir saati aşar.
+  İkisi de tek şehir kimliği alır: kimlikleri `ALL_LEVELS`'tan çıkarıp `xargs -P4 -I{} npx tsx scripts/verify-levels.ts {}` ile çekirdek
+  sayısı kadar paralel koş, ağır tarayıcı ölçümlerini (`verify-perf`) aynı anda koşma (13 Aralık 2026).
 - Yeni veya değişen şehirde `verify-chase`, `audit-difficulty`, `audit-clearance` ve `npx tsx scripts/city-check.ts <id>` sonuçlarına bak.
   API için [sunucu kurallarını](../../rules/sunucu.md), ağır paket ve sunucu dosyası değişikliğinde [yayın boyutunu](../../rules/yayin.md) denetle.
 - Görsel değişiklikte [ekran turunu](../ekran-turu/SKILL.md) izle. Kamera ve çizim için [akıcılık kurallarını](../../rules/akicilik.md) uygula.

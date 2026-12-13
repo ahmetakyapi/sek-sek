@@ -102,6 +102,10 @@ async function prepareScoreCard() {
       if (target === 'portraits') {
         return sharp(join(source, file)).resize(152, 180, { fit: 'fill' }).png({ palette: true }).toFile(join(dir, file))
       }
+      // Boyalı manzarası olmayan şehir (San Francisco, Jaipur) kendi şehir kartından kırpılır
+      if (!focus[id]) {
+        return sharp(join(source, file)).resize(612, 502, { fit: 'cover' }).jpeg({ quality: 74, mozjpeg: true }).toFile(join(dir, `${id}.jpg`))
+      }
       const scene = sharp(join('public/resimler', landscape))
       const { width, height } = await scene.metadata()
       const w = Math.min(width, Math.round(height * 720 / 590))

@@ -387,7 +387,7 @@ plan.edit(
   },
 `,
     )(s)
-    const fn = once(s, 'export function buildLayers(')
+    const fn = once(s, 'export function buildLayers(city: CityKey, k = 1')
     const c = s.indexOf(`\n    case '${prev.city}':`, fn)
     if (c < 0) throw new Error(`buildLayers içinde "case '${prev.city}':" yok`)
     return s.slice(0, c + 1) + `    case '${id}': // ${T}: artist ajanı kendi katmanını yazar\n` + s.slice(c + 1)

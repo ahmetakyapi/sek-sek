@@ -94,6 +94,10 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   tokyo: ['#ff7a2a', '#ffe68a'],
   // Ejder Uçurtma Bahar Bayramı'nın kâğıt fişeklerini ve kızıl fenerlerini yağdırır (fişek kızılı, altın püskül)
   pekin: ['#d8302a', '#f2c040'],
+  // Dev Tramvay Zili pirinç tramvay jetonu fırlatır (pirinç sarısı, bronz kenar)
+  sanfrancisco: ['#e0b04a', '#8a5a24'],
+  // Şahane Tavus tavus tüyü savurur (tüy gözünün firuze-zümrüdü, altın halka)
+  jaipur: ['#1e9a8a', '#f2c84a'],
 }
 
 /** '#rrggbb' + saydamlık */

@@ -114,6 +114,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 ]
 
 export const isEarned = (a: Achievement, s: Save) => {
+  // Bir kez kazanılan geri alınmaz: deftere şehir eklenince Kartpostal'ın hedefi büyür ama kazanılmış rozet düşmez (13 Aralık 2026)
+  if (s.ach?.[a.id]) return true
   const [n, goal] = a.progress(s)
   return n >= goal
 }

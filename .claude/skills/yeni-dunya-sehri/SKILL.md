@@ -104,3 +104,18 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   `new-city.ts`'yi `--defter`'siz koşma.
 - **Oyunun yükleme sırası `ALL_LEVELS`.** `Game.tsx`'te dizinle şehir okuyan yer (`level`, `loadLevel`, müzik, hikâye konuşması)
   `ALL_LEVELS[idx]` okur; Türkiye listesi gösteren yer (`LEVELS.map`) defteri görmez, bu doğrudur.
+- **Ülke bayrağı.** Yeni bir ülkenin şehri eklenince `game/render.ts` `COUNTRY_FLAG`'e o ülkenin bayrağını ekle; yoksa bayrak
+  noktalarında Türk bayrağı dalgalanır. `tests/books.test.ts` her defter ülkesinin bayrağı olduğunu denetler.
+- **Elle boyanmış manzarası olmayan şehir.** `public/resimler/<id>.webp` yoksa `sceneFocus.json`'a kayıt ekleme
+  (`paintings.ts` odak eksikse ortaya düşer); arka planı `art.ts` katmanları çizer. Boss portresi ve hatıra webp'si yine gerekir.
+- **Defter büyüyünce başarım düşmez.** `lib/achievements.ts` `isEarned` önce `save.ach`'a bakar; "defteri bitir" türü başarım
+  yeni şehirle geri alınmaz (`tests/bookEnding.test.ts`). Son şehrin metninde "defter burada biter" deme.
+- **`new-city.ts` çapaları tam imzaya bağlanır.** Aşırı yüklenmiş fonksiyonda (`buildLayers`) kısa çapa iki yere uyar.
+- **Kıta haritasına iğne önce.** Yeni şehrin iğnesi `scripts/art/kita-haritalari.mjs`'e eklenip betik koşulmadan
+  (`components/amMap.ts`, `asMap.ts`…) defter haritası çöker; `scripts/preview.cjs` ve `scripts/art/banners.cjs` BOOKS
+  listelerine de şehri ekle, yoksa önizleme defteri açamaz. Boyalı manzara yoksa boss portresi ve hatıra resmi
+  `node scripts/art/vector-portraits.cjs <id>` ile vektör çizimden üretilir.
+- **Günlük havuzu.** `lib/extras.ts` `DAILY_POOL` son satırının boyu `ALL_LEVELS.length` olmalı (`tests/dunyaModlar.test.ts`).
+  Yeni şehirde boyu artır; geçmiş bir günün şehri kayacaksa (kapı geçmişte kaldıysa) gelecek bir günle yeni satır yaz.
+- **Derleme skor kartını hazırlar.** `next.config.ts` `prepareScoreCard` her `assets/cities/<id>.png` için kart üretir; boyalı manzarası
+  (sceneFocus kaydı) olmayan şehir şehir kartından kırpılır. Yeni şehirde `npm run build`'i mutlaka koş (13 Aralık 2026: Jaipur'da kırılmıştı).

@@ -219,7 +219,7 @@ export class Atmosphere {
    * `overlay` ile tek seferde basılır. Ayrı ayrı `screen`, `soft-light`, `multiply` ve vinyet geçişleri tam
    * çözünürlükte kare başına ~30 ms tutuyordu (verify-perf, yazılımla çizen tarayıcı).
    */
-  light(vw: number, vh: number, t: number, night: number, lamps: number[]) {
+  light(vw: number, vh: number, t: number, night: number, lamps: number[], fx = vw / 2, fy = vh * 0.45) {
     const m = this.mood
     const L = this.lightCv
     if (L.width !== vw || L.height !== vh) {
@@ -232,8 +232,11 @@ export class Atmosphere {
     const p = m.power * (1 - night * 0.7)
     const sx = (m.sun?.x ?? 0.5) * vw
     const sy = (m.sun?.y ?? -0.1) * vh
-    // gölge: vinyet (köşeler) ve alt kenar ağırlığı, gölge renginde
-    const vg = l.createRadialGradient(vw / 2, vh * 0.45, vh * 0.35, vw / 2, vh * 0.45, Math.max(vw, vh) * 0.78)
+    // gölge: vinyet (köşeler) ve alt kenar ağırlığı, gölge renginde. Vinyetin merkezi oyuncuya doğru kayar (`fx`, `fy`; yarı yolda,
+    // 13 Aralık 2026, kullanıcı: karakter ön plana çıksın): göz kadrajda önce karaktere gider, kenarlar onun çevresinde kararır
+    const vx = vw / 2 + (Math.min(vw * 0.8, Math.max(vw * 0.2, fx)) - vw / 2) * 0.5
+    const vy = vh * 0.45 + (Math.min(vh * 0.8, Math.max(vh * 0.2, fy)) - vh * 0.45) * 0.5
+    const vg = l.createRadialGradient(vx, vy, vh * 0.33, vx, vy, Math.max(vw, vh) * 0.78)
     vg.addColorStop(0, rgba(m.shade, 0))
     vg.addColorStop(1, rgba(m.shade, 0.38))
     l.fillStyle = vg

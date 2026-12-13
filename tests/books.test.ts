@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace, nextInBook, plateOf } from '@/game/levels'
+import { COUNTRY_FLAG } from '@/game/render'
 
 /** Yurt dışı defterleri (`WORLD_BOOKS`): Türkiye sayımına girmez, sırayla açılır, bölüm sonu başka deftere geçmez. */
 describe('yurt dışı defterleri', () => {
@@ -8,6 +9,8 @@ describe('yurt dışı defterleri', () => {
       for (const l of b.levels) {
         expect(l.book).toBe(b.id)
         expect(l.country).toBeTruthy()
+        // bayrak noktasında ülkenin bayrağı (yoksa Türk bayrağı çizilirdi: 13 Aralık 2026'ya dek 16 ülkede öyleydi)
+        expect(COUNTRY_FLAG[l.country as string], l.country).toBeTypeOf('function')
         expect(b.plan.some((p) => p.id === l.id)).toBe(true)
         expect(ALL_LEVELS).toContain(l)
         expect(LEVELS).not.toContain(l)

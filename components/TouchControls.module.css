@@ -35,11 +35,13 @@
   border-radius: 50%;
   pointer-events: none;
   color: #f1f6ff;
-  background: radial-gradient(circle, #171c43a6 25%, #1116305c 56%, #23284580);
-  box-shadow: inset 0 0 0 1.5px #d7efff91, inset 0 2px 2px #fff3;
-  opacity: .59;
+  /* Duran çember koyu dolgu taşımaz: bölüm başında karakter çoğu zaman bunun altındadır (13 Aralık 2026, telefonda
+     Rio ve Semerkant girişinde yolcu çemberin altında kayboluyordu). Basılınca dolgu gelir. */
+  background: radial-gradient(circle, #171c4338 25%, #1116301f 56%, #2328452e);
+  box-shadow: inset 0 0 0 1.5px #d7efff80, inset 0 2px 2px #fff2;
+  opacity: .55;
 }
-.dial[data-held] { top: 0; left: 0; bottom: auto; opacity: 1; }
+.dial[data-held] { top: 0; left: 0; bottom: auto; opacity: 1; background: radial-gradient(circle, #171c43a6 25%, #1116305c 56%, #23284580); }
 .dial:global(.tut-focus) { opacity: 1; }
 @media (max-height: 420px) {
   .dial { bottom: max(12px, env(safe-area-inset-bottom)); }

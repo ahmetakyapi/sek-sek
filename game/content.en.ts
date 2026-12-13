@@ -3100,7 +3100,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     item: 'Samarkand Bread',
     nickname: 'Apple of the East’s Eye',
     intro: 'Climb from the awnings of the Siab Bazaar onto the market’s dome, wall-jump between the blue mausoleums of Shah-i-Zinda. On the Silk Road, ride a camel cart across the valley of camel thorn and climb the caravanserai’s balconies to its roof. Rise to the tower on the turning gears of the Ulugh Beg Observatory and run without stopping over the cracked bricks of Bibi-Khanym. On the square road, the plates of the Registan swap fired brick for turquoise tile.',
-    note: 'The scent of dried apricots has soaked into this last page, and its edges are painted in turquoise ink. In the margin: ‘Samarkand was the crossroads of the Silk Road; silk from China and spices from India changed hands here. While you gaze at the blue of the domes, mind your feet: some of these bricks are older than you. The notebook ends here; don’t rush, the last page is read slowly.’',
+    note: 'The scent of dried apricots has soaked into this page, and its edges are painted in turquoise ink. In the margin: ‘Samarkand was the crossroads of the Silk Road; silk from China and spices from India changed hands here. While you gaze at the blue of the domes, mind your feet: some of these bricks are older than you. The notebook’s remaining pages run south, to India; don’t rush, this page is read slowly.’',
     facts: [
       { title: 'Registan', text: 'Three madrasas face one another on the city’s main square: the Ulugh Beg Madrasa was built in the 15th century, Sher-Dor and Tilya-Kori in the 17th. On the portal of Sher-Dor, two tigers carrying the sun on their backs chase white deer.' },
       { title: 'Ulugh Beg Observatory', text: 'The underground arc of the giant sextant of this 15th-century observatory can still be seen today. The star catalogue prepared here measured the positions of about a thousand stars.' },
@@ -3121,6 +3121,60 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Uncle Anvar the Tile Maker', text: 'For forty years I have been relaying the broken tiles of this mosque. Bibi-Khanym was built so fast that its bricks began to fall even back then. Don’t stop on the cracked bricks at the top, run. The square gate is beyond the minaret and leads to the Registan.' },
     ],
     quips: ['A tile breaks and is laid again; you get up too!', 'The caravan sorts itself out on the road; try again.', 'Fresh bread just came out of the tandoor; take a bite and try again.', 'Whoever counts the stars learns patience; try once more.'],
+  },
+  sanfrancisco: {
+    name: 'San Francisco',
+    subtitle: 'Fog, steep hills and cable cars',
+    item: 'Sourdough Bread',
+    nickname: 'The City by the Bay',
+    intro: 'At Fisherman’s Wharf, cross the sea lions’ pier and bounce from wall to wall between Ghirardelli’s arch and the old chocolate factory up onto the roof. Ride the cable car on the Powell–Hyde line over the spiked trench. Zigzag up the flowery bends of Lombard Street. In Chinatown, pass under the Dragon Gate, climb up through the pagoda-topped building and leap across the lanterns of Grant Avenue. On the square road the Golden Gate is lost in the fog: as the foghorn sounds, the bridge’s planks appear and vanish.',
+    note: 'A cable car ticket and a paper napkin that smells of sourdough are pressed between these pages. In the margin: ‘In San Francisco the fog slips in under the Golden Gate in the afternoon and draws back again in the evening. The hills are steep; whoever hurries runs out of breath. When the cable car’s bell rings, hop on, and don’t get off until it stops.’',
+    facts: [
+      { title: 'The Cable Car', text: 'San Francisco’s cable car opened on Clay Street in 1873. The cars move by gripping a steel cable that runs nonstop beneath the street; today it is the last manually operated cable car system in the world.' },
+      { title: 'The Golden Gate Bridge', text: 'It opened in 1937; its main span is about 1,280 metres long, and when it opened it was the longest suspension bridge in the world. Its colour is called International Orange; it was chosen so the bridge would stand out even in fog.' },
+      { title: 'Lombard Street', text: 'One block of this hill on Russian Hill was too steep for cars, so in 1922 it was rebuilt with eight sharp bends. Flower beds fill the space between the turns.' },
+    ],
+    secret: { title: 'Sourdough', text: 'San Francisco’s sourdough bread has been baked since the Gold Rush years. One of the bacteria that give it its sour taste is named after the city: Lactobacillus sanfranciscensis.' },
+    hints: [
+      'Fisherman’s Wharf: jump over the dry pit and dash in mid-air. Pass under Ghirardelli’s arch and bounce from wall to wall between the two walls up to the roof. Cross the spiked pit with jump + dash.',
+      'The Powell–Hyde line: jump onto the cable car and it carries you to the far side of the channel. The second car crosses the spiked trench: stay on until it stops. Then climb the museum’s steps to its roof.',
+      'Lombard Street: zigzag up the flowery bends, jumping right, then left. Cross the spiked rose bed at the top with jump + dash, then climb down the steps.',
+      'Chinatown: pass under the Dragon Gate. Go in through the dark door of the pagoda-topped building and bounce from wall to wall in the narrow shaft up to the window. On Grant Avenue, leap from lantern to lantern over the spiked dig.',
+    ],
+    npcs: [
+      { name: 'Master Dominic the Baker', text: 'Hey, hello! The secret of sourdough is in the starter: I feed mine every morning and mix it into the dough; the cool, foggy air of the bay gives it that sour taste. I dropped three loaves along the road: one on the roof of Ghirardelli’s old chocolate factory, one at the top of Lombard, and the last at the very top of the stairwell in Chinatown’s pagoda-topped building.' },
+      { name: 'Earl the Gripman', text: 'I’m a gripman: I clamp the car onto the steel cable running under the street, and when I let go, we stop. These cars have been climbing hills since 1873. Jump onto the car and don’t get off until it stops. At the end of the line, when you drop off the roof of the cable car museum, look behind you; someone forgot an old stamp behind the dark door.' },
+      { name: 'Dolores the Gardener', text: 'Lombard Street has eight sharp bends; cars wind slowly down between the flower beds. I look after the hydrangeas. Zigzag up the bends, jumping right, then left. The thorns in the rose bed at the top are sharp: jump, and dash in mid-air.' },
+      { name: 'Kwan the Lantern Maker', text: 'Chinatown is said to be the oldest Chinese neighbourhood in North America. I hang the red lanterns over Grant Avenue; leap from lantern to lantern over the dig. Go in through the dark door of the pagoda-topped building and bounce from wall to wall in the narrow gap up to the window. The square gate is at the end of the street; beyond it, the Golden Gate waits in the fog.' },
+    ],
+    quips: ['The fog lifts, and so do you!', 'Have a slice of sourdough and try again.', 'The hill is steep, but the cable car always comes back.', 'Even the sea lions slip off the pier; try again.'],
+  },
+  jaipur: {
+    subtitle: 'Pink bazaars and rooftops full of kites',
+    item: 'Blue Pottery',
+    nickname: 'The Pink City',
+    intro: 'Climb from the pink arches of Johari Bazaar onto the market roof and wall-jump up the latticed face of Hawa Mahal. Scale the steps of the giant sundial at Jantar Mantar and drop into Panna Meena Kund down its criss-cross stairs. Cross the walls of Amber Fort; on the square road, hang on to the kites of the Makar Sankranti festival and cross from rooftop to rooftop.',
+    note: 'The corner of this page is dusted with pink powder, and the tip of a glass-coated kite string is caught between the pages. In the margin: ‘In Jaipur everything looks pink, but in January the real colour is in the sky: the whole city goes up on the rooftops and everyone tries to cut everyone else’s string. Look at the lattice windows of Hawa Mahal; whoever looks out sees you, and you never see them. Don’t rush, even the sundial is two seconds off.’',
+    facts: [
+      { title: 'The Pink City', text: 'Jaipur was founded in 1727 by Maharaja Sawai Jai Singh II; it is one of the first Indian cities laid out on a grid. In 1876 the old city was painted pink for the visit of the Prince of Wales, and its façades are still kept that colour today.' },
+      { title: 'Jantar Mantar', text: 'The observatory Jai Singh II completed in the 1730s has around twenty stone instruments. About 27 metres tall, the Samrat Yantra is the world’s largest stone sundial; its shadow tells local time to within about two seconds. A UNESCO World Heritage Site since 2010.' },
+      { title: 'Blue pottery', text: 'Unlike most pottery, Jaipur’s blue pottery isn’t kneaded from clay: most of its body is quartz powder and glass. The cobalt-blue patterns come from Persian and Turkish tiles; because it is fired at a low temperature, it is thin and fragile.' },
+    ],
+    secret: { title: 'The stairs of the well', text: 'The criss-cross steps of Panna Meena Kund are laid out so that, as the legend goes, whoever goes down can never come back up by the same stairs. Built in the 16th century, the well collects rainwater; in the summer heat villagers used to sit on its steps to cool off.' },
+    hints: [
+      'Johari Bazaar: jump the dry pit and press dash in mid-air; if you fall, walk out from the bottom. Climb the awnings onto the roof of the pink market; there’s a keepsake on top of the rooftop pavilion. Clear the spiked pit in the street with jump + dash.',
+      'Hawa Mahal: go under the hanging bay column, then wall-jump up the narrow shaft between the column and the façade to the top; the keepsake is above the top storey. Climb down the steps on the right.',
+      'Jantar Mantar: jump over the thorns in the stone bowls. Climb the steps of the Samrat Yantra all the way to the top; the keepsake is at the summit. Clear the spiked trench on the terrace with jump + dash.',
+      'Panna Meena Kund: jump down the criss-cross steps of the well. The cracked steps at the bottom crumble when you stand on them: keep running; if you fall, you’ll swim. Zigzag up the balconies on the far wall back to the mouth of the well.',
+      'Amber Fort: there are spikes at the bottom of the gaps in the wall; cross the wide gap with jump + dash and the narrow one with a jump. Walk over the bastion and climb down the steps from the top. The square gate is at the end of the road.',
+    ],
+    npcs: [
+      { name: 'Gopal the Blue Potter', text: 'Namaste! My pots aren’t kneaded from clay: quartz powder, glass and plenty of patience. I dropped three blue pots along the road: one on the market’s rooftop pavilion, one on top of Hawa Mahal, the last on the highest step of the sundial.' },
+      { name: 'Auntie Kamla', text: 'From the hundreds of windows of Hawa Mahal the ladies of the palace watched the festivals in the street without being seen. Wall-jump up between the bay column and the façade. At the foot of the shaft, look to your right: someone forgot an old stamp in the dark arch.' },
+      { name: 'Arjun the Guide', text: 'The Samrat Yantra is the world’s largest stone sundial; its shadow tells the time to within about two seconds. Count the steps and climb to the top. The stone bowls in front of it measure the sky, but they’re full of thorns, so jump over them.' },
+      { name: 'Uncle Vikram', text: 'The walls of Amber Fort run from hill to hill; I’ve been their watchman for forty years. There are spikes at the bottom of the gaps: jump, then press dash in mid-air. Once you’re down the steps, the square gate is at the end of the road.' },
+    ],
+    quips: ['Pots break and get fired again; up you get!', 'If your kite came down, wind in the string and try again.', 'The sundial is never wrong; don’t rush, try once more.', 'Have a glass of masala chai and try again.'],
   },
 }
 
@@ -3196,5 +3250,5 @@ export const CREATURE_NAMES_EN: Record<string, string> = {
   hedgehog: 'Hedgehog', boar: 'Wild Boar', crab: 'Crab', pigeon: 'Pigeon', goat: 'Goat', scorpion: 'Scorpion', wolf: 'Gökçekurt',
   snake: 'Snake', lizard: 'Lizard', rat: 'Rat', wasp: 'Wasp',
   cat: 'Street Cat', flamingo: 'Flamingo', llama: 'Llama', angora: 'Angora Goat', vanCat: 'Van Cat', lion: 'Hittite Lion', cow: 'Cow', kangal: 'Kangal', horse: 'Horse', partridge: 'Partridge', turtle: 'Loggerhead Turtle',
-  squirrel: 'Squirrel', poodle: 'Poodle', duck: 'Mallard', swan: 'Swan', peacock: 'Peacock',
+  squirrel: 'Squirrel', poodle: 'Poodle', duck: 'Mallard', swan: 'Swan', peacock: 'Peacock', sealion: 'Sea Lion', monkey: 'Monkey',
 }

@@ -1,14 +1,15 @@
 import coordinates from './sceneFocus.json'
 import type { CityKey } from './types'
 
-/** Sahnenin odak noktası, kırpılmadan önceki resmin genişlik ve yüksekliğine göre. */
-const focus: Record<CityKey, number[]> = coordinates
+/** Sahnenin odak noktası, kırpılmadan önceki resmin genişlik ve yüksekliğine göre. Resmi henüz gelmeyen şehir burada yoktur
+ *  (yerel katmanlarla çizilir); resim gelince `public/resimler/<şehir>.webp` + buraya odak. */
+const focus: Partial<Record<CityKey, number[]>> = coordinates
 
 export const hasPainting = (city: string): city is CityKey => Object.hasOwn(focus, city)
 // Dar kapakta sabit bir merkez, soldaki minare ya da kuleyi kırpar.
 export function scenePosition(name: string) {
   if (!hasPainting(name)) return undefined
-  const [x, y] = focus[name]
+  const [x, y] = focus[name]!
   return `${x * 100}% ${y * 100}%`
 }
 
@@ -62,7 +63,7 @@ export function paintBackdrop(canvas: HTMLCanvasElement, art: Painting) {
   const { width, height } = canvas
   const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight)
   const w = image.naturalWidth * scale, h = image.naturalHeight * scale
-  const [fx, fy] = hasPainting(name) ? focus[name] : [0.5, 0.5]
+  const [fx, fy] = focus[name as CityKey] ?? [0.5, 0.5]
   const x = Math.min(0, Math.max(width - w, width / 2 - fx * w))
   const y = Math.min(0, Math.max(height - h, (height - h) * fy))
   const c = canvas.getContext('2d')!

@@ -832,6 +832,30 @@ const ENEMIES: Record<string, EnemyPainter> = {
     dab(c, 5.9 + hx, -6.6 + hy, 1.7, 0.6, '#c8d85a')
     eye(c, 6 + hx, -8.1 + hy, 1.1, a.mood, a.t)
   },
+  // Rhesus maymunu (Jaipur, Galta Ji): dört ayak üstünde kum rengi post, pembe yüz ve kulak, kıvrık kuyruk; kuyruğu sallanır,
+  // kaşlarını kaldırıp bakar, işarette çömelir, hamlede gövdesi uzar
+  monkey: (c, a) => {
+    const FUR = '#a88a64'
+    const SH = '#6e5436'
+    const FACE = '#e8a094'
+    const s = a.step
+    const crouch = a.tense * 1.2
+    line(c, [-4.4, -5.6 + crouch * 0.3, -6.6, -7.4 + a.sway * 0.6, -6.8 + a.sway, -10 + a.sway * 0.4, -5.6 + a.sway * 1.2, -11.2], 0.9, FUR)
+    legs(c, [-3, 2.4], -3.4 + crouch * 0.4, SH, s, 1.1)
+    ell(c, -0.6, -5.4 + crouch * 0.5, 4.6, 3 - crouch * 0.25, FUR, SH, -0.12)
+    lit(c, -1, -6.6 + crouch * 0.5, 2.6, 0.9, 'rgba(255,236,200,0.4)')
+    dab(c, -0.2, -3.6 + crouch * 0.5, 3, 0.9, '#c8ae88')
+    legs(c, [-1.6, 3.6], -3 + crouch * 0.4, FUR, -s, 1.1)
+    // baş: kum rengi tepe, pembe yüz, iki pembe kulak; kaş seğirir
+    const hy = -a.tw * 0.6 + crouch * 0.7
+    ell(c, 2.9, -9.6 + hy, 0.8, 0.9, FACE, '#b8706a')
+    ell(c, 4.6, -7.4 + hy, 2.9, 2.7, FUR, SH)
+    ell(c, 5.6, -6.8 + hy, 2, 1.9, FACE, '#b8706a')
+    dab(c, 6.6, -6 + hy, 0.9, 0.6, '#d88880')
+    dab(c, 7.1, -6.2 + hy, 0.22, 0.2, '#5a2a2a')
+    line(c, [4.6, -8.6 + hy - a.tw * 0.4, 6.6, -8.4 + hy - a.tw * 0.4], 0.35, SH, false)
+    eye(c, 5.7, -7.5 + hy, 0.95, a.mood, a.t)
+  },
   // Kertenkele: yere yapışık uzun gövde, açık bacaklar; kuyruğu S çizer, başını kaldırıp bakar, gerdanı atar
   lizard: (c, a) => {
     const s = a.step
@@ -2275,6 +2299,46 @@ const FRIENDS: Record<string, FriendPainter> = {
     poly(c, [5.2, -11.1 + hy, 6.5, -10.6 + hy, 5.2, -10.2 + hy], '#c8b090')
     softEye(c, 4.3, -11 + hy, 0.5, p.happy)
   },
+  // Kaliforniya deniz aslanı (Pier 39): ıslak parlak kahve gövde, ön yüzgeçleri üstünde dik oturur, burnu havada; bıyıkları
+  // oynar, arka yüzgeci kıpırdar, sevilince yüzgeçlerini çırpıp havlar
+  sealion: (c, p) => {
+    const FUR = '#7a5236'
+    const SH = '#4a2e1e'
+    const clap = p.happy ? Math.sin(p.t * 14) : 0
+    // arka yüzgeçler yerde
+    poly(c, [-4.4, -1.4, -8.6 - p.tw2 * 0.6, -0.4, -8 - p.tw2 * 0.6, 0.2, -3.6, -0.2], '#5e3e28', SH)
+    // gövde: alttan kalın, yukarı incelen damla; nefesle hafifçe şişer
+    shape(
+      c,
+      () => {
+        c.moveTo(-5.2, -0.6)
+        c.quadraticCurveTo(-6, -5.6, -1.6, -9.4)
+        c.quadraticCurveTo(0.6, -11.4, 2.6, -11.6)
+        c.quadraticCurveTo(4.4, -9.8, 3.6, -6.4)
+        c.quadraticCurveTo(3.4, -2.6, 4.6, -0.4)
+        c.closePath()
+      },
+      FUR,
+      SH,
+    )
+    // ıslak post parıltısı ve açık karın
+    dab(c, 1.8, -5, 1.6, 3.6, 'rgba(196,150,108,0.55)', 0.15)
+    lit(c, -2.6, -7.4, 0.8, 2.2, 'rgba(255,236,210,0.4)')
+    // ön yüzgeç: dururken yere dayalı, sevilince çırpar
+    poly(c, [2.2, -4.6, 5.6 + clap * 0.8, -1.6 - clap * 2, 6.4 + clap * 0.8, -0.8 - clap * 2, 2.6, -2.2], '#5e3e28', SH)
+    // baş: yukarı kalkık burun, ağır ağır salınır
+    const hx = p.sway * 0.4
+    const hy = -p.tw * 0.5
+    ell(c, 3 + hx, -12.6 + hy, 2.4, 2.1, FUR, SH)
+    ell(c, 5.4 + hx, -12.8 + hy, 1.7, 1.1, '#8a6244', SH, -0.25)
+    dab(c, 6.6 + hx, -13.2 + hy, 0.45, 0.35, '#2a1a14')
+    lit(c, 2.4 + hx, -13.6 + hy, 0.9, 0.5, 'rgba(255,240,220,0.6)')
+    const wh = Math.sin(p.t * 6) * 0.2 + p.tw * 0.3
+    line(c, [5.6 + hx, -12.4 + hy, 7.6 + hx, -12.8 - wh + hy], 0.2, 'rgba(250,240,230,0.85)', false)
+    line(c, [5.4 + hx, -12 + hy, 7.4 + hx, -11.6 + wh + hy], 0.2, 'rgba(250,240,230,0.85)', false)
+    softEye(c, 3.6 + hx, -13.2 + hy, 0.6, p.happy)
+    if (p.happy) blush(c, 3.4 + hx, -11.8 + hy)
+  },
 }
 
 /** bilinmeyen dost: sarı civciv */
@@ -2289,7 +2353,7 @@ const unknownFriend: FriendPainter = (c, p) => {
 }
 
 /** dostların boyu (kalbin çıkacağı yer) */
-const FRIEND_TOP: Record<string, number> = { flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15 }
+const FRIEND_TOP: Record<string, number> = { flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14 }
 
 function heart(c: Ctx, x: number, y: number, s: number) {
   c.save()
@@ -5722,6 +5786,51 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       }
     }
   },
+  // San Francisco: ekşi mayalı somun (sourdough boule): yuvarlak, koyu kabuklu, tepesinde kabarıp açılmış haç biçimi çizik ("kulak"),
+  // üstünde un serpintisi
+  sanfrancisco: (c) => {
+    ell(c, 0, 0.6, 6.6, 5.4, '#b8722e', '#6e3a12')
+    if (!halo) {
+      dab(c, 2.4, 3.6, 3.6, 1.3, 'rgba(90,40,12,0.35)', -0.3)
+      dab(c, -2.4, -2.4, 3, 1.4, 'rgba(255,214,150,0.45)', -0.5)
+    }
+    // çizikler: açılmış iki yay, içi açık hamur rengi, kenarı kabarık koyu kabuk
+    for (const [x0, y0, x1, y1, x2, y2] of [[-4.4, -1.2, 0, -3, 4.4, -1.2], [-1, -4.2, -1.6, 0.6, -0.6, 4.6]] as const) {
+      line(c, [x0, y0, x1, y1, x2, y2], 1.5, '#e8c890', false)
+      line(c, [x0, y0 - 0.5, x1, y1 - 0.6, x2, y2 - 0.5], 0.5, '#7a3e14', false)
+    }
+    if (!halo) {
+      // un serpintisi ve kabuktaki pişme kabarcıkları
+      for (let i = 0; i < 12; i++) {
+        const a = i * 0.9 + 0.4
+        const r = 1.6 + (i % 4) * 1.1
+        dab(c, Math.cos(a) * r - 0.6, Math.sin(a) * r * 0.75 - 0.8, 0.5, 0.32, 'rgba(252,246,232,0.8)', a)
+      }
+      for (const [x, y] of [[3.6, 1.6], [-3.8, 2], [1.6, 3.4]] as const) dab(c, x, y, 0.45, 0.3, '#8a4818')
+    }
+  },
+  // Jaipur: mavi çömlek (Jaipur Blue Pottery): kuvars hamurlu ak gövde, kobalt ve firuze çiçek desenli yuvarlak testi, ince boyun,
+  // ağızda kobalt kuşak
+  jaipur: (c) => {
+    ell(c, 0, 1.4, 5.6, 4.8, '#f4f0e6', '#9aa6b8')
+    poly(c, [-1.6, -3.2, -2, -5.6, 2, -5.6, 1.6, -3.2], '#f4f0e6', '#9aa6b8')
+    ell(c, 0, -5.8, 2.6, 0.9, '#2a4e9a', '#16285a')
+    if (!halo) {
+      // gövdede kobalt kuşaklar ve firuze yapraklı çiçekler
+      line(c, [-5.2, -0.6, 0, -1.4, 5.2, -0.6], 0.6, '#2a4e9a', false)
+      line(c, [-5, 3.8, 0, 4.8, 5, 3.8], 0.6, '#2a4e9a', false)
+      for (const x of [-3, 0.2, 3.2]) {
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5
+          dab(c, x + Math.cos(a) * 0.9, 1.6 + Math.sin(a) * 0.9, 0.55, 0.38, i % 2 ? '#2aa8b8' : '#2a4e9a', a)
+        }
+        dab(c, x, 1.6, 0.35, 0.35, '#e8a040')
+      }
+      for (const x of [-1.4, 1.6]) dab(c, x, 0.1, 0.7, 0.3, '#3a8a5a', 0.4)
+      line(c, [-1.4, -4.4, 1.4, -4.4], 0.5, '#2aa8b8', false)
+      dab(c, -2.6, -0.4, 1.2, 2.2, 'rgba(255,255,255,0.55)', 0.3)
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
@@ -5807,6 +5916,17 @@ export function drawKeepsake(c: CanvasRenderingContext2D, city: CityKey, x: numb
     const k = (t * 0.9) % 1
     if (k < 0.3) twinkle(c, 4.4, -4.4, Math.sin((k / 0.3) * Math.PI) * 1.6)
     else if (k > 0.5 && k < 0.74) twinkle(c, -4.8, 3.2, Math.sin(((k - 0.5) / 0.24) * Math.PI) * 1.1)
+  } finally {
+    end(c)
+  }
+}
+
+/** Hatıranın yalnız kendisi (hale ve pırıltı yok): resmi olmayan şehrin `resimler/hatira` görselini basmak için
+ *  (`scripts/art/vector-portraits.cjs`); (x, y) merkez, sc bir birimin piksel boyu */
+export function paintKeepsake(c: CanvasRenderingContext2D, city: CityKey, x: number, y: number, sc: number): void {
+  begin(c, x, y, sc)
+  try {
+    ;(KEEPSAKES[city] ?? unknownKeepsake)(c)
   } finally {
     end(c)
   }

@@ -636,4 +636,16 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Bir doyra davulu çalıyor, kubbelerde yankılanıyor.', 'A doira drum is playing, its echo rolling around the domes.'],
     ['Güvercinler Registan’ın kubbesinden havalandı.', 'Pigeons rose from the dome of the Registan.'],
   ],
+  sanfrancisco: [
+    ['Pier 39’da deniz aslanları iskelenin tahtalarında homurdanarak yer kapışıyor.', 'At Pier 39 the sea lions grunt and jostle for space on the wooden floats.'],
+    ['Bir kablolu tramvayın zili iki kez çaldı: çın çın!', 'A cable car’s bell rang twice: clang clang!'],
+    ['Sis Golden Gate’in kulelerini yavaşça yuttu; uzakta sis düdüğü öttü.', 'The fog slowly swallowed the towers of the Golden Gate; far off, a foghorn sounded.'],
+    ['Chinatown’da bir fırından taze fal kurabiyesi kokusu yayıldı.', 'In Chinatown the smell of fresh fortune cookies drifted out of a bakery.'],
+  ],
+  jaipur: [
+    ['Bir damdan ‘Wo kaata!’ diye bağırdılar; biri bir uçurtmanın ipini kesmiş.', 'Someone shouted ‘Wo kaata!’ from a rooftop; a kite string has just been cut.'],
+    ['Köşedeki tezgâhtan zencefilli masala çay kokusu yayıldı.', 'The smell of gingery masala chai drifted from the stall on the corner.'],
+    ['Sokağın ortasında bir inek durdu, kimse kornaya basmadı.', 'A cow stopped in the middle of the street, and nobody honked.'],
+    ['Hawa Mahal’in kafes pencerelerinden serin bir hava süzüldü.', 'A cool breeze slipped through the lattice windows of Hawa Mahal.'],
+  ],
 }

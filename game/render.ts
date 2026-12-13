@@ -1300,9 +1300,9 @@ export class Renderer {
         b.fillStyle = hexA(s.sky[2], 0.04)
         b.fillRect(0, 0, this.viewW, this.viewH)
       }
-      if (painted) b.globalAlpha = 0.44
-      drawLayer(this.layers.near, 0.45, 0.32, painted ? 24 : 0)
-      b.globalAlpha = 1
+      // Resimli şehirde yerel yakın katman çizilmez: %44 saydam basıldığında resmin üstünde hayalet ev ve ağaç lekesi
+      // bırakıyordu (13 Aralık 2026: İstanbul'da denizin üstünde evler, New York'ta nehrin üstünde yeşil leke)
+      if (!painted) drawLayer(this.layers.near, 0.45, 0.32, 0)
       b.imageSmoothingEnabled = false
     }
 
@@ -1398,7 +1398,8 @@ export class Renderer {
     // atmosferin ışık örtüsü (ışık, ılık ton, vinyet, fener halesi) düşük çözünürlükte kurulur; temel kademede ön
     // tampona biner (ek tam ekran karışım yok), zengin kademede karakterlerin de üstüne tam çözünürlükte basılır
     if (this.atmo) {
-      this.atmo.light(this.viewW, this.viewH, this.t, Math.max(this.nightK, this.nightV), this.lamps)
+      const me = w.player
+      this.atmo.light(this.viewW, this.viewH, this.t, Math.max(this.nightK, this.nightV), this.lamps, me.x + me.w / 2 - hdX, me.y - hdY)
       if (this.tier < 2) {
         this.atmo.overlay(f, this.viewW, this.viewH)
       }
@@ -3998,6 +3999,62 @@ export class Renderer {
         for (let i = 0; i < 7; i++) rect(b, x - 4 + i * 4, bot - 32, 4, 2, i % 2 ? '#c8282a' : '#f8f4ec')
         break
       }
+      case 'sanfrancisco': {
+        // Fisherman's Wharf fırıncısı: krem tahta tezgâh, sepetlerde ekşi mayalı yuvarlak somunlar (çizikli, unlu), bir de ayı
+        // biçimli somun; yanda istiridye kabuğu gibi oyulmuş somun kâsede clam chowder buharı; tepede kırmızı-beyaz çizgili tente
+        rect(b, x - 4, bot - 9, 26, 9, '#e8dcc4')
+        rect(b, x - 4, bot - 9, 3, 9, '#f6ecd8')
+        rect(b, x - 4, bot - 10, 26, 1, '#8a5e3e')
+        for (let i = 0; i < 4; i++) rect(b, x - 1 + i * 6, bot - 7, 4, 5, '#d4c4a4')
+        // hasır sepet ve somunlar
+        rect(b, x - 3, bot - 13, 14, 3, '#b48a4a')
+        for (let i = 0; i < 4; i++) rect(b, x - 3 + i * 3.5, bot - 13, 1, 3, '#8a6430')
+        for (const [dx, dy] of [[0, 0], [5, 0], [10, 0], [2.5, -3], [7.5, -3]] as const) {
+          disc(b, x + dx, bot - 14 + dy, 2.4, '#b8702e')
+          rect(b, x + dx - 1.4, bot - 15 + dy, 2.8, 0.6, '#ecd0a0')
+          rect(b, x + dx - 1, bot - 16 + dy, 1, 0.6, '#fbf2e2')
+        }
+        // ayı somun
+        disc(b, x + 16, bot - 13, 2.6, '#b8702e')
+        disc(b, x + 14.4, bot - 15.4, 1, '#a8642a')
+        disc(b, x + 17.6, bot - 15.4, 1, '#a8642a')
+        rect(b, x + 15, bot - 13, 0.6, 0.6, '#3a2010')
+        rect(b, x + 16.6, bot - 13, 0.6, 0.6, '#3a2010')
+        // somun kâsede çorba ve buharı
+        disc(b, x + 21, bot - 12, 2.4, '#c47a34')
+        rect(b, x + 19, bot - 13.4, 4, 1, '#f4ead4')
+        const k = (this.t * 0.6) % 1
+        rect(b, x + 21 + Math.round(Math.sin(k * 6)), bot - 16 - Math.round(k * 6), 1, 2, `rgba(250,246,238,${(0.6 * (1 - k)).toFixed(2)})`)
+        rect(b, x - 6, bot - 31, 1, 21, '#6a4a32')
+        rect(b, x + 25, bot - 31, 1, 21, '#6a4a32')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f8f2e6' : '#c8343a')
+        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
+        break
+      }
+      case 'jaipur': {
+        // Jaipur'un mavi çömlekçisi ve lak bilezikçisi: önü bandhani (benekli boyama) örtülü tezgâh, üstünde kobalt-firuze çiçekli
+        // ak testiler ve kâseler, çubuğa dizili renkli lak bilezikler; tepede safran-pembe tente
+        rect(b, x - 4, bot - 9, 26, 9, '#d83a5a')
+        for (let i = 0; i < 12; i++) rect(b, x - 3 + (i % 6) * 4.2 + (i > 5 ? 2 : 0), bot - 7 + (i > 5 ? 3 : 0), 1, 1, '#f8e8c8')
+        rect(b, x - 5, bot - 10, 28, 1, '#8a5a34')
+        // testiler: ak gövde, kobalt kuşak, firuze çiçek
+        for (const [dx, h] of [[0, 8], [7, 6], [13, 9]] as const) {
+          rect(b, x + dx - 2.5, bot - 10 - h, 5, h, '#f4f0e6')
+          rect(b, x + dx - 1.2, bot - 12 - h, 2.4, 2, '#f4f0e6')
+          rect(b, x + dx - 1.6, bot - 12.6 - h, 3.2, 0.8, '#2a4e9a')
+          rect(b, x + dx - 2.5, bot - 10 - h * 0.6, 5, 1, '#2a4e9a')
+          rect(b, x + dx - 0.6, bot - 10 - h * 0.35, 1.2, 1.2, '#2aa8b8')
+          rect(b, x + dx - 2.5, bot - 10 - h, 1, h, '#ffffff')
+        }
+        // lak bilezik çubuğu
+        rect(b, x + 19, bot - 22, 1, 12, '#6a4a32')
+        for (let i = 0; i < 7; i++) rect(b, x + 17.6, bot - 21 + i * 1.5, 3.8, 1, ['#d8302a', '#f2b020', '#2a8a4a', '#2a6ab8', '#c83a8a', '#f2d040', '#e8602a'][i])
+        rect(b, x - 6, bot - 31, 1, 21, '#6a4a32')
+        rect(b, x + 25, bot - 31, 1, 21, '#6a4a32')
+        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#e8467a' : '#f0a020')
+        for (let i = 0; i < 8; i++) disc(b, x - 5 + i * 4, bot - 28.6, 1, i % 2 ? '#e8467a' : '#f0a020')
+        break
+      }
       case 'cusco': {
         // San Pedro Pazarı'nın dokuma tezgâhı: önü çizgili aguayo örtülü masa, üstünde katlı alpaka battaniyeleri, ipte sallanan
         // kulaklıklı chullolar (ponponlu örgü başlık); tepede kırmızı-sarı-yeşil çizgili And tentesi
@@ -6361,6 +6418,53 @@ export class Renderer {
         rect(b, x + 8 + Math.round(Math.sin(k * 5)), bot - 21 - Math.round(k * 8), 1, 2, `rgba(240,236,228,${(0.5 * (1 - k)).toFixed(2)})`)
         break
       }
+      case 'sanfrancisco': {
+        // tramvay dönüş levhası başında bir cable car zili: dökme demir direkte bronz zil, altında sallanan tokmak; yanında
+        // kırmızı sis düdüğü direği ve "Powell & Market" tabelası
+        rect(b, x + 4, bot - 26, 1.4, 26, '#3a3236')
+        rect(b, x + 4, bot - 26, 0.5, 26, '#6a6066')
+        rect(b, x + 2, bot - 2, 5.4, 2, '#3a3236')
+        rect(b, x + 4, bot - 27, 8, 1.2, '#3a3236')
+        const sw = Math.round(Math.sin(this.t * 1.6) * 0.6)
+        rect(b, x + 10.6 + sw, bot - 26, 0.6, 2, '#3a3236')
+        for (let i = 0; i < 6; i++) rect(b, x + 11 - 1 - i * 0.55 + sw, bot - 24 + i, 2 + i * 1.1, 1, i < 2 ? '#e0a440' : i % 2 ? '#c8902e' : '#b07a24')
+        rect(b, x + 7 + sw, bot - 18, 8, 0.8, '#7a4a14')
+        disc(b, x + 11 + sw * 2, bot - 16.6, 0.9, '#5a3a1a')
+        rect(b, x + 9 + sw, bot - 23, 1, 3, '#f8dc8a')
+        // tabela
+        rect(b, x - 2, bot - 14, 12, 4, '#2e5a3a')
+        rect(b, x - 2, bot - 14, 12, 0.6, '#e8d8a8')
+        rect(b, x - 1, bot - 12.4, 10, 0.6, '#f4ead4')
+        // sis düdüğü direği
+        rect(b, x + 18, bot - 16, 2, 16, '#c8432c')
+        rect(b, x + 18, bot - 16, 0.6, 16, '#e8784e')
+        rect(b, x + 16.6, bot - 19, 4.8, 3, '#8a8890')
+        rect(b, x + 16.6, bot - 19, 4.8, 0.8, '#c8c6cc')
+        break
+      }
+      case 'jaipur': {
+        // Hawa Mahal'den bir cumba (jharokha): pembe kumtaşı kaide üstünde kubbeli, kafesli, beyaz bordürlü pencere köşkü; içinde
+        // ılık ışık, kubbede altın alem; yanında içi kadife çiçeği dolu pirinç tas
+        rect(b, x + 1, bot - 5, 18, 5, '#c4806a')
+        rect(b, x + 1, bot - 5, 18, 1, '#f4e4cc')
+        rect(b, x + 3, bot - 7, 14, 2, '#9a5446')
+        rect(b, x + 3, bot - 20, 14, 13, '#d4846c')
+        rect(b, x + 3, bot - 20, 2, 13, '#eeac90')
+        rect(b, x + 5, bot - 18, 10, 10, '#f8ecdc')
+        rect(b, x + 6, bot - 17, 8, 8, `rgba(255,${200 + Math.round(Math.sin(this.t * 2) * 10)},130,0.95)`)
+        for (let i = 0; i < 4; i++) rect(b, x + 6.8 + i * 2, bot - 17, 0.5, 8, 'rgba(154,84,70,0.7)')
+        for (let i = 0; i < 3; i++) rect(b, x + 6, bot - 15 + i * 2.4, 8, 0.4, 'rgba(154,84,70,0.6)')
+        rect(b, x + 2, bot - 21, 16, 1.2, '#f8ecdc')
+        disc(b, x + 10, bot - 21, 6, '#d4846c', true)
+        disc(b, x + 8, bot - 23, 2.4, '#eeac90', true)
+        rect(b, x + 9.5, bot - 30, 1, 3, '#e8c060')
+        disc(b, x + 10, bot - 30, 0.8, '#e8c060')
+        // kadife çiçekli tas
+        rect(b, x + 21, bot - 4, 6, 4, '#c8963a')
+        rect(b, x + 21, bot - 4, 6, 1, '#f2d07a')
+        for (let i = 0; i < 4; i++) disc(b, x + 22 + i * 1.4, bot - 5, 1, i % 2 ? '#f2a020' : '#e8602a')
+        break
+      }
       case 'cusco': {
         // Hatunrumiyoc'un on iki köşeli taşı: harçsız İnka duvarında komşularına kusursuz oturan iri andezit; ayakta bir saksı
         // kırmızı sardunya
@@ -8486,6 +8590,7 @@ export class Renderer {
     c.save()
     c.lineJoin = 'round'
     c.lineCap = 'round'
+    const lowFlag = w.level.book ? COUNTRY_FLAG[w.level.country ?? ''] : undefined
     for (const cp of w.checkpoints) {
       if (cp.x < cx - 30 || cp.x > cx + this.viewW + 30) continue
       const x = cp.x
@@ -8548,6 +8653,29 @@ export class Renderer {
         c.strokeStyle = '#6e2228'
         c.lineWidth = 0.6 * sc
         c.stroke()
+        if (lowFlag) {
+          // yurt dışında yarıya inik bayrak da ülkenin bayrağıdır: soluk, sarkmayı izleyen dörtgenler
+          for (let i = 0; i < 9; i++)
+            for (let r = 0; r < 6; r++) {
+              const yA = (j: number, t: number) => Y(fy + sag(j) + t * (6 - sag(j) * 0.4))
+              c.fillStyle = lowFlag((i + 0.5) / 9, (r + 0.5) / 6)
+              c.beginPath()
+              c.moveTo(X(x + 5 + i), yA(i, r / 6))
+              c.lineTo(X(x + 6.05 + i), yA(i + 1, r / 6))
+              c.lineTo(X(x + 6.05 + i), yA(i + 1, (r + 1) / 6))
+              c.lineTo(X(x + 5 + i), yA(i, (r + 1) / 6))
+              c.closePath()
+              c.fill()
+            }
+          c.fillStyle = 'rgba(60,52,72,0.38)'
+          c.beginPath()
+          c.moveTo(X(x + 5), Y(fy))
+          for (let i = 1; i <= 9; i++) c.lineTo(X(x + 5 + i), Y(fy + sag(i)))
+          for (let i = 9; i >= 0; i--) c.lineTo(X(x + 5 + i), Y(fy + 6 + sag(i) * 0.6))
+          c.closePath()
+          c.fill()
+          continue
+        }
         c.fillStyle = 'rgba(255,200,190,0.22)'
         c.fillRect(X(x + 5), Y(fy + 0.4), 9 * sc, 1 * sc)
         c.fillStyle = '#e2cfc8'
@@ -8564,8 +8692,8 @@ export class Renderer {
       const since = this.raised.has(cp.index) ? this.t - this.raised.get(cp.index)! : 9
       const k = this.still ? 1 : Math.min(1, since / 0.6)
       const y0 = top + 1 + (1 - k) * (1 - k) * 20
-      const FW = 17
-      const FH = 11
+      const FW = FLAG_W
+      const FH = FLAG_H
       const ph = (i: number) => (this.still ? 0 : this.t * 6) - i * 0.55
       // dalga direkte sıfır, uca doğru büyür; uç hafifçe sarkar
       const off = (i: number) => Math.sin(ph(i)) * (i / FW) * 2 + (i / FW) * (i / FW) * 0.8
@@ -8580,7 +8708,7 @@ export class Renderer {
       // Avrupa Defteri'nde bayrak o ülkenin bayrağıdır: kumaş sütun sütun, kıvrımı izleyen dörtgenlerle boyanır
       const flagOf = w.level.book ? COUNTRY_FLAG[w.level.country ?? ''] : undefined
       if (flagOf) {
-        const ROWS = 6
+        const ROWS = FH
         for (let i = 0; i < FW; i++)
           for (let r = 0; r < ROWS; r++) {
             const t0 = r / ROWS
@@ -10517,15 +10645,32 @@ export class Renderer {
 
   /** Karakterler büyütülmüş ana tuvalde, ekran çözünürlüğünde: oyun dünyası piksel, karakter elle çizilmiş */
   private drawHeroes(cx: number, cy: number) {
+    // Duran şehir insanlarından bu karede yalnız en bayatı yeniden boyanır (`NPC_REPAINTS`); öbürleri hazır görüntüden basılır
+    this.npcFresh.length = 0
+    const every = this.tier === 2 ? NPC_REFRESH.rich : NPC_REFRESH.basic
+    for (const h of this.heroes) {
+      if (h.cache === undefined) continue
+      const e = this.npcCache.get(h.cache)
+      const age = !e || e.at > this.t ? Infinity : this.t - e.at
+      if (!e || e.flip !== h.flip || e.px !== (h.size ?? HERO_SIZE) * this.scale) this.npcFresh.push(h.cache)
+      else if (age > every) this.npcStale.push([h.cache, age])
+    }
+    this.npcStale.sort((a, b) => b[1] - a[1])
+    for (let i = 0; i < this.npcStale.length && i < NPC_REPAINTS; i++) this.npcFresh.push(this.npcStale[i][0])
+    this.npcStale.length = 0
     for (const h of this.heroes) {
       if (h.cache !== undefined) {
-        this.drawCached(h, cx, cy)
+        this.drawCached(h, cx, cy, this.npcFresh.includes(h.cache))
         continue
       }
       this.drawScratch(h, cx, cy)
     }
     this.heroes.length = 0
   }
+
+  /** bu karede yeniden boyanacak şehir insanları ve bayat olanlar (yaşıyla): kare başına ayırma yapılmasın diye kalıcı */
+  private npcFresh: number[] = []
+  private npcStale: [number, number][] = []
 
   /** karakterlerin ara tuvalleri (sırayla kullanılır) */
   private scratch: HTMLCanvasElement[] = []
@@ -10641,11 +10786,12 @@ export class Renderer {
   private npcCache = new Map<number, { cv: HTMLCanvasElement; at: number; flip: boolean; px: number }>()
 
   /**
-   * Duran şehir insanı saniyede 30 (temel kademede 12) kez kendi küçük tuvaline çizilir, arada hazır görüntü basılır. Boyalı karakter
-   * çizimi şekil başına birkaç kırpılmış dolgu yapar; ekranda dört beş insan varken her karede yeniden çizmek
-   * yazılımla boyayan cihazda kareyi kaçırtıyordu (verify-perf, Erzurum). Nefes ve göz kırpma bu hızda da akıcı okunur.
+   * Duran şehir insanı kendi küçük tuvaline çizilir, arada hazır görüntü basılır. Boyalı karakter çizimi şekil başına birkaç
+   * kırpılmış dolgu yapar; ekranda dört beş insan varken her karede yeniden çizmek yazılımla boyayan cihazda kareyi kaçırtıyordu
+   * (verify-perf, Erzurum). 13 Aralık 2026 profili: altı insan saniyede 30 kez boyanınca DPR 2'de kare başına ~10 ms (bütün çizimin
+   * yarısı). Artık kare başına en çok `NPC_REPAINTS` insan, en bayatı önce (`drawHeroes` seçer); nefes ve göz kırpma bu hızda da okunur.
    */
-  private drawCached(h: HeroDraw, cx: number, cy: number) {
+  private drawCached(h: HeroDraw, cx: number, cy: number, repaint: boolean) {
     const sc = this.scale
     const px = (h.size ?? HERO_SIZE) * sc
     const W = Math.ceil(px * 1.5)
@@ -10659,8 +10805,7 @@ export class Renderer {
       e = { cv, at: -1, flip: h.flip, px }
       this.npcCache.set(h.cache!, e)
     }
-    // zengin kademede saniyede 30 (nefes ve göz kırpma akıcı), temelde 12 kez tazelenir
-    if (this.t - e.at > (this.tier === 2 ? 1 / 30 : 1 / 12) || e.at > this.t || e.flip !== h.flip) {
+    if (repaint || e.at < 0) {
       const g = e.cv.getContext('2d')!
       g.clearRect(0, 0, W, H)
       drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: false, sx: HERO_WIDE, sy: 1 })
@@ -11874,6 +12019,9 @@ const NPC_SIZE = 27
  * (30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanlarında yoktur: kim oynanıyor tek bakışta okunur.
  * Ara tuvalde silüetin kaydırılmış kopyaları (`paintRim`); `filter` ve `shadowBlur` yok
  */
+/** Duran şehir insanının en çok bu aralıkla tazelenmesi (sn) ve bir karede en çok kaç insanın yeniden boyanacağı */
+const NPC_REFRESH = { rich: 1 / 20, basic: 1 / 12 }
+const NPC_REPAINTS = 1
 const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.96, dark: '#190f25', darkA: 0.52, w: 0.47 }
 const RIM_SIDE: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
 const RIM_DIAG: [number, number][] = [[0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]
@@ -12114,13 +12262,15 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   havana: 'RİO DE JANEİRO',
   rio: 'BUENOS AİRES',
   buenosaires: 'CUSCO',
-  cusco: null,
+  cusco: 'SAN FRANCİSCO',
+  sanfrancisco: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
   pekin: 'BANGKOK',
   bangkok: 'SEMERKANT',
-  semerkant: null,
+  semerkant: 'JAİPUR',
+  jaipur: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -12195,13 +12345,50 @@ const AUNT_HM: [string, string][] = [
   ['Biri mi dikiziyor?', 'Is someone peeking?'],
 ]
 
-/** Avrupa Defteri'nde checkpoint bayrağı: ülkenin bayrağı, kumaşın (u yatay, v dikey; 0..1) bir noktasının rengi */
+/** Yurt dışı defterlerinde checkpoint bayrağı: ülkenin bayrağı, kumaşın (u yatay, v dikey; 0..1) bir noktasının rengi.
+ *  Her defter şehrinin `country`si burada olmalı (yoksa Türk bayrağı çizilir; `tests/books.test.ts` bekler). */
+export const FLAG_W = 17
+export const FLAG_H = 11
+/** kumaşta (cu, cv) merkezli, dünya pikseli yarıçaplı daire */
+const dot = (u: number, v: number, cu: number, cv: number, r: number) => ((u - cu) * FLAG_W) ** 2 + ((v - cv) * FLAG_H) ** 2 < r * r
 const tri = (a: string, b: string, c: string) => (t: number) => (t < 1 / 3 ? a : t < 2 / 3 ? b : c)
-const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
+export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
   Yunanistan: (u, v) => (u < 0.4 && v < 0.5 ? (Math.abs(u - 0.2) < 0.05 || Math.abs(v - 0.25) < 0.09 ? '#ffffff' : '#0d5eaf') : Math.floor(v * 6) % 2 ? '#ffffff' : '#0d5eaf'),
   İtalya: (u) => tri('#009246', '#f4f5f0', '#ce2b37')(u),
   Fransa: (u) => tri('#0055a4', '#f4f5f0', '#ef4135')(u),
   Hollanda: (_u, v) => tri('#ae1c28', '#f4f5f0', '#21468b')(v),
   Çekya: (u, v) => (u < 0.5 * (1 - Math.abs(v - 0.5) * 2) ? '#11457e' : v < 0.5 ? '#f4f5f0' : '#d7141a'),
   Avusturya: (_u, v) => tri('#c8102e', '#f4f5f0', '#c8102e')(v),
+  İspanya: (_u, v) => (v < 0.25 || v > 0.75 ? '#aa151b' : '#f1bf00'),
+  Portekiz: (u, v) => (dot(u, v, 0.4, 0.5, 2.6) ? '#ffcc00' : u < 0.4 ? '#006600' : '#ff0000'),
+  'Birleşik Krallık': (u, v) => {
+    const x = u * FLAG_W
+    const y = v * FLAG_H
+    const cx = Math.abs(x - FLAG_W / 2)
+    const cy = Math.abs(y - FLAG_H / 2)
+    if (cx < 0.9 || cy < 0.9) return '#c8102e'
+    if (cx < 1.7 || cy < 1.7) return '#f4f5f0'
+    const k = FLAG_H / FLAG_W
+    const d = Math.min(Math.abs(y - x * k), Math.abs(y - (FLAG_H - x * k))) / Math.hypot(1, k)
+    return d < 0.5 ? '#c8102e' : d < 1.2 ? '#f4f5f0' : '#012169'
+  },
+  Almanya: (_u, v) => tri('#1d1d1d', '#dd0000', '#ffce00')(v),
+  Macaristan: (_u, v) => tri('#ce2939', '#f4f5f0', '#477050')(v),
+  ABD: (u, v) => (u < 0.42 && v < 7 / 13 ? (Math.floor(u * FLAG_W) % 2 === 0 && Math.floor(v * FLAG_H) % 2 === 0 ? '#d9dbe8' : '#3c3b6e') : Math.floor(v * 13) % 2 ? '#f4f5f0' : '#b22234'),
+  Meksika: (u, v) => (dot(u, v, 0.5, 0.5, 1.6) ? '#8a5a2b' : tri('#006847', '#f4f5f0', '#ce1126')(u)),
+  Küba: (u, v) => (dot(u, v, 0.15, 0.5, 1.1) ? '#f4f5f0' : u < 0.45 * (1 - Math.abs(v - 0.5) * 2) ? '#cf142b' : Math.floor(v * 5) % 2 ? '#f4f5f0' : '#002a8f'),
+  Brezilya: (u, v) => (dot(u, v, 0.5, 0.5, 2.6) ? '#002776' : Math.abs(u - 0.5) * FLAG_W / 7.4 + Math.abs(v - 0.5) * FLAG_H / 4.4 < 1 ? '#ffdf00' : '#009c3b'),
+  Arjantin: (u, v) => (dot(u, v, 0.5, 0.5, 1.4) ? '#f6b40e' : tri('#74acdf', '#f4f5f0', '#74acdf')(v)),
+  Peru: (u) => tri('#d91023', '#f4f5f0', '#d91023')(u),
+  Japonya: (u, v) => (dot(u, v, 0.5, 0.5, 3.3) ? '#bc002d' : '#f4f5f0'),
+  'Güney Kore': (u, v) => {
+    if (dot(u, v, 0.5, 0.5, 2.8)) return v < 0.5 ? '#cd2e3a' : '#0047a0'
+    const ax = Math.abs(u - 0.5) * FLAG_W
+    const ay = Math.abs(v - 0.5) * FLAG_H
+    return ax > 4.6 && ax < 6.6 && ay > 2.2 && ay < 4.4 ? '#1d1d1d' : '#f4f5f0'
+  },
+  Çin: (u, v) => (dot(u, v, 0.18, 0.27, 1.7) || [[0.36, 0.1], [0.42, 0.22], [0.42, 0.38], [0.36, 0.5]].some(([a, b]) => dot(u, v, a, b, 0.6)) ? '#ffde00' : '#ee1c25'),
+  Tayland: (_u, v) => (v < 1 / 6 || v > 5 / 6 ? '#a51931' : v < 1 / 3 || v > 2 / 3 ? '#f4f5f8' : '#2d2a4a'),
+  Hindistan: (u, v) => (dot(u, v, 0.5, 0.5, 1.8) && !dot(u, v, 0.5, 0.5, 1.1) ? '#000080' : tri('#ff9933', '#f4f5f0', '#138808')(v)),
+  Özbekistan: (u, v) => (v < 0.32 ? (dot(u, v, 0.16, 0.16, 1) ? '#f4f5f0' : '#0099b5') : v < 0.38 || (v > 0.62 && v < 0.68) ? '#ce1126' : v < 0.62 ? '#f4f5f0' : '#1eb53a'),
 }

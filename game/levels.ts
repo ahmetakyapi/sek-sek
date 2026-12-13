@@ -89,6 +89,8 @@ import { road as seulRoad } from './cities/seul'
 import { road as pekinRoad } from './cities/pekin'
 import { road as bangkokRoad } from './cities/bangkok'
 import { road as semerkantRoad } from './cities/semerkant'
+import { road as sanfranciscoRoad } from './cities/sanfrancisco'
+import { road as jaipurRoad } from './cities/jaipur'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1279,6 +1281,8 @@ const DECOR_CYCLE: Record<string, string> = {
   pekin: 'tzl',
   bangkok: 'lzt',
   semerkant: 'tzl',
+  sanfrancisco: 'lzt',
+  jaipur: 'lzt',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4657,6 +4661,41 @@ export const AMERICA: LevelDef[] = [
     wind: 80,
     map: roadMap(cuscoRoad),
   },
+  {
+    id: 'sanfrancisco',
+    city: 'sanfrancisco',
+    book: 'amerika',
+    country: 'ABD',
+    name: 'San Francisco',
+    nickname: 'Körfezin Şehri',
+    plate: 1,
+    subtitle: 'Sis, yokuşlar ve kablolu tramvay',
+    difficulty: 'Zor',
+    note: 'Bu sayfanın arasına bir kablolu tramvay bileti ve ekşi maya kokan bir kâğıt peçete sıkışmış. Kenarına yazılmış: ‘San Francisco’da sis öğleden sonra Golden Gate’in altından süzülüp gelir, akşam yine çekilir. Yokuşlar diktir; acele edenin soluğu kesilir. Tramvayın zili çalınca bin, durana dek inme.’',
+    npcs: [
+      { name: 'Fırıncı Dominic Usta', look: 'usta', text: 'Hey, merhaba! Ekşi mayalı ekmeğin sırrı mayasındadır: benimkini her sabah besler, hamura katarım; körfezin serin, sisli havası ona o ekşi tadı verir. Üç somunu yola düşürdüm: biri Ghirardelli’nin eski çikolata fabrikasının damında, biri Lombard’ın tepesinde, sonuncusu Chinatown’da pagodalı binanın merdiven boşluğunun en üstünde.' },
+      { name: 'Gripman Earl', look: 'amca', text: 'Ben gripmanım: tramvayı sokağın altında dönen çelik kabloya kıskaçla kenetlerim, bırakınca dururuz. Bu tramvaylar 1873’ten beri yokuş tırmanır. Tramvaya zıplayarak bin, durana dek inme. Hattın sonunda tramvay müzesinin damından inince arkana bak; karanlık kapının ardında biri eski bir pul unutmuş.' },
+      { name: 'Bahçıvan Dolores', look: 'teyze', text: 'Lombard Sokağı’nın sekiz keskin dönemeci var; arabalar çiçek tarhlarının arasından ağır ağır kıvrılarak iner. Ben ortancalara bakarım. Dönemeçleri bir sağa bir sola zıplayarak tırman. Tepedeki gül tarhının dikenleri sivridir: zıpla, havadayken dash at.' },
+      { name: 'Fenerci Kwan', look: 'zanaatkar', text: 'Chinatown Kuzey Amerika’nın en eski Çin mahallesi sayılır. Grant Avenue’nun üstüne kırmızı fenerleri ben asarım; kazının üstünde fenerden fenere atla. Pagodalı binanın karanlık kapısından gir, dar boşlukta duvardan duvara sekerek pencereye çık. Meydan kapısı sokağın sonunda; ardında Golden Gate sisin içinde bekler.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Sis kalkar, sen de kalk!', 'Bir dilim ekşi mayalı ekmek ye, yeniden dene.', 'Yokuş dik ama tramvay hep yeniden gelir.', 'Deniz aslanları bile iskeleden kayar; yeniden dene.'],
+    item: 'Ekşi Mayalı Ekmek',
+    intro: 'Fisherman’s Wharf’ta deniz aslanlarının iskelesinden geç, Ghirardelli’nin kemeriyle eski çikolata fabrikası arasında duvardan duvara sekerek dama çık. Powell–Hyde hattında kablolu tramvaya bin, dikenli hendeğin üstünden geç. Lombard Sokağı’nın çiçekli dönemeçlerini zikzak tırman. Chinatown’da Ejderha Kapısı’nın altından geç, pagodalı binanın içinden tepesine çık, Grant Avenue’nun fenerlerinde zıpla. Meydan yolunda Golden Gate sisin içindedir: sis düdüğü öttükçe köprünün kalasları belirir, kaybolur.',
+    facts: [
+      { title: 'Kablolu Tramvay', text: 'San Francisco’nun kablolu tramvayı 1873’te Clay Street’te açıldı. Araçlar sokağın altında durmadan dönen çelik bir kabloyu kıskaçla tutarak ilerler; bugün dünyada elle işletilen son kablolu tramvay sistemidir.' },
+      { title: 'Golden Gate Köprüsü', text: '1937’de açıldı; ana açıklığı yaklaşık 1.280 metredir ve açıldığında dünyanın en uzun asma köprüsüydü. Rengine “uluslararası turuncu” denir; sisin içinde de görünsün diye seçildi.' },
+      { title: 'Lombard Sokağı', text: 'Russian Hill’deki bir blokluk yokuş arabalar için fazla dik olduğundan 1922’de sekiz keskin dönemeçle yeniden yapıldı. Dönemeçlerin arasını çiçek tarhları doldurur.' },
+    ],
+    secret: { title: 'Ekşi Maya', text: 'San Francisco’nun ekşi mayalı ekmeği Altına Hücum yıllarından beri pişirilir. Ona ekşi tadını veren bakterilerden biri adını şehirden alır: Lactobacillus sanfranciscensis.' },
+    hints: [
+      'Fisherman’s Wharf: kuru çukuru zıpla, havadayken dash at. Ghirardelli’nin kemerinin altından geç, iki duvar arasında duvardan duvara sekerek dama çık. Dikenli çukuru zıpla + dash ile aş.',
+      'Powell–Hyde hattı: kablolu tramvaya zıplayarak bin, seni kanalın öbür yanına taşır. İkinci tramvay dikenli hendeğin üstünden geçer: durana dek inme. Sonra müzenin basamaklarından dama çık.',
+      'Lombard Sokağı: çiçekli dönemeçleri bir sağa bir sola zıplayarak tırman. Tepedeki dikenli gül tarhını zıpla + dash ile aş, sonra basamaklardan in.',
+      'Chinatown: Ejderha Kapısı’nın altından geç. Pagodalı binanın karanlık kapısından gir, dar boşlukta duvardan duvara sekerek pencereye çık. Grant Avenue’da dikenli kazının üstünde fenerden fenere atla.',
+    ],
+    map: roadMap(sanfranciscoRoad),
+  },
 ]
 
 /** Asya Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */
@@ -4855,7 +4894,7 @@ export const ASIA: LevelDef[] = [
     plate: 998,
     subtitle: 'Mavi kubbeler ve İpek Yolu',
     difficulty: 'Zor',
-    note: 'Bu son sayfanın arasına bir tutam kurutulmuş kayısı kokusu sinmiş, kenarları firuze mürekkeple boyanmış. Kenarına yazılmış: ‘Semerkant İpek Yolu’nun kavşağıydı; Çin’den gelen ipek, Hindistan’dan gelen baharat burada el değiştirdi. Kubbelerin mavisine bakarken ayağının altını unutma: bazı tuğlalar senden yaşlı. Defter burada bitiyor; acele etme, son sayfa yavaş okunur.’',
+    note: 'Bu sayfanın arasına bir tutam kurutulmuş kayısı kokusu sinmiş, kenarları firuze mürekkeple boyanmış. Kenarına yazılmış: ‘Semerkant İpek Yolu’nun kavşağıydı; Çin’den gelen ipek, Hindistan’dan gelen baharat burada el değiştirdi. Kubbelerin mavisine bakarken ayağının altını unutma: bazı tuğlalar senden yaşlı. Defterin kalan sayfaları güneye, Hindistan’a uzanıyor; acele etme, bu sayfa yavaş okunur.’',
     npcs: [
       { name: 'Fırıncı Bahodir Usta', look: 'usta', text: 'Assalomu alaykum! Nanımı tandırın kızgın duvarına yapıştırıp pişiririm, ortasına çekiçle desen basarım. Üçünü yola düşürdüm: biri Siyob Pazarı’nın kubbesinde, biri kervansarayın çatısında, sonuncusu rasathanenin kulesinde.' },
       { name: 'Gulnora Teyze', look: 'teyze', text: 'Şah-ı Zinde “yaşayan şah” demek; türbeler yamaca dizilmiş, kubbeleri gökten mavi. Asılı türbe ile büyük türbe arasında duvardan duvara sekerek çık. Büyük türbeden inince arkana bak: karanlık kapının içinde biri eski bir pul unutmuş.' },
@@ -4880,6 +4919,42 @@ export const ASIA: LevelDef[] = [
       'Bibi Hanım: kemerin ayağının altından geç, taç kapıyla arasında duvardan duvara sekerek tepeye çık. Çatlak tuğlalar basınca dökülür: durma, koşarak geç. Minareden in, meydan kapısı yolun sonunda.',
     ],
     map: roadMap(semerkantRoad),
+  },
+  {
+    id: 'jaipur',
+    city: 'jaipur',
+    book: 'asya',
+    country: 'Hindistan',
+    name: 'Jaipur',
+    nickname: 'Pembe Şehir',
+    plate: 91,
+    subtitle: 'Pembe çarşılar ve uçurtmalı damlar',
+    difficulty: 'Orta',
+    note: 'Bu sayfanın köşesi pembe toza bulanmış, arasına cam kaplı bir uçurtma ipinin ucu sıkışmış. Kenarına yazılmış: ‘Jaipur’da her şey pembe görünür ama Ocak’ta asıl renk göktedir: bütün şehir damlara çıkar, herkes birbirinin ipini kesmeye çalışır. Hawa Mahal’in kafes pencerelerine bak; içeriden bakan seni görür, sen onu görmezsin. Acele etme, güneş saati bile iki saniye şaşar.’',
+    npcs: [
+      { name: 'Mavi Çömlekçi Gopal Usta', look: 'usta', text: 'Namaste! Benim çömleğim kilden yoğrulmaz: kuvars tozu, cam ve bolca sabır. Üç mavi çömleğimi yola düşürdüm: biri çarşının çatı köşkünde, biri Hawa Mahal’in tepesinde, sonuncusu güneş saatinin en üst basamağında.' },
+      { name: 'Kamla Teyze', look: 'teyze', text: 'Hawa Mahal’in yüzlerce penceresinden saray kadınları sokaktaki şenliği görünmeden izlerdi. Cumba sütunuyla cephe arasında duvardan duvara sekerek çık. Bacanın dibinde sağına bak: karanlık kemerin içinde biri eski bir pul unutmuş.' },
+      { name: 'Rehber Arjun', look: 'genc', text: 'Samrat Yantra dünyanın en büyük taş güneş saatidir; gölgesi saati iki saniye kadar şaşmadan söyler. Basamakları say, tepeye çık. Önündeki taş çanaklar gökyüzünü ölçer ama içleri dikenli, üstlerinden zıpla.' },
+      { name: 'Vikram Amca', look: 'amca', text: 'Amber Kalesi’nin surları tepeden tepeye uzanır; ben kırk yıldır bu surların bekçisiyim. Gediklerin dibinde diken var: zıpla, havadayken dash’e bas. Basamaklardan inince meydan kapısı yolun sonunda.' },
+    ],
+    medals: [150, 210, 290],
+    quips: ['Çömlek kırılır, yeniden pişirilir; sen de kalk!', 'Uçurtman düştüyse ipini topla, yeniden dene.', 'Güneş saati şaşmaz; acele etme, bir daha dene.', 'Bir bardak masala çay iç, yeniden dene.'],
+    item: 'Mavi Çömlek',
+    intro: 'Johari Bazaar’ın pembe kemerlerinden çarşının damına çık, Hawa Mahal’in kafes pencereli cephesinde duvardan duvara sek. Jantar Mantar’ın dev güneş saatinin basamaklarını tırman, Panna Meena Kund’un çapraz basamaklarıyla kuyunun dibine in. Amber Kalesi’nin surlarını geç; meydan yolunda Makar Sankranti şenliğinde uçurtmalara tutunup damdan dama geç.',
+    facts: [
+      { title: 'Pembe Şehir', text: 'Jaipur 1727’de Mehrace II. Sawai Jai Singh tarafından kuruldu; sokakları ızgara gibi planlanmış ilk Hint şehirlerindendir. 1876’da Galler Prensi’nin ziyareti için eski şehir pembeye boyandı; cepheler bugün de bu renkte tutulur.' },
+      { title: 'Jantar Mantar', text: 'II. Jai Singh’in 1730’larda bitirdiği gözlemevinde taştan yirmi kadar ölçü aleti var. Yaklaşık 27 metre yüksekliğindeki Samrat Yantra dünyanın en büyük taş güneş saatidir; gölgesi yerel saati iki saniye kadar şaşmadan gösterir. 2010’dan beri UNESCO Dünya Mirası.' },
+      { title: 'Mavi çömlek', text: 'Jaipur’un mavi çömleği çoğu çömlek gibi kilden yoğrulmaz: hamurunun çoğu kuvars tozu ve camdır. Kobalt mavisi desenleri Pers ve Türk çinilerinden gelir; düşük ısıda piştiği için ince ve kırılgandır.' },
+    ],
+    secret: { title: 'Kuyunun merdivenleri', text: 'Panna Meena Kund’un çapraz basamakları öyle dizilmiş ki söylenceye göre bir kez inen aynı merdivenden geri çıkamaz. 16. yüzyılda yapılan kuyu yağmur suyunu toplar; yaz sıcağında köylüler basamaklarına oturup serinlerdi.' },
+    hints: [
+      'Johari Bazaar: kuru çukuru zıpla, havadayken dash’e bas; düşersen dibinden yürüyüp çık. Tentelerden pembe çarşının damına çık, çatı köşkünün üstünde bir hatıra var. Sokaktaki dikenli çukuru zıpla + dash ile aş.',
+      'Hawa Mahal: cumba sütununun altından geç, sütunla cephe arasındaki dar bacada duvardan duvara sekerek tepeye çık; hatıra tepe katın üstünde. Sağdaki basamaklardan in.',
+      'Jantar Mantar: taş çanaklardaki dikenlerin üstünden zıpla. Samrat Yantra’nın basamaklarını tepeye dek çık, hatıra en üstte. Setteki dikenli hendeği zıpla + dash ile aş.',
+      'Panna Meena Kund: kuyunun çapraz basamaklarından aşağı atla. Dipteki çatlak basamaklar basınca dökülür: durmadan koş; düşen yüzer. Karşı duvardaki balkonlardan zikzak çıkarak kuyunun ağzına dön.',
+      'Amber Kalesi: surun gediklerinin dibinde diken var; geniş gediği zıpla + dash ile, dar olanı zıplayarak geç. Burcun üstünden yürü, tepeden basamak basamak in. Meydan kapısı yolun sonunda.',
+    ],
+    map: roadMap(jaipurRoad),
   },
 ]
 
@@ -4916,6 +4991,7 @@ export const AMERICA_PLAN: BookPlace[] = [
   { id: 'rio', name: 'Rio de Janeiro', nameEn: 'Rio de Janeiro', country: 'Brezilya', countryEn: 'Brazil', code: 'BR' },
   { id: 'buenosaires', name: 'Buenos Aires', nameEn: 'Buenos Aires', country: 'Arjantin', countryEn: 'Argentina', code: 'AR' },
   { id: 'cusco', name: 'Cusco', nameEn: 'Cusco', country: 'Peru', countryEn: 'Peru', code: 'PE' },
+  { id: 'sanfrancisco', name: 'San Francisco', nameEn: 'San Francisco', country: 'ABD', countryEn: 'USA', code: 'US' },
 ]
 
 /** Asya Defteri'nin planı (henüz şehri yok: menüde görünmez) */
@@ -4926,6 +5002,7 @@ export const ASIA_PLAN: BookPlace[] = [
   { id: 'pekin', name: 'Pekin', nameEn: 'Beijing', country: 'Çin', countryEn: 'China', code: 'CN' },
   { id: 'bangkok', name: 'Bangkok', nameEn: 'Bangkok', country: 'Tayland', countryEn: 'Thailand', code: 'TH' },
   { id: 'semerkant', name: 'Semerkant', nameEn: 'Samarkand', country: 'Özbekistan', countryEn: 'Uzbekistan', code: 'UZ' },
+  { id: 'jaipur', name: 'Jaipur', nameEn: 'Jaipur', country: 'Hindistan', countryEn: 'India', code: 'IN' },
 ]
 
 /** Yurt dışı defteri: ana menüde kutucuk (en az bir şehri varsa), defter ekranı, plaka şeridi, açılma sırası.

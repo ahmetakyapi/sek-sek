@@ -212,6 +212,16 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
 
 ## Manzaralar ve portreler
 
+- **Resmin üstüne yerel katman basılmaz (13 Aralık 2026).** Resimli şehirde `buildLayers`'ın yakın katmanı %44 saydam basılıyordu:
+  İstanbul'da denizin üstünde hayalet evler, New York'ta nehrin üstünde yeşil leke gibi duruyordu. Resim varken yalnız resim ve
+  `paintBackdrop`un alt pusu çizilir; yerel katmanlar resmi olmayan şehirde (ve resim yüklenene dek) çalışır. Resmi olmayan şehir
+  `sceneFocus.json`da yoktur (`paintings.ts` `focus` kısmidir).
+- **Bayrak noktası ülkenin bayrağıdır.** Yurt dışı defterinde direkteki bayrak (yarıya inik soluk hâli de) `render.ts`
+  `COUNTRY_FLAG[level.country]`dan boyanır; yeni ülkenin şehri eklenince buraya bayrağını yaz (`tests/books.test.ts` bekler).
+  13 Aralık 2026'ya dek yalnız ilk altı Avrupa ülkesi vardı, öbür 16 ülkede Türk bayrağı çıkıyordu.
+- **Odak vinyeti.** Atmosferin vinyeti ekranın ortasında değil oyuncuya doğru yarı yolda toplanır (`atmosphere.ts` `light` `fx, fy`):
+  göz kadrajda önce karaktere gider (kullanıcı: karakter ön plana çıksın). Ek karışım yok, maliyet aynı.
+
 - `game/sceneFocus.json` içinde şehrin odak noktası, kaynak resim boyutuna göre 0 ile 1 arasında tanımlanır. Dikey kadrajda simgesel yapı çerçevede, kahramanın geçtiği alan sakin kalmalı. `resimler/kart` küçük liste görselleri içindir. Tam boy dosyayı yalnız seçilen manzara kullanır. Çizim gelmeden şehir katmanları çalışmaya devam eder. Kapalı mekân ve mağara kendi ışığını korur.
 - `dokular.webp` dört eşit parçadan oluşur. Üstte pişmiş toprak ve kireçtaşı, altta ceviz ve yosun vardır. Kenarlar dünyaya göre yansıtılır. Bu yüzeyler yalnız arazi hücresi hazırlanırken basılır. Yükleme gecikirse o koşuda üretilen kâğıt dokusu korunur.
 - `game/heroDraw.ts` içindeki her `Look` için `resimler/yolcu` altında kare portre, `resimler/figur` altında saydam, 920 piksel yüksekliğinde tam boy çizim var. Saç, atkı, bot ve eşyalar için dört yanda en az 8 piksel pay bırak. Oynanabilir yolcunun ayrıca yatay İstanbul kapağı bulunur.
