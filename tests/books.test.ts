@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace, nextInBook, plateOf } from '@/game/levels'
 import { COUNTRY_FLAG } from '@/game/render'
+import sitemap from '@/app/sitemap'
 
 /** Yurt dışı defterleri (`WORLD_BOOKS`): Türkiye sayımına girmez, sırayla açılır, bölüm sonu başka deftere geçmez. */
 describe('yurt dışı defterleri', () => {
@@ -64,5 +65,10 @@ describe('yurt dışı defterleri', () => {
         expect(p.book).toBe(b.id)
         expect(p.text).toMatch(/^[A-Z]{2}$/)
       }
+  })
+
+  it('her şehrin tanıtım sayfası site haritasında (yurt dışı defterleri dahil; 13 Aralık 2026 öncesi yalnız Türkiye vardı)', () => {
+    const urls = new Set(sitemap().map((u) => u.url.replace(/^https?:\/\/[^/]+/, '')))
+    for (const l of ALL_LEVELS) expect(urls.has(`/sehir/${l.id}`)).toBe(true)
   })
 })

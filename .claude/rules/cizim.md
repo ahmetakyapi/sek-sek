@@ -104,6 +104,8 @@ paths:
 - Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRim`;
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
   Hat yalnız zengin kademede çizilir (temel kademede silüet kopyaları yazılımla boyayan cihazda kareyi kaçırtıyordu, verify-perf).
+  Maliyeti kopyanın hedef alanıyla orantılıdır (13 Aralık 2026 profili, DPR 2 ~2,7 ms): kaydırma tam piksele yuvarlanır, koyu gölgede
+  sol üst kopya yoktur (ışığın tersine düşer). Kopya sayısını azaltmak gürültü içinde kaldı; asıl kazanç alanı küçültmekten gelir.
   Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
   Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
 - Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına

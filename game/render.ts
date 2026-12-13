@@ -10775,7 +10775,9 @@ export class Renderer {
       k.fillStyle = color
       k.fillRect(x0, y0, w, h)
       g.globalAlpha = alpha
-      for (const [dx, dy] of dirs) g.drawImage(s, x0, y0, w, h, x0 + dx * d, y0 + dy * d, w, h)
+      // Kaydırma tam piksele yuvarlanır: kesirli kaydırmada her kopya çift doğrusal süzgeçten geçiyor, yazılımla boyamada kopya başına
+      // birkaç kat pahalı (13 Aralık 2026 profili). Kenar ışığı 1-2 px kalınlığını korur.
+      for (const [dx, dy] of dirs) g.drawImage(s, x0, y0, w, h, x0 + Math.round(dx * d), y0 + Math.round(dy * d), w, h)
     }
     g.globalAlpha = 1
     k.globalCompositeOperation = 'source-over'
@@ -12024,7 +12026,8 @@ const NPC_REFRESH = { rich: 1 / 20, basic: 1 / 12 }
 const NPC_REPAINTS = 1
 const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.96, dark: '#190f25', darkA: 0.52, w: 0.47 }
 const RIM_SIDE: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
-const RIM_DIAG: [number, number][] = [[0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]
+// Koyu gölge ışığın tersine düşer: sol üst kopya yok (ışık sol üstten), kare başına bir kopya az (13 Aralık 2026)
+const RIM_DIAG: [number, number][] = [[0.7, 0.7], [-0.7, 0.7], [0.7, -0.7]]
 
 interface HeroDraw {
   look: Look

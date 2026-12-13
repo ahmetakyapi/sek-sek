@@ -202,3 +202,7 @@ Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yan�
   Blur ve büyük gölge yok (oyunun üstünde açılır). Yeni öbek eklersen `mola-card` ver.
 - Sağ sütunun ayar kutucukları geniş ekranda kalan boyu eşit satırlarla doldurur (`side:flex-1 side:auto-rows-fr`); Tuşları Değiştir /
   Tam Ekran soldaki Fotoğraf / Hayalet satırıyla aynı hizada biter. Denetim: `ONLY=mola` (altı varyant, altı boy).
+
+**Tanıtım sayfaları bütün defterleri kapsar (13 Aralık 2026).** `/sehir/[id]` `ALL_LEVELS`ten üretilir; yurt dışı şehirde plaka
+`plateOf` (`data-code`/`data-book`: TR yerine EU/AM/AS şeridi), önceki/sonraki aynı defterde kalır. Site haritası da `ALL_LEVELS`
+(`tests/books.test.ts` her şehrin sayfasını bekler). `/hakkinda` Türkiye listesinin ardından şehri olan her defteri kendi bölümünde kartlarla gösterir.

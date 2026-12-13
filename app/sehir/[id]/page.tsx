@@ -6,25 +6,34 @@ import Logo from '@/components/Logo'
 import SiteHeader from '@/components/SiteHeader'
 import { BOSSES } from '@/game/boss'
 import { FEATURES } from '@/game/features'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, bookPlace, plateOf } from '@/game/levels'
 
-/** Şehir başına tanıtım sayfası: arama motoru ve paylaşım için; oyuna `?sehir=` ile girer (kilit kuralı oyunda kalır). */
+/** Şehir başına tanıtım sayfası: arama motoru ve paylaşım için; oyuna `?sehir=` ile girer (kilit kuralı oyunda kalır).
+ * Türkiye'nin 81 ili ve yurt dışı defterlerinin şehirleri (13 Aralık 2026'ya dek yalnız Türkiye vardı, Paris ve New York 404 veriyordu).
+ * Önceki / sonraki şehir aynı defterden: Türkiye rotası `LEVELS`, yurt dışı şehri kendi defterinin sırası. */
 
 const DIFF_COLOR: Record<string, string> = { Kolay: '#7fc97a', Orta: '#ffcc66', Zor: '#f08a4a', 'Çok Zor': '#e5484d' }
 
 const plate = (n: number) => String(n).padStart(2, '0')
+
+/** şehrin ait olduğu sıra (Türkiye rotası ya da defter), sıradaki yeri ve defterin adı */
+function placeOf(id: string) {
+  const at = bookPlace(id)
+  if (at) return { list: at.book.levels, i: at.index, book: at.book.name }
+  return { list: LEVELS, i: LEVELS.findIndex((x) => x.id === id), book: undefined }
+}
 
 type Props = { params: Promise<{ id: string }> }
 
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return LEVELS.map((l) => ({ id: l.id }))
+  return ALL_LEVELS.map((l) => ({ id: l.id }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const l = LEVELS.find((x) => x.id === id)
+  const l = ALL_LEVELS.find((x) => x.id === id)
   if (!l) return {}
   const title = `${l.name} · ${l.subtitle} · Sek-Sek`
   const image = { url: cityImage(l.id), alt: `${l.name} manzarası` }
@@ -39,11 +48,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Sehir({ params }: Props) {
   const { id } = await params
-  const i = LEVELS.findIndex((x) => x.id === id)
+  const { list, i, book } = placeOf(id)
   if (i < 0) notFound()
-  const l = LEVELS[i]
-  const prev = LEVELS[i - 1]
-  const next = LEVELS[i + 1]
+  const l = list[i]
+  const prev = list[i - 1]
+  const next = list[i + 1]
   const boss = BOSSES[l.city]
 
   return (
@@ -62,10 +71,11 @@ export default async function Sehir({ params }: Props) {
           <figure className="relative overflow-hidden rounded-3xl border border-accent-2/30 bg-panel shadow-xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={cityImage(l.id)} alt={`${l.name} manzarası`} width={800} height={420} className="block aspect-[40/21] h-auto w-full object-cover" />
-            <span className="plate absolute left-3 top-3 text-2xl">
-              <span>{plate(l.plate)}</span>
+            <span className="plate absolute left-3 top-3 text-2xl" data-code={plateOf(l).strip} data-book={plateOf(l).book}>
+              <span>{plateOf(l).text}</span>
             </span>
             <span className="absolute right-3 top-3 rounded-lg bg-ink/85 px-2 py-1 text-[12px] font-bold" style={{ color: DIFF_COLOR[l.difficulty] }}>
+              {book ? `${book} · ` : ''}
               {plate(i + 1)}. Şehir · {l.difficulty}
             </span>
             <div className="kilim absolute inset-x-0 bottom-0" />
@@ -83,7 +93,11 @@ export default async function Sehir({ params }: Props) {
                 ▶ Bu Şehirde Oyna
               </Link>
             </div>
-            <p className="mt-2 text-[12px] text-muted">Şehir yolculukta açıldıysa doğrudan oradan başlarsın; açılmadıysa kaldığın yerden.</p>
+            <p className="mt-2 text-[12px] text-muted">
+              {book
+                ? `Şehir ${book}’nde açıldıysa doğrudan oradan başlarsın; defterin şehirleri sırayla açılır.`
+                : 'Şehir yolculukta açıldıysa doğrudan oradan başlarsın; açılmadıysa kaldığın yerden.'}
+            </p>
           </div>
         </div>
 
@@ -116,14 +130,14 @@ export default async function Sehir({ params }: Props) {
             <Link href={`/sehir/${prev.id}`} className="pixel-btn min-w-0 justify-start py-3 text-sm sm:text-base">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt="" src={cityThumb(prev.id)} width={76} height={40} loading="lazy" className="shrink-0 rounded-lg" />
-              ← {plate(prev.plate)} {prev.name}
+              ← {plateOf(prev).text} {prev.name}
             </Link>
           ) : (
             <span className="max-sm:hidden" />
           )}
           {next ? (
             <Link href={`/sehir/${next.id}`} className="pixel-btn min-w-0 justify-end py-3 text-right text-sm sm:text-base">
-              {plate(next.plate)} {next.name} →
+              {plateOf(next).text} {next.name} →
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt="" src={cityThumb(next.id)} width={76} height={40} loading="lazy" className="shrink-0 rounded-lg" />
             </Link>

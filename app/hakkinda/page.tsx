@@ -8,7 +8,8 @@ import TurkeyMap from '@/components/TurkeyMap'
 import { cityCount, keepsakeCount, gameDescription } from '@/lib/game-description'
 import { CHARACTERS, CHARACTER_IDS, unlockNeed } from '@/game/characters'
 import { FEATURES as FEATURE_TEXT } from '@/game/features'
-import { LEVELS } from '@/game/levels'
+import { LEVELS, WORLD_BOOKS, plateOf } from '@/game/levels'
+import type { LevelDef } from '@/game/types'
 
 const FEATURES = Object.fromEntries(Object.entries(FEATURE_TEXT).map(([k, v]) => [k, v.tr]))
 
@@ -156,34 +157,23 @@ export default function Hakkinda() {
           {/* telefonda iki, ara boyda üç, genişte dört sütun: telefonda yalnız görsel, ad ve hatıra (sayfa beş kat kısaldı) */}
           <ol className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {LEVELS.map((l, i) => (
-              <li key={l.id} className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-accent-2/20 bg-ink shadow-md transition-colors hover:border-gold/80 focus-within:border-gold">
-                <div className="relative overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={cityThumb(l.id)} alt={`${l.name} manzarası`} loading="lazy" className="block aspect-[40/21] w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.04]" />
-                  <span className="plate absolute left-1.5 top-1.5 text-[13px] sm:left-2 sm:top-2 sm:text-base">
-                    <span>{plate(l.plate)}</span>
-                  </span>
-                  <span className="absolute right-1.5 top-1.5 bg-ink/80 px-1.5 py-0.5 text-[10px] font-bold sm:right-2 sm:top-2 sm:px-2 sm:text-[11px]" style={{ color: DIFF_COLOR[l.difficulty], borderRadius: 8 }}>
-                    <span className="max-sm:hidden">{String(i + 1).padStart(2, '0')} · </span>{l.difficulty}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-2.5 sm:p-4">
-                  <h3 className="font-display text-[16px] leading-tight text-cream sm:text-xl">
-                    <Link href={`/sehir/${l.id}`} className="after:absolute after:inset-0 hover:text-accent-2">
-                      {l.name}
-                      {l.nickname && <span className="text-accent-2 max-sm:hidden"> ({l.nickname})</span>}
-                    </Link>
-                  </h3>
-                  <p className="text-[12px] text-muted max-sm:hidden">{l.subtitle}</p>
-                  <p className="mt-2 line-clamp-3 text-[13px] leading-snug text-cream/85 max-sm:hidden">{FEATURES[l.id]}</p>
-                  <p className="mt-auto pt-1.5 text-[11px] text-gold sm:pt-3 sm:text-[12px]">◆ {l.item}</p>
-                  <Link href={`/sehir/${l.id}`} className="relative mt-2 text-[12px] font-bold text-accent-2 hover:text-cream max-sm:hidden">
-                    Şehri Tanı →
-                  </Link>
-                </div>
-              </li>
+              <CityCard key={l.id} l={l} i={i} />
             ))}
           </ol>
+          {/* yurt dışı defterleri: her defter kendi başlığıyla, şehirler defterdeki sırayla (13 Aralık 2026) */}
+          {WORLD_BOOKS.filter((b) => b.levels.length).map((b) => (
+            <div key={b.id} className="mt-10">
+              <h3 className="font-display text-3xl text-cream">
+                {b.name} <span className="text-xl text-accent-2">· {b.levels.length} Şehir</span>
+              </h3>
+              <p className="mt-2 max-w-3xl leading-relaxed text-muted">{b.blurb}</p>
+              <ol className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                {b.levels.map((l, i) => (
+                  <CityCard key={l.id} l={l} i={i} />
+                ))}
+              </ol>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -246,5 +236,37 @@ export default function Hakkinda() {
         </div>
       </footer>
     </div>
+  )
+}
+
+/** Şehir kartı: Türkiye rotasında ve yurt dışı defterlerinde aynı; `i` kendi sırasındaki yeri */
+function CityCard({ l, i }: { l: LevelDef; i: number }) {
+  return (
+    <li className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-accent-2/20 bg-ink shadow-md transition-colors hover:border-gold/80 focus-within:border-gold">
+      <div className="relative overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cityThumb(l.id)} alt={`${l.name} manzarası`} loading="lazy" className="block aspect-[40/21] w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.04]" />
+        <span className="plate absolute left-1.5 top-1.5 text-[13px] sm:left-2 sm:top-2 sm:text-base" data-code={plateOf(l).strip} data-book={plateOf(l).book}>
+          <span>{plateOf(l).text}</span>
+        </span>
+        <span className="absolute right-1.5 top-1.5 bg-ink/80 px-1.5 py-0.5 text-[10px] font-bold sm:right-2 sm:top-2 sm:px-2 sm:text-[11px]" style={{ color: DIFF_COLOR[l.difficulty], borderRadius: 8 }}>
+          <span className="max-sm:hidden">{String(i + 1).padStart(2, '0')} · </span>{l.difficulty}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-2.5 sm:p-4">
+        <h3 className="font-display text-[16px] leading-tight text-cream sm:text-xl">
+          <Link href={`/sehir/${l.id}`} className="after:absolute after:inset-0 hover:text-accent-2">
+            {l.name}
+            {l.nickname && <span className="text-accent-2 max-sm:hidden"> ({l.nickname})</span>}
+          </Link>
+        </h3>
+        <p className="text-[12px] text-muted max-sm:hidden">{l.subtitle}</p>
+        <p className="mt-2 line-clamp-3 text-[13px] leading-snug text-cream/85 max-sm:hidden">{FEATURES[l.id]}</p>
+        <p className="mt-auto pt-1.5 text-[11px] text-gold sm:pt-3 sm:text-[12px]">◆ {l.item}</p>
+        <Link href={`/sehir/${l.id}`} className="relative mt-2 text-[12px] font-bold text-accent-2 hover:text-cream max-sm:hidden">
+          Şehri Tanı →
+        </Link>
+      </div>
+    </li>
   )
 }
