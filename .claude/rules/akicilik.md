@@ -40,7 +40,9 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   Eskiden her insan saniyede 30 kez boyanıyordu: altı insanlı İstanbul girişinde DPR 2'de kare başına ~10 ms (çizimin yarısı);
   şimdi ~2 ms, toplam çizim 20,6 → 12,7 ms. Kanıt aracı: `node scripts/profile-render.cjs <şehir>` (üretim sunucusu 3200): çizicinin yöntemlerini
   sarıp kare başına süreyi ve en kötü karelerin dökümünü verir. Tarayıcı kare süresi bu kapsayıcıda (yazılımla çizim,
-  4 çekirdek, paralel ajanlar) çok gürültülüdür: önce çizici süresini ölç, `verify-perf`i boş makinede tekrarla.
+  4 çekirdek, paralel ajanlar) çok gürültülüdür: önce çizici süresini ölç, `verify-perf`i boş makinede tekrarla (aynı şehir arka arkaya
+  32 → 9 kare oynayabiliyor). `--pos=dusman|cpN` düşman kalabalığında ya da bayrakta ölçer. Yeni derlemeden önce 3200'deki eski
+  sunucuyu kapat: `pkill -f "next start"` çocuk `next-server` sürecini kapatmaz, eski süreç portu tutar ve sayfa parçaları 500 döner.
 - **Kare içinde ağır iş yok.** 120 Hz'de bütün kare 8 ms'dir. Pahalı çizim (zemin) önceden, küçük parçalar hâlinde ve
   süre bütçesiyle yapılır (`terrainDraw.ts` WARM_MS). Yeni önbellekli çizim eklersen aynı yolu izle.
 - **Hareketli her şey ara değerlenir** (`capture()` / `blend()`), yoksa yüksek Hz'de titrer.
