@@ -105,7 +105,7 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   alanında olduğu için iz bırakmaz), kıyı ışığı, kabartma `multiply` .5, karanın iç kıyı gölgesi, gölgeli tepecikler (ışık sol üstten).
   Kâğıt kararması SVG'de değil kutunun kenarında (`Atlas.module.css` `.map::after`): harita oranı kutudan farklıyken sınırda çizgi bırakmaz.
   Her defterde deniz adları (`labels`, `t()` + `ui.en.ts`) ve pusula gülü (`compass`) olur; yerini koyduktan sonra ekran görüntüsünde
-  yazının denizde kaldığına bak.
+  yazının denizde kaldığına bak. Türkiye haritasında kilitli durak boş halka değil, ortası mürekkep noktalı küçük mühürdür (lejantta da).
 - **Yazı dili.** Başlıklar Rubik, gövde Figtree (5 Aralık 2026: Grandstander'ın zıplayan harfleri "büyüklü küçüklü, tam okunmuyor"
   dendiği için bırakıldı; Fredoka'da İ, Ş, Ğ yok, Baloo 2'nin satırı çok yüksek) (`app/layout.tsx` `--font-title` / `--font-body`; tuvalde
   `render.ts` popFont / textFont; kartpostalda `assets/fonts/*.ttf`). Piksel font kullanılmaz: küçük boyda yoruyor,

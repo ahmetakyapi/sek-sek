@@ -437,14 +437,14 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
           const next = !!onSelect && i === unlocked && !done
           // Komşu iller yoğun olduğundan, kilit simgesi seçilen veya işaret edilen durakta büyür.
           const muted = locked && !on && !lit
-          const radius = locked ? r * .46 : done && unlocked > 35 ? r * .78 : r * .94
+          const radius = locked ? r * .54 : done && unlocked > 35 ? r * .78 : r * .94
           const rr = on || lit ? r * 1.12 : next ? r * 1.08 : Math.min(radius, geo.spacing[i] * .434)
           const label = `${l.name}${locked ? ` (${words.locked})` : done ? ` (${words.done})` : ''}`
           const badge = (
             <>
               {next && <circle className="tm-pulse" cx={x} cy={y} r={rr + 2.6 * u} fill="none" stroke="var(--tm-route)" strokeWidth={ink * 1.7} />}
               {on && <circle cx={x} cy={y} r={rr + 1.7 * u} fill="var(--tm-gold)" opacity=".58" />}
-              {!locked && <circle cx={x + 0.9 * u} cy={y + 1.5 * u} r={rr} fill="var(--tm-ink)" opacity="0.4" />}
+              <circle cx={x + 0.9 * u} cy={y + 1.5 * u} r={rr} fill="var(--tm-ink)" opacity={locked ? .2 : .4} />
               <circle
                 cx={x}
                 cy={y}
@@ -454,7 +454,10 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
                 strokeWidth={ink * (muted ? .9 : 1.2)}
                 opacity={muted ? .92 : 1}
               />
-              {locked ? (on || lit) && (
+              {locked ? !(on || lit) ? (
+                // kilitli durak boş halka değil, mürekkep noktalı bir mühür: kâğıtta okunur
+                <circle cx={x} cy={y} r={rr * 0.38} fill="var(--tm-lock)" opacity=".75" />
+              ) : (
                 <g transform={`translate(${x} ${y}) scale(${rr / 9})`}>
                   <path d="M-2.8 -1v-2.2a2.8 2.8 0 0 1 5.6 0V-1" fill="none" stroke="var(--tm-ink)" strokeWidth="2" />
                   <rect x="-4.2" y="-1" width="8.4" height="6.2" rx="1" fill="var(--tm-ink)" />
@@ -536,6 +539,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
             ).map(([w, fill, locked], k) => (
               <g key={w} transform={`translate(${k * r * 6.3} ${-r * 0.45})`}>
                 <circle r={r * 0.55} fill={fill} stroke={locked ? 'var(--tm-lock)' : 'var(--tm-ink)'} strokeWidth={ink} />
+                {locked && <circle r={r * 0.21} fill="var(--tm-lock)" opacity=".75" />}
                 <text x={r * 0.95} y={r * 0.38} fill="var(--tm-ink)" fontWeight="600">
                   {w}
                 </text>
