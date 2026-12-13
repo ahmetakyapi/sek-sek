@@ -103,9 +103,11 @@ paths:
   Yeni kısa efekt eklerken `particles` yerine buraya ekle.
 - Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRim`;
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
-  Hat yalnız zengin kademede çizilir (temel kademede silüet kopyaları yazılımla boyayan cihazda kareyi kaçırtıyordu, verify-perf).
-  Maliyeti kopyanın hedef alanıyla orantılıdır (13 Aralık 2026 profili, DPR 2 ~2,7 ms): kaydırma tam piksele yuvarlanır, koyu gölgede
-  sol üst kopya yoktur (ışığın tersine düşer). Kopya sayısını azaltmak gürültü içinde kaldı; asıl kazanç alanı küçültmekten gelir.
+  Zengin kademede keskin hat (`paintRim`), temel kademede yarım çözünürlükte kurulup tek basımda büyütülen yumuşak hat
+  (`paintRimLite`, 13 Aralık 2026; eskiden temel kademede hat hiç yoktu, telefonda karakter çevreye karışıyordu). Kaydırma tam piksele
+  yuvarlanır, koyu gölgede sol üst kopya yoktur (ışığın tersine düşer). Ölçüm (DPR 2, yazılımla boyama, `profile-render --kapat=paintRimLite`
+  ile arka arkaya açık/kapalı): yumuşak hat kare başına ~0,7-1,6 ms, temel kademe p95 8-10 ms (hedef 20). Bedel alandan değil, karakter tuvalinin okunmasından ve
+  tuvalden tuvale kopya sayısından gelir: yarım çözünürlük bedeli yarıya indirmedi. Hattı ucuzlatmak için kopya sayısını azalt.
   Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
   Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
 - Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına

@@ -18,7 +18,7 @@ const out = process.argv[2] || '/tmp/seksek-yaratiklar.png'
   const entry = path.join(dir, 'entry.ts')
   fs.writeFileSync(
     entry,
-    `export { drawEnemy, drawFriend, drawKeepsake, drawThing, drawChaseDog } from ${JSON.stringify(path.join(root, 'game/enemyDraw'))}\nexport { CREATURE_NAMES, CITY } from ${JSON.stringify(path.join(root, 'game/art'))}\nexport { LEVELS } from ${JSON.stringify(path.join(root, 'game/levels'))}\n`,
+    `export { drawEnemy, drawFriend, drawKeepsake, drawThing, drawChaseDog } from ${JSON.stringify(path.join(root, 'game/enemyDraw'))}\nexport { CREATURE_NAMES, CITY } from ${JSON.stringify(path.join(root, 'game/art'))}\nexport { ALL_LEVELS } from ${JSON.stringify(path.join(root, 'game/levels'))}\n`,
   )
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'silent' })
   fs.writeFileSync(
@@ -30,7 +30,7 @@ const friendSet = new Set(Object.values(S.CITY).map((s) => s.animal))
 const species = Object.keys(S.CREATURE_NAMES).filter((k) => !friendSet.has(k)).concat(['???'])
 const friends = [...new Set(Object.values(S.CITY).map((s) => s.animal))].concat(['???'])
 const cities = Object.keys(S.CITY)
-const itemName = {}; for (const l of S.LEVELS) itemName[l.id ?? l.city] = l.item
+const itemName = {}; for (const l of S.ALL_LEVELS) itemName[l.id ?? l.city] = l.item
 const BIG = 9, cols = 5, cw = 366, W = cols * cw
 const eRows = Math.ceil(species.length / cols), eh = 250
 const fRows = Math.ceil(friends.length / 5), fh = 260

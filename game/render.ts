@@ -10740,8 +10740,11 @@ export class Renderer {
     }
     drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: h.moving, sx: h.sx * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow })
     g.restore()
-    // kenar hattı yalnız zengin kademede (GPU'lu cihaz): temel kademede kare kaçırtıyordu (verify-perf)
-    if (h.rim && this.tier === 2) this.paintRim(g, cv, W, H, px, oy, RIM[h.rim])
+    // Zengin kademede keskin hat; temel kademede yarım çözünürlükte yumuşak hat (tam boyu kare kaçırtıyordu, verify-perf)
+    if (h.rim) {
+      if (this.tier === 2) this.paintRim(g, cv, W, H, px, oy, RIM[h.rim])
+      else this.paintRimLite(g, cv, W, H, px, oy, RIM[h.rim])
+    }
     return oy
   }
 
@@ -10781,6 +10784,54 @@ export class Renderer {
     }
     g.globalAlpha = 1
     k.globalCompositeOperation = 'source-over'
+    g.globalCompositeOperation = 'source-over'
+  }
+
+  /** yarım çözünürlüklü kenar hattının silüet ve halka tuvalleri */
+  private rimLite: [HTMLCanvasElement, HTMLCanvasElement] | null = null
+
+  /**
+   * Temel kademenin kenar hattı: silüet yarım çözünürlükte renklenir, halka orada kurulur ve karakterin arkasına tek kez
+   * büyütülerek basılır. Kopyaların hedef alanı dörtte bir, tam boyda yalnız bir basım kalır (13 Aralık 2026 profili:
+   * yazılımla boyamada keskin yolun ~üçte biri). Hat biraz yumuşar; kim oynanıyor her cihazda okunur.
+   */
+  private paintRimLite(g: CanvasRenderingContext2D, cv: HTMLCanvasElement, W: number, H: number, px: number, oy: number, light: string) {
+    const x0 = Math.max(0, Math.floor(W / 2 - px * 0.72))
+    const y0 = Math.max(0, Math.floor(oy - px * 1.28))
+    const w = Math.min(W, Math.ceil(W / 2 + px * 0.72)) - x0
+    const h = Math.min(H, Math.ceil(oy + px * 0.3)) - y0
+    const hw = Math.ceil(w / 2)
+    const hh = Math.ceil(h / 2)
+    const r = Math.max(1, (RIM.w * this.scale) / 2)
+    const pad = Math.ceil(r * 2.5)
+    const [sil, ring] = (this.rimLite ??= [document.createElement('canvas'), document.createElement('canvas')])
+    for (const c of [sil, ring]) {
+      if (c.width < hw + pad * 2 || c.height < hh + pad * 2) {
+        c.width = hw + pad * 2
+        c.height = hh + pad * 2
+      }
+    }
+    const a = sil.getContext('2d')!
+    const b = ring.getContext('2d')!
+    a.clearRect(0, 0, hw + pad * 2, hh + pad * 2)
+    b.clearRect(0, 0, hw + pad * 2, hh + pad * 2)
+    a.drawImage(cv, x0, y0, w, h, pad, pad, hw, hh)
+    a.globalCompositeOperation = 'source-atop'
+    for (const [color, alpha, d, dirs, op] of [
+      [light, RIM.lightA, r, RIM_SIDE, 'source-over'],
+      [RIM.dark, RIM.darkA, r * 2.4, RIM_DIAG, 'destination-over'],
+    ] as const) {
+      a.fillStyle = color
+      a.fillRect(0, 0, hw + pad * 2, hh + pad * 2)
+      b.globalCompositeOperation = op
+      b.globalAlpha = alpha
+      for (const [dx, dy] of dirs) b.drawImage(sil, Math.round(dx * d), Math.round(dy * d))
+    }
+    a.globalCompositeOperation = 'source-over'
+    b.globalAlpha = 1
+    b.globalCompositeOperation = 'source-over'
+    g.globalCompositeOperation = 'destination-over'
+    g.drawImage(ring, 0, 0, hw + pad * 2, hh + pad * 2, x0 - pad * 2, y0 - pad * 2, (hw + pad * 2) * 2, (hh + pad * 2) * 2)
     g.globalCompositeOperation = 'source-over'
   }
 

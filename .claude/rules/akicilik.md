@@ -41,7 +41,7 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   şimdi ~2 ms, toplam çizim 20,6 → 12,7 ms. Kanıt aracı: `node scripts/profile-render.cjs <şehir>` (üretim sunucusu 3200): çizicinin yöntemlerini
   sarıp kare başına süreyi ve en kötü karelerin dökümünü verir. Tarayıcı kare süresi bu kapsayıcıda (yazılımla çizim,
   4 çekirdek, paralel ajanlar) çok gürültülüdür: önce çizici süresini ölç, `verify-perf`i boş makinede tekrarla (aynı şehir arka arkaya
-  32 → 9 kare oynayabiliyor). `--pos=dusman|cpN` düşman kalabalığında ya da bayrakta ölçer. Yeni derlemeden önce 3200'deki eski
+  32 → 9 kare oynayabiliyor). `--pos=dusman|cpN` düşman kalabalığında ya da bayrakta ölçer; `--kapat=yöntem,…` verilen çizici yöntemlerini boşa çıkarır: yeni bir çizimin bedelini aynı koşulda açık/kapalı arka arkaya üç kez ölçerek bul (tek ölçüm ±1 ms oynar). Yeni derlemeden önce 3200'deki eski
   sunucuyu kapat: `pkill -f "next start"` çocuk `next-server` sürecini kapatmaz, eski süreç portu tutar ve sayfa parçaları 500 döner.
 - **Kare içinde ağır iş yok.** 120 Hz'de bütün kare 8 ms'dir. Pahalı çizim (zemin) önceden, küçük parçalar hâlinde ve
   süre bütçesiyle yapılır (`terrainDraw.ts` WARM_MS). Yeni önbellekli çizim eklersen aynı yolu izle.

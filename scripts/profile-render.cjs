@@ -5,6 +5,7 @@
  *
  *   npm run build && npx next start -p 3200      (ayrı uçbirimde)
  *   node scripts/profile-render.cjs <şehir> [--port=3200] [--dpr=2] [--g=rich|smooth|auto] [--top=25] [--pos=dusman|cpN]
+ *   --kapat=paintRimLite,drawDecor: verilen çizici yöntemleri boşa çıkar (aynı koşulda açık/kapalı karşılaştırması)
  *   --pos=dusman: oyuncu düşmanın en kalabalık olduğu ekranın soluna konur (düşman çizimi ölçülsün); cpN N'inci bayrak
  */
 const { chromium } = require('playwright')
@@ -42,14 +43,15 @@ const flag = (f,d)=>{const x=process.argv.find(a=>a.startsWith('--'+f+'='));retu
     p.x = x; p.y = y; w.spawn = { x, y }
   }, pos)
   if (pos) await pg.waitForTimeout(1200)
-  await pg.evaluate(()=>{
+  await pg.evaluate((off)=>{
     const R = window.__mk.renderer(); const P = Object.getPrototypeOf(R)
+    for (const n of off) P[n] = function(){}
     window.__prof = {}; window.__frames=[]; window.__cur={}; window.__worst=[]
     const names = Object.getOwnPropertyNames(P).filter(n=>typeof P[n]==='function' && n!=='constructor')
     for (const n of names) { const f = P[n]; R[n] = function(...a){ const t=performance.now(); try { return f.apply(this,a) } finally { const d=performance.now()-t; const q=window.__prof[n]||(window.__prof[n]={t:0,c:0}); q.t+=d; q.c++; if(n!=='render'){window.__cur[n]=(window.__cur[n]||0)+d} else { window.__frames.push(d); if(d>14) window.__worst.push([d,Object.entries(window.__cur).filter(x=>x[1]>1.5).map(x=>x[0]+':'+x[1].toFixed(1)).join(' ')]); window.__cur={} } } } }
     // atmosfer ve zemin de ayrı nesneler olabilir
     for (const k of ['atmos','atmosphere','terrain']) { const o=R[k]; if(!o) continue; const Q=Object.getPrototypeOf(o); for (const n of Object.getOwnPropertyNames(Q)) { if(typeof Q[n]!=='function'||n==='constructor') continue; const f=Q[n]; o[n]=function(...a){const t=performance.now(); try{return f.apply(this,a)}finally{const q=window.__prof[k+'.'+n]||(window.__prof[k+'.'+n]={t:0,c:0}); q.t+=performance.now()-t; q.c++}} } }
-  })
+  }, flag('kapat','').split(',').filter(Boolean))
   const kb = pg.keyboard
   await kb.down('ArrowRight')
   for (let i=0;i<14;i++){ await pg.waitForTimeout(250); await kb.press(i%3===2?'KeyX':'KeyZ') }
