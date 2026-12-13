@@ -167,6 +167,14 @@ paths:
 - Portreler vesikalık kadrajındadır: yakın yüz çekimi, baş tam, omuzların yalnız üstü, sade fon; oyundaki karakterle aynı kişi,
   aynı çizgi (vektör, mürekkep hat). Büst ya da tam boy portre çizilmez.
 
+- **Ok tuzağı bir namludur (13 Aralık 2026, kullanıcı: engeller daha belirgin olsun).** `terrainDraw.ts` TURRET yüzü: şehrin koyu
+  taşından gövde, öne uzanan bakır namlu, kırmızı halkalı koyu ağız, gövdede ateş yönüne bakan iki kırmızı çentik, siyah `INK` hat.
+  Eskiden koyu kutu içinde açık bir oktu, arayüz düğmesi gibi okunuyordu. Namlunun içindeki yarık dolum göstergesinin yeridir
+  (`render.ts` `drawHazardsHD`, karo içinde x 3,5-12,5, y 7-9): yarığı kaydırma. Kırmızı tablodaki tehlike rengidir (`cbc('#e5484d')`).
+  Hareketli platform (`M`, `N`) gidip geldiği yolu soluk noktalı rayla ve iki uçta küçük durakla gösterir (`render.ts`
+  `drawEntities`, sim'in `min`/`max`'ı; teleferik ve servis arabası hariç): oyuncu tahtanın nereye döneceğini binmeden görür.
+  Engellere bakmak için `node scripts/art/obstacles.cjs <çıktı.png> <şehir ...> [--ch=MN] [--temel]`: oyuncuyu haritadaki ilk
+  `^ v > < M N X S I 7 Y ,` karosunun yanına ışınlayıp oyunun içinden yakın çekim alır, hepsi tek föyde.
 - **Düşüş tehlikesi.** Boşluğun içine aşağı ok, üstüne basılabilir görünen yatay şerit koyma.
   `terrainDraw.ts` içindeki `findPits` gerçek zemini ve güvenli geçişleri ayırır. `drawPitsHD` yalnız kayaya
   bitişik yana sıcak bir yansıma ekler. Derinlik tonu diken ucunda biter. Hareket azaltıldığında korlar durur.

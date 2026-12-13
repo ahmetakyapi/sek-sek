@@ -8498,6 +8498,23 @@ export class Renderer {
         for (let i = 2; i < pl.w; i += 5) rect(b, pl.x + i, pl.y + 2, 2, 1, '#f4ead8')
         continue
       }
+      // Gidip geldiği yol: soluk noktalı ray ve iki uçta durak (13 Aralık 2026, kullanıcı: engeller belirgin olsun). Oyuncu
+      // tahtanın nereye döneceğini binmeden görür. Teleferiğin kendi teli, servis arabasının mutfağı var.
+      if ((pl.axis === 'x' || pl.axis === 'y') && this.city !== 'ordu' && !w.level.indoor) {
+        const dot = 'rgba(255,238,200,0.34)'
+        const post = 'rgba(46,28,34,0.5)'
+        if (pl.axis === 'x') {
+          const ry = Math.round(pl.y + 2)
+          for (let x = pl.min + 1; x < pl.max + pl.w - 1; x += 4) rect(b, Math.round(x), ry, 2, 1, dot)
+          rect(b, Math.round(pl.min), ry - 2, 1, 5, post)
+          rect(b, Math.round(pl.max + pl.w) - 1, ry - 2, 1, 5, post)
+        } else {
+          const rx = Math.round(pl.x + pl.w / 2)
+          for (let y = pl.min + 1; y < pl.max + 5; y += 4) rect(b, rx, Math.round(y), 1, 2, dot)
+          rect(b, rx - 2, Math.round(pl.min), 5, 1, post)
+          rect(b, rx - 2, Math.round(pl.max + 6), 5, 1, post)
+        }
+      }
       rect(b, pl.x - 1, pl.y + 1, pl.w + 2, 6, 'rgba(18,12,26,0.55)')
       rect(b, pl.x, pl.y, pl.w, 6, s.plank)
       rect(b, pl.x, pl.y, pl.w, 1, lighten(s.plank))

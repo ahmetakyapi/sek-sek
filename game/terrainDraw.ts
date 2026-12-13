@@ -1574,29 +1574,58 @@ export class TerrainHD {
           c.save()
           c.translate(x + 8, y + 8)
           c.scale(dir, 1)
+          // Taş gövde (şehrin koyu taşı), öne uzanan bakır namlu, koyu ağız ve kırmızı uyarı halkası: düğme gibi değil,
+          // ateş eden bir tuzak gibi okunur (13 Aralık 2026). Namlunun içi dolum yarığıdır (render.ts drawHazardsHD).
+          const red = cbc('#e5484d')
           c.fillStyle = mix(s.tileDark, '#452633', 0.6)
           c.strokeStyle = INK
           c.lineWidth = 1
           c.beginPath()
-          c.roundRect(-6.6, -5.8, 13.2, 11.6, 2)
+          c.roundRect(-7, -6.4, 10.4, 12.8, 2.2)
           c.fill()
           c.stroke()
-          c.fillStyle = '#c37347'
-          c.fillRect(-5.3, -4.95, 9.4, 1.35)
-          c.fillRect(-5.3, 3.6, 9.4, 0.82)
-          c.fillStyle = '#ffdb9c'
-          c.fillRect(-4.8, -4.95, 4.15, 0.65)
+          c.fillStyle = 'rgba(255,226,170,0.28)'
+          c.fillRect(-5.9, -5.4, 8.2, 1.2)
+          c.fillStyle = 'rgba(20,10,30,0.3)'
+          c.fillRect(-5.9, 4, 8.2, 1.3)
+          // yönü gösteren iki kırmızı çentik
+          c.strokeStyle = red
+          c.lineWidth = 1.2
+          c.beginPath()
+          for (const ox of [-5, -2.4]) {
+            c.moveTo(ox, -4.6)
+            c.lineTo(ox + 1.5, -3.5)
+            c.lineTo(ox, -2.4)
+            c.moveTo(ox, 2.4)
+            c.lineTo(ox + 1.5, 3.5)
+            c.lineTo(ox, 4.6)
+          }
+          c.stroke()
+          // bakır namlu
+          c.fillStyle = '#9a5b36'
+          c.strokeStyle = INK
+          c.lineWidth = 1
+          c.beginPath()
+          c.roundRect(-0.6, -3.3, 8, 6.6, 1.4)
+          c.fill()
+          c.stroke()
+          c.fillStyle = '#e09a5c'
+          c.fillRect(0.2, -2.6, 6.4, 1)
+          c.fillStyle = 'rgba(40,16,24,0.35)'
+          c.fillRect(0.2, 1.7, 6.4, 0.9)
+          // ağzın kırmızı halkası ve koyu iç
+          c.fillStyle = red
+          c.beginPath()
+          c.ellipse(6.7, 0, 1.6, 3.1, 0, 0, Math.PI * 2)
+          c.fill()
           c.fillStyle = '#150f1c'
           c.beginPath()
-          c.roundRect(-5.6, -2.2, 11.8, 4.4, 1)
+          c.ellipse(6.9, 0, 0.9, 2, 0, 0, Math.PI * 2)
           c.fill()
-          c.strokeStyle = cbc('#ff9a4a')
-          c.lineWidth = 1.25
-          c.beginPath()
-          c.moveTo(4, -3.4)
-          c.lineTo(6.6, 0)
-          c.lineTo(4, 3.4)
-          c.stroke()
+          // namlunun içindeki yarık (dolum burada görünür) ve ucu açık okun parıltısı
+          c.fillRect(-5.6, -1.1, 12, 2.2)
+          c.fillStyle = '#ffe6b0'
+          c.fillRect(5.2, -0.45, 1.3, 0.9)
           c.restore()
         }
       }
