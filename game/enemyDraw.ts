@@ -17,12 +17,18 @@ type Mood = 'stern' | 'angry' | 'dizzy'
 /** dış hat kalınlığı: 12 piksellik gövdede boss’lardan (1.15) biraz ince */
 const INKW = 0.85
 const HERO_INKW = 3.2
-const HALO = 'rgba(226,58,58,0.85)'
+const HALO = 'rgba(232,56,52,0.95)'
+/** Halenin altındaki koyu kontur: açık gökte, beyaz duvarda, karlı zeminde de canlı seçilir (13 Aralık 2026) */
+const HALO_DARK = 'rgba(34,14,28,0.62)'
+/** koyu konturun kırmızı halenin dışına taşan payı (gövde birimi) */
+const HALO_DARK_W = 1.25
 const TAU = Math.PI * 2
 
 /** Hale geçişi: aynı çizim önce yalnız kalın kırmızı hatla, sonra asıl renkleriyle yapılır. */
 let halo = false
 let haloW = 0.5
+/** hale geçişinin ilk turu: kırmızının altına daha kalın koyu kontur */
+let haloDark = false
 /** yumuşak boya kipi (heroDraw setSoft) bütün canlı ve nesnelerde açık; çizim bitince önceki değer geri gelir.
  * Düşmanın kırmızı halesi `shape` / `line` içinde ayrı geçiştir, kipten etkilenmez. */
 let wasSoft = false
@@ -47,8 +53,8 @@ function shape(c: Ctx, build: () => void, fill: string, sh?: string) {
     c.beginPath()
     build()
     c.closePath()
-    c.strokeStyle = cbHalo(HALO)
-    c.lineWidth = INKW + haloW * 2 * cbHaloScale()
+    c.strokeStyle = haloDark ? HALO_DARK : cbHalo(HALO)
+    c.lineWidth = INKW + haloW * 2 * cbHaloScale() + (haloDark ? HALO_DARK_W * 2 : 0)
     c.stroke()
     return
   }
@@ -78,8 +84,8 @@ function line(c: Ctx, pts: number[], w: number, color: string, ink = true) {
     c.beginPath()
     c.moveTo(pts[0], pts[1])
     for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1])
-    c.strokeStyle = cbHalo(HALO)
-    c.lineWidth = w + INKW + haloW * 2 * cbHaloScale()
+    c.strokeStyle = haloDark ? HALO_DARK : cbHalo(HALO)
+    c.lineWidth = w + INKW + haloW * 2 * cbHaloScale() + (haloDark ? HALO_DARK_W * 2 : 0)
     c.stroke()
     return
   }
@@ -616,17 +622,18 @@ const ENEMIES: Record<string, EnemyPainter> = {
   // Pirana: tombul gümüş gövde, kırmızı karın, öne fırlamış alt çene ve iri dişler; kuyruğu hızlı çırpar
   piranha: (c, a) => {
     const f = a.flap
-    tailFin(c, -4.4, -4.8, f, 2.6, '#5e6c78', '#3a4652')
-    ell(c, 0, -4.6, 5.4, 3.6, '#8a98a4', '#55626e')
+    tailFin(c, -4.4, -4.8, f, 2.6, '#6a6448', '#433e2c')
+    // zeytin-gri sırt, turuncu-kırmızı karın: turkuaz suyla aynı tona düşmesin (13 Aralık 2026)
+    ell(c, 0, -4.6, 5.4, 3.6, '#a09a72', '#665f42')
     // kırmızı karın, üstünde ışık şeridi
-    dab(c, 0.2, -2.5, 4.3, 1.45, '#d8402e')
-    dab(c, -0.2, -3.3, 3.4, 0.4, '#ee7a5a')
+    dab(c, 0.2, -2.6, 4.6, 1.75, '#e8482e')
+    dab(c, -0.2, -3.5, 3.6, 0.45, '#ff8a52')
     lit(c, -0.2, -5.6, 2.6, 0.8, 'rgba(226,240,250,0.4)')
     // sırt ve karın yüzgeci
-    poly(c, [-1.6, -8.4, 0.4, -10.4 + f * 0.4, 1.6, -8.5], '#5e6c78')
+    poly(c, [-1.6, -8.4, 0.4, -10.4 + f * 0.4, 1.6, -8.5], '#6a6448')
     poly(c, [-1.4, -1.2, -0.4, 0.4 - f * 0.4, 0.8, -1.1], '#c8302a')
-    for (const [x, y] of [[-2.4, -6.6], [-0.6, -7.4], [-1.8, -5.4]] as const) dab(c, x, y, 0.4, 0.4, '#c8d4dc')
-    line(c, [2.4, -7, 2.6, -3.4], 0.35, '#55626e', false)
+    for (const [x, y] of [[-2.4, -6.6], [-0.6, -7.4], [-1.8, -5.4]] as const) dab(c, x, y, 0.4, 0.4, '#e8e2c4')
+    line(c, [2.4, -7, 2.6, -3.4], 0.35, '#665f42', false)
     // iri dişli ağız: sürekli çene oynatır
     jaws(c, 2.2, 5.8, -3.4, a.open, 2.8)
     eye(c, 2.4, -6, 1.2, a.mood, a.t)
@@ -1642,8 +1649,11 @@ export function drawEnemy(
         c.globalAlpha = 1
       }
     // dikenli tür daha kalın ve sabit parlar: üstüne basılmaz
-    haloW = e.kind === 'spiky' || e.kind === 'shark' || aunt ? 0.95 : 0.45 + Math.sin(t * 5 + ph) * 0.12
+    haloW = e.kind === 'spiky' || e.kind === 'shark' || aunt ? 1.05 : 0.62 + Math.sin(t * 5 + ph) * 0.14
     halo = true
+    haloDark = true
+    paint(c, a)
+    haloDark = false
     paint(c, a)
     halo = false
     paint(c, a)
@@ -1653,6 +1663,7 @@ export function drawEnemy(
     if (st === 'stun' && !swims) stars(c, top - 0.5, t)
   } finally {
     halo = false
+    haloDark = false
     lid = 0
     lx = 1
     setSoft(prevSoft)

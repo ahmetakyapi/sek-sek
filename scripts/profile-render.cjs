@@ -4,7 +4,8 @@
  * çizim, paralel işler) neyin pahalı olduğunu bulmanın güvenilir yolu budur (13 Aralık 2026: şehir insanları kare başına 10 ms).
  *
  *   npm run build && npx next start -p 3200      (ayrı uçbirimde)
- *   node scripts/profile-render.cjs <şehir> [--port=3200] [--dpr=2] [--g=rich|smooth|auto] [--top=25]
+ *   node scripts/profile-render.cjs <şehir> [--port=3200] [--dpr=2] [--g=rich|smooth|auto] [--top=25] [--pos=dusman|cpN]
+ *   --pos=dusman: oyuncu düşmanın en kalabalık olduğu ekranın soluna konur (düşman çizimi ölçülsün); cpN N'inci bayrak
  */
 const { chromium } = require('playwright')
 const city = process.argv[2] || 'istanbul'
@@ -27,6 +28,20 @@ const flag = (f,d)=>{const x=process.argv.find(a=>a.startsWith('--'+f+'='));retu
   await pg.waitForTimeout(800)
   await pg.getByRole('button',{name:/^(Başla)$/}).click()
   await pg.waitForTimeout(2500)
+  const pos = flag('pos', '')
+  if (pos) await pg.evaluate((pos) => {
+    const w = window.__mk.world(); const p = w.player; w.kill = () => {}
+    let x = p.x, y = p.y
+    if (pos.startsWith('cp')) { const c = w.checkpoints[Number(pos.slice(2))]; x = c.x - 40; y = c.y + c.h - p.h }
+    else if (pos === 'dusman' && w.enemies.length) {
+      // 480 px'lik pencerede en çok düşman: oyuncu pencerenin soluna, düşmanın tabanına
+      let best = w.enemies[0], n = 0
+      for (const e of w.enemies) { const k = w.enemies.filter((f) => f.x >= e.x && f.x < e.x + 480).length; if (k > n) { n = k; best = e } }
+      x = best.x - 60; y = best.y + best.h - p.h - 2
+    }
+    p.x = x; p.y = y; w.spawn = { x, y }
+  }, pos)
+  if (pos) await pg.waitForTimeout(1200)
   await pg.evaluate(()=>{
     const R = window.__mk.renderer(); const P = Object.getPrototypeOf(R)
     window.__prof = {}; window.__frames=[]; window.__cur={}; window.__worst=[]

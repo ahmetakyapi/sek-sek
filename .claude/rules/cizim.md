@@ -146,7 +146,9 @@ paths:
   dümdüz yukarı uzanır; kol uzaması 1,36'yı geçerse yumruk karakter tuvalinin (`paintHero`) dışına taşar. `copyPose` `reach`
   değerlerini hedef tamponun kendi dizisine kopyalar. İki poz birbirinin kol mesafesini değiştirmemeli.
   Geçişe bakmak için oyun içinden film şeridi çek (rAF'ta oyuncunun çevresini kırpıp yan yana basan betik); föy tek pozu gösterir.
-- Düşman kırmızı haleyle çizilir (iki geçiş: önce kalın kırmızı hat), dost hayvanda hale yoktur; ikisi karışmasın.
+- Düşman kırmızı haleyle çizilir (üç geçiş: önce kalın koyu kontur `HALO_DARK`, sonra kırmızı hat, sonra gövde), dost hayvanda hale yoktur; ikisi karışmasın.
+  Koyu kontur 13 Aralık 2026'da eklendi (kullanıcı: çarpılacak canlılar daha belirgin olsun): beyaz martı açık gökte ve beyaz duvar önünde
+  kayboluyordu. Suda yaşayan düşmanın gövdesi suyun turkuazından ayrı tonda olsun (pirana zeytin-gri sırt, turuncu-kırmızı karın).
   **Canlılık (5 Aralık 2026, görsel revizyon).** Düşman ve dost hayvan saate bağlı yaşar: devriyede nefes ve adım yaylanması
   (ölçek tabandan, ayak yerde), göz kırpma (`blinkAt`), ara sıra seğirme (`twitchAt`: kulak, burun, kıskaç), ağır salınım
   (`sway`: kuyruk, sakal, anten). Saat canlının kendi `phase`idir; aynı türden iki düşman eşzamanlı kıpırdamaz. İşaret
