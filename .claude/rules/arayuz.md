@@ -100,6 +100,12 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   koyu mürekkep, kiremit rota ve sarı sıradaki durak. Mavi arayüz paletini coğrafyaya taşıma. `.tmap, .eu-map` değişkenleri
   `app/globals.css` içinde. Her durak ulaşılabilir kalır. Seçili şehrin adına yer açmak için önce süsü ve ikincil adları azalt.
   Altlıklar `public/atlas` içinde yereldir. Kaynaklar ve üretim komutları `scripts/art/atlas.mjs` dosyasında.
+  Dünya defterlerinin zemini (`AtlasArt.tsx` `BookTerrain`, 13 Aralık 2026, kullanıcı: "haritaları da iyileştirelim"): açık denizden
+  kıyıya açılan dairesel su degradesi, eski haritaların iki ince kıyı dalgası (mürekkep çizgisi + denizle silinen bant, degrade kullanıcı
+  alanında olduğu için iz bırakmaz), kıyı ışığı, kabartma `multiply` .5, karanın iç kıyı gölgesi, gölgeli tepecikler (ışık sol üstten).
+  Kâğıt kararması SVG'de değil kutunun kenarında (`Atlas.module.css` `.map::after`): harita oranı kutudan farklıyken sınırda çizgi bırakmaz.
+  Her defterde deniz adları (`labels`, `t()` + `ui.en.ts`) ve pusula gülü (`compass`) olur; yerini koyduktan sonra ekran görüntüsünde
+  yazının denizde kaldığına bak.
 - **Yazı dili.** Başlıklar Rubik, gövde Figtree (5 Aralık 2026: Grandstander'ın zıplayan harfleri "büyüklü küçüklü, tam okunmuyor"
   dendiği için bırakıldı; Fredoka'da İ, Ş, Ğ yok, Baloo 2'nin satırı çok yüksek) (`app/layout.tsx` `--font-title` / `--font-body`; tuvalde
   `render.ts` popFont / textFont; kartpostalda `assets/fonts/*.ttf`). Piksel font kullanılmaz: küçük boyda yoruyor,

@@ -3061,6 +3061,7 @@ export const UI_EN: Record<string, string> = {
   "Karayip Denizi": "Caribbean Sea",
   "Hint Okyanusu": "Indian Ocean",
   "Güney Çin Denizi": "South China Sea",
+  "Kuzey Denizi": "North Sea",
   "İpek Yolu": "Silk Road",
   "{n} şehir yakında": "{n} cities coming soon",
   "Boss: {name}": "Boss: {name}",

@@ -51,6 +51,8 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     origin: { at: EU_PIN.istanbul },
     home: 'TR',
     bend: 0,
+    labels: [['Atlas Okyanusu', 140, 478, 24], ['Kuzey Denizi', 392, 168, 18], ['Akdeniz', 430, 668, 24], ['Karadeniz', 928, 540, 18]],
+    compass: [84, 96],
   },
   amerika: {
     relief: '/atlas/amerika.webp',

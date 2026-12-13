@@ -4241,7 +4241,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 .eu-book.bk-asya { --tone: var(--color-coral); }
 .eu-map {
   border: 2px solid #ad9364;
-  background: var(--tm-sea);
+  background: #86b9b4;
 }
 .eu-c-land { stroke: #958262; stroke-width: 1.15; }
 .eu-c-home { fill: #e6cca7; stroke: #936949; stroke-width: 1.5; }

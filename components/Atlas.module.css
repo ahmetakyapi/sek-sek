@@ -126,6 +126,8 @@
   inset: 4px;
   border: 1px solid color-mix(in srgb, var(--color-cream) 23%, transparent);
   border-radius: 11px;
+  /* eskimiş kâğıdın kenarı: harita sınırında değil, kutunun kenarında kararır */
+  box-shadow: 0 0 0 4px rgb(90 60 34 / 0.12), inset 0 0 44px rgb(90 60 34 / 0.22);
 }
 .map :global(.eu-pin) { touch-action: manipulation; outline: none; }
 .map :global(.eu-pin) :global(.eu-pin-zoom) { transform: none; }
