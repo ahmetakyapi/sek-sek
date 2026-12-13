@@ -124,6 +124,9 @@ export default function HeroPicker({
               data-hero={id}
               tabIndex={on ? 0 : -1}
               onClick={() => pick(id)}
+              // fareyle kilitli kartın üstüne gelince koşul notta görünür (kartta yalnız kilit ve ilerleme kalır)
+              onMouseEnter={need ? () => setHint(id) : undefined}
+              onMouseLeave={need ? () => setHint((h) => (h === id ? null : h)) : undefined}
               className={`hero-card relative flex min-w-0 flex-col items-center border-2 text-center transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${s.card} ${need ? 'cursor-not-allowed border-line/60 bg-ink/40' : on ? 'bg-ink/60' : 'border-line bg-panel-2 opacity-90 hover:border-accent-2 hover:opacity-100'}`}
               style={on ? { borderColor: tone, boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${tone} 35%, transparent)` } : undefined}
             >
@@ -141,7 +144,8 @@ export default function HeroPicker({
                         <rect x="1" y="7" width="14" height="10" rx="3" fill="currentColor"/>
                         <path d="M8 11v2" stroke="#141b34" strokeWidth="2" strokeLinecap="round"/>
                       </svg>
-                      <span className="hero-requirement short:hidden"> {need.short}</span>
+                      {/* ilerlemeli koşulda kartta kilit + ilerleme hapı; koşulun metni notta ve başlıkta */}
+                      {!need.progress && <span className="hero-requirement short:hidden"> {need.short}</span>}
                     </span>
                     {need.progress && <span className="nowrap text-gold">{need.progress}</span>}
                   </span>

@@ -831,10 +831,10 @@ export default function Shop({
                   <p className="mt-2 text-[12px] leading-snug text-muted">{t('Yalnızca eksik parçalar için ödeme yaparsın.')}</p>
                 </>
               ) : tab === 'vitrin' ? (
-                <>
+                <div className={styles.dealPage}>
                   <SectionTitle title={t('Günün Vitrini')} note={t('%{n} indirim · gece yarısı yenilenir', { n: 35 })} className="mb-2" />
                   <div className={styles.deals}>{deals[hero].map(dealCard)}</div>
-                </>
+                </div>
               ) : tab === 'scarf' ? (
                 <>
                   <SectionTitle title={t('Atkı Rengi')} note={t('Nazar boncuğu buldukça açılır')} className="mb-2" />

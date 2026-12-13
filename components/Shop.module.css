@@ -263,8 +263,13 @@
   background: radial-gradient(ellipse at 50% 55%, var(--rim), transparent 72%);
 }
 @media (min-width: 900px) and (min-height: 600px) {
-  .deals .offer { flex-direction: column; padding: 10px 10px 16px; }
+  /* vitrin sekmesi kalan boyu doldurur: kartlar uzar, resim alanı büyür (boş alan kalmaz) */
+  .dealPage { display: flex; flex-direction: column; min-height: 100%; }
+  .dealPage .deals { flex: 1 1 auto; align-items: stretch; grid-auto-rows: minmax(0, 1fr); }
+  .deals .offer { flex-direction: column; justify-content: flex-start; padding: 10px 10px 16px; }
   .offerArt { width: 100%; padding-top: 4%; }
+  .deals .offerArt { flex: 1 1 auto; align-items: flex-end; min-height: 160px; }
+  .deals .offerPortrait { width: min(72%, 30vh); }
   .offerPortrait { width: min(68%, 21vh); }
   .offer > span + span { align-items: center; text-align: center; }
   .offer :global(.shop-pill) { align-self: center; }

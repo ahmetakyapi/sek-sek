@@ -43,6 +43,23 @@ function TaskRow({ text, have, target, done, coins, points }: { text: string; ha
   )
 }
 
+/** günün üç görevinin halkası: biten her görev bir dilim doldurur */
+function DayRing({ done }: { done: number }) {
+  const r = 22
+  const c = 2 * Math.PI * r
+  const seg = c / 3
+  return (
+    <svg viewBox="0 0 56 56" className="day-ring h-14 w-14 shrink-0 lg:h-20 lg:w-20" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <circle key={i} cx="28" cy="28" r={r} fill="none" strokeWidth="6" strokeLinecap="round"
+          stroke={i < done ? 'var(--tone)' : 'rgb(255 255 255 / 0.1)'}
+          strokeDasharray={`${seg - 5} ${c - seg + 5}`} strokeDashoffset={-i * seg} transform="rotate(-87 28 28)" />
+      ))}
+      <text x="28" y="33" textAnchor="middle" className="fill-cream font-display text-[15px]">{done}/3</text>
+    </svg>
+  )
+}
+
 /**
  * Yolcu Takvimi: yedi günlük giriş takvimi. Bugün bir koşu bitince günün damgası basılır; art arda günler ilerler, yedinci
  * gün büyük ödül (ilk kez atkı da), boş kalan gün takvimi başa döndürür (lib/gorevler.ts takvimBoard).
@@ -194,9 +211,13 @@ export function GorevlerHub({
               ))}
             </ul>
             <Takvim odul={odul} today={today} />
-            <p className={`mt-auto border-t-2 border-line px-1 pt-2 text-[13px] leading-snug ${board.dayBonus ? 'text-teal' : 'text-muted'}`}>
-              {board.dayBonus ? t('Günün Görevleri Tamam: +{c} parça, +{p} puan alındı.', { c: COINS.dayBonus, p: POINTS.dayBonus }) : t('Üçü bitince +{c} parça ve +{p} puan. Yeni görevler gece yarısı.', { c: COINS.dayBonus, p: POINTS.dayBonus })}
-            </p>
+            {/* günün ödülü: üç görevin halkası; sütunun kalan yerini o doldurur */}
+            <div className={`mode-tile day-prize flex items-center gap-3 px-3 py-2.5 lg:flex-1 lg:flex-col lg:justify-center lg:text-center ${board.dayBonus ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'}`}>
+              <DayRing done={dailyDone} />
+              <p className={`text-[13px] leading-snug ${board.dayBonus ? 'text-teal' : 'text-muted'}`}>
+                {board.dayBonus ? t('Günün Görevleri Tamam: +{c} parça, +{p} puan alındı.', { c: COINS.dayBonus, p: POINTS.dayBonus }) : t('Üçü bitince +{c} parça ve +{p} puan. Yeni görevler gece yarısı.', { c: COINS.dayBonus, p: POINTS.dayBonus })}
+              </p>
+            </div>
           </section>
           {/* bu haftanın görevleri ve sandık */}
           <section className="flex flex-col gap-1.5 lg:min-h-0 lg:overflow-y-auto" aria-label={t('Bu Hafta')}>
@@ -248,14 +269,16 @@ export function GorevlerHub({
               </span>
             </div>
             {/* basamak izi: her hücre bir basamak; atkı basamağı renk örneğiyle */}
-            <ol className="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" aria-label={t('Basamaklar')}>
+            {/* basamak izi: beşer beşer beş sıra; geniş ekranda sütunun kalan boyunu doldurur */}
+            <ol className="season-ladder grid grid-cols-5 gap-1.5 lg:min-h-[150px] lg:flex-1 lg:auto-rows-fr" aria-label={t('Basamaklar')}>
               {Array.from({ length: SEASON_TIERS }, (_, i) => {
                 const k = i + 1
                 const r = tierReward(k)
                 const got = k <= tier
                 return (
-                  <li key={k} title={r.scarf ? scarfName(sScarf) : k === SEASON_TIERS ? t('+{c} parça ve {s} atkısı', { c: r.coins, s: scarfName(peak) }) : t('+{c} parça', { c: r.coins })} className={`flex aspect-square items-center justify-center border-2 text-[10px] font-bold leading-none ${got ? 'border-accent-2 bg-accent-2/25 text-cream' : 'border-line bg-ink/40 text-muted'}`}>
-                    {r.scarf ? <Swatch scarf={sScarf} size={14} /> : k === SEASON_TIERS ? <Swatch scarf={peak} size={14} /> : k % 5 === 0 ? r.coins : got ? '✓' : ''}
+                  <li key={k} title={r.scarf ? scarfName(sScarf) : k === SEASON_TIERS ? t('+{c} parça ve {s} atkısı', { c: r.coins, s: scarfName(peak) }) : t('+{c} parça', { c: r.coins })} className={`relative flex min-h-[30px] flex-col items-center justify-center gap-0.5 rounded-lg text-[12px] font-bold leading-none ${got ? 'bg-accent-2/25 text-cream shadow-[inset_0_0_0_1.5px_var(--color-accent-2)]' : k === tier + 1 ? 'bg-gold/10 text-gold shadow-[inset_0_0_0_1.5px_var(--color-gold)]' : 'bg-ink/40 text-muted shadow-[inset_0_0_0_1px_var(--color-line)]'}`}>
+                    <span className="absolute left-1.5 top-1 text-[9px] font-semibold opacity-60">{k}</span>
+                    {r.scarf ? <Swatch scarf={sScarf} size={18} /> : k === SEASON_TIERS ? <Swatch scarf={peak} size={18} /> : got ? '✓' : `+${r.coins}`}
                   </li>
                 )
               })}

@@ -31,7 +31,7 @@ import HeroPicker from '@/components/HeroPicker'
 import ScoreBoard, { Board } from '@/components/ScoreBoard'
 import Race from '@/components/Race'
 import { DNF, DailyEnd, DuelEnd, DuelSetup, DuelTurn, ModesHub, RuleSetup, duelLevel, duelTerms, type DailyResult, type DuelSetupValue } from '@/components/Modes'
-import { ChallengeEnd, ChallengeList, nextChallenge, type ChallengeResult } from '@/components/Challenges'
+import { ChallengeEnd, ChallengeList, MedalTrack, nextChallenge, type ChallengeResult } from '@/components/Challenges'
 import BookEnding from '@/components/BookEnding'
 import { BookMapScreen } from '@/components/BookMap'
 import { TournamentHub } from '@/components/Tournament'
@@ -2844,6 +2844,24 @@ export default function Game() {
       <blockquote className="mt-1 text-[14px] italic leading-relaxed">“{level.note}”</blockquote>
     </figure>
   )
+  /** geniş kartın defter sayfası: not ve yolun özeti; sütunda boş yer kalırsa sayfa uzar, köşede şehrin pulu */
+  const introPage = (
+    <figure className="notebook intro-page relative mt-1 flex flex-1 flex-col rotate-[-0.6deg] px-4 py-3">
+      <figcaption className="text-[14px] font-semibold text-[#8a3a24]">{t("GEZGİN’İN DEFTERİNDEN")}</figcaption>
+      <blockquote className="mt-1 text-[14px] italic leading-relaxed">“{level.note}”</blockquote>
+      {/* sayfanın ortası: aranan hatıranın üç çizimi (bulunanlar renkli, kalanlar kurşun kalem soluğu) */}
+      <div className="intro-page-finds flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 py-2">
+        <span className="flex items-end gap-3">
+          {[0, 1, 2].map((k) => <ItemIcon key={k} city={level.city} taken={!!introBest?.items[k]} size={64} />)}
+        </span>
+        <span className="text-[12px] font-semibold tracking-wide text-[#8a3a24]">
+          {t('Aranan: {item}', { item: level.item })} · {introBest ? introBest.items.filter(Boolean).length : 0}/3
+        </span>
+      </div>
+      <p className="intro-page-route pt-2.5 text-[13px] leading-snug text-[#5a4632]">{level.intro}</p>
+      <span aria-hidden className="intro-page-stamp">{plateOf(level).text}</span>
+    </figure>
+  )
   const introAbout = (
     <>
       {introNote}
@@ -2881,28 +2899,39 @@ export default function Game() {
       <HeroPicker size="lg" best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
     </div>
   )
-  const introFacts = (
-    <>
-      <Bestiary level={level} only="creatures" />
-      <div className="intro-boss mt-3 flex items-center gap-3 rounded-xl border border-line bg-ink/40 px-3 py-2">
-        <BossFigure city={level.city} className="h-[76px] w-[76px] shrink-0" />
-        <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-accent-2">{t('Şehrin Boss’u')}</p>
-          <p className="font-display text-xl leading-tight text-cream">{lang === 'en' ? BOSSES[level.city].nameEn : BOSSES[level.city].name}</p>
-          <p className="mt-0.5 text-[13px] leading-snug text-muted">{t('İşaretini bekle, yorulunca üstüne bas.')}</p>
-        </div>
-      </div>
-      <div className="intro-times mt-2 grid grid-cols-3 gap-2 text-center">
+  /** madalya hedefleri ve rekorun çizgisi: geniş ekranda skorların altı, daha darda boss'un altı */
+  const introMedals = (extra: string) => (
+    <div className={`intro-medals ${extra}`}>
+      <div className="grid grid-cols-3 gap-1.5 text-center">
         {(['altin', 'gumus', 'bronz'] as const).map((m, k) => (
-          <div key={m} className="rounded-xl bg-ink/40 px-1 py-2">
-            <p className="flex items-center justify-center gap-1.5 font-display text-lg leading-none text-cream">
+          <div key={m} className={`intro-medal ${m}`}>
+            <p className="flex items-center justify-center gap-1.5 font-display text-lg leading-none text-cream tabular-nums">
               <MedalBadge medal={m} />
               {formatSec(level.medals[k])}
             </p>
-            <p className="mt-1 text-[12px] text-muted">{t(['Altın', 'Gümüş', 'Bronz'][k])}</p>
+            <p className="mt-0.5 text-[12px] text-muted">{t(['Altın', 'Gümüş', 'Bronz'][k])}</p>
           </div>
         ))}
       </div>
+      <MedalTrack medals={level.medals} best={introBest?.timeMs} />
+    </div>
+  )
+  const introFacts = (
+    <>
+      {/* boss bir afiş: portresi sağda, adı ve kuralı solda; ortadaki boşluğu o doldurur */}
+      <div className="intro-boss relative flex min-h-[124px] flex-1 overflow-hidden rounded-2xl">
+        <BossFigure city={level.city} className="intro-boss-art absolute inset-y-0 right-0 h-full w-auto max-w-[62%] !rounded-none !ring-0" />
+        <div className="relative z-[1] mt-auto max-w-[64%] px-4 pb-3.5 pt-6">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-gold/90">{t('Şehrin Boss’u')}</p>
+          <p className="font-display text-[26px] leading-[1.05] text-cream [text-shadow:0_2px_0_#0c142b]">{lang === 'en' ? BOSSES[level.city].nameEn : BOSSES[level.city].name}</p>
+          <p className="mt-1 text-[13px] leading-snug text-cream/80">{t('İşaretini bekle, yorulunca üstüne bas.')}</p>
+          <p className={`intro-boss-state mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-bold ${save.bosses[level.id] ? 'bg-gold/20 text-gold' : 'bg-ink/60 text-muted'}`}>
+            {save.bosses[level.id] ? t('Boss Yenildi') : t('Boss Bekliyor')}
+          </p>
+        </div>
+      </div>
+      <Bestiary level={level} only="creatures" />
+      {introMedals('mt-3 min-[1280px]:wide:hidden')}
     </>
   )
 
@@ -3926,7 +3955,7 @@ export default function Game() {
             <CityBanner level={level} time={save.vakit?.[level.id] ?? 'gunduz'} index={levelBook ? levelBook.index : levelIdx} total={levelBook ? levelBook.book.levels.length : LEVELS.length} eyebrow={levelBook ? `${t(levelBook.book.name)} · ${levelBook.index + 1} / ${levelBook.book.levels.length} · ${t(level.difficulty)}` : undefined} height={104} short={84} wide={124} />
             {/* geniş ekranda sütunlar aynı yerde biter: solun son öbeği (yolda ne var, tuşlar) dibe yaslanır; 1280 px'ten genişte
                 skorlar üçüncü sütun, daha darda defter notunun yerinde */}
-            <div className="intro-columns wide:grid wide:grid-cols-[1.1fr_1fr] wide:gap-8 min-[1280px]:wide:grid-cols-[1.1fr_1fr_0.95fr] min-[1280px]:wide:gap-7">
+            <div className="intro-columns wide:grid wide:grid-cols-[1.1fr_1fr] wide:gap-7 min-[1280px]:wide:grid-cols-[1.05fr_1fr_0.9fr] min-[1280px]:wide:gap-6">
               <div className="min-w-0 wide:flex wide:flex-col">
                 <p className="-mt-1 text-[15px] font-semibold text-cream/80 [@media(max-height:500px)]:hidden tall:max-sm:text-[13px]">{level.subtitle}</p>
                 {/* bu şehrin durumu bir bakışta: geçildi mi, rekor, madalya, hatıra, pul, nazar, boss */}
@@ -3981,7 +4010,7 @@ export default function Game() {
                   )
                 })()}
                 <div className="mt-2 hidden min-h-0 wide:flex wide:flex-1 wide:flex-col">
-                  <div className="intro-paper hidden min-[1280px]:block">{introNote}</div>
+                  <div className="intro-paper hidden min-[1280px]:flex min-[1280px]:flex-[1_0_auto] min-[1280px]:flex-col">{introPage}</div>
                   <div className="relative mt-1 min-h-[168px] flex-1 min-[1280px]:hidden">
                     <div className="absolute inset-0 flex flex-col">{introBoard()}</div>
                   </div>
@@ -3995,11 +4024,15 @@ export default function Game() {
                 </div>
               </div>
               <div className="hidden min-h-0 min-w-0 wide:flex wide:flex-col">
-                <div className="intro-guide overlay-scroll min-h-0 overflow-y-auto">{introFacts}</div>
+                <div className="intro-guide overlay-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">{introFacts}</div>
                 {introHero}
               </div>
-              <div className="relative hidden min-w-0 min-[1280px]:wide:block">
-                <div className="absolute inset-0 flex flex-col">{introBoard()}</div>
+              <div className="hidden min-h-0 min-w-0 min-[1280px]:wide:flex min-[1280px]:wide:flex-col">
+                <div className="relative min-h-[150px] flex-1">
+                  <div className="absolute inset-0 flex flex-col">{introBoard()}</div>
+                </div>
+                <SectionTitle title={t('Madalyalar')} note={t('Rekorun ve sıradaki hedef')} tone="var(--color-gold)" className="mt-3" />
+                {introMedals('mt-2')}
               </div>
             </div>
             <details className="intro-more mt-3 border-2 [@media(max-height:500px)]:mt-2 border-line bg-ink/40 wide:hidden">

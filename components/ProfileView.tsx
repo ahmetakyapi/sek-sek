@@ -3,7 +3,7 @@
 import { cityThumb } from '@/game/paintings'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Portrait from '@/components/Portrait'
-import { MedalBadge } from '@/components/ui'
+import { MEDAL, MedalBadge } from '@/components/ui'
 import { ACHIEVEMENTS } from '@/lib/achievements'
 import { SCARVES, scarfFor } from '@/lib/extras'
 import { LEVELS } from '@/game/levels'
@@ -176,6 +176,39 @@ type Filter = 'hepsi' | 'altin' | 'tam' | 'eksik'
 type Sort = 'plaka' | 'sure' | 'sira'
 const lacking = (c: ProfileCity) => !(c.items === 3 && c.stamp && c.charm && c.boss)
 
+/** Madalya dolabı: bitirilen şehirlerin madalyaları üç sütunda (sütun boyu şehir payı); yan sütunun boş kalan boyunu doldurur */
+function MedalShelf({ data }: { data: ProfileData }) {
+  const t = useT()
+  const list = Object.values(data.cities)
+  const total = list.length
+  const kinds = (['altin', 'gumus', 'bronz'] as const).map((k) => ({ k, n: list.filter((c) => c.medal === k).length }))
+  const none = total - kinds.reduce((s, x) => s + x.n, 0)
+  return (
+    <section className="pf-card pf-medals" aria-label={t('Madalyalar')}>
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="pf-h">{t('Madalyalar')}</h3>
+        {none > 0 && (
+          <span className="text-[12px] text-muted">
+            {t('Madalyasız')} <b className="tabular-nums text-cream">{none}</b>
+          </span>
+        )}
+      </div>
+      <ul className="pf-medal-cols">
+        {kinds.map(({ k, n }) => (
+          <li key={k} style={{ ['--m' as string]: MEDAL[k].color, ['--mr' as string]: MEDAL[k].ring }}>
+            <MedalBadge medal={k} />
+            <span className="text-[13px] text-muted">{t(MEDAL[k].label)}</span>
+            <span className="pf-medal-bar" aria-hidden>
+              <span style={{ width: `${Math.max(3, Math.round((n / total) * 100))}%` }} />
+            </span>
+            <b className="tabular-nums">{n}</b>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /**
  * Yolcu profili: kimlik kartı (büyük portre, kombin, unvan, atkı, katılım, yol halkası), özet sayılar, vitrin ve
  * "Şehir Şehir" tablosu (süzgeç: Hepsi / Altın / %100 / Eksik; sıralama: plaka, süre, sıra; geçilmemiş şehirler tek
@@ -274,6 +307,8 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
         {actions && <div className="pf-actions">{actions}</div>}
 
         <TotalsGrid data={data} />
+
+        {done > 0 && <MedalShelf data={data} />}
 
         <section className="pf-card pf-showcase" aria-label={t('Vitrin')}>
           <div className="flex items-baseline justify-between gap-2">

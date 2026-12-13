@@ -177,14 +177,14 @@ export default function Bestiary({ level, only }: { level: LevelDef; /** canlıl
         {list.map((e) =>
           only === 'help' ? (
             // yetenek: tek satır (simge, ad, ne yaptığı); sol sütuna sığar
-            <li key={e.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-[#4a8ad8]/35 bg-[#4a8ad8]/10 py-0.5 pl-0.5 pr-2">
+            <li key={e.id} className="bst-item bst-help flex min-w-0 items-center gap-2 py-0.5 pl-0.5 pr-2">
               <Icon entry={e} small />
               <span className="min-w-0 text-[12px] leading-tight">
                 <strong className="font-display text-[13px] font-normal text-cream">{t(e.name)}</strong> <span className="text-[#9cc8ff]">{t(e.note)}</span>
               </span>
             </li>
           ) : (
-            <li key={e.id} className={`flex min-w-0 items-center gap-2 rounded-xl border py-1 pl-1 pr-2 ${e.friend ? 'border-[#4f9a5a]/60 bg-[#4f9a5a]/10' : 'border-[#eb7779]/30 bg-[#c8283a]/10'}`}>
+            <li key={e.id} className={`bst-item flex min-w-0 items-center gap-2 py-1 pl-1 pr-2 ${e.friend ? 'bst-friend' : 'bst-foe'}`}>
               <Icon entry={e} />
               <span className="leading-tight">
                 <span className="block font-display text-[13px] text-cream">{lang === 'en' ? (CREATURE_NAMES_EN[e.key] ?? t(e.name)) : e.name}</span>

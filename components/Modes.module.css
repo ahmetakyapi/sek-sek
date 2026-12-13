@@ -373,7 +373,7 @@ span.marker { background-color: var(--color-teal); }
   .layout[data-home] .daily :global(.pixel-btn.primary) { padding-inline: 6px; }
 }
 
-/* Az sonuçta boş kalan sol alt bölüme sıralama geçer. Parkur aynı tarafta büyür. */
+/* Az sonuçta (süzgeçte 4, Hepsi'nde 6 parkura dek: Yetenek Parkurları) boş kalan sol alt bölüme sıralama geçer. Parkur aynı tarafta büyür. */
 @media (min-width: 900px) and (min-height: 600px) {
   .focused {
     grid-template-rows: auto minmax(140px, 1fr);

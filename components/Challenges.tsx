@@ -255,7 +255,7 @@ export function ChallengeList({ powers, rage: rageList, rooms, best, finished, p
           </div>
         )}
         {/* geniş ekranda liste iki sütun: sol ve sağ aynı boyda biter, panel ekranı boydan boya uzamaz */}
-        <div className={`${filter !== 'all' && shown.length <= 4 ? styles.focused : ''} mt-3 grid min-h-0 flex-1 gap-4 max-sm:grid-rows-[minmax(120px,1fr)_auto] max-sm:gap-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] wide:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] short:mt-1.5 short:grid-cols-2 short:gap-3`}>
+        <div className={`${shown.length <= (filter === 'all' ? 6 : 4) ? styles.focused : ''} mt-3 grid min-h-0 flex-1 gap-4 max-sm:grid-rows-[minmax(120px,1fr)_auto] max-sm:gap-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] wide:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] short:mt-1.5 short:grid-cols-2 short:gap-3`}>
           <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
             {(targets.fresh.length || targets.medals.length) > 0 && (
               <div className={styles.filters} role="group" aria-label={t('Parkur Hedefi')}>
@@ -425,7 +425,7 @@ function ChallengeCard({ c, open, cityDone, best, tone, badge, onStart }: { c: C
  * Madalya çizgisi: soldan sağa süre (0 → bronzun biraz ötesi); altın, gümüş, bronz işaretleri ve oyuncunun rekoru.
  * Sıradaki madalyaya ne kadar kaldığını yazar. Rekor yoksa yalnız hedefler görünür.
  */
-function MedalTrack({ medals, best }: { medals: [number, number, number]; best?: number }) {
+export function MedalTrack({ medals, best }: { medals: [number, number, number]; best?: number }) {
   const t = useT()
   const lng = useLang()
   const goal = best ? nextMedal(medals, best) : null

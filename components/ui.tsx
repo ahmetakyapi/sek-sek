@@ -51,7 +51,7 @@ export { medalFor, type Medal } from '@/components/medal'
 import type { Medal } from '@/components/medal'
 
 /** `mark`: renk körü paletinde rozetin içinde görünen sıra rakamı (globals.css `.cb-mark`) */
-const MEDAL: Record<Medal, { label: string; color: string; ring: string; mark: string }> = {
+export const MEDAL: Record<Medal, { label: string; color: string; ring: string; mark: string }> = {
   altin: { label: 'Altın', color: '#ffcc66', ring: '#b8862a', mark: '1' },
   gumus: { label: 'Gümüş', color: '#d7dde6', ring: '#8f99a8', mark: '2' },
   bronz: { label: 'Bronz', color: '#d08a52', ring: '#8a5530', mark: '3' },

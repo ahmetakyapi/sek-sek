@@ -29,6 +29,23 @@ yolcu, lidere fark, "Profil Bağlantısını Kopyala" (`ProfileLink`), "◌ Haya
 Veri mevcut `GET /api/scores?level=<şehir>` (sunucu değişmedi); saf mantık, kısa ömürlü önbellek (20 sn), uçuştaki isteğin paylaşımı ve iptal `lib/cityScores.ts` (`tests/cityScores.test.ts`); `useCityScores` şehir değişince yeniden
 yükler, hata + Tekrar Dene, boş durum "İlk Rekoru Sen Koy". Bayrak başına süre API'de yok (hayalet dosyasında var, listede değil), bu yüzden ayrıntıda gösterilmez. Şehirler listesinde lider ve sıra toplu uçtan gelir ("Listede sıran"). Şehirler ekranı: başlıkta özet şeridi (`CityStats`), listede arama ve "oynamaya değer" süzgeçleri (`lib/cityFilter.ts`: Oynanmadı, Eksik Hatıra, Altın Yok; düzenli 2×2 ızgara, tek çip alta kaymaz; testi `tests/cityFilter.test.ts`), listede üstüne gelinen şehir haritada öne çıkar (`TurkeyMap peek`; kart yalnız fare ve klavye odağıyla açılır). Skor Tablosu: geniş tabloda ilk üç podyumda (ikinci, birinci, üçüncü; taç, ◌ Yarış), liste dördüncüden sürer; dar ve alçak ekranda podyum gizli, ilk üç listede. Mücadele kartı: madalya çizgisi (`MedalTrack`: işaretler + rekorun + sıradaki madalyaya kalan) ve eğilen parkur görseli (`components/useTilt.ts`, ana menü kartpostalıyla ortak). **Sütunlar eşit biter (kullanıcı kararı, 23 Kasım 2026):** yan yana sütunlu her ekranda (bölüm sonu, şehir kartı, Defter, düzenleyici) sütunların alt kenarı aynı hizada olur; kısa kalan sütunun son öbeği `mt-auto` ile dibe yaslanır (sütun `flex flex-col`). Bölüm sonu: süre sayarak gelir (`components/CountUp.tsx`), mühür basılır (`.seal-slam`), puan sayarak dolar. Düzenleyici: `.ed-shell` / `.ed-top` / `.ed-panel` / `.ed-canvas` (globals.css), Oyna düğmesi `cta`.
 
+**Boşluk doldurulur, anlamla (13 Aralık 2026, kullanıcı: şehir kartı ekran görüntüsü, "boşlukları mantıklı şekilde doldur … premium ve sanatsal olsun", "başka menülerde de bu detaylar kabul edilemez").**
+Sütunların eşit bitmesi yetmez: kısa sütunun altında büyük boş alan kalırsa oraya o ekranın kendi verisinden görsel bir öbek girer
+(dolgu kutusu, tekrar eden bilgi ya da süs değil). Kalıplar:
+- **Şehir kartı** (`Game.tsx` intro): boss afişi (`.intro-boss`: sağda `BossFigure` sola doğru maskeyle silinir, solda "Şehrin Boss'u", ad,
+  durum hapı; 810 px'ten alçakta hap gizli), altında canlılar; 1280 px+ üç sütunda üçüncü sütun skor listesi + "Madalyalar" (`introMedals`:
+  altın/gümüş/bronz hücreleri + `MedalTrack`, Challenges'tan export); defter sayfası (`introPage`) not, aranan hatıraların büyük çizimleri
+  (`intro-page-finds`, alınan dolu), rota cümlesi ve plaka damgası (`.intro-page-stamp`). Kart en çok 800 px boyunda.
+- **Görevler:** Bugün sütununun dibinde üç dilimli halka (`DayRing`) + bonus kartı (`day-prize`), Sezon Yolu basamakları kalan boyu
+  eşit satırlarla doldurur (5 sütun, basamak no köşede, sıradaki altın).
+- **Profil** (Defter → Profil, `fit`): toplamlar ile Vitrin arasında **Madalyalar** dolabı (`MedalShelf`: madalya başına yatay çubuk,
+  bitirilen şehre oran; 760 px'ten alçakta ve telefonda gizli).
+- **Mağaza → Vitrin:** kartlar kalan boyu doldurur, resim alanı büyür (`Shop.module.css` `.dealPage`).
+- **Mücadele listeleri:** az parkurda (Hepsi'nde ≤6, süzgeçte ≤4) `focused` düzeni: sıralama listenin altına, parkur kartı sağda tam boy.
+- **Kilitli yolcu kartı** (`HeroPicker`): ilerlemeli koşulda kartta yalnız kilit + ilerleme hapı (koşul metni üç satıra sıkışıyordu);
+  metin üstüne gelince/dokununca notta (`hero-locked-note`) ve `title`/`aria-label`da. İlerlemesiz koşul ("Atina'yı Bitir") kartta kalır.
+Bakış: `node scripts/audit-menus.cjs --goster` görüntülerinde her sütunun dibine bak; boşluk varsa ekranın verisinden ne gösterilebileceğini düşün.
+
 **Yolcu galerisi.** `TravellerArt` tam boy çizim, portre ve oynanabilir kişilerde kapak sunar. PNG çizim dosyasıdır.
 Giyilen kombini Mağaza, oyun ve canlı `Portrait` gösterir. Hikâye Gezisi konuşmasında yer darsa kare portre kullanılır.
 Defterde tanışılmış kişiye dokununca aynı galeri açılır. Çizimi görmek kilit veya cüzdanı değiştirmez.
