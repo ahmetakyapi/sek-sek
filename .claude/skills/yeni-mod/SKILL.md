@@ -46,7 +46,7 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
 
 ## 5. Kanıt
 
-- `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, çalışırken `npm run test:hizli` (~25 sn), push'tan önce tam `npm test`.
+- `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, push'tan önce `npm run test:degisen` (etkilenen testler; tam `npm test` ~25 sn).
 - [Ekran turunda](../ekran-turu/SKILL.md) Modlar kutucuğunu ve yeni ekranı altı boyutta incele.
   `scripts/audit-menus.cjs` içindeki `SCREENS` listesine yeni akışı ekle. Mola, Devam Et ve Çıkış'ı denetle.
 - Fizik bayrağı eklediysen `*_OK` listesindeki her şehirde `npx tsx scripts/verify-rage.ts <kip> <şehir>` (şehirleri ayrı süreçlerde, `xargs -P`).

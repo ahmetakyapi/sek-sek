@@ -552,6 +552,11 @@ const tileOf = (w: World, tx: number, ty: number) => {
   return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 
+/** derinlik gölgesinin en koyusu ve yüzeyden içeri koyulaşma hızı: kütle çabuk sakinleşir, göz yürünen kenarda kalır
+ * (14 Aralık 2026, kullanıcı: zemin ile arka plan aynı tonda, ayrı dursun) */
+const DEEP_MAX = 0.82
+const DEEP_RATE = 0.4
+
 export class TerrainHD {
   /** hücre önbelleği (anahtar: parça * 64 + bant; null: boş gök, çizilecek bir şey yok). Map sırası en son kullanılanı sona alır. */
   // Aynı bölümde iki doku karışmasın. Yükleme gecikirse mevcut boya dokusu bütün koşu boyunca korunur.
@@ -1008,7 +1013,7 @@ export class TerrainHD {
     const d = this.depth[y * this.w.cols + x] / 5
     if (d <= 1) return 0
     // doyan eğri: yüzeyin hemen altında yumuşak başlar, dipte sert bir eşiğe çarpmadan sakinleşir
-    return Math.max(0, 0.8 * (1 - Math.exp(-(d - 1) * 0.26)) + (hash(tx >> 1, ty >> 1, 91) - 0.5) * 0.05)
+    return Math.max(0, DEEP_MAX * (1 - Math.exp(-(d - 1) * DEEP_RATE)) + (hash(tx >> 1, ty >> 1, 91) - 0.5) * 0.05)
   }
 
   /**

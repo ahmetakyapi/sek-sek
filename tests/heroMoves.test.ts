@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FLIP_T, flipAt, hopAt, moveStyle } from '@/game/heroMoves'
+import { FLIP_ROOM, FLIP_T, flipAt, hopAt, moveStyle, trickInto, wantsFlip, type Trick } from '@/game/heroMoves'
 import { CABLE_Y, POSES, ROPE_HIGH, ROPE_X, airPoseInto, cablePose, climbPose, dashPoseInto, handPos, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
 import { demoPose, newDemo } from '@/game/stance'
 import { LEVELS } from '@/game/levels'
@@ -181,5 +181,37 @@ describe('hareket üslubu', () => {
       expect(moveStyle(k).stride).toBeGreaterThan(0.9)
       expect(moveStyle(k).stride).toBeLessThan(1.1)
     }
+  })
+})
+
+describe('takla kuralı tutarlı', () => {
+  it('koşarken tam zıplamada her seferinde, durarak ya da kısa zıplamada hiç', () => {
+    expect(wantsFlip(1, 1, 200)).toBe(true)
+    expect(wantsFlip(-0.8, 0.95, 200)).toBe(true)
+    expect(wantsFlip(0.2, 1, 200)).toBe(false)
+    expect(wantsFlip(1, 0.5, 200)).toBe(false)
+    expect(wantsFlip(1, 1, FLIP_ROOM - 1)).toBe(false)
+  })
+})
+
+describe('kapak gösterisi', () => {
+  const trick: Trick = { dy: 0, dx: 0, rot: 0, air: 0, land: 0 }
+  it('döngü dışında poz değişmez; Lina havada tam takla atar, Teo öne atılıp döner', () => {
+    const base = newPose()
+    expect(trickInto('lina', -1, base, newPose(), trick)).toBe(base)
+    expect(trickInto('lina', 2, base, newPose(), trick)).toBe(base)
+    trickInto('lina', 0.6, base, newPose(), trick)
+    expect(trick.dy).toBeGreaterThan(0.3)
+    expect(trick.rot).toBeGreaterThan(Math.PI * 0.6)
+    trickInto('lina', 0.99, base, newPose(), trick)
+    expect(trick.rot).toBeCloseTo(Math.PI * 2, 1)
+    trickInto('teo', 0.5, base, newPose(), trick)
+    expect(trick.dx).toBeGreaterThan(0.15)
+    expect(trick.dy).toBe(0)
+    trickInto('teo', 1.1, base, newPose(), trick)
+    expect(trick.dx).toBe(0)
+    trickInto('uktun', 0.6, base, newPose(), trick)
+    expect(trick.rot).toBe(0)
+    expect(trick.dy).toBeGreaterThan(0.2)
   })
 })

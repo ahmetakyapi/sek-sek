@@ -27,7 +27,8 @@ paths:
   önbellekten, sayfalar önce ağdan (çevrimdışında önbellekteki `/`), `/api/*` hiç önbelleğe girmez. Önbelleğe giren yolların
   davranışını değiştirirsen `VERSION`ı artır. "Ana Ekrana Ekle" `lib/useInstallPrompt.ts` → Ayarlar.
 - Vercel Analytics + Speed Insights `components/Telemetry.tsx`: adresin sorgu kısmı silinerek gönderilir (`?yaris=` ad, `?ozel=` harita taşır).
-- CI (`.github/workflows/ci.yml`): tek iş; typecheck → city-check → test → build → yalnız değişen şehirlerde (motor değiştiyse
+- CI (`.github/workflows/ci.yml`): tek iş; typecheck → city-check → etkilenen testler (`scripts/degisen.ts --test --taban <PR tabanı>`;
+  yapılandırma, CI ya da seçici değiştiyse ya da elle "hepsi" ile bütün testler) → build → yalnız değişen şehirlerde (motor değiştiyse
   her defterden bir nöbetçi şehir; `scripts/ci-cities.ts`) verify-levels → verify-respawn → bossbot → verify-chase. Şehir listesi tutulmaz.
   Bütün şehir taraması yalnız elle (workflow_dispatch, `hepsi`). Dakika bütçesi kuralı CLAUDE.md "CI ve test bütçesi"nde.
 

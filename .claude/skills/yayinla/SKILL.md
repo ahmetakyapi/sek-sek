@@ -13,13 +13,12 @@ Değişen şehirler `$ARGUMENTS`. `main` dalına push Vercel dağıtımı başla
 
 - Tüm ajanların değişiklikleri geldikten sonra `git status --short`, `git diff --check` ve değişen dosyaları gözden geçir.
   İlgisiz kullanıcı değişikliklerini, sırları ve geçici dosyaları dışarıda tut.
-- [Altın kurallardaki](../../../CLAUDE.md#altın-kurallar) zinciri sırayla uygula. Derlemeden önce şehir kontrollerini
-  `HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>` ile çalıştır. Bu seçenek betikteki tam test ile derleme tekrarını kaldırır.
-  Kimlik verilmezse betik `LEVELS` üzerinden Türkiye'yi tarar. Yurt dışı için ilgili kimlikleri açıkça ver.
-  Ortak fizik ya da çözücü değişikliğinde etkilenen defterleri `ALL_LEVELS` üzerinden kapsa.
-- `npm run verify:levels` ve `verify:respawn` 107 şehri tek süreçte tarar; yavaş şehirlerle (Konya ~10 dk) bir saati aşar.
-  İkisi de tek şehir kimliği alır: kimlikleri `ALL_LEVELS`'tan çıkarıp `xargs -P4 -I{} npx tsx scripts/verify-levels.ts {}` ile çekirdek
-  sayısı kadar paralel koş, ağır tarayıcı ölçümlerini (`verify-perf`) aynı anda koşma (13 Aralık 2026).
+- [Altın kurallardaki](../../../CLAUDE.md#altın-kurallar) zinciri sırayla uygula: `npm run typecheck` → `npm run test:degisen` → `npm run build`.
+  Önce `npx tsx scripts/degisen.ts --plan` ile etkilenen testleri ve şehirleri gör. Yalnız çizim, arayüz ya da metin değiştiyse şehir
+  taraması koşmaz (14 Aralık 2026: 107 şehri her yayında taramak saatler alıyordu ve çizim değişikliğinde hiçbir şey yakalamıyordu).
+  Ortak fizik ya da çözücü değişikliğinde `npm run test:degisen -- --hepsi` bütün testleri ve bütün şehirleri dörderli paralel tarar;
+  ağır tarayıcı ölçümlerini (`verify-perf`) aynı anda koşma. Değişen şehirlerde boss, kovalamaca ve zorluk için
+  `HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>`.
 - Yeni veya değişen şehirde `verify-chase`, `audit-difficulty`, `audit-clearance` ve `npx tsx scripts/city-check.ts <id>` sonuçlarına bak.
   API için [sunucu kurallarını](../../rules/sunucu.md), ağır paket ve sunucu dosyası değişikliğinde [yayın boyutunu](../../rules/yayin.md) denetle.
 - Görsel değişiklikte [ekran turunu](../ekran-turu/SKILL.md) izle. Kamera ve çizim için [akıcılık kurallarını](../../rules/akicilik.md) uygula.

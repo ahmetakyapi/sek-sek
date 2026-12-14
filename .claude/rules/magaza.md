@@ -56,9 +56,11 @@ Poz tamponları `HeroAnim.out/tmp`, `Renderer.ghostPose`: kare başına poz nesn
 kalkışta daha çok uzama, tepede yuvarlaklaşma. Mağaza önizlemesi `demoPose` (Döngü, Dur, Koş, Zıpla) oyundaki pozla aynı kodu kullanır.
 
 **360° önizleme (26 Kasım 2026).** `components/HeroTurntable.tsx`: sürükle, ←/→ (çeyrek tur), Döndür; dört görüş (yan sağ, ön, yan sol,
-arka) arasında kısa yatay sıkıştırma + çapraz geçiş (en dar anda gövdenin ~%62'si dolu). Önden ve arkadan tam boy çizim yalnız Mağaza
+arka) arasında hacimli dönüş + kısa çapraz geçiş (14 Aralık 2026, kullanıcı: önizleme de kâğıt gibi dönmesin): yan görüş komşusuna
+yaklaştıkça oyundaki `drawHero` `yaw`'ıyla üç çeyreğe döner (öne dönerken göğüs bize, arkaya dönerken sırt; `YAW_SQUEEZE` %22 daralma),
+ön ve arka görüş geçişte yalnız %20 daralır (`FRONT_SQUEEZE`); eskiden bütün gövde %62'ye eziliyordu. İki görüş yalnız ortada üst üste biner. Önden ve arkadan tam boy çizim yalnız Mağaza
 içindir: `game/heroTurn.ts` `drawHeroTurn`; yüz portrenin parçalarından (`portraitDraw.ts` `drawTurnHead`), sırt eşyası oyundaki yan
-çizimden (`heroDraw.ts` `drawBackGear`). Oyundaki karakter yan görünüşte kalır. Yeni aksesuar ya da görünüm eklerken dört görüşte de bak.
+çizimden (`heroDraw.ts` `drawBackGear`). Oyundaki karakter yan görünüşte kalır, yalnız yön değiştirirken bir an önden görünür (`.claude/rules/cizim.md` "Dönüş hacimlidir"). Yeni aksesuar ya da görünüm eklerken dört görüşte de bak.
 Karakter galerisinde yazısız orijinal çizim indirilir. Mağazada saç, atkı ve satın alınan parçalar canlı çizimle gösterilir.
 Portrelerin ilk karesi önbellekte (`components/Portrait.tsx`): sekme geçişinde boş kare yok.
 

@@ -56,7 +56,32 @@ export function loadArt(name: string): Painting | null {
 }
 
 /** Ağır kırpma ve renklendirme yalnızca boyut veya resim değişince yapılır. */
-export function paintBackdrop(canvas: HTMLCanvasElement, art: Painting) {
+/** manzara ile zeminin ayrımı: renk uzaklığı bunun altındaysa pus güçlenir (0..441, RGB uzaklığı) */
+const SEPARATE = 150
+
+/**
+ * Hava perspektifi (14 Aralık 2026, kullanıcı: arka plan göz yoruyor, zemin ve engellerle aynı renkte): manzara biraz
+ * soldurulur ve açık bir pusla geri itilir. Ne kadar güçlü olduğu şehre göre hesaplanır: manzaranın oynanılan alt yarısının
+ * ortalaması zeminin taş rengine (`tile`) yakınsa pus güçlenir ve taşın tersine çalar (sıcak taşa serin mavi, serin taşa ılık
+ * krem). Saf işlev: `tests/backdrop.test.ts`.
+ */
+export function backdropHaze(avg: readonly [number, number, number], tile: readonly [number, number, number]) {
+  const dist = Math.hypot(avg[0] - tile[0], avg[1] - tile[1], avg[2] - tile[2])
+  const near = Math.max(0, Math.min(1, 1 - dist / SEPARATE))
+  const warmTile = tile[0] + tile[1] * 0.3 > tile[2] * 1.45
+  return {
+    fade: 0.3 + 0.22 * near,
+    air: 0.16 + 0.16 * near,
+    tint: (warmTile ? [184, 198, 228] : [236, 222, 196]) as [number, number, number],
+  }
+}
+
+const hexRgb = (h: string): [number, number, number] => {
+  const n = parseInt(h.slice(1), 16)
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+export function paintBackdrop(canvas: HTMLCanvasElement, art: Painting, tile = '#9a7a5a') {
   const { image, name } = art
   const sky = name === 'gok'
   if (!sky) canvas.width += Math.round(canvas.width * 0.095)
@@ -80,6 +105,28 @@ export function paintBackdrop(canvas: HTMLCanvasElement, art: Painting) {
   c.drawImage(image, x, y, w, h)
   c.restore()
   if (!sky) {
+    // manzaranın alt yarısının ortalaması (zemin orada durur): küçük tuvale indirilip ortalanır, kurulumda tek sefer
+    const probe = document.createElement('canvas')
+    probe.width = 24
+    probe.height = 12
+    const pc = probe.getContext('2d', { willReadFrequently: true })!
+    pc.imageSmoothingQuality = 'high'
+    pc.drawImage(canvas, 0, height * 0.45, width, height * 0.55, 0, 0, 24, 12)
+    const px = pc.getImageData(0, 0, 24, 12).data
+    const avg: [number, number, number] = [0, 0, 0]
+    for (let i = 0; i < px.length; i += 4) for (let j = 0; j < 3; j++) avg[j] += px[i + j] / 288
+    const { fade, air, tint } = backdropHaze(avg, hexRgb(tile))
+    c.globalCompositeOperation = 'saturation'
+    c.fillStyle = `rgba(128,128,128,${fade})`
+    c.fillRect(0, 0, width, height)
+    c.globalCompositeOperation = 'source-over'
+    const [r, g, b] = tint
+    const veil = c.createLinearGradient(0, 0, 0, height)
+    veil.addColorStop(0, `rgba(${r},${g},${b},${air * 0.6})`)
+    veil.addColorStop(0.62, `rgba(${r},${g},${b},${air})`)
+    veil.addColorStop(1, `rgba(${r - 30},${g - 30},${b - 20},${air * 0.7})`)
+    c.fillStyle = veil
+    c.fillRect(0, 0, width, height)
     const haze = c.createLinearGradient(0, 0, 0, height)
     haze.addColorStop(0.27, '#28304100')
     haze.addColorStop(0.75, '#28233447')

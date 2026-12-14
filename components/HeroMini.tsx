@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
 import { drawHero, newPose } from '@/game/heroDraw'
+import { moveStyle, trickInto, type Trick } from '@/game/heroMoves'
 import { idlePose, signatureOf } from '@/game/stance'
 
 interface ScarfColor {
@@ -18,6 +19,13 @@ const LOOP = 9.6
 const HOP = 0.55
 /** silüet rengi (kilitli yolcu) */
 const SHADOW = '#1d1828'
+/** gösterinin döngüdeki yeri (sn): imza hareketinden (en uzunu 4,8 sn) sonra */
+const TRICK_AT = 6.2
+/** gösteride figürün tuvaldeki boyu (tuval yüksekliğinin oranı): üstte takla ve zıplayış payı */
+const ROOMY = 0.6
+/** izlerin renkleri: Defne'nin baharatı, Lale'nin boyası */
+const SPICE = ['#c8321e', '#e0a526', '#7c9a3c']
+const PAINT = ['#e2574c', '#3f8fd2', '#f0c23a', '#5fb27a']
 
 /**
  * Yolcu seçicinin canlı küçük figürü: oyundaki çizim ve bekleme kodu (nefes, göz kırpma, imza hareketi: Lina keman çalar, Teo
@@ -27,7 +35,11 @@ const SHADOW = '#1d1828'
 /** kartlar aynı anda aynı hareketi yapmasın: yolcuya göre kayık saat (sn) */
 const OFFSET: Record<CharacterId, number> = { uktun: 6.1, memo: 2.2, lina: 0, teo: 4.8, defne: 1.3, ayaz: 3.6, lale: 5.4 }
 
-export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; kit?: Kit; locked?: boolean; hop?: number; className?: string }) {
+/**
+ * `tricks`: kapaktaki gösteri. Figür tuvalde daha küçük durur (üstte pay) ve döngüde bir kez yolcunun kendi hamlesini yapar
+ * (heroMoves `trickInto`: Lina takla, Teo omuz hamlesi, Ayaz horon sekmesi); Defne baharat, Lale boya, Ayaz yay izi bırakır.
+ */
+export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tricks = false, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; kit?: Kit; locked?: boolean; hop?: number; tricks?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const kitRef = useRef(kit)
   kitRef.current = kit
@@ -44,6 +56,9 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, clas
     const cv = ref.current
     if (!cv) return
     const pose = newPose()
+    const tmp = newPose()
+    const trick: Trick = { dy: 0, dx: 0, rot: 0, air: 0, land: 0 }
+    const trail = moveStyle(id).trail
     const sig = signatureOf(id)
     // kartlar aynı anda aynı hareketi yapmasın: yolcuya göre kayık saat
     const offset = OFFSET[id]
@@ -52,17 +67,29 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, clas
       const t = still ? 0.3 : elapsed + offset
       // bekleme: imza hareketi olan yolcu döngünün başında onu yapar, öbürleri duruşun küçük hareketlerini
       idlePose(pose, undefined, still ? 0 : 3 + (t % LOOP), t, sig)
-      let dy = 0
+      const size = h * (tricks ? ROOMY : 0.84)
+      const base = h - h * 0.05 * (size / (h * 0.84))
+      const body = tricks && !still ? trickInto(id, (t % LOOP) - TRICK_AT, pose, tmp, trick) : pose
+      let dy = tricks && !still ? trick.dy * size : 0
       let sx = 1
       if (hopping) {
         const u = (now - hopAt.current) / (HOP * 1000)
         dy = Math.sin(Math.PI * u) * 0.16 * h
         sx = Math.cos(Math.PI * 2 * u)
-        pose.mood = 'happy'
+        body.mood = 'happy'
       }
-      // yumuşak temas gölgesi figürden ayrı: zıplarken yerde kalır
-      const size = h * 0.84
-      drawHero(c, id, pose, w * 0.44, h * 0.95 - dy, size, false, t, { moving: false, sx: Math.abs(sx) < 0.08 ? 0.08 : sx, scarf: color, scarfS: shade, acc: kitRef.current })
+      const x = tricks ? w * 0.5 + trick.dx * size : w * 0.44
+      if (tricks && !still && trail) drawTrail(c, trail, x, base, size, trick, t)
+      c.save()
+      if (trick.rot && tricks && !still) {
+        // takla: gövdenin ortası çevresinde (oyundaki gibi)
+        const py = base - dy - size * 0.5
+        c.translate(x, py)
+        c.rotate(trick.rot)
+        c.translate(-x, -py)
+      }
+      drawHero(c, id, body, x, base - dy, size, false, t, { moving: false, sx: Math.abs(sx) < 0.08 ? 0.08 : sx, scarf: color, scarfS: shade, acc: kitRef.current, flow: trick.rot ? 1 : 0 })
+      c.restore()
       if (locked) {
         c.globalCompositeOperation = 'source-atop'
         c.fillStyle = SHADOW
@@ -70,7 +97,45 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, clas
         c.globalCompositeOperation = 'source-over'
       }
     }, locked)
-  }, [id, locked, color, shade, key])
+  }, [id, locked, color, shade, key, tricks])
 
   return <canvas ref={ref} className={className} aria-hidden />
+}
+
+/** gösterinin izi: Ayaz'ın altında iki yay çizgisi, Defne'den savrulan baharat, Lale'nin inişinde boya damlaları */
+function drawTrail(c: CanvasRenderingContext2D, trail: NonNullable<ReturnType<typeof moveStyle>['trail']>, x: number, base: number, size: number, k: Trick, t: number) {
+  const s = size / 100
+  c.save()
+  if (trail === 'bow' && k.air > 0.05) {
+    c.globalAlpha = Math.min(1, k.air * 1.4) * 0.7
+    c.strokeStyle = '#fff1cf'
+    c.lineWidth = 2.2 * s
+    c.lineCap = 'round'
+    for (const r of [14, 22]) {
+      c.beginPath()
+      c.arc(x, base - k.dy * size + r * s * 0.2, r * s, Math.PI * 0.2, Math.PI * 0.8)
+      c.stroke()
+    }
+  } else if (trail === 'spice' && k.air > 0.05) {
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.39 + t * 0.6
+      const r = (18 + ((i * 7) % 13)) * s * (0.6 + k.air * 0.6)
+      c.globalAlpha = k.air * 0.9
+      c.fillStyle = SPICE[i % SPICE.length]
+      c.beginPath()
+      c.arc(x + Math.cos(a) * r, base - k.dy * size - 30 * s + Math.sin(a) * r * 0.7, (1.6 + (i % 3) * 0.5) * s, 0, Math.PI * 2)
+      c.fill()
+    }
+  } else if (trail === 'paint' && k.land > 0) {
+    const u = 1 - k.land
+    for (let i = 0; i < 6; i++) {
+      const dir = (i - 2.5) / 2.5
+      c.globalAlpha = Math.min(1, k.land * 1.6)
+      c.fillStyle = PAINT[i % PAINT.length]
+      c.beginPath()
+      c.ellipse(x + dir * (10 + 26 * u) * s, base - (Math.sin(Math.PI * Math.min(1, u * 1.4)) * 16 - 1) * s, (2.6 - Math.abs(dir)) * s, (1.8 - Math.abs(dir) * 0.6) * s, 0, 0, Math.PI * 2)
+      c.fill()
+    }
+  }
+  c.restore()
 }

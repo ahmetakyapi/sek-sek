@@ -3536,6 +3536,7 @@ export default function Game() {
               setScreen(s)
             }}
             onMusic={() => toggle('music')}
+            onHero={(id) => (ui(), patch({ character: id }))}
             langSwitch={
               <span className="flex shrink-0 items-center gap-0.5" role="group" aria-label={t('Dil')}>
                 {(['tr', 'en'] as const).map((l) => (
@@ -3863,12 +3864,15 @@ export default function Game() {
                     className="city-search w-full px-3 py-1.5 text-[14px] text-cream placeholder:text-muted"
                   />
                   {/* dört süzgeç düzenli ızgarada: geniş yerde tek satır, dar panelde 2×2; yazı kesilmez, tek çip alta kaymaz */}
-                  <div className="grid grid-cols-2 gap-1.5 min-[1700px]:grid-cols-4" role="group" aria-label={t('Süzgeç')}>
+                  {/* sütun sayısı ekrana değil panelin genişliğine bağlı (geniş ekranda dar panelde çipin yazısı kenara taşıyordu) */}
+                  <div className="@container">
+                  <div className="grid grid-cols-2 gap-1.5 @[46rem]:grid-cols-4" role="group" aria-label={t('Süzgeç')}>
                     {CITY_FILTERS.map(([k, label]) => (
                       <button key={k} type="button" className="mode-filter min-w-0 whitespace-nowrap text-center" aria-pressed={cityFilter === k} onClick={() => setCityFilter(k)}>
                         {t(label)}
                       </button>
                     ))}
+                  </div>
                   </div>
                   {/* süzgeç seçiliyken: ne eksik, nasıl tamamlanır (özet şeridine basınca da gelir) */}
                   <FilterHint save={save} ranks={cityRanks} filter={cityFilter} onPick={(i) => loadLevel(i)} onClear={() => setCityFilter('all')} />
@@ -3913,7 +3917,9 @@ export default function Game() {
                           </span>
                           <span className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2.5 short:px-2.5">
                             <span className="min-w-0">
-                              <span className="block font-display text-base leading-tight break-words">{displayName(l)}</span>
+                              {/* ad büyük, lakap altında küçük: "Kırıkkale (Çeliğin ve …)" başlıkta üç satıra sıkışıyordu */}
+                              <span className="block font-display text-base leading-tight break-words">{l.name}</span>
+                              {l.nickname && <span className="block text-[12px] font-semibold leading-snug text-gold/90 text-pretty">{localize(l, lang).nickname}</span>}
                               <span className="block text-[12px] leading-snug text-muted">
                                 {localize(l, lang).subtitle}
                                 <span className={`ml-2 inline-block rounded-md border px-1.5 py-px align-middle text-[12px] font-bold ${DIFF_TONE[l.difficulty]}`}>{t(l.difficulty)}</span>

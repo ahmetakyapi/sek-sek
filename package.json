@@ -11,7 +11,7 @@
     "ios": "npm run build:ios && cap open ios",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:hizli": "HIZLI=1 vitest run",
+    "test:degisen": "tsx scripts/degisen.ts",
     "verify:levels": "tsx scripts/verify-levels.ts",
     "verify:respawn": "tsx scripts/verify-respawn.ts",
     "verify:boss": "tsx scripts/bossbot.ts",

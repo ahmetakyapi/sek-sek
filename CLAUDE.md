@@ -19,9 +19,12 @@ Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. O
 
 1. **Tek commit.** İsteğin tüm parçalarını tamamla. Yayın yetkisi ve doğrulama varsa ana oturum tek anlamlı commit ve tek push yapar.
    Ajanlar ara commit atmaz. İş sürerken hiçbir dala push yapılmaz.
-2. **Doğrulamadan push yok.** Son birleşik sürümde `npm run typecheck` → `npm test` → `npm run verify:levels` →
-   `npm run verify:respawn` → `npm run build`. Değişen şehirler için 6. maddeyi de uygula.
-   Çalışırken [hedefli kontrolleri](#hedefli-kontroller) ya da boss botlarını atlayan `npm run test:hizli` komutunu kullan.
+2. **Doğrulamadan push yok.** Son birleşik sürümde `npm run typecheck` → `npm run test:degisen` → `npm run build`.
+   `test:degisen` (`scripts/degisen.ts`) yalnız değişikliğin dokunduğunu koşar: import çizgesiyle etkilenen vitest dosyaları,
+   `verify-levels` + `verify-respawn` + `bossbot` şehir dosyası değişen şehirlerde (motor değiştiyse her defterden nöbetçi şehir).
+   Önce `--plan` ile neyin koşacağına bak. Yapılandırma değişince kendiliğinden bütün testler koşar. Fizik ya da çözücü
+   (`sim`, `levels`, `boss`, çözücü betikleri) değiştiyse yayından önce `npm run test:degisen -- --hepsi` ile bütün şehirler taranır.
+   Çalışırken [hedefli kontrolleri](#hedefli-kontroller) kullan. Tam `npm test` ~25 sn (boss botları testte değil, `scripts/bossbot.ts`te).
 3. **Sırlar depoya girmez.** `DATABASE_URL`, `VERCEL_TOKEN` yalnızca ortam değişkeninde; `.env*` gitignore’da.
    Oyunun Neon veritabanındaki tablolar `seksek_*` önekli.
 4. **Commit mesajı:** `feat|fix|refactor|docs(kapsam): açıklama`, Türkçe, gövdede madde madde ne değişti.
@@ -32,9 +35,10 @@ Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. O
    - Önce yerelde: 2. maddedeki zincir ve değişen şehirler için `HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>` push'tan **önce** geçer.
    - PR başına tek CI koşusu: iş parça parça PR'a bölünmez, az sayıda büyük PR açılır; PR'a düzeltme için art arda push atılmaz,
      düzeltmeler yerelde doğrulanıp tek push'ta gider. Yarım iş taslak (draft) PR'dadır; CI taslakta koşmaz.
-   - CI tek workflow, tek iş: kurulum (önbellekli) → typecheck → city-check → test → build → yalnız değişen şehirlerin
-     çözücü denetimi (`scripts/ci-cities.ts`). `main`e push'ta CI koşmaz (aynı ağaç PR'da test edildi). Bütün şehir taraması yalnız elle.
-   - Yeni test gerçek bir davranışı koruyorsa eklenir ama mevcut `npm test`e ya da bu işin adımlarına; yeni workflow, matris
+   - CI tek workflow, tek iş: kurulum (önbellekli) → typecheck → city-check → etkilenen testler (`scripts/degisen.ts --test`) → build
+     → yalnız değişen şehirlerin çözücü denetimi (`scripts/ci-cities.ts`, aynı kural). Bütün testler elle "hepsi" ile ya da yapılandırma değişince. `main`e push'ta CI koşmaz (aynı ağaç PR'da test edildi). Bütün şehir taraması yalnız elle.
+   - Yeni test gerçek bir davranışı koruyorsa eklenir ama mevcut `npm test`e ya da bu işin adımlarına; test, koruduğu modülü
+     içe aktarsın (ya da yolunu dize olarak okusun) ki seçici onu o modül değişince bulsun; yeni workflow, matris
      ya da ikinci iş açılmaz. Yinelenen ya da hiçbir şey yakalamayan testi silmek serbesttir.
    - concurrency/cancel-in-progress, `paths-ignore` (docs, .md) ve `timeout-minutes` yerinde kalır.
 
@@ -78,13 +82,14 @@ tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story,
 
 ### Hedefli kontroller
 
-İş sırasında ilgili satırı seç. Vitest dosyalarını `npx vitest run tests/<ad>.test.ts` biçiminde çağır.
+İş sırasında ilgili satırı seç. Vitest dosyalarını `npx vitest run tests/<ad>.test.ts` biçiminde çağır. Hangisinin etkilendiğini
+`npx tsx scripts/degisen.ts --plan` söyler (`--taban HEAD`: yalnız commit'lenmemiş değişiklikler).
 
 | Değişiklik | Doğrudan kontrol |
 |---|---|
 | Fizik, giriş ve kamera | `sim`, `mechanics`, `input`, `camera` |
 | Çizim ve menü | `perf`, `heroMoves`, [ekran turu](.claude/skills/ekran-turu/SKILL.md) |
-| Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `SEHIR=<id>,<id> npx vitest run tests/bossbots` |
+| Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `npx tsx scripts/bossbot.ts <id>` |
 | Parkur ve kilit | `courses`, `dunyaModlar`, `antiCheat`, `npx tsx scripts/verify-challenges.ts <id>` |
 | Metin ve hikâye | `checkText`, `story`, `npx tsx scripts/check-text.ts <id>` |
 | Kayıt ve skor | `cloud`, `scores`, `antiCheat` |

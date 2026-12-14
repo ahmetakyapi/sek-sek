@@ -11,7 +11,8 @@ import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossCues, drawBossShots } from './bossFx'
-import { FLIP_COOL, FLIP_ROOM, FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, flipAt, hopAt, moveStyle } from './heroMoves'
+import { drawHeroTurn } from './heroTurn'
+import { FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, flipAt, hopAt, moveStyle, wantsFlip } from './heroMoves'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
@@ -385,6 +386,7 @@ export class Renderer {
     this.atmo = new Atmosphere(this.city, CITY[this.city])
     this.levelAt = this.t
     this.npcCache.clear()
+    this.npcTurn.clear()
     loadSurfaces()
     this.art = w0Indoor(world) ? null : painting(this.city)
     this.keepsake = world.pickups.length ? loadArt(keepsakeArt(this.city)) : null
@@ -463,7 +465,7 @@ export class Renderer {
     cv.width = target.width
     cv.height = target.height
     if (art && art.name !== 'gok') {
-      paintBackdrop(cv, art)
+      paintBackdrop(cv, art, CITY[this.city].tile)
       this.skyCache = { key, cv }
       return cv
     }
@@ -483,7 +485,7 @@ export class Renderer {
     bands.forEach((col, i) => g.addColorStop(i / (N - 1), `rgb(${col[0]},${col[1]},${col[2]})`))
     c.fillStyle = g
     c.fillRect(0, 0, cv.width, cv.height)
-    if (art) paintBackdrop(cv, art)
+    if (art) paintBackdrop(cv, art, CITY[this.city].tile)
     this.skyCache = { key, cv }
     return cv
   }
@@ -1883,7 +1885,17 @@ export class Renderer {
       // oyuncuya döner; hafifçe nefes alır
       const br = 2 + 4 * (0.5 + 0.5 * Math.sin(this.t * 2.2 + i * 1.7))
       const pose: Pose = { ...POSES.idle, legs: [[POSES.idle.legs[0][0], POSES.idle.legs[0][1] + br - 2], [POSES.idle.legs[1][0], POSES.idle.legs[1][1] + br - 2]], blink: (this.t + i * 1.3) % 3.8 < 0.12 }
-      this.heroes.push({ look, pose, x: n.x + T / 2, y: n.y + T, flip: w.player.x < n.x, alpha: 1, ghost: false, moving: false, sx: 1, sy: 1, size: NPC_SIZE, cache: i })
+      // oyuncu yanından geçince bir an önden görünerek döner (anında aynalanmaz)
+      const flip = w.player.x < n.x
+      let turn = this.npcTurn.get(i)
+      if (!turn) this.npcTurn.set(i, (turn = { flip, at: -9 }))
+      else if (turn.flip !== flip) {
+        turn.flip = flip
+        turn.at = this.still ? -9 : this.t
+      }
+      const u = (this.t - turn.at) / NPC_TURN
+      const front = u >= 0 && u < 1 ? 0.82 + 0.18 * Math.sin(Math.PI * u) : 0
+      this.heroes.push({ look, pose, x: n.x + T / 2, y: n.y + T, flip, alpha: 1, ghost: false, moving: false, sx: 1, sy: 1, size: NPC_SIZE, cache: i, front })
       // "konuşacak" işareti; konuşma açıkken baloncuk kendisi görünür, işaret çekilir
       const near = w.nearNpc === i
       if (near && this.dialog?.kind === 'npc') return
@@ -10669,7 +10681,7 @@ export class Renderer {
       if (h.cache === undefined) continue
       const e = this.npcCache.get(h.cache)
       const age = !e || e.at > this.t ? Infinity : this.t - e.at
-      if (!e || e.flip !== h.flip || e.px !== (h.size ?? HERO_SIZE) * this.scale) this.npcFresh.push(h.cache)
+      if (!e || e.flip !== h.flip || e.front || h.front || e.px !== (h.size ?? HERO_SIZE) * this.scale) this.npcFresh.push(h.cache)
       else if (age > every) this.npcStale.push([h.cache, age])
     }
     this.npcStale.sort((a, b) => b[1] - a[1])
@@ -10692,22 +10704,6 @@ export class Renderer {
   /** karakterlerin ara tuvalleri (sırayla kullanılır) */
   private scratch: HTMLCanvasElement[] = []
   private scratchN = 0
-  private shadeCanvas: HTMLCanvasElement | null = null
-
-  private heroShade() {
-    if (this.shadeCanvas) return this.shadeCanvas
-    const cv = document.createElement('canvas')
-    cv.width = cv.height = 128
-    const c = cv.getContext('2d')!
-    const shade = c.createRadialGradient(64, 64, 0, 64, 64, 64)
-    shade.addColorStop(0, '#10112599')
-    shade.addColorStop(.48, '#15152858')
-    shade.addColorStop(.8, '#14132713')
-    shade.addColorStop(1, '#14132700')
-    c.fillStyle = shade
-    c.fillRect(0, 0, 128, 128)
-    return this.shadeCanvas = cv
-  }
 
   /**
    * Karakter önce kendi boyunda küçük bir ara tuvale çizilir, sonra tek seferde basılır. Boyalı fırça şekil başına
@@ -10721,15 +10717,6 @@ export class Renderer {
     if (!cv) cv = this.scratch[this.scratchN % 3] = document.createElement('canvas')
     this.scratchN++
     const oy = this.paintHero(h, cv)
-    // Yoğun sahnelerde gövdenin arkasındaki küçük alanın kontrastını sabitle.
-    // Tek imge hem düşük kademede hem de iki oyuncu üst üste geldiğinde yeterli.
-    if (h.rim) {
-      const size = HERO_SIZE * sc
-      const x = (h.x - cx) * sc
-      const y = (h.y - cy) * sc
-      const cx0 = x + (h.flip ? -1 : 1) * (h.pose.lean ?? 0) * size * .01
-      c.drawImage(this.heroShade(), Math.round(cx0 - .62 * size), Math.round(y - 1.19 * size), Math.round(1.24 * size), Math.round(1.4 * size))
-    }
     // hayalet koşu soluk (saydam, gri atkı): canvas filter kullanılmaz (kare kaçırtır)
     c.globalAlpha = h.alpha
     c.drawImage(cv, Math.round((h.x - cx) * sc - cv.width / 2), Math.round((h.y - cy) * sc - oy))
@@ -10755,7 +10742,8 @@ export class Renderer {
       g.rotate(h.flip ? -h.rot : h.rot)
       g.translate(-W / 2, -py)
     }
-    drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: h.moving, sx: h.sx * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow })
+    if (h.front) drawHeroTurn(g, h.look, 'front', h.pose, W / 2, oy, px, this.t, { moving: h.moving, sx: h.front * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow })
+    else drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: h.moving, sx: h.sx * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow, yaw: h.yaw })
     g.restore()
     // Zengin kademede keskin hat; temel kademede yarım çözünürlükte yumuşak hat (tam boyu kare kaçırtıyordu, verify-perf)
     if (h.rim) {
@@ -10791,7 +10779,7 @@ export class Renderer {
     k.drawImage(cv, x0, y0, w, h, x0, y0, w, h)
     k.globalCompositeOperation = 'source-atop'
     g.globalCompositeOperation = 'destination-over'
-    for (const [color, alpha, d, dirs] of [[light, RIM.lightA, r, RIM_SIDE], [RIM.dark, RIM.darkA, r * 2.4, RIM_DIAG]] as const) {
+    for (const [color, alpha, d, dirs] of [[light, RIM.lightA, r, RIM_SIDE], [RIM.dark, RIM.darkA, r * 1.8, RIM_DIAG]] as const) {
       k.fillStyle = color
       k.fillRect(x0, y0, w, h)
       g.globalAlpha = alpha
@@ -10836,7 +10824,7 @@ export class Renderer {
     a.globalCompositeOperation = 'source-atop'
     for (const [color, alpha, d, dirs, op] of [
       [light, RIM.lightA, r, RIM_SIDE, 'source-over'],
-      [RIM.dark, RIM.darkA, r * 2.4, RIM_DIAG, 'destination-over'],
+      [RIM.dark, RIM.darkA, r * 1.8, RIM_DIAG, 'destination-over'],
     ] as const) {
       a.fillStyle = color
       a.fillRect(0, 0, hw + pad * 2, hh + pad * 2)
@@ -10853,7 +10841,9 @@ export class Renderer {
   }
 
   /** şehir insanlarının önbelleği: sıra → tuval, çizildiği an, yönü ve boyu */
-  private npcCache = new Map<number, { cv: HTMLCanvasElement; at: number; flip: boolean; px: number }>()
+  private npcCache = new Map<number, { cv: HTMLCanvasElement; at: number; flip: boolean; px: number; front: boolean }>()
+  /** şehir insanının baktığı yön ve son dönüşün başladığı an */
+  private npcTurn = new Map<number, { flip: boolean; at: number }>()
 
   /**
    * Duran şehir insanı kendi küçük tuvaline çizilir, arada hazır görüntü basılır. Boyalı karakter çizimi şekil başına birkaç
@@ -10872,15 +10862,17 @@ export class Renderer {
       const cv = document.createElement('canvas')
       cv.width = W
       cv.height = H
-      e = { cv, at: -1, flip: h.flip, px }
+      e = { cv, at: -1, flip: h.flip, px, front: false }
       this.npcCache.set(h.cache!, e)
     }
     if (repaint || e.at < 0) {
       const g = e.cv.getContext('2d')!
       g.clearRect(0, 0, W, H)
-      drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: false, sx: HERO_WIDE, sy: 1 })
+      if (h.front) drawHeroTurn(g, h.look, 'front', h.pose, W / 2, oy, px, this.t, { sx: h.front * HERO_WIDE, sy: 1 })
+      else drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: false, sx: HERO_WIDE, sy: 1 })
       e.at = this.t
       e.flip = h.flip
+      e.front = !!h.front
     }
     this.ctx.drawImage(e.cv, Math.round((h.x - cx) * sc - W / 2), Math.round((h.y - cy) * sc - oy))
   }
@@ -11070,7 +11062,7 @@ export class Renderer {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
         wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
-        jv: 0, flipT0: -9, flipped: false,
+        jv: 0, flipT0: -9, flipped: false, tsp: 0, tsv: 0, rest: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0,
       }
       this.anims.set(p, a)
     }
@@ -11088,6 +11080,8 @@ export class Renderer {
       a.hard = Math.max(0.45, Math.min(1, (a.airMax - 60) / 220))
       a.airMax = 0
       a.landT = 0
+      // omurga: inişin darbesi göğsü öne, başı daha geç öne iter (sert inişte çok)
+      if (!this.still) a.scv += SPINE_LAND * a.hard
     }
     if (p.grounded) a.landT += dt
     // kalkış: yerden zıplayarak mı koptu (yürüyüp kenardan düşmek kalkış sayılmaz)
@@ -11100,6 +11094,8 @@ export class Renderer {
       a.airMax = 0
       a.flipped = false
       if (a.jumped) a.rec = 0
+      // kalkışta kalça önden fırlar, göğüs bir an geride kalır
+      if (a.jumped && !this.still) a.scv -= SPINE_LIFT
       if (rebound && a.mode === 'air') {
         // İkinci sıçramada kip değişmez. Vuruş önceki düşüş pozundan açılsın.
         copyPose(a.from, a.prev)
@@ -11338,9 +11334,9 @@ export class Renderer {
         if (mv.hop && !this.still && a.hard > 0.5) dy -= hopAt(a.landT) * a.hard
       }
     }
-    // takla (Lina): yüksek zıplamanın tepesinde öne, yalnız çizim. Her zıplamada değil: tam zıplama, altta boşluk, son
-    // takladan biraz zaman geçmiş olmalı; duvarda, dash'te, tutunurken, uçarken ve "hareketi azalt"ta yok
-    if (mv.flip && !this.still && mode === 'air' && !a.flipped && a.jumped && a.soar === 0 && a.wjT > 0.4 && a.jv < -PHYS.jumpV * 0.85 && p.vy > -140 && p.vy < 60 && this.t - a.flipT0 > FLIP_COOL && this.groundBelow(p, true) >= FLIP_ROOM) {
+    // takla (Lina): koşarken tam zıplamanın tepesinde her seferinde öne, yalnız çizim (`wantsFlip`); duvardan sekişte,
+    // dash'te, tutunurken, uçarken ve "hareketi azalt"ta yok
+    if (mv.flip && !this.still && mode === 'air' && !a.flipped && a.jumped && a.soar === 0 && a.wjT > 0.4 && p.vy > -140 && p.vy < 60 && wantsFlip(p.vx / PHYS.run, -a.jv / PHYS.jumpV, this.groundBelow(p, true))) {
       a.flipT0 = this.t
       a.flipped = true
     }
@@ -11403,7 +11399,7 @@ export class Renderer {
     if (p.hang) {
       a.xf = a.xfDur
       a.vflip = flip
-      a.turnT = TURN_IN + TURN_OUT
+      a.turnT = TURN_A + TURN_F + TURN_B
       a.holdDx = dx
       a.holdDy = dy
       a.holdRot = rot
@@ -11423,21 +11419,69 @@ export class Renderer {
       a.xf += dt
       pose = lerpPoseInto(a.tmp, a.from, pose, smooth01(a.xf / a.xfDur))
     }
-    // yön değişimi: gövde kâğıt gibi daralıp döner (önce eski yöne bakarak daralır, sonra yeni yönde açılır);
-    // dash anında döner, yalnız açılması görünür
-    if (flip !== a.vflip && (dashing || a.turnT >= TURN_IN)) {
-      a.turnT = dashing ? TURN_IN : 0
-      if (dashing) a.vflip = flip
-    }
-    if (a.turnT < TURN_IN + TURN_OUT) {
-      a.turnT += dt
-      if (a.turnT < TURN_IN) kx *= 1 - TURN_K * smooth01(a.turnT / TURN_IN)
-      else {
+    // Yön değişimi gövdeyi gerçekten döndürür (14 Aralık 2026, kullanıcı: kâğıt gibi çevriliyordu): önce eski yöne bakarken
+    // uzak omuz ve kalça öne gelir (üç çeyrek, `yaw`), sonra bir an önden görünür (`heroTurn` ön görüşü), ardından yeni yönde
+    // açılır. Dash anında döner, yalnız açılması görünür; duvarda, suda, tutunmada ve dönen gövdede ön görüş atlanır.
+    const front = !hold && !p.swim && mode !== 'wall' && Math.abs(rot) < 0.05
+    const T_AF = TURN_A + TURN_F
+    if (flip !== a.vflip && a.turnT >= T_AF) {
+      if (dashing) {
         a.vflip = flip
-        kx *= 1 - TURN_K + TURN_K * smooth01((a.turnT - TURN_IN) / TURN_OUT)
+        a.turnT = T_AF + TURN_B * 0.5
+      } else {
+        // açılırken geri dönülürse aynı açıdan döner (gövde sıçramaz)
+        const uB = a.turnT < T_AF + TURN_B ? (a.turnT - T_AF) / TURN_B : 1
+        a.turnT = TURN_A * (1 - uB)
+        // dönüşün itkisi: üst gövde, saç, atkı ve çanta eski yöne doğru geride kalır, yayla toparlanır
+        a.tsv += TURN_KICK * (0.45 + 0.55 * Math.min(1, Math.abs(p.vx) / PHYS.run))
+      }
+    }
+    let yaw = 0
+    let frontK = 0
+    if (a.turnT < T_AF + TURN_B) {
+      if (a.turnT < TURN_A && flip === a.vflip) a.turnT = T_AF + TURN_B * (1 - a.turnT / TURN_A)
+      a.turnT += dt
+      if (a.turnT < TURN_A) {
+        yaw = smooth01(a.turnT / TURN_A)
+        kx *= 1 - TURN_K * yaw
+      } else if (a.turnT < T_AF && front) {
+        // önden: dar başlar, ortada tam genişlik, dar biter
+        frontK = 0.8 + 0.2 * Math.sin(Math.PI * (a.turnT - TURN_A) / TURN_F)
+      } else {
+        if (a.turnT < T_AF) a.turnT = T_AF
+        a.vflip = flip
+        yaw = 1 - smooth01((a.turnT - T_AF) / TURN_B)
+        kx *= 1 - TURN_K * yaw
       }
     } else a.vflip = flip
     flip = a.vflip
+    // beklerken gövde bize doğru üç çeyreğe yarı döner (yalnız yan görünüş kâğıt gibi duruyordu); yürüyünce yana döner
+    const restT = mode === 'idle' && a.idleT > 0.35 && !hold && !this.still ? REST_YAW : 0
+    a.rest += (restT - a.rest) * ease(restT > a.rest ? 0.3 : 0.08)
+    if (a.rest > yaw) {
+      kx *= 1 - TURN_K * 0.5 * (a.rest - yaw)
+      yaw = a.rest
+    }
+    // dönüş yayı (sönümlü, kapalı adımlarla; kare hızından bağımsız)
+    for (let n = 0, h = dt / 3; n < 3; n++) {
+      a.tsv += (-TURN_W * TURN_W * a.tsp - 2 * TURN_Z * TURN_W * a.tsv) * h
+      a.tsp += a.tsv * h
+    }
+    if (this.still) a.tsp = a.tsv = 0
+    // Omurga: kalça bir kütle gibi hızlanınca göğüs geride kalır, başı göğüsten de geç izler (iki sönümlü yay zinciri).
+    // Sürücü ivmenin ani değişimidir (yavaş ortalamadan farkı): sabit koşuda gövde kendi pozuyla durur, kalkışta,
+    // fren yaparken ve yön değişince salınıp oturur. Dash, tutunma ve dönüş kendi pozunu taşır; orada yalnız söner.
+    a.accS += (a.acc - a.accS) * ease(SPINE_SLOW)
+    const drive = dashing || hold || p.swim || a.turnT < T_ALL || this.still ? 0
+      : Math.max(-SPINE_CAP, Math.min(SPINE_CAP, ((a.acc - a.accS) * p.facing) / PHYS.accelGround))
+    for (let n = 0, h = dt / 3; n < 3; n++) {
+      a.scv += (-SPINE_G * drive - SPINE_W * SPINE_W * a.sc - 2 * SPINE_Z * SPINE_W * a.scv) * h
+      a.sc += a.scv * h
+      a.shv += (-HEAD_W * HEAD_W * (a.sh - a.sc) - 2 * HEAD_Z * HEAD_W * a.shv) * h
+      a.sh += a.shv * h
+    }
+    a.sc = Math.max(-SPINE_MAX, Math.min(SPINE_MAX, a.sc))
+    if (this.still) a.sc = a.scv = a.sh = a.shv = 0
     // gecikmeli izleme: atkı hızla açılır, yavaş söner; saç ve savrulma kısa gecikmeyle
     a.flow += (flowT - a.flow) * ease(flowT > a.flow ? 0.05 : 0.22)
     a.lift += ((pose.lift ?? 0) - a.lift) * ease(0.09)
@@ -11446,11 +11490,24 @@ export class Renderer {
     if (pose !== a.out) copyPose(a.out, pose)
     a.out.lift = a.lift
     a.out.hair = a.hair
+    if (a.tsp) {
+      // geride kalan üst gövde geriye yaslanır, saç ve çanta eski yöne savrulur
+      a.out.tilt = (a.out.tilt ?? 0) - 0.07 * a.tsp
+      a.out.hair = Math.min(1.3, a.hair + Math.abs(a.tsp) * 0.5)
+      a.out.sway = (a.out.sway ?? 0) + a.tsp * 0.9
+    }
+    if (a.sc || a.sh) {
+      // göğüs kalçadan eğilir, baş göğsün gerisinde kalıp yetişir; saç ve sırt eşyası salınımı izler
+      a.out.tilt = (a.out.tilt ?? 0) + a.sc
+      a.out.head = (a.out.head ?? 0) + (a.sh - a.sc) * HEAD_LAG
+      a.out.sway = (a.out.sway ?? 0) + a.sc * 1.2
+      a.out.hair = Math.min(1.3, (a.out.hair ?? 0) + Math.abs(a.shv) * 0.05)
+    }
     // Çok erken kesilen hamle de ekranda görülen son pozdan açılır.
     if (dashing) copyPose(a.recPose, a.out)
     pose = a.out
     const moving = hold ? hold.moving : Math.abs(p.vx) > 40 || !p.grounded
-    return { pose, rot, pivot, dx, dy, flip, kx, ky, moving, flow: a.flow, brake }
+    return { pose, rot, pivot, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.tsp) * 0.6, brake, yaw, frontK }
   }
 
   /** İniş pozu ve toz yalnız basılacak yüzeyde. Takla içinse tehlikeye kadar olan boşluğu ölç. */
@@ -11537,7 +11594,7 @@ export class Renderer {
     const m = this.heroAnim(q, false)
     if ((this.t + 1.7) % 3.4 < 0.12) m.pose.blink = true
     const spent = !w.dashReady(q)
-    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner' })
+    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner', yaw: m.yaw, front: m.frontK })
   }
 
   private drawPlayer(w: World, dt: number) {
@@ -11585,7 +11642,7 @@ export class Renderer {
     const footY = p.y + p.h
     // dash hakkı bitince atkı soluklaşır: ne zaman yeniden dash atabileceğin görünür
     const spent = !w.dashReady(p)
-    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow, rim: 'light' })
+    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow, rim: 'light', yaw: m.yaw, front: m.frontK })
 
     this.petTimer = Math.max(0, this.petTimer - dt)
     // koşu tozu ve duvar kayma kıvılcımı
@@ -12092,10 +12149,15 @@ const NPC_SIZE = 27
 /** Duran şehir insanının en çok bu aralıkla tazelenmesi (sn) ve bir karede en çok kaç insanın yeniden boyanacağı */
 const NPC_REFRESH = { rich: 1 / 20, basic: 1 / 12 }
 const NPC_REPAINTS = 1
-const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.96, dark: '#190f25', darkA: 0.52, w: 0.47 }
-const RIM_SIDE: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
-// Koyu gölge ışığın tersine düşer: sol üst kopya yok (ışık sol üstten), kare başına bir kopya az (13 Aralık 2026)
-const RIM_DIAG: [number, number][] = [[0.7, 0.7], [-0.7, 0.7], [0.7, -0.7]]
+const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.6, dark: '#190f25', darkA: 0.3, w: 0.42 }
+/**
+ * Açık hat yalnız ışığın geldiği yandadır (sol üst): eskiden dört yöne eşit basılıyordu, karakter kâğıttan kesilmiş çıkartma
+ * gibi duruyordu (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın"). Tek yanlı kenar ışığı hacim okutur, sağ alttaki koyu
+ * ayrım gölgesiyle karakter çevreden yine ayrılır. Kopya sayısı da bir az.
+ */
+const RIM_SIDE: [number, number][] = [[-1, 0], [0, -1], [-0.7, -0.7]]
+// Koyu ayrım her yönde eşit ve soluk bir hale: tek yöne kayınca (sağ alt) karakter karton kalınlığında bir kesik gibi okunuyordu
+const RIM_DIAG: [number, number][] = [[0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]
 
 interface HeroDraw {
   look: Look
@@ -12122,6 +12184,9 @@ interface HeroDraw {
   cache?: number
   /** oynanan karakter: açık kenar hattıyla çizilir (`RIM`) */
   rim?: 'light' | 'partner'
+  /** dönüşte üç çeyrek (0 yan .. 1 yüzü bize dönük); `front` > 0 ise o genişlikte önden çizilir (`heroTurn`) */
+  yaw?: number
+  front?: number
 }
 
 /** oyuncu başına çizim durumu (render.ts heroAnim): gecikmeler, sarkaç, dash toparlanması, iniş sertliği */
@@ -12192,6 +12257,17 @@ interface HeroAnim {
   jv: number
   flipT0: number
   flipped: boolean
+  /** dönüş yayı: üst gövdenin, saçın ve çantanın dönüşte geride kalışı (+ eski yöne) ve hızı */
+  tsp: number
+  tsv: number
+  /** beklerken üç çeyreğe dönüşün ağırlığı */
+  rest: number
+  /** omurga: ivmenin yavaş ortalaması, göğsün kalçaya göre eğilmesi (+ öne) ve hızı, başın mutlak açısı ve hızı */
+  accS: number
+  sc: number
+  scv: number
+  sh: number
+  shv: number
 }
 
 /** poz kipleri: kip değişince poz son çizilen pozdan yumuşakça geçer */
@@ -12205,11 +12281,37 @@ const RUN_SQUASH = 0.028
 const DASH_GATHER = 0.045
 /** zıplamada kalkış pozunun süresi (sn) */
 const AIR_LAUNCH = 0.13
-/** yön değişiminde daralma ve açılma süreleri (sn) */
-const TURN_IN = 0.03
-const TURN_OUT = 0.065
-/** dönüşte gövdenin en çok daralma oranı (çok daralırsa çubuk gibi görünüp hata sanılır) */
-const TURN_K = 0.4
+/** yön değişimi: üç çeyreğe dönüş, önden görünüş, yeni yönde açılış (sn) */
+const TURN_A = 0.05
+const TURN_F = 0.06
+const TURN_B = 0.075
+/** üç çeyrekte gövdenin yan genişliğinden kaybı (uzak omuz öne gelir, gövde tümden daralmaz) */
+const TURN_K = 0.22
+/** dönüş yayı: açısal sıklık, sönüm oranı ve dönüşün itkisi (koşuda tam) */
+const TURN_W = 15
+const TURN_Z = 0.38
+const TURN_KICK = 9
+const T_ALL = TURN_A + TURN_F + TURN_B
+/**
+ * Omurga yayları (14 Aralık 2026, kullanıcı: "kâğıt gibi durmasın, gerçekten bir omurgası, fiziği olsun"). Göğüs: sıklık, sönüm,
+ * ivme değişiminin itkisi (tam kalkışta ~0,07 rad geride kalır, frende öne düşer), sürücünün sınırı ve en büyük eğilme. Baş göğsü izler.
+ * İniş ve kalkış göğse açısal hız verir (rad/sn). Yavaş ortalama: sabit ivme sürücü sayılmasın.
+ */
+const SPINE_W = 11
+const SPINE_Z = 0.42
+const SPINE_G = 22
+const SPINE_CAP = 1.5
+const SPINE_MAX = 0.3
+const SPINE_SLOW = 0.22
+const SPINE_LAND = 2.6
+const SPINE_LIFT = 1.7
+const HEAD_W = 8.5
+const HEAD_Z = 0.4
+const HEAD_LAG = 0.9
+/** şehir insanının önden görünerek dönüşü (sn) */
+const NPC_TURN = 0.13
+/** beklerken üç çeyrek dönüş (yaw) */
+const REST_YAW = 0.42
 /** dash'in ardından gövdenin toparlanma süresi (sn) */
 const DASH_RECOVER = 0.2
 /** dash ve toparlanmada gövdenin döndüğü nokta: ayak tabanından yukarı (dünya px) */

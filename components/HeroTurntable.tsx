@@ -25,8 +25,10 @@ const KEY_STEP = Q
 /** görünen açı her görüşte biraz oyalanır, geçişte çabuk akar (geçiş sıkıştırma + çapraz geçiştir: kısa sürsün) */
 const DWELL = 0.5
 const shown = (a: number) => a - (DWELL / 4) * Math.sin(4 * a)
-/** geçişte en dar an: gövde genişliğinin bu kadarı dolu kalır (kağıt inceliği yok) */
-const NARROW = 0.62
+/** yan görüş komşusuna dönerken gövdenin en çok daralması (oyundaki dönüşle aynı: `TURN_K`) */
+const YAW_SQUEEZE = 0.22
+/** önden ve arkadan görüş geçişte bu kadar daralır (oyunda 0,8 → 1) */
+const FRONT_SQUEEZE = 0.2
 const smooth = (e0: number, e1: number, x: number) => {
   const u = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)))
   return u * u * (3 - 2 * u)
@@ -138,10 +140,22 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       const i0 = Math.floor(u)
       const f = u - i0
       const e = 1 - Math.abs(2 * f - 1)
-      const sx = 1 - (1 - NARROW) * e * e * (3 - 2 * e)
-      const topA = smooth(0.38, 0.62, f)
-      const baseA = 1 - smooth(0.5, 0.62, f)
+      const sx = 1 - FRONT_SQUEEZE * e * e * (3 - 2 * e)
+      // kısa çapraz geçiş: iki görüş yalnız dönüşün ortasında üst üste biner (soluk hayalet kalmaz)
+      const topA = smooth(0.45, 0.57, f)
+      const baseA = 1 - smooth(0.5, 0.57, f)
       const viewOf = (i: number) => ((i % 4) + 4) % 4
+      /**
+       * Hacimli dönüş (14 Aralık 2026, kullanıcı: karakter kâğıt gibi dönmesin, Mağaza önizlemesi de): görüş komşusuna
+       * yaklaştıkça yan görüşte gövde ekseni döner (oyundaki `yaw`: öne dönerken uzak kol ve bacak öne, arkaya dönerken
+       * geriye kayar), yalnız biraz daralır; önden ve arkadan görüş geçişte hafifçe daralır. Bütün gövde kâğıt gibi ezilmez.
+       */
+      // geçiş payı: taban görüş f büyüdükçe, üstteki görüş f küçüldükçe döner (ikisi ortada buluşur)
+      const turnOf = (v: number, other: number, k: number) => {
+        const amount = Math.min(1, k * 2)
+        if (v === 0 || v === 2) return { yaw: (other === 1 ? 1 : -1) * amount, sx: 1 - YAW_SQUEEZE * amount }
+        return { yaw: 0, sx: 1 - FRONT_SQUEEZE * amount }
+      }
       // gölge ve ışık için ağırlıklı görüş: yan görüşte geniş, önde/arkada dar; arka koyu, ön ılık
       const wOf = (v: number) => (v % 2 === 0 ? 1 : 0)
       const wide = wOf(viewOf(i0)) * (1 - topA) + wOf(viewOf(i0 + 1)) * topA
@@ -203,7 +217,9 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
           if (layer.height !== h) layer.height = h
           g.clearRect(0, 0, w, h)
         }
-        const o = { moving: d.moving, flow: d.flow, sx: d.kx * sx, sy: d.ky, scarf: scarf?.color, scarfS: scarf?.shade, acc: k }
+        const base = v === viewOf(i0)
+        const tr = turnOf(v, base ? viewOf(i0 + 1) : viewOf(i0), base ? f : 1 - f)
+        const o = { moving: d.moving, flow: d.flow, sx: d.kx * tr.sx, sy: d.ky, scarf: scarf?.color, scarfS: scarf?.shade, acc: k, yaw: tr.yaw }
         if (v === 0 || v === 2) drawHero(g, hero, d.pose, cx, ground - lift, size, v === 2, t, o)
         else drawHeroTurn(g, hero, v === 1 ? 'front' : 'back', d.pose, cx, ground - lift, size, t, o)
         if (direct) return

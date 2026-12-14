@@ -113,11 +113,14 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
     armTo(out.arms[1], true, bx - 1, by + 0.8, -1, env)
     // vals: gövde üç zamanlı salınır, baş kemana eğilir, gözler arada kapanır
     const waltz = Math.sin((sec * Math.PI * 2) / 1.35)
-    out.tilt = (out.tilt ?? 0) + 0.03 * waltz * env
-    out.lean = 0.8 * waltz * env
-    out.head = lerp(out.head ?? 0, 0.16, env)
-    out.legs[1][1] += 6 * Math.max(0, waltz) * env
-    out.hair = (out.hair ?? 0) + 0.12 * Math.abs(waltz) * env
+    // vals: gövde üç zamanlı salınır ve yayın gidişiyle hafif döner; baş kemana yaslanır, saç ve atkı salınımı izler
+    out.tilt = (out.tilt ?? 0) + 0.06 * waltz * env
+    out.lean = 1.5 * waltz * env
+    out.twist = (out.twist ?? 0) + 0.18 * (bowAt(sec) - 0.5) * env
+    out.head = lerp(out.head ?? 0, 0.24 + 0.04 * waltz, env)
+    out.legs[1][1] += 8 * Math.max(0, waltz) * env
+    out.bob = (out.bob ?? 0) + 0.9 * Math.abs(waltz) * env
+    out.hair = (out.hair ?? 0) + 0.2 * Math.abs(waltz) * env
     if (env > 0.6 && sec % 2.2 > 1.1) out.blink = true
     if (env > 0.5) out.mood = undefined
   } else if (sig === 'kunefe') {

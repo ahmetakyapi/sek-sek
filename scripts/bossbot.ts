@@ -3,7 +3,8 @@
  *
  * Yöntem: kısa ufuklu deneme-yanılma (her 0,15 sn'de bir avuç tuş dizisini 1,6 sn ileri oynatır,
  * en iyisinin ilk adımını uygular). Tohumlu sözde-rastgele: aynı girdiyle hep aynı dövüş.
- * tests/boss.test.ts bütün şehirlerde koşar; `npx tsx scripts/bossbot.ts [şehir]` elle dener.
+ * `npx tsx scripts/bossbot.ts [şehir]` dört botla dövüşür (CI ve `npm run test:degisen` etkilenen şehirlerde koşar; 14 Aralık 2026'ya dek
+ * aynı dövüşler `tests/bossbots-*.test.ts` olarak tam test takımında da koşuyordu, sürenin ~%85'i oydu); kural `tests/boss.test.ts`te.
  *
  * İki görüş vardır:
  *  - 'full': bot bütün ufku gerçek benzetimle görür. Kanıtladığı şey: her saldırının güvenli bir cevabı var.
@@ -174,7 +175,7 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
 
 if (process.argv[1]?.endsWith('bossbot.ts')) {
   // AYNA=1: Ayna Yolu'nun aynalanmış arenasında dövüşür
-  void Promise.all([import('../game/levels'), import('../game/mirror')]).then(([{ ALL_LEVELS: LEVELS }, { mirrorLevel }]) => {
+  void Promise.all([import('../game/levels'), import('../game/mirror'), import('../game/boss')]).then(([{ ALL_LEVELS: LEVELS }, { mirrorLevel }, { BOSSES }]) => {
     const only = process.argv[2]
     const show = (r: BotResult) => (r.won ? `${String(Math.round(r.seconds)).padStart(3)} sn, ${r.deaths} düşüş` : `yenemedi (kalan can ${r.hpLeft}, ${r.deaths} düşüş)`)
     let fail = false
@@ -182,7 +183,9 @@ if (process.argv[1]?.endsWith('bossbot.ts')) {
       const l = process.env.AYNA ? mirrorLevel(l0) : l0
       const t0 = Date.now()
       const runs = [fightBoss(l), fightBoss(l, { weak: true }), fightBoss(l, { sight: 'telegraph', limit: 240 }), fightBoss(l, { weak: true, sight: 'telegraph', limit: 240 })]
-      const ok = runs.every((r) => r.won)
+      // dört bot da yener; tam görüşlü bot en çok iki kez düşer; Kolay şehirde (kademe 1) insan paylı botlar da en çok iki kez
+      const easy = BOSSES[l.city].tier === 1
+      const ok = runs.every((r) => r.won) && runs[0].deaths <= 2 && (!easy || Math.max(runs[2].deaths, runs[3].deaths) <= 2)
       fail ||= !ok
       console.log(`${ok ? 'OK  ' : 'FAIL'} ${l.name.padEnd(10)} bot ${show(runs[0])} · zayıf ${show(runs[1])} · insan paylı ${show(runs[2])} · insan paylı zayıf ${show(runs[3])} · ${Date.now() - t0} ms`)
     }

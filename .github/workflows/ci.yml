@@ -32,7 +32,14 @@ jobs:
       - run: npm run typecheck
       # her şehir oyunun her köşesine kayıtlı mı (madalya, görsel, metin, diyalog, koordinat)
       - run: npx tsx scripts/city-check.ts
-      - run: npm test
+      # yalnız değişikliğin dokunduğu testler (import çizgesi, scripts/degisen.ts); yapılandırma değiştiyse ya da elle "hepsi" ile bütünü
+      - name: Testler (etkilenenler)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEPSI: ${{ inputs.hepsi }}
+        run: |
+          if [ "$HEPSI" = "true" ] || [ -z "$BASE" ]; then npm test
+          else npx tsx scripts/degisen.ts --test --taban "$BASE"; fi
       - run: npm run build
       # gerçek fizikle şehir denetimi yalnız değişen şehirlerde (+ motor değiştiyse her defterden bir nöbetçi şehir)
       - name: Şehirler (bölüm, yeniden doğuş, boss, kovalamaca)

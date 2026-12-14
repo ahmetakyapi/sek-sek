@@ -8,13 +8,14 @@ import { ItemIcon } from '@/components/HudBits'
 import { hasPainting, scenePosition } from '@/game/paintings'
 import Portrait from '@/components/Portrait'
 import ArtPortrait from '@/components/ArtPortrait'
+import HeroMini from '@/components/HeroMini'
 import type { Kit } from '@/game/accessories'
-import type { CharacterId } from '@/game/characters'
+import { CHARACTERS, CHARACTER_IDS, heroOpen, type CharacterId } from '@/game/characters'
 import { LEVELS } from '@/game/levels'
 import type { BookId, CityKey, LevelDef } from '@/game/types'
 import { useEffect, useRef, useState } from 'react'
 import SyncStatus from './SyncStatus'
-import { localize, useLang, useT } from '@/lib/i18n'
+import { characterFor, localize, useLang, useT } from '@/lib/i18n'
 import { NAME, type ModeId } from '@/lib/modeHints'
 import { seenIntros } from '@/lib/recentCities'
 import type { Best } from '@/lib/storage'
@@ -82,6 +83,8 @@ export default function TitleMenu(props: {
   unlocked: number
   onScreen: (s: 'map' | 'notebook' | 'character' | 'shop' | 'modes' | 'story' | 'scores' | 'controls' | 'name' | 'about' | 'editor') => void
   onMusic: () => void
+  /** terastaki seçiciden yolcu değiştir (yalnız açık yolcular) */
+  onHero: (id: CharacterId) => void
   langSwitch: React.ReactNode
 }) {
   const t = useT()
@@ -103,60 +106,85 @@ export default function TitleMenu(props: {
   const started = !props.fresh && (props.hasProgress || props.resume > 0)
   // bütün şehirler bitti: sıradaki yok, oyuncu istediği şehirden oynar (yol çizgisinden ya da Şehirler'den seçer)
   const allDone = done === total
-  const up = (s: string) => s.toLocaleUpperCase(lang === 'en' ? 'en' : 'tr')
-  const art = level.id !== 'istanbul' && hasPainting(level.id) ? level.id : props.character ?? 'uktun'
+  // Manzara hep şehrin kendisi; resmi olmayan şehirde İstanbul. Yolcunun boyalı kapağı (resimde insan) kapakta kullanılmaz:
+  // 14 Aralık 2026, kullanıcı: "sağdaki portre insanı çok yapay zekâ duruyor"; terastaki yolcu oyunun kendi vektör çizimidir.
+  const art = hasPainting(level.id) ? level.id : 'istanbul'
   const showRoute = !props.fresh && props.unlocked > 0
   const stopText = level.subtitle.length > 42 && level.nickname ? level.nickname : level.subtitle
 
+  // imleç paralaksı: sahne katmanları imlecin konumuna göre farklı miktarda kayar (CSS --px/--py, -1..1); karede bir yazılır
+  const scene = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = scene.current
+    if (!el || !window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
+    let raf = 0
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        el.style.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3))
+        el.style.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3))
+      })
+    }
+    addEventListener('pointermove', move)
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('pointermove', move)
+    }
+  }, [])
+
   return (
     <>
-      <div className="title-scene" aria-hidden>
+      <div ref={scene} className="title-scene" aria-hidden>
         <StopLandscape id={art} />
         <div className="cover-shadow absolute inset-0" />
-        {hasPainting(art) && <Lookout hero={props.hero.id} level={level} best={props.best[level.id]} />}
+        {hasPainting(art) && <Lookout hero={props.hero.id} scarf={props.scarf} kit={props.kit} level={level} best={props.best[level.id]} />}
         <div className="cover-motes" />
       </div>
+      {hasPainting(art) && <HeroTag hero={props.hero.id} best={props.best} onHero={props.onHero} />}
       <div ref={root} className="rise title-panel" data-route={showRoute}>
         <section className="min-w-0" aria-label={t('Sıradaki Durak')}>
           <h1 className="cover-logo"><HopTitle /></h1>
-          <button className="pixel-btn primary cta w-full" onClick={() => (pick !== null ? props.onCity(pick) : props.onStart())} autoFocus data-primary>
-            <svg className="sunset" viewBox="0 0 260 76" preserveAspectRatio="xMaxYMax slice" aria-hidden>
-              <circle cx="146" cy="45" r="23" fill="#fff1ad" opacity=".58" />
-              <path d="M0 64 40 54 52 56 88 38 119 50 149 44 163 45 198 29 232 42 260 37V76H0Z" fill="#bc5426" opacity=".18" />
-              <path d="M0 72 43 56 68 61 96 53 137 62 193 45 216 48 260 32V76H0Z" fill="#a63d25" opacity=".21" />
-              <path d="M0 76 71 65 90 68 136 60 186 65 222 54 260 49V76Z" fill="#9a391e" opacity=".28" />
-              <path d="M113 18q5-1 9 4 2-6 8-6m-31 12q4-1 6 2 1-3 5-4" fill="none" stroke="#813d2b" strokeWidth="1.6" strokeLinecap="round" opacity=".64" />
-            </svg>
-            <span className="flex min-w-0 flex-col gap-0.5 text-left">
-              <span>{allDone ? level.name : pick !== null ? t('{city} Şehrine Git', { city: level.name }) : started ? t('Devam Et') : t('Yolculuğa Başla')}</span>
-              <span className="truncate font-mono text-[13px] font-semibold">
-                {allDone ? t('Serbest Gezi') : pick !== null ? stopText : `${level.name} · ${stopText}`}
+          {/* Yol defteri sayfası (14 Aralık 2026, kullanıcı: kapak "yapay zekâ gibi" duruyordu): krem kâğıtta bilet koçanı ve damgalı rota.
+              Bilet şehrin adını serif mürekkeple yazar; koçanda plaka posta damgası gibi basılır. */}
+          <div className="journal">
+          <button className="ticket" onClick={() => (pick !== null ? props.onCity(pick) : props.onStart())} autoFocus data-primary>
+            <span className="ticket-main">
+              <span className="ticket-kicker">{allDone ? t('Serbest Gezi') : pick !== null ? t('Seçtiğin Durak') : t('Sıradaki Durak')}</span>
+              <span className="ticket-city">{level.name}</span>
+              <span className="ticket-foot">
+              <span className="ticket-sub">{stopText}</span>
+              <span className="ticket-go">
+                {allDone || pick !== null ? t('Oyna') : started ? t('Devam Et') : t('Yolculuğa Başla')}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+              </span>
               </span>
             </span>
-            {allDone && <span className="ml-auto mr-2 text-[17px]">{t('Oyna')}</span>}
-            <span className="cta-arrow" aria-hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+            <span className="ticket-stub" aria-hidden>
+              <span className="postmark">
+                <b>{String(level.plate).padStart(2, '0')}</b>
+                <small>{t('Plaka')}</small>
+              </span>
             </span>
           </button>
           {/* yol çizgisi: bitenler turkuaz, seçili durak altın; açık bir durağa dokununca kartpostal o şehri gösterir */}
           {showRoute && <div className="cover-route">
-            <div className="route-heading mb-1 flex items-baseline justify-between text-[13px] font-bold text-cream">
+            <div className="route-heading mb-1 flex items-baseline justify-between text-[13px] font-bold">
               {/* durağın üstüne gelince başlıkta o şehrin adı ve plakası */}
               <span className="min-w-0 truncate" aria-live="polite">
                 {peek !== null ? (
-                  <span className="text-cream">
-                    {LEVELS[peek].name} <span className="text-gold">{String(LEVELS[peek].plate).padStart(2, '0')}</span>
-                    {props.best[LEVELS[peek].id] ? <span className="text-teal"> ✓</span> : null}
+                  <span>
+                    {LEVELS[peek].name} <span className="route-plate">{String(LEVELS[peek].plate).padStart(2, '0')}</span>
+                    {props.best[LEVELS[peek].id] ? <span className="route-done"> ✓</span> : null}
                   </span>
                 ) : t('Şehir Seç')}
               </span>
-              <span className="flex items-baseline gap-2 tabular-nums tracking-normal text-cream">
+              <span className="flex items-baseline gap-2 tabular-nums tracking-normal">
                 {pick !== null && !allDone && (
-                  <button className="text-[12px] font-semibold text-accent-2 underline-offset-2 hover:underline" onClick={() => setPick(null)}>
+                  <button className="route-back text-[12px] font-semibold underline-offset-2 hover:underline" onClick={() => setPick(null)}>
                     {ic(t('↺ Sıradaki'))}
                   </button>
                 )}
-                <span className={allDone ? 'text-teal' : 'text-cream'}>
+                <span className={allDone ? 'route-done' : undefined}>
                   {allDone && <span aria-hidden>✓ </span>}{t('{n}/{m} şehir bitti', { n: done, m: total })}
                 </span>
               </span>
@@ -166,6 +194,7 @@ export default function TitleMenu(props: {
               onPick={(i) => setPick(i === props.resume ? null : i)}
             />
           </div>}
+          </div>
         </section>
 
         <nav className="flex min-w-0 flex-col" aria-label={t('Ana Menü')}>
@@ -175,7 +204,7 @@ export default function TitleMenu(props: {
                 <ItemIcon city={props.daily.level.city as CityKey} taken size={24} />
               </span>
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block whitespace-nowrap text-[12px] font-bold tracking-[0.12em] text-gold">{up(t('Günlük Meydan Okuma'))}</span>
+                <span className="block whitespace-nowrap text-[13px] font-bold text-gold">{t('Günlük Meydan Okuma')}</span>
                 <span className="block truncate text-[13px] text-cream">
                   {props.daily.level.name} · {props.daily.rule}
                 </span>
@@ -266,17 +295,47 @@ export default function TitleMenu(props: {
   )
 }
 
-/** Manzara değişirken teras ve yolcu yerinde kalır. Çevrimdışıyken eksik sahneyi gösterme. */
-function Lookout({ hero, level, best }: { hero: CharacterId; level: LevelDef; best?: Best }) {
-  const [ledge, setLedge] = useState(false)
-  const [traveller, setTraveller] = useState<CharacterId>()
+/**
+ * Terastaki yolcunun künyesi: adı ve rolü, iki yanında açık yolcular arasında gezen oklar (14 Aralık 2026, kullanıcı: "seçili karakter
+ * gelsin, oradan değiştirebilelim, adı da yazsın"). Sahne (`title-scene`) dokunulmaz ve ekran okuyucudan gizli olduğu için künye
+ * onun dışında, yolcunun ayaklarının altına hizalı durur. Tek açık yolcu varsa oklar yok.
+ */
+function HeroTag({ hero, best, onHero }: { hero: CharacterId; best: Record<string, unknown>; onHero: (id: CharacterId) => void }) {
+  const t = useT()
+  const lang = useLang()
+  const open = CHARACTER_IDS.filter((id) => heroOpen(id, best))
+  const at = Math.max(0, open.indexOf(hero))
+  const step = (d: number) => onHero(open[(at + d + open.length) % open.length])
+  const c = CHARACTERS[hero]
   return (
-    <div className="cover-outlook" data-ready={traveller === hero} data-ledge={ledge}>
+    <div className="cover-hero-tag" role="group" aria-label={t('Yolcu')}>
+      {open.length > 1 && <button type="button" aria-label={t('Önceki Yolcu')} onClick={() => step(-1)}>‹</button>}
+      <span className="cover-hero-name" aria-live="polite">
+        <strong>{c.name}</strong>
+        <small>{characterFor(lang, hero)?.role ?? c.role}</small>
+      </span>
+      {open.length > 1 && <button type="button" aria-label={t('Sonraki Yolcu')} onClick={() => step(1)}>›</button>}
+    </div>
+  )
+}
+
+/**
+ * Manzara değişirken teras ve yolcu yerinde kalır. Çevrimdışıyken eksik sahneyi gösterme. Yolcu oyundaki vektör çizimidir
+ * (`HeroMini`: nefes alır, atkısı eser, imza hareketini yapar), giydiği kombinle; boyalı portre değil.
+ */
+function Lookout({ hero, scarf, kit, level, best }: { hero: CharacterId; scarf: { color: string; shade: string } | null; kit?: Kit; level: LevelDef; best?: Best }) {
+  const [ledge, setLedge] = useState(false)
+  // resim bileşen bağlanmadan yüklenmiş olabilir (önbellek): onLoad kaçarsa teras hiç görünmüyordu
+  const ledgeImg = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    if (ledgeImg.current?.complete && ledgeImg.current.naturalWidth) setLedge(true)
+  }, [])
+  return (
+    <div className="cover-outlook" data-ready data-ledge={ledge}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="cover-ledge" src="/resimler/seyir.webp" alt="" loading="lazy" onLoad={() => setLedge(true)} />
+      <img ref={ledgeImg} className="cover-ledge" src="/resimler/seyir.webp" alt="" loading="lazy" onLoad={() => setLedge(true)} />
       <div className="cover-lantern" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="cover-traveller" key={hero} src={`/resimler/figur/${hero}.webp`} alt="" loading="lazy" onLoad={() => setTraveller(hero)} />
+      <HeroMini id={hero} scarf={scarf} kit={kit} tricks className="cover-traveller" />
       <div key={level.id} className="cover-inscription">
         <ItemIcon city={level.city as CityKey} taken size={48} />
         <div>

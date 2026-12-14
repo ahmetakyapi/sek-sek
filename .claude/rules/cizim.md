@@ -105,9 +105,12 @@ paths:
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
   Zengin kademede keskin hat (`paintRim`), temel kademede yarım çözünürlükte kurulup tek basımda büyütülen yumuşak hat
   (`paintRimLite`, 13 Aralık 2026; eskiden temel kademede hat hiç yoktu, telefonda karakter çevreye karışıyordu). Kaydırma tam piksele
-  yuvarlanır, koyu gölgede sol üst kopya yoktur (ışığın tersine düşer). Ölçüm (DPR 2, yazılımla boyama, `profile-render --kapat=paintRimLite`
+  yuvarlanır. Ölçüm (DPR 2, yazılımla boyama, `profile-render --kapat=paintRimLite`
   ile arka arkaya açık/kapalı): yumuşak hat kare başına ~0,7-1,6 ms, temel kademe p95 8-10 ms (hedef 20). Bedel alandan değil, karakter tuvalinin okunmasından ve
   tuvalden tuvale kopya sayısından gelir: yarım çözünürlük bedeli yarıya indirmedi. Hattı ucuzlatmak için kopya sayısını azalt.
+  **Hat tek yanlı kenar ışığıdır (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın").** Açık hat yalnız ışığın geldiği yanda
+  (`RIM_SIDE`: sol, üst, sol üst), koyu ayrım her yönde eşit ve soluk (`RIM_DIAG` dört çapraz, `darkA` 0,3): dört yöne eşit açık hat karakteri
+  kâğıttan kesilmiş çıkartma gibi, tek yöne kayan koyu gölge karton kalınlığı gibi gösteriyordu.
   Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
   Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
 - Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına
@@ -133,8 +136,9 @@ paths:
   sıçrar); kulaç altı anahtar pozdur, gövde dalgalanması `tilt`/`head` ve `holdPose`'ta. Bekleme canlıdır (`stance.ts`
   idlePose): nefeste gövde %1,2 esner, üst gövde salınır (ayak kaymasın diye `lean` değil `tilt`), esinti, göz ucuyla bakış.
   **Yolcuya özgü hareket üslubu (11 Aralık 2026, `game/heroMoves.ts` `moveStyle`):** fizik herkeste aynı, çizim değil. Lina
-  yüksek zıplamanın tepesinde öne takla atar (`flipAt`, `TUCK`; tam zıplama, altta 30 px boşluk, 1,6 sn arayla; duvarda, dash'te,
-  uçarken ve hareketi azalt'ta yok), yatay dash'te süzülür (`GLIDE_DASH`), inişte sığ çöker ve küçük seker (`hopAt`), kısa
+  koşarken tam zıplamanın tepesinde her seferinde öne takla atar (`wantsFlip`: koşu hızının ≥%60'ı, kalkış hızının ≥%85'i, altta 30 px
+  boşluk; 14 Aralık 2026'ya dek 1,6 sn bekleme vardı, art arda zıplamada bir atıp bir atmıyordu, kullanıcı tutarsız buldu; `flipAt`, `TUCK`;
+  duvardan sekişte, dash'te, uçarken ve hareketi azalt'ta yok), yatay dash'te süzülür (`GLIDE_DASH`), inişte sığ çöker ve küçük seker (`hopAt`), kısa
   adım atar; Teo omuz atar gibi dash atar (`SHOULDER_DASH`), uzun adım, az seken gövde. Misafir yolcular (12 Aralık 2026) iz
   bırakır (`trail`, çizimi `render.ts` `trail`/`trailLand`): Defne baharat ve buhar, Ayaz yay çizgisi ve halka, Lale boya lekesi
   ve damla. Kendi eşyaları `role` (`pan` bakır tava, `kemence`, `paint` boya çantası; sırt aksesuarı takılınca gizlenir), kendi
@@ -150,6 +154,31 @@ paths:
   dümdüz yukarı uzanır; kol uzaması 1,36'yı geçerse yumruk karakter tuvalinin (`paintHero`) dışına taşar. `copyPose` `reach`
   değerlerini hedef tamponun kendi dizisine kopyalar. İki poz birbirinin kol mesafesini değiştirmemeli.
   Geçişe bakmak için oyun içinden film şeridi çek (rAF'ta oyuncunun çevresini kırpıp yan yana basan betik); föy tek pozu gösterir.
+- **Dönüş hacimlidir, kâğıt değil (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi çevriliyor, fiziği olsun").** Eskiden yön değişimi
+  0,1 sn'de gövdeyi %40 daraltıp aynalıyordu. Şimdi üç evre (`render.ts` heroAnim, `TURN_A/F/B` ≈ 0,05 + 0,06 + 0,075 sn): eski yöne
+  bakarken üç çeyreğe döner (`drawHero` `yaw`: uzak kol ve bacak öne, yakın yan geriye kayar, göğsün önü ortaya gelir, gövde en çok %22
+  daralır), bir an önden görünür (`heroTurn` `drawHeroTurn('front')`, genişlik 0,8 → 1 → 0,8), yeni yönde açılır. Dash'te yalnız açılış;
+  duvarda, suda, tutunurken ve dönen gövdede ön görüş atlanır. Açılırken geri dönülürse aynı açıdan döner. Dönüşün itkisi sönümlü
+  yaydır (`tsp/tsv`, `TURN_W` 15, `TURN_Z` 0,38, koşuda tam): üst gövde geriye yaslanır, saç, atkı ve sırt eşyası eski yöne savrulur,
+  salınarak oturur. Beklerken gövde bize doğru üç çeyreğe yarı döner (`REST_YAW` 0,42); yürüyünce yana döner. Oyuncunun ardına basılan koyu
+  yuvarlak gölge (`heroShade`) kaldırıldı: açık zeminde başın yanında mor bir bulut gibi duruyordu, ayrımı kenar hattı (`paintRim`) verir.
+  Bakmak için oyun içinden film şeridi: oyuncunun çevresini kare kare kırp (`r.cam`, `r.scale`, `world.player`), sola basılı tutarken 14 kare.
+  Şehir insanı da oyuncu yanından geçince ~0,13 sn önden görünerek döner (`render.ts` `npcTurn`, `NPC_TURN`; dönüş boyunca önbellek
+  her kare yeniden boyanır, sonra yine bütçeyle). Gövde kendi üstüne gölge düşürür (`heroDraw.ts` `CAST`, yalnız boyalı kipte): yakın
+  kolun ceket üstüne (`armShadow`, ceket yoluna `torsoPath` ile kırpılır, sağ alta kayık), çenenin boyna ve atkıya, ceket eteğinin
+  pantolona. Katmanlar arası mesafe okunur; cübbeli insanda (`robe`) kol ve etek gölgesi yok.
+- **Omurga (14 Aralık 2026, kullanıcı: "gerçekten bir omurgası, fiziği olsun, tutarlı hareket etsin").** `render.ts` heroAnim iki sönümlü
+  yay zinciri: göğüs kalçaya göre (`sc`, `SPINE_W` 11, `SPINE_Z` 0,42), baş göğsün ardından (`sh`, `HEAD_W` 8,5). Sürücü yatay ivmenin ani
+  değişimidir (yavaş ortalamadan farkı, `SPINE_SLOW`): kalkışta göğüs geride kalır, frende öne düşer, sabit koşuda gövde kendi pozunda durur.
+  İniş göğse öne (`SPINE_LAND` × sertlik), zıplama geriye (`SPINE_LIFT`) açısal hız verir; baş geç yetişir (`HEAD_LAG`), sırt eşyası ve saç izler.
+  Dash, tutunma, yüzme ve dönüşte sürücü yok (yalnız söner); hareketi azalt'ta kapalı. Bakmak için film şeridine açıları da yazdır
+  (`r.anims.get(w.player).sc`).
+- **Manzara geri çekilir, zemin öne çıkar (14 Aralık 2026, kullanıcı: arka plan göz yoruyor, zemin ve engellerle aynı renkte; Roma'da
+  turuncu Kolezyum ile turuncu tuğla).** `paintings.ts` `paintBackdrop` resmi kurulumda bir kez soldurur (`saturation` karışımı) ve açık
+  bir pusla örter; güç şehre göre `backdropHaze(ortalama, tile)` ile hesaplanır: manzaranın alt yarısının ortalaması zeminin `tile` rengine
+  yakınsa pus güçlenir ve taşın tersine çalar (sıcak taşa serin mavi, serin taşa ılık krem). `tests/backdrop.test.ts`. Zemin kütlesi
+  yüzeyden içeri daha çabuk koyulaşır (`terrainDraw.ts` `DEEP_MAX` 0,82, `DEEP_RATE` 0,4; eskiden 0,26): göz yürünen kenarda kalır.
+  Yeni şehrin paletini seçerken taşı manzaranın ortalamasından uzak tut; pus yalnız destekler.
 - Düşman kırmızı haleyle çizilir (üç geçiş: önce kalın koyu kontur `HALO_DARK`, sonra kırmızı hat, sonra gövde), dost hayvanda hale yoktur; ikisi karışmasın.
   Koyu kontur 13 Aralık 2026'da eklendi (kullanıcı: çarpılacak canlılar daha belirgin olsun): beyaz martı açık gökte ve beyaz duvar önünde
   kayboluyordu. Suda yaşayan düşmanın gövdesi suyun turkuazından ayrı tonda olsun (pirana zeytin-gri sırt, turuncu-kırmızı karın).
@@ -240,3 +269,7 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
 - `dokular.webp` dört eşit parçadan oluşur. Üstte pişmiş toprak ve kireçtaşı, altta ceviz ve yosun vardır. Kenarlar dünyaya göre yansıtılır. Bu yüzeyler yalnız arazi hücresi hazırlanırken basılır. Yükleme gecikirse o koşuda üretilen kâğıt dokusu korunur.
 - `game/heroDraw.ts` içindeki her `Look` için `resimler/yolcu` altında kare portre, `resimler/figur` altında saydam, 920 piksel yüksekliğinde tam boy çizim var. Saç, atkı, bot ve eşyalar için dört yanda en az 8 piksel pay bırak. Oynanabilir yolcunun ayrıca yatay İstanbul kapağı bulunur.
 - Yeni bir şehir insanı tipi eklediğinde `Npc`, `LOOKS`, `BACKDROP`, `NPC_LOOKS`, düzenleyici seçenekleri ve iki dildeki adını kontrol et. Kayıt anahtarı Türkçe kişi adıdır. Görünüm değişikliği hikâye yıldızlarını sıfırlamamalı.
+- **Lina'nın kemanı uzaktan okunur (14 Aralık 2026, kullanıcı: "keman çalma kısmı çok zayıf").** `drawViolinPlay` bir boy büyük
+  (1,42), iki tonlu cila, siyah klavye, çene dayağı, f delikleri, köprü, dört tel ve sarmal baş; yay (`drawBow`) koyu kalın çubuk, altında
+  açık kıl şeridi, abanoz kurbağa, 31 birim boyunda ve daha uzun gidip gelir. Notalar tek ve çift sekizlik, salınarak söner. `keman` imzasında
+  gövde vals ile salınır, yayın gidişiyle omuz döner, baş kemana yaslanır.

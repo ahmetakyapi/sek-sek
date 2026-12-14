@@ -446,8 +446,6 @@ describe('yeni saldırılar (5 Aralık 2026): yer dalgası, gök yağmuru, üçl
   })
 })
 
-// her şehrin boss botları ayrı dört dosyada (tests/bossbots-*.test.ts): ayrı çekirdeklerde paralel koşar
-
 describe('boss atışı (30 Kasım 2026: kısa kalıyor, atmayı unutuyor)', () => {
   const def = (tier: 1 | 2 | 3): BossDef => ({ ...BOSSES.ankara, moves: ['throw'], tier })
   const landX = (q: Projectile) => landAt(q).x

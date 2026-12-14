@@ -1345,9 +1345,11 @@ blockquote {
     position: absolute;
     left: 65%;
     top: max(9%, env(safe-area-inset-top));
-    height: min(144%, 126vw);
+    /* gösteri payı (HeroMini tricks): tuval 1,4 kat boy ve geniş (takla dönerken kenara değmez), figür aynı boyda ve aynı yerde; üstte takla ve zıplayış payı */
+    height: min(201.6%, 176.4vw);
     width: auto;
-    transform: translateX(-53%);
+    aspect-ratio: .66;
+    transform: translate(-56%, -28.57%);
   }
 }
 @media (min-width: 761px) and (min-height: 501px) {
@@ -1381,17 +1383,20 @@ blockquote {
     left: var(--standing);
     bottom: 32%;
     transform: translateX(-53%);
-    width: calc(var(--figure-height) * .58);
-    height: 6%;
+    width: calc(var(--figure-height) * .34);
+    height: 5%;
     background: radial-gradient(closest-side, #150e1af2 10%, #1a1015a8 55%, transparent);
   }
   .cover-traveller {
     position: absolute;
     bottom: 34%;
     left: var(--standing);
-    height: var(--figure-height);
+    /* oyunun vektör yolcusu: boyalı figürden kısa (büyük baş, büyütünce oyuncak gibi durur); tuvalin altındaki %5 pay
+       çizimin ayak altı boşluğudur, ayaklar taşa basar. Tuval figürün 1,4 katı: üstteki pay gösteri içindir (takla, zıplayış) */
+    height: calc(var(--figure-height) * .896);
     width: auto;
-    transform: translateX(-52%);
+    aspect-ratio: .66;
+    transform: translate(-55.4%, 3.29%);
   }
   .cover-outlook::after {
     content: "";
@@ -1427,8 +1432,47 @@ blockquote {
   }
   .cover-inscription b { margin-left: .4em; color: var(--color-teal); }
 }
+/*
+ * Terastaki yolcunun künyesi: adı, rolü ve açık yolcular arasında oklar. Sahnenin dışında, aynı ölçüyle yolcunun ayak hizasına
+ * oturur (teras genişliği min(65vw, 148dvh), yolcu --stand oranında). Yalnız terasın göründüğü geniş ekranda.
+ */
+.cover-hero-tag { display: none; }
+@media (min-width: 761px) and (min-height: 501px) {
+  .cover-hero-tag {
+    --w: min(65vw, 148dvh);
+    --stand: .49;
+    position: fixed;
+    z-index: 1;
+    left: calc(100vw - var(--w) * (1 - var(--stand)));
+    bottom: calc(var(--w) / 3 * .17);
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: #0f182cd9;
+    box-shadow: inset 0 0 0 1px #ffd99a4d, 0 6px 16px -6px #000000b3;
+    font-size: clamp(13px, min(1vw, 1.7dvh), 20px);
+  }
+  .cover-hero-tag button {
+    width: 2em;
+    height: 2em;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #e9b44c;
+    font: 700 1.3em/1 Georgia, serif;
+  }
+  .cover-hero-tag button:is(:hover, :focus-visible) { background: #e9b44c26; color: #ffe2a4; }
+  .cover-hero-tag button:focus-visible { outline: 2px solid #e9b44c; outline-offset: 1px; }
+  .cover-hero-name { display: grid; justify-items: center; min-width: 7em; padding-inline: .4em; line-height: 1.1; }
+  .cover-hero-name strong { font: 700 1.25em/1.1 Georgia, 'Times New Roman', serif; color: #fff6e3; }
+  .cover-hero-name small { font: 600 .8em/1.2 var(--font-mono); color: #e9b44c; }
+}
 @media (min-width: 761px) and (min-height: 501px) and (max-aspect-ratio: 4/3) {
   .cover-outlook { --standing: 62%; --figure-height: min(68dvh, 49vw); }
+  .cover-hero-tag { --stand: .62; }
   .cover-inscription { bottom: 4%; font-size: 13px; }
   .cover-inscription strong { font-size: 1.55em; }
 }
@@ -1436,6 +1480,10 @@ blockquote {
   .cover-outlook { transition: opacity 340ms ease-out; }
   .cover-lantern { animation: lamp-flame 2.6s ease-in-out infinite alternate; }
   @keyframes lamp-flame { 0%, 60% { opacity: .54; } 40%, 100% { opacity: 1; } }
+  /* Kapak derinliği (14 Aralık 2026, kullanıcı: ana sayfadaki karakter ve giriş canlansın): imleçle manzara az, teras ve
+     yolcu çok kayar (katmanlar arası paralaks); yolcu ayaklarından nefes alır, esintide gövdesi hafifçe salınır */
+  .title-scene .postcard-drift { translate: calc(var(--px, 0) * -7px) calc(var(--py, 0) * -4px); transition: translate .6s ease-out; }
+  .cover-outlook { translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 5px); transition: opacity 340ms ease-out, translate .45s ease-out; }
 }
 .title-panel {
   zoom: calc(var(--title-scale, 1) * var(--title-text, 1));
@@ -1465,51 +1513,128 @@ blockquote {
   letter-spacing: -.07em;
   text-shadow: 0 2px 12px #311c2b6b;
 }
-.title-panel .pixel-btn.primary.cta {
-  justify-content: space-between;
-  isolation: isolate;
-  border-radius: 12px;
-  padding: 13px 15px 13px 20px;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.12;
-  --btn-surface: radial-gradient(ellipse 67% 125% at 14% -15%, #fff3b599, transparent),
-    radial-gradient(ellipse 34% 90% at 79% 86%, #ffda5b88, transparent), var(--surface-sun);
-  --btn-line: #ffebae;
-  --btn-lift: #f5932d80;
+.title-panel:not([data-navigated]) [data-primary]:focus-visible { outline: none; }
+.cover-route { margin-top: 9px; }
+/*
+ * Yol defteri sayfası (14 Aralık 2026, kullanıcı: kapak "yapay zekâ gibi" duruyordu, "gerçek bir tasarımcı yapmış gibi olsun").
+ * Bilet koçanı: şehrin adı serif, koçanda plaka posta damgası; rota kesik yolda damgalar. Krem kâğıt denendi, menünün geri
+ * kalanından kopuk "başka ekran" gibi durdu: aynı lacivert yüzey ve altın mürekkeple. --paper sayfa, --tkt bilet, --ink-j yazı, --stamp altın.
+ */
+.journal {
+  --paper: #0f182c;
+  --tkt: #17233d;
+  --ink-j: #fbefd6;
+  --stamp: #e9b44c;
+  --rule: #ffe3ad3d;
+  position: relative;
+  padding: 10px;
+  color: var(--ink-j);
+  border-radius: 10px;
+  background: #0f182ce8;
+  box-shadow: inset 0 0 0 1px #ffeccb1c;
 }
-.title-panel .cta::after { z-index: -1; }
-.title-panel .cta .sunset {
+.ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  text-align: left;
+  color: var(--ink-j);
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse 80% 120% at 0% 0%, #ffd58a1f, transparent 60%),
+    repeating-linear-gradient(135deg, transparent 0 7px, #ffffff05 7px 8px),
+    var(--tkt);
+  box-shadow: inset 0 0 0 1px #ffd99a4d, inset 0 0 0 4px var(--tkt), inset 0 0 0 5px #ffd99a1f;
+}
+.ticket:focus-visible { outline: 2px solid var(--stamp); outline-offset: 3px; }
+.ticket-main { display: grid; gap: 1px; min-width: 0; padding: 11px 12px 11px 17px; }
+.ticket-kicker { font: italic 500 14px/1.15 Georgia, 'Times New Roman', serif; color: var(--stamp); }
+.ticket-city {
+  overflow-wrap: anywhere;
+  font: 700 32px/1.04 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.02em;
+  color: #fff6e3;
+}
+.ticket-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin-top: 3px; }
+.ticket-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 13px/1.25 var(--font-mono); color: #c7cfdd; }
+.ticket-go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 14px;
+  border-radius: 999px;
+  font: 700 15px/1.1 var(--font-title);
+  color: #24170c;
+  background: linear-gradient(180deg, #ffd77c, #e6a63c);
+  box-shadow: inset 0 1px 0 #fff3c9, 0 2px 6px -2px #00000080;
+}
+.ticket-go svg { width: 1em; height: 1em; }
+/* koçan: delikli kesik çizgi, iki yanında sayfaya açılan yarım ay oyuk */
+.ticket-stub { position: relative; display: grid; place-items: center; width: 84px; border-left: 2px dashed var(--rule); }
+.ticket-stub::before, .ticket-stub::after {
+  content: '';
   position: absolute;
-  right: 0;
-  bottom: 3px;
-  z-index: -1;
-  width: 58%;
-  height: calc(100% - 6px);
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px #ffd99a4d;
 }
-.title-panel .cta .cta-arrow {
-  flex-shrink: 0;
-  width: 1.76em;
-  height: 1.76em;
+.ticket-stub::before { top: -7px; clip-path: inset(50% 0 0); }
+.ticket-stub::after { bottom: -7px; clip-path: inset(0 0 50%); }
+.postmark {
   display: grid;
   place-items: center;
-  color: #ffe79c;
-  background: linear-gradient(135deg, #373047, #19162a);
+  align-content: center;
+  width: 58px;
+  aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: inset 0 1px 1px #ffffff47, 0 1px 0 1px #ffffda55, 0 2px 7px #752e1236;
+  color: var(--stamp);
+  border: 2px solid currentColor;
+  box-shadow: inset 0 0 0 3px var(--tkt), inset 0 0 0 4.5px #e9b44c80;
+  rotate: -11deg;
 }
-.title-panel .cta-arrow svg { width: 1.1em; height: 1.1em; }
-.title-panel .cta:active .cta-arrow { background: #141326; box-shadow: inset 0 2px 3px #040415; }
-.title-panel:not([data-navigated]) [data-primary]:focus-visible { outline: none; }
-.cover-route { margin-top: 14px; }
+.postmark b { font: 700 24px/1 Georgia, 'Times New Roman', serif; font-variant-numeric: tabular-nums; }
+.postmark small { font: 700 8px/1.2 var(--font-title); letter-spacing: .14em; text-transform: uppercase; }
+.journal .route-heading { color: var(--ink-j); font-family: Georgia, 'Times New Roman', serif; font-size: 15px; padding-inline: 4px; }
+.journal .route-plate { color: var(--stamp); }
+.journal .route-done { color: var(--color-teal); }
+.journal .route-back { color: var(--color-accent-2); font-family: var(--font-mono); }
+.journal .route-stops::before { background: repeating-linear-gradient(90deg, #ffe3ad66 0 5px, transparent 5px 9px); height: 1.5px; }
+.journal .route-stops > button:is(:first-child, :last-child) { color: var(--ink-j); font-family: Georgia, serif; }
+.journal .route-stops > button:is(:first-child, :last-child):disabled { color: #5c6a85; }
+.journal .route-stops button span {
+  color: var(--ink-j);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px #ffe3ad80;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+}
+/* biten durak: altın mürekkeple basılmış çift halkalı damga, her biri biraz farklı açıyla */
+.journal .route-stops [data-done=true] span {
+  color: var(--stamp);
+  background: #1c2338;
+  box-shadow: inset 0 0 0 1.5px var(--stamp), inset 0 0 0 3px #1c2338, inset 0 0 0 4px #e9b44c80;
+}
+.journal .route-stops button:nth-child(3n) span { rotate: -9deg; }
+.journal .route-stops button:nth-child(3n+1) span { rotate: 7deg; }
+.journal .route-stops button:disabled:not([aria-pressed=true]) span { color: #66738d; background: var(--paper); box-shadow: none; outline: 1.5px dotted #4f5d78; outline-offset: -1.5px; }
+.journal .route-stops button[aria-pressed=true] span, .journal .route-stops button:enabled:hover span {
+  rotate: 0deg;
+  color: #24170c;
+  background: var(--stamp);
+  box-shadow: inset 0 1px 0 #fff3c9, 0 0 0 3px #e9b44c33;
+}
+.journal .route-stops button:focus-visible { outline: 2px solid var(--stamp); outline-offset: 1px; }
 .cover-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cover-links .stagger { display: contents; }
 .title-panel :is(.menu-tile, .daily-card, .menu-mini, .account-row) {
-  background: linear-gradient(110deg, #222c44ef, #10182be8);
-  box-shadow: inset 0 0 0 1px var(--card-line);
-  border-radius: 10px;
+  background: #111a2ee8;
+  box-shadow: inset 0 0 0 1px #ffeccb1c;
+  border-radius: 8px;
 }
 .title-panel .menu-tile { min-height: 48px; padding-block: 4px; }
 .title-panel .menu-tile .font-display { font-size: 16px; }
@@ -1557,17 +1682,16 @@ blockquote {
 .title-panel .menu-mini { min-height: 36px; }
 .title-panel .account-row { min-height: 38px; }
 .title-panel :is(.menu-tile, .menu-mini, .account-row, .daily-card):is(:hover,:focus-visible) {
-  background: #26334ce8;
-  box-shadow: inset 0 0 0 1px #ffdaa584;
+  background: #182340f0;
+  box-shadow: inset 0 0 0 1px #ffdaa570;
 }
 .title-panel .cover-chips .menu-mini[aria-pressed=true] { background: var(--surface-chosen); color: var(--ink-chosen); }
 .title-panel .menu-mini[aria-pressed=true] svg { color: var(--color-teal); }
 .title-panel .menu-mini[aria-pressed=false] { color: var(--color-muted); }
 .title-panel footer { color: #e1dfde; }
-.title-panel .route-stops { background: #0d1628c9; border-radius: 12px; box-shadow: inset 0 0 0 1px #ffebc322; }
 .cover-counts > span + span { border-inline-start: 1px solid #ffffff30; padding-inline-start: 8px; }
 @media (min-width: 920px) and (min-height: 700px) {
-  .title-panel .route-stops button span { width: 28px; font-size: 13px; }
+  .journal .route-stops button span { width: 30px; font-size: 13px; }
   .title-panel .route-heading { font-size: 14px; line-height: 1.2; }
   .title-panel .menu-mini, .title-panel .menu-tile .truncate { font-size: 13px; }
   .title-panel .menu-tile .truncate { color: #d8e4f4; }
@@ -1581,7 +1705,8 @@ blockquote {
 }
 @media (min-width: 761px) and (max-height: 735px) {
   .cover-logo { font-size: 58px; margin-bottom: 14px; }
-  .title-panel .pixel-btn.primary.cta { font-size: 19px; padding-block: 10px; }
+  .title-panel .ticket-city { font-size: 26px; }
+  .title-panel .ticket-main { padding-block: 9px 8px; }
   .title-panel .menu-tile { min-height: 42px; }
   .title-panel .cover-route { margin-top: 8px; }
   .title-panel { gap: 9px; }
@@ -1596,7 +1721,7 @@ blockquote {
       linear-gradient(90deg, #10132b54, transparent 68%);
   }
   .cover-logo { margin-bottom: 14px; font-size: clamp(52px, 14vw, 70px); }
-  .title-panel .pixel-btn.primary.cta { padding: 11px 14px; font-size: 19px; }
+  .title-panel .ticket-city { font-size: 26px; }
   .title-panel .menu-tile { min-height: 44px; }
   .title-panel .cover-route { margin-top: 10px; }
   .title-panel .daily-card { display: none; }
@@ -1607,7 +1732,8 @@ blockquote {
   .title-panel .daily-pending { display: block; }
   .title-panel .cover-links .menu-tile .text-muted, .title-panel .menu-tile .truncate, .title-panel .daily-card { display: none; }
   .title-panel footer { padding-top: 6px; }
-  .title-panel .pixel-btn.primary.cta { padding-block: 8px; }
+  .title-panel .ticket-main { padding-block: 8px 7px; }
+  .title-panel .ticket-sub { display: none; }
 }
 @media (max-height: 500px) {
   .title-panel {
@@ -1619,7 +1745,12 @@ blockquote {
   }
   .cover-logo { margin-bottom: 16px; font-size: clamp(43px, 7vw, 68px); }
   .cover-shadow { background: linear-gradient(90deg, #131828db, #161a3080 35%, #10162233 80%), linear-gradient(0deg, #0d1024aa, transparent); }
-  .title-panel .pixel-btn.primary.cta { font-size: 17px; padding-inline: 12px; }
+  .title-panel .ticket-city { font-size: 22px; }
+  .title-panel .ticket-go { font-size: 13px; }
+  .title-panel .ticket-stub { width: 68px; }
+  .title-panel .postmark { width: 46px; }
+  .title-panel .postmark b { font-size: 18px; }
+  .journal { padding: 7px; }
   .title-panel .cover-links .menu-tile .font-display { font-size: 14px; }
   .title-panel .menu-mini { min-height: 30px; }
   .title-panel .menu-mini:not([aria-pressed]) svg { display: none; }
@@ -1658,8 +1789,12 @@ blockquote {
     45% { opacity: .86; }
     to { opacity: 0; transform: translate(-22px, -64px); }
   }
-  .title-panel .cta-arrow svg { transition: transform .2s ease-out; }
-  .title-panel .cta:is(:hover, :focus-visible) .cta-arrow svg { transform: translateX(2px); }
+  .ticket { transition: transform .18s ease-out, box-shadow .18s; }
+  .ticket:is(:hover, :focus-visible) { transform: translateY(-1px); }
+  .ticket-go svg { transition: transform .2s ease-out; }
+  .ticket:is(:hover, :focus-visible) .ticket-go svg { transform: translateX(3px); }
+  .postmark { transition: transform .3s var(--ease-arrive, ease-out); }
+  .ticket:is(:hover, :focus-visible) .postmark { transform: rotate(-4deg) scale(1.05); }
 }
 .story-art { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px #ffdda642; }
 .story-art img { width: 100%; height: auto; max-height: 36dvh; object-fit: cover; object-position: 55% 29%; }
