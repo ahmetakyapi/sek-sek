@@ -9,8 +9,11 @@
  * - Misafir yolcular (12 Aralık 2026) iz bırakır (`trail`, render.ts): Defne'nin dash'inden pul biber, fıstık ve safran
  *   taneleri saçılır, inişte tavadan buhar tüter; Ayaz zıplarken altında iki yay çizgisi kalır, inişi horon gibi tok
  *   basar; Lale'nin dash'i arkasında renk renk boya lekeleri bırakır, inişinde boya damlaları sıçrar.
+ * - Kapak gösterisi (`trickInto`, 14 Aralık 2026): her yolcunun kendi hamlesi; Lina takla, Teo omuz hamlesi, Ayaz horon sekmesi,
+ *   Uktun harita ve pusula gülü, Memo zıplayarak özçekim, Defne künefe çevirme, Lale boya yayı (eşya heroDraw `drawTrickProp`).
+ *   `armTo` imza hareketleriyle (stance.ts) ortak ters kinematiktir.
  */
-import { POSES, airPoseInto, lerpPoseInto, type Look, type Pose } from './heroDraw'
+import { POSES, SWIRL_FROM, airPoseInto, lerpPoseInto, type Look, type Pose } from './heroDraw'
 
 export interface MoveStyle {
   /** yüksek zıplamanın tepesinde öne takla */
@@ -62,9 +65,12 @@ export const wantsFlip = (run: number, full: number, room: number) => Math.abs(r
  */
 export function flipAt(e: number, out: [number, number]): [number, number] {
   const u = Math.max(0, Math.min(1, e / FLIP_T))
-  const s = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)
-  out[0] = Math.PI * 2 * s
-  out[1] = Math.min(1, 1.6 * Math.sin(Math.PI * Math.min(1, u * 1.1)))
+  // Gerçek takla (14 Aralık 2026, kullanıcı: "takla animasyonunu iyileştir"): toplanınca dönüş hızlanır (açısal momentum),
+  // açılınca yavaşlar; açı yumuşak başlar, ortada hızlı, sonda yavaş biter (smootherstep). Toplanma hızla gelir, ortada sıkı
+  // kalır, son üçte birde gövde açılıp ayaklar yere uzanır: iniş pozuna kopmadan akar.
+  out[0] = Math.PI * 2 * u * u * u * (u * (u * 6 - 15) + 10)
+  const sm = (x: number) => x * x * (3 - 2 * x)
+  out[1] = u < 0.2 ? sm(u / 0.2) : u < 0.66 ? 1 : 1 - sm((u - 0.66) / 0.34)
   return out
 }
 
@@ -76,7 +82,7 @@ export function hopAt(landT: number): number {
 }
 
 /** takla sırasında toplanma pozu: dizler göğse, kollar dizleri sarar */
-export const TUCK: Pose = { legs: [[96, 150], [108, 158]], arms: [[62, 140], [80, 150]], tilt: 0.35, hair: 0.9, lift: 0.4, head: 0.2, feet: [30, 24] }
+export const TUCK: Pose = { legs: [[112, 162], [124, 166]], arms: [[74, 128], [96, 136]], tilt: 0.45, hair: 1, lift: 0.4, head: 0.32, feet: [34, 28] }
 
 /** süzülüş dash'i: gövde yatay (heroAnim ~70° yatırır), kollar başın önünden ileri uzanır, bacaklar geride birleşik */
 export const GLIDE_DASH: Pose = { legs: [[-8, 6], [2, 14]], arms: [[150, 160], [166, 172]], lean: -1, tilt: 0, hair: 1.3, head: -0.55, reach: [1, 1.06], feet: [64, 60] }
@@ -84,13 +90,50 @@ export const GLIDE_DASH: Pose = { legs: [[-8, 6], [2, 14]], arms: [[150, 160], [
 /** omuz dash'i: öne eğik hamle, yakın kol göğse kıvrık (omuz önde), uzak kol geride */
 export const SHOULDER_DASH: Pose = { legs: [[-44, 10], [24, 70]], arms: [[-60, -40], [40, -70]], lean: -1.8, tilt: 0.55, hair: 1, head: 0.12, twist: 1, feet: [50, 30] }
 
+/** omuzdan bileğe iki kemikli ters kinematik (heroDraw ile aynı uzunluklar, `r` kolun kısalması): [üst kol, ön kol] açısı, derece */
+const UPPER = 16
+const FORE = 14
+function reachArm(sx: number, sy: number, hx: number, hy: number, elbow: 1 | -1, r: number, out: [number, number]) {
+  const up = UPPER * r
+  const fo = FORE * r
+  const dx = hx - sx
+  const dy = hy - sy
+  const d = Math.max(Math.abs(up - fo) + 0.5, Math.min(up + fo - 0.3, Math.hypot(dx, dy)))
+  const cosA = Math.max(-1, Math.min(1, (up * up + d * d - fo * fo) / (2 * up * d)))
+  const a1 = Math.atan2(dx, dy) + elbow * Math.acos(cosA)
+  const ex = sx + Math.sin(a1) * up
+  const ey = sy + Math.cos(a1) * up
+  out[0] = (a1 * 180) / Math.PI
+  out[1] = (Math.atan2(hx - ex, hy - ey) * 180) / Math.PI
+  return out
+}
+const ikBuf: [number, number] = [0, 0]
+/** omuz yüksekliği (heroDraw drawHero: bel hizasına göre; omuz dönüşü kolun açısıyla en çok 1,6 birim kayar) */
+const SHOULDER_Y = -22
 /**
- * Kapaktaki gösteri (14 Aralık 2026, kullanıcı: "karakterler kendi detayları olabilir, Lina'nın taklası çok havalı"):
- * terastaki yolcu döngüde bir kez kendi hamlesini yapar. Lina çömelip yükselir ve havada öne takla atar, Teo omuz hamlesiyle
- * öne atılıp yerine döner, Ayaz horon gibi iki kısa sekme yapar, öbürleri kollarını açıp neşeyle zıplar. Oyundaki
- * pozlar (`POSES`, `TUCK`, `SHOULDER_DASH`) kullanılır; saate bağlı, rastgelelik yok. dy, dx: boyun oranı (yukarı ve ileri +).
+ * Kolu bel hizasına göre (hx, hy) bileğine `u` ağırlığıyla götürür (imza hareketi ve kapak gösterisi). shift: omzun ileri
+ * kayması (göğüs dönüşü), r: kolun kısalması (bize doğru uzanan kol).
  */
-const TRICK_T = 1.4
+export function armTo(out: [number, number], near: boolean, hx: number, hy: number, elbow: 1 | -1, u: number, shift = 0, r = 1) {
+  reachArm((near ? 5.6 : -2.4) + shift, SHOULDER_Y, hx, hy, elbow, r, ikBuf)
+  out[0] += (ikBuf[0] - out[0]) * u
+  out[1] += (ikBuf[1] - out[1]) * u
+}
+
+/**
+ * Kapaktaki gösteri (14 Aralık 2026, kullanıcı: "karakterler kendi detayları olabilir, Lina'nın taklası çok havalı"; aynı gün
+ * ikinci geçiş: "her karakterin kendi hareketi olsun"): terastaki yolcu döngüde bir kez kendi hamlesini yapar.
+ * - Lina çömelip yükselir ve havada öne takla atar; Teo omuz hamlesiyle öne atılıp yerine döner; Ayaz horon gibi iki kısa,
+ *   tok sekme yapar.
+ * - Uktun (Haritacı) zıplarken haritayı önünde açar, ayağının altında pusula gülü belirir, iğnesi dönüp ileriyi gösterir (`map`).
+ * - Memo zıplayıp telefonu havaya kaldırır, tepede flaşla bir özçekim yapar, öbür eliyle zafer işareti (`selfie`).
+ * - Defne künefe tavasını bir silker: künefe havada bir tur döner, tavaya geri oturur (`pan`).
+ * - Lale fırçayı arkadan öne, başının üstüne doğru savurur; ardında dört renkli bir boya yayı kalır, inişte damlalar (`swirl`).
+ * Oyundaki pozlar (`POSES`, `TUCK`, `SHOULDER_DASH`) kullanılır; eşya ve iz heroDraw `drawTrickProp`ta. Saate bağlı,
+ * rastgelelik yok, tampona yazar. dy, dx: boyun oranı (yukarı ve ileri +).
+ */
+export const TRICK_T = 1.4
+export type TrickFx = 'map' | 'selfie' | 'pan' | 'swirl'
 export interface Trick {
   dy: number
   dx: number
@@ -99,57 +142,177 @@ export interface Trick {
   air: number
   /** iniş anı (0..1, boya ve ayak sesi gibi izler için) */
   land: number
+  /** yolcunun gösteri eşyası (yoksa eşyasız) ve eşyanın zarfı 0..1 */
+  fx?: TrickFx
+  w: number
+  /** eşyanın yeri (bel hizasına göre, çizim birimi), açısı (radyan) ve eşyaya özgü değer (harita açılışı, flaş, künefenin yüksekliği, boya yayının saydamlığı) */
+  px: number
+  py: number
+  pa: number
+  pk: number
 }
+export const newTrick = (): Trick => ({ dy: 0, dx: 0, rot: 0, air: 0, land: 0, w: 0, px: 0, py: 0, pa: 0, pk: 0 })
+const FX: Partial<Record<Look, TrickFx>> = { uktun: 'map', memo: 'selfie', defne: 'pan', lale: 'swirl' }
+/** zıplayışın yüksekliği (boyun oranı) */
+const HIGH: Record<TrickFx, number> = { map: 0.2, selfie: 0.3, pan: 0, swirl: 0.22 }
 /** çömelme, havada kalış ve iniş dilimleri (sn) */
 const CROUCH_T = 0.2
 const AIR_T = 0.8
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u))
 const bell = (u: number) => Math.sin(Math.PI * Math.max(0, Math.min(1, u)))
+const clamp01 = (u: number) => Math.max(0, Math.min(1, u))
+const smooth = (u: number) => u * u * (3 - 2 * u)
+/** Lale'nin fırça kolu: dümdüz, arkadan (`SWIRL_FROM`) öne ve yukarı savrulur; derece, 0 aşağı, + ileri */
+const SWIRL_TO = 140
+/** Defne: künefe bu anlar arasında havada, tepesi tavadan bu kadar yukarıda (çizim birimi) */
+const TOSS_AT = 0.32
+const CATCH_AT = 1.06
+const TOSS_H = 40
 
 export function trickInto(look: Look, e: number, base: Pose, tmp: Pose, out: Trick): Pose {
   const mv = moveStyle(look)
+  const fx = FX[look]
   out.dy = 0
   out.dx = 0
   out.rot = 0
   out.air = 0
   out.land = 0
+  out.fx = fx
+  out.w = 0
+  out.pk = 0
   if (e <= 0 || e >= TRICK_T) return base
-  // hazırlık: dizler bükülür
-  if (e < CROUCH_T) return lerpPoseInto(tmp, base, POSES.land, 0.8 * bell(e / CROUCH_T / 2))
+  let body: Pose
   const tail = e - CROUCH_T - AIR_T
-  if (tail >= 0) {
+  const u = (e - CROUCH_T) / AIR_T
+  if (e < CROUCH_T) {
+    // hazırlık: dizler bükülür
+    body = lerpPoseInto(tmp, base, POSES.land, 0.8 * bell(e / CROUCH_T / 2))
+  } else if (tail >= 0) {
     // iniş: çöküş söner
     out.land = 1 - tail / (TRICK_T - CROUCH_T - AIR_T)
-    return lerpPoseInto(tmp, base, POSES.land, 0.9 * Math.exp(-7 * tail) * bell(0.5 + tail * 2))
-  }
-  const u = (e - CROUCH_T) / AIR_T
-  if (mv.dash === 'shoulder') {
+    body = lerpPoseInto(tmp, base, POSES.land, 0.9 * Math.exp(-7 * tail) * bell(0.5 + tail * 2))
+  } else if (mv.dash === 'shoulder') {
     // Teo: kalabalığı yaran omuz hamlesi; öne atılır, ağır ağır yerine döner
     const k = u < 0.35 ? ease(u / 0.35) : 1 - ease((u - 0.35) / 0.65)
     out.dx = 0.22 * k
     return lerpPoseInto(tmp, base, SHOULDER_DASH, Math.min(1, k * 1.3))
-  }
-  if (mv.trail === 'bow') {
-    // Ayaz: horon gibi iki kısa, tok sekme
+  } else if (mv.trail === 'bow') {
+    // Ayaz: horon gibi iki kısa, tok sekme; her sekmede bir diz kalkar, kollar iki yana aşağı uzanıp omuzla titrer
+    // (imzadaki horonun aynısı, eller yüzün önünden geçmez)
     const v = (u * 2) % 1
+    const hop = u < 0.5 ? 0 : 1
     out.dy = 0.13 * 4 * v * (1 - v)
     out.air = 4 * v * (1 - v)
-    return airPoseInto(tmp, (2 * v - 1) * 320, e)
+    const b = airPoseInto(tmp, (2 * v - 1) * 320, e)
+    const sh = Math.sin(e * Math.PI * 2 * 7)
+    const k = smooth(clamp01(Math.min(u / 0.15, (1 - u) / 0.12)))
+    armTo(b.arms[0], false, -13 + sh * 0.6, -4 + sh * 1.8, 1, k)
+    armTo(b.arms[1], true, 18 + sh * 0.6, -4 - sh * 1.8, -1, k)
+    const leg = b.legs[hop]
+    leg[0] += (34 - leg[0]) * out.air
+    leg[1] += (70 - leg[1]) * out.air
+    b.twist = 0.6 * sh * k
+    b.mood = 'happy'
+    return b
+  } else if (fx === 'pan') {
+    // Defne yerinde kalır: tavayı silkip künefeyi izler
+    body = lerpPoseInto(tmp, base, POSES.land, 0.25 * bell(u * 3))
+  } else {
+    const high = fx ? HIGH[fx] : mv.flip ? 0.46 : 0.28
+    out.dy = high * 4 * u * (1 - u)
+    out.air = 4 * u * (1 - u)
+    body = airPoseInto(tmp, (2 * u - 1) * 360, e)
+    if (mv.flip) {
+      // Lina: tepeye doğru toplanır, havada tam bir öne takla, inişe açılır
+      const v = Math.max(0, Math.min(1, (u - 0.14) / 0.72))
+      out.rot = Math.PI * 2 * ease(v)
+      return lerpPoseInto(tmp, tmp, TUCK, Math.min(1, 1.7 * bell(v)))
+    }
   }
-  const high = mv.flip ? 0.46 : 0.28
-  out.dy = high * 4 * u * (1 - u)
-  out.air = 4 * u * (1 - u)
-  airPoseInto(tmp, (2 * u - 1) * 360, e)
-  if (mv.flip) {
-    // Lina: tepeye doğru toplanır, havada tam bir öne takla, inişe açılır
-    const v = Math.max(0, Math.min(1, (u - 0.14) / 0.72))
-    out.rot = Math.PI * 2 * ease(v)
-    return lerpPoseInto(tmp, tmp, TUCK, Math.min(1, 1.7 * bell(v)))
+  if (!fx) {
+    // eşyasız neşeli zıplayış: kollar göğe açılır
+    if (e >= CROUCH_T && tail < 0) {
+      body.arms[0][0] += 110 * out.air
+      body.arms[1][0] -= 30 * out.air
+      body.arms[1][1] -= 20 * out.air
+      body.mood = 'happy'
+    }
+    return body
   }
-  // neşeli zıplayış: kollar göğe açılır
-  tmp.arms[0][0] += 110 * out.air
-  tmp.arms[1][0] -= 30 * out.air
-  tmp.arms[1][1] -= 20 * out.air
-  tmp.mood = 'happy'
-  return tmp
+  return propInto(fx, e, body, out)
+}
+
+/** kolun açılarından avucun yeri (bel hizasına göre; heroDraw drawArm: bilekten PALM 3 ileride). Tampona yazar */
+const palmBuf: [number, number] = [0, 0]
+function palmOf(arm: readonly [number, number], near: boolean, shift = 0) {
+  const r1 = (arm[0] * Math.PI) / 180
+  const r2 = (arm[1] * Math.PI) / 180
+  palmBuf[0] = (near ? 5.6 : -2.4) + shift + Math.sin(r1) * UPPER + Math.sin(r2) * (FORE + 3)
+  palmBuf[1] = SHOULDER_Y + Math.cos(r1) * UPPER + Math.cos(r2) * (FORE + 3)
+  return palmBuf
+}
+
+/** gösteri eşyası: kollar eşyaya gider (bütün gösteri boyunca yumuşak zarfla), eşyanın yeri ve değeri `out`a yazılır */
+function propInto(fx: TrickFx, e: number, p: Pose, out: Trick): Pose {
+  const w = smooth(clamp01(Math.min(e / 0.22, (TRICK_T - e) / 0.22)))
+  out.w = w
+  const [far, near] = p.arms
+  if (fx === 'map') {
+    // harita iki elin arasında, göğsün önünde açılır (yüzün altında kalır); pusula gülü yerde belirir, iğne döner
+    const open = smooth(clamp01((e - 0.22) / 0.36)) * w
+    armTo(far, false, 10.4, -16.4, -1, w)
+    armTo(near, true, 12 + 15 * open, -18 - 5 * open, -1, w)
+    const [fx0, fy0] = palmOf(far, false)
+    const [nx, ny] = palmOf(near, true)
+    out.px = (fx0 + nx) / 2
+    out.py = (fy0 + ny) / 2 - 2
+    out.pa = Math.atan2(ny - fy0, Math.max(4, nx - fx0)) * open
+    out.pk = open
+    p.head = (p.head ?? 0) + 0.16 * w
+    p.gaze = 0.7 * w
+    if (open > 0.6) p.mood = 'happy'
+  } else if (fx === 'selfie') {
+    // yakın kol telefonu öne-yukarı kaldırır, ekran yüze dönük; tepede flaş; uzak el arkada zafer işareti
+    const up = smooth(clamp01((e - 0.12) / 0.3))
+    armTo(near, true, 13 + 12 * up, -30 - 16 * up, -1, w)
+    armTo(far, false, -11, -30 - 10 * up, 1, w)
+    const [hx, hy] = palmOf(near, true)
+    out.px = hx + 1
+    out.py = hy - 3.4
+    out.pa = -0.5 - 0.4 * up
+    out.pk = Math.max(0, 1 - Math.abs(e - 0.62) / 0.1)
+    p.head = (p.head ?? 0) - 0.12 * up * w
+    p.gaze = 0.8 * w
+    if (out.pk > 0.3) p.blink = true
+    if (e > 0.5) p.mood = 'happy'
+  } else if (fx === 'pan') {
+    // iki el tavada; silkişte tava kalkar, künefe havada bir tur döner (yandan bakınca ince bir çizgiye döner), tavaya oturur
+    const jerk = bell((e - TOSS_AT + 0.08) / 0.2) - 0.5 * bell((e - CATCH_AT + 0.04) / 0.2)
+    const fly = clamp01((e - TOSS_AT) / (CATCH_AT - TOSS_AT))
+    armTo(far, false, 11.6, -17 - 3 * jerk, -1, w)
+    armTo(near, true, 15.6, -18.4 - 4 * jerk, -1, w)
+    const [hx, hy] = palmOf(near, true)
+    out.px = hx + 7.6
+    out.py = hy - 1.4
+    // künefe havada bir tur döner (pa), tepesi pk; baharat havada saçılır
+    out.pa = fly > 0 && fly < 1 ? Math.PI * 2 * ease(fly) : 0
+    out.pk = fly > 0 && fly < 1 ? TOSS_H * 4 * fly * (1 - fly) : 0
+    out.air = out.pk / TOSS_H
+    p.head = (p.head ?? 0) + (0.12 - 0.34 * out.air) * w
+    p.gaze = 0.6 * w
+    if (e > CATCH_AT) p.mood = 'happy'
+  } else {
+    // dümdüz kol arkadan öne-yukarı savrulur; uzak kol dengede geride
+    const sw = smooth(clamp01((e - 0.12) / 0.86))
+    const a = SWIRL_FROM + (SWIRL_TO - SWIRL_FROM) * sw
+    near[0] += (a - near[0]) * w
+    near[1] += (a - near[1]) * w
+    armTo(far, false, -15, -12, 1, w)
+    out.pa = a
+    out.pk = clamp01(Math.min(sw * 6, (TRICK_T - e) / 0.4))
+    p.head = (p.head ?? 0) - 0.1 * sw * w
+    p.gaze = 0.6 * w
+    if (sw > 0.4) p.mood = 'happy'
+  }
+  return p
 }

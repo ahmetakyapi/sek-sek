@@ -11,7 +11,7 @@ import ArtPortrait from '@/components/ArtPortrait'
 import HeroMini from '@/components/HeroMini'
 import type { Kit } from '@/game/accessories'
 import { CHARACTERS, CHARACTER_IDS, heroOpen, type CharacterId } from '@/game/characters'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, plateOf } from '@/game/levels'
 import type { BookId, CityKey, LevelDef } from '@/game/types'
 import { useEffect, useRef, useState } from 'react'
 import SyncStatus from './SyncStatus'
@@ -101,8 +101,13 @@ export default function TitleMenu(props: {
   // yol çizgisinde üstüne gelinen durak (başlıkta adı görünür)
   const [peek, setPeek] = useState<number | null>(null)
   const shown = pick ?? props.resume
-  const level = localize(LEVELS[shown], lang)
+  const level = localize(ALL_LEVELS[shown], lang)
   const done = LEVELS.filter((l) => props.best[l.id]).length
+  // Türkiye bitince sıradaki durak defterlerden gelir (`resumeFor`); her şey bittiyse Serbest Gezi: güne göre rastgele şehir,
+  // bugünün meydan okuması bekliyorsa bilet onu önerir (14 Aralık 2026, kullanıcı)
+  const everything = ALL_LEVELS.every((l) => props.best[l.id])
+  const dare = everything && pick === null && props.dailyPending && props.daily ? props.daily : null
+  const plate = plateOf(level)
   const started = !props.fresh && (props.hasProgress || props.resume > 0)
   // bütün şehirler bitti: sıradaki yok, oyuncu istediği şehirden oynar (yol çizgisinden ya da Şehirler'den seçer)
   const allDone = done === total
@@ -147,22 +152,22 @@ export default function TitleMenu(props: {
           {/* Yol defteri sayfası (14 Aralık 2026, kullanıcı: kapak "yapay zekâ gibi" duruyordu): krem kâğıtta bilet koçanı ve damgalı rota.
               Bilet şehrin adını serif mürekkeple yazar; koçanda plaka posta damgası gibi basılır. */}
           <div className="journal">
-          <button className="ticket" onClick={() => (pick !== null ? props.onCity(pick) : props.onStart())} autoFocus data-primary>
+          <button className="ticket" onClick={() => (dare ? props.onScreen('modes') : pick !== null ? props.onCity(pick) : props.onStart())} autoFocus data-primary>
             <span className="ticket-main">
-              <span className="ticket-kicker">{allDone ? t('Serbest Gezi') : pick !== null ? t('Seçtiğin Durak') : t('Sıradaki Durak')}</span>
-              <span className="ticket-city">{level.name}</span>
+              <span className="ticket-kicker">{dare ? t('Bugünün Meydan Okuması') : everything && pick === null ? t('Serbest Gezi') : pick !== null ? t('Seçtiğin Durak') : t('Sıradaki Durak')}</span>
+              <span className="ticket-city">{dare ? dare.level.name : level.name}</span>
               <span className="ticket-foot">
-              <span className="ticket-sub">{stopText}</span>
+              <span className="ticket-sub">{dare ? dare.rule : stopText}</span>
               <span className="ticket-go">
-                {allDone || pick !== null ? t('Oyna') : started ? t('Devam Et') : t('Yolculuğa Başla')}
+                {dare ? t('Modlara Git') : everything || pick !== null ? t('Oyna') : started ? t('Devam Et') : t('Yolculuğa Başla')}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
               </span>
               </span>
             </span>
             <span className="ticket-stub" aria-hidden>
               <span className="postmark">
-                <b>{String(level.plate).padStart(2, '0')}</b>
-                <small>{t('Plaka')}</small>
+                <b>{dare ? '★' : plate.text}</b>
+                <small>{dare ? t('Günlük') : plate.book ? plate.strip : t('Plaka')}</small>
               </span>
             </span>
           </button>
@@ -190,7 +195,7 @@ export default function TitleMenu(props: {
               </span>
             </div>
             <RouteStops
-              shown={shown} last={props.fresh ? -1 : props.unlocked} best={props.best} onPeek={setPeek}
+              shown={Math.min(shown, LEVELS.length)} last={props.fresh ? -1 : props.unlocked} best={props.best} onPeek={setPeek}
               onPick={(i) => setPick(i === props.resume ? null : i)}
             />
           </div>}

@@ -248,15 +248,16 @@ export function TutorialHint({ step, touch, keys }: { step: TutorialStep; touch:
 }
 
 export type MenuIconKind = 'flag' | 'restart' | 'map' | 'shop' | 'home'
+/** Mola simgeleri tek aile (14 Aralık 2026, kullanıcı: renkler tuhaf): koyu lacivert rozet, altın çizim; Ana Menü biraz sıcak */
 const MENU_TINT: Record<MenuIconKind, [string, string]> = {
-  flag: ['#5a1a22', '#e8505a'],
-  restart: ['#1d3a5a', '#6fb6ff'],
-  map: ['#173f3a', '#5ad6c6'],
-  shop: ['#4a3410', '#f2c14e'],
-  home: ['#3a2a5a', '#b4a2ff'],
+  flag: ['#1b2a4a', '#f2c14e'],
+  restart: ['#1b2a4a', '#f2c14e'],
+  map: ['#1b2a4a', '#f2c14e'],
+  shop: ['#1b2a4a', '#f2c14e'],
+  home: ['#3a2c14', '#f2c14e'],
 }
 
-/** Menü eylem resimleri (Mola düğmeleri): renkli rozet içinde çizilmiş simge; harf ya da imleç işareti yerine resim (11 Aralık 2026, kullanıcı). */
+/** Menü eylem resimleri (Mola düğmeleri): rozet içinde çizilmiş simge; harf ya da imleç işareti yerine resim (11 Aralık 2026, kullanıcı). */
 export function MenuIcon({ kind, size = 30 }: { kind: MenuIconKind; size?: number }) {
   const [bg, fg] = MENU_TINT[kind]
   const ink = '#fff8ec'
@@ -280,10 +281,10 @@ export function MenuIcon({ kind, size = 30 }: { kind: MenuIconKind; size?: numbe
       )}
       {kind === 'map' && (
         <>
-          <path d="M6 9.5 11.5 7.5l7 2.4 5.5-2v13.6l-5.5 2-7-2.4L6 23.1z" fill="#24524c" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M6 9.5 11.5 7.5l7 2.4 5.5-2v13.6l-5.5 2-7-2.4L6 23.1z" fill="#2a3a5e" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M11.5 7.5v13.6M18.5 9.9v13.6" stroke={ink} strokeWidth="1.2" opacity="0.6" />
-          <path d="M15 19.5s-3.6-3.6-3.6-6a3.6 3.6 0 0 1 7.2 0c0 2.4-3.6 6-3.6 6z" fill={fg} stroke="#0f2a26" strokeWidth="1" />
-          <circle cx="15" cy="13.4" r="1.3" fill="#0f2a26" />
+          <path d="M15 19.5s-3.6-3.6-3.6-6a3.6 3.6 0 0 1 7.2 0c0 2.4-3.6 6-3.6 6z" fill={fg} stroke="#1b2a4a" strokeWidth="1" />
+          <circle cx="15" cy="13.4" r="1.3" fill="#1b2a4a" />
         </>
       )}
       {kind === 'shop' && (

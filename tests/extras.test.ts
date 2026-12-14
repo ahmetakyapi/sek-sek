@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS } from '../game/levels'
 import { World } from '../game/sim'
 import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, GEZGIN_SIZES, gezginFor, gezginKey, gezginSeed, gezginTotal, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts, RULES, POWER_RULES, FREE_RULES, POWER_RULES_FROM, DAILY_RULES, dailyRules, hash, WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK } from '../lib/extras'
 import { bossLevel } from '../game/levels'
@@ -10,7 +10,7 @@ import { drawHero, gaitInto, newPose, resolveSkin, LOOKS } from '../game/heroDra
 import { idlePose } from '../game/stance'
 import { CHALLENGES, challengeLevel } from '../game/challenges'
 import { ACHIEVEMENTS, freshAchievements, isEarned } from '../lib/achievements'
-import { defaultSave, mergeSaves, nextUnplayed, resumeFor } from '../lib/storage'
+import { defaultSave, mergeSaves, nextUnplayed, resumeFor, roamCity } from '../lib/storage'
 import { ustaDone, ustaTask } from '../lib/ustalar'
 import { FAMILY, MODES, NAME, TILES, TILE_ORDER, matchesQuery, neighbor, recommend, tileById, tileForDigit, tileMatches, tileOf, type ModeId } from '../lib/modeHints'
 
@@ -85,10 +85,22 @@ describe('oynanmamış şehre yönlendirme', () => {
     // son şehirden sonra sıradaki de oynanmamış ilk şehir
     expect(LEVELS[nextUnplayed(s, LEVELS.length - 1)!].id).toBe('eskisehir')
   })
-  it('hepsi bitmişse devam son şehirde kalır, sıradaki yoktur', () => {
+  it('Türkiye bitince defterde kaldığı şehir, her şey bitince güne göre rastgele şehir', () => {
     const s = { ...defaultSave(), unlocked: LEVELS.length - 1, best: done(all) }
-    expect(resumeFor(s)).toBe(LEVELS.length - 1)
     expect(nextUnplayed(s, LEVELS.length - 1)).toBeNull()
+    // yurt dışında hiç oynamamış: ilk defterin ilk şehri
+    expect(resumeFor(s)).toBe(LEVELS.length)
+    // Avrupa'nın ilk iki şehri bitti: üçüncüsü
+    const eu = WORLD_BOOKS[0].levels
+    expect(ALL_LEVELS[resumeFor({ ...s, best: { ...s.best, ...done([eu[0].id, eu[1].id]) } })].id).toBe(eu[2].id)
+    // her şey bitti: gün boyu aynı, geçerli bir şehir; günler arasında değişir
+    const fin = { ...s, best: done(ALL_LEVELS.map((l) => l.id)) }
+    const days = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']
+    for (const d of days) {
+      expect(resumeFor(fin, d)).toBe(roamCity(d))
+      expect(ALL_LEVELS[resumeFor(fin, d)]).toBeDefined()
+    }
+    expect(new Set(days.map(roamCity)).size).toBeGreaterThan(1)
   })
   it('yolun ortasındaki oyuncu kaldığı şehirden devam eder', () => {
     const s = { ...defaultSave(), unlocked: 3, best: done(all.slice(0, 3)) }

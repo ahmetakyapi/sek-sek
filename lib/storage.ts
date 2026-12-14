@@ -3,7 +3,7 @@ import { isCharacterId, type CharacterId } from '@/game/characters'
 import type { BookId, Vakit } from '@/game/types'
 import { normalizeLook, type LookPrefs } from '@/game/looks'
 import { cleanOutfits, mergeOutfits, type Outfits } from '@/game/sets'
-import { LEVELS, WORLD_BOOKS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen } from '@/game/levels'
 import { emptyStats, liveStreak, mergeDaily, mergeStats, mergeTournament, mergeTrio, cleanTrio, type DailyMark, type TitleFacts, type TournamentMark, type TrioMark, type TravelStats } from './extras'
 import { cityVersion, legacyVersion } from './mapVersion'
 import { cleanStory, mergeStory, type StoryLog } from './storyRules'
@@ -542,10 +542,28 @@ export function nextUnplayed(s: Save, from: number): number | null {
   return null
 }
 
-/** "Devam Et"in şehri: kaldığı şehir; o bitmişse ilk oynanmamış açık şehir */
-export function resumeFor(s: Save): number {
+/** Yurt dışı defterlerinde açık ama oynanmamış ilk şehir (`ALL_LEVELS` sırası, defterler menü sırasıyla); yoksa null */
+export function nextAbroad(s: Save): number | null {
+  for (const l of ALL_LEVELS.slice(LEVELS.length)) if (!s.best[l.id] && bookOpen(l.id, s.best)) return ALL_LEVELS.indexOf(l)
+  return null
+}
+
+/** Her şey bitince Serbest Gezi'nin şehri: bütün defterlerden güne göre rastgele (gün boyu aynı, ertesi gün başka) */
+export function roamCity(day: string): number {
+  let h = 2166136261
+  for (const ch of `gezi:${day}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  return (h >>> 0) % ALL_LEVELS.length
+}
+
+/**
+ * "Devam Et"in şehri (`ALL_LEVELS` sırası). 14 Aralık 2026, kullanıcı: "serbest gezide sadece Türkiye illeri gelmesin, hangi
+ * bölümde kaldıysa oynamamış o gelsin, hepsini oynadıysa rastgele": önce Türkiye'de kaldığı ya da oynamadığı il, sonra
+ * defterlerde açık ama oynanmamış ilk şehir, hepsi bittiyse güne göre rastgele şehir.
+ */
+export function resumeFor(s: Save, day = ''): number {
   const at = Math.min(s.unlocked, LEVELS.length - 1)
-  return s.best[LEVELS[at].id] ? (nextUnplayed(s, at) ?? at) : at
+  if (!s.best[LEVELS[at].id]) return at
+  return nextUnplayed(s, at) ?? nextAbroad(s) ?? roamCity(day)
 }
 
 /** Bu tarayıcıdaki ilerlemeyi siler (ayarlar kalır): çıkışta ve başka bir hesaba ait ilerleme yerine */

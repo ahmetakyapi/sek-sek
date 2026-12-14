@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import ArtPortrait from '@/components/ArtPortrait'
 import HeroMini from '@/components/HeroMini'
+import { PortraitHead } from '@/components/Portrait'
 import type { Kit } from '@/game/accessories'
 import { CHARACTERS, CHARACTER_IDS, heroOpen, unlockNeed, type CharacterId } from '@/game/characters'
 import { characterFor, useLang, useT } from '@/lib/i18n'
@@ -45,6 +46,7 @@ export default function HeroPicker({
   stack = false,
   row = false,
   illustrated = false,
+  faces = false,
   className = '',
 }: {
   value: CharacterId
@@ -64,6 +66,8 @@ export default function HeroPicker({
   row?: boolean
   /** Karakter galerisinde açık yolcuları resimli portreleriyle göster. */
   illustrated?: boolean
+  /** figür yerine yüz (mola): küçük kartta boy figürü seçilmiyordu, yüz yolcuyu ilk bakışta tanıtır */
+  faces?: boolean
   className?: string
 }) {
   const t = useT()
@@ -133,6 +137,10 @@ export default function HeroPicker({
               <span className={`relative block w-full shrink-0 ${s.fig}`}>
                 {illustrated ? (
                   <span key={hops.current[id]} className="gallery-face"><ArtPortrait id={id} /></span>
+                ) : faces ? (
+                  <span className="absolute inset-0 flex justify-center">
+                    <PortraitHead id={id} scarf={scarfOf?.(id) ?? null} accessory={kitOf?.(id)} className={need ? 'opacity-35 grayscale' : ''} />
+                  </span>
                 ) : (
                   <HeroMini id={id} scarf={scarfOf?.(id) ?? null} kit={kitOf?.(id)} locked={!!need} hop={hops.current[id] ?? 0} className="absolute inset-0 h-full w-full" />
                 )}

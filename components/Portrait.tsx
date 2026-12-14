@@ -147,6 +147,15 @@ export default function Portrait({ id, className = '', scarf, accessory, transpa
  * Göstergedeki küçük portre: yüz kare kırpılır, altın çerçeveli bir posta pulu gibi durur, arada göz kırpar.
  * `still`: tek kare çizilir (oyun ekranının HUD'ında: oynanırken saniyede ~25 portre boyamak kareden çalıyordu).
  */
+/**
+ * Çerçevesiz yüz (mola yolcu kartları, 14 Aralık 2026, kullanıcı: "ayakta olmak yerine yüzleri görünse"): portrenin baş kırpımı,
+ * saydam zeminde, kutunun yüksekliğinde kare; kombin ve atkıyla, arada göz kırpar.
+ */
+export function PortraitHead({ id, scarf, accessory, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; accessory?: Kit; className?: string }) {
+  const ref = usePortraitCanvas(id, true, scarf, accessory, false, true)
+  return <canvas ref={ref} aria-hidden className={`block aspect-square h-full ${className}`} />
+}
+
 export function PortraitFace({ id, scale = 1, scarf, accessory, still = false }: { id: CharacterId; scale?: 1 | 2; scarf?: ScarfColor | null; accessory?: Kit; still?: boolean }) {
   const ref = usePortraitCanvas(id, true, scarf, accessory, still)
   const size = 38 * scale

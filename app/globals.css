@@ -1494,22 +1494,21 @@ blockquote {
   gap: clamp(10px, 2dvh, 20px);
   text-shadow: 0 2px 5px #10142899;
 }
-/* Kartlar, yol ve yazılar birlikte büyür. Alçak bir masaüstünde yükseklik sınırlar. */
+/* Kartlar, yol ve yazılar birlikte büyür ama ölçülü (14 Aralık 2026, kullanıcı: "ana sayfa çok kocaman hissettiriyor"):
+   eskiden 2,4 kata dek büyüyüp 2000 px ekranda yüksekliğin %94'ünü dolduruyordu. Şimdi en çok 1,16 kat; panel ekranın
+   yüksekliğinin ~%80'inde kalır, manzara nefes alır. */
 @media (min-width: 1100px) and (min-height: 700px) {
-  .title-panel { --title-scale: 1.05; width: clamp(426px, 34vw, 444px); }
-}
-@media (min-width: 1500px) and (min-height: 950px) {
-  .title-panel { --title-scale: 1.16; }
+  .title-panel { --title-scale: 1; width: clamp(420px, 30vw, 440px); }
 }
 @supports (zoom: calc(100vw / 1px)) {
   @media (min-width: 1100px) and (min-height: 790px) {
-    .title-panel { --title-scale: clamp(1.05, min(100vw / 1300px, (100dvh + 80px) / 930px), 2.4); }
+    .title-panel { --title-scale: clamp(1, min(100vw / 1600px, 100dvh / 1060px), 1.16); }
   }
 }
 .cover-logo {
-  margin-bottom: clamp(18px, 3.6dvh, 44px);
+  margin-bottom: clamp(12px, 2.4dvh, 28px);
   color: #fff6df;
-  font: 700 clamp(68px, 6.5vw, 112px)/1 Georgia, 'Times New Roman', serif;
+  font: 700 clamp(60px, 4.8vw, 84px)/1 Georgia, 'Times New Roman', serif;
   letter-spacing: -.07em;
   text-shadow: 0 2px 12px #311c2b6b;
 }
@@ -4578,10 +4577,44 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 .mola .ctog:hover {
   box-shadow: 0 0 0 1px rgb(151 192 231 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.07);
 }
+/* Tek palet (14 Aralık 2026, kullanıcı: "mavi üstüne yeşil hiç olmamış", "renk seçenekleri tuhaf"): lacivert yüzey, krem yazı ve
+   tek vurgu altın. Açık ayarın kutucuğu boyanmaz (durumu anahtar söyler, ızgara yamalı görünmüyordu); anahtar, sürgü, seçili
+   Grafikler ve simgeler aynı altını taşır; turkuaz ve gökkuşağı simgeler Mola'da yok. */
+.mola { --seg-on: var(--color-gold); }
 .mola .ctog[aria-checked="true"] {
-  background: var(--surface-chosen);
-  box-shadow: 0 0 0 1px #65ddc66e;
+  box-shadow: 0 0 0 1px rgb(255 207 112 / 0.26), inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
+.mola .px-switch {
+  background: rgb(6 11 27 / 0.75);
+  box-shadow: inset 0 0 0 1px rgb(151 192 231 / 0.2);
+}
+.mola .px-switch::after { background: #8b9abb; }
+.mola .px-switch[data-on="true"] {
+  background: linear-gradient(180deg, #f6c462, #d79a35);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.mola .px-switch[data-on="true"]::after { background: #fff8ea; box-shadow: 0 1px 2px rgb(60 36 0 / 0.45); }
+.mola :is(.seg > button, .seg-opt, .choice-opts > button):is([aria-pressed="true"], [aria-selected="true"]) {
+  color: #ffe6b0;
+  border-color: rgb(255 207 112 / 0.55);
+  background: rgb(255 207 112 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(255 207 112 / 0.55);
+}
+.mola .seg-opt:hover:not(:disabled) { border-color: rgb(255 207 112 / 0.35); }
+/* Devam Et'in odak halkası ince ve sıcak: kalın beyaz halka düğmeyi ağırlaştırıyordu */
+.mola .pixel-btn.mola-resume:focus-visible { outline: 2px solid rgb(255 230 176 / 0.55); outline-offset: 3px; }
+/* Bu Şehirde: hatıra, pul ve nazar eşit yuvalarda büyük durur, kartın enini doldurur */
+.mola .mola-slots { display: grid; grid-template-columns: repeat(3, 1fr) 1px repeat(2, 1fr); gap: 6px; align-items: stretch; }
+.mola .mola-slot {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border-radius: 10px;
+  background: rgb(6 11 27 / 0.32);
+  box-shadow: inset 0 0 0 1px rgb(151 192 231 / 0.12);
+}
+.mola .mola-slot[data-on="true"] { background: rgb(255 207 112 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 207 112 / 0.3); }
+.mola .mola-slots > i { background: rgb(151 192 231 / 0.2); margin-block: 8px; }
 .mola .hero-card {
   border-radius: 10px;
 }

@@ -149,6 +149,12 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   kez yolcu kendi hamlesini yapar (`heroMoves.trickInto`; kullanıcı: "Lina'nın taklası çok havalı"): Lina öne takla, Teo omuz hamlesi,
   Ayaz horon sekmesi, öbürleri neşeli zıplayış; Defne baharat, Lale boya, Ayaz yay izi bırakır. Hareketi azalt açıkken yok. Kapakta manzara hep şehrin resmidir, resmi yoksa İstanbul: yolcunun boyalı
   kapak resmi (`resimler/<yolcu>.webp`) ana sayfada kullanılmaz. Teras resmi önbellekten bağlanmadan yüklenirse `onLoad` kaçar: `complete` da bakılır.
+- **Kapak ölçülü büyür (14 Aralık 2026, kullanıcı: "ana sayfa çok kocaman hissettiriyor").** `.title-panel` `--title-scale` en çok 1,16
+  (eskiden 2,4: 2000 px ekranda panel yüksekliğin %94'üydü), taban 1600 px genişlik / 1060 px yükseklik; logo `clamp(60px, 4.8vw, 84px)`.
+- **Bilet bütün defterleri izler (14 Aralık 2026, kullanıcı: "serbest gezide sadece Türkiye illeri gelmesin").** `resumeFor(save, gün)`
+  (`lib/storage.ts`, `ALL_LEVELS` sırası): önce Türkiye'de kaldığı ya da oynamadığı il, sonra defterlerde açık ama oynanmamış ilk şehir
+  (`nextAbroad`), her şey bitince güne göre rastgele şehir (`roamCity`, gün boyu aynı) ve bilet "Serbest Gezi" yazar; o gün meydan okuma
+  bekliyorsa bilet onu önerir ("Bugünün Meydan Okuması", Modlar'a götürür). Damgada yurt dışında ülke kodu ve defter şeridi.
 - **Kapak derinlikli ve canlıdır (14 Aralık 2026, kullanıcı: ana sayfadaki karakter ve giriş iyileşsin).** İnce imleçli cihazda
   `TitleMenu` imlecin konumunu sahneye `--px/--py` (-1..1) olarak yazar (rAF'ta bir kez); manzara (`postcard-drift`) az ve ters, teras ve
   yolcu (`cover-outlook`) çok ve aynı yöne kayar (CSS `translate`, `transform` animasyonlarıyla çakışmaz). Yolcu ayaklarından nefes alır
@@ -239,6 +245,13 @@ Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yan�
   yüzey, 1 px tonlu kenar, üstte ince parıltı), düğmeler yuvarlak ve yumuşak gölgeli, Ana Menü `.mola-home` (altın ton), sıkı ayar
   kutucuğu `.ctog` (açıkken altın kenar), anahtar hap biçiminde. Sert 2 px çerçeve (`border-2 border-line`) Mola'da kullanılmaz.
   Blur ve büyük gölge yok (oyunun üstünde açılır). Yeni öbek eklersen `mola-card` ver.
+- **Tek palet (14 Aralık 2026, kullanıcı: "mavi üstüne yeşil hiç olmamış", "gerçek bir tasarımcı gibi ele al"):** lacivert yüzey, krem
+  yazı, tek vurgu altın. Açık ayarın kutucuğu boyanmaz (yalnız ince altın kenar; durumu anahtar söyler), anahtar altın ray + krem topuz,
+  seçili Grafikler ve sürgü altın, `MenuIcon` rozetleri tek aile (lacivert rozet, altın çizim; Ana Menü sıcak kahve), bölüm başlıklarının
+  elmasları altın, Devam Et'in odak halkası ince ve sıcak. Mola'ya turkuaz ya da gökkuşağı renk ekleme.
+- **Bu Şehirde** hatıra, pul ve nazarı eşit yuvalarda büyük gösterir (`.mola-slots`, alınan yuva altın kenarlı), kartın enini doldurur;
+  boss figürü 36 px. **Yolcu** seçicisi molada boy figürü değil yüz gösterir (`HeroPicker faces` → `PortraitHead`: portrenin baş
+  kırpımı, saydam, kombin ve atkıyla; kilitli soluk ve gri).
 - Sağ sütunun ayar kutucukları geniş ekranda kalan boyu eşit satırlarla doldurur (`side:flex-1 side:auto-rows-fr`); Tuşları Değiştir /
   Tam Ekran soldaki Fotoğraf / Hayalet satırıyla aynı hizada biter. Denetim: `ONLY=mola` (altı varyant, altı boy).
 

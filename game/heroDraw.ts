@@ -6,6 +6,7 @@
  */
 import type { CharacterId } from './characters'
 import type { Npc } from './types'
+import type { Trick } from './heroMoves'
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
 import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead } from './accessoryDraw'
 import { drawHairBack, drawHairTop } from './hairDraw'
@@ -2908,7 +2909,8 @@ function drawFieldMap(c: CanvasRenderingContext2D, x: number, y: number, sec: nu
   c.globalAlpha *= smooth(clamp01((env - 0.74) / 0.26))
   c.translate(x + 11.8, y - 11)
   c.rotate(-0.08 * f)
-  c.scale(0.38 + 0.62 * f, 1)
+  // föyde ve kartta okunsun: bir boy büyük (14 Aralık 2026)
+  c.scale((0.38 + 0.62 * f) * 1.3, 1.3)
   blob(c, () => {
     c.moveTo(-1, -10)
     c.lineTo(6, -12.5)
@@ -2938,10 +2940,23 @@ function drawFieldMap(c: CanvasRenderingContext2D, x: number, y: number, sec: nu
   fine(c, 1, -1, 6, -10, 9, -5, 1.1, '#995338')
   fine(c, 9, -5, 12, -2, 15, -6, 1.1, '#995338')
   c.setLineDash(NO_DASH)
-  c.fillStyle = '#ce4245'
-  c.beginPath()
-  c.arc(15, -7.5, 2.1, 0, TAU)
-  c.fill()
+  // yol bulununca iğne tepeden düşüp batar, çevresinde bir halka açılır
+  const pin = clamp01((sec - 2.05) / 0.25)
+  const drop = pin < 1 ? (1 - pin) * (1 - pin) * 7 : 0
+  if (pin <= 0) {
+    c.restore()
+    return
+  }
+  if (sec < 2.9) {
+    const r = clamp01((sec - 2.3) / 0.5)
+    c.strokeStyle = `rgba(206,66,69,${(0.7 * (1 - r)).toFixed(3)})`
+    c.lineWidth = 0.7
+    c.beginPath()
+    c.ellipse(15, -7.5, 2 + r * 5, 1 + r * 2.4, 0, 0, TAU)
+    c.stroke()
+  }
+  stroke(c, [15, -7.5 - drop, 15, -11.5 - drop], 0.5, '#5e5a66', false)
+  blob(c, () => c.arc(15, -11.8 - drop, 2.1, 0, TAU), '#ce4245')
   c.restore()
 }
 
@@ -3088,14 +3103,14 @@ function drawFork(c: CanvasRenderingContext2D, tx: number, ty: number, playT: nu
 const BRUSH_KEYS = [
   0, 16, -18.4,
   0.7, 16, -18.4,
-  1.0, 25.4, -41.6,
-  1.35, 28.6, -41.6,
-  1.7, 27, -43.4,
-  2.05, 27, -40,
+  1.0, 27.7, -43.2,
+  1.35, 32.3, -43.2,
+  1.7, 30, -45.8,
+  2.05, 30, -40.9,
   2.5, 16.4, -18.6,
-  2.9, 27, -38.8,
-  3.2, 27.4, -31,
-  3.5, 25.5, -33.8,
+  2.9, 30, -39.2,
+  3.2, 30.6, -27.9,
+  3.5, 27.8, -31.9,
   3.95, 16, -18.4,
 ]
 const brushBuf = [0, 0]
@@ -3153,6 +3168,11 @@ const TULIP: Array<[number, number, number, string, number]> = [
   [2.05, 27, -40, '#c8303e', 2],
 ]
 function drawTulip(c: CanvasRenderingContext2D, tx: number, ty: number, playT: number, env: number) {
+  // lale bir buçuk boy büyük ve yüzden biraz önde çizilir (fırçanın anahtar kareleri aynı dönüşümle: TULIP_K, +3 ileri)
+  c.save()
+  c.translate(tx + 30, ty - 38)
+  c.scale(TULIP_K, TULIP_K)
+  c.translate(-(tx + 27), -(ty - 38))
   c.globalAlpha = Math.max(0, Math.min(1, env))
   const st = Math.max(0, Math.min(1, (playT - 2.9) / 0.3))
   if (st > 0) stroke(c, [tx + 27, ty - 38.8, tx + 27 + 0.4 * st, ty - 38.8 + 7.8 * st], 1.1, '#4f9a4a', false)
@@ -3185,14 +3205,16 @@ function drawTulip(c: CanvasRenderingContext2D, tx: number, ty: number, playT: n
     c.ellipse(tx + 26.2, ty - 42.4, 0.5, 0.9, 0.3, 0, TAU)
     c.fill()
   }
-  c.globalAlpha = 1
+  c.restore()
 }
+const TULIP_K = 1.45
 
 /** Eski fotoğraf makinesi (yan görünüş): gümüş üst kapak, deri gövde, öne çıkan objektif; (x, y) gövdenin ortası */
-function drawCamera(c: CanvasRenderingContext2D, x: number, y: number, rot: number) {
+function drawCamera(c: CanvasRenderingContext2D, x: number, y: number, rot: number, k = 1) {
   c.save()
   c.translate(x, y)
   c.rotate(rot)
+  c.scale(k, k)
   blob(c, () => c.roundRect(-3.6, -3.2, 7.2, 6.4, 1.4), '#2e2a30', { color: '#18151a', dx: -1, dy: -1 })
   blob(c, () => c.roundRect(-3.6, -3.4, 7.2, 2.4, 1), '#d2cdc2', { color: '#9a958c', dx: -0.6, dy: -0.6 })
   blob(c, () => c.roundRect(3.2, -1.6, 3.4, 4, 1), '#3a3640', { color: '#1c1a20', dx: -0.8, dy: -0.6 })
@@ -3206,83 +3228,140 @@ function drawCamera(c: CanvasRenderingContext2D, x: number, y: number, rot: numb
 }
 
 /**
- * imza bekleme hareketinde keman: çene dayağı sol omuzda, sap öne ve hafif yukarı (yakın kolun önünde çizilir).
- * 14 Aralık 2026 (kullanıcı: "keman çalma kısmı çok zayıf"): bir boy büyüdü, iki tonlu cila (üstte ılık ışık, altta koyu kenar), siyah
- * klavye ve kuyruk takımı, dört tel, f delikleri, köprü, burgu kutusu ve sarmal baş; tek renkli bir yaprak gibi duruyordu.
+ * Keman tutuşu (14 Aralık 2026, ikinci geçiş; kullanıcı: "keman hareketi hiç olmamış"): eskiden gövde ağzın ve burnun önündeydi,
+ * iki kol göğüste toplanıyor, yay başın arkasında kalıyordu (yemek yer gibi okunuyordu). Şimdi gerçek tutuş, yandan:
+ * kemanın kuyruk ucu uzak (sol) omuzda, çenenin altında (baş kemandan sonra çizilir, çene dayağını örter); sap öne ve ~13° yukarı.
+ * Uzak kol öne uzanıp sapı salyangozun yanında kavrar, parmaklar klavyenin üstüne kıvrılır. Kemanın yerel ekseni: kuyruk ucu 0,
+ * salyangoz ~37,6; birimler bel hizasına göre (tx, ty).
  */
+const VIO_X = 3
+const VIO_Y = -25
+const VIO_A = -0.2
+const VIO_C = Math.cos(VIO_A)
+const VIO_S = Math.sin(VIO_A)
+/** kemanın ekseninde `u` birimdeki nokta (bel hizasına göre); `out`a yazar */
+function violinPt(u: number, out: [number, number]) {
+  out[0] = VIO_X + VIO_C * u
+  out[1] = VIO_Y + VIO_S * u
+  return out
+}
+/** uzak elin bileği: sapın salyangoza yakın yerinin hemen altında (avuç sapın arkasında kalır) */
+export const VIOLIN_HAND: readonly [number, number] = [VIO_X + VIO_C * 27.2 - 2.6, VIO_Y + VIO_S * 27.2 + 2.2]
+/** yayın teli kestiği yer: köprü ile klavyenin ucu arasında */
+const BOW_AT = violinPt(15, [0, 0])
+
 function drawViolinPlay(c: CanvasRenderingContext2D, tx: number, ty: number) {
   c.save()
-  c.translate(tx + 4.2, ty - 27.8)
-  c.rotate(-0.24)
-  c.scale(1.42, 1.42)
+  c.translate(tx + VIO_X, ty + VIO_Y)
+  c.rotate(VIO_A)
+  // gövdenin üst kapağı bize hafifçe dönük: dikine biraz basık
+  c.scale(1, 0.84)
   const body = () => {
-    c.moveTo(0, -3.4)
-    c.quadraticCurveTo(3.4, -4.8, 6, -3)
-    c.quadraticCurveTo(7.6, -2.4, 9, -3.2)
-    c.quadraticCurveTo(13.4, -4.6, 14.4, 0)
-    c.quadraticCurveTo(13.4, 4.6, 9, 3.2)
-    c.quadraticCurveTo(7.6, 2.4, 6, 3)
-    c.quadraticCurveTo(3.4, 4.8, 0, 3.4)
-    c.quadraticCurveTo(-1.6, 0, 0, -3.4)
+    c.moveTo(0.5, -2.4)
+    c.quadraticCurveTo(1.2, -5, 5, -5)
+    c.quadraticCurveTo(8.8, -5, 9.8, -3.6)
+    c.quadraticCurveTo(11.2, -2.7, 12.6, -3.6)
+    c.quadraticCurveTo(13.8, -4.3, 16.6, -4.2)
+    c.quadraticCurveTo(21.3, -3.9, 21.3, 0)
+    c.quadraticCurveTo(21.3, 3.9, 16.6, 4.2)
+    c.quadraticCurveTo(13.8, 4.3, 12.6, 3.6)
+    c.quadraticCurveTo(11.2, 2.7, 9.8, 3.6)
+    c.quadraticCurveTo(8.8, 5, 5, 5)
+    c.quadraticCurveTo(1.2, 5, 0.5, 2.4)
+    c.quadraticCurveTo(-0.3, 0, 0.5, -2.4)
   }
-  blob(c, body, '#b8642a', { color: '#7e3c16', dx: -1, dy: -1 })
-  // cilanın ışığı: üst kenarda ılık bant, gövdenin ortasında parlak damar
+  // sap ve burgu kutusu gövdenin altından çıkar
+  stroke(c, [20, 0, 31.4, 0], 2.6, '#9a5222')
+  stroke(c, [31.4, 0, 35, -0.2], 2.2, '#a85a26')
+  for (const px of [32.3, 34]) stroke(c, [px, -2.6, px, 2.6], 0.8, '#2b1d19', false)
+  blob(c, () => c.arc(36, -0.4, 1.7, 0, TAU), '#a85a26', { color: '#5e2a10', dx: 0.4, dy: 0.5 })
+  fine(c, 36.9, -0.4, 36.2, 0.9, 35.4, -0.2, 0.5, '#5e2a10')
+  blob(c, body, '#b8642a', { color: '#7e3c16', dx: -1, dy: -1.2 })
+  // cilanın ışığı: üst kenarda ılık bant (ışık sol üstten), alt kenarda koyu; kenar süsü (purfling)
   c.save()
   c.beginPath()
   body()
   c.clip()
-  c.fillStyle = 'rgba(255,196,120,0.38)'
-  c.fillRect(-2, -5, 18, 2.4)
-  c.fillStyle = 'rgba(70,24,8,0.32)'
-  c.fillRect(-2, 2.2, 18, 3)
+  c.fillStyle = 'rgba(255,200,124,0.4)'
+  c.fillRect(-1, -5.2, 23, 2.2)
+  c.fillStyle = 'rgba(70,24,8,0.3)'
+  c.fillRect(-1, 2.6, 23, 2.6)
   c.restore()
-  // çene dayağı (koyu), kuyruk takımı, f delikleri
-  blob(c, () => c.ellipse(1.4, 1.6, 1.6, 1.3, 0, 0, TAU), '#2b1d19')
-  blob(c, () => c.roundRect(1.2, -1.3, 3.4, 2.6, 0.9), '#2b1d19')
-  for (const fy of [-1.9, 1.9]) {
-    stroke(c, [7.2, fy - 0.9 * Math.sign(fy), 8.2, fy * 0.85, 9.2, fy - 0.2 * Math.sign(fy)], 0.45, '#3d1a0a', false)
-  }
-  // klavye, sap, burgu kutusu ve sarmal baş
-  stroke(c, [7.2, 0, 23.4, -0.1], 2, '#231816')
-  stroke(c, [23.4, -0.1, 26, -0.4], 1.5, '#9a5222')
-  blob(c, () => c.arc(26.6, -0.5, 1.4, 0, TAU), '#a85a26', { color: '#5e2a10', dx: 0.4, dy: 0.4 })
-  stroke(c, [24.2, -1.6, 24.2, -2.6], 0.6, '#2b1d19', false)
-  stroke(c, [25.4, 0.8, 25.4, 1.8], 0.6, '#2b1d19', false)
-  // köprü ve dört tel
-  stroke(c, [5.8, -1.9, 5.8, 1.9], 0.8, '#f0dcb0', false)
-  for (const y of [-0.75, -0.25, 0.25, 0.75]) stroke(c, [3.8, y, 23.4, y * 0.5], 0.16, 'rgba(255,244,220,0.85)', false)
-  fine(c, 1.6, -2.4, 4, -3.6, 7, -2.6, 0.9, GLINT)
+  fine(c, 2, -3.7, 5, -4.5, 8.6, -4, 0.5, '#e09a5a')
+  // çene dayağı ve kuyruk takımı (abanoz)
+  blob(c, () => c.ellipse(2, -1.6, 2.2, 1.9, 0, 0, TAU), '#2b1d19')
+  blob(c, () => {
+    c.moveTo(1.4, -1.1)
+    c.lineTo(7, -1.7)
+    c.lineTo(7, 1.7)
+    c.lineTo(1.4, 1.1)
+  }, '#2b1d19')
+  // f delikleri
+  for (const s of [-1, 1]) fine(c, 9.6, s * 3, 10.8, s * 2, 12, s * 2.9, 0.5, '#3d1a0a')
+  // klavye (gövdenin üstüne taşar), köprü, dört tel
+  blob(c, () => {
+    c.moveTo(16.6, -1.5)
+    c.lineTo(31.4, -1)
+    c.lineTo(31.4, 1)
+    c.lineTo(16.6, 1.5)
+  }, '#231816')
+  stroke(c, [12.4, -2.5, 12.4, 2.5], 1.1, '#f0dcb0', false)
+  for (const y of [-0.9, -0.3, 0.3, 0.9]) stroke(c, [7, y * 1.3, 31.4, y * 0.75], 0.18, 'rgba(255,244,220,0.9)', false)
+  fine(c, 15, -3.4, 17.6, -4.1, 20, -3.2, 0.9, GLINT)
   c.restore()
 }
+
+/** uzak elin parmakları sapın üstüne kıvrılır (avuç sapın arkasında): kemandan sonra çizilir */
+function drawViolinFingers(c: CanvasRenderingContext2D, s: Skin, tx: number, ty: number) {
+  const p = violinPt(26.6, vbuf)
+  const x = tx + p[0]
+  const y = ty + p[1]
+  for (let i = 0; i < 3; i++) {
+    const fx = x - 1.2 + i * 1.5
+    const fy = y - 1.6 - i * 0.35
+    stroke(c, [fx - 0.3, fy + 2.4, fx, fy, fx + 0.9, fy - 0.2], 1.3, s.skinS)
+  }
+}
+const vbuf: [number, number] = [0, 0]
 
 /**
- * keman yayı: köprünün üstünden geçer, el (kurbağa) ucu önde aşağıda, uç omzun arkasında; yay ekseni boyunca gider gelir (başın arkasında kalır).
- * Çubuk koyu ve kalın, altında açık kıl şeridi, elde abanoz kurbağa, uçta açık burun: yay uzaktan okunur.
+ * Yay: kurbağası yakın elde, çubuk teli köprü ile klavye arasında keser ve kemana dik yakın bir açıyla öne-yukarı uzanır
+ * (yüzün önünde boş havada okunur; gerçekte uç başın arkasına düşer, yandan görünmez). Uzun vuruşla kendi ekseni boyunca
+ * gidip gelir: kurbağa tele yaklaşınca el kemanın altına kalkar, uca gidince aşağı-geri iner (dirsek onunla iner kalkar).
  */
-const BOW_U: [number, number] = [-0.86, -0.5]
-const BOW_LEN = 31
-export const bowFrog = (bow: number): [number, number] => [13 - BOW_U[0] * (3 + 15 * bow), -29 - BOW_U[1] * (3 + 15 * bow)]
+const BOW_U: readonly [number, number] = [Math.cos(-1.14), Math.sin(-1.14)]
+const BOW_LEN = 34
+const frogBuf: [number, number] = [0, 0]
+/** yayın evresi 0..1 için kurbağanın yeri (bel hizasına göre); stance.ts yakın eli buraya götürür. Tampona yazar */
+export function bowFrog(bow: number): readonly [number, number] {
+  const k = 4 + 14 * bow
+  frogBuf[0] = BOW_AT[0] - BOW_U[0] * k
+  frogBuf[1] = BOW_AT[1] - BOW_U[1] * k
+  return frogBuf
+}
 function drawBow(c: CanvasRenderingContext2D, tx: number, ty: number, bow: number) {
-  const [bx, by] = bowFrog(bow)
-  const fx = tx + bx
-  const fy = ty + by
+  const f = bowFrog(bow)
+  const fx = tx + f[0]
+  const fy = ty + f[1]
   const [ux, uy] = BOW_U
-  // kıl şeridi çubuğun altında (ışık tarafı), çubuk hafif kavisli
-  stroke(c, [fx + 0.5, fy + 1, fx + ux * BOW_LEN + 0.5, fy + uy * BOW_LEN + 1], 0.75, '#f6efe0', false)
-  stroke(c, [fx, fy, fx + ux * BOW_LEN * 0.5 - uy * 0.7, fy + uy * BOW_LEN * 0.5 + ux * 0.7, fx + ux * BOW_LEN, fy + uy * BOW_LEN], 1.15, '#5e3418')
-  blob(c, () => c.roundRect(fx - 1.2, fy - 0.6, 2.8, 2, 0.6), '#231816')
-  blob(c, () => c.ellipse(fx + ux * BOW_LEN, fy + uy * BOW_LEN + 0.5, 0.9, 1.3, 0, 0, TAU), '#efe2c4')
+  const ex = fx + ux * BOW_LEN
+  const ey = fy + uy * BOW_LEN
+  // kıl şeridi çubuğun ışığa uzak yanında (sağ alt), çubuk hafif kavisli ve koyu
+  stroke(c, [fx + 1.1, fy + 0.4, ex + 0.9, ey + 0.6], 0.7, '#f6efe0', false)
+  stroke(c, [fx, fy, fx + ux * BOW_LEN * 0.5 - uy * 0.8, fy + uy * BOW_LEN * 0.5 + ux * 0.8, ex, ey], 1.1, '#5e3418')
+  blob(c, () => c.ellipse(fx + ux * 1.2 + 0.6, fy + uy * 1.2 + 0.2, 1.1, 2, Math.atan2(uy, ux), 0, TAU), '#231816')
+  blob(c, () => c.ellipse(ex + 0.3, ey + 0.2, 0.8, 1.3, Math.atan2(uy, ux), 0, TAU), '#efe2c4')
 }
 
-/** keman notaları: kemandan yükselir, salınarak söner (imza hareketinin saatine bağlı; dört nota sırayla, tek ve çift sekizlik) */
+/** keman notaları: sapın üstünden yükselir, salınarak söner (imza hareketinin saatine bağlı; tek ve çift sekizlik) */
 function drawNotes(c: CanvasRenderingContext2D, tx: number, ty: number, playT: number, env: number) {
   for (let i = 0; i < 5; i++) {
-    const at = 0.4 + i * 0.62
+    const at = 0.5 + i * 0.66
     const u = (playT - at) / 1.9
     if (u <= 0 || u >= 1) continue
     const a = Math.sin(Math.PI * u) * env
-    const x = tx + 20 + i * 2.4 + Math.sin(u * 5 + i) * 3.4
-    const y = ty - 36 - u * 26
+    const x = tx + 34 + (i % 3) * 2.4 + Math.sin(u * 5 + i) * 2.6 + u * 6
+    const y = ty - 37 - u * 24
     const k = 1.15 + 0.25 * Math.sin(Math.PI * u)
     c.globalAlpha = a
     const head = (hx: number, hy: number) => blob(c, () => c.ellipse(hx, hy, 2 * k, 1.5 * k, -0.4, 0, TAU), '#f6d98a', { color: '#c9962e', dx: 0.5, dy: 0.5 })
@@ -3397,7 +3476,9 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   // göğüs dönüşü: yakın omuz öne gelince uzak omuz geride kalır (koşuda adımın tersine)
   // dönüşte üç çeyrek (render.ts heroAnim `yaw`): gövde ekseni döner, uzak yan öne, yakın yan geriye kayar; göğsün
   // önü (yaka, fermuar) ortaya gelir. Çizim yanda kalır, derinlik bu kaymadan okunur
-  const yaw = opts.yaw ?? 0
+  // imza hareketinde eşya ve eller yan görünüşe göre yerleşir: beklerken gelen üç çeyrek dönüş (render.ts REST_YAW) imza
+  // boyunca zarfla söner, yoksa omuzlar kayıp el eşyadan (yay, makine, tabak) ayrılıyordu
+  const yaw = (opts.yaw ?? 0) * (1 - Math.min(1, pose.play ?? 0))
   const farX = yaw * YAW_FAR
   const nearX = -yaw * YAW_NEAR
   const tw = (pose.twist ?? 0) - yaw * 2.4
@@ -3533,11 +3614,14 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   if (!s.bare) drawScarf(c, s, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift)
   const held = play > 0.35
   // kuryenin boynundaki fotoğraf makinesi (imza hareketinde göze kalkar); askı boyundan iner
-  const shoot = s.role === 'courier' && play > 0.35
+  const down = s.role === 'courier' && play > 0 ? photoDown(playT) : 0
+  const shoot = s.role === 'courier' && play > 0.35 && down < 0.5
   const cam = s.role === 'courier' ? (shoot ? CAM_EYE : CAM_CHEST) : null
   if (cam) stroke(c, [tx + 0.4, ty - 26 + breath, tx + cam[0] - 2.6, ty + cam[1] - 2.8 + (shoot ? 0 : breath)], 0.7, '#3a2a24', false)
   const bowing = s.role === 'violin' && play > 0.35
-  if (bowing) drawBow(c, tx, ty, bowAt(playT))
+  // keman çenenin altında: baştan önce çizilir (çene ve boyun kuyruk ucunu örter), uzak elin parmakları sapın üstünde
+  if (bowing) drawViolinPlay(c, tx, ty)
+  if (bowing) drawViolinFingers(c, s, tx, ty)
   if (soft) {
     // çenenin boyna ve atkıya düşen gölgesi
     c.fillStyle = CAST
@@ -3556,13 +3640,18 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   if (held && s.role === 'tube') drawFieldMap(c, tx, ty, playT, play)
   if (held && s.role === 'satchel') drawPhone(c, tx, ty, playT, play)
   // makine göze kalkınca yüzün önünde, ellerin arasında (yakın el altından tutar)
-  if (shoot) drawCamera(c, tx + CAM_EYE[0], ty + CAM_EYE[1], 0)
   if (soft && !s.robe) armShadow(c, tx, ty, tw, tx + 4 + nearX + twist(na[0]) + tw * 2.8, sY, na[0], na[1], armReach(pose, 1))
   drawArm(c, s, tx + 4 + nearX + twist(na[0]) + tw * 2.8, sY, na[0], na[1], true, armReach(pose, 1), pose.palm)
   // boyunda asılı makine göğsün önünde, yakın kolun önünde sallanır
   if (cam && !shoot) drawCamera(c, tx + CAM_CHEST[0], ty + CAM_CHEST[1] + breath, 0.1 + bagSw * 0.04)
-  // keman yakın kolun önünde (gövdesi ve sapı okunsun), yay gövdenin üstünden geçer
-  if (bowing) drawViolinPlay(c, tx, ty)
+  // göze kalkan makine yakın elin önünde (eli altından kavrar, işaret parmağı deklanşörde); fotoğraf yakın elde
+  if (shoot) {
+    drawCamera(c, tx + CAM_EYE[0], ty + CAM_EYE[1], 0, 1.3)
+    stroke(c, [tx + CAM_EYE[0] + 0.6, ty + CAM_EYE[1] - 5.2, tx + CAM_EYE[0] + 2.4, ty + CAM_EYE[1] - 4.6 + (Math.abs(playT - FLASH_AT) < 0.15 ? 0.6 : 0)], 1.4, s.skin)
+  }
+  if (down > 0 && play > 0.35) drawPrint(c, tx, ty, playT, down)
+  // yay yakın elde, kemanın ve elin önünde
+  if (bowing) drawBow(c, tx, ty, bowAt(playT))
   if (s.role === 'violin' && play > 0) drawNotes(c, tx, ty, playT, play)
   // imza hareketinde uzak elde künefe tabağı ya da palet: göğsün önünde, yakın kolun önünde (kol arkasında kalınca tabak
   // görünmüyordu); çatal ve fırça yakın elde, tabağın ve paletin üstünde; fırçanın havaya çizdiği lale yüzün önünde
@@ -3582,7 +3671,44 @@ export const bowAt = (playT: number) => 0.5 + 0.5 * Math.sin(playT * Math.PI * 2
 
 /** fotoğraf makinesinin yeri (bel hizasına göre): göğüste asılı ve göze kalkmış */
 const CAM_CHEST: [number, number] = [11.4, -15]
-const CAM_EYE: [number, number] = [14.6, -41.6]
+const CAM_EYE: [number, number] = [14.2, -41.2]
+/** çekimden sonra makine göğse iner (0 gözde .. 1 göğüste), yakın el fotoğrafı kaldırır */
+export const photoDown = (sec: number) => {
+  const u = Math.max(0, Math.min(1, (sec - 1.95) / 0.4))
+  return u * u * (3 - 2 * u)
+}
+/** fotoğrafı tutan yakın bilek (bel hizasına göre) ve fotoğrafın ortası */
+export const PRINT_HAND: readonly [number, number] = [17.6, -21.6]
+const PRINT: readonly [number, number] = [22.2, -27.4]
+/**
+ * Teo'nun çektiği kare: beyaz kenarlı küçük fotoğraf, elde belirir ve koyu griden gün ışığına açılır (banyo olur gibi):
+ * gök, güneş, Lizbon'un kırmızı tramvayı. Yarım saniyede bir hafifçe sallanır (kurusun diye)
+ */
+function drawPrint(c: CanvasRenderingContext2D, tx: number, ty: number, playT: number, down: number) {
+  const dev = Math.max(0, Math.min(1, (playT - 2.3) / 0.7))
+  c.save()
+  c.translate(tx + PRINT[0], ty + PRINT[1])
+  c.rotate(0.12 + 0.08 * Math.sin(playT * 9) * (1 - dev))
+  c.scale(down, down)
+  blob(c, () => c.roundRect(-4.4, -5, 8.8, 10.4, 0.6), '#f8f4ea', { color: '#cfc6b4', dx: -0.8, dy: -0.8 })
+  c.fillStyle = '#3a3440'
+  c.fillRect(-3.4, -4, 6.8, 6.6)
+  c.globalAlpha = dev
+  c.fillStyle = '#8fd0e8'
+  c.fillRect(-3.4, -4, 6.8, 6.6)
+  c.fillStyle = '#f6d36a'
+  c.beginPath()
+  c.arc(1.8, -2.2, 1.1, 0, TAU)
+  c.fill()
+  c.fillStyle = '#7fb069'
+  c.fillRect(-3.4, 1.2, 6.8, 1.4)
+  c.fillStyle = '#e0453a'
+  c.fillRect(-2.6, -0.6, 3.6, 2)
+  c.fillStyle = '#fff2cf'
+  c.fillRect(-2.2, -0.2, 0.9, 0.8)
+  c.fillRect(-0.8, -0.2, 0.9, 0.8)
+  c.restore()
+}
 /** deklanşör anında makinenin üstünde kısa beyaz flaş: küçük ışık halesi ve dört ışın (yalnız karakterin çevresinde) */
 const FLASH_AT = 1.45
 function drawFlash(c: CanvasRenderingContext2D, x: number, y: number, playT: number) {
@@ -4504,3 +4630,182 @@ export function swimTreadInto(out: Pose, f: number, surf: number): Pose {
   out.play = 0
   return out
 }
+
+/** bel hizasına göre bir noktayı (imza ve gösteri eşyası) çizim birimine çevirir: gövdenin eğimi ve basılması sayılır */
+function torsoPt(pose: Pose, px: number, py: number, out: [number, number]) {
+  const lean = pose.lean ?? 0
+  const hipY = HIP_Y + (pose.bob ?? 0) + (pose.ground ? groundBob(pose) : 0)
+  const x = lean * 0.3 + px
+  const y = 1 + py
+  const tl = pose.tilt ?? 0
+  out[0] = lean + x * Math.cos(tl) - y * Math.sin(tl)
+  out[1] = hipY + x * Math.sin(tl) + y * Math.cos(tl)
+  return out
+}
+const propBuf: [number, number] = [0, 0]
+const RIBBON = ['#e2574c', '#f0c23a', '#5fb27a', '#3f8fd2']
+
+/**
+ * Kapak gösterisinin eşyası ve izi (heroMoves `trickInto`): `back` katı karakterden önce (pusula gülü, boya yayı), `front`
+ * katı sonra (harita, telefon ve flaş, künefe tavası, fırça). (x, y) drawHero'ya verilen ayak tabanı, `size` boy.
+ */
+export function drawTrickProp(c: CanvasRenderingContext2D, k: Trick, pose: Pose, x: number, y: number, size: number, layer: 'back' | 'front') {
+  if (!k.fx || k.w <= 0.01) return
+  const wasSoft = soft
+  soft = painted
+  c.save()
+  c.translate(x, y)
+  c.scale(size / 100, size / 100)
+  const tl = pose.tilt ?? 0
+  if (k.fx === 'map' && layer === 'back') {
+    // pusula gülü yerde (basık), iğne üç tur dönüp ileriyi gösterir
+    c.globalAlpha = k.w * 0.9
+    c.save()
+    c.scale(1, 0.3)
+    c.beginPath()
+    c.arc(0, 0, 24, 0, TAU)
+    c.strokeStyle = 'rgba(255,236,190,0.8)'
+    c.lineWidth = 1.6
+    c.stroke()
+    c.fillStyle = 'rgba(255,236,190,0.22)'
+    c.fill()
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4
+      const r = i % 2 ? 11 : 20
+      c.beginPath()
+      c.moveTo(Math.cos(a) * r, Math.sin(a) * r)
+      c.lineTo(Math.cos(a + 0.5) * 4, Math.sin(a + 0.5) * 4)
+      c.lineTo(Math.cos(a - 0.5) * 4, Math.sin(a - 0.5) * 4)
+      c.closePath()
+      c.fillStyle = i % 2 ? 'rgba(232,200,138,0.7)' : 'rgba(255,240,206,0.85)'
+      c.fill()
+    }
+    const nd = (1 - k.pk) * Math.PI * 6
+    c.rotate(nd)
+    stroke(c, [-15, 0, 17, 0], 2.2, '#ce4245')
+    stroke(c, [-15, 0, 0, 0], 2.2, '#e8e2d6', false)
+    c.restore()
+  } else if (k.fx === 'map') {
+    const [mx, my] = torsoPt(pose, k.px, k.py, propBuf)
+    c.translate(mx, my)
+    c.rotate(k.pa + tl)
+    c.scale(0.25 + 0.75 * k.pk, 1)
+    c.globalAlpha = smooth(clamp01(k.w * 2 - 0.6))
+    blob(c, () => {
+      c.moveTo(-11, -7)
+      c.lineTo(-3.6, -8.4)
+      c.lineTo(3.6, -7)
+      c.lineTo(11, -8.4)
+      c.lineTo(11, 7)
+      c.lineTo(3.6, 8.4)
+      c.lineTo(-3.6, 7)
+      c.lineTo(-11, 8.4)
+    }, '#ffe8ae', { color: '#e0b874', dx: -1, dy: -1 })
+    c.fillStyle = '#75c9c4'
+    c.beginPath()
+    c.moveTo(-11, -7)
+    c.lineTo(-3.6, -8.4)
+    c.bezierCurveTo(-6, -3, 0, -2, -5, 1)
+    c.quadraticCurveTo(-9, 2, -11, 6)
+    c.fill()
+    c.fillStyle = 'rgba(130,67,52,0.2)'
+    c.fillRect(-3.6, -7.6, 7.2, 15.2)
+    c.setLineDash(SEAM_DASH)
+    fine(c, -7, 4, -1, -2, 3, 2, 1.1, '#995338')
+    fine(c, 3, 2, 6, 5, 7.6, -3, 1.1, '#995338')
+    c.setLineDash(NO_DASH)
+    if (k.pk > 0.85) blob(c, () => c.arc(7.6, -3.6, 1.8 + 0.8 * Math.sin(Math.PI * (k.pk - 0.85) / 0.15), 0, TAU), '#ce4245')
+  } else if (k.fx === 'selfie' && layer === 'front') {
+    const [mx, my] = torsoPt(pose, k.px, k.py, propBuf)
+    c.translate(mx, my)
+    c.rotate(k.pa + tl)
+    c.globalAlpha = smooth(clamp01(k.w * 2 - 0.6))
+    blob(c, () => c.roundRect(-2.8, -5.4, 5.6, 10.8, 1.4), '#393959', { color: '#22223a', dx: -0.8, dy: -0.8 })
+    c.fillStyle = '#c8cad8'
+    c.beginPath()
+    c.arc(-0.6, -3.4, 1, 0, TAU)
+    c.fill()
+    if (k.pk > 0) {
+      // flaş: yumuşak ışık halesi ve dört ışın
+      c.fillStyle = `rgba(255,255,245,${(0.45 * k.pk).toFixed(3)})`
+      c.beginPath()
+      c.arc(-0.6, -3.4, 8 + 6 * (1 - k.pk), 0, TAU)
+      c.fill()
+      c.fillStyle = `rgba(255,255,255,${(0.95 * k.pk).toFixed(3)})`
+      c.beginPath()
+      c.arc(-0.6, -3.4, 3.6, 0, TAU)
+      c.fill()
+      c.strokeStyle = `rgba(255,250,230,${(0.85 * k.pk).toFixed(3)})`
+      c.lineWidth = 1.4
+      c.lineCap = 'round'
+      c.beginPath()
+      for (let i = 0; i < 4; i++) {
+        const a = i * (Math.PI / 2) + 0.4
+        c.moveTo(-0.6 + Math.cos(a) * 4, -3.4 + Math.sin(a) * 4)
+        c.lineTo(-0.6 + Math.cos(a) * (10 + 5 * (1 - k.pk)), -3.4 + Math.sin(a) * (10 + 5 * (1 - k.pk)))
+      }
+      c.stroke()
+    }
+  } else if (k.fx === 'pan' && layer === 'front') {
+    const [mx, my] = torsoPt(pose, k.px, k.py, propBuf)
+    c.translate(mx, my)
+    c.rotate(tl)
+    c.scale(1.3, 1.3)
+    c.globalAlpha = smooth(clamp01(k.w * 2 - 0.6))
+    // künefe: tavadan kalkar, havada yandan bakınca bir tur döner (gözleme gibi), tavaya oturur
+    c.save()
+    c.translate(0.4, -2.6 - k.pk / 1.3)
+    c.rotate(k.pa)
+    blob(c, () => c.roundRect(-4.4, -1.3, 8.8, 2.6, 1.2), '#c4661e', { color: '#94481a', dx: 0, dy: 0.8 })
+    stroke(c, [-3.8, -1.2, 3.8, -1.2], 0.9, '#ef9a32', false)
+    c.fillStyle = '#8ab84a'
+    c.beginPath()
+    for (const a of [-2.4, 0, 2.2]) {
+      c.moveTo(a + 0.5, -1.7)
+      c.arc(a, -1.7, 0.5, 0, TAU)
+    }
+    c.fill()
+    c.restore()
+    // tava (yandan): sığ bakır tas, kısa iki kulp
+    blob(c, () => {
+      c.moveTo(-6.4, -1.6)
+      c.lineTo(6.4, -1.6)
+      c.quadraticCurveTo(6, 2, 3.6, 2.2)
+      c.lineTo(-3.6, 2.2)
+      c.quadraticCurveTo(-6, 2, -6.4, -1.6)
+    }, COPPER, { color: COPPER_S, dx: -1, dy: -0.8 })
+    stroke(c, [-6.4, -1.6, 6.4, -1.6], 0.9, COPPER_L, false)
+    stroke(c, [-6.6, -0.8, -8.6, -0.4], 1.2, '#3a3034')
+    fine(c, -4.6, -0.6, -2, 0.6, 1.4, 0.4, 0.8, COPPER_L)
+  } else if (k.fx === 'swirl') {
+    const [sx, sy] = torsoPt(pose, 5.6, -22, propBuf)
+    const a1 = Math.PI / 2 - (k.pa * Math.PI) / 180 + tl
+    if (layer === 'back') {
+      // boya yayı: fırçanın ucunun geçtiği yol, dört renk yan yana; uçtan geriye incelir
+      const a0 = Math.PI / 2 - (SWIRL_FROM * Math.PI) / 180 + tl
+      c.globalAlpha = k.pk * 0.9
+      c.lineCap = 'round'
+      for (let i = 0; i < RIBBON.length; i++) {
+        c.strokeStyle = RIBBON[i]
+        c.lineWidth = 2.2
+        c.beginPath()
+        c.arc(sx, sy, 30.5 + i * 2, a1, a0)
+        c.stroke()
+      }
+    } else {
+      // fırça elde, kolun doğrultusunda; ucu boyalı
+      const dx = Math.cos(a1)
+      const dy = Math.sin(a1)
+      const hx = sx + dx * 31
+      const hy = sy + dy * 31
+      stroke(c, [hx - dx * 4, hy - dy * 4, hx + dx * 6, hy + dy * 6], 1.2, '#c89a5e')
+      stroke(c, [hx + dx * 6, hy + dy * 6, hx + dx * 7.6, hy + dy * 7.6], 1.4, '#b8bcc4', false)
+      blob(c, () => c.ellipse(hx + dx * 9, hy + dy * 9, 1.8, 1, a1, 0, TAU), RIBBON[0])
+    }
+  }
+  c.restore()
+  soft = wasSoft
+}
+/** kapak gösterisinde Lale'nin dümdüz fırça kolunun başladığı açı (derece, 0 aşağı, + ileri; heroMoves savurur) */
+export const SWIRL_FROM = -30
+

@@ -11062,7 +11062,7 @@ export class Renderer {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
         wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
-        jv: 0, flipT0: -9, flipped: false, tsp: 0, tsv: 0, rest: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0,
+        jv: 0, flipT0: -9, flipped: false, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0,
       }
       this.anims.set(p, a)
     }
@@ -11422,7 +11422,12 @@ export class Renderer {
     // Yön değişimi gövdeyi gerçekten döndürür (14 Aralık 2026, kullanıcı: kâğıt gibi çevriliyordu): önce eski yöne bakarken
     // uzak omuz ve kalça öne gelir (üç çeyrek, `yaw`), sonra bir an önden görünür (`heroTurn` ön görüşü), ardından yeni yönde
     // açılır. Dash anında döner, yalnız açılması görünür; duvarda, suda, tutunmada ve dönen gövdede ön görüş atlanır.
-    const front = !hold && !p.swim && mode !== 'wall' && Math.abs(rot) < 0.05
+    // Koşarken ani dönüşte ön görüş atlanır (14 Aralık 2026, kullanıcı: "sola gidince dağılacak gibi"): koşu pozundan bir anlık
+    // dik ön duruşa geçip geri dönmek gövdeyi kopuk gösteriyordu. Koşuda gövde koşu pozunu bırakmadan yana doğru incelir
+    // (uzak omuz öne gelir, kenardan görünür) ve tam o incelikte yeni yöne açılır; ön görüş yalnız yavaşken.
+    a.spd = Math.max(Math.abs(p.vx), a.spd - a.spd * ease(0.3))
+    const front = !hold && !p.swim && mode !== 'wall' && Math.abs(rot) < 0.05 && a.spd < TURN_FRONT_V
+    const narrow = front ? TURN_K : TURN_K_RUN
     const T_AF = TURN_A + TURN_F
     if (flip !== a.vflip && a.turnT >= T_AF) {
       if (dashing) {
@@ -11443,7 +11448,7 @@ export class Renderer {
       a.turnT += dt
       if (a.turnT < TURN_A) {
         yaw = smooth01(a.turnT / TURN_A)
-        kx *= 1 - TURN_K * yaw
+        kx *= 1 - narrow * yaw
       } else if (a.turnT < T_AF && front) {
         // önden: dar başlar, ortada tam genişlik, dar biter
         frontK = 0.8 + 0.2 * Math.sin(Math.PI * (a.turnT - TURN_A) / TURN_F)
@@ -11451,12 +11456,13 @@ export class Renderer {
         if (a.turnT < T_AF) a.turnT = T_AF
         a.vflip = flip
         yaw = 1 - smooth01((a.turnT - T_AF) / TURN_B)
-        kx *= 1 - TURN_K * yaw
+        kx *= 1 - narrow * yaw
       }
     } else a.vflip = flip
     flip = a.vflip
     // beklerken gövde bize doğru üç çeyreğe yarı döner (yalnız yan görünüş kâğıt gibi duruyordu); yürüyünce yana döner
-    const restT = mode === 'idle' && a.idleT > 0.35 && !hold && !this.still ? REST_YAW : 0
+    // imza hareketi çalarken gövde yana döner: üç çeyrekte omuz kayıp el eşyadan (yay, makine, tabak) ayrılıyordu
+    const restT = mode === 'idle' && a.idleT > 0.35 && !hold && !this.still && !pose.play ? REST_YAW : 0
     a.rest += (restT - a.rest) * ease(restT > a.rest ? 0.3 : 0.08)
     if (a.rest > yaw) {
       kx *= 1 - TURN_K * 0.5 * (a.rest - yaw)
@@ -12260,6 +12266,8 @@ interface HeroAnim {
   /** dönüş yayı: üst gövdenin, saçın ve çantanın dönüşte geride kalışı (+ eski yöne) ve hızı */
   tsp: number
   tsv: number
+  /** yakın geçmişin en yüksek yatay hızı (yavaş söner): frende hız sıfırdan geçerken de dönüşün koşu dönüşü olduğu bilinsin */
+  spd: number
   /** beklerken üç çeyreğe dönüşün ağırlığı */
   rest: number
   /** omurga: ivmenin yavaş ortalaması, göğsün kalçaya göre eğilmesi (+ öne) ve hızı, başın mutlak açısı ve hızı */
@@ -12287,6 +12295,9 @@ const TURN_F = 0.06
 const TURN_B = 0.075
 /** üç çeyrekte gövdenin yan genişliğinden kaybı (uzak omuz öne gelir, gövde tümden daralmaz) */
 const TURN_K = 0.22
+/** koşarken dönüşte (ön görüş yok) gövdenin kenardan görünene dek incelmesi ve ön görüşün üst hız sınırı (px/sn) */
+const TURN_K_RUN = 0.5
+const TURN_FRONT_V = 60
 /** dönüş yayı: açısal sıklık, sönüm oranı ve dönüşün itkisi (koşuda tam) */
 const TURN_W = 15
 const TURN_Z = 0.38

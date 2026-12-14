@@ -4,8 +4,8 @@ import { animatePreview } from './menuCanvas'
 import { useEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
-import { drawHero, newPose } from '@/game/heroDraw'
-import { moveStyle, trickInto, type Trick } from '@/game/heroMoves'
+import { drawHero, drawTrickProp, newPose } from '@/game/heroDraw'
+import { moveStyle, newTrick, trickInto, type Trick } from '@/game/heroMoves'
 import { idlePose, signatureOf } from '@/game/stance'
 
 interface ScarfColor {
@@ -37,7 +37,8 @@ const OFFSET: Record<CharacterId, number> = { uktun: 6.1, memo: 2.2, lina: 0, te
 
 /**
  * `tricks`: kapaktaki gösteri. Figür tuvalde daha küçük durur (üstte pay) ve döngüde bir kez yolcunun kendi hamlesini yapar
- * (heroMoves `trickInto`: Lina takla, Teo omuz hamlesi, Ayaz horon sekmesi); Defne baharat, Lale boya, Ayaz yay izi bırakır.
+ * (heroMoves `trickInto`: Lina takla, Teo omuz hamlesi, Ayaz horon sekmesi, Uktun harita ve pusula gülü, Memo zıplayarak
+ * özçekim, Defne künefe çevirme, Lale boya yayı; eşya heroDraw `drawTrickProp`); Defne baharat, Lale boya, Ayaz yay izi bırakır.
  */
 export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tricks = false, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; kit?: Kit; locked?: boolean; hop?: number; tricks?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -57,7 +58,7 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
     if (!cv) return
     const pose = newPose()
     const tmp = newPose()
-    const trick: Trick = { dy: 0, dx: 0, rot: 0, air: 0, land: 0 }
+    const trick = newTrick()
     const trail = moveStyle(id).trail
     const sig = signatureOf(id)
     // kartlar aynı anda aynı hareketi yapmasın: yolcuya göre kayık saat
@@ -79,7 +80,9 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
         body.mood = 'happy'
       }
       const x = tricks ? w * 0.5 + trick.dx * size : w * 0.44
-      if (tricks && !still && trail) drawTrail(c, trail, x, base, size, trick, t)
+      const show = tricks && !still
+      if (show && trail) drawTrail(c, trail, x, base, size, trick, t)
+      if (show) drawTrickProp(c, trick, body, x, base - dy, size, 'back')
       c.save()
       if (trick.rot && tricks && !still) {
         // takla: gövdenin ortası çevresinde (oyundaki gibi)
@@ -90,6 +93,7 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
       }
       drawHero(c, id, body, x, base - dy, size, false, t, { moving: false, sx: Math.abs(sx) < 0.08 ? 0.08 : sx, scarf: color, scarfS: shade, acc: kitRef.current, flow: trick.rot ? 1 : 0 })
       c.restore()
+      if (show) drawTrickProp(c, trick, body, x, base - dy, size, 'front')
       if (locked) {
         c.globalCompositeOperation = 'source-atop'
         c.fillStyle = SHADOW

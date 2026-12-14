@@ -9,8 +9,8 @@
  * başlar: etrafa bakınma, ayak oynatma, esneme, el sallama, tek ayak sekme. Sürekli olanlar: nefes (heroDraw), göz kırpma, saç ve atkının hafif salınımı.
  */
 import { STANCES, type IdleMove } from './looks'
-import { BRUSH_DIR, POSES, PLATE, airPoseInto, bowAt, bowFrog, brushAt, forkAt, gaitInto, lerpPoseInto, mapFold, newPose, phoneTap, setArmReach, strideLength, type Look, type Pose } from './heroDraw'
-import { moveStyle } from './heroMoves'
+import { BRUSH_DIR, POSES, PLATE, airPoseInto, bowAt, bowFrog, brushAt, forkAt, VIOLIN_HAND, PRINT_HAND, photoDown, gaitInto, lerpPoseInto, mapFold, newPose, phoneTap, setArmReach, strideLength, type Look, type Pose } from './heroDraw'
+import { armTo, moveStyle } from './heroMoves'
 
 const PI2 = Math.PI * 2
 const smooth = (u: number) => u * u * (3 - 2 * u)
@@ -49,38 +49,16 @@ const lerp = (a: number, b: number, u: number) => a + (b - a) * u
 /**
  * Yolcunun imza bekleme hareketi (Avrupa Defteri yolcuları, 11 Aralık 2026): duruşun küçük hareketleriyle sırayla yapılır
  * (ilk hareket ve sonra her iki hareketten biri). 'keman': Lina kemanı çıkarıp kısa bir vals cümlesi çalar (yay gider gelir,
- * notalar süzülür); 'foto': Teo makineyi göze kaldırıp bir kare çeker (deklanşörde kısa flaş). Elde çizilen eşya heroDraw'da
+ * notalar süzülür); 'foto': Teo makineyi göze kaldırıp bir kare çeker (deklanşörde kısa flaş), sonra elinde fotoğraf banyo olur. Elde çizilen eşya heroDraw'da
  * (`Pose.play`, `playT`); hangi yolcunun hangi hareketi yaptığı `signatureOf`.
  * Misafir yolcular (12 Aralık 2026): 'kunefe': Defne tabaktaki künefeden iki lokma alır (peynir teli uzar, buhar tüter);
- * 'horon': Ayaz kollarını kaldırıp omuz titreterek kısa bir horon adımı atar; 'resim': Lale paletten boya alıp havaya
+ * 'horon': Ayaz kollarını iki yana indirip omuz titreterek horon adımı atar, sonda "hey!" ile kollar havaya; 'resim': Lale paletten boya alıp havaya
  * fırçayla küçük bir lale çizer.
  */
 export type Signature = 'harita' | 'telefon' | 'keman' | 'foto' | 'kunefe' | 'horon' | 'resim'
-export const SIG_DUR: Record<Signature, number> = { harita: 3.5, telefon: 3.2, keman: 4.4, foto: 2.8, kunefe: 4.5, horon: 3.8, resim: 4.8 }
+export const SIG_DUR: Record<Signature, number> = { harita: 3.5, telefon: 3.2, keman: 4.4, foto: 3.8, kunefe: 4.5, horon: 3.8, resim: 4.8 }
 const SIG_OF: Readonly<Record<string, Signature>> = { uktun: 'harita', memo: 'telefon', lina: 'keman', teo: 'foto', defne: 'kunefe', ayaz: 'horon', lale: 'resim' }
 export const signatureOf = (look: string | undefined): Signature | undefined => (look ? SIG_OF[look] : undefined)
-
-/** omuzdan bileğe iki kemikli ters kinematik (heroDraw ile aynı uzunluklar): [üst kol, ön kol] açısı, derece */
-const UPPER = 16
-const FORE = 14
-function reachArm(sx: number, sy: number, hx: number, hy: number, elbow: 1 | -1): [number, number] {
-  const dx = hx - sx
-  const dy = hy - sy
-  const d = Math.max(Math.abs(UPPER - FORE) + 0.5, Math.min(UPPER + FORE - 0.3, Math.hypot(dx, dy)))
-  const cosA = Math.max(-1, Math.min(1, (UPPER * UPPER + d * d - FORE * FORE) / (2 * UPPER * d)))
-  const a1 = Math.atan2(dx, dy) + elbow * Math.acos(cosA)
-  const ex = sx + Math.sin(a1) * UPPER
-  const ey = sy + Math.cos(a1) * UPPER
-  const a2 = Math.atan2(hx - ex, hy - ey)
-  return [(a1 * 180) / Math.PI, (a2 * 180) / Math.PI]
-}
-/** omuzlar (heroDraw drawHero: bel hizasına göre; omuz dönüşü kolun açısıyla en çok 1,6 birim kayar) */
-const SHOULDER_Y = -22
-const armTo = (out: [number, number], near: boolean, hx: number, hy: number, elbow: 1 | -1, u: number) => {
-  const [a1, a2] = reachArm(near ? 5.6 : -2.4, SHOULDER_Y, hx, hy, elbow)
-  out[0] = lerp(out[0], a1, u)
-  out[1] = lerp(out[1], a2, u)
-}
 
 /** imza hareketi: kollar eşyaya uzanır, zarf (`play`) ve saat (`playT`) çizime gider */
 function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
@@ -93,7 +71,7 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
     const fold = mapFold(sec)
     const found = smooth(Math.max(0, Math.min(1, (sec - 2.1) / 0.45)))
     armTo(out.arms[0], false, 11, -10, -1, env)
-    armTo(out.arms[1], true, 14 + fold * 12, -9 - 2 * fold, -1, env)
+    armTo(out.arms[1], true, 14 + fold * 17, -9 - 3 * fold, -1, env)
     out.head = lerp(out.head ?? 0, 0.28 - found * 0.38, env)
     out.gaze = lerp(out.gaze ?? 0, -0.3 + 0.9 * fold + 0.4 * found, env)
     out.tilt = lerp(out.tilt ?? 0, 0.05 - found * 0.08, env)
@@ -107,22 +85,27 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
     out.gaze = lerp(out.gaze ?? 0, 0.55, env)
     if (sec > 2.2 && env > 0.6) out.mood = 'happy'
   } else if (sig === 'keman') {
-    // keman sol omuzda, çenenin altında; uzak el sapı tutar, yakın el yayı çeker (yay köprünün üstünde gider gelir)
-    armTo(out.arms[0], false, 24.4, -31.4, -1, env)
-    const [bx, by] = bowFrog(bowAt(sec))
-    armTo(out.arms[1], true, bx - 1, by + 0.8, -1, env)
-    // vals: gövde üç zamanlı salınır, baş kemana eğilir, gözler arada kapanır
+    // keman sol omuzda, çenenin altında; uzak kol öne uzanıp sapı salyangozun yanında tutar, yakın el yayı çeker.
+    // Göğüs yaya döner (yakın omuz geride, uzak omuz önde: uzak kol sapa yetişir); yakın el kurbağayı izler, dirsek vuruşla iner kalkar
+    const bow = bowAt(sec)
+    out.twist = (out.twist ?? 0) - (0.55 + 0.2 * bow) * env
+    armTo(out.arms[0], false, VIOLIN_HAND[0], VIOLIN_HAND[1], 1, env, 1.4)
+    const f = bowFrog(bow)
+    // yakın kol bize doğru kısalır (dirsek yana açılır): kanat gibi geriye çıkmaz
+    const fore = 1 - 0.24 * env
+    armTo(out.arms[1], true, f[0] - 1.8, f[1] + 1.6, -1, env, -1 - 0.4 * bow, fore)
+    setArmReach(out, 1, fore)
+    // vals: gövde üç zamanlı salınır; baş çene dayağına eğilir, gözler huzurla kapalı, ağız gülümser
     const waltz = Math.sin((sec * Math.PI * 2) / 1.35)
-    // vals: gövde üç zamanlı salınır ve yayın gidişiyle hafif döner; baş kemana yaslanır, saç ve atkı salınımı izler
-    out.tilt = (out.tilt ?? 0) + 0.06 * waltz * env
-    out.lean = 1.5 * waltz * env
-    out.twist = (out.twist ?? 0) + 0.18 * (bowAt(sec) - 0.5) * env
-    out.head = lerp(out.head ?? 0, 0.24 + 0.04 * waltz, env)
+    out.tilt = (out.tilt ?? 0) + 0.05 * waltz * env
+    out.lean = 1.4 * waltz * env
+    out.head = lerp(out.head ?? 0, 0.07 + 0.025 * waltz, env)
+    out.gaze = lerp(out.gaze ?? 0, 0, env)
     out.legs[1][1] += 8 * Math.max(0, waltz) * env
     out.bob = (out.bob ?? 0) + 0.9 * Math.abs(waltz) * env
     out.hair = (out.hair ?? 0) + 0.2 * Math.abs(waltz) * env
-    if (env > 0.6 && sec % 2.2 > 1.1) out.blink = true
-    if (env > 0.5) out.mood = undefined
+    if (env > 0.55) out.blink = true
+    out.mood = undefined
   } else if (sig === 'kunefe') {
     // uzak el tabağı göğüs önünde tutar; yakın el çatalla tabaktan ağza iki lokma götürür. Baş önce tabağa eğilir,
     // lokmada kalkar, gözler tadını çıkarırken kapanır; ilk lokmadan sonra yüz güler
@@ -137,22 +120,29 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
     if (bite > 0.92) out.head += 0.025 * Math.sin(sec * 22) * env
     if (sec > 2.1 && env > 0.4) out.mood = 'happy'
   } else if (sig === 'horon') {
-    // horon: kollar başın üstünde iki yana açık (yanındakinin elini tutar gibi), dirsekler kıvrık; omuzlar hızlı titrer
-    // (sallama), dizler sırayla kalkar, gövde ritimle iner kalkar, ikinci ölçüde yüz güler
+    // horon: kollar iki yana aşağı uzanır (öndekinin ve arkadakinin elini tutar gibi), omuzlar hızlı titrer (sallama),
+    // dizler sırayla kalkar, gövde ritimle iner kalkar; sonda "hey!": kollar iki yana havaya, küçük bir sıçrayış, yüz güler.
+    // Eller yüzün önünden geçmez (yakın el önde, uzak el ensenin arkasında)
     const beat = sec * Math.PI * 2 * 2.4
     const sh = Math.sin(sec * Math.PI * 2 * 7) * env
-    armTo(out.arms[0], false, -12.5 + sh * 0.9, -44 + sh * 0.6, -1, env)
-    armTo(out.arms[1], true, 13.5 + sh * 0.9, -47.5 - sh * 0.6, -1, env)
-    out.twist = (out.twist ?? 0) + 0.55 * sh
-    const kf = Math.max(0, Math.sin(beat)) * env
-    const kn = Math.max(0, -Math.sin(beat)) * env
-    out.legs[0][0] += 26 * kf
-    out.legs[0][1] += 44 * kf
-    out.legs[1][0] += 26 * kn
-    out.legs[1][1] += 44 * kn
-    out.bob = (out.bob ?? 0) + 0.8 * Math.abs(Math.sin(beat)) * env
-    out.head = lerp(out.head ?? 0, -0.05 + 0.04 * Math.sin(beat * 2), env)
-    out.hair = (out.hair ?? 0) + 0.3 * Math.abs(sh)
+    const hey = smooth(Math.max(0, Math.min(1, (sec - 2.75) / 0.25))) * smooth(Math.max(0, Math.min(1, (3.6 - sec) / 0.3)))
+    const step = env * (1 - hey)
+    armTo(out.arms[0], false, lerp(-13, -17, hey) + sh * 0.6, lerp(-4, -40, hey) + sh * 1.8, 1, env)
+    armTo(out.arms[1], true, lerp(18, 26, hey) + sh * 0.6, lerp(-4, -41, hey) - sh * 1.8, -1, env)
+    out.twist = (out.twist ?? 0) + 0.6 * sh * (1 - hey)
+    const kf = Math.max(0, Math.sin(beat)) * step
+    const kn = Math.max(0, -Math.sin(beat)) * step
+    out.legs[0][0] += 30 * kf
+    out.legs[0][1] += 50 * kf
+    out.legs[1][0] += 30 * kn
+    out.legs[1][1] += 50 * kn
+    const jump = Math.sin(Math.PI * Math.max(0, Math.min(1, (sec - 2.85) / 0.4)))
+    out.bob = (out.bob ?? 0) + 1.1 * Math.abs(Math.sin(beat)) * step - 4 * jump * env
+    out.legs[0][1] += 20 * jump * env
+    out.legs[1][1] += 26 * jump * env
+    out.head = lerp(out.head ?? 0, 0.02 + 0.05 * Math.sin(beat * 2) * (1 - hey) - 0.12 * hey, env)
+    out.tilt = (out.tilt ?? 0) + 0.04 * Math.sin(beat) * step - 0.06 * hey * env
+    out.hair = (out.hair ?? 0) + 0.3 * Math.abs(sh) + 0.5 * jump
     out.lift = (out.lift ?? 0) + 0.2 * Math.sin(beat) * env
     if (sec > 0.9 && env > 0.4) out.mood = 'happy'
   } else if (sig === 'resim') {
@@ -167,14 +157,22 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
     out.lean = 0.6 * env
     if (sec > 3.5 && env > 0.4) out.mood = 'happy'
   } else {
-    // makine göze: iki el makinede, baş hafif öne; deklanşörde (heroDraw FLASH_AT) gövde bir tık irkilir
-    armTo(out.arms[0], false, 11, -42.4, -1, env)
-    armTo(out.arms[1], true, 15, -38.2, -1, env)
-    out.head = lerp(out.head ?? 0, 0.06, env)
-    out.gaze = lerp(out.gaze ?? 0, 0.6, env)
+    // makine göze kalkar (yakın el altından tutar, dirsek önde aşağıda: kol yüzün önünden geçmez), nişan alırken gövde öne
+    // eğilir; deklanşörde (heroDraw FLASH_AT) flaş ve irkilme; sonra makine göğse iner, yakın elde fotoğraf belirir ve
+    // Teo ona bakıp güler (heroDraw photoDown, drawPrint)
+    const down = photoDown(sec)
+    const aim = env * (1 - down)
+    const lean = smooth(Math.max(0, Math.min(1, (sec - 0.5) / 0.6))) * (1 - down)
+    armTo(out.arms[0], false, 12.4, -41, -1, aim)
+    armTo(out.arms[1], true, 16.4, -33.6, -1, aim)
+    armTo(out.arms[1], true, PRINT_HAND[0], PRINT_HAND[1], -1, env * down)
+    out.head = lerp(out.head ?? 0, 0.04 + 0.05 * lean + 0.2 * down, env)
+    out.gaze = lerp(out.gaze ?? 0, 0.6 + 0.3 * down, env)
+    out.tilt = (out.tilt ?? 0) + 0.05 * lean * env
     const click = Math.max(0, 1 - Math.abs(sec - 1.5) / 0.12)
-    out.bob = (out.bob ?? 0) + 0.5 * click
-    if (sec > 1.9 && env > 0.3) out.mood = 'happy'
+    out.bob = (out.bob ?? 0) + 0.6 * click
+    if (click > 0.3) out.blink = true
+    if (sec > 2.3 && env > 0.3) out.mood = 'happy'
   }
 }
 

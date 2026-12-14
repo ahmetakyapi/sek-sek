@@ -137,13 +137,14 @@ paths:
   idlePose): nefeste gövde %1,2 esner, üst gövde salınır (ayak kaymasın diye `lean` değil `tilt`), esinti, göz ucuyla bakış.
   **Yolcuya özgü hareket üslubu (11 Aralık 2026, `game/heroMoves.ts` `moveStyle`):** fizik herkeste aynı, çizim değil. Lina
   koşarken tam zıplamanın tepesinde her seferinde öne takla atar (`wantsFlip`: koşu hızının ≥%60'ı, kalkış hızının ≥%85'i, altta 30 px
-  boşluk; 14 Aralık 2026'ya dek 1,6 sn bekleme vardı, art arda zıplamada bir atıp bir atmıyordu, kullanıcı tutarsız buldu; `flipAt`, `TUCK`;
+  boşluk; 14 Aralık 2026'ya dek 1,6 sn bekleme vardı, art arda zıplamada bir atıp bir atmıyordu, kullanıcı tutarsız buldu; `flipAt`, `TUCK`:
+  açı smootherstep (toplanınca hızlanır, açılınca yavaşlar), toplanma ilk %20'de gelir, ortada sıkı top, son üçte birde gövde açılıp ayaklar yere uzanır;
   duvardan sekişte, dash'te, uçarken ve hareketi azalt'ta yok), yatay dash'te süzülür (`GLIDE_DASH`), inişte sığ çöker ve küçük seker (`hopAt`), kısa
   adım atar; Teo omuz atar gibi dash atar (`SHOULDER_DASH`), uzun adım, az seken gövde. Misafir yolcular (12 Aralık 2026) iz
   bırakır (`trail`, çizimi `render.ts` `trail`/`trailLand`): Defne baharat ve buhar, Ayaz yay çizgisi ve halka, Lale boya lekesi
   ve damla. Kendi eşyaları `role` (`pan` bakır tava, `kemence`, `paint` boya çantası; sırt aksesuarı takılınca gizlenir), kendi
   başlıkları `own` (`withOwnHead`: baş boşken Defne bandana, Lale lale tokası). İmza çizimleri anahtar karelidir (`forkAt`,
-  `brushAt`; kol `stance.ts` `armTo` ile ele gider). Yeni yolcu üslubu `STYLES`e yazılır, föyün 6. ve 7. sırasında görünür
+  `brushAt`; kol `heroMoves.ts` `armTo` ile ele gider). Yeni yolcu üslubu `STYLES`e yazılır, föyün 6. ve 7. sırasında görünür
   (`scripts/art/sheet.cjs`), `tests/heroMoves.test.ts`.
   Uzuv ucunun yuvarlak başı komşu parçadan taşmasın (paça bileğin 2,4 birim üstünde biter, yoksa botun altında top görünür).
   **Yüzme, koşu, kayma (ikinci geçiş).** Yüzme serbest stildir (`swimStrokeInto`): kollar sırayla döner, el yolu omuz
@@ -157,7 +158,9 @@ paths:
 - **Dönüş hacimlidir, kâğıt değil (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi çevriliyor, fiziği olsun").** Eskiden yön değişimi
   0,1 sn'de gövdeyi %40 daraltıp aynalıyordu. Şimdi üç evre (`render.ts` heroAnim, `TURN_A/F/B` ≈ 0,05 + 0,06 + 0,075 sn): eski yöne
   bakarken üç çeyreğe döner (`drawHero` `yaw`: uzak kol ve bacak öne, yakın yan geriye kayar, göğsün önü ortaya gelir, gövde en çok %22
-  daralır), bir an önden görünür (`heroTurn` `drawHeroTurn('front')`, genişlik 0,8 → 1 → 0,8), yeni yönde açılır. Dash'te yalnız açılış;
+  daralır), bir an önden görünür (`heroTurn` `drawHeroTurn('front')`, genişlik 0,8 → 1 → 0,8), yeni yönde açılır. **Koşarken ani dönüşte ön görüş yok** (14 Aralık 2026, kullanıcı: "sağdan sola dönünce dağılacak gibi"): koşu
+  pozundan bir anlık dik ön duruşa geçip dönmek gövdeyi kopuk gösteriyordu; yakın geçmişin hızı (`spd`, frende sıfırdan geçerken de) 60 px/sn'yi
+  aşıyorsa gövde koşu pozunu bırakmadan kenardan görünene dek incelir (`TURN_K_RUN` %50) ve o incelikte yeni yöne açılır; ön görüş yalnız yavaşken. Dash'te yalnız açılış;
   duvarda, suda, tutunurken ve dönen gövdede ön görüş atlanır. Açılırken geri dönülürse aynı açıdan döner. Dönüşün itkisi sönümlü
   yaydır (`tsp/tsv`, `TURN_W` 15, `TURN_Z` 0,38, koşuda tam): üst gövde geriye yaslanır, saç, atkı ve sırt eşyası eski yöne savrulur,
   salınarak oturur. Beklerken gövde bize doğru üç çeyreğe yarı döner (`REST_YAW` 0,42); yürüyünce yana döner. Oyuncunun ardına basılan koyu
@@ -269,7 +272,26 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
 - `dokular.webp` dört eşit parçadan oluşur. Üstte pişmiş toprak ve kireçtaşı, altta ceviz ve yosun vardır. Kenarlar dünyaya göre yansıtılır. Bu yüzeyler yalnız arazi hücresi hazırlanırken basılır. Yükleme gecikirse o koşuda üretilen kâğıt dokusu korunur.
 - `game/heroDraw.ts` içindeki her `Look` için `resimler/yolcu` altında kare portre, `resimler/figur` altında saydam, 920 piksel yüksekliğinde tam boy çizim var. Saç, atkı, bot ve eşyalar için dört yanda en az 8 piksel pay bırak. Oynanabilir yolcunun ayrıca yatay İstanbul kapağı bulunur.
 - Yeni bir şehir insanı tipi eklediğinde `Npc`, `LOOKS`, `BACKDROP`, `NPC_LOOKS`, düzenleyici seçenekleri ve iki dildeki adını kontrol et. Kayıt anahtarı Türkçe kişi adıdır. Görünüm değişikliği hikâye yıldızlarını sıfırlamamalı.
-- **Lina'nın kemanı uzaktan okunur (14 Aralık 2026, kullanıcı: "keman çalma kısmı çok zayıf").** `drawViolinPlay` bir boy büyük
-  (1,42), iki tonlu cila, siyah klavye, çene dayağı, f delikleri, köprü, dört tel ve sarmal baş; yay (`drawBow`) koyu kalın çubuk, altında
-  açık kıl şeridi, abanoz kurbağa, 31 birim boyunda ve daha uzun gidip gelir. Notalar tek ve çift sekizlik, salınarak söner. `keman` imzasında
-  gövde vals ile salınır, yayın gidişiyle omuz döner, baş kemana yaslanır.
+- **Lina'nın kemanı gerçek tutuşla (14 Aralık 2026, iki geçiş; kullanıcı: "keman çalma kısmı çok zayıf", sonra "keman hareketi hiç
+  olmamış").** Eskiden keman gövdesi ağzın ve burnun önündeydi, iki kol göğüste toplanıyor, yay başın arkasında kalıyordu: yemek yer gibi
+  okunuyordu. Şimdi (`heroDraw.ts` `drawViolinPlay`, `VIO_X/Y/A`): kuyruk ucu uzak omuzda, çenenin altında; keman baştan **önce** çizilir,
+  çene ve boyun çene dayağını örter (yüz hiç kapanmaz). Sap öne ve ~11° yukarı; uzak kol öne uzanıp sapı salyangozun yanında tutar
+  (`VIOLIN_HAND`), parmaklar klavyenin üstüne kıvrılır (`drawViolinFingers`). Yay (`drawBow`, `bowFrog`) teli köprü ile klavye arasında
+  keser, kemana ~55° açıyla öne-yukarı uzanır (gerçekte uç başın arkasına düşer, yandan görünmez; okunsun diye yüzün önündeki boş havaya
+  çevrildi) ve kendi ekseninde uzun vuruşla gider gelir; yakın el kurbağayı izler, kol bize doğru kısalır (`reach` 0,76, kanat gibi geriye
+  çıkmaz), dirsek vuruşla iner kalkar. Göğüs yaya döner (`twist`), gözler huzurla kapalı, gövde vals ile salınır, notalar sapın üstünden
+  yükselir. Bakış: yüz (göz, burun, ağız) ve yay her karede açık olmalı; föy tek kare gösterir, film şeridiyle bak.
+- **İmza hareketi yan görünüşle çizilir.** Beklerken gelen üç çeyrek dönüş (`render.ts` REST_YAW) imza boyunca `pose.play` zarfıyla söner
+  (`drawHero` `yaw`; render.ts imza çalarken `REST_YAW`a hiç dönmez): omuzlar kayınca el eşyadan (yay, makine, tabak) ayrılıyordu. Eşyalar bel hizasına göre sabit noktadadır, kol `armTo`
+  ile oraya gider; yeni imza eşyası eklerken yüzün önünden geçen kol ve eşya olmasın.
+- **İmzalar (14 Aralık 2026 ikinci geçiş).** Uktun haritayı bir boy büyük açar, yol bulununca kırmızı iğne tepeden düşüp batar ve halka açılır.
+  Teo makineyi göze kaldırır (yakın el altından tutar, dirsek önde aşağıda; makine elin önünde, 1,3 boy), flaştan sonra makine göğse iner,
+  yakın elde fotoğraf belirip banyo olur gibi açılır (`photoDown`, `drawPrint`), yüz güler. Ayaz'ın horonu: kollar iki yana aşağı (öndekinin
+  ve arkadakinin elini tutar gibi), omuz titremesi, dizler sırayla, sonda "hey!" ile kollar iki yana havaya ve küçük sıçrayış (eller yüzün
+  önünden geçmez). Lale'nin havaya çizdiği lale 1,45 boy büyük ve yüzden önde (`TULIP_K`; fırçanın anahtar kareleri aynı dönüşümle).
+- **Kapak gösterisi (`heroMoves.ts` `trickInto`, `HeroMini` `tricks`):** her yolcunun kendi hamlesi. Lina öne takla, Teo omuz hamlesi,
+  Ayaz iki horon sekmesi (her sekmede bir diz, kollar aşağıda titrer); eşyalılar (`Trick.fx`, çizimi `heroDraw.ts` `drawTrickProp`, `back`
+  katı karakterden önce, `front` sonra): Uktun zıplarken haritayı göğsünün önünde açar, yerde pusula gülü belirir, iğne dönüp ileriyi
+  gösterir (`map`); Memo zıplayıp telefonu öne-yukarı kaldırır, tepede flaşla özçekim, öbür el arkada (`selfie`); Defne yerinde künefe
+  tavasını silker, künefe havada bir tur dönüp tavaya oturur (`pan`); Lale dümdüz fırça koluyla arkadan öne-yukarı savurur, ardında dört
+  renkli boya yayı kalır (`swirl`). Eşyanın yeri kolun açılarından hesaplanır (`palmOf`): el nereye giderse eşya oraya. Hareketi azalt'ta yok.

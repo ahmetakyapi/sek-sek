@@ -620,10 +620,10 @@ export default function Game() {
     // ?sehir= Avrupa Defteri'nin şehrini de açar (açıksa: önceki biten)
     const qCity = ALL_LEVELS.findIndex((l) => l.id === qs.get('sehir'))
     const qOpen = qCity >= LEVELS.length ? bookOpen(ALL_LEVELS[qCity].id, s.best) : qCity <= s.unlocked
-    const startIdx = qCity >= 0 && qOpen ? qCity : resumeFor(s)
+    const startIdx = qCity >= 0 && qOpen ? qCity : resumeFor(s, istanbulDay(new Date()))
     levelRef.current = startIdx
     setLevelIdx(startIdx)
-    setResumeIdx(startIdx < LEVELS.length ? startIdx : resumeFor(s))
+    setResumeIdx(startIdx < LEVELS.length ? startIdx : resumeFor(s, istanbulDay(new Date())))
     worldRef.current = new World(ALL_LEVELS[startIdx])
     renderer.setLevel(worldRef.current)
     if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __mk: unknown }).__mk = { world: () => worldRef.current, stats: () => renderer.stats, sound: () => soundRef.current, renderer: () => renderer }
@@ -1259,7 +1259,7 @@ export default function Game() {
         const next = cur === latest ? snapshot : combine(cur)
         if (!initial && JSON.stringify(cloudPart(next)) === JSON.stringify(cloudPart(cur))) return cur
         writeSave(next)
-        setResumeIdx(resumeFor(next))
+        setResumeIdx(resumeFor(next, istanbulDay(new Date())))
         return next
       })
       if (initial) void syncBests(snapshot)
@@ -1315,7 +1315,7 @@ export default function Game() {
       if (saveRef.current?.player?.token !== other.player?.token) {
         startup.current?.abort()
         setSave(other)
-        setResumeIdx(resumeFor(other))
+        setResumeIdx(resumeFor(other, istanbulDay(new Date())))
         setLogout('idle')
         returnRef.current = null
         setScreen('title')
@@ -1324,7 +1324,7 @@ export default function Game() {
       const current = saveRef.current
       if (current && screenRef.current === 'title') {
         const reset = (other.timesReset ?? 0) > (current.timesReset ?? 0)
-        setResumeIdx(resumeFor(reset ? other : mergeSaves(other, current)))
+        setResumeIdx(resumeFor(reset ? other : mergeSaves(other, current), istanbulDay(new Date())))
       }
       setSave((cur) => {
         if (cur.player?.token !== other.player?.token) return cur
@@ -2736,7 +2736,7 @@ export default function Game() {
         ...(newBest && splitRef.current.rec.length ? { splitTimes: { ...prev.splitTimes, [w.level.id]: { v: cityVersion(w.level.id), t: [...splitRef.current.rec] } } } : {}),
       }
       writeSave(next)
-      setResumeIdx(resumeFor(next))
+      setResumeIdx(resumeFor(next, istanbulDay(new Date())))
       const rival = rivalRef.current?.level === w.level.id ? rivalRef.current : null
       const beaten = !!rival && timeMs < rival.timeMs
       // Rahat Mod'da geçmek başarım saymaz
@@ -3148,13 +3148,13 @@ export default function Game() {
           {screen === 'pause' && (
             <button type="button" className="pixel-btn min-h-[40px] min-w-0 justify-between gap-2 px-2.5 py-2 text-left text-[13px] short:min-h-[36px] short:py-1.5" onClick={() => setPauseKeys(true)}>
               <span className="truncate">{t('Tuşları Değiştir')}</span>
-              <span aria-hidden className="text-[18px] leading-none text-accent-2">⌨</span>
+              <span aria-hidden className="text-[18px] leading-none text-gold/80">⌨</span>
             </button>
           )}
           {canFull && (
             <button type="button" className="pixel-btn min-h-[40px] min-w-0 justify-between gap-2 px-2.5 py-2 text-left text-[13px] short:min-h-[36px] short:py-1.5" onClick={fullscreen}>
               <span className="truncate">{t('Tam Ekran')}</span>
-              <span aria-hidden className="text-[18px] leading-none text-accent-2">⛶</span>
+              <span aria-hidden className="text-[18px] leading-none text-gold/80">⛶</span>
             </button>
           )}
         </div>
@@ -3240,16 +3240,26 @@ export default function Game() {
         <SectionTitle title={t('Bu Şehirde')} className="min-w-0 flex-1" />
         <span className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] ${save.bosses[level.id] ? 'text-gold' : 'text-muted'}`}>
           {save.bosses[level.id] ? t('Boss Yenildi') : t('Boss Bekliyor')}
-          <BossFigure city={level.city} concealed={!save.bosses[level.id]} className={`h-7 w-7 ${save.bosses[level.id] ? '' : 'opacity-40 brightness-0'}`} />
+          <BossFigure city={level.city} concealed={!save.bosses[level.id]} className={`h-9 w-9 ${save.bosses[level.id] ? '' : 'opacity-40 brightness-0'}`} />
         </span>
       </div>
-      <div className="mt-1.5 flex items-center gap-1.5">
-        {[0, 1, 2].map((k) => (
-          <ItemIcon key={k} city={level.city} taken={hud.items[k] || !!cityBest?.items[k]} size={24} />
-        ))}
-        <span className="mx-1 h-5 w-px bg-line/70" />
-        <ThingIcon kind="stamp" taken={!!save.stamps[level.id]} size={24} />
-        <ThingIcon kind="charm" taken={!!save.charms[level.id]} size={24} />
+      {/* hatıralar, pul ve nazar eşit yuvalarda büyük (14 Aralık 2026, kullanıcı: "alanı daha iyi doldurmalı, ikonlar büyüsün") */}
+      <div className="mola-slots mt-2">
+        {[0, 1, 2].map((k) => {
+          const got = hud.items[k] || !!cityBest?.items[k]
+          return (
+            <span key={k} className="mola-slot" data-on={got}>
+              <ItemIcon city={level.city} taken={got} size={32} />
+            </span>
+          )
+        })}
+        <i aria-hidden />
+        <span className="mola-slot" data-on={!!save.stamps[level.id]} title={t('Gizli Pul')}>
+          <ThingIcon kind="stamp" taken={!!save.stamps[level.id]} size={30} />
+        </span>
+        <span className="mola-slot" data-on={!!save.charms[level.id]} title={t('Nazar Boncuğu')}>
+          <ThingIcon kind="charm" taken={!!save.charms[level.id]} size={30} />
+        </span>
       </div>
       <p className={`mt-2 flex flex-wrap items-center gap-x-2 text-[13px] text-muted ${modeLabel ? 'hidden' : ''}`}>
         {cityBest && !cityBest.stale ? (
@@ -4191,9 +4201,10 @@ export default function Game() {
                   {plainRun && cityCard}
                   {plainRun && (
                     <div className="mola-card mt-3 px-3.5 py-2.5 short:mt-2 short:py-2">
-                      <SectionTitle title={t('Yolcu')} tone="var(--color-teal)" className="mb-2 short:hidden [@media(max-height:700px)]:hidden" />
+                      <SectionTitle title={t('Yolcu')} className="mb-2 short:hidden [@media(max-height:700px)]:hidden" />
                       <HeroPicker
                         size="sm"
+                        faces
                         best={save.best}
                         value={hero.id}
                         scarfOf={scarfOfHero}
@@ -4253,7 +4264,7 @@ export default function Game() {
                     {ic(t('← Mola'))}
                   </button>
                 )}
-                <SectionTitle title={t('Ayarlar')} tone="var(--color-accent-2)" className="short:hidden" />
+                <SectionTitle title={t('Ayarlar')} className="short:hidden" />
                 {settingsPause}
               </div>
             </div>

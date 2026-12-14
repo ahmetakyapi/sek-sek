@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FLIP_ROOM, FLIP_T, flipAt, hopAt, moveStyle, trickInto, wantsFlip, type Trick } from '@/game/heroMoves'
+import { FLIP_ROOM, FLIP_T, TRICK_T, flipAt, hopAt, moveStyle, newTrick, trickInto, wantsFlip } from '@/game/heroMoves'
 import { CABLE_Y, POSES, ROPE_HIGH, ROPE_X, airPoseInto, cablePose, climbPose, dashPoseInto, handPos, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
 import { demoPose, newDemo } from '@/game/stance'
 import { LEVELS } from '@/game/levels'
@@ -195,7 +195,7 @@ describe('takla kuralı tutarlı', () => {
 })
 
 describe('kapak gösterisi', () => {
-  const trick: Trick = { dy: 0, dx: 0, rot: 0, air: 0, land: 0 }
+  const trick = newTrick()
   it('döngü dışında poz değişmez; Lina havada tam takla atar, Teo öne atılıp döner', () => {
     const base = newPose()
     expect(trickInto('lina', -1, base, newPose(), trick)).toBe(base)
@@ -210,8 +210,58 @@ describe('kapak gösterisi', () => {
     expect(trick.dy).toBe(0)
     trickInto('teo', 1.1, base, newPose(), trick)
     expect(trick.dx).toBe(0)
-    trickInto('uktun', 0.6, base, newPose(), trick)
-    expect(trick.rot).toBe(0)
-    expect(trick.dy).toBeGreaterThan(0.2)
+    trickInto('ayaz', 0.45, base, newPose(), trick)
+    expect(trick.dy).toBeGreaterThan(0.08)
+    expect(trick.fx).toBeUndefined()
+  })
+
+  it('Uktun, Memo, Defne ve Lale kendi eşyasıyla kendi hamlesini yapar; döngünün sonunda eşya kaybolur', () => {
+    const base = newPose()
+    const fxs = (['uktun', 'memo', 'defne', 'lale'] as const).map((h) => (trickInto(h, 0.6, base, newPose(), trick), trick.fx))
+    expect(fxs).toEqual(['map', 'selfie', 'pan', 'swirl'])
+    expect(new Set(fxs).size).toBe(4)
+    for (const h of ['lina', 'teo', 'ayaz'] as const) expect((trickInto(h, 0.6, base, newPose(), trick), trick.fx)).toBeUndefined()
+    // Uktun: harita tepede açık, ayak yerden kalkar
+    trickInto('uktun', 0.7, base, newPose(), trick)
+    expect(trick.pk).toBeGreaterThan(0.9)
+    expect(trick.dy).toBeGreaterThan(0.1)
+    // Memo: flaş yalnız zıplayışın tepesinde, telefon başın üstünde öne kalkık
+    let flash = 0
+    for (let e = 0; e < TRICK_T; e += 0.01) {
+      trickInto('memo', e, base, newPose(), trick)
+      if (trick.pk > 0) {
+        flash++
+        expect(trick.dy).toBeGreaterThan(0.2)
+        expect(trick.px).toBeGreaterThan(14)
+        expect(trick.py).toBeLessThan(-40)
+      }
+    }
+    expect(flash).toBeGreaterThan(5)
+    expect(flash).toBeLessThan(30)
+    // Defne yerinde kalır; künefe havada tam bir tur döner ve tavaya geri oturur
+    let top = 0
+    for (let e = 0; e < TRICK_T; e += 0.01) {
+      trickInto('defne', e, base, newPose(), trick)
+      expect(trick.dy).toBe(0)
+      top = Math.max(top, trick.pk)
+    }
+    expect(top).toBeGreaterThan(30)
+    trickInto('defne', 1.2, base, newPose(), trick)
+    expect(trick.pk).toBe(0)
+    expect(trick.pa).toBe(0)
+    // Lale: fırça kolu arkadan öne-yukarı savrulur, boya yayı inişte söner
+    trickInto('lale', 0.3, base, newPose(), trick)
+    const early = trick.pa
+    trickInto('lale', 1, base, newPose(), trick)
+    expect(trick.pa).toBeGreaterThan(early + 90)
+    trickInto('lale', TRICK_T - 0.02, base, newPose(), trick)
+    expect(trick.pk).toBeLessThan(0.1)
+    // her gösteri döngü sınırında eşyasız ve pozu bozmadan biter
+    for (const h of ['uktun', 'memo', 'defne', 'lale'] as const) {
+      expect(trickInto(h, TRICK_T, base, newPose(), trick)).toBe(base)
+      expect(trick.w).toBe(0)
+      trickInto(h, TRICK_T - 0.01, base, newPose(), trick)
+      expect(trick.w).toBeLessThan(0.05)
+    }
   })
 })
