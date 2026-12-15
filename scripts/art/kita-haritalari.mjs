@@ -657,6 +657,7 @@ const AMERICA = {
     buenosaires: [-58.38, -34.6, 'AR', 'right'],
     cusco: [-71.97, -13.53, 'PE', 'left'],
     sanfrancisco: [-122.42, 37.77, 'US', 'right'],
+    chicago: [-87.63, 41.88, 'US', 'left'],
   },
   // İstanbul doğuda: Atlas'ın öbür yakasından gelen ok
   origin: ['e', 41],
@@ -997,6 +998,7 @@ const ASIA = {
     bangkok: [100.5, 13.75, 'TH', 'left'],
     semerkant: [66.96, 39.65, 'UZ', 'down'],
     jaipur: [75.79, 26.91, 'IN', 'down'],
+    hongkong: [114.17, 22.32, 'CN', 'right'],
   },
   // İstanbul batıda: İpek Yolu'nun başından gelen ok
   origin: ['w', 44],

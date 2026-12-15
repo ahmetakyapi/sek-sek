@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FLIP_ROOM, FLIP_T, TRICK_T, flipAt, hopAt, moveStyle, newTrick, trickInto, wantsFlip } from '@/game/heroMoves'
+import { BACA_T, FLIP_ROOM, FLIP_T, TRICK_T, bacaAt, flipAt, hopAt, moveStyle, newTrick, trickInto, wantsFlip } from '@/game/heroMoves'
 import { CABLE_Y, POSES, ROPE_HIGH, ROPE_X, airPoseInto, cablePose, climbPose, dashPoseInto, handPos, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
 import { demoPose, newDemo } from '@/game/stance'
 import { LEVELS } from '@/game/levels'
@@ -262,6 +262,26 @@ describe('kapak gösterisi', () => {
       expect(trick.w).toBe(0)
       trickInto(h, TRICK_T - 0.01, base, newPose(), trick)
       expect(trick.w).toBeLessThan(0.05)
+    }
+  })
+})
+
+describe('baca parkuru', () => {
+  it('dik başlar, ortada gidişe yatıp toplanır, sonunda ayaklar karşı duvara uzanır', () => {
+    const o: [number, number, number] = [0, 0, 0]
+    expect(bacaAt(0, o)).toEqual([0, 0, 0])
+    const mid = [...bacaAt(BACA_T * 0.45, o)]
+    expect(mid[0]).toBeGreaterThan(0.3)
+    expect(mid[1]).toBeGreaterThan(0.3)
+    const end = bacaAt(BACA_T, o)
+    expect(Math.abs(end[0])).toBeLessThan(1e-9)
+    expect(end[2]).toBe(1)
+    // ince adımla sıçrama yok
+    let prev = [...bacaAt(0, o)]
+    for (let e = 0.005; e <= BACA_T; e += 0.005) {
+      const cur = bacaAt(e, o)
+      for (let k = 0; k < 3; k++) expect(Math.abs(cur[k] - prev[k])).toBeLessThan(0.08)
+      prev = [...cur]
     }
   })
 })

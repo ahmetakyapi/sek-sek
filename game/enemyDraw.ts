@@ -5842,6 +5842,53 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, -2.6, -0.4, 1.2, 2.2, 'rgba(255,255,255,0.55)', 0.3)
     }
   },
+  // Hong Kong: yumurtalı tart (dan tat): tırtıllı altın hamur kâse, içi parlak sarı muhallebi, üstünde birkaç karamel beneği
+  hongkong: (c) => {
+    // kâsenin yan duvarı ve ağzı
+    poly(c, [-6.2, -0.6, -4.8, 4.4, 4.8, 4.4, 6.2, -0.6], '#d8964a', '#7a4a1a')
+    ell(c, 0, -0.6, 6.4, 2.8, '#eab466', '#8a5420')
+    ell(c, 0, -0.9, 4.9, 2, '#f6cc3a', '#b8860e')
+    if (!halo) {
+      // yan duvarın tırtılları: ışıkta açık, gölgede koyu dikey oluklar
+      for (let x = -5.2; x <= 5.4; x += 1.3) {
+        const k = x / 6
+        line(c, [x, 1.8 + Math.abs(k) * 0.6, x * 0.82, 4], 0.45, 'rgba(110,60,20,0.5)', false)
+        dab(c, x + 0.5, 2.6, 0.25, 1, 'rgba(255,224,160,0.45)')
+      }
+      dab(c, 2.8, 3.2, 2.6, 0.9, 'rgba(90,40,12,0.25)', -0.1)
+      // ağızdaki kabarık hamur kenarı ve muhallebinin parıltısı, karamel benekleri
+      line(c, [-5.6, -1.6, -2, -3.3, 2.4, -3.3, 5.6, -1.6], 0.5, 'rgba(255,236,190,0.75)', false)
+      dab(c, -1.8, -1.6, 1.8, 0.6, 'rgba(255,252,220,0.7)', -0.15)
+      for (const [x, y] of [[1.8, -0.6], [2.8, -1.4], [-0.6, 0.2]] as const) dab(c, x, y, 0.45, 0.3, '#c87a1e')
+    }
+  },
+  // Chicago: deep-dish pizza dilimi: kalın, tereyağlı kenar duvarı, üstte iri domates sosu, sosun altından taşan peynir ve sucuk
+  chicago: (c) => {
+    // yan duvar: derin kalıbın kalın kenarı
+    poly(c, [-6.6, 1.4, 6.4, -2.4, 6.6, 1.8, -6, 4.8], '#d89448', '#7a4818')
+    // üst yüz: sos
+    poly(c, [-6.6, 1.4, 4.2, -5.8, 6.4, -2.4], '#c63c28', '#7a1c12')
+    // arka kenar: kıvrık kabuk
+    line(c, [4, -5.8, 5.6, -4.6, 6.6, -2.4], 1.8, '#e2a658', true)
+    if (!halo) {
+      // duvarda kızarmış dikey izler ve ışık
+      for (let i = 0; i < 6; i++) {
+        const x = -4.6 + i * 2
+        const y = 1.4 - (x + 6.6) * 0.29
+        line(c, [x, y + 0.7, x + 0.1, y + 3.2], 0.4, 'rgba(120,64,20,0.45)', false)
+      }
+      line(c, [-6.2, 1.9, 6.2, -1.9], 0.5, 'rgba(255,226,160,0.6)', false)
+      // iri domates parçaları, peynir telleri ve ucundan sarkan peynir
+      for (const [x, y, r] of [[-2.6, 0.1, 0.9], [1.2, -2.2, 1], [3.8, -3.2, 0.7], [0.2, -0.4, 0.6]] as const) {
+        dab(c, x, y, r, r * 0.7, '#9a2414')
+        dab(c, x - 0.3, y - 0.2, r * 0.4, r * 0.25, 'rgba(255,170,140,0.6)')
+      }
+      for (const [x, y] of [[-0.8, -1.2], [2.6, -1.6]] as const) dab(c, x, y, 0.7, 0.5, '#8a4a2a')
+      line(c, [-6.4, 1.8, -6.8, 3.6, -6.3, 4.6], 0.9, '#f6d87a', false)
+      dab(c, -3.8, -0.2, 1.2, 0.5, 'rgba(250,224,140,0.8)', -0.3)
+      dab(c, 2.2, -3.6, 1, 0.35, 'rgba(255,240,220,0.6)', -0.4)
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
 import { BOSSES } from '../game/boss'
 import { POSES, gait, groundBob } from '../game/heroDraw'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { FAKE, PERFECT_SPRING, PHYS, POWER_PULSE, ROPE, SOLID, SWIM, World, restore, snapshot } from '../game/sim'
 import { T, emptyInput, type Input, type LevelDef } from '../game/types'
 
@@ -815,6 +816,24 @@ describe('düşmanlar haritadan doğar', () => {
     for (const l of LEVELS) {
       const n = l.map.reduce((a, r) => a + [...r].filter((c) => KINDS.includes(c)).length, 0)
       expect(new World(l).enemies.length, l.id).toBe(n)
+    }
+  })
+})
+
+describe('zorlu bölüm kuralı (game/challenge.ts)', () => {
+  it('bacayı ve zamanlama karolarını sayar', () => {
+    const shaft = ['#  #', '#  #', '#  #', '#  #', '#MX#']
+    expect(challengeOf(shaft)).toEqual({ chimneys: 1, timing: 2 })
+    expect(challengeOf(['#     #', '#     #', '#     #', '#     #']).chimneys).toBe(0)
+  })
+  it('listedeki her şehir Zor, bacalı ve zamanlamalı', () => {
+    for (const id of ZORLU) {
+      const l = ALL_LEVELS.find((x) => x.id === id)!
+      expect(l, id).toBeTruthy()
+      expect(['Zor', 'Çok Zor'], id).toContain(l.difficulty)
+      const c = challengeOf(l.map)
+      expect(c.chimneys, `${id} baca`).toBeGreaterThanOrEqual(ZORLU_MIN.chimneys)
+      expect(c.timing, `${id} zamanlama`).toBeGreaterThanOrEqual(ZORLU_MIN.timing)
     }
   })
 })

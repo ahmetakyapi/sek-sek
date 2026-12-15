@@ -4,18 +4,18 @@ import { CityPicker } from '@/components/CityPicker'
 import TravellerArt from '@/components/TravellerArt'
 import ArtPortrait from '@/components/ArtPortrait'
 import { Overlay, SectionTitle, displayName, ic } from '@/components/ui'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import type { LevelDef, Npc } from '@/game/types'
 import { STORIES, STORY_KEYS, fill, talkOf, type Hero, type Talk } from '@/game/stories'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { GIFT_BIT, MET_BIT, bondOf, hasAsked, storyStats, type StoryLog } from '@/lib/storyRules'
 
-/** Şehir insanının kayıt anahtarı: Türkçe adı (levels.ts'teki özgün ad) */
-export const npcKey = (levelId: string, i: number) => LEVELS.find((l) => l.id === levelId)?.npcs[i]?.name ?? ''
+/** Şehir insanının kayıt anahtarı: Türkçe adı (levels.ts'teki özgün ad); yurt dışı defterlerinin insanları da (ALL_LEVELS) */
+export const npcKey = (levelId: string, i: number) => ALL_LEVELS.find((l) => l.id === levelId)?.npcs[i]?.name ?? ''
 
 /** şehirdeki diyaloglu kişi sayısı ve tanışılanlar */
 export const cityMeet = (levelId: string, story: StoryLog | undefined) => {
-  const l = LEVELS.find((x) => x.id === levelId)
+  const l = ALL_LEVELS.find((x) => x.id === levelId)
   const names = (l?.npcs ?? []).map((n) => n.name).filter((n) => talkOf(n))
   return { total: names.length, met: names.filter((n) => (story?.[n] ?? 0) & MET_BIT).length, full: names.filter((n) => bondOf(story?.[n]) === 3).length }
 }

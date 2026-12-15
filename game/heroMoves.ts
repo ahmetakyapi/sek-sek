@@ -74,6 +74,23 @@ export function flipAt(e: number, out: [number, number]): [number, number] {
   return out
 }
 
+/** baca hamlesinin süresi (sn): duvardan itiş, karşı duvara uzanış; bacada sekmeler ~0,2-0,35 sn arayla gelir */
+export const BACA_T = 0.3
+
+/**
+ * Baca parkuru (15 Aralık 2026, kullanıcı: yan yana duvarlarda üst üste basınca sağdan sola parkur hamlesiyle geçsin):
+ * duvardan iten gövde gidiş yönüne yatıp dizlerini yarı toplar, sonra açılıp ayaklarını karşı duvara uzatır.
+ * e: hamlenin başından beri geçen süre. `out`: [yatış açısı (radyan, + öne), toplanma 0..1, karşı duvara uzanma 0..1].
+ */
+export function bacaAt(e: number, out: [number, number, number]): [number, number, number] {
+  const u = Math.max(0, Math.min(1, e / BACA_T))
+  const sm = (x: number) => x * x * (3 - 2 * x)
+  out[0] = 0.6 * Math.sin(Math.PI * u) * (1 - 0.35 * u)
+  out[1] = 0.55 * Math.sin(Math.PI * Math.min(1, u / 0.7))
+  out[2] = u < 0.5 ? 0 : sm((u - 0.5) / 0.5)
+  return out
+}
+
 /** İnişte hafif sekme: yere değdikten sonra küçük, sönen bir zıplayış (dünya px, yukarı +) */
 export function hopAt(landT: number): number {
   if (landT < 0.06 || landT > 0.42) return 0

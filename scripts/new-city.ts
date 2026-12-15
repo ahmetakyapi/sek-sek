@@ -6,7 +6,7 @@
  *                                    [--surum yeni|ayni] [--kuru] [--zorla]
  *
  *   <id>       ASCII küçük harf kimlik (samsun). 81 ilden biriyse ad, plaka ve konum `scripts/iller.ts`ten gelir.
- *   --zorluk   Kolay | Orta | Zor | "Çok Zor" (varsayılan Orta): boss kademesi (1/2/3), taslak madalya ve CI süresi buna göre.
+ *   --zorluk   Zor | "Çok Zor" (varsayılan Zor; zorlu bölüm kuralı, game/challenge.ts): boss kademesi (1/2/3), taslak madalya ve CI süresi buna göre.
  *   --sonra    güvenlik: şehrin ardına ekleneceği son şehir bu olmalı (paralel oturumda sıra kaydıysa durur).
  *   --surum    `yeni`: MAP_VERSION artar, eski sıra ORDERS'a yazılır, "Bu Sürümde" notu açılır. `ayni`: bu sürüme daha önce
  *              eklenen şehrin yanına (iki şehir tek sürümde). Verilmezse kendisi seçer: çalışma dalındaki MAP_VERSION
@@ -71,8 +71,9 @@ const country = book ? (opt('ulke') ?? die('--ulke "Ülke" ver')) : undefined
 const code = book ? (opt('kod') ?? die('--kod XX ver (ülke kısaltması, plakada yazar)')).toUpperCase() : undefined
 const DIFFS = ['Kolay', 'Orta', 'Zor', 'Çok Zor'] as const
 type Diff = (typeof DIFFS)[number]
-const diffArg = opt('zorluk') ?? 'Orta'
+const diffArg = opt('zorluk') ?? 'Zor'
 const diff = (DIFFS.find((d) => d.toLocaleLowerCase('tr') === diffArg.toLocaleLowerCase('tr')) ?? die(`zorluk: ${DIFFS.join(' | ')}`)) as Diff
+if (diff === 'Kolay' || diff === 'Orta') die('zorlu bölüm kuralı (game/challenge.ts): yeni şehir Zor ya da "Çok Zor" olur')
 const konumArg = opt('konum')
 const coords: [number, number] = konumArg
   ? (konumArg.split(',').map(Number) as [number, number])
@@ -475,6 +476,8 @@ plan.edit('lib/customLevel.ts', 'CITY_CODES', (s) => {
   return s.slice(0, j) + ` '${id}',` + s.slice(j)
 })
 // taslak madalya süreleri: hile önleme testi her şehirde SOLVER_TIME ister; city-check "TASLAK" yorumlu satırı eksik sayar
+// zorlu bölüm kuralı (15 Aralık 2026, kullanıcı): her yeni şehir Zor, bacalı ve zamanlamalı (game/challenge.ts, city-check denetler)
+plan.edit('game/challenge.ts', 'ZORLU listesi', intoTable('export const ZORLU: readonly string[] = [', `  '${id}',\n`, '\n]'))
 plan.edit('game/medals.ts', 'SOLVER_TIME + BOSS_TIME (taslak)', (s) => {
   s = intoTable('export const SOLVER_TIME: Record<string, number> = {', `  ${id}: 60, // ${T}: npx tsx scripts/solver-time.ts ${id}\n`)(s)
   return intoTable('export const BOSS_TIME: Record<string, number> = {', `  ${id}: 40, // ${T}: npx tsx scripts/bossbot.ts ${id} ("insan paylı")\n`)(s)

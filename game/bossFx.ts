@@ -98,6 +98,10 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   sanfrancisco: ['#e0b04a', '#8a5a24'],
   // Şahane Tavus tavus tüyü savurur (tüy gözünün firuze-zümrüdü, altın halka)
   jaipur: ['#1e9a8a', '#f2c84a'],
+  // Ayna Fasulye gökdelen camından yansıyan buz parçalarını yağdırır (buz mavisi, cam beyazı parıltı)
+  chicago: ['#a8d4ee', '#f4fbff'],
+  // Buhar Sepeti sıcak çörek ve hamur tatlısı savurur (buğulu çörek beyazı, kızarmış kabuk altını)
+  hongkong: ['#fbf2e2', '#e8a64a'],
 }
 
 /** '#rrggbb' + saydamlık */

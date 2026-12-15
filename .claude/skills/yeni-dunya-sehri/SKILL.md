@@ -100,6 +100,10 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 
 ## Öğrenilenler
 
+- **Zorlu bölüm ve hız (15 Aralık 2026, Chicago ve Hong Kong):** `new-city.ts` varsayılanı Zor, Kolay/Orta'yı reddeder ve şehri
+  `game/challenge.ts` `ZORLU`'ya ekler. Boss kaydını ajanlardan önce yaz; şehir başına bir tasarımcı metin bloklarını da yazar
+  (ortak dosyada yalnız kendi bloğu), tek çizer iki şehrin çizimini yapar. Kartlar (`banners.cjs`) harita bitince ana oturumda.
+
 - **Türkiye'ye özgü sayım `LEVELS`'tan.** Defter şehri `LEVELS`'a girerse "81 il", `unlocked`, Ayna Yolu ve günlük şehir bozulur;
   `new-city.ts`'yi `--defter`'siz koşma.
 - **Oyunun yükleme sırası `ALL_LEVELS`.** `Game.tsx`'te dizinle şehir okuyan yer (`level`, `loadLevel`, müzik, hikâye konuşması)

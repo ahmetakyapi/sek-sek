@@ -12,7 +12,7 @@ import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossCues, drawBossShots } from './bossFx'
 import { drawHeroTurn } from './heroTurn'
-import { FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, flipAt, hopAt, moveStyle, wantsFlip } from './heroMoves'
+import { BACA_T, FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, bacaAt, flipAt, hopAt, moveStyle, wantsFlip } from './heroMoves'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
@@ -4067,6 +4067,63 @@ export class Renderer {
         for (let i = 0; i < 8; i++) disc(b, x - 5 + i * 4, bot - 28.6, 1, i % 2 ? '#e8467a' : '#f0a020')
         break
       }
+      case 'chicago': {
+        // Chicago sosisli arabası: kırmızı-krem araba, haşhaşlı ekmekte "Chicago usulü" sosisli (sarı hardal, yeşil turşu sosu, salatalık
+        // turşusu dilimi, domates); yanda tavada buhar; tepede sarı-kırmızı dilimli şemsiye
+        rect(b, x - 3, bot - 10, 24, 8, '#c8342a')
+        rect(b, x - 3, bot - 10, 24, 1, '#f0e2c4')
+        rect(b, x - 3, bot - 4, 24, 1, '#8a2018')
+        rect(b, x - 1, bot - 8, 10, 3, '#f0e2c4')
+        rect(b, x, bot - 7, 8, 1, '#c8342a')
+        for (const d of [1, 16]) disc(b, x + d, bot - 1.6, 1.6, '#2a2228')
+        for (const [dx, dy] of [[0, 0], [8, 0], [4, -2.6]] as const) {
+          rect(b, x + dx, bot - 12.4 + dy, 7, 2, '#e8b86a')
+          rect(b, x + dx, bot - 12.4 + dy, 7, 0.5, '#f6dca0')
+          rect(b, x + dx + 0.5, bot - 13 + dy, 6, 1, '#b8523a')
+          rect(b, x + dx + 1, bot - 13.4 + dy, 5, 0.5, '#f2d020')
+          rect(b, x + dx + 2, bot - 13.8 + dy, 1, 0.6, '#3ab04a')
+          rect(b, x + dx + 4, bot - 13.8 + dy, 1, 0.6, '#e8402a')
+        }
+        rect(b, x + 14, bot - 12, 6, 2, '#5a5a62')
+        rect(b, x + 14, bot - 12, 6, 0.6, '#9a9aa2')
+        const k = (this.t * 0.6) % 1
+        rect(b, x + 16 + Math.round(Math.sin(k * 6)), bot - 15 - Math.round(k * 6), 1, 2, `rgba(250,246,238,${(0.6 * (1 - k)).toFixed(2)})`)
+        rect(b, x + 9, bot - 32, 1, 22, '#6a6a72')
+        for (let i = 0; i < 4; i++) rect(b, x - 4 + i * 2, bot - 33 - i, 28 - i * 4, 1, i % 2 ? '#c8342a' : '#f2c030')
+        for (let i = 0; i < 7; i++) rect(b, x - 4 + i * 4, bot - 32, 4, 2, i % 2 ? '#c8342a' : '#f2c030')
+        break
+      }
+      case 'hongkong': {
+        // dai pai dong: yeşil boyalı çelik sokak tezgâhı; camekânda kancaya asılı kızarmış kazlar ve char siu, kalıpta yumurtalı
+        // waffle (gai daan jai); tepede kırmızı neonlu tabela
+        rect(b, x - 4, bot - 10, 26, 10, '#2e6a4e')
+        rect(b, x - 4, bot - 10, 3, 10, '#4e9a6e')
+        rect(b, x - 5, bot - 11, 28, 1, '#1e4a36')
+        rect(b, x - 1, bot - 7, 8, 4, '#d8d4cc')
+        rect(b, x + 10, bot - 7, 8, 4, '#d8d4cc')
+        // camekân ve asılı kızarmış etler
+        rect(b, x - 3, bot - 26, 24, 15, 'rgba(255,226,170,0.35)')
+        rect(b, x - 3, bot - 26, 24, 1, '#8a8a92')
+        rect(b, x - 3, bot - 24, 24, 0.6, '#5a5a62')
+        for (const dx of [0, 6, 12]) {
+          rect(b, x + dx + 1, bot - 24, 0.6, 2, '#5a5a62')
+          rect(b, x + dx, bot - 22, 3, 6, '#b8562a')
+          rect(b, x + dx, bot - 22, 1, 6, '#e08a48')
+          rect(b, x + dx + 0.5, bot - 16, 2, 1, '#8a3a1a')
+        }
+        rect(b, x + 17, bot - 22, 3, 4, '#c83a2a')
+        rect(b, x + 17, bot - 22, 3, 1, '#e86a4a')
+        // yumurtalı waffle: kabarcıklı altın tabaka
+        rect(b, x + 1, bot - 14, 8, 3, '#e8b040')
+        for (let i = 0; i < 4; i++) disc(b, x + 2 + i * 2, bot - 13, 0.8, '#f6d070')
+        // neon tabela
+        rect(b, x - 5, bot - 32, 30, 5, '#2a1e2a')
+        rect(b, x - 4, bot - 31, 28, 0.6, '#ff5a7a')
+        rect(b, x - 4, bot - 28.6, 28, 0.6, '#ff5a7a')
+        for (let i = 0; i < 4; i++) rect(b, x - 1 + i * 7, bot - 30.4, 3, 1.6, i % 2 ? '#ffd25a' : '#ff7a9a')
+        rect(b, x - 6, bot - 33, 32, 7, `rgba(255,90,122,${(0.12 + 0.05 * Math.sin(this.t * 3)).toFixed(2)})`)
+        break
+      }
       case 'cusco': {
         // San Pedro Pazarı'nın dokuma tezgâhı: önü çizgili aguayo örtülü masa, üstünde katlı alpaka battaniyeleri, ipte sallanan
         // kulaklıklı chullolar (ponponlu örgü başlık); tepede kırmızı-sarı-yeşil çizgili And tentesi
@@ -6475,6 +6532,41 @@ export class Renderer {
         rect(b, x + 21, bot - 4, 6, 4, '#c8963a')
         rect(b, x + 21, bot - 4, 6, 1, '#f2d07a')
         for (let i = 0; i < 4; i++) disc(b, x + 22 + i * 1.4, bot - 5, 1, i % 2 ? '#f2a020' : '#e8602a')
+        break
+      }
+      case 'chicago': {
+        // Chicago Tiyatrosu'nun dikey tabelası: kırmızı gövde, ampul dizili harfler, altında üçgen marki; ampuller sırayla yanar
+        rect(b, x + 7, bot - 34, 6, 26, '#c8302a')
+        rect(b, x + 7, bot - 34, 1.4, 26, '#e8604a')
+        rect(b, x + 6, bot - 35, 8, 1.4, '#f2c040')
+        for (let i = 0; i < 6; i++) {
+          const on = (Math.floor(this.t * 4) + i) % 3 !== 0
+          rect(b, x + 8.6, bot - 32 + i * 4, 2.8, 2.6, on ? '#fff0b0' : '#e8c070')
+        }
+        for (let i = 0; i < 9; i++) disc(b, x + 7.4 + (i % 2) * 5.2, bot - 33 + i * 3, 0.5, (Math.floor(this.t * 6) + i) % 2 ? '#fff6c8' : '#f2b040')
+        for (let i = 0; i < 5; i += 0.5) rect(b, x + 2 + i, bot - 8 + i * 0.6, 16 - i * 2, 0.5, i < 1 ? '#f2c040' : '#a8282a')
+        rect(b, x + 2, bot - 6, 16, 1, '#3a2228')
+        rect(b, x + 9, bot - 5, 2, 5, '#3a2e34')
+        disc(b, x + 10, bot - 20, 9, 'rgba(255,214,140,0.1)')
+        break
+      }
+      case 'hongkong': {
+        // Yuen Po kuş bahçesinden bir bambu kuş kafesi: direkte asılı kubbeli kafes, içinde sarı bir kuş; yanında taş kaidede
+        // kırmızı tütsü sarmalı (Man Mo tapınağı) ve tüten duman
+        rect(b, x + 4, bot - 30, 1, 30, '#6a5a44')
+        rect(b, x + 4, bot - 30, 8, 1, '#6a5a44')
+        rect(b, x + 11, bot - 29, 0.6, 3, '#6a5a44')
+        disc(b, x + 11.3, bot - 20, 5, '#c8a05a', true)
+        disc(b, x + 11.3, bot - 20, 4, 'rgba(255,236,190,0.25)', true)
+        for (let i = 0; i < 5; i++) rect(b, x + 7.4 + i * 2, bot - 24 + Math.abs(i - 2) * 0.8, 0.5, 9 - Math.abs(i - 2) * 0.8, '#a8803e')
+        rect(b, x + 6, bot - 16, 10.6, 1.2, '#8a6a34')
+        disc(b, x + 11, bot - 19, 1.4, '#f2c030')
+        rect(b, x + 12, bot - 19.4, 1, 0.6, '#e87a2a')
+        rect(b, x + 18, bot - 6, 7, 6, '#9a948c')
+        rect(b, x + 18, bot - 6, 7, 1, '#c8c2b8')
+        for (let i = 0; i < 4; i++) rect(b, x + 19 + i * 0.6, bot - 14 + i * 2, 5 - i * 1.2, 1, '#c8302a')
+        const k = (this.t * 0.5) % 1
+        rect(b, x + 21 + Math.round(Math.sin(k * 5)), bot - 16 - Math.round(k * 8), 1, 2, `rgba(240,236,228,${(0.5 * (1 - k)).toFixed(2)})`)
         break
       }
       case 'cusco': {
@@ -11044,6 +11136,7 @@ export class Renderer {
   private anims = new WeakMap<Player, HeroAnim>()
   /** takla açısı ve toplanma (heroMoves flipAt tamponu: kare başına dizi ayrılmaz) */
   private flipTmp: [number, number] = [0, 0]
+  private bacaTmp: [number, number, number] = [0, 0, 0]
 
   /**
    * Oyuncunun (ve co-op eşinin) bu karedeki pozu. Her şey fizik durumundan ve saatten türer, kare hızından bağımsızdır:
@@ -11061,7 +11154,7 @@ export class Renderer {
       a = {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
-        wjT: 9, wjN: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
+        wjT: 9, wjN: 0, hopN: p.hop, hopT: 9, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0,
       }
       this.anims.set(p, a)
@@ -11111,6 +11204,16 @@ export class Renderer {
       a.wjT = 0
       a.wjN++
     } else a.wjT += dt
+    // baca sekmesi (sim sayar): itiş pozu ve parkur hamlesi; değen duvar sekmesi yukarıda zaten itiş saydıysa yinelenmez
+    if (p.hop !== a.hopN) {
+      a.hopN = p.hop
+      a.hopT = 0
+      a.flipT0 = -9
+      if (a.wjT > 0) {
+        a.wjT = 0
+        a.wjN++
+      }
+    } else a.hopT += dt
     a.wall = p.grounded || p.hang ? 0 : p.wallDir
     a.pvy = p.vy
     // ivme (yön ve hızlanma eğimi için), kısa gecikmeyle
@@ -11245,6 +11348,14 @@ export class Renderer {
         if (ft >= 0 && ft < FLAP_T) wingBeatInto(pose, a.tmp, ft / FLAP_T, this.still)
         // duvardan sekme: itiş pozu kısa tutulur, sonra havaya akar; ardışık sekmelerde kollar sırayla atılır
         if (a.wjT < 0.32) lerpPoseInto(pose, pose, a.wjN % 2 ? POSES.kick2 : POSES.kick, 1 - smooth01((a.wjT - 0.09) / 0.23))
+        // baca parkuru: gidişe yatar, dizler yarı toplanır, sonunda ayaklar karşı duvara uzanır (hareketi azaltta yalnız itiş)
+        if (a.hopT < BACA_T && !this.still) {
+          const [ang, tuck, reach] = bacaAt(a.hopT, this.bacaTmp)
+          lerpPoseInto(pose, pose, TUCK, tuck)
+          lerpPoseInto(pose, pose, POSES.wall, reach * 0.8)
+          rot += ang
+          pivot = DASH_PIVOT
+        }
         // yere yaklaşırken (düşüşte) bacaklar inişe uzanır, kollar öne açılır
         if (p.vy > 60) {
           const reach = 8 + p.vy * 0.1
@@ -12249,6 +12360,9 @@ interface HeroAnim {
   /** son duvar sekmesinden beri geçen süre ve sekme sayısı (ardışık sekmelerde poz sırayla değişir) */
   wjT: number
   wjN: number
+  /** son görülen baca sekmesi sayacı ve hamlenin başından beri geçen süre */
+  hopN: number
+  hopT: number
   /** dash başladığından beri geçen süre */
   dashT: number
   /** çizilen yön ve dönüşün başından beri geçen süre */
@@ -12447,14 +12561,16 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   rio: 'BUENOS AİRES',
   buenosaires: 'CUSCO',
   cusco: 'SAN FRANCİSCO',
-  sanfrancisco: null,
+  sanfrancisco: 'CHICAGO',
+  chicago: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
   pekin: 'BANGKOK',
   bangkok: 'SEMERKANT',
   semerkant: 'JAİPUR',
-  jaipur: null,
+  jaipur: 'HONG KONG',
+  hongkong: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */

@@ -32,6 +32,35 @@ if (!cities.length) {
  * Siluet tek renkle çizilir, sonra bulanıklaştırılır: boss önde keskin kalır.
  */
 const SCENE = {
+  chicago: {
+    sky: ['#1e2e52', '#5a6a94', '#f0a874'],
+    light: 'rgba(255,214,160,0.5)',
+    back: `(c) => {
+      // Loop silueti: Willis Kulesi'nin kademeleri ve iki anteni, Hancock'un sivrilen gövdesi, önde L treni rayı
+      c.fillStyle = '#2a3048'
+      for (const [x, w, h] of [[0, 26, 90], [30, 20, 120], [130, 22, 100], [204, 24, 80], [236, 20, 110]]) c.fillRect(x, 256 - h, w, h)
+      c.fillRect(64, 106, 34, 150); c.fillRect(74, 70, 24, 40); c.fillRect(80, 46, 12, 30)
+      c.fillRect(82, 20, 2, 28); c.fillRect(89, 20, 2, 28)
+      c.beginPath(); c.moveTo(166, 256); c.lineTo(174, 92); c.lineTo(198, 92); c.lineTo(206, 256); c.fill()
+      c.fillRect(178, 66, 2, 28); c.fillRect(192, 66, 2, 28)
+      c.fillStyle = '#1a1e2e'; c.fillRect(0, 214, 256, 10)
+      for (let x = 10; x < 256; x += 60) c.fillRect(x, 224, 8, 32)
+    }`,
+  },
+  hongkong: {
+    sky: ['#24204a', '#8a4a74', '#f29a74'],
+    light: 'rgba(255,200,160,0.5)',
+    back: `(c) => {
+      // Victoria Tepesi'nin sırtı, sık kuleler ve sokağa taşan neon tabelalar
+      c.fillStyle = '#2e4a46'
+      c.beginPath(); c.moveTo(0, 120); c.quadraticCurveTo(80, 60, 150, 100); c.quadraticCurveTo(210, 70, 256, 96); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      c.fillStyle = '#3a3454'
+      for (let x = 0; x < 256; x += 22) c.fillRect(x, 150 - ((x * 37) % 60), 18, 120)
+      c.beginPath(); c.moveTo(118, 256); c.lineTo(118, 70); c.lineTo(140, 40); c.lineTo(140, 256); c.fill()
+      const neon = [['#ff5a8a', 20, 150, 12, 40], ['#5ae8f0', 210, 140, 30, 12], ['#ffd25a', 180, 170, 12, 36], ['#ff7a3a', 40, 200, 30, 12]]
+      for (const [col, x, y, w, h] of neon) { c.fillStyle = col; c.fillRect(x, y, w, h) }
+    }`,
+  },
   sanfrancisco: {
     sky: ['#2c2c52', '#7a5a7e', '#e88a5e'],
     light: 'rgba(255,214,150,0.55)',

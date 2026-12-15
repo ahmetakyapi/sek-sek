@@ -91,6 +91,8 @@ import { road as bangkokRoad } from './cities/bangkok'
 import { road as semerkantRoad } from './cities/semerkant'
 import { road as sanfranciscoRoad } from './cities/sanfrancisco'
 import { road as jaipurRoad } from './cities/jaipur'
+import { road as hongkongRoad } from './cities/hongkong'
+import { road as chicagoRoad } from './cities/chicago'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1283,6 +1285,8 @@ const DECOR_CYCLE: Record<string, string> = {
   semerkant: 'tzl',
   sanfrancisco: 'lzt',
   jaipur: 'lzt',
+  hongkong: 'tzl',
+  chicago: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4696,6 +4700,41 @@ export const AMERICA: LevelDef[] = [
     ],
     map: roadMap(sanfranciscoRoad),
   },
+  {
+    id: 'chicago',
+    city: 'chicago',
+    book: 'amerika',
+    country: 'ABD',
+    name: 'Chicago',
+    nickname: 'Rüzgârlı Şehir',
+    plate: 1,
+    subtitle: 'Açılır köprüler, L treni ve gökdelen bacaları',
+    difficulty: 'Zor',
+    note: 'Bu sayfanın arasına bir L treni bileti ve yağlı bir pizza peçetesi sıkışmış. Kenarına yazılmış: ‘Chicago’da köprüler kalkar, trenler başının üstünden geçer, gökdelenler gökyüzünü dar bir bacaya çevirir. Bacada telaş etme: zamanını bekle, sonra üst üste zıpla.’',
+    npcs: [
+      { name: 'Pizzacı Rocco Usta', look: 'usta', text: 'Ciao, hoş geldin! Deep-dish pizzayı derin tavada pişiririm: hamur tavanın kenarına dek çıkar, peynir altta, domates sosu üstte. Üç dilimi yola düşürdüm: biri Tribune Kulesi’nin damında, biri Willis Kulesi’nin tepesinde, sonuncusu Navy Pier’de dönme dolabın yanındaki kulenin üstünde.' },
+      { name: 'Makinist Darnell', look: 'genc', text: 'L treni şehrin göbeğini halka gibi sarar; o halkaya Loop deriz. Trene zıplayarak bin, üstteki hattın dikenli kirişinin altında başını kaldırma. Rookery’nin bacasından çıkınca alçak kanattan in ve arkana bak: karanlık bir aralıkta biri eski bir pul unutmuş.' },
+      { name: 'Cam Silici Ewa Teyze', look: 'teyze', text: 'Marina City’nin iki kulesi mısır koçanına benzer; alt katları otopark, üstü ev. Ben camlarını silerim. Bacada oklar iki yandan sırayla gelir: birini geçir, sonra sek. Gökköprünün kalasları çatlaktır, üstünde durursan çöker.' },
+      { name: 'Dolapçı Walt', look: 'amca', text: 'Navy Pier 1916’da açıldı; Michigan Gölü’ne neredeyse bir kilometre uzanır. Benim dönme dolabım iskelenin ortasında döner. Kabin en alçağa inince atla; düşersen kıyıya yüzersin. Meydan kapısı iskelenin ucunda, ardında Grant Park’ın çeşmesi.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Köprü yine iner, sen de kalk!', 'Bir dilim deep-dish ye, yeniden dene.', 'L treni hep yeniden gelir; yeniden dene.', 'Chicago büyük yangından sonra yeniden kuruldu; sen de yeniden dene.'],
+    item: 'Deep-Dish Pizza',
+    intro: 'Riverwalk’ta açılır köprünün inmesini bekle, Wrigley ile Tribune arasındaki dar bacada duvardan duvara sekerek dama çık. Loop’ta yükseltilmiş L trenine bin, Rookery’nin bacasında okların arasından tırman. Marina City’nin koçanlarının arasından çık, çatlak gökköprüden Willis Kulesi’ne koş. Navy Pier’de dönme dolabın kabinlerinden iskelenin kulesine atla. Meydan yolunda Buckingham Çeşmesi’nin su sütunları seni kademeden kademeye taşır.',
+    facts: [
+      { title: 'Chicago Nehri', text: '1900’de açılan bir kanalla Chicago Nehri’nin akışı tersine çevrildi; nehir artık Michigan Gölü’ne değil, gölden uzağa akar. Şehir merkezinde onlarca açılır köprü vardır; her yıl Aziz Patrick Günü’nde nehir yeşile boyanır.' },
+      { title: 'L Treni', text: 'Chicago’nun ilk yükseltilmiş tren hattı 1892’de açıldı. Şehir merkezini halka gibi saran raylar mahalleye adını verdi: Loop. Trenler bugün de sokakların üstünden, binaların arasından geçer.' },
+      { title: 'Willis Kulesi', text: '1973’te Sears Kulesi adıyla açıldı; 442 metreyle yirmi yılı aşkın süre dünyanın en yüksek binasıydı. 103. kattaki Skydeck’te cepheden dışarı taşan cam balkonlar vardır.' },
+    ],
+    secret: { title: 'Ferris’in Çarkı', text: 'İlk dönme dolabı mühendis George Ferris 1893 Chicago Dünya Fuarı için yaptı; Paris’in Eyfel Kulesi’ne bir cevap olarak düşünülmüştü. Dönme dolaplara İngilizcede bugün de onun adıyla “Ferris wheel” denir.' },
+    hints: [
+      'Riverwalk: kuru çukuru zıpla, havadayken dash at. Açılır köprü kalkıkken bekle, inince koş; düşersen yüzersin. Wrigley ile Tribune arasındaki bacada zıplamaya üst üste bas: duvardan duvara sekersin.',
+      'Loop: L trenine zıplayarak bin, dikenli kirişin altında zıplama. Rookery’nin bacasında ok geçince sek. Hendekteki çatlak kalaslarda durma, koş.',
+      'Marina City: koçanın dibindeki geçitten bacaya gir; oklar iki yandan sırayla gelir, aralarında sek. Tepede çatlak gökköprüde durmadan Willis Kulesi’ne koş. Dikenli çukuru zıpla + dash ile aş.',
+      'Navy Pier: dönme dolabın kabinine en alçaktayken zıpla, öbür kabin yanına gelince ona atla, tepeden iskelenin kulesine geç. Düşersen kıyıya yüz. Meydan kapısı iskelenin ucunda.',
+    ],
+    map: roadMap(chicagoRoad),
+  },
 ]
 
 /** Asya Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */
@@ -4956,6 +4995,42 @@ export const ASIA: LevelDef[] = [
     ],
     map: roadMap(jaipurRoad),
   },
+  {
+    id: 'hongkong',
+    city: 'hongkong',
+    book: 'asya',
+    country: 'Çin',
+    name: 'Hong Kong',
+    nickname: 'Dikey Şehir',
+    plate: 852,
+    subtitle: 'Kuleler arası bacalar ve limanın feribotu',
+    difficulty: 'Zor',
+    note: 'Bu sayfanın köşesinde sütlü çay lekesi var, arasına bir Star Ferry bileti sıkışmış. Kenarına yazılmış: ‘Hong Kong’da yer yoktur, şehir yukarı büyür: kuleler o kadar sık ki aralarında gökyüzü bir şerit kalır. O dar aralıklarda duvardan duvara sekerek çıkılır, ama acele eden değil ritmini tutan çıkar. Tart sıcakken yenir; sen de beklemeden bas.’',
+    npcs: [
+      { name: 'Tartçı Kwok Usta', look: 'usta', text: 'Jo san! Yumurtalı tartımın hamuru kat kat, içi sıcakken titrer. Üç tartı yola düşürdüm: biri Mong Kok’ta kulenin damında, biri Wan Chai’de iskeleli kulenin tepesinde, sonuncusu Victoria Tepesi’nin seyir terasında.' },
+      { name: 'Siu Fong Teyze', look: 'teyze', text: 'Mid-Levels’ın yürüyen merdiveni sabahları aşağı, sonra gece yarısına dek yukarı akar; ben otuz yıldır onunla işe çıkarım. Basamağın ucunda diken var: bant seni iter, ucuna gelince zıpla. Yukarıdaki bacası çok dar: sekmeler sıklaşır, basmayı bırakma.' },
+      { name: 'İskeleci Ka-ho', look: 'genc', text: 'Burada gökdelenin iskelesi bile bambudan kurulur, naylon şeritle bağlanır. Bambunun üstünde dur, gıcırdayınca zıpla. Kulenin alttaki bacasının dibinde sağına bak: karanlık bir aralıkta biri eski bir pul unutmuş.' },
+      { name: 'Tramvaycı Chung Amca', look: 'amca', text: 'Peak Tram 1888’den beri tepeye tırmanır; ben bu vagonları kırk yıldır sürerim. Vadiyi tramvayla geç, sonra çatlak basamaklarda durma, tepeye çık. Meydan kapısı yolun sonunda.' },
+    ],
+    medals: [180, 245, 330],
+    quips: ['Tart soğumadan kalk, yeniden dene!', 'Star Ferry on dakikada bir kalkar; sen de bir daha dene.', 'Bir fincan sütlü çay iç, yeniden dene.', 'Bambu eğilir ama kırılmaz; sen de kalk!'],
+    item: 'Yumurtalı Tart',
+    intro: 'Mong Kok’un sık kuleleri arasındaki dar bacalarda üst üste zıplayıp duvardan duvara sekerek çık, neon sokağın çatlak kaldırımında durmadan koş. Mid-Levels’ın yürüyen merdiveniyle yokuşu tırman, Wan Chai’nin bambu iskelesinden fırla. Star Ferry ile Victoria Limanı’nı geç, Peak Tram ile Victoria Tepesi’ne çık; meydan yolunda Temple Street’in neonları ritimle yanıp söner.',
+    facts: [
+      { title: 'Yürüyen merdiven', text: 'Central–Mid-Levels yürüyen merdiveni 1993’te açıldı; 800 metreyi aşan boyuyla dünyanın en uzun üstü kapalı açık hava yürüyen merdiven sistemidir. Sabahları aşağı, sonra gece yarısına dek yukarı akar.' },
+      { title: 'Star Ferry', text: 'Star Ferry’nin yeşil-beyaz feribotları 19. yüzyılın sonundan beri Victoria Limanı’nda Kowloon ile Hong Kong Adası arasında yolcu taşır. Karşıya geçiş on dakika kadar sürer.' },
+      { title: 'Yumurtalı tart', text: 'Hong Kong’un yumurtalı tartı İngiliz muhallebili tartından doğdu, 20. yüzyılın ortasında çay salonlarında yaygınlaştı. Kat kat hamurlusu da kurabiye hamurlusu da sütlü çayla yenir.' },
+    ],
+    secret: { title: 'Bambu iskele', text: 'Hong Kong’da gökdelenlerin iskelesi bile bambudan kurulur. Ustalar bambuyu naylon şeritle bağlar; iskele çelikten hafif, kurması hızlıdır, fırtınada esner ama kırılmaz.' },
+    hints: [
+      'Mong Kok: iki kulenin arasındaki dar bacada üst üste zıpla, duvardan duvara sekerek tepeye çık; hatıra damda. Neon sokağın çatlak kaldırımı basınca dökülür: durmadan koş.',
+      'Mid-Levels: yürüyen merdiven seni ileri iter, basamağın ucundaki dikeni zıplayarak aş. Üst sokaktaki baca çok dar: sekmeler sıklaşır, basmayı bırakma.',
+      'Wan Chai: bambu yayının üstünde dur, gıcırdayınca zıpla ya da fırlatmasını bekle. İskeleli kulede iki baca var: alttakinden sahanlığa, sahanlıktan üsttekine sek; hatıra tepede.',
+      'Victoria Limanı: Star Ferry’ye in, seni Central’a taşır. Gökdelenin çatlak basamakları basınca dökülür: durmadan basamaktan basamağa zıpla.',
+      'Peak Tram: tramvaya zıplayarak bin, dikenli vadiyi geçer. Tepeye çıkan çatlak basamakların altı dikenli: durmadan zıpla. Meydan kapısı yolun sonunda.',
+    ],
+    map: roadMap(hongkongRoad),
+  },
 ]
 
 for (const l of [...EUROPE, ...AMERICA, ...ASIA]) {
@@ -4992,6 +5067,7 @@ export const AMERICA_PLAN: BookPlace[] = [
   { id: 'buenosaires', name: 'Buenos Aires', nameEn: 'Buenos Aires', country: 'Arjantin', countryEn: 'Argentina', code: 'AR' },
   { id: 'cusco', name: 'Cusco', nameEn: 'Cusco', country: 'Peru', countryEn: 'Peru', code: 'PE' },
   { id: 'sanfrancisco', name: 'San Francisco', nameEn: 'San Francisco', country: 'ABD', countryEn: 'USA', code: 'US' },
+  { id: 'chicago', name: 'Chicago', nameEn: 'Chicago', country: 'ABD', countryEn: 'USA', code: 'US' },
 ]
 
 /** Asya Defteri'nin planı (henüz şehri yok: menüde görünmez) */
@@ -5003,6 +5079,7 @@ export const ASIA_PLAN: BookPlace[] = [
   { id: 'bangkok', name: 'Bangkok', nameEn: 'Bangkok', country: 'Tayland', countryEn: 'Thailand', code: 'TH' },
   { id: 'semerkant', name: 'Semerkant', nameEn: 'Samarkand', country: 'Özbekistan', countryEn: 'Uzbekistan', code: 'UZ' },
   { id: 'jaipur', name: 'Jaipur', nameEn: 'Jaipur', country: 'Hindistan', countryEn: 'India', code: 'IN' },
+  { id: 'hongkong', name: 'Hong Kong', nameEn: 'Hong Kong', country: 'Çin', countryEn: 'China', code: 'HK' },
 ]
 
 /** Yurt dışı defteri: ana menüde kutucuk (en az bir şehri varsa), defter ekranı, plaka şeridi, açılma sırası.

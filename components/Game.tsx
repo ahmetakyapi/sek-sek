@@ -59,7 +59,7 @@ import { kitParts, partKey, planBundleBuy, setOutfit, toOutfit } from '@/game/se
 import { ACCESSORIES, HEROES, NO_KIT, earned, kitKey, ownedKey, walletOf, type AccessoryId, type Hero, type Kit } from '@/game/accessories'
 import { mirrorLevel } from '@/game/mirror'
 import { customLevel, decodeMap } from '@/lib/customLevel'
-import type { BookId, LevelDef } from '@/game/types'
+import type { BookId, LevelDef, Npc } from '@/game/types'
 import { LangProvider, characterFor, localize, makeT, storyFor, useLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
 import { RankTag } from '@/components/RankTag'
@@ -406,6 +406,9 @@ export default function Game() {
   const idleRef = useRef(0)
   const [hint, setHint] = useState<string | null>(null)
   const [npc, setNpc] = useState<number>(-1)
+  // yakındaki kişinin sözü, oynanan haritanın kendi listesinden (Ayna Yolu, mücadele, parkur şehrinkinden farklı olabilir;
+  // 15 Aralık 2026, kullanıcı: yabancı karakterlerin balonunda bazen başka yazı çıkıyordu); tabela da aynı yerden okunur
+  const [npcSay, setNpcSay] = useState<Npc | null>(null)
   /** Hikâye Gezisi: konuşulan şehir insanı (-1: konuşma yok); konuşurken dünya donar */
   const [talkNpc, setTalkNpc] = useState<number>(-1)
   const talkRef = useRef(-1)
@@ -1015,6 +1018,7 @@ export default function Game() {
           }
           setHint(w.nearSign >= 0 ? (localize(w.level, langRef.current).hints[w.nearSign] ?? null) : null)
           setNpc(w.nearNpc)
+          setNpcSay(w.nearNpc >= 0 ? (localize(w.level, langRef.current).npcs[w.nearNpc] ?? null) : null)
         } else if (hudRef.current.canDash !== canDash) {
           // İkinci dash'in havadaki kısa penceresi, 100 ms'lik sayaç yenilemesini bekleyemez.
           hudRef.current = { ...hudRef.current, canDash }
@@ -1422,6 +1426,7 @@ export default function Game() {
       setToast(null)
       setHint(null)
       setNpc(-1)
+      setNpcSay(null)
       setCoach(false)
       setResult(null)
       setScreen(toScreen)
@@ -2765,11 +2770,11 @@ export default function Game() {
   useEffect(() => {
     const r = rendererRef.current
     if (!r) return
-    const who = npc >= 0 ? level.npcs[npc] : null
+    const who = npcSay
     // Hikâye Gezisi'nde kişinin sözü baloncukta değil konuşma panelinde; konuşurken tabela da susar
     const story = !!customRef.current?.story
     r.dialog = talkNpc >= 0 ? null : who && !story ? { kind: 'npc', name: who.name, text: who.text } : hint ? { kind: 'sign', text: hint } : null
-  }, [npc, hint, level, talkNpc])
+  }, [npcSay, hint, talkNpc])
 
   // ses ayarı tek kaynaktan: kayıt hangi yoldan değişirse değişsin (düğme, bulut, giriş, sıfırlama) ses onu izler
   useEffect(() => {
@@ -3314,7 +3319,7 @@ export default function Game() {
           )}
           {/* konuşma ve tabela, kişinin başının üstünde baloncuk olarak çizilir (render.ts); burada yalnız ekran okuyucu için */}
           <p className="sr-only" role="status" aria-live="polite">
-            {npc >= 0 && level.npcs[npc] ? `${level.npcs[npc].name}: ${level.npcs[npc].text}` : (hint ?? '')}
+            {npcSay ? `${npcSay.name}: ${npcSay.text}` : (hint ?? '')}
           </p>
           {npc < 0 && !hint && tutStep && !coach ? (
             <TutorialHint key={tutStep} step={tutStep} touch={showTouch} keys={normalizeKeys(save.keys)} />

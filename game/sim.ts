@@ -115,6 +115,14 @@ export const FAST_RUN = { speed: 1.3 }
 export const GLIDE = { time: 1.2, lift: 0.25, rise: 80, accel: 900, fall: 60 }
 /** Af Yok (zor mod): kenardan düştükten sonra zıplama payı yok, zıplama tamponu bir adım (sn) */
 export const NO_MERCY = { coyote: 0, buffer: 0.02 }
+
+/**
+ * Baca sekmesi (15 Aralık 2026, kullanıcı: yan yana duvarlarda üst üste zıplamaya basınca sağdan sola parkurla çıksın).
+ * İki duvarın arası en çok `gap` px olan dar geçitte havadayken zıplama basılırsa duvara değmeden de yakın duvardan
+ * sekilir; yalnız o duvar `reach` px içindeyse. Zamanlama budur: karşı duvara yaklaşırken bas (tampon tuşu tutar).
+ * Yön tuşu gerekmez, her sekme karşı duvara gider. Değen duvar sekmesi de bacada parkur sayılır (`Player.hop`).
+ */
+export const CHIMNEY = { gap: 4 * 16, reach: 18, vy: 300 }
 /** Fırtına (zor mod): rüzgâr sin(süre × freq) ile yön değiştirir (~4,5 sn'de bir döner) */
 export const STORM = { freq: 0.7 }
 /**
@@ -507,6 +515,8 @@ export interface Player extends Box {
   powerY: number
   wallDir: -1 | 0 | 1
   wallLock: number
+  /** bacadaki sekmelerin sayacı (yalnız artar): çizim her artışta parkur hamlesini oynatır */
+  hop: number
   dropTimer: number
   onPlatform: Platform | null
   onIce: boolean
@@ -1676,6 +1686,7 @@ export class World {
       powerY: 0,
       wallDir: 0,
       wallLock: 0,
+      hop: 0,
       dropTimer: 0,
       onPlatform: null,
       onIce: false,
@@ -1851,6 +1862,27 @@ export class World {
     if (t === RHYTHM_A || t === RHYTHM_B) return this.rhythmOn(t) && !this.rhythmHold.has(ty * this.cols + tx)
     if (t === BOSS_GATE) return (this.boss !== null && this.boss.state !== 'down') || (this.boss2 !== null && this.boss2.state !== 'down')
     return false
+  }
+
+  /** Oyuncunun iki yanındaki duvarlara uzaklık [sol, sağ] (px); ikisi birden CHIMNEY.gap içinde değilse null */
+  private chimneyWalls(p: Player): [number, number] | null {
+    const y = p.y + 2
+    const h = p.h - 4
+    const room = CHIMNEY.gap - p.w
+    let dl = -1
+    let dr = -1
+    for (let d = 0; d <= room && (dl < 0 || dr < 0); d++) {
+      if (dl < 0 && this.boxHitsSolid(p.x - 1 - d, y, 1, h)) dl = d
+      if (dr < 0 && this.boxHitsSolid(p.x + p.w + d, y, 1, h)) dr = d
+    }
+    return dl >= 0 && dr >= 0 && dl + dr <= room ? [dl, dr] : null
+  }
+
+  /** Bacada sekilecek duvarın yönü (-1 sol, 1 sağ): yakın duvar CHIMNEY.reach içindeyse; değilse 0 */
+  private chimneySide(p: Player): -1 | 0 | 1 {
+    const d = this.chimneyWalls(p)
+    if (!d || Math.min(d[0], d[1]) > CHIMNEY.reach) return 0
+    return d[0] <= d[1] ? -1 : 1
   }
 
   private boxHitsSolid(x: number, y: number, w: number, h: number): boolean {
@@ -2525,6 +2557,9 @@ export class World {
         if (p.wallDir !== 0 && ix === p.wallDir && p.vy > PHYS.wallSlideMax) p.vy = PHYS.wallSlideMax
       }
 
+      // baca: havada, duvara değmeden, iki yakın duvarın arasında (yalnız basılı tuş varken bakılır)
+      const chim = p.buffer > 0 && !p.swim && !flying && !p.lift && !p.falls && !p.grounded && p.coyote <= 0 && p.wallDir === 0 && p.wallLock <= 0 && !p.onPlatform ? this.chimneySide(p) : 0
+
       // zıplama
       if (p.buffer > 0 && !p.swim) {
         if (p.grounded && p.onPlatform?.axis === 'k') {
@@ -2549,6 +2584,17 @@ export class World {
           p.facing = p.wallDir > 0 ? -1 : 1
           p.wallLock = climb ? PHYS.wallLock * 0.7 : PHYS.wallLock
           p.buffer = 0
+          if (this.level.wingAlways) p.airJump = true
+          if (!climb && this.chimneyWalls(p)) p.hop++
+          this.events.push({ type: 'walljump' })
+        } else if (chim !== 0) {
+          // baca sekmesi: yakın duvardan karşı duvara (bkz. CHIMNEY)
+          p.vx = -chim * PHYS.wallJumpVX
+          p.vy = -CHIMNEY.vy
+          p.facing = chim > 0 ? -1 : 1
+          p.wallLock = PHYS.wallLock
+          p.buffer = 0
+          p.hop++
           if (this.level.wingAlways) p.airJump = true
           this.events.push({ type: 'walljump' })
         } else if (p.wing) {

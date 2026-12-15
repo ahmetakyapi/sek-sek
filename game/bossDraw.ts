@@ -13968,6 +13968,239 @@ const PAINT: Record<CityKey, Painter> = {
       }
     c.restore()
   },
+  // Buhar Sepeti: Mong Kok'taki dim sum lokantasından kaçan dev bambu buhar sepeti. Bal rengi bambu şeritlerden örülmüş iki katlı
+  // gövde (dikey çıtalar, bağ kuşakları), kubbemsi örgü kapak ve tepesinde tutamak; ön kuşakta iri gözler ve pembe yanaklar.
+  // Çörek savurmadan önce kapağını kaldırır (içte beyaz çörekler, pembe benekli), buhar yağmurundan önce kapağın kenarından
+  // kalın buhar sütunu tüter, sıçramadan önce çöker. Yorulunca kapak yana kayar, buharı söner, tek tük damla.
+  hongkong: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const nap = mood === 'sleep'
+    const crouch = b.move === 'hop' && b.state === 'warn' && !air
+    const lift = b.move === 'volley' && (b.state === 'warn' || b.state === 'attack')
+    const puffUp = b.move === 'sweep' && (b.state === 'warn' || b.state === 'attack')
+    const BB = out ? '#c09a5a' : '#d8ac62'
+    const BB_L = '#f6d892'
+    const BB_D = '#7a5426'
+    const RIB = '#a87a3a'
+    c.save()
+    c.scale(b.w / 28, b.h / 24)
+    const sq = crouch ? 2 : out ? 0.8 : 0
+    c.translate(0, sq * 0.3)
+    c.scale(1 + sq * 0.035, 1 - sq * 0.05)
+    // buhar: sakin hâlde ince tüten iki tel, yağmurdan önce kalın sütun, yorgunken söner
+    const plume = puffUp ? (b.state === 'attack' ? 1.6 : 1.1) : out ? 0 : nap ? 0.25 : 0.5
+    if (plume > 0)
+      for (let i = 0; i < 5; i++) {
+        const k = frac(t * (0.5 + plume * 0.5) + i / 5)
+        const sx = (i % 2 ? 4 : -4) * (1 - k * 0.4) + Math.sin(k * 6 + i) * 2
+        c.save()
+        c.globalAlpha *= (1 - k) * 0.7 * Math.min(1, plume)
+        puff(c, sx, -24 - k * 14 * plume, 2.4 + k * 3 * plume, 1.8 + k * 2.2 * plume, 6, 1 + k, '#fbf6ee', '#c8c0c8')
+        c.restore()
+      }
+    // gövde: alt ve üst kat, iki örgü kuşak; taban hafif geniş
+    const body = () => {
+      c.moveTo(-13.4, -1)
+      c.quadraticCurveTo(-13.8, -8, -13, -15.4)
+      c.lineTo(13, -15.4)
+      c.quadraticCurveTo(13.8, -8, 13.4, -1)
+      c.quadraticCurveTo(0, 0.8, -13.4, -1)
+    }
+    blob(c, body, BB, shade(BB_D, 1.6, -0.8))
+    // dikey bambu çıtaları ve kat ayrımı
+    for (let x = -11.4; x <= 11.4; x += 2.85) hair(c, [x, -14.6, x * 1.02, -1.6], 0.35, RIB)
+    for (let x = -10; x <= 10; x += 2.85) hair(c, [x, -14, x * 1.02, -2.2], 0.3, 'rgba(255,236,190,0.45)')
+    for (const y of [-8.4, -2.6]) {
+      hair(c, [-13.2, y, 0, y + 0.8, 13.2, y], 1.3, BB_D)
+      hair(c, [-13, y - 0.4, 0, y + 0.4, 13, y - 0.4], 0.55, BB_L)
+    }
+    // ağız kuşağı: üst katın açık renkli sargısı (yüzün durduğu bant)
+    fine(() =>
+      blob(
+        c,
+        () => {
+          c.moveTo(-13.2, -15.4)
+          c.lineTo(13.2, -15.4)
+          c.lineTo(13.4, -13.2)
+          c.quadraticCurveTo(0, -12.2, -13.4, -13.2)
+        },
+        BB_L,
+        shade(RIB, 1, -0.4),
+      ),
+    )
+    // kapak: kalkarken yukarı ve öne açılır, yorgunken yana kayar
+    const open = lift ? (b.state === 'attack' ? 5 + Math.sin(t * 18) * 0.6 : 2.6 + Math.sin(t * 30) * 0.5) : 0
+    const slide = out ? 3.4 : 0
+    const tilt = lift ? -0.22 : out ? 0.18 : nap ? 0 : Math.sin(t * 2.4) * 0.02
+    // kapak kalkınca içte buğulu çörekler
+    if (open > 0.5) {
+      ell(c, 0, -15.6, 12.4, 1.6, '#5a3a1a')
+      for (const [x, s] of [[-6.4, 1], [0, 1.15], [6.4, 1]] as const) {
+        ell(c, x, -16.6 - open * 0.12, 3.4 * s, 2.6 * s, '#fbf4e6', '#c8b8a8')
+        dab(c, x, -18 - open * 0.12, 0.8, 0.5, '#f07a8a')
+        gloss(c, x, -16.8, -1.2, -1, 0.9, 0.45)
+      }
+    }
+    c.save()
+    c.translate(-12 + slide, -15.6 - open)
+    c.rotate(tilt)
+    c.translate(12, 0)
+    const lid = () => {
+      c.moveTo(-13.6, 0.4)
+      c.quadraticCurveTo(-13.4, -4.4, -6, -6.6)
+      c.quadraticCurveTo(0, -7.8, 6, -6.6)
+      c.quadraticCurveTo(13.4, -4.4, 13.6, 0.4)
+      c.quadraticCurveTo(0, 1.6, -13.6, 0.4)
+    }
+    blob(c, lid, BB, shade(BB_D, 1.4, -1))
+    // örgü: kapakta çapraz hasır
+    for (let k = -10; k <= 10; k += 3.2) {
+      hair(c, [k - 2, -0.2, k + 2.2, -5.8], 0.35, RIB)
+      hair(c, [k + 2, -0.2, k - 2.2, -5.8], 0.35, RIB)
+    }
+    hair(c, [-13.2, -0.1, 0, 1, 13.2, -0.1], 1.1, BB_D)
+    hair(c, [-12.6, -0.6, 0, 0.4, 12.6, -0.6], 0.5, BB_L)
+    // tutamak: kapağın tepesinde bambu halka
+    fine(() => ell(c, 0, -7.6, 2.6, 1.2, BB_L, RIB))
+    gloss(c, 0, -4, -5, -1.4, 2.2, out ? 0.2 : 0.4)
+    c.restore()
+    // yüz: ön kuşakta iri gözler, yanaklar, küçük ağız
+    const fy = -10.6
+    eye(c, -4, fy, 2.4, mood, t, '#3a2410')
+    eye(c, 4, fy, 2.4, mood, t, '#3a2410')
+    dab(c, -7.6, fy + 2.8, 1.4, 0.8, BLUSH)
+    dab(c, 7.6, fy + 2.8, 1.4, 0.8, BLUSH)
+    if (lift && !out) fine(() => ell(c, 0, fy + 4.6, 1.6, 1.2 + Math.sin(t * 16) * 0.2, GOB))
+    else mouth(c, 0, fy + 4.4, 1.4, mood, t, '#3a2410')
+    aura(c, mood, t, 9.4, fy - 4, 5.4, fy + 3, -5.4)
+    // yorgunken buğudan damlayan su
+    if (out)
+      for (let i = 0; i < 2; i++) {
+        const k = frac(t * 0.9 + i / 2)
+        c.save()
+        c.globalAlpha *= 1 - k
+        dab(c, -8 + i * 15, -1 + k * 4, 0.6, 0.9, 'rgba(220,236,246,0.9)')
+        c.restore()
+      }
+    c.restore()
+  },
+  // Ayna Fasulye: Millennium Park'taki Bulut Kapısı uyanmış; dev, cilalı, gökyüzünü yansıtan fasulye. Gövdenin üstünde göğün
+  // mavisi, belinde gün batımının ılık şeridi ve kavisle bükülmüş Chicago silueti, altında parkın koyu yansıması; altında
+  // içinden geçilen kemer (omphalos). Işık sütunlarından önce parlar (dört kollu parıltılar, yansıma kayar), yuvarlanıp
+  // çarpmadan önce yana yatar, sıçramadan önce çöker. Yorulunca parlaklığı söner, matlaşır.
+  chicago: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const crouch = b.move === 'hop' && b.state === 'warn' && !air
+    const shine = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const roll = b.move === 'sweep' && (b.state === 'warn' || b.state === 'attack')
+    const CH = out ? '#9aa2ae' : '#b8c6d4'
+    const CH_D = '#4a5468'
+    c.save()
+    c.scale(b.w / 30, b.h / 22)
+    const sq = crouch ? 1.8 : out ? 1 : 0
+    // yuvarlanmadan önce yana yatar, çarparken iki yana sallanır
+    const ang = roll ? (b.state === 'attack' ? Math.sin(t * 14) * 0.12 : -0.08 + Math.sin(t * 30) * 0.02) : out ? 0.05 : 0
+    c.translate(0, -11)
+    c.rotate(ang)
+    c.translate(0, 11 + sq * 0.3)
+    c.scale(1 + sq * 0.03, 1 - sq * 0.05)
+    // fasulye: yassı, iki ucu yuvarlak, altında kemer
+    const bean = () => {
+      c.moveTo(-9, -0.4)
+      c.bezierCurveTo(-14, -0.4, -15.8, -3.4, -15.6, -9)
+      c.bezierCurveTo(-15.4, -17.4, -9.6, -21.8, 0, -21.8)
+      c.bezierCurveTo(9.6, -21.8, 15.4, -17.4, 15.6, -9)
+      c.bezierCurveTo(15.8, -3.4, 14, -0.4, 9, -0.4)
+      c.quadraticCurveTo(7.6, -6.8, 0, -7)
+      c.quadraticCurveTo(-7.6, -6.8, -9, -0.4)
+    }
+    blob(c, bean, CH)
+    // yansımalar: gövdeye kırpılmış bükük bantlar (gök, ılık ufuk, siluet, park)
+    c.save()
+    c.beginPath()
+    bean()
+    c.closePath()
+    c.clip()
+    const sl = shine ? Math.sin(t * (b.state === 'attack' ? 9 : 5)) * 2.2 : Math.sin(t * 0.8) * 0.6
+    const band = (y0: number, y1: number, bow: number, fill: string) => {
+      c.beginPath()
+      c.moveTo(-17, y0)
+      c.quadraticCurveTo(0, y0 + bow, 17, y0)
+      c.lineTo(17, y1)
+      c.quadraticCurveTo(0, y1 + bow, -17, y1)
+      c.closePath()
+      c.fillStyle = fill
+      c.fill()
+    }
+    band(-23, -18.4, -2.4, out ? '#6e7e96' : '#6a96c8')
+    band(-18.4, -11.6 + sl * 0.2, -2, out ? '#7e8ea4' : '#8cb4da')
+    band(-11.6 + sl * 0.2, -9.2 + sl * 0.2, -1.6, out ? '#b8aca4' : '#f4cfa4')
+    // kavisle bükülmüş Chicago silueti: Willis'in iki anteni ortada
+    c.fillStyle = out ? 'rgba(70,74,92,0.7)' : 'rgba(60,66,96,0.78)'
+    for (let x = -15; x < 15; x += 1.6) {
+      const k = x / 15
+      const h = 0.8 + ((Math.round(x * 3.7) % 5) + 5) % 5 * 0.35 + (Math.abs(x - sl) < 1.6 ? 1.8 : 0)
+      const base = -9 + sl * 0.2 - (1 - k * k) * 1.2
+      c.fillRect(x + sl * 0.3, base - h * (1 - k * k * 0.6), 1.3, h * (1 - k * k * 0.6) + 1)
+    }
+    band(-9 + sl * 0.2, -6, -1.2, out ? '#7a8290' : '#8e9cb0')
+    band(-6, 2, -1, out ? '#4e5462' : CH_D)
+    // parkın yeşili ve kemerin altındaki ılık ışık
+    dab(c, -11, -3, 3, 1.4, 'rgba(110,150,100,0.55)')
+    dab(c, 11, -3, 3, 1.4, 'rgba(110,150,100,0.55)')
+    // gölge ve kenar ışığı: sağ alt serin, sol üst ılık (kırpma içinde düz katman)
+    dab(c, 8 * LIT, -4, 10, 6, 'rgba(40,40,80,0.22)')
+    dab(c, -10 * LIT, -16, 7, 4, 'rgba(255,250,236,0.28)')
+    c.restore()
+    // kemerin içi: koyu, kıvrımlı tavan yansıması
+    fine(() =>
+      blob(
+        c,
+        () => {
+          c.moveTo(-8.4, -0.6)
+          c.quadraticCurveTo(-7.2, -6.2, 0, -6.4)
+          c.quadraticCurveTo(7.2, -6.2, 8.4, -0.6)
+          c.quadraticCurveTo(0, -2.6, -8.4, -0.6)
+        },
+        out ? '#5a606c' : '#6a7486',
+      ),
+    )
+    hair(c, [-6.4, -2, -3, -5, 3, -5, 6.4, -2], 0.5, 'rgba(255,226,180,0.55)')
+    hair(c, [-14.2, -14, -10, -19, -3, -20.4], 0.8, 'rgba(255,255,255,0.8)')
+    gloss(c, 0, -13, -7.4, -4.6, 3, out ? 0.2 : 0.7)
+    // ışık sütunlarından önce: dört kollu parıltılar gövdede gezinir
+    if (shine && !out)
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 1.6 + i / 3)
+        const px = -10 + i * 10 + Math.sin(t * 3 + i) * 2
+        const py = -17 + Math.sin(k * Math.PI) * 4
+        const r = (b.state === 'attack' ? 4.6 : 3.4) * Math.sin(k * Math.PI)
+        dab(c, px, py, r * 0.9, r * 0.9, 'rgba(255,250,220,0.35)')
+        c.save()
+        c.fillStyle = '#ffffff'
+        c.beginPath()
+        for (let s = 0; s < 8; s++) {
+          const rr = s % 2 ? r * 0.25 : r
+          const an = (s * Math.PI) / 4 + t
+          c.lineTo(px + Math.cos(an) * rr, py + Math.sin(an) * rr)
+        }
+        c.closePath()
+        c.fill()
+        c.restore()
+      }
+    // yüz: iri gözler göğün mavisinde, yanaklar ılık şeritte
+    const fy = -14.4
+    eye(c, -4.2, fy, 2.4, mood, t, '#1e2a44')
+    eye(c, 4.2, fy, 2.4, mood, t, '#1e2a44')
+    dab(c, -8, fy + 2.8, 1.4, 0.8, BLUSH)
+    dab(c, 8, fy + 2.8, 1.4, 0.8, BLUSH)
+    if (shine && b.state === 'attack' && !out) fine(() => ell(c, 0, fy + 4.4, 1.6, 1.3, GOB))
+    else mouth(c, 0, fy + 4.2, 1.5, mood, t, '#1e2a44')
+    aura(c, mood, t, 9.6, fy - 4, 5.6, fy + 3, -5.6)
+    c.restore()
+  },
 }
 
 /** Yerden çıkan boss'un işareti: kabaran toprak, sıçrayan çakıllar. Termal havuzlu şehirde (`wet`) toprak yerine fokurdayan

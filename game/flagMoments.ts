@@ -648,4 +648,16 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Sokağın ortasında bir inek durdu, kimse kornaya basmadı.', 'A cow stopped in the middle of the street, and nobody honked.'],
     ['Hawa Mahal’in kafes pencerelerinden serin bir hava süzüldü.', 'A cool breeze slipped through the lattice windows of Hawa Mahal.'],
   ],
+  hongkong: [
+    ['Star Ferry’nin düdüğü limanın üstünden uzun uzun öttü.', 'The Star Ferry’s horn sounded long across the harbour.'],
+    ['Bir çay salonundan sıcak yumurtalı tart ve sütlü çay kokusu yayıldı.', 'The smell of warm egg tarts and milk tea drifted from a tea café.'],
+    ['Bir ding ding tramvayı zilini iki kez çaldı.', 'A ding-ding tram rang its bell twice.'],
+    ['Mong Kok’ta neon tabelalar birer birer yandı.', 'In Mong Kok the neon signs lit up one by one.'],
+  ],
+  chicago: [
+    ['Bir açılır köprünün zili çaldı; kanatları yavaşça göğe kalktı.', 'A bascule bridge’s bell rang; its leaves rose slowly into the sky.'],
+    ['L treni tepeden tangırdayarak geçti, raylardan kıvılcım saçıldı.', 'The L rattled past overhead, sparks flying from the rails.'],
+    ['Nehirde bir mimari tur teknesinin rehberi gökdelenleri tek tek sayıyor.', 'On the river, an architecture boat tour guide is naming the skyscrapers one by one.'],
+    ['Gölden serin bir hava esti; Navy Pier’in dönme dolabı ağır ağır dönüyor.', 'A cool breeze came off the lake; the Ferris wheel at Navy Pier turns slowly.'],
+  ],
 }

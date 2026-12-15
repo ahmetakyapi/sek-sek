@@ -358,3 +358,22 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - Her yaştan oyuncu düşün: bayraklar arası **en çok 75 karo** (test bekler), boşluklar 3 karoyu geçmesin; "dash + dash halkası + dash"
   zinciri isteğe bağlı kestirme olsun, zorunlu yol olmasın. Değişiklikten sonra `npx tsx scripts/audit-difficulty.ts <id>`:
   zayıf oyuncu (zıplama ~%10 alçak, koşu %8 yavaş) geçebilmeli.
+
+## Zorlu bölüm ve baca sekmesi (15 Aralık 2026, kullanıcı; kalıcı)
+
+- **Yeni her bölüm zorludur.** Zor ya da Çok Zor etiketli; her parça bir zamanlama fikrini önce güvenli yerde öğretir, sonra sınar:
+  üst üste tam zamanında zıplama, bacada duvardan duvara sekme, hareketli platformda doğru an, okların ritmi, çatlak taştan
+  kopmadan geçmek. `game/challenge.ts` sayar: en az 3 baca (en az 4 karo yüksek, içi 1-3 karo geniş, iki yanı `#`) ve 12 zamanlama
+  karosu (`M N X > < [ ] _ - / , ç ş ı ğ ü \` Y H J`). `new-city.ts` yeni şehri `ZORLU`'ya ekler; `city-check` ve `tests/sim.test.ts` denetler.
+  Zorluk adil kalır: kıl payı ya da kör atlayış yok, zayıf oyuncu botu geçer.
+- **Baca sekmesi** (`CHIMNEY` sim.ts): iki duvar arası en çok 4 karo; havada zıplama basılınca yakın duvar 18 px içindeyse duvara
+  değmeden karşıya sekilir (yön tuşu yok, `PHYS.wallJumpVX`, yukarı `CHIMNEY.vy`), sekmeler arası `PHYS.wallLock`. Bastıkça ~2,5 karo
+  çıkılır; seyrek basan (0,35 sn) yavaş çıkar. Zamanlama karşı duvara yaklaşırken basmaktır (tampon 0,16 sn tutar). Çizim her sekmede
+  parkur hamlesini oynatır (`Player.hop` sayacı → render `hopN`, `heroMoves.ts` `bacaAt`: gidişe yatış, yarı toplanma, ayaklar karşı
+  duvara). Tek duvarın dibinde havada zıplama hakkı vermez.
+- Baca tasarımı: 3 karo geniş en okunur; içine ok hattı (bayraksız), diken saçağı, `X` çıkış, `N` ya da bambu yayı koy. Bacanın dibi
+  güvenli zemin olsun (düşen baştan başlar, ölmez); tepede çıkış sahanlığı görünür olsun.
+- Dikey platformlar (`N`) da eşit aralık + ters faz ister: Chicago'nun Buckingham Çeşmesi'nde farklı aralıklı, aynı fazlı iki
+  sütun ve sulu havuz çözücüyü 8,5 dk'ya çıkardı; eşit aralık, ters faz, kuru havuz ve ileri yolda nazar cebiyle 27 sn.
+- Boss'u ajandan sonra ölç: Hong Kong'un `rain`'i üçüncü hamlede insan paylı botu 224 sn'ye çıkardı; `sweep` ile 60 sn.
+  Kardeş şehirlerin `BOSS_TIME`'ının iki katını aşan boss'un hamlesini ya da hızını değiştir.

@@ -38,8 +38,9 @@ type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'c
 /** merlon: taş silmenin altında mazgallı burç dişleri; cini: taş silmenin altında çini şerit; calcada: taş silmenin altında siyah-beyaz
  *  Portekiz mozaiği (calçada) şeridi (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot; pflaster: taş silmenin altında
  *  Berlin kaldırımının yelpaze (Segmentbogen) dizili küçük granit küp taşları; zsolnay: taş silmenin altında Zsolnay'ın baklava
- *  desenli sırlı çini şeridi (yeşil, altın, kiremit) */
-type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong' | 'sakura' | 'tamagaki'
+ *  desenli sırlı çini şeridi (yeşil, altın, kiremit); rivet: taş silmenin altında perçinli çelik kiriş (Chicago, L treni); jade: taş silmenin
+ *  altında yeşil sırlı çini kuşak (Hong Kong) */
+type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong' | 'sakura' | 'tamagaki' | 'rivet' | 'jade'
 /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
 type Layered = 'strata' | 'earth' | 'coal' | 'canyon' | 'sand'
 const layered = (m: Material): m is Layered => m === 'strata' || m === 'earth' || m === 'coal' || m === 'canyon' || m === 'sand'
@@ -256,6 +257,11 @@ const LOOK: Record<CityKey, Look> = {
   sanfrancisco: { mat: 'brick', cap: 'stone' },
   // Jaipur: Pembe Şehir'in pembe-somon kumtaşı, rüzgârın oyduğu petekli yüzler; üstü kireç beyazı taş silme
   jaipur: { mat: 'sand', cap: 'stone' },
+  // Hong Kong: kule cephelerinin ılık gri beton panelleri, iri düzgün bloklar; üstü taş silme, altında eski apartman ve tapınak
+  // korkuluklarının yeşil sırlı çini kuşağı
+  hongkong: { mat: 'quadratum', cap: 'jade' },
+  // Chicago: Loop'un ve L treni altındaki depoların kırmızı tuğlası, sıra sıra; üstü kireçtaşı silme, altında perçinli çelik kiriş
+  chicago: { mat: 'brick', cap: 'rivet' },
 }
 
 /**
@@ -1205,7 +1211,7 @@ export class TerrainHD {
       // yüzeyin yaşanmışlığı: örtünün altından sarkan yosun, kök, akıntı izi, liken, çatlağa dolmuş kar
       for (const inside of this.zone ? [false, true] : [false]) {
       const lk = this.lookAt(inside)
-      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' || lk.cap === 'sakura' || lk.cap === 'tamagaki' ? 'stone' : lk.cap
+      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' || lk.cap === 'sakura' || lk.cap === 'tamagaki' || lk.cap === 'rivet' || lk.cap === 'jade' ? 'stone' : lk.cap
       const patch = new Path2D()
       const fleck = new Path2D()
       const line = new Path2D()
@@ -2802,6 +2808,14 @@ export class TerrainHD {
       kyotoTamagaki(c, x0, x1, y)
       cap = 'stone'
     }
+    if (cap === 'rivet') {
+      chicagoGirder(c, x0, x1, y)
+      cap = 'stone'
+    }
+    if (cap === 'jade') {
+      hongkongJade(c, x0, x1, y)
+      cap = 'stone'
+    }
     const sakura = cap === 'sakura'
     if (sakura) cap = 'stone'
     const color = cap === 'snow' ? '#eef5fc' : cap === 'dry' ? mix(DRY, s.tileTop, 0.18) : s.tileTop
@@ -4082,6 +4096,81 @@ function kyotoTamagaki(c: Ctx, x0: number, x1: number, y: number) {
   c.fillStyle = '#e8c45a'
   c.fill(nail)
   c.strokeStyle = 'rgba(40,26,30,0.35)'
+  c.lineWidth = 0.6
+  c.beginPath()
+  c.moveTo(a, top + h + 0.3)
+  c.lineTo(b, top + h + 0.3)
+  c.stroke()
+}
+
+/** Chicago: taş silmenin altında L treninin perçinli çelik kirişi: koyu mavi-gri lama, üstte ışık, altta koyu flanş, aralıklı perçin başları */
+function chicagoGirder(c: Ctx, x0: number, x1: number, y: number) {
+  const P = 5
+  const top = y + 3.2
+  const h = 4
+  const a = x0 + 1.5
+  const b = x1 - 1.5
+  if (b - a < 3) return
+  c.fillStyle = '#4e5a66'
+  c.fillRect(a, top, b - a, h)
+  c.fillStyle = 'rgba(190,206,214,0.55)'
+  c.fillRect(a, top + 0.4, b - a, 0.6)
+  c.fillStyle = '#28303a'
+  c.fillRect(a, top + h - 0.9, b - a, 0.9)
+  const head = new Path2D()
+  const glint = new Path2D()
+  for (let k = Math.floor(a / P); k * P < b; k++) {
+    const nx = k * P + P / 2
+    if (nx - 0.6 < a || nx + 0.6 > b) continue
+    head.moveTo(nx + 0.6, top + h / 2)
+    head.arc(nx, top + h / 2, 0.6, 0, Math.PI * 2)
+    glint.rect(nx - 0.45, top + h / 2 - 0.5, 0.4, 0.35)
+  }
+  c.fillStyle = '#2e3640'
+  c.fill(head)
+  c.fillStyle = 'rgba(220,232,240,0.85)'
+  c.fill(glint)
+  c.strokeStyle = 'rgba(30,20,24,0.4)'
+  c.lineWidth = 0.6
+  c.beginPath()
+  c.moveTo(a, top + h + 0.3)
+  c.lineTo(b, top + h + 0.3)
+  c.stroke()
+}
+
+/** Hong Kong: taş silmenin altında yeşil sırlı çini kuşak: koyu ve açık yeşil karolar sırayla, ortada yuvarlak oyma, sır parıltısı */
+function hongkongJade(c: Ctx, x0: number, x1: number, y: number) {
+  const P = 6
+  const top = y + 3.2
+  const h = 4.8
+  const a = x0 + 1.5
+  const b = x1 - 1.5
+  if (b - a < 3) return
+  c.fillStyle = '#2e6a4e'
+  c.fillRect(a, top, b - a, h)
+  const light = new Path2D()
+  const ring = new Path2D()
+  const glint = new Path2D()
+  for (let k = Math.floor(a / P); k * P < b; k++) {
+    const ka = Math.max(a, k * P + 0.6)
+    const kb = Math.min(b, k * P + P - 0.6)
+    if (kb - ka < 1.2) continue
+    if (k % 2) light.rect(ka, top + 0.6, kb - ka, h - 1.2)
+    const cx = k * P + P / 2
+    if (cx > a + 1.2 && cx < b - 1.2) {
+      ring.moveTo(cx + 1.1, top + h / 2)
+      ring.arc(cx, top + h / 2, 1.1, 0, Math.PI * 2)
+      glint.rect(ka + 0.4, top + 0.9, 1.1, 0.6)
+    }
+  }
+  c.fillStyle = '#4e9a6e'
+  c.fill(light)
+  c.strokeStyle = '#1e4a36'
+  c.lineWidth = 0.5
+  c.stroke(ring)
+  c.fillStyle = 'rgba(255,255,240,0.6)'
+  c.fill(glint)
+  c.strokeStyle = 'rgba(30,26,30,0.35)'
   c.lineWidth = 0.6
   c.beginPath()
   c.moveTo(a, top + h + 0.3)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, bossLevel } from '../game/levels'
-import { AIR, AUNT, BAMBOO, BELT, CHASE, KITE, DRAW_CYCLE, EMPTY, FIRE_ESCAPE, ROPE, GEAR, WALTZ, gearPhase, waltzPhase, VEHICLE, drawPhase, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
+import { AIR, AUNT, BAMBOO, BELT, CHASE, CHIMNEY, KITE, DRAW_CYCLE, EMPTY, FIRE_ESCAPE, ROPE, GEAR, WALTZ, gearPhase, waltzPhase, VEHICLE, drawPhase, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve } from '../scripts/solver'
 import { mirrorLevel } from '../game/mirror'
 import { T, emptyInput, type Input } from '../game/types'
@@ -2244,5 +2244,42 @@ describe('uçurtma ipi (ü; Pekin)', () => {
   it('çözücü uçurtmayla suyu aşıp çıkışa varır; uçurtmasız aşamaz', () => {
     expect(solve(sea(), { exitOnly: true, budget: 20000 }).won).toBe(true)
     expect(solve(sea(' '), { exitOnly: true, budget: 3000 }).won).toBe(false)
+  })
+})
+
+describe('baca sekmesi (yan yana duvarlar)', () => {
+  // asılı sol duvar ile yüksek sağ duvar arasında 3 karo baca (Pekin'deki gibi); yön tuşu yok, yalnız zıplama
+  const chimney = (left: boolean) => {
+    const rows: string[] = []
+    for (let r = 0; r < 16; r++) rows.push(r < 13 ? (left ? '   ##   ##   ' : '        ##   ') : r === 13 ? '        ##   ' : r === 14 ? '      P ##   ' : '#############')
+    return rows
+  }
+  const climb = (map: string[], every: number) => {
+    const w = mk(map)
+    step(w, 0.5)
+    const y0 = w.player.y
+    let top = y0
+    const n = Math.round(every * 120)
+    for (let i = 0; i < 600; i++) {
+      w.step(1 / 120, { ...emptyInput(), jumpPressed: i % n === 0, jump: i % n < n * 0.7 })
+      top = Math.min(top, w.player.y)
+    }
+    return { rise: (y0 - top) / T, hops: w.player.hop }
+  }
+  it('üst üste basınca duvardan duvara sekip çıkar, yön tuşu gerekmez', () => {
+    for (const every of [0.18, 0.25]) {
+      const r = climb(chimney(true), every)
+      expect(r.rise).toBeGreaterThan(10)
+      expect(r.hops).toBeGreaterThan(4)
+    }
+  })
+  it('tek duvarın dibinde havada zıplama hakkı vermez', () => {
+    const r = climb(chimney(false), 0.25)
+    expect(r.rise).toBeLessThan(4)
+    expect(r.hops).toBe(0)
+  })
+  it('bacanın genişliği ve uzanma payı fizik sınırları içinde', () => {
+    expect(CHIMNEY.gap).toBeLessThanOrEqual(4 * T)
+    expect(CHIMNEY.reach).toBeLessThan(CHIMNEY.gap / 2)
   })
 })

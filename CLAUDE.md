@@ -20,10 +20,13 @@ Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. O
 1. **Tek commit.** İsteğin tüm parçalarını tamamla. Yayın yetkisi ve doğrulama varsa ana oturum tek anlamlı commit ve tek push yapar.
    Ajanlar ara commit atmaz. İş sürerken hiçbir dala push yapılmaz.
 2. **Doğrulamadan push yok.** Son birleşik sürümde `npm run typecheck` → `npm run test:degisen` → `npm run build`.
-   `test:degisen` (`scripts/degisen.ts`) yalnız değişikliğin dokunduğunu koşar: import çizgesiyle etkilenen vitest dosyaları,
+   `test:degisen` (`scripts/degisen.ts`) yalnız değişikliğin dokunduğunu koşar: değişen dosyayı **doğrudan** içe aktaran vitest dosyaları
+   (dolaylı zincir izlenmez; şehir verisi yalnız `DATA_TESTS`; 15 Aralık 2026, kullanıcı: "gereksiz test koşmasın"),
    `verify-levels` + `verify-respawn` + `bossbot` şehir dosyası değişen şehirlerde (motor değiştiyse her defterden nöbetçi şehir).
    Önce `--plan` ile neyin koşacağına bak. Yapılandırma değişince kendiliğinden bütün testler koşar. Fizik ya da çözücü
-   (`sim`, `levels`, `boss`, çözücü betikleri) değiştiyse yayından önce `npm run test:degisen -- --hepsi` ile bütün şehirler taranır.
+   bir yolu **kapatabilecek** biçimde değiştiyse (hız, zıplama yüksekliği, çarpışma, çözücü betikleri) yayından önce
+   `npm run test:degisen -- --hepsi` ile bütün şehirler taranır; yalnız yeni bir yetenek ekleyen değişiklikte (ör. baca sekmesi)
+   nöbetçi şehirler ve değişen şehirler yeter.
    Çalışırken [hedefli kontrolleri](#hedefli-kontroller) kullan. Tam `npm test` ~25 sn (boss botları testte değil, `scripts/bossbot.ts`te).
 3. **Sırlar depoya girmez.** `DATABASE_URL`, `VERCEL_TOKEN` yalnızca ortam değişkeninde; `.env*` gitignore’da.
    Oyunun Neon veritabanındaki tablolar `seksek_*` önekli.
@@ -48,7 +51,7 @@ Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. O
 game/          DOM'suz oyun çekirdeği (testlenebilir)
   sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, sandık + BRIDGE…)
   levels.ts    bütün bölümler (ASCII, 24 satır; `FIRST_BOOK`'tan sonrası ikinci defter) + şehir metinleri; extend, addSignature, addFinale, bossLevel;
-               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 12/12, Amerika 7/7, Asya 7/7 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
+               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 12/12, Amerika 8/8, Asya 8/8 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
   cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
   boss.ts      boss tanımı ve durum makinesi · public/resimler/boss/ şehir portreleri · bossLines.ts lafları · bossDraw.ts çizimi · bossFx.ts mermi renkleri ve izleri (SHOT)
   art.ts       şehir paletleri ve arka plan katmanları · atmosphere.ts ışık, bulut, süzülenler · render.ts çizici · camera.ts kamera
@@ -144,9 +147,18 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
 8. **Söz ve insan.** Her tabelanın ve her şehir insanının metni TR + EN yazılır, şehre özgüdür, kısadır ve sıcaktır;
    kişi adları oyun genelinde tekrar etmez. Tabela ne yapılacağını, insan şehri ve (üstü kapalı) gizli köşeyi anlatır.
    Metin harita bittikten sonra haritaya göre gözden geçirilir: metinde geçen mekanik haritada olmalı (`check-text`).
+9. **Zorlu bölüm (15 Aralık 2026, kullanıcı; zorunlu).** Bundan sonra eklenen her bölüm Zor ya da Çok Zor'dur ve oyuncuyu
+   zamanlamayla sınar: üst üste tam zamanında zıplama, duvar sekmesi bacaları (baca sekmesi), hareketli platformda doğru an,
+   ok ve diken arasında ritim, sekişte daha yükseğe çıkmak. `game/challenge.ts` `ZORLU` listesindeki her şehirde en az 3 baca
+   ve 12 zamanlama karosu `city-check` ve `tests/sim.test.ts` ile denetlenir; `new-city.ts` yeni şehri listeye kendisi ekler
+   ve Kolay/Orta kabul etmez. Zor ama adil: 5. madde ve zayıf oyuncu botu geçerli kalır. Yeni şehir hızlı yapılır: iskelet
+   → boss kaydı → şehir başına bir tasarımcı (harita + metin) ve tek çizer paralel → ana oturum birleştirir.
 
 ## Harita için en kritik kurallar (tamamı ve mekanik lejantı: `.claude/rules/bolumler.md` "Tasarım tuzakları")
 
+- **Baca sekmesi** (`CHIMNEY`, sim.ts): iki duvar arası en çok 4 karo olan bacada havada zıplamaya basınca duvara değmeden yakın
+  duvardan (≤18 px) karşıya sekilir; yön tuşu gerekmez, üst üste basınca duvardan duvara parkur hamlesiyle çıkılır
+  (`heroMoves.ts` `bacaAt`). Yan yana duvarlar her zaman böyle tırmanılır; 3 karo geniş baca en iyisi.
 - Platformun yerden yüksekliği **en çok 2 karo** (32 px), boşluk en çok **3 karo**, bayraklar arası en çok **75 karo**; alçak tavanda dikenli çukur ≤ 2 karo.
 - Baş payı: yürünen her aralık ve tünel ağzı (`%`) en az **2 karo** yüksek. Alanı kapatan duvar haritanın en üst satırına dek çıkar (her duvar tırmanılır).
 - Çözücü "aşağı" basmaz (tek yönlü platformdan iniş yerine çatlak taş `X`); düşman, ok ve boss'u görmez. Yavaşsa haritayı sadeleştir.

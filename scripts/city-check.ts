@@ -7,6 +7,7 @@
  *
  *   npx tsx scripts/city-check.ts balikesir elazig     (argümansız: bütün şehirler)
  */
+import { ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
@@ -119,6 +120,13 @@ for (const l of list) {
   need(existsSync(join(root, `public/sehirler/${l.id}.webp`)), `public/sehirler/${l.id}.webp yok (node scripts/art/banners.cjs ${l.id})`)
   need(existsSync(join(root, `assets/cities/${l.id}.png`)), `assets/cities/${l.id}.png yok (node scripts/art/banners.cjs ${l.id})`)
   need(existsSync(join(root, `game/finales/${l.city}.ts`)), `game/finales/${l.city}.ts yok`)
+  // zorlu bölüm kuralı (game/challenge.ts): yeni şehirler Zor, bacalı ve zamanlamalı
+  if (ZORLU.includes(l.id)) {
+    const c = challengeOf(l.map)
+    need(l.difficulty === 'Zor' || l.difficulty === 'Çok Zor', `zorlu bölüm: zorluk ${l.difficulty} (Zor ya da Çok Zor olmalı)`)
+    need(c.chimneys >= ZORLU_MIN.chimneys, `zorlu bölüm: duvar sekmesi bacası ${c.chimneys} (en az ${ZORLU_MIN.chimneys}; 4+ karo yüksek, 1-3 karo geniş)`)
+    need(c.timing >= ZORLU_MIN.timing, `zorlu bölüm: zamanlama karosu ${c.timing} (en az ${ZORLU_MIN.timing}: M N X > < [ ] _ - / , ç ş ı ğ ü \` Y H J)`)
+  }
   if (errs.length) {
     bad++
     console.log(`FAIL ${l.id}\n${errs.map((e) => '     · ' + e).join('\n')}`)

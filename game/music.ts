@@ -275,6 +275,10 @@ export const SCALES: Record<CityKey, Makam> = {
   sanfrancisco: { root: 55, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
   // Jaipur: Re üzerinde Yaman ragası (Kalyan thaat; dördüncü tiz, lidyen): akşam ragası, sıcak ve geniş
   jaipur: { root: 50, steps: [0, 2, 4, 6, 7, 9, 11, 12] },
+  // Hong Kong: Kanton ezgisinin (yueju, guzheng) gong kipi, majör pentatonik (do-re-mi-sol-la); boş perdeler bir alt komşuyu tekrarlar
+  hongkong: { root: 55, steps: [0, 2, 4, 4, 7, 9, 9, 12] },
+  // Chicago: La üzerinde blues dizisi (minör pentatonik + pes beşli "blue note"): South Side'ın elektro bluesu, akşam ve sıcak
+  chicago: { root: 57, steps: [0, 3, 5, 6, 7, 10, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

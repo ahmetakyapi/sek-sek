@@ -3176,6 +3176,59 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     quips: ['Pots break and get fired again; up you get!', 'If your kite came down, wind in the string and try again.', 'The sundial is never wrong; don’t rush, try once more.', 'Have a glass of masala chai and try again.'],
   },
+  hongkong: {
+    subtitle: 'Shafts Between Towers and the Harbour Ferry',
+    item: 'Egg Tart',
+    nickname: 'The Vertical City',
+    intro: 'In the narrow shafts between Mong Kok’s crowded towers, jump again and again and bounce from wall to wall to the top, then keep running over the cracked pavement of the neon street. Ride the Mid-Levels escalator up the slope and get flung from the bamboo scaffolding of Wan Chai. Cross Victoria Harbour on the Star Ferry and climb Victoria Peak on the Peak Tram; on the square road, the neon of Temple Street blinks to a beat.',
+    note: 'There’s a milk tea stain in the corner of this page, and a Star Ferry ticket is caught between the pages. In the margin: ‘Hong Kong has no room, so the city grows upwards: the towers stand so close that the sky between them is just a strip. You climb those gaps by bouncing wall to wall, but it’s not the one who rushes who gets up, it’s the one who keeps the rhythm. Eat the tart while it’s warm; press without waiting.’',
+    facts: [
+      { title: 'The escalator', text: 'The Central–Mid-Levels escalator opened in 1993; at over 800 metres it is the world’s longest covered outdoor escalator system. It runs downhill in the morning, then uphill until midnight.' },
+      { title: 'Star Ferry', text: 'Since the late 19th century the green-and-white Star Ferry boats have carried passengers across Victoria Harbour between Kowloon and Hong Kong Island. The crossing takes about ten minutes.' },
+      { title: 'Egg tart', text: 'Hong Kong’s egg tart grew out of the British custard tart and spread through the tea cafés in the middle of the 20th century. Flaky pastry or shortcrust, it’s eaten with milk tea.' },
+    ],
+    secret: { title: 'Bamboo scaffolding', text: 'In Hong Kong even skyscrapers are scaffolded with bamboo. Workers tie the poles with nylon strips; the scaffold is lighter than steel and quick to put up, and it bends in a storm but doesn’t break.' },
+    hints: [
+      'Mong Kok: in the narrow shaft between the two towers, jump again and again and bounce wall to wall to the top; the keepsake is on the roof. The cracked pavement of the neon street crumbles under you: keep running.',
+      'Mid-Levels: the escalator pushes you forward; jump the spikes at the end of each flight. The shaft on the upper street is very narrow: the bounces come faster, so keep pressing.',
+      'Wan Chai: stand on the bamboo spring and jump when it creaks, or wait for it to fling you. The scaffolded tower has two shafts: bounce from the lower one onto the ledge, then up the upper one; the keepsake is at the top.',
+      'Victoria Harbour: drop onto the Star Ferry and it carries you to Central. The skyscraper’s cracked steps crumble under you: keep jumping from step to step.',
+      'Peak Tram: jump aboard the tram and it crosses the spiked valley. There are spikes under the cracked steps up to the peak: keep jumping. The square gate is at the end of the road.',
+    ],
+    npcs: [
+      { name: 'Master Kwok the Tart Baker', text: 'Jo san! My egg tart’s pastry is layer on layer, and the filling trembles while it’s warm. I dropped three tarts along the road: one on the tower roof in Mong Kok, one on top of the scaffolded tower in Wan Chai, the last on the viewing terrace of Victoria Peak.' },
+      { name: 'Auntie Siu Fong', text: 'The Mid-Levels escalator runs downhill in the morning, then uphill until midnight; I’ve ridden it to work for thirty years. There are spikes at the end of each flight: the belt pushes you, so jump when you reach the edge. The shaft up there is very narrow: the bounces come faster, so don’t stop pressing.' },
+      { name: 'Ka-ho the Scaffolder', text: 'Here even a skyscraper’s scaffolding is built of bamboo and tied with nylon strips. Stand on the bamboo and jump when it creaks. At the foot of the tower’s lower shaft, look to your right: someone forgot an old stamp in a dark gap.' },
+      { name: 'Uncle Chung the Tram Driver', text: 'The Peak Tram has climbed the hill since 1888; I’ve driven these cars for forty years. Cross the valley by tram, then don’t stop on the cracked steps, go up to the top. The square gate is at the end of the road.' },
+    ],
+    quips: ['Up before the tart gets cold, try again!', 'The Star Ferry leaves every ten minutes; try once more.', 'Have a cup of milk tea and try again.', 'Bamboo bends but never breaks; up you get!'],
+  },
+  chicago: {
+    subtitle: 'Bascule bridges, the L and skyscraper shafts',
+    item: 'Deep-Dish Pizza',
+    nickname: 'The Windy City',
+    intro: 'Wait for the bascule bridge to come down on the Riverwalk, then bounce from wall to wall up the narrow shaft between the Wrigley Building and Tribune Tower to the roof. Ride the elevated L train in the Loop and climb between the arrows in the shaft of the Rookery. Climb up between the corncob towers of Marina City and run across the cracked skybridge to Willis Tower. At Navy Pier, leap from the Ferris wheel’s cabins onto the pier tower. On the square road, the water columns of Buckingham Fountain carry you from tier to tier.',
+    note: 'An L train ticket and a greasy pizza napkin are caught between these pages. In the margin: ‘In Chicago the bridges go up, the trains pass over your head and the skyscrapers turn the sky into a narrow shaft. Don’t rush in a shaft: wait for your moment, then jump again and again.’',
+    facts: [
+      { title: 'The Chicago River', text: 'A canal opened in 1900 reversed the flow of the Chicago River; it no longer flows into Lake Michigan but away from it. Downtown has dozens of bascule bridges, and every year on St. Patrick’s Day the river is dyed green.' },
+      { title: 'The L', text: 'Chicago’s first elevated railway opened in 1892. The tracks that ring downtown gave the district its name: the Loop. Trains still run above the streets and between the buildings today.' },
+      { title: 'Willis Tower', text: 'It opened in 1973 as the Sears Tower; at 442 metres it was the tallest building in the world for more than twenty years. The Skydeck on the 103rd floor has glass balconies that stick out from the façade.' },
+    ],
+    secret: { title: 'Ferris’s Wheel', text: 'The engineer George Ferris built the first Ferris wheel for the 1893 World’s Fair in Chicago; it was meant as an answer to the Eiffel Tower in Paris. Big wheels are still called “Ferris wheels” after him.' },
+    hints: [
+      'Riverwalk: jump the dry pit and dash in mid-air. Wait while the bascule bridge is up and run when it comes down; if you fall, you’ll swim. In the shaft between Wrigley and Tribune, press jump again and again: you bounce from wall to wall.',
+      'The Loop: jump aboard the L train and don’t jump under the spiked girder. In the Rookery’s shaft, bounce once the arrow has passed. Don’t stop on the cracked planks in the trench: run.',
+      'Marina City: enter the shaft through the passage at the foot of the corncob; arrows come from both sides in turn, so bounce between them. At the top, run across the cracked skybridge to Willis Tower without stopping. Clear the spiked pit with jump + dash.',
+      'Navy Pier: jump onto the Ferris wheel cabin at its lowest, leap to the other cabin when it comes alongside, and cross from the top to the pier tower. If you fall, swim to the shore. The square gate is at the end of the pier.',
+    ],
+    npcs: [
+      { name: 'Rocco the Pizza Maker', text: 'Ciao, welcome! I bake deep-dish pizza in a deep pan: the dough climbs right up the sides, the cheese goes underneath and the tomato sauce on top. I dropped three slices along the road: one on the roof of Tribune Tower, one on top of Willis Tower, the last on the tower beside the Ferris wheel at Navy Pier.' },
+      { name: 'Darnell the Motorman', text: 'The L wraps around the heart of the city like a ring; we call that ring the Loop. Jump aboard the train and keep your head down under the spiked girder of the upper track. When you come out of the Rookery’s shaft, climb down from the low wing and look behind you: someone forgot an old stamp in a dark gap.' },
+      { name: 'Auntie Ewa the Window Washer', text: 'The two towers of Marina City look like corncobs; the lower floors are a car park and the upper ones are homes. I wash their windows. In the shaft the arrows come from both sides in turn: let one pass, then bounce. The skybridge planks are cracked; if you stand on them, they give way.' },
+      { name: 'Walt the Wheel Operator', text: 'Navy Pier opened in 1916; it reaches almost a kilometre into Lake Michigan. My Ferris wheel turns in the middle of the pier. Jump when a cabin comes down to its lowest; if you fall, you’ll swim to the shore. The square gate is at the end of the pier, with Grant Park’s fountain beyond it.' },
+    ],
+    quips: ['The bridge always comes back down, and so should you!', 'Have a slice of deep-dish and try again.', 'The L always comes round again; try again.', 'Chicago was rebuilt after the great fire; you can try again too.'],
+  },
 }
 
 export const STORY_EN: { title: string; text: string }[] = [

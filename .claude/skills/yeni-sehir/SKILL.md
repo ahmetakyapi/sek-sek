@@ -15,6 +15,10 @@ Bir şehir ~30 dosyaya dokunur. İskeleti `scripts/new-city.ts` yazar. Neyin eks
 
 ## 0. Karar (sormadan ver, raporda gerekçele)
 
+- **Zorlu bölüm zorunlu (15 Aralık 2026):** yeni şehir Zor ya da Çok Zor; bacalar (baca sekmesi) ve zamanlama ile kurulur,
+  `game/challenge.ts` ölçer (`.claude/rules/bolumler.md` "Zorlu bölüm"). Hızlı yol: iskelet → boss kaydı → şehir başına bir
+  `level-designer` (harita + o şehrin metin blokları + madalya) ve iki şehrin çizimi tek `artist`te, paralel; ana oturum birleştirir.
+
 - **Şehir:** oyunda olmayan bir il seç (`LEVELS` id listesi: `npx tsx -e "import {LEVELS} from './game/levels'; console.log(LEVELS.map(l=>l.id).join(' '))"`).
   Şehri kendine has kılan dört gerçek yer seç (ana yolun dört parçası) ve meydan yolu için bir yer daha.
 - **Zorluk:** etiket ve boss kademesi birlikte seçilir: Kolay → kademe 1, Orta → 2, Zor ve Çok Zor → 3.

@@ -9,8 +9,10 @@
  *   npx tsx scripts/degisen.ts --hepsi         bütün testler, bütün şehirler (motor değişikliğinde yayın öncesi, ya da elle)
  *
  * Değişen dosyalar: tabandan bu yana commit'ler + commit'lenmemiş değişiklikler + izlenmeyen yeni dosyalar.
- * Test seçimi import çizgesiyle: bir test, değişen dosyayı doğrudan ya da dolaylı içe aktarıyorsa (`@/…`, göreli yol, `import()`,
- * `require`) ya da kaynağında o yolu dize olarak okuyorsa (`readFileSync('game/render.ts')`, `../drizzle`) koşar.
+ * Test seçimi import çizgesiyle: bir test, değişen dosyayı **doğrudan** içe aktarıyorsa (`@/…`, göreli yol, `import()`, `require`;
+ * `tests/` altındaki yardımcıları üstünden de) ya da kaynağında o yolu dize olarak okuyorsa (`readFileSync('game/render.ts')`,
+ * `../drizzle`) koşar. Dolaylı zincir izlenmez (15 Aralık 2026, kullanıcı: "sadece ilgili tutarlı testleri koşsun, gereksiz test
+ * koşmasın"): `sim.ts` değişince 37 değil 12 test koşar. Şehir verisi (`cities/`, `finales/`, `stories/`) yalnız `DATA_TESTS`'i koşar.
  * Yapılandırma (package.json, kilit dosyası, tsconfig, vitest ayarı, CI, bu seçici) değişirse bütün testler koşar.
  * Şehir seçimi `ci-cities.ts` ile aynı: şehir dosyası değişen şehir + motor değiştiyse nöbetçiler; her birinde bölüm çözücüsü,
  * yeniden doğuş ve boss botu (dört bot) koşar.
@@ -97,7 +99,19 @@ function resolveImport(from: string, spec: string): string | null {
   return null
 }
 
-/** test dosyası → okuduğu bütün yerel dosyalar (dolaylı importlar dahil) ve kaynağında dize olarak geçen yollar */
+/** şehir verisi değişince koşan testler: her şehrin haritasını, metnini ve diyaloğunu dolaşanlar */
+export const DATA_TESTS = ['tests/sim.test.ts', 'tests/story.test.ts', 'tests/checkText.test.ts', 'tests/books.test.ts', 'tests/courses.test.ts']
+const DATA = /^game\/(cities|finales|stories)\//
+
+/** Değişen dosyalara göre koşacak testler. deps: testin doğrudan okuduğu dosyalar (kendisi ve tests/ yardımcıları dahil) */
+export function pickTests(graph: Map<string, { deps: Set<string>; paths: string[] }>, touched: string[]): string[] {
+  return [...graph]
+    .filter(([t, g]) => touched.some((f) => g.deps.has(f) || g.paths.some((p) => f === p || f.startsWith(p + '/')) || (DATA.test(f) && DATA_TESTS.includes(t))))
+    .map(([t]) => t)
+    .sort()
+}
+
+/** test dosyası → doğrudan okuduğu yerel dosyalar (tests/ yardımcılarının okudukları dahil) ve kaynağında dize olarak geçen yollar */
 function testDeps(): Map<string, { deps: Set<string>; paths: string[] }> {
   const files: string[] = []
   for (const d of DIRS) walk(join(ROOT, d), files)
@@ -115,9 +129,15 @@ function testDeps(): Map<string, { deps: Set<string>; paths: string[] }> {
   }
   const out = new Map<string, { deps: Set<string>; paths: string[] }>()
   for (const t of files.filter((f) => /^tests\/.*\.test\.ts$/.test(f))) {
+    // testin kendisi ve tests/ altındaki yardımcıları; bunların doğrudan importları (daha derin zincir izlenmez)
     const deps = new Set<string>([t])
     const stack = [t]
-    while (stack.length) for (const n of edges.get(stack.pop()!) ?? []) if (!deps.has(n)) (deps.add(n), stack.push(n))
+    while (stack.length)
+      for (const n of edges.get(stack.pop()!) ?? []) {
+        if (deps.has(n)) continue
+        deps.add(n)
+        if (n.startsWith('tests/')) stack.push(n)
+      }
     // fs ile okunan yollar: 'game/render.ts', '../drizzle' gibi dize sabitleri
     const paths: string[] = []
     for (const d of deps) {
@@ -147,10 +167,7 @@ export function plan(base: string, all: boolean, ids: string[]): Plan {
   if (whole) return { base, files, tests: null, cities, why: `${whole} değişti: bütün testler` }
   const graph = testDeps()
   const touched = files.filter((f) => CODE.test(f) || f.startsWith('drizzle/') || f.startsWith('public/'))
-  const tests = [...graph]
-    .filter(([, g]) => touched.some((f) => g.deps.has(f) || g.paths.some((p) => f === p || f.startsWith(p + '/'))))
-    .map(([t]) => t)
-    .sort()
+  const tests = pickTests(graph, touched)
   return { base, files, tests, cities, why: engine ? 'motor değişti: nöbetçi şehirler de' : 'import çizgesi' }
 }
 
