@@ -243,6 +243,8 @@ export interface Save {
   etkinlik?: EventMark | null
   /** Kum Saati: bu haftanın en iyi koşusu (çok kesit, eşitse kısa süre; lib/kumsaati.ts) */
   kumsaati?: KumMark | null
+  /** eski haritadaki ilerlemesi bir kez silinen şehirler (WIPED_CITIES) */
+  wiped?: string[]
   /** mağazada alınan aksesuarlar: "uktun:fiyonk" (yolcuya özgü); düz kimlik ("fes") karakter ayrımından önce alınmış, iki yolcuya da açık */
   owned?: Record<string, boolean>
   /** eski kayıtta takılı tek aksesuar (yeni kayıtta `kit`; kitFor ikisini de okur) */
@@ -392,7 +394,35 @@ export function normalizeSave(parsed: Partial<Save>): Save {
   // karakter başına kılık: ortak kombin ve atkı, ilk geçişte iki karaktere de kopyalanır (hiçbir şey kaybolmaz; geçersiz parça boş kalır)
   if (!s.kits && (s.kit || s.accessory)) s.kits = Object.fromEntries(HEROES.map((h) => [h, kitFor(h, s.kit, s.accessory)])) as Save['kits']
   if (!s.scarfs && s.scarf && s.scarf !== 'al') s.scarfs = { uktun: s.scarf, memo: s.scarf }
-  return s
+  return wipeOldCities(s)
+}
+
+/**
+ * Haritası baştan kurulan şehirler: eski haritada yapılan ilerleme (rekor, hatıra, pul, nazar, boss, kurallı ve %100
+ * koşular) bir kez silinir, şehir hiç oynanmamış gibi açılır (16 Aralık 2026, kullanıcı: "Chicago ve Hong Kong'u
+ * oynayanların bölümleri silinsin, herkes oynamamış gibi olsun"). "Harita sürümü" kuralının tek istisnası; yeni haritada
+ * koşulan rekor kalır. Sunucudaki satırları göç 0013 siler.
+ */
+export const WIPED_CITIES = ['chicago', 'hongkong']
+
+export function wipeOldCities(s: Save): Save {
+  const todo = WIPED_CITIES.filter((id) => !s.wiped?.includes(id))
+  if (!todo.length) return s
+  const gone = todo.filter((id) => s.best[id]?.v !== cityVersion(id) || !s.best[id])
+  const keep = <T,>(r: Record<string, T> | undefined, own: (k: string) => boolean) => (r ? Object.fromEntries(Object.entries(r).filter(([k]) => !own(k))) : r)
+  const city = (k: string) => gone.includes(k)
+  const prefix = (k: string) => gone.some((id) => k.startsWith(`${id}:`))
+  return {
+    ...s,
+    best: keep(s.best, city) ?? {},
+    stamps: keep(s.stamps, city) ?? {},
+    charms: keep(s.charms, city) ?? {},
+    bosses: keep(s.bosses, city) ?? {},
+    bossLog: keep(s.bossLog, city),
+    full: keep(s.full, city),
+    rules: keep(s.rules, prefix),
+    wiped: [...(s.wiped ?? []), ...todo],
+  }
 }
 
 /** karakterin takılı kombini */
@@ -413,7 +443,7 @@ const mergeLooks = (local: Save['looks'], cloud: Save['looks']): Save['looks'] =
 }
 
 /** Buluta giden kısım: ilerleme ve kimlik seçimleri. Cihaza ait ayarlar (ses, tuşlar, dil, oturum) yerelde kalır. */
-const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'bossLog', 'scarf', 'daily', 'weekly', 'rush', 'character', 'seenStory', 'tutorial', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'outfits', 'scarfs', 'heroSeen', 'sawEnding', 'bookEndings', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains', 'kupa', 'gorev', 'odul', 'etkinlik', 'kumsaati'] as const
+const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'bossLog', 'scarf', 'daily', 'weekly', 'rush', 'character', 'seenStory', 'tutorial', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'outfits', 'scarfs', 'heroSeen', 'sawEnding', 'bookEndings', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains', 'kupa', 'gorev', 'odul', 'etkinlik', 'kumsaati', 'wiped'] as const
 export const cloudPart = (s: Save) => Object.fromEntries(CLOUD_KEYS.map((k) => [k, s[k]])) as Partial<Save>
 
 /**
@@ -421,6 +451,9 @@ export const cloudPart = (s: Save) => Object.fromEntries(CLOUD_KEYS.map((k) => [
  * süre ve bütün hatıralar, pul / nazar / boss birleşimi, görev sayaçlarının büyüğü, Boss Rush'ın iyisi.
  */
 export function mergeSaves(local: Save, cloud: Save): Save {
+  // eski haritanın ilerlemesi bulut ya da başka cihaz yoluyla geri gelmez
+  local = wipeOldCities(local)
+  cloud = wipeOldCities(cloud)
   const best: Record<string, Best> = { ...cloud.best }
   for (const [id, b] of Object.entries(local.best)) {
     const c = best[id]
@@ -467,6 +500,7 @@ export function mergeSaves(local: Save, cloud: Save): Save {
     kumsaati: mergeKum(local.kumsaati, cloud.kumsaati),
     // günlük hak cihazlar arasında da tek: en son başlanan gün kalır
     dailyTry: (local.dailyTry ?? '') > (cloud.dailyTry ?? '') ? local.dailyTry : cloud.dailyTry,
+    wiped: [...new Set([...(local.wiped ?? []), ...(cloud.wiped ?? [])])],
     stats: mergeStats(local.stats, cloud.stats),
     feats: { ...cloud.feats, ...local.feats },
     ach: { ...cloud.ach, ...local.ach },
@@ -705,5 +739,5 @@ export function cleanIncoming(raw: Record<string, unknown>): Partial<Save> {
       const items = b.items as unknown[]
       best[id] = { ...(b as unknown as Best), items: [0, 1, 2].map((i) => items[i] === true) }
     }
-  return { ...(raw as Partial<Save>), ...(raw.character == null || isCharacterId(raw.character) || raw.character === 'ayla' || raw.character === 'kerem' ? {} : { character: null }), heroSeen: cleanHeroSeen(raw.heroSeen), bookEndings: cleanBookEndings(raw.bookEndings), looks: cleanLooks(raw.looks), outfits: cleanOutfits(raw.outfits), trio: cleanTrio(raw.trio), story: cleanStory(raw.story), cark: cleanCark(raw.cark), quiz: cleanQuiz(raw.quiz), kule: cleanTower(raw.kule), chains: cleanChains(raw.chains), kupa: cleanKupa(raw.kupa), gorev: cleanProgress(raw.gorev), odul: cleanRewards(raw.odul), etkinlik: cleanEvent(raw.etkinlik), kumsaati: cleanKum(raw.kumsaati), best, stamps: flags(raw.stamps), charms: flags(raw.charms), bosses: flags(raw.bosses), bossLog: cleanBossLog(raw.bossLog), unlocked: Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(LEVELS.length - 1, raw.unlocked as number)) : 0 }
+  return { ...(raw as Partial<Save>), ...(raw.character == null || isCharacterId(raw.character) || raw.character === 'ayla' || raw.character === 'kerem' ? {} : { character: null }), heroSeen: cleanHeroSeen(raw.heroSeen), bookEndings: cleanBookEndings(raw.bookEndings), looks: cleanLooks(raw.looks), outfits: cleanOutfits(raw.outfits), trio: cleanTrio(raw.trio), story: cleanStory(raw.story), cark: cleanCark(raw.cark), quiz: cleanQuiz(raw.quiz), kule: cleanTower(raw.kule), chains: cleanChains(raw.chains), kupa: cleanKupa(raw.kupa), gorev: cleanProgress(raw.gorev), odul: cleanRewards(raw.odul), etkinlik: cleanEvent(raw.etkinlik), kumsaati: cleanKum(raw.kumsaati), wiped: Array.isArray(raw.wiped) ? raw.wiped.filter((x): x is string => typeof x === 'string').slice(0, 20) : undefined, best, stamps: flags(raw.stamps), charms: flags(raw.charms), bosses: flags(raw.bosses), bossLog: cleanBossLog(raw.bossLog), unlocked: Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(LEVELS.length - 1, raw.unlocked as number)) : 0 }
 }

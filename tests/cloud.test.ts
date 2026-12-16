@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS } from '../game/levels'
 import { cityVersion } from '../lib/mapVersion'
-import { kitOf, scarfIdOf, MAP_VERSION, ackMapNews, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, type Save } from '../lib/storage'
+import { kitOf, scarfIdOf, MAP_VERSION, ackMapNews, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
 
 const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 
@@ -238,5 +238,45 @@ describe('karakter başına görünüm (saç, ten, kıyafet, ifade, duruş)', ()
     const s = save({ looks: { uktun: { hs: 'at', hc: 'mavi', sk: 'bal', oc: 'mor', op: 'yildiz', ey: 'yesil', ex: 'neseli', st: 'bel', rs: 'tirisa' }, memo: { hs: 'topuz', hc: 'siyah', sk: 'esmer', oc: 'krem', op: 'ekose', ey: 'altin', ex: 'kurnaz', st: 'bagli', rs: 'omuz' } } })
     expect(JSON.stringify(cloudPart(s).looks).length).toBeLessThan(400)
     expect(clearProgress(s).looks).toBeUndefined()
+  })
+})
+
+describe('baştan kurulan şehirler (Chicago, Hong Kong)', () => {
+  const old = (): Save => ({
+    ...defaultSave(),
+    best: { chicago: { timeMs: 90000, deaths: 1, items: [true, true, false], v: 'eski' }, istanbul: { timeMs: 80000, deaths: 0, items: [true, true, true], v: cityVersion('istanbul') } },
+    stamps: { chicago: true, istanbul: true },
+    charms: { hongkong: true },
+    bosses: { chicago: true },
+    full: { chicago: 99000 },
+    rules: { 'chicago:tekcan': 100000, 'istanbul:tekcan': 90000 },
+  })
+
+  it('eski haritadaki ilerleme bir kez silinir, öteki şehirler kalır', () => {
+    const s = normalizeSave(old())
+    expect(s.best.chicago).toBeUndefined()
+    expect(s.best.istanbul).toBeDefined()
+    expect(s.stamps).toEqual({ istanbul: true })
+    expect(s.charms).toEqual({})
+    expect(s.bosses).toEqual({})
+    expect(s.full).toEqual({})
+    expect(s.rules).toEqual({ 'istanbul:tekcan': 90000 })
+    expect(s.wiped).toEqual(['chicago', 'hongkong'])
+  })
+
+  it('yeni haritadaki rekor silinmez, işaretli kayıt yeniden silinmez', () => {
+    const fresh = { ...old(), best: { chicago: { timeMs: 120000, deaths: 0, items: [true, false, false], v: cityVersion('chicago') } } }
+    expect(wipeOldCities(fresh).best.chicago?.timeMs).toBe(120000)
+    expect(wipeOldCities(fresh).stamps.chicago).toBe(true)
+    const done = { ...old(), wiped: ['chicago', 'hongkong'] }
+    expect(wipeOldCities(done)).toBe(done)
+  })
+
+  it('eski bulut kaydı birleşince silinen ilerleme geri gelmez', () => {
+    const local = normalizeSave(old())
+    const m = mergeSaves(local, old())
+    expect(m.best.chicago).toBeUndefined()
+    expect(m.stamps.chicago).toBeUndefined()
+    expect(m.wiped).toEqual(['chicago', 'hongkong'])
   })
 })

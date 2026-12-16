@@ -51,6 +51,11 @@ nazar, boss ve **sıralama** yerinde kalır (kullanıcı kararı, 14 Kasım 2026
 "Yolda Neler Değişti" notunda ve şehir listesinde "Yenilendi" rozetiyle görünür (`isRenewed`, `mapNews` / `ackMapNews`),
 oyuncu yeniden oynayınca rozet kalkar. Eski hayalet koşu yeni haritada gösterilmez. Skor anahtarı kalıcıdır
 (`scoreKey`: `istanbul@s`); cihazdaki rekorlar girişte tabloya aktarılır (`syncBests`).
+**Tek istisna: baştan kurulan şehir (16 Aralık 2026, kullanıcı: "Chicago ve Hong Kong'u oynayanların bölümleri silinsin, herkes oynamamış gibi olsun").**
+`lib/storage.ts` `WIPED_CITIES` (chicago, hongkong): `wipeOldCities` kaydı yüklerken (`normalizeSave`) ve buluttan birleşirken (`mergeSaves`, iki taraf da) eski
+haritadaki rekoru, hatıraları, pul, nazar, boss, boss hafızası, %100 ve kurallı koşuları bir kez siler; kayda `wiped` işareti yazılır (bulutta da), yeni haritada koşulan
+rekor (`v === cityVersion`) kalır. Sunucuda göç `0013` aynı şehirlerin satırlarını sabit sınır tarihinden (yeni haritanın yayına girdiği an) önce yazılmışsa siler: göç her
+dağıtımda koştuğu için tarih sabit olmalı, yoksa yeni koşular da gider. Yeni bir şehri böyle sıfırlamak kullanıcı isterse yapılır: listeye ekle, yeni göç yaz.
 
 **Skor tablosu.** Oyuncu başına şehir başına tek satır: en iyi süre (ve o koşunun düşüş/hatırası), bütün koşulardaki en az
 düşüş (`min_deaths`) ve en çok hatıra (`max_items`) ayrı tutulur, her bitiriş `plays`'i artırır. Sıralama filtresi sağ
