@@ -4,12 +4,12 @@ import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import { NextRequest } from 'next/server'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { CHALLENGES } from '../game/challenges'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { World } from '../game/sim'
-import { BOSS_FLOOR_MS, minScoreMs, minTimeMs } from '../lib/antiCheat'
-import { dailyBoss, dailyRun, istanbulDay, shiftDay, tournamentFor, tournamentWeek } from '../lib/extras'
+import { BOSS_FLOOR_MS, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
+import { dailyBoss, dailyRun, dailyScore, istanbulDay, netTime, shiftDay, tournamentFor, tournamentIds, tournamentWeek } from '../lib/extras'
 import { cityOfWeek, eventFor, mondayOf, monthCityKey, seasonBoardKeys, seasonBoardPoints, weekCityKey, weekMonth } from '../lib/gorevler'
 import { KUM_BANK, kumBonusMs, kumCourse, kumKey, kumOrder, kumWeek } from '../lib/kumsaati'
 import { runPoints } from '../lib/points'
@@ -87,7 +87,14 @@ beforeAll(async () => {
   await migrate(migrations.filter((f) => f >= '0005'))
 })
 
+/** tarihe bağlı testler kendi gününde koşar: eski düzen 16 Aralık 2026'da, Turnuva 2.0 ve net Günlük 23 Aralık 2026'da */
+const pinDay = (iso: string) => {
+  beforeAll(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date(iso) }))
+  afterAll(() => void vi.useRealTimers())
+}
+
 describe('skor tablosu', () => {
+  pinDay('2026-12-16T09:00:00Z')
   it('eski sürümlerin skorları kalıcı anahtara taşınır, en iyiler birleşir; sıralama güncellemede silinmez', async () => {
     expect((await get('level=bursa')).scores[0]).toMatchObject({ name: 'Bora', timeMs: 61000 })
     const izmir = await get('level=izmir')
@@ -414,6 +421,93 @@ describe('skor tablosu', () => {
     // şehir ve kural satırları sezon puanına girmez
     expect(keys.some((k) => k.endsWith('@s') || k.startsWith('kural:'))).toBe(false)
     expect((await get('level=sezon&month=2026-13')).total ?? 0).toBe(0)
+  })
+})
+
+describe('Turnuva 2.0, net süre ve genel sıralama (23 Aralık 2026)', () => {
+  pinDay('2026-12-23T09:00:00Z')
+  const Q = ['Deniz', 'Ece', 'Fırat', 'Gül'].map((name, i) => ({ id: `00000000-0000-4000-8000-0000000002${String(i).padStart(2, '0')}`, name, token: `t2-${i}-`.padEnd(40, 'q') }))
+  beforeAll(async () => {
+    for (const p of Q) {
+      await pg.query(`insert into seksek_players (id, name, name_key, password_hash) values ($1, $2, $3, 'x')`, [p.id, p.name, p.name.toLocaleLowerCase('tr')])
+      await pg.query(`insert into seksek_sessions (player_id, token_hash) values ($1, $2)`, [p.id, sha(p.token)])
+    }
+  })
+  const week = '2026-H52'
+  const lv = (id: string) => ALL_LEVELS.find((l) => l.id === id)!
+
+  it('aşama şehirdir: ham süre sınırı geçer, net süre yazılır; sıra toplam net, eşitse az düşüş; bitirmeyen Yolda', async () => {
+    expect(tournamentWeek(istanbulDay(new Date()))).toBe(week)
+    const ids = tournamentIds(week)
+    const floor = (c: string) => minScoreMs(`turnuva:${week}:${c}`)
+    const all = (c: string) => ({ items: pickupsOf(lv(c)).items, stamp: pickupsOf(lv(c)).stamp, charm: pickupsOf(lv(c)).charm })
+    const go = (p: (typeof Q)[number], city: string, raw: number, extra: Record<string, unknown> = {}) =>
+      post({ level: 'turnuva', week, city, playerId: p.id, token: p.token, timeMs: raw, deaths: 0, items: 0, ...extra })
+    // eski biçim (mücadele kimliği), haftada olmayan şehir, fizikten hızlı ham süre, şehirde olmayan toplanan reddedilir
+    expect((await post({ level: 'turnuva', week, challenge: CHALLENGES[0].id, playerId: Q[0].id, token: Q[0].token, timeMs: 90000, deaths: 0, items: 0 })).status).toBe(400)
+    expect((await go(Q[0], LEVELS.find((l) => !ids.includes(l.id))!.id, 200000)).status).toBe(400)
+    expect((await go(Q[0], ids[0], floor(ids[0]) - 1)).status).toBe(422)
+    expect((await go(Q[0], ids[0], floor(ids[0]) + 1000, { items: 4 })).status).toBe(400)
+    // net süre ham süreden kısa olsa da hile önleme ham süreye bakar: sınırın hemen üstündeki ham koşu kabul edilir
+    expect((await go(Q[3], ids[0], floor(ids[0]) + 1000, all(ids[0]))).status).toBe(200)
+    // Deniz her şeyi toplar ama Ece'den 1 sn yavaş koşar: net süresiyle önde; Fırat Ece'yle aynı net süre, daha çok düşüş
+    for (const c of ids) {
+      await go(Q[0], c, floor(c) + 41000, all(c))
+      await go(Q[1], c, floor(c) + 40000)
+    }
+    for (const [i, c] of ids.entries()) {
+      const r = await go(Q[2], c, floor(c) + 40000, { deaths: 2 })
+      if (i === 2) expect(r.j).toMatchObject({ week: { rank: 3, players: 3 } })
+    }
+    // kötü bir koşu en iyisini ve dökümünü bozmaz
+    await go(Q[0], ids[0], floor(ids[0]) + 90000)
+    const b = await get(`level=turnuva&week=${week}`)
+    expect(b.scores.map((r) => r.name)).toEqual(['Deniz', 'Ece', 'Fırat'])
+    const raw = ids.reduce((a, c) => a + floor(c) + 41000, 0)
+    const net = ids.reduce((a, c) => a + netTime(floor(c) + 41000, all(c)), 0)
+    expect(b.scores[0]).toMatchObject({ timeMs: net, rawMs: raw, keeps: ids.reduce((a, c) => a + all(c).items, 0) })
+    expect(b.scores[1]).toMatchObject({ timeMs: ids.reduce((a, c) => a + floor(c) + 40000, 0), keeps: 0, deaths: 0 })
+    expect(b.scores[2]).toMatchObject({ deaths: 6 })
+    // Gül tek aşama bitirdi: Yolda listesinde
+    const road = await get(`level=turnuva&week=${week}&yolda=1`)
+    expect(road.scores.map((r) => r.name)).toEqual(['Gül'])
+    expect(road.scores[0]).toMatchObject({ n: 1 })
+    // eski haftalar eski düzende okunur
+    expect((await get('level=turnuva&week=2026-H50')).scores.some((r) => r.name === 'Deniz')).toBe(false)
+  })
+
+  it('Günlük net süre: sunucu ham süreden skoru hesaplar, toplanan her şey süreyi düşürür; eski istemci olduğu gibi yazılır', async () => {
+    const day = istanbulDay(new Date())
+    const run = dailyRun(day, ALL_LEVELS)
+    const has = pickupsOf(lv(run.levelId))
+    const floor = minScoreMs(`gunluk:${day}`)
+    const raw = floor + 60000
+    const go = (p: (typeof Q)[number], extra: Record<string, unknown>) => post({ level: 'gunluk', day, playerId: p.id, token: p.token, timeMs: raw, deaths: 0, items: 0, ...extra })
+    expect((await go(Q[0], { rawMs: floor - 1 })).status).toBe(422)
+    expect((await go(Q[0], { rawMs: raw, items: has.items + 1 })).status).toBe(400)
+    const p = { items: has.items, stamp: has.stamp, charm: has.charm }
+    expect((await go(Q[0], { rawMs: raw, ...p })).status).toBe(200)
+    expect((await go(Q[1], { rawMs: raw })).status).toBe(200)
+    expect((await go(Q[2], {})).status).toBe(200) // rawMs yok: eski istemci
+    const d = await get(`level=gunluk&day=${day}`)
+    const deniz = d.scores.find((r) => r.name === 'Deniz')!
+    expect(deniz).toMatchObject({ timeMs: dailyScore(run.rule, raw, 0, p.items, day, p), keeps: p.items, stamps: Number(p.stamp), charms: Number(p.charm) })
+    expect(deniz.rawMs).toBe(raw)
+    expect(d.scores.find((r) => r.name === 'Ece')).toMatchObject({ timeMs: dailyScore(run.rule, raw, 0, 0, day), rawMs: raw })
+    expect(d.scores.find((r) => r.name === 'Fırat')).toMatchObject({ timeMs: raw })
+    const order = d.scores.map((r) => r.name)
+    expect(order.indexOf('Deniz')).toBeLessThan(order.indexOf('Ece'))
+  })
+
+  it('genel sıralama: eşit şehir sayısında toplam süresi kısa olan önde; satır şehir sayısını ve toplam süreyi taşır', async () => {
+    await pg.query(`insert into seksek_scores (level, name, player_id, time_ms, deaths, items) values
+      ('izmir@s', 'Ece', $1, 300000, 0, 3), ('ankara@s', 'Ece', $1, 200000, 0, 3),
+      ('izmir@s', 'Fırat', $2, 100000, 0, 3), ('ankara@s', 'Fırat', $2, 150000, 0, 3),
+      ('izmir@s', 'Gül', $3, 900000, 0, 3)`, [Q[1].id, Q[2].id, Q[3].id])
+    const g = await get('level=genel&names=ece,fırat,gül')
+    expect(g.scores.map((r) => r.name)).toEqual(['Fırat', 'Ece', 'Gül'])
+    expect(g.scores[0]).toMatchObject({ cities: 2, timeMs: 250000 })
+    expect(g.scores[1]).toMatchObject({ cities: 2, timeMs: 500000 })
   })
 })
 

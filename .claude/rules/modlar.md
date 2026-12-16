@@ -145,9 +145,21 @@ gerçek koşu beklemek zorundadır: × 1,3 kullan. Ölçülmüş bir insan koşu
 elle çizilmiş zamanlama/bulmaca bölümleri, Mücadeleler listesinde kesitlerin altında kendi başlığıyla; ALL_CHALLENGES'tadır ama CHALLENGES'ta değil
 (turnuva, Günün Mücadelesi ve Gezgin Turu haftalık seçimi kaymasın). Liste ekranı geniş ekranda iki sütun (sol ve sağ dengeli, sıralama kendi alanında kayar). Skoru `mucadele:<id>` anahtarıyla aynı tabloda (genel sıralamaya girmez), en iyisi `save.challenges`. Mücadelede hatıra, pul ve nazar yoktur (`challengeLevel` kesitte ve elle çizilmiş parkurda kaldırır; 1 Aralık 2026). Skor yazılınca liste sıraları hemen yenilenir (`lib/listRanks.ts` `invalidateRanks`).
 
-**Haftalık Turnuva.** `lib/extras.ts` `tournamentFor(hafta)`: CHALLENGES'tan her hafta üç farklı şehrin kesiti (İstanbul
-saatiyle pazartesi-pazar). Skor `turnuva:<hafta>:<mücadele>`; GET `level=turnuva&week=` üçünü de bitirenleri toplam süreyle
-sıralar. Kapanmış haftaların ilk üçü oyuncu sayfasında kalıcı rozet. Cihazda `save.turnuva` (yalnız bu hafta).
+**Haftalık Turnuva.** Eski düzen (21 Aralık 2026 haftasından önce, aynen kalır): `lib/extras.ts` `tournamentFor(hafta)`, CHALLENGES'tan üç farklı şehrin kesiti,
+skor `turnuva:<hafta>:<mücadele>`. **Turnuva 2.0** (`TOURNAMENT2_FROM` 2026-12-21, 16 Aralık 2026, kullanıcı: "haftalık çok kötü"): üç **tam şehir**, kolaydan zora
+(`tournamentCities(pazartesi)`: Orta → Zor → haftanın tohumuyla Zor ya da Çok Zor), `ALL_LEVELS` havuzundan, zincirli (art arda iki hafta ortak şehir yok, zincir ilk haftadan),
+TASLAK şehir yok; havuz boyu `TOURNAMENT2_POOL` (yeni şehir eklenince gelecek bir pazartesiyle satır yaz). Zorluk etiketi canlı okunur: seçilmiş şehrin etiketi değişirse o hafta kayabilir.
+`tournamentIds(hafta)` iki düzeni tek yerden verir (sunucu, Sezon, Modlar kartı). Kilitli şehir de oynanır, sınırsız deneme; aşama başına **en iyi net süre** sayılır, toplam üçünün
+toplamı. Sıra: üçünü bitirenler toplam net süre, eşitse az düşüş, sonra erken bitiren; bitirmeyenler ayrı **Yolda** listesinde (kaç aşama). **Lig** (`leagueOf`, yüzdelik): Elmas ilk %5,
+Altın %20, Gümüş %50, gerisi Bronz (eşik yukarı yuvarlanır, lider hep Elmas). Ekran `components/Tournament.tsx` `TournamentHub` (aşama kartları: şehir, zorluk, en iyi net + ham ve indirim,
+▶ Oyna; toplam, lidere fark, lig rozeti, kalan süre, ilk 10 + Yolda), koşu `Game.tsx` `startTournamentCity` (`tournamentRef` dolu, `challengeRef` boş), bitiş `TournamentEnd` (net döküm).
+İz `save.turnuva` (`TournamentMark`, yalnız bu hafta; `detail` en iyi koşunun ham süresi, düşüşü ve toplananları, `mergeTournament` en iyiyle birlikte taşır). Kapanmış haftaların ilk üçü
+oyuncu sayfasında kalıcı rozet (iki düzende de). Menü denetiminde v2 ekranları `NOW=2026-12-23T12:00:00+03:00 ONLY==turnuva,=turnuva-sonu` ile görülür.
+
+**Net süre (16 Aralık 2026, kullanıcı: "toplanan şeyler süreyi düşürsün, hatıra toplamayan ile toplayan ayrışsın").** Tek sabit `PICKUP_SECONDS` (hatıra 5, pul 10, nazar 10 sn),
+saf işlevler `pickupBonusMs`, `netTime` (sıfırın altına inmez). Günlük Meydan Okuma'da `NET_DAILY_FROM` (2026-12-17) gününden: eksik hatıra cezası (`missingFor`) kalkar,
+`dailyAdjust` kural cezasından toplananları düşer (`dailyScore(…, { stamp, charm })`); önceki günler eski formülle aynı (`tests/extras.test.ts` "net süre"). Turnuva 2.0 her aşamada net süre.
+Bitiş ekranları (DailyEnd, TournamentEnd) "Net Süre" + Ham Süre + indirim satırları; HUD'da koşu sırasında yalnız hatıra indirimi görünür (turkuaz −N).
 
 **Günün Üçlüsü (21 Kasım 2026).** Bugün şeridinde üç iş: Günlük Meydan Okuma (tek hak), Günün Mücadelesi (`dailyMini(gün)`: CHALLENGES'tan kesit) ve
 Günün Boss'u (`dailyBoss(gün, LEVELS)`: boss arenası, `rushArena`); ikisi serbest tekrar, skor yalnız en iyi süre. Seçim tarihe bağlı ve zincirlidir

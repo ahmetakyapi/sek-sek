@@ -79,8 +79,8 @@ export const SOLVER_TIME: Record<string, number> = {
   semerkant: 98.0,
   sanfrancisco: 88.6,
   jaipur: 88.5,
-  hongkong: 107.7,
-  chicago: 90.8,
+  hongkong: 124.0,
+  chicago: 104.8,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */

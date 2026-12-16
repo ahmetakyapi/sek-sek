@@ -110,6 +110,23 @@ describe('derin su', () => {
     expect(w.deaths).toBe(0)
   })
 
+  it('suda zıplanmaz: açık suyun ortasında yüzeyden en çok bir karo kalkılır, kıyının dibinde kenara tırmanılır', () => {
+    const lake = ['                    ', ' P                  ', '###WWWWWWWWWWWWWW###', '###WWWWWWWWWWWWWW###', '###WWWWWWWWWWWWWW###', '####################']
+    const w = mk(lake)
+    w.player.x = 10 * T
+    w.player.y = 2 * T
+    step(w, 0.5)
+    expect(w.player.swim).toBe(true)
+    let top = w.player.y
+    for (let k = 0; k < 12; k++) {
+      step(w, 0.25, { jump: true }, true)
+      top = Math.min(top, w.player.y)
+    }
+    // yüzey 2. satırın tepesi: gövdenin üstü bir karodan fazla çıkmaz (eskiden ~3 karo sıçrıyordu)
+    expect(top).toBeGreaterThan(2 * T - w.player.h - T)
+    expect(w.player.dead).toBe(false)
+  })
+
   it('aşağı basan dalar (batmaktan hızlı); yan yüze takılan geçidin ağzına kayar', () => {
     const deep = ['            ', ' P          ', ...Array.from({ length: 8 }, () => '###WWWWW####'), '############']
     const sink = mk(deep)

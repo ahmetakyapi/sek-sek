@@ -55,6 +55,13 @@ export function loadSurfaces() {
 }
 
 const patterns: (CanvasPattern | null | undefined)[] = []
+
+/** Tarayıcı grafik belleğini boşaltınca (GPU sıfırlanması) önceden çizilmiş desenler boş kalır: hepsi yeniden kurulsun. */
+export function dropTerrainCaches() {
+  patterns.length = 0
+  GRAINS.clear()
+  SCRATCH = WASH = null
+}
 function materialPattern(c: Ctx, mat: Material | 'wood') {
   if (!surface?.ready) return null
   const i = mat === 'wood' ? 2 : mat === 'mossy' || mat === 'earth' ? 3 : mat === 'brick' || mat === 'canyon' ? 0 : 1

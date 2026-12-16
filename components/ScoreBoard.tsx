@@ -12,7 +12,7 @@ import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, plateOf } from '@/game/levels'
 import { cityThumb, scenePosition } from '@/game/paintings'
 import { nameFold } from '@/lib/playerName'
-import { DAILY_RULES, RAGE_RULES, FREE_RULES, extraMissing, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
+import { DAILY_RULES, LEAGUES, PICKUP_SECONDS, RAGE_RULES, FREE_RULES, dailyNet, extraMissing, leagueOf, tournamentV2, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
 import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
 import { kumOrder, kumWeek } from '@/lib/kumsaati'
 import { localize, useLang, useT } from '@/lib/i18n'
@@ -44,11 +44,20 @@ interface Row {
   found?: number
   /** şehir koşusunun en yüksek puanı (lib/points.ts); genelde şehirlerin toplamı */
   points?: number | null
-  /** Kum Saati: bitirilen kesit sayısı (`timeMs` o kesitlerin toplamı) */
+  /** Kum Saati: bitirilen kesit sayısı (`timeMs` o kesitlerin toplamı); Turnuva 2.0 "Yolda": bitirilen aşama */
   n?: number
+  /** net süreli tablolarda (günlük 17 Aralık 2026'dan, Turnuva 2.0) ham süre; `timeMs` net süredir */
+  rawMs?: number
 }
 
 const n = (x: number | null | undefined) => x ?? 0
+/** uzun süre okunur biçimde: "1 sa 12 dk", "12 dk 5 sn" (genel sıralamada şehirlerin toplam süresi) */
+function spanText(ms: number, t: (s: string, v?: Record<string, string | number>) => string) {
+  const s = Math.round(ms / 1000)
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  return h ? t('{h} sa {m} dk', { h, m }) : m ? t('{m} dk {s} sn', { m, s: s % 60 }) : t('{s} sn', { s })
+}
 /** adın baş harfi için sabit, sıcak bir renk (adın özetinden) */
 const AVATARS = ['#e07a5f', '#81b29a', '#f2cc8f', '#8ecae6', '#c8a2d6', '#f4a261', '#a8dadc', '#e9c46a']
 const nameHash = (name: string) => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
@@ -241,7 +250,7 @@ function BoardResults({
   const race = kind === 'city' && (!sort || sort === 'time') ? onRace : undefined
   const plural = (k: number, one: string, many: string) => (lng === 'en' ? `${k} ${k === 1 ? one : many}` : `${k} ${one}`)
   /** süreyle sıralanan tablolarda liderle fark gösterilir (genel, koleksiyon ve düşüş/hatıra sıralamasında yok) */
-  const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon' && kind !== 'sezon' && kind !== 'kumsaati' && kind !== 'ayin'
+  const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon' && kind !== 'sezon' && kind !== 'kumsaati' && kind !== 'ayin' && !extra?.yolda
   const lead = byTime ? rows.find((r) => r.rank === 1)?.timeMs : undefined
   /** lidere fark çubuğu: lider dolu, görünen en yavaş satır %15; aradakiler farka göre */
   const worst = lead === undefined ? 0 : Math.max(...rows.map((r) => r.timeMs ?? lead))
@@ -267,13 +276,31 @@ function BoardResults({
         t('{k} hatıra · {s} pul · {c} nazar · {b} boss', { k: n(r.keeps), s: n(r.stamps), c: n(r.charms), b: n(r.bosses) }),
       ]
     if (kind === 'genel') {
-      const sub = [plural(n(r.cities), t('şehir'), 'cities'), plural(n(r.items), t('hatıra'), 'keepsakes'), `✕${n(r.deaths)}`, formatTime(n(r.timeMs))]
-      if (sort === 'points') return [<>{n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR')}<span className="ml-1 text-[12px] text-muted">{t('puan')}</span></>, sub.join(' · ')]
-      if (sort === 'items') return [<>{n(r.items)}<span className="ml-0.5 text-[13px] text-muted">/{LEVELS.length * 3}</span></>, sub.filter((_, i) => i !== 1).join(' · ')]
-      if (sort === 'deaths') return [<>✕{n(r.deaths)}</>, sub.filter((_, i) => i !== 2).join(' · ')]
-      return [<>{n(r.cities)}<span className="ml-0.5 text-[13px] text-muted">/{LEVELS.length}</span></>, sub.filter((_, i) => i !== 0).join(' · ')]
+      // şehir sayısı tek başına durmaz: yanında o şehirlerdeki en iyi sürelerin toplamı (eşit şehirde az süre önde)
+      const span = spanText(n(r.timeMs), t)
+      const sub = [plural(n(r.cities), t('şehir'), 'cities'), plural(n(r.items), t('hatıra'), 'keepsakes'), `✕${n(r.deaths)}`, span, n(r.points) > 0 ? t('{p} puan', { p: n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR') }) : '']
+      if (sort === 'points') return [<>{n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR')}<span className="ml-1 text-[12px] text-muted">{t('puan')}</span></>, sub.slice(0, 4).join(' · ')]
+      if (sort === 'items') return [<>{n(r.items)}<span className="ml-0.5 text-[13px] text-muted">/{LEVELS.length * 3}</span></>, sub.filter((x, i) => x && i !== 1).join(' · ')]
+      if (sort === 'deaths') return [<>✕{n(r.deaths)}</>, sub.filter((x, i) => x && i !== 2).join(' · ')]
+      return [
+        <span key="c" className="inline-flex flex-col items-end leading-none">
+          <span>
+            {n(r.cities)}
+            <span className="ml-0.5 text-[13px] text-muted">/{LEVELS.length}</span>
+          </span>
+          <span className="mt-1 font-mono text-[12px] font-semibold text-cream/80">{span}</span>
+        </span>,
+        sub.filter((x, i) => x && i !== 0 && i !== 3).join(' · '),
+      ]
     }
     const plays = n(r.plays) > 1 ? ` · ${t('{n} koşu', { n: n(r.plays) })}` : ''
+    // Turnuva 2.0: ana değer toplam net süre; çiplerde lig, ham süre, toplananların düşürdüğü ve düşüş. "Yolda": kaç aşama bitti
+    if (kind === 'turnuva' && tournamentV2(week)) {
+      if (extra?.yolda) return [<>{n(r.n)}<span className="ml-0.5 text-[13px] text-muted">/3</span></>, `${t('{n} aşama', { n: n(r.n) })} · ${formatTime(n(r.timeMs))} · ✕${n(r.deaths)}`]
+      const lg = leagueOf(r.rank, r.total)
+      const bonus = n(r.rawMs) - n(r.timeMs)
+      return [formatTime(n(r.timeMs)), [lg ? `◆ ${t(LEAGUES.find((l) => l.id === lg)!.name)}` : '', bonus > 0 ? t('ham {time}', { time: formatTime(n(r.rawMs)) }) : '', bonus > 0 ? t('−{s} sn', { s: Math.round(bonus / 1000) }) : '', `✕${n(r.deaths)}`].filter(Boolean).join(' · ')]
+    }
     if (kind === 'turnuva') return [formatTime(n(r.timeMs)), `${t('3 mücadele')} · ✕${n(r.deaths)}`]
     if (kind === 'etkinlik') return [formatTime(n(r.timeMs)), `${t('3 şehir')} · ✕${n(r.deaths)}`]
     // kum saati: önce kesit sayısı, eşitlikte o kesitlerin toplam süresi
@@ -291,6 +318,9 @@ function BoardResults({
       ]
     // speedrun: süre ve düşüş (%100'de her şey alındı, turda otuz şehir)
     if (kind === 'yuzde' || kind === 'tur' || kind === 'aynatur' || kind === 'gunluk-m' || kind === 'gunluk-b' || kind === 'kural' || kind === 'bossrush') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
+    // net süre günü: ana değer net süre, çiplerde toplananlar ve ham süre
+    if (kind === 'gunluk' && dailyNet(day) && r.rawMs !== undefined)
+      return [formatTime(n(r.timeMs)), [`✕${n(r.deaths)}`, `${n(r.keeps)}/3`, n(r.stamps) ? t('Pul') : '', n(r.charms) ? t('Nazar') : '', t('ham {time}', { time: formatTime(n(r.rawMs)) })].filter(Boolean).join(' · ') + plays]
     if (kind === 'gunluk') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)} · ${n(r.items)}/3${plays}`]
     // mücadele haritasında hatıra yok: süre ve düşüş
     if (level.startsWith('mucadele-')) return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
@@ -308,6 +338,7 @@ function BoardResults({
     if (kind === 'genel') return sort === 'deaths' ? null : sort === 'items' ? n(r.items) / (LEVELS.length * 3) : n(r.cities) / LEVELS.length
     if (kind === 'koleksiyon') return n(r.found) / (ALL_LEVELS.length * 5)
     if (kind === 'kumsaati') return n(r.n) / peak
+    if (extra?.yolda) return n(r.n) / 3
     if (kind === 'ayin') return n(r.cities) / LEVELS.length
     if (kind === 'city' && sort === 'items') return n(r.maxItems) / 3
     return null
@@ -914,7 +945,7 @@ export default function ScoreBoard({
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-gold">{sort === 'm' ? t('Günün Mücadelesi') : sort === 'b' ? t('Günün Boss’u') : t(dRule.name)}</p>
             <p className="truncate font-display text-lg leading-tight text-cream">{sort === 'm' ? `${t(miniC.name)} · ${miniLv.name}` : sort === 'b' ? `${lng === 'en' ? bossDef.nameEn : bossDef.name} · ${bossLv.name}` : displayName(dailyLevel)}</p>
-            <p className="text-[13px] leading-snug text-muted max-sm:line-clamp-2 short:hidden">{sort === 'm' ? t('Kısa ve sert kesit: en hızlı varan önde.') : sort === 'b' ? t('Boss’un üç işaretini oku, yorulunca üstüne bas.') : `${t(dRule.text)}${extraMissing(daily.rule, day) ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, day) })}` : ''}`}</p>
+            <p className="text-[13px] leading-snug text-muted max-sm:line-clamp-2 short:hidden">{sort === 'm' ? t('Kısa ve sert kesit: en hızlı varan önde.') : sort === 'b' ? t('Boss’un üç işaretini oku, yorulunca üstüne bas.') : `${t(dRule.text)}${extraMissing(daily.rule, day) ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, day) })}` : dailyNet(day) ? ` ${t('Her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })}` : ''}`}</p>
           </div>
           <div className="flex shrink-0 flex-col gap-1.5">
             {day === today && (sort === 'm' ? onMini : sort === 'b' ? onBoss : onDaily) ? (

@@ -3,7 +3,7 @@
  * ölçülür (Overlay kabında scrollHeight - clientHeight; uzun listeler panelin içinde kendi alanında kayar, o sayılmaz).
  *
  * Kullanım: geliştirme ya da üretim sunucusu açıkken  node scripts/audit-menus.cjs [--goster klasör]
- *   PORT=3000 (varsayılan), ONLY=ana-menu,=mola ad parçası veya tam eşleşme, SIZE=orta,dikey yalnız o boyutlar. --goster verilirse her hücrenin ekran görüntüsü klasöre yazılır. SCALE=2 ekran görüntüsünü iki kat keskin alır. SHARD=1/3 ekranların ilk üçte birini koşar (sonra 2/3, 3/3).
+ *   PORT=3000 (varsayılan), ONLY=ana-menu,=mola ad parçası veya tam eşleşme, SIZE=orta,dikey yalnız o boyutlar. --goster verilirse her hücrenin ekran görüntüsü klasöre yazılır. SCALE=2 ekran görüntüsünü iki kat keskin alır. SHARD=1/3 ekranların ilk üçte birini koşar (sonra 2/3, 3/3). NOW=2026-12-23T12:00:00+03:00 sayfanın saatini o ana kaydırır (tarih kapılı ekranlar).
  * REFLOW=1 her ekranı bir kez açıp seçilen boyutlara sırayla getirir. Dokunma ve yalnız telefondaki adımlar için ayrıca SIZE=dikey,yatay ile aç.
  * SHOT_SIZE=masaustu,dikey yalnız bu boyutlarda görüntü kaydeder.
  * Üç noktayla kesilen yazılar (truncate, line-clamp) satırın sonunda "kesik" diye listelenir: hata sayılmaz, gözle bakılır.
@@ -42,6 +42,8 @@ const TIME_UP = "eval:(()=>{const w=window.__mk.world();w.started=true;w.time=99
 const FINISH = "eval:(()=>{const w=window.__mk.world();w.started=true;w.time=73.4;w.deaths=2;if(w.pickups[0])w.pickups[0].taken=true;w.complete=true;w.events.push({type:'complete'})})()"
 /** adım başına tıklama süresi; makine yüklüyken (paralel doğrulama) STEP_MS=15000 ile uzat */
 const STEP_MS = Number(process.env.STEP_MS) || 4000
+/** sayfanın saati (isteğe bağlı): tarih kapılı ekranları kapı açılmadan önce görmek için */
+const NOW = process.env.NOW ? Date.parse(process.env.NOW) : 0
 /** Bölge Kupası ayağı: koşan ayağı bitirir; kupa ekranı açıldıysa (bölgede beşten az ayak) bir şey yapmaz */
 const KUPA_LEG = `eval:document.querySelector('.kupa-win')||${FINISH.slice(5)}`
 // adım adı: düğmenin erişilebilir adının parçası; `^` ile başlayan ad yalnız baştan eşleşir ('^Defter': "Türkiye Defteri" kartına değil Yol Defteri'ne)
@@ -228,6 +230,15 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
       if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'powers', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
       if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
+      // NOW=2026-12-23T12:00:00+03:00: sayfanın saati o ana kaydırılır (tarih kapılı ekranlar: Turnuva 2.0, net Günlük)
+      if (NOW) await ctx.addInitScript((target) => {
+        const R = Date
+        const off = target - R.now()
+        globalThis.Date = class extends R {
+          constructor(...a) { super(...(a.length ? a : [R.now() + off])) }
+          static now() { return R.now() + off }
+        }
+      }, NOW)
       const page = await ctx.newPage()
       await page.route('**/api/scores**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, first: true, improved: true, better: { time: true, deaths: true, items: true }, bestMs: 73400, rank: 3, total: 11 } }) : r.fulfill({ json: { scores: rows(), total: 11 } })))
       await page.route('**/api/players/**', (r) => r.fulfill({ status: 401, json: {} }))

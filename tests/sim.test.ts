@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
+import { CALM_GRACE, ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
 import { BOSSES } from '../game/boss'
 import { POSES, gait, groundBob } from '../game/heroDraw'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
@@ -823,7 +823,12 @@ describe('düşmanlar haritadan doğar', () => {
 describe('zorlu bölüm kuralı (game/challenge.ts)', () => {
   it('bacayı ve zamanlama karolarını sayar', () => {
     const shaft = ['#  #', '#  #', '#  #', '#  #', '#MX#']
-    expect(challengeOf(shaft)).toEqual({ chimneys: 1, timing: 2 })
+    expect(challengeOf(shaft)).toMatchObject({ chimneys: 1, timing: 2, kinds: 2 })
+    // düz yol: başlangıç payından sonra engelsiz sütunlar sayılır, diken diziyi böler
+    const flat = ['                                                            ', '############################################################']
+    expect(challengeOf(flat).calm).toBe(60 - CALM_GRACE)
+    const cut = [flat[0], flat[1].slice(0, 40) + '^' + flat[1].slice(41)]
+    expect(challengeOf(cut).calm).toBe(19)
     expect(challengeOf(['#     #', '#     #', '#     #', '#     #']).chimneys).toBe(0)
   })
   it('listedeki her şehir Zor, bacalı ve zamanlamalı', () => {
@@ -834,6 +839,8 @@ describe('zorlu bölüm kuralı (game/challenge.ts)', () => {
       const c = challengeOf(l.map)
       expect(c.chimneys, `${id} baca`).toBeGreaterThanOrEqual(ZORLU_MIN.chimneys)
       expect(c.timing, `${id} zamanlama`).toBeGreaterThanOrEqual(ZORLU_MIN.timing)
+      expect(c.kinds, `${id} zamanlama türü`).toBeGreaterThanOrEqual(ZORLU_MIN.kinds)
+      expect(c.calm, `${id} ${c.calmAt}. sütundan düz yol`).toBeLessThanOrEqual(ZORLU_MIN.calm)
     }
   })
 })

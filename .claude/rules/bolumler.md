@@ -101,14 +101,16 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   `audit-difficulty` koş. (14 Kasım'a dek rüzgâr hıza eklenip hedefe kırpılıyor, neredeyse hiç hissedilmiyordu.)
 - İkinci defterin lejantı: `L` halat (havadayken değince tutunulur; ↑↓ tırmanılır, zıplayınca bırakılır, zıplayıp yeniden
   yakalayarak da tırmanılır), `R` teleferik halatı (altından zıplayınca asılınır, ←→ elle ilerlenir, zıplayınca ya da ↓ ile
-  düz aşağı bırakılır), `W` derin su (yüzülür: zıplama kulaç, yüzeyde kulaç sudan çıkarır; boğulma yok). Öldüren `~` ile
+  düz aşağı bırakılır), `W` derin su (yüzülür: zıplama kulaç; boğulma yok). **Suda zıplanmaz** (16 Aralık 2026, kullanıcı): yüzeyde kulaç sudan yalnız 2 karo
+  yakınında yüzeyi aşan katı bir kenar (kıyı, iskele, kaya) varken çıkarır (`sim.ts` `shoreBeside`, `PHYS.swimLeap`); açık suda yüzeyde
+  basmak yalnız su üstünde tutar (`PHYS.swimFloat`). Sudan yüksek taşa çıkış kıyının dibinde olsun. Öldüren `~` ile
   karışmasın diye `W` açık turkuaz çizilir. Çözücü asılı ve yüzen durumları da dal sayar (`tests/mechanics.test.ts`).
   Teleferiğin bittiği yer güvenli zeminin üstünde olsun: bırakınca düz aşağı inilir.
 - `A` gelgit suyu (Mersin; `sim.ts` TIDE, TIDE_CYCLE): saate bağlı 8 sn'lik döngü (2,6 sn yüksek, 1,4 sn iner, 2,6 sn alçak,
   1,4 sn yükselir; aynalı haritada da aynı). Birbirine değen `A` kareleri bir havuzdur, suyu düz durur: yüksekte en üst karesine
   dek dolar (derin su `W` gibi yüzülür, nefes kuralı geçerli), alçakta tamamen çekilir (boş hava; kalıcı su gerekirse altına `W`).
   `tile()` karonun o anki hâlini verir (SWIM ya da EMPTY), ham hâli `isTide()`. Havuzun üstü kıyıyla aynı hizada olsun
-  (yoksa su havada asılı durur). İki yönlü kullan: yüksek suda yüzeyden sıçrayarak yüksek taşa (yalnız suyla erişilen taş
+  (yoksa su havada asılı durur). İki yönlü kullan: yüksek suda kıyının dibinden (2 karo içinde katı kenar) sıçrayarak yüksek taşa (yalnız suyla erişilen taş
   duvardan en az 8 karo uzak olsun: her duvar tırmanılır), alçak suda dipten ve mağara ağzından yürü (yüksekte dalınır).
   Dipte duran oyuncu boğulmaz: su altı süresi (~3,8 sn) nefesten kısa. Uyarı: değişimden 0,9 sn önce varılacak çizgide köpük
   yanıp söner (render `drawTide`, saat ara değerlenir) ve havuza 14 karo yakın oyuncuya ses (`tideUp` / `tideDown`). Düzenleyicide
@@ -240,7 +242,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   (lamba yanıp sönmeyi sürdürür), sonra kalkar; inerken içinde biri varsa o çıkana dek açık kalır (kimse sıkışmaz).
   **Altı su ya da sığ çukur (bölüm kuralı, test bekler):** köprünün her karosunun altında ilk dolu karo `W` (ya da gelgit),
   veya köprünün **en çok bir boş satır** altında zemin (sığ çukur: düşen yürüyüp 2 karo zıplayarak çıkar). Öldüren `~`,
-  diken, dipsiz boşluk yok. Su ise kıyıya çıkış en çok 2 karo yüksek olsun (yüzeyden sıçrayarak). Ölçü: dash'li zıplayış
+  diken, dipsiz boşluk yok. Su ise kıyıya çıkış en çok 2 karo yüksek olsun (kıyının dibinden sıçrayarak; açık suda zıplanmaz). Ölçü: dash'li zıplayış
   8 karo aşar: bekletmesi istenen köprü **en az 9 karo**; daha kısası atlanabilir kestirmedir (Kolay şehirde 4-6 karo, düşen
   yüzer). Hatıra, pul, nazarı köprünün üstüne ya da kanat yayına koyma. Bayrağı köprünün üstüne koyma. Çözücü yakındaki
   köprünün evresini (0,6 sn dilimler) ve kalkık/inik hâlini durum sayar, kıyıda bekleyerek geçer (`solver.ts` `drawKey`);
@@ -335,6 +337,8 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   Şehre özgü düşman: Ordu saksağanı (`j`), dalda tüner, altından geçene uyarıp dalar.
 - Baş payı: yürünen her aralık en az 2 karo yüksek olur (gövde 26 px çizilir). Diken tarlasının üstündeki basamak da
   sayılır: tarlayı bir karo göm. `npx tsx scripts/audit-clearance.ts` ve `tests/sim.test.ts` "alçak koridorlar" bekler.
+  Çatlak taş (`X`) zincirli dikenli hendek 2 karo derin kurulur: çatlak taş, altında boş satır, en dipte diken (diken hemen
+  çatlak taşın altındaysa `audit-clearance` onu alçak koridor sayar; Chicago, 16 Aralık 2026).
 - Düğme durumu bayrakla birlikte saklanır, ölünce o hale dönülür; meydan kapısından geçince sıfırlanır. Bulmacayı buna göre kur.
 - Çözücü "aşağı" tuşuna basmaz: tek yönlü platformdan aşağı inişe dayanan yol doğrulanamaz, çatlak taş (X) kullan.
 - Tünel ağzı (`%`) ve yürünen her geçit en az **2 karo** yüksek olur: gövde 26 px çizilir, 1 karoluk aralığa yürüyerek girmek
@@ -363,8 +367,11 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 
 - **Yeni her bölüm zorludur.** Zor ya da Çok Zor etiketli; her parça bir zamanlama fikrini önce güvenli yerde öğretir, sonra sınar:
   üst üste tam zamanında zıplama, bacada duvardan duvara sekme, hareketli platformda doğru an, okların ritmi, çatlak taştan
-  kopmadan geçmek. `game/challenge.ts` sayar: en az 3 baca (en az 4 karo yüksek, içi 1-3 karo geniş, iki yanı `#`) ve 12 zamanlama
-  karosu (`M N X > < [ ] _ - / , ç ş ı ğ ü \` Y H J`). `new-city.ts` yeni şehri `ZORLU`'ya ekler; `city-check` ve `tests/sim.test.ts` denetler.
+  kopmadan geçmek. `game/challenge.ts` sayar (`ZORLU_MIN`, 16 Aralık 2026'da sıkılaştı): en az 4 baca (en az 4 karo yüksek, içi 1-3
+  karo geniş, iki yanı `#`), 24 zamanlama karosu (`M N X > < [ ] _ - / , ç ş ı ğ ü \` Y H J { }`), bunların en az 5 farklı türü, ve
+  başlangıçtan 24 sütun sonra meydan kapısına dek en çok 30 sütun engelsiz düz yol (`calm`: sütunda zamanlama karosu, diken, su,
+  halka, yay, düşman, halat, bant, kapı yoksa ve altında zemin varsa düz sayılır). `city-check` düz yolun başladığı sütunu yazar.
+  Ölçüt yalnız alt sınırdır: tek diken serpiştirmek yetmez, her engel oynanışa bir şey katsın. `new-city.ts` yeni şehri `ZORLU`'ya ekler; `city-check` ve `tests/sim.test.ts` denetler.
   Zorluk adil kalır: kıl payı ya da kör atlayış yok, zayıf oyuncu botu geçer.
 - **Baca sekmesi** (`CHIMNEY` sim.ts): iki duvar arası en çok 4 karo; havada zıplama basılınca yakın duvar 18 px içindeyse duvara
   değmeden karşıya sekilir (yön tuşu yok, `PHYS.wallJumpVX`, yukarı `CHIMNEY.vy`), sekmeler arası `PHYS.wallLock`. Bastıkça ~2,5 karo

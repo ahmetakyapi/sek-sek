@@ -474,7 +474,9 @@ export const PHYS = {
   swimGravity: 320,
   swimSink: 70,
   swimStroke: 170,
+  /** kıyıya tırmanış (yalnız kenarın dibinde) ve açık suda yüzeyde kalma itişi */
   swimLeap: 300,
+  swimFloat: 90,
   swimRun: 76,
   strokeCool: 0.18,
   /** suda aşağı basılıyken dalış: yerçekimi çarpanı ve en büyük dalış hızı (çözücü aşağı basmaz; yalnız kolaylık) */
@@ -1885,6 +1887,14 @@ export class World {
     return d[0] <= d[1] ? -1 : 1
   }
 
+  /** Suda yüzeyde: iki karo yakında yüzeyin üstüne çıkan katı kenar (kıyı, iskele, kaya) var mı? Duvara değmeden
+   * önce tırmanış başlasın: değince duvar sekmesi araya girip oyuncuyu geri iterdi. */
+  private shoreBeside(p: Player) {
+    const top = p.y - 2 * T
+    const h = 2 * T + p.h / 2
+    return this.boxHitsSolid(p.x - 2 * T, top, 2 * T, h) || this.boxHitsSolid(p.x + p.w, top, 2 * T, h)
+  }
+
   private boxHitsSolid(x: number, y: number, w: number, h: number): boolean {
     const x0 = Math.floor(x / T)
     const x1 = Math.floor((x + w - 0.001) / T)
@@ -2538,10 +2548,11 @@ export class World {
         p.wing = false
         p.fling = 0
         this.refillAir(p)
-        // kulaç: her zıplama basışı; başı yüzeye yakınsa sudan sıçrayarak çıkar
+        // kulaç: her zıplama basışı yukarı yüzdürür. Suda zıplanmaz (16 Aralık 2026, kullanıcı): başı yüzeydeyken yalnız
+        // kıyının dibinde kenara tırmanılır (`shoreBeside`); açık suda yüzeyde basmak yalnız su üstünde tutar.
         if (p.buffer > 0 && p.strokeCool <= 0) {
           const head = this.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y - 3) / T))
-          p.vy = head === SWIM ? -PHYS.swimStroke : -PHYS.swimLeap
+          p.vy = head === SWIM ? -PHYS.swimStroke : this.shoreBeside(p) ? -PHYS.swimLeap : -PHYS.swimFloat
           p.buffer = 0
           p.strokeCool = PHYS.strokeCool
           this.events.push({ type: 'swim' })

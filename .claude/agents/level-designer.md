@@ -17,6 +17,8 @@ Yöntem:
    anlat (bir çarşı, köprü, kale), yanına konuşan bir şehir insanı ve tabela ipucu koy.
 3. Fizik sınırları: platform yüksekliği ≤ 32 px, boşluk ≤ 3 karo, dash +2,5 karo, alçak tavanda çukur ≤ 2 karo.
    Alanı kapatan duvar en üst satıra kadar çıkar. Zorluk şehrin etiketine uyar; kıl payı ya da kör atlayış yok.
+   Yeni şehir zorludur (`game/challenge.ts` `ZORLU_MIN`): harita düz bir çizgi gibi ilerlemez, en çok 30 sütun engelsiz yol;
+   `npx tsx scripts/city-check.ts <id>` ölçer. Suda zıplanmaz: sudan çıkış kıyının dibinde (2 karo içinde kenar).
 4. Nerede çalışacağını seç:
    - **Meydan yolu** (bulmaca, nazar boncuğu): `game/finales/<id>.ts`. Yasak karakterler `C K $ D P E @ & Q G`,
      tam bir `!`. Düğmeler finale girerken sıfırlanır, bayrakla saklanır. Çözücü "aşağı" basmaz: inişi çatlak taşla (X) yap.

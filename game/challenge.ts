@@ -10,16 +10,31 @@ export const ZORLU: readonly string[] = [
   'hongkong',
 ]
 
-export const ZORLU_MIN = { chimneys: 3, timing: 12 }
+/**
+ * 16 Aralık 2026 (kullanıcı: "yeni haritalar düz bir çizgi gibi ilerlemesin, hep zor detaylar çıksın, tek düze olmasın"):
+ * baca ve zamanlama alt sınırı yükseldi; zamanlama nesneleri en az `kinds` türden gelir (aynı fikir tekrar etmez) ve
+ * meydan kapısına dek, başlangıçtan `CALM_GRACE` sütun sonra, hiçbir engel (zamanlama nesnesi, diken, su, düşman, yay,
+ * halka, halat, çukur) içermeyen düz yol en çok `calm` sütun sürer.
+ */
+export const ZORLU_MIN = { chimneys: 4, timing: 24, kinds: 5, calm: 30 }
+/** başlangıçta güvenli öğretim payı (sütun) */
+export const CALM_GRACE = 24
 
 /** zamanlama isteyen karolar: hareketli platform, çatlak taş, ok, ritim ve renk blokları, araç, köprü, dişli, vals, bambu, uçurtma, tokmak, horon */
-const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ'])
+const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ{}'])
+/** engel sayılan öbür karolar: diken, su, dash ve kanat halkası, yay, uçuş tüyü, düşmanlar, halat, bant, kapılar, evren taşları */
+const HAZARD = new Set([...'^v~W*S9O4efhcuxjyULR78123()0'])
 const SOLID = new Set([...'#iI'])
 
 export interface ChallengeCount {
   /** en az 4 karo yüksek, içi 1-3 karo geniş, iki yanı duvar olan dikey geçit */
   chimneys: number
   timing: number
+  /** farklı zamanlama karosu türü */
+  kinds: number
+  /** başlangıç payından sonra meydan kapısına dek en uzun engelsiz sütun dizisi ve başladığı sütun */
+  calm: number
+  calmAt: number
 }
 
 /** Haritadaki bacaları ve zamanlama karolarını sayar (saf; harita satırları eşit boyda olmayabilir) */
@@ -45,6 +60,33 @@ export function challengeOf(map: string[]): ChallengeCount {
     for (const k of [...runs.keys()]) if (!seen.has(k)) runs.delete(k)
   }
   let timing = 0
-  for (const row of map) for (const ch of row) if (TIMING.has(ch)) timing++
-  return { chimneys, timing }
+  const kinds = new Set<string>()
+  for (const row of map)
+    for (const ch of row)
+      if (TIMING.has(ch)) {
+        timing++
+        kinds.add(ch)
+      }
+  // düz yol: sütunda engel yoksa ve alt altı satırda zemin varsa (yoksa çukurdur, engel sayılır)
+  const cols = Math.max(0, ...map.map((r) => r.length))
+  const gate = Math.max(-1, ...map.map((r) => r.indexOf('@')))
+  const end = gate > 0 ? gate : cols
+  let run = 0
+  let calm = 0
+  let calmAt = 0
+  for (let c = CALM_GRACE; c < end; c++) {
+    let busy = false
+    let floor = false
+    for (let r = 0; r < map.length && !busy; r++) {
+      const ch = at(r, c)
+      if (TIMING.has(ch) || HAZARD.has(ch)) busy = true
+      if (r >= map.length - 6 && SOLID.has(ch)) floor = true
+    }
+    run = busy || !floor ? 0 : run + 1
+    if (run > calm) {
+      calm = run
+      calmAt = c - run + 1
+    }
+  }
+  return { chimneys, timing, kinds: kinds.size, calm, calmAt }
 }

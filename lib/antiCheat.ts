@@ -12,7 +12,7 @@ import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
 import { PHYS, World } from '@/game/sim'
 import { T, type LevelDef } from '@/game/types'
-import { dailyMini, dailyRun } from './extras'
+import { dailyMini, dailyRun, tournamentV2 } from './extras'
 
 /** oyuncunun yatayda erişebileceği en yüksek hız (px/sn) */
 export const VMAX_X = PHYS.dashSpeed
@@ -53,14 +53,28 @@ function geo(level: LevelDef): Geo {
 /** bölümün kabul edilen en kısa süresi (ms) */
 export const minTimeMs = (level: LevelDef) => Math.floor(((geo(level).dist / VMAX_X) * SAFETY) * 1000)
 
+const pickCache = new Map<string, { items: number; stamp: boolean; charm: boolean }>()
+/**
+ * Şehirde toplanabilecekler: hatıra sayısı, gizli pul ve nazar boncuğu var mı. Net süreli tablolarda (günlük, Turnuva 2.0)
+ * istemcinin bildirdiği toplananlar bundan fazla olamaz.
+ */
+export function pickupsOf(level: LevelDef): { items: number; stamp: boolean; charm: boolean } {
+  const hit = pickCache.get(level.id)
+  if (hit) return hit
+  const w = new World(level)
+  const p = { items: Math.min(3, w.pickups.length), stamp: !!w.stampBox, charm: !!w.charmBox }
+  pickCache.set(level.id, p)
+  return p
+}
+
 /** bir boss arenasının kabul edilen en kısa süresi: her boss işaret, saldırı ve yorgunluk evresini bekler */
 export const BOSS_FLOOR_MS = 6000
 
 const byId = new Map(ALL_LEVELS.map((l) => [l.id, l]))
 
 /**
- * Skor tablosu anahtarının alt sınırı (ms). Şehir (`istanbul@s`): haritası. Mücadele (`mucadele:<id>`) ve turnuva
- * (`turnuva:<hafta>:<id>`): kesilen harita. Günlük (`gunluk:<gün>`): o günün şehri (skor süre + ceza, süreden kısa
+ * Skor tablosu anahtarının alt sınırı (ms). Şehir (`istanbul@s`): haritası. Mücadele (`mucadele:<id>`) ve eski turnuva
+ * (`turnuva:<hafta>:<id>`): kesilen harita; Turnuva 2.0 (`turnuva:<hafta>:<şehir>`): şehrin kendi yolu. Günlük (`gunluk:<gün>`): o günün şehri (skor süre + ceza, süreden kısa
  * olamaz; Hızlı Dünya yalnız duvar saatini hızlandırır, oyun süresini değil). Bilinmeyen anahtar: 0 (yalnız genel sınır).
  * Ayna Yolu sunucuya yazılmaz; aynalı harita da aynı mesafeyi ister (`minTimeMs` mutlak değerle ölçer).
  */
@@ -82,6 +96,11 @@ export function minScoreMs(key: string): number {
   // Haftanın Şehri (`haftasehir:<hafta>:<şehir>`) ve Ayın Gezgini (`ayin:<ay>:<şehir>`) şehir koşusundan türer: şehrin kendi yolu
   if (head === 'kural' || head === 'etkinlik' || head === 'haftasehir' || head === 'ayin') {
     const l = byId.get(head === 'kural' ? rest[0] : rest[1])
+    return l ? minTimeMs(l) : 0
+  }
+  // Turnuva 2.0 (`turnuva:<hafta>:<şehir>`): tam şehir, alt sınır şehrin kendi yolu; satırdaki net süre değil ham süre sınanır
+  if (head === 'turnuva' && tournamentV2(rest[0])) {
+    const l = byId.get(rest[1])
     return l ? minTimeMs(l) : 0
   }
   if (head === 'mucadele' || head === 'turnuva') {

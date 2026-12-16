@@ -22,7 +22,7 @@ import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/kumsaati'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
-import { DAILY_RULES, extraMissing, missingFor, ruleText, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentFor, tournamentTotal, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
+import { DAILY_RULES, dailyNet, extraMissing, missingFor, PICKUP_SECONDS, ruleText, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatSec, formatTime } from '@/lib/storage'
 import { lastMode, markIntroSeen, rememberCity, rememberMode, seenIntros, type LastMode } from '@/lib/recentCities'
@@ -221,7 +221,8 @@ export function ModesHub({
   const winner = useLastWinner(today)
   const ev = eventFor(mondayOf(today))
   const week = tournamentWeek(today)
-  const tIds = tournamentFor(week)
+  const tIds = tournamentIds(week)
+  const tV2 = tournamentV2(week)
   const tDone = tournament?.week === week ? tIds.filter((id) => tournament.best[id] !== undefined).length : 0
   const tTotal = tournamentTotal(tournament, week)
   const t = useT()
@@ -652,7 +653,7 @@ export function ModesHub({
   const todayShown = (id: keyof typeof todayTexts) => matchesQuery(query, todayTexts[id])
   const stripShown = !sheet && (['daily', 'trio', 'tournament', 'event'] as const).some(todayShown)
   const dailyLine = dailyUsed && !playedToday ? t('Bugünkü koşunu yarıda bıraktın.') : playedToday ? `${t('Bugünkü Skorun')} ${formatTime(mark!.bestMs)}` : t('Günde tek hak')
-  const ruleFull = `${t(rule.name)}: ${t(ruleText(daily.rule, true))}${extraMissing(daily.rule, daily.day) > 0 ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, daily.day) })}` : ''}`
+  const ruleFull = `${t(rule.name)}: ${t(ruleText(daily.rule, true))}${extraMissing(daily.rule, daily.day) > 0 ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, daily.day) })}` : dailyNet(daily.day) ? ` ${t('Her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })}` : ''}`
   const sheetTile = sheet ? tileById(sheet) : null
   const familyOf = (tile: Tile) => FAMILY[tile.family]
   const variant = (tile: Tile, id: ModeId) => {
@@ -864,15 +865,24 @@ export function ModesHub({
                 )}
                 {/* Haftalık Turnuva: üç parkur alt alta (biten ✓), kartın tamamı turnuvayı açar */}
                 {todayShown('tournament') && (
-                  <button className="mode-card flex min-w-0 flex-col gap-1.5 p-3 text-left short:p-2.5 [--tone:var(--color-gold)]" onClick={go('tournament', onTournament)} title={winner ? t('Geçen hafta: {name}', { name: winner.name }) : t('Aynı üç parkur, toplam süre sıralanır.')}>
+                  <button className="mode-card flex min-w-0 flex-col gap-1.5 p-3 text-left short:p-2.5 [--tone:var(--color-gold)]" onClick={go('tournament', onTournament)} title={winner ? t('Geçen hafta: {name}', { name: winner.name }) : tV2 ? t('Üç tam şehir, toplam net süre sıralanır.') : t('Aynı üç parkur, toplam süre sıralanır.')}>
                     <span className="flex items-center justify-between gap-2 text-[12px] font-bold">
                       <span className="text-gold">{t('Haftalık Turnuva')}</span>
                       <span className="tabular-nums text-cream/80">{tTotal ? formatTime(tTotal) : t('{n}/3 bitti', { n: tDone })}</span>
                     </span>
                     <span className={styles.stops}>
                       {tIds.map((id) => {
-                        const c = CHALLENGES.find((x) => x.id === id)
                         const done = tournament?.week === week && tournament.best[id] !== undefined
+                        // Turnuva 2.0: üç tam şehir (zorluk artan); eski haftalarda mücadele kesitleri
+                        const city = tV2 ? ALL_LEVELS.find((l) => l.id === id) : undefined
+                        if (city)
+                          return (
+                            <span key={id} data-complete={done}>
+                              <span aria-hidden>{done ? '✓' : <ItemIcon city={city.city} taken size={14} />}</span>
+                              {localize(city, lng).name}
+                            </span>
+                          )
+                        const c = CHALLENGES.find((x) => x.id === id)
                         return c ? (
                           <span key={id} data-complete={done}>
                             <span aria-hidden>{done ? '✓' : <ItemIcon city={ALL_LEVELS.find((l) => l.id === c.level)!.city} taken size={14} />}</span>
@@ -1232,6 +1242,9 @@ export interface DailyResult {
   timeMs: number
   deaths: number
   found: number
+  /** gizli pul ve nazar boncuğu bu koşuda alındı mı (net süre günlerinde skordan düşer) */
+  stamp?: boolean
+  charm?: boolean
   scoreMs: number
   /** bugünkü en iyi skor (serbest koşuda: rekor) tazelendi */
   best: boolean
@@ -1259,8 +1272,17 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
     ...(rule.perDeath && result.deaths ? ([[t('{n} düşüş × {s} sn', { n: result.deaths, s: rule.perDeath }), t('+{s} sn', { s: result.deaths * rule.perDeath })]] as [string, string][]) : []),
     ...(missing && result.found < 3 ? ([[t('{n} eksik hatıra × {s} sn', { n: 3 - result.found, s: missing }), t('+{s} sn', { s: (3 - result.found) * missing })]] as [string, string][]) : []),
   ]
-  const lines: [string, string][] = penalties.length ? [[t('Süre'), formatTime(result.timeMs)], ...penalties] : []
-  const cleanNote = rule.perDeath || missing ? t('Cezasız bitirdin: skorun süren kadar.') : t('Bu kuralda ceza yok: skorun süren.')
+  // net süre günü (17 Aralık 2026'dan): toplananlar skordan düşer, satır satır yazılır
+  const net = !result.free && !result.event && dailyNet(result.run.day)
+  const bonuses: [string, string][] = net
+    ? [
+        ...(result.found ? ([[t('{n} hatıra × {s} sn', { n: result.found, s: PICKUP_SECONDS.item }), t('−{s} sn', { s: result.found * PICKUP_SECONDS.item })]] as [string, string][]) : []),
+        ...(result.stamp ? ([[t('Gizli Pul'), t('−{s} sn', { s: PICKUP_SECONDS.stamp })]] as [string, string][]) : []),
+        ...(result.charm ? ([[t('Nazar Boncuğu'), t('−{s} sn', { s: PICKUP_SECONDS.charm })]] as [string, string][]) : []),
+      ]
+    : []
+  const lines: [string, string][] = penalties.length || bonuses.length ? [[t('Ham Süre'), formatTime(result.timeMs)], ...penalties, ...bonuses] : []
+  const cleanNote = net ? t('Hiçbir şey toplamadın: net süren ham süren kadar.') : rule.perDeath || missing ? t('Cezasız bitirdin: skorun süren kadar.') : t('Bu kuralda ceza yok: skorun süren.')
   // koşunun özeti: skorla aynı sayıyı yinelemez (rekor bu koşuysa en iyi yerine düşüş yazılır)
   const stats: [string, string][] = [
     ...(result.best ? [] : ([[result.free ? t('Rekorun') : t('En İyin'), formatTime(result.mark.bestMs)]] as [string, string][])),
@@ -1290,7 +1312,7 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
           {/* skor: büyük; altında nasıl hesaplandığı satır satır */}
           <div className="mt-4 border-2 border-line bg-ink/40 px-4 py-3 tabular-nums short:mt-2 short:py-2">
             <p className="flex items-baseline justify-between gap-3">
-              <span className="text-[14px] font-bold text-gold">{t('Skor')}</span>
+              <span className="text-[14px] font-bold text-gold">{net ? t('Net Süre') : t('Skor')}</span>
               <span className="font-display text-5xl leading-none text-cream short:text-4xl">{formatTime(result.scoreMs)}</span>
             </p>
             <div className="mt-2 border-t-2 border-line pt-1.5 text-[13px]">

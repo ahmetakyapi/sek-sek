@@ -16,7 +16,7 @@ import { BACA_T, FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, bacaAt, flipAt, hopAt,
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
-import { TerrainHD, loadSurfaces } from './terrainDraw'
+import { TerrainHD, dropTerrainCaches, loadSurfaces } from './terrainDraw'
 import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
@@ -98,6 +98,23 @@ const PROP_OY = 134
 const LAYER_TOP = 125
 
 /** bayraktaki beş köşeli yıldız (5x5) */
+
+/** Sekmeye dönülünce bütün çizicilerin nöbetçi tuvaline bakılır (tek dinleyici; kapanan çizici zayıf bağla düşer). */
+const watched = new Set<WeakRef<Renderer>>()
+function watchVisibility(r: Renderer) {
+  if (typeof document === 'undefined') return
+  r.checkLost()
+  if (!watched.size)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return
+      for (const ref of watched) {
+        const x = ref.deref()
+        if (x) x.checkLost()
+        else watched.delete(ref)
+      }
+    })
+  watched.add(new WeakRef(r))
+}
 
 export class Renderer {
   private canvas: HTMLCanvasElement
@@ -249,6 +266,49 @@ export class Renderer {
     this.fbuf = document.createElement('canvas')
     this.f = this.fbuf.getContext('2d')!
     this.setGraphics(mode)
+    // GPU sıfırlanınca (sekme arka planda, bellek darlığı, sürücü) tarayıcı bütün 2D tuvallerin içini siler. Önceden
+    // çizilmiş manzara, katman, süs ve zemin boş kalır; ekran temizlenmediği için ışık üst üste binip parlak sise, hareket
+    // eden her şey ize dönüşüyordu (16 Aralık 2026, kullanıcı ekran görüntüsü). Geri gelince her şey yeniden kurulur.
+    canvas.addEventListener('contextrestored', () => this.recover())
+    // Olayı göndermeyen tarayıcılar için: sekmeye dönünce bir pikselli nöbetçi tuvale bakılır, içi silinmişse yeniden kurulur.
+    watchVisibility(this)
+  }
+
+  private sentinel: CanvasRenderingContext2D | null = null
+  /** Sekmeye dönülünce `watchVisibility` çağırır. */
+  checkLost() {
+    if (this.sentinelLost()) this.recover()
+  }
+  /** Tek pikselli nöbetçi: kurulurken boyanır; GPU sıfırlanmışsa okunduğunda saydam döner. */
+  private sentinelLost() {
+    if (!this.sentinel) {
+      const cv = document.createElement('canvas')
+      cv.width = cv.height = 1
+      this.sentinel = cv.getContext('2d')
+      if (!this.sentinel) return false
+      this.sentinel.fillStyle = '#fff'
+      this.sentinel.fillRect(0, 0, 1, 1)
+      return false
+    }
+    const lost = this.sentinel.getImageData(0, 0, 1, 1).data[3] === 0
+    if (lost) this.sentinel = null
+    return lost
+  }
+
+  /** Bütün önbellekli tuvalleri bırakır; bir sonraki karede baştan çizilirler. */
+  recover() {
+    dropTerrainCaches()
+    this.skyCache = null
+    this.layers = null
+    this.layerFor = ''
+    this.props = new WeakMap()
+    this.terrain = null
+    this.clouds = null
+    this.tideBeds = null
+    this.tilePat = null
+    this.dlgFace = null
+    this.npcCache.clear()
+    if (this.atmo) this.atmo = new Atmosphere(this.city, CITY[this.city])
   }
 
   setGraphics(mode: Graphics) {
@@ -1218,6 +1278,12 @@ export class Renderer {
     // gökyüzü: yumuşak geçişli boyalı gök
     const backdrop = this.skyCanvas(s.sky)
     const painted = this.art?.ready && this.art.name !== 'gok'
+    // Manzara ya da gök tuvali boş kalsa bile ekran her karede temizlenir: önceki kare asla üst üste binmez.
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0)
+    this.ctx.globalAlpha = 1
+    this.ctx.globalCompositeOperation = 'source-over'
+    this.ctx.fillStyle = s.sky[1]
+    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
     if (painted) {
       const trip = this.still ? 0 : Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
       const pan = Math.round((backdrop.width - this.canvas.width) * trip)

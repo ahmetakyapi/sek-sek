@@ -5,8 +5,9 @@ import { record } from '../game/ghost'
 import { LEVELS } from '../game/levels'
 import { BELT, FAST_RUN, NITRO, PHYS, World, restore, snapshot } from '../game/sim'
 import { mirrorLevel } from '../game/mirror'
-import { VMAX_X, ghostProblem, minScoreMs, minTimeMs } from '../lib/antiCheat'
-import { dailyRun } from '../lib/extras'
+import { VMAX_X, ghostProblem, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
+import { dailyRun, tournamentIds } from '../lib/extras'
+import { ALL_LEVELS } from '../game/levels'
 import { holdPlates, runMacro, solve } from '../scripts/solver'
 
 /**
@@ -43,6 +44,23 @@ describe('hile önleme: alt süre sınırı', () => {
     expect(minScoreMs(`gunluk:${day}`)).toBe(minTimeMs(LEVELS.find((l) => l.id === dailyRun(day, LEVELS).levelId)!))
     expect(minScoreMs('yok@s')).toBe(0)
     expect(minScoreMs('mucadele:yok')).toBe(0)
+  })
+
+  it('Turnuva 2.0: aşama tam şehirdir, sınır şehrin kendi yolu; eski hafta kesit kimliğiyle kalır', () => {
+    const week = '2026-H52'
+    for (const id of tournamentIds(week)) {
+      expect(minScoreMs(`turnuva:${week}:${id}`), id).toBe(minTimeMs(ALL_LEVELS.find((l) => l.id === id)!))
+    }
+    expect(minScoreMs(`turnuva:${week}:${CHALLENGES[0].id}`)).toBe(0)
+  })
+
+  it('toplananlar haritadan sayılır: en çok üç hatıra, pul ve nazar varsa', () => {
+    for (const id of tournamentIds('2026-H52')) {
+      const p = pickupsOf(ALL_LEVELS.find((l) => l.id === id)!)
+      expect(p.items, id).toBeGreaterThan(0)
+      expect(p.items, id).toBeLessThanOrEqual(3)
+      expect(typeof p.stamp).toBe('boolean')
+    }
   })
 
   it('Ayna Yolu aynı mesafeyi ister', () => {

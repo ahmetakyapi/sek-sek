@@ -139,23 +139,28 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    hacim, kenar ışığı. Siyah mürekkep yalnız tehlikede (diken, ok tuzağı). Yeni karakter, canlı ya da kaplama piksel sprite
    olarak eklenmez; arka plan katmanları düşük çözünürlükte çizilir ama `paintLayer` ile boyanır ve yumuşak büyütülür; üstüne
    atmosfer biner (`game/atmosphere.ts`: ışık, renk tonu, bulut, süzülenler). Işık sol üstten.
-7. **Kanıt.** `verify-prelude` (meydan yolu) → `verify-levels` (bütün bölüm; hatıra, bayrak, pul, nazar, çıkış) →
+7. **Kanıt.** `verify-levels` (bütün bölüm, meydan yolu dahil; hatıra, bayrak, pul, nazar, çıkış; `verify-prelude` yalnız meydan yolunu yazarken hızlı deneme) →
    `verify-respawn` (hangi bayrakta, hangi düğme durumuyla ölünürse ölünsün çıkışa varılır) → `bossbot` (boss; zayıf
    oyuncu botu dahil) → `audit-difficulty` (zayıf oyuncu geçer) → `verify-items` (zayıf oyuncu her şeyi alır, aldığı yerden çıkar)
    → `verify-enemies` (düşmanlar ve oklar açıkken
-   bir parçada en çok 3 ölüm, aynı yerde en çok 3). Biri FAIL ise bölüm bitmemiştir.
+   bir parçada en çok 3 ölüm, aynı yerde en çok 3). Biri FAIL ise bölüm bitmemiştir. `verify-all.sh` bunları şehir × adım
+   paralel koşar: tek şehirde de bütün çekirdekler çalışır.
 8. **Söz ve insan.** Her tabelanın ve her şehir insanının metni TR + EN yazılır, şehre özgüdür, kısadır ve sıcaktır;
    kişi adları oyun genelinde tekrar etmez. Tabela ne yapılacağını, insan şehri ve (üstü kapalı) gizli köşeyi anlatır.
    Metin harita bittikten sonra haritaya göre gözden geçirilir: metinde geçen mekanik haritada olmalı (`check-text`).
 9. **Zorlu bölüm (15 Aralık 2026, kullanıcı; zorunlu).** Bundan sonra eklenen her bölüm Zor ya da Çok Zor'dur ve oyuncuyu
    zamanlamayla sınar: üst üste tam zamanında zıplama, duvar sekmesi bacaları (baca sekmesi), hareketli platformda doğru an,
-   ok ve diken arasında ritim, sekişte daha yükseğe çıkmak. `game/challenge.ts` `ZORLU` listesindeki her şehirde en az 3 baca
-   ve 12 zamanlama karosu `city-check` ve `tests/sim.test.ts` ile denetlenir; `new-city.ts` yeni şehri listeye kendisi ekler
+   ok ve diken arasında ritim, sekişte daha yükseğe çıkmak. Harita düz bir çizgi gibi ilerlemez (16 Aralık 2026, kullanıcı: "tek
+   düze olmasın, hep zor detaylar çıksın"). `game/challenge.ts` `ZORLU` listesindeki her şehirde en az 4 baca, 24 zamanlama
+   karosu, 5 farklı zamanlama türü ve başlangıç payından (24 sütun) meydan kapısına dek en çok 30 sütun engelsiz düz yol
+   (`ZORLU_MIN`) `city-check` ve `tests/sim.test.ts` ile denetlenir; `new-city.ts` yeni şehri listeye kendisi ekler
    ve Kolay/Orta kabul etmez. Zor ama adil: 5. madde ve zayıf oyuncu botu geçerli kalır. Yeni şehir hızlı yapılır: iskelet
    → boss kaydı → şehir başına bir tasarımcı (harita + metin) ve tek çizer paralel → ana oturum birleştirir.
 
 ## Harita için en kritik kurallar (tamamı ve mekanik lejantı: `.claude/rules/bolumler.md` "Tasarım tuzakları")
 
+- **Suda zıplanmaz** (16 Aralık 2026, kullanıcı): suda zıplama tuşu kulaçtır; yüzeyden sıçrayarak çıkış yalnız 2 karo yakınında
+  yüzeyi aşan katı kenar varken (`shoreBeside`). Açık suyun ortasından yüksek taşa çıkış yolu çizme; çıkışı kıyının dibine koy.
 - **Baca sekmesi** (`CHIMNEY`, sim.ts): iki duvar arası en çok 4 karo olan bacada havada zıplamaya basınca duvara değmeden yakın
   duvardan (≤18 px) karşıya sekilir; yön tuşu gerekmez, üst üste basınca duvardan duvara parkur hamlesiyle çıkılır
   (`heroMoves.ts` `bacaAt`). Yan yana duvarlar her zaman böyle tırmanılır; 3 karo geniş baca en iyisi.

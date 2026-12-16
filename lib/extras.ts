@@ -1,6 +1,7 @@
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { CHALLENGES } from '@/game/challenges'
 import type { LevelDef } from '@/game/types'
+import { draftCity } from './draft'
 
 /**
  * Yolculuğun yan işleri: atkı renkleri, Günün Şehri ve Haftanın Görevi.
@@ -356,6 +357,23 @@ export function shiftDay(day: string, n: number) {
   return t.toISOString().slice(0, 10)
 }
 
+/** gün anahtarının 1970'ten bu yana gün sırası (saat dilimi yok: anahtar zaten İstanbul günü) */
+export const dayNum = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number)
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000)
+}
+/** günün haftası: o haftanın pazartesisi (1 Ocak 1970 perşembeydi) */
+export const mondayOf = (day: string) => shiftDay(day, -((dayNum(day) + 3) % 7))
+/** ISO hafta anahtarından ("2026-H49") pazartesi; bozuk anahtarda null */
+export function weekMonday(week: string): string | null {
+  const m = /^(\d{4})-H(\d{2})$/.exec(week)
+  if (!m) return null
+  const w = Number(m[2])
+  if (w < 1 || w > 53) return null
+  const monday = shiftDay(mondayOf(`${m[1]}-01-04`), (w - 1) * 7)
+  return tournamentWeek(monday) === week ? monday : null
+}
+
 const MONTHS = {
   tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -430,8 +448,8 @@ export const DAILY_ITEMS_FROM = '2026-11-24'
 export const DAILY_MISSING = 5
 /** kuralın metnine eklenen hatıra notu (kural kendi cezasını yazmıyorsa); yoksa 0 */
 export const extraMissing = (rule: DailyRule, day: string) => (DAILY_RULES[rule].perMissing ? 0 : missingFor(rule, day))
-/** günün kuralında eksik hatıra başına saniye */
-export const missingFor = (rule: DailyRule, day: string) => Math.max(DAILY_RULES[rule].perMissing, day >= DAILY_ITEMS_FROM ? DAILY_MISSING : 0)
+/** günün kuralında eksik hatıra başına saniye (net süre günlerinde yalnız kuralın kendi cezası: Hatıra Avı) */
+export const missingFor = (rule: DailyRule, day: string) => Math.max(DAILY_RULES[rule].perMissing, day >= DAILY_ITEMS_FROM && !dailyNet(day) ? DAILY_MISSING : 0)
 
 /** kuralın metni: Günlük Meydan Okuma'da (sıralamalı) varsa kendi metni */
 export const ruleText = (rule: DailyRule, ranked: boolean) => (ranked && DAILY_RULES[rule].rankedText) || DAILY_RULES[rule].text
@@ -446,10 +464,45 @@ export const dailyTryKey = (day: string) => (DAILY_GRANTS[day] ? `${day}~${DAILY
 /** bugünün hakkı kullanıldı mı: başlandıysa (yarıda bırakılsa da) ya da bitirildiyse (hak geri verilen günde yalnız yeni deneme sayılır) */
 export const dailyTaken = (day: string, tryMark: string | undefined, doneDay: string | undefined) => tryMark === dailyTryKey(day) || (!DAILY_GRANTS[day] && doneDay === day)
 
-/** Günlük skor (ms): süre + cezalar */
-export function dailyScore(rule: DailyRule, timeMs: number, deaths: number, found: number, day: string) {
+/* ── Net süre: toplananlar süreyi düşürür ─────────────────────────────────────
+ * 16 Aralık 2026, kullanıcı: "toplanan şeyler süreyi düşürsün, hatıra toplamayan ile toplayan ayrışsın". Sıralamalı koşuda
+ * (Günlük Meydan Okuma NET_DAILY_FROM'dan, Haftalık Turnuva TOURNAMENT2_FROM haftasından) her hatıra 5 sn, gizli pul 10 sn,
+ * nazar boncuğu 10 sn düşer: üç hatıra + pul + nazar 35 sn eder. Değerler bir şehrin toplanan bir şeye sapmasının (gizli köşe,
+ * meydan yolundaki nazar) aşağı yukarı bedeli: sapan, sapmayandan öne geçebilir ama hızsız koşu yalnız toplayarak kazanamaz
+ * (bir şehrin altın süresi dakikalar sürer). Hile önleme ham süreye bakar (sunucu `minScoreMs`), sıralama net süreye.
+ */
+export const PICKUP_SECONDS = { item: 5, stamp: 10, charm: 10 } as const
+/** bir koşuda gerçekten alınanlar: hatıra sayısı (0-3), pul ve nazar */
+export interface Pickups {
+  items: number
+  stamp: boolean
+  charm: boolean
+}
+/** toplananların düşürdüğü süre (ms) */
+export const pickupBonusMs = (p: Pickups) => (Math.max(0, Math.min(3, Math.floor(p.items) || 0)) * PICKUP_SECONDS.item + (p.stamp ? PICKUP_SECONDS.stamp : 0) + (p.charm ? PICKUP_SECONDS.charm : 0)) * 1000
+/** net süre: ham süre (cezalar dahil) eksi toplananlar; sıfırın altına inmez */
+export const netTime = (rawMs: number, p: Pickups) => Math.max(0, rawMs - pickupBonusMs(p))
+/**
+ * Skor satırının `items` sütunu şema değişmeden toplananların üçünü birden taşır: hatıra + 4 × pul + 8 × nazar (0-15). Yalnız
+ * net süreli tablolarda (yeni günlük ve yeni turnuva satırları) böyle yazılır; eski satırlar 0-3 olduğu için aynı çözücü okur.
+ */
+export const packPickups = (p: Pickups) => Math.max(0, Math.min(3, Math.floor(p.items) || 0)) + (p.stamp ? 4 : 0) + (p.charm ? 8 : 0)
+export const unpackPickups = (v: number): Pickups => ({ items: v & 3, stamp: !!(v & 4), charm: !!(v & 8) })
+
+/** Günlük Meydan Okuma'nın net süreye geçtiği gün: bu günden önceki günlerin skoru ve sıralaması eski kuralla kalır */
+export const NET_DAILY_FROM = '2026-12-17'
+/** o günün meydan okuması net süreli mi (serbest Kurallı Koşu gün taşımaz: eski kural) */
+export const dailyNet = (day: string) => !!day && day >= NET_DAILY_FROM
+
+/** Günlük skorun süreye eklenen kısmı (ms): cezalar, net süre günlerinde eksi toplananlar (eksi olabilir) */
+export function dailyAdjust(rule: DailyRule, deaths: number, found: number, day: string, extra: { stamp?: boolean; charm?: boolean } = {}) {
   const r = DAILY_RULES[rule]
-  return timeMs + deaths * r.perDeath * 1000 + Math.max(0, 3 - found) * missingFor(rule, day) * 1000
+  const pen = deaths * r.perDeath * 1000 + Math.max(0, 3 - found) * missingFor(rule, day) * 1000
+  return dailyNet(day) ? pen - pickupBonusMs({ items: found, stamp: !!extra.stamp, charm: !!extra.charm }) : pen
+}
+/** Günlük skor (ms): süre + cezalar (net süre günlerinde eksi toplananlar; sıfırın altına inmez) */
+export function dailyScore(rule: DailyRule, timeMs: number, deaths: number, found: number, day: string, extra: { stamp?: boolean; charm?: boolean } = {}) {
+  return Math.max(0, timeMs + dailyAdjust(rule, deaths, found, day, extra))
 }
 
 
@@ -773,31 +826,114 @@ export function gezginFor(seed: string, size: number): string[] {
 export const gezginKey = (seed: string, size: number) => `${gezginSeed(seed) || 'YOL'}:${size}`
 /** bütün kesitler bitmişse toplam süre (ms), yoksa null */
 export const gezginTotal = (ids: string[], best: Record<string, number> | undefined) => (ids.length && ids.every((id) => best?.[id] !== undefined) ? ids.reduce((a, id) => a + best![id], 0) : null)
-/** turnuva skorunun tablo anahtarı */
+/** turnuva skorunun tablo anahtarı: eski haftalarda mücadele kimliği, Turnuva 2.0 haftalarında şehir kimliği */
 export const tournamentKey = (week: string, id: string) => `turnuva:${week}:${id}`
-/** cihazdaki turnuva kaydı: yalnız bu haftanınki tutulur */
+
+/* ── Haftalık Turnuva 2.0 (21 Aralık 2026 haftasından) ────────────────────────
+ * 16 Aralık 2026, kullanıcı: "haftalık çok kötü; çok daha güzel, mantıklı turnuva mekanikleri". Haftada üç TAM şehir (hatıra, pul,
+ * nazar, meydan yolu ve boss dahil), zorluk artan sırada: Orta → Zor → Zor ya da Çok Zor. Hafta boyu sınırsız deneme, her
+ * aşamada en iyi NET süre (`netTime`) sayılır; toplam üçünün toplamı. Önceki haftalar eski `tournamentFor` (mücadele kesitleri)
+ * ile aynen kalır: skor anahtarı aynı biçimde (`turnuva:<hafta>:<şehir>`), sunucu hangi haftanın hangi düzende olduğunu buradan bulur.
+ */
+export const TOURNAMENT2_FROM = '2026-12-21'
+/**
+ * Seçim havuzu `ALL_LEVELS` sırasının başı: satır `[pazartesi, o haftadan önceki havuz boyu]`, son satırın boyu üst sınırdır.
+ * **Yeni şehir eklenince** gelecek bir pazartesiyle yeni satır yaz (son boy = şehir sayısı): geçmiş ve bu haftanın seçimi kaymaz.
+ * Zorluk etiketi o anki `LevelDef.difficulty`dir: seçilmiş bir şehrin etiketi değişirse o haftanın seçimi değişebilir.
+ */
+const TOURNAMENT2_POOL: [string, number][] = [['9999-12-27', 109]]
+const t2Size = (monday: string) => (TOURNAMENT2_POOL.find(([d]) => monday < d) ?? TOURNAMENT2_POOL[TOURNAMENT2_POOL.length - 1])[1]
+/** hafta Turnuva 2.0 düzeninde mi */
+export const tournamentV2 = (week: string) => {
+  const m = weekMonday(week)
+  return !!m && m >= TOURNAMENT2_FROM
+}
+const t2Cache = new Map<string, [string, string, string]>()
+/**
+ * Turnuva 2.0'ın üç şehri (pazartesiye göre): zincirli, art arda iki hafta ortak şehir yok (zincir ilk haftadan başlar), TASLAK
+ * metinli şehir yok. Aşama 3 haftanın tohumuyla yarı yarıya Çok Zor havuzundan (yoksa Zor'dan). Sunucu ve istemci aynı sonucu bulur.
+ */
+export function tournamentCities(monday: string): [string, string, string] {
+  const hit = t2Cache.get(monday)
+  if (hit) return hit
+  const prev: string[] = monday > TOURNAMENT2_FROM ? tournamentCities(shiftDay(monday, -7)) : []
+  const pool = ALL_LEVELS.slice(0, t2Size(monday)).filter((l) => !draftCity(l) && !prev.includes(l.id))
+  const order = (ls: LevelDef[]) => [...ls].sort((a, b) => hash(`turnuva2:${monday}:${a.id}`) - hash(`turnuva2:${monday}:${b.id}`) || (a.id < b.id ? -1 : 1))
+  const of = (...d: LevelDef['difficulty'][]) => order(pool.filter((l) => d.includes(l.difficulty)))
+  const taken: string[] = []
+  const first = (...lists: LevelDef[][]) => {
+    for (const ls of lists) {
+      const l = ls.find((x) => !taken.includes(x.id))
+      if (l) return taken.push(l.id), l.id
+    }
+    return order(pool).find((x) => !taken.includes(x.id))!.id
+  }
+  const s1 = first(of('Orta'), of('Kolay'))
+  const s2 = first(of('Zor'), of('Orta'))
+  const s3 = hash(`turnuva2:${monday}`) & 1 ? first(of('Çok Zor'), of('Zor')) : first(of('Zor'), of('Çok Zor'))
+  const out: [string, string, string] = [s1, s2, s3]
+  t2Cache.set(monday, out)
+  return out
+}
+/** haftanın üç aşaması: Turnuva 2.0'da şehir kimlikleri, eski haftalarda mücadele kimlikleri */
+export const tournamentIds = (week: string): string[] => {
+  const m = weekMonday(week)
+  return m && m >= TOURNAMENT2_FROM ? tournamentCities(m) : tournamentFor(week)
+}
+
+/**
+ * Lig (Turnuva 2.0): üç aşamayı bitirenler arasındaki yüzdelik sıra. Elmas ilk %5, Altın %20, Gümüş %50, gerisi Bronz;
+ * eşikler yukarı yuvarlanır, lider her zaman Elmas'tır. Bitirmeyen ("Yolda") ligsizdir.
+ */
+export type League = 'elmas' | 'altin' | 'gumus' | 'bronz'
+export const LEAGUES: { id: League; name: string; top: number; color: string }[] = [
+  { id: 'elmas', name: 'Elmas', top: 0.05, color: '#8fd8f0' },
+  { id: 'altin', name: 'Altın', top: 0.2, color: '#f0c548' },
+  { id: 'gumus', name: 'Gümüş', top: 0.5, color: '#c9d2dc' },
+  { id: 'bronz', name: 'Bronz', top: 1, color: '#c98a5a' },
+]
+export const leagueOf = (rank: number, total: number): League | null =>
+  Number.isInteger(rank) && Number.isInteger(total) && rank >= 1 && rank <= total ? LEAGUES.find((l) => rank <= Math.ceil(l.top * total))!.id : null
+
+/** bir aşamanın en iyi koşusunun dökümü (Turnuva 2.0): ham süre, düşüş ve toplananlar */
+export interface TournamentRun extends Pickups {
+  raw: number
+  deaths: number
+}
+/** cihazdaki turnuva kaydı: yalnız bu haftanınki tutulur; `best` aşama başına en iyi (Turnuva 2.0'da net) süre */
 export interface TournamentMark {
   week: string
   best: Record<string, number>
+  /** Turnuva 2.0: en iyi koşunun dökümü (aşama başına) */
+  detail?: Record<string, TournamentRun>
 }
-export function markTournament(m: TournamentMark | null | undefined, week: string, id: string, timeMs: number): { mark: TournamentMark; best: boolean } {
-  const cur = m?.week === week ? m.best : {}
+export function markTournament(m: TournamentMark | null | undefined, week: string, id: string, timeMs: number, run?: TournamentRun): { mark: TournamentMark; best: boolean } {
+  const same = m?.week === week
+  const cur = same ? m.best : {}
   const best = cur[id] === undefined || timeMs < cur[id]
-  return { mark: { week, best: best ? { ...cur, [id]: timeMs } : cur }, best }
+  if (!best) return { mark: same ? m : { week, best: cur }, best }
+  const detail = run ? { ...(same ? m.detail : undefined), [id]: run } : same ? m.detail : undefined
+  return { mark: { week, best: { ...cur, [id]: timeMs }, ...(detail ? { detail } : {}) }, best }
 }
 /** üçü de bitince toplam süre */
 export const tournamentTotal = (m: TournamentMark | null | undefined, week: string) => {
   if (m?.week !== week) return null
-  const ids = tournamentFor(week)
+  const ids = tournamentIds(week)
   return ids.every((id) => m.best[id] !== undefined) ? ids.reduce((a, id) => a + m.best[id], 0) : null
 }
-/** iki cihazın turnuva kaydı: daha yeni hafta kazanır, aynı haftada her mücadelenin en iyisi */
+/** iki cihazın turnuva kaydı: daha yeni hafta kazanır, aynı haftada her aşamanın en iyisi (dökümü onunla gelir) */
 export function mergeTournament(a: TournamentMark | null | undefined, b: TournamentMark | null | undefined): TournamentMark | null {
   if (!a || !b) return a ?? b ?? null
   if (a.week !== b.week) return a.week > b.week ? a : b
   const best = { ...b.best }
-  for (const [k, v] of Object.entries(a.best)) best[k] = Math.min(v, best[k] ?? v)
-  return { week: a.week, best }
+  const detail = { ...(b.detail ?? {}) }
+  for (const [k, v] of Object.entries(a.best)) {
+    if (best[k] !== undefined && best[k] <= v) continue
+    best[k] = v
+    if (a.detail?.[k]) detail[k] = a.detail[k]
+    else delete detail[k]
+  }
+  return { week: a.week, best, ...(Object.keys(detail).length ? { detail } : {}) }
 }
 
 /* ── Boss Rush çeşitleri ───────────────────────────────────────────────────── */

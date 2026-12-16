@@ -2,7 +2,7 @@ import { forHero, hasAccessory, type AccessoryId, type Hero } from '@/game/acces
 import { LOOK_AXES, hasLook, inVitrin, lookKey, optionsFor, type Axis } from '@/game/looks'
 import { ALL_LEVELS, FIRST_BOOK, LEVELS } from '@/game/levels'
 import { draftCity } from './draft'
-import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, hash, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek, type DailyRule } from './extras'
+import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, dayNum, hash, mondayOf, ruleFits, shiftDay, tournamentIds, tournamentKey, tournamentWeek, weekMonday, type DailyRule } from './extras'
 
 /**
  * Sürekli içerik: Günlük Görevler, Haftalık Görevler + Haftalık Sandık, Günün Vitrini, Sezon Yolu ve Haftanın Etkinliği.
@@ -22,26 +22,12 @@ import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, hash, ruleFits, shiftDay, tou
 
 /* ── tarih ────────────────────────────────────────────────────────────────── */
 
-/** gün anahtarının 1970'ten bu yana gün sırası (saat dilimi yok: anahtar zaten İstanbul günü) */
-export const dayNum = (day: string) => {
-  const [y, m, d] = day.split('-').map(Number)
-  return Math.round(Date.UTC(y, m - 1, d) / 86400000)
-}
-/** günün haftası: o haftanın pazartesisi (1 Ocak 1970 perşembeydi) */
-export const mondayOf = (day: string) => shiftDay(day, -((dayNum(day) + 3) % 7))
+// gün sırası, haftanın pazartesisi ve ISO haftanın pazartesisi lib/extras.ts'te (Haftalık Turnuva da kullanır)
+export { dayNum, mondayOf, weekMonday }
 /** haftanın sırası (pazartesi başlar) */
 const weekNum = (day: string) => Math.floor((dayNum(day) + 3) / 7)
 /** haftanın ayı: perşembesinin ayı (ISO haftası gibi; hafta iki aya bölünmez) */
 export const weekMonth = (monday: string) => shiftDay(monday, 3).slice(0, 7)
-/** ISO hafta anahtarından ("2026-H49") pazartesi; bozuk anahtarda null */
-export function weekMonday(week: string): string | null {
-  const m = /^(\d{4})-H(\d{2})$/.exec(week)
-  if (!m) return null
-  const w = Number(m[2])
-  if (w < 1 || w > 53) return null
-  const monday = shiftDay(mondayOf(`${m[1]}-01-04`), (w - 1) * 7)
-  return tournamentWeek(monday) === week ? monday : null
-}
 
 /**
  * Dönem dizisi: her dönem `k` farklı öğe seçer ve bir önceki dönemin hiçbirini almaz (art arda iki gün aynı görev gelmez).
@@ -666,7 +652,7 @@ export function seasonBoardKeys(month: string): string[] {
   for (let m = mondayOf(`${month}-01`); m <= `${month}-31`; m = shiftDay(m, 7)) {
     if (weekMonth(m) !== month) continue
     const week = tournamentWeek(m)
-    keys.push(...tournamentFor(week).map((id) => tournamentKey(week, id)), ...eventFor(m).cities.map((c) => eventKey(week, c)), weekCityKey(week, cityOfWeek(m)))
+    keys.push(...tournamentIds(week).map((id) => tournamentKey(week, id)), ...eventFor(m).cities.map((c) => eventKey(week, c)), weekCityKey(week, cityOfWeek(m)))
   }
   return keys
 }

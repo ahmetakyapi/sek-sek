@@ -127,6 +127,17 @@ içinde; alt sınır `minScoreMs` şehrin kendi yolu, Turbo da oyun saatiyle öl
 (POST `level=sezon` 400). Ayın `gunluk` 30, `haftasehir` 20 (5 Aralık 2026'dan), `gunluk-m` / `gunluk-b` 15, haftalık (turnuva / etkinlik, perşembesi bu ayda) satır başına 20, haftanın üçü birden +30 (`SEASON_BOARD`,
 `seasonBoardKeys`; JS karşılığı `seasonBoardPoints` testte SQL'le eşleşir). Skor Tablosu: Günlük → Sezon (Bu Ay / Geçen Ay), Modlar → Etkinlik (Bu Hafta / Geçen Hafta).
 Postgres'te `full` ayrılmış sözcüktür: CTE sütun adı olarak kullanma; sabitlere `::int` ver (PGlite tür çıkaramıyor).
+**Net süre ve Turnuva 2.0 (16 Aralık 2026).** Şema değişmedi. Net süreli satırda `time_ms` net süredir, hile önleme ham süreye bakar (`Run.rawMs`, `tooFast`);
+toplananlar `items` sütununa paketlenir: `packPickups` = hatıra + 4·pul + 8·nazar (0-15; eski 0-3 satırlar aynı okunur, `unpackPickups`). İstemcinin bildirdiği toplanan haritada
+olandan fazla olamaz (`claimedPickups`, `antiCheat.pickupsOf`). **Günlük** (`dailyNet`, 17 Aralık 2026'dan): POST `rawMs`, `items`, `stamp`, `charm` ile gelir, skoru sunucu
+`dailyScore` ile hesaplar; `rawMs` göndermeyen eski istemcinin süresi olduğu gibi yazılır (kendi aleyhine). GET satırında `rawMs`, `keeps`, `stamps`, `charms`.
+**Turnuva 2.0** (`tournamentV2(hafta)`): POST `{ level: 'turnuva', week, city, timeMs (ham), deaths, items, stamp, charm }`, şehir `tournamentIds(hafta)` içinde, alt sınır
+`minScoreMs('turnuva:<hafta>:<şehir>')` = şehrin kendi yolu; satıra `netTime` yazılır. GET `level=turnuva&week=`: üçünü bitirenler toplam net, eşitse az düşüş, sonra erken (`max(created_at)`;
+upsert `created_at`i yalnız daha iyi koşuda tazeler), satırda `rawMs`, `keeps`, `stamps`, `charms`; `&yolda=1` bitirmeyenler (`n` aşama, çok aşama önde). POST yanıtı
+`week: { total, rank, players }` (lig için bitiren sayısı). Eski haftalar eski sorguyla. Sezon Sıralaması `seasonBoardKeys` `tournamentIds` kullanır: v2 satırları da sayılır.
+Kanıt `tests/scores.test.ts` "Turnuva 2.0, net süre ve genel sıralama" (Date 23 Aralık 2026'ya sabitli; eski düzen testleri 16 Aralık'a sabitli).
+**Genel sıralama** şehir sayısı (çok önde), eşitse en iyi sürelerin toplamı (kısa önde); satırda ikisi birlikte ("28/81 · 52 sn", podyum ve yolcu çekmecesi de).
+
 **Kum Saati sıralaması (4 Aralık 2026).** `kumsaati:<hafta>`: POST `{ level: 'kumsaati', week, n, ms, deaths }` (hafta bu hafta, `weekOk`). Tablo en kısa `time_ms`i tuttuğu için iki ölçüt
 tek sayıya yazılır: `kumEncode(n, ms) = (KUM_MAX − n) × 10⁷ + ms` (çok kesit küçük sayı; eşitse kısa süre); GET `level=kumsaati&week=` satırı `kumDecode` ile `n` + `timeMs` döner.
 `kumCheck` (`lib/kumsaati.ts`): `n` 1..60 tamsayı, `ms` ilk `n` kesitin `minScoreMs('mucadele:<id>')` toplamından kısa olamaz ve başlangıç bankası + önceki `n − 1` kesitin

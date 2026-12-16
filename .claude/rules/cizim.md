@@ -85,6 +85,14 @@ paths:
   Körfez Ahtapotu); ikinci geçişte son 20 şehrin boss'ları ve kars, van, gaziantep, mersin, ordu, trabzon, ardahan, eskisehir.
   Yüz oyundaki boyda okunsun: önden yüzde göz yarıçapı en az ~2,2, profil başta ~2,1 dünya pikseli.
 - Ruh hâli bütün boss’larda aynı okunur: öfkeli kaş (saldırı), titreme (işaret), sarmal göz + yıldız (yorgun), kapalı göz (uyku).
+- **Ekran her karede temizlenir, GPU sıfırlanınca önbellek yeniden kurulur (16 Aralık 2026, kullanıcı: "grafikler bazen saçmalıyor,
+  hiçbir zaman bu moda geçmemeliyiz; oyundaki bazı şeyler de kayboluyor").** Tarayıcı grafik belleğini boşaltınca (sekme arka planda,
+  bellek darlığı, sürücü) bütün 2D tuvallerin içi silinir: manzara, katmanlar, süsler, zemin hücreleri boş kalıyor, ekran temizlenmediği
+  için ışık her karede üst üste binip parlak sise, hareket eden her şey ize dönüşüyordu. Şimdi `render()` ana tuvali her karede gökle
+  doldurur (manzara boş olsa bile önceki kare kalmaz); `contextrestored` olayında ve sekmeye dönünce bir pikselli nöbetçi tuval
+  silinmişse `Renderer.recover()` bütün önbellekleri bırakır (`skyCache`, katmanlar, süsler, zemin, bulut, gelgit yatağı, insanlar,
+  atmosfer, `terrainDraw.ts` `dropTerrainCaches`). Yeni kalıcı önbellek tuvali eklersen `recover()`a da yaz. Yeniden üretmek:
+  `?debug` ile `__mk.renderer().skyCache.cv`yi boş tuvalle değiştir; düzeltmeden önce görüntü kullanıcının ekranıyla aynıydı.
 - Çizim sırası (`render.ts`): arka tampon (gök, bulut, parallax, süs; `bk` katında, keskin) → HD zemin → ön tampon (su, nesne,
   canlı, parçacık; keskin büyütülür) → boss → karakterler → atmosfer (ışık, renk tonu, süzülenler, vinyet) →
   yazılar. Düşük çözünürlüklü katmanlar tam piksele, HD katmanlar kesirli kameraya çizilir.

@@ -2,10 +2,10 @@ import { sql, type SQL } from 'drizzle-orm'
 import { NextResponse, type NextRequest } from 'next/server'
 import { ALL_CHALLENGES } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
-import { minScoreMs } from '@/lib/antiCheat'
+import { minScoreMs, pickupsOf } from '@/lib/antiCheat'
 import { POINTS, runPoints } from '@/lib/points'
 import { db } from '@/lib/db'
-import { DAILY_RULES, dailyBossKey, dailyMiniKey, istanbulDay, ruleFits, shiftDay, tournamentFor, tournamentKey, tournamentWeek } from '@/lib/extras'
+import { DAILY_RULES, dailyAdjust, dailyBossKey, dailyMiniKey, dailyNet, dailyRun, dailyScore, istanbulDay, netTime, packPickups, PICKUP_SECONDS, ruleFits, shiftDay, tournamentIds, tournamentKey, tournamentV2, tournamentWeek, unpackPickups, type Pickups } from '@/lib/extras'
 import { SEASON_BOARD, cityOfIsoWeek, cityOfWeek, eventKey, eventOfWeek, mondayOf, monthCityKey, monthCityKeys, monthOk, seasonBoardKeys, weekCityKey } from '@/lib/gorevler'
 import { kumCheck, kumDecode, kumEncode, kumKey, kumOrder } from '@/lib/kumsaati'
 import { nameKey, verifyPlayer } from '@/lib/players'
@@ -97,9 +97,11 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  * GET ?level=genel&sort=cities|items|deaths|points  → oyuncu başına toplamlar (yalnız şehirlerin bugünkü haritaları; puan: şehir puanlarının toplamı)
  * GET ?level=ozet&kind=sehir|mucadele&me=<ad>        → listelerin özeti: her şehir/mücadele için lider, süresi, yolcu sayısı ve oyuncunun sırası
  * GET ?level=koleksiyon                             → hesaba kayıtlı defterden: hatıra + gizli pul + nazar boncuğu
- * GET ?level=gunluk&day=2026-11-14                  → Günlük Meydan Okuma (düşük skor önde)
+ * GET ?level=gunluk&day=2026-11-14                  → Günlük Meydan Okuma (düşük skor önde; 17 Aralık 2026'dan net süre, satırda `rawMs`, `keeps`, `stamps`, `charms`)
  * GET ?level=mucadele-<id>                         → mücadele haritası (en iyi süre)
  * GET ?level=turnuva&week=2026-H46                 → Haftalık Turnuva: üç mücadelenin hepsini bitirenler, toplam süre
+ *   (Turnuva 2.0 haftalarında üç şehir, toplam net süre, eşitse az düşüş, sonra erken; satırda `rawMs`, `keeps`, `stamps`, `charms`;
+ *   &yolda=1: bitirmeyenler, çok aşama önde, satırda `n`)
  * GET ?level=gunluk-m|gunluk-b&day=2026-11-21     → Günün Mücadelesi / Günün Boss'u (en iyi süre)
  * GET ?level=kural&city=<şehir>&rule=<kural>        → Kurallı Koşu ve Sinir Bozucu: şehir + kural başına (düşük skor önde)
  * GET ?level=bossrush&variant=duz|kabus|cifte&n=<boss sayısı> → Boss Rush: aynı sayıda boss'luk koşular (süre)
@@ -191,7 +193,16 @@ export async function GET(req: NextRequest) {
     if (level === 'gunluk') {
       const day = q.get('day') ?? istanbulDay(new Date())
       if (!DAY_RE.test(day)) return bad('Geçersiz gün')
-      return out(await board(dailyScoreKey(day), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(20), scope, find))
+      const rows = await board(dailyScoreKey(day), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(20), scope, find)
+      if (!dailyNet(day)) return out(rows)
+      // net süre günü: satırda net skor; toplananlar `items` sütunundan çözülür, ham süre skordan geri hesaplanır
+      const rule = dailyRun(day, ALL_LEVELS).rule
+      return out(
+        rows.map((r) => {
+          const p = unpackPickups(Number(r.items))
+          return { ...r, items: p.items, keeps: p.items, stamps: Number(p.stamp), charms: Number(p.charm), rawMs: Number(r.timeMs) - dailyAdjust(rule, Number(r.deaths), p.items, day, p) }
+        }),
+      )
     }
     if (level === 'gunluk-m' || level === 'gunluk-b') {
       const day = q.get('day') ?? istanbulDay(new Date())
@@ -278,12 +289,33 @@ export async function GET(req: NextRequest) {
         from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
       return out(r.rows)
     }
+    // Turnuva 2.0: üçünü bitirenler toplam net süreyle (eşitse az düşüş, sonra erken bitiren); `yolda=1` bitirmeyenler (kaç aşama)
+    if (level === 'turnuva' && tournamentV2(q.get('week') ?? '')) {
+      const week = q.get('week')!
+      const keys = tournamentIds(week).map((id) => tournamentKey(week, id))
+      const road = q.get('yolda') === '1'
+      const r = await db().execute(sql`
+        with agg as (
+          select p.name, p.name_key, sum(s.time_ms)::int as "timeMs", sum(s.deaths)::int as deaths, count(*)::int as n,
+                 sum(s.items & 3)::int as keeps, sum((s.items >> 2) & 1)::int as stamps, sum((s.items >> 3) & 1)::int as charms,
+                 max(s.created_at) as last,
+                 (select v.data->>'character' from seksek_saves v where v.player_id = p.id) as hero
+          from seksek_scores s join seksek_players p on p.id = s.player_id
+          where s.level in ${keys} and ${scope}
+          group by p.id, p.name, p.name_key),
+        t as (select *, row_number() over (order by ${road ? sql`n desc, "timeMs" asc` : sql`"timeMs" asc, deaths asc`}, last asc, name_key asc)::int as rank, count(*) over ()::int as total
+              from agg where ${road ? sql`n < ${keys.length}` : sql`n = ${keys.length}`})
+        select name, "timeMs", deaths, n, keeps, stamps, charms, hero, rank, total, name_key = ${me} as me
+        from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
+      // ham süre: net toplam + toplananların düşürdüğü süre
+      return out(r.rows.map((x) => ({ ...x, rawMs: Number(x.timeMs) + (Number(x.keeps) * PICKUP_SECONDS.item + Number(x.stamps) * PICKUP_SECONDS.stamp + Number(x.charms) * PICKUP_SECONDS.charm) * 1000 })))
+    }
     if (level === 'turnuva' || level === 'etkinlik') {
       const week = q.get('week') ?? tournamentWeek(istanbulDay(new Date()))
       if (!/^\d{4}-H\d{2}$/.test(week)) return bad('Geçersiz hafta')
       const ev = level === 'etkinlik' ? eventOfWeek(week) : null
       if (level === 'etkinlik' && !ev) return bad('Geçersiz hafta')
-      const keys = ev ? ev.cities.map((c) => eventKey(week, c)) : tournamentFor(week).map((id) => tournamentKey(week, id))
+      const keys = ev ? ev.cities.map((c) => eventKey(week, c)) : tournamentIds(week).map((id) => tournamentKey(week, id))
       const r = await db().execute(sql`
         with agg as (
           select p.name, p.name_key, sum(s.time_ms)::int as "timeMs", sum(s.deaths)::int as deaths, count(*)::int as n,
@@ -324,18 +356,18 @@ export async function GET(req: NextRequest) {
 /** satır haftalık bir üçlünün (turnuva ya da etkinlik) parçasıysa o haftanın üç anahtarı */
 function weekKeys(key: string): string[] | null {
   const [head, week] = key.split(':')
-  if (head === 'turnuva') return tournamentFor(week).map((id) => tournamentKey(week, id))
+  if (head === 'turnuva') return tournamentIds(week).map((id) => tournamentKey(week, id))
   if (head === 'etkinlik') return eventOfWeek(week)?.cities.map((c) => eventKey(week, c)) ?? null
   return null
 }
 
-/** turnuvada ya da etkinlikte oyuncunun toplamı ve sırası (üçü de bitmediyse null) */
+/** turnuvada ya da etkinlikte oyuncunun toplamı, sırası ve üçünü bitiren yolcu sayısı (lig için; üçü de bitmediyse null) */
 async function weekRank(keys: string[], playerId: string) {
   const r = await db().execute(sql`
-    with agg as (select player_id, sum(time_ms)::int as total, count(*)::int as n from seksek_scores where level in ${keys} group by player_id),
-    t as (select player_id, total, row_number() over (order by total asc)::int as rank from agg where n = ${keys.length})
-    select total, rank from t where player_id = ${playerId}`)
-  return (r.rows[0] as { total: number; rank: number } | undefined) ?? null
+    with agg as (select player_id, sum(time_ms)::int as total, sum(deaths)::int as deaths, max(created_at) as last, count(*)::int as n from seksek_scores where level in ${keys} group by player_id),
+    t as (select player_id, total, row_number() over (order by total asc, deaths asc, last asc)::int as rank, count(*) over ()::int as players from agg where n = ${keys.length})
+    select total, rank, players from t where player_id = ${playerId}`)
+  return (r.rows[0] as { total: number; rank: number; players: number } | undefined) ?? null
 }
 
 interface Run {
@@ -345,7 +377,24 @@ interface Run {
   items: number
   /** şehir koşusunun puanı (lib/points.ts; sunucu hesaplar), öteki tablolarda null */
   points: number | null
+  /** net süreli tablolarda ham süre (hile önleme buna bakar; `timeMs` sıralanan net süredir) */
+  rawMs?: number
 }
+
+/** net süreli satırda istemcinin bildirdiği toplananlar: şehirde olandan fazlası kabul edilmez */
+function claimedPickups(b: Record<string, unknown>, city: string): Pickups | string {
+  const items = Number(b.items)
+  if (!Number.isInteger(items) || items < 0 || items > 3) return 'Geçersiz hatıra sayısı'
+  const l = ALL_LEVELS.find((x) => x.id === city)
+  if (!l) return 'Geçersiz bölüm'
+  const has = pickupsOf(l)
+  const p = { items, stamp: b.stamp === true, charm: b.charm === true }
+  if (items > has.items || (p.stamp && !has.stamp) || (p.charm && !has.charm)) return 'Bu şehirde bu kadar toplanacak şey yok'
+  return p
+}
+
+/** ham süre: tam sayı, 5 sn ile 3 saat arası */
+const rawOk = (ms: number) => Number.isInteger(ms) && ms >= 5000 && ms <= 3 * 3_600_000
 
 /** Koşu satırını doğrular; günlük tabloda süre yerine cezalı skor gelir */
 function parseRun(b: Record<string, unknown>): Run | string {
@@ -370,6 +419,17 @@ function parseRun(b: Record<string, unknown>): Run | string {
     const day = typeof b.day === 'string' ? b.day : ''
     if (!dayOk(day)) return 'Bu günün meydan okuması kapandı'
     key = dailyScoreKey(day)
+    // net süre günü (17 Aralık 2026'dan): istemci ham süreyi (`rawMs`) ve toplananları bildirir, skoru sunucu hesaplar.
+    // `rawMs` göndermeyen eski istemcinin skoru olduğu gibi (toplananlar düşülmeden) yazılır: kendi aleyhine, hile yolu değil
+    if (dailyNet(day) && b.rawMs !== undefined) {
+      const raw = Number(b.rawMs)
+      if (!rawOk(raw)) return 'Geçersiz süre'
+      if (!Number.isInteger(deaths) || deaths < 0 || deaths > 9999) return 'Geçersiz düşüş sayısı'
+      const run = dailyRun(day, ALL_LEVELS)
+      const p = claimedPickups(b, run.levelId)
+      if (typeof p === 'string') return p
+      return { key, timeMs: dailyScore(run.rule, raw, deaths, p.items, day, p), deaths, items: packPickups(p), points: null, rawMs: raw }
+    }
   } else if (level === 'gunluk-m' || level === 'gunluk-b') {
     const day = typeof b.day === 'string' ? b.day : ''
     if (!dayOk(day)) return 'Bu günün görevi kapandı'
@@ -384,11 +444,22 @@ function parseRun(b: Record<string, unknown>): Run | string {
     const n = Number(b.bosses)
     if (!(RUSH_VARIANTS as readonly string[]).includes(variant) || !Number.isInteger(n) || n < 1 || n > LEVELS.length) return 'Geçersiz Boss Rush'
     key = rushScoreKey(variant, n)
+  } else if (level === 'turnuva' && tournamentV2(typeof b.week === 'string' ? b.week : '')) {
+    // Turnuva 2.0: bu haftanın üç şehrinden biri; `timeMs` ham süre, satıra net süre yazılır (toplananlar düşer)
+    const week = b.week as string
+    const city = typeof b.city === 'string' ? b.city : ''
+    if (!weekOk(week)) return 'Bu haftanın turnuvası kapandı'
+    if (!tournamentIds(week).includes(city)) return 'Bu şehir bu haftanın turnuvasında yok'
+    if (!rawOk(timeMs)) return 'Geçersiz süre'
+    if (!Number.isInteger(deaths) || deaths < 0 || deaths > 9999) return 'Geçersiz düşüş sayısı'
+    const p = claimedPickups(b, city)
+    if (typeof p === 'string') return p
+    return { key: tournamentKey(week, city), timeMs: netTime(timeMs, p), deaths, items: packPickups(p), points: null, rawMs: timeMs }
   } else if (level === 'turnuva') {
     const week = typeof b.week === 'string' ? b.week : ''
     const id = typeof b.challenge === 'string' ? b.challenge : ''
     if (!weekOk(week)) return 'Bu haftanın turnuvası kapandı'
-    if (!tournamentFor(week).includes(id)) return 'Bu mücadele bu haftanın turnuvasında yok'
+    if (!tournamentIds(week).includes(id)) return 'Bu mücadele bu haftanın turnuvasında yok'
     key = tournamentKey(week, id)
   } else if (level === 'etkinlik') {
     // Haftanın Etkinliği: bu haftanın (pazartesi sabahı payıyla dünkü haftanın) kuralı ve üç şehri; skor süre + kuralın cezaları
@@ -415,7 +486,7 @@ function parseRun(b: Record<string, unknown>): Run | string {
 }
 
 /** Biçimi doğru ama fiziğe sığmayan koşu (haritanın en kısa süresinden hızlı): 422 ile reddedilir (lib/antiCheat.ts) */
-const tooFast = (r: Run) => r.timeMs < minScoreMs(r.key)
+const tooFast = (r: Run) => (r.rawMs ?? r.timeMs) < minScoreMs(r.key)
 
 /**
  * Oyuncunun o tablodaki satırı: en iyi süre (ve o koşunun düşüş, hatırası), bütün koşulardaki en az düşüş ve en çok

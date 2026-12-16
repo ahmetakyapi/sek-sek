@@ -40,8 +40,8 @@ Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
 ## 1. İskelet: tek komut
 
 ```bash
-npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk Orta --kuru
-npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk Orta
+npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk Zor --kuru
+npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk Zor
 npx tsc --noEmit && npx tsx scripts/city-check.ts paris
 ```
 

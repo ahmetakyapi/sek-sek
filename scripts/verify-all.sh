@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Tam doğrulama zinciri: tip → test → her şehir için bölüm, yeniden doğuş, boss ve düşmanlı oynayış (paralel) → derleme.
+# Tam doğrulama zinciri: tip → test → her şehir için bölüm, yeniden doğuş, boss, erişim, toplananlar ve düşmanlı oynayış
+# (şehir × adım paralel) → derleme.
 # Kullanım: bash scripts/verify-all.sh [şehir ...]     (şehir verilmezse hepsi)
 #           HIZLI=1 bash scripts/verify-all.sh istanbul  (derlemeyi ve tam test takımını atlar; düşman adımı yine koşar:
 #           harita değişikliğinin en kolay bozduğu şey odur, çözücü yolu $OUT/yol altında önbelleklenir)
+#           ADIMLAR=LEVELS,RESPAWN bash scripts/verify-all.sh rize  (yalnız seçilen adımlar)
 # Çıktı: şehir başına tek satır; biri FAIL ise çıkış kodu 1. Ayrıntılar: $OUT/<şehir>.log
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -27,20 +29,28 @@ if [ -z "${HIZLI:-}" ]; then
   npm test 2>&1 | awk '/Tests|FAIL|AssertionError/' || fail=1
 fi
 
-echo "▸ ${#cities[@]} şehir, $JOBS süreç: meydan yolu · bölüm · yeniden doğuş · boss · toplananlar · düşman"
+# İş birimi şehir değil (şehir, adım) çifti: tek şehirde de bütün çekirdekler çalışır (16 Aralık 2026, kullanıcı: "yeni
+# harita testlerini hızlandır"). Meydan yolu ayrıca koşmaz: verify-levels bütün bölümü, meydan yolu dahil tarar
+# (verify-prelude yalnız meydan yolunu yazarken hızlı denemedir).
+STEPS="LEVELS:verify-levels RESPAWN:verify-respawn BOSS:bossbot REACH:audit-reach ITEMS:verify-items ENEMIES:verify-enemies"
+# ADIMLAR=LEVELS,ITEMS: yalnız değişikliğin dokunabildiği adımlar (ör. su fiziği boss'u ve statik erişimi değiştirmez)
+if [ -n "${ADIMLAR:-}" ]; then
+  keep=""; for st in $STEPS; do case ",$ADIMLAR," in *",${st%%:*},"*) keep+=" $st";; esac; done; STEPS="$keep"
+fi
+KEYS=""; for st in $STEPS; do KEYS+=" ${st%%:*}"; done
+echo "▸ ${#cities[@]} şehir ×$KEYS, $JOBS süreç"
 export OUT
-printf '%s\0' "${cities[@]}" | xargs -0 -n 1 -P "$JOBS" sh -c '
-  { npx tsx scripts/verify-prelude.ts "$1"; echo "PRELUDE $?"
-    npx tsx scripts/verify-levels.ts "$1";  echo "LEVELS $?"
-    npx tsx scripts/verify-respawn.ts "$1"; echo "RESPAWN $?"
-    npx tsx scripts/bossbot.ts "$1";        echo "BOSS $?"
-    npx tsx scripts/audit-reach.ts "$1";    echo "REACH $?"
-    npx tsx scripts/verify-items.ts "$1";   echo "ITEMS $?"
-    npx tsx scripts/verify-enemies.ts "$1"; echo "ENEMIES $?"; } > "$OUT/$1.log" 2>&1' _ || fail=1
+for c in "${cities[@]}"; do for st in $STEPS; do printf '%s\0%s\0' "$c" "$st"; done; done | xargs -0 -n 2 -P "$JOBS" sh -c '
+  k=${2%%:*}; script=${2#*:}
+  { npx tsx "scripts/$script.ts" "$1"; echo "$k $?"; } > "$OUT/$1.$k.part" 2>&1' _ || fail=1
+for c in "${cities[@]}"; do
+  for st in $STEPS; do cat "$OUT/$c.${st%%:*}.part"; done > "$OUT/$c.log"
+  rm -f "$OUT/$c".*.part
+done
 
 for c in "${cities[@]}"; do
   line=""
-  for k in PRELUDE LEVELS RESPAWN BOSS REACH ITEMS ENEMIES; do
+  for k in $KEYS; do
     code=$(grep -E "^$k " "$OUT/$c.log" | awk '{print $2}')
     if [ "$code" = "0" ]; then line+=" $k ✓"; else line+=" $k ✗"; fail=1; fi
   done

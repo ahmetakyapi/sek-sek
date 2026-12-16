@@ -3,6 +3,7 @@ import { ALL_LEVELS, LEVELS, WORLD_BOOKS } from '../game/levels'
 import { World } from '../game/sim'
 import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, GEZGIN_SIZES, gezginFor, gezginKey, gezginSeed, gezginTotal, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts, RULES, POWER_RULES, FREE_RULES, POWER_RULES_FROM, DAILY_RULES, dailyRules, hash, WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK } from '../lib/extras'
 import { bossLevel } from '../game/levels'
+import { LEAGUES, NET_DAILY_FROM, PICKUP_SECONDS, TOURNAMENT2_FROM, dailyAdjust, dailyNet, leagueOf, missingFor, netTime, packPickups, pickupBonusMs, tournamentCities, tournamentIds, tournamentV2, unpackPickups } from '../lib/extras'
 import { mirrorLevel } from '../game/mirror'
 import { ACCESSORIES, HEROES, NO_KIT, closetPrice, earned, forHero, kitFor, poolOf, kitKey, walletOf } from '../game/accessories'
 import { AXES, HAIR_COLORS, HAIR_STYLES, LOOK_AXES, OUTFIT_COLORS, SKIN_TONES, STANCES, hasLook, lookKey, normalizeLook, optionsFor } from '../game/looks'
@@ -299,6 +300,91 @@ describe('haftalık turnuva', () => {
     expect(markTournament(m, '2026-H47', a, 9000).mark.best).toEqual({ [a]: 9000 })
     expect(mergeTournament({ week: '2026-H46', best: { [a]: 5000 } }, m)?.best[a]).toBe(5000)
     expect(mergeTournament({ week: '2026-H47', best: {} }, m)?.week).toBe('2026-H47')
+  })
+})
+
+describe('net süre (toplananlar süreyi düşürür)', () => {
+  it('hatıra 5, pul 10, nazar 10 sn; sıfırın altına inmez; tek sabitten', () => {
+    expect(PICKUP_SECONDS).toEqual({ item: 5, stamp: 10, charm: 10 })
+    expect(pickupBonusMs({ items: 3, stamp: true, charm: true })).toBe(35000)
+    expect(netTime(100000, { items: 2, stamp: false, charm: true })).toBe(80000)
+    expect(netTime(100000, { items: 9, stamp: false, charm: false })).toBe(85000)
+    expect(netTime(4000, { items: 3, stamp: true, charm: true })).toBe(0)
+    expect(netTime(100000, { items: 0, stamp: false, charm: false })).toBe(100000)
+  })
+  it('toplananlar tek sayıya paketlenir, eski 0-3 hatıra satırları aynı okunur', () => {
+    for (const items of [0, 1, 2, 3]) for (const stamp of [false, true]) for (const charm of [false, true]) {
+      const v = packPickups({ items, stamp, charm })
+      expect(v).toBeLessThanOrEqual(15)
+      expect(unpackPickups(v)).toEqual({ items, stamp, charm })
+    }
+    expect(unpackPickups(2)).toEqual({ items: 2, stamp: false, charm: false })
+  })
+  it('Günlük: 17 Aralıktan önceki günler eski formülle aynı, sonrasında hatıra toplayan öne geçer', () => {
+    expect(NET_DAILY_FROM).toBe('2026-12-17')
+    expect(dailyNet('2026-12-16')).toBe(false)
+    expect(dailyNet('2026-12-17')).toBe(true)
+    // eski gün: eksik hatıra cezası, toplanana indirim yok
+    expect(dailyScore('hiz', 60000, 0, 1, '2026-12-16')).toBe(60000 + 2 * missingFor('hiz', '2026-12-16') * 1000)
+    expect(dailyScore('hiz', 60000, 0, 3, '2026-12-16', { stamp: true, charm: true })).toBe(60000)
+    // net gün: eksik cezası yok, her toplanan düşer
+    expect(missingFor('hiz', '2026-12-17')).toBe(0)
+    expect(dailyScore('hiz', 60000, 0, 0, '2026-12-17')).toBe(60000)
+    expect(dailyScore('hiz', 60000, 0, 3, '2026-12-17', { stamp: true, charm: true })).toBe(25000)
+    expect(dailyAdjust('hiz', 0, 2, '2026-12-17')).toBe(-10000)
+    expect(dailyScore('ceza', 60000, 2, 3, '2026-12-17')).toBe(60000 + dailyAdjust('ceza', 2, 0, '2026-12-17') - 15000)
+  })
+})
+
+describe('Turnuva 2.0', () => {
+  const mondays = Array.from({ length: 30 }, (_, i) => shiftDay(TOURNAMENT2_FROM, i * 7))
+  it('21 Aralık haftasından önce eski düzen aynen kalır', () => {
+    expect(tournamentV2('2026-H51')).toBe(false)
+    expect(tournamentV2('2026-H52')).toBe(true)
+    for (const w of ['2026-H46', '2026-H50', '2026-H51']) expect(tournamentIds(w)).toEqual(tournamentFor(w))
+  })
+  it('üç farklı şehir, zorluk artar, art arda iki hafta ortak şehir yok, hep aynı sonuç', () => {
+    const rank = { Kolay: 0, Orta: 1, Zor: 2, 'Çok Zor': 3 } as const
+    let prev: string[] = []
+    for (const m of mondays) {
+      const ids = tournamentCities(m)
+      expect(new Set(ids).size).toBe(3)
+      const lv = ids.map((id) => ALL_LEVELS.find((l) => l.id === id)!)
+      expect(lv.every(Boolean)).toBe(true)
+      expect(lv[0].difficulty).toBe('Orta')
+      expect(lv[1].difficulty).toBe('Zor')
+      expect(['Zor', 'Çok Zor']).toContain(lv[2].difficulty)
+      expect(rank[lv[0].difficulty]).toBeLessThanOrEqual(rank[lv[1].difficulty])
+      expect(ids.some((id) => prev.includes(id))).toBe(false)
+      expect(tournamentIds(weekKey(new Date(`${m}T12:00:00`)))).toEqual(ids)
+      prev = ids
+    }
+    expect(new Set(mondays.map((m) => tournamentCities(m)[2])).size).toBeGreaterThan(5)
+  })
+  it('lig eşikleri: Elmas %5, Altın %20, Gümüş %50, gerisi Bronz; lider hep Elmas', () => {
+    expect(LEAGUES.map((l) => l.id)).toEqual(['elmas', 'altin', 'gumus', 'bronz'])
+    expect([1, 5, 6, 20, 21, 50, 51, 100].map((r) => leagueOf(r, 100))).toEqual(['elmas', 'elmas', 'altin', 'altin', 'gumus', 'gumus', 'bronz', 'bronz'])
+    expect(leagueOf(1, 1)).toBe('elmas')
+    expect(leagueOf(2, 3)).toBe('gumus')
+    expect(leagueOf(0, 10)).toBeNull()
+    expect(leagueOf(11, 10)).toBeNull()
+  })
+  it('kayıt: en iyi net süre dökümüyle saklanır, toplam üç şehirden, iki cihaz birleşir', () => {
+    const w = '2026-H52'
+    const [a, b, c] = tournamentIds(w)
+    const run = (raw: number, items: number) => ({ raw, deaths: 0, items, stamp: false, charm: false })
+    let m = markTournament(null, w, a, 50000, run(60000, 2)).mark
+    expect(m.detail?.[a]?.raw).toBe(60000)
+    expect(markTournament(m, w, a, 55000, run(55000, 0)).best).toBe(false)
+    m = markTournament(m, w, b, 40000, run(40000, 0)).mark
+    expect(tournamentTotal(m, w)).toBeNull()
+    m = markTournament(m, w, c, 30000, run(45000, 3)).mark
+    expect(tournamentTotal(m, w)).toBe(120000)
+    const other = markTournament(null, w, a, 45000, run(50000, 1)).mark
+    const merged = mergeTournament(m, other)!
+    expect(merged.best[a]).toBe(45000)
+    expect(merged.detail?.[a]?.raw).toBe(50000)
+    expect(merged.detail?.[c]?.items).toBe(3)
   })
 })
 

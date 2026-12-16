@@ -34,7 +34,7 @@ import { DNF, DailyEnd, DuelEnd, DuelSetup, DuelTurn, ModesHub, RuleSetup, duelL
 import { ChallengeEnd, ChallengeList, MedalTrack, nextChallenge, type ChallengeResult } from '@/components/Challenges'
 import BookEnding from '@/components/BookEnding'
 import { BookMapScreen } from '@/components/BookMap'
-import { TournamentHub } from '@/components/Tournament'
+import { TournamentEnd, TournamentHub, type TournamentResult } from '@/components/Tournament'
 import { EventHub } from '@/components/Etkinlik'
 import { GorevlerHub } from '@/components/Gorevler'
 import { applyRun, dealKey, dealRefund, eventFor, markEvent, mondayOf, rewardCoins, rewardScarves, seasonPoints, taskBoard, tierOf, vitrinFor, type Deal, type RunReport, type TaskDone } from '@/lib/gorevler'
@@ -90,7 +90,7 @@ import { World } from '@/game/sim'
 import { STORY, fill } from '@/game/story'
 import { emptyInput } from '@/game/types'
 import { bindCookie, createSaveSync, restorePlayer, signOutPlayer, syncBests } from '@/lib/cloud'
-import { gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyRun, dailyScore, dailyTaken, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travelerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
+import { gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travelerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
 import { FLAG_MOMENTS } from '@/game/flagMoments'
 import { record, type GhostRun } from '@/game/ghost'
 import { loadGhost, saveGhost } from '@/lib/ghost'
@@ -136,7 +136,7 @@ const freshTutorial = (startX: number): Tutorial => ({ startX, walked: false, ju
 /** "Yeni Yolcu" kutlamasının çıkabildiği ekranlar */
 const CALM_SCREENS: ReadonlySet<string> = new Set(['title', 'intro', 'map', 'book', 'shop', 'modes', 'character'])
 
-type Screen = 'title' | 'book' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'bookEnd' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'powers' | 'challenges' | 'challengeEnd' | 'tournament' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
+type Screen = 'title' | 'book' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'bookEnd' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'powers' | 'challenges' | 'challengeEnd' | 'tournament' | 'tournamentEnd' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
 
 // Bu ekranlar tam boy bir resimle örtülür. Arkada fizik ve çizim çalıştırmaya gerek yok.
 const workshop = new Set<Screen>(['name', 'controls', 'shop', 'notebook', 'story', 'character'])
@@ -424,7 +424,10 @@ export default function Game() {
   const [custom, setCustom] = useState<{ code: string; level: LevelDef } | { error: string } | null>(null)
   const [customResult, setCustomResult] = useState<{ timeMs: number; deaths: number; found: number; stamp: boolean | null; charm: boolean | null } | null>(null)
   const [mirrorResult, setMirrorResult] = useState<{ idx: number; timeMs: number; deaths: number; best: boolean; prev?: number; relaxed: boolean } | null>(null)
-  const [weekRank, setWeekRank] = useState<{ total: number; rank: number } | null>(null)
+  const [weekRank, setWeekRank] = useState<{ total: number; rank: number; players?: number } | null>(null)
+  /** Turnuva 2.0'ın şehir koşusu bitişi ve skorunun gönderimi */
+  const [tourResult, setTourResult] = useState<TournamentResult | null>(null)
+  const [tourSend, setTourSend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null }>({ status: 'idle', rank: null })
   /** paylaşılan bağlantıdan gelen yarış daveti: ?yaris=<şehir>~<ad> */
   const [invite, setInvite] = useState<{ idx: number; name: string; msg?: string } | null>(null)
   const [challengeResult, setChallengeResult] = useState<ChallengeResult | null>(null)
@@ -1732,7 +1735,7 @@ export default function Game() {
     loadLevel(ALL_LEVELS.findIndex((l) => l.id === daily.levelId), 'play')
     beginPlay()
     const miss = extraMissing(daily.rule, daily.day)
-    setCpToast({ at: Date.now() + 1, text: `${t(DAILY_RULES[daily.rule].name)}: ${t(ruleText(daily.rule, true))}${miss ? ` ${t('Eksik her hatıra +{s} sn.', { s: miss })}` : ''}` })
+    setCpToast({ at: Date.now() + 1, text: `${t(DAILY_RULES[daily.rule].name)}: ${t(ruleText(daily.rule, true))}${miss ? ` ${t('Eksik her hatıra +{s} sn.', { s: miss })}` : dailyNet(daily.day) ? ` ${t('Her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })}` : ''}` })
   }
 
   /** sıralamalı günlük koşu sürüyor mu (mola menüsü buna göre) */
@@ -1812,7 +1815,8 @@ export default function Game() {
     if (screen !== 'dailyEnd' || !dailyResult || !dailyPlayer || dailySend.status !== 'idle') return
     const r = dailyResult
     setDailySend({ status: 'sending', rank: null })
-    const body = r.event ? { level: 'etkinlik', week: r.event, city: r.run.levelId } : r.free ? { level: 'kural', city: r.run.levelId, rule: r.run.rule } : { level: 'gunluk', day: r.run.day }
+    // net süre günü: ham süre ve toplananlar gider, skoru sunucu hesaplar (hile önleme ham süreye bakar)
+    const body = r.event ? { level: 'etkinlik', week: r.event, city: r.run.levelId } : r.free ? { level: 'kural', city: r.run.levelId, rule: r.run.rule } : { level: 'gunluk', day: r.run.day, ...(dailyNet(r.run.day) ? { rawMs: r.timeMs, stamp: !!r.stamp, charm: !!r.charm } : {}) }
     fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, playerId: dailyPlayer.id, token: dailyPlayer.token, timeMs: r.scoreMs, deaths: r.deaths, items: r.found }) })
       .finally(invalidateRanks)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
@@ -1849,6 +1853,29 @@ export default function Game() {
     loadLevel(ALL_LEVELS.findIndex((l) => l.id === c.level), 'play')
     beginPlay()
     setCpToast(c.power ? null : { at: Date.now() + 1, text: `${week ? `${t('Turnuva')} · ` : dailyDay ? `${t('Günün Mücadelesi')} · ` : '▲ '}${t(c.name)}` })
+  }
+
+  /**
+   * Turnuva 2.0: haftanın üç şehrinden biri, tam şehir (hatıra, pul, nazar, boss). Kilitli şehir de koşulur (Günlük Meydan Okuma
+   * gibi); ilerlemeye, şehir rekoruna ve hayaletine dokunmaz. Sınırsız deneme, en iyi net süre sayılır.
+   */
+  const startTournamentCity = (city: string, stage: number) => {
+    soundRef.current?.unlock()
+    ui()
+    rushRef.current = null
+    modeRef.current = null
+    rivalRef.current = null
+    challengeRef.current = null
+    tournamentRef.current = tournamentWeek(today)
+    dailyChRef.current = null
+    gezginRef.current = null
+    aynaRef.current = null
+    customRef.current = null
+    setWeekRank(null)
+    setTourSend({ status: 'idle', rank: null })
+    loadLevel(ALL_LEVELS.findIndex((l) => l.id === city), 'play')
+    beginPlay()
+    setCpToast({ at: Date.now() + 1, text: `${t('Turnuva')} · ${t('{i}. Aşama', { i: stage + 1 })} · ${t('Her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })}` })
   }
 
   /** Gezgin Turu: tohumun kesitlerinden birini koşar; bitince toplam (hepsi bittiyse) tohum rekoru olarak yazılır */
@@ -2088,6 +2115,21 @@ export default function Game() {
       })
       .catch(() => setChallengeSend({ status: 'error', rank: null }))
   }, [screen, challengeResult, dailyPlayer, challengeSend.status])
+
+  // Turnuva 2.0 skoru: bitiş ekranı açıkken, oyuncu girişliyse bir kez; ham süre ve toplananlar gider, satıra net süre yazılır
+  useEffect(() => {
+    if (screen !== 'tournamentEnd' || !tourResult || tourResult.relaxed || !dailyPlayer || tourSend.status !== 'idle') return
+    const r = tourResult
+    setTourSend({ status: 'sending', rank: null })
+    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level: 'turnuva', week: r.week, city: r.city, playerId: dailyPlayer.id, token: dailyPlayer.token, timeMs: r.run.raw, deaths: r.run.deaths, items: r.run.items, stamp: r.run.stamp, charm: r.run.charm }) })
+      .finally(invalidateRanks)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((j: { rank?: number; week?: { total: number; rank: number; players: number } | null }) => {
+        setWeekRank(j.week ?? null)
+        setTourSend({ status: 'sent', rank: j.rank ?? null })
+      })
+      .catch(() => setTourSend({ status: 'error', rank: null }))
+  }, [screen, tourResult, dailyPlayer, tourSend.status])
 
   /** Kurallı Koşu: oyuncunun seçtiği şehir ve kural; rekoru cihazda (ve hesapta) tutulur */
   const startRule = (levelIdx2: number, rule: DailyRule) => {
@@ -2553,6 +2595,26 @@ export default function Game() {
       setScreen('challengeEnd')
       return
     }
+    if (week && !ch) {
+      // Turnuva 2.0: tam şehir bitti; aşamanın en iyi NET süresi (toplananlar düşer) haftanın izine yazılır, şehir rekoruna dokunmaz
+      const relaxed = relaxedRef.current
+      const city = w.level.id
+      const run = { raw: timeMs, deaths: w.deaths, items: w.pickups.filter((p) => p.taken).length, stamp: !!w.stampBox && w.stampTaken, charm: !!w.charmBox && w.charmTaken }
+      const net = netTime(timeMs, run)
+      setSave((prev) => {
+        const old = prev.turnuva?.week === week ? prev.turnuva.best[city] : undefined
+        const { mark, best } = markTournament(prev.turnuva, week, city, net, run)
+        setTourResult({ week, city, net, run, best: best && !relaxed, prev: old, relaxed })
+        if (relaxed || !best) return prev
+        const next = { ...prev, turnuva: mark }
+        writeSave(next)
+        return next
+      })
+      noteTasks(report('sehir', { levelId: city, items: run.items, dashes: dashRef.current, medal: medalNo() }))
+      setTourSend({ status: 'idle', rank: null })
+      setScreen('tournamentEnd')
+      return
+    }
     const rush = rushRef.current
     if (rush?.kind === 'kule') {
       // kat geçildi: düşüşler zaten haktan sayıldı
@@ -2632,8 +2694,9 @@ export default function Game() {
     if (mode?.kind === 'daily') {
       if (mode.run.rule === 'tekcan' && triesRef.current === 0) addFeat('oneLifeFirst')
       const found = w.pickups.filter((p) => p.taken).length
-      // serbest Kurallı Koşu kendi tablosunda eski kuralla kalır (eski rekorlarla karşılaştırılabilsin); hatıra cezası yalnız günlükte
-      const scoreMs = dailyScore(mode.run.rule, timeMs, w.deaths, found, mode.free ? '' : mode.run.day)
+      const picked = { stamp: !!w.stampBox && w.stampTaken, charm: !!w.charmBox && w.charmTaken }
+      // serbest Kurallı Koşu kendi tablosunda eski kuralla kalır (eski rekorlarla karşılaştırılabilsin); hatıra cezası ve net süre yalnız günlükte
+      const scoreMs = dailyScore(mode.run.rule, timeMs, w.deaths, found, mode.free ? '' : mode.run.day, picked)
       const deaths = w.deaths
       noteTasks(report(mode.event ? 'etkinlik' : mode.free ? 'kural' : 'gunluk', { levelId: mode.run.levelId, rule: mode.run.rule }))
       if (mode.free) {
@@ -2663,7 +2726,7 @@ export default function Game() {
         if (trio && trio.days > (prev.trio?.days ?? 0)) queueMicrotask(() => setCpToast({ at: Date.now() + 1, text: makeT(langRef.current)('Günün Üçlüsü tamamlandı!') }))
         const next = { ...prev, meydan: mark, trio }
         writeSave(next)
-        setDailyResult({ run: mode.run, timeMs, deaths, found, scoreMs, best: mark.bestMs === scoreMs, mark, tries: triesRef.current + 1 })
+        setDailyResult({ run: mode.run, timeMs, deaths, found, ...picked, scoreMs, best: mark.bestMs === scoreMs, mark, tries: triesRef.current + 1 })
         setDailySend({ status: 'idle', rank: null })
         return next
       })
@@ -3170,7 +3233,7 @@ export default function Game() {
 
 
   /** HUD ve Mola'daki mod başlığı */
-  const modeLabel = modeRef.current?.kind === 'daily' ? `${RAGE_RULES.includes(modeRef.current.run.rule as RageRule) ? t('Sinir Bozucu') : modeRef.current.cark ? t('Çark') : modeRef.current.free ? t('Kurallı') : t('Günlük')} · ${t(DAILY_RULES[modeRef.current.run.rule].name)}${DAILY_RULES[modeRef.current.run.rule].swapKeys && worldRef.current && swapPhase(worldRef.current.time).flipped ? ` · ⇄ ${t('Ters')}` : ''}${ruleLimit(modeRef.current.run.rule, level) ? ` · ${formatTime(ruleLimit(modeRef.current.run.rule, level)! * 1000).slice(0, -2)}` : ''}` : modeRef.current?.kind === 'duel' && duel ? `${t('Düello')} · ${duel.setup.names[duel.turn]}` : customRef.current ? (customRef.current.story ? t('Hikâye Gezisi') : customRef.current.calm ? t('Sakin Gezi') : t('Özel Harita')) : aynaRef.current ? `◐ ${t('Ayna Yolu')}` : kupaRef.current ? `${t('Bölge Kupası')} · ${t('Ayak {i}/{n}', { i: kupaRef.current.i + 1, n: kupaRef.current.legs.length })}` : kumRef.current ? `⧗ ${t('Kum Saati')} · ${t('{i}. Kesit', { i: kumRef.current.i + 1 })}` : chainRef.current ? `${t('Parkur Zinciri')} · ${chainRef.current.i + 1}/${chainRef.current.ids.length} · ♥${chainRef.current.lives}` : challengeRef.current ? `${tournamentRef.current ? `${t('Turnuva')} · ` : '▲ '}${t(challengeRef.current.name)}` : rivalRef.current?.level === level.id ? `◌ ${rivalRef.current.name} · ${formatTime(rivalRef.current.timeMs).slice(0, -2)}` : rushRef.current ? (rushRef.current.kind === 'kule' ? `${t('Boss Kulesi')} · ${t('Kat {i} · {lives}', { i: rushRef.current.i + 1, lives: '♥'.repeat(rushRef.current.lives ?? 0) })}` : rushRef.current.kind === 'boss' ? t('Boss Rush') : `${t(rushRef.current.kind === 'tur' ? 'Tam Tur' : 'Ayna Tam Tur')} ${rushRef.current.i + 1}/${rushRef.current.order.length}`) : undefined
+  const modeLabel = modeRef.current?.kind === 'daily' ? `${RAGE_RULES.includes(modeRef.current.run.rule as RageRule) ? t('Sinir Bozucu') : modeRef.current.cark ? t('Çark') : modeRef.current.free ? t('Kurallı') : t('Günlük')} · ${t(DAILY_RULES[modeRef.current.run.rule].name)}${DAILY_RULES[modeRef.current.run.rule].swapKeys && worldRef.current && swapPhase(worldRef.current.time).flipped ? ` · ⇄ ${t('Ters')}` : ''}${ruleLimit(modeRef.current.run.rule, level) ? ` · ${formatTime(ruleLimit(modeRef.current.run.rule, level)! * 1000).slice(0, -2)}` : ''}` : modeRef.current?.kind === 'duel' && duel ? `${t('Düello')} · ${duel.setup.names[duel.turn]}` : customRef.current ? (customRef.current.story ? t('Hikâye Gezisi') : customRef.current.calm ? t('Sakin Gezi') : t('Özel Harita')) : aynaRef.current ? `◐ ${t('Ayna Yolu')}` : kupaRef.current ? `${t('Bölge Kupası')} · ${t('Ayak {i}/{n}', { i: kupaRef.current.i + 1, n: kupaRef.current.legs.length })}` : kumRef.current ? `⧗ ${t('Kum Saati')} · ${t('{i}. Kesit', { i: kumRef.current.i + 1 })}` : chainRef.current ? `${t('Parkur Zinciri')} · ${chainRef.current.i + 1}/${chainRef.current.ids.length} · ♥${chainRef.current.lives}` : challengeRef.current ? `${tournamentRef.current ? `${t('Turnuva')} · ` : '▲ '}${t(challengeRef.current.name)}` : tournamentRef.current ? `${t('Turnuva')} · ${t('Net Süre')}` : rivalRef.current?.level === level.id ? `◌ ${rivalRef.current.name} · ${formatTime(rivalRef.current.timeMs).slice(0, -2)}` : rushRef.current ? (rushRef.current.kind === 'kule' ? `${t('Boss Kulesi')} · ${t('Kat {i} · {lives}', { i: rushRef.current.i + 1, lives: '♥'.repeat(rushRef.current.lives ?? 0) })}` : rushRef.current.kind === 'boss' ? t('Boss Rush') : `${t(rushRef.current.kind === 'tur' ? 'Tam Tur' : 'Ayna Tam Tur')} ${rushRef.current.i + 1}/${rushRef.current.order.length}`) : undefined
 
   /** Mola eylemleri */
   const pauseRetry = () => {
@@ -3297,7 +3360,7 @@ export default function Game() {
           <Hud level={level} hud={hud} hero={hero.id} scarf={heroScarf} kit={heroAcc} showGoal={levelIdx < GOAL_CITIES && plainRun}
             label={modeLabel}
             countdown={kumRef.current ? kumLeft(kumRef.current, hud.time * 1000) : undefined}
-            penaltyFor={modeRef.current?.kind === 'daily' ? ((r, day) => (d: number, f: number) => dailyScore(r, 0, d, f, day))(modeRef.current.run.rule, modeRef.current.free ? '' : modeRef.current.run.day) : modeRef.current?.kind === 'duel' && duel ? (d: number, f: number) => d * duelTerms(duel.setup).penalty * 1000 - f * duelTerms(duel.setup).itemBonus * 1000 : undefined}
+            penaltyFor={modeRef.current?.kind === 'daily' ? ((r, day) => (d: number, f: number) => dailyAdjust(r, d, f, day))(modeRef.current.run.rule, modeRef.current.free ? '' : modeRef.current.run.day) : tournamentRef.current && !challengeRef.current ? (_d: number, f: number) => -f * PICKUP_SECONDS.item * 1000 : modeRef.current?.kind === 'duel' && duel ? (d: number, f: number) => d * duelTerms(duel.setup).penalty * 1000 - f * duelTerms(duel.setup).itemBonus * 1000 : undefined}
             onPause={() => setScreen('pause')} />
           {titleCard > 0 && hud.time < 0.05 && (
             <div key={titleCard} className={`title-card ${save.tutorial ? 'slow' : ''} pointer-events-none absolute inset-x-0 top-[30%] z-10 flex flex-col items-center`}>
@@ -4560,7 +4623,20 @@ export default function Game() {
           onBack={() => setScreen('modes')}
         />
       )}
-      {screen === 'tournament' && <TournamentHub mark={save.turnuva} player={save.player?.name ?? ''} friends={save.friends ?? []} onStart={(c) => startChallenge(c, tournamentWeek(today))} onBack={() => setScreen('modes')} />}
+      {screen === 'tournament' && <TournamentHub mark={save.turnuva} player={save.player?.name ?? ''} friends={save.friends ?? []} onStart={(c) => startChallenge(c, tournamentWeek(today))} onStartCity={startTournamentCity} onBack={() => setScreen('modes')} />}
+      {screen === 'tournamentEnd' && tourResult && (
+        <TournamentEnd
+          result={tourResult}
+          mark={save.turnuva}
+          player={save.player?.name ?? ''}
+          status={tourSend.status}
+          rank={tourSend.rank}
+          weekRank={weekRank}
+          onRetry={() => startTournamentCity(tourResult.city, Math.max(0, tournamentIds(tourResult.week).indexOf(tourResult.city)))}
+          onHub={() => setScreen('tournament')}
+          onLogin={() => ((returnRef.current = 'tournamentEnd'), setScreen('name'))}
+        />
+      )}
       {screen === 'invite' && invite && (
         <Overlay dim>
           <div className="rise pixel-panel w-full max-w-md p-6 text-center">
@@ -4890,7 +4966,7 @@ export default function Game() {
 
 const GOAL_TEXT: Record<Goal, string> = { square: 'Meydana Git', boss: 'Boss’u Yen', exit: 'Çıkışa Git' }
 
-function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countdown, onPause }: { kit: Kit; scarf: { color: string; shade: string } | null; level: (typeof LEVELS)[number]; hud: HudState; hero: CharacterId; showGoal: boolean; /** modlarda süreye eklenen ceza (ms) */ penaltyFor?: (deaths: number, found: number) => number; /** şehir adının altındaki satır (mod adı); yoksa zorluk */ label?: string; /** Kum Saati: süre yerine bankada kalan (ms) */ countdown?: number; onPause: () => void }) {
+function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countdown, onPause }: { kit: Kit; scarf: { color: string; shade: string } | null; level: (typeof LEVELS)[number]; hud: HudState; hero: CharacterId; showGoal: boolean; /** modlarda süreye eklenen ceza (ms); eksiyse toplananların düşürdüğü süre (net süre) */ penaltyFor?: (deaths: number, found: number) => number; /** şehir adının altındaki satır (mod adı); yoksa zorluk */ label?: string; /** Kum Saati: süre yerine bankada kalan (ms) */ countdown?: number; onPause: () => void }) {
   const t = useT()
   const lng = useLang()
   const shown = hud.time * 1000
@@ -4942,6 +5018,7 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
             {countdown !== undefined ? <span className={countdown < 10_000 ? 'text-coral' : 'text-gold'} title={t('Kum Saati')}>⧗ {formatTime(countdown).slice(0, -2)}</span> : formatTime(shown).slice(0, -2)}
           </span>
           {penalty > 0 && <span className="hidden font-display text-[14px] leading-none text-accent-2 min-[380px]:inline">+{Math.round(penalty / 1000)}</span>}
+          {penalty < 0 && <span className="hidden font-display text-[14px] leading-none text-teal min-[380px]:inline" title={t('Net Süre')}>−{Math.round(-penalty / 1000)}</span>}
         </div>
         {/* adlı düğme (11 Aralık 2026, kullanıcı: ana menü ve mağaza zor bulunuyordu): geniş ekranda "Menü" yazar */}
         <button className="hud-pause pixel-btn h-11 min-w-11 justify-center gap-1.5 px-2 sm:h-[52px] sm:px-3.5" aria-label={t('Mola · Menü')} onClick={onPause}>

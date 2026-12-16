@@ -76,8 +76,9 @@ yavaşlattı, Kangal bölümün sonunda yetişti; rüzgâr kaldırıldı, metinl
 
 ## 3. Kanıt (hepsi OK olmadan şehir bitmedi)
 
-Şehir başına ilgili denetimleri paylaş. Süreç sayısını makine yüküne göre seç.
-`verify-prelude` · `verify-levels` · `verify-respawn` · `verify-items` · `verify-enemies` · `verify-chase` · `audit-difficulty` ·
+Tek komut: `HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>` (şehir × adım paralel, tek şehirde de bütün çekirdekler).
+Zorlu ölçüt (`ZORLU_MIN`: 4 baca, 24 zamanlama, 5 tür, en çok 30 sütun düz yol) `city-check`te; düz yol uyarısı başladığı sütunu yazar.
+`verify-prelude` (yalnız meydan yolunu yazarken) · `verify-levels` · `verify-respawn` · `verify-items` · `verify-enemies` · `verify-chase` · `audit-difficulty` ·
 `audit-reach` · `bossbot` · `audit-clearance`.
 Sonra `npx tsx scripts/solver-time.ts <id>` → `game/medals.ts` `SOLVER_TIME` (TASLAK yorumunu sil); bossbot'un "insan paylı" süresi → `BOSS_TIME`.
 Metinler: `npx tsx scripts/check-text.ts <id>` (tabela/kişi sayısı, metinde geçen mekanik haritada var mı) ve `--hepsi` ile kişi sözlerine de göz at.

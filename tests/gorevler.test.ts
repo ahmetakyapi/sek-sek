@@ -1,3 +1,4 @@
+import { tournamentFor, tournamentIds } from '../lib/extras'
 import { describe, expect, it } from 'vitest'
 import { walletOf } from '../game/accessories'
 import { FIRST_BOOK, LEVELS, ALL_LEVELS } from '../game/levels'
@@ -424,6 +425,10 @@ describe('Sezon Sıralaması (saf karşılığı)', () => {
     expect(keys.some((k) => k.includes('2026-11-30'))).toBe(false)
     const weeks = new Set(keys.filter((k) => k.startsWith('turnuva:')).map((k) => k.split(':')[1]))
     expect([...weeks]).toEqual(['2026-H49', '2026-H50', '2026-H51', '2026-H52', '2026-H53'])
+    // Turnuva 2.0 haftaları (21 Aralıktan) şehir kimlikleriyle sayılır, eski haftalar mücadele kimlikleriyle
+    for (const w of ['2026-H52', '2026-H53']) for (const id of tournamentIds(w)) expect(keys).toContain(`turnuva:${w}:${id}`)
+    for (const id of tournamentFor('2026-H50')) expect(keys).toContain(`turnuva:2026-H50:${id}`)
+    expect(seasonBoardPoints(tournamentIds('2026-H52').map((id) => `turnuva:2026-H52:${id}`))).toBe(3 * 20 + 30)
     const ev = eventFor('2026-11-30')
     expect(seasonBoardPoints(['gunluk:2026-12-03', 'gunluk-m:2026-12-03'])).toBe(45)
     expect(seasonBoardPoints(ev.cities.map((c) => `etkinlik:${ev.week}:${c}`))).toBe(3 * 20 + 30)

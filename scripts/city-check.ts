@@ -126,6 +126,8 @@ for (const l of list) {
     need(l.difficulty === 'Zor' || l.difficulty === 'Çok Zor', `zorlu bölüm: zorluk ${l.difficulty} (Zor ya da Çok Zor olmalı)`)
     need(c.chimneys >= ZORLU_MIN.chimneys, `zorlu bölüm: duvar sekmesi bacası ${c.chimneys} (en az ${ZORLU_MIN.chimneys}; 4+ karo yüksek, 1-3 karo geniş)`)
     need(c.timing >= ZORLU_MIN.timing, `zorlu bölüm: zamanlama karosu ${c.timing} (en az ${ZORLU_MIN.timing}: M N X > < [ ] _ - / , ç ş ı ğ ü \` Y H J)`)
+    need(c.kinds >= ZORLU_MIN.kinds, `zorlu bölüm: zamanlama türü ${c.kinds} (en az ${ZORLU_MIN.kinds} farklı karo: aynı fikri tekrarlama)`)
+    need(c.calm <= ZORLU_MIN.calm, `zorlu bölüm: ${c.calmAt}. sütundan ${c.calm} sütun engelsiz düz yol (en çok ${ZORLU_MIN.calm}): araya baca, ok, çukur, platform koy`)
   }
   if (errs.length) {
     bad++
