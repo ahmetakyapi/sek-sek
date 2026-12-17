@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CALM_GRACE, ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
+import { CALM_GRACE, COK_ZOR, COK_ZOR_MIN, ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
 import { BOSSES } from '../game/boss'
 import { POSES, gait, groundBob } from '../game/heroDraw'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
@@ -830,6 +830,18 @@ describe('zorlu bölüm kuralı (game/challenge.ts)', () => {
     const cut = [flat[0], flat[1].slice(0, 40) + '^' + flat[1].slice(41)]
     expect(challengeOf(cut).calm).toBe(19)
     expect(challengeOf(['#     #', '#     #', '#     #', '#     #']).chimneys).toBe(0)
+  })
+  it('çok zor kademedeki her şehir daha çok baca ve zamanlama ister', () => {
+    for (const id of COK_ZOR) {
+      const l = ALL_LEVELS.find((x) => x.id === id)!
+      expect(l, id).toBeTruthy()
+      expect(l.difficulty, id).toBe('Çok Zor')
+      const c = challengeOf(l.map)
+      expect(c.chimneys, `${id} baca`).toBeGreaterThanOrEqual(COK_ZOR_MIN.chimneys)
+      expect(c.timing, `${id} zamanlama`).toBeGreaterThanOrEqual(COK_ZOR_MIN.timing)
+      expect(c.kinds, `${id} zamanlama türü`).toBeGreaterThanOrEqual(COK_ZOR_MIN.kinds)
+      expect(c.calm, `${id} ${c.calmAt}. sütundan düz yol`).toBeLessThanOrEqual(COK_ZOR_MIN.calm)
+    }
   })
   it('listedeki her şehir Zor, bacalı ve zamanlamalı', () => {
     for (const id of ZORLU) {

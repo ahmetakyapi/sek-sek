@@ -660,4 +660,22 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Nehirde bir mimari tur teknesinin rehberi gökdelenleri tek tek sayıyor.', 'On the river, an architecture boat tour guide is naming the skyscrapers one by one.'],
     ['Gölden serin bir hava esti; Navy Pier’in dönme dolabı ağır ağır dönüyor.', 'A cool breeze came off the lake; the Ferris wheel at Navy Pier turns slowly.'],
   ],
+  reykjavik: [
+    ['Hallgrímskirkja’nın çanları buzlu havada uzun uzun yankılandı.', 'The bells of Hallgrímskirkja rang out long across the frosty air.'],
+    ['Uzakta Strokkur bir kez daha patladı; buhar göğe karıştı.', 'Far away Strokkur blew once more; the steam melted into the sky.'],
+    ['Tjörnin’in buzunda ördekler ağır ağır yürüdü.', 'On the ice of Tjörnin the ducks walked slowly along.'],
+    ['Gökte kuzey ışıkları yeşil bir perde gibi dalgalandı.', 'In the sky the northern lights rippled like a green curtain.'],
+  ],
+  neworleans: [
+    ['Bir trompet bir köşeden “When the Saints” çalıyor; balkonlarda biri el sallıyor.', 'A trumpet somewhere plays “When the Saints”; someone on a balcony waves.'],
+    ['Nehirden vapur düdüğü geliyor; havada kızarmış hamur ve kahve kokusu var.', 'A steamboat whistle drifts in from the river; the air smells of fried dough and coffee.'],
+    ['Bir geçit arabasının boncukları ambarda parlıyor; uzaktan davul çalıyor.', 'Beads on a parade float glint in the warehouse; a drum plays far away.'],
+    ['Mezarlığın beyaz kireçli taşlarında güneş ağır ağır gölgeye dönüyor.', 'On the whitewashed tombs of the cemetery the sun turns slowly into shadow.'],
+  ],
+  singapur: [
+    ['Gardens by the Bay’de Supertree’ler akşam ışıklarını yaktı.', 'The Supertrees at Gardens by the Bay lit up for the evening.'],
+    ['Bir kopitiamdan taze kaya tost ve kopi kokusu yayıldı.', 'The smell of fresh kaya toast and kopi drifted from a kopitiam.'],
+    ['Singapur Nehri’nde bir nehir taksisi düdüğünü çaldı.', 'A river taxi sounded its horn on the Singapore River.'],
+    ['Merlion’un ağzından körfeze su fışkırdı.', 'Water spouted from the Merlion’s mouth into the bay.'],
+  ],
 }

@@ -8,6 +8,9 @@
 export const ZORLU: readonly string[] = [
   'chicago',
   'hongkong',
+  'reykjavik',
+  'neworleans',
+  'singapur',
 ]
 
 /**
@@ -17,6 +20,20 @@ export const ZORLU: readonly string[] = [
  * halka, halat, çukur) içermeyen düz yol en çok `calm` sütun sürer.
  */
 export const ZORLU_MIN = { chimneys: 4, timing: 24, kinds: 5, calm: 30 }
+
+/**
+ * 17 Aralık 2026 (kullanıcı: "çok çok çok zor olsun, oynaması hep mantık ve zamanlama getirsin, çözerek geçsin, bazı detaylar
+ * hariç oradan kaçarak geçemesin; artık yeni eklenecek her harita çok zor olacak, kolay bölüm yok, sınırlarını zorla"):
+ * bu tarihten sonra eklenen her şehir `COK_ZOR` listesine girer (`new-city.ts` ekler) ve `COK_ZOR_MIN` ölçütünü sağlar.
+ * ZORLU'nun üstüne biner: daha çok baca, daha çok zamanlama, daha çok tür, düz yol en çok 16 sütun. Ayrıca her şehirde en az
+ * `gates` kapı (anahtar kapısı `D`, açılır köprü `,`, ritim ya da renk bloğu, evren kapısı `0`...) bulmacayı çözmeden geçilmez kılar.
+ */
+export const COK_ZOR: readonly string[] = [
+  'reykjavik',
+  'neworleans',
+  'singapur',
+]
+export const COK_ZOR_MIN = { chimneys: 6, timing: 40, kinds: 7, calm: 16 }
 /** başlangıçta güvenli öğretim payı (sütun) */
 export const CALM_GRACE = 24
 

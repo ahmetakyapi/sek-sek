@@ -658,6 +658,7 @@ const AMERICA = {
     cusco: [-71.97, -13.53, 'PE', 'left'],
     sanfrancisco: [-122.42, 37.77, 'US', 'right'],
     chicago: [-87.63, 41.88, 'US', 'left'],
+    neworleans: [-90.07, 29.95, 'US', 'down'],
   },
   // İstanbul doğuda: Atlas'ın öbür yakasından gelen ok
   origin: ['e', 41],
@@ -943,6 +944,9 @@ const ASIA = {
       isles: [[[126.15, 33.3], [126.6, 33.55], [126.95, 33.45], [126.5, 33.2]]],
     },
     TH: { parts: [{ c: ['TH-KH', 'TH-MY-E'] }, { b: 'THMY' }, { c: ['TH-MY-W', 'TH-MM'] }, { b: 'TH' }] },
+    // Singapur ve altındaki Malay Yarımadası (Malezya burada yalnız kıyı şeridi: harita Singapur'a dek uzanır)
+    SG: { ring: [[[103.62, 1.3], [103.7, 1.45], [103.9, 1.47], [104.04, 1.4], [103.98, 1.27], [103.8, 1.2]]] },
+    MY: { ring: [[[100.8, 6.4], [100.35, 5.4], [100.45, 4.4], [100.8, 3.6], [101.3, 2.9], [102.2, 2.2], [103.3, 1.6], [103.5, 1.35], [104.2, 1.45], [104.25, 2.5], [103.45, 3.9], [103.4, 5.3], [102.2, 6.2], [101.8, 5.8], [101.1, 5.7]]] },
     JP: {
       isles: [
         // Hokkaido
@@ -999,6 +1003,7 @@ const ASIA = {
     semerkant: [66.96, 39.65, 'UZ', 'down'],
     jaipur: [75.79, 26.91, 'IN', 'down'],
     hongkong: [114.17, 22.32, 'CN', 'right'],
+    singapur: [103.82, 1.35, 'SG', 'right'],
   },
   // İstanbul batıda: İpek Yolu'nun başından gelen ok
   origin: ['w', 44],

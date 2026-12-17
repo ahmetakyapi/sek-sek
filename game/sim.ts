@@ -252,8 +252,11 @@ export const SINK = { rate: 11, depth: 11, under: 1.5, rise: 26 }
  * (indi, düştü, zıpladı ve dönmedi) `lonely` saniye sonra `back` px/sn ile durağına döner; dönen araca binen durakta yeniden
  * kalkar. Ölünce (bayraktan doğuşta) bütün araçlar durağına döner. Fizik sabit; tekne çizimde sallanır.
  * Ölçü: hat en çok `maxRun` karo (en uzun yolculuk ~7,5 sn, dönüş ~5 sn); güvertenin üstünde hattın boyunca en az 2 karo boşluk.
+ * Biniş kolaylığı (17 Aralık 2026, kullanıcı: "araca atlama deneyimi daha iyi olsun"): düşen oyuncu güvertenin kenarını `assist` px
+ * ıskalasa da güverteye alınır (gidilen yöne bakmadan aracın ortasına doğru); araçtan zıplayan aracın hızının `carry` katını yanına alır
+ * (hareketli tekneden dümdüz yukarı zıplayıp geride kalmaz).
  */
-export const VEHICLE = { speed: 64, back: 96, board: 0.4, rest: 1, lonely: 2.5, maxRun: 30 }
+export const VEHICLE = { speed: 64, back: 96, board: 0.4, rest: 1, lonely: 2.5, maxRun: 30, assist: 10, carry: 0.6 }
 /** aracın hattını bitiren karolar (aracın satırında): duvar, ray sonu ve öbür katı karolar */
 const VEHICLE_STOP = '#|IiX=78ş()[]{}D%G6,-/^v'
 
@@ -345,7 +348,7 @@ export const FLING_CONTROL = 0.15
  * bırakır. Taşırken oyuncu taşa girecekse elinden kayar (kimse sıkışmaz). Bırakılan uçurtma olduğu yerde `lonely` sn bekler, sonra
  * `back` px/sn ile evine döner; yolda (dönerken de) tutunan onu yeniden hattın sonuna götürür. Ölünce uçurtmalar evine döner.
  */
-export const KITE = { speed: 72, accel: 260, gust: 0.25, back: 96, lonely: 2, swell: 2 * T, keep: 0.45, maxRun: 30, hang: 1 }
+export const KITE = { speed: 72, accel: 260, gust: 0.25, back: 96, lonely: 2, swell: 2 * T, keep: 0.45, maxRun: 30, hang: 1, reachX: 13, reachUp: 16, reachDown: 14 }
 
 /** uçurtma: ev (tutamağın x'i), hattın sonu, satır (tutamağın y'si), yön; anlık yer, hız (hat boyunca, px/sn), durum, boş süre */
 export interface Kite {
@@ -2583,6 +2586,8 @@ export class World {
           p.coyote = 0
           p.grounded = false
           if (p.onPlatform && p.onPlatform.dy < 0) p.vy += p.onPlatform.dy / dt * 0.5
+          // giden araçtan zıplayan aracın hızından pay alır (tekne, tramvay, otobüs; VEHICLE.carry)
+          if (p.onPlatform?.axis === 'v') p.vx += (p.onPlatform.dx / dt) * VEHICLE.carry
           p.onPlatform = null
           // banttan zıplayan bandın hızının bir kısmını yanına alır
           if (p.belt) p.vx += p.belt * BELT.speed * BELT.carry
@@ -2758,7 +2763,7 @@ export class World {
     // uçurtma: gövdenin üstü (eller) tutamağa değince; tutamağın altına asılır
     if (!p.hang && this.hasKite) {
       const cx = p.x + p.w / 2
-      const i = this.kites.findIndex((k) => Math.abs(k.x - cx) <= 7 && p.y >= k.y - 8 && p.y <= k.y + 9)
+      const i = this.kites.findIndex((k) => Math.abs(k.x - cx) <= KITE.reachX && p.y >= k.y - KITE.reachUp && p.y <= k.y + KITE.reachDown)
       if (i >= 0) {
         const k = this.kites[i]
         const nx = k.x - p.w / 2
@@ -3099,6 +3104,22 @@ export class World {
     // kenar yardımı: düşerken zemini birkaç piksel ıskaladıysan üstüne al
     // yalnızca belirgin düşüşte ve gidilen yöne doğru: kenardan bilerek inen geri çekilmez
     // dalan oyuncu kenara çekilmez: dipteki dar ağza inmek istiyor (diveFunnel)
+    // binilen araç: güverteyi kenardan ıskalayan düşen oyuncu, aracın ortasına doğru VEHICLE.assist px içinde güverteye alınır
+    if (!hit && p.vy > 60 && p.dashTime <= 0 && !diving && this.hasVehicle) {
+      for (const pl of this.platforms) {
+        if (pl.axis !== 'v' || pl.under) continue
+        const gap = p.x + p.w <= pl.x ? pl.x - (p.x + p.w) : p.x >= pl.x + pl.w ? p.x - (pl.x + pl.w) : 0
+        if (gap <= 0 || gap > VEHICLE.assist) continue
+        const nx = p.x + (p.x + p.w <= pl.x ? gap + 1 : -(gap + 1))
+        if (this.boxHitsSolid(nx, p.y, p.w, p.h)) continue
+        const h = this.landingAt(nx, ny, prevBottom)
+        if (h && h.plat === pl) {
+          p.x = nx
+          hit = h
+          break
+        }
+      }
+    }
     if (!hit && p.vy > 60 && p.dashTime <= 0 && !diving) {
       const dir = Math.abs(p.vx) > 5 ? Math.sign(p.vx) : p.facing
       for (let n = 1; n <= PHYS.ledgeAssist; n++) {

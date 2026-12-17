@@ -7,7 +7,7 @@
  *
  *   npx tsx scripts/city-check.ts balikesir elazig     (argümansız: bütün şehirler)
  */
-import { ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
+import { COK_ZOR, COK_ZOR_MIN, ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
@@ -128,6 +128,15 @@ for (const l of list) {
     need(c.timing >= ZORLU_MIN.timing, `zorlu bölüm: zamanlama karosu ${c.timing} (en az ${ZORLU_MIN.timing}: M N X > < [ ] _ - / , ç ş ı ğ ü \` Y H J)`)
     need(c.kinds >= ZORLU_MIN.kinds, `zorlu bölüm: zamanlama türü ${c.kinds} (en az ${ZORLU_MIN.kinds} farklı karo: aynı fikri tekrarlama)`)
     need(c.calm <= ZORLU_MIN.calm, `zorlu bölüm: ${c.calmAt}. sütundan ${c.calm} sütun engelsiz düz yol (en çok ${ZORLU_MIN.calm}): araya baca, ok, çukur, platform koy`)
+  }
+  // çok zor kademe (17 Aralık 2026): yeni her şehir ZORLU'nun üstüne daha çok baca, zamanlama, tür ve en çok 16 sütun düz yol ister
+  if (COK_ZOR.includes(l.id)) {
+    const c = challengeOf(l.map)
+    need(l.difficulty === 'Çok Zor', `çok zor kademe: zorluk ${l.difficulty} (Çok Zor olmalı)`)
+    need(c.chimneys >= COK_ZOR_MIN.chimneys, `çok zor kademe: baca ${c.chimneys} (en az ${COK_ZOR_MIN.chimneys})`)
+    need(c.timing >= COK_ZOR_MIN.timing, `çok zor kademe: zamanlama karosu ${c.timing} (en az ${COK_ZOR_MIN.timing})`)
+    need(c.kinds >= COK_ZOR_MIN.kinds, `çok zor kademe: zamanlama türü ${c.kinds} (en az ${COK_ZOR_MIN.kinds})`)
+    need(c.calm <= COK_ZOR_MIN.calm, `çok zor kademe: ${c.calmAt}. sütundan ${c.calm} sütun engelsiz düz yol (en çok ${COK_ZOR_MIN.calm})`)
   }
   if (errs.length) {
     bad++

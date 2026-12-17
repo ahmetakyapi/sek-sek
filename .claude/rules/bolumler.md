@@ -384,3 +384,29 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   sütun ve sulu havuz çözücüyü 8,5 dk'ya çıkardı; eşit aralık, ters faz, kuru havuz ve ileri yolda nazar cebiyle 27 sn.
 - Boss'u ajandan sonra ölç: Hong Kong'un `rain`'i üçüncü hamlede insan paylı botu 224 sn'ye çıkardı; `sweep` ile 60 sn.
   Kardeş şehirlerin `BOSS_TIME`'ının iki katını aşan boss'un hamlesini ya da hızını değiştir.
+
+## Çok zor kademe ve kaçarak geçilemez (17 Aralık 2026, kullanıcı; kalıcı)
+
+- **Yeni her bölüm Çok Zor'dur.** `COK_ZOR_MIN` (`game/challenge.ts`): >= 6 baca, >= 40 zamanlama karosu, >= 7 farklı zamanlama türü,
+  başlangıç payından sonra en çok 16 sütun engelsiz düz yol; `city-check` ve `tests/sim.test.ts` denetler. Zorluk etiketi "Çok Zor",
+  boss kademesi 3. Zayıf oyuncu botu yine geçer: zorluk saatten, ritimden ve mantıktan gelir, piksel avcılığından gelmez.
+- **Kaçarak geçilemez.** Her parça tepeye dek kapalı bir engelle biter; açan şey bulmacadır (anahtar+kapı, ritim/renk bloğu, saatli köprü,
+  evren kapısı, araç seferi, bambu atışı, uçurtma, yangın merdiveni). Parçanın çıkışına dash'li zıplayışla (düz zeminde ~8 karo), duvar
+  sekmesiyle ya da baca sekmesiyle ulaşılıyorsa kapı yanlış kurulmuş demektir: kapıyı bulmaca olmadan açılmayacak biçimde yeniden kur
+  (boşluğu en az 9 karo yap, duvarı göğe uzat, açıyı kapat). Küçük kestirmeler yalnız ödül yoludur (pul, nazar).
+- **Mantık bulmacası.** Her şehirde en az bir bulmaca "doğru sırayı/nedeni bul" ister (hangi köprü ne zaman, hangi evrede hangi taş,
+  hangi düğme önce) ve en az üç farklı taşıyan/fırlatan mekanik güvenli yerde öğretilip sonra sınanır.
+- **Binme, tutunma ve fırlatma okunur olmalı (17 Aralık 2026, kullanıcı).** Araç (`-` `/`): güverteyi `VEHICLE.assist` (10 px) içinde
+  ıskalayan düşen oyuncu güverteye alınır; aracın üstündeyken zıplayan aracın hızının `VEHICLE.carry` (0,6) katını yanına alır; çizim
+  durakta yaklaşana "buraya in" oku ve gidiş yönünde akan oklar gösterir, kalkış sayacı güvertede dolan ışık çizgisidir
+  (`render.ts` `drawBoardCue`). Uçurtma (`ü`): tutunma alanı `KITE.reachX/reachUp/reachDown` (13/16/14 px; eskiden 7/8/9), alan nabız atan
+  halka olarak çizilir, içine girince parlar, yaklaşırken yukarı oklar belirir (`drawKiteCue`). Bambu yayı (`ı ğ`): üstündeyken iki
+  nokta yayı çizilir, parlak olan "şimdi zıplarsan", soluk olan "dolunca kendiliğinden" yolu, iniş yerinde halka (`drawLaunchArc`); boş
+  bambuda yakındayken tam-dolu yay soluk görünür. Yeni binilen/fırlatan mekanik de aynı üç ipucunu verir (alan, yön, iniş).
+- **Çözücü ve Çok Zor tasarımın öğrendikleri (17 Aralık 2026: Reykjavik, New Orleans, Singapur).** Harita başına tek `K`/`D` ve tek düğme
+  durumu vardır: iki anahtarlı harita çözülmez; anahtarı yolun üstüne, kapıya yakın ve araç/köprü zincirinden SONRA koy (anahtarı araçta
+  taşıtmak çözücüyü dakikalara uzatır). Plaka ya da evren kapısıyla açılan duvarın ardına bayrak koyma (oyuncu plakaya iki kez basıp o bayrakta
+  yanlış düğme durumuyla doğar; `verify-respawn` yakalar); evren kapısıyla girilen cepten geri çıkış (merdiven) şart. Bacanın duvarına ok karosu
+  koyma (`challengeOf` baca sayısını bozar): oklar bacanın üst satırlarında olsun. Meydan yolu genişliği ARRIVAL dahil en çok 78 karo.
+  Boss ilk hızda tam görüşlü botu 3'ten fazla düşürürse hızı ya da hamle listesini yumuşat (Merlion 1.0 → 0.9). İzlanda gibi kıta
+  haritası kutusunun dışındaki şehirde defter haritasına kartografik ek çizilir (`euMap.ts` IS). Yeni defter ülkesine `COUNTRY_FLAG` bayrağı ekle.

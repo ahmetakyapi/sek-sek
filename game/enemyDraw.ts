@@ -5889,6 +5889,62 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, 2.2, -3.6, 1, 0.35, 'rgba(255,240,220,0.6)', -0.4)
     }
   },
+  // Reykjavik: pylsur (İzlanda sosisli sandviçi): hafif eğik yumuşak çörek, iki ucundan taşan kızıl-kahve sosis, üstünde hardal zikzağı,
+  // remoulade ve kıtır kızarmış soğan benekleri
+  reykjavik: (c) => {
+    // çörek: alt ve üst yarı, ikisi de krem tonda
+    ell(c, 0, 1.4, 7, 2.9, '#e8c284', '#9a6a2c', -0.12)
+    // sosis: iki uçtan taşar
+    ell(c, 0, -0.2, 7.3, 1.9, '#b8432c', '#6a1e12', -0.12)
+    ell(c, 0, 1.2, 6.4, 1.7, '#e2b672', '#9a6a2c', -0.12)
+    if (!halo) {
+      dab(c, -2.4, -1, 3.2, 0.45, 'rgba(255,170,140,0.6)', -0.12)
+      // hardal zikzağı ve beyaz remoulade
+      line(c, [-5.4, -1, -4.2, -2, -3, -0.8, -1.8, -1.9, -0.6, -0.8, 0.6, -1.8, 1.8, -0.7, 3, -1.7, 4.2, -0.6, 5.2, -1.5], 0.55, '#e8b81c', false)
+      line(c, [-4.6, -0.2, -2.4, -0.6, 0, -0.1, 2.4, -0.5, 4.6, 0], 0.4, 'rgba(252,238,214,0.85)', false)
+      // kızarmış soğan: kıtır altın parçalar
+      for (const [x, y] of [[-4, -1.8], [-1.4, -2.2], [1.6, -2], [3.6, -1.6], [-2.6, -0.2], [0.4, -0.2], [2.8, 0]] as const) dab(c, x, y, 0.55, 0.28, '#c68a28', x * 0.3)
+      dab(c, -5.6, 2.4, 1.4, 0.5, 'rgba(255,240,200,0.55)', -0.12)
+      dab(c, 3, 3, 3, 0.7, 'rgba(110,60,20,0.2)', -0.12)
+    }
+  },
+  // New Orleans: beignet: yassı, şişkin kare bir hamur yastığı, kızarmış altın kahve, üstü kar gibi pudra şekeri
+  neworleans: (c) => {
+    // arkada ikinci beignet
+    poly(c, [-1.6, -4.8, 4.6, -5.6, 6.8, -0.4, 0.6, 0.6], '#d6964a', '#8a5420')
+    // öndeki: yuvarlak köşeli kare yastık
+    poly(c, [-6.4, -1.4, -4, -4.6, 2.6, -4, 4.6, -0.4, 5.2, 3.2, 1.6, 5.4, -4.6, 4.8, -6.8, 2.4], '#e0a458', '#8a5420')
+    if (!halo) {
+      // kabaran orta, pişmiş altın kenar
+      line(c, [-5.6, 3.6, -1, 5, 3.6, 4.4], 0.7, 'rgba(150,84,28,0.55)', false)
+      // pudra şekeri: bol, kümeli
+      for (const [x, y, rx, ry] of [[-2.6, -2.4, 2.2, 1.2], [0.8, -2.8, 2.4, 1.3], [2.6, -0.4, 1.9, 1.2], [-3.4, 0.6, 2, 1.3], [0, 0.4, 2.6, 1.5], [-1.2, 2.8, 2.2, 1.1], [2.4, 2.6, 1.6, 1], [3.4, -3.8, 1.8, 0.9], [2, -5, 1.2, 0.5]] as const)
+        dab(c, x, y, rx, ry, 'rgba(255,252,246,0.92)', x * 0.1)
+      for (const [x, y] of [[-5, 2], [-4.4, -2.8], [4.6, 3.2], [-0.6, 4.6]] as const) dab(c, x, y, 0.4, 0.3, 'rgba(255,250,240,0.9)')
+      dab(c, -4, -3.2, 1.4, 0.5, 'rgba(255,244,220,0.7)', -0.4)
+    }
+  },
+  // Singapur: kaya tost: kızarmış iki ince dilim, arasından yeşil pandan kayası ve kalın bir tereyağı dilimi görünür
+  singapur: (c) => {
+    // alt dilim
+    poly(c, [-6, 1.6, 6, 1.6, 6.2, 4.6, -6.2, 4.6], '#d99a4c', '#8a5420')
+    // kaya (yeşil pandan reçeli) ve tereyağı
+    poly(c, [-5.6, -0.4, 5.6, -0.4, 5.8, 1.8, -5.8, 1.8], '#8ec45a', '#4a7a22')
+    poly(c, [-4.6, -2.2, 4.6, -2.2, 4.8, -0.2, -4.8, -0.2], '#f8dc62', '#a8861a')
+    // üst dilim
+    poly(c, [-6, -2.2, -5.4, -5.4, 5.4, -5.4, 6, -2.2], '#e6a85c', '#8a5420')
+    if (!halo) {
+      // kızarmış yüzey: çıtır kenar ve ızgara izleri
+      line(c, [-5.2, -4.6, 5.2, -4.6], 0.5, 'rgba(255,230,170,0.7)', false)
+      for (const x of [-3.6, -1.2, 1.2, 3.6]) line(c, [x, -4.4, x + 0.3, -2.8], 0.4, 'rgba(130,70,20,0.5)', false)
+      // dilim kenarı: açık krom iç, kabuk
+      line(c, [-5.8, 2, 5.8, 2], 0.45, 'rgba(120,70,20,0.45)', false)
+      dab(c, -3, 3.2, 2.6, 0.45, 'rgba(255,230,170,0.5)')
+      dab(c, -2.8, 0.6, 2.2, 0.4, 'rgba(220,255,170,0.55)')
+      dab(c, 1.6, -1.2, 2.4, 0.4, 'rgba(255,250,200,0.6)')
+      dab(c, 3.4, 3.6, 2.6, 0.6, 'rgba(90,50,14,0.22)')
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

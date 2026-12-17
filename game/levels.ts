@@ -93,6 +93,9 @@ import { road as sanfranciscoRoad } from './cities/sanfrancisco'
 import { road as jaipurRoad } from './cities/jaipur'
 import { road as hongkongRoad } from './cities/hongkong'
 import { road as chicagoRoad } from './cities/chicago'
+import { road as reykjavikRoad } from './cities/reykjavik'
+import { road as neworleansRoad } from './cities/neworleans'
+import { road as singapurRoad } from './cities/singapur'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1287,6 +1290,9 @@ const DECOR_CYCLE: Record<string, string> = {
   jaipur: 'lzt',
   hongkong: 'tzl',
   chicago: 'tzl',
+  reykjavik: 'lzt',
+  neworleans: 'lzt',
+  singapur: 'lzt',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4445,6 +4451,43 @@ export const EUROPE: LevelDef[] = [
     ],
     map: roadMap(budapesteRoad),
   },
+  {
+    id: 'reykjavik',
+    city: 'reykjavik',
+    book: 'avrupa',
+    country: 'İzlanda',
+    name: 'Reykjavik',
+    nickname: 'Dumanlı Koy',
+    plate: 354,
+    subtitle: 'Bazalt bacalar, gayzer kapakları ve kuzey ışıkları',
+    difficulty: 'Çok Zor',
+    wind: -100,
+    note: 'Bu sayfanın kenarı buhardan nemlenmiş; arasına bir kuş tüyü ve minik bir deniz kabuğu sıkışmış. Kenarına yazılmış: ‘Reykjavik’te yer bile soluk alır: buhar çıkar, gayzer patlar. Acele etme; kapağın açılmasını, buzun donmasını, ışığın dönmesini bekle. Bu şehirde kaçarak geçilmez, çözerek geçilir.’',
+    npcs: [
+      { name: 'Gunnar Usta', look: 'usta', text: 'Ben taşçıyım; Hallgrímskirkja’nın bazalt sütunlarını gençliğimden beri ovarım, kilise de o sütunlardan esinlenmiş. Üç yadigâr bıraktım: biri ilk bacanın damında, biri Gayzer Alanı’nın sıcak taşında, sonuncusu Harpa’nın cam cephesinin tepesinde. Kulenin anahtarı olmadan kapı açılmaz; anahtar en yüksek bacanın damında.' },
+      { name: 'Sigrid Teyze', look: 'teyze', text: 'Haukadalur’da Strokkur altı on dakikada bir patlar, suyu on beş yirmi metre fırlatır. Basınç odasının kapakları sırayla açılır: biri açıkken öbürü kapalı, kapağın altında bekle. Hava kilidi de var: dışarıdaki düğmeye basınca ilk duvar açılır; koridordaki düğme ikinci duvarı açar ama arkandakini kapatır, geri dönemezsin.' },
+      { name: 'Eyvindur Rehber', look: 'genc', text: 'Tjörnin’de kışın ördekler buzun kıyısına toplanır; göl donunca üstünde yürürüz, çözülünce yüzeriz. Limandan tekneyle geçilir, öldüren suya düşme. Sólfar’ı, Güneş Gezgini’ni Jón Gunnar Árnason yaptı. Çelik kaburgaların bacasına girerken sağ duvarın dibine bak: karanlık bir aralıkta eski bir pul unutulmuş.' },
+      { name: 'Baldur Bekçi', look: 'amca', text: 'Harpa 2011’de açıldı; cephesinin cam petekleri Ólafur Elíasson’un işi, ışık vurdukça renkten renge girer. Mavi Lagün’ün sıcak suyu yakındaki santralden gelir; oradaki teyzeler kimseyi göz altından kaçırmaz. Meydan kapısından önce iki ritim duvarı var: ikisini birden açamazsın, koridorda bekle.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Gayzer yine patladı, sen de kalk!', 'Buz çatladı; bir daha dene.', 'Kuzey ışıkları beklemeyi bilir; sen de bekle.', 'Kış uzun ama sen daha da inatçısın; yeniden dene.'],
+    item: 'Pylsur',
+    intro: 'Hallgrímskirkja’nın bazalt bacalarında duvardan duvara sek, çatlak taşlarda okun üstünden zıpla, kulenin anahtarıyla kapıyı aç. Gayzer Alanı’nda buharla yüksel, basınç odasının kapaklarını sırayla geç, düğmeli hava kilidini çöz. Tjörnin’de buzun donmasını bekle, limandan tekneyle geç, Sólfar’ın bacasından çık. Harpa’nın cam petekleri ritimle belirir; Mavi Lagün’ün teyzeleri sırtını dönünce geç. Meydan kapısında Aurora Salonu seni bekliyor.',
+    facts: [
+      { title: 'Hallgrímskirkja', text: 'Hallgrímskirkja’yı Guðjón Samúelsson 1937’de İzlanda’nın bazalt sütunlarından esinlenerek çizdi; inşası 1945’te başlayıp 1986’da bitti. Yaklaşık 74 metrelik kulesi şehrin her yerinden görünür.' },
+      { title: 'Strokkur Gayzeri', text: 'Haukadalur’daki Strokkur gayzeri her altı on dakikada bir patlar ve kaynar suyu on beş yirmi metre yüksekliğe fırlatır. İngilizcedeki “geyser” sözü, yakındaki Geysir’in adından gelir.' },
+      { title: 'Mavi Lagün', text: 'Mavi Lagün 1976’da yakındaki jeotermal santralin sıcak suyunun lav tarlasında birikmesiyle oluştu. Sütü andıran rengi sudaki silikadan gelir; su otuz yedi otuz dokuz derece civarında kalır.' },
+    ],
+    secret: { title: 'Dumanlı Koy', text: 'Reykjavik, “dumanlı koy” demektir: rivayete göre ilk yerleşimci Ingólfur Arnarson 874’te yakındaki kaynakların buharını görüp koya bu adı verdi.' },
+    hints: [
+      'Hallgrímskirkja: bazalt bacada zıplamaya üst üste bas, duvardan duvara sek. Çatlak taşlarda durma, gelen okun üstünden zıpla; ikinci bacanın tepesinde iki ok kesişir. Kulenin tepesindeki anahtarı al: kapı yalnız onunla açılır.',
+      'Gayzer Alanı: buharlı sütuna gir, seni yukarı taşır; tepede yana süzül. Basınç odasında kapaklar sırayla açılır: kapağın altında bekle, açılınca zıpla. Hava kilidinde önce dışarıdaki düğmeye bas, sonra koridordaki ikinci düğmeye zıpla.',
+      'Tjörnin: göl donunca buz, çözülünce su olur; çatlama uyarısını izle, buzda koş, adada dinlen. Eski Liman’da tekneye zıplayarak bin, öldüren suya düşme, gelen okun üstünden zıpla. Sólfar’ın bacasında oklar iki yandan gelir.',
+      'Harpa: cam petekler ritimle belirir. Taş solarken sıradakine geç, durma: sıradaki taş belirince zıpla. Yürüyen merdivene karşı koş. Mavi Lagün’de teyze sana bakarken geçme: sırtı dönükken geç ya da dal.',
+      'Meydan kapısı yakın: iki ritim duvarı var. İlki açılınca koridora gir, ikincisi açılana dek bekle; sonra çatlak taşlarda durmadan koş.',
+    ],
+    map: roadMap(reykjavikRoad),
+  },
 ]
 
 /** Amerika Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter amerika` yazar */
@@ -4734,6 +4777,46 @@ export const AMERICA: LevelDef[] = [
       'Navy Pier: dönme dolabın kabinine en alçaktayken zıpla, öbür kabine geç, tepeden kuleye atla. Dalgakıranın çatlak taşlarında durma, gelen okun üstünden zıpla; fenerin dar bacasında hızlı sek.',
     ],
     map: roadMap(chicagoRoad),
+  },
+  {
+    // New Orleans: Çok Zor (17 Aralık 2026); her parça tepeye dek kapalı bir duvarla biter, bulmacayla açılır
+    id: 'neworleans',
+    city: 'neworleans',
+    book: 'amerika',
+    country: 'ABD',
+    name: 'New Orleans',
+    nickname: 'Cazın Beşiği',
+    plate: 1,
+    subtitle: 'Demir balkonlar, vapur düdüğü ve gün ile gölgenin mezarları',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarı şekerli bir beignet kırıntısı ve eski bir vapur düdüğü gibi kokuyor. Kenarına yazılmış: ‘New Orleans’ta her kapının bir sırası var: balkon önce titrer, sonra gelir; tramvay bir kez çalar, bir kez gider. Acele eden mezarlıkta yanlış kapıdan geçer. Ritmi dinle, sıranı bul; bu yolda koşarak geçen olmadı.’',
+    npcs: [
+      { name: 'Trompetçi Satchel Usta', look: 'usta', text: 'Hey, cher! Bourbon Sokağı’nda her akşam bir trompet çalar, bir balkon salınır. Üç beignet’yi yola düşürdüm: biri demir balkonun altındaki dar bacanın solundaki çatıda, biri Mississippi’nin kıyısındaki bacanın sol damında, sonuncusu St. Louis Mezarlığı’nın mezar bacasında. Ritmi kaçırma: balkonlar titreyince öbürü gelir.' },
+      { name: 'Tramvaycı Nadine Teyze', look: 'teyze', text: 'St. Charles hattı 1835’ten beri çalışır; ben çanını çalarım. Tramvaya zıplayarak bin, durmadan inme: hendek dikenlidir. Sonra nehirde vapur seni bekler. Kapıların sırasını unutma: vapur, köprü, bacadaki anahtar.' },
+      { name: 'Kaptan Beauregard Dede', look: 'amca', text: 'Natchez gibi bir vapur kırk kişiyi aynı anda taşır; benimki bir kişiyi taşır, ama seferinde. Köprü kalkıksa kıyıda bekle, düdüğü dinle. Bacanın tepesindeki anahtar çok eski bir kapıya aittir; okun geçişini bekle, sonra sek.' },
+      { name: 'Kostümcü Marguerite Teyze', look: 'zanaatkar', text: 'Mardi Gras’ta geçit arabalarını kostümle donatırız; bantlı arabaların üstünde ya ileri ya geri taşınırsın. Ambarın baca yolunda en üste çıkarsan bir şey parlar: bir pul unutulmuş. Aşağı inen bacanın içinde oklar vardır: acele etme.' },
+      { name: 'Mezarlık Bekçisi Remy', look: 'amca', text: 'Burada mezarlar şehirden eskidir; gündüz bir taşa basarsın, gece başka taşa. Kapıdan geçince dünya döner. Bazı kapıdan geçmek gerekir, bazısından geçersen düşersin: taşlara bak. Çatıdaki kapı kalın duvarı hayalet eder. Meydan kapısı yolun sonunda.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Caz hata affeder; bir sonraki notada yakala!', 'Vapurun düdüğü yeniden çalar, sen de yeniden başla.', 'Balkon geri gelir, ritim hep geri gelir.', 'Gölgede de düşersin; ışığa dön, yeniden dene.'],
+    item: 'Beignet',
+    intro: 'Bourbon Sokağı’nın demir balkonlarının altından geç, dar bacada seke seke çık, dikenli kaldırımı koş. Yangın merdivenine tırman, caz balkonlarına ritimle zıpla, plakalarla iki duvarı sırayla aç. St. Charles tramvayına ve Mississippi vapuruna bin, açılır köprüyü bekle, bacanın tepesindeki anahtarı al. Mardi Gras ambarında geçit arabası bantlarını aş, zikzak bacadan çık, caz şluzunun sütunları açılana dek bekle. St. Louis Mezarlığı’nda gün ve gölge taşlarını doğru kapıdan geç; çatıdaki kapı gün duvarını hayalet eder. Meydan yolunda Honey Island bataklığının yüzen adaları ve nilüferleri bekler.',
+    facts: [
+      { title: 'Preservation Hall', text: 'Fransız Mahallesi’ndeki Preservation Hall 1961’de açıldı; New Orleans cazını geleneksel biçimiyle yaşatmak için küçük bir salonda, pek az koltukla konser verir.' },
+      { title: 'St. Charles Tramvayı', text: 'St. Charles hattı 1835’ten beri çalışır ve dünyanın hâlâ işleyen en eski sokak tramvay hatlarından biri sayılır. Yeşil vagonlar şehrin tarihî evlerinin önünden geçer.' },
+      { title: 'Mardi Gras', text: 'Mardi Gras, Kül Çarşambası’ndan önceki Şişman Salı’da doruğa çıkan karnavaldır. Krewe denen topluluklar geçit arabalarını aylarca hazırlar; arabalardan halk kalabalığına boncuk ve hediye atılır.' },
+    ],
+    secret: { title: 'Beignet', text: 'Café du Monde’nin beignet’si kare biçimli, pudra şekerine bulanmış bir mayalı hamur tatlısıdır. Fransız Mahallesi’nde 1862’den beri servis edilir ve yanında genellikle sütlü kahve içilir.' },
+    hints: [
+      'Bourbon Sokağı: demir balkonun altındaki dar bacada karşı duvara yaklaşırken zıpla, hızla seke seke çık. Çatlak kaldırımda durma, boşlukları koşarak atla.',
+      'Yangın merdiveni altına gelince iner: zıplayıp tutun, tırman. Caz balkonları sırayla belirir; biri titreyince öbürüne zıpla. Sondaki plaka birinci duvarı açar, Preservation Hall’un plakası ikincisini.',
+      'St. Charles tramvayına zıplayarak bin, seni dikenli hendeğin öbür yanına taşır. Sonra Mississippi’de vapura bin: nehir ölümcül, durana dek inme.',
+      'Köprü kalkıksa kıyıda bekle, inince geç. Anahtar bacanın tepesinde: sek, ok geçince tırman. Anahtarla kapıyı aç.',
+      'Mardi Gras geçit arabaları: bantlar seni ileri ya da geri taşır; kenarından zıpla, dikenli aralığı atla. Hızlı olmak yetmez, bandı oku.',
+      'Ambarın bacaları: önce yukarı sek, pencereden geç, ikinci bacadan aşağı in; oklara dikkat. Sonra caz şluzu: sütun açılınca geç, hücrede dikenin üstünden zıpla, sıradakini bekle.',
+      'St. Louis Mezarlığı: gün taşları gündüz, gölge taşları gece katıdır. Adadaki kapı dünyayı çevirir: bazısından geç, bazısını atla! Mezar çatısındaki kapı gün duvarını hayalet eder.',
+    ],
+    map: roadMap(neworleansRoad),
   },
 ]
 
@@ -5031,6 +5114,42 @@ export const ASIA: LevelDef[] = [
     ],
     map: roadMap(hongkongRoad),
   },
+  {
+    id: 'singapur',
+    city: 'singapur',
+    book: 'asya',
+    country: 'Singapur',
+    name: 'Singapur',
+    nickname: 'Aslan Şehir',
+    plate: 65,
+    subtitle: 'Supertree ormanı, nehir taksisi ve ışık gösterisi',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın köşesine kaya sürülmüş, arasına bir MRT bileti sıkışmış. Kenarına yazılmış: ‘Singapur’da hiçbir kapı kendiliğinden açılmaz: anahtarı bir bacanın tepesinde, düğmesi bir ağacın başında, ritmi bir ışık gösterisinde saklıdır. Koşarak kaçacak yol yok; önce nedenini çöz, sonra zamanını tut. Bambu gıcırdayınca değil, sen hazırken fırlasın.’',
+    npcs: [
+      { name: 'Tostçu Ah Seng Usta', look: 'usta', text: 'Selamat pagi! Kaya tostumun reçeli hindistancevizi, yumurta ve pandanla pişer; yanında yarım haşlanmış yumurta ve kopi. Üç tostu yola düşürdüm: biri Pagoda Sokağı’ndaki ilk bacanın tepesinde, biri Clarke Quay adasının bacasında, sonuncusu Çiçek Kubbesi’nin bacasında.' },
+      { name: 'Satayçı Siti Teyze', look: 'teyze', text: 'Lau Pa Sat’ın demir sütunları 1894’ten beri ayakta; akşam olunca sokak satay dumanına boğulur. Önündeki ışıklı perde iki kat: biri yanıkken öbürü söner, ikisinin arasında bekle. Tezgâh evinin sağ yüzündeki karanlık kapıya bak: biri içeriye eski bir pul bırakmış.' },
+      { name: 'Sampancı Raj', look: 'genc', text: 'Singapur Nehri’nde sampanla yük taşırdık; şimdi yolcu taşıyoruz. Önce köprünün inmesini bekle, sonra tekneye zıplayarak bin. Nehir taksisi tek yön gider: acele etme. Tramvay tek bir hat, boşu boşuna iki kere binme. Boat Quay’in bacasında plaka solda, tepede: kapıyı o açar.' },
+      { name: 'Bahçıvan Faizal Amca', look: 'amca', text: 'Gardens by the Bay’in Supertree’leri ağaç değil, bahçedir; üstlerinde bin bitki yaşar. Bambuya bas, gıcırdasın, kendiliğinden atsın: sağa atan işe yarar, sola atan geri atar. Tepedeki anahtarı al, Bulut Ormanı’nın sütunlarından yürü; kapı onunla açılır.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Kaya tost soğumadan kalk, yeniden dene!', 'Bir sonraki MRT bir dakika sonra, sen de bir daha dene.', 'Bir kopi iç, ritmi yeniden say.', 'Supertree’ler akşam parlar; sen de kalk!'],
+    item: 'Kaya Tost',
+    intro: 'Chinatown’un dar bacalarında okların arasından sekip plakaya bas, Lau Pa Sat’ın neon perdelerinde ışığın ritmini bekle, Clarke Quay’de köprünün inmesini, nehir taksisini ve MRT tramvayını doğru anda yakala. Gardens by the Bay’de Supertree’lerin bambusuyla gökte uç, Bulut Ormanı’nın yükselen havasına tutun. Marina Bay Sands’in bacasında sonsuzluk havuzunu yüz, Sentosa teleferiğiyle körfezi geç; Merlion’un kapısı gündüz ve gece duvarlarının ardında. Meydan yolunda ışık gösterisinin düğmeleri.',
+    facts: [
+      { title: 'Aslan şehri', text: 'Singapur adı Sanskritçe “Singapura”dan, yani “aslan şehri”nden gelir. Körfezin kıyısındaki aslan başlı, balık gövdeli Merlion simgesi 1972’den beri suyun başında durur; yanında iki metre kadar yavru Merlion’u da vardır.' },
+      { title: 'Supertree’ler', text: 'Gardens by the Bay 2012’de açıldı. Supertree korusunda 25 ile 50 metre arası yükseklikte on sekiz yapay ağaç var; gövdelerine binlerce bitki sarılı, geceleri ışık gösterisi yapıyor. Bulut Ormanı’nın içindeki dağ ise 35 metre yüksekliğinde bir şelale barındırır.' },
+      { title: 'Hawker pazarları', text: 'Singapur’un hawker merkezleri, yani açık hava yemek pazarları, 2020’de UNESCO’nun somut olmayan kültürel miras listesine girdi. Lau Pa Sat’ın 1894’te yapılan sekizgen demir pazarı bunların en eskilerindendir.' },
+    ],
+    secret: { title: 'Yavru Merlion', text: 'Merlion Park’ta büyük Merlion’un yanında iki metre yüksekliğinde küçük bir yavru Merlion de durur. Kaya tost ise kahvaltının simgesidir: hindistancevizi reçelli tost, yarım haşlanmış yumurta ve kopiyle yenir.' },
+    hints: [
+      'Pagoda Sokağı: ilk bacada duvardan duvara sek, tepede hatıra var. Çatlak kaldırımda durmadan koş; ikinci bacada ok geçince sek, sol tepedeki plaka perdeyi açar.',
+      'Lau Pa Sat: bant seni iter, çukurun önünde hızını ayarla. Neon tabelalar sırayla yanar, titreyince öbürüne zıpla. En sondaki ışıklı perde iki kat: biri sönünce öbürü yanar, arada bekle.',
+      'Clarke Quay: köprü inince geç, nehir taksisine zıplayarak bin. Adanın bacasında ok var, hatıra tepede. Tramvay dikenli vadiyi geçirir; Boat Quay bacasının sol tepesindeki plaka sondaki perdeyi açar.',
+      'Gardens by the Bay: Çiçek Kubbesi’nin bacasında ok geçince sek, hatıra tepede. Bambu gıcırdayınca zıpla ya da fırlatmasını bekle; sağa fırlatan işine yarar, sola fırlatan seni geri atar. Tepedeki anahtarı al, Bulut Ormanı’nın sütunlarında ok geçince yüksel.',
+      'Marina Bay: Sands’in bacasından çıkıp sonsuzluk havuzunu yüz, teleferiğe zıplayıp ok tuşlarıyla ilerle. Merlion’un kapısı gündüz ve gece duvarlarının ardında: kapıdan geçince dünya döner.',
+    ],
+    map: roadMap(singapurRoad),
+  },
 ]
 
 for (const l of [...EUROPE, ...AMERICA, ...ASIA]) {
@@ -5056,6 +5175,7 @@ export const EUROPE_PLAN: BookPlace[] = [
   { id: 'berlin', name: 'Berlin', nameEn: 'Berlin', country: 'Almanya', countryEn: 'Germany', code: 'DE' },
   { id: 'venedik', name: 'Venedik', nameEn: 'Venice', country: 'İtalya', countryEn: 'Italy', code: 'IT' },
   { id: 'budapeste', name: 'Budapeşte', nameEn: 'Budapest', country: 'Macaristan', countryEn: 'Hungary', code: 'HU' },
+  { id: 'reykjavik', name: 'Reykjavik', nameEn: 'Reykjavik', country: 'İzlanda', countryEn: 'Iceland', code: 'IS' },
 ]
 
 /** Amerika Defteri'nin planı (henüz şehri yok: menüde görünmez) */
@@ -5068,6 +5188,7 @@ export const AMERICA_PLAN: BookPlace[] = [
   { id: 'cusco', name: 'Cusco', nameEn: 'Cusco', country: 'Peru', countryEn: 'Peru', code: 'PE' },
   { id: 'sanfrancisco', name: 'San Francisco', nameEn: 'San Francisco', country: 'ABD', countryEn: 'USA', code: 'US' },
   { id: 'chicago', name: 'Chicago', nameEn: 'Chicago', country: 'ABD', countryEn: 'USA', code: 'US' },
+  { id: 'neworleans', name: 'New Orleans', nameEn: 'New Orleans', country: 'ABD', countryEn: 'USA', code: 'US' },
 ]
 
 /** Asya Defteri'nin planı (henüz şehri yok: menüde görünmez) */
@@ -5080,6 +5201,7 @@ export const ASIA_PLAN: BookPlace[] = [
   { id: 'semerkant', name: 'Semerkant', nameEn: 'Samarkand', country: 'Özbekistan', countryEn: 'Uzbekistan', code: 'UZ' },
   { id: 'jaipur', name: 'Jaipur', nameEn: 'Jaipur', country: 'Hindistan', countryEn: 'India', code: 'IN' },
   { id: 'hongkong', name: 'Hong Kong', nameEn: 'Hong Kong', country: 'Çin', countryEn: 'China', code: 'HK' },
+  { id: 'singapur', name: 'Singapur', nameEn: 'Singapore', country: 'Singapur', countryEn: 'Singapore', code: 'SG' },
 ]
 
 /** Yurt dışı defteri: ana menüde kutucuk (en az bir şehri varsa), defter ekranı, plaka şeridi, açılma sırası.

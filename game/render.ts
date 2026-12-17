@@ -24,7 +24,7 @@ import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type Cam
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
-import { AIR, AUNT, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BAMBOO, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -10089,7 +10089,67 @@ export class Renderer {
       const moving = pl.vs === 2 || pl.vs === 4
       // şehir kılığı seçer (Londra otobüsü telsiz, Lizbon 28, nehir tekneleri); tel ve ray drawVehicle içinde çizilir
       drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1, dir: pl.dir, city: this.city })
+      this.drawBoardCue(w, pl, cx, cy)
     }
+  }
+
+  /**
+   * Biniş ipucu (17 Aralık 2026, kullanıcı: "araca atlama deneyimi daha iyi olsun"): durakta bekleyen araca yaklaşınca güvertenin
+   * üstünde aşağı bakan oklar sallanır ve güverteye gidiş yönünde akan ok izi çizilir (nereye gideceği okunur); binince kalkış
+   * sayacı güverte boyunca dolan ışık çizgisidir (0,4 sn: "tutun"), kalkınca ipucu söner. Yalnız çizim, fizik değişmez.
+   */
+  private drawBoardCue(w: World, pl: World['platforms'][number], cx: number, cy: number) {
+    const p = w.player
+    const c = this.ctx
+    const sc = this.scale
+    const midX = pl.x + pl.w / 2
+    const near = !p.dead && Math.abs(p.x + p.w / 2 - midX) < pl.w / 2 + 8 * T && Math.abs(p.y + p.h - pl.y) < 8 * T
+    const x0 = (pl.x - cx) * sc
+    const x1 = (pl.x + pl.w - cx) * sc
+    const y = (pl.y - cy) * sc
+    c.save()
+    c.lineCap = 'round'
+    c.lineJoin = 'round'
+    if (pl.vs === 1) {
+      const k = 1 - Math.max(0, Math.min(1, (pl.vt ?? 0) / VEHICLE.board))
+      c.strokeStyle = 'rgba(255,236,170,0.95)'
+      c.lineWidth = Math.max(2, sc * 1.6)
+      c.beginPath()
+      c.moveTo(x0, y - sc * 1.5)
+      c.lineTo(x0 + (x1 - x0) * k, y - sc * 1.5)
+      c.stroke()
+    } else if ((pl.vs === 0 || pl.vs === 4) && near && !(p.onPlatform === pl)) {
+      const pulse = 0.55 + 0.45 * Math.sin(this.t * 5)
+      // gidiş yönünde akan oklar
+      c.strokeStyle = `rgba(255,236,170,${0.55 * pulse + 0.2})`
+      c.lineWidth = Math.max(1.5, sc * 1.1)
+      const n = Math.max(2, Math.round(pl.w / (T * 0.9)))
+      for (let i = 0; i < n; i++) {
+        const u = (((this.t * 0.9 + i / n) % 1) + 1) % 1
+        const ax = pl.dir > 0 ? x0 + (x1 - x0) * u : x1 - (x1 - x0) * u
+        const ay = y - sc * 4
+        const d = pl.dir * sc * 2.4
+        c.beginPath()
+        c.moveTo(ax - d, ay - sc * 2.4)
+        c.lineTo(ax + d * 0.4, ay)
+        c.lineTo(ax - d, ay + sc * 2.4)
+        c.stroke()
+      }
+      // "buraya in" oku
+      const bob = Math.sin(this.t * 6) * sc * 2
+      const mx = (midX - cx) * sc
+      c.fillStyle = `rgba(255,236,170,${0.8 * pulse + 0.2})`
+      c.strokeStyle = 'rgba(70,45,20,0.85)'
+      c.lineWidth = Math.max(1, sc * 0.7)
+      c.beginPath()
+      c.moveTo(mx - sc * 4, y - sc * 16 + bob)
+      c.lineTo(mx + sc * 4, y - sc * 16 + bob)
+      c.lineTo(mx, y - sc * 9 + bob)
+      c.closePath()
+      c.fill()
+      c.stroke()
+    }
+    c.restore()
   }
 
   /** bambu yaylarının boyu (px): salın dik duruştaki üstünden altındaki ilk katı karoya; harita değişmez, bölümde bir kez ölçülür */
@@ -10122,7 +10182,61 @@ export class Renderer {
         taut: (pl.bt ?? 0) > 0,
         since: pl.vt ?? 9,
       })
+      this.drawLaunchArc(w, pl, cx, cy)
     }
+  }
+
+  /**
+   * Fırlatma yayı (17 Aralık 2026, kullanıcı: "bir şeyle başka yere fırlatma daha anlaşılır olsun"): bambunun üstündeyken iki nokta
+   * dizisi çizilir: parlak olan "şimdi zıplarsan" (o anki eğilmeyle), soluk olan "dolunca kendiliğinden" yolu; ikisinin de iniş
+   * yeri bir halkayla işaretlenir. Yakındaki boş bambuda yalnız soluk tam-dolu yay görünür (nereye attığı önceden okunur).
+   * Hava denetimi ve çarpmasız, düz atış (BAMBOO ile aynı denklem): ipucu, fizik değil.
+   */
+  private drawLaunchArc(w: World, pl: World['platforms'][number], cx: number, cy: number) {
+    const p = w.player
+    const standing = !p.dead && p.grounded && p.onPlatform === pl
+    if (!standing && (Math.abs(p.x - pl.x) > 14 * T || Math.abs(p.y - pl.y) > 9 * T)) return
+    const c = this.ctx
+    const sc = this.scale
+    const trace = (k: number, alpha: number, mark: boolean) => {
+      const vx = pl.dir * (BAMBOO.sideLo + (BAMBOO.sideHi - BAMBOO.sideLo) * k)
+      const vy = -(BAMBOO.upLo + (BAMBOO.upHi - BAMBOO.upLo) * k)
+      let x = pl.x + pl.w / 2
+      let y = pl.y - p.h / 2
+      let last: [number, number] | null = null
+      c.fillStyle = `rgba(255,244,190,${alpha})`
+      for (let i = 1; i <= 90; i++) {
+        const t = i / 40
+        x = pl.x + pl.w / 2 + vx * t
+        y = pl.y - p.h / 2 + vy * t + 0.5 * PHYS.gravity * t * t
+        if (w.isSolid(Math.floor(x / T), Math.floor((y + p.h / 2) / T))) break
+        last = [x, y]
+        if (i % 2 === 0) {
+          const r = sc * (1.5 - i / 150)
+          c.fillStyle = `rgba(40,30,20,${alpha * 0.55})`
+          c.beginPath()
+          c.arc((x - cx) * sc, (y - cy) * sc, r + sc * 0.5, 0, Math.PI * 2)
+          c.fill()
+          c.fillStyle = `rgba(255,244,190,${alpha})`
+          c.beginPath()
+          c.arc((x - cx) * sc, (y - cy) * sc, r, 0, Math.PI * 2)
+          c.fill()
+        }
+      }
+      if (mark && last) {
+        c.strokeStyle = `rgba(255,244,190,${Math.min(1, alpha + 0.15)})`
+        c.lineWidth = Math.max(1.5, sc * 1.2)
+        c.beginPath()
+        c.ellipse((last[0] - cx) * sc, (last[1] + p.h / 2 - cy) * sc, sc * 5.5, sc * 2.2, 0, 0, Math.PI * 2)
+        c.stroke()
+      }
+    }
+    c.save()
+    if (standing) {
+      trace(1, 0.4, true)
+      trace(Math.min(1, pl.bend ?? 0), 0.95, true)
+    } else trace(1, 0.55, false)
+    c.restore()
   }
 
   /**
@@ -10153,7 +10267,54 @@ export class Renderer {
       // bırakılmış uçurtma dönmeden son 0,6 sn pırpır eder (lonely yolcusuz geçen süre, KITE.lonely'de döner)
       const warn = k.s === 2 ? Math.max(0, (k.lonely - (KITE.lonely - 0.6)) / 0.6) : 0
       drawKite(c, (k.x - cx) * sc, (k.y - cy) * sc, sc, this.t, { dir: k.dir, ride, v: k.v, back: k.s === 3, warn })
+      if (!ride) this.drawKiteCue(w, k, cx, cy)
     }
+  }
+
+  /**
+   * Uçurtma tutunma ipucu (17 Aralık 2026, kullanıcı: "uçurtmaya tutunma daha kolay olsun, anlaşılsın"): tutamağın çevresinde nabız
+   * gibi atan halka tutulabilen alanı (`KITE.reachX/reachUp/reachDown`) gösterir; oyuncu havada alana girince halka parlar ve
+   * dolar ("şimdi tutunur"), yaklaşırken yukarı bakan oklar "zıpla, tutun" der. Yalnız çizim.
+   */
+  private drawKiteCue(w: World, k: World['kites'][number], cx: number, cy: number) {
+    const p = w.player
+    if (p.dead || p.hang) return
+    const dx = p.x + p.w / 2 - k.x
+    const dy = p.y - k.y
+    if (Math.abs(dx) > 9 * T || dy < -9 * T || dy > 6 * T) return
+    const c = this.ctx
+    const sc = this.scale
+    const inReach = Math.abs(dx) <= KITE.reachX && dy >= -KITE.reachUp && dy <= KITE.reachDown
+    const pulse = 0.5 + 0.5 * Math.sin(this.t * 5.5)
+    const x = (k.x - cx) * sc
+    const y = (k.y - cy) * sc
+    c.save()
+    c.lineCap = 'round'
+    c.lineJoin = 'round'
+    // tutulabilen alan: yumuşak oval halka
+    c.strokeStyle = inReach ? 'rgba(255,240,170,0.95)' : `rgba(255,255,255,${0.28 + 0.3 * pulse})`
+    c.lineWidth = Math.max(1.5, sc * (inReach ? 1.6 : 1))
+    c.beginPath()
+    c.ellipse(x, y - sc * 1, sc * (KITE.reachX + pulse * 1.5), sc * ((KITE.reachUp + KITE.reachDown) / 2 + pulse * 1.5), 0, 0, Math.PI * 2)
+    c.stroke()
+    if (inReach) {
+      c.fillStyle = 'rgba(255,240,170,0.2)'
+      c.fill()
+    } else {
+      // yukarı bakan oklar: tutamağın altından yukarı süzülür
+      const bob = ((this.t * 1.3) % 1) * sc * 5
+      c.fillStyle = `rgba(255,255,255,${0.55 + 0.35 * pulse})`
+      c.strokeStyle = 'rgba(60,40,20,0.7)'
+      c.lineWidth = Math.max(1, sc * 0.6)
+      c.beginPath()
+      c.moveTo(x, y + sc * 12 - bob)
+      c.lineTo(x - sc * 3.6, y + sc * 18 - bob)
+      c.lineTo(x + sc * 3.6, y + sc * 18 - bob)
+      c.closePath()
+      c.fill()
+      c.stroke()
+    }
+    c.restore()
   }
 
   /** yangın merdivenlerinin çizilen inik uzunluğu (px): fizik adımına değil zamana yaklaşır, her Hz'de akıcı */
@@ -12620,7 +12781,8 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   londra: 'BERLİN',
   berlin: 'VENEDİK',
   venedik: 'BUDAPEŞTE',
-  budapeste: null,
+  budapeste: 'REYKJAVİK',
+  reykjavik: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
   havana: 'RİO DE JANEİRO',
@@ -12628,7 +12790,8 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   buenosaires: 'CUSCO',
   cusco: 'SAN FRANCİSCO',
   sanfrancisco: 'CHICAGO',
-  chicago: null,
+  chicago: 'NEW ORLEANS',
+  neworleans: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
@@ -12636,7 +12799,8 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   bangkok: 'SEMERKANT',
   semerkant: 'JAİPUR',
   jaipur: 'HONG KONG',
-  hongkong: null,
+  hongkong: 'SİNGAPUR',
+  singapur: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -12756,5 +12920,16 @@ export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
   Çin: (u, v) => (dot(u, v, 0.18, 0.27, 1.7) || [[0.36, 0.1], [0.42, 0.22], [0.42, 0.38], [0.36, 0.5]].some(([a, b]) => dot(u, v, a, b, 0.6)) ? '#ffde00' : '#ee1c25'),
   Tayland: (_u, v) => (v < 1 / 6 || v > 5 / 6 ? '#a51931' : v < 1 / 3 || v > 2 / 3 ? '#f4f5f8' : '#2d2a4a'),
   Hindistan: (u, v) => (dot(u, v, 0.5, 0.5, 1.8) && !dot(u, v, 0.5, 0.5, 1.1) ? '#000080' : tri('#ff9933', '#f4f5f0', '#138808')(v)),
+  İzlanda: (u, v) => {
+    const ax = Math.abs(u - 0.36)
+    const ay = Math.abs(v - 0.5)
+    if (ax < 0.05 || ay < 0.09) return '#d72828'
+    return ax < 0.11 || ay < 0.19 ? '#f4f5f0' : '#02529c'
+  },
+  Singapur: (u, v) => {
+    if (v >= 0.5) return '#f4f5f0'
+    if (dot(u, v, 0.18, 0.26, 2.2) && !dot(u, v, 0.24, 0.26, 1.9)) return '#f4f5f0'
+    return [[0.34, 0.12], [0.42, 0.22], [0.4, 0.36], [0.3, 0.36], [0.28, 0.22]].some(([a, b]) => dot(u, v, a, b, 0.55)) ? '#f4f5f0' : '#ed2939'
+  },
   Özbekistan: (u, v) => (v < 0.32 ? (dot(u, v, 0.16, 0.16, 1) ? '#f4f5f0' : '#0099b5') : v < 0.38 || (v > 0.62 && v < 0.68) ? '#ce1126' : v < 0.62 ? '#f4f5f0' : '#1eb53a'),
 }

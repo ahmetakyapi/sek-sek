@@ -416,10 +416,10 @@ export const dailyRules = (day: string): DailyRule[] => (day >= POWER_RULES_FROM
  * Günlük Meydan Okuma'nın şehir havuzu (12 Aralık 2026): `ALL_LEVELS` sırasının başı (Türkiye, sonra yurt dışı defterleri).
  * Satır `[gün, o günden önceki günlerin havuz boyu]`; son satırın boyu üst sınırdır. Geçmiş günlerin şehri kaymaz
  * (skor anahtarı `gunluk:<gün>`, sunucu şehri `dailyRun` ile yeniden bulur). Yurt dışı şehirleri 21 Aralık 2026'dan girer
- * (Avrupa Defteri'nin 12 şehri; 13 Aralık 2026: San Francisco ve Jaipur ile 107). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
+ * (Avrupa Defteri'nin 12 şehri; 13 Aralık 2026: San Francisco ve Jaipur ile 107; 17 Aralık 2026: Reykjavik, New Orleans ve Singapur ile 112; 21 Aralık'a dek yayınlanan günlerin havuzu değişmediği için sona gün satırı eklenmedi). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
  * yalnız kuralı fizik değiştirmeyen şehirler havuzdadır: yetenek ve Sinir Bozucu kuralları `_OK` listeleriyle şehre bağlıdır.
  */
-const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 109]]
+const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 112]]
 export const WORLD_DAILY_FROM = DAILY_POOL[0][0]
 /** o günün havuz boyu (`levels` uzunluğuyla sınırlı: yalnız Türkiye verilirse eski davranış) */
 export const dailyPoolSize = (day: string, n: number) => Math.min(n, (DAILY_POOL.find(([d]) => day < d) ?? DAILY_POOL[DAILY_POOL.length - 1])[1])

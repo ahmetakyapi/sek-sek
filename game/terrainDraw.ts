@@ -269,6 +269,12 @@ const LOOK: Record<CityKey, Look> = {
   hongkong: { mat: 'quadratum', cap: 'jade' },
   // Chicago: Loop'un ve L treni altındaki depoların kırmızı tuğlası, sıra sıra; üstü kireçtaşı silme, altında perçinli çelik kiriş
   chicago: { mat: 'brick', cap: 'rivet' },
+  // Reykjavik: soğuyup çatlamış koyu bazalt ve lav taşı, gümüşi damarlı; üstü ince kış karı
+  reykjavik: { mat: 'schist', cap: 'snow' },
+  // New Orleans: Fransız Mahallesi'nin yosun tutmuş eski taş kaldırımı ve tuğla-sıva duvarı, iri düzensiz bloklar; üstü taş silme
+  neworleans: { mat: 'cyclop', cap: 'stone' },
+  // Singapur: tropik yağmurdan ıslanmış gri-yeşil beton paneller; üstü Peranakan çinisi şeridi
+  singapur: { mat: 'quadratum', cap: 'cini' },
 }
 
 /**

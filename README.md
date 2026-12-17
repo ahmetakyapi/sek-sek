@@ -230,6 +230,7 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 10 | Berlin · Duvardan Kapıya | Almanya | Zor | Oberbaum Köprüsü ve sarı metro treni | Currywurst |
 | 11 | Venedik · Rialto’dan San Marco’ya | İtalya | Orta | Rialto’nun basamakları ve gondol yolculuğu | Murano Boncuğu |
 | 12 | Budapeşte · Pest’ten Buda’ya, Tuna Boyunca | Macaristan | Zor | Tuna’da tekne ve kaplıcada yükselen buhar | Kürtős |
+| 13 | Reykjavik · Dumanlı Koy | İzlanda | Çok Zor | Bazalt bacalar, gayzer kapakları ve kuzey ışıkları | Lopapeysa |
 
 </details>
 

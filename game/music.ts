@@ -279,6 +279,12 @@ export const SCALES: Record<CityKey, Makam> = {
   hongkong: { root: 55, steps: [0, 2, 4, 4, 7, 9, 9, 12] },
   // Chicago: La üzerinde blues dizisi (minör pentatonik + pes beşli "blue note"): South Side'ın elektro bluesu, akşam ve sıcak
   chicago: { root: 57, steps: [0, 3, 5, 6, 7, 10, 10, 12] },
+  // Reykjavik: Re üzerinde dor dizisi (küçük üçlü, büyük altılı): kış gündüzünün serin, açık ve sakin sesi; boş perdeler yakın komşuyu tekrarlar
+  reykjavik: { root: 50, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // New Orleans: Sol üzerinde miksolidyen (küçük yedili) ve blues üçlüsü: caz sokağının sıcak, hafif sallantılı akşamı
+  neworleans: { root: 55, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Singapur: Mi bemol üzerinde majör pentatonik (do-re-mi-sol-la): tropik bahçelerin açık, ferah sesi; boş perdeler bir alt komşuyu tekrarlar
+  singapur: { root: 51, steps: [0, 2, 4, 4, 7, 9, 9, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

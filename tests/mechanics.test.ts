@@ -1612,6 +1612,32 @@ describe('binilen araç (- tekne, / tramvay; Avrupa Defteri)', () => {
     step(w, 4)
     expect(car.x).toBe(car.max)
   })
+  it('güverteyi kenardan ıskalayan düşen oyuncu güverteye alınır; assist ötesinde alınmaz (17 Aralık 2026)', () => {
+    const drop = (off: number) => {
+      const w = mk(canal('W', ' '))
+      const car = w.platforms.find((q) => q.axis === 'v')!
+      // teknenin sağ kenarının off px ötesinde, 3 karo yukarıda havada; ortaya doğru düşer
+      w.player.x = car.x + car.w + off
+      w.player.y = car.y - 3 * T
+      w.player.vy = 120
+      w.player.grounded = false
+      step(w, 0.5)
+      return { w, car }
+    }
+    const near = drop(VEHICLE.assist - 2)
+    expect(near.w.player.onPlatform).toBe(near.car)
+    const far = drop(VEHICLE.assist + 8)
+    expect(far.w.player.onPlatform).toBe(null)
+  })
+  it('giden araçtan zıplayan aracın hızından pay alır (carry)', () => {
+    const w = mk(canal('W'))
+    const car = w.platforms.find((q) => q.axis === 'v')!
+    board(w)
+    step(w, VEHICLE.board + 0.5)
+    expect(car.dx).toBeGreaterThan(0)
+    step(w, 1 / 120, { jump: true }, true)
+    expect(w.player.vx).toBeGreaterThan(VEHICLE.speed * VEHICLE.carry * 0.8)
+  })
   it('inince birkaç saniye sonra durağına döner; düşen ya da inen kilitlenmez', () => {
     const w = mk(canal('W'))
     const car = w.platforms.find((q) => q.axis === 'v')!
@@ -2191,6 +2217,18 @@ describe('uçurtma ipi (ü; Pekin)', () => {
     expect(w.player.hang).toBe(3)
     expect(w.events.some((e) => e.type === 'kiteFlap')).toBe(true)
     expect(w.player.x + w.player.w / 2).toBeCloseTo(k.x, 5)
+  })
+  it('tutamağa yan ve alttan biraz uzaktan zıplayan da tutunur (KITE.reach), çok uzaktaki tutunmaz', () => {
+    const near = new World(sea())
+    near.player.x = near.kites[0].home - near.player.w / 2 + KITE.reachX - 3
+    step(near, 0.3)
+    for (let i = 0; i < 60 && near.player.hang !== 3; i++) step(near, 1 / 120, { jump: true }, i === 0)
+    expect(near.player.hang).toBe(3)
+    const far = new World(sea())
+    far.player.x = far.kites[0].home - far.player.w / 2 + KITE.reachX + 20
+    step(far, 0.3)
+    for (let i = 0; i < 60 && far.player.hang !== 3; i++) step(far, 1 / 120, { jump: true }, i === 0)
+    expect(far.player.hang).toBe(0)
   })
   it('yolcusunu hattın sonuna taşır, yolun ortasında swell px yükselir; sonda havada tutar', () => {
     const w = new World(sea())

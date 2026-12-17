@@ -156,6 +156,12 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    (`ZORLU_MIN`) `city-check` ve `tests/sim.test.ts` ile denetlenir; `new-city.ts` yeni şehri listeye kendisi ekler
    ve Kolay/Orta kabul etmez. Zor ama adil: 5. madde ve zayıf oyuncu botu geçerli kalır. Yeni şehir hızlı yapılır: iskelet
    → boss kaydı → şehir başına bir tasarımcı (harita + metin) ve tek çizer paralel → ana oturum birleştirir.
+10. **Çok zor kademe (17 Aralık 2026, kullanıcı; zorunlu).** "Artık yeni eklenecek her harita çok çok çok zor olacak, kolay bölüm yok, sınırlarını
+   zorla." Bundan sonra eklenen her şehir **Çok Zor**'dur (`new-city.ts` başka zorluk kabul etmez, şehri `ZORLU` ve `COK_ZOR`'a ekler;
+   `game/challenge.ts` `COK_ZOR_MIN`: en az 6 baca, 40 zamanlama karosu, 7 farklı zamanlama türü, düz yol en çok 16 sütun). Oynanış hep
+   mantık + zamanlama getirir ve **çözerek geçilir, kaçarak geçilmez**: her parçanın sonu tepeye dek kapalıdır, kapı ancak parçanın
+   bulmacasıyla (anahtar, ritim, köprü saati, evren kapısı, araç, fırlatma) açılır; dash'li zıplayışla (~8 karo) aşılabilecek kestirme
+   bırakılmaz (kasıtlı küçük kestirmeler yalnız ödül yoludur). Adillik kuralı değişmez: kıl payı ve kör atlayış yok, zayıf oyuncu botu geçer.
 
 ## Harita için en kritik kurallar (tamamı ve mekanik lejantı: `.claude/rules/bolumler.md` "Tasarım tuzakları")
 

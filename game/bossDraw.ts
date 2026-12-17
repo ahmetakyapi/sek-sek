@@ -14201,7 +14201,259 @@ const PAINT: Record<CityKey, Painter> = {
     aura(c, mood, t, 9.6, fy - 4, 5.6, fy + 3, -5.6)
     c.restore()
   },
+  // Strokkur Gayzeri: Haukadalur'un silis kabuklu havuzu; bal-krem mineral kabuk taşın üstünde yumuşak bir tümsek, tepesinde turkuaz
+  // sıcak su ağzı. Yerden kabarıp çıkar; çıkışta ve savurmada ağzından kaynar su sütunu fışkırır, yağmur işaretinde su sütunu
+  // gökte ışır, sweep'te yere çöküp buhar dalgası yollar; yorulunca sütun söner, ağzından zayıf buhar tüter
+  reykjavik: (c, b, mood, t) => {
+    const out = beat(mood)
+    const rise = b.move === 'burrow' && b.state === 'attack'
+    const glow = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const slump = b.move === 'sweep' && (b.state === 'warn' || b.state === 'attack')
+    const CRUST = out ? '#d8c8a8' : '#e8cf9c'
+    const CRUST_SH = '#8a6a3a'
+    const ROCK = '#6a6678'
+    const ROCK_SH = '#2e2c3a'
+    const POOL = out ? '#8cc4cc' : '#4cc2d0'
+    const sq = slump ? (b.state === 'attack' ? 0.8 : 0.9) : 1
+    dab(c, 0, 0, 14, 1.8, 'rgba(30,30,50,0.26)')
+    c.save()
+    c.scale(2 - sq, sq)
+    // taban: bazalt taşlar
+    ell(c, -9, -2.4, 5.6, 3.2, ROCK, ROCK_SH)
+    ell(c, 9.4, -2.2, 5, 3, '#5a5668', ROCK_SH)
+    ell(c, 0, -2, 8, 3, '#767286', ROCK_SH)
+    // gövde: silis kabuğun yumuşak kubbesi
+    const dome = () => {
+      c.moveTo(-12.4, -1.6)
+      c.bezierCurveTo(-13.4, -9, -9.6, -19.4, -4, -21.2)
+      c.quadraticCurveTo(0, -22.6, 4, -21.2)
+      c.bezierCurveTo(9.6, -19.4, 13.4, -9, 12.4, -1.6)
+    }
+    blob(c, dome, CRUST, shade(CRUST_SH))
+    c.save()
+    c.beginPath()
+    dome()
+    c.closePath()
+    c.clip()
+    // mineral kabuğun teraslı kıvrımları ve turuncu-yeşil alg şeritleri
+    for (const [y, k] of [[-5.4, 1], [-9.2, 0.9], [-13, 0.78], [-16.8, 0.6]] as const) {
+      hair(c, [-13 * k, y, -6 * k, y + 1.4, 0, y + 1.8, 6 * k, y + 1.4, 13 * k, y], 0.5, 'rgba(140,100,50,0.4)')
+    }
+    dab(c, -6, -4, 4, 0.9, 'rgba(230,140,60,0.3)')
+    dab(c, 7, -7, 3, 0.8, 'rgba(120,170,110,0.3)')
+    dab(c, 7.6 * LIT, -10, 4, 7, 'rgba(70,60,110,0.2)')
+    dab(c, -7.4 * LIT, -16, 3.4, 3, 'rgba(255,248,226,0.34)')
+    c.restore()
+    hair(c, [-10.6, -16, -7.6, -19.6, -3.4, -21], 0.8, 'rgba(255,252,236,0.8)')
+    gloss(c, 0, -13, -7.4, -4.6, 2.8, out ? 0.2 : 0.55)
+    // su ağzı: turkuaz havuz, kıvrımlı kenar
+    fine(() => ell(c, 0, -21.6, 5, 1.7, POOL, '#1e7a8a'))
+    hair(c, [-3.8, -21.9, 0, -22.7, 3.8, -21.9], 0.4, 'rgba(236,252,255,0.8)')
+    // su sütunu: savurmada yüksek, işarette ışır, bekleyişte ince buhar
+    const jet = rise ? 1 : glow ? 0.6 : out ? 0 : 0.25
+    if (jet > 0) {
+      c.save()
+      c.globalAlpha *= out ? 0.4 : 0.9
+      for (let i = 0; i < 6; i++) {
+        const a = frac(t * 1.6 + i / 6)
+        const hh = jet * 8 * a
+        dab(c, Math.sin(t * 7 + i * 2) * (0.8 + a * 2), -22.4 - hh, 1.5 - a * 0.6 + 0.4, 1.8, glow ? 'rgba(255,240,170,0.95)' : 'rgba(246,252,255,0.95)')
+      }
+      c.restore()
+    }
+    if (out) for (let i = 0; i < 3; i++) dab(c, -3 + i * 3 + Math.sin(t * 2 + i) * 0.8, -24.4 - frac(t * 0.8 + i / 3) * 5, 1.3, 1, 'rgba(240,244,250,0.5)')
+    // yüz
+    const fy = -11
+    eye(c, -4.2, fy, 2.4, mood, t, '#3a2a1a')
+    eye(c, 4.2, fy, 2.4, mood, t, '#3a2a1a')
+    dab(c, -8, fy + 3, 1.4, 0.8, BLUSH)
+    dab(c, 8, fy + 3, 1.4, 0.8, BLUSH)
+    if (rise && !out) fine(() => ell(c, 0, fy + 4.8, 1.7, 1.4, GOB))
+    else mouth(c, 0, fy + 4.6, 1.6, mood, t, '#3a2a1a')
+    aura(c, mood, t, 9, fy - 6, 6, fy + 2, -6)
+    c.restore()
+  },
+  // Pirinç Sousafon: Bourbon Sokağı'nın dev caz borusu; yuvarlak pirinç gövde, üstte geniş çan ağzı, yanda üç valf, sağda küçük ağızlık.
+  // Sıçramadan önce çöker, nota atmadan (volley) çanın ağzı ışır ve notalar yükselir, yere vurmadan önce (sweep) iki yana sallanır;
+  // yorulunca parlaklığı söner, çanından zayıf bir duman çıkar
+  neworleans: (c, b, mood, t) => {
+    const air = b.y < b.floor - b.h - 2
+    const out = beat(mood)
+    const crouch = b.move === 'hop' && b.state === 'warn' && !air
+    const play = b.move === 'volley' && (b.state === 'warn' || b.state === 'attack')
+    const stomp = b.move === 'sweep' && (b.state === 'warn' || b.state === 'attack')
+    const BR = out ? '#c8aa62' : '#e0b43c'
+    const BR_SH = '#7a5410'
+    const BR_L = '#f8e08a'
+    const sq = crouch ? 0.88 : 1
+    if (!air) dab(c, 0, 0, 14, 1.8, 'rgba(40,24,30,0.26)')
+    c.save()
+    c.scale(2 - sq, sq)
+    c.translate(0, 0)
+    if (stomp) c.rotate(Math.sin(t * (b.state === 'attack' ? 16 : 28)) * 0.05)
+    // ağızlık borusu: soldan gövdeye kıvrılan ince pirinç boru
+    hair(c, [-12.6, -9.6, -15, -13, -14.4, -17.6], 1.7, BR_SH)
+    hair(c, [-12.6, -9.6, -15, -13, -14.4, -17.6], 1.1, BR)
+    ell(c, -14.6, -18.2, 1.6, 0.9, '#c8c0b0', '#6a6258')
+    // gövde: yuvarlak, karnı çıkık
+    const belly = () => {
+      c.moveTo(-11.6, -2)
+      c.bezierCurveTo(-14, -6, -13.6, -14.4, -7, -16.4)
+      c.lineTo(7, -16.4)
+      c.bezierCurveTo(13.6, -14.4, 14, -6, 11.6, -2)
+      c.quadraticCurveTo(0, 1, -11.6, -2)
+    }
+    blob(c, belly, BR, shade(BR_SH))
+    // çan: geniş, ağzı bize dönük basık huni, kenarı parlak
+    const bell = () => {
+      c.moveTo(-6.4, -15)
+      c.bezierCurveTo(-12.6, -18.6, -13.4, -22.4, -11.6, -24.4)
+      c.quadraticCurveTo(0, -27.8, 11.6, -24.4)
+      c.bezierCurveTo(13.4, -22.4, 12.6, -18.6, 6.4, -15)
+    }
+    blob(c, bell, BR, shade(BR_SH))
+    fine(() => ell(c, 0, -24.4, 11.6, 3.2, BR_L, BR_SH))
+    fine(() => ell(c, 0, -24.2, 9.6, 2.3, play && !out ? '#ffe9a0' : '#7a4a14'))
+    // çan içinde ılık parıltı: oynarken ışır
+    if (play && !out) dab(c, 0, -24.2, 6, 1.4, 'rgba(255,250,200,0.8)')
+    hair(c, [-10.4, -23.4, -6, -26.4, 0, -27.2], 0.7, 'rgba(255,250,224,0.85)')
+    // gövde ışığı ve gölgesi
+    dab(c, -7.6 * LIT, -10, 2.4, 4.4, 'rgba(255,246,200,0.4)')
+    dab(c, 8 * LIT, -7, 3, 5, 'rgba(90,50,10,0.22)')
+    gloss(c, 0, -11, -8.4, -6, 2.4, out ? 0.2 : 0.6)
+    // valfler: sağda üç düğme
+    for (let i = 0; i < 3; i++) {
+      const vx = 6.4 + i * 2.2
+      const dn = play && b.state === 'attack' && Math.floor(t * 8) % 3 === i ? 0.8 : 0
+      hair(c, [vx, -14 + dn, vx, -11.6 + dn], 1, '#8a7a5a')
+      ell(c, vx, -14.4 + dn, 0.9, 0.5, '#f6efe0', '#8a7a5a')
+    }
+    // notalar: çandan yükselir
+    if (play && !out)
+      for (let i = 0; i < 3; i++) {
+        const k = frac(t * 1.3 + i / 3)
+        const nx = -6 + i * 6 + Math.sin(t * 3 + i) * 1.4
+        const ny = -27 - k * 5
+        c.save()
+        c.globalAlpha *= 1 - k * 0.6
+        ell(c, nx, ny, 1.5, 1.1, '#2e2230', undefined, -0.4)
+        hair(c, [nx + 1.3, ny - 0.2, nx + 1.3, ny - 4.6], 0.5, '#2e2230')
+        c.restore()
+      }
+    if (out) for (let i = 0; i < 3; i++) dab(c, -2 + i * 2.4 + Math.sin(t * 2 + i) * 0.8, -28 - frac(t * 0.8 + i / 3) * 5, 1.3, 1, 'rgba(210,210,220,0.5)')
+    // yüz: gövdede
+    const fy = -8
+    eye(c, -4.2, fy, 2.4, mood, t, '#3a2008')
+    eye(c, 4.2, fy, 2.4, mood, t, '#3a2008')
+    dab(c, -8, fy + 3, 1.4, 0.8, BLUSH)
+    dab(c, 8, fy + 3, 1.4, 0.8, BLUSH)
+    if (play && b.state === 'attack' && !out) fine(() => ell(c, 0, fy + 4.4, 1.6, 1.3, GOB))
+    else mouth(c, 0, fy + 4.2, 1.5, mood, t, '#3a2008')
+    aura(c, mood, t, 10, fy - 6, 6, fy + 2, -6)
+    c.restore()
+  },
+  // Merlion: Marina Körfezi'nin beyaz taş heykeli; aslan başı, kabarık yeleli, balık gövdeli, dalga üstünde. Ağzından su fışkırır
+  // (rain'de yukarı yayla, işarette ışır), sweep'te balık kuyruğunu yere çarpar; yorulunca su kesilir, dili dışarı sarkar
+  singapur: (c, b, mood, t) => {
+    const out = beat(mood)
+    const spout = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const slap = b.move === 'sweep' && (b.state === 'warn' || b.state === 'attack')
+    const rise = b.move === 'burrow' && b.state === 'attack'
+    const ST = out ? '#d4d4d0' : '#eceae2'
+    const ST_SH = '#7a8c94'
+    const WAVE = out ? '#8cc4cc' : '#4cb4c4'
+    dab(c, 0, 0, 15, 1.8, 'rgba(20,60,70,0.26)')
+    c.save()
+    // balık gövdesi: kabarık göğüs, pul desenli, kuyruk sağda kıvrılıp yukarı döner
+    const body = () => {
+      c.moveTo(-9.4, -2)
+      c.bezierCurveTo(-12.6, -8, -9, -15, -3.6, -16.4)
+      c.lineTo(3.6, -16.4)
+      c.bezierCurveTo(10.4, -15, 11.8, -9, 10.4, -5.6)
+      c.quadraticCurveTo(8, -2, 0, -1.4)
+      c.quadraticCurveTo(-6, -1, -9.4, -2)
+    }
+    // kuyruk: çarpmada yere iner
+    const tl = slap ? (b.state === 'attack' ? 1 : Math.sin(t * 26) * 0.12 + 0.2) : 0
+    c.save()
+    c.translate(9, -5)
+    c.rotate(-0.5 + tl * 0.9)
+    blob(c, () => {
+      c.moveTo(0, 2)
+      c.bezierCurveTo(5, 0, 8, -4, 8.4, -9)
+      c.bezierCurveTo(7, -7, 5.4, -6.4, 3.8, -6.2)
+      c.bezierCurveTo(5.4, -8, 6, -11, 6, -13)
+      c.bezierCurveTo(3.4, -10, 1.4, -6, -0.4, -4)
+    }, ST, shade(ST_SH))
+    hair(c, [1.6, -2, 4.4, -5, 6.6, -9], 0.4, 'rgba(90,120,130,0.5)')
+    c.restore()
+    blob(c, body, ST, shade(ST_SH))
+    // pullar: ince yay dizileri
+    c.save()
+    c.beginPath()
+    body()
+    c.closePath()
+    c.clip()
+    c.strokeStyle = 'rgba(100,140,150,0.45)'
+    c.lineWidth = 0.4
+    c.beginPath()
+    for (let r = 0; r < 4; r++)
+      for (let x = -9 + (r % 2) * 1.8; x < 11; x += 3.6) {
+        c.moveTo(x, -4 - r * 3)
+        c.arc(x + 1.8, -4 - r * 3, 1.8, Math.PI, 0, true)
+      }
+    c.stroke()
+    dab(c, -6 * LIT, -9, 2.6, 5, 'rgba(255,255,255,0.45)')
+    dab(c, 7 * LIT, -6, 3, 6, 'rgba(40,90,110,0.22)')
+    c.restore()
+    // yele: kabarık, sivri tutamlar; baş çevresinde
+    const mane = () => {
+      const n = 24
+      for (let i = 0; i <= n; i++) {
+        const a = Math.PI + (i / n) * Math.PI * 2
+        const r = i % 2 ? 9.4 : 11.4
+        const px = Math.cos(a) * r
+        const py = -19.4 + Math.sin(a) * r * 0.86
+        if (i === 0) c.moveTo(px, py)
+        else c.lineTo(px, py)
+      }
+    }
+    blob(c, mane, '#dcdad0', shade(ST_SH))
+    // baş
+    ell(c, 0, -19.4, 7.6, 7.2, ST, ST_SH)
+    dab(c, -3.6 * LIT, -22, 3, 2.4, 'rgba(255,255,255,0.5)')
+    dab(c, 4.6 * LIT, -17, 2.4, 3, 'rgba(60,100,120,0.2)')
+    // kulaklar
+    for (const d of [-1, 1]) ell(c, d * 6.6, -25.4, 2, 2, '#dcdad0', ST_SH)
+    // yüz
+    const fy = -19.8
+    eye(c, -3.6, fy, 2.2, mood, t, '#1e3640')
+    eye(c, 3.6, fy, 2.2, mood, t, '#1e3640')
+    dab(c, -6.4, fy + 2.8, 1.3, 0.8, BLUSH)
+    dab(c, 6.4, fy + 2.8, 1.3, 0.8, BLUSH)
+    ell(c, 0, fy + 2, 1.3, 0.9, '#5a6a6e')
+    if ((spout || rise) && !out) {
+      fine(() => ell(c, 0, fy + 4.8, 2, 1.5, GOB))
+      // ağızdan su: yukarı doğru kavis ve damlalar
+      for (let i = 0; i < 6; i++) {
+        const a = frac(t * 1.8 + i / 6)
+        const sx = (3.6 + a * 4) * (i % 2 ? -1 : 1)
+        dab(c, sx, fy + 4 - a * (spout ? 9 : 5), 1.2 - a * 0.4 + 0.3, 1.5, spout && b.state === 'warn' ? 'rgba(255,248,190,0.95)' : 'rgba(224,250,255,0.95)')
+      }
+    } else mouth(c, 0, fy + 4.6, 1.6, mood, t, '#1e3640')
+    aura(c, mood, t, 8.6, fy - 6, 6.4, fy + 2, -6.4)
+    // dalga tabanı: ön plana taşar
+    for (let i = 0; i < 5; i++) {
+      const wx = -12 + i * 6 + Math.sin(t * 2 + i) * 0.6
+      ell(c, wx, -0.8, 3.6, 1.6, WAVE, '#1e7a8a')
+      dab(c, wx - 1, -1.4, 1.6, 0.4, 'rgba(240,255,255,0.7)')
+    }
+    c.restore()
+  },
 }
+
+/** yerden çıkarken toprak değil sıcak su kabaran şehirler */
+const WET_BOSS = new Set<CityKey>(['budapeste', 'reykjavik', 'singapur'])
 
 /** Yerden çıkan boss'un işareti: kabaran toprak, sıçrayan çakıllar. Termal havuzlu şehirde (`wet`) toprak yerine fokurdayan
  * sıcak su gölü: kabaran su tümseği, patlayan kabarcıklar, tüten buhar (aynı yer, aynı boy: işaret değişmez). */
@@ -14458,13 +14710,13 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
 function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
   if (b.hidden) {
-    if (b.state === 'warn') mound(c, t, true, city === 'budapeste')
+    if (b.state === 'warn') mound(c, t, true, WET_BOSS.has(city))
     return
   }
   const mood = MOODS[b.state]
   const gone = b.state === 'down' ? clamp01((b.timer - 0.12) / 1.28) : 0
   if (gone < 0.6) groundShadow(c, b, t, 1 - gone / 0.6)
-  if (b.move === 'burrow' && b.state !== 'sleep' && b.state !== 'intro') mound(c, t, false, city === 'budapeste')
+  if (b.move === 'burrow' && b.state !== 'sleep' && b.state !== 'intro') mound(c, t, false, WET_BOSS.has(city))
   c.save()
   // ortak canlılık: sxk/syk gövdenin kendi ekseninde ezilme-uzama (taban yerde kalır), lean öne (+) ya da geriye (-) yatma
   let sxk = 1
