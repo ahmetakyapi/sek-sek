@@ -678,4 +678,28 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Singapur Nehri’nde bir nehir taksisi düdüğünü çaldı.', 'A river taxi sounded its horn on the Singapore River.'],
     ['Merlion’un ağzından körfeze su fışkırdı.', 'Water spouted from the Merlion’s mouth into the bay.'],
   ],
+  edinburgh: [
+    ['Waverley’de bir tren düdüğü çaldı; Scott Anıtı gölgesini Princes Street’e serdi.', 'A train whistled at Waverley; the Scott Monument laid its shadow over Princes Street.'],
+    ['Royal Mile’da bir gayda yükseldi, close’lardan taze shortbread kokusu geldi.', 'Bagpipes rose along the Royal Mile and the smell of fresh shortbread drifted from the closes.'],
+    ['Camera Obscura’nın tablasında şehir küçücük bir tabakta döndü.', 'In the Camera Obscura the city turned on a small white table.'],
+    ['Arthur’s Seat’in yamacında bir Highland sığırı kafasını kaldırıp baktı.', 'On the slope of Arthur’s Seat a Highland cow lifted its head and stared.'],
+  ],
+  honolulu: [
+    ['Ukulele tıngırdıyor, dalga kıyıya vuruyor.', 'A ukulele strums as a wave rolls onto the shore.'],
+    ['Diamond Head’in tepesinden rüzgâr esiyor.', 'A breeze blows off the top of Diamond Head.'],
+    ['Bir honu başını sudan çıkardı: aloha!', 'A honu lifts its head from the water: aloha!'],
+    ['Gün batımı gökyüzünü mango rengine boyadı.', 'The sunset paints the sky mango-orange.'],
+  ],
+  kathmandu: [
+    ['Thamel’de bir tezgâhtan taze momo buharı yükseldi.', 'Steam rose from a fresh momo stall in Thamel.'],
+    ['Boudhanath’ta dua çarkları saat yönünde dönüyor.', 'The prayer wheels turn clockwise at Boudhanath.'],
+    ['Swayambhu’nun maymunları basamakta nöbette.', 'The monkeys of Swayambhu stand guard on the steps.'],
+    ['Rüzgâr dua bayraklarını uzaktan uzağa taşıdı.', 'The wind carried the prayer flags far across the valley.'],
+  ],
+  petra: [
+    ['Siq’ın duvarlarında bir bedevi türküsü yankılandı.', 'A Bedouin song echoed along the walls of the Siq.'],
+    ['Hazine’nin cephesine sabah ışığı vurdu, taş pembeleşti.', 'Morning light hit the Treasury’s facade and the stone turned pink.'],
+    ['Cezvede çay üç kez köpürdü.', 'The tea foamed three times in the pot.'],
+    ['Manastır’ın basamaklarında bir deve çanı çaldı.', 'A camel bell rang on the steps of the Monastery.'],
+  ],
 }

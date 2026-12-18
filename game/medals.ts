@@ -84,6 +84,10 @@ export const SOLVER_TIME: Record<string, number> = {
   reykjavik: 124.4,
   neworleans: 108.3,
   singapur: 163.7,
+  edinburgh: 163.4, // npx tsx scripts/solver-time.ts edinburgh
+  honolulu: 167.6, // npx tsx scripts/solver-time.ts honolulu
+  kathmandu: 148.2,
+  petra: 170.5,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -169,6 +173,10 @@ export const BOSS_TIME: Record<string, number> = {
   reykjavik: 27,
   neworleans: 54,
   singapur: 28,
+  edinburgh: 43, // npx tsx scripts/bossbot.ts edinburgh ("insan paylı")
+  honolulu: 33, // npx tsx scripts/bossbot.ts honolulu ("insan paylı")
+  kathmandu: 32,
+  petra: 37,
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

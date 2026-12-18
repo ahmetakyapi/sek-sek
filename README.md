@@ -231,6 +231,7 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 11 | Venedik · Rialto’dan San Marco’ya | İtalya | Orta | Rialto’nun basamakları ve gondol yolculuğu | Murano Boncuğu |
 | 12 | Budapeşte · Pest’ten Buda’ya, Tuna Boyunca | Macaristan | Zor | Tuna’da tekne ve kaplıcada yükselen buhar | Kürtős |
 | 13 | Reykjavik · Dumanlı Koy | İzlanda | Çok Zor | Bazalt bacalar, gayzer kapakları ve kuzey ışıkları | Lopapeysa |
+| 14 | Edinburgh · Royal Mile'dan Kale'ye | Birleşik Krallık | Çok Zor | Camera Obscura'nın gün ve gölge köprüleri, Kale'nin tokmak tüneli | Shortbread |
 
 </details>
 

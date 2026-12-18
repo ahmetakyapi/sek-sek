@@ -3060,6 +3060,7 @@ export const UI_EN: Record<string, string> = {
   "{book} rotası": "{book} route",
   "Atlas Okyanusu": "Atlantic Ocean",
   "Pasifik Okyanusu": "Pacific Ocean",
+  "Ürdün": "Jordan",
   "Karayip Denizi": "Caribbean Sea",
   "Hint Okyanusu": "Indian Ocean",
   "Güney Çin Denizi": "South China Sea",

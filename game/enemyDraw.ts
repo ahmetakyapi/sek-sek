@@ -738,6 +738,14 @@ const ENEMIES: Record<string, EnemyPainter> = {
   raven: (c, a) => bird(c, a, { body: '#2e2c3e', bodySh: '#15141c', wing: '#454260', wingSh: '#1b1a24', beak: '#c9a24a', beakLen: 3.6, tail: [-4, -5.4, -8, -6.6, -6.6, -5, -8.2, -4.4, -6.6, -3.4, -7.6, -2.4, -4, -2.8], tailCol: '#1b1a24', rx: 5, ry: 3.2 }),
   // Saksağan: siyah-beyaz, uzun mavi-yeşil kuyruk; tünekte kanat kapalı
   magpie: (c, a) => bird(c, a, { body: '#22202c', bodySh: '#0e0d14', wing: '#f4f2ea', wingSh: '#2e5a78', beak: '#3a3640', beakLen: 2.4, tail: [-3.6, -5, -8.6, -4.6, -8.8, -2.8, -3.6, -3], tailCol: '#2e8a8a', rx: 4.4, ry: 3, belly: '#f4f2ea' }),
+  // Kızıl kardinal (Honolulu): parlak kırmızı, sivri ibik, gagasının çevresinde kara maske, turuncu-kırmızı kalın gaga
+  cardinal: (c, a) => {
+    bird(c, a, { body: '#d02e2a', bodySh: '#8a1618', wing: '#b02224', wingSh: '#6e1214', beak: '#f08a38', beakLen: 2.6, tail: [-3.8, -5.2, -8.6, -6, -9, -3.4, -3.8, -3], tailCol: '#8a1618', rx: 4.6, ry: 3.1 })
+    const hx = a.fold ? a.tw2 * 0.4 : 0
+    const hy = a.fold ? -a.tw2 * 0.5 : -a.flap * 0.3
+    poly(c, [2.6 + hx, -8 + hy, 3.2 + hx, -11.2 + hy, 5 + hx, -8.2 + hy], '#d02e2a', '#8a1618')
+    dab(c, 6.2 + hx, -6.2 + hy, 1.3, 1.1, '#2a1a1c')
+  },
   // Arı: tombul, iki siyah kuşak, vızıldayan kanat (hızlı çırpış + soluk iz), sallanan anten, nabız gibi atan iğne
   bee: (c, a) => {
     const f = a.flap
@@ -1104,6 +1112,57 @@ const ENEMIES: Record<string, EnemyPainter> = {
     dab(c, 7.5, -3.7 + hy, 0.3, 0.5, '#6a3e34')
     poly(c, [5.2, -2.6 + hy, 5.9, -5.6 + hy, 6.6, -2.8 + hy], '#f8f4e8')
     eye(c, 4.6, -5.5 + hy, 1.1, a.mood, a.t)
+  },
+  // Tilki (Edinburgh): kızıl-turuncu, beyaz göğüs ve yanak, kara çoraplı ince bacak, ucu beyaz gür kuyruk; kuyruğu salınır,
+  // kulağı seğirir, burnu havayı koklar
+  fox: (c, a) => {
+    const FUR = '#d2661e'
+    const SH = '#8e3c10'
+    const w = a.sway
+    // gür kuyruk: uç beyaz
+    shape(
+      c,
+      () => {
+        c.moveTo(-3.6, -3.4)
+        c.quadraticCurveTo(-9 - w * 0.4, -3.6, -10.6 - w * 0.7, -7.6)
+        c.quadraticCurveTo(-8.4 - w * 0.4, -9.6, -5.6, -6.6)
+        c.quadraticCurveTo(-4.4, -5.4, -3.4, -5.4)
+      },
+      FUR,
+      SH,
+    )
+    dab(c, -10 - w * 0.65, -7.6, 1.5, 1.2, '#f8f2e6', 0.6)
+    legs(c, [-3.2, -1.6, 1.8, 3.2], -2.6, '#3a2418', a.step, 1)
+    ell(c, -0.4, -4.6, 5, 2.9, FUR, SH)
+    dab(c, 2.4, -3.8, 2.2, 1.4, '#f8f0e0')
+    lit(c, -1, -5.8, 2.8, 0.8, 'rgba(255,200,140,0.45)')
+    // baş: sivri kulak, uzun ince burun
+    const hy = a.step * 0.2 + a.tw * 0.4
+    poly(c, [3.2, -7 + hy, 3.6 - a.tw2 * 0.5, -10.6 + hy, 5, -7.6 + hy], FUR, SH)
+    poly(c, [3.8, -7.4 + hy, 3.9, -9.4 + hy, 4.5, -7.8 + hy], '#3a2418')
+    poly(c, [3.4, -7.2 + hy, 8.6, -4.6 + hy + Math.sin(a.t * 9) * 0.1, 3.6, -3 + hy], FUR, SH)
+    poly(c, [4.4, -4.6 + hy, 8.2, -4.4 + hy, 4.6, -3.1 + hy], '#f8f0e0')
+    dab(c, 8.6, -4.7 + hy, 0.6, 0.5, '#2a1a12')
+    eye(c, 5, -5.8 + hy, 1.05, a.mood, a.t)
+  },
+  // Mongoz (Honolulu): ince uzun, yassı gövdeli kahverengi-gri, kısa bacak, sivri burun, küçük yuvarlak kulak, sivrilen kuyruk;
+  // kuyruğu kıvrılıp açılır, başı dikilip etrafa bakar
+  mongoose: (c, a) => {
+    const FUR = '#8a7254'
+    const SH = '#54402a'
+    const w = a.sway
+    line(c, [-6, -3.4, -9.4 - w * 0.5, -3.8 - w * 0.6, -12 - w * 0.8, -2.6 - w * 0.4], 1.6, FUR)
+    line(c, [-6, -3.4, -9.4 - w * 0.5, -3.8 - w * 0.6, -12 - w * 0.8, -2.6 - w * 0.4], 0.6, '#a89070', false)
+    legs(c, [-4, -2, 2.4, 4.2], -2.2, '#4a3622', a.step, 1.1)
+    ell(c, -0.8, -3.9, 6.4, 2.5, FUR, SH)
+    for (const x of [-4, -1.6, 0.8, 3.2]) line(c, [x, -5.6, x + 0.4, -3.2], 0.3, 'rgba(60,40,22,0.35)', false)
+    lit(c, -1, -5.1, 3.4, 0.7, 'rgba(240,222,178,0.45)')
+    const hy = a.tw * 0.7 + a.step * 0.2
+    ell(c, 4.6, -5.4 + hy, 2.4, 2.1, FUR, SH)
+    poly(c, [5.6, -6.2 + hy, 9.4, -4.7 + hy, 5.6, -3.8 + hy], '#9c8462', SH)
+    dab(c, 9.4, -4.8 + hy, 0.6, 0.55, '#2a1a12')
+    ell(c, 3.2, -7.2 + hy - a.tw2 * 0.4, 0.9, 0.9, FUR, SH)
+    eye(c, 5.2, -5.9 + hy, 1.05, a.mood, a.t)
   },
   // Keçi: beyaz, geriye kıvrık boynuz, sakal, dik kuyruk; kuyruğu çırpar, sakalı sallanır, başı adımla iner kalkar
   goat: (c, a) => {
@@ -2000,6 +2059,72 @@ const FRIENDS: Record<string, FriendPainter> = {
     if (p.happy) blush(c, 6.2, -14.8 + hy)
     c.restore()
   },
+  // Yak: koyu kahve uzun tüylü, etekleri yere inen yünlü dev; boynunda beyaz hata (dua şalı) ve kırmızı püskül, kıvrık boynuzlar,
+  // geviş getirir, kuyruğu tutam tutam salınır
+  yak: (c, p) => {
+    for (const x of [-3.8, -1.8, 2.2, 4]) line(c, [x, -3.8, x, -0.8], 1.5, '#3a2a22')
+    for (const x of [-3.8, -1.8, 2.2, 4]) dab(c, x, -0.7, 0.9, 0.5, '#e8dcc4')
+    line(c, [-7, -7.4, -8.2 + p.wag * 0.6, -5.2, -8.6 + p.wag * 1.1, -3.4], 1.1, '#2a1e18')
+    puff(c, -8.6 + p.wag * 1.1, -3, 1.2, 1, 5, 0.9, '#2a1e18', '#1a120e')
+    puff(c, -0.6, -6.2, 6.6, 3.6, 12, 2.4, '#4a362a', '#2a1e18')
+    puff(c, -0.6, -3.4, 6, 1.6, 9, 1.6, '#3e2e24', '#2a1e18')
+    lit(c, -1.6, -8.2, 3.4, 0.9, 'rgba(255,226,180,0.4)')
+    // hata ve püskül
+    poly(c, [2.6, -9.2, 4.4, -8.4, 4, -4.8, 2.2, -5.6], '#f6f0e0', '#cfc4a8')
+    line(c, [2.8, -7.4, 4.1, -6.8], 0.4, '#d8c8a0', false)
+    for (let i = 0; i < 3; i++) line(c, [2.4 + i * 0.7, -5.2, 2.4 + i * 0.7 - p.sway * 0.1, -4.2], 0.4, i % 2 ? '#e8b030' : '#c8323a', false)
+    const hy = p.sway * 0.25
+    c.save()
+    c.translate(4.4, -8)
+    c.rotate(p.sway * 0.03)
+    c.translate(-4.4, 8)
+    ell(c, 6.6, -8.4 + hy, 2.8, 2.5, '#4a362a', '#2a1e18')
+    puff(c, 5.6, -10.2 + hy, 2.2, 1, 5, 0.9, '#3e2e24', '#2a1e18')
+    ell(c, 8.6, -7.4 + hy, 1.7, 1.3, '#d8b8a0', '#a88470')
+    const chew = Math.sin(p.t * 5.2)
+    dab(c, 8.8 + chew * 0.12, -6.6 + hy + Math.abs(chew) * 0.12, 1, 0.5, '#8a5a4a')
+    // kıvrık boynuzlar
+    line(c, [5.8, -10.2 + hy, 5.2, -12.6 + hy, 6.6, -13.8 + hy], 0.8, '#efe4c8')
+    line(c, [7.6, -10 + hy, 8.8, -12 + hy, 8, -13.4 + hy], 0.8, '#efe4c8')
+    ell(c, 4.6, -9.6 + hy, 1.1, 0.7, '#2a1e18', undefined, -0.5 - p.tw * 0.7)
+    softEye(c, 7.2, -9 + hy, 0.65, p.happy)
+    if (p.happy) blush(c, 7.8, -7.6 + hy)
+    c.restore()
+  },
+  // Deve: tek hörgüçlü, uzun S boyunlu, ince bacaklı kum rengi bedevi devesi; sırtında kırmızı-lacivert dokuma, ağır adımla salınır,
+  // üst dudağı geviş getirirken oynar, kuyruğu tutam tutam
+  camel: (c, p) => {
+    for (const [x, o] of [[-4.6, 0.6], [-2.6, -0.6], [2.8, -0.6], [4.8, 0.6]] as const) {
+      line(c, [x, -8.4, x + o * 0.4, -4.4, x + o, -0.8], 1.1, x === -2.6 || x === 4.8 ? '#d0b080' : '#b89868')
+      dab(c, x + o, -0.6, 0.9, 0.5, '#7a5a38')
+    }
+    line(c, [-7.4, -11.4, -8.6 + p.wag * 0.5, -9.4, -8.8 + p.wag * 0.9, -7.2], 0.7, '#a8845a')
+    ell(c, -0.6, -10.4, 6.6, 3.2, '#e0c490', '#b89868')
+    // hörgüç
+    ell(c, -1.4, -13.6 + p.sway * 0.1, 2.8, 2.6, '#e0c490', '#b89868')
+    lit(c, -2.2, -15, 1.6, 0.7, 'rgba(255,246,214,0.55)')
+    // dokuma örtü: kırmızı zemin, lacivert ve altın şerit, püskül
+    poly(c, [-4.8, -13.2, 2.4, -13.2, 3, -9.2, -5.4, -9.2], '#b8322e', '#7a1c1c')
+    line(c, [-5, -11.8, 2.8, -11.8], 0.55, '#1e2e5a', false)
+    line(c, [-5.2, -10.6, 2.9, -10.6], 0.45, '#f0c040', false)
+    for (let i = 0; i < 6; i++) line(c, [-5.2 + i * 1.4, -9.2, -5.3 + i * 1.4 - p.sway * 0.12, -8.2], 0.4, i % 2 ? '#f0c040' : '#1e2e5a', false)
+    // boyun ve baş
+    const hy = p.sway * 0.3
+    c.save()
+    c.translate(4.4, -11)
+    c.rotate(p.sway * 0.035 + (p.happy ? Math.sin(p.t * 7) * 0.05 : 0))
+    c.translate(-4.4, 11)
+    line(c, [3.8, -11, 5.4, -14.6, 5.8 + hy * 0.4, -17.8 + hy], 2.3, '#d8bc88')
+    lit(c, 5, -15, 0.5, 2, 'rgba(255,246,214,0.5)')
+    ell(c, 6.6, -18.6 + hy, 2.4, 1.7, '#e0c490', '#b89868', -0.15)
+    const chew = Math.sin(p.t * 5)
+    ell(c, 8.6 + chew * 0.15, -18.1 + hy + Math.abs(chew) * 0.12, 1.5, 1.1, '#cfae7a', '#a8845a')
+    dab(c, 9.5 + chew * 0.15, -18.3 + hy, 0.3, 0.3, '#5a3a24')
+    ell(c, 5.4 - p.tw * 0.4, -20 + hy, 0.7, 0.8, '#d8bc88', '#a8845a')
+    softEye(c, 6.4, -18.9 + hy, 0.6, p.happy)
+    if (p.happy) blush(c, 7.2, -17.8 + hy)
+    c.restore()
+  },
   // Flamingo: pembe, tek ayak üstünde, S boyun, ucu siyah gaga; boynu ağır ağır salınır, kalkık ayağı ara sıra kıpırdar
   flamingo: (c, p) => {
     line(c, [0.4, -6, 0.4, -0.5], 0.6, '#d8707a')
@@ -2168,6 +2293,82 @@ const FRIENDS: Record<string, FriendPainter> = {
     fin(1.8, -2.4, 4.4, 0.62 + p.wag * 0.14, SKIN)
     dab(c, 3.2, -1.5, 0.32, 0.26, '#c9783c')
     dab(c, 4.3, -0.8, 0.28, 0.22, '#c9783c')
+  },
+  // Highland sığırı (Edinburgh): gür, uzun kızıl-paslı yün, gözlerin üstüne dökülen kâkül, iki yana açılan kalın boynuz; geviş getirir,
+  // kâkülü ve kuyruğu oynar
+  highland: (c, p) => {
+    const FUR = '#b0561e'
+    const SH = '#74340e'
+    line(c, [-6.6, -7, -7.6 + p.wag * 0.5, -5.4, -7.8 + p.wag * 0.9, -3.6], 0.8, FUR)
+    dab(c, -7.8 + p.wag * 0.9, -3.4, 0.9, 1.1, '#5a2a0e')
+    for (const x of [-4.4, -2.4, 2, 3.8]) line(c, [x, -3.4, x, -1], 1.5, '#8a4216')
+    for (const x of [-4.4, -2.4, 2, 3.8]) dab(c, x, -0.7, 0.8, 0.6, '#2a2018')
+    puff(c, -1, -6.2, 6.4, 3.6, 11, 1.2, FUR, SH)
+    lit(c, -1.6, -8.2, 3.4, 0.9, 'rgba(255,200,140,0.5)')
+    // saçak: karın altına sarkan yün
+    for (let i = 0; i < 5; i++) line(c, [-5 + i * 2.4, -3.2, -5.2 + i * 2.4 + p.sway * 0.15, -1.8], 0.7, '#9a4818', false)
+    const hy = p.sway * 0.3
+    // boynuz
+    line(c, [4.4, -11 + hy, 2.6, -12.6 + hy, 1.4, -11.6 + hy], 0.9, '#efe2bc')
+    line(c, [8.6, -11 + hy, 10.4, -12.6 + hy, 11.2, -11.4 + hy], 0.9, '#efe2bc')
+    puff(c, 6.4, -9 + hy, 3, 2.8, 8, 0.9, '#c4682a', SH)
+    // kâkül: gözleri örter, hafif salınır
+    poly(c, [3.8, -11 + hy, 6.4, -11.8 + hy, 9, -11 + hy, 8.4 + p.sway * 0.15, -8 + hy, 6.4, -9 + hy, 4.4 - p.sway * 0.15, -8 + hy], '#9a4818', SH)
+    const chew = Math.sin(p.t * 5)
+    ell(c, 8 + chew * 0.15, -6.6 + hy + Math.abs(chew) * 0.15, 2.1, 1.5, '#4a2a22', '#2a1612')
+    dab(c, 7.6, -6.7 + hy, 0.3, 0.4, '#1a0e0a')
+    dab(c, 8.9, -6.7 + hy, 0.3, 0.4, '#1a0e0a')
+    softEye(c, 5.8, -8 + hy, 0.6, p.happy)
+    softEye(c, 7.8, -8 + hy, 0.6, p.happy)
+    if (p.happy) blush(c, 5, -6.8 + hy)
+  },
+  // Honu (yeşil deniz kaplumbağası, Honolulu): zeytin-yeşil kalp biçimli kabuk, açık sarı-gri kürek yüzgeç, yuvarlak baş; yüzgeçleri
+  // yavaşça çırpar, boynu uzar
+  honu: (c, p) => {
+    const SKIN = '#b8c48a'
+    const SKIN_SH = '#7e8c52'
+    const fin = (x: number, y: number, len: number, rot: number, fill: string) => {
+      const cs = Math.cos(rot)
+      const sn = Math.sin(rot)
+      const at = (u: number, v: number): [number, number] => [x + u * cs - v * sn, y + u * sn + v * cs]
+      shape(
+        c,
+        () => {
+          c.moveTo(...at(0, -1))
+          c.quadraticCurveTo(...at(len * 0.6, -1.6), ...at(len, 0))
+          c.quadraticCurveTo(...at(len * 0.5, 1.4), ...at(0, 1))
+        },
+        fill,
+        SKIN_SH,
+      )
+    }
+    const nk = p.sway * 0.5 + (p.happy ? 0.6 : 0)
+    fin(-4.6, -2.4, 3.4, 2.7 + p.wag * 0.2, SKIN)
+    line(c, [4, -3.4, 6.2 + nk, -4.4 - nk * 0.3], 2, SKIN)
+    shape(
+      c,
+      () => {
+        c.moveTo(-6.4, -2.4)
+        c.bezierCurveTo(-7, -8.8, 5, -9.4, 5.4, -2.6)
+        c.quadraticCurveTo(-0.5, -1.4, -6.4, -2.4)
+      },
+      '#5c6a30',
+      '#38421a',
+    )
+    // kabuk pulları: açık altın çizgiler
+    line(c, [-4.4, -4.6, -2.6, -6.8, 0.6, -7.2, 3.2, -5.2], 0.3, '#b4b868', false)
+    line(c, [-2.6, -6.8, -2, -3.4], 0.3, '#b4b868', false)
+    line(c, [0.6, -7.2, 0.8, -3.4], 0.3, '#b4b868', false)
+    lit(c, -0.6, -6.8, 2.6, 0.8, 'rgba(236,240,170,0.45)')
+    line(c, [-6.2, -2.5, -0.5, -1.7, 5.2, -2.7], 0.9, '#d8d8a0')
+    const hx = nk
+    const hy = -nk * 0.3
+    ell(c, 7.3 + hx, -5 + hy, 2.4, 2.1, SKIN, SKIN_SH)
+    dab(c, 7.6 + hx, -6.2 + hy, 0.8, 0.4, 'rgba(255,250,200,0.5)')
+    line(c, [8.3 + hx, -4 + hy, 9.4 + hx, -4.3 + hy], 0.25, 'rgba(58,40,26,0.8)', false)
+    softEye(c, 8 + hx, -5.4 + hy, 0.72, p.happy)
+    if (p.happy) blush(c, 6.8 + hx, -4.1 + hy)
+    fin(1.8, -2.4, 4.4, 0.62 + p.wag * 0.16, SKIN)
   },
   // Kaniş (Paris): krem-ak, kırpılmış bel, kabarık göğüs, bilekte ve kuyruk ucunda ponpon, tepede topuz ve pembe kurdele;
   // kuyruğu ponponuyla sallanır, kulağı oynar, başını ağır ağır kaldırır
@@ -2364,7 +2565,7 @@ const unknownFriend: FriendPainter = (c, p) => {
 }
 
 /** dostların boyu (kalbin çıkacağı yer) */
-const FRIEND_TOP: Record<string, number> = { flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14 }
+const FRIEND_TOP: Record<string, number> = { yak: 14.5, camel: 21, flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, highland: 13, honu: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14 }
 
 function heart(c: Ctx, x: number, y: number, s: number) {
   c.save()
@@ -5945,6 +6146,112 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, 3.4, 3.6, 2.6, 0.6, 'rgba(90,50,14,0.22)')
     }
   },
+  // Edinburgh: Skoç kurabiyesi (shortbread), yuvarlak "petticoat tails" biçiminde sekiz dilim; kenarı tırtıklı, üstü şeker serpili,
+  // çevresine kırmızı-yeşil tartan kurdele sarılı
+  edinburgh: (c) => {
+    // dilimler: merkezden dışa kama, her biri hafif ayrık
+    for (let i = 0; i < 8; i++) {
+      const a0 = (i / 8) * Math.PI * 2 - 0.1
+      const a1 = ((i + 1) / 8) * Math.PI * 2 - 0.1
+      const g = 0.35
+      poly(
+        c,
+        [Math.cos((a0 + a1) / 2) * g, Math.sin((a0 + a1) / 2) * g - 0.4, Math.cos(a0) * 6.2, Math.sin(a0) * 5.6 - 0.4, Math.cos((a0 + a1) / 2) * 6.6, Math.sin((a0 + a1) / 2) * 6 - 0.4, Math.cos(a1) * 6.2, Math.sin(a1) * 5.6 - 0.4],
+        i % 2 ? '#e8c07a' : '#f0cc88',
+        '#9a6a2c',
+      )
+    }
+    if (!halo) {
+      // fırın kızarması ve şeker
+      dab(c, -2.4, -2.8, 2.6, 1.1, 'rgba(255,244,200,0.6)', -0.5)
+      for (const [x, y] of [[-3, 1.6], [2.2, -2], [3.6, 2.4], [-0.6, 3.6], [0.8, 0.2]] as const) dab(c, x, y, 0.5, 0.35, 'rgba(255,252,240,0.9)')
+      dab(c, 3.4, 3, 2.4, 0.8, 'rgba(120,70,18,0.22)')
+    }
+    // tartan kurdele: dilimlerin ortasından geçen şerit, kırmızı zemin, yeşil ve altın çizgiler, kenarda püskül
+    poly(c, [-6.6, -1, 6.6, -1, 6.8, 1.4, -6.8, 1.4], '#b8283a', '#6a1220')
+    if (!halo) {
+      for (let x = -5.6; x < 6.4; x += 2.4) line(c, [x, -1, x, 1.4], 0.5, '#1e5a3a', false)
+      line(c, [-6.6, 0.2, 6.6, 0.2], 0.35, '#f2d070', false)
+      line(c, [-6.6, -0.5, 6.6, -0.5], 0.25, 'rgba(255,255,255,0.4)', false)
+    }
+    // kurdele düğümü ve uçları
+    poly(c, [5.4, 0.2, 8.2, -2.4, 8.4, 0.2, 8.2, 2.8], '#b8283a', '#6a1220')
+    poly(c, [5.4, 0.2, 7.6, 3.4, 5.2, 4.6], '#1e5a3a', '#0e3220')
+    ell(c, 5.4, 0.2, 1.1, 1.1, '#d0384a', '#6a1220')
+  },
+  // Honolulu: plumeria çiçeklerinden lei (çiçek kolyesi): halka halka dizili beş yapraklı pembe-sarı çiçekler, iplik üstte
+  honolulu: (c) => {
+    const bloom = (x: number, y: number, r: number, petal: string, core: string, rot: number) => {
+      for (let i = 0; i < 5; i++) {
+        const a = rot + (i / 5) * Math.PI * 2
+        ell(c, x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7, r * 0.78, r * 0.5, petal, undefined, a)
+      }
+      dab(c, x, y, r * 0.42, r * 0.42, core)
+    }
+    // ip: halka
+    if (!halo) {
+      c.beginPath()
+      c.ellipse(0, -0.4, 5.6, 6.2, 0, 0, Math.PI * 2)
+      c.strokeStyle = '#8a6a3a'
+      c.lineWidth = 0.4
+      c.stroke()
+    }
+    const N = 9
+    for (let i = 0; i < N; i++) {
+      const a = -Math.PI / 2 + (i / N) * Math.PI * 2
+      const x = Math.cos(a) * 5.6
+      const y = -0.4 + Math.sin(a) * 6.2
+      if (i % 3 === 0) bloom(x, y, 1.9, '#ee6a8a', '#fcd04a', a)
+      else if (i % 3 === 1) bloom(x, y, 1.9, '#fff6e6', '#f8c040', a + 0.4)
+      else bloom(x, y, 1.9, '#f8a840', '#e8602a', a + 0.8)
+    }
+    if (!halo) {
+      lit(c, -3.4, -4.6, 2, 0.8, 'rgba(255,250,230,0.6)')
+      // altta sarkan püskül
+      line(c, [0, 5.8, 0, 7.4], 0.4, '#8a6a3a', false)
+      dab(c, 0, 7.8, 0.9, 0.6, '#ee6a8a')
+    }
+  },
+  // Kathmandu: buharlı momo: bambu buharlı kapta bir çift dolgun hilal, ince kıvrımlı kenarlar, üstünde yükselen buhar
+  kathmandu: (c) => {
+    // bambu buhar kabı
+    poly(c, [-6.6, 2.2, 6.6, 2.2, 6, 5, -6, 5], '#c89a56', '#7a5222')
+    line(c, [-6.4, 3.4, 6.4, 3.4], 0.45, 'rgba(110,70,26,0.55)', false)
+    line(c, [-3, 2.4, -3, 4.8], 0.4, 'rgba(110,70,26,0.4)', false)
+    line(c, [3, 2.4, 3, 4.8], 0.4, 'rgba(110,70,26,0.4)', false)
+    // iki momo: hilal biçimli, üstü kıvrım kıvrım
+    for (const [mx, my, k] of [[-2.8, 0.8, 1], [2.8, 0.4, -1]] as const) {
+      poly(c, [mx - 3.4, my + 1.4, mx - 2.4, my - 1.6, mx, my - 2.8, mx + 2.4, my - 1.6, mx + 3.4, my + 1.4], '#f8ecd2', '#b89a68')
+      if (!halo) {
+        lit(c, mx - 0.6 * k, my - 1.6, 1.8, 0.5, 'rgba(255,255,248,0.75)')
+        for (let i = -2; i <= 2; i++) line(c, [mx + i * 0.9, my - 2.4 + Math.abs(i) * 0.45, mx + i * 0.8, my - 0.6 + Math.abs(i) * 0.3], 0.28, 'rgba(150,110,60,0.55)', false)
+        dab(c, mx + 1, my + 0.6, 1.6, 0.4, 'rgba(120,80,40,0.18)')
+      }
+    }
+    if (!halo) {
+      // buhar
+      for (let i = 0; i < 3; i++) line(c, [-3.6 + i * 3.6, -3.6, -4.2 + i * 3.6, -5.4, -3.2 + i * 3.6, -7], 0.45, 'rgba(255,255,255,0.7)', false)
+    }
+  },
+  // Petra: bedevi çay cezvesi: kalın tabanlı, boynu daralan, gagalı ağızlı pirinç cezve, ahşap saplı, kapağında topuz; ince buhar
+  petra: (c) => {
+    poly(c, [-3.8, 4, 3.8, 4, 4.8, 1, 3.4, -1.6, 2, -3.4, 2, -5, -2, -5, -2, -3.4, -3.4, -1.6, -4.8, 1], '#d0903c', '#7a4a16')
+    // gaga ağızlık
+    poly(c, [-2, -4.4, -5.6, -6.4, -5, -5, -2, -3], '#d0903c', '#7a4a16')
+    // sap
+    line(c, [4, 0.6, 7, -0.4, 7.6, -2.8], 1.2, '#5a3a22')
+    line(c, [6.8, -0.6, 7.6, -2.6], 0.5, 'rgba(190,140,80,0.5)', false)
+    // kapak ve topuz
+    ell(c, 0, -5.2, 2.4, 0.9, '#e0a850', '#7a4a16')
+    ell(c, 0, -6.4, 0.8, 0.8, '#f0c870', '#7a4a16')
+    if (!halo) {
+      lit(c, -2, -0.4, 0.9, 2.4, 'rgba(255,238,190,0.65)')
+      line(c, [-3.8, 1.4, 3.8, 1.4], 0.4, 'rgba(120,70,20,0.5)', false)
+      line(c, [-3.2, 2.6, 3.2, 2.6], 0.3, 'rgba(255,220,150,0.5)', false)
+      dab(c, 2.4, 3, 1.4, 0.5, 'rgba(90,50,14,0.25)')
+      for (let i = 0; i < 2; i++) line(c, [-5.4 + i * 0.8, -7, -5.9 + i * 0.8, -8.4, -5, -9.6], 0.4, 'rgba(255,255,255,0.65)', false)
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
@@ -7171,6 +7478,116 @@ export function drawGear(c: CanvasRenderingContext2D, x: number, y: number, sc: 
         const on = warn && pulse > 0.4
         dab(c, ex, py + 3.4, on ? 1.2 : 0.8, on ? 1.2 : 0.8, on ? '#fffbe0' : '#e8c878')
       }
+    }
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Dua çarkı (Kathmandu; Orloj dişlisinin yerine, aynı fizik ve ölçü): (x, y) göbeğin merkezi, `drawGear` ile aynı imza. Arkada sabit
+ * bordo mandala (altın halka, sekiz lotus yaprağı, beş renkli bayrak noktaları); önünde dönen pirinç silindir çark (kabartma
+ * halkalar, dönen mani yazıları, kenarında zincirli ağırlık), kolların ucunda hep yatay duran ahşap tepsiler ve kenarlarında beş
+ * renkli bayrak püskülü. Göbekte sabit küçük çan: dönmeden önce (warnK 0..1) dili iki kez vurur, göbek ve tepsi uçları yanıp söner.
+ */
+export function drawPrayerWheel(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { r: number; w: number; ang: number; warnK: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const R = o.r
+    const Rd = R - 13
+    const warn = o.warnK >= 0
+    const FL = ['#2f6fb8', '#f4f0e6', '#d23a30', '#3f9a52', '#f0c43e']
+    // mandala arka: bordo disk, altın halka, lotus yaprakları
+    ell(c, 0, 0, Rd + 3.2, Rd + 3.2, '#d8a840', '#7a5a1e')
+    ell(c, 0, 0, Rd, Rd, '#6e2a26', '#3e1614')
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU
+      const cx = Math.cos(a) * Rd * 0.62
+      const cy = Math.sin(a) * Rd * 0.62
+      ell(c, cx, cy, 2.6, 4.2, i % 2 ? '#e0b248' : '#f0cc70', '#8a5e1e', a + Math.PI / 2)
+    }
+    ring(c, 0, 0, Rd * 0.86, 0.8, '#f0cc70')
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * TAU
+      dab(c, Math.cos(a) * (Rd - 2.6), Math.sin(a) * (Rd - 2.6), 0.7, 0.7, FL[i % 5])
+    }
+    // dönen pirinç silindir çark (ön yüzden)
+    const Rg = 21
+    c.save()
+    c.rotate(o.ang)
+    ell(c, 0, 0, Rg + 1.4, Rg + 1.4, '#a8782a', '#5a3a12')
+    ell(c, 0, 0, Rg, Rg, '#d8a63e', '#7a5214')
+    ring(c, 0, 0, Rg - 2.4, 1, '#f4d078')
+    ring(c, 0, 0, Rg - 10.4, 1, '#a8782a')
+    // mani yazısı: halka boyunca küçük oymalar (dikey-yatay kısa çizgiler, arası altın)
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * TAU
+      const rr = Rg - 6.4
+      const px = Math.cos(a) * rr
+      const py = Math.sin(a) * rr
+      line(c, [px, py, px + Math.cos(a + 1.57) * (i % 3 === 0 ? 1.6 : 0.8), py + Math.sin(a + 1.57) * (i % 3 === 0 ? 1.6 : 0.8)], 0.5, '#5a3a12', false)
+      dab(c, px + Math.cos(a) * 1.4, py + Math.sin(a) * 1.4, 0.35, 0.35, '#fff0b8')
+    }
+    // kabartma taşlar (turkuaz, mercan) çark kenarında
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + 0.2
+      ell(c, Math.cos(a) * (Rg - 12.4), Math.sin(a) * (Rg - 12.4), 1.1, 1.1, i % 2 ? '#2aa8a0' : '#d85a3a', '#4a2a10')
+    }
+    // ağırlıklı zincir: çarkın kenarından sarkan (dönüşü gösterir)
+    const wa = 0.8
+    line(c, [Math.cos(wa) * (Rg + 1.4), Math.sin(wa) * (Rg + 1.4), Math.cos(wa) * (Rg + 4.8), Math.sin(wa) * (Rg + 4.8)], 0.5, '#5a3a12')
+    ell(c, Math.cos(wa) * (Rg + 5.8), Math.sin(wa) * (Rg + 5.8), 1.3, 1.3, '#e8c060', '#7a5214')
+    line(c, [-(Rg - 2), -0.5, -(Rg - 6), -0.5], 0.5, 'rgba(255,248,214,0.7)', false)
+    c.restore()
+
+    // kollar: göbekten tepsilerin mafsalına ahşap çubuk, ortasında pirinç halka
+    const plate = (i: number) => {
+      const a = (i * Math.PI) / 2 + o.ang - Math.PI / 2
+      return [Math.cos(a) * R, Math.sin(a) * R, a] as const
+    }
+    for (let i = 0; i < 4; i++) {
+      const [px, py] = plate(i)
+      line(c, [0, 0, px, py + 3], 2.1, '#4a2a1a')
+      line(c, [0, -0.4, px, py + 2.6], 0.5, '#c89a50', false)
+      ell(c, px * 0.55, (py + 3) * 0.55, 1.3, 1.3, '#d8a63e', '#7a5214')
+    }
+    // göbek: sabit küçük çan, dili uyarıda iki kez vurur
+    ell(c, 0, 0, 6.2, 6.2, '#4a2a1a', '#241208')
+    ring(c, 0, 0, 5, 0.9, '#f0cc70')
+    const pulse = warn ? 0.5 + 0.5 * Math.cos(o.warnK * Math.PI * 4) : 0
+    if (warn) {
+      c.save()
+      c.globalAlpha = 0.55 * pulse
+      glow(c, 9, '#fff2b0')
+      c.restore()
+    }
+    ell(c, 0, 0, 2.6, 2.6, warn && pulse > 0.4 ? '#fffbe6' : '#f0cc70', '#8a5e1e')
+    dab(c, -0.7, -0.8, 0.8, 0.6, 'rgba(255,255,255,0.85)')
+    line(c, [0, -6, 0, -9.2], 1, '#4a2a1a')
+    const strike = warn ? Math.abs(Math.sin(o.warnK * Math.PI * 2)) : 0
+    c.save()
+    c.translate(0, -9.4)
+    c.rotate((strike - 0.5) * 0.25 * (warn ? 1 : 0))
+    poly(c, [-2.8, 0, -2.2, -3.2, -0.8, -4.6, 0.8, -4.6, 2.2, -3.2, 2.8, 0], '#e6be52', '#8a6420')
+    dab(c, -0.9, -2.6, 0.5, 1, 'rgba(255,250,220,0.8)')
+    ell(c, 0, 0.6, 0.7, 0.7, '#5a3a12')
+    c.restore()
+    if (warn && strike > 0.85) for (const d of [-1, 1]) line(c, [d * 4, -14.6, d * 5.4, -16], 0.5, '#fff6d0', false)
+
+    // tepsiler: hep yatay ahşap, altın bant, kenarlarda bayrak püskülleri
+    for (let i = 0; i < 4; i++) {
+      const [px, py] = plate(i)
+      const x0 = px - o.w / 2
+      const x1 = px + o.w / 2
+      poly(c, [x0, py, x1, py, x1 - 1, py + 5.6, x0 + 1, py + 5.6], '#7a4a2a', '#3e2214')
+      c.fillStyle = '#e0b448'
+      c.fillRect(x0 + 0.3, py, o.w - 0.6, 1.6)
+      line(c, [x0 + 1, py + 0.3, x1 - 1, py + 0.3], 0.45, '#fff2c0', false)
+      for (let k = 0, j = 0; x0 + 4 + k < x1 - 3; k += 4.6, j++) {
+        line(c, [x0 + 4 + k, py + 1.8, x0 + 4 + k, py + 5.2 + Math.sin(t * 2.4 + j + i) * 0.35], 0.9, FL[(j + i) % 5], false)
+      }
+      const on = warn && pulse > 0.4
+      for (const ex of [x0 + 1.8, x1 - 1.8]) dab(c, ex, py + 0.8, on ? 1.2 : 0.8, on ? 1.2 : 0.8, on ? '#fffbe0' : '#f0d890')
     }
   } finally {
     end(c)

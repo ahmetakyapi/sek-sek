@@ -12,7 +12,7 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Avrupa Defteri (13/13 oynanır)
+## Avrupa Defteri (14/14 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -29,8 +29,9 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 11 | Venedik | Orta | gondol, Rialto, San Marco'da acqua alta (gelgit `A`), Murano fırınında bantlar ve sıcak hava, Cam Ahtapot | ✅ 12 Aralık 2026 |
 | 12 | Budapeşte | Zor | 2 numara tramvay, Széchenyi Kaplıcası'nda havuz teyzeleri ve buhar, Zincirli Köprü, Sikló, Kahramanlar Meydanı'nda kanat halkaları, Tuna Yayını | ✅ 12 Aralık 2026 |
 | 13 | Reykjavik | Çok Zor | Hallgrímskirkja bazalt bacaları, Strokkur gayzer sütunları ve basınç odası kapakları, donan Tjörnin, Mavi Lagün'de havuz teyzeleri, Harpa ritim fuayesi, Aurora Salonu'nda gün/gölge evren bulmacası, karşı rüzgâr, Strokkur Gayzeri | ✅ 17 Aralık 2026 (ilk Çok Zor kademe şehri; harita dışı İzlanda defter haritasında elle çizili ek) |
+| 14 | Edinburgh | Çok Zor | Waverley bantları ve Çiçek Saati ritmi, Royal Mile'da Mary King's Close hayalet köprüleri, Camera Obscura'da gün/gölge sıra bulmacası, Arthur's Seat uçurtmaları, Kale'de tokmak dalgası ve ritim duvarı kilidi, Öğle Topu fitili meydan yolu, Öğle Topu | ✅ 18 Aralık 2026 |
 
-## Amerika Defteri (9/9 oynanır)
+## Amerika Defteri (10/10 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -43,8 +44,9 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 7 | San Francisco | Zor | Fisherman's Wharf ve Pier 39'un deniz aslanları, Ghirardelli'de duvar sekmesi, Powell–Hyde kablolu tramvayı (`/`) ve tramvay müzesi, Lombard'ın zikzak dönemeçleri, Chinatown'da Ejderha Kapısı, pagoda kulesi ve Grant Avenue fenerleri, sisli Golden Gate'te sis düdüğü ritmi (ritim blokları) ve askı halatı, Dev Tramvay Zili | ✅ 13 Aralık 2026 |
 | 8 | Chicago | Zor | Riverwalk'ta DuSable açılır köprüsü, Wrigley-Tribune bacası, Loop'ta L treni, Rookery'nin oklu bacası, Marina City koçanları ve çatlak gökköprü, Navy Pier dönme dolabı, Buckingham Çeşmesi'nin ters fazlı su sütunları, Ayna Fasulye (zorlu bölüm kuralının ilk şehri) | ✅ 15 Aralık 2026 |
 | 9 | New Orleans | Çok Zor | Bourbon'da yangın merdiveni ve caz balkonları, St. Charles tramvayı + buharlı vapur + açılır köprü zinciri, Mardi Gras ambarı bantları, St. Louis Mezarlığı'nda evren kapıları, Honey Island bayou, Pirinç Sousafon | ✅ 17 Aralık 2026 |
+| 10 | Honolulu | Çok Zor | Waikīkī'de Sörf Seti (78 karelik ritim yolu), Pali'nin ters rüzgârı (`wind` 90), 9 baca, plumeria lei hatırası, mungo + kardinal + honu, Dev Tiki | ✅ 18 Aralık 2026 |
 
-## Asya Defteri (9/9 oynanır)
+## Asya Defteri (11/11 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -57,6 +59,8 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 7 | Jaipur | Orta | Johari Bazaar'ın pembe kemerleri, Hawa Mahal cephesinde duvar sekmesi, Jantar Mantar'ın güneş saati, Panna Meena Kund basamak kuyusu, Amber Kalesi surları, Makar Sankranti uçurtmaları (`ü`), Şahane Tavus | ✅ 13 Aralık 2026 |
 | 8 | Hong Kong | Zor | Mong Kok kule bacaları ve neon sokakta çatlak kaldırım, Mid-Levels yürüyen merdiveni, Wan Chai bambu iskelesi, Star Ferry, Peak Tram, Temple Street'in ritimli neonları, Buhar Sepeti | ✅ 15 Aralık 2026 |
 | 9 | Singapur | Çok Zor | Pagoda Sokağı bacaları, Lau Pa Sat bantları, Clarke Quay açılır köprü + nehir taksisi + MRT, Gardens by the Bay'de Supertree bambu atışları ve Bulut Ormanı, Marina Bay'de sonsuzluk havuzu, teleferik ve evren duvarları, Işık Gösterisi meydan yolu, Merlion | ✅ 17 Aralık 2026 |
+| 10 | Kathmandu | Çok Zor | Swayambhu basamakları ve dua çarkı dişlileri (`ç`), dua bayrağı evren kapıları (mavi-beyaz-kırmızı-yeşil-sarı sırası), Himalaya rüzgârı (`wind` 80), maymun + karga + yak, momo hatırası, Yeti | ✅ 18 Aralık 2026 |
+| 11 | Petra | Çok Zor | Siq'in rüzgârlı dar bacaları (32 baca), Hazine ve Manastır'ın kumtaşı basamakları, kum fırtınası (`wind` -50), deve dostu, cezve hatırası, Kum Akrebi | ✅ 18 Aralık 2026 |
 
 ## Mekanik adayları (defter başına bir iki)
 

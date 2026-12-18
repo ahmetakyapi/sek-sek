@@ -15,9 +15,9 @@ const ids = args.filter((a) => !a.startsWith('--'))
 const port = (args.find((a) => a.startsWith('--port=')) || '--port=3100').split('=')[1]
 // ayrı defterlerin şehirleri: kapaktan değil, defterin kartından açılır
 const BOOKS = {
-  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik'],
-  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans'],
-  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur'],
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra'],
 }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
 const BOOK = new Set(Object.values(BOOKS).flat())

@@ -41,10 +41,14 @@ Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
 
 ```bash
 npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk Zor --kuru
-npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk Zor
-npx tsc --noEmit && npx tsx scripts/city-check.ts paris
+npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk "Çok Zor"
+npx tsx scripts/new-city.ts lima --defter amerika --ad Lima --plaka 51 --ulke Peru --kod PE --konum -77.04,-12.05 --yon down   # Amerika/Asya: harita iğnesi de yazılır
+npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts paris        # saniyeler: ölçüt, metin, meydan yolu, baş payı (çözücüsüz)
 ```
 
+Betik (18 Aralık 2026) yurt dışı şehrinin eski elle kayıtlarını da yazar: `scripts/art/banners.cjs` ve `scripts/preview.cjs` BOOKS listeleri,
+`lib/extras.ts` `DAILY_POOL` boyu (+1), Amerika/Asya için `scripts/art/kita-haritalari.mjs` iğnesi (`--konum boylam,enlem --yon`; sonra
+`node scripts/art/kita-haritalari.mjs`) ve sonunda eksik kalanları (Avrupa iğnesi, ülke bayrağı `COUNTRY_FLAG`, kutu dışı şehir için ek) listeler.
 `--defter` şehri `EUROPE`'a yazar, Türkiye'ye özgü kayıtları atlar (harita, plaka testi, sürüm, sürüm notu, sayılar, README), plan
 listesinde yoksa `EUROPE_PLAN`'a ekler. Her tablo (art, boss, bossDraw, KEEPSAKES, LOOK, SCALES, finale, hikâye, flagMoments, features,
 medals, customLevel, ci) TASLAK değerle gelir; `city-check` defterli şehirde Türkiye haritasını, plaka listesini ve README'yi aramaz.
@@ -100,6 +104,13 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 
 ## Öğrenilenler
 
+- **Hızlı yol (18 Aralık 2026, Edinburgh, Honolulu, Kathmandu, Petra):** `npx tsx scripts/sehir-hizli.ts <id…>` çözücüsüz denetimi (city-check, check-text,
+  verify-prelude, audit-clearance) paralel ve ~3 sn'de koşar; ağır `verify-all.sh`'tan önce her tasarım turunda bunu kullan. `scripts/degisen.ts` yeni şehrin
+  `levels.ts`, `boss.ts`, `types.ts`, `features.ts`, `medals.ts`... satırlarını **şehir verisi** sayar (`cityDataOnly`: yalnız değişen şehrin kimliğini anan
+  ya da kendi bloğuna düşen farklar): bütün testler ve nöbetçi şehirler yerine yalnız `DATA_TESTS` ve değişen şehirler koşar; CI aynı kuralı kullanır.
+  Çözücü adımları artık şehir × adım paralel koşar (`degisen.ts` `runCities`). Bir kayıt dosyasında şehir dışı tek satır da değişirse dosya motor sayılır (güvenli yön).
+- **Kıta kutusunun dışındaki şehir (Honolulu, Petra):** iğne için küçük bir ek (inset) çizilir (Reykjavik gibi); kutuyu büyütmek bütün iğneleri kaydırır.
+
 - **Zorlu bölüm ve hız (15 Aralık 2026, Chicago ve Hong Kong):** `new-city.ts` varsayılanı Zor, Kolay/Orta'yı reddeder ve şehri
   `game/challenge.ts` `ZORLU`'ya ekler. Boss kaydını ajanlardan önce yaz; şehir başına bir tasarımcı metin bloklarını da yazar
   (ortak dosyada yalnız kendi bloğu), tek çizer iki şehrin çizimini yapar. Kartlar (`banners.cjs`) harita bitince ana oturumda.
@@ -123,3 +134,14 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   Yeni şehirde boyu artır; geçmiş bir günün şehri kayacaksa (kapı geçmişte kaldıysa) gelecek bir günle yeni satır yaz.
 - **Derleme skor kartını hazırlar.** `next.config.ts` `prepareScoreCard` her `assets/cities/<id>.png` için kart üretir; boyalı manzarası
   (sceneFocus kaydı) olmayan şehir şehir kartından kırpılır. Yeni şehirde `npm run build`'i mutlaka koş (13 Aralık 2026: Jaipur'da kırılmıştı).
+
+- **Boss arenasında rüzgâr (18 Aralık 2026, Honolulu).** `level.wind` boss kapışmasında da işler (`sim.ts` `windAt()`); `wind: 130`
+  Dev Tiki'yi bot için yenilmez yaptı (0 ve 100 geçti, 115 ve 130 kaldı). Rüzgârlı şehirde `bossbot`'u rüzgâr değerinden **sonra**
+  koş; rüzgâr değişirse bütün zinciri (özellikle LEVELS ve RESPAWN) yeniden doğrula, tabeladaki rüzgâr metnini `check-text` ile denetle.
+- **Basma plakasız ulaşılan bayrak.** `verify-respawn` düğme durumuna bakar: plakaya basmadan alınabilen bayrak FAIL verir; bayrağı
+  plakanın ardına koy. Baca duvarı zemine dek inmezse baca tırmanılamaz. Tehlike sayacında (CALM) `V` ve `A` tehlike sayılmaz.
+- **Çözücü.** Uçurtmanın yanında `|` yoksa yön "uzun yana" seçilir: `|ü` yaz. Bayrağı atlanan dikenin hemen yanına koyma. Pul orta
+  parçada ya da geride kalan ceplerde olursa `verify-levels` 15000 genişlemeye dek uzar; ileri akışa koy. Evren kapısında zemine
+  mercek koymak yerine düşüşü ölümcül (diken) yap: durum sayısı katlanmaz.
+- **Süre ve makine.** Paylaşılan makinede (yük 5-10) bir şehrin `verify-levels` ve `verify-respawn` adımları 15-30 dk sürer; adımları
+  `setsid nohup` ile ayır, ajanlar `pkill -f verify` ile genel süreç öldürmesin (başkasının koşusunu keser).

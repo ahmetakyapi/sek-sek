@@ -96,6 +96,10 @@ import { road as chicagoRoad } from './cities/chicago'
 import { road as reykjavikRoad } from './cities/reykjavik'
 import { road as neworleansRoad } from './cities/neworleans'
 import { road as singapurRoad } from './cities/singapur'
+import { road as edinburghRoad } from './cities/edinburgh'
+import { road as honoluluRoad } from './cities/honolulu'
+import { road as kathmanduRoad } from './cities/kathmandu'
+import { road as petraRoad } from './cities/petra'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -1293,6 +1297,10 @@ const DECOR_CYCLE: Record<string, string> = {
   reykjavik: 'lzt',
   neworleans: 'lzt',
   singapur: 'lzt',
+  edinburgh: 'tzl',
+  honolulu: 'tzl',
+  kathmandu: 'tzl',
+  petra: 'lzt',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4488,6 +4496,42 @@ export const EUROPE: LevelDef[] = [
     ],
     map: roadMap(reykjavikRoad),
   },
+  {
+    id: 'edinburgh',
+    city: 'edinburgh',
+    book: 'avrupa',
+    country: 'Birleşik Krallık',
+    name: 'Edinburgh',
+    nickname: 'Kuzey’in Atinası',
+    plate: 44,
+    subtitle: 'Royal Mile close’ları, Camera Obscura ve Öğle Topu',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarına bir shortbread kırıntısı yapışmış, arasına tartan bir kumaş parçası sıkışmış. Kenarına yazılmış: ‘Edinburgh saat bire bakar: top birde ateşlenir, ışık içeri sızar, gölge dışarı çıkar. Burada her şeyin bir sırası var: önce sırayı bul, sonra zamanını tut. Dalga gelince arkasından koş, ışık dönünce doğru taşı seç, closelarda ok geçince sek.’',
+    npcs: [
+      { name: 'Fırıncı Angus Usta', look: 'usta', text: 'Shortbread’im tereyağı, un ve şekerden başka şey bilmez: tarif üç malzeme, sabır dördüncüsü. Üç kurabiyeyi yola düşürdüm: biri Scott Anıtı’nın tepesinde, biri Camera Obscura’nın ilk sahanlığında, sonuncusu Arthur’s Seat’in zirvesinde. Waverley’de bant seni iter; çukurun önünde hızını ayarla.' },
+      { name: 'Close Sakini Morag Teyze', look: 'teyze', text: 'Royal Mile’ın iki yanında yüzlerce close var: dar, merdivenli, dikey sokaklar; duvardan duvara sek, ok geçince zıpla. Mary King’s Close’un yeraltı sokağında hayalet köprüler sırayla yanıp söner: yanarken geç, sönerken bekle. Anchor Close’un tepesindeki anahtar kapıyı açar. Greyfriars Bobby’nin burnunu okşarsan şans getirir, derler.' },
+      { name: 'Rehber Fergus', look: 'genc', text: 'Camera Obscura 1853’ten beri Outlook Tower’da: çatıdaki aynayla şehri karanlık bir masaya yansıtır. Burada ışık içeri girer, gölge dışarı çıkar: mercekten (evren kapısından) geçince dünya döner. Gün taşları yalnız gün evreninde, gölge taşları yalnız gölge evreninde katıdır. Önce gün basamakları, sonra gölge, tepede yine gün.' },
+      { name: 'Kale Bekçisi Hamish Amca', look: 'amca', text: 'Kale’nin Öğle Topu 1861’den beri her gün saat birde ateşlenir; Leith’teki gemiler saatini ona göre kurardı. Tokmaklar da öyle: bir dalga gibi soldan sağa iner, dalganın hemen arkasından koş. Hendekte ritim taşlarına atla, ok geçince zıpla. Son kilit iki ritim duvarı: soldaki sönünce gir, sağdaki sönünce çık. Kilidin ardında topçuların ocağı var: karanlık ağzına bak, biri oraya eski bir pul bırakmış.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Shortbread gibi dağılma, kalk ve yeniden dene!', 'Top birde ateşlenir, sen de bir daha dene.', 'Close’lar dardır ama sabırlıdır; yeniden sek.', 'Gayda çalıyor, ritmi yeniden say.'],
+    item: 'Skoç Kurabiyesi',
+    intro: 'Waverley’de bantlara ve Princes Street’in tramvayına doğru anda bin, Çiçek Saati’nin ritim taşlarında zamanı say. Royal Mile’ın close’larında duvardan duvara sek, Mary King’s Close’un yan kapısını bul. Camera Obscura’da ışığın ve gölgenin sırasını çöz, Arthur’s Seat’te uçurtmayla gölü geç. Kale’de tokmakların dalgasını izle: Öğle Topu saat birde uyanır. Meydan yolunda topun fitili.',
+    facts: [
+      { title: 'Öğle Topu', text: 'Edinburgh Kalesi’nden her gün saat 13.00’te bir top ateşlenir; gelenek 1861’den beri sürer (pazar günleri, Noel ve Paskalya öncesi cuma hariç). Leith limanındaki gemiler saatlerini bu sesle ayarlardı.' },
+      { title: 'Camera Obscura', text: 'Royal Mile’daki Outlook Tower’da 1853’ten beri bir camera obscura çalışır: çatıdaki ayna dışarıdaki şehri karanlık bir odada beyaz bir tablaya yansıtır.' },
+      { title: 'Scott Anıtı', text: 'Princes Street’teki Scott Anıtı yazar Walter Scott’a adanmıştır, 1844’te tamamlandı ve yaklaşık 61 metre yüksekliğindedir; tepeye 287 basamakla çıkılır. Waverley Garı da Scott’un “Waverley” romanından adını alır.' },
+    ],
+    secret: { title: 'Çiçek Saati', text: 'Princes Street Bahçeleri’ndeki Çiçek Saati 1903’te kuruldu ve dünyanın ilk çiçek saati sayılır; her yıl yeni bitkilerle yeniden dikilir. Skoç kurabiyesi (shortbread) ise yalnız tereyağı, şeker ve undan yapılır.' },
+    hints: [
+      'Waverley ve Princes Street: bant seni iter, çukurun önünde hızını ayarla. Çiçek Saati’nin taşları sırayla yanar, titreyince öbürüne atla. Scott Anıtı’nın bacasında ok geçince sek, hatıra tepede. Tramvaya zıplayarak bin, hat boyunca bekle.',
+      'Royal Mile: close’larda duvardan duvara sek, ok geçince zıpla. Çatlak basamaklarda durmadan çık. Mary King’s Close’un tünelinde hayalet köprüler sırayla yanar: yanarken geç. Anchor Close’un tepesindeki anahtar kapıyı açar.',
+      'Camera Obscura: evren kapısından geçince dünya döner. Gün taşları yalnız gün evreninde, gölge taşları yalnız gölge evreninde katıdır. Önce gün basamakları, sonra gölge basamakları, tepede yine gün. Ok geçince adım at; kulenin zemini dikenli, düşersen bayraktan devam.',
+      'Arthur’s Seat: Radical Road’da çatlak taşta durma. Raylı sala yanaş, uçurtmaya zıplayıp tutun. Hutton Kesiti’nin bacasında ok geçince sek, yayla yüksel; zirvede hatıra var, oradan uçurtma gölü geçirir. Nessie burada değil: bu Dunsapie Gölü.',
+      'Kale: Lang Stairs’in bacasında ok geçince sek. Tokmaklar bir dalga gibi soldan sağa gelir, dalganın hemen arkasından koş. Hendekte ritim taşlarına zıpla, ok geçince atla. Son kilit iki ritim duvarı: soldaki sönünce gir, sağdaki sönünce çık. Kilidin ardındaki topçu ocağının karanlık ağzı bir pul saklar.',
+    ],
+    map: roadMap(edinburghRoad),
+  },
 ]
 
 /** Amerika Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter amerika` yazar */
@@ -4817,6 +4861,44 @@ export const AMERICA: LevelDef[] = [
       'St. Louis Mezarlığı: gün taşları gündüz, gölge taşları gece katıdır. Adadaki kapı dünyayı çevirir: bazısından geç, bazısını atla! Mezar çatısındaki kapı gün duvarını hayalet eder.',
     ],
     map: roadMap(neworleansRoad),
+  },
+  {
+    // Honolulu: Çok Zor (18 Aralık 2026); her parça tepeye dek kapalı bir engelle biter, bulmacayla açılır
+    id: 'honolulu',
+    city: 'honolulu',
+    book: 'amerika',
+    country: 'ABD',
+    name: 'Honolulu',
+    nickname: 'Aloha Şehri',
+    plate: 1,
+    subtitle: 'Gelgit havuzları, ukulele ritmi, Pali’nin rüzgârı ve gün batımı',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın arasına kurumuş bir plumeria çiçeği ve bir tutam kum sıkışmış. Kenarına yazılmış: ‘Honolulu’da dalga sayılır, rüzgâr okunur: üç küçük, bir büyük. Acele eden dalganın altında kalır; sırasını bekle, sonra tepesine bin.’',
+    npcs: [
+      { name: 'Ukulele Ustası Keoni', look: 'usta', text: 'Aloha! Ben ukulele yaparım: dört tel, bir kutu, bütün bir ada. Üç lei’yi yola düşürdüm: biri Duke’ün kayasındaki bacanın tepesinde, biri Diamond Head tünelinin karanlık ucunda, sonuncusu Aloha Kulesi’nin terasında. Waikiki’de havuzların suyu birlikte yükselir: köpük yanıp sönünce hazırlan, yüz, kayaya çık, sonrakini bekle.' },
+      { name: 'Çiçekçi Leilani Teyze', look: 'teyze', text: 'Lei dediğin sevgiyle dizilmiş bir selamdır. Diamond Head’de ukulele ritmini dinle: iki taş sırayla belirir, biri sönerken öbürüne zıpla. Çatlak basamaklarda durma, tepedeki bambu seni karşıya fırlatır. Tünelde oklar arasında seke seke çık; sonda iki perdeden sırayla geç.' },
+      { name: 'Sörf Hocası Makoa', look: 'genc', text: 'Pali dünyanın en rüzgârlı köşelerinden biridir; rüzgâr arkandan eser, kaya direklerinden atla. Yükselen havada sütundan sütuna geç, uçurtmanın tutamağına zıpla, seni karşıya taşır. Hanauma’da kaplumbağayı izle: yamacın dibinde karanlık bir aralığın yanında bekler, içinde eski bir pul var.' },
+      { name: 'Kule Bekçisi Kalama', look: 'amca', text: 'Aloha Kulesi limanın kapısıdır. Feribota zıplayarak bin; asansörde ok geçerken zıpla. Gün batarken evren döner: adadaki kapıdan geçince güneş taşı kaybolur, ay taşı belirir. Sondaki iki duvarın önünde önce kapıdan geç, sonra duvardan. Meydan kapısı yolun sonunda.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Dalga geri gelir, sen de geri gel!', 'Sörfçü düşer, kalkar; sen de kalk.', 'Rüzgâr dönünce yeniden dene.', 'Bir sonraki set senin!'],
+    item: 'Lei Kolyesi',
+    intro: 'Waikiki’de Duke’ün kayasının bacasından çık, çatlak mercanlardan geç, üç gelgit havuzunu suyun yükselişine göre yüzerek aş, sörf teknesine bin, dalga sırtı bantlarını geç ve cankurtaran kulesindeki plakayla perdeyi aç. Diamond Head’de ukulele ritmine göre taştan taşa zıpla, çatlak basamaklardan bambuya çık, kraterin tünelinde oklar arasından tırman. Pali’de rüzgârı arkana al, yükselen havayla çık, uçurtmayla uçurumları aş. Hanauma’da köpekbalıklarından nefes taşlarıyla kaç, su altı geçidinden yüz, kaplumbağayı izle. Gün batımında feribota bin, Aloha Kulesi’nin asansörüyle çık, kapılarla evreni çevir. Meydan yolunda sörf setini bekle.',
+    facts: [
+      { title: 'Duke Kahanamoku', text: 'Honolulu’lu yüzücü Duke Kahanamoku 1912 Olimpiyatları’nda 100 metre serbestte altın madalya kazandı ve sörfü dünyaya tanıttı. Bronz heykeli Waikiki sahilinde, kollarını açmış durur.' },
+      { title: 'Diamond Head', text: 'Diamond Head (Hawaii dilinde Lēʻahi), yaklaşık 300 bin yıl önce oluşmuş sönmüş bir volkan kraterinin kenarıdır. 1908’de askerî bir gözetleme noktası için açılan patika 99 basamaktan ve bir tünelden geçerek zirveye çıkar.' },
+      { title: 'Nuʻuanu Pali', text: 'Koʻolau Dağları’nın dik yamacındaki Pali Bakış Noktası, adanın en rüzgârlı yerlerindendir. 1795’te Kamehameha’nın Oahu’yu aldığı Nuʻuanu Savaşı’nın son çarpışması burada yaşandı.' },
+    ],
+    secret: { title: 'Hanauma Körfezi', text: 'Hanauma, denize açılmış bir volkan krateridir ve 1967’den beri deniz koruma bölgesidir. Resifinde yeşil deniz kaplumbağaları, Hawaii dilinde honu, yüzer; onlara dokunmak yasaktır.' },
+    hints: [
+      'Waikiki: Duke’ün kayasının dar bacasında karşı duvara yaklaşırken zıpla, seke seke çık. Çatlak mercanlardan durmadan geç. Havuzların suyu birlikte yükselir: köpük yanıp sönünce yüz, kayaya çık, deniz kestanesini atla. Sörf teknesine bin, kulenin tepesindeki plakaya bas.',
+      'Diamond Head: ukulele ritmi: bir taş sönerken öbürüne zıpla. Çatlak basamaklardan durmadan çık, tepedeki bambu seni fırlatır. Tünelin bacasında oklar arasında seke seke çık; sonda iki ritim perdesinden sırayla geç.',
+      'Nuʻuanu Pali: rüzgâr arkandan eser, kaya direklerinden atla. Yükselen havada sütundan sütuna geç. Uçurtmanın tutamağına zıpla, seni karşıya taşır; yarıkta oklar arasında çık, ikinci uçurtmayla uçurumu aş.',
+      'Hanauma: nefes taşlarından taşa yüz, köpekbalığı titreyince taşa çık. Resif duvarının su altı geçidinden yüz. Yamacın bacasında seke seke çık, çatlak mercanda durma; anahtar kapıyı açar.',
+      'Aloha Kulesi: feribota bin, asansörle terasa çık, ok geçerken zıpla. Gün batımı taşları: adadaki kapı evreni çevirir; güneş taşı gündüz, ay taşı gece katıdır. Sondaki her duvarın önünde önce kapıdan geç.',
+    ],
+    wind: 90,
+    map: roadMap(honoluluRoad),
   },
 ]
 
@@ -5150,6 +5232,82 @@ export const ASIA: LevelDef[] = [
     ],
     map: roadMap(singapurRoad),
   },
+  {
+    // TASLAK: Kathmandu iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'kathmandu',
+    city: 'kathmandu',
+    book: 'asya',
+    country: 'Nepal',
+    name: 'Kathmandu',
+    nickname: 'Tapınaklar Vadisi',
+    plate: 977,
+    subtitle: 'Dua çarkları, yüzlerce basamak ve rüzgârdaki bayraklar',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfaya bir damla sütlü çay sıçramış, kenarına minik bir dua bayrağı ipi ilişmiş. Kenarına yazılmış: ‘Kathmandu’da sayarak ve çevirerek geçilir: çark bir kez çevrilir, bayrak gökten toprağa okunur, merdiven altına gelince iner, kapı açılana dek yol kapalıdır. Yukarı bakıp korkma; tırman, dua rüzgârla gelir.’',
+    npcs: [
+      { name: 'Momocu Dorje', look: 'usta', text: 'Namaste! Momolarım buharda pişer: içinde sebze, kişniş, biraz da zencefil var; yanına acılı domates turşusu isterim. Üç momoyu yola düşürdüm: biri Thamel’deki ilk bacanın tepesinde, biri Boudhanath’ta bacanın üstünde, sonuncusu Swayambhu’da iki plakanın arasında.' },
+      { name: 'Çarkçı Sunita Teyze', look: 'teyze', text: 'Boudhanath’ta herkes stupanın çevresinde saat yönünde yürür, çarkları çevirir. Dişli de bir çark: çan iki kez çalınca döner. Tepsisi seni karşı kıyıya taşır; düşersen dipteki tepsiye zıpla. Sonra dört duvar var: biri açılırken öbürü kapanır, yürüyüş hızın çarkın hızı.' },
+      { name: 'Rehber Pasang', look: 'genc', text: 'Swayambhu’ya yaklaşık üç yüz altmış beş basamakla çıkılır; ben saymayı bıraktım, maymunlar da. Merdiven altına gelince iner, kulede iki plaka var: ikisine de basarsan dua boşa gider. Durbar’da bir taş yığınının sağındaki karanlık kapıya bak: biri içeri eski bir pul bırakmış.' },
+      { name: 'Kapıcı Mingma', look: 'amca', text: 'Kumari Ghar’ın avlusunu korurum; içinde yaşayan Kumari, yaşayan tanrıçadır. Çatılar arasındaki çukuru araç geçirir, anahtar öbür çatıda: onsuz kapı açılmaz. Sonrası Pashupatinath: köprü inince geç, uçurtmaya asıl; rüzgâr seni sağa taşır, ip bitince kıyıya in.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Çan çaldı, çark döndü; sen de bir daha dene!', 'Yeti bile her adımda iz bırakır; kalk, yeniden.', 'Bir çay iç, bayraklar rüzgârla yeniden dalgalanıyor.', 'Basamak çok, nefes derin: sayarak çık.'],
+    item: 'Buharlı Momo',
+    intro: 'Thamel’in dar bacalarında ok geçince sekip plakaya bas, fener taşlarının sırayla yanışını bekle. Boudhanath’ta dua çarkının tepsisine zıpla, dört duvarın sırayla açılışını yakala. Swayambhunath’ın basamaklarında maymunları aş, merdiven inince tırman, iki plakadan yalnız birine bas. Durbar Meydanı’nın çatılarında aracı bekle, anahtarı al; Pashupatinath’ta köprü ve uçurtmayla Bagmati’yi geç. Meydan yolunda dualı bayrağın üç kapısı: gökten toprağa doğru olanı seç.',
+    facts: [
+      { title: 'Boudhanath Stupası', text: 'Boudhanath Stupası dünyanın en büyük küre biçimli stupalarından biridir; tepesinde dört yöne bakan göz çiftleri vardır. Çevresinde yürüyenler dua çarklarını saat yönünde çevirir; çarklardaki “Om mani padme hum” duası altı hecedir.' },
+      { title: 'Dua bayrakları', text: 'Tibet geleneğindeki dua bayrakları beş renklidir ve sırayla mavi, beyaz, kırmızı, yeşil, sarıdır: gök, hava, ateş, su ve toprak. Üstlerinde rüzgâr atı (lungta) denen bir at resmi bulunur; rüzgârın duaları yaydığına inanılır.' },
+      { title: 'Maymun Tapınağı', text: 'Swayambhunath, tepesinde yaşayan maymunlar yüzünden Maymun Tapınağı diye de anılır; kente bakan tepeye yaklaşık 365 basamakla çıkılır. Kathmandu Vadisi’ndeki yedi anıt grubu UNESCO Dünya Mirası listesindedir.' },
+    ],
+    secret: { title: 'Kasthamandap', text: 'Kathmandu adı, Durbar Meydanı yakınındaki ahşap köşk Kasthamandap’tan gelir: “kast” odun, “mandap” köşk demektir; rivayete göre tek bir ağaçtan yapılmıştır. 2015 depreminde yıkıldı. Momo ise buharda pişen, Nepal sokaklarının sevgilisi hamur hilalidir.' },
+    hints: [
+      'Thamel: ilk bacada duvardan duvara sek, tepede momo var. Çatlak balkonda durma; ikinci bacada ok geçince sek, tepedeki plaka perdeyi açar. Perdeden sonra fener taşları sırayla yanar: yanana zıpla.',
+      'Boudhanath: bacada ok geçince sek, hatıra tepede. Dua çarkında çan iki kez çalınca tepsi döner: tepsiye bin, karşı kıyıda in; düşersen dipteki tepsiye zıpla. Sonda dört duvar sırayla açılır: açık olandan, yürüyüş hızınla geç.',
+      'Swayambhunath: basamaklarda maymuna bas ya da zıpla, çatlak köprüde durma. Merdiven altına gelince iner, tırman. Kulede iki plaka var: ikincisi birincinin yaptığını geri alır, yalnız birine bas. Perdeyi aç, geç.',
+      'Durbar Meydanı: çatlak saçaklardan çık, çukuru araçla geç, anahtarı al: kapıyı açar. Taş yığınının sağındaki karanlık kapıda bir pul var. Kumari avlusunun çift bacasında iki ok var: geçince sek.',
+      'Pashupatinath: köprü inince geç, düşersen yüz ve kıyıya çık. Uçurtmanın ipine zıplayıp asıl: rüzgâr seni dikenli ghat’ın üstünden taşır, ip bitince in. Son bacada ok var; meydan kapısı yolun sonunda.',
+    ],
+    wind: 80,
+    map: roadMap(kathmanduRoad),
+  },
+  {
+    // TASLAK: Petra iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
+    id: 'petra',
+    city: 'petra',
+    book: 'asya',
+    country: 'Ürdün',
+    name: 'Petra',
+    nickname: 'Gül Kenti',
+    plate: 962,
+    subtitle: 'Siq bacaları, Hazine’nin ışığı ve Manastır’ın rüzgârı',
+    difficulty: 'Çok Zor',
+    wind: -50,
+    note: 'Bu sayfa kızıl kumla boyanmış, köşesinde bir çay lekesi var. Kenarına yazılmış: ‘Petra’da kapıyı kuvvet değil ışık ve su açar: ışığı da suyu da zamanında tut. Siq’ta sabırla sek, Hazine’de önce karanlığa gir sonra gündüze dön, manastır yolunda rüzgâra karşı yürümeyi öğren. Kaçarak geçilmez; acele eden kuma gömülür.’',
+    npcs: [
+      { name: 'Bedevi Çaycı Atallah Usta', look: 'usta', text: 'Bedevi çayı adaçayıyla kaynar, cezvede üç kez köpürür. Üç cezveyi yola bıraktım: biri Siq’ın beşinci bacasının tepesinde, biri Tiyatro’nun en üst basamağında, sonuncusu Manastır’ın doruğunda. Siq’ta duvardan duvara sek, yankı perdelerinde aralarda bekle.' },
+      { name: 'Baharatçı Hanan Teyze', look: 'teyze', text: 'Hazine’nin cephesi sabah ışığıyla pembeleşir; ben o saatte kimyon öğütürüm. Hazine’de iki dünya var: gündüzde güneş taşları, karanlıkta gölge taşları durur. Önce karanlığa gir, odanın bacasından anahtarı al, ikinci kapıdan gündüze dön, sandığı aç: köprü kendiliğinden belirir.' },
+      { name: 'Rehber Zeid', look: 'genc', text: 'Mezarların ve Tiyatro’nun taşları bana kardeş gibi gelir. Mezar cephesinin ilk bacasından çıkıp inince bloğun sağ yüzüne bak: karanlık bir ağız var. Eskiden bedeviler orada çay molası verirdi; biri içeri eski bir pul bırakmış. Tiyatro’nun tepesindeki plakaya basmayı unutma.' },
+      { name: 'Bekçi Awad Amca', look: 'amca', text: 'Nabatiler suyu bentle tutardı, şimdi onu saat tutuyor: sarnıcın suyu çekilince dibi dikenlidir, köpük yanıp sönünce hazırlan, su dolunca yüz. Manastır’a sekiz yüz basamak çıkılır; karşıdan kum rüzgârı eser. Yükselen havaya gir, halkalardan geç, tüyü alıp uç: tepedeki kapıdan Hazine Meydanı’na inilir.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Kum fırtınası seni de aldı, kalk!', 'Siq’ın duvarı yankılandı: bir daha dene.', 'Cezvede çay köpürmeden kalk.', 'Deve bile üç kez dener, sen de!'],
+    item: 'Bedevi Çay Cezvesi',
+    intro: 'Siq’ın kızıl duvarları arasında on iki bacayı sekerek çık, çıkıştaki yankı perdelerinin sırasını bekle. Hazine’de gündüz ve gece dünyası arasında geç: karanlık odanın anahtarıyla sandığı aç, gizli köprü belirsin. Kraliyet Mezarları’nda okun altından çatlak taşlardan koş, Tiyatro’nun basamaklarında sandığı it, plakaya bas. Nabati su kanallarında kum akıntısına karşı yürü, sarnıcın suyu dolunca yüz. Manastır’a rüzgâra karşı çık: yükselen havaya, kanat halkalarına ve uçuş tüyüne güven. Meydan yolunda Siq’ın yankısı iki plakayla perdeleri sırayla açar.',
+    facts: [
+      { title: 'Gül Kenti', text: 'Petra, MÖ 4. yüzyıldan itibaren Nabatilerin başkenti oldu; yapıları kızıl ve pembe kumtaşına oyuldu, bu yüzden “Gül Kenti” denir. 1985’te UNESCO Dünya Mirası’na girdi, 2007’de Dünyanın Yeni Yedi Harikası’ndan biri seçildi.' },
+      { title: 'Siq ve Hazine', text: 'Petra’ya Siq denen, yaklaşık 1,2 kilometrelik dar bir kanyonla girilir; kayalar yer yer 80 metreye yükselir. Kanyonun sonunda Al-Khazneh, yani Hazine, 40 metreye yakın oyma cephesiyle belirir.' },
+      { title: 'Nabati suyu', text: 'Nabatiler çölde yaşadı: yağmuru kanallar, bentler ve sarnıçlarla toplayıp kenti susuz bırakmadılar. Siq’ın duvarında hâlâ eski su kanalının izleri görülür.' },
+    ],
+    secret: { title: 'Manastır ve Burckhardt', text: 'Petra’nın Manastırı (Ad Deir) yaklaşık 800 basamakla çıkılan bir tepededir ve cephesi Hazine’den büyüktür. Batı dünyasına Petra’yı 1812’de İsviçreli kâşif Johann Ludwig Burckhardt yeniden tanıttı.' },
+    hints: [
+      'Siq: kızıl duvarlar arasında on iki bacayı duvardan duvara sekerek çık; kimi bacada ok geçer, kimi çatlak taşla biter, birinde dikey sal çıkar. Sondaki üç yankı perdesi sırayla açılır: öbürü açılana dek aralarda bekle.',
+      'Hazine: iki ışık dünyası var, kapıdan geçince biri öbürüne döner. Gölge taşları karanlığa, güneş taşları gündüze aittir. Karanlık odanın bacasından anahtarı al, ikinci kapıyla gündüze dön, sandığı aç: gizli köprü belirir.',
+      'Kraliyet Mezarları ve Tiyatro: çatlak taşlardan okun altında koşarak geç, ok geçince zıpla. Tiyatro’nun basamaklarını çık; üçüncüsü yüksek, sandığı basamağa doğru itip üstüne çıkabilirsin. Tepedeki plaka sondaki perdeyi açar.',
+      'Nabati kanalları: kum akıntısı seni iter, çukurun önünde hızını ayarla; sal gelince bin. Sarnıç kulesinin bacasında ok geçince sek. Kapalı sarnıcın suyu çekilince dibi dikenlidir: köpük yanıp sönünce bekle, su dolunca yüz.',
+      'Manastır: basamakları çık, bacadan yüksel; karşıdan kum rüzgârı eser. Yükselen havaya gir, kanat halkalarından geç, tüyü al ve uç; tepedeki kapıdan meydana inilir.',
+    ],
+    map: roadMap(petraRoad),
+  },
 ]
 
 for (const l of [...EUROPE, ...AMERICA, ...ASIA]) {
@@ -5176,6 +5334,7 @@ export const EUROPE_PLAN: BookPlace[] = [
   { id: 'venedik', name: 'Venedik', nameEn: 'Venice', country: 'İtalya', countryEn: 'Italy', code: 'IT' },
   { id: 'budapeste', name: 'Budapeşte', nameEn: 'Budapest', country: 'Macaristan', countryEn: 'Hungary', code: 'HU' },
   { id: 'reykjavik', name: 'Reykjavik', nameEn: 'Reykjavik', country: 'İzlanda', countryEn: 'Iceland', code: 'IS' },
+  { id: 'edinburgh', name: 'Edinburgh', nameEn: 'Edinburgh', country: 'Birleşik Krallık', countryEn: 'United Kingdom', code: 'UK' },
 ]
 
 /** Amerika Defteri'nin planı (henüz şehri yok: menüde görünmez) */
@@ -5189,6 +5348,7 @@ export const AMERICA_PLAN: BookPlace[] = [
   { id: 'sanfrancisco', name: 'San Francisco', nameEn: 'San Francisco', country: 'ABD', countryEn: 'USA', code: 'US' },
   { id: 'chicago', name: 'Chicago', nameEn: 'Chicago', country: 'ABD', countryEn: 'USA', code: 'US' },
   { id: 'neworleans', name: 'New Orleans', nameEn: 'New Orleans', country: 'ABD', countryEn: 'USA', code: 'US' },
+  { id: 'honolulu', name: 'Honolulu', nameEn: 'Honolulu', country: 'ABD', countryEn: 'USA', code: 'US' },
 ]
 
 /** Asya Defteri'nin planı (henüz şehri yok: menüde görünmez) */
@@ -5202,6 +5362,8 @@ export const ASIA_PLAN: BookPlace[] = [
   { id: 'jaipur', name: 'Jaipur', nameEn: 'Jaipur', country: 'Hindistan', countryEn: 'India', code: 'IN' },
   { id: 'hongkong', name: 'Hong Kong', nameEn: 'Hong Kong', country: 'Çin', countryEn: 'China', code: 'HK' },
   { id: 'singapur', name: 'Singapur', nameEn: 'Singapore', country: 'Singapur', countryEn: 'Singapore', code: 'SG' },
+  { id: 'kathmandu', name: 'Kathmandu', nameEn: 'Kathmandu', country: 'Nepal', countryEn: 'Nepal', code: 'NP' },
+  { id: 'petra', name: 'Petra', nameEn: 'Petra', country: 'Ürdün', countryEn: 'Jordan', code: 'JO' },
 ]
 
 /** Yurt dışı defteri: ana menüde kutucuk (en az bir şehri varsa), defter ekranı, plaka şeridi, açılma sırası.

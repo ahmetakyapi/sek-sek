@@ -285,6 +285,14 @@ export const SCALES: Record<CityKey, Makam> = {
   neworleans: { root: 55, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
   // Singapur: Mi bemol üzerinde majör pentatonik (do-re-mi-sol-la): tropik bahçelerin açık, ferah sesi; boş perdeler bir alt komşuyu tekrarlar
   singapur: { root: 51, steps: [0, 2, 4, 4, 7, 9, 9, 12] },
+  // Edinburgh: Sol üzerinde majör pentatonik (gayda ezgilerinin açık, yayla sesi); boş perde bir üst komşuyu tekrarlar
+  edinburgh: { root: 55, steps: [0, 2, 4, 7, 9, 9, 12, 14] },
+  // Honolulu: Do üzerinde miksolidyen (küçük yedili): ukulele ve slack-key gitarın hafif, sallantılı, güneşli sesi
+  honolulu: { root: 60, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Kathmandu: Re üzerinde pentatonik (sa re ma pa dha): çan ve çanak tınısı için yüksek kök, vadinin ince, ferah sesi
+  kathmandu: { root: 62, steps: [0, 2, 5, 7, 7, 9, 9, 12] },
+  // Petra: La üzerinde hicaz benzeri dizi (küçük ikili, artık ikili, büyük üçlü): kızıl kayanın sıcak, gizemli ve ağır sesi
+  petra: { root: 57, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

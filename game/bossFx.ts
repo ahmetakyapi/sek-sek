@@ -18,6 +18,9 @@ type Ctx = CanvasRenderingContext2D
 /** şehre özgü mermi rengi [dolgu, ayrıntı]: yoksa şehrin vurgu rengi */
 const SHOT: Partial<Record<CityKey, [string, string]>> = {
   zonguldak: ['#2a2630', '#f2a12e'],
+  // Yeti kar kütlesi (beyaz, buz mavisi iz); Kum Akrebi kum topu (kızıl kum, altın)
+  kathmandu: ['#f4f8ff', '#a8d4ee'],
+  petra: ['#e0b070', '#9a5a2a'],
   aksaray: ['#efe4cc', '#b8302e'],
   hakkari: ['#9fd8f2', '#e8f8ff'],
   // Su Çarkı kova suyu (mavi damla); Kanatlı Denizatı inci (sedef); Yaban Keçisi karlı kaya (gri, tepesi kar); Büryan Kuyusu köz
@@ -102,6 +105,9 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   chicago: ['#a8d4ee', '#f4fbff'],
   // Buhar Sepeti sıcak çörek ve hamur tatlısı savurur (buğulu çörek beyazı, kızarmış kabuk altını)
   hongkong: ['#fbf2e2', '#e8a64a'],
+  // Öğle Topu bronz gülle atar (koyu bronz, barut turuncusu); Dev Tiki gözlerinden hindistan cevizi fırlatır (kabuk kahvesi, süt beyazı)
+  edinburgh: ['#6a4a2a', '#f0a43a'],
+  honolulu: ['#6a4a2e', '#f4ecd8'],
 }
 
 /** '#rrggbb' + saydamlık */

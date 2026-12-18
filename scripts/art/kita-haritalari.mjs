@@ -184,12 +184,28 @@ function build(def) {
     compass: def.compass ? P.p(def.compass).map(Math.round) : null,
     silk: def.silk ? line(def.silk) : null,
     peaks: (def.peaks ?? []).map((q) => P.p(q).map(Math.round)),
+    insets: (def.frames ?? []).map(([lon0, latTop, lon1, latBot]) => {
+      const [x0, y0] = P.p([lon0, latTop])
+      const [x1, y1] = P.p([lon1, latBot])
+      return [Math.round(x0), Math.round(y0), Math.round(x1 - x0), Math.round(y1 - y0)]
+    }),
     labels: (def.labels ?? []).map(([key, lon, lat, size]) => [key, ...P.p([lon, lat]).map(Math.round), size]),
     P,
   }
 }
 
 // ───────────────────────────── Amerika ─────────────────────────────
+
+/** Hawai'i eki: harita kutusunun (boylam -126…-30) dışındaki takımadalar Pasifik'te boş okyanusa 1,8 kat büyütülüp yerleştirilir */
+const hw = ([lo, la]) => [-118.5 + 1.8 * (lo + 157.3), 18 + 1.8 * (la - 20.6)]
+const HAWAII = [
+  [[-159.78, 22.2], [-159.45, 22.23], [-159.3, 22.0], [-159.4, 21.88], [-159.75, 21.97]], // Kauai
+  [[-158.28, 21.58], [-158.05, 21.7], [-157.8, 21.45], [-157.65, 21.28], [-157.85, 21.25], [-158.1, 21.3], [-158.25, 21.45]], // Oahu
+  [[-157.3, 21.2], [-157.0, 21.2], [-156.75, 21.15], [-157.1, 21.07], [-157.3, 21.12]], // Molokai
+  [[-157.05, 20.9], [-156.82, 20.9], [-156.9, 20.75]], // Lanai
+  [[-156.68, 21.0], [-156.45, 20.95], [-156.0, 20.78], [-156.3, 20.58], [-156.65, 20.8]], // Maui
+  [[-155.88, 20.27], [-155.1, 19.75], [-154.82, 19.52], [-155.0, 19.12], [-155.65, 18.92], [-156.05, 19.7]], // Hawai'i (Büyük Ada)
+].map((ring) => ring.map(hw))
 
 const AMERICA = {
   proj: 'miller',
@@ -605,7 +621,7 @@ const AMERICA = {
     US: {
       parts: [{ c: ['US-CA-E', 'US-MX-E'] }, { b: 'USMX', rev: true }, { c: ['US-MX-W', 'US-CA-W'] }, { b: 'USCA' }],
       // Long Island
-      isles: [[[-74.0, 40.6], [-73.0, 40.65], [-71.85, 41.07], [-72.6, 40.95], [-73.7, 40.85]]],
+      isles: [[[-74.0, 40.6], [-73.0, 40.65], [-71.85, 41.07], [-72.6, 40.95], [-73.7, 40.85]], ...HAWAII],
     },
     MX: { parts: [{ c: ['US-MX-E', 'MX-BZ'] }, { b: 'MXCA', rev: true }, { c: ['MX-GT', 'US-MX-W'] }, { b: 'USMX' }] },
     CU: {
@@ -639,6 +655,8 @@ const AMERICA = {
     // Ateş Toprağı'nın Şili yarısı, Malvinler
     [[-68.6, -52.65], [-68.6, -54.9], [-69.6, -55.1], [-71.0, -55.0], [-72.1, -54.4], [-70.6, -53.6], [-70.1, -53.0], [-69.4, -52.6]],
     [[-61.3, -51.4], [-59.6, -51.25], [-57.8, -51.55], [-58.6, -52.2], [-60.5, -52.15]],
+    // Hawai'i eki
+    ...HAWAII,
   ],
   lakes: [
     // Superior, Michigan, Huron, Erie, Ontario
@@ -659,9 +677,12 @@ const AMERICA = {
     sanfrancisco: [-122.42, 37.77, 'US', 'right'],
     chicago: [-87.63, 41.88, 'US', 'left'],
     neworleans: [-90.07, 29.95, 'US', 'down'],
+    honolulu: [...hw([-157.86, 21.31]), 'US', 'down'],
   },
   // İstanbul doğuda: Atlas'ın öbür yakasından gelen ok
   origin: ['e', 41],
+  // Hawai'i eki çerçevesi (sahte konum: Meksika kıyısının batısı)
+  frames: [[-124.2, 22.8, -112.8, 8.4]],
   equator: 0,
   compass: [-112, -40],
   // And Dağları sırtı (süs tepecikleri)
@@ -670,10 +691,17 @@ const AMERICA = {
     ['Atlas Okyanusu', -45, 25, 26],
     ['Pasifik Okyanusu', -103, -12, 26],
     ['Karayip Denizi', -74.5, 14.6, 17],
+    ['Hawaii', -118.5, 9.6, 17],
   ],
 }
 
 // ───────────────────────────── Asya ─────────────────────────────
+
+/** Ürdün eki: harita kutusunun batısındaki (boylam 58'in ötesi) Ürdün ve Kızıldeniz kıyısı, Arap Denizi'nde boş yere 1,35 kat büyütülüp yerleştirilir */
+const jo = ([lo, la]) => [66 + 1.35 * (lo - 37.0), 14.5 + 1.52 * (la - 30.8)]
+const JORDAN = [[34.97, 29.53], [36.07, 29.2], [37.5, 30.0], [37.0, 31.5], [39.2, 32.3], [38.8, 33.37], [36.8, 32.3], [35.8, 32.75], [35.55, 32.0], [35.4, 31.4], [35.3, 30.6], [35.0, 29.55]].map(jo)
+/** Ürdün'ün çevresindeki kara: Akdeniz kıyısı, Sina, Akabe Körfezi çentiği, Suudi Arabistan */
+const JORDAN_LAND = [[34.2, 31.3], [34.9, 32.8], [35.6, 33.8], [39.6, 33.9], [41.0, 32.4], [40.0, 29.5], [39.0, 27.8], [36.6, 27.6], [35.9, 27.4], [35.0, 28.4], [34.98, 29.45], [34.85, 29.5], [34.55, 28.4], [34.25, 27.8], [33.6, 28.3], [32.7, 29.9], [33.9, 31.0]].map(jo)
 
 const ASIA = {
   proj: 'mercator',
@@ -962,6 +990,9 @@ const ASIA = {
       ],
     },
     IN: { parts: [{ c: ['IN-BD', 'IN-PK'] }, { b: 'IN' }] },
+    // Nepal: Çin ve Hindistan sınır zincirleri arasında kalan şerit
+    NP: { ring: [[[80.2, 30.6], [81.1, 30.2], [83.0, 29.4], [85.0, 28.6], [86.9, 27.98], [88.1, 27.9], [88.1, 26.5], [86.0, 26.6], [84.6, 27.2], [83.3, 27.4], [81.2, 28.4], [80.1, 28.8]]] },
+    JO: { ring: [JORDAN] },
     UZ: {
       ring: [[[56.0, 45.0], [58.6, 45.6], [61.0, 44.4], [62.1, 43.5], [64.9, 43.7], [65.8, 42.9], [66.1, 42.0], [67.9, 41.15], [68.6, 40.65], [69.1, 41.4], [70.3, 42.1], [71.0, 42.3], [70.7, 41.6], [71.6, 41.4], [72.2, 41.05], [73.15, 40.85], [72.6, 40.45], [71.8, 40.2], [70.6, 40.25], [69.5, 40.2], [68.7, 39.9], [68.1, 38.4], [67.8, 37.2], [66.5, 37.35], [66.6, 38.0], [64.5, 38.6], [63.5, 39.4], [62.0, 40.5], [61.0, 41.2], [60.0, 42.2], [58.5, 42.7], [57.0, 41.3], [56.0, 41.3]]],
     },
@@ -988,6 +1019,8 @@ const ASIA = {
     [[119.7, 0.5], [120.8, 1.3], [122.5, 1.0], [124.9, 1.6], [125.2, 1.4], [123.5, 0.3], [121.0, 0.4], [120.3, -0.6], [121.6, -0.9], [123.4, -0.9], [121.3, -1.9], [122.5, -4.5], [121.0, -2.8], [120.4, -5.5], [119.4, -5.5], [119.5, -3.5], [118.8, -2.6], [119.8, -0.8]],
     [[130.9, -1.0], [131.3, -0.4], [132.3, -0.4], [134.1, -0.8], [134.3, -2.8], [135.5, -3.4], [137.5, -1.6], [138.8, -1.8], [141.0, -2.6], [143.5, -3.6], [145.8, -4.9], [146.5, -6.5], [130, -6.5]],
     [[127.9, 2.2], [128.7, 1.0], [128.2, 0.4], [127.6, 0.9]],
+    // Ürdün eki
+    JORDAN_LAND,
   ],
   lakes: [
     // Baykal, Balkaş
@@ -1004,16 +1037,21 @@ const ASIA = {
     jaipur: [75.79, 26.91, 'IN', 'down'],
     hongkong: [114.17, 22.32, 'CN', 'right'],
     singapur: [103.82, 1.35, 'SG', 'right'],
+    kathmandu: [85.32, 27.7, 'NP', 'right'],
+    petra: [...jo([35.44, 30.33]), 'JO', 'right'],
   },
   // İstanbul batıda: İpek Yolu'nun başından gelen ok
   origin: ['w', 44],
+  // Ürdün eki çerçevesi (sahte konum: Arap Denizi)
+  frames: [[59.4, 21.6, 72.6, 6.8]],
   // İpek Yolu: Merv, Buhara, Semerkant, Kaşgar, Aksu, Turfan, Dunhuang, Lanzhou, Şian
   silk: [[58, 37.4], [61.8, 37.6], [64.4, 39.8], [66.96, 39.65], [69.3, 41.0], [72.8, 40.5], [75.99, 39.47], [80.3, 41.2], [84.0, 41.7], [89.2, 42.9], [94.66, 40.14], [98.5, 39.7], [103.8, 36.06], [108.94, 34.34]],
   // Himalaya, Tanrı Dağları, Pamir (süs tepecikleri)
-  peaks: [[74.5, 35.6], [77.4, 33.6], [80.6, 30.9], [83.8, 29.3], [86.9, 28.4], [90.2, 28.5], [93.4, 28.6], [78.5, 42.4], [83.0, 43.0], [87.0, 43.4]],
+  peaks: [[74.5, 35.6], [77.4, 33.6], [80.6, 30.9], [81.5, 29.9], [83.4, 29.3], [85.3, 29.0], [86.8, 28.7], [90.2, 28.5], [93.4, 28.6], [78.5, 42.4], [83.0, 43.0], [87.0, 43.4]],
   labels: [
-    ['Pasifik Okyanusu', 135.5, 23.5, 26],
-    ['Hint Okyanusu', 72, 6, 26],
+    ['Pasifik Okyanusu', 137, 18.5, 26],
+    ['Hint Okyanusu', 77, 2.6, 26],
+    ['Ürdün', 66, 20.4, 17],
     ['Güney Çin Denizi', 113.5, 15.5, 17],
     ['İpek Yolu', 86.5, 38.5, 18],
   ],
@@ -1041,6 +1079,7 @@ function emit(def, name, file, note) {
     ...(m.equator !== null ? [`/** ekvatorun y'si */`, `export const ${name}_EQUATOR = ${m.equator}`] : []),
     ...(m.compass ? [`/** pusula gülü süsünün merkezi */`, `export const ${name}_COMPASS: [number, number] = ${JSON.stringify(m.compass)}`] : []),
     ...(m.silk ? [`/** İpek Yolu kervan çizgisi */`, `export const ${name}_SILK: [number, number][] = ${JSON.stringify(m.silk)}`] : []),
+    ...(m.insets.length ? [`/** harita kutusunun dışındaki şehirlerin küçük ekleri (çerçeve): [x, y, genişlik, yükseklik] */`, `export const ${name}_INSETS: [number, number, number, number][] = ${JSON.stringify(m.insets)}`] : []),
     `/** dağ sırtı tepecikleri */`,
     `export const ${name}_PEAKS: [number, number][] = ${JSON.stringify(m.peaks)}`,
     `/** deniz ve yol adları: [Türkçe metin (i18n anahtarı), x, y, punto] */`,

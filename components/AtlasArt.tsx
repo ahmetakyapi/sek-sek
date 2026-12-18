@@ -39,6 +39,10 @@ export function BookTerrain({ id, map, tint }: { id: string; map: BookMap; tint:
       {/* Kıyının iç gölgesi karayı kâğıttan kaldırır. */}
       <use href={`#${id}-continent`} clipPath={`url(#${id}-relief)`} stroke="#8c6a42" strokeWidth="7" fill="none" opacity=".22" />
       {map.lakes && <path d={map.lakes} className="bk-lake" />}
+      {/* Kutunun dışındaki şehirlerin küçük ekleri: kesik çizgili çerçeve (haritada kartografik ek). */}
+      {map.insets?.map(([x, y, bw, bh]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={bw} height={bh} rx="10" fill="none" stroke="#3f6f69" strokeWidth="2" strokeDasharray="7 5" opacity=".7" />
+      ))}
       {map.peaks?.map(([x, y], i) => (
         <g key={i} opacity=".7">
           <path d={`M${x - 13} ${y + 7}l13-17 13 17z`} fill="#b8986a" stroke="#7c6043" strokeWidth="1.2" />

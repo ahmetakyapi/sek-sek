@@ -275,6 +275,14 @@ const LOOK: Record<CityKey, Look> = {
   neworleans: { mat: 'cyclop', cap: 'stone' },
   // Singapur: tropik yağmurdan ıslanmış gri-yeşil beton paneller; üstü Peranakan çinisi şeridi
   singapur: { mat: 'quadratum', cap: 'cini' },
+  // Edinburgh: Eski Şehir'in kurumuş kumtaşı blokları ve kale kayalığının bazalt grisi; üstü funda yeşili yosun
+  edinburgh: { mat: 'ashlar', cap: 'grass' },
+  // Honolulu: soğumuş siyah lav taşı, gözenekli ve kırık; üstü tropik çimen
+  honolulu: { mat: 'coal', cap: 'grass' },
+  // Kathmandu: Newar evlerinin ve Durbar meydanının pişmiş kırmızı tuğlası, sıra sıra; üstü taş silme
+  kathmandu: { mat: 'brick', cap: 'stone' },
+  // Petra: Siq'in kızıl-pembe kumtaşı, ince ince bantlı tabakalar (somon, gül, mor-erik); üstü taş silme
+  petra: { mat: 'canyon', cap: 'stone' },
 }
 
 /**

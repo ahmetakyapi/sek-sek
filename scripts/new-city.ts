@@ -16,7 +16,7 @@
  *   --defter   yurt dışı defteri: `avrupa` | `amerika` | `asya` (11 Aralık 2026). Şehir LEVELS yerine o defterin dizisine (EUROPE, AMERICA, ASIA) girer; Türkiye'ye
  *              özgü kayıtlar (Türkiye haritası, plaka testi, harita sürümü ve ORDERS, sürüm notu, il sayıları, README) yazılmaz.
  *              Gerekenler: --ad, --plaka (ülkenin telefon kodu), --ulke "Fransa", --kod FR; isteğe bağlı --ad-en "Paris",
- *              --ulke-en "France". Defterin planında (EUROPE_PLAN, AMERICA_PLAN, ASIA_PLAN) yoksa sona eklenir. Yol: `.claude/skills/yeni-dunya-sehri`.
+ *              --ulke-en "France"; --konum boylam,enlem ve --yon up|down|left|right (Amerika/Asya harita iğnesi, yazının yönü). Defterin planında (EUROPE_PLAN, AMERICA_PLAN, ASIA_PLAN) yoksa sona eklenir. Yol: `.claude/skills/yeni-dunya-sehri`.
  *
  * İdempotent: şehir zaten varsa (CityKey, LEVELS ya da game/cities/<id>.ts) hiçbir şeye dokunmadan hata verir. Bütün
  * düzenlemeler önce bellekte yapılır; bir çapa bulunamazsa hiçbir dosya yazılmaz ve hangi çapanın bulunamadığı söylenir.
@@ -42,7 +42,7 @@ const opt = (name: string) => {
   const i = argv.indexOf(`--${name}`)
   return i >= 0 ? argv[i + 1] : undefined
 }
-const VALUED = ['--ad', '--plaka', '--zorluk', '--konum', '--sonra', '--surum', '--defter', '--ulke', '--kod', '--ad-en', '--ulke-en']
+const VALUED = ['--ad', '--plaka', '--zorluk', '--konum', '--sonra', '--surum', '--defter', '--ulke', '--kod', '--ad-en', '--ulke-en', '--yon']
 const id = argv.find((a, i) => !a.startsWith('--') && !(i > 0 && VALUED.includes(argv[i - 1])))
 const die = (msg: string): never => {
   console.error(`HATA: ${msg}`)
@@ -475,6 +475,28 @@ plan.edit('lib/customLevel.ts', 'CITY_CODES', (s) => {
   if (j < 0) throw new Error('CITY_CODES kapanışı yok')
   return s.slice(0, j) + ` '${id}',` + s.slice(j)
 })
+// yurt dışı şehrinin elle yapılan eski kayıtları (18 Aralık 2026: "şehir eklemek kolay olsun"; her biri geçen oturumlarda unutuldu/elle yapıldı)
+if (book) {
+  const defterAdi = bookById(book).name
+  for (const f of ['scripts/art/banners.cjs', 'scripts/preview.cjs']) plan.edit(f, `${defterAdi} listesi`, extendLine(`  '${defterAdi}': [`, '],', `, '${id}'`))
+  // Günlük Meydan Okuma havuzu: son satırın boyu ALL_LEVELS.length olmalı (tests/dunyaModlar.test.ts); geçmiş günler kaymaz
+  plan.edit('lib/extras.ts', 'DAILY_POOL boyu', (src) => {
+    const m = /\['9999-12-31', (\d+)\]/.exec(src)
+    if (!m) throw new Error("DAILY_POOL'un son satırı ['9999-12-31', N] bulunamadı")
+    return src.replace(m[0], `['9999-12-31', ${Number(m[1]) + 1}]`)
+  })
+  // kıta haritası iğnesi (Amerika ve Asya: lon/lat'ten üretilir; Avrupa haritası Natural Earth, iğnesini elle ekle)
+  const KITA: Partial<Record<BookId, string>> = { amerika: 'AMERICA', asya: 'ASIA' }
+  const yon = opt('yon') ?? 'right'
+  if (KITA[book] && konumArg)
+    plan.edit('scripts/art/kita-haritalari.mjs', 'harita iğnesi', (src) => {
+      const i = once(src, `const ${KITA[book]} = {`)
+      const a = src.indexOf('\n  pins: {\n', i)
+      const b = src.indexOf('\n  },', a)
+      if (a < 0 || b < 0) throw new Error(`${KITA[book]} pins tablosu bulunamadı`)
+      return src.slice(0, b + 1) + `    ${id}: [${coords[0]}, ${coords[1]}, '${code}', '${yon}'],\n` + src.slice(b + 1)
+    })
+}
 // taslak madalya süreleri: hile önleme testi her şehirde SOLVER_TIME ister; city-check "TASLAK" yorumlu satırı eksik sayar
 // zorlu bölüm kuralı (15 Aralık 2026, kullanıcı): her yeni şehir Zor, bacalı ve zamanlamalı (game/challenge.ts, city-check denetler)
 plan.edit('game/challenge.ts', 'ZORLU listesi', intoTable('export const ZORLU: readonly string[] = [', `  '${id}',\n`, '\n]'))
@@ -562,6 +584,18 @@ if (!book) {
   )
 }
 
+
+/** yurt dışı şehrinin betiğin yapamadığı kayıtları: harita iğnesi (Avrupa elle, öbürleri lon/lat), bayrak, kıta kutusu */
+function bookNotes() {
+  const flags = read('game/render.ts')
+  const hasFlag = new RegExp(`['"]?${country}['"]?\\s*:`).test(flags.slice(flags.indexOf('export const COUNTRY_FLAG')))
+  const out: string[] = []
+  if (book === 'avrupa') out.push(`  harita       components/euMap.ts: ${name} iğnesi (Natural Earth, elle; kutunun dışındaysa İzlanda gibi ek çiz)`)
+  else if (!konumArg) out.push(`  harita       --konum verilmedi: scripts/art/kita-haritalari.mjs pins'e ${id} ekle (lon/lat; kutunun dışındaysa ek çiz), sonra node scripts/art/kita-haritalari.mjs`)
+  else out.push(`  harita       iğne yazıldı: node scripts/art/kita-haritalari.mjs çalıştır (kutunun dışındaysa Hawaii/Ürdün gibi ek çiz)`)
+  if (!hasFlag) out.push(`  bayrak       game/render.ts COUNTRY_FLAG: "${country}" bayrağı yok (yoksa bayrak noktalarında Türk bayrağı dalgalanır)`)
+  return out.join('\n') + '\n'
+}
 // ---------- yaz ----------
 const touched = [...plan.files.keys()].filter((p) => plan.files.get(p)!.cur !== plan.files.get(p)!.orig)
 const created = [...plan.created.keys()]
@@ -597,7 +631,7 @@ console.log(`
   boss         game/boss.ts (ad, hareketler, taunt) · game/bossLines.ts · çizim game/bossDraw.ts PAINT  → artist
   çizim        game/art.ts CITY + buildLayers case · game/enemyDraw.ts KEEPSAKES · game/render.ts tezgâh s / simge z · game/terrainDraw.ts LOOK  → artist
   ses          game/music.ts SCALES (makam)${bump ? `\n  sürüm notu   components/Game.tsx RELEASE_NOTES.${id} + lib/ui.en.ts` : `\n  sürüm notu   bu sürümün ilk şehrinin RELEASE_NOTES satırına ${name} şehrini de yaz (aynı sürüm)`}
-  görsel       node scripts/art/banners.cjs ${id} · node scripts/art/icons.cjs --og
+${book ? bookNotes() : ''}  görsel       node scripts/art/banners.cjs ${id} · node scripts/art/icons.cjs --og
   madalya      npx tsx scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME
 Denetim: npx tsc --noEmit && npx tsx scripts/city-check.ts ${id} && npx tsx scripts/check-text.ts ${id}
 

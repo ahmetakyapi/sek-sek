@@ -11,6 +11,10 @@ export const ZORLU: readonly string[] = [
   'reykjavik',
   'neworleans',
   'singapur',
+  'edinburgh',
+  'honolulu',
+  'kathmandu',
+  'petra',
 ]
 
 /**
@@ -32,6 +36,10 @@ export const COK_ZOR: readonly string[] = [
   'reykjavik',
   'neworleans',
   'singapur',
+  'edinburgh',
+  'honolulu',
+  'kathmandu',
+  'petra',
 ]
 export const COK_ZOR_MIN = { chimneys: 6, timing: 40, kinds: 7, calm: 16 }
 /** başlangıçta güvenli öğretim payı (sütun) */

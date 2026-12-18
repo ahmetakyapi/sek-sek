@@ -19,7 +19,7 @@
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpus, tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -64,14 +64,100 @@ export function changedFiles(base: string): string[] {
 }
 
 /** şehir denetimine girecek şehirler: şehre ait dosyası değişenler, motor değiştiyse nöbetçiler de */
-export function citiesFor(files: string[], ids: string[]): string[] {
+export function citiesFor(files: string[], ids: string[], dataOnly: ReadonlySet<string> = new Set()): string[] {
   const picked = new Set<string>()
   for (const f of files) {
     const m = f.match(/^game\/(cities|finales|stories)\/([a-z]+)\.ts$/)
     if (m && ids.includes(m[2])) picked.add(m[2])
   }
-  if (files.some((f) => ENGINE.some((re) => re.test(f)))) for (const s of SENTINELS) if (ids.includes(s)) picked.add(s)
+  if (files.some((f) => ENGINE.some((re) => re.test(f)) && !dataOnly.has(f))) for (const s of SENTINELS) if (ids.includes(s)) picked.add(s)
   return [...picked]
+}
+
+/** değişen şehirlerin kimlikleri: `game/cities|finales|stories/<id>.ts` dosyası değişenler (listede olmasa da: yeni şehir) */
+export const cityIdsOf = (files: string[]) =>
+  [...new Set(files.flatMap((f) => f.match(/^game\/(?:cities|finales|stories)\/([a-z]+)\.ts$/)?.[1] ?? []))].filter((id) => id !== 'index' && id !== 'types')
+
+/**
+ * Kayıt dosyası farkı yalnız şehir verisi mi (18 Aralık 2026, kullanıcı: "şehir eklemek ve testler hızlı olsun"): yeni şehir
+ * `levels.ts`, `boss.ts`, `types.ts`, `features.ts`, `medals.ts`, `art.ts`... gibi **motor sayılan** kayıt dosyalarına satır ekler;
+ * bu fizik değişikliği değildir ama dosya adı yüzünden bütün testleri ve nöbetçi şehirleri çalıştırırdı. `git diff -U0` çıktısının
+ * her parçası (hunk) ya yalnız değişen şehrin kimliğini anan satırlardan oluşuyorsa ya da kaynakta o şehrin kendi bloğunun
+ * (`id: 'x'` ile açılan nesne, `x: {` / `x: [` ile açılan tablo girişi) içine düşüyorsa şehir verisidir. Tek satır dışarıda kalırsa
+ * dosya motor sayılır (güvenli yön).
+ */
+export function cityDataOnly(diff: string, source: string, ids: string[]): boolean {
+  if (!ids.length) return false
+  const mention = new RegExp(`(?<![a-z])(?:${ids.join('|')})`, 'i')
+  const src = source.split('\n')
+  const indent = (l: string) => l.length - l.trimStart().length
+  const closes = (l: string) => /^[}\])]/.test(l.trim())
+  const blocks: [number, number][] = []
+  for (let i = 0; i < src.length; i++) {
+    const t = src[i].trim()
+    const a = t.match(/^id:\s*'([a-z]+)'/)
+    const b = t.match(/^'?([a-z]+)'?:\s*[[{(]$/)
+    let open = -1
+    if (a && ids.includes(a[1])) {
+      open = i - 1
+      while (open >= 0 && (src[open].trim() === '' || indent(src[open]) >= indent(src[i]))) open--
+    } else if (b && ids.includes(b[1])) open = i
+    if (open < 0) continue
+    let k = open + 1
+    while (k < src.length && !(indent(src[k]) === indent(src[open]) && closes(src[k]))) k++
+    if (k < src.length) blocks.push([open + 1, k + 1])
+  }
+  // parçanın bütün satırları (bitişik iki şehir bloğuna yayılabilir) değişen şehirlerin bloklarının birleşimine düşmeli
+  const covered = new Set<number>()
+  for (const [x, y] of blocks) for (let l = x; l <= y; l++) covered.add(l)
+  const inBlock = (from: number, n: number) => Array.from({ length: Math.max(n, 1) }, (_, i) => from + i).every((l) => covered.has(l))
+  let hunks = 0
+  let ok = true
+  let cur: { from: number; n: number; mentions: boolean; plus: number; minus: number; minusMention: boolean } | null = null
+  // yerinde değişen satır (ör. `type CityKey = 'a' | 'b'` sonuna yeni kimlik): eski satır kimliği anmaz ama yeni satır anar
+  const close = () => {
+    if (!cur) return
+    hunks++
+    const inPlace = cur.minus > 0 && cur.minus <= cur.plus
+    if (!(cur.mentions && (cur.minusMention || inPlace || cur.minus === 0)) && !inBlock(cur.from, cur.n)) ok = false
+  }
+  for (const line of diff.split('\n')) {
+    const h = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/)
+    if (h) {
+      close()
+      cur = { from: Number(h[1]), n: h[2] === undefined ? 1 : Number(h[2]), mentions: true, plus: 0, minus: 0, minusMention: true }
+    } else if (cur && /^[+-]/.test(line) && !/^(\+\+\+|---)/.test(line)) {
+      const body = line.slice(1)
+      if (!body.trim()) continue
+      if (line[0] === '+') {
+        cur.plus++
+        if (!mention.test(body)) cur.mentions = false
+      } else {
+        cur.minus++
+        if (!mention.test(body)) cur.minusMention = false
+      }
+    }
+  }
+  close()
+  return hunks > 0 && ok
+}
+
+/** değişen kod dosyalarından farkı yalnız yeni/değişen şehrin verisi olanlar (kayıt dosyaları) */
+export function dataOnlyFiles(base: string, files: string[]): Set<string> {
+  const ids = cityIdsOf(files)
+  const out = new Set<string>()
+  if (!ids.length) return out
+  for (const f of files) {
+    if (!CODE.test(f) || /^game\/(cities|finales|stories)\//.test(f) || /^(scripts|tests)\//.test(f) || !existsSync(join(ROOT, f))) continue
+    let diff = ''
+    try {
+      diff = git('diff', '-U0', base, '--', f)
+    } catch {
+      continue
+    }
+    if (diff && cityDataOnly(diff, readFileSync(join(ROOT, f), 'utf8'), ids)) out.add(f)
+  }
+  return out
 }
 
 function walk(dir: string, out: string[]) {
@@ -104,9 +190,9 @@ export const DATA_TESTS = ['tests/sim.test.ts', 'tests/story.test.ts', 'tests/ch
 const DATA = /^game\/(cities|finales|stories)\//
 
 /** Değişen dosyalara göre koşacak testler. deps: testin doğrudan okuduğu dosyalar (kendisi ve tests/ yardımcıları dahil) */
-export function pickTests(graph: Map<string, { deps: Set<string>; paths: string[] }>, touched: string[]): string[] {
+export function pickTests(graph: Map<string, { deps: Set<string>; paths: string[] }>, touched: string[], dataChanged = touched.some((f) => DATA.test(f))): string[] {
   return [...graph]
-    .filter(([t, g]) => touched.some((f) => g.deps.has(f) || g.paths.some((p) => f === p || f.startsWith(p + '/')) || (DATA.test(f) && DATA_TESTS.includes(t))))
+    .filter(([t, g]) => (dataChanged && DATA_TESTS.includes(t)) || touched.some((f) => g.deps.has(f) || g.paths.some((p) => f === p || f.startsWith(p + '/'))))
     .map(([t]) => t)
     .sort()
 }
@@ -161,41 +247,48 @@ export interface Plan {
 export function plan(base: string, all: boolean, ids: string[]): Plan {
   const files = changedFiles(base)
   if (all) return { base, files, tests: null, cities: ids, why: '--hepsi' }
-  const cities = citiesFor(files, ids)
+  const data = dataOnlyFiles(base, files)
+  const cities = citiesFor(files, ids, data)
   const whole = files.find((f) => WHOLE.some((re) => re.test(f)))
-  const engine = files.some((f) => ENGINE.some((re) => re.test(f)))
+  const engine = files.some((f) => ENGINE.some((re) => re.test(f)) && !data.has(f))
   if (whole) return { base, files, tests: null, cities, why: `${whole} değişti: bütün testler` }
   const graph = testDeps()
-  const touched = files.filter((f) => CODE.test(f) || f.startsWith('drizzle/') || f.startsWith('public/'))
-  const tests = pickTests(graph, touched)
-  return { base, files, tests, cities, why: engine ? 'motor değişti: nöbetçi şehirler de' : 'import çizgesi' }
+  // kayıt dosyalarının yalnız şehir verisi olan farkları şehir verisi sayılır: o dosyayı içe aktaran her test değil, DATA_TESTS koşar
+  const touched = files.filter((f) => (CODE.test(f) || f.startsWith('drizzle/') || f.startsWith('public/')) && !data.has(f))
+  const tests = pickTests(graph, touched, files.some((f) => DATA.test(f)) || data.size > 0)
+  const why = engine ? 'motor değişti: nöbetçi şehirler de' : data.size ? `şehir verisi: ${data.size} kayıt dosyasının farkı yalnız şehre ait (motor değişmedi)` : 'import çizgesi'
+  return { base, files, tests, cities, why }
 }
 
 async function runCities(cities: string[]): Promise<boolean> {
   const out = mkdtempSync(join(tmpdir(), 'seksek-degisen-'))
   console.log(`\nşehirler (${cities.length}): ${cities.join(' ')} · günlükler ${out}`)
-  // her şehir için bölüm çözücüsü, yeniden doğuş ve boss botu; dört şehir aynı anda
-  const one = (c: string) =>
-    new Promise<boolean>((done) => {
-      const p = spawn('sh', ['-c', `npx tsx scripts/verify-levels.ts ${c} && npx tsx scripts/verify-respawn.ts ${c} && npx tsx scripts/bossbot.ts ${c}`], { cwd: ROOT })
+  // iş birimi (şehir, adım) çifti: tek şehirde de bütün çekirdekler çalışır (18 Aralık 2026: eskiden şehir başına sıralıydı)
+  const STEPS = [['verify-levels', 'bölüm'], ['verify-respawn', 'doğuş'], ['bossbot', 'boss']] as const
+  const jobs = cities.flatMap((c) => STEPS.map(([script, label]) => ({ c, script, label })))
+  const results = new Map<string, { ok: boolean; log: string }[]>()
+  const one = (j: (typeof jobs)[number]) =>
+    new Promise<void>((done) => {
+      const p = spawn('npx', ['tsx', `scripts/${j.script}.ts`, j.c], { cwd: ROOT })
       let log = ''
       p.stdout.on('data', (d) => (log += d))
       p.stderr.on('data', (d) => (log += d))
       p.on('close', (code) => {
-        writeFileSync(join(out, `${c}.log`), log)
+        writeFileSync(join(out, `${j.c}.${j.label}.log`), log)
         const ok = code === 0 && !/^FAIL/m.test(log)
-        console.log(`${ok ? '✓' : '✗'} ${c}`)
+        results.set(j.c, [...(results.get(j.c) ?? []), { ok, log }])
+        console.log(`${ok ? '✓' : '✗'} ${j.c} · ${j.label}`)
         if (!ok) console.log(log.split('\n').slice(-30).join('\n'))
-        done(ok)
+        done()
       })
     })
-  const queue = [...cities]
-  let ok = true
+  const queue = [...jobs]
   const worker = async () => {
-    for (let c = queue.shift(); c; c = queue.shift()) if (!(await one(c))) ok = false
+    for (let j = queue.shift(); j; j = queue.shift()) await one(j)
   }
-  await Promise.all([worker(), worker(), worker(), worker()])
-  return ok
+  const n = Math.max(2, Math.min(jobs.length, cpus().length))
+  await Promise.all(Array.from({ length: n }, worker))
+  return [...results.values()].every((r) => r.every((x) => x.ok))
 }
 
 async function main() {

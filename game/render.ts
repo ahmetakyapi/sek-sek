@@ -6,7 +6,7 @@ import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
 import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
-import { REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFireLadder, drawGear, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
+import { REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFireLadder, drawGear, drawPrayerWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
@@ -4159,6 +4159,49 @@ export class Renderer {
         for (let i = 0; i < 7; i++) rect(b, x - 4 + i * 4, bot - 32, 4, 2, i % 2 ? '#c8342a' : '#f2c030')
         break
       }
+      case 'edinburgh': {
+        // Skoç kurabiyesi tezgâhı: kırmızı-yeşil tartan örtülü masa, üstünde dilimlenmiş shortbread yığını ve bir dilim kek; tepede
+        // tartan tente ve yanında nane çayı gibi tüten kupa
+        rect(b, x - 4, bot - 9, 26, 9, '#7a1e2e')
+        for (let i = 0; i < 6; i++) rect(b, x - 4 + i * 4.4, bot - 9, 1.6, 9, '#1e5a3a')
+        for (let i = 0; i < 3; i++) rect(b, x - 4, bot - 7 + i * 3, 26, 0.7, 'rgba(240,220,150,0.55)')
+        rect(b, x - 5, bot - 10, 28, 1.4, '#e8d8a8')
+        for (let i = 0; i < 4; i++) {
+          rect(b, x + i * 4, bot - 13 - (i % 2), 4, 3, '#e8c27a')
+          rect(b, x + i * 4, bot - 13 - (i % 2), 4, 1, '#f8e2a4')
+          rect(b, x + i * 4 + 1, bot - 12 - (i % 2), 0.6, 1.6, '#b88a44')
+        }
+        rect(b, x + 17, bot - 14, 4, 4, '#f4ecd8')
+        rect(b, x + 17, bot - 14, 4, 1, '#c8302a')
+        rect(b, x - 6, bot - 28, 1, 18, '#5a4636')
+        rect(b, x + 25, bot - 28, 1, 18, '#5a4636')
+        for (let i = 0; i < 8; i++) {
+          rect(b, x - 6 + i * 4, bot - 29, 4, 3, i % 2 ? '#7a1e2e' : '#1e5a3a')
+          rect(b, x - 6 + i * 4, bot - 27, 4, 1.2, '#e8d8a8')
+        }
+        const k = (this.t * 0.55) % 1
+        rect(b, x + 20 + Math.round(Math.sin(k * 6)), bot - 17 - Math.round(k * 6), 1, 2, `rgba(250,246,238,${(0.55 * (1 - k)).toFixed(2)})`)
+        break
+      }
+      case 'honolulu': {
+        // buzlu şurup (shave ice) arabası: dik direkte şemsiye, sıralı renkli şurup şişeleri, tezgâhta kâğıt konide pembe ve mavi buz
+        rect(b, x - 4, bot - 9, 26, 9, '#f4ecd2')
+        rect(b, x - 4, bot - 9, 3, 9, '#fffaf0')
+        rect(b, x - 5, bot - 10, 28, 1.4, '#3ab0b8')
+        for (let i = 0; i < 5; i++) {
+          rect(b, x + i * 3.4, bot - 17, 2, 7, ['#ee4e6e', '#fcd04a', '#38b8c4', '#8a5ad0', '#58c25a'][i])
+          rect(b, x + i * 3.4 + 0.4, bot - 18.4, 1.2, 1.6, '#f4f0e6')
+        }
+        for (const [dx, col] of [[16, '#f8a0c0'], [20, '#9ad4f4']] as const) {
+          for (let i = 0; i < 5; i++) rect(b, x + dx + i * 0.4, bot - 10 - 4 + i * 0.8, 4 - i * 0.8, 1, '#f4f0e6')
+          disc(b, x + dx + 2, bot - 15, 2.6, col, true)
+          disc(b, x + dx + 1.4, bot - 15.8, 1, 'rgba(255,255,255,0.5)', true)
+        }
+        rect(b, x + 9, bot - 34, 1.2, 25, '#7a5a3a')
+        for (let i = 0; i < 6; i++) rect(b, x - 5 + i, bot - 33 + i * 0.4, 30 - i * 2, 1.2, i % 2 ? '#fffaf0' : '#ee4e6e')
+        for (let i = 0; i < 7; i++) rect(b, x - 5 + i * 4.4, bot - 30.6, 2.4, 1.4, i % 2 ? '#fffaf0' : '#ee4e6e')
+        break
+      }
       case 'hongkong': {
         // dai pai dong: yeşil boyalı çelik sokak tezgâhı; camekânda kancaya asılı kızarmış kazlar ve char siu, kalıpta yumurtalı
         // waffle (gai daan jai); tepede kırmızı neonlu tabela
@@ -6614,6 +6657,47 @@ export class Renderer {
         rect(b, x + 2, bot - 6, 16, 1, '#3a2228')
         rect(b, x + 9, bot - 5, 2, 5, '#3a2e34')
         disc(b, x + 10, bot - 20, 9, 'rgba(255,214,140,0.1)')
+        break
+      }
+      case 'edinburgh': {
+        // volan: kalın demir kaidede dönen pirinç çark; sekiz parmaklı, ağır, yavaşça döner; kenarında ışık, ortasında kırmızı göbek
+        rect(b, x + 2, bot - 5, 12, 5, '#4a4650')
+        rect(b, x + 2, bot - 5, 12, 1, '#8a8690')
+        rect(b, x + 6, bot - 12, 4, 7, '#5a5660')
+        const wc = bot - 20
+        const ang = this.t * 0.6
+        for (let a = 0; a < Math.PI * 2; a += 0.12) rect(b, x + 8 + Math.cos(a + ang) * 9, wc + Math.sin(a + ang) * 9, 1.6, 1.6, a < 3.2 ? '#e0b45a' : '#a8782e')
+        for (let i = 0; i < 8; i++) {
+          const a = ang + (i / 8) * Math.PI * 2
+          for (let k = 2; k < 9; k += 1) rect(b, x + 8 + Math.cos(a) * k, wc + Math.sin(a) * k, 1, 1, i % 2 ? '#c89a44' : '#d8b058')
+          rect(b, x + 7 + Math.cos(a) * 9.4, wc - 1 + Math.sin(a) * 9.4, 2, 2, '#f4dc98')
+        }
+        disc(b, x + 8, wc, 2.6, '#c8302a')
+        disc(b, x + 7.4, wc - 0.6, 1, '#f08a7a')
+        break
+      }
+      case 'honolulu': {
+        // tiki meşalesi: oyma ahşap direk, tepede yüz maskesi ve titreyen alev; yanında kaideye dayalı sörf tahtası
+        rect(b, x + 5, bot - 30, 5, 30, '#6a4228')
+        rect(b, x + 5, bot - 30, 1.6, 30, '#9a6a40')
+        rect(b, x + 3, bot - 28, 9, 7, '#7a4a2a')
+        rect(b, x + 4.4, bot - 26.6, 2, 1.6, '#f4ead0')
+        rect(b, x + 8.6, bot - 26.6, 2, 1.6, '#f4ead0')
+        rect(b, x + 5.4, bot - 23.4, 4.4, 1.4, '#c8302a')
+        rect(b, x + 4, bot - 20, 7, 1.2, '#3a2418')
+        rect(b, x + 4, bot - 16, 7, 1.2, '#3a2418')
+        const fl = Math.sin(this.t * 9)
+        disc(b, x + 7.5, bot - 33, 4.4 + fl * 0.3, '#ff9a2e', true)
+        disc(b, x + 7.5, bot - 33.6, 2.6, '#ffd860', true)
+        rect(b, x + 7 + fl * 0.4, bot - 39 - fl, 1.6, 4, '#ffb04a')
+        disc(b, x + 7.5, bot - 32, 10, 'rgba(255,180,90,0.1)')
+        // sörf tahtası: mercan pembesi, ortada beyaz şerit
+        for (let i = 0; i < 26; i++) {
+          const bx = x + 15 + i * 0.12
+          const hw = Math.sin((i / 25) * Math.PI) * 2.4 + 0.4
+          rect(b, bx - hw, bot - 1 - i, hw * 2, 1, '#f0607a')
+          rect(b, bx - 0.3, bot - 1 - i, 0.6, 1, '#fffaf0')
+        }
         break
       }
       case 'hongkong': {
@@ -10073,7 +10157,8 @@ export class Renderer {
     for (const g of w.gears) {
       const m = g.r + g.w
       if (g.cx + m < cx || g.cx - m > cx + this.viewW || g.cy + m < cy || g.cy - m > cy + this.viewH) continue
-      drawGear(this.ctx, (g.cx - cx) * this.scale, (g.cy - cy) * this.scale, this.scale, this.t, { r: g.r, w: g.w, ang: g.dir * gp.turned, warnK })
+      const paint = this.city === 'kathmandu' ? drawPrayerWheel : drawGear
+      paint(this.ctx, (g.cx - cx) * this.scale, (g.cy - cy) * this.scale, this.scale, this.t, { r: g.r, w: g.w, ang: g.dir * gp.turned, warnK })
     }
   }
 
@@ -12782,7 +12867,8 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   berlin: 'VENEDİK',
   venedik: 'BUDAPEŞTE',
   budapeste: 'REYKJAVİK',
-  reykjavik: null,
+  reykjavik: 'EDİNBURGH',
+  edinburgh: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
   havana: 'RİO DE JANEİRO',
@@ -12791,7 +12877,8 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   cusco: 'SAN FRANCİSCO',
   sanfrancisco: 'CHICAGO',
   chicago: 'NEW ORLEANS',
-  neworleans: null,
+  neworleans: 'HONOLULU',
+  honolulu: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
@@ -12800,7 +12887,9 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   semerkant: 'JAİPUR',
   jaipur: 'HONG KONG',
   hongkong: 'SİNGAPUR',
-  singapur: null,
+  singapur: 'KATHMANDU',
+  kathmandu: 'PETRA',
+  petra: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -12930,6 +13019,19 @@ export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
     if (v >= 0.5) return '#f4f5f0'
     if (dot(u, v, 0.18, 0.26, 2.2) && !dot(u, v, 0.24, 0.26, 1.9)) return '#f4f5f0'
     return [[0.34, 0.12], [0.42, 0.22], [0.4, 0.36], [0.3, 0.36], [0.28, 0.22]].some(([a, b]) => dot(u, v, a, b, 0.55)) ? '#f4f5f0' : '#ed2939'
+  },
+  Nepal: (u, v) => {
+    // çifte flama: iki üçgen, koyu kırmızı zemin ve mavi kenar; üstte beyaz ay, altta beyaz güneş
+    const in1 = (m: number) => v < 0.46 - m * 0.6 && u <= (0.58 * v) / 0.46 - m
+    const in2 = (m: number) => v > 0.42 + m * 0.6 && u <= (0.8 * (1 - v)) / 0.58 - m
+    if (!in1(0) && !in2(0)) return 'rgba(0,0,0,0)'
+    if (dot(u, v, 0.13, 0.34, 0.9) && !dot(u, v, 0.18, 0.3, 0.8)) return '#f4f5f0'
+    if (dot(u, v, 0.2, 0.7, 1.3)) return '#f4f5f0'
+    return in1(0.08) || in2(0.08) ? '#dc143c' : '#003893'
+  },
+  Ürdün: (u, v) => {
+    if (u < 0.5 * (1 - Math.abs(v - 0.5) * 2)) return dot(u, v, 0.15, 0.5, 1.1) ? '#f4f5f0' : '#ce1126'
+    return v < 1 / 3 ? '#1d1d1d' : v < 2 / 3 ? '#f4f5f0' : '#007a3d'
   },
   Özbekistan: (u, v) => (v < 0.32 ? (dot(u, v, 0.16, 0.16, 1) ? '#f4f5f0' : '#0099b5') : v < 0.38 || (v > 0.62 && v < 0.68) ? '#ce1126' : v < 0.62 ? '#f4f5f0' : '#1eb53a'),
 }

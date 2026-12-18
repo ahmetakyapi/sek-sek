@@ -1,5 +1,5 @@
-import { AM_COMPASS, AM_COUNTRY, AM_EQUATOR, AM_LABELS, AM_LAKES, AM_LAND, AM_MAP_H, AM_MAP_W, AM_ORIGIN, AM_PEAKS, AM_PIN } from '@/components/amMap'
-import { AS_COUNTRY, AS_LABELS, AS_LAKES, AS_LAND, AS_MAP_H, AS_MAP_W, AS_ORIGIN, AS_PEAKS, AS_PIN, AS_SILK } from '@/components/asMap'
+import { AM_COMPASS, AM_COUNTRY, AM_EQUATOR, AM_INSETS, AM_LABELS, AM_LAKES, AM_LAND, AM_MAP_H, AM_MAP_W, AM_ORIGIN, AM_PEAKS, AM_PIN } from '@/components/amMap'
+import { AS_COUNTRY, AS_INSETS, AS_LABELS, AS_LAKES, AS_LAND, AS_MAP_H, AS_MAP_W, AS_ORIGIN, AS_PEAKS, AS_PIN, AS_SILK } from '@/components/asMap'
 import { EU_COUNTRY, EU_LAND, EU_MAP_H, EU_MAP_W, EU_PIN } from '@/components/euMap'
 import type { BookId } from '@/game/types'
 
@@ -29,6 +29,8 @@ export interface BookMap {
   bend: number
   /** dağ sırtı tepecikleri */
   peaks?: Pt[]
+  /** harita kutusunun dışındaki şehirlerin küçük ekleri (Hawai'i, Ürdün): çerçeve [x, y, genişlik, yükseklik] */
+  insets?: [number, number, number, number][]
   /** deniz ve yol adları: [Türkçe metin (`t()` anahtarı), x, y, punto] */
   labels?: [string, number, number, number][]
   /** ekvator çizgisi (y) */
@@ -51,8 +53,8 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     origin: { at: EU_PIN.istanbul },
     home: 'TR',
     bend: 0,
-    labels: [['Atlas Okyanusu', 140, 478, 24], ['Kuzey Denizi', 392, 168, 18], ['Akdeniz', 430, 668, 24], ['Karadeniz', 928, 540, 18]],
-    compass: [84, 96],
+    labels: [['Atlas Okyanusu', 140, 450, 24], ['Kuzey Denizi', 392, 168, 18], ['Akdeniz', 430, 668, 24], ['Karadeniz', 928, 540, 18]],
+    compass: [66, 560],
   },
   amerika: {
     relief: '/atlas/amerika.webp',
@@ -66,6 +68,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     bend: 0.2,
     peaks: AM_PEAKS,
     labels: AM_LABELS,
+    insets: AM_INSETS,
     equator: AM_EQUATOR,
     compass: AM_COMPASS,
   },
@@ -81,6 +84,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     bend: 0.18,
     peaks: AS_PEAKS,
     labels: AS_LABELS,
+    insets: AS_INSETS,
     silk: AS_SILK,
   },
 }

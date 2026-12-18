@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DATA_TESTS, SENTINELS, citiesFor, pickTests } from '../scripts/degisen'
+import { DATA_TESTS, SENTINELS, citiesFor, cityDataOnly, cityIdsOf, pickTests } from '../scripts/degisen'
 
 // Değişene göre doğrulamanın şehir kuralı (CI ve `npm run test:degisen` aynı kuralı kullanır)
 describe('değişene göre şehir seçimi', () => {
@@ -29,5 +29,34 @@ describe('değişene göre test seçimi', () => {
   it('şehir verisi yalnız şehirleri dolaşan testleri koşar', () => {
     expect(pickTests(graph, ['game/cities/pekin.ts'])).toEqual(['tests/sim.test.ts'])
     expect(DATA_TESTS.every((t) => t.startsWith('tests/'))).toBe(true)
+  })
+})
+
+// Yeni şehir kaydı "motor değişti" sayılmasın (18 Aralık 2026, kullanıcı: "şehir eklemek ve testler hızlı olsun")
+describe('kayıt dosyasında şehir verisi ayrımı', () => {
+  const ids = ['petra']
+  const src = ['export const BOSSES = {', "  atina: { name: 'A' },", "  petra: { name: 'Kum Akrebi', hp: 5 },", '}', 'export const SPEED = 1.1', ''].join('\n')
+  it('yalnız şehri anan satırlar şehir verisidir', () => {
+    const d = ['@@ -2,0 +3 @@ export const BOSSES = {', "+  petra: { name: 'Kum Akrebi', hp: 5 },"].join('\n')
+    expect(cityDataOnly(d, src, ids)).toBe(true)
+  })
+  it('yerinde uzayan tek satır (CityKey) şehir verisidir', () => {
+    const s = "export type CityKey = 'atina' | 'petra'"
+    const d = ['@@ -1 +1 @@', "-export type CityKey = 'atina'", "+export type CityKey = 'atina' | 'petra'"].join('\n')
+    expect(cityDataOnly(d, s, ids)).toBe(true)
+  })
+  it('şehri anmayan bir satır motor değişikliğidir', () => {
+    const d = ['@@ -5 +5 @@', '-export const SPEED = 1.0', '+export const SPEED = 1.1'].join('\n')
+    expect(cityDataOnly(d, src, ids)).toBe(false)
+    const mixed = ["@@ -2,0 +3 @@", "+  petra: { name: 'Kum Akrebi', hp: 5 },", '@@ -5 +6 @@', '-export const SPEED = 1.0', '+export const SPEED = 1.1'].join('\n')
+    expect(cityDataOnly(mixed, src, ids)).toBe(false)
+  })
+  it('şehrin kendi bloğunun içindeki satırlar (id anmasa da) şehir verisidir', () => {
+    const levels = ['export const ASIA = [', '  {', "    id: 'petra',", "    name: 'Petra',", "    intro: 'Siq’e giriş',", '  },', ']', ''].join('\n')
+    expect(cityDataOnly(['@@ -4 +5 @@', "-    intro: 'TASLAK'", "+    intro: 'Siq’e giriş',"].join('\n'), levels, ids)).toBe(true)
+    expect(cityDataOnly(['@@ -1 +1 @@', '-export const ASIA = [', '+export const ASIA2 = ['].join('\n'), levels, ids)).toBe(false)
+  })
+  it('şehir kimliği çıkarımı index ve types dosyalarını saymaz', () => {
+    expect(cityIdsOf(['game/cities/petra.ts', 'game/finales/index.ts', 'game/stories/types.ts', 'game/sim.ts'])).toEqual(['petra'])
   })
 })

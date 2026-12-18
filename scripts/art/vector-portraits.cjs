@@ -95,6 +95,35 @@ const SCENE = {
       for (const [x, y, s] of [[40, 50, 9], [214, 34, 7]]) { c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s * 0.8, y); c.lineTo(x, y + s); c.lineTo(x - s * 0.8, y); c.fill() }
     }`,
   },
+  edinburgh: {
+    sky: ['#2a3a5c', '#8a8aa2', '#f0c890'],
+    light: 'rgba(255,224,170,0.5)',
+    back: `(c) => {
+      // kale kayalığı ve surların kuleleri, yanında Scott Anıtı'nın sivri kulesi
+      c.fillStyle = '#4a4658'
+      c.beginPath(); c.moveTo(0, 256); c.lineTo(0, 150); c.quadraticCurveTo(60, 120, 90, 100); c.lineTo(190, 100); c.quadraticCurveTo(230, 130, 256, 190); c.lineTo(256, 256); c.fill()
+      c.fillStyle = '#5a5668'
+      c.fillRect(92, 64, 98, 40)
+      for (const [x, w, h] of [[98, 22, 64], [134, 16, 48], [164, 22, 78]]) { c.fillRect(x, 100 - h + 20, w, h); for (let k = 0; k < w; k += 6) c.fillRect(x + k, 100 - h + 14, 4, 7) }
+      c.fillStyle = '#3a3646'
+      c.beginPath(); c.moveTo(226, 256); c.lineTo(230, 80); c.lineTo(234, 30); c.lineTo(238, 80); c.lineTo(244, 256); c.fill()
+    }`,
+  },
+  honolulu: {
+    sky: ['#1e5a8a', '#58a8c8', '#f8c888'],
+    light: 'rgba(255,220,150,0.55)',
+    back: `(c) => {
+      // Diamond Head'in yeşil konisi, önde iki palmiye
+      c.fillStyle = '#3a7a58'
+      c.beginPath(); c.moveTo(60, 256); c.quadraticCurveTo(110, 110, 150, 96); c.lineTo(190, 100); c.quadraticCurveTo(230, 150, 256, 256); c.fill()
+      c.strokeStyle = '#4a3422'; c.lineWidth = 4
+      for (const [x, lean] of [[22, 14], [236, -14]]) {
+        c.beginPath(); c.moveTo(x, 256); c.quadraticCurveTo(x + lean * 0.2, 170, x + lean, 100); c.stroke()
+        c.fillStyle = '#1e6a3a'
+        for (let i = 0; i < 6; i++) { const a = -2.6 + i * 0.4; c.beginPath(); c.ellipse(x + lean + Math.cos(a) * 18, 100 + Math.sin(a) * 10 + 8, 20, 4, a * 0.5, 0, Math.PI * 2); c.fill() }
+      }
+    }`,
+  },
 }
 
 ;(async () => {
