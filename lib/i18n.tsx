@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react'
 import { BOSSES } from '@/game/boss'
 import { BOOK_ENDINGS_EN, CHARACTERS_EN, ENDING_EN, LEVELS_EN, STORY_EN } from '@/game/content.en'
 import { PRELUDES } from '@/game/finales'
+import { WORLD_BOOKS } from '@/game/levels'
 import { SIGNATURES } from '@/game/signatures'
 import { BOOK_ENDINGS } from '@/game/story'
 import type { BookId, LevelDef } from '@/game/types'
@@ -56,7 +57,8 @@ export function localize(level: LevelDef, lang: Lang): LevelDef {
   npcs = [...npcs.slice(0, at.npc), ...(pre.npcsEn ?? [])]
   const out: LevelDef = {
     ...level,
-    ...(en.name ? { name: en.name } : {}),
+    // book cities: the plan carries the English spelling (Copenhagen, Singapore), LEVELS_EN.name only overrides it
+    name: en.name ?? WORLD_BOOKS.find((b) => b.id === level.book)?.plan.find((p) => p.id === level.id)?.nameEn ?? level.name,
     subtitle: en.subtitle,
     nickname: en.nickname,
     item: en.item,

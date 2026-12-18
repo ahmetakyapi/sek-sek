@@ -12,7 +12,7 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Avrupa Defteri (14/14 oynanır)
+## Avrupa Defteri (18/18 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -30,8 +30,12 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 12 | Budapeşte | Zor | 2 numara tramvay, Széchenyi Kaplıcası'nda havuz teyzeleri ve buhar, Zincirli Köprü, Sikló, Kahramanlar Meydanı'nda kanat halkaları, Tuna Yayını | ✅ 12 Aralık 2026 |
 | 13 | Reykjavik | Çok Zor | Hallgrímskirkja bazalt bacaları, Strokkur gayzer sütunları ve basınç odası kapakları, donan Tjörnin, Mavi Lagün'de havuz teyzeleri, Harpa ritim fuayesi, Aurora Salonu'nda gün/gölge evren bulmacası, karşı rüzgâr, Strokkur Gayzeri | ✅ 17 Aralık 2026 (ilk Çok Zor kademe şehri; harita dışı İzlanda defter haritasında elle çizili ek) |
 | 14 | Edinburgh | Çok Zor | Waverley bantları ve Çiçek Saati ritmi, Royal Mile'da Mary King's Close hayalet köprüleri, Camera Obscura'da gün/gölge sıra bulmacası, Arthur's Seat uçurtmaları, Kale'de tokmak dalgası ve ritim duvarı kilidi, Öğle Topu fitili meydan yolu, Öğle Topu | ✅ 18 Aralık 2026 |
+| 15 | Kopenhag | Çok Zor | Nyhavn'da tekne ve açılır köprü, Rundetårn ritim taşları, Tivoli'de sarkaç halat (`ö` `Ö`) ve dönme dolap, Havn'da halat + köprü zinciri, Kanelsnegl hatırası, Kurşun Asker (öfke: kalkan) | ✅ 18 Aralık 2026 |
+| 16 | Dubrovnik | Çok Zor | Pile Kapısı'nın kaldırma köprüsü, Stradun'un ıslak taşı, Onofrio havuzunun ritim taşları, Saat Kulesi dişlisi, Minčeta'nın plakalı perdesi, Srđ teleferik ve uçurtma ipi, Çeşme Maskaronu (öfke: yardımcı çağırma) | ✅ 18 Aralık 2026 |
+| 17 | Sevilla | Çok Zor | Triana çini bacaları ve nehir teknesi, Giralda rampaları, Alcázar'ın çeşme taşları ve plaka perdeleri, Plaza de España köprüleri, Las Setas'ın bambu yayları, flamenko tablaosunda vals, Dev Seta (öfke: çöken zemin) | ✅ 18 Aralık 2026 |
+| 18 | Krakov | Çok Zor | Rynek bacaları, Mariacki saat çarkı ve hejnał'ın dört notası, Wawel'in ejder ini, Wieliczka vagonu, Kazimierz'de Vistül teknesi, tuz madeninin lamba kolu, Wawel Ejderi (öfke: ışınlanma) | ✅ 18 Aralık 2026 |
 
-## Amerika Defteri (10/10 oynanır)
+## Amerika Defteri (13/13 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -45,8 +49,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 8 | Chicago | Zor | Riverwalk'ta DuSable açılır köprüsü, Wrigley-Tribune bacası, Loop'ta L treni, Rookery'nin oklu bacası, Marina City koçanları ve çatlak gökköprü, Navy Pier dönme dolabı, Buckingham Çeşmesi'nin ters fazlı su sütunları, Ayna Fasulye (zorlu bölüm kuralının ilk şehri) | ✅ 15 Aralık 2026 |
 | 9 | New Orleans | Çok Zor | Bourbon'da yangın merdiveni ve caz balkonları, St. Charles tramvayı + buharlı vapur + açılır köprü zinciri, Mardi Gras ambarı bantları, St. Louis Mezarlığı'nda evren kapıları, Honey Island bayou, Pirinç Sousafon | ✅ 17 Aralık 2026 |
 | 10 | Honolulu | Çok Zor | Waikīkī'de Sörf Seti (78 karelik ritim yolu), Pali'nin ters rüzgârı (`wind` 90), 9 baca, plumeria lei hatırası, mungo + kardinal + honu, Dev Tiki | ✅ 18 Aralık 2026 |
+| 11 | Québec | Çok Zor | Petit-Champlain bacaları, fünikülerle Dufferin Terası'na çıkış (`Ç` `İ`), Frontenac'ın kızak yolu, zindan köprüsü, buz kanosu ve donan St. Lawrence, Montmorency'de son füniküler, kış karnavalının gün/gece kapıları, Karnaval Kardan Adamı (öfke: yardımcı çağırma) | ✅ 18 Aralık 2026 |
+| 12 | Cartagena | Çok Zor | Getsemaní bacaları ve halat, Las Murallas'ın ters sallanan halatları (`ö` `Ö`), San Felipe tünellerinin ritim taşları ve dört ritim duvarı, limanda gemi halatı, Saat Kulesi'nde katır arabası, Kale İguanası (öfke: kalkan) | ✅ 18 Aralık 2026 |
+| 13 | Valparaíso | Çok Zor | Plaza Sotomayor ve Artillería ascensor'ları (`Ç` `İ`), Cerro Alegre'nin ritim taşları ve iki plakası, Cerro Concepción'un kabinleri, Puerto'da troleybüs, Playa Ancha'da ritim taşları, Liman Pelikanı (öfke: çöken zemin) | ✅ 18 Aralık 2026 |
 
-## Asya Defteri (11/11 oynanır)
+## Asya Defteri (14/14 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -59,8 +66,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 7 | Jaipur | Orta | Johari Bazaar'ın pembe kemerleri, Hawa Mahal cephesinde duvar sekmesi, Jantar Mantar'ın güneş saati, Panna Meena Kund basamak kuyusu, Amber Kalesi surları, Makar Sankranti uçurtmaları (`ü`), Şahane Tavus | ✅ 13 Aralık 2026 |
 | 8 | Hong Kong | Zor | Mong Kok kule bacaları ve neon sokakta çatlak kaldırım, Mid-Levels yürüyen merdiveni, Wan Chai bambu iskelesi, Star Ferry, Peak Tram, Temple Street'in ritimli neonları, Buhar Sepeti | ✅ 15 Aralık 2026 |
 | 9 | Singapur | Çok Zor | Pagoda Sokağı bacaları, Lau Pa Sat bantları, Clarke Quay açılır köprü + nehir taksisi + MRT, Gardens by the Bay'de Supertree bambu atışları ve Bulut Ormanı, Marina Bay'de sonsuzluk havuzu, teleferik ve evren duvarları, Işık Gösterisi meydan yolu, Merlion | ✅ 17 Aralık 2026 |
-| 10 | Kathmandu | Çok Zor | Swayambhu basamakları ve dua çarkı dişlileri (`ç`), dua bayrağı evren kapıları (mavi-beyaz-kırmızı-yeşil-sarı sırası), Himalaya rüzgârı (`wind` 80), maymun + karga + yak, momo hatırası, Yeti | ✅ 18 Aralık 2026 |
+| 10 | Katmandu | Çok Zor | Swayambhu basamakları ve dua çarkı dişlileri (`ç`), dua bayrağı evren kapıları (mavi-beyaz-kırmızı-yeşil-sarı sırası), Himalaya rüzgârı (`wind` 80), maymun + karga + yak, momo hatırası, Yeti | ✅ 18 Aralık 2026 |
 | 11 | Petra | Çok Zor | Siq'in rüzgârlı dar bacaları (32 baca), Hazine ve Manastır'ın kumtaşı basamakları, kum fırtınası (`wind` -50), deve dostu, cezve hatırası, Kum Akrebi | ✅ 18 Aralık 2026 |
+| 12 | Hanoi | Çok Zor | Eski Mahalle'nin yürüyen bantları, Tren Sokağı'nda tren ve ritim taşları, Hoàn Kiếm'de tekne, köprü ve Kaplumbağa Kulesi'nin kılıcı, Long Biên'de uçurtma ve gün/gece kapıları, Văn Miếu'nun bambusu, Su Kuklası Tiyatrosu meydan yolu, Altın Kaplumbağa (öfke: yardımcı çağırma) | ✅ 18 Aralık 2026 |
+| 13 | İsfahan | Çok Zor | Büyük Çarşı bacaları, Nakş-ı Cihan'ın ritim taşları, Si-o-se-pol'de tekne, Çehel Sütun'da gün/gölge evreni, Menar Jonban'ın sallanan platformları ve bambusu, Ali Kapu müzik odasının plaka perdeleri, Çini Simurg (öfke: kalkan) | ✅ 18 Aralık 2026 |
+| 14 | Dubai | Çok Zor | Bastakiya'nın barjeel kulesi, Dubai Creek'te abra ve top oku, Deira'da altın terazisi ve kepenkler, Dubai Çerçevesi'nde asansör, cam köprü ve gün/gece kapıları, Burj Khalifa'nın çeşme yayları, dans eden çeşmeler, Çöl Şahini (öfke: ışınlanma) | ✅ 18 Aralık 2026 |
 
 ## Mekanik adayları (defter başına bir iki)
 
@@ -74,6 +84,8 @@ Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen p
 | Bambu yayı `ı` `ğ` | Tokyo, Kyoto | ✅ 12 Aralık 2026: üstünde durana eğilir (0,75 sn dolar, gıcırdar, 0,5 sn sonra kendiliğinden fırlatır: ~10,5 karo öte, ~5,7 karo yukarı); zıplayan o anki eğilmeyle fırlar, titrerken zıplayan en uzağa (~12 karo); `ı` sağa, `ğ` sola (`bolumler.md`) |
 | Vals pisti | Viyana ikinci parça | ritimle yön değiştiren kayan zemin (bandın 3/4 tempolu akrabası) · ✅ `ş` 12 Aralık 2026 |
 | Dönen saat dişlisi | Prag ikinci parça | saat yönünde dönen platform, tepede kısa bekler · ✅ `ç` 12 Aralık 2026 |
+| Fünikiler `Ç` `İ` | Valparaíso, Québec | ✅ 18 Aralık 2026: 45° rayda giden, hep yatay kabin; binince 0,8 sn sonra kalkar (inersen sayaç sıfırlanır), 64 px/sn her eksende (köşegende ~90), 2,5 sn yolcusuz kalınca 96 px/sn evine döner (`bolumler.md`) |
+| Sarkaç halat `ö` `Ö` | Kopenhag Tivoli, Cartagena limanı | ✅ 18 Aralık 2026: tavandan saatle sallanan halat (±0,95 rad, uzunluğa göre 1,5-3,5 sn); tutamağa değen tutunur, zıplayınca teğetsel hızla (+140 px/sn yukarı) bırakır; 5-9 karoluk atış, ~14 karo boşluk (`bolumler.md`) |
 | Uçurtma ipi `ü` | Pekin | ✅ 12 Aralık 2026: tutamağa asılanı rüzgârın yönünde (rüzgârsız: hattın uzun yanına) `|` ya da duvara dek 4,5 karo/sn taşır, yol ortasında 2 karo yükselir; zıplayan hızını yanına alır, bırakılan 2 sn sonra evine döner (`bolumler.md`) |
 
 Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister (`yeni-mekanik`); şehir haritası mekanik bitmeden çizilmez.

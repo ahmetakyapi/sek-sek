@@ -2125,6 +2125,55 @@ const FRIENDS: Record<string, FriendPainter> = {
     if (p.happy) blush(c, 7.2, -17.8 + hy)
     c.restore()
   },
+  // Arabian oryx (Dubai): milky white body, dark face mask and leg bands, two long straight horns swept back; chews slowly,
+  // flicks its tail and ear, and tosses its head when petted
+  oryx: (c, p) => {
+    const WHITE = '#f2ecdf'
+    const WHITE_D = '#b9ab92'
+    const DARK = '#5a3e30'
+    const DARK_D = '#2e1e16'
+    // far legs first (slightly darker so the pairs read as depth)
+    for (const [x, o] of [[-3.8, 0.4], [3.4, -0.4]] as const) {
+      line(c, [x, -6.6, x + o * 0.5, -3.4, x + o, -0.8], 1, '#d8ccb6')
+      dab(c, x + o, -0.6, 0.8, 0.45, DARK_D)
+    }
+    // tail: short dark tuft that flicks with the clock
+    line(c, [-6.4, -9, -7.4 + p.wag * 0.5, -7.4, -7.6 + p.wag * 0.9, -5.8], 0.6, '#d8ccb6')
+    dab(c, -7.6 + p.wag * 0.9, -5.4, 0.55, 0.9, DARK, 0.1)
+    // body: white barrel, tan saddle shading on the back, soft belly light
+    ell(c, -0.4, -8.6, 6.4, 3, WHITE, WHITE_D)
+    dab(c, -0.8, -9.8, 4.6, 1.1, 'rgba(214,176,128,0.5)')
+    lit(c, -2.4, -10.4, 2.4, 0.7, 'rgba(255,252,240,0.7)')
+    // dark flank stripe above the foreleg, like the real markings
+    dab(c, 2.6, -7.2, 1.4, 0.55, 'rgba(90,62,48,0.6)', 0.3)
+    // near legs with dark knee bands and hooves
+    for (const [x, o] of [[-4.8, 0.5], [4.4, -0.3]] as const) {
+      line(c, [x, -7, x + o * 0.5, -3.6, x + o, -0.8], 1.15, '#f0e8d8')
+      line(c, [x + o * 0.4, -3.9, x + o * 0.6, -3.1], 1.2, DARK, false)
+      dab(c, x + o, -0.6, 0.9, 0.5, DARK_D)
+    }
+    // neck and head (rotates a little with the breath, tosses when happy)
+    const hy = p.sway * 0.25
+    c.save()
+    c.translate(4.4, -10)
+    c.rotate(p.sway * 0.03 + (p.happy ? Math.sin(p.t * 8) * 0.07 : 0))
+    c.translate(-4.4, 10)
+    line(c, [3.2, -10, 5, -12.6, 5.6, -14.6 + hy], 2.3, WHITE)
+    lit(c, 4.6, -12.4, 0.5, 1.6, 'rgba(255,252,240,0.6)')
+    // horns: two long straight spikes swept back, drawn behind the head
+    line(c, [5.4, -16.2 + hy, 2.6, -21 + hy, 0.4, -24.6 + hy], 0.55, '#6a5a48')
+    line(c, [5.9, -16.2 + hy, 3.5, -21.2 + hy, 1.7, -25 + hy], 0.5, '#8a7a64')
+    ell(c, 6.2, -16 + hy, 2.1, 1.5, WHITE, WHITE_D, -0.2)
+    // dark face mask: stripe from the eye down to the muzzle, dark nose
+    dab(c, 7.6, -15.4 + hy, 1.5, 0.75, DARK, -0.25)
+    ell(c, 8.4, -14.9 + hy, 1.1, 0.8, DARK, DARK_D, -0.2)
+    dab(c, 9.2, -15 + hy, 0.3, 0.25, DARK_D)
+    ell(c, 4.6 - p.tw * 0.4, -16.6 + hy, 0.55, 0.9, '#e6dcc8', WHITE_D, -0.5)
+    lit(c, 5.4, -16.9 + hy, 0.8, 0.35, 'rgba(255,252,240,0.7)')
+    softEye(c, 6.7, -16.2 + hy, 0.5, p.happy)
+    if (p.happy) blush(c, 7.3, -15.2 + hy)
+    c.restore()
+  },
   // Flamingo: pembe, tek ayak üstünde, S boyun, ucu siyah gaga; boynu ağır ağır salınır, kalkık ayağı ara sıra kıpırdar
   flamingo: (c, p) => {
     line(c, [0.4, -6, 0.4, -0.5], 0.6, '#d8707a')
@@ -2565,7 +2614,7 @@ const unknownFriend: FriendPainter = (c, p) => {
 }
 
 /** dostların boyu (kalbin çıkacağı yer) */
-const FRIEND_TOP: Record<string, number> = { yak: 14.5, camel: 21, flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, highland: 13, honu: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14 }
+const FRIEND_TOP: Record<string, number> = { yak: 14.5, camel: 21, flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, highland: 13, honu: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14, oryx: 26 }
 
 function heart(c: Ctx, x: number, y: number, s: number) {
   c.save()
@@ -6252,6 +6301,209 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       for (let i = 0; i < 2; i++) line(c, [-5.4 + i * 0.8, -7, -5.9 + i * 0.8, -8.4, -5, -9.6], 0.4, 'rgba(255,255,255,0.65)', false)
     }
   },
+  // Kopenhag: kanelsnegl (tarçınlı sarmal çörek): tabakta altın-kahve sarmal, aralarında tarçın şeritleri, üstünde beyaz krema şeridi ve inci şeker
+  kopenhag: (c) => {
+    ell(c, 0, 4.4, 8.4, 2.2, '#f4f0e6', '#9a9486')
+    ell(c, 0, 0.4, 6.8, 4.6, '#d49a50', '#7a4a1c')
+    ell(c, 0, -0.4, 5, 3.2, '#e0ac62', '#8a5a26')
+    ell(c, 0, -1, 3.2, 2, '#c8843a', '#7a4a1c')
+    ell(c, 0, -1.4, 1.4, 0.9, '#8a4a1a')
+    if (!halo) {
+      lit(c, -3.2, -2.6, 2.2, 0.8, 'rgba(255,236,176,0.8)')
+      line(c, [-5, 0.6, -3.4, 2.4, 0, 3.2, 3.6, 2.4, 5.2, 0.4], 0.5, '#8a4a1a', false)
+      line(c, [-3.6, -1.2, -1, -3, 2, -2.8, 4, -0.8], 0.5, '#8a4a1a', false)
+      line(c, [-4, -0.2, -1, 1.2, 2.4, 1.2, 4.4, -0.4], 0.8, 'rgba(255,252,240,0.85)', false)
+      for (let i = 0; i < 6; i++) dab(c, -3.6 + i * 1.5, -0.4 + (i % 2) * 1.4 - 1.6, 0.35, 0.35, '#ffffff')
+    }
+  },
+  // Dubrovnik: rozata: beyaz tabakta altın sarı krema, üstünde ve çevresinde koyu karamel sos, kenarda sızan damlalar
+  dubrovnik: (c) => {
+    ell(c, 0, 4.2, 7.8, 2.1, '#f6f2ea', '#b4ac9c')
+    if (!halo) {
+      ell(c, 0, 3.6, 6.2, 1.5, 'rgba(142,74,22,0.85)')
+      dab(c, -2.6, 3.8, 2, 0.5, 'rgba(255,200,120,0.5)')
+    }
+    poly(c, [-4.8, 3.2, -4, -2.4, 4, -2.4, 4.8, 3.2], '#f2c868', '#a8742a')
+    ell(c, 0, -2.4, 4, 1.4, '#e2a540', '#8a521a')
+    ell(c, 0, -2.5, 3.2, 1.05, '#8a4a18')
+    if (!halo) {
+      lit(c, -2.4, -0.6, 1.6, 2.6, 'rgba(255,248,210,0.6)')
+      dab(c, -1.4, -2.8, 1.5, 0.4, 'rgba(255,214,150,0.7)')
+      for (const dx of [-3.2, -0.6, 2.4]) {
+        line(c, [dx, -1.8, dx + 0.1, 0.4 + Math.abs(dx) * 0.2, dx, 1.8], 0.7, '#8a4a18', false)
+        dab(c, dx, 2, 0.6, 0.5, '#8a4a18')
+      }
+      dab(c, 2.6, -3.4, 0.6, 0.6, '#fff2d0')
+    }
+  },
+  // Sevilla: Sevilla portakalı: iri, hafif sivri, gözenekli kabuk; saplı yaprak çifti ve yanında beyaz portakal çiçeği (azahar)
+  sevilla: (c) => {
+    ell(c, 0, 1.4, 5.6, 5.3, '#f08a24', '#b0520e')
+    if (!halo) {
+      lit(c, -2.6, -1.6, 2, 1.8, 'rgba(255,224,150,0.65)')
+      for (const [dx, dy] of [[-1.6, 1], [1.4, -0.4], [2.4, 2.4], [-2.8, 3], [0.2, 3.6], [-0.6, -1.8]] as const) dab(c, dx, dy, 0.38, 0.28, 'rgba(160,70,10,0.5)')
+      dab(c, 3, 3.6, 1.6, 1.2, 'rgba(150,60,10,0.2)')
+    }
+    ell(c, 0.2, -3.9, 0.9, 0.5, '#7a4a1a')
+    poly(c, [0.6, -4, 3.2, -6.8, 6.2, -6, 4.2, -3.6], '#4a9a42', '#265a24')
+    poly(c, [-0.4, -4, -2.4, -6.6, -5.2, -5.6, -3.2, -3.4], '#3e8a3c', '#265a24')
+    if (!halo) line(c, [0.8, -4.2, 3.2, -5.8, 5.4, -5.8], 0.3, 'rgba(180,240,150,0.7)', false)
+    // portakal çiçeği: beş beyaz taç yaprak, sarı göbek
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2 - 1.57
+      ell(c, -5.4 + Math.cos(a) * 1.5, -4.4 + Math.sin(a) * 1.5, 1.2, 0.85, '#fffaf0', '#c8bca0', a)
+    }
+    ell(c, -5.4, -4.4, 0.8, 0.8, '#f0c030', '#a87a10')
+  },
+  // Krakov: obwarzanek: susamlı, haşlanıp fırınlanan örgülü simit halkası; arkada ikinci halka, gözde kırmızı-beyaz sicim
+  krakov: (c) => {
+    const ring = (cx: number, cy: number, rx: number, ry: number, fill: string, dark: string) => {
+      const pts: number[] = []
+      for (let k = 0; k <= 24; k++) {
+        const a = (k / 24) * Math.PI * 2
+        pts.push(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry)
+      }
+      line(c, pts, 3.8, dark)
+      line(c, pts, 3, fill, false)
+    }
+    ring(1, -1.6, 4.2, 3.6, '#c88a3e', '#7a4a14')
+    ring(-1.2, 1.2, 4.8, 4.2, '#e6b25a', '#8a561a')
+    if (!halo) {
+      // örgü izleri ve susam
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2 + 0.3
+        const x = -1.2 + Math.cos(a) * 4.8
+        const y = 1.2 + Math.sin(a) * 4.2
+        line(c, [x - 0.6, y - 0.5, x + 0.6, y + 0.5], 0.35, 'rgba(130,78,20,0.6)', false)
+        dab(c, x + Math.cos(a + 1) * 0.5, y + Math.sin(a + 1) * 0.5, 0.28, 0.2, '#fff4d8')
+      }
+      lit(c, -4.2, -1.2, 1.6, 1, 'rgba(255,238,170,0.7)')
+      line(c, [-1, 5.2, -1.4, 7, -0.6, 8], 0.45, '#b8303a', false)
+    }
+  },
+  // Québec: tire d'érable (akçaağaç şurubu çekmesi): karın üstünde sarılı amber şurup şeridi, tahta çubuğa dolanmış; yanında küçük akçaağaç yaprağı
+  quebec: (c) => {
+    ell(c, 0, 5.2, 8.4, 2.2, '#f2f6fc', '#9ab0cc')
+    if (!halo) dab(c, -3, 4.6, 2.4, 0.7, 'rgba(160,190,230,0.4)')
+    // wooden stick
+    poly(c, [-0.8, 5, 0.8, 5, 1, -8, -1, -8], '#b88a56', '#6a4420')
+    // amber taffy coiled around the stick
+    for (let i = 0; i < 4; i++) {
+      const y = 3 - i * 2.8
+      ell(c, 0, y, 4.4 - (i % 2) * 0.6, 1.5, i % 2 ? '#e8a024' : '#f0b434', '#8a5410')
+      if (!halo) dab(c, -1.6, y - 0.6, 1.6, 0.4, 'rgba(255,240,170,0.8)')
+    }
+    ell(c, 0, -9.2, 2, 1.3, '#f0b434', '#8a5410')
+    // maple leaf
+    if (!halo) {
+      poly(c, [5.4, 0.6, 6.4, -1.2, 5.8, -1.2, 7, -3.2, 6.2, -3, 6.8, -5, 5.4, -3.8, 4, -5, 4.6, -3, 3.8, -3.2, 5, -1.2, 4.4, -1.2], '#d03a2a', '#7a1a12')
+      line(c, [5.4, 0.8, 5.4, -3], 0.35, '#7a1a12', false)
+    }
+  },
+  // Cartagena: cocada: muz yaprağı üzerinde beyaz-altın hindistancevizi lokumu; üstü kavrulmuş kahverengi, yanında bir dilim misket limonu
+  cartagena: (c) => {
+    poly(c, [-8.4, 3.4, -4, 1.4, 4, 1.4, 8.4, 3.4, 4, 6.4, -4, 6.4], '#4e9a46', '#1e5a22')
+    if (!halo) line(c, [-7, 3.8, 6.6, 3.8], 0.4, '#7ac060', false)
+    // coconut mound
+    poly(c, [-5.6, 2, -4.4, -2.6, -1.6, -5, 1.8, -5.2, 4.6, -2.4, 5.8, 2], '#f6ecd0', '#a8946a')
+    poly(c, [-4.4, -1.4, -1.6, -4.2, 1.8, -4.4, 4, -2, 2, -0.2, -1, -0.8], '#d8a850', '#7a4a1a')
+    if (!halo) {
+      lit(c, -2.4, -3.4, 2, 0.7, 'rgba(255,248,210,0.85)')
+      for (let i = 0; i < 9; i++) line(c, [-4.8 + i * 1.2, 1.4 - (i % 3) * 1.8, -4 + i * 1.2, 0.2 - (i % 3) * 1.8], 0.3, i % 2 ? '#c8a060' : '#fffaf0', false)
+      dab(c, 3.4, 1.2, 1.4, 0.6, 'rgba(120,70,20,0.28)')
+    }
+    // lime wedge
+    ell(c, 6.4, -1.4, 2.4, 2.4, '#7ac040', '#2e6a14')
+    ell(c, 6.4, -1.4, 1.7, 1.7, '#d8f0a0')
+    if (!halo) for (let i = 0; i < 4; i++) line(c, [6.4, -1.4, 6.4 + Math.cos(i * 0.8) * 1.5, -1.4 + Math.sin(i * 0.8) * 1.5], 0.25, '#f6fad8', false)
+  },
+  // Valparaíso: alfajor: iki yuvarlak kurabiye arasında koyu dulce de leche, kenarı hindistancevizi talaşıyla kaplı, üstü pudra şekeri; küçük tabakta
+  valparaiso: (c) => {
+    ell(c, 0, 5.2, 8.6, 2.2, '#3e68b8', '#1a2e66')
+    ell(c, 0, 4.8, 6.4, 1.3, '#6a92d8')
+    // lower cookie, caramel filling, upper cookie
+    poly(c, [-6, 2.6, 6, 2.6, 6, 4.4, -6, 4.4], '#e0b878', '#8a6228')
+    ell(c, 0, 4.4, 6, 1.6, '#d8ac66', '#8a6228')
+    poly(c, [-6, 0.4, 6, 0.4, 6, 2.8, -6, 2.8], '#6a3a18', '#3a1c08')
+    poly(c, [-6, -2.2, 6, -2.2, 6, 0.4, -6, 0.4], '#e0b878', '#8a6228')
+    ell(c, 0, -2.2, 6, 1.9, '#f4e4c0', '#a8884a')
+    if (!halo) {
+      lit(c, -2.8, -3, 2.4, 0.7, 'rgba(255,255,250,0.9)')
+      for (let i = 0; i < 9; i++) dab(c, -5.2 + i * 1.3, 1.6 + (i % 2) * 0.4, 0.4, 0.4, '#fffaf0')
+      for (let i = 0; i < 6; i++) dab(c, -3.6 + i * 1.5, -2.2 + (i % 2) * 0.8 - 0.4, 0.45, 0.35, 'rgba(255,255,255,0.9)')
+    }
+  },
+  // Hanoi: yumurtalı kahve (cà phê trứng): küçük porselen fincan, koyu kahvenin üstünde kremamsı altın yumurta köpüğü, üstüne kakao
+  // kıvrımı; fincan sıcak su dolu kâsede durur, ince buhar ve yanında çay kaşığı
+  hanoi: (c) => {
+    // sıcak su kâsesi
+    poly(c, [-7, 2.4, 7, 2.4, 5.6, 6, -5.6, 6], '#e8e0cc', '#8a7a5a')
+    ell(c, 0, 2.4, 7, 1.5, '#f4eedc', '#8a7a5a')
+    // fincan gövdesi
+    poly(c, [-4.4, -1.4, 4.4, -1.4, 3.6, 3, -3.6, 3], '#faf4e4', '#9a8a68')
+    // kulp
+    line(c, [4.2, -0.4, 6.4, -0.2, 6.2, 1.8, 4, 2], 0.9, '#d8ccb0')
+    // koyu kahve yüzeyi ve yumurta köpüğü
+    ell(c, 0, -1.6, 4.4, 1.2, '#4a2a18', '#2a160c')
+    poly(c, [-4, -1.8, -3.4, -4, -1.2, -5.6, 1.6, -5.6, 3.6, -4, 4, -1.8], '#f4c84e', '#b8862a')
+    if (!halo) {
+      lit(c, -1.8, -4.4, 1.8, 0.8, 'rgba(255,248,200,0.8)')
+      // kakao kıvrımı
+      line(c, [-2.6, -3.2, -0.8, -4.4, 1, -3.4, 2.6, -4.2], 0.45, '#8a5226', false)
+      dab(c, 1.8, 0.6, 1.4, 0.5, 'rgba(160,120,60,0.22)')
+      // kaşık
+      line(c, [-6.6, 4.6, -3.4, 3.4], 0.5, '#c8c0b0', false)
+      // buhar
+      for (let i = 0; i < 2; i++) line(c, [-1.4 + i * 3, -6.6, -2 + i * 3, -7.8, -1 + i * 3, -9], 0.4, 'rgba(255,255,255,0.7)', false)
+    }
+  },
+  // İsfahan: gaz (İsfahan nugası): turkuaz çini tabakta üst üste dizili krem kalıplar, içinde yeşil antep fıstığı, gül rengi badem
+  // parçaları, üstü pudra gibi un; tabağın kenarında lacivert-altın şerit
+  isfahan: (c) => {
+    // çini tabak
+    ell(c, 0, 3.4, 8, 2.4, '#2aa8b8', '#0e5a6a')
+    ell(c, 0, 3, 6.4, 1.5, '#7ee0e4', '#1e8a9c')
+    if (!halo) {
+      for (let i = 0; i < 8; i++) dab(c, -5.6 + i * 1.6, 3.4, 0.4, 0.4, i % 2 ? '#e8c25a' : '#2a4ea0')
+    }
+    // alt sıra iki kalıp, üstte bir kalıp
+    for (const [bx, by] of [[-3.4, 0.4], [3.2, 0.4], [-0.1, -3.2]] as const) {
+      poly(c, [bx - 3.2, by - 2, bx + 3.2, by - 2, bx + 3.4, by + 1.6, bx - 3.4, by + 1.6], '#f6ecd4', '#a8946a')
+      if (!halo) {
+        lit(c, bx - 1.4, by - 1.2, 1.8, 0.6, 'rgba(255,255,248,0.8)')
+        dab(c, bx + 1.2, by + 0.2, 0.7, 0.6, '#5aa04a')
+        dab(c, bx - 1.2, by + 0.6, 0.6, 0.5, '#7ab85a')
+        dab(c, bx + 0.2, by - 0.8, 0.5, 0.4, '#e8a0a8')
+        dab(c, bx - 2, by - 0.2, 0.5, 0.4, '#e8a0a8')
+        dab(c, bx + 2.4, by + 1, 0.5, 0.4, '#5aa04a')
+      }
+    }
+    if (!halo) for (let i = 0; i < 4; i++) dab(c, -4 + i * 2.6, -5.4 + (i % 2) * 0.6, 0.5, 0.3, 'rgba(255,255,255,0.7)')
+  },
+  // Dubai: lokma (luqaimat): beyaz tabakta altın-kahve kızarmış hamur topları, üstünden süzülen koyu hurma şurubu ve susam; yanında bir hurma
+  dubai: (c) => {
+    // tabak
+    ell(c, 0, 4, 8, 2.2, '#f4f0e6', '#8a8068')
+    ell(c, 0, 3.6, 6.2, 1.3, '#e6e0d0')
+    // hurma
+    ell(c, 6.2, 1.8, 1.8, 2.4, '#6a3a1e', '#38200e', 0.3)
+    if (!halo) lit(c, 5.6, 0.8, 0.6, 1, 'rgba(240,190,130,0.6)')
+    // iki sıra lokma
+    for (const [bx, by, r] of [[-3.8, 1.8, 2.6], [0.4, 2.2, 2.7], [-1.8, -1, 2.6], [2.4, -0.6, 2.5], [-0.4, -3.6, 2.4]] as const) {
+      ell(c, bx, by, r, r * 0.95, '#e0a040', '#8a5416')
+      if (!halo) {
+        lit(c, bx - 0.8, by - 0.8, r * 0.5, r * 0.3, 'rgba(255,230,160,0.75)')
+        dab(c, bx + 0.8, by + 0.9, r * 0.5, r * 0.25, 'rgba(120,60,10,0.24)')
+        dab(c, bx + 0.6, by - 0.2, 0.3, 0.2, '#fff4d0')
+      }
+    }
+    // hurma şurubu
+    if (!halo) {
+      line(c, [-3.6, -0.4, -2, 1, -0.2, 0.4, 1.6, 2], 0.7, '#5a2e12', false)
+      line(c, [-1.6, -3.8, 0.2, -2.2, 2, -2.6], 0.6, '#5a2e12', false)
+      dab(c, 3.4, 1.4, 0.7, 0.4, '#5a2e12')
+    }
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
@@ -7785,7 +8037,7 @@ function drawChannel(c: Ctx, t: number, dir: 1 | -1, left: boolean, right: boole
  * Ortak nesneler: anahtar, gizli pul, dash halkası (active; ready: oyuncunun dash'i harcanmış, charge: dolum 0..1),
  * nazar boncuğu, yay (squash 0..1).
  * (x, y) kutunun merkezi (ekran pikseli). accent: şehrin vurgu rengi (pulun resmi, yayın tablası).
- * crate: yay yerine kayısı kasası (Malatya).
+ * crate: yay yerine kayısı kasası (Malatya). fountain: yay yerine havuz başında fışkıran su jeti (Dubai).
  */
 export function drawThing(
   c: CanvasRenderingContext2D,
@@ -7794,7 +8046,7 @@ export function drawThing(
   y: number,
   sc: number,
   t: number,
-  opt?: { active?: boolean; ready?: boolean; charge?: number; squash?: number; accent?: string; crate?: boolean; open?: number },
+  opt?: { active?: boolean; ready?: boolean; charge?: number; squash?: number; accent?: string; crate?: boolean; fountain?: boolean; open?: number },
 ): void {
   begin(c, x, y, sc)
   try {
@@ -8158,6 +8410,31 @@ export function drawThing(
             twinkle(c, d * 6.6, y - 0.3, 1 + charge)
           }
         }
+        if (opt?.fountain) {
+          // Dubai fountain jet: sandstone basin, turquoise water plate on top (the platform you land on, y = -4 + sq) and a
+          // translucent jet that rises and falls on the clock; pressing the plate makes the jet burst higher for a moment
+          const SAND = '#d8bf94'
+          const SAND_D = '#8a6a3e'
+          poly(c, [-6.6, 0.4, 6.6, 0.4, 5.8, 4, -5.8, 4], SAND, SAND_D)
+          line(c, [-6, 1.2, 6, 1.2], 0.4, 'rgba(255,246,214,0.6)', false)
+          line(c, [-5.4, 2.8, 5.4, 2.8], 0.35, 'rgba(138,106,62,0.5)', false)
+          const top = -3.4 + sq
+          poly(c, [-7, top - 0.6, 7, top - 0.6, 6.4, 0.4, -6.4, 0.4], SAND, SAND_D)
+          ell(c, 0, top + 0.2, 6, 1.5, '#3fb8c4', '#1f7e92')
+          dab(c, -1.6, top - 0.1, 3.2, 0.5, 'rgba(210,250,252,0.7)')
+          line(c, [-5.6, top - 0.5, 5.6, top - 0.5], 0.4, 'rgba(255,255,255,0.6)', false)
+          // jet column and arcing droplets (the clock drives both; a pressed plate shoots the jet higher)
+          const rise = (0.7 + 0.3 * Math.sin(t * 3.2)) * (1 + sq * 0.25)
+          const h = 6.5 * rise
+          line(c, [0, top, 0.15 * Math.sin(t * 5), top - h * 0.55, 0.3 * Math.sin(t * 4), top - h], 1.1, 'rgba(190,240,248,0.62)', false)
+          line(c, [0, top, 0, top - h * 0.8], 0.45, 'rgba(255,255,255,0.8)', false)
+          for (let i = 0; i < 6; i++) {
+            const u = (t * 0.9 + i / 6) % 1
+            const side = i % 2 ? 1 : -1
+            dab(c, side * (0.4 + u * 4.2), top - h + u * (h * 0.9) - Math.sin(u * Math.PI) * 1.2, 0.5, 0.5, 'rgba(210,248,252,' + (0.85 - u * 0.5).toFixed(2) + ')')
+          }
+          break
+        }
         if (opt?.crate) {
           for (let i = 0; i < 5; i++) ell(c, -4.8 + i * 2.4, -3.6 + sq, 1.6, 1.5, i % 2 ? '#f39a2e' : '#ffb84a')
           for (let i = 0; i < 5; i++) dab(c, -5.3 + i * 2.4, -4.2 + sq, 0.5, 0.3, 'rgba(255,244,200,0.7)', -0.5)
@@ -8378,6 +8655,152 @@ export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: 
       line(c, [Math.cos(a) * 0.8, Math.sin(a) * 0.8, Math.cos(a) * 2.8, Math.sin(a) * 2.8], 0.35, '#5e3e1c', false)
     }
     dab(c, -1, -1.1, 1, 0.7, 'rgba(255,240,210,0.6)')
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Funicular rail (sim FUNI): (x, y) is the deck top at the cabin's home (screen pixels), `ex`/`ey` the line's end offset in world
+ * pixels (the cabin travels from (0,0) to (ex,ey)), `w` the cabin width; `legs[i]` is the trestle height under the i-th tie (px,
+ * 0 = none). A dark timber rail with two edge lines, ties every 16 px, trestle posts down to the ground and a lit station post
+ * with a lantern at each end (`warm` brightens the lanterns while a cabin is boarded or moving).
+ */
+export function drawFuniRail(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { ex: number; ey: number; w: number; legs: number[]; warm: boolean }): void {
+  begin(c, x, y, sc)
+  try {
+    const mx = o.w / 2
+    const n = o.legs.length
+    // trestle posts first (behind the rail)
+    for (let i = 0; i < n; i++) {
+      const u = n > 1 ? i / (n - 1) : 0
+      const px = mx + o.ex * u
+      const py = 7 + o.ey * u
+      const h = o.legs[i]
+      if (h > 3) {
+        poly(c, [px - 1.6, py, px + 1.6, py, px + 1.9, py + h, px - 1.9, py + h], '#6a5240', '#3a2a20')
+        if (h > 22) line(c, [px - 1.4, py + h * 0.35, px + 1.4, py + h * 0.62], 0.5, '#3a2a20', false)
+      }
+    }
+    // ties and the rail itself
+    for (let i = 0; i < n; i++) {
+      const u = n > 1 ? i / (n - 1) : 0
+      const px = mx + o.ex * u
+      const py = 7 + o.ey * u
+      line(c, [px - 3.2, py + 0.4, px + 3.2, py + 0.4], 1.1, '#4a3a2c')
+    }
+    line(c, [mx, 7, mx + o.ex, 7 + o.ey], 1.5, '#5a4a40')
+    line(c, [mx, 5.9, mx + o.ex, 5.9 + o.ey], 0.6, '#c8b8a0', false)
+    // a station post and lantern at each end
+    for (const [px, py] of [[mx - Math.sign(o.ex || 1) * (o.w / 2 + 4), 0], [mx + o.ex + Math.sign(o.ex || 1) * (o.w / 2 + 4), o.ey]] as const) {
+      poly(c, [px - 1, py + 6, px + 1, py + 6, px + 1, py - 20, px - 1, py - 20], '#5a4636', '#2e2018')
+      const glow = o.warm ? 1 : 0.55 + 0.2 * Math.sin(t * 2 + px)
+      dab(c, px, py - 21, 4.2, 4.2, `rgba(255,214,120,${0.22 * glow})`)
+      ell(c, px, py - 21, 1.8, 2.3, '#ffd677', '#8a5a1c')
+      lit(c, px, py - 22, 0.8, 0.9)
+    }
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Funicular cabin (sim FUNI): (x, y) is the deck's top-left (screen pixels), `w` the deck width. A wooden cabin in Valparaíso's
+ * ascensor colors: ochre-red lacquered back wall with a cream window strip, brass trim, a curved green roof with a lantern,
+ * dark chassis with two small wheels on the rail. The front is open (the rider stands on the deck, drawn over it). `ready`
+ * (boarded, the count is running) flashes the roof lantern; `moving` shakes the body a hair; `warn` is unused for now.
+ */
+export function drawFuniCabin(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { w: number; ready: boolean; moving: boolean; look: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const w = o.w
+    const body = ['#b8452e', '#d08a2e', '#2f7f86'][o.look % 3]
+    const trim = ['#7a2a1c', '#8a5a14', '#1c4a52'][o.look % 3]
+    const shake = o.moving ? Math.sin(t * 38) * 0.18 : 0
+    c.translate(0, shake)
+    // chassis and wheels
+    poly(c, [-1.2, 0, w + 1.2, 0, w + 0.6, 4.8, -0.6, 4.8], '#3a2c24', '#1e1610')
+    for (const wx of [w * 0.22, w * 0.78]) {
+      ell(c, wx, 6.6, 2.1, 2.1, '#2e2a32', '#1a1820')
+      ell(c, wx, 6.6, 0.8, 0.8, '#b8bcc4')
+    }
+    // back wall
+    shape(c, () => c.roundRect(-1.4, -29, w + 2.8, 29, [2.5, 2.5, 0.6, 0.6]), body, trim)
+    // window strip
+    const n = Math.max(2, Math.round(w / 15))
+    const pw = (w - 2) / n
+    for (let i = 0; i < n; i++) {
+      const x0 = 1 + i * pw
+      poly(c, [x0 + 1, -24, x0 + pw - 1, -24, x0 + pw - 1, -13, x0 + 1, -13], 'rgba(238,226,190,0.9)', '#6a4a2a')
+      line(c, [x0 + pw / 2, -24, x0 + pw / 2, -13], 0.5, '#6a4a2a', false)
+      dab(c, x0 + pw * 0.3, -21.4, pw * 0.16, 1.3, 'rgba(255,255,255,0.6)')
+    }
+    // brass belt line and side posts
+    line(c, [-1.2, -9.5, w + 1.2, -9.5], 0.9, '#e0b858', false)
+    for (const px of [-1, w + 1]) line(c, [px, -30, px, 0], 0.9, trim)
+    // curved roof and lantern
+    shape(c, () => {
+      c.moveTo(-3.4, -28.6)
+      c.quadraticCurveTo(w / 2, -37.5, w + 3.4, -28.6)
+      c.lineTo(w + 1.6, -26.6)
+      c.lineTo(-1.6, -26.6)
+    }, '#3f8f5a', '#1e4a2e')
+    lit(c, w * 0.3, -31.6, w * 0.2, 1.1)
+    const flash = o.ready ? (Math.sin(t * 12) > 0 ? 1 : 0.35) : 0.6
+    dab(c, w / 2, -37, 3.6, 3.6, `rgba(255,214,120,${0.3 * flash})`)
+    ell(c, w / 2, -36.2, 1.6, 1.9, o.ready ? '#ffe39a' : '#e8b858', '#8a5a1c')
+    // bumper bar on the open front
+    line(c, [-1.6, -4.8, w + 1.6, -4.8], 0.6, '#c8b8a0', false)
+    lit(c, w * 0.6, -4, w * 0.2, 0.9)
+  } finally {
+    end(c)
+  }
+}
+
+/**
+ * Swinging rope (sim SWING): (x, y) is the anchor point (screen pixels), `len` the rope length (px), `ang` the current angle
+ * (rad, positive to the right) and `av` the angular velocity (rad/s; the rope trails a little behind when it moves fast), `ride`
+ * whether somebody hangs on it (the rope is taut) and `warm` lights the handle ring (someone is about to grab it). A ceiling
+ * bracket with a bolt, a twisted two-tone hemp rope and a wooden toggle handle with an iron ring.
+ */
+export function drawSwingRope(c: CanvasRenderingContext2D, x: number, y: number, sc: number, o: { len: number; ang: number; av: number; ride: boolean; opposite: boolean }): void {
+  begin(c, x, y, sc)
+  try {
+    const hx = o.len * Math.sin(o.ang)
+    const hy = o.len * Math.cos(o.ang)
+    // the rope bows against the motion; a rider pulls it straight
+    const bow = o.ride ? 0 : Math.max(-9, Math.min(9, -o.av * o.len * 0.045))
+    const nx = Math.cos(o.ang)
+    const ny = -Math.sin(o.ang)
+    const cx = hx / 2 + nx * bow
+    const cy = hy / 2 + ny * bow
+    // ceiling bracket
+    poly(c, [-5, -3, 5, -3, 4, 2.2, -4, 2.2], '#5a4636', '#2e2018')
+    ell(c, 0, 0.5, 1.4, 1.4, '#c8b8a0', '#6a5a48')
+    // rope: dark base, hemp highlight, twist ticks
+    const pts: number[] = []
+    for (let i = 0; i <= 14; i++) {
+      const u = i / 14
+      pts.push(2 * (1 - u) * u * cx + u * u * hx, 2 * (1 - u) * u * cy + u * u * hy)
+    }
+    pts[0] = 0
+    pts[1] = 0.5
+    line(c, pts, 1.7, o.opposite ? '#6a8a8c' : '#7a5a34')
+    line(c, pts, 0.8, o.opposite ? '#bcd8da' : '#d8b878', false)
+    for (let i = 1; i < 14; i += 2) {
+      const dx = pts[(i + 1) * 2] - pts[(i - 1) * 2]
+      const dy = pts[(i + 1) * 2 + 1] - pts[(i - 1) * 2 + 1]
+      const d = Math.hypot(dx, dy) || 1
+      line(c, [pts[i * 2] - dy / d * 1.1, pts[i * 2 + 1] + dx / d * 1.1, pts[i * 2] + dy / d * 1.1, pts[i * 2 + 1] - dx / d * 1.1], 0.4, 'rgba(60,40,20,0.55)', false)
+    }
+    // handle: iron ring and a wooden toggle bar, tilted with the rope
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(o.ang)
+    ring(c, 0, -0.6, 2.2, 0.8, '#9aa0a8')
+    shape(c, () => c.roundRect(-5, 0.6, 10, 2.8, 1.3), '#a8743a', '#5e3e1c')
+    dab(c, -1.6, 1.4, 2.6, 0.6, 'rgba(255,240,210,0.55)')
+    c.restore()
   } finally {
     end(c)
   }

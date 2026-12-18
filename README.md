@@ -2,7 +2,7 @@
 
 # Sek-Sek · Şehir Şehir Anadolu
 
-**105 şehir · 315 hatıra · 7 yolcu**
+**126 şehir · 378 hatıra · 7 yolcu**
 
 [**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/duzenle) · [Topluluk Haritaları](https://sek-sek.vercel.app/haritalar) · [Sıralama](https://sek-sek.vercel.app/siralama)
 
@@ -31,19 +31,19 @@ Her defterde bir şehri bitirdiğinde sıradaki açılıyor. Aşağıdaki görse
 </td>
 <td width="50%" valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/sehirler/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
-<br><strong>Avrupa · 12 şehir</strong><br>
+<br><strong>Avrupa · 18 şehir</strong><br>
 Atina’da Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=newyork"><img src="public/sehirler/newyork.webp" alt="Amerika Defteri’ni New York’ta aç" width="100%"></a>
-<br><strong>Amerika · 6 şehir</strong><br>
+<br><strong>Amerika · 13 şehir</strong><br>
 New York’ta yangın merdiveninin altına gelince biraz bekle. Merdiven inince zıpla, tutun ve çatıya çık.
 </td>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=tokyo"><img src="public/sehirler/tokyo.webp" alt="Asya Defteri’ni Tokyo’da aç" width="100%"></a>
-<br><strong>Asya · 6 şehir</strong><br>
+<br><strong>Asya · 14 şehir</strong><br>
 Tokyo’da Asakusa’nın dükkân damlarından tapınağa geç. Beş katlı pagodaya saçaktan saçağa tırman.
 </td>
 </tr>
@@ -214,7 +214,7 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 </details>
 
 <details>
-<summary><strong>Avrupa Defteri · Atina’dan Budapeşte’ye 12 şehir</strong></summary>
+<summary><strong>Avrupa Defteri · Atina’dan Krakov’a 18 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -230,13 +230,17 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 10 | Berlin · Duvardan Kapıya | Almanya | Zor | Oberbaum Köprüsü ve sarı metro treni | Currywurst |
 | 11 | Venedik · Rialto’dan San Marco’ya | İtalya | Orta | Rialto’nun basamakları ve gondol yolculuğu | Murano Boncuğu |
 | 12 | Budapeşte · Pest’ten Buda’ya, Tuna Boyunca | Macaristan | Zor | Tuna’da tekne ve kaplıcada yükselen buhar | Kürtős |
-| 13 | Reykjavik · Dumanlı Koy | İzlanda | Çok Zor | Bazalt bacalar, gayzer kapakları ve kuzey ışıkları | Lopapeysa |
-| 14 | Edinburgh · Royal Mile'dan Kale'ye | Birleşik Krallık | Çok Zor | Camera Obscura'nın gün ve gölge köprüleri, Kale'nin tokmak tüneli | Shortbread |
+| 13 | Reykjavik · Dumanlı Koy | İzlanda | Çok Zor | Bazalt bacalar, gayzer kapakları ve kuzey ışıkları | Pylsur |
+| 14 | Edinburgh · Royal Mile'dan Kale'ye | Birleşik Krallık | Çok Zor | Camera Obscura'nın gün ve gölge köprüleri, Kale'nin tokmak tüneli | Skoç Kurabiyesi |
+| 15 | Kopenhag · Nyhavn’ın kanalları, yuvarlak kule, Tivoli’nin salıncakları ve liman | Danimarka | Çok Zor | Nyhavn’da tekne ve açılır köprü, Tivoli’de sallanan halat ve dönme dolap | Kanelsnegl |
+| 16 | Dubrovnik · Kaldırma köprüsü, ıslak taş, saat kulesi ve teleferik | Hırvatistan | Çok Zor | Stradun’un kaygan taşı ve Saat Kulesi’nin dişlisi, Srđ’de teleferik ipi | Karamelli Rozata |
+| 17 | Sevilla · Giralda’nın rampaları, çini köprüler ve ahşap mantarlar | İspanya | Çok Zor | Giralda’nın rampaları ve Las Setas’ın bambu yayları, flamenko tablaosunda vals | Sevilla Portakalı |
+| 18 | Krakov · Rynek’in bacaları, Mariacki’nin hejnał’ı, Wawel’in ejderi, tuz madeni ve Vistül | Polonya | Çok Zor | Mariacki’nin saat çarkı ve hejnał’ın dört notası, Wieliczka’nın vagonu, lamba kolu | Krakov Simidi |
 
 </details>
 
 <details>
-<summary><strong>Amerika Defteri · New York’tan Cusco’ya 6 şehir</strong></summary>
+<summary><strong>Amerika Defteri · New York’tan Valparaíso’ya 13 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -246,11 +250,18 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 4 | Rio de Janeiro · Şeker Somunu ve Copacabana | Brezilya | Orta | Selarón Merdiveni ve Lapa’nın sarı tramvayı | Brigadeiro |
 | 5 | Buenos Aires · Renkli teneke evler ve tango | Arjantin | Zor | La Boca’da duvar sekmesi ve ahşap vagonlar | Alfajor |
 | 6 | Cusco · İnka taşları ve And rüzgârı | Peru | Zor | San Pedro Pazarı’nın tenteleri ve İnka duvarları | Chullo |
+| 7 | San Francisco · Sis, yokuşlar ve kablolu tramvay | ABD | Zor | Powell–Hyde kablolu tramvayı ve Lombard Sokağı’nın zikzakları, sisli Golden Gate | Ekşi Mayalı Ekmek |
+| 8 | Chicago · Açılır köprüler, L treni ve gökdelen bacaları | ABD | Zor | Riverwalk’ın açılır köprüleri ve Loop’ta L treni, Marina City’nin çatlak gökköprüsü | Deep-Dish Pizza |
+| 9 | New Orleans · Demir balkonlar, vapur düdüğü ve gün ile gölgenin mezarları | ABD | Çok Zor | Bourbon’un caz balkonları ve St. Charles tramvayı, Mississippi vapuru | Beignet |
+| 10 | Honolulu · Gelgit havuzları, ukulele ritmi, Pali’nin rüzgârı ve gün batımı | ABD | Çok Zor | Waikiki’nin gelgit havuzları ve sörf teknesi, Diamond Head’de ukulele ritmi | Lei Kolyesi |
+| 11 | Québec · Fünikülerle çıkılan surlar, buz kanosu ve kış karnavalı | Kanada | Çok Zor | Dufferin Terası’na fünikülerle çıkış, Frontenac’ın kızak yolu | Akçaağaç Şekerlemesi |
+| 12 | Cartagena · Surlar, renkli balkonlar ve gemi halatları | Kolombiya | Çok Zor | Las Murallas’ın ters sallanan halatları, Saat Kulesi’nde katır arabası | Hindistan Cevizli Cocada |
+| 13 | Valparaíso · Tepelere tırmanan ascensor’lar, duvar resimleri ve rıhtımda rüzgâr | Şili | Çok Zor | Cerro Concepción’un kabinleri ve Puerto’nun troleybüsü | Valpo Alfajoru |
 
 </details>
 
 <details>
-<summary><strong>Asya Defteri · Tokyo’dan Semerkant’a 6 şehir</strong></summary>
+<summary><strong>Asya Defteri · Tokyo’dan Dubai’ye 14 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -260,6 +271,14 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 4 | Pekin · Kızıl duvarlar ve rüzgârda uçurtmalar | Çin | Zor | Hutong damları ve uçurtmalar | Tanghulu |
 | 5 | Bangkok · Yüzen pazarlar ve şafak tapınağı | Tayland | Orta | Yüzen pazarda tekneler ve batan sallar | Mangolu Pirinç |
 | 6 | Semerkant · Mavi kubbeler ve İpek Yolu | Özbekistan | Zor | Siyob Pazarı ve rasathanenin dişlileri | Semerkant Nanı |
+| 7 | Jaipur · Pembe çarşılar ve uçurtmalı damlar | Hindistan | Orta | Hawa Mahal’in cephesi ve Jantar Mantar’ın güneş saati, Makar Sankranti uçurtmaları | Mavi Çömlek |
+| 8 | Hong Kong · Kuleler arası bacalar ve limanın feribotu | Çin | Zor | Mid-Levels’ın yürüyen merdiveni ve Star Ferry | Yumurtalı Tart |
+| 9 | Singapur · Supertree ormanı, nehir taksisi ve ışık gösterisi | Singapur | Çok Zor | Clarke Quay’in nehir taksisi ve Gardens by the Bay’de Supertree bambuları | Kaya Tost |
+| 10 | Katmandu · Dua çarkları, yüzlerce basamak ve rüzgârdaki bayraklar | Nepal | Çok Zor | Boudhanath’ın dua çarkı ve Swayambhunath’ın basamakları | Buharlı Momo |
+| 11 | Petra · Siq bacaları, Hazine’nin ışığı ve Manastır’ın rüzgârı | Ürdün | Çok Zor | Siq’ın on iki bacası ve Hazine’nin gün ile gece dünyası | Bedevi Çay Cezvesi |
+| 12 | Hanoi · Motosiklet akışı, Tren Sokağı ve kaplumbağa gölü | Vietnam | Çok Zor | Eski Mahalle’nin yürüyen bantları, Hoàn Kiếm Gölü’nde tekne ve Kaplumbağa Kulesi | Yumurtalı Kahve |
+| 13 | İsfahan · Çarşı bacaları, çini kubbeler ve havuzda yansıyan sütunlar | İran | Çok Zor | Nakş-ı Cihan’ın ritim taşları ve Si-o-se-pol’de tekne, Çehel Sütun’un gün ve gölge evreni | Fıstıklı Gaz |
+| 14 | Dubai · Barjeel kuleleri, abralar, bir çerçeve ve dans eden çeşmeler | Birleşik Arap Emirlikleri | Çok Zor | Dubai Creek’te abra, Dubai Çerçevesi’nin cam köprüsü ve Burj Khalifa’nın çeşme yayları | Hurma Şuruplu Lokma |
 
 </details>
 

@@ -49,9 +49,9 @@ Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. O
 
 ```text
 game/          DOM'suz oyun çekirdeği (testlenebilir)
-  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, sandık + BRIDGE…)
+  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, FUNI (fünikiler `Ç İ`), SWING (sarkaç halat `ö Ö`), sandık + BRIDGE…)
   levels.ts    bütün bölümler (ASCII, 24 satır; `FIRST_BOOK`'tan sonrası ikinci defter) + şehir metinleri; extend, addSignature, addFinale, bossLevel;
-               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 14/14, Amerika 10/10, Asya 11/11 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
+               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 18/18, Amerika 13/13, Asya 14/14 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
   cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
   boss.ts      boss tanımı ve durum makinesi · public/resimler/boss/ şehir portreleri · bossLines.ts lafları · bossDraw.ts çizimi · bossFx.ts mermi renkleri ve izleri (SHOT)
   art.ts       şehir paletleri ve arka plan katmanları · atmosphere.ts ışık, bulut, süzülenler · render.ts çizici · camera.ts kamera
@@ -162,6 +162,13 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    mantık + zamanlama getirir ve **çözerek geçilir, kaçarak geçilmez**: her parçanın sonu tepeye dek kapalıdır, kapı ancak parçanın
    bulmacasıyla (anahtar, ritim, köprü saati, evren kapısı, araç, fırlatma) açılır; dash'li zıplayışla (~8 karo) aşılabilecek kestirme
    bırakılmaz (kasıtlı küçük kestirmeler yalnız ödül yoludur). Adillik kuralı değişmez: kıl payı ve kör atlayış yok, zayıf oyuncu botu geçer.
+11. **Birlikte çalışan mekanik, değişen şehir, kısa altın (18 Aralık 2026, kullanıcı; zorunlu).** "Her bölüm çok zor olsun; kafa yorarak,
+   bazı şeylerin beraber çalışmasıyla işlesin; şehirler aynı hissettirmesin, ilerledikçe farklı detaylar olsun; altın süreleri uzamasın."
+   Her parçanın sınavı en az iki mekaniğin birbirine bağlı çalışmasından doğar; kombinasyon parçadan parçaya büyür (tek → iki → üç); her
+   şehirde ipucu görünür bir "önce düşün" anı vardır. Parçadan parçaya fikir, ritim, mekân ve kaplama değişir; aynı dizilim iki şehirde
+   olmaz. Yeni şehirde `SOLVER_TIME` ≤ 115 sn, `BOSS_TIME` ≤ 45 sn (altın ≈ 185 sn altı): zorluk uzunluktan değil yoğunluktan gelir.
+   Yeni boss'lar yeni hamlelerden ve öfke evresinden en az birini taşır (`.claude/rules/boss.md`). Şehir adı dile göre yazılır
+   (Türkçe metinde Pekin, Katmandu; İngilizcede Beijing, Kathmandu; `tests/books.test.ts`).
 
 ## Harita için en kritik kurallar (tamamı ve mekanik lejantı: `.claude/rules/bolumler.md` "Tasarım tuzakları")
 

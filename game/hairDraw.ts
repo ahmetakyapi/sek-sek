@@ -35,17 +35,20 @@ export function drawHairBack(c: CanvasRenderingContext2D, back: Back, H: HeadFra
   const sh = { color: tone.hairS, dx: -1.6, dy: -0.8 }
   if (back === 'tail') {
     if (P) {
-      // yüksek at kuyruğu: tepenin arkasından çıkar, geriye ve aşağı akar, ucu sivrilir
-      const rx = -10.5
-      const ry = -17
+      // ponytail seen from the side: gathered at the back of the head, hangs down behind it to about the shoulder
+      // (same as the front and back views); sw trails it backwards while running, tp is the soft swing of the tip
+      const rx = -15
+      const ry = -6
+      const dr = 26 - up * 0.8
       blob(c, () => {
-        g.m(rx + 2, ry - 5)
-        g.bz(rx - 8 - sw, ry - 8 - up, rx - 18 - sw * 1.6, ry + 2 - up, rx - 19 - sw * 2 - tp, ry + 15 - up)
-        g.q(rx - 14 - sw * 1.5, ry + 11 - up * 0.8, rx - 11 - sw, ry + 13 - up * 0.8)
-        g.bz(rx - 11 - sw, ry + 6, rx - 6, ry + 2, rx + 1.5, ry + 2.4)
+        g.m(rx + 2.5, ry - 3.5)
+        g.bz(rx - 4, ry - 5, rx - 9 - sw * 0.5, ry + 3, rx - 8 - sw * 0.9 - tp * 0.4, ry + 13)
+        g.bz(rx - 8 - sw * 1.2 - tp * 0.8, ry + dr * 0.8, rx - 5 - sw * 1.4 - tp, ry + dr, rx - 3.5 - sw * 1.5 - tp, ry + dr + 2)
+        g.q(rx - 0.5 - sw * 0.9 - tp * 0.5, ry + dr * 0.6, rx + 2, ry + 12)
+        g.bz(rx + 4, ry + 7, rx + 4, ry + 1, rx + 2.5, ry - 3.5)
       }, tone.hair, sh)
-      g.fine(rx - 3, ry - 3, rx - 10 - sw, ry - 1 - up * 0.4, rx - 15 - sw * 1.4, ry + 8 - up * 0.6, 1.5, tone.hairL)
-      g.fine(rx - 6, ry + 1, rx - 11 - sw * 1.2, ry + 5, rx - 14 - sw * 1.6 - tp * 0.5, ry + 11 - up * 0.6, 0.8, tone.hairS)
+      g.fine(rx - 2, ry - 2, rx - 6 - sw * 0.5, ry + 6, rx - 5.5 - sw * 1.1 - tp * 0.5, ry + dr - 3, 1.2, tone.hairL)
+      g.fine(rx - 5, ry + 2, rx - 7 - sw * 0.8, ry + 10, rx - 6.5 - sw * 1.3 - tp * 0.6, ry + dr - 1, 0.8, tone.hairS)
       // bağ
       blob(c, () => g.ell(rx + 1, ry - 1.2, 2.2, 3.8, -0.3), band)
     } else {

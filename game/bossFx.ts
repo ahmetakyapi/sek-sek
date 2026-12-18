@@ -8,7 +8,7 @@
  * hale (şehir rengi ne olursa olsun tehlike kırmızısı halka: düşmandaki kırmızı haleyle aynı dil) ve çekirdek (hacimli, dönen
  * ayrıntı). Yerdeki hedefte dıştan içe daralan halka "buraya düşecek" der; yağmur sütununda aşağı akan oklar.
  */
-import { BOSS, airFor, type Boss } from './boss'
+import { BOSS, airFor, platePoints, type Boss } from './boss'
 import { cbc } from './colorBlind'
 import type { Projectile } from './sim'
 import type { CityKey } from './types'
@@ -20,7 +20,25 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   zonguldak: ['#2a2630', '#f2a12e'],
   // Yeti kar kütlesi (beyaz, buz mavisi iz); Kum Akrebi kum topu (kızıl kum, altın)
   kathmandu: ['#f4f8ff', '#a8d4ee'],
+  // Carnival Snowman snowballs (white, carnival-red trace)
+  quebec: ['#f6fbff', '#d8403a'],
+  // Çini Simurg tile shards and feathers (Isfahan turquoise, lapis gold line)
+  isfahan: ['#2fb4c4', '#e8c25a'],
   petra: ['#e0b070', '#9a5a2a'],
+  // Altın Kaplumbağa lotus tomurcuğu fırlatır (pembe tomurcuk, altın uç)
+  hanoi: ['#f08aa8', '#f6d060'],
+  // Çöl Şahini tüy fırlatır (kum rengi tüy, altın uç)
+  dubai: ['#d9b27a', '#fff0c8'],
+  // Wawel Ejderi ateş topu (kızıl turuncu, altın iz)
+  krakov: ['#ff7a2a', '#ffd86a'],
+  // Çeşme Maskaronu su topu (Adriyatik mavisi, köpük); Dev Seta spor topu (ocak toz, açık krem)
+  dubrovnik: ['#5cc0ec', '#e8fbff'],
+  // Kurşun Asker oyuncak güllesi (kırmızı-altın top); Kale İguanası mango çekirdeği (kahve, sarı lif);
+  // Liman Pelikanı balığı (gümüş mavi, beyaz)
+  kopenhag: ['#d8382e', '#f6d060'],
+  cartagena: ['#7a4a22', '#e8c040'],
+  valparaiso: ['#a8c4d8', '#f2f6fa'],
+  sevilla: ['#d8a45c', '#f6e6b8'],
   aksaray: ['#efe4cc', '#b8302e'],
   hakkari: ['#9fd8f2', '#e8f8ff'],
   // Su Çarkı kova suyu (mavi damla); Kanatlı Denizatı inci (sedef); Yaban Keçisi karlı kaya (gri, tepesi kar); Büryan Kuyusu köz
@@ -222,6 +240,13 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     c.restore()
     return
   }
+  if (b.move === 'teleport' && b.state === 'attack' && b.hidden) {
+    // ışınlanma sürerken iniş yeri yerde belli kalır
+    c.save()
+    target(c, (b.tx + b.w / 2 - cx) * sc, (b.floor - 0.5 - cy) * sc, sc, t, 1)
+    c.restore()
+    return
+  }
   if (b.state !== 'warn' || b.hidden) return
   const X = (x: number) => (x - cx) * sc
   const Y = (y: number) => (y - cy) * sc
@@ -276,6 +301,34 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     c.fill()
     c.stroke()
   }
+  if (b.move === 'quake') {
+    // çatlayacak zemin parçası: yerde çatlak çizgileri ve toz; parça genişliği tehlikenin genişliğidir
+    for (const x of cues) {
+      const hw = (BOSS.quakeW / 2) * sc
+      c.fillStyle = rgba('#3a1a20', 0.16 + 0.22 * k)
+      c.fillRect(X(x) - hw, fy - 1.4 * sc, hw * 2, 2.6 * sc)
+      c.strokeStyle = rgba(cbc('#e5484d'), 0.5 + 0.4 * k)
+      c.lineWidth = Math.max(1, sc * 0.8)
+      c.beginPath()
+      for (let i = 0; i < 5; i++) {
+        const bx = X(x) - hw + ((i + 0.5) / 5) * hw * 2
+        const w = Math.sin(t * 30 + i * 2.1) * k * sc
+        c.moveTo(bx, fy - 1.2 * sc)
+        c.lineTo(bx + 1.8 * sc + w, fy)
+        c.lineTo(bx - 1.2 * sc, fy + 1.4 * sc)
+      }
+      c.stroke()
+    }
+  }
+  if (b.move === 'summon') {
+    // doğuş halkaları: içe dönen küçük kıvılcımlar
+    for (const x of cues) {
+      for (let i = 0; i < 4; i++) {
+        const a = t * 5 + (i * Math.PI) / 2
+        sparkle(c, X(x) + Math.cos(a) * 6 * sc, fy - 4 * sc + Math.sin(a) * 2.4 * sc, 1.8 * sc, a, rgba('#fff0c8', 0.5 + 0.4 * k))
+      }
+    }
+  }
   for (const x of cues) target(c, X(x), fy, sc, t, k)
   if (b.move === 'sweep') {
     // yer dalgası gelecek: boss'un iki yanında yere yayılan üç ok, dışa doğru kayar
@@ -325,11 +378,68 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
   c.lineJoin = 'round'
   c.lineCap = 'round'
   for (const q of shots) {
-    if (q.towel || q.w <= 6) continue
+    if (q.towel || (q.w <= 6 && q.kind !== 'quake')) continue
     const px = q.x + q.w / 2
     const py = q.y + q.h / 2
     const vy = q.vy ?? 0
     const seed = (q.land ?? q.x) * 0.37
+    if (q.kind === 'quake') {
+      // çöken zemin: yerden fırlayan koyu çatlak dikenleri; ömrü bitmeye yakın sönük
+      const base = Y(q.y + q.h)
+      const fade = Math.min(1, (q.life ?? 1) / 0.25)
+      c.fillStyle = rgba('#2a1a26', 0.9 * fade)
+      c.strokeStyle = rgba(red, 0.85 * fade)
+      c.lineWidth = Math.max(1, sc * 0.8)
+      c.beginPath()
+      c.moveTo(X(q.x), base)
+      c.lineTo(X(q.x + q.w * 0.25), base - q.h * sc * 0.55)
+      c.lineTo(X(q.x + q.w * 0.5), base - q.h * sc * (1 + 0.12 * Math.sin(t * 26 + seed)))
+      c.lineTo(X(q.x + q.w * 0.75), base - q.h * sc * 0.6)
+      c.lineTo(X(q.x + q.w), base)
+      c.closePath()
+      c.fill()
+      c.stroke()
+      continue
+    }
+    if (q.kind === 'minion') {
+      // yardımcı: yumuşak, sevimli ama tehlikeli küçük yaratık; yürüdükçe sekerek gider, kırmızı hale taşır
+      const d = Math.sign(q.vx) || 1
+      const hop = Math.abs(Math.sin(t * 9 + seed)) * 1.6
+      const mx = X(px)
+      const my = Y(q.y + q.h - hop)
+      c.fillStyle = rgba(red, 0.28)
+      c.beginPath()
+      c.ellipse(mx, my - q.h * 0.4 * sc, (q.w * 0.62) * sc, (q.h * 0.7) * sc, 0, 0, Math.PI * 2)
+      c.fill()
+      c.fillStyle = fill
+      c.strokeStyle = '#1e1626'
+      c.lineWidth = Math.max(1, sc * 0.8)
+      c.beginPath()
+      c.ellipse(mx, my - q.h * 0.42 * sc, (q.w * 0.5) * sc, (q.h * 0.5) * sc, 0, 0, Math.PI * 2)
+      c.fill()
+      c.stroke()
+      c.fillStyle = 'rgba(40,24,60,0.26)'
+      c.beginPath()
+      c.ellipse(mx + d * sc, my - q.h * 0.25 * sc, q.w * 0.4 * sc, q.h * 0.28 * sc, 0, 0, Math.PI)
+      c.fill()
+      // göz: yürüdüğü yöne bakar
+      c.fillStyle = '#fff8e8'
+      c.beginPath()
+      c.arc(mx + d * 2.2 * sc, my - q.h * 0.55 * sc, 1.5 * sc, 0, Math.PI * 2)
+      c.fill()
+      c.fillStyle = '#1e1626'
+      c.beginPath()
+      c.arc(mx + d * 2.7 * sc, my - q.h * 0.55 * sc, 0.7 * sc, 0, Math.PI * 2)
+      c.fill()
+      // üstünde "bas" oku: ezilebileceği okunur
+      c.fillStyle = rgba('#fff4dc', 0.85)
+      c.beginPath()
+      c.moveTo(mx, my - (q.h + 2 + Math.sin(t * 8) * 0.8) * sc + 3 * sc)
+      c.lineTo(mx - 2 * sc, my - (q.h + 2 + Math.sin(t * 8) * 0.8) * sc)
+      c.lineTo(mx + 2 * sc, my - (q.h + 2 + Math.sin(t * 8) * 0.8) * sc)
+      c.fill()
+      continue
+    }
     if (q.land !== undefined && q.floor !== undefined) {
       // düşeceği yerde gölge: yaklaştıkça koyulaşır ve genişler; çevresinde içe daralan tehlike halkası
       const k = q.kind === 'rain' ? Math.max(0, Math.min(1, 1 - (q.floor - q.y - q.h) / BOSS.rainDrop)) : Math.max(0, Math.min(1, 1 - Math.abs(q.land - px) / 260))
@@ -480,6 +590,96 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
     c.arc(X(px - 1.4), Y(py - 1.6), 1.1 * sc, 0, Math.PI * 2)
     c.fill()
     sparkle(c, X(px - r * 0.6), Y(py - r * 0.8), 2.4 * sc, t * 5 + seed, 'rgba(255,248,226,0.9)')
+  }
+  c.restore()
+}
+
+/**
+ * Yeni hamlelerin ve öfke evresinin genel görünümü (boss'tan bağımsız; 18 Aralık 2026): kalkan baloncuğu ve arenanın iki
+ * ucundaki plakalar (basılan plaka yanar), öfke evresinin kızıl ışığı ve kıvılcımları, ışınlanırken kaybolan boss'un yerinde
+ * bırakıp gittiği halka. `behind` boss'tan önce (arkada kalan ışık), sonra çağrılırsa ön katman (kalkan) çizilir.
+ */
+export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number, t: number, front: boolean) {
+  if (b.state === 'sleep' || b.state === 'down' || b.hidden) return
+  const X = (x: number) => (x - cx) * sc
+  const Y = (y: number) => (y - cy) * sc
+  const mx = X(b.x + b.w / 2)
+  const my = Y(b.y + b.h / 2)
+  c.save()
+  if (!front && b.furious) {
+    // öfke: gövdenin arkasında kızıl ışık nabzı ve yükselen kıvılcımlar
+    const pulse = 0.5 + 0.5 * Math.sin(t * 6)
+    const r = Math.max(b.w, b.h) * (0.95 + 0.12 * pulse) * sc
+    const g = c.createRadialGradient(mx, my, r * 0.2, mx, my, r)
+    g.addColorStop(0, rgba(cbc('#ff6a3c'), 0.34 + 0.12 * pulse))
+    g.addColorStop(1, rgba('#ff6a3c', 0))
+    c.fillStyle = g
+    c.beginPath()
+    c.arc(mx, my, r, 0, Math.PI * 2)
+    c.fill()
+    for (let i = 0; i < 5; i++) {
+      const u = (t * 0.7 + i / 5) % 1
+      sparkle(c, mx + Math.sin(i * 2.4 + t) * b.w * 0.5 * sc, my + (b.h * 0.4 - u * b.h * 1.5) * sc, 1.6 * sc, t * 3 + i, rgba('#ffd9a0', 0.8 * (1 - u)))
+    }
+  }
+  if (!front && b.move === 'teleport' && b.state === 'warn') {
+    // ışınlanmadan önce gövde parıldar: halka daralır
+    const k = Math.min(1, Math.max(0, 1 - b.timer / BOSS.tpWarn))
+    c.strokeStyle = rgba('#d9c4ff', 0.3 + 0.5 * k)
+    c.lineWidth = Math.max(1, sc * 0.8)
+    c.beginPath()
+    c.ellipse(mx, my, (b.w * (1.1 - 0.4 * k)) * sc, (b.h * (1.1 - 0.4 * k)) * sc, 0, 0, Math.PI * 2)
+    c.stroke()
+  }
+  if (b.move === 'shield' && b.shield) {
+    if (!front) {
+      // plakalar yerde: basılan yanık (altın), basılmayan soluk halka + yukarı ok
+      const fy = Y(b.floor - 0.5)
+      platePoints(b).forEach((x, i) => {
+        const on = ((b.plates ?? 0) >> i) & 1
+        const pulse = 0.5 + 0.5 * Math.sin(t * 8 + i * 1.7)
+        const px = X(x)
+        const hw = (BOSS.plateReach - 2) * sc
+        c.fillStyle = on ? rgba('#ffd36a', 0.85) : rgba('#7ad8ff', 0.25 + 0.2 * pulse)
+        c.strokeStyle = on ? 'rgba(90,60,10,0.9)' : 'rgba(30,50,80,0.85)'
+        c.lineWidth = Math.max(1, sc * 0.8)
+        c.beginPath()
+        c.roundRect(px - hw, fy - 2.2 * sc, hw * 2, 3.2 * sc, 1.2 * sc)
+        c.fill()
+        c.stroke()
+        if (!on) {
+          // basılmamış plaka: üstünde aşağı bakan ok
+          const ay = fy - (9 + 2 * Math.sin(t * 7)) * sc
+          c.fillStyle = rgba('#e8f8ff', 0.92)
+          c.beginPath()
+          c.moveTo(px, ay + 4 * sc)
+          c.lineTo(px - 3 * sc, ay)
+          c.lineTo(px + 3 * sc, ay)
+          c.closePath()
+          c.fill()
+        }
+      })
+    } else {
+      // kalkan baloncuğu: yarı saydam, kenarda parlak yay, içte soluk beyaz; süre biterken titrer
+      const left = Math.max(0, 1 - (b.aux ?? 0) / BOSS.shieldMax)
+      const wob = b.state === 'tired' ? 0 : left < 0.2 ? Math.sin(t * 40) * 0.5 : 0
+      const r = Math.max(b.w, b.h) * 0.85 * sc
+      const g = c.createRadialGradient(mx - r * 0.3, my - r * 0.35, r * 0.1, mx, my, r)
+      g.addColorStop(0, 'rgba(240,250,255,0.35)')
+      g.addColorStop(1, 'rgba(110,190,255,0.16)')
+      c.fillStyle = g
+      c.beginPath()
+      c.arc(mx + wob * sc, my, r, 0, Math.PI * 2)
+      c.fill()
+      c.strokeStyle = 'rgba(210,240,255,0.8)'
+      c.lineWidth = Math.max(1.5, sc * 1.1)
+      c.stroke()
+      c.strokeStyle = 'rgba(255,255,255,0.7)'
+      c.lineWidth = Math.max(1, sc * 0.9)
+      c.beginPath()
+      c.arc(mx + wob * sc, my, r * 0.82, Math.PI * 1.15, Math.PI * 1.55)
+      c.stroke()
+    }
   }
   c.restore()
 }

@@ -14,6 +14,7 @@
  */
 import type { LevelDef } from '../game/types'
 import { PHYS, World, restore, snapshot } from '../game/sim'
+import { platePoints } from '../game/boss'
 import { emptyInput, type Input } from '../game/types'
 
 const DT = 1 / 120
@@ -80,6 +81,20 @@ function score(w: World, hp0: number, deaths0: number): number {
   let s = (hp0 - hpSum(w)) * 600
   const b = target(w)
   if (!b) return s + 600
+  // kalkan açıkken (shield): basılamaz; plakalara git (yanmayan en yakın plaka), kırılınca yorgun boss'a basılır
+  if (b.shield) {
+    const cx = p.x + p.w / 2
+    const open = platePoints(b).filter((_, i) => !((b.plates ?? 0) & (1 << i)))
+    const near = open.length ? Math.min(...open.map((x) => Math.abs(cx - x))) : 0
+    s -= near * 5
+    s += (2 - open.length) * 2500
+    for (const q of w.projectiles) if (Math.abs(q.x - p.x) < 20 && Math.abs(q.y - p.y) < 28) s -= 30
+    return s
+  }
+  // kalkan kırıldı: iki plakanın ödülü korunur (yoksa kırmak, plakada beklemekten düşük puan alır)
+  if (b.move === 'shield' && (b.state === 'tired' || b.state === 'hurt')) s += 5000
+  // yardımcılar (summon): öldürülen ödüllü
+  s += w.projectiles.filter((q) => q.kind === 'minion' && (q.life ?? 1) <= 0).length * 40
   // ikinci boss da varsa: öbürünün saldırısından uzak dur
   for (const o of alive(w)) if (o !== b && o.state !== 'tired' && o.state !== 'sleep') s -= Math.max(0, 48 - Math.abs(p.x + p.w / 2 - (o.x + o.w / 2))) * 0.8
   const dx = Math.abs(p.x + p.w / 2 - (b.x + b.w / 2))
@@ -175,7 +190,20 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
 
 if (process.argv[1]?.endsWith('bossbot.ts')) {
   // AYNA=1: Ayna Yolu'nun aynalanmış arenasında dövüşür
-  void Promise.all([import('../game/levels'), import('../game/mirror'), import('../game/boss')]).then(([{ ALL_LEVELS: LEVELS }, { mirrorLevel }, { BOSSES }]) => {
+  // Geçici deneme boss'u (kayıt değişmez): MOVES=shield,quake [FURY=summon] [TIER=3] npx tsx scripts/bossbot.ts <şehir>
+  // süreç içinde o şehrin boss'unu değiştirir; levels içe aktarılmadan önce uygulanır (arena hamleye göre kurulur)
+  const patch = async () => {
+    const { BOSSES } = await import('../game/boss')
+    const id = process.argv[2] as keyof typeof BOSSES
+    if (id && process.env.MOVES) {
+      const d = BOSSES[id]
+      d.moves = process.env.MOVES.split(',') as typeof d.moves
+      if (process.env.FURY) d.fury = process.env.FURY as typeof d.fury
+      if (process.env.TIER) d.tier = Number(process.env.TIER) as 1 | 2 | 3
+      if (process.env.HP) d.hp = Number(process.env.HP)
+    }
+  }
+  void patch().then(() => Promise.all([import('../game/levels'), import('../game/mirror'), import('../game/boss')])).then(([{ ALL_LEVELS: LEVELS }, { mirrorLevel }, { BOSSES }]) => {
     const only = process.argv[2]
     const show = (r: BotResult) => (r.won ? `${String(Math.round(r.seconds)).padStart(3)} sn, ${r.deaths} düşüş` : `yenemedi (kalan can ${r.hpLeft}, ${r.deaths} düşüş)`)
     let fail = false

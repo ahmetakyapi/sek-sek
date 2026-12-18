@@ -293,6 +293,26 @@ export const SCALES: Record<CityKey, Makam> = {
   kathmandu: { root: 62, steps: [0, 2, 5, 7, 7, 9, 9, 12] },
   // Petra: La üzerinde hicaz benzeri dizi (küçük ikili, artık ikili, büyük üçlü): kızıl kayanın sıcak, gizemli ve ağır sesi
   petra: { root: 57, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Kopenhag: Sol üzerinde lidyen (artık dördüncü): Tivoli'nin müzik kutusu ve karusel şarkısının ışıklı, oyuncak gibi parlak sesi
+  kopenhag: { root: 55, steps: [0, 2, 4, 6, 7, 9, 11, 12] },
+  // Dubrovnik: Re üzerinde majör, dördüncü derece yerinde (Dalmaçya klapa şarkılarının açık, üç sesli ve sıcak sesi); yüksek kök, deniz havası
+  dubrovnik: { root: 62, steps: [0, 2, 4, 5, 7, 9, 11, 12] },
+  // Sevilla: Mi üzerinde frigyen (küçük ikili, küçük üçlü): flamenko gitarın kuru, sıcak ve hafif hüzünlü sesi; boş perde yok, kök alçak
+  sevilla: { root: 52, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
+  // Krakov: Si üzerinde dorik (küçük üçlü, büyük altılı): hejnał borusunun serin, açık ve biraz eski çağ sesi
+  krakov: { root: 59, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Québec: Re üzerinde dorik (küçük üçlü, büyük altılı): Fransız-Kanada kemanının ve kış karnavalı reel'inin ayaz, dans ettiren sesi
+  quebec: { root: 50, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Cartagena: La üzerinde minör pentatonik (cumbia'nın gaita flütü ve davul ezgisi): sıcak, sallanan ve Karayip tembelliğinde; boş perdeler üst komşuyu tekrarlar
+  cartagena: { root: 57, steps: [0, 3, 5, 7, 10, 12, 15, 15] },
+  // Valparaíso: Fa üzerinde miksolidyen (küçük yedili): cueca'nın mendilli, tepelere tırmanan ve biraz hüzünlü neşeli sesi
+  valparaiso: { root: 53, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Hanoi: La üzerinde Vietnam pentatoniği (do re fa sol la; ca trù ve đàn bầu sesi): sulu, ince ve sakin; boş perdeler bir üst komşuyu tekrarlar
+  hanoi: { root: 57, steps: [0, 2, 5, 7, 9, 12, 14, 14] },
+  // İsfahan: Mi üzerinde frig dizisi (küçük ikili, küçük üçlü): Şur dastgâhının tar ve santur sesine yakın, loş ve zarif; alçak kök, derin kubbe yankısı
+  isfahan: { root: 52, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
+  // Dubai: Re üzerinde armonik minör (küçük üçlü, büyük yedili): Körfez'in nehavend tadı, ud ve darbuka çağrışımı; sıcak ve hafif ağır
+  dubai: { root: 50, steps: [0, 2, 3, 5, 7, 8, 11, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

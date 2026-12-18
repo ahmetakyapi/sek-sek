@@ -32,7 +32,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 - Hareketler: `charge` (toslar, duvarda sersemler) · `dive` (gölgesi düşer, dalar) · `hop` (üç sıçrar, yorulur) ·
   `burrow` (toprak kabarır, çıkar, savurur) · `throw` (üç kavisli atış, soluklanır) · `sweep` (yere vurur, yerden dalga) ·
   `rain` (işaretli sütunlara gökten yağar) · `volley` (yay çizen üçlü atış). Yeni hareket eklemek kural
-  değişikliğidir: işaret süresi en az 0,6 sn, yorgunluk en az 2 sn olsun.
+  değişikliğidir: işaret süresi en az 0,6 sn, yorgunluk en az 2 sn olsun (dört yeni hamle için aşağıdaki "Dört yeni hamle" maddesi).
 - **Yeni hareketler (5 Aralık 2026, kullanıcı: boss'ların yetenekleri ve atışları çok daha iyi olsun).** Üçü de yerinde durur,
   oyuncuya bakar, açık işaretle başlar, her salvodan önce yeni işaret verir, sonunda yorulur (`BOSS.tired` 2,0 sn). Sabitler `BOSS`ta:
 
@@ -50,6 +50,33 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   (sonsuza dek kaymaz). (6) Yükseklik karışmaz: dalga hep atlanır, yağmur ve üçlü atış hep yanlara kaçılır.
   İlk eklenenler: Edirne `sweep` (davul gümbürtüsü), Erzurum `sweep` (çığ), Ankara `rain` + `volley` (evrak, mühür), Nevşehir
   `rain` (kum torbası), Sivas `rain` (buz sarkıtı), Kayseri `volley` (mantı). `moves[0]` değişmedi (arenanın sahanlığı ona bağlı).
+- **Dört yeni hamle ve öfke evresi (18 Aralık 2026, kullanıcı: yeni boss'lar değişik yetenek ve durumlar taşısın).** Kural aynı (işaret →
+  saldırı → yorgunluk → üstüne bas); hamleler yalnız **kaydında yazan** boss'ta çalışır, eski sekiz hamlenin ve eski şehirlerin hiçbir süresi
+  değişmedi. **Yeni boss'lar (bu tarihten sonra eklenenler) bu dördünden ve öfke evresinden (`fury`) en az birini taşır**; Kolay (kademe 1)
+  şehirde kullanma (botlar ≤ 2 düşüş şartını tutturamıyor), Orta ve üstünde kullan. Sabitler `BOSS`ta, kanıt `tests/boss.test.ts` "yeni hamleler".
+
+  | Hamle | İşaret | Kaçış / çözüm (tabelada söylenir) | Süre | Arena gereği |
+  |---|---|---|---|---|
+  | `shield` (mantık: mekanikle birlikte) | 0,9 sn: boss havalanır, kalkan baloncuğu belirir, arenanın iki ucundaki plakalar yanar | Kalkan açıkken basılamaz. **İki plakaya da bas** (her biri ayakta durup merkezi 14 px içinde olmak): kalkan kırılır, boss yanına çöker ve 2,6 sn yorulur. Boss bu sırada işaretli (0,7 sn) yağmur sütunları yollar; plakaların çevresi güvenli. 9 sn'de bitirilemezse kalkan açık kalır, boss 1,2 sn dinlenir (basış sayılmaz) ve hamle baştan başlar: kilitlenme yok | ~5-9 + 2,6 | Yok (plakalar arenanın uçlarından türer, karo gerekmez) |
+  | `summon` | 0,8 sn: iki ucta halka ve kıvılcım | İki yaratık oyuncuya yürür (34/40/46 px/sn). **Üstlerine bas** (ezilir, oyuncu seker) ya da kaç; ikisi de ölünce boss hemen yorulur, yoksa 5,5 sn sonra kaybolurlar | 3-5,5 + 2 | Yok |
+  | `quake` | 0,95 sn (zincirde 0,7): işaretli 56 px'lik zemin parçalarında çatlaklar, yerde halka | Parçalar 0,9 sn dikenlenir; **aradaki boşlukta dur ya da sahanlığa çık**. Parçalar arası ≥ 1,2 parça boşluk. Kademe 1-2: 2 dalga × ≤2 parça, 3: 3 dalga × ≤3 parça | 3,5-5,5 + 2 | **Sahanlık** (`finales/index.ts`: ilk hamle `charge` ya da kayıtta `quake`/`fury: 'quake'` varsa otomatik) |
+  | `teleport` | 0,8 sn: gövde parıldar, iniş yeri yerde halka | Boss kaybolur (0,45 sn, dokunulmaz), işaretli yere çıkar ve iner; iki yana şok dalgası: **halkadan çekil, dalgayı atla**. Kademe 3 bir kez daha ışınlanır (0,5 sn işaret) | 2,5-4 + 2 | Yok |
+
+  **Öfke evresi (`BossDef.fury`, durum):** can asıl canın yarısına inince (vuruş anında `bossFx fury`: "Öfke Evresi!", kızıl ışık, uğultu)
+  boss %12 hızlanır, hamleler arası %15 kısalır ve hamle listesine `fury` hamlesi eklenir. İşaret ve yorgunluk kısalmaz. Yalnız `fury` yazılı
+  boss'ta.
+
+  Tasarım kuralları: (1) her hamle kendi işaretiyle başlar, işaret ≥ 0,6 sn; (2) çözüm tabelada tek cümleyle söylenir; (3) mantık hamlesi
+  (`shield`) bir arena mekaniğiyle (plaka) birlikte çalışır ve kilitlenmez; (4) tehlike yerleri işaret başında seçilir, işaret boyunca
+  değişmez (`bossCues`); (5) zayıf oyuncu botu geçer, boss süresi `BOSS_TIME` ≤ 45 sn (aşarsa hamle sayısını ya da canı azalt; ölçü: kalkan ~8 sn,
+  diğerleri ~4-6 sn / can); (6) rastgelelik yok.
+  **Tabela kalıbı (TR + EN, `taunt`):** "Kalkanını açınca iki plakaya da bas; kırılınca üstüne bas!" / "When its shield rises, step on both plates; stomp it once it breaks!" ·
+  "İki yardımcı çağırır: üstlerine bas ya da kaç. Yorulunca üstüne bas!" / "It calls two minions: stomp them or run. Stomp it once it tires!" ·
+  "Yer çatlayınca sahanlığa çık ya da boşlukta dur!" / "When the ground cracks, climb the ledge or stand in the gaps!" ·
+  "Işınlanacağı halkadan çekil, dalgayı atla!" / "Leave the ring it will land on, then hop the wave!" · öfke: "Yarı canda öfkelenir: …"/"At half health it rages: …".
+  **Hangi şehir fikrine hangisi:** kalkan, zırh, kapı, cam, kubbe → `shield`; kalabalık, sürü, çırak, yavru, arı → `summon`; deprem, çökme, buz, zemin → `quake`; ışık, ayna, duman, tüy, kapı ışığı → `teleport`.
+  Geçici deneme (kayıt değişmeden): `MOVES=shield,quake FURY=summon TIER=3 HP=5 npx tsx scripts/bossbot.ts <şehir>` o şehrin boss'unu süreç içinde değiştirir.
+  Genel çizim `game/bossFx.ts` (`drawBossAura`: kalkan, plakalar, öfke ışığı; mermi türleri `minion`, `quake`); sesler `bossFx:*` (davulsuz).
 - **Atışların görünüşü (5 Aralık 2026).** Boss mermileri ön tamponda piksel top değil, ekran çözünürlüğünde boyalı vektör
   (`game/bossFx.ts` `drawBossShots`, `render.ts` `drawBossHD` çağırır): hızından türeyen iz (geçmiş konumlar, rastgelelik yok),
   yumuşak hale, saate bağlı dönen parıltı, düşeceği yerde büyüyen gölge; dalgalar zeminden kabaran tepe + köpük + ardında toz

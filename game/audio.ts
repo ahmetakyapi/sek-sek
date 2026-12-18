@@ -707,6 +707,18 @@ export class Sound {
         ;[0, 0.07, 0.13].forEach((d) => this.noise(0.06, 0.018, 1800 * vary, now + d, 0.9, 'bandpass'))
         this.chime(this.scaleNote(4, 1), 0.025, now + 0.08, 0.3)
         return this.chime(this.scaleNote(7, 1), 0.025, now + 0.2, 0.4)
+      case 'funiBell':
+        // funicular boarded: two soft brass bell strokes, a fifth apart in the scale (calm, no alarm)
+        this.chime(this.scaleNote(2, 1), 0.04, now, 0.5)
+        return this.chime(this.scaleNote(6, 1), 0.035, now + 0.2, 0.6)
+      case 'funiGo':
+        // funicular leaves: a low cable hum that rises a little and a muffled clunk of the brake letting go
+        this.tone(110 * vary, 0.45, 'sine', 0.04, 40, now)
+        return this.noise(0.25, 0.015, 600, now, 0.5, 'lowpass')
+      case 'swingGrab':
+        // rope handle grabbed: a short rope rustle and one soft chime
+        this.noise(0.1, 0.02, 1500 * vary, now, 0.8, 'bandpass')
+        return this.chime(this.scaleNote(4, 1), 0.03, now + 0.05, 0.35)
       case 'perfect':
         ;[0, 4, 7, 12].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.05, now + i * 0.04, 0.35))
         return
@@ -770,6 +782,25 @@ export class Sound {
         // öfke: pes, kısık, iki kez kabaran uğultu (davulsuz)
         this.tone(62, 0.45, 'sine', 0.09, -8, now)
         return this.tone(58, 0.5, 'sine', 0.08, -6, now + 0.32)
+      case 'bossFx:shieldUp':
+        return this.chime(this.scaleNote(2, 2), 0.04, now, 0.9)
+      case 'bossFx:shieldBreak':
+        this.chime(this.scaleNote(9, 2), 0.06, now, 0.5)
+        return this.chime(this.scaleNote(4, 2), 0.05, now + 0.08, 0.7)
+      case 'bossFx:shieldFizzle':
+        return this.tone(150, 0.3, 'sine', 0.05, -30, now)
+      case 'bossFx:summon':
+        return this.chime(this.scaleNote(0, 1), 0.05, now, 0.8)
+      case 'bossFx:quake':
+        return this.tone(52, 0.5, 'sine', 0.11, -14, now)
+      case 'bossFx:vanish':
+        return this.tone(520, 0.25, 'sine', 0.04, 260, now)
+      case 'bossFx:appear':
+        return this.tone(780, 0.25, 'sine', 0.04, -260, now)
+      case 'bossFx:fury':
+        // öfke evresi: bossRage'den daha derin, uzun uğultu (davulsuz, ses.md)
+        this.tone(55, 0.7, 'sine', 0.1, -6, now)
+        return this.tone(82, 0.7, 'sine', 0.06, 12, now + 0.2)
       case 'bossHit':
         this.chime(this.scaleNote(4, 1), 0.06, now, 0.4)
         return this.chime(this.scaleNote(7, 1), 0.06, now + 0.07, 0.5)

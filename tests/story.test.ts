@@ -142,6 +142,7 @@ describe('Hikâye Gezisi: kayıt', () => {
 
   it('kaydın boyutu küçük kalır: tüm kişiler tam dolu', () => {
     const full = Object.fromEntries(STORY_KEYS.map((k) => [k, 31]))
-    expect(JSON.stringify(full).length).toBeLessThan(6000)
+    // grows with each city; the cloud save cap (api/players/save MAX) is 256k, so this only guards against a runaway key format
+    expect(JSON.stringify(full).length).toBeLessThan(8000)
   })
 })

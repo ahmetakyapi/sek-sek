@@ -366,6 +366,58 @@ export interface Kite {
   lonely: number
 }
 
+/**
+ * Fünikülerler (`Ç` kabin, `İ` hat sonu; Valparaíso'nun ascensor'ları, Québec'in Funiculaire'i; 18 Aralık 2026): 45° (1 karo yatay : 1 karo
+ * dikey) eğimli rayda giden, hep yatay duran kabin. Bir satırdaki bitişik `Ç` karoları tek kabindir (2-4 karo). Karo kabinin yeridir:
+ * güverte karonun ALT kenarındadır (alttaki katı karonun üstüyle aynı hizada: istasyon zeminden yürünerek binilir). Hat köşegen boyunca
+ * kabinin GERİDEKİ karosundan (sağa giderken sol, sola giderken sağ karo) `İ` karosuna dek uzanır (sırayla sağ-yukarı, sol-yukarı, sağ-aşağı, sol-aşağı köşegende ilk `İ`; arada
+ * katı karo ya da `maxRun` karodan uzak olamaz). `İ` o geri karonun varacağı karodur. Kabin üstüne binen oyuncuyla `board` sn
+ * sonra (üstünde biri kalmazsa sayaç sıfırlanır) her eksende `speed` px/sn (köşegende ~90) hattın sonuna gider, en az `rest` sn bekler;
+ * yolcusuz `lonely` sn sonra `back` px/sn ile evine döner (dönen kabine binen durakta yeniden kalkar). Üstünden zıplayan kabinin
+ * yatay hızının `carry` katını alır (yukarı giderken ayrıca platform kuralı: dikey hızın yarısı). Üstündekini taşa sokmaz (tavana
+ * sürülürse kabinden düşer). Ölünce kabinler evine döner. Ölçü ve harita yazımı: `.claude/rules/bolumler.md`.
+ */
+export const FUNI = { speed: 64, back: 96, board: 0.8, rest: 1, lonely: 2.5, maxRun: 16, carry: 0.6 }
+
+/**
+ * Sarkaç halat / salıncak (`ö`, `Ö`; Kopenhag Tivoli'nin salıncakları, Cartagena limanının gemi halatları; 18 Aralık 2026): tavandaki bir
+ * noktaya asılı, saate bağlı sallanan halat. Bir sütundaki üst üste `ö` (ya da `Ö`) karoları tek halattır: en üstteki karonun tepesinin
+ * 2 px altı askı noktası, en alttaki karonun tepesinin 2 px altı tutamağın dinlenme yeridir (uzunluk = (karo sayısı - 1) × 16 px, en az 3
+ * karo, en çok 12). `ö` saat 0'da dikten sağa doğru, `Ö` ters evrede (sola doğru) başlar; aynalı haritada ikisi de ters. Açı yalnız
+ * saatten: θ = `amp` · sin(ω · clock + evre), ω = √(`grav` / uzunluk) (gerçek sarkaç gibi uzun halat yavaş). Havadaki oyuncunun gövdesinin
+ * üstü tutamağa değince (`reachX/reachUp/reachDown`, uçurtmadan cömert) tutunur (`Player.hang` 4) ve altında asılı sallanır. Zıplayınca
+ * (ya da ↓) halatın o anki teğetsel hızını (L · θ' · (cosθ, -sinθ)) alarak bırakır; zıplamada ayrıca `boost` px/sn yukarı itilir ve
+ * `keep` sn havada az döner (FLING_CONTROL), basılan yön ±40 px/sn. Dash da bırakır (hızsız). Taşırken taşa girecekse elinden kayar.
+ */
+export const SWING = { amp: 0.95, grav: 560, minLen: 3, maxLen: 12, reachX: 14, reachUp: 18, reachDown: 16, hang: 1, boost: 140, keep: 0.45 }
+
+/** sarkaç halat: askı noktası, uzunluk, ω, evre, işaret; anlık açı ve tutamağın yeri / hızı (saatten türer, anlık görüntüye girmez) */
+export interface Swing {
+  /** askı noktası (dünya pikseli) */
+  x: number
+  y: number
+  len: number
+  omega: number
+  phase: number
+  sign: 1 | -1
+  /** anlık açı (rad, dikten sağa artı) */
+  ang: number
+  /** tutamağın yeri */
+  hx: number
+  hy: number
+  /** tutamağın teğetsel hızı (px/sn) */
+  vx: number
+  vy: number
+}
+
+/** `t` anındaki sarkaç durumu (clock-based: oyuncu, çizim ve çözücü aynı işi görür) */
+export function swingAt(s: Pick<Swing, 'x' | 'y' | 'len' | 'omega' | 'phase' | 'sign'>, clock: number) {
+  const a = s.omega * clock + s.phase
+  const ang = s.sign * SWING.amp * Math.sin(a)
+  const av = s.sign * SWING.amp * s.omega * Math.cos(a)
+  return { ang, hx: s.x + s.len * Math.sin(ang), hy: s.y + s.len * Math.cos(ang), vx: s.len * av * Math.cos(ang), vy: -s.len * av * Math.sin(ang) }
+}
+
 /** tam zamanında yay: yaya inerken zıplama basılıysa (tampon içinde) sekiş bu kat güçlü */
 export const PERFECT_SPRING = 1.22
 
@@ -530,10 +582,12 @@ export interface Player extends Box {
   deadTimer: number
   runTime: number
   landTimer: number
-  /** 0: serbest · 1: halatta · 2: teleferikte · 3: uçurtmada (KITE) */
-  hang: 0 | 1 | 2 | 3
+  /** 0: serbest · 1: halatta · 2: teleferikte · 3: uçurtmada (KITE) · 4: sarkaç halatta (SWING) */
+  hang: 0 | 1 | 2 | 3 | 4
   /** tutunulan uçurtmanın sırası (World.kites); -1 yok */
   kite: number
+  /** tutunulan sarkaç halatın sırası (World.swings); -1 yok */
+  swing: number
   /** bambudan fırlayınca ya da uçurtmadan bırakınca kalan süre (sn): havada yön tuşu az döndürür (FLING_CONTROL) */
   fling: number
   /** halattan bırakıldıktan sonra yeniden tutma beklemesi */
@@ -576,8 +630,14 @@ export interface Portal extends Box {
 export interface Platform extends Box {
   /** x/y: gidip gelir · o: çember çizer (sema) · b: binince yükselen balon · h: horon halkası (ritimle zıplar) · f: yüzen ada (basınca batar) ·
    *  v: binilen araç · g: saat dişlisinin tepsisi (GEAR; cx, cy, r, a0: kolun açısı) ·
-   *  k: bambu yayının salı (BAMBOO; cx, cy: dik duruşta salın yeri, dir: fırlatma yönü, bend, bt; vt: son fırlatmadan beri sn) */
-  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v' | 'g' | 'k'
+   *  k: bambu yayının salı (BAMBOO; cx, cy: dik duruşta salın yeri, dir: fırlatma yönü, bend, bt; vt: son fırlatmadan beri sn) ·
+   *  n: fünikülerin kabini (FUNI; home/hy: evin x ve güverte y'si, dir: yatay yön, rise: dikey yön (-1 yukarı), run: hat uzunluğu (her eksende px);
+   *  durum vs/vt/vl araçtaki gibi) */
+  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v' | 'g' | 'k' | 'n'
+  /** fünikülerin evi (güverte y'si), dikey yönü ve hattın uzunluğu */
+  hy?: number
+  rise?: 1 | -1
+  run?: number
   /** bambu yayı: eğilme (0..1) ve gerili (dolu) kaldığı süre (sn) */
   bend?: number
   bt?: number
@@ -695,7 +755,9 @@ export interface Projectile extends Box {
   land?: number
   floor?: number
   /** boss'un yer dalgası (`sweep`) ya da gökten düşen yağmur nesnesi (`rain`): yalnız çizim için (fizik aynı mermi) */
-  kind?: 'wave' | 'rain'
+  kind?: 'wave' | 'rain' | 'minion' | 'quake'
+  /** kalan ömür (sn): bitince silinir (boss yardımcısı, sarsıntı dikeni) */
+  life?: number
 }
 
 export interface Pickup extends Box {
@@ -870,6 +932,11 @@ export class World {
   /** uçurtmalar (KITE) */
   readonly kites: Kite[] = []
   hasKite = false
+  /** sarkaç halatlar (SWING) */
+  readonly swings: Swing[] = []
+  hasSwing = false
+  /** fünikülerler (FUNI): kabinler platforms'ta (axis 'n') */
+  hasFuni = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
   private frostLast = -1
@@ -1082,6 +1149,27 @@ export class World {
             this.kites.push(this.makeKite(row, tx, ty))
             this.hasKite = true
             break
+          case 'Ç': {
+            // funicular cabin: adjacent cells in a row are one cabin; the line runs along a diagonal to the first `İ` (FUNI)
+            if (row[tx - 1] === ch) break
+            let n = 1
+            while (row[tx + n] === ch) n++
+            this.platforms.push(this.makeFunicular(map, tx, ty, n))
+            this.hasFuni = true
+            break
+          }
+          case 'ö':
+          case 'Ö': {
+            // swinging rope: a column of identical cells is one rope; the top cell is the anchor (SWING)
+            if (map[ty - 1]?.[tx] === ch) break
+            let n = 1
+            while (map[ty + n]?.[tx] === ch) n++
+            const len = Math.min(SWING.maxLen, Math.max(SWING.minLen, n) - 1) * T
+            const omega = Math.sqrt(SWING.grav / len)
+            this.swings.push({ x: px + T / 2, y: py + 2, len, omega, phase: ch === 'Ö' ? Math.PI : 0, sign: level.mirror ? -1 : 1, ang: 0, hx: 0, hy: 0, vx: 0, vy: 0 })
+            this.hasSwing = true
+            break
+          }
           case 'ş':
             // vals pisti: fizikte taş; yönü saatten (üstünde duranı updatePlayer bant gibi taşır)
             this.set(tx, ty, SOLID)
@@ -1255,6 +1343,7 @@ export class World {
     byX(this.checkpoints)
     byX(this.signs)
     byX(this.npcs)
+    if (this.hasSwing) this.updateSwings()
     this.start = start
     this.spawn = { ...start }
     this.exit = exit
@@ -1465,6 +1554,101 @@ export class World {
     const home = tx * T + T / 2
     const y0 = ty * T + 2
     return { home, end: home + dir * (dir > 0 ? right : left) * T, y0, dir, x: home, y: y0, v: 0, s: 0, lonely: KITE.lonely }
+  }
+
+  /**
+   * Funicular (FUNI): the deck sits on the bottom edge of the cabin cell; the line runs along the first diagonal (up-right, up-left,
+   * down-right, down-left) that reaches an `İ` cell before a solid tile or `maxRun` cells. No `İ` found: a parked, inert cabin.
+   */
+  private makeFunicular(map: string[], tx: number, ty: number, n: number): Platform {
+    const stop = (c: string | undefined) => c === undefined || VEHICLE_STOP.includes(c)
+    let dir: 1 | -1 = 1
+    let rise: 1 | -1 = -1
+    let steps = 0
+    search: for (const [dx, dy] of [[1, -1], [-1, -1], [1, 1], [-1, 1]] as const) {
+      for (let k = 1; k <= FUNI.maxRun; k++) {
+        // the origin is the cabin's trailing cell (left cell going right, right cell going left): mirror-symmetric
+        const c = map[ty + dy * k]?.[(dx > 0 ? tx : tx + n - 1) + dx * k]
+        if (c === 'İ') {
+          dir = dx
+          rise = dy
+          steps = k
+          break search
+        }
+        if (stop(c)) break
+      }
+    }
+    const x = tx * T
+    const y = (ty + 1) * T
+    const run = steps * T
+    const far = x + dir * run
+    return { x, y, w: n * T, h: 6, axis: 'n', min: Math.min(x, far), max: Math.max(x, far), dir, speed: FUNI.speed, dx: 0, dy: 0, home: x, hy: y, rise, run, vs: 0, vt: 0, vl: FUNI.lonely }
+  }
+
+  /** Funicular step (FUNI): waits at home, leaves `board` s after someone boards (the count resets if they step off), rests at the end, returns when empty. */
+  private updateFuni(pl: Platform, dt: number) {
+    const p = this.player
+    const q = this.partner
+    const ridden = (!p.dead && p.onPlatform === pl) || (!!q && !q.dead && q.onPlatform === pl)
+    pl.vl = ridden ? 0 : Math.min(FUNI.lonely, pl.vl! + dt)
+    const run = pl.run!
+    let s = Math.abs(pl.x - pl.home!)
+    const mid = pl.x + pl.w / 2
+    switch (pl.vs) {
+      case 0:
+        if (ridden && run > 0) {
+          pl.vs = 1
+          pl.vt = FUNI.board
+          this.events.push({ type: 'funiBell', x: mid, y: pl.y })
+        }
+        break
+      case 1:
+        if (!ridden) {
+          pl.vs = 0
+          pl.vt = 0
+        } else {
+          pl.vt = Math.max(0, pl.vt! - dt)
+          if (pl.vt <= 0) {
+            pl.vs = 2
+            this.events.push({ type: 'funiGo', x: mid, y: pl.y })
+          }
+        }
+        break
+      case 2:
+        s = Math.min(run, s + FUNI.speed * dt)
+        if (s >= run) {
+          pl.vs = 3
+          pl.vt = FUNI.rest
+        } else if (pl.vl >= FUNI.lonely) pl.vs = 4
+        break
+      case 3:
+        pl.vt = Math.max(0, pl.vt! - dt)
+        if (pl.vt <= 0 && pl.vl >= FUNI.lonely) pl.vs = 4
+        break
+      case 4:
+        s = Math.max(0, s - FUNI.back * dt)
+        if (s <= 0) pl.vs = 0
+        break
+    }
+    const nx = pl.home! + pl.dir * s
+    const ny = pl.hy! + pl.rise! * s
+    pl.dx = nx - pl.x
+    pl.dy = ny - pl.y
+    pl.x = nx
+    pl.y = ny
+    if (!p.dead && p.onPlatform === pl) {
+      if (pl.dx !== 0 && !this.boxHitsSolid(p.x + pl.dx, p.y, p.w, p.h)) p.x += pl.dx
+      // nobody is crushed: a ceiling in the cabin's path drops the rider
+      if (this.boxHitsSolid(p.x, pl.y - p.h, p.w, p.h)) {
+        p.onPlatform = null
+        p.grounded = false
+      } else p.y = pl.y - p.h
+    }
+  }
+
+  /** Swinging ropes (SWING): angle, handle position and tangential velocity from the shared clock only. */
+  private updateSwings() {
+    for (const s of this.swings) Object.assign(s, swingAt(s, this.clock))
   }
 
   /** haritanın o anki rüzgârı (px/sn; esinti dalgası ve Fırtına dahil): oyuncunun hedef hızına ve uçurtmanın hızına katılır */
@@ -1717,6 +1901,7 @@ export class World {
       gliding: false,
       realmLock: -1,
       kite: -1,
+      swing: -1,
       fling: 0,
     }
   }
@@ -1925,6 +2110,7 @@ export class World {
     if (this.hasGear || this.hasWaltz) this.clockCues(clock0)
     if (this.hasLadder) this.updateLadders(dt)
     if (this.hasKite) this.updateKites(dt)
+    if (this.hasSwing) this.updateSwings()
     this.updateCrumbles(dt)
     this.updateRhythm()
     if (this.hasFrost) this.updateFrost()
@@ -2063,6 +2249,7 @@ export class World {
       else if (pl.axis === 'o' && pl.cx !== undefined && pl.cy !== undefined && pl.r !== undefined) pad(pl.cx - pl.r, pl.cy - pl.r, pl.cx + pl.r + pl.w, pl.cy + pl.r + pl.h)
       else if (pl.axis === 'f') pad(pl.x, pl.min, pl.x + pl.w, pl.max + pl.h, 3 * T, 4 * T, 3 * T)
       else if (pl.axis === 'v') pad(pl.min, pl.y, pl.max + pl.w, pl.y + pl.h, 3 * T, 4 * T, 3 * T)
+      else if (pl.axis === 'n') pad(pl.min, Math.min(pl.hy!, pl.hy! + pl.rise! * pl.run!), pl.max + pl.w, Math.max(pl.hy!, pl.hy! + pl.rise! * pl.run!) + pl.h, 3 * T, 4 * T, 3 * T)
       else if (pl.axis === 'g') pad(pl.cx! - pl.r! - pl.w / 2, pl.cy! - pl.r!, pl.cx! + pl.r! + pl.w / 2, pl.cy! + pl.r! + pl.h)
       else pad(pl.x, pl.y - HORON.lift - 6 * T, pl.x + pl.w, pl.y + pl.h)
     }
@@ -2096,6 +2283,7 @@ export class World {
     // yangın merdiveni: köpek merdivenin dibinde, oyuncu inmesini bekleyip tırmanırken oturur
     for (const l of this.ladders) pad(l.tx * T, l.top * T, l.tx * T + T, (l.bottom + 3) * T, 3 * T, 3 * T, 3 * T)
     // uçurtma: köpek uçamaz; hattın boyunca ve altında oturur (bambu salı platformların genel kutusunda)
+    for (const s of this.swings) pad(s.x - s.len - T, s.y, s.x + s.len + T, s.y + s.len + T, 3 * T, 3 * T, 3 * T)
     for (const k of this.kites) pad(Math.min(k.home, k.end) - T, k.y0 - KITE.swell, Math.max(k.home, k.end) + T, k.y0 + 2 * T, 3 * T, 3 * T, 4 * T)
   }
 
@@ -2120,6 +2308,10 @@ export class World {
     for (const pl of this.platforms) {
       if (pl.axis === 'v') {
         this.updateVehicle(pl, dt)
+        continue
+      }
+      if (pl.axis === 'n') {
+        this.updateFuni(pl, dt)
         continue
       }
       if (pl.axis === 'f') {
@@ -2592,6 +2784,7 @@ export class World {
           if (p.onPlatform && p.onPlatform.dy < 0) p.vy += p.onPlatform.dy / dt * 0.5
           // giden araçtan zıplayan aracın hızından pay alır (tekne, tramvay, otobüs; VEHICLE.carry)
           if (p.onPlatform?.axis === 'v') p.vx += (p.onPlatform.dx / dt) * VEHICLE.carry
+          if (p.onPlatform?.axis === 'n') p.vx += (p.onPlatform.dx / dt) * FUNI.carry
           p.onPlatform = null
           // banttan zıplayan bandın hızının bir kısmını yanına alır
           if (p.belt) p.vx += p.belt * BELT.speed * BELT.carry
@@ -2782,6 +2975,23 @@ export class World {
         }
       }
     }
+    // swinging rope: the top of the body touches the moving handle; hangs below it
+    if (!p.hang && this.hasSwing) {
+      const cx = p.x + p.w / 2
+      const i = this.swings.findIndex((s) => Math.abs(s.hx - cx) <= SWING.reachX && p.y >= s.hy - SWING.reachUp && p.y <= s.hy + SWING.reachDown)
+      if (i >= 0) {
+        const s = this.swings[i]
+        const nx = s.hx - p.w / 2
+        const ny = s.hy + SWING.hang
+        if (!this.boxHitsSolid(nx, ny, p.w, p.h)) {
+          p.x = nx
+          p.y = ny
+          p.hang = 4
+          p.swing = i
+          this.events.push({ type: 'swingGrab', x: s.hx, y: s.hy })
+        }
+      }
+    }
     if (p.hang) {
       p.vx = 0
       p.vy = 0
@@ -2807,10 +3017,39 @@ export class World {
       // dash atınca bırakır, dash normal yoldan atılır
       p.hang = 0
       p.kite = -1
+      p.swing = -1
       p.regrab = PHYS.regrab
       return false
     }
-    if (p.hang === 3) {
+    if (p.hang === 4) {
+      // swinging rope: hangs below the handle; jump (or down) lets go with the rope's tangential velocity
+      const s = this.swings[p.swing]
+      const letGo = (vy: number) => {
+        release(vy, s.vx)
+        p.swing = -1
+        p.fling = SWING.keep
+      }
+      if (p.buffer > 0) {
+        letGo(s.vy - SWING.boost)
+        if (ix !== 0) p.vx += ix * PHYS.run * 0.4
+        this.events.push({ type: 'jump' })
+        return false
+      }
+      if (input.down && iy > 0) {
+        letGo(s.vy)
+        return false
+      }
+      if (ix !== 0) p.facing = ix > 0 ? 1 : -1
+      const nx = s.hx - p.w / 2
+      const ny = s.hy + SWING.hang
+      // never carried into rock: the rider slips off instead
+      if (this.boxHitsSolid(nx, ny, p.w, p.h)) {
+        letGo(Math.max(0, s.vy))
+        return false
+      }
+      p.x = nx
+      p.y = ny
+    } else if (p.hang === 3) {
       // uçurtma: tutamağın altında asılı gider; zıplayınca (ya da aşağı basınca) uçurtmanın hızıyla bırakır
       const k = this.kites[p.kite]
       const kvx = k.v * k.dir
@@ -3110,9 +3349,9 @@ export class World {
     // yalnızca belirgin düşüşte ve gidilen yöne doğru: kenardan bilerek inen geri çekilmez
     // dalan oyuncu kenara çekilmez: dipteki dar ağza inmek istiyor (diveFunnel)
     // binilen araç: güverteyi kenardan ıskalayan düşen oyuncu, aracın ortasına doğru VEHICLE.assist px içinde güverteye alınır
-    if (!hit && p.vy > 60 && p.dashTime <= 0 && !diving && this.hasVehicle) {
+    if (!hit && p.vy > 60 && p.dashTime <= 0 && !diving && (this.hasVehicle || this.hasFuni)) {
       for (const pl of this.platforms) {
-        if (pl.axis !== 'v' || pl.under) continue
+        if ((pl.axis !== 'v' && pl.axis !== 'n') || pl.under) continue
         const gap = p.x + p.w <= pl.x ? pl.x - (p.x + p.w) : p.x >= pl.x + pl.w ? p.x - (pl.x + pl.w) : 0
         if (gap <= 0 || gap > VEHICLE.assist) continue
         const nx = p.x + (p.x + p.w <= pl.x ? gap + 1 : -(gap + 1))
@@ -3531,6 +3770,10 @@ export class World {
       }
     }
     this.projectiles = this.projectiles.filter((pr) => {
+      if (pr.life !== undefined) {
+        pr.life -= dt
+        if (pr.life <= 0) return false
+      }
       pr.x += pr.vx * dt
       if (pr.g !== undefined) {
         pr.vy = (pr.vy ?? 0) + pr.g * dt
@@ -3630,7 +3873,19 @@ export class World {
       } else return this.kill()
     }
 
-    for (const pr of this.projectiles) if (overlap(shrink(p, 2), pr)) return this.kill()
+    for (const pr of this.projectiles) {
+      if (!overlap(shrink(p, 2), pr)) continue
+      // boss yardımcısı: üstten basılır ya da dash ile ezilir; yandan değmek yakar
+      if (pr.kind === 'minion' && (this.prevFeet <= pr.y + 4 && p.vy > -150 ? true : p.dashTime > 0)) {
+        pr.life = 0
+        p.vy = -PHYS.stompV
+        p.canDash = true
+        if (p.dashTime > 0) p.dashTime = 0
+        this.events.push({ type: 'stomp', x: pr.x + pr.w / 2, y: pr.y + pr.h / 2 })
+        continue
+      }
+      return this.kill()
+    }
 
     for (const b of [this.boss, this.boss2]) {
       if (!b) continue
@@ -3914,6 +4169,7 @@ export class World {
     // binilen araçlar durağına döner (kimse aracın hattın öbür ucunda kalmasını beklemez)
     for (const pl of this.platforms)
       if (pl.axis === 'v') Object.assign(pl, { x: pl.home, dx: 0, vs: 0, vt: 0, vl: VEHICLE.lonely })
+    for (const pl of this.platforms) if (pl.axis === 'n') Object.assign(pl, { x: pl.home, y: pl.hy, dx: 0, dy: 0, vs: 0, vt: 0, vl: FUNI.lonely })
     for (const pl of this.platforms)
       if (pl.axis === 'f') {
         pl.y = pl.min

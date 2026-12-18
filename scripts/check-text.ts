@@ -36,7 +36,7 @@ const w = (s: string) => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'u')
 export const MECHS: Mech[] = [
   { name: 'rüzgâr', re: /rüzg[âa]r|esinti/, flag: (l) => !!l.wind },
   { name: 'gelgit', re: /gelgit|med[- ]cezir/, chars: 'A' },
-  { name: 'halat', re: /halat/, chars: 'LR' },
+  { name: 'halat', re: /halat/, chars: 'LRöÖ' },
   { name: 'teleferik', re: /teleferik/, chars: 'RMNOB' },
   { name: 'derin su', re: /yüzerek|yüzülür|kulaç|derin su|nefes(in|ini)? (tut|bit|kes)/, chars: 'WAZyU"+' },
   { name: 'buz / kaygan', re: w('buz|buzu|buzda|buzlu|kaygan|ıslak taş'), chars: 'IiZ', flag: (l) => !!l.slippery },
@@ -72,6 +72,8 @@ export const MECHS: Mech[] = [
   { name: 'yangın merdiveni', re: /yangın merdiven|merdiven (iner|in(ip|di)|toplan)/, chars: '`' },
   { name: 'bambu yayı', re: /bambu(nun)? (yay|eğil|seni|fırlat)|bambuya (bas|çık|bin)/, chars: 'ığ' },
   { name: 'uçurtma', re: /uçurtma/, chars: 'ü' },
+  { name: 'fünikiler', re: /fünik|ascensor|funiculaire/, chars: 'Ç' },
+  { name: 'sarkaç halat', re: /sarkaç|salıncak|sallanan halat/, chars: 'öÖ' },
 ]
 
 const sim = readFileSync(join(import.meta.dirname, '../game/sim.ts'), 'utf8')

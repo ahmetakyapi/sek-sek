@@ -92,7 +92,7 @@ Kovalamaca (`RuleSetup`) ve Düello kullanır; yeni kurulum ekranı şehir seçe
 hatırlar (`rememberMode`).
 
 **Sürüm notu.** Yeni şehirle gelen yenilikler `Game.tsx` RELEASE_NOTES[şehir]: o şehir "Yolda Neler Değişti" notunda yeni
-görünürken "Bu Sürümde" listesi ve "Modlara Bak" düğmesi çıkar. Yeni şehirle birlikte yeni mod geliyorsa buraya yaz.
+görünürken "Bu Sürümde" listesi ve "Modlara Bak" düğmesi çıkar. Yeni şehirle birlikte yeni mod geliyorsa buraya yaz. Başlık ve gövdenin İngilizcesi `lib/ui.en.ts`'e (anahtar Türkçe metin) yazılır.
 
 **Ayarlar ve erişilebilirlik.** Efekt ve müzik ses düzeyi (`sfxVol`, `musicVol`), Ekran Sarsıntısı (`shake`; tanımsızsa
 kapalı: 25 Kasım 2026 kullanıcı kararı, göz yormasın; çizimde `renderer.shakeScale`), Ara Süreler (`splits`; rekor koşunun bayrak

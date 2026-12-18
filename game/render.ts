@@ -6,17 +6,17 @@ import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
 import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
-import { REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFireLadder, drawGear, drawPrayerWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
+import { REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
-import { drawBossCues, drawBossShots } from './bossFx'
+import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { drawHeroTurn } from './heroTurn'
 import { BACA_T, FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, bacaAt, flipAt, hopAt, moveStyle, wantsFlip } from './heroMoves'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
-import { TerrainHD, dropTerrainCaches, loadSurfaces } from './terrainDraw'
+import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrainDraw'
 import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
@@ -24,7 +24,7 @@ import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type Cam
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
-import { AIR, AUNT, BAMBOO, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BAMBOO, BELT, FUNI, SWING, swingAt, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -679,6 +679,28 @@ export class Renderer {
         this.burst(e.x, e.y + 6, 18, '#ff5a3c', 90, 2)
         this.pop(e.x, e.y - 22, this.lang === 'en' ? 'It’s furious!' : 'Öfkelendi!', '#ff6a4a', true)
         break
+      case 'bossFx': {
+        // yeni hamlelerin genel efektleri (bossFx.ts çizer; burada yalnız kıvılcım ve yazı)
+        const en = this.lang === 'en'
+        if (e.what === 'shieldUp') this.burst(e.x, e.y + 8, 12, 'rgba(180,230,255,0.9)', 60, 1)
+        else if (e.what === 'shieldBreak') {
+          this.shake = Math.max(this.shake, 5)
+          this.burst(e.x, e.y + 8, 26, 'rgba(190,235,255,0.95)', 120, 2)
+          this.pop(e.x, e.y - 14, en ? 'Shield Broken!' : 'Kalkan Kırıldı!', '#9fe3ff', true)
+        } else if (e.what === 'shieldFizzle') this.pop(e.x, e.y - 10, en ? 'Plates Missed!' : 'Plakalar Kaçtı!', '#cfe8f5')
+        else if (e.what === 'summon') {
+          this.burst(e.x, e.y + 20, 14, 'rgba(255,240,200,0.9)', 70, 1)
+          this.pop(e.x, e.y - 12, en ? 'Stomp the Minions!' : 'Yardımcılara Bas!', '#ffe6a8')
+        } else if (e.what === 'quake') this.shake = Math.max(this.shake, 4.5)
+        else if (e.what === 'vanish') this.burst(e.x, e.y + 10, 16, 'rgba(217,196,255,0.9)', 80, 1)
+        else if (e.what === 'appear') this.burst(e.x, e.y + 14, 16, 'rgba(217,196,255,0.9)', 90, 1)
+        else if (e.what === 'fury') {
+          this.shake = Math.max(this.shake, 6)
+          this.burst(e.x, e.y + 6, 24, '#ff6a3c', 110, 2)
+          this.pop(e.x, e.y - 24, en ? 'Fury Phase!' : 'Öfke Evresi!', '#ff7a4a', true)
+        }
+        break
+      }
       case 'bossDown':
         this.shake = 6
         this.flash = 0.14
@@ -1486,6 +1508,8 @@ export class Renderer {
     if (w.hasVehicle) this.drawVehiclesHD(w, hdX, hdY)
     if (w.hasBamboo) this.drawBamboosHD(w, hdX, hdY)
     if (w.hasKite) this.drawKitesHD(w, hdX, hdY)
+    if (w.hasFuni) this.drawFunicularsHD(w, hdX, hdY)
+    if (w.hasSwing) this.drawSwingsHD(w, hdX, hdY)
     // Kapılar düşmanlardan ve oyunculardan önce çizilir. Geçiş anında da gövde seçilir.
     if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
     if (w.arrival && !this.still && this.warpAt >= this.levelAt && this.t - this.warpAt < 0.42) {
@@ -10091,7 +10115,7 @@ export class Renderer {
     for (const sp of w.springs) if (seen(sp.x, sp.y)) {
       const k = this.still ? 0 : smooth01(sp.squash / 0.2)
       const cue = Math.max(this.springCue(w, w.player, sp), w.partner ? this.springCue(w, w.partner, sp) : 0)
-      drawThing(c, 'spring', X(sp.x + 7), Y(sp.y + 4), sc, t, { squash: k, charge: cue, accent, crate: this.city === 'malatya' })
+      drawThing(c, 'spring', X(sp.x + 7), Y(sp.y + 4), sc, t, { squash: k, charge: cue, accent, crate: this.city === 'malatya', fountain: this.city === 'dubai' })
     }
     const keepsake = this.keepsake?.ready ? this.keepsake.image : undefined
     for (const p of w.pickups) if (!p.taken && seen(p.x, p.y)) {
@@ -10240,7 +10264,7 @@ export class Renderer {
    * üstünde aşağı bakan oklar sallanır ve güverteye gidiş yönünde akan ok izi çizilir (nereye gideceği okunur); binince kalkış
    * sayacı güverte boyunca dolan ışık çizgisidir (0,4 sn: "tutun"), kalkınca ipucu söner. Yalnız çizim, fizik değişmez.
    */
-  private drawBoardCue(w: World, pl: World['platforms'][number], cx: number, cy: number) {
+  private drawBoardCue(w: World, pl: World['platforms'][number], cx: number, cy: number, board = VEHICLE.board) {
     const p = w.player
     const c = this.ctx
     const sc = this.scale
@@ -10253,7 +10277,7 @@ export class Renderer {
     c.lineCap = 'round'
     c.lineJoin = 'round'
     if (pl.vs === 1) {
-      const k = 1 - Math.max(0, Math.min(1, (pl.vt ?? 0) / VEHICLE.board))
+      const k = 1 - Math.max(0, Math.min(1, (pl.vt ?? 0) / board))
       c.strokeStyle = 'rgba(255,236,170,0.95)'
       c.lineWidth = Math.max(2, sc * 1.6)
       c.beginPath()
@@ -10454,6 +10478,204 @@ export class Renderer {
       c.lineTo(x + sc * 3.6, y + sc * 18 - bob)
       c.closePath()
       c.fill()
+      c.stroke()
+    }
+    c.restore()
+  }
+
+  /** funicular trestle heights (px) under each tie, measured once per line (the map does not change) */
+  private funiLegs = new WeakMap<object, number[]>()
+
+  /**
+   * Funiculars (sim FUNI, Platform axis `n`): rail with ties and trestle posts, the cabin (position blended like the other platforms),
+   * and the cues: while idle and close, gold chevrons flow along the line (where it goes) and the usual "get on here" arrow shows;
+   * once boarded the deck's light line fills (the departure count) and a faint ghost cabin marks where the line ends. Only drawing.
+   */
+  private drawFunicularsHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    const c = this.ctx
+    for (const pl of w.platforms) {
+      if (pl.axis !== 'n') continue
+      const run = pl.run ?? 0
+      const x0 = Math.min(pl.home!, pl.home! + pl.dir * run)
+      const x1 = Math.max(pl.home!, pl.home! + pl.dir * run) + pl.w
+      const y0 = Math.min(pl.hy!, pl.hy! + pl.rise! * run) - 6 * T
+      const y1 = Math.max(pl.hy!, pl.hy! + pl.rise! * run) + 6 * T
+      if (x1 < cx - 3 * T || x0 > cx + this.viewW + 3 * T || y1 < cy - 2 * T || y0 > cy + this.viewH + 2 * T) continue
+      let legs = this.funiLegs.get(pl)
+      if (!legs) {
+        const n = Math.floor(run / T) + 1
+        legs = []
+        for (let i = 0; i < n; i++) {
+          const px = pl.home! + pl.w / 2 + pl.dir * i * T
+          const py = pl.hy! + 7 + pl.rise! * i * T
+          let ty = Math.floor((py + 2) / T)
+          while (ty < w.rows && ty * T - py < 12 * T && !w.isSolid(Math.floor(px / T), ty)) ty++
+          legs.push(Math.max(0, ty * T - py))
+        }
+        this.funiLegs.set(pl, legs)
+      }
+      const busy = pl.vs === 1 || pl.vs === 2
+      if (run > 0) drawFuniRail(c, (pl.home! - cx) * sc, (pl.hy! - cy) * sc, sc, this.t, { ex: pl.dir * run, ey: pl.rise! * run, w: pl.w, legs, warm: busy })
+      drawFuniCabin(c, (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, { w: pl.w, ready: pl.vs === 1, moving: pl.vs === 2 || pl.vs === 4, look: Math.round(Math.abs(pl.home!) / T) })
+      if (run > 0) this.drawFuniCue(w, pl, cx, cy)
+    }
+  }
+
+  /** funicular cue: direction chevrons along the line, a ghost cabin at the end and the shared boarding cue (count line + arrow) */
+  private drawFuniCue(w: World, pl: World['platforms'][number], cx: number, cy: number) {
+    const p = w.player
+    const c = this.ctx
+    const sc = this.scale
+    const run = pl.run!
+    const riding = !p.dead && p.onPlatform === pl
+    const near = !p.dead && Math.abs(p.x + p.w / 2 - (pl.x + pl.w / 2)) < pl.w / 2 + 8 * T && Math.abs(p.y + p.h - pl.y) < 8 * T
+    c.save()
+    c.lineCap = 'round'
+    c.lineJoin = 'round'
+    if ((pl.vs === 0 || pl.vs === 4) && near && !riding) {
+      const pulse = 0.55 + 0.45 * Math.sin(this.t * 5)
+      const n = Math.max(3, Math.round(run / (3 * T)))
+      for (let i = 0; i < n; i++) {
+        const u = (((this.t * 0.35 + i / n) % 1) + 1) % 1
+        const ax = (pl.home! + pl.w / 2 + pl.dir * run * u - cx) * sc
+        const ay = (pl.hy! - 12 + pl.rise! * run * u - cy) * sc
+        const ux = pl.dir
+        const uy = pl.rise!
+        const d = sc * 3
+        c.strokeStyle = `rgba(255,236,170,${(0.5 * pulse + 0.2) * Math.sin(u * Math.PI)})`
+        c.lineWidth = Math.max(1.5, sc * 1.1)
+        c.beginPath()
+        c.moveTo(ax - ux * d - uy * d * 0.7, ay - uy * d + ux * d * 0.7)
+        c.lineTo(ax + ux * d * 0.6, ay + uy * d * 0.6)
+        c.lineTo(ax - ux * d + uy * d * 0.7, ay - uy * d - ux * d * 0.7)
+        c.stroke()
+      }
+    }
+    if ((riding || pl.vs === 1 || pl.vs === 2) && pl.vs !== 3) {
+      // ghost cabin at the end of the line: where this ride lands
+      const gx = (pl.home! + pl.dir * run - cx) * sc
+      const gy = (pl.hy! + pl.rise! * run - cy) * sc
+      c.setLineDash([sc * 2.4, sc * 2.4])
+      c.strokeStyle = `rgba(255,240,170,${0.45 + 0.2 * Math.sin(this.t * 4)})`
+      c.lineWidth = Math.max(1.5, sc * 1.1)
+      c.strokeRect(gx, gy - 14 * sc, pl.w * sc, 14 * sc)
+      c.setLineDash([])
+    }
+    c.restore()
+    this.drawBoardCue(w, pl, cx, cy, FUNI.board)
+  }
+
+  /**
+   * Swinging ropes (sim SWING): the rope is drawn from the interpolated clock with the same formula as the physics (`swingAt`), so
+   * it never jitters at any refresh rate. Cues: a faint dotted arc of the whole swing range, the grab area around the handle (pulsing
+   * ring, lights up when you are inside it, little up arrows while you approach) and, while hanging, the arc of where you land if
+   * you let go now (bright dots, ring at the landing).
+   */
+  private drawSwingsHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    const c = this.ctx
+    const clock = this.still ? 0 : this.tideT
+    w.swings.forEach((s, i) => {
+      if (s.x + s.len + 5 * T < cx || s.x - s.len - 5 * T > cx + this.viewW || s.y + s.len + 5 * T < cy || s.y - 4 * T > cy + this.viewH) return
+      const st = swingAt(s, clock)
+      const ride = (w.player.hang === 4 && w.player.swing === i) || (!!w.partner && w.partner.hang === 4 && w.partner.swing === i)
+      const av = (Math.hypot(st.vx, st.vy) / s.len) * Math.sign(st.vx)
+      const p = w.player
+      const near = !p.dead && Math.abs(p.x + p.w / 2 - s.x) < s.len + 10 * T && p.y > s.y - 4 * T && p.y < s.y + s.len + 8 * T
+      if (near && !ride) {
+        c.save()
+        c.fillStyle = 'rgba(255,255,255,0.28)'
+        for (let k = -9; k <= 9; k++) {
+          const a = (k / 9) * SWING.amp * s.sign
+          c.beginPath()
+          c.arc((s.x + s.len * Math.sin(a) - cx) * sc, (s.y + s.len * Math.cos(a) - cy) * sc, sc * 0.7, 0, Math.PI * 2)
+          c.fill()
+        }
+        c.restore()
+      }
+      drawSwingRope(c, (s.x - cx) * sc, (s.y - cy) * sc, sc, { len: s.len, ang: st.ang, av: this.still ? 0 : av, ride, opposite: s.phase !== 0 })
+      if (ride) this.drawSwingArc(w, s, cx, cy)
+      else if (near) this.drawSwingCue(w, st, cx, cy)
+    })
+  }
+
+  /** grab-area cue of a swinging rope handle at (st.hx, st.hy) */
+  private drawSwingCue(w: World, st: { hx: number; hy: number }, cx: number, cy: number) {
+    const p = w.player
+    if (p.dead || p.hang) return
+    const dx = p.x + p.w / 2 - st.hx
+    const dy = p.y - st.hy
+    if (Math.abs(dx) > 9 * T || dy < -9 * T || dy > 6 * T) return
+    const c = this.ctx
+    const sc = this.scale
+    const inReach = Math.abs(dx) <= SWING.reachX && dy >= -SWING.reachUp && dy <= SWING.reachDown
+    const pulse = 0.5 + 0.5 * Math.sin(this.t * 5.5)
+    const x = (st.hx - cx) * sc
+    const y = (st.hy - cy) * sc
+    c.save()
+    c.lineCap = 'round'
+    c.lineJoin = 'round'
+    c.strokeStyle = inReach ? 'rgba(255,240,170,0.95)' : `rgba(255,255,255,${0.28 + 0.3 * pulse})`
+    c.lineWidth = Math.max(1.5, sc * (inReach ? 1.6 : 1))
+    c.beginPath()
+    c.ellipse(x, y - sc * 1, sc * (SWING.reachX + pulse * 1.5), sc * ((SWING.reachUp + SWING.reachDown) / 2 + pulse * 1.5), 0, 0, Math.PI * 2)
+    c.stroke()
+    if (inReach) {
+      c.fillStyle = 'rgba(255,240,170,0.2)'
+      c.fill()
+    } else {
+      const bob = ((this.t * 1.3) % 1) * sc * 5
+      c.fillStyle = `rgba(255,255,255,${0.55 + 0.35 * pulse})`
+      c.strokeStyle = 'rgba(60,40,20,0.7)'
+      c.lineWidth = Math.max(1, sc * 0.6)
+      c.beginPath()
+      c.moveTo(x, y + sc * 12 - bob)
+      c.lineTo(x - sc * 3.6, y + sc * 18 - bob)
+      c.lineTo(x + sc * 3.6, y + sc * 18 - bob)
+      c.closePath()
+      c.fill()
+      c.stroke()
+    }
+    c.restore()
+  }
+
+  /** release arc while hanging: where you fly if you jump now (same equation as the physics: tangential velocity + boost, gravity, no air control) */
+  private drawSwingArc(w: World, s: World['swings'][number], cx: number, cy: number) {
+    const p = w.player.hang === 4 ? w.player : w.partner
+    if (!p || p.dead) return
+    const c = this.ctx
+    const sc = this.scale
+    let x = s.hx
+    let y = s.hy + SWING.hang + p.h / 2
+    let vx = s.vx
+    let vy = s.vy - SWING.boost
+    let last: [number, number] | null = null
+    c.save()
+    for (let i = 1; i <= 80; i++) {
+      const dt = 1 / 40
+      vy += PHYS.gravity * dt
+      x += vx * dt
+      y += vy * dt
+      if (w.isSolid(Math.floor(x / T), Math.floor((y + p.h / 2) / T))) break
+      last = [x, y]
+      if (i % 2 === 0) {
+        const r = sc * (1.5 - i / 160)
+        c.fillStyle = 'rgba(40,30,20,0.5)'
+        c.beginPath()
+        c.arc((x - cx) * sc, (y - cy) * sc, r + sc * 0.5, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = 'rgba(255,244,190,0.92)'
+        c.beginPath()
+        c.arc((x - cx) * sc, (y - cy) * sc, r, 0, Math.PI * 2)
+        c.fill()
+      }
+    }
+    if (last) {
+      c.strokeStyle = 'rgba(255,244,190,0.9)'
+      c.lineWidth = Math.max(1.5, sc * 1.2)
+      c.beginPath()
+      c.ellipse((last[0] - cx) * sc, (last[1] + p.h / 2 - cy) * sc, sc * 5.5, sc * 2.2, 0, 0, Math.PI * 2)
       c.stroke()
     }
     c.restore()
@@ -10754,10 +10976,12 @@ export class Renderer {
 
   private drawBossHD(w: World, cx: number, cy: number) {
     // işaretin okunur hedefleri boss'un arkasında, yerde (bossFx.ts)
-    for (const b of [w.boss, w.boss2]) if (b && (b.state === 'warn' || (b.state === 'attack' && b.move === 'hop'))) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.still ? 0 : this.t)
+    for (const b of [w.boss, w.boss2]) if (b && (b.state === 'warn' || (b.state === 'attack' && (b.move === 'hop' || (b.move === 'teleport' && b.hidden))))) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.still ? 0 : this.t)
+    for (const b of [w.boss, w.boss2]) if (b) drawBossAura(this.ctx, b, cx, cy, this.scale, this.still ? 0 : this.t, false)
     this.drawOneBoss(w.boss, this.bossCity, cx, cy, true)
     // Co-op Boss Kapışması: ikinci boss kendi şehrinin çizimiyle (konuşma balonu birincinin)
     if (w.boss2) this.drawOneBoss(w.boss2, this.bossCity2, cx, cy, false)
+    for (const b of [w.boss, w.boss2]) if (b) drawBossAura(this.ctx, b, cx, cy, this.scale, this.still ? 0 : this.t, true)
     if (w.projectiles.length) drawBossShots(this.ctx, w.projectiles, cx, cy, this.scale, this.t, this.bossCity, CITY[this.city].accent, CITY[this.city].weather === 'snow')
   }
 
@@ -10799,7 +11023,7 @@ export class Renderer {
     // Çifte arenada iki etiket birbirinin üzerine binebilir. Saldırıda yalnız işaret ve canlar kalır.
     const age = this.t - this.bossWoke
     const waking = age < 3 && !this.world?.boss2 && (b.state === 'intro' || b.state === 'move')
-    const tired = b.state === 'tired' && !b.hidden
+    const tired = b.state === 'tired' && !b.hidden && !b.shield
     let up = sc * 6
     if ((waking || tired) && x >= 0 && x <= this.canvas.width) {
       const en = this.lang === 'en'
@@ -11383,6 +11607,14 @@ export class Renderer {
    * kollarıyla suyu iter. Saate bağlı; evre yalnız hareket ederken ilerler.
    */
   private holdPose(p: Player, anim: HeroAnim): { pose: Pose; rot: number; pivot: number; dy: number; dx?: number; moving: boolean } | null {
+    if (p.hang === 4) {
+      // Swinging rope: both hands on the toggle; the body hangs along the rope (feet trail to the side the rope leans to).
+      const rope = this.world?.swings[p.swing]
+      const rot = this.still || !rope ? 0 : -rope.ang * p.facing * 0.9
+      const dx = rope ? rope.hx - (p.x + p.w / 2) : 0
+      const dy = (rope?.hy ?? p.y - SWING.hang) + KITE_REACH - (p.y + p.h)
+      return { pose: KITE_GRIP, rot, pivot: KITE_REACH, dx, dy, moving: true }
+    }
     if (p.hang === 3) {
       // İki avuç küçük makarayı birlikte kavrar. Rüzgâr ayakları geriye savururken eller yerinde kalır.
       const kite = this.world?.kites[p.kite]
@@ -11524,7 +11756,7 @@ export class Renderer {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
         wjT: 9, wjN: 0, hopN: p.hop, hopT: 9, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
-        jv: 0, flipT0: -9, flipped: false, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0,
+        jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0,
       }
       this.anims.set(p, a)
     }
@@ -11760,7 +11992,9 @@ export class Renderer {
         pose = POSES.brake
         flip = p.vx < 0
         brake = true
-      } else if (speed > 8) {
+      } else if (speed > 8 || (a.mode === 'run' && a.turnT < T_ALL && !p.swim)) {
+        // A reversal passes through |vx| < 8 for a frame or two: stay in the run pose then, otherwise the body flickers
+        // run -> idle -> run (cross-fade pops, the stride phase restarts) in the middle of the turn.
         mode = 'run'
         const k = Math.min(1.6, speed / PHYS.run)
         // ilk adım: dururken yakın bacak yerden kalkar; inişte öne uzanan yakın bacağın topuğu değer
@@ -11848,7 +12082,8 @@ export class Renderer {
     }
     // dash bitti: gövde birkaç kare içinde dikilir; dönüş dikin biraz ötesine salınıp oturur, esneme söner
     // Yere temas ve duvar tutuşu havadaki hamlenin sonundan önce gelebilir.
-    if (!dashing) a.rec = Math.max(0, a.rec - dt * (p.grounded || mode === 'wall' || hold ? 2.8 : 1))
+    // a steeply tilted dash (Lina's near-horizontal glide) straightens up over more frames: 75 degrees in 3 frames read as a snap
+    if (!dashing) a.rec = Math.max(0, a.rec - dt * (p.grounded || mode === 'wall' || hold ? 2.8 / Math.max(1, Math.abs(a.recRot) / 0.8) : 1))
     if (!dashing && !hold && a.rec > 0) {
       const r = a.rec / DASH_RECOVER
       const k = smooth01(r)
@@ -11907,7 +12142,8 @@ export class Renderer {
     // (uzak omuz öne gelir, kenardan görünür) ve tam o incelikte yeni yöne açılır; ön görüş yalnız yavaşken.
     a.spd = Math.max(Math.abs(p.vx), a.spd - a.spd * ease(0.3))
     const front = !hold && !p.swim && mode !== 'wall' && Math.abs(rot) < 0.05 && a.spd < TURN_FRONT_V
-    const narrow = front ? TURN_K : TURN_K_RUN
+    // reduced motion: the turn squash is much milder (kx stays >= 0.85)
+    const narrow = (front ? TURN_K : TURN_K_RUN) * (this.still ? 0.35 : 1)
     const T_AF = TURN_A + TURN_F
     if (flip !== a.vflip && a.turnT >= T_AF) {
       if (dashing) {
@@ -11916,7 +12152,8 @@ export class Renderer {
       } else {
         // açılırken geri dönülürse aynı açıdan döner (gövde sıçramaz)
         const uB = a.turnT < T_AF + TURN_B ? (a.turnT - T_AF) / TURN_B : 1
-        a.turnT = TURN_A * (1 - uB)
+        a.turnT = TURN_A * Math.max(1 - uB, a.brk)
+        a.brk = 0
         // dönüşün itkisi: üst gövde, saç, atkı ve çanta eski yöne doğru geride kalır, yayla toparlanır
         a.tsv += TURN_KICK * (0.45 + 0.55 * Math.min(1, Math.abs(p.vx) / PHYS.run))
       }
@@ -11940,6 +12177,15 @@ export class Renderer {
       }
     } else a.vflip = flip
     flip = a.vflip
+    // Braking against the old direction already starts the turn: the torso comes around while the feet still slide
+    // (the turn then continues from this angle, see `a.brk` above).
+    const brkT = mode === 'brake' && !this.still && !dashing ? BRAKE_YAW : 0
+    a.brk += (brkT - a.brk) * ease(brkT > a.brk ? 0.06 : 0.05)
+    if (a.brk < 0.002) a.brk = 0
+    if (a.brk > 0 && mode === 'brake') {
+      yaw = smooth01(a.brk)
+      kx *= 1 - narrow * yaw
+    }
     // beklerken gövde bize doğru üç çeyreğe yarı döner (yalnız yan görünüş kâğıt gibi duruyordu); yürüyünce yana döner
     // imza hareketi çalarken gövde yana döner: üç çeyrekte omuz kayıp el eşyadan (yay, makine, tabak) ayrılıyordu
     const restT = mode === 'idle' && a.idleT > 0.35 && !hold && !this.still && !pose.play ? REST_YAW : 0
@@ -12140,7 +12386,10 @@ export class Renderer {
         this.particles.push({ x: footX + d * 5, y: footY - 1, vx: d * (30 + (this.streakN = (this.streakN + 1) % 6) * 6), vy: -22, life: 0.3, max: 0.3, color: 'rgba(230,220,200,0.75)', size: this.streakN % 2 ? 1 : 2, grav: 60 })
         this.dustTimer = 0.035
       } else if (p.grounded && Math.abs(p.vx) > 60) {
-        this.particles.push({ x: footX - p.facing * 5, y: footY - 1, vx: -p.facing * 20, vy: -18, life: 0.35, max: 0.35, color: 'rgba(230,220,200,0.7)', size: 1, grav: 40 })
+        // the step kicks up what the ground is made of: snow powder, wet-stone droplets, grass blades, plain dust elsewhere
+        const kick = this.groundKick(w, footX, footY, p.onWet)
+        this.particles.push({ x: footX - p.facing * 5, y: footY - 1, vx: -p.facing * 20, vy: kick.vy, life: kick.life, max: kick.life, color: kick.color, size: kick.size, grav: kick.grav })
+        if (p.onWet) this.addFx({ kind: 'ripple', x: footX - p.facing * 3, y: footY - 0.5, life: 0.38, dir: 0, size: 4.5, color: '205,232,250' })
         this.dustTimer = 0.09
       } else if (!p.grounded && p.wallDir !== 0 && p.vy > 20) {
         this.particles.push({ x: p.wallDir > 0 ? p.x + p.w : p.x, y: p.y + 4, vx: -p.wallDir * 15, vy: 10, life: 0.3, max: 0.3, color: 'rgba(255,240,200,0.8)', size: 1, grav: 60 })
@@ -12150,6 +12399,18 @@ export class Renderer {
   }
 
   private dustTimer = 0
+
+  /** run-dust look by ground: fixed table, no allocation beyond the particle itself (the caller pushes it) */
+  private groundKick(w: World, x: number, y: number, wet: boolean) {
+    if (wet) return { color: 'rgba(190,226,248,0.8)', size: 1, life: 0.3, vy: -26, grav: 90 }
+    const cap = groundCap(this.city)
+    const solid = w.isSolid(Math.floor(x / T), Math.floor((y + 1) / T))
+    if (!solid) return { color: 'rgba(230,220,200,0.7)', size: 1, life: 0.35, vy: -18, grav: 40 }
+    if (CITY[this.city].weather === 'snow' || cap === 'snow') return { color: 'rgba(246,250,255,0.85)', size: 2, life: 0.4, vy: -14, grav: 30 }
+    if (cap === 'grass') return { color: 'rgba(122,168,82,0.85)', size: 1, life: 0.42, vy: -24, grav: 55 }
+    if (cap === 'dry') return { color: 'rgba(214,184,108,0.85)', size: 1, life: 0.4, vy: -22, grav: 50 }
+    return { color: 'rgba(230,220,200,0.7)', size: 1, life: 0.35, vy: -18, grav: 40 }
+  }
   /** Uçuşa geçiş vuruşunun zamanı her yolcu için ayrı tutulur. */
   private readonly flapAt = new WeakMap<Player, number>()
   private petTimer = 0
@@ -12689,6 +12950,8 @@ interface HeroDraw {
 
 /** oyuncu başına çizim durumu (render.ts heroAnim): gecikmeler, sarkaç, dash toparlanması, iniş sertliği */
 interface HeroAnim {
+  /** progress (0..1 of the first turn phase) of the early turn while braking against the old direction */
+  brk: number
   flow: number
   /** kanat çırpışının evresi (radyan; yalnız uçarken ilerler) */
   wingPh: number
@@ -12785,13 +13048,15 @@ const DASH_GATHER = 0.045
 /** zıplamada kalkış pozunun süresi (sn) */
 const AIR_LAUNCH = 0.13
 /** yön değişimi: üç çeyreğe dönüş, önden görünüş, yeni yönde açılış (sn) */
+/** how far the torso has come around (0..1 of the first turn phase) by the end of a brake skid */
+const BRAKE_YAW = 0.45
 const TURN_A = 0.05
 const TURN_F = 0.06
 const TURN_B = 0.075
 /** üç çeyrekte gövdenin yan genişliğinden kaybı (uzak omuz öne gelir, gövde tümden daralmaz) */
 const TURN_K = 0.22
 /** koşarken dönüşte (ön görüş yok) gövdenin kenardan görünene dek incelmesi ve ön görüşün üst hız sınırı (px/sn) */
-const TURN_K_RUN = 0.5
+const TURN_K_RUN = 0.38
 const TURN_FRONT_V = 60
 /** dönüş yayı: açısal sıklık, sönüm oranı ve dönüşün itkisi (koşuda tam) */
 const TURN_W = 15
@@ -12937,7 +13202,11 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   venedik: 'BUDAPEŞTE',
   budapeste: 'REYKJAVİK',
   reykjavik: 'EDİNBURGH',
-  edinburgh: null,
+  edinburgh: 'KOPENHAG',
+  kopenhag: 'DUBROVNİK',
+  dubrovnik: 'SEVİLLA',
+  sevilla: 'KRAKOV',
+  krakov: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
   havana: 'RİO DE JANEİRO',
@@ -12947,7 +13216,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   sanfrancisco: 'CHICAGO',
   chicago: 'NEW ORLEANS',
   neworleans: 'HONOLULU',
-  honolulu: null,
+  honolulu: 'QUÉBEC',
+  quebec: 'CARTAGENA',
+  cartagena: 'VALPARAÍSO',
+  valparaiso: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
@@ -12958,7 +13230,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   hongkong: 'SİNGAPUR',
   singapur: 'KATHMANDU',
   kathmandu: 'PETRA',
-  petra: null,
+  petra: 'HANOİ',
+  hanoi: 'İSFAHAN',
+  isfahan: 'DUBAİ',
+  dubai: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -13102,5 +13377,32 @@ export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
     if (u < 0.5 * (1 - Math.abs(v - 0.5) * 2)) return dot(u, v, 0.15, 0.5, 1.1) ? '#f4f5f0' : '#ce1126'
     return v < 1 / 3 ? '#1d1d1d' : v < 2 / 3 ? '#f4f5f0' : '#007a3d'
   },
+  Danimarka: (u, v) => (Math.abs(u - 0.32) < 0.065 || Math.abs(v - 0.5) < 0.1 ? '#f4f5f0' : '#c8102e'),
+  Hırvatistan: (u, v) => {
+    // kırmızı-beyaz-mavi şerit, ortada kırmızı-beyaz damalı arma
+    if (Math.abs(u - 0.5) * FLAG_W < 1.6 && Math.abs(v - 0.5) * FLAG_H < 1.9) return (Math.floor(u * FLAG_W) + Math.floor(v * FLAG_H)) % 2 ? '#f4f5f0' : '#d9232d'
+    return tri('#ff0000', '#f4f5f0', '#171796')(v)
+  },
+  Polonya: (_u, v) => (v < 0.5 ? '#f4f5f0' : '#dc143c'),
+  Kanada: (u, v) => {
+    // kırmızı kenarlar, ortada beyaz alanda kırmızı yaprak (baklava ve sap)
+    const x = Math.abs(u - 0.5) * FLAG_W
+    const y = (v - 0.5) * FLAG_H
+    return u < 0.25 || u > 0.75 || x + Math.abs(y) < 2.6 || (x < 0.5 && y > 0 && y < 3) ? '#d52b1e' : '#f4f5f0'
+  },
+  Kolombiya: (_u, v) => (v < 0.5 ? '#fcd116' : v < 0.75 ? '#003893' : '#ce1126'),
+  Şili: (u, v) => {
+    if (v >= 0.5) return '#d52b1e'
+    if (u >= 0.33) return '#f4f5f0'
+    return dot(u, v, 0.165, 0.25, 0.9) ? '#f4f5f0' : '#0039a6'
+  },
+  Vietnam: (u, v) => {
+    // kırmızı zemin, ortada sarı yıldız (beş loblu yarıçap işlevi)
+    const x = (u - 0.5) * FLAG_W
+    const y = (v - 0.5) * FLAG_H
+    return Math.hypot(x, y) < 2.1 + 1.1 * Math.cos(5 * Math.atan2(x, -y)) ? '#ffff00' : '#da251d'
+  },
+  İran: (u, v) => (dot(u, v, 0.5, 0.5, 1.1) ? '#da0000' : tri('#239f40', '#f4f5f0', '#da0000')(v)),
+  'Birleşik Arap Emirlikleri': (u, v) => (u < 0.25 ? '#ff0000' : tri('#00732f', '#f4f5f0', '#000000')(v)),
   Özbekistan: (u, v) => (v < 0.32 ? (dot(u, v, 0.16, 0.16, 1) ? '#f4f5f0' : '#0099b5') : v < 0.38 || (v > 0.62 && v < 0.68) ? '#ce1126' : v < 0.62 ? '#f4f5f0' : '#1eb53a'),
 }

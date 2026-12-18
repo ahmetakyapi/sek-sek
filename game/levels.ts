@@ -100,6 +100,16 @@ import { road as edinburghRoad } from './cities/edinburgh'
 import { road as honoluluRoad } from './cities/honolulu'
 import { road as kathmanduRoad } from './cities/kathmandu'
 import { road as petraRoad } from './cities/petra'
+import { road as kopenhagRoad } from './cities/kopenhag'
+import { road as dubrovnikRoad } from './cities/dubrovnik'
+import { road as sevillaRoad } from './cities/sevilla'
+import { road as krakovRoad } from './cities/krakov'
+import { road as quebecRoad } from './cities/quebec'
+import { road as cartagenaRoad } from './cities/cartagena'
+import { road as valparaisoRoad } from './cities/valparaiso'
+import { road as hanoiRoad } from './cities/hanoi'
+import { road as isfahanRoad } from './cities/isfahan'
+import { road as dubaiRoad } from './cities/dubai'
 import type { CityRoad } from './cities/types'
 import { EXTENSIONS } from './extensions'
 import { medalsFor } from './medals'
@@ -154,6 +164,14 @@ function decorate(map: string[], items: [number, number, string][]): string[] {
 
 /** Şehir dosyasındaki (game/cities) parçaları tek haritada birleştirir. */
 const roadMap = (r: CityRoad): string[] => join(...r.chunks.map(chunk))
+
+/** Column where each road part after the first starts (terrain looks change per part); undefined for a one-part road. */
+const partStarts = (r: CityRoad): number[] | undefined => {
+  const starts: number[] = []
+  let x = 0
+  for (const c of r.chunks.slice(0, -1)) starts.push((x += chunk(c)[0].length))
+  return starts.length ? starts : undefined
+}
 
 const ground = (w: number, n = 4) => Array.from({ length: n }, () => '#'.repeat(w))
 
@@ -1301,6 +1319,16 @@ const DECOR_CYCLE: Record<string, string> = {
   honolulu: 'tzl',
   kathmandu: 'tzl',
   petra: 'lzt',
+  kopenhag: 'lzt',
+  dubrovnik: 'tzl',
+  sevilla: 'lzt',
+  krakov: 'tzl',
+  quebec: 'lzt',
+  cartagena: 'tzl',
+  valparaiso: 'lzt',
+  hanoi: 'tzl',
+  isfahan: 'lzt',
+  dubai: 'tzl',
 }
 
 /** Zemin üstündeki boş noktalara aralıklı süs yerleştirir: yürüme yolunu, tehlikeyi ve diğer nesneleri kapatmaz. */
@@ -4532,6 +4560,154 @@ export const EUROPE: LevelDef[] = [
     ],
     map: roadMap(edinburghRoad),
   },
+  {
+    id: 'kopenhag',
+    city: 'kopenhag',
+    book: 'avrupa',
+    country: 'Danimarka',
+    name: 'Kopenhag',
+    nickname: 'Masal Limanı',
+    plate: 45,
+    subtitle: 'Nyhavn’ın kanalları, yuvarlak kule, Tivoli’nin salıncakları ve liman',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarına kanelsnegl tarçını serpilmiş, köşesine minik bir kâğıt fener asılmış. Kenarına yazılmış: ‘Kopenhag’da kanal tekneyle, kule bacayla, Tivoli salıncakla geçilir: halat saatle gider gelir, bırakma anını sen seç. Köprü kalkıksa suya düşersin; lambası yanıp sönünce bekle.’',
+    npcs: [
+      { name: 'Pastacı Henrik', look: 'usta', text: 'Hej! Kanelsnegl sabahları fırından yeni çıkar: tarçın, tereyağı, kıvrım kıvrım hamur. Üçünü yola düşürdüm: biri Nyhavn’ın alçak çatısında, biri Rundetårn meydanında ritim taşının üstünde, sonuncusu limandaki mum kulesinin tepesinde. Evin dibindeki karanlık aralıkta da eski bir pul var; çatıdan inince bak.' },
+      { name: 'Kuleci Ingrid Teyze', look: 'teyze', text: 'Rundetårn’da merdiven yok, rampa var; at arabası bile çıkarmış, derler. Sen bacadan çık: çatıdaki taşlar sırayla belirir, karşıdan da ok geliyor, önce taşa sonra oka bak. İkinci bacanın tepesinde bir plaka var, perdeyi o açar.' },
+      { name: 'Salıncakçı Mads', look: 'genc', text: 'Tivoli’de salıncak halatı saatle sallanır: ileri, geri, ileri. Yaklaşırken zıpla, tutun, en uzakta bırak. Çatlak ada ayağının altında çöker: iner inmez karşı kıyıya atla. Anahtar karşı kıyıda, kapının önünde.' },
+      { name: 'Fenerci Bent', look: 'amca', text: 'Limanda tekne seni karşı kıyıya geçirir; mum kulesinin bacasında ok var, geçince sek. Halat seni açılır köprünün üstüne bırakır: köprü kalkıksa suya düşersin, lambası yanıp sönünce bekle. Son baca Küçük Deniz Kızı’nın kayalarına çıkar, meydan kapısı orada.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Kanal soğuk, kanelsnegl sıcak; kalk, bir daha dene.', 'Halat saatle gider gelir; bırakma anını bekle.', 'Köprü kalkıksa lambasını bekle, acele etme.', 'Kule yüksek, nefes derin: sayarak çık.'],
+    item: 'Kanelsnegl',
+    intro: 'Nyhavn’ın kanalında tekneye bin, çatlak taş köprüden kopmadan geç, oklu bacada duvardan duvara sek; son kanalda açılır köprüyü bekle. Rundetårn’da ritim taşlarıyla ok arasından geç, ikinci bacayı çık, plakayla perdeyi aç. Tivoli’de sallanan halata asılıp boşluğu aş, çatlak adadan hemen atla, anahtarı al ve kapıyı aç. Havn’da tekne, mum kulesi, halat ve açılır köprü seni Küçük Deniz Kızı’nın kayalarına taşır. Meydan yolunda Tivoli’nin dönme dolabı seni bekler.',
+    facts: [
+      { title: 'Nyhavn', text: 'Nyhavn “Yeni Liman” demektir: 1670’lerde kral V. Christian döneminde kazıldı. Renkli kanal evlerinin arasında Hans Christian Andersen yıllarca oturdu; masalları arasında Kurşun Asker de var.' },
+      { title: 'Rundetårn', text: 'Rundetårn, Yuvarlak Kule, 1642’de tamamlanan bir gözlemevi kulesidir. Tepeye merdiven yerine yaklaşık 209 metrelik, yedi buçuk tur atan bir rampayla çıkılır.' },
+      { title: 'Tivoli Bahçeleri', text: 'Tivoli 1843’te açıldı ve dünyanın en eski eğlence parklarından biridir. Bahçesinde dönme dolap ve salıncaklar var; akşamları yüzlerce ışık yanar.' },
+    ],
+    secret: { title: 'Küçük Deniz Kızı', text: 'Langelinie kıyısındaki Küçük Deniz Kızı heykeli 1913’te dikildi; Andersen’in masalından doğdu, boyu yaklaşık 1,25 metredir. Kopenhag’ın Danca adı København “tüccarların limanı” demektir.' },
+    hints: [
+      'Nyhavn: tekne seni karşı kıyıya taşır, çatlak taş köprüde durma. Oklu bacada ok geçince duvardan duvara sek; çatıdan inince duvarın dibindeki karanlık aralığa bak. Son kanalda açılır köprü inince geç, karşı basamaktaki oku zıplayarak aş.',
+      'Rundetårn: kuleden çık, ritim taşlarına atla: taşlar sırayla belirir, karşıdan ok geliyor. İkinci bacayı çık, tepedeki plaka perdeyi açar; perdeye kuleden inip git.',
+      'Tivoli: salıncağın halatı saatle sallanır. Karşı kıyıya yaklaşınca zıpla ve tutun, en uzağa gelince bırak. Boşluk sığdır; düşersen yürü, yeniden dene.',
+      'Salıncak seni çatlak taş adaya bırakır: ada ayağının altında çöker, hemen karşı kıyıya atla. Anahtar kapının önünde: al, kapıyı aç.',
+      'Havn: tekneyle karşı kıyıya geç, mum kulesinin oklu bacasından çık. Halat seni açılır köprünün üstüne bırakır: köprü kalkıksa suya düşersin. Dikenli çukuru gidip gelen tahtayla geç, son bacayı çık.',
+    ],
+    map: roadMap(kopenhagRoad),
+  },
+  {
+    id: 'dubrovnik',
+    city: 'dubrovnik',
+    book: 'avrupa',
+    country: 'Hırvatistan',
+    name: 'Dubrovnik',
+    nickname: 'Adriyatik’in İncisi',
+    plate: 385,
+    subtitle: 'Kaldırma köprüsü, ıslak taş, saat kulesi ve teleferik',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarı tuzla kurumuş, köşesine bir parça kireçtaşı tozu yapışmış. Kenarına yazılmış: ‘Dubrovnik’te taş ıslakken kayar, çan çalarken çark döner: köprü inince geç, anahtarı kuleden al, perdeyi tek plaka açar. Tekne iskelede bekler, teleferik asılana yol verir; acele eden hendeğe düşer.’',
+    npcs: [
+      { name: 'Rozatacı Nikša', look: 'usta', text: 'Rozata yumurta, süt ve gül likörüyle yapılır, üstü karamelle parlar. Üç rozatayı yola düşürdüm: biri Pile’den sonraki yan sokağın bacasının tepesinde, biri Saat Kulesi’nin bacasında, sonuncusu Lovrijenac’ın kayasında. Stradun’un taşı ıslak: kayar, koşu payı bırak.' },
+      { name: 'Saatçi Jelena Teyze', look: 'teyze', text: 'Luža’daki saat kulesinin dişlisi çan iki kez çalınca döner; tepsisi seni karşı kıyıya taşır, düşersen dipteki tepsiye zıpla. Kulenin bacasının tepesinde anahtar duruyor: onsuz kapı açılmaz. Bacada ok geçince sek.' },
+      { name: 'Sur Rehberi Dino', look: 'genc', text: 'Surlar yaklaşık iki kilometre sürer; Minčeta’nın merdiveni altına gelince iner. Kulede iki plaka var: ikincisi birincinin yaptığını geri alır, yalnız birine bas. Lovrijenac’ın kayasından inince bir taş bloğun sağında karanlık bir aralık var: biri içeri eski bir pul bırakmış.' },
+      { name: 'Teleferikçi Ante Amca', look: 'amca', text: 'Srđ’e teleferik 2010’da yeniden açıldı; eskisini de bilirim. Burada uçurtma ipi onun yerini tutar: yakınına zıpla, asıl, ip seni uçurumun üstünden taşır; sonda in. Sonra iki kapı sırayla açılır: açık olandan geç. Meydan kapısı yolun sonunda.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Taş ıslaktı, kaydın; bir daha dene!', 'Köprü kalkınca beklemek de bir sanat.', 'Surlardan inmek çıkmaktan kolay; kalk, yeniden.', 'Çan iki kez çaldı, çark döndü; sen de dön.'],
+    item: 'Karamelli Rozata',
+    intro: 'Pile Kapısı’nın kaldırma köprüsünden gir, Stradun’un ıslak taşında kaymadan koş, Onofrio’nun havuzunda sırayla yanan taşlara zıpla, plakaya bas. Saat Kulesi’nde dişliye bin, anahtarı bacadan al. Surlarda Minčeta’nın merdivenini indir ve tek plakaya bas. Eski Liman’da tekneyle geç, Lovrijenac’a tırman; Srđ’de uçurtma ipine asılıp uçurumu aş.',
+    facts: [
+      { title: 'Pile Kapısı ve Stradun', text: 'Dubrovnik’in surlu şehri 1979’da UNESCO Dünya Mirası listesine girdi. Pile Kapısı 16. yüzyılda yapıldı ve kaldırma köprüsüyle geçilir. İçeride Stradun denen cadde yaklaşık 300 metre uzar; kireçtaşı döşemeleri yüzyıllardır aşınıp parlamıştır.' },
+      { title: 'Onofrio Çeşmesi', text: 'Büyük Onofrio Çeşmesi 15. yüzyılda şehre su getiren kanalın ucuna yapıldı. On altı yüzlü çeşmenin her yüzünde taş bir maskaron bulunur ve ağzından su akar.' },
+      { title: 'Surlar', text: 'Dubrovnik’in surları yaklaşık iki kilometre uzunluğunda kesintisiz bir halka oluşturur. Minčeta Kulesi surların en yüksek noktasıdır; sur yürüyüşü şehrin en çok gezilen yoludur.' },
+    ],
+    secret: { title: 'Libertas', text: 'Lovrijenac Kalesi’nin kapısında “Özgürlük dünyanın bütün altınlarına değişilmez” anlamına gelen Latince bir söz yazar. Dubrovnik Cumhuriyeti 1416’da köle ticaretini yasakladı. Rozata ise gül likörüyle kokulandırılan karamelli bir puddingdir.' },
+    hints: [
+      'Pile Kapısı: kaldırma köprüsü inince geç, düşersen hendekten çık. Stradun’un ıslak taşı kayar: sıçramadan önce koşu payı bırak. Yan sokağın bacasında ok geçince sek, tepede rozata var. Çeşme havuzunda taşlar sırayla yanar: yanana zıpla; adadaki plaka perdeyi açar.',
+      'Luža: saat kulesinin dişlisi çan iki kez çalınca döner, tepsiye bin; düşersen dipteki tepsiye zıpla. Bacanın tepesinde rozata ve anahtar var, ok geçince sek. Anahtar kapıyı açar.',
+      'Surlar: dikenlerin üstünden atla, Minčeta’nın bacasında ok geçince sek. Merdiven altına gelince iner: tırman. Kulede iki plaka var: yalnız birine bas. Perdeyi aç, geç.',
+      'Eski Liman: tekne iskelede bekler, üstüne in, karşı kıyıda inince Lovrijenac’ın kayasına tırman; bacada ok geçince sek. Taş bloğun sağındaki karanlık aralıkta pul var. Sondaki bacada da ok var.',
+      'Srđ: yamacın bacasında ok geçince sek. Teleferiğin ipine zıplayıp asıl, uçurumun üstünden taşın, ip bitince in. Sonda iki kapı sırayla açılır: açık olandan geç; meydan kapısı yolun sonunda.',
+    ],
+    map: roadMap(dubrovnikRoad),
+    parts: partStarts(dubrovnikRoad),
+  },
+  {
+    // Sevilla: Çok Zor, beş parça (Triana, Giralda, Alcázar, Plaza de España, Las Setas); her parça başka bir ritim getirir.
+    id: 'sevilla',
+    city: 'sevilla',
+    book: 'avrupa',
+    country: 'İspanya',
+    name: 'Sevilla',
+    nickname: 'Portakal Çiçeği Kenti',
+    plate: 34,
+    subtitle: 'Giralda’nın rampaları, çini köprüler ve ahşap mantarlar',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarına kurumuş bir portakal çiçeği yapışmış, köşesinde mavi bir çini lekesi var. Kenarına yazılmış: ‘Sevilla’da her yerin kendi ritmi var: tekne seferini bekle, rampada ok geçince çık, çeşme taşları yanınca atla, köprü inince geç, bambu dolunca fırla. Acele eden çatlak çinide kalır; sevillalı gibi yürü, sıcakta bile serin kal.’',
+    npcs: [
+      { name: 'Çinici Rafael Usta', look: 'usta', text: 'Triana’da çini fırınım nehre bakar; mavi sırı bir kere yakarsın, yüz yıl durur. Üç portakalı yola düşürdüm: biri Triana’daki ilk bacanın tepesinde, biri Giralda’da rampanın yarısında, sonuncusu Las Setas’ın ikinci güvertesinde. Nehirde tekne gelince in, karşı kıyıda in.' },
+      { name: 'Çancı Pilar Teyze', look: 'teyze', text: 'Giralda’nın içinde merdiven yok, rampa var: eskiden müezzin atıyla çıkarmış. Sağdan sola zikzak çık; iki ok geçer, geçince sıçra. Tepedeki odada anahtar durur: onsuz avludaki kapı açılmaz. Çıkışın pencere, aşağı atla, çan bile korkmaz.' },
+      { name: 'Bahçıvan Joaquín', look: 'genc', text: 'Alcázar’ın havuzlarında çeşme taşları sırayla yanar; yanana atla, söneni bekle. Birinci perde açık, ardındaki plaka birincisini kapatır, ikincisini açar. Perdelerin arasında, kaldırımda kuru bir kuyu var: dibinde biri eski bir pul unutmuş. İn, al, zıplayıp çık.' },
+      { name: 'Kayıkçı Curro Amca', look: 'amca', text: 'Plaza de España’nın kanalında kayık da gezerim, köprü de beklerim: köprü inince geç, düşersen yüz. İkiz kulelerin bacalarında ok vardır. Sonra Las Setas: bambuya çık, dolunca fırlarsın; güvertede iki boşluk var. Meydan kapısı yolun sonunda.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Çini çatladı, sen de bir daha dene!', 'Siesta vakti geldi; bir portakal ye, kalk.', 'Gitar sustu ama ritim durmadı, yeniden!', 'Giralda’nın rampası uzun, nefes derin.'],
+    item: 'Sevilla Portakalı',
+    intro: 'Triana’nın çini kaldırımlarında sek, nehirde tekneyi bekle. Giralda’nın rampalarını zikzak çık, oklara dikkat et, anahtarı al. Alcázar’ın havuzlarında çeşme taşlarının ritmine uy, iki plakayla perdeleri aç. Plaza de España’da köprüler inince geç, çini kemerden çık. Las Setas’ın güvertesinde bambu yaylarıyla boşlukları aş. Meydan yolunda flamenko tablaosu: vals sahnesinin üç vuruşunu yakala.',
+    facts: [
+      { title: 'Giralda', text: 'Giralda, 12. yüzyılın sonunda bir caminin minaresi olarak yapıldı; sonra Sevilla Katedrali’nin çan kulesi oldu. İçinde merdiven yerine rampalar vardır; yokuşlar öyle ki müezzin atla çıkabilirmiş. Katedral, Real Alcázar ve Hint Adaları Arşivi birlikte UNESCO Dünya Mirası listesindedir.' },
+      { title: 'Plaza de España', text: 'Plaza de España, 1929 İber-Amerikan Fuarı için mimar Aníbal González’in tasarımıyla yapıldı. Yarım daire biçimli binayı çevreleyen kanalın üstünde dört çini köprü vardır. Duvar boyunca İspanya’nın her ilini anlatan çini panolar sıralanır.' },
+      { title: 'Metropol Parasol', text: 'Las Setas diye bilinen Metropol Parasol, Jürgen Mayer’in tasarımıyla 2011’de açıldı; dünyanın en büyük ahşap yapılarından biri sayılır. Altında Roma dönemi kalıntıları sergilenir; üstünde yürünen bir yürüyüş yolu vardır.' },
+    ],
+    secret: { title: 'Sevilla Portakalı', text: 'Sevilla’nın sokaklarında binlerce acı portakal ağacı vardır; meyveleri çiğ yenmeyecek kadar ekşidir ama reçel olur. Flamenko ise 2010’da UNESCO Somut Olmayan Kültürel Miras listesine girdi; Triana mahallesi flamenkonun beşiklerinden biri sayılır.' },
+    hints: [
+      'Triana: ilk bacada duvardan duvara sek, tepede portakal var. Çatlak çinilerde durma, ikinci bacada ok geçince sek. Nehirde tekne gelince bin, öbür kıyıda in.',
+      'Giralda: rampalarda sağdan sola zikzak çık; ok geçince sıçra. Odanın anahtarı tepede; pencereden çıkıp aşağı atla, çan bacasında ok geçince sek, anahtarla kapıyı aç.',
+      'Alcázar: çeşme taşlarından yanana atla. Birinci perdeden geç, plakaya bas: ikinci perde açılır, birincisi kapanır. Bacanın tepesindeki ikinci plaka son perdeyi açar.',
+      'Plaza de España: köprü inince geç, düşersen yüz. Çini kemerin basamaklarından çık, çatlak taşlardan durmadan geç. İkiz kulelerin bacalarında ok geçince sek, son köprüyü bekle.',
+      'Las Setas: bambu yayında dolunca ya da zıplayınca fırlarsın. Mantarın gövdesindeki bacadan güverteye çık; iki bambuyla boşlukları aş, portakal ikinci güvertede. Meydan kapısı en sonda.',
+    ],
+    map: roadMap(sevillaRoad),
+    parts: partStarts(sevillaRoad),
+  },
+  {
+    id: 'krakov',
+    city: 'krakov',
+    book: 'avrupa',
+    country: 'Polonya',
+    name: 'Krakov',
+    nickname: 'Hejnał’ın Şehri',
+    plate: 48,
+    subtitle: 'Rynek’in bacaları, Mariacki’nin hejnał’ı, Wawel’in ejderi, tuz madeni ve Vistül',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarına susam ve haşhaş taneleri yapışmış, köşesi bir trompet notasıyla yarıda kesilmiş. Kenarına yazılmış: ‘Krakov’da saatin sırasını bilen geçer: nota açılırken öbürü kapanır, çark çeyrek döner, köprü kalkar, vagon sefere çıkar. Ejderin ini karanlık görünür ama içi sıcaktır; yarıda kalan şeyi sabırla bekle, yeniden başlar.’',
+    npcs: [
+      { name: 'Simitçi Halina', look: 'teyze', text: 'Krakov simidi obwarzanek: halka halka, önce haşlanır sonra fırınlanır, üstüne susam ya da haşhaş serpilir. Üç tanesini yola düşürdüm: biri Sukiennice’nin yanındaki ilk bacanın tepesinde, biri Mariacki’de bacanın üstünde, sonuncusu Wawel Tepesi’nde ejderin ininin damında.' },
+      { name: 'Trompetçi Tadeusz', look: 'amca', text: 'Mariacki’nin kulesinden her saat başı hejnał çalarım, dört yöne birer kez; ezgi bir yerde yarıda kesilir, çünkü eski bir trompetçiye ok isabet etmiş. Önce baca, sonra saat çarkı: çan iki kez çalınca döner, tepsiye bin. Sonda dört nota var: biri açılırken öbürü kapanır, sen de o ritimle yürü; aralarda diken var.' },
+      { name: 'Ejder Rehberi Wojtek', look: 'genc', text: 'Wawel Tepesi’nin eteğinde Smok’un ini var; ejder her yıl biraz daha efsane olur. Öğrenci Skuba onu kükürtlü bir koyunla alt etmiş, öyle derler. İnin karanlık ağzına bak: tünelin içinde eski bir pul duruyor. Hendeğin köprüsü inince geç, kalkarsa kıyıda bekle.' },
+      { name: 'Kayıkçı Marek', look: 'usta', text: 'Kazimierz’in Vistül kıyısında kayığımla beklerim: tekne durağa gelir, sen binince kalkar; karşı kıyıya varınca inersin. Wieliczka’da vagonla anahtarı aldıysan kapı çoktan açıktır. Nehrin ötesinde son baca kaldı: ağzından alçak bir ok geçer, ok geçince gir ve sek; tepedeki plaka meydan kapısının perdesini açar.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Hejnał yarıda kesildi, sen yeniden başla!', 'Ejder bile ininden çıkıp bir daha denedi; kalk.', 'Simit halka halka: düşersen yeniden dön, yola devam.', 'Tuz madeninde acele yok: vagonu bekle.'],
+    item: 'Krakov Simidi',
+    intro: 'Rynek’te Sukiennice’nin yanındaki bacalara tırman, çatlak tezgâhlardan geç, bacanın tepesindeki plakayla perdeyi aç. Mariacki’nin kulesinde saat çarkına bin, hejnał’ın dört notasını ritimle geç. Wawel Tepesi’nde ejderin ininde pulu bul, hendeğin köprüsünü bekle. Wieliczka’da vagonla çukuru aş, anahtarla kapıyı aç; Kazimierz’de Vistül’ü tekneyle geç. Meydan yolunda tuz madeninin lamba kolu: plakaya basınca taşların hâli döner.',
+    facts: [
+      { title: 'Hejnał Mariacki', text: 'Mariacki Kilisesi’nin yüksek kulesinden her saat başı bir trompet ezgisi, hejnał, dört yöne birer kez çalınır. Ezgi, ortaçağdaki bir nöbetçi trompetçinin sesini temsil eder ve bir notada ansızın kesilir; yarıda kesilmesi bir efsaneye dayanır.' },
+      { title: 'Rynek Główny', text: 'Rynek Główny, Avrupa’nın en büyük ortaçağ kent meydanlarından biridir. Ortasındaki Sukiennice, yani Kumaş Salonu, yüzyıllardır tezgâhlara ev sahipliği yapan uzun, kemerli bir ticaret salonudur.' },
+      { title: 'Wieliczka Tuz Madeni', text: 'Wieliczka Tuz Madeni yüzyıllar boyunca çalışmış, 1978’de UNESCO Dünya Mirası listesine girmiş bir madendir. Galerileri, tuzdan oyulmuş heykeller ve Aziz Kinga Şapeli ile ünlüdür; ziyaret rotası yeraltında yüz metreyi aşan derinliğe iner.' },
+    ],
+    secret: { title: 'Smok Wawelski', text: 'Krakov efsanesinde Wawel’in dibindeki mağarada yaşayan ejder, kükürtle doldurulmuş bir koyunu yedikten sonra Vistül’den o kadar su içmiş ki patlamış. Bugün ini Smocza Jama olarak gezilir ve kıyıdaki ejder heykeli ara sıra ağzından ateş püskürtür.' },
+    hints: [
+      'Rynek: önce tezgâh çatılarından dikenli oluğun üstünden geç, çatlak olana uzun basma. İlk bacada duvardan duvara sek, tepede simit var. İkinci bacada ok geçince sek, tepedeki plaka perdeyi açar.',
+      'Mariacki: bacada ok geçince sek, hatıra tepede. Saat çarkında çan iki kez çalınca tepsi döner: tepsiye bin, karşı kıyıda in. Sonra hejnał’ın dört notası sırayla açılır: biri açılırken öbürü kapanır, açık olandan geç.',
+      'Wawel: çatlak basamaktan ejderin ininin damına çık, simit orada. İnin tünel ağzında bir pul var. Oklu bacada ok geçince sek. Hendeğin köprüsü inince geç, kalkarsa kıyıda bekle.',
+      'Wieliczka: oklu bacadan sonra tuz basamaklarını çık, vagon durağında bekle, vagon seni çukurun öbür yanına taşır. Anahtarı al, kapı onsuz açılmaz. Kapı onsuz açılmaz: anahtarla kapıya dön.',
+      'Kazimierz: oklu bacadan sonra Vistül’de tekne durağa gelince bin. Karşı kıyıdaki bacanın ağzından alçak bir ok nehri boydan boya geçer: ok geçince tekneden in, bacaya gir, oklar geçince sek. Tepedeki plaka son perdeyi açar.',
+    ],
+    map: roadMap(krakovRoad),
+    parts: partStarts(krakovRoad),
+  },
 ]
 
 /** Amerika Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter amerika` yazar */
@@ -4900,6 +5076,116 @@ export const AMERICA: LevelDef[] = [
     wind: 90,
     map: roadMap(honoluluRoad),
   },
+  {
+    // Québec: Petit-Champlain, funicular, Frontenac toboggan, ramparts, St. Lawrence and Montmorency (fünikiler Ç İ)
+    id: 'quebec',
+    city: 'quebec',
+    book: 'amerika',
+    country: 'Kanada',
+    name: 'Québec',
+    nickname: 'Kuzeyin Surlu Şehri',
+    plate: 1,
+    subtitle: 'Fünikülerle çıkılan surlar, buz kanosu ve kış karnavalı',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarı buz tutmuş, köşesine akçaağaç şekeri bulaşmış. Kenarına yazılmış: ‘Québec’te yukarı fünikülerle çıkılır: kabine bin, kalkış çanını duy, direkler açılırken sırayı tut. Kızakta bant hızlandırır, buz kaydırır; surda köprü inene dek bekle, donan suya buz tutunca adım at. Şekerlemeyi karda ye.’',
+    npcs: [
+      { name: 'Şekerci Armand', look: 'usta', text: 'Akçaağaç şekerlemesini sıcak şerbeti kara dökerek yaparım: çubuğa sarılır, ağızda erir. Üç tanesini yola düşürdüm: biri Petit-Champlain’deki ilk bacanın tepesinde, biri kısa fünikülerin sahanlığında, sonuncusu surların kulesinde. Buzlu sokakta yavaş ol, kayarsın; çatlak taşta durma.' },
+      { name: 'Fünikülerci Mireille Teyze', look: 'teyze', text: 'Biri kabine binince çan çalar, kabin bir saniyeden az sonra kalkar; boş kalırsa kendi başına iner. Kısa hat sahanlığa, uzun hat Dufferin Terası’na çıkar. Terasta üç direk sırayla açılıp kapanır: yanıp sönen kapanmak üzeredir, açık olana geç; geç kalırsan arkada dur, sıran gelir.' },
+      { name: 'Rehber Étienne', look: 'genc', text: 'Frontenac’ın terasından aşağı kızak kayar: bant seni hızlandırır, buz kaydırır. Kızak yolunun üstünde havada bir pul duruyor, kayarken bir kez zıpla. Aşağıda ilk bacanın tepesinde anahtar var, kapıyı o açar; ikinci bacada ok geçince sek.' },
+      { name: 'Nöbetçi Thibault', look: 'amca', text: 'Surların nöbetini tutarım: zindan köprüsü iner kalkar, lamba yanıp sönünce kalkacak demektir. Ötesinde St. Lawrence donmuş: buz kanosuna bin, karşıya geç, donan suya buz tutunca adım at, ok geçerken zıpla. En sonda şelalenin dibinde fünikülere bin: meydan kapısı yukarıda.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Buz kaydırdı, kar tuttu; kalk, yeniden.', 'Kabin kalktı, sen kalktın mı? Bir daha dene.', 'Surlar sabırlıdır; köprü yine inecek.', 'Kış uzun, nefes derin: yeniden başla.'],
+    item: 'Akçaağaç Şekerlemesi',
+    intro: 'Petit-Champlain’de buzlu sokakta ilk bacayı sekerek çık, ikinci bacada ok geçince plakaya bas. Fünikülerle Dufferin Terası’na çık, üç direğin ritmini yakala. Frontenac’ın kızak yolunda bant ve buzla in, anahtarı al, kapıyı aç. Surlarda zindan köprüsünü bekle; St. Lawrence’ta buz kanosuna bin, donan suyu ok geçerken aş, Montmorency’de son fünikülerle çık. Meydan yolunda karnaval gecesinin iki dünyasını doğru sırayla gez.',
+    facts: [
+      { title: 'Funiculaire du Vieux-Québec', text: 'Funiculaire du Vieux-Québec, Alt Kent’teki Petit-Champlain sokağını Üst Kent’teki Dufferin Terası’na bağlar; 1879’da açıldı ve Kuzey Amerika’nın en eski fünikülerlerinden biri sayılır. Yaklaşık 60 metre yükselir; ray 45 dereceye yakın bir eğimle çıkar.' },
+      { title: 'Château Frontenac', text: 'Château Frontenac 1893’te açıldı; adını 17. yüzyılda Yeni Fransa valiliği yapan Frontenac Kontu’ndan alır. Önündeki Dufferin Terası’nda 19. yüzyıldan beri kışın kızak (toboggan) yolu kurulur.' },
+      { title: 'Montmorency Şelalesi', text: 'Montmorency Şelalesi yaklaşık 83 metre yüksekliğiyle Niagara Şelalesi’nden daha yüksektir; Québec’in hemen doğusunda St. Lawrence Nehri’ne dökülür.' },
+    ],
+    secret: { title: 'Kış Karnavalı', text: 'Québec Kış Karnavalı dünyanın en büyük kış şenliklerinden biridir; yarışlarından biri St. Lawrence’taki buz kanosu yarışıdır. Québec adı da yerli dillerde “nehrin daraldığı yer” anlamına gelen bir sözcükten türer. Akçaağaç şekerlemesi sıcak şerbetin karın üstüne dökülmesiyle yapılır.' },
+    hints: [
+      'Petit-Champlain: buzlu sokakta yavaş yürü, çatlak taşta durma. İlk bacada duvardan duvara sek, tepede şekerleme var. İkinci bacada ok geçince sek: tepedeki plaka perdeyi açar.',
+      'Fünikülerde kabine bin, bir an sonra kalkar: kısa hat sahanlığa, uzun hat Dufferin Terası’na çıkar. Terasta üç direk sırayla açılır: yanıp sönenin arkasında bekle, açılana geç.',
+      'Château Frontenac: terasın çatlak taşlarını koşarak geç. Kızak yolunda bant hızlandırır, buz kaydırır; bacada ok geçince sek, anahtar tepede. Kapı anahtarsız açılmaz.',
+      'Surlar: kulenin bacasında ok geçince sek. Dikenli hendeğin üstünde platforma bin. Zindan köprüsü kalkıkken geçilmez: lamba yanıp sönünce bekle, köprü inince geç.',
+      'St. Lawrence ve Montmorency: buz kanosuna bin, donan suya buz tutunca adım at, ok geçerken zıpla. Son bacadan sonra fünikülerle şelalenin üstüne çık: çıkış orada.',
+    ],
+    map: roadMap(quebecRoad),
+  },
+  {
+    id: 'cartagena',
+    city: 'cartagena',
+    book: 'amerika',
+    country: 'Kolombiya',
+    name: 'Cartagena',
+    nickname: 'Karayip’in Surlu İncisi',
+    plate: 57,
+    subtitle: 'Surlar, renkli balkonlar ve gemi halatları',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfaya tuzlu bir deniz damlası düşmüş, kenarına minik bir şemsiye çizilmiş. Kenarına yazılmış: ‘Cartagena’da halat acele edene küser: sallanışı izle, yaklaşırken tutun, en uçta bırak. İki halat ters sallanırsa ortada bekle, anahtarı unutma; tünelde ritim, limanda sabır, kulede ok.’',
+    npcs: [
+      { name: 'Cocadero Efraín', look: 'usta', text: 'Buenas! Cocadam hindistan cevizi, şeker ve biraz limon kabuğu: sıcakta tadı bambaşka. Üç tanesini yola düşürdüm: biri Getsemaní’de ilk bacanın tepesinde, biri limandaki vinç bacasının tepesinde, sonuncusu Saat Kulesi’nin bacasında.' },
+      { name: 'Palenquera Yolanda', look: 'teyze', text: 'Başımda meyve tasıyla surlarda yürürüm, dengeyi halat gibi tutarım. Burada iki halat ters sallanır: birincide adaya in, anahtar adada, sonra öbürü gelince asıl. Ok iniş yerini tarar; kule bacasından çık, kapıyı anahtarla aç.' },
+      { name: 'Rehber Wilmer', look: 'genc', text: 'San Felipe’nin tünelleri sesi taşır, bunu kale yapılırken düşünmüşler. Aşağıda ritim taşları sırayla belirir, yanana zıpla. Kuyu bacasından çıkınca üstte dört duvar var; batıdaki karanlık ağzın içinde eski bir pul saklı.' },
+      { name: 'Kaptan Rigoberto', look: 'amca', text: 'Limanda platform hattın başına gelince binersin; adada inip gemi halatına asılırsın. Son parça Saat Kulesi’nin meydanı: katır arabası çukurun başında bekler, bin. Kule bacasında ok geçince sek, son halat ters evrede başlar.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Halat sana geliyor; sen de bir daha dene!', 'Surlar sabırlıdır, sen de ol: yeniden.', 'Karayip rüzgârı terini kurutsun, sonra başla.', 'Ritmi dinle: taş yanınca zıpla.'],
+    item: 'Hindistan Cevizli Cocada',
+    intro: 'Getsemaní’nin renkli balkonlarında bacaya sek, çatlak taştan koş, ilk halatla uçurumu geç; ikinci bacadaki plaka perdeyi açar. Las Murallas’ta ters sallanan iki halat seni anahtarlı adaya taşır, kapı anahtarsız açılmaz. San Felipe tünellerinde ritim taşları ve dört ritim duvarı var. Limanda platforma bin, gemi halatına asıl; Saat Kulesi’nde katır arabası, ok geçidi ve son halat seni bekliyor.',
+    facts: [
+      { title: 'Surlarla çevrili kent', text: 'Cartagena’nın surlu eski kenti ve çevresindeki kaleler 1984’te UNESCO Dünya Mirası listesine alındı. Kent 1533’te İspanyollarca kuruldu; Karayip’in en önemli limanlarından biri olduğu için korsan saldırılarına karşı kilometrelerce sur ve kalelerle çevrildi.' },
+      { title: 'San Felipe de Barajas', text: 'San Felipe de Barajas Kalesi bir tepeye kurulmuş, İspanyol sömürge döneminin Amerika’daki en büyük kalelerinden biri sayılır. Yer altı galerilerinin sesi taşıdığı, yaklaşan düşmanın bu sayede duyulduğu anlatılır.' },
+      { title: 'Palenqueralar', text: 'Meyve tasını başında taşıyan renkli giysili palenqueralar, Cartagena yakınlarındaki San Basilio de Palenque köyünden gelir. Bu köyün kültürü UNESCO’nun somut olmayan kültürel miras listesindedir.' },
+    ],
+    secret: { title: 'García Márquez', text: 'Nobel ödüllü yazar Gabriel García Márquez gençliğinde Cartagena’da gazetecilik yaptı ve kenti sonradan çok sevdi; Karayip kıyısının nemli havası, balkonlu sokakları ve surları kitaplarında sık sık yankılanır. Cocada ise hindistan cevizi ve şekerle yapılan, kentin tezgâhlarında satılan tatlıdır.' },
+    hints: [
+      'Getsemaní: ilk bacada duvardan duvara sek, tepede cocada var; çatlak balkonda durma. Uçurumda halat: yaklaşırken zıpla, tutun, en uçta bırak. İkinci bacada ok geçince sek, tepedeki plaka perdeyi açar.',
+      'Las Murallas: iki halat ters sallanır. Birincide adaya in, anahtar adada; ikincisi gelince asıl, karşıya in. Ok iniş yerini tarar. Kule bacasından çık, kapıyı anahtarla aç.',
+      'San Felipe tünelleri: ritim taşları sırayla belirir, yanana zıpla. Kuyu bacasında ok geçince sek. Üstte dört ritim duvarı sırayla açılır: açık olandan geç. Batı ucundaki karanlık ağızda bir pul var.',
+      'Liman: platform hattın başına gelince bin, adada in. Gemi halatı seni karşıya taşır. Vinç bacalarında oklara dikkat; ilkinin tepesinde cocada var.',
+      'Saat Kulesi meydanı: katır arabası çukurun başında bekler, bin. Kule bacasında ok geçince sek, tepede cocada var. Son halat ters evrede başlar: bekle, yaklaşınca zıpla.',
+    ],
+    map: roadMap(cartagenaRoad),
+  },
+  {
+    // Valparaíso: ascensor'lar (fünikiler), renkli tepeler ve rıhtım
+    id: 'valparaiso',
+    city: 'valparaiso',
+    book: 'amerika',
+    country: 'Şili',
+    name: 'Valparaíso',
+    nickname: 'Pasifik’in Mücevheri',
+    plate: 56,
+    subtitle: 'Tepelere tırmanan ascensor’lar, duvar resimleri ve rıhtımda rüzgâr',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarı mavi boyayla lekelenmiş, köşesine toz şekerli bir alfajor kırıntısı yapışmış. Kenarına yazılmış: ‘Valparaíso’da tepeler kabinle çıkılır, kabin bir kez kalkınca vazgeçmez: önce bin, sonra düşün. Ritim taşları sırayla belirir, iki plaka birbirinin tersini yapar, anahtar çatıda bekler. Rüzgâr limandan eser; kabinden inerken ayağını yere sağlam bas.’',
+    npcs: [
+      { name: 'Alfajorcu Nicanor', look: 'usta', text: '¡Buenos días! Alfajor, iki yumuşak kurabiyenin arasına dulce de leche sürülüp kenarı hindistancevizine bulanarak yapılır. Üçünü tepelere dağıttım: biri Artillería’nın yanındaki teraste, küçük kabinle çıkılır; biri Cerro Alegre’de bacanın çatısında; sonuncusu Concepción’un mirador’unda, vadiyi geçince.' },
+      { name: 'Muralista Marisol Teyze', look: 'teyze', text: 'Cerro Alegre’nin duvarlarını boyarım; her yağmurdan sonra renk biraz solar, ben yenisini sürerim. Burada ritim taşlarına dikkat: biri belirirken öbürü kaybolur, kaybolmadan hemen önce zıpla. Raftaki plaka birinci kapıyı açar, ikinci bacanın çatısındaki onu geri kapatır: sırayla bas.' },
+      { name: 'Rehber Lautaro', look: 'genc', text: 'Concepción’da kabin seni vadinin dibine indirir, oradaki tahtalar çatlak: durmadan öbür kabine geç. Mirador’un ilerisinde kısa bir kabin daha var; sütunun tepesine çıkarır. Orada eski bir pul unutulmuş; yalnız kabine binen görür.' },
+      { name: 'Liman Bekçisi Ignacio', look: 'amca', text: 'Rıhtımı gece gündüz gezerim; pelikanlar ağlarımı yoklar. Troleybüs çukuru geçirir, kapıyı açan anahtar konteyner bacasının çatısında. Sonra Playa Ancha: tepeye kabinle çık, körfezin üstünde ritim taşlarına dikkat et. Son bacanın plakası meydan kapısına giden yolu açar.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Kabin kalktı, sen kalmadın; bir daha bin.', 'Pasifik rüzgârı sert eser; kalk, tekrar dene.', 'Bir alfajor ye, tepeler sabırlıdır.', 'Ritim taşları bekler; sen de bekle, sonra zıpla.'],
+    item: 'Valpo Alfajoru',
+    intro: 'Plaza Sotomayor’da kabine bin, çatlak iskelede durma, Artillería ascensor’uyla çukuru geç. Cerro Alegre’de ritim taşlarına çık, iki plakayı sırayla bas. Cerro Concepción’da kabinle vadiye in, öbür kabine geç. Puerto’da troleybüsle rıhtımı aş, anahtarı çatıdan al. Playa Ancha’da ritim taşlarıyla körfezi geç. Meydan yolunda ascensor ve nazar boncuğu seni bekliyor.',
+    facts: [
+      { title: 'Ascensor’lar', text: 'Valparaíso’nun tepelerini limana bağlayan eğimli raylı asansörlere ascensor denir; Concepción 1883’te açıldı ve Şili’nin en eskisi sayılır. Kabinler iki ray üzerinde, bir yukarı bir aşağı giden çiftler hâlinde çalışır.' },
+      { title: 'UNESCO bölgesi', text: 'Valparaíso’nun tarihî kent bölgesi, limanın üstüne amfi gibi dizilmiş renkli tepeleriyle 2003’ten beri UNESCO Dünya Mirası listesindedir. Duvar resimleri ve oluklu sac kaplı evler Cerro Alegre ile Cerro Concepción’un sokaklarının ayırt edici yüzüdür.' },
+      { title: 'Troleybüsler', text: 'Valparaíso’da elektrik tellerinden akım alan troleybüsler 1952’den beri işler ve dünyada hâlâ çalışan en eski troleybüs hatlarından biri olarak anılır. Dar yokuşlarda seslerini kilometrelerce duyurur.' },
+    ],
+    secret: { title: 'Cennet Vadisi', text: 'Valparaíso adının “Cennet Vadisi” anlamına geldiği söylenir. Liman, Pasifik’teki gemi yollarının uğrağı olarak büyüdü; rıhtımda pelikanlar balıkçı teknelerinin peşinden gelir. Alfajor ise dulce de leche sürülmüş iki kurabiyedir.' },
+    hints: [
+      'Plaza Sotomayor: kabine bin, sayaç dolana dek bekle; kabin seni hat boyunca taşır. Küçük kabin terasa çıkarır, hatıra orada. Çatlak iskelede durma. Ambar bacasında ok geçince sek; Artillería ascensor’u çukuru geçirir, hattın sonunda in.',
+      'Cerro Alegre: duvar resimli bacada ok geçince sek, hatıra çatıda. Ritim taşları sırayla belirir: kaybolmadan hemen önce zıpla. Raftaki plaka birinci kapıyı açar; ikinci bacanın çatısındaki plaka onu kapatıp ikinci kapıyı açar.',
+      'Cerro Concepción: kabin seni vadinin dibine indirir; tahtalar çatlak, durmadan öbür kabine geç. Mirador’da hatıra var; kısa kabin sütunun tepesindeki pula çıkarır. Dar bacada ok var, sek.',
+      'Puerto: Reina Victoria kabini seni limana indirir. Troleybüse bin, rıhtımın çukurunu geç. Konteyner bacasının çatısında anahtar var; dar bacadan sonra kapıyı açar. Çatlak tahtalarda ve dikenlerde durma.',
+      'Playa Ancha: yokuşun kabinine bin, körfezin üstünde ritim taşlarını yakala, son kabinle rıhtıma in. Son bacanın çatısındaki plaka kapıyı açar; meydan kapısı yolun sonunda.',
+    ],
+    map: roadMap(valparaisoRoad),
+  },
 ]
 
 /** Asya Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */
@@ -4998,10 +5284,10 @@ export const ASIA: LevelDef[] = [
     medals: [150, 210, 290],
     quips: ['Hwaiting! Kalk, bir daha dene!', 'Bir hotteok ye, yeniden dene.', 'Hanok damında kiremit bile bir kez kayar.', 'Kaçan metroya üzülme, bir sonrakisi hemen gelir.'],
     item: 'Hotteok',
-    intro: 'Gwanghwamun’un taş kaidesinden Gyeongbokgung Sarayı’na gir: saray arkını zıpla ve dash ile aş, Gyeonghoeru gölünde taş ayaktan taş ayağa sek. Bukchon’un hanok sokaklarında dar ara sokakta duvardan duvara sekerek damlara çık. Myeongdong’un ışıklı tabelaları ritimle yanıp söner. Namsan’a teleferikle çık, N Seoul Tower’ın halatına tutunup seyir terasına tırman. Han Nehri’ni su taksisiyle geç, Jamsu Köprüsü’nde suyun çekilmesini bekle. Meydan yolunda Namdaemun Pazarı’nın sandıklarını it.',
+    intro: 'Gwanghwamun’un taş kaidesinden Gyeongbokgung Sarayı’na gir: saray arkını zıpla ve dash ile aş, Gyeonghoeru gölünde taş ayaktan taş ayağa sek. Bukchon’un hanok sokaklarında dar ara sokakta duvardan duvara sekerek damlara çık. Myeongdong’un ışıklı tabelaları ritimle yanıp söner. Namsan’a teleferikle çık, N Seul Kulesi’nin halatına tutunup seyir terasına tırman. Han Nehri’ni su taksisiyle geç, Jamsu Köprüsü’nde suyun çekilmesini bekle. Meydan yolunda Namdaemun Pazarı’nın sandıklarını it.',
     facts: [
       { title: 'Gyeongbokgung', text: '1395’te Joseon hanedanının ana sarayı olarak kuruldu. 1592’deki savaşta yandı, 1860’larda yeniden yapıldı. Gölün ortasındaki Gyeonghoeru köşkü 48 taş sütunun üstünde durur; krallar yabancı elçileri burada ağırlardı.' },
-      { title: 'Namsan', text: 'Şehrin ortasındaki bu dağın tepesine 1962’den beri teleferikle çıkılır. Tepedeki N Seoul Tower’ın yapımına 1969’da başlandı, kule 1980’de halka açıldı; terasın parmaklıklarına çiftler kilit asar.' },
+      { title: 'Namsan', text: 'Şehrin ortasındaki bu dağın tepesine 1962’den beri teleferikle çıkılır. Tepedeki N Seul Kulesi’nin yapımına 1969’da başlandı, kule 1980’de halka açıldı; terasın parmaklıklarına çiftler kilit asar.' },
       { title: 'Hotteok', text: 'İçi esmer şeker, tarçın ve kırık fıstıkla doldurulup tavada bastırılarak kızartılan tatlı bir hamur köftesidir. 19. yüzyılın sonunda Çinli tüccarlarla Kore’ye geldiği söylenir; kışın sokak tezgâhlarından eksik olmaz.' },
     ],
     secret: { title: 'Hangeul', text: 'Kore alfabesi Hangeul 1443’te saray bilginlerince yaratıldı; harflerin biçimi sesi çıkaran ağzın ve dilin duruşundan alınmıştır. Güney Kore’de 9 Ekim Hangeul Günü olarak kutlanır.' },
@@ -5233,17 +5519,16 @@ export const ASIA: LevelDef[] = [
     map: roadMap(singapurRoad),
   },
   {
-    // TASLAK: Kathmandu iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
     id: 'kathmandu',
     city: 'kathmandu',
     book: 'asya',
     country: 'Nepal',
-    name: 'Kathmandu',
+    name: 'Katmandu',
     nickname: 'Tapınaklar Vadisi',
     plate: 977,
     subtitle: 'Dua çarkları, yüzlerce basamak ve rüzgârdaki bayraklar',
     difficulty: 'Çok Zor',
-    note: 'Bu sayfaya bir damla sütlü çay sıçramış, kenarına minik bir dua bayrağı ipi ilişmiş. Kenarına yazılmış: ‘Kathmandu’da sayarak ve çevirerek geçilir: çark bir kez çevrilir, bayrak gökten toprağa okunur, merdiven altına gelince iner, kapı açılana dek yol kapalıdır. Yukarı bakıp korkma; tırman, dua rüzgârla gelir.’',
+    note: 'Bu sayfaya bir damla sütlü çay sıçramış, kenarına minik bir dua bayrağı ipi ilişmiş. Kenarına yazılmış: ‘Katmandu’da sayarak ve çevirerek geçilir: çark bir kez çevrilir, bayrak gökten toprağa okunur, merdiven altına gelince iner, kapı açılana dek yol kapalıdır. Yukarı bakıp korkma; tırman, dua rüzgârla gelir.’',
     npcs: [
       { name: 'Momocu Dorje', look: 'usta', text: 'Namaste! Momolarım buharda pişer: içinde sebze, kişniş, biraz da zencefil var; yanına acılı domates turşusu isterim. Üç momoyu yola düşürdüm: biri Thamel’deki ilk bacanın tepesinde, biri Boudhanath’ta bacanın üstünde, sonuncusu Swayambhu’da iki plakanın arasında.' },
       { name: 'Çarkçı Sunita Teyze', look: 'teyze', text: 'Boudhanath’ta herkes stupanın çevresinde saat yönünde yürür, çarkları çevirir. Dişli de bir çark: çan iki kez çalınca döner. Tepsisi seni karşı kıyıya taşır; düşersen dipteki tepsiye zıpla. Sonra dört duvar var: biri açılırken öbürü kapanır, yürüyüş hızın çarkın hızı.' },
@@ -5257,9 +5542,9 @@ export const ASIA: LevelDef[] = [
     facts: [
       { title: 'Boudhanath Stupası', text: 'Boudhanath Stupası dünyanın en büyük küre biçimli stupalarından biridir; tepesinde dört yöne bakan göz çiftleri vardır. Çevresinde yürüyenler dua çarklarını saat yönünde çevirir; çarklardaki “Om mani padme hum” duası altı hecedir.' },
       { title: 'Dua bayrakları', text: 'Tibet geleneğindeki dua bayrakları beş renklidir ve sırayla mavi, beyaz, kırmızı, yeşil, sarıdır: gök, hava, ateş, su ve toprak. Üstlerinde rüzgâr atı (lungta) denen bir at resmi bulunur; rüzgârın duaları yaydığına inanılır.' },
-      { title: 'Maymun Tapınağı', text: 'Swayambhunath, tepesinde yaşayan maymunlar yüzünden Maymun Tapınağı diye de anılır; kente bakan tepeye yaklaşık 365 basamakla çıkılır. Kathmandu Vadisi’ndeki yedi anıt grubu UNESCO Dünya Mirası listesindedir.' },
+      { title: 'Maymun Tapınağı', text: 'Swayambhunath, tepesinde yaşayan maymunlar yüzünden Maymun Tapınağı diye de anılır; kente bakan tepeye yaklaşık 365 basamakla çıkılır. Katmandu Vadisi’ndeki yedi anıt grubu UNESCO Dünya Mirası listesindedir.' },
     ],
-    secret: { title: 'Kasthamandap', text: 'Kathmandu adı, Durbar Meydanı yakınındaki ahşap köşk Kasthamandap’tan gelir: “kast” odun, “mandap” köşk demektir; rivayete göre tek bir ağaçtan yapılmıştır. 2015 depreminde yıkıldı. Momo ise buharda pişen, Nepal sokaklarının sevgilisi hamur hilalidir.' },
+    secret: { title: 'Kasthamandap', text: 'Katmandu adı, Durbar Meydanı yakınındaki ahşap köşk Kasthamandap’tan gelir: “kast” odun, “mandap” köşk demektir; rivayete göre tek bir ağaçtan yapılmıştır. 2015 depreminde yıkıldı. Momo ise buharda pişen, Nepal sokaklarının sevgilisi hamur hilalidir.' },
     hints: [
       'Thamel: ilk bacada duvardan duvara sek, tepede momo var. Çatlak balkonda durma; ikinci bacada ok geçince sek, tepedeki plaka perdeyi açar. Perdeden sonra fener taşları sırayla yanar: yanana zıpla.',
       'Boudhanath: bacada ok geçince sek, hatıra tepede. Dua çarkında çan iki kez çalınca tepsi döner: tepsiye bin, karşı kıyıda in; düşersen dipteki tepsiye zıpla. Sonda dört duvar sırayla açılır: açık olandan, yürüyüş hızınla geç.',
@@ -5271,7 +5556,6 @@ export const ASIA: LevelDef[] = [
     map: roadMap(kathmanduRoad),
   },
   {
-    // TASLAK: Petra iskeleti (scripts/new-city.ts). Metinleri harita bittikten sonra haritaya göre yaz.
     id: 'petra',
     city: 'petra',
     book: 'asya',
@@ -5308,6 +5592,118 @@ export const ASIA: LevelDef[] = [
     ],
     map: roadMap(petraRoad),
   },
+  {
+    id: 'hanoi',
+    city: 'hanoi',
+    book: 'asya',
+    country: 'Vietnam',
+    name: 'Hanoi',
+    nickname: 'Otuz Altı Sokağın Şehri',
+    plate: 84,
+    subtitle: 'Motosiklet akışı, Tren Sokağı ve kaplumbağa gölü',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfanın kenarına sıcak bir yumurtalı kahvenin köpüğü bulaşmış, köşesine minik bir kâğıt fener asılmış. Kenarına yazılmış: ‘Hanoi’de acele eden motosiklete çarpar: akışı say, treni dinle, gölde kılıcı al. Kapılar bir sırayla açılır; sırayı bulan geçer, bulamayan sokakta döner durur. Kaplumbağa gibi ol: yavaş değil, zamanında.’',
+    npcs: [
+      { name: 'Kahveci Tuấn', look: 'usta', text: 'Xin chào! Yumurtalı kahveyi sütün kıt olduğu yıllarda buldular: yumurta sarısı şekerle köpürtülür, sıcak kahvenin üstüne bulut gibi biner. Üç fincanı yola düşürdüm: biri tüp evin bacasının tepesinde, biri Tren Sokağı’nın oklu bacasında, sonuncusu Ngọc Sơn Adası’nın bacasında.' },
+      { name: 'Çay Teyze Hạnh', look: 'teyze', text: 'Tren Sokağı’nda eşiğe çay koyarım; tren saati gelince herkes içeri girer. Tren çukurun başında bekler: üstüne zıpla, seni karşıya taşır. İnince taşlar ritimle yanıp söner: yanana değil, yanacak olana zıpla. En sonda üç duvar sırayla açılır.' },
+      { name: 'Rehber Quang', look: 'genc', text: 'Hoàn Kiếm’de köprü inince geç, düşersen yüz ve kıyıya çık. Ngọc Sơn Adası’nın bacasında ok geçince sek: tepede eski bir pul var. Tekneyle karşı kıyıya geç; Kaplumbağa Kulesi’nin tepesindeki kılıç kapıyı açar.' },
+      { name: 'Bekçi Đức', look: 'amca', text: 'Long Biên’den Văn Miếu’a gidiyorsun. Köprüde iki kapı var: önce soldakinden gir, ortadaki duvarın içinden geç; ikincisi seni öbür duvardan geçirir. Văn Miếu’da bambuya bas, gıcırdayınca bekle ya da zıpla; son bacanın plakası perdeyi açar.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Motosiklet bile dönemeçte yavaşlar; sen de bir daha dene.', 'Tren geçti, sıradaki sefere bak.', 'Kaplumbağa gibi: acele etmeden, zamanında.', 'Yumurtalı kahve soğumadan yeniden!'],
+    item: 'Yumurtalı Kahve',
+    intro: 'Eski Mahalle’de motosiklet akışı gibi dönen yürüyen bantları kullan, tüp evlerin bacalarında ok geçince sekip plakaya bas. Tren Sokağı’nda trenle dikenli çukuru geç, sonra ritimle yanan taşlardan ve üç duvardan geç. Hoàn Kiếm Gölü’nde köprü inince geç, adanın bacasında pulu al, tekneyle karşıya geçip kaplumbağa kulesinden kılıcı al ve kapıyı aç. Long Biên Köprüsü’nün demir bacasında ok geçince sek, uçurtmayla dikenli boşluğu aş, gün ve gece kapılarının sırasını bul. Văn Miếu’da bambuyla çukuru aş, son plakaya bas.',
+    facts: [
+      { title: 'Hoàn Kiếm Gölü', text: 'Hoàn Kiếm “iade edilen kılıç” demektir. Efsaneye göre Lê Lợi, işgalcilere karşı kazandığı kılıcı gölün altın kaplumbağasına geri verdi. Gölün ortasındaki küçük adada Kaplumbağa Kulesi (Tháp Rùa) durur.' },
+      { title: 'Eski Mahalle', text: 'Hanoi’nin Eski Mahallesi, yaklaşık 36 sokaktan oluşur. Sokakların çoğu eskiden bir esnaf loncasının adını taşırdı: ipek, bakır, kâğıt, hasır… Tüp ev denen dar ve uzun evler burada yan yana dizilir.' },
+      { title: 'Long Biên Köprüsü', text: 'Long Biên, Kızıl Nehir üzerinde 1902’de açılan, yaklaşık 1,7 kilometre uzunluğunda demir kafesli bir köprüdür. Yüzyılı aşkın süredir tren, bisiklet ve motosiklet taşır.' },
+    ],
+    secret: { title: 'Yumurtalı Kahve', text: 'Yumurtalı kahve (cà phê trứng), süt bulunmayınca yumurta sarısının şekerle çırpılıp kahvenin üstüne konmasıyla doğdu. Văn Miếu ise 1070’te kurulan Edebiyat Tapınağı: 82 doktora steli taş kaplumbağaların sırtında durur.' },
+    hints: [
+      'Eski Mahalle: yürüyen bantlar motosiklet akışı gibi taşır; bandın ucundaki dikenli aralığı bantla atla. Tüp evin bacasında duvardan duvara sek, tepede yumurtalı kahve var. İkinci bacada ok geçince sek, tepedeki plaka perdeyi açar.',
+      'Tren Sokağı: bacada ok geçince sek, tepede kahve var. Tren çukurun başında bekler: üstüne zıpla, karşıya taşır. İnince ritim taşlarında yanacak olana zıpla. En sonda üç duvar sırayla açılır: açık olandan geç.',
+      'Hoàn Kiếm Gölü: köprü inince geç, düşersen yüz. Ngọc Sơn Adası’nın bacasında ok geçince sek: tepede kahve ve pul var. Tekneye bin, karşı kıyıda in. Basamaklı Kaplumbağa Kulesi’nin tepesindeki kılıç anahtardır: kapıyı açar.',
+      'Long Biên: demir bacada ok geçince sek. Uçurtmanın ipine zıplayıp asıl: dikenli boşluğun üstünden taşır, ip bitince in. Sonda iki gün ve gece kapısı var: sırasını bul.',
+      'Văn Miếu: bambuya bas, gıcırdayınca bekle ya da zıpla; fırlatır. Son bacada ok geçince sek: plaka perdeyi açar, meydan kapısı yolun sonunda.',
+    ],
+    map: roadMap(hanoiRoad),
+    parts: partStarts(hanoiRoad),
+  },
+  {
+    // İsfahan: Çok Zor, beş parça (ayrıntı game/cities/isfahan.ts)
+    id: 'isfahan',
+    city: 'isfahan',
+    book: 'asya',
+    country: 'İran',
+    name: 'İsfahan',
+    nickname: 'Yarım Cihan',
+    plate: 98,
+    subtitle: 'Çarşı bacaları, çini kubbeler ve havuzda yansıyan sütunlar',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfaya bir damla gül suyu sıçramış, kenarına minik bir çini kırığı yapışmış. Kenarına yazılmış: ‘İsfahan’da ritmi say, evreni çevir: taşlar sırayla gelir, kapı seni öbür yana taşır; tekneye bin, sallanan platformların uyumunu yakala. Çini kırılır, yol kırılmaz.’',
+    npcs: [
+      { name: 'Gazcı Behruz', look: 'usta', text: 'Gazı badem ve fıstıkla yaparım; kıvamı tam tutturmak ister. Üç gazı yola düşürdüm: biri Büyük Çarşı’nın ilk bacasının tepesinde, biri Şeyh Lütfullah’ın kubbesinin basamaklarında, üçüncüsü Menar Jonban’ın ikinci minaresinde. Çarşının eski çatlak taşlarında durma.' },
+      { name: 'Kalemkâr Mahtab Teyze', look: 'teyze', text: 'Bakır tabağa kalem vurur, deseni ritimle oyarım. Nakş-ı Cihan’da taşlar da öyle: biri belirirken öbürü kaybolur, yanıp sönene değil sıradakine zıpla. Köprünün ucundaki iki ritim duvarında biri açılınca öbürü kapanır; arada beklemeyi bil.' },
+      { name: 'Rehber Bahram', look: 'genc', text: 'Si-o-se-pol otuz üç kemerlidir; adı da bunu söyler. Zayande’yi tekneyle geçersin, düşersen kıyıdaki bayraktan başlarsın. Köprünün ardındaki bacanın dibinde karanlık bir aralık var; meraklı olan bir pul bulabilir.' },
+      { name: 'Minare Kapıcısı Mehrdad', look: 'amca', text: 'Menar Jonban’ın iki minaresi birbirine sallanır; platformlar da öyle, birlikte gidip gelirler: ortadaki adaya ulaşınca öbürüne geç. Bambu yayında dolunca fırlatır, saat dişlisinde tepsiye bin. Ötesi meydan kapısı: orada Çini Simurg uyanır.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Çini kırılır ama desen kalır; sen de bir daha dene.', 'Gaz tatlı, dikenler değil; yeniden başla.', 'Zayande akar, sen de akıl; düşmek yolun bir parçası.', 'Kemer tek taşla durmaz; bir adım daha at.'],
+    item: 'Fıstıklı Gaz',
+    intro: 'Büyük Çarşı’nın tuğla bacalarında duvardan duvara sek, Nakş-ı Cihan’da ritim taşlarına zıpla, Si-o-se-pol’de tekneye bin, Çehel Sütun’un havuzunda gün ve gölge evrenini çevir, Menar Jonban’da birlikte sallanan platformları yakala.',
+    facts: [
+      { title: 'Nakş-ı Cihan Meydanı', text: 'İsfahan’ın kalbindeki Nakş-ı Cihan Meydanı, 17. yüzyılın başında Şah Abbas döneminde düzenlendi; çevresinde Şeyh Lütfullah Camii, Ali Kapu Sarayı ve Büyük Çarşı’nın kapısı sıralanır. UNESCO Dünya Mirası Listesi’nde yer alır.' },
+      { title: 'Si-o-se-pol', text: 'Si-o-se-pol adı “otuz üç kemerli köprü” anlamına gelir. Zayande Nehri üzerinde yaklaşık 300 metre uzunluğunda, iki katlı bir köprüdür; 17. yüzyılın başında yapıldı. Alt katın kemerlerinden insanlar yürür.' },
+      { title: 'Çehel Sütun', text: 'Çehel Sütun “kırk sütun” demektir. Köşkün ahşap sütunları yirmi tanedir; önündeki uzun havuzda yansıyınca kırk görünür. Köşk 17. yüzyılda Safevi sarayının bahçesinde yapıldı.' },
+    ],
+    secret: { title: 'Menar Jonban', text: 'Menar Jonban, “sallanan minareler” demektir: bir türbenin iki minaresinden biri sallandığında ötekinin de sallandığı anlatılır. Yapı 14. yüzyıla tarihlenir.' },
+    hints: [
+      'Büyük Çarşı: ilk bacada duvardan duvara sek, tepede gaz var. Çatlak taşlarda durma. İkinci bacada ok geçince sek, tepedeki plaka perdeyi açar.',
+      'Nakş-ı Cihan: kubbenin basamaklarını çık, gaz tepede. Sonra ritim taşları sırayla belirir, yeni beliren taşa zıpla: köprüden inince ilk ritim duvarı taşla aynı anda açıktır, ikincisi için arada bekle.',
+      'Si-o-se-pol: kemerlerin altından dikkatle yürü. Tekneye in, karşı kıyıda çık. Bacada ok geçince sek, dibindeki karanlık aralıkta pul var. Köprü inince geç.',
+      'Çehel Sütun: bacadan çık. Kapıya girince evren döner: gölge taşları yalnız gölgede, güneş taşları yalnız gündüzde katıdır. Her adadaki kapıyla evreni çevir. Sonda yan yana iki kapı birbirini siler: yalnız birine gir; sütun duvarı yalnız kendi evreninde katıdır.',
+      'Menar Jonban: minare bacasında ok geçince sek. Bambu yayı güvenli çukurda öğretir. İkinci bacanın tepesinde gaz var. Birlikte sallanan iki platformdan ortadaki adaya geç, ikincisinden inince hemen bambuya bas: fırlayınca saat dişlisinin kıyısına konarsın; meydan kapısı sonda.',
+    ],
+    map: roadMap(isfahanRoad),
+    parts: partStarts(isfahanRoad),
+  },
+  {
+    id: 'dubai',
+    city: 'dubai',
+    book: 'asya',
+    country: 'Birleşik Arap Emirlikleri',
+    name: 'Dubai',
+    nickname: 'Çöl Ufkundaki Şehir',
+    plate: 971,
+    subtitle: 'Barjeel kuleleri, abralar, bir çerçeve ve dans eden çeşmeler',
+    difficulty: 'Çok Zor',
+    note: 'Bu sayfaya bir damla hurma şurubu damlamış, kenarına birkaç kum tanesi yapışmış. Kenarına yazılmış: ‘Dubai’de her şey birbirine bağlıdır: kule serin havayı yukarı atar, plaka perdeyi açar, abra seni karşıya taşırken kıyıdan ok gelir. Çerçevenin iki yüzü vardır; kapıya basmadan önce duvara bak. Çeşme ritmini say, aceleyle dans edilmez.’',
+    npcs: [
+      { name: 'Lokmacı Hamdan', look: 'usta', text: 'Selam yolcu! Lokmayı yağda çevirir, hurma şurubuna banarım. Üç lokmayı yola düşürdüm: biri Bastakiya’daki ilk bacanın tepesinde, biri Deira çarşısında bacanın üstünde, sonuncusu Çerçeve’nin cam köprüsünde, ortadaki sağlam taşın üstünde.' },
+      { name: 'Abracı Maitha Teyze', look: 'teyze', text: 'Creek’te abra beni yıllardır karşıya taşır. Önce adacığa, sonra karşı kıyıya geç; karşıdaki topun oku gelince zıpla, düşersen kıyıya yüz. Anahtar karşı kıyıda, kapıyı o açar.' },
+      { name: 'Rehber Obaid', look: 'genc', text: 'Deira’da safran ve zerdeçal kokusu sokağı doldurur. Altın terazinin tepsisi seni karşıya taşır. Alçak çuval yığınının ardında karanlık bir ağız var; önünde eski bir pul duruyor.' },
+      { name: 'Bekçi Saeed', look: 'amca', text: 'Burj’ün eteğinde bekçilik ederim. Çeşmenin yayları seni fırlatır; kule bacasında oklar sırayla gelir, tepedeki plaka son perdeyi açar. Çerçeve’de kapıdan önce duvara bak: gün taşıysa gündüz kal, gece taşıysa geceye geç.' },
+    ],
+    medals: [200, 270, 360],
+    quips: ['Abra gitti, iskele kaldı; bir sonrakini bekle.', 'Hurma şurubu yapışkandır, azmin de öyle olsun.', 'Çerçeveden bakınca her şey küçük görünür; yeniden dene.', 'Çeşme yine dans edecek, sen de.'],
+    item: 'Hurma Şuruplu Lokma',
+    intro: 'Bastakiya’da bacadan çık, kulenin serin havasıyla dama süzül, plakaya bas ve oklu çatlak köprüden geç. Creek’te iki abrayla karşıya geç, kıyıdaki topun okuna zıpla, anahtarı al. Deira’da çuvalları aş, altın terazisine bin, kepenklerin sırasını bekle. Dubai Çerçevesi’nde asansör, cam köprü ve gün-gece kapıları: duvara bakıp doğru kapıyı seç. Burj’ün eteğinde çeşme yaylarından fırla, kule bacasını tırman. Meydan yolunda çeşmeler ritimle dans ediyor.',
+    facts: [
+      { title: 'Barjeel Kuleleri', text: 'Dubai’nin eski mahallesi Bastakiya’da (Al Fahidi) evlerin üstündeki barjeel kuleleri rüzgârı yakalayıp sokağa ve odalara indirir; klimadan önceki doğal serinletmedir.' },
+      { title: 'Dubai Creek ve Abralar', text: 'Dubai Creek, şehri Bur Dubai ve Deira diye iki yakaya böler. Ahşap abralar uzun yıllardır iki yakayı birbirine bağlar; bugün de yolcu taşırlar.' },
+      { title: 'Dubai Çerçevesi', text: 'Zabeel Parkı’ndaki Dubai Çerçevesi yaklaşık 150 metre yüksekliğindedir ve 2018’de açılmıştır; bir yanından eski Dubai, öbür yanından yeni Dubai görünür. Üst köprüsünün zemini camdır.' },
+    ],
+    secret: { title: 'Lokma', text: 'Luqaimat, Körfez’de Ramazan ve bayram sofralarının tatlısıdır: küçük maya hamuru topları yağda kızartılır, üstüne hurma şurubu dökülür. Birleşik Arap Emirlikleri’nde şahinlerin kendi pasaportu bile vardır.' },
+    hints: [
+      'Bastakiya: bacada ok geçince duvardan duvara sek, tepede lokma var. Çatlak taşlarda durma; kulenin serin havası seni dama taşır, plakaya bas, perde açılır. Sonra oklu çatlak köprüde okun üstünden zıpla.',
+      'Dubai Creek: abraya in, adacıkta öbürüne geç. İkinci abrada karşı kıyıdaki topun oku gelince zıpla. Anahtar kıyıda: al, kapıyı aç.',
+      'Deira çarşısı: çuval yığınlarını aş, bacada ok geçince sek; tepede hatıra. Altın terazinin tepsisine bin, karşıya in. Kepenkler sırayla açılır: açık olandan geç.',
+      'Dubai Çerçevesi: asansörle sol kuleye çık, cam köprüde koş, çatlar. Gece taşı yalnız gecede, gün taşı yalnız gündüzde katıdır: duvarın önündeyken doğru evrende ol, kapıya zıpla ya da gir.',
+      'Burj Khalifa: çeşme yaylarından yaya sıçra, kule bacasında oklar arasında sek. Tepedeki plakaya bas, son perde açılır; meydan kapısı yolun sonunda.',
+    ],
+    map: roadMap(dubaiRoad),
+    parts: partStarts(dubaiRoad),
+  },
 ]
 
 for (const l of [...EUROPE, ...AMERICA, ...ASIA]) {
@@ -5335,6 +5731,10 @@ export const EUROPE_PLAN: BookPlace[] = [
   { id: 'budapeste', name: 'Budapeşte', nameEn: 'Budapest', country: 'Macaristan', countryEn: 'Hungary', code: 'HU' },
   { id: 'reykjavik', name: 'Reykjavik', nameEn: 'Reykjavik', country: 'İzlanda', countryEn: 'Iceland', code: 'IS' },
   { id: 'edinburgh', name: 'Edinburgh', nameEn: 'Edinburgh', country: 'Birleşik Krallık', countryEn: 'United Kingdom', code: 'UK' },
+  { id: 'kopenhag', name: 'Kopenhag', nameEn: 'Copenhagen', country: 'Danimarka', countryEn: 'Denmark', code: 'DK' },
+  { id: 'dubrovnik', name: 'Dubrovnik', nameEn: 'Dubrovnik', country: 'Hırvatistan', countryEn: 'Croatia', code: 'HR' },
+  { id: 'sevilla', name: 'Sevilla', nameEn: 'Seville', country: 'İspanya', countryEn: 'Spain', code: 'ES' },
+  { id: 'krakov', name: 'Krakov', nameEn: 'Kraków', country: 'Polonya', countryEn: 'Poland', code: 'PL' },
 ]
 
 /** Amerika Defteri'nin planı (henüz şehri yok: menüde görünmez) */
@@ -5349,6 +5749,9 @@ export const AMERICA_PLAN: BookPlace[] = [
   { id: 'chicago', name: 'Chicago', nameEn: 'Chicago', country: 'ABD', countryEn: 'USA', code: 'US' },
   { id: 'neworleans', name: 'New Orleans', nameEn: 'New Orleans', country: 'ABD', countryEn: 'USA', code: 'US' },
   { id: 'honolulu', name: 'Honolulu', nameEn: 'Honolulu', country: 'ABD', countryEn: 'USA', code: 'US' },
+  { id: 'quebec', name: 'Québec', nameEn: 'Québec City', country: 'Kanada', countryEn: 'Canada', code: 'CA' },
+  { id: 'cartagena', name: 'Cartagena', nameEn: 'Cartagena', country: 'Kolombiya', countryEn: 'Colombia', code: 'CO' },
+  { id: 'valparaiso', name: 'Valparaíso', nameEn: 'Valparaíso', country: 'Şili', countryEn: 'Chile', code: 'CL' },
 ]
 
 /** Asya Defteri'nin planı (henüz şehri yok: menüde görünmez) */
@@ -5362,8 +5765,11 @@ export const ASIA_PLAN: BookPlace[] = [
   { id: 'jaipur', name: 'Jaipur', nameEn: 'Jaipur', country: 'Hindistan', countryEn: 'India', code: 'IN' },
   { id: 'hongkong', name: 'Hong Kong', nameEn: 'Hong Kong', country: 'Çin', countryEn: 'China', code: 'HK' },
   { id: 'singapur', name: 'Singapur', nameEn: 'Singapore', country: 'Singapur', countryEn: 'Singapore', code: 'SG' },
-  { id: 'kathmandu', name: 'Kathmandu', nameEn: 'Kathmandu', country: 'Nepal', countryEn: 'Nepal', code: 'NP' },
+  { id: 'kathmandu', name: 'Katmandu', nameEn: 'Kathmandu', country: 'Nepal', countryEn: 'Nepal', code: 'NP' },
   { id: 'petra', name: 'Petra', nameEn: 'Petra', country: 'Ürdün', countryEn: 'Jordan', code: 'JO' },
+  { id: 'hanoi', name: 'Hanoi', nameEn: 'Hanoi', country: 'Vietnam', countryEn: 'Vietnam', code: 'VN' },
+  { id: 'isfahan', name: 'İsfahan', nameEn: 'Isfahan', country: 'İran', countryEn: 'Iran', code: 'IR' },
+  { id: 'dubai', name: 'Dubai', nameEn: 'Dubai', country: 'Birleşik Arap Emirlikleri', countryEn: 'United Arab Emirates', code: 'AE' },
 ]
 
 /** Yurt dışı defteri: ana menüde kutucuk (en az bir şehri varsa), defter ekranı, plaka şeridi, açılma sırası.
@@ -5388,7 +5794,7 @@ export interface WorldBook {
 export const WORLD_BOOKS: WorldBook[] = [
   {
     id: 'avrupa', name: 'Avrupa Defteri', region: 'Avrupa', strip: 'EU', tone: '#ffd84a',
-    blurb: 'Gezgin’in defterine yeni sayfalar: İstanbul’dan çıkıp Avrupa’yı dolaşan on iki şehir. Her şehrin kendi yolu, meydanı ve boss’u var; sırayla açılır.',
+    blurb: 'Gezgin’in defterine yeni sayfalar: İstanbul’dan çıkıp Avrupa’yı dolaşan on sekiz şehir. Her şehrin kendi yolu, meydanı ve boss’u var; sırayla açılır.',
     levels: EUROPE, plan: EUROPE_PLAN,
   },
   {

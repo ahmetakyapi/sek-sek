@@ -54,6 +54,16 @@ export function loadSurfaces() {
   if (!surface || (!surface.ready && surface.image.complete && !surface.image.naturalWidth)) surface = loadArt('dokular')
 }
 
+/** A city's own ground identity (stone kind, cover, palette): for the look-similarity audit (`scripts/audit-looks.ts`, `tests/groundLooks.test.ts`). */
+export function groundLook(city: CityKey): { mat: Material; cap: Cap; pal: Pal } {
+  return { ...LOOK[city], pal: CITY[city] }
+}
+
+/** Surface cover of a city's ground (grass, snow, dry grass, stone...): the renderer tints run dust and kicked blades from it. */
+export function groundCap(city: CityKey): Look['cap'] {
+  return LOOK[city].cap
+}
+
 const patterns: (CanvasPattern | null | undefined)[] = []
 
 /** Tarayıcı grafik belleğini boşaltınca (GPU sıfırlanması) önceden çizilmiş desenler boş kalır: hepsi yeniden kurulsun. */
@@ -87,30 +97,37 @@ function materialPattern(c: Ctx, mat: Material | 'wood') {
 const LOOK: Record<CityKey, Look> = {
   istanbul: { mat: 'brick', cap: 'stone' },
   kocaeli: { mat: 'brick', cap: 'grass' },
-  canakkale: { mat: 'ashlar', cap: 'stone' },
+  // Çanakkale: Kilitbahir ve Çimenlik'in mazgallı burcu (izmir ile aynı taş silmeydi)
+  canakkale: { mat: 'ashlar', cap: 'merlon' },
   edirne: { mat: 'ashlar', cap: 'grass' },
   bursa: { mat: 'cyclop', cap: 'grass' },
-  antalya: { mat: 'strata', cap: 'stone' },
-  sanliurfa: { mat: 'ashlar', cap: 'stone' },
+  // Antalya: Düden'in yağmurun yivlediği travertenli kalkeri (nevşehir ile aynı tüf tabakasıydı)
+  antalya: { mat: 'karst', cap: 'stone' },
+  // Şanlıurfa: Urfa taşı, balık peteği oyuklu yumuşak sarı kumtaşı (kesme taş mardin ile aynı duruyordu)
+  sanliurfa: { mat: 'sand', cap: 'stone' },
   van: { mat: 'rock', cap: 'stone' },
   erzurum: { mat: 'rock', cap: 'snow' },
   kayseri: { mat: 'cyclop', cap: 'stone' },
-  hatay: { mat: 'ashlar', cap: 'stone' },
+  // Hatay: Antakya mozaiğinin çini şeridi (gaziantep ve çanakkale ile aynı kesme taş ve taş silmeydi)
+  hatay: { mat: 'ashlar', cap: 'cini' },
   eskisehir: { mat: 'brick', cap: 'grass' },
   sinop: { mat: 'cyclop', cap: 'grass' },
   diyarbakir: { mat: 'ashlar', cap: 'stone' },
   izmir: { mat: 'ashlar', cap: 'stone' },
-  ankara: { mat: 'ashlar', cap: 'stone' },
+  // Ankara: Anıtkabir'in ve Hisar'ın iri, düzgün kesilmiş sıra sıra blokları (bitlis ile aynı kesme taştı)
+  ankara: { mat: 'quadratum', cap: 'stone' },
   konya: { mat: 'ashlar', cap: 'stone' },
   nevsehir: { mat: 'strata', cap: 'stone' },
-  adana: { mat: 'ashlar', cap: 'stone' },
+  // Adana: Seyhan kıyısının kiremit rengi tuğlası (gaziantep ve hatay ile aynı kesme taştı)
+  adana: { mat: 'brick', cap: 'stone' },
   gaziantep: { mat: 'ashlar', cap: 'stone' },
   mardin: { mat: 'ashlar', cap: 'stone' },
   malatya: { mat: 'earth', cap: 'grass' },
   corum: { mat: 'cyclop', cap: 'stone' },
   ordu: { mat: 'earth', cap: 'grass' },
-  trabzon: { mat: 'cyclop', cap: 'grass' },
-  sivas: { mat: 'rock', cap: 'snow' },
+  trabzon: { mat: 'granite', cap: 'grass' },
+  // Sivas: dünyanın sayılı alçı karstı, yivli ak-kirli taş (erzurum ile aynı karlı kayaydı)
+  sivas: { mat: 'karst', cap: 'snow' },
   ardahan: { mat: 'rock', cap: 'snow' },
   amasya: { mat: 'rock', cap: 'stone' },
   mugla: { mat: 'ashlar', cap: 'stone' },
@@ -189,9 +206,9 @@ const LOOK: Record<CityKey, Look> = {
   // Iğdır: ovanın kızıl-kahve volkanik toprağı, kat kat; üstü kayısı bahçesinin çimeni
   igdir: { mat: 'earth', cap: 'grass' },
   // Osmaniye: Toros'un yağmurun yivlediği krem kalkeri; üstü çam ormanının çimeni
-  osmaniye: { mat: 'karst', cap: 'grass' },
+  osmaniye: { mat: 'schist', cap: 'grass' },
   // Düzce: yağmurun yıkadığı, yosun tutmuş Karadeniz orman kayası; üstü fındık bahçesinin parlak çimeni
-  duzce: { mat: 'mossy', cap: 'grass' },
+  duzce: { mat: 'earth', cap: 'grass' },
   // Kırşehir: bozkırın ılık okra toprağı, kat kat; üstü hasat edilmiş tarlanın kuru otu
   kirsehir: { mat: 'earth', cap: 'dry' },
   // Muş: ovanın ılık gri volkanik kayası; üstü lale ovasının bahar çimeni
@@ -283,6 +300,26 @@ const LOOK: Record<CityKey, Look> = {
   kathmandu: { mat: 'brick', cap: 'stone' },
   // Petra: Siq'in kızıl-pembe kumtaşı, ince ince bantlı tabakalar (somon, gül, mor-erik); üstü taş silme
   petra: { mat: 'canyon', cap: 'stone' },
+  // Kopenhag: Nyhavn rıhtımının ve eski şehir sokaklarının soğuk gri-mavi granit parke taşı; üstü sıralı parke şeridi
+  kopenhag: { mat: 'granite', cap: 'pflaster' },
+  // Dubrovnik: Stradun'un cilalı kireçtaşı ve sur taşı, krem-bal düzgün bloklar sıra sıra; üstü mazgallı sur dişleri
+  dubrovnik: { mat: 'ashlar', cap: 'merlon' },
+  // Sevilla: Alcázar'ın bal-ocak kumtaşı ve sıvası, iri düzgün bloklar; taş silmenin altında kobalt azulejo şeridi
+  sevilla: { mat: 'quadratum', cap: 'cini' },
+  // Krakov: Mariacki ve sur kulelerinin koyu kızıl Gotik tuğlası, sıra sıra; üstü Rynek'in parke taşı
+  krakov: { mat: 'brick', cap: 'pflaster' },
+  // Québec: Vieux-Québec surlarının ve alt şehir evlerinin soğuk gri-mavi kesme taşı; üstü kalın kar
+  quebec: { mat: 'ashlar', cap: 'snow' },
+  // Cartagena: surların ve sömürge evlerinin gözenekli pembe-bal mercan taşı; üstü kaldırım mozaiği
+  cartagena: { mat: 'sand', cap: 'calcada' },
+  // Valparaíso: tepe yamacının kızıl toprağı ve boyalı teneke cepheler; üstü perçinli oluklu sac şerit
+  valparaiso: { mat: 'earth', cap: 'rivet' },
+  // Hanoi: Eski Mahalle'nin nemden yosun tutmuş, kararmış sıva ve taşı; üstü taş silme
+  hanoi: { mat: 'mossy', cap: 'stone' },
+  // İsfahan: Safevi pişmiş tuğlası ve kesme taş; üstü turkuaz-lacivert çini şerit
+  isfahan: { mat: 'ashlar', cap: 'cini' },
+  // Dubai: Al Fahidi'nin gözenekli mercan taşı ve kerpiç sıva; üstü taş silme
+  dubai: { mat: 'karst', cap: 'stone' },
 }
 
 /**
@@ -290,6 +327,12 @@ const LOOK: Record<CityKey, Look> = {
  * bütün harita) şehrin başka bir yapısıdır. Fizik değişmez, yalnız malzeme, örtü ve renk.
  */
 const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
+  // Lovrijenac (Dubrovnik): kaya üstüne oturan kalenin iri, kaba kesilmiş koyu gri-mavi taşı; üstü taş silme
+  dubrovnik: { mat: 'cyclop', cap: 'stone', pal: { tile: '#8c92a0', tileLight: '#b8bcc6', tileDark: '#383c4a', tileTop: '#aeb2ba' } },
+  // Metropol Parasol (Sevilla): çatı altındaki açık renkli, damarlı ahşap-beton yüzey; üstü taş silme
+  sevilla: { mat: 'sand', cap: 'stone', pal: { tile: '#dcc08e', tileLight: '#f4e0b4', tileDark: '#6e5232', tileTop: '#f0dcb0' } },
+  // Ejder İni (Krakov): Wawel kayalığının nemli, serin gri-yeşil kireçtaşı mağara duvarı; üstü taş silme
+  krakov: { mat: 'karst', cap: 'stone', pal: { tile: '#7e8a84', tileLight: '#aab6ae', tileDark: '#2e3834', tileTop: '#9aa6a0' } },
   // Mamure Kalesi (Anamur): iri, düzgün kesilmiş bal sarısı-gri kesme taş, sıra sıra; üstü mazgallı burç
   mersin: { mat: 'quadratum', cap: 'merlon', pal: { tile: '#bba57e', tileLight: '#e0cfa4', tileDark: '#5e5646', tileTop: '#d9c79c' } },
   // Dupnisa Mağarası (Kırklareli): serin, ıslak, yuvarlak kenarlı açık gri-krem kireçtaşı; üstü taş silme
@@ -336,6 +379,209 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   jaipur: { mat: 'ashlar', cap: 'merlon', pal: { tile: '#d8a08c', tileLight: '#f2c6b2', tileDark: '#64383a', tileTop: '#f0d2bc' } },
   // Registan (Semerkant): meydanın iri, düzgün kesilmiş açık kum rengi taş döşemesi; üstü medrese cephesinin firuze çini şeridi
   semerkant: { mat: 'quadratum', cap: 'cini', pal: { tile: '#cdb08a', tileLight: '#ecd6ae', tileDark: '#5a4432', tileTop: '#e6cfa2' } },
+  // Hoàn Kiếm Gölü ve su kuklası sahnesi (Hanoi): kırmızı vernikli ahşap sütunların ve köprünün koyu şarap-kahve tuğlası; üstü taş silme
+  hanoi: { mat: 'brick', cap: 'stone', pal: { tile: '#8c3a2e', tileLight: '#c46a4c', tileDark: '#3a1612', tileTop: '#d89a58' } },
+  // Çehel Sütun havuzu (İsfahan): bahçenin ve havuz kenarının soğuk, damarlı krem-turkuaz mermeri; üstü taş silme
+  isfahan: { mat: 'marble', cap: 'stone', pal: { tile: '#b8d0cc', tileLight: '#e6f2ee', tileDark: '#3c5258', tileTop: '#d4ece6' } },
+  // Burj Khalifa çeşme meydanı (Dubai): iri, ince derzli cilalı krem taş plakalar; üstü taş silme
+  dubai: { mat: 'quadratum', cap: 'stone', pal: { tile: '#e4d6ba', tileLight: '#faf2dc', tileDark: '#6a5a44', tileTop: '#f2e6c8' } },
+  // Tivoli geçidi (Kopenhag): oyuncak muhafızın kırmızı tuğlalı köşkü; krem taş silme
+  kopenhag: { mat: 'brick', cap: 'stone', pal: { tile: '#a8483e', tileLight: '#d8786a', tileDark: '#40201e', tileTop: '#f0e4cc' } },
+  // Karnaval buz sarayı (Québec): ışığı geçiren mavi-beyaz buz blokları; üstü kar
+  quebec: { mat: 'marble', cap: 'snow', pal: { tile: '#a8c8e0', tileLight: '#e4f2fc', tileDark: '#385a78', tileTop: '#f4fafe' } },
+  // San Felipe kalesi (Cartagena): kalın, koyu, kaba kesilmiş sur taşı; üstü taş silme
+  cartagena: { mat: 'cyclop', cap: 'stone', pal: { tile: '#8a7258', tileLight: '#bca27e', tileDark: '#30241a', tileTop: '#d4bc94' } },
+  // Liman rıhtımı (Valparaíso): vinç ayaklarının mavi-gri çelik plakaları ve iri taş; üstü perçinli kiriş
+  valparaiso: { mat: 'cyclop', cap: 'rivet', pal: { tile: '#6a7a92', tileLight: '#a4b4c8', tileDark: '#242e40', tileTop: '#c8d4e0' } },
+}
+
+/**
+ * Per-part ground variety (18 Aralık 2026). A city's ground is not one look from start to finish: the road is a row of parts (columns from
+ * `LevelDef.parts`, or position-seeded windows when a city has none) and every part after the first gets its own variant of the city look.
+ * Every field is optional and applies on top of the city's `LOOK` / `CITY` palette:
+ *   mat / cap  another stone kind or surface cover for this part (e.g. harbour planks instead of rampart ashlar)
+ *   pal        replaces single palette entries; tint = [color, amount] pulls the palette toward a colour (kept inside the city's identity)
+ *   bw / bh    stone width / row height scale (1 = the material's own course); chip = broken-corner density; dress = moss, crack and
+ *              lichen density; capK = thickness of the cap (grass, snow, sand edge)
+ * Part i of `PART_LOOKS[city]` is the i-th road part (0 = the first, usually left plain). A city without an entry gets `autoPart`.
+ * Neighbouring parts meet in a ragged five-tile band (`RAG`), never in a straight seam: rows pick their own join column.
+ */
+interface PartLook {
+  mat?: Material
+  cap?: Cap
+  pal?: Partial<Pal>
+  tint?: [string, number]
+  bw?: number
+  bh?: number
+  chip?: number
+  dress?: number
+  capK?: number
+}
+const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
+  // Dubrovnik: Pile Kapısı ve Stradun (plain ashlar) -> Luža'nın cilalı açık kireçtaşı -> Minčeta surunun koyu, kaba, yosunlu taşı -> Eski Liman'ın nemli
+  // kayası -> Srđ yamacının kuru otlu kalkeri
+  dubrovnik: [
+    null,
+    { mat: 'quadratum', cap: 'stone', tint: ['#f2e8d0', 0.24], bw: 1.1, dress: 0.6 },
+    { mat: 'quadratum', cap: 'merlon', tint: ['#8a8f9c', 0.34], bw: 1.15, bh: 1.12, chip: 1.7, dress: 1.5 },
+    { mat: 'rock', cap: 'stone', tint: ['#5c7ea0', 0.3], dress: 2, capK: 1.2 },
+    { mat: 'karst', cap: 'dry', tint: ['#c8a45a', 0.16], capK: 1.35, dress: 1.2 },
+  ],
+  // Sevilla: Triana azulejo kaldırımı -> Giralda'nın Muvahhid tuğlası -> Alcázar'ın firuze çinili havuz taşı -> Plaza de España'nın kırmızı tuğla
+  // kemerleri -> Las Setas'ın açık beton-ahşap taşı
+  sevilla: [
+    null,
+    { mat: 'brick', cap: 'stone', tint: ['#c8743c', 0.22], bw: 1.1 },
+    { mat: 'ashlar', cap: 'cini', tint: ['#5aa0a0', 0.28], bw: 0.95, dress: 1.5 },
+    { mat: 'quadratum', cap: 'cini', pal: { tile: '#c4705a', tileLight: '#e69a80', tileDark: '#5c2c24', tileTop: '#d8a88c' }, bw: 1.1 },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#d8cdb8', tileLight: '#f4ecda', tileDark: '#62564a', tileTop: '#ece2cc' }, bw: 1.25, dress: 0.5 },
+  ],
+  // Krakov: Pazar Meydanı tuğlası -> Kazimierz'in soğuk büyük tuğlası -> Wawel kayası -> Wawel'in sarı sıvalı kesme taşı -> Wieliczka tuz tabakaları
+  krakov: [
+    null,
+    { mat: 'brick', cap: 'pflaster', tint: ['#5c7ea0', 0.18], bw: 1.2, dress: 1.4 },
+    { mat: 'cyclop', cap: 'stone', tint: ['#9a9486', 0.34], bw: 1.1, chip: 1.5 },
+    { mat: 'ashlar', cap: 'pflaster', tint: ['#c8a45a', 0.22], bw: 1.05 },
+    { mat: 'strata', cap: 'stone', pal: { tile: '#9a9088', tileLight: '#cfc6bc', tileDark: '#3c3632', tileTop: '#c4baae' } },
+  ],
+  // Hanoi: Eski Mahalle'nin yosunlu taşı -> gül rengi sıvalı dükkân evleri -> Hoàn Kiếm kıyısının çimenli taşı -> gölün serin kalkeri
+  hanoi: [
+    null,
+    { mat: 'ashlar', cap: 'stone', tint: ['#a0687a', 0.24], bw: 1.1, dress: 1.3 },
+    { mat: 'mossy', cap: 'grass', tint: ['#6a8a5a', 0.2], dress: 1.7, capK: 1.3 },
+    { mat: 'karst', cap: 'stone', tint: ['#5c7ea0', 0.22], dress: 1.4 },
+  ],
+  // İsfahan: Büyük Çarşı kesme taşı -> Nakş-ı Cihan'ın mavi çinili iri taşı -> Si-o-se-pol'ün suya yakın tuğlası -> Çehel Sütun'un turkuaz-krem taşı ->
+  // Menar Jonban'ın sarı tuğlası
+  isfahan: [
+    null,
+    { mat: 'quadratum', cap: 'cini', tint: ['#5c7ea0', 0.22], bw: 1.15 },
+    { mat: 'brick', cap: 'stone', tint: ['#c8743c', 0.14], dress: 1.7 },
+    { mat: 'ashlar', cap: 'cini', tint: ['#5aa0a0', 0.3], bw: 1.2, dress: 0.6 },
+    { mat: 'brick', cap: 'merlon', tint: ['#c8a45a', 0.22], bw: 0.92 },
+  ],
+  // Dubai: Al Fahidi mercan taşı -> Creek'in tuzlu, nemli kumtaşı -> çarşının kesme taşı -> çölün kuru otlu tabakaları -> Downtown'ın soğuk, iri plakaları
+  dubai: [
+    null,
+    { mat: 'sand', cap: 'stone', tint: ['#5c7ea0', 0.16], dress: 1.5 },
+    { mat: 'ashlar', cap: 'stone', tint: ['#c8743c', 0.2], bw: 1.1 },
+    { mat: 'strata', cap: 'dry', tint: ['#c8a45a', 0.22], capK: 1.3 },
+    { mat: 'quadratum', cap: 'stone', tint: ['#9ab0c0', 0.32], bw: 1.25, dress: 0.5 },
+  ],
+  // Kopenhag: Strøget parkesi -> Nyhavn rıhtımının nemli, iri taşı -> Rundetårn'ın kızıl tuğlası -> Tivoli bahçesinin yosunlu çimi -> Küçük Deniz Kızı kıyısının kayası
+  kopenhag: [
+    null,
+    { mat: 'cyclop', cap: 'pflaster', tint: ['#3a86b0', 0.18], bw: 1.15, dress: 1.6 },
+    { mat: 'brick', cap: 'stone', tint: ['#b8503e', 0.3], bw: 0.95 },
+    { mat: 'mossy', cap: 'grass', tint: ['#6a8a5a', 0.22], dress: 1.5, capK: 1.25 },
+    { mat: 'rock', cap: 'stone', tint: ['#5c7ea0', 0.3], dress: 1.9, chip: 1.4 },
+  ],
+  // Québec: alt şehrin karlı kesme taşı -> Frontenac'ın sıcak kumtaşı -> sur ve Citadelle'in kaba kalkeri -> donmuş nehrin buzlu tabakaları -> Montmorency'nin buz kayası
+  quebec: [
+    null,
+    { mat: 'schist', cap: 'snow', tint: ['#a85a46', 0.22], dress: 1.3 },
+    { mat: 'cyclop', cap: 'snow', tint: ['#9a9486', 0.3], bw: 1.15, chip: 1.6, capK: 1.2 },
+    { mat: 'strata', cap: 'snow', tint: ['#7aa8c8', 0.4], capK: 1.4, dress: 0.6 },
+    { mat: 'karst', cap: 'snow', tint: ['#9ccbe4', 0.3], dress: 1.4, chip: 1.3 },
+  ],
+  // Cartagena: Getsemaní'nin mercan taşı -> sur ve garitaların bal kireçtaşı -> Torre del Reloj'un sarı kesme taşı -> San Felipe yamacının kuru otlu kayası -> körfez kıyısının tuzlu kumtaşı
+  cartagena: [
+    null,
+    { mat: 'ashlar', cap: 'merlon', tint: ['#d4a45a', 0.2], bw: 1.15, dress: 0.8 },
+    { mat: 'quadratum', cap: 'calcada', tint: ['#f2c640', 0.24], bw: 1.05 },
+    { mat: 'karst', cap: 'dry', tint: ['#8a9a5a', 0.22], capK: 1.3, dress: 1.5 },
+    { mat: 'sand', cap: 'stone', tint: ['#2fb0b8', 0.16], dress: 1.7, chip: 1.4 },
+  ],
+  // Valparaíso: kızıl toprak merdiven -> ascensörün kırmızı tuğla istasyonu -> duvar resimli sıvalı bloklar -> cerro'nun kuru otlu kalkeri -> limanın mavi çelik plakaları
+  valparaiso: [
+    null,
+    { mat: 'brick', cap: 'rivet', tint: ['#d8483e', 0.22], bw: 1.1 },
+    { mat: 'quadratum', cap: 'stone', tint: ['#f0b830', 0.22], bw: 1.2, dress: 0.6 },
+    { mat: 'karst', cap: 'dry', tint: ['#c8a45a', 0.2], capK: 1.3, dress: 1.5 },
+    { mat: 'cyclop', cap: 'rivet', tint: ['#3e68b8', 0.3], chip: 1.3 },
+  ],
+}
+
+/** colours the automatic variants lean toward (warm clay, cool slate, moss, rose, ochre): all stay near any stone palette */
+const AUTO_TINTS = ['#c08a5c', '#5c7ea0', '#6a8a5a', '#a0687a', '#c8a45a']
+
+/** stable string hash for per-city, per-part choices */
+function strHash(key: string): number {
+  let h = 7
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0
+  return h
+}
+
+/** Automatic variant of part j (j >= 1) for a city without hand-written parts: small but visible, always inside the palette. */
+function autoPart(city: string, j: number): PartLook {
+  const h = strHash(city)
+  const r = (k: number) => hash(h, j, 400 + k)
+  return {
+    tint: [AUTO_TINTS[(Math.floor(r(0) * 5) + j) % 5], 0.1 + r(1) * 0.12],
+    bw: 0.84 + r(2) * 0.38,
+    bh: 0.9 + r(3) * 0.24,
+    chip: 0.5 + r(4) * 1.5,
+    dress: 0.5 + r(5) * 1.2,
+    capK: 0.8 + r(6) * 0.55,
+  }
+}
+
+/** one ground variant: the look, palette and tuning of a run of columns */
+interface Region {
+  look: Look
+  pal: Pal
+  tones: string[]
+  seed: [number, number]
+  bw: number
+  bh: number
+  chip: number
+  dress: number
+  capK: number
+}
+
+/** half width of the ragged join between two parts, in tiles: the join column of each row moves within -RAG..+RAG (a keyed, toothed join like bonded masonry) */
+const RAG = 2
+
+/** join offset of row ty at the boundary starting at column b, in -RAG..RAG */
+function joinShift(ty: number, b: number): number {
+  return Math.max(-RAG, Math.min(RAG, Math.round(Math.sin(ty * 1.3 + b * 1.7) * 0.8 + (hash(ty, b, 61) - 0.5) * 2.6)))
+}
+
+/** builds a region from the city look and palette plus an optional part variant (null: the plain city look) */
+function makeRegion(look: Look, basePal: Pal, p: PartLook | null | undefined, seed: [number, number]): Region {
+  let pal: Pal = p?.pal ? { ...basePal, ...p.pal } : basePal
+  if (p?.tint) {
+    const [c, t] = p.tint
+    // the walked edge colour (tileTop) and the highlight move less: the lit band stays readable on every part
+    pal = { tile: mix(pal.tile, c, t), tileLight: mix(pal.tileLight, c, t * 0.6), tileDark: mix(pal.tileDark, c, t * 0.5), tileTop: mix(pal.tileTop, c, t * 0.4) }
+  }
+  return {
+    look: { mat: p?.mat ?? look.mat, cap: p?.cap ?? look.cap },
+    pal,
+    tones: toneSet(pal),
+    seed,
+    bw: p?.bw ?? 1,
+    bh: p?.bh ?? 1,
+    chip: p?.chip ?? 1,
+    dress: p?.dress ?? 1,
+    capK: p?.capK ?? 1,
+  }
+}
+
+/** masonry courses scaled for a region; cached so every cell of a region shares one spec */
+const MASON_SPECS = new Map<string, (typeof MASON)[Exclude<Material, Layered>]>()
+function masonSpec(mat: Exclude<Material, Layered>, r: Region) {
+  const base = MASON[mat]
+  if (r.bw === 1 && r.bh === 1 && r.chip === 1) return base
+  const key = `${mat}/${r.bw}/${r.bh}/${r.chip}`
+  let s = MASON_SPECS.get(key)
+  if (!s) {
+    // stones already small (under ~520 px²) are never made smaller: the course would turn into noise
+    const lo = base.bw * base.bh <= 520 ? 1 : 0.84
+    s = { ...base, bw: base.bw * Math.max(lo, r.bw), bh: base.bh * Math.max(lo, r.bh), chip: Math.min(0.6, base.chip * r.chip), split: Math.min(0.5, base.split * (0.6 + r.chip * 0.4)) }
+    MASON_SPECS.set(key, s)
+  }
+  return s
 }
 
 /** konumdan türeyen 0..1 sayı: aynı yer hep aynı değeri verir */
@@ -602,14 +848,18 @@ export class TerrainHD {
   private readonly depth: Uint8Array
   /** derinlik gölgesinin rengi (şehrin koyu taşına çalan mürekkep) ve taş tonları (açık, koyu, bir sıcak, bir soğuk) */
   private readonly deep: [number, number, number]
-  private readonly tones: string[]
   /** bölgesel görünüş (LOOK2) ve kapladığı sütunlar [za, zb); yoksa null */
-  private readonly zone: { look: Look; pal: Pal; tones: string[]; za: number; zb: number } | null = null
+  private readonly zone: { look: Look; pal: Pal; za: number; zb: number } | null = null
   /** gelgit ve su kıyısındaki taş (yalnız bölgede): su hizasında yosunlu koyu sıra; değer suyun yönü (1 sol, 2 sağ, 4 üst) */
   private readonly moss = new Map<number, number>()
-  /** örgü kayması: şehrin kendi görünüşü ve bölgesel görünüşü için */
+  /** örgü kayması: şehrin kendi (ilk parça) görünüşü için; öbür bölgelerin kaymaları `regions` içinde */
   private readonly seed: [number, number]
-  private readonly seed2: [number, number]
+  /** zemin bölgeleri: 0 = şehrin kendi görünüşü, sonrası yol parçalarının varyantları, (varsa) sonuncusu LOOK2 */
+  private readonly regions: Region[] = []
+  /** her karonun bölge numarası (satır satır, cols geniş); parça sınırları satır satır oynar (`joinShift`) */
+  private regMap = new Uint8Array(0)
+  /** üstü örtünün o anki kalınlık çarpanı (bölgeye göre); `cap()` her çağrıdan önce ayarlanır */
+  private capK = 1
   /** Dipsiz veya dikenli çukur. İki duvarın ağız yüksekliği ayrı, duvar yoksa ilgili değer -1. */
   readonly pitRuns: { a: number; b: number; top: number; h: number; leftTop: number; rightTop: number }[] = []
   /** Hareketli kırık taşlar hücreye basılmaz. Sütun dizini sayesinde her karede görünür karolar taranmaz. */
@@ -626,7 +876,6 @@ export class TerrainHD {
   ) {
     this.rows = w.rows + BELOW
     this.seed = seedOf(city, 1)
-    this.seed2 = seedOf(city, 2)
     const base = (tx: number, ty: number) => {
       const t = tileOf(w, tx, ty)
       return t === SOLID || t === TURRET || t === ICE || t === WET
@@ -638,7 +887,6 @@ export class TerrainHD {
     const dk = hex(st.tileDark)
     // derinlik serin ve koyu: şehrin koyu taşı lacivert-mor gölgeye çalar (boyalı sahnelerdeki gibi dip sakin, ışık üstte)
     this.deep = [Math.round(dk[0] * 0.3 + 16 * 0.7), Math.round(dk[1] * 0.3 + 14 * 0.7), Math.round(dk[2] * 0.3 + 30 * 0.7)]
-    this.tones = toneSet(st)
     const z2 = LOOK2[city]
     if (z2) {
       const span = w.warp
@@ -649,7 +897,7 @@ export class TerrainHD {
           ? [0, w.cols]
           : null
       if (span) {
-        this.zone = { look: z2, pal: z2.pal, tones: toneSet(z2.pal), za: span[0], zb: span[1] }
+        this.zone = { look: z2, pal: z2.pal, za: span[0], zb: span[1] }
         const wet = (x: number, y: number) => w.isTide(x, y) || w.raw(x, y) === WATER || w.raw(x, y) === SWIM
         for (let ty = 0; ty < w.rows; ty++)
           for (let tx = span[0]; tx < span[1]; tx++) {
@@ -661,6 +909,7 @@ export class TerrainHD {
           }
       }
     }
+    this.buildRegions()
     // uzaklık alanı: iki geçişli (5-7) yaklaşık Öklid; haritanın yanları ve tepesi açıklık sayılmaz
     const n = w.cols
     const depth = new Uint8Array(n * this.rows)
@@ -930,37 +1179,58 @@ export class TerrainHD {
     return cv
   }
 
-  /** sütun bölgesel görünüşün (LOOK2) içinde mi */
-  private inZone(tx: number): boolean {
-    const z = this.zone
-    return !!z && tx >= z.za && tx < z.zb
+  /**
+   * Zemin bölgelerini kurar: yol parçalarının sütun başlangıçları (`LevelDef.parts`; yoksa konumdan türeyen pencereler) ve
+   * meydan yolunun (LOOK2) sert bölgesi. Parça sınırları satır satır 3 karo içinde oynar: dikiş değil, tırtıllı geçiş.
+   */
+  private buildRegions() {
+    const w = this.w
+    const city = this.city
+    const base = LOOK[city]
+    const st = CITY[city]
+    this.regions.push(makeRegion(base, st, null, this.seed))
+    // an arena-only level (boss without the road) is one look; a mirrored road reverses its columns (stored part starts no longer match), so it takes windows
+    let starts: number[] = []
+    if (w.boss && !w.warp) starts = []
+    else if (w.level.parts && !w.level.mirror) starts = w.level.parts.filter((b) => b > RAG && b < w.cols - RAG)
+    else
+      for (let x = 34 + Math.floor(hash(strHash(city), 0, 410) * 22); x < w.cols - 24; x += 40 + Math.floor(hash(strHash(city), starts.length + 1, 411) * 34)) starts.push(x)
+    const hand = PART_LOOKS[city]
+    for (let j = 1; j <= starts.length && j < 200; j++) {
+      const p = hand && hand[j] !== undefined ? hand[j] : autoPart(city, j)
+      this.regions.push(makeRegion(base, st, p, seedOf(city, 10 + j)))
+    }
+    // elle yazılmış ilk parça varyantı (0) şehrin kendi görünüşünün üstüne biner
+    if (hand && hand[0]) this.regions[0] = makeRegion(base, st, hand[0], this.seed)
+    const zoneIdx = this.zone ? this.regions.length : -1
+    if (this.zone) this.regions.push(makeRegion(this.zone.look, this.zone.pal, null, seedOf(city, 2)))
+    const n = w.cols
+    this.regMap = new Uint8Array(n * this.rows)
+    if (this.regions.length > 1)
+      for (let ty = 0; ty < this.rows; ty++) {
+        const shifts = starts.map((b) => b + joinShift(ty, b))
+        for (let tx = 0; tx < n; tx++) {
+          let r = 0
+          for (let i = 0; i < shifts.length; i++) if (tx >= shifts[i]) r = i + 1
+          if (this.zone && tx >= this.zone.za && tx < this.zone.zb) r = zoneIdx
+          this.regMap[ty * n + tx] = r
+        }
+      }
+  }
+
+  /** karonun zemin bölgesinin numarası */
+  private regAt(tx: number, ty: number): number {
+    const n = this.w.cols
+    return this.regMap[Math.min(Math.max(ty, 0), this.rows - 1) * n + Math.min(Math.max(tx, 0), n - 1)] ?? 0
+  }
+
+  private regionAt(tx: number, ty: number): Region {
+    return this.regions[this.regAt(tx, ty)]
   }
 
   /** üstü su (gelgit havuzunun tabanı) olan bölge karosu */
   private seabed(tx: number, ty: number): boolean {
     return ((this.moss.get(ty * this.w.cols + tx) ?? 0) & 4) !== 0
-  }
-
-  private lookAt(inside: boolean): Look {
-    return inside && this.zone ? this.zone.look : LOOK[this.city]
-  }
-
-  private palAt(tx: number): Pal {
-    return this.inZone(tx) ? this.zone!.pal : CITY[this.city]
-  }
-
-  /** x0..x1 (dünya pikseli) aralığının bölgelere göre parçaları: [baş, son, görünüş, palet, taş tonları] */
-  private spans(x0: number, x1: number): [number, number, Look, Pal, string[]][] {
-    const base: [Look, Pal, string[]] = [LOOK[this.city], CITY[this.city], this.tones]
-    const z = this.zone
-    if (!z) return [[x0, x1, ...base]]
-    const za = z.za * T
-    const zb = z.zb * T
-    const out: [number, number, Look, Pal, string[]][] = []
-    if (x0 < za) out.push([x0, Math.min(x1, za), ...base])
-    if (x1 > za && x0 < zb) out.push([Math.max(x0, za), Math.min(x1, zb), z.look, z.pal, z.tones])
-    if (x1 > zb) out.push([Math.max(x0, zb), x1, ...base])
-    return out
   }
 
   /**
@@ -1179,23 +1449,47 @@ export class TerrainHD {
       const mx1 = tx1 * T + MARGIN + 1
       const my0 = ty0 * T - MARGIN - 1
       const my1 = (ty1 + 1) * T + MARGIN + 1
-      // bölge sınırı hücreden geçiyorsa iki yanı ayrı ayrı (kendi şeridine kırpılarak) çizilir
-      for (const [ax, bx, lk, pal, tones] of this.spans(mx0, mx1)) {
-        const cut = ax > mx0 || bx < mx1
+      // a cell crossed by a region join paints each region over its own (ragged) share of tiles; most cells hold one region and take no clip
+      const present: number[] = []
+      for (let ty = r0; ty < r1; ty++) for (let tx = tx0; tx <= tx1; tx++) if (!present.includes(this.regAt(tx, ty))) present.push(this.regAt(tx, ty))
+      for (const ri of present) {
+        const R = this.regions[ri]
+        const cut = present.length > 1
+        let ax = mx0
+        let bx = mx1
         if (cut) {
+          // clip = the rows' runs of this region; ax..bx is their bounding box so the course is only built where it shows
+          const share = new Path2D()
+          ax = mx1
+          bx = mx0
+          for (let ty = r0; ty < r1; ty++) {
+            let run = -1
+            for (let tx = tx0; tx <= tx1 + 1; tx++) {
+              const mine = tx <= tx1 && this.regAt(tx, ty) === ri
+              if (mine && run < 0) run = tx
+              if (!mine && run >= 0) {
+                const xa = run <= tx0 ? mx0 : run * T
+                const xb = tx - 1 >= tx1 ? mx1 : tx * T
+                share.rect(xa, ty === r0 ? Math.min(my0, r0 * T) : ty * T, xb - xa, (ty === r1 - 1 ? Math.max(my1, r1 * T) : (ty + 1) * T) - (ty === r0 ? Math.min(my0, r0 * T) : ty * T))
+                ax = Math.min(ax, xa)
+                bx = Math.max(bx, xb)
+                run = -1
+              }
+            }
+          }
           c.save()
-          c.beginPath()
-          c.rect(ax, my0, bx - ax, my1 - my0)
-          c.clip()
+          c.clip(share)
         }
+        const lk = R.look
+        const pal = R.pal
         // derz: taşların arasından görünen koyu harç
         c.fillStyle = mix(pal.tileDark, '#2a1814', 0.3)
-        c.fillRect(Math.max(ax, tx0 * T), r0 * T, Math.min(bx, (tx1 + 1) * T) - Math.max(ax, tx0 * T), (r1 - r0) * T)
-        const [ox, oy] = lk === LOOK[this.city] ? this.seed : this.seed2
+        c.fillRect(tx0 * T, r0 * T, (tx1 + 1 - tx0) * T, (r1 - r0) * T)
+        const [ox, oy] = R.seed
         c.translate(-ox, -oy)
         if (layered(lk.mat)) this.strata(c, lk.mat, pal, ax + ox, bx + ox, my0 + oy, my1 + oy)
-        else this.masonry(c, lk.mat, ax + ox, bx + ox, my0 + oy, my1 + oy, tones)
-        this.forms(c, lk.mat, pal, tones, ax + ox, bx + ox, my0 + oy, my1 + oy)
+        else this.masonry(c, lk.mat, ax + ox, bx + ox, my0 + oy, my1 + oy, R.tones, R)
+        this.forms(c, lk.mat, pal, R.tones, ax + ox, bx + ox, my0 + oy, my1 + oy, R)
         c.translate(ox, oy)
         const finish = this.textured && materialPattern(c, lk.mat)
         if (finish) {
@@ -1230,16 +1524,18 @@ export class TerrainHD {
         }
 
       // yüzeyin yaşanmışlığı: örtünün altından sarkan yosun, kök, akıntı izi, liken, çatlağa dolmuş kar
-      for (const inside of this.zone ? [false, true] : [false]) {
-      const lk = this.lookAt(inside)
+      for (const ri of present) {
+      const R = this.regions[ri]
+      const lk = R.look
+      const s = R.pal
       const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' || lk.cap === 'sakura' || lk.cap === 'tamagaki' || lk.cap === 'rivet' || lk.cap === 'jade' ? 'stone' : lk.cap
       const patch = new Path2D()
       const fleck = new Path2D()
       const line = new Path2D()
       for (let ty = r0; ty < r1; ty++)
         for (let tx = tx0; tx <= tx1; tx++) {
-          if (!solid(tx, ty) || solid(tx, ty - 1) || ty === 0 || tileOf(w, tx, ty) !== SOLID || this.inZone(tx) !== inside) continue
-          this.dress(cap, lk.mat, tx, ty, patch, fleck, line)
+          if (!solid(tx, ty) || solid(tx, ty - 1) || ty === 0 || tileOf(w, tx, ty) !== SOLID || this.regAt(tx, ty) !== ri) continue
+          this.dress(cap, lk.mat, tx, ty, patch, fleck, line, R.dress)
         }
       if (cap === 'grass' || cap === 'dry') {
         c.fillStyle = cap === 'dry' ? mix(DRY, s.tileDark, 0.45) : mix(mix(s.tileTop, '#3f7a3a', 0.4), s.tileDark, 0.3)
@@ -1455,11 +1751,13 @@ export class TerrainHD {
         const t = open ? (tileOf(w, tx, ty) === ICE ? ICE : tileOf(w, tx, ty) === WET ? WET : SOLID) : EMPTY
         // havuz tabanı (gelgit bölgesi ya da durgun suyun dibi): çimen ve kar değil, yosun tutmuş düz silme
         const sunk = (x: number) => this.seabed(x, ty) || this.still(x, ty - 1)
-        if (run >= 0 && (t !== kind || this.inZone(tx) !== this.inZone(run) || sunk(tx) !== sunk(run))) {
-          const lk = this.lookAt(this.inZone(run))
+        if (run >= 0 && (t !== kind || this.regAt(tx, ty) !== this.regAt(run, ty) || sunk(tx) !== sunk(run))) {
+          const R = this.regionAt(run, ty)
+          const lk = R.look
           // su altında kalan taban burç değildir: yosun tutmuş düz silme
           const bed = sunk(run)
-          const pal = this.palAt(run)
+          const pal = R.pal
+          this.capK = R.capK
           const cap = bed ? 'stone' : lk.cap
           this.cap(c, cap, kind, run, tx - 1, ty, this.nib(run, ty, -1, -1) ? NIB : 0, this.nib(tx - 1, ty, 1, -1) ? NIB : 0, bed ? { ...pal, tileTop: mix(pal.tileTop, '#4e7a58', 0.55) } : pal)
           run = -1
@@ -1533,8 +1831,8 @@ export class TerrainHD {
             const y = ty * T
             // örtü koşu boyunca aynıysa (düz taş, havuz tabanı değil) örtünün yoluna; değilse taşın koyusuna
             let pen = ink
-            const cap = this.lookAt(this.inZone(run)).cap
-            if (side === 0 && (cap === 'grass' || cap === 'dry' || cap === 'snow') && this.inZone(run) === this.inZone(tx - 1)) {
+            const cap = this.regionAt(run, ty).look.cap
+            if (side === 0 && (cap === 'grass' || cap === 'dry' || cap === 'snow') && this.regAt(run, ty) === this.regAt(tx - 1, ty)) {
               let plain = true
               for (let k = run; k < tx && plain; k++) plain = tileOf(w, k, ty) === SOLID && tileOf(w, k, ty - 1) !== CRUMBLE && !this.seabed(k, ty) && !this.still(k, ty - 1)
               if (plain) pen = tops[cap] ??= new Path2D()
@@ -1678,7 +1976,8 @@ export class TerrainHD {
     for (let ty = r0; ty < r1; ty++)
       for (let tx = tx0; tx <= tx1; tx++) {
         // Yüzeyde beş taştan yalnız biri işlenir. Öbürlerinde karo ve derinlik okumaya gerek yok.
-        const h = hash(tx + ox, ty + oy, 230)
+        // the part's dress density thins or thickens the surface marks (moss, cracks, lichen, pebbles) without moving the stones
+        const h = hash(tx + ox, ty + oy, 230) / this.regionAt(tx, ty).dress
         if (h > 0.2 || tileOf(w, tx, Math.min(ty, w.rows - 1)) !== SOLID) continue
         const d = this.depth[Math.min(ty, this.rows - 1) * w.cols + Math.min(Math.max(tx, 0), w.cols - 1)] / 5
         if (d > 3.2) continue
@@ -1686,7 +1985,7 @@ export class TerrainHD {
         const y = ty * T + 3 + hash(tx, ty, 232) * 9
         if (h < 0.044 && d > 1) {
           // Gömülü izler. Işık ve oyuk çizgileri mevcut çatlaklarla tek geçişte boyanır.
-          const look = this.lookAt(this.inZone(tx))
+          const look = this.regionAt(tx, ty).look
           const cx = tx * T + 8
           const cy = ty * T + 8
           for (let i = 0; i < 2; i++) {
@@ -1771,11 +2070,11 @@ export class TerrainHD {
    * taş, tabakayı kesen çatlak, açık ya da koyu mercek. Derinlik gölgesi üstüne biner: dipte ince doku kaybolur, bunlar soluk
    * iri lekeler olarak kalır. Yollar toplanır, tür başına tek dolgu; malzemenin kaymış kafesinde çağrılır.
    */
-  private forms(c: Ctx, mat: Material, pal: Pal, tones: string[], x0: number, x1: number, y0: number, y1: number) {
+  private forms(c: Ctx, mat: Material, pal: Pal, tones: string[], x0: number, x1: number, y0: number, y1: number, R: Region) {
     const GX = 104
     const GY = 72
     const lay = layered(mat)
-    const P = lay ? null : MASON[mat]
+    const P = lay ? null : masonSpec(mat, R)
     const shadow = new Path2D()
     const bodies = [new Path2D(), new Path2D(), new Path2D()]
     const ring = new Path2D()
@@ -2096,13 +2395,13 @@ export class TerrainHD {
    * Yürünen karonun yaşanmışlığı (kütlenin içine, örtünün altına): çimenli şehirde sarkan yosun ve toprakta kök,
    * taş örtüde yağmurun akıntı izi ve liken, karlı şehirde çatlağa dolmuş kar. Yollar toplanır, çağıran tek seferde boyar.
    */
-  private dress(cap: Cap, mat: Material, tx: number, ty: number, patch: Path2D, fleck: Path2D, line: Path2D) {
+  private dress(cap: Cap, mat: Material, tx: number, ty: number, patch: Path2D, fleck: Path2D, line: Path2D, dk: number) {
     const x = tx * T
     const y = ty * T
     const r = hash(tx, ty, 81)
     const q = hash(tx, ty, 82)
     if (cap === 'grass' || cap === 'dry') {
-      if (r < (cap === 'dry' ? 0.3 : 0.5)) {
+      if (r < (cap === 'dry' ? 0.3 : 0.5) * dk) {
         const xa = x + q * 9
         const xb = xa + 5 + hash(tx, ty, 83) * 8
         const hang = 3.5 + hash(tx, ty, 84) * 5
@@ -2123,13 +2422,13 @@ export class TerrainHD {
         line.lineTo(rx + sw * 0.5 + (sw > 0 ? 2.2 : -2.2), y + 3 + len * 0.75)
       }
     } else if (cap === 'stone') {
-      if (r < 0.2) {
+      if (r < 0.2 * dk) {
         const sx = x + 2 + q * 12
         const len = 3 + hash(tx, ty, 84) * 5
         line.moveTo(sx, y + 4)
         line.quadraticCurveTo(sx + (hash(tx, ty, 83) - 0.5) * 1.6, y + 4 + len * 0.5, sx + (hash(tx, ty, 83) - 0.5), y + 4 + len)
       }
-      if (hash(tx, ty, 85) < 0.16) {
+      if (hash(tx, ty, 85) < 0.16 * dk) {
         const lx = x + 3 + hash(tx, ty, 86) * 10
         const ly = y + 7 + hash(tx, ty, 87) * 6
         for (let k = 0; k < 4; k++) {
@@ -2140,7 +2439,7 @@ export class TerrainHD {
           fleck.ellipse(ex, ey, rad * 1.3, rad, 0, 0, Math.PI * 2)
         }
       }
-    } else if (r < 0.55) {
+    } else if (r < 0.55 * dk) {
       const sx = x + 1 + q * 9
       const sy = y + 7.5 + hash(tx, ty, 83) * 4
       line.moveTo(sx, sy)
@@ -2157,8 +2456,8 @@ export class TerrainHD {
    * sıra çizgisi hafif dalgalanır, bazı taşlar ikiye bölünür, bazılarının köşesi kırıktır. Taş tonu konumdan seçilir
    * (yedi ton: açık, koyu, bir sıcak, bir soğuk). Aynı tondaki taşlar tek yolda toplanıp tek seferde boyanır.
    */
-  private masonry(c: Ctx, mat: Exclude<Material, Layered>, x0: number, x1: number, y0: number, y1: number, tones: string[]) {
-    const P = MASON[mat]
+  private masonry(c: Ctx, mat: Exclude<Material, Layered>, x0: number, x1: number, y0: number, y1: number, tones: string[], R: Region) {
+    const P = masonSpec(mat, R)
     const fills = tones.map(() => new Path2D())
     const lit = new Path2D()
     const dim = new Path2D()
@@ -2850,13 +3149,13 @@ export class TerrainHD {
         const k = Math.floor(u)
         const f = u - k
         const heavy = hash(k, hy, 47) < 0.22 ? Math.sin(f * Math.PI) ** 2 * (1.6 + hash(k, hy, 46) * 1.4) : 0
-        return 3.3 + snoise(x / 6.5, hy, 42) * 2.7 + snoise(x / 2.7, hy, 48) * 0.9 + heavy
+        return (3.3 + snoise(x / 6.5, hy, 42) * 2.7 + snoise(x / 2.7, hy, 48) * 0.9 + heavy) * this.capK
       }
       const u = x / 5.6 + hash(hy, 9, 40)
       const k = Math.floor(u)
       const f = u - k
       const d = hash(k, hy, 48)
-      return 1.9 + Math.sqrt(4 * f * (1 - f)) * (1.3 + hash(k, hy, 42) * 1.9 + (d < 0.05 ? 3.4 : d < 0.18 ? 1.8 : 0)) + snoise(x / 9, hy, 49) * 0.8
+      return (1.9 + Math.sqrt(4 * f * (1 - f)) * (1.3 + hash(k, hy, 42) * 1.9 + (d < 0.05 ? 3.4 : d < 0.18 ? 1.8 : 0)) + snoise(x / 9, hy, 49) * 0.8) * this.capK
     }
     const STEP = 1.15
     const xs: number[] = [x0]
@@ -3647,7 +3946,7 @@ export class TerrainHD {
       c.stroke(rope)
     }
     // şehrin örtüsü tahtaya da konar: karlı şehirde ince kar (dünyaya oturan dalga: tahtadan tahtaya kesilmez), çimenlide tek tük yosun
-    const cap = this.lookAt(this.inZone(tx)).cap
+    const cap = this.regionAt(tx, ty).look.cap
     if (cap === 'snow') {
       const xa = left ? x + 0.8 : x - 0.05
       const xb = right ? x + T - 0.8 : x + T + 0.05
@@ -3706,13 +4005,14 @@ export class TerrainHD {
   }
 
   /** Her bölgeye üç ayrı kırık yüz yeter. Çöken Dünya'da yan yana onlarca taş olsa da temel resim bir kez boyanır. */
-  private stone(tx: number, pattern: number) {
-    const key = pattern + (this.inZone(tx) ? 3 : 0)
+  private stone(tx: number, ty: number, pattern: number) {
+    const ri = this.regAt(tx, ty)
+    const key = pattern + ri * 3
     if (this.stones[key]) return this.stones[key]
     const cv = document.createElement('canvas')
     cv.width = cv.height = Math.max(1, Math.round(T * this.scale))
     const c = cv.getContext('2d')!
-    const p = this.palAt(tx)
+    const p = this.regions[ri].pal
     const dark = mix(p.tileDark, '#301e28', 0.58)
     c.scale(cv.width / T, cv.height / T)
     c.lineCap = 'round'
@@ -3745,7 +4045,7 @@ export class TerrainHD {
     c.fillStyle = mix(p.tileLight, '#e8a263', 0.32)
     c.fill()
     // Ana duvarla aynı boya dokusu. Yalnız üç önbellek yüzü hazırlanırken örneklenir.
-    const grain = this.textured && materialPattern(c, this.lookAt(this.inZone(tx)).mat)
+    const grain = this.textured && materialPattern(c, this.regions[ri].look.mat)
     if (grain) {
       c.save()
       c.translate(-pattern * 18, -pattern * 11)
@@ -3809,10 +4109,10 @@ export class TerrainHD {
         const st = this.w.crumbles.get(ty * this.w.cols + tx)
         const pattern = Math.floor(hash(tx, ty, 306) * 3)
         if (!st) {
-          c.drawImage(this.stone(tx, pattern), x, y, T, T)
+          c.drawImage(this.stone(tx, ty, pattern), x, y, T, T)
           continue
         }
-        const p = this.palAt(tx)
+        const p = this.regionAt(tx, ty).pal
         if (st.broken) {
           if (st.respawn < 0.5) {
             const k = Math.min(1, 1 - st.respawn * 2)
@@ -3853,7 +4153,7 @@ export class TerrainHD {
         const shake = still ? 0 : Math.sin(st.t * 62 + tx * 1.7) * k * 0.65
         c.save()
         c.translate(x + shake, y + (still ? 0 : k * 0.7))
-        c.drawImage(this.stone(tx, pattern), 0, 0, T, T)
+        c.drawImage(this.stone(tx, ty, pattern), 0, 0, T, T)
         this.fault(c, pattern, k, '#331d27')
         if (!still) {
           c.fillStyle = p.tileLight

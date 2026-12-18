@@ -51,7 +51,7 @@ paths:
 
 <!-- CLAUDE.md'den taşındı (26 Kasım 2026): bu dosya yalnız ilgili dosyalar okununca yüklenir. -->
 
-**Günlük ve haftalık mücadele hep Çok Zor (18 Aralık 2026, kullanıcı).** `dailyRun` 19 Aralık'tan (`DAILY_HARD_FROM`) havuzdaki Çok Zor şehirlerden seçer (öncesi aynen); `tournamentCities` üç aşamayı da Çok Zor havuzundan seçer, çözücü süresine göre kısadan uzuna (ilk Turnuva 2.0 haftası 21 Aralık, geçmiş kaymaz; havuz `TOURNAMENT2_POOL` 116). Yeni Çok Zor şehir kendiliğinden girer; havuz boyunu bu iki satıra yaz.
+**Günlük ve haftalık mücadele hep Çok Zor (18 Aralık 2026, kullanıcı).** `dailyRun` 19 Aralık'tan (`DAILY_HARD_FROM`) havuzdaki Çok Zor şehirlerden seçer (öncesi aynen); `tournamentCities` üç aşamayı da Çok Zor havuzundan seçer, çözücü süresine göre kısadan uzuna (ilk Turnuva 2.0 haftası 21 Aralık, geçmiş kaymaz; havuz `TOURNAMENT2_POOL` 126). Yeni Çok Zor şehir kendiliğinden girer; havuz boyunu bu iki satıra yaz.
 
 **Günlük Meydan Okuma: tek hak.** Başlayınca `save.dailyTry` bugünün günü olur (bulutla birleşir); o gün bir daha
 başlanmaz, yarıda bırakmak da hakkı bitirir. Koşu içinde "Baştan Başla", Tek Can düşüşü ve süre sınırı şehrin başına
@@ -251,7 +251,7 @@ sunucu ve istemci aynı sonucu bulur. **Havuzlar yalnız sona eklenerek büyür*
   `kum` (20 kesit), `defter2` (4 ikinci defter şehri). `RunReport.segments` Kum Saati'nde biten kesit sayısıdır (ölçülür).
 - **5 Aralık 2026 (81 il sürümü, kullanıcı: "sürekli içerik gelsin"):**
   - **Haftanın Şehri** (`cityOfWeek(pazartesi)`, Görevler → Bu Hafta kartı `WeekCity`): herkese aynı öne çıkan şehir, dönem zinciri (art arda iki hafta aynı değil). Havuz `CITY_GROWTH`
-    ([['2026-12-14', 61], ['2026-12-21', 81], ['9999-12-27', 93]]: 14 Aralık 2026 haftasından önce yalnız eski 61 şehir, 21 Aralık 2026 haftasından `ALL_LEVELS` sırasıyla Avrupa Defteri de; son satırın boyu üst sınırdır; defter şehri kilitliyse kart kilitli, `cityOpenAt`). Haftanın Etkinliği şehir havuzu `RAGE_PROVEN`'dan gelir; 81 il sürümünün 20 şehri `LATE_CITIES` ile 14 Aralık 2026 haftasından önce girmez (`LATE_CITY_FROM`): yeni şehri RAGE_PROVEN'a eklerken geçmiş haftaların seçimi kaymasın diye aynı kapıyı kullan. **Yeni şehir eklenince** gelecek bir pazartesiyle yeni satır yaz
+    ([['2026-12-14', 61], ['2026-12-21', 81], ['9999-12-27', 126]]: 14 Aralık 2026 haftasından önce yalnız eski 61 şehir, 21 Aralık 2026 haftasından `ALL_LEVELS` sırasıyla Avrupa Defteri de; son satırın boyu üst sınırdır; defter şehri kilitliyse kart kilitli, `cityOpenAt`). Haftanın Etkinliği şehir havuzu `RAGE_PROVEN`'dan gelir; 81 il sürümünün 20 şehri `LATE_CITIES` ile 14 Aralık 2026 haftasından önce girmez (`LATE_CITY_FROM`): yeni şehri RAGE_PROVEN'a eklerken geçmiş haftaların seçimi kaymasın diye aynı kapıyı kullan. **Yeni şehir eklenince** gelecek bir pazartesiyle yeni satır yaz
     (son boy = şehir sayısı), yoksa yeni şehir hiç seçilmez. TASLAK metinli şehir (`lib/draft.ts` `draftCity`) seçilmez: o hafta sıradaki TASLAK olmayan şehre geçilir. Ödül `odul['s:<pazartesi>']`
     (bit 0 bitirdi: 3 parça + 20 sezon puanı; bit 1 altın: 3 + 20); dört ayrı haftada bitirene `pusula` atkısı (Pusula Kırmızısı). Kart açık şehirde "▶ Oyna" (`Game.tsx` `startWeekCity`: düz şehir
     kartı), kapalıda kilit; 🏆 Skor Tablosu → Günlük → Haftanın Şehri. Ana menüdeki "Günün Şehri / Haftanın Görevi" (yolcuya özgü, `dailyChallenge`) ayrı şeydir.

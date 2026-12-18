@@ -417,10 +417,10 @@ export const dailyRules = (day: string): DailyRule[] => (day >= POWER_RULES_FROM
  * Günlük Meydan Okuma'nın şehir havuzu (12 Aralık 2026): `ALL_LEVELS` sırasının başı (Türkiye, sonra yurt dışı defterleri).
  * Satır `[gün, o günden önceki günlerin havuz boyu]`; son satırın boyu üst sınırdır. Geçmiş günlerin şehri kaymaz
  * (skor anahtarı `gunluk:<gün>`, sunucu şehri `dailyRun` ile yeniden bulur). Yurt dışı şehirleri 21 Aralık 2026'dan girer
- * (Avrupa Defteri'nin 12 şehri; 13 Aralık 2026: San Francisco ve Jaipur ile 107; 17 Aralık 2026: Reykjavik, New Orleans ve Singapur ile 112; 18 Aralık 2026: Edinburgh, Honolulu, Kathmandu ve Petra ile 116; 21 Aralık'a dek yayınlanan günlerin havuzu değişmediği için sona gün satırı eklenmedi). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
+ * (Avrupa Defteri'nin 12 şehri; 13 Aralık 2026: San Francisco ve Jaipur ile 107; 17 Aralık 2026: Reykjavik, New Orleans ve Singapur ile 112; 18 Aralık 2026: Edinburgh, Honolulu, Kathmandu ve Petra ile 116; 18 Aralık 2026: Kopenhag, Dubrovnik, Sevilla, Krakov, Québec, Cartagena, Valparaíso, Hanoi, İsfahan ve Dubai ile 126; 21 Aralık'a dek yayınlanan günlerin havuzu değişmediği için sona gün satırı eklenmedi). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
  * yalnız kuralı fizik değiştirmeyen şehirler havuzdadır: yetenek ve Sinir Bozucu kuralları `_OK` listeleriyle şehre bağlıdır.
  */
-const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 116]]
+const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 126]]
 export const WORLD_DAILY_FROM = DAILY_POOL[0][0]
 /** o günün havuz boyu (`levels` uzunluğuyla sınırlı: yalnız Türkiye verilirse eski davranış) */
 export const dailyPoolSize = (day: string, n: number) => Math.min(n, (DAILY_POOL.find(([d]) => day < d) ?? DAILY_POOL[DAILY_POOL.length - 1])[1])
@@ -432,14 +432,25 @@ export const dailyPoolSize = (day: string, n: number) => Math.min(n, (DAILY_POOL
  */
 export const DAILY_HARD_FROM = '2026-12-19'
 
+/** hard-city candidates of a daily pool, by level list and pool size */
+const candCache = new WeakMap<LevelDef[], Map<number, number[]>>()
+
 /** Günün meydan okuması: art arda iki gün aynı şehir gelmez. `levels`: `ALL_LEVELS` (havuz güne göre `DAILY_POOL`) */
 export function dailyRun(day: string, levels: LevelDef[]): DailyRun {
   const size = (k: string) => dailyPoolSize(k, levels.length)
   // Çok Zor günlerde adaylar havuzun Çok Zor şehirleri; yoksa (yalnız eski, kısa listeyle çağrılar) tüm havuz
   const cands = (k: string) => {
-    const all = Array.from({ length: size(k) }, (_, i) => i)
+    const n = size(k)
+    // draftCity serialises each city's texts: cache per level list and pool size (dailyBoss walks many days)
+    let byLen = candCache.get(levels)
+    if (!byLen) candCache.set(levels, (byLen = new Map()))
+    const hit = byLen.get(n)
+    if (hit) return hit
+    const all = Array.from({ length: n }, (_, i) => i)
     const hard = all.filter((i) => levels[i].difficulty === 'Çok Zor' && !draftCity(levels[i]))
-    return hard.length ? hard : all
+    const out = hard.length ? hard : all
+    byLen.set(n, out)
+    return out
   }
   const pick = (k: string) => (k >= DAILY_HARD_FROM ? cands(k)[hash(`gunluk:${k}`) % cands(k).length] : hash(`gunluk:${k}`) % size(k))
   // dünün gerçek seçimi de aynı kuralla bulunur (birkaç gün geriye bakmak yeter)
@@ -858,7 +869,7 @@ export const TOURNAMENT2_FROM = '2026-12-21'
  * **Yeni şehir eklenince** gelecek bir pazartesiyle yeni satır yaz (son boy = şehir sayısı): geçmiş ve bu haftanın seçimi kaymaz.
  * Zorluk etiketi o anki `LevelDef.difficulty`dir: seçilmiş bir şehrin etiketi değişirse o haftanın seçimi değişebilir.
  */
-const TOURNAMENT2_POOL: [string, number][] = [['9999-12-27', 116]]
+const TOURNAMENT2_POOL: [string, number][] = [['9999-12-27', 126]]
 const t2Size = (monday: string) => (TOURNAMENT2_POOL.find(([d]) => monday < d) ?? TOURNAMENT2_POOL[TOURNAMENT2_POOL.length - 1])[1]
 /** hafta Turnuva 2.0 düzeninde mi */
 export const tournamentV2 = (week: string) => {

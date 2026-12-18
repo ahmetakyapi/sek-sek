@@ -16,6 +16,9 @@
 - Hatıra resmi `keepsakeArt(level.city)` ile alınır. Parkur kimliği şehirden farklı olabilir. Menü ve oyun aynı resmi kullanır, çevrimdışı yedeği `drawKeepsake` çizer.
 - Boss adı her defterde çizime ve şehre uyan kısa bir unvan ya da metafor olmalı. TR ve EN adlarında kişi adı kullanma. Portre ve oyun içi silüet aynı karakteri anlatmalı.
 
+- Şehirler aynı hissettirmez (18 Aralık 2026, kullanıcı): şehirde ilerledikçe her parça başka bir fikir, ritim ve ayrıntı getirir; her bölüm Çok Zor ve kendine has zamanlama işiyle hem zorlar hem keyif verir. Kaplama ve süs oyun boyunca tekrarlanmaz, mümkünse şehir içinde parçadan parçaya değişir.
+- Şehir adları dile göre yazılır: Türkçe metinde Türkçe yazım (Pekin, Seul, Katmandu, Kopenhag, Krakov), İngilizce metinde İngilizce yazım. Defter planı, bölüm kaydı ve İngilizce kayıt aynı adı taşır (`tests/books.test.ts`).
+
 ## Tekrar karşılaşılabilecek durumlar
 
 - Türkiye rota sırası plaka sırası değildir. `LEVELS` Türkiye, `WORLD_BOOKS` diğer bölgeler, `ALL_LEVELS` ortak sayımlar içindir. Başarı ve kilit koşulunda hangi dizinin geçerli olduğunu kontrol et.

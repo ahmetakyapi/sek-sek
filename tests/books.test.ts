@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace, nextInBook, plateOf } from '@/game/levels'
 import { COUNTRY_FLAG } from '@/game/render'
+import { LEVELS_EN } from '@/game/content.en'
+import { localize } from '@/lib/i18n'
 import sitemap from '@/app/sitemap'
 
 /** Yurt dışı defterleri (`WORLD_BOOKS`): Türkiye sayımına girmez, sırayla açılır, bölüm sonu başka deftere geçmez. */
@@ -70,5 +72,43 @@ describe('yurt dışı defterleri', () => {
   it('her şehrin tanıtım sayfası site haritasında (yurt dışı defterleri dahil; 13 Aralık 2026 öncesi yalnız Türkiye vardı)', () => {
     const urls = new Set(sitemap().map((u) => u.url.replace(/^https?:\/\/[^/]+/, '')))
     for (const l of ALL_LEVELS) expect(urls.has(`/sehir/${l.id}`)).toBe(true)
+  })
+})
+
+describe('defter şehirlerinin adları tutarlı', () => {
+  const places = WORLD_BOOKS.flatMap((b) => b.plan)
+  // Turkish and English spellings that differ (Pekin/Beijing, Katmandu/Kathmandu): each language uses its own
+  const differing = places.filter((p) => p.name !== p.nameEn)
+  const trTexts = (l: (typeof ALL_LEVELS)[number]) =>
+    [l.name, l.nickname, l.subtitle, l.intro, l.note, l.item, ...l.hints, ...l.npcs.map((n) => n.text), ...l.facts.flatMap((f) => [f.title, f.text]), l.secret?.title, l.secret?.text].filter(Boolean).join('\n')
+  const enTexts = (id: string) => {
+    const e = LEVELS_EN[id]
+    return e ? [e.name, e.nickname, e.subtitle, e.intro, e.note, e.item, ...e.hints, ...e.npcs.map((n) => n.text), ...e.facts.flatMap((f) => [f.title, f.text]), e.secret?.title, e.secret?.text].filter(Boolean).join('\n') : ''
+  }
+
+  it('plan, bölüm kaydı ve İngilizce kayıt aynı adı ve ülkeyi taşır', () => {
+    for (const b of WORLD_BOOKS) {
+      for (const l of b.levels) {
+        const p = b.plan.find((x) => x.id === l.id)!
+        expect(l.name, l.id).toBe(p.name)
+        expect(l.country, l.id).toBe(p.country)
+        expect(localize(l, 'en').name, l.id).toBe(p.nameEn)
+      }
+    }
+  })
+
+  it('Türkçe metinde şehrin İngilizce yazımı, İngilizce metinde Türkçe yazımı geçmez', () => {
+    const bad: string[] = []
+    for (const b of WORLD_BOOKS) {
+      for (const l of b.levels) {
+        const tr = trTexts(l)
+        const en = enTexts(l.id)
+        for (const p of differing) {
+          if (!p.name.includes(p.nameEn) && new RegExp(`(^|[^\\p{L}])${p.nameEn}($|[^\\p{L}])`, 'u').test(tr)) bad.push(`${l.id} TR: ${p.nameEn}`)
+          if (!p.nameEn.includes(p.name) && new RegExp(`(^|[^\\p{L}])${p.name}($|[^\\p{L}])`, 'u').test(en)) bad.push(`${l.id} EN: ${p.name}`)
+        }
+      }
+    }
+    expect(bad).toEqual([])
   })
 })

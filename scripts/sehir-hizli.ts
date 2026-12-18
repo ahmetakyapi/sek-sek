@@ -8,6 +8,7 @@
  */
 import { spawn } from 'node:child_process'
 import { cpus } from 'node:os'
+import { fileURLToPath } from 'node:url'
 import { ALL_LEVELS } from '../game/levels'
 import { changedFiles, citiesFor, dataOnlyFiles, defaultBase } from './degisen'
 
@@ -36,7 +37,7 @@ const res = new Map<string, { label: string; ok: boolean; sec: number; log: stri
 const run = (j: Job) =>
   new Promise<void>((done) => {
     const t0 = Date.now()
-    const p = spawn('npx', ['tsx', `scripts/${j.script}.ts`, j.c], { cwd: new URL('..', import.meta.url).pathname })
+    const p = spawn('npx', ['tsx', `scripts/${j.script}.ts`, j.c], { cwd: fileURLToPath(new URL('..', import.meta.url)) })
     let log = ''
     p.stdout.on('data', (d) => (log += d))
     p.stderr.on('data', (d) => (log += d))

@@ -36,6 +36,7 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `-` kanal teknesi, `/` tramvay (binilen araç; hattın sonu `|` ya da duvar) · `,` açılır köprü · `ç` saat dişlisi (Prag) · `ş` vals pisti (Viyana) (Avrupa Defteri; aşağıda "Tasarım tuzakları").
 `` ` `` yangın merdiveni (Amerika Defteri, New York: altına gelene iner, halat gibi tırmanılır; aşağıda "Tasarım tuzakları").
 `ı ğ` bambu yayı (`ı` sağa, `ğ` sola fırlatır; Tokyo, Kyoto) · `ü` uçurtma ipi (asılana rüzgârla taşır; Pekin) (Asya Defteri; aşağıda "Tasarım tuzakları").
+`Ç` fünikiler kabini + `İ` hat sonu (45° rayda binilen kabin; Valparaíso, Québec) · `ö` `Ö` sarkaç halat (saatle sallanan, tutunulan halat; `Ö` ters evre; Kopenhag, Cartagena) (18 Aralık 2026; aşağıda "Tasarım tuzakları").
 
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
@@ -325,6 +326,65 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   sayar (`solver.ts` `kiteKey`, uçurtma yokken boş). Köpek hat boyunca oturur. Çizim `enemyDraw.ts` `drawKite` (`render.ts`
   `drawKitesHD`): kırlangıç (sha yan) uçurtma, kırmızı-altın-mavi kanatlar, iki uzun şerit kuyruk, sarkık (yolcuyla gerili) ip,
   tahta makara tutamak, rüzgâr çizgileri; hat boyunca soluk noktalar yolu gösterir. Ses `audio.ts` `kiteFlap` (tutunuş).
+- `Ç` `İ` fünikiler (Valparaíso'nun ascensor'ları, Québec'in Funiculaire'i; `sim.ts` FUNI, Platform axis `n`, 18 Aralık 2026): 45° (1 karo
+  yatay : 1 karo dikey) eğimli rayda giden, hep yatay kabin; binilen aracın (`-` `/`) eğimli akrabası. **Yazım:** satırdaki bitişik `Ç`
+  karoları tek kabindir (**2-4 karo**, 3 önerilir); karo kabinin yeridir ve güverte karonun **alt kenarındadır** (altına zemin/istasyon
+  taşı koy: güverte onunla aynı hizada, yürüyerek binilir). Hat köşegen boyunca kabinin **geri karosundan** (sağa giderken sol, sola
+  giderken sağ karo) ilk `İ` karosuna dek uzanır; `İ` o karonun varacağı yerdir. Köşegen sırası: sağ-yukarı, sol-yukarı, sağ-aşağı,
+  sol-aşağı; arada katı karo ya da 16 karodan uzak olamaz (yoksa kabin yerinde duran, ölü bir platform olur: `İ`yi unutma). Kabini
+  üstteki istasyona koyup `İ`yi aşağıya yazarsan aşağı inen fünikidir. **Örnek** (sağa-yukarı, 2 karolu kabin, `P` kabinin solunda;
+  `#` istasyon ve yamaç; hat altı boşluk/uçurum):
+  ```
+        İ              r-4   ← hat sonu: kabinin geri (sol) karosu buraya varır
+         ##########    r-3   ← üst istasyon: sol yüzü kabinin hat sonundaki SAĞ karosunun sütununda
+         ##########    r-2
+         ##########    r-1
+    ÇÇ   ##########    r     ← kabin (2 karo), P'nin sağında
+  ####   ##########    r+1   ← alt istasyon zemini (kabin güvertesi bunun üstünde), arada 3 sütun uçurum: örnek yalnız yazımı gösterir, gerçek haritada fünikiyi zorunlu kılmak için aralığı 9+ karo yap
+  ```
+  Kabin satırı r ise güverte (r+1) satırının üstü (zemin satırı); `İ` (r-k) satırında ve k sütun sağındaysa üst istasyonun zemini (r-k+1) satırıdır
+  ve bloğun sol yüzü `İ`nin sütunu + (kabin karo sayısı - 1) olur (örnekte k = 4, blok 7. sütunda). Bu örnek `tests/mechanics.test.ts` "funicular" bloğunda çözücüyle geçilir.
+  **Döngü:** durakta bekler → üstüne (oyuncu ya da eş) inilince `funiBell` ve **0,8 sn** kalkış sayacı (üstünde kimse kalmazsa sayaç
+  sıfırlanır: yoldan geçen göndermez) → her eksende **64 px/sn** (köşegende ~90; 10 karo = 2,5 sn) hattın sonuna gider, en az 1 sn
+  bekler → yolcusuz **2,5 sn** kalınca **96 px/sn** evine döner (yolda binen evine kadar taşınır). Yolculuğun ortasında inilirse kabin
+  yolunu sürer; üstünden zıplayan kabinin yatay hızının **0,6** katını alır (yukarı giderken ayrıca platform kuralı: dikey hızın yarısı).
+  Kabin taşa/tavana sürülürse oyuncu kabinden düşer (ezilmez); ölünce kabinler evine döner. **Ölçü (bölüm kuralı):** kabinin süpürdüğü hacim
+  (güverteden 2 karo yukarı, kabin genişliği, hat boyunca) boş; yamaç basamaklıysa kabinin sağ-alt köşesinin hemen altı en çok yamaç satırı
+  olsun (`n` karolu kabinde k. adımda `(x+n-1+k, ty+1-k)` taşı dolu, üstü boş; 1:1 basamaklı yamaç yürünür, yolu fünikiye bağlamak için
+  yamacı uçurumla/duvarla kes). Hat en çok 16 karo (4 sn). Kabinin üstünde hatıra, tabela, kişi, ok hattı olmasın. Çizim `enemyDraw.ts`
+  `drawFuniCabin` / `drawFuniRail` (`render.ts` `drawFunicularsHD`: ray, kiriş, ayaklar, ahşap kabin, çatı feneri; yaklaşana hat boyunca akan altın
+  oklar, binince güvertede dolan ışık çizgisi ve hat sonunda kesik çizgili hayalet kabin). Çözücü kabinin yerini, durumunu ve sayacını durum sayar
+  (`solver.ts` `vehicleKey`, `n` önekiyle); köpek hat boyunca oturur. Ses `audio.ts` `funiBell` / `funiGo`. `challenge.ts` zamanlama karosu: `Ç`.
+- `ö` `Ö` sarkaç halat (Kopenhag Tivoli'nin salıncakları, Cartagena limanının gemi halatları; `sim.ts` SWING, `swingAt`, `World.swings`, `Player.hang` 4,
+  18 Aralık 2026): tavandaki noktaya asılı, saate bağlı sallanan halat. **Yazım:** bir sütundaki üst üste aynı harfli karolar tek halattır;
+  **en üstteki karo askı noktası** (karonun tepesinin 2 px altı; tavan taşını bir üstüne koy), en alttaki karo tutamağın dinlenme yeri;
+  uzunluk = (karo sayısı - 1) × 16 px, **3-12 karo** (aksi kırpılır). `ö` saat 0'da dikten sağa, `Ö` ters evrede (sola) başlar (iki halka sırayla
+  sallansın diye); aynalı haritada ikisi de ters. **Örnek** (7 karolu halat, 14 karo boşluk):
+  ```
+       #########       ← tavan
+            ö          ← askı
+            ö
+            ö          ← 7 üst üste ö = 96 px halat
+            ö
+            ö
+            ö
+  ####      ö      ####   (iki yanda platform, ortada uçurum; platformların üstü ~ halatın 2 karo yukarısı)
+  ```
+  **Hareket (saatten, rastgele yok):** θ = 0,95 · sin(ω·t + evre) rad (±54°), ω = √(560 / uzunluk px). Periyot: 3 karo 1,5 sn · 5 karo 2,1 ·
+  7 karo 2,6 · 9 karo 3,0 · 12 karo 3,5. Tutamağın en büyük hızı: 127 / 180 / 220 / 254 / 298 px/sn; yatay salınım ±(uzunluk × 0,81)
+  (7 karoda ±78 px, ~±5 karo). **Tutunma:** havadaki oyuncunun gövde ortası tutamağa ±14 px yan, başı tutamağın 18 px yukarısı ile 16 px aşağısı arasındayken
+  (uçurtmadan cömert), `swingGrab` sesi; altında asılı gider, ← → yalnız yüzünü çevirir. **Bırakma:** zıplayınca tutamağın o anki teğetsel hızı
+  (yatay ve dikey) + **140 px/sn yukarı** itiş ve 0,45 sn havada az dönme (basılan yön ±40 px/sn); ↓ itişsiz bırakır; dash hızsız bırakır (dash normal). Taşırken
+  oyuncu taşa girecekse elinden kayar. **Menzil (en iyi bırakış, `scripts` ölçümü):** bırakış yerinden aynı seviyeye en çok 2,6 / 3,4 / 4,1 / 4,8 / 5,5 / 6,7 / 8,6
+  karo (3,4,5,6,7,9,12 karolu halat); toplam geçiş ≈ salınım aralığı + atış: 7 karolu halatla **en çok 12-14 karo** boşluk (çözücü 14'ü geçiyor), 5 karoluk ile 9-10 karo.
+  Halka karolarından zorunlu yol yapıyorsan boşluğu 12'den geniş yapma (zayıf oyuncu için) ve iki yanda platform en az 3 karo geniş olsun. **Boşluk payı:**
+  halatın süpürdüğü sektör (askıdan yarıçap uzunluk, ±54°) ve asılı gövde (14 px) boş olsun; iniş platformunun üstü tutamağın en yüksek yerinden (uzunluk×0,41
+  aşağıda) alçak olmasın. **Çözücü:** `canBranch` asılı durumu (`hang` 4) dal sayar; halatın evresi yakında (uzunluk + 12 karo) 1/20'lik dilimlerle anahtara girer
+  (`solver.ts` `swingKey`, halat yokken boş); zıplama zamanı ~0,1 sn ızgarasında denenir (bekleme makrosu 0,3 sn + zıplama gecikmeleri). Halatlı parça yavaşsa
+  halat sayısını azalt (parçada bir iki halat). Köpek halatın çevresinde oturur. Çizim `enemyDraw.ts` `drawSwingRope` (`render.ts` `drawSwingsHD`: hasır halat,
+  tavan askısı, ahşap tutamak; halat ara değerli saatten çizilir: titremez); ipuçları: sallanma aralığı soluk noktalar, tutulabilen alan (nabız atan halka,
+  girince parlar, yukarı oklar) ve asılıyken "şimdi bırakırsan" yay noktaları + iniş halkası. Kahraman pozu `render.ts` `holdPose` (`KITE_GRIP`, gövde halatla hizalı).
+  `challenge.ts` zamanlama karosu: `ö` `Ö` (halatın her karosu bir sayılır).
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
   itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya
@@ -397,6 +457,15 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   (boşluğu en az 9 karo yap, duvarı göğe uzat, açıyı kapat). Küçük kestirmeler yalnız ödül yoludur (pul, nazar).
 - **Mantık bulmacası.** Her şehirde en az bir bulmaca "doğru sırayı/nedeni bul" ister (hangi köprü ne zaman, hangi evrede hangi taş,
   hangi düğme önce) ve en az üç farklı taşıyan/fırlatan mekanik güvenli yerde öğretilip sonra sınanır.
+- **Mekanikler birlikte çalışır (18 Aralık 2026, kullanıcı).** Parçanın sınavı en az iki mekaniğin birbirine bağlı çalışmasından doğar
+  (aracın seferi ile ritim bloğunun fazı aynı anı ister; plakayla açılan köprü ile kapanan ok hattı; bambu atışının iniş yeri dişlinin
+  tepsisi; anahtarı alıp saatli köprü kapanmadan kapıya dönmek). Önce tek mekanik güvenli yerde öğretilir, sonra ikisi, sonda üçü
+  birlikte sınanır. "Önce düşün" anının ipucu görünür (tabela, ışık, ses): kör deneme-yanılma yoktur; çözüm anlaşılınca temiz akar.
+- **Şehir tekdüze olmaz (18 Aralık 2026, kullanıcı).** Her parça başka bir fikir, ritim ve mekân getirir (zemin yüksekliği, dikey/yatay
+  akış, iç/dış mekân değişir); aynı kalıp iki parçada, aynı zamanlama dizilimi iki şehirde tekrarlanmaz. Kaplama parçadan parçaya
+  değişir (`.claude/rules/cizim.md`).
+- **Altın kısa kalır (18 Aralık 2026, kullanıcı).** Yeni şehirde `SOLVER_TIME` ≤ 115 sn, `BOSS_TIME` ≤ 45 sn. Aşan şehirde boş
+  yürüyüşü ve uzun bekleme döngüsünü kısalt ya da boss'un canını/hızını ayarla; madalya çarpanları değişmez.
 - **Binme, tutunma ve fırlatma okunur olmalı (17 Aralık 2026, kullanıcı).** Araç (`-` `/`): güverteyi `VEHICLE.assist` (10 px) içinde
   ıskalayan düşen oyuncu güverteye alınır; aracın üstündeyken zıplayan aracın hızının `VEHICLE.carry` (0,6) katını yanına alır; çizim
   durakta yaklaşana "buraya in" oku ve gidiş yönünde akan oklar gösterir, kalkış sayacı güvertede dolan ışık çizgisidir

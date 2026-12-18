@@ -7,7 +7,6 @@
 const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
-const { execFileSync } = require('child_process')
 
 const root = path.join(__dirname, '..', '..')
 const args = process.argv.slice(2)
@@ -15,9 +14,9 @@ const ids = args.filter((a) => !a.startsWith('--'))
 const port = (args.find((a) => a.startsWith('--port=')) || '--port=3100').split('=')[1]
 // ayrı defterlerin şehirleri: kapaktan değil, defterin kartından açılır
 const BOOKS = {
-  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh'],
-  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu'],
-  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra'],
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai'],
 }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
 const BOOK = new Set(Object.values(BOOKS).flat())
@@ -53,7 +52,8 @@ const save = { character: 'uktun', heroSeen: { lina: true, teo: true, defne: tru
       await pg.close()
     }
     // kartlar webp olarak sunulur
-    execFileSync('python3', ['-c', `from PIL import Image; im=Image.open('public/sehirler/${id}.png').convert('RGB'); im.save('public/sehirler/${id}.webp', quality=86, method=6)`], { cwd: root })
+    // sharp (already a dependency) instead of python PIL, which is not installed everywhere
+    fs.writeFileSync(path.join(root, `public/sehirler/${id}.webp`), await require('sharp')(path.join(root, `public/sehirler/${id}.png`)).removeAlpha().webp({ quality: 86, effort: 6 }).toBuffer())
     fs.unlinkSync(path.join(root, `public/sehirler/${id}.png`))
     // kartpostal sahnesi skor kartı fonksiyonuyla Vercel'e gider: 256 renkli paletli PNG (piksel sanatında gözle fark yok, ~5 kat küçük)
     const card = path.join(root, `assets/cities/${id}.png`)

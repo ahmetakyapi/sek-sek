@@ -109,6 +109,25 @@ paths:
   izi, hatıra / pul / nazar alınınca HUD'a (hatıra simgesi `data-hud-items`) ya da "bulundu" kartına uçan pırıltı. Hepsi
   renderer saatine bağlı (`at` + `life`), ana tuvalde vektör, en çok `FX_MAX`; "hareketi azalt" açıkken pırıltı uçmaz.
   Yeni kısa efekt eklerken `particles` yerine buraya ekle.
+  **Zemine göre koşu tozu (18 Aralık 2026):** adımın tozu zeminin cinsinden gelir (`render.ts` `groundKick`, `terrainDraw.ts` `groundCap`): karda
+  beyaz toz, çimde yeşil çim kırıntısı, kuru otta saman, ıslak taşta (`p.onWet`) damlacık + küçük `ripple`, başka yerde ılık toz. Tablo sabit, kare
+  başına yeni nesne yok, "hareketi azalt"ta kapalı. Kaplama föyü (10 şehir, `terrain.cjs --olcek=6`) bu turda belirgin kusur göstermedi; baklava
+  damgası ve üçlü keski izi kasıtlı, seyrek ayrıntıdır (`detail`, `forms`): tekrar sanıp silme.
+- **Zemin parça parça değişir (18 Aralık 2026, kullanıcı: kaplamalar oyun boyunca aynı hissettirmesin).** `terrainDraw.ts` zemini bölgelere ayırır
+  (`Region`: görünüş, palet, taş tonları, örgü kayması, taş boyu `bw/bh`, kırık köşe `chip`, yüzey izi yoğunluğu `dress`, örtü kalınlığı `capK`).
+  Bölge 0 şehrin kendi görünüşü, sonrası yol parçalarının varyantları, (varsa) sonuncusu meydan yolu (LOOK2, sert dikiş). Parça sütunları
+  `LevelDef.parts` (levels.ts `partStarts(road)`; yalnız `map: roadMap(...)` kullanan şehre `parts: partStarts(xRoad)` yaz); `parts` yoksa konumdan
+  türeyen 34-110 sütunluk pencereler. **Hiçbir kayıt gerekmeden** her şehirde parçadan parçaya `autoPart` (palet içinde ton kayması, taş boyu, çatlak
+  ve yosun yoğunluğu, örtü kalınlığı) gelir. **Elle varyant (çizer):** `PART_LOOKS[şehir] = [null, {mat, cap, pal | tint: [renk, oran], bw, bh, chip,
+  dress, capK}, ...]`; i. öğe i. yol parçası (`null` = düz şehir görünüşü, `undefined`/eksik = otomatik); `mat`/`cap` ile başka taş ya da örtü seç
+  (sur taşı -> liman kayası -> yamaç kalkeri gibi), `tint` ile paleti şehrin renk ailesinden çıkarmadan çek. Parça sınırı düz dikiş değil, satır
+  satır +-2 karo oynayan tırtıllı geçiştir (`RAG`, `joinShift`; örgü bağı gibi); hücre bölgelerini kırpmayla ayrı ayrı çizer, tek bölgeli hücrede maliyet
+  yok. Yazılmış: dubrovnik, sevilla, krakov, hanoi, isfahan, dubai. Henüz çizilmemiş kopenhag, quebec, cartagena, valparaiso `PART_LOOKS`e
+  eklenir (parça sırası `game/cities/<id>.ts` `chunks` sırası); yeni bir `PART_LOOKS` kaydı LOOK2'den (meydan yolu) ayırt edilir olmalı.
+  Ölçüm (`terrain.cjs --olc`, 6 şehir): 0,76 -> 0,82 ms/hücre (+%8).
+- **Şehirler birbirine benzemesin (benzerlik denetimi).** `npx tsx scripts/audit-looks.ts` taş türü + örtü + palet uzaklığını (`game/groundLooks.ts`)
+  en yakın çiftten sıralar; `tests/groundLooks.test.ts` çizilmiş şehirler arasında uzaklık < 17 olan çifti reddeder. Yeni şehrin `LOOK`u mevcut bir
+  şehirle aynı taş ve örtüde ise paleti ya da taşı ayır.
 - Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRim`;
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
   Zengin kademede keskin hat (`paintRim`), temel kademede yarım çözünürlükte kurulup tek basımda büyütülen yumuşak hat
@@ -183,6 +202,10 @@ paths:
   İniş göğse öne (`SPINE_LAND` × sertlik), zıplama geriye (`SPINE_LIFT`) açısal hız verir; baş geç yetişir (`HEAD_LAG`), sırt eşyası ve saç izler.
   Dash, tutunma, yüzme ve dönüşte sürücü yok (yalnız söner); hareketi azalt'ta kapalı. Bakmak için film şeridine açıları da yazdır
   (`r.anims.get(w.player).sc`).
+  **Ters yöne dönüşte poz titremesi (18 Aralık 2026):** yön ters çevrilirken hız |vx| < 8 bandından bir-iki karede geçer; bu sırada kip koşu → bekleme → koşu
+  titriyor (çapraz geçiş sıçrıyor, adım evresi 0,36'ya dönüyordu). Dönüş sürerken (`turnT < T_ALL`) koşu kipi korunur. Frende eski yöne bakarken gövde dönüşü
+  erken başlatır (`HeroAnim.brk`, `BRAKE_YAW`): dönüş o açıdan sürer, baştan başlamaz. Koşuda dönüş inceliği %38 (`TURN_K_RUN`; %50'de kenardan görünen gövde
+  kâğıt gibiydi). Bakmak için gerçek tuş olaylarıyla kare şeridi: dönüş karelerinin kipini (`r.anims.get(p).mode`) şeride yazdır.
 - **Manzara geri çekilir, zemin öne çıkar (14 Aralık 2026, kullanıcı: arka plan göz yoruyor, zemin ve engellerle aynı renkte; Roma'da
   turuncu Kolezyum ile turuncu tuğla).** `paintings.ts` `paintBackdrop` resmi kurulumda bir kez soldurur (`saturation` karışımı) ve açık
   bir pusla örter; güç şehre göre `backdropHaze(ortalama, tile)` ile hesaplanır: manzaranın alt yarısının ortalaması zeminin `tile` rengine

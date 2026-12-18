@@ -19,7 +19,7 @@ import type { Scarf } from '@/lib/extras'
 import { bookEndingFor, localize, useLang, useT } from '@/lib/i18n'
 import { formatTime, type Save } from '@/lib/storage'
 
-/** harita sahnesinde iki şehir arası (ms): on iki şehir yaklaşık üç saniyede yanar */
+/** ms between two cities on the map scene */
 const LIGHT_MS = 260
 
 /**

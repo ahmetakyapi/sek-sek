@@ -1078,6 +1078,49 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.fillRect(d > 0 ? tx + 4 * u : tx - 9 * u, y + 2.5 * u, 5 * u, 1.2 * u)
       break
     }
+    case 'Ç': {
+      // funicular cabin: a red box with a window strip, a roof and a sloped rail under the deck
+      c.strokeStyle = '#5a4a3a'
+      c.lineWidth = 1.2 * u
+      c.beginPath()
+      c.moveTo(x, y + 15 * u)
+      c.lineTo(x + s, y + 9 * u)
+      c.stroke()
+      c.fillStyle = '#b8402e'
+      c.fillRect(x + 1 * u, y + 3 * u, 14 * u, 11 * u)
+      c.fillStyle = '#e8d8a8'
+      c.fillRect(x + 3 * u, y + 5 * u, 10 * u, 4 * u)
+      c.fillStyle = '#3a2a20'
+      c.fillRect(x, y + 2 * u, s, 1.6 * u)
+      break
+    }
+    case 'İ': {
+      // line end marker: a small buffer post with a diagonal arrow-less flag
+      c.fillStyle = '#7a6a58'
+      c.fillRect(x + 7 * u, y + 4 * u, 2 * u, 11 * u)
+      c.fillStyle = '#f2c03e'
+      c.beginPath()
+      c.moveTo(x + 9 * u, y + 4 * u)
+      c.lineTo(x + 15 * u, y + 6.5 * u)
+      c.lineTo(x + 9 * u, y + 9 * u)
+      c.closePath()
+      c.fill()
+      break
+    }
+    case 'ö':
+    case 'Ö': {
+      // swinging rope: ceiling anchor, a curved rope and a wooden handle
+      c.fillStyle = '#5a4a3a'
+      c.fillRect(x + 5 * u, y, 6 * u, 2 * u)
+      c.strokeStyle = ch === 'ö' ? '#c8a060' : '#9ac0c8'
+      c.lineWidth = 1.1 * u
+      c.beginPath()
+      c.moveTo(x + 8 * u, y + 2 * u)
+      c.quadraticCurveTo(x + (ch === 'ö' ? 11 : 5) * u, y + 9 * u, x + 8 * u, y + 13 * u)
+      c.stroke()
+      disc(c, x + 8 * u, y + 13.5 * u, 2 * u, '#a8743a')
+      break
+    }
     case 'ü': {
       // uçurtma: renkli kırlangıç, kuyruk şeridi, ip ve altta tahta makara
       c.strokeStyle = '#3a2a20'

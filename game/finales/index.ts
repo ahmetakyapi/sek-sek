@@ -121,9 +121,19 @@ import { prelude as edinburgh } from './edinburgh'
 import { prelude as honolulu } from './honolulu'
 import { prelude as kathmandu } from './kathmandu'
 import { prelude as petra } from './petra'
+import { prelude as kopenhag } from './kopenhag'
+import { prelude as dubrovnik } from './dubrovnik'
+import { prelude as sevilla } from './sevilla'
+import { prelude as krakov } from './krakov'
+import { prelude as quebec } from './quebec'
+import { prelude as cartagena } from './cartagena'
+import { prelude as valparaiso } from './valparaiso'
+import { prelude as hanoi } from './hanoi'
+import { prelude as isfahan } from './isfahan'
+import { prelude as dubai } from './dubai'
 import type { Prelude } from './types'
 
-export const PRELUDES: Record<CityKey, Prelude> = { istanbul, kocaeli, canakkale, izmir, ankara, konya, nevsehir, adana, gaziantep, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, ardahan, bayburt, kayseri, hatay, eskisehir, edirne, bursa, antalya, sanliurfa, van, erzurum, amasya, mugla, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak, atina, roma, paris, amsterdam, prag, viyana, barselona, lizbon, londra, berlin, venedik, budapeste, newyork, meksiko, havana, rio, buenosaires, cusco, tokyo, kyoto, seul, pekin, bangkok, semerkant, sanfrancisco, jaipur, hongkong, chicago, reykjavik, neworleans, singapur, edinburgh, honolulu, kathmandu, petra }
+export const PRELUDES: Record<CityKey, Prelude> = { istanbul, kocaeli, canakkale, izmir, ankara, konya, nevsehir, adana, gaziantep, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, ardahan, bayburt, kayseri, hatay, eskisehir, edirne, bursa, antalya, sanliurfa, van, erzurum, amasya, mugla, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak, atina, roma, paris, amsterdam, prag, viyana, barselona, lizbon, londra, berlin, venedik, budapeste, newyork, meksiko, havana, rio, buenosaires, cusco, tokyo, kyoto, seul, pekin, bangkok, semerkant, sanfrancisco, jaipur, hongkong, chicago, reykjavik, neworleans, singapur, edinburgh, honolulu, kathmandu, petra, kopenhag, dubrovnik, sevilla, krakov, quebec, cartagena, valparaiso, hanoi, isfahan, dubai }
 
 const H = 24
 const ICE: CityKey[] = ['sivas', 'ardahan', 'erzurum']
@@ -138,7 +148,8 @@ const ARRIVAL = ['      ', ' & F  ', '######', '######', '######', '######']
  * şehrin dost hayvanı ve çıkış.
  */
 function arena(city: CityKey): string[] {
-  const moves = BOSSES[city].moves
+  const def = BOSSES[city]
+  const moves = def.moves
   const top = ICE.includes(city) ? 'I' : '#'
   const W = 27
   const rows: string[] = []
@@ -152,7 +163,8 @@ function arena(city: CityKey): string[] {
     rows.push(r)
   }
   // toslayan boss’un üstünden atlamak için alçak bir sahanlık; sıçrayan ve atan için meydan boş kalır
-  if (moves[0] === 'charge') rows[17] = rows[17].slice(0, 14) + '====' + rows[17].slice(18)
+  // `quake` (dikenlenen zemin) için de aynı sahanlık: üstüne çıkan oyuncu etkilenmez
+  if (moves[0] === 'charge' || moves.includes('quake') || def.fury === 'quake') rows[17] = rows[17].slice(0, 14) + '====' + rows[17].slice(18)
   return rows
 }
 

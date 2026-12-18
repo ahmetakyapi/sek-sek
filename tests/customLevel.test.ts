@@ -310,7 +310,7 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.bridges).toHaveLength(9)
   })
   it('yürüyen bant (7 8) ve kanat halkası (9) listenin sonunda; kod gidip gelir, bant katıdır', () => {
-    expect(SYMBOLS.slice(-15, -9)).toEqual(['7', '8', '9', '0', '(', ')'])
+    expect(SYMBOLS.slice(SYMBOLS.indexOf('7'), SYMBOLS.indexOf('7') + 6)).toEqual(['7', '8', '9', '0', '(', ')'])
     const map = SAMPLE_MAP.map((r, y) => (y === 21 ? r.slice(0, 6) + '7777888' + r.slice(13) : y === 17 ? r.slice(0, 9) + '9  0 ()' + r.slice(16) : r))
     expect(validateMap(map)).toBeNull()
     const back = decodeMap(encodeMap(map, 'istanbul'))
@@ -325,7 +325,7 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.isSolid(15, 17)).toBe(false)
   })
   it('açılır köprü (,), kanal teknesi (-), tramvay (/) listenin sonunda; kod gidip gelir, eski simgelerin sırası değişmez', () => {
-    expect(SYMBOLS.slice(-9, -6)).toEqual([',', '-', '/'])
+    expect(SYMBOLS.slice(SYMBOLS.indexOf(','), SYMBOLS.indexOf(',') + 3)).toEqual([',', '-', '/'])
     expect(SYMBOLS.indexOf('+')).toBe(57)
     const map = SAMPLE_MAP.map((r, y) => (y === 21 ? r.slice(0, 6) + ',,,,' + r.slice(10) : y === 17 ? r.slice(0, 9) + '---  ///' + r.slice(17) : r))
     expect(validateMap(map)).toBeNull()
@@ -337,7 +337,7 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.platforms.filter((q) => q.axis === 'v').map((q) => q.look)).toEqual(['boat', 'tram'])
   })
   it('saat dişlisi (ç) ve vals pisti (ş) listenin sonunda; kod gidip gelir, dişli dört tepsi, pist katı', () => {
-    expect(SYMBOLS.slice(-6, -4)).toEqual(['ç', 'ş'])
+    expect(SYMBOLS.slice(SYMBOLS.indexOf('ç'), SYMBOLS.indexOf('ç') + 2)).toEqual(['ç', 'ş'])
     expect(SYMBOLS.indexOf('/')).toBe(73)
     const map = SAMPLE_MAP.map((r, y) => (y === 21 ? r.slice(0, 6) + 'şşşş' + r.slice(10) : y === 12 ? r.slice(0, 12) + 'çç' + r.slice(14) : r))
     expect(validateMap(map)).toBeNull()
@@ -352,7 +352,7 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.isSolid(12, 12)).toBe(false)
   })
   it('yangın merdiveni (`) bambudan önce; kod gidip gelir, eski simgelerin sırası değişmez', () => {
-    expect(SYMBOLS[SYMBOLS.length - 4]).toBe('`')
+    expect(SYMBOLS[SYMBOLS.indexOf('ç') + 2]).toBe('`')
     expect(SYMBOLS.indexOf('/')).toBe(73)
     const map = SAMPLE_MAP.map((r, y) => (y >= 12 && y <= 17 ? r.slice(0, 12) + '`' + r.slice(13) : r))
     expect(validateMap(map)).toBeNull()
@@ -364,7 +364,15 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.ladders[0]).toMatchObject({ tx: 12, top: 12, bottom: 17 })
   })
   it('bambu yayı (ı ğ) ve uçurtma (ü) listenin sonunda; kod gidip gelir, eski simgelerin sırası değişmez', () => {
-    expect(SYMBOLS.slice(-3)).toEqual(['ı', 'ğ', 'ü'])
+    expect(SYMBOLS.slice(SYMBOLS.indexOf('ı'), SYMBOLS.indexOf('ı') + 3)).toEqual(['ı', 'ğ', 'ü'])
+    expect(SYMBOLS.slice(SYMBOLS.indexOf('Ç'), SYMBOLS.indexOf('Ç') + 4)).toEqual(['Ç', 'İ', 'ö', 'Ö'])
+    expect(SYMBOLS.indexOf('Ç')).toBe(SYMBOLS.indexOf('ü') + 1)
+    // funicular and swinging rope: the code round-trips and builds the mechanics
+    const fun = SAMPLE_MAP.map((r, y) => (y === 20 ? r.slice(0, 6) + 'ÇÇ' + r.slice(8) : y === 16 ? r.slice(0, 12) + 'İ' + r.slice(13) : y === 5 || y === 6 || y === 7 ? r.slice(0, 30) + (y === 5 ? 'ö' : y === 6 ? 'ö' : 'Ö') + r.slice(31) : r))
+    expect(validateMap(fun)).toBeNull()
+    const funBack = decodeMap(encodeMap(fun, 'istanbul'))
+    expect('error' in funBack).toBe(false)
+    if (!('error' in funBack)) expect(funBack.map).toEqual(fun)
     expect(SYMBOLS.indexOf('`')).toBe(76)
     const map = SAMPLE_MAP.map((r, y) => (y === 20 ? r.slice(0, 6) + 'ı  ğ' + r.slice(10) : y === 15 ? r.slice(0, 12) + 'ü' + r.slice(13) : r))
     expect(validateMap(map)).toBeNull()

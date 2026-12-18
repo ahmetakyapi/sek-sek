@@ -88,40 +88,50 @@ export const SOLVER_TIME: Record<string, number> = {
   honolulu: 167.6, // npx tsx scripts/solver-time.ts honolulu
   kathmandu: 148.2,
   petra: 170.5,
+  kopenhag: 87.2, // npx tsx scripts/solver-time.ts kopenhag
+  dubrovnik: 112.6,
+  sevilla: 114.8, // npx tsx scripts/solver-time.ts sevilla
+  krakov: 109.7, // npx tsx scripts/solver-time.ts krakov
+  quebec: 104.5, // npx tsx scripts/solver-time.ts quebec
+  cartagena: 114.1, // npx tsx scripts/solver-time.ts cartagena
+  valparaiso: 111.0, // npx tsx scripts/solver-time.ts valparaiso
+  hanoi: 113.1, // npx tsx scripts/solver-time.ts hanoi
+  isfahan: 108.9,
+  dubai: 112.3,
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
 export const BOSS_TIME: Record<string, number> = {
   // 5 Aralık 2026: yeni boss hareketleri (sweep, rain, volley) alan Edirne, Ankara, Nevşehir, Kayseri, Sivas, Erzurum yeniden ölçüldü
-  istanbul: 17, edirne: 15, kocaeli: 17, bursa: 17, eskisehir: 14, canakkale: 85, izmir: 19, antalya: 22,
+  istanbul: 17, edirne: 15, kocaeli: 17, bursa: 17, eskisehir: 14, canakkale: 16, izmir: 19, antalya: 22,
   ankara: 19, konya: 16, nevsehir: 16, kayseri: 23, adana: 23, hatay: 26, gaziantep: 14, sanliurfa: 36,
-  diyarbakir: 115, mardin: 43, corum: 132, malatya: 29, sinop: 45, ordu: 54, trabzon: 47, sivas: 27, van: 53, erzurum: 27,
-  ardahan: 31, amasya: 27, mugla: 29, bayburt: 60, rize: 36, artvin: 37, kars: 74, bitlis: 25, agri: 38,
-  giresun: 21, tokat: 67,
-  denizli: 54,
+  diyarbakir: 22, mardin: 43, corum: 38, malatya: 29, sinop: 45, ordu: 54, trabzon: 47, sivas: 27, van: 25, erzurum: 27,
+  ardahan: 31, amasya: 27, mugla: 29, bayburt: 60, rize: 36, artvin: 37, kars: 22, bitlis: 25, agri: 38,
+  giresun: 21, tokat: 25,
+  denizli: 28,
   zonguldak: 33,
   mersin: 34,
-  karabuk: 67,
+  karabuk: 25,
   aydin: 39,
   balikesir: 51,
-  elazig: 63,
-  afyon: 83,
-  bingol: 89,
+  elazig: 46,
+  afyon: 41,
+  bingol: 28,
   adiyaman: 21,
   kastamonu: 50,
   kutahya: 30,
-  samsun: 65,
+  samsun: 33,
   isparta: 26,
   kahramanmaras: 32,
   manisa: 25,
-  bolu: 67,
-  erzincan: 82,
+  bolu: 32,
+  erzincan: 37,
   tekirdag: 22,
-  gumushane: 74,
+  gumushane: 22,
   tunceli: 52,
   burdur: 15,
   aksaray: 23,
-  hakkari: 89,
+  hakkari: 26,
   sakarya: 29,
   usak: 19,
   nigde: 46,
@@ -141,7 +151,7 @@ export const BOSS_TIME: Record<string, number> = {
   yalova: 15,
   bartin: 14,
   kirikkale: 26,
-  sirnak: 62,
+  sirnak: 33,
   atina: 25,
   roma: 28,
   paris: 30,
@@ -168,7 +178,7 @@ export const BOSS_TIME: Record<string, number> = {
   semerkant: 34,
   sanfrancisco: 51,
   jaipur: 27,
-  hongkong: 60,
+  hongkong: 20,
   chicago: 54,
   reykjavik: 27,
   neworleans: 54,
@@ -177,6 +187,16 @@ export const BOSS_TIME: Record<string, number> = {
   honolulu: 33, // npx tsx scripts/bossbot.ts honolulu ("insan paylı")
   kathmandu: 32,
   petra: 37,
+  kopenhag: 28, // bossbot "insan paylı"
+  dubrovnik: 28,
+  sevilla: 28, // npx tsx scripts/bossbot.ts sevilla ("insan paylı")
+  krakov: 29, // npx tsx scripts/bossbot.ts krakov ("insan paylı")
+  quebec: 29, // npx tsx scripts/bossbot.ts quebec ("insan paylı")
+  cartagena: 41, // npx tsx scripts/bossbot.ts cartagena ("insan paylı")
+  valparaiso: 27, // npx tsx scripts/bossbot.ts valparaiso ("insan paylı")
+  hanoi: 22, // npx tsx scripts/bossbot.ts hanoi ("insan paylı")
+  isfahan: 30,
+  dubai: 38,
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

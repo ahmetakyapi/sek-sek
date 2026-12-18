@@ -185,6 +185,20 @@ function kiteKey(s: Snapshot, w: World, x: number): string {
   return near.length ? `|u${near.join(',')}` : ''
 }
 
+/**
+ * Swinging ropes depend only on the clock: ropes within reach (their length + 12 tiles sideways) add their phase (1/20 of a period)
+ * to the state. No ropes: empty string, other cities keep their keys.
+ */
+function swingKey(s: Snapshot, w: World, x: number): string {
+  if (!w.hasSwing) return ''
+  const near = w.swings.flatMap((q) => {
+    if (Math.abs(q.x - x) > q.len + 12 * 16) return []
+    const turns = (q.omega * s.clock + q.phase) / (Math.PI * 2)
+    return [Math.floor((turns - Math.floor(turns)) * 20)]
+  })
+  return near.length ? `|w${near.join('.')}` : ''
+}
+
 /** açılır köprü saate bağlı: yakında köprü varsa evre (0,6 sn'lik dilimler; kalkış sınırına oturur) ve yakın köprülerin hâli */
 function drawKey(s: Snapshot, w: World, x: number, y: number): string {
   if (!w.hasDraw) return ''
@@ -238,8 +252,8 @@ function key(s: Snapshot, w: World) {
   const near = s.platforms.map((q, i) => ({ q, a: w.platforms[i].axis })).filter(({ q }) => Math.abs(q.x - p.x) < 260 && Math.abs(q.y - p.y) < 200)
   // yüzen ada: batma derinliği ve suyun altında kalma süresi (yarım saniyelik dilimler) durumun parçası
   const plats = near
-    .filter(({ a }) => a === 'x' || a === 'y' || a === 'b' || a === 'f' || a === 'v' || a === 'k')
-    .map(({ q, a }) => (a === 'b' ? `b${Math.round(q.y / 16)}` : a === 'f' ? `f${Math.round(q.y / 4)}${q.under ? 'u' + Math.ceil(q.under * 2) : ''}` : a === 'v' ? vehicleKey(q) : a === 'k' ? bambooKey(q) : `${Math.round((q.x + q.y) / 12)}${q.dir}`))
+    .filter(({ a }) => a === 'x' || a === 'y' || a === 'b' || a === 'f' || a === 'v' || a === 'k' || a === 'n')
+    .map(({ q, a }) => (a === 'b' ? `b${Math.round(q.y / 16)}` : a === 'f' ? `f${Math.round(q.y / 4)}${q.under ? 'u' + Math.ceil(q.under * 2) : ''}` : a === 'v' ? vehicleKey(q) : a === 'n' ? 'n' + vehicleKey(q) : a === 'k' ? bambooKey(q) : `${Math.round((q.x + q.y) / 12)}${q.dir}`))
   const clocked = near.some(({ q, a }) => (a === 'o' || a === 'h') && Math.abs(q.x - p.x) < 120) || w.hammers.some((h) => Math.abs(h.x - p.x) < 40 && p.y > h.top - 8)
   const phase = clocked ? Math.floor(((s.clock * 1.35) / (Math.PI * 2)) * 8) % 8 + '/' + Math.floor((s.clock % 3.11) * 4) : ''
   // bayrak numarası anahtarda yok: çözücü ölen dalı atar, bayraktan hiç doğmaz; bayrak eklemek aramayı katlamasın
@@ -271,7 +285,7 @@ function key(s: Snapshot, w: World) {
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const power = w.level.power ? `|p${+p.powerReady}${+p.canDash}` : ''
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x)
 }
 
 export interface SolveResult {

@@ -124,6 +124,92 @@ const SCENE = {
       }
     }`,
   },
+  kopenhag: {
+    sky: ['#4a84c0', '#a8cce4', '#fbeccc'],
+    light: 'rgba(255,240,196,0.5)',
+    back: `(c) => {
+      // Nyhavn: renkli kanal evleri, kayık direkleri ve eski şehrin bakır yeşili kulesi
+      const cols = ['#e6c050', '#c8483a', '#5a86b4', '#eab48a', '#e2d6a8']
+      for (let i = 0; i < 7; i++) { c.fillStyle = cols[i % 5]; c.fillRect(i * 38 - 6, 256 - 100 - (i % 3) * 14, 36, 140) }
+      c.fillStyle = '#3e7ea8'; c.fillRect(0, 206, 256, 50)
+      c.fillStyle = '#e8e0cc'; for (const x of [40, 110, 190]) c.fillRect(x, 150, 2, 60)
+      c.fillStyle = '#5aa090'; c.beginPath(); c.moveTo(128, 20); c.lineTo(136, 120); c.lineTo(120, 120); c.fill()
+    }`,
+  },
+  quebec: {
+    sky: ['#5a7aa8', '#b0c4dc', '#f6e8d8'],
+    light: 'rgba(255,238,214,0.5)',
+    back: `(c) => {
+      // Chateau Frontenac: kiremit kırmızı gövde, bakır yeşili dik çatılar ve kuleler, karlı yamaç
+      c.fillStyle = '#e4ecf6'; c.fillRect(0, 214, 256, 42)
+      c.fillStyle = '#b48a5e'; c.fillRect(30, 130, 196, 90)
+      c.fillStyle = '#4e8e7c'; c.beginPath(); c.moveTo(24, 132); c.lineTo(60, 96); c.lineTo(196, 96); c.lineTo(232, 132); c.fill()
+      c.fillStyle = '#a87e54'; c.fillRect(112, 60, 36, 80)
+      c.fillStyle = '#4e8e7c'; c.beginPath(); c.moveTo(108, 62); c.lineTo(130, 8); c.lineTo(152, 62); c.fill()
+      for (const x of [40, 204]) { c.fillStyle = '#4e8e7c'; c.beginPath(); c.moveTo(x - 10, 130); c.lineTo(x, 80); c.lineTo(x + 10, 130); c.fill() }
+    }`,
+  },
+  cartagena: {
+    sky: ['#1e88c8', '#7acce4', '#fde6b0'],
+    light: 'rgba(255,240,190,0.55)',
+    back: `(c) => {
+      // Surlar, sarı Torre del Reloj ve renkli sömürge cepheleri, palmiye
+      c.fillStyle = '#c8a47a'; c.fillRect(0, 190, 256, 66)
+      for (let x = 0; x < 256; x += 16) c.fillRect(x, 182, 9, 10)
+      c.fillStyle = '#f2c640'; c.fillRect(108, 70, 40, 130)
+      c.fillStyle = '#f6f0dc'; c.beginPath(); c.arc(128, 110, 12, 0, 7); c.fill()
+      c.fillStyle = '#e8d8a8'; c.beginPath(); c.arc(128, 70, 22, Math.PI, 0); c.fill()
+      c.fillStyle = '#e8307a'; c.fillRect(190, 150, 50, 50); c.fillStyle = '#e4803a'; c.fillRect(10, 140, 60, 60)
+      c.fillStyle = '#2e6e3e'; for (let i = 0; i < 5; i++) c.fillRect(214 + i * 4 - 14, 108 + i * 2, 24, 4)
+    }`,
+  },
+  valparaiso: {
+    sky: ['#4a7cb4', '#a0c4dc', '#f4dcb8'],
+    light: 'rgba(255,232,186,0.5)',
+    back: `(c) => {
+      // Tepelere yayılmış renkli teneke evler, ascensör hattı ve liman vinci
+      const cols = ['#e07a9a', '#2fb0b8', '#f0b830', '#3e68b8', '#d8483e', '#7ac06a']
+      for (let r = 0; r < 5; r++) for (let i = 0; i < 9; i++) { c.fillStyle = cols[(i + r * 2) % 6]; c.fillRect(i * 30 - r * 8, 100 + r * 26 - i * 4, 26, 30) }
+      c.strokeStyle = '#2e3640'; c.lineWidth = 3; c.beginPath(); c.moveTo(60, 230); c.lineTo(130, 110); c.stroke()
+      c.fillStyle = '#d8483e'; c.fillRect(196, 40, 6, 100); c.fillRect(170, 40, 70, 6); c.fillRect(226, 40, 3, 40)
+    }`,
+  },
+  hanoi: {
+    sky: ['#5a8a9c', '#a8cac0', '#f4e4b8'],
+    light: 'rgba(255,230,170,0.5)',
+    back: `(c) => {
+      // Hoàn Kiếm: göl, Kaplumbağa Kulesi, Thê Húc'un kırmızı kemeri ve sarı Fransız cepheler
+      c.fillStyle = '#c89c3c'; for (const [x, w, h] of [[0, 30, 90], [34, 26, 110], [196, 28, 100], [228, 28, 80]]) c.fillRect(x, 256 - h, w, h)
+      c.fillStyle = '#2e6a60'; c.fillRect(0, 196, 256, 60)
+      c.fillStyle = '#bcb898'; for (let k = 0; k < 3; k++) c.fillRect(124 - (12 - k * 3) / 2, 176 - k * 18, 12 - k * 3, 18)
+      c.fillStyle = '#c8382a'; c.beginPath(); c.arc(130, 156, 4, 0, 7); c.fill()
+      c.strokeStyle = '#c8382a'; c.lineWidth = 6; c.beginPath(); c.moveTo(150, 204); c.quadraticCurveTo(190, 150, 236, 204); c.stroke()
+    }`,
+  },
+  isfahan: {
+    sky: ['#1e4a98', '#5aa0cc', '#f4e4c4'],
+    light: 'rgba(255,226,170,0.5)',
+    back: `(c) => {
+      // Nakş-ı Cihan: turkuaz İmam Camii kubbesi, iki minare ve krem-pembe Şeyh Lütfullah kubbesi
+      c.fillStyle = '#b88a6a'; c.fillRect(0, 206, 256, 50)
+      c.fillStyle = '#22a8b8'; c.beginPath(); c.ellipse(150, 170, 52, 60, 0, Math.PI, 0); c.fill(); c.fillRect(98, 168, 104, 40)
+      c.fillStyle = '#2a4ea0'; for (let x = 100; x < 200; x += 12) c.fillRect(x, 168, 6, 38)
+      c.fillStyle = '#c4966a'; for (const x of [70, 214]) { c.fillRect(x, 96, 10, 112); c.fillStyle = '#22a8b8'; c.fillRect(x - 2, 90, 14, 10); c.fillStyle = '#c4966a' }
+      c.fillStyle = '#e8c8b4'; c.beginPath(); c.ellipse(34, 204, 26, 34, 0, Math.PI, 0); c.fill()
+    }`,
+  },
+  dubai: {
+    sky: ['#3a7ec0', '#92c4e0', '#f8e8c0'],
+    light: 'rgba(255,238,190,0.55)',
+    back: `(c) => {
+      // Burj Khalifa'nın basamaklı iğnesi, soluk cam kuleler ve kerpiç rüzgâr kuleleri
+      c.fillStyle = '#c4d2dc'; for (const [x, w, h] of [[0, 22, 80], [26, 18, 110], [196, 22, 100], [224, 24, 70]]) c.fillRect(x, 256 - h, w, h)
+      c.fillStyle = '#e4ecf2'; for (const [w, y] of [[22, 256], [18, 200], [14, 150], [10, 110], [6, 70]]) c.fillRect(128 - w / 2, y - 70, w, 74)
+      c.fillRect(127, 4, 2, 50)
+      c.fillStyle = '#d8b886'; c.fillRect(0, 214, 256, 42)
+      for (const x of [18, 200, 232]) { c.fillRect(x, 180, 14, 40); c.fillStyle = '#3a2a22'; c.fillRect(x + 3, 186, 8, 8); c.fillStyle = '#d8b886' }
+    }`,
+  },
 }
 
 ;(async () => {

@@ -48,6 +48,23 @@ function fine(c: CanvasRenderingContext2D, x0: number, y0: number, cx: number, c
 
 type Skin = ReturnType<typeof resolveSkin>
 
+/** Courier's camera seen from the front: neck strap and the camera hanging on the chest (the side view draws it in heroDraw) */
+function chestCamera(c: CanvasRenderingContext2D, x: number, y: number, sw: number) {
+  stroke(c, [x - 3.4, y - 27, x - 1.2, y - 21, x + 3, y - 16.4], 0.9, '#3a2a24', false)
+  stroke(c, [x + 3.4, y - 27, x + 5.6, y - 21, x + 6.8, y - 16.4], 0.9, '#3a2a24', false)
+  c.save()
+  c.translate(x + 5 + sw * 0.5, y - 13)
+  c.rotate(sw * 0.04)
+  blob(c, () => c.roundRect(-4.4, -3, 8.8, 6.2, 1.4), '#2e2a30', { color: '#18151a', dx: -1, dy: -1 })
+  blob(c, () => c.roundRect(-4.4, -3.2, 8.8, 2.2, 1), '#d2cdc2', { color: '#9a958c', dx: -0.6, dy: -0.6 })
+  blob(c, () => c.arc(0.4, 0.8, 1.9, 0, TAU), '#3a3640', { color: '#1c1a20', dx: -0.6, dy: -0.6 })
+  c.beginPath()
+  c.arc(0.4, 0.8, 0.9, 0, TAU)
+  c.fillStyle = '#7ab4d8'
+  c.fill()
+  c.restore()
+}
+
 /** bacak önden/arkadan: kalçadan dize, dizden bileğe; yüksekliği yan pozun açılarından (diz kalkınca bacak kısalır) */
 function leg(c: CanvasRenderingContext2D, s: Skin, view: TurnView, hx: number, hy: number, a: number, k: number, side: number, near: boolean) {
   const ky = hy + Math.cos(rad(a)) * THIGH
@@ -426,6 +443,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   torso(c, s, view, hipX, ty + breath * 0.3)
   if (view === 'front') {
     gear('front', false, 1)
+    if (s.role === 'courier') chestCamera(c, hipX, ty + breath, sw)
   } else {
     // arkadan: askı sırtı çaprazlar (aynalı), eşya sırtın ortasında; pelerin sırtı örter
     if (back !== 'pelerin' && back !== 'yok') gear('front', true, 1)

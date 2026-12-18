@@ -10,7 +10,7 @@
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'
-import { BAMBOO, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE } from '../game/sim'
+import { BAMBOO, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE, RHYTHM_A, RHYTHM_B } from '../game/sim'
 import { T, emptyInput } from '../game/types'
 
 const UP = 4 * T
@@ -24,7 +24,8 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
     const t = w.tile(x, y)
     return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B || t === REALM_SUN || t === REALM_SHADE
   }
-  const stand = (x: number, y: number) => (solid(x, y) || w.tile(x, y) === ONEWAY) && !solid(x, y - 1)
+  // rhythm stones are solid half the time: something above one is reached by timing the stone, like a moving platform
+  const stand = (x: number, y: number) => (solid(x, y) || w.tile(x, y) === ONEWAY || w.tile(x, y) === RHYTHM_A || w.tile(x, y) === RHYTHM_B) && !solid(x, y - 1)
   // hareketli platformların taradığı üst yüzeyler (dünya pikseli): bir süre boş girdiyle akıt, konumları topla
   const tops: { x0: number; x1: number; y: number }[] = []
   w.enemies.length = 0
@@ -40,7 +41,10 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   // balon ve iniş-çıkış platformları binilince oynar: bütün yolları sayılır
   for (const q of w.platforms as unknown as { axis: string; x: number; w: number; min: number; max: number }[])
     if (q.axis === 'b' || q.axis === 'y') for (let y = q.min; y <= q.max; y += 8) tops.push({ x0: q.x, x1: q.x + q.w, y })
-    else if (q.axis === 'v') for (let x = q.min; x <= q.max; x += 8) tops.push({ x0: x, x1: x + q.w, y: (q as unknown as { y: number }).y })
+    else if (q.axis === 'n') {
+      const f = q as unknown as { x: number; w: number; home: number; hy: number; dir: number; rise: number; run: number }
+      for (let d = 0; d <= f.run; d += 8) tops.push({ x0: f.home + f.dir * d, x1: f.home + f.dir * d + f.w, y: f.hy + f.rise * d })
+    } else if (q.axis === 'v') for (let x = q.min; x <= q.max; x += 8) tops.push({ x0: x, x1: x + q.w, y: (q as unknown as { y: number }).y })
   const springs = w.springs.map((s) => ({ x: s.x + s.w / 2, y: s.y }))
   // bambu yayı: en güçlü fırlatışın yayının altı (fırlatma yönüne; tepeye dek tepe yüksekliği, sonra iniş eğrisi)
   const bamboos = (w.platforms as unknown as { cx?: number; dir?: number; y: number }[])
@@ -55,6 +59,8 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   }
   // uçurtma ipi: tutamağa asılan hat boyunca taşınır, yolun ortasında `swell` yükselir; asılıyken zıplayabilir
   for (const k of w.kites) tops.push({ x0: Math.min(k.home, k.end), x1: Math.max(k.home, k.end), y: k.y0 - KITE.swell + T })
+  // swinging ropes: the hanging body's feet sweep the arc; samples along it count as standing places
+  for (const s of w.swings) for (let a = -0.95; a <= 0.95; a += 0.1) tops.push({ x0: s.x + s.len * Math.sin(a) - 8, x1: s.x + s.len * Math.sin(a) + 8, y: s.y + s.len * Math.cos(a) + 15 })
   // sandık: itildiği sırada üstüne çıkılır (başladığı satırda birkaç karo öteye gidebilir)
   for (const k of w.crates) tops.push({ x0: k.x - 6 * T, x1: k.x + 7 * T, y: k.y })
 

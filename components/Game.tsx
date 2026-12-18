@@ -259,6 +259,22 @@ const RELEASE_NOTES: Record<string, [string, string][]> = {
     ['Kâbus ve Çifte Boss Rush', 'Boss’lar en sert hâlinde ya da ikişer ikişer.'],
     ['Boss Tasarımcısı', 'Bölüm Düzenleyici’de iki boss, kademe, hız ve can seç; gelgit suyu da karolarda.'],
   ],
+  kopenhag: [
+    ['On Yeni Şehir', 'Avrupa’da Kopenhag, Dubrovnik, Sevilla ve Krakov; Amerika’da Québec, Cartagena ve Valparaíso; Asya’da Hanoi, İsfahan ve Dubai. Hepsi Çok Zor.'],
+    ['Sarkaç Halat', 'Tivoli’nin salıncağı saatle sallanır: karşı kıyıya yaklaşınca zıpla, tutun, en uzağa gelince bırak.'],
+  ],
+  dubrovnik: [
+    ['Boss’larda Öfke Evresi', 'Yeni boss’lar yarı canda öfkelenir ve bir hamle daha açar: kalkan, yardımcı çağırma, çöken zemin ya da ışınlanma. Çeşme Maskaronu yardımcı çağırır, Wawel Ejderi ışınlanır.'],
+  ],
+  quebec: [
+    ['Fünikülerle Yukarı', 'Kabine bin, bir an sonra kalkar: kısa hat sahanlığa, uzun hat Dufferin Terası’na taşır.'],
+  ],
+  cartagena: [
+    ['Ters Sallanan Halatlar', 'Las Murallas’ta iki halat ters evrede sallanır: biri uzaklaşırken öbürü gelir, doğru anda asıl.'],
+  ],
+  valparaiso: [
+    ['Tepelere Çıkan Kabinler', 'Valparaíso’nun ascensor’ları da füniküler: kısa kabin bir pula, uzun kabin bir sonraki tepeye çıkarır.'],
+  ],
 }
 
 interface HudState {
@@ -753,7 +769,7 @@ export default function Game() {
         let shrieked = false
         for (const e of w.events) {
           renderer.handle(e, w)
-          soundRef.current?.sfx(e.type)
+          soundRef.current?.sfx(e.type === 'bossFx' ? `bossFx:${e.what}` : e.type)
           switch (e.type) {
             case 'collect': {
               tutRef.current.got = true

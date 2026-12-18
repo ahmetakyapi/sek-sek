@@ -30,6 +30,11 @@ Bir şehir ~30 dosyaya dokunur. İskeleti `scripts/new-city.ts` yazar. Neyin eks
   `grep -rn "<Ad>" game/levels.ts game/finales game/signatures.ts game/extensions.ts game/cities game/stories` boş dönmeli.
   Bir adı yalnız tam adıyla değil, ilk adıyla da ara.
 - **Bilgiler:** tarih ve sayı doğrulanmış olsun. Emin değilsen yuvarla ("12. yüzyılda", "yüzlerce tür").
+- **Birlikte çalışan mekanik ve değişen şehir (18 Aralık 2026, kullanıcı):** parçaları kurmadan önce şehrin kombinasyon zincirini yaz
+  (parça → hangi iki/üç mekanik birlikte, "önce düşün" anı nerede, parçanın mekânı ve kaplaması ne). Kurallar `bolumler.md` "Mekanikler
+  birlikte çalışır", "Şehir tekdüze olmaz", "Altın kısa kalır". Boss yeni hamlelerden ve öfke evresinden birini taşır (`boss.md`).
+- **Ad yazımı:** Türkçe metinde Türkçe ad (Kopenhag, Krakov, İsfahan), İngilizce metinde İngilizce ad (Copenhagen, Kraków, Isfahan);
+  defter planındaki `name`/`nameEn` tek kaynaktır (`tests/books.test.ts` denetler).
 
 ## 1. İskelet: `scripts/new-city.ts` (ana oturum, bir komut)
 
@@ -108,6 +113,12 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 
 ## Öğrenilenler
 
+- **Yeni boss yeni hamle ya da öfke evresi taşır (18 Aralık 2026).** Sekiz hareketin yanında dört yeni hamle var: `shield` (iki plakaya basınca
+  kırılan kalkan; mantık), `summon` (iki yardımcı: ez ya da kaç), `quake` (çöken zemin parçaları: sahanlığa çık, arena sahanlığı otomatik),
+  `teleport` (işaretli yere ışınlanır, iner, şok dalgası). Ayrıca `BossDef.fury`: can yarıya inince öfke evresi (hızlanır, listeye bu hamle
+  eklenir). Yeni şehrin boss'u bunlardan en az birini taşır (Kolay şehirde değil); şehir fikrine göre: kalkan/zırh/kubbe/kapı → `shield`;
+  sürü/kalabalık/yavru/arı → `summon`; deprem/çökme/buz/zemin → `quake`; ışık/ayna/duman/tüy → `teleport`. Tabela kalıbı, süreler ve botların
+  geçici denemesi (`MOVES=… FURY=… TIER=… HP=… npx tsx scripts/bossbot.ts <şehir>`) `.claude/rules/boss.md` "Dört yeni hamle". `BOSS_TIME` ≤ 45 sn.
 - **Boss'un sekiz hareketi var (5 Aralık 2026).** Eski beşine (`charge`, `dive`, `hop`, `burrow`, `throw`) üç yenisi eklendi:
   `sweep` (yere vurur, iki yana yerden dalga: üstünden atlanır), `rain` (yerde parlayan sütunlara gökten nesne düşer: çekilinir),
   `volley` (üç yüksek kavisli mermi aynı anda, yerleri işaretle belli: aralarında durulur). Yeni şehrin boss'unu şehrin fikrine göre

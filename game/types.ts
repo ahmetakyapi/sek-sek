@@ -1,6 +1,6 @@
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai'
 
 export interface Fact {
   title: string
@@ -93,6 +93,8 @@ export interface LevelDef {
   mirror?: boolean
   /** final eklenince hesaplanır: finalin ipuçları ve kişileri listelerde nereden başlıyor */
   finaleAt?: { hint: number; npc: number }
+  /** column where each road part after the first starts (terrain looks change per part; see `PART_LOOKS` in terrainDraw.ts) */
+  parts?: number[]
   map: string[]
 }
 
@@ -173,6 +175,12 @@ export type GameEvent =
   | { type: 'bambooFling'; x: number; y: number; power: number }
   /** uçurtmaya tutunuldu, uçurtma yola çıkıyor: kumaşın rüzgârla dolup pırpırlaması */
   | { type: 'kiteFlap'; x: number; y: number }
+  /** funicular boarded, the departure count starts: two soft brass bell strokes */
+  | { type: 'funiBell'; x: number; y: number }
+  /** funicular leaves: a low, soft cable hum rising briefly */
+  | { type: 'funiGo'; x: number; y: number }
+  /** grabbed a swinging rope handle: a short rope rustle and one soft chime */
+  | { type: 'swingGrab'; x: number; y: number }
   | { type: 'freeze' }
   | { type: 'thaw' }
   | { type: 'shriek'; x: number; y: number }
@@ -196,6 +204,8 @@ export type GameEvent =
   /** boss öfkelendi (kademe 2-3, son canlar): bir an titrer, sonra hamleleri arası kısalır */
   | { type: 'bossRage'; x: number; y: number }
   | { type: 'bossDown'; x: number; y: number }
+  /** yeni hamlelerin ve öfke evresinin genel efektleri (18 Aralık 2026) */
+  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'shieldFizzle' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury'; x: number; y: number }
   /** gelgit birazdan değişecek: su yükselecek ya da çekilecek */
   | { type: 'tideUp' }
   | { type: 'tideDown' }
