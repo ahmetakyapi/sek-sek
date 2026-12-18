@@ -122,7 +122,7 @@ export const NO_MERCY = { coyote: 0, buffer: 0.02 }
  * sekilir; yalnız o duvar `reach` px içindeyse. Zamanlama budur: karşı duvara yaklaşırken bas (tampon tuşu tutar).
  * Yön tuşu gerekmez, her sekme karşı duvara gider. Değen duvar sekmesi de bacada parkur sayılır (`Player.hop`).
  */
-export const CHIMNEY = { gap: 4 * 16, reach: 18, vy: 300 }
+export const CHIMNEY = { gap: 4 * 16, vy: 300 }
 /** Fırtına (zor mod): rüzgâr sin(süre × freq) ile yön değiştirir (~4,5 sn'de bir döner) */
 export const STORM = { freq: 0.7 }
 /**
@@ -1869,10 +1869,12 @@ export class World {
     return false
   }
 
-  /** Oyuncunun iki yanındaki duvarlara uzaklık [sol, sağ] (px); ikisi birden CHIMNEY.gap içinde değilse null */
+  /** Oyuncunun iki yanındaki duvarlara uzaklık [sol, sağ] (px); ikisi birden CHIMNEY.gap içinde değilse null.
+   * Gövdenin 6 px üstüne dek bakılır: duvarın başladığı ya da bittiği satırda baca bir an kopmaz (18 Aralık 2026, kullanıcı:
+   * bacada sekme tutarsız, bazen basınca hiçbir şey olmuyor). */
   private chimneyWalls(p: Player): [number, number] | null {
-    const y = p.y + 2
-    const h = p.h - 4
+    const y = p.y - 4
+    const h = p.h + 2
     const room = CHIMNEY.gap - p.w
     let dl = -1
     let dr = -1
@@ -1883,11 +1885,13 @@ export class World {
     return dl >= 0 && dr >= 0 && dl + dr <= room ? [dl, dr] : null
   }
 
-  /** Bacada sekilecek duvarın yönü (-1 sol, 1 sağ): yakın duvar CHIMNEY.reach içindeyse; değilse 0 */
+  /** Bacada sekilecek yön: yakın duvarın ters yönü (-1 yakın duvar solda, 1 sağda); baca değilse 0. Aralıkta her yerde çalışır:
+   * ortadayken de basış karşıya sektirir, hiçbir basış yutulmaz. Tam ortada gidiş yönünün ters yanı yakın sayılır. */
   private chimneySide(p: Player): -1 | 0 | 1 {
     const d = this.chimneyWalls(p)
-    if (!d || Math.min(d[0], d[1]) > CHIMNEY.reach) return 0
-    return d[0] <= d[1] ? -1 : 1
+    if (!d) return 0
+    if (d[0] === d[1]) return p.vx >= 0 ? 1 : -1
+    return d[0] < d[1] ? -1 : 1
   }
 
   /** Suda yüzeyde: iki karo yakında yüzeyin üstüne çıkan katı kenar (kıyı, iskele, kaya) var mı? Duvara değmeden
@@ -2593,15 +2597,16 @@ export class World {
           if (p.belt) p.vx += p.belt * BELT.speed * BELT.carry
           this.events.push({ type: 'jump' })
         } else if (p.wallDir !== 0) {
-          // duvara doğru basılıyken "tırmanma sekmesi": daha dik, aynı duvara geri döner
-          const climb = ix === p.wallDir
+          // duvara doğru basılıyken "tırmanma sekmesi": daha dik, aynı duvara geri döner (bacada yok: baca hep karşıya sektirir)
+          const inChimney = this.chimneyWalls(p) !== null
+          const climb = ix === p.wallDir && !inChimney
           p.vx = -p.wallDir * (climb ? PHYS.wallJumpVX * 0.62 : PHYS.wallJumpVX)
           p.vy = -PHYS.wallJumpVY * (climb ? 1.04 : 1)
           p.facing = p.wallDir > 0 ? -1 : 1
           p.wallLock = climb ? PHYS.wallLock * 0.7 : PHYS.wallLock
           p.buffer = 0
           if (this.level.wingAlways) p.airJump = true
-          if (!climb && this.chimneyWalls(p)) p.hop++
+          if (inChimney) p.hop++
           this.events.push({ type: 'walljump' })
         } else if (chim !== 0) {
           // baca sekmesi: yakın duvardan karşı duvara (bkz. CHIMNEY)

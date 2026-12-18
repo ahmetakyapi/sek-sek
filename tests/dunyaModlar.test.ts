@@ -37,7 +37,8 @@ describe('dünya şehirleri günlükte ve Haftanın Şehri’nde', () => {
       expect(LEVELS[b].id).not.toBe(r.levelId)
       prev = r.levelId
     }
-    expect(world.size).toBeGreaterThanOrEqual(8)
+    // günlük artık hep Çok Zor (18 Aralık 2026): yurt dışından yalnız Çok Zor şehirler gelir
+    expect(world.size).toBeGreaterThanOrEqual(7)
   })
 
   it('Haftanın Şehri: 21 Aralık 2026 haftasından önce yalnız Türkiye, sonra defter şehirleri de', () => {

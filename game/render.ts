@@ -24,7 +24,7 @@ import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type Cam
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
-import { AIR, AUNT, BAMBOO, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, THERMAL, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BAMBOO, BELT, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -8112,14 +8112,21 @@ export class Renderer {
         const leftEdge = !w.isLift(tx - 1, ty)
         if (leftEdge) rect(b, x, y, 1, T, 'rgba(255,214,140,0.7)')
         if (!w.isLift(tx + 1, ty)) rect(b, x + T - 1, y, 1, T, 'rgba(255,214,140,0.7)')
-        // Yön bütün akımda ortak. Tek, kesintisiz işaret hareket azaltılınca da okunur.
-        if (leftEdge && (top || ty % 4 === 0)) this.flowMark(b, x, y, true)
-        // yukarı akan ince çizgiler: karoya göre kaymış, hızı termalin hızıyla orantılı
-        for (let k = 0; k < 3; k++) {
-          const ph = (tx * 37 + k * 53) % 97
-          const yy = y + T - (((t * THERMAL.rise * 0.45 + ph * 3) % (T + 6)) | 0)
-          const xx = x + 2 + ((k * 5 + tx * 3) % 12)
-          if (yy >= y - 4 && yy <= y + T) rect(b, xx, yy, 1, 4, 'rgba(255,248,226,0.55)')
+        // Yukarı kayan ok başları: her sütunda kendi evresinde, alt uçta belirip tepede söner (durağan hâli de ok olarak okunur)
+        this.flowChevron(b, w, tx, ty, true, t)
+        // yukarı kıvrılan hava şeritleri: iki ince sinüs, başı parlak kuyruğu soluk (dünya y'sine bağlı: karo sınırında kopmaz)
+        for (let k = 0; k < 2; k++) {
+          const period = 5 * T
+          const len = 34
+          const head = (t * (50 + k * 14) + (tx * 41 + k * 77)) % period
+          for (let yy = y; yy < y + T; yy += 2) {
+            const d = ((head - (-yy) % period) % period + period) % period
+            if (d >= len) continue
+            const sx = x + 8 + (k ? 3 : -3) + Math.round(Math.sin(yy * 0.13 - t * 4 + k * 2.4 + tx) * 4)
+            b.globalAlpha = (1 - d / len) * 0.8
+            rect(b, sx, yy, 2, 2, d < 5 ? '#ffffff' : '#fff1c2')
+          }
+          b.globalAlpha = 1
         }
         // arada bir yukarı süzülen tüy ya da yaprak
         const f = (t * 0.9 + ((tx * 13 + ty * 7) % 11) * 0.37) % 4
@@ -8132,21 +8139,58 @@ export class Renderer {
         if (top) {
           // tepe kenarı: dalgalı, hafif parlayan çizgi
           for (let i = 0; i < T; i += 2) rect(b, x + i, y + Math.round(1.5 + Math.sin(t * 4 + (x + i) * 0.4) * 1.5), 2, 1, 'rgba(255,244,214,0.6)')
+          // tepede sütunun söndüğü yeri gösteren, yukarı dağılan sıcak buğu topakları
+          for (let k = 0; k < 2; k++) {
+            const m = (t * 0.6 + k * 0.5 + tx * 0.17) % 1
+            b.globalAlpha = 0.55 * (1 - m)
+            rect(b, Math.round(x + 3 + k * 6 + Math.sin(t * 2 + k + tx) * 2), Math.round(y - 2 - m * 9), 4, 2, '#fff3d6')
+            b.globalAlpha = 1
+          }
+        }
+        if (!w.isLift(tx, ty + 1)) {
+          // sütunun doğduğu yer: ılık parlayan ızgara ve üstünde yükselen toz, hava buradan fışkırır
+          rect(b, x, y + T - 8, T, 5, 'rgba(255,214,140,0.22)')
+          rect(b, x, y + T - 3, T, 3, 'rgba(98,52,36,0.55)')
+          for (let i = 1; i < T; i += 4) rect(b, x + i, y + T - 3, 2, 3, 'rgba(255,226,168,0.8)')
         }
       }
   }
 
-  private flowMark(b: Ctx, x: number, y: number, up: boolean) {
-    const mid = x + T / 2
-    const tip = y + (up ? 5 : 11)
-    for (let i = 0; i < 2; i++) {
-      const color = i ? (up ? '#fff1c2' : '#f2ffff') : (up ? '#945036' : '#286784')
-      for (let j = 0; j < 4; j++) {
-        const dy = (up ? j : -j) + i - 1
-        rect(b, mid - 1 - j, tip + dy, 1, i ? 1 : 3, color)
-        rect(b, mid + j, tip + dy, 1, i ? 1 : 3, color)
+  /**
+   * Akım yönünü gösteren ok başı: yukarı (sıcak hava) ya da aşağı (şelale) akar; her sütunda ayrı evrede ve üç karoda bir.
+   * Saate bağlıdır (her Hz'de aynı); sütunun ucunda söner/belirir. Durgun modda tek karede sabit durur.
+   */
+  private flowChevron(b: Ctx, w: World, tx: number, ty: number, up: boolean, t: number) {
+    const P = 4 * T
+    const speed = up ? 38 : 64
+    const pos = (t * speed + tx * 29) % P
+    const y = ty * T
+    const n = up ? Math.ceil((y + pos) / P) : Math.ceil((y - pos) / P)
+    const Y = up ? n * P - pos : n * P + pos
+    if (Y < y || Y >= y + T) return
+    const has = up ? (a: number, c: number) => w.isLift(a, c) : (a: number, c: number) => w.isFalls(a, c)
+    let a = 0.95
+    const f = (Y - y) / T
+    if (!has(tx, ty - 1)) a *= up ? f : 1 - f
+    if (!has(tx, ty + 1)) a *= up ? 1 - f : f
+    if (a <= 0.05) return
+    const mid = tx * T + T / 2
+    const dark = up ? '#945036' : '#286784'
+    const bright = up ? '#fff1c2' : '#f2ffff'
+    b.globalAlpha = a
+    // iki üst üste ok başı (ᐱᐱ / ᐯᐯ): tek çentikten çok daha belirgin, yönü akışla birlikte okutur
+    for (let c = 0; c < 2; c++) {
+      const base = Math.round(Y) + (up ? c * 6 : -c * 6)
+      b.globalAlpha = a * (c ? 0.7 : 1)
+      for (let j = 0; j < 7; j++) {
+        const dy = base + (up ? j : -j)
+        rect(b, mid - 2 - j, dy + 1, 3, 3, dark)
+        rect(b, mid + j - 1, dy + 1, 3, 3, dark)
+        rect(b, mid - 2 - j, dy, 3, 3, bright)
+        rect(b, mid + j - 1, dy, 3, 3, bright)
       }
     }
+    b.globalAlpha = 1
   }
 
   /**
@@ -8199,7 +8243,18 @@ export class Renderer {
           rect(b, x, y, T, 2, 'rgba(240,253,255,0.7)')
           for (let i = 0; i < T; i += 2) rect(b, x + i, y + 2 + Math.round(1 + Math.sin(t * 5 + (x + i) * 0.5)), 2, 1, 'rgba(255,255,255,0.55)')
         }
-        if (leftEdge && (top || ty % 4 === 0)) this.flowMark(b, x, y, false)
+        this.flowChevron(b, w, tx, ty, false, t)
+        // ivmelenerek düşen damlalar: yukarıda yavaş, aşağıda hızlı (ağırlık hissi); arkasında kısa iz
+        for (let k = 0; k < 2; k++) {
+          const P = 3 * T
+          const tau = (t * 0.7 + k * 0.5 + ((tx * 13 + k * 7) % 10) * 0.1) % 1
+          const Y = Math.floor(y / P) * P + tau * tau * P
+          if (Y < y || Y >= y + T) continue
+          const dx = x + 3 + ((tx * 5 + k * 7) % 10)
+          rect(b, dx, Math.round(Y) - 4, 1, 3, 'rgba(255,255,255,0.35)')
+          rect(b, dx - 1, Math.round(Y) - 1, 3, 2, 'rgba(244,255,255,0.95)')
+          rect(b, dx, Math.round(Y) + 1, 1, 1, 'rgba(150,218,226,0.9)')
+        }
         // Boşluğa akan perdenin sonunda sahte bir iniş yüzeyi oluşturma.
         if (bottom && (below === SWIM || below === ONEWAY || w.isSolid(tx, ty + 1))) {
           const by = y + h

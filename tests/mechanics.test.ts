@@ -2335,6 +2335,23 @@ describe('baca sekmesi (yan yana duvarlar)', () => {
   })
   it('bacanın genişliği ve uzanma payı fizik sınırları içinde', () => {
     expect(CHIMNEY.gap).toBeLessThanOrEqual(4 * T)
-    expect(CHIMNEY.reach).toBeLessThan(CHIMNEY.gap / 2)
+  })
+  it('bacanın ortasında da basış yutulmaz: her basış karşı duvara sektirir (4 karo geniş baca dahil)', () => {
+    for (const gap of [2, 3, 4]) {
+      const rows: string[] = []
+      for (let r = 0; r < 60; r++) rows.push(r < 56 ? '#####' + ' '.repeat(gap) + '#####' : r === 56 ? '#####P' + ' '.repeat(gap - 1) + '#####' : '#'.repeat(10 + gap))
+      const w = mk(rows)
+      step(w, 0.5)
+      const y0 = w.player.y
+      // her 0,5 sn'de bir, yön tuşu yok ve duvardan uzak anlarda da basılır; hiçbir basış boşa gitmesin
+      let lost = 0
+      for (let k = 0; k < 10; k++) {
+        const before = w.events.length
+        for (let i = 0; i < 60; i++) w.step(1 / 120, { ...emptyInput(), jumpPressed: i === 0 || i === 30, jump: i < 20 })
+        if (!w.events.slice(before).some((e) => e.type === 'walljump' || e.type === 'jump')) lost++
+      }
+      expect(lost, `gap ${gap}`).toBe(0)
+      expect((y0 - w.player.y) / T, `gap ${gap}`).toBeGreaterThan(8)
+    }
   })
 })

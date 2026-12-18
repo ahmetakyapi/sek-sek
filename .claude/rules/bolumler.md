@@ -354,6 +354,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - Art arda iki raylı platform (`M`) arasında atlanacaksa gidip gelme aralıkları **eşit**, başlangıçları **ters fazda** olsun
   (alttaki en solda, üstteki en sağda): buluşma her turda düzenli gelir. Aralıklar farklıysa platformlar zamanla kayar,
   oyuncu 30 saniye bekler (test bekler: en çok 9 sn).
+- **Aynı satırda araları açık iki ok tuzağı olmaz** (18 Aralık 2026, kullanıcı; `tests/sim.test.ts` "ok tuzakları aynı hizada karşılıklı durmaz"): bacanın iki duvarına karşılıklı silah koyma, biri iki satır kayık dursun.
 - Ok, katı bir karoya çarpana dek uçar: ok tuzağının hattında bayrak, tabela, şehir insanı ya da başlangıç olmasın
   (test bekler); gerekiyorsa araya oku durduran bir taş koy.
 - `audit-difficulty` zayıf oyuncu takılırsa çıkış kodu 1 verir; Malatya'da bu yüzden bir diken tarlası gözden kaçmıştı.
@@ -373,8 +374,8 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   halka, yay, düşman, halat, bant, kapı yoksa ve altında zemin varsa düz sayılır). `city-check` düz yolun başladığı sütunu yazar.
   Ölçüt yalnız alt sınırdır: tek diken serpiştirmek yetmez, her engel oynanışa bir şey katsın. `new-city.ts` yeni şehri `ZORLU`'ya ekler; `city-check` ve `tests/sim.test.ts` denetler.
   Zorluk adil kalır: kıl payı ya da kör atlayış yok, zayıf oyuncu botu geçer.
-- **Baca sekmesi** (`CHIMNEY` sim.ts): iki duvar arası en çok 4 karo; havada zıplama basılınca yakın duvar 18 px içindeyse duvara
-  değmeden karşıya sekilir (yön tuşu yok, `PHYS.wallJumpVX`, yukarı `CHIMNEY.vy`), sekmeler arası `PHYS.wallLock`. Bastıkça ~2,5 karo
+- **Baca sekmesi** (`CHIMNEY` sim.ts): iki duvar arası en çok 4 karo; havada zıplama basılınca (18 Aralık 2026'dan beri aralığın her yerinde: eskiden yalnız yakın duvar 18 px içindeyse, 4 karo baca ortasında basış yutuluyordu) yakın duvarın ters yanına
+  duvara değmeden sekilir; bacada duvara değerken de hep karşıya sekilir, aynı duvara tırmanma sekmesi yok (yön tuşu yok, `PHYS.wallJumpVX`, yukarı `CHIMNEY.vy`), sekmeler arası `PHYS.wallLock`. Bastıkça ~2,5 karo
   çıkılır; seyrek basan (0,35 sn) yavaş çıkar. Zamanlama karşı duvara yaklaşırken basmaktır (tampon 0,16 sn tutar). Çizim her sekmede
   parkur hamlesini oynatır (`Player.hop` sayacı → render `hopN`, `heroMoves.ts` `bacaAt`: gidişe yatış, yarı toplanma, ayaklar karşı
   duvara). Tek duvarın dibinde havada zıplama hakkı vermez.

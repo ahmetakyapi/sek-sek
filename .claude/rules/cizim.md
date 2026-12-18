@@ -124,8 +124,7 @@ paths:
 - Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına
   uzatılmış düz bir V'ydi): eller başın üstünde telde, biri önde biri arkada; kollar ters kinematikle normal boyda, dirsekler
   dışa bükük, yüz açıkta; baş telin altında (`CABLE_Y`). Eller telin sarkmasına oturur (`render.ts` `cableSag`).
-- Yükselen hava (`V`) ılık turuncu sütun, kenarlarında ışık ve yukarı kayan "^" oklar; şelale (`;`) serin turkuaz ve aşağı inen "v"
-  oklar: hangisinin taşıdığı, hangisinin ittiği tek bakışta okunur (`render.ts` `drawLift`, `drawFalls`; 1 Aralık 2026).
+- Yükselen hava (`V`) ılık turuncu sütun, yukarı kıvrılan hava şeritleri, alt ucunda ızgara, tepesinde buğu ve sütunlarda yukarı akan çift "^" ok başları (`flowChevron`, saatle kayar); şelale (`;`) serin turkuaz, ivmelenen damlalar ve aşağı akan çift "v" ok başları (18 Aralık 2026, kullanıcı: düz oklar yerine daha görsel ve anlaşılır): hangisinin taşıdığı, hangisinin ittiği tek bakışta okunur (`render.ts` `drawLift`, `drawFalls`; 1 Aralık 2026).
   **Havada pozlar (5 Aralık 2026)** dikey hıza göre akar (`heroDraw` airPoseInto): kalkış ve yükselişte kollar bacağın tersine (yüz açık),
   tepede asılı an (dizler toplu, yakın kol önde bükük), düşüşte uzak kol yukarı-geride, yakın kol önde bükük (yakın kol yüzün ve sırttaki
   saçın önünden geçmez: telefonda saç üstünde şerit gibi duruyordu), inişe az kala preland. Kanat zıplamasında kollar bir an kalkıp

@@ -168,7 +168,7 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
 - **Suda zıplanmaz** (16 Aralık 2026, kullanıcı): suda zıplama tuşu kulaçtır; yüzeyden sıçrayarak çıkış yalnız 2 karo yakınında
   yüzeyi aşan katı kenar varken (`shoreBeside`). Açık suyun ortasından yüksek taşa çıkış yolu çizme; çıkışı kıyının dibine koy.
 - **Baca sekmesi** (`CHIMNEY`, sim.ts): iki duvar arası en çok 4 karo olan bacada havada zıplamaya basınca duvara değmeden yakın
-  duvardan (≤18 px) karşıya sekilir; yön tuşu gerekmez, üst üste basınca duvardan duvara parkur hamlesiyle çıkılır
+  duvardan karşıya sekilir (18 Aralık 2026: ortada da basış yutulmaz, hep yakın duvarın ters yanına); yön tuşu gerekmez, üst üste basınca duvardan duvara parkur hamlesiyle çıkılır
   (`heroMoves.ts` `bacaAt`). Yan yana duvarlar her zaman böyle tırmanılır; 3 karo geniş baca en iyisi.
 - Platformun yerden yüksekliği **en çok 2 karo** (32 px), boşluk en çok **3 karo**, bayraklar arası en çok **75 karo**; alçak tavanda dikenli çukur ≤ 2 karo.
 - Baş payı: yürünen her aralık ve tünel ağzı (`%`) en az **2 karo** yüksek. Alanı kapatan duvar haritanın en üst satırına dek çıkar (her duvar tırmanılır).

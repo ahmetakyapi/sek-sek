@@ -51,6 +51,8 @@ paths:
 
 <!-- CLAUDE.md'den taşındı (26 Kasım 2026): bu dosya yalnız ilgili dosyalar okununca yüklenir. -->
 
+**Günlük ve haftalık mücadele hep Çok Zor (18 Aralık 2026, kullanıcı).** `dailyRun` 19 Aralık'tan (`DAILY_HARD_FROM`) havuzdaki Çok Zor şehirlerden seçer (öncesi aynen); `tournamentCities` üç aşamayı da Çok Zor havuzundan seçer, çözücü süresine göre kısadan uzuna (ilk Turnuva 2.0 haftası 21 Aralık, geçmiş kaymaz; havuz `TOURNAMENT2_POOL` 116). Yeni Çok Zor şehir kendiliğinden girer; havuz boyunu bu iki satıra yaz.
+
 **Günlük Meydan Okuma: tek hak.** Başlayınca `save.dailyTry` bugünün günü olur (bulutla birleşir); o gün bir daha
 başlanmaz, yarıda bırakmak da hakkı bitirir. Koşu içinde "Baştan Başla", Tek Can düşüşü ve süre sınırı şehrin başına
 döndürür ama süre ve düşüş sürer (`restartKeep`, oyun döngüsünde `ranked`). Serbest Kurallı Koşu ve Sinir Bozucu bundan muaf.

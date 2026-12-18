@@ -3,7 +3,8 @@ import { ALL_LEVELS, LEVELS, WORLD_BOOKS } from '../game/levels'
 import { World } from '../game/sim'
 import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, GEZGIN_SIZES, gezginFor, gezginKey, gezginSeed, gezginTotal, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts, RULES, POWER_RULES, FREE_RULES, POWER_RULES_FROM, DAILY_RULES, dailyRules, hash, WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK } from '../lib/extras'
 import { bossLevel } from '../game/levels'
-import { LEAGUES, NET_DAILY_FROM, PICKUP_SECONDS, TOURNAMENT2_FROM, dailyAdjust, dailyNet, leagueOf, missingFor, netTime, packPickups, pickupBonusMs, tournamentCities, tournamentIds, tournamentV2, unpackPickups } from '../lib/extras'
+import { SOLVER_TIME } from '../game/medals'
+import { DAILY_HARD_FROM, LEAGUES, NET_DAILY_FROM, PICKUP_SECONDS, TOURNAMENT2_FROM, dailyAdjust, dailyNet, leagueOf, missingFor, netTime, packPickups, pickupBonusMs, tournamentCities, tournamentIds, tournamentV2, unpackPickups } from '../lib/extras'
 import { mirrorLevel } from '../game/mirror'
 import { ACCESSORIES, HEROES, NO_KIT, closetPrice, earned, forHero, kitFor, poolOf, kitKey, walletOf } from '../game/accessories'
 import { AXES, HAIR_COLORS, HAIR_STYLES, LOOK_AXES, OUTFIT_COLORS, SKIN_TONES, STANCES, hasLook, lookKey, normalizeLook, optionsFor } from '../game/looks'
@@ -343,23 +344,30 @@ describe('Turnuva 2.0', () => {
     expect(tournamentV2('2026-H52')).toBe(true)
     for (const w of ['2026-H46', '2026-H50', '2026-H51']) expect(tournamentIds(w)).toEqual(tournamentFor(w))
   })
-  it('üç farklı şehir, zorluk artar, art arda iki hafta ortak şehir yok, hep aynı sonuç', () => {
-    const rank = { Kolay: 0, Orta: 1, Zor: 2, 'Çok Zor': 3 } as const
+  it('üç farklı Çok Zor şehir, kısadan uzuna, art arda iki hafta ortak şehir yok, hep aynı sonuç', () => {
     let prev: string[] = []
     for (const m of mondays) {
       const ids = tournamentCities(m)
       expect(new Set(ids).size).toBe(3)
       const lv = ids.map((id) => ALL_LEVELS.find((l) => l.id === id)!)
       expect(lv.every(Boolean)).toBe(true)
-      expect(lv[0].difficulty).toBe('Orta')
-      expect(lv[1].difficulty).toBe('Zor')
-      expect(['Zor', 'Çok Zor']).toContain(lv[2].difficulty)
-      expect(rank[lv[0].difficulty]).toBeLessThanOrEqual(rank[lv[1].difficulty])
+      expect(lv.map((l) => l.difficulty)).toEqual(['Çok Zor', 'Çok Zor', 'Çok Zor'])
+      expect(lv.map((l) => SOLVER_TIME[l.id] ?? 0)).toEqual([...lv.map((l) => SOLVER_TIME[l.id] ?? 0)].sort((a, b) => a - b))
       expect(ids.some((id) => prev.includes(id))).toBe(false)
       expect(tournamentIds(weekKey(new Date(`${m}T12:00:00`)))).toEqual(ids)
       prev = ids
     }
     expect(new Set(mondays.map((m) => tournamentCities(m)[2])).size).toBeGreaterThan(5)
+  })
+  it('günlük meydan okuma 19 Aralık günü ve sonrası hep Çok Zor şehirdir, öncesi aynen kalır', () => {
+    for (let i = 0; i < 120; i++) {
+      const d = shiftDay(DAILY_HARD_FROM, i)
+      const r = dailyRun(d, ALL_LEVELS)
+      expect(ALL_LEVELS.find((l) => l.id === r.levelId)!.difficulty, d).toBe('Çok Zor')
+      expect(dailyRun(shiftDay(d, 1), ALL_LEVELS).levelId, d).not.toBe(r.levelId)
+    }
+    // geçmiş günün şehri kaymaz
+    expect(dailyRun('2026-12-10', ALL_LEVELS).levelId).toBe(dailyRun('2026-12-10', LEVELS).levelId)
   })
   it('lig eşikleri: Elmas %5, Altın %20, Gümüş %50, gerisi Bronz; lider hep Elmas', () => {
     expect(LEAGUES.map((l) => l.id)).toEqual(['elmas', 'altin', 'gumus', 'bronz'])

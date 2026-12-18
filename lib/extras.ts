@@ -2,6 +2,7 @@ import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { CHALLENGES } from '@/game/challenges'
 import type { LevelDef } from '@/game/types'
 import { draftCity } from './draft'
+import { SOLVER_TIME } from '@/game/medals'
 
 /**
  * Yolculuğun yan işleri: atkı renkleri, Günün Şehri ve Haftanın Görevi.
@@ -424,14 +425,30 @@ export const WORLD_DAILY_FROM = DAILY_POOL[0][0]
 /** o günün havuz boyu (`levels` uzunluğuyla sınırlı: yalnız Türkiye verilirse eski davranış) */
 export const dailyPoolSize = (day: string, n: number) => Math.min(n, (DAILY_POOL.find(([d]) => day < d) ?? DAILY_POOL[DAILY_POOL.length - 1])[1])
 
+/**
+ * 18 Aralık 2026, kullanıcı: "günlük ve haftalık mücadeleler artık hep Çok Zor gelsin". Bu günden başlayarak Günlük Meydan Okuma'nın
+ * şehri yalnız havuzdaki Çok Zor şehirlerden seçilir (havuz `DAILY_POOL`: 19-20 Aralık'ta Türkiye'nin Çok Zor şehirleri, 21 Aralık'tan
+ * defter şehirleri de). Öncesi aynen kalır: skor anahtarı `gunluk:<gün>`, geçmiş günün şehri kaymaz.
+ */
+export const DAILY_HARD_FROM = '2026-12-19'
+
 /** Günün meydan okuması: art arda iki gün aynı şehir gelmez. `levels`: `ALL_LEVELS` (havuz güne göre `DAILY_POOL`) */
 export function dailyRun(day: string, levels: LevelDef[]): DailyRun {
   const size = (k: string) => dailyPoolSize(k, levels.length)
-  const pick = (k: string) => hash(`gunluk:${k}`) % size(k)
+  // Çok Zor günlerde adaylar havuzun Çok Zor şehirleri; yoksa (yalnız eski, kısa listeyle çağrılar) tüm havuz
+  const cands = (k: string) => {
+    const all = Array.from({ length: size(k) }, (_, i) => i)
+    const hard = all.filter((i) => levels[i].difficulty === 'Çok Zor' && !draftCity(levels[i]))
+    return hard.length ? hard : all
+  }
+  const pick = (k: string) => (k >= DAILY_HARD_FROM ? cands(k)[hash(`gunluk:${k}`) % cands(k).length] : hash(`gunluk:${k}`) % size(k))
   // dünün gerçek seçimi de aynı kuralla bulunur (birkaç gün geriye bakmak yeter)
   const at = (k: string, depth: number): number => {
     const raw = pick(k)
-    return depth > 0 && raw === at(shiftDay(k, -1), depth - 1) ? (raw + 1) % size(k) : raw
+    if (!(depth > 0 && raw === at(shiftDay(k, -1), depth - 1))) return raw
+    if (k < DAILY_HARD_FROM) return (raw + 1) % size(k)
+    const c = cands(k)
+    return c[(c.indexOf(raw) + 1) % c.length]
   }
   const i = at(day, 6)
   // günün kuralı şehre uyanlardan seçilir (Dash’siz yalnız Kolay şehirde çıkar)
@@ -841,7 +858,7 @@ export const TOURNAMENT2_FROM = '2026-12-21'
  * **Yeni şehir eklenince** gelecek bir pazartesiyle yeni satır yaz (son boy = şehir sayısı): geçmiş ve bu haftanın seçimi kaymaz.
  * Zorluk etiketi o anki `LevelDef.difficulty`dir: seçilmiş bir şehrin etiketi değişirse o haftanın seçimi değişebilir.
  */
-const TOURNAMENT2_POOL: [string, number][] = [['9999-12-27', 109]]
+const TOURNAMENT2_POOL: [string, number][] = [['9999-12-27', 116]]
 const t2Size = (monday: string) => (TOURNAMENT2_POOL.find(([d]) => monday < d) ?? TOURNAMENT2_POOL[TOURNAMENT2_POOL.length - 1])[1]
 /** hafta Turnuva 2.0 düzeninde mi */
 export const tournamentV2 = (week: string) => {
@@ -850,8 +867,8 @@ export const tournamentV2 = (week: string) => {
 }
 const t2Cache = new Map<string, [string, string, string]>()
 /**
- * Turnuva 2.0'ın üç şehri (pazartesiye göre): zincirli, art arda iki hafta ortak şehir yok (zincir ilk haftadan başlar), TASLAK
- * metinli şehir yok. Aşama 3 haftanın tohumuyla yarı yarıya Çok Zor havuzundan (yoksa Zor'dan). Sunucu ve istemci aynı sonucu bulur.
+ * Turnuva 2.0'ın üç şehri (pazartesiye göre): hep Çok Zor, zincirli, art arda iki hafta ortak şehir yok (zincir ilk haftadan başlar), TASLAK
+ * metinli şehir yok. Aşamalar çözücü süresine göre kısadan uzuna. Sunucu ve istemci aynı sonucu bulur.
  */
 export function tournamentCities(monday: string): [string, string, string] {
   const hit = t2Cache.get(monday)
@@ -859,19 +876,12 @@ export function tournamentCities(monday: string): [string, string, string] {
   const prev: string[] = monday > TOURNAMENT2_FROM ? tournamentCities(shiftDay(monday, -7)) : []
   const pool = ALL_LEVELS.slice(0, t2Size(monday)).filter((l) => !draftCity(l) && !prev.includes(l.id))
   const order = (ls: LevelDef[]) => [...ls].sort((a, b) => hash(`turnuva2:${monday}:${a.id}`) - hash(`turnuva2:${monday}:${b.id}`) || (a.id < b.id ? -1 : 1))
-  const of = (...d: LevelDef['difficulty'][]) => order(pool.filter((l) => d.includes(l.difficulty)))
-  const taken: string[] = []
-  const first = (...lists: LevelDef[][]) => {
-    for (const ls of lists) {
-      const l = ls.find((x) => !taken.includes(x.id))
-      if (l) return taken.push(l.id), l.id
-    }
-    return order(pool).find((x) => !taken.includes(x.id))!.id
-  }
-  const s1 = first(of('Orta'), of('Kolay'))
-  const s2 = first(of('Zor'), of('Orta'))
-  const s3 = hash(`turnuva2:${monday}`) & 1 ? first(of('Çok Zor'), of('Zor')) : first(of('Zor'), of('Çok Zor'))
-  const out: [string, string, string] = [s1, s2, s3]
+  // 18 Aralık 2026, kullanıcı: haftalık mücadele hep Çok Zor. Üç şehir de Çok Zor havuzundan (yoksa Zor); aşamalar çözücü süresine
+  // göre kısadan uzuna sıralanır, hafta yine kolaydan zora gider. İlk Turnuva 2.0 haftası 21 Aralık: geçmiş hafta kaymaz.
+  const hard = order(pool.filter((l) => l.difficulty === 'Çok Zor'))
+  const picks = [...hard, ...order(pool.filter((l) => l.difficulty === 'Zor'))].slice(0, 3)
+  picks.sort((x, y) => (SOLVER_TIME[x.id] ?? 0) - (SOLVER_TIME[y.id] ?? 0) || (x.id < y.id ? -1 : 1))
+  const out = picks.map((l) => l.id) as [string, string, string]
   t2Cache.set(monday, out)
   return out
 }

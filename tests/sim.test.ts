@@ -721,6 +721,20 @@ describe('ok tuzakları adil', () => {
   })
 })
 
+describe('ok tuzakları aynı hizada karşılıklı durmaz', () => {
+  // 18 Aralık 2026, kullanıcı: aynı hizada iki silah olmamalı (bacada iki duvardan aynı yükseklikte ok çaprazlanıyordu)
+  it('bir satırda araları açık iki ok tuzağı yok', () => {
+    for (const l of ALL_LEVELS) {
+      const w = new World(l)
+      for (const t of w.turrets) {
+        for (let x = t.tx + 1; x < w.cols && !w.isSolid(x, t.ty); x++) {
+          expect(w.turrets.some((o) => o.ty === t.ty && o.tx === x), `${l.id}: satır ${t.ty}, ${t.tx} ile ${x} karşılıklı`).toBe(false)
+        }
+      }
+    }
+  })
+})
+
 describe('toplama kutusu çizilen gövdeye eşit', () => {
   const walk = (row: string) => {
     const pad = ' '.repeat(30)
