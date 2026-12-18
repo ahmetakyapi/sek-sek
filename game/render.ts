@@ -1174,6 +1174,8 @@ export class Renderer {
    */
   dialog: { kind: 'npc' | 'sign'; name?: string; text: string } | null = null
   private dlgKey = ''
+  /** konuşma baloncuğunun satır düzeni ve kelime genişlikleri: söz ve yazı ölçüsü değişmedikçe bir kez ölçülür (`drawDialog`) */
+  private dlgLayout: DlgLayout | null = null
   /** tabela balonu gecikmeli açılır: yanında geçen sakin süre ve bir kez okunmuş tabelalar (boss tabelası her doğuşta göz yormasın) */
   private dlgWait = 0
   private dlgLast = 0
@@ -12293,59 +12295,68 @@ export class Renderer {
     const body = `500 ${size}px ${this.textFont()}`
     const bold = `700 ${size}px ${this.textFont()}`
     const sign = d.kind === 'sign'
-    // tabela: cümle cümle maddeler; yapılacak eylem (iki noktadan sonrası, ünlemle biten cümle) kalın ve renkli.
-    // Uzun boss tabelası tek paragraf hâlinde okunmuyordu (25 Kasım 2026)
     const loc = this.lang === 'en' ? 'en' : 'tr'
-    // noktalı virgülle ayrılan adım kendi cümlesi olur: büyük harfle başlar, noktayla biter
-    const paras = sign
-      ? d.text
-          .split(/(?<=[.;!?])\s+/)
-          .filter(Boolean)
-          .map((q) => q.charAt(0).toLocaleUpperCase(loc) + q.slice(1).replace(/;$/, '.'))
-      : [d.text]
-    const bullets = sign && paras.length > 1
-    const indent = bullets ? Math.round(size * 1.35) : 0
     // şehir insanının balonunda solda küçük vesikalık: kimin konuştuğu ilk bakışta belli (26 Kasım 2026)
     const pw = look ? Math.round((small ? 40 : 50) * u) : 0
     const ox = pw ? pw + Math.round(10 * u) : 0
-    type Line = { words: { w: string; hi: boolean }[]; first: boolean; gap: boolean; n: number }
-    const lines: Line[] = []
-    paras.forEach((para, pi) => {
-      const colon = para.lastIndexOf(':')
-      const loud = sign && para.endsWith('!')
-      let pos = 0
-      let cur: Line = { words: [], first: true, gap: pi > 0, n: 0 }
-      let curW = 0
-      for (const word of para.split(' ')) {
-        const hi = sign && (loud || (colon >= 0 && pos > colon))
-        pos += word.length + 1
-        c.font = hi ? bold : body
-        const ww = c.measureText(word + ' ').width
-        if (curW + ww > maxW - pad * 2 - indent - ox && cur.words.length) {
-          lines.push(cur)
-          cur = { words: [], first: false, gap: false, n: 0 }
-          curW = 0
+    // Satır düzeni ve her kelimenin genişliği söz ile yazı ölçüsü değişmedikçe aynıdır: bir kez ölçülür. Her karede kelime kelime
+    // `measureText` (yazı tipi değiştirip) yüzlerce çağrı yapıyordu, balon açıkken kare başına 5-14 ms (18 Aralık 2026 profili).
+    // Yazı tipi yüklenirken ölçü değişir: anahtara `document.fonts.status` girer, yüklenince bir kez yeniden ölçülür.
+    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${size}|${nameSize}|${pad}|${maxW}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
+    let L = this.dlgLayout
+    if (!L || L.key !== lkey) {
+      // tabela: cümle cümle maddeler; yapılacak eylem (iki noktadan sonrası, ünlemle biten cümle) kalın ve renkli.
+      // Uzun boss tabelası tek paragraf hâlinde okunmuyordu (25 Kasım 2026)
+      // noktalı virgülle ayrılan adım kendi cümlesi olur: büyük harfle başlar, noktayla biter
+      const paras = sign
+        ? d.text
+            .split(/(?<=[.;!?])\s+/)
+            .filter(Boolean)
+            .map((q) => q.charAt(0).toLocaleUpperCase(loc) + q.slice(1).replace(/;$/, '.'))
+        : [d.text]
+      const bullets = sign && paras.length > 1
+      const indent = bullets ? Math.round(size * 1.35) : 0
+      const lines: DlgLine[] = []
+      paras.forEach((para, pi) => {
+        const colon = para.lastIndexOf(':')
+        const loud = sign && para.endsWith('!')
+        let pos = 0
+        let cur: DlgLine = { words: [], first: true, gap: pi > 0, n: 0 }
+        let curW = 0
+        for (const word of para.split(' ')) {
+          const hi = sign && (loud || (colon >= 0 && pos > colon))
+          pos += word.length + 1
+          c.font = hi ? bold : body
+          const ww = c.measureText(word + ' ').width
+          if (curW + ww > maxW - pad * 2 - indent - ox && cur.words.length) {
+            lines.push(cur)
+            cur = { words: [], first: false, gap: false, n: 0 }
+            curW = 0
+          }
+          cur.words.push({ w: word, hi, ww, wn: c.measureText(word).width })
+          cur.n += word.length + 1
+          curW += ww
         }
-        cur.words.push({ w: word, hi })
-        cur.n += word.length + 1
-        curW += ww
+        if (cur.words.length) lines.push(cur)
+      })
+      // tabelanın başlığı (simgeyle): balon ne olduğunu ilk bakışta söyler
+      const title = d.name ?? (sign ? (this.lang === 'en' ? 'Signpost' : 'Tabela') : undefined)
+      const iconW = sign ? Math.round(nameSize * 1.5) : 0
+      const paraGap = bullets ? Math.round(size * 0.35) : 0
+      let tw = Math.max(...lines.map((l) => l.words.reduce((a, q) => a + q.ww, 0) + indent))
+      let titleW = 0
+      if (title) {
+        c.font = `700 ${nameSize}px ${this.popFont()}`
+        titleW = c.measureText(title).width
+        tw = Math.max(tw, titleW + iconW + (sign ? 0 : nameSize))
       }
-      if (cur.words.length) lines.push(cur)
-    })
-    // tabelanın başlığı (simgeyle): balon ne olduğunu ilk bakışta söyler
-    const title = d.name ?? (sign ? (this.lang === 'en' ? 'Signpost' : 'Tabela') : undefined)
-    const iconW = sign ? Math.round(nameSize * 1.5) : 0
-    const lineW = (l: Line) => l.words.reduce((a, q) => ((c.font = q.hi ? bold : body), a + c.measureText(q.w + ' ').width), 0) + indent
-    const paraGap = bullets ? Math.round(size * 0.35) : 0
-    let tw = Math.max(...lines.map(lineW))
-    if (title) {
-      c.font = `700 ${nameSize}px ${this.popFont()}`
-      tw = Math.max(tw, c.measureText(title).width + iconW + (sign ? 0 : nameSize))
+      const bw = Math.ceil(tw + pad * 2 + ox)
+      const head = title ? Math.round(nameSize * 2) : 0
+      const gaps = lines.filter((l) => l.gap).length * paraGap
+      const bh = Math.max(pw + pad * 2, Math.ceil(pad * 2 + head + lines.length * lh - (lh - size) + gaps))
+      L = this.dlgLayout = { key: lkey, lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total: lines.reduce((a, l) => a + l.n, 0) }
     }
-    const bw = Math.ceil(tw + pad * 2 + ox)
-    const head = title ? Math.round(nameSize * 2) : 0
-    const gaps = lines.filter((l) => l.gap).length * paraGap
-    const bh = Math.max(pw + pad * 2, Math.ceil(pad * 2 + head + lines.length * lh - (lh - size) + gaps))
+    const { lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total } = L
     const tail = Math.round(8 * u)
     const tipX = (ax - cx) * sc
     const tipY = (ay - cy) * sc
@@ -12484,7 +12495,7 @@ export class Renderer {
         c.fillText(title, ix + iconW, y)
       } else {
         // ad etiketi: renkli şerit içinde
-        const tw2 = c.measureText(title).width
+        const tw2 = titleW
         c.fillStyle = '#9a3e22'
         c.beginPath()
         c.roundRect(bx + pad + ox - 5 * u, y - 3 * u, tw2 + 10 * u, nameSize + 6 * u, 5 * u)
@@ -12521,14 +12532,13 @@ export class Renderer {
         c.font = q.hi ? bold : body
         c.fillStyle = q.hi ? (sign ? '#ffd36a' : '#9a3e22') : sign ? '#fbf3e4' : '#221a28'
         c.fillText(part, x, y)
-        this.caretX = x + c.measureText(part).width + 1
-        x += c.measureText(q.w + ' ').width
+        this.caretX = x + (part.length === q.w.length ? q.wn : c.measureText(part).width) + 1
+        x += q.ww
         left -= q.w.length + 1
       }
       y += lh
     }
     // yazı akarken satır sonunda yanıp sönen imleç (söz bitince kalkar)
-    const total = lines.reduce((a, l) => a + l.n, 0)
     if (typed < total && Math.floor(this.t * 4) % 2 === 0) {
       c.fillStyle = sign ? '#ffd36a' : '#9a3e22'
       c.fillRect(this.caretX, y - lh + size * 0.1, Math.max(1.5, 2 * u), size * 0.9)
@@ -12624,6 +12634,10 @@ const HERO_WIDE = 1
 
 /** şehir insanları oyuncudan bir tık kısa */
 const NPC_SIZE = 27
+
+/** konuşma baloncuğunun ölçülmüş düzeni: kelime genişlikleri (`ww` boşluklu, `wn` boşluksuz) bir kez hesaplanır */
+interface DlgLine { words: { w: string; hi: boolean; ww: number; wn: number }[]; first: boolean; gap: boolean; n: number }
+interface DlgLayout { key: string; lines: DlgLine[]; bullets: boolean; indent: number; title: string | undefined; iconW: number; titleW: number; paraGap: number; bw: number; head: number; bh: number; total: number }
 
 /**
  * Oyuncu (ve Co-op ortağı) çevreden ayrılsın diye silüetin çevresine ince açık hat, dışına yumuşak koyu gölge çizilir

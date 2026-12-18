@@ -43,6 +43,12 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   4 çekirdek, paralel ajanlar) çok gürültülüdür: önce çizici süresini ölç, `verify-perf`i boş makinede tekrarla (aynı şehir arka arkaya
   32 → 9 kare oynayabiliyor). `--pos=dusman|cpN` düşman kalabalığında ya da bayrakta ölçer; `--kapat=yöntem,…` verilen çizici yöntemlerini boşa çıkarır: yeni bir çizimin bedelini aynı koşulda açık/kapalı arka arkaya üç kez ölçerek bul (tek ölçüm ±1 ms oynar). Yeni derlemeden önce 3200'deki eski
   sunucuyu kapat: `pkill -f "next start"` çocuk `next-server` sürecini kapatmaz, eski süreç portu tutar ve sayfa parçaları 500 döner.
+- **Konuşma baloncuğunun düzeni önbellekte (18 Aralık 2026, profil).** `drawDialog` her karede kelime kelime `measureText` yapıyordu (yazı tipi değiştirip,
+  söz başına 80+ çağrı): balon açıkken kare başına 5-14 ms. Satır düzeni ve her kelimenin genişliği (`DlgLayout`, `this.dlgLayout`) söz, yazı ölçüsü, genişlik ve
+  `document.fonts.status` anahtarıyla bir kez ölçülür; kare başına yalnız yazılan yarım kelime ölçülür. Yeni balon türü eklersen ölçümü önbellek bloğuna koy.
+  Ölçüm notu: yazılımla boyayan başsız tarayıcıda `paintRim` (~2 ms, karenin dörtte biri) bölge küçültme ve koyu halenin yarım çözünürlüğüyle düşmedi
+  (bedel kopya sayısından ve tuval anlık görüntüsünden, alandan değil); denemeye değmez. Kathmandu'da düşman kalabalığında görülen 30 ms'lik art arda kareler
+  hiçbir `draw*` yöntemiyle ilişkili çıkmadı (`restore <- overlay` yazılımla boyama bedeli), gerçek cihazda ölçülmeden dokunma.
 - **Kare içinde ağır iş yok.** 120 Hz'de bütün kare 8 ms'dir. Pahalı çizim (zemin) önceden, küçük parçalar hâlinde ve
   süre bütçesiyle yapılır (`terrainDraw.ts` WARM_MS). Yeni önbellekli çizim eklersen aynı yolu izle.
 - **Hareketli her şey ara değerlenir** (`capture()` / `blend()`), yoksa yüksek Hz'de titrer.
