@@ -11,7 +11,7 @@ ya da bir oyuncunun verisi başkasına görünür, sunucuya ait kod (`.web.ts(x)
 - Hata bir desenin parçasıysa söyle; bütün şehirlerdeki örnekleri düzeltilsin.
 - Şehir haritası, `game/sim.ts`, `game/boss.ts` ya da `scripts/solver.ts` değiştiyse
   etkilenen şehirler için `verify-all` çıktısı PR'da olmalı; yoksa Önemli.
-- Kayıt anahtarı (`lib/storage`, `lib/cloud`) ya da harita sürümü değiştiyse eski
+- Kayıt anahtarı (`lib/storage.ts`, `lib/cloud.ts`) ya da harita sürümü değiştiyse eski
   kaydın yüklendiğini gösteren test arar.
 - Oyuncuya görünen yeni metin TR + EN ikisi birlikte ve başlıklar Title Case;
   eksikse Önemli değil, Ufak Not.
@@ -19,3 +19,4 @@ ya da bir oyuncunun verisi başkasına görünür, sunucuya ait kod (`.web.ts(x)
   zaten denetlediği tip/test hatalarını atla.
 - Üslup ve adlandırma Ufak Not'tur; en çok beş tane yaz.
 - Yeniden incelemede yalnız değişene bak; en çok iki tur.
+- İncelemeyi kodu yazan oturum değil `kod-inceleyici` ajanı (`.claude/agents/kod-inceleyici.md`) ya da `/code-review` yapar.

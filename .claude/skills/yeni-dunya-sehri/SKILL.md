@@ -1,6 +1,6 @@
 ---
 name: yeni-dunya-sehri
-description: Sek-Sek'te Avrupa, Amerika veya Asya defterine yeni şehir eklerken ya da yeni bir dünya defteri açarken kullan.
+description: Sek-Sek'te Avrupa, Amerika ya da Asya defterine yurt dışı şehri ekle ya da yeni bir dünya defteri (Afrika, Okyanusya…) aç — defter düzeni, kıta haritası iğnesi, ülke bayrağı, plaka şeridi, günlük havuzu. "Paris'i ekle", "Asya'ya iki şehir", "yeni defter", "Avrupa'ya şehir" dendiğinde kullan. Türkiye ili için `yeni-sehir`; bu skill onun üstüne yalnız farkları anlatır.
 argument-hint: "<şehir> [defter] [zorluk] [yeni mekanik fikri]"
 ---
 
@@ -9,7 +9,7 @@ argument-hint: "<şehir> [defter] [zorluk] [yeni mekanik fikri]"
 İstek: $ARGUMENTS
 
 Avrupa Defteri 11 Aralık 2026'da Atina ve Roma ile açıldı (kullanıcı: "Avrupa modülü, altı şehir"; ileride Amerika ve Asya). Yurt dışı
-şehri Türkiye şehriyle **aynı yoldan** yapılır (`yeni-sehir` yeteneğinin 0-5. adımları, `CLAUDE.md` "Bölüm ölçütleri"nin sekiz maddesi,
+şehri Türkiye şehriyle **aynı yoldan** yapılır (`yeni-sehir` yeteneğinin 0-5. adımları, `CLAUDE.md` "Bölüm ölçütleri"nin on iki maddesi,
 `city-check` OK); bu yetenek yalnız farkları ve defter düzenini anlatır. Önce `yeni-sehir`i oku.
 
 Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
@@ -61,8 +61,8 @@ Planın sırası `EUROPE_PLAN`'dır: yeni şehri plandaki sırasına göre ekle 
 
 ## 2. Şehri kendine has kıl (sormadan karar ver, raporda gerekçele)
 
-- **Dört gerçek yer + meydan yolu yeri.** Şehrin herkesin tanıdığı yerleri: Atina'da Plaka, Agora, Likavitos, Panathinaiko, Akropolis;
-  Roma'da Tiber, Trevi, Forum, Palatino, Kolezyum yeraltı. Bilgi (facts) doğrulanmış olsun; emin değilsen yuvarla.
+- **En az altı gerçek yer + meydan yolu yeri** (ana yol en az 6 parça, CLAUDE.md 12. madde; ilk defter şehirleri daha kısaydı). Şehrin
+  herkesin tanıdığı yerleri: Atina'da Plaka, Agora, Likavitos, Panathinaiko, Akropolis; Roma'da Tiber, Trevi, Forum, Palatino, Kolezyum yeraltı. Bilgi (facts) doğrulanmış olsun; emin değilsen yuvarla.
 - **Hatıra yiyecek ya da el işi** (zeytin, gelato…), **boss şehrin simgesinden** (Atina sikkesinin baykuşu, Kolezyum aslanı) ve
   hareketi fikrine göre (`yeni-sehir` "Boss'un sekiz hareketi"). Boss adı kişi adı taşımaz (`metin.md`).
 - **Kişiler yerel adlı** (Stavros, Eleni; Marco, Giulia): adları bütün depoda ara, hiçbiri tekrar etmez. Söz Türkçe yazılır, yerel
@@ -156,3 +156,13 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   `setsid nohup` ile ayır, ajanlar `pkill -f verify` ile genel süreç öldürmesin (başkasının koşusunu keser). 18 Aralık 2026 akşamından
   beri koşucu (`scripts/kosucu.ts`) yük çekirdek sayısını aşınca yeni adım başlatmaz, her adım `ADIM_SURE` (varsayılan 1200 sn) sonunda
   TIMEOUT yazıp süreç grubuyla ölür; ajan başına `JOBS=2` ver (`.claude/rules/dogrulama.md`).
+
+## Bitti
+
+`yeni-sehir` "Bitti" listesinin tamamı, ek olarak yurt dışına özgü şunlar çıktıyla gösterilir (her biri bir kez canlıda
+kırıldığı ya da sessizce yanlış göründüğü için listede):
+
+- `npx vitest run tests/books.test.ts tests/dunyaModlar.test.ts` geçti (ad yazımı TR/EN, ülke bayrağı, `DAILY_POOL` boyu).
+- Kıta haritası iğnesi yazıldı ve `node scripts/art/kita-haritalari.mjs` koştu; defter ekranı önizlemede haritalı açıldı.
+- `scripts/preview.cjs` ve `scripts/art/banners.cjs` BOOKS listelerinde şehir var; şehir kartı açılıp bakıldı.
+- Şehir `LEVELS`'a değil kendi defterinin dizisine girdi (`new-city.ts` `--defter` ile koştu).

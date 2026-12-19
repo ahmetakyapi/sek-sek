@@ -20,6 +20,7 @@ adim() {
 [ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null
 
 adim "tip (ölü kod dahil)" npx tsc --noEmit --noUnusedLocals --noUnusedParameters
+adim "şehir kayıtları (city-check, CI'daki adım; ~8 sn)" npx tsx scripts/city-check.ts
 adim "testler (etkilenenler)" npm run test:degisen
 
 if [ ${#dusen[@]} -gt 0 ]; then

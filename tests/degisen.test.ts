@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DATA_TESTS, SENTINELS, citiesFor, cityDataOnly, cityIdsOf, pickTests } from '../scripts/degisen'
+import { DATA_TESTS, PATH_LITERAL, SENTINELS, citiesFor, cityDataOnly, cityIdsOf, pickTests } from '../scripts/degisen'
 
 // Değişene göre doğrulamanın şehir kuralı (CI ve `npm run test:degisen` aynı kuralı kullanır)
 describe('değişene göre şehir seçimi', () => {
@@ -58,5 +58,19 @@ describe('kayıt dosyasında şehir verisi ayrımı', () => {
   })
   it('şehir kimliği çıkarımı index ve types dosyalarını saymaz', () => {
     expect(cityIdsOf(['game/cities/petra.ts', 'game/finales/index.ts', 'game/stories/types.ts', 'game/sim.ts'])).toEqual(['petra'])
+  })
+})
+
+describe('fs ile okunan yol dizeleri', () => {
+  const found = (src: string) => [...src.matchAll(PATH_LITERAL)].map((m) => m[1])
+  it('oyun dizinlerini, .claude belgelerini ve kök belgeleri yakalar, başka dizeyi yakalamaz', () => {
+    expect(found(`read('game/render.ts'); x('../drizzle'); md('.claude/rules'); read('CLAUDE.md'); read("AGENTS.md")`)).toEqual([
+      'game/render.ts',
+      'drizzle',
+      '.claude/rules',
+      'CLAUDE.md',
+      'AGENTS.md',
+    ])
+    expect(found(`'node_modules/x', 'README.md', 'gamex/y'`)).toEqual([])
   })
 })

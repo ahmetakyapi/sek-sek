@@ -64,3 +64,19 @@ dal açar mı, "aşağı" basmadığı için ne yapamaz) ve `bolumler.md`'ye yaz
 4. Görsel: `node scripts/preview.cjs <şehir> x,y out.png`, saate bağlıysa iki ayrı anda (`--bekle=`). Çizimde ağır iş eklediysen
    üretim derlemesinde `node scripts/verify-perf.cjs`.
 5. Renk körü güvenliği: tehlike rengi eklediysen `cbc()` ile sar (`game/colorBlind.ts`, `tests/colorBlind.test.ts`).
+
+## Bitti
+
+- "Kanıt" listesinin 1-5. adımları çıktıyla raporda; `tests/mechanics.test.ts`e eklenen davranış testi bir kez bilerek bozulup kırmızı görüldü.
+- `grep -n "case '<ch>'" game/sim.ts` tek satır; `SYMBOLS`'a sona eklendi, `tests/customLevel.test.ts` geçti.
+- Mekanik `bolumler.md` "Tasarım tuzakları"nda kesin ölçüsüyle yazılı; `check-text.ts` `MECHS`'te sözcükleri var.
+- Mekaniği kullanmayan şehirlerin çözücü anahtarı değişmedi; fizik değiştiyse `sehir-bul.ts` ile bulunan şehirlerde `verify-all` koştu.
+- `npx vitest run tests/determinism.test.ts` geçti: yeni dünya durumu `snapshot`/`restore`a girdi, sim `Math.random` okumuyor.
+
+## Kaçınılacak Hatalar
+
+- 2026-11-24: `y` ve `U` suyu kuran `case`e takılıp hiç doğmuyordu (aynı karakter iki `case`te); `grep -n "case '<ch>'"` tek satır vermeli.
+- 2026-11-26: Kastamonu'nun şelalesi mekanik yarımken çizildi, kural değişince harita baştan kuruldu; mekanik önce, şehir sonra.
+- 2026-12-09: geçit ağzına kayma ve tüyle havalanma çözücü yolunu değiştirdi ama yalnız birim testi koştu; hız ya da konum değiştiren kolaylıkta etkilenen şehirlerde verify-levels + respawn şart.
+- 2026-12-18: `verify-enemies` yükselen havada takıldı; haritayı değil botu düzelt, bot çözücüyle aynı durumlarda karar verir.
+- 2026-12-18: "ok tuzakları aynı hizada" muhafız testi hiçbir şey yakalamıyordu (ok tuzağı katı karo); yeni muhafız testi bir kez bilerek bozulur.

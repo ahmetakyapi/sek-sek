@@ -1,6 +1,6 @@
 ---
 name: ekran-turu
-description: Sek-Sek menülerini, mobil dokunmatik oynanışı ve masaüstü klavye akışını denetler. Tasarım, metin, animasyon, yerleşim, mağaza, mod veya oyun göstergesi değiştiğinde kullan.
+description: Sek-Sek menülerini, mobil dokunmatik oynanışı ve masaüstü klavye akışını altı boyutta, TR ve EN denetler (`scripts/audit-menus.cjs`). Tasarım, metin, animasyon, yerleşim, mağaza, mod ya da oyun göstergesi değiştiğinde ve "telefonda nasıl duruyor", "menüyü kontrol et", "taşma var mı", "ekranları tara" dendiğinde kullan.
 ---
 
 # Sek-Sek ekran turu
@@ -53,3 +53,16 @@ PORT=3100 SIZE=dikey,yatay ONLY='=ana-menu,hesap,=mola,=sehir-karti' node script
 ## Kayıt ve içerik
 
 Yeni ve ilerlemiş kaydı, misafiri, eşitlenmekte olan hesabı ve çevrimdışı durumu ayır. Testte yerel örnek hesap ve skor kullan. Gerçek hesap oluşturma veya skor gönderme. Formdaki seçili sekme kendisini açan düğmeyle eşleşmeli. Zorunlu bir açıklama yoksa başlığı altta yeniden yazma. Metinleri `lib/ui.en.ts` ile birlikte güncelle.
+
+## Bitti
+
+- `audit-menus.cjs` iki komutu da hatasız koştu (adım ve sayfa hatası 0); çıktı dizini ve baktığın görüntülerin yolları raporda.
+- Yeni ekran ya da akış `SCREENS` listesinde; 390 ve 1280 genişlikte, TR ve EN, taşma ve kesik metin yok.
+- Dokunmatik denetim (iki parmak, zıplama sonrası Mola) en az bir dikey ve bir yatay telefonda yapıldı ya da "cihazda açık" diye yazıldı.
+- Node ölçümü, tarayıcı görüntüsü ve cihazda açık kalan konular ayrı başlıklarda.
+
+## Kaçınılacak Hatalar
+
+- 2026-12-13: zıplamadan hemen sonra Mola'ya dokunma yutuluyordu (belgede art arda `touchend` iptali); zıplama + 200 ms içinde Mola her turda denenir.
+- 2026-12-13: iki kare arasında basılıp bırakılan iniş tuşu kaçıyordu (uçurtma, ince platform); Co-op ve Yan Yana Yarış'ta da denenir.
+- 2026-12-11: HUD'daki Mola ve Mola'daki Ana Menü yeterince belirgin değildi, belirginleştirildi ("❚❚ Menü", altın çerçeve); ana eylem ilk bakışta bulunur (MEMORY "Oyuncunun öncelikleri").

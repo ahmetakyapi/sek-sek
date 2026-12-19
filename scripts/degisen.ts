@@ -202,6 +202,10 @@ export function pickTests(graph: Map<string, { deps: Set<string>; paths: string[
 }
 
 /** test dosyası → doğrudan okuduğu yerel dosyalar (tests/ yardımcılarının okudukları dahil) ve kaynağında dize olarak geçen yollar */
+/** Testin fs ile okuduğu yollar ('game/render.ts', '../drizzle', '.claude/rules', 'CLAUDE.md'): bu dizeler değişince test koşar.
+ * `.claude` ve kök belgeler 19 Aralık 2026'da eklendi: ajan dosyalarını denetleyen test belge değişince de seçilsin. */
+export const PATH_LITERAL = /['"`](?:\.\.\/)?((?:game|lib|components|app|scripts|drizzle|public|\.claude|(?:CLAUDE|AGENTS|REVIEW)\.md)(?:\/[\w.\-/]*)?)['"`]/g
+
 function testDeps(): Map<string, { deps: Set<string>; paths: string[] }> {
   const files: string[] = []
   for (const d of DIRS) walk(join(ROOT, d), files)
@@ -232,7 +236,7 @@ function testDeps(): Map<string, { deps: Set<string>; paths: string[] }> {
     const paths: string[] = []
     for (const d of deps) {
       if (!d.startsWith('tests/')) continue
-      for (const m of src.get(d)!.matchAll(/['"`](?:\.\.\/)?((?:game|lib|components|app|scripts|drizzle|public)(?:\/[\w.\-/]*)?)['"`]/g)) paths.push(m[1].replace(/\/$/, ''))
+      for (const m of src.get(d)!.matchAll(PATH_LITERAL)) paths.push(m[1].replace(/\/$/, ''))
     }
     out.set(t, { deps, paths })
   }

@@ -2,7 +2,7 @@
 
 Bu depoda çalışan her ajan önce **CLAUDE.md**’yi okur: kurallar (tek commit, doğrulamadan push yok, sırlar)
 ve öğrenilmiş tasarım tuzakları orada; klasör turu `.claude/proje-haritasi.md`. "Bitti" = `bash scripts/check.sh`
-geçti ve `.claude/skills/verify/SKILL.md` izlendi; inceleme ölçütü `REVIEW.md`. Bölüm tasarımı için `.claude/agents/level-designer.md`.
+geçti ve `.claude/skills/verify/SKILL.md` izlendi; inceleme ölçütü `REVIEW.md`, incelemeyi yazan değil `.claude/agents/kod-inceleyici.md` yapar. Bölüm tasarımı için `.claude/agents/level-designer.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

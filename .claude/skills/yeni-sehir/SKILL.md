@@ -1,6 +1,6 @@
 ---
 name: yeni-sehir
-description: Sek-Sek'e bir veya daha fazla şehir eklerken araştırmayı, harita ve finali, boss çizimini, TR ve EN metinleri, sesleri, kayıt geçişini ve doğrulamayı birlikte planla.
+description: Sek-Sek'e Türkiye'den bir ya da daha çok il (şehir) ekle — araştırma, iskelet, harita ve final, boss, çizim, TR ve EN metin, ses, kayıt ve doğrulama birlikte. "Yeni şehir ekle", "Samsun'u ekle", "üç yeni il", "şehir dalgası" dendiğinde kullan. Yurt dışı defteri (Avrupa, Amerika, Asya) için `yeni-dunya-sehri`, var olan şehre bölüm için `yeni-parca`, parkur için `yeni-parkur`.
 argument-hint: "<şehir adı> [zorluk] [yeni mekanik fikri]"
 ---
 
@@ -10,7 +10,7 @@ Yeni şehir: $ARGUMENTS
 
 Bu yol Balıkesir ve Elazığ (24 Kasım 2026), Adıyaman ile Kastamonu (26 Kasım 2026) eklenirken yürünüp sabitlendi; Manisa, Bolu ve Erzincan
 (3 Aralık 2026) üç şehri tek sürümde, altı paralel ajanla ekledi; Tekirdağ, Gümüşhane ve Tunceli (3 Aralık 2026, akşam) aynı yolla, yanında içerik ajanıyla. Şehir,
-`CLAUDE.md` "Bölüm ölçütleri"ndeki sekiz maddenin hepsi sağlanınca ve `npx tsx scripts/city-check.ts <id>` OK verince eklenmiş sayılır.
+`CLAUDE.md` "Bölüm ölçütleri"ndeki on iki maddenin hepsi sağlanınca ve `npx tsx scripts/city-check.ts <id>` OK verince eklenmiş sayılır.
 Bir şehir ~30 dosyaya dokunur. İskeleti `scripts/new-city.ts` yazar. Neyin eksik kaldığını `city-check` söyler.
 
 ## 0. Karar (sormadan ver, raporda gerekçele)
@@ -19,7 +19,7 @@ Bir şehir ~30 dosyaya dokunur. İskeleti `scripts/new-city.ts` yazar. Neyin eks
   (`.claude/rules/bolumler.md` "Zorlu bölüm", "Çok zor kademe"). Birden çok şehir: aşağıdaki "Paralel şehir dalgası".
 
 - **Şehir:** oyunda olmayan bir il seç (`LEVELS` id listesi: `npx tsx -e "import {LEVELS} from './game/levels'; console.log(LEVELS.map(l=>l.id).join(' '))"`).
-  Şehri kendine has kılan dört gerçek yer seç (ana yolun dört parçası) ve meydan yolu için bir yer daha.
+  Şehri kendine has kılan en az altı gerçek yer seç (ana yol en az 6 parça, CLAUDE.md 12. madde; her parçanın kendi kaplaması `PART_LOOKS`) ve meydan yolu için bir yer daha.
 - **Zorluk:** her yeni şehir Çok Zor, boss kademesi 3 (`new-city.ts` başka zorluk kabul etmez; CLAUDE.md 10-12. maddeler).
 - **Mekanik:** şehir yeni bir şey getirsin. Var olanlar: halat, teleferik, derin su, gelgit, ritim, nitro, sandık, rüzgâr, yükselen hava,
   donan su, havuz teyzesi (görüş + havlu), yüzen ada, iç mekân (`LevelDef.indoor`). **Yeni mekanik varsa önce `yeni-mekanik`**:
@@ -141,3 +141,22 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 | Önizleme boş | Yanlış port ya da kare geçişte yakalandı | `preview.cjs` 3101'i kendisi bulur, boş kareyi yeniden dener; yine boşsa bir kez daha çalıştır |
 
 Tarihli öğrenilenlerin tamamı (boss hamleleri, kural kanıtı, metin, ad, hikâye, arka plan katmanı…): [`ogrenilenler.md`](ogrenilenler.md).
+
+## Bitti
+
+Şehir ancak şunların hepsi çıktıyla gösterildiğinde biter; biri eksikse raporda "bitmedi" yazılır, çünkü yarım şehir canlıda oyuncuyu sıkıştırır:
+
+- `npx tsx scripts/city-check.ts <id>` OK ve `grep -rn TASLAK game components lib README.md app .github` bu şehir için boş.
+- `npx tsx scripts/sehir-hizli.ts <id>` temiz (tasarım ve benzerlik uyarıları okunmuş, gerekçesiz uyarı yok).
+- `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` her adımı ✓ (⏱ TIMEOUT geçti sayılmaz).
+- `SOLVER_TIME` ≤ 140 sn ve `BOSS_TIME` ≤ 45 sn ölçülüp `game/medals.ts`e yazıldı; `npx tsx scripts/check-text.ts <id>` temiz.
+- Şehir kartı harita bittikten sonra üretildi ve açılıp bakıldı; en az bir masaüstü ve bir `--telefon` önizlemesi okundu.
+- Birleşik sürümde `bash scripts/check.sh` geçti; `npm run build` ana oturumda koştu (yeni şehirde skor kartı derlemede üretilir).
+
+## Kaçınılacak Hatalar
+
+- 2026-12-03: Erzincan'da tasarımcı rüzgârı yalnız bellekte denedi, `levels.ts`e yazılmayınca harita rüzgârsız oynandı; şehir geneli ayarı ajanlardan önce ana oturum yazar.
+- 2026-12-13: Jaipur'da derleme skor kartında kırıldı; yeni şehirde `npm run build` atlanmaz.
+- 2026-12-18: on şehir ajanı `JOBS`suz koşunca makine yükü 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü; ajan başına `JOBS=2`, kendi `OUT`.
+- 2026-12-18: bir ajan ortak dosyayı Python'la baştan yazdı, paralel ajanın bloğu silindi; ortak dosyada yalnız `Edit`, düzenlemeden hemen önce yeniden oku.
+- 2026-12-18: başka şehrin baca bloğu kopyalandı, `benzerlik` FAIL verdi; parça şehrin kendi yerinden kurulur.

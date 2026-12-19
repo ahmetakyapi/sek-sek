@@ -54,9 +54,9 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
   `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz (kalan kullanılmayan değişken başkasının denetimini de düşürür).
 - Ana oturum işler bitince birleşik farkı, TR/EN karşılıklarını ve kayıt uyumunu denetler. Son düzenlemeden etkilenen kontrolleri
   yineler ve yayın öncesi zinciri üstlenir. Kalıcı tercihleri hafızaya, uygulanabilir yöntemleri ilgili rehbere yaz.
-- Koordinatör ana oturumdur: aynı anda en çok üç ajan, aynı dosyaya iki ajan dokunmaz; komut çıktısı olmadan "bitti" diyen rapor
-  geri gönderilir, çünkü "geçti" ancak çıktıyla doğrulanır. Yazan ajan kendi işini onaylamaz:
-  büyük değişiklikte taze bağlamlı bir inceleme (`/code-review`, [REVIEW.md](REVIEW.md)) birleştirmeden önce koşar.
+- Koordinatör ana oturumdur: aynı anda en çok ~5 çözücü koşan şehir ajanı (18 Aralık dalgası), aynı dosyaya iki ajan dokunmaz;
+  komut çıktısı olmadan "bitti" diyen rapor geri gönderilir, çünkü "geçti" ancak çıktıyla doğrulanır. Yazan ajan kendi işini onaylamaz:
+  büyük değişiklikte `kod-inceleyici` ajanı (ya da `/code-review`) yalnız diff ve [REVIEW.md](REVIEW.md) ile birleştirmeden önce inceler.
 - "Bitti" = `bash scripts/check.sh` geçti ve [verify skill'i](.claude/skills/verify/SKILL.md) izlendi. Bulut oturumunda Stop kancası
   (`.claude/hooks/on-stop.sh`) check.sh'i kendisi koşar, düşerse oturumu geri gönderir. Geri alınamayan git ve yayın komutları
   `.claude/settings.json`'da kapalı; kanca, ayar ve check.sh düzenlemesi onay ister.

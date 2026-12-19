@@ -1,6 +1,6 @@
 ---
 name: yeni-parca
-description: Var olan bir şehre yeni bölüm parçası, bulmaca, gizli köşe ya da meydan yolu değişikliği ekle ve haritası değişen şehrin bağlı her şeyini (madalya, mücadele kesitleri, kural listeleri, hile önleme) güncelle. "Şu şehre bir bölüm ekle", "bu şehir çok kolay", "meydan yolunu değiştir" dendiğinde kullan.
+description: Sek-Sek'te var olan bir şehre yeni bölüm parçası, bulmaca, gizli köşe ya da meydan yolu değişikliği ekle ve haritası değişen şehrin bağlı her şeyini (madalya, mücadele kesitleri, kural listeleri, hile önleme) güncelle. "Şu şehre bir bölüm ekle", "bu şehir çok kolay", "meydan yolunu değiştir" dendiğinde kullan.
 argument-hint: "<şehir> <ne eklenecek>"
 ---
 
@@ -44,3 +44,17 @@ Boss değiştiyse: `npx tsx scripts/bossbot.ts <id>` (dört bot yenmeli) → `BO
 
 [Ekran turundaki](../ekran-turu/SKILL.md) yerel sunucuyla `node scripts/preview.cjs <id> x,y out.png` kullan.
 Yeni parçayı incele, bulguları ve değişen kimlikleri ana oturuma bildir. Yayın istendiyse [yayın rehberini](../yayinla/SKILL.md) izle.
+
+## Bitti
+
+Haritası değişen şehir için 3. adımdaki tablonun her satırı çıktıyla gösterilir; en az şunlar:
+
+- `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` her adımı ✓; `npx tsx scripts/city-check.ts <id>` ve `check-text` temiz.
+- `SOLVER_TIME` yeniden ölçüldü; şehir bir kural listesinde (`NO_DASH_OK`, `RAGE_PROVEN`…) ya da Ayna Yolu'nda ise o kanıt yeniden koştu.
+- Yeni parçanın önizlemesi okundu; `bash scripts/check.sh` geçti.
+
+## Kaçınılacak Hatalar
+
+- 2026-11-26: Adıyaman'ın metni "rüzgâr karşından eser" diyordu, haritada rüzgâr yoktu; metin haritadan sonra yazılır, `check-text` koşar.
+- 2026-12-11: Manisa'da düğmeli blok göğe dek katı değildi, sütunun üstünden haritanın dışına çıkılıyordu; alanı kapatan her şey en üst satıra dek çıkar.
+- 2026-12-18: pul derin suyun ortasına konunca doğrulayıcılar dakikalarca uzadı; pul kıyıya ya da `%` cebine.

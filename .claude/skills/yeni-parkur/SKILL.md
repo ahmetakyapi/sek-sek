@@ -1,6 +1,6 @@
 ---
 name: yeni-parkur
-description: Sek-Sek'e Usta, Efsane, Kâbus, Evren, Öfke veya Yetenek Parkuru ya da Kaçış Odası ekle. Harita, kilit, madalya ve metinleri birlikte doğrula.
+description: Sek-Sek'e Usta, Efsane, Kâbus, Evren, Öfke ya da Yetenek Parkuru veya Kaçış Odası ekle — harita, kilit, madalya, hile önleme ve metin birlikte. "Yeni parkur", "zor bir parkur", "kaçış odası ekle", "öfke parkuru", "Yetenek Parkuru" dendiğinde kullan. Şehir haritasına bölüm eklemek `yeni-parca`, yeni şehir `yeni-sehir`.
 argument-hint: "<usta|efsane|kabus|evren|ofke|guc|oda> <şehir> <fikir>"
 ---
 
@@ -68,3 +68,15 @@ Yayın istenmişse son doğrulama [yayın rehberinde](../yayinla/SKILL.md).
   halat (`L`), kapı (`1 2 3`) silinince ustalik.ts parkurları geçilemedi; tüysüz deneme bütçeyi yer, onu 10 karoluk çukurun ölçüsü kanıtlar.
 - Haritayı elle değil küçük bir Python üreteciyle kur (çukur, sütun, tepeye dayanan duvar, halat işlevleri): satır uzunluğu hep eşit kalır,
   bayrak aralığı ve bant inişi payı gibi ölçüler kodda görünür.
+
+## Bitti
+
+- `npx tsx scripts/verify-challenges.ts <id>` OK ve `par` onun yazdırdığı süre (bir ondalık).
+- `gold` `fast-time.ts` önerisinden; `npx vitest run tests/courses.test.ts tests/antiCheat.test.ts` geçti (altın hile önleme alt sınırının 1,3 katından büyük).
+- Mekaniğin gerçekten gerektiği kanıtlandı: karakteri silinmiş haritada çözücü küçük bütçeyle FAIL verdi (komut ve çıktı raporda).
+- Parkur adı ve kilit metni TR + EN; menüdeki kartı ve kilit gerekçesi ekran turunda görüldü; `bash scripts/check.sh` geçti.
+
+## Kaçınılacak Hatalar
+
+- Aralık 2026 (ustalik.ts): yüksek duvar tek başına yolu kapatır sanıldı, her duvar tırmanılır; mekaniği zorunlu kılan genişliktir (≥ 9 karo dikenli çukur ya da göğe dayanan duvar).
+- Altını `par`dan türetme: `par` çözücünün ilk bulduğu yoldur, en hızlısı değil; altın `fast-time.ts` önerisinden gelir (3. adım).

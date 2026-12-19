@@ -11,7 +11,7 @@ Mod: $ARGUMENTS
 Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/rules/modlar.md` "Yeni mod", "Modlar ekranı";
 `.claude/rules/sunucu.md` "Her moda sıralama"). Modlar ekranının düzen kuralları (tek rozet, tek durum satırı, aile grupları) `modlar.md`'de.
 Önce benzer bir modu örnek al: tek şehirde kurallı koşu için Kurallı Koşu / Sinir Bozucu (`lib/extras.ts` `DAILY_RULES`),
-şehirler zinciri için Boss Rush / Maraton (`rushRef`), kesit için Mücadeleler (`challengeRef`), sakin gezinti için Sakin Gezi (`customRef` + `LevelDef.calm`).
+şehirler zinciri için Boss Rush (`rushRef`; Maraton 5 Aralık 2026'da kaldırıldı), kesit için Mücadeleler (`challengeRef`), sakin gezinti için Sakin Gezi (`customRef` + `LevelDef.calm`).
 
 ## 1. Saf mantık önce (testli)
 
@@ -70,3 +70,15 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
   basılı zıplama süzülünce makrolar başka yere iner.
 - **Havuz büyütmek seçimi kaydırır.** `periodPick` havuz boyuna bağlıdır: sona görev eklemek bile bugünün seçimini değiştirir (sayaçlar ve `g:` bitleri başka
   görevi gösterir). Yeni öğe için `DAILY_GROWTH` / `WEEKLY_GROWTH`e `[yarın ya da gelecek pazartesi, eski boy]` yaz; testte eski günlerin eski havuzdan seçtiğini sına.
+
+## Bitti
+
+- Saf mantığın testi (`tests/extras.test.ts` ya da yeni dosya) geçti; tarihe bağlı seçimde kapıdan önceki günler eski formülle karşılaştırıldı.
+- Kayıt alanı varsa `mergeSaves` ve `cleanIncoming` testi eski kaydı yükledi (`npx vitest run tests/cloud.test.ts`).
+- Sıralamalıysa `npx vitest run tests/scores.test.ts tests/antiCheat.test.ts` geçti; rastgele içerikli mod sunucuya girmedi.
+- Modlar kutucuğu ve yeni ekran `audit-menus.cjs` `SCREENS`te, ekran turunda altı boyutta görüldü; `bash scripts/check.sh` geçti.
+
+## Kaçınılacak Hatalar
+
+- 2026-12-05: Maraton kaldırıldı ama `save.maraton` ve başarımı kaldı (başarım Gezgin Turu'na bağlandı): eski kayıtlar birleşmede bozulmasın diye mod kaldırırken yalnız ekran, akış ve metin gider.
+- 2026-12-05 (güç kuralları): tarihe bağlı havuzu doğrudan büyütmek bugünün ve geçmişin seçimini kaydırır, sunucu da aynı seçimi yeniden hesaplar; kapılı havuz ya da büyüme satırı yazılır.

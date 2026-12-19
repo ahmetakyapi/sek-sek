@@ -1,6 +1,6 @@
 ---
 name: yayinla
-description: Sek-Sek için yayın istendiğinde son birleşik sürümü doğrula, tek commit hazırla ve dağıtım sonucunu denetle.
+description: Sek-Sek'i canlıya al — son birleşik sürümü doğrula, tek commit hazırla, `main`e gönder, Vercel dağıtımını ve canlı sayfayı denetle. "Yayınla", "canlıya al", "main'e gönder", "deploy et", "push'la" dendiğinde kullan. Yalnız doğrulama isteniyorsa `verify` ya da `/dogrula`.
 argument-hint: "[değişen şehirler]"
 ---
 
@@ -32,3 +32,14 @@ Değişen şehirler `$ARGUMENTS`. `main` dalına push Vercel dağıtımı başla
 - Dağıtım yetkisi varsa Vercel'de ilgili commit'in durumunu denetle. `ERROR` durumunda derleme ve göç günlüklerini incele.
   `READY` sonrasında `curl -sI https://sek-sek.vercel.app` ile ana sayfada ve değiştiyse `/sehir/<id>` adresinde HTTP 200 ara.
   HTTP yanıtı oynanışı kanıtlamaz. Sonucu, doğrulamaları ve açık kalanları kısa bildir.
+
+## Bitti
+
+- Zincir çıktısı raporda: `npm run typecheck`, `npm run test:degisen` (gerekiyorsa `--hepsi`), `npm run build`, değişen şehirlerde `verify-all`.
+- Tek commit, tek push; Vercel'de o commit READY; `curl -sI https://sek-sek.vercel.app` ve değişen `/sehir/<id>` 200.
+- Değişiklik canlı sitede gerçek veriyle bir kez açılıp bakıldı (HTTP 200 oynanışı kanıtlamaz); açık kalanlar yazıldı.
+
+## Kaçınılacak Hatalar
+
+- 2026-12-13: Jaipur yayınında derleme skor kartında kırıldı; yeni şehirli yayında `npm run build` atlanmaz.
+- 2026-12-14: her yayında 107 şehri çözücüyle taramak saatler aldı ve çizim değişikliğinde hiçbir şey yakalamadı; `degisen.ts --plan` neyin koşacağını söyler.

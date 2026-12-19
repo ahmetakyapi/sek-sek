@@ -14,7 +14,7 @@ Yöntem:
 2. Ortak fırçaları kullan (`blob`, `stroke`, `ell`, `poly`, `eye`); yeni renk gerekirse kılığın paletine ekle. Hacmi düz yarı saydam
    katmanlarla ver (gradyan, `filter`, `shadowBlur` kare içinde yok); zeminde hücre süresini `terrain.cjs --olc` ile ölç.
 3. Her değişiklikten sonra bak: `node scripts/art/sheet.cjs /tmp/foy.png` ve dosyayı Read ile aç. Oyunda nasıl
-   durduğu için `NODE_PATH=/Users/ahmetakyapi/.hammerspoon/node_modules node scripts/preview.cjs <şehir> boss /tmp/x.png`
+   durduğu için `node scripts/preview.cjs <şehir> boss /tmp/x.png` (Playwright depoda bağımlılık değil: Mac'te başına `NODE_PATH=…` gerekir, `.claude/rules/dogrulama.md` "Önizleme")
    (port kendiliğinden bulunur: `PORT`, sonra ortak sunucu 3101, sonra 3100; boş kareyi kendisi yeniden dener).
 4. Okunurluk ölçütü: küçük ekranda (telefon, `--telefon`) siluet tek bakışta tanınmalı; yüz ifadesi dostça olmalı
    (kaş göze inmesin); saç saç gibi dursun (kulak ve boyun açık, uçlar tutam tutam).
