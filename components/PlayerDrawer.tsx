@@ -5,7 +5,7 @@ import { ProfileLink } from '@/components/ProfileLink'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Medallion } from '@/components/Medallion'
-import Portrait from '@/components/Portrait'
+import Portrait, { PortraitTile } from '@/components/Portrait'
 import ReportMenu from '@/components/ReportMenu'
 import { HERO_TINT, ProgressRing, TotalsGrid, tintOf, totalTime } from '@/components/ProfileView'
 import { MedalBadge, ic } from '@/components/ui'
@@ -159,8 +159,7 @@ export default function PlayerDrawer({
               {d ? (
                 <Portrait id={hero} className="w-full" scarf={ownScarf || !scarf ? null : { color: scarf.color, shade: scarf.shade }} accessory={d.kit} />
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/resimler/yolcu/${hero}.webp`} alt="" width={96} height={96} className="h-full w-full object-cover object-top" />
+                <PortraitTile id={hero} />
               )}
             </div>
             <div className="min-w-0 flex-1">

@@ -477,43 +477,52 @@ export function measure(f: Frame[], hz: number, view: { vw: number; vh: number; 
 
 /**
  * Katmanların ekran pikseline göre kare başına adım hatası (cihaz pikseli, p95): kamera kayarken her katmanın ekrandaki
- * yer değişimi, kesintisiz kameranın o katmana düşen payından ne kadar sapıyor. `eski`: 6b09721 çizimi (katman tampon
- * pikseline yuvarlanır, bulut ve güneş tamponda kameranın kesrini taşır); `yeni`: `layerShift` (render.ts).
+ * yer değişimi, kesintisiz kameranın o katmana düşen payından ne kadar sapıyor.
+ * - `eski`: a3769b2 Akıcı/Otomatik-hafif çizimi (dünya çözünürlüklü tamponda tampon pikseline yuvarlanmış katman, eski
+ *   `pixelSnap`: kesir `scale`e yuvarlanınca taşınmıyordu),
+ * - `zenginEski`: a3769b2 zengin kademe (`layerShift`, eski `pixelSnap`; kesir taşınmayınca katman bir ölçek sıçrıyordu),
+ * - `yeni`: paralaks turu (19 Aralık 2026), iki kademede de katman ekranda `round(-hd · f · ölçek)` (Akıcı: `drawParallax`
+ *   ana tuvalde; zengin: tamponda `layerShift`), bulut kesintisiz, güneş ekranda sabit.
+ * Güneş ve bulutun eski çiziminde kusur konum değil tamponda karışan kenardı; bu ölçüt yalnız konuma bakar.
  */
 export function layerJitter(f: Frame[], view: { scale: number }, bk: number) {
   const sc = view.scale
-  const out: Record<string, { eski: number; yeni: number }> = {}
+  const out: Record<string, { eski: number; zenginEski: number; yeni: number }> = {}
   const kinds: [string, number][] = [['gunes', 0], ['bulut', 0.04], ['uzak', 0.12], ['orta', 0.25], ['yakin', 0.45]]
   for (const [name, fac] of kinds) {
-    const eOld: number[] = []
-    const eNew: number[] = []
-    let po = NaN
-    let pn = NaN
+    const errs: Record<'eski' | 'zenginEski' | 'yeni', number[]> = { eski: [], zenginEski: [], yeni: [] }
+    let prev: Record<'eski' | 'zenginEski' | 'yeni', number> | null = null
     let pi = NaN
     for (let i = 0; i < f.length; i++) {
       const q = f[i]
       if (q.dead || q.cut) {
-        po = pn = pi = NaN
+        prev = null
         continue
       }
+      // eski pixelSnap: offX scale'e ulaşabiliyordu
+      const ocx = Math.floor(q.x)
+      const ooff = Math.round((q.x - ocx) * sc)
+      const ohd = ocx + ooff / sc
+      const ofx = ooff / sc
       const hd = q.rx
-      const cx = Math.floor(hd)
-      const fx = hd - cx
       const ideal = -q.x * fac * sc
-      let old: number
-      if (name === 'gunes') old = (0 - fx) * sc
-      else if (name === 'bulut') old = (-cx * fac - fx) * sc
-      else old = (Math.round((-(hd * fac) + fx) * bk) / bk - fx) * sc
-      const neu = (layerShift(hd, fac, sc) - fx) * sc
-      if (!Number.isNaN(pi) && Math.abs(q.x - f[i - 1].x) * sc > 0.05) {
-        eOld.push(Math.abs(old - po - (ideal - pi)))
-        eNew.push(Math.abs(neu - pn - (ideal - pi)))
+      let cur: Record<'eski' | 'zenginEski' | 'yeni', number>
+      if (name === 'gunes') cur = { eski: 0, zenginEski: 0, yeni: 0 }
+      else if (name === 'bulut') cur = { eski: -ohd * fac * sc, zenginEski: -ohd * fac * sc, yeni: -hd * fac * sc }
+      else {
+        cur = {
+          eski: Math.round((-(ohd * fac) + ofx) * bk) / bk * sc - ooff,
+          zenginEski: layerShift(ohd, fac, sc) * sc - ooff,
+          yeni: Math.round((layerShift(hd, fac, sc) - (hd - Math.floor(hd))) * sc),
+        }
       }
-      po = old
-      pn = neu
+      if (prev && Math.abs(q.x - f[i - 1].x) * sc > 0.05) {
+        for (const k of ['eski', 'zenginEski', 'yeni'] as const) errs[k].push(Math.abs(cur[k] - prev[k] - (ideal - pi)))
+      }
+      prev = cur
       pi = ideal
     }
-    out[name] = { eski: pct(eOld, 0.95), yeni: pct(eNew, 0.95) }
+    out[name] = { eski: pct(errs.eski, 0.95), zenginEski: pct(errs.zenginEski, 0.95), yeni: pct(errs.yeni, 0.95) }
   }
   return out
 }
@@ -614,13 +623,13 @@ if (process.argv[1]?.endsWith('kamera-iz.ts')) {
           const respawns = f.filter((q, i) => i > 0 && f[i - 1].dead && !q.dead).map((q) => q.t)
           const dog = respawns.map((t0) => settleWindow(f, hz, t0))
           const lay = layerJitter(f, view, 1)
-          const lay2 = layerJitter(f, view, 2)
           rows.push({
             id, sc, hz, ...m, hzGap: hzGap(f, ref),
             startMove: start.move, startPeak: start.peak, startDv: start.dv,
             dogMove: dog.length ? Math.max(...dog.map((d) => d.move)) : 0, dogPeak: dog.length ? Math.max(...dog.map((d) => d.peak)) : 0, dogDv: dog.length ? Math.max(...dog.map((d) => d.dv)) : 0,
-            layYakin1Old: lay.yakin.eski, layYakin1New: lay.yakin.yeni, layYakin2Old: lay2.yakin.eski, layYakin2New: lay2.yakin.yeni,
-            layUzak1Old: lay.uzak.eski, layUzak1New: lay.uzak.yeni, bulutOld: lay.bulut.eski, bulutNew: lay.bulut.yeni, gunesOld: lay.gunes.eski, gunesNew: lay.gunes.yeni,
+            layYakinOld: lay.yakin.eski, layYakinRichOld: lay.yakin.zenginEski, layYakinNew: lay.yakin.yeni,
+            layUzakOld: lay.uzak.eski, layUzakRichOld: lay.uzak.zenginEski, layUzakNew: lay.uzak.yeni,
+            layOrtaOld: lay.orta.eski, layOrtaNew: lay.orta.yeni, bulutNew: lay.bulut.yeni, gunesNew: lay.gunes.yeni,
           })
           if (process.env.BAGLAM) for (const c of CONTEXTS) {
             const n = f.filter((q) => q.tags & bit(c)).length

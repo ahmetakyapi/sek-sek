@@ -11,11 +11,10 @@ import { IS_APP } from '@/lib/site'
 import { watchAppHeight } from '@/lib/appHeight'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TouchControls from '@/components/TouchControls'
-import ArtPortrait from '@/components/ArtPortrait'
-import Portrait, { PortraitFace } from '@/components/Portrait'
+import Portrait, { PortraitFace, PortraitTile } from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { BossFigure } from '@/components/Figures'
-import TravellerArt from '@/components/TravellerArt'
+import PortraitCard from '@/components/PortraitCard'
 import CityBanner, { Choice, CompactToggles, Level, Toggle } from '@/components/CityBanner'
 import VakitPicker from '@/components/VakitPicker'
 import NameForm from '@/components/NameForm'
@@ -3838,7 +3837,7 @@ export default function Game() {
             </div>
             {save.character && !isFresh(save) ? (
               <div className="gallery-stage mt-4 short:mt-2">
-                <TravellerArt id={hero.id} name={hero.name} />
+                <PortraitCard id={hero.id} name={hero.name} />
                 <section className="min-w-0">
                   <div className="mb-3 flex items-center gap-3 short:mb-1" aria-live="polite">
                     <h3 className="font-display text-2xl leading-none text-cream short:text-lg">{hero.name}</h3>
@@ -3860,10 +3859,7 @@ export default function Game() {
                     className={`traveller-card group flex min-w-0 flex-col items-center border-2 bg-panel-2 p-2.5 text-left transition-colors duration-150 sm:p-4 short:flex-row short:items-stretch short:gap-3 short:p-2.5 wide:flex-row wide:items-stretch wide:gap-4 hover:border-accent-2 focus-visible:outline-2 focus-visible:outline-gold ${on ? 'border-gold' : 'border-line'}`}
                   >
                     <span className="starter-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img alt="" src={`/resimler/figur/${id}.webp`} onError={(e) => {
-                        if (e.currentTarget.src.endsWith('.webp')) e.currentTarget.src = `/portreler/${id}.png`
-                      }} />
+                      <PortraitTile id={id} fit="contain" />
                     </span>
                     <div className="mt-2 flex w-full min-w-0 flex-1 flex-col short:mt-0 wide:mt-0">
                       <p className="flex flex-wrap items-baseline justify-between gap-x-2 font-display text-lg text-cream sm:text-2xl short:text-lg">
@@ -5198,7 +5194,7 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
         )}
         <span className="hud-extra hidden min-[400px]:block">
           {!scarf && kitKey(kit) === kitKey(NO_KIT) ? (
-            <span className="block size-10 rounded-xl ring-1 ring-gold/70"><ArtPortrait id={hero} /></span>
+            <span className="block size-10 rounded-xl ring-1 ring-gold/70"><PortraitTile id={hero} /></span>
           ) : <PortraitFace id={hero} scarf={scarf} accessory={kit} still />}
         </span>
         <span className="plate shrink-0 text-[15px] sm:text-[17px]" data-code={plateOf(level).strip} data-book={plateOf(level).book}>

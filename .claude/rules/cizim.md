@@ -324,6 +324,9 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
 - `game/sceneFocus.json` içinde şehrin odak noktası, kaynak resim boyutuna göre 0 ile 1 arasında tanımlanır. Dikey kadrajda simgesel yapı çerçevede, kahramanın geçtiği alan sakin kalmalı. `resimler/kart` küçük liste görselleri içindir. Tam boy dosyayı yalnız seçilen manzara kullanır. Çizim gelmeden şehir katmanları çalışmaya devam eder. Kapalı mekân ve mağara kendi ışığını korur.
 - `dokular.webp` dört eşit parçadan oluşur. Üstte pişmiş toprak ve kireçtaşı, altta ceviz ve yosun vardır. Kenarlar dünyaya göre yansıtılır. Bu yüzeyler yalnız arazi hücresi hazırlanırken basılır. Yükleme gecikirse o koşuda üretilen kâğıt dokusu korunur.
 - `game/heroDraw.ts` içindeki her `Look` için `resimler/yolcu` altında kare portre, `resimler/figur` altında saydam, 920 piksel yüksekliğinde tam boy çizim var. Saç, atkı, bot ve eşyalar için dört yanda en az 8 piksel pay bırak. Oynanabilir yolcunun ayrıca yatay İstanbul kapağı bulunur.
+  **Değişti (19 Aralık 2026, sahibin kararı):** bu yapay zekâ resimleri oyundaki karakterle tutmuyordu (Lale resimde kıvırcık, oyunda lale
+  tokalı siyah küt saç; Lina, Uktun ve Rehber neredeyse aynı kızıl saçlı kadın). Başlık menüsü, yolcu seçici, gösterge, Hikâye defteri ve
+  Hakkında artık oyunun kendi vektör portresini gösterir (aşağıda "Yolcu çizimi"). webp dosyaları depoda durur, yeni ekranda kullanılmaz.
 - Yeni bir şehir insanı tipi eklediğinde `Npc`, `LOOKS`, `BACKDROP`, `NPC_LOOKS`, düzenleyici seçenekleri ve iki dildeki adını kontrol et. Kayıt anahtarı Türkçe kişi adıdır. Görünüm değişikliği hikâye yıldızlarını sıfırlamamalı.
 - **Lina'nın kemanı gerçek tutuşla (14 Aralık 2026, iki geçiş; kullanıcı: "keman çalma kısmı çok zayıf", sonra "keman hareketi hiç
   olmamış").** Eskiden keman gövdesi ağzın ve burnun önündeydi, iki kol göğüste toplanıyor, yay başın arkasında kalıyordu: yemek yer gibi
@@ -359,6 +362,12 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
 
 ## Yolcu çizimi ve küçük kartlar (19 Aralık 2026'da CLAUDE.md'den taşındı)
 
-Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. Oynanış hareketleri
+**Değişti (19 Aralık 2026):** yolcu çizimi oyunun kendi vektör portresidir (`game/portraitDraw.ts`). Kare ya da yatay kutuda
+`PortraitTile` (`components/Portrait.tsx`): `public/portreler/<kılık>.png` durağan basılır, `live` verilince üstünde aynı kadrajda
+canlı tuval (cihaz çözünürlüğünde, `object-fit` ile aynı kırpım). Çok portreli ekranda (yolcu seçici, Hakkında, defter) yalnız seçili
+portre canlıdır; Hakkında sayfasındaki küçük portreler `Portrait live={false}`. Büyük galeri `components/PortraitCard.tsx`: büst
+pencereye sığdırılır, PNG düğmesi portreyi o anda 960 px genişlikte vektörden çizer. Hakkında sayfasının "Çizimi İndir" bağlantısı
+betiksiz çalışsın diye hazır dosyaya gider: `public/portreler/buyuk/<yolcu>.png`, `node scripts/art/portraits.cjs --indir` üretir
+(portre çizimi değişince yeniden üret). Oynanış hareketleri
 `game/heroDraw.ts` ve `game/render.ts` içinde kalır. `public/resimler/` altındaki şehirlerden biri değişince
 `npx tsx scripts/art/postcards.ts` ile küçük kartları yenile. Görsel kimlikler [çizim kurallarında](.claude/rules/cizim.md).

@@ -121,7 +121,7 @@ export default function Hakkinda() {
             return (
               <article key={id} className="pixel-panel flex gap-4 p-4 sm:gap-5 sm:p-5">
                 <div className="portrait-frame w-[88px] shrink-0 self-start sm:w-[120px]">
-                  <Portrait id={id} className="w-full" />
+                  <Portrait id={id} live={false} className="w-full" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-accent-2">{c.role}</p>
@@ -137,7 +137,7 @@ export default function Hakkinda() {
                   </details>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {!need && <Link href={`/?karakter=${id}`} className="pixel-btn primary min-h-11 px-3 py-2 text-sm">{c.short} ile Oyna</Link>}
-                    <a href={`/resimler/figur/${id}.webp`} download={`sek-sek-${id}.webp`} className="pixel-btn min-h-11 px-3 py-2 text-sm" aria-label={c.name + ' tam boy çizimini indir'}>Çizimi İndir</a>
+                    <a href={`/portreler/buyuk/${id}.png`} download={`sek-sek-${id}-portre.png`} className="pixel-btn min-h-11 px-3 py-2 text-sm" aria-label={c.name + ' portre çizimini indir'}>Çizimi İndir</a>
                   </div>
                 </div>
               </article>

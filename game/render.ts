@@ -98,6 +98,50 @@ const PROP_OX = 80
 const PROP_OY = 134
 /** Arka plan katmanında ekranın tepesine denk gelen en alçak satır (uzak plan imgeleri bunun altına çizilir). */
 const LAYER_TOP = 125
+/** hava perspektifi: uzak katmandan sonra 0,07, orta katmandan sonra 0,04 gök rengi örtüsü */
+const AERIAL = [0.07, 0.04]
+
+/** Ana tuvale basılan paralaks katmanı (`Renderer.drawParallax`): görsel, ilk dolu satır, tam opak tabanın ilk satırı, alt dolgu */
+type Strip = { cv: HTMLCanvasElement; top: number; solid: number; fill: string }
+
+/**
+ * Katman görselinin satır taraması (RGBA): `top` herhangi bir pikseli görünen ilk satır, `solid` kendisinden aşağı bütün
+ * satırları tam opak olan ilk satır (yoksa yükseklik). `drawParallax` boş satırları basmaz ve yakın katmanın opak tabanının
+ * arkasında kalanı (tampon, uzak ve orta katman) hiç çizmez.
+ */
+export function opaqueRows(data: ArrayLike<number>, width: number, height: number) {
+  let top = height
+  for (let y = 0; y < height && top === height; y++) {
+    for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] > 0) { top = y; break }
+  }
+  let solid = height
+  for (let y = height - 1; y >= 0; y--) {
+    let full = true
+    for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] < 255) { full = false; break }
+    if (!full) break
+    solid = y
+  }
+  return { top, solid }
+}
+
+/** Rengi (#rgb, #rrggbb, rgb(), rgba()) `to` rengine `a` kadar yaklaştırır, saydamlığı korur: üstüne serilen örtüyle aynı sonuç */
+export function tintCss(color: string, to: string, a: number) {
+  let r: number, g: number, bl: number, al = 1
+  if (color[0] === '#') {
+    const h = color.length === 4 ? color.slice(1).split('').map((d) => d + d).join('') : color.slice(1, 7)
+    const n = parseInt(h, 16)
+    r = (n >> 16) & 255
+    g = (n >> 8) & 255
+    bl = n & 255
+  } else {
+    const v = color.match(/[\d.]+/g)!.map(Number)
+    ;[r, g, bl] = v
+    if (v.length > 3) al = v[3]
+  }
+  const t = parseInt(to.slice(1), 16)
+  const mix = (v: number, sh: number) => Math.round(v + (((t >> sh) & 255) - v) * a)
+  return `rgba(${mix(r, 16)},${mix(g, 8)},${mix(bl, 0)},${al})`
+}
 
 /** bayraktaki beş köşeli yıldız (5x5) */
 
@@ -535,6 +579,138 @@ export class Renderer {
     this.layers = layers
   }
 
+  /** Ana tuvale basılan katmanlar (`drawParallax`): hava perspektifi işlenmiş kopya, ilk dolu satır, tam opak taban */
+  private strips: { of: object; far: Strip; mid: Strip; near: Strip } | null = null
+  /** hava perspektifiyle tonlanmış bulut görselleri (`drawParallax`) */
+  private cloudLook = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>()
+
+  /**
+   * Katman başına bir kez: uzak katman eski sıradaki iki hava perspektifi örtüsünü (0,07 ve 0,04), orta katman ikincisini
+   * kendi pikselinde taşır (`source-atop`; saydamlık korunur, örtüyü sonradan sermekle aynı renk). Satır taraması ekranda
+   * boş satırları basmamak ve yakın katmanın tam opak tabanının arkasını çizmemek için (`opaqueRows`).
+   */
+  private parallaxStrips() {
+    const L = this.layers
+    if (!L || !('far' in L)) return null
+    if (this.strips?.of === L) return this.strips
+    const sky = CITY[this.city].sky[2]
+    const s = CITY[this.city]
+    const make = (cv: HTMLCanvasElement, tints: number[], fill: string): Strip => {
+      let out = cv
+      if (tints.length) {
+        out = document.createElement('canvas')
+        out.width = cv.width
+        out.height = cv.height
+        const g = out.getContext('2d')!
+        g.drawImage(cv, 0, 0)
+        g.globalCompositeOperation = 'source-atop'
+        for (const a of tints) {
+          g.fillStyle = hexA(sky, a)
+          g.fillRect(0, 0, out.width, out.height)
+        }
+      }
+      const k = cv.width / LAYER_W
+      const { top, solid } = opaqueRows(cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height)
+      return { cv: out, top: Math.floor(top / k), solid: Math.ceil(solid / k), fill: tints.reduce((col, a) => tintCss(col, sky, a), fill) }
+    }
+    this.strips = { of: L, far: make(L.far, AERIAL, s.far), mid: make(L.mid, AERIAL.slice(1), s.mid), near: make(L.near, [], s.near) }
+    return this.strips
+  }
+
+  private tintedCloud(cv: HTMLCanvasElement, sky: string) {
+    let out = this.cloudLook.get(cv)
+    if (out) return out
+    out = document.createElement('canvas')
+    out.width = cv.width
+    out.height = cv.height
+    const g = out.getContext('2d')!
+    g.drawImage(cv, 0, 0)
+    g.globalCompositeOperation = 'source-atop'
+    for (const a of AERIAL) {
+      g.fillStyle = hexA(sky, a)
+      g.fillRect(0, 0, out.width, out.height)
+    }
+    this.cloudLook.set(cv, out)
+    return out
+  }
+
+  /**
+   * Akıcı ve Otomatik-hafif kademede (tampon dünya çözünürlüğünde, ekrana en yakın komşuyla büyür) resimsiz şehrin gök
+   * ardı. Katman tampona çizilirse ekrandaki yeri ancak tampon pikseline (ölçek kadar cihaz pikseli) oturabilir: yuvarlayınca
+   * kare adım hatası 3-4 px, kesirli yumuşak örnekleyince kenar 3-5 cihaz pikselik bloklar hâlinde kırpışıyordu. Burada:
+   *
+   * 1. tampon (gök, huzme) hava perspektifiyle örtülüp ana tuvale yalnız yakın katmanın tam opak tabanına dek basılır,
+   * 2. bulut ana tuvalde ekran çözünürlüğünde, kesirli konumda yumuşak; güneş ekran pikseline oturmuş,
+   * 3. uzak, orta, yakın katman ana tuvale ekran pikseline oturmuş (`layerShift` ile aynı yer) ve en yakın komşuyla:
+   *    dünya pikseli ölçek × ölçek blok olarak katı kayar, karışım yok,
+   * 4. tampon temizlenir; süs, ortam, vakit ve gece örtüsü ikinci geçişte saydam tampondan basılır (kaynak-üstü birleşim
+   *    birleşmeli olduğundan eski tek geçişle aynı sonuç).
+   *
+   * Maliyet: tam ekran ön dolgu yok, tampon kısmen basılır, uzak/orta katmanın yakın katman arkasında kalan satırları çizilmez.
+   */
+  private drawParallax(w: World, s: (typeof CITY)[CityKey], hdX: number, hdY: number, camRef: number, drop: number, offX: number, offY: number) {
+    const st = this.parallaxStrips()
+    if (!st) return
+    const b = this.b
+    const c = this.ctx
+    const sc = this.scale
+    const W = this.canvas.width
+    const H = this.canvas.height
+    const fx = offX / sc
+    const layerY = (fy: number, dy: number) => GROUND_Y - camRef - (hdY - camRef) * fy - LAYER_H + 22 + dy
+    const nearY = Math.round(layerY(0.32, 0) * sc)
+    // yakın katmanın tam opak tabanı ve altındaki dolgu ekranın bu satırından aşağısını örter
+    const cut = Math.max(0, Math.min(H, nearY + st.near.solid * sc))
+    for (const a of AERIAL) {
+      b.fillStyle = hexA(s.sky[2], a)
+      b.fillRect(0, 0, this.viewW, this.viewH)
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.imageSmoothingEnabled = false
+    const rows = Math.min(this.viewH, Math.ceil((cut + offY) / sc))
+    if (rows > 0) c.drawImage(this.buf, 0, 0, this.buf.width, rows * this.bk, -offX, -offY, this.viewW * sc, rows * sc)
+    const sky = s.sky[2]
+    if (this.clouds && !w0Indoor(w)) {
+      c.setTransform(sc, 0, 0, sc, 0, 0)
+      this.clouds.draw(c, this.viewW, this.viewH, this.t, hdX, (cv) => this.tintedCloud(cv, sky))
+    }
+    if (s.sun) {
+      const sunX = this.viewW * s.sun.x
+      const sunY = layerY(0.05, 0) + LAYER_H * 0.2 + s.sun.y * 60
+      const r = Math.round(s.sun.r * 0.6)
+      // disk dünya pikseline yuvarlanır; öteleme onu ekran pikseline taşır
+      c.setTransform(sc, 0, 0, sc, Math.round(sunX * sc) - Math.round(sunX) * sc, Math.round(sunY * sc) - Math.round(sunY) * sc)
+      const tint = (col: string) => AERIAL.reduce((q, a) => tintCss(q, sky, a), col)
+      disc(c, sunX, sunY, r + 7, tint(s.sun.glow))
+      disc(c, sunX, sunY, r + 3, tint(s.sun.glow))
+      disc(c, sunX, sunY, r, tint(s.sun.color))
+      if (this.city === 'bayburt') disc(c, sunX + 3, sunY - 2, r - 1, tint(s.sky[0]))
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.imageSmoothingEnabled = false
+    const LW = LAYER_W * sc
+    const put = (strip: Strip, f: number, fy: number, dy: number, clip: number) => {
+      const y = Math.round(layerY(fy, dy) * sc)
+      const X = Math.round((layerShift(hdX, f, sc) - fx) * sc)
+      const k = strip.cv.width / LAYER_W
+      const r1 = Math.min(LAYER_H, Math.ceil((clip - y) / sc))
+      if (r1 > strip.top) {
+        for (let x = X - LW * Math.ceil(X / LW); x < W; x += LW) {
+          c.drawImage(strip.cv, 0, strip.top * k, strip.cv.width, (r1 - strip.top) * k, x, y + strip.top * sc, LW, (r1 - strip.top) * sc)
+        }
+      }
+      const below = y + LAYER_H * sc
+      if (below < clip) {
+        c.fillStyle = strip.fill
+        c.fillRect(0, below, W, clip - below)
+      }
+    }
+    put(st.far, 0.12, 0.08, drop, cut)
+    put(st.mid, 0.25, 0.18, Math.round(drop * 0.6), cut)
+    put(st.near, 0.45, 0.32, 0, H)
+    b.clearRect(0, 0, this.viewW, this.viewH)
+  }
+
   /** warm-up progress of the first-frame caches (see `warmStep`); reset by `setLevel` */
   private warmStage = 0
   private warmWait = 0
@@ -561,7 +737,11 @@ export class Renderer {
     } else if (stage === 1) {
       this.fitBack()
       this.ensureLayers()
-    } else if (stage === 2) this.skyCanvas(CITY[this.city].sky)
+    } else if (stage === 2) {
+      this.skyCanvas(CITY[this.city].sky)
+      // Akıcı kademede ana tuvale basılan katman kopyaları ve satır taraması (`drawParallax`)
+      if (this.tier < 2 && !(this.art?.ready && this.art.name !== 'gok')) this.parallaxStrips()
+    }
     // a still frame primes the per-prop caches (propShot, props) the first real frame would build while the player waits
     else this.render(w, 0, 1, false)
     return this.warmStage >= 4
@@ -1364,18 +1544,26 @@ export class Renderer {
     // gökyüzü: yumuşak geçişli boyalı gök
     const backdrop = this.skyCanvas(s.sky)
     const painted = this.art?.ready && this.art.name !== 'gok'
-    // Manzara ya da gök tuvali boş kalsa bile ekran her karede temizlenir: önceki kare asla üst üste binmez.
+    // Akıcı kademede resimsiz şehirde güneş, bulut ve paralaks katmanları ana tuvale ekran pikseline oturarak basılır
+    // (`drawParallax`); İstanbul'un Boğaz şeridi uzak ile orta katman arasında tampona çizildiği için eski yolda kalır
+    const hdSky = this.tier < 2 && !painted && this.city !== 'istanbul' && !!this.layers && 'far' in this.layers
     this.ctx.setTransform(1, 0, 0, 1, 0, 0)
     this.ctx.globalAlpha = 1
     this.ctx.globalCompositeOperation = 'source-over'
+    // Manzara ya da gök tuvali boş kalsa bile ekran her karede temizlenir: önceki kare asla üst üste binmez. Ana tuvale
+    // basılan katmanlı yolda temizlik tamponda yapılır (gök tamponu opak basılır, tam ekran dolgu boşa gitmez)
     this.ctx.fillStyle = s.sky[1]
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
+    if (!hdSky) this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
     if (painted) {
       const trip = this.still ? 0 : Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
       const pan = Math.round((backdrop.width - this.canvas.width) * trip)
       this.ctx.drawImage(backdrop, -pan, 0)
       b.clearRect(0, 0, this.viewW, this.viewH)
     } else {
+      if (hdSky) {
+        b.fillStyle = s.sky[1]
+        b.fillRect(0, 0, this.viewW, this.viewH)
+      }
       b.drawImage(backdrop, 0, 0, this.viewW, this.viewH)
     }
     // güneşli şehirlerde süzülen ışık huzmeleri
@@ -1400,10 +1588,12 @@ export class Renderer {
     if (painted) this.clouds = null
     else if (!w0Indoor(w) && this.atmo) {
       this.clouds ??= new Clouds(this.city, s, this.atmo.mood)
-      b.save()
-      b.translate(fx, fyOff)
-      this.clouds.draw(b, this.viewW, this.viewH, this.t, hdX)
-      b.restore()
+      if (!hdSky) {
+        b.save()
+        b.translate(fx, fyOff)
+        this.clouds.draw(b, this.viewW, this.viewH, this.t, hdX)
+        b.restore()
+      }
     }
 
     const lh = w.rows * T
@@ -1415,7 +1605,7 @@ export class Renderer {
     // katmanın LAYER_TOP satırı denk gelsin; uzun ekranda (4:3, dikey) kayma sıfıra iner. En çok 30 piksel; orta katman
     // bunun 0,6'sı kadar iner: tabanındaki göl ve dere (Bingöl'ün yüzen adaları) yakın katmanın arkasına gömülmesin
     const drop = Math.max(0, Math.min(30, LAYER_H - 22 - (GROUND_Y - camRef) - LAYER_TOP))
-    if (!painted && s.sun) {
+    if (!painted && s.sun && !hdSky) {
       const sunX = this.viewW * s.sun.x
       const sunY = layerY(0.05) + LAYER_H * 0.2 + s.sun.y * 60
       const r = Math.round(s.sun.r * 0.6)
@@ -1440,8 +1630,11 @@ export class Renderer {
       // pikseli düzensiz adım demekti. Ekran pikseli tampon ızgarasına düşmüyorsa küçük tamponda yumuşak örneklenir
       // İnceleme (19 Aralık 2026): Akıcı ve Otomatik-hafif kademede (tier < 2) tampon dünya çözünürlüğünde ve ekrana en yakın
       // komşuyla büyütülüyor; kesirli konumda yumuşak örneklenen katmanın kenar pikselleri her karede başka karışım alıp
-      // 3-5 cihaz pikselik bloklar hâlinde kırpışıyordu (yazılımla çizimde de pahalı). Orada eski davranış: tampon pikseline
-      // yuvarla, yumuşatma yok. Ekran pikseline oturtma zengin kademede
+      // 3-5 cihaz pikselik bloklar hâlinde kırpışıyordu. Tampon pikseline yuvarlamak da 3-4 px adım hatası bırakıyordu.
+      // Paralaks turu (19 Aralık 2026): o kademede katmanlar, bulut ve güneş tampona değil ana tuvale, ekran pikseline
+      // oturarak ve en yakın komşuyla basılır (`drawParallax`): adım hatası ≤ 1 px, örnekleme karışımı yok. Aşağıdaki yol
+      // zengin kademe, resimli şehir (yalnız yakın katman) ve İstanbul için
+      if (hdSky) this.drawParallax(w, s, hdX, hdY, camRef, drop, offX, offY)
       const sub = this.tier === 2 && this.bk < this.scale
       b.imageSmoothingEnabled = sub
       const sc = this.scale
@@ -1457,7 +1650,7 @@ export class Renderer {
           b.fillRect(0, y + LAYER_H, this.viewW, this.viewH - y - LAYER_H)
         }
       }
-      if (!painted && 'far' in this.layers) {
+      if (!painted && !hdSky && 'far' in this.layers) {
         drawLayer(this.layers.far, 0.12, 0.08, drop)
         // hava perspektifi: uzak katman gökyüzünün rengine yaslanır
         b.fillStyle = hexA(s.sky[2], 0.07)
@@ -1474,7 +1667,7 @@ export class Renderer {
       }
       // Resimli şehirde yerel yakın katman çizilmez: %44 saydam basıldığında resmin üstünde hayalet ev ve ağaç lekesi
       // bırakıyordu (13 Aralık 2026: İstanbul'da denizin üstünde evler, New York'ta nehrin üstünde yeşil leke)
-      if (!painted) drawLayer(this.layers.near, 0.45, 0.32, 0)
+      if (!painted && !hdSky) drawLayer(this.layers.near, 0.45, 0.32, 0)
       b.imageSmoothingEnabled = false
     }
 

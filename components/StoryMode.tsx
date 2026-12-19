@@ -1,8 +1,8 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CityPicker } from '@/components/CityPicker'
-import TravellerArt from '@/components/TravellerArt'
-import ArtPortrait from '@/components/ArtPortrait'
+import PortraitCard from '@/components/PortraitCard'
+import { PortraitTile } from '@/components/Portrait'
 import { Overlay, SectionTitle, displayName, ic } from '@/components/ui'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import type { LevelDef, Npc } from '@/game/types'
@@ -206,11 +206,9 @@ export function StoryTalk({ level, npc, hero, mask, onMeet, onAsk, onGift, onClo
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex justify-center p-2 short:p-1.5" role="dialog" aria-label={person.name}>
       <div className="rise pixel-panel pointer-events-auto flex max-h-[44dvh] w-full max-w-[780px] gap-3 overflow-y-auto p-3 short:max-h-[68dvh] short:gap-2 short:p-2">
-        <picture className="story-speaker">
-          <source media="(max-width: 520px), (max-height: 500px)" srcSet={`/resimler/yolcu/${person.look}.webp`} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/resimler/figur/${person.look}.webp`} alt="" />
-        </picture>
+        <span className="story-speaker">
+          <PortraitTile id={person.look} live />
+        </span>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <h3 className="font-display text-[18px] leading-tight text-cream short:text-[16px]">{person.name}</h3>
@@ -283,7 +281,7 @@ export default function MetView({ story, hero }: { story: StoryLog | undefined; 
                     <div className="flex items-center gap-2.5">
                       {met ? (
                         <button className="story-face" aria-expanded={art === id} aria-label={p.name + ' · ' + t('Karakter Çizimi')} onClick={() => setArt(art === id ? null : id)}>
-                          <ArtPortrait id={n.look} />
+                          <PortraitTile id={n.look} />
                         </button>
                       ) : <span className="story-face text-center font-display text-xl text-muted" aria-hidden>?</span>}
                       <div className="min-w-0 flex-1">
@@ -296,7 +294,7 @@ export default function MetView({ story, hero }: { story: StoryLog | undefined; 
                         </button>
                       )}
                     </div>
-                    {met && art === id && <TravellerArt id={n.look} name={p.name} />}
+                    {met && art === id && <PortraitCard id={n.look} name={p.name} />}
                     {gift && open === id && (
                       <p className="border-t-2 border-line/60 pt-1.5 text-[13px] leading-snug text-cream">
                         <strong className="mb-0.5 block font-display text-gold">{fill(talk.gift.title, L, hero)}</strong>

@@ -127,6 +127,19 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
     karışır (`dropRamp`; daha yavaşı "altta %45" testini düşürüyor). (3) Akıcı ve Otomatik-hafif kademede paralaks eski
     yuvarlamaya döndü (dünya çözünürlüklü tampon en yakın komşuyla büyütüldüğünden kesirli örnekleme blok blok kırpışıyordu);
     ekran pikseline oturtma yalnız zengin kademede. (4) Yeniden boyutlanmada `ftx`, `fty`, `lastTx`, `bossTx` sıfırlanır.
+  - **Değişti (19 Aralık 2026), paralaks turu:** Akıcı ve Otomatik-hafif kademede resimsiz şehirde (31 şehir ve Afyon) uzak, orta,
+    yakın katman, bulut ve güneş tampona değil ana tuvale basılır (`render.ts` `drawParallax`): katman ekran pikseline oturur ve
+    en yakın komşuyla büyür (dünya pikseli ölçek × ölçek blok olarak katı kayar, örnekleme karışımı ve blok kırpışması yok),
+    hava perspektifi örtüleri katman kopyasına bir kez işlenir (`parallaxStrips`, `source-atop`), tampon yakın katmanın tam opak
+    tabanına dek basılır, uzak/orta katmanın onun arkasında kalan satırları çizilmez, ön dolgu tamponda; süs ve ortam ikinci
+    geçişte saydam tampondan. İstanbul (Boğaz şeridi) ve resimli şehirler eski yolda. Ayrıca `pixelSnap` kesri `scale`e
+    yuvarlanınca bir sonraki dünya pikseline taşır: eskiden hdX - cx = 1 kalıyor, `layerShift` kesri 0 sandığından katman
+    o karede bir ölçek geri sıçrıyordu (zengin kademede de; `kamera-iz` aynı varsayımı tekrarladığı için görmüyordu). Tarayıcı
+    piksel ölçümü (yakın katman bandı, kaydırma eşleştirmesi, p95): Akıcı 3,7 → 0,7 px, zengin 7,0 → 1,0 px; `kamera-iz` katman
+    sütunları `eski`/`zenginEski`/`yeni`, bütün senaryolarda yeni ≤ 1,0. Maliyet (Akıcı, 1,16 Mpx, ölçek 4): `profile-render afyon`
+    ort 5,9-6,8 → 5,9-6,9 ms (gürültü içinde; `drawParallax` 0,3 ms); rAF'le sunulan karede `render()` 9 eşli ölçümün 9'unda
+    0,2-0,9 ms düşük (tam ekran ön dolgu ve örtülen satırlar gitti, ikinci tampon basımı geldi). Sunulmayan sıkı döngüde
+    ortalama yüksek çıkıyor, ölçüt olarak kullanma. Testler: `tests/camera.test.ts` "paralaks katmanları".
   - Ekrana basılan kamera `pixelSnap()` ile tuval pikseline oturur (zemin, katmanlar, nesneler aynı ızgara). **Değişti (19 Aralık 2026),
     tuval yoğunluğu:** bütçeye sığmayan ekranda `backingDpr` yoğunluğun tam bölenini seçer (bütçenin en az %40'ını kullanıyorsa): 1440×900
     Retina'da tuval 1,42 kat kesirli büyütülüyor, kaydırmada her kenar bir keskin bir yumuşak çizilip pırıldıyordu; şimdi 1 tuval pikseli = 2×2

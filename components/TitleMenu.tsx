@@ -6,8 +6,7 @@ import { ic } from '@/components/ui'
 
 import { ItemIcon } from '@/components/HudBits'
 import { hasPainting, scenePosition } from '@/game/paintings'
-import Portrait from '@/components/Portrait'
-import ArtPortrait from '@/components/ArtPortrait'
+import Portrait, { PortraitTile } from '@/components/Portrait'
 import HeroMini from '@/components/HeroMini'
 import type { Kit } from '@/game/accessories'
 import { CHARACTERS, CHARACTER_IDS, heroOpen, type CharacterId } from '@/game/characters'
@@ -282,7 +281,7 @@ export default function TitleMenu(props: {
             {/* yer yetmezse (uzun dil, büyük sayılar) dil düğmesi alt satıra iner: hiçbir şey üst üste binmez */}
             <div className="mt-2 flex items-center justify-between gap-x-1">
               <button type="button" className="traveller-link" aria-label={t('Karakterini Seç')} onClick={() => props.onScreen('character')}>
-                <span className="block h-7 w-7 shrink-0 rounded-full"><ArtPortrait id={props.hero.id} /></span>
+                <span className="block h-7 w-7 shrink-0 rounded-full"><PortraitTile id={props.hero.id} /></span>
                 {props.character ? props.hero.name : t('Karakter')}
                 <span aria-hidden>›</span>
               </button>

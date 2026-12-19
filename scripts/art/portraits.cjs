@@ -2,12 +2,14 @@
  * Portreler: game/portraitDraw.ts'in vektör büstlerini dosyaya basar.
  *   public/portreler/<kılık>.png          384x456  (skor kartpostalı; Portrait bileşeninde tuval çizilene dek görünen ilk kare)
  *   public/portreler/<kahraman>-<atkı>.png  dört yolcunun öteki atkı renkleriyle hâli (lib/extras.ts SCARVES; skor kartı `k` ile seçer)
+ *   public/portreler/buyuk/<kahraman>.png    960x1140, yalnız --indir ile (Hakkında sayfasındaki "Çizimi İndir"; betiksiz çalışır)
  * portraitDraw.ts, heroDraw.ts LOOKS ya da SCARVES değişince yeniden üret.
  *
  *   node scripts/art/portraits.cjs                 dosyaları üretir
  *   node scripts/art/portraits.cjs --yalniz=lina,teo  yalnız bu kılıkların dosyalarını üretir (öbürleri yerinde kalır)
  *   node scripts/art/portraits.cjs --foy [çıktı]   yalnız föy: bütün kılıklar büyük, küçük, yüz kırpımı, göz kırpma ve atkı renkleri
  *   node scripts/art/portraits.cjs --buyuk [çıktı] dört yolcu ve genç 440 px genişlikte yan yana, altta 40 px (ayrıntıya ve karışmaya bakmak için)
+ *   node scripts/art/portraits.cjs --indir         yalnız yedi yolcunun indirilecek büyük portresi (public/portreler/buyuk/)
  */
 const { chromium } = require('playwright')
 const esbuild = require('esbuild')
@@ -22,6 +24,11 @@ const big = process.argv.indexOf('--buyuk')
 const out = sheet >= 0 ? process.argv[sheet + 1] || '/tmp/seksek-portreler.png' : big >= 0 ? process.argv[big + 1] || '/tmp/seksek-portre-buyuk.png' : null
 const W = 384
 const H = 456
+const download = process.argv.includes('--indir')
+const BIG_W = 960
+const BIG_H = Math.round((BIG_W * 76) / 64)
+const HEROES = ['uktun', 'memo', 'lina', 'teo', 'defne', 'ayaz', 'lale']
+const quantize = (file) => execFileSync('python3', ['-c', 'import sys; from PIL import Image; p=sys.argv[1]; Image.open(p).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(p, optimize=True)', file])
 
 ;(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-portre-'))
@@ -30,10 +37,10 @@ const H = 456
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'silent' })
   fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><body style="margin:0;background:#2a2438"><canvas id="c"></canvas><script src="s.js"></script><script>
 const looks = Object.keys(S.LOOKS)
-window.one = (look, scarf) => {
-  const cv = document.createElement('canvas'); cv.width = ${W}; cv.height = ${H}
+window.one = (look, scarf, w = ${W}, h = ${H}) => {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h
   const sc = S.SCARVES.find((x) => x.id === scarf)
-  S.drawPortrait(cv.getContext('2d'), look, ${W}, ${H}, 0, { still: true, scarf: sc && sc.color, scarfS: sc && sc.shade })
+  S.drawPortrait(cv.getContext('2d'), look, w, h, 0, { still: true, scarf: sc && sc.color, scarfS: sc && sc.shade })
   return cv.toDataURL('image/png')
 }
 window.big = () => {
@@ -80,7 +87,17 @@ window.sheet = () => {
   const pg = await b.newPage({ viewport: { width: 1920, height: 900 } })
   pg.on('pageerror', (e) => console.log('HATA:', e.message))
   await pg.goto('file://' + path.join(dir, 'index.html'))
-  if (out) {
+  if (download) {
+    const target = path.join(root, 'public', 'portreler', 'buyuk')
+    fs.mkdirSync(target, { recursive: true })
+    for (const k of HEROES) {
+      const data = await pg.evaluate(([look, w, h]) => window.one(look, null, w, h), [k, BIG_W, BIG_H])
+      const file = path.join(target, `${k}.png`)
+      fs.writeFileSync(file, Buffer.from(data.split(',')[1], 'base64'))
+      quantize(file)
+      console.log('ok', `buyuk/${k}.png`)
+    }
+  } else if (out) {
     await pg.evaluate((b) => (b ? window.big() : window.sheet()), big >= 0)
     await (await pg.$('canvas')).screenshot({ path: out })
     console.log(out)
@@ -92,14 +109,14 @@ window.sheet = () => {
     const only = (process.argv.find((a) => a.startsWith('--yalniz=')) || '').slice(9).split(',').filter(Boolean)
     const want = (k) => !only.length || only.includes(k)
     const jobs = looks.filter(want).map((k) => [k, null])
-    for (const k of ['uktun', 'memo', 'lina', 'teo', 'defne', 'ayaz', 'lale'].filter(want)) for (const id of scarves.slice(1)) jobs.push([k, id])
+    for (const k of HEROES.filter(want)) for (const id of scarves.slice(1)) jobs.push([k, id])
     for (const [k, id] of jobs) {
       const name = id ? `${k}-${id}.png` : `${k}.png`
       const data = await pg.evaluate(([look, scarf]) => window.one(look, scarf), [k, id])
       const file = path.join(target, name)
       fs.writeFileSync(file, Buffer.from(data.split(',')[1], 'base64'))
       // düz renkli çizim: 256 renkli palet göze aynı görünür, dosya beşte birine iner
-      execFileSync('python3', ['-c', 'import sys; from PIL import Image; p=sys.argv[1]; Image.open(p).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(p, optimize=True)', file])
+      quantize(file)
       console.log('ok', name)
     }
   }

@@ -3,7 +3,7 @@
 import { cityImage, cityThumb } from '@/game/paintings'
 import { useEffect, useRef, useState } from 'react'
 import { fitName, ic } from '@/components/ui'
-import TravellerArt from '@/components/TravellerArt'
+import PortraitCard from '@/components/PortraitCard'
 import Portrait from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { sprite } from '@/game/art'
@@ -265,7 +265,7 @@ export default function About({ onClose, onPlay, heroName, best }: { onClose: ()
                   <li key={id} className={`about-card flex min-w-0 flex-col !p-3 ${shown ? 'sm:col-span-full' : ''}`}>
                     <div className="flex min-w-0 items-start gap-3">
                       <figure className={`polaroid relative w-[76px] shrink-0 !p-1.5 sm:w-[84px] ${k % 2 ? 'rotate-[2deg]' : 'rotate-[-2deg]'}`}>
-                        <Portrait id={id} className="w-full bg-ink" />
+                        <Portrait id={id} live={false} className="w-full bg-ink" />
                       </figure>
                       <div className="min-w-0 flex-1">
                         <p className="text-[12px] font-bold tracking-[0.14em] text-accent">{(en?.role ?? c.role).toLocaleUpperCase(lang)}</p>
@@ -281,7 +281,7 @@ export default function About({ onClose, onPlay, heroName, best }: { onClose: ()
                     {shown && (
                       <div className="mt-3 grid gap-3">
                         <p className="text-[14px] leading-relaxed text-muted">{en?.bio ?? c.bio}</p>
-                        <TravellerArt id={id} name={c.name} />
+                        <PortraitCard id={id} name={c.name} />
                       </div>
                     )}
                   </li>

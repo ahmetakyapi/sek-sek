@@ -630,7 +630,8 @@ export class Clouds {
     }
   }
 
-  draw(b: CanvasRenderingContext2D, vw: number, vh: number, t: number, cx: number) {
+  /** `look`: bulut görselinin yerine basılacak kopya (Akıcı kademede hava perspektifiyle tonlanmış, `Renderer.drawParallax`) */
+  draw(b: CanvasRenderingContext2D, vw: number, vh: number, t: number, cx: number, look?: (cv: HTMLCanvasElement) => CanvasImageSource) {
     const smoothing = b.imageSmoothingEnabled
     b.imageSmoothingEnabled = true
     const span = vw + 200
@@ -638,7 +639,7 @@ export class Clouds {
       const cv = p.image
       const x = ((((p.x * span + t * p.v - cx * 0.04) % span) + span) % span) - 160
       const width = cv.width / CLOUD_K
-      if (x + width > 0 && x < vw) b.drawImage(cv, x, p.y * vh, width, cv.height / CLOUD_K)
+      if (x + width > 0 && x < vw) b.drawImage(look ? look(cv) : cv, 0, 0, cv.width, cv.height, x, p.y * vh, width, cv.height / CLOUD_K)
     }
     b.imageSmoothingEnabled = smoothing
   }

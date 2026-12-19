@@ -3,6 +3,7 @@
 import { cityThumb } from '@/game/paintings'
 import { useEffect, useRef, useState } from 'react'
 import { BossFigure } from '@/components/Figures'
+import { PortraitTile } from '@/components/Portrait'
 import { ItemIcon, ThingIcon } from '@/components/HudBits'
 import { MedalBadge, SectionTitle, displayName, fitName, medalFor, ic } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
@@ -230,7 +231,7 @@ export default function Album({ save }: { save: Save }) {
                     <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                       {npcs.map((p) => (
                         <li key={p.name} className="flex gap-2.5 border-2 border-line bg-panel-2 px-2.5 py-2">
-                          <img src={`/resimler/yolcu/${p.look}.webp`} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                          <span className="block h-12 w-12 shrink-0 rounded-xl"><PortraitTile id={p.look} /></span>
                           <div className="min-w-0">
                             <p className="font-display text-[14px] leading-tight text-cream">{p.name}</p>
                             <p className="mt-0.5 text-[13px] leading-snug text-muted">“{p.text}”</p>

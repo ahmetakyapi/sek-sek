@@ -1,6 +1,7 @@
 'use client'
 
 import { isCharacterId } from '@/game/characters'
+import { PortraitTile } from '@/components/Portrait'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
 import { EmptyPodium, Medallion, PODIUM, PODIUM_NAME } from '@/components/Medallion'
@@ -90,8 +91,7 @@ export function Avatar({ name, hero }: { name: string; hero?: string | null }) {
   return (
     <span aria-hidden className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full font-display text-[15px] text-ink sm:h-10 sm:w-10 sm:text-[18px]" style={{ background: avatarColor(name), boxShadow: '0 0 0 2px rgba(0,0,0,0.35)' }}>
       {known ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/resimler/yolcu/${hero}.webp`} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+        <PortraitTile id={hero} />
       ) : (
         name.slice(0, 1).toLocaleUpperCase('tr')
       )}

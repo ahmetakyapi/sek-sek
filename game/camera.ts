@@ -697,13 +697,24 @@ export function camYRange(lh: number, vw: number, vh: number): [number, number] 
  * Ekrana basılan kamera (render.ts): tam dünya pikseli (düşük çözünürlüklü tamponlar ona çizilir) ve tuval pikseline
  * yuvarlanmış kesir. Ekran çözünürlüğündeki her çizim (zemin, karakter, nesneler) aynı ızgaraya oturur: katmanlar arası
  * yarım piksel kayma ve kaydırmada karo dikişi olmaz. [cx, cy, offX, offY, hdX, hdY]: cx/cy tam dünya pikseli, offX/offY
- * tuval pikseli (0..scale), hdX/hdY = cx + offX / scale.
+ * tuval pikseli (0..scale-1), hdX/hdY = cx + offX / scale.
+ * Değişti (19 Aralık 2026, paralaks turu): kesir yukarı yuvarlanıp `scale`e ulaşınca bir sonraki dünya pikseline taşınır.
+ * Eskiden offX = scale kalıyordu (ölçek 4'te kamera konumlarının %12,5'i): hdX - cx = 1 iken `layerShift` kesri hdX'ten
+ * (0) aldığından katmanlar o karede bir ölçek (4 cihaz pikseli) geri sıçrıyordu; tarayıcıdaki piksel ölçümü buldu.
  */
 export function pixelSnap(x: number, y: number, scale: number): [number, number, number, number, number, number] {
-  const cx = Math.floor(x)
-  const cy = Math.floor(y)
-  const offX = Math.round((x - cx) * scale)
-  const offY = Math.round((y - cy) * scale)
+  let cx = Math.floor(x)
+  let cy = Math.floor(y)
+  let offX = Math.round((x - cx) * scale)
+  let offY = Math.round((y - cy) * scale)
+  if (offX >= scale) {
+    cx += 1
+    offX = 0
+  }
+  if (offY >= scale) {
+    cy += 1
+    offY = 0
+  }
   return [cx, cy, offX, offY, cx + offX / scale, cy + offY / scale]
 }
 

@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CAM, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
-import { Renderer, backingDpr, sizeExact } from '../game/render'
+import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
 import { SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, settleWindow } from '../scripts/kamera-iz'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
@@ -984,5 +984,162 @@ describe('binilen tahta eski katman sırasında, ekran pikseline oturmuş', () =
   it('ekranda tahta yokken tek geçiş (ek blit yok)', () => {
     const log = frame(tall(60, (x, y) => (y >= 70 ? '#' : y === 69 && x === 4 ? 'P' : ' ')))
     expect(log.filter((o) => o.on === 'c' && o.op === 'drawImage').length).toBe(1)
+  })
+})
+
+/**
+ * Paralaks turu (19 Aralık 2026): Akıcı ve Otomatik-hafif kademede tampon dünya çözünürlüğünde ve ekrana en yakın komşuyla
+ * büyüdüğünden katman tampona çizilince ekrandaki yeri ancak bir ölçek (3-5 cihaz pikseli) adımla değişebiliyordu (adım
+ * hatası 3-4 px) ya da kesirli yumuşak örneklenince kenarı blok blok kırpışıyordu. Şimdi `drawParallax` katmanları ana
+ * tuvale ekran pikseline oturarak, en yakın komşuyla basar. Ayrıca `pixelSnap` kesri `scale`e yuvarlayınca taşımıyordu:
+ * hdX - cx = 1 iken `layerShift` kesri 0 sanıyor, katman o karede bir ölçek geri sıçrıyordu (zengin kademede de;
+ * tarayıcıda piksel eşleştirmesiyle ölçüldü: zengin 7 px, Akıcı 3,7 px → ≤ 1 px).
+ */
+describe('paralaks katmanları ekran pikseliyle kayar (adım hatası ≤ 1 px)', () => {
+  type Op = { on: 'b' | 'c'; op: string; args: unknown[]; style: string; smooth: boolean; tf: number[] }
+  function recorder(on: 'b' | 'c', log: Op[]) {
+    let style = ''
+    let smooth = true
+    let tf: number[] = [1, 0, 0, 1, 0, 0]
+    const target: Record<string, unknown> = {}
+    return new Proxy(target, {
+      get(_t, k) {
+        if (k === 'fillStyle') return style
+        if (k === 'imageSmoothingEnabled') return smooth
+        if (typeof k !== 'string') return undefined
+        if (k in target) return target[k]
+        return (...a: unknown[]) => {
+          if (k === 'setTransform') tf = a as number[]
+          log.push({ on, op: k, args: a, style, smooth, tf })
+        }
+      },
+      set(_t, k, v) {
+        if (k === 'fillStyle') style = String(v)
+        else if (k === 'imageSmoothingEnabled') smooth = !!v
+        else target[k as string] = v
+        return true
+      },
+    })
+  }
+  const VW = 360
+  const VH = 203
+  const SC = 4
+  const far = { width: 640, height: 300 }
+  const mid = { width: 640, height: 300 }
+  const near = { width: 640, height: 300 }
+  function renderer(log: Op[]) {
+    const r = Object.create(Renderer.prototype) as Record<string, unknown>
+    const layers = { far, mid, near }
+    Object.assign(r, {
+      b: recorder('b', log), ctx: recorder('c', log), buf: { width: VW, height: VH }, canvas: { width: VW * SC, height: VH * SC },
+      viewW: VW, viewH: VH, scale: SC, bk: 1, city: 'sevilla', clouds: null, t: 0, layers,
+      strips: {
+        of: layers,
+        far: { cv: far, top: 150, solid: 300, fill: 'far' },
+        mid: { cv: mid, top: 120, solid: 300, fill: 'mid' },
+        near: { cv: near, top: 60, solid: 240, fill: 'near' },
+      },
+    })
+    return r
+  }
+  const world = { level: { indoor: false } }
+  function frame(v: number, log: Op[], r = renderer(log)) {
+    const [, , offX, offY, hdX, hdY] = pixelSnap(v, 170.3, SC)
+    ;(r.drawParallax as (...a: unknown[]) => void).call(r, world, CITY.sevilla, hdX, hdY, 160, 12, offX, offY)
+    return log
+  }
+
+  it('Akıcı kademede kamera yavaş ve hızlı kayarken üç katmanın ekrandaki adımı idealden en çok 1 px sapar', () => {
+    for (const step of [0.037, 0.21, 0.37, 1.3, 2.9]) {
+      const prev = new Map<unknown, [number, number]>()
+      let worst = 0
+      for (let v = 100; v < 160; v += step) {
+        const log = frame(v, [])
+        for (const [cv, f] of [[far, 0.12], [mid, 0.25], [near, 0.45]] as const) {
+          const tiles = log.filter((o) => o.on === 'c' && o.op === 'drawImage' && o.args[0] === cv)
+          expect(tiles.length).toBeGreaterThan(0)
+          // en yakın komşu, tam sayı ekran pikseli, dünya pikseli = ölçek × ölçek blok
+          for (const t of tiles) {
+            expect(t.smooth).toBe(false)
+            expect(Number.isInteger(t.args[5]) && Number.isInteger(t.args[6])).toBe(true)
+            expect(t.args[7]).toBe(640 * SC)
+            expect(t.args[8]).toBe(((t.args[4] as number) * SC))
+          }
+          const x = tiles[0].args[5] as number
+          const p = prev.get(cv)
+          if (p) {
+            let d = x - p[0]
+            const LW = 640 * SC
+            d -= Math.round(d / LW) * LW
+            worst = Math.max(worst, Math.abs(d - -(v - p[1]) * f * SC))
+          }
+          prev.set(cv, [x, v])
+        }
+      }
+      expect(worst, `adım ${step}`).toBeLessThanOrEqual(1 + 1e-9)
+    }
+  })
+
+  it('sıra: örtülü gök tamponu → uzak → orta → yakın; tampon yakın katmanın opak tabanına dek basılır, sonra temizlenir', () => {
+    const log = frame(123.4, [])
+    const tints = log.filter((o) => o.on === 'b' && o.op === 'fillRect').map((o) => o.style)
+    expect(tints.slice(0, 2)).toEqual(['rgba(252,236,200,0.07)', 'rgba(252,236,200,0.04)'])
+    const blit = log.findIndex((o) => o.on === 'c' && o.op === 'drawImage' && (o.args[0] as { width: number }).width === VW)
+    const first = (cv: object) => log.findIndex((o) => o.on === 'c' && o.op === 'drawImage' && o.args[0] === cv)
+    expect(blit).toBeGreaterThan(log.findIndex((o) => o.on === 'b' && o.op === 'fillRect'))
+    expect(first(far)).toBeGreaterThan(blit)
+    expect(first(mid)).toBeGreaterThan(first(far))
+    expect(first(near)).toBeGreaterThan(first(mid))
+    const clear = log.findIndex((o) => o.on === 'b' && o.op === 'clearRect')
+    expect(clear).toBeGreaterThan(log.map((o) => o.op === 'drawImage' && o.args[0] === near).lastIndexOf(true))
+    // yakın katmanın opak tabanı (satır 240) ve altı ekranı örter: tampon, uzak ve orta katman oradan aşağı çizilmez
+    const nearTile = log[first(near)]
+    const cut = (nearTile.args[6] as number) + (240 - 60) * SC
+    const b = log[blit].args
+    expect((b[6] as number) + (b[8] as number)).toBeLessThanOrEqual(cut + SC)
+    for (const cv of [far, mid]) {
+      for (const o of log.filter((q) => q.on === 'c' && q.op === 'drawImage' && q.args[0] === cv)) {
+        expect((o.args[6] as number) + (o.args[8] as number)).toBeLessThanOrEqual(cut + SC)
+      }
+    }
+    // güneş ekran pikseline oturur, hava perspektifiyle tonlanmış
+    const sun = log.filter((o) => o.on === 'c' && o.op === 'fillRect' && o.style.startsWith('rgba(255,242,'))
+    expect(sun.length).toBeGreaterThan(0)
+    expect(Number.isInteger(sun[0].tf[4]) && Number.isInteger(sun[0].tf[5]) && sun[0].tf[0] === SC).toBe(true)
+    // ana tuval sonraki çizimler için birim dönüşüme döner
+    expect(log.filter((o) => o.on === 'c' && o.op === 'setTransform').at(-1)!.args).toEqual([1, 0, 0, 1, 0, 0])
+  })
+
+  it('pixelSnap kesri taşır: zengin kademede de (layerShift) katman bir ölçek sıçramaz', () => {
+    for (const scale of [3, 4, 5]) {
+      let prev = NaN
+      let pv = NaN
+      for (let v = 100; v < 104; v += 0.011) {
+        const [cx, , offX, , hdX] = pixelSnap(v, 0, scale)
+        expect(offX).toBeLessThan(scale)
+        expect(cx).toBe(Math.floor(hdX + 1e-9))
+        // zengin kademe: tamponda layerShift, tampon ekrana -offX ötelenir
+        const screen = layerShift(hdX, 0.45, scale) * scale - offX
+        if (!Number.isNaN(prev)) expect(Math.abs(screen - prev - -(v - pv) * 0.45 * scale), `${scale} ${v}`).toBeLessThanOrEqual(1 + 1e-6)
+        prev = screen
+        pv = v
+      }
+    }
+  })
+
+  it('satır taraması ve renk tonlaması örtüyü sonradan sermekle aynı', () => {
+    const W = 3
+    const H = 5
+    const px = new Uint8ClampedArray(W * H * 4)
+    const alpha = [[0, 0, 0], [0, 40, 0], [255, 255, 200], [255, 255, 255], [255, 255, 255]]
+    alpha.forEach((row, y) => row.forEach((a, x) => (px[(y * W + x) * 4 + 3] = a)))
+    expect(opaqueRows(px, W, H)).toEqual({ top: 1, solid: 3 })
+    expect(opaqueRows(new Uint8ClampedArray(W * H * 4), W, H)).toEqual({ top: H, solid: H })
+    // #c8a490 üstüne 0,07 sonra 0,04 #fcecc8 örtüsü
+    const over = (v: number, t: number, a: number) => v + (t - v) * a
+    const exp = [0xc8, 0xa4, 0x90].map((v, i) => Math.round(over(Math.round(over(v, [0xfc, 0xec, 0xc8][i], 0.07)), [0xfc, 0xec, 0xc8][i], 0.04)))
+    expect(tintCss(tintCss('#c8a490', '#fcecc8', 0.07), '#fcecc8', 0.04)).toBe(`rgba(${exp.join(',')},1)`)
+    // saydam renk saydamlığını korur
+    expect(tintCss('rgba(255,220,140,0.34)', '#000000', 0.5)).toBe('rgba(128,110,70,0.34)')
   })
 })

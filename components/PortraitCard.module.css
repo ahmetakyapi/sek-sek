@@ -1,0 +1,71 @@
+.art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0d1428;
+  box-shadow: 0 0 0 1px #efc7914d;
+}
+.window {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 224px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 60%, #22355a, #15243e 70%);
+}
+/* portre penceresinin yüksekliği esnek (min-height + flex): kutuyu mutlak konumla doldurur, büst sığdırılır */
+.window > span { position: absolute; inset: 0; }
+.art figcaption { display: flex; gap: 6px; padding: 7px; align-items: center; }
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-inline: 6px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--color-cream);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.art figcaption .save {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--color-gold);
+  background: #f8c36b16;
+}
+.save:disabled { opacity: .5; }
+.save:enabled:hover { background: #f8c36b30; }
+.error { position: absolute; inset: auto 10px 60px; font-size: 13px; background: #0c142be8; padding: 7px; border-radius: 8px; }
+@container (max-width: 218px) {
+  .save span { display: none; }
+  .art figcaption { padding: 5px; gap: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .window > span { animation: reveal .28s ease-out both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (max-width: 680px) and (min-height: 501px) {
+  .window { min-height: clamp(154px, 29dvh, 286px); }
+}
+@media (max-height: 500px) {
+  .window { min-height: 108px; }
+  .art figcaption { padding: 4px; gap: 3px; }
+  .art figcaption .save { min-height: 32px; }
+  .save span { display: none; }
+}

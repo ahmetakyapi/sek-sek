@@ -46,7 +46,9 @@ Sütunların eşit bitmesi yetmez: kısa sütunun altında büyük boş alan kal
   metin üstüne gelince/dokununca notta (`hero-locked-note`) ve `title`/`aria-label`da. İlerlemesiz koşul ("Atina'yı Bitir") kartta kalır.
 Bakış: `node scripts/audit-menus.cjs --goster` görüntülerinde her sütunun dibine bak; boşluk varsa ekranın verisinden ne gösterilebileceğini düşün.
 
-**Yolcu galerisi.** `TravellerArt` tam boy çizim, portre ve oynanabilir kişilerde kapak sunar. PNG çizim dosyasıdır.
+**Yolcu galerisi.** `PortraitCard` oyunun vektör portresini pencereye sığdırıp canlı çizer, PNG düğmesi büyük portreyi indirir.
+Değişti (19 Aralık 2026, sahibin kararı): eskiden `TravellerArt` yapay zekâ resimleriyle tam boy, portre ve kapak sunuyordu; resimler oyundaki
+karakterle tutmuyordu. Ayrıntı `cizim.md` "Yolcu çizimi".
 Giyilen kombini Mağaza, oyun ve canlı `Portrait` gösterir. Hikâye Gezisi konuşmasında yer darsa kare portre kullanılır.
 Defterde tanışılmış kişiye dokununca aynı galeri açılır. Çizimi görmek kilit veya cüzdanı değiştirmez.
 

@@ -11,6 +11,13 @@ interface ScarfColor {
   shade: string
 }
 
+/**
+ * Kutuya oturtma: verilmezse tuval kutunun kendisidir (portre kutuya göre kırpılır). `cover` / `contain`: tuval büstün
+ * 64:76 oranında, kutuyu örten ya da kutuya sığan boyda çizilir, CSS `object-fit` aynı kırpımı yapar; durağan PNG'nin
+ * `<img>`i ile canlı tuval aynı kadrajı gösterir.
+ */
+type Fit = 'cover' | 'contain'
+
 /** sunucuda useLayoutEffect uyarı verir; tarayıcıda boyamadan önce çalışsın diye o */
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -42,7 +49,7 @@ function keepFrame(key: string, from: HTMLCanvasElement) {
  * İlk kare boyamadan önce çizilir (önbellekte varsa oradan basılır): tuval hiçbir karede boş görünmez.
  * Saniyede ~24 kare yeter; hareket azaltma seçiliyse tek kare çizilir, yalnız boyut değişince yenilenir.
  */
-function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null, kit: Kit = NO_KIT, frozen = false, transparent = false) {
+function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null, kit: Kit = NO_KIT, frozen = false, transparent = false, fit?: Fit) {
   const ref = useRef<HTMLCanvasElement>(null)
   // kombin nesnesi her çizimde yeni olabilir: yeniden kurulum yalnız içeriği değişince (anahtar)
   const key = kitKey(kit)
@@ -61,8 +68,15 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     const t0 = performance.now()
     const draw = (now: number) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 3)
-      const w = Math.round(cv.clientWidth * dpr)
-      const h = Math.round(cv.clientHeight * dpr)
+      let bw = cv.clientWidth
+      let bh = cv.clientHeight
+      if (fit && bw && bh) {
+        const k = fit === 'cover' ? Math.max(bw / 64, bh / 76) : Math.min(bw / 64, bh / 76)
+        bw = 64 * k
+        bh = 76 * k
+      }
+      const w = Math.round(bw * dpr)
+      const h = Math.round(bh * dpr)
       if (!w || !h) return
       const resized = cv.width !== w || cv.height !== h
       if (!resized && (still ? last >= 0 : now - last < 40)) return
@@ -118,7 +132,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
       resize.disconnect()
       if (!frozen) reduced.removeListener(motion)
     }
-  }, [look, face, color, shade, key, frozen, transparent])
+  }, [look, face, color, shade, key, frozen, transparent, fit])
   return ref
 }
 
@@ -126,9 +140,9 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
  * Büst portre (64:76). `id` oynanan karakter ya da şehir insanı kılığıdır; `scarf` verilirse oyuncunun seçtiği
  * atkı rengi, `accessory` verilirse Mağaza kombini giydirilir. Tuval çizilene dek (ve betiksiz)
  * public/portreler'deki hazır kare görünür (aksesuarlı ya da atkılı portrede görünmez: hazır kare aksesuarsızdır).
+ * `live={false}`: yalnız hazır kare (çok portreli sayfa: Hakkında); atkı ya da kombinle kullanılmaz.
  */
-export default function Portrait({ id, className = '', scarf, accessory, transparent = false }: { id: Look; className?: string; scarf?: ScarfColor | null; accessory?: Kit; transparent?: boolean }) {
-  const ref = usePortraitCanvas(id, false, scarf, accessory, false, transparent)
+export default function Portrait({ id, className = '', scarf, accessory, transparent = false, live = true }: { id: Look; className?: string; scarf?: ScarfColor | null; accessory?: Kit; transparent?: boolean; live?: boolean }) {
   const name = isCharacterId(id) ? CHARACTERS[id].name : null
   return (
     <span
@@ -138,7 +152,29 @@ export default function Portrait({ id, className = '', scarf, accessory, transpa
       aria-label={name ? `${name} portresi` : undefined}
       aria-hidden={name ? undefined : true}
     >
-      <canvas ref={ref} className="absolute inset-0 h-full w-full" />
+      {live && <PortraitCanvas id={id} scarf={scarf} accessory={accessory} transparent={transparent} className="absolute inset-0 h-full w-full" />}
+    </span>
+  )
+}
+
+function PortraitCanvas({ id, scarf, accessory, transparent = false, fit, className }: { id: Look; scarf?: ScarfColor | null; accessory?: Kit; transparent?: boolean; fit?: Fit; className: string }) {
+  const ref = usePortraitCanvas(id, false, scarf, accessory, false, transparent, fit)
+  return <canvas ref={ref} className={className} />
+}
+
+/**
+ * Kutuyu dolduran büst (19 Aralık 2026, sahibin kararı: yapay zekâ resimleri yerine oyunun kendi vektör portresi). Kare ya da
+ * yatay kutuda (gösterge pulu, defter yüzü, yolcu kartı) varsayılan `cover`, kadraj tepeden; büyük galeri penceresinde `contain`.
+ * Hep public/portreler'deki durağan PNG basılır; `live` verilirse üstünde aynı kadrajda, cihaz çözünürlüğünde canlı tuval
+ * çizilir. Çok portreli ekranda (yolcu seçici, Hakkında, defter) yalnız seçili portre canlıdır.
+ */
+export function PortraitTile({ id, live = false, fit = 'cover', alt = '', className = '' }: { id: Look; live?: boolean; fit?: Fit; alt?: string; className?: string }) {
+  const place = `absolute inset-0 h-full w-full ${fit === 'cover' ? 'object-cover object-top' : 'object-contain'}`
+  return (
+    <span className={`relative block h-full w-full overflow-hidden rounded-[inherit] ${className}`} role={alt ? 'img' : undefined} aria-label={alt || undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarımda (iOS) next/image iyileştirmesi yok; PNG zaten boyutunda */}
+      <img src={`/portreler/${id}.png`} alt="" width={384} height={456} decoding="async" draggable={false} className={place} />
+      {live && <PortraitCanvas id={id} fit={fit} className={place} />}
     </span>
   )
 }

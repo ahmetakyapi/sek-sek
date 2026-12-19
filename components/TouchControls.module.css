@@ -167,17 +167,18 @@
   to { opacity: 0; transform: scale(1.36); }
 }
 
-/* Short landscape phone (the walking line sits at ~83% of the height): small, quiet controls in the bottom band and the corners.
+/* Short landscape phone (the walking line sits at ~83% of the height): compact controls in the bottom band and the corners.
+   Değişti (19 Aralık 2026): sahibin telefonunda tuşlar küçük kaldı; 64/58/76 → 84/76/100 px, büyük seçenek 96/86/116, boşta daha belirgin.
    Visual size shrinks, the catch zones above stay large. Idle faint, full while touched. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .controls { --edge: max(10px, env(safe-area-inset-right)); --base: max(6px, env(safe-area-inset-bottom)); --jump: 64px; --dash: 58px; --stick: 76px; }
-  .controls[data-big='true'] { --jump: 76px; --dash: 68px; --stick: 100px; }
-  .dial { bottom: max(4px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); opacity: .38; }
+  .controls { --edge: max(10px, env(safe-area-inset-right)); --base: max(6px, env(safe-area-inset-bottom)); --jump: 84px; --dash: 76px; --stick: 100px; }
+  .controls[data-big='true'] { --jump: 96px; --dash: 86px; --stick: 116px; }
+  .dial { bottom: max(4px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); opacity: .5; }
   .dial[data-held] { opacity: 1; }
-  .jump { bottom: 8px; padding: 5px; font-size: 11px; }
-  .dash { padding: 5px; font-size: 10px; }
-  .actions button .face { opacity: .42; }
-  .actions [data-ready='false'] .face { opacity: .3; }
+  .jump { bottom: 8px; padding: 5px; font-size: 13px; }
+  .dash { padding: 5px; font-size: 12px; }
+  .actions button .face { opacity: .6; }
+  .actions [data-ready='false'] .face { opacity: .4; }
   .actions [aria-pressed='true'] .face { opacity: 1; }
   .face { gap: 0; }
 }
