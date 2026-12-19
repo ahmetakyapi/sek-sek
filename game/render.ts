@@ -22,7 +22,7 @@ import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrain
 import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
-import { CAM, camYRange, clampCam, cutTarget, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
+import { CAM, camYRange, clampCam, cutTarget, kickOffset, observe, pixelSnap, shakeOffset, stepCamera, type CamState } from './camera'
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
@@ -370,7 +370,7 @@ export class Renderer {
 
   /** Far respawn or portal: the camera cuts to the player (short fade in), nearby targets glide on the spring instead. */
   private cutCamera(w: World, near: number) {
-    const to = cutTarget(w, this.cam, this.viewW, this.viewH, near)
+    const to = this.withCamPlayer(w, () => cutTarget(w, this.cam, this.viewW, this.viewH, near, this.still))
     if (!to) return
     ;[this.camX, this.camY] = to
     this.cam = { x: this.camX, y: this.camY }
@@ -379,6 +379,9 @@ export class Renderer {
 
   /** Her fizik adımından ÖNCE çağrılır: hareketli her şeyin konumunu saklar. */
   capture(w: World) {
+    // kameranın yola bağlı durumu (basılan yükseklik, ölü bölge, bakış yönü) fizik adımında da izlenir: düşük Hz'de bir adımlık
+    // yere değiş kaçmaz, kadraj her Hz'de aynı yoldan gider (game/camera.ts observe)
+    if (!this.photo) this.withCamPlayer(w, () => observe(w, this.cam, this.viewW))
     const keep = (o: { x: number; y: number }) => {
       const q = this.prev.get(o)
       if (q) {
@@ -783,10 +786,10 @@ export class Renderer {
       case 'warp':
         this.dashTrail.clear()
         this.partnerTrail.clear()
-        // Kamera meydana kesilir. Ekran flaşı yerine kapının ışığı varış noktasında açılır.
-        this.camX = p.x - this.viewW / 2
-        this.camY = p.y - this.viewH * 0.55
-        this.cam = { x: this.camX, y: this.camY }
+        // Kamera meydana kesilir (takip hedefinin kendisine: kesmeden sonra kadraj bir de kaymaz). Ekran flaşı yerine kapının
+        // ışığı varış noktasında açılır.
+        this.cutCamera(w, 0)
+        this.cutFade = 0
         this.warpAt = this.t
         break
       case 'charm':
@@ -1282,6 +1285,23 @@ export class Renderer {
     return { w: this.viewW, h: this.viewH }
   }
 
+  /** co-op: kamera iki oyuncunun ortasına bakar (oyuncu kaydı bu hesap için geçici olarak orta noktaya çekilir) */
+  private withCamPlayer<R>(w: World, fn: () => R): R {
+    const q = w.partner
+    const p = w.player
+    if (!q || q.dead || p.dead) return fn()
+    const keepX = p.x
+    const keepY = p.y
+    p.x = (p.x + q.x) / 2
+    p.y = Math.min(p.y, q.y) + Math.abs(p.y - q.y) * 0.35
+    try {
+      return fn()
+    } finally {
+      p.x = keepX
+      p.y = keepY
+    }
+  }
+
   private clampCam(w: World) {
     ;[this.camX, this.camY] = clampCam(w, this.camX, this.camY, this.viewW, this.viewH)
   }
@@ -1317,21 +1337,7 @@ export class Renderer {
     } else {
       this.cam.x = this.camX
       this.cam.y = this.camY
-      // co-op: kamera iki oyuncunun ortasına bakar (oyuncu kaydı bu hesap için geçici olarak orta noktaya çekilir)
-      const q = w.partner
-      const p = w.player
-      const mid = q && !q.dead && !p.dead
-      const keepX = p.x
-      const keepY = p.y
-      if (mid) {
-        p.x = (p.x + q.x) / 2
-        p.y = Math.min(p.y, q.y) + Math.abs(p.y - q.y) * 0.35
-      }
-      stepCamera(w, this.cam, dt, this.viewW, this.viewH, this.still)
-      if (mid) {
-        p.x = keepX
-        p.y = keepY
-      }
+      this.withCamPlayer(w, () => stepCamera(w, this.cam, dt, this.viewW, this.viewH, this.still))
       this.camX = this.cam.x
       this.camY = this.cam.y
     }
@@ -1346,12 +1352,7 @@ export class Renderer {
     sx -= this.kick.dx * kk
     sy -= this.kick.dy * kk
     // kamera kesirli kayar: düşük çözünürlüklü katmanlar tam piksele çizilir, ekrana basılırken kesir kadar ötelenir
-    const cx = Math.floor(this.camX + sx)
-    const cy = Math.floor(this.camY + sy)
-    const offX = Math.round((this.camX + sx - cx) * this.scale)
-    const offY = Math.round((this.camY + sy - cy) * this.scale)
-    const hdX = cx + offX / this.scale
-    const hdY = cy + offY / this.scale
+    const [cx, cy, offX, offY, hdX, hdY] = pixelSnap(this.camX + sx, this.camY + sy, this.scale)
 
     // arka tampon bk katı çözünürlükte; çizimler dünya pikseliyle konuşur
     this.fitBack()
@@ -13198,9 +13199,21 @@ export { PIXEL_BUDGET }
  * Tuvalin arka çözünürlük oranı: ekranın yoğunluğu (deviceDpr) ama kare başına PIXEL_BUDGET'ı aşmadan, en az 1.
  * Retina, 4K ve DPR 3 telefonlarda tam yoğunlukta çizmek boyama yükünü 2-3 katına çıkarıp kare kaçırtıyordu.
  * Kanıt: tests/perf.test.ts (bilinen ekranlar) ve scripts/verify-perf.cjs (üretim derlemesinde kare kaçırma).
+ *
+ * Tam sayı eşleşme (19 Aralık 2026): bütçeye sığmayan ekranda kesirli oran (1440×900 Retina'da 1,42) tuvali tarayıcıya
+ * kesirli büyütürdü; kamera her kare bir tuval pikseli kayarken kenarlar bir keskin bir yumuşak (1-2 ara ton piksel) çizilip
+ * kaydırmada pırıldıyordu. Yoğunluğun tam böleni (2 → 1, 3 → 1,5) bütçenin en az %40ını kullanıyorsa o seçilir: bir tuval
+ * pikseli tam 2×2 cihaz pikseli, kaydırma pürüzsüz. Bölen bütçenin %40ından azına düşüyorsa (DPR 3 telefon yatay) keskinlik için kesirli oran kalır.
  */
 export function backingDpr(cssW: number, cssH: number, deviceDpr: number) {
-  return Math.max(1, Math.min(deviceDpr, Math.sqrt(PIXEL_BUDGET / Math.max(1, cssW * cssH))))
+  const area = Math.max(1, cssW * cssH)
+  const fit = Math.max(1, Math.min(deviceDpr, Math.sqrt(PIXEL_BUDGET / area)))
+  if (fit >= deviceDpr) return fit
+  for (let k = 2; deviceDpr / k >= 1; k++) {
+    const d = deviceDpr / k
+    if (d * d * area <= PIXEL_BUDGET) return d * d * area >= PIXEL_BUDGET * 0.4 ? d : fit
+  }
+  return fit
 }
 
 /** Ayaklar 12×14 çarpışma kutusunun tabanında kalır. İki karoluk açıklığın yüksekliği 32. */

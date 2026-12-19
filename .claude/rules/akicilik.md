@@ -13,6 +13,7 @@ paths:
   - "tests/perf.test.ts"
   - "scripts/verify-perf.cjs"
   - "scripts/verify-frames.cjs"
+  - "scripts/kamera-iz.ts"
 ---
 
 # Akıcılık (kalıcı kural)
@@ -71,6 +72,28 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
 - **Kamera telefonda sakin.** Bakış payı ekrana orantılı (`frameShape`), dönüşte yumuşakça kayar (`leadSpring`); ölü bölge
   kameraya değil hedefe uygulanır (`anchor`): ufak adımlar ve eşikte titreyen joystick kadrajı oynatmaz. Joystick'in yön eşiği
   pay ile çalışır (basmak 0,28, bırakmak 0,18). Sarsıntı küçük ekranda orana göre küçülür.
+- **Kamera sakin ve her Hz'de aynı (19 Aralık 2026, kullanıcı: "kamera çok göz yoruyor, tutarlı olsun").** Ölçmeden kamera
+  değiştirme: `npx tsx scripts/kamera-iz.ts [senaryo] [--hz 30,60,120] [--ekran telefon,masaustu]` çözücünün (boss'ta boss botunun)
+  gerçek yolunu oyun döngüsüyle oynatır; hız, ivme, sarsıntı, salınım (dakikada yön değişimi), duruşta oturma ve aşım, kenar bandı,
+  960 Hz'e fark verir. Bulunan ve düzeltilenler (eşikleri `tests/camera.test.ts` "kamera izi"):
+  - Yola bağlı durum (basılan yükseklik, ölü bölge çapası, bakış yönü) `observe()` ile **fizik adımında** da izlenir (`Renderer.capture`):
+    yalnız çizilen karede bakılınca 30-60 Hz'de bir adımlık yere değiş kaçıyor, kadraj 960 Hz'dekinden 35-130 px ayrı yola giriyordu (şimdi ≤10).
+    `turnHold` süresi dünya saatiyle (`dirAt`).
+  - Sıradan zıplama kadrajı oynatmaz: aşağı bakış basılan yükseklikten ölçülür (havada altındaki boşluk uçurum sanılıyordu), düşüşte aşağı
+    bakış ve alt bandın kalkması yalnız basılan yerden aşağı inerken, hızlı yükselişte yukarı açılma yalnız bir zıplamadan (3,5 karo) yükseğe çıkınca.
+    Düz yolda zıplarken dikey oynama 3-9 → 0 px. **Değişti (19 Aralık 2026):** dikey öne gidiş (`chaseFeed`) anlık hıza değil yumuşatılmış hıza
+    (`svy`, `feedRise`/`feedKeep`) bakar; inişte hız sıfırlanınca hedef 45 px geri sıçrıyordu. Çeviklik iki oran arasında sürekli karışır.
+  - Hedef yaya girmeden bölüm sınırına çekilir: kadraj bölüm dibine 170-230 px/sn hızla çarpıp tek karede duruyordu.
+  - **Değişti (19 Aralık 2026):** koşu bakış payının hız kısmı durunca geri çekilmez (o yöndeki en yüksek hız tutulur, ters yöne koşunca yenilenir);
+    her duruşta kadraj 5-11 px geri tepiyordu.
+  - Kesme (uzak doğuş, portal, meydan kapısı) takip hedefinin kendisine yapılır, kesmeden sonra kadraj bir de kaymaz; meydan kapısı da `cutTarget`.
+  - **Değişti (19 Aralık 2026), boss kadrajı:** karakter her zaman kenar payının içinde (sığmayan boss kenardan taşar; eskiden telefonda
+    karelerin %25'inde karakter kenar bandındaydı), orta `CAM.bossWindow` kadar kaymadıkça kadraj durur, yatay da yayla izlenir.
+  - Dash'te yatay üssün anlık değişmesi (dash başında kadraj hızı karakterle birlikte sıçrar) bilerek kaldı: karakter ekranda yerinde durur.
+  - Ekrana basılan kamera `pixelSnap()` ile tuval pikseline oturur (zemin, katmanlar, nesneler aynı ızgara). **Değişti (19 Aralık 2026),
+    tuval yoğunluğu:** bütçeye sığmayan ekranda `backingDpr` yoğunluğun tam bölenini seçer (bütçenin en az %40'ını kullanıyorsa): 1440×900
+    Retina'da tuval 1,42 kat kesirli büyütülüyor, kaydırmada her kenar bir keskin bir yumuşak çizilip pırıldıyordu; şimdi 1 tuval pikseli = 2×2
+    cihaz pikseli. DPR 3 telefon yatayda bölen çok düşük çözünürlük verdiğinden kesirli oran (~1,07) kaldı.
 - **Efekt sesleri yumuşak.** Efekt dizileri setTimeout'la değil ses saatine (`at`) göre zamanlanır. Kare ve testere dalga efektte kullanılmaz (bip, yapışkan tuş uyarısı gibi duyuluyordu); efektler
   alçak geçiren süzgeçten geçer, aynı efekt 60 ms içinde ikinci kez çalmaz (`tests/music.test.ts` bekler).
 - **Grafikler** Ayarlar ve Mola'dan değişir. `game/graphics.ts` içindeki `auto` (Otomatik), `smooth` (Akıcı) ve `rich` (Ayrıntılı)

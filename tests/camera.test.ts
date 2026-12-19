@@ -6,7 +6,9 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CAM, approach, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, landingY, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
+import { CAM, approach, bossFrame, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, landingY, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
+import { backingDpr } from '../game/render'
+import { SCREENS, hzGap, measure, recordSolver, replay } from '../scripts/kamera-iz'
 import { LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { emptyInput } from '../game/types'
@@ -321,6 +323,8 @@ function drive(level: typeof LEVELS[0], hz: number, secs: number, [vw, vh]: [num
   for (let t = 0; t < secs; t += 1 / hz) {
     acc += 1 / hz
     while (acc >= STEP) {
+      // Renderer.capture: kameranın yola bağlı durumu her fizik adımında
+      observe(w, cam, vw)
       w.step(STEP, { ...emptyInput(), ...input(steps, w) })
       w.events.length = 0
       steps++
@@ -506,6 +510,158 @@ describe('kısa ve geniş ekranda yürüyüş çizgisi aşağıda (telefon yatay
         if (!w.player.grounded && w.player.vy > 120) minBelow = Math.min(minBelow, cam.y + 208 - (w.player.y + w.player.h))
       })
       expect(minBelow / 208, `${hz} Hz`).toBeGreaterThan(0.4)
+    }
+  })
+})
+
+/**
+ * 19 Aralık 2026 kamera turu ("kamera göz yoruyor"): ölçüm aracı `scripts/kamera-iz.ts` çözücünün gerçek bölüm yolunu oyun
+ * döngüsüyle 30/60/120 Hz'de oynatır. Önce/sonra: dikey salınım masaüstünde dakikada 41 → 23, kare başına dikey hız sıçraması
+ * (bölüm dibine çarpma) 160-170 → ~30 px/sn, 960 Hz'e fark 30 Hz'de 35-130 → ≤10 px, duruşta geri tepme 5-11 → 0 px, düz yolda
+ * zıplarken kadraj 3-9 → 0 px, boss dövüşünde karakter kenar bandında karelerin %25'i → %8. Eşikler bu ölçümün kalıcı hâlidir.
+ */
+describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
+  const flat = lv(tall(300, (x, y) => (y >= 70 ? '#' : y === 69 && x === 20 ? 'P' : ' ')))
+  const DESK: [number, number] = [341, 214]
+  const PHONE: [number, number] = [221, 476]
+
+  it('düz yolda koşup zıplarken kadraj dikeyde kımıldamaz (eskiden 3-9 px)', () => {
+    for (const view of [DESK, PHONE, VIEWS.landscape]) for (const hz of [60, 144]) {
+      let lo = Infinity
+      let hi = -Infinity
+      drive(flat, hz, 8, view, (s) => ({ right: true, jumpPressed: s % 90 === 30, jump: s % 90 >= 30 && s % 90 < 50 }), (_w, cam, t) => {
+        if (t > 1) {
+          lo = Math.min(lo, cam.y)
+          hi = Math.max(hi, cam.y)
+        }
+      })
+      expect(hi - lo, `${hz} Hz ${view}`).toBeLessThan(0.5)
+    }
+  })
+
+  it('koşup durunca kadraj geri tepmez, yarım saniyede oturur (eskiden 5-11 px geri)', () => {
+    for (const view of [DESK, PHONE]) for (const hz of [60, 144]) {
+      const xs: { t: number; x: number }[] = []
+      drive(flat, hz, 5, view, (s) => ({ right: s < 240 }), (_w, cam, t) => xs.push({ t, x: cam.x }))
+      const after = xs.filter((f) => f.t > 2)
+      const end = after[after.length - 1].x
+      expect(Math.max(...after.map((f) => f.x)) - end, `${hz} Hz ${view}`).toBeLessThan(0.5)
+      // duruştan (2 sn) sonra 0,6 sn içinde son yerine yarım piksel yakın
+      expect(Math.abs(after.find((f) => f.t > 2.6)!.x - end), `${hz} Hz ${view}`).toBeLessThan(0.5)
+    }
+  })
+
+  it('bölüm dibine düşerken kadraj sınıra yavaşlayarak oturur, tek karede durmaz', () => {
+    // yüksek çıkıntıdan bölümün dibine atlayış: kamera alt sınıra dayanır
+    const drop = lv(Array.from({ length: 24 }, (_, y) => (y === 6 ? 'P'.padEnd(60) : y === 7 ? '#####'.padEnd(60) : y >= 22 ? '#'.repeat(60) : ' '.repeat(60))))
+    for (const hz of [60, 120, 240]) {
+      let prevV = 0
+      let prevY: number | undefined
+      let worst = 0
+      drive(drop, hz, 3, DESK, (_s, w) => ({ right: w.player.x < 6 * 16 }), (_w, cam) => {
+        if (prevY !== undefined) {
+          const v = (cam.y - prevY) * hz
+          worst = Math.max(worst, Math.abs(v - prevV))
+          prevV = v
+        }
+        prevY = cam.y
+      })
+      // kare başına hız değişimi (px/sn): eskiden sınıra 170-230 px/sn ile çarpıp tek karede duruyordu
+      expect(worst, `${hz} Hz`).toBeLessThan(60)
+    }
+  })
+
+  it('tek adımlık yere değiş her Hz’de görülür: kadraj 30 Hz’de de aynı yükseklikten kurulur', () => {
+    // basamaklı yol: karakter sağa koşup zıplar, her basamağa bir an değip yeniden zıplar
+    const steps = lv(tall(120, (x, y) => (y >= 70 - Math.floor(Math.max(0, x - 20) / 6) && x >= 20 ? '#' : y >= 70 ? '#' : y === 69 && x === 4 ? 'P' : ' ')))
+    const path = (hz: number) => {
+      const out: { t: number; y: number }[] = []
+      drive(steps, hz, 4, DESK, () => ({ right: true, jump: true, jumpPressed: true }), (_w, cam, t) => out.push({ t, y: cam.y }))
+      return out
+    }
+    const ref = path(960)
+    for (const hz of [30, 60]) {
+      let worst = 0
+      for (const f of path(hz)) {
+        const r = ref.find((q) => q.t >= f.t - 1e-9) ?? ref[ref.length - 1]
+        worst = Math.max(worst, Math.abs(f.y - r.y))
+      }
+      expect(worst, `${hz} Hz`).toBeLessThan(4)
+    }
+  })
+
+  it('boss dövüşünde karakter kadrajın kenar payında kalır, sığmayan boss kenardan taşar', () => {
+    const w = new World(LEVELS[0])
+    if (!w.boss) return
+    const b = w.boss
+    b.state = 'move'
+    const vw = 221
+    const m = Math.min(40, vw * 0.14)
+    for (const gap of [-400, -150, 150, 400]) {
+      b.x = w.player.x + gap
+      b.min = Math.min(b.min, b.x - 100)
+      b.max = Math.max(b.max, b.x + 100)
+      const f = bossFrame(w, vw, 476, 0)!
+      const sx = w.player.x + w.player.w / 2 - f[0]
+      expect(sx, `${gap}`).toBeGreaterThanOrEqual(m - 0.01)
+      expect(sx, `${gap}`).toBeLessThanOrEqual(vw - m + 0.01)
+    }
+  })
+
+  it('boss ortası ölü bölgede kaldıkça kadraj durur', () => {
+    const w = new World(LEVELS[0])
+    if (!w.boss) return
+    const b = w.boss
+    b.state = 'move'
+    b.min = w.player.x - 600
+    b.max = w.player.x + 600
+    b.x = w.player.x + 60
+    const [x0] = bossFrame(w, 341, 214)!
+    // boss birkaç piksel gidip gelince şimdiki kadraj yerinde kalır
+    for (const dx of [-8, 8]) {
+      b.x = w.player.x + 60 + dx
+      expect(bossFrame(w, 341, 214, x0)![0]).toBeCloseTo(x0, 6)
+    }
+  })
+
+  it('ekrana basılan kamera tuval pikseline oturur (katmanlar ve zemin aynı ızgarada)', () => {
+    for (const scale of [3, 4, 5, 6]) {
+      for (let v = -40; v < 40; v += 0.137) {
+        const [cx, , offX, , hdX] = pixelSnap(v, 0, scale)
+        expect(Number.isInteger(cx)).toBe(true)
+        expect(Number.isInteger(offX)).toBe(true)
+        expect(Math.abs(hdX * scale - Math.round(hdX * scale))).toBeLessThan(1e-9)
+        expect(Math.abs(hdX - v)).toBeLessThanOrEqual(0.5 / scale + 1e-9)
+      }
+    }
+    // render.ts kamerayı bununla yuvarlar (elle yazılmış ikinci bir yuvarlama yok)
+    expect(readFileSync('game/render.ts', 'utf8')).toMatch(/= pixelSnap\(this\.camX \+ sx, this\.camY \+ sy, this\.scale\)/)
+  })
+
+  it('bütçeye sığmayan Retina ekranda tuval cihaz pikseline tam sayı oranla oturur (eskiden 1,42)', () => {
+    for (const [w, h] of [[1440, 900], [1470, 956], [1512, 982]]) {
+      const d = backingDpr(w, h, 2)
+      expect(2 / d, `${w}×${h}`).toBe(2)
+    }
+    // sığan ekran tam yoğunlukta kalır
+    expect(backingDpr(390, 664, 3)).toBe(3)
+  })
+
+  it('çözücü: İstanbul’un gerçek yolunda dikey salınım az, sınıra çarpma yok, her Hz’de aynı kadraj', async () => {
+    const rec = recordSolver(LEVELS.find((l) => l.id === 'istanbul')!)
+    for (const [name, view] of Object.entries(SCREENS)) {
+      const ref = replay(rec, 960, view)
+      for (const hz of [30, 60, 120]) {
+        const f = replay(rec, hz, view)
+        const m = measure(f, hz, view)
+        // eskiden masaüstünde dakikada 41 dikey yön değişimi, şimdi ~23
+        expect(m.revY, `${name} ${hz} Hz salınım`).toBeLessThan(name === 'masaustu' ? 30 : 16)
+        // en büyük dikey ivme (px/sn²): hız sıçraması tazeleme hızıyla büyür; eskiden 60 Hz'de 9400-10100, 120 Hz'de 19300-20400
+        expect(m.accYMax, `${name} ${hz} Hz sıçrama`).toBeLessThan(4500)
+        // 960 Hz'e en büyük fark; eskiden 30 Hz'de 35-46, 60 Hz'de 40-49 px
+        expect(hzGap(f, ref), `${name} ${hz} Hz`).toBeLessThan(hz === 30 ? 10 : hz === 60 ? 5 : 2.5)
+        expect(m.edge, `${name} ${hz} Hz kenar`).toBeLessThan(0.01)
+      }
     }
   })
 })
