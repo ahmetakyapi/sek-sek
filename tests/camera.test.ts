@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CAM, approach, bossFrame, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, landingY, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
-import { backingDpr } from '../game/render'
+import { backingDpr, sizeExact } from '../game/render'
 import { SCREENS, hzGap, measure, recordSolver, replay } from '../scripts/kamera-iz'
 import { LEVELS } from '../game/levels'
 import { World } from '../game/sim'
@@ -645,6 +645,20 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
     }
     // sığan ekran tam yoğunlukta kalır
     expect(backingDpr(390, 664, 3)).toBe(3)
+  })
+
+  it('kenar hattı ara tuvalleri çözünürlük düşünce küçülür: karakterin yanında sabit siyah L çizgisi kalmaz', () => {
+    // ölçek 5'ten 3'e inince eski büyük tuvalin temizlenmeyen kenarı kaydırılmış kopyayla halkaya taşınıyordu
+    const c = { width: 0, height: 0 }
+    expect(sizeExact(c, 120, 140)).toBe(true)
+    expect(sizeExact(c, 120, 140)).toBe(false)
+    expect(sizeExact(c, 74, 86)).toBe(true)
+    expect([c.width, c.height]).toEqual([74, 86])
+    const src = readFileSync('game/render.ts', 'utf8')
+    const lite = src.slice(src.indexOf('private paintRimLite('), src.indexOf('private drawCached('))
+    expect(lite).toMatch(/sizeExact\(c, hw \+ pad \* 2, hh \+ pad \* 2\)/)
+    // yalnız büyüyen boyutlama geri gelmesin
+    expect(lite).not.toMatch(/\.width\s*<\s*hw/)
   })
 
   it('çözücü: İstanbul’un gerçek yolunda dikey salınım az, sınıra çarpma yok, her Hz’de aynı kadraj', async () => {

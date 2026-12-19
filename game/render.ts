@@ -11598,12 +11598,11 @@ export class Renderer {
     const r = Math.max(1, (RIM.w * this.scale) / 2)
     const pad = Math.ceil(r * 2.5)
     const [sil, ring] = (this.rimLite ??= [document.createElement('canvas'), document.createElement('canvas')])
-    for (const c of [sil, ring]) {
-      if (c.width < hw + pad * 2 || c.height < hh + pad * 2) {
-        c.width = hw + pad * 2
-        c.height = hh + pad * 2
-      }
-    }
+    // Tuvaller tam bu boyda olmalı, büyükse küçülür: kaydırılmış kopyalar (`drawImage(sil, dx, dy)`) tuvalin tamamını basar.
+    // Eskiden yalnız büyüyordu; çözünürlük düşünce (kalite ayarı ölçeği 5'ten 3'e indirince) temizlenen bölgenin dışında eski
+    // büyük silüetin koyu boyası kalıyor, sola/yukarı kaydırılan kopya onu halkanın sağ ve alt kenarına taşıyordu: karakterle
+    // birlikte gezen sabit, siyah bir L çizgisi (19 Aralık 2026, kamera kareleri)
+    for (const c of [sil, ring]) sizeExact(c, hw + pad * 2, hh + pad * 2)
     const a = sil.getContext('2d')!
     const b = ring.getContext('2d')!
     a.clearRect(0, 0, hw + pad * 2, hh + pad * 2)
@@ -13195,6 +13194,14 @@ export function placeBubble(
 /** kare başına çizilecek en çok piksel (tuvalin arka çözünürlüğü): aşağı yukarı 1080p */
 export { PIXEL_BUDGET }
 
+
+/** Ara tuvali tam istenen boya getirir (büyükse küçültür); boy değişince tuval de temizlenir. Boy aynıysa dokunmaz. */
+export function sizeExact(c: { width: number; height: number }, w: number, h: number) {
+  if (c.width === w && c.height === h) return false
+  c.width = w
+  c.height = h
+  return true
+}
 /**
  * Tuvalin arka çözünürlük oranı: ekranın yoğunluğu (deviceDpr) ama kare başına PIXEL_BUDGET'ı aşmadan, en az 1.
  * Retina, 4K ve DPR 3 telefonlarda tam yoğunlukta çizmek boyama yükünü 2-3 katına çıkarıp kare kaçırtıyordu.
