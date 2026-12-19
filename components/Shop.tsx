@@ -1,26 +1,52 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Portrait from '@/components/Portrait'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import Portrait, { PortraitHead } from '@/components/Portrait'
+import FigureThumb from '@/components/FigureThumb'
 import { Overlay, SectionTitle, ic } from '@/components/ui'
 import { HEROES, NO_KIT, SLOTS, forHero, hasAccessory, kitFor, kitKey, walletOf, ACCESSORIES, type Accessory, type AccessoryId, type Hero, type Kit, type Slot } from '@/game/accessories'
-import { CHARACTERS, type CharacterId } from '@/game/characters'
-import HeroPicker from '@/components/HeroPicker'
+import { CHARACTERS, CHARACTER_IDS, heroOpen, unlockNeed, type CharacterId } from '@/game/characters'
 import { LOOKS } from '@/game/heroDraw'
 import HeroTurntable from '@/components/HeroTurntable'
-import { LOOK_AXES, axisDef, hasLook, normalizeLook, optionsFor, type Axis, type LookOption } from '@/game/looks'
+import { COLOR_PRESETS, CUSTOM_COLOR_AXES, CUSTOM_COLOR_PRICE, LOOK_AXES, axisDef, hasLook, isCustomColor, normalizeLook, optionsFor, type Axis, type ColorPreset, type CustomColorAxis, type LookOption } from '@/game/looks'
 import type { DemoMode } from '@/game/stance'
 import { ALL_SCARVES, REWARD_SCARVES, SCARVES, type Scarf } from '@/lib/extras'
 import { type Deal } from '@/lib/gorevler'
-import { OUTFIT_SLOTS, bundleStatus, kitParts, outfitKit, outfitOwned, setKit, setStatus, setsFor, wearSet, wearingSet, type OutfitSet, type Outfits, type SetPart } from '@/game/sets'
+import { OUTFIT_SLOTS, bundleStatus, kitParts, outfitKit, outfitOwned, setKit, setParts, setStatus, setsFor, wearSet, wearingSet, type OutfitSet, type Outfits } from '@/game/sets'
 import { useLang, useT } from '@/lib/i18n'
-import { offerIndex, suggestOutfit } from '@/lib/wardrobe'
+import { SHOP_CATEGORIES, applyPreset, categoryOf, customLocksNeeded, customLocksPrice, customOwned, festiveItems, hexToHsl, hslToHex, isNewSince, isSeasonal, isYilbasi, landingTab, memberSets, normalizeHex, offerIndex, presetActive, presetStatus, presetsFor, searchCloset, suggestOutfit, tabsOf, type Hit, type ShopCategory, type ShopTab } from '@/lib/wardrobe'
 import Collectible from './Collectible'
 import ShopBackdrop from './ShopBackdrop'
 import styles from './Shop.module.css'
 
-/** sekmeler: aksesuar yuvaları ve atkı (Kılık), görünüm eksenleri (saç, ten, kıyafet, ifade, duruş) */
-type Tab = 'dolap' | 'setler' | 'vitrin' | Slot | 'scarf' | 'hair' | 'skin' | 'outfit' | 'expr' | 'stance'
+/** sekmeler: kategoriler `lib/wardrobe.ts` SHOP_CATEGORIES (Öne Çıkan, Kılık, Görünüm, Dolabım) altında */
+type Tab = ShopTab
+/** oturum içi hafıza: Mağaza yeniden açılınca son bakılan kategori ve sekme */
+const lastTab: Partial<Record<ShopCategory, Tab>> = {}
+let lastCategory: ShopCategory | undefined
+/** ilk açılış rehberi bir kez gösterilir (tarayıcıda) */
+const GUIDE_KEY = 'seksek:shopGuide'
+const CATEGORY_NAME: Record<ShopCategory, [string, string]> = { featured: ['Öne Çıkan', 'Featured'], kilik: ['Kılık', 'Gear'], gorunum: ['Görünüm', 'Look'], dolap: ['Dolabım', 'Wardrobe'] }
+const TAB_NAME: Record<Exclude<Tab, Slot>, [string, string]> = {
+  dolap: ['Dolabım', 'Wardrobe'], setler: ['Setler', 'Sets'], vitrin: ['Vitrin', 'Deals'], yilbasi: ['Yılbaşı', 'New Year'], scarf: ['Atkı', 'Scarf'],
+  hair: ['Saç', 'Hair'], skin: ['Ten ve Göz', 'Skin and Eyes'], colors: ['Renkler', 'Colours'], expr: ['İfade', 'Expression'], stance: ['Duruş', 'Stance'],
+}
+/** her sekmenin tek satır açıklaması */
+const TAB_HINT: Record<Tab, string> = {
+  dolap: 'Üstündekileri değiştir, kombinlerini kaydet.',
+  setler: 'Hazır takımlar: yalnız eksik parçaların parasını ödersin.',
+  vitrin: 'Bugüne özel indirimli iki öğe.',
+  yilbasi: 'Kış şenliğine özel parçalar, setler ve renkler.',
+  head: 'Şapka, taç ve saç süsleri.',
+  face: 'Gözlük, maske ve yüz süsleri.',
+  back: 'Pelerin, çanta ve sırt eşyaları.',
+  scarf: 'Atkının rengi; nazar boncuğu buldukça açılır.',
+  hair: 'Saç biçimi ve rengi.',
+  skin: 'Ten ve göz rengi.',
+  colors: 'Üst ve alt rengini ayrı seç, hazır kombin dene ya da kendi rengini yap.',
+  expr: 'Yüzündeki ifade.',
+  stance: 'Beklerken duruşun ve koşu tarzın.',
+}
 /** öğe listelerinin süzgeci: hepsi, cüzdanın yettiği (alınmamış), senin olanlar */
 type Show = 'all' | 'afford' | 'mine'
 const SHOWS: { id: Show; name: string }[] = [
@@ -28,17 +54,17 @@ const SHOWS: { id: Show; name: string }[] = [
   { id: 'afford', name: 'Alabileceklerin' },
   { id: 'mine', name: 'Senin' },
 ]
-const LOOK_TABS: { id: Tab; name: string; nameEn: string; axes: Axis[] }[] = [
-  { id: 'hair', name: 'Saç', nameEn: 'Hair', axes: ['hs', 'hc'] },
-  { id: 'skin', name: 'Ten ve Göz', nameEn: 'Skin and Eyes', axes: ['sk', 'ey'] },
-  { id: 'outfit', name: 'Kıyafet', nameEn: 'Outfit', axes: ['oc', 'op'] },
-  { id: 'expr', name: 'İfade', nameEn: 'Expression', axes: ['ex'] },
-  { id: 'stance', name: 'Duruş', nameEn: 'Stance', axes: ['st', 'rs'] },
+const LOOK_TABS: { id: Tab; axes: Axis[] }[] = [
+  { id: 'hair', axes: ['hs', 'hc'] },
+  { id: 'skin', axes: ['sk', 'ey'] },
+  { id: 'colors', axes: ['oc', 'bc', 'op'] },
+  { id: 'expr', axes: ['ex'] },
+  { id: 'stance', axes: ['st', 'rs'] },
 ]
 /** seçici türü: renk yuvarlağı, portreli kart ya da yazı kartı */
-const AXIS_KIND: Record<Axis, 'swatch' | 'card' | 'text'> = { hs: 'card', hc: 'swatch', sk: 'swatch', oc: 'swatch', op: 'card', ey: 'swatch', ex: 'card', st: 'text', rs: 'text' }
-const MODES: DemoMode[] = ['dongu', 'dur', 'kos', 'zipla']
-const MODE_NAME: Record<DemoMode, string> = { dongu: 'Döngü', dur: 'Dur', kos: 'Koş', zipla: 'Zıpla' }
+const AXIS_KIND: Record<Axis, 'swatch' | 'card' | 'text'> = { hs: 'card', hc: 'swatch', sk: 'swatch', oc: 'swatch', bc: 'swatch', op: 'card', ey: 'swatch', ex: 'card', st: 'text', rs: 'text' }
+const MODES: DemoMode[] = ['dongu', 'dur', 'kos', 'zipla', 'dash', 'duvar', 'selam']
+const MODE_NAME: Record<DemoMode, string> = { dongu: 'Döngü', dur: 'Dur', kos: 'Koş', zipla: 'Zıpla', dash: 'Dash', duvar: 'Duvar', selam: 'Selam' }
 
 /** odaktaki şey: bir aksesuar ya da bir görünüm seçeneği (fiyatı, sahipliği ve "Al" düğmesi buna göre) */
 type Focus = { k: 'acc'; id: AccessoryId } | { k: 'look'; axis: Axis; id: string }
@@ -50,6 +76,23 @@ export interface WalletParts {
   seals: number
 }
 
+/** CSS medya sorgusunu izler (dar ekran düzeni: DOM de buna göre kurulur). Mağaza yalnız tıklamadan sonra açıldığı için ilk değer doğrudan okunur. */
+function useMedia(query: string) {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const sync = () => setOn(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [query])
+  return on
+}
+/** telefon: dikey ve yatay (sahne üstüne simgeler, yuvarlak yolcu çipleri) */
+const COMPACT_QUERY = '(max-width: 740px), (max-height: 500px)'
+/** telefon dikey: sağ taraf tek kaydırma alanı, önizleme yapışık, Al ve Giy altta çubuk */
+const PORTRAIT_QUERY = '(max-width: 740px) and (min-height: 501px)'
+
 /** Ekran daralınca yalnız yatay şeridi kaydır. Dikey ürün listesi ve sayfa yerinde kalır. */
 function revealSelection(rail: HTMLElement) {
   if (rail.scrollWidth <= rail.clientWidth) return
@@ -59,6 +102,84 @@ function revealSelection(rail: HTMLElement) {
   const inner = selected.getBoundingClientRect()
   const delta = Math.min(0, inner.left - outer.left - 5) || Math.max(0, inner.right - outer.right + 5)
   if (delta) rail.scrollLeft += delta * rail.offsetWidth / outer.width
+}
+
+/** Özel renk seçici: ton / doygunluk / açıklık kaydırıcıları, hex alanı ve sistem renk tekeri. Değişim kısa aralıkla (70 ms) yukarı iletilir. */
+function CustomColorEditor({ value, onChange, locked, label, t }: { value: string; onChange: (hex: string) => void; locked: boolean; label: string; t: ReturnType<typeof useT> }) {
+  const [hsl, setHsl] = useState(() => hexToHsl(value))
+  const [hex, setHex] = useState(value)
+  const [bad, setBad] = useState(false)
+  const timer = useRef(0)
+  const latest = useRef(value)
+  const root = useRef<HTMLDivElement>(null)
+  // seçici açılınca listede görünür yere kaydır
+  useEffect(() => {
+    root.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
+  useEffect(() => {
+    if (value !== hslToHex(hsl[0], hsl[1], hsl[2])) setHsl(hexToHsl(value))
+    setHex(value)
+    setBad(false)
+  }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const push = (c: string) => {
+    latest.current = c
+    if (timer.current) return
+    timer.current = window.setTimeout(() => {
+      timer.current = 0
+      onChange(latest.current)
+    }, 70)
+  }
+  const set = (i: 0 | 1 | 2, v: number) => {
+    const next: [number, number, number] = [hsl[0], hsl[1], hsl[2]]
+    next[i] = v
+    setHsl(next)
+    const c = hslToHex(next[0], next[1], next[2])
+    setHex(c)
+    setBad(false)
+    push(c)
+  }
+  const commit = (raw: string) => {
+    const c = normalizeHex(raw)
+    setBad(!c)
+    if (c) {
+      setHsl(hexToHsl(c))
+      setHex(c)
+      onChange(c)
+    }
+  }
+  const [h, sat, lig] = hsl
+  const rows: { i: 0 | 1 | 2; name: string; max: number; track: string }[] = [
+    { i: 0, name: t('Ton'), max: 359, track: 'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)' },
+    { i: 1, name: t('Doygunluk'), max: 100, track: `linear-gradient(90deg,hsl(${h} 0% ${lig}%),hsl(${h} 100% ${lig}%))` },
+    { i: 2, name: t('Açıklık'), max: 100, track: `linear-gradient(90deg,#000,hsl(${h} ${sat}% 50%),#fff)` },
+  ]
+  return (
+    <div ref={root} className={styles.custom} role="group" aria-label={t('Özel Renk: {name}', { name: label })}>
+      <div className={styles.customHead}>
+        <span className={styles.customChip} style={{ background: value }} aria-hidden />
+        <strong>{t('Özel Renk')}</strong>
+        <span className={styles.customNote}>{locked ? t('Kilit açık: istediğin rengi giy.') : t('Dene parasız; giymek için kilidi bir kez {n} Parça.', { n: CUSTOM_COLOR_PRICE })}</span>
+      </div>
+      {rows.map((r) => (
+        <label key={r.i} className={styles.sliderRow}>
+          <span>{r.name}</span>
+          <input type="range" className={styles.range} min={0} max={r.max} value={hsl[r.i]} style={{ background: r.track }} onChange={(e) => set(r.i, Number(e.target.value))} />
+          <output>{hsl[r.i]}</output>
+        </label>
+      ))}
+      <div className={styles.hexRow}>
+        <label>
+          <span>{t('Renk Kodu')}</span>
+          <input type="text" className={styles.hex} value={hex} maxLength={7} spellCheck={false} aria-invalid={bad} onChange={(e) => (setHex(e.target.value), normalizeHex(e.target.value) ? commit(e.target.value) : setBad(false))} onBlur={() => commit(hex)} onKeyDown={(e) => e.key === 'Enter' && commit(hex)} />
+        </label>
+        <label className={styles.wheel}>
+          <span>{t('Renk Tekeri')}</span>
+          <input type="color" value={value} onChange={(e) => commit(e.target.value)} />
+        </label>
+      </div>
+    </div>
+  )
 }
 
 /**
@@ -82,6 +203,7 @@ export default function Shop({
   deals,
   refunds,
   rewardScarves,
+  today,
   onBuyDeal,
   onBuy,
   onBuyLook,
@@ -114,6 +236,8 @@ export default function Shop({
   refunds: Record<Hero, number>
   /** kazanılmış ödül atkıları (Haftalık Sandık, Sezon Yolu) */
   rewardScarves: Set<string>
+  /** bugünün günü (yyyy-aa-gg, İstanbul): Yılbaşı sezonu ve "Yeni" rozeti */
+  today: string
   onBuyDeal: (hero: Hero, i: number) => void
   onBuy: (hero: Hero, id: AccessoryId) => void
   onBuyLook: (hero: Hero, axis: Axis, id: string) => void
@@ -127,7 +251,36 @@ export default function Shop({
 }) {
   const t = useT()
   const lng = useLang()
-  const [tab, setTab] = useState<Tab>('setler')
+  const festive = isYilbasi(today)
+  const [tab, setTabRaw] = useState<Tab>(() => landingTab(lastCategory ?? 'featured', festive, lastTab[lastCategory ?? 'featured']))
+  const cat = categoryOf(tab)
+  const [query, setQuery] = useState('')
+  const [zoom, setZoom] = useState(false)
+  const compactUi = useMedia(COMPACT_QUERY)
+  const portrait = useMedia(PORTRAIT_QUERY)
+  const [searchOpen, setSearchOpen] = useState(false)
+  // yatay telefon: alt sekmeler tek açılır seçicide (yarım kelimeyle kesilen şerit yok)
+  const [menuOpen, setMenuOpen] = useState(false)
+  // dikeyde önizleme kaydırınca küçülür (yalnız eşik geçilince durum değişir)
+  const [shrunk, setShrunk] = useState(false)
+  const [guide, setGuide] = useState(0)
+  const setTab = (next: Tab) => {
+    setTabRaw(next)
+    lastTab[categoryOf(next)] = next
+    lastCategory = categoryOf(next)
+    setQuery('')
+  }
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(GUIDE_KEY)) setGuide(1)
+    } catch {}
+  }, [])
+  const endGuide = () => {
+    setGuide(0)
+    try {
+      localStorage.setItem(GUIDE_KEY, '1')
+    } catch {}
+  }
   const [show, setShow] = useState<Show>('all')
   // fiyata göre sırala (ucuzdan pahalıya); kapalıyken dükkânın kendi sırası
   const [cheap, setCheap] = useState(false)
@@ -136,10 +289,11 @@ export default function Shop({
   const [drafts, setDrafts] = useState<Record<Hero, Kit>>(kits)
   const [mode, setMode] = useState<DemoMode>('dongu')
   const [compare, setCompare] = useState(false)
-  const [collection, setCollection] = useState<OutfitSet | 'mix' | null>(null)
+  const [collection, setCollection] = useState<OutfitSet | ColorPreset | 'mix' | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const layoutRef = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
-  const pickerRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   // döner sahne kendiliğinden dönsün mü (sürükleme ve ←/→ her zaman çalışır)
   const [spin, setSpin] = useState(false)
   const [note, setNote] = useState('')
@@ -167,24 +321,28 @@ export default function Shop({
   useEffect(clearPreview, [hero, worn])
   useEffect(() => {
     listRef.current?.scrollTo(0, 0)
+    // dar ekranda bütün sağ taraf tek kaydırma alanıdır: sekme değişince başa dön
+    layoutRef.current?.scrollTo(0, 0)
     setConfirm(null)
   }, [hero, tab, show, cheap])
   useLayoutEffect(() => {
     const tabs = tabsRef.current
-    const heroes = pickerRef.current?.querySelector<HTMLElement>('[role=radiogroup]')
-    if (!tabs || !heroes) return
+    if (!tabs) return
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) revealSelection(entry.target as HTMLElement)
     })
     observer.observe(tabs)
-    observer.observe(heroes)
     return () => observer.disconnect()
   }, [])
   useLayoutEffect(() => {
-    if (tabsRef.current) revealSelection(tabsRef.current)
-    const heroes = pickerRef.current?.querySelector<HTMLElement>('[role=radiogroup]')
-    if (heroes) revealSelection(heroes)
+    // aktif alt sekme her zaman görünür alanda (hareket azaltmada anlık)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    tabsRef.current?.querySelector<HTMLElement>('[aria-selected=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+    setMenuOpen(false)
   }, [hero, tab, lng])
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus()
+  }, [searchOpen])
   useEffect(() => {
     if (!note) return
     const id = window.setTimeout(() => setNote(''), 3200)
@@ -202,6 +360,9 @@ export default function Shop({
   const lookItem = focus.k === 'look' ? opt(focus.axis, focus.id) : undefined
   // deneme kombinindeki alınmamış her şey (aksesuarlar ve ücretli görünüm seçenekleri): ikiden çoksa tek düğmeyle alınır
   const draftStat = bundleStatus(hero, kitParts(hero, draft), owned, seals)
+  // serbest renk kilitleri (eksen başına bir kez) denenen kombinin alım sepetine girer
+  const locks = customLocksNeeded(hero, draft.look, owned)
+  const need = { missing: { length: draftStat.missing.length + locks.length }, price: draftStat.price + customLocksPrice(locks) }
   const missingName = draftStat.missing.length ? nameOf(draftStat.missing[0]) : draftStat.sealed.length ? nameOf(draftStat.sealed[0]) : ''
   const changed = kitKey(draft) !== worn
   const pick = (slot: Slot, id: AccessoryId) => {
@@ -232,6 +393,24 @@ export default function Shop({
     setNote('')
   }
   const closet = forHero(hero)
+  const colSet = collection && collection !== 'mix' && !('oc' in collection) ? collection : null
+  const colPreset = collection && collection !== 'mix' && 'oc' in collection ? collection : null
+  // set üyeliği dizini: kartlardaki "Set Parçası" rozeti
+  const setIndex = useMemo(() => {
+    const m = new Set<string>()
+    for (const st of setsFor(hero)) for (const p of setParts(hero, st)) m.add(p.kind === 'acc' ? `a:${p.id}` : `l:${p.axis}:${p.id}`)
+    return m
+  }, [hero])
+  /** nadirlik ve koleksiyon rozetleri (en çok iki, önem sırasıyla) */
+  const badgesOf = (x: object, setKey: string, sealed = false): string[] => {
+    const out: string[] = []
+    if (sealed) out.push(t('Mühürlü'))
+    if (isSeasonal(x) && tab !== 'yilbasi') out.push(t('Yılbaşı'))
+    if (isNewSince((x as { since?: string }).since, today)) out.push(t('Yeni'))
+    if (setIndex.has(setKey)) out.push(t('Set Parçası'))
+    return out.slice(0, 2)
+  }
+  const badgeRow = (b: string[]) => (b.length ? <span className={styles.badges}>{b.map((x) => <span key={x}>{x}</span>)}</span> : null)
   const mineCount = closet.filter(isMine).length
   const lookCount = LOOK_AXES.reduce((a, ax) => a + optionsFor(hero, ax.id).filter((o) => lookMine(ax.id, o)).length, 0)
   const lookTotal = LOOK_AXES.reduce((a, ax) => a + optionsFor(hero, ax.id).length, 0)
@@ -286,7 +465,7 @@ export default function Shop({
     </div>
   )
   /** toplu alım düğmesi: yetiyorsa onaya götürür, yetmiyorsa kapalı ve ne kadar eksik olduğunu söyler */
-  const bundleBtn = (key: string, st: { missing: SetPart[]; price: number }, label: string, go: () => void, small = false) =>
+  const bundleBtn = (key: string, st: { missing: { length: number }; price: number }, label: string, go: () => void, small = false) =>
     confirm === key ? (
       confirmBox(st.missing.length, st.price, go)
     ) : (
@@ -300,12 +479,12 @@ export default function Shop({
     )
   // denenen kombinde eksik parça varsa (set denemek, birkaç yuvayı değiştirmek) hepsi tek düğmeyle alınır; tek eksik odaktaki parçaysa onun "Al ve Giy"i yeter
   const one = draftStat.missing[0]
-  const onlyFocus = draftStat.missing.length === 1 && (one.kind === 'acc' ? one.id === lockedFocus?.id : focus.k === 'look' && one.axis === focus.axis && one.id === lockedLook?.id)
+  const onlyFocus = draftStat.missing.length === 1 && !locks.length && (one.kind === 'acc' ? one.id === lockedFocus?.id : focus.k === 'look' && one.axis === focus.axis && one.id === lockedLook?.id)
   const singlePrice = deal?.sale ?? lockedFocus?.price ?? lockedLook?.price ?? 0
-  const bulk = changed && draftStat.missing.length >= 1 && !onlyFocus && !draftStat.sealed.length
+  const bulk = changed && need.missing.length >= 1 && !onlyFocus && !draftStat.sealed.length
   const action = bulk ? (
     <>
-      {bundleBtn('draft', draftStat, draftStat.missing.length > 1 ? t('Hepsini Al ve Giy · {k} Öğe · {n} Parça', { k: draftStat.missing.length, n: draftStat.price }) : t('Al ve Giy · {n} Parça', { n: draftStat.price }), () => onBuyBundle(hero, draft, true))}
+      {bundleBtn('draft', need, need.missing.length > 1 ? t('Hepsini Al ve Giy · {k} Öğe · {n} Parça', { k: need.missing.length, n: need.price }) : t('Al ve Giy · {n} Parça', { n: need.price }), () => onBuyBundle(hero, draft, true))}
       {confirm !== 'draft' && (lockedFocus || lockedLook) && (lockedFocus ? lockedFocus.seals === undefined : true) && (
         <button
           className="pixel-btn w-full justify-center py-1 text-[12px]"
@@ -336,11 +515,13 @@ export default function Shop({
 
   // önizlemenin üstündeki etiket: odaktaki parçanın yeri, adı ve durumu
   const focusPlace = focus.k === 'acc' ? SLOTS.find((x) => x.id === (item ? item.slot : tab)) : axisDef(focus.axis)
-  const focusName = collection === 'mix' ? t('Dolaptan Öneri') : collection ? nameOf(collection) : focus.k === 'acc' ? (item ? nameOf(item) : '') : lookItem ? nameOf(lookItem) : ''
+  const presetName = (p: ColorPreset) => (lng === 'en' ? p.en : p.name)
+  const focusName = collection === 'mix' ? t('Dolaptan Öneri') : colPreset ? presetName(colPreset) : colSet ? nameOf(colSet) : focus.k === 'acc' ? (item ? nameOf(item) : '') : lookItem ? nameOf(lookItem) : ''
   const focusWearing = focus.k === 'acc' ? !!item && kit[item.slot] === item.id : (kit.look?.[focus.axis] ?? axisDef(focus.axis).base) === focus.id
   const focusMine = focus.k === 'acc' ? !item || isMine(item) : !lookItem || lookMine(focus.axis, lookItem)
   const focusPrice = lockedFocus ? priceLabel(lockedFocus) : lockedLook ? t('{n} Parça', { n: singlePrice }) : ''
   const focusReach = lockedFocus?.seals === undefined && wallet >= singlePrice
+  const focusSets = focus.k === 'acc' ? (item ? memberSets(hero, { kind: 'acc', id: item.id }) : []) : lookItem ? memberSets(hero, { kind: 'look', axis: focus.axis, id: focus.id }) : []
 
   /** Dolu turkuaz takılı parçayı, ince turkuaz dolaptaki diğer parçaları gösterir. */
   const pill = (wearing: boolean, mine: boolean, reach: boolean, price: string, free: string) =>
@@ -381,7 +562,7 @@ export default function Shop({
   const showAfford = () => {
     setShow('afford')
     if (!filtered || !affordOf(tab)) {
-      const first = (['setler', 'head', 'face', 'back', 'hair', 'skin', 'outfit', 'expr', 'stance'] as Tab[]).find((x) => affordOf(x) > 0)
+      const first = (['setler', 'head', 'face', 'back', 'hair', 'skin', 'colors', 'expr', 'stance'] as Tab[]).find((x) => affordOf(x) > 0)
       if (first) setTab(first)
     }
   }
@@ -390,7 +571,7 @@ export default function Shop({
   const setCard = (set: OutfitSet) => {
     const st = setStatus(hero, set, owned, seals)
     const preview = wearSet(hero, set, kit)
-    const on = collection && collection !== 'mix' ? set.id === collection.id : false
+    const on = colSet ? set.id === colSet.id : false
     const wearingIt = wearingSet(hero, set, kit)
     const mineN = st.parts.length - st.missing.length - st.sealed.length
     return (
@@ -398,6 +579,7 @@ export default function Shop({
         {tick(wearingIt)}
         <button className={styles.poster} aria-pressed={on} onClick={() => trySet(set)} title={t('Önizlemede Dene')}>
           <ShopBackdrop id={set.id} />
+          {isSeasonal(set) && <span className={styles.badges}><span>{t('Yılbaşı')}</span></span>}
           <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={preview} className={styles.setPortrait} />
           <span className={styles.caption}>
             <span className="font-display text-[17px] leading-tight text-cream">{nameOf(set)}</span>
@@ -576,79 +758,148 @@ export default function Shop({
     )
   }
 
-  /** bir görünüm ekseninin seçicisi */
+  /** bir görünüm seçeneğinin kartı (portreli kart, yazı kartı ya da renk yuvarlağı) */
+  const lookCard = (axis: Axis, o: LookOption) => {
+    const def = axisDef(axis)
+    const kind = AXIS_KIND[axis]
+    const mine = lookMine(axis, o)
+    const reach = o.price > 0 && wallet >= priceOf(o, axis)
+    const on = sel(axis) === o.id
+    const wearing = (kit.look?.[axis] ?? def.base) === o.id
+    const price = t('{n} Parça', { n: priceOf(o, axis) })
+    const badges = badgeRow(badgesOf(o, `l:${axis}:${o.id}`))
+    if (kind === 'card') {
+      return (
+        <button key={o.id} aria-pressed={on} onClick={() => pickLook(axis, o.id)} className={cardCls(on, mine, reach, wearing)}>
+          {tick(wearing)}
+          {badges}
+          <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, look: normalizeLook(hero, { ...draft.look, [axis]: o.id }) }} className={`w-[72px] max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
+          <span className="text-center text-[13px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
+          {pill(wearing, mine, reach, price, t('Senin'))}
+        </button>
+      )
+    }
+    if (kind === 'text') {
+      return (
+        <button key={o.id} aria-pressed={on} onClick={() => pickLook(axis, o.id)} className={`${cardCls(on, mine, reach, wearing)} min-h-[56px] justify-center`}>
+          {tick(wearing)}
+          {badges}
+          <span className="text-center text-[13px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
+          {pill(wearing, mine, reach, price, t('Senin'))}
+        </button>
+      )
+    }
+    return (
+      <button key={o.id} aria-pressed={on} aria-label={nameOf(o)} onClick={() => pickLook(axis, o.id)} className={`${cardCls(on, mine, reach, wearing)} !gap-0.5 !p-1.5`}>
+        {tick(wearing)}
+        <span className="relative block h-7 w-7 rounded-full border-2 border-ink shadow-[inset_-3px_-3px_0_rgba(0,0,0,0.18),inset_2px_2px_0_rgba(255,255,255,0.25)]" style={{ background: o.swatch ?? 'conic-gradient(#efb440, #2fb3c0, #d83c36, #efb440)' }}>
+          {!mine && !reach && <span className="absolute -right-1.5 -top-1.5 text-[11px]">🔒</span>}
+        </span>
+        <span className="text-center text-[12px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
+        {wearing ? null : !mine ? <span className={`text-[11px] leading-none ${reach ? 'text-gold' : 'text-muted'}`}>{price}</span> : null}
+      </button>
+    )
+  }
+
+  /** bir görünüm ekseninin seçicisi; kıyafet renklerinde "Özel Renk" kutucuğu ve seçici eklenir */
   const axisPicker = (axis: Axis) => {
     const def = axisDef(axis)
     const kind = AXIS_KIND[axis]
     const all = optionsFor(hero, axis)
     const mineN = all.filter((o) => lookMine(axis, o)).length
     const list = sortBy(all.filter((o) => keep(lookMine(axis, o), o.price > 0 && wallet >= priceOf(o, axis))), (o) => priceOf(o, axis))
-    if (!list.length) return null
+    const customAxis = (CUSTOM_COLOR_AXES as readonly string[]).includes(axis) && show === 'all'
+    if (!list.length && !customAxis) return null
+    const current = sel(axis)
+    const customOn = isCustomColor(current)
+    const lockOpen = customAxis && customOwned(owned, hero, axis as CustomColorAxis)
+    const customWorn = isCustomColor(kit.look?.[axis] ?? '')
+    const seed = normalizeHex(opt(axis, current)?.swatch ?? '') ?? '#c8553d'
     return (
-      <div key={axis} className="mb-3">
+      <div key={axis} className={`mb-3 ${styles.axis}`} data-axis={axis}>
         <SectionTitle title={nameOf(def)} note={t('{a}/{b} Senin', { a: mineN, b: all.length })} className="mb-2" />
         <div className={kind === 'swatch' ? 'grid grid-cols-4 gap-1.5 sm:grid-cols-5' : kind === 'text' ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-3 gap-2 max-sm:gap-1.5 wide:grid-cols-4'}>
-          {list.map((o) => {
-            const mine = lookMine(axis, o)
-            const reach = o.price > 0 && wallet >= priceOf(o, axis)
-            const on = sel(axis) === o.id
-            const wearing = (kit.look?.[axis] ?? def.base) === o.id
-            const price = t('{n} Parça', { n: priceOf(o, axis) })
-            if (kind === 'card') {
-              return (
-                <button key={o.id} aria-pressed={on} onClick={() => pickLook(axis, o.id)} className={cardCls(on, mine, reach, wearing)}>
-                  {tick(wearing)}
-                  <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, look: normalizeLook(hero, { ...draft.look, [axis]: o.id }) }} className={`w-[72px] max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
-                  <span className="text-center text-[13px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
-                  {pill(wearing, mine, reach, price, t('Senin'))}
-                </button>
-              )
-            }
-            if (kind === 'text') {
-              return (
-                <button key={o.id} aria-pressed={on} onClick={() => pickLook(axis, o.id)} className={`${cardCls(on, mine, reach, wearing)} min-h-[56px] justify-center`}>
-                  {tick(wearing)}
-                  <span className="text-center text-[13px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
-                  {pill(wearing, mine, reach, price, t('Senin'))}
-                </button>
-              )
-            }
-            return (
-              <button key={o.id} aria-pressed={on} aria-label={nameOf(o)} onClick={() => pickLook(axis, o.id)} className={`${cardCls(on, mine, reach, wearing)} !gap-0.5 !p-1.5`}>
-                {tick(wearing)}
-                <span className="relative block h-7 w-7 rounded-full border-2 border-ink shadow-[inset_-3px_-3px_0_rgba(0,0,0,0.18),inset_2px_2px_0_rgba(255,255,255,0.25)]" style={{ background: o.swatch ?? 'conic-gradient(#efb440, #2fb3c0, #d83c36, #efb440)' }}>
-                  {!mine && !reach && <span className="absolute -right-1.5 -top-1.5 text-[11px]">🔒</span>}
-                </span>
-                <span className="text-center text-[12px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
-                {wearing ? null : !mine ? <span className={`text-[11px] leading-none ${reach ? 'text-gold' : 'text-muted'}`}>{price}</span> : null}
-              </button>
-            )
-          })}
+          {list.map((o) => lookCard(axis, o))}
+          {customAxis && (
+            <button aria-pressed={customOn} onClick={() => pickLook(axis, customOn ? current : seed)} className={`${cardCls(customOn, lockOpen, true, customWorn)} !gap-0.5 !p-1.5`} title={t('Kendi rengini yap')}>
+              {tick(customWorn)}
+              <span className="relative block h-7 w-7 rounded-full border-2 border-ink shadow-[inset_-3px_-3px_0_rgba(0,0,0,0.18),inset_2px_2px_0_rgba(255,255,255,0.25)]" style={{ background: customOn ? current : 'conic-gradient(#d83c36, #efb440, #7bc043, #2fb3c0, #7a5cc8, #d83c36)' }}>
+                {!lockOpen && <span className="absolute -right-1.5 -top-1.5 text-[11px]">🔒</span>}
+              </span>
+              <span className="text-center text-[12px] font-semibold leading-tight text-cream">{t('Özel Renk')}</span>
+              {!lockOpen && <span className={`text-[11px] leading-none ${wallet >= CUSTOM_COLOR_PRICE ? 'text-gold' : 'text-muted'}`}>{t('{n} Parça', { n: CUSTOM_COLOR_PRICE })}</span>}
+            </button>
+          )}
         </div>
+        {customAxis && customOn && <CustomColorEditor value={current} locked={lockOpen} label={nameOf(def)} t={t} onChange={(c) => pickLook(axis, c)} />}
       </div>
     )
   }
 
+  /** hazır renk kombini: üst + alt (+ desen) uygulanmış canlı portre, iki renk şeridi, durum rozeti */
+  const colorOf = (axis: 'oc' | 'bc', id: string) => (isCustomColor(id) ? id : opt(axis, id)?.swatch ?? '#888')
+  const tryPreset = (p: ColorPreset) => {
+    clearPreview()
+    setDrafts((d) => ({ ...d, [hero]: { ...d[hero], look: applyPreset(hero, d[hero].look, p) } }))
+    setCollection(p)
+    setNote('')
+  }
+  const presetCard = (p: ColorPreset) => {
+    const st = presetStatus(hero, p, owned)
+    const on = presetActive(draft.look, p)
+    const wearing = presetActive(kit.look, p)
+    const reach = !st.complete && wallet >= st.price
+    return (
+      <button key={p.id} aria-pressed={on} onClick={() => tryPreset(p)} className={cardCls(on, st.complete, reach, wearing)} aria-label={`${presetName(p)}${st.complete ? '' : ` · ${t('{n} Parça', { n: st.price })}`}`}>
+        {tick(wearing)}
+        {isSeasonal(p) && <span className={styles.badges}><span>{t('Yılbaşı')}</span></span>}
+        <FigureThumb id={hero} scarf={scarf.id === 'al' ? null : scarf} kit={{ ...draft, look: applyPreset(hero, draft.look, p) }} className={`${styles.figure} ${st.complete ? '' : 'opacity-80'}`} />
+        <span className={styles.duo} aria-hidden>
+          <i style={{ background: colorOf('oc', p.oc) }} />
+          <i style={{ background: colorOf('bc', p.bc) }} />
+        </span>
+        <span className="text-center text-[13px] font-semibold leading-tight text-cream">{presetName(p)}</span>
+        {pill(wearing, st.complete, reach, t('{n} Parça', { n: st.price }), t('Senin'))}
+      </button>
+    )
+  }
+  /** aksesuar kartı (yuva sekmeleri, Yılbaşı ve arama sonuçları ortak) */
+  const accCard = (a: Accessory | null, slot: Slot) => {
+    const id: AccessoryId = a ? a.id : 'yok'
+    const mine = !a || isMine(a)
+    const reach = !!a && a.seals === undefined && wallet >= priceOf(a)
+    const on = draft[slot] === id
+    const wearing = kit[slot] === id
+    return (
+      <button key={`${slot}:${id}`} aria-pressed={on} onClick={() => pick(slot, id)} className={cardCls(on, mine, reach, wearing)}>
+        {tick(wearing)}
+        {a && badgeRow(badgesOf(a, `a:${a.id}`, a.seals !== undefined))}
+        <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, [slot]: id }} className={`w-[72px] max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
+        <span className="text-center text-[13px] font-semibold leading-tight text-cream">{a ? nameOf(a) : t('Yok')}</span>
+        {pill(wearing, mine, reach, a ? priceLabel(a) : '', a ? t('Senin') : t('Boş'))}
+      </button>
+    )
+  }
+
   const lookTab = LOOK_TABS.find((x) => x.id === tab)
-  const tabs: { id: Tab; name: string; nameEn: string }[] = [
-    { id: 'dolap' as const, name: 'Dolabım', nameEn: 'Wardrobe' },
-    { id: 'setler' as const, name: 'Setler', nameEn: 'Sets' },
-    { id: 'vitrin' as const, name: 'Vitrin', nameEn: 'Deals' },
-    ...SLOTS,
-    { id: 'scarf' as const, name: 'Atkı', nameEn: 'Scarf' },
-    ...LOOK_TABS,
-  ]
-  const navigateTabs = (event: React.KeyboardEvent) => {
+  const catName = (c: ShopCategory) => CATEGORY_NAME[c][lng === 'en' ? 1 : 0]
+  const tabName = (id: Tab) => (id === 'head' || id === 'face' || id === 'back' ? nameOf(SLOTS.find((x) => x.id === id)!) : TAB_NAME[id][lng === 'en' ? 1 : 0])
+  const subTabs = tabsOf(cat, festive)
+  const focusTab = (list: HTMLElement | null, i: number) => list?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[i]?.focus()
+  /** ←/→/Home/End: aynı sıradaki sekmeler arasında gezinir (alt sekmeler ve kategoriler) */
+  const navigate = (event: React.KeyboardEvent, ids: readonly string[], current: string, go: (id: string) => void) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
-    const at = tabs.findIndex((entry) => entry.id === tab)
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (at + step + tabs.length) % tabs.length
+    const at = ids.indexOf(current)
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? ids.length - 1 : (at + step + ids.length) % ids.length
     if (next === at) return
     event.preventDefault()
     event.stopPropagation()
-    setTab(tabs[next].id)
-    tabsRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
+    go(ids[next])
+    focusTab(event.currentTarget as HTMLElement, next)
   }
+  const searching = query.trim().length > 0
+  const hits = useMemo(() => (query.trim() ? searchCloset(hero, query) : []), [hero, query])
   /** vitrin kartı: öğe deneme kombininde, eski fiyat çizili, indirimli fiyat altın */
   const dealCard = (d: Deal, i: number) => {
     const a = d.kind === 'acc' ? ACCESSORIES.find((x) => x.id === d.id) : undefined
@@ -697,6 +948,127 @@ export default function Shop({
       {show === 'afford' ? t('Bu sekmede bütçene uygun ürün yok.') : t('Bu sekmeden henüz bir ürün almadın.')}
     </p>
   )
+  /** arama sonucu kartı: aksesuar, görünüm seçeneği, set ya da hazır renk kombini */
+  const hitCard = (h: Hit) => {
+    if (h.kind === 'acc') {
+      const a = ACCESSORIES.find((x) => x.id === h.id)
+      return a ? accCard(a, a.slot) : null
+    }
+    if (h.kind === 'look') {
+      const o = opt(h.axis, h.id)
+      return o ? <div key={`${h.axis}:${h.id}`} className={styles.hit}><span>{nameOf(axisDef(h.axis))}</span>{lookCard(h.axis, o)}</div> : null
+    }
+    if (h.kind === 'set') {
+      const set = heroSets.find((x) => x.id === h.id)
+      return set ? setCard(set) : null
+    }
+    const p = COLOR_PRESETS.find((x) => x.id === h.id)
+    return p ? presetCard(p) : null
+  }
+  /** Renkler: hazır kombinler, üst ve alt renk yan yana, desen */
+  const colorsView = () => {
+    const presets = presetsFor(hero).filter((p) => show === 'all' || (show === 'mine' ? presetStatus(hero, p, owned).complete : !presetStatus(hero, p, owned).complete && wallet >= presetStatus(hero, p, owned).price))
+    const sorted = sortBy(presets, (p) => presetStatus(hero, p, owned).price)
+    return (
+      <>
+        {sorted.length > 0 && (
+          <div className="mb-3">
+            <SectionTitle title={t('Hazır Kombinler')} note={t('Dokun, dene, al')} className="mb-2" />
+            <div className="grid grid-cols-3 gap-2 max-sm:gap-1.5 wide:grid-cols-4">{sorted.map(presetCard)}</div>
+          </div>
+        )}
+        <div className={styles.pair}>{(['oc', 'bc'] as const).map(axisPicker)}</div>
+        {axisPicker('op')}
+        {!sorted.length && show !== 'all' && !optionsFor(hero, 'oc').length ? empty : null}
+      </>
+    )
+  }
+  /** Yılbaşı koleksiyonu: sezon işaretli parçalar, setler ve renk kombinleri */
+  const festiveView = () => {
+    const f = festiveItems(hero)
+    return (
+      <>
+        <SectionTitle title={t('Yılbaşı Koleksiyonu')} note={t('20 Aralık - 6 Ocak')} className="mb-2" />
+        {f.accessories.length + f.sets.length + f.presets.length === 0 && <p className="border-2 border-dashed border-line px-3 py-4 text-center text-[13px] leading-snug text-muted">{t('Yılbaşı parçaları kış boyunca buraya gelir. Şimdilik Setler ve Vitrin\'e göz at.')}</p>}
+        {f.accessories.length > 0 && <div className="mb-3 grid grid-cols-3 gap-2 max-sm:gap-1.5 wide:grid-cols-4">{f.accessories.map((a) => accCard(a, a.slot))}</div>}
+        {f.sets.length > 0 && <div className={`mb-3 ${styles.sets}`}>{f.sets.map(setCard)}</div>}
+        {f.presets.length > 0 && (
+          <>
+            <SectionTitle title={t('Yılbaşı Renkleri')} className="mb-2" />
+            <div className="grid grid-cols-3 gap-2 max-sm:gap-1.5 wide:grid-cols-4">{f.presets.map(presetCard)}</div>
+          </>
+        )}
+      </>
+    )
+  }
+  /** Kombin Öner, Karşılaştır, Denemeyi Bırak: masaüstünde yazılı düğmeler, telefonda sahne üstünde simgeler */
+  const trialButtons = (
+    <>
+      <button onClick={mix} aria-label={t('Kombin Öner')} title={t('Sadece dolabındaki parçalarla yeni bir kombin dene.')}>
+                  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M2 5h2c5 0 6 10 11 10h3m-3-3 3 3-3 3M2 15h2c2 0 3-1 4-2.5m4-5C13 6 14 5 16 5h2m-3-3 3 3-3 3" />
+                  </svg>
+                  <span className={styles.mixLabel}>{t('Kombin Öner')}</span>
+                </button>
+                {changed && (
+                  <>
+                    <button aria-pressed={compare} onClick={() => (setCompare((v) => !v), setConfirm(null))} aria-label={t('Üstündekiyle Karşılaştır')} title={t('Üstündekiyle Karşılaştır')}>
+                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                        <path d="M10 1v18M7 4H3v12h4M13 4h4v12h-4" />
+                      </svg>
+                      <span>{t('Karşılaştır')}</span>
+                    </button>
+                    <button aria-label={t('Denemeyi Bırak')} title={t('Denediklerini bırakır, takılı kombine döner')} onClick={() => {
+                      clearPreview()
+                      setDrafts((d) => ({ ...d, [hero]: kit }))
+                      setNote('')
+                    }}>
+                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M3 3v5h5M3 8a7.3 7.3 0 1 1 .6 5" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+    </>
+  )
+  /** yolcu seçimi: yalnız yuvarlak portre çipleri (ad yok; ad ve kilit koşulu etiket ve ipucunda) */
+  const pickHero = (id: CharacterId) => {
+    const need = unlockNeed(id, best, lng === 'en')
+    if (need) return setNote(`${CHARACTERS[id].name} · ${need.text}${need.progress ? ` · ${need.progress}` : ''}`)
+    if (id !== hero) (setNote(''), onHero(id))
+  }
+  const chipKey = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const open = CHARACTER_IDS.filter((id) => heroOpen(id, best))
+    const at = Math.max(0, open.indexOf(hero))
+    const next = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? open[(at + open.length - 1) % open.length] : e.key === 'ArrowRight' || e.key === 'ArrowDown' ? open[(at + 1) % open.length] : /^[1-7]$/.test(e.key) ? CHARACTER_IDS[Number(e.key) - 1] : null
+    if (!next) return
+    e.preventDefault()
+    e.stopPropagation()
+    pickHero(next)
+    ;(e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-hero="${next}"]`)?.focus()
+  }
+  const chips = (
+    <div className={styles.chips} role="radiogroup" aria-label={t('Karakter')} onKeyDown={chipKey}>
+      {CHARACTER_IDS.map((id) => {
+        const need = unlockNeed(id, best, lng === 'en')
+        const label = need ? `${CHARACTERS[id].name}, ${t('Kilitli')}: ${need.text}${need.progress ? ` (${need.progress})` : ''}` : CHARACTERS[id].name
+        return (
+          <button key={id} type="button" role="radio" aria-checked={hero === id} aria-disabled={need ? true : undefined} aria-label={label} title={label} data-hero={id} tabIndex={hero === id ? 0 : -1} onClick={() => pickHero(id)} className={`${styles.chip} ${need ? styles.chipLocked : ''}`}>
+            <PortraitHead id={id} scarf={scarfFor(id)} accessory={drafts[id]} />
+            {need && (
+              <svg aria-hidden className={styles.chipLock} width="14" height="16" viewBox="0 0 16 18" fill="none">
+                <path d="M4 8V6a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="2" />
+                <rect x="1" y="7" width="14" height="10" rx="3" fill="currentColor" />
+              </svg>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+  const showAction = changed || !!lockedFocus || !!lockedLook
+  const actionNode = changed && compare ? <button className="pixel-btn w-full justify-center" onClick={() => setCompare(false)}>{t('Denemeye Dön')}</button> : action
   const nextMode = () => setMode((m) => MODES[(MODES.indexOf(m) + 1) % MODES.length])
 
   return (
@@ -724,105 +1096,198 @@ export default function Shop({
           </button>
         </header>
 
-        <div className={styles.layout}>
+        <div ref={layoutRef} className={styles.layout} data-shrunk={portrait && shrunk ? '' : undefined} onScroll={portrait ? (e) => { const y = e.currentTarget.scrollTop; setShrunk((c) => (c ? y > 4 : y > 40)) } : undefined}>
           <section className={styles.studio} aria-label={t('Önizlemede Dene')}>
             <div className={styles.stage}>
-              <ShopBackdrop id={compare || !collection || collection === 'mix' ? undefined : collection.id} />
+              <ShopBackdrop id={compare || !colSet ? undefined : colSet.id} festive={festive} />
+              <span className={styles.spot} aria-hidden />
+              <span className={styles.floor} aria-hidden />
+              <span key={kitKey(draft)} className={styles.spark} aria-hidden />
               <div className={styles.stageTitle} aria-live="polite">
                 <div>
-                  <span>{compare ? t('Üstünde') : collection ? CHARACTERS[hero].name : (focusName && focusPlace ? nameOf(focusPlace) : t('Karakter'))}</span>
+                  <span>{compare ? t('Önce · Sonra') : collection ? CHARACTERS[hero].name : (focusName && focusPlace ? nameOf(focusPlace) : t('Karakter'))}</span>
                   <strong>{compare || !focusName ? CHARACTERS[hero].name : focusName}</strong>
+                  {!compare && !collection && focusSets.length > 0 && <small className={styles.member}>{t('Set: {names}', { names: focusSets.map(nameOf).join(', ') })}</small>}
                 </div>
                 {!compare && !collection && focusName && pill(focusWearing, focusMine, focusReach, focusPrice, t('Senin'))}
               </div>
-              <HeroTurntable hero={hero} kit={compare ? kit : draft} scarf={scarf.id === 'al' ? null : scarf} mode={mode} spin={spin} onStopSpin={() => setSpin(false)} label={t('Karakteri Döndür')} className={styles.turn} />
+              <div className={`${styles.turnWrap} ${zoom ? styles.zoomed : ''}`}>
+                <HeroTurntable hero={hero} kit={draft} scarf={scarf.id === 'al' ? null : scarf} mode={mode} spin={spin} onStopSpin={() => setSpin(false)} label={t('Karakteri Döndür')} className={styles.turn} />
+              </div>
+              {compare && (
+                <div className={styles.versus} role="group" aria-label={t('Önce · Sonra')}>
+                  {([[kit, t('Üstünde')], [draft, t('Deneme')]] as const).map(([k, label]) => (
+                    <figure key={label}>
+                      <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={k} className={styles.versusPortrait} />
+                      <figcaption>{label}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
               <div className={styles.motion}>
-                <div role="group" aria-label={t('Önizleme: Döngü, Dur, Koş, Zıpla')}>
+                <div role="group" aria-label={t('Önizleme Pozu')}>
                   {MODES.map((m) => (
                     <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(MODE_NAME[m])}</button>
                   ))}
                 </div>
-                <button onClick={nextMode} title={t('Önizleme: Döngü, Dur, Koş, Zıpla')}>{t(MODE_NAME[mode])}</button>
+                <button onClick={nextMode} title={t('Önizleme Pozu')}>{t(MODE_NAME[mode])}</button>
                 <button aria-pressed={spin} aria-label={t('Döndür')} onClick={() => setSpin((v) => !v)} title={t('Sürükle ya da ←/→ ile döndür')}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M10 17c-5-.4-8-2.2-8-5 0-7 20-7 20 0 0 2-2 3.7-5.5 4.5M7 13.5l3.5 3.6-4 2.9" />
                   </svg>
                   <span>{t('Döndür')}</span>
                 </button>
-              </div>
-            </div>
-            <div className={styles.tools}>
-              <div ref={pickerRef} className={styles.picker}>
-                <HeroPicker size="sm" best={best} label={t('Karakter')} value={hero} onChange={(id) => (setNote(''), onHero(id))} scarfOf={scarfFor} kitOf={(id) => drafts[id]} />
-              </div>
-              <div className={styles.trial}>
-                <button onClick={mix} aria-label={t('Kombin Öner')} title={t('Sadece dolabındaki parçalarla yeni bir kombin dene.')}>
-                  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M2 5h2c5 0 6 10 11 10h3m-3-3 3 3-3 3M2 15h2c2 0 3-1 4-2.5m4-5C13 6 14 5 16 5h2m-3-3 3 3-3 3" />
+                <button aria-pressed={zoom} onClick={() => setZoom((v) => !v)} title={t('Portre ile tam boy arasında yakınlaştır')}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="M15.5 15.5 21 21M10.5 8v5M8 10.5h5" />
                   </svg>
-                  <span className={styles.mixLabel}>{t('Kombin Öner')}</span>
+                  <span>{zoom ? t('Tam Boy') : t('Yakın')}</span>
                 </button>
-                {changed && (
-                  <>
-                    <button aria-pressed={compare} onClick={() => (setCompare((v) => !v), setConfirm(null))} aria-label={t('Üstündekiyle Karşılaştır')} title={t('Üstündekiyle Karşılaştır')}>
-                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-                        <path d="M10 1v18M7 4H3v12h4M13 4h4v12h-4" />
-                      </svg>
-                      <span>{t('Karşılaştır')}</span>
-                    </button>
-                    <button aria-label={t('Denemeyi Bırak')} title={t('Denediklerini bırakır, takılı kombine döner')} onClick={() => {
-                      clearPreview()
-                      setDrafts((d) => ({ ...d, [hero]: kit }))
-                      setNote('')
-                    }}>
-                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                        <path d="M3 3v5h5M3 8a7.3 7.3 0 1 1 .6 5" />
-                      </svg>
-                    </button>
-                  </>
-                )}
-                {!changed && action}
               </div>
-              {changed && (
-                <div className={styles.action}>
-                  {compare ? <button className="pixel-btn w-full justify-center" onClick={() => setCompare(false)}>{t('Denemeye Dön')}</button> : action}
-                </div>
-              )}
+              {compactUi && <div className={styles.stageIcons}>{trialButtons}</div>}
+              {compactUi && chips}
             </div>
+            {!compactUi ? (
+              <div className={styles.tools}>
+                {chips}
+                <div className={styles.trial}>
+                  {trialButtons}
+                  {!changed && action}
+                </div>
+                {changed && <div className={styles.action}>{actionNode}</div>}
+              </div>
+            ) : !portrait && showAction ? (
+              <div className={styles.tools}>
+                <div className={styles.action}>{actionNode}</div>
+              </div>
+            ) : null}
             {note && <p className={styles.note} role="status">{note}</p>}
           </section>
 
           <div className={styles.catalog}>
-            <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label={t('Mağaza')} onKeyDown={navigateTabs}>
-              {tabs.map((s) => (
-                <button key={s.id} role="tab" id={`shop-${s.id}`} aria-controls="shop-list" tabIndex={tab === s.id ? 0 : -1} aria-selected={tab === s.id} onClick={() => (setTab(s.id), setConfirm(null))}>
-                  {nameOf(s)}
+            <div className={styles.nav}>
+            <div className={styles.cats} role="tablist" aria-label={t('Kategoriler')} onKeyDown={(e) => navigate(e, SHOP_CATEGORIES, cat, (id) => setTab(landingTab(id as ShopCategory, festive, lastTab[id as ShopCategory])))}>
+              {SHOP_CATEGORIES.map((c) => (
+                <button key={c} role="tab" id={`cat-${c}`} tabIndex={cat === c ? 0 : -1} aria-selected={cat === c} onClick={() => (setTab(landingTab(c, festive, lastTab[c])), setConfirm(null))}>
+                  {catName(c)}
+                  {festive && c === 'featured' && <span className={styles.festiveDot} aria-hidden />}
                 </button>
               ))}
             </div>
-            {/* süzgeç ve sıralama: öğe sekmelerinde */}
-            {filtered && (
-              <div className={styles.filters}>
-                <div className="seg !m-0 min-w-0 flex-1" role="group" aria-label={t('Süzgeç')}>
-                  {SHOWS.map((x) => (
-                    <button key={x.id} aria-pressed={show === x.id} onClick={() => setShow(x.id)} className="!min-h-[30px] flex-1 !px-1.5 text-[12px]">
-                      {t(x.name)}
-                      {x.id === 'afford' ? ` · ${affordOf(tab)}` : ''}
-                    </button>
-                  ))}
-                </div>
-                <button aria-pressed={cheap} onClick={() => setCheap((v) => !v)} className="min-h-[30px] shrink-0 px-2 text-[12px] font-semibold" title={t('Fiyata göre sırala')}>
-                  {t('Ucuzdan')} ↑
+            <div className={styles.subRow}>
+            {subTabs.length > 1 && compactUi && !portrait && (
+              <div className={styles.tabMenu} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMenuOpen(false) }} onKeyDown={(e) => { if (e.key === 'Escape' && menuOpen) { e.preventDefault(); e.stopPropagation(); setMenuOpen(false) } }}>
+                <button className={styles.tabMenuBtn} aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
+                  {tabName(tab)} <span aria-hidden>▾</span>
                 </button>
+                {menuOpen && (
+                  <div className={styles.tabMenuList} role="group" aria-label={catName(cat)}>
+                    {subTabs.map((id) => (
+                      <button key={id} aria-pressed={tab === id} onClick={() => (setTab(id), setConfirm(null), setMenuOpen(false))}>
+                        {tabName(id)}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
+            {subTabs.length > 1 && !(compactUi && !portrait) && (
+              <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label={catName(cat)} onKeyDown={(e) => navigate(e, subTabs, tab, (id) => setTab(id as Tab))}>
+                {subTabs.map((id) => (
+                  <button key={id} role="tab" id={`shop-${id}`} aria-controls="shop-list" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} onClick={() => (setTab(id), setConfirm(null))}>
+                    {tabName(id)}
+                    {id === 'yilbasi' && <span className={styles.festiveDot} aria-hidden />}
+                  </button>
+                ))}
+              </div>
+            )}
+            {portrait && (
+              <button className={styles.searchToggle} aria-pressed={searchOpen || searching} aria-label={t('Mağazada Ara')} title={t('Mağazada Ara')} onClick={() => (searching ? setQuery('') : null, setSearchOpen((v) => !v))}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 5 5" />
+                </svg>
+              </button>
+            )}
+            </div>
+            {(!portrait || searchOpen || searching) && <div className={styles.searchRow}>
+              <label className={styles.search}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 5 5" />
+                </svg>
+                <input
+                  ref={searchRef}
+                  type="text"
+                  inputMode="search"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={query}
+                  placeholder={t('Ara: ad, renk, set…')}
+                  aria-label={t('Mağazada Ara')}
+                  onChange={(e) => (setQuery(e.target.value), setConfirm(null))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' && query) {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setQuery('')
+                    }
+                  }}
+                />
+                {query && (
+                  <button type="button" aria-label={t('Aramayı Temizle')} onClick={() => setQuery('')}>
+                    ✕
+                  </button>
+                )}
+              </label>
+              {filtered && !searching && (
+                <div className={styles.filters}>
+                  <div className="seg !m-0 min-w-0 flex-1" role="group" aria-label={t('Süzgeç')}>
+                    {SHOWS.map((x) => (
+                      <button key={x.id} aria-pressed={show === x.id} onClick={() => setShow(x.id)} className="!min-h-[30px] flex-1 !px-1.5 text-[12px]">
+                        {t(x.name)}
+                        {x.id === 'afford' ? ` · ${affordOf(tab)}` : ''}
+                      </button>
+                    ))}
+                  </div>
+                  <button aria-pressed={cheap} onClick={() => setCheap((v) => !v)} className="min-h-[30px] shrink-0 px-2 text-[12px] font-semibold" title={t('Fiyata göre sırala')}>
+                    {t('Ucuzdan')} ↑
+                  </button>
+                </div>
+              )}
+            </div>}
+            <div className={styles.crumbs}>
+              <nav aria-label={t('Konum')}>
+                <ol>
+                  {(searching ? [t('Arama'), `“${query.trim()}”`] : [catName(cat), ...(subTabs.length > 1 ? [tabName(tab)] : []), ...(focus.k === 'look' && lookTab?.axes.includes(focus.axis) && lookTab.axes.length > 1 ? [nameOf(axisDef(focus.axis))] : [])]).map((c, i, all) => (
+                    <li key={i} aria-current={i === all.length - 1 ? 'location' : undefined}>
+                      {c}
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+              {!searching && <p>{t(TAB_HINT[tab])}</p>}
+            </div>
+            </div>
             <div ref={listRef} role="tabpanel" id="shop-list" aria-labelledby={`shop-${tab}`} className={`overlay-scroll ${styles.list}`}>
-              {lookTab ? (
-                lookTab.axes.some((ax) => optionsFor(hero, ax).some((o) => keep(lookMine(ax, o), o.price > 0 && wallet >= priceOf(o, ax)))) ? (
+              {searching ? (
+                hits.length ? (
+                  <div className={styles.results}>{hits.map(hitCard)}</div>
+                ) : (
+                  <p className="border-2 border-dashed border-line px-3 py-4 text-center text-[13px] leading-snug text-muted">{t('“{q}” için sonuç yok. Başka bir ad ya da renk dene.', { q: query.trim() })}</p>
+                )
+              ) : lookTab ? (
+                lookTab.id === 'colors' ? (
+                  colorsView()
+                ) : lookTab.axes.some((ax) => optionsFor(hero, ax).some((o) => keep(lookMine(ax, o), o.price > 0 && wallet >= priceOf(o, ax)))) ? (
                   lookTab.axes.map(axisPicker)
                 ) : (
                   empty
                 )
+              ) : tab === 'yilbasi' ? (
+                festiveView()
               ) : tab === 'dolap' ? (
                 closetView()
               ) : tab === 'setler' ? (
@@ -874,27 +1339,24 @@ export default function Shop({
                 <>
                   <SectionTitle title={nameOf(SLOTS.find((x) => x.id === tab)!)} note={t('{a}/{b} Senin', { a: closet.filter((a) => a.slot === tab && isMine(a)).length, b: closet.filter((a) => a.slot === tab).length })} className="mb-2" />
                   {slotList.length ? <div className="grid grid-cols-3 gap-2 max-sm:gap-1.5 wide:grid-cols-4">
-                    {slotList.map((a) => {
-                      const id: AccessoryId = a ? a.id : 'yok'
-                      const mine = !a || isMine(a)
-                      const reach = !!a && a.seals === undefined && wallet >= priceOf(a)
-                      const on = draft[tab as Slot] === id
-                      const wearing = kit[tab as Slot] === id
-                      return (
-                        <button key={id} aria-pressed={on} onClick={() => pick(tab as Slot, id)} className={cardCls(on, mine, reach, wearing)}>
-                          {tick(wearing)}
-                          <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, [tab]: id }} className={`w-[72px] max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
-                          <span className="text-center text-[13px] font-semibold leading-tight text-cream">{a ? nameOf(a) : t('Yok')}</span>
-                          {pill(wearing, mine, reach, a ? priceLabel(a) : '', a ? t('Senin') : t('Boş'))}
-                        </button>
-                      )
-                    })}
+                    {slotList.map((a) => accCard(a, tab as Slot))}
                   </div> : empty}
                 </>
               )}
             </div>
+            {guide > 0 && (
+              <aside className={styles.guide} role="dialog" aria-label={t('Mağaza Rehberi')}>
+                <p className={styles.guideStep}>{t('İpucu {a}/{b}', { a: guide, b: 3 })}</p>
+                <p>{[t('Üstteki kategorilerden ve alttaki sekmelerden gez; arama kutusu adı ya da rengi bulur.'), t('Bir öğeye dokun: solda hemen üstünde görürsün. Denemek parasızdır.'), t('Beğendin mi Al ve Giy; Karşılaştır önce ve sonrayı yan yana gösterir.')][guide - 1]}</p>
+                <div>
+                  <button className="pixel-btn" onClick={endGuide}>{t('Atla')}</button>
+                  <button className="pixel-btn primary" onClick={() => (guide < 3 ? setGuide(guide + 1) : endGuide())} autoFocus>{guide < 3 ? t('Sonraki') : t('Tamam')}</button>
+                </div>
+              </aside>
+            )}
           </div>
         </div>
+        {portrait && showAction && <div className={styles.actionBar}>{actionNode}</div>}
       </div>
     </Overlay>
   )

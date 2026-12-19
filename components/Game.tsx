@@ -56,8 +56,9 @@ import { ASK_BIT, GIFT_BIT, MET_BIT, mark as markStory } from '@/lib/storyRules'
 import Ending from '@/components/Ending'
 import MirrorList from '@/components/Mirror'
 import Shop from '@/components/Shop'
-import { lookKey, normalizeLook, optionsFor, type Axis } from '@/game/looks'
-import { kitParts, partKey, planBundleBuy, setOutfit, toOutfit } from '@/game/sets'
+import { CUSTOM_KEY, lookKey, normalizeLook, optionsFor, type Axis } from '@/game/looks'
+import { customLocksNeeded, customLocksPrice } from '@/lib/wardrobe'
+import { bundleStatus, kitParts, partKey, setOutfit, toOutfit } from '@/game/sets'
 import { ACCESSORIES, HEROES, NO_KIT, earned, kitKey, ownedKey, walletOf, type AccessoryId, type Hero, type Kit } from '@/game/accessories'
 import { mirrorLevel } from '@/game/mirror'
 import { customLevel, decodeMap } from '@/lib/customLevel'
@@ -1419,6 +1420,8 @@ export default function Game() {
   }, [setScreen])
 
   const ui = () => soundRef.current?.sfx('ui')
+  /** Mağaza satın alma: makamdan iki sakin çan (mevcut `collect` olayı) */
+  const buyChime = () => soundRef.current?.sfx('collect')
 
   /** Biriken sayaçları kayda ekler (bölüm bitince, yeniden başlayınca, menüye dönünce) */
   const flushStats = useCallback((runs = 0) => {
@@ -2147,7 +2150,7 @@ export default function Game() {
     const item = ACCESSORIES.find((a) => a.id === id)
     const cur = saveRef.current ?? save
     if (!item || item.seals !== undefined || (item.for && item.for !== CHARACTERS[who].pool) || walletFor(cur, who) < item.price) return
-    ui()
+    buyChime()
     persist((s) => ({ ...s, owned: { ...(s.owned ?? {}), [ownedKey(who, id)]: true }, kits: { ...s.kits, [who]: { ...kitOf(s, who), [item.slot]: id } } }))
   }
   /** kombini yolcuya giydirir (yuva başına bir parça) ve görünümünü (saç, ten, kıyafet, ifade, duruş) kaydeder */
@@ -2160,7 +2163,7 @@ export default function Game() {
     const o = optionsFor(who, axis).find((x) => x.id === id)
     const cur = saveRef.current ?? save
     if (!o || o.price <= 0 || walletFor(cur, who) < o.price) return
-    ui()
+    buyChime()
     persist((s) => ({ ...s, owned: { ...(s.owned ?? {}), [lookKey(who, axis, id)]: true }, looks: { ...s.looks, [who]: normalizeLook(who, { ...s.looks?.[who], [axis]: id }) } }))
   }
 
@@ -2170,12 +2173,15 @@ export default function Game() {
    */
   const buyBundle = (who: Hero, k: Kit, wear: boolean) => {
     const cur = saveRef.current ?? save
-    const plan = planBundleBuy(who, kitParts(who, k), cur.owned, walletFor(cur, who), ustaCount)
-    if (!plan) return
-    ui()
+    // serbest renk kilitleri (`#rrggbb`, eksen başına bir kez) aynı alımın parçasıdır: ya hepsi ya hiçbiri
+    const locks = customLocksNeeded(who, k.look, cur.owned)
+    const lockPrice = customLocksPrice(locks)
+    const st = bundleStatus(who, kitParts(who, k), cur.owned, ustaCount)
+    if (st.sealed.length || st.price + lockPrice > walletFor(cur, who) || (!st.missing.length && !locks.length)) return
+    buyChime()
     persist((s) => ({
       ...s,
-      owned: { ...(s.owned ?? {}), ...Object.fromEntries(plan.bought.map((p) => [partKey(who, p), true])) },
+      owned: { ...(s.owned ?? {}), ...Object.fromEntries(st.missing.map((p) => [partKey(who, p), true])), ...Object.fromEntries(locks.map((ax) => [lookKey(who, ax, CUSTOM_KEY), true])) },
       ...(wear ? { kits: { ...s.kits, [who]: { head: k.head, face: k.face, back: k.back } }, looks: { ...s.looks, [who]: k.look } } : {}),
     }))
   }
@@ -2190,7 +2196,7 @@ export default function Game() {
     const d: Deal | undefined = vitrinFor(today, who)[i]
     const cur = saveRef.current ?? save
     if (!d || cur.owned?.[dealKey(d, who)] || walletFor(cur, who) < d.sale) return
-    ui()
+    buyChime()
     const bit = `v:${today}:${who}`
     persist((s) => ({
       ...s,
@@ -5071,6 +5077,7 @@ export default function Game() {
           deals={byHero((h) => vitrinFor(today, h))}
           refunds={byHero((h) => dealRefund(save.odul, h))}
           rewardScarves={rewardScarves(save.odul)}
+          today={today}
           onBuyDeal={buyDeal}
           onBuy={buyAccessory}
           onBuyLook={buyLook}

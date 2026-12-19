@@ -132,7 +132,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
         cv.height = h
       }
       last = now
-      const t = still ? (mode === 'zipla' ? .48 : .08) : (now - t0) / 1000
+      const t = still ? (mode === 'zipla' ? .48 : mode === 'dash' ? .5 : mode === 'duvar' || mode === 'selam' ? .6 : .08) : (now - t0) / 1000
       const { kit: k, scarf } = kitRef.current
       const d = demoPose(demo, mode, t, k.look?.st, k.look?.rs, signatureOf(hero), hero)
       // görünen açı → iki komşu görüş ve aralarındaki geçiş payı

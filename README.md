@@ -6,6 +6,8 @@
 
 [**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/duzenle) · [Topluluk Haritaları](https://sek-sek.vercel.app/haritalar) · [Sıralama](https://sek-sek.vercel.app/siralama)
 
+<img src="docs/img/title.png" alt="Sek-Sek ana menüsü: Nevşehir’de gün batımı, Uktun ve şehir seçici" width="100%">
+
 </div>
 
 Bir sahafın en alt rafında eski bir yol defteri buluyorsun. Kapağında *Memleket* yazıyor.
@@ -14,8 +16,9 @@ Her sayfada Gezgin’in elinden kısa bir not ve altında üç boş kutu var.
 
 **Sek-Sek**, Türkiye’nin 81 ilinden Avrupa, Amerika ve Asya’ya uzanan bir platform oyunu.
 Telefonda ve bilgisayarda, Türkçe veya İngilizce oynayabilirsin.
+Her şehir elle boyanmış bir manzaranın önünde geçer. Karakterler, düşmanlar ve zemin vektör çizimdir.
 
-<img src="docs/img/mechanics.png" alt="Konya’nın sema halkaları, Kapadokya’nın balonları, Gaziantep’in tokmakları, Edirne’nin sandıkları, Van’ın gece ve gündüz taşları ile Ankara’nın boss’u" width="100%">
+<img src="docs/img/mechanics.png" alt="Konya’nın sema halkaları, Nevşehir’in balonu, Gaziantep’in tokmakları, Edirne’nin sandıkları, Van’ın gece ve gündüz taşları, Ankara’nın boss’u, Floransa’nın ışık huzmesi, Bergen’in tahterevallisi ve Vancouver’ın sarkaç halatı" width="100%">
 
 ## Nereden Başlamak İstersin?
 
@@ -64,17 +67,25 @@ Viyana’da aynı dikkat bu kez balo salonunda işine yarıyor. Valsin her üç 
 
 Her şehirde **üç hatıra** bulabilirsin. Her biri o şehre dair bir bilgi kartı açar.
 Yol üstünde insanlarla konuş. Kimi bir kestirmeyi tarif eder, kimi gizli pulun yerini sezdirir.
-Yeni şehirlerde ışık huzmesi bulmacası seni bekler: lambanın ışını dönen aynayla alıcıya ulaşınca kapı açılır.
-Tahterevalli tahtanın yüksek ucuna sert inersen karşıya fırlatır, usulca basarsan yatar.
+Şehirler birbirine benzemez. Son eklenen Çok Zor şehirlerde şu mekanikler var:
+
+- **Işık huzmesi** (Floransa, Porto, Oaxaca, Şanghay, Varanasi): lambanın ışını dönen aynalardan geçip alıcıya ulaşınca kapı açılır.
+- **Tahterevalli** (Salzburg, Bergen, Montevideo, Vancouver, Taipei): tahtanın yüksek ucuna sert inersen karşıya fırlatır, usulca basarsan yatar.
+- **Füniküler** (Québec, Valparaíso, Montevideo, Bergen ve daha fazlası): kabin hat boyunca gidip gelir, bindiğinde seni de taşır.
+- **Sarkaç halat** (Kopenhag, Vancouver, Oaxaca, Taipei ve daha fazlası): halata tutun, sallan ve doğru anda bırak.
+
 Meydan kapısından sonra şehre özgü bir bulmaca, saklı bir nazar boncuğu ve bir boss seni bekler.
 Boss’un işaretini izle, saldırıyı atlat ve yorulduğunda üstüne zıpla.
 
 ## Yolcular
 
 Başlangıçta İstanbullu haritacı **Uktun** ve Diyarbakırlı telefoncu **Memo** arasında seçim yaparsın.
-Yol boyunca beş kişi daha aralarına katılır. Mağazada her yolcunun kıyafetini, atkısını ve koşu tarzını ayrı ayrı seçebilirsin.
+Yol boyunca beş kişi daha aralarına katılır. Fizik herkeste aynıdır ama her yolcunun kendine özgü bir duruşu ve hareketi var.
+Lina yüksek zıplamanın tepesinde öne takla atar (takla yalnız onda). Duvar ve baca sekmelerini art arda yaparsan
+herkes zinciri kendi hamlesiyle sürdürür: Uktun kanat gibi kollarını açar, Memo omuz atar, Teo omuzla öne atılır,
+Defne yarım döner, Ayaz horon adımı atar, Lale pirouette yapar.
 
-<img src="docs/img/portraits.png" alt="Uktun, Memo ve yol boyunca karşılaştıkları şehir insanlarının portreleri" width="100%">
+<img src="docs/img/portraits.png" alt="Yedi yolcunun ve bir şehir insanının portreleri: Uktun, Memo, Lina, Teo, Defne, Ayaz, Lale ve genç bir gezgin" width="100%">
 
 | Yolcu | Nereden geliyor? | Ne zaman açılır? |
 | --- | --- | --- |
@@ -83,6 +94,20 @@ Yol boyunca beş kişi daha aralarına katılır. Mağazada her yolcunun kıyafe
 | Defne | Antakyalı aşçı çırağı | Amerika’da 3 şehir bitirince |
 | Ayaz | Trabzonlu kemençeci | Asya’da 3 şehir bitirince |
 | Lale | İstanbullu sokak ressamı | Türkiye’de 15 şehir bitirince |
+
+## Mağaza
+
+Mağaza’dan her yolcunun görünümünü ayrı ayrı düzenlersin. Topladığın parçalarla başlık, yüz ve sırt aksesuarlarını,
+atkıyı, saçı, teni, gözü, yüz ifadesini ve duruşu seçersin.
+
+- **Üst ve alt renk ayrı.** Kıyafetin üstünü ve altını ayrı boya. Beğendiğin tonu **özel renk** seçiciyle kendin de yapabilirsin.
+- **Hazır renk takımları.** Dokun, üstünde dene, beğenirsen al.
+- **Setler.** Birlikte seçilmiş parçaları tek dokunuşla tamamla. Fiyat yalnız eksik parçaların toplamıdır.
+- **Yılbaşı koleksiyonu.** 20 Aralık ile 6 Ocak arasında yılbaşı kılıkları, setleri ve renk takımları öne çıkar. Aralık’ta Sezon Yolu iki yılbaşı atkısı da verir.
+- **Büyük önizleme.** Karakteri döndür, yakınlaştır ve Koş, Zıpla, Dash, Duvar ya da Selam pozunda izle. Satın almadan önce nasıl duracağını görürsün.
+- **Dolabım.** Üç kayıtlı kombini tek dokunuşla giy. **Kombin Öner** dolabındaki parçalardan yeni bir takım dener.
+
+<img src="docs/img/shop.png" alt="Mağaza’da Görünüm sekmesinde hazır renk kombinleri ve büyük karakter önizlemesi" width="100%">
 
 ## Tek Başına veya Birlikte
 
@@ -105,6 +130,8 @@ Yol boyunca beş kişi daha aralarına katılır. Mağazada her yolcunun kıyafe
 | Dash at | Boşluk, X, J veya L | Dash | X, B veya RT |
 | İnce platformdan in | ↓ veya S | Çubuğu aşağı çek | Aşağı |
 | Mola ver | Esc veya P | Mola | Start |
+
+Kamera yolu daha yukarıdan çerçeveler: zemin ekranın altında dar bir şerit kalır, önündeki platformlar geniş görünür. Düz yerde zıplamak ya da yukarı dash atmak kadrajı kaydırmaz.
 
 Zıplama tuşunu basılı tutarsan daha yükseğe çıkarsın. Duvarda sekmek için duvara doğru ilerlerken tekrar zıpla.
 **R** son bayrağa döner. **Shift + R** şehri baştan başlatır.
@@ -306,10 +333,12 @@ Müzik ve doğa sesleri Web Audio ile oyun sırasında üretilir.
 | --- | --- |
 | Fizik ve kontroller | [Simülasyon](game/sim.ts) · [Girişler](game/input.ts) |
 | Şehirler ve yolcular | [Rotalar](game/levels.ts) · [Ana yollar](game/cities) · [Meydanlar](game/finales) · [Karakterler](game/characters.ts) |
-| Görüntü ve ses | [Çizici](game/render.ts) · [Atmosfer](game/atmosphere.ts) · [Müzik](game/music.ts) · [Doğa sesleri](game/ambience.ts) |
+| Görüntü ve ses | [Çizici](game/render.ts) · [Kamera](game/camera.ts) · [Atmosfer](game/atmosphere.ts) · [Müzik](game/music.ts) · [Doğa sesleri](game/ambience.ts) |
+| Yolcu hareketleri ve Mağaza | [Hareketler](game/heroMoves.ts) · [Aksesuarlar](game/accessories.ts) · [Görünüm ve renkler](game/looks.ts) · [Setler](game/sets.ts) · [Mağaza mantığı](lib/wardrobe.ts) |
 | Next.js, React ve Tailwind CSS | [Sayfalar](app) · [Arayüz](components) |
 | Kayıt ve sıralama | [Yerel kayıt](lib/storage.ts) · [Bulut](lib/cloud.ts) · [Neon ve Drizzle](lib/db.ts) |
 | Doğrulama | [Testler](tests) · [Betikler](scripts) |
+| Görseller | [Şehir kartları](scripts/art/banners.cjs) · [README görselleri](scripts/art/readme.cjs) · [Portreler](scripts/art/portraits.cjs) |
 
 ### Yerel Kurulum
 
@@ -335,10 +364,14 @@ npm run dev
 | `npm run typecheck` | TypeScript denetimi |
 | `npx tsx scripts/city-check.ts` | Şehir kayıtları, görseller, metinler ve bu rehberdeki il tablosu |
 | `npm test` | Vitest ile fizik, bölümler, kayıt ve skor testleri |
+| `npm run test:degisen` | Yalnız değişikliğin dokunduğu testler ve şehirler |
 | `npm run verify:levels` | Çıkışa ve toplanabilir nesnelere erişim |
 | `npm run verify:respawn` | Bayraklardan yeniden başlayınca çıkışa ulaşma |
 | `bash scripts/verify-all.sh istanbul` | Tek şehir için çözücü, boss ve düşman denetimleriyle tam doğrulama |
 | `npm run build` | Üretim derlemesi |
+
+README görselleri oyunun kendisinden alınır. Görünüm değişince yerel sunucuyu (`npm run dev -- -p 3100`) açıp
+`node scripts/art/readme.cjs` ve `node scripts/art/banners.cjs` komutlarını çalıştır. Betikler Playwright ister.
 
 Katkı yaparken [çalışma rehberine](CLAUDE.md) ve [ajan talimatlarına](AGENTS.md) bakabilirsin.
 

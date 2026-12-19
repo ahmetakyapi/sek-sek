@@ -65,7 +65,8 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
 - **Dokunmatik** (`components/TouchControls.tsx`): joystick parmağın indiği yerde açılır, bölgeye göre konumlanır, merkez
   parmağın peşinden gelir, dört yön gösterir; sağ yarının alt %62'si DASH dairesi dışında bütünüyle ZIPLA'dır.
 - **Kamera en-boy oranına uyar (18 Aralık 2026).** `frameShape(vw, vh)`: dikey ekranda bakış payı ekranın ~%16'sı ve karakter %46'da (alt kontroller),
-  geniş yatayda %8,5, normal yatayda %7 / %55. Bakış payı kritik sönümlü yayla (`leadSpring`) kayar, tersine bakış `turnHold` (0,12 sn) sürmedikçe dönmez;
+  geniş yatayda %8,5, normal yatayda %7. Yürüyüş çizgisi (19 Aralık 2026, kullanıcı: "yer çok fazla göze geliyor"): masaüstü ve normal yatayda %73,5 (zemin şeridi ekranın ~%23'ü, test ≤ %25), geniş telefon yatayda ~%80 (üstteki bölüm daha çok görünür), dikeyde %46; üst bant masaüstünde %28.
+  Düz yolda sıçrama ya da yukarı dash kadrajı oynatmaz: düşüşte alt bant çekimi, aşağı bakış (`lookDown(w, vh, floorY)`) ve tırmanış bakışı yalnız karakter son durduğu yüksekliğin gerçekten altına indiyse (ya da 2,5 karodan fazla yükseldiyse) devreye girer; yukarı dash'te `kickShift` kadrajı yere doğru yaslamaz (yukarı ve çapraz yukarıda dikey parça yarı güçle ileriye, yani yukarı). Bakış payı kritik sönümlü yayla (`leadSpring`) kayar, tersine bakış `turnHold` (0,12 sn) sürmedikçe dönmez;
   baca (`inChimney`) ve tırmanışta `cam.climb` ile yukarı açılır, karakter bandın dışına çıkınca (`cam.chase`) dikey takip çevikleşir ve hıza göre önden gider;
   hızlı düşüşte alt bant yükselir; ışın alıcısı yakındayken kadraja girer (`poiShift`); uzak doğuş/portalda kadraj kesilir ve kısa karartıdan açılır (`cutTarget`, `CAM.cutFade`).
   Dash'te takip üssü anlık kalır (yumuşatmak dash bitişinde karakteri ekranda 2 px geri çöktürüyordu; denendi). Azaltılmış harekette (`still`) bakış payı yarıya iner, ışın kadrajı kapanır.
@@ -91,6 +92,11 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
     karelerin %25'inde karakter kenar bandındaydı), orta `CAM.bossWindow` kadar kaymadıkça kadraj durur, yatay da yayla izlenir. Ölü bölge kameraya değil tutulan hedefe
     (`cam.bossTx`) uygulanır; boss bitince yaydan birinci dereceye `CAM.bossExit` (0,6 sn) içinde karışarak geçilir (eskiden dönüş
     karesinde hız tek karede 190-720 px/sn sıçrıyor, en büyük yatay ivme Hz ile büyüyordu).
+  - **Birleştirme (19 Aralık 2026):** alçak yürüyüş çizgisi (masaüstü 0,735, sahibin kararı) ile bu tur aynı günde birleşti.
+    Zıplamada aşağı bakış ve düşüş çekişi sahibin sürekli karışan sürümüyle (`lookDown(w, vh, cam.feet)`, `below`) kaldı;
+    `cam.feet` her fizik adımında `observe()` yazar. Alçak çizgide iniş kuralı tepe noktasında hedefi daha çok kaydırdığından
+    masaüstü eşikleri birleşik ölçüme çekildi (dikey yön değişimi <40/dk, en büyük dikey ivme <8500); aynı kadrajla bu tur
+    olmadan ölçüm 48-52/dk ve 9800-26400.
   - Dash'te yatay üssün anlık değişmesi (dash başında kadraj hızı karakterle birlikte sıçrar) bilerek kaldı: karakter ekranda yerinde durur.
   - Ekrana basılan kamera `pixelSnap()` ile tuval pikseline oturur (zemin, katmanlar, nesneler aynı ızgara). **Değişti (19 Aralık 2026),
     tuval yoğunluğu:** bütçeye sığmayan ekranda `backingDpr` yoğunluğun tam bölenini seçer (bütçenin en az %40'ını kullanıyorsa): 1440×900

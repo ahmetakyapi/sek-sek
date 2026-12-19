@@ -186,7 +186,7 @@ const SCREENS = {
   etkinlik: [SAVE, ['Modlar', 'Haftanın Etkinliği']],
   'etkinlik-sonu': [SAVE, ['Modlar', 'Haftanın Etkinliği', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
   'dukkan-vitrin': [GOREV, ['Mağaza', 'tab:Vitrin']],
-  'dukkan-atki-odul': [GOREV, ['Mağaza', 'tab:Atkı']],
+  'dukkan-atki-odul': [GOREV, ['Mağaza', 'tab:Kılık', 'tab:Atkı']],
   'skorlar-sezon': [SAVE, ['Skorlar', 'tab:Günlük', 'Sezon']],
   'skorlar-etkinlik': [SAVE, ['Skorlar', 'tab:Modlar', 'Etkinlik']],
   'skorlar-haftasehir': [SAVE, ['Skorlar', 'tab:Günlük', 'Haftanın Şehri']],
@@ -199,13 +199,31 @@ const SCREENS = {
   'skorlar-kumsaati': [SAVE, ['Skorlar', 'tab:Modlar', 'Kum Saati']],
   dukkan: [SAVE, ['Mağaza']],
   'dukkan-dolap': [SAVE, ['Mağaza', 'tab:Dolabım']],
-  'dukkan-bas': [SAVE, ['Mağaza', 'tab:Baş']],
-  'dukkan-sac': [SAVE, ['Mağaza', 'tab:Saç']],
-  'dukkan-ten': [SAVE, ['Mağaza', 'tab:Ten ve Göz']],
-  'dukkan-kiyafet': [SAVE, ['Mağaza', 'tab:Kıyafet']],
-  'dukkan-ifade': [SAVE, ['Mağaza', 'tab:İfade']],
-  'dukkan-durus': [SAVE, ['Mağaza', 'tab:Duruş']],
-  'dukkan-atki': [SAVE, ['Mağaza', 'tab:Atkı']],
+  'dukkan-bas': [SAVE, ['Mağaza', 'tab:Kılık', 'tab:Baş']],
+  'dukkan-sac': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:Saç']],
+  'dukkan-ten': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:Ten ve Göz']],
+  // Renkler: üst + alt renk yan yana, hazır kombinler; Özel Renk kutucuğu açar seçiciyi (kilit kapalı: deneme parasız)
+  'dukkan-renkler': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:Renkler']],
+  'dukkan-ozel-renk': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:Renkler', 'Özel Renk']],
+  'dukkan-hazir-kombin': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:Renkler', 'Lacivert & Bej', 'wait:300']],
+  // arama: Türkçe büyük harf ve aksan duyarsız
+  'dukkan-arama': [SAVE, ['Mağaza', 'opt:Mağazada Ara', "eval:(()=>{const i=document.querySelector('input[aria-label=\"Mağazada Ara\"]');const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(i,'LACİVERT');i.dispatchEvent(new Event('input',{bubbles:true}))})()", 'wait:400']],
+  'dukkan-onsonra': [SAVE, ['Mağaza', 'tab:Kılık', 'tab:Baş', 'eval:[...document.querySelectorAll(\'[role=tabpanel] button[aria-pressed]\')][2]?.click()', 'Karşılaştır', 'wait:300']],
+  // önizleme pozları: Dash, Duvar, Selam (masaüstünde pozlar düğme grubunda; telefonda tek düğme sırayla döner)
+  'dukkan-poz-dash': [SAVE, ['Mağaza', 'Dash', 'wait:500']],
+  'dukkan-poz-duvar': [SAVE, ['Mağaza', 'Duvar', 'wait:500']],
+  'dukkan-poz-selam': [SAVE, ['Mağaza', 'Selam', 'wait:500']],
+  // yalnız yatay telefonda (SIZE=yatay) alt sekmeler açılır seçicide: menüyü aç; diğer boyutlarda şerit görünür
+  'dukkan-sekme-menu': [SAVE, ['Mağaza', 'tab:Görünüm', 'opt:^Saç', 'wait:300']],
+  'dukkan-ifade': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:İfade']],
+  'dukkan-durus': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:Duruş']],
+  'dukkan-atki': [SAVE, ['Mağaza', 'tab:Kılık', 'tab:Atkı']],
+  // Yılbaşı (20 Aralık - 6 Ocak): kar ve sıcak ışık, Öne Çıkan'ın en üstünde; NOW=2026-12-23T12:00:00+03:00 ile koş
+  'dukkan-yilbasi': [SAVE, ['Mağaza', 'tab:Yılbaşı', 'wait:500']],
+  'dukkan-yilbasi-en': [{ ...SAVE, lang: 'en' }, ['Shop', 'tab:New Year', 'wait:500']],
+  // ilk açılış rehberi (3 adım; yalnız bu senaryoda gösterilir)
+  'dukkan-rehber': [SAVE, ['Mağaza', 'wait:300', 'Sonraki', 'wait:200']],
+  'dukkan-renkler-en': [{ ...SAVE, lang: 'en' }, ['Shop', 'tab:Look', 'tab:Colours']],
   'ayna-yolu': [ALL, ['Modlar', 'Speedrun', 'Ayna Yolu']],
   mucadeleler: [ALL, ['Modlar', 'Mücadeleler', 'Mücadeleler']],
   'ofke-parkurlari': [ALL, ['Modlar', 'Sinir Bozucu', 'Öfke Parkurları']],
@@ -237,6 +255,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 800 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
       if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'plus', 'challenges', 'powers', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
+      if (name !== 'dukkan-rehber') await ctx.addInitScript(() => localStorage.setItem('seksek:shopGuide', '1'))
       if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       // NOW=2026-12-23T12:00:00+03:00: sayfanın saati o ana kaydırılır (tarih kapılı ekranlar: Turnuva 2.0, net Günlük)
       if (NOW) await ctx.addInitScript((target) => {
@@ -272,7 +291,25 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
             const s2 = st.slice(4)
             const loc = page.getByRole(s2.startsWith('tab:') ? 'tab' : 'button', { name: nameOf(s2) }).first()
             if (await loc.isVisible()) await loc.click({ timeout: STEP_MS })
-          } else await page.getByRole(st.startsWith('tab:') ? 'tab' : 'button', { name: nameOf(st) }).first().click({ timeout: STEP_MS })
+          } else {
+            const loc = page.getByRole(st.startsWith('tab:') ? 'tab' : 'button', { name: nameOf(st) }).first()
+            // compact shop: sub-tabs sit behind a "▾" menu and the preview poses behind one cycling button
+            if (!(await loc.isVisible().catch(() => false))) {
+              const menu = page.locator('button[aria-haspopup="true"][aria-expanded="false"]:visible').first()
+              const cycle = page.locator(`button[title="${process.env.AUDIT_LANG === 'en' ? 'Preview Pose' : 'Önizleme Pozu'}"]:visible, button[title="Preview Pose"]:visible`).first()
+              if (await menu.isVisible().catch(() => false)) {
+                await menu.click({ timeout: STEP_MS })
+                const item = page.getByRole('button', { name: nameOf(st.replace(/^tab:/, '')) }).first()
+                if (await item.isVisible().catch(() => false)) { await item.click({ timeout: STEP_MS }); await page.waitForTimeout(reflow ? 180 : 350); continue }
+                await page.keyboard.press('Escape')
+              }
+              if (await cycle.isVisible().catch(() => false)) {
+                for (let k = 0; k < 8 && (await cycle.textContent())?.trim() !== st; k++) await cycle.click({ timeout: STEP_MS })
+                if ((await cycle.textContent())?.trim() === st) { await page.waitForTimeout(reflow ? 180 : 350); continue }
+              }
+            }
+            await loc.click({ timeout: STEP_MS })
+          }
           await page.waitForTimeout(reflow ? 180 : 350)
         }
         await page.waitForTimeout(400)

@@ -17,6 +17,8 @@ export interface Scarf {
   shade: string
   /** açılması için gereken nazar boncuğu sayısı */
   need: number
+  /** koleksiyon işareti: 'yilbasi' atkılar Mağaza'da "Yılbaşı" koleksiyonunda da görünür */
+  season?: 'yilbasi'
 }
 
 /** Atkı renkleri: ilki herkese açık, ötekiler bulunan nazar boncuklarıyla açılır. */
@@ -62,6 +64,9 @@ export const REWARD_SCARVES: Scarf[] = [
   // 5 Aralık 2026: Sezon Yolu'nun son basamağı (PEAK_SCARF) ve dört hafta Haftanın Şehri (WEEK_CITY_SCARF)
   { id: 'sezon-zirve', name: 'Zirve Altını', nameEn: 'Summit Gold', color: '#f0c548', shade: '#b48a1c', need: 0 },
   { id: 'pusula', name: 'Pusula Kırmızısı', nameEn: 'Compass Red', color: '#c8463c', shade: '#8c2a24', need: 0 },
+  // 19 Aralık 2026: yılbaşı atkıları, her Aralık sezonunda açılır (lib/gorevler.ts YILBASI_SCARVES)
+  { id: 'yilbasi-ladin', name: 'Yılbaşı Ladini', nameEn: 'New Year Spruce', color: '#2e6a4a', shade: '#1c4a32', need: 0, season: 'yilbasi' },
+  { id: 'yilbasi-kirmizi', name: 'Yılbaşı Kırmızısı', nameEn: 'New Year Red', color: '#d0222e', shade: '#8a121e', need: 0, season: 'yilbasi' },
 ]
 /** bütün atkılar: çizim, profil ve paylaşım kartı kimlikten renge buradan bakar */
 export const ALL_SCARVES: Scarf[] = [...SCARVES, ...REWARD_SCARVES]

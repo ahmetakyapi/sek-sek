@@ -143,14 +143,23 @@ export function kickOffset(age: number): number {
 }
 
 /**
+ * Dash kick as a frame offset [x, y] (world px): the frame leans against the dash direction and settles back. An upward
+ * (or diagonal-up) dash never leans the frame down towards the ground (that showed more floor and read as a screen
+ * shake): its vertical part is dropped and the frame goes slightly ahead instead (up), half as strong.
+ */
+export function kickShift(age: number, dx: number, dy: number, gain = 1): [number, number] {
+  const k = kickOffset(age) * CAM.kick * gain
+  return [-dx * k, dy < 0 ? dy * k * 0.5 : -dy * k]
+}
+
+/**
  * Aşağı bakış (dünya pikseli): karakterin baktığı yönde birkaç karo içinde bir düşüş varsa, ineceği yer görünsün diye
  * kadraj aşağı kayar; düşerken de aşağıya bakılır. Yüksek bir duvarın üstünde oyuncu boşluğa kör atlamaz.
  */
-export function lookDown(w: World, vh: number, below = true, stand = w.player.y + w.player.h): number {
+export function lookDown(w: World, vh: number, floorY?: number): number {
   const p = w.player
-  // basılan yükseklikten bakılır (havadayken de): zıplarken karakterin altındaki boşluk uçurum sanılıp kadraj her zıplamada
-  // 20-30 px aşağı kaymasın (19 Aralık 2026, kamera izi)
-  const feet = Math.floor((stand + 1) / T)
+  // measured from the last standing height while the player is above it (a jump or an upward dash is not a ledge ahead)
+  const feet = Math.floor((Math.max(p.y + p.h, floorY !== undefined && !p.hang && p.wallDir === 0 && !inChimney(w) ? floorY : 0) + 1) / T)
   const cx = Math.floor((p.x + p.w / 2) / T)
   let drop = 0
   // yalnız kenara yaklaşınca: uzaktaki her çukur kadrajı oynatmasın
@@ -162,7 +171,10 @@ export function lookDown(w: World, vh: number, below = true, stand = w.player.y 
     drop = Math.max(drop, (ty - feet) * T)
   }
   const ahead = drop > 3 * T ? drop * 0.6 : 0
-  const falling = below && p.vy > 0 && !p.grounded ? p.vy * 0.12 : 0
+  // looking down while falling only counts once the fall is below the last standing height (`floorY`): a jump or an
+  // upward dash that comes back to the same ledge must not slide the frame towards the ground
+  const fallBelow = floorY === undefined ? 1 : Math.max(0, Math.min(1, (p.y + p.h - floorY) / (2 * T)))
+  const falling = p.vy > 0 && !p.grounded ? p.vy * 0.12 * fallBelow : 0
   return Math.min(vh * 0.25, Math.max(ahead, falling))
 }
 
@@ -241,14 +253,15 @@ export function inChimney(w: World): boolean {
  * orantılı büyür (koşu yönü görünür); alt kısmı dokunmatik kontroller kapladığından karakter biraz yukarıda durur.
  * Geniş yatay telefonda (2,2:1) bakış payı biraz daha uzar. `anchor`: karakterin dikeyde durduğu oran.
  */
-export function frameShape(vw: number, vh: number): { anchor: number; leadFrac: number; short: number } {
+export function frameShape(vw: number, vh: number): { anchor: number; leadFrac: number; short: number; tall: number } {
   const aspect = vw / vh
   const tall = Math.max(0, Math.min(1, (1 - aspect) / 0.38))
   const wide = Math.max(0, Math.min(1, (aspect - 1.6) / 0.6))
-  // kısa ve geniş (telefon yatay, ~2:1 ve üstü): yürüyüş çizgisi aşağıda (~%80), fazla satır üstte ve ileride görünür;
-  // masaüstü (16:9 ve altı) olduğu gibi kalır
+  // kısa ve geniş (telefon yatay, ~2:1 ve üstü): yürüyüş çizgisi aşağıda (~%80), fazla satır üstte ve ileride görünür.
+  // Landscape screens frame the walk line low so the ground strip stays small and the level above shows (user, 19 Dec 2026:
+  // "the ground takes too much space"): desktop 0.735 (floor strip ~23% of the screen), wide phone ~0.80; portrait stays at 0.46 (touch controls below).
   const short = Math.max(0, Math.min(1, (aspect - 1.85) / 0.3))
-  return { anchor: 0.55 - 0.09 * tall + 0.24 * short, leadFrac: 0.07 + 0.09 * tall + 0.015 * wide, short }
+  return { anchor: 0.735 - 0.275 * tall + 0.06 * short, leadFrac: 0.07 + 0.09 * tall + 0.015 * wide, short, tall }
 }
 
 /**
@@ -316,32 +329,37 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   }
   const feet = p.y + p.h
   const anchor = cam?.feet ?? feet
-  // basılan yükseklikten bir karo aşağıda mı (gerçek iniş, sıradan zıplamanın inişi değil)
-  const drop = feet > anchor + T
-  // tırmanış: halat ve duvar hemen, baca ve hızlı yükseliş yumuşak; sıçrama başında kadraj yukarı oynamaz. Hızlı yükseliş
-  // yalnız basılan yerden bir zıplamadan (~3 karo) yükseğe çıkınca sayılır: her zıplamada kadraj 1-2 px yukarı kalkıp
-  // geri iniyordu (19 Aralık 2026, kamera izi)
+  // tırmanış: halat ve duvar hemen, baca ve hızlı yükseliş yumuşak; sıçrama başında kadraj yukarı oynamaz
   const hold = p.hang === 1 || (p.wallDir !== 0 && p.vy < 40 && !p.dead)
   const chimney = !p.dead && p.vy < -60 && inChimney(w)
-  const climbWant = hold || chimney ? 1 : climbing(w) && anchor - feet > 3.5 * T ? 0.3 : 0
+  // a plain jump or dash that stays within ~2.5 tiles of the standing height is not a climb (no upward drift, no bob)
+  const risen = cam?.feet === undefined || cam.feet - (p.y + p.h) > 2.5 * T
+  const climbWant = hold || chimney ? 1 : climbing(w) && risen ? 0.3 : 0
   let climb = climbWant
   if (cam) {
     cam.climb = cam.climb === undefined ? climbWant : approach(cam.climb, climbWant, dt, climbWant > cam.climb ? 0.02 : 0.3)
     climb = cam.climb
   }
-  // aşağı bakış (düşüş, uçurum kenarı) ile yukarı bakış (tırmanış) tek bir yumuşak payda. Düşüşte aşağı bakış yalnız basılan
-  // yükseklikten aşağı inerken: sıradan bir zıplamanın inişinde kadraj aşağı kayıp inişte geri gelmesin (19 Aralık 2026)
-  const look = lookDown(w, vh, drop, anchor) - vh * CAM.climbUp * climb
+  // aşağı bakış (düşüş, uçurum kenarı) ile yukarı bakış (tırmanış) tek bir yumuşak payda. `cam.feet` her fizik adımında
+  // `observe()` içinde yazılır (çizim hızından bağımsız)
+  const look = lookDown(w, vh, cam?.feet) - vh * CAM.climbUp * climb
   if (cam) cam.look = cam.look === undefined ? look : approach(cam.look, look, dt, CAM.lookKeep)
-  const rel = shape.anchor
+  // under water the frame centres a little (the dive and the surface both stay in view)
+  const rel = p.swim ? Math.min(shape.anchor, 0.55) : shape.anchor
   let ty = anchor - p.h / 2 - vh * rel + (cam?.look ?? look)
   // karakter ekranın üst ve alt bandı arasında kalsın; hızlı düşerken alt bant yukarı çekilir (ineceği yer görünsün)
   const pc = p.y + p.h / 2
-  const fallAmt = p.grounded || p.swim || !drop ? 0 : Math.max(0, Math.min(1, (p.vy - 100) / 150))
+  // The pull only applies once the fall is really below the last standing height (a jump that lands back on the same
+  // ledge never drags the frame down: that was the 16 px bob on flat ground once the walk line moved low)
+  const below = Math.max(0, Math.min(1, (feet - anchor - 2 * T) / (3 * T)))
+  const fallAmt = p.grounded || p.swim ? 0 : Math.max(0, Math.min(1, (p.vy - 100) / 150)) * below
   // ty >= minTy: karakter ekranda en çok bu kadar aşağıda (düşerken daha yukarıda); ty <= maxTy: en çok bu kadar yukarıda
   // kısa ve geniş ekranda karakter aşağıda durur: alt bant %90'ı aşmaz, düşüşte bant yine ~%50'ye çekilir (aşağısı görünür)
-  const minTy = pc - vh * (Math.min(rel + 0.17, 0.9) - (0.2 + 0.2 * shape.short) * fallAmt)
-  const maxTy = pc - vh * (rel - 0.27 - 0.08 * shape.short)
+  // a long fall pulls the band up to mid-screen whatever the walk line is, so the landing below stays in view
+  const band = Math.min(rel + 0.17, 0.9)
+  const minTy = pc - vh * (band - (band - 0.5 + 0.02 * shape.short) * fallAmt)
+  // upper band: desktop 0.28 from the top (a normal jump or an upward dash stays inside it), portrait 0.19, wide phone 0.44
+  const maxTy = pc - vh * Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
   const raw = ty
   ty = Math.max(minTy, Math.min(maxTy, ty))
   // düşüşte ineceği yer kadrajda: iniş ekranın alt %18'inin üstünde kalır (karakter en çok %20'ye dek yukarı itilir).

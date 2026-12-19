@@ -392,6 +392,8 @@ export function rewardCoins(odul: Rewards | null | undefined): number {
 
 /** Sezon Yolu'nun son basamağına (25) ilk kez varana açılan atkı (lib/extras.ts REWARD_SCARVES; renk atkısı, yeni çizim yok) */
 export const PEAK_SCARF = 'sezon-zirve'
+/** Aralık sezonunda bu basamaklara varana açılan yılbaşı atkıları (lib/extras.ts REWARD_SCARVES, `season: 'yilbasi'`) */
+export const YILBASI_SCARVES = [{ id: 'yilbasi-ladin', tier: 10 }, { id: 'yilbasi-kirmizi', tier: 20 }] as const
 /** Haftanın Şehri'ni bu kadar ayrı haftada bitirene açılan atkı */
 export const WEEK_CITY_SCARF = 'pusula'
 export const WEEK_CITY_WEEKS = 4
@@ -402,6 +404,7 @@ export function rewardScarves(odul: Rewards | null | undefined): Set<string> {
   for (const [month, pts] of Object.entries(seasonPoints(odul))) {
     if (tierOf(pts) >= SCARF_TIER) out.add(seasonScarf(month).id)
     if (tierOf(pts) >= SEASON_TIERS) out.add(PEAK_SCARF)
+    if (month.endsWith('-12')) for (const y of YILBASI_SCARVES) if (tierOf(pts) >= y.tier) out.add(y.id)
   }
   for (const [k, v] of Object.entries(odul ?? {})) if (k.startsWith('h:') && v & 16) out.add(weekScarf(k.slice(2)).id)
   if (Object.values(takvimDays(odul)).includes(TAKVIM_DAYS)) out.add(TAKVIM_SCARF)

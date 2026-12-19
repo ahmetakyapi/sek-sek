@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CAM, approach, bossFrame, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, landingY, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
+import { CAM, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
 import { backingDpr, sizeExact } from '../game/render'
 import { SCREENS, hzGap, measure, recordSolver, replay } from '../scripts/kamera-iz'
 import { LEVELS } from '../game/levels'
@@ -341,7 +341,7 @@ describe('kadraj en-boy oranına uyar', () => {
     expect(frameShape(208, 336).leadFrac).toBeGreaterThan(frameShape(336, 208).leadFrac * 1.8)
     expect(frameShape(208, 336).anchor).toBeLessThan(frameShape(336, 208).anchor)
     expect(frameShape(458, 208).leadFrac).toBeGreaterThan(frameShape(336, 208).leadFrac)
-    expect(frameShape(336, 208).anchor).toBeCloseTo(0.55, 2)
+    expect(frameShape(336, 208).anchor).toBeCloseTo(0.735, 2)
   })
   it('koşarken ileriyi görür: dikey ekranda ekran genişliğinin en az %9 kadar önde, her Hz’de aynı', () => {
     for (const [name, [vw, vh]] of Object.entries(VIEWS)) {
@@ -496,9 +496,13 @@ describe('kısa ve geniş ekranda yürüyüş çizgisi aşağıda (telefon yatay
   it('telefon yatayda (~2,2:1) yürüyüş çizgisi ekranın %78–86’sında; masaüstü ve dikey eskisi gibi', () => {
     expect(feetFrac(450, 208)).toBeGreaterThan(0.78)
     expect(feetFrac(450, 208)).toBeLessThan(0.86)
-    // masaüstü 16:9 ve normal yatay: bölüm dibine dayalı eski çizgi (~%70)
-    expect(feetFrac(385, 217)).toBeLessThan(0.74)
-    expect(feetFrac(336, 208)).toBeLessThan(0.74)
+    // desktop 16:9 and normal landscape (19 Dec 2026: the old ~70% line left too much floor): walk line at 74-80%,
+    // so the floor strip is about a quarter of the screen or less; phones in landscape stay lower still
+    for (const v of [[385, 217], [336, 208]]) {
+      expect(feetFrac(v[0], v[1])).toBeGreaterThan(0.74)
+      expect(feetFrac(v[0], v[1])).toBeLessThan(0.8)
+    }
+    expect(feetFrac(450, 208)).toBeGreaterThan(feetFrac(385, 217))
     expect(feetFrac(208, 336)).toBeLessThan(0.52)
     expect(frameShape(385, 217).anchor).toBeCloseTo(frameShape(336, 208).anchor, 2)
   })
@@ -557,16 +561,20 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
     for (const hz of [60, 120, 240]) {
       let prevV = 0
       let prevY: number | undefined
+      let seen = 0
       let worst = 0
-      drive(drop, hz, 3, DESK, (_s, w) => ({ right: w.player.x < 6 * 16 }), (_w, cam) => {
+      drive(drop, hz, 3, DESK, (_s, w) => ({ right: w.player.x < 6 * 16 }), (w, cam) => {
+        // yalnız alt sınıra yaklaşırken (son 40 px): çıkıntıdan ayrılış kovalamanın başlangıcıdır, sınıra çarpma değil
+        const [, hi] = camYRange(w.rows * 16, DESK[0], DESK[1])
         if (prevY !== undefined) {
           const v = (cam.y - prevY) * hz
-          worst = Math.max(worst, Math.abs(v - prevV))
+          if (hi - cam.y < 40) { worst = Math.max(worst, Math.abs(v - prevV)); seen++ }
           prevV = v
         }
         prevY = cam.y
       })
       // kare başına hız değişimi (px/sn): eskiden sınıra 170-230 px/sn ile çarpıp tek karede duruyordu
+      expect(seen, `${hz} Hz sınıra yaklaştı`).toBeGreaterThan(hz / 10)
       expect(worst, `${hz} Hz`).toBeLessThan(60)
     }
   })
@@ -586,7 +594,8 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
         const r = ref.find((q) => q.t >= f.t - 1e-9) ?? ref[ref.length - 1]
         worst = Math.max(worst, Math.abs(f.y - r.y))
       }
-      expect(worst, `${hz} Hz`).toBeLessThan(4)
+      // 30 Hz'de alçak yürüyüş çizgisiyle ~5,3 px (eski kadrajla ~3)
+      expect(worst, `${hz} Hz`).toBeLessThan(hz === 30 ? 6 : 4)
     }
   })
 
@@ -668,14 +677,91 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
       for (const hz of [30, 60, 120]) {
         const f = replay(rec, hz, view)
         const m = measure(f, hz, view)
-        // eskiden masaüstünde dakikada 41 dikey yön değişimi, şimdi ~23
-        expect(m.revY, `${name} ${hz} Hz salınım`).toBeLessThan(name === 'masaustu' ? 30 : 16)
-        // en büyük dikey ivme (px/sn²): hız sıçraması tazeleme hızıyla büyür; eskiden 60 Hz'de 9400-10100, 120 Hz'de 19300-20400
-        expect(m.accYMax, `${name} ${hz} Hz sıçrama`).toBeLessThan(4500)
+        // dakikada dikey yön değişimi. Yürüyüş çizgisi masaüstünde aşağı inince (0,55 → 0,735, sahibin kararı, 19 Aralık 2026)
+        // ölçüm ~23'ten ~34'e çıktı; aynı kadrajla bu tur olmadan 48-52
+        expect(m.revY, `${name} ${hz} Hz salınım`).toBeLessThan(name === 'masaustu' ? 40 : 16)
+        // en büyük dikey ivme (px/sn²): hız sıçraması tazeleme hızıyla büyür. Alçak yürüyüş çizgisiyle masaüstünde iniş kuralı
+        // tepe noktasında hedefi daha çok kaydırır: ~5000-7500 (bu tur olmadan 9800-26400); telefonda 2400-3700
+        expect(m.accYMax, `${name} ${hz} Hz sıçrama`).toBeLessThan(name === 'masaustu' ? 8500 : 4500)
         // 960 Hz'e en büyük fark; eskiden 30 Hz'de 35-46, 60 Hz'de 40-49 px
         expect(hzGap(f, ref), `${name} ${hz} Hz`).toBeLessThan(hz === 30 ? 10 : hz === 60 ? 5 : 2.5)
         expect(m.edge, `${name} ${hz} Hz kenar`).toBeLessThan(0.01)
       }
     }
+  })
+})
+
+/**
+ * 19 Dec 2026 camera round: the walk line sits low on landscape screens (ground strip small), and an upward dash neither
+ * shakes the frame nor slides it towards the ground. Landscape walk line and upward-dash behaviour are pinned here.
+ */
+describe('landscape frame: small ground strip, calm upward dash', () => {
+  const flat = lv(tall(300, (x, y) => (y >= 70 ? '#' : y === 69 && x === 2 ? 'P' : ' ')))
+
+  it('desktop 16:9 on flat ground: the floor below the feet takes at most 25% of the screen, on every Hz', () => {
+    for (const hz of [60, 144]) {
+      for (const view of [[384, 216], [427, 240], [336, 208]] as [number, number][]) {
+        let ground = 1
+        drive(flat, hz, 3, view, () => ({ right: true }), (w, cam) => {
+          ground = 1 - (w.player.y + w.player.h - cam.y) / view[1]
+        })
+        expect(ground, `${hz} Hz ${view}`).toBeLessThanOrEqual(0.25)
+        expect(ground, `${hz} Hz ${view}`).toBeGreaterThan(0.1)
+      }
+    }
+  })
+
+  it('upward dash: no downward lean and no shake from the dash kick (up, diagonal up, forward)', () => {
+    for (const [dx, dy] of [[0, -1], [0.7071, -0.7071], [1, 0]]) {
+      let lean = 0
+      let lead = 0
+      for (let i = 0; i < 60; i++) {
+        const [kx, ky] = kickShift(i / 240, dx, dy)
+        lean = Math.max(lean, ky) // positive y = frame moves down = more floor
+        lead = Math.min(lead, ky)
+        expect(Math.abs(kx), `${dx},${dy}`).toBeLessThanOrEqual(CAM.kick + 1e-9)
+      }
+      if (dy < 0) {
+        expect(lean, `${dx},${dy}`).toBe(0)
+        expect(-lead).toBeLessThanOrEqual(CAM.kick * 0.5 + 1e-9)
+      }
+    }
+    // a dash downwards still leans the frame up (unchanged)
+    expect(kickShift(0.04, 0, 1)[1]).toBeLessThan(0)
+  })
+
+  it('jump + upward dash on flat ground: the frame never slides towards the floor (<= 3 px) and the landing is calm', () => {
+    for (const hz of [60, 144]) {
+      for (const view of [VIEWS.landscape, [384, 216] as [number, number]]) {
+        let rest = NaN
+        let down = 0
+        let maxRel = 0
+        let maxLand = 0
+        let dashed = false
+        drive(flat, hz, 5, view, (s) => ({ right: s < 200, up: s >= 262 && s < 330, jumpPressed: s === 236, jump: s >= 236 && s < 250, dashPressed: s === 262 }), (w, cam, t) => {
+          if (t > 1.7 && Number.isNaN(rest)) rest = cam.y
+          if (w.player.dashTime > 0) dashed = true
+          if (t > 1.9) {
+            down = Math.max(down, cam.y - rest)
+            maxRel = Math.max(maxRel, (w.player.y + w.player.h / 2 - cam.y) / view[1])
+            // after landing (grounded again) the frame has to stay put
+            if (dashed && w.player.grounded && t > 3) maxLand = Math.max(maxLand, Math.abs(cam.y - rest))
+          }
+        })
+        expect(dashed, `${hz} Hz ${view}`).toBe(true)
+        expect(down, `${hz} Hz ${view} down`).toBeLessThanOrEqual(3)
+        // the character goes up in the frame and comes back to the walk line, never below it
+        expect(maxRel, `${hz} Hz ${view} rel`).toBeLessThanOrEqual(frameShape(view[0], view[1]).anchor + 0.04)
+        expect(maxLand, `${hz} Hz ${view} land`).toBeLessThanOrEqual(6)
+      }
+    }
+  })
+
+  it('a jump that comes back to the same ledge does not look down (look stays under 6 px)', () => {
+    let look = 0
+    drive(flat, 60, 5, VIEWS.landscape, (s) => ({ right: true, jumpPressed: s % 90 === 30, jump: s % 90 >= 30 && s % 90 < 50 }), (_w, cam, t) => {
+      if (t > 1) look = Math.max(look, (cam as { look?: number }).look ?? 0)
+    })
+    expect(look).toBeLessThan(6)
   })
 })

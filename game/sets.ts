@@ -22,6 +22,8 @@ export interface OutfitSet {
   face?: AccessoryId
   back?: AccessoryId
   look?: LookPrefs
+  /** koleksiyon işareti: 'yilbasi' setler Mağaza'da "Yılbaşı" koleksiyonunda da görünür */
+  season?: 'yilbasi'
 }
 
 /** setler: dükkânda bu sırayla görünür (yolcuya özgüler kendi dükkânında) */
@@ -44,7 +46,13 @@ export const OUTFIT_SETS: readonly OutfitSet[] = [
   // misafir yolcular (12 Aralık 2026): sırt yuvası boş, kendi eşyaları (bakır tava, kemençe, boya çantası) görünsün
   { id: 'uzuncarsi', name: 'Uzun Çarşı', nameEn: 'Long Bazaar', for: 'defne', head: 'defne', face: 'cil', look: { oc: 'nar', op: 'kilim' } },
   { id: 'yayla', name: 'Yayla Şenliği', nameEn: 'Highland Festival', for: 'ayaz', head: 'kece', face: 'biyik', look: { oc: 'lacivert', op: 'dalga' } },
-  { id: 'atolye', name: 'Balat Atölyesi', nameEn: 'Balat Studio', for: 'lale', head: 'ressam', face: 'cicekboya', look: { oc: 'lila', op: 'gokkusagi' } },
+  { id: 'atolye', name: 'Balat Atölyesi', nameEn: 'Balat Studio', for: 'lale', head: 'ressam', face: 'cicekboya', look: { oc: 'lila', op: 'gokkusagi' } },  // 19 Aralık 2026: yılbaşı koleksiyonu (season) ve defter gezgini
+  { id: 'yilbasi', name: 'Yılbaşı Gecesi', nameEn: 'New Year\'s Eve', season: 'yilbasi', head: 'yilkulah', face: 'yilgoz', back: 'hediye', look: { oc: 'kirmizi', bc: 'lacivert' } },
+  { id: 'kisorman', name: 'Kış Ormanı', nameEn: 'Winter Forest', season: 'yilbasi', head: 'boynuz', face: 'geyikburun', back: 'camsirt', look: { oc: 'cam', bc: 'antrasit' } },
+  { id: 'kizakkeyfi', name: 'Kızak Keyfi', nameEn: 'Sledding Day', season: 'yilbasi', head: 'karbere', face: 'kayak', back: 'kizak', look: { oc: 'gokmavi', bc: 'kot' } },
+  { id: 'narcam', name: 'Nar ve Çam', nameEn: 'Pomegranate and Pine', for: 'uktun', season: 'yilbasi', head: 'camtaci', face: 'karyanak', back: 'narcanta', look: { oc: 'nar', bc: 'antrasit' } },
+  { id: 'kakao', name: 'Sıcak Kakao Keyfi', nameEn: 'Hot Cocoa Break', for: 'memo', season: 'yilbasi', head: 'piyango', face: 'kalin', back: 'termos', look: { oc: 'bordo', bc: 'antrasit' } },
+  { id: 'seyyah', name: 'Defter Gezgini', nameEn: 'Notebook Wanderer', head: 'gondolcu', face: 'yarimcerceve', back: 'bavul', look: { oc: 'krem', bc: 'kot' } },
 ]
 
 /** yolcunun dükkânındaki setler */

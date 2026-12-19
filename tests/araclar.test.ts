@@ -3,6 +3,9 @@ import { ALL_LEVELS } from '../game/levels'
 import type { LevelDef } from '../game/types'
 import { FAIL_AT, columns, plain, similar } from '../scripts/benzerlik'
 import { defaultJobs, runJobs } from '../scripts/kosucu'
+import { partStages } from '../scripts/parca'
+import { closure, stageOfIndex, type Item } from '../scripts/respawn-kapanis'
+import { solve } from '../scripts/solver'
 import { parseWave, waveArgs } from '../scripts/sehir-dalgasi'
 import { lint } from '../scripts/tasarim-denetim'
 import { limitMs, slowTests } from '../scripts/yavas-test'
@@ -64,6 +67,95 @@ describe('tasarim-denetim: design lint', () => {
   it('solver cost: a swing rope and a moving platform in one part', () => {
     const rows = [...sky(4), '   ######       ', '      ö         ', '      ö         ', '      ö         ', '            |M |', ' P            E ', '####      ######', '################']
     expect(rules(rows)).toContain('cozucu-sarkac-M')
+  })
+})
+
+describe('respawn-kapanis: work-list closure of verify-respawn', () => {
+  const at = (stage: number, id = 'a'): Item => ({ stage, id })
+  it('stage order: flags before the gate, the gate, flags behind the gate', () => {
+    // 3 flags left of the gate: indexes 0..2 -> stages 1..3, gate (-1) -> 4, the next flag index 3 -> stage 5
+    expect([0, 1, 2, -1, 3, 4].map((i) => stageOfIndex(i, 3))).toEqual([1, 2, 3, 4, 5, 6])
+  })
+  it('every (stage, state) pair is expanded once; a skipped flag still counts at the stage reached', () => {
+    const calls: string[] = []
+    const r = closure(at(0), (it) => {
+      calls.push(`${it.stage}${it.id}`)
+      if (it.stage === 0) return { arrivals: [at(1), at(3)], exit: false }
+      if (it.stage === 1) return { arrivals: [at(2, 'a'), at(2, 'b'), at(3)], exit: false }
+      if (it.stage === 2) return { arrivals: [at(3)], exit: false }
+      return { arrivals: [], exit: true }
+    })
+    expect(r.failures).toEqual([])
+    expect(r.exit).toBe(true)
+    expect(r.tried).toBe(4)
+    expect(calls).toEqual(['0a', '1a', '3a', '2a', '2b'])
+    expect([...r.seen].sort()).toEqual([1, 2, 3])
+  })
+  it('a flag every first-found path skips is rescued by an aimed search, and then respawn-checked like the rest', () => {
+    const expanded: string[] = []
+    const r = closure(
+      at(0),
+      (it) => {
+        expanded.push(`${it.stage}${it.id}`)
+        if (it.stage === 0) return { arrivals: [at(1)], exit: false }
+        if (it.stage === 1) return { arrivals: [at(3)], exit: false }
+        if (it.stage === 2) return it.id === 'r' ? { arrivals: [at(3)], exit: false } : { arrivals: [], exit: false, note: 'stuck' }
+        return { arrivals: [], exit: true }
+      },
+      [1, 2, 3],
+      (stage, from) => (stage === 2 && from[0].stage === 1 ? [at(2, 'r')] : []),
+    )
+    expect(expanded).toEqual(['0a', '1a', '3a', '2r'])
+    expect(r.failures).toEqual([])
+    expect([...r.seen].sort()).toEqual([1, 2, 3])
+    // without a rescue the flag stays unseen
+    expect([...closure(at(0), (it) => (it.stage === 0 ? { arrivals: [at(3)], exit: false } : { arrivals: [], exit: true })).seen]).toEqual([3])
+  })
+  it('an item that arrives nowhere later and misses the exit is a failure with its note', () => {
+    const r = closure(at(0), (it) => (it.stage === 0 ? { arrivals: [at(1, 'x')], exit: false } : { arrivals: [], exit: false, note: 'stuck @9,9' }))
+    expect(r.failures.map((f) => [f.item.stage, f.note])).toEqual([[1, 'stuck @9,9']])
+    expect(r.exit).toBe(false)
+  })
+})
+
+describe('parca: part stages', () => {
+  // flags at columns 20, 70, 130, 190; parts start at 0, 100, 160; the gate at 220
+  const flags = [20, 70, 130, 190]
+  it('each part starts at the last flag left of its first column and ends where the next part starts', () => {
+    const parts = partStages([0, 100, 160, 220], flags, true)
+    expect(parts.map((p) => [p.startStage, p.endStage, p.square])).toEqual([
+      [0, 2, false], // level start -> flag 2 (col 70, the last flag left of col 100)
+      [2, 3, false], // flag 2 -> flag 3 (col 130, the last flag left of col 160)
+      [3, 5, false], // flag 3 -> the gate (stage 5, flags + 1)
+      [5, null, true], // square road: from the gate arrival to the exit
+    ])
+  })
+  it('a part without a flag of its own still progresses by one stage; no gate means the last part ends at the gate stage', () => {
+    expect(partStages([0, 50, 100], [10, 120], false).map((p) => [p.startStage, p.endStage])).toEqual([
+      [0, 1],
+      [1, 1 + 1],
+      [1, 3],
+    ])
+  })
+})
+
+describe('solver segment mode: stops at the first flag', () => {
+  it('çözücü without segment mode ignores the segment cap: a flag does not stop the plain exit search', () => {
+    const lv = level([...sky(8), ' P     F                              E ', '#########################################', '#########################################'])
+    expect(solve(lv, { exitOnly: true, budget: 3000 }).won).toBe(true)
+  })
+  it('çözücü reaches flag 0 from the start and does not run on to flag 1 or the exit; the next part starts from the respawn', () => {
+    const rows = [...sky(8), ' P     F        F        E ', '########################', '########################']
+    const lv = level(rows)
+    const first = solve(lv, { segment: { extra: 0 }, budget: 3000 })
+    // a long run may skip a flag on flat ground (that is a valid arrival too), but never reaches the exit
+    expect(first.arrivals[0].index).toBe(0)
+    expect(first.won).toBe(false)
+    const rest = solve(lv, { segment: { extra: 0 }, budget: 3000, start: first.arrivals[0].snap })
+    expect(rest.arrivals.map((a) => a.index)).toContain(1)
+    expect(rest.arrivals.every((a) => a.index > 0)).toBe(true)
+    const last = solve(lv, { segment: { extra: 0 }, budget: 3000, start: rest.arrivals[0].snap })
+    expect(last.won).toBe(true)
   })
 })
 

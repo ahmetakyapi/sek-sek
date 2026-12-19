@@ -67,12 +67,17 @@ function chestCamera(c: CanvasRenderingContext2D, x: number, y: number, sw: numb
 }
 
 /** bacak önden/arkadan: kalçadan dize, dizden bileğe; yüksekliği yan pozun açılarından (diz kalkınca bacak kısalır) */
-function leg(c: CanvasRenderingContext2D, s: Skin, view: TurnView, hx: number, hy: number, a: number, k: number, side: number, near: boolean) {
-  const ky = hy + Math.cos(rad(a)) * THIGH
+function leg(c: CanvasRenderingContext2D, s: Skin, view: TurnView, hx: number, hy: number, a: number, k: number, side: number, near: boolean, shift = 0, relaxed = 0) {
+  // hx: ankle line (the foot stays planted); `shift` moves the hip joint over the weight-bearing foot, `relaxed` (0..1) opens the
+  // unloaded leg: knee and foot slide outward and the hip on that side drops a little (contrapposto)
+  const hipY = hy + relaxed * 0.8
+  const ky = hipY + Math.cos(rad(a)) * THIGH
   const ey = ky + Math.cos(rad(a - k)) * SHIN
   // öne kalkan diz biraz dışa açılır
-  const kx = hx + side * (0.6 + Math.max(0, Math.sin(rad(a))) * 1.2)
-  const ex = hx + side * 0.4
+  const ex = hx + side * (0.4 + relaxed * 1.7)
+  const kx = hx + shift * 0.5 + side * (0.6 + Math.max(0, Math.sin(rad(a))) * 1.2 + relaxed * 1.1)
+  hy = hipY
+  hx += shift
   const pants = near ? s.pants : s.pantsS
   stroke(c, [hx, hy, kx, ky, ex, ey], 10, pants)
   // paça katı ve dizde kıvrım
@@ -86,6 +91,8 @@ function leg(c: CanvasRenderingContext2D, s: Skin, view: TurnView, hx: number, h
   // bot: önden burun yuvarlak ve geniş, arkadan topuk
   c.save()
   c.translate(ex, ey)
+  // feet turn out a little (a straight-parallel stance reads stiff from the front)
+  if (view === 'front') c.rotate(side * (0.1 + relaxed * 0.1))
   blob(
     c,
     () => {
@@ -135,6 +142,23 @@ function arm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a1: n
   const hx = ex + (dx / l) * 3
   const hy = ey + (dy / l) * 3
   blob(c, () => c.ellipse(hx, hy, 3.1, 3.4, 0, 0, TAU), near ? s.skin : s.skinS, near ? { color: s.skinS, dx: 0.8 * side, dy: -0.6 } : undefined)
+}
+
+/**
+ * Arm to a fixed hand spot (pocket mouth, small of the back): the elbow hangs `out` to the side and the forearm sweeps in.
+ * `hand` false leaves the sleeve end bare (the hand is inside the pocket or hidden behind the body).
+ */
+function armTo(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, tx: number, ty: number, side: number, near: boolean, out: number, hand: boolean) {
+  const kx = sx + side * out
+  const ky = sy + 14.6
+  const coat = near ? s.coat : s.coatS
+  stroke(c, [sx, sy, kx, ky, tx, ty], 8.8, coat)
+  const dx = tx - kx
+  const dy = ty - ky
+  const l = Math.hypot(dx, dy) || 1
+  stroke(c, [tx - (dx / l) * 2.2, ty - (dy / l) * 2.2, tx, ty], 8, s.coatS)
+  if (near) stroke(c, [sx - side * 1.6, sy + 0.6, kx - side * 1.6, ky], 1.4, s.coatL, false)
+  if (hand) blob(c, () => c.ellipse(tx + (dx / l) * 2.4, ty + (dy / l) * 2.4, 3.1, 3.4, 0, 0, TAU), near ? s.skin : s.skinS, near ? { color: s.skinS, dx: 0.8 * side, dy: -0.6 } : undefined)
 }
 
 /** gövde önden/arkadan: omuzdan bele hafif daralır, etek kalçada açılır */
@@ -385,13 +409,17 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   // and the hips still trail toward the old one
   const headLook = ch ? ch.sh - ch.sc : 0
   const hipLook = ch ? ch.sp - ch.sc : 0
-  const hipX = step * 0.9
+  // standing contrapposto: the straighter leg carries the weight, the pelvis slides over that foot, shoulders tilt the other way
+  // and the head partly levels out (wt: + = weight on the viewer's right; 0 while moving or airborne)
+  const m = view === 'front' ? 1 : -1
+  const wt = pose.ground && !moving ? -m * Math.max(-1, Math.min(1, (nl[1] - fl[1]) / 20)) : 0
+  const ankleX = step * 0.9
+  const hipX = ankleX + wt * 1.3
   const hipY = HIP_Y + bob
   const ty = hipY + 1
   const breath = pose.ground && !moving ? Math.sin(t * 2.6 + 0.9) * 0.45 : 0
   const sY = ty - 22 + breath
   // önden yakın bacak/kol izleyenin sağında; arkadan solunda
-  const m = view === 'front' ? 1 : -1
   if (pose.ground) {
     c.fillStyle = CONTACT
     for (let i = 0; i < 3; i++) {
@@ -402,6 +430,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   }
   const sw = moving && pose.ground ? (pose.sway ?? -nl[0] * 0.028) : Math.sin(t * 2.2) * 0.3 + (pose.ground ? 0 : (pose.lift ?? 0) * 2)
   const lift = pose.lift ?? 0
+  const hd = pose.ground && !moving ? pose.hands : undefined
   const back = kit.back
   /** sırt eşyası: yan çizimin sırt noktası (tx - 9; geniş çantada ortası tx - 13) gövdenin ortasına gelir */
   const gear = (part: 'back' | 'front', mirror: boolean, wide: number) => {
@@ -417,7 +446,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   const head = (part: 'behind' | 'neck' | 'head' | 'nape' | 'back') => {
     c.save()
     c.translate(hipX * 1.2 + headLook * 1.7, ty - 41.6 + breath)
-    c.rotate(-step * 0.03 + headLook * 0.09)
+    c.rotate(-step * 0.03 + headLook * 0.09 - wt * 0.02)
     c.scale(HEAD_S, HEAD_S)
     c.translate(-HEAD_X, -HEAD_Y)
     drawTurnHead(c, look, t, part, { scarf: opts.scarf, scarfS: opts.scarfS, acc: kit, sway: step * 1.5 + Math.sin(t * 1.3) * 0.6, blink: !!pose.blink, line: HEAD_LINE })
@@ -426,7 +455,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   /** üst gövde: adımla çok hafif yana yatar */
   const upper = () => {
     c.translate(hipX, hipY)
-    c.rotate(-step * 0.025)
+    c.rotate(-step * 0.025 + wt * 0.032)
     c.translate(-hipX, -hipY)
   }
 
@@ -445,9 +474,13 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
     [nl, m, true],
   ]
   if (Math.sin(rad(legs[0][0][0])) * m > Math.sin(rad(legs[1][0][0])) * m) legs.reverse()
-  for (const [l, side, near] of legs) leg(c, s, view, hipX + hipLook * 1.2 + side * 4.6, hipY, l[0], l[1], side, near)
+  for (const [l, side, near] of legs) leg(c, s, view, ankleX + hipLook * 1.2 + side * 4.6, hipY, l[0], l[1], side, near, wt * 1.3, side * wt < 0 ? Math.abs(wt) : 0)
   c.save()
   upper()
+  if (hd === 'behind' && view === 'front') {
+    // hands clasped behind the back: only the sleeves peek out at the sides, the forearms vanish behind the torso
+    for (const sd of [-1, 1]) armTo(c, s, hipX + sd * 10.6, sY + 1, hipX + sd * 1.6, ty - 3, sd, sd === 1, 1.6, false)
+  }
   torso(c, s, view, hipX, ty + breath * 0.3)
   if (view === 'front') {
     gear('front', false, 1)
@@ -456,8 +489,23 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
     // arkadan: askı sırtı çaprazlar (aynalı), eşya sırtın ortasında; pelerin sırtı örter
     if (back !== 'pelerin' && back !== 'yok') gear('front', true, 1)
   }
-  arm(c, s, hipX - 10.6, sY + 1, (view === 'front' ? fa : na)[0], (view === 'front' ? fa : na)[1], -1, view === 'front' ? false : true)
-  arm(c, s, hipX + 10.6, sY + 1, (view === 'front' ? na : fa)[0], (view === 'front' ? na : fa)[1], 1, view === 'front')
+  if (hd && !(hd === 'behind' && view === 'front')) {
+    // tucked hands: pocket mouth at hip height; from behind the hands meet at the small of the back
+    for (const sd of [-1, 1]) {
+      const near = view === 'front' ? sd === 1 : sd === -1
+      if (hd === 'pocket') {
+        const px = hipX + sd * 8.6
+        const py = ty + 2.4 + breath * 0.3
+        armTo(c, s, hipX + sd * 10.6, sY + 1, px, py, sd, near, 2.6, false)
+        // pocket mouth: a short slanted slit with a fold where the cuff goes in
+        stroke(c, [hipX + sd * 5.4, py - 2.4, hipX + sd * 10.6, py + 0.4], 1.3, s.pantsS, false)
+        fine(c, hipX + sd * 6.2, py + 1.2, hipX + sd * 8.4, py + 2.4, hipX + sd * 10.4, py + 1.6, 0.8, s.pantsS)
+      } else armTo(c, s, hipX + sd * 10.6, sY + 1, hipX + sd * 1.4, ty - 3 + breath * 0.3, sd, near, 3.4, true)
+    }
+  } else if (!hd) {
+    arm(c, s, hipX - 10.6, sY + 1, (view === 'front' ? fa : na)[0], (view === 'front' ? fa : na)[1], -1, view === 'front' ? false : true)
+    arm(c, s, hipX + 10.6, sY + 1, (view === 'front' ? na : fa)[0], (view === 'front' ? na : fa)[1], 1, view === 'front')
+  }
   if (view === 'front') {
     head('neck')
     if (!s.bare) scarf(c, s, view, hipX, ty + breath, t, flow)
