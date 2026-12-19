@@ -329,13 +329,7 @@ export class Renderer {
   resize(cssW: number, cssH: number, deviceDpr: number) {
     if (cssW <= 0 || cssH <= 0) return
     this.surface = [cssW, cssH, deviceDpr]
-    const dpr = backingDpr(cssW, cssH, deviceDpr)
-    const w = Math.round(cssW * dpr)
-    const h = Math.round(cssH * dpr)
-    const portrait = cssH > cssW
-    const target = portrait ? Math.min(w / (13 * T), h / (21 * T)) : Math.min(w / (21 * T), h / (13 * T))
-    const z = target * this.zoom * this.userZoom
-    const base = Math.max(1, portrait ? Math.floor(z) : Math.round(z))
+    const { w, h, base } = surfaceLayout(cssW, cssH, deviceDpr, this.zoom * this.userZoom)
     const { width, height, scale } = fitSurface(w, h, base, this.light, this.split)
     this.dpr = width / cssW
     const scaleChanged = this.scale !== scale
@@ -13212,6 +13206,27 @@ export function sizeExact(c: { width: number; height: number }, w: number, h: nu
  * kaydırmada pırıldıyordu. Yoğunluğun tam böleni (2 → 1, 3 → 1,5) bütçenin en az %40ını kullanıyorsa o seçilir: bir tuval
  * pikseli tam 2×2 cihaz pikseli, kaydırma pürüzsüz. Bölen bütçenin %40ından azına düşüyorsa (DPR 3 telefon yatay) keskinlik için kesirli oran kalır.
  */
+/**
+ * Tuvalin arka tampon boyutu ve dünya pikseli ölçeği. Tam sayı oran (`backingDpr`) yalnız görüş alanını değiştirmiyorsa
+ * seçilir: ölçek basamağı kayınca Retina dizüstünde ve iPad'de görünen dünya %9-10 daralıp genişliyordu (19 Aralık 2026,
+ * inceleme). Görüş alanı = w / base dünya pikseli.
+ */
+export function surfaceLayout(cssW: number, cssH: number, deviceDpr: number, zoom = 1) {
+  const portrait = cssH > cssW
+  const layout = (d: number) => {
+    const w = Math.round(cssW * d)
+    const h = Math.round(cssH * d)
+    const target = portrait ? Math.min(w / (13 * T), h / (21 * T)) : Math.min(w / (21 * T), h / (13 * T))
+    const z = target * zoom
+    return { dpr: d, w, h, base: Math.max(1, portrait ? Math.floor(z) : Math.round(z)) }
+  }
+  const fit = layout(Math.max(1, Math.min(deviceDpr, Math.sqrt(PIXEL_BUDGET / Math.max(1, cssW * cssH)))))
+  const snap = layout(backingDpr(cssW, cssH, deviceDpr))
+  const sameView = Math.abs(snap.w / snap.base / (fit.w / fit.base) - 1) <= 0.03 &&
+    Math.abs(snap.h / snap.base / (fit.h / fit.base) - 1) <= 0.03
+  return snap.dpr !== fit.dpr && !sameView ? fit : snap
+}
+
 export function backingDpr(cssW: number, cssH: number, deviceDpr: number) {
   const area = Math.max(1, cssW * cssH)
   const fit = Math.max(1, Math.min(deviceDpr, Math.sqrt(PIXEL_BUDGET / area)))

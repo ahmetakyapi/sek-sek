@@ -74,6 +74,8 @@ export async function recordBoss(level: LevelDef): Promise<Recording> {
   } finally {
     proto.step = orig
   }
+  // modül iki kez yüklenince (CJS) yama başka World sınıfına gider, kayıt sessizce boş kalırdı
+  if (byStep.size === 0) throw new Error("boss kaydı boş: World yaması tutmadı (betiği npx tsx ile ESM olarak koş)")
   const start = Math.min(...byStep.keys())
   const n = Math.round(res.seconds / STEP)
   const inputs = Array.from({ length: n }, (_, k) => byStep.get(start + k) ?? emptyInput())

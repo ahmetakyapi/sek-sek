@@ -55,6 +55,8 @@ export const CAM = {
   poiNear: 10,
   /** boss dövüşünde kadraj, karakterle boss'un ortası şimdiki kadrajın ortasından ekranın bu oranı kadar kaymadıkça durur */
   bossWindow: 0.1,
+  /** boss bitince yaydan birinci dereceden takibe karışarak geçiş süresi (sn): kadrajın hızı tek karede sıçramaz */
+  bossExit: 0.6,
   /** uzak yeniden doğuşta / portalda kadraj kesilir, bu süre (sn) boyunca karartıdan açılır */
   cutFade: 0.28,
 } as const
@@ -73,6 +75,10 @@ export interface CamState {
   anchor?: number
   /** yatay hız (dünya pikseli / sn): boss dövüşünde yatay da yayla izlenir, geçişte hız sürekli kalsın diye hep yazılır */
   vx?: number
+  /** boss kadrajının tutulan hedefi: ölü bölge kameraya değil buna uygulanır (yay geri çeker, kalan hızla kaymaz) */
+  bossTx?: number
+  /** boss yayının karışım payı (1 dövüşte, bitince `CAM.bossExit` içinde 0'a iner) */
+  bossMix?: number
   /** dikey yay takibinin hızı (dünya pikseli / sn): zıplama, iniş ve basamakta kadraj sıçramaz */
   vy?: number
   /** bakış payı yayının hızı (dünya pikseli / sn) */
@@ -491,7 +497,10 @@ export function cutTarget(w: World, cam: { x: number; y: number }, vw: number, v
 
 /** Bir karelik kamera adımı: hedefi seçer, saate bağlı yay ile yaklaşır, sınıra çeker. `calm`: azaltılmış hareket. */
 export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: number, calm = false) {
-  const boss = bossFrame(w, vw, vh, cam.x)
+  // ölü bölge tutulan hedefe uygulanır (akicilik.md: kameraya değil hedefe); kameraya bağlıyken yay geri çekmiyor,
+  // kadraj kalan hızıyla kayıyor ve sönüm kare süresine bağlı kalıyordu (19 Aralık 2026, inceleme)
+  const boss = bossFrame(w, vw, vh, cam.bossTx ?? cam.x)
+  cam.bossTx = boss ? boss[0] : undefined
   let [tx, ty] = boss ?? followTarget(w, vw, vh, cam, dt, calm)
   if (!boss && !calm) {
     // bulmaca ögesi yakındaysa kadraja yumuşakça girer
@@ -512,9 +521,15 @@ export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: 
   // bitince aşıyordu); yatayda başlangıç ve duruş zaten bakış payı ve ölü bölgeyle yumuşak
   // boss dövüşünde yatay da yayla: boss yerin altına girince ya da ikisi kadraja sığmaz olunca hedef sıçrar, birinci derecede
   // kadrajın hızı tek karede 650 px/sn değişiyordu (kamera izi)
+  // boss bitince yaydan birinci dereceye karışarak geçilir: eskiden dönüş karesinde hız tek karede 190-720 px/sn sıçrıyordu
+  cam.bossMix = boss ? 1 : Math.max(0, (cam.bossMix ?? 0) - dt / CAM.bossExit)
   let x = approach(cam.x, tx, dt, keep)
-  if (boss) [x, cam.vx] = spring(cam.x, cam.vx ?? 0, tx, dt, keep)
-  else cam.vx = (x - cam.x) / Math.max(1e-6, dt)
+  if (cam.bossMix > 0) {
+    const [xs, vs] = spring(cam.x, cam.vx ?? 0, tx, dt, boss ? keep : CAM.follow)
+    const m = cam.bossMix * cam.bossMix * (3 - 2 * cam.bossMix)
+    x += (xs - x) * m
+    cam.vx = boss ? vs : (x - cam.x) / Math.max(1e-6, dt)
+  } else cam.vx = (x - cam.x) / Math.max(1e-6, dt)
   // düşerken ve bandın dışında (bacada yükselirken) dikey takip yatay kadar çevik: kadraj karakterin gerisinde kalmaz.
   // Çeviklik sürekli karışır (eskiden iki oran arasında tek karede geçiyor, ivme sıçrıyordu)
   const fall = w.player.grounded ? 0 : Math.max(0, Math.min(1, (w.player.vy - PHYS.fallMax * 0.4) / (PHYS.fallMax * 0.2)))

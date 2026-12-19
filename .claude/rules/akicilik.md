@@ -88,12 +88,17 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
     her duruşta kadraj 5-11 px geri tepiyordu.
   - Kesme (uzak doğuş, portal, meydan kapısı) takip hedefinin kendisine yapılır, kesmeden sonra kadraj bir de kaymaz; meydan kapısı da `cutTarget`.
   - **Değişti (19 Aralık 2026), boss kadrajı:** karakter her zaman kenar payının içinde (sığmayan boss kenardan taşar; eskiden telefonda
-    karelerin %25'inde karakter kenar bandındaydı), orta `CAM.bossWindow` kadar kaymadıkça kadraj durur, yatay da yayla izlenir.
+    karelerin %25'inde karakter kenar bandındaydı), orta `CAM.bossWindow` kadar kaymadıkça kadraj durur, yatay da yayla izlenir. Ölü bölge kameraya değil tutulan hedefe
+    (`cam.bossTx`) uygulanır; boss bitince yaydan birinci dereceye `CAM.bossExit` (0,6 sn) içinde karışarak geçilir (eskiden dönüş
+    karesinde hız tek karede 190-720 px/sn sıçrıyor, en büyük yatay ivme Hz ile büyüyordu).
   - Dash'te yatay üssün anlık değişmesi (dash başında kadraj hızı karakterle birlikte sıçrar) bilerek kaldı: karakter ekranda yerinde durur.
   - Ekrana basılan kamera `pixelSnap()` ile tuval pikseline oturur (zemin, katmanlar, nesneler aynı ızgara). **Değişti (19 Aralık 2026),
     tuval yoğunluğu:** bütçeye sığmayan ekranda `backingDpr` yoğunluğun tam bölenini seçer (bütçenin en az %40'ını kullanıyorsa): 1440×900
     Retina'da tuval 1,42 kat kesirli büyütülüyor, kaydırmada her kenar bir keskin bir yumuşak çizilip pırıldıyordu; şimdi 1 tuval pikseli = 2×2
-    cihaz pikseli. DPR 3 telefon yatayda bölen çok düşük çözünürlük verdiğinden kesirli oran (~1,07) kaldı.
+    cihaz pikseli. DPR 3 telefon yatayda bölen çok düşük çözünürlük verdiğinden kesirli oran (~1,07) kaldı. **Değişti (19 Aralık 2026,
+    aynı gün):** tam bölen yalnız görüş alanını %3'ten fazla değiştirmiyorsa seçilir (`surfaceLayout`): ölçek basamağı kayınca Retina
+    dizüstünde ve iPad'de görünen dünya %9-10 daralıp genişliyordu. Görüş alanı keskinlikten önce gelir; yaygın Retina dizüstüleri ve
+    iPad'ler bu yüzden kesirli orana döndü (`tests/perf.test.ts` görüş alanını bekler).
 - **Efekt sesleri yumuşak.** Efekt dizileri setTimeout'la değil ses saatine (`at`) göre zamanlanır. Kare ve testere dalga efektte kullanılmaz (bip, yapışkan tuş uyarısı gibi duyuluyordu); efektler
   alçak geçiren süzgeçten geçer, aynı efekt 60 ms içinde ikinci kez çalmaz (`tests/music.test.ts` bekler).
 - **Grafikler** Ayarlar ve Mola'dan değişir. `game/graphics.ts` içindeki `auto` (Otomatik), `smooth` (Akıcı) ve `rich` (Ayrıntılı)

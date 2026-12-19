@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PIXEL_BUDGET, backingDpr } from '../game/render'
+import { PIXEL_BUDGET, backingDpr, surfaceLayout } from '../game/render'
 import { fitSurface, FramePressure } from '../game/graphics'
 import { cloudPart, normalizeSave } from '../lib/storage'
 import { driftAt } from '../game/atmosphere'
@@ -84,10 +84,27 @@ describe('tuval piksel bütçesi', () => {
     expect(normalizeSave(JSON.parse('{"graphics":"ultra"}')).graphics).toBeUndefined()
   })
 
-  it('oyun tuvali boyutunu backingDpr ile kurar, ekran yoğunluğunu doğrudan kullanmaz', () => {
+  it('oyun tuvali boyutunu surfaceLayout ile kurar, ekran yoğunluğunu doğrudan kullanmaz', () => {
     const src = readFileSync('game/render.ts', 'utf8')
-    expect(src).toMatch(/const dpr = backingDpr\(cssW, cssH, deviceDpr\)/)
+    expect(src).toMatch(/surfaceLayout\(cssW, cssH, deviceDpr, /)
     expect(src).not.toMatch(/canvas\.width = Math\.round\(cssW \* deviceDpr\)/)
+  })
+
+  it('tam sayı tuval oranı görüş alanını değiştirmez (Retina dizüstü, iPad), bütçeyi aşmaz', () => {
+    const fitView = (w: number, h: number, dpr: number) => {
+      const d = Math.max(1, Math.min(dpr, Math.sqrt(PIXEL_BUDGET / (w * h))))
+      const l = surfaceLayout(w, h, d)
+      return [l.w / l.base, l.h / l.base]
+    }
+    for (const [w, h, dpr] of [[1440, 900, 2], [1470, 956, 2], [1512, 982, 2], [1024, 1366, 2], [1366, 1024, 2], [1280, 800, 2], [1920, 1080, 1.5]]) {
+      const l = surfaceLayout(w, h, dpr)
+      expect(l.w * l.h).toBeLessThanOrEqual(PIXEL_BUDGET * 1.01)
+      const [fw, fh] = fitView(w, h, dpr)
+      expect(Math.abs(l.w / l.base / fw - 1), `${w}×${h}`).toBeLessThanOrEqual(0.03)
+      expect(Math.abs(l.h / l.base / fh - 1), `${w}×${h}`).toBeLessThanOrEqual(0.03)
+    }
+    // telefonda tam sayı oran korunur
+    expect(surfaceLayout(390, 664, 3).dpr).toBe(3)
   })
 })
 
