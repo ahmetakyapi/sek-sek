@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CAM, approach, followTarget, hazardAhead, kickOffset, landingY, shakeOffset, stepCamera, spring } from '../game/camera'
+import { CAM, approach, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, landingY, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
 import { LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { emptyInput } from '../game/types'
@@ -303,3 +303,209 @@ describe('yüzerken kadraj karakterle iner', () => {
   })
 })
 
+
+/**
+ * 18 Aralık 2026 kamera turu: en-boy oranına göre kadraj, dönüşte yay, bacada yükseliş, düşüşte ineceği yer, bulmaca kadrajı.
+ * Ölçüm betiği: scratchpad/kamera/measure.mts (sanal saat, 60/120/144 Hz). Bu testler o ölçümün kalıcı eşikleridir.
+ */
+const tall = (cols: number, f: (x: number, y: number) => string) => Array.from({ length: 80 }, (_, y) => Array.from({ length: cols }, (_, x) => f(x, y)).join(''))
+const lv = (map: string[]) => ({ ...LEVELS[0], map, hints: [], npcs: [], finaleAt: undefined, wind: 0 }) as typeof LEVELS[0]
+const VIEWS: Record<string, [number, number]> = { landscape: [336, 208], wide: [458, 208], portrait: [208, 336] }
+
+/** Oyun döngüsü: girdi (adım sayısı → girdi), her karede kamera; kare başına geri çağrı */
+function drive(level: typeof LEVELS[0], hz: number, secs: number, [vw, vh]: [number, number], input: (step: number, w: World) => Partial<ReturnType<typeof emptyInput>>, each: (w: World, cam: { x: number; y: number; lead?: number }, t: number) => void) {
+  const w = new World(level)
+  const cam: { x: number; y: number; lead?: number } = { x: w.player.x - vw / 2, y: w.player.y - vh / 2 }
+  let acc = 0
+  let steps = 0
+  for (let t = 0; t < secs; t += 1 / hz) {
+    acc += 1 / hz
+    while (acc >= STEP) {
+      w.step(STEP, { ...emptyInput(), ...input(steps, w) })
+      w.events.length = 0
+      steps++
+      acc -= STEP
+    }
+    stepCamera(w, cam, 1 / hz, vw, vh)
+    each(w, cam, t)
+  }
+}
+
+describe('kadraj en-boy oranına uyar', () => {
+  const flat = lv(tall(300, (x, y) => (y >= 70 ? '#' : y === 69 && x === 2 ? 'P' : ' ')))
+  it('dikey ekranda bakış payı oransal büyür, karakter biraz yukarıda durur; yatayda eskisi gibi', () => {
+    expect(frameShape(208, 336).leadFrac).toBeGreaterThan(frameShape(336, 208).leadFrac * 1.8)
+    expect(frameShape(208, 336).anchor).toBeLessThan(frameShape(336, 208).anchor)
+    expect(frameShape(458, 208).leadFrac).toBeGreaterThan(frameShape(336, 208).leadFrac)
+    expect(frameShape(336, 208).anchor).toBeCloseTo(0.55, 2)
+  })
+  it('koşarken ileriyi görür: dikey ekranda ekran genişliğinin en az %9 kadar önde, her Hz’de aynı', () => {
+    for (const [name, [vw, vh]] of Object.entries(VIEWS)) {
+      const ahead: number[] = []
+      for (const hz of [60, 144]) {
+        let last = 0
+        drive(flat, hz, 6, [vw, vh], () => ({ right: true }), (w, cam) => (last = cam.x + vw / 2 - (w.player.x + w.player.w / 2)))
+        ahead.push(last)
+        expect(last, `${name} ${hz} Hz`).toBeGreaterThan(vw * (name === 'portrait' ? 0.09 : 0.025))
+      }
+      expect(Math.abs(ahead[0] - ahead[1]), name).toBeLessThan(1.5)
+    }
+  })
+  it('azaltılmış harekette bakış payı yarıya iner', () => {
+    const w = new World(flat)
+    for (let i = 0; i < 120; i++) w.step(STEP, { ...emptyInput(), right: true })
+    const a = { x: 0, y: 0 }
+    const b = { x: 0, y: 0 }
+    for (let i = 0; i < 300; i++) {
+      followTarget(w, 208, 336, a, 1 / 60, false)
+      followTarget(w, 208, 336, b, 1 / 60, true)
+    }
+    expect(Math.abs((b as { lead?: number }).lead ?? 0)).toBeLessThan(Math.abs((a as { lead?: number }).lead ?? 0) * 0.6)
+  })
+})
+
+describe('dönüşte bakış payı yayla kayar', () => {
+  const flat = lv(tall(300, (x, y) => (y >= 70 ? '#' : y === 69 && x === 120 ? 'P' : ' ')))
+  it('tersine dönünce bakış payı 0,8 sn içinde yerine oturur, aşmaz, her Hz’de aynı', () => {
+    const at80: number[] = []
+    for (const hz of [60, 144]) {
+      const leads: { t: number; lead: number }[] = []
+      drive(flat, hz, 6, VIEWS.landscape, (s) => (s < 360 ? { right: true } : { left: true }), (_w, cam, t) => leads.push({ t, lead: cam.lead ?? 0 }))
+      const l0 = leads.find((f) => f.t >= 2.95)!.lead
+      const l1 = leads[leads.length - 1].lead
+      expect(l1).toBeLessThan(l0 - 20)
+      const hit = leads.find((f) => f.t > 3.0 && (f.lead - l0) / (l1 - l0) > 0.8)!
+      at80.push(hit.t - 3)
+      expect(hit.t - 3, `${hz} Hz`).toBeLessThan(0.8)
+      // aşma yok: bakış payı hedefin ötesine geçmez
+      expect(Math.min(...leads.filter((f) => f.t > 3).map((f) => f.lead)), `${hz} Hz`).toBeGreaterThan(l1 - 1)
+    }
+    expect(Math.abs(at80[0] - at80[1])).toBeLessThan(0.1)
+  })
+  it('eşikte titreyen yön (0,05 sn’lik ters bakış) bakış payını savurmaz', () => {
+    const w = new World(flat)
+    for (let i = 0; i < 120; i++) w.step(STEP, { ...emptyInput(), right: true })
+    const cam = { x: 0, y: 0 }
+    for (let i = 0; i < 300; i++) followTarget(w, 336, 208, cam, 1 / 60)
+    const before = (cam as { lead?: number }).lead!
+    let worst = 0
+    w.player.facing = -1
+    for (let i = 0; i < 3; i++) {
+      followTarget(w, 336, 208, cam, 1 / 60)
+      worst = Math.max(worst, Math.abs((cam as { lead?: number }).lead! - before))
+    }
+    w.player.facing = 1
+    for (let i = 0; i < 30; i++) {
+      followTarget(w, 336, 208, cam, 1 / 60)
+      worst = Math.max(worst, Math.abs((cam as { lead?: number }).lead! - before))
+    }
+    expect(worst).toBeLessThan(1)
+  })
+})
+
+describe('dikey: küçük sıçramada sallanmaz, baca ve düşüşte karakteri izler', () => {
+  it('düz yolda sıçrarken kadraj en çok 5 px oynar (eskiden 6–8)', () => {
+    const flat = lv(tall(300, (x, y) => (y >= 70 ? '#' : y === 69 && x === 2 ? 'P' : ' ')))
+    for (const hz of [60, 144]) {
+      for (const view of [VIEWS.landscape, VIEWS.portrait]) {
+        let lo = Infinity
+        let hi = -Infinity
+        drive(flat, hz, 8, view, (s) => ({ right: true, jumpPressed: s % 90 === 30, jump: s % 90 >= 30 && s % 90 < 50 }), (_w, cam, t) => {
+          if (t > 1) {
+            lo = Math.min(lo, cam.y)
+            hi = Math.max(hi, cam.y)
+          }
+        })
+        expect(hi - lo, `${hz} Hz ${view}`).toBeLessThan(5.5)
+      }
+    }
+  })
+  const shaft = lv(tall(60, (x, y) => (y >= 77 ? '#' : (x === 10 || x === 14) && y < 77 ? '#' : y === 76 && x === 12 ? 'P' : ' ')))
+  it('bacada yükselen karakter ekranın tepesine yapışmaz (üstte en az %13, her Hz’de)', () => {
+    for (const hz of [60, 144]) {
+      for (const view of [VIEWS.landscape, VIEWS.portrait]) {
+        let minRel = Infinity
+        let climbed = 0
+        drive(shaft, hz, 6, view, (s) => ({ left: s % 100 < 50, right: s % 100 >= 50, jumpPressed: s % 30 === 0, jump: s % 30 < 15 }), (w, cam, t) => {
+          climbed = Math.max(climbed, 76 * 16 - w.player.y)
+          if (t > 1) minRel = Math.min(minRel, (w.player.y + w.player.h / 2 - cam.y) / view[1])
+        })
+        expect(climbed).toBeGreaterThan(500)
+        expect(minRel, `${hz} Hz ${view}`).toBeGreaterThan(0.13)
+      }
+    }
+    const w = new World(shaft)
+    expect(inChimney(w)).toBe(true)
+  })
+  const drop = lv(tall(200, (x, y) => (y >= 70 ? '#' : y === 45 && x === 2 ? 'P' : y >= 46 && x < 6 ? '#' : ' ')))
+  it('uzun düşüşte karakterin altında ekranın en az %45 görünür (eskiden %27)', () => {
+    for (const hz of [60, 144]) {
+      for (const view of [VIEWS.landscape, VIEWS.portrait]) {
+        let minBelow = Infinity
+        drive(drop, hz, 5, view, (_s, w) => ({ right: w.player.x < 6 * 16 + 4 }), (w, cam) => {
+          if (!w.player.grounded && w.player.vy > 120) minBelow = Math.min(minBelow, cam.y + view[1] - (w.player.y + w.player.h))
+        })
+        expect(minBelow / view[1], `${hz} Hz ${view}`).toBeGreaterThan(0.45)
+      }
+    }
+  })
+})
+
+describe('kesme ve bulmaca kadrajı', () => {
+  const flat = lv(tall(300, (x, y) => (y >= 70 ? '#' : y === 69 && x === 150 ? 'P' : ' ')))
+  it('uzak yeniden doğuşta kadraj kesilir, yakında yayla kayar', () => {
+    const w = new World(flat)
+    expect(cutTarget(w, { x: w.player.x - 168, y: w.player.y - 110 }, 336, 208)).toBeNull()
+    const far = cutTarget(w, { x: 0, y: 0 }, 336, 208)
+    expect(far).not.toBeNull()
+    // portal eşiği daha dar
+    expect(cutTarget(w, { x: w.player.x - 168 - 150, y: w.player.y - 110 }, 336, 208, 0.35)).not.toBeNull()
+    expect(cutTarget(w, { x: w.player.x - 168 - 150, y: w.player.y - 110 }, 336, 208, 0.6)).toBeNull()
+  })
+  it('yanmamış ışın alıcısı yakındayken kadraja girer, uzaktayken kadraj oynamaz', () => {
+    // alıcı (Ü) 4 karo ötede ama dar ekranın dışında; aradaki duvar ışını keser
+    const map = tall(80, (x, y) => (y >= 70 ? '#' : y === 69 && x === 20 ? 'P' : y === 69 && x === 28 ? 'Ü' : y === 69 && x === 5 ? 'Ş' : y === 69 && x === 12 ? '#' : ' '))
+    const w = new World(lv(map))
+    for (let i = 0; i < 30; i++) w.step(STEP, emptyInput())
+    expect(w.hasBeam).toBe(true)
+    expect(w.lit[0]).toBe(false)
+    const [tx, ty] = [w.player.x - 80 + 8, w.player.y - 100]
+    const [dx] = poiShift(w, tx, ty, 160, 208)
+    expect(dx).toBeGreaterThan(8)
+    // karakter ekranın kenar bandına itilmez
+    expect(w.player.x - (tx + dx)).toBeGreaterThan(160 * 0.18)
+    w.player.x = 5 * 16
+    expect(poiShift(w, tx, ty, 160, 208)).toEqual([0, 0])
+  })
+})
+
+describe('kısa ve geniş ekranda yürüyüş çizgisi aşağıda (telefon yatay)', () => {
+  const feetFrac = (vw: number, vh: number) => {
+    const w = new World(LEVELS[0])
+    const cam = { x: w.player.x - vw / 2, y: w.player.y - vh / 2 }
+    for (let i = 0; i < 360; i++) {
+      w.step(STEP, emptyInput())
+      if (i % 2) stepCamera(w, cam, 1 / 60, vw, vh)
+    }
+    return (w.player.y + w.player.h - cam.y) / vh
+  }
+  it('telefon yatayda (~2,2:1) yürüyüş çizgisi ekranın %78–86’sında; masaüstü ve dikey eskisi gibi', () => {
+    expect(feetFrac(450, 208)).toBeGreaterThan(0.78)
+    expect(feetFrac(450, 208)).toBeLessThan(0.86)
+    // masaüstü 16:9 ve normal yatay: bölüm dibine dayalı eski çizgi (~%70)
+    expect(feetFrac(385, 217)).toBeLessThan(0.74)
+    expect(feetFrac(336, 208)).toBeLessThan(0.74)
+    expect(feetFrac(208, 336)).toBeLessThan(0.52)
+    expect(frameShape(385, 217).anchor).toBeCloseTo(frameShape(336, 208).anchor, 2)
+  })
+  it('çizgi aşağıdayken de düşüşte karakterin altında ekranın en az %40ı görünür', () => {
+    const drop = lv(tall(200, (x, y) => (y >= 70 ? '#' : y === 45 && x === 2 ? 'P' : y >= 46 && x < 6 ? '#' : ' ')))
+    for (const hz of [60, 144]) {
+      let minBelow = Infinity
+      drive(drop, hz, 5, [450, 208], (_s, w) => ({ right: w.player.x < 6 * 16 + 4 }), (w, cam) => {
+        if (!w.player.grounded && w.player.vy > 120) minBelow = Math.min(minBelow, cam.y + 208 - (w.player.y + w.player.h))
+      })
+      expect(minBelow / 208, `${hz} Hz`).toBeGreaterThan(0.4)
+    }
+  })
+})

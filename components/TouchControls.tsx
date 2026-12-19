@@ -21,13 +21,15 @@ export default function TouchControls({ input, big = false, canDash = true, focu
   const dial = useRef<HTMLDivElement>(null)
   const knob = useRef<HTMLSpanElement>(null)
   const stick = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null)
-  const R = big ? 56 : 46
 
   // Merkez, yön ve tutamak aynı olayda güncellenir. Sürükleme sırasında React çizimi gerekmez.
   const move = (e: React.PointerEvent) => {
     const origin = stick.current
     const ring = dial.current
     if (!origin || e.pointerId !== origin.id || !ring || !knob.current) return
+    // travel radius follows the drawn ring (120px -> 46, big 140px -> 56, short landscape 88px -> 30)
+    const half = ring.offsetWidth / 2
+    const R = half - 14
     let dx = e.clientX - origin.x
     let dy = e.clientY - origin.y
     const len = Math.hypot(dx, dy)
@@ -41,7 +43,7 @@ export default function TouchControls({ input, big = false, canDash = true, focu
     const y = dy / R
     input.touch.x = x
     input.touch.y = y
-    ring.style.transform = `translate3d(${origin.x - origin.left - R - 14}px, ${origin.y - origin.top - R - 14}px, 0)`
+    ring.style.transform = `translate3d(${origin.x - origin.left - half}px, ${origin.y - origin.top - half}px, 0)`
     knob.current.style.transform = `translate3d(${dx}px, ${dy}px, 0)`
 
     // game/input.ts ile aynı basma ve bırakma eşikleri

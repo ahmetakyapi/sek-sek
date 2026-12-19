@@ -1121,6 +1121,73 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       disc(c, x + 8 * u, y + 13.5 * u, 2 * u, '#a8743a')
       break
     }
+    case 'Ş':
+    case 'Ğ': {
+      // beam lamp: brass block, amber lens on the emitting side
+      c.fillStyle = '#b0772e'
+      c.fillRect(x + 1 * u, y + 1 * u, 14 * u, 14 * u)
+      c.fillStyle = '#4a2e14'
+      c.fillRect(x + 1 * u, y + 13 * u, 14 * u, 2 * u)
+      disc(c, x + (ch === 'Ş' ? 11.4 : 4.6) * u, y + 8 * u, 3.2 * u, '#ffc460')
+      disc(c, x + (ch === 'Ş' ? 11 : 4.2) * u, y + 7.4 * u, 1.3 * u, '#fff6d6')
+      break
+    }
+    case 'ñ':
+    case 'Ñ': {
+      // turning mirror: stone block, brass ring, glass bar along the written diagonal
+      c.fillStyle = '#7a5a38'
+      c.fillRect(x + 1 * u, y + 1 * u, 14 * u, 14 * u)
+      disc(c, x + 8 * u, y + 8 * u, 5.4 * u, '#1f2f31')
+      c.strokeStyle = '#e8b866'
+      c.lineWidth = 0.9 * u
+      c.stroke()
+      c.strokeStyle = '#cfe6e4'
+      c.lineWidth = 2 * u
+      c.beginPath()
+      c.moveTo(x + (ch === 'ñ' ? 4 : 4) * u, y + (ch === 'ñ' ? 12 : 4) * u)
+      c.lineTo(x + 12 * u, y + (ch === 'ñ' ? 4 : 12) * u)
+      c.stroke()
+      break
+    }
+    case 'Ü': {
+      // receiver: dark socket with an amber eye
+      c.fillStyle = '#6a5a44'
+      c.fillRect(x + 1 * u, y + 1 * u, 14 * u, 14 * u)
+      disc(c, x + 8 * u, y + 8 * u, 4.4 * u, '#2b2a2a')
+      disc(c, x + 8 * u, y + 8 * u, 2.6 * u, '#ffc460')
+      break
+    }
+    case 'Ä': {
+      // gate: three amber bars with brass caps
+      c.fillStyle = '#b0772e'
+      for (const bx of [2.4, 7, 11.6]) c.fillRect(x + bx * u, y, 2.2 * u, 16 * u)
+      c.fillStyle = '#e8b866'
+      for (const bx of [2.4, 7, 11.6]) c.fillRect(x + (bx + 0.3) * u, y, 0.7 * u, 16 * u)
+      break
+    }
+    case 'ë': {
+      // seesaw plank
+      c.fillStyle = '#c28a4a'
+      c.fillRect(x, y, 16 * u, 5 * u)
+      c.fillStyle = '#5a3a1c'
+      c.fillRect(x, y + 4 * u, 16 * u, 1 * u)
+      break
+    }
+    case 'ï':
+    case 'Ï': {
+      // seesaw pivot: stone wedge, a small plank stub on the low side
+      c.fillStyle = '#6d6a63'
+      c.beginPath()
+      c.moveTo(x + 1 * u, y + 16 * u)
+      c.lineTo(x + 4 * u, y + 3 * u)
+      c.lineTo(x + 12 * u, y + 3 * u)
+      c.lineTo(x + 15 * u, y + 16 * u)
+      c.closePath()
+      c.fill()
+      c.fillStyle = '#c28a4a'
+      c.fillRect(ch === 'ï' ? x : x + 9 * u, y, 7 * u, 3 * u)
+      break
+    }
     case 'ü': {
       // uçurtma: renkli kırlangıç, kuyruk şeridi, ip ve altta tahta makara
       c.strokeStyle = '#3a2a20'

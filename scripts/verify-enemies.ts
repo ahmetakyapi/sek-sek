@@ -13,10 +13,11 @@
  * Ölçüt: bölüm biter · bayraklar arası bir parçada en çok MAX_SEG ölüm · aynı yerde en çok MAX_SPOT ölüm.
  * Kullanım: npx tsx scripts/verify-enemies.ts [şehir] [--ayrinti] [--dusmansiz]
  *   --ayrinti: her koşunun ölümleri, dar pencereleri · --dusmansiz: karşılaştırma koşusu (düşman ve ok yok)
- *   TOHUM=3 tek tohumla koşar · YOL_ONBELLEK=0 çözücü yolunu yeniden arar (yoksa $OUT/yol altında saklanır)
+ *   TOHUM=3 tek tohumla koşar · YOL_ONBELLEK=0 çözücü yolunu yeniden arar (yoksa $TMPDIR/seksek-yol altında saklanır; anahtar
+ *   harita + fizik + makro özeti olduğundan dizin koşular ve ajanlar arasında paylaşılır, verify-all'ın OUT'una bağlı değildir)
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
@@ -139,7 +140,7 @@ function trace(level: LevelDef, path: Macro[], start?: Snapshot, until?: (w: Wor
 
 /** Çözücüden yol ister ve iz çıkarır. rejoin: çıkışa değil, eldeki ize yeniden kavuşulan ilk yere kadar (kısa ve ucuz arama). */
 function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: number; y: number; reached: (w: World) => boolean }): Plan | null {
-  const dir = join(process.env.OUT ?? join(tmpdir(), 'seksek-verify'), 'yol')
+  const dir = process.env.YOL_DIZIN ?? join(tmpdir(), 'seksek-yol')
   const hash = createHash('sha1').update(JSON.stringify([2, level.map, PHYS, macros('all'), start ?? null, rejoin ? [rejoin.x, rejoin.y] : null])).digest('hex').slice(0, 16)
   const file = join(dir, `${level.id}-${tag}-${hash}.json`)
   const cache = process.env.YOL_ONBELLEK !== '0'
@@ -153,7 +154,10 @@ function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: numb
   const found = r.won && (!rejoin || r.path.length > 0)
   if (cache) {
     mkdirSync(dir, { recursive: true })
-    writeFileSync(file, JSON.stringify(found ? r.path : null))
+    // write then rename: parallel agents may read the same cache file
+    const tmp = `${file}.${process.pid}.tmp`
+    writeFileSync(tmp, JSON.stringify(found ? r.path : null))
+    renameSync(tmp, file)
   }
   return found ? trace(level, r.path, start, rejoin?.reached) : null
 }

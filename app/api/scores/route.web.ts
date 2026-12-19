@@ -6,6 +6,7 @@ import { minScoreMs, pickupsOf } from '@/lib/antiCheat'
 import { POINTS, runPoints } from '@/lib/points'
 import { db } from '@/lib/db'
 import { DAILY_RULES, dailyAdjust, dailyBossKey, dailyMiniKey, dailyNet, dailyRun, dailyScore, istanbulDay, netTime, packPickups, PICKUP_SECONDS, ruleFits, shiftDay, tournamentIds, tournamentKey, tournamentV2, tournamentWeek, unpackPickups, type Pickups } from '@/lib/extras'
+import { dailyTwist, harvestCity, harvestScore, plusKey, plusOfHead, plusOpen, twistScore } from '@/lib/dailyPlus'
 import { SEASON_BOARD, cityOfIsoWeek, cityOfWeek, eventKey, eventOfWeek, mondayOf, monthCityKey, monthCityKeys, monthOk, seasonBoardKeys, weekCityKey } from '@/lib/gorevler'
 import { kumCheck, kumDecode, kumEncode, kumKey, kumOrder } from '@/lib/kumsaati'
 import { nameKey, verifyPlayer } from '@/lib/players'
@@ -103,6 +104,7 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  *   (Turnuva 2.0 haftalarında üç şehir, toplam net süre, eşitse az düşüş, sonra erken; satırda `rawMs`, `keeps`, `stamps`, `charms`;
  *   &yolda=1: bitirmeyenler, çok aşama önde, satırda `n`)
  * GET ?level=gunluk-m|gunluk-b&day=2026-11-21     → Günün Mücadelesi / Günün Boss'u (en iyi süre)
+ * GET ?level=gunluk-a|gunluk-r|gunluk-x|gunluk-t&day=…  → Günün Çeşitleri: Ayna / Boss Üçlüsü / Çeşni / Hasat (lib/dailyPlus.ts, 21 Aralık 2026'dan)
  * GET ?level=kural&city=<şehir>&rule=<kural>        → Kurallı Koşu ve Sinir Bozucu: şehir + kural başına (düşük skor önde)
  * GET ?level=bossrush&variant=duz|kabus|cifte&n=<boss sayısı> → Boss Rush: aynı sayıda boss'luk koşular (süre)
  * GET ?level=etkinlik&week=2026-H49                → Haftanın Etkinliği: üç şehrin hepsini bitirenler, toplam skor
@@ -208,6 +210,20 @@ export async function GET(req: NextRequest) {
       const day = q.get('day') ?? istanbulDay(new Date())
       if (!DAY_RE.test(day)) return bad('Geçersiz gün')
       return out(await board(level === 'gunluk-m' ? dailyMiniKey(day) : dailyBossKey(day), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(20), scope, find))
+    }
+    const plus = plusOfHead(level)
+    if (plus) {
+      const day = q.get('day') ?? istanbulDay(new Date())
+      if (!DAY_RE.test(day)) return bad('Geçersiz gün')
+      const rows = await board(plusKey(plus, day), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(20), scope, find)
+      if (plus !== 'cesni' && plus !== 'hasat') return out(rows)
+      // Çeşni ve Hasat: toplananlar `items` sütunundan çözülür (günlükteki gibi)
+      return out(
+        rows.map((r) => {
+          const p = unpackPickups(Number(r.items))
+          return { ...r, items: p.items, keeps: p.items, stamps: Number(p.stamp), charms: Number(p.charm) }
+        }),
+      )
     }
     if (level === 'kural') {
       const city = q.get('city') ?? ''
@@ -434,6 +450,23 @@ function parseRun(b: Record<string, unknown>): Run | string {
     const day = typeof b.day === 'string' ? b.day : ''
     if (!dayOk(day)) return 'Bu günün görevi kapandı'
     key = level === 'gunluk-m' ? dailyMiniKey(day) : dailyBossKey(day)
+  } else if (plusOfHead(level)) {
+    // Günün Çeşitleri (lib/dailyPlus.ts): 21 Aralık 2026'dan, serbest tekrar. Ayna ve Boss Üçlüsü düz süre; Çeşni ve Hasat ham süre +
+    // toplananlar gelir, skoru sunucu hesaplar (Çeşni: günlük net skor × çarpan, Hasat: iki kat indirim)
+    const mode = plusOfHead(level)!
+    const day = typeof b.day === 'string' ? b.day : ''
+    if (!dayOk(day) || !plusOpen(day)) return 'Bu günün çeşidi kapalı'
+    key = plusKey(mode, day)
+    if (mode === 'cesni' || mode === 'hasat') {
+      const raw = Number(b.rawMs)
+      if (!rawOk(raw)) return 'Geçersiz süre'
+      if (!Number.isInteger(deaths) || deaths < 0 || deaths > 9999) return 'Geçersiz düşüş sayısı'
+      const city = mode === 'cesni' ? dailyRun(day, ALL_LEVELS).levelId : harvestCity(day, ALL_LEVELS)
+      const p = claimedPickups(b, city)
+      if (typeof p === 'string') return p
+      const score = mode === 'cesni' ? twistScore(dailyScore(dailyTwist(day, ALL_LEVELS), raw, deaths, p.items, day, p)) : harvestScore(raw, deaths, p)
+      return { key, timeMs: score, deaths, items: packPickups(p), points: null, rawMs: raw }
+    }
   } else if (level === 'kural') {
     const city = typeof b.city === 'string' ? b.city : ''
     const rule = typeof b.rule === 'string' ? b.rule : ''

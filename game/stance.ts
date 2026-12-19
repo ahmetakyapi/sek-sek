@@ -177,6 +177,91 @@ function signatureInto(out: Pose, sig: Signature, u: number, sec: number) {
 }
 
 /**
+ * Idle micro-detail in character (18 Dec 2026): small, slow habits that run under the stance moves and signature acts (those override
+ * the same joints while they play). Each traveller has one; all are clock-driven (no randomness) and need a short stillness first.
+ */
+/** a smooth 0..1 envelope that is up for `len` seconds out of every `period`, shifted by `off` */
+function microWin(t: number, period: number, off: number, len: number) {
+  const u = ((t + off) % period) / len
+  return u >= 0 && u < 1 ? smooth(Math.sin(Math.PI * u)) : 0
+}
+
+function microInto(out: Pose, sig: Signature, t: number, idleT: number) {
+  if (idleT < 0.8) return
+  switch (sig) {
+    case 'harita': {
+      // Uktun checks the strap of his pack: near hand to the shoulder, a glance toward it
+      const e = microWin(t, 8.6, 1.2, 1.5)
+      if (e > 0) {
+        armTo(out.arms[1], true, 4.6, -26, -1, e)
+        out.head = (out.head ?? 0) + 0.05 * e
+        out.gaze = (out.gaze ?? 0) - 0.4 * e
+      }
+      break
+    }
+    case 'telefon': {
+      // Memo shifts his weight and thumbs an invisible screen: a slow sway, now and then the head dips
+      out.lean = (out.lean ?? 0) + 0.45 * Math.sin(t * 0.9)
+      const e = microWin(t, 7.4, 3.1, 1.3)
+      out.head = (out.head ?? 0) + 0.12 * e
+      out.tilt = (out.tilt ?? 0) + 0.02 * e
+      break
+    }
+    case 'keman': {
+      // Lina hums along: sways with the tune and taps the toe softly
+      out.tilt = (out.tilt ?? 0) + 0.018 * Math.sin(t * 2.1)
+      out.lean = (out.lean ?? 0) + 0.4 * Math.sin(t * 1.05)
+      const e = microWin(t, 6.9, 0.4, 2.4)
+      out.legs[1][1] += 7 * Math.max(0, Math.sin(t * 4.2)) * e
+      out.head = (out.head ?? 0) + 0.03 * Math.sin(t * 2.1 + 0.5) * e
+      break
+    }
+    case 'foto': {
+      // Teo frames the view between his fingers
+      const e = microWin(t, 9.1, 2.2, 1.6)
+      if (e > 0) {
+        armTo(out.arms[0], false, 15.4, -35.4, -1, e)
+        out.head = (out.head ?? 0) + 0.04 * e
+        out.gaze = (out.gaze ?? 0) + 0.6 * e
+      }
+      break
+    }
+    case 'kunefe': {
+      // Defne wipes her hands on the apron
+      const e = microWin(t, 8.2, 0.9, 1.6)
+      if (e > 0) {
+        const r = Math.sin(t * 14)
+        armTo(out.arms[1], true, 7.2, -8 + 1.6 * r, -1, e)
+        armTo(out.arms[0], false, 6.4, -9 - 1.6 * r, -1, e)
+        out.head = (out.head ?? 0) + 0.05 * e
+      }
+      break
+    }
+    case 'horon': {
+      // Ayaz keeps the horon beat in his knees and shoulders
+      const e = 0.5 + 0.5 * Math.sin(t * 0.8)
+      const b = Math.max(0, Math.sin(t * 6))
+      out.legs[0][1] += 5 * b * e
+      out.legs[1][1] += 5 * b * e
+      out.bob = (out.bob ?? 0) - 0.5 * b * e
+      out.twist = (out.twist ?? 0) + 0.2 * Math.sin(t * 6) * e
+      break
+    }
+    case 'resim': {
+      // Lale flicks her wrist as if loading a brush
+      const e = microWin(t, 7.7, 2.6, 1.7)
+      if (e > 0) {
+        out.arms[1][0] += (66 - out.arms[1][0]) * e
+        out.arms[1][1] += (92 + 28 * Math.sin(t * 10) - out.arms[1][1]) * e
+        out.gaze = (out.gaze ?? 0) + 0.5 * e
+        out.head = (out.head ?? 0) - 0.03 * e
+      }
+      break
+    }
+  }
+}
+
+/**
  * Bekleme pozu. stance: duruş kimliği (boş: rahat), idleT: kıpırdamadan geçen süre (sn), t: saat (sn), sig: yolcunun imza
  * hareketi (`signatureOf`; yoksa yalnız duruşun hareketleri). `out` döner. Hareketsiz süre kısaysa yalnız taban duruş + nefes + göz kırpma.
  */
@@ -228,6 +313,7 @@ export function idlePose(out: Pose, stance: string | undefined, idleT: number, t
   const gt = (t + 2.3) % 5.2
   if (gt < 1.2) out.gaze += 0.7 * smooth(Math.sin((Math.PI * gt) / 1.2)) * (Math.floor((t + 2.3) / 5.2) % 3 === 1 ? -1 : 1)
 
+  if (sig) microInto(out, sig, t, idleT)
   const u0 = idleT - FIRST
   if (u0 < 0) return out
   const slot = Math.floor(u0 / SLOT)

@@ -363,6 +363,20 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.ladders).toHaveLength(1)
     expect(w.ladders[0]).toMatchObject({ tx: 12, top: 12, bottom: 17 })
   })
+  it('light beam and seesaw symbols are appended after the swinging rope; the code round-trips and builds them', () => {
+    const at = SYMBOLS.indexOf('Ö') + 1
+    expect(SYMBOLS.slice(at, at + 9)).toEqual(['Ş', 'Ğ', 'ñ', 'Ñ', 'Ü', 'Ä', 'ë', 'ï', 'Ï'])
+    const map = SAMPLE_MAP.map((r, y) => (y === 20 ? r.slice(0, 4) + 'ŞñÜ' + r.slice(7, 12) + 'ëïÏ' + r.slice(15) : y === 19 ? r.slice(0, 20) + 'Ä' + r.slice(21) : r))
+    expect(validateMap(map)).toBeNull()
+    const back = decodeMap(encodeMap(map, 'istanbul'))
+    expect('error' in back).toBe(false)
+    if (!('error' in back)) expect(back.map).toEqual(map)
+    const w = new World(customLevel(map, 'istanbul'))
+    expect(w.lamps).toHaveLength(1)
+    expect(w.mirrors).toHaveLength(1)
+    expect(w.receivers).toHaveLength(1)
+    expect(w.seesaws).toHaveLength(2)
+  })
   it('bambu yayı (ı ğ) ve uçurtma (ü) listenin sonunda; kod gidip gelir, eski simgelerin sırası değişmez', () => {
     expect(SYMBOLS.slice(SYMBOLS.indexOf('ı'), SYMBOLS.indexOf('ı') + 3)).toEqual(['ı', 'ğ', 'ü'])
     expect(SYMBOLS.slice(SYMBOLS.indexOf('Ç'), SYMBOLS.indexOf('Ç') + 4)).toEqual(['Ç', 'İ', 'ö', 'Ö'])

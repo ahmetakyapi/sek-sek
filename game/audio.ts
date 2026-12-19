@@ -243,7 +243,11 @@ export class Sound {
       this.musicGain.gain.value = this._musicOn ? MUSIC_VOL * volumeGain(this._musicVol) : 0
       this.musicGain.connect(this.muffle)
       this.reverb = this.ac.createConvolver()
-      this.reverb.buffer = this.impulse(3.6)
+      // the 3.6 s impulse is ~350k generated samples: fill it in its own task (a null buffer is silent for that moment)
+      const verb = this.reverb
+      setTimeout(() => {
+        if (this.reverb === verb) verb.buffer = this.impulse(3.6)
+      }, 0)
       const wet = this.ac.createGain()
       wet.gain.value = 0.5
       // yankının dönüşünde pesler kesilir: bas ve demin kuyruğu alt-ortayı bulandırmasın, oda yalnız ezgiyi sarsın
@@ -560,6 +564,16 @@ export class Sound {
     if (now - (this.lastSfx.get(name) ?? -1) < 0.06) return
     this.lastSfx.set(name, now)
     const vary = 1 + (Math.random() - 0.5) * 0.05
+    if (name.startsWith('flow:')) {
+      // flow chain: one soft chime per link, a scale degree higher each time (n = 2 → degree 0); from the 5th link a
+      // quiet fifth rings along, and the 8th adds a high second bell. Quiet and short: a reward, never an alarm.
+      const n = Math.min(12, Number(name.slice(5)) || 2)
+      const d = Math.min(9, n - 2)
+      this.chime(this.scaleNote(d, 1), 0.03 + Math.min(0.02, d * 0.003), now, 0.4)
+      if (n >= 5) this.chime(this.scaleNote(d + 4, 1), 0.018, now + 0.05, 0.5)
+      if (n >= 8) this.chime(this.scaleNote(d + 7, 1), 0.015, now + 0.11, 0.7)
+      return
+    }
     switch (name) {
       case 'jump':
         // yumuşak bir "hop": kısa, yukarı kayan sinüs
@@ -719,6 +733,27 @@ export class Sound {
         // rope handle grabbed: a short rope rustle and one soft chime
         this.noise(0.1, 0.02, 1500 * vary, now, 0.8, 'bandpass')
         return this.chime(this.scaleNote(4, 1), 0.03, now + 0.05, 0.35)
+      case 'beamTurn':
+        // light-beam mirror turned: a soft glassy tick and one high chime
+        this.noise(0.04, 0.02, 3800 * vary, now, 1.4, 'bandpass')
+        return this.chime(this.scaleNote(9, 1), 0.025, now + 0.03, 0.3)
+      case 'beamOn':
+        // receiver caught the beam, gates open: two warm notes rising in the scale
+        this.chime(this.scaleNote(2, 1), 0.04, now, 0.45)
+        return this.chime(this.scaleNote(6, 1), 0.04, now + 0.12, 0.6)
+      case 'beamOff':
+        // beam lost, gates close: the same two notes falling, quieter
+        this.chime(this.scaleNote(6, 1), 0.03, now, 0.35)
+        return this.chime(this.scaleNote(2, 1), 0.03, now + 0.12, 0.45)
+      case 'seesaw':
+        // seesaw tipped: a wooden thud (a heavier one for a hard landing) and a short creak
+        this.tone(95 * vary, 0.16, 'sine', 0.05, -30, now)
+        this.noise(0.08, 0.03, 700 * vary, now, 0.9, 'lowpass')
+        return this.tone(210 * vary, 0.12, 'triangle', 0.02, -80, now + 0.05)
+      case 'seesawCreak':
+        // weight on a high plank end: a dry wooden creak, a warning before it tips
+        this.tone(180 * vary, 0.2, 'triangle', 0.025, 50, now)
+        return this.noise(0.16, 0.012, 1100 * vary, now, 1.1, 'bandpass')
       case 'perfect':
         ;[0, 4, 7, 12].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.05, now + i * 0.04, 0.35))
         return
@@ -797,6 +832,19 @@ export class Sound {
         return this.tone(520, 0.25, 'sine', 0.04, 260, now)
       case 'bossFx:appear':
         return this.tone(780, 0.25, 'sine', 0.04, -260, now)
+      case 'bossFx:lunge':
+        // atılma: alçak, hızla yükselen "vuş" (davulsuz)
+        this.noise(0.2, 0.035, 700, now, 0.5, 'lowpass')
+        return this.tone(110, 0.28, 'sine', 0.07, 90, now)
+      case 'bossFx:pull':
+        // içine çekme: uzun, alçalan bir nefes
+        this.noise(0.9, 0.03, 500, now, 0.6, 'lowpass')
+        return this.tone(190, 0.9, 'sine', 0.05, -110, now)
+      case 'bossFx:swipe':
+        return this.noise(0.18, 0.04, 1400, now, 0.4, 'bandpass')
+      case 'bossFx:crush':
+        this.tone(48, 0.55, 'sine', 0.12, -16, now)
+        return this.noise(0.25, 0.04, 380, now, 0.5, 'lowpass')
       case 'bossFx:fury':
         // öfke evresi: bossRage'den daha derin, uzun uğultu (davulsuz, ses.md)
         this.tone(55, 0.7, 'sine', 0.1, -6, now)

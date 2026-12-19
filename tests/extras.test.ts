@@ -6,6 +6,8 @@ import { bossLevel } from '../game/levels'
 import { SOLVER_TIME } from '../game/medals'
 import { DAILY_HARD_FROM, LEAGUES, NET_DAILY_FROM, PICKUP_SECONDS, TOURNAMENT2_FROM, dailyAdjust, dailyNet, leagueOf, missingFor, netTime, packPickups, pickupBonusMs, tournamentCities, tournamentIds, tournamentV2, unpackPickups } from '../lib/extras'
 import { mirrorLevel } from '../game/mirror'
+import { liveTournamentRun, prevWeek, settleTournamentRun } from '../lib/extras'
+import { DAILY_PLUS_FROM, GAUNTLET_SIZE, MIRROR_PROVEN, PLUS_HEAD, PLUS_MODES, TWIST_MULT, TWIST_RULES, dailyGauntlet, dailyTwist, harvestCity, harvestScore, mirrorDaily, plusKey, plusOfHead, plusOpen, twistScore } from '../lib/dailyPlus'
 import { ACCESSORIES, HEROES, NO_KIT, closetPrice, earned, forHero, kitFor, poolOf, kitKey, walletOf } from '../game/accessories'
 import { AXES, HAIR_COLORS, HAIR_STYLES, LOOK_AXES, OUTFIT_COLORS, SKIN_TONES, STANCES, hasLook, lookKey, normalizeLook, optionsFor } from '../game/looks'
 import { drawHero, gaitInto, newPose, resolveSkin, LOOKS } from '../game/heroDraw'
@@ -793,6 +795,13 @@ describe('Modlar ekranı: arama, süzgeç, öneri, gezinti', () => {
     expect(recommend({ ...base, cities: 12, dailyUsed: true, trioDone: 3, ruleRecords: 3, bossesBeaten: 9, rushPlayed: true, kupaOpen: true, kupaWon: 1 }).map((r) => r.id)).not.toContain('kupa')
   })
 
+  it('öneri: Günün Çeşitleri açıkken ve bugün hiçbiri bitmemişken plus önerilir', () => {
+    const st = { ...base, cities: 12, dailyUsed: true, trioDone: 3, ruleRecords: 3, bossesBeaten: 9, rushPlayed: true }
+    expect(recommend({ ...st, plusOpen: true, plusDone: 0 })[0].id).toBe('plus')
+    expect(recommend({ ...st, plusOpen: true, plusDone: 1 }).map((r) => r.id)).not.toContain('plus')
+    expect(recommend({ ...st, plusOpen: false, plusDone: 0 }).map((r) => r.id)).not.toContain('plus')
+  })
+
   it('öneri en çok ikidir, tekrarsızdır ve Devam Et\'teki modu önermez', () => {
     for (let c = 0; c <= 40; c += 5) {
       for (const dailyUsed of [false, true]) {
@@ -831,5 +840,181 @@ describe('Günlük sıralamanın gün etiketi', () => {
     expect(dayLabel('2025-12-31', '2026-01-01')).toEqual({ date: '31 Aralık 2025', rel: 'Dün' })
     expect(dayLabel('2026-11-30', '2026-12-01', 'en').date).toBe('November 30')
     expect(dayLabel('2025-12-31', '2026-01-01', 'en').date).toBe('December 31, 2025')
+  })
+})
+
+/** Günün Çeşitleri (lib/dailyPlus.ts, 21 Aralık 2026'dan): Ayna, Boss Üçlüsü, Çeşni, Hasat */
+describe('Günün Çeşitleri', () => {
+  const days = Array.from({ length: 90 }, (_, i) => shiftDay(DAILY_PLUS_FROM, i))
+  const byId = new Map(ALL_LEVELS.map((l) => [l.id, l]))
+
+  it('kapı: 21 Aralık 2026 ve sonrası açık, öncesi kapalı; çeşit başına ayrı tablo anahtarı', () => {
+    expect(DAILY_PLUS_FROM).toBe('2026-12-21')
+    expect(plusOpen('2026-12-20')).toBe(false)
+    expect(plusOpen('2026-12-21')).toBe(true)
+    expect(plusOpen('')).toBe(false)
+    const keys = PLUS_MODES.map((m) => plusKey(m, '2026-12-21'))
+    expect(new Set(keys).size).toBe(4)
+    expect(keys).toEqual(['gunluk-a:2026-12-21', 'gunluk-r:2026-12-21', 'gunluk-x:2026-12-21', 'gunluk-t:2026-12-21'])
+    for (const m of PLUS_MODES) expect(plusOfHead(PLUS_HEAD[m])).toBe(m)
+    expect(plusOfHead('gunluk-m')).toBeNull()
+  })
+
+  it('Günün Aynası: kanıtlı havuzdan, günün meydan okuma şehrinden ve dünden farklı, herkes için aynı', () => {
+    let prev = ''
+    for (const d of days) {
+      const c = mirrorDaily(d, ALL_LEVELS)!
+      expect(MIRROR_PROVEN).toContain(c)
+      expect(c).toBe(mirrorDaily(d, ALL_LEVELS))
+      expect(c).not.toBe(dailyRun(d, ALL_LEVELS).levelId)
+      expect(c).not.toBe(prev)
+      prev = c
+    }
+    expect(new Set(days.map((d) => mirrorDaily(d, ALL_LEVELS))).size).toBeGreaterThan(10)
+    // havuzdaki her şehir gerçek bir Çok Zor şehir (çözücü kanıtı scripts/verify-mirror.ts)
+    for (const id of MIRROR_PROVEN) expect(byId.get(id)?.difficulty).toBe('Çok Zor')
+  })
+
+  it('Boss Üçlüsü: üç farklı arena, ilki Günün Boss\'u, günün meydan okuma şehri yok, tarihe bağlı', () => {
+    for (const d of days) {
+      const g = dailyGauntlet(d, LEVELS, ALL_LEVELS)
+      expect(g).toHaveLength(GAUNTLET_SIZE)
+      expect(new Set(g).size).toBe(GAUNTLET_SIZE)
+      expect(g[0]).toBe(dailyBoss(d, LEVELS, ALL_LEVELS))
+      expect(g).toEqual(dailyGauntlet(d, LEVELS, ALL_LEVELS))
+      for (const i of g) {
+        expect(i).toBeGreaterThanOrEqual(0)
+        expect(i).toBeLessThan(LEVELS.length)
+        expect(LEVELS[i].id).not.toBe(dailyRun(d, ALL_LEVELS).levelId)
+      }
+    }
+    expect(new Set(days.map((d) => dailyGauntlet(d, LEVELS, ALL_LEVELS).join())).size).toBeGreaterThan(60)
+  })
+
+  it('Çeşni: günün şehrinde, şehre uyan ve klasik günlük kuralından farklı bir ek kural; skor çarpanı süreyi kısaltır', () => {
+    for (const d of days) {
+      const run = dailyRun(d, ALL_LEVELS)
+      const rule = dailyTwist(d, ALL_LEVELS)
+      expect(TWIST_RULES).toContain(rule)
+      expect(rule).not.toBe(run.rule)
+      expect(ruleFits(rule, byId.get(run.levelId)!)).toBe(true)
+      // tek can ve bayraksız kural yok: süre skoru bu kurallarda anlamını yitirirdi
+      expect(DAILY_RULES[rule].oneLife).toBeFalsy()
+      expect(DAILY_RULES[rule].noFlags).toBeFalsy()
+    }
+    // the twist pool never overlaps the classic daily pool, so the twist can never repeat the day's own rule
+    for (const r of TWIST_RULES) expect(FREE_RULES).not.toContain(r)
+    expect(TWIST_MULT).toBeLessThan(1)
+    expect(twistScore(100000)).toBe(85000)
+    expect(twistScore(0)).toBe(0)
+    expect(new Set(days.map((d) => dailyTwist(d, ALL_LEVELS))).size).toBeGreaterThan(6)
+  })
+
+  it('Hasat: Çok Zor bir şehir, günün meydan okuma şehri ve dünkü hasat şehri değil; iki kat toplanan indirimi, düşüş 5 sn', () => {
+    let prev = ''
+    for (const d of days) {
+      const c = harvestCity(d, ALL_LEVELS)
+      expect(byId.get(c)?.difficulty).toBe('Çok Zor')
+      expect(c).not.toBe(dailyRun(d, ALL_LEVELS).levelId)
+      expect(c).not.toBe(prev)
+      prev = c
+    }
+    const none = { items: 0, stamp: false, charm: false }
+    const all = { items: 3, stamp: true, charm: true }
+    expect(harvestScore(100000, 0, none)).toBe(100000)
+    // her şey: (3×5 + 10 + 10) sn × 2 = 70 sn indirim, günlüğün iki katı
+    expect(harvestScore(100000, 0, all)).toBe(100000 - 2 * pickupBonusMs(all))
+    expect(pickupBonusMs(all)).toBe(35000)
+    expect(harvestScore(100000, 3, none)).toBe(115000)
+    expect(harvestScore(10000, 0, all)).toBe(0)
+    expect(harvestScore(100000, 0, { items: 1, stamp: false, charm: false })).toBeGreaterThan(harvestScore(100000, 0, { items: 2, stamp: false, charm: false }))
+  })
+
+  it('iz: çeşit parçası en iyi süreyle tutulur, ilk bitiş sayaçta bir kez sayılır, yeni günde parçalar sıfırlanır ama sayaç sürer', () => {
+    const d = '2026-12-21'
+    let a = markTrio(null, d, 'ayna', 90000)
+    expect(a).toMatchObject({ best: true, mark: { ayna: 90000, plus: 1 } })
+    a = markTrio(a.mark, d, 'ayna', 95000)
+    expect(a.best).toBe(false)
+    expect(a.mark).toMatchObject({ ayna: 90000, plus: 1 })
+    // daha iyi süre aynı çeşidin sayacını artırmaz
+    a = markTrio(a.mark, d, 'ayna', 80000)
+    expect(a.mark).toMatchObject({ ayna: 80000, plus: 1 })
+    a = markTrio(a.mark, d, 'hasat', 50000)
+    expect(a.mark).toMatchObject({ ayna: 80000, hasat: 50000, plus: 2 })
+    // klasik parçalar sayaca girmez
+    expect(markTrio(a.mark, d, 'mini', 20000).mark.plus).toBe(2)
+    const n = markTrio(a.mark, shiftDay(d, 1), 'boss3', 70000).mark
+    expect(n).toMatchObject({ day: shiftDay(d, 1), boss3: 70000, plus: 3 })
+    expect(n.ayna).toBeUndefined()
+  })
+
+  it('iki cihazın izi: aynı günde en iyi süreler, sayaç büyük olan; eski kayıt (çeşitsiz) bozulmaz; bozuk iz biçime zorlanır', () => {
+    const x = { day: '2026-12-21', ayna: 90000, plus: 2, days: 1, last: '2026-12-20' }
+    const y = { day: '2026-12-21', ayna: 85000, cesni: 60000, plus: 4, days: 0, last: '' }
+    expect(mergeTrio(x, y)).toMatchObject({ ayna: 85000, cesni: 60000, plus: 4, days: 1 })
+    // sayaç hiçbir birleşmede azalmaz (gün farklı olsa da)
+    expect(mergeTrio({ ...x, day: '2026-12-22' }, y)!.plus).toBe(4)
+    // eski kayıtta çeşit alanı yok: sonuç alan eklemez, sayaç 0 sayılır
+    const old = { day: '2026-12-01', mini: 20000, days: 2, last: '2026-12-01' }
+    expect(mergeTrio(old, old)).toEqual(old)
+    expect(cleanTrio(old)).toMatchObject({ mini: 20000, days: 2 })
+    expect(cleanTrio(old)!.plus).toBeUndefined()
+    expect(cleanTrio({ day: '2026-12-21', ayna: -5, boss3: 'x', cesni: 1e12, hasat: 42000, plus: 1e9, days: 0, last: '' })).toMatchObject({ ayna: undefined, boss3: undefined, cesni: undefined, hasat: 42000, plus: 5000 })
+  })
+})
+
+/** Turnuva Serisi: üç aşamayı art arda bitirilen hafta sayısı (TournamentMark.run / done / top) */
+describe('Turnuva Serisi', () => {
+  const W1 = '2026-H52'
+  const W2 = '2026-H53'
+  const W4 = '2027-H02'
+  /** bir haftanın üç aşamasını bitirir; önceki izin seri alanları taşınır (markTournament) */
+  const finish = (prev: ReturnType<typeof markTournament>['mark'] | null, week: string) => {
+    let m = prev
+    for (const id of tournamentIds(week)) m = markTournament(m, week, id, 100000).mark
+    return settleTournamentRun(m, week)!
+  }
+
+  it('hafta komşuluğu: prevWeek yıl sınırını geçer, bozuk anahtar null', () => {
+    expect(prevWeek(W2)).toBe(W1)
+    expect(prevWeek('2027-H01')).toBe(W2)
+    expect(prevWeek('bozuk')).toBeNull()
+  })
+
+  it('yarım hafta seri saymaz; üç aşama bitince bir kez sayılır, tekrar çağrı artırmaz', () => {
+    let m = markTournament(null, W1, tournamentIds(W1)[0], 100000).mark
+    expect(settleTournamentRun(m, W1)).toBe(m)
+    m = finish(null, W1)
+    expect(m).toMatchObject({ run: 1, done: W1, top: 1 })
+    expect(settleTournamentRun(m, W1)).toBe(m)
+  })
+
+  it('art arda haftalarda büyür, kaçırılan haftada 1\'e döner; en uzun seri (top) kaybolmaz', () => {
+    const a = finish(null, W1)
+    const b = finish(a, W2)
+    expect(b).toMatchObject({ run: 2, done: W2, top: 2 })
+    // W3 atlandı: W4 yeni seri başlatır, top 2 kalır
+    const c = finish(b, W4)
+    expect(c).toMatchObject({ run: 1, done: W4, top: 2 })
+    expect(liveTournamentRun(b, W2)).toBe(2)
+    expect(liveTournamentRun(b, W4)).toBe(0)
+    // seri bir hafta sönmeden yaşar: bu hafta henüz bitmediyse geçen haftanınki görünür
+    expect(liveTournamentRun(b, '2027-H01')).toBe(2)
+    expect(liveTournamentRun(null, W1)).toBe(0)
+  })
+
+  it('yeni haftanın ilk skoru seriyi silmez; iki cihazın izi seriyi ve en uzun seriyi korur', () => {
+    const a = finish(null, W1)
+    const next = markTournament(a, W2, tournamentIds(W2)[0], 90000).mark
+    expect(next).toMatchObject({ week: W2, run: 1, done: W1, top: 1 })
+    const x = { ...next }
+    const y = { week: W1, best: a.best, run: 5, done: '2026-H40', top: 5 }
+    const merged = mergeTournament(x, y)!
+    expect(merged).toMatchObject({ week: W2, run: 1, done: W1, top: 5 })
+    expect(mergeTournament(y, x)).toEqual(merged)
+    // seriz eski kayıt bozulmaz
+    const old = { week: W1, best: { a: 1 } }
+    expect(mergeTournament(old, old)).toEqual(old)
   })
 })

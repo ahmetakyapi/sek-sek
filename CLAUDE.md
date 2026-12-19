@@ -20,38 +20,27 @@ Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. O
 1. **Tek commit.** İsteğin tüm parçalarını tamamla. Yayın yetkisi ve doğrulama varsa ana oturum tek anlamlı commit ve tek push yapar.
    Ajanlar ara commit atmaz. İş sürerken hiçbir dala push yapılmaz.
 2. **Doğrulamadan push yok.** Son birleşik sürümde `npm run typecheck` → `npm run test:degisen` → `npm run build`.
-   `test:degisen` (`scripts/degisen.ts`) yalnız değişikliğin dokunduğunu koşar: değişen dosyayı **doğrudan** içe aktaran vitest dosyaları
-   (dolaylı zincir izlenmez; şehir verisi yalnız `DATA_TESTS`; 15 Aralık 2026, kullanıcı: "gereksiz test koşmasın"),
-   `verify-levels` + `verify-respawn` + `bossbot` şehir dosyası değişen şehirlerde (motor değiştiyse her defterden nöbetçi şehir).
-   Yeni şehrin kayıt satırları (`levels.ts`, `boss.ts`, `types.ts`… yalnız o şehrin kimliğini anan ya da kendi bloğundaki farklar) motor değil şehir verisi sayılır (18 Aralık 2026: `cityDataOnly`); önce `npx tsx scripts/sehir-hizli.ts <id>` çözücüsüz saniyelik denetimdir. Önce `--plan` ile neyin koşacağına bak. Yapılandırma değişince kendiliğinden bütün testler koşar. Fizik ya da çözücü
-   bir yolu **kapatabilecek** biçimde değiştiyse (hız, zıplama yüksekliği, çarpışma, çözücü betikleri) yayından önce
-   `npm run test:degisen -- --hepsi` ile bütün şehirler taranır; yalnız yeni bir yetenek ekleyen değişiklikte (ör. baca sekmesi)
-   nöbetçi şehirler ve değişen şehirler yeter.
-   Çalışırken [hedefli kontrolleri](#hedefli-kontroller) kullan. Tam `npm test` ~25 sn (boss botları testte değil, `scripts/bossbot.ts`te).
+   `test:degisen` yalnız değişikliğin dokunduğu testleri ve şehirleri koşar (önce `npx tsx scripts/degisen.ts --plan`); şehir
+   yazarken önce `npx tsx scripts/sehir-hizli.ts <id>` (saniyeler), kanıt `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`.
+   Fizik ya da çözücü bir yolu kapatabilecek biçimde değiştiyse yayından önce `npm run test:degisen -- --hepsi`.
+   Seçim kuralları, ortam değişkenleri, yavaş test muhafızı ve makine payı: [`.claude/rules/dogrulama.md`](.claude/rules/dogrulama.md).
 3. **Sırlar depoya girmez.** `DATABASE_URL`, `VERCEL_TOKEN` yalnızca ortam değişkeninde; `.env*` gitignore’da.
    Oyunun Neon veritabanındaki tablolar `seksek_*` önekli.
 4. **Commit mesajı:** `feat|fix|refactor|docs(kapsam): açıklama`, Türkçe, gövdede madde madde ne değişti.
    Model adı yazma.
 5. **Ölü kod bırakma.** Kullanılmayan export, prop, dosya ve yorum satırına alınmış kodu sil;
    `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz kalsın.
-6. **CI ve test bütçesi.** Doğrulamaları yerelde birleştir ve GitHub Actions tekrarlarını sınırlı tut.
-   - Önce yerelde: 2. maddedeki zincir ve değişen şehirler için `HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>` push'tan **önce** geçer.
-   - PR başına tek CI koşusu: iş parça parça PR'a bölünmez, az sayıda büyük PR açılır; PR'a düzeltme için art arda push atılmaz,
-     düzeltmeler yerelde doğrulanıp tek push'ta gider. Yarım iş taslak (draft) PR'dadır; CI taslakta koşmaz.
-   - CI tek workflow, tek iş: kurulum (önbellekli) → typecheck → city-check → etkilenen testler (`scripts/degisen.ts --test`) → build
-     → yalnız değişen şehirlerin çözücü denetimi (`scripts/ci-cities.ts`, aynı kural). Bütün testler elle "hepsi" ile ya da yapılandırma değişince. `main`e push'ta CI koşmaz (aynı ağaç PR'da test edildi). Bütün şehir taraması yalnız elle.
-   - Yeni test gerçek bir davranışı koruyorsa eklenir ama mevcut `npm test`e ya da bu işin adımlarına; test, koruduğu modülü
-     içe aktarsın (ya da yolunu dize olarak okusun) ki seçici onu o modül değişince bulsun; yeni workflow, matris
-     ya da ikinci iş açılmaz. Yinelenen ya da hiçbir şey yakalamayan testi silmek serbesttir.
-   - concurrency/cancel-in-progress, `paths-ignore` (docs, .md) ve `timeout-minutes` yerinde kalır.
+6. **CI ve test bütçesi.** Doğrulamalar yerelde birleşir; PR başına tek CI koşusu (tek workflow, tek iş, yeni matris ya da iş yok;
+   concurrency, `paths-ignore` ve `timeout-minutes` yerinde kalır). Yeni test koruduğu modülü içe aktarır ki seçici bulsun;
+   hiçbir şey yakalamayan test silinir. Ayrıntı `.claude/rules/dogrulama.md` "CI ve test bütçesi".
 
 ## Proje haritası (kısa; uzunu `.claude/proje-haritasi.md`)
 
 ```text
 game/          DOM'suz oyun çekirdeği (testlenebilir)
-  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, FUNI (fünikiler `Ç İ`), SWING (sarkaç halat `ö Ö`), sandık + BRIDGE…)
+  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, FUNI (fünikiler `Ç İ`), SWING (sarkaç halat `ö Ö`), BEAM (ışık huzmesi: lamba `Ş Ğ`, dönen ayna `ñ Ñ`, alıcı `Ü`, kapı `Ä`), SEESAW (tahterevalli: dayanak `ï Ï` + tahta `ë`), sandık + BRIDGE…)
   levels.ts    bütün bölümler (ASCII, 24 satır; `FIRST_BOOK`'tan sonrası ikinci defter) + şehir metinleri; extend, addSignature, addFinale, bossLevel;
-               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 18/18, Amerika 13/13, Asya 14/14 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
+               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 22/22, Amerika 16/16, Asya 17/17 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
   cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
   boss.ts      boss tanımı ve durum makinesi · public/resimler/boss/ şehir portreleri · bossLines.ts lafları · bossDraw.ts çizimi · bossFx.ts mermi renkleri ve izleri (SHOT)
   art.ts       şehir paletleri ve arka plan katmanları · atmosphere.ts ışık, bulut, süzülenler · render.ts çizici · camera.ts kamera
@@ -79,7 +68,10 @@ tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story,
   `components/Game.tsx`, `app/globals.css`, `game/levels.ts`, `game/render.ts`, `game/boss.ts`, `lib/ui.en.ts`
   ve ortak testler için aynı anda tek kişi yazar. Devralınca son hâli oku, yalnız ilgili bölümü değiştir ve diğer çalışmaları koru.
 - Her ajan değişen dosyaları, ölçüm veya test sonucunu ve açık kalan konuyu bildirir. Ağır doğrulamaları aynı anda tekrarlama.
-  `verify-all.sh` başlarken günlüklerini sildiğinden her koşuya ayrı `OUT` dizini ver. Başka işin sürecini veya çıktısını temizleme.
+  Makine paylaşılır (10 çekirdek): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; koşucular yük
+  çekirdek sayısını aşınca kendiliğinden bekler. Başka işin sürecini veya çıktısını temizleme (`pkill` yok).
+- Ajan raporundan önce: `npx tsx scripts/sehir-hizli.ts <id>` TEMİZ (tasarım + benzerlik dahil), kendi dosyalarında
+  `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz (kalan kullanılmayan değişken başkasının denetimini de düşürür).
 - Ana oturum işler bitince birleşik farkı, TR/EN karşılıklarını ve kayıt uyumunu denetler. Son düzenlemeden etkilenen kontrolleri
   yineler ve yayın öncesi zinciri üstlenir. Kalıcı tercihleri hafızaya, uygulanabilir yöntemleri ilgili rehbere yaz.
 
@@ -92,6 +84,7 @@ tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story,
 |---|---|
 | Fizik, giriş ve kamera | `sim`, `mechanics`, `input`, `camera` |
 | Çizim ve menü | `perf`, `heroMoves`, [ekran turu](.claude/skills/ekran-turu/SKILL.md) |
+| Şehir haritası ve metni | `npx tsx scripts/sehir-hizli.ts <id>` (ölçüt, metin, meydan, baş payı, erişim, tasarım, benzerlik; saniyeler) |
 | Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `npx tsx scripts/bossbot.ts <id>` |
 | Parkur ve kilit | `courses`, `dunyaModlar`, `antiCheat`, `npx tsx scripts/verify-challenges.ts <id>` |
 | Metin ve hikâye | `checkText`, `story`, `npx tsx scripts/check-text.ts <id>` |
@@ -101,7 +94,7 @@ tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story,
 
 | İş | Nereden |
 |---|---|
-| Yeni şehir | `/yeni-sehir <ad>` yeteneği · iskelet tek komut: `npx tsx scripts/new-city.ts <id> --zorluk Orta` (TASLAK değerlerle her kayıt) · denetim `npx tsx scripts/city-check.ts <id>` ve `npx tsx scripts/check-text.ts <id>` |
+| Yeni şehir | `/yeni-sehir <ad>` yeteneği · iskelet tek komut: `npx tsx scripts/new-city.ts <id>` (TASLAK değerlerle her kayıt; birden çok şehir `--toplu dalga.json`) · denetim `npx tsx scripts/sehir-hizli.ts <id>` · paralel dalga tarifi yetenekte |
 | Yurt dışı şehri / yeni defter (Avrupa, Amerika, Asya) | `/yeni-dunya-sehri <ad>` yeteneği · iskelet: `npx tsx scripts/new-city.ts <id> --defter avrupa|amerika|asya --ad … --plaka <ülke kodu> --ulke … --kod XX` (Türkiye'ye özgü kayıtları atlar) · defter düzeni `WORLD_BOOKS` (`bookOpen`, `nextInBook`, `plateOf`) · sıradaki şehirler ve fikirler `docs/yol-haritasi.md` |
 | Yeni mekanik / karo | `/yeni-mekanik` yeteneği (sim, çözücü, çizim, ses, düzenleyici, test, doğrulama botları); yeni şehirden **önce** |
 | Günlük/haftalık içerik, sezon ödülü | `lib/gorevler.ts` (havuzlar yalnız sona eklenir) · `.claude/rules/modlar.md` "Görevler" · sıralama sunucuda doğrulanmış satırlardan (`sunucu.md`) |
@@ -169,6 +162,10 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    olmaz. Yeni şehirde `SOLVER_TIME` ≤ 115 sn, `BOSS_TIME` ≤ 45 sn (altın ≈ 185 sn altı): zorluk uzunluktan değil yoğunluktan gelir.
    Yeni boss'lar yeni hamlelerden ve öfke evresinden en az birini taşır (`.claude/rules/boss.md`). Şehir adı dile göre yazılır
    (Türkçe metinde Pekin, Katmandu; İngilizcede Beijing, Kathmandu; `tests/books.test.ts`).
+12. **Uzun ve zengin şehir (18 Aralık 2026, kullanıcı; zorunlu).** "Uzun bölümler olsun, çok zorlu olsun; şehirlerin her detayında farklı öğeler,
+   farklı kaplama öğeleri olsun." Bu tarihten sonra eklenen şehirde ana yol en az 6 parçadır ve her parça kendi kaplama varyantını (`PART_LOOKS`),
+   kendi süs/sahne öğesini ve kendi mekanik birleşimini taşır; şehir en az bir yeni ya da o defterde ilk kez görülen mekanik getirir. Uzunluk
+   yoğunluğu sulandırmaz (11. madde geçerli): `SOLVER_TIME` ≤ 140 sn, `BOSS_TIME` ≤ 45 sn (altın ≈ 215 sn altı).
 
 ## Harita için en kritik kurallar (tamamı ve mekanik lejantı: `.claude/rules/bolumler.md` "Tasarım tuzakları")
 
@@ -208,6 +205,7 @@ kare başına `Math.random()` yok); kare içinde ağır iş yok (zemin önceden,
 | Düzenleyici | `duzenleyici.md` | /duzenle, harita kodu, Hızlı Deneme |
 | Sunucu | `sunucu.md` | mağaza şartları (hesap silme, şikâyet, engel), kayıt asla kaybolmaz, harita sürümü, skor tablosu, puan, sıralamalar, arkadaşlar, topluluk haritaları, hile önleme, güvenlik, veritabanı, hayalet, başarımlar |
 | Akıcılık | `akicilik.md` | kare hızından bağımsızlık, piksel bütçesi, kamera, dokunmatik, kanıt |
+| Doğrulama | `dogrulama.md` | hangi komut ne zaman, sehir-hizli adımları, tasarım denetimi, benzerlik, verify-all ortamı (JOBS, ADIMLAR, ADIM_SURE, OUT), makine payı, test seçimi, yavaş test muhafızı, CI bütçesi, önizleme |
 | Yayın | `yayin.md` | iOS uygulaması (Capacitor, `.web` dosyaları), çevrimdışı (sw.js), izleme, CI, fonksiyon boyutu |
 
 ## Yayın

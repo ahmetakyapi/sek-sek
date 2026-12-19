@@ -40,11 +40,16 @@ Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
 ## 1. İskelet: tek komut
 
 ```bash
-npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk Zor --kuru
-npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --zorluk "Çok Zor"
+npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR --kuru
+npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR
 npx tsx scripts/new-city.ts lima --defter amerika --ad Lima --plaka 51 --ulke Peru --kod PE --konum -77.04,-12.05 --yon down   # Amerika/Asya: harita iğnesi de yazılır
-npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts paris        # saniyeler: ölçüt, metin, meydan yolu, baş payı (çözücüsüz)
+npx tsx scripts/new-city.ts --toplu dalga.json        # birden çok şehir (her satır yukarıdaki bayraklar: id, defter, ad, ad-en, plaka, ulke, ulke-en, kod, konum, yon)
+npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts paris        # saniyeler: ölçüt, metin, meydan yolu, baş payı, erişim, tasarım, benzerlik
 ```
+
+Dalga dosyası örneği (`scripts/sehir-dalgasi.ts`): `[{ "id": "lyon", "defter": "avrupa", "ad": "Lyon", "ad-en": "Lyon", "plaka": 33,
+"ulke": "Fransa", "ulke-en": "France", "kod": "FR", "konum": "4.83,45.76" }]`. Birden çok şehir birlikte: `yeni-sehir` "Paralel şehir dalgası"
+(ajan başına `JOBS=2`, şehir başına bir tasarımcı, 3-4 şehre bir çizer, rapordan önceki denetim) ve "Sık tuzaklar" tablosu.
 
 Betik (18 Aralık 2026) yurt dışı şehrinin eski elle kayıtlarını da yazar: `scripts/art/banners.cjs` ve `scripts/preview.cjs` BOOKS listeleri,
 `lib/extras.ts` `DAILY_POOL` boyu (+1), Amerika/Asya için `scripts/art/kita-haritalari.mjs` iğnesi (`--konum boylam,enlem --yon`; sonra
@@ -109,7 +114,7 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 ## Öğrenilenler
 
 - **Hızlı yol (18 Aralık 2026, Edinburgh, Honolulu, Kathmandu, Petra):** `npx tsx scripts/sehir-hizli.ts <id…>` çözücüsüz denetimi (city-check, check-text,
-  verify-prelude, audit-clearance) paralel ve ~3 sn'de koşar; ağır `verify-all.sh`'tan önce her tasarım turunda bunu kullan. `scripts/degisen.ts` yeni şehrin
+  verify-prelude, audit-clearance; 18 Aralık akşamından beri audit-reach, tasarım denetimi ve benzerlik de) paralel ve saniyeler içinde koşar; ağır `verify-all.sh`'tan önce her tasarım turunda bunu kullan. `scripts/degisen.ts` yeni şehrin
   `levels.ts`, `boss.ts`, `types.ts`, `features.ts`, `medals.ts`... satırlarını **şehir verisi** sayar (`cityDataOnly`: yalnız değişen şehrin kimliğini anan
   ya da kendi bloğuna düşen farklar): bütün testler ve nöbetçi şehirler yerine yalnız `DATA_TESTS` ve değişen şehirler koşar; CI aynı kuralı kullanır.
   Çözücü adımları artık şehir × adım paralel koşar (`degisen.ts` `runCities`). Bir kayıt dosyasında şehir dışı tek satır da değişirse dosya motor sayılır (güvenli yön).
@@ -148,4 +153,6 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   parçada ya da geride kalan ceplerde olursa `verify-levels` 15000 genişlemeye dek uzar; ileri akışa koy. Evren kapısında zemine
   mercek koymak yerine düşüşü ölümcül (diken) yap: durum sayısı katlanmaz.
 - **Süre ve makine.** Paylaşılan makinede (yük 5-10) bir şehrin `verify-levels` ve `verify-respawn` adımları 15-30 dk sürer; adımları
-  `setsid nohup` ile ayır, ajanlar `pkill -f verify` ile genel süreç öldürmesin (başkasının koşusunu keser).
+  `setsid nohup` ile ayır, ajanlar `pkill -f verify` ile genel süreç öldürmesin (başkasının koşusunu keser). 18 Aralık 2026 akşamından
+  beri koşucu (`scripts/kosucu.ts`) yük çekirdek sayısını aşınca yeni adım başlatmaz, her adım `ADIM_SURE` (varsayılan 1200 sn) sonunda
+  TIMEOUT yazıp süreç grubuyla ölür; ajan başına `JOBS=2` ver (`.claude/rules/dogrulama.md`).

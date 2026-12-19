@@ -1,5 +1,6 @@
 import { fitSurface, FramePressure, limitedDevice, PIXEL_BUDGET, type Graphics } from './graphics'
 import { drawBalloon } from './balloonDraw'
+import { drawBeamBend, drawBeamGate, drawBeamLamp, drawBeamMirror, drawBeamRay, drawBeamReceiver, drawSeesaw } from './beamDraw'
 import { drawSimitCart, drawTree } from './marketArt'
 import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './paintings'
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
@@ -12,7 +13,8 @@ import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { drawHeroTurn } from './heroTurn'
-import { BACA_T, FLIP_T, GLIDE_DASH, SHOULDER_DASH, TUCK, bacaAt, flipAt, hopAt, moveStyle, wantsFlip } from './heroMoves'
+import { BACA_T, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RIDE, ROLL_FALL, ROLL_RUN, ROLL_T, SHOULDER_DASH, TUCK, VAULT, bacaAt, flipAt, hopAt, moveStyle, teeterInto, wallRunInto, wantsFlip } from './heroMoves'
+import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
@@ -20,11 +22,11 @@ import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrain
 import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
-import { CAM, camYRange, clampCam, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
+import { CAM, camYRange, clampCam, cutTarget, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
-import { AIR, AUNT, BAMBOO, BELT, FUNI, SWING, swingAt, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -182,6 +184,8 @@ export class Renderer {
   /** Van gölünün canavarının dolaştığı su yüzeyleri (dünya pikseli) */
   private lakeRuns: { x0: number; x1: number; y: number }[] = []
   shakeScale = 1
+  /** 1 right after the camera cut to a far spot, fades to 0 over CAM.cutFade seconds */
+  private cutFade = 0
   /** Kolaylık: hayalet koşunun görünürlüğü (0.25 soluk, 0.46 normal, 0.8 belirgin) */
   ghostAlpha = 0.46
   /** Kolaylık: karakterin üstünde dash hakkı halkası */
@@ -364,6 +368,15 @@ export class Renderer {
     }
   }
 
+  /** Far respawn or portal: the camera cuts to the player (short fade in), nearby targets glide on the spring instead. */
+  private cutCamera(w: World, near: number) {
+    const to = cutTarget(w, this.cam, this.viewW, this.viewH, near)
+    if (!to) return
+    ;[this.camX, this.camY] = to
+    this.cam = { x: this.camX, y: this.camY }
+    this.cutFade = 1
+  }
+
   /** Her fizik adımından ÖNCE çağrılır: hareketli her şeyin konumunu saklar. */
   capture(w: World) {
     const keep = (o: { x: number; y: number }) => {
@@ -422,6 +435,8 @@ export class Renderer {
     this.bossWoke = -99
     this.bossWas = ''
     this.bossTiredSaid = false
+    const prevCity = this.city
+    const prevArt = this.art?.name ?? ''
     this.city = world.level.city
     // düşüş işaretleri aynı bölümde kalır (Tek Can'da baştan başlansa da öğrenilen yer unutulmaz)
     if (this.marksFor !== world.level.id) this.deathMarks = []
@@ -442,18 +457,23 @@ export class Renderer {
           }
         }
       }
+    // a restart or retry of the same city with the same backdrop keeps its parallax layers (identical pixels, ~40 ms saved)
+    const prevLayers = this.layers
     this.layers = null
+    this.warmStage = 0
+    this.warmWait = 0
     this.atmo = new Atmosphere(this.city, CITY[this.city])
     this.levelAt = this.t
     this.npcCache.clear()
     this.npcTurn.clear()
     loadSurfaces()
     this.art = w0Indoor(world) ? null : painting(this.city)
+    if (prevLayers && prevCity === this.city && prevArt === (this.art?.name ?? '')) this.layers = prevLayers
     this.keepsake = world.pickups.length ? loadArt(keepsakeArt(this.city)) : null
     this.bossPortrait = world.boss && !world.boss2 ? loadArt(bossArt(this.bossCity)) : null
     this.clouds = null
     // boya hacmi: kenar ışığı, tepede ılık, dipte gölge, fırça dokusu (katman başına bir kez)
-    this.layerFor = ''
+    if (!this.layers) this.layerFor = ''
     this.props = new WeakMap()
     this.world = world
     this.terrain = null
@@ -473,6 +493,7 @@ export class Renderer {
     this.camX = p.x - this.viewW / 2
     this.camY = p.y - this.viewH / 2
     this.cam = { x: this.camX, y: this.camY }
+    this.cutFade = 0
     this.clampCam(world)
   }
 
@@ -512,6 +533,38 @@ export class Renderer {
     }
     paintLayer(layers.near, this.atmo.mood, 1, 37, k)
     this.layers = layers
+  }
+
+  /** warm-up progress of the first-frame caches (see `warmStep`); reset by `setLevel` */
+  private warmStage = 0
+  private warmWait = 0
+
+  /**
+   * Builds the first-frame caches (sky fill, parallax layers, sky backdrop) one step per call, so a city start is
+   * a few 15-40 ms frames instead of one 120+ ms freeze (measured: kopenhag 130 ms at 1x CPU, 315 ms at 4x).
+   * The title screen calls it while idle; menu screens call it before drawing a freshly loaded level and skip the
+   * draw until it returns true. `render` builds the very same caches on demand, so skipping or interrupting the
+   * warm-up never changes pixels. Waits (bounded) for the painting so the caches are built in their final form.
+   */
+  warmStep(): boolean {
+    const w = this.world
+    if (this.warmStage >= 4 || !w || !this.atmo || this.photo) return true
+    if (this.warmStage === 0 && this.art && !this.art.ready && this.warmWait++ < 90) return false
+    const stage = this.warmStage++
+    if (stage === 0) {
+      // the canvas keeps the previous screen until the first real frame: show the new city's sky colour meanwhile
+      this.ctx.setTransform(1, 0, 0, 1, 0, 0)
+      this.ctx.globalAlpha = 1
+      this.ctx.globalCompositeOperation = 'source-over'
+      this.ctx.fillStyle = CITY[this.city].sky[1]
+      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
+    } else if (stage === 1) {
+      this.fitBack()
+      this.ensureLayers()
+    } else if (stage === 2) this.skyCanvas(CITY[this.city].sky)
+    // a still frame primes the per-prop caches (propShot, props) the first real frame would build while the player waits
+    else this.render(w, 0, 1, false)
+    return this.warmStage >= 4
   }
 
   private skyCanvas(sky: [string, string, string]) {
@@ -573,6 +626,19 @@ export class Renderer {
         this.addFx({ kind: 'ring', x: wx, y: p.y + p.h - 4, life: 0.24, dir: 0, size: 5, color: this.dustTone() })
         this.wallChain++
         if (this.wallChain >= 3) this.pop(p.x + p.w / 2, p.y - 6, this.wallChain === 3 ? (this.lang === 'en' ? 'Wall Master!' : 'Duvar Ustası!') : `×${this.wallChain}`, '#7ad8ff')
+        break
+      }
+      case 'flow': {
+        // flow chain from the 5th link: soft gold speed lines trail behind the move (two at 5+, three at 8+); calm, one burst per link
+        if (this.still || e.tier < 2) break
+        const sp = Math.hypot(p.vx, p.vy) || 1
+        const ux = p.vx / sp
+        const uy = p.vy / sp
+        const lines = e.tier === 3 ? 3 : 2
+        for (let i = 0; i < lines; i++) {
+          const off = (i - (lines - 1) / 2) * 5
+          this.addFx({ kind: 'streak', x: p.x + p.w / 2 - uy * off, y: p.y + p.h * 0.5 + ux * off, life: 0.34, dir: 0.9 - i * 0.12, size: 20 + i * 4, color: e.tier === 3 ? '255,226,150' : '255,240,205', tx: ux, ty: uy }, i * 0.03)
+        }
         break
       }
       case 'land': {
@@ -692,6 +758,11 @@ export class Renderer {
           this.burst(e.x, e.y + 20, 14, 'rgba(255,240,200,0.9)', 70, 1)
           this.pop(e.x, e.y - 12, en ? 'Stomp the Minions!' : 'Yardımcılara Bas!', '#ffe6a8')
         } else if (e.what === 'quake') this.shake = Math.max(this.shake, 4.5)
+        else if (e.what === 'crush') {
+          this.shake = Math.max(this.shake, 5)
+          this.burst(e.x, e.y - 2, 18, 'rgba(210,190,160,0.9)', 90, 1)
+        } else if (e.what === 'lunge') this.burst(e.x, e.y + 14, 10, 'rgba(230,220,200,0.8)', 60, 1)
+        else if (e.what === 'swipe') this.burst(e.x, e.y - 3, 8, 'rgba(235,225,205,0.85)', 50, 1)
         else if (e.what === 'vanish') this.burst(e.x, e.y + 10, 16, 'rgba(217,196,255,0.9)', 80, 1)
         else if (e.what === 'appear') this.burst(e.x, e.y + 14, 16, 'rgba(217,196,255,0.9)', 90, 1)
         else if (e.what === 'fury') {
@@ -766,12 +837,7 @@ export class Renderer {
         break
       case 'respawn': {
         // uzaktan doğuşta kamera bölümü boydan boya taramaz: yeni yere sıçrar (yakınsa yumuşakça kayar)
-        const tx = p.x - this.viewW / 2
-        const ty = p.y - this.viewH * 0.55
-        if (Math.abs(tx - this.camX) > this.viewW * 0.6 || Math.abs(ty - this.camY) > this.viewH * 0.6) {
-          ;[this.camX, this.camY] = clampCam(w, tx, ty, this.viewW, this.viewH)
-          this.cam = { x: this.camX, y: this.camY }
-        }
+        this.cutCamera(w, 0.6)
         this.stompChain = 0
         this.wallChain = 0
         break
@@ -794,14 +860,7 @@ export class Renderer {
             this.portalCrossings.set(target, { at: this.t, outward: true })
           }
         }
-        if (!e.partner) {
-          const tx = e.tx - this.viewW / 2
-          const ty = e.ty - this.viewH * 0.55
-          if (Math.abs(tx - this.camX) > this.viewW * 0.35 || Math.abs(ty - this.camY) > this.viewH * 0.35) {
-            ;[this.camX, this.camY] = clampCam(w, tx, ty, this.viewW, this.viewH)
-            this.cam = { x: this.camX, y: this.camY }
-          }
-        }
+        if (!e.partner) this.cutCamera(w, 0.35)
         break
       }
       case 'feather': {
@@ -1268,7 +1327,7 @@ export class Renderer {
         p.x = (p.x + q.x) / 2
         p.y = Math.min(p.y, q.y) + Math.abs(p.y - q.y) * 0.35
       }
-      stepCamera(w, this.cam, dt, this.viewW, this.viewH)
+      stepCamera(w, this.cam, dt, this.viewW, this.viewH, this.still)
       if (mid) {
         p.x = keepX
         p.y = keepY
@@ -1434,7 +1493,7 @@ export class Renderer {
     // zemin ve duvarlar: ekran çözünürlüğünde, elle çizilmiş
     if (!this.terrain || this.world !== w) {
       this.world = w
-      this.terrain = new TerrainHD(w, this.city, this.scale, this.hiddenSpikes)
+      this.terrain = new TerrainHD(w, this.city, this.scale, this.hiddenSpikes, this.tier === 2)
       this.terrain.prime(hdX, hdY, this.canvas.width, this.canvas.height)
     }
     this.terrain.draw(c, hdX, hdY, this.canvas.width, this.canvas.height, this.still)
@@ -1478,6 +1537,12 @@ export class Renderer {
       this.flash -= dt
       f.fillRect(0, 0, this.viewW, this.viewH)
     }
+    // far respawn / portal cut: the new spot fades in from dark (time based, never a hard pop)
+    if (this.cutFade > 0) {
+      f.fillStyle = `rgba(8,6,12,${Math.min(0.85, this.cutFade * 0.85).toFixed(3)})`
+      f.fillRect(0, 0, this.viewW, this.viewH)
+      this.cutFade = Math.max(0, this.cutFade - dt / CAM.cutFade)
+    }
 
     // Van gölünün canavarı ön tampondan (su) önce: su gövdesinin altını örter, hörgüçler sudan çıkar
     if (this.lakeRuns.length) this.drawLakeMonster(hdX, hdY)
@@ -1510,6 +1575,8 @@ export class Renderer {
     if (w.hasKite) this.drawKitesHD(w, hdX, hdY)
     if (w.hasFuni) this.drawFunicularsHD(w, hdX, hdY)
     if (w.hasSwing) this.drawSwingsHD(w, hdX, hdY)
+    if (w.hasSeesaw) this.drawSeesawsHD(w, hdX, hdY)
+    if (w.hasBeam) this.drawBeamsHD(w, hdX, hdY)
     // Kapılar düşmanlardan ve oyunculardan önce çizilir. Geçiş anında da gövde seçilir.
     if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
     if (w.arrival && !this.still && this.warpAt >= this.levelAt && this.t - this.warpAt < 0.42) {
@@ -10572,6 +10639,41 @@ export class Renderer {
    * ring, lights up when you are inside it, little up arrows while you approach) and, while hanging, the arc of where you land if
    * you let go now (bright dots, ring at the landing).
    */
+  /** Seesaws (SEESAW): flat boards at their current heights, a quick settle after a tip, a shake while a soft tip creaks. */
+  private drawSeesawsHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    for (const see of w.seesaws) {
+      const x = see.px * T
+      const reach = (SEESAW.maxHalf + 1) * T
+      if (x + reach < cx || x - reach > cx + this.viewW || see.ty * T + 3 * T < cy || see.ty * T - 3 * T > cy + this.viewH) continue
+      const ease = Math.max(0, Math.min(1, (see.kick - 0.3) / 0.1))
+      const creak = see.creak > 0 ? Math.min(1, 0.4 + see.creak / SEESAW.creak) : 0
+      drawSeesaw(this.ctx, (x - cx) * sc, (see.ty * T - cy) * sc, sc, this.t, see, ease, creak)
+    }
+  }
+
+  /** Light beam (BEAM): gates, lamps, mirrors, receivers, then the traced beams on top (the glow reads over the blocks). */
+  private drawBeamsHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    const c = this.ctx
+    const seen = (tx: number, ty: number) => tx * T + T >= cx - T && tx * T <= cx + this.viewW + T && ty * T + T >= cy - T && ty * T <= cy + this.viewH + T
+    w.gateCells.forEach((cells, r) => {
+      for (const k of cells) {
+        const tx = k % w.cols
+        const ty = Math.floor(k / w.cols)
+        if (!seen(tx, ty)) continue
+        drawBeamGate(c, (tx * T - cx) * sc, (ty * T - cy) * sc, sc, this.t, w.gateOpen[r], cells.includes(k - w.cols), cells.includes(k + w.cols), tx + ty)
+      }
+    })
+    for (const l of w.lamps) if (seen(l.tx, l.ty)) drawBeamLamp(c, (l.tx * T - cx) * sc, (l.ty * T - cy) * sc, sc, this.t, l.dir)
+    w.receivers.forEach((q, r) => seen(q.tx, q.ty) && drawBeamReceiver(c, (q.tx * T - cx) * sc, (q.ty * T - cy) * sc, sc, this.t, w.lit[r]))
+    for (const m of w.mirrors) if (seen(m.tx, m.ty)) drawBeamMirror(c, (m.tx * T - cx) * sc, (m.ty * T - cy) * sc, sc, this.t, m)
+    w.beams.forEach((path, i) => {
+      drawBeamRay(c, cx, cy, sc, this.t, path, i)
+      for (let k = 2; k < path.length - 2; k += 2) if (seen(Math.floor(path[k] / T), Math.floor(path[k + 1] / T))) drawBeamBend(c, (path[k] - cx) * sc, (path[k + 1] - cy) * sc, sc, this.t)
+    })
+  }
+
   private drawSwingsHD(w: World, cx: number, cy: number) {
     const sc = this.scale
     const c = this.ctx
@@ -11427,8 +11529,8 @@ export class Renderer {
       g.rotate(h.flip ? -h.rot : h.rot)
       g.translate(-W / 2, -py)
     }
-    if (h.front) drawHeroTurn(g, h.look, 'front', h.pose, W / 2, oy, px, this.t, { moving: h.moving, sx: h.front * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow })
-    else drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: h.moving, sx: h.sx * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow, yaw: h.yaw })
+    if (h.front) drawHeroTurn(g, h.look, 'front', h.pose, W / 2, oy, px, this.t, { moving: h.moving, sx: h.front * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow, chain: h.chain })
+    else drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: h.moving, sx: h.sx * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow, yaw: h.yaw, chain: h.chain })
     g.restore()
     // Zengin kademede keskin hat; temel kademede yarım çözünürlükte yumuşak hat (tam boyu kare kaçırtıyordu, verify-perf)
     if (h.rim) {
@@ -11613,7 +11715,23 @@ export class Renderer {
       const rot = this.still || !rope ? 0 : -rope.ang * p.facing * 0.9
       const dx = rope ? rope.hx - (p.x + p.w / 2) : 0
       const dy = (rope?.hy ?? p.y - SWING.hang) + KITE_REACH - (p.y + p.h)
-      return { pose: KITE_GRIP, rot, pivot: KITE_REACH, dx, dy, moving: true }
+      // pumping legs: they swing out ahead on the forward half of the swing and tuck behind on the way back (rope speed from its angle)
+      const sp = this.swingPose
+      copyPose(sp, KITE_GRIP)
+      const dt = Math.min(0.1, this.frameDt)
+      const ang = rope?.ang ?? 0
+      if (anim.mode !== 'hold') anim.ang = ang + (anim.angV = 0)
+      if (dt > 0) anim.angV += (((ang - anim.ang) / dt) - anim.angV) * (1 - Math.exp(-dt / 0.06))
+      anim.ang = ang
+      const v = this.still ? 0 : Math.max(-1, Math.min(1, (anim.angV * p.facing) / 2.4))
+      const tgt = v > 0 ? SWING_REACH : SWING_TUCK
+      const k = Math.abs(v)
+      for (let i = 0; i < 2; i++)
+        for (let j = 0; j < 2; j++) sp.legs[i][j] += (tgt[i][j] - sp.legs[i][j]) * k
+      sp.head = (sp.head ?? 0) - 0.12 * v
+      sp.hair = (sp.hair ?? 0) + 0.3 * k
+      sp.lift = (sp.lift ?? 0) - 0.3 * v
+      return { pose: sp, rot, pivot: KITE_REACH, dx, dy, moving: true }
     }
     if (p.hang === 3) {
       // İki avuç küçük makarayı birlikte kavrar. Rüzgâr ayakları geriye savururken eller yerinde kalır.
@@ -11723,6 +11841,8 @@ export class Renderer {
     // gövde her kol çekişinde bir kez dalgalanır (uzanışta ileri süzülür, çekişte göğüs kalkar); dururken su üstünde
     // hafifçe iner kalkar. "Hareketi azalt" açıkken dalgalanma yok
     const live = this.still ? 0 : 1
+    // the head lifts to breathe once per stroke cycle
+    if (st.k > 0.004) pose.head = (pose.head ?? 0) + 0.16 * Math.max(0, Math.sin(st.ph + 1.3)) * st.k * live
     const wave = Math.sin(st.ph * 2 - 0.9) * st.k * live
     const float = Math.sin(this.t * (2.6 - 0.9 * st.surf) + p.x * 0.05) * (1.3 - 0.5 * st.surf) * live
     return { pose, rot: st.rot - wave * 0.045, pivot: size * 0.29, dy: (2 + float) * (1 - st.k) + (-2 - wave * 0.7) * st.k, moving: true }
@@ -11737,6 +11857,8 @@ export class Renderer {
   private anims = new WeakMap<Player, HeroAnim>()
   /** takla açısı ve toplanma (heroMoves flipAt tamponu: kare başına dizi ayrılmaz) */
   private flipTmp: [number, number] = [0, 0]
+  /** swinging-rope hold pose buffer (rewritten every frame) */
+  private swingPose: Pose = newPose()
   private bacaTmp: [number, number, number] = [0, 0, 0]
 
   /**
@@ -11756,7 +11878,8 @@ export class Renderer {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
         wjT: 9, wjN: 0, hopN: p.hop, hopT: 9, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
-        jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0,
+        jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(),
+        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
     }
@@ -11771,6 +11894,13 @@ export class Renderer {
     // iniş sertliği: havadaki en büyük düşüş hızından
     if (!p.grounded) a.airMax = Math.max(a.airMax, p.vy)
     else if (!a.grounded) {
+      // a long fall at run speed ends in a forward roll (visual only; the run carries on underneath)
+      if (!this.still && !hold && a.airMax >= ROLL_FALL && Math.abs(p.vx) >= ROLL_RUN * PHYS.run) {
+        a.fxK = 4
+        a.fxT = 0
+        a.fxAng = 0
+        if (self) this.addFx({ kind: 'puff', x: p.x + p.w / 2, y: p.y + p.h, life: 0.35, dir: p.facing, size: 2.4, color: this.dustTone() })
+      }
       a.hard = Math.max(0.45, Math.min(1, (a.airMax - 60) / 220))
       a.airMax = 0
       a.landT = 0
@@ -11778,6 +11908,9 @@ export class Renderer {
       if (!this.still) a.scv += SPINE_LAND * a.hard
     }
     if (p.grounded) a.landT += dt
+    a.pkT += dt
+    a.dashAge = dashing ? 0 : a.dashAge + dt
+    if (p.grounded && a.landT > 0.25) a.pkN = 0
     // kalkış: yerden zıplayarak mı koptu (yürüyüp kenardan düşmek kalkış sayılmaz)
     // Yay, havada ikinci zıplama ve kenardan son anda sıçrama yerde kare geçirmeyebilir.
     const rebound = !dashing && a.mode !== 'dash' && !hold && p.vy < -0.85 * PHYS.jumpV && a.pvy - p.vy > 145
@@ -11804,12 +11937,14 @@ export class Renderer {
     if (a.wall !== 0 && !p.grounded && a.pvy > -150 && p.vy < -200 && Math.sign(p.vx) === -a.wall) {
       a.wjT = 0
       a.wjN++
+      this.parkourAct(a, 1)
     } else a.wjT += dt
     // baca sekmesi (sim sayar): itiş pozu ve parkur hamlesi; değen duvar sekmesi yukarıda zaten itiş saydıysa yinelenmez
     if (p.hop !== a.hopN) {
       a.hopN = p.hop
       a.hopT = 0
       a.flipT0 = -9
+      this.parkourAct(a, 2)
       if (a.wjT > 0) {
         a.wjT = 0
         a.wjN++
@@ -11897,6 +12032,13 @@ export class Renderer {
       a.recRot = rot
       a.recK[0] = kx
       a.recK[1] = ky
+      a.dashDx = ddx
+      // corkscrew: the body rolls once about its travel axis (the width squeezes to a sliver, the sprite mirrors on the back half)
+      if (a.spin && !this.still) {
+        const cs = Math.cos(Math.PI * 2 * e)
+        kx *= (cs < 0 ? -1 : 1) * Math.max(0.22, Math.abs(cs))
+        pose.twist = (pose.twist ?? 0) + Math.sin(Math.PI * 2 * e) * 0.8
+      }
     } else if (hold) {
       mode = 'hold'
       pose = hold.pose
@@ -12003,6 +12145,14 @@ export class Renderer {
         pose = gaitInto(a.out, a.ph, k, look?.rs, mv.stride)
         // hızlanırken gövde öne eğilir (ilk adımlar ve dönüşten sonraki itiş okunur)
         pose.tilt = (pose.tilt ?? 0) + 0.13 * Math.max(0, Math.min(1, (a.acc * p.facing) / PHYS.accelGround))
+        // follow-through: the head, hair and forearms trail the stride (a beat behind the hips), more at speed
+        if (!this.still) {
+          const ft = Math.sin(Math.PI * 4 * (a.ph - 0.25)) * Math.min(1, k)
+          pose.head = (pose.head ?? 0) + 0.025 * ft
+          pose.lift = (pose.lift ?? 0) + 0.12 * ft
+          pose.arms[0][1] += 5 * Math.sin(Math.PI * 2 * (a.ph - 0.4)) * Math.min(1, k)
+          pose.arms[1][1] -= 5 * Math.sin(Math.PI * 2 * (a.ph - 0.4)) * Math.min(1, k)
+        }
         // adımın ağırlığı: topuk değdikten hemen sonra gövde bir tık basılır, itişte uzar (hacim korunur; evreye bağlı,
         // yürüyüşte yok denecek kadar az). "Hareketi azalt" açıkken yok
         if (!this.still) {
@@ -12038,7 +12188,7 @@ export class Renderer {
           ky -= 0.06 * a.skid
         }
       }
-      if (a.landT < 0.5 && !brake) {
+      if (a.landT < 0.5 && !brake && a.fxK !== 4) {
         // iniş: sönümlü yay; yere değdiği an düz başlar, ~45 ms'de en derine çöker (sertlikle derinleşir), sonra
         // hafifçe uzayıp oturur (squash ve stretch; hacim korunur). Koşarak inişte çöküş daha sığ.
         const sq = a.hard * 1.85 * mv.land * Math.exp(-11 * a.landT) * Math.sin(26 * a.landT) * (mode === 'run' ? 0.6 : 1)
@@ -12046,6 +12196,120 @@ export class Renderer {
         kx = 1 + 0.18 * sq
         ky = 1 - 0.15 * sq
         if (mv.hop && !this.still && a.hard > 0.5) dy -= hopAt(a.landT) * a.hard
+      }
+    }
+    // Parkour flourishes and in-character poses (visual only; see heroMoves.ts). Targets come from the hero's own state and the
+    // tiles around it, weights ease on the virtual clock, nothing is allocated (shared pose buffers).
+    if (!this.still) {
+      // vault / kong: airborne at run speed over a lone one-tile obstacle
+      const vaultT = mode === 'air' && a.jumped && a.soar === 0 && Math.abs(p.vx) >= 0.7 * PHYS.run && p.vy > -200 && this.bumpUnder(p) ? 1 : 0
+      a.vault += (vaultT - a.vault) * ease(vaultT ? 0.035 : 0.07)
+      if (a.vault < 0.01 && !vaultT) a.vault = 0
+      if (a.vault > 0.01 && mode === 'air') {
+        lerpPoseInto(pose, pose, Math.abs(p.vx) >= 0.95 * PHYS.run ? KONG : VAULT, smooth01(a.vault))
+        rot += 0.14 * a.vault
+        if (!pivot) pivot = DASH_PIVOT
+      } else if (mode !== 'air') a.vault = 0
+      // wall-run hint: sliding up a wall right after a dash into it (or straight up it)
+      const intoWall = Math.abs(a.dashDx) < 0.35 || a.dashDx * p.wallDir > 0
+      const wrT = mode === 'air' && p.wallDir !== 0 && p.vy < -25 && a.dashAge < 0.5 && intoWall ? 1 : 0
+      a.wr += (wrT - a.wr) * ease(wrT ? 0.03 : 0.08)
+      if (a.wr < 0.01 && !wrT) a.wr = 0
+      if (a.wr > 0.01 && mode === 'air') {
+        a.wrPh = (a.wrPh - (p.vy * dt) / WALLRUN_STEP) % 1
+        lerpPoseInto(pose, pose, wallRunInto(a.fxPose, a.wrPh), smooth01(a.wr))
+        if (a.wr > 0.5) {
+          flip = p.wallDir < 0
+          dx = -p.wallDir * 2.5 * a.wr
+        }
+      } else if (mode !== 'air') a.wr = 0
+      if (p.grounded && !hold && !dashing) {
+        const wd = this.world
+        // ledge teeter: standing with one foot over the edge (only one of the two outer foot columns has ground under it)
+        let edgeT = 0
+        if (wd && mode === 'idle' && a.idleT > 0.2 && !p.onPlatform && !p.swim) {
+          const row = Math.floor((p.y + p.h + 1) / T)
+          const lo = wd.isSolid(Math.floor((p.x + 1) / T), row)
+          const hi = wd.isSolid(Math.floor((p.x + p.w - 2) / T), row)
+          if (lo !== hi) {
+            edgeT = 1
+            a.edgeSide = (hi ? -1 : 1) * p.facing
+          }
+        }
+        a.edge += (edgeT - a.edge) * ease(edgeT ? 0.08 : 0.12)
+        if (a.edge < 0.01 && !edgeT) a.edge = 0
+        if (a.edge > 0.01 && mode === 'idle') teeterInto(pose, pose, this.t, a.edgeSide, smooth01(a.edge))
+        // wall push: just ran into a wall and stopped (the renderer has no input; the leftover speed marks the arrival)
+        let pushT = 0
+        if (wd && mode === 'idle' && a.spd > 20 && wd.isSolid(Math.floor((p.x + (p.facing > 0 ? p.w + 1 : -1)) / T), Math.floor((p.y + p.h / 2) / T))) pushT = 1
+        a.push += (pushT - a.push) * ease(pushT ? 0.05 : 0.1)
+        if (a.push < 0.01 && !pushT) a.push = 0
+        if (a.push > 0.01 && mode === 'idle') {
+          lerpPoseInto(pose, pose, PUSH, smooth01(a.push))
+          pose.tilt = (pose.tilt ?? 0) + 0.012 * Math.sin(this.t * 31) * a.push
+        }
+        // funicular cabin under way: braced stance, one hand out
+        const pf = p.onPlatform
+        const rideT = pf && pf.axis === 'n' && (pf.vs === 2 || pf.vs === 4) ? 1 : 0
+        a.ride += (rideT - a.ride) * ease(rideT ? 0.12 : 0.15)
+        if (a.ride < 0.01 && !rideT) a.ride = 0
+        if (a.ride > 0.01 && mode === 'idle') {
+          lerpPoseInto(pose, pose, RIDE, smooth01(a.ride))
+          ky *= 1 + 0.006 * Math.sin(this.t * 37) * a.ride
+          rot += 0.018 * Math.sin(this.t * 6.5) * a.ride
+        }
+      } else a.edge = a.push = a.ride = 0
+    }
+    // flourish flips on the 2nd and later chained air actions (visual only; cancelled the moment the body touches a wall or dashes)
+    if (a.fxK === 1 || a.fxK === 2) {
+      if (dashing || hold || mode !== 'air' || a.soar > 0 || this.still) {
+        a.fxRes = a.fxAng - Math.PI * 2 * Math.round(a.fxAng / (Math.PI * 2))
+        a.fxK = 0
+        a.fxAng = 0
+      } else {
+        a.fxT += dt
+        if (a.fxT >= FX_FLIP_T) {
+          a.fxK = 0
+          a.fxAng = 0
+        } else {
+          const [ang, tuck] = flipAt(a.fxT * (FLIP_T / FX_FLIP_T), this.flipTmp)
+          a.fxAng = ang
+          rot += ang
+          pivot = DASH_PIVOT
+          pose = lerpPoseInto(a.tmp, pose, TUCK, tuck * (a.fxK === 2 ? 1 : 0.55))
+        }
+      }
+    }
+    // landing roll: a long fall at run speed rolls forward once, tucked, and comes up running
+    if (a.fxK === 4) {
+      if (!p.grounded || dashing || hold || this.still) {
+        a.fxRes = a.fxAng - Math.PI * 2 * Math.round(a.fxAng / (Math.PI * 2))
+        a.fxK = 0
+        a.fxAng = 0
+      } else {
+        a.fxT += dt
+        if (a.fxT >= ROLL_T) {
+          a.fxK = 0
+          a.fxAng = 0
+        } else {
+          const u = a.fxT / ROLL_T
+          const tuck = smooth01(u / 0.2) * (1 - smooth01((u - 0.78) / 0.22))
+          a.fxAng = Math.PI * 2 * smooth01(u)
+          rot += a.fxAng
+          pivot = HERO_SIZE * 0.36
+          dy -= HERO_SIZE * 0.07 * tuck
+          pose = lerpPoseInto(a.tmp, pose, TUCK, tuck)
+          kx *= 1 + 0.1 * tuck
+          ky *= 1 - 0.14 * tuck
+        }
+      }
+    }
+    if (a.fxRes) {
+      a.fxRes *= Math.exp(-dt / 0.06)
+      if (Math.abs(a.fxRes) < 0.01) a.fxRes = 0
+      else {
+        rot += a.fxRes
+        if (!pivot) pivot = DASH_PIVOT
       }
     }
     // takla (Lina): koşarken tam zıplamanın tepesinde her seferinde öne, yalnız çizim (`wantsFlip`); duvardan sekişte,
@@ -12066,6 +12330,7 @@ export class Renderer {
     a.stopT += dt
     if (mode !== 'air') a.soar = 0
     if (!p.grounded || dashing || hold) a.skid = 0
+    if (!dashing) a.spin = false
     // uçuş: ileri giderken bütün gövde yöne yatar (bacaklar geride akar); uçuştan çıkınca yumuşakça dikilir
     a.fly += (flyT - a.fly) * ease(mode === 'air' ? 0.16 : 0.05)
     if (a.fly > 0.004 && !dashing && !hold) {
@@ -12097,6 +12362,7 @@ export class Renderer {
     }
     // kip değişti: son çizilen pozdan yeni poza yumuşak geçiş (dash'ten çıkışı yukarıdaki toparlanma taşır)
     if (mode !== a.mode) {
+      if (mode === 'dash') this.parkourAct(a, 3)
       const d = XFADE[mode]
       a.xfDur = a.mode === 'dash' && mode !== 'hold' ? 0 : a.mode === 'air' && mode !== 'wall' ? Math.min(d, 0.07) : d
       a.xf = 0
@@ -12144,7 +12410,6 @@ export class Renderer {
     const front = !hold && !p.swim && mode !== 'wall' && Math.abs(rot) < 0.05 && a.spd < TURN_FRONT_V
     // reduced motion: the turn squash is much milder (kx stays >= 0.85)
     const narrow = (front ? TURN_K : TURN_K_RUN) * (this.still ? 0.35 : 1)
-    const T_AF = TURN_A + TURN_F
     if (flip !== a.vflip && a.turnT >= T_AF) {
       if (dashing) {
         a.vflip = flip
@@ -12200,6 +12465,8 @@ export class Renderer {
       a.tsp += a.tsv * h
     }
     if (this.still) a.tsp = a.tsv = 0
+    // Spine-like turn chain: head leads, chest follows the timeline above, hips trail; arms and tail settle on springs
+    stepChain(a.chain, dt, a.vflip ? -1 : 1, yaw, frontK > 0, front, a.turnT, narrow, a.tsp, this.still)
     // Omurga: kalça bir kütle gibi hızlanınca göğüs geride kalır, başı göğüsten de geç izler (iki sönümlü yay zinciri).
     // Sürücü ivmenin ani değişimidir (yavaş ortalamadan farkı): sabit koşuda gövde kendi pozuyla durur, kalkışta,
     // fren yaparken ve yön değişince salınıp oturur. Dash, tutunma ve dönüş kendi pozunu taşır; orada yalnız söner.
@@ -12223,10 +12490,20 @@ export class Renderer {
     a.out.lift = a.lift
     a.out.hair = a.hair
     if (a.tsp) {
-      // geride kalan üst gövde geriye yaslanır, saç ve çanta eski yöne savrulur
+      // geride kalan üst gövde geriye yaslanır; saç ve çanta (kuyruk yayı `tq`: kollardan da geç) eski yöne savrulur
+      const tq = a.chain.tq
       a.out.tilt = (a.out.tilt ?? 0) - 0.07 * a.tsp
-      a.out.hair = Math.min(1.3, a.hair + Math.abs(a.tsp) * 0.5)
-      a.out.sway = (a.out.sway ?? 0) + a.tsp * 0.9
+      a.out.hair = Math.min(1.3, a.hair + Math.abs(a.tsp) * 0.25 + Math.abs(tq) * 0.4)
+      a.out.sway = (a.out.sway ?? 0) + a.tsp * 0.4 + tq * 0.7
+    }
+    if ((a.chain.aq || a.chain.tq) && !hold && !dashing) {
+      // kollar göğüsten sonra, öbür kol (uzak) bir evre daha geç: omurga gibi sırayla yerleşir (derece)
+      const near = a.chain.aq * TURN_ARM_SWING
+      const far = a.chain.tq * TURN_ARM_SWING
+      a.out.arms[1][0] -= near
+      a.out.arms[1][1] -= near * 0.6
+      a.out.arms[0][0] -= far
+      a.out.arms[0][1] -= far * 0.6
     }
     if (a.sc || a.sh) {
       // göğüs kalçadan eğilir, baş göğsün gerisinde kalıp yetişir; saç ve sırt eşyası salınımı izler
@@ -12239,7 +12516,53 @@ export class Renderer {
     if (dashing) copyPose(a.recPose, a.out)
     pose = a.out
     const moving = hold ? hold.moving : Math.abs(p.vx) > 40 || !p.grounded
-    return { pose, rot, pivot, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.tsp) * 0.6, brake, yaw, frontK }
+    return { pose, rot, pivot, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.chain.tq) * 0.9, brake, yaw, frontK, chain: a.chain }
+  }
+
+  /**
+   * Parkour flow, derived from the hero's own air actions (wall jump, chimney hop, dash): the chain grows while each action
+   * follows the last within `PARKOUR_WIN`, and resets when the hero stands on the ground again. The 2nd and later wall jumps
+   * or hops get a flip; a dash right after a wall jump or hop gets a corkscrew. (When the sim exposes `World.flow`, this can
+   * read it instead.)
+   */
+  private parkourAct(a: HeroAnim, kind: number) {
+    if (a.pkT < 0.04) return
+    const gap = a.pkT
+    const prev = a.pkKind
+    a.pkN = gap < PARKOUR_WIN ? a.pkN + 1 : 1
+    a.pkT = 0
+    a.pkKind = kind
+    if (this.still) return
+    if (kind === 3) a.spin = (prev === 1 || prev === 2) && gap < CORK_WIN
+    else if (a.pkN >= 2 && a.fxK === 0) {
+      a.fxK = a.pkN % 2 ? 1 : 2
+      a.fxT = 0
+      a.fxAng = 0
+    }
+  }
+
+  /** The row of the first solid tile at or below the feet row in column `tx` (99: none within 3 rows) */
+  private groundRow(tx: number, r0: number): number {
+    const w = this.world
+    if (!w) return 99
+    for (let ty = r0; ty <= r0 + 3; ty++) if (w.isSolid(tx, ty)) return ty
+    return 99
+  }
+
+  /** The hero is just above a lone one- or two-tile-wide obstacle that is exactly one tile higher than the ground on both sides */
+  private bumpUnder(p: Player): boolean {
+    const r0 = Math.floor((p.y + p.h - 2) / T)
+    const cx = Math.floor((p.x + p.w / 2) / T)
+    for (let tx = cx - 1; tx <= cx + 1; tx++) {
+      const s = this.groundRow(tx, r0)
+      if (s === 99) continue
+      const gap = s * T - (p.y + p.h)
+      if (gap < -3 || gap > 26) continue
+      if (this.groundRow(tx - 1, r0) - s !== 1) continue
+      const a1 = this.groundRow(tx + 1, r0)
+      if (a1 - s === 1 || (a1 === s && this.groundRow(tx + 2, r0) - s === 1)) return true
+    }
+    return false
   }
 
   /** İniş pozu ve toz yalnız basılacak yüzeyde. Takla içinse tehlikeye kadar olan boşluğu ölç. */
@@ -12326,7 +12649,7 @@ export class Renderer {
     const m = this.heroAnim(q, false)
     if ((this.t + 1.7) % 3.4 < 0.12) m.pose.blink = true
     const spent = !w.dashReady(q)
-    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner', yaw: m.yaw, front: m.frontK })
+    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner', yaw: m.yaw, front: m.frontK, chain: m.chain })
   }
 
   private drawPlayer(w: World, dt: number) {
@@ -12374,7 +12697,7 @@ export class Renderer {
     const footY = p.y + p.h
     // dash hakkı bitince atkı soluklaşır: ne zaman yeniden dash atabileceğin görünür
     const spent = !w.dashReady(p)
-    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow, rim: 'light', yaw: m.yaw, front: m.frontK })
+    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow, rim: 'light', yaw: m.yaw, front: m.frontK, chain: m.chain })
 
     this.petTimer = Math.max(0, this.petTimer - dt)
     // koşu tozu ve duvar kayma kıvılcımı
@@ -12889,6 +13212,9 @@ const KITE_GRIP: Pose = {
   head: -0.12, hair: 0.55, lift: 0.18,
 }
 const KITE_REACH = -handPos(KITE_GRIP)[0].y * HERO_SIZE / 100
+/** swinging rope: leg targets for the forward half (legs reach out) and the back half (legs tucked behind) of the swing */
+const SWING_REACH: [[number, number], [number, number]] = [[34, 14], [48, 22]]
+const SWING_TUCK: [[number, number], [number, number]] = [[-18, 76], [-4, 96]]
 
 /** yatay çarpan: 30 Kasım 2026'da 1,14'ten 1'e (kullanıcı: karakter inceltilsin) */
 const HERO_WIDE = 1
@@ -12946,6 +13272,8 @@ interface HeroDraw {
   /** dönüşte üç çeyrek (0 yan .. 1 yüzü bize dönük); `front` > 0 ise o genişlikte önden çizilir (`heroTurn`) */
   yaw?: number
   front?: number
+  /** spine-like turn chain of this hero (heroAnim state, rewritten every frame) */
+  chain?: TurnChain
 }
 
 /** oyuncu başına çizim durumu (render.ts heroAnim): gecikmeler, sarkaç, dash toparlanması, iniş sertliği */
@@ -13034,6 +13362,31 @@ interface HeroAnim {
   scv: number
   sh: number
   shv: number
+  /** turn chain (game/turnChain.ts): head, chest and hip azimuths, lagged arm yaw and the arm and tail springs */
+  chain: TurnChain
+  /** parkour flow (derived from the hero's own wall-jump, hop and dash events): chain length, time since the last air action and its kind (1 wall jump, 2 hop, 3 dash) */
+  pkN: number
+  pkT: number
+  pkKind: number
+  /** flourish in progress: 0 none, 1 open flip, 2 tuck flip, 4 landing roll; its clock, its current angle and the leftover angle that decays after a cancel */
+  fxK: number
+  fxT: number
+  fxAng: number
+  fxRes: number
+  /** the current dash is a corkscrew (a dash right after a wall jump or hop) */
+  spin: boolean
+  /** time since the last dash frame and that dash's horizontal direction */
+  dashAge: number
+  dashDx: number
+  /** weights (0..1) of the vault / kong, the wall-run hint, the ledge teeter, the wall push and the funicular ride, plus the wall-run step phase and which side hangs over the ledge */
+  vault: number
+  wr: number
+  wrPh: number
+  edge: number
+  edgeSide: number
+  push: number
+  ride: number
+  fxPose: Pose
 }
 
 /** poz kipleri: kip değişince poz son çizilen pozdan yumuşakça geçer */
@@ -13050,9 +13403,6 @@ const AIR_LAUNCH = 0.13
 /** yön değişimi: üç çeyreğe dönüş, önden görünüş, yeni yönde açılış (sn) */
 /** how far the torso has come around (0..1 of the first turn phase) by the end of a brake skid */
 const BRAKE_YAW = 0.45
-const TURN_A = 0.05
-const TURN_F = 0.06
-const TURN_B = 0.075
 /** üç çeyrekte gövdenin yan genişliğinden kaybı (uzak omuz öne gelir, gövde tümden daralmaz) */
 const TURN_K = 0.22
 /** koşarken dönüşte (ön görüş yok) gövdenin kenardan görünene dek incelmesi ve ön görüşün üst hız sınırı (px/sn) */
@@ -13062,12 +13412,16 @@ const TURN_FRONT_V = 60
 const TURN_W = 15
 const TURN_Z = 0.38
 const TURN_KICK = 9
-const T_ALL = TURN_A + TURN_F + TURN_B
 /**
  * Omurga yayları (14 Aralık 2026, kullanıcı: "kâğıt gibi durmasın, gerçekten bir omurgası, fiziği olsun"). Göğüs: sıklık, sönüm,
  * ivme değişiminin itkisi (tam kalkışta ~0,07 rad geride kalır, frende öne düşer), sürücünün sınırı ve en büyük eğilme. Baş göğsü izler.
  * İniş ve kalkış göğse açısal hız verir (rad/sn). Yavaş ortalama: sabit ivme sürücü sayılmasın.
  */
+/** how many degrees the arms trail per unit of the arm / tail spring after a turn */
+const TURN_ARM_SWING = 34
+/** parkour flip duration (s; the flip curve is `flipAt`, time-scaled to fit the gap between two wall jumps) and the wall-run step length (px of climb per leg cycle) */
+const FX_FLIP_T = 0.3
+const WALLRUN_STEP = 20
 const SPINE_W = 11
 const SPINE_Z = 0.42
 const SPINE_G = 22
@@ -13206,7 +13560,11 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   kopenhag: 'DUBROVNİK',
   dubrovnik: 'SEVİLLA',
   sevilla: 'KRAKOV',
-  krakov: null,
+  krakov: 'FLORANSA',
+  floransa: 'SALZBURG',
+  salzburg: 'BERGEN',
+  bergen: 'PORTO',
+  porto: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
   havana: 'RİO DE JANEİRO',
@@ -13219,7 +13577,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   honolulu: 'QUÉBEC',
   quebec: 'CARTAGENA',
   cartagena: 'VALPARAÍSO',
-  valparaiso: null,
+  valparaiso: 'MONTEVİDEO',
+  montevideo: 'OAXACA',
+  oaxaca: 'VANCOUVER',
+  vancouver: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
@@ -13233,7 +13594,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   petra: 'HANOİ',
   hanoi: 'İSFAHAN',
   isfahan: 'DUBAİ',
-  dubai: null,
+  dubai: 'ŞANGHAY',
+  sanghay: 'VARANASİ',
+  varanasi: 'TAİPEİ',
+  taipei: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -13404,5 +13768,17 @@ export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
   },
   İran: (u, v) => (dot(u, v, 0.5, 0.5, 1.1) ? '#da0000' : tri('#239f40', '#f4f5f0', '#da0000')(v)),
   'Birleşik Arap Emirlikleri': (u, v) => (u < 0.25 ? '#ff0000' : tri('#00732f', '#f4f5f0', '#000000')(v)),
+  Norveç: (u, v) => {
+    // kırmızı zemin, beyaz kenarlı mavi İskandinav haçı
+    const ax = Math.abs(u - 0.4) * FLAG_W
+    const ay = Math.abs(v - 0.5) * FLAG_H
+    return ax < 0.8 || ay < 0.8 ? '#002868' : ax < 1.7 || ay < 1.7 ? '#f4f5f0' : '#ba0c2f'
+  },
+  Uruguay: (u, v) => {
+    // dokuz yatay şerit (beyaz-mavi), sol üstte güneşli beyaz kare
+    if (u < 0.4 && v < 5 / 9) return dot(u, v, 0.2, 0.27, 1.5) ? '#fcd116' : '#f4f5f0'
+    return Math.floor(v * 9) % 2 ? '#0038a8' : '#f4f5f0'
+  },
+  Tayvan: (u, v) => (u < 0.5 && v < 0.5 ? (dot(u, v, 0.25, 0.25, 1.6) ? '#f4f5f0' : '#000095') : '#fe0000'),
   Özbekistan: (u, v) => (v < 0.32 ? (dot(u, v, 0.16, 0.16, 1) ? '#f4f5f0' : '#0099b5') : v < 0.38 || (v > 0.62 && v < 0.68) ? '#ce1126' : v < 0.62 ? '#f4f5f0' : '#1eb53a'),
 }

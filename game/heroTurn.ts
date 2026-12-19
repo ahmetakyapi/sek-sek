@@ -10,6 +10,7 @@
 import { NO_KIT, type AccessoryId, type Kit } from './accessories'
 import { blob, drawBackGear, drawPattern, groundBob, resolveSkin, setSoft, stroke, type Look, type Pose } from './heroDraw'
 import { drawTurnHead } from './portraitDraw'
+import type { TurnChain } from './turnChain'
 
 export type TurnView = 'front' | 'back'
 
@@ -357,6 +358,8 @@ export interface TurnOpts {
   scarfS?: string
   acc?: Kit
   flow?: number
+  /** spine-like turn (game/turnChain.ts): the head looks ahead into the new direction, the hips trail toward the old one */
+  chain?: TurnChain
 }
 
 /**
@@ -377,6 +380,11 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   const [fl, nl] = pose.legs
   // adım: kalça basan bacağa doğru kayar, omuzlar hafifçe ters yatar
   const step = moving ? Math.max(-1, Math.min(1, (nl[0] - fl[0]) / 70)) : Math.sin(t * 1.3) * 0.12
+  const ch = opts.chain
+  // world-side azimuths (+1 right): in the front window the chest sits at 0, the head is already looking toward the new side
+  // and the hips still trail toward the old one
+  const headLook = ch ? ch.sh - ch.sc : 0
+  const hipLook = ch ? ch.sp - ch.sc : 0
   const hipX = step * 0.9
   const hipY = HIP_Y + bob
   const ty = hipY + 1
@@ -408,8 +416,8 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   }
   const head = (part: 'behind' | 'neck' | 'head' | 'nape' | 'back') => {
     c.save()
-    c.translate(hipX * 1.2, ty - 41.6 + breath)
-    c.rotate(-step * 0.03)
+    c.translate(hipX * 1.2 + headLook * 1.7, ty - 41.6 + breath)
+    c.rotate(-step * 0.03 + headLook * 0.09)
     c.scale(HEAD_S, HEAD_S)
     c.translate(-HEAD_X, -HEAD_Y)
     drawTurnHead(c, look, t, part, { scarf: opts.scarf, scarfS: opts.scarfS, acc: kit, sway: step * 1.5 + Math.sin(t * 1.3) * 0.6, blink: !!pose.blink, line: HEAD_LINE })
@@ -437,7 +445,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
     [nl, m, true],
   ]
   if (Math.sin(rad(legs[0][0][0])) * m > Math.sin(rad(legs[1][0][0])) * m) legs.reverse()
-  for (const [l, side, near] of legs) leg(c, s, view, hipX + side * 4.6, hipY, l[0], l[1], side, near)
+  for (const [l, side, near] of legs) leg(c, s, view, hipX + hipLook * 1.2 + side * 4.6, hipY, l[0], l[1], side, near)
   c.save()
   upper()
   torso(c, s, view, hipX, ty + breath * 0.3)

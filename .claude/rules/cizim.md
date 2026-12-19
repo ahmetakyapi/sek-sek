@@ -128,6 +128,29 @@ paths:
 - **Şehirler birbirine benzemesin (benzerlik denetimi).** `npx tsx scripts/audit-looks.ts` taş türü + örtü + palet uzaklığını (`game/groundLooks.ts`)
   en yakın çiftten sıralar; `tests/groundLooks.test.ts` çizilmiş şehirler arasında uzaklık < 17 olan çifti reddeder. Yeni şehrin `LOOK`u mevcut bir
   şehirle aynı taş ve örtüde ise paleti ya da taşı ayır.
+- **Parça başına eşya ve yüzey izi: `PART_PROPS` (18 Aralık 2026, kullanıcı: her ayrıntı farklı öğe ve doku taşısın).** `game/terrainProps.ts` yürünen kenara
+  eşya (saksı, fener, sandık, varil, korkuluk, bank, çuval, taş yığını, kamış, saman balyası, kar/kum yığını, kâğıt fener, bolluk), duvar yüzüne afiş, bayrak, levha,
+  duvar feneri, sarmaşık, sızıntı izi ve yüzeye bir iz (`wet` su birikintisi, `moss` yosun, `rust` pas, `dust` kum) koyar. **Hiçbir kayıt gerekmeden** her şehrin her parçası
+  `autoProps` ile kendi takımını alır (kapak ve taşa göre havuz: sokak, yeşil, kar, kuru, Asya; parçadan parçaya üç eşya, iki duvar öğesi, bir iz değişir).
+  Elle yazmak için `PART_PROPS[şehir] = [parça0, parça1, ...]` (sıra `PART_LOOKS` ile aynı: i. öğe i. yol parçası; `null` = o parçada hiçbir şey yok, eksik = otomatik):
+  ```ts
+  hanoi: [
+    { props: ['pot', 'paperLamp', 'crate'], wall: ['vine', 'poster'], accent: 'moss', hue: '#d8483e' },
+    { props: ['paperLamp', 'planter', 'sack'], wall: ['poster', 'banner', 'bracket'], hue: '#e0a030', density: 0.2 },
+    null,
+  ],
+  ```
+  Alanlar: `props` (yürünen kenarda, konuma göre biri seçilir), `wall` (duvar yüzü), `accent`, `hue` (kumaş, çiçek, şerit rengi), `hue2` (saksı kili), `density` (karo başına eşya
+  şansı, varsayılan 0,16; eşyalar hep 3+ karo arayla), `wallDensity` (0,05). Yerleşim tamamen konumdan türer (`siteAt`, `wallAt`): aynı yer hep aynı eşya, önbellek ve düzenleyici (`adopt`) bozulmaz.
+  Kurallar (motor uygular, `tests/terrainProps.test.ts` pinler): eşya yalnız düz taşta, üstünde iki boş karo, iki yanı da yürünen kenar olan karoda durur (yalnız tek basamak ya da kenar köşesinde yok);
+  bant, vals, zehir, su, mağara, dikenin ve ok tuzağının yanı ile kişi, tabela, bayrak, hatıra, nesne ve sokak süsü (`decor`) sütunları boş kalır (`keepOut`); hiçbir eşya 24 px'i, çoğu 12 px'i geçmez
+  (platform ya da tehlike gibi okunmaz); her şekil kendi karosunun en çok 4 px (`SPILL`) dışına taşar ve **yalnız o karonun hücresi çizer** (komşu hücre çizmez: yarı saydam gölge ve ışık hücre
+  dikişinde iki kat koyulaşmaz; yarı saydam yeni öğe de bu kurala uyar). Kar kapaklı şehirde eşya üstüne kar kapağı alır. Zengin kademede (`TerrainHD` 5. parametre `rich`, render `tier === 2`)
+  temas gölgesi iki katmanlı, parıltı ve fener ışığı var; temel kademede yalnız şekil. Yeni eşya: `PropKind`a ekle, `drawProp`ta çiz (≤ 24 px, tek karo, ~100 çağrı altı), `PROP_KINDS`a yaz; test sınırları kendiliğinden denetler.
+  Föy: `node scripts/art/props.cjs out.png [--snow] [--basic]` bütün eşyaları tek PNG'de gösterir. Ölçüm (`terrain.cjs --olc`, 8 şehir, eski/yeni yan yana 3 tur): 0,869 -> 0,861 ms/hücre (gürültü içinde).
+- **Parça dikişi (18 Aralık 2026).** İki parça katı taşın içinde buluşunca tırtıllı geçiş artık usta dikişi gibi okunur (`joinSeams`: ince koyu derz, alt-sağ bloğa ortam gölgesi, üst-sol bloğa ışık kenarı;
+  opak taş üstünde çizildiği için iki hücrenin örtüştüğü payda iki kat olmaz). `pflaster` (Berlin kaldırımı) kenarları tam cihaz pikseline oturur (adım, derz ve sıralar `scale`e göre yuvarlanır): 1,25 px adım
+  2-4x ölçekte piksel altı aralıklar bırakıp moiré ağı yapıyordu. Arka plan `paintLayer` uzak ve orta katmana hava perspektifi katar (tabana doğru ışığın rengine çalan pus, yakın katman temiz; katman başına bir kez, kare maliyeti sıfır).
 - Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRim`;
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
   Zengin kademede keskin hat (`paintRim`), temel kademede yarım çözünürlükte kurulup tek basımda büyütülen yumuşak hat

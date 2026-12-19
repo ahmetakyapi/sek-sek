@@ -13,7 +13,7 @@
  *   Uktun harita ve pusula gülü, Memo zıplayarak özçekim, Defne künefe çevirme, Lale boya yayı (eşya heroDraw `drawTrickProp`).
  *   `armTo` imza hareketleriyle (stance.ts) ortak ters kinematiktir.
  */
-import { POSES, SWIRL_FROM, airPoseInto, lerpPoseInto, type Look, type Pose } from './heroDraw'
+import { POSES, SWIRL_FROM, airPoseInto, copyPose, lerpPoseInto, type Look, type Pose } from './heroDraw'
 
 export interface MoveStyle {
   /** yüksek zıplamanın tepesinde öne takla */
@@ -332,4 +332,62 @@ function propInto(fx: TrickFx, e: number, p: Pose, out: Trick): Pose {
     if (sw > 0.4) p.mood = 'happy'
   }
   return p
+}
+
+/**
+ * Parkour flourishes and in-character poses (18 Dec 2026, visual only: no physics or hitbox change). Pure pose data and
+ * allocation-free helpers; render.ts `heroAnim` picks them from the hero state, so every hero and outfit shares them.
+ */
+/** how long a chain of air actions stays alive (s): wall jump to wall jump, chimney hop, dash after a wall jump */
+export const PARKOUR_WIN = 1.15
+/** corkscrew: a dash within this long after a wall jump or hop spins the body about its travel axis once */
+export const CORK_WIN = 0.5
+/** landing roll: duration (s), the fall speed (px/s) that earns it and the run speed (fraction of `PHYS.run`) it needs */
+export const ROLL_T = 0.38
+export const ROLL_FALL = 280
+export const ROLL_RUN = 0.7
+
+/** kong vault: both hands planted ahead and low, knees driven through, head up toward the landing */
+export const KONG: Pose = { legs: [[98, 132], [114, 136]], arms: [[80, 62], [94, 70]], tilt: 0.5, hair: 0.9, lift: -0.2, head: -0.3, feet: [34, 28], reach: [1.08, 1.08], gaze: 0.5 }
+/** side vault: near hand planted on the obstacle, near leg swings over, far leg trails behind */
+export const VAULT: Pose = { legs: [[-30, 66], [86, 128]], arms: [[-46, -20], [54, 30]], tilt: 0.36, hair: 0.9, lift: -0.2, head: -0.2, twist: 0.5, feet: [30, 24], gaze: 0.4 }
+/** pushing against a wall on the ground: arms straight ahead at shoulder height, rear leg driving */
+export const PUSH: Pose = { legs: [[-36, 16], [24, 34]], arms: [[92, 96], [102, 104]], lean: 1.4, tilt: 0.3, head: -0.06, feet: [44, 0], ground: true, hair: 0.2, reach: [1.04, 1.04] }
+/** standing on a moving funicular cabin: wide braced stance, one hand out for balance, one gripping */
+export const RIDE: Pose = { legs: [[16, 30], [-12, 24]], arms: [[-58, -26], [24, 10]], tilt: -0.06, head: 0.02, ground: true, hair: 0.3, feet: [0, 0] }
+
+/**
+ * Wall-run hint (sliding up the wall after a dash into it): legs take alternating quick steps on the wall, arms reach up.
+ * `ph` is the step phase (cycles); `out` gets the wall pose with the alternation on top.
+ */
+export function wallRunInto(out: Pose, ph: number): Pose {
+  copyPose(out, POSES.wall)
+  const s = Math.sin(ph * Math.PI * 2)
+  out.legs[0][0] = 44 + 32 * s
+  out.legs[0][1] = 70 - 22 * s
+  out.legs[1][0] = 44 - 32 * s
+  out.legs[1][1] = 70 + 22 * s
+  out.arms[0][0] += 8 * s
+  out.arms[1][0] -= 10 * s
+  out.tilt = 0.08
+  return out
+}
+
+/**
+ * Teetering at a ledge: arms windmill, weight rocks back from the drop. `side` is +1 when the front foot hangs over the edge,
+ * -1 when the back foot does. `t` is the clock (s).
+ */
+export function teeterInto(out: Pose, base: Pose, t: number, side: number, k: number): Pose {
+  const a = Math.sin(t * 8.4)
+  out.legs[0][0] += (-8 * side - out.legs[0][0]) * k * 0.5
+  out.legs[1][0] += (14 * side - out.legs[1][0]) * k * 0.5
+  out.arms[0][0] += (72 + 46 * a - out.arms[0][0]) * k
+  out.arms[0][1] += (34 + 18 * a - out.arms[0][1]) * k
+  out.arms[1][0] += (72 - 46 * a - out.arms[1][0]) * k
+  out.arms[1][1] += (34 - 18 * a - out.arms[1][1]) * k
+  out.tilt = (base.tilt ?? 0) + (-0.2 * side + 0.05 * a) * k
+  out.head = (base.head ?? 0) + (0.12 * side + 0.04 * a) * k
+  out.gaze = (base.gaze ?? 0) + 0.5 * side * k
+  out.hair = Math.max(out.hair ?? 0, 0.5 * k)
+  return out
 }

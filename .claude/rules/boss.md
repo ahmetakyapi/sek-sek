@@ -77,6 +77,38 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   **Hangi şehir fikrine hangisi:** kalkan, zırh, kapı, cam, kubbe → `shield`; kalabalık, sürü, çırak, yavru, arı → `summon`; deprem, çökme, buz, zemin → `quake`; ışık, ayna, duman, tüy, kapı ışığı → `teleport`.
   Geçici deneme (kayıt değişmeden): `MOVES=shield,quake FURY=summon TIER=3 HP=5 npx tsx scripts/bossbot.ts <şehir>` o şehrin boss'unu süreç içinde değiştirir.
   Genel çizim `game/bossFx.ts` (`drawBossAura`: kalkan, plakalar, öfke ışığı; mermi türleri `minion`, `quake`); sesler `bossFx:*` (davulsuz).
+- **Boss motoru yükseltmesi (18 Aralık 2026, kullanıcı: boss'ların görseli, mekaniği, yapay zekâsı ve gövde hareketi çok daha iyi olsun; "hep silah ateşi olmasın").**
+  Kural aynı (işaret → saldırı → yorgunluk → üstüne bas); aşağıdakilerin hiçbiri bir süreyi eskisinin altına indirmez.
+  - **Yapay zekâ (bütün boss'larda, kayıt değişmeden).** Hamle artık `list[(hp_max - hp) % len]` değil (düşük canda hamle atlanıyordu): `pickMove`
+    tohumlu "torba". Dövüşün ilk hamlesi hep `moves[0]` (arena/sahanlık ona bağlı); sonrası torbadan: listedeki her hamle bir tur boyunca bir kez
+    oynanır (hiçbiri atlanmaz, öfkede eklenen `fury` hamlesi hemen sıraya girer), turun içinde olağan hareket eden oyuncuda kayıttaki sıra baskındır (eski `hp_max - hp` formülü: tasarımcının dizilimi ve `BOSS_TIME` ölçüsü korunur);
+    oyuncu uzakta kamp yapıyorsa (>220 px, kesintisiz 1,8 sn) ya da 2,2 sn durmuşsa sıra yalnız tercihtir (2 kat): oynanmamış hamle ve bağlama uyan
+    hamle (menzilli: `throw rain volley pull sweep`; cezalandıran: `rain quake volley lunge teleport pull`) 1,5 kat öne çıkar; kısa listede (2-3 hamle)
+    iki yakın dövüş hamlesi art arda ağırlığı yarıya iner; tepki kipinde aynı hamle art arda üçüncü kez gelmez. Tohum = boss adı + arena +
+    deneme sayısı (`rot`: oyuncu düşüp `resetBoss` olunca artar, böylece her denemede sıra değişir; aynı girdi aynı dövüşü verir, `Math.random` yok).
+    Tek canı kısa boss (can 3, 4+ hamle) kusursuz dövüşte hamlelerin hepsini göremez: imza hamle `moves[0]`'a yazılır. Zamanlama: işaret
+    yalnız uzar (`tellK` 1,04-1,20; asla kısalmaz, `warnMin` korunur), vurulunca boss oyuncudan uzağa
+    ~10 px geri savrulur (zararsız evrede). Yorgunluk süresi aynı.
+  - **Dört mermisiz hamle (yalnız kademe 2-3; Kolay şehirde kullanma).** Hiçbiri mermi değildir: gövde, kol/kuyruk bölgesi, çekim ya da yer çatlağı.
+
+    | Hamle | İşaret | Saldırı | Güvenli cevap (`taunt`te söyle) | Hangi gövdeye |
+    |---|---|---|---|---|
+    | `lunge` | 1,0 sn çömelir; iniş halkası yerde, son 0,35 sn kilitli (kademe 3 iki kez, 0,55 sn işaret) | alçak (26 px) yayla halkaya atılır, gövdesi yakar | halkadan çekil; yay altından geçilir (gövde tabanı yerden 26 px yukarıda) | av hayvanı, kuş, yengeç, kedi |
+    | `pull` | 0,9 sn nefes çeker, rüzgâr çizgileri boss'a akar, menzil kenarı yerde | 2,4 sn: boss merkezine 130 px içindeki oyuncu boss'a sürüklenir (34/42/50 px/sn, havada ×0,6; dash bağışık), boss'a değmek yakar | koşarak uzaklaş (koşu 100 px/sn) ya da menzil dışına / sahanlığa çık | girdap, ağız, vantilatör, balina, hayalet, körük |
+    | `swipe` | 0,8 sn kol/kuyruk geriye gerilir, bölge yerde kırmızı | 42x12 px'lik yer bölgesi 0,3 sn yakar, sırayla iki yana 2/2/3 kez (aralarında 0,5 sn işaret) | bölgeden çekil ya da üstünden atla | uzun kuyruk, kol, ejderha, ıstakoz, akrep, kürek |
+    | `crush` | 0,95 sn yükselip yaslanır, dört çatlak şeridi yerde | boss kendi yerine çöker, iki yanına şeritler (32 px) 0,5 sn arayla açılır (2/2/3 şerit, 0,8 sn dikenli, `quake` dikeni) | boss kenarı ile ilk şerit arası (34 px) ve şeritler arası (48 px) boşlukta dur ya da atla | golem, heykel, dev, ayı, boğa, fil |
+
+    Kod: `BOSS` sabitleri (`lunge*`, `pull*`, `swipe*`, `crush*`), `bossPull` (sim `moveX` ile uygular: duvar/sahanlık sığınak), `bossZone` (savurma bölgesi, `touchBoss`
+    öldürür), `bossCues` (halka/şerit/bölge). Görünüm `bossFx.ts` (`drawBossCues`, `drawBossAura` rüzgâr çizgileri), ses `bossFx:lunge|pull|swipe|crush`.
+    Tasarım: `crush` en az 8 karoluk arena ister; `pull` ile `shield` aynı listede ≤ 3 hamleyle kullanılmaz (`BOSS_TIME`). Hızlı deneme: `MOVES=lunge,swipe FURY=crush TIER=3 HP=5 npx tsx scripts/bossbot.ts <şehir>`.
+    Kanıt `tests/boss.test.ts` "boss motoru" (tohum, torba, duyarlılık, işaret ≥ 0,6, her yeni hamlenin işaret/saldırı/yorgunluk izi).
+  - **Omurga ve gövde (ortak katman, `bossDraw.ts` `paintBoss` + `paintBody`).** Şehir çizimleri değişmedi; gövde ara tuvale çizilir ve ince
+    yatay şeritlerle ekrana basılır, şeritler tabandan tepeye artan kaydırılır: **omurga bükülmesi** (`Fx.a1` gövde, `a2` baş). İşarette hamleye
+    göre geriye yaslanma (`WINDUP`), saldırıda öne doğru savrulma ve sönümlü sallanma (takip hareketi), vuruşta geri tepme + beyaz parlama,
+    yorgunlukta öne sarkan baş ve soluk mavi ton, öfkede (`furious`) kızıl ton + parlayan çatlaklar (şehir adından sabit) + hızlı soluk, gözbebeği
+    oyuncuyu izler (`b.look`), taban gölgesi sağa uzanır. Ortak ışık: ılık üst bant ve serin sağ bant (düz yarı saydam, gradyan yok). Bükülme en çok
+    gövde genişliğinin %30'u; hareket durumu (`since`, `look`, `lean`) yalnız görünümdür (`updateBoss` doldurur), süre/temas etkilemez.
+    Yeni şehir çizimi bu katmandan otomatik yararlanır; `scripts/art/sheet.cjs` föyünde bakılır.
 - **Atışların görünüşü (5 Aralık 2026).** Boss mermileri ön tamponda piksel top değil, ekran çözünürlüğünde boyalı vektör
   (`game/bossFx.ts` `drawBossShots`, `render.ts` `drawBossHD` çağırır): hızından türeyen iz (geçmiş konumlar, rastgelelik yok),
   yumuşak hale, saate bağlı dönen parıltı, düşeceği yerde büyüyen gölge; dalgalar zeminden kabaran tepe + köpük + ardında toz

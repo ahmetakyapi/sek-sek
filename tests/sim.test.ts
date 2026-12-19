@@ -3,8 +3,12 @@ import { CALM_GRACE, COK_ZOR, COK_ZOR_MIN, ZORLU, ZORLU_MIN, challengeOf } from 
 import { BOSSES } from '../game/boss'
 import { POSES, gait, groundBob } from '../game/heroDraw'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
+import { draftCity } from '../lib/draft'
 import { FAKE, PERFECT_SPRING, PHYS, POWER_PULSE, ROPE, SOLID, SWIM, World, restore, snapshot } from '../game/sim'
 import { T, emptyInput, type Input, type LevelDef } from '../game/types'
+
+// Turkey + world books; TASLAK skeleton cities are skipped until their maps are designed (lib/draft.ts)
+const DESIGNED = ALL_LEVELS.filter((l) => !draftCity(l))
 
 const mk = (map: string[], extra: Partial<LevelDef> = {}): World =>
   new World({ ...LEVELS[0], map, ...extra })
@@ -175,7 +179,7 @@ describe('bölüm verisi', () => {
     expect(w.signs.length).toBeLessThanOrEqual(l.hints.length)
   })
 
-  it.each(LEVELS.map((l) => [l.name, l]))('%s: bayraklar arası en çok 75 karo, soldan sağa numaralı', (_n, l) => {
+  it.each(DESIGNED.map((l) => [l.name, l]))('%s: bayraklar arası en çok 75 karo, soldan sağa numaralı', (_n, l) => {
     const w = new World(l)
     const xs = w.checkpoints.map((c) => c.x / 16)
     // meydan kapısı yolu ikiye böler: kapıya kadar yürünür, sonra varış noktasından devam edilir
@@ -710,7 +714,7 @@ describe('yeni mekanikler: sandık ve ıslak taş', () => {
 describe('ok tuzakları adil', () => {
   it('hiçbir ok bayrağın, tabelanın, şehir insanının ya da başlangıcın durduğu yere kadar uçmaz', () => {
     // ok katı bir karoya çarpana dek uçar: okuyan, konuşan ya da yeni doğan oyuncuyu vurmamalı
-    for (const l of LEVELS) {
+    for (const l of DESIGNED) {
       const w = new World(l)
       for (const t of w.turrets) {
         for (let x = t.tx + t.dir; x >= 0 && x < w.cols && !w.isSolid(x, t.ty); x += t.dir) {
@@ -727,9 +731,10 @@ describe('ok tuzakları aynı hizada karşılıklı durmaz', () => {
     for (const l of ALL_LEVELS) {
       const w = new World(l)
       for (const t of w.turrets) {
-        for (let x = t.tx + 1; x < w.cols && !w.isSolid(x, t.ty); x++) {
-          expect(w.turrets.some((o) => o.ty === t.ty && o.tx === x), `${l.id}: satır ${t.ty}, ${t.tx} ile ${x} karşılıklı`).toBe(false)
-        }
+        // a trap tile is solid, so walk the open line and look at the tile where it stops
+        let x = t.tx + 1
+        while (x < w.cols && !w.isSolid(x, t.ty)) x++
+        expect(w.turrets.some((o) => o.ty === t.ty && o.tx === x), `${l.id}: satır ${t.ty}, ${t.tx} ile ${x} karşılıklı`).toBe(false)
       }
     }
   })
@@ -775,7 +780,7 @@ describe('tünel ağızları', () => {
 describe('alçak koridorlar', () => {
   // tünel ağzıyla aynı kural, her yürünen aralık için: üstü katı, altı zemin olan 1 karoluk boşluk yan yana 2 karo
   // sürüyorsa (ve bir ucu açıksa) gövde tavanın içinden geçiyormuş gibi görünür (scripts/audit-clearance.ts)
-  it.each(LEVELS.map((l) => [l.name, l]))('%s: 1 karo yüksekliğinde yürünen koridor yok', (_n, l) => {
+  it.each(DESIGNED.map((l) => [l.name, l]))('%s: 1 karo yüksekliğinde yürünen koridor yok', (_n, l) => {
     const w = new World(l)
     const low = (tx: number, ty: number) => !w.isSolid(tx, ty) && w.isSolid(tx, ty + 1) && w.isSolid(tx, ty - 1)
     const runs: string[] = []

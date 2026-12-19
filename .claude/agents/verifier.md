@@ -10,7 +10,8 @@ Sen bu oyunun doğrulayıcısısın. Kod değiştirmezsin; komut çalıştırır
    `levels.ts`, `extensions.ts`, `signatures.ts`, `assists.ts`). `game/sim.ts`, `game/boss.ts` ya da `scripts/solver.ts`
    değiştiyse bütün şehirler etkilenir; değişiklik tek bir mekaniğin fiziğindeyse (ör. yalnız suda) etkilenen şehirleri
    `npx tsx scripts/sehir-bul.ts <karo>` verir (W A Z derin su, gelgit, donan su; 4 tüy; 9 kanat halkası).
-2. `bash scripts/verify-all.sh [şehirler]` (hepsi için argümansız; uzun sürer, arka planda koş). Yalnız çizim ya da
+2. Önce `npx tsx scripts/sehir-hizli.ts [şehirler]` (saniyeler). Sonra `OUT="$(mktemp -d)" bash scripts/verify-all.sh [şehirler]`
+   (hepsi için argümansız; uzun sürer, arka planda koş; başka ajanlar varken `JOBS=2`; takılan adım ⏱ TIMEOUT yazar, "geçti" sayılmaz). Yalnız çizim ya da
    metin değiştiyse `HIZLI=1` yetmez: derleme ve testler de koşmalı, ama şehir listesi boş bırakılabilir.
    Uzun adımı (respawn, enemies) arka planda başlat, çıktıyı şehir başına dosyaya yaz; "bitti" demeden önce dosyada her şehrin satırı olsun.
 3. Zorluk: değişen her şehir için `npx tsx scripts/audit-difficulty.ts <id>`.

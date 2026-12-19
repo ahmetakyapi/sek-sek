@@ -52,8 +52,9 @@ export class Ambience {
     this.ac = ac
     this.out = ac.createGain()
     this.out.connect(dest)
-    const brown = this.loop('brown')
-    const white = this.loop('white')
+    // the 4 s noise loops cost tens of ms of sample generation each: build them in their own tasks right after the
+    // unlock tap instead of inside it (the beds fade in over seconds, so the short delay is inaudible)
+    const later = (fn: () => void) => void setTimeout(fn, 0)
     const src = (buf: AudioBuffer) => {
       const s = ac.createBufferSource()
       s.buffer = buf
@@ -81,7 +82,7 @@ export class Ambience {
     wsw.gain.value = 0.7
     lfo(0.055, 0.3, wsw.gain)
     lfo(0.08, 140, wf.frequency)
-    src(brown).connect(wf)
+    later(() => src(this.loop('brown')).connect(wf))
     wf.connect(wsw)
     wsw.connect(wind)
     // dalga: beyaz gürültü, alçak geçiren; iki ayrı salınım kıyıya vuran dalga gibi kabarıp çekilir
@@ -96,7 +97,11 @@ export class Ambience {
     lfo(0.11, 0.3, swell.gain)
     lfo(0.19, 0.15, swell.gain)
     lfo(0.11, 260, lf.frequency)
-    src(white).connect(lf)
+    later(() => {
+      const white = this.loop('white')
+      src(white).connect(lf)
+      src(white).connect(hp)
+    })
     lf.connect(swell)
     swell.connect(water)
     // yağmur: tiz bant, düzenli hışırtı
@@ -108,7 +113,6 @@ export class Ambience {
     const rl = ac.createBiquadFilter()
     rl.type = 'lowpass'
     rl.frequency.value = 6500
-    src(white).connect(hp)
     hp.connect(rl)
     rl.connect(rain)
     for (const g of [wind, water, rain]) g.connect(this.out)

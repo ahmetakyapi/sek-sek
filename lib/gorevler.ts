@@ -76,6 +76,8 @@ export interface RunReport {
   segments?: number
   /** kurallı koşunun kuralı (Günlük, Kurallı Koşu, Etkinlik) */
   rule?: DailyRule
+  /** koşudaki en uzun akış zinciri (World.flowBest): üst üste yapılan havadaki hamleler */
+  bestChain?: number
 }
 
 export interface TaskDef {
@@ -121,6 +123,8 @@ export const DAILY_TASKS: TaskDef[] = [
   { id: 'altin', text: 'Bir Şehirde Altın Madalya Al', target: 1, count: (r) => Number(city(r) && r.medal === 3) },
   { id: 'uchatira', text: 'Bir Şehirde Üç Hatırayı da Topla', target: 1, count: (r) => Number(city(r) && r.items >= 3) },
   { id: 'dash', text: '{n} Kez Dash At', target: 40, count: (r) => r.dashes },
+  // 18 Aralık 2026: akış zinciri (seçime 21 Aralık'tan girer: DAILY_GROWTH)
+  { id: 'akis', text: 'Bir Koşuda 6 Hamlelik Akış Yap', target: 1, count: (r) => Number((r.bestChain ?? 0) >= 6) },
 ]
 /** Haftalık görev havuzu: günlüğün büyüğü */
 export const WEEKLY_TASKS: TaskDef[] = [
@@ -144,6 +148,8 @@ export const WEEKLY_TASKS: TaskDef[] = [
   { id: 'uchatira', text: '{n} Şehirde Üç Hatırayı da Topla', target: 3, count: (r) => Number(city(r) && r.items >= 3) },
   { id: 'dash', text: '{n} Kez Dash At', target: 250, count: (r) => r.dashes },
   { id: 'zipla', text: '{n} Kez Zıpla', target: 900, count: (r) => r.jumps },
+  // 18 Aralık 2026: akış zinciri (seçime 21 Aralık haftasından girer: WEEKLY_GROWTH)
+  { id: 'akis', text: '{n} Koşuda 8 Hamlelik Akış Yap', target: 3, count: (r) => Number((r.bestChain ?? 0) >= 8) },
 ]
 export const DAILY_COUNT = 3
 export const WEEKLY_COUNT = 4
@@ -154,8 +160,8 @@ export const WEEKLY_COUNT = 4
  * yeni satır gerekmez: o güne dek eski boy, o günden sonra havuzun tamamı (5 Aralık'ın güç görevleri 7 Aralık satırına bağlı).
  * 5 Aralık 2026 (Haftanın Şehri görevleri): günlükler 8 Aralık'tan, haftalıklar 14 Aralık haftasından.
  */
-const DAILY_GROWTH: [string, number][] = [['2026-12-07', 12], ['2026-12-08', 16]]
-const WEEKLY_GROWTH: [string, number][] = [['2026-12-07', 9], ['2026-12-14', 13]]
+const DAILY_GROWTH: [string, number][] = [['2026-12-07', 12], ['2026-12-08', 16], ['2026-12-21', 20]]
+const WEEKLY_GROWTH: [string, number][] = [['2026-12-07', 9], ['2026-12-14', 13], ['2026-12-21', 17]]
 const poolAt = (growth: [string, number][], i: number, num: (day: string) => number) => growth.find(([day]) => i < num(day))?.[1] ?? Infinity
 
 /** günün üç görevi (havuz sırası); art arda iki günde ortak görev yok */
@@ -586,7 +592,7 @@ export function cleanEvent(x: unknown): EventMark | null {
  * sonra yurt dışı defterleri): Avrupa Defteri'nin 12 şehri 21 Aralık 2026 haftasından girer. Defter şehri kilitliyse Oyna kilitli.
  * Ödülü `odul['s:<pazartesi>']`; sıralaması sunucuda şehir koşusundan türer (`weekCityKey`), istemci ayrı skor göndermez.
  */
-const CITY_GROWTH: [string, number][] = [['2026-12-14', 61], ['2026-12-21', 81], ['9999-12-27', 126]]
+const CITY_GROWTH: [string, number][] = [['2026-12-14', 61], ['2026-12-21', 81], ['9999-12-27', 136]]
 const cityPoolAt = (i: number) => {
   const row = CITY_GROWTH.find(([day]) => i < weekNum(day)) ?? CITY_GROWTH[CITY_GROWTH.length - 1]
   return Math.min(ALL_LEVELS.length, row[1])

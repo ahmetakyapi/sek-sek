@@ -8,7 +8,7 @@ import { Board } from '@/components/ScoreBoard'
 import { MedalBadge, Overlay, SectionTitle, displayName, ic } from '@/components/ui'
 import { CHALLENGES, challengeLevel, type Challenge } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
-import { LEAGUES, PICKUP_SECONDS, istanbulDay, leagueOf, mondayOf, pickupBonusMs, shiftDay, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type League, type TournamentMark, type TournamentRun } from '@/lib/extras'
+import { LEAGUES, PICKUP_SECONDS, istanbulDay, liveTournamentRun, leagueOf, mondayOf, pickupBonusMs, shiftDay, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type League, type TournamentMark, type TournamentRun } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
 
@@ -22,20 +22,42 @@ export function daysLeft(today: string) {
 /** Haftanın kapanışına (pazartesi 00:00, İstanbul UTC+3) kalan süre (ms) */
 export const msLeft = (now: Date) => Math.max(0, Date.parse(`${shiftDay(mondayOf(istanbulDay(now)), 7)}T00:00:00+03:00`) - now.getTime())
 
-/** Geçen haftanın birincisi: Modlar kartında ve turnuva ekranında görünür */
-export function useLastWinner(today: string) {
-  const [winner, setWinner] = useState<{ name: string; timeMs: number } | null>(null)
+/** Geçen haftanın ilk üçü (kürsü): turnuva ekranında görünür */
+export function useLastPodium(today: string) {
+  const [podium, setPodium] = useState<{ name: string; timeMs: number }[]>([])
   useEffect(() => {
     let live = true
     fetch(`/api/scores?level=turnuva&week=${tournamentWeek(shiftDay(today, -7))}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { scores?: { name: string; timeMs: number }[] } | null) => live && setWinner(j?.scores?.[0] ?? null))
+      .then((j: { scores?: { name: string; timeMs: number }[] } | null) => live && setPodium((j?.scores ?? []).slice(0, 3)))
       .catch(() => {})
     return () => {
       live = false
     }
   }, [today])
-  return winner
+  return podium
+}
+
+/** Geçen haftanın birincisi: Modlar kartında ve turnuva ekranında görünür */
+export function useLastWinner(today: string) {
+  return useLastPodium(today)[0] ?? null
+}
+
+/** Üç aşamalık ilerleme: biten ✓, sıradaki altın halka, kalanlar soluk; aralarında çizgi */
+function Stepper({ done, next }: { done: boolean[]; next: number }) {
+  const t = useT()
+  return (
+    <ol className="flex items-center gap-1.5" aria-label={t('{n}/3 bitti', { n: done.filter(Boolean).length })}>
+      {done.map((d, i) => (
+        <li key={i} className="flex items-center gap-1.5">
+          <span aria-hidden className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${d ? 'bg-teal/25 text-teal' : i === next ? 'text-gold shadow-[0_0_0_2px_var(--color-gold)]' : 'bg-white/10 text-muted'}`}>
+            {d ? '✓' : i + 1}
+          </span>
+          {i < done.length - 1 && <span aria-hidden className={`h-0.5 w-4 ${d ? 'bg-teal/60' : 'bg-white/15'}`} />}
+        </li>
+      ))}
+    </ol>
+  )
 }
 
 interface StandRow {
@@ -105,6 +127,10 @@ export function TournamentHub({ mark, player, friends, onStart, onStartCity, onB
   const best = mark?.week === week ? mark.best : {}
   const total = tournamentTotal(mark, week)
   const winner = useLastWinner(today)
+  const podium = useLastPodium(today)
+  const streak = liveTournamentRun(mark, week)
+  /** sağ sütunda hangi liste: sıralama ya da Yolda (üçünü bitirmeyenler) */
+  const [view, setView] = useState<'rank' | 'road'>('rank')
   const stand = useStanding(week, v2 ? player : '')
   const [onlyFriends, setOnlyFriends] = useState(false)
   const left = daysLeft(today)
@@ -120,7 +146,14 @@ export function TournamentHub({ mark, player, friends, onStart, onStartCity, onB
             <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-3xl leading-none text-cream short:text-2xl">
               {t('Haftalık Turnuva')}
               {v2 ? (
-                <LeftChip now={now} />
+                <>
+                  <LeftChip now={now} />
+                  {streak > 0 && (
+                    <span className="border-2 border-teal/70 bg-teal/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-teal" title={t('Üç aşamayı art arda bitirdiğin hafta sayısı.')}>
+                      🔥 {t('{n} Hafta Serisi', { n: streak })}
+                    </span>
+                  )}
+                </>
               ) : (
                 <span className={`border-2 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug ${left === 1 ? 'border-coral/80 bg-coral/10 text-coral' : 'border-gold/70 bg-gold/10 text-gold'}`}>
                   {left === 1 ? t('Bugün Son Gün') : t('{n} Gün Kaldı', { n: left })}
@@ -132,6 +165,12 @@ export function TournamentHub({ mark, player, friends, onStart, onStartCity, onB
                 ? t('Üç tam şehir, kolaydan zora. Her aşamada en iyi net süren sayılır: her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })
                 : t('Herkes aynı üç mücadelede koşar; üçünü bitirenler toplam süreyle sıralanır.')}
             </p>
+            {v2 && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 short:hidden">
+                <Stepper done={ids.map((x) => best[x] !== undefined)} next={next} />
+                <span className="text-[13px] text-muted">{next >= 0 ? t('Sıradaki Aşama: {i}', { i: next + 1 }) : t('Üç aşama tamam: yeni hafta pazartesi.')}</span>
+              </div>
+            )}
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
             {ic(t('← Geri'))}
@@ -166,7 +205,7 @@ export function TournamentHub({ mark, player, friends, onStart, onStartCity, onB
                           ) : (
                             <>
                               {t('{i}. Aşama', { i: i + 1 })}
-                              <span className="max-sm:hidden"> · {t('henüz koşulmadı')}</span>
+                              <span className="max-sm:hidden"> · {i === next ? <strong className="font-semibold text-gold">{t('Sıradaki')}</strong> : t('henüz koşulmadı')}</span>
                             </>
                           )}
                         </span>
@@ -245,15 +284,34 @@ export function TournamentHub({ mark, player, friends, onStart, onStartCity, onB
                 </div>
               )}
             </div>
+            {v2 && (
+              <div className="seg mt-1 w-full shrink-0 [--seg-on:var(--color-gold)]" role="group" aria-label={t('Liste Seç')}>
+                <button className="flex-1" aria-pressed={view === 'rank'} onClick={() => setView('rank')}>
+                  {t('Sıralama')}
+                </button>
+                <button className="flex-1" aria-pressed={view === 'road'} onClick={() => setView('road')}>
+                  {t('Yolda')} · {t('Üçünü bitirmeyenler')}
+                </button>
+              </div>
+            )}
             <div className="overlay-scroll mt-1 min-h-[100px] flex-1 overflow-y-auto pr-1">
-              <Board kind="turnuva" week={week} me={player} compact names={onlyFriends ? friends : undefined} title={t('Haftalık Turnuva')} />
-              {v2 && (
-                <div className="mt-3">
-                  <SectionTitle title={t('Yolda')} note={t('Üçünü bitirmeyenler')} tone="var(--color-accent-2)" />
-                  <Board kind="turnuva" week={week} extra={{ yolda: '1' }} me={player} compact names={onlyFriends ? friends : undefined} title={t('Yolda')} />
-                </div>
+              {view === 'road' && v2 ? (
+                <Board kind="turnuva" week={week} extra={{ yolda: '1' }} me={player} compact names={onlyFriends ? friends : undefined} title={t('Yolda')} />
+              ) : (
+                <Board kind="turnuva" week={week} me={player} compact names={onlyFriends ? friends : undefined} title={t('Haftalık Turnuva')} />
               )}
             </div>
+            {podium.length > 0 && (
+              <p className="mt-1.5 shrink-0 border-t-2 border-line pt-1.5 text-[13px] leading-snug text-muted short:hidden">
+                <strong className="font-bold text-gold">{t('Geçen Haftanın Kürsüsü')}</strong>{' '}
+                {podium.map((p, i) => (
+                  <span key={p.name} className="whitespace-nowrap">
+                    {i > 0 ? ' · ' : ''}
+                    {['①', '②', '③'][i]} <span className="text-cream">{p.name}</span> <span className="tabular-nums">{formatTime(p.timeMs)}</span>
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
         </div>
       </div>

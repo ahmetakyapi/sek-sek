@@ -28,7 +28,11 @@ Yöntem:
      `python3 scripts/art/newcities.py && python3 scripts/art/sig.py && python3 scripts/art/sync.py`.
    - **Boss** (hız, can, hareket sırası): `game/boss.ts`; doğrula: `npx tsx scripts/bossbot.ts <id>`.
      Kuralı değiştirme: işaret → saldırı → yorgunluk → üstüne bas.
-5. `npx tsx scripts/verify-levels.ts <id>` OK vermeden işi bitmiş sayma (hatıra, bayrak, pul, nazar, çıkış). Bir hedef
+5. Her tasarım turunda önce `npx tsx scripts/sehir-hizli.ts <id>` (saniyeler): ölçüt, metin, meydan yolu, baş payı, erişim,
+   **tasarım** (bayrak yeri, ok hattı, dikenli çukur, çözücü yoğunluğu) ve **benzerlik** (başka şehrin dizilimi). Hata kalırken
+   çözücüyü koşma; uyarıyı oku, gerekçesiz bırakma. Sonra kanıt: `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`
+   (makine ortak: `JOBS=2`; yalnız bir yanı değiştiysen `ADIMLAR=…`; ayrıntı `.claude/rules/dogrulama.md`).
+   `npx tsx scripts/verify-levels.ts <id>` OK vermeden işi bitmiş sayma (hatıra, bayrak, pul, nazar, çıkış). Bir hedef
    bulunamıyorsa hedefli tura güvenme: haritayı sadeleştir. Sonra `npx tsx scripts/verify-respawn.ts <id>`
    (her bayraktan yeniden doğunca çıkışa varılmalı) ve `npx tsx scripts/audit-difficulty.ts <id>` (zayıf oyuncu geçmeli).
 6. Yeni tabela ya da kişi eklediysen Türkçe metnin yanına İngilizcesini de yaz (`hintsEn` / `npcsEn`, `content.en.ts`,
@@ -43,5 +47,14 @@ başkasının `gen.py`'sini çalıştırma. Şehir geneli ayar (rüzgâr `wind`,
 Duvar sekmesi bacası düz zeminden girilince 3 karo genişlikte olsun (4 karoyu zayıf oyuncu çıkamaz). Pulu derin suyun ortasına ya da
 dalılan cebe koyma: doğrulayıcılar dakikalarca uzar; kıyıya ya da `%` cebine koy. Raporda düşmanı harfiyle (`e`, `f`) yaz, türünü
 art.ts belirler.
+
+Deneme-yanılmayla öğrenilenler (18 Aralık 2026 dalgası; `tasarım` adımı çoğunu baştan söyler):
+- Başka şehrin parçasını (ör. Kathmandu'nun baca blokları) kopyalama: `benzerlik` 20+ yapı değişiminde FAIL verir. Parçayı şehrin kendi yerinden kur.
+- Çözücü patlaması: sarkaç halat (`ö Ö`) ile `M` aynı parçada; parçada 2'den çok sarkaç; halatlı parçada anahtar çöken adada (Kopenhag
+  100 sn); aynı kıyıda 18 karodan yakın iki halat. Hedefleri zorunlu yolun üstüne koy, halatlı parçayı sade tut.
+- Çatlak taşı dikenin hemen üstüne koyma (`audit-clearance` 1 karoluk koridor sayar): çatlak taş, boş satır, en dipte diken.
+- Ritim taşının üstündeki toplanan şey `audit-reach`'te dayanak sayılır, ama taşın yolu dışında asılı duran şey sayılmaz.
+- Bayrağı baca duvarının içine, oyuğa ya da bacanın ortasına koyma: doğan oyuncu duvarda ya da bacada başlar; bacanın girişinden önce, açık zemine.
+- Kendi dosyanda kullanılmayan değişken bırakma: `verify-all` tip adımı başkalarını da düşürür.
 
 Commit atma; ana oturuma değişen dosyaları ve doğrulayıcı çıktısını üç satırda bildir. Doğrulayamadığın şeyi açıkça yaz.

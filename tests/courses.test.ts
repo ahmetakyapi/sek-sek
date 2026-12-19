@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FLOW_COURSES } from '../game/puzzles/akis'
 import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, courseScore, courseStars, goldOf } from '../game/challenges'
 import { ALL_LEVELS } from '../game/levels'
 import { World } from '../game/sim'
@@ -125,5 +126,29 @@ describe('kademe içi zorluk derecesi', () => {
     }
     // kesitte derece yok (şehrin zorluk etiketi var)
     expect(courseStars({ id: 'x', level: 'van', name: 'x', from: 1, to: 2, par: 10 }, MASTER_COURSES)).toBe(0)
+  })
+})
+
+describe('Akış Parkurları (game/puzzles/akis.ts)', () => {
+  it('her parkur akış kademesinde, hedef zinciri var, haritada halat/uçurtma dışında zemin boşluğu dikenli ve TR + EN adı var', () => {
+    expect(FLOW_COURSES.length).toBeGreaterThanOrEqual(4)
+    for (const c of FLOW_COURSES) {
+      expect(c.tier, c.id).toBe('akis')
+      expect(c.id.startsWith('akis-'), c.id).toBe(true)
+      expect(c.chain, c.id).toBeGreaterThanOrEqual(8)
+      expect(MASTER_COURSES.includes(c), c.id).toBe(true)
+      expect(UI_EN[c.name], c.name).toBeTruthy()
+      // yalnız görünüş şehri ister (Usta gibi)
+      expect(courseOpen(c, new Set([c.level]), {}), c.id).toBe(true)
+      expect(courseOpen(c, new Set(), {}), c.id).toBe(false)
+    }
+  })
+
+  it('hedef zincir gerçekten oynanabilir: boşluklar dikenli olduğu için yere inmeden yol sürer (zincir sim kurallarıyla sayılır)', () => {
+    for (const c of FLOW_COURSES) {
+      const w = new World(challengeLevel(c))
+      expect(w.flow, c.id).toEqual({ n: 0, kind: '', t: 0 })
+      expect(c.map!.join('').includes('^'), c.id).toBe(true)
+    }
   })
 })

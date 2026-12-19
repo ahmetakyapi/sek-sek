@@ -313,6 +313,26 @@ export const SCALES: Record<CityKey, Makam> = {
   isfahan: { root: 52, steps: [0, 1, 3, 5, 7, 8, 10, 12] },
   // Dubai: Re üzerinde armonik minör (küçük üçlü, büyük yedili): Körfez'in nehavend tadı, ud ve darbuka çağrışımı; sıcak ve hafif ağır
   dubai: { root: 50, steps: [0, 2, 3, 5, 7, 8, 11, 12] },
+  // Floransa: Sol üzerinde armonik majör (küçük altılı, büyük yedili): Rönesans lavtasının ve madrigalin sıcak, hafif hüzünlü, altın saat sesi
+  floransa: { root: 55, steps: [0, 2, 4, 5, 7, 8, 11, 12] },
+  // Salzburg: Re üzerinde majör üçlü arpej ve ikili geçişler: Mozart'ın Alberti basının açık, kristal sesi; yüksek kök
+  salzburg: { root: 62, steps: [0, 2, 4, 7, 7, 9, 12, 16] },
+  // Bergen: Mi üzerinde doryen, açık beşli (üçlü atlanır): Grieg'in fiyord yağmurunun serin, geniş ve yalnız sesi
+  bergen: { root: 52, steps: [0, 2, 3, 5, 7, 7, 10, 12] },
+  // Porto: Sol üzerinde melodik minör (küçük üçlü, büyük altılı ve yedili): fado'nun Portekiz gitarı ve saudade'si; acı tatlı, açık
+  porto: { root: 55, steps: [0, 2, 3, 5, 7, 9, 11, 12] },
+  // Montevideo: Mi üzerinde minör pentatonik (candombe'nin tamborları ve murga'nın koro ezgisi): sıcak, yürüyen, boş perdeler üst komşuyu tekrarlar
+  montevideo: { root: 52, steps: [0, 3, 5, 7, 10, 12, 15, 15] },
+  // Oaxaca: warm A Mixolydian (flat seventh), the open fifths of Zapotec brass bands and son istmeño
+  oaxaca: { root: 57, steps: [0, 2, 4, 5, 7, 9, 10, 12] },
+  // Vancouver: D Dorian, cool and rain-soft, a raised sixth over the minor third
+  vancouver: { root: 50, steps: [0, 2, 3, 5, 7, 9, 10, 12] },
+  // Shanghai: C major pentatonic stretched over two octaves (gong mode of the guzheng and erhu): bright, open, a little ornamental; high root for river-bell air
+  sanghay: { root: 60, steps: [0, 2, 4, 7, 9, 12, 14, 16] },
+  // Varanasi: F Bhairav (komal re, komal dha, shuddha ga and ni), the dawn raga of the ghats: sitar and harmonium drone, slow and devotional without a drum
+  varanasi: { root: 53, steps: [0, 1, 4, 5, 7, 8, 11, 12] },
+  // Taipei: B minor pentatonic with a high reach (Hakka and Hoklo folk songs, the erhu over night-market noise): warm, rounded, a little wistful
+  taipei: { root: 59, steps: [0, 3, 5, 7, 10, 12, 15, 17] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

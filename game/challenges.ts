@@ -32,9 +32,16 @@ export interface Challenge {
   power?: LevelDef['power']
   /**
    * zorluk kademesi: yoksa kesit ya da Usta Parkuru; 'efsane' Efsane Parkurları (game/puzzles/efsane.ts), 'kabus' Kâbus Parkurları
-   * (game/puzzles/kabus*.ts), 'evren' Evren Parkurları (game/puzzles/evren-*.ts: Gün ve Gölge evrenleri arasında)
+   * (game/puzzles/kabus*.ts), 'evren' Evren Parkurları (game/puzzles/evren-*.ts: Gün ve Gölge evrenleri arasında),
+   * 'akis' Akış Parkurları (game/puzzles/akis.ts: duvar, baca, dash, halat ve uçurtma hamleleri tek zincirde; görünüş şehri bitince açılır)
    */
-  tier?: 'efsane' | 'kabus' | 'evren'
+  tier?: 'efsane' | 'kabus' | 'evren' | 'akis'
+  /**
+   * Akış Parkurları (`tier: 'akis'`, game/puzzles/akis.ts): hedef akış zinciri, yani yolun tek uzun zincir olarak oynanınca
+   * yapılan havadaki hamle sayısı (World.flow). Madalya süreyle verilir; zincir kartta hedef olarak görünür.
+   * Ölçüm: `npx tsx scripts/flow-measure.ts <id>` (çözücünün yolunun zinciri; hedef bundan büyük olmamalı).
+   */
+  chain?: number
 }
 
 export const CHALLENGES: Challenge[] = [

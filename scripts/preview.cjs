@@ -2,13 +2,13 @@
  * Oyun içi önizleme: bir şehri açar, istenen yere gider, ekran görüntüsü alır. Görsel bir değişiklikten
  * sonra "nasıl duruyor" sorusunun cevabı budur; ajanlar da kendi işine bununla bakar.
  *
- *   npm run dev -- -p 3100            (ayrı uçbirimde)
+ *   npm run dev -- -p 3101            (ayrı uçbirimde; ortak sunucu açıksa onu kullan)
  *   node scripts/preview.cjs <şehir> [yer] [çıktı.png] [seçenekler]
  *
  * yer:  start (varsayılan) · arrival (meydan yolunun başı) · arrival:+20 (varıştan 20 karo ileri)
  *       boss (arena, boss uyanmış) · x,y (karo koordinatı) · npc:2 (üçüncü kişinin yanı, diyalog açık)
  * seçenekler: --telefon (iPhone yatay) · --dikey (telefon dikey) · --memo · --lina · --teo · --defne · --ayaz · --lale (kilitli yolcular:
- *             kayda açacak kadar şehir yazılır) · --en · --bekle=ms · --port=3100
+ *             kayda açacak kadar şehir yazılır) · --en · --bekle=ms · --port=3101 (verilmezse PORT, sonra 3101 ve 3100 denenir)
  *             --temel (zayıf cihaz kademesi: düz karakter, keskin arka plan; varsayılan zengin kademe, `?zengin`)
  */
 const { chromium, devices } = require('playwright')
@@ -18,12 +18,26 @@ const flags = args.filter((a) => a.startsWith('--'))
 const [city = 'istanbul', where = 'start', out = `/tmp/seksek-${city}.png`] = args.filter((a) => !a.startsWith('--'))
 const has = (f) => flags.includes(`--${f}`)
 const val = (f, d) => (flags.find((x) => x.startsWith(`--${f}=`)) || `=${d}`).split('=')[1]
-const port = val('port', '3100')
+/** port: --port=…, then PORT / SEKSEK_PORT, else the first live dev server among 3101 (shared server) and 3100 */
+const portArg = flags.find((x) => x.startsWith('--port='))?.split('=')[1] || process.env.PORT || process.env.SEKSEK_PORT
+const findPort = async () => {
+  if (portArg) return portArg
+  for (const p of ['3101', '3100']) {
+    try {
+      await fetch(`http://localhost:${p}/`, { signal: AbortSignal.timeout(4000) })
+      return p
+    } catch {
+      /* next */
+    }
+  }
+  console.log('HATA: geliştirme sunucusu yok (3101 ya da 3100); npm run dev -- -p 3101 ya da --port=…')
+  process.exit(1)
+}
 /** defterler ve şehirleri, defterdeki sırayla (game/levels.ts WORLD_BOOKS); önizlenen şehre kadarkiler kayda bitmiş yazılır */
 const BOOKS = {
-  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov'],
-  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso'],
-  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai'],
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei'],
 }
 const BOOK_EN = { 'Avrupa Defteri': 'Europe Book', 'Amerika Defteri': 'Americas Book', 'Asya Defteri': 'Asia Book' }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
@@ -41,6 +55,7 @@ const GUEST = {
 }
 
 ;(async () => {
+  const port = await findPort()
   const b = await chromium.launch()
   const opt = has('telefon') ? devices['iPhone 13 landscape'] : has('dikey') ? devices['iPhone 13'] : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
   const ctx = await b.newContext(opt)
@@ -78,18 +93,47 @@ const GUEST = {
   await pg.waitForTimeout(Number(val('bekle', where === 'boss' ? 4200 : 1500)))
   // Başsız tarayıcıda zengin kademenin oyun tuvali ekran görüntüsüne boş (koyu) düşüyor, tuvalin içeriği ise sağlam
   // (5 Aralık 2026). Tuvalin o anki karesi aynı yere bir görüntü olarak konur; HUD ve balonlar DOM'da üstünde kalır.
-  if (!has('temel'))
-    await pg.evaluate(() => {
+  // The copy is sometimes blank although the canvas is fine (18 Dec 2026): check the copied image's pixels, retry if flat.
+  // In --temel the canvas itself is screenshotted, so the canvas is checked instead.
+  const copy = () =>
+    pg.evaluate(async (rich) => {
       const cv = document.querySelector('canvas')
-      if (!cv) return
-      const img = document.createElement('img')
-      img.src = cv.toDataURL('image/png')
-      img.className = cv.className
-      img.style.cssText = cv.style.cssText
-      img.style.pointerEvents = 'none'
-      cv.after(img)
-      return img.decode()
-    })
+      if (!cv) return true
+      document.querySelectorAll('img[data-onizleme]').forEach((x) => x.remove())
+      let src = cv
+      if (rich) {
+        const img = document.createElement('img')
+        img.dataset.onizleme = '1'
+        img.src = cv.toDataURL('image/png')
+        img.className = cv.className
+        img.style.cssText = cv.style.cssText
+        img.style.pointerEvents = 'none'
+        cv.after(img)
+        await img.decode()
+        src = img
+      }
+      const probe = document.createElement('canvas')
+      probe.width = 48
+      probe.height = 27
+      const g = probe.getContext('2d')
+      g.drawImage(src, 0, 0, 48, 27)
+      const d = g.getImageData(0, 0, 48, 27).data
+      let min = 765
+      let max = 0
+      for (let i = 0; i < d.length; i += 4) {
+        const v = d[i] + d[i + 1] + d[i + 2]
+        min = Math.min(min, v)
+        max = Math.max(max, v)
+      }
+      return max - min > 30
+    }, !has('temel'))
+  let ok = await copy()
+  for (let k = 0; k < 5 && !ok; k++) {
+    if (k === 0) console.log('kare boş çıktı, bekleyip yeniden deneniyor')
+    await pg.waitForTimeout(800)
+    ok = await copy()
+  }
+  if (!ok) console.log('UYARI: kare hâlâ boş (sunucu derliyor olabilir; bir kez daha çalıştır)')
   await pg.screenshot({ path: out })
   console.log(out)
   await b.close()

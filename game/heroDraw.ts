@@ -7,6 +7,7 @@
 import type { CharacterId } from './characters'
 import type { Npc } from './types'
 import type { Trick } from './heroMoves'
+import type { TurnChain } from './turnChain'
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
 import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead } from './accessoryDraw'
 import { drawHairBack, drawHairTop } from './hairDraw'
@@ -3446,7 +3447,7 @@ function drawCape(c: CanvasRenderingContext2D, tx: number, ty: number, t: number
  * Karakteri çizer. (x, y): ayak tabanı orta noktası ekran pikselinde, size: karakter boyu pikselde.
  * flip: sola bakar. t: saniye (atkı ve saç salınımı, nefes). opts.flow: atkının savrulması (0 sarkık .. 1,4 dash).
  */
-export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x: number, y: number, size: number, flip: boolean, t: number, opts: { moving?: boolean; sx?: number; sy?: number; scarf?: string; scarfS?: string; acc?: Kit; flow?: number; yaw?: number } = {}) {
+export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x: number, y: number, size: number, flip: boolean, t: number, opts: { moving?: boolean; sx?: number; sy?: number; scarf?: string; scarfS?: string; acc?: Kit; flow?: number; yaw?: number; chain?: TurnChain } = {}) {
   // başa bir şey takılmamışsa kılığın kendi baş eşyası (bandana, toka) aksesuar gibi çizilir
   const kit = withOwnHead(look, opts.acc ?? NO_KIT)
   // Mağaza görünümü (saç, ten, kıyafet, göz, ifade) kombinle birlikte gelir; sonuç önbellekte
@@ -3479,9 +3480,19 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   // imza hareketinde eşya ve eller yan görünüşe göre yerleşir: beklerken gelen üç çeyrek dönüş (render.ts REST_YAW) imza
   // boyunca zarfla söner, yoksa omuzlar kayıp el eşyadan (yay, makine, tabak) ayrılıyordu
   const yaw = (opts.yaw ?? 0) * (1 - Math.min(1, pose.play ?? 0))
-  const farX = yaw * YAW_FAR
-  const nearX = -yaw * YAW_NEAR
   const tw = (pose.twist ?? 0) - yaw * 2.4
+  // Spine-like turn (game/turnChain.ts): the head, hips and arms come round on their own clocks. The sprite itself follows the chest;
+  // the head and the legs are mirrored/narrowed against it, the arms use a lagged yaw (the signature moves keep the side view)
+  const ch = opts.chain
+  const damp = 1 - Math.min(1, pose.play ?? 0)
+  const armYaw = ch ? ch.ay * damp : yaw
+  const armFar = armYaw * YAW_FAR
+  const armNear = -armYaw * YAW_NEAR
+  const hipYaw = ch ? ch.py * damp : yaw
+  const hipFar = hipYaw * YAW_FAR
+  const hipNear = -hipYaw * YAW_NEAR
+  const legMirror = !!ch && ch.pm && damp > 0.5
+  const legK = ch && damp > 0.5 ? ch.pk : 1
   // baş: gövde eğilince yüz ileriye bakmayı sürdürür (yürürken başın gecikmeli sallanışı pozun `head`inde)
   const nod = -tilt * 0.45 + (pose.head ?? 0)
   /** üst gövde kalçadan eğilir; bacaklar eğilmez */
@@ -3503,10 +3514,18 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   c.save()
   upper()
   if (kit.back === 'pelerin') drawCape(c, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift)
-  drawArm(c, s, tx - 4 + farX + twist(fa[0]) - tw * 2.4, sY + Math.abs(tw) * 0.4, fa[0], fa[1], false, armReach(pose, 0), pose.palm)
+  drawArm(c, s, tx - 4 + armFar + twist(fa[0]) - tw * 2.4, sY + Math.abs(tw) * 0.4, fa[0], fa[1], false, armReach(pose, 0), pose.palm)
   c.restore()
-  drawLeg(c, s, hipX - 2.5 + farX * 0.7, hipY, fl[0], fl[1], false, footOf(pose, 0), !!pose.ground)
-  drawLeg(c, s, hipX + 2 + nearX * 0.7, hipY, nl[0], nl[1], true, footOf(pose, 1), !!pose.ground)
+  const legTurn = legMirror || legK !== 1
+  if (legTurn) {
+    c.save()
+    c.translate(hipX, 0)
+    c.scale(legMirror ? -legK : legK, 1)
+    c.translate(-hipX, 0)
+  }
+  drawLeg(c, s, hipX - 2.5 + hipFar * 0.7, hipY, fl[0], fl[1], false, footOf(pose, 0), !!pose.ground)
+  drawLeg(c, s, hipX + 2 + hipNear * 0.7, hipY, nl[0], nl[1], true, footOf(pose, 1), !!pose.ground)
+  if (legTurn) c.restore()
   c.save()
   upper()
   if (s.prop === 'staff') {
@@ -3632,16 +3651,17 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   // kafa boyuna göre biraz büyük: sevimli oran
   c.save()
   c.translate(tx + 1, ty - 28 + breath)
-  c.rotate(nod)
+  c.rotate(ch && ch.hm && damp > 0.5 ? -nod : nod)
   c.scale(HEAD_K, HEAD_K)
+  if (ch && damp > 0.5 && (ch.hm || ch.hk !== 1)) c.scale(ch.hm ? -ch.hk : ch.hk, 1)
   c.translate(-(tx + 1), -(ty - 28))
   drawHead(c, s, tx + 1, ty, !!pose.blink, pose.hair ?? 0, lift, t, moving, pose.mood === 'happy', kit, pose.gaze ?? 0, pose.mouth)
   c.restore()
   if (held && s.role === 'tube') drawFieldMap(c, tx, ty, playT, play)
   if (held && s.role === 'satchel') drawPhone(c, tx, ty, playT, play)
   // makine göze kalkınca yüzün önünde, ellerin arasında (yakın el altından tutar)
-  if (soft && !s.robe) armShadow(c, tx, ty, tw, tx + 4 + nearX + twist(na[0]) + tw * 2.8, sY, na[0], na[1], armReach(pose, 1))
-  drawArm(c, s, tx + 4 + nearX + twist(na[0]) + tw * 2.8, sY, na[0], na[1], true, armReach(pose, 1), pose.palm)
+  if (soft && !s.robe) armShadow(c, tx, ty, tw, tx + 4 + armNear + twist(na[0]) + tw * 2.8, sY, na[0], na[1], armReach(pose, 1))
+  drawArm(c, s, tx + 4 + armNear + twist(na[0]) + tw * 2.8, sY, na[0], na[1], true, armReach(pose, 1), pose.palm)
   // boyunda asılı makine göğsün önünde, yakın kolun önünde sallanır
   if (cam && !shoot) drawCamera(c, tx + CAM_CHEST[0], ty + CAM_CHEST[1] + breath, 0.1 + bagSw * 0.04)
   // göze kalkan makine yakın elin önünde (eli altından kavrar, işaret parmağı deklanşörde); fotoğraf yakın elde

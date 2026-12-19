@@ -13,6 +13,9 @@
  *              `origin/main`dekinden büyükse sürüm zaten artmıştır (ayni), değilse yeni.
  *   --kuru     hiçbir şey yazmaz; dokunacağı dosyaları ve yapacaklarını gösterir.
  *   --zorla    dokunacağı dosyalarda kaydedilmemiş değişiklik olsa da yazar (geri alma talimatı o zaman güvenli değildir).
+ *   --toplu <dosya.json|.tsv>  birden çok şehir tek komutta (dalga): her satır bir şehir, alanlar bu bayrakların adları
+ *              (`scripts/sehir-dalgasi.ts`). Şehirler dosya sırasıyla yazılır; yalnız ilki kaydedilmemiş değişikliğe bakar, sonrakiler
+ *              yalnız bu dalganın değişikliklerini bulur. --kuru ve --zorla her şehre geçer. Sonunda dalganın sıradaki adımlarını basar.
  *   --defter   yurt dışı defteri: `avrupa` | `amerika` | `asya` (11 Aralık 2026). Şehir LEVELS yerine o defterin dizisine (EUROPE, AMERICA, ASIA) girer; Türkiye'ye
  *              özgü kayıtlar (Türkiye haritası, plaka testi, harita sürümü ve ORDERS, sürüm notu, il sayıları, README) yazılmaz.
  *              Gerekenler: --ad, --plaka (ülkenin telefon kodu), --ulke "Fransa", --kod FR; isteğe bağlı --ad-en "Paris",
@@ -25,13 +28,14 @@
  * Geri almak (deneme için): betik sonunda tam komutu basar; kısaca `git checkout -- <dosyalar> && rm <yeni dosyalar>`.
  * Temiz ağaçta denediysen `git checkout -- . && git clean -fd game/cities game/finales game/stories` yeter.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ALL_LEVELS, LEVELS, bookById } from '../game/levels'
 import type { BookId } from '../game/types'
 import { MAP_VERSION, ORDERS } from '../lib/storage'
 import { ilOf } from './iller'
+import { parseWave, waveArgs, type WaveEntry } from './sehir-dalgasi'
 
 const root = join(import.meta.dirname, '..')
 
@@ -42,7 +46,42 @@ const opt = (name: string) => {
   const i = argv.indexOf(`--${name}`)
   return i >= 0 ? argv[i + 1] : undefined
 }
-const VALUED = ['--ad', '--plaka', '--zorluk', '--konum', '--sonra', '--surum', '--defter', '--ulke', '--kod', '--ad-en', '--ulke-en', '--yon']
+const VALUED = ['--ad', '--plaka', '--zorluk', '--konum', '--sonra', '--surum', '--defter', '--ulke', '--kod', '--ad-en', '--ulke-en', '--yon', '--toplu']
+
+// ---------- toplu (dalga) ----------
+// Every city is written by its own run of this script, in file order, so each one sees the previous ones (book order, CityKey).
+// Only the first run checks for unsaved changes; the next ones pass --zorla because the only new changes are this batch's.
+if (opt('toplu')) {
+  const file = opt('toplu')!
+  let wave: WaveEntry[] = []
+  try {
+    wave = parseWave(readFileSync(file, 'utf8'), file)
+  } catch (e) {
+    console.error(`HATA: ${file}: ${(e as Error).message}`)
+    process.exit(1)
+  }
+  const pass = ['kuru', 'zorla'].filter(flag).map((f) => `--${f}`)
+  const done: string[] = []
+  for (const [i, e] of wave.entries()) {
+    console.log(`\n━━━ ${i + 1}/${wave.length} ${e.id} ━━━`)
+    const extra = i > 0 && !pass.includes('--zorla') && !pass.includes('--kuru') ? ['--zorla'] : []
+    const r = spawnSync(process.execPath, ['--import', 'tsx', import.meta.filename, ...waveArgs(e), ...pass, ...extra], { cwd: root, stdio: 'inherit' })
+    if (r.status !== 0) {
+      console.error(`\nHATA: ${e.id} yazılamadı; durdum. Yazılanlar: ${done.join(' ') || 'yok'} (her birinin "Geri al" satırı yukarıda)`)
+      process.exit(1)
+    }
+    done.push(e.id)
+  }
+  const ids = done.join(' ')
+  console.log(`
+━━━ dalga: ${done.length} şehir ${pass.includes('--kuru') ? 'denendi (kuru: hiçbir şey yazılmadı; her şehir bugünkü ağaca göre gösterildi)' : 'iskeleti yazıldı'}: ${ids} ━━━
+Sıradaki adımlar (ayrıntı: .claude/skills/yeni-sehir "Paralel şehir dalgası"):
+  1. npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts ${ids}      (TASLAK FAIL beklenir: doldurulacakların listesi)
+  2. şehir başına bir level-designer, 3-4 şehre bir artist; her ajana JOBS=2 ve kendi OUT dizini
+  3. ajan bitirmeden: sehir-hizli TEMİZ (tasarım + benzerlik dahil) → JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>
+  4. ana oturum: npm run test:degisen → npm run build → tek commit`)
+  process.exit(0)
+}
 const id = argv.find((a, i) => !a.startsWith('--') && !(i > 0 && VALUED.includes(argv[i - 1])))
 const die = (msg: string): never => {
   console.error(`HATA: ${msg}`)
@@ -608,7 +647,7 @@ try {
   /* git yoksa denetim yok */
 }
 
-console.log(`${dry ? 'KURU ÇALIŞMA (hiçbir şey yazılmadı)' : 'YAZILDI'}: ${name} (${id}) · plaka ${plate} · ${diff} (boss kademe ${tier}) · konum [${coords.join(', ')}]`)
+console.log(`${dry ? 'KURU ÇALIŞMA (hiçbir şey yazılmadı)' : 'YAZILACAK'}: ${name} (${id}) · plaka ${plate} · ${diff} (boss kademe ${tier}) · konum [${coords.join(', ')}]`)
 if (book) console.log(`  defter: ${book} · ${(bookList?.length ?? 0) + 1}. şehir (${prev.name} ardından) · ${country} (${code}); Türkiye sırası ve harita sürümü değişmez`)
 else console.log(`  sıra: ${prev.name} ardından ${n + 1}. şehir · harita sürümü ${bump ? `${MAP_VERSION} → ${ver} (yeni sürüm)` : `${MAP_VERSION} (aynı sürüme ek${mv === null ? '' : `; main'de ${mv}`})`}`)
 console.log('\nDeğişen dosyalar:')
@@ -633,7 +672,9 @@ console.log(`
   ses          game/music.ts SCALES (makam)${bump ? `\n  sürüm notu   components/Game.tsx RELEASE_NOTES.${id} + lib/ui.en.ts` : `\n  sürüm notu   bu sürümün ilk şehrinin RELEASE_NOTES satırına ${name} şehrini de yaz (aynı sürüm)`}
 ${book ? bookNotes() : ''}  görsel       node scripts/art/banners.cjs ${id} · node scripts/art/icons.cjs --og
   madalya      npx tsx scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME
-Denetim: npx tsc --noEmit && npx tsx scripts/city-check.ts ${id} && npx tsx scripts/check-text.ts ${id}
+Denetim (saniyeler; TASLAK kaldıkça FAIL beklenir): npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts ${id}
+Kanıt (harita bitince): JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh ${id}
+Birden çok şehir: --toplu dalga.json (bir komut, .claude/skills/yeni-sehir "Paralel şehir dalgası")
 
 Geri al (deneme için):
   git checkout -- ${touched.join(' ')}

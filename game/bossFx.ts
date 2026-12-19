@@ -320,6 +320,44 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
       c.stroke()
     }
   }
+  if (b.move === 'lunge') for (const x of cues) target(c, X(x), fy, sc, t, k)
+  if (b.move === 'crush') {
+    // çatlayacak şeritler: `quake` ile aynı dil (çatlak çizgisi + kırmızı hat), genişlik tehlikenin genişliği
+    for (const x of cues) {
+      const hw = (BOSS.crushW / 2) * sc
+      c.fillStyle = rgba('#3a1a20', 0.16 + 0.22 * k)
+      c.fillRect(X(x) - hw, fy - 1.4 * sc, hw * 2, 2.6 * sc)
+      c.strokeStyle = rgba(cbc('#e5484d'), 0.5 + 0.4 * k)
+      c.lineWidth = Math.max(1, sc * 0.8)
+      c.beginPath()
+      for (let i = 0; i < 4; i++) {
+        const bx = X(x) - hw + ((i + 0.5) / 4) * hw * 2
+        c.moveTo(bx, fy - 1.2 * sc)
+        c.lineTo(bx + 1.8 * sc + Math.sin(t * 30 + i * 2.1) * k * sc, fy)
+        c.lineTo(bx - 1.2 * sc, fy + 1.4 * sc)
+      }
+      c.stroke()
+    }
+  }
+  if (b.move === 'swipe') {
+    // savurma bölgesi: yerde kırmızı şerit ve dışa bakan üç şevron (kol/kuyruğun geçeceği yer)
+    for (const x of cues) {
+      const hw = (BOSS.swipeReach / 2) * sc
+      const hh = BOSS.swipeH * sc
+      c.fillStyle = rgba(cbc('#e5484d'), 0.16 + 0.2 * k)
+      c.fillRect(X(x) - hw, fy - hh, hw * 2, hh + 1.2 * sc)
+      c.strokeStyle = rgba(cbc('#e5484d'), 0.45 + 0.4 * k)
+      c.lineWidth = Math.max(1, sc * 0.8)
+      c.beginPath()
+      for (let i = 0; i < 3; i++) {
+        const ax = X(x) + b.dir * (-hw * 0.5 + i * hw * 0.5) + b.dir * ((t * 18) % 1) * sc
+        c.moveTo(ax - b.dir * 2 * sc, fy - hh * 0.8)
+        c.lineTo(ax, fy - hh * 0.45)
+        c.lineTo(ax - b.dir * 2 * sc, fy - hh * 0.1)
+      }
+      c.stroke()
+    }
+  }
   if (b.move === 'summon') {
     // doğuş halkaları: içe dönen küçük kıvılcımlar
     for (const x of cues) {
@@ -621,6 +659,28 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
       const u = (t * 0.7 + i / 5) % 1
       sparkle(c, mx + Math.sin(i * 2.4 + t) * b.w * 0.5 * sc, my + (b.h * 0.4 - u * b.h * 1.5) * sc, 1.6 * sc, t * 3 + i, rgba('#ffd9a0', 0.8 * (1 - u)))
     }
+  }
+  if (!front && b.move === 'pull' && (b.state === 'warn' || b.state === 'attack')) {
+    // içine çekme: menzilin kenarları yerde işaretli, içeride boss'a doğru akan rüzgâr çizgileri (hamle sürdükçe sıklaşır)
+    const k = b.state === 'attack' ? 1 : Math.min(1, Math.max(0, 1 - b.timer / BOSS.pullWarn))
+    const fy = Y(b.floor - 0.5)
+    c.lineCap = 'round'
+    c.strokeStyle = rgba('#f4f0e6', 0.2 + 0.45 * k)
+    c.lineWidth = Math.max(1, sc * 0.7)
+    c.beginPath()
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const u = (t * (b.state === 'attack' ? 1.3 : 0.5) + i / 6) % 1
+        const x = mx + side * BOSS.pullReach * (1 - u) * sc
+        const y = fy - (3 + ((i * 7) % 24)) * sc
+        const len = (3 + 7 * (1 - u)) * sc
+        c.moveTo(x, y)
+        c.lineTo(x - side * len, y)
+      }
+    }
+    c.stroke()
+    c.fillStyle = rgba(cbc('#e5484d'), 0.25 + 0.35 * k)
+    for (const side of [-1, 1]) c.fillRect(mx + side * BOSS.pullReach * sc - 0.6 * sc, fy - 5 * sc, 1.2 * sc, 6 * sc)
   }
   if (!front && b.move === 'teleport' && b.state === 'warn') {
     // ışınlanmadan önce gövde parıldar: halka daralır

@@ -11,6 +11,7 @@
 export type ModeId =
   | 'daily'
   | 'trio'
+  | 'plus'
   | 'tournament'
   | 'event'
   | 'rules'
@@ -60,6 +61,7 @@ export interface ModeMeta {
 export const NAME: Record<ModeId, string> = {
   daily: 'Günlük Meydan Okuma',
   trio: 'Günün Üçlüsü',
+  plus: 'Günün Çeşitleri',
   tournament: 'Haftalık Turnuva',
   event: 'Haftanın Etkinliği',
   rules: 'Kurallı Koşu',
@@ -95,6 +97,7 @@ const m = (id: ModeId, heat: 1 | 2 | 3, ranked: boolean, tags: string, howto: st
 export const MODES: Record<ModeId, ModeMeta> = {
   daily: m('daily', 2, true, 'günlük bugün meydan okuma daily'),
   trio: m('trio', 2, true, 'üçlü günün trio günlük'),
+  plus: m('plus', 2, true, 'günün çeşitleri günlük ayna boss üçlüsü çeşni hasat toplayıcı ek kural çarpan daily variants mirror gauntlet modifier harvest', ['Dört çeşitten birini seç: Ayna, Boss Üçlüsü, Çeşni ya da Hasat.', 'Hepsi serbest tekrar; her günün en iyi skoru sıralanır.', 'Günlük Meydan Okuma’nın tek hakkına dokunmaz.'], { isNew: true }),
   tournament: m('tournament', 3, true, 'haftalık turnuva weekly'),
   event: m('event', 3, true, 'haftanın etkinliği haftalık etkinlik sinir bozucu kural üç şehir sezon event weekly', ['Her hafta bir Sinir Bozucu kuralı ve üç şehir gelir.', 'Kilitli şehir de koşulur; her şehrin en iyisi sayılır.', 'Üçünü bitirince toplam skorunla haftalık sıralamaya girersin.']),
   rules: m('rules', 2, true, 'kural tek can dash’siz zamana karşı güç kanatlı hızlı koşu süzülüş uçma rules power', ['Bitirdiğin bir şehri seç.', 'Bir kural seç: Tek Can, Zamana Karşı ya da Kanatlı, Süzülüş gibi bir güç…', 'Bitir; rekorun şehir ve kural başına yazılır.']),
@@ -161,7 +164,7 @@ export interface Tile {
 /** Kutucuk sırası (ızgaradaki sıra, aile aile): ilk dokuzu sayı tuşlarıyla odaklanır; Mücadeleler en başta (5 Aralık 2026, kullanıcı) */
 export const TILES: Tile[] = [
   { id: 'mucadele', name: 'Mücadeleler', family: 'yol', variants: ['challenges', 'powers', 'rooms', 'chain', 'kumsaati'] },
-  { id: 'kural', name: 'Kurallı Koşu', family: 'yol', variants: ['rules', 'cark'] },
+  { id: 'kural', name: 'Kurallı Koşu', family: 'yol', variants: ['rules', 'cark', 'plus'] },
   { id: 'sinir', name: 'Sinir Bozucu', family: 'yol', variants: ['rage', 'chase', 'rageCourses'] },
   { id: 'speedrun', name: 'Speedrun', family: 'yol', variants: ['tour', 'aynaTour', 'mirror'] },
   { id: 'kupa', name: 'Bölge Kupası', family: 'meydan', variants: ['kupa'] },
@@ -218,6 +221,9 @@ export interface RecState {
   /** Bölge Kupası: açık bölge var mı, kaç bölgede kupa kazanıldı */
   kupaOpen?: boolean
   kupaWon?: number
+  /** Günün Çeşitleri açık mı, bugün kaçı bitti */
+  plusOpen?: boolean
+  plusDone?: number
   /** "Devam Et" şeridindeki mod: tekrar önerilmez */
   last?: string | null
   /** ekranda zaten görünen modlar: önerilmez */
@@ -245,6 +251,7 @@ export function recommend(s: RecState): Recommendation[] {
   if (s.trioDone > 0 && s.trioDone < 3) add('trio', 'Günün Üçlüsü’nden {n}/3 bitti. Kalanı serbest tekrar.')
   if (s.bossesBeaten >= s.rushNeeds && !s.rushPlayed) add('rush', 'Yendiğin boss’lar arka arkaya. İlk rekorunu yaz.')
   if (s.kupaOpen && !s.kupaWon) add('kupa', 'Bir bölgenin şehirleri arka arkaya: ilk kupanı kazan.')
+  if (s.plusOpen && !s.plusDone) add('plus', 'Günlüğün yanında dört serbest koşu: Ayna, Boss Üçlüsü, Çeşni, Hasat.')
   if (s.cities <= 5 && s.ruleRecords === 0) add('rules', 'İlk şehrini bitirdin: şimdi kuralı sen seç.')
   if (s.mirrorOpen && s.mirrorDone === 0) add('mirror', 'Otuz şehir bitti: bu sefer sağdan sola.')
   if (s.challengeDone === 0 && s.cities >= 3) add('challenges', 'Zor şehirlerin en sıkı yerleri, kısa parkurlarda.')

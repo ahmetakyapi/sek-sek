@@ -12,7 +12,7 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Avrupa Defteri (18/18 oynanır)
+## Avrupa Defteri (22/22 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -34,8 +34,12 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 16 | Dubrovnik | Çok Zor | Pile Kapısı'nın kaldırma köprüsü, Stradun'un ıslak taşı, Onofrio havuzunun ritim taşları, Saat Kulesi dişlisi, Minčeta'nın plakalı perdesi, Srđ teleferik ve uçurtma ipi, Çeşme Maskaronu (öfke: yardımcı çağırma) | ✅ 18 Aralık 2026 |
 | 17 | Sevilla | Çok Zor | Triana çini bacaları ve nehir teknesi, Giralda rampaları, Alcázar'ın çeşme taşları ve plaka perdeleri, Plaza de España köprüleri, Las Setas'ın bambu yayları, flamenko tablaosunda vals, Dev Seta (öfke: çöken zemin) | ✅ 18 Aralık 2026 |
 | 18 | Krakov | Çok Zor | Rynek bacaları, Mariacki saat çarkı ve hejnał'ın dört notası, Wawel'in ejder ini, Wieliczka vagonu, Kazimierz'de Vistül teknesi, tuz madeninin lamba kolu, Wawel Ejderi (öfke: ışınlanma) | ✅ 18 Aralık 2026 |
+| 19 | Floransa | Çok Zor | Signoria'da ışın ve ayna, Ponte Vecchio'da ritim taşları ve çatlayan çatı, Uffizi'de iki aynalı kasa bulmacası, Boboli'de basamaklar ve araba, Duomo kubbesinde bacalar ve sarkaç halat, Vasari Koridoru, Pietra Dura Kutusu hatırası, Yarım Kalmış Dev (öfke: ışınlanma) | ✅ 19 Aralık 2026 |
+| 20 | Salzburg | Çok Zor | Getreidegasse'de tahterevalli ve çatlayan demir tabelalar, Mirabell'de ritim taşları, Hohensalzburg füniküleri ve ok kulesi, Hallein tuz madeninin bantları, Residenzplatz çanlarının sarkaç halatları, Untersberg buzu ve teleferiği, Nockerl hatırası, Org Boğası (öfke: yer sarsıntısı) | ✅ 19 Aralık 2026 |
+| 21 | Bergen | Çok Zor | Bryggen'in ıslak iskeleleri ve tahterevalli tahtaları, gelgitte yüzme, plakalı kapılar, Kurutulmuş Morina hatırası, Fjord Krakeni (çekme, savurma, dalış; öfke: ezme) | ✅ 19 Aralık 2026 |
+| 22 | Porto | Çok Zor | Ribeira rıhtımı, azulejo salonunda ışın ve ayna kapıları, fener ışığı, Mavi Azulejo hatırası, Mahzen Fıçı Devi (öfke: yavru fıçı çağırma) | ✅ 19 Aralık 2026 |
 
-## Amerika Defteri (13/13 oynanır)
+## Amerika Defteri (16/16 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -52,8 +56,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 11 | Québec | Çok Zor | Petit-Champlain bacaları, fünikülerle Dufferin Terası'na çıkış (`Ç` `İ`), Frontenac'ın kızak yolu, zindan köprüsü, buz kanosu ve donan St. Lawrence, Montmorency'de son füniküler, kış karnavalının gün/gece kapıları, Karnaval Kardan Adamı (öfke: yardımcı çağırma) | ✅ 18 Aralık 2026 |
 | 12 | Cartagena | Çok Zor | Getsemaní bacaları ve halat, Las Murallas'ın ters sallanan halatları (`ö` `Ö`), San Felipe tünellerinin ritim taşları ve dört ritim duvarı, limanda gemi halatı, Saat Kulesi'nde katır arabası, Kale İguanası (öfke: kalkan) | ✅ 18 Aralık 2026 |
 | 13 | Valparaíso | Çok Zor | Plaza Sotomayor ve Artillería ascensor'ları (`Ç` `İ`), Cerro Alegre'nin ritim taşları ve iki plakası, Cerro Concepción'un kabinleri, Puerto'da troleybüs, Playa Ancha'da ritim taşları, Liman Pelikanı (öfke: çöken zemin) | ✅ 18 Aralık 2026 |
+| 14 | Montevideo | Çok Zor | Rambla'da tahterevalli ve plakalı kapı, Barrio Sur'da candombe ritim taşları, Mercado del Puerto'da çatlak sundurma ve yük arabası, Palacio Salvo'da asansör ve gölge duvarı, Ciudad Vieja'da tokmaklar, Cerro'da füniker ve sarkaç halat, Mate Kabağı hatırası, Plata Balinası (öfke: ışınlanma) | ✅ 19 Aralık 2026 |
+| 15 | Oaxaca | Çok Zor | Zócalo'da ışın ve ayna, kakao değirmeninde asansör ve dişli, alebrije atölyesinde boya plakaları ve iki aynalı galeri, Hierve el Agua'da ıslak taş ve sarkaç halat, mezkal palenque'sinde bantlar ve tokmaklar, Monte Albán'da ayna ve ritim taşları, Mole Negro hatırası, Oyma Alebrije (öfke: yavru çağırma) | ✅ 19 Aralık 2026 |
+| 16 | Vancouver | Çok Zor | Gastown buhar saatinin ritim taşları, Deniz Uçağı İskelesi'nde tekne ve ilk tahterevalli, Capilano'da sarkaç halatlar, Fraser'da kereste yığınları ve iki tahterevalli, Grouse'da buz ve teleferik, Stanley Park'ta tahterevalli ve kaldırma köprüsü, Nanaimo Barı hatırası, Kereste Ayısı (öfke: yavru çağırma) | ✅ 19 Aralık 2026 |
 
-## Asya Defteri (14/14 oynanır)
+## Asya Defteri (17/17 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -71,6 +78,9 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 12 | Hanoi | Çok Zor | Eski Mahalle'nin yürüyen bantları, Tren Sokağı'nda tren ve ritim taşları, Hoàn Kiếm'de tekne, köprü ve Kaplumbağa Kulesi'nin kılıcı, Long Biên'de uçurtma ve gün/gece kapıları, Văn Miếu'nun bambusu, Su Kuklası Tiyatrosu meydan yolu, Altın Kaplumbağa (öfke: yardımcı çağırma) | ✅ 18 Aralık 2026 |
 | 13 | İsfahan | Çok Zor | Büyük Çarşı bacaları, Nakş-ı Cihan'ın ritim taşları, Si-o-se-pol'de tekne, Çehel Sütun'da gün/gölge evreni, Menar Jonban'ın sallanan platformları ve bambusu, Ali Kapu müzik odasının plaka perdeleri, Çini Simurg (öfke: kalkan) | ✅ 18 Aralık 2026 |
 | 14 | Dubai | Çok Zor | Bastakiya'nın barjeel kulesi, Dubai Creek'te abra ve top oku, Deira'da altın terazisi ve kepenkler, Dubai Çerçevesi'nde asansör, cam köprü ve gün/gece kapıları, Burj Khalifa'nın çeşme yayları, dans eden çeşmeler, Çöl Şahini (öfke: ışınlanma) | ✅ 18 Aralık 2026 |
+| 15 | Şanghay | Çok Zor | Pudong şantiyesinde kazık tokmakları ve vinç platformları, lilong sokaklarının bacaları, Doğu İnci Kulesi asansörleri, Yu Bahçesi'nde iki aynalı Dokuz Dönümlü Köprü, Maglev ve Lujiazui, Çorba Mantısı hatırası, Bahçe Duvarı Ejderi (çekme, savurma; öfke: atılma) | ✅ 19 Aralık 2026 |
+| 16 | Varanasi | Çok Zor | Assi Gat'ında ışın ve ayna, tekneler, Vishwanath Gali çatıları, ipek dokumacılarının ritmi ve tezgâh asansörleri, Makar Sankranti çatılarında sarkaç halat ve uçurtma, Dashashwamedh Gat'ında üç aynalı kandil bulmacası, Pirinç Kandil hatırası, Uçurtma Hırsızı Makak (öfke: yavru çağırma) | ✅ 19 Aralık 2026 |
+| 17 | Taipei | Çok Zor | Gece pazarı, gondol, 101'in sarkaçlı tepesi, Çay Kâsesi hatırası, Altın Sönümleyici (ezme, çekme; öfke: savurma) | ✅ 19 Aralık 2026 |
 
 ## Mekanik adayları (defter başına bir iki)
 
@@ -86,6 +96,8 @@ Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen p
 | Dönen saat dişlisi | Prag ikinci parça | saat yönünde dönen platform, tepede kısa bekler · ✅ `ç` 12 Aralık 2026 |
 | Fünikiler `Ç` `İ` | Valparaíso, Québec | ✅ 18 Aralık 2026: 45° rayda giden, hep yatay kabin; binince 0,8 sn sonra kalkar (inersen sayaç sıfırlanır), 64 px/sn her eksende (köşegende ~90), 2,5 sn yolcusuz kalınca 96 px/sn evine döner (`bolumler.md`) |
 | Sarkaç halat `ö` `Ö` | Kopenhag Tivoli, Cartagena limanı | ✅ 18 Aralık 2026: tavandan saatle sallanan halat (±0,95 rad, uzunluğa göre 1,5-3,5 sn); tutamağa değen tutunur, zıplayınca teğetsel hızla (+140 px/sn yukarı) bırakır; 5-9 karoluk atış, ~14 karo boşluk (`bolumler.md`) |
+| Işık huzmesi (lamba `Ş` `Ğ`, dönen ayna `ñ` `Ñ`, alıcı `Ü`, kapı `Ä`) | Floransa, Porto, Oaxaca, Şanghay, Varanasi | ✅ 19 Aralık 2026: lamba ışını düz gider, ayna ışını döndürür; ışın alıcıya varınca kapı açılır (`bolumler.md`) |
+| Tahterevalli (dayanak `ï` `Ï` + tahta `ë`) | Salzburg, Bergen, Montevideo, Vancouver | ✅ 19 Aralık 2026: yüksek yarıya yukarıdan sert inersen karşı yana fırlatır, usulca basarsan gıcırdar ve yatar (`bolumler.md`) |
 | Uçurtma ipi `ü` | Pekin | ✅ 12 Aralık 2026: tutamağa asılanı rüzgârın yönünde (rüzgârsız: hattın uzun yanına) `|` ya da duvara dek 4,5 karo/sn taşır, yol ortasında 2 karo yükselir; zıplayan hızını yanına alır, bırakılan 2 sn sonra evine döner (`bolumler.md`) |
 
 Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister (`yeni-mekanik`); şehir haritası mekanik bitmeden çizilmez.

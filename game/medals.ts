@@ -63,27 +63,27 @@ export const SOLVER_TIME: Record<string, number> = {
   lizbon: 87.1,
   londra: 90.3,
   berlin: 119.5,
-  venedik: 86.7,
+  venedik: 86.3,
   budapeste: 97.9,
   newyork: 102.2,
-  meksiko: 95.8,
+  meksiko: 97.6,
   havana: 91.0,
   rio: 103.4,
   buenosaires: 87.0,
-  cusco: 87.8,
+  cusco: 85.8,
   tokyo: 115.7,
-  kyoto: 110.1,
+  kyoto: 109.4,
   seul: 104.3,
-  pekin: 118.9,
+  pekin: 124.7,
   bangkok: 104.5,
   semerkant: 98.0,
   sanfrancisco: 88.6,
   jaipur: 88.5,
   hongkong: 124.0,
   chicago: 104.8,
-  reykjavik: 124.4,
-  neworleans: 108.3,
-  singapur: 163.7,
+  reykjavik: 121.8,
+  neworleans: 108.5,
+  singapur: 168.1,
   edinburgh: 163.4, // npx tsx scripts/solver-time.ts edinburgh
   honolulu: 167.6, // npx tsx scripts/solver-time.ts honolulu
   kathmandu: 148.2,
@@ -92,12 +92,22 @@ export const SOLVER_TIME: Record<string, number> = {
   dubrovnik: 112.6,
   sevilla: 114.8, // npx tsx scripts/solver-time.ts sevilla
   krakov: 109.7, // npx tsx scripts/solver-time.ts krakov
-  quebec: 104.5, // npx tsx scripts/solver-time.ts quebec
+  quebec: 104.6, // npx tsx scripts/solver-time.ts quebec
   cartagena: 114.1, // npx tsx scripts/solver-time.ts cartagena
   valparaiso: 111.0, // npx tsx scripts/solver-time.ts valparaiso
   hanoi: 113.1, // npx tsx scripts/solver-time.ts hanoi
   isfahan: 108.9,
   dubai: 112.3,
+  floransa: 120.2, // sum of per-part solver replays (whole-map solver-time.ts timed out under machine load)
+  salzburg: 123, // npx tsx scripts/solver-time.ts salzburg
+  bergen: 99.5, // npx tsx scripts/solver-time.ts bergen
+  porto: 130.7, // npx tsx scripts/solver-time.ts porto
+  montevideo: 127, // npx tsx scripts/solver-time.ts montevideo (126.4)
+  oaxaca: 127, // sum of per-part solver times (21+17+25+19+20+25); full-map exitOnly search does not converge
+  vancouver: 130.0, // npx tsx scripts/solver-time.ts vancouver
+  sanghay: 122.7, // npx tsx scripts/solver-time.ts sanghay
+  varanasi: 139.6, // npx tsx scripts/solver-time.ts varanasi
+  taipei: 123.3, // npx tsx scripts/solver-time.ts taipei
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -197,6 +207,16 @@ export const BOSS_TIME: Record<string, number> = {
   hanoi: 22, // npx tsx scripts/bossbot.ts hanoi ("insan paylı")
   isfahan: 30,
   dubai: 38,
+  floransa: 21, // npx tsx scripts/bossbot.ts floransa ("insan paylı")
+  salzburg: 21, // npx tsx scripts/bossbot.ts salzburg ("insan paylı")
+  bergen: 21, // npx tsx scripts/bossbot.ts bergen ("insan paylı")
+  porto: 32, // npx tsx scripts/bossbot.ts porto ("insan paylı")
+  montevideo: 20, // npx tsx scripts/bossbot.ts montevideo (insan paylı 20 sn)
+  oaxaca: 40, // npx tsx scripts/bossbot.ts oaxaca ("insan paylı")
+  vancouver: 22, // npx tsx scripts/bossbot.ts vancouver ("insan paylı")
+  sanghay: 20, // npx tsx scripts/bossbot.ts sanghay ("insan paylı")
+  varanasi: 22, // npx tsx scripts/bossbot.ts varanasi ("insan paylı")
+  taipei: 19, // npx tsx scripts/bossbot.ts taipei ("insan paylı")
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

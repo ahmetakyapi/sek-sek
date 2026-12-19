@@ -1,6 +1,6 @@
 import { CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeMedals, courseOpen, courseScore, type Challenge } from '@/game/challenges'
 
-export const tierOrder = ['kesit', 'usta', 'efsane', 'evren', 'kabus'] as const
+export const tierOrder = ['kesit', 'usta', 'akis', 'efsane', 'evren', 'kabus'] as const
 export type ChallengeTier = (typeof tierOrder)[number]
 export const kindOf = (c: Challenge): ChallengeTier => c.tier ?? (c.map ? 'usta' : 'kesit')
 

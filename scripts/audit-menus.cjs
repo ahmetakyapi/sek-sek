@@ -168,6 +168,14 @@ const SCREENS = {
   'defter-basarim': [SAVE, ['^Defter', 'tab:Başarımlar']],
   'defter-album': [SAVE, ['^Defter', 'tab:Albüm']],
   turnuva: [SAVE, ['Modlar', 'Turnuvaya Gir']],
+  // Günün Çeşitleri (21 Aralık 2026'dan): NOW=2026-12-23T12:00:00+03:00 ile koş. Çeşni bitişi: dördüncü kartın (Hasat) Oyna düğmesi
+  cesitler: [SAVE, ['Modlar', 'Günün Çeşitleri']],
+  'cesitler-en': [{ ...SAVE, lang: 'en' }, ['Modes', 'Daily Variants']],
+  'turnuva-en': [{ ...SAVE, lang: 'en' }, ['Modes', 'Enter the Tournament']],
+  // locked before DAILY_PLUS_FROM (2026-12-21): run with NOW=2026-12-22 until then
+  'cesitler-sonu': [SAVE, ['Modlar', 'Günün Çeşitleri', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
+  'cesitler-hasat-sonu': [SAVE, ['Modlar', 'Günün Çeşitleri', "eval:[...document.querySelectorAll('section.mode-tile')][3].querySelectorAll('button')[1].click()", 'wait:600', FINISH, 'wait:900']],
+  'skorlar-cesit': [SAVE, ['Skorlar', 'tab:Günlük', 'Hasat']],
   'turnuva-sonu': [SAVE, ['Modlar', 'Turnuvaya Gir', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
   // Görevler (günlük + haftalık + sandık + Sezon Yolu), Haftanın Etkinliği, Günün Vitrini, ödül atkıları, Sezon ve Etkinlik sıralamaları
   gorevler: [GOREV, ['Modlar', 'Görevler']],
@@ -204,7 +212,7 @@ const SCREENS = {
   'kacis-odalari': [ALL, ['Modlar', 'Mücadeleler', 'Kaçış Odaları']],
   topluluk: [ALL, ['Modlar', 'Atölye', 'Topluluk Haritaları', 'wait:800']],
   // final ilk kez: Bayburt'u bitiren, finali henüz görmemiş yolcu (görmüş olan Bayburt'tan sonra Rize'ye geçer)
-  final: [{ ...ALL, sawEnding: false }, ['Serbest Gezi', 'Başla', 'wait:600', FINISH, '▶ Defteri Kapat', 'see:h2:has-text("Bütün Yol, Bir Bakışta")', 'wait:600'], '?sehir=bayburt'],
+  final: [{ ...ALL, sawEnding: false }, ['Devam Et', 'Başla', 'wait:600', FINISH, '▶ Defteri Kapat', 'see:h2:has-text("Bütün Yol, Bir Bakışta")', 'wait:600'], '?sehir=bayburt'],
   'yaris-daveti': [SAVE, [], '?yaris=konya~ahmet'],
 }
 
@@ -228,7 +236,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
     for (const [name, [save, steps, query]] of screens) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 800 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
-      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'challenges', 'powers', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
+      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'plus', 'challenges', 'powers', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
       if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       // NOW=2026-12-23T12:00:00+03:00: sayfanın saati o ana kaydırılır (tarih kapılı ekranlar: Turnuva 2.0, net Günlük)
       if (NOW) await ctx.addInitScript((target) => {

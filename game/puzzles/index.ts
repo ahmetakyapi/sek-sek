@@ -2,6 +2,7 @@ import type { Challenge } from '../challenges'
 import { EUROPE_COURSES } from './avrupa'
 import { PUZZLE_COURSES_B } from './bulmaca'
 import { NATURE_COURSES } from './doga'
+import { FLOW_COURSES } from './akis'
 import { LEGEND_COURSES } from './efsane'
 import { REALM_COURSES_A } from './evren-a'
 import { REALM_COURSES_B } from './evren-b'
@@ -28,4 +29,4 @@ import { TIMING_COURSES } from './zamanlama'
  * avrupa.ts Avrupa Defteri'nin mekaniklerini (açılır köprü, kanal teknesi, tramvay) işler; görünüş şehri yurt dışındadır (`ALL_LEVELS`).
  * Yeni parkur yolu: `.claude/skills/yeni-parkur`.
  */
-export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...MASTERY_COURSES, ...EUROPE_COURSES, ...LEGEND_COURSES, ...MASTERY_LEGENDS, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...REALM_COURSES_A, ...REALM_COURSES_B]
+export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...MASTERY_COURSES, ...EUROPE_COURSES, ...LEGEND_COURSES, ...MASTERY_LEGENDS, ...FLOW_COURSES, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...REALM_COURSES_A, ...REALM_COURSES_B]

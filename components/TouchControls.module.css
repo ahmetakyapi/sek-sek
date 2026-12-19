@@ -24,8 +24,9 @@
   bottom: 0;
   pointer-events: auto;
 }
-.zone { left: 0; height: 60%; }
-.jumpZone { right: 0; height: 62%; }
+/* Catch zones reach 74% of the height (was 60/62%): a thumb landing a little high still steers or jumps. The pause button sits above them. */
+.zone { left: 0; height: 74%; }
+.jumpZone { right: 0; height: 74%; }
 .dial {
   position: absolute;
   width: var(--stick);
@@ -93,6 +94,7 @@
   pointer-events: auto;
   outline-offset: -6px;
 }
+.actions button::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
 .dash {
   --tint: 98 241 216;
   --face: 12 65 85;
@@ -163,4 +165,19 @@
 @keyframes pulse {
   from { opacity: .95; transform: scale(1); }
   to { opacity: 0; transform: scale(1.36); }
+}
+
+/* Short landscape phone (the walking line sits at ~83% of the height): small, quiet controls in the bottom band and the corners.
+   Visual size shrinks, the catch zones above stay large. Idle faint, full while touched. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .controls { --edge: max(10px, env(safe-area-inset-right)); --base: max(6px, env(safe-area-inset-bottom)); --jump: 64px; --dash: 58px; --stick: 76px; }
+  .controls[data-big='true'] { --jump: 76px; --dash: 68px; --stick: 100px; }
+  .dial { bottom: max(4px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); opacity: .38; }
+  .dial[data-held] { opacity: 1; }
+  .jump { bottom: 8px; padding: 5px; font-size: 11px; }
+  .dash { padding: 5px; font-size: 10px; }
+  .actions button .face { opacity: .42; }
+  .actions [data-ready='false'] .face { opacity: .3; }
+  .actions [aria-pressed='true'] .face { opacity: 1; }
+  .face { gap: 0; }
 }

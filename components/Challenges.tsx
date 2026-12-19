@@ -23,6 +23,7 @@ const MEDALS = ['altin', 'gumus', 'bronz'] as const
 const TIERS: Record<Tab, { name: string; one: string; icon: string; color: string; pips: number; note: string }> = {
   kesit: { name: 'Kesitler', one: 'Kesit', icon: '◇', color: 'var(--color-accent-2)', pips: 1, note: 'Bayrak ve hatıra yok. En kısa sürede bitir.' },
   usta: { name: 'Usta', one: 'Usta', icon: '◆', color: 'var(--color-gold)', pips: 2, note: 'Zamanlama ve bulmaca: kısa ama kafa yoran' },
+  akis: { name: 'Akış', one: 'Akış', icon: '≈', color: 'var(--color-teal)', pips: 2, note: 'Hamleleri yere inmeden üst üste yap: duvar, baca, dash, halat', },
   efsane: { name: 'Efsane', one: 'Efsane', icon: '✦', color: 'var(--color-coral)', pips: 3, note: 'Uzun, iki üç mekanik birden' },
   kabus: { name: 'Kâbus', one: 'Kâbus', icon: '✹', color: 'var(--color-nightmare)', pips: 4, note: 'En üst kademe: dinlenme yok, düşman ve ok tuzağı da yolda' },
   evren: { name: 'Evren', one: 'Evren', icon: '◐', color: 'var(--color-realm)', pips: 3, note: 'İki dünya, tek yol: Evren Kapısı Gün ile Gölge’yi değiştirir' },
@@ -371,6 +372,8 @@ function ChallengeCard({ c, open, cityDone, best, tone, badge, onStart }: { c: C
   else if (/[789]/.test(all)) facts.splice(3, 2, [t('Bant'), n(/[78]/g)], [t('Kanat Halkası'), n(/9/g)])
   else if (/[1-6K]/.test(all))
     facts.splice(3, 2, [t('Işınlanma'), n(/[123]/g) / 2], [n(/4/g) ? t('Tüy') : t('Anahtar'), n(/4/g) || n(/K/g)])
+  // Akış Parkuru: kartta süre madalyalarının yanında hedef zincir
+  if (c.chain) facts.unshift([t('Hedef Akış'), c.chain])
   return (
     <section className={`mode-card ${styles.courseCard} p-3 short:p-2`} style={{ ['--tone' as string]: tone }}>
       <div className="flex items-baseline justify-between gap-3">

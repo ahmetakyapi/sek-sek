@@ -6504,6 +6504,241 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
       dab(c, 3.4, 1.4, 0.7, 0.4, '#5a2e12')
     }
   },
+  // Floransa: pietra dura kutusu, siyah mermer gövde, kapağında renkli taş kakma (lapis çiçek, malakit yaprak, akik kuş), altın kenar
+  floransa: (c) => {
+    poly(c, [-6.4, 1, 6.4, 1, 6.4, 5.2, -6.4, 5.2], '#2a2830', '#0e0c12')
+    poly(c, [-6.4, -4.6, 6.4, -4.6, 6.8, 1.2, -6.8, 1.2], '#34323c', '#0e0c12')
+    line(c, [-6.8, 1.1, 6.8, 1.1], 0.7, '#e8b83e')
+    line(c, [-6.4, -4.5, 6.4, -4.5], 0.5, '#f6dc7a')
+    if (!halo) {
+      lit(c, -3, -3.4, 3.4, 0.9, 'rgba(255,255,255,0.22)')
+      // inlay: a lapis flower on a malachite stem with two leaves, a carnelian bird beside it
+      line(c, [-1.4, 0.4, -1.2, -1.8], 0.5, '#2fa062', false)
+      poly(c, [-1.2, -0.6, -3.2, -1.4, -2, 0], '#2fa062')
+      poly(c, [-1.2, -0.4, 0.6, -1.4, -0.2, 0.2], '#3cb874')
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2
+        dab(c, -1.2 + Math.cos(a) * 1.1, -2.8 + Math.sin(a) * 0.8, 0.8, 0.5, '#2a58c8', a)
+      }
+      dab(c, -1.2, -2.8, 0.55, 0.4, '#f0c448')
+      ell(c, 3.4, -1.6, 1.4, 0.9, '#d8482e', '#6a1a10')
+      poly(c, [4.6, -1.8, 5.8, -2.4, 5.2, -1.2], '#d8482e')
+      dab(c, 3.9, -1.9, 0.25, 0.25, '#fff4d0')
+      // keyhole plate
+      ell(c, 0, 3.2, 0.7, 0.7, '#e8b83e')
+    }
+  },
+  // Salzburg: Salzburger Nockerl, kırmızı kenarlı fırın kabında üç altın kabarık beze tepesi, üstü pudra şekeri, uçları kızarmış
+  salzburg: (c) => {
+    ell(c, 0, 4, 7, 2, '#f4f0e6', '#8a7a60')
+    ell(c, 0, 3.4, 5.6, 1.2, '#e8dcc4')
+    for (const [px, py, h, w] of [[-3.8, 3, 6.4, 2.8], [3.6, 3, 5.6, 2.6], [0, 2.4, 8.6, 3.4]] as const) {
+      poly(c, [px - w, py, px - w * 0.8, py - h * 0.5, px - w * 0.3, py - h * 0.85, px, py - h, px + w * 0.3, py - h * 0.85, px + w * 0.8, py - h * 0.5, px + w, py], '#f2d27a', '#8a5a14')
+      if (!halo) {
+        poly(c, [px - w * 0.5, py - h * 0.78, px, py - h, px + w * 0.5, py - h * 0.78, px, py - h * 0.62], '#c8862e')
+        lit(c, px - w * 0.3, py - h * 0.5, w * 0.35, h * 0.3, 'rgba(255,248,200,0.7)')
+        for (let i = 0; i < 4; i++) dab(c, px - w * 0.6 + i * w * 0.4, py - h * 0.3 - (i % 2) * h * 0.25, 0.4, 0.3, '#fffdf4')
+      }
+    }
+    if (!halo) {
+      // sugar dusting over the dish rim and a raspberry
+      for (let i = 0; i < 6; i++) dab(c, -5.6 + i * 2.2, 3.8, 0.5, 0.3, '#ffffff')
+      ell(c, 6, 2.6, 1.1, 1.1, '#c8283e', '#5a0e18')
+    }
+  },
+  // Bergen: kurutulmuş morina (klippfisk), başı kesik, ortadan açılıp düzleştirilmiş, tuz kristalleri; kuyruktan iple bağlı
+  bergen: (c) => {
+    poly(c, [-6.6, -3.6, -4.4, -2.4, -6.2, 0, -4.4, 2.4, -6.6, 4.2, 2.4, 3.2, 6, 1.4, 7.2, 3.4, 7.6, -3.2, 6, -1.4, 2, -3.2], '#e4d4ac', '#7a6638')
+    if (!halo) {
+      lit(c, -2.4, -1.8, 3.4, 1.2, 'rgba(255,248,214,0.6)')
+      // backbone and rib lines, golden dried edge, salt grains
+      line(c, [-4.6, 0, 6, 0.1], 0.6, '#b89a5a', false)
+      for (let i = 0; i < 5; i++) {
+        line(c, [-3.4 + i * 1.8, 0, -2.6 + i * 1.8, -2.2], 0.3, 'rgba(150,120,60,0.5)', false)
+        line(c, [-3.4 + i * 1.8, 0, -2.6 + i * 1.8, 2.2], 0.3, 'rgba(150,120,60,0.5)', false)
+      }
+      dab(c, -5.6, 0, 0.9, 2.6, 'rgba(184,70,50,0.55)')
+      for (const [sx, sy] of [[-1, -2.4], [2.4, 1.8], [4.2, -0.8], [-3.2, 2.4]] as const) dab(c, sx, sy, 0.4, 0.3, '#fffdf4')
+    }
+    // twine around the tail and the hanging loop
+    line(c, [6.2, -1.8, 6.2, 2.2], 0.6, '#8a6a3a')
+    line(c, [6.2, -1.8, 6.6, -5, 4.6, -6.6, 4.4, -4.6], 0.5, '#8a6a3a', false)
+  },
+  // Porto: Mavi Azulejo: kobalt-beyaz sırlı karo, çerçeveli dört yapraklı desen, köşelerde nokta, sırın parıltısı
+  porto: (c) => {
+    poly(c, [-7.4, -7.4, 7.4, -7.4, 7.4, 7.4, -7.4, 7.4], '#f6f2e6', '#2a4a8a')
+    poly(c, [-6.2, -6.2, 6.2, -6.2, 6.2, 6.2, -6.2, 6.2], '#fbf8ee', '#3a62b0')
+    ell(c, 0, 0, 1.8, 4.6, '#2f62b4')
+    ell(c, 0, 0, 4.6, 1.8, '#2f62b4')
+    ell(c, 0, 0, 1.3, 1.3, '#8ab0e8')
+    for (const [dx, dy] of [[-4.8, -4.8], [4.8, -4.8], [-4.8, 4.8], [4.8, 4.8]] as const) ell(c, dx, dy, 0.9, 0.9, '#3a62b0')
+    if (!halo) {
+      lit(c, -3.8, -5.2, 2.6, 0.7, 'rgba(255,255,250,0.85)')
+      dab(c, 4.6, 5, 1.4, 0.5, 'rgba(120,160,220,0.4)')
+    }
+  },
+  // Montevideo: mate kabağı ve gümüş bombilla: kahverengi kabak gövde, gümüş ağız bileziği, üstünde yeşil yerba ve eğik bombilla
+  montevideo: (c) => {
+    // calabash body
+    ell(c, 0, 1.8, 6, 5.6, '#a06a30', '#4a2a0e')
+    poly(c, [-3.6, -2.6, 3.6, -2.6, 4.6, -4, -4.6, -4, -5.2, -3.2], '#7a4a20', '#3a1e08')
+    // silver rim and the yerba surface
+    ell(c, 0, -3.6, 4.8, 1.5, '#cfd2d6', '#6a6e74')
+    ell(c, 0, -3.8, 3.8, 1, '#4e7a2e', '#24400e')
+    ell(c, -0.6, -3.9, 2, 0.5, '#7aa648')
+    // silver band around the belly and a leather-stitch line
+    line(c, [-5.4, 2, -2.4, 3.2, 2.4, 3.2, 5.4, 2], 0.7, '#b8bcc2', false)
+    // bombilla: straw that leans out of the mate, flat filter foot, a mouthpiece bulb
+    line(c, [-1.2, -3.4, 2.4, -8.6, 4.4, -10.4], 0.9, '#d8dce0')
+    ell(c, 4.8, -10.8, 1.1, 0.9, '#e6e8ea', '#7a7e84')
+    if (!halo) {
+      lit(c, -2.4, 0, 2, 2.6, 'rgba(255,214,150,0.55)')
+      line(c, [-0.8, -4.6, 2.2, -8.8], 0.3, 'rgba(255,255,255,0.85)', false)
+      dab(c, 2.6, 4.2, 2.6, 0.9, 'rgba(60,30,8,0.3)')
+      for (let i = 0; i < 4; i++) dab(c, -2.8 + i * 1.8, 2.8 + (i % 2) * 0.5, 0.3, 0.3, 'rgba(60,30,8,0.45)')
+    }
+  },
+  // Oaxaca: Mole Negro: yeşil sırlı kil çanak, içinde parlak kara mole sosu, üstünde susam, yanında tavuk budu, kırmızı biber ve kakao tanesi
+  oaxaca: (c) => {
+    c.save()
+    c.scale(0.72, 0.72)
+    c.translate(0, -0.5)
+    // clay cazuela: a wide bowl with a glazed green rim
+    poly(c, [-8, -1.4, 8, -1.4, 6.4, 5.4, 3, 7, -3, 7, -6.4, 5.4], '#b4603a', '#4a2008')
+    poly(c, [-8, -1.4, 8, -1.4, 7.6, 0.2, -7.6, 0.2], '#3a8a5a', '#144a2a')
+    ell(c, 0, -1.4, 8, 2.6, '#3a8a5a', '#144a2a')
+    // the sauce: glossy near-black mole with a sheen
+    ell(c, 0, -1.8, 6.6, 2, '#2a1410', '#120804')
+    ell(c, -2.2, -2.4, 2.4, 0.7, '#5a3426')
+    // chicken thigh half in the sauce
+    ell(c, 1.6, -3.4, 3.2, 2, '#c8803a', '#5a2c0c')
+    ell(c, 1.2, -4, 1.8, 0.8, '#e8a860')
+    line(c, [4.2, -3.8, 7.4, -5.8], 1.1, '#f0e0c0')
+    ell(c, 8, -6.2, 1, 0.9, '#f4ead0', '#8a7a58')
+    // sesame seeds over the sauce
+    for (const [dx, dy] of [[-4.2, -1.8], [-2.4, -0.8], [-0.4, -1.2], [-3.6, -2.8], [3.4, -1.2], [5, -2], [0.6, -2.2]] as const) dab(c, dx, dy, 0.45, 0.3, '#f4ead0')
+    // a red chili and a cacao pod beside the bowl
+    poly(c, [-10, 5.6, -6.8, 4.6, -4.6, 6, -7, 7.4], '#c8302a', '#5a0c0c')
+    line(c, [-10, 5.6, -11, 4.4], 0.7, '#3a6a2a', false)
+    ell(c, 9.4, 5.4, 1.8, 1.2, '#c8602a', '#5a2208')
+    if (!halo) {
+      lit(c, -5, 2.6, 1.6, 2.4, 'rgba(255,214,170,0.5)')
+      dab(c, 0, 7.6, 7, 1, 'rgba(60,30,8,0.28)')
+    }
+    c.restore()
+  },
+  // Vancouver: Nanaimo Barı: üç katlı pişirmesiz dilim: kakaolu bisküvi tabanı, sarı muhallebi kreması, üstte parlak çikolata; yanında akçaağaç yaprağı
+  vancouver: (c) => {
+    c.save()
+    c.scale(0.74, 0.74)
+    c.translate(3, 0)
+    // base layer: crumbly chocolate-graham crust with coconut crumbs
+    poly(c, [-9, 1.6, 7, 1.6, 7, 6.2, -9, 6.2], '#6a4026', '#2a1408')
+    poly(c, [7, 1.6, 10.6, -0.4, 10.6, 4.2, 7, 6.2], '#4a2a16', '#2a1408')
+    // middle layer: pale yellow custard
+    poly(c, [-9, -1.6, 7, -1.6, 7, 1.6, -9, 1.6], '#f0d060', '#8a6a10')
+    poly(c, [7, -1.6, 10.6, -3.6, 10.6, -0.4, 7, 1.6], '#c8a438', '#6a4c08')
+    // top layer: glossy dark chocolate, with a lit top face
+    poly(c, [-9, -4.2, 7, -4.2, 7, -1.6, -9, -1.6], '#3a1c10', '#1a0a04')
+    poly(c, [7, -4.2, 10.6, -6.2, 10.6, -3.6, 7, -1.6], '#2a1208', '#1a0a04')
+    poly(c, [-9, -4.2, 7, -4.2, 10.6, -6.2, -5.4, -6.2], '#5a301c', '#1a0a04')
+    // crumbs in the base, custard speckle, chocolate sheen
+    for (const [dx, dy] of [[-7.4, 3], [-4.6, 4.8], [-1.8, 3.2], [1.2, 5], [3.8, 3.4], [5.6, 4.8], [-6, 5.4], [0, 2.4]] as const) dab(c, dx, dy, 0.55, 0.4, '#a8704a')
+    for (const dx of [-6.4, -2.2, 2, 5.2]) dab(c, dx, 0, 0.4, 0.3, '#fff0a0')
+    line(c, [-8, -4.8, 2, -5.2, 6, -5.2], 0.6, 'rgba(255,220,190,0.55)', false)
+    // red maple leaf beside the bar
+    poly(c, [-13, 0.4, -12, 2.4, -10.2, 1.6, -11, 3.8, -9.6, 5, -11.8, 5.4, -11.6, 7.4, -13, 6, -14.6, 7.4, -14.4, 5.4, -16.6, 5, -15.2, 3.8, -16, 1.6, -14.2, 2.4], '#d8302a', '#6a1010')
+    line(c, [-13, 6, -13, 8.4], 0.5, '#6a1010', false)
+    if (!halo) {
+      lit(c, -7, 3.6, 1.6, 2, 'rgba(255,230,190,0.4)')
+      dab(c, 0, 8, 9, 1, 'rgba(40,20,8,0.28)')
+    }
+    c.restore()
+  },
+  // Shanghai: a two-tier bamboo steamer of xiaolongbao, the top dumpling pinched in pleats, steam curling up
+  sanghay: (c) => {
+    // drawn a little wide for the keepsake frame: shrink to fit
+    c.save()
+    c.scale(0.74, 0.74)
+    c.translate(0, 1.6)
+    ell(c, 0, 7, 8.8, 2.4, '#8a5e22', '#3a2208')
+    poly(c, [-8.4, 1.8, 8.4, 1.8, 8, 7, -8, 7], '#d8aa5a', '#6a4a1c')
+    poly(c, [-8.6, -3.4, 8.6, -3.4, 8.4, 2, -8.4, 2], '#e8c070', '#6a4a1c')
+    for (const bx of [-5.8, -2, 1.8, 5.6]) {
+      line(c, [bx, -3.2, bx, 1.8], 0.4, '#9a6a26', false)
+      line(c, [bx, 2.2, bx, 6.8], 0.4, '#8a5e22', false)
+    }
+    line(c, [-8.5, 2, 8.5, 2], 0.7, '#7a5420')
+    ell(c, 0, -3.6, 8.2, 2.3, '#f6ecd0', '#7a5a28')
+    // two dumplings: translucent skin, a ring of pleats gathered into a top knot
+    for (const [dx, dy, r] of [[-3.6, -5.6, 3.9], [3.8, -5, 3.4]] as const) {
+      ell(c, dx, dy, r, r * 0.72, '#fcf4e4', '#8a6a48')
+      for (let k = 0; k < 7; k++) {
+        const a = -2.5 + k * 0.62
+        line(c, [dx + Math.cos(a) * r * 0.8, dy - 1 + Math.sin(a) * r * 0.5, dx, dy - r * 0.78], 0.35, '#c8a880', false)
+      }
+      ell(c, dx, dy - r * 0.78, 0.7, 0.5, '#e8d4b4', '#8a6a48')
+      dab(c, dx - r * 0.35, dy - r * 0.15, r * 0.3, r * 0.2, 'rgba(255,255,255,0.7)')
+      dab(c, dx + r * 0.3, dy + r * 0.25, r * 0.4, r * 0.18, 'rgba(232,170,110,0.35)')
+    }
+    for (const [sx, ph] of [[-3, 0], [1.6, 1.6], [5.6, 3]] as const) {
+      line(c, [sx, -9, sx + Math.sin(ph) * 1.4, -11, sx - 1, -13, sx + Math.sin(ph + 1) * 1.2, -15], 0.7, 'rgba(236,240,244,0.8)', false)
+    }
+    lit(c, -6, -1, 0.8, 4, 'rgba(255,236,190,0.55)')
+    c.restore()
+  },
+  // Varanasi: a brass aarti lamp with five small flames on a round tray over a footed stem, marigold petals at its foot
+  varanasi: (c) => {
+    // drawn a little wide for the keepsake frame: shrink to fit
+    c.save()
+    c.scale(0.8, 0.8)
+    c.translate(0, -0.4)
+    ell(c, 0, 8, 5.4, 1.4, '#9a6a1c', '#3e2606')
+    poly(c, [-3.6, 8, 3.6, 8, 2, 5.4, -2, 5.4], '#d8a838', '#6a4608')
+    poly(c, [-1, 5.6, 1, 5.6, 1.2, 0.8, -1.2, 0.8], '#e4b848', '#6a4608')
+    ell(c, 0, 3.2, 2, 0.9, '#c8962c', '#6a4608')
+    ell(c, 0, 0.6, 8, 2.4, '#b88424', '#5a3a06')
+    ell(c, 0, -0.2, 7.6, 1.9, '#e8c050', '#7a5410')
+    for (const fx of [-5.4, -2.7, 0, 2.7, 5.4]) {
+      const fy = -0.8 - (fx === 0 ? 0.8 : 0)
+      ell(c, fx, fy, 0.9, 0.55, '#c8962c', '#5a3a06')
+      ell(c, fx, fy - 1.6, 0.9, 1.6, '#ffb830', '#b8501a')
+      ell(c, fx, fy - 1.2, 0.4, 0.9, '#fff0a0')
+    }
+    for (const [mx, my, col] of [[-7.6, 8.2, '#f08a1e'], [-5.6, 9, '#f4b830'], [6.2, 8.8, '#f08a1e'], [7.8, 7.8, '#f4b830']] as const) {
+      ell(c, mx, my, 1.7, 1.2, col, '#8a3e08')
+      ell(c, mx, my, 0.6, 0.4, '#c8501a')
+    }
+    lit(c, -4, -1.4, 3, 0.8, 'rgba(255,244,200,0.7)')
+    c.restore()
+  },
+  // Taipei: a white porcelain gaiwan (lidded tea bowl) with a blue cloud pattern on its saucer, a tea leaf and steam
+  taipei: (c) => {
+    // drawn a little wide for the keepsake frame: shrink to fit
+    c.save()
+    c.scale(0.84, 0.84)
+    c.translate(0, 0)
+    ell(c, 0, 7, 9, 2.2, '#e8eef2', '#4a5a6a')
+    ell(c, 0, 6.6, 6.2, 1.2, '#cfd8e0')
+    poly(c, [-7.4, -0.4, 7.4, -0.4, 5.8, 5.4, 3.8, 7, -3.8, 7, -5.8, 5.4], '#f6f8fa', '#4a5a6a')
+    for (const [cx, cy] of [[-3.8, 3], [0.6, 4.4], [4, 2.4]] as const) {
+      line(c, [cx - 1.2, cy, cx - 0.6, cy - 1.2, cx + 0.4, cy - 1.2, cx + 1, cy], 0.55, '#3a6ab0', false)
+      line(c, [cx - 0.6, cy + 0.6, cx + 0.8, cy + 0.6], 0.45, '#3a6ab0', false)
+    }
+    ell(c, 0, -0.6, 8, 2.1, '#f2f6f8', '#4a5a6a')
+    poly(c, [-6.4, -1, 6.4, -1, 3.4, -4.6, -3.4, -4.6], '#fbfdfe', '#4a5a6a')
+    ell(c, 0, -5, 3.4, 1.1, '#e4ecf0', '#4a5a6a')
+    ell(c, 0, -6.4, 1.2, 1.1, '#f6f8fa', '#4a5a6a')
+    line(c, [-5.6, -1.6, 5.6, -1.6], 0.5, '#3a6ab0', false)
+    // tea leaf and steam
+    poly(c, [5.6, 7.6, 7.6, 5.4, 9.6, 6.4, 8.6, 8.8, 6.4, 9], '#58a050', '#1e4a1a')
+    line(c, [6, 8.4, 9, 6.6], 0.4, '#1e4a1a', false)
+    for (const [sx, ph] of [[-2.4, 0], [1.4, 1.5]] as const) {
+      line(c, [sx, -8, sx + Math.sin(ph) * 1.2, -10, sx - 0.8, -12, sx + Math.sin(ph + 1) * 1.2, -14], 0.7, 'rgba(236,240,244,0.8)', false)
+    }
+    lit(c, -5.4, 1.4, 0.8, 3.4, 'rgba(255,255,255,0.7)')
+    c.restore()
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

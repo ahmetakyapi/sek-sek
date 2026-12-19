@@ -17,11 +17,12 @@ import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
 import { kumOrder, kumWeek } from '@/lib/kumsaati'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
+import { DAILY_PLUS_FROM, PLUS_HEAD, PLUS_NAME, plusOpen, plusToday, type PlusMode } from '@/lib/dailyPlus'
 import styles from './Progress.module.css'
 import board from './Leaderboard.module.css'
 
 /** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası, etkinliği, kum saati ya da şehri, ayın sezonu ya da gezgini */
-export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur' | 'aynatur'
+export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'gunluk-a' | 'gunluk-r' | 'gunluk-x' | 'gunluk-t' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur' | 'aynatur'
 
 interface Row {
   name: string
@@ -317,7 +318,9 @@ function BoardResults({
         `${t('{p} puan', { p: n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR') })} · ${formatTime(n(r.timeMs))}`,
       ]
     // speedrun: süre ve düşüş (%100'de her şey alındı, turda otuz şehir)
-    if (kind === 'yuzde' || kind === 'tur' || kind === 'aynatur' || kind === 'gunluk-m' || kind === 'gunluk-b' || kind === 'kural' || kind === 'bossrush') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
+    if (kind === 'yuzde' || kind === 'tur' || kind === 'aynatur' || kind === 'gunluk-m' || kind === 'gunluk-b' || kind === 'gunluk-a' || kind === 'gunluk-r' || kind === 'kural' || kind === 'bossrush') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
+    // Günün Çeşitleri: Çeşni ve Hasat'ta toplananlar çiplerde
+    if (kind === 'gunluk-x' || kind === 'gunluk-t') return [formatTime(n(r.timeMs)), [`✕${n(r.deaths)}`, `${n(r.keeps)}/3`, n(r.stamps) ? t('Pul') : '', n(r.charms) ? t('Nazar') : ''].filter(Boolean).join(' · ') + plays]
     // net süre günü: ana değer net süre, çiplerde toplananlar ve ham süre
     if (kind === 'gunluk' && dailyNet(day) && r.rawMs !== undefined)
       return [formatTime(n(r.timeMs)), [`✕${n(r.deaths)}`, `${n(r.keeps)}/3`, n(r.stamps) ? t('Pul') : '', n(r.charms) ? t('Nazar') : '', t('ham {time}', { time: formatTime(n(r.rawMs)) })].filter(Boolean).join(' · ') + plays]
@@ -703,7 +706,7 @@ export default function ScoreBoard({
         : tab === 'speedrun'
           ? [['', '%100'], ['tur', t('Tam Tur')], ['aynatur', t('Ayna Tam Tur')]]
           : tab === 'gunluk'
-            ? [['', t('Meydan Okuma')], ['m', t('Mücadele')], ['b', t('Boss')], ['s', t('Sezon')], ['h', t('Haftanın Şehri')], ['a', t('Ayın Gezgini')]]
+            ? [['', t('Meydan Okuma')], ['m', t('Mücadele')], ['b', t('Boss')], ['pa', t('Ayna')], ['pr', t('Boss Üçlüsü')], ['px', t('Çeşni')], ['pt', t('Hasat')], ['s', t('Sezon')], ['h', t('Haftanın Şehri')], ['a', t('Ayın Gezgini')]]
             : tab === 'modlar'
               ? [['', t('Kurallı Koşu')], ['rush', t('Boss Rush')], ['etkinlik', t('Etkinlik')], ['kumsaati', t('Kum Saati')]]
               : []
@@ -719,6 +722,9 @@ export default function ScoreBoard({
   const ruleNow = ruleList.includes(rule) ? rule : ruleList[0]
   const noFriends = hasFriends && !friends?.length && (tab === 'arkadaslar' || (onlyFriends && tab !== 'koleksiyon'))
   /** Sezon ve Etkinlik: bu dönem ya da bir önceki */
+  const plusSort: PlusMode | null = tab === 'gunluk' ? ({ pa: 'ayna', pr: 'boss3', px: 'cesni', pt: 'hasat' } as Record<string, PlusMode>)[sort] ?? null : null
+  const plusInfo = plusSort && plusOpen(day) ? plusToday(plusSort, day, ALL_LEVELS, LEVELS) : null
+  const plusCityOf = plusInfo ? ALL_LEVELS.find((l) => l.id === plusInfo.levelIds[0]) : undefined
   const season = tab === 'gunluk' && sort === 's'
   /** Haftanın Şehri (h) ve Ayın Gezgini (a): Sezon gibi dönem tabloları (sunucuda şehir koşusundan türer) */
   const weekCity = tab === 'gunluk' && sort === 'h'
@@ -766,6 +772,8 @@ export default function ScoreBoard({
               ? t('Herkes için aynı şehir, bütün hafta serbest tekrar: o hafta koşulan en iyi süren sayılır.')
               : traveler
               ? t('Bu ay bitirdiğin her farklı şehir bir sayılır; eşitlikte şehir puanlarının toplamı.')
+              : plusSort
+              ? t(plusSort === 'ayna' ? 'Şehir aynada, serbest tekrar: en iyi süren sayılır.' : plusSort === 'boss3' ? 'Üç boss arka arkaya, serbest tekrar: en iyi toplam süre sayılır.' : plusSort === 'cesni' ? 'Günün şehri ek kuralla: skor günlük net skor × çarpan, serbest tekrar.' : 'Her şey iki kat indirimle: en düşük skor önde, serbest tekrar.')
               : sort === 'm'
               ? t('Herkes için aynı kesit, serbest tekrar: en iyi süren sayılır.')
               : sort === 'b'
@@ -781,7 +789,7 @@ export default function ScoreBoard({
                 : t('Şehir ve kural seç: her kuralın kendi tablosu var. Skor süreye cezalar eklenerek hesaplanır.')
               : ''
   const friendFilter = tab !== 'koleksiyon' && tab !== 'arkadaslar' && hasFriends
-  const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' || sort === 'aynatur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : season ? 'sezon' : weekCity ? 'haftasehir' : traveler ? 'ayin' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : kumTab ? 'kumsaati' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
+  const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' || sort === 'aynatur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : plusSort ? (PLUS_HEAD[plusSort] as BoardKind) : season ? 'sezon' : weekCity ? 'haftasehir' : traveler ? 'ayin' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : kumTab ? 'kumsaati' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
   const boardTitle =
     tab === 'city' || (tab === 'speedrun' && !sort)
       ? displayName(lv)
@@ -800,6 +808,8 @@ export default function ScoreBoard({
                 ? t('Haftanın Şehri')
                 : traveler
                 ? t('Ayın Gezgini')
+                : plusSort
+                ? t(PLUS_NAME[plusSort])
                 : sort === 'm'
                 ? t('Günün Mücadelesi')
                 : sort === 'b'
@@ -940,15 +950,15 @@ export default function ScoreBoard({
       ) : tab === 'gunluk' ? (
         <div className={`${board.daily} mt-2.5 flex items-center gap-3 border-2 border-gold/70 bg-gold/5 px-3 py-2 short:mt-1.5 short:py-1`}>
           <span className="flex h-11 w-11 max-[430px]:hidden shrink-0 items-center justify-center rounded-full bg-[#221f4a] shadow-[0_0_0_2px_#d9a441]">
-            <ItemIcon city={sort === 'm' ? miniLv.city : sort === 'b' ? bossLv.city : dailyLevel.city} taken size={30} />
+            <ItemIcon city={sort === 'm' ? miniLv.city : sort === 'b' ? bossLv.city : plusCityOf ? plusCityOf.city : dailyLevel.city} taken size={30} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold text-gold">{sort === 'm' ? t('Günün Mücadelesi') : sort === 'b' ? t('Günün Boss’u') : t(dRule.name)}</p>
-            <p className="truncate font-display text-lg leading-tight text-cream">{sort === 'm' ? `${t(miniC.name)} · ${miniLv.name}` : sort === 'b' ? `${lng === 'en' ? bossDef.nameEn : bossDef.name} · ${bossLv.name}` : displayName(dailyLevel)}</p>
-            <p className="text-[13px] leading-snug text-muted max-sm:line-clamp-2 short:hidden">{sort === 'm' ? t('Kısa ve sert kesit: en hızlı varan önde.') : sort === 'b' ? t('Boss’un üç işaretini oku, yorulunca üstüne bas.') : `${t(dRule.text)}${extraMissing(daily.rule, day) ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, day) })}` : dailyNet(day) ? ` ${t('Her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })}` : ''}`}</p>
+            <p className="text-[13px] font-bold text-gold">{sort === 'm' ? t('Günün Mücadelesi') : sort === 'b' ? t('Günün Boss’u') : plusSort ? t(PLUS_NAME[plusSort]) : t(dRule.name)}</p>
+            <p className="truncate font-display text-lg leading-tight text-cream">{sort === 'm' ? `${t(miniC.name)} · ${miniLv.name}` : sort === 'b' ? `${lng === 'en' ? bossDef.nameEn : bossDef.name} · ${bossLv.name}` : plusSort ? (plusInfo ? plusInfo.levelIds.map((id) => ALL_LEVELS.find((l) => l.id === id)!.name).join(' · ') : t('{date} Tarihinde Açılır', { date: dayLabel(DAILY_PLUS_FROM, today, lng === 'en' ? 'en' : 'tr').date })) : displayName(dailyLevel)}</p>
+            <p className="text-[13px] leading-snug text-muted max-sm:line-clamp-2 short:hidden">{sort === 'm' ? t('Kısa ve sert kesit: en hızlı varan önde.') : sort === 'b' ? t('Boss’un üç işaretini oku, yorulunca üstüne bas.') : plusSort ? t('Günün Çeşitleri: Günlük Meydan Okuma’nın serbest tekrarlı ek koşuları.') : `${t(dRule.text)}${extraMissing(daily.rule, day) ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, day) })}` : dailyNet(day) ? ` ${t('Her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })}` : ''}`}</p>
           </div>
           <div className="flex shrink-0 flex-col gap-1.5">
-            {day === today && (sort === 'm' ? onMini : sort === 'b' ? onBoss : onDaily) ? (
+            {day === today && !plusSort && (sort === 'm' ? onMini : sort === 'b' ? onBoss : onDaily) ? (
               <button className="pixel-btn primary justify-center px-3 py-1.5 text-[13px]" onClick={sort === 'm' ? onMini : sort === 'b' ? onBoss : onDaily}>
                 {ic(t('▶ Oyna'))}
               </button>

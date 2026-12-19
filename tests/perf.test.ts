@@ -3,7 +3,7 @@
  * DPR 3 telefonlarda kare kaçırtıyordu. Kare kaçırmanın tarayıcıdaki kanıtı scripts/verify-perf.cjs.
  */
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PIXEL_BUDGET, backingDpr } from '../game/render'
 import { fitSurface, FramePressure } from '../game/graphics'
 import { cloudPart, normalizeSave } from '../lib/storage'
@@ -13,6 +13,7 @@ import { drawEnemy } from '../game/enemyDraw'
 import { TerrainHD } from '../game/terrainDraw'
 import { LEVELS } from '../game/levels'
 import { World } from '../game/sim'
+import { Sound } from '../game/audio'
 
 const SCREENS: [string, number, number, number][] = [
   ['MacBook Retina', 1512, 860, 2],
@@ -158,5 +159,53 @@ describe('hareket ve tehlike çizimi', () => {
       const w = new World({ ...LEVELS[0], map: ['       ', '##' + symbol + '  ##', '##   ##', '##   ##'] })
       expect(new TerrainHD(w, 'istanbul', 2).pitRuns, symbol).toMatchObject([{ a: 3, b: 4, top: 1, h: 4, rightTop: 1 }])
     }
+  })
+})
+
+describe('şehir başlangıcı donmaz (ilk kare önbellekleri parça parça kurulur)', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  // The first tap used to generate ~1.1M noise/impulse samples inside the click handler (measured 80-126 ms at 1x CPU,
+  // 4x slower on a phone). Big buffers now come from their own tasks right after the tap.
+  it('ses kilidi ilk dokunuşta büyük gürültü ve yankı tamponlarını eş zamanlı üretmez', () => {
+    vi.useFakeTimers()
+    const rate = 48000
+    const sizes: number[] = []
+    const node = (): unknown => new Proxy(function () {}, { get: (_t, k) => (k === 'connect' ? () => node() : node()), set: () => true, apply: () => node() })
+    class FakeContext {
+      sampleRate = rate
+      currentTime = 0
+      state = 'running'
+      destination = node()
+      createBuffer(ch: number, len: number) {
+        sizes.push(ch * len)
+        return { getChannelData: () => new Float32Array(len) }
+      }
+      createBufferSource = () => node()
+      createConvolver = () => ({ buffer: null as unknown, connect: () => node() })
+      constructor() {
+        return new Proxy(this, { get: (t, k) => (k in t ? (t as never)[k] : () => node()) })
+      }
+    }
+    vi.stubGlobal('window', { AudioContext: FakeContext })
+    vi.stubGlobal('navigator', {})
+    new Sound().unlock()
+    const sync = sizes.reduce((a, b) => a + b, 0)
+    expect(sync).toBeLessThan(150_000)
+    vi.runAllTimers()
+    // the deferred work still happens: 3.6 s reverb impulse + two 4 s noise loops
+    expect(sizes.reduce((a, b) => a + b, 0) - sync).toBeGreaterThan(1_000_000)
+  })
+
+  it('oyun döngüsü başlık ekranında ısınır, yeni bölümü ısınma bitene dek çizmez; setLevel aynı şehrin katmanlarını korur', () => {
+    const game = readFileSync('components/Game.tsx', 'utf8')
+    expect(game).toMatch(/if \(sc === 'title'\) renderer\.warmStep\(\)/)
+    expect(game).toMatch(/sc !== 'play' && sc !== 'photo' && !renderer\.warmStep\(\)\) return/)
+    const render = readFileSync('game/render.ts', 'utf8')
+    expect(render).toMatch(/warmStep\(\): boolean/)
+    expect(render).toMatch(/prevCity === this\.city && prevArt === /)
   })
 })

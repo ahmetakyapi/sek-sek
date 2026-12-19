@@ -49,7 +49,7 @@ describe('Mücadele hedefleri', () => {
       expect(challengeGroup(list[0])).toBe(list)
       const stars = list.map((c) => courseStars(c, list))
       expect(stars).toEqual([...stars].sort())
-      if (tier !== 'usta' && tier !== 'kesit') {
+      if (tier !== 'usta' && tier !== 'kesit' && tier !== 'akis') {
         expect(challengeTargets(list, new Set(list.map((c) => c.level)), {}).fresh).toEqual([])
       }
     }

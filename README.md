@@ -2,7 +2,7 @@
 
 # Sek-Sek · Şehir Şehir Anadolu
 
-**126 şehir · 378 hatıra · 7 yolcu**
+**136 şehir · 408 hatıra · 7 yolcu**
 
 [**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/duzenle) · [Topluluk Haritaları](https://sek-sek.vercel.app/haritalar) · [Sıralama](https://sek-sek.vercel.app/siralama)
 
@@ -31,19 +31,19 @@ Her defterde bir şehri bitirdiğinde sıradaki açılıyor. Aşağıdaki görse
 </td>
 <td width="50%" valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/sehirler/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
-<br><strong>Avrupa · 18 şehir</strong><br>
+<br><strong>Avrupa · 22 şehir</strong><br>
 Atina’da Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=newyork"><img src="public/sehirler/newyork.webp" alt="Amerika Defteri’ni New York’ta aç" width="100%"></a>
-<br><strong>Amerika · 13 şehir</strong><br>
+<br><strong>Amerika · 16 şehir</strong><br>
 New York’ta yangın merdiveninin altına gelince biraz bekle. Merdiven inince zıpla, tutun ve çatıya çık.
 </td>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=tokyo"><img src="public/sehirler/tokyo.webp" alt="Asya Defteri’ni Tokyo’da aç" width="100%"></a>
-<br><strong>Asya · 14 şehir</strong><br>
+<br><strong>Asya · 17 şehir</strong><br>
 Tokyo’da Asakusa’nın dükkân damlarından tapınağa geç. Beş katlı pagodaya saçaktan saçağa tırman.
 </td>
 </tr>
@@ -64,6 +64,8 @@ Viyana’da aynı dikkat bu kez balo salonunda işine yarıyor. Valsin her üç 
 
 Her şehirde **üç hatıra** bulabilirsin. Her biri o şehre dair bir bilgi kartı açar.
 Yol üstünde insanlarla konuş. Kimi bir kestirmeyi tarif eder, kimi gizli pulun yerini sezdirir.
+Yeni şehirlerde ışık huzmesi bulmacası seni bekler: lambanın ışını dönen aynayla alıcıya ulaşınca kapı açılır.
+Tahterevalli tahtanın yüksek ucuna sert inersen karşıya fırlatır, usulca basarsan yatar.
 Meydan kapısından sonra şehre özgü bir bulmaca, saklı bir nazar boncuğu ve bir boss seni bekler.
 Boss’un işaretini izle, saldırıyı atlat ve yorulduğunda üstüne zıpla.
 
@@ -87,6 +89,8 @@ Yol boyunca beş kişi daha aralarına katılır. Mağazada her yolcunun kıyafe
 - **Hikâye Gezisi** ile şehir insanlarını dinle ve defterin eksik sayfalarını tamamla. Manzarayı izlemek için **Sakin Gezi**’yi seç.
 - **Co-op** ile aynı ekranda birbirinizi kurtarın. **Düello** ile bölünmüş ekranda yarışın.
 - **Günlük Meydan Okuma**, **Günün Üçlüsü** ve **Haftalık Turnuva** ile sürelerini diğer oyuncularınkilerle karşılaştır.
+- Günlük Meydan Okuma’nın yanında dört çeşit daha var: **Günün Aynası**, **Boss Üçlüsü**, **Günün Çeşnisi** ve **Hasat**. Hepsi 21 Aralık 2026’da açılır. Haftalık Turnuva’nın yanında **Turnuva Serisi** de sıralanır.
+- **Akış**: duvar, baca, dash ve halat hamlelerini yere inmeden art arda yaparsan kombo sayacı dolar. **Akış Parkurları** bu zinciri sınar.
 - **Boss Rush**, **Ayna Yolu**, **Speedrun** ve **Sinir Bozucu** modlarında farklı kurallar dene.
 - [**Bölüm Düzenleyici**](https://sek-sek.vercel.app/duzenle) ile kendi haritanı çiz, çözücüyle sına ve bağlantısını arkadaşlarına gönder.
 
@@ -214,7 +218,7 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 </details>
 
 <details>
-<summary><strong>Avrupa Defteri · Atina’dan Krakov’a 18 şehir</strong></summary>
+<summary><strong>Avrupa Defteri · Atina’dan Porto’ya 22 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -236,11 +240,15 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 16 | Dubrovnik · Kaldırma köprüsü, ıslak taş, saat kulesi ve teleferik | Hırvatistan | Çok Zor | Stradun’un kaygan taşı ve Saat Kulesi’nin dişlisi, Srđ’de teleferik ipi | Karamelli Rozata |
 | 17 | Sevilla · Giralda’nın rampaları, çini köprüler ve ahşap mantarlar | İspanya | Çok Zor | Giralda’nın rampaları ve Las Setas’ın bambu yayları, flamenko tablaosunda vals | Sevilla Portakalı |
 | 18 | Krakov · Rynek’in bacaları, Mariacki’nin hejnał’ı, Wawel’in ejderi, tuz madeni ve Vistül | Polonya | Çok Zor | Mariacki’nin saat çarkı ve hejnał’ın dört notası, Wieliczka’nın vagonu, lamba kolu | Krakov Simidi |
+| 19 | Floransa · Işık kapıları, Arno üstünde ritim taşları ve Duomo kubbesi | İtalya | Çok Zor | Signoria’da ışın ve ayna, Ponte Vecchio’da ritim taşları, Uffizi’nin ayna kapıları, Duomo’nun sarkaç halatları | Pietra Dura Kutusu |
+| 20 | Salzburg · Demir tabelalar, kale teleferiği ve tuz madeni | Avusturya | Çok Zor | Getreidegasse’de tahterevalli, Hohensalzburg’un füniküleri, Hallein tuz madeninin kayan bantları | Nockerl Tatlısı |
+| 21 | Bergen · Balık pazarı, ıslak Bryggen iskeleleri ve tahterevalli tahtalar | Norveç | Çok Zor | Bryggen’in ıslak iskeleleri ve tahterevalli tahtaları, gelgitte yüzme | Kurutulmuş Morina |
+| 22 | Porto · Ribeira rıhtımı, azulejo salonu ve fener ışığı | Portekiz | Çok Zor | Azulejo salonunda ışın ve ayna, Ribeira rıhtımı | Mavi Azulejo |
 
 </details>
 
 <details>
-<summary><strong>Amerika Defteri · New York’tan Valparaíso’ya 13 şehir</strong></summary>
+<summary><strong>Amerika Defteri · New York’tan Vancouver’a 16 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -257,11 +265,14 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 11 | Québec · Fünikülerle çıkılan surlar, buz kanosu ve kış karnavalı | Kanada | Çok Zor | Dufferin Terası’na fünikülerle çıkış, Frontenac’ın kızak yolu | Akçaağaç Şekerlemesi |
 | 12 | Cartagena · Surlar, renkli balkonlar ve gemi halatları | Kolombiya | Çok Zor | Las Murallas’ın ters sallanan halatları, Saat Kulesi’nde katır arabası | Hindistan Cevizli Cocada |
 | 13 | Valparaíso · Tepelere tırmanan ascensor’lar, duvar resimleri ve rıhtımda rüzgâr | Şili | Çok Zor | Cerro Concepción’un kabinleri ve Puerto’nun troleybüsü | Valpo Alfajoru |
+| 14 | Montevideo · Rambla’da tahterevalli, candombe ritmi ve Cerro’nun feneri | Uruguay | Çok Zor | Rambla’da tahterevalli, Barrio Sur’da candombe ritim taşları, Cerro’nun füniker ve sarkaç halatı | Mate Kabağı |
+| 15 | Oaxaca · Işık, ayna ve Monte Albán | Meksika | Çok Zor | Zócalo’da ışın ve ayna, Hierve el Agua’da sarkaç halat, Monte Albán’ın ayna galerisi | Mole Negro |
+| 16 | Vancouver · Buhar Saati, Deniz Uçağı İskelesi, Sarkaç Halat ve Tahterevalli Köprüler | Kanada | Çok Zor | Gastown’da buhar saatinin ritim taşları, Deniz Uçağı İskelesi’nde tahterevalli, Capilano’da sarkaç halat | Nanaimo Barı |
 
 </details>
 
 <details>
-<summary><strong>Asya Defteri · Tokyo’dan Dubai’ye 14 şehir</strong></summary>
+<summary><strong>Asya Defteri · Tokyo’dan Taipei’ye 17 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -279,6 +290,9 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 12 | Hanoi · Motosiklet akışı, Tren Sokağı ve kaplumbağa gölü | Vietnam | Çok Zor | Eski Mahalle’nin yürüyen bantları, Hoàn Kiếm Gölü’nde tekne ve Kaplumbağa Kulesi | Yumurtalı Kahve |
 | 13 | İsfahan · Çarşı bacaları, çini kubbeler ve havuzda yansıyan sütunlar | İran | Çok Zor | Nakş-ı Cihan’ın ritim taşları ve Si-o-se-pol’de tekne, Çehel Sütun’un gün ve gölge evreni | Fıstıklı Gaz |
 | 14 | Dubai · Barjeel kuleleri, abralar, bir çerçeve ve dans eden çeşmeler | Birleşik Arap Emirlikleri | Çok Zor | Dubai Creek’te abra, Dubai Çerçevesi’nin cam köprüsü ve Burj Khalifa’nın çeşme yayları | Hurma Şuruplu Lokma |
+| 15 | Şanghay · Bund’un Işık Kapıları, Pudong Kuleleri ve Yu Bahçesi’nin Dokuz Dönümlü Köprüsü | Çin | Çok Zor | Pudong şantiyesinde tokmaklar, Yu Bahçesi’nde ayna ve çatlayan köprü, Maglev treni | Çorba Mantısı |
+| 16 | Varanasi · Gat basamakları, kandil ışığı ve çatılarda uçurtma | Hindistan | Çok Zor | Gatlarda ışın ve ayna, nehirde tekneler, çatıda uçurtma halatları | Pirinç Kandil |
+| 17 | Taipei · Gece pazarı, gondol ve 101 | Tayvan | Çok Zor | Gece pazarı, gondol ve 101’in sarkaçlı tepesi | Çay Kâsesi |
 
 </details>
 

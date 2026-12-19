@@ -49,6 +49,11 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   Ölçüm notu: yazılımla boyayan başsız tarayıcıda `paintRim` (~2 ms, karenin dörtte biri) bölge küçültme ve koyu halenin yarım çözünürlüğüyle düşmedi
   (bedel kopya sayısından ve tuval anlık görüntüsünden, alandan değil); denemeye değmez. Kathmandu'da düşman kalabalığında görülen 30 ms'lik art arda kareler
   hiçbir `draw*` yöntemiyle ilişkili çıkmadı (`restore <- overlay` yazılımla boyama bedeli), gerçek cihazda ölçülmeden dokunma.
+- **Şehir başlangıcı donmaz (18 Aralık 2026, profil).** Ses kilidi ilk dokunuşta ~1,1 milyon örneklik gürültü/yankı tamponunu üretiyordu (80-126 ms, 4× CPU'da 4 kat) ve ilk kare
+  katmanları, gökyüzünü, prop önbelleklerini ve zemin hücrelerini tek karede kuruyordu (kopenhag 130 ms, 4× CPU'da 315-415 ms). Şimdi `Sound.unlock` büyük tamponları ayrı görevlerde doldurur;
+  `Renderer.warmStep()` başlık ekranında boşta, menü ekranlarında yeni bölümün ilk çiziminden önce parça parça çalışır (sky rengi → katmanlar → gökyüzü → dt=0 çizim); aynı şehrin yeniden
+  başlatılması katmanları korur. Yeni önbellekli ilk-kare işi eklersen `warmStep` basamağına koy. Ölçüm: headless Chromium'da yazılımla çizim ~30 fps verir (`(program)` = tuval boyama); gerçek
+  GPU'yu `--use-angle=metal --enable-gpu-rasterization` ile aç, CPU'yu CDP `Emulation.setCPUThrottlingRate` 4 ile yavaşlat.
 - **Kare içinde ağır iş yok.** 120 Hz'de bütün kare 8 ms'dir. Pahalı çizim (zemin) önceden, küçük parçalar hâlinde ve
   süre bütçesiyle yapılır (`terrainDraw.ts` WARM_MS). Yeni önbellekli çizim eklersen aynı yolu izle.
 - **Hareketli her şey ara değerlenir** (`capture()` / `blend()`), yoksa yüksek Hz'de titrer.
@@ -58,7 +63,12 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   yeniden doğuşta kamera bölümü taramaz, yeni yere sıçrar (`render.ts` `respawn`).
 - **Dokunmatik** (`components/TouchControls.tsx`): joystick parmağın indiği yerde açılır, bölgeye göre konumlanır, merkez
   parmağın peşinden gelir, dört yön gösterir; sağ yarının alt %62'si DASH dairesi dışında bütünüyle ZIPLA'dır.
-- **Kamera telefonda sakin.** Bakış payı ekrana orantılı (`CAM.leadMax`), dönüşte yumuşakça kayar (`leadKeep`); ölü bölge
+- **Kamera en-boy oranına uyar (18 Aralık 2026).** `frameShape(vw, vh)`: dikey ekranda bakış payı ekranın ~%16'sı ve karakter %46'da (alt kontroller),
+  geniş yatayda %8,5, normal yatayda %7 / %55. Bakış payı kritik sönümlü yayla (`leadSpring`) kayar, tersine bakış `turnHold` (0,12 sn) sürmedikçe dönmez;
+  baca (`inChimney`) ve tırmanışta `cam.climb` ile yukarı açılır, karakter bandın dışına çıkınca (`cam.chase`) dikey takip çevikleşir ve hıza göre önden gider;
+  hızlı düşüşte alt bant yükselir; ışın alıcısı yakındayken kadraja girer (`poiShift`); uzak doğuş/portalda kadraj kesilir ve kısa karartıdan açılır (`cutTarget`, `CAM.cutFade`).
+  Dash'te takip üssü anlık kalır (yumuşatmak dash bitişinde karakteri ekranda 2 px geri çöktürüyordu; denendi). Azaltılmış harekette (`still`) bakış payı yarıya iner, ışın kadrajı kapanır.
+- **Kamera telefonda sakin.** Bakış payı ekrana orantılı (`frameShape`), dönüşte yumuşakça kayar (`leadSpring`); ölü bölge
   kameraya değil hedefe uygulanır (`anchor`): ufak adımlar ve eşikte titreyen joystick kadrajı oynatmaz. Joystick'in yön eşiği
   pay ile çalışır (basmak 0,28, bırakmak 0,18). Sarsıntı küçük ekranda orana göre küçülür.
 - **Efekt sesleri yumuşak.** Efekt dizileri setTimeout'la değil ses saatine (`at`) göre zamanlanır. Kare ve testere dalga efektte kullanılmaz (bip, yapışkan tuş uyarısı gibi duyuluyordu); efektler

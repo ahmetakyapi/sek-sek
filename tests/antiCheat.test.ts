@@ -5,9 +5,10 @@ import { record } from '../game/ghost'
 import { LEVELS } from '../game/levels'
 import { BELT, FAST_RUN, NITRO, PHYS, World, restore, snapshot } from '../game/sim'
 import { mirrorLevel } from '../game/mirror'
-import { VMAX_X, ghostProblem, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
+import { BOSS_FLOOR_MS, VMAX_X, ghostProblem, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
 import { dailyRun, tournamentIds } from '../lib/extras'
 import { ALL_LEVELS } from '../game/levels'
+import { GAUNTLET_SIZE, harvestCity, mirrorDaily } from '../lib/dailyPlus'
 import { holdPlates, runMacro, solve } from '../scripts/solver'
 
 /**
@@ -128,5 +129,32 @@ describe('hile önleme: hayalet', () => {
     const twice = [...half, ...real]
     expect(ghostProblem(level, twice, 1)).toBeNull()
     expect(ghostProblem(level, twice, 0)).toMatch(/düşüş/)
+  })
+})
+
+/** Günün Çeşitleri'nin alt sınırları (lib/dailyPlus.ts): her çeşidin kendi tablosu, kendi şehri */
+describe('Günün Çeşitleri alt sınırı', () => {
+  const day = '2026-12-23'
+  const lv = (id: string) => ALL_LEVELS.find((l) => l.id === id)!
+
+  it('Ayna aynalı haritanın, Çeşni günün şehrinin, Hasat kendi şehrinin yolundan kısa kabul etmez', () => {
+    const mirror = mirrorDaily(day, ALL_LEVELS)!
+    expect(minScoreMs(`gunluk-a:${day}`)).toBe(minTimeMs(mirrorLevel(lv(mirror))))
+    expect(minScoreMs(`gunluk-a:${day}`)).toBeGreaterThan(3000)
+    expect(minScoreMs(`gunluk-x:${day}`)).toBe(minTimeMs(lv(dailyRun(day, ALL_LEVELS).levelId)))
+    expect(minScoreMs(`gunluk-t:${day}`)).toBe(minTimeMs(lv(harvestCity(day, ALL_LEVELS))))
+    expect(minScoreMs(`gunluk-t:${day}`)).toBeGreaterThan(3000)
+  })
+
+  it('Boss Üçlüsü üç arena için sabit alt sınır: tek arenanın üç katı', () => {
+    expect(minScoreMs(`gunluk-r:${day}`)).toBe(BOSS_FLOOR_MS * GAUNTLET_SIZE)
+    expect(minScoreMs(`gunluk-r:${day}`)).toBeGreaterThan(minScoreMs(`gunluk-b:${day}`))
+  })
+
+  it('çeşit açılmadan önceki günde hiçbir süre kabul edilmez (Infinity)', () => {
+    for (const head of ['gunluk-a', 'gunluk-r', 'gunluk-x', 'gunluk-t']) {
+      expect(minScoreMs(`${head}:2026-12-20`)).toBe(Infinity)
+      expect(Number.isFinite(minScoreMs(`${head}:2026-12-21`))).toBe(true)
+    }
   })
 })

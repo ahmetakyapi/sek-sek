@@ -22,7 +22,8 @@ import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/kumsaati'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
-import { DAILY_RULES, dailyNet, extraMissing, missingFor, PICKUP_SECONDS, ruleText, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
+import { DAILY_PLUS_FROM, plusOpen } from '@/lib/dailyPlus'
+import { DAILY_RULES, dayLabel, dailyNet, extraMissing, missingFor, PICKUP_SECONDS, ruleText, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatSec, formatTime } from '@/lib/storage'
 import { lastMode, markIntroSeen, rememberCity, rememberMode, seenIntros, type LastMode } from '@/lib/recentCities'
@@ -79,6 +80,8 @@ export function ModesHub({
   onDaily,
   onDailyBoard,
   trio,
+  onPlus,
+  plusDone,
   onMini,
   onBoss,
   onBoard,
@@ -151,6 +154,10 @@ export function ModesHub({
   onDailyBoard: () => void
   /** Günün Üçlüsü'nün cihazdaki izi: bugünün mücadele ve boss süreleri, tamamlanan Üçlü sayısı */
   trio: TrioMark | null
+  /** Günün Çeşitleri ekranını aç */
+  onPlus: () => void
+  /** bugün biten çeşit sayısı (0-4) */
+  plusDone: number
   onMini: () => void
   onBoss: () => void
   /** Skor Tablosu'nu ilgili sekmede açar: sekme, alt seçim ve (kural tablosu için) kural */
@@ -278,6 +285,7 @@ export function ModesHub({
   const open: Record<ModeId, boolean> = {
     daily: true,
     trio: true,
+    plus: true,
     tournament: true,
     event: true,
     rules: rulesOpen,
@@ -312,6 +320,7 @@ export function ModesHub({
   const actions: Record<ModeId, () => void> = {
     daily: onDaily,
     trio: trioOpen,
+    plus: onPlus,
     tournament: go('tournament', onTournament),
     event: onEvent,
     rules: go('rules', onRules),
@@ -357,7 +366,7 @@ export function ModesHub({
   const kupaWon = kupa.tally.regions
   const recs = searching || sheet
     ? []
-    : recommend({ cities: citiesDone, ruleRecords: ruleCount, bossesBeaten, rushNeeds, rushPlayed: !!rushBest, dailyUsed, trioDone: trioN, mirrorOpen, mirrorDone, challengeDone, kupaOpen: kupa.open > 0, kupaWon, last: last?.id ?? null, skip: ['daily', 'trio'] }).filter((r) => open[r.id])
+    : recommend({ cities: citiesDone, ruleRecords: ruleCount, bossesBeaten, rushNeeds, rushPlayed: !!rushBest, dailyUsed, trioDone: trioN, mirrorOpen, mirrorDone, challengeDone, kupaOpen: kupa.open > 0, kupaWon, plusOpen: plusOpen(today), plusDone, last: last?.id ?? null, skip: ['daily', 'trio'] }).filter((r) => open[r.id])
   // "/" aramaya götürür, 1-9 ızgaradaki (ya da çeşit sayfasındaki) sıradaki kutucuğa atlar; yazı alanındayken ve kart açıkken dokunmaz
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -430,6 +439,12 @@ export function ModesHub({
           ))}
         </span>
       ),
+    },
+    plus: {
+      desc: t('Ayna, Boss Üçlüsü, Çeşni ve Hasat: günlüğün serbest tekrarlı dört ek koşusu.'),
+      status: !plusOpen(today) ? t('{date} Tarihinde Açılır', { date: dayLabel(DAILY_PLUS_FROM, today, lng === 'en' ? 'en' : 'tr').date }) : t('{n}/4 bitti', { n: plusDone }),
+      progress: plusOpen(today) ? plusDone / 4 : undefined,
+      art: <ModeEmblem id="kural" />,
     },
     cark: {
       desc: t('Çark şehri ve kuralı seçer; bitir, parça kazan.'),
@@ -861,6 +876,17 @@ export function ModesHub({
                         </button>
                       </div>
                     ))}
+                    {/* Günün Çeşitleri: Ayna, Boss Üçlüsü, Çeşni, Hasat; tek düğme çeşit ekranını açar */}
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span className="min-w-0 flex-1 text-[14px] leading-tight" title={t('Ayna, Boss Üçlüsü, Çeşni ve Hasat: günlüğün serbest tekrarlı dört ek koşusu.')}>
+                        <span className={`text-[12px] font-bold ${plusDone > 0 ? 'text-gold' : 'text-muted'}`}>{plusOpen(today) ? t('Çeşitler') : t('Çeşitler · {date}', { date: dayLabel(DAILY_PLUS_FROM, today, lng === 'en' ? 'en' : 'tr').date })}</span>
+                        <span className="block font-semibold text-cream">{t('Günün Çeşitleri')}</span>
+                      </span>
+                      <span className="shrink-0 text-[12px] tabular-nums text-cream/80">{plusOpen(today) ? `${plusDone}/4` : ''}</span>
+                      <button className={`pixel-btn hit hit-sq justify-center ${styles.play}`} onClick={() => activate('plus')} aria-label={t('Günün Çeşitleri')} title={t('Günün Çeşitleri')}>
+                        <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M5 4a1.3 1.3 0 0 1 2-1l10 6a1.2 1.2 0 0 1 0 2L7 17a1.3 1.3 0 0 1-2-1z" /></svg>
+                      </button>
+                    </div>
                   </div>
                 )}
                 {/* Haftalık Turnuva: üç parkur alt alta (biten ✓), kartın tamamı turnuvayı açar */}

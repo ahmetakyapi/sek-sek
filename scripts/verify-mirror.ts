@@ -1,8 +1,8 @@
 /**
  * Ayna Yolu: şehrin aynalanmış haritası çözücüyle baştan sona bitiyor mu (game/mirror.ts). Ağır: şehirleri ayrı
- * süreçlerde paralel koş. Kullanım: npx tsx scripts/verify-mirror.ts <şehir>   (BUDGET=40000 varsayılan)
+ * süreçlerde paralel koş. Kullanım: npx tsx scripts/verify-mirror.ts <şehir>   (BUDGET=40000 varsayılan; defter şehirleri de, Günün Aynası için `MIRROR_PROVEN`)
  */
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { mirrorLevel } from '../game/mirror'
 import { T } from '../game/types'
 import { solve } from './solver'

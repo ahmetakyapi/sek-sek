@@ -455,6 +455,11 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
   const [kr, kg, kb] = mood.key
   const [sr, sg, sb] = mood.shade
   const rim = 0.5 - depth * 0.15
+  // aerial perspective: far and middle layers drift toward the light of the sky, thickest near their base (the horizon); the near layer stays clean
+  const hr = kr + (255 - kr) * 0.4
+  const hg = kg + (255 - kg) * 0.4
+  const hb = kb + (255 - kb) * 0.4
+  const hazeK = Math.max(0, 1 - depth * 1.6) * 0.15
   const r = rng(seed)
   // fırça dokusu: 3x2'lik lekeler (yatay fırça darbesi gibi), tohumlu
   const grain = new Float32Array(Math.ceil(W / 3) * Math.ceil(H / 2))
@@ -496,6 +501,12 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
       R = 128 + (L + (R - L) * sat - 128) * con
       G = 128 + (L + (G - L) * sat - 128) * con
       B = 128 + (L + (B - L) * sat - 128) * con
+      if (hazeK > 0) {
+        const hz = hazeK * (0.3 + 0.7 * (y / H) * (y / H))
+        R += (hr - R) * hz
+        G += (hg - G) * hz
+        B += (hb - B) * hz
+      }
       const n = 1 + grain[Math.floor(y / 2) * gw + Math.floor(x / 3)]
       d[k] = Math.max(0, Math.min(255, R * n))
       d[k + 1] = Math.max(0, Math.min(255, G * n))

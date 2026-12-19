@@ -16,6 +16,7 @@ export interface Macro {
   jump2: number // ikinci zıplama anı (duvar sekmesi), 0: yok
   dashAt: number // 0: dash yok
   dashAgain?: number // yetenek parkurunda ikinci basış
+  flipAt?: number // Akış Parkuru: bu andan sonra yön tutuşu tersine döner (duvardan duvara sekme)
   dashDir: [number, number]
   wait: number
   repeat?: number
@@ -55,8 +56,9 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
   const i = emptyInput()
   if (m.wait > 0) return i
   if (t < m.hold) {
-    i.left = m.dir < 0
-    i.right = m.dir > 0
+    const d = m.flipAt !== undefined && t >= m.flipAt ? -m.dir : m.dir
+    i.left = d < 0
+    i.right = d > 0
   }
   const j1 = m.repeat ? t % m.repeat < m.repeat * 0.6 : m.jump > 0 && t < m.jump
   const j2 = m.jump2 > 0 && t >= m.jump2 && t < m.jump2 + 0.25
@@ -82,6 +84,25 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
  */
 export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number }) =>
   p.grounded || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0 || p.wing || p.realmLock >= 0
+
+/**
+ * Akış Parkurları (`mucadele-akis-*`) için ek makrolar: zincirleme hamleler tek makroda (duvar tırmanışı sonra dash, dash sonra
+ * duvar tırmanışı, tırmanıp duvardan karşıya sekme). Yalnız bu parkurlarda eklenir; öteki şehirlerin çözümünü yavaşlatmaz.
+ */
+export function flowMacros(): Macro[] {
+  const out: Macro[] = []
+  for (const dir of [-1, 0, 1] as const) {
+    for (const repeat of [0.25, 0.34]) {
+      // tırman, sonra dash (düz, yukarı çapraz, aşağı çapraz)
+      for (const dashAt of [0.6, 0.9, 1.2, 1.6]) for (const dd of (dir === 0 ? [[1, 0], [-1, 0], [1, -1], [-1, -1]] : [[dir, 0], [dir, -1], [dir, 1]]) as [number, number][]) out.push({ dir, hold: 2.5, jump: 0.12, jump2: 0, dashAt, dashDir: dd, wait: 0, repeat })
+      // dash, sonra tırman (hızı duvara taşır)
+      for (const dashAt of [0.12, 0.25, 0.4]) for (const dd of (dir === 0 ? [[1, 0], [-1, 0]] : [[dir, 0], [dir, -1]]) as [number, number][]) out.push({ dir, hold: 2.5, jump: 0.12, jump2: 0, dashAt, dashDir: dd, wait: 0, repeat })
+      // tırman, duvardan karşıya sek (yön tersine döner), tekrar tırman
+      if (dir !== 0) for (const flipAt of [0.3, 0.5, 0.8]) out.push({ dir, hold: 2.5, jump: 0.12, jump2: 0, dashAt: 0, dashDir: [0, 0], wait: 0, repeat, flipAt })
+    }
+  }
+  return out
+}
 
 /** Bir makroyu dünyada oynatır: iniş, ölüm ya da bitişte durur. each: her adımdan sonra (olayları okuyup boşaltmak için). */
 export function runMacro(w: World, m: Macro, each: () => void) {
@@ -246,7 +267,31 @@ function ladderKey(s: Snapshot, w: World, x: number, y: number): string {
   return near.length ? `|L${near.join('.')}` : ''
 }
 
-function key(s: Snapshot, w: World) {
+/**
+ * Light beam: the mirror states (and open gate groups) near the player are part of the state (a mirror turns only when landed
+ * on). Mirrors within 32 columns and 20 rows count; farther ones are folded (keep them to ~3 per part: every mirror doubles
+ * the states in its range). No beam: empty string, other cities keep their keys.
+ */
+function beamKey(s: Snapshot, w: World, x: number, y: number): string {
+  if (!w.hasBeam) return ''
+  const cx = x / 16
+  const cy = y / 16
+  const bits = w.mirrors.map((m, i) => (Math.abs(m.tx - cx) <= 32 && Math.abs(m.ty - cy) <= 20 ? (s.mirrors[i] ? '/' : '\\') : '')).join('')
+  const open = s.gateOpen.map((o) => (o ? 1 : 0)).join('')
+  return `|b${bits}.${open}`
+}
+
+/**
+ * Seesaws: which half is low and the soft-tip creak timer (0,15 sn slices) of the seesaws within 20 columns. No seesaw: empty.
+ */
+function seeKey(s: Snapshot, w: World, x: number): string {
+  if (!w.hasSeesaw) return ''
+  const near = w.seesaws.flatMap((q, i) => (Math.abs(q.px * 16 - x) <= 20 * 16 ? [`${s.seesaws[i][0]}${s.seesaws[i][1] > 0 ? Math.ceil(s.seesaws[i][1] / 0.15) : ''}`] : []))
+  return near.length ? `|e${near.join('.')}` : ''
+}
+
+/** the solver's state key (exported so tests can pin which state parts it separates) */
+export function key(s: Snapshot, w: World) {
   const p = s.player
   // sema halkaları ve tokmaklar ortak saate bağlı: konumları yerine saatin evresi yeter
   const near = s.platforms.map((q, i) => ({ q, a: w.platforms[i].axis })).filter(({ q }) => Math.abs(q.x - p.x) < 260 && Math.abs(q.y - p.y) < 200)
@@ -285,7 +330,7 @@ function key(s: Snapshot, w: World) {
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const power = w.level.power ? `|p${+p.powerReady}${+p.canDash}` : ''
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x)
 }
 
 export interface SolveResult {
@@ -329,6 +374,8 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   w.boss = null
   w.boss2 = null
   const ms = macros(opts.moves ?? 'all')
+  // halat ve uçurtmalı parkurda ek makrolar durum sayısını katlar: orada yalnız olağan makrolar
+  if (level.id.startsWith('mucadele-akis-') && !level.map.some((r) => /[öÖü]/.test(r))) ms.push(...flowMacros())
   if (level.power && (!opts.moves || opts.moves === 'all')) {
     // Yetenekli rotalarda ilk dash'in ardından ya doğrudan ikinci dash ya da bir hava adımı gelir.
     for (const dir of [1, -1] as const) {

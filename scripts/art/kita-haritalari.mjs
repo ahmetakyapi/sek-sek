@@ -657,6 +657,8 @@ const AMERICA = {
     CA: { parts: [{ c: ['US-CA-W', 'US-CA-E'] }, { b: 'USCA', rev: true }], isles: CANADA_ISLES },
     CO: { parts: [{ c: ['CO-EC', 'CO-PA-W'] }, { b: 'COPA' }, { c: ['CO-PA-N', 'CO-VE-N'] }, { b: 'COVE' }, { b: 'BRCO', rev: true }, { b: 'PECO', rev: true }, { b: 'COEC' }] },
     // Şili: Macellan'dan Peru sınırına kıyı, Peru, Bolivya ve Arjantin sınırları; Ateş Toprağı'nın Şili yarısı
+    // Uruguay: Brezilya üçlüsünden Río de la Plata'ya kıyı, Arjantin ve Brezilya sınırları
+    UY: { parts: [{ c: ['BR-S', 'AR-UY'] }, { b: 'ARUY', rev: true }, { b: 'BRUY' }] },
     CL: { parts: [{ c: ['AR-CL', 'PE-CL'] }, { b: 'PECL', rev: true }, { b: 'CLBO' }, { b: 'ARCL' }], isles: [TIERRA_CHILE] },
   },
   isles: [
@@ -691,7 +693,7 @@ const AMERICA = {
   // [boylam, enlem, ülke (sınır denetimi), yazı yeri]
   pins: {
     newyork: [-74.0, 40.71, 'US', 'up'],
-    meksiko: [-99.13, 19.43, 'MX', 'down'],
+    meksiko: [-99.13, 19.43, 'MX', 'up'],
     havana: [-82.37, 23.06, 'CU', 'right'],
     rio: [-43.2, -22.9, 'BR', 'down'],
     buenosaires: [-58.38, -34.6, 'AR', 'right'],
@@ -703,6 +705,9 @@ const AMERICA = {
     quebec: [-71.21, 46.81, 'CA', 'right'],
     cartagena: [-75.43, 10.3, 'CO', 'right'],
     valparaiso: [-71.62, -33.05, 'CL', 'left'],
+    montevideo: [-55.3, -34.4, 'UY', 'right'],
+    oaxaca: [-96.73, 17.07, 'MX', 'down'],
+    vancouver: [-123.12, 49.28, 'CA', 'right'],
   },
   // İstanbul doğuda: Atlas'ın öbür yakasından gelen ok
   origin: ['e', 41],
@@ -756,6 +761,9 @@ const GULF_UAE = [
   [51.6, 24.25], ...GULF_UAE_COAST, [56.15, 25.75], [56.25, 25.5], [56.38, 25.3], [56.37, 25.1], [56.3, 24.95], [56.0, 24.85], [55.8, 24.35], [55.75, 24.05],
   [55.3, 23.1], [55.2, 22.7], [52.6, 22.95],
 ].map(gf)
+
+/** Tayvan (Asya haritasında hem kara hem TW ülkesi) */
+const TAIWAN = [[121.5, 25.3], [122.0, 25.0], [121.6, 23.9], [120.85, 21.9], [120.1, 22.6], [120.05, 23.4], [120.7, 24.6]]
 
 const ASIA = {
   proj: 'mercator',
@@ -1033,6 +1041,7 @@ const ASIA = {
       isles: [[[126.15, 33.3], [126.6, 33.55], [126.95, 33.45], [126.5, 33.2]]],
     },
     VN: { parts: [{ c: ['CN-VN', 'VN-KH'] }, { b: 'VN' }, { b: 'CNVN' }] },
+    TW: { isles: [TAIWAN] },
     TH: { parts: [{ c: ['TH-KH', 'TH-MY-E'] }, { b: 'THMY' }, { c: ['TH-MY-W', 'TH-MM'] }, { b: 'TH' }] },
     // Singapur ve altındaki Malay Yarımadası (Malezya burada yalnız kıyı şeridi: harita Singapur'a dek uzanır)
     SG: { ring: [[[103.62, 1.3], [103.7, 1.45], [103.9, 1.47], [104.04, 1.4], [103.98, 1.27], [103.8, 1.2]]] },
@@ -1065,7 +1074,7 @@ const ASIA = {
     // Arap Yarımadası (Umman), Sri Lanka, Tayvan, Sahalin
     [[56.1, 26.3], [56.4, 25.4], [56.35, 25.0], [56.7, 24.3], [57.8, 23.75], [58.6, 23.6], [59.8, 22.5], [59.3, 21.3], [58.6, 20.5], [57.8, 19.0], [56.8, 18.6], [55.6, 17.8], [54.0, 16.9], [45, 13], [40, 25], [52, 24], [54.0, 24.2], [55.3, 25.3], [56.0, 26.0]],
     [[79.9, 9.65], [80.2, 9.8], [81.2, 8.55], [81.9, 7.3], [81.6, 6.4], [80.6, 5.95], [79.85, 6.9], [79.8, 8.0]],
-    [[121.5, 25.3], [122.0, 25.0], [121.6, 23.9], [120.85, 21.9], [120.1, 22.6], [120.05, 23.4], [120.7, 24.6]],
+    TAIWAN,
     [[142.0, 46.0], [142.4, 47.6], [142.7, 49.0], [143.2, 51.6], [143.3, 53.2], [142.6, 54.3], [142.2, 53.5], [141.7, 51.8], [142.0, 49.0], [141.9, 47.0]],
     // Kuril adaları
     ...[[146.0, 44.0], [147.6, 45.0], [149.6, 45.8]].map(([x, y]) => [[x - 0.6, y - 0.2], [x, y + 0.3], [x + 0.6, y + 0.25], [x, y - 0.3]]),
@@ -1099,8 +1108,8 @@ const ASIA = {
     pekin: [116.4, 39.9, 'CN', 'up'],
     bangkok: [100.5, 13.75, 'TH', 'right'],
     semerkant: [66.96, 39.65, 'UZ', 'down'],
-    jaipur: [75.79, 26.91, 'IN', 'down'],
-    hongkong: [114.17, 22.32, 'CN', 'right'],
+    jaipur: [75.79, 26.91, 'IN', 'left'],
+    hongkong: [114.17, 22.32, 'CN', 'left'],
     singapur: [103.82, 1.35, 'SG', 'right'],
     kathmandu: [85.32, 27.7, 'NP', 'right'],
     petra: [...jo([35.44, 30.33]), 'JO', 'right'],
@@ -1108,6 +1117,9 @@ const ASIA = {
     isfahan: [...gf([51.67, 32.65]), 'IR', 'down'],
     // Dubai kıyıdadır; iğne kıyı yumuşatmasından kurtulsun diye 0,2° içeri alındı
     dubai: [...gf([55.3, 25.0]), 'AE', 'down'],
+    sanghay: [121.47, 31.23, 'CN', 'left'],
+    varanasi: [83, 25.32, 'IN', 'down'],
+    taipei: [121.56, 25.03, 'TW', 'down'],
   },
   // İstanbul batıda: İpek Yolu'nun başından gelen ok
   origin: ['w', 44],

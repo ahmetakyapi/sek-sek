@@ -25,6 +25,16 @@ export const ZORLU: readonly string[] = [
   'hanoi',
   'isfahan',
   'dubai',
+  'floransa',
+  'salzburg',
+  'bergen',
+  'porto',
+  'montevideo',
+  'oaxaca',
+  'vancouver',
+  'sanghay',
+  'varanasi',
+  'taipei',
 ]
 
 /**
@@ -60,15 +70,26 @@ export const COK_ZOR: readonly string[] = [
   'hanoi',
   'isfahan',
   'dubai',
+  'floransa',
+  'salzburg',
+  'bergen',
+  'porto',
+  'montevideo',
+  'oaxaca',
+  'vancouver',
+  'sanghay',
+  'varanasi',
+  'taipei',
 ]
 export const COK_ZOR_MIN = { chimneys: 6, timing: 40, kinds: 7, calm: 16 }
 /** başlangıçta güvenli öğretim payı (sütun) */
 export const CALM_GRACE = 24
 
 /** zamanlama isteyen karolar: hareketli platform, çatlak taş, ok, ritim ve renk blokları, araç, köprü, dişli, vals, bambu, uçurtma, fünikiler (Ç), sarkaç halat (ö Ö), tokmak, horon */
-const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ{}ÇöÖ'])
+// seesaw pivot (ï Ï) counts as timing (creak / hard landing); the beam parts and planks below are obstacles (HAZARD), not timing
+const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ{}ÇöÖïÏ'])
 /** engel sayılan öbür karolar: diken, su, dash ve kanat halkası, yay, uçuş tüyü, düşmanlar, halat, bant, kapılar, evren taşları */
-const HAZARD = new Set([...'^v~W*S9O4efhcuxjyULR78123()0'])
+const HAZARD = new Set([...'^v~W*S9O4efhcuxjyULR78123()0ëŞĞñÑÜÄ'])
 const SOLID = new Set([...'#iI'])
 
 export interface ChallengeCount {

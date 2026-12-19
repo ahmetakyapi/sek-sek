@@ -1,4 +1,4 @@
-import { BOSSES, makeBoss, resetBoss, touchBoss, updateBoss, type Boss, type BossDef } from './boss'
+import { BOSSES, bossPull, makeBoss, resetBoss, touchBoss, updateBoss, type Boss, type BossDef } from './boss'
 import { T, type GameEvent, type Input, type LevelDef } from './types'
 
 /* ── Tile kodları ───────────────────────────────────────────── */
@@ -79,6 +79,23 @@ export const DRAWBRIDGE = 27
  * tile() karonun o anki hâlini verir (ROPE ya da EMPTY); ham hâli raw().
  */
 export const LADDER = 28
+/**
+ * Light beam (19 Dec 2026): `Ş` lamp (beam goes right), `Ğ` lamp (goes left), `ñ` mirror "/", `Ñ` mirror "\", `Ü` receiver,
+ * `Ä` gate. Lamp, mirror and receiver are solid blocks. A mirror turns 90 degrees when someone lands on top of it (see BEAM).
+ * Gates are solid while their receiver is dark and open while it is lit (the beam passes through gates).
+ */
+export const BEAM_LAMP = 29
+export const BEAM_MIRROR = 30
+export const BEAM_RECEIVER = 31
+export const BEAM_GATE = 32
+/**
+ * Seesaw (19 Dec 2026): `ï` / `Ï` pivot (solid fulcrum; `ï`: the left half starts low, `Ï`: the right half starts low) with
+ * `ë` plank cells on both sides in the same row (see SEESAW). A low half is a one-way platform in the written row, a high
+ * half one in the row above. SEE_RAISED is the reserved empty cell above a plank cell (its surface while the half is high).
+ */
+export const SEE_PIVOT = 33
+export const SEE_PLANK = 34
+export const SEE_RAISED = 35
 
 /* ── Fizik sabitleri (dünya pikseli / saniye) ───────────────── */
 /** dash halkası harcandıktan sonra yeniden dolma süresi (sn) */
@@ -123,6 +140,13 @@ export const NO_MERCY = { coyote: 0, buffer: 0.02 }
  * Yön tuşu gerekmez, her sekme karşı duvara gider. Değen duvar sekmesi de bacada parkur sayılır (`Player.hop`).
  */
 export const CHIMNEY = { gap: 4 * 16, vy: 300 }
+/**
+ * Flow chain (parkour combo, 18 Dec 2026): every airborne move (wall jump, chimney hop, dash, swing or kite release,
+ * funicular jump, bounce, wing jump) adds one link; standing on ground or in water for more than `grace` seconds ends
+ * the chain. Read-only bookkeeping: it never touches physics. `tiers` are the chain lengths that raise a milestone.
+ */
+export const FLOW = { grace: 0.25, tiers: [3, 5, 8] as readonly number[] }
+export type FlowKind = '' | 'wall' | 'chimney' | 'dash' | 'swing' | 'kite' | 'funi' | 'bounce' | 'wing'
 /** Fırtına (zor mod): rüzgâr sin(süre × freq) ile yön değiştirir (~4,5 sn'de bir döner) */
 export const STORM = { freq: 0.7 }
 /**
@@ -380,6 +404,29 @@ export interface Kite {
 export const FUNI = { speed: 64, back: 96, board: 0.8, rest: 1, lonely: 2.5, maxRun: 16, carry: 0.6 }
 
 /**
+ * Light beam (`Ş` `Ğ` lamp, `ñ` `Ñ` mirror, `Ü` receiver, `Ä` gate). The beam leaves the lamp along its row, turns 90 degrees at every
+ * mirror and ends at an opaque block (solid, ice, wet stone, door, boss gate, lamp, pivot) or at a receiver, which it lights.
+ * It passes everything else (gates, crates, blocks, water). The path is traced once and again only when a mirror turns:
+ * it is at most `maxLen` tiles long in total. Landing on top of a mirror turns it (walking from one mirror onto the next counts;
+ * jumping in place on one turns it again each landing). A gate belongs to the NEAREST receiver (Manhattan tiles, ties: the
+ * one further left, then higher up) and is open while that receiver is lit; a gate someone stands in stays open until they
+ * leave (nobody is crushed). A gate without any receiver stays shut. Mirror states are saved at flags like the plates.
+ */
+export const BEAM = { maxLen: 72 }
+
+/**
+ * Seesaw (`ï` `Ï` pivot, `ë` plank). One half is low (surface = the written row, flush with the pivot top), the other high
+ * (surface one tile above the written row). Both halves are one-way platforms. Weight on the HIGH half tips it:
+ * - hard landing (fall speed >= `hard`, a drop of about 3 tiles or more, also a falling crate): tips at once; the lander is
+ *   thrown toward the far end (the first landing on that far half never tips it: `Player.seeSkip`) (`launchX`, `launchY`: 4.3 tiles across at the same height, apex 3.4 tiles (measured); the jump-key cut and most air steering are off for `keep` s) and whoever stands on the far half
+ *   (which rises one tile) is thrown up with `popY`; a crate there is only lifted;
+ * - soft standing (walking or jumping on, fall speed under `hard`): it creaks for `creak` s and then tips; leaving first cancels
+ *   it. A crate on the LOW half is heavier and blocks this soft tip (a hard landing still tips it).
+ * Whoever stands on the rising half is lifted one tile (never into a solid: then the tip waits). State is the low side (0 left, 1 right).
+ */
+export const SEESAW = { hard: 280, creak: 0.6, launchX: 125, launchY: 330, popY: 300, keep: 0.5, maxHalf: 4 }
+
+/**
  * Sarkaç halat / salıncak (`ö`, `Ö`; Kopenhag Tivoli'nin salıncakları, Cartagena limanının gemi halatları; 18 Aralık 2026): tavandaki bir
  * noktaya asılı, saate bağlı sallanan halat. Bir sütundaki üst üste `ö` (ya da `Ö`) karoları tek halattır: en üstteki karonun tepesinin
  * 2 px altı askı noktası, en alttaki karonun tepesinin 2 px altı tutamağın dinlenme yeridir (uzunluk = (karo sayısı - 1) × 16 px, en az 3
@@ -408,6 +455,39 @@ export interface Swing {
   /** tutamağın teğetsel hızı (px/sn) */
   vx: number
   vy: number
+}
+
+/** beam lamp: tile and direction (0 right, 1 down, 2 left, 3 up) */
+export interface BeamLamp {
+  tx: number
+  ty: number
+  dir: 0 | 1 | 2 | 3
+}
+
+/** rotating mirror: `slash` true is "/", false "\\"; `slash0` the state written in the map; `turn` is visual only (0..1 after a turn) */
+export interface BeamMirror {
+  tx: number
+  ty: number
+  slash: boolean
+  slash0: boolean
+  turn: number
+}
+
+/** one traced beam: flat [x0, y0, x1, y1, ...] pixel points (lamp mouth, every mirror centre, the end) */
+export type BeamPath = number[]
+
+/**
+ * seesaw: pivot column and written row, the plank cell columns of each half (left half, right half), which half is low
+ * (state 0 left, 1 right; `state0` the written one) and the soft-tip creak timer. `kick` and `shake` are visual only.
+ */
+export interface Seesaw {
+  px: number
+  ty: number
+  halves: [number[], number[]]
+  state: 0 | 1
+  state0: 0 | 1
+  creak: number
+  kick: number
 }
 
 /** `t` anındaki sarkaç durumu (clock-based: oyuncu, çizim ve çözücü aynı işi görür) */
@@ -588,6 +668,13 @@ export interface Player extends Box {
   kite: number
   /** tutunulan sarkaç halatın sırası (World.swings); -1 yok */
   swing: number
+  /** mirror (World.mirrors) the player is standing on, -1 none: landing on a new one turns it (BEAM) */
+  mirrorOn: number
+  /** seesaw half (seesaw * 2 + half) the player is standing on, -1 none; seeFall: last airborne fall speed (SEESAW hard landing) */
+  seeOn: number
+  seeFall: number
+  /** the far half a thrown player flies to (seesaw * 2 + half): the first landing there never tips it; -1 none */
+  seeSkip: number
   /** bambudan fırlayınca ya da uçurtmadan bırakınca kalan süre (sn): havada yön tuşu az döndürür (FLING_CONTROL) */
   fling: number
   /** halattan bırakıldıktan sonra yeniden tutma beklemesi */
@@ -935,6 +1022,31 @@ export class World {
   /** sarkaç halatlar (SWING) */
   readonly swings: Swing[] = []
   hasSwing = false
+  /** light beam (BEAM): lamps, mirrors, receivers, gates; traced paths, lit receivers, open gate groups (one per receiver) */
+  readonly lamps: BeamLamp[] = []
+  readonly mirrors: BeamMirror[] = []
+  readonly receivers: Array<{ tx: number; ty: number }> = []
+  readonly beams: BeamPath[] = []
+  hasBeam = false
+  /** per receiver: lit by a beam now */
+  lit: boolean[] = []
+  /** per receiver: its gates are open (lit, or someone stands in the gate) */
+  gateOpen: boolean[] = []
+  /** per receiver: gate cells (tile indices) of its group */
+  readonly gateCells: number[][] = []
+  /** y * cols + x of a mirror / a gate -> mirror index / receiver index of its group */
+  private readonly mirrorAt = new Map<number, number>()
+  private readonly gateOf = new Map<number, number>()
+  /** mirror states at the last flag */
+  cpMirrors: boolean[] = []
+  /** seesaws (SEESAW): see[idx] -> [seesaw, half] for plank cells and their raised cells */
+  readonly seesaws: Seesaw[] = []
+  hasSeesaw = false
+  private readonly seeOf = new Map<number, [number, 0 | 1]>()
+  /** seesaw states (0 left low, 1 right low) at the last flag */
+  cpSee: Array<0 | 1> = []
+  /** hard landings on a seesaw this step: [seesaw, half, lander (null: crate)] */
+  private seeHits: Array<[number, 0 | 1, Player | null]> = []
   /** fünikülerler (FUNI): kabinler platforms'ta (axis 'n') */
   hasFuni = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
@@ -947,6 +1059,13 @@ export class World {
   checkpointIndex = -1
   time = 0
   deaths = 0
+  /**
+   * Flow chain of the main player: `n` links so far, `kind` of the last move ('' when no chain), `t` seconds spent on
+   * ground or in water since the last airborne link (the chain ends once it passes FLOW.grace). Mutated in place.
+   */
+  readonly flow: { n: number; kind: FlowKind; t: number } = { n: 0, kind: '', t: 0 }
+  /** longest chain of this run (survives deaths; reset when a new World is built) */
+  flowBest = 0
   complete = false
   /** süre ilk hareketle başlar (madalya adaletli olsun) */
   started = false
@@ -1158,6 +1277,39 @@ export class World {
             this.hasFuni = true
             break
           }
+          case 'Ş':
+          case 'Ğ':
+            // beam lamp: a solid block that shoots a beam along its row (Ş right, Ğ left)
+            this.set(tx, ty, BEAM_LAMP)
+            this.lamps.push({ tx, ty, dir: ch === 'Ş' ? 0 : 2 })
+            this.hasBeam = true
+            break
+          case 'ñ':
+          case 'Ñ':
+            this.set(tx, ty, BEAM_MIRROR)
+            this.mirrorAt.set(ty * this.cols + tx, this.mirrors.length)
+            this.mirrors.push({ tx, ty, slash: ch === 'ñ', slash0: ch === 'ñ', turn: 0 })
+            this.hasBeam = true
+            break
+          case 'Ü':
+            this.set(tx, ty, BEAM_RECEIVER)
+            this.receivers.push({ tx, ty })
+            this.hasBeam = true
+            break
+          case 'Ä':
+            this.set(tx, ty, BEAM_GATE)
+            this.hasBeam = true
+            break
+          case 'ë':
+            this.set(tx, ty, SEE_PLANK)
+            break
+          case 'ï':
+          case 'Ï':
+            // seesaw pivot; the plank cells beside it are collected after the scan
+            this.set(tx, ty, SEE_PIVOT)
+            this.seesaws.push({ px: tx, ty, halves: [[], []], state: ch === 'ï' ? 0 : 1, state0: ch === 'ï' ? 0 : 1, creak: 0, kick: 0 })
+            this.hasSeesaw = true
+            break
           case 'ö':
           case 'Ö': {
             // swinging rope: a column of identical cells is one rope; the top cell is the anchor (SWING)
@@ -1344,6 +1496,8 @@ export class World {
     byX(this.signs)
     byX(this.npcs)
     if (this.hasSwing) this.updateSwings()
+    if (this.hasSeesaw) this.buildSeesaws()
+    if (this.hasBeam) this.buildBeams()
     this.start = start
     this.spawn = { ...start }
     this.exit = exit
@@ -1646,6 +1800,286 @@ export class World {
     }
   }
 
+  /** Seesaws: collect the plank cells on both sides of every pivot and reserve the empty cell above each (its high surface). */
+  private buildSeesaws() {
+    this.cpSee = this.seesaws.map((q) => q.state)
+    for (let i = 0; i < this.seesaws.length; i++) {
+      const see = this.seesaws[i]
+      for (const half of [0, 1] as const) {
+        const dir = half === 0 ? -1 : 1
+        for (let n = 1; n <= SEESAW.maxHalf; n++) {
+          const tx = see.px + dir * n
+          if (this.raw(tx, see.ty) !== SEE_PLANK || this.seeOf.has(see.ty * this.cols + tx)) break
+          see.halves[half].push(tx)
+          this.seeOf.set(see.ty * this.cols + tx, [i, half])
+          // the cell above is the high surface: reserved, must be empty in the map
+          if (see.ty > 0 && this.raw(tx, see.ty - 1) === EMPTY) {
+            this.set(tx, see.ty - 1, SEE_RAISED)
+            this.seeOf.set((see.ty - 1) * this.cols + tx, [i, half])
+          }
+        }
+      }
+    }
+  }
+
+  /** is this seesaw half the low one */
+  private seeLow(i: number, half: 0 | 1) {
+    return this.seesaws[i].state === half
+  }
+
+  /** the surface row of a seesaw half right now: the written row when low, one above when high */
+  private seeSurface(i: number, half: 0 | 1) {
+    const see = this.seesaws[i]
+    return see.state === half ? see.ty : see.ty - 1
+  }
+
+  /** seesaw half under the feet at pixel point (x, bottom), as seesaw * 2 + half; -1 when not standing on one */
+  seeUnder(x: number, bottom: number): number {
+    const tx = Math.floor(x / T)
+    const ty = Math.floor((bottom + 0.5) / T)
+    const e = this.seeOf.get(ty * this.cols + tx)
+    if (!e || this.seeSurface(e[0], e[1]) !== ty) return -1
+    return e[0] * 2 + e[1]
+  }
+
+  /**
+   * Tip a seesaw so that `half` becomes the low one. Whoever stands on the rising half is lifted one tile (hard: players are
+   * thrown up). Returns false (nothing changes) when someone could not be lifted without entering a solid.
+   */
+  private seeTip(i: number, half: 0 | 1, hard: boolean, lander: Player | null): boolean {
+    const see = this.seesaws[i]
+    if (see.state === half) return false
+    const rising = (half === 0 ? 1 : 0) as 0 | 1
+    const risers: Array<Player | Crate> = []
+    for (const b of [this.player, this.partner]) {
+      if (b && !b.dead && b.grounded && this.seeUnder(b.x + b.w / 2, b.y + b.h) === i * 2 + rising) risers.push(b)
+    }
+    for (const c of this.crates) if (c.sunk <= 0 && c.vy === 0 && this.seeUnder(c.x + c.w / 2, c.y + c.h) === i * 2 + rising) risers.push(c)
+    for (const b of risers) if (this.boxHitsSolid(b.x, b.y - T, b.w, b.h)) return false
+    see.state = half
+    see.creak = 0
+    see.kick = 0.4
+    for (const b of risers) {
+      b.y -= T
+      if (hard && 'facing' in b) {
+        b.vy = -SEESAW.popY
+        b.grounded = false
+        b.coyote = 0
+        b.fling = SEESAW.keep
+      }
+    }
+    if (hard && lander) {
+      // the lander is thrown toward the far end
+      lander.vx = (half === 0 ? 1 : -1) * SEESAW.launchX
+      lander.vy = -SEESAW.launchY
+      lander.fling = SEESAW.keep
+      lander.grounded = false
+      lander.coyote = 0
+      lander.canDash = true
+      lander.seeOn = -1
+      lander.seeSkip = i * 2 + rising
+    }
+    this.events.push({ type: 'seesaw', x: see.px * T + T / 2, y: see.ty * T, hard })
+    return true
+  }
+
+  /**
+   * Per body, after its step: remember which seesaw half it stands on and queue a hard landing on a high half (fall speed of
+   * the airborne steps before touching down >= SEESAW.hard).
+   */
+  private seeBody(p: Player) {
+    if (p.dead) {
+      p.seeOn = -1
+      return
+    }
+    const on = p.grounded && !p.hang && !p.swim ? this.seeUnder(p.x + p.w / 2, p.y + p.h) : -1
+    if (on >= 0 && p.seeOn !== on) {
+      const i = on >> 1
+      const half = (on & 1) as 0 | 1
+      if (!this.seeLow(i, half) && p.seeFall >= SEESAW.hard && p.seeSkip !== on) this.seeHits.push([i, half, p])
+    }
+    if (p.grounded) p.seeSkip = -1
+    p.seeOn = on
+    p.seeFall = p.grounded ? 0 : Math.max(p.vy, 0)
+  }
+
+  /** Seesaws, once per step after the bodies: queued hard landings tip at once, weight standing on a high half creaks and tips. */
+  private updateSeesaws(dt: number) {
+    for (const [i, half, who] of this.seeHits) this.seeTip(i, half, true, who)
+    this.seeHits.length = 0
+    for (let i = 0; i < this.seesaws.length; i++) {
+      const see = this.seesaws[i]
+      if (see.kick > 0) see.kick = Math.max(0, see.kick - dt)
+      const high = (see.state === 0 ? 1 : 0) as 0 | 1
+      const low = see.state
+      let load = false
+      for (const b of [this.player, this.partner]) if (b && !b.dead && b.grounded && this.seeUnder(b.x + b.w / 2, b.y + b.h) === i * 2 + high) load = true
+      let heavy = false
+      for (const c of this.crates) {
+        if (c.sunk > 0 || c.vy !== 0) continue
+        const u = this.seeUnder(c.x + c.w / 2, c.y + c.h)
+        if (u === i * 2 + high) load = true
+        else if (u === i * 2 + low) heavy = true
+      }
+      if (!load || heavy) {
+        see.creak = 0
+        continue
+      }
+      if (see.creak === 0) this.events.push({ type: 'seesawCreak', x: see.px * T + T / 2, y: see.ty * T })
+      see.creak += dt
+      if (see.creak >= SEESAW.creak) {
+        if (!this.seeTip(i, high, false, null)) see.creak = SEESAW.creak
+      }
+    }
+  }
+
+  /** a crate that touched down on a seesaw half at fall speed `vy`: queue the hard landing when it is the high half */
+  private seeCrate(c: Crate, vy: number) {
+    if (vy < SEESAW.hard) return
+    const u = this.seeUnder(c.x + c.w / 2, c.y + c.h)
+    if (u < 0) return
+    const i = u >> 1
+    const half = (u & 1) as 0 | 1
+    if (!this.seeLow(i, half)) this.seeHits.push([i, half, null])
+  }
+
+  /**
+   * Beams: gate groups by nearest receiver, then the first trace. Receivers and gates are matched once here; mirrors turn later.
+   */
+  private buildBeams() {
+    this.receivers.sort((a, b) => a.tx - b.tx || a.ty - b.ty)
+    this.lit = this.receivers.map(() => false)
+    this.gateOpen = this.receivers.map(() => false)
+    this.gateCells.length = 0
+    for (let r = 0; r < this.receivers.length; r++) this.gateCells.push([])
+    for (let ty = 0; ty < this.rows; ty++)
+      for (let tx = 0; tx < this.cols; tx++) {
+        if (this.tiles[ty * this.cols + tx] !== BEAM_GATE) continue
+        let best = -1
+        let bestD = Infinity
+        this.receivers.forEach((q, r) => {
+          const d = Math.abs(q.tx - tx) + Math.abs(q.ty - ty)
+          if (d < bestD) {
+            bestD = d
+            best = r
+          }
+        })
+        if (best < 0) continue
+        this.gateOf.set(ty * this.cols + tx, best)
+        this.gateCells[best].push(ty * this.cols + tx)
+      }
+    this.cpMirrors = this.mirrors.map((m) => m.slash)
+    this.traceBeams()
+  }
+
+  /** is the beam stopped by this raw tile */
+  private beamOpaque(t: number) {
+    return t === SOLID || t === ICE || t === WET || t === DOOR || t === BOSS_GATE || t === TURRET || t === BEAM_LAMP || t === SEE_PIVOT
+  }
+
+  /** Trace every lamp's beam (precomputed path: run again only when a mirror turns); updates `lit` and the gate groups. */
+  traceBeams() {
+    this.beams.length = 0
+    const lit = this.receivers.map(() => false)
+    const DX = [1, 0, -1, 0]
+    const DY = [0, 1, 0, -1]
+    for (const lamp of this.lamps) {
+      let dir: number = lamp.dir
+      let tx = lamp.tx
+      let ty = lamp.ty
+      const path: BeamPath = [tx * T + T / 2 + DX[dir] * (T / 2), ty * T + T / 2 + DY[dir] * (T / 2)]
+      for (let n = 0; n < BEAM.maxLen; n++) {
+        tx += DX[dir]
+        ty += DY[dir]
+        if (tx < 0 || tx >= this.cols || ty < 0 || ty >= this.rows) {
+          path.push(tx * T + T / 2 - DX[dir] * (T / 2), ty * T + T / 2 - DY[dir] * (T / 2))
+          break
+        }
+        const t = this.tiles[ty * this.cols + tx]
+        if (t === BEAM_MIRROR) {
+          const m = this.mirrors[this.mirrorAt.get(ty * this.cols + tx)!]
+          path.push(tx * T + T / 2, ty * T + T / 2)
+          dir = m.slash ? 3 - dir : dir ^ 1
+          continue
+        }
+        if (t === BEAM_RECEIVER) {
+          path.push(tx * T + T / 2 - DX[dir] * (T / 2), ty * T + T / 2 - DY[dir] * (T / 2))
+          const r = this.receivers.findIndex((q) => q.tx === tx && q.ty === ty)
+          if (r >= 0) lit[r] = true
+          break
+        }
+        if (this.beamOpaque(t)) {
+          path.push(tx * T + T / 2 - DX[dir] * (T / 2), ty * T + T / 2 - DY[dir] * (T / 2))
+          break
+        }
+        if (n === BEAM.maxLen - 1) path.push(tx * T + T / 2, ty * T + T / 2)
+      }
+      this.beams.push(path)
+    }
+    this.lit = lit
+    this.settleGates()
+  }
+
+  /** open the gates of lit receivers; a dark receiver's gates close only when nobody (player, partner, crate) stands in them */
+  private settleGates() {
+    for (let r = 0; r < this.receivers.length; r++) {
+      const was = this.gateOpen[r]
+      let open = this.lit[r]
+      if (!open && was) {
+        for (const k of this.gateCells[r]) {
+          const box = { x: (k % this.cols) * T, y: Math.floor(k / this.cols) * T, w: T, h: T }
+          if ([this.player, this.partner].some((b) => b && !b.dead && overlap(b, box)) || this.crates.some((c) => c.sunk <= 0 && overlap(c, box))) {
+            open = true
+            break
+          }
+        }
+      }
+      this.gateOpen[r] = open
+      if (open !== was) this.events.push({ type: open ? 'beamOn' : 'beamOff', x: this.receivers[r].tx * T + T / 2, y: this.receivers[r].ty * T + T / 2 })
+    }
+  }
+
+  /** back to the written state (fresh: also forget the flag copy) or to the states at the last flag */
+  private resetBeamSee(fresh: boolean) {
+    if (this.hasBeam) {
+      this.mirrors.forEach((m, i) => {
+        m.slash = fresh ? m.slash0 : (this.cpMirrors[i] ?? m.slash0)
+        m.turn = 0
+      })
+      if (fresh) this.cpMirrors = this.mirrors.map((m) => m.slash)
+      this.gateOpen = this.receivers.map(() => false)
+      this.traceBeams()
+    }
+    if (this.hasSeesaw) {
+      this.seesaws.forEach((q, i) => {
+        q.state = fresh ? q.state0 : (this.cpSee[i] ?? q.state0)
+        q.creak = 0
+        q.kick = 0
+      })
+      if (fresh) this.cpSee = this.seesaws.map((q) => q.state)
+      this.seeHits.length = 0
+    }
+  }
+
+  /** Per body, after its step: landing on a new mirror turns it. */
+  private beamBody(p: Player) {
+    let on = -1
+    if (!p.dead && p.grounded && !p.hang && !p.swim) {
+      const m = this.mirrorAt.get(Math.floor((p.y + p.h + 0.5) / T) * this.cols + Math.floor((p.x + p.w / 2) / T))
+      if (m !== undefined) on = m
+    }
+    if (on >= 0 && p.mirrorOn !== on) this.turnMirror(on)
+    p.mirrorOn = on
+  }
+
+  turnMirror(i: number) {
+    const m = this.mirrors[i]
+    m.slash = !m.slash
+    m.turn = 1
+    this.events.push({ type: 'beamTurn', x: m.tx * T + T / 2, y: m.ty * T + T / 2 })
+    this.traceBeams()
+  }
+
   /** Swinging ropes (SWING): angle, handle position and tangential velocity from the shared clock only. */
   private updateSwings() {
     for (const s of this.swings) Object.assign(s, swingAt(s, this.clock))
@@ -1902,6 +2336,10 @@ export class World {
       realmLock: -1,
       kite: -1,
       swing: -1,
+      mirrorOn: -1,
+      seeOn: -1,
+      seeFall: 0,
+      seeSkip: -1,
       fling: 0,
     }
   }
@@ -1931,6 +2369,11 @@ export class World {
     if (t === LIFT) return EMPTY
     // şelale de fizikte boşluktur (aşağı itişi updatePlayer verir)
     if (t === WATERFALL) return EMPTY
+    // seesaw: a plank cell is a one-way platform while its half is low, its cell above while the half is high
+    if (t === SEE_PLANK || t === SEE_RAISED) {
+      const e = this.seeOf.get(ty * this.cols + tx)
+      return e && this.seeSurface(e[0], e[1]) === ty ? ONEWAY : EMPTY
+    }
     // gizli köprü taşı ham kalır: katılığını isSolid sandığa göre verir
     return t
   }
@@ -2049,6 +2492,8 @@ export class World {
     if (t === REALM_SHADE) return this.realm === 1
     if (t === BLOCK_A) return !this.switchOn
     if (t === BLOCK_B) return this.switchOn
+    if (t === BEAM_LAMP || t === BEAM_MIRROR || t === BEAM_RECEIVER || t === SEE_PIVOT) return true
+    if (t === BEAM_GATE) return !this.gateOpen[this.gateOf.get(ty * this.cols + tx) ?? -1]
     if (t === RHYTHM_A || t === RHYTHM_B) return this.rhythmOn(t) && !this.rhythmHold.has(ty * this.cols + tx)
     if (t === BOSS_GATE) return (this.boss !== null && this.boss.state !== 'down') || (this.boss2 !== null && this.boss2.state !== 'down')
     return false
@@ -2138,6 +2583,15 @@ export class World {
     if (this.boss2) updateBoss(this.boss2, this, dt, this.boss)
     this.updateTurrets(dt)
     this.interactions()
+    if (this.hasBeam) {
+      this.beamBody(p)
+      for (const m of this.mirrors) if (m.turn > 0) m.turn = Math.max(0, m.turn - dt * 5)
+      this.settleGates()
+    }
+    if (this.hasSeesaw) {
+      this.seeBody(p)
+      this.updateSeesaws(dt)
+    }
     if (this.chaser) this.updateChaser(dt)
   }
 
@@ -2668,6 +3122,7 @@ export class World {
       p.fling = 0
       p.grounded = false
       p.onPlatform = null
+      this.flowMove('dash')
       this.events.push({ type: 'dash' })
     }
 
@@ -2784,7 +3239,10 @@ export class World {
           if (p.onPlatform && p.onPlatform.dy < 0) p.vy += p.onPlatform.dy / dt * 0.5
           // giden araçtan zıplayan aracın hızından pay alır (tekne, tramvay, otobüs; VEHICLE.carry)
           if (p.onPlatform?.axis === 'v') p.vx += (p.onPlatform.dx / dt) * VEHICLE.carry
-          if (p.onPlatform?.axis === 'n') p.vx += (p.onPlatform.dx / dt) * FUNI.carry
+          if (p.onPlatform?.axis === 'n') {
+            p.vx += (p.onPlatform.dx / dt) * FUNI.carry
+            this.flowMove('funi')
+          }
           p.onPlatform = null
           // banttan zıplayan bandın hızının bir kısmını yanına alır
           if (p.belt) p.vx += p.belt * BELT.speed * BELT.carry
@@ -2800,6 +3258,7 @@ export class World {
           p.buffer = 0
           if (this.level.wingAlways) p.airJump = true
           if (inChimney) p.hop++
+          this.flowMove(inChimney ? 'chimney' : 'wall')
           this.events.push({ type: 'walljump' })
         } else if (chim !== 0) {
           // baca sekmesi: yakın duvardan karşı duvara (bkz. CHIMNEY)
@@ -2810,18 +3269,21 @@ export class World {
           p.buffer = 0
           p.hop++
           if (this.level.wingAlways) p.airJump = true
+          this.flowMove('chimney')
           this.events.push({ type: 'walljump' })
         } else if (p.wing) {
           // kanat halkasının verdiği havada zıplama
           p.wing = false
           p.vy = -PHYS.jumpV
           p.buffer = 0
+          this.flowMove('wing')
           this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h, partner: p === this.partner })
         } else if (this.level.wingAlways && p.airJump) {
           // Kanatlı kuralı: kanat halkasının havadaki zıplaması her havada bir kez (yerdekiyle aynı hız)
           p.airJump = false
           p.vy = -PHYS.jumpV
           p.buffer = 0
+          this.flowMove('wing')
           this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h, partner: p === this.partner })
         } else if (input.jumpPressed && p.powerReady && this.level.power === 'step' && !flying && !p.lift && !this.landingJump(p, dt, g)) {
           // Yalnız yeni basış. Dash veya kulaç sırasında beklemiş bir tuş hava hakkını harcamasın.
@@ -2839,6 +3301,11 @@ export class World {
 
     // ── X hareketi
     this.moveX(p.vx * dt)
+    // boss'un içine çekmesi (`pull`): çarpışmalı sürükleme; sığınak: sahanlık, duvar, menzil dışı
+    for (const bs of [this.boss, this.boss2]) {
+      const pv = bs ? bossPull(bs, p, p.grounded) : 0
+      if (pv) this.moveX(pv * dt)
+    }
     // suda aşağı basan dipteki dar ağza (su altı ışınlanma kapısı, tek karoluk geçit) çekilir (11 Aralık 2026, kullanıcı:
     // Tunceli'de suyun dibindeki kapıya aşağı okla inilemiyordu; 12 px gövdeyi 16 px ağza tam hizalamak gerekiyordu)
     const diving = p.swim && iy > 0 && p.dashTime <= 0
@@ -2865,6 +3332,8 @@ export class World {
       }
       this.touchCrumbles()
     }
+
+    this.flowTick(dt)
 
     if (p.grounded && Math.abs(p.vx) > 5) p.runTime += dt
     else p.runTime = 0
@@ -3030,12 +3499,14 @@ export class World {
         p.fling = SWING.keep
       }
       if (p.buffer > 0) {
+        this.flowMove('swing')
         letGo(s.vy - SWING.boost)
         if (ix !== 0) p.vx += ix * PHYS.run * 0.4
         this.events.push({ type: 'jump' })
         return false
       }
       if (input.down && iy > 0) {
+        this.flowMove('swing')
         letGo(s.vy)
         return false
       }
@@ -3062,12 +3533,14 @@ export class World {
         p.fling = KITE.keep
       }
       if (p.buffer > 0) {
+        this.flowMove('kite')
         letGo(-PHYS.jumpV * 0.92 + Math.min(0, kvy))
         if (ix !== 0) p.vx += ix * PHYS.run * 0.4
         this.events.push({ type: 'jump' })
         return false
       }
       if (input.down && iy > 0) {
+        this.flowMove('kite')
         letGo(Math.max(0, kvy))
         return false
       }
@@ -3214,12 +3687,15 @@ export class World {
       let land: number | null = null
       if (ground(ctx, row) && c.y + c.h <= row * T + 0.5) land = row * T - c.h
       for (const o of this.crates) if (o !== c && o.sunk <= 0 && o.vy === 0 && Math.abs(o.x - c.x) < c.w / 2 && c.y + c.h <= o.y + 0.5 && ny + c.h >= o.y) land = o.y - c.h
+      let hit = 0
       if (land !== null && ny >= land) {
         ny = land
+        hit = c.vy
         c.vy = 0
         this.events.push({ type: 'land' })
       }
       c.y = ny
+      if (hit > 0 && this.hasSeesaw) this.seeCrate(c, hit)
       // su ya da harita dışı: kaybolur, biraz sonra yerinde belirir
       const mid = this.tile(Math.floor((c.x + c.w / 2) / T), Math.floor((c.y + c.h / 2) / T))
       if (mid === WATER || mid === SWIM || c.y > this.rows * T + 16) {
@@ -3847,6 +4323,7 @@ export class World {
         p.grounded = false
         p.onPlatform = null
         s.squash = 0.2
+        this.flowMove('bounce')
         this.events.push({ type: 'spring' })
       }
     }
@@ -3869,6 +4346,7 @@ export class World {
         p.vy = -PHYS.stompV
         p.canDash = true
         if (p.dashTime > 0) p.dashTime = 0
+        this.flowMove('bounce')
         this.events.push({ type: 'stomp', x: e.x + e.w / 2, y: e.y + e.h / 2 })
       } else return this.kill()
     }
@@ -3881,6 +4359,7 @@ export class World {
         p.vy = -PHYS.stompV
         p.canDash = true
         if (p.dashTime > 0) p.dashTime = 0
+        this.flowMove('bounce')
         this.events.push({ type: 'stomp', x: pr.x + pr.w / 2, y: pr.y + pr.h / 2 })
         continue
       }
@@ -3910,6 +4389,7 @@ export class World {
       // final kendi düğme düzeniyle başlar: önceki bölümden kalan durum bulmacayı bozmasın
       this.switchOn = false
       this.cpSwitch = false
+      this.resetBeamSee(true)
       this.realm = this.cpRealm = 0
       this.events.push({ type: 'warp' })
       return
@@ -3930,6 +4410,8 @@ export class World {
         this.spawn = { x: cp.x + (T - PW) / 2, y: cp.y + T * 2 - PH }
         this.cpSwitch = this.switchOn
         this.cpRealm = this.realm
+        if (this.hasBeam) this.cpMirrors = this.mirrors.map((m) => m.slash)
+        if (this.hasSeesaw) this.cpSee = this.seesaws.map((q) => q.state)
         // sandıklar da bayrağı aldığın andaki yerinde kalır: ölünce geride, başka bir yerde belirmez (11 Aralık 2026, kullanıcı)
         for (const c of this.crates) if (c.sunk <= 0 && c.vy === 0) Object.assign(c, { rx: c.x, ry: c.y })
         this.events.push({ type: 'checkpoint', index: cp.index })
@@ -3994,10 +4476,48 @@ export class World {
     this.kill()
   }
 
+  /** adds one link to the flow chain (main player only; the co-op partner has no chain) */
+  private flowMove(kind: FlowKind) {
+    if (this.partner && this.player === this.partner) return
+    const f = this.flow
+    f.n++
+    f.kind = kind
+    f.t = 0
+    if (f.n > this.flowBest) this.flowBest = f.n
+    if (f.n >= 2) {
+      const tiers = FLOW.tiers
+      const tier = f.n >= tiers[2] ? 3 : f.n >= tiers[1] ? 2 : f.n >= tiers[0] ? 1 : 0
+      this.events.push({ type: 'flow', n: f.n, kind, tier })
+    }
+  }
+
+  /** ends the chain once the player has stood on ground or in water for longer than the grace time */
+  private flowTick(dt: number) {
+    const f = this.flow
+    if (f.n === 0 || (this.partner && this.player === this.partner)) return
+    const p = this.player
+    if (p.grounded || p.swim) {
+      f.t += dt
+      if (f.t > FLOW.grace) {
+        f.n = 0
+        f.kind = ''
+        f.t = 0
+      }
+    } else f.t = 0
+  }
+
+  flowReset() {
+    const f = this.flow
+    f.n = 0
+    f.kind = ''
+    f.t = 0
+  }
+
   kill() {
     const p = this.player
     if (p.dead || this.complete) return
     p.dead = true
+    if (!(this.partner && p === this.partner)) this.flowReset()
     p.deadTimer = this.level.calm ? 0.3 : 0.7
     if (!this.level.calm) this.deaths++
     this.events.push({ type: 'death', x: p.x + p.w / 2, y: p.y + p.h / 2 })
@@ -4103,6 +4623,8 @@ export class World {
     try {
       this.updatePlayer(dt, input)
       if (!q.dead) this.interactions()
+      if (this.hasBeam) this.beamBody(q)
+      if (this.hasSeesaw) this.seeBody(q)
     } finally {
       this.partnerPrevDown = this.prevDown
       self.player = p1
@@ -4147,6 +4669,7 @@ export class World {
     // düğmeler bayrağı aldığın andaki haline döner: açtığın köprü kapanmaz, kapattığın açık kalmaz
     this.switchOn = this.cpSwitch
     this.realm = this.cpRealm
+    this.resetBeamSee(false)
     for (const pl of this.plates) pl.pressed = false
     if (this.boss && this.boss.state !== 'down') resetBoss(this.boss)
     if (this.boss2 && this.boss2.state !== 'down') resetBoss(this.boss2)
@@ -4184,6 +4707,7 @@ export class World {
     this.projectiles = []
     this.crumbles.clear()
     for (const t of this.turrets) t.timer = 0.9 + ((t.tx * 7 + t.ty * 3) % 10) / 10
+    this.flowReset()
     this.events.push({ type: 'respawn' })
   }
 
@@ -4252,6 +4776,13 @@ export interface Snapshot {
   clock: number
   cpSwitch: boolean
   crates: Array<[number, number, number, number, number, number]>
+  /** light beam: mirror states ("/" true), their copy at the last flag, open gate groups */
+  mirrors: boolean[]
+  cpMirrors: boolean[]
+  gateOpen: boolean[]
+  /** seesaws: [low half, creak] and the low halves at the last flag */
+  seesaws: Array<[number, number]>
+  cpSee: number[]
   boss: Boss | null
   boss2: Boss | null
   projectiles: Projectile[]
@@ -4289,6 +4820,11 @@ export function snapshot(w: World): Snapshot {
     clock: w.clock,
     cpSwitch: w.checkpointSwitch,
     crates: w.crates.map((c) => [c.x, c.y, c.vy, c.sunk, c.rx, c.ry]),
+    mirrors: w.mirrors.map((m) => m.slash),
+    cpMirrors: [...w.cpMirrors],
+    gateOpen: [...w.gateOpen],
+    seesaws: w.seesaws.map((q) => [q.state, q.creak]),
+    cpSee: [...w.cpSee],
     boss: w.boss ? { ...w.boss, home: { ...w.boss.home } } : null,
     boss2: w.boss2 ? { ...w.boss2, home: { ...w.boss2.home } } : null,
     projectiles: w.projectiles.map((q) => ({ ...q })),
@@ -4329,8 +4865,19 @@ export function restore(w: World, s: Snapshot) {
   w.plates.forEach((pl) => (pl.pressed = false))
   w.checkpointSwitch = s.cpSwitch
   s.crates.forEach(([x, y, vy, sunk, rx, ry], i) => Object.assign(w.crates[i], { x, y, vy, sunk, rx, ry }))
+  if (w.hasBeam) {
+    s.mirrors.forEach((slash, i) => Object.assign(w.mirrors[i], { slash, turn: 0 }))
+    w.cpMirrors = [...s.cpMirrors]
+    w.traceBeams()
+    w.gateOpen = [...s.gateOpen]
+  }
+  if (w.hasSeesaw) {
+    s.seesaws.forEach(([state, creak], i) => Object.assign(w.seesaws[i], { state: state as 0 | 1, creak, kick: 0 }))
+    w.cpSee = s.cpSee as Array<0 | 1>
+  }
   if (w.boss && s.boss) Object.assign(w.boss, s.boss, { home: { ...s.boss.home } })
   if (w.boss2 && s.boss2) Object.assign(w.boss2, s.boss2, { home: { ...s.boss2.home } })
   w.projectiles = s.projectiles.map((q) => ({ ...q }))
+  w.flowReset()
   w.events = []
 }

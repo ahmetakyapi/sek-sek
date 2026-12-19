@@ -16,12 +16,16 @@
  * Yapılandırma (package.json, kilit dosyası, tsconfig, vitest ayarı, CI, bu seçici) değişirse bütün testler koşar.
  * Şehir seçimi `ci-cities.ts` ile aynı: şehir dosyası değişen şehir + motor değiştiyse nöbetçiler; her birinde bölüm çözücüsü,
  * yeniden doğuş ve boss botu (dört bot) koşar.
+ * Makine payı: vitest `--maxWorkers` ve şehir adımları boştaki çekirdek kadar (`JOBS` ile sabitlenir, `scripts/kosucu.ts`).
+ * Yavaş test muhafızı: çözücü testi olmayan tek bir test 5 sn'yi (yükle ölçeklenir) aşarsa koşu düşer (`scripts/yavas-test.ts`).
  */
-import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { cpus, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { defaultJobs, mark, runJobs, type Job } from './kosucu'
+import { guard } from './yavas-test'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -263,32 +267,18 @@ export function plan(base: string, all: boolean, ids: string[]): Plan {
 async function runCities(cities: string[]): Promise<boolean> {
   const out = mkdtempSync(join(tmpdir(), 'seksek-degisen-'))
   console.log(`\nşehirler (${cities.length}): ${cities.join(' ')} · günlükler ${out}`)
-  // iş birimi (şehir, adım) çifti: tek şehirde de bütün çekirdekler çalışır (18 Aralık 2026: eskiden şehir başına sıralıydı)
+  // iş birimi (şehir, adım) çifti; süreç sayısı makinenin boş çekirdeğinden, yük kapısı ve süre sınırı scripts/kosucu.ts'te
   const STEPS = [['verify-levels', 'bölüm'], ['verify-respawn', 'doğuş'], ['bossbot', 'boss']] as const
-  const jobs = cities.flatMap((c) => STEPS.map(([script, label]) => ({ c, script, label })))
-  const results = new Map<string, { ok: boolean; log: string }[]>()
-  const one = (j: (typeof jobs)[number]) =>
-    new Promise<void>((done) => {
-      const p = spawn('npx', ['tsx', `scripts/${j.script}.ts`, j.c], { cwd: ROOT })
-      let log = ''
-      p.stdout.on('data', (d) => (log += d))
-      p.stderr.on('data', (d) => (log += d))
-      p.on('close', (code) => {
-        writeFileSync(join(out, `${j.c}.${j.label}.log`), log)
-        const ok = code === 0 && !/^FAIL/m.test(log)
-        results.set(j.c, [...(results.get(j.c) ?? []), { ok, log }])
-        console.log(`${ok ? '✓' : '✗'} ${j.c} · ${j.label}`)
-        if (!ok) console.log(log.split('\n').slice(-30).join('\n'))
-        done()
-      })
-    })
-  const queue = [...jobs]
-  const worker = async () => {
-    for (let j = queue.shift(); j; j = queue.shift()) await one(j)
-  }
-  const n = Math.max(2, Math.min(jobs.length, cpus().length))
-  await Promise.all(Array.from({ length: n }, worker))
-  return [...results.values()].every((r) => r.every((x) => x.ok))
+  const jobs: Job[] = cities.flatMap((c) => STEPS.map(([script, label]) => ({ group: c, label, script, args: [c] })))
+  const res = await runJobs(jobs, {
+    timeoutSec: Number(process.env.ADIM_SURE ?? 1200),
+    onDone: (r) => {
+      writeFileSync(join(out, `${r.group}.${r.label}.log`), r.log)
+      console.log(`${mark(r.status)} ${r.group} · ${r.label} (${r.sec.toFixed(0)} sn)`)
+      if (r.status !== 'ok') console.log(r.log.split('\n').slice(-30).join('\n'))
+    },
+  })
+  return res.every((r) => r.status === 'ok')
 }
 
 async function main() {
@@ -307,8 +297,14 @@ async function main() {
   if (flag('--plan')) return
   let ok = true
   if (!onlyCity && (p.tests === null || p.tests.length)) {
-    const r = spawnSync('npx', ['vitest', 'run', ...(p.tests ?? [])], { cwd: ROOT, stdio: 'inherit' })
+    // worker count follows the machine's free cores; the JSON report feeds the slow test guard (scripts/yavas-test.ts)
+    const report = join(mkdtempSync(join(tmpdir(), 'seksek-vitest-')), 'rapor.json')
+    const r = spawnSync('npx', ['vitest', 'run', `--maxWorkers=${defaultJobs()}`, '--reporter=default', '--reporter=json', `--outputFile.json=${report}`, ...(p.tests ?? [])], {
+      cwd: ROOT,
+      stdio: 'inherit',
+    })
     ok = r.status === 0
+    ok = guard(report, ROOT) && ok
   }
   if (!onlyTest && p.cities.length) ok = (await runCities(p.cities)) && ok
   process.exit(ok ? 0 : 1)

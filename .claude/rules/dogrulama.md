@@ -1,0 +1,120 @@
+---
+paths:
+  - "scripts/degisen.ts"
+  - "scripts/sehir-hizli.ts"
+  - "scripts/verify-all.sh"
+  - "scripts/kosucu.ts"
+  - "scripts/tasarim-denetim.ts"
+  - "scripts/benzerlik.ts"
+  - "scripts/yavas-test.ts"
+  - "scripts/new-city.ts"
+  - "scripts/sehir-dalgasi.ts"
+  - "scripts/ci-cities.ts"
+  - "scripts/preview.cjs"
+  - "vitest.config.ts"
+  - ".github/workflows/**"
+  - "tests/degisen.test.ts"
+  - "tests/araclar.test.ts"
+---
+
+# Doğrulama, test seçimi ve makine payı
+
+<!-- CLAUDE.md "Altın kurallar" 2 ve 6'nın ayrıntısı buraya taşındı (18 Aralık 2026). Kök dosyada kısa hâli var. -->
+
+## Hangi komut ne zaman (en hızlıdan en ağıra)
+
+| Ne değişti | Komut | Süre |
+|---|---|---|
+| Şehir haritası, metni, meydan yolu (yazarken, her turda) | `npx tsx scripts/sehir-hizli.ts <id ...>` | saniyeler |
+| Meydan yolu (yazarken) | `npx tsx scripts/verify-prelude.ts <id> --goster` | saniyeler |
+| Harita bitti, kanıt | `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` | dakikalar |
+| Yalnız bir yanı (boss, toplananlar…) | `ADIMLAR=BOSS` / `ADIMLAR=REACH,ITEMS` ile aynı komut | daha kısa |
+| Kod (motor, arayüz, lib) | `npx tsx scripts/degisen.ts --plan` → `npm run test:degisen` | seçime göre |
+| Yayın öncesi (ana oturum) | `npm run typecheck` → `npm run test:degisen` → `npm run build` | |
+
+Ajanlar `npm test`, `vitest run --changed` ya da tam `verify-all` koşmaz: `test:degisen` ve şehir başına `sehir-hizli` / `verify-all <id>` yeter.
+Bütün testler yalnız motor geneline dokunan değişiklikte ve ana oturumda.
+
+## sehir-hizli (çözücüsüz, saniyeler)
+
+Şehir × adım tablosu; yalnız hata adımı düşürür, uyarılar tablonun altında listelenir. Adımlar:
+`ölçüt` (city-check: kayıt, TASLAK, Çok Zor sayıları) · `metin` (check-text) · `meydan` (verify-prelude) · `baş payı` (audit-clearance) ·
+`erişim` (audit-reach: toplananlar dayanağın menzilinde) · `tasarım` (`scripts/tasarim-denetim.ts`) · `benzerlik` (`scripts/benzerlik.ts`).
+Şehir verilmezse değişen şehirleri alır. `--ayrinti` başarısız adımın bütün günlüğünü ve bütün uyarıları basar.
+
+**Tasarım denetimi** (`npx tsx scripts/tasarim-denetim.ts <id>`): çözücüden önce yakalanan deneme-yanılma tuzakları.
+Hata: bayrak havada / duvar oyuğunda / tavanın hemen altında · bayraklar arası 75 karodan uzun · ok hattı bayrak, tabela, kişi ya da
+başlangıca uzanır · aynı satırda araları açık iki ok tuzağı · çatlak taşın hemen altında ucu açık diken sırası (1 karoluk koridor).
+Uyarı: iki bayrak 12 karodan yakın · bayrak dar bacanın içinde · alçak koridorda (tavan ≤ 3 karo) 3+ karo açık dikenli çukur ·
+çözücü yoğunluğu (parça başına en çok 2 sarkaç halat, 4 `M`, 10 `N`, 7 tokmak, 8 tırmanma halatı; şehirde en çok 2 sandık; sarkaç
+halat ile `M` aynı parçada olmaz). Eşikler 136 doğrulanmış şehrin parça başına en büyük değeri (18 Aralık 2026 ölçümü).
+
+**Benzerlik** (`npx tsx scripts/benzerlik.ts <id>`): haritanın yapısı (zemin, diken, su, mekanik karolar; süs, kişi, toplanan,
+bayrak boş sayılır) sütun sütun başka şehirlerle karşılaştırılır; aynı kaymada eşit giden bir uzanımın puanı yapının değiştiği sütun
+sayısıdır (uzun havuz ya da düz saçak ~1 puan). 10-19 = uyarı (ortak deyim olabilir, bak), 20+ = FAIL (kopya parça, 11. madde).
+Doğrulanmış şehirlerde en yüksek çift 15 (Şırnak/Hakkari); Kathmandu'dan 160 sütunluk bir parça kopyalansa 47 eder.
+
+## verify-all.sh (çözücülü kanıt)
+
+`bash scripts/verify-all.sh [şehir ...]`: tip → (tam kipte testler) → şehir × adım paralel (`LEVELS RESPAWN BOSS REACH ITEMS ENEMIES`)
+→ (tam kipte derleme, tarayıcı adımları). Ortam değişkenleri:
+
+- `HIZLI=1`: derleme, tam test takımı ve tarayıcı adımları atlanır; kullanılmayan değişken (TS6133…) yalnız uyarıdır (başka ajanın
+  yarım dosyası senin şehrini düşürmesin). Tam kipte ve yayında yine hatadır.
+- `JOBS=n`: en çok n süreç. Verilmezse boştaki çekirdek (`npx tsx scripts/kosucu.ts is-sayisi`). **Paralel ajanlar `JOBS=2` verir.**
+- `ADIMLAR=LEVELS,RESPAWN`: alt küme. Tipik: meydan yolu → `LEVELS,RESPAWN` · boss → `BOSS` · toplanan / gizli köşe → `REACH,ITEMS` ·
+  düşman ya da ok → `ENEMIES` · harita parçası → hepsi.
+- `ADIM_SURE=s`: adım başına süre sınırı (varsayılan 1200 sn). Aşan adım `⏱ TIMEOUT` yazar ve süreç grubuyla öldürülür.
+- `OUT=dizin`: günlükler (`<şehir>.log`). Verilmezse her koşuya yeni geçici dizin. Betik yalnız kendi `<şehir>.log` dosyalarını siler;
+  dizindeki başka dosyalar (çağıranın günlüğü) korunur.
+- `TIP=0`: tip denetimini atla (aynı ağaçta az önce koştuysan) · `YUK=0`: yük kapısını kapat · `KARE=1`: HIZLI kipte de tarayıcı adımları.
+- Düşman adımının çözücü yolu `$TMPDIR/seksek-yol` altında harita + fizik özetiyle önbelleklenir (koşular ve ajanlar arasında paylaşılır).
+
+## Makine payı (kosucu)
+
+`scripts/kosucu.ts` bütün şehir koşucularının (verify-all, sehir-hizli, test:degisen şehir adımları) ortak havuzu. İş birimi (şehir, adım);
+her adım `node --import tsx` ile tek süreç (npx katmanı yok, süre sınırında gerçekten ölür). Yük kapısı: 1 dakikalık yük çekirdek
+sayısını aşınca yeni adım beklenir (sehir-hizli en az 2, çözücü adımları en az 1 süreçle sürer). `test:degisen` vitest'i de
+`--maxWorkers=<boştaki çekirdek>` ile koşar. 18 Aralık 2026 dersi: 10 şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına
+verify-all ~25 dk sürdü ve zaman aşımları oldu.
+
+## Test seçimi (`scripts/degisen.ts`, `npm run test:degisen`)
+
+`test:degisen` yalnız değişikliğin dokunduğunu koşar: değişen dosyayı **doğrudan** içe aktaran vitest dosyaları
+(dolaylı zincir izlenmez; şehir verisi yalnız `DATA_TESTS`; 15 Aralık 2026, kullanıcı: "gereksiz test koşmasın"),
+`verify-levels` + `verify-respawn` + `bossbot` şehir dosyası değişen şehirlerde (motor değiştiyse her defterden nöbetçi şehir).
+Yeni şehrin kayıt satırları (`levels.ts`, `boss.ts`, `types.ts`… yalnız o şehrin kimliğini anan ya da kendi bloğundaki farklar) motor
+değil şehir verisi sayılır (18 Aralık 2026: `cityDataOnly`). Önce `--plan` ile neyin koşacağına bak (`--taban HEAD`: yalnız
+commit'lenmemiş değişiklikler). Yapılandırma (package.json, tsconfig, vitest ayarı, CI, `scripts/degisen.ts`) değişince kendiliğinden
+bütün testler koşar. Fizik ya da çözücü bir yolu **kapatabilecek** biçimde değiştiyse (hız, zıplama yüksekliği, çarpışma, çözücü
+betikleri) yayından önce `npm run test:degisen -- --hepsi` ile bütün şehirler taranır; yalnız yeni bir yetenek ekleyen değişiklikte
+(ör. baca sekmesi) nöbetçi şehirler ve değişen şehirler yeter. Tam `npm test` ~25 sn boş makinede (boss botları testte değil,
+`scripts/bossbot.ts`te).
+
+**Yavaş test muhafızı** (`scripts/yavas-test.ts`): `test:degisen` vitest'in JSON raporunu okur; adında "çözücü"/"solver" geçmeyen tek bir
+test 5 sn'yi (yük/çekirdek oranıyla ölçeklenir, `YAVAS_SINIR` ms) aşarsa koşu düşer. CI'da yalnız uyarır. 18 Aralık 2026: günlük mod
+testi önbelleksiz iş yüzünden 21 sn sürüyordu. Gerçekten çözücü koşan test adında "çözücü" geçsin.
+
+Yeni test gerçek bir davranışı koruyorsa eklenir; test, koruduğu modülü içe aktarsın (ya da yolunu dize olarak okusun) ki seçici onu
+o modül değişince bulsun. Yinelenen ya da hiçbir şey yakalamayan testi silmek serbesttir. Örnek: `tests/sim.test.ts` "ok tuzakları aynı
+hizada" testi ok tuzağının katı karo olduğunu hesaba katmadığı için hiçbir şeyi yakalamıyordu (18 Aralık 2026'da düzeltildi; bir
+muhafız yazınca bir kez bilerek bozup kırmızı gördüğünü doğrula).
+
+## CI ve test bütçesi
+
+Doğrulamaları yerelde birleştir ve GitHub Actions tekrarlarını sınırlı tut.
+
+- Önce yerelde: yukarıdaki zincir ve değişen şehirler için `HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>` push'tan **önce** geçer.
+- PR başına tek CI koşusu: iş parça parça PR'a bölünmez, az sayıda büyük PR açılır; PR'a düzeltme için art arda push atılmaz,
+  düzeltmeler yerelde doğrulanıp tek push'ta gider. Yarım iş taslak (draft) PR'dadır; CI taslakta koşmaz.
+- CI tek workflow, tek iş: kurulum (önbellekli) → typecheck → city-check → etkilenen testler (`scripts/degisen.ts --test`) → build
+  → yalnız değişen şehirlerin çözücü denetimi (`scripts/ci-cities.ts`, aynı kural). Bütün testler elle "hepsi" ile ya da yapılandırma
+  değişince. `main`e push'ta CI koşmaz (aynı ağaç PR'da test edildi). Bütün şehir taraması yalnız elle.
+- Yeni test bu işin içine eklenir; yeni workflow, matris ya da ikinci iş açılmaz.
+- concurrency/cancel-in-progress, `paths-ignore` (docs, .md) ve `timeout-minutes` yerinde kalır.
+
+## Önizleme (`scripts/preview.cjs`)
+
+`NODE_PATH=/Users/ahmetakyapi/.hammerspoon/node_modules node scripts/preview.cjs <id> [yer] [çıktı.png]`. Port: `--port=`, yoksa `PORT`,
+yoksa 3101 (ortak sunucu) sonra 3100 denenir. Kopyalanan kare boşsa (düz renk) 5 kez yeniden dener, yine boşsa "UYARI" yazar
+(sunucu derliyordur, bir kez daha çalıştır). Next aynı klasörde tek geliştirme sunucusuna izin verir: açık olanı kullan, durdurma.

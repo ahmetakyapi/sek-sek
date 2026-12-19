@@ -26,7 +26,14 @@ import { T, type CityKey, type GameEvent } from './types'
  *   quake    işaretli zemin parçaları çöker ve dikenlenir: sahanlığa çık ya da aradaki boşlukta dur
  *   teleport kaybolur, işaretli noktaya çıkar ve iner (iki yana şok dalgası); iniş yeri işaret boyunca yerde belli
  */
-export type BossMove = 'charge' | 'dive' | 'hop' | 'burrow' | 'throw' | 'sweep' | 'rain' | 'volley' | 'shield' | 'summon' | 'quake' | 'teleport'
+/**
+ * 18 Aralık 2026 (boss motoru): dört mermisiz hamle (kural aynı: işaret → saldırı → yorgunluk → üstüne bas; yalnız kademe 2-3):
+ *   lunge  çömelir, yere işaret düşer; işaret kilitlenince alçak bir yayla oraya atılır (gövdesi yakar; altından geçilir)
+ *   pull   içine çeker: 130 px içindeki oyuncu boss'a doğru sürüklenir (koşu hızından yavaş); uzaklaş ya da menzil dışına çık
+ *   swipe  kolu ya da kuyruğu iki yana sırayla savurur (yerde 42 px'lik bölge): bölgeden çekil ya da üstünden atla
+ *   crush  yere çöker; iki yana şeritler halinde çatlaklar açılır: aralardaki boşlukta dur ya da atla
+ */
+export type BossMove = 'charge' | 'dive' | 'hop' | 'burrow' | 'throw' | 'sweep' | 'rain' | 'volley' | 'shield' | 'summon' | 'quake' | 'teleport' | 'lunge' | 'pull' | 'swipe' | 'crush'
 
 export interface BossDef {
   name: string
@@ -182,6 +189,16 @@ export const BOSSES: Record<CityKey, BossDef> = {
   hanoi: { name: 'Altın Kaplumbağa', nameEn: 'The Golden Turtle', hp: 3, moves: ['dive', 'volley', 'shield'], fury: 'summon', speed: 0.9, tier: 3, w: 30, h: 22, taunt: 'Hoàn Kiếm Gölü’nün efsanevi altın kaplumbağası sudan çıkmış, kabuğu güneşte parlıyor: önce havaya fırlayıp üstüne dalar, gölgesi yere düşer, çekil. Sonra kabuğundan üç lotus tomurcuğu yüksek kavisle fırlar, yerdeki işaretlerin arasında dur. Kabuğunu kapatıp kalkan kurunca arenanın iki ucundaki plakaya da bas; kalkan kırılınca üstüne bas! Yarı canda öfkelenir: yavru kaplumbağalar çağırır, üstlerine bas ya da kaç.', tauntEn: 'The legendary golden turtle of Hoàn Kiếm Lake has risen from the water, its shell shining in the sun: first it leaps and dives onto you, its shadow lands first, so step away. Then three lotus buds arc high from its shell: stand between the marks on the ground. When it shuts its shell and raises a shield, step on both plates at the ends of the arena; stomp it once the shield breaks! At half health it rages: it calls baby turtles, stomp them or run.' },
   isfahan: { name: 'Çini Simurg', nameEn: 'The Tile Simurgh', hp: 5, moves: ['dive', 'rain', 'teleport'], fury: 'shield', speed: 0.95, tier: 3, w: 28, h: 26, taunt: 'Nakş-ı Cihan’ın kubbe çinilerinden doğan efsane kuş Simurg meydana inmiş: önce yerde gölgesi büyür, kenara çekil, gagası yere saplanır. Sonra kubbeden çini parçaları yağar, parlayan yerlerden çekil. Çini ışığında kaybolup başka yerde belirir: işaretli halkadan çekil, dalgayı atla. Yarı canda öfkelenir: kubbe kalkanını açınca iki plakaya da bas; kalkan kırılınca soluklanır, üstüne bas!', tauntEn: 'The legendary Simurgh, born from the dome tiles of Naqsh-e Jahan, has landed in the square: first its shadow grows on the ground, step aside as its beak strikes. Then tile shards rain from the dome, step off the glowing marks. It vanishes in tile light and reappears elsewhere: leave the marked ring, then hop the wave. At half health it rages: when its dome shield rises, step on both plates; stomp it once the shield breaks!' },
   dubai: { name: 'Çöl Şahini', nameEn: 'The Desert Falcon', hp: 4, moves: ['dive', 'throw', 'sweep'], fury: 'teleport', speed: 0.85, tier: 3, w: 28, h: 26, taunt: 'Dubai’nin çöl şahini Burj Khalifa’nın eteğindeki çeşme meydanına konmuş: önce yerde parlayan gölgenin üstüne atılır, gölgeden çekil; sonra tüy fırlatır, alçak olanın üstünden atla, yüksek olanın altından koş. Kanat çırpınca iki yana yerden kum dalgası gider: üstünden atla. Yarı canda öfkelenir, kum burgacına dalıp başka yerden çıkar: halkadan çekil, dalgayı atla. Soluk soluğa çömelince sırtına bas!', tauntEn: 'The desert falcon of Dubai has landed on the fountain plaza at the foot of the Burj Khalifa: first it swoops onto the glowing shadow, step away from it; then it hurls feathers, jump the low ones and run under the high ones. When it beats its wings a wave of sand runs both ways: jump over it. At half health it rages, dives into a sand whirl and pops out elsewhere: leave the ring, then hop the wave. When it crouches, out of breath, stomp its back!' },
+  floransa: { name: 'Yarım Kalmış Dev', nameEn: 'The Unfinished Giant', hp: 4, moves: ['crush', 'swipe'], fury: 'teleport', speed: 0.9, tier: 3, w: 28, h: 32, taunt: 'Carrara ocağından gelen mermer bir dev, atölyenin köşesinde yontulmadan kalmıştı; Duomo’nun çanı çalınca uyandı: önce yükselip kendi yerine çöker, iki yana çatlak şeritleri açılır: yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra uzun kolunu iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Yarı canda öfkelenir, ışıkta parıldayıp kaybolur ve başka yerden çıkar: işaretli halkadan çekil, dalgayı atla. Soluklanınca sırtına bas!', tauntEn: 'A marble giant from the Carrara quarry, left unfinished in a corner of the workshop, has woken as the Duomo bell tolled: first it rises and slams its own spot, and cracks open in stripes on both sides: stand in the gap beside it or between the stripes, or jump. Then it swings its long arm to both sides in turn: step out of the red zone or jump over it. At half health it rages, glints in the light and vanishes, then reappears elsewhere: leave the marked ring and hop the wave. When it pauses for breath, stomp its back!' },
+  salzburg: { name: 'Org Boğası', nameEn: 'The Organ Bull', hp: 4, moves: ['swipe', 'lunge'], fury: 'quake', speed: 0.95, tier: 3, w: 30, h: 24, taunt: 'Kale burcundaki org boğası uyanmış, sırtındaki pirinç borular gümbürdüyor: önce boynuzunu iki yana savurur, kırmızı bölgeden çekil ya da üstünden atla. Sonra yere çömelip halkaya atılır, halkadan çekil; alçak yayın altından da geçebilirsin. Yorulunca üstüne bas! Yarı canda öfkelenir: yer çatlar, boşlukta dur ya da sahanlığa çık.', tauntEn: 'The barrel-organ bull of the fortress bastion has woken, the brass pipes on its back rumbling: first it swings its horns to both sides, so leave the red zone or hop over it. Then it crouches and pounces on a ring: leave the ring, or run under its low arc. Stomp it once it tires! At half health it rages: the ground cracks, so stand in the gaps or climb the ledge.' },
+  bergen: { name: 'Fjord Krakeni', nameEn: 'The Fjord Kraken', hp: 4, moves: ['pull', 'swipe', 'dive'], fury: 'crush', speed: 0.9, tier: 3, w: 32, h: 26, taunt: 'Bergen limanının dibinden Fjord Krakeni yükselmiş, kollarının ucunda Bryggen’in ıslak tahtaları gıcırdıyor: önce derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş ya da yüksek tahtaya çık, dash’le de kurtulursun. Sonra bir kolunu geriye gerip tahtaları süpürür, kırmızı bölgeden çekil ya da üstünden atla; arkasından öbür yana da savurur. Sonra suya dalıp üstüne çıkar, gölgesi yere düşer, kenara çekil. Yarı canda öfkelenir: iskeleye kendini çarpar, çatlaklar iki yana açılır; çatlakların arasında dur ya da zıpla. Kolları sarkıp soluklanınca üstüne bas!', tauntEn: 'The Fjord Kraken has risen from the bottom of Bergen harbour, and the wet planks of Bryggen creak at the tips of its arms: first it draws a deep breath and wind streaks run toward it; run away, climb a high plank, or dash out of it. Then it draws one arm back and sweeps the planks: step out of the red zone or jump it, and it swings the other way too. Then it dives and rises onto you, its shadow lands first, so step aside. At half health it rages and slams itself into the quay, and cracks open to both sides: stand in the gaps or jump. When its arms droop and it catches its breath, stomp it!' },
+  porto: { name: 'Mahzen Fıçı Devi', nameEn: 'The Cellar Cask Giant', hp: 4, moves: ['lunge', 'crush', 'charge'], fury: 'summon', speed: 0.95, tier: 3, w: 30, h: 30, taunt: 'Gaia’daki şarap mahzeninin en yaşlı meşe fıçısı demir çemberleriyle canlanmış, rıhtıma yuvarlanıp gelmiş: önce çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra yükselip kendi yerine çöker, iki yana çatlaklar açılır: çatlakların arasındaki boşlukta dur ya da zıpla. En sonda kafasını eğip üstüne yuvarlanır: kenara çekil. Yarı canda öfkelenir: iki mini fıçı çağırır, üstlerine bas ya da kaç. Çemberleri gevşeyip soluklanınca tepesine bas!', tauntEn: 'The oldest oak cask of the Gaia wine cellars has come alive in its iron hoops and rolled down to the quay: first it crouches and a ring appears on the ground; leave the ring or run under its leap. Then it rears up and slams down, and cracks open to both sides: stand in the gaps between them or jump. Last it lowers its head and rolls at you: step aside. At half health it flares up and calls two mini casks: stomp them or run. When its hoops loosen and it pants, stomp its top!' },
+  montevideo: { name: 'Plata Balinası', nameEn: 'The Plata Whale', hp: 4, moves: ['swipe', 'pull'], fury: 'teleport', speed: 0.9, tier: 3, w: 34, h: 22, taunt: 'Río de la Plata’dan gelen dev bir sağ balina Rambla’nın dalgakıranına çıkmış, gövdesi kıyıyı kaplıyor: önce kuyruğunu iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Sonra derin bir nefes çeker, her şeyi ağzına doğru sürükler: koşarak uzaklaş ya da dash at. Yarı canda öfkelenir, dalıp suyun altından başka yerden çıkar: halkadan çekil, dalgayı atla. Soluk soluğa kalınca sırtına bas!', tauntEn: 'A giant right whale from the Río de la Plata has hauled itself onto the Rambla breakwater, its body filling the shore: first it swings its tail to both sides in turn, so leave the red zone or jump over it. Then it draws a deep breath and drags everything toward its mouth: run away or dash through. At half health it rages, dives and surfaces somewhere else: leave the ring, then hop the wave. When it is out of breath, stomp on its back!' },
+  oaxaca: { name: 'Oyma Alebrije', nameEn: 'The Carved Alebrije', hp: 4, moves: ['lunge', 'swipe', 'dive'], fury: 'summon', speed: 0.95, tier: 3, w: 30, h: 26, taunt: 'San Martín Tilcajete’nin atölyesinden kopal ağacından oyulmuş dev bir alebrije inmiş, kanatları noktalı boyalı, kuyruğu bir ok gibi uzun: önce yere çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra kuyruğunu iki yana sırayla savurur, kırmızı bölgeden çekil ya da üstünden atla. Sonra havalanıp üstüne dalar, gölgesi yere düşer: kenara çekil. Yorulunca üstüne bas! Yarı canda öfkelenir: iki küçük alebrije çağırır, üstlerine bas ya da kaç.', tauntEn: 'A giant alebrije carved from copal wood has stepped out of a San Martín Tilcajete workshop, its wings dotted with paint, its tail long as an arrow: first it crouches and a ring appears on the floor, so leave the ring or run under its low leap. Then it swings its tail to both sides: leave the red zone or hop over it. Then it takes off and dives, its shadow falling on the floor: step aside. Stomp it once it tires! At half health it rages and calls two little alebrijes: stomp them or run.' },
+  vancouver: { name: 'Kereste Ayısı', nameEn: 'The Timber Bear', hp: 4, moves: ['crush', 'lunge', 'swipe'], fury: 'summon', speed: 0.95, tier: 3, w: 30, h: 28, taunt: 'Grouse Dağı’ndan inen dev kahverengi ayı, nehirdeki kereste yığınının üstüne çıkmış: önce arka ayaklarına kalkıp yere çöker, iki yana çatlak şeritleri açılır: yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra çömelir, yerdeki halkaya atılır: halkadan çekil ya da alçak yayın altından geç. Pençesini iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Yarı canda öfkelenir: iki yavru çağırır, üstlerine bas ya da kaç. Soluklanınca sırtına bas!', tauntEn: 'A huge brown bear from Grouse Mountain has climbed onto the log boom in the river: first it rears up and slams its own spot, and cracks open in stripes on both sides: stand in the gap beside it or between the stripes, or jump. Then it crouches and pounces on a ring: leave the ring, or run under its low arc. It swipes its paw to both sides in turn: step out of the red zone or jump over it. At half health it rages and calls two cubs: stomp them or run. When it pauses for breath, stomp its back!' },
+  sanghay: { name: 'Bahçe Duvarı Ejderi', nameEn: 'The Garden Wall Dragon', hp: 4, moves: ['pull', 'swipe'], fury: 'lunge', speed: 0.9, tier: 3, w: 34, h: 24, taunt: 'Yu Bahçesi’nin ejderha duvarının çini ejderi Bund’un neon ışığında canlanmış, gövdesi yeşil çini gibi parlıyor: önce derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş, yüksek bir yere çık ya da dash’le kurtul. Sonra kuyruğunu iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Yarı canda öfkelenir: çömelip halkaya atılır, halkadan çekil; alçak yayın altından da geçebilirsin. Pulları sönüp soluklanınca sırtına bas!', tauntEn: 'The glazed-tile dragon of the Yu Garden dragon wall has come alive in the neon light of the Bund, its body glowing like green ceramic: first it draws a deep breath and wind streaks run toward it; run away, climb somewhere high, or dash out. Then it swings its tail to both sides in turn: step out of the red zone or jump over it. At half health it rages: it crouches and pounces on a ring, so leave the ring, or run under its low arc. When its scales dim and it catches its breath, stomp its back!' },
+  varanasi: { name: 'Uçurtma Hırsızı Makak', nameEn: 'The Kite-Thief Macaque', hp: 4, moves: ['lunge', 'swipe'], fury: 'summon', speed: 1.0, tier: 3, w: 26, h: 22, taunt: 'Gat basamaklarındaki makak sürüsünün en gözü kara elebaşı çatılardan uçurtma çalmaya gelmiş: önce çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra uzun kolunu iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Yarı canda öfkelenir: sürüsünden iki yavru makak çağırır, üstlerine bas ya da kaç. Soluklanıp yorulunca tepesine bas!', tauntEn: 'The boldest leader of the macaque troupe on the ghat steps has come to steal kites off the rooftops: first it crouches and a ring appears on the ground; leave the ring or run under its leap. Then it swings a long arm to both sides in turn: step out of the red zone or jump over it. At half health it rages and calls two young macaques from its troupe: stomp them or run. Stomp it once it tires!' },
+  taipei: { name: 'Altın Sönümleyici', nameEn: 'The Golden Damper', hp: 4, moves: ['crush', 'pull'], fury: 'swipe', speed: 0.9, tier: 3, w: 30, h: 30, taunt: 'Taipei 101’in tepesindeki altın sönümleyici küre çelik halatlarından kurtulmuş, tayfunla birlikte sallanıyor: önce yükselip kendi yerine çöker, iki yana çatlak şeritleri açılır; yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş, yüksek bir yere çık ya da dash’le kurtul. Yarı canda öfkelenir: halatlarını iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Halatları gevşeyip soluklanınca tepesine bas!', tauntEn: 'The golden tuned-mass ball from the top of Taipei 101 has slipped its steel cables and swings with the typhoon: first it rises and slams its own spot, cracks open in stripes on both sides; stand in the gaps next to it or between the stripes, or jump. Then it draws a deep breath and wind streaks run toward it; run away, climb somewhere high, or dash out. At half health it rages: it whips its cables to both sides in turn, so step out of the red zone or jump over it. When its cables go slack and it catches its breath, stomp its top!' },
 }
 
 export type BossState = 'sleep' | 'intro' | 'move' | 'warn' | 'attack' | 'tired' | 'hurt' | 'down'
@@ -221,6 +238,27 @@ export interface Boss extends Box {
   aux?: number
   /** öfke evresinde (`BossDef.fury`) */
   furious?: boolean
+  /** AI (seed: LCG durumu; bag: oynanmış hamle indeksleri maskesi; p1/p2: son iki hamle; picks: bu dövüşte seçilen hamle sayısı; idle: oyuncunun durduğu süre) */
+  seed?: number
+  bag?: number
+  p1?: BossMove
+  p2?: BossMove
+  picks?: number
+  idle?: number
+  /** oyuncunun `aiFar` ötesinde kesintisiz kaldığı süre (sn) */
+  farT?: number
+  /** dövüşün kaçıncı denemesi (ölünce artar; tohuma karışır: her denemede hamle sırası değişir ama aynı girdi aynı sırayı verir) */
+  rot?: number
+  /** işaret süresi çarpanı (1-1,18: işaret yalnız uzar, asla kısalmaz) */
+  tellK?: number
+  /** hamle başındaki x (atılma) */
+  ox?: number
+  /** yalnız görünüm: durum/hamle değişiminden beri geçen süre, oyuncuya bakış (-1..1), gövde eğimi (-1..1), hasarın süresi */
+  since?: number
+  pst?: string
+  look?: number
+  lean?: number
+  px0?: number
   /** Son işaretteki oyuncu merkezi. Bir sonraki yağmur / üçlü atış yalnız gerçekleşen kaçışı görür. */
   readX?: number
   /** Fırlatma öncesinde sabitlenen gerçek hedefler. Son anda yön değiştirerek kaçılabilir. */
@@ -241,7 +279,7 @@ export const BOSS = {
   intro: 1.3,
   hurt: 0.9,
   /** yorgunluk süreleri (saniye): oyuncunun yanaşıp basması için pay */
-  tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0 },
+  tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0, lunge: 2.2, pull: 2.2, swipe: 2.0, crush: 2.2 },
   /**
    * Kalkan (`shield`): açılırken `shieldWarn` sn işaret (plakalar yanar), sonra en çok `shieldMax` sn kalkan açık kalır; boss bu
    * sürede `shieldGap` arayla gökten yağmur yollar (işaret `shieldMark`, sütunlar yerde belli). İki plakaya da basılınca kalkan
@@ -282,6 +320,46 @@ export const BOSS = {
   tpGone: 0.45,
   tpHold: 0.35,
   tpChain: 0.5,
+  /**
+   * Mermisiz hamleler (yalnız kademe 2-3). `lunge`: `lungeWarn` sn işaret (iniş yeri yerde; son `lungeLock` sn kilitli), `lungeLeap` sn'lik
+   * alçak (`lungeArc` px) atılış, gövdesi yakar; kademe 3 ikinci kez atılır (`lungeChain` işaret). `pull`: `pullWarn` sn işaret,
+   * `pullTime` sn boyunca `pullReach` px içindeki oyuncu boss'a çekilir (px/sn kademeye göre; havada ×`pullAir`; dash bağışık).
+   * `swipe`: `swipeWarn` sn işaret, `swipeReach` x `swipeH` px'lik yer bölgesi `swipeHold` sn yakar; sırayla iki yana, kademeye göre 2/2/3 kez.
+   * `crush`: `crushWarn` sn işaret, çatlak şeritleri (`crushW` px) boss'un iki yanında `crushStep` sn arayla açılır, `crushLife` sn dikenli kalır.
+   */
+  lungeWarn: 1.0,
+  lungeLock: 0.35,
+  lungeChain: 0.55,
+  lungeArc: 26,
+  lungeMin: 0.4,
+  lungeMax: 0.8,
+  lungeSpeed: 340,
+  pullWarn: 0.9,
+  pullTime: 2.4,
+  pullReach: 130,
+  pullSpeed: [34, 42, 50],
+  pullAir: 0.6,
+  swipeWarn: 0.8,
+  swipeChain: 0.5,
+  swipeHold: 0.3,
+  swipeReach: 42,
+  swipeH: 12,
+  swipeCount: [2, 2, 3],
+  crushWarn: 0.95,
+  crushW: 32,
+  crushStep: 0.5,
+  crushLife: 0.8,
+  crushFirst: 50,
+  crushGap: 80,
+  crushStripes: [2, 2, 3],
+  /** AI: yakın/uzak sınırları (px), oyuncu bu kadar durunca "cezalandır", işaretin en çok uzama oranı */
+  aiNear: 100,
+  aiFar: 220,
+  aiIdle: 2.2,
+  /** oyuncu `aiFar` ötesinde bu kadar (sn) kalırsa "uzakta kamp yapıyor" sayılır */
+  aiFarHold: 1.8,
+  tellMin: 0.04,
+  tellVar: 0.16,
   /** öfke evresi: hız ve hamleler arası bekleme çarpanı */
   furyPace: 1.12,
   furyRush: 1.15,
@@ -357,13 +435,26 @@ export const BOSS = {
   tiredMin: 1.6,
 } as const
 
-export function makeBoss(def: BossDef, x: number, floor: number, min: number, max: number): Boss {
+/** AI tohumu: boss adı + arena + deneme sayısı (dünyadan türer, Math.random yok) */
+function seedFor(def: BossDef, min: number, max: number, rot: number): number {
+  let h = 2166136261
+  for (let i = 0; i < def.name.length; i++) h = Math.imul(h ^ def.name.charCodeAt(i), 16777619)
+  return (Math.imul(h ^ Math.round(min * 7 + max * 13), 16777619) + rot * 7919) >>> 0
+}
+
+/** tohumlu sözde-rastgele (LCG): [0,1); durum boss'ta tutulur, anlık görüntüyle geri yüklenir */
+function roll(b: Boss): number {
+  b.seed = (Math.imul(b.seed ?? 1, 1664525) + 1013904223) >>> 0
+  return b.seed / 4294967296
+}
+
+export function makeBoss(def: BossDef, x: number, floor: number, min: number, max: number, rot = 0): Boss {
   const hx = Math.min(max, Math.max(min, x))
-  return { def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0, readX: undefined, lockedAim: undefined, cols: undefined, span: undefined, shield: false, plates: 0, aux: 0, furious: false }
+  return { seed: seedFor(def, min, max, rot), bag: 0, picks: 0, idle: 0, rot, tellK: 1, since: 0, look: 0, lean: 0, px0: hx, def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0, readX: undefined, lockedAim: undefined, cols: undefined, span: undefined, shield: false, plates: 0, aux: 0, furious: false }
 }
 
 export function resetBoss(b: Boss) {
-  Object.assign(b, makeBoss(b.def, b.home.x, b.floor, b.min, b.max))
+  Object.assign(b, makeBoss(b.def, b.home.x, b.floor, b.min, b.max, (b.rot ?? 0) + 1))
 }
 
 /** yerden çıkış delikleri: arenaya eşit aralıkla dizilir */
@@ -406,9 +497,76 @@ function shock(b: Boss, host: BossHost) {
   for (const d of [-1, 1]) host.projectiles.push({ x: d > 0 ? b.x + b.w : b.x - 8, y: b.floor - 9, w: 8, h: 7, vx: d * BOSS.waveSpeed, vy: 0, g: BOSS.waveG })
 }
 
-function begin(b: Boss, host: BossHost) {
+/** menzil isteyen hamleler (uzakta tercih), yakın dövüş hamleleri (yakında tercih), duran oyuncuyu cezalandıranlar */
+const FAR_MOVES: ReadonlySet<BossMove> = new Set(['throw', 'rain', 'volley', 'pull', 'sweep'])
+const NEAR_MOVES: ReadonlySet<BossMove> = new Set(['charge', 'hop', 'lunge', 'swipe', 'crush', 'burrow', 'dive'])
+const NEW_MOVES: ReadonlySet<BossMove> = new Set(['lunge', 'pull', 'swipe', 'crush'])
+const PUNISH_MOVES: ReadonlySet<BossMove> = new Set(['rain', 'quake', 'volley', 'lunge', 'teleport', 'pull'])
+
+/**
+ * Sıradaki hamle (tohumlu, oyuncuya duyarlı). Dövüşün ilk hamlesi hep `moves[0]` (arena ona göre kurulur). Sonrası "torba":
+ * listedeki her hamle bir tur boyunca bir kez oynanır (hiçbiri atlanmaz), turun içinde ağırlıkla seçilir: uzakta menzilli, yakında
+ * yakın dövüş hamleleri öne çıkar; oyuncu `aiIdle` sn'den uzun durduysa cezalandıran hamleler; aynı hamle art arda üçüncü kez gelmez.
+ */
+function pickMove(b: Boss): BossMove {
   const list = moveList(b)
-  b.move = list[(b.def.hp - b.hp) % list.length]
+  const picks = b.picks ?? 0
+  b.picks = picks + 1
+  if (picks === 0 || list.length === 1) {
+    // açılış hamlesi torbaya yazılır: ilk tur bitmeden tekrar gelmez
+    b.bag = 1
+    return list[0]
+  }
+  let bag = b.bag ?? 0
+  const full = (1 << list.length) - 1
+  if ((bag & full) === full) bag = 0
+  const idle = (b.idle ?? 0) > BOSS.aiIdle
+  // tasarımcının sırası: kaç can gitti (eski formül). Vuruş kaçırılırsa aynı hamle yinelenir (eskisi gibi); üçüncü art arda tekrar yok
+  const want = (b.def.hp - b.hp) % list.length
+  const far = (b.farT ?? 0) > BOSS.aiFarHold
+  const react = far || idle
+  const weights = list.map((m, i) => {
+    // olağan hareketle sıra eski formüldür (vuruş kaçırılınca aynı hamle yinelenir); üçüncü tekrar engeli yalnız tepki kipinde
+    if (!react) return i === want ? 1 : 0
+    if (m === b.p1 && m === b.p2) return 0
+    // Oyuncu uzakta kamp yapıyorsa ya da durmuşsa sıra yalnız bir tercihtir (2 kat): oynanmamış (torba) ve bağlama uyan hamle (1,5 kat) öne çıkar
+    let w = i === want ? 2 : 1
+    if (!(bag & (1 << i))) w *= 1.5
+    if (far && FAR_MOVES.has(m)) w *= 1.5
+    if (idle && PUNISH_MOVES.has(m)) w *= 1.5
+    if (m === b.p1) w *= 0.5
+    // kısa listede (2-3 hamle) iki yakın dövüş hamlesi art arda gelmez: biri kaçışa yer bırakır
+    if (list.length <= 3 && NEAR_MOVES.has(m) && b.p1 !== undefined && NEAR_MOVES.has(b.p1)) w *= 0.5
+    return w
+  })
+  let sum = weights.reduce((a, v) => a + v, 0)
+  if (sum <= 0) {
+    // torbadaki hepsi elendi (üçüncü tekrar): torba sıfırlanır, son iki hamle dışında ne varsa
+    bag = 0
+    list.forEach((m, i) => (weights[i] = m === b.p1 ? 0 : 1))
+    sum = weights.reduce((a, v) => a + v, 0) || list.length
+    if (!weights.some((v) => v > 0)) weights.fill(1)
+  }
+  let r = roll(b) * sum
+  let pick = 0
+  for (let i = 0; i < weights.length; i++) {
+    r -= weights[i]
+    if (r < 0 || i === weights.length - 1) {
+      pick = i
+      break
+    }
+  }
+  b.bag = bag | (1 << pick)
+  return list[pick]
+}
+
+function begin(b: Boss, host: BossHost) {
+  b.move = pickMove(b)
+  b.p2 = b.p1
+  b.p1 = b.move
+  // işaret uzaması yalnız yeni hamlelerde (eski hamlelerin ritmi kayıtta ölçüldü: BOSS_TIME); eskiler olduğu gibi
+  b.tellK = NEW_MOVES.has(b.move) ? 1 + BOSS.tellMin + BOSS.tellVar * roll(b) : 1
+  b.ox = b.x
   b.shield = false
   b.plates = 0
   b.aux = 0
@@ -483,7 +641,67 @@ function begin(b: Boss, host: BossHost) {
       b.timer = BOSS.tpWarn
       b.tx = teleportSpot(b, host)
       break
+    case 'lunge':
+      b.state = 'warn'
+      b.timer = BOSS.lungeWarn
+      b.tx = lungeSpot(b, host)
+      break
+    case 'pull':
+      b.state = 'warn'
+      b.timer = BOSS.pullWarn
+      break
+    case 'swipe':
+      b.state = 'warn'
+      b.timer = BOSS.swipeWarn
+      break
+    case 'crush':
+      b.state = 'warn'
+      b.timer = BOSS.crushWarn
+      b.cols = crushSpots(b)
+      break
   }
+  // işaret yalnız uzar (en çok +%18): ritim tahmin edilemez ama işaret okunur kalır. Atış ve yürüyüş hamlelerinin
+  // kendi işaretleri (yürüyüşten sonra) sabit kalır
+  if (b.state === 'warn' && b.move !== 'shield') b.timer *= b.tellK ?? 1
+}
+
+/** `lunge` iniş yeri (gövde sol kenarı): oyuncunun (kademe 2-3'te varacağı yerin) altı; en az 3 karo uzağa atlar */
+function lungeSpot(b: Boss, host: BossHost): number {
+  const want = clampX(b, ahead(b, host, 0.6) - b.w / 2)
+  const bx = b.x
+  if (Math.abs(want - bx) >= T * 3) return want
+  const dir = host.player.x + host.player.w / 2 >= b.x + b.w / 2 ? 1 : -1
+  const far = clampX(b, bx + dir * T * 3)
+  return Math.abs(far - bx) >= T * 3 - 1 ? far : clampX(b, bx - dir * T * 3)
+}
+
+/** `crush` çatlak şeritlerinin merkezleri (boss'un iki yanında, arenanın içinde kalanlar), yakından uzağa */
+function crushSpots(b: Boss): number[] {
+  const out: number[] = []
+  const cx = b.x + b.w / 2
+  for (let k = 0; k < BOSS.crushStripes[b.def.tier - 1]; k++) {
+    const o = b.w / 2 + BOSS.crushFirst + BOSS.crushGap * k
+    for (const c of [cx - o, cx + o]) if (c - BOSS.crushW / 2 >= b.min && c + BOSS.crushW / 2 <= b.max + b.w) out.push(c)
+  }
+  return out
+}
+
+/** `swipe` bölgesinin sol kenarı ve hamlenin o anki yönü */
+function swipeZone(b: Boss): { x: number; y: number; w: number; h: number } {
+  return { x: b.dir > 0 ? b.x + b.w : b.x - BOSS.swipeReach, y: b.floor - BOSS.swipeH, w: BOSS.swipeReach, h: BOSS.swipeH }
+}
+
+/** `pull`: şu an oyuncuya uygulanan yatay sürükleme (px/sn, işaretli); sim bunu çarpışmalı hareketle uygular. Dash bağışık. */
+export function bossPull(b: Boss, p: { x: number; w: number; dashTime: number; dead: boolean; vy?: number }, grounded: boolean): number {
+  if (b.move !== 'pull' || b.state !== 'attack' || p.dead || p.dashTime > 0) return 0
+  const d = b.x + b.w / 2 - (p.x + p.w / 2)
+  if (Math.abs(d) > BOSS.pullReach || Math.abs(d) < 2) return 0
+  return Math.sign(d) * BOSS.pullSpeed[b.def.tier - 1] * (grounded ? 1 : BOSS.pullAir)
+}
+
+/** boss'un yakan yer/gövde dışı bölgesi (şu an): `swipe` saldırıdayken kol/kuyruk bölgesi */
+export function bossZone(b: Boss): { x: number; y: number; w: number; h: number } | null {
+  return b.move === 'swipe' && b.state === 'attack' ? swipeZone(b) : null
 }
 
 /** kalkan plakalarının merkezleri: arenanın iki ucu */
@@ -628,6 +846,9 @@ export function throwTargets(b: Boss, host: BossHost): { xs: number[]; low: bool
 export function bossCues(b: Boss, host: BossHost): number[] {
   if (b.move === 'teleport' && (b.state === 'warn' || (b.state === 'attack' && b.hidden))) return [b.tx + b.w / 2]
   if (b.state !== 'warn' || b.hidden) return []
+  if (b.move === 'lunge') return [b.tx + b.w / 2]
+  if (b.move === 'swipe') return [b.x + b.w / 2 + b.dir * (b.w / 2 + BOSS.swipeReach / 2)]
+  if (b.move === 'crush') return b.cols ?? []
   if (b.move === 'shield' || b.move === 'summon' || b.move === 'quake') return b.cols ?? []
   if (b.move === 'throw') return throwTargets(b, host).xs
   if (b.move === 'rain' || b.move === 'volley') return b.cols ?? []
@@ -652,6 +873,28 @@ const busy = (o: Boss | null | undefined) => !!o && !o.hidden && (o.state === 'w
  * üst üste biniyor, kaçışsız örüntü doğuyordu). Bekleyen boss olduğu durumda kalır (yorgunsa basılır).
  */
 export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
+  const x0 = b.x
+  const was = b.state
+  stepBoss(b, host, dt, rival)
+  // zincirdeki ve yürüyüşten sonraki işaretler de uzar (hamle başındakiler `begin`de uzatıldı): okunurluk payı, asla kısalmaz
+  if (b.state === 'warn' && (was === 'attack' || was === 'move')) b.timer *= b.tellK ?? 1
+  // yalnız görünüm ve AI bağlamı: durum değişiminden beri süre, oyuncuya bakış, gövde eğimi, oyuncunun durduğu süre
+  const p = host.player
+  const key = `${b.state}:${b.move}`
+  if (b.pst !== key) {
+    b.pst = key
+    b.since = 0
+  } else b.since = (b.since ?? 0) + dt
+  const rate = Math.min(1, dt * 8)
+  const want = Math.max(-1, Math.min(1, (p.x + p.w / 2 - (b.x + b.w / 2)) / 90))
+  b.look = (b.look ?? 0) + (want - (b.look ?? 0)) * rate
+  const v = dt > 0 ? (b.x - x0) / dt : 0
+  b.lean = (b.lean ?? 0) + (Math.max(-1, Math.min(1, v / 180)) - (b.lean ?? 0)) * Math.min(1, dt * 10)
+  b.farT = !p.dead && b.state !== 'sleep' && Math.abs(p.x + p.w / 2 - (b.x + b.w / 2)) > BOSS.aiFar ? (b.farT ?? 0) + dt : 0
+  b.idle = !p.dead && b.state !== 'sleep' && Math.abs(p.vx) < 10 ? (b.idle ?? 0) + dt : 0
+}
+
+function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
   const p = host.player
   b.t += dt
   const k = pace(b)
@@ -673,10 +916,12 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
       b.timer -= dt
       if (b.timer <= 0 && (!busy(rival) || b.timer <= -BOSS.turnWait)) begin(b, host)
       return
-    case 'hurt':
+    case 'hurt': {
       b.timer -= dt
+      // vuruş geri tepmesi yalnız görünümdür (bossDraw omurga); konum değişmez: oyuncu tehlikeye itilmez
       if (b.timer <= 0 && (!busy(rival) || b.timer <= -BOSS.turnWait)) begin(b, host)
       return
+    }
     case 'tired':
       b.timer -= dt
       if (b.timer <= 0 && (!busy(rival) || b.timer <= -BOSS.turnWait)) begin(b, host)
@@ -1094,6 +1339,108 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
       }
       break
     }
+    case 'lunge': {
+      // çömelir; iniş yeri ilk işaret boyunca oyuncuyu izler, son `lungeLock` sn kilitlenir; sonra alçak yayla oraya atılır
+      if (b.state === 'warn') {
+        b.timer -= dt
+        if (b.timer > BOSS.lungeLock && tier > 1) b.tx = lungeSpot(b, host)
+        b.dir = b.tx + b.w / 2 > bcx() ? 1 : -1
+        if (b.timer <= 0) {
+          b.ox = b.x
+          b.state = 'attack'
+          b.timer = 0
+          b.aux = Math.min(BOSS.lungeMax, Math.max(BOSS.lungeMin, Math.abs(b.tx - b.x) / BOSS.lungeSpeed))
+          host.events.push({ type: 'bossFx', what: 'lunge', x: bcx(), y: b.y })
+        }
+      } else {
+        b.timer += dt
+        const dur = b.aux || BOSS.lungeMin
+        const u = Math.min(1, b.timer / dur)
+        b.x = (b.ox ?? b.x) + (b.tx - (b.ox ?? b.x)) * u
+        b.y = b.floor - b.h - BOSS.lungeArc * 4 * u * (1 - u)
+        if (u >= 1) {
+          b.x = b.tx
+          b.y = b.floor - b.h
+          host.events.push({ type: 'bossSlam', x: bcx(), y: b.floor })
+          if (tier === 3 && b.n === 0) {
+            b.n = 1
+            b.state = 'warn'
+            b.timer = BOSS.lungeChain
+            b.tx = lungeSpot(b, host)
+          } else tire(b)
+        }
+      }
+      break
+    }
+    case 'pull': {
+      // içine çeker: sürükleme sim'de (`bossPull`); boss yerinde durur, oyuncuya bakar
+      b.dir = pcx > bcx() ? 1 : -1
+      b.timer -= dt
+      if (b.state === 'warn') {
+        if (b.timer <= 0) {
+          b.state = 'attack'
+          b.timer = BOSS.pullTime
+          host.events.push({ type: 'bossFx', what: 'pull', x: bcx(), y: b.y })
+        }
+      } else if (b.timer <= 0) tire(b)
+      break
+    }
+    case 'swipe': {
+      // kol/kuyruk: işarette bölge yerde belli (bossCues), saldırıda `bossZone` yakar; sırayla iki yana
+      if (b.state === 'warn') {
+        if (b.n === 0) b.dir = pcx > bcx() ? 1 : -1
+        b.timer -= dt
+        if (b.timer <= 0) {
+          b.n++
+          b.state = 'attack'
+          b.timer = BOSS.swipeHold
+          host.events.push({ type: 'bossFx', what: 'swipe', x: bcx() + b.dir * (b.w / 2 + BOSS.swipeReach / 2), y: b.floor })
+        }
+      } else {
+        b.timer -= dt
+        if (b.timer <= 0) {
+          if (b.n >= BOSS.swipeCount[tier - 1]) tire(b)
+          else {
+            b.dir = b.dir > 0 ? -1 : 1
+            b.state = 'warn'
+            b.timer = BOSS.swipeChain
+          }
+        }
+      }
+      break
+    }
+    case 'crush': {
+      // yere çöker: boss'un iki yanındaki şeritler sırayla çatlar (yakından uzağa), `quake` dikenleriyle aynı tehlike
+      if (b.state === 'warn') {
+        b.timer -= dt
+        if (b.timer <= 0) {
+          b.state = 'attack'
+          b.aux = 0
+          b.n = 0
+          host.events.push({ type: 'bossSlam', x: bcx(), y: b.floor })
+          host.events.push({ type: 'bossFx', what: 'crush', x: bcx(), y: b.floor })
+        }
+      } else {
+        const stripes = BOSS.crushStripes[tier - 1]
+        const e = (b.aux ?? 0) + dt
+        b.aux = e
+        while (b.n < stripes && e >= b.n * BOSS.crushStep) {
+          const o = b.w / 2 + BOSS.crushFirst + BOSS.crushGap * b.n
+          for (const c of b.cols ?? []) {
+            if (Math.abs(Math.abs(c - bcx()) - o) > 1) continue
+            const seg = BOSS.crushW / 4
+            for (let k = 0; k < 4; k++) host.projectiles.push({ x: c - BOSS.crushW / 2 + k * seg, y: b.floor - 7, w: seg, h: 7, vx: 0, kind: 'quake', life: BOSS.crushLife })
+          }
+          if (b.n > 0) host.events.push({ type: 'thud', x: bcx() + o, y: b.floor })
+          b.n++
+        }
+        if (b.n >= stripes && e >= (stripes - 1) * BOSS.crushStep + BOSS.crushLife + 0.05) {
+          b.cols = undefined
+          tire(b)
+        }
+      }
+      break
+    }
   }
 }
 
@@ -1103,6 +1450,8 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   // kalkan kurulurken boss yerden yükselir: o sırada gövdesi zararsızdır (az önce üstüne basılan oyuncu yanında kalabilir)
   if (b.shield && b.state === 'warn' && b.y > b.floor - b.h - 70) return null
   if (b.hidden || b.state === 'sleep' || b.state === 'intro' || b.state === 'hurt' || b.state === 'down') return null
+  const z = bossZone(b)
+  if (z && p.x + 1 < z.x + z.w && p.x + p.w - 1 > z.x && p.y + 1 < z.y + z.h && p.y + p.h - 1 > z.y) return 'kill'
   const hit = p.x + 1 < b.x + b.w && p.x + p.w - 1 > b.x && p.y + 1 < b.y + b.h && p.y + p.h - 1 > b.y
   if (!hit) return null
   if (b.state !== 'tired') return 'kill'
@@ -1123,7 +1472,7 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
     host.events.push({ type: 'bossDown', x, y: b.y })
   } else {
     b.state = 'hurt'
-    b.timer = BOSS.hurt
+    b.timer = b.span = BOSS.hurt
     host.events.push({ type: 'bossHit', x, y: b.y, hp: b.hp })
     if (b.def.fury && !b.furious && b.hp <= furyAt(b)) {
       // ikinci evre: hızlanır, ışığı kızarır, hamle listesine `fury` eklenir

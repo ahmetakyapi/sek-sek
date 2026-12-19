@@ -417,10 +417,10 @@ export const dailyRules = (day: string): DailyRule[] => (day >= POWER_RULES_FROM
  * Günlük Meydan Okuma'nın şehir havuzu (12 Aralık 2026): `ALL_LEVELS` sırasının başı (Türkiye, sonra yurt dışı defterleri).
  * Satır `[gün, o günden önceki günlerin havuz boyu]`; son satırın boyu üst sınırdır. Geçmiş günlerin şehri kaymaz
  * (skor anahtarı `gunluk:<gün>`, sunucu şehri `dailyRun` ile yeniden bulur). Yurt dışı şehirleri 21 Aralık 2026'dan girer
- * (Avrupa Defteri'nin 12 şehri; 13 Aralık 2026: San Francisco ve Jaipur ile 107; 17 Aralık 2026: Reykjavik, New Orleans ve Singapur ile 112; 18 Aralık 2026: Edinburgh, Honolulu, Kathmandu ve Petra ile 116; 18 Aralık 2026: Kopenhag, Dubrovnik, Sevilla, Krakov, Québec, Cartagena, Valparaíso, Hanoi, İsfahan ve Dubai ile 126; 21 Aralık'a dek yayınlanan günlerin havuzu değişmediği için sona gün satırı eklenmedi). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
+ * (Avrupa Defteri'nin 12 şehri; 13 Aralık 2026: San Francisco ve Jaipur ile 107; 17 Aralık 2026: Reykjavik, New Orleans ve Singapur ile 112; 18 Aralık 2026: Edinburgh, Honolulu, Kathmandu ve Petra ile 116; 18 Aralık 2026: Kopenhag, Dubrovnik, Sevilla, Krakov, Québec, Cartagena, Valparaíso, Hanoi, İsfahan ve Dubai ile 126; 19 Aralık 2026: Floransa, Salzburg, Bergen, Porto, Montevideo, Oaxaca, Vancouver, Şanghay, Varanasi ve Taipei ile 136; 21 Aralık'a dek yayınlanan günlerin havuzu değişmediği için sona gün satırı eklenmedi). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
  * yalnız kuralı fizik değiştirmeyen şehirler havuzdadır: yetenek ve Sinir Bozucu kuralları `_OK` listeleriyle şehre bağlıdır.
  */
-const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 126]]
+const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 136]]
 export const WORLD_DAILY_FROM = DAILY_POOL[0][0]
 /** o günün havuz boyu (`levels` uzunluğuyla sınırlı: yalnız Türkiye verilirse eski davranış) */
 export const dailyPoolSize = (day: string, n: number) => Math.min(n, (DAILY_POOL.find(([d]) => day < d) ?? DAILY_POOL[DAILY_POOL.length - 1])[1])
@@ -461,7 +461,8 @@ export function dailyRun(day: string, levels: LevelDef[]): DailyRun {
     const c = cands(k)
     return c[(c.indexOf(raw) + 1) % c.length]
   }
-  const i = at(day, 6)
+  // deeper look-back from the world pool on (2026-12-21, still in the future when added): a 6-day chain repeated on 2027-07-26
+  const i = at(day, day >= WORLD_DAILY_FROM ? 12 : 6)
   // günün kuralı şehre uyanlardan seçilir (Dash’siz yalnız Kolay şehirde çıkar)
   const pool = dailyRules(day).filter((r) => ruleFits(r, levels[i]))
   return { day, levelId: levels[i].id, rule: pool[(hash(`kural:${day}`) >>> 4) % pool.length] }
@@ -573,7 +574,7 @@ export const dailyBossKey = (day: string) => `gunluk-b:${day}`
 /** Günlük seçimin zinciri: ilk günden bugüne her gün bir öncekinden farklı olsun diye (derinliksiz, tutarlı) ilerler */
 const TRIO_ANCHOR = '2026-11-01'
 const chainCache = new Map<string, number>()
-function chainPick(kind: string, day: string, size: number, avoid: (d: string) => number): number {
+export function chainPick(kind: string, day: string, size: number, avoid: (d: string) => number): number {
   const key = `${kind}:${size}:${day}`
   const hit = chainCache.get(key)
   if (hit !== undefined) return hit
@@ -612,19 +613,33 @@ export interface TrioMark {
   day: string
   mini?: number
   boss?: number
+  /** Günün Çeşitleri (lib/dailyPlus.ts, 21 Aralık 2026'dan): bugünün en iyi skoru (ms), çeşit başına */
+  ayna?: number
+  boss3?: number
+  cesni?: number
+  hasat?: number
+  /** tamamlanan günlük-çeşit sayısı (gün + çeşit başına bir; hiçbir zaman azalmaz) */
+  plus?: number
   days: number
   last: string
 }
 
+/** Günün Çeşitleri'nin kimlikleri (iz alanı adlarıyla aynı) */
+export const PLUS_PARTS = ['ayna', 'boss3', 'cesni', 'hasat'] as const
+export type PlusPart = (typeof PLUS_PARTS)[number]
+
 export const emptyTrio = (): TrioMark => ({ day: '', days: 0, last: '' })
 
 /** Bir parça bitti: aynı gün en iyi süre kalır, yeni günde parçalar sıfırlanır; sayaç sürer */
-export function markTrio(m: TrioMark | null | undefined, day: string, part: 'mini' | 'boss', timeMs: number): { mark: TrioMark; best: boolean } {
+export function markTrio(m: TrioMark | null | undefined, day: string, part: 'mini' | 'boss' | PlusPart, timeMs: number): { mark: TrioMark; best: boolean } {
   const cur = m ?? emptyTrio()
-  const base: TrioMark = cur.day === day ? cur : { day, days: cur.days, last: cur.last }
+  const base: TrioMark = cur.day === day ? cur : { day, days: cur.days, last: cur.last, ...(cur.plus ? { plus: cur.plus } : {}) }
   const old = base[part]
   const best = old === undefined || timeMs < old
-  return { mark: best ? { ...base, [part]: timeMs } : base, best }
+  if (!best) return { mark: base, best }
+  // first finish of a Günün Çeşitleri part on a day counts once towards the lifetime counter
+  const plus = (PLUS_PARTS as readonly string[]).includes(part) && old === undefined ? { plus: (base.plus ?? 0) + 1 } : {}
+  return { mark: { ...base, [part]: timeMs, ...plus }, best }
 }
 
 /** Buluttan ya da dışarıdan gelen iz biçime zorlanır (bozuk tip, sayı dışı değer, uydurma gün düşer) */
@@ -634,7 +649,8 @@ export function cleanTrio(x: unknown): TrioMark | null {
   const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '')
   const ms = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 3 * 3_600_000 ? v : undefined)
   const days = typeof r.days === 'number' && Number.isInteger(r.days) ? Math.max(0, Math.min(5000, r.days)) : 0
-  return { day: day(r.day), mini: ms(r.mini), boss: ms(r.boss), days, last: day(r.last) }
+  const plus = typeof r.plus === 'number' && Number.isInteger(r.plus) ? Math.max(0, Math.min(5000, r.plus)) : 0
+  return { day: day(r.day), mini: ms(r.mini), boss: ms(r.boss), ayna: ms(r.ayna), boss3: ms(r.boss3), cesni: ms(r.cesni), hasat: ms(r.hasat), ...(plus ? { plus } : {}), days, last: day(r.last) }
 }
 
 /** Üçü de bugün bitti mi (meydan okuma için bugünkü iz) */
@@ -659,7 +675,10 @@ export function mergeTrio(a: TrioMark | null | undefined, b: TrioMark | null | u
   const same = a.day === b.day
   return {
     day: neu.day,
-    ...(same ? { mini: min(a.mini, b.mini), boss: min(a.boss, b.boss) } : { mini: neu.mini, boss: neu.boss }),
+    ...(same
+      ? { mini: min(a.mini, b.mini), boss: min(a.boss, b.boss), ayna: min(a.ayna, b.ayna), boss3: min(a.boss3, b.boss3), cesni: min(a.cesni, b.cesni), hasat: min(a.hasat, b.hasat) }
+      : { mini: neu.mini, boss: neu.boss, ayna: neu.ayna, boss3: neu.boss3, cesni: neu.cesni, hasat: neu.hasat }),
+    ...(Math.max(a.plus ?? 0, b.plus ?? 0) ? { plus: Math.max(a.plus ?? 0, b.plus ?? 0) } : {}),
     days: Math.max(a.days, b.days),
     last: a.last > b.last ? a.last : b.last,
   }
@@ -869,7 +888,7 @@ export const TOURNAMENT2_FROM = '2026-12-21'
  * **Yeni şehir eklenince** gelecek bir pazartesiyle yeni satır yaz (son boy = şehir sayısı): geçmiş ve bu haftanın seçimi kaymaz.
  * Zorluk etiketi o anki `LevelDef.difficulty`dir: seçilmiş bir şehrin etiketi değişirse o haftanın seçimi değişebilir.
  */
-const TOURNAMENT2_POOL: [string, number][] = [['9999-12-27', 126]]
+const TOURNAMENT2_POOL: [string, number][] = [['9999-12-27', 136]]
 const t2Size = (monday: string) => (TOURNAMENT2_POOL.find(([d]) => monday < d) ?? TOURNAMENT2_POOL[TOURNAMENT2_POOL.length - 1])[1]
 /** hafta Turnuva 2.0 düzeninde mi */
 export const tournamentV2 = (week: string) => {
@@ -927,15 +946,39 @@ export interface TournamentMark {
   best: Record<string, number>
   /** Turnuva 2.0: en iyi koşunun dökümü (aşama başına) */
   detail?: Record<string, TournamentRun>
+  /** Turnuva Serisi: üç aşamayı da bitirdiğin art arda hafta sayısı (`done` haftasına kadar), son bitirilen hafta ve en uzun seri */
+  run?: number
+  done?: string
+  top?: number
 }
 export function markTournament(m: TournamentMark | null | undefined, week: string, id: string, timeMs: number, run?: TournamentRun): { mark: TournamentMark; best: boolean } {
   const same = m?.week === week
   const cur = same ? m.best : {}
   const best = cur[id] === undefined || timeMs < cur[id]
-  if (!best) return { mark: same ? m : { week, best: cur }, best }
+  // the weekly streak fields travel with the mark across weeks (a new week must not erase the streak)
+  const streak = m ? { ...(m.run ? { run: m.run } : {}), ...(m.done ? { done: m.done } : {}), ...(m.top ? { top: m.top } : {}) } : {}
+  if (!best) return { mark: same ? m : { week, best: cur, ...streak }, best }
   const detail = run ? { ...(same ? m.detail : undefined), [id]: run } : same ? m.detail : undefined
-  return { mark: { week, best: { ...cur, [id]: timeMs }, ...(detail ? { detail } : {}) }, best }
+  return { mark: { week, best: { ...cur, [id]: timeMs }, ...(detail ? { detail } : {}), ...streak }, best }
 }
+
+/** the week before `week` ("2026-H52" → "2026-H51"); null for a malformed key */
+export const prevWeek = (week: string): string | null => {
+  const m = weekMonday(week)
+  return m ? tournamentWeek(shiftDay(m, -7)) : null
+}
+/**
+ * Turnuva Serisi (Weekly Streak): all three stages of a week finished. Counted once per week: if the previous week was also
+ * finished the run grows, otherwise it restarts at 1. `top` keeps the longest run (achievements read it, so a broken streak
+ * never takes the badge back).
+ */
+export function settleTournamentRun(m: TournamentMark | null | undefined, week: string): TournamentMark | null | undefined {
+  if (!m || m.week !== week || tournamentTotal(m, week) === null || m.done === week) return m
+  const run = m.done && m.done === prevWeek(week) ? (m.run ?? 0) + 1 : 1
+  return { ...m, run, done: week, top: Math.max(m.top ?? 0, run) }
+}
+/** the streak as the player sees it today: alive if this week or last week was finished, otherwise broken (0) */
+export const liveTournamentRun = (m: TournamentMark | null | undefined, week: string) => (m?.done && (m.done === week || m.done === prevWeek(week)) ? m.run ?? 0 : 0)
 /** üçü de bitince toplam süre */
 export const tournamentTotal = (m: TournamentMark | null | undefined, week: string) => {
   if (m?.week !== week) return null
@@ -945,7 +988,10 @@ export const tournamentTotal = (m: TournamentMark | null | undefined, week: stri
 /** iki cihazın turnuva kaydı: daha yeni hafta kazanır, aynı haftada her aşamanın en iyisi (dökümü onunla gelir) */
 export function mergeTournament(a: TournamentMark | null | undefined, b: TournamentMark | null | undefined): TournamentMark | null {
   if (!a || !b) return a ?? b ?? null
-  if (a.week !== b.week) return a.week > b.week ? a : b
+  // the streak fields come from whichever side finished a week more recently (never lost, longest run is kept)
+  const lead = (a.done ?? '') >= (b.done ?? '') ? a : b
+  const streak = { ...(lead.run ? { run: lead.run } : {}), ...(lead.done ? { done: lead.done } : {}), ...(Math.max(a.top ?? 0, b.top ?? 0) ? { top: Math.max(a.top ?? 0, b.top ?? 0) } : {}) }
+  if (a.week !== b.week) return { ...(a.week > b.week ? a : b), ...streak }
   const best = { ...b.best }
   const detail = { ...(b.detail ?? {}) }
   for (const [k, v] of Object.entries(a.best)) {
@@ -954,7 +1000,7 @@ export function mergeTournament(a: TournamentMark | null | undefined, b: Tournam
     if (a.detail?.[k]) detail[k] = a.detail[k]
     else delete detail[k]
   }
-  return { week: a.week, best, ...(Object.keys(detail).length ? { detail } : {}) }
+  return { week: a.week, best, ...(Object.keys(detail).length ? { detail } : {}), ...streak }
 }
 
 /* ── Boss Rush çeşitleri ───────────────────────────────────────────────────── */

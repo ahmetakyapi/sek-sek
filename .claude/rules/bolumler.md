@@ -38,6 +38,8 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `ı ğ` bambu yayı (`ı` sağa, `ğ` sola fırlatır; Tokyo, Kyoto) · `ü` uçurtma ipi (asılana rüzgârla taşır; Pekin) (Asya Defteri; aşağıda "Tasarım tuzakları").
 `Ç` fünikiler kabini + `İ` hat sonu (45° rayda binilen kabin; Valparaíso, Québec) · `ö` `Ö` sarkaç halat (saatle sallanan, tutunulan halat; `Ö` ters evre; Kopenhag, Cartagena) (18 Aralık 2026; aşağıda "Tasarım tuzakları").
 
+`Ş` `Ğ` ışık lambası (sağa, sola) · `ñ` `Ñ` dönen ayna (`/`, `\`) · `Ü` ışık alıcısı · `Ä` ışık kapısı (perde) · `ë` tahterevalli tahtası · `ï` `Ï` tahterevalli dayanağı (`ï` sol yarı alçak, `Ï` sağ yarı alçak başlar) (19 Aralık 2026; ASCII harflerin hepsi dolu olduğundan Latin harfleriyle; aşağıda "Tasarım tuzakları").
+
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
 ## Katmanlar ve sıra
@@ -385,6 +387,69 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   tavan askısı, ahşap tutamak; halat ara değerli saatten çizilir: titremez); ipuçları: sallanma aralığı soluk noktalar, tutulabilen alan (nabız atan halka,
   girince parlar, yukarı oklar) ve asılıyken "şimdi bırakırsan" yay noktaları + iniş halkası. Kahraman pozu `render.ts` `holdPose` (`KITE_GRIP`, gövde halatla hizalı).
   `challenge.ts` zamanlama karosu: `ö` `Ö` (halatın her karosu bir sayılır).
+- `Ş` `Ğ` `ñ` `Ñ` `Ü` `Ä` ışık huzmesi ve dönen aynalar (mantık bulmacası; `sim.ts` BEAM, `World.lamps/mirrors/receivers/beams/lit/gateOpen`, `traceBeams`, 19 Aralık 2026):
+  sabit bir lamba bir satırda ışın yollar, ayna ışını 90° çevirir, ışın alıcıya varınca alıcıya **en yakın** kapılar açılır, ışın tutunca açık kalır.
+  **Harfler:** `Ş` lamba (ışın sağa), `Ğ` lamba (sola), `ñ` ayna `/` hâlinde, `Ñ` ayna `\` hâlinde başlar, `Ü` alıcı, `Ä` kapı (perde). Hepsi katı karodur
+  (lamba, ayna, alıcı üstünde yürünür; kapı kapalıyken katı, açıkken boşluk). **Işının yolu:** lambanın hemen yanındaki karodan başlar, düz gider;
+  ayna karosunun ortasında döner (`/`: sağ→yukarı, yukarı→sağ, sol→aşağı, aşağı→sol; `\`: sağ→aşağı, aşağı→sağ, sol→yukarı, yukarı→sol);
+  **durur:** katı taş `#`, buz, ıslak taş, kilitli kapı, meydan kapısı, ok tuzağı, başka lamba, tahterevalli dayanağı ve harita kenarı; **alıcıya değerse** onu yakar ve biter;
+  **geçer:** ışık kapısı, sandık, renkli/ritim bloğu, su, diken, bütün süsler (kapı ışını kesmez: ışın-kapı döngüsü yok). Toplam yol en çok `BEAM.maxLen` = 72 karo.
+  **Dönüş:** ayna, üstüne **inince** (havadan yere ya da yürüyerek komşu aynadan bu aynaya basınca) çeyrek döner (`/` ↔ `\`); yerinde zıplayıp yeniden inmek
+  yeniden çevirir; aynanın üstünde durmak ya da yürüyüp geçmek çevirmez; eş de çevirir, sandık çevirmez. Işın çevirme anında yeniden hesaplanır
+  (yol önceden izlenir, yalnız ayna dönünce tazelenir; çeyrek dönüş çizimi 0,2 sn sürer, fizik anlıktır). `turnMirror` testlerde doğrudan çağrılır.
+  **Kapı-alıcı bağı:** her kapı karosu, **en yakın alıcıya** (Manhattan karo uzaklığı; eşitlikte soldaki, sonra üstteki) bağlanır; alıcısı olmayan kapı hiç açılmaz
+  (yazım hatası olur: her kapı grubunu çözücüyle kanıtla, `tests/mechanics.test.ts`'teki gibi). Alıcı yanıkken kapıları açık, ışın kesilince kapalı;
+  kapıda duran oyuncu/eş/sandık varsa kapı onlar çıkana dek açık kalır (kimse ezilmez). **Kayıt:** ayna durumu bayrakla saklanır (düğme gibi): ölünce
+  son bayraktaki hâle, bayraksızsa yazılı hâle dönülür; meydan kapısından geçince yazılı hâle sıfırlanır.
+  **Yazım kuralları (tasarımcı):** (1) ayna yürünen zemine oturur (tek bir `ñ`/`Ñ` karosu, zeminle aynı satırda ya da en çok 2 karo yüksekte), üstündeki 2 karo boş olsun
+  (inilir); (2) lamba-ayna-alıcı hattı boş: ışın yolundaki sandık/oyuncu zararsızdır ama taş kestiği yer ışını bitirir; (3) kapı sütunu parçanın çıkışını **tepeye dek**
+  kapatır (kaçarak geçilmez kuralı; boş yukarıdan zıplanmaz); (4) alıcı ışını **görünür** bir yoldan alır (ayna ile alıcı arasında taş olmasın; ışın çizilir, ipucu ışının
+  kendisidir); (5) en yakın alıcı kuralı yüzünden bir parçada kapı sütunu **kendi alıcısına** başka alıcıdan daha yakın dursun (iki alıcıyı kapıya eşit uzaklıkta koyma);
+  (6) alıcı ışının gerçekten varabileceği bir yere konur (taşla kapalı kovuğa koyma: çözülemez).
+  **Örnek** (`tests/mechanics.test.ts` "light beam"; 40 sütun, zemin 11. satırdan, çözücü ayna ile çözer, aynasız çözemez):
+  ```
+  satır 3          Ü           Ä          ← alıcı (10,3); kapı sütunu x = 20, satır 0-10 (tepeye dek)
+  satır 4-9                    Ä
+  satır 10   Ş P        Ñ      Ä     E    ← lamba (1,10) sağa; ayna (10,10) \ başlar: ışın aşağı, zemine gider; üstüne inince / olur, ışın yukarı alıcıya çıkar
+  satır 11   ####################################
+  ```
+  **Menzil / ölçü:** tek yol 72 karo; ayna üstüne inme için gövde yüksekliği (1 karo ayna, 2 karo boşluk); ayna ile kapı arası serbest (hangi uzaklıkta olursa). **Çözücü:**
+  yakındaki (32 sütun, 20 satır) ayna durumları ve açık kapı grupları durum sayılır (`solver.ts` `beamKey`, ışık yokken boş); aynayı çevirmek için zıplayıp inmek yeter
+  (çözücü makroları zaten iner; yerinde zıplayıp tekrar inerek ayarlar). **Maliyet (ölçüm, çözülebilir harita, ayna sayısı 1/2/3 için 88/182/390 genişletme: her yakın ayna ~×2,1):** parçada
+  **en çok 3 ayna**, haritada 6'yı geçme; birbirini etkileyen aynalar (aynı ışın yolunda) en çok 2. Ayna ışının hiç ulaşmayacağı yere konsa da (süs) yakındaysa durumu katlar: gereksiz ayna koyma. Köpek (Kovalamaca) ışınla ilgilenmez. Çizim `beamDraw.ts` (`drawBeamLamp`
+  `drawBeamMirror` `drawBeamReceiver` `drawBeamGate` `drawBeamRay`: ılık 4 katmanlı ışın, akan kıvılcımlar, aynada parıltı; `render.ts` `drawBeamsHD`), ses `beamTurn` / `beamOn` /
+  `beamOff`. Renk körü: ışın amber, durum (yanık/sönük alıcı, açık/kapalı kapı) şekille de ayrılır (yanık alıcı ışınlı güneş, kapalı kapı kalın kehribar çubuklar).
+- `ï` `Ï` `ë` tahterevalli (zamanlı, dengeli bir geçit; `sim.ts` SEESAW, `World.seesaws`, `Player.seeOn/seeFall/seeSkip`, 19 Aralık 2026): bir tahta bir dayanak üstünde sallanır.
+  Üstündeki ağırlık yüksek yarıyı yatırır, karşı uç bir karo yükselir; yüksek yarıya sert inen karşı uçtakini fırlatır, kendisi de karşı uca atılır.
+  **Yazım:** dayanak `ï` (sol yarı alçak, sağ yarı yüksek başlar) ya da `Ï` (sağ alçak, sol yüksek); iki yanında **aynı satırda** `ë` tahta karoları, her yanda 1-4 karo
+  (`SEESAW.maxHalf`), yarılar eşit olmak zorunda değil. Dayanak katıdır (yarılar arasında geçit değil duvar: üstünden zıplanır). **Alçak yarı** yazılan satırdadır (yüzeyi
+  dayanağın üstüyle aynı hizada); **yüksek yarı** bir karo yukarıdadır: yüksek yarının üstündeki karo **boş** olmalı (oraya yüzey gelir; dolu ise o yarı yükselemez). Tahta
+  tek yönlü platformdur (altından geçilir, üstünde durulur). Sandık yüksek yarının yüzeyine konacaksa bir üst satıra yazılır (alçak yarıdaysa tahta satırının bir üstüne).
+  **Kural (saatsiz, deterministik):** (1) **Sert iniş:** yüksek yarıya yaklaşık **3 karo ya da daha yüksekten** düşen (düşüş hızı ≥ `SEESAW.hard` = 280 px/sn; 2 karo
+  düşüş 250 px/sn: yumuşak; düşme hızı tavanı 300) oyuncu, eş ya da sandık o yarıyı anında alçaltır, öbür yarı yükselir: alçalan yarıdan inen oyuncu **karşı uca fırlatılır**
+  (`launchX` 125, `launchY` 330 px/sn; ölçüm: 3,4 karo yükselir, aynı yükseklikte 3,2-4,4 karo ileri iner; 0,5 sn "fırlatma" boyunca zıplama bırakılsa da kesilmez, yön tuşu az döndürür),
+  karşı yarıdaki **oyuncu/eş** `popY` = 300 px/sn ile yukarı atılır (~2,9 karo), karşı yarıdaki **sandık** yalnız bir karo kalkar. Fırlatılanın karşı yarıya ilk inişi
+  yarıyı **yatırmaz** (`seeSkip`: karşıya konmak için basamak olur); sonraki inişler normal. (2) **Yumuşak ağırlık:** yüksek yarıda duran oyuncu/eş/sandık (hızı sertin altı) `seesawCreak`
+  sesiyle **0,6 sn** gıcırdar (çizim titrer, aşağı oklar) ve yarı yatar (alt yarı ağırlığı taşıyıp 1 karo alçalır; karşı yarıdakiler 1 karo kalkar, fırlatılmaz); yarıdan inen önce iptal eder.
+  (3) **Sandık ağır:** alçak yarıda duran sandık yumuşak yatışı engeller (sert iniş yine yatırır). (4) Yarıya kalkan biri tavana/taşa girecekse **yatış bekler** (kimse sıkışmaz).
+  **Kayıt:** durum bayrakla saklanır; ölünce son bayraktaki hâle, bayraksızsa yazılı hâle döner; meydan kapısından geçince yazılıya sıfırlanır.
+  **Örnek** (`tests/mechanics.test.ts` "seesaw"; kenardan düşüp yüksek yarıya sert inmek 11 karo boşluğu aşar; tahterevallisiz çözülmez (tahta hem basamak hem fırlatma verir); satır numaraları testteki gibi):
+  ```
+   8   P
+   9 ###########
+  10 ###########                   E
+  11 ###########           ############        ← sağ platform bir karo yukarıda (satır 11), sol platform satır 9
+  12 ###########           ############
+  13 ########### ëëÏëë     ############        ← tahta satırı 13: sol yarı (12-13) yüksek (yüzeyi satır 12), dayanak Ï (14), sağ yarı (15-16) alçak
+  14 ###########           ############
+  16 ###########~~~~~~~~~~~############        ← uçurumun dibi su
+  ```
+  Oyuncu soldan kenardan düşüp sol (yüksek) yarıya sert iner, sağa fırlar ve (dash ile) sağ platforma varır. **Ölçü (bölüm kuralı):** sert inişin menzili 3-4,5 karo, yüksekliği 3,4 karo:
+  hedef platform en çok **bir karo yukarıda**, en az 3 karo geniş, fırlatma noktasından 3,5-5 karo ileride olsun; düşme yüksekliği (kenardan yüksek yarıya) **3-6 karo** (2'den azı yumuşak, kasıtlı kıl payı yok);
+  yüksek yarının üstü ve fırlatma yayı (4 karo yukarı, 5 karo yan) boş. Fırlatılanın ilk indiği karşı yarı basamaktır (zeminle aynı yükseklikte) ama 0,6 sn sonra gıcırdayıp yatar: üstünde oyalanma
+  gerektiren yer kurma. **Çözücü:** yakındaki (20 sütun) tahterevallinin alçak yarısı ve gıcırtı sayacı (0,15 sn dilimli) durumun parçasıdır (`solver.ts` `seeKey`, tahterevalli yokken boş);
+  düşme makroları yarıya sert inip fırlamayı kendiliğinden dener. **Maliyet:** bir tahterevalli ~5 genişletme / 0,2 sn (ölçüm); parçada **en çok 2**, haritada 4'ü geçme; art arda
+  zincirleme (fırlat→öbür tahterevalli) en çok 2. `challenge.ts`: dayanak `ï` `Ï` zamanlama karosu sayılır (tür olarak ikisi ayrı), tahta `ë` ve ışık parçaları (`Ş Ğ ñ Ñ Ü Ä`) engel sayılır (düz yol bozar, zamanlama karosu sayılmaz). Çizim `beamDraw.ts` `drawSeesaw` (iki düz tahta hafif eğik, tahta payandası, taş dayanak, menteşe; titreme ve oturma), ses `seesaw` / `seesawCreak`.
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
   itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya

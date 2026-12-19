@@ -1,26 +1,49 @@
 #!/usr/bin/env bash
 # Tam doğrulama zinciri: tip → test → her şehir için bölüm, yeniden doğuş, boss, erişim, toplananlar ve düşmanlı oynayış
-# (şehir × adım paralel) → derleme.
+# (şehir × adım paralel, scripts/kosucu.ts) → derleme.
 # Kullanım: bash scripts/verify-all.sh [şehir ...]     (şehir verilmezse hepsi)
 #           HIZLI=1 bash scripts/verify-all.sh istanbul  (derlemeyi ve tam test takımını atlar; düşman adımı yine koşar:
-#           harita değişikliğinin en kolay bozduğu şey odur, çözücü yolu $OUT/yol altında önbelleklenir)
+#           harita değişikliğinin en kolay bozduğu şey odur, çözücü yolu $TMPDIR/seksek-yol altında önbelleklenir)
 #           ADIMLAR=LEVELS,RESPAWN bash scripts/verify-all.sh rize  (yalnız seçilen adımlar)
-# Çıktı: şehir başına tek satır; biri FAIL ise çıkış kodu 1. Ayrıntılar: $OUT/<şehir>.log
+# Adımlar: LEVELS (verify-levels: bütün bölüm, meydan yolu dahil) · RESPAWN (verify-respawn) · BOSS (bossbot) ·
+#          REACH (audit-reach) · ITEMS (verify-items) · ENEMIES (verify-enemies). Tipik alt kümeler:
+#          yalnız metin/çizim değişti → hiçbiri (sehir-hizli yeter) · meydan yolu → LEVELS,RESPAWN · boss → BOSS ·
+#          toplanan/gizli köşe → REACH,ITEMS · harita parçası → hepsi.
+# Ortam: JOBS=n      en çok n süreç (varsayılan: boştaki çekirdek, `npx tsx scripts/kosucu.ts is-sayisi`; ajanlar JOBS=2 verir)
+#        ADIM_SURE=s  adım başına süre sınırı (varsayılan 1200 sn; aşan adım "TIMEOUT" yazar, 0 = sınırsız)
+#        OUT=dizin   günlük dizini (varsayılan her koşuda yeni bir geçici dizin). Betik yalnız kendi dosyalarını
+#                    (<şehir>.log) yazar ve siler; dizindeki başka dosyalar (çağıranın günlüğü) korunur.
+#        YUK=0       yük kapısını kapatır (varsayılan: 1 dk yük çekirdek sayısını aşınca yeni adım beklenir)
+# Çıktı: şehir başına tek satır; biri FAIL ya da TIMEOUT ise çıkış kodu 1. Ayrıntılar: $OUT/<şehir>.log
 set -uo pipefail
 cd "$(dirname "$0")/.."
-OUT="${OUT:-${TMPDIR:-/tmp}/seksek-verify}"
-JOBS="${JOBS:-$(( $(nproc 2>/dev/null || echo 4) > 1 ? $(nproc 2>/dev/null || echo 4) - 1 : 1 ))}"
-mkdir -p "$OUT"; rm -f "$OUT"/*.log
+OUT="${OUT:-$(mktemp -d "${TMPDIR:-/tmp}/seksek-verify.XXXXXX")}"
+mkdir -p "$OUT"
+export OUT
 fail=0
 
-echo "▸ tip denetimi"
-npx tsc --noEmit --noUnusedLocals --noUnusedParameters || fail=1
+# Tip denetimi. HIZLI kipte kullanılmayan değişken/parametre (TS6133, TS6196, TS6198) yalnız uyarıdır: paralel çalışan
+# başka bir ajanın yarım dosyası herkesin şehir denetimini düşürmesin (yayın zinciri ve tam kip yine düşürür).
+# TIP=0: atla (aynı ağaçta tsc'yi az önce koştuysan).
+if [ "${TIP:-1}" != "0" ]; then
+  echo "▸ tip denetimi"
+  tsc_out=$(npx tsc --noEmit --noUnusedLocals --noUnusedParameters 2>&1); tsc_code=$?
+  hard=$(printf '%s\n' "$tsc_out" | grep -E 'error TS' | grep -vE 'error TS(6133|6196|6198)' || true)
+  unused=$(printf '%s\n' "$tsc_out" | grep -E 'error TS(6133|6196|6198)' || true)
+  [ -n "$hard" ] && { printf '%s\n' "$hard"; fail=1; }
+  # tsc çöktüyse (hata satırı yok ama çıkış kodu sıfır değil) yine düşer
+  [ $tsc_code -ne 0 ] && [ -z "$hard$unused" ] && { printf '%s\n' "$tsc_out" | tail -5; fail=1; }
+  if [ -n "$unused" ]; then
+    printf '%s\n' "$unused"
+    if [ -n "${HIZLI:-}" ]; then echo "  (kullanılmayanlar HIZLI kipte uyarı; yayından önce temizlenir)"; else fail=1; fi
+  fi
+fi
 
 if [ $# -gt 0 ]; then
   cities=("$@")
 else
   cities=()
-  while IFS= read -r city; do cities+=("$city"); done < <(npx tsx -e "import {LEVELS} from './game/levels'; console.log(LEVELS.map(l=>l.id).join('\n'))")
+  while IFS= read -r city; do cities+=("$city"); done < <(npx tsx -e "import {ALL_LEVELS} from './game/levels'; console.log(ALL_LEVELS.map(l=>l.id).join('\n'))")
 fi
 [ "${#cities[@]}" -gt 0 ] || exit 1
 
@@ -37,41 +60,28 @@ STEPS="LEVELS:verify-levels RESPAWN:verify-respawn BOSS:bossbot REACH:audit-reac
 if [ -n "${ADIMLAR:-}" ]; then
   keep=""; for st in $STEPS; do case ",$ADIMLAR," in *",${st%%:*},"*) keep+=" $st";; esac; done; STEPS="$keep"
 fi
-KEYS=""; for st in $STEPS; do KEYS+=" ${st%%:*}"; done
-echo "▸ ${#cities[@]} şehir ×$KEYS, $JOBS süreç"
-export OUT
-for c in "${cities[@]}"; do for st in $STEPS; do printf '%s\0%s\0' "$c" "$st"; done; done | xargs -0 -n 2 -P "$JOBS" sh -c '
-  k=${2%%:*}; script=${2#*:}
-  { npx tsx "scripts/$script.ts" "$1"; echo "$k $?"; } > "$OUT/$1.$k.part" 2>&1' _ || fail=1
-for c in "${cities[@]}"; do
-  for st in $STEPS; do cat "$OUT/$c.${st%%:*}.part"; done > "$OUT/$c.log"
-  rm -f "$OUT/$c".*.part
-done
-
-for c in "${cities[@]}"; do
-  line=""
-  for k in $KEYS; do
-    code=$(grep -E "^$k " "$OUT/$c.log" | awk '{print $2}')
-    if [ "$code" = "0" ]; then line+=" $k ✓"; else line+=" $k ✗"; fail=1; fi
-  done
-  # bossbot çıkış koduyla değil satırıyla konuşur
-  grep -q "^FAIL" "$OUT/$c.log" && { line+="  (FAIL satırı var)"; fail=1; }
-  printf '%-11s%s\n' "$c" "$line"
-done
+[ -n "$STEPS" ] || { echo "ADIMLAR hiçbir adımla eşleşmedi: LEVELS RESPAWN BOSS REACH ITEMS ENEMIES"; exit 2; }
+for c in "${cities[@]}"; do rm -f "$OUT/$c.log"; done
+# yük kapısı, süre sınırı ve şehir satırları scripts/kosucu.ts'te
+node --import tsx scripts/kosucu.ts adimlar --out "$OUT" --adimlar "$(echo $STEPS | tr ' ' ',')" "${cities[@]}" || fail=1
 
 if [ -z "${HIZLI:-}" ]; then
   echo "▸ derleme"
   npm run build >/dev/null 2>&1 && echo "derleme ✓" || { echo "derleme ✗"; fail=1; }
 fi
-# kare akıcılığı (tarayıcıda): geliştirme sunucusu açıksa koşar (npm run dev -- -p 3100)
-if curl -s -o /dev/null "http://localhost:${PORT:-3100}"; then
-  echo "▸ kare akıcılığı"
-  node scripts/verify-frames.cjs "${cities[@]:0:3}" --port="${PORT:-3100}" || fail=1
+# Tarayıcı adımları yalnız tam kipte (ya da KARE=1): HIZLI kipte paralel ajanların her biri tarayıcı açmasın.
+# kare akıcılığı: geliştirme sunucusu açıksa koşar (PORT; yoksa 3101, sonra 3100 denenir)
+if [ -n "${HIZLI:-}" ] && [ "${KARE:-0}" != "1" ]; then
+  echo "▸ kare akıcılığı ve performans HIZLI kipte atlandı (KARE=1 ile koşar)"
+elif port=$(for p in ${PORT:-3101 3100}; do curl -s -o /dev/null "http://localhost:$p" && { echo "$p"; break; }; done) && [ -n "$port" ]; then
+  echo "▸ kare akıcılığı ($port)"
+  node scripts/verify-frames.cjs "${cities[@]:0:3}" --port="$port" || fail=1
 else
-  echo "▸ kare akıcılığı atlandı: geliştirme sunucusu yok (npm run dev -- -p 3100)"
+  echo "▸ kare akıcılığı atlandı: geliştirme sunucusu yok (npm run dev -- -p 3101)"
 fi
 # performans (üretim derlemesinde gerçek oynanış): üretim sunucusu açıksa koşar (npm run build && npx next start -p 3200)
-if curl -s -o /dev/null "http://localhost:${PERF_PORT:-3200}"; then
+if [ -n "${HIZLI:-}" ] && [ "${KARE:-0}" != "1" ]; then :
+elif curl -s -o /dev/null "http://localhost:${PERF_PORT:-3200}"; then
   echo "▸ performans"
   node scripts/verify-perf.cjs "${cities[@]:0:2}" --port="${PERF_PORT:-3200}" || fail=1
 else

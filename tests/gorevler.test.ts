@@ -508,10 +508,13 @@ describe('Haftanın Şehri ve yeni görevler (5 Aralık 2026)', () => {
     expect(WEEKLY_TASKS.slice(9, 13).map((t) => t.id)).toEqual(['kumtek', 'kum', 'defter2', 'guc'])
     const newD = new Set(DAILY_TASKS.slice(16).map((t) => t.id))
     const newW = new Set(WEEKLY_TASKS.slice(13).map((t) => t.id))
-    expect([...newD]).toEqual(['haftasehir', 'altin', 'uchatira', 'dash'])
-    expect([...newW]).toEqual(['haftasehir', 'uchatira', 'dash', 'zipla'])
+    expect([...newD]).toEqual(['haftasehir', 'altin', 'uchatira', 'dash', 'akis'])
+    expect([...newW]).toEqual(['haftasehir', 'uchatira', 'dash', 'zipla', 'akis'])
     for (let d = '2026-01-01'; d < '2026-12-08'; d = shiftDay(d, 1)) for (const t of dailyTasks(d)) expect(newD.has(t.id)).toBe(false)
     for (let d = '2026-01-05'; d < '2026-12-14'; d = shiftDay(d, 7)) for (const t of weeklyTasks(d)) expect(newW.has(t.id)).toBe(false)
+    // akış görevleri 21 Aralık'tan önce seçilmez
+    for (let d = '2026-12-08'; d < '2026-12-21'; d = shiftDay(d, 1)) for (const t of dailyTasks(d)) expect(t.id).not.toBe('akis')
+    for (let d = '2026-12-14'; d < '2026-12-21'; d = shiftDay(d, 7)) for (const t of weeklyTasks(d)) expect(t.id).not.toBe('akis')
     // 5 Aralık 2026 (bugün) sabit
     expect(dailyTasks('2026-12-05').map((t) => t.id)).toEqual(['bas', 'bronz', 'hatira'])
     expect(weeklyTasks('2026-12-05').map((t) => t.id)).toEqual(['meydan', 'etkinlik', 'bas', 'altin'])

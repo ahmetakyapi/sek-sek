@@ -1092,13 +1092,55 @@ figcaption {
   }
 }
 
-@keyframes toast-strip {
-  0% { opacity: 0; transform: translateY(-6px); }
-  10%, 82% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-4px); }
+/* In-play message lane (lib/messageLane.ts): checkpoint, found item, mode note, quip and restart reason share one quiet slot at the top
+   edge, below the HUD (beside it on a landscape phone), never over the action. Small translucent pill, short, one at a time. */
+.msg-lane {
+  position: absolute;
+  z-index: 10;
+  inset-inline: 0;
+  top: calc(var(--safe-top) + 66px);
+  display: flex;
+  justify-content: center;
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
 }
-.toast-strip {
-  animation: toast-strip 2.6s ease-out both;
+@media (max-width: 639px) and (min-height: 501px) {
+  .msg-lane { top: calc(var(--safe-top) + 84px); }
+}
+@media (max-height: 500px) {
+  .msg-lane { top: calc(var(--safe-top) + 38px); }
+}
+.msg-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(100%, 420px);
+  padding: 4px 11px 4px 6px;
+  border-radius: 14px;
+  background: rgb(12 20 43 / 0.78);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+  color: #f4efe3;
+  font-size: 13px;
+  line-height: 1.25;
+  opacity: 0;
+  animation: msg-pill ease-out both;
+}
+.msg-ico { display: flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; font-size: 13px; line-height: 1; }
+.msg-flag { border-radius: 50%; background: #e30a17; color: #fff; font-size: 11px; }
+.msg-head { font-family: var(--font-display); font-weight: 400; font-size: 13px; }
+.msg-body { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.msg-chip { flex: none; padding: 0 6px; border-radius: 6px; background: rgb(255 255 255 / 0.1); font-family: var(--font-mono); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes msg-pill {
+  0% { opacity: 0; transform: translateY(-4px); }
+  8%, 82% { opacity: 0.94; transform: none; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg-pill { animation-name: msg-pill-still; }
+}
+@keyframes msg-pill-still {
+  0% { opacity: 0; }
+  8%, 82% { opacity: 0.94; }
+  100% { opacity: 0; }
 }
 
 @keyframes dialog-in {
@@ -5152,4 +5194,28 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
   .pf-fit .pf-medals {
     display: none;
   }
+}
+
+/* Flow chain readout (parkour combo): calm, warm, small; rises one notch per tier, no flashing */
+.flow-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 11px 5px;
+  border-radius: 12px;
+  background: rgba(16, 22, 46, 0.62);
+  box-shadow: 0 0 0 1.5px rgba(255, 214, 140, 0.35), 0 4px 14px rgba(8, 7, 22, 0.3);
+  color: #fff3d6;
+  animation: flow-chip-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.flow-chip[data-tier='2'] { box-shadow: 0 0 0 1.5px rgba(255, 214, 140, 0.6), 0 4px 14px rgba(8, 7, 22, 0.3); }
+.flow-chip[data-tier='3'] { box-shadow: 0 0 0 2px rgba(255, 204, 102, 0.9), 0 0 18px rgba(255, 204, 102, 0.28), 0 4px 14px rgba(8, 7, 22, 0.3); }
+.flow-chip-n { font-size: 22px; line-height: 1; color: #ffd98a; }
+.flow-chip-word { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+@keyframes flow-chip-in {
+  from { opacity: 0.4; transform: translateY(3px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-chip { animation: none; }
 }

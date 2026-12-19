@@ -1,6 +1,6 @@
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai' | 'floransa' | 'salzburg' | 'bergen' | 'porto' | 'montevideo' | 'oaxaca' | 'vancouver' | 'sanghay' | 'varanasi' | 'taipei'
 
 export interface Fact {
   title: string
@@ -121,6 +121,8 @@ export const emptyInput = (): Input => ({
 export type GameEvent =
   | { type: 'jump' }
   | { type: 'walljump' }
+  /** flow chain grew to `n` ≥ 2 (tier: 0 none, 1 at 3, 2 at 5, 3 at 8+) */
+  | { type: 'flow'; n: number; kind: string; tier: 0 | 1 | 2 | 3 }
   | { type: 'grab' }
   | { type: 'swim' }
   | { type: 'dash' }
@@ -181,6 +183,16 @@ export type GameEvent =
   | { type: 'funiGo'; x: number; y: number }
   /** grabbed a swinging rope handle: a short rope rustle and one soft chime */
   | { type: 'swingGrab'; x: number; y: number }
+  /** a beam mirror turned under a landing: a soft glassy click */
+  | { type: 'beamTurn'; x: number; y: number }
+  /** a receiver caught the beam: its gates open (a warm rising chime) */
+  | { type: 'beamOn'; x: number; y: number }
+  /** a receiver lost the beam: its gates close (a falling chime) */
+  | { type: 'beamOff'; x: number; y: number }
+  /** a seesaw tipped (hard: a heavy landing threw someone) */
+  | { type: 'seesaw'; x: number; y: number; hard: boolean }
+  /** weight stands on a high seesaw half: the plank starts to creak (soft tip in SEESAW.creak s) */
+  | { type: 'seesawCreak'; x: number; y: number }
   | { type: 'freeze' }
   | { type: 'thaw' }
   | { type: 'shriek'; x: number; y: number }
@@ -205,7 +217,7 @@ export type GameEvent =
   | { type: 'bossRage'; x: number; y: number }
   | { type: 'bossDown'; x: number; y: number }
   /** yeni hamlelerin ve öfke evresinin genel efektleri (18 Aralık 2026) */
-  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'shieldFizzle' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury'; x: number; y: number }
+  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'shieldFizzle' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury' | 'lunge' | 'pull' | 'swipe' | 'crush'; x: number; y: number }
   /** gelgit birazdan değişecek: su yükselecek ya da çekilecek */
   | { type: 'tideUp' }
   | { type: 'tideDown' }

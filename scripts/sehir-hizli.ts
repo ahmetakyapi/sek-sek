@@ -1,16 +1,17 @@
 /**
  * Yeni ya da değişen şehrin **hızlı** denetimi (18 Aralık 2026, kullanıcı: "şehir eklemek ve testler hızlı olsun"): çözücüye girmeden,
  * saniyeler içinde yakalanan her şeyi paralel koşar ve şehir × adım tablosu yazar. Ağır doğrulamadan (verify-all.sh) ÖNCE koş:
- * metin sayısı, TASLAK kalıntısı, zorluk ölçütü (baca, zamanlama, düz yol), meydan yolu, baş payı.
+ * metin sayısı, TASLAK kalıntısı, zorluk ölçütü (baca, zamanlama, düz yol), meydan yolu, baş payı, toplananların erişimi,
+ * tasarım denetimi (bayrak, ok hattı, dikenli çukur, çözücü yoğunluğu: `tasarim-denetim.ts`) ve başka şehirle ortak yerleşim
+ * (`benzerlik.ts`). Uyarılar (geçen adımın "uyarı" satırları) tablonun altında listelenir; yalnız hata adımı düşürür.
  *
  *   npx tsx scripts/sehir-hizli.ts edinburgh honolulu     (şehir verilmezse değişen şehirler: `degisen.ts` kuralı)
  *   npx tsx scripts/sehir-hizli.ts --ayrinti petra        (FAIL olan adımın günlüğünü de yazar)
+ *   JOBS=2 npx tsx scripts/sehir-hizli.ts …                (süreç sayısı; varsayılan boştaki çekirdek, `scripts/kosucu.ts`)
  */
-import { spawn } from 'node:child_process'
-import { cpus } from 'node:os'
-import { fileURLToPath } from 'node:url'
 import { ALL_LEVELS } from '../game/levels'
 import { changedFiles, citiesFor, dataOnlyFiles, defaultBase } from './degisen'
+import { mark, runJobs, type Job } from './kosucu'
 
 const args = process.argv.slice(2)
 const verbose = args.includes('--ayrinti')
@@ -30,38 +31,31 @@ const STEPS: [string, string][] = [
   ['check-text', 'metin'],
   ['verify-prelude', 'meydan'],
   ['audit-clearance', 'baş payı'],
+  ['audit-reach', 'erişim'],
+  ['tasarim-denetim', 'tasarım'],
+  ['benzerlik', 'benzerlik'],
 ]
-interface Job { c: string; script: string; label: string }
-const jobs: Job[] = cities.flatMap((c) => STEPS.map(([script, label]) => ({ c, script, label })))
-const res = new Map<string, { label: string; ok: boolean; sec: number; log: string }[]>()
-const run = (j: Job) =>
-  new Promise<void>((done) => {
-    const t0 = Date.now()
-    const p = spawn('npx', ['tsx', `scripts/${j.script}.ts`, j.c], { cwd: fileURLToPath(new URL('..', import.meta.url)) })
-    let log = ''
-    p.stdout.on('data', (d) => (log += d))
-    p.stderr.on('data', (d) => (log += d))
-    p.on('close', (code) => {
-      const ok = code === 0 && !/^FAIL|\bFAIL\b:/m.test(log)
-      res.set(j.c, [...(res.get(j.c) ?? []), { label: j.label, ok, sec: (Date.now() - t0) / 1000, log }])
-      done()
-    })
-  })
-const queue = [...jobs]
-const worker = async () => {
-  for (let j = queue.shift(); j; j = queue.shift()) await run(j)
-}
+const jobs: Job[] = cities.flatMap((c) => STEPS.map(([script, label]) => ({ group: c, label, script, args: [c] })))
 const t0 = Date.now()
-await Promise.all(Array.from({ length: Math.max(2, Math.min(jobs.length, cpus().length)) }, worker))
+// her adım saniyeler sürer; 3 dk'yı geçen adım takılmıştır (makine aşırı yüklü ya da sonsuz döngü)
+const res = await runJobs(jobs, { minJobs: 2, timeoutSec: Number(process.env.ADIM_SURE ?? 180) })
 let bad = 0
+const warnings: string[] = []
 for (const c of cities) {
-  const rows = (res.get(c) ?? []).sort((a, b) => STEPS.findIndex((s) => s[1] === a.label) - STEPS.findIndex((s) => s[1] === b.label))
-  console.log(`${c.padEnd(12)} ${rows.map((r) => `${r.label} ${r.ok ? '✓' : '✗'}`).join(' · ')}`)
-  for (const r of rows.filter((x) => !x.ok)) {
-    bad++
-    const tail = r.log.trim().split('\n')
-    console.log(`  ✗ ${r.label}:\n${(verbose ? tail : tail.slice(-8)).map((l) => '    ' + l).join('\n')}`)
+  const rows = res.filter((r) => r.group === c)
+  console.log(`${c.padEnd(12)} ${rows.map((r) => `${r.label} ${mark(r.status)}`).join(' · ')}`)
+  for (const r of rows) {
+    const lines = r.log.trim().split('\n')
+    if (r.status !== 'ok') {
+      bad++
+      console.log(`  ✗ ${r.label}:\n${(verbose ? lines : lines.slice(-8)).map((l) => '    ' + l).join('\n')}`)
+    } else for (const l of lines.filter((x) => /^\s*uyarı\s/.test(x))) warnings.push(`${c} · ${r.label}: ${l.trim().replace(/^uyarı\s+/, '')}`)
   }
+}
+if (warnings.length) {
+  console.log(`\nuyarılar (${warnings.length}; düşürmez, bak ve gerekiyorsa düzelt):`)
+  for (const w of verbose ? warnings : warnings.slice(0, 12)) console.log(`  ${w}`)
+  if (!verbose && warnings.length > 12) console.log(`  … ${warnings.length - 12} tane daha (--ayrinti)`)
 }
 console.log(`${bad ? `${bad} adım başarısız` : 'TEMİZ'} · ${((Date.now() - t0) / 1000).toFixed(1)} sn`)
 process.exit(bad ? 1 : 0)

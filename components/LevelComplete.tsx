@@ -38,6 +38,8 @@ export interface RunResult {
   rival?: { name: string; timeMs: number; beaten: boolean }
   /** speedrun %100: bu koşuda şehrin her şeyi alındı (best: %100 rekoru tazelendi) */
   full?: { best: boolean; prev?: number }
+  /** longest flow chain of the run (World.flowBest); shown from 2 links up */
+  bestChain?: number
 }
 
 type Tab = 'kosu' | 'skor' | 'paylas'
@@ -88,6 +90,7 @@ export function LevelComplete({
   const best = save.best[level.id]
   const medal = medalFor(level, result.timeMs)
   const points = runPoints(level.medals[0], result.timeMs, result.deaths, found)
+  const chain = result.bestChain ?? 0
   // şehrin defteri: üç hatıra + gizli pul + nazar boncuğu. Bölümü geçmek ile defteri tamamlamak ayrı şeylerdir
   const pieces = [0, 1, 2].filter((i) => result.items[i] || best?.items[i]).length + (save.stamps[level.id] ? 1 : 0) + (save.charms[level.id] ? 1 : 0)
   const [authOpen, setAuthOpen] = useState(false)
@@ -250,7 +253,7 @@ export function LevelComplete({
               </div>
             </div>
             {/* düşüş, hatıra, puan: geniş ekranda sürenin sağında, telefonda altında */}
-            <dl className="lc-stats hidden sm:grid short:grid">
+            <dl className="lc-stats hidden sm:grid short:grid" style={chain >= 2 ? { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } : undefined}>
               <div>
                 <dd className={result.deaths ? 'text-cream' : 'text-teal'}>{result.deaths}</dd>
                 <dt>{t('Düşüş')}</dt>
@@ -262,6 +265,12 @@ export function LevelComplete({
                 </dd>
                 <dt className="truncate">{level.item}</dt>
               </div>
+              {chain >= 2 && (
+                <div>
+                  <dd>×{chain}</dd>
+                  <dt>{t('En Uzun Akış')}</dt>
+                </div>
+              )}
               <div>
                 <dd className="text-gold">
                   <CountUp to={points.total} ms={1000} delay={700} format={fmt} />
@@ -273,7 +282,7 @@ export function LevelComplete({
               <Seal medal={medal} bronze={level.medals[2]} />
             </div>
           </div>
-          <dl className="lc-stats relative mt-2.5 grid sm:hidden short:hidden">
+          <dl className="lc-stats relative mt-2.5 grid sm:hidden short:hidden" style={chain >= 2 ? { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } : undefined}>
             <div>
               <dd className={result.deaths ? 'text-cream' : 'text-teal'}>{result.deaths}</dd>
               <dt>{t('Düşüş')}</dt>
@@ -285,6 +294,12 @@ export function LevelComplete({
               </dd>
               <dt className="truncate">{level.item}</dt>
             </div>
+            {chain >= 2 && (
+              <div>
+                <dd>×{chain}</dd>
+                <dt>{t('En Uzun Akış')}</dt>
+              </div>
+            )}
             <div>
               <dd className="text-gold">
                 <CountUp to={points.total} ms={1000} delay={700} format={fmt} />
