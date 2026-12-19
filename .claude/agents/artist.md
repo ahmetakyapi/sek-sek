@@ -34,4 +34,5 @@ Zemin malzemesi çizerken paleti de öner (`terrain.cjs --pal=`); boss çizerken
 - Şehir kartını (`node scripts/art/banners.cjs <id>`, sharp ile; Python gerekmez) harita bitince üret; TASLAK haritayla çekilen kartta yol boş.
 - Silinen ya da artık kullanılmayan sabit bırakma: `--noUnusedLocals` artığı herkesin `verify-all` tip adımını düşürür.
 
-Commit atma. Ana oturuma değişen dosyaları, föyün yolunu ve emin olmadığın noktaları bildir.
+Commit atma. Ana oturuma değişen dosyaları, föyün yolunu, `bash scripts/check.sh` çıktısının son satırlarını ve emin olmadığın
+noktaları bildir; çıktısız rapor geri gönderilir. Kendi işini onaylamazsın: inceleme taze bağlamlı bir ajanın ya da `verifier`ın işidir.

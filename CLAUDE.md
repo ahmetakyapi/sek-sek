@@ -11,9 +11,7 @@ Kalıcı tasarım tercihlerini ve doğrulamada öğrenilenleri [proje hafızası
 Mobil ve web ekranları değiştiğinde [ekran turunu](.claude/skills/ekran-turu/SKILL.md) izle.
 Şehir sayılarını `game/levels.ts` içindeki `LEVELS`, `WORLD_BOOKS` ve `ALL_LEVELS` üzerinden hesapla.
 
-Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. Oynanış hareketleri
-`game/heroDraw.ts` ve `game/render.ts` içinde kalır. `public/resimler/` altındaki şehirlerden biri değişince
-`npx tsx scripts/art/postcards.ts` ile küçük kartları yenile. Görsel kimlikler [çizim kurallarında](.claude/rules/cizim.md).
+Görsel kimlikler, yolcu çizimleri ve küçük kartların yenilenmesi [çizim kurallarında](.claude/rules/cizim.md).
 
 ## Altın kurallar
 
@@ -34,29 +32,11 @@ Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. O
    concurrency, `paths-ignore` ve `timeout-minutes` yerinde kalır). Yeni test koruduğu modülü içe aktarır ki seçici bulsun;
    hiçbir şey yakalamayan test silinir. Ayrıntı `.claude/rules/dogrulama.md` "CI ve test bütçesi".
 
-## Proje haritası (kısa; uzunu `.claude/proje-haritasi.md`)
+## Proje haritası
 
-```text
-game/          DOM'suz oyun çekirdeği (testlenebilir)
-  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, FUNI (fünikiler `Ç İ`), SWING (sarkaç halat `ö Ö`), BEAM (ışık huzmesi: lamba `Ş Ğ`, dönen ayna `ñ Ñ`, alıcı `Ü`, kapı `Ä`), SEESAW (tahterevalli: dayanak `ï Ï` + tahta `ë`), sandık + BRIDGE…)
-  levels.ts    bütün bölümler (ASCII, 24 satır; `FIRST_BOOK`'tan sonrası ikinci defter) + şehir metinleri; extend, addSignature, addFinale, bossLevel;
-               `WORLD_BOOKS` yurt dışı defterleri (Avrupa 22/22, Amerika 16/16, Asya 17/17 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
-  cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
-  boss.ts      boss tanımı ve durum makinesi · public/resimler/boss/ şehir portreleri · bossLines.ts lafları · bossDraw.ts çizimi · bossFx.ts mermi renkleri ve izleri (SHOT)
-  art.ts       şehir paletleri ve arka plan katmanları · atmosphere.ts ışık, bulut, süzülenler · render.ts çizici · camera.ts kamera
-  graphics.ts    yerel kalite tercihi, piksel bütçesi ve kare sürelerinin takibi
-  paintings.ts   şehir manzaraları, dar kadraj odakları ve küçük kart yolları · public/resimler/ resim arşivi
-  terrainDraw.ts zemin · heroDraw.ts karakterler · enemyDraw.ts düşman, hatıra, nesne · portraitDraw.ts portreler
-  audio.ts, music.ts, ambience.ts  ses (tek beste, şehir makamı, doğa sesi) · content.en.ts bölüm metinlerinin İngilizcesi
-  challenges.ts, puzzles/, rageCourses.ts, powerCourses.ts, mirror.ts  mücadeleler, Öfke ve Yetenek Parkurları, Ayna Yolu
-  looks.ts, accessories.ts, stance.ts  Mağaza · stories/ Hikâye Gezisi diyalogları · medals.ts madalya süreleri
-components/    React arayüzü (Game bütün ekranlar; Modes, ScoreBoard, Shop, Editor, Coop, Race, Defter, TitleMenu, BookMap + bookMaps (eu/am/asMap), VakitPicker, NewHero…)
-lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateLimit), kurallar (extras, modeHints), sürekli içerik (gorevler: günlük/haftalık görev, sandık, Sezon Yolu, vitrin, Haftanın Şehri), modlar (kupa: Bölge Kupası, kumsaati, chain, tower), bossMemory (boss hafızası: oyuncunun boss'a karşı geçmişi), düzenleyici kodu (customLevel, editorKit), i18n + ui.en
-app/           / oyun · /duzenle · /hakkinda · /gizlilik · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/* (yalnız sunucuda olanlar `.web.ts(x)`: iOS derlemesine girmez)
-ios/           iOS uygulaması (Capacitor; `npm run build:ios`, ayrıntı `yayin.md`)
-scripts/       new-city (yeni şehir iskeleti) · city-check · check-text · sehir-bul (mekaniğe dokunan şehirler) · verify-* ve audit-* doğrulama botları · preview.cjs · art/ görsel üreteçleri
-tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story, extras, courses, antiCheat…
-```
+Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, burada yalnız koddan görünmeyenler kalır:
+`game/` DOM'suz çekirdek (testler onu doğrudan çağırır), şehir başına dosya `game/cities/` ve `game/finales/`. Yalnız sunucuda
+çalışan dosyalar `.web.ts(x)` uzantılıdır, çünkü iOS derlemesi (Capacitor, statik) onları dışarıda bırakır.
 
 ## Ajanla çalışma
 
@@ -70,10 +50,16 @@ tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story,
 - Her ajan değişen dosyaları, ölçüm veya test sonucunu ve açık kalan konuyu bildirir. Ağır doğrulamaları aynı anda tekrarlama.
   Makine paylaşılır (10 çekirdek): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; koşucular yük
   çekirdek sayısını aşınca kendiliğinden bekler. Başka işin sürecini veya çıktısını temizleme (`pkill` yok).
-- Ajan raporundan önce: `npx tsx scripts/sehir-hizli.ts <id>` TEMİZ (tasarım + benzerlik dahil), kendi dosyalarında
+- Ajan raporundan önce: `npx tsx scripts/sehir-hizli.ts <id>` temiz (tasarım + benzerlik dahil), kendi dosyalarında
   `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz (kalan kullanılmayan değişken başkasının denetimini de düşürür).
 - Ana oturum işler bitince birleşik farkı, TR/EN karşılıklarını ve kayıt uyumunu denetler. Son düzenlemeden etkilenen kontrolleri
   yineler ve yayın öncesi zinciri üstlenir. Kalıcı tercihleri hafızaya, uygulanabilir yöntemleri ilgili rehbere yaz.
+- Koordinatör ana oturumdur: aynı anda en çok üç ajan, aynı dosyaya iki ajan dokunmaz; komut çıktısı olmadan "bitti" diyen rapor
+  geri gönderilir, çünkü "geçti" ancak çıktıyla doğrulanır. Yazan ajan kendi işini onaylamaz:
+  büyük değişiklikte taze bağlamlı bir inceleme (`/code-review`, [REVIEW.md](REVIEW.md)) birleştirmeden önce koşar.
+- "Bitti" = `bash scripts/check.sh` geçti ve [verify skill'i](.claude/skills/verify/SKILL.md) izlendi. Bulut oturumunda Stop kancası
+  (`.claude/hooks/on-stop.sh`) check.sh'i kendisi koşar, düşerse oturumu geri gönderir. Geri alınamayan git ve yayın komutları
+  `.claude/settings.json`'da kapalı; kanca, ayar ve check.sh düzenlemesi onay ister.
 
 ### Hedefli kontroller
 

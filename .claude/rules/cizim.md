@@ -348,3 +348,9 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
   gösterir (`map`); Memo zıplayıp telefonu öne-yukarı kaldırır, tepede flaşla özçekim, öbür el arkada (`selfie`); Defne yerinde künefe
   tavasını silker, künefe havada bir tur dönüp tavaya oturur (`pan`); Lale dümdüz fırça koluyla arkadan öne-yukarı savurur, ardında dört
   renkli boya yayı kalır (`swirl`). Eşyanın yeri kolun açılarından hesaplanır (`palmOf`): el nereye giderse eşya oraya. Hareketi azalt'ta yok.
+
+## Yolcu çizimi ve küçük kartlar (19 Aralık 2026'da CLAUDE.md'den taşındı)
+
+Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. Oynanış hareketleri
+`game/heroDraw.ts` ve `game/render.ts` içinde kalır. `public/resimler/` altındaki şehirlerden biri değişince
+`npx tsx scripts/art/postcards.ts` ile küçük kartları yenile. Görsel kimlikler [çizim kurallarında](.claude/rules/cizim.md).

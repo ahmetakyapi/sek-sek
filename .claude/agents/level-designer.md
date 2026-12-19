@@ -57,4 +57,5 @@ Deneme-yanılmayla öğrenilenler (18 Aralık 2026 dalgası; `tasarım` adımı 
 - Bayrağı baca duvarının içine, oyuğa ya da bacanın ortasına koyma: doğan oyuncu duvarda ya da bacada başlar; bacanın girişinden önce, açık zemine.
 - Kendi dosyanda kullanılmayan değişken bırakma: `verify-all` tip adımı başkalarını da düşürür.
 
-Commit atma; ana oturuma değişen dosyaları ve doğrulayıcı çıktısını üç satırda bildir. Doğrulayamadığın şeyi açıkça yaz.
+Commit atma; ana oturuma değişen dosyaları, `bash scripts/check.sh` ve doğrulayıcı çıktısının son satırlarını üç satırda bildir;
+çıktısız rapor geri gönderilir. Doğrulayamadığın şeyi açıkça yaz. Kendi haritanı onaylamazsın: son söz `verifier`ın.
