@@ -147,12 +147,15 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 - **Boss arenasında rüzgâr (18 Aralık 2026, Honolulu).** `level.wind` boss kapışmasında da işler (`sim.ts` `windAt()`); `wind: 130`
   Dev Tiki'yi bot için yenilmez yaptı (0 ve 100 geçti, 115 ve 130 kaldı). Rüzgârlı şehirde `bossbot`'u rüzgâr değerinden **sonra**
   koş; rüzgâr değişirse bütün zinciri (özellikle LEVELS ve RESPAWN) yeniden doğrula, tabeladaki rüzgâr metnini `check-text` ile denetle.
+- **Önce parça parça, sonda bir kez `verify-all` (19 Aralık 2026).** Her parça yazılınca `npx tsx scripts/sehir-hizli.ts <id> --parca <n>` (hızlı adımlar +
+  o parça çözücüyle, tam ve zayıf oyuncu, saniyeler; `--parca` tek başına hepsi). Altın süre: `npx tsx scripts/solver-time.ts <id>` parça toplamıdır
+  (`--tam` eski tam harita kipi, uzun şehirde yakınsamaz). `verify-respawn` her (bayrak, durum) çiftinden yalnız sonraki bayrağa dek çözer.
 - **Basma plakasız ulaşılan bayrak.** `verify-respawn` düğme durumuna bakar: plakaya basmadan alınabilen bayrak FAIL verir; bayrağı
   plakanın ardına koy. Baca duvarı zemine dek inmezse baca tırmanılamaz. Tehlike sayacında (CALM) `V` ve `A` tehlike sayılmaz.
 - **Çözücü.** Uçurtmanın yanında `|` yoksa yön "uzun yana" seçilir: `|ü` yaz. Bayrağı atlanan dikenin hemen yanına koyma. Pul orta
   parçada ya da geride kalan ceplerde olursa `verify-levels` 15000 genişlemeye dek uzar; ileri akışa koy. Evren kapısında zemine
   mercek koymak yerine düşüşü ölümcül (diken) yap: durum sayısı katlanmaz.
-- **Süre ve makine.** Paylaşılan makinede (yük 5-10) bir şehrin `verify-levels` ve `verify-respawn` adımları 15-30 dk sürer; adımları
+- **Süre ve makine.** Paylaşılan makinede (yük 5-10) bir şehrin `verify-levels` adımı 15-30 dk sürer (`verify-respawn` 19 Aralık'tan beri dakikalar); adımları
   `setsid nohup` ile ayır, ajanlar `pkill -f verify` ile genel süreç öldürmesin (başkasının koşusunu keser). 18 Aralık 2026 akşamından
   beri koşucu (`scripts/kosucu.ts`) yük çekirdek sayısını aşınca yeni adım başlatmaz, her adım `ADIM_SURE` (varsayılan 1200 sn) sonunda
   TIMEOUT yazıp süreç grubuyla ölür; ajan başına `JOBS=2` ver (`.claude/rules/dogrulama.md`).

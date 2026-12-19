@@ -24,7 +24,8 @@ const only = process.argv[3] || 'hepsi'
     `export { drawHero, gaitInto, gait, POSES, newPose, airPose } from ${JSON.stringify(path.join(root, 'game/heroDraw'))}\n` +
       `export { drawPortrait } from ${JSON.stringify(path.join(root, 'game/portraitDraw'))}\n` +
       `export { idlePose, demoPose, newDemo } from ${JSON.stringify(path.join(root, 'game/stance'))}\n` +
-      `export { LOOK_AXES, optionsFor, normalizeLook } from ${JSON.stringify(path.join(root, 'game/looks'))}\n`,
+      `export { LOOK_AXES, optionsFor, normalizeLook, COLOR_PRESETS } from ${JSON.stringify(path.join(root, 'game/looks'))}\n` +
+      `export { drawHeroTurn } from ${JSON.stringify(path.join(root, 'game/heroTurn'))}\n`,
   )
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'silent' })
   fs.writeFileSync(
@@ -71,7 +72,15 @@ if (sec('renk')) heroes.forEach((hero) => {
     add(22, (c, y) => label(c, hero + ' · ' + title, 10, y + 16))
     add(110, (c, y) => portraits(c, hero, ax(id).map((o) => [o.id, withLook(hero, { [id]: o.id })]), y + 2, 62))
   }
-  run('saç rengi', 'hc'); run('ten tonu', 'sk'); run('kıyafet rengi', 'oc'); run('kıyafet deseni', 'op'); run('göz rengi', 'ey')
+  run('saç rengi', 'hc'); run('ten tonu', 'sk'); run('üst rengi', 'oc'); add(22, (c, y) => label(c, hero + ' · alt rengi (gövde)', 10, y + 16))
+  add(150, (c, y) => bodies(c, hero, ax('bc').map((o) => [o.id, withLook(hero, { bc: o.id })]), y + 4, 110)); run('kıyafet deseni', 'op'); run('göz rengi', 'ey')
+  // hazır kombinler ve serbest renk uçları (çok koyu, çok açık, canlı): hat ve gölge okunur kalmalı
+  const presets = S.COLOR_PRESETS
+  add(22, (c, y) => label(c, hero + ' · hazır kombinler (gövde, yürüyüş)', 10, y + 16))
+  add(160, (c, y) => bodies(c, hero, presets.map((p) => [p.id, withLook(hero, { oc: p.oc, bc: p.bc })]), y + 4, 118))
+  add(160, (c, y) => bodies(c, hero, presets.map((p) => [p.id, withLook(hero, { oc: p.oc, bc: p.bc }), S.gait(0.3), true]), y + 4, 118))
+  const ext = [['#000000', '#ffffff'], ['#ffffff', '#000000'], ['#ff00aa', '#00e0ff'], ['#101018', '#101018'], ['#f8f8f0', '#f8f8f0'], ['#7f7f7f', '#7f7f7f']]
+  add(170, (c, y) => bodies(c, hero, ext.map(([a, b]) => [a + '/' + b, withLook(hero, { oc: a, bc: b, op: 'cizgili' })]), y + 4, 124))
   add(160, (c, y) => bodies(c, hero, ax('op').map((o) => [o.id, withLook(hero, { op: o.id, oc: 'turkuaz' })]), y + 4, 124))
 })
 if (sec('ifade')) heroes.forEach((hero) => {
@@ -87,9 +96,38 @@ if (sec('durus')) heroes.forEach((hero) => {
   add(160, (c, y) => bodies(c, hero, opts.map((o) => [o.id, none, idle(o.id, 0)]), y + 2, 124))
   ;[3.9, 4.6, 5.6, 10.1, 10.9, 12.6, 17.2, 18.4, 19.2].forEach((it, k) => add(150, (c, y) => bodies(c, hero, opts.map((o) => [o.id + ' ' + it, none, idle(o.id, it, 0.2 + it * 0.37)]), y + 2, 118)))
 })
+// dört görüş (Mağaza döner sahnesi): yan sağ, ön, arka, yan sol; renk uçları ve duruşlar
+if (sec('don')) heroes.forEach((hero) => {
+  const views = [['sağ', 'side'], ['ön', 'front'], ['arka', 'back']]
+  const sets = [['varsayılan', none], ['lacivert-bej', withLook(hero, { oc: 'lacivert', bc: 'bej' })], ['koyu/açık', withLook(hero, { oc: '#101018', bc: '#f8f8f0' })], ['desenli', withLook(hero, { oc: 'kirmizi', bc: 'kot', op: 'cizgili' })]]
+  add(22, (c, y) => label(c, hero + ' · dönüş görüşleri: ön, arka ve (oyundaki) yan; her renk ayarı için', 10, y + 16))
+  add(190, (c, y) => {
+    const size = 150
+    let i = 0
+    sets.forEach(([n, acc]) => {
+      views.forEach(([vn, v]) => {
+        const x = 10 + size / 2 + i++ * (size * 0.8)
+        c.fillStyle = '#8a95a8'; c.fillRect(x - 40, y + size, 80, 3)
+        if (v === 'side') S.drawHero(c, hero, S.POSES.idle, x, y + size, size, false, 0.3, { moving: false, acc })
+        else S.drawHeroTurn(c, hero, v, S.POSES.idle, x, y + size, size, 0.3, { acc })
+        label(c, n + ' ' + vn, x, y + size + 18, 'center')
+      })
+    })
+  })
+})
 if (only === 'taban') heroes.forEach((hero) => {
   const idle = (st, idleT, t = 0.4) => S.idlePose(S.newPose(), st, idleT, t)
-  add(270, (c, y) => bodies(c, hero, ['rahat', 'bel', 'bagli', 'cep'].map((st) => [st, none, idle(st, 0)]).concat([['esne', none, idle('esner', 4.9)], ['bak', none, idle('bakinir', 4.6)]]), y + 2, 230))
+  const sts = ['rahat', 'bel', 'bagli', 'cep', 'dusunur', 'arkada']
+  add(270, (c, y) => bodies(c, hero, sts.map((st) => [st, none, idle(st, 0)]).concat([['esne', none, idle('esner', 4.9)], ['bak', none, idle('bakinir', 4.6)]]), y + 2, 230))
+  // ön ve arka görüş (Mağaza döner sahnesi) aynı duruşlarla
+  const turned = (v) => (c, y) => sts.forEach((st, i) => {
+    const size = 230, x = 10 + size / 2 + i * (size * 0.92)
+    c.fillStyle = '#8a95a8'; c.fillRect(x - 40, y + size, 80, 3)
+    S.drawHeroTurn(c, hero, v, idle(st, 0), x, y + size, size, 0.3, {})
+    label(c, st + ' ' + v, x, y + size + 18, 'center')
+  })
+  add(270, turned('front'))
+  add(270, turned('back'))
 })
 if (sec('kosu')) heroes.forEach((hero) => {
   const styles = axis('rs').options

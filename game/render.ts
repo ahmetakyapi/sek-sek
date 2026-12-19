@@ -13,7 +13,7 @@ import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { drawHeroTurn } from './heroTurn'
-import { BACA_T, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RIDE, ROLL_FALL, ROLL_RUN, ROLL_T, SHOULDER_DASH, TUCK, VAULT, bacaAt, flipAt, hopAt, moveStyle, teeterInto, wallRunInto, wantsFlip } from './heroMoves'
+import { BACA_T, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, ROLL_FALL, ROLL_RUN, ROLL_T, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, moveStyle, newChainFx, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
@@ -22,7 +22,7 @@ import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrain
 import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
-import { CAM, camYRange, clampCam, cutTarget, kickOffset, shakeOffset, stepCamera, type CamState } from './camera'
+import { CAM, camYRange, clampCam, cutTarget, kickShift, shakeOffset, stepCamera, type CamState } from './camera'
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
@@ -1342,9 +1342,9 @@ export class Renderer {
     // küçük ekranda büyütme oranı yüksek: aynı sarsıntı ekranda daha büyük görünür, orana göre küçülür
     const small = Math.min(1, this.viewW / 420)
     let [sx, sy] = shakeOffset(this.t, this.shake * (this.quake ? 1 : CAM.shakeGain) * this.shakeScale * small)
-    const kk = this.still ? 0 : kickOffset(this.t - this.kick.t) * CAM.kick * this.shakeScale * small
-    sx -= this.kick.dx * kk
-    sy -= this.kick.dy * kk
+    const [kx, ky] = kickShift(this.t - this.kick.t, this.kick.dx, this.kick.dy, this.still ? 0 : this.shakeScale * small)
+    sx += kx
+    sy += ky
     // kamera kesirli kayar: düşük çözünürlüklü katmanlar tam piksele çizilir, ekrana basılırken kesir kadar ötelenir
     const cx = Math.floor(this.camX + sx)
     const cy = Math.floor(this.camY + sy)
@@ -11857,6 +11857,7 @@ export class Renderer {
   private anims = new WeakMap<Player, HeroAnim>()
   /** takla açısı ve toplanma (heroMoves flipAt tamponu: kare başına dizi ayrılmaz) */
   private flipTmp: [number, number] = [0, 0]
+  private chainFx = newChainFx()
   /** swinging-rope hold pose buffer (rewritten every frame) */
   private swingPose: Pose = newPose()
   private bacaTmp: [number, number, number] = [0, 0, 0]
@@ -11879,7 +11880,7 @@ export class Renderer {
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
         wjT: 9, wjN: 0, hopN: p.hop, hopT: 9, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(),
-        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, fxPose: newPose(),
+        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
     }
@@ -11905,7 +11906,7 @@ export class Renderer {
       a.airMax = 0
       a.landT = 0
       // omurga: inişin darbesi göğsü öne, başı daha geç öne iter (sert inişte çok)
-      if (!this.still) a.scv += SPINE_LAND * a.hard
+      if (!this.still) a.scv += SPINE_LAND * a.hard * (mv.spine ?? 1)
     }
     if (p.grounded) a.landT += dt
     a.pkT += dt
@@ -11922,7 +11923,7 @@ export class Renderer {
       a.flipped = false
       if (a.jumped) a.rec = 0
       // kalkışta kalça önden fırlar, göğüs bir an geride kalır
-      if (a.jumped && !this.still) a.scv -= SPINE_LIFT
+      if (a.jumped && !this.still) a.scv -= SPINE_LIFT * (mv.spine ?? 1)
       if (rebound && a.mode === 'air') {
         // İkinci sıçramada kip değişmez. Vuruş önceki düşüş pozundan açılsın.
         copyPose(a.from, a.prev)
@@ -11937,14 +11938,14 @@ export class Renderer {
     if (a.wall !== 0 && !p.grounded && a.pvy > -150 && p.vy < -200 && Math.sign(p.vx) === -a.wall) {
       a.wjT = 0
       a.wjN++
-      this.parkourAct(a, 1)
+      this.parkourAct(a, 1, mv)
     } else a.wjT += dt
     // baca sekmesi (sim sayar): itiş pozu ve parkur hamlesi; değen duvar sekmesi yukarıda zaten itiş saydıysa yinelenmez
     if (p.hop !== a.hopN) {
       a.hopN = p.hop
       a.hopT = 0
       a.flipT0 = -9
-      this.parkourAct(a, 2)
+      this.parkourAct(a, 2, mv)
       if (a.wjT > 0) {
         a.wjT = 0
         a.wjN++
@@ -11999,6 +12000,18 @@ export class Renderer {
           // Yatay süzülüşte hareket yönüne dönen eksen gövdenin boyudur.
           kx = 1 - st * 0.5
           ky = 1 + st * 0.68
+        } else if (mv.dash === 'wind') {
+          // Uktun: forward-slanted, arms swept back like wings, long stretch
+          target = WIND_DASH
+          rot = (this.still ? 0.3 : 0.78) + 0.1 * u + 0.3 * st
+          kx = 1 + st * 0.9
+          ky = 1 - st * 0.55
+        } else if (mv.dash === 'ram') {
+          // Memo: low, both fists forward, short heavy stretch
+          target = RAM_DASH
+          rot = 0.2 + 0.08 * u + 0.25 * st
+          kx = 1 + st * 0.45
+          ky = 1 - st * 0.3
         } else if (mv.dash === 'shoulder') {
           // omuz hamlesi: öne eğik, gövde az yatar, kısa ve tok gerilme
           target = SHOULDER_DASH
@@ -12055,7 +12068,7 @@ export class Renderer {
         // duvara sürtünüp titrer, gövde hafifçe sarsılır (saate bağlı)
         mode = 'wall'
         pose = copyPose(a.out, POSES.wall)
-        const sl = Math.min(1, p.vy / PHYS.wallSlideMax)
+        const sl = Math.min(1, p.vy / PHYS.wallSlideMax) * (mv.cling ?? 1)
         const j = Math.sin(this.t * 41) * sl
         const j2 = Math.sin(this.t * 29 + 1.3) * sl
         pose.arms[1][0] += j * 3
@@ -12096,7 +12109,7 @@ export class Renderer {
           const [ang, tuck, reach] = bacaAt(a.hopT, this.bacaTmp)
           lerpPoseInto(pose, pose, TUCK, tuck)
           lerpPoseInto(pose, pose, POSES.wall, reach * 0.8)
-          rot += ang
+          rot += ang * (mv.baca ?? 1)
           pivot = DASH_PIVOT
         }
         // yere yaklaşırken (düşüşte) bacaklar inişe uzanır, kollar öne açılır
@@ -12144,7 +12157,7 @@ export class Renderer {
         a.ph = (a.ph + (speed * dt) / ((strideLength(k, look?.rs) * mv.stride * HERO_SIZE) / 100)) % 1
         pose = gaitInto(a.out, a.ph, k, look?.rs, mv.stride)
         // hızlanırken gövde öne eğilir (ilk adımlar ve dönüşten sonraki itiş okunur)
-        pose.tilt = (pose.tilt ?? 0) + 0.13 * Math.max(0, Math.min(1, (a.acc * p.facing) / PHYS.accelGround))
+        pose.tilt = (pose.tilt ?? 0) + 0.13 * (mv.accLean ?? 1) * Math.max(0, Math.min(1, (a.acc * p.facing) / PHYS.accelGround)) + (mv.lean ?? 0) * Math.min(1, k)
         // follow-through: the head, hair and forearms trail the stride (a beat behind the hips), more at speed
         if (!this.still) {
           const ft = Math.sin(Math.PI * 4 * (a.ph - 0.25)) * Math.min(1, k)
@@ -12183,6 +12196,7 @@ export class Renderer {
       if (self && skid0 < 0.5 && a.skid >= 0.5) this.addFx({ kind: 'puff', x: p.x + p.w / 2 + p.facing * 4, y: p.y + p.h, life: 0.3, dir: p.facing, size: 1.8, color: this.dustTone() })
       if (a.skid > 0.01 && !brake) {
         pose = lerpPoseInto(a.out, pose, POSES.skid, a.skid)
+        pose.tilt = (pose.tilt ?? 0) - (mv.brake ?? 0) * a.skid
         if (!this.still) {
           kx += 0.05 * a.skid
           ky -= 0.06 * a.skid
@@ -12280,6 +12294,39 @@ export class Renderer {
         }
       }
     }
+    // signature chain move (everyone but Lina; heroMoves chainMoveInto): the same cancel rules as the flip, a leftover width eases back
+    if (a.fxK === 5) {
+      if (dashing || hold || mode !== 'air' || a.soar > 0 || this.still) {
+        a.fxK = 0
+        a.fxKx = this.chainFx.kx
+        a.fxRes = a.fxAng
+        a.fxAng = 0
+      } else {
+        a.fxT += dt
+        if (a.fxT >= FX_FLIP_T) a.fxK = 0
+        else {
+          const cf = this.chainFx
+          pose = chainMoveInto(mv.chain ?? 'horon', a.fxT / FX_FLIP_T, a.pkN % 2 === 1, pose, a.fxPose, cf)
+          a.fxAng = cf.rot
+          a.fxYaw = cf.yaw
+          rot += cf.rot
+          kx *= cf.kx
+          ky *= cf.ky
+          dy += cf.dy
+          dx += cf.dx * (flip ? -1 : 1)
+          pivot = DASH_PIVOT
+        }
+      }
+    }
+    if (a.fxK !== 5 && a.fxYaw) {
+      a.fxYaw *= Math.exp(-dt / 0.05)
+      if (a.fxYaw < 0.01) a.fxYaw = 0
+    }
+    if (a.fxKx !== 1) {
+      a.fxKx += (1 - a.fxKx) * ease(0.05)
+      if (Math.abs(1 - a.fxKx) < 0.01) a.fxKx = 1
+      else kx *= a.fxKx
+    }
     // landing roll: a long fall at run speed rolls forward once, tucked, and comes up running
     if (a.fxK === 4) {
       if (!p.grounded || dashing || hold || this.still) {
@@ -12362,7 +12409,7 @@ export class Renderer {
     }
     // kip değişti: son çizilen pozdan yeni poza yumuşak geçiş (dash'ten çıkışı yukarıdaki toparlanma taşır)
     if (mode !== a.mode) {
-      if (mode === 'dash') this.parkourAct(a, 3)
+      if (mode === 'dash') this.parkourAct(a, 3, mv)
       const d = XFADE[mode]
       a.xfDur = a.mode === 'dash' && mode !== 'hold' ? 0 : a.mode === 'air' && mode !== 'wall' ? Math.min(d, 0.07) : d
       a.xf = 0
@@ -12442,6 +12489,7 @@ export class Renderer {
       }
     } else a.vflip = flip
     flip = a.vflip
+    if (a.fxYaw > yaw && frontK === 0) yaw = a.fxYaw
     // Braking against the old direction already starts the turn: the torso comes around while the feet still slide
     // (the turn then continues from this angle, see `a.brk` above).
     const brkT = mode === 'brake' && !this.still && !dashing ? BRAKE_YAW : 0
@@ -12482,6 +12530,7 @@ export class Renderer {
     a.sc = Math.max(-SPINE_MAX, Math.min(SPINE_MAX, a.sc))
     if (this.still) a.sc = a.scv = a.sh = a.shv = 0
     // gecikmeli izleme: atkı hızla açılır, yavaş söner; saç ve savrulma kısa gecikmeyle
+    flowT *= mv.flow ?? 1
     a.flow += (flowT - a.flow) * ease(flowT > a.flow ? 0.05 : 0.22)
     a.lift += ((pose.lift ?? 0) - a.lift) * ease(0.09)
     a.hair += ((pose.hair ?? 0) - a.hair) * ease(0.07)
@@ -12522,10 +12571,10 @@ export class Renderer {
   /**
    * Parkour flow, derived from the hero's own air actions (wall jump, chimney hop, dash): the chain grows while each action
    * follows the last within `PARKOUR_WIN`, and resets when the hero stands on the ground again. The 2nd and later wall jumps
-   * or hops get a flip; a dash right after a wall jump or hop gets a corkscrew. (When the sim exposes `World.flow`, this can
+   * or hops get the hero's own move (a flip for Lina only); a dash right after a wall jump or hop gets a corkscrew. (When the sim exposes `World.flow`, this can
    * read it instead.)
    */
-  private parkourAct(a: HeroAnim, kind: number) {
+  private parkourAct(a: HeroAnim, kind: number, mv: MoveStyle) {
     if (a.pkT < 0.04) return
     const gap = a.pkT
     const prev = a.pkKind
@@ -12533,9 +12582,10 @@ export class Renderer {
     a.pkT = 0
     a.pkKind = kind
     if (this.still) return
-    if (kind === 3) a.spin = (prev === 1 || prev === 2) && gap < CORK_WIN
-    else if (a.pkN >= 2 && a.fxK === 0) {
-      a.fxK = a.pkN % 2 ? 1 : 2
+    if (kind === 3) a.spin = !!mv.cork && (prev === 1 || prev === 2) && gap < CORK_WIN
+    else if (a.pkN >= 2 && a.fxK === 0 && mv.chain) {
+      // only Lina somersaults; every other traveller chains their own move (heroMoves chainMoveInto)
+      a.fxK = mv.chain === 'flip' ? (a.pkN % 2 ? 1 : 2) : 5
       a.fxT = 0
       a.fxAng = 0
     }
@@ -13373,6 +13423,10 @@ interface HeroAnim {
   fxT: number
   fxAng: number
   fxRes: number
+  /** width scale left over from a cancelled chain move (decays back to 1) */
+  fxKx: number
+  /** three-quarter yaw of a chain move (decays after a cancel) */
+  fxYaw: number
   /** the current dash is a corkscrew (a dash right after a wall jump or hop) */
   spin: boolean
   /** time since the last dash frame and that dash's horizontal direction */

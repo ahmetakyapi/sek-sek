@@ -32,6 +32,9 @@ const BASE: Record<string, { legs: [[number, number], [number, number]]; arms: [
   arka: { legs: [[-3, 2], [5, 4]], arms: [[-16, -22], [-18, -20]] },
 }
 
+/** stances that tuck the hands away (front and back views hide them; `Pose.hands`) */
+const HANDS: Partial<Record<string, 'pocket' | 'behind'>> = { cep: 'pocket', arka: 'behind' }
+
 /** taban duruşun üst gövde eğimi (- geriye: kalça önde, omuz geride) ve başın öne eğilmesi */
 const TILT: Record<string, number> = { rahat: -0.05, bel: -0.03, cep: -0.03, bagli: 0.015, cene: 0.03, arka: -0.04 }
 const HEAD: Record<string, number> = { rahat: 0.05, bel: 0.03, cep: 0.045, bagli: 0.02, cene: -0.05, arka: -0.02 }
@@ -266,6 +269,18 @@ function microInto(out: Pose, sig: Signature, t: number, idleT: number) {
  * hareketi (`signatureOf`; yoksa yalnız duruşun hareketleri). `out` döner. Hareketsiz süre kısaysa yalnız taban duruş + nefes + göz kırpma.
  */
 export function idlePose(out: Pose, stance: string | undefined, idleT: number, t: number, sig?: Signature): Pose {
+  idleCore(out, stance, idleT, t, sig)
+  // the front and back views hide the hands only while the arms still rest in the base stance
+  const def = STANCES[stance ?? 'rahat'] ?? STANCES.rahat
+  const hands = HANDS[def.base]
+  if (hands) {
+    const a = BASE[def.base].arms
+    out.hands = out.arms[0][0] === a[0][0] && out.arms[0][1] === a[0][1] && out.arms[1][0] === a[1][0] && out.arms[1][1] === a[1][1] ? hands : undefined
+  } else out.hands = undefined
+  return out
+}
+
+function idleCore(out: Pose, stance: string | undefined, idleT: number, t: number, sig?: Signature): Pose {
   const def = STANCES[stance ?? 'rahat'] ?? STANCES.rahat
   const b = BASE[def.base]
   // nefes: dizler hafifçe esner
@@ -275,6 +290,13 @@ export function idlePose(out: Pose, stance: string | undefined, idleT: number, t
   out.legs[0][1] = b.legs[0][1] + (wide ? br * 0.3 : br - 2)
   out.legs[1][0] = b.legs[1][0]
   out.legs[1][1] = b.legs[1][1] + (wide ? br * 0.3 : br - 2)
+  // slow weight transfer (period ~12 s): the near knee eases between loaded and relaxed while both feet stay planted; the front
+  // views read it as the pelvis sliding over the weight-bearing foot. Wide stances (hands on hips) share the load evenly.
+  if (!wide) {
+    const ws = Math.sin(t * 0.5)
+    out.legs[1][1] += 6 * ws
+    out.legs[0][1] += 5 * Math.max(0, -ws)
+  }
   out.arms[0][0] = b.arms[0][0]
   out.arms[0][1] = b.arms[0][1]
   out.arms[1][0] = b.arms[1][0]
@@ -404,7 +426,7 @@ export function idlePose(out: Pose, stance: string | undefined, idleT: number, t
 }
 
 /** Önizleme kipleri: tek tek ya da hepsi sırayla */
-export type DemoMode = 'dur' | 'kos' | 'zipla' | 'dongu'
+export type DemoMode = 'dur' | 'kos' | 'zipla' | 'dash' | 'duvar' | 'selam' | 'dongu'
 
 /** önizleme durumu: poz tamponu ve çizimin yeri/biçimi (dy: yukarı px olarak yükseklik oranı, boy birimiyle) */
 export interface Demo {
@@ -423,6 +445,8 @@ const scratch = newPose()
 
 /** zıplama: eğilme, kalkış, havada yükseliş-tepe-düşüş, iniş (squash ve stretch), toparlanma; periyot 1,7 sn */
 const JUMP_T = 1.7
+/** dash gösterisinin periyodu (sn) */
+const DASH_T = 1.6
 
 /**
  * Mağaza önizlemesi: oyundaki pozlarla aynı kod. mode 'dur': bekleme (etkinlikler hemen görünür: `t` hareketsiz süreyi de verir),
@@ -461,6 +485,36 @@ export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, ru
     d.ky -= step
     d.moving = true
     d.flow += 0.8 * weight
+    return d
+  }
+  if (m === 'dash') {
+    // yatay dash (oyundaki `POSES.dash`): bekleme pozundan hamleye girer, hamlede kalır, 1,6 sn'de bir toparlanıp yeniden atılır
+    const u = (lt % DASH_T) / DASH_T
+    const k = smooth(Math.min(1, u / 0.1)) * (1 - smooth(Math.max(0, (u - 0.78) / 0.2)))
+    lerpPoseInto(d.pose, idlePose(scratch, stance, 0, t), POSES.dash, k)
+    d.kx = 1 + 0.1 * k
+    d.ky = 1 - 0.05 * k
+    d.moving = k > 0.5
+    d.flow = 0.2 + 1.1 * k
+    return d
+  }
+  if (m === 'duvar') {
+    // duvara tutunma (oyundaki `POSES.wall`): yavaşça süzülür, saçlar yukarı savrulur
+    const k = smooth(Math.min(1, lt / 0.25))
+    lerpPoseInto(d.pose, idlePose(scratch, stance, 0, t), POSES.wall, k)
+    d.dy = 0.05 * (1 - Math.cos(PI2 * lt * 0.5)) * 0.5 * k
+    d.moving = true
+    d.flow = 0.5
+    return d
+  }
+  if (m === 'selam') {
+    // el sallama: bekleme pozu + `idlePose`taki 'sal' hareketinin kolu (aynı WAVE sabiti, aynı sallanma)
+    idlePose(d.pose, stance, 0, t, sig)
+    const k = smooth(Math.min(1, lt / 0.3))
+    d.pose.arms[1][0] = lerp(d.pose.arms[1][0], WAVE[0], k)
+    d.pose.arms[1][1] = lerp(d.pose.arms[1][1], WAVE[1] + Math.sin(t * 13) * 22, k)
+    d.pose.head = 0.04 * k
+    d.pose.mood = 'happy'
     return d
   }
   // zıpla

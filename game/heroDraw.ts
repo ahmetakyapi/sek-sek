@@ -11,7 +11,7 @@ import type { TurnChain } from './turnChain'
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
 import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead } from './accessoryDraw'
 import { drawHairBack, drawHairTop } from './hairDraw'
-import { EYE_COLORS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OWN_HAIR, SKIN_TONES, light, lum, shade, type Back, type Expr, type Front, type LookPrefs, type Pattern } from './looks'
+import { BOTTOM_COLORS, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OWN_HAIR, SKIN_TONES, colorOf, light, lum, shade, tonesOf, type Back, type Expr, type Front, type LookPrefs, type Pattern } from './looks'
 
 export type Look = CharacterId | Npc['look']
 
@@ -60,6 +60,11 @@ export interface Pose {
   play?: number
   /** imza hareketinin başından geçen süre (sn): yayın gidip gelişi, notaların ve flaşın saati */
   playT?: number
+  /**
+   * Standing stance only (stance.ts): hands tucked away so the front and back views can hide them. 'pocket': hands in the hip
+   * pockets, 'behind': hands clasped behind the back. Cleared as soon as an idle move or signature takes the arms.
+   */
+  hands?: 'pocket' | 'behind'
 }
 
 export const INK = '#22161f'
@@ -68,6 +73,8 @@ let inkW = 3.2
 export function setInkWidth(w: number) {
   inkW = w
 }
+/** geçerli dış hat kalınlığı: ölçeklenen alt çizimler (accessoryDraw sırt eşyaları portrede) kalınlığı korusun diye */
+export const getInkWidth = () => inkW
 
 interface Skin {
   skin: string
@@ -317,11 +324,17 @@ function buildSkin(look: Look, prefs: LookPrefs | undefined, scarf?: string, sca
     s.skinS = tone.skinS
     s.blush = tone.blush
   }
-  const oc = prefs.oc ? OUTFIT_COLORS[prefs.oc] : undefined
+  const oc = colorOf(OUTFIT_COLORS, prefs.oc)
   if (oc) {
+    const t = tonesOf(oc)
     s.coat = oc
-    s.coatS = shade(oc, 0.72)
-    s.coatL = light(oc, 0.32)
+    s.coatS = t.shade
+    s.coatL = t.light
+  }
+  const bc = colorOf(BOTTOM_COLORS, prefs.bc)
+  if (bc) {
+    s.pants = bc
+    s.pantsS = tonesOf(bc).shade
   }
   const ey = prefs.ey ? EYE_COLORS[prefs.ey] : undefined
   if (ey) s.iris = ey
@@ -3850,6 +3863,7 @@ export function copyPose(out: Pose, src: Pose): Pose {
   out.play = src.play ?? 0
   out.playT = src.playT ?? 0
   out.sway = src.sway
+  out.hands = src.hands
   const f = out.feet ?? (out.feet = [0, 0])
   const f0 = footOf(src, 0)
   f[1] = footOf(src, 1)
@@ -4360,6 +4374,7 @@ export function lerpPoseInto(out: Pose, a: Pose, b: Pose, u: number): Pose {
   out.mood = mood
   out.play = play
   out.playT = playT
+  out.hands = u < 0.5 ? a.hands : b.hands
   return out
 }
 

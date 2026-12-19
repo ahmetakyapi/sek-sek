@@ -20,8 +20,10 @@ export interface LookPrefs {
   hc?: string
   /** ten tonu */
   sk?: string
-  /** kıyafet rengi */
+  /** kıyafet (üst parça) rengi; `#rrggbb` özel renk de olabilir (`isCustomColor`) */
   oc?: string
+  /** alt parça (pantolon, etek, şalvar) rengi; `#rrggbb` özel renk de olabilir */
+  bc?: string
   /** kıyafet deseni */
   op?: string
   /** göz rengi */
@@ -34,7 +36,7 @@ export interface LookPrefs {
   rs?: string
 }
 export type Axis = keyof LookPrefs
-export const AXES: readonly Axis[] = ['hs', 'hc', 'sk', 'oc', 'op', 'ey', 'ex', 'st', 'rs']
+export const AXES: readonly Axis[] = ['hs', 'hc', 'sk', 'oc', 'op', 'ey', 'ex', 'st', 'rs', 'bc']
 
 export interface LookOption {
   id: string
@@ -184,6 +186,63 @@ export const OUTFIT_COLORS: Record<string, string> = {
   gece: '#3a2e5c',
 }
 
+/** alt parça renkleri (pantolon, etek, şalvar): gölge ve ışık `tonesOf` ile türetilir */
+export const BOTTOM_COLORS: Record<string, string> = {
+  siyah: '#26262e',
+  antrasit: '#3e4050',
+  kot: '#43618e',
+  lacivert: '#2a3560',
+  gri: '#7c8088',
+  krem: '#e0d4b8',
+  bej: '#cbb28a',
+  haki: '#8a8450',
+  zeytin: '#5e6a34',
+  kahve: '#5a3e2e',
+  bordo: '#6e2434',
+  beyaz: '#f0ece4',
+  gece: '#2e2848',
+  kiremit: '#a8523a',
+  kirmizi: '#c43c3a',
+  hardal: '#d4a62c',
+  turkuaz: '#2a8c98',
+  mor: '#6a4a9c',
+  pembe: '#e08aaa',
+  gokmavi: '#88b4dc',
+}
+const BOTTOM_NAMES: Record<string, [string, string]> = {
+  siyah: ['Siyah', 'Black'],
+  antrasit: ['Antrasit', 'Charcoal'],
+  kot: ['Kot Mavisi', 'Denim'],
+  lacivert: ['Lacivert', 'Navy'],
+  gri: ['Gri', 'Gray'],
+  krem: ['Krem', 'Cream'],
+  bej: ['Bej', 'Beige'],
+  haki: ['Haki', 'Khaki'],
+  zeytin: ['Zeytin', 'Olive'],
+  kahve: ['Kahve', 'Brown'],
+  bordo: ['Bordo', 'Burgundy'],
+  beyaz: ['Kırık Beyaz', 'Off-White'],
+  gece: ['Gece Moru', 'Night Violet'],
+  kiremit: ['Kiremit', 'Terracotta'],
+  kirmizi: ['Kırmızı', 'Red'],
+  hardal: ['Hardal', 'Mustard'],
+  turkuaz: ['Turkuaz', 'Teal'],
+  mor: ['Mor', 'Purple'],
+  pembe: ['Pembe', 'Pink'],
+  gokmavi: ['Gök Mavisi', 'Sky Blue'],
+}
+/** alt parça renklerinden ilk 14'ü ücretsiz, kalanı 1 parça */
+const BOTTOM_FREE = 14
+
+/** `#rrggbb` (küçük harf) serbest renk mi */
+export const isCustomColor = (id: string) => /^#[0-9a-f]{6}$/.test(id)
+/** serbest renk kilidi: eksen başına bir kez, parça */
+export const CUSTOM_COLOR_PRICE = 3
+export const CUSTOM_COLOR_AXES = ['oc', 'bc'] as const
+export type CustomColorAxis = (typeof CUSTOM_COLOR_AXES)[number]
+/** sahiplik anahtarında serbest rengin kilidi (`lookKey(yolcu, eksen, 'ozel')`) */
+export const CUSTOM_KEY = 'ozel'
+
 export const EYE_COLORS: Record<string, string> = {
   kahve: '#6a3a1e',
   ela: '#a8742c',
@@ -232,6 +291,8 @@ const opt = (id: string, name: string, nameEn: string, price = 0, extra: Partial
 /** 5 Aralık 2026 genişlemesi: yeni seçenekler o günden vitrine girer; eskiden tek yolcuya özgü saç stilleri artık ikisine de açık */
 export const LOOKS_GROWTH_DAY = '2026-12-05'
 const NEW: Partial<LookOption> = { since: LOOKS_GROWTH_DAY }
+/** 19 Aralık 2026: alt rengi ve renk kombinleri */
+export const COLOR_DAY = '2026-12-19'
 const NEW_FOR_ALL = (was: 'uktun' | 'memo'): Partial<LookOption> => ({ since: LOOKS_GROWTH_DAY, wasFor: was })
 
 /** eksenler ve seçenekler (sıra: seçicide görünen sıra) */
@@ -307,8 +368,8 @@ export const LOOK_AXES: AxisDef[] = [
   },
   {
     id: 'oc',
-    name: 'Kıyafet Rengi',
-    nameEn: 'Outfit Color',
+    name: 'Üst Rengi',
+    nameEn: 'Top Colour',
     base: 'ozgun',
     options: [
       opt('ozgun', 'Kendi Rengi', 'Original'),
@@ -368,6 +429,16 @@ export const LOOK_AXES: AxisDef[] = [
     base: 'normal',
     options: [opt('normal', 'Normal', 'Normal'), opt('sportif', 'Sportif', 'Sporty', 3), opt('tirisa', 'Tırıs', 'Trot', 3), opt('omuz', 'Tek Omuz', 'One Shoulder', 4), opt('ninja', 'Ninja Koşusu', 'Ninja Run', 4)],
   },
+  {
+    id: 'bc',
+    name: 'Alt Rengi',
+    nameEn: 'Bottom Colour',
+    base: 'ozgun',
+    options: [
+      opt('ozgun', 'Kendi Rengi', 'Original'),
+      ...Object.keys(BOTTOM_COLORS).map((k, i) => opt(k, BOTTOM_NAMES[k][0], BOTTOM_NAMES[k][1], i < BOTTOM_FREE ? 0 : 1, { since: COLOR_DAY, swatch: BOTTOM_COLORS[k] })),
+    ],
+  },
 ]
 
 export const axisDef = (id: Axis) => LOOK_AXES.find((a) => a.id === id)!
@@ -383,12 +454,18 @@ export const inVitrin = (x: { since?: string; wasFor?: 'uktun' | 'memo' }, hero:
 
 /** sahiplik anahtarı: ücretli seçenek yolcuya özgü alınır ("uktun:hs:topuz") */
 export const lookKey = (hero: Hero, axis: Axis, id: string) => `${hero}:${axis}:${id}`
-export const hasLook = (owned: Record<string, boolean> | undefined, hero: Hero, axis: Axis, o: LookOption) => o.price === 0 || !!owned?.[lookKey(hero, axis, o.id)]
+/** serbest renk kilidi alınmış mı (`oc` ve `bc` için ayrı) */
+export const hasCustomColor = (owned: Record<string, boolean> | undefined, hero: Hero, axis: Axis) => !!owned?.[lookKey(hero, axis, CUSTOM_KEY)]
+export const hasLook = (owned: Record<string, boolean> | undefined, hero: Hero, axis: Axis, o: LookOption) =>
+  isCustomColor(o.id) ? hasCustomColor(owned, hero, axis) : o.price === 0 || !!owned?.[lookKey(hero, axis, o.id)]
+/** serbest rengi seçici kutucuğa çeviren seçenek (kayıtta yalnız `#rrggbb` durur) */
+export const customOption = (id: string): LookOption => ({ id, name: id, nameEn: id, price: CUSTOM_COLOR_PRICE, swatch: id, since: COLOR_DAY })
 
 /** yolcunun dolabındaki ücretli seçeneklerin toplamı (cüzdan hesabı ve fiyat dengesi) */
 export const lookPrice = (hero: Hero, owned?: Record<string, boolean>) => {
   let sum = 0
   for (const a of LOOK_AXES) for (const o of optionsFor(hero, a.id)) if (o.price > 0 && (!owned || owned[lookKey(hero, a.id, o.id)])) sum += o.price
+  for (const a of CUSTOM_COLOR_AXES) if (!owned || owned[lookKey(hero, a, CUSTOM_KEY)]) sum += CUSTOM_COLOR_PRICE
   return sum
 }
 
@@ -400,6 +477,11 @@ export function normalizeLook(hero: Hero, raw: unknown): LookPrefs | undefined {
     const v = (raw as Record<string, unknown>)[a]
     if (typeof v !== 'string') continue
     if (optionsFor(hero, a).some((o) => o.id === v)) out[a] = v
+    else if ((CUSTOM_COLOR_AXES as readonly string[]).includes(a)) {
+      // serbest renk: yalnız `#rrggbb`; büyük harf küçüğe çevrilir (aynı renk aynı nesne)
+      const lc = v.toLowerCase()
+      if (isCustomColor(lc)) out[a] = lc
+    }
   }
   if (!Object.keys(out).length) return undefined
   // aynı içerik aynı nesne: çizim önbelleği kimlikle eşleşir
@@ -409,6 +491,9 @@ export function normalizeLook(hero: Hero, raw: unknown): LookPrefs | undefined {
   return got
 }
 const pool = new Map<string, LookPrefs>()
+
+/** üst ya da alt rengi: tablodaki kimlik ya da serbest `#rrggbb`; yoksa undefined */
+export const colorOf = (table: Record<string, string>, id: string | undefined) => (id ? (table[id] ?? (isCustomColor(id) ? id : undefined)) : undefined)
 
 /** seçimin kısa imzası (eşitlik anahtarı): yolcunun kendi değeri ile boş seçim aynı sayılır; hiçbiri yoksa '' */
 export const lookKeyOf = (p?: LookPrefs) => {
@@ -435,3 +520,46 @@ export const lum = (c: string) => {
   const [r, g, b] = hex(c)
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255
 }
+
+/**
+ * Renk adayına göre gölge ve ışık tonu: koyu renkte gölge az iner, ışık güçlü gelir (siyaha yakın değer düz kalmasın);
+ * çok açık renkte gölge biraz derinleşir (beyaz üstüne beyaz ışık okunmaz). Serbest renklerin her değerde okunması için.
+ */
+export const tonesOf = (c: string): { shade: string; light: string; ink: string } => {
+  const l = lum(c)
+  const k = l < 0.25 ? 0.72 + (0.25 - l) * 0.9 : l > 0.82 ? 0.66 : 0.72
+  const la = l < 0.25 ? 0.32 + (0.25 - l) * 1.2 : l > 0.82 ? 0.1 : 0.32
+  return { shade: shade(c, Math.min(k, 0.95)), light: light(c, la), ink: shade(c, l < 0.2 ? 0.45 : 0.5) }
+}
+
+/** Hazır renk kombini: üst + alt (+ desen). Ayrı satın alınmaz, içindeki seçenekler olağan fiyatla alınır */
+export interface ColorPreset {
+  id: string
+  name: string
+  en: string
+  oc: string
+  bc: string
+  op?: string
+  for?: 'uktun' | 'memo'
+  season?: 'yilbasi'
+}
+export const COLOR_PRESETS: ColorPreset[] = [
+  { id: 'lacivert-bej', name: 'Lacivert & Bej', en: 'Navy & Beige', oc: 'lacivert', bc: 'bej' },
+  { id: 'zeytin-krem', name: 'Zeytin & Krem', en: 'Olive & Cream', oc: 'zeytin', bc: 'krem' },
+  { id: 'bordo-antrasit', name: 'Bordo & Antrasit', en: 'Burgundy & Charcoal', oc: 'bordo', bc: 'antrasit' },
+  { id: 'deniz-kum', name: 'Deniz & Kum', en: 'Sea & Sand', oc: 'gokmavi', bc: 'bej' },
+  { id: 'kirmizi-kot', name: 'Kırmızı & Kot', en: 'Red & Denim', oc: 'kirmizi', bc: 'kot' },
+  { id: 'hardal-siyah', name: 'Hardal & Siyah', en: 'Mustard & Black', oc: 'hardal', bc: 'siyah' },
+  { id: 'adacayi-krem', name: 'Adaçayı & Krem', en: 'Sage & Cream', oc: 'adacayi', bc: 'krem' },
+  { id: 'krem-kahve', name: 'Krem & Kahve', en: 'Cream & Brown', oc: 'krem', bc: 'kahve' },
+  { id: 'mercan-lacivert', name: 'Mercan & Lacivert', en: 'Coral & Navy', oc: 'mercan', bc: 'lacivert' },
+  { id: 'turkuaz-gri', name: 'Turkuaz & Gri', en: 'Teal & Gray', oc: 'turkuaz', bc: 'gri' },
+  { id: 'lila-antrasit', name: 'Lila & Antrasit', en: 'Lilac & Charcoal', oc: 'lila', bc: 'antrasit' },
+  { id: 'pembe-kot', name: 'Pembe & Kot', en: 'Pink & Denim', oc: 'pembe', bc: 'kot' },
+  { id: 'antrasit-haki', name: 'Antrasit & Haki', en: 'Charcoal & Khaki', oc: 'antrasit', bc: 'haki' },
+  { id: 'yesil-bej', name: 'Yeşil & Bej', en: 'Green & Beige', oc: 'yesil', bc: 'bej' },
+  { id: 'kar-baba', name: 'Kar Baba', en: 'Old Saint Nick', oc: 'kirmizi', bc: 'beyaz', season: 'yilbasi' },
+  { id: 'ladin-bordo', name: 'Ladin & Bordo', en: 'Spruce & Burgundy', oc: 'cam', bc: 'bordo', season: 'yilbasi' },
+  { id: 'buz-kar', name: 'Buz & Kar', en: 'Ice & Snow', oc: 'gokmavi', bc: 'beyaz', season: 'yilbasi' },
+  { id: 'kis-gecesi', name: 'Kış Gecesi', en: 'Winter Night', oc: 'gece', bc: 'hardal', season: 'yilbasi' },
+]

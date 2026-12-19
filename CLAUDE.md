@@ -19,7 +19,7 @@ Görsel kimlikler, yolcu çizimleri ve küçük kartların yenilenmesi [çizim k
    Ajanlar ara commit atmaz. İş sürerken hiçbir dala push yapılmaz.
 2. **Doğrulamadan push yok.** Son birleşik sürümde `npm run typecheck` → `npm run test:degisen` → `npm run build`.
    `test:degisen` yalnız değişikliğin dokunduğu testleri ve şehirleri koşar (önce `npx tsx scripts/degisen.ts --plan`); şehir
-   yazarken önce `npx tsx scripts/sehir-hizli.ts <id>` (saniyeler), kanıt `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`.
+   yazarken önce `npx tsx scripts/sehir-hizli.ts <id>` (saniyeler; her parça yazılınca `--parca <n>` ile o parça çözücüyle), kanıt `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`.
    Fizik ya da çözücü bir yolu kapatabilecek biçimde değiştiyse yayından önce `npm run test:degisen -- --hepsi`.
    Seçim kuralları, ortam değişkenleri, yavaş test muhafızı ve makine payı: [`.claude/rules/dogrulama.md`](.claude/rules/dogrulama.md).
 3. **Sırlar depoya girmez.** `DATABASE_URL`, `VERCEL_TOKEN` yalnızca ortam değişkeninde; `.env*` gitignore’da.
@@ -70,7 +70,7 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
 |---|---|
 | Fizik, giriş ve kamera | `sim`, `mechanics`, `input`, `camera` |
 | Çizim ve menü | `perf`, `heroMoves`, [ekran turu](.claude/skills/ekran-turu/SKILL.md) |
-| Şehir haritası ve metni | `npx tsx scripts/sehir-hizli.ts <id>` (ölçüt, metin, meydan, baş payı, erişim, tasarım, benzerlik; saniyeler) |
+| Şehir haritası ve metni | `npx tsx scripts/sehir-hizli.ts <id>` (ölçüt, metin, meydan, baş payı, erişim, tasarım, benzerlik; saniyeler); parça yazılınca `--parca <n>`; altın süre `solver-time.ts` parça toplamı |
 | Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `npx tsx scripts/bossbot.ts <id>` |
 | Parkur ve kilit | `courses`, `dunyaModlar`, `antiCheat`, `npx tsx scripts/verify-challenges.ts <id>` |
 | Metin ve hikâye | `checkText`, `story`, `npx tsx scripts/check-text.ts <id>` |

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BACA_T, FLIP_ROOM, FLIP_T, TRICK_T, bacaAt, flipAt, hopAt, moveStyle, newTrick, trickInto, wantsFlip } from '@/game/heroMoves'
+import { BACA_T, FLIP_ROOM, FLIP_T, TRICK_T, bacaAt, chainMoveInto, flipAt, hopAt, moveStyle, newChainFx, newTrick, trickInto, wantsFlip } from '@/game/heroMoves'
+import { CHARACTER_IDS } from '@/game/characters'
 import { CABLE_Y, POSES, ROPE_HIGH, ROPE_X, airPoseInto, cablePose, climbPose, dashPoseInto, handPos, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
 import { demoPose, newDemo } from '@/game/stance'
 import { LEVELS } from '@/game/levels'
@@ -168,7 +169,8 @@ describe('hareket üslubu', () => {
     expect(moveStyle('lina')).toMatchObject({ flip: true, dash: 'glide', hop: true })
     expect(moveStyle('teo').dash).toBe('shoulder')
     expect(moveStyle('teo').flip).toBeFalsy()
-    for (const k of ['uktun', 'memo'] as const) expect(moveStyle(k)).toEqual({ stride: 1, bob: 1, land: 1 })
+    expect(moveStyle('uktun').dash).toBe('wind')
+    expect(moveStyle('memo').dash).toBe('ram')
   })
 
   it('misafir yolcular iz bırakır: Defne baharat, Ayaz yay, Lale boya; takla ve özel dash yok', () => {
@@ -283,5 +285,73 @@ describe('baca parkuru', () => {
       for (let k = 0; k < 3; k++) expect(Math.abs(cur[k] - prev[k])).toBeLessThan(0.08)
       prev = [...cur]
     }
+  })
+})
+
+describe('hareket kişiliği (19 Aralık 2026)', () => {
+  it("takla yalnız Lina'da; her yolcunun zincir hamlesi ve imzası farklı", () => {
+    const chains = CHARACTER_IDS.map((id) => moveStyle(id).chain)
+    expect(chains.every(Boolean)).toBe(true)
+    expect(new Set(chains).size).toBe(CHARACTER_IDS.length)
+    for (const id of CHARACTER_IDS) expect(chains[CHARACTER_IDS.indexOf(id)] === 'flip' || !!moveStyle(id).flip).toBe(id === 'lina')
+    const sig = CHARACTER_IDS.map((id) => { const m = moveStyle(id); return JSON.stringify([m.stride, m.bob, m.land, m.lean, m.accLean, m.spine, m.brake, m.flow, m.baca, m.cling]) })
+    expect(new Set(sig).size).toBe(CHARACTER_IDS.length)
+  })
+
+  it('zincir hamlesi uçlarda pozdan başlar, pozla biter; sınırlı ve sayısal', () => {
+    const base = copyPose(newPose(), POSES.jump)
+    const out = newPose()
+    const fx = newChainFx()
+    for (const kind of ['swoop', 'ram', 'shoulder', 'turn', 'horon', 'pirouette'] as const) {
+      for (const u of [0, 1]) {
+        chainMoveInto(kind, u, true, base, out, fx)
+        expect(fx.kx, `${kind} ${u}`).toBeCloseTo(1, 5)
+        expect(fx.rot, `${kind} ${u}`).toBeCloseTo(0, 5)
+        for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+          expect(out.legs[i][j]).toBeCloseTo(base.legs[i][j], 4)
+          expect(out.arms[i][j]).toBeCloseTo(base.arms[i][j], 4)
+        }
+      }
+      let prevRot = 0
+      for (let u = 0; u <= 1; u += 0.01) {
+        chainMoveInto(kind, u, false, base, out, fx)
+        for (const v of [fx.rot, fx.kx, fx.ky, fx.dy, fx.dx, ...out.arms.flat(), ...out.legs.flat()]) expect(Number.isFinite(v)).toBe(true)
+        expect(Math.abs(fx.rot), kind).toBeLessThan(0.8)
+        expect(fx.kx, `${kind} kağıt gibi incelmez`).toBeGreaterThanOrEqual(0.78)
+        expect(fx.yaw).toBeGreaterThanOrEqual(0)
+        expect(fx.yaw).toBeLessThanOrEqual(1)
+        expect(Math.abs(fx.rot - prevRot), `${kind} sıçramaz`).toBeLessThan(0.12)
+        prevRot = fx.rot
+      }
+    }
+  })
+
+  it('zincir hamleleri birbirinden farklı poz verir', () => {
+    const base = copyPose(newPose(), POSES.jump)
+    const fx = newChainFx()
+    const seen = new Set<string>()
+    for (const kind of ['swoop', 'ram', 'shoulder', 'turn', 'horon', 'pirouette'] as const) {
+      const o = chainMoveInto(kind, 0.5, true, base, newPose(), fx)
+      seen.add(JSON.stringify([o.legs, o.arms]))
+    }
+    expect(seen.size).toBe(6)
+  })
+})
+
+describe('Mağaza önizleme pozları (Dash, Duvar, Selam)', () => {
+  it('Dash oyundaki dash pozuna, Duvar duvar tutunma pozuna girer; Selam yakın kolu kaldırıp sallar', () => {
+    const dash = demoPose(newDemo(), 'dash', 0.5)
+    expect(dash.moving).toBe(true)
+    expect(dash.pose.lean).toBeCloseTo(POSES.dash.lean ?? 0, 1)
+    const wall = demoPose(newDemo(), 'duvar', 0.6)
+    expect(wall.pose.lean).toBeCloseTo(POSES.wall.lean ?? 0, 1)
+    expect(wall.pose.arms[0][0]).toBeCloseTo(POSES.wall.arms[0][0], 0)
+    const idle = demoPose(newDemo(), 'dur', 0.6).pose.arms[1][1] ?? 0
+    const wave = [0.6, 0.7].map((t) => demoPose(newDemo(), 'selam', t).pose.arms[1][1] ?? 0)
+    expect(wave[0]).not.toBeCloseTo(idle, 0)
+    expect(wave[0]).not.toBeCloseTo(wave[1], 0)
+    // her kip bir öncekinden farklı poz verir (yalnız Dur'a düşmez)
+    const keys = (['dur', 'kos', 'dash', 'duvar', 'selam'] as const).map((m) => JSON.stringify(demoPose(newDemo(), m, 0.6).pose.arms))
+    expect(new Set(keys).size).toBe(keys.length)
   })
 })

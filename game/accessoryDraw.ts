@@ -7,7 +7,7 @@
  * Fırça: mürekkep hat, düz renk, tek kademe gölge, ışık sol üstten (`blob`, `stroke`). Saate bağlıdır, rastgele yok.
  */
 import type { AccessoryId } from './accessories'
-import { INK, blob, stroke } from './heroDraw'
+import { INK, blob, getInkWidth, setInkWidth, setShadeBox, stroke } from './heroDraw'
 
 const TAU = Math.PI * 2
 
@@ -104,6 +104,7 @@ function starPath(g: ReturnType<typeof kit>, a: number, b: number, r: number, ro
 
 /** başa takılan, karaktere özgü parça; çizildiyse true (heroDraw / portraitDraw bilinmeyen kimlikte eskisine döner) */
 export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an: Anim): boolean {
+  if (NEW_HEAD.has(id)) return headNew(c, id, H, an)
   const g = kit(c, H)
   const sway = Math.sin(an.t * (an.moving ? 11 : 1.8) - 0.8) * (an.moving ? 1.2 : 0.5)
   const top = H.brim
@@ -815,6 +816,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
 
 /** yüze takılan, karaktere özgü parça */
 export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an: Anim): boolean {
+  if (NEW_FACE.has(id)) return faceNew(c, id, H, an)
   const g = kit(c, H)
   const near = H.f - H.e
   const far = H.f + H.e
@@ -1256,6 +1258,14 @@ function kiteBody(c: CanvasRenderingContext2D, w: number, h: number) {
 
 /** oyundaki karakterin sırt parçası: gövdeden önce çizilir (heroDraw: tx, ty gövde, sw sallanma) */
 export function drawHeroBack(c: CanvasRenderingContext2D, id: AccessoryId, tx: number, ty: number, t: number, sw: number, flow: number, lift: number): boolean {
+  if (NEW_BACK.has(id)) {
+    c.save()
+    c.translate(tx - 9, ty - 25)
+    c.rotate(sw * 0.025)
+    const ok = backNew(c, id, t, flow)
+    c.restore()
+    return ok
+  }
   switch (id) {
     case 'gitar': {
       // gitar: bağlamadan ayrı okunsun diye geniş, sekiz biçimli kiraz kırmızısı gövde krem kenarlı, büyük ses deliği
@@ -1808,6 +1818,11 @@ export function drawHeroBack(c: CanvasRenderingContext2D, id: AccessoryId, tx: n
 
 /** sırt parçalarının askısı ve öne taşan kısmı: gövdeden sonra çizilir */
 export function drawHeroBackFront(c: CanvasRenderingContext2D, id: AccessoryId, tx: number, ty: number): boolean {
+  const strap = BACK_STRAP[id]
+  if (strap) {
+    stroke(c, [tx - 9.6, ty - 16, tx - 8.4, ty - 21.6, tx - 3.6, ty - 26.4, tx + 1, ty - 22, tx + 8.6, ty - 8], 1.7, strap)
+    return true
+  }
   switch (id) {
     case 'gitar':
       // kayış: yakın omuzdan göğsü çaprazlama geçer
@@ -1864,6 +1879,7 @@ export function drawHeroBackFront(c: CanvasRenderingContext2D, id: AccessoryId, 
 
 /** portrede sırt parçası: omuzlardan önce çizilir, saç ve baş onun üstündedir */
 export function drawPortraitBack(c: CanvasRenderingContext2D, id: AccessoryId): boolean {
+  if (NEW_BACK.has(id)) return inPortrait(c, id, 34, 78, 2.3, 0)
   switch (id) {
     case 'gitar': {
       // gitar: sol omzun arkasında; gövde omzun yanından görünür, sap başın yanından yükselir
@@ -2226,6 +2242,11 @@ export function drawPortraitBack(c: CanvasRenderingContext2D, id: AccessoryId): 
 
 /** portrede omuzların üstüne binen kısım (askı ve öne düşen uçlar) */
 export function drawPortraitBackFront(c: CanvasRenderingContext2D, id: AccessoryId): boolean {
+  const strap = BACK_STRAP[id]
+  if (strap) {
+    stroke(c, [21, 92.4, 27, 90.2, 32, 95, 37, 124], 3.2, strap)
+    return true
+  }
   switch (id) {
     case 'gitar':
       // kayış: sol omuzdan göğsü çaprazlama geçer
@@ -2311,4 +2332,768 @@ function ring(c: CanvasRenderingContext2D, R: number, w: number) {
   c.lineWidth = w * 0.3
   c.lineCap = 'round'
   c.stroke()
+}
+
+/* ───────── 19 Aralık 2026: yılbaşı koleksiyonu ve defter temalı parçalar ───────── */
+
+type G = ReturnType<typeof kit>
+
+/** altı kollu kar tanesi: (a, b) merkez, r kol boyu */
+function flake(g: G, a: number, b: number, r: number, w: number, color: string) {
+  for (let i = 0; i < 3; i++) {
+    const ang = (i * Math.PI) / 3 + 0.2
+    const dx = Math.cos(ang) * r
+    const dy = Math.sin(ang) * r
+    g.fine(a - dx, b - dy, a, b, a + dx, b + dy, w, color)
+  }
+}
+
+/** tüylü top (ponpon, manşon): küçük dairelerden yumuşak küme */
+function fluff(c: CanvasRenderingContext2D, g: G, a: number, b: number, r: number, fill: string, shade: string) {
+  blob(c, () => {
+    for (let i = 0; i < 7; i++) {
+      const ang = (i * TAU) / 7
+      g.m(a + Math.cos(ang) * r * 0.62 + r * 0.45, b + Math.sin(ang) * r * 0.62)
+      g.ell(a + Math.cos(ang) * r * 0.62, b + Math.sin(ang) * r * 0.62, r * 0.5, r * 0.5)
+    }
+    g.m(a + r * 0.7, b)
+    g.ell(a, b, r * 0.7, r * 0.7)
+  }, fill, { color: shade, dx: -r * 0.3, dy: -r * 0.25 })
+  g.dot(a - r * 0.35, b - r * 0.4, r * 0.2, GLOSS)
+}
+
+const NEW_HEAD: ReadonlySet<AccessoryId> = new Set<AccessoryId>(['karbere', 'yilkulah', 'boynuz', 'manson', 'camtaci', 'piyango', 'kartac', 'gondolcu', 'bambu', 'sombrero'])
+
+function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an: Anim): boolean {
+  const g = kit(c, H)
+  const sway = Math.sin(an.t * (an.moving ? 11 : 1.8) - 0.8) * (an.moving ? 1.2 : 0.5)
+  const top = H.brim
+  const P = H.f > 4
+  const mid = P ? -1 : 0
+  switch (id) {
+    case 'karbere': {
+      // kar taneli bere: lacivert örgü kubbe, kıvrık krem kenar, kar taneleri ve beyaz ponpon
+      const cx = mid
+      const by = top + 4.6
+      const R = 13.2
+      const H2 = 14 * (0.6 + 0.4 * H.crown)
+      const dome = () => {
+        g.m(cx - R, by)
+        g.bz(cx - R - 0.6, by - H2 * 1.22, cx + R + 0.6, by - H2 * 1.22, cx + R, by)
+        g.q(cx, by + 2.2, cx - R, by)
+      }
+      blob(c, dome, '#2f4a8c', { color: '#1c2f62', dx: -3, dy: -1.6 })
+      c.save()
+      c.beginPath()
+      dome()
+      c.closePath()
+      c.clip()
+      flake(g, cx - 5, by - H2 * 0.42, 2.1, 0.5, '#f4f8ff')
+      flake(g, cx + 4.6, by - H2 * 0.62, 2.1, 0.5, '#f4f8ff')
+      flake(g, cx + 1, by - H2 * 0.22, 1.5, 0.45, '#cfe0f8')
+      c.restore()
+      g.fine(cx - R + 2.4, by - H2 * 0.45, cx - R + 3.6, by - H2 * 0.85, cx - 2.4, by - H2 * 0.98, 1.8, 'rgba(255,255,255,0.4)')
+      blob(c, () => {
+        g.m(cx - R - 0.8, by - 2.4)
+        g.l(cx + R + 0.8, by - 2.4)
+        g.q(cx + R + 1.6, by + 2.2, cx + R + 0.4, by + 2.8)
+        g.q(cx, by + 4.6, cx - R - 0.4, by + 2.8)
+        g.q(cx - R - 1.6, by + 2.2, cx - R - 0.8, by - 2.4)
+      }, '#eef2fa', { color: '#b4c0d8', dx: 0, dy: 1.2 })
+      for (let i = -4; i <= 4; i++) g.fine(cx + i * 3.1, by - 2, cx + i * 3.1 + 0.2, by + 0.6, cx + i * 3.1, by + 3, 0.4, '#b4c0d8')
+      fluff(c, g, cx + 0.6 - sway * 0.3, by - H2 * 1.04 - 0.8, 3.1, '#f8faff', '#c4d0e6')
+      return true
+    }
+    case 'yilkulah': {
+      // yılbaşı külahı: kırmızı kadife külah arkaya sarkar, beyaz tüy kenar, ucunda ponpon
+      const cx = mid
+      const by = top + 4.4
+      const R = 13.4
+      const H2 = 15 * (0.6 + 0.4 * H.crown)
+      const tx = cx - 16.4 + sway * 0.3
+      const ty = by - H2 * 0.1
+      blob(c, () => {
+        g.m(cx + R, by)
+        g.bz(cx + R - 1, by - H2 * 1.1, cx - 2, by - H2 * 1.35, tx, ty)
+        g.q(cx - 12.4, by - H2 * 0.6, cx - R, by)
+        g.q(cx, by + 2, cx + R, by)
+      }, '#d63a3e', { color: '#9a2230', dx: -3, dy: -1.6 })
+      g.fine(cx - R + 3, by - H2 * 0.5, cx - 4, by - H2 * 1.0, cx + 4, by - H2 * 0.9, 1.5, 'rgba(255,255,255,0.35)')
+      blob(c, () => {
+        g.m(cx - R - 1.4, by - 0.4)
+        g.l(cx + R + 1.4, by - 0.4)
+        g.q(cx + R + 2.4, by + 3.4, cx + R + 0.6, by + 4)
+        g.q(cx, by + 6, cx - R - 0.6, by + 4)
+        g.q(cx - R - 2.4, by + 3.4, cx - R - 1.4, by - 0.4)
+      }, '#f6f8fc', { color: '#c4cee0', dx: 0, dy: 1.4 })
+      fluff(c, g, tx - 1, ty + 1.2, 3.2, '#f8faff', '#c4d0e6')
+      return true
+    }
+    case 'boynuz': {
+      // geyik boynuzu bandı: ince kahve bant, iki dallı boynuz, dibinde kırmızı kurdele ve altın çan
+      const cx = mid
+      const by = top + 3.6
+      g.st([cx - 12, by + 3.4, cx - 6.4, by - 0.6, cx + 6, by - 0.6, cx + 12, by + 3.4], 2.2, '#5e3e24')
+      const horn = (x: number, dir: number, s: number) => {
+        const w = 1.9 * s
+        g.st([x, by - 0.6, x + dir * 3 * s, by - 6 * s, x + dir * 2.4 * s, by - 13 * s], w, '#8e6238')
+        g.st([x + dir * 2.7 * s, by - 7.4 * s, x + dir * 6.4 * s, by - 10 * s], w * 0.8, '#8e6238')
+        g.st([x + dir * 2.5 * s, by - 11.6 * s, x + dir * 5.6 * s, by - 15.4 * s], w * 0.8, '#8e6238')
+        g.st([x + dir * 2.4 * s, by - 13 * s, x + dir * 1.2 * s, by - 17 * s], w * 0.7, '#8e6238')
+        g.fine(x + dir * 0.4, by - 1.2, x + dir * 2.6 * s, by - 6.4 * s, x + dir * 2.2 * s, by - 11 * s, 0.5, 'rgba(255,230,190,0.55)')
+      }
+      horn(cx + (P ? 5 : 6.6), 1, P ? 0.85 : 1)
+      horn(cx - (P ? 6.6 : 6.6), -1, 1)
+      blob(c, () => {
+        g.m(cx - 1.4, by - 2.6)
+        g.l(cx + 3.2, by - 0.6)
+        g.l(cx - 1.4, by + 1)
+        g.l(cx + 3, by + 3.2)
+        g.l(cx - 1.4, by + 1.8)
+      }, '#d63a3e', { color: '#9a2230', dx: -0.6, dy: 0 })
+      blob(c, () => g.ell(cx + 1.4 + sway * 0.15, by + 3.8, 1.5, 1.5), '#f2c24e', { color: '#b88a24', dx: -0.5, dy: -0.4 })
+      return true
+    }
+    case 'manson': {
+      // kar manşonu kulaklık: ince gümüş bant, kulakları saran iki beyaz tüylü manşon
+      const cx = mid
+      const ey = 2.2
+      if (P) {
+        g.st([cx - 3.4, ey + 0.4, cx - 8.6, -5, cx - 6, top + 1, cx + 3, top - 0.6, cx + 9.4, top + 3.6, cx + 11.6, -3], 1.9, '#8a96b0')
+        fluff(c, g, cx - 3.4, ey + 1.2, 4.6, '#f6f8fc', '#bcc8e0')
+      } else {
+        g.st([-13.4, ey - 2, -14, -4, -11, top + 1.6, 0, top - 0.8, 11, top + 1.6, 14, -4, 13.4, ey - 2], 1.9, '#8a96b0')
+        fluff(c, g, -13.8, ey, 5, '#f6f8fc', '#bcc8e0')
+        fluff(c, g, 13.8, ey, 5, '#f6f8fc', '#bcc8e0')
+      }
+      return true
+    }
+    case 'camtaci': {
+      // çam dalı tacı: çam yapraklarından örülü taç; kırmızı yemişler ve yanıp sönen sıcak ışıklar
+      const a0 = P ? [mid - 11.4, top + 7.2] : [-12, top + 6.4]
+      const a1 = P ? [mid + 0.4, top - 0.2] : [0, top - 0.4]
+      const a2 = P ? [mid + 10.4, top + 4.6] : [12, top + 6.4]
+      const at = (u: number): [number, number] => {
+        const k = 1 - u
+        return [k * k * a0[0] + 2 * k * u * a1[0] + u * u * a2[0], k * k * a0[1] + 2 * k * u * a1[1] + u * u * a2[1]]
+      }
+      g.st([...a0, ...at(0.25), ...at(0.5), ...at(0.75), ...a2], 1.6, '#3a5a2a')
+      const n = 11
+      for (let i = 0; i < n; i++) {
+        const u = i / (n - 1)
+        const [x, y] = at(u)
+        const up = i % 2 ? 1 : -1
+        const lx = x + up * 0.4
+        blob(c, () => {
+          g.m(lx - 2.6, y)
+          g.q(lx, y - 3.8 + up * 0.6, lx + 2.6, y - 0.4)
+          g.q(lx, y + 1.8, lx - 2.6, y)
+        }, i % 3 ? '#3f8a4a' : '#2e6a38', { color: '#1e4a28', dx: -0.6, dy: -0.4 })
+      }
+      for (const u of [0.16, 0.5, 0.84]) {
+        const [x, y] = at(u)
+        g.dot(x + 0.4, y - 1.6, 1.0, '#d63a3e')
+        g.dot(x, y - 2, 0.3, GLOSS)
+      }
+      for (const [i, u] of [0.33, 0.67].entries()) {
+        const [x, y] = at(u)
+        const tw = 0.55 + 0.45 * Math.sin(an.t * 3 + i * 2.4)
+        const a = c.globalAlpha
+        c.globalAlpha = a * 0.35 * tw
+        g.dot(x, y - 1.4, 2.4, '#ffd36a')
+        c.globalAlpha = a
+        g.dot(x, y - 1.4, 0.9, '#fff0b8')
+      }
+      return true
+    }
+    case 'piyango': {
+      // şanslı piyango şapkası: yeşil keçe şapka, kırmızı şerit, şeride sıkıştırılmış krem bilet
+      const cx = mid
+      const by = top + 3
+      const R = 11.4
+      const H2 = 11 * (0.6 + 0.4 * H.crown)
+      blob(c, () => {
+        g.m(cx - R, by)
+        g.bz(cx - R + 0.4, by - H2 * 1.25, cx + R - 0.4, by - H2 * 1.25, cx + R, by)
+        g.q(cx, by + 1.6, cx - R, by)
+      }, '#3f6a4e', { color: '#274a35', dx: -3, dy: -1.2 })
+      g.fine(cx - R + 2.4, by - H2 * 0.5, cx - R + 3.6, by - H2 * 0.86, cx - 2, by - H2 * 0.98, 1.6, 'rgba(255,255,255,0.3)')
+      blob(c, () => {
+        g.m(cx - R - 3.2, by + 2.6)
+        g.q(cx, by - 1.4, cx + R + 3.2 + (P ? 2 : 0), by + 2.6)
+        g.q(cx, by + 4.4, cx - R - 3.2, by + 2.6)
+      }, '#2f5640', { color: '#1c3a28', dx: 0, dy: 1 })
+      g.st([cx - R + 0.4, by - 0.2, cx, by - 1.6, cx + R - 0.4, by - 0.2], 2.6, '#c8303a')
+      const tx = cx + (P ? 5.6 : 5)
+      blob(c, () => {
+        g.m(tx - 2.4, by - 7.4)
+        g.l(tx + 2.8, by - 7.2)
+        g.l(tx + 2.6, by + 0.4)
+        g.l(tx - 2.6, by + 0.6)
+      }, '#f6ecd0', { color: '#cdbd96', dx: -0.8, dy: 0 })
+      g.st([tx - 1.4, by - 5.6, tx + 1.8, by - 5.5], 0.5, '#c8303a', false)
+      g.st([tx - 1.4, by - 3.8, tx + 1.8, by - 3.7], 0.5, '#8e7a54', false)
+      g.st([tx - 1.4, by - 2.2, tx + 0.6, by - 2.2], 0.5, '#8e7a54', false)
+      return true
+    }
+    case 'kartac': {
+      // altın kar tacı: üç sivri uçlu altın taç, uçlarda buz mavisi taş ve kar tanesi oyması
+      const cx = mid
+      const by = top + 4.4
+      const R = 11.6
+      const hh = 8.6 * (0.7 + 0.3 * H.crown)
+      blob(c, () => {
+        g.m(cx - R, by)
+        g.l(cx - R + 0.6, by - hh * 0.9)
+        g.l(cx - R * 0.5, by - hh * 0.34)
+        g.l(cx, by - hh * 1.5)
+        g.l(cx + R * 0.5, by - hh * 0.34)
+        g.l(cx + R - 0.6, by - hh * 0.9)
+        g.l(cx + R, by)
+        g.q(cx, by + 2, cx - R, by)
+      }, '#f0c548', { color: '#b48a1c', dx: -3, dy: -1.4 })
+      g.fine(cx - R + 2, by - hh * 0.3, cx - R * 0.6, by - hh * 0.7, cx - R * 0.5, by - hh * 0.4, 0.8, 'rgba(255,255,255,0.55)')
+      for (const [a, b] of [[cx - R + 0.6, by - hh * 0.9], [cx, by - hh * 1.5], [cx + R - 0.6, by - hh * 0.9]] as const) {
+        blob(c, () => g.ell(a, b - 0.4, 1.5, 1.5), '#bfe6fa', { color: '#6aaed6', dx: -0.4, dy: -0.3 })
+        g.dot(a - 0.4, b - 0.9, 0.4, GLOSS)
+      }
+      flake(g, cx, by - hh * 0.4, 2, 0.5, '#fff6d0')
+      return true
+    }
+    case 'gondolcu': {
+      // gondolcu şapkası: düz hasır boater, kırmızı-lacivert kurdele, arkada uçuşan iki kurdele ucu
+      const cx = mid
+      const by = top + 4.6
+      const R = 10.6
+      const H2 = 12.4 * (0.6 + 0.4 * H.crown)
+      blob(c, () => {
+        g.m(cx - R - 4, by + 1)
+        g.q(cx - R - 4, by - 2.8, cx - 2, by - 2.8)
+        g.q(cx + R + 4, by - 2.8, cx + R + 4.2, by + 1)
+        g.q(cx + R + 4, by + 4.6, cx, by + 4.6)
+        g.q(cx - R - 4, by + 4.6, cx - R - 4, by + 1)
+      }, '#dcc888', { color: '#b09858', dx: 0, dy: 1.6 })
+      blob(c, () => {
+        g.m(cx - R, by)
+        g.l(cx - R + 0.5, by - H2 * 0.92)
+        g.q(cx, by - H2 * 1.08, cx + R - 0.5, by - H2 * 0.92)
+        g.l(cx + R, by)
+        g.q(cx, by + 1.8, cx - R, by)
+      }, '#ecd9a0', { color: '#c0a868', dx: -3, dy: -1 })
+      g.st([cx - R + 0.2, by - 1.2, cx, by - 0.2, cx + R - 0.2, by - 1.2], 2.6, '#c8303a')
+      g.st([cx - R + 0.2, by - 3, cx, by - 2, cx + R - 0.2, by - 3], 0.8, '#2e3c74', false)
+      for (let i = -3; i <= 3; i++) g.fine(cx + i * 3, by - H2 * 0.9, cx + i * 3, by - 5, cx + i * 3, by - 3.4, 0.35, 'rgba(160,130,70,0.45)')
+      for (const [k, col] of [[0, '#c8303a'], [1, '#2e3c74']] as const) {
+        const x0 = cx - R + 0.8
+        g.st([x0, by - 0.4 + k, x0 - 5, by + 3 + k * 2 + sway * 0.5, x0 - 7.6, by + 7.4 + k * 2.2 + sway * 0.9], 1.5, col)
+      }
+      g.fine(cx - R + 2, by - H2 * 0.7, cx - R + 3, by - H2 * 0.98, cx - 3, by - H2 * 1.04, 1.5, 'rgba(255,255,255,0.45)')
+      return true
+    }
+    case 'bambu': {
+      // bambu şapka: geniş koni, örgü şeritleri, çenenin altından geçen kırmızı bağ
+      const cx = mid
+      const by = top + 5.2
+      const R = 19
+      const H2 = 15.6 * (0.6 + 0.4 * H.crown)
+      const cone = () => {
+        g.m(cx - R, by + 2)
+        g.q(cx - R * 0.34, by - H2 * 0.26, cx, by - H2)
+        g.q(cx + R * 0.34, by - H2 * 0.26, cx + R, by + 2)
+        g.q(cx, by + 4.6, cx - R, by + 2)
+      }
+      g.st([cx - 11, by + 2.4, cx - 12, H.chin - 5], 0.8, '#c8303a', false)
+      g.st([cx + 11, by + 2.4, cx + 11.6, H.chin - 5], 0.8, '#c8303a', false)
+      blob(c, cone, '#dcc47e', { color: '#a88c48', dx: -4, dy: -1.6 })
+      c.save()
+      c.beginPath()
+      cone()
+      c.closePath()
+      c.clip()
+      for (let i = 1; i <= 4; i++) g.fine(cx - R, by + 2 - i * 0.2, cx, by - H2 * (0.1 + i * 0.2) - 4, cx + R, by + 2 - i * 0.2, 0.5, 'rgba(140,108,50,0.5)')
+      for (let i = -3; i <= 3; i++) g.fine(cx, by - H2 + 0.6, cx + i * 3.2, by - H2 * 0.4, cx + i * 6.4, by + 2, 0.4, 'rgba(140,108,50,0.4)')
+      c.restore()
+      g.fine(cx - R * 0.5, by - H2 * 0.24, cx - R * 0.3, by - H2 * 0.5, cx - 1.6, by - H2 * 0.86, 1.6, 'rgba(255,255,255,0.4)')
+      return true
+    }
+    case 'sombrero': {
+      // sombrero: çok geniş kıvrık kenar, kırmızı-altın işlemeli yüksek tepe, kenarda ponponlar
+      const cx = mid
+      const by = top + 4.8
+      const R = 11
+      const BR = 21
+      const H2 = 14 * (0.6 + 0.4 * H.crown)
+      blob(c, () => {
+        g.m(cx - BR, by - 2.4)
+        g.q(cx - BR * 0.5, by + 3.8, cx, by + 3.4)
+        g.q(cx + BR * 0.5, by + 3.8, cx + BR, by - 2.4)
+        g.q(cx + BR * 0.6, by - 0.4, cx, by - 1.2)
+        g.q(cx - BR * 0.6, by - 0.4, cx - BR, by - 2.4)
+      }, '#d8b062', { color: '#a8803a', dx: 0, dy: 1.6 })
+      for (let i = 0; i < 7; i++) {
+        const u = i / 6
+        const x = cx - BR + u * BR * 2
+        const y = by - 2.4 + Math.sin(u * Math.PI) * 4.4
+        g.dot(x, y + 0.6, 0.9, i % 2 ? '#f2c24e' : '#c8303a')
+      }
+      blob(c, () => {
+        g.m(cx - R, by)
+        g.bz(cx - R + 0.4, by - H2 * 1.1, cx + R - 0.4, by - H2 * 1.1, cx + R, by)
+        g.q(cx, by + 1.2, cx - R, by)
+      }, '#e2be72', { color: '#b08a42', dx: -3, dy: -1.4 })
+      g.st([cx - R + 0.2, by - 1.4, cx, by - 0.4, cx + R - 0.2, by - 1.4], 2.4, '#c8303a')
+      for (let i = -3; i <= 3; i++) g.dot(cx + i * 3, by - 1.2 + (3 - Math.abs(i)) * 0.18 - 0.6, 0.55, '#f2c24e')
+      g.fine(cx - R + 2, by - H2 * 0.5, cx - R + 3, by - H2 * 0.88, cx - 2.4, by - H2 * 0.98, 1.6, 'rgba(255,255,255,0.4)')
+      return true
+    }
+  }
+  return false
+}
+
+const NEW_FACE: ReadonlySet<AccessoryId> = new Set<AccessoryId>(['yilgoz', 'geyikburun', 'karyanak', 'venedik', 'pekin', 'yarimcerceve'])
+
+function faceNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an: Anim): boolean {
+  const g = kit(c, H)
+  const near = H.f - H.e
+  const far = H.f + H.e
+  const farR = (r: number) => r * H.fw
+  const P = H.fw < 1
+  switch (id) {
+    case 'yilgoz': {
+      // yeni yıl gözlüğü: altın çerçeveli iki yuvarlak cam, camlarda "2" ve "7"; cam pırıltılı
+      const r1 = 4.8
+      const r2 = Math.max(2.6, farR(4.8))
+      const lens = (a: number, r: number, rx: number, digit: number[]) => {
+        blob(c, () => g.ell(a, -0.4, rx, r), 'rgba(196,226,250,0.5)', { color: 'rgba(120,170,210,0.35)', dx: -1, dy: -0.8 })
+        c.beginPath()
+        g.m(a + rx, -0.4)
+        g.ell(a, -0.4, rx, r)
+        c.strokeStyle = '#e8b83a'
+        c.lineWidth = 1.5 * g.k
+        c.stroke()
+        const sx = rx / r1
+        g.st(digit.map((v, i) => (i % 2 ? -0.4 + v * 0.95 : a + v * sx * 0.95)), 0.9, '#c8303a', false)
+      }
+      const two = [-2, -2.2, -0.6, -3, 1.2, -2, 1, -0.4, -2, 2, 2, 2]
+      const seven = [-2, -2.4, 2, -2.4, 0.2, 2.6]
+      g.st([near + r1, -0.6, (near + far) / 2, -1.6, far - r2, -0.6], 0.9, '#e8b83a')
+      g.st([near - r1, -0.8, near - r1 - (P ? 7 : 3.4), -1.4], 1.1, '#e8b83a')
+      if (!P) g.st([far + r2, -0.8, far + r2 + 3, -1.4], 1.1, '#e8b83a')
+      lens(near, r1, r1, two)
+      lens(far, r2, r2, seven)
+      const tw = 0.5 + 0.5 * Math.sin(an.t * 4)
+      g.dot(near - 3.4, -3.6, 0.5 + tw * 0.3, '#fff6c8')
+      g.dot(far + 2.6, 3, 0.4 + (1 - tw) * 0.3, '#fff6c8')
+      return true
+    }
+    case 'geyikburun': {
+      // parlayan geyik burnu: burnun ucunda kırmızı top, etrafında yumuşak kırmızı ışık halesi (saate bağlı nabız)
+      const a = P ? 12.4 : 2.9
+      const b = P ? 4.8 : 4.6
+      const r = P ? 3 : 3.3
+      const pulse = 0.7 + 0.3 * Math.sin(an.t * 3.2)
+      const prev = c.globalAlpha
+      c.globalAlpha = prev * 0.18 * pulse
+      g.dot(a, b, r * 2.4, '#ff4a3a')
+      c.globalAlpha = prev * 0.22 * pulse
+      g.dot(a, b, r * 1.7, '#ff6a4a')
+      c.globalAlpha = prev
+      blob(c, () => g.ell(a, b, r, r), '#e8322e', { color: '#9a1a22', dx: -1, dy: -0.9 })
+      g.dot(a - r * 0.35, b - r * 0.4, r * 0.3, GLOSS)
+      g.dot(a + r * 0.4, b + r * 0.4, r * 0.14, 'rgba(255,200,180,0.7)')
+      return true
+    }
+    case 'karyanak': {
+      // kar tanesi yanak boyası: yanakta açık mavi kar tanesi, pembe allık ve minik beyaz noktalar
+      const snow = (a: number, b: number, r: number) => {
+        g.dot(a, b + 0.4, r * 1.5, 'rgba(240,130,150,0.28)')
+        flake(g, a, b, r, 0.55, '#6ab8f0')
+        g.dot(a, b, r * 0.22, '#f4faff')
+        g.dot(a + r * 1.2, b - r * 0.9, 0.35, '#f4faff')
+      }
+      snow(P ? near - 2.4 : near - 3, 6.4, P ? 1.8 : 2.1)
+      snow(P ? far + 0.4 : far + 3, 6.2, P ? 1.2 : 2.0)
+      return true
+    }
+    case 'venedik': {
+      // karnaval maskesi: gözleri saran krem-altın yarım maske, kıvrık altın süs, köşede kırmızı tüy
+      const x0 = near - 6.6
+      const x1 = far + (P ? 3.4 : 6.4)
+      const xm = (x0 + x1) / 2
+      const mask = () => {
+        g.m(x0, -4.2)
+        g.q(xm, -7.8, x1, -4.2)
+        g.q(x1 + 1.4, 0.4, x1 - 1.2, 3.6)
+        g.q(xm + 2.4, 1.8, xm, 3.4)
+        g.q(xm - 2.4, 1.8, x0 + 1.2, 3.6)
+        g.q(x0 - 1.4, 0.4, x0, -4.2)
+      }
+      g.st([x0, -1.4, x0 - (P ? 7 : 3.6), -2.4], 1.1, '#8a2a3a')
+      if (!P) g.st([x1, -1.4, x1 + 3.4, -2.4], 1.1, '#8a2a3a')
+      // tüy
+      const fx = x1 - 1.4
+      blob(c, () => {
+        g.m(fx, -5.6)
+        g.q(fx + 4.4, -11, fx + 9 + sway(an) * 0.5, -10)
+        g.q(fx + 5.4, -7, fx + 0.8, -4.4)
+      }, '#d63a4e', { color: '#9a2234', dx: -0.6, dy: 0 })
+      g.fine(fx + 0.6, -5.2, fx + 4.4, -8.6, fx + 8, -9.6, 0.4, '#f6c0c8')
+      blob(c, mask, '#f4ecd6', { color: '#cdbd96', dx: -2, dy: -0.8 })
+      const eye = (a: number, rx: number) => {
+        blob(c, () => g.ell(a, -0.4, rx, 2.3), '#3a2a3e')
+        g.dot(a - rx * 0.3, -1.2, 0.5, GLOSS)
+      }
+      eye(near, 2.7)
+      eye(far, Math.max(1.6, farR(2.7)))
+      g.fine(x0 + 1.2, -5.2, xm - 4, -6.6, xm - 0.6, -5.4, 0.6, '#d8a83a')
+      g.fine(x1 - 1.2, -5.2, xm + 4, -6.6, xm + 0.6, -5.4, 0.6, '#d8a83a')
+      g.fine(x0 + 1.4, 1.6, x0 + 3, 3, x0 + 5.4, 1.4, 0.55, '#d8a83a')
+      g.dot(xm, -3.4, 0.8, '#d8a83a')
+      return true
+    }
+    case 'pekin': {
+      // Pekin operası boyası: gözlerden şakağa uzanan kırmızı kanat çizgileri, yanakta üç kısa çizgi
+      for (const [a, k] of [[near, 1], [far, H.fw]] as const) {
+        if (P && a === far) continue
+        const out = a === near ? -1 : 1
+        g.st([a - out * 3.2 * k, -3.4, a + out * 5.4 * k, -6.8, a + out * 8 * k, -9.4 * (P ? 0.8 : 1)], 1.3, '#d4283a', false)
+        g.st([a - out * 3 * k, 2.6, a + out * 4.6 * k, 3.2], 0.8, '#d4283a', false)
+      }
+      g.dot((near + far) / 2, -6.6, 0.8, '#d4283a')
+      g.fine(P ? near - 3.4 : near - 5, 7, P ? near - 2 : near - 3.4, 7.6, P ? near - 0.8 : near - 1.8, 7.2, 0.6, '#d4283a')
+      return true
+    }
+    case 'yarimcerceve': {
+      // yarım çerçeve gözlük: burnun ucuna inen yarım ay camlar, ince altın çerçeve, cam parıltısı
+      const r1 = 4.6
+      const r2 = Math.max(2.6, farR(4.6))
+      const half = (a: number, r: number) => {
+        c.beginPath()
+        g.m(a - r, 0.4)
+        g.l(a + r, 0.4)
+        g.q(a + r, 5.8, a, 5.8)
+        g.q(a - r, 5.8, a - r, 0.4)
+        c.closePath()
+        c.fillStyle = 'rgba(200,228,250,0.4)'
+        c.fill()
+        c.strokeStyle = INK
+        c.lineWidth = 2.4 * g.k
+        c.lineJoin = 'round'
+        c.stroke()
+        c.strokeStyle = '#d6a43a'
+        c.lineWidth = 1 * g.k
+        c.stroke()
+      }
+      g.st([near + r1, 0.4, (near + far) / 2, -0.4, far - r2, 0.4], 0.8, '#d6a43a')
+      g.st([near - r1, 0.6, near - r1 - (P ? 7 : 3.2), -0.6], 0.9, '#d6a43a')
+      if (!P) g.st([far + r2, 0.6, far + r2 + 3, -0.6], 0.9, '#d6a43a')
+      half(near, r1)
+      half(far, r2)
+      g.fine(near - 2.8, 1.8, near - 2.4, 3.6, near - 0.8, 4.6, 0.9, GLOSS)
+      return true
+    }
+  }
+  return false
+}
+
+const sway = (an: Anim) => Math.sin(an.t * (an.moving ? 11 : 1.8) - 0.8) * (an.moving ? 1.2 : 0.5)
+
+/**
+ * Yeni sırt eşyaları: yerel koordinatta çizilir, (0, 0) omuzun arkasındaki bağlantı noktasıdır, eşya aşağı ve sola (x < 0) uzanır.
+ * Oyun (heroDraw) olduğu gibi, portre ölçekle (`inPortrait`) kullanır: iki yerde tek yazım.
+ */
+const NEW_BACK: ReadonlySet<AccessoryId> = new Set<AccessoryId>(['camsirt', 'hediye', 'kizak', 'isik', 'narcanta', 'termos', 'sorf', 'bavul', 'trompet'])
+
+/** sırt askılarının rengi (öne taşan ince şerit: oyunda ve portrede aynı) */
+const BACK_STRAP: Partial<Record<AccessoryId, string>> = { camsirt: '#5a3a24', hediye: '#f2c24e', kizak: '#c8303a', isik: '#2a5a3a', narcanta: '#7a1426', termos: '#5a3a24', sorf: '#f4f0e6', bavul: '#5a3a24', trompet: '#6a4a20' }
+
+function backNew(c: CanvasRenderingContext2D, id: AccessoryId, t: number, flow: number): boolean {
+  const moving = flow > 0.5
+  switch (id) {
+    case 'camsirt': {
+      // yılbaşı çamı: sırtta duran minik çam; üç kat dal, altın yıldız, kırmızı-altın süsler, yanıp sönen ışıklar
+      blob(c, () => c.roundRect(-10.6, 22.6, 5.2, 5, 1), '#7a4e2a', { color: '#4e301a', dx: -1, dy: 0 })
+      const tier = (cy: number, hw: number, h: number, fill: string) =>
+        blob(c, () => {
+          c.moveTo(-8, cy - h)
+          c.quadraticCurveTo(-8 + hw * 0.4, cy - h * 0.4, -8 + hw, cy)
+          c.quadraticCurveTo(-8, cy + 2.4, -8 - hw, cy)
+          c.quadraticCurveTo(-8 - hw * 0.4, cy - h * 0.4, -8, cy - h)
+        }, fill, { color: '#1e4a28', dx: -2.4, dy: -0.8 })
+      tier(22.6, 13.4, 14, '#357a42')
+      tier(13.2, 11, 13, '#3f8a4a')
+      tier(4.6, 8.4, 12, '#4a9a52')
+      g1(c, -8, -9.6, 3, '#f2c24e')
+      // süsler
+      for (const [x, y, col] of [[-12, 20, '#d63a3e'], [-3.6, 17.6, '#f2c24e'], [-9, 10.6, '#d63a3e'], [-13.6, 14, '#f2c24e'], [-4, 8.6, '#7ac8f0'], [-8, 2.6, '#d63a3e']] as const) {
+        g1(c, x, y, 1.4, col)
+        c.beginPath()
+        c.arc(x - 0.4, y - 0.5, 0.4, 0, TAU)
+        c.fillStyle = GLOSS
+        c.fill()
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = [-6, -11, -8, -5, -12][i]
+        const y = [22, 6, 15, 12, 17][i]
+        const a = 0.35 + 0.65 * Math.max(0, Math.sin(t * 3.4 + i * 1.7))
+        const prev = c.globalAlpha
+        c.globalAlpha = prev * 0.3 * a
+        c.beginPath()
+        c.arc(x, y, 2.6, 0, TAU)
+        c.fillStyle = '#ffd36a'
+        c.fill()
+        c.globalAlpha = prev
+        c.beginPath()
+        c.arc(x, y, 0.7, 0, TAU)
+        c.fillStyle = a > 0.6 ? '#fff4c0' : '#d8b86a'
+        c.fill()
+      }
+      return true
+    }
+    case 'hediye': {
+      // hediye paketi: sırtta taşınan kırmızı kutu, altın kurdele ve kocaman fiyonk
+      c.save()
+      c.rotate(-0.1)
+      blob(c, () => c.roundRect(-21, 1, 19, 20, 1.4), '#d8403a', { color: '#9a2430', dx: -3, dy: -1 })
+      blob(c, () => c.roundRect(-22.4, -2.6, 22, 5.4, 1.2), '#e2524a', { color: '#a82a34', dx: -2, dy: -0.6 })
+      stroke(c, [-11.6, 2.8, -11.6, 21], 3.2, '#f2c24e')
+      stroke(c, [-22, 0.2, -1.6, 0.2], 2.6, '#f2c24e')
+      stroke(c, [-12.6, 1, -12.6, 21], 0.7, 'rgba(255,248,210,0.65)', false)
+      const bow = (k: number) =>
+        blob(c, () => {
+          c.moveTo(-11.6, -2.6)
+          c.bezierCurveTo(-11.6 + k * 4, -11, -11.6 + k * 10, -8.4, -11.6 + k * 8, -3.6)
+          c.bezierCurveTo(-11.6 + k * 6, -1.2, -11.6 + k * 2.4, -2, -11.6, -2.6)
+        }, '#f6cc58', { color: '#c0902a', dx: -1, dy: -0.4 })
+      bow(-1)
+      bow(1)
+      blob(c, () => c.arc(-11.6, -2.8, 1.8, 0, TAU), '#e8b434', { color: '#b0801c', dx: -0.5, dy: -0.4 })
+      c.restore()
+      return true
+    }
+    case 'kizak': {
+      // ahşap kızak: sırtta dik duran, ucu kıvrık iki demir kızak teli ve kırmızı boyalı tahtalar
+      c.save()
+      c.rotate(-0.12)
+      for (const x of [-16.6, -4.6]) {
+        c.beginPath()
+        c.moveTo(x, 26)
+        c.lineTo(x, -8)
+        c.quadraticCurveTo(x, -14, x + 3.4, -14.6)
+        c.strokeStyle = INK
+        c.lineWidth = 3
+        c.lineCap = 'round'
+        c.stroke()
+        c.strokeStyle = '#8a96b0'
+        c.lineWidth = 1.6
+        c.stroke()
+      }
+      for (const [i, y] of [-5, 3, 11, 19].entries()) {
+        blob(c, () => c.roundRect(-18.4, y, 15.6, 5.4, 1), i % 2 ? '#c8864a' : '#d8964e', { color: '#8e5a2a', dx: -1.6, dy: -0.5 })
+      }
+      stroke(c, [-17.6, 0.4, -4.6, 0], 0.7, 'rgba(255,230,190,0.5)', false)
+      stroke(c, [-4.6, -14.4, -1, -19, 2, -20], 1.1, '#c8303a')
+      c.restore()
+      return true
+    }
+    case 'isik': {
+      // ışık zinciri: omuzdan sırta dolanan yeşil kablo, renkli ampuller sırayla parlar
+      const pts: [number, number][] = []
+      for (let i = 0; i <= 28; i++) {
+        const u = i / 28
+        const ang = -1.2 + u * 5.4
+        pts.push([-10.4 + Math.cos(ang) * 9.4, 10 + Math.sin(ang) * 15])
+      }
+      c.beginPath()
+      pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
+      c.strokeStyle = INK
+      c.lineWidth = 2.6
+      c.lineCap = 'round'
+      c.lineJoin = 'round'
+      c.stroke()
+      c.strokeStyle = '#2a5a3a'
+      c.lineWidth = 1.2
+      c.stroke()
+      const cols = ['#ff5a4a', '#ffd04a', '#5ac8ff', '#6adc7a', '#ff8ad8']
+      for (let i = 0; i < 10; i++) {
+        const [x, y] = pts[2 + Math.round((i / 9) * 24)]
+        const col = cols[i % 5]
+        const a = 0.55 + 0.45 * Math.sin(t * (moving ? 6 : 2.6) + i * 1.3)
+        const prev = c.globalAlpha
+        c.globalAlpha = prev * 0.28 * a
+        c.beginPath()
+        c.arc(x, y + 1.6, 3.4, 0, TAU)
+        c.fillStyle = col
+        c.fill()
+        c.globalAlpha = prev
+        blob(c, () => c.ellipse(x, y + 1.4, 1.1, 1.6, 0, 0, TAU), col, { color: 'rgba(0,0,0,0.25)', dx: -0.3, dy: -0.3 })
+        c.beginPath()
+        c.arc(x - 0.3, y + 0.8, 0.35, 0, TAU)
+        c.fillStyle = GLOSS
+        c.fill()
+      }
+      return true
+    }
+    case 'narcanta': {
+      // nar çantası: sırtta asılı iri nar; tepede kırmızı taç, yanında çatlak içinden yakut taneler
+      blob(c, () => c.ellipse(-11, 13, 10.8, 11.4, 0, 0, TAU), '#c8263a', { color: '#8e1428', dx: -3.4, dy: -1.4 })
+      blob(c, () => {
+        c.moveTo(-14.6, 3.6)
+        c.lineTo(-13.4, -1.6)
+        c.lineTo(-11.6, 2.4)
+        c.lineTo(-9.6, -2.6)
+        c.lineTo(-8, 2.6)
+        c.lineTo(-6.2, -0.6)
+        c.lineTo(-5.6, 4.4)
+        c.quadraticCurveTo(-10, 2, -14.6, 3.6)
+      }, '#a81c30', { color: '#701020', dx: -0.8, dy: 0 })
+      // çatlak ve taneler
+      blob(c, () => {
+        c.moveTo(-8.4, 11)
+        c.quadraticCurveTo(-4.4, 12.6, -3.2, 17.6)
+        c.quadraticCurveTo(-6.4, 18.6, -8.8, 16.4)
+      }, '#f4d8c8', { color: '#d0a890', dx: -0.6, dy: 0 })
+      for (const [x, y] of [[-6.8, 13.4], [-4.8, 15.2], [-7.2, 16.2], [-5.4, 17.2]] as const) {
+        c.beginPath()
+        c.arc(x, y, 1, 0, TAU)
+        c.fillStyle = '#d4183a'
+        c.fill()
+        c.beginPath()
+        c.arc(x - 0.3, y - 0.3, 0.3, 0, TAU)
+        c.fillStyle = GLOSS
+        c.fill()
+      }
+      stroke(c, [-15.6, 9, -15, 14, -13.4, 19], 1.2, 'rgba(255,200,200,0.5)', false)
+      return true
+    }
+    case 'termos': {
+      // sıcak çikolata termosu: çikolata kahvesi gövde, krem bardak kapak, kırmızı bant; kapaktan buhar tüter
+      blob(c, () => c.roundRect(-16, 0, 11.6, 25, 3), '#6a3a24', { color: '#432216', dx: -2.6, dy: -0.6 })
+      blob(c, () => c.roundRect(-16.4, -6.4, 12.4, 7.2, 2.2), '#f0e4cc', { color: '#c8b894', dx: -2, dy: -0.6 })
+      stroke(c, [-16, 8, -4.4, 8], 2.6, '#d63a3e')
+      stroke(c, [-16, 18.4, -4.4, 18.4], 1, '#e8c890', false)
+      stroke(c, [-14.4, 11, -14.4, 23], 1, 'rgba(255,220,190,0.4)', false)
+      for (let i = 0; i < 2; i++) {
+        const ph = t * 1.6 + i * 2.2
+        const rise = (ph % 3) / 3
+        const x = -10.6 + i * 3.4 + Math.sin(ph * 2) * 1.2
+        const prev = c.globalAlpha
+        c.globalAlpha = prev * (1 - rise) * 0.65
+        c.beginPath()
+        c.moveTo(x, -8 - rise * 5)
+        c.quadraticCurveTo(x + 2, -11 - rise * 5, x, -14 - rise * 5)
+        c.strokeStyle = '#f4f0ec'
+        c.lineWidth = 1.2
+        c.lineCap = 'round'
+        c.stroke()
+        c.globalAlpha = prev
+      }
+      return true
+    }
+    case 'sorf': {
+      // sörf tahtası: sırtta hafif eğik uzun turkuaz tahta, mercan şerit, ortada beyaz omurga, altta küçük kanat
+      c.save()
+      c.rotate(-0.26)
+      const board = () => {
+        c.moveTo(-10, -36)
+        c.bezierCurveTo(-1.6, -30, -1.2, -2, -2.4, 24)
+        c.quadraticCurveTo(-10, 29, -17.6, 24)
+        c.bezierCurveTo(-18.8, -2, -18.4, -30, -10, -36)
+      }
+      blob(c, board, '#33b8c4', { color: '#1c7c88', dx: -3, dy: -1 })
+      c.save()
+      c.beginPath()
+      board()
+      c.closePath()
+      c.clip()
+      stroke(c, [-22, -12, 4, -15], 4, '#f08a5a', false)
+      stroke(c, [-22, -5, 4, -8], 1.2, '#f6f0e0', false)
+      c.restore()
+      stroke(c, [-10, -33, -10, 24], 0.9, '#f4f8f8', false)
+      stroke(c, [-15, -26, -14.4, -4], 1.3, 'rgba(255,255,255,0.4)', false)
+      blob(c, () => {
+        c.moveTo(-12.4, 25)
+        c.lineTo(-10, 31)
+        c.lineTo(-7.6, 25)
+      }, '#2a3a56', { color: '#161e30', dx: -0.6, dy: 0 })
+      c.restore()
+      return true
+    }
+    case 'bavul': {
+      // seyyah bavulu: kahverengi deri, pirinç köşe ve kilitler, üstte tutamak, kapakta damga etiketleri
+      c.save()
+      c.rotate(-0.08)
+      stroke(c, [-16, 1, -15.4, -3, -7, -3, -6.4, 1], 1.4, '#3a2418')
+      blob(c, () => c.roundRect(-22, 1, 21, 23, 2.2), '#9a5e34', { color: '#6a3a1c', dx: -3, dy: -1 })
+      stroke(c, [-22, 12, -1, 12], 0.9, '#6a3a1c', false)
+      for (const x of [-18.6, -4.4]) stroke(c, [x, 1, x, 24], 1.2, '#7a4a28', false)
+      for (const [x, y] of [[-21.2, 2.2], [-1.8, 2.2], [-21.2, 22.8], [-1.8, 22.8]] as const) {
+        blob(c, () => c.arc(x, y, 1.5, 0, TAU), '#d8a83a', { color: '#9a7418', dx: -0.4, dy: -0.4 })
+      }
+      blob(c, () => c.roundRect(-13.4, 9.6, 4.4, 4.6, 0.8), '#d8a83a', { color: '#9a7418', dx: -0.6, dy: 0 })
+      // etiketler
+      blob(c, () => c.roundRect(-19, 14.6, 5.6, 4.6, 0.8), '#f0e4cc')
+      blob(c, () => c.arc(-6.6, 17.4, 2.5, 0, TAU), '#d63a3e', { color: '#9a2230', dx: -0.6, dy: -0.4 })
+      blob(c, () => c.roundRect(-11.4, 17, 4.4, 4, 0.8), '#4a8fd0')
+      stroke(c, [-18, 16.6, -14.8, 16.6], 0.5, '#9a7a5a', false)
+      c.restore()
+      return true
+    }
+    case 'trompet': {
+      // caz trompeti: sırtta dik duran pirinç trompet; üstte açılan çan, ortada üç valf, altta iç içe halka borular
+      const brass = '#e6b43a'
+      c.save()
+      c.rotate(-0.12)
+      blob(c, () => {
+        c.moveTo(-17, -22)
+        c.quadraticCurveTo(-18, -9, -13.4, -4)
+        c.lineTo(-8.6, -4)
+        c.quadraticCurveTo(-4, -9, -5, -22)
+        c.quadraticCurveTo(-11, -26, -17, -22)
+      }, brass, { color: '#a87a1c', dx: -3, dy: -0.8 })
+      blob(c, () => c.ellipse(-11, -22.4, 6, 1.9, 0, 0, TAU), '#f6d46a', { color: '#c8982a', dx: -1, dy: -0.4 })
+      // borular
+      c.beginPath()
+      c.roundRect(-17, 6, 13, 16, 5)
+      c.strokeStyle = INK
+      c.lineWidth = 4.2
+      c.stroke()
+      c.strokeStyle = brass
+      c.lineWidth = 2.4
+      c.stroke()
+      stroke(c, [-13.4, -4, -13.4, 14], 2.4, brass)
+      stroke(c, [-8.6, -4, -8.6, 8], 2.4, brass)
+      stroke(c, [-11, 22, -11, 27], 1.8, brass)
+      stroke(c, [-12.6, 27.4, -9.4, 27.4], 2.2, '#c8982a')
+      for (const x of [-15, -11, -7]) {
+        stroke(c, [x, 3, x, 11], 1.3, '#cfd6e2')
+        blob(c, () => c.arc(x, 2.2, 1.1, 0, TAU), '#f4f4ec')
+      }
+      stroke(c, [-16, -16, -15.6, -8], 1.2, 'rgba(255,248,200,0.7)', false)
+      c.restore()
+      return true
+    }
+  }
+  return false
+}
+
+/** küçük süs topu (yılbaşı çamı) */
+function g1(c: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string) {
+  blob(c, () => c.arc(x, y, r, 0, TAU), fill, { color: 'rgba(0,0,0,0.22)', dx: -r * 0.4, dy: -r * 0.3 })
+}
+
+/** sırt eşyasını portre kadrajına yerleştirir: (ox, oy) omuz noktası, s ölçek; dış hat kalınlığı ve gölge kutusu ölçekle telafi edilir */
+function inPortrait(c: CanvasRenderingContext2D, id: AccessoryId, ox: number, oy: number, s: number, rot: number): boolean {
+  const ink = getInkWidth()
+  c.save()
+  c.translate(ox, oy)
+  c.rotate(rot)
+  c.scale(s, s)
+  setInkWidth(ink / s)
+  setShadeBox([-160, -160, 320, 320])
+  const ok = backNew(c, id, 0.8, 0)
+  setShadeBox([-60, -80, 220, 280])
+  setInkWidth(ink)
+  c.restore()
+  return ok
 }

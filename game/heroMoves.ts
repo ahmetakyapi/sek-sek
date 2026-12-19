@@ -6,6 +6,8 @@
  * - Lina (kemancı): hafif ve zarif. Koşarken tam zıplamanın tepesinde her seferinde öne takla (`wantsFlip`, `flipAt`), dash'te yatay süzülüş (`GLIDE_DASH`),
  *   inişte sığ çöküş ve küçük bir sekme (`hopAt`), kısa ve sık adım.
  * - Teo (kurye): kalabalığı yararak giden kurye. Dash'te omuz atar gibi öne eğik hamle (`SHOULDER_DASH`), uzun adım, az seken gövde.
+ * - 19 Aralık 2026: her yolcunun kendi zincir hamlesi (`chainMoveInto`: Uktun kanat kolu, Memo omuz itişi, Teo omuz hamlesi, Defne yarım dönüş, Ayaz horon dizi,
+ *   Lale pirouette; takla yalnız Lina'da), koşu eğimi, omurga, fren ve atkı çarpanları. Fizik herkeste aynıdır.
  * - Misafir yolcular (12 Aralık 2026) iz bırakır (`trail`, render.ts): Defne'nin dash'inden pul biber, fıstık ve safran
  *   taneleri saçılır, inişte tavadan buhar tüter; Ayaz zıplarken altında iki yay çizgisi kalır, inişi horon gibi tok
  *   basar; Lale'nin dash'i arkasında renk renk boya lekeleri bırakır, inişinde boya damlaları sıçrar.
@@ -15,11 +17,14 @@
  */
 import { POSES, SWIRL_FROM, airPoseInto, copyPose, lerpPoseInto, type Look, type Pose } from './heroDraw'
 
+/** the air move a hero chains on the 2nd and later wall jump / chimney hop (render.ts parkourAct): only Lina somersaults */
+export type ChainMove = 'flip' | 'swoop' | 'ram' | 'shoulder' | 'turn' | 'horon' | 'pirouette'
+
 export interface MoveStyle {
   /** yüksek zıplamanın tepesinde öne takla */
   flip?: boolean
   /** yatay dash'in pozu */
-  dash?: 'glide' | 'shoulder'
+  dash?: 'glide' | 'shoulder' | 'wind' | 'ram'
   /** adım boyu çarpanı (yalnız çizim) */
   stride: number
   /** koşuda gövdenin sekmesi ve adım basışı çarpanı */
@@ -29,17 +34,35 @@ export interface MoveStyle {
   hop?: boolean
   /** yolcunun izi (render.ts efektleri): baharat, yay çizgisi ya da boya */
   trail?: 'spice' | 'bow' | 'paint'
+  /** the signature chain move on repeated wall jumps and hops */
+  chain?: ChainMove
+  /** a dash right after a wall jump or hop spins the body once (corkscrew) */
+  cork?: boolean
+  /** run: constant forward lean on top of the gait (radians) and the multiplier of the lean while accelerating */
+  lean?: number
+  accLean?: number
+  /** spine kicks of landing and take-off (multiplier), the backward lean while braking (radians) */
+  spine?: number
+  brake?: number
+  /** scarf / hair flow multiplier, chimney hop reach multiplier, wall cling jitter multiplier */
+  flow?: number
+  baca?: number
+  cling?: number
 }
 
 const PLAIN: MoveStyle = { stride: 1, bob: 1, land: 1 }
 
-/** imzalı yolcular; öbürleri düz üslupla çizilir */
+/** the seven travellers, each with their own gait, chain move and spine (visual only; physics is identical for everyone) */
 const STYLES: Partial<Record<Look, MoveStyle>> = {
-  lina: { flip: true, dash: 'glide', stride: 0.88, bob: 1, land: 0.8, hop: true },
-  teo: { dash: 'shoulder', stride: 1.14, bob: 0.5, land: 1.15 },
-  defne: { stride: 1, bob: 1.1, land: 1, trail: 'spice' },
-  ayaz: { stride: 1.06, bob: 1.3, land: 1.2, trail: 'bow' },
-  lale: { stride: 0.96, bob: 1, land: 0.9, trail: 'paint' },
+  // Uktun: wind-swept cartographer, long light stride, leans into the wind, scarf streams, arms spread like wings in the air
+  uktun: { dash: 'wind', chain: 'swoop', cork: true, stride: 1.05, bob: 0.8, land: 0.9, lean: 0.05, accLean: 1.35, spine: 1.15, brake: -0.02, flow: 1.25, baca: 1.15, cling: 1.1 },
+  // Memo: heavy, planted; shoulders through the crowd, stiff grip on the wall, deep landing
+  memo: { dash: 'ram', chain: 'ram', stride: 0.95, bob: 1.35, land: 1.3, lean: -0.01, accLean: 0.75, spine: 1.3, brake: 0.09, flow: 0.85, baca: 0.85, cling: 0.5 },
+  lina: { flip: true, chain: 'flip', cork: true, dash: 'glide', stride: 0.88, bob: 1, land: 0.8, hop: true, lean: 0.02, accLean: 1.1, spine: 0.9, brake: 0.03, flow: 1.1, cling: 1.3 },
+  teo: { dash: 'shoulder', chain: 'shoulder', stride: 1.14, bob: 0.5, land: 1.15, lean: 0.07, accLean: 1.2, spine: 1.0, brake: 0.06, flow: 0.9, baca: 0.95, cling: 0.8 },
+  defne: { chain: 'turn', cork: true, stride: 1, bob: 1.1, land: 1, trail: 'spice', lean: 0.03, accLean: 1.15, spine: 0.95, brake: 0.02, flow: 1.05, baca: 1.1, cling: 1.2 },
+  ayaz: { chain: 'horon', stride: 1.06, bob: 1.3, land: 1.2, trail: 'bow', lean: 0, accLean: 0.9, spine: 1.1, brake: 0.05, flow: 0.95, baca: 1, cling: 0.9 },
+  lale: { chain: 'pirouette', cork: true, stride: 0.96, bob: 1, land: 0.9, trail: 'paint', lean: -0.01, accLean: 1, spine: 0.85, brake: 0.01, flow: 1.2, baca: 1.05, cling: 1.15 },
 }
 
 export const moveStyle = (look: Look): MoveStyle => STYLES[look] ?? PLAIN
@@ -390,4 +413,91 @@ export function teeterInto(out: Pose, base: Pose, t: number, side: number, k: nu
   out.gaze = (base.gaze ?? 0) + 0.5 * side * k
   out.hair = Math.max(out.hair ?? 0, 0.5 * k)
   return out
+}
+
+/** how long a chain move lasts (s): the gap between two wall jumps is ~0.2-0.35 s */
+export const CHAIN_T = 0.3
+
+/** swoop (Uktun): arms spread like wings, body stretched along the wind, legs trailing */
+export const SWOOP: Pose = { legs: [[-26, 20], [-8, 40]], arms: [[-125, -105], [138, 112]], lean: -0.6, tilt: 0.34, hair: 1.3, head: -0.2, lift: 0.6, feet: [50, 44], reach: [1.05, 1.08], palm: 1 }
+/** ram (Memo): compact, fists forward, knees driving, head down behind the shoulders */
+export const RAM: Pose = { legs: [[52, 78], [10, 44]], arms: [[84, 108], [96, 118]], tilt: 0.42, hair: 0.7, head: 0.18, lean: -0.8, feet: [30, 24], palm: 0 }
+/** turn (Defne): one leg kicks out, arms open, the shoulders swing round toward us */
+export const TURN: Pose = { legs: [[58, 48], [-40, 36]], arms: [[-78, -52], [86, 60]], tilt: 0.12, hair: 1.1, head: -0.1, twist: 1, feet: [36, 40], mood: 'happy', palm: 1 }
+/** horon (Ayaz): near knee up, the far leg planted, arms down and shaking, a grin */
+export const HORON: Pose = { legs: [[4, 18], [106, 108]], arms: [[-14, -6], [16, -6]], tilt: 0, hair: 0.5, head: 0.04, feet: [44, 8], mood: 'happy' }
+/** pirouette (Lale): arms overhead in a ring, one leg tucked to the knee, on the toes */
+export const PIROUETTE: Pose = { legs: [[-4, 6], [64, 84]], arms: [[162, 170], [-168, -176]], tilt: -0.02, hair: 1, head: -0.1, feet: [62, 54], mood: 'happy', palm: 1 }
+/** wind dash (Uktun): the body slants forward, arms swept back like wings, legs trailing */
+export const WIND_DASH: Pose = { legs: [[-34, 12], [-10, 34]], arms: [[-112, -96], [-98, -76]], lean: -1.2, tilt: 0.4, hair: 1.3, head: 0.08, feet: [54, 40], palm: 1 }
+/** ram dash (Memo): both fists forward, wide driving stance */
+export const RAM_DASH: Pose = { legs: [[-52, 10], [30, 62]], arms: [[88, 104], [98, 108]], lean: -1.4, tilt: 0.5, hair: 0.8, head: 0.14, feet: [48, 26], palm: 0 }
+
+/** result of a chain move: extra rotation (rad, + forward), width and height scale, dy (px up -), dx (px) */
+export interface ChainFx {
+  rot: number
+  kx: number
+  ky: number
+  dy: number
+  dx: number
+  /** volumetric three-quarter turn (0 side .. 1, drawHero `yaw`); the width never drops below 0.78 */
+  yaw: number
+}
+export const newChainFx = (): ChainFx => ({ rot: 0, kx: 1, ky: 1, dy: 0, dx: 0, yaw: 0 })
+
+/**
+ * The signature move of `kind` at progress `u` (0..1): blends `pose` toward the move's pose into `out` (never aliases `pose`) and
+ * writes the body effect to `fx`. `odd` alternates the side on repeated moves. Pure and allocation-free; the envelope is zero at both
+ * ends so the move starts from and returns to the underlying air pose without a pop.
+ */
+export function chainMoveInto(kind: ChainMove, u: number, odd: boolean, pose: Pose, out: Pose, fx: ChainFx): Pose {
+  const b = bell(u)
+  const w = smooth(clamp01(Math.min(u / 0.25, (1 - u) / 0.3)))
+  const s = odd ? 1 : -1
+  fx.rot = 0
+  fx.kx = 1
+  fx.ky = 1
+  fx.dy = 0
+  fx.dx = 0
+  fx.yaw = 0
+  switch (kind) {
+    case 'swoop':
+      fx.rot = 0.5 * b
+      fx.kx = 1 + 0.08 * b
+      fx.ky = 1 - 0.05 * b
+      return lerpPoseInto(out, pose, SWOOP, w)
+    case 'ram':
+      fx.rot = 0.22 * b
+      fx.kx = 1 + 0.06 * b
+      fx.ky = 1 - 0.1 * b
+      return lerpPoseInto(out, pose, RAM, w)
+    case 'shoulder':
+      fx.rot = 0.34 * b
+      fx.dx = 1.2 * b
+      fx.kx = 1 + 0.1 * b
+      return lerpPoseInto(out, pose, SHOULDER_DASH, w * 0.9)
+    case 'turn':
+      // swings round to a three-quarter view and back (volumetric yaw, never a sliver), the lean sways with it
+      fx.rot = 0.28 * s * Math.sin(Math.PI * u)
+      fx.yaw = b
+      fx.kx = 1 - 0.2 * b
+      return lerpPoseInto(out, pose, TURN, w)
+    case 'horon':
+      fx.dy = -2.2 * b
+      fx.rot = 0.05 * s * Math.sin(Math.PI * 4 * u) * w
+      lerpPoseInto(out, pose, HORON, w)
+      out.arms[0][0] += 7 * Math.sin(u * Math.PI * 14) * w
+      out.arms[1][0] -= 7 * Math.sin(u * Math.PI * 14) * w
+      return out
+    case 'pirouette': {
+      // two spins: the body comes round to three quarters and back twice (volumetric yaw, width stays >= 78%, no mirror flip)
+      const sp = 0.5 - 0.5 * Math.cos(Math.PI * 4 * u)
+      fx.yaw = sp
+      fx.kx = 1 - 0.22 * sp
+      fx.dy = -1.6 * b
+      return lerpPoseInto(out, pose, PIROUETTE, w)
+    }
+    default:
+      return copyPose(out, pose)
+  }
 }

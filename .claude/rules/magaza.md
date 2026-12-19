@@ -100,3 +100,14 @@ Lina ve Teo (Avrupa Defteri yolcuları; `game/characters.ts`) Mağaza'nın tam y
 ve Lale Uktun'un, Ayaz Memo'nun havuzunu görür; setleri `uzuncarsi` (Defne), `yayla` (Ayaz), `atolye` (Lale), sırt yuvası boş kalır
 ki kendi eşyaları (tava, kemençe, boya çantası) görünsün. İlk açılış kutlaması `components/NewHero.tsx`,
 görüldü bilgisi `save.heroSeen` (buluta gider, birleşir). Yeni yolcu eklerken `tests/heroes.test.ts`'e bak.
+
+## Mağaza gezintisi (19 Aralık 2026, kullanıcı: "menüler daha kolay bulunsun, görsel şölen")
+
+Dört üst kategori (`lib/wardrobe.ts` `SHOP_CATEGORIES`): Öne Çıkan (Setler, Vitrin; 20 Aralık - 6 Ocak arası en üstte Yılbaşı, `isYilbasi(today)`),
+Kılık (Baş, Yüz, Sırt, Atkı), Görünüm (Saç, Ten ve Göz, Renkler, İfade, Duruş), Dolabım; altlarında hap şeridi alt sekmeler. Son bakılan sekme oturum içinde
+hatırlanır (`Shop.tsx` `lastTab`). Arama kutusu ad TR/EN, Türkçe büyük/küçük ve aksan duyarsız (`foldTr`, `searchCloset`). **Renkler:** Üst Rengi (`oc`) ve
+Alt Rengi (`bc`) yan yana, Hazır Kombinler (`COLOR_PRESETS`, ayrı satılmaz, `presetStatus`), Özel Renk (`CUSTOM_COLOR_AXES`: kilit eksen başına bir kez `lookKey(yolcu, eksen, 'ozel')`,
+`CUSTOM_COLOR_PRICE`; deneme parasız, kilit `buyBundle` içinde kombinin diğer eksikleriyle tek alımdır: `customLocksNeeded`). Kartlarda rozetler (Mühürlü, Yılbaşı, Yeni = yayın gününden 14 gün,
+Set Parçası), önizleme sahnesinde spot ışığı, Yakın/Tam Boy, Karşılaştır yan yana önce-sonra; Yılbaşı sezonunda sahnede hafif kar (`ShopBackdrop festive`, yalnız CSS, hareket azaltmada durgun).
+İlk açılışta bir kez 3 adımlık ipucu (`localStorage seksek:shopGuide`). Satın alma sesi mevcut `collect` olayıdır (`Game.tsx` `buyChime`). Ekran turu: `dukkan-*` senaryoları;
+Yılbaşı için `NOW=2026-12-23T12:00:00+03:00`.

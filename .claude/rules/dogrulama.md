@@ -2,6 +2,11 @@
 paths:
   - "scripts/degisen.ts"
   - "scripts/sehir-hizli.ts"
+  - "scripts/verify-parca.ts"
+  - "scripts/parca.ts"
+  - "scripts/verify-respawn.ts"
+  - "scripts/respawn-kapanis.ts"
+  - "scripts/solver-time.ts"
   - "scripts/verify-all.sh"
   - "scripts/kosucu.ts"
   - "scripts/tasarim-denetim.ts"
@@ -27,6 +32,7 @@ paths:
 |---|---|---|
 | Şehir haritası, metni, meydan yolu (yazarken, her turda) | `npx tsx scripts/sehir-hizli.ts <id ...>` | saniyeler |
 | Meydan yolu (yazarken) | `npx tsx scripts/verify-prelude.ts <id> --goster` | saniyeler |
+| Bir parça yazıldı (her parçadan hemen sonra) | `npx tsx scripts/sehir-hizli.ts <id> --parca <n>` (çözücü: tam + zayıf oyuncu) | saniyeler / dakika |
 | Harita bitti, kanıt | `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` | dakikalar |
 | Yalnız bir yanı (boss, toplananlar…) | `ADIMLAR=BOSS` / `ADIMLAR=REACH,ITEMS` ile aynı komut | daha kısa |
 | Kod (motor, arayüz, lib) | `npx tsx scripts/degisen.ts --plan` → `npm run test:degisen` | seçime göre |
@@ -53,6 +59,32 @@ halat ile `M` aynı parçada olmaz). Eşikler 136 doğrulanmış şehrin parça 
 bayrak boş sayılır) sütun sütun başka şehirlerle karşılaştırılır; aynı kaymada eşit giden bir uzanımın puanı yapının değiştiği sütun
 sayısıdır (uzun havuz ya da düz saçak ~1 puan). 10-19 = uyarı (ortak deyim olabilir, bak), 20+ = FAIL (kopya parça, 11. madde).
 Doğrulanmış şehirlerde en yüksek çift 15 (Şırnak/Hakkari); Kathmandu'dan 160 sütunluk bir parça kopyalansa 47 eder.
+
+## Parça parça doğrulama (`verify-parca`, 19 Aralık 2026)
+
+Yeni şehir yazılırken ağır doğrulama sondan önce tek tek parçalara bölünür; **önce her parça, en sonda bir kez `verify-all`**.
+`npx tsx scripts/sehir-hizli.ts <id> --parca <n>` hızlı adımları ve `n`. parçayı çözücüyle koşar (`--parca` tek başına: bütün parçalar);
+doğrudan `npx tsx scripts/verify-parca.ts <id> [n|hepsi] [--sure]`. Parça = `partStartsOf` (şehir dosyasındaki yol parçaları) + kapı ardındaki
+meydan yolu (çıkışta biter). **Sınır kuralı** (`scripts/parca.ts`): parça bayraktan bayrağa çözümlerin zinciridir; çözücü oyun başından
+gider, her çözüm ölünce doğulacak yerden (bayrak, varışındaki düğme/ayna/anahtar durumuyla) bir sonraki bayrağa dek koşar, parça sınırı
+sonraki parçanın ilk sütunundan önceki son bayraktır. Tek parça istenince önceki parçalar da yürünür (bayrakların taşıdığı bulmaca durumu
+gerekir: Floransa'da kule aynası arkadaki kapıyı açar; durum uydurulursa parça yanlış takılır). Tam fizik ve zayıf oyuncu (zıplama %5
+alçak, koşu %8 yavaş) ayrı yürünür. Tam harita çözümü yerine bayrak başına çözmenin nedeni: çözücünün makro hamleleri uzun bir zıplama
+zincirine ancak oyunun gerçekten koyduğu yerlerden (başlangıç, bayrak doğuşu) hizalanır; rastgele bir sütundan ayakta başlamak
+güvenilmez. Bölüm kuralları değişmez, yalnız harita parçalara bölünerek çözülür.
+
+**Altın süre**: `npx tsx scripts/solver-time.ts <id>` parçaları çözüp süreleri toplar (son satır yol parçaları toplamı ve meydan yolu dahil
+toplam; Oaxaca/Floransa'da tam harita yakınsamaz); süre ilk bulunan yolundur, `--en-iyi` her bayraktan bayrağa en kısa yolu arar (dakikalar, çok daha kısa süre verir). `--tam` eski kip: bütün haritayı çıkışa dek çöz. Süre, bayrak doğuşundan bir sonraki bayrağa dek
+çözümlerin toplamıdır (doğuşta oyuncu durarak başlar, taşınan ivme sayılır değil): tam haritadaki süreden farklı olabilir, her şehirde aynı kural.
+Eski SOLVER_TIME değerleriyle birebir tutmaz (Oaxaca 127 kayıtlı, parça toplamı ilk yolda 144,7; Floransa 120 kayıtlı, 108,4): yeni şehirde
+bu araçla ölç, eskiyi toplu değiştirme.
+
+**verify-respawn** her (bayrak, durum) çifti için oyuncuyu öldürüp yeniden doğurur ve yalnız SONRAKİ bayrağa (son bayraktan kapıya, kapıdan
+çıkışa) dek çözer; varılan (bayrak, düğme/anahtar durumu) çiftleri iş listesine girer (`scripts/respawn-kapanis.ts`). Her çift bir sonrakine,
+son çift çıkışa vardığı için "hangi bayrakta, hangi durumda doğarsa doğsun çıkışa varılır" kapanışla kanıtlanır. Bayrak atlanıp ileri bayrağa
+varılırsa o bayrağa eklenir; her bayrağa ve kapıya en az bir kez varılmalı. Plakası ya da anahtarı olmayan şehirde bayrak başına tek durum
+vardır (ilk varışta durur); plakalı şehirde ilk varıştan sonra `EXTRA` (150) açılım daha diğer durumlar için aranır (yalnız plaka/anahtar
+araya düşüyorsa). `AYRINTI=1` her çiftin açılım sayısını ve süresini stderr'e yazar. Çıktı biçimi eskisiyle aynı (`OK/FAIL … doğuş noktası a/b`).
 
 ## verify-all.sh (çözücülü kanıt)
 

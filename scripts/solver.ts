@@ -364,8 +364,15 @@ export interface SolveResult {
  * revisit: order 'time' ile anahtar başına en çok kaç varış saklanır (varsayılan 1).
  * speed en yüksek hızdan (dash 285) küçükse tahmin iyimser olmayabilir: daha hızlı biter, en iyi süreyi biraz kaçırabilir.
  */
-/** goal: çıkış yerine bu koşulu sağlayan ilk yere varmak yeter (yere basılı durumda sınanır); arama (x, y) noktasına yakın durumlardan açılır */
-export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boolean; budget?: number; start?: Snapshot; trace?: boolean; grabs?: boolean; goal?: { x: number; y: number; reached: (w: World) => boolean }; order?: 'time'; speed?: number; revisit?: number } = {}): SolveResult {
+/**
+ * segment: segment search for verify-respawn. A branch stops at the first checkpoint / gate arrival (or the exit) instead of running on
+ * to the exit, so the cost is one map part, not the rest of the map. After the first arrival the search keeps `extra` (default 600)
+ * more expansions to collect other arrival states (button on/off, key held) of the same flag; `arrivals` then lists them.
+ * With order 'time' the search is a shortest-time search that stops once no state can arrive earlier than the best arrival (`best`);
+ * aimAt + speed make it A* toward that point (the next flag) instead of Dijkstra.
+ */
+/** goal: çıkış yerine bu koşulu sağlayan ilk yere varmak yeter (yere basılı durumda sınanır); arama (x, y) noktasına yakın durumlardan açılır (aim false: ilerleme sırası, yalnız bitiş koşulu; sağda yüksek duvar aşılacaksa bu daha iyi) */
+export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boolean; budget?: number; start?: Snapshot; trace?: boolean; grabs?: boolean; goal?: { x: number; y: number; reached: (w: World) => boolean; aim?: boolean }; order?: 'time'; speed?: number; revisit?: number; segment?: { extra?: number }; aimAt?: { x: number; y: number } } = {}): SolveResult {
   const w = new World(level)
   w.enemies.length = 0
   w.turrets.length = 0
@@ -393,7 +400,10 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   if (opts.start) restore(w, opts.start)
   const arrivals: SolveResult['arrivals'] = []
   const arrive = (index: number) => {
-    if (!arrivals.some((a) => a.index === index && a.switchOn === w.switchOn && a.hasKey === w.hasKey && a.snap.chestOpen === w.chestOpen && a.snap.doorOpen === w.doorOpen)) arrivals.push({ index, switchOn: w.switchOn, hasKey: w.hasKey, snap: snapshot(w) })
+    const same = arrivals.find((a) => a.index === index && a.switchOn === w.switchOn && a.hasKey === w.hasKey && a.snap.chestOpen === w.chestOpen && a.snap.doorOpen === w.doorOpen)
+    if (!same) arrivals.push({ index, switchOn: w.switchOn, hasKey: w.hasKey, snap: snapshot(w) })
+    // order 'time': keep the earliest arrival per state (the fastest path to that flag)
+    else if (opts.order === 'time' && w.time < same.snap.time) same.snap = snapshot(w)
   }
   const start = snapshot(w)
   const links = new Map<Snapshot, { from: Snapshot; via: Macro }>()
@@ -408,9 +418,10 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   let best = Infinity
   const queue: (Snapshot & { pr?: number; k?: string })[] = [start]
   // hedefli tur: eksik kalan bir hedefe en yakın durumlar önce açılır
-  let target: { x: number; y: number } | null = opts.goal ?? null
+  let target: { x: number; y: number } | null = opts.goal && opts.goal.aim !== false ? opts.goal : null
   const pool: Snapshot[] = []
-  const toExit = (q: Snapshot) => (opts.speed ? Math.hypot(q.player.x - w.exit.x, q.player.y - w.exit.y) / opts.speed : 0)
+  const aim = opts.aimAt ?? w.exit
+  const toExit = (q: Snapshot) => (opts.speed ? Math.hypot(q.player.x - aim.x, q.player.y - aim.y) / opts.speed : 0)
   const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : target ? -Math.hypot(q.player.x - target.x, q.player.y - target.y) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40))
   const push = (q: Snapshot & { pr?: number }, keep = true) => {
     if (keep) pool.push(q)
@@ -452,6 +463,14 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   let gotKey = !w.keyBox
   let expanded = 0
   const t0 = Date.now()
+  const segExtra = opts.segment?.extra ?? 600
+  let firstAt = -1
+  // segment: once a flag / the gate is reached, states more than 8 tiles past it are dropped (they would only run on to later flags)
+  let segCap = Infinity
+  // other arrival states (button on / off, key held) only exist when a plate, key or chest lies between the start and the flag
+  const stateBetween = (x0: number) => w.plates.some((q) => q.x >= x0 - T && q.x <= segCap) || [w.keyBox, w.chestBox].some((b) => b && b.x >= x0 - T && b.x <= segCap)
+  const segX0 = w.player.x
+  const segDone = () => firstAt >= 0 && (expanded - firstAt >= segExtra || !stateBetween(segX0))
   const allDone = () => won && (opts.exitOnly || (stamp && charm && gotKey && picks.size === w.pickups.length && cps.size === w.checkpoints.length))
   const loop = (budget: number, done: () => boolean) => {
     let n = 0
@@ -468,6 +487,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
         if (opts.trace) holdPlates(w)
         const deaths = w.deaths
         const got: string[] = []
+        let arrivedNow = false
         runMacro(w, m, () => {
           for (const e of w.events) {
             if (opts.grabs) {
@@ -480,8 +500,16 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
             if (e.type === 'checkpoint') {
               cps.add(e.index)
               arrive(e.index)
+              arrivedNow = true
+              if (opts.segment && byTime) best = Math.min(best, w.time)
+              if (opts.segment && segCap === Infinity) segCap = (w.checkpoints.find((c) => c.index === e.index)?.x ?? w.player.x) + 8 * T
             }
-            if (e.type === 'warp') arrive(-1)
+            if (e.type === 'warp') {
+              arrive(-1)
+              arrivedNow = true
+              if (opts.segment && byTime) best = Math.min(best, w.time)
+              if (opts.segment && segCap === Infinity) segCap = (w.warp?.x ?? w.player.x) + 8 * T
+            }
             if (e.type === 'stamp') stamp = true
             if (e.type === 'charm') charm = true
             if (e.type === 'key') gotKey = true
@@ -499,8 +527,13 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
           won = true
           best = Math.min(best, w.time)
         }
+        if (opts.segment && (arrivedNow || hit)) {
+          if (firstAt < 0) firstAt = expanded
+          continue
+        }
         // yerde, halatta/teleferikte asılı, suda, termalde, uçuşta ya da kapıdan yeni çıkmış durum yeni dal olur (havada kalan olmaz)
         if (w.deaths > deaths || w.complete || !canBranch(w.player)) continue
+        if (w.player.x > segCap) continue
         if (mx(w.player.x) > mx(far.x)) far = { x: w.player.x, y: w.player.y }
         const ns = snapshot(w)
         const k = key(ns, w)
@@ -519,12 +552,12 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
       }
     }
   }
-  loop(opts.budget ?? 15000, byTime ? () => false : allDone)
+  loop(opts.budget ?? 15000, byTime ? () => false : opts.segment ? segDone : allDone)
   const goals = () =>
     opts.exitOnly
       ? !won ? [w.exit] : []
       : [...w.pickups.filter((p) => !picks.has(p.index)), ...w.checkpoints.filter((c) => !cps.has(c.index)), ...(!stamp && w.stampBox ? [w.stampBox] : []), ...(!charm && w.charmBox ? [w.charmBox] : []), ...(!gotKey && w.keyBox ? [w.keyBox] : []), ...(!won ? [w.exit] : [])]
-  for (const g of byTime ? [] : goals()) {
+  for (const g of byTime || opts.segment ? [] : goals()) {
     target = { x: g.x, y: g.y }
     queue.length = 0
     for (const q of [...pool]) push(q, false)
