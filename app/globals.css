@@ -123,9 +123,19 @@ input {
 .overlay-scroll::-webkit-scrollbar-thumb:hover { background: #d9a441; }
 .overlay-scroll::-webkit-scrollbar-button { display: none; height: 0; }
 
+/* Oyunun kökü ekranın gerçek görünür yüksekliğini doldurur (19 Aralık 2026). iOS ana ekran uygulamasında ve WKWebView'da
+   döndürmeden sonra sabit konumlu katmanların kutusu (inset: 0, 100%, 100dvh) görünür alandan ~56 px kısa kalabiliyor,
+   altta düz lacivert bant açılıyordu. `--app-h` lib/appHeight.ts'in ölçtüğü yüksekliktir (innerHeight, visualViewport,
+   iOS tam ekranda ekran ölçüsü); kök hiçbir zaman CSS kutusundan kısa olmaz. `contain: layout` kökü sabit konumlu
+   çocukların kutusu yapar: tuval, menü sahnesi, gölgeler ve tam ekran pencereler kökle birlikte uzar. Menü sahnesinin
+   dvh'ye bağlı ölçüleri de `--view-h`i kullanır (aynı yükseklik). */
+:root { --view-h: max(100vh, var(--app-h, 0px)); }
+@supports (height: 100dvh) { :root { --view-h: max(100dvh, var(--app-h, 0px)); } }
 .game-root {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: max(100%, var(--app-h, 100%));
+  contain: layout;
   touch-action: none;
   /* durum çubuğu şeridi düz koyu kalır; iOS'un kenar karartması düz renkte görünmez */
   background: #0c142b;
@@ -1376,7 +1386,7 @@ blockquote {
     display: block;
     position: absolute;
     inset: 0 0 auto;
-    height: clamp(198px, 100dvh - 490px, 70dvh);
+    height: clamp(198px, var(--view-h) - 490px, var(--view-h) * .7);
     overflow: hidden;
     opacity: 0;
     mask-image: linear-gradient(#000 56%, transparent);
@@ -1398,13 +1408,13 @@ blockquote {
   /* Seyir taşının yüzeyi çizimin tabanından %35 yukarıda. Aynı referans, ayakları
      ve temas gölgesini çok geniş ekranlarda da aynı basamakta tutar. */
   .cover-outlook {
-    --figure-height: min(71dvh, 55vw);
+    --figure-height: min(var(--view-h) * .71, 55vw);
     --standing: 49%;
     display: block;
     position: absolute;
     bottom: 0;
     right: 0;
-    width: min(65vw, 148dvh);
+    width: min(65vw, var(--view-h) * 1.48);
     aspect-ratio: 3;
     opacity: 0;
   }
@@ -1456,7 +1466,7 @@ blockquote {
     gap: 1em;
     color: #fff4d9;
     text-shadow: 0 2px 5px #100d1b, 0 0 16px #0a0c19;
-    font-size: clamp(13px, min(1.1vw, 1.8dvh), 26px);
+    font-size: clamp(13px, min(1.1vw, var(--view-h) * .018), 26px);
   }
   .cover-inscription img { width: 3.2em; height: 3.2em; }
   .cover-inscription strong {
@@ -1481,7 +1491,7 @@ blockquote {
 .cover-hero-tag { display: none; }
 @media (min-width: 761px) and (min-height: 501px) {
   .cover-hero-tag {
-    --w: min(65vw, 148dvh);
+    --w: min(65vw, var(--view-h) * 1.48);
     --stand: .49;
     position: fixed;
     z-index: 1;
@@ -1495,7 +1505,7 @@ blockquote {
     border-radius: 999px;
     background: #0f182cd9;
     box-shadow: inset 0 0 0 1px #ffd99a4d, 0 6px 16px -6px #000000b3;
-    font-size: clamp(13px, min(1vw, 1.7dvh), 20px);
+    font-size: clamp(13px, min(1vw, var(--view-h) * .017), 20px);
   }
   .cover-hero-tag button {
     width: 2em;
@@ -1513,7 +1523,7 @@ blockquote {
   .cover-hero-name small { font: 600 .8em/1.2 var(--font-mono); color: #e9b44c; }
 }
 @media (min-width: 761px) and (min-height: 501px) and (max-aspect-ratio: 4/3) {
-  .cover-outlook { --standing: 62%; --figure-height: min(68dvh, 49vw); }
+  .cover-outlook { --standing: 62%; --figure-height: min(var(--view-h) * .68, 49vw); }
   .cover-hero-tag { --stand: .62; }
   .cover-inscription { bottom: 4%; font-size: 13px; }
   .cover-inscription strong { font-size: 1.55em; }
@@ -1533,7 +1543,7 @@ blockquote {
   width: min(418px, 48vw);
   margin-inline: clamp(18px, 6vw, 145px) auto;
   display: grid;
-  gap: clamp(10px, 2dvh, 20px);
+  gap: clamp(10px, var(--view-h) * .02, 20px);
   text-shadow: 0 2px 5px #10142899;
 }
 /* Kartlar, yol ve yazılar birlikte büyür ama ölçülü (14 Aralık 2026, kullanıcı: "ana sayfa çok kocaman hissettiriyor"):
@@ -1544,11 +1554,11 @@ blockquote {
 }
 @supports (zoom: calc(100vw / 1px)) {
   @media (min-width: 1100px) and (min-height: 790px) {
-    .title-panel { --title-scale: clamp(1, min(100vw / 1600px, 100dvh / 1060px), 1.16); }
+    .title-panel { --title-scale: clamp(1, min(100vw / 1600px, var(--view-h) / 1060px), 1.16); }
   }
 }
 .cover-logo {
-  margin-bottom: clamp(12px, 2.4dvh, 28px);
+  margin-bottom: clamp(12px, var(--view-h) * .024, 28px);
   color: #fff6df;
   font: 700 clamp(60px, 4.8vw, 84px)/1 Georgia, 'Times New Roman', serif;
   letter-spacing: -.07em;
@@ -1755,10 +1765,10 @@ blockquote {
 @media (max-width: 760px) and (min-height: 501px) {
   .game-root[data-screen=title] .scene-shade > div { margin-bottom: 0; }
   .title-panel { width: min(100%, 442px); gap: 10px; margin-inline: auto; }
-  .title-scene .postcard-drift { bottom: auto; height: max(42dvh, calc(100dvh - 330px)); }
+  .title-scene .postcard-drift { bottom: auto; height: max(var(--view-h) * .42, calc(var(--view-h) - 330px)); }
   .title-scene img[data-cover] { object-position: 58% 8%; }
   .cover-shadow {
-    background: linear-gradient(0deg, #0e1427 0%, #121a30 calc(100% - max(42dvh, 100dvh - 330px)), #0e1427c9 calc(100% - max(32dvh, 100dvh - 442px)), transparent 88%),
+    background: linear-gradient(0deg, #0e1427 0%, #121a30 calc(100% - max(var(--view-h) * .42, var(--view-h) - 330px)), #0e1427c9 calc(100% - max(var(--view-h) * .32, var(--view-h) - 442px)), transparent 88%),
       linear-gradient(90deg, #10132b54, transparent 68%);
   }
   .cover-logo { margin-bottom: 14px; font-size: clamp(52px, 14vw, 70px); }

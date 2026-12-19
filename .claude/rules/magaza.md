@@ -63,6 +63,14 @@ içindir: `game/heroTurn.ts` `drawHeroTurn`; yüz portrenin parçalarından (`po
 çizimden (`heroDraw.ts` `drawBackGear`). Oyundaki karakter yan görünüşte kalır, yalnız yön değiştirirken bir an önden görünür (`.claude/rules/cizim.md` "Dönüş hacimlidir"). Yeni aksesuar ya da görünüm eklerken dört görüşte de bak.
 Karakter galerisinde yazısız orijinal çizim indirilir. Mağazada saç, atkı ve satın alınan parçalar canlı çizimle gösterilir.
 Portrelerin ilk karesi önbellekte (`components/Portrait.tsx`): sekme geçişinde boş kare yok.
+**Başlık saça oturur. Değişti (19 Aralık 2026, kullanıcı: "şapkalar saça tam oturmuyor, özellikle kadınlarda").** Eskiden başlık sabit kaydırmayla
+(`fringe` ise 2 birim yukarı) kafatası boyunda çiziliyordu: kabarık saçta tepede tünüyor, topuz kayboluyor, küt saçın yanları kenarın üstüne
+taşıyordu. Şimdi `COVERS_HEAD` başlıklar için `game/hairDraw.ts` `hatSeat(id, ön saç, arka saç, yan mı)` saç hacminden bir oturuş verir
+(`SEAT_FRONT` / `SEAT_SIDE` / `SEAT_BACK_*` saçın genişliği; `k` büyütme, `dx/dy` kayma, `line` saçın kırpıldığı hat): başlık `seatHat` ile
+(orta, kenar) çevresinde büyür, saç `clipUnderHat` ile hattın üstünde kırpılır, tepe topuzu ve yüksek kuyruk ensede alçak topuza / kuyruğa
+döner (`drawHairBack(..., hat)`, portre `hairBehind`, dönen önizlemenin arka görüşü). Kenarlı ya da yana yatık başlıkta taç tabanı kenardan
+aşağıdadır: `HAT_LINE` başlığa özgü hat ve eğimi yazar (yazılmazsa varsayılan). Oyun, portre, dönen önizleme aynı tabloyu kullanır.
+Yeni başlık ya da saç eklerken föye bak: `node scripts/art/hats.cjs [çıktı] [--yan|--portre] [--yakin] [--kilik=a,b] [--baslik=x,y]`.
 
 **Günün Vitrini ve ödül atkıları (3 Aralık 2026).** Mağaza'nın ilk sekmesi "Vitrin": `vitrinFor(gün, yolcu)` her gün yolcu başına iki indirimli öğe (%35; aksesuar fiyatı ≥ 5,
 görünüm ≥ 3, mühürlü yok, art arda iki gün aynısı yok). Alım `Game.tsx` `buyDeal`: `owned` + `odul['v:<gün>:<yolcu>']` biti; `walletOf` tam fiyatı düşer, fark `dealRefund` ile

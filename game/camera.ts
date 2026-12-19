@@ -55,10 +55,37 @@ export const CAM = {
   poiNear: 10,
   /** boss dövüşünde kadraj, karakterle boss'un ortası şimdiki kadrajın ortasından ekranın bu oranı kadar kaymadıkça durur */
   bossWindow: 0.1,
+  /** boss ölü bölgesinin yumuşak yaklaşımı (sn başına kalan oran): pencereyi aşan kısım ~0,15 sn'de izlenir */
+  bossSoft: 0.001,
   /** boss bitince yaydan birinci dereceden takibe karışarak geçiş süresi (sn): kadrajın hızı tek karede sıçramaz */
   bossExit: 0.6,
   /** uzak yeniden doğuşta / portalda kadraj kesilir, bu süre (sn) boyunca karartıdan açılır */
   cutFade: 0.28,
+  /** dikey ölü bölge (dünya pikseli): inişte basılan yükseklik kadraj yüksekliğinden bu kadar sapmadıkça kadraj inip çıkmaz;
+   *  sapma bunu aşınca yalnız aşan kısım izlenir (basamak dizisinde her basamakta aynı küçük adım, düz yolda hiç) */
+  feetWin: 12,
+  /** dikey hedefin ön süzgeci (sn başına kalan oran, ~0,1 sn): hedef bir anda değişince (iniş, suya giriş, iniş kuralı)
+   *  kadrajın ivmesi sıçramaz, yay hedefe yumuşak girer (19 Aralık 2026, ikinci tur: jerk sınırı) */
+  preKeep: 0.00005,
+  /** düşüşte ve bant dışında ön süzgeç bu kadar çevik (~0,018 sn): karakterin gerisinde kalınmaz */
+  preAgile: 1e-24,
+  /** tersine bakış ayrıca karakter yeni yöne bu kadar (dünya pikseli) yol almadıkça bakış payını döndürmez: ileri-geri
+   *  tıkırdatınca kadraj sallanmaz (ikinci tur) */
+  turnDist: 20,
+  /** ya da tersine bakış bu kadar (sn) sürerse yol almadan da döner (yerinde dönüp geriye bakmak) */
+  turnLong: 0.45,
+  /** yatay hedef bir karede ekranın bu oranından (ve `jumpV` px/sn'lik yoldan) fazla sıçrarsa (yakın doğuş, ışınlanma)
+   *  yatay takip yaya karışır: kadrajın hızı tek karede sıçramaz */
+  softGap: 0.12,
+  jumpV: 1500,
+  /** iniş kuralı: aşağıdaki iniş yeri ekranın en az bu oranının (ya da yürüyüş çizgisinin `landPad` altının) üstünde */
+  landLine: 0.82,
+  /** iniş kuralı rampasının kademe sabiti (approach keep): iki kademe toplam ~0,18 sn (1e-17 ve 1e-20 denendi: düşüşte aynı, yaylı bölümde Hz farkı büyüyor) */
+  landRamp: 1e-14,
+  /** derin iniş payının çevikliğe karışma sabiti: ~0,04 sn (uzun düşüşte iniş yeri ilk anda da görünsün; daha yavaşı denendi,
+   *  "altta %45" testi düşüyor) */
+  dropRamp: 1e-30,
+  landPad: 0.12,
 } as const
 
 /** Kameranın kare arası durumu: konum ve yumuşatılmış takip payları */
@@ -90,6 +117,8 @@ export interface CamState {
   svy?: number
   /** bakış payının hız kısmının hafızası (px/sn): durunca korunur, yeniden koşunca ya da dönünce yenilenir */
   run?: number
+  /** hafızanın ait olduğu bakış yönü */
+  runDir?: number
   /** yumuşatılmış tırmanış (0..1): halat, duvar, baca; sıçrama başında kadraj oynamaz */
   climb?: number
   /** dikey takip çevik mi (0..1, yumuşak): karakter bandın dışında */
@@ -97,6 +126,44 @@ export interface CamState {
   /** bulmaca ögesinin kadraja çekme payı (dünya pikseli, yumuşatılmış) */
   poiX?: number
   poiY?: number
+  /** kadrajın dikey çapası (ayak yüksekliği): basılan yükseklik `CAM.feetWin` ölü bölgesiyle izlenir */
+  fy?: number
+  /** son fizik adımındaki basılan yükseklik ve yerde miydi (binilen platformla sürekli iniş çıkış ölü bölgeye takılmaz) */
+  lastFeet?: number
+  lastOn?: boolean
+  /** ters yöne dönüşün başladığı yer (karakter ortası, dünya pikseli) */
+  turnX?: number
+  /** ön süzgeçten geçmiş dikey ve yatay (yalnız yaylı takipte) hedef */
+  fty?: number
+  ftx?: number
+  /** yumuşatılmış kadraj oranı (suya girip çıkınca hedef sıçramaz) */
+  rel?: number
+  /** baca ortası (yumuşatılmış, dünya pikseli) ve bacada kadrajın ona yaslanma payı (0..1) */
+  chimX?: number
+  chimK?: number
+  /** zıplayış aynı yüksekliğe dönüyor (0..1, yumuşak): üst bant gevşer */
+  loose?: number
+  /** bir önceki karenin yatay hedefi (sıçrama algısı) */
+  lastTx?: number
+  /** son tam `observe` çağrısının dünya saati (gevşek bant fizik adımı aralığıyla yumuşar) */
+  obsAt?: number
+  /** son değdiği yer zemin miydi (duvar, halat, su değil) */
+  fromGround?: boolean
+  /** fizik adımında observe çağrılıyor mu (render.ts capture, kamera izi) */
+  stepped?: boolean
+  /** havaya zıplayarak mı çıktı (kenardan yürüyerek düşüşte false); yerde tanımsız */
+  leap?: boolean
+  /** derin inişe düşüş (0..1, zıplayışta basılan yüksekliğin altına inildikçe): dikey takip çevikleşir */
+  drop?: number
+  /** derin iniş payı (0..1), fizik adımında yumuşatılmış (`dropRamp`) */
+  deep?: number
+  /** iniş kuralının girişi (0..1): iki kademeli zaman rampası, fizik adımında (`landRamp`) */
+  landA?: number
+  landK?: number
+  /** iniş kuralı açık mı (fizik adımında) */
+  landOn?: boolean
+  /** kenardan yürüyerek derin düşüşün anlık çekiş payı (fizik adımında) */
+  walkDeep?: number
 }
 
 /** Üstel yaklaşım: kaç karede çağrılırsa çağrılsın aynı sürede aynı yere varır. */
@@ -270,25 +337,94 @@ export function frameShape(vw: number, vh: number): { anchor: number; leadFrac: 
  * kaçıyor, kadraj 960 Hz'dekinden 40-130 px farklı yola giriyordu (kamera izi). Bu yüzden fizik adımında da çağrılır
  * (`Renderer.capture`, her `w.step`ten önce) ve aynı durumla iki kez çağrılması bir şey değiştirmez: her Hz'de aynı yol.
  */
-export function observe(w: World, cam: CamState, vw: number) {
+export function observe(w: World, cam: CamState, vw: number, frame = false) {
   const p = w.player
   // yüzerken ve halatta asılıyken de yüksekliğe bağlı: dalış ve tırmanış boyunca kadraj karakterle iner çıkar
   const onGround = p.grounded || p.wallDir !== 0 || p.dead || p.swim || !!p.hang
-  if (onGround || cam.feet === undefined) cam.feet = p.y + p.h
+  const feet = p.y + p.h
+  if (onGround || cam.feet === undefined) cam.feet = feet
+  // Kadraj çapası (ikinci tur): yüzerken, halatta, duvarda ve binilen platformda sürekli izlenir (ölü bölge orada adım adım
+  // sıçratırdı); inişte ve basamakta ölü bölgeyle, yalnız `feetWin`i aşan kısım (düz yolda zıplayıp aynı yere inmek hiç
+  // oynatmaz). Çapa ve kalkış biçimi yalnız fizik adımındaki konumla güncellenir: çizilen karenin ara değerli konumu inişte
+  // birkaç piksel yukarıda kalıyor, çapayı Hz'e göre farklı yere koyuyordu. Adımda hiç çağrılmayan basit döngüde karede güncellenir
+  if (!frame) cam.stepped = true
+  const full = !frame || !cam.stepped || cam.fy === undefined
+  if (full && (cam.fy === undefined || p.dead)) cam.fy = feet
+  else if (full && onGround) {
+    // bir önceki adımda da yerdeyse ve az kımıldadıysa (platform, yüzme, halat, duvarda kayma) çapa birlikte kayar
+    let fy = cam.fy ?? feet
+    if (cam.lastOn && cam.lastFeet !== undefined && Math.abs(feet - cam.lastFeet) < 3) fy += feet - cam.lastFeet
+    cam.fy = Math.max(feet - CAM.feetWin, Math.min(feet + CAM.feetWin, fy))
+  }
+  if (full) {
+    cam.lastOn = onGround
+    if (onGround) cam.lastFeet = feet
+    // havaya nasıl çıktı: zıplayarak (yay, duvar, dash dahil yukarı) mı, kenardan yürüyerek mi
+    if (onGround) cam.leap = undefined
+    if (onGround) cam.fromGround = p.grounded
+    else cam.leap ??= p.vy < -50
+    // gevşek üst bant fizik adımında karar verilir ve yumuşar: çizilen karenin ara değerli konumu iniş tahminini, kare
+    // aralığıyla tutulan karar da yumuşamayı Hz'e göre değiştiriyordu (yaylı bölümde 30/60/120 Hz arasında 16 px)
+    const want = looseWant(w, cam.feet, cam.fromGround)
+    const sdt = cam.obsAt === undefined ? 0 : Math.max(0, w.clock - cam.obsAt)
+    cam.obsAt = w.clock
+    cam.loose = cam.loose === undefined ? want : approach(cam.loose, want, sdt, want > cam.loose ? 1e-4 : 0.01)
+    // İniş kuralının çekiş payı (followTarget) zamana bağlı yumuşak girer: iki kademeli rampa ~0,18 sn. Eskiden pay `vy/150`
+    // ve zıplayıştan sonra basılan yüksekliğin altına inişle (`below0`, 300 px/sn düşüşte ~0,1 sn) birden kalkıyordu; hedef
+    // 0,1 sn'de 120 px kayıyor, Şırnak masaüstünde düşüş sarsıntısı 17 → 33 bin px/sn³ (inceleme). Kural bitince (iniş) hemen
+    // sıfır: çapa o anda inişe geçer, çekiş sürerse kadraj aşar. Derin iniş payı çevikliğe kısa bir rampayla (`dropRamp`) karışır
+    const landAt = p.vy > 0 ? landingY(w) : null
+    const on = landAt !== null && landAt > cam.feet + T
+    cam.landOn = on
+    cam.walkDeep = 0
+    if (!on) {
+      cam.landA = 0
+      cam.landK = 0
+      cam.deep = 0
+    } else {
+      // zıplayıştan sonra çekiş basılan yüksekliğin altına inildikçe (boşluk üstünden atlayışta kadraj boşluğa inip çıkmasın);
+      // iniş derinse (5 karo ve aşağısı) tepe noktasından: tahmin artık dash ya da duvarla değişmez, beklemek çekişi 0,1 sn'ye
+      // sıkıştırıyordu
+      const deep = Math.max(0, Math.min(1, (landAt - cam.feet - 2 * T) / (3 * T)))
+      const lk = cam.leap ? Math.max(deep * Math.min(1, p.vy / PHYS.fallMax), Math.min(1, (feet - cam.feet) / (2 * T))) : 1
+      cam.landA = approach(cam.landA ?? 0, lk, sdt, CAM.landRamp)
+      cam.landK = approach(cam.landK ?? 0, cam.landA, sdt, CAM.landRamp)
+      cam.deep = approach(cam.deep ?? 0, deep * lk, sdt, CAM.dropRamp)
+      // kenardan yürüyerek derin düşüşte çekiş baştan tam (iniş yeri düşüşün ilk anında da görünsün; ön süzgeç yumuşatır)
+      if (!cam.leap) cam.walkDeep = deep
+    }
+  }
   // ölü bölge hedefe uygulanır, kameraya değil: çapa karakter ortası pencereden çıkınca onu izler (ufak ileri geri
   // adımlar kadrajı oynatmaz)
   const pcx = p.x + p.w / 2
   const win = vw * CAM.window
   cam.anchor = cam.anchor === undefined ? pcx : Math.max(pcx - win, Math.min(pcx + win, cam.anchor))
   // yön: yalnız tersine bakış turnHold sürdüyse (ya da karakter o yöne gerçekten gidiyorsa) döner; süre dünya saatiyle
+  // ikinci tur: tersine bakış ayrıca yeni yönde `turnDist` yol ister (ya da `turnLong` sürmeli): ileri-geri tıkırdatma kadrajı
+  // sallamaz (eskiden 0,18 sn'lik sağ-sol telefonda dakikada 120 yatay yön değişimi)
   if (cam.dir === undefined) cam.dir = p.facing
   if (p.facing !== cam.dir) {
     cam.dirAt ??= w.clock
-    if (w.clock - cam.dirAt >= CAM.turnHold || (Math.sign(p.vx) === p.facing && Math.abs(p.vx) > 30)) {
+    cam.turnX ??= pcx
+    const held = w.clock - cam.dirAt
+    if ((held >= CAM.turnHold && (pcx - cam.turnX) * p.facing >= CAM.turnDist) || held >= CAM.turnLong) {
       cam.dir = p.facing
       cam.dirAt = undefined
+      cam.turnX = undefined
     }
-  } else cam.dirAt = undefined
+  } else {
+    cam.dirAt = undefined
+    cam.turnX = undefined
+  }
+}
+
+/** Gevşek üst bant isteniyor mu: havadaki zıplayış basılan yüksekliğe (ya da yukarıya) inecek ve yerden kalkmış
+ * (bacada ve duvardan sekişte tırmanış izlenir) */
+function looseWant(w: World, anchor: number, fromGround: boolean | undefined): number {
+  const p = w.player
+  const air = !p.grounded && !p.hang && p.wallDir === 0 && !p.swim && !p.dead
+  const back = air ? landingY(w) : null
+  return back !== null && back <= anchor + T && fromGround !== false && !inChimney(w) ? 1 : 0
 }
 
 /**
@@ -308,14 +444,19 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // bakış payı ekrana orantılı ve dönüşte yumuşakça (yayla) kayar
   // bacada (iki yan duvar) yön sık değişir ve yan boşluk zaten dar: bakış payı küçülür, kadraj yana savrulmaz
   const lead = vw * shape.leadFrac * (calm ? 0.5 : 1) * (inChimney(w) ? 0.3 : 1)
-  if (cam) observe(w, cam, vw)
+  if (cam) observe(w, cam, vw, true)
   const dir: number = cam?.dir ?? p.facing
   // hız payı: koşarken hızla büyür, durunca geri çekilmez (eskiden her duruşta kadraj 5-8 px geri tepiyordu, dur-kalk yolda
   // ileri geri gidip geliyordu; 19 Aralık 2026, kamera izi): o yöndeki en yüksek hız tutulur, ters yöne koşunca yenilenir
+  // ikinci tur: hafıza kararlı bakış yönüne bağlı; ters yöne kısa koşu (ileri-geri tıkırdatma) hafızayı çevirmez, yön dönünce yenilenir
   let run = vx
   if (cam) {
-    const mem = cam.run ?? vx
-    run = cam.run = Math.abs(vx) >= Math.abs(mem) || (Math.abs(vx) > 30 && Math.sign(vx) === -Math.sign(mem)) ? vx : mem
+    if (cam.runDir !== dir) {
+      cam.run = Math.sign(vx) === dir ? vx : 0
+      cam.runDir = dir
+    }
+    const mem = cam.run ?? 0
+    run = cam.run = Math.sign(vx) === dir && Math.abs(vx) >= Math.abs(mem) ? vx : mem
   }
   // önünde engel varsa bakış payı büyür (yumuşakça): atlanacak yer kadraja girer
   const wantLead = Math.max(-vw * 0.25, Math.min(vw * 0.25, (dir * lead + run * CAM.leadVel * (lead / CAM.lead)) * (1 + CAM.hazardLead * hazardAhead(w))))
@@ -329,6 +470,15 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   }
   const feet = p.y + p.h
   const anchor = cam?.feet ?? feet
+  // kadraj yüksekliği ölü bölgeli çapadan (observe): basamakta ve küçük yükseklik farkında kadraj oynamaz
+  // (fizik adımında güncellenir; çizilen karede aynı kural ara değerli konuma saklamadan uygulanır: sürekli harekette
+  // çapa bir adım geride kalıp testere dişi çizmesin)
+  let base = cam?.fy ?? anchor
+  if (cam?.fy !== undefined && !p.dead) {
+    const on = p.grounded || p.wallDir !== 0 || p.swim || !!p.hang
+    if (on && cam.lastOn && cam.lastFeet !== undefined && Math.abs(feet - cam.lastFeet) < 3) base += feet - cam.lastFeet
+    if (on) base = Math.max(feet - CAM.feetWin, Math.min(feet + CAM.feetWin, base))
+  }
   // tırmanış: halat ve duvar hemen, baca ve hızlı yükseliş yumuşak; sıçrama başında kadraj yukarı oynamaz
   const hold = p.hang === 1 || (p.wallDir !== 0 && p.vy < 40 && !p.dead)
   const chimney = !p.dead && p.vy < -60 && inChimney(w)
@@ -345,8 +495,11 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   const look = lookDown(w, vh, cam?.feet) - vh * CAM.climbUp * climb
   if (cam) cam.look = cam.look === undefined ? look : approach(cam.look, look, dt, CAM.lookKeep)
   // under water the frame centres a little (the dive and the surface both stay in view)
-  const rel = p.swim ? Math.min(shape.anchor, 0.55) : shape.anchor
-  let ty = anchor - p.h / 2 - vh * rel + (cam?.look ?? look)
+  // (smoothed: entering or leaving water used to move the target by ~18% of the screen in one frame)
+  const relWant = p.swim ? Math.min(shape.anchor, 0.55) : shape.anchor
+  if (cam) cam.rel = cam.rel === undefined ? relWant : approach(cam.rel, relWant, dt, 0.02)
+  const rel = cam?.rel ?? relWant
+  let ty = base - p.h / 2 - vh * rel + (cam?.look ?? look)
   // karakter ekranın üst ve alt bandı arasında kalsın; hızlı düşerken alt bant yukarı çekilir (ineceği yer görünsün)
   const pc = p.y + p.h / 2
   // The pull only applies once the fall is really below the last standing height (a jump that lands back on the same
@@ -359,20 +512,42 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   const band = Math.min(rel + 0.17, 0.9)
   const minTy = pc - vh * (band - (band - 0.5 + 0.02 * shape.short) * fallAmt)
   // upper band: desktop 0.28 from the top (a normal jump or an upward dash stays inside it), portrait 0.19, wide phone 0.44
-  const maxTy = pc - vh * Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
+  // İkinci tur: zıplayış basılan yüksekliğe (ya da yukarıya) inecekse üst bant gevşer: kadraj zıplayışın tepesine gidip geri
+  // dönmez (masaüstünde dikey yön değişimlerinin çoğu havadaydı). Karakter yine ekranın üst %10'unun altında kalır
+  const loose = cam?.loose ?? looseWant(w, anchor, cam?.fromGround)
+  const top = Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
+  const maxTy = pc - vh * (top + (0.1 - top) * loose)
   const raw = ty
   ty = Math.max(minTy, Math.min(maxTy, ty))
+  // bant dışı mı: yalnız bant sınırına bakılır. İkinci tur: eskiden iniş kuralının çekişi de "dışarıda" sayılıyor, üstüne bir de
+  // hıza göre öne gidiş biniyordu; boşluk üstünde dash'li geçişte kadraj inip çıkıyordu
+  const out = Math.abs(raw - ty) > 2 ? 1 : 0
   // düşüşte ineceği yer kadrajda: iniş ekranın alt %18'inin üstünde kalır (karakter en çok %20'ye dek yukarı itilir).
   // Basılan yükseklikten aşağıdaysa (aşağı iniş) hedef inişe göre kurulur; yukarıdaki platforma atlayış etkilenmez
-  const land = p.vy > 0 ? landingY(w) : null
-  if (land !== null && land > anchor + T) {
-    const want = land + T * 0.5 - vh * 0.82
-    ty = Math.max(ty, Math.min(pc - vh * 0.2, want))
+  // İkinci tur: kural düşüşün ilk ~0,18 sn'sinde zamana bağlı yumuşakça devreye girer (`landK`, observe; eskiden tepe noktasında
+  // ve dash bitince tek karede hedef sıçrıyordu) ve çizgi yürüyüş çizgisinin `landPad` altından yukarı çıkmaz: alçak çizgide bir karo aşağı iniş zaten
+  // görünür, kadrajı oynatmaz
+  // kuralın açık olup olmadığı ve payı fizik adımında (observe): çizilen karenin ara değerli konumu sınırda kuralı Hz'e göre
+  // farklı karede açıp kapatıyordu
+  const land = (cam ? cam.landOn : true) && p.vy > 0 ? landingY(w) : null
+  let pull = 0
+  if (land !== null && (cam !== undefined || land > anchor + T)) {
+    const want = land + T * 0.5 - vh * Math.max(CAM.landLine, Math.min(0.92, shape.anchor + CAM.landPad))
+    // derin iniş (3 karodan aşağı): kural ve çevik takip düşüşün başından (yoksa düşüşün ilk anında iniş yeri ekranın
+    // altında kalıyordu); sığ inişte kural düşüş hızıyla yumuşakça girer
+    // Zıplayıştan sonra (boşluk üstünden atlayış, dash'li geçiş) kural yalnız basılan yüksekliğin altına inildikçe girer:
+    // tahmin edilen iniş dash ya da duvarla değişebilir, kadraj boşluğa inip geri çıkmasın (ikinci tur)
+    const deep = Math.max(0, Math.min(1, (land - anchor - 2 * T) / (3 * T)))
+    const k = cam ? Math.max(cam.walkDeep ?? 0, cam.landK ?? 0) : Math.max(deep, Math.min(1, p.vy / 150))
+    pull = (Math.max(ty, Math.min(pc - vh * 0.2, want)) - ty) * k
   }
+  ty += pull
+  // çeviklik (stepCamera) derin iniş payını sürekli karışımla alır: tahmin karo karo değişince tek karede 0'dan 1'e sıçramaz.
+  // Çekişin kendisi anlık kalır: ön süzgeç onu yumuşatır, gecikirse uzun düşüşün ilk anında iniş yeri ekranın altında kalıyordu
+  if (cam) cam.drop = cam.deep ?? 0
   // bandın dışına çıkan karakteri kamera çevik izler ve hızına göre önden gider (bacada tepeye yapışmaz). Hız yumuşatılmış
   // (feedKeep): inişte hız bir anda sıfırlanınca hedef 45 px geri sıçrıyor, kadraj aşağı gidip geri tepiyordu
   if (cam) {
-    const out = Math.abs(raw - ty) > 2 ? 1 : 0
     cam.chase = cam.chase === undefined ? out : approach(cam.chase, out, dt, 0.002)
     const vy = Math.max(-PHYS.jumpV, Math.min(PHYS.fallMax, p.vy))
     // hızlanırken çabuk (bacada yükselişe yetişir), yavaşlarken ve inişte yavaş (hedef geri sıçramaz)
@@ -380,7 +555,34 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
     cam.svy = approach(prev, vy, dt, Math.abs(vy) > Math.abs(prev) && Math.sign(vy) !== -Math.sign(prev) ? CAM.feedRise : CAM.feedKeep)
     ty += cam.svy * CAM.chaseFeed * cam.chase * (calm ? 0.5 : 1)
   }
-  return [(cam?.anchor ?? p.x + p.w / 2) - vw / 2 + (cam?.lead ?? wantLead), ty]
+  // bacada kadraj iki duvarın ortasına yaslanır: duvardan duvara sekerken yatay kadraj sağa sola gitmez (ikinci tur: bacada
+  // telefonda dakikada 90-116 yatay yön değişimi). Orta ve yaslanma payı yumuşak: bacaya girip çıkarken kadraj kaymaz
+  let ax = cam?.anchor ?? p.x + p.w / 2
+  if (cam) {
+    const mid = chimneyMid(w)
+    const want = mid === null ? 0 : 1
+    cam.chimK = cam.chimK === undefined ? want : approach(cam.chimK, want, dt, want > cam.chimK ? 0.002 : 0.05)
+    // bacada değilken orta karakterin çapasına döner: eski bir bacanın ortası kadrajı geri çekmez
+    cam.chimX = cam.chimX === undefined ? (mid ?? ax) : approach(cam.chimX, mid ?? ax, dt, 0.01)
+    ax += (cam.chimX - ax) * cam.chimK
+  }
+  return [ax - vw / 2 + (cam?.lead ?? wantLead), ty]
+}
+
+/** Bacanın ortası (dünya pikseli): karakter hizasında iki yanında (4 karo içinde) duvar varsa iki duvarın arası, yoksa null */
+export function chimneyMid(w: World): number | null {
+  const p = w.player
+  if (p.dead || p.grounded || !inChimney(w)) return null
+  const cy = Math.floor((p.y + p.h / 2) / T)
+  const cx = Math.floor((p.x + p.w / 2) / T)
+  let l = -1
+  let r = -1
+  for (let d = 0; d <= 4 && (l < 0 || r < 0); d++) {
+    if (l < 0 && w.isSolid(cx - d, cy)) l = cx - d
+    if (r < 0 && w.isSolid(cx + d, cy)) r = cx + d
+  }
+  if (l < 0 || r < 0 || r - l < 2) return null
+  return ((l + 1) * T + r * T) / 2
 }
 
 /**
@@ -446,7 +648,7 @@ export function poiShift(w: World, tx: number, ty: number, vw: number, vh: numbe
  * Karakter her zaman kadrajda kalır (eskiden sığmayınca boss kenarda tutulup karakter telefonda karelerin %25'inde ekranın
  * kenar bandına, kimi zaman dışına itiliyordu).
  */
-export function bossFrame(w: World, vw: number, vh: number, camX?: number): [number, number] | null {
+export function bossFrame(w: World, vw: number, vh: number, camX?: number, dt?: number): [number, number] | null {
   // iki boss varsa (Co-op Boss Kapışması) oyuncuya en yakın ayaktaki
   const live = [w.boss, w.boss2].filter((x): x is NonNullable<typeof x> => !!x && x.state !== 'sleep' && x.state !== 'down')
   const b = live.sort((a, c) => Math.abs(a.x - w.player.x) - Math.abs(c.x - w.player.x))[0]
@@ -458,7 +660,16 @@ export function bossFrame(w: World, vw: number, vh: number, camX?: number): [num
   const cap = PHYS.run * 1.15
   // ortanın biraz karakter tarafı: koşunun gittiği yer de görünsün
   let tx = (pcx + bcx) / 2 + Math.max(-cap, Math.min(cap, p.vx)) * 0.06 - vw / 2
-  if (camX !== undefined) tx = Math.max(tx - vw * CAM.bossWindow, Math.min(tx + vw * CAM.bossWindow, camX))
+  if (camX !== undefined && dt !== undefined) {
+    // İkinci tur: yumuşak ölü bölge. Tutulan hedef ortaya pencere kenarında birden değil yumuşakça yürümeye başlar (eskiden
+    // pencere kenarında kadraj birden yürümeye başlıyordu: "kaba" ±%10). Süreye bağlı (approach)
+    const win = vw * CAM.bossWindow
+    const e = tx - camX
+    const u = Math.abs(e)
+    // pencerenin %60'ına dek hiç, %60-140 arasında yumuşak (karesiyle), sonra aşan kadar: türevi sürekli, ortada kıpırtı yok
+    const d = u < 0.6 * win ? 0 : u < 1.4 * win ? (u - 0.6 * win) ** 2 / (1.6 * win) : u - win
+    tx = camX + Math.sign(e) * d * (1 - Math.pow(CAM.bossSoft, dt))
+  } else if (camX !== undefined) tx = Math.max(tx - vw * CAM.bossWindow, Math.min(tx + vw * CAM.bossWindow, camX))
   if (Math.abs(pcx - bcx) + m * 2 <= vw) tx = Math.max(Math.max(pcx, bcx) + m - vw, Math.min(Math.min(pcx, bcx) - m, tx))
   else tx = bcx < pcx ? bcx - m : bcx + m - vw
   // arenanın dışına fazla taşmasın (duvarlar görünür kalır); arena ekrandan darsa ortalanır
@@ -515,9 +726,11 @@ export function cutTarget(w: World, cam: { x: number; y: number }, vw: number, v
 
 /** Bir karelik kamera adımı: hedefi seçer, saate bağlı yay ile yaklaşır, sınıra çeker. `calm`: azaltılmış hareket. */
 export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: number, calm = false) {
+  // kadraj sınır dışından başlarsa (ilk kare) önce sınıra: hız hesabı ve yay sınırın ötesindeki yerden kalkmasın
+  ;[cam.x, cam.y] = clampCam(w, cam.x, cam.y, vw, vh)
   // ölü bölge tutulan hedefe uygulanır (akicilik.md: kameraya değil hedefe); kameraya bağlıyken yay geri çekmiyor,
   // kadraj kalan hızıyla kayıyor ve sönüm kare süresine bağlı kalıyordu (19 Aralık 2026, inceleme)
-  const boss = bossFrame(w, vw, vh, cam.bossTx ?? cam.x)
+  const boss = bossFrame(w, vw, vh, cam.bossTx ?? cam.x, dt)
   cam.bossTx = boss ? boss[0] : undefined
   let [tx, ty] = boss ?? followTarget(w, vw, vh, cam, dt, calm)
   if (!boss && !calm) {
@@ -540,22 +753,51 @@ export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: 
   // boss dövüşünde yatay da yayla: boss yerin altına girince ya da ikisi kadraja sığmaz olunca hedef sıçrar, birinci derecede
   // kadrajın hızı tek karede 650 px/sn değişiyordu (kamera izi)
   // boss bitince yaydan birinci dereceye karışarak geçilir: eskiden dönüş karesinde hız tek karede 190-720 px/sn sıçrıyordu
-  cam.bossMix = boss ? 1 : Math.max(0, (cam.bossMix ?? 0) - dt / CAM.bossExit)
+  // ikinci tur: boss dışında da hedef kadrajdan çok uzaksa (yakın doğuş, bacaya giriş) yaya karışılır; birinci dereceden
+  // yaklaşım uzak hedefe tek karede 700 px/sn hızla kalkıyordu (doğuşta 200 px/sn hız sıçraması)
+  // Karışım yalnız hedef sıçrayınca (yakın doğuş, ışınlanma): hedefin bir karedeki yer değişimi koşunun yapabileceğinden
+  // büyükse. Uzaklık eşiği (denendi) hızlı dönüşte de tetikleniyor, yay kadrajı yavaşlatınca uzaklık büyüyüp kendini
+  // besliyor ve eşiği hangi karenin yakaladığına göre 30/60/120 Hz'de 17-20 px farklı yola sapıyordu
+  const jump = !boss && cam.lastTx !== undefined && Math.abs(tx - cam.lastTx) > Math.max(vw * CAM.softGap, CAM.jumpV * dt)
+  cam.lastTx = tx
+  cam.bossMix = boss || jump ? 1 : Math.max(0, (cam.bossMix ?? 0) - dt / CAM.bossExit)
+  // yayın hedefi de ön süzgeçten geçer: yakın doğuşta ve boss'un ışınlanmasında kadraj ivmesi sıçramaz
+  cam.ftx = cam.ftx === undefined ? tx : approach(cam.ftx, tx, dt, CAM.preKeep)
   let x = approach(cam.x, tx, dt, keep)
   if (cam.bossMix > 0) {
-    const [xs, vs] = spring(cam.x, cam.vx ?? 0, tx, dt, boss ? keep : CAM.follow)
+    const [xs, vs] = spring(cam.x, cam.vx ?? 0, cam.ftx, dt, boss ? keep : CAM.follow)
     const m = cam.bossMix * cam.bossMix * (3 - 2 * cam.bossMix)
     x += (xs - x) * m
-    cam.vx = boss ? vs : (x - cam.x) / Math.max(1e-6, dt)
+    // yay tam karışımdayken kendi hızını taşır (ortalama hız taşınınca yay kare süresine bağlı kalıyordu)
+    cam.vx = boss ? vs : vs * m + ((x - cam.x) / Math.max(1e-6, dt)) * (1 - m)
   } else cam.vx = (x - cam.x) / Math.max(1e-6, dt)
   // düşerken ve bandın dışında (bacada yükselirken) dikey takip yatay kadar çevik: kadraj karakterin gerisinde kalmaz.
   // Çeviklik sürekli karışır (eskiden iki oran arasında tek karede geçiyor, ivme sıçrıyordu)
   const fall = w.player.grounded ? 0 : Math.max(0, Math.min(1, (w.player.vy - PHYS.fallMax * 0.4) / (PHYS.fallMax * 0.2)))
-  const agile = boss ? 0 : Math.max(fall, Math.max(0, Math.min(1, ((cam.chase ?? 0) - 0.2) / 0.3)))
-  const [y, vy] = spring(cam.y, cam.vy ?? 0, ty, dt, boss ? CAM.bossY : CAM.followY ** (1 - agile) * CAM.follow ** agile)
+  const agile = boss ? 0 : Math.max(fall, cam.drop ?? 0, Math.max(0, Math.min(1, ((cam.chase ?? 0) - 0.2) / 0.3)))
+  // ön süzgeç: hedef bir anda değişince (iniş, suya giriş, kesilen bakış) kadrajın ivmesi sıçramaz (jerk sınırı); düşüşte çevik
+  cam.fty = cam.fty === undefined ? ty : approach(cam.fty, ty, dt, CAM.preKeep ** (1 - agile) * CAM.preAgile ** agile)
+  const [y, vy] = spring(cam.y, cam.vy ?? 0, cam.fty, dt, boss ? CAM.bossY : CAM.followY ** (1 - agile) * CAM.follow ** agile)
   const [cx, cy] = clampCam(w, x, y, vw, vh)
   // sınıra dayanınca hız söner (kenarda birikip sonra fırlamasın)
   cam.vy = cy === y ? vy : 0
   cam.x = cx
   cam.y = cy
+}
+
+/**
+ * Bölüm başının ilk kadrajı (render.ts setLevel): takip hedefinin kendisi, bölüm sınırına çekilmiş; ilk karede kadraj kaymaz.
+ */
+export function startCamera(w: World, vw: number, vh: number, calm = false): [number, number] {
+  // ikinci tur: bölüm takip kadrajıyla açılır (bakış payı ve yürüyüş çizgisi dahil). Eskiden karakter ortada açılıyor, ilk
+  // saniyede kadraj telefonda 60-90 px kayarak yerine oturuyordu
+  return cutTarget(w, { x: w.player.x - vw / 2, y: w.player.y - vh / 2 }, vw, vh, 0, calm) ?? clampCam(w, w.player.x - vw / 2, w.player.y - vh / 2, vw, vh)
+}
+
+/**
+ * Paralaks katmanının arka tampondaki x'i (dünya pikseli): katman ekranda `-hd * f` kadar kayar ve ekran pikseline oturur
+ * (tampon ekrana `hd - floor(hd)` kesriyle ötelenerek basıldığından o pay eklenir).
+ */
+export function layerShift(hd: number, f: number, scale: number): number {
+  return Math.round(-hd * f * scale) / scale + (hd - Math.floor(hd))
 }

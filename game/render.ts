@@ -22,7 +22,7 @@ import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrain
 import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
-import { CAM, camYRange, clampCam, cutTarget, kickShift, observe, pixelSnap, shakeOffset, stepCamera, type CamState } from './camera'
+import { CAM, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, type CamState } from './camera'
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
@@ -359,6 +359,11 @@ export class Renderer {
       this.clampCam(this.world)
       this.cam.x = this.camX
       this.cam.y = this.camY
+      // ön süzgeç ve sıçrama algısı eski görüş alanına göre kurulmuştu: yeni hedeften baştan kurulur (inceleme, 19 Aralık 2026)
+      this.cam.ftx = undefined
+      this.cam.fty = undefined
+      this.cam.lastTx = undefined
+      this.cam.bossTx = undefined
     }
   }
 
@@ -486,12 +491,10 @@ export class Renderer {
     this.partnerTrail.clear()
     this.nitroAt = null
     this.initAmbient()
-    const p = world.player
-    this.camX = p.x - this.viewW / 2
-    this.camY = p.y - this.viewH / 2
+    // bölüm takip kadrajıyla açılır: ilk saniyede kadraj ortadan yerine kaymaz (camera.ts startCamera)
+    ;[this.camX, this.camY] = this.withCamPlayer(world, () => startCamera(world, this.viewW, this.viewH, this.still))
     this.cam = { x: this.camX, y: this.camY }
     this.cutFade = 0
-    this.clampCam(world)
   }
 
   /** bayrak göndere çekildiği an (index → t) */
@@ -1316,7 +1319,6 @@ export class Renderer {
     this.tideT = w.clock - (1 - alpha) / 120
     this.blend(w, alpha)
     const b = this.b
-    const f = this.f
     const s = CITY[this.city]
 
     // kamera: saate bağlı (game/camera.ts), kare hızından bağımsız
@@ -1341,12 +1343,18 @@ export class Renderer {
     if (this.quake) this.shake = Math.max(this.shake, 2.2)
     // küçük ekranda büyütme oranı yüksek: aynı sarsıntı ekranda daha büyük görünür, orana göre küçülür
     const small = Math.min(1, this.viewW / 420)
-    let [sx, sy] = shakeOffset(this.t, this.shake * (this.quake ? 1 : CAM.shakeGain) * this.shakeScale * small)
+    // hareketi azalt tercihinde sarsıntı yok (dash itmesi gibi; ikinci tur)
+    let [sx, sy] = shakeOffset(this.t, this.still ? 0 : this.shake * (this.quake ? 1 : CAM.shakeGain) * this.shakeScale * small)
     const [kx, ky] = kickShift(this.t - this.kick.t, this.kick.dx, this.kick.dy, this.still ? 0 : this.shakeScale * small)
     sx += kx
     sy += ky
     // kamera kesirli kayar: düşük çözünürlüklü katmanlar tam piksele çizilir, ekrana basılırken kesir kadar ötelenir
     const [cx, cy, offX, offY, hdX, hdY] = pixelSnap(this.camX + sx, this.camY + sy, this.scale)
+    // tampon ekrana bu kesir kadar ötelenerek basılır: ekrana bağlı (güneş, huzme, bulut, kuş, yağmur) ve paralaks çizimler bu
+    // payı geri ekler. İkinci tur: eskiden eklenmiyordu; kamera her dünya pikselinde güneş, bulut ve kuşlar bir ekran ölçeği
+    // (4-5 cihaz pikseli) testere dişi çizip geri sıçrıyordu (kamera izi: katman adım hatası 3-4 px → ≤1 px)
+    const fx = hdX - cx
+    const fyOff = hdY - cy
 
     // arka tampon bk katı çözünürlükte; çizimler dünya pikseliyle konuşur
     this.fitBack()
@@ -1374,6 +1382,7 @@ export class Renderer {
     if (!painted && s.sun) {
       const sunX = this.viewW * s.sun.x
       b.save()
+      b.translate(fx, fyOff)
       for (let i = 0; i < 5; i++) {
         const a = -0.9 + i * 0.42 + Math.sin(this.t * 0.15 + i) * 0.05
         const len = this.viewH * 1.4
@@ -1391,13 +1400,16 @@ export class Renderer {
     if (painted) this.clouds = null
     else if (!w0Indoor(w) && this.atmo) {
       this.clouds ??= new Clouds(this.city, s, this.atmo.mood)
-      this.clouds.draw(b, this.viewW, this.viewH, this.t, cx)
+      b.save()
+      b.translate(fx, fyOff)
+      this.clouds.draw(b, this.viewW, this.viewH, this.t, hdX)
+      b.restore()
     }
 
     const lh = w.rows * T
     // katmanların tabanı bölümün zemin çizgisine (satır 20) oturur, dikeyde parallax
     const camRef = camYRange(lh, this.viewW, this.viewH)[1]
-    const layerY = (f: number) => Math.round(GROUND_Y - camRef - (cy - camRef) * f) - LAYER_H + 22
+    const layerY = (f: number) => GROUND_Y - camRef - (hdY - camRef) * f - LAYER_H + 22
     // uzak ve orta katman kadraja göre aşağı iner: kamera yakınlaşınca (25 Kasım 2026) 16:9 ekranda katmanın yalnız alt
     // ~120 pikseli görünüyor, Ilgaz'ın karlı tepesi ve Nemrut'un tümülüsü ekranın üstünde kalıyordu. Ekranın tepesine
     // katmanın LAYER_TOP satırı denk gelsin; uzun ekranda (4:3, dikey) kayma sıfıra iner. En çok 30 piksel; orta katman
@@ -1407,10 +1419,13 @@ export class Renderer {
       const sunX = this.viewW * s.sun.x
       const sunY = layerY(0.05) + LAYER_H * 0.2 + s.sun.y * 60
       const r = Math.round(s.sun.r * 0.6)
+      b.save()
+      b.translate(fx, fyOff)
       disc(b, sunX, sunY, r + 7, s.sun.glow)
       disc(b, sunX, sunY, r + 3, s.sun.glow)
       disc(b, sunX, sunY, r, s.sun.color)
       if (this.city === 'bayburt') disc(b, sunX + 3, sunY - 2, r - 1, s.sky[0])
+      b.restore()
     }
 
     // parallax katmanlar
@@ -1419,17 +1434,23 @@ export class Renderer {
       if (painted && 'far' in this.layers) this.layers = { near: this.layers.near }
       // katmanlar kesirli konuma, yumuşak örneklenerek çizilir: tam piksele yuvarlanınca kamera kesirli kayarken her
       // katman 4-5 ekran pikseli adımlarla ve farklı hızlarda zıplıyordu, zemin pürüzsüz aktığı için ekran sallanıyor
-      // gibi görünüyordu (25 Kasım 2026). Tampon ekrana (hdX - cx) kadar ötelenerek basıldığından o pay eklenir
-      const fx = hdX - cx
-      const fyOff = hdY - cy
-      // tampon bk katı çözünürlükte: katman tampon pikseline oturur (1/bk dünya pikseli adım, ekranda ~1 piksel) ve
-      // yumuşatmasız basılır; kesirli örnekleme yazılımla boyayan cihazda pahalı
-      const snap = (v: number) => Math.round(v * this.bk) / this.bk
-      b.imageSmoothingEnabled = this.bk === 1
+      // gibi görünüyordu (25 Kasım 2026). Tampon ekrana (hdX - cx) kadar ötelenerek basıldığından o pay eklenir.
+      // İkinci tur (19 Aralık 2026): katman zemin gibi ekran pikseline oturur (`layerShift`); eskiden tampon pikseline
+      // (1/bk dünya pikseli) yuvarlanıyordu, görseli olmayan şehirde Akıcı ve Otomatik-hafif kademede (bk = 1) bu 4-5 cihaz
+      // pikseli düzensiz adım demekti. Ekran pikseli tampon ızgarasına düşmüyorsa küçük tamponda yumuşak örneklenir
+      // İnceleme (19 Aralık 2026): Akıcı ve Otomatik-hafif kademede (tier < 2) tampon dünya çözünürlüğünde ve ekrana en yakın
+      // komşuyla büyütülüyor; kesirli konumda yumuşak örneklenen katmanın kenar pikselleri her karede başka karışım alıp
+      // 3-5 cihaz pikselik bloklar hâlinde kırpışıyordu (yazılımla çizimde de pahalı). Orada eski davranış: tampon pikseline
+      // yuvarla, yumuşatma yok. Ekran pikseline oturtma zengin kademede
+      const sub = this.tier === 2 && this.bk < this.scale
+      b.imageSmoothingEnabled = sub
+      const sc = this.scale
+      const bk = this.bk
       const drawLayer = (cv: HTMLCanvasElement, f: number, fy: number, dy: number) => {
-        const y = snap(GROUND_Y - camRef - (hdY - camRef) * fy - LAYER_H + 22 + fyOff + dy)
-        let x = snap(-((hdX * f) % LAYER_W) + fx)
-        if (x > 0) x -= LAYER_W
+        const yWorld = GROUND_Y - camRef - (hdY - camRef) * fy - LAYER_H + 22 + dy
+        const y = sub ? Math.round(yWorld * sc) / sc + fyOff : Math.round((yWorld + fyOff) * bk) / bk
+        const raw = sub ? layerShift(hdX, f, sc) : Math.round((-hdX * f + fx) * bk) / bk
+        let x = raw - LAYER_W * Math.ceil(raw / LAYER_W)
         for (; x < this.viewW; x += LAYER_W) b.drawImage(cv, x, y, LAYER_W, LAYER_H)
         if (y + LAYER_H < this.viewH) {
           b.fillStyle = cv === this.layers!.near ? s.near : this.layers && 'mid' in this.layers && cv === this.layers.mid ? s.mid : s.far
@@ -1441,7 +1462,12 @@ export class Renderer {
         // hava perspektifi: uzak katman gökyüzünün rengine yaslanır
         b.fillStyle = hexA(s.sky[2], 0.07)
         b.fillRect(0, 0, this.viewW, this.viewH)
-        if (this.city === 'istanbul') this.drawBosphorus(b, layerY(0.13) + drop + LAYER_H - 70, cx)
+        if (this.city === 'istanbul') {
+          b.save()
+          b.translate(fx, fyOff)
+          this.drawBosphorus(b, layerY(0.13) + drop + LAYER_H - 70, hdX)
+          b.restore()
+        }
         drawLayer(this.layers.mid, 0.25, 0.18, Math.round(drop * 0.6))
         b.fillStyle = hexA(s.sky[2], 0.04)
         b.fillRect(0, 0, this.viewW, this.viewH)
@@ -1452,7 +1478,10 @@ export class Renderer {
       b.imageSmoothingEnabled = false
     }
 
-    this.drawAmbient(b, dt, cx, cy, w)
+    b.save()
+    b.translate(fx, fyOff)
+    this.drawAmbient(b, dt, hdX, hdY, w)
+    b.restore()
 
     // dünya, arka: süsler zeminin arkasında kalır
     this.lamps.length = 0
@@ -1494,70 +1523,7 @@ export class Renderer {
     this.terrain.draw(c, hdX, hdY, this.canvas.width, this.canvas.height, this.still)
     if (this.ghostGround) this.drawFog(w, hdX, hdY)
 
-    // dünya, ön: su, hareketli nesneler, canlılar, parçacıklar
-    f.clearRect(0, 0, this.viewW, this.viewH)
-    f.save()
-    f.translate(-cx, -cy)
-    this.drawUnderground(f, w, cx, cy)
-    this.drawDynamicTiles(f, w, cx, cy)
-    if (w.hasLift) this.drawLift(f, w, cx, cy)
-    this.drawWater(f, w, cx)
-    if (w.hasFalls) this.drawFalls(f, w, cx, cy)
-    if (w.hasFrost) this.drawFrost(f, w, cx, cy)
-    if (w.hasTide) this.drawTide(f, w, cx)
-    this.drawEntities(f, w, hdX, hdY)
-    this.drawGhostRun(w)
-    this.updateDash(w.player, this.dashTrail, this.character.id, this.scarf?.color)
-    if (w.partner) this.updateDash(w.partner, this.partnerTrail, this.partnerLook, this.partnerScarf?.color)
-    this.drawPlayer(w, dt)
-    this.drawPartner(w)
-    this.drawParticles(f, dt)
-    for (const m of this.deathMarks) {
-      const x = Math.round(m.x)
-      const y = Math.round(m.y)
-      for (let k = -3; k <= 3; k++) {
-        rect(f, x + k, y + k, 1, 1, cbc('#e5484d'))
-        rect(f, x + k, y - k, 1, 1, cbc('#e5484d'))
-      }
-    }
-    f.restore()
-
-    // fırtına / rüzgâr çizgileri önde
-    if (this.city === 'bayburt' || w.level.wind) this.drawWind(f, w)
-
-    if (this.flash > 0) {
-      // parıltı birden sönmez, kısa sürede solar (art arda dash'te göz kırpması gibi yanıp sönmesin)
-      // 26 Kasım 2026: çok kısık (en çok %4): yanıp sönen tam ekran ışık göz yoruyordu
-      f.fillStyle = `rgba(255,255,255,${Math.min(0.04, this.flash * 0.4).toFixed(3)})`
-      this.flash -= dt
-      f.fillRect(0, 0, this.viewW, this.viewH)
-    }
-    // far respawn / portal cut: the new spot fades in from dark (time based, never a hard pop)
-    if (this.cutFade > 0) {
-      f.fillStyle = `rgba(8,6,12,${Math.min(0.85, this.cutFade * 0.85).toFixed(3)})`
-      f.fillRect(0, 0, this.viewW, this.viewH)
-      this.cutFade = Math.max(0, this.cutFade - dt / CAM.cutFade)
-    }
-
-    // Van gölünün canavarı ön tampondan (su) önce: su gövdesinin altını örter, hörgüçler sudan çıkar
-    if (this.lakeRuns.length) this.drawLakeMonster(hdX, hdY)
-    this.drawWaterHD(w, hdX, hdY)
-    if (this.terrain.pitRuns.length) this.drawPitsHD(hdX, hdY)
-    this.drawFlagsHD(w, hdX, hdY)
-    this.drawExitHD(w.exit, hdX, hdY)
-    if (w.warp) this.drawExitHD(w.warp, hdX, hdY, true)
-    if (w.hasRealm) this.drawRealmTint(f, w)
-    // atmosferin ışık örtüsü (ışık, ılık ton, vinyet, fener halesi) düşük çözünürlükte kurulur; temel kademede ön
-    // tampona biner (ek tam ekran karışım yok), zengin kademede karakterlerin de üstüne tam çözünürlükte basılır
-    if (this.atmo) {
-      const me = w.player
-      this.atmo.light(this.viewW, this.viewH, this.t, Math.max(this.nightK, this.nightV), this.lamps, me.x + me.w / 2 - hdX, me.y - hdY)
-      if (this.tier < 2) {
-        this.atmo.overlay(f, this.viewW, this.viewH)
-      }
-    }
-    c.imageSmoothingEnabled = false
-    c.drawImage(this.fbuf, 0, 0, this.viewW, this.viewH, -offX, -offY, this.viewW * this.scale, this.viewH * this.scale)
+    this.drawFront(w, dt, cx, cy, hdX, hdY, offX, offY)
     // vakit örtüsü: gök, zemin, su ve düşmanlar tonlanır; karakterler, boss ve toplananlar üstte kalır (okunur)
     if (this.duskV > 0.01 || this.nightV > 0.01) this.drawVakitTint()
 
@@ -8855,8 +8821,198 @@ export class Renderer {
     if (sink > 0.7) for (let i = 0; i < 2; i++) rect(b, x + 3 + i * (pl.w - 8), y + 6 - Math.round(((t * 3 + i) % 1) * 4), 2, 1, 'rgba(230,250,255,0.8)')
   }
 
-  private drawEntities(b: Ctx, w: World, cx: number, cy: number) {
+  /**
+   * Ön tampon (dünya pikseli) ve ekran çözünürlüğündeki binilen platformlar, eski katman sırasıyla. Platform tahtası ekran
+   * pikseline oturduğu için ana tuvale basılır (`drawPlanksHD`); onun altında kalması gerekenler (yeraltı, dinamik karolar,
+   * asansör, su, şelale, buz, gelgit, ray ve duraklar) ön tamponun ilk geçişinde, üstünde kalması gerekenler (basınç plakaları,
+   * hayalet, karakter izleri, parçacıklar, ölüm işaretleri, rüzgâr, örtüler) ikinci geçişte çizilir. Ekranda platform yoksa
+   * tek geçiş (ek blit yok). Kaynak-üstü (source-over) birleşim birleşmeli olduğundan iki geçiş tek geçişle aynı pikselleri verir
+   * (19 Aralık 2026, inceleme: tahta ana tuvale ön tampondan önce basılınca ray noktaları ve su tahtanın üstüne biniyordu).
+   */
+  private drawFront(w: World, dt: number, cx: number, cy: number, hdX: number, hdY: number, offX: number, offY: number) {
+    const c = this.ctx
+    const f = this.f
+    const blit = () => {
+      c.imageSmoothingEnabled = false
+      c.drawImage(this.fbuf, 0, 0, this.viewW, this.viewH, -offX, -offY, this.viewW * this.scale, this.viewH * this.scale)
+    }
+    // ekran çözünürlüğündeki alt katmanlar ön tamponun altında kalır (ön tampon en sonda basılır)
+    // Van gölünün canavarı ön tampondan (su) önce: su gövdesinin altını örter, hörgüçler sudan çıkar
+    if (this.lakeRuns.length) this.drawLakeMonster(hdX, hdY)
+    this.drawWaterHD(w, hdX, hdY)
+    if (this.terrain?.pitRuns.length) this.drawPitsHD(hdX, hdY)
+    this.drawFlagsHD(w, hdX, hdY)
+    this.drawExitHD(w.exit, hdX, hdY)
+    if (w.warp) this.drawExitHD(w.warp, hdX, hdY, true)
+
+    // dünya, ön: su, hareketli nesneler, canlılar, parçacıklar
+    f.clearRect(0, 0, this.viewW, this.viewH)
+    f.save()
+    f.translate(-cx, -cy)
+    this.drawUnderground(f, w, cx, cy)
+    this.drawDynamicTiles(f, w, cx, cy)
+    if (w.hasLift) this.drawLift(f, w, cx, cy)
+    this.drawWater(f, w, cx)
+    if (w.hasFalls) this.drawFalls(f, w, cx, cy)
+    if (w.hasFrost) this.drawFrost(f, w, cx, cy)
+    if (w.hasTide) this.drawTide(f, w, cx)
+    this.drawEntities(f, w, hdX, hdY)
+    if (this.hdPlanks.length) {
+      // ilk geçiş basılır, tahta üstüne, ikinci geçiş temiz ön tampona
+      f.restore()
+      blit()
+      this.drawPlanksHD(w, hdX, hdY)
+      f.clearRect(0, 0, this.viewW, this.viewH)
+      f.save()
+      f.translate(-cx, -cy)
+    }
+    this.drawPlates(f, w)
+    this.drawGhostRun(w)
+    this.updateDash(w.player, this.dashTrail, this.character.id, this.scarf?.color)
+    if (w.partner) this.updateDash(w.partner, this.partnerTrail, this.partnerLook, this.partnerScarf?.color)
+    this.drawPlayer(w, dt)
+    this.drawPartner(w)
+    this.drawParticles(f, dt)
+    for (const m of this.deathMarks) {
+      const x = Math.round(m.x)
+      const y = Math.round(m.y)
+      for (let k = -3; k <= 3; k++) {
+        rect(f, x + k, y + k, 1, 1, cbc('#e5484d'))
+        rect(f, x + k, y - k, 1, 1, cbc('#e5484d'))
+      }
+    }
+    f.restore()
+
+    // fırtına / rüzgâr çizgileri önde
+    if (this.city === 'bayburt' || w.level.wind) this.drawWind(f, w)
+
+    if (this.flash > 0) {
+      // parıltı birden sönmez, kısa sürede solar (art arda dash'te göz kırpması gibi yanıp sönmesin)
+      // 26 Kasım 2026: çok kısık (en çok %4): yanıp sönen tam ekran ışık göz yoruyordu
+      f.fillStyle = `rgba(255,255,255,${Math.min(0.04, this.flash * 0.4).toFixed(3)})`
+      this.flash -= dt
+      f.fillRect(0, 0, this.viewW, this.viewH)
+    }
+    // far respawn / portal cut: the new spot fades in from dark (time based, never a hard pop)
+    if (this.cutFade > 0) {
+      f.fillStyle = `rgba(8,6,12,${Math.min(0.85, this.cutFade * 0.85).toFixed(3)})`
+      f.fillRect(0, 0, this.viewW, this.viewH)
+      this.cutFade = Math.max(0, this.cutFade - dt / CAM.cutFade)
+    }
+
+    if (w.hasRealm) this.drawRealmTint(f, w)
+    // atmosferin ışık örtüsü (ışık, ılık ton, vinyet, fener halesi) düşük çözünürlükte kurulur; temel kademede ön
+    // tampona biner (ek tam ekran karışım yok), zengin kademede karakterlerin de üstüne tam çözünürlükte basılır
+    if (this.atmo) {
+      const me = w.player
+      this.atmo.light(this.viewW, this.viewH, this.t, Math.max(this.nightK, this.nightV), this.lamps, me.x + me.w / 2 - hdX, me.y - hdY)
+      if (this.tier < 2) {
+        this.atmo.overlay(f, this.viewW, this.viewH)
+      }
+    }
+    blit()
+  }
+
+  /** ekran çözünürlüğünde çizilecek hareketli platformlar (drawEntities toplar, drawPlanksHD çizer) */
+  private hdPlanks: World['platforms'] = []
+
+  /**
+   * Hareketli platformlar (ray üstünde gidip gelen tahta, teleferik kabini, servis arabası) ekran pikseline oturur (19 Aralık
+   * 2026, ikinci tur). Eskiden ön tamponda tam dünya pikseline yuvarlanıyordu, üstündeki karakter ise ekran pikseline: binince
+   * ayaklar tahtaya 1-2 cihaz pikseli gömülüp kalkıyordu (kamera izi: p95 1-2,3 px → ≤0,5 px). Biçim aynı: tahta kendi
+   * pikselleriyle çizilir, yalnız başlangıcı zeminle aynı ızgaraya kayar. Ön tamponun iki geçişi arasında basılır (`drawFront`).
+   */
+  private drawPlanksHD(w: World, hdX: number, hdY: number) {
+    if (!this.hdPlanks.length) return
+    const c = this.ctx
+    const sc = this.scale
+    c.save()
+    c.imageSmoothingEnabled = false
+    for (const pl of this.hdPlanks) {
+      if (pl.x + pl.w + 40 < hdX || pl.x - 40 > hdX + this.viewW || pl.y + 24 < hdY || pl.y - 40 > hdY + this.viewH) continue
+      // rect() dünya pikseline yuvarlar: round(pl.x) ekranda round((pl.x - hdX) * sc)'ye düşsün
+      c.setTransform(sc, 0, 0, sc, Math.round((pl.x - hdX) * sc) - Math.round(pl.x) * sc, Math.round((pl.y - hdY) * sc) - Math.round(pl.y) * sc)
+      this.drawPlank(c, w, pl)
+    }
+    c.restore()
+    this.hdPlanks.length = 0
+  }
+
+  /** Gidip gelen tahtanın gövdesi (dünya pikseli): ray ve duraklar drawEntities'te, ön tamponun ilk geçişinde */
+  private drawPlank(b: Ctx, w: World, pl: World['platforms'][number]) {
     const s = CITY[this.city]
+    rect(b, pl.x - 1, pl.y + 1, pl.w + 2, 6, 'rgba(18,12,26,0.55)')
+    rect(b, pl.x, pl.y, pl.w, 6, s.plank)
+    rect(b, pl.x, pl.y, pl.w, 1, lighten(s.plank))
+    rect(b, pl.x, pl.y + 5, pl.w, 1, 'rgba(0,0,0,0.45)')
+    rect(b, pl.x, pl.y + 6, pl.w, 2, 'rgba(0,0,0,0.18)')
+    for (let i = 8; i < pl.w; i += 8) rect(b, pl.x + i, pl.y + 1, 1, 4, 'rgba(0,0,0,0.3)')
+    for (let i = 3; i < pl.w; i += 8) rect(b, pl.x + i, pl.y + 2, 1, 1, 'rgba(255,240,210,0.55)')
+    if (this.city === 'ordu') {
+      // teleferik kabini: askı ve kırmızı gövde
+      rect(b, pl.x + pl.w / 2 - 1, pl.y - 30, 2, 30, '#2a3a30')
+      rect(b, pl.x - 30, pl.y - 31, pl.w + 60, 1, '#2a3a30')
+      rect(b, pl.x + 4, pl.y + 6, pl.w - 8, 10, '#d6403a')
+      rect(b, pl.x + 7, pl.y + 8, pl.w - 14, 4, '#cfe8f0')
+    }
+    if (w.level.indoor) {
+      // servis arabası: paslanmaz ayaklar, tekerlek, alt rafta çaydanlık ve tabaklar
+      rect(b, pl.x + 1, pl.y + 6, 2, 12, '#9aa2ac')
+      rect(b, pl.x + pl.w - 3, pl.y + 6, 2, 12, '#9aa2ac')
+      rect(b, pl.x + 1, pl.y + 14, pl.w - 2, 2, '#c8ced6')
+      disc(b, pl.x + 3, pl.y + 19, 2, '#2a2630')
+      disc(b, pl.x + pl.w - 3, pl.y + 19, 2, '#2a2630')
+      rect(b, pl.x + 6, pl.y + 9, 6, 5, '#d8d0c8')
+      rect(b, pl.x + 7, pl.y + 8, 4, 1, '#aab2bc')
+      rect(b, pl.x + 12, pl.y + 10, 2, 1, '#aab2bc')
+      for (let i = 18; i < pl.w - 6; i += 8) {
+        rect(b, pl.x + i, pl.y + 12, 6, 2, '#ffffff')
+        rect(b, pl.x + i + 1, pl.y + 11, 4, 1, '#f2c14e')
+      }
+    }
+    if (this.city === 'istanbul' && pl.w >= 5 * T) {
+      // Şehir Hatları vapuru (5 karo ve üstü): güverte tahtası yürünen yer; altında beyaz tekne, lacivert su hattı,
+      // lomboz sırası, kıç ve baş kavisli; güvertede ince korkuluk ve kıçta bayrak (yürüme yolunu kapatmaz)
+      const x = Math.round(pl.x)
+      const y = Math.round(pl.y)
+      const hw = pl.w
+      // su hattı: platformun altındaki ilk su satırı (yoksa kısa tekne)
+      const ptx = Math.floor((pl.x + hw / 2) / T)
+      let wr = Math.floor((pl.y + 6) / T) + 1
+      while (wr < w.rows && w.tile(ptx, wr) === EMPTY) wr++
+      const wl = Math.min(y + 40, Math.max(y + 18, wr * T + 2))
+      const mid = y + 6 + Math.round((wl - y - 6) * 0.6)
+      rect(b, x - 3, y + 6, hw + 6, mid - y - 6, '#f2ece2')
+      rect(b, x - 3, y + 6, hw + 6, 1, '#ffffff')
+      rect(b, x - 3, mid - 3, hw + 6, 1, 'rgba(120,110,100,0.35)')
+      rect(b, x - 1, mid, hw + 2, wl - mid, '#24324e')
+      rect(b, x - 1, mid, hw + 2, 1, '#c8302a')
+      rect(b, x - 5, y + 6, 2, 5, '#e8e0d2')
+      rect(b, x + hw + 3, y + 6, 2, 5, '#e8e0d2')
+      for (let i = 6; i < hw - 4; i += 8) {
+        disc(b, x + i, y + 11, 1, '#3a5a7a')
+        rect(b, x + i, y + 10, 1, 1, '#cfe8f4')
+      }
+      // korkuluk: ince dikmeler ve üst tırabzan
+      for (let i = 1; i < hw; i += 6) rect(b, x + i, y - 5, 1, 5, 'rgba(244,236,222,0.75)')
+      rect(b, x, y - 6, hw, 1, 'rgba(244,236,222,0.85)')
+      // kıçta bayrak direği
+      rect(b, x + 1, y - 16, 1, 11, '#d8d8d8')
+      const fl = Math.round(Math.sin(this.t * 4) * 1)
+      rect(b, x + 2, y - 16 + fl, 7, 5, '#e30a17')
+      rect(b, x + 4, y - 15 + fl, 2, 2, '#ffffff')
+      // su hattında köpük
+      const fo = Math.floor(this.t * 6) % 3
+      rect(b, x - 6 + fo, wl - 2, 4, 1, 'rgba(230,250,255,0.75)')
+      rect(b, x + hw + 2 - fo, wl - 2, 4, 1, 'rgba(230,250,255,0.75)')
+    } else if (this.city === 'istanbul') {
+      // iskele dubaları
+      rect(b, pl.x + 2, pl.y + 6, 6, 3, '#e8794a')
+      rect(b, pl.x + pl.w - 8, pl.y + 6, 6, 3, '#e8794a')
+    }
+  }
+
+  private drawEntities(b: Ctx, w: World, cx: number, cy: number) {
     // platformlar
     for (const pl of w.platforms) {
       if (pl.axis === 'b') {
@@ -8912,77 +9068,13 @@ export class Renderer {
           rect(b, rx - 2, Math.round(pl.max + 6), 5, 1, post)
         }
       }
-      rect(b, pl.x - 1, pl.y + 1, pl.w + 2, 6, 'rgba(18,12,26,0.55)')
-      rect(b, pl.x, pl.y, pl.w, 6, s.plank)
-      rect(b, pl.x, pl.y, pl.w, 1, lighten(s.plank))
-      rect(b, pl.x, pl.y + 5, pl.w, 1, 'rgba(0,0,0,0.45)')
-      rect(b, pl.x, pl.y + 6, pl.w, 2, 'rgba(0,0,0,0.18)')
-      for (let i = 8; i < pl.w; i += 8) rect(b, pl.x + i, pl.y + 1, 1, 4, 'rgba(0,0,0,0.3)')
-      for (let i = 3; i < pl.w; i += 8) rect(b, pl.x + i, pl.y + 2, 1, 1, 'rgba(255,240,210,0.55)')
-      if (this.city === 'ordu') {
-        // teleferik kabini: askı ve kırmızı gövde
-        rect(b, pl.x + pl.w / 2 - 1, pl.y - 30, 2, 30, '#2a3a30')
-        rect(b, pl.x - 30, pl.y - 31, pl.w + 60, 1, '#2a3a30')
-        rect(b, pl.x + 4, pl.y + 6, pl.w - 8, 10, '#d6403a')
-        rect(b, pl.x + 7, pl.y + 8, pl.w - 14, 4, '#cfe8f0')
-      }
-      if (w.level.indoor) {
-        // servis arabası: paslanmaz ayaklar, tekerlek, alt rafta çaydanlık ve tabaklar
-        rect(b, pl.x + 1, pl.y + 6, 2, 12, '#9aa2ac')
-        rect(b, pl.x + pl.w - 3, pl.y + 6, 2, 12, '#9aa2ac')
-        rect(b, pl.x + 1, pl.y + 14, pl.w - 2, 2, '#c8ced6')
-        disc(b, pl.x + 3, pl.y + 19, 2, '#2a2630')
-        disc(b, pl.x + pl.w - 3, pl.y + 19, 2, '#2a2630')
-        rect(b, pl.x + 6, pl.y + 9, 6, 5, '#d8d0c8')
-        rect(b, pl.x + 7, pl.y + 8, 4, 1, '#aab2bc')
-        rect(b, pl.x + 12, pl.y + 10, 2, 1, '#aab2bc')
-        for (let i = 18; i < pl.w - 6; i += 8) {
-          rect(b, pl.x + i, pl.y + 12, 6, 2, '#ffffff')
-          rect(b, pl.x + i + 1, pl.y + 11, 4, 1, '#f2c14e')
-        }
-      }
-      if (this.city === 'istanbul' && pl.w >= 5 * T) {
-        // Şehir Hatları vapuru (5 karo ve üstü): güverte tahtası yürünen yer; altında beyaz tekne, lacivert su hattı,
-        // lomboz sırası, kıç ve baş kavisli; güvertede ince korkuluk ve kıçta bayrak (yürüme yolunu kapatmaz)
-        const x = Math.round(pl.x)
-        const y = Math.round(pl.y)
-        const hw = pl.w
-        // su hattı: platformun altındaki ilk su satırı (yoksa kısa tekne)
-        const ptx = Math.floor((pl.x + hw / 2) / T)
-        let wr = Math.floor((pl.y + 6) / T) + 1
-        while (wr < w.rows && w.tile(ptx, wr) === EMPTY) wr++
-        const wl = Math.min(y + 40, Math.max(y + 18, wr * T + 2))
-        const mid = y + 6 + Math.round((wl - y - 6) * 0.6)
-        rect(b, x - 3, y + 6, hw + 6, mid - y - 6, '#f2ece2')
-        rect(b, x - 3, y + 6, hw + 6, 1, '#ffffff')
-        rect(b, x - 3, mid - 3, hw + 6, 1, 'rgba(120,110,100,0.35)')
-        rect(b, x - 1, mid, hw + 2, wl - mid, '#24324e')
-        rect(b, x - 1, mid, hw + 2, 1, '#c8302a')
-        rect(b, x - 5, y + 6, 2, 5, '#e8e0d2')
-        rect(b, x + hw + 3, y + 6, 2, 5, '#e8e0d2')
-        for (let i = 6; i < hw - 4; i += 8) {
-          disc(b, x + i, y + 11, 1, '#3a5a7a')
-          rect(b, x + i, y + 10, 1, 1, '#cfe8f4')
-        }
-        // korkuluk: ince dikmeler ve üst tırabzan
-        for (let i = 1; i < hw; i += 6) rect(b, x + i, y - 5, 1, 5, 'rgba(244,236,222,0.75)')
-        rect(b, x, y - 6, hw, 1, 'rgba(244,236,222,0.85)')
-        // kıçta bayrak direği
-        rect(b, x + 1, y - 16, 1, 11, '#d8d8d8')
-        const fl = Math.round(Math.sin(this.t * 4) * 1)
-        rect(b, x + 2, y - 16 + fl, 7, 5, '#e30a17')
-        rect(b, x + 4, y - 15 + fl, 2, 2, '#ffffff')
-        // su hattında köpük
-        const fo = Math.floor(this.t * 6) % 3
-        rect(b, x - 6 + fo, wl - 2, 4, 1, 'rgba(230,250,255,0.75)')
-        rect(b, x + hw + 2 - fo, wl - 2, 4, 1, 'rgba(230,250,255,0.75)')
-      } else if (this.city === 'istanbul') {
-        // iskele dubaları
-        rect(b, pl.x + 2, pl.y + 6, 6, 3, '#e8794a')
-        rect(b, pl.x + pl.w - 8, pl.y + 6, 6, 3, '#e8794a')
-      }
+      // binilen platform (İstanbul vapuru dahil) ekran pikseline oturur: drawPlanksHD, ön tamponun iki geçişi arasında
+      this.hdPlanks.push(pl)
     }
-    // basınç plakaları
+  }
+
+  /** basınç plakaları (ön tampon; binilen platformların üstünde, eski sırayla) */
+  private drawPlates(b: Ctx, w: World) {
     for (const pl of w.plates) {
       rect(b, pl.x, pl.y + (pl.pressed ? 2 : 0), pl.w, pl.pressed ? 2 : 4, cbc(w.switchOn ? '#4aa8e0' : '#e8794a'))
       rect(b, pl.x - 1, pl.y + 3, pl.w + 2, 1, '#2a2438')

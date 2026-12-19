@@ -1,15 +1,16 @@
-import { cityThumb } from '@/game/paintings'
+import { cityImage, cityThumb } from '@/game/paintings'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Logo from '@/components/Logo'
 import SiteHeader from '@/components/SiteHeader'
-import ArtPortrait from '@/components/ArtPortrait'
+import Portrait from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { cityCount, keepsakeCount, gameDescription } from '@/lib/game-description'
 import { CHARACTERS, CHARACTER_IDS, unlockNeed } from '@/game/characters'
 import { FEATURES as FEATURE_TEXT } from '@/game/features'
 import { LEVELS, WORLD_BOOKS, plateOf } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
+import { TRAVELLER_LINES } from '@/lib/travellerLines'
 
 const FEATURES = Object.fromEntries(Object.entries(FEATURE_TEXT).map(([k, v]) => [k, v.tr]))
 
@@ -40,7 +41,7 @@ export default function Hakkinda() {
       {/* ── kahraman: tam genişlik illüstrasyon levhası */}
       <section className="relative isolate overflow-hidden border-b-2 border-line">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/resimler/uktun.webp" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover object-[66%_20%]" />
+        <img src={cityImage('istanbul')} alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover object-[60%_40%]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0e0d22_0%,rgba(14,13,34,0.92)_38%,rgba(14,13,34,0.35)_70%,rgba(14,13,34,0.15)_100%)] max-md:bg-[linear-gradient(180deg,rgba(14,13,34,0.35)_0%,rgba(14,13,34,0.82)_45%,#0e0d22_100%)]" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-ink to-transparent" />
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-[34vh] lg:min-h-[640px] lg:grid-cols-[1.1fr_1fr] md:pt-16">
@@ -112,24 +113,31 @@ export default function Hakkinda() {
       {/* ── karakterler */}
       <section id="karakterler" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-10 sm:py-16">
         <p className="text-[14px] font-semibold text-accent-2">Yol Arkadaşın</p>
-        <h2 className="mt-2 font-display text-4xl text-cream">Yedi Yolcu, Tek Defter</h2>
+        <h2 className="mt-2 font-display text-4xl text-cream">Yedi Yolcu <span className="text-accent-2">Tek Defter</span></h2>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {CHARACTER_IDS.map((id) => {
             const c = CHARACTERS[id]
             const need = unlockNeed(id, undefined, false)
             return (
               <article key={id} className="pixel-panel flex gap-4 p-4 sm:gap-5 sm:p-5">
-                <div className="portrait-frame w-[88px] shrink-0 sm:w-[150px]">
-                  <ArtPortrait id={id} />
+                <div className="portrait-frame w-[88px] shrink-0 self-start sm:w-[120px]">
+                  <Portrait id={id} className="w-full" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-accent-2">{c.role}</p>
                   <h3 className="font-display text-3xl text-cream">{c.name}</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-muted">{c.bio}</p>
-                  {need && <p className="mt-2 text-sm font-semibold text-gold">{need.text}</p>}
+                  <p className="mt-1 text-[15px] leading-snug text-cream/85">{TRAVELLER_LINES[id]}</p>
+                  {need && <p className="mt-1 text-sm font-semibold text-gold">Açmak için: {need.text}</p>}
+                  {/* tam biyografi katlı: kart kısa kalsın */}
+                  <details className="group mt-2 text-[14px] text-muted">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-semibold text-accent-2 hover:text-cream [&::-webkit-details-marker]:hidden">
+                      <span aria-hidden className="transition-transform group-open:rotate-90">›</span> Hikâyesi
+                    </summary>
+                    <p className="leading-relaxed">{c.bio}</p>
+                  </details>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {!need && <Link href={`/?karakter=${id}`} className="pixel-btn primary px-3 py-2 text-sm">{c.short} ile Oyna</Link>}
-                    <a href={`/resimler/figur/${id}.webp`} download={`sek-sek-${id}.webp`} className="pixel-btn px-3 py-2 text-sm" aria-label={c.name + ' tam boy çizimini indir'}>Çizimi İndir</a>
+                    {!need && <Link href={`/?karakter=${id}`} className="pixel-btn primary min-h-11 px-3 py-2 text-sm">{c.short} ile Oyna</Link>}
+                    <a href={`/resimler/figur/${id}.webp`} download={`sek-sek-${id}.webp`} className="pixel-btn min-h-11 px-3 py-2 text-sm" aria-label={c.name + ' tam boy çizimini indir'}>Çizimi İndir</a>
                   </div>
                 </div>
               </article>
@@ -160,19 +168,22 @@ export default function Hakkinda() {
               <CityCard key={l.id} l={l} i={i} />
             ))}
           </ol>
-          {/* yurt dışı defterleri: her defter kendi başlığıyla, şehirler defterdeki sırayla (13 Aralık 2026) */}
+          {/* yurt dışı defterleri: her defter kendi başlığıyla, şehirler defterdeki sırayla (13 Aralık 2026); 19 Aralık'tan beri katlı */}
           {WORLD_BOOKS.filter((b) => b.levels.length).map((b) => (
-            <div key={b.id} className="mt-10">
-              <h3 className="font-display text-3xl text-cream">
-                {b.name} <span className="text-xl text-accent-2">· {b.levels.length} Şehir</span>
-              </h3>
+            <details key={b.id} className="group mt-6 border-t-2 border-line pt-4">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                <h3 className="font-display text-3xl text-cream">
+                  {b.name} <span className="text-xl text-accent-2">· {b.levels.length} Şehir</span>
+                </h3>
+                <span aria-hidden className="text-2xl text-accent-2 transition-transform group-open:rotate-90">›</span>
+              </summary>
               <p className="mt-2 max-w-3xl leading-relaxed text-muted">{b.blurb}</p>
               <ol className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                 {b.levels.map((l, i) => (
                   <CityCard key={l.id} l={l} i={i} />
                 ))}
               </ol>
-            </div>
+            </details>
           ))}
         </div>
       </section>

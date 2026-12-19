@@ -86,6 +86,8 @@ Denetimler küçük ve aynı boyda (6 Aralık 2026, kullanıcı: "bazı butonlar
 
 **Oyun Hakkında (6 Aralık 2026).** Ana menüde Hakkında çipi `info` simgeli. `components/About.tsx` tek `pixel-panel` iletişim kutusu: kısa kapak (başlık + Geri), beş sekme (Hikâye, Yolcular, Rota, Sözlük, Künye; ok tuşlarıyla gezilir), sekme gövdesi kendi içinde kayar. Hikâye sekmesi iki eşit sütun: solda defter kartı ve "Defterin İçinden" (Yolcular, Rota, Sözlük sekmelerine kısa yollar), sağda hikâye ve dibinde sayılar; 760 px'ten alçakta kapak kısalır. Kartlar `.about-card`, başlıklar `Head` (üst yazı + başlık), sayılar ortak `stats`. Denetim: `ONLY=hakkinda` (sekmeler `hakkinda-yolcular` …).
 
+Değişti (19 Aralık 2026): Yolcular oyunun kendi portresiyle (`Portrait`) görünür: ad, rol, tek cümle (`lib/travellerLines.ts`), kilitliyse nasıl açıldığı; yapay zekâ resmi Hakkında kartlarında kullanılmaz (webp dosyaları duruyor, "Karakter Çizimi" açılınca görünür). Sözlük kategori süzgeçli (Hareket, Bulmaca, Tehlike, Araç, İşaret), terim başına simge ve tek cümle, ayrıntı basınca açılır. Hikâye bölümleri, şehir kartları ve yurt dışı defterleri katlanır; Künye üç satır. Uzun metin sekmeye geri gelmez, katlanan ayrıntıya gider.
+
 **Şehir seçici.** `components/CityPicker.tsx` ortak: arama (ad / plaka, Türkçe harf farkı yok sayılır), zorluk süzgeci, defter sekmesi, son oynananlar
 (`lib/recentCities.ts`, yalnız bu tarayıcıda), rekor rozeti, kilitli ve uymayan şehir soluk, ok tuşlarıyla gezinme. Kurallı Koşu / Sinir Bozucu /
 Kovalamaca (`RuleSetup`) ve Düello kullanır; yeni kurulum ekranı şehir seçecekse `<select>` değil bunu kullan. Modlar'da "Devam Et" şeridi son açılan modu

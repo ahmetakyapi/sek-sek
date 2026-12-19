@@ -349,6 +349,14 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
   tavasını silker, künefe havada bir tur dönüp tavaya oturur (`pan`); Lale dümdüz fırça koluyla arkadan öne-yukarı savurur, ardında dört
   renkli boya yayı kalır (`swirl`). Eşyanın yeri kolun açılarından hesaplanır (`palmOf`): el nereye giderse eşya oraya. Hareketi azalt'ta yok.
 
+- **Önden portrede her kişinin kendi yüzü. Değişti (19 Aralık 2026, kullanıcı: "ön portreler çok kötü, yan profil kalitesinde yapalım").**
+  Eskiden bütün kılıklar aynı yüzü taşıyordu (yalnız saç ve aksesuar değişiyordu). Şimdi yüz yapısı `game/faces.ts` `FACES[look]`
+  (`FaceSpec`: çene ve elmacık, boyun, göz yeri / eğimi / kapak, kaş kalınlığı ve kavsi, burun köprüsü ve ucu, ağız genişliği ve gülüşü,
+  yaş izleri: kaz ayağı, nazolabial, alın çizgisi, göz altı, sakal gölgesi, çil, ben, gamze). `portraitDraw.ts` başı bu tablodan çizer;
+  saçta hacim ve tel yelpazesi (`hairDepth`, `CROWN`), kumaşta kıvrım ve gölge (`FOLDS`). Yan profilde okunan kişiyle aynı olmalı: saç
+  hacmi ve rengi, ten, yaş, aksesuar. Yeni kılık eklerken `FACES`a satır yaz, sonra `node scripts/art/portraits.cjs` (PNG'ler) ve
+  `--foy` / `--buyuk` föyüyle yan profille yan yana bak.
+
 ## Yolcu çizimi ve küçük kartlar (19 Aralık 2026'da CLAUDE.md'den taşındı)
 
 Yolcu çizimlerinde `components/TravellerArt.tsx` çizimleri PNG olarak verir. Oynanış hareketleri

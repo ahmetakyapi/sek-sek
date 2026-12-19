@@ -14,6 +14,8 @@ paths:
   - "scripts/verify-perf.cjs"
   - "scripts/verify-frames.cjs"
   - "scripts/kamera-iz.ts"
+  - "lib/appHeight.ts"
+  - "scripts/verify-viewport.cjs"
 ---
 
 # Akıcılık (kalıcı kural)
@@ -98,6 +100,33 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
     masaüstü eşikleri birleşik ölçüme çekildi (dikey yön değişimi <40/dk, en büyük dikey ivme <8500); aynı kadrajla bu tur
     olmadan ölçüm 48-52/dk ve 9800-26400.
   - Dash'te yatay üssün anlık değişmesi (dash başında kadraj hızı karakterle birlikte sıçrar) bilerek kaldı: karakter ekranda yerinde durur.
+  - **Değişti (19 Aralık 2026), ikinci tur (sahip: "hâlâ göz yoruyor; bölüme, harekete, engele göre akıcı olsun"):** ölçüm aracı on
+    senaryo (çözücü yolu: İstanbul, Şırnak, Sevilla, Kocaeli hızlı, Malatya yay, Amsterdam araç; boss; ileri-geri tıkırdatma; yürü-dur;
+    yeniden doğuş) ve bağlam tablosu (`BAGLAM=1`: koşu, tepe, düşüş, duvar, baca, platform, yay, basamak, dash, doğuş, başlangıç) verir;
+    `JSON=1` ham satırlar. Yeni ölçütler: `jerkX/Y95-99` (px/sn³, sarsıntı), `dvX/dvY` (kare başına en büyük hız sıçraması),
+    `scrSdX/Y` (karakterin ekran konumunun standart sapması, ekran oranı; kadraj sakinleşince biraz büyür, beklenen), `plJitOld/New`
+    (binilen platformla karakterin ekrandaki göreli titremesi, px), katman adım hatası (`layerJitter`: paralaksın kare adımı ile ideal
+    adımı farkı, ekran pikseli), `startMove/Peak/Dv` (bölüm açılışında girdisiz ilk 1,2 sn kadraj kayması), `dogPeak/dogDv` (doğuş
+    penceresi; `dogDv`nin tepe değeri pencereye düşen dash başlangıcıdır, doğuş değil). Değişenler (eşikleri "ikinci kamera turu"):
+    çapa `feetWin` ölü bölgeli (basamakta her adımda sıçramaz), platformda, suda, halatta sürekli; üst bant aynı yüksekliğe dönen
+    zıplayışta gevşer (karar ve yumuşama fizik adımında, `cam.loose`); iniş kuralı yumuşak girer ve `leap` iken basılan yüksekliğin
+    altına inildikçe; yön dönüşü `turnDist` yol ya da `turnLong` ister; bacada kadraj iki duvarın ortasına yaslanır (`chimneyMid`);
+    dikey ve yatay yay hedefi ön süzgeçten geçer (`fty`, `ftx`, `preKeep`; düşüşte `preAgile`); boss ölü bölgesi yumuşak
+    (`bossSoft`); hedef bir karede sıçrayınca (yakın doğuş) yaya karışılır (`softGap`, `jumpV`; uzaklık eşiği denendi, kendini besleyip
+    Hz'e göre 17-20 px ayrı yola sapıyordu); bölüm takip kadrajıyla açılır (`startCamera`); paralaks `layerShift` ile ekran pikseline
+    oturur (zengin kademe), güneş/bulut/ışın ara değerli kamerayla; binilen platformlar ekran çözünürlüğünde (`drawPlanksHD`); azaltılmış harekette
+    sarsıntı yok.
+  - **Değişti (19 Aralık 2026), inceleme sonrası:** (1) Binilen tahta ana tuvale ön tampondan önce basılınca ray noktaları, su,
+    şelale, buz, gelgit ve asansör tahtanın üstüne biniyordu. Ön tampon iki geçişte basılır (`drawFront`): altta kalanlar,
+    tahta (ekran pikseli), üstte kalanlar; ekranda tahta yoksa tek geçiş. Vapur da bu yola alındı. Sırayı
+    `tests/camera.test.ts` "binilen tahta" çizim çağrılarını kaydederek denetler. (2) Düşüşteki sarsıntı artışının (Şırnak
+    masaüstü 17 → 33 bin px/sn³) nedeni çevik takip değil, iniş kuralının çekiş payıydı: zıplayıştan sonra pay basılan
+    yüksekliğin altına inişle ~0,1 sn'de kalkıyor, hedef o sürede ~120 px kayıyordu (`cam.drop`u yumuşatmak ölçümü değiştirmedi).
+    Şimdi pay fizik adımında iki kademeli zaman rampasıyla girer (`landRamp`, ~0,18 sn), derin inişte tepe noktasından düşüş
+    hızıyla başlar; kural açık mı kararı da adımda. Sonuç ~17 bin (eski kamera düzeyi). `cam.drop` çevikliğe kısa rampayla
+    karışır (`dropRamp`; daha yavaşı "altta %45" testini düşürüyor). (3) Akıcı ve Otomatik-hafif kademede paralaks eski
+    yuvarlamaya döndü (dünya çözünürlüklü tampon en yakın komşuyla büyütüldüğünden kesirli örnekleme blok blok kırpışıyordu);
+    ekran pikseline oturtma yalnız zengin kademede. (4) Yeniden boyutlanmada `ftx`, `fty`, `lastTx`, `bossTx` sıfırlanır.
   - Ekrana basılan kamera `pixelSnap()` ile tuval pikseline oturur (zemin, katmanlar, nesneler aynı ızgara). **Değişti (19 Aralık 2026),
     tuval yoğunluğu:** bütçeye sığmayan ekranda `backingDpr` yoğunluğun tam bölenini seçer (bütçenin en az %40'ını kullanıyorsa): 1440×900
     Retina'da tuval 1,42 kat kesirli büyütülüyor, kaydırmada her kenar bir keskin bir yumuşak çizilip pırıldıyordu; şimdi 1 tuval pikseli = 2×2
@@ -107,6 +136,18 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
     iPad'ler bu yüzden kesirli orana döndü (`tests/perf.test.ts` görüş alanını bekler).
 - **Efekt sesleri yumuşak.** Efekt dizileri setTimeout'la değil ses saatine (`at`) göre zamanlanır. Kare ve testere dalga efektte kullanılmaz (bip, yapışkan tuş uyarısı gibi duyuluyordu); efektler
   alçak geçiren süzgeçten geçer, aynı efekt 60 ms içinde ikinci kez çalmaz (`tests/music.test.ts` bekler).
+- **Ekran tam dolar, altta bant kalmaz. Değişti (19 Aralık 2026, sahibi: "altta kocaman boşluk var, böyle bir boşluk kabul edilemez").**
+  Yatay iPhone'da (ana ekran uygulaması / WKWebView) tuval, HUD, dokunmatik kontroller ve başlık sahnesi 393 px'lik ekranın ~337 px'inde
+  bitiyor, altı `body` lacivertiydi: oyun kökü ve başlık sahnesi `position: fixed; inset: 0` ile sabit konum kutusuna bağlıydı, iOS
+  döndürmeden sonra o kutuyu kısa bırakıyor. Şimdi `lib/appHeight.ts` (`watchAppHeight`, `Game.tsx` ilk düzen etkisinde) gerçek görünür
+  yüksekliği ölçüp `<html>`e `--app-h` yazar: `innerHeight` ve `visualViewport`un büyüğü, yalnız iOS tam ekran kipinde (pencere ekran
+  genişliğindeyse) ekranın o yöndeki kenarı; döndürme, çubuk kayması, `pageshow` ve görünür olmada hemen, üç kare ve 120/350/700 ms sonra
+  yeniden ölçer. `.game-root` `height: max(100%, var(--app-h))` ve `contain: layout`: içindeki sabit konumlu katmanlar (başlık sahnesi, tam
+  ekran pencereler) kökle uzar, tuval `ResizeObserver` ile yeniden boyutlanır. Başlık sahnesinin dvh ölçüleri `--view-h`
+  (`max(100dvh, var(--app-h))`) kullanır. Safari sekmesinde ekran ölçüsü kullanılmaz (kontroller araç çubuğunun altına inmesin), Android'de
+  de (ekran ölçüsü sistem çubuklarını sayar). Tam ekran katmanı ekliyorsan `100dvh`/`100svh` değil kökün `100%`ü ya da `--view-h`.
+  Kanıt: `tests/appHeight.test.ts`, `node scripts/verify-viewport.cjs --port=<p>` (başlık ve oyunda kök, tuval, başlık sahnesi ve
+  kontrollerin alt kenarı ±1 px; `ios-kisa` iOS'un kısa kutusunu taklit eder). Chromium iOS hatasını kendisi üretmez: gerçek cihazda bak.
 - **Grafikler** Ayarlar ve Mola'dan değişir. `game/graphics.ts` içindeki `auto` (Otomatik), `smooth` (Akıcı) ve `rich` (Ayrıntılı)
   cihaz tercihidir. `lib/storage.ts` kaydı yerel tutar. Bulut birleşmesine veya simülasyona taşıma.
   Otomatik seçim sınırlı cihazda hafif başlar. `FramePressure` ilk yükleme sonrası iki saniyelik aralıklarda yinelenen gecikmeyi izler.

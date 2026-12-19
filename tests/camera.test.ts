@@ -6,10 +6,11 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CAM, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
-import { backingDpr, sizeExact } from '../game/render'
-import { SCREENS, hzGap, measure, recordSolver, replay } from '../scripts/kamera-iz'
-import { LEVELS } from '../game/levels'
+import { CAM, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
+import { Renderer, backingDpr, sizeExact } from '../game/render'
+import { CITY } from '../game/art'
+import { SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, settleWindow } from '../scripts/kamera-iz'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { emptyInput } from '../game/types'
 
@@ -763,5 +764,225 @@ describe('landscape frame: small ground strip, calm upward dash', () => {
       if (t > 1) look = Math.max(look, (cam as { look?: number }).look ?? 0)
     })
     expect(look).toBeLessThan(6)
+  })
+})
+
+/**
+ * 19 Aralık 2026 ikinci kamera turu ("hâlâ göz yoruyor"): `scripts/kamera-iz.ts` on senaryoda (gerçek bölüm yolu, ileri-geri
+ * tıkırdatma, yeniden doğuş) bağlama göre ölçer. Önce/sonra (60 Hz): ileri-geri yatay yön değişimi telefonda dakikada 120 → 30,
+ * masaüstünde 30 → 0; bacada 77-116 → 26-39; masaüstü dikey sarsıntı (jerkY95) 19-57 bin → 4-13 bin px/sn³, dikey yön
+ * değişimi 34-68 → 22-38; bölüm açılışında kadraj kayması 2-37 px → 0; paralaks katmanı kare adımı hatası 3-4 px → ≤1 px.
+ * Eşikler bu ölçümün kalıcı hâlidir (sonradan ölçülenle önceki arasında, sonrakine pay bırakarak).
+ */
+describe('ikinci kamera turu: harekete, engele ve bölüme göre sakin kadraj', () => {
+  it('ileri-geri tıkırdatma kadrajı sallamaz (telefonda dakikada 120 yatay yön değişimi → ≤45)', async () => {
+    const rec = await SCENARIOS['ileri-geri']()
+    for (const [name, view] of Object.entries(SCREENS)) for (const hz of [60, 120]) {
+      const m = measure(replay(rec, hz, view), hz, view)
+      expect(m.revX, `${name} ${hz} Hz`).toBeLessThan(name === 'telefon' ? 45 : 10)
+      expect(m.jerkX95, `${name} ${hz} Hz sarsıntı`).toBeLessThan(name === 'telefon' ? 15000 : 6500)
+    }
+  })
+
+  it('çözücü: Şırnak bacasında kadraj duvardan duvara savrulmaz, hızlı dönüşte 30/60/120 Hz aynı kadraj', async () => {
+    const sirnak = await SCENARIOS['dikey-sirnak']()
+    for (const [name, view] of Object.entries(SCREENS)) {
+      const ref = replay(sirnak, 960, view)
+      for (const hz of [30, 60, 120]) {
+        const f = replay(sirnak, hz, view)
+        // bacada dakikada yatay yön değişimi: eskiden 77-90, şimdi ~26
+        if (hz === 60) expect(measure(f, hz, view, 'baca').revX, `${name} baca`).toBeLessThan(45)
+        // düşüşte dikey sarsıntı: eski kamera masaüstünde ~17 bin; iniş kuralının çekişi basamak gibi girince 33 bin oldu
+        // (inceleme), zamana bağlı rampayla ~17 bin
+        if (hz === 60 && name === 'masaustu') expect(measure(f, hz, view, 'dusus').jerkY95, `${name} düşüş`).toBeLessThan(20000)
+        // hızlı dönüşte uzaklık eşiğiyle yaya karışma Hz'e göre 17 px farklı yola sapıyordu (eski kamera 12/6,5/3)
+        expect(hzGap(f, ref), `${name} ${hz} Hz`).toBeLessThan(hz === 30 ? 16 : hz === 60 ? 8 : 4.5)
+      }
+    }
+  })
+
+  it('çözücü: Malatya yaylarında gevşek üst bant her Hz’de aynı, dikey salınım az', async () => {
+    const malatya = await SCENARIOS['yay-malatya']()
+    for (const [name, view] of Object.entries(SCREENS)) {
+      const ref = replay(malatya, 960, view)
+      const f = replay(malatya, 60, view)
+      // gevşek üst bant karede karar verilince 16 px'e çıkıyordu (eski kamera 4,7-6)
+      expect(hzGap(f, ref), name).toBeLessThan(8)
+      expect(measure(f, 60, view).revY, `${name} salınım`).toBeLessThan(name === 'masaustu' ? 40 : 26)
+    }
+  })
+
+  it('çözücü: masaüstünde zıplayış ve dash kadrajı dikeyde sarsmaz (İstanbul: jerkY95 19 bin → ~4 bin)', () => {
+    const rec = recordSolver(LEVELS.find((l) => l.id === 'istanbul')!)
+    const view = SCREENS.masaustu
+    for (const hz of [60, 120]) {
+      const m = measure(replay(rec, hz, view), hz, view)
+      expect(m.jerkY95, `${hz} Hz`).toBeLessThan(8000)
+      expect(m.accYMax, `${hz} Hz`).toBeLessThan(3000)
+      expect(m.revY, `${hz} Hz`).toBeLessThan(28)
+    }
+  })
+
+  it('bölüm takip kadrajıyla açılır: ilk 1,2 sn kadraj kaymaz (eskiden 2-37 px)', () => {
+    for (const id of ['istanbul', 'sirnak', 'sevilla']) {
+      const rec = recordScript(ALL_LEVELS.find((l) => l.id === id)!, 1.5, () => ({}))
+      for (const [name, view] of Object.entries(SCREENS)) for (const hz of [30, 60, 120]) {
+        const s = settleWindow(replay(rec, hz, view, false, 'game'), hz, 0)
+        expect(s.move, `${id} ${name} ${hz} Hz`).toBeLessThan(1)
+      }
+    }
+    // render.ts setLevel bu kadrajı kullanır (ortadan başlayıp kaymaz)
+    expect(readFileSync('game/render.ts', 'utf8')).toMatch(/startCamera\(world, this\.viewW, this\.viewH, this\.still\)/)
+  })
+
+  it('basamak çıkarken kadraj her basamakta zıplamaz: dikey hız yön değiştirmez, ivme yumuşak', () => {
+    // her 3 karoda bir karo yükselen merdiven
+    const stairs = lv(tall(200, (x, y) => (y >= 70 - Math.max(0, Math.floor((x - 10) / 3)) ? '#' : y === 69 && x === 4 ? 'P' : ' ')))
+    for (const view of [[341, 214], [221, 476]] as [number, number][]) for (const hz of [60, 144]) {
+      const ys: number[] = []
+      // basamak tam karo: her 0,4 sn'de bir kısa zıplayışla çıkılır
+      drive(stairs, hz, 5, view, (st) => ({ right: true, jumpPressed: st % 48 === 0, jump: st % 48 < 10 }), (_w, cam, t) => {
+        // ilk 2 sn: kadraj başlangıçta yerine oturur, merdivene varılır
+        if (t > 2) ys.push(cam.y)
+      })
+      const v = ys.slice(1).map((y, i) => (y - ys[i]) * hz)
+      let rev = 0
+      let sign = 0
+      for (const q of v) {
+        if (Math.abs(q) < 1) continue
+        if (sign && Math.sign(q) !== sign) rev++
+        sign = Math.sign(q)
+      }
+      expect(rev, `${view} ${hz} Hz yön değişimi`).toBe(0)
+      const acc = Math.max(...v.slice(1).map((q, i) => Math.abs(q - v[i]) * hz))
+      // eski kamerada basılan yükseklik her basamakta 16 px sıçrıyordu: 1200-1500 px/sn², şimdi ~400
+      expect(acc, `${view} ${hz} Hz ivme`).toBeLessThan(600)
+    }
+  })
+
+  it('boss ölü bölgesi yumuşak: kenarda kadraj hızı sıçramaz, içeride kadraj durur', () => {
+    const w = new World(LEVELS[0])
+    if (!w.boss) return
+    const b = w.boss
+    b.state = 'move'
+    b.min = w.player.x - 600
+    b.max = w.player.x + 600
+    b.x = w.player.x + 60
+    const vw = 341
+    const dt = 1 / 60
+    const [tx0] = bossFrame(w, vw, 214)!
+    const gain = 1 - Math.pow(CAM.bossSoft, dt)
+    const win = vw * CAM.bossWindow
+    let prev = 0
+    for (let e = 0; e <= 2 * win; e += 0.5) {
+      const r = bossFrame(w, vw, 214, tx0 - e, dt)![0] - (tx0 - e)
+      if (e < 0.6 * win - 0.5) expect(r, `${e}`).toBeCloseTo(0, 9)
+      // yanıt sürekli ve artan: eşikte tek karede atlama yok (eski sert sınırda hız 0'dan birden kalkıyordu)
+      expect(r - prev, `${e}`).toBeGreaterThanOrEqual(-1e-9)
+      expect(r - prev, `${e}`).toBeLessThanOrEqual(0.5 * gain + 1e-9)
+      prev = r
+    }
+  })
+
+  it('paralaks katmanı ekran pikseline oturur ve ideal yerinden en çok yarım piksel sapar', () => {
+    for (const scale of [3, 4, 5]) for (const f of [0.04, 0.12, 0.25, 0.45]) {
+      for (let hd = 100; hd < 140; hd += 0.173) {
+        const fx = hd - Math.floor(hd)
+        const screen = layerShift(hd, f, scale) - fx
+        expect(Math.abs(screen * scale - Math.round(screen * scale)), `${scale} ${f}`).toBeLessThan(1e-6)
+        expect(Math.abs(screen - -hd * f), `${scale} ${f}`).toBeLessThanOrEqual(0.5 / scale + 1e-9)
+      }
+    }
+    const src = readFileSync('game/render.ts', 'utf8')
+    expect(src).toMatch(/layerShift\(hdX, f, sc\)/)
+  })
+
+  it('azaltılmış harekette sarsıntı yok; binilen platform ekran pikseline oturur (yarım piksel titremez)', () => {
+    const src = readFileSync('game/render.ts', 'utf8')
+    expect(src).toMatch(/shakeOffset\(this\.t, this\.still \? 0 :/)
+    expect(src).toMatch(/private drawPlanksHD\(/)
+    expect(src).toMatch(/this\.drawPlanksHD\(w, hdX, hdY\)/)
+  })
+})
+
+/**
+ * İnceleme (19 Aralık 2026): binilen tahta ana tuvale ön tampondan önce basılınca ray noktaları, su, şelale, buz ve asansör
+ * tahtanın üstüne biniyordu. Ön tampon artık iki geçişte basılır (`drawFront`): altta kalması gerekenler ilk geçişte, tahta
+ * aradaki ekran çözünürlüğünde, üstte kalanlar ikinci geçişte. Bu test çizim çağrılarının sırasını kaydeden sahte tuvalle
+ * gerçek `drawFront`, `drawEntities`, `drawPlanksHD` ve `drawPlates` yollarını koşar.
+ */
+describe('binilen tahta eski katman sırasında, ekran pikseline oturmuş', () => {
+  type Op = { on: 'c' | 'f'; op: string; style?: string; tf?: number[] }
+  function recorder(on: 'c' | 'f', log: Op[]) {
+    let style = ''
+    let tf: number[] = []
+    const target: Record<string, unknown> = {}
+    return new Proxy(target, {
+      get(_t, k) {
+        if (k === 'fillStyle') return style
+        if (typeof k !== 'string') return undefined
+        if (k in target) return target[k]
+        return (...a: unknown[]) => {
+          if (k === 'setTransform') tf = a as number[]
+          log.push({ on, op: k, style, tf })
+        }
+      },
+      set(_t, k, v) {
+        if (k === 'fillStyle') style = String(v)
+        else target[k as string] = v
+        return true
+      },
+    })
+  }
+  function frame(map: string[]) {
+    const w = new World(lv(map))
+    const log: Op[] = []
+    const r = Object.create(Renderer.prototype) as Record<string, unknown>
+    const fbuf = { width: 200, height: 120 }
+    Object.assign(r, {
+      ctx: recorder('c', log), f: recorder('f', log), fbuf, viewW: 200, viewH: 120, scale: 4, city: 'istanbul', still: true,
+      t: 0, lakeRuns: [], terrain: null, hdPlanks: [], deathMarks: [], flash: 0, cutFade: 0, atmo: null, tier: 0, character: { id: 'uktun' },
+    })
+    const mark = (name: string, on: 'c' | 'f' = 'f') => () => log.push({ on, op: name })
+    for (const k of ['drawWaterHD', 'drawFlagsHD', 'drawExitHD', 'drawUnderground', 'drawDynamicTiles', 'drawGhostRun', 'updateDash', 'drawPartner', 'drawParticles']) r[k] = () => {}
+    r.drawWater = mark('water')
+    r.drawPlayer = mark('player')
+    const p = w.player
+    const hdX = p.x - 100.37
+    const hdY = p.y - 60.61
+    ;(r.drawFront as (...a: unknown[]) => void).call(r, w, 1 / 60, Math.floor(hdX), Math.floor(hdY), hdX, hdY, 1, 2)
+    return log
+  }
+  const map = tall(60, (x, y) => (y >= 70 ? '#' : y === 69 && x === 4 ? 'P' : y === 67 && x >= 8 && x < 11 ? 'M' : y === 69 && x >= 14 && x < 18 ? 'W' : ' '))
+
+  it('ray ve su tahtanın altında, plaka ve karakter üstünde; tahta ana tuvalde ekran pikseline oturur', () => {
+    const log = frame(map)
+    const blits = log.flatMap((o, i) => (o.on === 'c' && o.op === 'drawImage' ? [i] : []))
+    expect(blits.length).toBe(2)
+    const plank = log.flatMap((o, i) => (o.on === 'c' && o.op === 'fillRect' ? [i] : []))
+    expect(plank.length).toBeGreaterThan(4)
+    const rail = log.flatMap((o, i) => (o.on === 'f' && o.op === 'fillRect' && o.style === 'rgba(255,238,200,0.34)' ? [i] : []))
+    expect(rail.length).toBeGreaterThan(0)
+    const water = log.findIndex((o) => o.op === 'water')
+    const player = log.findIndex((o) => o.op === 'player')
+    // ilk geçiş (su, ray) → blit → tahta → ikinci geçiş (karakter) → blit
+    expect(water).toBeLessThan(blits[0])
+    expect(Math.max(...rail)).toBeLessThan(blits[0])
+    expect(Math.min(...plank)).toBeGreaterThan(blits[0])
+    expect(Math.max(...plank)).toBeLessThan(blits[1])
+    expect(player).toBeGreaterThan(Math.max(...plank))
+    expect(player).toBeLessThan(blits[1])
+    // ön tampon ikinci geçişten önce temizlenir (ilk geçiş iki kez basılmaz)
+    expect(log.slice(blits[0], player).some((o) => o.on === 'f' && o.op === 'clearRect')).toBe(true)
+    // tahtanın gövdesi ön tampona çizilmez; ekran pikseline oturan dönüşümle ana tuvale
+    expect(log.some((o) => o.on === 'f' && o.style === CITY.istanbul.plank)).toBe(false)
+    const tf = log[plank[0]].tf!
+    expect(tf[0]).toBe(4)
+    expect(Number.isInteger(tf[4]) && Number.isInteger(tf[5])).toBe(true)
+  })
+
+  it('ekranda tahta yokken tek geçiş (ek blit yok)', () => {
+    const log = frame(tall(60, (x, y) => (y >= 70 ? '#' : y === 69 && x === 4 ? 'P' : ' ')))
+    expect(log.filter((o) => o.on === 'c' && o.op === 'drawImage').length).toBe(1)
   })
 })

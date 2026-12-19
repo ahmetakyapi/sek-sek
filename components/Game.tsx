@@ -8,6 +8,7 @@ import { ProfileLink } from '@/components/ProfileLink'
 import DeleteAccount from '@/components/DeleteAccount'
 import { toggleBlock, useBlocked } from '@/lib/blocked'
 import { IS_APP } from '@/lib/site'
+import { watchAppHeight } from '@/lib/appHeight'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TouchControls from '@/components/TouchControls'
 import ArtPortrait from '@/components/ArtPortrait'
@@ -574,6 +575,8 @@ export default function Game() {
   }
 
   /* ── kurulum ─────────────────────────────────────────────── */
+  // kök, tuval ve menü sahnesi ekranın gerçek görünür yüksekliğini doldurur (iOS'ta döndürmeden sonra altta bant kalmaz)
+  useLayoutEffect(() => watchAppHeight(), [])
   const kitId = kitKey(heroAcc)
   useEffect(() => {
     if (rendererRef.current) rendererRef.current.accessory = kitOf(saveRef.current ?? save, hero.id)
@@ -4595,7 +4598,7 @@ export default function Game() {
 
       {screen === 'about' && (
         <Overlay dim>
-          <About heroName={hero.short} onClose={() => setScreen('title')} onPlay={() => (ui(), setScreen('title'))} />
+          <About heroName={hero.short} best={save.best} onClose={() => setScreen('title')} onPlay={() => (ui(), setScreen('title'))} />
         </Overlay>
       )}
 

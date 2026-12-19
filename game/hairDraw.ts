@@ -5,9 +5,10 @@
  * Uzun saçın (`long`) ve ön saç biçimlerinin çizimi heroDraw.ts / portraitDraw.ts'te kalır (kendi başlarına eski kodlar).
  * Saate bağlıdır (savrulma `hair`, `lift`, `t`); kare başına rastgelelik ve filtre yok.
  */
+import type { AccessoryId } from './accessories'
 import { kit, type Anim, type HeadFrame } from './accessoryDraw'
 import { blob } from './heroDraw'
-import type { Back } from './looks'
+import type { Back, Front } from './looks'
 
 export interface HairTones {
   hair: string
@@ -17,9 +18,147 @@ export interface HairTones {
 
 const band = '#e0566a'
 
-/** başın arkasında duran saç; çizildiyse true */
-export function drawHairBack(c: CanvasRenderingContext2D, back: Back, H: HeadFrame, an: Anim, tone: HairTones): boolean {
+/**
+ * Başlığın saça oturuşu (19 Aralık 2026, sahibi: "şapkalar karakterin saçına tam oturmuyor, özellikle kadınlarda").
+ * Başlıklar (accessoryDraw, heroDraw, portraitDraw) varsayılan bir saç hacmine göre çizilmişti; topuzlu, küt kesim, kabarık
+ * ya da perçemli saçta başlık saçın içinde kalıyor, saç kenarlarından ve tepesinden taşıyordu. Şimdi her saç biçiminin başlık
+ * hattındaki ölçüsü var: o hizada saçın yarı genişliği ve ortası (`SEAT_*`, HeadFrame birimi). Başlık bu ölçüye göre büyür
+ * ve kayar (`seatHat`), başlık hattının üstünde kalan saç kırpılır (`clipUnderHat`): saç başlığın altından doğal çıkar,
+ * topuz ve yüksek at kuyruğu ense hizasına iner (`drawHairBack(..., hat)`).
+ */
+export interface HatSeat {
+  /** başlığın büyüme çarpanı, yatay kayması ve dikey kayması (HeadFrame birimi) */
+  k: number
+  dx: number
+  dy: number
+  /** başlık hattı (b, göz hattından aşağı +): bunun üstündeki saç başlığın altında kalır; tilt eğimi (profilde ense alçak) */
+  line: number
+  tilt: number
+}
+
+/** Önden (portre): saçın başlık hattındaki yarı genişliği ve ortası; başlıklar 13,6 yarı genişliğe göre çizildi */
+const FRONT_REF = 13.6
+const SEAT_FRONT: Record<Front | 'parted', readonly [number, number]> = {
+  fringe: [15.2, -0.9],
+  quiff: [15.1, 0.3],
+  short: [14.7, -0.5],
+  curly: [15.8, 0.6],
+  buzz: [11.4, 0],
+  messy: [14.7, -0.5],
+  side: [15.6, 0.4],
+  wave: [14.7, -0.5],
+  parted: [13.6, 0],
+}
+/** arka saçın başlık hattında taşması (önden): küt kesimin perdeleri, afro ve uzun düz saç kenarda geniştir */
+const SEAT_BACK_FRONT: Partial<Record<Back, number>> = { bob: 17.4, afro: 19, straight: 15.8, wavy: 15.6, long: 15.2 }
+/**
+ * Yandan (oyun): başlıklar kafatasının tepesine (yarı genişlik ~13,4) göre çizilmişti, saçın ön ve arka hacmini sarmıyordu:
+ * başlık tepede küçük kalıp havada duruyordu. Değerler [başlık hattında saçın yarı genişliği, dikey kayma]; perçemli ve
+ * kabarık tepeli saç başlığı biraz yukarı iter.
+ */
+const SIDE_REF = 13.4
+const SEAT_SIDE: Record<Front | 'parted', readonly [number, number]> = {
+  fringe: [19.2, -2.4],
+  quiff: [18.7, -0.6],
+  short: [18.4, 0],
+  curly: [19.8, -1.6],
+  buzz: [16, 0.8],
+  messy: [19, -1],
+  side: [19, -0.8],
+  wave: [19, -1],
+  parted: [18.7, 0],
+}
+const SEAT_BACK_SIDE: Partial<Record<Back, number>> = { bob: 20, afro: 22, long: 19.4, straight: 19.4, wavy: 19.6 }
+
+/**
+ * Başlığın taç tabanı (kenar hattına göre, başlık biriminde): saç bu hattın üstünde kırpılır. [önden hat, yandan hat, önden eğim,
+ * yandan eğim]. Kenarlı başlıkta (hasır, sombrero, bambu) taç kenardan aşağıda başlar; hat orada değilse kenarın üstünde taçla
+ * kenar arasında köşeli saç kalır. Yana yatık bağlanan bandanada alt kenar bir yanda yüksektir: eğim o çizgiyi izler.
+ * Yazılmayan başlık varsayılanı kullanır (taç kenar hattında biter).
+ */
+const HAT_LINE: Partial<Record<AccessoryId, readonly [number, number, number?, number?]>> = {
+  bandana: [3.2, 3.6, -0.23, -0.19],
+  kaptan: [0.4, -0.6],
+  kova: [1.4, 1.8],
+  piyango: [2.2, 1.4],
+  gondolcu: [3.4, 2.6],
+  bambu: [4, 3.2],
+  sombrero: [3.2, 2.4],
+}
+
+const seats = new Map<string, HatSeat>()
+/** saç biçiminin başlık oturuşu (önbellekte: kare başına nesne ayrılmaz) */
+export function hatSeat(id: AccessoryId, front: Front | 'parted', back: Back, profile: boolean): HatSeat {
+  const key = `${id}|${front}|${back}|${profile ? 1 : 0}`
+  let v = seats.get(key)
+  if (v) return v
+  if (profile) {
+    const [fw, dy] = SEAT_SIDE[front]
+    const hw = Math.max(fw, SEAT_BACK_SIDE[back] ?? 0)
+    // yandan başlık alından enseye saçı sarar; tam oran oyundaki boyda iri durur, farkın dörtte üçü kadar büyür
+    const k = Math.min(1.38, Math.max(1, 1 + (hw / SIDE_REF - 1) * 0.75))
+    v = { k, dx: 0.4, dy, line: HAT_LINE[id]?.[1] ?? -2.2, tilt: HAT_LINE[id]?.[3] ?? -0.06 }
+  } else {
+    const [fw, cx] = SEAT_FRONT[front]
+    const bw = SEAT_BACK_FRONT[back] ?? 0
+    const hw = Math.max(fw, bw)
+    const k = Math.min(1.24, Math.max(1, 1 + (hw - FRONT_REF) / FRONT_REF * 0.85))
+    v = { k, dx: bw > fw ? 0 : cx, dy: -(k - 1) * 2.5, line: HAT_LINE[id]?.[0] ?? -1.4, tilt: HAT_LINE[id]?.[2] ?? 0 }
+  }
+  seats.set(key, v)
+  return v
+}
+
+/** başlığı oturuşa göre çizer: (orta, kenar hattı) çevresinde büyür ve kayar */
+export function seatHat(c: CanvasRenderingContext2D, H: HeadFrame, seat: HatSeat, draw: () => void) {
+  const mid = H.f > 4 ? -1 : 0
+  const ox = H.cx + mid * H.sx
+  const oy = H.cy + H.brim * H.sy
+  c.save()
+  c.translate(ox + seat.dx * H.sx, oy + seat.dy * H.sy)
+  c.scale(seat.k, seat.k)
+  c.translate(-ox, -oy)
+  draw()
+  c.restore()
+}
+
+/** başlık hattının altını kırpar (c.save içinde çağır): üstte kalan saç başlığın altındadır */
+export function clipUnderHat(c: CanvasRenderingContext2D, H: HeadFrame, seat: HatSeat) {
+  // hat başlık biriminde: başlık (orta, kenar) çevresinde k kadar büyüdüğü için hat da aynı oranla iner
+  const mid = H.f > 4 ? -1 : 0
+  const y = (b: number) => H.cy + (H.brim + seat.dy + b * seat.k) * H.sy
+  const x = (a: number) => H.cx + (mid + seat.dx + (a - mid) * seat.k) * H.sx
+  c.beginPath()
+  c.moveTo(x(-80), y(seat.line + seat.tilt * -80))
+  c.lineTo(x(80), y(seat.line + seat.tilt * 80))
+  c.lineTo(x(80), y(160))
+  c.lineTo(x(-80), y(160))
+  c.closePath()
+  c.clip()
+}
+
+/** başlık altında ensede toplanan topuz (tepe topuzu başlığa sığmaz): yandan başın arkasında, önden çenenin yanından görünür */
+function drawLowBun(c: CanvasRenderingContext2D, H: HeadFrame, an: Anim, tone: HairTones, two: boolean) {
+  const g = kit(c, H)
   const P = H.f > 4
+  const bob = Math.sin(an.t * (an.moving ? 11 : 1.8)) * (an.moving ? 0.4 : 0.12) - an.lift * 0.5
+  const spots: ReadonlyArray<readonly [number, number, number]> = P ? (two ? [[-15.6, -1.4, 4.6], [-13.4, 5.2, 4]] : [[-15.4, 1.6, 5.4]]) : two ? [[-13.6, 5.6, 4], [13.6, 5.6, 4]] : [[-13.2, 6.4, 5]]
+  for (const [bx, by, r] of spots) {
+    blob(c, () => g.ell(bx, by + bob, r, r * 0.9), tone.hair, { color: tone.hairS, dx: -1.4, dy: -1 })
+    g.fine(bx - r * 0.7, by + bob, bx, by + bob - r * 0.6, bx + r * 0.6, by + bob, 0.8, tone.hairS)
+    g.fine(bx - r * 0.6, by + bob - r * 0.3, bx - r * 0.3, by + bob - r * 0.7, bx + 0.4, by + bob - r * 0.8, 1.2, tone.hairL)
+    blob(c, () => g.ell(bx + (P ? 3.6 : 0), by + bob - (P ? 0 : r * 0.7), P ? 1.2 : r * 0.6, P ? r * 0.6 : 1.2), band)
+  }
+}
+
+/** başın arkasında duran saç; çizildiyse true. `hat`: başı örten başlık takılı (topuz enseye iner, yüksek kuyruk alçalır) */
+export function drawHairBack(c: CanvasRenderingContext2D, back0: Back, H: HeadFrame, an: Anim, tone: HairTones, hat = false): boolean {
+  const P = H.f > 4
+  if (hat && (back0 === 'bun' || back0 === 'buns')) {
+    drawLowBun(c, H, an, tone, back0 === 'buns')
+    return true
+  }
+  const back: Back = hat && back0 === 'hightail' ? 'tail' : back0
   if (back === 'pigtails') return P ? drawPigtails(c, H, an, tone) : false
   if (back === 'wavy') return P ? drawWavy(c, H, an, tone) : false
   if (back === 'straight') return drawStraight(c, H, an, tone)

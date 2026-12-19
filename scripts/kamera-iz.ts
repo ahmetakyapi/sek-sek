@@ -5,14 +5,20 @@
  * yön değişimi (salınım), durunca oturma süresi ve aşım, kadraj kenarı, tazeleme hızına göre fark ve ekrana basılan
  * (cihaz pikseline yuvarlanmış) kameranın kare başına adımı.
  *
- *   npx tsx scripts/kamera-iz.ts                    # varsayılan beş senaryo × 30/60/120 Hz × telefon ve masaüstü
+ * İkinci tur (19 Aralık 2026, sahibi: "kamera hâlâ göz yoruyor; harekete, engele, bölüme göre akıcı olsun"): senaryo seti
+ * hareket (ileri-geri tıkırdatma, yürü-dur), engel (yay, hareketli platform, araç, baca, basamak, düşüş), bölüm (dikey,
+ * boss, hızlı koşu) ve geçişleri (bölüm başı, yeniden doğuş) kapsar; ölçüler bağlama göre de ayrılır (`CONTEXTS`).
+ * Ek ölçüler: kare başına en büyük hız sıçraması, ekrandaki karakter konumunun yayılımı, katman (paralaks, bulut, güneş)
+ * ve binilen platformun ekran pikseline göre kare başına adım hatası, bölüm başında ve doğuşta kadrajın kayması.
+ *
+ *   npx tsx scripts/kamera-iz.ts                    # bütün senaryolar × 30/60/120 Hz × telefon ve masaüstü
  *   npx tsx scripts/kamera-iz.ts istanbul --hz 60,144 --ekran telefon
+ *   BAGLAM=1 npx tsx scripts/kamera-iz.ts           # bağlam (baca, basamak, platform…) tablosu da
  *   JSON=1 npx tsx scripts/kamera-iz.ts …           # makine için
  *
- * Senaryolar: kolay şehir (istanbul: su, halat), dikey ağırlıklı (sirnak: baca), su (sevilla), boss (istanbul arenası,
- * boss botu), hızlı koşu (kocaeli + Hızlı Koşu kuralı). Kanıt eşikleri `tests/camera.test.ts`te.
+ * Kanıt eşikleri `tests/camera.test.ts`te.
  */
-import { cutTarget, observe, pixelSnap, stepCamera, type CamState } from '../game/camera'
+import { cutTarget, inChimney, layerShift, observe, pixelSnap, startCamera, stepCamera, type CamState } from '../game/camera'
 import { backingDpr } from '../game/render'
 import { ALL_LEVELS } from '../game/levels'
 import { World } from '../game/sim'
@@ -28,11 +34,18 @@ export interface Recording {
   plates: Set<number>
   /** başlangıç ayarı (boss: arena bayrağına koyma) */
   setup?: (w: World) => void
+  /** bu adımlarda karakter düşürülür (yeniden doğuş senaryosu; ardından girdi boştur) */
+  kills?: Set<number>
 }
 
 function clean(w: World) {
   w.enemies.length = 0
   w.turrets.length = 0
+}
+
+const noBoss = (x: World) => {
+  x.boss = null
+  x.boss2 = null
 }
 
 /** Çözücünün en kısa yolunu adım adım girdiye çevirir. */
@@ -41,8 +54,7 @@ export function recordSolver(level: LevelDef, budget = 400000): Recording {
   if (!r.won) throw new Error(`${level.id}: çözücü çıkışa varamadı`)
   const w = new World(level)
   clean(w)
-  w.boss = null
-  w.boss2 = null
+  noBoss(w)
   const inputs: Input[] = []
   const plates = new Set<number>()
   const step = w.step.bind(w)
@@ -55,7 +67,7 @@ export function recordSolver(level: LevelDef, budget = 400000): Recording {
     holdPlates(w)
     runMacro(w, m, () => (w.events.length = 0))
   }
-  return { level, inputs, plates, setup: (x) => ((x.boss = null), (x.boss2 = null)) }
+  return { level, inputs, plates, setup: noBoss }
 }
 
 /** Boss botunun dövüşünü kaydeder: botun ileri oynattığı denemeler değil, uyguladığı adımlar (aynı saatte son yazılan). */
@@ -88,6 +100,38 @@ export async function recordBoss(level: LevelDef): Promise<Recording> {
   return { level, inputs, plates: new Set(), setup }
 }
 
+/**
+ * Elle yazılmış girdi (gerçek bölümün başında): `at(saniye)` o anın girdisini verir. İleri-geri tıkırdatma, yürü-dur gibi
+ * çözücünün yapmadığı ama oyuncunun sık yaptığı hareketler.
+ */
+export function recordScript(level: LevelDef, secs: number, at: (t: number) => Partial<Input>): Recording {
+  const inputs: Input[] = []
+  let prevJump = false
+  for (let k = 0; k < Math.round(secs / STEP); k++) {
+    const i = { ...emptyInput(), ...at(k * STEP) }
+    i.jumpPressed = i.jumpPressed || (i.jump && !prevJump)
+    prevJump = i.jump
+    inputs.push(i)
+  }
+  return { level, inputs, plates: new Set(), setup: noBoss }
+}
+
+/** Çözücü yolunun verilen oranlarında (0..1) karakteri düşürür; her düşüşten sonra 2,5 sn boş girdi (doğuş ve oturma). */
+export function withKills(rec: Recording, at: number[]): Recording {
+  const inputs: Input[] = []
+  const kills = new Set<number>()
+  let from = 0
+  for (const a of at) {
+    const k = Math.round(rec.inputs.length * a)
+    inputs.push(...rec.inputs.slice(from, k))
+    kills.add(inputs.length)
+    for (let i = 0; i < Math.round(2.5 / STEP); i++) inputs.push(emptyInput())
+    from = k
+  }
+  // doğuştan sonra yol kaldığı yerden sürmez (karakter bayrakta): yalnız düşüş ve doğuş ölçülür
+  return { ...rec, inputs, kills, plates: new Set([...rec.plates].filter((p) => p < Math.round(rec.inputs.length * at[0]))) }
+}
+
 /** Renderer.resize'ın görünür dünya alanı ve tuval pikseli ölçeği (Game.tsx DPR ≤ 3, backingDpr) */
 export function viewFor(cssW: number, cssH: number, deviceDpr: number) {
   const dpr = backingDpr(cssW, cssH, deviceDpr)
@@ -103,6 +147,10 @@ export const SCREENS = {
   telefon: viewFor(390, 844, 3),
   masaustu: viewFor(1440, 900, 2),
 } as const
+
+/** Bağlam etiketleri: ölçüler bunlara göre de ayrılır (karakterin o karedeki durumu) */
+export const CONTEXTS = ['kos', 'tepe', 'dusus', 'duvar', 'baca', 'platform', 'yay', 'basamak', 'dash', 'dogus', 'baslangic'] as const
+export type Context = (typeof CONTEXTS)[number]
 
 export interface Frame {
   t: number
@@ -120,36 +168,62 @@ export interface Frame {
   dead: boolean
   /** bu karede kadraj kesildi (uzak doğuş, portal) */
   cut: boolean
+  /** bağlam bit maskesi (CONTEXTS sırası) */
+  tags: number
+  /** binilen platformun (ara değerlenmiş) konumu, yoksa NaN */
+  plx: number
+  ply: number
 }
 
+const bit = (c: Context) => 1 << CONTEXTS.indexOf(c)
 
-/** Kaydı verilen tazeleme hızında oyun döngüsüyle oynatır, her karede kamerayı yazar. */
-export function replay(rec: Recording, hz: number, view: { vw: number; vh: number; scale: number }, calm = false): Frame[] {
+/**
+ * Kaydı verilen tazeleme hızında oyun döngüsüyle oynatır, her karede kamerayı yazar.
+ * `start: 'warm'` (varsayılan) kamera yarım saniye yerinde oturmuş başlar; `'game'` Renderer.setLevel gibi karakteri
+ * ekranın ortasına alan ilk kadrajdan başlar (bölüm başı ölçüsü).
+ */
+export function replay(rec: Recording, hz: number, view: { vw: number; vh: number; scale: number }, calm = false, start: 'warm' | 'game' = 'warm'): Frame[] {
   const w = new World(rec.level)
   clean(w)
   rec.setup?.(w)
   const { vw, vh } = view
   let cam: CamState = { x: w.player.x - vw / 2, y: w.player.y - vh / 2 }
-  // ilk kare: oyundaki gibi oyuncuya oturmuş kamerayla başla (yarım saniye yerinde)
-  for (let i = 0; i < 60; i++) stepCamera(w, cam, STEP, vw, vh, calm)
+  if (start === 'game') {
+    // render.ts setLevel ile aynı ilk kadraj
+    const [x, y] = startCamera(w, vw, vh, calm)
+    cam = { x, y }
+  } else {
+    // ilk kare: oyuncuya oturmuş kamerayla başla (yarım saniye yerinde)
+    for (let i = 0; i < 60; i++) stepCamera(w, cam, STEP, vw, vh, calm)
+  }
   const out: Frame[] = []
   const dt = 1 / hz
   let acc = 0
   let k = 0
   let t = 0
+  let lastFeet = w.player.y + w.player.h
+  let stairAt = -9
+  let springAt = -9
+  let respawnAt = -9
+  let wasGround = w.player.grounded
   while (k < rec.inputs.length && !w.complete) {
     t += dt
     acc += dt
     let prev = { x: w.player.x, y: w.player.y }
+    let prevPl = new Map<object, { x: number; y: number }>()
     let cut = false
     while (acc >= STEP && k < rec.inputs.length) {
       prev = { x: w.player.x, y: w.player.y }
+      prevPl = new Map(w.platforms.map((pl) => [pl, { x: pl.x, y: pl.y }]))
       if (rec.plates.has(k)) holdPlates(w)
+      if (rec.kills?.has(k)) w.kill()
       // Renderer.capture: kameranın yola bağlı durumu her fizik adımında
       observe(w, cam, vw)
       w.step(STEP, rec.inputs[k++])
       // render.ts handle(): uzak yeniden doğuşta ve portalda kadraj kesilir
       for (const e of w.events) {
+        if (e.type === 'spring') springAt = t
+        if (e.type === 'respawn') respawnAt = t
         const near = e.type === 'respawn' ? 0.6 : e.type === 'portal' && !e.partner ? 0.35 : 0
         // meydan kapısı her zaman kesilir
         const to = near || e.type === 'warp' ? cutTarget(w, cam, vw, vh, near, calm) : null
@@ -159,18 +233,43 @@ export function replay(rec: Recording, hz: number, view: { vw: number; vh: numbe
         }
       }
       w.events.length = 0
+      const p = w.player
+      if (p.grounded && !wasGround) {
+        const d = lastFeet - (p.y + p.h)
+        if (Math.abs(d) > 1 && Math.abs(d) <= 1.6 * T) stairAt = t
+      }
+      if (p.grounded) lastFeet = p.y + p.h
+      wasGround = p.grounded
       acc -= STEP
     }
     // Renderer.blend: adımlar arası ara değerleme; ışınlanma (24 px üstü sıçrama) ara değerlenmez
     const a = Math.min(1, acc / STEP)
     const p = w.player
     const real = { x: p.x, y: p.y }
-    if (Math.abs(real.x - prev.x) <= 24 && Math.abs(real.y - prev.y) <= 24) {
-      p.x = prev.x + (real.x - prev.x) * a
-      p.y = prev.y + (real.y - prev.y) * a
+    const lerp = (o: { x: number; y: number }, q: { x: number; y: number } | undefined) => {
+      if (!q || Math.abs(o.x - q.x) > 24 || Math.abs(o.y - q.y) > 24) return { x: o.x, y: o.y }
+      return { x: q.x + (o.x - q.x) * a, y: q.y + (o.y - q.y) * a }
     }
+    const pl = p.onPlatform
+    const plPos = pl ? lerp(pl, prevPl.get(pl)) : null
+    const m = lerp(p, prev)
+    p.x = m.x
+    p.y = m.y
     stepCamera(w, cam, dt, vw, vh, calm)
-    out.push({ t, cut, x: cam.x, y: cam.y, rx: pixelSnap(cam.x, cam.y, view.scale)[4], ry: pixelSnap(cam.x, cam.y, view.scale)[5], px: p.x + p.w / 2, py: p.y + p.h / 2, vx: p.vx, vy: p.vy, grounded: p.grounded, dead: p.dead })
+    let tags = 0
+    if (p.grounded && Math.abs(p.vx) > 40) tags |= bit('kos')
+    if (!p.grounded && !p.swim && Math.abs(p.vy) < 60 && p.wallDir === 0) tags |= bit('tepe')
+    if (!p.grounded && !p.swim && p.vy > 150) tags |= bit('dusus')
+    if (p.wallDir !== 0) tags |= bit('duvar')
+    if (!p.dead && inChimney(w)) tags |= bit('baca')
+    if (pl) tags |= bit('platform')
+    if (t - springAt < 0.8) tags |= bit('yay')
+    if (t - stairAt < 0.6) tags |= bit('basamak')
+    if (p.dashTime > 0) tags |= bit('dash')
+    if (t - respawnAt < 1.5) tags |= bit('dogus')
+    if (t < 1.5) tags |= bit('baslangic')
+    const snap = pixelSnap(cam.x, cam.y, view.scale)
+    out.push({ t, cut, x: cam.x, y: cam.y, rx: snap[4], ry: snap[5], px: p.x + p.w / 2, py: p.y + p.h / 2, vx: p.vx, vy: p.vy, grounded: p.grounded, dead: p.dead, tags, plx: plPos?.x ?? NaN, ply: plPos?.y ?? NaN })
     p.x = real.x
     p.y = real.y
   }
@@ -218,6 +317,12 @@ export interface Metrics {
   /** px/sn³: sarsıntı p95 (ivmenin değişimi; titreme ve "tık" duygusu) */
   jerkX95: number
   jerkY95: number
+  /** px/sn³: sarsıntının p99'u (tek tük ama göze batan "tık"lar) */
+  jerkX99: number
+  jerkY99: number
+  /** px/sn: kare başına en büyük hız değişimi (dash hariç yatayda): gerçek bir hız kırılması Hz'den bağımsız kalır */
+  dvX: number
+  dvY: number
   /** dakikada yön değişimi (1 px histerezis): ileri geri salınım */
   revX: number
   revY: number
@@ -230,13 +335,20 @@ export interface Metrics {
   edge: number
   /** ekrana basılan kameranın kare başına adımı (cihaz pikseli): sabit hızda düzgün mü (p95 / ortanca) */
   stepRatio: number
+  /** karakterin ekrandaki konumunun standart sapması (ekran oranı): kadraj karakteri ne kadar oynatıyor */
+  scrSdX: number
+  scrSdY: number
+  /** binilen platformla karakterin ekrandaki göreli kayması (cihaz pikseli, p95; eski: ön tamponda tam dünya pikseli) */
+  plJitOld: number
+  plJitNew: number
 }
 
-/** Ölçüler (ölüm ve yeniden doğuş kareleri hız ve ivmeden çıkarılır: kadraj kesilir). */
-export function measure(f: Frame[], hz: number, view: { vw: number; vh: number; scale: number }): Metrics {
+/** Ölçüler (ölüm ve yeniden doğuş kareleri hız ve ivmeden çıkarılır: kadraj kesilir). `only`: yalnız bu bağlamdaki kareler. */
+export function measure(f: Frame[], hz: number, view: { vw: number; vh: number; scale: number }, only?: Context): Metrics {
   const dt = 1 / hz
   const gone = (i: number) => i >= 0 && (f[i].dead || f[i].cut)
   const ok = (i: number) => !gone(i) && !gone(i - 1) && !gone(i - 2) && !gone(i - 3)
+  const want = (i: number) => !only || (f[i].tags & bit(only)) !== 0
   const vx: number[] = []
   const vy: number[] = []
   for (let i = 1; i < f.length; i++) {
@@ -249,8 +361,11 @@ export function measure(f: Frame[], hz: number, view: { vw: number; vh: number; 
   const jy: number[] = []
   const sx: number[] = []
   const sy: number[] = []
+  let dvX = 0
+  let dvY = 0
+  const dashBit = bit('dash')
   for (let i = 3; i < f.length; i++) {
-    if (!ok(i)) continue
+    if (!ok(i) || !want(i)) continue
     const a1x = (vx[i - 1] - vx[i - 2]) / dt
     const a0x = (vx[i - 2] - vx[i - 3]) / dt
     const a1y = (vy[i - 1] - vy[i - 2]) / dt
@@ -261,30 +376,36 @@ export function measure(f: Frame[], hz: number, view: { vw: number; vh: number; 
     ay.push(Math.abs(a1y))
     jx.push(Math.abs(a1x - a0x) / dt)
     jy.push(Math.abs(a1y - a0y) / dt)
+    // dash'te yatay üs bilerek anlık değişir (akicilik.md): hız kırılmasına sayılmaz
+    if (!((f[i].tags | f[i - 1].tags | f[i - 2].tags) & dashBit)) dvX = Math.max(dvX, Math.abs(vx[i - 1] - vx[i - 2]))
+    dvY = Math.max(dvY, Math.abs(vy[i - 1] - vy[i - 2]))
   }
-  // salınım: canlı karelerde kamera yolu (ölüm kesintisi ayrı parça)
+  // salınım: canlı karelerde kamera yolu (ölüm kesintisi ayrı parça); bağlam seçiliyse yalnız o karelerin ardışık parçaları
   const runs: Frame[][] = []
   let cur: Frame[] = []
-  for (const fr of f) {
-    if (fr.dead || fr.cut) {
+  for (let i = 0; i < f.length; i++) {
+    const fr = f[i]
+    if (fr.dead || fr.cut || !want(i)) {
       if (cur.length) runs.push(cur)
-      cur = fr.dead ? [] : [fr]
+      cur = fr.dead || !want(i) ? [] : [fr]
     } else cur.push(fr)
   }
   if (cur.length) runs.push(cur)
   let revX = 0
   let revY = 0
   let wobY = 0
+  let live = 0
   for (const r of runs) {
     revX += reversals(r.map((q) => q.x), 1)
     revY += reversals(r.map((q) => q.y), 1)
     wobY += reversals(r.map((q) => q.y), 0.25)
+    live += r.length
   }
   // duruş: karakter koşarken (|vx| > 40) durdu ve en az 1 sn yerde kımıldamadan kaldı
   const settles: number[] = []
   let overshoot = 0
   for (let i = 1; i < f.length; i++) {
-    if (!(Math.abs(f[i - 1].vx) > 40 && Math.abs(f[i].vx) < 1 && f[i].grounded)) continue
+    if (!want(i) || !(Math.abs(f[i - 1].vx) > 40 && Math.abs(f[i].vx) < 1 && f[i].grounded)) continue
     let j = i
     while (j < f.length && Math.abs(f[j].vx) < 1 && f[j].grounded && !f[j].dead && Math.abs(f[j].px - f[i].px) < 0.5) j++
     if (f[j - 1].t - f[i].t < 1) continue
@@ -297,11 +418,35 @@ export function measure(f: Frame[], hz: number, view: { vw: number; vh: number; 
     }
     settles.push(f[last].t - f[i].t)
   }
-  const edge = f.filter((q) => !q.dead && ((q.px - q.x) / view.vw < 0.1 || (q.px - q.x) / view.vw > 0.9 || (q.py - q.y) / view.vh < 0.1 || (q.py - q.y) / view.vh > 0.9)).length / Math.max(1, f.length)
+  const sel = f.filter((q, i) => !q.dead && want(i))
+  const edge = sel.filter((q) => (q.px - q.x) / view.vw < 0.1 || (q.px - q.x) / view.vw > 0.9 || (q.py - q.y) / view.vh < 0.1 || (q.py - q.y) / view.vh > 0.9).length / Math.max(1, sel.length)
   // ekrana basılan adım: kamera kayarken (> 30 px/sn) kare başına cihaz pikseli adımın p95'i ortancasına oranı
   const steps: number[] = []
-  for (let i = 1; i < f.length; i++) if (ok(Math.max(3, i)) && Math.abs(vx[i - 1]) > 30) steps.push(Math.abs(f[i].rx - f[i - 1].rx) * view.scale)
-  const mins = f.length * dt / 60
+  for (let i = 1; i < f.length; i++) if (want(i) && ok(Math.max(3, i)) && Math.abs(vx[i - 1]) > 30) steps.push(Math.abs(f[i].rx - f[i - 1].rx) * view.scale)
+  const sd = (a: number[]) => {
+    if (a.length < 2) return 0
+    const m = a.reduce((s, v) => s + v, 0) / a.length
+    return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length)
+  }
+  // binilen platform: eski çizim ön tamponda tam dünya pikseline (rect yuvarlar), karakter ekran pikseline; yeni çizim
+  // platformu da ekran pikseline oturtur (render.ts drawPlanksHD)
+  const plOld: number[] = []
+  const plNew: number[] = []
+  for (let i = 0; i < f.length; i++) {
+    const q = f[i]
+    if (!want(i) || Number.isNaN(q.plx) || q.dead) continue
+    const sc = view.scale
+    const hero = (v: number, cam: number) => Math.round((v - cam) * sc)
+    const ideal = (v: number, cam: number) => (v - cam) * sc
+    for (const [v, cam] of [[q.plx, q.rx], [q.ply, q.ry]] as const) {
+      const cx = Math.floor(cam)
+      const off = Math.round((cam - cx) * sc)
+      const old = (Math.round(v) - cx) * sc - off
+      plOld.push(Math.abs(old - ideal(v, cam)))
+      plNew.push(Math.abs(hero(v, cam) - ideal(v, cam)))
+    }
+  }
+  const mins = live * dt / 60
   return {
     secs: f.length * dt,
     speedX95: pct(sx, 0.95),
@@ -312,14 +457,90 @@ export function measure(f: Frame[], hz: number, view: { vw: number; vh: number; 
     accYMax: pct(ay, 1),
     jerkX95: pct(jx, 0.95),
     jerkY95: pct(jy, 0.95),
-    revX: revX / mins,
-    revY: revY / mins,
-    wobY: wobY / mins,
+    jerkX99: pct(jx, 0.99),
+    jerkY99: pct(jy, 0.99),
+    dvX,
+    dvY,
+    revX: mins > 0 ? revX / mins : 0,
+    revY: mins > 0 ? revY / mins : 0,
+    wobY: mins > 0 ? wobY / mins : 0,
     settle95: pct(settles, 0.95),
     overshoot,
     edge,
     stepRatio: pct(steps, 0.95) / Math.max(1e-6, pct(steps, 0.5)),
+    scrSdX: sd(sel.map((q) => (q.px - q.x) / view.vw)),
+    scrSdY: sd(sel.map((q) => (q.py - q.y) / view.vh)),
+    plJitOld: pct(plOld, 0.95),
+    plJitNew: pct(plNew, 0.95),
   }
+}
+
+/**
+ * Katmanların ekran pikseline göre kare başına adım hatası (cihaz pikseli, p95): kamera kayarken her katmanın ekrandaki
+ * yer değişimi, kesintisiz kameranın o katmana düşen payından ne kadar sapıyor. `eski`: 6b09721 çizimi (katman tampon
+ * pikseline yuvarlanır, bulut ve güneş tamponda kameranın kesrini taşır); `yeni`: `layerShift` (render.ts).
+ */
+export function layerJitter(f: Frame[], view: { scale: number }, bk: number) {
+  const sc = view.scale
+  const out: Record<string, { eski: number; yeni: number }> = {}
+  const kinds: [string, number][] = [['gunes', 0], ['bulut', 0.04], ['uzak', 0.12], ['orta', 0.25], ['yakin', 0.45]]
+  for (const [name, fac] of kinds) {
+    const eOld: number[] = []
+    const eNew: number[] = []
+    let po = NaN
+    let pn = NaN
+    let pi = NaN
+    for (let i = 0; i < f.length; i++) {
+      const q = f[i]
+      if (q.dead || q.cut) {
+        po = pn = pi = NaN
+        continue
+      }
+      const hd = q.rx
+      const cx = Math.floor(hd)
+      const fx = hd - cx
+      const ideal = -q.x * fac * sc
+      let old: number
+      if (name === 'gunes') old = (0 - fx) * sc
+      else if (name === 'bulut') old = (-cx * fac - fx) * sc
+      else old = (Math.round((-(hd * fac) + fx) * bk) / bk - fx) * sc
+      const neu = (layerShift(hd, fac, sc) - fx) * sc
+      if (!Number.isNaN(pi) && Math.abs(q.x - f[i - 1].x) * sc > 0.05) {
+        eOld.push(Math.abs(old - po - (ideal - pi)))
+        eNew.push(Math.abs(neu - pn - (ideal - pi)))
+      }
+      po = old
+      pn = neu
+      pi = ideal
+    }
+    out[name] = { eski: pct(eOld, 0.95), yeni: pct(eNew, 0.95) }
+  }
+  return out
+}
+
+/** Bölüm başı ya da doğuş penceresi: ilk `secs` saniyede kadrajın toplam kayması (px) ve en büyük hızı (px/sn) */
+export function settleWindow(f: Frame[], hz: number, from: number, secs = 1.2) {
+  const dt = 1 / hz
+  let i0 = f.findIndex((q) => q.t >= from)
+  if (i0 < 0) return { move: 0, peak: 0, dv: 0 }
+  // doğuş: ölüm karelerinden sonraki ilk canlı kare
+  while (i0 < f.length && f[i0].dead) i0++
+  let move = 0
+  let peak = 0
+  let dv = 0
+  let pv = 0
+  for (let i = i0 + 1; i < f.length && f[i].t - f[i0].t < secs; i++) {
+    if (f[i].cut) {
+      pv = 0
+      continue
+    }
+    const v = Math.hypot(f[i].x - f[i - 1].x, f[i].y - f[i - 1].y) / dt
+    move += v * dt
+    peak = Math.max(peak, v)
+    if (i > i0 + 1) dv = Math.max(dv, Math.abs(v - pv))
+    pv = v
+  }
+  return { move, peak, dv }
 }
 
 /** Aynı kaydın iki tazeleme hızındaki kamera yolu arasındaki en büyük fark (px, zamana göre ara değerlenmiş) */
@@ -346,12 +567,24 @@ const level = (id: string) => {
   return l
 }
 
+/** İleri-geri tıkırdatma: sağ ve sol `half` saniyede bir yer değiştirir (oyuncu yerinde sallanır, joystick titrer) */
+const tap = (half: number) => (t: number) => (t < 0.6 ? { right: true } : Math.floor((t - 0.6) / half) % 2 ? { left: true } : { right: true })
+
 export const SCENARIOS: Record<string, () => Promise<Recording> | Recording> = {
   'kolay-istanbul': () => recordSolver(level('istanbul')),
   'dikey-sirnak': () => recordSolver(level('sirnak')),
   'su-sevilla': () => recordSolver(level('sevilla'), 800000),
   'boss-istanbul': () => recordBoss(level('istanbul')),
   'hizli-kocaeli': () => recordSolver({ ...level('kocaeli'), fastRun: true }),
+  // yaylar (12) ve iki eksende hareketli platformlar
+  'yay-malatya': () => recordSolver(level('malatya')),
+  // binilen araçlar (tekne) ve uzun yatay bölüm
+  'arac-amsterdam': () => recordSolver(level('amsterdam'), 800000),
+  // hızlı yön değiştirme: 0,18 sn ve 0,35 sn'de bir sağ-sol (8 sn), ardından yürü-dur
+  'ileri-geri': () => recordScript(level('istanbul'), 12, (t) => (t < 5 ? tap(0.18)(t) : t < 8 ? tap(0.35)(t - 5) : Math.floor((t - 8) / 0.5) % 2 ? {} : { right: true })),
+  'yuru-dur': () => recordScript(level('istanbul'), 10, (t) => (t % 2 < 0.8 ? { right: true } : {})),
+  // yeniden doğuş: İstanbul yolunun üç yerinde düşüş (yakın doğuş yayla kayar, uzak doğuş kesilir)
+  'dogus-istanbul': () => withKills(recordSolver(level('istanbul')), [0.18, 0.3, 0.55]),
 }
 
 if (process.argv[1]?.endsWith('kamera-iz.ts')) {
@@ -364,25 +597,50 @@ if (process.argv[1]?.endsWith('kamera-iz.ts')) {
   const screens = (opt('--ekran') ?? 'telefon,masaustu').split(',') as (keyof typeof SCREENS)[]
   const ids = args.length ? args.map((a) => Object.keys(SCENARIOS).find((k) => k.includes(a)) ?? a) : Object.keys(SCENARIOS)
   const rows: Record<string, unknown>[] = []
+  const ctxRows: Record<string, unknown>[] = []
   void (async () => {
     for (const id of ids) {
       const rec = await SCENARIOS[id]()
       for (const sc of screens) {
         const view = SCREENS[sc]
         const ref = replay(rec, 960, view)
+        const idle: Recording = { ...rec, inputs: rec.inputs.slice(0, Math.round(1.5 / STEP)).map(() => emptyInput()), kills: undefined }
         for (const hz of hzs) {
           const f = replay(rec, hz, view)
           const m = measure(f, hz, view)
-          rows.push({ id, sc, hz, ...m, hzGap: hzGap(f, ref) })
+          // bölüm başı: aynı kayıt, ilk 1,5 sn girdisiz (karakter koşarken ölçülen kayma takipti, açılış kayması değil)
+          const g = replay(idle, hz, view, false, 'game')
+          const start = settleWindow(g, hz, 0)
+          const respawns = f.filter((q, i) => i > 0 && f[i - 1].dead && !q.dead).map((q) => q.t)
+          const dog = respawns.map((t0) => settleWindow(f, hz, t0))
+          const lay = layerJitter(f, view, 1)
+          const lay2 = layerJitter(f, view, 2)
+          rows.push({
+            id, sc, hz, ...m, hzGap: hzGap(f, ref),
+            startMove: start.move, startPeak: start.peak, startDv: start.dv,
+            dogMove: dog.length ? Math.max(...dog.map((d) => d.move)) : 0, dogPeak: dog.length ? Math.max(...dog.map((d) => d.peak)) : 0, dogDv: dog.length ? Math.max(...dog.map((d) => d.dv)) : 0,
+            layYakin1Old: lay.yakin.eski, layYakin1New: lay.yakin.yeni, layYakin2Old: lay2.yakin.eski, layYakin2New: lay2.yakin.yeni,
+            layUzak1Old: lay.uzak.eski, layUzak1New: lay.uzak.yeni, bulutOld: lay.bulut.eski, bulutNew: lay.bulut.yeni, gunesOld: lay.gunes.eski, gunesNew: lay.gunes.yeni,
+          })
+          if (process.env.BAGLAM) for (const c of CONTEXTS) {
+            const n = f.filter((q) => q.tags & bit(c)).length
+            if (n < hz * 0.5) continue
+            ctxRows.push({ id, sc, hz, ctx: c, n: n / hz, ...measure(f, hz, view, c) })
+          }
         }
       }
     }
     if (process.env.JSON) {
-      console.log(JSON.stringify(rows))
+      console.log(JSON.stringify({ rows, ctxRows }))
       return
     }
-    const cols: [string, string, number][] = [['secs', 'sn', 0], ['speedY95', 'vY95', 0], ['accX95', 'aX95', 0], ['accY95', 'aY95', 0], ['accXMax', 'aXmax', 0], ['accYMax', 'aYmax', 0], ['jerkX95', 'jX95', 0], ['jerkY95', 'jY95', 0], ['revX', 'revX/dk', 1], ['revY', 'revY/dk', 1], ['wobY', 'wobY/dk', 1], ['settle95', 'otur95', 2], ['overshoot', 'aşım', 2], ['edge', 'kenar', 3], ['stepRatio', 'adım', 2], ['hzGap', 'Hzfark', 2]]
+    const cols: [string, string, number][] = [['secs', 'sn', 0], ['accYMax', 'aYmax', 0], ['jerkX95', 'jX95', 0], ['jerkY95', 'jY95', 0], ['dvX', 'dvX', 0], ['dvY', 'dvY', 0], ['revX', 'revX/dk', 1], ['revY', 'revY/dk', 1], ['wobY', 'wobY/dk', 1], ['scrSdY', 'sdY', 3], ['overshoot', 'aşım', 2], ['edge', 'kenar', 3], ['stepRatio', 'adım', 2], ['hzGap', 'Hzfark', 2], ['startMove', 'başKay', 0], ['dogPeak', 'doğHız', 0]]
     console.log(['senaryo'.padEnd(16), 'ekran'.padEnd(9), 'Hz'.padStart(4), ...cols.map(([, h]) => h.padStart(8))].join(' '))
     for (const r of rows) console.log([String(r.id).padEnd(16), String(r.sc).padEnd(9), String(r.hz).padStart(4), ...cols.map(([k, , d]) => (r[k] as number).toFixed(d).padStart(8))].join(' '))
+    if (ctxRows.length) {
+      console.log('\nbağlam')
+      for (const r of ctxRows) console.log([String(r.id).padEnd(16), String(r.sc).padEnd(9), String(r.hz).padStart(4), String(r.ctx).padEnd(9), ...(['n', 'jerkY95', 'jerkX95', 'dvY', 'revX', 'revY'] as const).map((k) => (r[k] as number).toFixed(1).padStart(9))].join(' '))
+    }
   })()
 }
+

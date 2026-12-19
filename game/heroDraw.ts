@@ -10,7 +10,7 @@ import type { Trick } from './heroMoves'
 import type { TurnChain } from './turnChain'
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
 import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead } from './accessoryDraw'
-import { drawHairBack, drawHairTop } from './hairDraw'
+import { clipUnderHat, drawHairBack, drawHairTop, hatSeat, seatHat } from './hairDraw'
 import { BOTTOM_COLORS, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OWN_HAIR, SKIN_TONES, colorOf, light, lum, shade, tonesOf, type Back, type Expr, type Front, type LookPrefs, type Pattern } from './looks'
 
 export type Look = CharacterId | Npc['look']
@@ -1417,8 +1417,13 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
   const hy = y - 47
   const fem = !!s.fem || s.hat === 'yazma'
   const front = frontOf(s)
+  const hf = heroHead(hx, hy)
+  // başı örten başlık saç hacmine oturur: başlık hattının üstündeki saç başlığın altında kalır (hairDraw `hatSeat`)
+  const seat = COVERS_HEAD.has(acc) ? hatSeat(acc, front, s.back ?? 'none', true) : null
+  c.save()
+  if (seat) clipUnderHat(c, hf, seat)
   // Mağaza arka saçı (at kuyruğu, örgü, küt kesim): omuzdan önce, başın arkasında
-  drawHairBack(c, s.back ?? 'none', heroHead(hx, hy), { t, moving, hair, lift }, s)
+  drawHairBack(c, s.back ?? 'none', hf, { t, moving, hair, lift }, s, !!seat)
   // arka saç (uzun): omuzların arkasından sırta dökülür, uçları tutam tutam ayrılır; savruldukça uçlar gecikerek izler
   if (s.back === 'long') {
     // Karışım gecikmeli saç hızından gelir. Hız eşiğinde iki ayrı saatin evresi birden atlamaz.
@@ -1453,6 +1458,7 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     fine(c, hx - 13.8 - sw * 0.5, hy + 12 - up * 0.2, hx - 14.2 - sw * 1.1, hy + 20 - up * 0.5, hx - 15.4 - sw * 1.6 - tp * 0.6, hy + 28 - up * 0.8, 0.9, s.hairL)
     fine(c, hx - 20.6 - sw * 1.6, hy + 20 - up * 0.6, hx - 21 - sw * 1.8, hy + 23 - up * 0.7, hx - 22.4 - sw * 2 - tp * 0.8, hy + 26.4 - up * 0.9, 1.1, s.hairL)
   }
+  c.restore()
   // boyun: çenenin gölgesinde
   stroke(c, [hx - 1, hy + 14, hx - 1, hy + 19], 6.5, s.skinS)
   // kafa: hafif oval, çene öne doğru
@@ -1721,7 +1727,9 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     c.stroke()
   }
   const hsh = { color: s.hairS, dx: -2.8, dy: -2.2 }
-  // ön saç
+  // ön saç: başlık takılıysa başlık hattının altı
+  c.save()
+  if (seat) clipUnderHat(c, hf, seat)
   if (front === 'fringe') {
     // tepe: kabarık; yana taranmış iki uçlu perçem; şakaktan kulağın önüne inen ince bir tutam.
     // Kulak, boyun ve çene açıkta kalır: saç yüzü sarmaz, arkaya dökülür.
@@ -1790,8 +1798,8 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     fine(c, hx - 6, hy - 22, hx - 2, hy - 25, hx + 2.6, hy - 24.4, 1.7, s.hairL)
     fine(c, hx + 8.6, hy - 23.6, hx + 11.6, hy - 24, hx + 13.6, hy - 22.2, 1.5, s.hairL)
   } else if (s.hat !== 'yazma') {
-    if (s.hat || COVERS_HEAD.has(acc)) {
-      // başlığın altında kalan saç: yalnız yanlar ve ense
+    if (s.hat) {
+      // kılığın kendi şapkasının altında kalan saç: yalnız yanlar ve ense
       blob(
         c,
         () => {
@@ -1868,6 +1876,7 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     c.fillStyle = s.hair
     c.fill()
   }
+  c.restore()
   // kulak: saçın arasından görünür (yazma kapatır); içinde kıvrım çizgisi
   if (s.hat !== 'yazma') {
     c.beginPath()
@@ -1888,13 +1897,14 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     drawFaceItem(c, kit.face, hf, { t, moving, hair, lift })
   }
   // topuz: başlık takılıysa altta kalır
-  drawHairTop(c, s.back ?? 'none', heroHead(hx, hy), { t, moving, hair, lift }, s, COVERS_HEAD.has(acc) || (!!s.hat && s.hat !== 'yazma' && !ON_HEAD.has(acc)))
+  drawHairTop(c, s.back ?? 'none', hf, { t, moving, hair, lift }, s, !!seat || (!!s.hat && s.hat !== 'yazma' && !ON_HEAD.has(acc)))
   // başa takılan aksesuar kılığın şapkasının yerine geçer; yazma örtüdür, kalır ve başlık üstüne oturur
   if (s.hat && (s.hat === 'yazma' || !ON_HEAD.has(acc))) drawHat(c, s, hx, hy)
   // kayak bandı ve kulaklık yazmanın üstünden geçer; kulaklığın kabı kayak bandını örter
   if (kit.face === 'kayak') drawGoggles(c, hx, hy, s.fringe || s.hat === 'yazma' ? -18.6 : -16.4)
   if (acc === 'kulaklik') drawPhones(c, hx, hy, s.fringe ? -25 : s.hat === 'yazma' ? -25.5 : -27)
-  if (ON_HEAD.has(acc)) drawHeadAcc(c, acc, hx, hy + (s.fringe ? -2.5 : s.hat === 'yazma' ? -1.5 : 0), t, moving, hair, lift)
+  if (seat) seatHat(c, hf, seat, () => drawHeadAcc(c, acc, hx, hy + (s.hat === 'yazma' ? -1.5 : 0), t, moving, hair, lift))
+  else if (ON_HEAD.has(acc)) drawHeadAcc(c, acc, hx, hy + (s.fringe ? -2.5 : s.hat === 'yazma' ? -1.5 : 0), t, moving, hair, lift)
 }
 
 /** dağınık kısa: tepede her yöne kalkan sivri tutamlar, alna düşen iki kısa uç; favori kısa */
