@@ -1,45 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { appHeight, type ViewportSample } from '@/lib/appHeight'
+import { appHeight } from '@/lib/appHeight'
 
-/** iPhone 15 Pro: iOS ekran ölçüsünü yönden bağımsız dikey verir (393 × 852) */
-const iphone = (o: Partial<ViewportSample>): ViewportSample => ({
-  innerWidth: 852,
-  innerHeight: 393,
-  visual: 393,
-  screenWidth: 393,
-  screenHeight: 852,
-  ios: true,
-  standalone: true,
-  ...o,
-})
-
-describe('appHeight (yatay telefonda altta bant kalmaz)', () => {
-  it('ana ekran uygulamasında döndürmeden sonra kısa kalan görüntü alanı ekranın kısa kenarına tamamlanır', () => {
-    // 19 Aralık 2026 ekran görüntüsü: içerik 393 yerine ~337 CSS px'te bitiyordu
-    expect(appHeight(iphone({ innerHeight: 337, visual: 337 }))).toBe(393)
+describe('appHeight (kök görünür alanı doldurur, ondan uzun olmaz)', () => {
+  it('iOS ana ekran uygulaması kısa başlarsa kök ölçülen alanda kalır: alt sıra bandın altında kesilmez (20 Aralık 2026)', () => {
+    // iPhone 16 Pro Max yatay: ekran 440, uygulama 378 başladı; eskiden kök 440'a uzuyor, Şehir Seç ve hesap satırı kesiliyordu
+    expect(appHeight({ innerHeight: 378, visual: 378 })).toBe(378)
   })
 
-  it('dikeyde ölçülen yükseklik kullanılır: WebView kısalırsa alt kontroller ekran dışına itilmez', () => {
-    expect(appHeight(iphone({ innerWidth: 393, innerHeight: 793, visual: 793 }))).toBe(793)
-  })
-
-  it('Safari sekmesinde araç çubuğu açıkken görünür alan kullanılır, kontroller çubuğun altına inmez', () => {
-    expect(appHeight(iphone({ standalone: false, innerHeight: 343, visual: 343 }))).toBe(343)
+  it('iOS uygulamayı tam boya büyütünce (resize) kök de büyür', () => {
+    expect(appHeight({ innerHeight: 440, visual: 440 })).toBe(440)
   })
 
   it('innerHeight geç güncellenirse visualViewport büyüğü kazanır', () => {
-    expect(appHeight(iphone({ standalone: false, innerHeight: 337, visual: 361.6 }))).toBe(362)
+    expect(appHeight({ innerHeight: 337, visual: 361.6 })).toBe(362)
   })
 
-  it('Android ekran ölçüsü sistem çubuklarını saydığı için kullanılmaz', () => {
-    expect(appHeight(iphone({ ios: false, innerWidth: 412, innerHeight: 860, visual: 860, screenWidth: 412, screenHeight: 915 }))).toBe(860)
-  })
-
-  it('iPad Bölünmüş Görünüm: pencere ekrandan darsa ekran ölçüsü kullanılmaz', () => {
-    expect(appHeight(iphone({ innerWidth: 678, innerHeight: 1000, visual: 1000, screenWidth: 1024, screenHeight: 1366 }))).toBe(1000)
-  })
-
-  it('ölçülen alan ekran ölçüsünden büyükse küçültülmez', () => {
-    expect(appHeight(iphone({ innerHeight: 400, visual: 400 }))).toBe(400)
+  it('visualViewport yoksa innerHeight', () => {
+    expect(appHeight({ innerHeight: 720 })).toBe(720)
   })
 })

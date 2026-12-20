@@ -29,6 +29,12 @@
 - Yakınlaştırmayı oyun alanındaki `touch-action` ile yönet. Belgede art arda gelen `touchend` olaylarını iptal etmek zıplamanın hemen ardından Mola'ya veya başka bir düğmeye basılmasını engeller.
 - Uçurtma ve ince platformlarda iki kare arasında basılıp bırakılan iniş tuşunu da dene. Yeni tuş ataması, Co-op ve Yan Yana Yarış aynı davranışı vermeli.
 
+- **iOS ana ekran uygulaması altta bant (20 Aralık 2026, iPhone 16 Pro Max yatay).** iOS 26 uygulamayı bazen bir durum çubuğu boyu kısa
+  başlatıyor; bant sayfanın boyayamadığı alan. Kökü ekran ölçüsüne uzatmak (19 Aralık denemesi) alt sırayı bandın altında kestirdi.
+  Kural: kök yalnız ölçülen alanı doldurur (`lib/appHeight.ts`), ana ekranda belge `100lvh` (iOS'u tam boya büyütmeye iter). Cihazda doğrula.
+- **Ana ekran ikonu (20 Aralık 2026, kullanıcı: mağaza oyunlarının yanında "görselleri iyileştirelim").** Yakın plan yolcu portresi +
+  İstanbul akşamı (`scripts/art/emblem.ts` `drawEmblem`). iOS ana ekrandaki ikonu yeniden eklemeden yenilemez.
+
 ## Araçlar ve paralel çalışma (18 Aralık 2026 dalgasından)
 
 - Makine 10 çekirdek ve ortak. On şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü. Ajan başına `JOBS=2`, aynı anda en çok ~5 çözücü koşan ajan; koşucular yükü okur, takılan adım `ADIM_SURE` sonunda TIMEOUT olur (`.claude/rules/dogrulama.md`).

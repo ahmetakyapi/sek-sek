@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CAM, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring } from '../game/camera'
+import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring, underPath } from '../game/camera'
 import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
 import { SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, settleWindow } from '../scripts/kamera-iz'
@@ -494,16 +494,18 @@ describe('kısa ve geniş ekranda yürüyüş çizgisi aşağıda (telefon yatay
     }
     return (w.player.y + w.player.h - cam.y) / vh
   }
-  it('telefon yatayda (~2,2:1) yürüyüş çizgisi ekranın %78–86’sında; masaüstü ve dikey eskisi gibi', () => {
-    expect(feetFrac(450, 208)).toBeGreaterThan(0.78)
-    expect(feetFrac(450, 208)).toBeLessThan(0.86)
+  it('telefon yatayda (~2,2:1) yürüyüş çizgisi masaüstüyle aynı (%74–80); dikey eskisi gibi', () => {
+    // 20 Aralık 2026, kullanıcı: "kamera daha tutarlı olmalı … hem mobil hem masaüstü" (telefondaki %80-86'lık çizgi üstte boş
+    // gök bırakıp alttaki yolu kesiyordu)
+    expect(feetFrac(450, 208)).toBeGreaterThan(0.74)
+    expect(feetFrac(450, 208)).toBeLessThan(0.8)
     // desktop 16:9 and normal landscape (19 Dec 2026: the old ~70% line left too much floor): walk line at 74-80%,
     // so the floor strip is about a quarter of the screen or less; phones in landscape stay lower still
     for (const v of [[385, 217], [336, 208]]) {
       expect(feetFrac(v[0], v[1])).toBeGreaterThan(0.74)
       expect(feetFrac(v[0], v[1])).toBeLessThan(0.8)
     }
-    expect(feetFrac(450, 208)).toBeGreaterThan(feetFrac(385, 217))
+    expect(Math.abs(feetFrac(450, 208) - feetFrac(385, 217))).toBeLessThan(0.02)
     expect(feetFrac(208, 336)).toBeLessThan(0.52)
     expect(frameShape(385, 217).anchor).toBeCloseTo(frameShape(336, 208).anchor, 2)
   })
@@ -516,6 +518,47 @@ describe('kısa ve geniş ekranda yürüyüş çizgisi aşağıda (telefon yatay
       })
       expect(minBelow / 208, `${hz} Hz`).toBeGreaterThan(0.4)
     }
+  })
+})
+
+describe('alttaki yol kadrajda (20 Aralık 2026, kullanıcı: "aşağıda bir şey varken … alt tarafı göstermemesi saçma")', () => {
+  /** 120 sütun: karakter bir sekinin üstünde; sekinin altında (örtülü) 3 karoluk bir geçit ve geçitte bir hatıra */
+  const ledge = (pickup: boolean) => {
+    const rows = Array.from({ length: 40 }, () => ' '.repeat(120).split(''))
+    for (let x = 0; x < 120; x++) for (let y = 26; y < 40; y++) rows[y][x] = '#'
+    for (let x = 0; x < 120; x++) rows[22][x] = '#'
+    for (let x = 0; x < 120; x++) for (let y = 23; y < 26; y++) rows[y][x] = x < 8 || x > 112 ? '#' : ' '
+    rows[21][10] = 'P'
+    if (pickup) rows[25][16] = 'C'
+    return rows.map((r) => r.join(''))
+  }
+  const settle = (map: string[], vw: number, vh: number) => {
+    const w = new World(lv(map))
+    const cam: CamState = { x: w.player.x - vw / 2, y: w.player.y - vh / 2 }
+    for (let i = 0; i < 720; i++) {
+      w.step(STEP, emptyInput())
+      observe(w, cam, vw)
+      if (i % 2) stepCamera(w, cam, 1 / 60, vw, vh)
+    }
+    return { w, cam, feet: (w.player.y + w.player.h - cam.y) / vh, under: underPath(w, w.player.y + w.player.h, vw) }
+  }
+  it('bastığı zeminin altındaki geçit ölçülür; dolu zeminde 0', () => {
+    expect(settle(ledge(false), 450, 208).under).toBe(4 * 16)
+    const solid = ledge(false).map((r, y) => (y >= 22 ? '#'.repeat(120) : r))
+    expect(settle(solid, 450, 208).under).toBe(0)
+  })
+  it('yatay telefonda ve masaüstünde altta geçit varken yürüyüş çizgisi yukarı çıkar, geçidin dibi ekranda kalır', () => {
+    for (const [vw, vh] of [[450, 208], [385, 217]]) {
+      const s = settle(ledge(true), vw, vh)
+      const floor = (26 * 16 - s.cam.y) / vh
+      expect(s.feet, `${vw}x${vh}`).toBeLessThan(0.7)
+      expect(floor, `${vw}x${vh}`).toBeLessThan(0.97)
+      expect(s.feet, `${vw}x${vh}`).toBeGreaterThan(CAM.underMin - 0.02)
+    }
+  })
+  it('dikey ekranda çizgi aşağı inmez', () => {
+    const s = settle(ledge(true), 208, 336)
+    expect(s.feet).toBeLessThan(0.5)
   })
 })
 
@@ -684,8 +727,9 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
         // en büyük dikey ivme (px/sn²): hız sıçraması tazeleme hızıyla büyür. Alçak yürüyüş çizgisiyle masaüstünde iniş kuralı
         // tepe noktasında hedefi daha çok kaydırır: ~5000-7500 (bu tur olmadan 9800-26400); telefonda 2400-3700
         expect(m.accYMax, `${name} ${hz} Hz sıçrama`).toBeLessThan(name === 'masaustu' ? 8500 : 4500)
-        // 960 Hz'e en büyük fark; eskiden 30 Hz'de 35-46, 60 Hz'de 40-49 px
-        expect(hzGap(f, ref), `${name} ${hz} Hz`).toBeLessThan(hz === 30 ? 10 : hz === 60 ? 5 : 2.5)
+        // 960 Hz'e en büyük fark; eskiden 30 Hz'de 35-46, 60 Hz'de 40-49 px. 20 Aralık 2026: alttaki yol kadrajı (alt geçide
+        // düşüşte kadraj aşağıyı da gösterir, hızlı kayar) en büyük farkı masaüstünde 8,3 → 11,4 (30 Hz), 4,2 → 5,9, 2,4 → 3,2 px yaptı
+        expect(hzGap(f, ref), `${name} ${hz} Hz`).toBeLessThan(hz === 30 ? 12.5 : hz === 60 ? 6.5 : 3.6)
         expect(m.edge, `${name} ${hz} Hz kenar`).toBeLessThan(0.01)
       }
     }

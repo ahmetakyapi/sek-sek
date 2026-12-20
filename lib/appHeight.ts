@@ -1,59 +1,34 @@
 import { IS_APP } from '@/lib/site'
 
 /**
- * Oyun kökünün yüksekliği: ekranın gerçek görünür yüksekliği (19 Aralık 2026, yatay iPhone'da alttaki boş bant).
+ * Oyun kökünün yüksekliği: ekranın gerçek görünür yüksekliği.
  *
- * iOS ana ekran uygulamasında ve Capacitor WKWebView'da döndürmeden sonra sabit konumlu katmanların kutusu (`inset: 0`,
- * `100%`, `100dvh`) görünür alandan kısa kalabiliyor (2000×921 ekran görüntüsünde 393 yerine ~337 CSS px); `innerHeight`
- * de geç güncelleniyor. Bu yüzden yükseklik birkaç kaynaktan ölçülür, en büyüğü alınır, CSS `max(100%, var(--app-h))`
- * ile kökü hiç kısaltmaz:
- * - `innerHeight` ve `visualViewport` (tarayıcıda araç çubuğu açıkken görünür alan; Safari'de kontroller çubuğun altına inmez)
- * - yalnız iOS'ta ve tam ekran kipinde (ana ekran uygulaması, Capacitor): pencere ekranın tamamını kaplıyorsa ekranın o
- *   yöndeki kısa ya da uzun kenarı. iOS `screen.width/height`ı yönden bağımsız dikey verir; Android'de ekran ölçüsü sistem
- *   çubuklarını da sayar, orada kullanılmaz. iPad Bölünmüş Görünüm'de pencere ekrandan dardır, yine kullanılmaz.
+ * 20 Aralık 2026 (iPhone 16 Pro Max, ana ekran uygulaması, yatay): iOS 26 ana ekran uygulamasını bazen bir durum çubuğu boyu
+ * (59-62 px) kısa başlatıyor; kısa kalan bant sayfanın boyayamadığı bir alan. 19 Aralık'taki düzeltme kökü ekranın kısa
+ * kenarına (screen) uzatıyordu: kök görünür alandan uzun kalınca alt sıra (Şehir Seç, hesap satırı) bandın altında kesildi.
+ * Artık kök yalnız ölçülen alanı (innerHeight, visualViewport) doldurur: içerik hiçbir kurulumda kesilmez. Bandı kapatmak için
+ * ana ekran uygulamasında belge `100lvh` boyunda kurulur (globals.css `data-standalone`): iOS uygulamayı o zaman tam boya
+ * büyütür, `resize` gelir, kök yeni boya uzar.
  */
 export type ViewportSample = {
-  innerWidth: number
   innerHeight: number
   /** visualViewport.height × scale (yoksa undefined) */
   visual?: number
-  screenWidth: number
-  screenHeight: number
-  ios: boolean
-  /** ana ekran uygulaması (display-mode standalone/fullscreen, navigator.standalone) ya da Capacitor kabuğu */
-  standalone: boolean
 }
 
-/** Pencere genişliği ekran kenarına bu kadar yakınsa pencere tam ekrandır (yuvarlama payı) */
-const EDGE_SLACK = 2
-
 export function appHeight(s: ViewportSample): number {
-  const measured = Math.max(s.innerHeight, s.visual ?? 0)
-  if (!s.ios || !s.standalone || !s.screenWidth || !s.screenHeight) return Math.round(measured)
-  const short = Math.min(s.screenWidth, s.screenHeight)
-  const long = Math.max(s.screenWidth, s.screenHeight)
-  const landscape = s.innerWidth > s.innerHeight
-  // yalnız yatay: bant yalnız döndürmeden sonra görüldü; dikeyde WebView gerçekten kısalırsa (klavye, inset) alt kontroller ekran dışına itilmez
-  if (!landscape) return Math.round(measured)
-  const fullWidth = Math.abs(s.innerWidth - long) <= EDGE_SLACK
-  return Math.round(fullWidth ? Math.max(measured, short) : measured)
+  return Math.round(Math.max(s.innerHeight, s.visual ?? 0))
+}
+
+/** ana ekran uygulaması (display-mode standalone/fullscreen, navigator.standalone) ya da Capacitor kabuğu */
+export function isStandalone(): boolean {
+  const nav = navigator as Navigator & { standalone?: boolean }
+  return IS_APP || nav.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches
 }
 
 function sample(): ViewportSample {
   const vv = window.visualViewport
-  const nav = navigator as Navigator & { standalone?: boolean }
-  const ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.userAgent.includes('Macintosh') && nav.maxTouchPoints > 1)
-  const standalone =
-    IS_APP || nav.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches
-  return {
-    innerWidth: window.innerWidth,
-    innerHeight: window.innerHeight,
-    visual: vv ? vv.height * (vv.scale || 1) : undefined,
-    screenWidth: screen.width,
-    screenHeight: screen.height,
-    ios,
-    standalone,
-  }
+  return { innerHeight: window.innerHeight, visual: vv ? vv.height * (vv.scale || 1) : undefined }
 }
 
 /** Döndürmeden ve çubuk kaymasından sonra ölçüler birkaç kare geç oturur: hemen, üç kare boyunca ve kısa aralıklarla yeniden ölç */
@@ -64,6 +39,7 @@ const SETTLE_MS = [120, 350, 700]
  */
 export function watchAppHeight(): () => void {
   const root = document.documentElement
+  if (isStandalone()) root.dataset.standalone = ''
   let last = ''
   const apply = () => {
     const h = `${appHeight(sample())}px`
@@ -106,5 +82,6 @@ export function watchAppHeight(): () => void {
     screen.orientation?.removeEventListener('change', settle)
     document.removeEventListener('visibilitychange', onVisible)
     root.style.removeProperty('--app-h')
+    delete root.dataset.standalone
   }
 }
