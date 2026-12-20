@@ -86,6 +86,20 @@ export const CAM = {
    *  "altta %45" testi düşüyor) */
   dropRamp: 1e-30,
   landPad: 0.12,
+  /** alttaki yol (20 Aralık 2026, kullanıcı: "aşağıda bir şey varken bu kadar yüksekliği göstermesi saçma"): yürüyüş çizgisinin
+   *  altında, kadrajın genişliğinde daha alçak bir zemin, tahta ya da su (alt geçit, çukurdaki hatıra, aşağıdaki yol) varsa kadraj
+   *  onu da gösterecek kadar yukarı yaslanır. En çok bu kadar karo aşağıya bakılır */
+  underRows: 9,
+  /** kadrajın genişliğinin bu oranı kadar sağa ve sola bakılır (yöne bağlı değil: dönünce kadraj inip çıkmaz) */
+  underSpan: 0.42,
+  /** alttaki yol ekranın en çok bu oranına dek iner (dokunmatik tuşların üstü) */
+  underLine: 0.88,
+  /** yürüyüş çizgisi alttaki yol için en çok bu orana dek yukarı çıkar (üstteki yol da görünür kalsın) */
+  underMin: 0.56,
+  /** alttaki yolun derinliği yavaşça (sn başına kalan oran, ~0,8 sn) izlenir: yürürken sütunlar girip çıkınca kadraj sıçramaz */
+  underKeep: 0.3,
+  /** alttaki yol kadrajdan çıkınca kadraj bu kadar (sn) bekleyip iner */
+  underHold: 1.2,
 } as const
 
 /** Kameranın kare arası durumu: konum ve yumuşatılmış takip payları */
@@ -164,6 +178,11 @@ export interface CamState {
   landOn?: boolean
   /** kenardan yürüyerek derin düşüşün anlık çekiş payı (fizik adımında) */
   walkDeep?: number
+  /** alttaki yolun derinliği (dünya pikseli): hedef fizik adımında yerdeyken ölçülür, gösterilen yumuşatılmış */
+  underWant?: number
+  under?: number
+  /** alttaki yolun en son görüldüğü dünya saati */
+  underAt?: number
 }
 
 /** Üstel yaklaşım: kaç karede çağrılırsa çağrılsın aynı sürede aynı yere varır. */
@@ -294,6 +313,43 @@ export function landingY(w: World): number | null {
   return null
 }
 
+/**
+ * Alttaki yol (dünya pikseli, 0 = yok): basılan yüksekliğin (`floorY`) altında, kadraj genişliğinin `CAM.underSpan` oranı
+ * içinde, en çok `CAM.underRows` karo aşağıda üstü açık bir zemin, tahta ya da su yüzeyi:
+ yalnız üstü örtülü olanlar (karakterin bastığı zeminin ya da bir çıkıntının altındaki geçit), en az 2 karo aşağıda; aşağıdaki
+ * alınmamış hatıralar da sayılır. Üstü açık aşağı yol `lookDown` ile görünür; geride kalan basamaklar kadrajı oynatmaz (yöne bağlı değil: dönünce kadraj
+ * inip çıkmaz). Düz ve dolu zeminde 0 (kadraj eskisi gibi). Saf hesap: yalnız haritaya ve konuma bağlı.
+ */
+export function underPath(w: World, floorY: number, vw: number): number {
+  const p = w.player
+  const row = Math.floor((floorY + 1) / T)
+  const cx = Math.floor((p.x + p.w / 2) / T)
+  const span = Math.max(4, Math.round((vw * CAM.underSpan) / T))
+  const surface = (tx: number, ty: number) => {
+    const t = w.tile(tx, ty)
+    return w.isSolid(tx, ty) || t === ONEWAY || t === WATER || t === SWIM
+  }
+  let deep = 0
+  for (let tx = cx - span; tx <= cx + span; tx++) {
+    let covered = false
+    for (let ty = row - 1; ty <= row + CAM.underRows && ty < w.rows; ty++) {
+      if (ty > row && surface(tx, ty) && !surface(tx, ty - 1)) {
+        const d = ty - row
+        if (covered && d >= 2) deep = Math.max(deep, d)
+        break
+      }
+      if (w.isSolid(tx, ty)) covered = true
+    }
+  }
+  // alınmamış hatıra aşağıdaysa (çukurda, alt yolda) o da görünsün
+  for (const k of w.pickups) {
+    if (k.taken || Math.abs(k.x + k.w / 2 - (p.x + p.w / 2)) > span * T) continue
+    const d = Math.ceil((k.y + k.h - floorY) / T)
+    if (d >= 2 && d <= CAM.underRows) deep = Math.max(deep, d)
+  }
+  return deep * T
+}
+
 /** Tırmanıyor mu: halatta asılı, duvara tutunmuş ya da hızla yükseliyor (yukarıdaki yol görünsün) */
 export function climbing(w: World): boolean {
   const p = w.player
@@ -324,11 +380,11 @@ export function frameShape(vw: number, vh: number): { anchor: number; leadFrac: 
   const aspect = vw / vh
   const tall = Math.max(0, Math.min(1, (1 - aspect) / 0.38))
   const wide = Math.max(0, Math.min(1, (aspect - 1.6) / 0.6))
-  // kısa ve geniş (telefon yatay, ~2:1 ve üstü): yürüyüş çizgisi aşağıda (~%80), fazla satır üstte ve ileride görünür.
-  // Landscape screens frame the walk line low so the ground strip stays small and the level above shows (user, 19 Dec 2026:
-  // "the ground takes too much space"): desktop 0.735 (floor strip ~23% of the screen), wide phone ~0.80; portrait stays at 0.46 (touch controls below).
+  // Yatay ekranda yürüyüş çizgisi aşağıda (19 Aralık 2026, kullanıcı: "yer çok fazla göze geliyor"): %73,5, zemin şeridi ekranın
+  // ~%23'ü. Telefon yatayda da aynı çizgi (20 Aralık 2026, kullanıcı: "kamera daha tutarlı olmalı … hem mobil hem masaüstü",
+  // telefonda %80'lik çizgi üstte boş gök bırakıp alttaki yolu kesiyordu); `short` yalnız üst bandı genişletir. Dikeyde %46.
   const short = Math.max(0, Math.min(1, (aspect - 1.85) / 0.3))
-  return { anchor: 0.735 - 0.275 * tall + 0.06 * short, leadFrac: 0.07 + 0.09 * tall + 0.015 * wide, short, tall }
+  return { anchor: 0.735 - 0.275 * tall, leadFrac: 0.07 + 0.09 * tall + 0.015 * wide, short, tall }
 }
 
 /**
@@ -356,6 +412,15 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
     if (cam.lastOn && cam.lastFeet !== undefined && Math.abs(feet - cam.lastFeet) < 3) fy += feet - cam.lastFeet
     cam.fy = Math.max(feet - CAM.feetWin, Math.min(feet + CAM.feetWin, fy))
   }
+  // alttaki yol yalnız zemine basarken ölçülür (havada, halatta, suda eski değer kalır: zıplayışta kadraj inip çıkmaz)
+  // Derinleşme hemen alınır, sığlaşma ancak `underHold` sn sürerse: platformdan platforma sekerken kadraj inip çıkmaz
+  if (full && (cam.underWant === undefined || (p.grounded && !p.dead))) {
+    const want = underPath(w, cam.fy ?? feet, vw)
+    if (cam.underWant === undefined || want >= cam.underWant) {
+      cam.underWant = want
+      cam.underAt = w.clock
+    } else if (w.clock - (cam.underAt ?? 0) >= CAM.underHold) cam.underWant = want
+  }
   if (full) {
     cam.lastOn = onGround
     if (onGround) cam.lastFeet = feet
@@ -369,6 +434,8 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
     const sdt = cam.obsAt === undefined ? 0 : Math.max(0, w.clock - cam.obsAt)
     cam.obsAt = w.clock
     cam.loose = cam.loose === undefined ? want : approach(cam.loose, want, sdt, want > cam.loose ? 1e-4 : 0.01)
+    // alttaki yolun derinliği fizik adımında yumuşar (çizilen karede yumuşayınca 30 Hz'de kadraj 960 Hz'dekinden 3 px ayrılıyordu)
+    cam.under = cam.under === undefined ? (cam.underWant ?? 0) : approach(cam.under, cam.underWant ?? 0, sdt, CAM.underKeep)
     // İniş kuralının çekiş payı (followTarget) zamana bağlı yumuşak girer: iki kademeli rampa ~0,18 sn. Eskiden pay `vy/150`
     // ve zıplayıştan sonra basılan yüksekliğin altına inişle (`below0`, 300 px/sn düşüşte ~0,1 sn) birden kalkıyordu; hedef
     // 0,1 sn'de 120 px kayıyor, Şırnak masaüstünde düşüş sarsıntısı 17 → 33 bin px/sn³ (inceleme). Kural bitince (iniş) hemen
@@ -498,7 +565,11 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // (smoothed: entering or leaving water used to move the target by ~18% of the screen in one frame)
   const relWant = p.swim ? Math.min(shape.anchor, 0.55) : shape.anchor
   if (cam) cam.rel = cam.rel === undefined ? relWant : approach(cam.rel, relWant, dt, 0.02)
-  const rel = cam?.rel ?? relWant
+  // aşağıda bir yol varsa (alt geçit, alçak zemin, çukurdaki hatıra) yürüyüş çizgisi onu da gösterecek kadar yukarı çıkar.
+  // Derinlik fizik adımında yavaşça yumuşar (`underKeep`, observe); burada yeniden yumuşatılmaz (çizilen karede yumuşatmak
+  // 30 Hz'de kadrajı 960 Hz'dekinden ayırıyordu). Dikey ekranda çizgi zaten ortada: çizgi hiçbir zaman aşağı inmez
+  const under = cam?.under ?? 0
+  const rel = Math.min(cam?.rel ?? relWant, under > 0 ? Math.max(CAM.underMin, CAM.underLine - (under + T * 0.5) / vh) : 1)
   let ty = base - p.h / 2 - vh * rel + (cam?.look ?? look)
   // karakter ekranın üst ve alt bandı arasında kalsın; hızlı düşerken alt bant yukarı çekilir (ineceği yer görünsün)
   const pc = p.y + p.h / 2

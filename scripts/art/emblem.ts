@@ -4,6 +4,7 @@
  * Birim: amblem 100x100'lük karede çizilir, `size` ile ölçeklenir.
  */
 import { INK, LOOKS, POSES, blob, drawHero, gait, setInkWidth, stroke } from '../../game/heroDraw'
+import { drawPortrait } from '../../game/portraitDraw'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -64,32 +65,6 @@ function hopper(c: Ctx, x: number, y: number, size: number, ink: number) {
   setInkWidth(HERO_INK)
 }
 
-function backdrop(c: Ctx) {
-  c.fillStyle = SKY
-  c.fillRect(-10, -10, 120, 120)
-  // ufka yakın alacakaranlık kuşağı
-  c.fillStyle = DUSK
-  c.beginPath()
-  c.ellipse(50, 96, 92, 46, 0, 0, Math.PI * 2)
-  c.fill()
-}
-
-function hill(c: Ctx, ink: number) {
-  setInkWidth(ink)
-  blob(
-    c,
-    () => {
-      c.moveTo(-12, 112)
-      c.lineTo(-12, 90)
-      c.quadraticCurveTo(22, 80, 52, 87)
-      c.quadraticCurveTo(84, 94, 112, 84)
-      c.lineTo(112, 112)
-    },
-    HILL,
-  )
-  setInkWidth(HERO_INK)
-}
-
 export interface EmblemOpts {
   /** yuvarlak köşe + mürekkep çerçeve (saydam köşe); kapalıysa dolu kare (iOS, maskable) */
   round?: boolean
@@ -97,43 +72,164 @@ export interface EmblemOpts {
   inset?: number
 }
 
-/** Gün batımı diskinin önünde seken petrol yeşili tunikli, kırmızı atkılı Uktun. */
+/**
+ * Uygulama ikonu (20 Aralık 2026, kullanıcı: ana ekranda mağaza oyunlarının yanında "görselleri iyileştirelim"): yakın plan
+ * yolcu portresi (oyunun kendi vektör portresi, `drawPortrait`), arkasında İstanbul akşamı: sıcak gök, başın arkasında güneş,
+ * Galata Kulesi ve cami siluetleri, rüzgârda kırmızı atkı. Kenara dek dolu (iOS köşeyi kendisi yuvarlar); `round` saydam köşe.
+ */
 export function drawEmblem(c: Ctx, size: number, o: EmblemOpts = {}) {
   const k = size / 100
   c.save()
   c.scale(k, k)
   if (o.round) {
     c.beginPath()
-    c.roundRect(1.5, 1.5, 97, 97, 21)
+    c.roundRect(0, 0, 100, 100, 22.5)
     c.clip()
   }
-  backdrop(c)
+  // gök, güneş ve siluet kenara dek; maskable'da yalnız yolcu güvenli alana küçülür
+  iconSky(c)
+  iconSun(c, 52, 42)
+  iconSkyline(c)
   const s = o.inset ?? 1
   c.save()
-  c.translate(50, 50)
+  c.translate(50, 104)
   c.scale(s, s)
-  c.translate(-50, -50)
-  sun(c, 55, 46, 37, 2.6)
-  hill(c, 2.6)
-  // sekme izi: ayağın altında iki kısa yay
-  stroke(c, [38, 86, 44, 83.5, 50, 85], 2, CREAM, false)
-  stroke(c, [55, 86.5, 60, 85, 65, 86.5], 2, CREAM, false)
-  hopper(c, 57, 81, 68, 4.4)
+  c.translate(-50, -104)
+  iconScarf(c)
+  // portre kutusu: baş ortada, omuzlar alt kenardan taşar
+  c.save()
+  c.translate(15, 24)
+  // saydam portre kendi kutusunu temizler (clearRect): ikonda gök kalsın diye o an boşa çıkarılır
+  const clear = c.clearRect
+  c.clearRect = () => {}
+  drawPortrait(c, 'uktun', 72, 80, 0, { still: true, transparent: true })
+  c.clearRect = clear
   c.restore()
+  iconSparks(c)
   c.restore()
-  if (o.round) frame(c, size)
+  // sol üstten ılık ışık, kenarlarda hafif karartı: küçük boyda da derinlik
+  const vg = c.createRadialGradient(38, 30, 20, 50, 50, 78)
+  vg.addColorStop(0, 'rgba(255,240,210,0.10)')
+  vg.addColorStop(0.6, 'rgba(0,0,0,0)')
+  vg.addColorStop(1, 'rgba(18,10,40,0.38)')
+  c.fillStyle = vg
+  c.fillRect(0, 0, 100, 100)
+  c.restore()
 }
 
-function frame(c: Ctx, size: number) {
-  const k = size / 100
-  c.save()
-  c.scale(k, k)
+function iconSky(c: Ctx) {
+  const g = c.createLinearGradient(0, 0, 0, 100)
+  g.addColorStop(0, '#3a2a7a')
+  g.addColorStop(0.3, '#8a3f86')
+  g.addColorStop(0.55, '#e0697a')
+  g.addColorStop(0.78, '#ff9a5c')
+  g.addColorStop(1, '#ffcf7a')
+  c.fillStyle = g
+  c.fillRect(-1, -1, 102, 102)
+  // ince bulut şeritleri
+  c.fillStyle = 'rgba(255,190,150,0.22)'
+  for (const [x, y, w] of [[8, 24, 30], [62, 18, 34], [70, 30, 22]] as const) {
+    c.beginPath()
+    c.ellipse(x + w / 2, y, w / 2, 1.6, 0, 0, Math.PI * 2)
+    c.fill()
+  }
+}
+
+function iconSun(c: Ctx, x: number, y: number) {
+  const glow = c.createRadialGradient(x, y, 6, x, y, 52)
+  glow.addColorStop(0, 'rgba(255,240,180,1)')
+  glow.addColorStop(0.45, 'rgba(255,205,120,0.6)')
+  glow.addColorStop(1, 'rgba(255,150,90,0)')
+  c.fillStyle = glow
+  c.fillRect(-1, -1, 102, 102)
+  const disc = c.createRadialGradient(x - 5, y - 6, 2, x, y, 31)
+  disc.addColorStop(0, '#fff6d2')
+  disc.addColorStop(0.7, '#ffd77c')
+  disc.addColorStop(1, '#ffb757')
+  c.fillStyle = disc
   c.beginPath()
-  c.roundRect(2.5, 2.5, 95, 95, 20)
-  c.strokeStyle = INK
-  c.lineWidth = 4
+  c.arc(x, y, 31, 0, Math.PI * 2)
+  c.fill()
+}
+
+/** Galata Kulesi (solda) ve kubbe + minareler (sağda): koyu mor, ufukta pus */
+function iconSkyline(c: Ctx) {
+  const far = '#7a3d72'
+  const near = '#3a2256'
+  // uzak sıra
+  c.fillStyle = far
+  c.beginPath()
+  c.moveTo(-1, 101)
+  c.lineTo(-1, 74)
+  for (let x = -1; x <= 101; x += 6) c.lineTo(x, 72 + ((x * 37) % 5))
+  c.lineTo(101, 101)
+  c.fill()
+  c.fillStyle = near
+  // Galata
+  c.beginPath()
+  c.moveTo(4, 101)
+  c.lineTo(4, 52)
+  c.lineTo(3, 52)
+  c.lineTo(9.5, 37)
+  c.lineTo(16, 52)
+  c.lineTo(15, 52)
+  c.lineTo(15, 101)
+  c.fill()
+  c.fillRect(2.5, 52, 14, 2.4)
+  c.fillRect(1, 80, 22, 21)
+  // cami: kubbe + yarım kubbeler + iki minare
+  c.beginPath()
+  c.arc(88, 78, 10, Math.PI, 0)
+  c.lineTo(101, 78)
+  c.lineTo(101, 101)
+  c.lineTo(74, 101)
+  c.lineTo(74, 80)
+  c.arc(80, 82, 5, Math.PI, 0)
+  c.fill()
+  for (const mx of [73, 99]) {
+    c.fillRect(mx - 1.1, 50, 2.2, 51)
+    c.beginPath()
+    c.moveTo(mx - 1.4, 50)
+    c.lineTo(mx, 43)
+    c.lineTo(mx + 1.4, 50)
+    c.fill()
+  }
+}
+
+/** rüzgârda geriye uçan atkı ucu: boyundan sağa, yukarı doğru dalgalanır */
+function iconScarf(c: Ctx) {
+  const path = () => {
+    c.beginPath()
+    c.moveTo(58, 86)
+    c.bezierCurveTo(70, 80, 76, 70, 88, 68)
+    c.bezierCurveTo(94, 67, 98, 62, 101, 57)
+    c.lineTo(101, 68)
+    c.bezierCurveTo(97, 73, 93, 76, 87, 77)
+    c.bezierCurveTo(77, 79, 71, 88, 62, 94)
+    c.closePath()
+  }
+  path()
+  c.fillStyle = SCARF
+  c.fill()
+  c.lineWidth = 1
+  c.strokeStyle = SCARF_S
   c.stroke()
-  c.restore()
+}
+
+function iconSparks(c: Ctx) {
+  c.fillStyle = 'rgba(255,240,200,0.9)'
+  for (const [x, y, r] of [[18, 22, 1.4], [84, 14, 1.1], [90, 40, 0.9], [12, 44, 0.8]] as const) {
+    c.beginPath()
+    c.moveTo(x, y - r * 2.2)
+    c.lineTo(x + r * 0.6, y - r * 0.6)
+    c.lineTo(x + r * 2.2, y)
+    c.lineTo(x + r * 0.6, y + r * 0.6)
+    c.lineTo(x, y + r * 2.2)
+    c.lineTo(x - r * 0.6, y + r * 0.6)
+    c.lineTo(x - r * 2.2, y)
+    c.lineTo(x - r * 0.6, y - r * 0.6)
+    c.fill()
+  }
 }
 
 // ── sekme işareti (favicon): cepheden yüz + kırmızı atkı, altın güneşin önünde ──

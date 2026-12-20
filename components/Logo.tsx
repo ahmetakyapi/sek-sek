@@ -1,4 +1,4 @@
-/** Güneşin önünde seken kırmızı atkılı Uktun. public/logo-emblem.png kaynağı scripts/art/emblem.ts. */
+/** Akşam güneşinin önünde kırmızı atkılı Uktun portresi (uygulama ikonuyla aynı). public/logo-emblem.png kaynağı scripts/art/emblem.ts. */
 export function Emblem({ size = 40, className = '' }: { size?: number; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src="/logo-emblem.png" width={size} height={size} alt="" className={className} />

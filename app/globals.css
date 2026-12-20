@@ -58,6 +58,15 @@ html:has(.game-root) body {
   overflow: hidden;
   overscroll-behavior: none;
 }
+/* iOS ana ekran uygulaması (20 Aralık 2026, iPhone 16 Pro Max): iOS 26 uygulamayı bazen bir durum çubuğu boyu kısa başlatıyor,
+   altta sayfanın boyayamadığı lacivert bant kalıyor. Belge büyük görüntü alanı (`100lvh`, ana ekranda tam ekran) boyunda kurulunca
+   iOS uygulamayı tam boya büyütür; kök `resize` ile yeni boyu alır (lib/appHeight.ts). Tarayıcı sekmesinde kullanılmaz: orada
+   lvh araç çubuklarının altına iner. */
+:root[data-standalone]:has(.game-root),
+:root[data-standalone]:has(.game-root) body {
+  height: 100vh;
+  height: 100lvh;
+}
 
 html {
   scroll-behavior: smooth;
@@ -123,12 +132,11 @@ input {
 .overlay-scroll::-webkit-scrollbar-thumb:hover { background: #d9a441; }
 .overlay-scroll::-webkit-scrollbar-button { display: none; height: 0; }
 
-/* Oyunun kökü ekranın gerçek görünür yüksekliğini doldurur (19 Aralık 2026). iOS ana ekran uygulamasında ve WKWebView'da
-   döndürmeden sonra sabit konumlu katmanların kutusu (inset: 0, 100%, 100dvh) görünür alandan ~56 px kısa kalabiliyor,
-   altta düz lacivert bant açılıyordu. `--app-h` lib/appHeight.ts'in ölçtüğü yüksekliktir (innerHeight, visualViewport,
-   iOS tam ekranda ekran ölçüsü); kök hiçbir zaman CSS kutusundan kısa olmaz. `contain: layout` kökü sabit konumlu
-   çocukların kutusu yapar: tuval, menü sahnesi, gölgeler ve tam ekran pencereler kökle birlikte uzar. Menü sahnesinin
-   dvh'ye bağlı ölçüleri de `--view-h`i kullanır (aynı yükseklik). */
+/* Oyunun kökü ekranın gerçek görünür yüksekliğini doldurur. `--app-h` lib/appHeight.ts'in ölçtüğü yüksekliktir (innerHeight,
+   visualViewport); kök hiçbir zaman CSS kutusundan kısa olmaz ve görünür alandan uzun olmaz (20 Aralık 2026: ekran ölçüsüne
+   uzatılan kök iOS ana ekran uygulamasında alt sırayı kestiriyordu). `contain: layout` kökü sabit konumlu çocukların kutusu
+   yapar: tuval, menü sahnesi, gölgeler ve tam ekran pencereler kökle birlikte uzar. Menü sahnesinin dvh'ye bağlı ölçüleri de
+   `--view-h`i kullanır (aynı yükseklik). */
 :root { --view-h: max(100vh, var(--app-h, 0px)); }
 @supports (height: 100dvh) { :root { --view-h: max(100dvh, var(--app-h, 0px)); } }
 .game-root {
@@ -1814,6 +1822,13 @@ blockquote {
 }
 @media (max-height: 500px) and (min-width: 700px) {
   .title-panel { margin-inline: 0 auto; width: min(760px, 95%); }
+}
+/* Çok alçak yatay ekranda (iOS ana ekran uygulamasının kısa başladığı 325-380 px, eski küçük telefonlar) panel boya sığacak
+   kadar küçülür: alt sıra (Şehir Seç, hesap satırı) kaydırmadan görünür (20 Aralık 2026, iPhone 16 Pro Max yatay). */
+@supports (zoom: calc(100vw / 1px)) {
+  @media (max-height: 400px) and (min-width: 570px) {
+    .title-panel { --title-scale: clamp(.82, (var(--view-h) - 36px) / 310px, 1); }
+  }
 }
 @media (max-width: 569px) and (max-height: 500px) {
   .title-panel { grid-template-columns: minmax(0, 1fr); max-width: 408px; gap: 8px; }
