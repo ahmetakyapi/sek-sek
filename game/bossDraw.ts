@@ -17456,6 +17456,7 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
   if (c.globalAlpha > 0.01) paintBody(c, city, b, mood, t, flash, { a1, a2, fury: fury && b.state !== 'down', tired: b.state === 'tired' })
   c.restore()
   const top = -b.h * 1.12
+  // kalkanı açıkken dinlenen boss sersemlemiş görünmez: yıldızlar yalnız basılabilen yorgunlukta
   if (b.state === 'tired') stars(c, top - 7, t)
   if (hit >= 0) thump(c, top * syk - 3, hit)
   if (b.state === 'down') {

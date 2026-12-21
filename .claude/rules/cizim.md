@@ -188,7 +188,9 @@ paths:
   koşarken tam zıplamanın tepesinde her seferinde öne takla atar (`wantsFlip`: koşu hızının ≥%60'ı, kalkış hızının ≥%85'i, altta 30 px
   boşluk; 14 Aralık 2026'ya dek 1,6 sn bekleme vardı, art arda zıplamada bir atıp bir atmıyordu, kullanıcı tutarsız buldu; `flipAt`, `TUCK`:
   açı smootherstep (toplanınca hızlanır, açılınca yavaşlar), toplanma ilk %20'de gelir, ortada sıkı top, son üçte birde gövde açılıp ayaklar yere uzanır;
-  duvardan sekişte, dash'te, uçarken ve hareketi azalt'ta yok), yatay dash'te süzülür (`GLIDE_DASH`), inişte sığ çöker ve küçük seker (`hopAt`), kısa
+  duvardan sekişte, dash'te, uçarken ve hareketi azalt'ta yok), yatay dash'te süzülür (`GLIDE_DASH`), inişte sığ çöker ve küçük seker (`hopAt`; yüksekten düşünce yerde takla yok, 21 Aralık 2026, kullanıcı:
+  "yukarıdan düşünce takla atıyor"); baca sekmesinde gövde her basışta aynı ölçüde karşı duvara eğilir (`hopRot`, yumuşak geçiş), dönüş
+  tekmesi ve duvar sekmesi/zincir gösterisi baca sekmesinde tetiklenmez (kullanıcı: art arda basınca tutarsız ve kötü hissettiriyordu), kısa
   adım atar; Teo omuz atar gibi dash atar (`SHOULDER_DASH`), uzun adım, az seken gövde. Misafir yolcular (12 Aralık 2026) iz
   bırakır (`trail`, çizimi `render.ts` `trail`/`trailLand`): Defne baharat ve buhar, Ayaz yay çizgisi ve halka, Lale boya lekesi
   ve damla. Kendi eşyaları `role` (`pan` bakır tava, `kemence`, `paint` boya çantası; sırt aksesuarı takılınca gizlenir), kendi

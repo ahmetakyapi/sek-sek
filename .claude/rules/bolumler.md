@@ -485,6 +485,8 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - `audit-difficulty` zayıf oyuncu takılırsa çıkış kodu 1 verir; Malatya'da bu yüzden bir diken tarlası gözden kaçmıştı.
 - Boss ve düşmanlar çözücüde yoktur (zamanlama engeli); boss’un yenilebilirliğini `tests/boss.test.ts` kanıtlar.
 - Çözücü (`verify-levels`) yavaşsa önce haritayı sadeleştir: dönen platformlar ve tokmaklar durum sayısını katlar.
+- Bayraklar arası **en az 12 karo** (yan yana bayrak yok; bütün defterlerde, `tests/sim.test.ts` ve `tasarim-denetim` `bayrak-yakin`; meydan kapısının
+  iki yanındaki çift sayılmaz). Fazlasını seyreltmek için `npx tsx scripts/bayrak-seyrelt.ts <id> [--yaz]` (her silişi haritayı yeniden kurarak doğrular).
 - Her yaştan oyuncu düşün: bayraklar arası **en çok 75 karo** (test bekler), boşluklar 3 karoyu geçmesin; "dash + dash halkası + dash"
   zinciri isteğe bağlı kestirme olsun, zorunlu yol olmasın. Değişiklikten sonra `npx tsx scripts/audit-difficulty.ts <id>`:
   zayıf oyuncu (zıplama ~%10 alçak, koşu %8 yavaş) geçebilmeli.

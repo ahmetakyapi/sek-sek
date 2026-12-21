@@ -440,42 +440,49 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       continue
     }
     if (q.kind === 'minion') {
-      // yardımcı: yumuşak, sevimli ama tehlikeli küçük yaratık; yürüdükçe sekerek gider, kırmızı hale taşır
+      // Yardımcı (21 Aralık 2026, kullanıcı: "yerden çıkardığı iki yaratık"): tabelada ne çağrılıyorsa o çizilir (Kurşun Asker
+      // oyuncak asker, Dev Seta yavru mantar…; `drawMinion`). Çağrıldığı an yerden yükselir (yalnız görünüm, kutu aynı), yürüdükçe
+      // seker, kırmızı hale ve üstünde "bas" oku taşır
       const d = Math.sign(q.vx) || 1
-      const hop = Math.abs(Math.sin(t * 9 + seed)) * 1.6
+      const age = BOSS.summonLife + 1 - (q.life ?? 0)
+      const rise = Math.min(1, Math.max(0, age / 0.28))
+      const out = 1 - (1 - rise) * (1 - rise)
+      const hop = rise < 1 ? 0 : Math.abs(Math.sin(t * 9 + seed)) * 1.6
       const mx = X(px)
-      const my = Y(q.y + q.h - hop)
-      c.fillStyle = rgba(red, 0.28)
+      const ground = Y(q.y + q.h)
+      const my = ground - hop * sc
+      c.fillStyle = rgba(red, 0.26 * out)
       c.beginPath()
-      c.ellipse(mx, my - q.h * 0.4 * sc, (q.w * 0.62) * sc, (q.h * 0.7) * sc, 0, 0, Math.PI * 2)
+      c.ellipse(mx, my - q.h * 0.45 * sc, q.w * 0.7 * sc, q.h * 0.8 * sc, 0, 0, Math.PI * 2)
       c.fill()
-      c.fillStyle = fill
-      c.strokeStyle = '#1e1626'
-      c.lineWidth = Math.max(1, sc * 0.8)
+      if (rise < 1) {
+        // toprak kabarır: yerde iki yana saçılan kırıntı
+        c.fillStyle = rgba(snow ? '#e8f0fa' : '#8a6a4a', 0.8 * (1 - rise))
+        for (let i = -2; i <= 2; i++) {
+          c.beginPath()
+          c.arc(mx + i * 3 * sc * (0.6 + rise), ground - (1 + Math.abs(i) * 0.5 + rise * 3 * (3 - Math.abs(i))) * sc, 0.9 * sc, 0, Math.PI * 2)
+          c.fill()
+        }
+      }
+      c.save()
+      // yerin altından çıkar: zemin çizgisinin altını kırp, gövde aşağıdan yukarı kayar
       c.beginPath()
-      c.ellipse(mx, my - q.h * 0.42 * sc, (q.w * 0.5) * sc, (q.h * 0.5) * sc, 0, 0, Math.PI * 2)
-      c.fill()
-      c.stroke()
-      c.fillStyle = 'rgba(40,24,60,0.26)'
-      c.beginPath()
-      c.ellipse(mx + d * sc, my - q.h * 0.25 * sc, q.w * 0.4 * sc, q.h * 0.28 * sc, 0, 0, Math.PI)
-      c.fill()
-      // göz: yürüdüğü yöne bakar
-      c.fillStyle = '#fff8e8'
-      c.beginPath()
-      c.arc(mx + d * 2.2 * sc, my - q.h * 0.55 * sc, 1.5 * sc, 0, Math.PI * 2)
-      c.fill()
-      c.fillStyle = '#1e1626'
-      c.beginPath()
-      c.arc(mx + d * 2.7 * sc, my - q.h * 0.55 * sc, 0.7 * sc, 0, Math.PI * 2)
-      c.fill()
+      c.rect(mx - 20 * sc, ground - 30 * sc, 40 * sc, 30 * sc)
+      c.clip()
+      c.translate(mx, my + (1 - out) * (q.h + 4) * sc)
+      c.scale(sc, sc)
+      drawMinion(c, city, d, t + seed, fill, age)
+      c.restore()
       // üstünde "bas" oku: ezilebileceği okunur
-      c.fillStyle = rgba('#fff4dc', 0.85)
-      c.beginPath()
-      c.moveTo(mx, my - (q.h + 2 + Math.sin(t * 8) * 0.8) * sc + 3 * sc)
-      c.lineTo(mx - 2 * sc, my - (q.h + 2 + Math.sin(t * 8) * 0.8) * sc)
-      c.lineTo(mx + 2 * sc, my - (q.h + 2 + Math.sin(t * 8) * 0.8) * sc)
-      c.fill()
+      if (rise >= 1) {
+        const ay = my - (q.h + 6 + Math.sin(t * 8) * 0.8) * sc
+        c.fillStyle = rgba('#fff4dc', 0.9)
+        c.beginPath()
+        c.moveTo(mx, ay + 3 * sc)
+        c.lineTo(mx - 2 * sc, ay)
+        c.lineTo(mx + 2 * sc, ay)
+        c.fill()
+      }
       continue
     }
     if (q.land !== undefined && q.floor !== undefined) {
@@ -720,9 +727,9 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
         }
       })
     } else {
-      // kalkan baloncuğu: yarı saydam, kenarda parlak yay, içte soluk beyaz; süre biterken titrer
-      const left = Math.max(0, 1 - (b.aux ?? 0) / BOSS.shieldMax)
-      const wob = b.state === 'tired' ? 0 : left < 0.2 ? Math.sin(t * 40) * 0.5 : 0
+      // kalkan baloncuğu: yarı saydam, kenarda parlak yay, içte soluk beyaz; bir plakaya basılınca çatlar ve hafifçe titrer
+      const half = ((b.plates ?? 0) & 3) === 1 || ((b.plates ?? 0) & 3) === 2
+      const wob = half ? Math.sin(t * 30) * 0.35 : 0
       const r = Math.max(b.w, b.h) * 0.85 * sc
       const g = c.createRadialGradient(mx - r * 0.3, my - r * 0.35, r * 0.1, mx, my, r)
       g.addColorStop(0, 'rgba(240,250,255,0.35)')
@@ -739,7 +746,226 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
       c.beginPath()
       c.arc(mx + wob * sc, my, r * 0.82, Math.PI * 1.15, Math.PI * 1.55)
       c.stroke()
+      if (half) {
+        // çatlak: basılan plakanın yanından merkeze doğru kırık çizgi (yarısı kırıldı)
+        const side = (b.plates ?? 0) & 1 ? -1 : 1
+        c.strokeStyle = 'rgba(255,255,255,0.85)'
+        c.lineWidth = Math.max(1, sc * 0.8)
+        c.beginPath()
+        c.moveTo(mx + side * r * 0.98, my - r * 0.12)
+        c.lineTo(mx + side * r * 0.62, my + r * 0.05)
+        c.lineTo(mx + side * r * 0.48, my - r * 0.22)
+        c.lineTo(mx + side * r * 0.2, my - r * 0.08)
+        c.moveTo(mx + side * r * 0.62, my + r * 0.05)
+        c.lineTo(mx + side * r * 0.5, my + r * 0.36)
+        c.stroke()
+      }
     }
   }
   c.restore()
+}
+
+/**
+ * Boss'un çağırdığı yardımcı, tabelasında söylendiği gibi (`BOSSES[şehir].taunt`): yerel birimde, taban ortası 0,0, yaklaşık
+ * 12 px geniş, 9-13 px boy (çarpışma kutusu 12x9; şapka ve kulak üstüne taşar). d: baktığı yön. Bilinmeyen şehirde yumuşak yaratık.
+ */
+function drawMinion(c: Ctx, city: CityKey, d: number, t: number, fill: string, age: number) {
+  const ink = '#2a1c26'
+  const lw = 0.7
+  const step = Math.sin(t * 11)
+  const shape = (f: () => void, col: string, line = ink) => {
+    c.beginPath()
+    f()
+    c.fillStyle = col
+    c.fill()
+    c.strokeStyle = line
+    c.lineWidth = lw
+    c.stroke()
+  }
+  const eye = (x: number, y: number, r = 1.1) => {
+    c.fillStyle = '#fff8e8'
+    c.beginPath()
+    c.arc(x * d, y, r, 0, Math.PI * 2)
+    c.fill()
+    c.fillStyle = ink
+    c.beginPath()
+    c.arc((x + 0.4) * d, y, r * 0.5, 0, Math.PI * 2)
+    c.fill()
+  }
+  const legs = (col: string, x = 2.2, len = 2.6) => {
+    c.strokeStyle = col
+    c.lineWidth = 1.6
+    c.lineCap = 'round'
+    c.beginPath()
+    c.moveTo(-x, -len)
+    c.lineTo(-x + step * 0.9, -0.4)
+    c.moveTo(x, -len)
+    c.lineTo(x - step * 0.9, -0.4)
+    c.stroke()
+  }
+  switch (city) {
+    case 'kopenhag': {
+      // oyuncak asker: siyah kalpak, kırmızı ceket, çapraz beyaz kayış, mavi pantolon, omzunda tüfek
+      legs('#24345e', 1.6, 3.4)
+      shape(() => c.roundRect(-3.2, -8.6, 6.4, 5.6, 1.2), '#d8433a')
+      c.strokeStyle = '#f4efe2'
+      c.lineWidth = 0.8
+      c.beginPath()
+      c.moveTo(-3, -8.2)
+      c.lineTo(3, -3.4)
+      c.moveTo(3, -8.2)
+      c.lineTo(-3, -3.4)
+      c.stroke()
+      shape(() => c.roundRect(-2.4, -11.6, 4.8, 3.2, 1.4), '#f1c9a0')
+      eye(0.9, -10.2, 0.7)
+      shape(() => c.roundRect(-2.8, -16, 5.6, 4.8, [2.6, 2.6, 0.6, 0.6]), '#1d1a24', '#0c0a10')
+      c.fillStyle = '#e8c35a'
+      c.fillRect(-2.8, -11.8, 5.6, 0.7)
+      c.strokeStyle = '#6a4a2a'
+      c.lineWidth = 0.9
+      c.beginPath()
+      c.moveTo(-3.4 * d, -4)
+      c.lineTo(-3.4 * d, -13)
+      c.stroke()
+      break
+    }
+    case 'dubrovnik': {
+      // küçük taş yüz: çeşme maskaronunun yavrusu, ağzından damla
+      shape(() => c.ellipse(0, -5, 5.4, 5, 0, 0, Math.PI * 2), '#c9c2b2', '#6a6458')
+      c.fillStyle = 'rgba(80,70,60,0.35)'
+      c.beginPath()
+      c.ellipse(1.2 * d, -3.4, 3.6, 2.6, 0, 0, Math.PI)
+      c.fill()
+      eye(1.6, -6.4, 0.9)
+      eye(-1, -6.4, 0.9)
+      shape(() => c.ellipse(0.4 * d, -2.8, 1.4, 1, 0, 0, Math.PI * 2), '#3a3430', '#3a3430')
+      c.fillStyle = '#7ad8ff'
+      c.beginPath()
+      c.arc(0.4 * d, -1 + ((t * 2) % 1) * 1.2, 0.6, 0, Math.PI * 2)
+      c.fill()
+      break
+    }
+    case 'sevilla': {
+      // yavru mantar: krem sap, bal rengi şapka, açık benekler
+      shape(() => c.roundRect(-2.4, -5.4, 4.8, 5.2, 1.4), '#f0e2c4', '#8a6a44')
+      eye(1, -3.4, 0.8)
+      shape(() => c.ellipse(0, -6, 6, 3.8, 0, Math.PI, 0), '#d99a3a', '#7a4a1a')
+      c.fillStyle = '#fff2d2'
+      for (const [x, y] of [[-3, -7.4], [0.6, -8.6], [3.4, -7]]) {
+        c.beginPath()
+        c.arc(x, y, 0.8, 0, Math.PI * 2)
+        c.fill()
+      }
+      break
+    }
+    case 'quebec': {
+      // mini kardan adam: iki kar topu, kırmızı kuşak ve bere
+      shape(() => c.arc(0, -3.4, 3.6, 0, Math.PI * 2), '#f6f9ff', '#8aa0bc')
+      shape(() => c.arc(0, -8.4, 2.8, 0, Math.PI * 2), '#f6f9ff', '#8aa0bc')
+      c.fillStyle = '#d8433a'
+      c.fillRect(-3, -6.2, 6, 1.2)
+      eye(1, -8.8, 0.6)
+      c.fillStyle = '#ee8a2a'
+      c.beginPath()
+      c.moveTo(1.8 * d, -8)
+      c.lineTo(3.8 * d, -7.7)
+      c.lineTo(1.8 * d, -7.4)
+      c.fill()
+      shape(() => c.ellipse(0, -10.6, 2.6, 1.6, 0, Math.PI, 0), '#d8433a', '#7a2020')
+      break
+    }
+    case 'hanoi': {
+      // yavru kaplumbağa: yeşil kabuk, altın desen, başı önde
+      legs('#7aa060', 3, 1.6)
+      shape(() => c.ellipse(4.6 * d, -2.6, 1.8, 1.5, 0, 0, Math.PI * 2), '#9cc07a', '#4a6a34')
+      eye(5, -3, 0.5)
+      shape(() => c.ellipse(0, -2.4, 5, 3.8, 0, Math.PI, 0), '#4f8a4a', '#26502a')
+      c.strokeStyle = '#e8c35a'
+      c.lineWidth = 0.6
+      c.beginPath()
+      c.moveTo(-2.4, -2.6)
+      c.lineTo(-1, -5)
+      c.lineTo(1, -5)
+      c.lineTo(2.4, -2.6)
+      c.stroke()
+      break
+    }
+    case 'porto': {
+      // mini fıçı: meşe dilimleri, iki demir çember, yuvarlanır gibi sallanır
+      c.rotate(Math.sin(t * 9) * 0.12)
+      shape(() => c.roundRect(-4, -9, 8, 9, 2.4), '#9a5a32', '#4a2a14')
+      c.strokeStyle = '#3a3438'
+      c.lineWidth = 0.9
+      c.beginPath()
+      c.moveTo(-4, -7)
+      c.lineTo(4, -7)
+      c.moveTo(-4, -2)
+      c.lineTo(4, -2)
+      c.stroke()
+      eye(1.2, -4.6, 0.8)
+      eye(-1.2, -4.6, 0.8)
+      break
+    }
+    case 'oaxaca': {
+      // küçük alebrije: pembe gövde, sarı ve turkuaz desen, kıvrık kuyruk
+      legs('#3a8a9a', 2.4, 2)
+      c.strokeStyle = '#e8c35a'
+      c.lineWidth = 1
+      c.beginPath()
+      c.moveTo(-4 * d, -4)
+      c.quadraticCurveTo(-7 * d, -6 + Math.sin(t * 6), -5.4 * d, -8)
+      c.stroke()
+      shape(() => c.ellipse(0, -4.4, 4.6, 3, 0, 0, Math.PI * 2), '#e25a9a', '#6a1a4a')
+      shape(() => c.ellipse(3.6 * d, -7, 2.4, 2.2, 0, 0, Math.PI * 2), '#e25a9a', '#6a1a4a')
+      c.fillStyle = '#ffe36a'
+      for (const x of [-2, 0, 2]) c.fillRect(x - 0.4, -6, 0.8, 1.6)
+      c.fillStyle = '#3ad0c0'
+      c.fillRect(-2.6, -3.4, 5.2, 0.8)
+      eye(4.2, -7.4, 0.7)
+      break
+    }
+    case 'vancouver':
+    case 'varanasi': {
+      // yavru: Vancouver'da ayı yavrusu (kahve), Varanasi'de makak yavrusu (bej yüzlü, uzun kuyruklu)
+      const monkey = city === 'varanasi'
+      const fur = monkey ? '#a8875e' : '#7a5236'
+      const edge = monkey ? '#5a4024' : '#3a2214'
+      legs(edge, 2.2, 2.4)
+      if (monkey) {
+        c.strokeStyle = fur
+        c.lineWidth = 1
+        c.beginPath()
+        c.moveTo(-3.4 * d, -3.4)
+        c.quadraticCurveTo(-7 * d, -4, -6 * d, -8 + Math.sin(t * 5))
+        c.stroke()
+      }
+      shape(() => c.ellipse(0, -4, 4, 3.2, 0, 0, Math.PI * 2), fur, edge)
+      shape(() => c.arc(1.6 * d, -8.4, 3, 0, Math.PI * 2), fur, edge)
+      shape(() => c.arc(-0.4 * d, -11, 1.1, 0, Math.PI * 2), fur, edge)
+      shape(() => c.arc(3.2 * d, -10.8, 1.1, 0, Math.PI * 2), fur, edge)
+      shape(() => c.ellipse(2.6 * d, -7.6, 1.8, 1.4, 0, 0, Math.PI * 2), monkey ? '#e8c8a4' : '#b08a64', edge)
+      eye(2.4, -9, 0.6)
+      c.fillStyle = ink
+      c.beginPath()
+      c.arc(3.8 * d, -7.8, 0.5, 0, Math.PI * 2)
+      c.fill()
+      break
+    }
+    default: {
+      // yumuşak yaratık (şehre özgü çizimi yazılmamış yardımcı)
+      shape(() => c.ellipse(0, -4.2, 6, 4.5, 0, 0, Math.PI * 2), fill, ink)
+      c.fillStyle = 'rgba(40,24,60,0.26)'
+      c.beginPath()
+      c.ellipse(d, -2.2, 4.8, 2.5, 0, 0, Math.PI)
+      c.fill()
+      eye(2.2, -5, 1.5)
+    }
+  }
+  // çıkarken toz yerine hafif parlama (çağrılma anı)
+  if (age < 0.4) {
+    c.fillStyle = rgba('#fff4dc', 0.5 * (1 - age / 0.4))
+    c.beginPath()
+    c.arc(0, -5, 7 * (0.6 + age), 0, Math.PI * 2)
+    c.fill()
+  }
 }

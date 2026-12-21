@@ -7,6 +7,7 @@
  */
 import { FAST_RUN, NITRO, ONEWAY, PHYS, SKY_ROWS, SPIKE_UP, SWIM, WATER, type World } from './sim'
 import { T } from './types'
+import { platePoints } from './boss'
 
 export const CAM = {
   /** her saniye hedefe kalan mesafenin bu kadarı kalır (üstel yaklaşım: kare hızından bağımsız) */
@@ -207,14 +208,16 @@ export function spring(cur: number, vel: number, target: number, dt: number, kee
 
 /**
  * Sarsıntı ötelemesi: zamana bağlı yumuşak dalga (dünya pikseli). Kare hızı değişse de aynı görünür.
- * Dalga 7-13 Hz'de (eskiden 13-24 Hz: göz yoran vızıltı). Küçük sarsıntılar karesiyle küçülür (2'nin altı belli belirsiz),
+ * Dalga 4-8 Hz'de (eskiden 13-24, sonra 7-13 Hz: göz yoran vızıltı). Küçük sarsıntılar karesiyle küçülür (2'nin altı belli belirsiz),
  * büyükler (ölüm, boss) aynı güçte kalır: her düğmede, her inişte ekran titremez.
  */
 export function shakeOffset(t: number, amp: number): [number, number] {
   if (amp <= 0) return [0, 0]
-  const a = amp * Math.min(1, amp / 3) * 0.5
-  const x = Math.sin(t * 47) * 0.6 + Math.sin(t * 73 + 1.7) * 0.4
-  const y = Math.sin(t * 53 + 0.6) * 0.6 + Math.sin(t * 79 + 2.9) * 0.4
+  const a = amp * Math.min(1, amp / 3) * 0.45
+  // 21 Aralık 2026 (kullanıcı: "sarsılma efektlerini düzelt"): 7-13 Hz hâlâ titreşim gibiydi; 4-8 Hz, dikey yarım güçte
+  // (yatay sallantı göz yormaz, dikey zıplama ekranı sarsar gibi durur)
+  const x = Math.sin(t * 27) * 0.6 + Math.sin(t * 47 + 1.7) * 0.4
+  const y = (Math.sin(t * 31 + 0.6) * 0.6 + Math.sin(t * 53 + 2.9) * 0.4) * 0.5
   return [x * a, y * a]
 }
 
@@ -731,6 +734,12 @@ export function bossFrame(w: World, vw: number, vh: number, camX?: number, dt?: 
   const cap = PHYS.run * 1.15
   // ortanın biraz karakter tarafı: koşunun gittiği yer de görünsün
   let tx = (pcx + bcx) / 2 + Math.max(-cap, Math.min(cap, p.vx)) * 0.06 - vw / 2
+  // kalkan açıkken (21 Aralık 2026, kullanıcı: "plakalar daha uygun olsun") kadraj iki plakanın ortasıdır: ikisi de görünür, oyuncu
+  // hangi plakaya gideceğini ekran dışında aramaz. Ekrana sığmıyorsa oyuncu-boss kadrajı kalır.
+  if (b.shield && b.move === 'shield') {
+    const [l, r] = platePoints(b)
+    if (r - l + m * 2 <= vw) tx = (l + r) / 2 - vw / 2
+  }
   if (camX !== undefined && dt !== undefined) {
     // İkinci tur: yumuşak ölü bölge. Tutulan hedef ortaya pencere kenarında birden değil yumuşakça yürümeye başlar (eskiden
     // pencere kenarında kadraj birden yürümeye başlıyordu: "kaba" ±%10). Süreye bağlı (approach)
@@ -750,8 +759,9 @@ export function bossFrame(w: World, vw: number, vh: number, camX?: number, dt?: 
   tx = lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, tx))
   // karakter kenar payının içinde kalır (sığmayan boss kenardan taşar)
   tx = Math.max(pcx + m - vw, Math.min(pcx - m, tx))
-  // dikeyde zemin sabit durur; karakter ya da boss yükselince kadraj da yükselir
-  const top = Math.min(p.y, b.hidden ? b.floor : b.y)
+  // dikeyde zemin sabit durur; karakter ya da havada duran boss (kalkan) yükselince kadraj da yükselir. Sıçrayan, atılan, dalan
+  // boss'un yayını izlemez (21 Aralık 2026, kullanıcı: kamerada sarsılma; Kurşun Asker her sıçrayışta kadrajı inip kaldırıyordu)
+  const top = Math.min(p.y, b.hidden ? b.floor : b.shield ? b.y : b.floor - b.h)
   return [tx, Math.min(b.floor - vh * (frameShape(vw, vh).anchor + 0.11), top - 30)]
 }
 

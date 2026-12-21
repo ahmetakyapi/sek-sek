@@ -192,10 +192,13 @@ describe('bölüm verisi', () => {
     expect(xs).toEqual([...xs].sort((a, b) => a - b))
   })
 
-  it.each(LEVELS.map((l) => [l.name, l]))('%s: iki bayrak yan yana durmaz (en az 12 karo arayla)', (_n, l) => {
-    // parça birleşiminde (biri bayrakla biter, öteki bayrakla başlar) yan yana iki bayrak çıkıyordu (Adana)
-    const xs = new World(l).checkpoints.map((c) => c.x / 16)
-    for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(12)
+  it.each(ALL_LEVELS.map((l) => [l.id, l]))('%s: iki bayrak yan yana durmaz (en az 12 karo arayla)', (_n, l) => {
+    // parça birleşiminde (biri bayrakla biter, öteki bayrakla başlar) yan yana iki bayrak çıkıyordu (Adana); 21 Aralık 2026'dan
+    // bütün defterlerde (kullanıcı: "yan yana 2 bayrak var", İsfahan). Meydan kapısının iki yanı ayrı yoldur, karşılaştırılmaz
+    const w = new World(l)
+    const xs = w.checkpoints.map((c) => c.x / 16)
+    const door = w.warp ? w.warp.x / 16 : Infinity
+    for (let i = 1; i < xs.length; i++) if (xs[i - 1] > door || xs[i] < door) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(12)
   })
 
   it('il plakaları doğru', () => {

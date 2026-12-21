@@ -13,7 +13,7 @@ import { BOSSES, bossCues, type Boss } from './boss'
 import { drawBoss } from './bossDraw'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { drawHeroTurn } from './heroTurn'
-import { BACA_T, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, ROLL_FALL, ROLL_RUN, ROLL_T, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, moveStyle, newChainFx, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
+import { BACA_T, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, moveStyle, newChainFx, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
@@ -933,7 +933,7 @@ export class Renderer {
           this.shake = Math.max(this.shake, 5)
           this.burst(e.x, e.y + 8, 26, 'rgba(190,235,255,0.95)', 120, 2)
           this.pop(e.x, e.y - 14, en ? 'Shield Broken!' : 'Kalkan Kırıldı!', '#9fe3ff', true)
-        } else if (e.what === 'shieldFizzle') this.pop(e.x, e.y - 10, en ? 'Plates Missed!' : 'Plakalar Kaçtı!', '#cfe8f5')
+        } else if (e.what === 'plate') this.pop(e.x, e.y - 22, en ? '1/2 · Now the Other!' : '1/2 · Şimdi Öbürü!', '#cfefff')
         else if (e.what === 'summon') {
           this.burst(e.x, e.y + 20, 14, 'rgba(255,240,200,0.9)', 70, 1)
           this.pop(e.x, e.y - 12, en ? 'Stomp the Minions!' : 'Yardımcılara Bas!', '#ffe6a8')
@@ -11405,12 +11405,16 @@ export class Renderer {
     // Çifte arenada iki etiket birbirinin üzerine binebilir. Saldırıda yalnız işaret ve canlar kalır.
     const age = this.t - this.bossWoke
     const waking = age < 3 && !this.world?.boss2 && (b.state === 'intro' || b.state === 'move')
-    const tired = b.state === 'tired' && !b.hidden && !b.shield
+    const tired = b.state === 'tired' && !b.hidden
+    // Kalkan havadayken ne yapılacağı boss'un üstünde yazar (21 Aralık 2026, kullanıcı: "yukarı çıkınca nasıl öleceğini
+    // anlamıyorum"): kaç plakaya basıldığı sayılır; kırılınca boss yere çöker ve "Şimdi Bas!" gelir
+    const guard = !waking && !tired && b.shield && b.move === 'shield' && !b.hidden
     let up = sc * 6
-    if ((waking || tired) && x >= 0 && x <= this.canvas.width) {
+    if ((waking || tired || guard) && x >= 0 && x <= this.canvas.width) {
       const en = this.lang === 'en'
       const left = Math.max(0, b.timer)
-      const label = tired ? (en ? 'Stomp Now!' : 'Şimdi Bas!') : en ? b.def.nameEn : b.def.name
+      const plates = ((b.plates ?? 0) & 1) + (((b.plates ?? 0) >> 1) & 1)
+      const label = tired ? (en ? 'Stomp Now!' : 'Şimdi Bas!') : guard ? (en ? `Step on Both Plates ${plates}/2` : `İki Plakaya Bas ${plates}/2`) : en ? b.def.nameEn : b.def.name
       const badge = waking ? memoBadge(this.bossMemo, en) : null
       const portrait = waking && this.bossPortrait?.ready ? this.bossPortrait.image : null
       const face = portrait ? sc * 14 : 0
@@ -11426,7 +11430,8 @@ export class Renderer {
       const width = Math.min(this.canvas.width - 6 * sc, textWidth + 7 * sc + face)
       const height = (tired ? 13 : portrait || badge ? 16 : 10) * sc
       const bx = Math.max(sc * 3, Math.min(x - width / 2, this.canvas.width - width - 3 * sc))
-      const by = top - sc * 5 - height
+      // havadaki kalkanlı boss ekranın tepesine yakınsa yazı ekranın içinde kalır
+      const by = guard ? Math.max(sc * 2, top - sc * 5 - height) : top - sc * 5 - height
       if (by >= 0) {
         up = height + sc * 6
         if (waking) c.globalAlpha = Math.min(1, (3 - age) * 2)
@@ -11434,7 +11439,7 @@ export class Renderer {
         c.roundRect(bx, by, width, height, 3 * sc)
         c.fillStyle = 'rgba(18,23,40,0.94)'
         c.fill()
-        c.strokeStyle = tired ? '#ffdc84' : '#b58856'
+        c.strokeStyle = tired ? '#ffdc84' : guard ? '#7ad8ff' : '#b58856'
         c.lineWidth = Math.max(1, sc * 0.45)
         c.stroke()
         if (portrait) {
@@ -11451,7 +11456,7 @@ export class Renderer {
         c.textAlign = 'left'
         c.textBaseline = 'middle'
         c.font = font
-        c.fillStyle = '#ffdc84'
+        c.fillStyle = guard ? '#cfefff' : '#ffdc84'
         c.fillText(label, tx, by + height / 2 - (tired ? 1.5 : badge ? 2.5 : 0) * sc, span - (tired ? 14 * sc : 0))
         if (badge) {
           c.font = small
@@ -12157,7 +12162,7 @@ export class Renderer {
       a = {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
-        wjT: 9, wjN: 0, hopN: p.hop, hopT: 9, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
+        wjT: 9, wjN: 0, hopN: p.hop, hopT: 9, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(),
         pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, fxPose: newPose(),
       }
@@ -12174,20 +12179,18 @@ export class Renderer {
     // iniş sertliği: havadaki en büyük düşüş hızından
     if (!p.grounded) a.airMax = Math.max(a.airMax, p.vy)
     else if (!a.grounded) {
-      // a long fall at run speed ends in a forward roll (visual only; the run carries on underneath)
-      if (!this.still && !hold && a.airMax >= ROLL_FALL && Math.abs(p.vx) >= ROLL_RUN * PHYS.run) {
-        a.fxK = 4
-        a.fxT = 0
-        a.fxAng = 0
-        if (self) this.addFx({ kind: 'puff', x: p.x + p.w / 2, y: p.y + p.h, life: 0.35, dir: p.facing, size: 2.4, color: this.dustTone() })
-      }
+      // Yüksekten koşarak inişte yere takla yok (21 Aralık 2026, kullanıcı: "karakter yerde takla atıyor yukarıdan düşünce"):
+      // iniş çökme pozu ve toz yeter, gövde yerde dönmez
       a.hard = Math.max(0.45, Math.min(1, (a.airMax - 60) / 220))
       a.airMax = 0
       a.landT = 0
       // omurga: inişin darbesi göğsü öne, başı daha geç öne iter (sert inişte çok)
       if (!this.still) a.scv += SPINE_LAND * a.hard * (mv.spine ?? 1)
     }
-    if (p.grounded) a.landT += dt
+    if (p.grounded) {
+      a.landT += dt
+      a.hopRot = 0
+    }
     a.pkT += dt
     a.dashAge = dashing ? 0 : a.dashAge + dt
     if (p.grounded && a.landT > 0.25) a.pkN = 0
@@ -12214,7 +12217,9 @@ export class Renderer {
     if (!p.grounded) a.jv = Math.min(a.jv, p.vy)
     a.airT = p.grounded ? 0 : a.airT + dt
     // duvardan sekme: önceki karede duvara yaslıydı, şimdi duvardan uzağa doğru hızla yükseliyor
-    if (a.wall !== 0 && !p.grounded && a.pvy > -150 && p.vy < -200 && Math.sign(p.vx) === -a.wall) {
+    // bacada (bu adımda ya da az önce sim baca sekmesi saydıysa) değen duvar ayrıca duvar sekmesi sayılmaz: her sekmede
+    // kanat açma / takla gibi zincir hamlesi araya giriyor, gövde bacada yatay uçuyordu (21 Aralık 2026, kullanıcı)
+    if (a.wall !== 0 && !p.grounded && a.pvy > -150 && p.vy < -200 && Math.sign(p.vx) === -a.wall && p.hop === a.hopN && a.hopT >= BACA_T) {
       a.wjT = 0
       a.wjN++
       this.parkourAct(a, 1, mv)
@@ -12388,9 +12393,12 @@ export class Renderer {
           const [ang, tuck, reach] = bacaAt(a.hopT, this.bacaTmp)
           lerpPoseInto(pose, pose, TUCK, tuck)
           lerpPoseInto(pose, pose, POSES.wall, reach * 0.8)
-          rot += ang * (mv.baca ?? 1)
+          a.hopRot += (ang * (mv.baca ?? 1) - a.hopRot) * ease(0.035)
+        } else a.hopRot *= Math.exp(-dt / 0.05)
+        if (Math.abs(a.hopRot) > 0.002 && !this.still) {
+          rot += a.hopRot
           pivot = DASH_PIVOT
-        }
+        } else a.hopRot = 0
         // yere yaklaşırken (düşüşte) bacaklar inişe uzanır, kollar öne açılır
         if (p.vy > 60) {
           const reach = 8 + p.vy * 0.1
@@ -12481,7 +12489,7 @@ export class Renderer {
           ky -= 0.06 * a.skid
         }
       }
-      if (a.landT < 0.5 && !brake && a.fxK !== 4) {
+      if (a.landT < 0.5 && !brake) {
         // iniş: sönümlü yay; yere değdiği an düz başlar, ~45 ms'de en derine çöker (sertlikle derinleşir), sonra
         // hafifçe uzayıp oturur (squash ve stretch; hacim korunur). Koşarak inişte çöküş daha sığ.
         const sq = a.hard * 1.85 * mv.land * Math.exp(-11 * a.landT) * Math.sin(26 * a.landT) * (mode === 'run' ? 0.6 : 1)
@@ -12606,30 +12614,6 @@ export class Renderer {
       if (Math.abs(1 - a.fxKx) < 0.01) a.fxKx = 1
       else kx *= a.fxKx
     }
-    // landing roll: a long fall at run speed rolls forward once, tucked, and comes up running
-    if (a.fxK === 4) {
-      if (!p.grounded || dashing || hold || this.still) {
-        a.fxRes = a.fxAng - Math.PI * 2 * Math.round(a.fxAng / (Math.PI * 2))
-        a.fxK = 0
-        a.fxAng = 0
-      } else {
-        a.fxT += dt
-        if (a.fxT >= ROLL_T) {
-          a.fxK = 0
-          a.fxAng = 0
-        } else {
-          const u = a.fxT / ROLL_T
-          const tuck = smooth01(u / 0.2) * (1 - smooth01((u - 0.78) / 0.22))
-          a.fxAng = Math.PI * 2 * smooth01(u)
-          rot += a.fxAng
-          pivot = HERO_SIZE * 0.36
-          dy -= HERO_SIZE * 0.07 * tuck
-          pose = lerpPoseInto(a.tmp, pose, TUCK, tuck)
-          kx *= 1 + 0.1 * tuck
-          ky *= 1 - 0.14 * tuck
-        }
-      }
-    }
     if (a.fxRes) {
       a.fxRes *= Math.exp(-dt / 0.06)
       if (Math.abs(a.fxRes) < 0.01) a.fxRes = 0
@@ -12736,7 +12720,15 @@ export class Renderer {
     const front = !hold && !p.swim && mode !== 'wall' && Math.abs(rot) < 0.05 && a.spd < TURN_FRONT_V
     // reduced motion: the turn squash is much milder (kx stays >= 0.85)
     const narrow = (front ? TURN_K : TURN_K_RUN) * (this.still ? 0.35 : 1)
-    if (flip !== a.vflip && a.turnT >= T_AF) {
+    // baca sekmesi yönü her basışta çevirir: üç evreli dönüş ve savrulma her sekmede baştan başlayıp gövdeyi titretiyordu
+    // (21 Aralık 2026, kullanıcı). Sekmede dash gibi hemen döner, yalnız kısa açılma görünür; yatış görünür açısını korur
+    const hopTurn = flip !== a.vflip && a.hopT < 0.06 && !p.grounded
+    if (hopTurn) {
+      a.vflip = flip
+      a.turnT = T_AF + TURN_B * 0.6
+      if (mode === 'air') rot -= 2 * a.hopRot
+      a.hopRot = -a.hopRot
+    } else if (flip !== a.vflip && a.turnT >= T_AF) {
       if (dashing) {
         a.vflip = flip
         a.turnT = T_AF + TURN_B * 0.5
@@ -12862,7 +12854,9 @@ export class Renderer {
     a.pkKind = kind
     if (this.still) return
     if (kind === 3) a.spin = !!mv.cork && (prev === 1 || prev === 2) && gap < CORK_WIN
-    else if (a.pkN >= 2 && a.fxK === 0 && mv.chain) {
+    // baca sekmesinde (kind 2) araya takla ya da imza hamlesi girmez (21 Aralık 2026, kullanıcı: "üst üste basınca animasyon
+    // hiç iyi hissettirmiyor"): sekmeler 0,2-0,35 sn arayla gelir, her ikincide bir takla gövdeyi karmakarışık gösteriyordu
+    else if (kind !== 2 && a.hopT >= PARKOUR_WIN && a.pkN >= 2 && a.fxK === 0 && mv.chain) {
       // only Lina somersaults; every other traveller chains their own move (heroMoves chainMoveInto)
       a.fxK = mv.chain === 'flip' ? (a.pkN % 2 ? 1 : 2) : 5
       a.fxT = 0
@@ -13705,6 +13699,8 @@ interface HeroAnim {
   /** son görülen baca sekmesi sayacı ve hamlenin başından beri geçen süre */
   hopN: number
   hopT: number
+  /** baca yatışının çizilen açısı (yayla hedefe akar; yön dönünce işareti çevrilir, gövde tek karede dikleşmez) */
+  hopRot: number
   /** dash başladığından beri geçen süre */
   dashT: number
   /** çizilen yön ve dönüşün başından beri geçen süre */

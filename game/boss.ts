@@ -281,18 +281,19 @@ export const BOSS = {
   /** yorgunluk süreleri (saniye): oyuncunun yanaşıp basması için pay */
   tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0, lunge: 2.2, pull: 2.2, swipe: 2.0, crush: 2.2 },
   /**
-   * Kalkan (`shield`): açılırken `shieldWarn` sn işaret (plakalar yanar), sonra en çok `shieldMax` sn kalkan açık kalır; boss bu
-   * sürede `shieldGap` arayla gökten yağmur yollar (işaret `shieldMark`, sütunlar yerde belli). İki plakaya da basılınca kalkan
-   * kırılır ve boss yorulur. Süre dolarsa kalkan açık kalır, boss `shieldFizzle` sn dinlenir ve hamle baştan başlar (kilitlenme yok).
-   * Plakalar arenanın iki ucunda, kenardan `plateInset` px içeride; basmak için ayakta durup merkezi `plateReach` px içinde olmak yeter.
+   * Kalkan (`shield`): açılırken `shieldWarn` sn işaret (plakalar yanar), sonra kalkan iki plakaya da basılana dek açık kalır; boss bu
+   * sürede `shieldGap` arayla gökten yağmur yollar (işaret `shieldMark`, sütunlar yerde belli, plakalardan uzak). İki plakaya da basılınca
+   * kalkan kırılır, boss havadan oyuncunun üstüne düşer (`shieldFall` px/sn²; düştüğü süre yorgunluğa eklenir; düşerken vurulursa düşüş sürer) ve yorulur. Süre sınırı yok
+   * (21 Aralık 2026, kullanıcı: "nasıl öleceğini anlamıyorum"; eskiden 9 sn'de kalkanlı boss havada "dinleniyor", basış sayılmıyordu):
+   * kalkanın tek çözümü plakalardır, kilitlenme olmaz çünkü plakalar hep yerde ve yağmur onlara düşmez.
+   * Plakalar arenanın iki yanında, kenardan `plateInset` px içeride; basmak için ayakta durup merkezi `plateReach` px içinde olmak yeter.
    */
   /** kalkan açıkken boss'un havadaki yüksekliği: zıplayan oyuncu çarpmasın (dalıştan yüksek) */
   shieldHover: 135,
   shieldWarn: 0.9,
-  shieldMax: 9,
   shieldGap: 1.6,
   shieldMark: 0.7,
-  shieldFizzle: 1.2,
+  shieldFall: 2400,
   plateInset: 18,
   plateReach: 14,
   /**
@@ -788,14 +789,28 @@ function sweepWave(b: Boss, host: BossHost) {
   for (const d of [-1, 1]) host.projectiles.push({ x: d > 0 ? b.x + b.w : b.x - 10, y: b.floor - BOSS.sweepH, w: 10, h: BOSS.sweepH, vx: d * v, vy: 0, g, kind: 'wave' })
 }
 
-function tire(b: Boss) {
+/** havadan (kırılan kalkan) yorulan ya da düşerken vurulan boss yere düşer; inişte toz */
+function fallDown(b: Boss, host: BossHost, dt: number) {
+  if (b.y >= b.floor - b.h) return
+  b.vy += BOSS.shieldFall * dt
+  b.y = Math.min(b.floor - b.h, b.y + b.vy * dt)
+  if (b.y >= b.floor - b.h) {
+    b.vy = 0
+    host.events.push({ type: 'thud', x: b.x + b.w / 2, y: b.floor })
+  }
+}
+
+function tire(b: Boss, fall = false) {
   b.state = 'tired'
   b.timer = BOSS.tired[b.move] / (1 + 0.06 * lost(b))
   if (b.def.tier > 1) b.timer = Math.max(BOSS.tiredMin, b.timer)
-  b.span = b.timer
   b.vx = 0
   b.vy = 0
-  b.y = b.floor - b.h
+  // havadan (kalkan) yorulan boss ışınlanır gibi yere oturmaz, düşer: yorgunluk penceresi düşüş kadar uzar, yerde kısalmaz
+  const drop = b.floor - b.h - b.y
+  if (fall && drop > 1) b.timer += Math.sqrt((2 * drop) / BOSS.shieldFall)
+  else b.y = b.floor - b.h
+  b.span = b.timer
 }
 
 /** atış türünün uçuş süresi: yakında sabit, uzakta yatay hız sınırını aşmasın diye uzar */
@@ -918,12 +933,15 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       return
     case 'hurt': {
       b.timer -= dt
-      // vuruş geri tepmesi yalnız görünümdür (bossDraw omurga); konum değişmez: oyuncu tehlikeye itilmez
+      // vuruş geri tepmesi yalnız görünümdür (bossDraw omurga); konum değişmez: oyuncu tehlikeye itilmez. Kalkanı kırılıp düşerken
+      // vurulan boss düşüşünü sürdürür (havada asılı kalıp sonraki hamleyi havadan oynamaz)
+      fallDown(b, host, dt)
       if (b.timer <= 0 && (!busy(rival) || b.timer <= -BOSS.turnWait)) begin(b, host)
       return
     }
     case 'tired':
       b.timer -= dt
+      fallDown(b, host, dt)
       if (b.timer <= 0 && (!busy(rival) || b.timer <= -BOSS.turnWait)) begin(b, host)
       return
     case 'down':
@@ -1204,24 +1222,27 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       break
     }
     case 'shield': {
-      // kalkan açıkken iki plakaya da basılırsa kırılır; yağmur sütunları işaretle gelir; süre dolarsa kalkan kalır, boss dinlenir
+      // kalkan açıkken iki plakaya da basılırsa kırılır; yağmur sütunları işaretle gelir; süre sınırı yok (tek çözüm plakalar)
       const px = platePoints(b)
-      if (p.y + p.h >= b.floor - 3) {
+      // plakalar kalkan kurulduktan sonra sayılır (işaret sürerken plakada duran oyuncu kalkanı kurulmadan yarılamaz)
+      if (b.y <= b.floor - BOSS.shieldHover - b.h + 1 && p.y + p.h >= b.floor - 3) {
         px.forEach((x, i) => {
-          if (Math.abs(pcx - x) <= BOSS.plateReach) b.plates = (b.plates ?? 0) | (1 << i)
+          if (Math.abs(pcx - x) <= BOSS.plateReach && !((b.plates ?? 0) & (1 << i))) {
+            b.plates = (b.plates ?? 0) | (1 << i)
+            if (b.plates !== 3) host.events.push({ type: 'bossFx', what: 'plate', x, y: b.floor })
+          }
         })
       }
       if (b.plates === 3) {
         b.shield = false
         b.cols = undefined
         host.events.push({ type: 'bossFx', what: 'shieldBreak', x: bcx(), y: b.y })
-        tire(b)
+        tire(b, true)
         break
       }
-      b.aux = (b.aux ?? 0) + dt
       // kalkan açıkken boss havada durur: plakalara giden yol onun gövdesinden geçmez
       b.y = Math.max(b.floor - BOSS.shieldHover - b.h, b.y - 220 * dt)
-      // oyuncuyu havadan izler (yerden yeterince yükselince): kalkan kırılınca tam yanına çöker, yorgunluk penceresi yürüyüşe harcanmaz
+      // oyuncuyu havadan izler (yerden yeterince yükselince): kalkan kırılınca tam yanına düşer, yorgunluk penceresi yürüyüşe harcanmaz
       if (b.y < b.floor - b.h - 50) {
         const step = 110 * k * dt
         b.x += Math.max(-step, Math.min(step, clampX(b, pcx - b.w / 2) - b.x))
@@ -1240,17 +1261,9 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
           b.state = 'attack'
         }
       } else if (b.timer <= 0) {
-        if (b.aux >= BOSS.shieldMax) {
-          // süre doldu: kalkan açık kalır, boss dinlenir, hamle baştan başlar
-          b.state = 'tired'
-          b.y = b.floor - b.h
-          b.timer = b.span = BOSS.shieldFizzle
-          host.events.push({ type: 'bossFx', what: 'shieldFizzle', x: bcx(), y: b.y })
-        } else {
-          b.state = 'warn'
-          b.timer = BOSS.shieldMark
-          planColumns(b, host)
-        }
+        b.state = 'warn'
+        b.timer = BOSS.shieldMark
+        planColumns(b, host)
       }
       break
     }
@@ -1455,8 +1468,6 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   const hit = p.x + 1 < b.x + b.w && p.x + p.w - 1 > b.x && p.y + 1 < b.y + b.h && p.y + p.h - 1 > b.y
   if (!hit) return null
   if (b.state !== 'tired') return 'kill'
-  // kalkan açıkken (süre dolup dinlenirken) üstüne basış sayılmaz
-  if (b.shield) return null
   // yorgunken zararsız: üstüne basış ya da dash can götürür. Basış cömert sayılır: üstten geldiysen (önceki adımda
   // ayaklar tepenin üstündeydi) ya da ayakların gövdenin üst yarısında ve yükselmiyorsan
   const feet = p.y + p.h

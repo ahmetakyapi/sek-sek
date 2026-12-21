@@ -14,8 +14,8 @@
  *   ok-karsilikli   two arrow traps face each other on one row with an open line between them
  *   catlak-diken    crumbling stone (X) right above a spike: the gap reads as a 1-tile corridor (build the trench 2 deep)
  * UYARI (exit 0) — solver cost and readability, thresholds from the verified cities (max seen per part):
- *   bayrak-yakin    two flags closer than 12 tiles (tests/sim.test.ts enforces it for Turkey only; a flag right after a
- *                   door can be deliberate)
+ *   bayrak-yakin    two flags closer than 12 tiles on the same side of the square door (tests/sim.test.ts enforces it in
+ *                   every book; `scripts/bayrak-seyrelt.ts` thins them)
  *   bayrak-baca     flag inside a narrow shaft (walls within 4 tiles on both sides): respawn starts mid-chimney
  *   alcak-cukur     open spike pit 3+ wide in a corridor whose ceiling is at most 3 tiles above the rim: no room for the jump arc
  *   cozucu-*        per part: more than 2 swing ropes, a swing rope and a moving platform (M) in the same part, more than
@@ -100,8 +100,10 @@ export function lint(l: LevelDef, starts: number[] = [0]): Finding[] {
       for (let i = 1; i < marks.length; i++)
         if (marks[i] - marks[i - 1] > 75) add('hata', 'bayrak-aralik', Math.round(marks[i - 1]), 0, `${Math.round(marks[i - 1])}→${Math.round(marks[i])}: bayraklar arası ${Math.round(marks[i] - marks[i - 1])} karo (en çok 75)`)
   }
+  // meydan kapısının iki yanı ayrı yoldur (kapıdan hemen önceki bayrak ile varış bayrağı kasıtlı); tests/sim.test.ts aynısını bekler
+  const door = w.warp ? w.warp.x / 16 : Infinity
   for (let i = 1; i < cps.length; i++)
-    if (cps[i] - cps[i - 1] < 12) add('uyari', 'bayrak-yakin', cps[i], 0, `${cps[i - 1]} ve ${cps[i]}: iki bayrak ${cps[i] - cps[i - 1]} karo arayla (en az 12)`)
+    if (cps[i] - cps[i - 1] < 12 && (cps[i - 1] > door || cps[i] < door)) add('uyari', 'bayrak-yakin', cps[i], 0, `${cps[i - 1]} ve ${cps[i]}: iki bayrak ${cps[i] - cps[i - 1]} karo arayla (en az 12)`)
 
   // arrow traps
   for (const t of w.turrets) {

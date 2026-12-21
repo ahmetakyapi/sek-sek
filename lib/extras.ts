@@ -491,8 +491,9 @@ export const ruleText = (rule: DailyRule, ranked: boolean) => (ranked && DAILY_R
 /**
  * Günlük hakkın geri verildiği günler (gün → kaçıncı hak). O gün başlamış oyuncunun eski denemesi sayılmaz, yeniden oynar.
  * 24 Kasım 2026: Tek Can'da şehrin başına dönüş anlaşılmıyordu (bayraklar bozuk sanıldı); başa dönüş artık açıkça yazar.
+ * 21 Aralık 2026: günün şehri İsfahan'da yan yana duran bayraklar seyreltildi (harita değişti); yarıda kalan koşular yeniden oynanır.
  */
-export const DAILY_GRANTS: Record<string, number> = { '2026-11-24': 1 }
+export const DAILY_GRANTS: Record<string, number> = { '2026-11-24': 1, '2026-12-21': 1 }
 /** `save.dailyTry`a yazılan değer: hak geri verilen günde `gün~n` (dizgi olarak eski değerden büyük, bulut birleşmesi bozulmaz) */
 export const dailyTryKey = (day: string) => (DAILY_GRANTS[day] ? `${day}~${DAILY_GRANTS[day]}` : day)
 /** bugünün hakkı kullanıldı mı: başlandıysa (yarıda bırakılsa da) ya da bitirildiyse (hak geri verilen günde yalnız yeni deneme sayılır) */

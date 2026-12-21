@@ -12,6 +12,7 @@ import { CITY } from '../game/art'
 import { SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, settleWindow } from '../scripts/kamera-iz'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { World } from '../game/sim'
+import { platePoints } from '../game/boss'
 import { emptyInput } from '../game/types'
 
 const STEP = 1 / 120
@@ -658,6 +659,25 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
       const sx = w.player.x + w.player.w / 2 - f[0]
       expect(sx, `${gap}`).toBeGreaterThanOrEqual(m - 0.01)
       expect(sx, `${gap}`).toBeLessThanOrEqual(vw - m + 0.01)
+    }
+  })
+
+  it('kalkan açıkken kadraj iki plakayı da gösterir (oyuncu plakayı ekran dışında aramaz)', () => {
+    const w = new World(LEVELS[0])
+    if (!w.boss) return
+    const b = w.boss
+    b.state = 'attack'
+    b.move = 'shield'
+    b.shield = true
+    const vw = 600
+    const [l, r] = platePoints(b)
+    for (const at of [l, (l + r) / 2, r]) {
+      w.player.x = at - w.player.w / 2
+      b.x = at - b.w / 2
+      const [tx] = bossFrame(w, vw, 340)!
+      if (r - l + 80 > vw) continue
+      expect(l, `${at}`).toBeGreaterThanOrEqual(tx)
+      expect(r, `${at}`).toBeLessThanOrEqual(tx + vw)
     }
   })
 

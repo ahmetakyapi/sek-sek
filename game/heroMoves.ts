@@ -365,10 +365,6 @@ function propInto(fx: TrickFx, e: number, p: Pose, out: Trick): Pose {
 export const PARKOUR_WIN = 1.15
 /** corkscrew: a dash within this long after a wall jump or hop spins the body about its travel axis once */
 export const CORK_WIN = 0.5
-/** landing roll: duration (s), the fall speed (px/s) that earns it and the run speed (fraction of `PHYS.run`) it needs */
-export const ROLL_T = 0.38
-export const ROLL_FALL = 280
-export const ROLL_RUN = 0.7
 
 /** kong vault: both hands planted ahead and low, knees driven through, head up toward the landing */
 export const KONG: Pose = { legs: [[98, 132], [114, 136]], arms: [[80, 62], [94, 70]], tilt: 0.5, hair: 0.9, lift: -0.2, head: -0.3, feet: [34, 28], reach: [1.08, 1.08], gaze: 0.5 }

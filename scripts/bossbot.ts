@@ -104,7 +104,8 @@ function score(w: World, hp0: number, deaths0: number): number {
   if (b.move === 'lunge' && b.state === 'warn') s -= Math.max(0, 44 - Math.abs(p.x + p.w / 2 - (b.tx + b.w / 2))) * 1.2
   if (b.move === 'swipe' && (b.state === 'warn' || b.state === 'attack')) s -= Math.max(0, b.w / 2 + BOSS.swipeReach + 16 - dx) * 0.8
   // yorgunken yanaş ve tepesine çık; değilken bir zıplama uzağında dur (yorulunca yetişebilmek için)
-  if (b.state === 'tired' && !b.hidden) s -= dx * 2 + Math.max(0, p.y + p.h - b.y) * 0.5
+  // kalkanı kırılıp havadan düşen boss'ta tepe, ineceği yerdir (insan da düşüşü görür; o anki havadaki y'ye zıplamak yanlış an)
+  if (b.state === 'tired' && !b.hidden) s -= dx * 2 + Math.max(0, p.y + p.h - Math.max(b.y, b.floor - b.h)) * 0.5
   else if (b.state !== 'hurt') s -= Math.abs(dx - 64) * 0.4
   for (const q of w.projectiles) if (Math.abs(q.x - p.x) < 20 && Math.abs(q.y - p.y) < 28) s -= 30
   return s

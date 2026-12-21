@@ -822,8 +822,9 @@ export class Sound {
       case 'bossFx:shieldBreak':
         this.chime(this.scaleNote(9, 2), 0.06, now, 0.5)
         return this.chime(this.scaleNote(4, 2), 0.05, now + 0.08, 0.7)
-      case 'bossFx:shieldFizzle':
-        return this.tone(150, 0.3, 'sine', 0.05, -30, now)
+      case 'bossFx:plate':
+        // ilk plaka: tek, yükselen çan (kırılış iki çandır)
+        return this.chime(this.scaleNote(7, 2), 0.05, now, 0.6)
       case 'bossFx:summon':
         return this.chime(this.scaleNote(0, 1), 0.05, now, 0.8)
       case 'bossFx:quake':

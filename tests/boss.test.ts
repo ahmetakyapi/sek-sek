@@ -602,34 +602,82 @@ describe('yeni hamleler (18 Aralık 2026): kalkan, yardımcılar, yer sarsıntı
     return hostAt(x, y)
   }
 
-  it('kalkan: plakaya basılmazsa kalkan açık kalır, boss dinlenir (basış sayılmaz) ve hamle baştan başlar; yağmur işaretli ve plakadan uzak', () => {
+  it('kalkan: plakalara basılmadıkça kalkan hep açık kalır (süre sınırı, sahte yorgunluk yok); yağmur işaretli ve plakadan uzak; kırılınca boss düşerek iner', () => {
     const b = fresh(['shield'], 3)
     const h = hostAt(250, FLOOR - 14)
     wake(b, h)
     const marks: number[][] = []
     let was = ''
-    const t = play(b, h, () => {
+    let tired = false
+    play(b, h, () => {
       if (b.state === 'warn' && was !== 'warn' && b.cols) marks.push([...b.cols])
+      if (b.state === 'tired') tired = true
       was = b.state
-      return b.state === 'tired'
-    }, 30)
-    expect(b.state).toBe('tired')
+      return false
+    }, 20)
+    // 20 sn boyunca: kalkan açık, boss hiç "yorulmaz" (eskiden 9 sn'de havada basılamayan sahte yorgunluk vardı)
+    expect(tired).toBe(false)
     expect(b.shield).toBe(true)
-    expect(t).toBeGreaterThan(BOSS.shieldMax)
-    expect(b.timer).toBeLessThanOrEqual(BOSS.shieldFizzle)
-    expect(marks.length).toBeGreaterThan(0)
+    expect(b.move).toBe('shield')
+    expect(b.y).toBeLessThan(b.floor - b.h - 50)
+    expect(marks.length).toBeGreaterThan(5)
     const pts = platePoints(b)
     for (const cols of marks) for (const x of cols) for (const p of pts) expect(Math.abs(x - p)).toBeGreaterThan(BOSS.plateReach)
-    // dinlenen boss'un üstüne basış sayılmaz
+    // kalkanlı boss'a basış can götürmez (kalkan saldırı gibi yakar)
     const s = hostAt(b.x + 4, b.y - 10)
     s.player.vy = 120
-    expect(touchBoss(b, s)).toBeNull()
+    expect(touchBoss(b, s)).not.toBe('hit')
     expect(b.hp).toBe(4)
-    // dinlenme bitince yeniden kalkan ve plakalar sıfırlanır
-    play(b, h, () => b.state === 'warn', 5)
-    expect(b.move).toBe('shield')
-    expect(b.plates).toBe(0)
-    expect(b.shield).toBe(true)
+    // ilk plaka olay verir, ikincisi kırar: boss havadan düşer, yorgunluk düşüşü de kapsar
+    h.player.x = pts[0] - 7
+    const n = h.events.length
+    play(b, h, () => ((b.plates ?? 0) & 1) === 1, 4)
+    expect(h.events.slice(n).some((e) => e.type === 'bossFx' && e.what === 'plate')).toBe(true)
+    h.player.x = pts[1] - 7
+    play(b, h, () => b.state === 'tired', 4)
+    expect(b.y).toBeLessThan(b.floor - b.h - 50)
+    const span = b.timer
+    expect(span).toBeGreaterThan(BOSS.tired.shield)
+    let fall = 0
+    play(b, h, () => {
+      fall += DT
+      return b.y >= b.floor - b.h
+    }, 2)
+    expect(b.state).toBe('tired')
+    expect(b.timer).toBeGreaterThanOrEqual(BOSS.tiredMin - 0.05)
+    expect(fall).toBeLessThan(0.7)
+  })
+
+  it('kalkan: kırılıp düşerken vurulan boss havada asılı kalmaz, yere iner', () => {
+    const b = fresh(['shield'], 3)
+    const pts = platePoints(b)
+    const h = hostAt(pts[0] - 7, FLOOR - 14)
+    wake(b, h)
+    play(b, h, () => ((b.plates ?? 0) & 1) === 1, 4)
+    h.player.x = pts[1] - 7
+    play(b, h, () => b.state === 'tired', 4)
+    expect(b.y).toBeLessThan(b.floor - b.h - 20)
+    const s = hostAt(b.x + 4, b.y - 10)
+    s.player.vy = 120
+    expect(touchBoss(b, s)).toBe('hit')
+    expect(b.state).toBe('hurt')
+    play(b, h, () => b.state !== 'hurt', 3)
+    expect(b.y).toBe(b.floor - b.h)
+  })
+
+  it('kalkan: işaret sürerken plakada duran oyuncu kalkanı yarılamaz; plaka ancak kalkan kurulunca sayılır', () => {
+    const b = fresh(['shield'], 3)
+    const pts = platePoints(b)
+    const h = hostAt(pts[0] - 7, FLOOR - 14)
+    wake(b, h)
+    let early = 0
+    play(b, h, () => {
+      if (b.state === 'warn' && b.y > b.floor - BOSS.shieldHover - b.h + 1) early |= b.plates ?? 0
+      return b.y <= b.floor - BOSS.shieldHover - b.h + 1
+    }, 4)
+    expect(early).toBe(0)
+    play(b, h, () => ((b.plates ?? 0) & 1) === 1, 1)
+    expect(b.plates).toBe(1)
   })
 
   it('yardımcılar: iki yaratık iki uçta işaretle doğar, oyuncuya yürür; ikisi ölünce boss hemen yorulur', () => {
