@@ -149,17 +149,27 @@ async function cli() {
   const jobs = defaultJobs()
   console.log(`▸ ${cities.length} şehir × ${steps.map((s) => s[0]).join(' ')} · ${jobs} süreç · adım sınırı ${timeoutSec ? `${timeoutSec} sn` : 'yok'}`)
   const list: Job[] = cities.flatMap((c) => steps.map(([label, script]) => ({ group: c, label, script, args: [c] })))
-  const res = await runJobs(list, { jobs, timeoutSec })
-  // the OUT dir may have been removed during a long run (temp cleanup); recreate it so results are not lost
-  mkdirSync(out, { recursive: true })
+  // her şehir bütün adımları bitince hemen yazılır (21 Aralık 2026: 126 şehirlik tarama 2 saatlik süre sınırında kesildi, sonuçlar
+  // yalnız sonda yazıldığından hiçbiri kalmadı); satırlar bitiş sırasıyla gelir
+  const done = new Map<string, Result[]>()
   let bad = 0
-  for (const c of cities) {
-    const rows = res.filter((r) => r.group === c)
+  const report = (c: string, rows: Result[]) => {
+    // the OUT dir may have been removed during a long run (temp cleanup); recreate it so results are not lost
+    mkdirSync(out, { recursive: true })
+    rows.sort((a, b) => steps.findIndex((s) => s[0] === a.label) - steps.findIndex((s) => s[0] === b.label))
     writeFileSync(join(out, `${c}.log`), rows.map((r) => `${r.log.trimEnd()}\n${r.label} ${r.status === 'timeout' ? 'TIMEOUT' : r.code}\n`).join(''))
-    const line = rows.map((r) => `${r.label} ${mark(r.status)}`).join(' ')
     if (rows.some((r) => r.status !== 'ok')) bad++
-    console.log(`${c.padEnd(11)} ${line}  (${Math.max(...rows.map((r) => r.sec)).toFixed(0)} sn)`)
+    console.log(`${c.padEnd(11)} ${rows.map((r) => `${r.label} ${mark(r.status)}`).join(' ')}  (${Math.max(...rows.map((r) => r.sec)).toFixed(0)} sn)`)
   }
+  await runJobs(list, {
+    jobs,
+    timeoutSec,
+    onDone: (r) => {
+      const rows = [...(done.get(r.group) ?? []), r]
+      done.set(r.group, rows)
+      if (rows.length === steps.length) report(r.group, rows)
+    },
+  })
   process.exit(bad ? 1 : 0)
 }
 
