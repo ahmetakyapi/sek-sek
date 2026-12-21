@@ -12,6 +12,8 @@ import { NIGHTMARE_EAST } from './kabus-dogu'
 import { NIGHTMARE_SKY } from './kabus-gok'
 import { NIGHTMARE_WINGS } from './kabus-kanat'
 import { NIGHTMARE_MIXED } from './kabus-karma'
+import { NIGHTMARE_WORLD_A } from './kabus-dunya-a'
+import { NIGHTMARE_WORLD_B } from './kabus-dunya-b'
 import { MASTERY_COURSES, MASTERY_LEGENDS } from './ustalik'
 import { TIMING_COURSES } from './zamanlama'
 
@@ -27,6 +29,8 @@ import { TIMING_COURSES } from './zamanlama'
  * evren-*.ts) Gün ve Gölge evrenleri arasında geçer (Evren Kapısı `0`, güneş taşı `(`, gölge taşı `)`); Efsane gibi üç Usta Parkuru ister.
  * ustalik.ts ikinci defterin mekaniklerini (ıslak taş, bant, ışınlanma, kanat halkası, tüy, halat) Usta ve Efsane kademesinde öğretir.
  * avrupa.ts Avrupa Defteri'nin mekaniklerini (açılır köprü, kanal teknesi, tramvay) işler; görünüş şehri yurt dışındadır (`ALL_LEVELS`).
+ * kabus-dunya-a.ts / kabus-dunya-b.ts (21 Aralık 2026, kullanıcı: "çok zor yeni mücadele bölümleri"): dünya defterlerinin yeni mekanikleriyle Kâbus
+ * Parkurları (sarkaç halat, fünikiler, ışık ve ayna, tahterevalli, bambu yayı, uçurtma, baca sekmesi; Kopenhag, Valparaíso, Floransa, Taipei).
  * Yeni parkur yolu: `.claude/skills/yeni-parkur`.
  */
-export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...MASTERY_COURSES, ...EUROPE_COURSES, ...LEGEND_COURSES, ...MASTERY_LEGENDS, ...FLOW_COURSES, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...REALM_COURSES_A, ...REALM_COURSES_B]
+export const MASTER_COURSES: Challenge[] = [...TIMING_COURSES, ...PUZZLE_COURSES_B, ...NATURE_COURSES, ...MASTERY_COURSES, ...EUROPE_COURSES, ...LEGEND_COURSES, ...MASTERY_LEGENDS, ...FLOW_COURSES, ...NIGHTMARE_WEST, ...NIGHTMARE_EAST, ...NIGHTMARE_SKY, ...NIGHTMARE_WORKSHOP, ...NIGHTMARE_WINGS, ...NIGHTMARE_MIXED, ...NIGHTMARE_WORLD_A, ...NIGHTMARE_WORLD_B, ...REALM_COURSES_A, ...REALM_COURSES_B]
