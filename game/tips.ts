@@ -75,8 +75,8 @@ export const BOSS_TIPS: Readonly<Record<BossMove, Tip>> = {
   quake: { id: 'boss:quake', title: 'Çöken Zemin', text: 'Çatlayan zemin parçaları dikenlenir: aradaki boşlukta dur ya da sahanlığa çık.', titleEn: 'Quake', textEn: 'The cracked floor tiles turn to spikes: stand in the gaps or climb the ledge.' },
   teleport: { id: 'boss:teleport', title: 'Işınlanma', text: 'Boss işaretli halkaya çıkar ve iner: halkadan çekil, yana giden dalgayı atla.', titleEn: 'Teleport', textEn: 'The boss reappears on the marked ring and lands: leave the ring, then jump the wave.' },
   lunge: { id: 'boss:lunge', title: 'Sıçrama Saldırısı', text: 'Çömelir ve yerdeki halkaya sıçrar: halkadan çekil ya da alçak yayın altından geç.', titleEn: 'Pounce', textEn: 'It crouches and pounces onto the ring: leave the ring or run under its low arc.' },
-  pull: { id: 'boss:pull', title: 'Çekim', text: 'Boss seni kendine çeker: ters yöne koş ya da menzilin dışına çık.', titleEn: 'Pull', textEn: 'The boss drags you toward it: run the other way or get out of its reach.' },
-  swipe: { id: 'boss:swipe', title: 'Savurma', text: 'Yerde kırmızı bölge yanar, sonra savurur: bölgeden çekil ya da üstünden atla.', titleEn: 'Swipe', textEn: 'A red zone lights up, then it swipes: leave the zone or jump over it.' },
+  pull: { id: 'boss:pull', title: 'Çekim', text: 'Boss seni kendine çeker, sonra iki yanını ısırır: ters yöne koş, kırmızı bölgeden çekil ya da üstünden atla.', titleEn: 'Pull', textEn: 'The boss drags you in, then bites both sides: run the other way, leave the red zone or jump over it.' },
+  swipe: { id: 'boss:swipe', title: 'Savurma', text: 'Yerde kırmızı bölge yanar, sonra savurur; son savuruş iki yana birden: bölgeden çekil ya da üstünden atla.', titleEn: 'Swipe', textEn: 'A red zone lights up, then it swipes; the last swing hits both sides: leave the zone or jump over it.' },
   crush: { id: 'boss:crush', title: 'Çöküş', text: 'Yere çöker, iki yanında çatlak şeritler açılır: şeritlerin arasındaki boşlukta dur.', titleEn: 'Crush', textEn: 'It slams down and cracked strips open on both sides: stand in the gaps between them.' },
 }
 

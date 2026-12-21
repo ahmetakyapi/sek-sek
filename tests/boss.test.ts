@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOSS, BOSSES, bossCues, bossPull, bossZone, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
+import { BOSS, BOSSES, bossCues, bossPull, bossZone, swipeDouble, swipeReach, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
 import { LEVELS } from '../game/levels'
 import type { Projectile } from '../game/sim'
 import type { CityKey } from '../game/types'
@@ -1033,7 +1033,7 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
     expect(touchBoss(b, { ...h, player: { ...h.player, x: b.x + 2, y: FLOOR - 14 } })).toBe('kill')
   })
 
-  it('çekim (pull): menzildeki oyuncu boss’a sürüklenir (koşu hızından yavaş), dash bağışık, işaret ve yorgunlukta etkisiz', () => {
+  it('çekim (pull): menzildeki oyuncu boss’a sürüklenir (yumuşak başlar, yakında güçlenir, koşudan yavaş), dash bağışık; sonu işaretli ısırık', () => {
     for (const tier of [2, 3] as const) {
       const b = mk(['pull'], tier)
       const h = hostAt(150, FLOOR - 14)
@@ -1045,41 +1045,74 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
         t += DT
       }
       expect(t).toBeGreaterThanOrEqual(BOSS.pullWarn - 0.02)
-      const v = bossPull(b, h.player, true)
-      expect(v).toBe(BOSS.pullSpeed[tier - 1])
-      expect(v).toBeLessThan(100)
-      expect(bossPull(b, h.player, false)).toBeCloseTo(v * BOSS.pullAir)
-      expect(bossPull(b, { ...h.player, dashTime: 0.1 }, true)).toBe(0)
+      // ilk an yumuşak: tam güce `pullRamp` sn'de varır
+      const v0 = Math.abs(bossPull(b, h.player, true))
+      expect(v0).toBeLessThan(BOSS.pullSpeed[tier - 1] * 0.2)
+      for (let i = 0; i < BOSS.pullRamp * 120 + 2; i++) updateBoss(b, h, DT)
+      const far = { ...h.player, x: b.x + b.w / 2 - BOSS.pullReach + 4 }
+      const near = { ...h.player, x: b.x + b.w + 6 }
+      const vf = bossPull(b, far, true)
+      const vn = bossPull(b, near, true)
+      expect(vf).toBeGreaterThan(BOSS.pullSpeed[tier - 1] * 0.95)
+      expect(Math.abs(vn)).toBeGreaterThan(vf)
+      expect(Math.abs(vn)).toBeLessThan(80)
+      expect(bossPull(b, far, false)).toBeCloseTo(vf * BOSS.pullAir)
+      expect(bossPull(b, { ...far, dashTime: 0.1 }, true)).toBe(0)
       expect(bossPull(b, { ...h.player, x: b.x - BOSS.pullReach - 20 }, true)).toBe(0)
-      expect(bossPull(b, { ...h.player, x: b.x + b.w + 60 }, true)).toBeLessThan(0)
+      expect(vn).toBeLessThan(0)
+      // çekiş biter, ısırık işareti: sürükleme durur, iki yan yerde belli
       for (let i = 0; i < 10 * 120 && b.state === 'attack'; i++) updateBoss(b, h, DT)
+      expect(b.state).toBe('warn')
+      expect(bossPull(b, near, true)).toBe(0)
+      expect(bossCues(b, h)).toHaveLength(2)
+      expect(bossZone(b)).toBeNull()
+      for (let i = 0; i < 2 * 120 && b.state === 'warn'; i++) updateBoss(b, h, DT)
+      expect(b.state).toBe('attack')
+      const z = bossZone(b)!
+      expect(touchBoss(b, { ...h, player: { ...near, y: FLOOR - 14 } })).toBe('kill')
+      expect(touchBoss(b, { ...h, player: { ...near, x: z.x - 4 - near.w, y: FLOOR - 14 } })).toBeNull()
+      expect(touchBoss(b, { ...h, player: { ...near, y: FLOOR - 14 - 2 * BOSS.swipeH } })).toBeNull()
+      for (let i = 0; i < 2 * 120 && b.state === 'attack'; i++) updateBoss(b, h, DT)
       expect(b.state).toBe('tired')
       expect(bossPull(b, h.player, true)).toBe(0)
+      expect(bossZone(b)).toBeNull()
     }
   })
 
-  it('savurma (swipe): bölge işarette yerde belli, saldırıda yakar, sırayla iki yana, 2/2/3 kez; bölge dışı ve üstü güvenli', () => {
+  it('savurma (swipe): bölge işarette yerde belli, saldırıda yakar, sırayla iki yana, 2/2/4 kez, kademe 3 iki yana birden biter; bölge dışı ve üstü güvenli', () => {
     for (const tier of [2, 3] as const) {
       const b = mk(['swipe'], tier)
       const h = hostAt(150, FLOOR - 14)
       updateBoss(b, h, DT)
       const sides: number[] = []
+      const doubles: boolean[] = []
       let was = ''
       for (let i = 0; i < 20 * 120 && b.state !== 'tired'; i++) {
         updateBoss(b, h, DT)
-        if (b.state === 'warn' && was !== 'warn') expect(bossCues(b, h)).toHaveLength(1)
+        if (b.state === 'warn' && was !== 'warn') expect(bossCues(b, h)).toHaveLength(swipeDouble(b) ? 2 : 1)
         if (b.state === 'attack' && was !== 'attack') {
-          sides.push(b.dir)
           const z = bossZone(b)!
-          expect(z.w).toBe(BOSS.swipeReach)
-          expect(z.x + z.w / 2).toBeCloseTo(b.x + b.w / 2 + b.dir * (b.w / 2 + BOSS.swipeReach / 2), 3)
-          expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 8, y: FLOOR - 14 } })).toBe('kill')
-          expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 8, y: FLOOR - 14 - 2 * BOSS.swipeH } })).toBeNull()
-          expect(touchBoss(b, { ...h, player: { ...h.player, x: b.dir > 0 ? z.x + z.w + 60 : z.x - 72, y: FLOOR - 14 } })).toBeNull()
+          const two = swipeDouble(b)
+          doubles.push(two)
+          if (two) {
+            expect(z.w).toBe(b.w + 2 * swipeReach(b))
+            for (const x of [z.x + 4, z.x + z.w - 16]) expect(touchBoss(b, { ...h, player: { ...h.player, x, y: FLOOR - 14 } })).toBe('kill')
+            expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 4, y: FLOOR - 14 - 2 * BOSS.swipeH } })).toBeNull()
+          } else {
+            sides.push(b.dir)
+            expect(z.w).toBe(swipeReach(b))
+            expect(z.x + z.w / 2).toBeCloseTo(b.x + b.w / 2 + b.dir * (b.w / 2 + swipeReach(b) / 2), 3)
+            expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 8, y: FLOOR - 14 } })).toBe('kill')
+            expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 8, y: FLOOR - 14 - 2 * BOSS.swipeH } })).toBeNull()
+            expect(touchBoss(b, { ...h, player: { ...h.player, x: b.dir > 0 ? z.x + z.w + 60 : z.x - 72, y: FLOOR - 14 } })).toBeNull()
+          }
         }
         was = b.state
       }
-      expect(sides).toHaveLength(BOSS.swipeCount[tier - 1])
+      expect(doubles).toHaveLength(BOSS.swipeCount[tier - 1])
+      expect(doubles.filter(Boolean)).toHaveLength(tier >= BOSS.swipeBoth ? 1 : 0)
+      if (tier >= BOSS.swipeBoth) expect(doubles[doubles.length - 1]).toBe(true)
+      expect(swipeReach(b)).toBeGreaterThanOrEqual(BOSS.swipeReach[0])
       for (let i = 1; i < sides.length; i++) expect(sides[i]).toBe(-sides[i - 1])
       expect(bossZone(b)).toBeNull()
     }

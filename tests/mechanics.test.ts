@@ -2362,6 +2362,32 @@ describe('baca sekmesi (yan yana duvarlar)', () => {
       expect((y0 - w.player.y) / T, `gap ${gap}`).toBeGreaterThan(8)
     }
   })
+  // 21 Aralık 2026, kullanıcı: "sağ solda üst üste zıplama daha akıcı olsun, bazen saçmalıyor". Duvara değerek ve değmeden sekiş
+  // aynı itişi verir: eskiden 292 / 300 px/sn, aynı ritimde sekişler 2,4 ve 2,5 karo arasında sırayla değişiyordu
+  it('bacada her sekiş aynı yükseltir: duvara değsin değmesin, yön tuşu ne olursa olsun', () => {
+    for (const gap of [2, 3]) {
+      const rows: string[] = []
+      for (let r = 0; r < 80; r++) rows.push(r < 76 ? '#####' + ' '.repeat(gap) + '#####' : r === 76 ? '#####P' + ' '.repeat(gap - 1) + '#####' : '#'.repeat(10 + gap))
+      for (const hold of [{}, { right: true }, { left: true }]) {
+        const w = mk(rows)
+        step(w, 0.5)
+        const ys: number[] = []
+        const kinds = new Set<string>()
+        for (let i = 0; i < 360; i++) {
+          const wall = w.player.wallDir
+          w.step(1 / 120, { ...emptyInput(), ...hold, jumpPressed: i % 30 === 0 && i > 0, jump: i % 30 < 18 })
+          if (w.events.some((e) => e.type === 'walljump')) {
+            ys.push(w.player.y)
+            kinds.add(wall !== 0 ? 'duvar' : 'baca')
+          }
+          w.events.length = 0
+        }
+        const rise = ys.slice(2).map((y, i) => ys[i + 1] - y)
+        expect(rise.length, `gap ${gap}`).toBeGreaterThan(6)
+        expect(Math.max(...rise) - Math.min(...rise), `gap ${gap} ${JSON.stringify(hold)} ${[...kinds]}`).toBeLessThan(1)
+      }
+    }
+  })
 })
 
 describe('funicular (Ç İ; Valparaíso, Québec)', () => {

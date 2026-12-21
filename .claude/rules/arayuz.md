@@ -267,6 +267,9 @@ Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yan�
 - **Bu Şehirde** hatıra, pul ve nazarı eşit yuvalarda büyük gösterir (`.mola-slots`, alınan yuva altın kenarlı), kartın enini doldurur;
   boss figürü 36 px. **Yolcu** seçicisi molada boy figürü değil yüz gösterir (`HeroPicker faces` → `PortraitHead`: portrenin baş
   kırpımı, saydam, kombin ve atkıyla; kilitli soluk ve gri).
+- **Mola'da görüntü ayarları (21 Aralık 2026, kullanıcı: "kamera uzaklığı gibi ayarları pause menüsünden de değiştirebilelim").** Grafikler kartında
+  altında Kamera Yakınlığı (Uzak/Normal/Yakın, `camZoom`; Kolaylıklar'daki ile aynı `camChoice`): oynarken değişince tuval hemen yeni ölçüye geçer. Mola'ya yalnız oynarken
+  denenip sonucu hemen görülen ayar girer (ses, grafik, kamera, sarsıntı, dokunmatik); hesap, dil, renk körü gibi seyrek ayarlar Ayarlar ekranında kalır.
 - Sağ sütunun ayar kutucukları geniş ekranda kalan boyu eşit satırlarla doldurur (`side:flex-1 side:auto-rows-fr`); Tuşları Değiştir /
   Tam Ekran soldaki Fotoğraf / Hayalet satırıyla aynı hizada biter. Denetim: `ONLY=mola` (altı varyant, altı boy).
 

@@ -3252,7 +3252,10 @@ export class World {
           const inChimney = this.chimneyWalls(p) !== null
           const climb = ix === p.wallDir && !inChimney
           p.vx = -p.wallDir * (climb ? PHYS.wallJumpVX * 0.62 : PHYS.wallJumpVX)
-          p.vy = -PHYS.wallJumpVY * (climb ? 1.04 : 1)
+          // bacada duvara değerken de baca sekmesiyle aynı itiş (21 Aralık 2026, kullanıcı: "sağ solda üst üste zıplama daha akıcı
+          // olsun, bazen saçmalıyor"): eskiden değen sekme 292, değmeyen 300 px/sn yükseliyordu; sekişler 2,4 ve 2,5 karo arasında
+          // sırayla değişiyor, ritim bir duvarda kısa bir duvarda uzun kalıyordu
+          p.vy = inChimney ? -CHIMNEY.vy : -PHYS.wallJumpVY * (climb ? 1.04 : 1)
           p.facing = p.wallDir > 0 ? -1 : 1
           p.wallLock = climb ? PHYS.wallLock * 0.7 : PHYS.wallLock
           p.buffer = 0

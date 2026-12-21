@@ -189,16 +189,16 @@ export const BOSSES: Record<CityKey, BossDef> = {
   hanoi: { name: 'Altın Kaplumbağa', nameEn: 'The Golden Turtle', hp: 3, moves: ['dive', 'volley', 'shield'], fury: 'summon', speed: 0.9, tier: 3, w: 30, h: 22, taunt: 'Hoàn Kiếm Gölü’nün efsanevi altın kaplumbağası sudan çıkmış, kabuğu güneşte parlıyor: önce havaya fırlayıp üstüne dalar, gölgesi yere düşer, çekil. Sonra kabuğundan üç lotus tomurcuğu yüksek kavisle fırlar, yerdeki işaretlerin arasında dur. Kabuğunu kapatıp kalkan kurunca uzak uçta yanan plakaya bas; kalkan kırılınca yanına düşer, üstüne bas! Yarı canda öfkelenir: yavru kaplumbağalar sıra hâlinde yürür, üstlerinden atla.', tauntEn: 'The legendary golden turtle of Hoàn Kiếm Lake has risen from the water, its shell shining in the sun: first it leaps and dives onto you, its shadow lands first, so step away. Then three lotus buds arc high from its shell: stand between the marks on the ground. When it shuts its shell and raises a shield, step on the plate that lights at the far end; stomp it once it drops beside it! At half health it rages: baby turtles march across in a line, jump over them.' },
   isfahan: { name: 'Çini Simurg', nameEn: 'The Tile Simurgh', hp: 5, moves: ['dive', 'rain', 'teleport'], fury: 'shield', speed: 0.95, tier: 3, w: 28, h: 26, taunt: 'Nakş-ı Cihan’ın kubbe çinilerinden doğan efsane kuş Simurg meydana inmiş: önce yerde gölgesi büyür, kenara çekil, gagası yere saplanır. Sonra kubbeden çini parçaları yağar, parlayan yerlerden çekil. Çini ışığında kaybolup başka yerde belirir: işaretli halkadan çekil, dalgayı atla. Yarı canda öfkelenir: kubbe kalkanını açınca uzak uçta yanan plakaya bas; kalkan kırılınca yanına düşer, üstüne bas!', tauntEn: 'The legendary Simurgh, born from the dome tiles of Naqsh-e Jahan, has landed in the square: first its shadow grows on the ground, step aside as its beak strikes. Then tile shards rain from the dome, step off the glowing marks. It vanishes in tile light and reappears elsewhere: leave the marked ring, then hop the wave. At half health it rages: when its dome shield rises, step on the plate that lights at the far end; stomp it once it drops beside it!' },
   dubai: { name: 'Çöl Şahini', nameEn: 'The Desert Falcon', hp: 4, moves: ['dive', 'throw', 'sweep'], fury: 'teleport', speed: 0.85, tier: 3, w: 28, h: 26, taunt: 'Dubai’nin çöl şahini Burj Khalifa’nın eteğindeki çeşme meydanına konmuş: önce yerde parlayan gölgenin üstüne atılır, gölgeden çekil; sonra tüy fırlatır, alçak olanın üstünden atla, yüksek olanın altından koş. Kanat çırpınca iki yana yerden kum dalgası gider: üstünden atla. Yarı canda öfkelenir, kum burgacına dalıp başka yerden çıkar: halkadan çekil, dalgayı atla. Soluk soluğa çömelince sırtına bas!', tauntEn: 'The desert falcon of Dubai has landed on the fountain plaza at the foot of the Burj Khalifa: first it swoops onto the glowing shadow, step away from it; then it hurls feathers, jump the low ones and run under the high ones. When it beats its wings a wave of sand runs both ways: jump over it. At half health it rages, dives into a sand whirl and pops out elsewhere: leave the ring, then hop the wave. When it crouches, out of breath, stomp its back!' },
-  floransa: { name: 'Yarım Kalmış Dev', nameEn: 'The Unfinished Giant', hp: 4, moves: ['crush', 'swipe'], fury: 'teleport', speed: 0.9, tier: 3, w: 28, h: 32, taunt: 'Carrara ocağından gelen mermer bir dev, atölyenin köşesinde yontulmadan kalmıştı; Duomo’nun çanı çalınca uyandı: önce yükselip kendi yerine çöker, iki yana çatlak şeritleri açılır: yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra uzun kolunu iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Yarı canda öfkelenir, ışıkta parıldayıp kaybolur ve başka yerden çıkar: işaretli halkadan çekil, dalgayı atla. Soluklanınca sırtına bas!', tauntEn: 'A marble giant from the Carrara quarry, left unfinished in a corner of the workshop, has woken as the Duomo bell tolled: first it rises and slams its own spot, and cracks open in stripes on both sides: stand in the gap beside it or between the stripes, or jump. Then it swings its long arm to both sides in turn: step out of the red zone or jump over it. At half health it rages, glints in the light and vanishes, then reappears elsewhere: leave the marked ring and hop the wave. When it pauses for breath, stomp its back!' },
-  salzburg: { name: 'Org Boğası', nameEn: 'The Organ Bull', hp: 4, moves: ['swipe', 'lunge'], fury: 'quake', speed: 0.95, tier: 3, w: 30, h: 24, taunt: 'Kale burcundaki org boğası uyanmış, sırtındaki pirinç borular gümbürdüyor: önce boynuzunu iki yana savurur, kırmızı bölgeden çekil ya da üstünden atla. Sonra yere çömelip halkaya atılır, halkadan çekil; alçak yayın altından da geçebilirsin. Yorulunca üstüne bas! Yarı canda öfkelenir: yer çatlar, boşlukta dur ya da sahanlığa çık.', tauntEn: 'The barrel-organ bull of the fortress bastion has woken, the brass pipes on its back rumbling: first it swings its horns to both sides, so leave the red zone or hop over it. Then it crouches and pounces on a ring: leave the ring, or run under its low arc. Stomp it once it tires! At half health it rages: the ground cracks, so stand in the gaps or climb the ledge.' },
-  bergen: { name: 'Fjord Krakeni', nameEn: 'The Fjord Kraken', hp: 4, moves: ['pull', 'swipe', 'dive'], fury: 'crush', speed: 0.9, tier: 3, w: 32, h: 26, taunt: 'Bergen limanının dibinden Fjord Krakeni yükselmiş, kollarının ucunda Bryggen’in ıslak tahtaları gıcırdıyor: önce derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş ya da yüksek tahtaya çık, dash’le de kurtulursun. Sonra bir kolunu geriye gerip tahtaları süpürür, kırmızı bölgeden çekil ya da üstünden atla; arkasından öbür yana da savurur. Sonra suya dalıp üstüne çıkar, gölgesi yere düşer, kenara çekil. Yarı canda öfkelenir: iskeleye kendini çarpar, çatlaklar iki yana açılır; çatlakların arasında dur ya da zıpla. Kolları sarkıp soluklanınca üstüne bas!', tauntEn: 'The Fjord Kraken has risen from the bottom of Bergen harbour, and the wet planks of Bryggen creak at the tips of its arms: first it draws a deep breath and wind streaks run toward it; run away, climb a high plank, or dash out of it. Then it draws one arm back and sweeps the planks: step out of the red zone or jump it, and it swings the other way too. Then it dives and rises onto you, its shadow lands first, so step aside. At half health it rages and slams itself into the quay, and cracks open to both sides: stand in the gaps or jump. When its arms droop and it catches its breath, stomp it!' },
+  floransa: { name: 'Yarım Kalmış Dev', nameEn: 'The Unfinished Giant', hp: 4, moves: ['crush', 'swipe'], fury: 'teleport', speed: 0.9, tier: 3, w: 28, h: 32, taunt: 'Carrara ocağından gelen mermer bir dev, atölyenin köşesinde yontulmadan kalmıştı; Duomo’nun çanı çalınca uyandı: önce yükselip kendi yerine çöker, iki yana çatlak şeritleri açılır: yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra uzun kolunu iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Yarı canda öfkelenir, ışıkta parıldayıp kaybolur ve başka yerden çıkar: işaretli halkadan çekil, dalgayı atla. Soluklanınca sırtına bas!', tauntEn: 'A marble giant from the Carrara quarry, left unfinished in a corner of the workshop, has woken as the Duomo bell tolled: first it rises and slams its own spot, and cracks open in stripes on both sides: stand in the gap beside it or between the stripes, or jump. Then it swings its long arm to both sides in turn: step out of the red zone or jump over it. Its last swing hits both sides at once: jump over it. At half health it rages, glints in the light and vanishes, then reappears elsewhere: leave the marked ring and hop the wave. When it pauses for breath, stomp its back!' },
+  salzburg: { name: 'Org Boğası', nameEn: 'The Organ Bull', hp: 4, moves: ['swipe', 'lunge'], fury: 'quake', speed: 0.95, tier: 3, w: 30, h: 24, taunt: 'Kale burcundaki org boğası uyanmış, sırtındaki pirinç borular gümbürdüyor: önce boynuzunu iki yana savurur, kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Sonra yere çömelip halkaya atılır, halkadan çekil; alçak yayın altından da geçebilirsin. Yorulunca üstüne bas! Yarı canda öfkelenir: yer çatlar, boşlukta dur ya da sahanlığa çık.', tauntEn: 'The barrel-organ bull of the fortress bastion has woken, the brass pipes on its back rumbling: first it swings its horns to both sides, so leave the red zone or hop over it. Its last swing hits both sides at once: jump over it. Then it crouches and pounces on a ring: leave the ring, or run under its low arc. Stomp it once it tires! At half health it rages: the ground cracks, so stand in the gaps or climb the ledge.' },
+  bergen: { name: 'Fjord Krakeni', nameEn: 'The Fjord Kraken', hp: 4, moves: ['pull', 'swipe', 'dive'], fury: 'crush', speed: 0.9, tier: 3, w: 32, h: 26, taunt: 'Bergen limanının dibinden Fjord Krakeni yükselmiş, kollarının ucunda Bryggen’in ıslak tahtaları gıcırdıyor: önce derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş ya da yüksek tahtaya çık, dash’le de kurtulursun. Çekişin sonunda iki yanını ısırır: kırmızı bölgeden çekil ya da atla. Sonra bir kolunu geriye gerip tahtaları süpürür, kırmızı bölgeden çekil ya da üstünden atla; arkasından öbür yana da savurur. Son savuruşu iki yana birden gelir: üstünden atla. Sonra suya dalıp üstüne çıkar, gölgesi yere düşer, kenara çekil. Yarı canda öfkelenir: iskeleye kendini çarpar, çatlaklar iki yana açılır; çatlakların arasında dur ya da zıpla. Kolları sarkıp soluklanınca üstüne bas!', tauntEn: 'The Fjord Kraken has risen from the bottom of Bergen harbour, and the wet planks of Bryggen creak at the tips of its arms: first it draws a deep breath and wind streaks run toward it; run away, climb a high plank, or dash out of it. When the pull ends it bites both sides: leave the red zone or jump. Then it draws one arm back and sweeps the planks: step out of the red zone or jump it, and it swings the other way too. Its last swing hits both sides at once: jump over it. Then it dives and rises onto you, its shadow lands first, so step aside. At half health it rages and slams itself into the quay, and cracks open to both sides: stand in the gaps or jump. When its arms droop and it catches its breath, stomp it!' },
   porto: { name: 'Mahzen Fıçı Devi', nameEn: 'The Cellar Cask Giant', hp: 4, moves: ['lunge', 'crush', 'charge'], fury: 'summon', speed: 0.95, tier: 3, w: 30, h: 30, taunt: 'Gaia’daki şarap mahzeninin en yaşlı meşe fıçısı demir çemberleriyle canlanmış, rıhtıma yuvarlanıp gelmiş: önce çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra yükselip kendi yerine çöker, iki yana çatlaklar açılır: çatlakların arasındaki boşlukta dur ya da zıpla. En sonda kafasını eğip üstüne yuvarlanır: kenara çekil. Yarı canda öfkelenir: mini fıçılar sıra hâlinde yuvarlanır, üstlerinden atla. Çemberleri gevşeyip soluklanınca tepesine bas!', tauntEn: 'The oldest oak cask of the Gaia wine cellars has come alive in its iron hoops and rolled down to the quay: first it crouches and a ring appears on the ground; leave the ring or run under its leap. Then it rears up and slams down, and cracks open to both sides: stand in the gaps between them or jump. Last it lowers its head and rolls at you: step aside. At half health it flares up and mini casks roll across in a line: jump over them. When its hoops loosen and it pants, stomp its top!' },
-  montevideo: { name: 'Plata Balinası', nameEn: 'The Plata Whale', hp: 4, moves: ['swipe', 'pull'], fury: 'teleport', speed: 0.9, tier: 3, w: 34, h: 22, taunt: 'Río de la Plata’dan gelen dev bir sağ balina Rambla’nın dalgakıranına çıkmış, gövdesi kıyıyı kaplıyor: önce kuyruğunu iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Sonra derin bir nefes çeker, her şeyi ağzına doğru sürükler: koşarak uzaklaş ya da dash at. Yarı canda öfkelenir, dalıp suyun altından başka yerden çıkar: halkadan çekil, dalgayı atla. Soluk soluğa kalınca sırtına bas!', tauntEn: 'A giant right whale from the Río de la Plata has hauled itself onto the Rambla breakwater, its body filling the shore: first it swings its tail to both sides in turn, so leave the red zone or jump over it. Then it draws a deep breath and drags everything toward its mouth: run away or dash through. At half health it rages, dives and surfaces somewhere else: leave the ring, then hop the wave. When it is out of breath, stomp on its back!' },
-  oaxaca: { name: 'Oyma Alebrije', nameEn: 'The Carved Alebrije', hp: 4, moves: ['lunge', 'swipe', 'dive'], fury: 'summon', speed: 0.95, tier: 3, w: 30, h: 26, taunt: 'San Martín Tilcajete’nin atölyesinden kopal ağacından oyulmuş dev bir alebrije inmiş, kanatları noktalı boyalı, kuyruğu bir ok gibi uzun: önce yere çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra kuyruğunu iki yana sırayla savurur, kırmızı bölgeden çekil ya da üstünden atla. Sonra havalanıp üstüne dalar, gölgesi yere düşer: kenara çekil. Yorulunca üstüne bas! Yarı canda öfkelenir: küçük alebrijeler sıra hâlinde yürür, üstlerinden atla.', tauntEn: 'A giant alebrije carved from copal wood has stepped out of a San Martín Tilcajete workshop, its wings dotted with paint, its tail long as an arrow: first it crouches and a ring appears on the floor, so leave the ring or run under its low leap. Then it swings its tail to both sides: leave the red zone or hop over it. Then it takes off and dives, its shadow falling on the floor: step aside. Stomp it once it tires! At half health it rages and little alebrijes march across in a line: jump over them.' },
-  vancouver: { name: 'Kereste Ayısı', nameEn: 'The Timber Bear', hp: 4, moves: ['crush', 'lunge', 'swipe'], fury: 'summon', speed: 0.95, tier: 3, w: 30, h: 28, taunt: 'Grouse Dağı’ndan inen dev kahverengi ayı, nehirdeki kereste yığınının üstüne çıkmış: önce arka ayaklarına kalkıp yere çöker, iki yana çatlak şeritleri açılır: yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra çömelir, yerdeki halkaya atılır: halkadan çekil ya da alçak yayın altından geç. Pençesini iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Yarı canda öfkelenir: yavrular sıra hâlinde yürür, üstlerinden atla. Soluklanınca sırtına bas!', tauntEn: 'A huge brown bear from Grouse Mountain has climbed onto the log boom in the river: first it rears up and slams its own spot, and cracks open in stripes on both sides: stand in the gap beside it or between the stripes, or jump. Then it crouches and pounces on a ring: leave the ring, or run under its low arc. It swipes its paw to both sides in turn: step out of the red zone or jump over it. At half health it rages and cubs march across in a line: jump over them. When it pauses for breath, stomp its back!' },
-  sanghay: { name: 'Bahçe Duvarı Ejderi', nameEn: 'The Garden Wall Dragon', hp: 4, moves: ['pull', 'swipe'], fury: 'lunge', speed: 0.9, tier: 3, w: 34, h: 24, taunt: 'Yu Bahçesi’nin ejderha duvarının çini ejderi Bund’un neon ışığında canlanmış, gövdesi yeşil çini gibi parlıyor: önce derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş, yüksek bir yere çık ya da dash’le kurtul. Sonra kuyruğunu iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Yarı canda öfkelenir: çömelip halkaya atılır, halkadan çekil; alçak yayın altından da geçebilirsin. Pulları sönüp soluklanınca sırtına bas!', tauntEn: 'The glazed-tile dragon of the Yu Garden dragon wall has come alive in the neon light of the Bund, its body glowing like green ceramic: first it draws a deep breath and wind streaks run toward it; run away, climb somewhere high, or dash out. Then it swings its tail to both sides in turn: step out of the red zone or jump over it. At half health it rages: it crouches and pounces on a ring, so leave the ring, or run under its low arc. When its scales dim and it catches its breath, stomp its back!' },
-  varanasi: { name: 'Uçurtma Hırsızı Makak', nameEn: 'The Kite-Thief Macaque', hp: 4, moves: ['lunge', 'swipe'], fury: 'summon', speed: 1.0, tier: 3, w: 26, h: 22, taunt: 'Gat basamaklarındaki makak sürüsünün en gözü kara elebaşı çatılardan uçurtma çalmaya gelmiş: önce çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra uzun kolunu iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Yarı canda öfkelenir: sürüsünden yavru makaklar sıra hâlinde koşar, üstlerinden atla. Soluklanıp yorulunca tepesine bas!', tauntEn: 'The boldest leader of the macaque troupe on the ghat steps has come to steal kites off the rooftops: first it crouches and a ring appears on the ground; leave the ring or run under its leap. Then it swings a long arm to both sides in turn: step out of the red zone or jump over it. At half health it rages and young macaques from its troupe run across in a line: jump over them. Stomp it once it tires!' },
-  taipei: { name: 'Altın Sönümleyici', nameEn: 'The Golden Damper', hp: 4, moves: ['crush', 'pull'], fury: 'swipe', speed: 0.9, tier: 3, w: 30, h: 30, taunt: 'Taipei 101’in tepesindeki altın sönümleyici küre çelik halatlarından kurtulmuş, tayfunla birlikte sallanıyor: önce yükselip kendi yerine çöker, iki yana çatlak şeritleri açılır; yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş, yüksek bir yere çık ya da dash’le kurtul. Yarı canda öfkelenir: halatlarını iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Halatları gevşeyip soluklanınca tepesine bas!', tauntEn: 'The golden tuned-mass ball from the top of Taipei 101 has slipped its steel cables and swings with the typhoon: first it rises and slams its own spot, cracks open in stripes on both sides; stand in the gaps next to it or between the stripes, or jump. Then it draws a deep breath and wind streaks run toward it; run away, climb somewhere high, or dash out. At half health it rages: it whips its cables to both sides in turn, so step out of the red zone or jump over it. When its cables go slack and it catches its breath, stomp its top!' },
+  montevideo: { name: 'Plata Balinası', nameEn: 'The Plata Whale', hp: 4, moves: ['swipe', 'pull'], fury: 'teleport', speed: 0.9, tier: 3, w: 34, h: 22, taunt: 'Río de la Plata’dan gelen dev bir sağ balina Rambla’nın dalgakıranına çıkmış, gövdesi kıyıyı kaplıyor: önce kuyruğunu iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Sonra derin bir nefes çeker, her şeyi ağzına doğru sürükler: koşarak uzaklaş ya da dash at. Çekişin sonunda iki yanını ısırır: kırmızı bölgeden çekil ya da atla. Yarı canda öfkelenir, dalıp suyun altından başka yerden çıkar: halkadan çekil, dalgayı atla. Soluk soluğa kalınca sırtına bas!', tauntEn: 'A giant right whale from the Río de la Plata has hauled itself onto the Rambla breakwater, its body filling the shore: first it swings its tail to both sides in turn, so leave the red zone or jump over it. Its last swing hits both sides at once: jump over it. Then it draws a deep breath and drags everything toward its mouth: run away or dash through. When the pull ends it bites both sides: leave the red zone or jump. At half health it rages, dives and surfaces somewhere else: leave the ring, then hop the wave. When it is out of breath, stomp on its back!' },
+  oaxaca: { name: 'Oyma Alebrije', nameEn: 'The Carved Alebrije', hp: 4, moves: ['lunge', 'swipe', 'dive'], fury: 'summon', speed: 0.95, tier: 3, w: 30, h: 26, taunt: 'San Martín Tilcajete’nin atölyesinden kopal ağacından oyulmuş dev bir alebrije inmiş, kanatları noktalı boyalı, kuyruğu bir ok gibi uzun: önce yere çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra kuyruğunu iki yana sırayla savurur, kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Sonra havalanıp üstüne dalar, gölgesi yere düşer: kenara çekil. Yorulunca üstüne bas! Yarı canda öfkelenir: küçük alebrijeler sıra hâlinde yürür, üstlerinden atla.', tauntEn: 'A giant alebrije carved from copal wood has stepped out of a San Martín Tilcajete workshop, its wings dotted with paint, its tail long as an arrow: first it crouches and a ring appears on the floor, so leave the ring or run under its low leap. Then it swings its tail to both sides: leave the red zone or hop over it. Its last swing hits both sides at once: jump over it. Then it takes off and dives, its shadow falling on the floor: step aside. Stomp it once it tires! At half health it rages and little alebrijes march across in a line: jump over them.' },
+  vancouver: { name: 'Kereste Ayısı', nameEn: 'The Timber Bear', hp: 4, moves: ['crush', 'lunge', 'swipe'], fury: 'summon', speed: 0.95, tier: 3, w: 30, h: 28, taunt: 'Grouse Dağı’ndan inen dev kahverengi ayı, nehirdeki kereste yığınının üstüne çıkmış: önce arka ayaklarına kalkıp yere çöker, iki yana çatlak şeritleri açılır: yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra çömelir, yerdeki halkaya atılır: halkadan çekil ya da alçak yayın altından geç. Pençesini iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Yarı canda öfkelenir: yavrular sıra hâlinde yürür, üstlerinden atla. Soluklanınca sırtına bas!', tauntEn: 'A huge brown bear from Grouse Mountain has climbed onto the log boom in the river: first it rears up and slams its own spot, and cracks open in stripes on both sides: stand in the gap beside it or between the stripes, or jump. Then it crouches and pounces on a ring: leave the ring, or run under its low arc. It swipes its paw to both sides in turn: step out of the red zone or jump over it. Its last swing hits both sides at once: jump over it. At half health it rages and cubs march across in a line: jump over them. When it pauses for breath, stomp its back!' },
+  sanghay: { name: 'Bahçe Duvarı Ejderi', nameEn: 'The Garden Wall Dragon', hp: 4, moves: ['pull', 'swipe'], fury: 'lunge', speed: 0.9, tier: 3, w: 34, h: 24, taunt: 'Yu Bahçesi’nin ejderha duvarının çini ejderi Bund’un neon ışığında canlanmış, gövdesi yeşil çini gibi parlıyor: önce derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş, yüksek bir yere çık ya da dash’le kurtul. Çekişin sonunda iki yanını ısırır: kırmızı bölgeden çekil ya da atla. Sonra kuyruğunu iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Yarı canda öfkelenir: çömelip halkaya atılır, halkadan çekil; alçak yayın altından da geçebilirsin. Pulları sönüp soluklanınca sırtına bas!', tauntEn: 'The glazed-tile dragon of the Yu Garden dragon wall has come alive in the neon light of the Bund, its body glowing like green ceramic: first it draws a deep breath and wind streaks run toward it; run away, climb somewhere high, or dash out. When the pull ends it bites both sides: leave the red zone or jump. Then it swings its tail to both sides in turn: step out of the red zone or jump over it. Its last swing hits both sides at once: jump over it. At half health it rages: it crouches and pounces on a ring, so leave the ring, or run under its low arc. When its scales dim and it catches its breath, stomp its back!' },
+  varanasi: { name: 'Uçurtma Hırsızı Makak', nameEn: 'The Kite-Thief Macaque', hp: 4, moves: ['lunge', 'swipe'], fury: 'summon', speed: 1.0, tier: 3, w: 26, h: 22, taunt: 'Gat basamaklarındaki makak sürüsünün en gözü kara elebaşı çatılardan uçurtma çalmaya gelmiş: önce çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra uzun kolunu iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Yarı canda öfkelenir: sürüsünden yavru makaklar sıra hâlinde koşar, üstlerinden atla. Soluklanıp yorulunca tepesine bas!', tauntEn: 'The boldest leader of the macaque troupe on the ghat steps has come to steal kites off the rooftops: first it crouches and a ring appears on the ground; leave the ring or run under its leap. Then it swings a long arm to both sides in turn: step out of the red zone or jump over it. Its last swing hits both sides at once: jump over it. At half health it rages and young macaques from its troupe run across in a line: jump over them. Stomp it once it tires!' },
+  taipei: { name: 'Altın Sönümleyici', nameEn: 'The Golden Damper', hp: 4, moves: ['crush', 'pull'], fury: 'swipe', speed: 0.9, tier: 3, w: 30, h: 30, taunt: 'Taipei 101’in tepesindeki altın sönümleyici küre çelik halatlarından kurtulmuş, tayfunla birlikte sallanıyor: önce yükselip kendi yerine çöker, iki yana çatlak şeritleri açılır; yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş, yüksek bir yere çık ya da dash’le kurtul. Çekişin sonunda iki yanını ısırır: kırmızı bölgeden çekil ya da atla. Yarı canda öfkelenir: halatlarını iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Halatları gevşeyip soluklanınca tepesine bas!', tauntEn: 'The golden tuned-mass ball from the top of Taipei 101 has slipped its steel cables and swings with the typhoon: first it rises and slams its own spot, cracks open in stripes on both sides; stand in the gaps next to it or between the stripes, or jump. Then it draws a deep breath and wind streaks run toward it; run away, climb somewhere high, or dash out. When the pull ends it bites both sides: leave the red zone or jump. At half health it rages: it whips its cables to both sides in turn, so step out of the red zone or jump over it. Its last swing hits both sides at once: jump over it. When its cables go slack and it catches its breath, stomp its top!' },
 }
 
 export type BossState = 'sleep' | 'intro' | 'move' | 'warn' | 'attack' | 'tired' | 'hurt' | 'down'
@@ -330,8 +330,11 @@ export const BOSS = {
   /**
    * Mermisiz hamleler (yalnız kademe 2-3). `lunge`: `lungeWarn` sn işaret (iniş yeri yerde; son `lungeLock` sn kilitli), `lungeLeap` sn'lik
    * alçak (`lungeArc` px) atılış, gövdesi yakar; kademe 3 ikinci kez atılır (`lungeChain` işaret). `pull`: `pullWarn` sn işaret,
-   * `pullTime` sn boyunca `pullReach` px içindeki oyuncu boss'a çekilir (px/sn kademeye göre; havada ×`pullAir`; dash bağışık).
-   * `swipe`: `swipeWarn` sn işaret, `swipeReach` x `swipeH` px'lik yer bölgesi `swipeHold` sn yakar; sırayla iki yana, kademeye göre 2/2/3 kez.
+   * `pullTime` sn boyunca `pullReach` px içindeki oyuncu boss'a çekilir (px/sn kademeye göre, `pullRamp` sn'de dolar, yakında
+   * ×`pullNear`'a dek güçlenir; havada ×`pullAir`; dash bağışık); sonra `pullBiteWarn` sn işaretli ısırık: gövdenin iki yanında
+   * `pullBite` px'lik yer bölgesi `pullBiteHold` sn yakar (çekilen oyuncu çekil ya da atla).
+   * `swipe`: `swipeWarn` sn işaret, `swipeReach` (kademeye göre) x `swipeH` px'lik yer bölgesi `swipeHold` sn yakar; sırayla iki yana,
+   * kademeye göre 2/2/4 kez (aralarında `swipeChain` sn işaret); kademe 3'ün son savuruşu iki yana birden (`swipeBoth`): üstünden atla.
    * `crush`: `crushWarn` sn işaret, çatlak şeritleri (`crushW` px) boss'un iki yanında `crushStep` sn arayla açılır, `crushLife` sn dikenli kalır.
    */
   lungeWarn: 1.0,
@@ -346,12 +349,18 @@ export const BOSS = {
   pullReach: 130,
   pullSpeed: [34, 42, 50],
   pullAir: 0.6,
+  pullRamp: 0.4,
+  pullNear: 1.35,
+  pullBite: 26,
+  pullBiteWarn: 0.45,
+  pullBiteHold: 0.25,
   swipeWarn: 0.8,
-  swipeChain: 0.5,
+  swipeChain: [0.5, 0.5, 0.5],
   swipeHold: 0.3,
-  swipeReach: 42,
+  swipeReach: [42, 46, 52],
   swipeH: 12,
-  swipeCount: [2, 2, 3],
+  swipeCount: [2, 2, 4],
+  swipeBoth: 3,
   crushWarn: 0.95,
   crushW: 32,
   crushStep: 0.5,
@@ -697,22 +706,54 @@ function crushSpots(b: Boss): number[] {
   return out
 }
 
-/** `swipe` bölgesinin sol kenarı ve hamlenin o anki yönü */
+/** `swipe` savuruşunun boyu (px, kademeye göre; iki yana birden savuruş en kısa boyla: üstünden atlanır, kaçmak da yetişir) */
+export function swipeReach(b: Boss): number {
+  return swipeDouble(b) ? BOSS.swipeReach[0] : BOSS.swipeReach[b.def.tier - 1]
+}
+
+/** bu savuruş iki yana birden mi: kademe `swipeBoth` ve üstünün son savuruşu */
+export function swipeDouble(b: Boss): boolean {
+  // işarette `n` yapılan savuruş sayısıdır, saldırıda bu savuruş da sayılmıştır
+  const k = b.state === 'attack' ? b.n : b.n + 1
+  return b.move === 'swipe' && b.def.tier >= BOSS.swipeBoth && k >= BOSS.swipeCount[b.def.tier - 1]
+}
+
+/** `swipe` bölgesi: hamlenin o anki yönünde; çift savuruşta gövdeyle birlikte iki yan */
 function swipeZone(b: Boss): { x: number; y: number; w: number; h: number } {
-  return { x: b.dir > 0 ? b.x + b.w : b.x - BOSS.swipeReach, y: b.floor - BOSS.swipeH, w: BOSS.swipeReach, h: BOSS.swipeH }
+  const r = swipeReach(b)
+  if (swipeDouble(b)) return { x: b.x - r, y: b.floor - BOSS.swipeH, w: b.w + 2 * r, h: BOSS.swipeH }
+  return { x: b.dir > 0 ? b.x + b.w : b.x - r, y: b.floor - BOSS.swipeH, w: r, h: BOSS.swipeH }
+}
+
+/** `pull` ısırığı (çekişin sonu): gövdenin iki yanında `pullBite` px'lik yer bölgesi */
+function biteZone(b: Boss): { x: number; y: number; w: number; h: number } {
+  return { x: b.x - BOSS.pullBite, y: b.floor - BOSS.swipeH, w: b.w + 2 * BOSS.pullBite, h: BOSS.swipeH }
+}
+
+/** savurma/ısırık işaretlerinin yerdeki merkezleri (çizim ve ses için) */
+function sideCues(b: Boss, r: number, both: boolean): number[] {
+  const c = b.x + b.w / 2
+  const o = b.w / 2 + r / 2
+  return both ? [c - o, c + o] : [c + b.dir * o]
 }
 
 /** `pull`: şu an oyuncuya uygulanan yatay sürükleme (px/sn, işaretli); sim bunu çarpışmalı hareketle uygular. Dash bağışık. */
 export function bossPull(b: Boss, p: { x: number; w: number; dashTime: number; dead: boolean; vy?: number }, grounded: boolean): number {
-  if (b.move !== 'pull' || b.state !== 'attack' || p.dead || p.dashTime > 0) return 0
+  if (b.move !== 'pull' || b.state !== 'attack' || b.n !== 0 || p.dead || p.dashTime > 0) return 0
   const d = b.x + b.w / 2 - (p.x + p.w / 2)
   if (Math.abs(d) > BOSS.pullReach || Math.abs(d) < 2) return 0
-  return Math.sign(d) * BOSS.pullSpeed[b.def.tier - 1] * (grounded ? 1 : BOSS.pullAir)
+  // çekiş birden kapmaz: `pullRamp` sn'de dolar (kaçmaya başlayan okur); yaklaştıkça güçlenir ama koşudan hep yavaş
+  const ramp = Math.min(1, (BOSS.pullTime - b.timer) / BOSS.pullRamp)
+  const near = 1 + (BOSS.pullNear - 1) * (1 - Math.abs(d) / BOSS.pullReach)
+  return Math.sign(d) * BOSS.pullSpeed[b.def.tier - 1] * ramp * near * (grounded ? 1 : BOSS.pullAir)
 }
 
-/** boss'un yakan yer/gövde dışı bölgesi (şu an): `swipe` saldırıdayken kol/kuyruk bölgesi */
+/** boss'un yakan yer/gövde dışı bölgesi (şu an): `swipe` saldırıdayken kol/kuyruk bölgesi, `pull` ısırığında iki yan */
 export function bossZone(b: Boss): { x: number; y: number; w: number; h: number } | null {
-  return b.move === 'swipe' && b.state === 'attack' ? swipeZone(b) : null
+  if (b.state !== 'attack') return null
+  if (b.move === 'swipe') return swipeZone(b)
+  if (b.move === 'pull' && b.n === 1) return biteZone(b)
+  return null
 }
 
 /** kalkan plakasının merkezi (tek eleman): kalkan açılırken oyuncuya uzak uç (`aux`) */
@@ -878,7 +919,8 @@ export function bossCues(b: Boss, host: BossHost): number[] {
   if (b.move === 'teleport' && (b.state === 'warn' || (b.state === 'attack' && b.hidden))) return [b.tx + b.w / 2]
   if (b.state !== 'warn' || b.hidden) return []
   if (b.move === 'lunge') return [b.tx + b.w / 2]
-  if (b.move === 'swipe') return [b.x + b.w / 2 + b.dir * (b.w / 2 + BOSS.swipeReach / 2)]
+  if (b.move === 'swipe') return sideCues(b, swipeReach(b), swipeDouble(b))
+  if (b.move === 'pull') return b.n === 1 ? sideCues(b, BOSS.pullBite, true) : []
   if (b.move === 'crush') return b.cols ?? []
   if (b.move === 'shield' || b.move === 'summon' || b.move === 'quake') return b.cols ?? []
   if (b.move === 'throw') return throwTargets(b, host).xs
@@ -1399,20 +1441,24 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       break
     }
     case 'pull': {
-      // içine çeker: sürükleme sim'de (`bossPull`); boss yerinde durur, oyuncuya bakar
+      // içine çeker: sürükleme sim'de (`bossPull`); boss yerinde durur, oyuncuya bakar. Çekiş bitince ağzını kapar:
+      // `n` 0 çekiş, 1 ısırık (işarette iki yan yerde belli, saldırıda `bossZone` yakar)
       b.dir = pcx > bcx() ? 1 : -1
       b.timer -= dt
+      if (b.timer > 0) break
       if (b.state === 'warn') {
-        if (b.timer <= 0) {
-          b.state = 'attack'
-          b.timer = BOSS.pullTime
-          host.events.push({ type: 'bossFx', what: 'pull', x: bcx(), y: b.y })
-        }
-      } else if (b.timer <= 0) tire(b)
+        b.state = 'attack'
+        b.timer = b.n === 0 ? BOSS.pullTime : BOSS.pullBiteHold
+        host.events.push({ type: 'bossFx', what: b.n === 0 ? 'pull' : 'swipe', x: bcx(), y: b.n === 0 ? b.y : b.floor })
+      } else if (b.n === 0) {
+        b.n = 1
+        b.state = 'warn'
+        b.timer = BOSS.pullBiteWarn
+      } else tire(b)
       break
     }
     case 'swipe': {
-      // kol/kuyruk: işarette bölge yerde belli (bossCues), saldırıda `bossZone` yakar; sırayla iki yana
+      // kol/kuyruk: işarette bölge yerde belli (bossCues), saldırıda `bossZone` yakar; sırayla iki yana, kademe 3'ün sonu iki yana birden
       if (b.state === 'warn') {
         if (b.n === 0) b.dir = pcx > bcx() ? 1 : -1
         b.timer -= dt
@@ -1420,7 +1466,7 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
           b.n++
           b.state = 'attack'
           b.timer = BOSS.swipeHold
-          host.events.push({ type: 'bossFx', what: 'swipe', x: bcx() + b.dir * (b.w / 2 + BOSS.swipeReach / 2), y: b.floor })
+          for (const x of sideCues(b, swipeReach(b), swipeDouble(b))) host.events.push({ type: 'bossFx', what: 'swipe', x, y: b.floor })
         }
       } else {
         b.timer -= dt
@@ -1429,7 +1475,8 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
           else {
             b.dir = b.dir > 0 ? -1 : 1
             b.state = 'warn'
-            b.timer = BOSS.swipeChain
+            // çift savuruştan önce tam işaret: iki yan birden kızarır, üstünden atlamak için zaman
+            b.timer = b.n + 1 >= BOSS.swipeCount[tier - 1] && tier >= BOSS.swipeBoth ? BOSS.swipeWarn : BOSS.swipeChain[tier - 1]
           }
         }
       }

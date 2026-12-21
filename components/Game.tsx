@@ -3303,10 +3303,13 @@ export default function Game() {
       </div>
     </>
   )
+  // kamera yakınlığı hem Kolaylıklar'da hem Mola'da (21 Aralık 2026, kullanıcı: "kamera uzaklığı gibi ayarları pause menüsünden de değiştirebilelim");
+  // oyun sürerken değişince tuval hemen yeni ölçüye geçer (`renderer.userZoom`)
+  const camChoice = { label: t('Kamera Yakınlığı'), value: save.camZoom ?? 1, options: [{ v: 0.85, label: t('Uzak') }, { v: 1, label: t('Normal') }, { v: 1.15, label: t('Yakın') }], onChange: (v: number) => patch({ camZoom: v }) }
   // Kolaylıklar: cihaz ayarı, fizik değişmez (yalnız yardım ve çizim)
   const assistChoices = [
     <Choice key="ghost" label={t('Hayalet Görünürlüğü')} value={save.ghostAlpha ?? 0.46} options={[{ v: 0.25, label: t('Soluk') }, { v: 0.46, label: t('Normal') }, { v: 0.8, label: t('Belirgin') }]} onChange={(v) => patch({ ghostAlpha: v })} />,
-    <Choice key="cam" label={t('Kamera Yakınlığı')} value={save.camZoom ?? 1} options={[{ v: 0.85, label: t('Uzak') }, { v: 1, label: t('Normal') }, { v: 1.15, label: t('Yakın') }]} onChange={(v) => patch({ camZoom: v })} />,
+    <Choice key="cam" {...camChoice} />,
     <Choice key="shake" label={t('Sarsıntı Şiddeti')} value={save.shakePower ?? 1} options={[{ v: 0.5, label: t('Hafif') }, { v: 1, label: t('Normal') }]} onChange={(v) => patch({ shakePower: v })} />,
     <Choice key="haptic" label={t('Titreşim Yoğunluğu')} value={save.hapticPower ?? 1} options={[{ v: 0, label: t('Kapalı') }, { v: 0.5, label: t('Hafif') }, { v: 1, label: t('Normal') }]} onChange={(v) => patch({ hapticPower: v })} />,
   ]
@@ -3462,7 +3465,13 @@ export default function Game() {
     <>
       {/* ses tek kartta (düzey çubuklarıyla); altında öbür ayarlar iki sütunlu sıkı kutucuklar; tuş atama ve tam ekran sütunun dibinde */}
       <div className="mola-card mt-2 grid divide-y divide-line/50 px-2.5">{soundSet}</div>
-      <div className="mola-card mt-2 px-2 pt-1.5">{graphicsChoice}</div>
+      {/* görüntü: grafik kademesi ve kamera yakınlığı aynı kartta (oynarken en çok denenen iki ayar) */}
+      <div className="mola-card mt-2 grid divide-y divide-line/50 px-2 pt-1.5">
+        {graphicsChoice}
+        <div className="pt-1.5">
+          <Choice<number> {...camChoice} />
+        </div>
+      </div>
       <CompactToggles.Provider value>
         {/* geniş molada kutucuklar sütunun kalan boyunu eşit satırlarla doldurur: sol sütunla aynı hizada biter, arada boşluk kalmaz */}
         <div className="mola-toggles mt-2 grid grid-cols-2 gap-2 wide:min-h-0 wide:flex-1 wide:auto-rows-fr">

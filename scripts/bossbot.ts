@@ -14,7 +14,7 @@
  */
 import type { LevelDef } from '../game/types'
 import { PHYS, World, restore, snapshot } from '../game/sim'
-import { BOSS, platePoints } from '../game/boss'
+import { BOSS, platePoints, swipeReach } from '../game/boss'
 import { BOSS_TIME } from '../game/medals'
 import { emptyInput, type Input } from '../game/types'
 
@@ -99,7 +99,9 @@ function score(w: World, hp0: number, deaths0: number): number {
   // mermisiz hamleler (18 Aralık 2026): çekimde menzilden uzaklaş; atılmada iniş halkasından, savurmada bölgeden, ezmede şeritlerden uzak dur
   if (b.move === 'pull' && b.state === 'attack') s += Math.min(dx, BOSS.pullReach + 10) * 0.6
   if (b.move === 'lunge' && b.state === 'warn') s -= Math.max(0, 44 - Math.abs(p.x + p.w / 2 - (b.tx + b.w / 2))) * 1.2
-  if (b.move === 'swipe' && (b.state === 'warn' || b.state === 'attack')) s -= Math.max(0, b.w / 2 + BOSS.swipeReach + 16 - dx) * 0.8
+  if (b.move === 'swipe' && (b.state === 'warn' || b.state === 'attack')) s -= Math.max(0, b.w / 2 + swipeReach(b) + 16 - dx) * 0.8
+  // çekişin sonundaki ısırık: işaret belirince boss'un dibinden çekil
+  if (b.move === 'pull' && b.n === 1) s -= Math.max(0, b.w / 2 + BOSS.pullBite + 16 - dx) * 0.8
   // yorgunken yanaş ve tepesine çık; değilken bir zıplama uzağında dur (yorulunca yetişebilmek için)
   // kalkanı kırılıp havadan düşen boss'ta tepe, ineceği yerdir (insan da düşüşü görür; o anki havadaki y'ye zıplamak yanlış an)
   if (b.state === 'tired' && !b.hidden) s -= dx * 2 + Math.max(0, p.y + p.h - Math.max(b.y, b.floor - b.h)) * 0.5

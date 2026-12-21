@@ -73,6 +73,20 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   baca (`inChimney`) ve tırmanışta `cam.climb` ile yukarı açılır, karakter bandın dışına çıkınca (`cam.chase`) dikey takip çevikleşir ve hıza göre önden gider;
   hızlı düşüşte alt bant yükselir; ışın alıcısı yakındayken kadraja girer (`poiShift`); uzak doğuş/portalda kadraj kesilir ve kısa karartıdan açılır (`cutTarget`, `CAM.cutFade`).
   Dash'te takip üssü anlık kalır (yumuşatmak dash bitişinde karakteri ekranda 2 px geri çöktürüyordu; denendi). Azaltılmış harekette (`still`) bakış payı yarıya iner, ışın kadrajı kapanır.
+- **Atlayış kadrajı (21 Aralık 2026, kullanıcı: "kamera bir yerden atlarken çok aşağı iniyor … tam aşağısı gözükmüyor … yerin o kadar altını göstermeye gerek yok"; "yukarı çıkarken bile yukarıyı tam göstermiyor").**
+  İniş çizgisi `CAM.landLine` 0,78, pay `landPad` 0,04: iniş yeri ekranın ~%80'inde görünür, kadraj iniş yerinin `landSlack` (6 px) altından fazlasını göstermez
+  (`followTarget` iniş sınırı: `cam.restLand`, fizik adımında `landingY`; yalnız iniş çapanın en az bir karo altındaysa). `landingY` hareketli platformların ve
+  yayların üstünü de iniş sayar. Havada yeniden yükselince iniş çekişi kopmaz, `landFade` ile söner (Malatya'da 120 px'lik sıçramaydı). Kenardan aşağı bakış
+  (`lookDown`) yalnız yerde ve yavaşken (`cam.peek`, fizik adımında yumuşar): çukur üstünden atlarken kadraj ~2 karo inip çıkıyordu (şimdi aynı yüksekliğe
+  atlayışta kadraj hiç oynamaz). Alttaki engel derinliği `underDeepen` ile daha çabuk açılır (dikene yaklaşırken gizli kalma %53 → %13). Bacada ve duvarda
+  tırmanırken çapa tırmanışın tepesiyle yükselir (`cam.peak`): başın üstünde 1,8 → 5,9 karo görünür. Ölçüm aracı `npx tsx scripts/kamera-sahne.ts [--hz 60]`
+  (yapay sahneler: merdiven inişi/çıkışı, çukur, baca; `kamera-kadraj.ts` gerçek yollarda dolgu, gizli iniş, baş üstü) ve `tests/camera.test.ts` "atlayış kadrajı".
+- **Kare içinde kayan hedef (21 Aralık 2026, baca fiziği turu).** Kadraj yayı ve yatay yaklaşım hedefi kare boyunca doğrusal ilerler sayar
+  (`springRamp`, `approachRamp`; sabit hedefte `spring`/`approach` ile aynı). Eskiden hedef kare sonundaki değerde sabit sayılıyor, kenardan
+  derin düşüşte 30 Hz kadraj 960 Hz'den bir kare önde gidiyordu (Şırnak masaüstü 17 px; şimdi 14 / 7,7 / 4,2, telefon 8,7 / 5,2 / 3,1). Ön süzgeç
+  (`fty`) düz kaldı: rampalısı İstanbul telefonda 120 Hz farkını büyütüyor. Dash'in ilk karesinde çeviklik karenin dash payıyla karışır (30 Hz'de
+  dash başı kareyi ×3 sayınca 24 px öne gidiyordu); bacada bakış payı söner (`chimK`: duvardan duvara her sekişte yön döndükçe kadraj sağa sola
+  savruluyordu). Bacadaki salınımı `tests/camera.test.ts` `shaftSwings` ölçer: her baca girişindeki ilk oturma sayılmaz.
 - **Kamera telefonda sakin.** Bakış payı ekrana orantılı (`frameShape`), dönüşte yumuşakça kayar (`leadSpring`); ölü bölge
   kameraya değil hedefe uygulanır (`anchor`): ufak adımlar ve eşikte titreyen joystick kadrajı oynatmaz. Joystick'in yön eşiği
   pay ile çalışır (basmak 0,28, bırakmak 0,18). Sarsıntı küçük ekranda orana göre küçülür.

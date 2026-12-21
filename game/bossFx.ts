@@ -8,7 +8,7 @@
  * hale (şehir rengi ne olursa olsun tehlike kırmızısı halka: düşmandaki kırmızı haleyle aynı dil) ve çekirdek (hacimli, dönen
  * ayrıntı). Yerdeki hedefte dıştan içe daralan halka "buraya düşecek" der; yağmur sütununda aşağı akan oklar.
  */
-import { BOSS, airFor, platePoints, type Boss } from './boss'
+import { BOSS, airFor, platePoints, swipeReach, type Boss } from './boss'
 import { cbc } from './colorBlind'
 import type { Projectile } from './sim'
 import type { CityKey } from './types'
@@ -339,25 +339,28 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
       c.stroke()
     }
   }
-  if (b.move === 'swipe') {
-    // savurma bölgesi: yerde kırmızı şerit ve dışa bakan üç şevron (kol/kuyruğun geçeceği yer)
+  if (b.move === 'swipe' || b.move === 'pull') {
+    // savurma ve ısırık bölgesi: yerde kırmızı şerit ve dışa bakan üç şevron (kolun/çenenin geçeceği yer; çift savuruşta iki yan)
+    const hw = ((b.move === 'pull' ? BOSS.pullBite : swipeReach(b)) / 2) * sc
+    const hh = BOSS.swipeH * sc
+    const mid = b.x + b.w / 2
     for (const x of cues) {
-      const hw = (BOSS.swipeReach / 2) * sc
-      const hh = BOSS.swipeH * sc
+      const dir = x >= mid ? 1 : -1
       c.fillStyle = rgba(cbc('#e5484d'), 0.16 + 0.2 * k)
       c.fillRect(X(x) - hw, fy - hh, hw * 2, hh + 1.2 * sc)
       c.strokeStyle = rgba(cbc('#e5484d'), 0.45 + 0.4 * k)
       c.lineWidth = Math.max(1, sc * 0.8)
       c.beginPath()
       for (let i = 0; i < 3; i++) {
-        const ax = X(x) + b.dir * (-hw * 0.5 + i * hw * 0.5) + b.dir * ((t * 18) % 1) * sc
-        c.moveTo(ax - b.dir * 2 * sc, fy - hh * 0.8)
+        const ax = X(x) + dir * (-hw * 0.5 + i * hw * 0.5) + dir * ((t * 18) % 1) * sc
+        c.moveTo(ax - dir * 2 * sc, fy - hh * 0.8)
         c.lineTo(ax, fy - hh * 0.45)
-        c.lineTo(ax - b.dir * 2 * sc, fy - hh * 0.1)
+        c.lineTo(ax - dir * 2 * sc, fy - hh * 0.1)
       }
       c.stroke()
     }
   }
+
   if (b.move === 'summon') {
     // doğuş halkası: içe dönen küçük kıvılcımlar; yanında yürüyüşün yönünü gösteren üç ok (sıra o yana yürüyecek)
     for (const x of cues) {
@@ -684,7 +687,7 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
       sparkle(c, mx + Math.sin(i * 2.4 + t) * b.w * 0.5 * sc, my + (b.h * 0.4 - u * b.h * 1.5) * sc, 1.6 * sc, t * 3 + i, rgba('#ffd9a0', 0.8 * (1 - u)))
     }
   }
-  if (!front && b.move === 'pull' && (b.state === 'warn' || b.state === 'attack')) {
+  if (!front && b.move === 'pull' && b.n === 0 && (b.state === 'warn' || b.state === 'attack')) {
     // içine çekme: menzilin kenarları yerde işaretli, içeride boss'a doğru akan rüzgâr çizgileri (hamle sürdükçe sıklaşır)
     const k = b.state === 'attack' ? 1 : Math.min(1, Math.max(0, 1 - b.timer / BOSS.pullWarn))
     const fy = Y(b.floor - 0.5)

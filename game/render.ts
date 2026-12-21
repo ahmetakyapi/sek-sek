@@ -12346,7 +12346,10 @@ export class Renderer {
       a.swimRot = p.hang ? 0 : hold.rot
       if (p.hang === 2) flowT = Math.min(1, Math.abs(a.cvx) / PHYS.cableMove) * 0.8
     } else if (!p.grounded) {
-      if (p.wallDir !== 0 && p.vy > 0) {
+      // bacada sekerken karşı duvara değilen kısa an duvara yapışma pozuna geçmez (21 Aralık 2026, kullanıcı: "sağ solda üst üste
+      // zıplama daha akıcı olsun"): sekişler arasında gövde bir kare duvara dönüp geri çevriliyor, baca parkuru titriyordu.
+      // Basmayı bırakıp duvarda kayan yapışır (son sekişten `CHIMNEY_CLING` sn sonra)
+      if (p.wallDir !== 0 && p.vy > 0 && a.hopT >= CHIMNEY_CLING) {
         // yüz duvara döner, el ve taban duvara yaslanır (gövde duvardan biraz geri çizilir); kayarken el ve taban
         // duvara sürtünüp titrer, gövde hafifçe sarsılır (saate bağlı)
         mode = 'wall'
@@ -13769,6 +13772,8 @@ const RUN_SQUASH = 0.028
 const DASH_GATHER = 0.045
 /** zıplamada kalkış pozunun süresi (sn) */
 const AIR_LAUNCH = 0.13
+/** bacada son sekişten bu kadar (sn) sonra duvara değen yapışma pozuna geçer: sekişler arası kısa değiş titretmesin */
+const CHIMNEY_CLING = 0.4
 /** yön değişimi: üç çeyreğe dönüş, önden görünüş, yeni yönde açılış (sn) */
 /** how far the torso has come around (0..1 of the first turn phase) by the end of a brake skid */
 const BRAKE_YAW = 0.45

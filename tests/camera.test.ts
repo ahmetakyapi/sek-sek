@@ -6,10 +6,11 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/kamera-sahne'
 import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring, underPath } from '../game/camera'
 import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
-import { SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, settleWindow } from '../scripts/kamera-iz'
+import { CONTEXTS, SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, reversals, settleWindow, type Frame } from '../scripts/kamera-iz'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { platePoints } from '../game/boss'
@@ -444,14 +445,25 @@ describe('dikey: küçük sıçramada sallanmaz, baca ve düşüşte karakteri i
     expect(inChimney(w)).toBe(true)
   })
   const drop = lv(tall(200, (x, y) => (y >= 70 ? '#' : y === 45 && x === 2 ? 'P' : y >= 46 && x < 6 ? '#' : ' ')))
-  it('uzun düşüşte karakterin altında ekranın en az %45 görünür (eskiden %27)', () => {
+  // Değişti (21 Aralık 2026, kullanıcı: "yerin o kadar altını göstermeye gerek yok"): altta görünen pay iniş yerinde biter.
+  // Düşüşte karakterin altında ekranın %45'i görünür ya da (iniş yaklaşınca) iniş yeri ve altındaki en az 2 karo;
+  // kadraj iniş yerinin altındaki dolguya inmez (en çok yürüyüş çizgisindeki kadar dolgu)
+  it('uzun düşüşte karakterin altında ekranın en az %45 görünür (eskiden %27), iniş yerinin altına inilmez', () => {
     for (const hz of [60, 144]) {
       for (const view of [VIEWS.landscape, VIEWS.portrait]) {
-        let minBelow = Infinity
+        let worst = Infinity
+        let fill = 0
         drive(drop, hz, 5, view, (_s, w) => ({ right: w.player.x < 6 * 16 + 4 }), (w, cam) => {
-          if (!w.player.grounded && w.player.vy > 120) minBelow = Math.min(minBelow, cam.y + view[1] - (w.player.y + w.player.h))
+          // düşüş oturunca (kenardan yürüyüp düşerken ilk 0,05 sn'de kadraj henüz inmeye başlıyor)
+          if (w.player.grounded || w.player.vy <= 160) return
+          const below = cam.y + view[1] - (w.player.y + w.player.h)
+          const toLand = 70 * 16 - (w.player.y + w.player.h)
+          worst = Math.min(worst, below / Math.min(view[1] * 0.45, toLand + 2 * 16))
+          fill = Math.max(fill, cam.y + view[1] - 70 * 16)
         })
-        expect(minBelow / view[1], `${hz} Hz ${view}`).toBeGreaterThan(0.45)
+        expect(worst, `${hz} Hz ${view}`).toBeGreaterThan(1)
+        // dinlenme kadrajındaki dolgu: ekranın (1 - çizgi) kadarı
+        expect(fill / view[1], `${hz} Hz ${view} dolgu`).toBeLessThan(1 - frameShape(view[0], view[1]).anchor + 0.05)
       }
     }
   })
@@ -510,14 +522,18 @@ describe('kısa ve geniş ekranda yürüyüş çizgisi aşağıda (telefon yatay
     expect(feetFrac(208, 336)).toBeLessThan(0.52)
     expect(frameShape(385, 217).anchor).toBeCloseTo(frameShape(336, 208).anchor, 2)
   })
-  it('çizgi aşağıdayken de düşüşte karakterin altında ekranın en az %40ı görünür', () => {
+  it('çizgi aşağıdayken de düşüşte karakterin altında ekranın en az %40ı (iniş yaklaşınca iniş yeri ve altındaki 2,5 karo) görünür', () => {
     const drop = lv(tall(200, (x, y) => (y >= 70 ? '#' : y === 45 && x === 2 ? 'P' : y >= 46 && x < 6 ? '#' : ' ')))
     for (const hz of [60, 144]) {
-      let minBelow = Infinity
+      let worst = Infinity
       drive(drop, hz, 5, [450, 208], (_s, w) => ({ right: w.player.x < 6 * 16 + 4 }), (w, cam) => {
-        if (!w.player.grounded && w.player.vy > 120) minBelow = Math.min(minBelow, cam.y + 208 - (w.player.y + w.player.h))
+        // 130 px/sn (eskiden 120; bir fizik adımı sonrası): kadraj artık kare içinde kayan hedefi doğrusal izliyor (`springRamp`),
+        // eskiden hedefi bir kare önden örneklediği için eşik anında 1 px önde görünüyordu (21 Aralık 2026)
+        if (w.player.grounded || w.player.vy <= 130) return
+        const toLand = 70 * 16 - (w.player.y + w.player.h)
+        worst = Math.min(worst, (cam.y + 208 - (w.player.y + w.player.h)) / Math.min(208 * 0.4, toLand + 2.5 * 16))
       })
-      expect(minBelow / 208, `${hz} Hz`).toBeGreaterThan(0.4)
+      expect(worst, `${hz} Hz`).toBeGreaterThan(1)
     }
   })
 })
@@ -863,6 +879,23 @@ describe('landscape frame: small ground strip, calm upward dash', () => {
  * değişimi 34-68 → 22-38; bölüm açılışında kadraj kayması 2-37 px → 0; paralaks katmanı kare adımı hatası 3-4 px → ≤1 px.
  * Eşikler bu ölçümün kalıcı hâlidir (sonradan ölçülenle önceki arasında, sonrakine pay bırakarak).
  */
+/** bacadaki yatay kadraj salınımı (dakikada yön değişimi): her baca ziyaretinin girişteki ilk dönüşü (ortaya oturma) sayılmaz */
+function shaftSwings(f: Frame[], hz: number) {
+  const bit = 1 << CONTEXTS.indexOf('baca')
+  const runs: Frame[][] = []
+  let cur: Frame[] = []
+  for (const q of f) {
+    if (q.dead || q.cut || !(q.tags & bit)) {
+      if (cur.length) runs.push(cur)
+      cur = []
+    } else cur.push(q)
+  }
+  if (cur.length) runs.push(cur)
+  const swings = runs.reduce((n, r) => n + Math.max(0, reversals(r.map((q) => q.x), 1) - 1), 0)
+  const mins = runs.reduce((n, r) => n + r.length, 0) / hz / 60
+  return mins > 0 ? swings / mins : 0
+}
+
 describe('ikinci kamera turu: harekete, engele ve bölüme göre sakin kadraj', () => {
   it('ileri-geri tıkırdatma kadrajı sallamaz (telefonda dakikada 120 yatay yön değişimi → ≤45)', async () => {
     const rec = await SCENARIOS['ileri-geri']()
@@ -879,8 +912,10 @@ describe('ikinci kamera turu: harekete, engele ve bölüme göre sakin kadraj', 
       const ref = replay(sirnak, 960, view)
       for (const hz of [30, 60, 120]) {
         const f = replay(sirnak, hz, view)
-        // bacada dakikada yatay yön değişimi: eskiden 77-90, şimdi ~26
-        if (hz === 60) expect(measure(f, hz, view, 'baca').revX, `${name} baca`).toBeLessThan(45)
+        // bacada dakikada yatay yön değişimi: eskiden 77-90, şimdi ~26. Bacaya girişte kadrajın ortaya bir kez dönmesi salınım
+        // değildir: bacadaki her ziyaretin ilk dönüşü sayılmaz (21 Aralık 2026: sekişler eşitlenip hızlanınca bacada geçen süre
+        // 3,4 sn'ye indi, üç girişin üç dönüşü dakikaya vurulunca 52 görünüyordu; ziyaret başına ilk dönüş dışı 0)
+        if (hz === 60) expect(shaftSwings(f, hz), `${name} baca`).toBeLessThan(45)
         // düşüşte dikey sarsıntı: eski kamera masaüstünde ~17 bin; iniş kuralının çekişi basamak gibi girince 33 bin oldu
         // (inceleme), zamana bağlı rampayla ~17 bin
         if (hz === 60 && name === 'masaustu') expect(measure(f, hz, view, 'dusus').jerkY95, `${name} düşüş`).toBeLessThan(20000)
@@ -1230,5 +1265,39 @@ describe('paralaks katmanları ekran pikseliyle kayar (adım hatası ≤ 1 px)',
     expect(tintCss(tintCss('#c8a490', '#fcecc8', 0.07), '#fcecc8', 0.04)).toBe(`rgba(${exp.join(',')},1)`)
     // saydam renk saydamlığını korur
     expect(tintCss('rgba(255,220,140,0.34)', '#000000', 0.5)).toBe('rgba(128,110,70,0.34)')
+  })
+})
+
+/**
+ * 21 Aralık 2026 (kullanıcı: "kamera bir yerden atlarken çok aşağı iniyor, çok hareket ediyor; alttaki engeli, ineceği yeri
+ * göstermiyor; yerin o kadar altını göstermeye gerek yok; yukarı çıkarken yukarıyı tam göstermiyor"). Yapay sahneler
+ * `scripts/kamera-sahne.ts` (aynı betik sayıları yazar). Önce/sonra masaüstünde: bacada başın üstü 1,8 → ~6 karo, dikenli
+ * çukurun üstünden aynı yüksekliğe atlayışta kadraj ~29 px iniyordu → ~0, 4 karo aşağı inişte iniş yeri ekranın %84'ünde → %80.
+ */
+describe('atlayış kadrajı: aşağı inmez, alttakini ve yukarıyı gösterir', () => {
+  const views: [string, [number, number]][] = [['masaüstü', [341, 214]], ['telefon yatay', [458, 208]], ['telefon dikey', [221, 476]]]
+  it('bacada yükselirken başın üstünde en az 4 karo görünür (eskiden masaüstünde 1,8)', () => {
+    for (const [name, v] of views) for (const hz of [60, 144]) {
+      const c = sceneChimney(v, hz)
+      expect(c.rose, name).toBeGreaterThan(20)
+      expect(c.above, `${name} ${hz} Hz`).toBeGreaterThan(4)
+    }
+  })
+  it('yukarı basamaklara atlarken başın üstünde en az 4 karo görünür', () => {
+    for (const [name, v] of views) expect(sceneUp(v, 60).above, name).toBeGreaterThan(4)
+  })
+  it('dikenli çukurun üstünden aynı yüksekliğe atlayışta kadraj dikeyde oynamaz, diken kadrajda', () => {
+    for (const [name, v] of views) for (const hz of [60, 144]) {
+      const p = scenePit(v, hz)
+      expect(p.deaths, name).toBe(0)
+      expect(p.airMove, `${name} ${hz} Hz`).toBeLessThan(3)
+    }
+  })
+  it('aşağı inişte kadraj inişin altına aşmaz, yer altı dolgusu yürüyüş çizgisindekinden fazla görünmez', () => {
+    for (const [name, v] of views.slice(0, 2)) for (const hz of [60, 144]) {
+      const d = sceneDown(v, hz)
+      expect(d.over, `${name} ${hz} Hz`).toBeLessThan(2)
+      expect(d.fill * 16, `${name} ${hz} Hz dolgu`).toBeLessThan(v[1] * (1 - frameShape(v[0], v[1]).anchor) + 16)
+    }
   })
 })
