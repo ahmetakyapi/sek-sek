@@ -461,9 +461,14 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
       keys.delete(e.code)
       if (e.key === 'Meta') keys.clear()
     }
+    // sekme değişince ya da pencere odağı gidince tuşlar bırakılır ve koşu Mola'ya geçer (21 Aralık 2026, kullanıcı)
     const blur = () => {
       keys.clear()
       latch.forEach((s) => (s.jump = s.dash = s.down = false))
+      if (phase.current === 'run') togglePause()
+    }
+    const hide = () => {
+      if (document.hidden) blur()
     }
     // başlat düğmesinde kalan odak: Enter (dash) ya da Boşluk o düğmeye basmasın
     ;(document.activeElement as HTMLElement | null)?.blur?.()
@@ -471,6 +476,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('blur', blur)
+    document.addEventListener('visibilitychange', hide)
 
     /**
      * Oyun kolları: iki kol takılıysa birincisi 1., ikincisi 2. oyuncunun. Tek kol takılıysa 2. oyuncunun olur: 1. oyuncu
@@ -714,6 +720,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)
+      document.removeEventListener('visibilitychange', hide)
     }
     // co-op bir kez kurulur; yeniden başlatmak için bileşen yeniden bağlanır (key)
     // eslint-disable-next-line react-hooks/exhaustive-deps

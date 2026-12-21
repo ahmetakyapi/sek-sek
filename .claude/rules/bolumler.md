@@ -217,6 +217,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   dönmez (kapının bir karo çevresine evren taşı koyma). Bayrak alınan andaki evren saklanır (`cpRealm`), ölünce o evrende doğulur:
   bayrağı o evrende güvenli yere koy. Gölge Evreni'nde ekran mora çalar (`render.ts` `drawRealmTint`, ön tamponda tek dolgu). Çözücü evreni
   ve kapı kilidini anahtarda sayar, kapıdan geçince dal açar. Kimse sıkışmaz: her evrende oyuncunun bir çıkışı olsun.
+  **Kapı tek karodur** (21 Aralık 2026, kullanıcı: "üst üste gece gündüz çeviren küre tekli olsun"): yürünen satıra tek `0` yaz (gövde ortası o kareye girer); üst üste iki kapı yazma (`tests/mechanics.test.ts` "evren kapısı tek karodur", şehirler ve parkurlar).
   Tepeye dayanan evren taşı duvarı (o evrende katıyken) göğe uzanır, üstünden tırmanılmaz. Dash'li zıplayış düz zeminde 8 karo
   aşar: yanlış evrende atlanmasın istenen evren taşı tarlasında iki katı nokta arası en az 9 karo olsun.
 - `-` kanal teknesi ve `/` tramvay (Avrupa Defteri: Amsterdam, Paris'in Seine kıyısı / Prag, Viyana; `sim.ts` VEHICLE,
@@ -381,7 +382,9 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   karo (3,4,5,6,7,9,12 karolu halat); toplam geçiş ≈ salınım aralığı + atış: 7 karolu halatla **en çok 12-14 karo** boşluk (çözücü 14'ü geçiyor), 5 karoluk ile 9-10 karo.
   Halka karolarından zorunlu yol yapıyorsan boşluğu 12'den geniş yapma (zayıf oyuncu için) ve iki yanda platform en az 3 karo geniş olsun. **Boşluk payı:**
   halatın süpürdüğü sektör (askıdan yarıçap uzunluk, ±54°) ve asılı gövde (14 px) boş olsun; iniş platformunun üstü tutamağın en yüksek yerinden (uzunluk×0,41
-  aşağıda) alçak olmasın. **Çözücü:** `canBranch` asılı durumu (`hang` 4) dal sayar; halatın evresi yakında (uzunluk + 12 karo) 1/20'lik dilimlerle anahtara girer
+  aşağıda) alçak olmasın. **Halat zeminin altına sarkmaz** (21 Aralık 2026, kullanıcı: Porto'nun 9 karoluk halatı "çok uzun diye tutunulmuyor"): tutamağın geçtiği her zeminin
+  üstü, halatın en alt noktasında asılı gövdenin ayağının altında kalır; yoksa kenardan uzanınca asılı gövde taşa girer ve tutunma reddedilir. Askıyı yukarı al ya da halatı kısalt
+  (askı noktası ile kalkış platformunun üstü arası en az uzunluk + 15 px; `tests/mechanics.test.ts` "every city rope" bütün şehirlerde denetler, tutamağın en yükseğinin üstündeki taş duvar sayılır). **Çözücü:** `canBranch` asılı durumu (`hang` 4) dal sayar; halatın evresi yakında (uzunluk + 12 karo) 1/20'lik dilimlerle anahtara girer
   (`solver.ts` `swingKey`, halat yokken boş); zıplama zamanı ~0,1 sn ızgarasında denenir (bekleme makrosu 0,3 sn + zıplama gecikmeleri). Halatlı parça yavaşsa
   halat sayısını azalt (parçada bir iki halat). Köpek halatın çevresinde oturur. Çizim `enemyDraw.ts` `drawSwingRope` (`render.ts` `drawSwingsHD`: hasır halat,
   tavan askısı, ahşap tutamak; halat ara değerli saatten çizilir: titremez); ipuçları: sallanma aralığı soluk noktalar, tutulabilen alan (nabız atan halka,

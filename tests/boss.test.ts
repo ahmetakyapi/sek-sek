@@ -562,14 +562,11 @@ describe('yeni hamleler (18 Aralık 2026): kalkan, yardımcılar, yer sarsıntı
     }
   })
 
-  it('kalkan: işaret, sonra plakalara basılana dek kalkan açık (basış sayılmaz); iki plaka kırar ve boss yorulur', () => {
+  it('kalkan: işaret, sonra tek plaka oyuncuya uzak uçta yanar; boss onun yanına süzülür; basılınca kırılır, boss plakanın yanına düşer ve yorulur', () => {
     const b = fresh(['shield'], 2)
-    const pts = platePoints(b)
-    expect(pts[0]).toBeCloseTo(b.min + BOSS.plateInset)
-    expect(pts[1]).toBeCloseTo(b.max + b.w - BOSS.plateInset)
     const h = hostAt(200, FLOOR - 14)
     wake(b, h)
-    // işaret: kalkan kurulurken en az shieldWarn sn; yorulana dek sayaç
+    // işaret: kalkan kurulurken en az shieldWarn sn
     let warnSecs = 0
     play(b, h, () => {
       if (b.state === 'warn') warnSecs += DT
@@ -577,21 +574,28 @@ describe('yeni hamleler (18 Aralık 2026): kalkan, yardımcılar, yer sarsıntı
     })
     expect(b.shield).toBe(true)
     expect(warnSecs).toBeGreaterThanOrEqual(BOSS.shieldWarn - 0.02)
-    // kalkan açıkken gövde yakar ve yorulmaz
-    expect(b.state).toBe('attack')
-    // sol plakaya basış: tek plaka kırmaz
-    h.player.x = pts[0] - 7
-    play(b, h, () => ((b.plates ?? 0) & 1) === 1, 2)
-    expect(b.plates).toBe(1)
-    expect(b.shield).toBe(true)
+    // oyuncu solda: plaka sağ uçta, tek
+    const pts = platePoints(b)
+    expect(pts).toHaveLength(1)
+    expect(pts[0]).toBeCloseTo(b.max + b.w - BOSS.plateInset)
+    // boss havada plakanın yanına (arena ortası tarafına) süzülür ve orada durur; oyuncuyu izlemez
+    play(b, h, (t) => t > 2.5, 3)
+    expect(b.x + b.w).toBeCloseTo(pts[0] - BOSS.plateBeside, 0)
+    h.player.x = 120
+    play(b, h, (t) => t > 1, 2)
+    expect(b.x + b.w).toBeCloseTo(pts[0] - BOSS.plateBeside, 0)
     expect(b.state).not.toBe('tired')
-    // sağ plaka: kalkan kırılır, boss yorulur, olay gelir
-    h.player.x = pts[1] - 7
+    // plakaya basış: kalkan kırılır, boss yorulur, olay gelir; düşünce plakadaki oyuncunun yanındadır
+    h.player.x = pts[0] - 7
     const n = h.events.length
     play(b, h, () => b.state === 'tired', 2)
     expect(b.state).toBe('tired')
     expect(b.shield).toBe(false)
     expect(h.events.slice(n).some((e) => e.type === 'bossFx' && e.what === 'shieldBreak')).toBe(true)
+    play(b, h, () => b.y >= b.floor - b.h, 2)
+    const gap = h.player.x - (b.x + b.w)
+    expect(gap).toBeGreaterThan(0)
+    expect(gap).toBeLessThan(BOSS.plateBeside + 2)
     // kalkan yokken üstüne basış can götürür
     const s = host(b.x + 4, b.y - 10)
     s.player.vy = 120
@@ -602,7 +606,15 @@ describe('yeni hamleler (18 Aralık 2026): kalkan, yardımcılar, yer sarsıntı
     return hostAt(x, y)
   }
 
-  it('kalkan: plakalara basılmadıkça kalkan hep açık kalır (süre sınırı, sahte yorgunluk yok); yağmur işaretli ve plakadan uzak; kırılınca boss düşerek iner', () => {
+  it('kalkan: plaka oyuncunun öbür yanında; sağdaki oyuncuda sol uçta', () => {
+    const b = fresh(['shield'], 3)
+    const h = hostAt(400, FLOOR - 14)
+    wake(b, h)
+    play(b, h, () => b.state === 'attack')
+    expect(platePoints(b)[0]).toBeCloseTo(b.min + BOSS.plateInset)
+  })
+
+  it('kalkan: plakaya basılmadıkça kalkan hep açık kalır (süre sınırı, sahte yorgunluk yok); yağmur işaretli ve plakadan uzak; kırılınca boss düşerek iner', () => {
     const b = fresh(['shield'], 3)
     const h = hostAt(250, FLOOR - 14)
     wake(b, h)
@@ -615,29 +627,24 @@ describe('yeni hamleler (18 Aralık 2026): kalkan, yardımcılar, yer sarsıntı
       was = b.state
       return false
     }, 20)
-    // 20 sn boyunca: kalkan açık, boss hiç "yorulmaz" (eskiden 9 sn'de havada basılamayan sahte yorgunluk vardı)
+    // 20 sn boyunca: kalkan açık, boss hiç "yorulmaz"
     expect(tired).toBe(false)
     expect(b.shield).toBe(true)
     expect(b.move).toBe('shield')
     expect(b.y).toBeLessThan(b.floor - b.h - 50)
     expect(marks.length).toBeGreaterThan(5)
-    const pts = platePoints(b)
-    for (const cols of marks) for (const x of cols) for (const p of pts) expect(Math.abs(x - p)).toBeGreaterThan(BOSS.plateReach)
+    const [pt] = platePoints(b)
+    for (const cols of marks) for (const x of cols) expect(Math.abs(x - pt)).toBeGreaterThan(BOSS.plateReach)
     // kalkanlı boss'a basış can götürmez (kalkan saldırı gibi yakar)
     const s = hostAt(b.x + 4, b.y - 10)
     s.player.vy = 120
     expect(touchBoss(b, s)).not.toBe('hit')
     expect(b.hp).toBe(4)
-    // ilk plaka olay verir, ikincisi kırar: boss havadan düşer, yorgunluk düşüşü de kapsar
-    h.player.x = pts[0] - 7
-    const n = h.events.length
-    play(b, h, () => ((b.plates ?? 0) & 1) === 1, 4)
-    expect(h.events.slice(n).some((e) => e.type === 'bossFx' && e.what === 'plate')).toBe(true)
-    h.player.x = pts[1] - 7
+    // plaka kırar: boss havadan düşer, yorgunluk düşüşü de kapsar
+    h.player.x = pt - 7
     play(b, h, () => b.state === 'tired', 4)
     expect(b.y).toBeLessThan(b.floor - b.h - 50)
-    const span = b.timer
-    expect(span).toBeGreaterThan(BOSS.tired.shield)
+    expect(b.timer).toBeGreaterThan(BOSS.tired.shield)
     let fall = 0
     play(b, h, () => {
       fall += DT
@@ -650,11 +657,10 @@ describe('yeni hamleler (18 Aralık 2026): kalkan, yardımcılar, yer sarsıntı
 
   it('kalkan: kırılıp düşerken vurulan boss havada asılı kalmaz, yere iner', () => {
     const b = fresh(['shield'], 3)
-    const pts = platePoints(b)
-    const h = hostAt(pts[0] - 7, FLOOR - 14)
+    const h = hostAt(200, FLOOR - 14)
     wake(b, h)
-    play(b, h, () => ((b.plates ?? 0) & 1) === 1, 4)
-    h.player.x = pts[1] - 7
+    play(b, h, () => b.state === 'attack', 3)
+    h.player.x = platePoints(b)[0] - 7
     play(b, h, () => b.state === 'tired', 4)
     expect(b.y).toBeLessThan(b.floor - b.h - 20)
     const s = hostAt(b.x + 4, b.y - 10)
@@ -665,58 +671,73 @@ describe('yeni hamleler (18 Aralık 2026): kalkan, yardımcılar, yer sarsıntı
     expect(b.y).toBe(b.floor - b.h)
   })
 
-  it('kalkan: işaret sürerken plakada duran oyuncu kalkanı yarılamaz; plaka ancak kalkan kurulunca sayılır', () => {
+  it('kalkan: işaret sürerken plakada duran oyuncu kalkanı kıramaz; plaka ancak kalkan kurulunca sayılır', () => {
     const b = fresh(['shield'], 3)
-    const pts = platePoints(b)
-    const h = hostAt(pts[0] - 7, FLOOR - 14)
+    const h = hostAt(200, FLOOR - 14)
     wake(b, h)
+    play(b, h, () => b.state === 'warn', 3)
+    h.player.x = platePoints(b)[0] - 7
     let early = 0
     play(b, h, () => {
-      if (b.state === 'warn' && b.y > b.floor - BOSS.shieldHover - b.h + 1) early |= b.plates ?? 0
+      if (b.y > b.floor - BOSS.shieldHover - b.h + 1) early |= b.plates ?? 0
       return b.y <= b.floor - BOSS.shieldHover - b.h + 1
     }, 4)
     expect(early).toBe(0)
-    play(b, h, () => ((b.plates ?? 0) & 1) === 1, 1)
-    expect(b.plates).toBe(1)
+    play(b, h, () => b.state === 'tired', 1)
+    expect(b.state).toBe('tired')
   })
 
-  it('yardımcılar: iki yaratık iki uçta işaretle doğar, oyuncuya yürür; ikisi ölünce boss hemen yorulur', () => {
+  it('yürüyüş: yaratıklar oyuncuya uzak uçta tek halkadan sırayla çıkar, düz yürür (kovalamaz), karşı uçta gömülür; sıra geçince boss yorulur', () => {
     const b = fresh(['summon'], 3)
     const h = hostAt(200, FLOOR - 14)
     wake(b, h)
     let spots: number[] = []
+    let warn = 0
     play(b, h, () => {
       if (b.state === 'warn' && b.cols) spots = [...b.cols]
-      return b.state === 'attack'
+      if (b.state === 'warn' && !h.projectiles.length) warn += DT
+      return h.projectiles.some((q) => q.kind === 'minion')
     })
+    expect(warn).toBeGreaterThanOrEqual(BOSS.warnMin)
+    // tek halka, oyuncuya uzak (sağ) uçta
+    expect(spots).toHaveLength(1)
+    expect(spots[0]).toBeGreaterThan(300)
+    // sıra: kademe 3'te üç yaratık, aynı yerden, aralıkla
+    const born: number[] = [0]
+    const seen = new Set(h.projectiles)
+    play(b, h, (t) => {
+      for (const q of h.projectiles) if (q.kind === 'minion' && !seen.has(q)) {
+        seen.add(q)
+        born.push(t)
+        expect(Math.abs(q.x + q.w / 2 - spots[0])).toBeLessThan(2)
+      }
+      return b.state === 'attack'
+    }, 5)
+    expect(born).toHaveLength(BOSS.summonCount[2])
+    for (let k = 1; k < born.length; k++) expect(born[k] - born[k - 1]).toBeCloseTo(BOSS.summonGap, 1)
+    // hepsi aynı yöne (oyuncuya doğru, sola) düz yürür; oyuncu yer değiştirince yön değişmez
+    h.player.x = 420
+    play(b, h, (t) => t > 0.3, 1)
+    for (const q of h.projectiles.filter((q) => q.kind === 'minion')) expect(q.vx).toBeLessThan(0)
+    // kimse ezmezse karşı uca varıp gömülürler, boss o anda yorulur
+    const t = play(b, h, () => b.state === 'tired', 10)
+    expect(b.state).toBe('tired')
+    expect(t).toBeLessThan(6)
+    expect(h.projectiles.some((q) => q.kind === 'minion' && (q.life ?? 1) > 0)).toBe(false)
+  })
+
+  it('yürüyüş: sıradakiler ezilirse boss hemen yorulur; kademe 2 iki yaratık', () => {
+    const b = fresh(['summon'], 2)
+    const h = hostAt(400, FLOOR - 14)
+    wake(b, h)
+    play(b, h, () => b.state === 'attack', 5)
     const ms = h.projectiles.filter((q) => q.kind === 'minion')
-    expect(ms).toHaveLength(2)
-    expect(spots).toHaveLength(2)
-    expect(ms.map((q) => q.x + q.w / 2).sort((p, q) => p - q)).toEqual(spots)
-    // oyuncuya doğru yürürler
-    play(b, h, (t) => t > 0.5, 1)
-    const [l, r] = ms.sort((p, q) => p.x - q.x)
-    expect(l.vx).toBeGreaterThan(0)
-    expect(r.vx).toBeLessThan(0)
-    // süre dolmadan ikisi de ezilirse (ömür 0) boss yorulur ve ortada yaratık kalmaz
+    expect(ms).toHaveLength(BOSS.summonCount[1])
+    // sağdaki oyuncu: sıra soldan çıkıp sağa yürür
+    for (const q of ms) expect(q.vx).toBeGreaterThan(0)
     for (const q of ms) q.life = 0
     play(b, h, () => b.state === 'tired', 1)
     expect(b.state).toBe('tired')
-    expect(h.projectiles.filter((q) => q.kind === 'minion' && (q.life ?? 1) > 0)).toHaveLength(0)
-  })
-
-  it('yardımcılar: ezilmezlerse süre dolunca kaybolur, boss o anda yorulur', () => {
-    const b = fresh(['summon'], 2)
-    const h = hostAt(200, FLOOR - 14)
-    wake(b, h)
-    let born = -1
-    const t = play(b, h, (t0) => {
-      if (born < 0 && b.state === 'attack') born = t0
-      return b.state === 'tired'
-    })
-    expect(b.state).toBe('tired')
-    expect(t - born).toBeGreaterThanOrEqual(BOSS.summonLife - 0.05)
-    expect(h.projectiles.some((q) => q.kind === 'minion' && (q.life ?? 1) > 0)).toBe(false)
   })
 
   it('yer sarsıntısı: işaret ≥ 0,6 sn, parçalar arası boşluk var, tehlike işaretlenen yere iner; sahanlıktaki oyuncu değmez', () => {

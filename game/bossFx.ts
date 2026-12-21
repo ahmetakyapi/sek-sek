@@ -359,12 +359,29 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     }
   }
   if (b.move === 'summon') {
-    // doğuş halkaları: içe dönen küçük kıvılcımlar
+    // doğuş halkası: içe dönen küçük kıvılcımlar; yanında yürüyüşün yönünü gösteren üç ok (sıra o yana yürüyecek)
     for (const x of cues) {
       for (let i = 0; i < 4; i++) {
         const a = t * 5 + (i * Math.PI) / 2
         sparkle(c, X(x) + Math.cos(a) * 6 * sc, fy - 4 * sc + Math.sin(a) * 2.4 * sc, 1.8 * sc, a, rgba('#fff0c8', 0.5 + 0.4 * k))
       }
+      const d = b.aux || 1
+      for (let i = 0; i < 3; i++) {
+        const u = (t * 1.4 + i / 3) % 1
+        const ax = X(x + d * (12 + u * 40))
+        c.globalAlpha = Math.min(1, (1 - u) * 1.4) * (0.6 + 0.4 * k)
+        c.fillStyle = rgba('#ffe6a8', 0.95)
+        c.strokeStyle = rgba('#4a3418', 0.8)
+        c.lineWidth = Math.max(1, sc * 0.6)
+        c.beginPath()
+        c.moveTo(ax + d * 3 * sc, fy - 3 * sc)
+        c.lineTo(ax - d * 1.5 * sc, fy - 6 * sc)
+        c.lineTo(ax - d * 1.5 * sc, fy)
+        c.closePath()
+        c.fill()
+        c.stroke()
+      }
+      c.globalAlpha = 1
     }
   }
   for (const x of cues) target(c, X(x), fy, sc, t, k)
@@ -444,7 +461,7 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       // oyuncak asker, Dev Seta yavru mantar…; `drawMinion`). Çağrıldığı an yerden yükselir (yalnız görünüm, kutu aynı), yürüdükçe
       // seker, kırmızı hale ve üstünde "bas" oku taşır
       const d = Math.sign(q.vx) || 1
-      const age = BOSS.summonLife + 1 - (q.life ?? 0)
+      const age = BOSS.summonLife - (q.life ?? 0)
       const rise = Math.min(1, Math.max(0, age / 0.28))
       const out = 1 - (1 - rise) * (1 - rise)
       const hop = rise < 1 ? 0 : Math.abs(Math.sin(t * 9 + seed)) * 1.6
@@ -700,43 +717,48 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
   }
   if (b.move === 'shield' && b.shield) {
     if (!front) {
-      // plakalar yerde: basılan yanık (altın), basılmayan soluk halka + yukarı ok
+      // tek plaka yerde (soluk mavi, nabız atan, üstünde aşağı ok) ve plakadan havadaki boss'a uzanan ışık bağı: "buna basarsan iner".
+      // Bağ boss'un kalkanına bağlanır, kesik çizgiler plakadan yukarı akar
       const fy = Y(b.floor - 0.5)
-      platePoints(b).forEach((x, i) => {
-        const on = ((b.plates ?? 0) >> i) & 1
-        const pulse = 0.5 + 0.5 * Math.sin(t * 8 + i * 1.7)
-        const px = X(x)
-        const hw = (BOSS.plateReach - 2) * sc
-        c.fillStyle = on ? rgba('#ffd36a', 0.85) : rgba('#7ad8ff', 0.25 + 0.2 * pulse)
-        c.strokeStyle = on ? 'rgba(90,60,10,0.9)' : 'rgba(30,50,80,0.85)'
-        c.lineWidth = Math.max(1, sc * 0.8)
-        c.beginPath()
-        c.roundRect(px - hw, fy - 2.2 * sc, hw * 2, 3.2 * sc, 1.2 * sc)
-        c.fill()
-        c.stroke()
-        if (!on) {
-          // basılmamış plaka: üstünde aşağı bakan ok
-          const ay = fy - (9 + 2 * Math.sin(t * 7)) * sc
-          c.fillStyle = rgba('#e8f8ff', 0.92)
-          c.beginPath()
-          c.moveTo(px, ay + 4 * sc)
-          c.lineTo(px - 3 * sc, ay)
-          c.lineTo(px + 3 * sc, ay)
-          c.closePath()
-          c.fill()
-        }
-      })
+      const [x] = platePoints(b)
+      const pulse = 0.5 + 0.5 * Math.sin(t * 8)
+      const px = X(x)
+      const hw = (BOSS.plateReach - 2) * sc
+      const top = Y(b.y + b.h)
+      const bx = X(b.x + b.w / 2)
+      c.strokeStyle = rgba('#9fe3ff', 0.25 + 0.25 * pulse)
+      c.lineWidth = Math.max(1, sc * 0.9)
+      c.setLineDash([3 * sc, 3 * sc])
+      c.lineDashOffset = (t * 18 * sc) % (6 * sc)
+      c.beginPath()
+      c.moveTo(px, fy - 2 * sc)
+      c.quadraticCurveTo(px, (fy + top) / 2, bx, top)
+      c.stroke()
+      c.setLineDash([])
+      c.fillStyle = rgba('#7ad8ff', 0.3 + 0.25 * pulse)
+      c.strokeStyle = 'rgba(30,50,80,0.85)'
+      c.lineWidth = Math.max(1, sc * 0.8)
+      c.beginPath()
+      c.roundRect(px - hw, fy - 2.2 * sc, hw * 2, 3.2 * sc, 1.2 * sc)
+      c.fill()
+      c.stroke()
+      const ay = fy - (9 + 2 * Math.sin(t * 7)) * sc
+      c.fillStyle = rgba('#e8f8ff', 0.92)
+      c.beginPath()
+      c.moveTo(px, ay + 4 * sc)
+      c.lineTo(px - 3 * sc, ay)
+      c.lineTo(px + 3 * sc, ay)
+      c.closePath()
+      c.fill()
     } else {
-      // kalkan baloncuğu: yarı saydam, kenarda parlak yay, içte soluk beyaz; bir plakaya basılınca çatlar ve hafifçe titrer
-      const half = ((b.plates ?? 0) & 3) === 1 || ((b.plates ?? 0) & 3) === 2
-      const wob = half ? Math.sin(t * 30) * 0.35 : 0
+      // kalkan baloncuğu: yarı saydam, kenarda parlak yay, içte soluk beyaz
       const r = Math.max(b.w, b.h) * 0.85 * sc
       const g = c.createRadialGradient(mx - r * 0.3, my - r * 0.35, r * 0.1, mx, my, r)
       g.addColorStop(0, 'rgba(240,250,255,0.35)')
       g.addColorStop(1, 'rgba(110,190,255,0.16)')
       c.fillStyle = g
       c.beginPath()
-      c.arc(mx + wob * sc, my, r, 0, Math.PI * 2)
+      c.arc(mx, my, r, 0, Math.PI * 2)
       c.fill()
       c.strokeStyle = 'rgba(210,240,255,0.8)'
       c.lineWidth = Math.max(1.5, sc * 1.1)
@@ -744,22 +766,8 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
       c.strokeStyle = 'rgba(255,255,255,0.7)'
       c.lineWidth = Math.max(1, sc * 0.9)
       c.beginPath()
-      c.arc(mx + wob * sc, my, r * 0.82, Math.PI * 1.15, Math.PI * 1.55)
+      c.arc(mx, my, r * 0.82, Math.PI * 1.15, Math.PI * 1.55)
       c.stroke()
-      if (half) {
-        // çatlak: basılan plakanın yanından merkeze doğru kırık çizgi (yarısı kırıldı)
-        const side = (b.plates ?? 0) & 1 ? -1 : 1
-        c.strokeStyle = 'rgba(255,255,255,0.85)'
-        c.lineWidth = Math.max(1, sc * 0.8)
-        c.beginPath()
-        c.moveTo(mx + side * r * 0.98, my - r * 0.12)
-        c.lineTo(mx + side * r * 0.62, my + r * 0.05)
-        c.lineTo(mx + side * r * 0.48, my - r * 0.22)
-        c.lineTo(mx + side * r * 0.2, my - r * 0.08)
-        c.moveTo(mx + side * r * 0.62, my + r * 0.05)
-        c.lineTo(mx + side * r * 0.5, my + r * 0.36)
-        c.stroke()
-      }
     }
   }
   c.restore()

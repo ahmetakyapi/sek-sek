@@ -561,6 +561,26 @@ describe('alttaki yol kadrajda (20 Aralık 2026, kullanıcı: "aşağıda bir ş
     const s = settle(ledge(true), 208, 336)
     expect(s.feet).toBeLessThan(0.5)
   })
+  /** 120 sütun: karakter yüksek bir sekide (zemin 22. satır), hemen yanında üstü açık bir çukur, dibinde (27. satır) diken */
+  const pit = () => {
+    const rows = Array.from({ length: 40 }, () => ' '.repeat(120).split(''))
+    for (let x = 0; x < 120; x++) for (let y = 28; y < 40; y++) rows[y][x] = '#'
+    for (let x = 0; x < 20; x++) for (let y = 22; y < 28; y++) rows[y][x] = '#'
+    for (let x = 20; x < 120; x++) rows[27][x] = '^'
+    rows[21][12] = 'P'
+    return rows.map((r) => r.join(''))
+  }
+  it('aşağıdaki diken üstü açık da olsa kadrajda (21 Aralık 2026, kullanıcı: "engeller daha gözükmeli")', () => {
+    for (const [vw, vh] of [[450, 208], [385, 217]]) {
+      const s = settle(pit(), vw, vh)
+      expect(s.under, `${vw}x${vh}`).toBe(5 * 16)
+      // dikenin tepesi ekranın içinde (eskiden çizgi %73,5'te, diken ekranın altında)
+      expect((27 * 16 - s.cam.y) / vh, `${vw}x${vh}`).toBeLessThan(0.92)
+    }
+    // dikensiz aynı çukur (dibi düz zemin) kadrajı oynatmaz
+    const plain = pit().map((r) => r.replace(/\^/g, ' '))
+    expect(settle(plain, 450, 208).under).toBe(0)
+  })
 })
 
 /**
@@ -662,7 +682,7 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
     }
   })
 
-  it('kalkan açıkken kadraj iki plakayı da gösterir (oyuncu plakayı ekran dışında aramaz)', () => {
+  it('kalkan açıkken kadraj oyuncuyu ve plakayı birlikte gösterir (oyuncu plakayı ekran dışında aramaz)', () => {
     const w = new World(LEVELS[0])
     if (!w.boss) return
     const b = w.boss
@@ -670,14 +690,19 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
     b.move = 'shield'
     b.shield = true
     const vw = 600
-    const [l, r] = platePoints(b)
-    for (const at of [l, (l + r) / 2, r]) {
-      w.player.x = at - w.player.w / 2
-      b.x = at - b.w / 2
-      const [tx] = bossFrame(w, vw, 340)!
-      if (r - l + 80 > vw) continue
-      expect(l, `${at}`).toBeGreaterThanOrEqual(tx)
-      expect(r, `${at}`).toBeLessThanOrEqual(tx + vw)
+    for (const side of [0, 1]) {
+      b.aux = side
+      const [x] = platePoints(b)
+      for (const at of [b.min + 10, (b.min + b.max) / 2, b.max]) {
+        w.player.x = at - w.player.w / 2
+        b.x = b.min
+        const [tx] = bossFrame(w, vw, 340)!
+        if (Math.abs(x - at) + 80 > vw) continue
+        expect(x, `${side} ${at}`).toBeGreaterThanOrEqual(tx)
+        expect(x, `${side} ${at}`).toBeLessThanOrEqual(tx + vw)
+        expect(at, `${side} ${at}`).toBeGreaterThanOrEqual(tx)
+        expect(at, `${side} ${at}`).toBeLessThanOrEqual(tx + vw)
+      }
     }
   })
 

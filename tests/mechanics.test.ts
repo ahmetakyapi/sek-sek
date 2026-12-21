@@ -3,6 +3,7 @@ import { ALL_LEVELS, LEVELS, bossLevel } from '../game/levels'
 import { AIR, AUNT, BAMBOO, BELT, CHASE, CHIMNEY, FUNI, SWING, KITE, DRAW_CYCLE, EMPTY, FIRE_ESCAPE, ROPE, GEAR, WALTZ, gearPhase, waltzPhase, VEHICLE, drawPhase, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve, key as stateKey } from '../scripts/solver'
 import { mirrorLevel } from '../game/mirror'
+import { ALL_CHALLENGES } from '../game/challenges'
 import { SEESAW, BEAM, World as BeamWorld, snapshot as beamSnapshot, restore as beamRestore } from '../game/sim'
 import { T, emptyInput, type Input } from '../game/types'
 
@@ -1363,6 +1364,12 @@ describe('kanat halkası (9)', () => {
 })
 
 describe('evren kapısı (0) ve evren taşları ( )', () => {
+  it('evren kapısı tek karodur: üst üste iki kapı yok (21 Aralık 2026, kullanıcı: "üst üste gece gündüz çeviren küre tekli olsun")', () => {
+    const maps = [...ALL_LEVELS.map((l) => [l.id, l.map] as const), ...ALL_CHALLENGES.filter((c) => c.map).map((c) => [c.id, c.map!] as const)]
+    for (const [id, m] of maps)
+      for (let y = 1; y < m.length; y++)
+        for (let x = 0; x < m[y].length; x++) if (m[y][x] === '0') expect(m[y - 1][x], `${id} (${x}, ${y})`).not.toBe('0')
+  })
   // gölge taşından köprü: Gün Evreni'nde çukurun üstü boş, kapıdan geçince köprü belirir; güneş taşı duvarı kaybolur
   const map = [
     '                 (            ',
@@ -2567,6 +2574,26 @@ describe('swinging rope (ö Ö; Kopenhag, Cartagena)', () => {
     hold(w)
     step(w, 4)
     expect(w.player.dead).toBe(false)
+  })
+  it('every city rope hangs its rider above the floors it swings over (Porto 21 Dec 2026: a 9-cell rope dipped below the ledges and could not be grabbed)', () => {
+    // a floor the handle passes over must lie below the hanging body at the rope's lowest point; a floor above the handle's
+    // highest point is a wall the rope swings into (the rider slips off there), not a floor
+    for (const lv of ALL_LEVELS) {
+      if (!lv.map.some((r) => /[öÖ]/.test(r))) continue
+      const w = new World(lv)
+      for (const s of w.swings) {
+        const feet = s.y + s.len + SWING.hang + w.player.h
+        const high = s.y + s.len * Math.cos(SWING.amp)
+        const span = s.len * Math.sin(SWING.amp)
+        for (let x = s.x - span; x <= s.x + span; x += 4) {
+          const tx = Math.floor(x / T)
+          let ty = Math.floor(s.y / T) + 1
+          while (ty < w.rows && !w.isSolid(tx, ty)) ty++
+          if (ty >= w.rows || ty * T < high) continue
+          expect(ty * T - feet, `${lv.id} rope at column ${Math.floor(s.x / T)} over column ${tx}`).toBeGreaterThanOrEqual(0)
+        }
+      }
+    }
   })
   it('the solver crosses the 14-tile pit by rope; with no rope the pit is impassable', () => {
     expect(solve(map(), { exitOnly: true, budget: 20000 }).won).toBe(true)

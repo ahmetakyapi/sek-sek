@@ -101,7 +101,7 @@ export const SOLVER_TIME: Record<string, number> = {
   floransa: 120.2, // sum of per-part solver replays (whole-map solver-time.ts timed out under machine load)
   salzburg: 123, // npx tsx scripts/solver-time.ts salzburg
   bergen: 99.5, // npx tsx scripts/solver-time.ts bergen
-  porto: 130.7, // npx tsx scripts/solver-time.ts porto
+  porto: 120.7, // npx tsx scripts/solver-time.ts porto (21 Aralık 2026 halat kısaldı: 130.7 → 120.7)
   montevideo: 127, // npx tsx scripts/solver-time.ts montevideo (126.4)
   oaxaca: 127, // sum of per-part solver times (21+17+25+19+20+25); full-map exitOnly search does not converge
   vancouver: 130.0, // npx tsx scripts/solver-time.ts vancouver
@@ -200,7 +200,7 @@ export const BOSS_TIME: Record<string, number> = {
   kopenhag: 28, // bossbot "insan paylı"
   dubrovnik: 28,
   sevilla: 28, // npx tsx scripts/bossbot.ts sevilla ("insan paylı")
-  krakov: 41, // npx tsx scripts/bossbot.ts krakov ("insan paylı"; 21 Aralık 2026 kalkan süre sınırı kalktı: 29 → 41)
+  krakov: 30, // npx tsx scripts/bossbot.ts krakov ("insan paylı"; 21 Aralık 2026 kalkan tek plakaya indi: 41 → 30)
   quebec: 29, // npx tsx scripts/bossbot.ts quebec ("insan paylı")
   cartagena: 41, // npx tsx scripts/bossbot.ts cartagena ("insan paylı")
   valparaiso: 27, // npx tsx scripts/bossbot.ts valparaiso ("insan paylı")
@@ -212,7 +212,7 @@ export const BOSS_TIME: Record<string, number> = {
   bergen: 21, // npx tsx scripts/bossbot.ts bergen ("insan paylı")
   porto: 32, // npx tsx scripts/bossbot.ts porto ("insan paylı")
   montevideo: 20, // npx tsx scripts/bossbot.ts montevideo (insan paylı 20 sn)
-  oaxaca: 40, // npx tsx scripts/bossbot.ts oaxaca ("insan paylı")
+  oaxaca: 25, // npx tsx scripts/bossbot.ts oaxaca ("insan paylı"; 21 Aralık 2026 yaratıklar sıra hâlinde yürür: 40 → 25)
   vancouver: 22, // npx tsx scripts/bossbot.ts vancouver ("insan paylı")
   sanghay: 20, // npx tsx scripts/bossbot.ts sanghay ("insan paylı")
   varanasi: 22, // npx tsx scripts/bossbot.ts varanasi ("insan paylı")

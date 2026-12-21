@@ -161,15 +161,24 @@ export default function Race({
       keys.delete(e.code)
       if (e.key === 'Meta') keys.clear()
     }
+    // sekme değişince ya da pencere odağı gidince tuşlar bırakılır ve yarış Mola'ya geçer (21 Aralık 2026, kullanıcı)
     const blur = () => {
       keys.clear()
       sides.current.forEach((s) => (s.jumpLatch = s.dashLatch = s.downLatch = false))
+      if (phase.current === 'run') {
+        phase.current = 'pause'
+        setPaused(true)
+      }
+    }
+    const hide = () => {
+      if (document.hidden) blur()
     }
     ;(document.activeElement as HTMLElement | null)?.blur?.()
     if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __race: unknown }).__race = () => sides.current.map((x) => x.world)
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('blur', blur)
+    document.addEventListener('visibilitychange', hide)
 
     const sample = (i: number): Input => {
       const s = sides.current[i]
@@ -277,6 +286,7 @@ export default function Race({
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)
+      document.removeEventListener('visibilitychange', hide)
     }
     // yarış bir kez kurulur; tur değişince bileşen yeniden bağlanır (key)
     // eslint-disable-next-line react-hooks/exhaustive-deps

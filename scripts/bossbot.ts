@@ -82,20 +82,17 @@ function score(w: World, hp0: number, deaths0: number): number {
   let s = (hp0 - hpSum(w)) * 600
   const b = target(w)
   if (!b) return s + 600
-  // kalkan açıkken (shield): basılamaz; plakalara git (yanmayan en yakın plaka), kırılınca yorgun boss'a basılır
+  // kalkan açıkken (shield): basılamaz; plakaya git, kırılınca yorgun boss'a basılır
   if (b.shield) {
-    const cx = p.x + p.w / 2
-    const open = platePoints(b).filter((_, i) => !((b.plates ?? 0) & (1 << i)))
-    const near = open.length ? Math.min(...open.map((x) => Math.abs(cx - x))) : 0
-    s -= near * 5
-    s += (2 - open.length) * 2500
+    // plaka oyuncuya uzak uçtadır: mesafe cezası bir vuruşun ödülünü (600) geçmesin, yoksa kalkandan hemen önceki yorgunlukta
+    // basmak, uzak plakaya düşen puan yüzünden kötü görünür
+    const [x] = platePoints(b)
+    s -= Math.abs(p.x + p.w / 2 - x) * 1.2
     for (const q of w.projectiles) if (Math.abs(q.x - p.x) < 20 && Math.abs(q.y - p.y) < 28) s -= 30
     return s
   }
-  // kalkan kırıldı: iki plakanın ödülü korunur (yoksa kırmak, plakada beklemekten düşük puan alır)
-  if (b.move === 'shield' && (b.state === 'tired' || b.state === 'hurt')) s += 5000
-  // yardımcılar (summon): öldürülen ödüllü
-  s += w.projectiles.filter((q) => q.kind === 'minion' && (q.life ?? 1) <= 0).length * 40
+  // kalkan kırıldı: plakanın ödülü korunur (yoksa kırmak, plakada beklemekten düşük puan alır)
+  if (b.move === 'shield' && (b.state === 'tired' || b.state === 'hurt')) s += 2500
   // ikinci boss da varsa: öbürünün saldırısından uzak dur
   for (const o of alive(w)) if (o !== b && o.state !== 'tired' && o.state !== 'sleep') s -= Math.max(0, 48 - Math.abs(p.x + p.w / 2 - (o.x + o.w / 2))) * 0.8
   const dx = Math.abs(p.x + p.w / 2 - (b.x + b.w / 2))
@@ -108,6 +105,13 @@ function score(w: World, hp0: number, deaths0: number): number {
   if (b.state === 'tired' && !b.hidden) s -= dx * 2 + Math.max(0, p.y + p.h - Math.max(b.y, b.floor - b.h)) * 0.5
   else if (b.state !== 'hurt') s -= Math.abs(dx - 64) * 0.4
   for (const q of w.projectiles) if (Math.abs(q.x - p.x) < 20 && Math.abs(q.y - p.y) < 28) s -= 30
+  // yürüyen yaratık (summon): yaklaşan yaratığın önünde yerde durma; insan gibi erkenden zıpla ya da aradaki boşlukta bekle
+  // (insan paylı bot kararı 0,15 sn geç uygular: 205 px/sn kapanışta son anda zıplamak yetişmez)
+  for (const q of w.projectiles) {
+    if (q.kind !== 'minion' || !q.vx) continue
+    const d = (p.x + p.w / 2 - (q.x + q.w / 2)) * Math.sign(q.vx)
+    if (d > 0 && d < 56 && p.y + p.h >= q.y) s -= (56 - d) * 2
+  }
   return s
 }
 

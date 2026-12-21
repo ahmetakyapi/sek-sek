@@ -408,6 +408,8 @@ export const UI_EN: Record<string, string> = {
   'Kartpostal': 'Postcard',
   'Skor': 'Score',
   'Boss Rush': 'Boss Rush',
+  'Boss Hamlesi': 'Boss Move',
+  'Yeni Mekanik': 'New Mechanic',
   'Önce {n} Boss Yen': 'Defeat {n} Bosses First',
   'Boss {i}/{n}': 'Boss {i}/{n}',
   'GÜNÜN ŞEHRİ': 'CITY OF THE DAY',

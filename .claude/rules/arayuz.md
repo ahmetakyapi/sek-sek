@@ -191,6 +191,13 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 
 ## Oyun içi HUD ve dokunmatik düğmeler (5 Aralık 2026, kullanıcı)
 
+- **İlk karşılaşma kartı (21 Aralık 2026, kullanıcı: "ilk gördüğümüz yerlerde anlatmalı, mesela ışın çıkınca; bossdaki butonları da anlatmak lazım").**
+  Bir mekanik ekrana ilk kez girince ya da bir boss hamlesi ilk kez başlayınca HUD'un altında kısa kart çıkar: "Yeni Mekanik · Işık Huzmesi" /
+  "Boss Hamlesi · Kalkan" ve tek cümle ne yapılacağı (`game/tips.ts`: `MECH_TIPS` karo karakterinden, `BOSS_TIPS` her `BossMove` için; TR + EN
+  aynı kayıtta). Oyun durmaz; kart 4,5-7,5 sn kalır (`tipMs`), aynı anda tek kart, boss'un üç adımlı koçunun (`coach`) yerine geçer. Her kart oyuncu
+  başına bir kez: kayıtta `tips` (buluta gider, birleşimi bileşim, `cleanTips` bilinmeyeni atar). Yeni mekanik ya da boss hamlesi eklenince
+  kartını da yaz (`tests/tips.test.ts` her kartın bir haritada karşılığı olmasını ve TR/EN'i bekler).
+
 - **Telefonda HUD sade.** Hep görünen şey çok yer kaplamaz: dar (`max-width: 639px`) ya da alçak (`max-height: 500px`, yatay
   telefon) ekranda kartlar 32 px'lik ince, yarı saydam şerittir; portre ve zorluk gizlenir (`.hud-extra`), plaka + şehir adı (tek satır,
   kullanıcı isteği) + hatıra + düşüş + süre kalır. Mola düğmesi 32 px görünür, dokunma alanı 44 px (`::after`). HUD'a yeni bir şey eklersen telefonda
@@ -244,6 +251,10 @@ Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yan�
   kesilen her şey düzeltilir. `sr-only` öğeler yanlış alarmdır.
 
 ## Mola paneli (11 Aralık 2026, kullanıcı: "daha güzel premium bir menü", "sağdaki menüde boşluk durmasın")
+
+- **Odak gidince Mola (21 Aralık 2026, kullanıcı: "sekme değişince de oyun duraklatma menüsüne geçsin").** Sekme gizlenince (`visibilitychange`), uygulama
+  arka plana geçince ya da pencere odağını kaybedince (`blur`, alt-tab) koşu Mola'ya geçer, basılı tuşlar bırakılır (`Game.tsx` `away`); Mola'dan dönüşün 3-2-1 sayımı
+  sürüyorsa durur, oyuncu dönünce Devam Et'e kendisi basar. Co-op ve Yan Yana Yarış da kendi molasına geçer (`Coop.tsx`, `Race.tsx` `blur`/`hide`).
 
 - Panel `.mola` sınıfı taşır; görünüş `globals.css` sonundaki `.mola` bloğunda (katman dışı): öbekler `.mola-card` (14 px köşe, koyu cam
   yüzey, 1 px tonlu kenar, üstte ince parıltı), düğmeler yuvarlak ve yumuşak gölgeli, Ana Menü `.mola-home` (altın ton), sıkı ayar

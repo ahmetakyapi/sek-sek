@@ -5243,3 +5243,16 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 @media (prefers-reduced-motion: reduce) {
   .flow-chip { animation: none; }
 }
+
+/* ilk karşılaşma kartı (game/tips.ts, Game.tsx): süzülerek gelir, okunacak süre durur, söner; süre satır içi animationDuration */
+.tip-card { animation: tip-life 5s linear both; }
+@keyframes tip-life {
+  0% { opacity: 0; transform: translateY(-6px); }
+  5% { opacity: 1; transform: none; }
+  92% { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip-card { animation-name: tip-fade; }
+  @keyframes tip-fade { 0%, 92% { opacity: 1; } to { opacity: 0; } }
+}

@@ -83,6 +83,7 @@ import Coop, { CoopEnd, CoopSetup, coopKey, type CoopPlan, type CoopResult } fro
 import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/ustalar'
 import { BOSSES } from '@/game/boss'
+import { nextTip, tipMs, type Tip } from '@/game/tips'
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookById, bookOpen, bookPlace, cityOpenAt, nextInBook, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
 import { Renderer } from '@/game/render'
@@ -400,6 +401,9 @@ export default function Game() {
   /** rehber açık mı (save.tutorial) ve bu bölümde hangi adımlar yapıldı */
   const tutorialOnRef = useRef(false)
   const tutRef = useRef<Tutorial>(freshTutorial(0))
+  /** ilk karşılaşma kartı (game/tips.ts): görülenler (kayıttan + bu oturumda gösterilenler) ve ekrandaki kartın bitiş anı */
+  const tipSeenRef = useRef<Set<string>>(new Set())
+  const tipUntilRef = useRef(0)
   /** meydan kapısından geçildi / boss yenildi: HUD hedefi buna göre değişir */
   const goalRef = useRef<Goal>('square')
   /** karakter seçimi bitince oyuna mı (yeni oyuncu) menüye mi dönülür */
@@ -453,6 +457,7 @@ export default function Game() {
   const [quip, setQuip] = useState<{ text: string; key: number } | null>(null)
   /** boss uyandı, henüz vurulmadı: nasıl yenileceği üç adımda görünür */
   const [coach, setCoach] = useState(false)
+  const [tip, setTip] = useState<{ at: number; tip: Tip; ms: number } | null>(null)
   const [result, setResult] = useState<Result | null>(null)
   const [duel, setDuelState] = useState<Duel | null>(null)
   const [dailyResult, setDailyResult] = useState<DailyResult | null>(null)
@@ -1079,6 +1084,22 @@ export default function Game() {
             setTutStep(step)
             if (!step && tut.walked && tut.jumped && tut.got && tut.flag && tut.dashed) endTutorial()
           }
+          // ilk karşılaşma: mekanik ekrana ilk kez girince ya da boss hamlesi ilk kez başlayınca kısa kart (oyuncu başına bir kez)
+          const nowMs = performance.now()
+          if (w.started && !w.complete && nowMs >= tipUntilRef.current) {
+            const nt = nextTip(w, { x: renderer.camX, y: renderer.camY, w: renderer.viewW, h: renderer.viewH }, tipSeenRef.current)
+            if (nt) {
+              const ms = tipMs(nt, langRef.current === 'en')
+              tipSeenRef.current.add(nt.id)
+              tipUntilRef.current = nowMs + ms + 700
+              setTip({ at: nowMs, tip: nt, ms })
+              setSave((prev) => {
+                const next = { ...prev, tips: [...new Set([...(prev.tips ?? []), nt.id])] }
+                writeSave(next)
+                return next
+              })
+            }
+          }
           setHint(w.nearSign >= 0 ? (localize(w.level, langRef.current).hints[w.nearSign] ?? null) : null)
           setNpc(w.nearNpc)
           setNpcSay(w.nearNpc >= 0 ? (localize(w.level, langRef.current).npcs[w.nearNpc] ?? null) : null)
@@ -1106,14 +1127,21 @@ export default function Game() {
     }
     raf = requestAnimationFrame(frame)
 
-    const onVis = () => {
-      sound.setHidden(document.hidden)
-      if (document.hidden && screenRef.current === 'play') {
+    // sekme değişince, uygulama arka plana geçince ya da pencere odağı gidince (alt-tab) oyun Mola'ya geçer; Mola'dan dönüşün
+    // 3-2-1 sayımı sürüyorsa durur: oyuncu dönünce Devam Et'e kendisi basar (21 Aralık 2026, kullanıcı)
+    const away = () => {
+      if (screenRef.current === 'play') {
+        inputRef.current?.clear()
         screenRef.current = 'pause'
         setScreenState('pause')
-      }
+      } else if (screenRef.current === 'pause' && resumeNRef.current !== null) setResumeN(null)
+    }
+    const onVis = () => {
+      sound.setHidden(document.hidden)
+      if (document.hidden) away()
     }
     document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('blur', away)
     // tarayıcı sesi ilk dokunuşa dek kilitli tutar: ilk tık ya da tuşta açılır, bekleyen jenerik başlar
     const firstTouch = () => sound.unlock()
     window.addEventListener('pointerdown', firstTouch, { once: true })
@@ -1128,6 +1156,7 @@ export default function Game() {
       window.visualViewport?.removeEventListener('resize', fit)
       window.removeEventListener('orientationchange', fit)
       document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('blur', away)
       window.removeEventListener('pointerdown', firstTouch)
       window.removeEventListener('keydown', firstTouch)
       document.removeEventListener('contextmenu', noMenu)
@@ -1193,6 +1222,14 @@ export default function Game() {
   }, [toast])
 
   // checkpoint / mode note and the restart reason leave on their own timer (the old render-time age check only hid them on the next HUD tick)
+  useEffect(() => {
+    for (const id of save.tips ?? []) tipSeenRef.current.add(id)
+  }, [save.tips])
+  useEffect(() => {
+    if (!tip) return
+    const id = setTimeout(() => setTip((c) => (c === tip ? null : c)), tip.ms)
+    return () => clearTimeout(id)
+  }, [tip])
   useEffect(() => {
     if (!cpToast) return
     const id = setTimeout(() => setCpToast((c) => (c === cpToast ? null : c)), laneMs(cpToast.flag ? 'flag' : 'note', cpToast.text))
@@ -3613,7 +3650,20 @@ export default function Game() {
           {npc < 0 && !hint && tutStep && !coach ? (
             <TutorialHint key={tutStep} step={tutStep} touch={showTouch} keys={normalizeKeys(save.keys)} />
           ) : null}
-          {coach && (
+          {tip && (
+            <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+108px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]" role="status" aria-live="polite">
+              <div key={tip.at} className="tip-card max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 short:max-w-[min(420px,64vw)] short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]" style={{ animationDuration: `${tip.ms}ms` }}>
+                <p className="flex items-center gap-2 text-[13px] font-bold text-gold short:text-[12px]">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center bg-gold text-[12px] text-ink" aria-hidden>{tip.tip.id.startsWith('boss:') ? '!' : '?'}</span>
+                  <span>
+                    {t(tip.tip.id.startsWith('boss:') ? 'Boss Hamlesi' : 'Yeni Mekanik')} · {lang === 'en' ? tip.tip.titleEn : tip.tip.title}
+                  </span>
+                </p>
+                <p className="mt-1 text-[14px] font-semibold leading-snug text-cream [text-wrap:pretty] short:mt-0.5">{lang === 'en' ? tip.tip.textEn : tip.tip.text}</p>
+              </div>
+            </div>
+          )}
+          {coach && !tip && (
             <div className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+108px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]">
               <ol className="flex max-w-[96vw] items-stretch gap-1.5 text-[13px] font-bold text-cream sm:gap-2 sm:text-[13px]">
                 {[t('İşareti Gör'), t('Saldırıdan Kaç'), t('Yorulunca Üstüne Bas')].map((s, i) => (

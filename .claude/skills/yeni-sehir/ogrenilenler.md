@@ -3,8 +3,8 @@
 Gerektiğinde oku; sık tuzakların kısa hâli `SKILL.md` "Sık tuzaklar" tablosunda.
 
 
-- **Yeni boss yeni hamle ya da öfke evresi taşır (18 Aralık 2026).** Sekiz hareketin yanında dört yeni hamle var: `shield` (iki plakaya basınca
-  kırılan kalkan; mantık), `summon` (iki yardımcı: ez ya da kaç), `quake` (çöken zemin parçaları: sahanlığa çık, arena sahanlığı otomatik),
+- **Yeni boss yeni hamle ya da öfke evresi taşır (18 Aralık 2026).** Sekiz hareketin yanında dört yeni hamle var: `shield` (uzak uçta yanan tek plakaya
+  basınca kırılan kalkan; mantık), `summon` (uzak uçtan sıra hâlinde yürüyen yaratıklar: üstlerinden atla), `quake` (çöken zemin parçaları: sahanlığa çık, arena sahanlığı otomatik),
   `teleport` (işaretli yere ışınlanır, iner, şok dalgası). Ayrıca `BossDef.fury`: can yarıya inince öfke evresi (hızlanır, listeye bu hamle
   eklenir). Yeni şehrin boss'u bunlardan en az birini taşır (Kolay şehirde değil); şehir fikrine göre: kalkan/zırh/kubbe/kapı → `shield`;
   sürü/kalabalık/yavru/arı → `summon`; deprem/çökme/buz/zemin → `quake`; ışık/ayna/duman/tüy → `teleport`. Tabela kalıbı, süreler ve botların

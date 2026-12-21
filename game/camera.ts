@@ -5,7 +5,7 @@
  * saniyede aynı yere varır; sarsıntı her karede rastgele sayı çekmez (yüksek Hz'de titreme olur), zamanla
  * dalgalanır. Yeni kamera davranışı eklerken bu dosyaya ekle ve testi genişlet.
  */
-import { FAST_RUN, NITRO, ONEWAY, PHYS, SKY_ROWS, SPIKE_UP, SWIM, WATER, type World } from './sim'
+import { FAST_RUN, NITRO, ONEWAY, PHYS, SKY_ROWS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
 import { T } from './types'
 import { platePoints } from './boss'
 
@@ -95,8 +95,9 @@ export const CAM = {
   underSpan: 0.42,
   /** alttaki yol ekranın en çok bu oranına dek iner (dokunmatik tuşların üstü) */
   underLine: 0.88,
-  /** yürüyüş çizgisi alttaki yol için en çok bu orana dek yukarı çıkar (üstteki yol da görünür kalsın) */
-  underMin: 0.56,
+  /** yürüyüş çizgisi alttaki yol için en çok bu orana dek yukarı çıkar (üstteki yol da görünür kalsın; 21 Aralık 2026: 0,56 → 0,5,
+   *  5 karo aşağıdaki diken masaüstünde kadrajın dışında kalıyordu) */
+  underMin: 0.5,
   /** alttaki yolun derinliği yavaşça (sn başına kalan oran, ~0,8 sn) izlenir: yürürken sütunlar girip çıkınca kadraj sıçramaz */
   underKeep: 0.3,
   /** alttaki yol kadrajdan çıkınca kadraj bu kadar (sn) bekleyip iner */
@@ -318,7 +319,8 @@ export function landingY(w: World): number | null {
 
 /**
  * Alttaki yol (dünya pikseli, 0 = yok): basılan yüksekliğin (`floorY`) altında, kadraj genişliğinin `CAM.underSpan` oranı
- * içinde, en çok `CAM.underRows` karo aşağıda üstü açık bir zemin, tahta ya da su yüzeyi:
+ * içinde, en çok `CAM.underRows` karo aşağıda üstü açık bir zemin, tahta ya da su yüzeyi; aşağıdaki tehlike (diken, öldüren su,
+ * canlı düşman) üstü açık da olsa sayılır:
  yalnız üstü örtülü olanlar (karakterin bastığı zeminin ya da bir çıkıntının altındaki geçit), en az 2 karo aşağıda; aşağıdaki
  * alınmamış hatıralar da sayılır. Üstü açık aşağı yol `lookDown` ile görünür; geride kalan basamaklar kadrajı oynatmaz (yöne bağlı değil: dönünce kadraj
  * inip çıkmaz). Düz ve dolu zeminde 0 (kadraj eskisi gibi). Saf hesap: yalnız haritaya ve konuma bağlı.
@@ -336,6 +338,13 @@ export function underPath(w: World, floorY: number, vw: number): number {
   for (let tx = cx - span; tx <= cx + span; tx++) {
     let covered = false
     for (let ty = row - 1; ty <= row + CAM.underRows && ty < w.rows; ty++) {
+      const t = w.tile(tx, ty)
+      // aşağıdaki engel (diken, öldüren su) üstü açık da olsa görünsün: atlanacak çukurun dibi kadrajda kalsın
+      // (21 Aralık 2026, kullanıcı: "altında engeller varken bazen çok üst tarafı gösteriyor, engeller daha gözükmeli")
+      if (ty > row + 1 && (t === SPIKE_UP || t === SPIKE_DOWN || t === WATER)) {
+        deep = Math.max(deep, ty - row)
+        break
+      }
       if (ty > row && surface(tx, ty) && !surface(tx, ty - 1)) {
         const d = ty - row
         if (covered && d >= 2) deep = Math.max(deep, d)
@@ -343,6 +352,12 @@ export function underPath(w: World, floorY: number, vw: number): number {
       }
       if (w.isSolid(tx, ty)) covered = true
     }
+  }
+  // aşağıdaki canlı düşman da görünsün
+  for (const e of w.enemies) {
+    if (!e.alive || Math.abs(e.x + e.w / 2 - (p.x + p.w / 2)) > span * T) continue
+    const d = Math.ceil((e.y + e.h - floorY) / T)
+    if (d >= 2 && d <= CAM.underRows) deep = Math.max(deep, d)
   }
   // alınmamış hatıra aşağıdaysa (çukurda, alt yolda) o da görünsün
   for (const k of w.pickups) {
@@ -734,10 +749,12 @@ export function bossFrame(w: World, vw: number, vh: number, camX?: number, dt?: 
   const cap = PHYS.run * 1.15
   // ortanın biraz karakter tarafı: koşunun gittiği yer de görünsün
   let tx = (pcx + bcx) / 2 + Math.max(-cap, Math.min(cap, p.vx)) * 0.06 - vw / 2
-  // kalkan açıkken (21 Aralık 2026, kullanıcı: "plakalar daha uygun olsun") kadraj iki plakanın ortasıdır: ikisi de görünür, oyuncu
-  // hangi plakaya gideceğini ekran dışında aramaz. Ekrana sığmıyorsa oyuncu-boss kadrajı kalır.
+  // kalkan açıkken (21 Aralık 2026, kullanıcı: "plakalar daha uygun olsun") kadraj oyuncu ile plakanın ortasıdır: oyuncu gideceği
+  // plakayı ekran dışında aramaz (boss da plakanın yanında asılı). Ekrana sığmıyorsa oyuncu-boss kadrajı kalır.
   if (b.shield && b.move === 'shield') {
-    const [l, r] = platePoints(b)
+    const [x] = platePoints(b)
+    const l = Math.min(x, pcx)
+    const r = Math.max(x, pcx)
     if (r - l + m * 2 <= vw) tx = (l + r) / 2 - vw / 2
   }
   if (camX !== undefined && dt !== undefined) {
