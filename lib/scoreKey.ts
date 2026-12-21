@@ -19,6 +19,9 @@ export type TourKey = (typeof TOUR_KEYS)[number]
 /** Günlük Meydan Okuma'nın tablo anahtarı: "gunluk:2026-11-14" */
 export const dailyScoreKey = (day: string) => `gunluk:${day}`
 
+/** Günlük Meydan Okuma'yı yarıda bırakanlar: "gunluk-y:2026-12-21" (oynanan süre ve düşüş; sıralamada bitirenlerin altında) */
+export const dailyQuitKey = (day: string) => `gunluk-y:${day}`
+
 /** Mücadele haritasının tablo anahtarı: "mucadele-corum-leblebi-2" → "mucadele:corum-leblebi-2" */
 export const challengeScoreKey = (levelId: string) => `mucadele:${levelId.slice('mucadele-'.length)}`
 

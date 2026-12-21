@@ -186,6 +186,20 @@ describe('skor tablosu', () => {
     expect(d.scores.map((r) => r.name)).toEqual(['Bora', 'Ayşe'])
   })
 
+  it('günlüğü yarıda bırakanlar: süre ve düşüşle ayrı listede, bitirenler görünmez, çok oynayan önde', async () => {
+    const today = istanbulDay(new Date())
+    // Ayşe ve Bora bugün bitirdi (yukarıdaki test); Cemre 42 sn oynayıp 3 kez düşerek çıktı
+    expect((await run(P[2], 'gunluk-y', 500, 0, 0, { day: today })).status).toBe(400)
+    expect((await run(P[2], 'gunluk-y', 42000, -1, 0, { day: today })).status).toBe(400)
+    expect((await run(P[2], 'gunluk-y', 42000, 3, 0, { day: shiftDay(today, -5) })).status).toBe(400)
+    expect((await run(P[2], 'gunluk-y', 42000, 3, 0, { day: today })).status).toBe(200)
+    expect((await run(P[0], 'gunluk-y', 61000, 1, 0, { day: today })).status).toBe(200)
+    const q = await get(`level=gunluk-y&day=${today}`)
+    expect(q.scores.map((r) => [r.name, r.timeMs, r.deaths])).toEqual([['Cemre', 42000, 3]])
+    // yarıda bırakmak günlük sıralamaya girmez
+    expect((await get(`level=gunluk&day=${today}`)).scores.some((r) => r.name === 'Cemre')).toBe(false)
+  })
+
   it('Günün Mücadelesi ve Günün Boss\'u: yalnız açık günler, düşük süre önde, günlük ve genel tabloya karışmaz', async () => {
     const today = istanbulDay(new Date())
     const mini = ALL_MINI(today)

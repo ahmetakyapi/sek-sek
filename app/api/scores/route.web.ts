@@ -12,7 +12,7 @@ import { kumCheck, kumDecode, kumEncode, kumKey, kumOrder } from '@/lib/kumsaati
 import { nameKey, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
-import { challengeScoreKey, currentKeys, dailyScoreKey, ruleScoreKey, rushScoreKey, RUSH_VARIANTS, scoreKey, fullScoreKey, TOUR_KEYS } from '@/lib/scoreKey'
+import { challengeScoreKey, currentKeys, dailyQuitKey, dailyScoreKey, ruleScoreKey, rushScoreKey, RUSH_VARIANTS, scoreKey, fullScoreKey, TOUR_KEYS } from '@/lib/scoreKey'
 
 export const dynamic = 'force-dynamic'
 
@@ -103,6 +103,7 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  * GET ?level=turnuva&week=2026-H46                 → Haftalık Turnuva: üç mücadelenin hepsini bitirenler, toplam süre
  *   (Turnuva 2.0 haftalarında üç şehir, toplam net süre, eşitse az düşüş, sonra erken; satırda `rawMs`, `keeps`, `stamps`, `charms`;
  *   &yolda=1: bitirmeyenler, çok aşama önde, satırda `n`)
+ * GET ?level=gunluk-y&day=2026-12-21              → Günlük Meydan Okuma'yı yarıda bırakanlar (o gün bitirmeyenler; çok oynayan önde, satırda süre ve düşüş)
  * GET ?level=gunluk-m|gunluk-b&day=2026-11-21     → Günün Mücadelesi / Günün Boss'u (en iyi süre)
  * GET ?level=gunluk-a|gunluk-r|gunluk-x|gunluk-t&day=…  → Günün Çeşitleri: Ayna / Boss Üçlüsü / Çeşni / Hasat (lib/dailyPlus.ts, 21 Aralık 2026'dan)
  * GET ?level=kural&city=<şehir>&rule=<kural>        → Kurallı Koşu ve Sinir Bozucu: şehir + kural başına (düşük skor önde)
@@ -205,6 +206,13 @@ export async function GET(req: NextRequest) {
           return { ...r, items: p.items, keeps: p.items, stamps: Number(p.stamp), charms: Number(p.charm), rawMs: Number(r.timeMs) - dailyAdjust(rule, Number(r.deaths), p.items, day, p) }
         }),
       )
+    }
+    // günlüğü yarıda bırakanlar: o gün bitirmemiş olanlar, çok oynayan önde (eşitse az düşüş); satırda oynanan süre ve düşüş
+    if (level === 'gunluk-y') {
+      const day = q.get('day') ?? istanbulDay(new Date())
+      if (!DAY_RE.test(day)) return bad('Geçersiz gün')
+      const quit = sql`${scope} and not exists (select 1 from seksek_scores f where f.level = ${dailyScoreKey(day)} and f.player_id = s.player_id)`
+      return out(await board(dailyQuitKey(day), sql`s.time_ms desc, s.deaths asc, s.created_at asc`, me, lim(20), quit, find))
     }
     if (level === 'gunluk-m' || level === 'gunluk-b') {
       const day = q.get('day') ?? istanbulDay(new Date())
@@ -446,6 +454,13 @@ function parseRun(b: Record<string, unknown>): Run | string {
       if (typeof p === 'string') return p
       return { key, timeMs: dailyScore(run.rule, raw, deaths, p.items, day, p), deaths, items: packPickups(p), points: null, rawMs: raw }
     }
+  } else if (level === 'gunluk-y') {
+    // Günlük Meydan Okuma'yı yarıda bırakan: çıkana dek oynadığı süre (1 sn - 3 saat) ve düşüş; puan, hatıra ve hile önleme alt sınırı yok
+    const day = typeof b.day === 'string' ? b.day : ''
+    if (!dayOk(day)) return 'Bu günün meydan okuması kapandı'
+    if (!Number.isInteger(timeMs) || timeMs < 1000 || timeMs > 3 * 3_600_000) return 'Geçersiz süre'
+    if (!Number.isInteger(deaths) || deaths < 0 || deaths > 9999) return 'Geçersiz düşüş sayısı'
+    return { key: dailyQuitKey(day), timeMs, deaths, items: 0, points: null }
   } else if (level === 'gunluk-m' || level === 'gunluk-b') {
     const day = typeof b.day === 'string' ? b.day : ''
     if (!dayOk(day)) return 'Bu günün görevi kapandı'

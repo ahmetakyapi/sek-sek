@@ -23,7 +23,7 @@ import styles from './Progress.module.css'
 import board from './Leaderboard.module.css'
 
 /** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası, etkinliği, kum saati ya da şehri, ayın sezonu ya da gezgini */
-export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-m' | 'gunluk-b' | 'gunluk-a' | 'gunluk-r' | 'gunluk-x' | 'gunluk-t' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur' | 'aynatur'
+export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-y' | 'gunluk-m' | 'gunluk-b' | 'gunluk-a' | 'gunluk-r' | 'gunluk-x' | 'gunluk-t' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur' | 'aynatur'
 
 interface Row {
   name: string
@@ -216,6 +216,8 @@ function BoardResults({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mine?.rank, boardId, search, nameList, me, compact])
 
+  // yarıda bırakanlar ek öbektir: yüklenirken, hata verince ya da arkadaş süzgeci boşken yer kaplamaz
+  if (kind === 'gunluk-y' && (emptyScope || !rows)) return null
   if (emptyScope) return <EmptyPodium small title={t('Henüz Arkadaşın Yok')} text={t('Yolcu adı gir veya tabloda ☆ ile arkadaş ekle.')} />
   if (failed && !rows)
     return (
@@ -235,6 +237,8 @@ function BoardResults({
         ))}
       </ol>
     )
+  // yarıda bırakanlar ayrı bir öbektir: boşsa hiç görünmez
+  if (!rows.length && kind === 'gunluk-y') return null
   if (!rows.length) {
     if (search) return <p role="status" className={board.empty}>{t('“{q}” ile eşleşen skor yok.', { q: search })}</p>
     if (allRows?.length) return <p role="status" className={board.empty}>{t('Gösterilecek skor yok.')}</p>
@@ -251,7 +255,7 @@ function BoardResults({
   const race = kind === 'city' && (!sort || sort === 'time') ? onRace : undefined
   const plural = (k: number, one: string, many: string) => (lng === 'en' ? `${k} ${k === 1 ? one : many}` : `${k} ${one}`)
   /** süreyle sıralanan tablolarda liderle fark gösterilir (genel, koleksiyon ve düşüş/hatıra sıralamasında yok) */
-  const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon' && kind !== 'sezon' && kind !== 'kumsaati' && kind !== 'ayin' && !extra?.yolda
+  const byTime = kind === 'city' ? !sort || sort === 'time' || level.startsWith('mucadele-') : kind !== 'genel' && kind !== 'koleksiyon' && kind !== 'sezon' && kind !== 'kumsaati' && kind !== 'ayin' && kind !== 'gunluk-y' && !extra?.yolda
   const lead = byTime ? rows.find((r) => r.rank === 1)?.timeMs : undefined
   /** lidere fark çubuğu: lider dolu, görünen en yavaş satır %15; aradakiler farka göre */
   const worst = lead === undefined ? 0 : Math.max(...rows.map((r) => r.timeMs ?? lead))
@@ -325,6 +329,8 @@ function BoardResults({
     if (kind === 'gunluk' && dailyNet(day) && r.rawMs !== undefined)
       return [formatTime(n(r.timeMs)), [`✕${n(r.deaths)}`, `${n(r.keeps)}/3`, n(r.stamps) ? t('Pul') : '', n(r.charms) ? t('Nazar') : '', t('ham {time}', { time: formatTime(n(r.rawMs)) })].filter(Boolean).join(' · ') + plays]
     if (kind === 'gunluk') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)} · ${n(r.items)}/3${plays}`]
+    // yarıda bırakan: çıkana dek oynadığı süre ve düşüşü
+    if (kind === 'gunluk-y') return [formatTime(n(r.timeMs)), `${t('{s} sn oynadı', { s: Math.round(n(r.timeMs) / 1000) })} · ✕${n(r.deaths)}`]
     // mücadele haritasında hatıra yok: süre ve düşüş
     if (level.startsWith('mucadele-')) return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
     if (sort === 'points') return [<>{n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR')}<span className="ml-1 text-[12px] text-muted">{t('puan')}</span></>, `${formatTime(n(r.timeMs))} · ${n(r.maxItems)}/3 · ✕${n(r.minDeaths)}${plays}`]
@@ -443,6 +449,7 @@ function BoardResults({
 
   return (
     <>
+      {kind === 'gunluk-y' && <SectionTitle className="mt-4" title={t('Yarıda Bırakanlar')} note={t('Bitirmeden çıktılar: kaç saniye oynadılar, kaç kez düştüler')} tone="var(--color-coral)" />}
       {strip && (
         <div className={`sb-me sticky top-0 z-[5] ${board.mine}`} role="status">
           {mine ? (
@@ -1050,6 +1057,7 @@ export default function ScoreBoard({
             onRace={tab === 'city' && !lv.book && onRace && canRace?.(idx) ? (name) => onRace(idx, name) : undefined}
           />
         )}
+        {!noFriends && boardKind === 'gunluk' && <Board kind="gunluk-y" day={day} me={me} names={names} search={search} compact title={t('Yarıda Bırakanlar')} friends={friends} onFriend={onFriend} />}
       </div>
     </div>
   )

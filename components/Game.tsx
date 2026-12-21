@@ -326,6 +326,8 @@ export default function Game() {
   const inputRef = useRef<InputManager | null>(null)
   const soundRef = useRef<Sound | null>(null)
   const screenRef = useRef<Screen>('title')
+  /** bu günlük koşunun "yarıda bıraktı" kaydı gönderildi mi (koşu başına bir kez) */
+  const quitSentRef = useRef(false)
   const relaxedRef = useRef(false)
   // "Ana Ekrana Ekle": tarayıcının yükleme olayı oyun açılır açılmaz yakalanır, Ayarlar'da düğme olur
   const installer = useInstallPrompt()
@@ -1806,6 +1808,7 @@ export default function Game() {
     ui()
     rushRef.current = null
     triesRef.current = 0
+    quitSentRef.current = false
     modeRef.current = { kind: 'daily', run: daily }
     setDailySend({ status: 'idle', rank: null })
     loadLevel(ALL_LEVELS.findIndex((l) => l.id === daily.levelId), 'play')
@@ -1816,6 +1819,28 @@ export default function Game() {
 
   /** sıralamalı günlük koşu sürüyor mu (mola menüsü buna göre) */
   const rankedDaily = modeRef.current?.kind === 'daily' && !modeRef.current.free
+  /**
+   * Sıralamalı günlüğü yarıda bırakan yolcu: çıkana dek oynadığı süre ve düşüş skor tablosunun "Yarıda Bıraktı" listesine
+   * bir kez gider (çıkış onayında ya da koşu sürerken sayfa kapanınca; bitiş ekranında gitmez, bitirince liste onu göstermez)
+   */
+  const sendDailyQuit = () => {
+    const m = modeRef.current
+    const w = worldRef.current
+    const p = saveRef.current?.player
+    if (quitSentRef.current || m?.kind !== 'daily' || m.free || !w || !p || w.time < 1 || (screenRef.current !== 'play' && screenRef.current !== 'pause')) return
+    quitSentRef.current = true
+    const body = JSON.stringify({ level: 'gunluk-y', day: m.run.day, timeMs: Math.round(w.time * 1000), deaths: w.deaths, playerId: p.id, token: p.token })
+    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true })
+      .catch(() => {})
+      .finally(invalidateRanks)
+  }
+  const quitRef = useRef(sendDailyQuit)
+  quitRef.current = sendDailyQuit
+  useEffect(() => {
+    const away = () => quitRef.current()
+    window.addEventListener('pagehide', away)
+    return () => window.removeEventListener('pagehide', away)
+  }, [])
   /** baştan başlama süreyi ve düşüşü sıfırlamaz: günlükte tek hak, Parkur Zinciri'nde tek süre, Kum Saati'nde banka akmaya devam eder */
   const keepRestart = rankedDaily || !!chainRef.current || !!kumRef.current || !!kupaRef.current
   /** Tek Can / Bayraksız: checkpoint yok (R ve moladaki düğme kapalı; düşünce zaten şehrin başına dönülür) */
@@ -4418,7 +4443,10 @@ export default function Game() {
                     <div className="mola-card mt-3 px-3.5 py-3 short:mt-2 short:py-2" role="alertdialog" aria-label={t('Çıkış Onayı')}>
                       <p className="text-[14px] leading-snug text-cream">{exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : exitAsk === 'shop' ? t('Mağaza’ya gidersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}{chainRef.current && <strong className="block text-gold">{t('Çıkarsan zincir kopar, rekor yazılmaz.')}</strong>}{kumRef.current && <strong className="block text-gold">{t('Çıkarsan kum saati biter, skor yazılmaz.')}</strong>}</p>
                       <div className="mt-2.5 grid grid-cols-2 gap-2">
-                        <button className="pixel-btn danger confirm min-h-[44px] justify-center text-[14px]" onClick={() => setScreen(exitAsk)}>
+                        <button className="pixel-btn danger confirm min-h-[44px] justify-center text-[14px]" onClick={() => {
+                          sendDailyQuit()
+                          setScreen(exitAsk)
+                        }}>
                           {exitAsk === 'title' ? t('Evet, Ana Menü') : exitAsk === 'shop' ? t('Evet, Mağaza') : t('Evet, Şehirler')}
                         </button>
                         <button className="pixel-btn min-h-[44px] justify-center text-[14px]" onClick={() => setExitAsk(null)} autoFocus>

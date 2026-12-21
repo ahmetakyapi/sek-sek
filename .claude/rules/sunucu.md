@@ -61,6 +61,11 @@ dağıtımda koştuğu için tarih sabit olmalı, yoksa yeni koşular da gider. 
 düşüş (`min_deaths`) ve en çok hatıra (`max_items`) ayrı tutulur, her bitiriş `plays`'i artırır. Sıralama filtresi sağ
 sütunda gösterilen değeri de değiştirir. Günlük Meydan Okuma satırları `gunluk:<gün>` anahtarıyla aynı tabloda durur
 (gün İstanbul saatiyle döner). API'ye dokununca `tests/scores.test.ts` koş.
+**Yarıda bırakanlar (21 Aralık 2026, kullanıcı: "günlüğü yarıda bırakanlar da yazsın, kaç saniyede kaç ölümde bıraktı").** Sıralamalı günlükten
+çıkış onayında ya da koşu sürerken sayfa kapanınca (`pagehide`, `keepalive`) istemci bir kez `POST { level: 'gunluk-y', day, timeMs, deaths }` yollar
+(`Game.tsx` `sendDailyQuit`; misafir, serbest koşu, bitiş ekranı ve 1 sn altı gitmez). Anahtar `gunluk-y:<gün>` (`dailyQuitKey`), süre 1 sn-3 saat,
+alt sınır yok (`minScoreMs` 0), puan ve sezon puanı yok. GET `level=gunluk-y&day=` o gün bitirmemiş olanlar (çok oynayan önde, eşitse az düşüş);
+Skor Tablosu → Günlük'te ana tablonun altında "Yarıda Bırakanlar" öbeği (boşken, yüklenirken, hata verince görünmez).
 
 **Puan (23 Kasım 2026).** `lib/points.ts` `runPoints(altın, süre, düşüş, hatıra)`: süre payı 1000 × altın / süre (200-1250), her hatıra 250,
 düşüş −20 (en çok −300), düşmeden +150. Sunucu şehir koşusunda aynısını hesaplar ve `seksek_scores.max_points`te en yükseğini tutar (göç `0011`);
