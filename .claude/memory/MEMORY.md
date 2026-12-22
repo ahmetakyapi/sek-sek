@@ -37,7 +37,7 @@
 
 ## Araçlar ve paralel çalışma (18 Aralık 2026 dalgasından)
 
-- Makine 10 çekirdek ve ortak. On şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü. Ajan başına `JOBS=2`, aynı anda en çok ~5 çözücü koşan ajan; koşucular yükü okur, takılan adım `ADIM_SURE` sonunda TIMEOUT olur (`.claude/rules/dogrulama.md`).
+- Yerel makine 10 çekirdek ve ortak (bulut kabı daha az). On şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü. Ajan başına `JOBS=2`, aynı anda en çok ~5 çözücü koşan ajan; koşucular yükü okur, takılan adım `ADIM_SURE` sonunda TIMEOUT olur (`.claude/rules/dogrulama.md`).
 - Şehir yazarken her turda `sehir-hizli` (tasarım denetimi ve benzerlik dahil), kanıt için `verify-all <id>`. Deneme-yanılma tuzakları (bayrak yeri, çatlak taş + diken, sarkaç + `M`, kopya parça) artık saniyede söylenir.
 - Birden çok şehir iskeleti `new-city.ts --toplu`. Ortak dosyayı betikle baştan yazma, kullanılmayan değişken bırakma: ikisi de başka ajanların işini bozdu.
 - Bir muhafız test yazınca bir kez bilerek bozup kırmızı gördüğünü doğrula: "ok tuzakları aynı hizada" testi ok tuzağı katı karo olduğu için hiçbir şey yakalamıyordu.

@@ -534,7 +534,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - **Şehir tekdüze olmaz (18 Aralık 2026, kullanıcı).** Her parça başka bir fikir, ritim ve mekân getirir (zemin yüksekliği, dikey/yatay
   akış, iç/dış mekân değişir); aynı kalıp iki parçada, aynı zamanlama dizilimi iki şehirde tekrarlanmaz. Kaplama parçadan parçaya
   değişir (`.claude/rules/cizim.md`).
-- **Altın kısa kalır (18 Aralık 2026, kullanıcı).** Yeni şehirde `SOLVER_TIME` ≤ 115 sn, `BOSS_TIME` ≤ 45 sn. Aşan şehirde boş
+- **Altın kısa kalır (18 Aralık 2026, kullanıcı).** `SOLVER_TIME` ≤ 115 sn (en az 6 parçalı uzun şehirde ≤ 140 sn, CLAUDE.md 12. madde), `BOSS_TIME` ≤ 45 sn. Aşan şehirde boş
   yürüyüşü ve uzun bekleme döngüsünü kısalt ya da boss'un canını/hızını ayarla; madalya çarpanları değişmez.
 - **Binme, tutunma ve fırlatma okunur olmalı (17 Aralık 2026, kullanıcı).** Araç (`-` `/`): güverteyi `VEHICLE.assist` (10 px) içinde
   ıskalayan düşen oyuncu güverteye alınır; aracın üstündeyken zıplayan aracın hızının `VEHICLE.carry` (0,6) katını yanına alır; çizim

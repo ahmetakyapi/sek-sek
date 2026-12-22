@@ -120,8 +120,8 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   Çözücü adımları artık şehir × adım paralel koşar (`degisen.ts` `runCities`). Bir kayıt dosyasında şehir dışı tek satır da değişirse dosya motor sayılır (güvenli yön).
 - **Kıta kutusunun dışındaki şehir (Honolulu, Petra):** iğne için küçük bir ek (inset) çizilir (Reykjavik gibi); kutuyu büyütmek bütün iğneleri kaydırır.
 
-- **Zorlu bölüm ve hız (15 Aralık 2026, Chicago ve Hong Kong):** `new-city.ts` varsayılanı Zor, Kolay/Orta'yı reddeder ve şehri
-  `game/challenge.ts` `ZORLU`'ya ekler. Boss kaydını ajanlardan önce yaz; şehir başına bir tasarımcı metin bloklarını da yazar
+- **Zorlu bölüm ve hız (15 Aralık 2026, Chicago ve Hong Kong):** `new-city.ts` yalnız Çok Zor kabul eder ve şehri
+  `game/challenge.ts` `ZORLU` ile `COK_ZOR`'a ekler. Boss kaydını ajanlardan önce yaz; şehir başına bir tasarımcı metin bloklarını da yazar
   (ortak dosyada yalnız kendi bloğu), tek çizer iki şehrin çizimini yapar. Kartlar (`banners.cjs`) harita bitince ana oturumda.
 
 - **Türkiye'ye özgü sayım `LEVELS`'tan.** Defter şehri `LEVELS`'a girerse "81 il", `unlocked`, Ayna Yolu ve günlük şehir bozulur;

@@ -48,7 +48,7 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
   `components/Game.tsx`, `app/globals.css`, `game/levels.ts`, `game/render.ts`, `game/boss.ts`, `lib/ui.en.ts`
   ve ortak testler için aynı anda tek kişi yazar. Devralınca son hâli oku, yalnız ilgili bölümü değiştir ve diğer çalışmaları koru.
 - Her ajan değişen dosyaları, ölçüm veya test sonucunu ve açık kalan konuyu bildirir. Ağır doğrulamaları aynı anda tekrarlama.
-  Makine paylaşılır (10 çekirdek): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; koşucular yük
+  Makine paylaşılır (yerelde 10 çekirdek, bulut kabında daha az; boş çekirdeği `npx tsx scripts/kosucu.ts is-sayisi` söyler): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; koşucular yük
   çekirdek sayısını aşınca kendiliğinden bekler. Başka işin sürecini veya çıktısını temizleme (`pkill` yok).
 - Ajan raporundan önce: `npx tsx scripts/sehir-hizli.ts <id>` temiz (tasarım + benzerlik dahil), kendi dosyalarında
   `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz (kalan kullanılmayan değişken başkasının denetimini de düşürür).
@@ -133,7 +133,7 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    düze olmasın, hep zor detaylar çıksın"). `game/challenge.ts` `ZORLU` listesindeki her şehirde en az 4 baca, 24 zamanlama
    karosu, 5 farklı zamanlama türü ve başlangıç payından (24 sütun) meydan kapısına dek en çok 30 sütun engelsiz düz yol
    (`ZORLU_MIN`) `city-check` ve `tests/sim.test.ts` ile denetlenir; `new-city.ts` yeni şehri listeye kendisi ekler
-   ve Kolay/Orta kabul etmez. Zor ama adil: 5. madde ve zayıf oyuncu botu geçerli kalır. Yeni şehir hızlı yapılır: iskelet
+   ve yalnız Çok Zor kabul eder (10. madde). Zor ama adil: 5. madde ve zayıf oyuncu botu geçerli kalır. Yeni şehir hızlı yapılır: iskelet
    → boss kaydı → şehir başına bir tasarımcı (harita + metin) ve tek çizer paralel → ana oturum birleştirir.
 10. **Çok zor kademe (17 Aralık 2026, kullanıcı; zorunlu).** "Artık yeni eklenecek her harita çok çok çok zor olacak, kolay bölüm yok, sınırlarını
    zorla." Bundan sonra eklenen her şehir **Çok Zor**'dur (`new-city.ts` başka zorluk kabul etmez, şehri `ZORLU` ve `COK_ZOR`'a ekler;
@@ -145,7 +145,7 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    bazı şeylerin beraber çalışmasıyla işlesin; şehirler aynı hissettirmesin, ilerledikçe farklı detaylar olsun; altın süreleri uzamasın."
    Her parçanın sınavı en az iki mekaniğin birbirine bağlı çalışmasından doğar; kombinasyon parçadan parçaya büyür (tek → iki → üç); her
    şehirde ipucu görünür bir "önce düşün" anı vardır. Parçadan parçaya fikir, ritim, mekân ve kaplama değişir; aynı dizilim iki şehirde
-   olmaz. Yeni şehirde `SOLVER_TIME` ≤ 115 sn, `BOSS_TIME` ≤ 45 sn (altın ≈ 185 sn altı): zorluk uzunluktan değil yoğunluktan gelir.
+   olmaz. `SOLVER_TIME` ≤ 115 sn (en az 6 parçalı uzun şehirde ≤ 140 sn, 12. madde), `BOSS_TIME` ≤ 45 sn: zorluk uzunluktan değil yoğunluktan gelir.
    Yeni boss'lar yeni hamlelerden ve öfke evresinden en az birini taşır (`.claude/rules/boss.md`). Şehir adı dile göre yazılır
    (Türkçe metinde Pekin, Katmandu; İngilizcede Beijing, Kathmandu; `tests/books.test.ts`).
 12. **Uzun ve zengin şehir (18 Aralık 2026, kullanıcı; zorunlu).** "Uzun bölümler olsun, çok zorlu olsun; şehirlerin her detayında farklı öğeler,
