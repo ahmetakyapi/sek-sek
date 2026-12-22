@@ -60,6 +60,10 @@ function run(hz: number, secs = 1.4, dashStep = 60) {
   return out
 }
 
+/** İstanbul'un çözücü yolu iki teste birden yeter: bir kez çözülür */
+let istanbul: ReturnType<typeof recordSolver> | undefined
+const solvedIstanbul = () => (istanbul ??= recordSolver(LEVELS.find((l) => l.id === 'istanbul')!))
+
 describe('kamera kare hızından bağımsız', () => {
   it('üstel yaklaşım her Hz’de aynı yere varır', () => {
     for (const hz of HZ) {
@@ -776,7 +780,7 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
   })
 
   it('çözücü: İstanbul’un gerçek yolunda dikey salınım az, sınıra çarpma yok, her Hz’de aynı kadraj', async () => {
-    const rec = recordSolver(LEVELS.find((l) => l.id === 'istanbul')!)
+    const rec = solvedIstanbul()
     for (const [name, view] of Object.entries(SCREENS)) {
       const ref = replay(rec, 960, view)
       for (const hz of [30, 60, 120]) {
@@ -937,7 +941,7 @@ describe('ikinci kamera turu: harekete, engele ve bölüme göre sakin kadraj', 
   })
 
   it('çözücü: masaüstünde zıplayış ve dash kadrajı dikeyde sarsmaz (İstanbul: jerkY95 19 bin → ~4 bin)', () => {
-    const rec = recordSolver(LEVELS.find((l) => l.id === 'istanbul')!)
+    const rec = solvedIstanbul()
     const view = SCREENS.masaustu
     for (const hz of [60, 120]) {
       const m = measure(replay(rec, hz, view), hz, view)
@@ -1024,90 +1028,79 @@ describe('ikinci kamera turu: harekete, engele ve bölüme göre sakin kadraj', 
   it('azaltılmış harekette sarsıntı yok; binilen platform ekran pikseline oturur (yarım piksel titremez)', () => {
     const src = readFileSync('game/render.ts', 'utf8')
     expect(src).toMatch(/shakeOffset\(this\.t, this\.still \? 0 :/)
-    expect(src).toMatch(/private drawPlanksHD\(/)
-    expect(src).toMatch(/this\.drawPlanksHD\(w, hdX, hdY\)/)
+    expect(src).toMatch(/this\.drawRides\(c, v, w\)/)
   })
 })
 
 /**
- * İnceleme (19 Aralık 2026): binilen tahta ana tuvale ön tampondan önce basılınca ray noktaları, su, şelale, buz ve asansör
- * tahtanın üstüne biniyordu. Ön tampon artık iki geçişte basılır (`drawFront`): altta kalması gerekenler ilk geçişte, tahta
- * aradaki ekran çözünürlüğünde, üstte kalanlar ikinci geçişte. Bu test çizim çağrılarının sırasını kaydeden sahte tuvalle
- * gerçek `drawFront`, `drawEntities`, `drawPlanksHD` ve `drawPlates` yollarını koşar.
+ * İnceleme (19 Aralık 2026): binilen tahta ön tampondan önce basılınca ray noktaları ve su tahtanın üstüne biniyordu. 22 Aralık
+ * 2026'dan beri mekanik katmanın tamamı ana tuvalde (`mechDraw.ts`): sıra su → ray → tahta → plaka → karakter, hepsi zeminle aynı
+ * ekran ızgarasında; ön tampon yalnız tam ekran örtü varken basılır. Test, çağrı sırasını kaydeden sahte tuvalle gerçek
+ * `drawFront` ve `drawRides` yolunu koşar.
  */
 describe('binilen tahta eski katman sırasında, ekran pikseline oturmuş', () => {
   type Op = { on: 'c' | 'f'; op: string; style?: string; tf?: number[] }
   function recorder(on: 'c' | 'f', log: Op[]) {
-    let style = ''
-    let tf: number[] = []
     const target: Record<string, unknown> = {}
+    let tf: number[] = []
     return new Proxy(target, {
       get(_t, k) {
-        if (k === 'fillStyle') return style
         if (typeof k !== 'string') return undefined
         if (k in target) return target[k]
         return (...a: unknown[]) => {
           if (k === 'setTransform') tf = a as number[]
-          log.push({ on, op: k, style, tf })
+          log.push({ on, op: k, style: String(k === 'stroke' ? target.strokeStyle : target.fillStyle), tf })
         }
       },
       set(_t, k, v) {
-        if (k === 'fillStyle') style = String(v)
-        else target[k as string] = v
+        target[k as string] = v
         return true
       },
     })
   }
-  function frame(map: string[]) {
+  function frame(map: string[], flash = 0) {
     const w = new World(lv(map))
     const log: Op[] = []
     const r = Object.create(Renderer.prototype) as Record<string, unknown>
-    const fbuf = { width: 200, height: 120 }
     Object.assign(r, {
-      ctx: recorder('c', log), f: recorder('f', log), fbuf, viewW: 200, viewH: 120, scale: 4, city: 'istanbul', still: true,
-      t: 0, lakeRuns: [], terrain: null, hdPlanks: [], deathMarks: [], flash: 0, cutFade: 0, atmo: null, tier: 0, character: { id: 'uktun' },
+      ctx: recorder('c', log), f: recorder('f', log), fbuf: { width: 200, height: 120 }, viewW: 200, viewH: 120, scale: 4, city: 'istanbul', still: true,
+      t: 0, lakeRuns: [], terrain: null, deathMarks: [], flash, cutFade: 0, atmo: null, tier: 0, character: { id: 'uktun' },
     })
-    const mark = (name: string, on: 'c' | 'f' = 'f') => () => log.push({ on, op: name })
-    for (const k of ['drawWaterHD', 'drawFlagsHD', 'drawExitHD', 'drawUnderground', 'drawDynamicTiles', 'drawGhostRun', 'updateDash', 'drawPartner', 'drawParticles']) r[k] = () => {}
-    r.drawWater = mark('water')
-    r.drawPlayer = mark('player')
+    for (const k of ['drawFlagsHD', 'drawExitHD', 'drawUnderground', 'drawGhostRun', 'updateDash', 'drawPartner', 'drawParticles']) r[k] = () => {}
+    r.drawWaterHD = () => log.push({ on: 'c', op: 'water' })
+    r.drawPlayer = () => log.push({ on: 'c', op: 'player' })
     const p = w.player
-    const hdX = p.x - 100.37
-    const hdY = p.y - 60.61
-    ;(r.drawFront as (...a: unknown[]) => void).call(r, w, 1 / 60, Math.floor(hdX), Math.floor(hdY), hdX, hdY, 1, 2)
+    // render() kamerayı ekran pikseline oturtur (pixelSnap): burada da öyle
+    const [cx, cy, offX, offY, hdX, hdY] = pixelSnap(p.x - 100.37, p.y - 60.61, 4)
+    ;(r.drawFront as (...a: unknown[]) => void).call(r, w, 1 / 60, cx, cy, hdX, hdY, offX, offY)
     return log
   }
-  const map = tall(60, (x, y) => (y >= 70 ? '#' : y === 69 && x === 4 ? 'P' : y === 67 && x >= 8 && x < 11 ? 'M' : y === 69 && x >= 14 && x < 18 ? 'W' : ' '))
+  const map = tall(60, (x, y) => (y >= 70 ? '#' : y === 69 && x === 4 ? 'P' : y === 69 && x === 6 ? '_' : y === 67 && x >= 8 && x < 11 ? 'M' : y === 69 && x >= 14 && x < 18 ? 'W' : ' '))
 
-  it('ray ve su tahtanın altında, plaka ve karakter üstünde; tahta ana tuvalde ekran pikseline oturur', () => {
+  it('su ve ray tahtanın altında, plaka ve karakter üstünde; hepsi ana tuvalde, ekran pikseline oturur', () => {
     const log = frame(map)
-    const blits = log.flatMap((o, i) => (o.on === 'c' && o.op === 'drawImage' ? [i] : []))
-    expect(blits.length).toBe(2)
-    const plank = log.flatMap((o, i) => (o.on === 'c' && o.op === 'fillRect' ? [i] : []))
-    expect(plank.length).toBeGreaterThan(4)
-    const rail = log.flatMap((o, i) => (o.on === 'f' && o.op === 'fillRect' && o.style === 'rgba(255,238,200,0.34)' ? [i] : []))
-    expect(rail.length).toBeGreaterThan(0)
-    const water = log.findIndex((o) => o.op === 'water')
+    const at = (f: (o: Op) => boolean) => log.flatMap((o, i) => (f(o) ? [i] : []))
+    const rail = at((o) => o.op === 'stroke' && o.style === 'rgba(255,238,200,0.62)')
+    const plank = at((o) => o.op === 'fill' && o.style === CITY.istanbul.plank)
+    const plate = at((o) => o.op === 'fill' && o.style === '#e8794a')
     const player = log.findIndex((o) => o.op === 'player')
-    // ilk geçiş (su, ray) → blit → tahta → ikinci geçiş (karakter) → blit
-    expect(water).toBeLessThan(blits[0])
-    expect(Math.max(...rail)).toBeLessThan(blits[0])
-    expect(Math.min(...plank)).toBeGreaterThan(blits[0])
-    expect(Math.max(...plank)).toBeLessThan(blits[1])
-    expect(player).toBeGreaterThan(Math.max(...plank))
-    expect(player).toBeLessThan(blits[1])
-    // ön tampon ikinci geçişten önce temizlenir (ilk geçiş iki kez basılmaz)
-    expect(log.slice(blits[0], player).some((o) => o.on === 'f' && o.op === 'clearRect')).toBe(true)
-    // tahtanın gövdesi ön tampona çizilmez; ekran pikseline oturan dönüşümle ana tuvale
-    expect(log.some((o) => o.on === 'f' && o.style === CITY.istanbul.plank)).toBe(false)
+    expect(rail.length).toBeGreaterThan(0)
+    expect(plank.length).toBe(1)
+    expect(log.findIndex((o) => o.op === 'water')).toBeLessThan(rail[0])
+    expect(Math.max(...rail)).toBeLessThan(plank[0])
+    expect(Math.max(...plate)).toBeGreaterThan(plank[0])
+    expect(player).toBeGreaterThan(Math.max(...plate))
+    // kaba piksel ön tampona hiçbir mekanik çizilmez
+    expect(log.some((o) => o.on === 'f')).toBe(false)
     const tf = log[plank[0]].tf!
     expect(tf[0]).toBe(4)
     expect(Number.isInteger(tf[4]) && Number.isInteger(tf[5])).toBe(true)
   })
 
-  it('ekranda tahta yokken tek geçiş (ek blit yok)', () => {
-    const log = frame(tall(60, (x, y) => (y >= 70 ? '#' : y === 69 && x === 4 ? 'P' : ' ')))
-    expect(log.filter((o) => o.on === 'c' && o.op === 'drawImage').length).toBe(1)
+  it('ön tampon yalnız örtü varken, tek kez basılır', () => {
+    const blits = (flash: number) => frame(tall(60, (x, y) => (y >= 70 ? '#' : y === 69 && x === 4 ? 'P' : ' ')), flash).filter((o) => o.on === 'c' && o.op === 'drawImage').length
+    expect(blits(0)).toBe(0)
+    expect(blits(0.1)).toBe(1)
   })
 })
 

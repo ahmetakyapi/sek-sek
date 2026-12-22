@@ -70,8 +70,8 @@ export function backdropHaze(avg: readonly [number, number, number], tile: reado
   const near = Math.max(0, Math.min(1, 1 - dist / SEPARATE))
   const warmTile = tile[0] + tile[1] * 0.3 > tile[2] * 1.45
   return {
-    fade: 0.3 + 0.22 * near,
-    air: 0.16 + 0.16 * near,
+    fade: 0.36 + 0.16 * near,
+    air: 0.2 + 0.12 * near,
     tint: (warmTile ? [184, 198, 228] : [236, 222, 196]) as [number, number, number],
   }
 }

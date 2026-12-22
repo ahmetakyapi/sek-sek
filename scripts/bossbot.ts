@@ -102,6 +102,15 @@ function score(w: World, hp0: number, deaths0: number): number {
   if (b.move === 'swipe' && (b.state === 'warn' || b.state === 'attack')) s -= Math.max(0, b.w / 2 + swipeReach(b) + 16 - dx) * 0.8
   // çekişin sonundaki ısırık: işaret belirince boss'un dibinden çekil
   if (b.move === 'pull' && b.n === 1) s -= Math.max(0, b.w / 2 + BOSS.pullBite + 16 - dx) * 0.8
+  // İkizler: iniş anında gerçeğin halkasında durma (gölgesi belli); sahteler zararsız
+  if (b.move === 'decoy' && b.state === 'attack') s -= Math.max(0, b.w / 2 + 20 - dx) * 1.2
+  // Kıskaç: alçak perde yaklaşırken yerde, yüksek perde yaklaşırken havada durma (son anda değil, erkenden karar ver)
+  for (const q of w.projectiles) {
+    if (q.kind !== 'low' && q.kind !== 'high') continue
+    const d = (p.x + p.w / 2 - (q.x + q.w / 2)) * Math.sign(q.vx)
+    if (d <= 0 || d >= 44) continue
+    if (q.kind === 'low' ? p.y + p.h >= q.y : p.y < q.y + q.h + 4) s -= (44 - d) * 2
+  }
   // yorgunken yanaş ve tepesine çık; değilken bir zıplama uzağında dur (yorulunca yetişebilmek için)
   // kalkanı kırılıp havadan düşen boss'ta tepe, ineceği yerdir (insan da düşüşü görür; o anki havadaki y'ye zıplamak yanlış an)
   if (b.state === 'tired' && !b.hidden) s -= dx * 2 + Math.max(0, p.y + p.h - Math.max(b.y, b.floor - b.h)) * 0.5
@@ -216,15 +225,14 @@ if (process.argv[1]?.endsWith('bossbot.ts')) {
     }
   }
   void patch().then(() => Promise.all([import('../game/levels'), import('../game/mirror'), import('../game/boss')])).then(([{ ALL_LEVELS: LEVELS }, { mirrorLevel }, { BOSSES }]) => {
-    const only = process.argv[2]
+    const only = process.argv.slice(2)
     const show = (r: BotResult) => (r.won ? `${String(Math.round(r.seconds)).padStart(3)} sn, ${r.deaths} düşüş` : `yenemedi (kalan can ${r.hpLeft}, ${r.deaths} düşüş)`)
     let fail = false
-    for (const l0 of LEVELS.filter((x) => !only || x.id === only)) {
+    for (const l0 of LEVELS.filter((x) => !only.length || only.includes(x.id))) {
       const l = process.env.AYNA ? mirrorLevel(l0) : l0
       const t0 = Date.now()
       // Bot kısa ufuklu bir arama: yarı kaotiktir (başka tohumla aynı boss'u farklı sürede yener, kıyıdaki şehirde bazen yenemez).
-      // Kanıtladığı şey "güvenli bir cevap var"dır: ilk tohum (7) tutmazsa en çok iki tohum daha denenir (11, 19), kabul edilen
-      // koşu satırda `*` ile işaretlenir. Hiçbir tohumla yenemiyorsa gerçekten FAIL'dir
+      // Kanıtladığı şey "güvenli bir cevap var"dır: tek tohum (7) kullanılır, onunla yenemiyorsa gerçekten FAIL'dir
       const easy = BOSSES[l.city].tier === 1
       const tries: number[] = []
       const run = (i: number, o: Parameters<typeof fightBoss>[1]) => {

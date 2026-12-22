@@ -46,7 +46,7 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   sarıp kare başına süreyi ve en kötü karelerin dökümünü verir. Tarayıcı kare süresi bu kapsayıcıda (yazılımla çizim,
   4 çekirdek, paralel ajanlar) çok gürültülüdür: önce çizici süresini ölç, `verify-perf`i boş makinede tekrarla (aynı şehir arka arkaya
   32 → 9 kare oynayabiliyor). `--pos=dusman|cpN` düşman kalabalığında ya da bayrakta ölçer; `--kapat=yöntem,…` verilen çizici yöntemlerini boşa çıkarır: yeni bir çizimin bedelini aynı koşulda açık/kapalı arka arkaya üç kez ölçerek bul (tek ölçüm ±1 ms oynar). Yeni derlemeden önce 3200'deki eski
-  sunucuyu kapat: `pkill -f "next start"` çocuk `next-server` sürecini kapatmaz, eski süreç portu tutar ve sayfa parçaları 500 döner.
+  sunucuyu kapat: portu dinleyen `next-server` sürecini pid ile durdur (üst süreci durdurmak yetmez; eski süreç portu tutar, sayfa parçaları 500 döner).
 - **Konuşma baloncuğunun düzeni önbellekte (18 Aralık 2026, profil).** `drawDialog` her karede kelime kelime `measureText` yapıyordu (yazı tipi değiştirip,
   söz başına 80+ çağrı): balon açıkken kare başına 5-14 ms. Satır düzeni ve her kelimenin genişliği (`DlgLayout`, `this.dlgLayout`) söz, yazı ölçüsü, genişlik ve
   `document.fonts.status` anahtarıyla bir kez ölçülür; kare başına yalnız yazılan yarım kelime ölçülür. Yeni balon türü eklersen ölçümü önbellek bloğuna koy.
@@ -129,11 +129,11 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
     dikey ve yatay yay hedefi ön süzgeçten geçer (`fty`, `ftx`, `preKeep`; düşüşte `preAgile`); boss ölü bölgesi yumuşak
     (`bossSoft`); hedef bir karede sıçrayınca (yakın doğuş) yaya karışılır (`softGap`, `jumpV`; uzaklık eşiği denendi, kendini besleyip
     Hz'e göre 17-20 px ayrı yola sapıyordu); bölüm takip kadrajıyla açılır (`startCamera`); paralaks `layerShift` ile ekran pikseline
-    oturur (zengin kademe), güneş/bulut/ışın ara değerli kamerayla; binilen platformlar ekran çözünürlüğünde (`drawPlanksHD`); azaltılmış harekette
+    oturur (zengin kademe), güneş/bulut/ışın ara değerli kamerayla; binilen platformlar ekran çözünürlüğünde (`drawRides`); azaltılmış harekette
     sarsıntı yok.
   - **Değişti (19 Aralık 2026), inceleme sonrası:** (1) Binilen tahta ana tuvale ön tampondan önce basılınca ray noktaları, su,
-    şelale, buz, gelgit ve asansör tahtanın üstüne biniyordu. Ön tampon iki geçişte basılır (`drawFront`): altta kalanlar,
-    tahta (ekran pikseli), üstte kalanlar; ekranda tahta yoksa tek geçiş. Vapur da bu yola alındı. Sırayı
+    şelale, buz, gelgit ve asansör tahtanın üstüne biniyordu. Bu yüzden
+    bütün mekanik katman ana tuvalde (`mechDraw.ts`), sıra aynı, ön tampon yalnız tam ekran örtü varken basılır. Sırayı
     `tests/camera.test.ts` "binilen tahta" çizim çağrılarını kaydederek denetler. (2) Düşüşteki sarsıntı artışının (Şırnak
     masaüstü 17 → 33 bin px/sn³) nedeni çevik takip değil, iniş kuralının çekiş payıydı: zıplayıştan sonra pay basılan
     yüksekliğin altına inişle ~0,1 sn'de kalkıyor, hedef o sürede ~120 px kayıyordu (`cam.drop`u yumuşatmak ölçümü değiştirmedi).

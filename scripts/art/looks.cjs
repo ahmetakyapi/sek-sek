@@ -118,7 +118,7 @@ if (sec('don')) heroes.forEach((hero) => {
 if (only === 'taban') heroes.forEach((hero) => {
   const idle = (st, idleT, t = 0.4) => S.idlePose(S.newPose(), st, idleT, t)
   const sts = ['rahat', 'bel', 'bagli', 'cep', 'dusunur', 'arkada']
-  add(270, (c, y) => bodies(c, hero, sts.map((st) => [st, none, idle(st, 0)]).concat([['esne', none, idle('esner', 4.9)], ['bak', none, idle('bakinir', 4.6)]]), y + 2, 230))
+  add(292, (c, y) => bodies(c, hero, sts.map((st) => [st, none, idle(st, 0)]).concat([['esne', none, idle('esner', 4.9)], ['bak', none, idle('bakinir', 4.6)]]), y + 24, 230))
   // ön ve arka görüş (Mağaza döner sahnesi) aynı duruşlarla
   const turned = (v) => (c, y) => sts.forEach((st, i) => {
     const size = 230, x = 10 + size / 2 + i * (size * 0.92)
@@ -126,6 +126,12 @@ if (only === 'taban') heroes.forEach((hero) => {
     S.drawHeroTurn(c, hero, v, idle(st, 0), x, y + size, size, 0.3, {})
     label(c, st + ' ' + v, x, y + size + 18, 'center')
   })
+  // üç çeyrek (kapak, döner sahne): oyundaki çizim, yaw ile
+  add(270, (c, y) => sts.forEach((st, i) => {
+    const size = 230, x = 10 + size / 2 + i * (size * 0.92)
+    S.drawHero(c, hero, idle(st, 0), x, y + size, size, false, 0.3, { moving: false, yaw: 0.25 + 0.05 * i })
+    label(c, st + ' yaw ' + (0.25 + 0.05 * i).toFixed(2), x, y + size + 18, 'center')
+  }))
   add(270, turned('front'))
   add(270, turned('back'))
 })

@@ -8,12 +8,12 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 60,
   hints: [
-    'Tarihî Asansör: platforma bin, seni Karataş’ın tepesine çıkarsın.',
+    'Asansörün ikinci kabini: platforma bin, kımıldamadan bekle; Karataş’ın tepesine dek çıkar.',
     'İlk plaka mavi kapıyı açar, kırmızı basamakları getirir. İçerideki plakaya basarsan basamaklar gider: üstünden atla!',
     'Kordon ayaklarının altında. Aşağıya Karataş’ın merdivenli sokağından inilir.',
   ],
   hintsEn: [
-    'The Historic Elevator: hop on the platform and let it lift you to the top of Karataş.',
+    'The elevator’s second cabin: hop on the platform and wait; it climbs all the way to the top of Karataş.',
     'The first plate opens the blue door and brings the red steps. Step on the plate inside and the steps vanish: jump over it!',
     'The Kordon lies at your feet. The way down is the stair street of Karataş.',
   ],

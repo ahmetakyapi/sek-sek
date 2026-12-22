@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BACA_T, FLIP_ROOM, FLIP_T, TRICK_T, bacaAt, chainMoveInto, flipAt, hopAt, moveStyle, newChainFx, newTrick, trickInto, wantsFlip } from '@/game/heroMoves'
+import { BACA_PLANT, FLIP_ROOM, FLIP_T, TRICK_T, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, newTrick, trickInto, wantsFlip } from '@/game/heroMoves'
 import { CHARACTER_IDS } from '@/game/characters'
 import { CABLE_Y, POSES, ROPE_HIGH, ROPE_X, airPoseInto, cablePose, climbPose, dashPoseInto, handPos, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
 import { demoPose, newDemo } from '@/game/stance'
@@ -269,22 +269,33 @@ describe('kapak gösterisi', () => {
 })
 
 describe('baca parkuru', () => {
-  it('dik başlar, ortada gidişe yatıp toplanır, sonunda ayaklar karşı duvara uzanır', () => {
-    const o: [number, number, number] = [0, 0, 0]
-    expect(bacaAt(0, o)).toEqual([0, 0, 0])
-    const mid = [...bacaAt(BACA_T * 0.45, o)]
+  it('eğilerek başlar, ortada toplanır, karşı duvara önce ayaklar basar; sekişler birbirine eklenir', () => {
+    const o: [number, number, number, number] = [0, 0, 0, 0]
+    const start = [...bacaAt(0, o)]
+    const mid = [...bacaAt(0.4, o)]
+    const end = [...bacaAt(1, o)]
     expect(mid[0]).toBeGreaterThan(0.3)
     expect(mid[1]).toBeGreaterThan(0.3)
-    const end = bacaAt(BACA_T, o)
-    expect(Math.abs(end[0])).toBeLessThan(1e-9)
     expect(end[2]).toBe(1)
-    // ince adımla sıçrama yok
-    let prev = [...bacaAt(0, o)]
-    for (let e = 0.005; e <= BACA_T; e += 0.005) {
-      const cur = bacaAt(e, o)
-      for (let k = 0; k < 3; k++) expect(Math.abs(cur[k] - prev[k])).toBeLessThan(0.08)
-      prev = [...cur]
+    // varış açısı aynalanınca sonraki sekişin başlangıcıdır
+    expect(end[0]).toBeCloseTo(-start[0], 9)
+    let prev = start
+    for (let u = 0.01; u <= 1; u += 0.01) {
+      const cur = [...bacaAt(u, o)]
+      for (let k = 0; k < 4; k++) expect(Math.abs(cur[k] - prev[k])).toBeLessThan(0.08)
+      prev = cur
     }
+  })
+
+  it('aynalanan poz ekranda yerinde kalır (iki kez aynalamak pozun kendisidir)', () => {
+    const once = mirrorPose(newPose(), BACA_PLANT)
+    expect(once.legs[0][0]).toBe(-BACA_PLANT.legs[1][0])
+    const twice = mirrorPose(newPose(), once)
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++) {
+        expect(Math.sin((twice.arms[i][j] * Math.PI) / 180)).toBeCloseTo(Math.sin((BACA_PLANT.arms[i][j] * Math.PI) / 180), 9)
+        expect(twice.legs[i][j]).toBe(BACA_PLANT.legs[i][j])
+      }
   })
 })
 

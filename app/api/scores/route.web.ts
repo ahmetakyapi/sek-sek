@@ -105,7 +105,7 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  *   &yolda=1: bitirmeyenler, çok aşama önde, satırda `n`)
  * GET ?level=gunluk-y&day=2026-12-21              → Günlük Meydan Okuma'yı yarıda bırakanlar (o gün bitirmeyenler; çok oynayan önde, satırda süre ve düşüş)
  * GET ?level=gunluk-m|gunluk-b&day=2026-11-21     → Günün Mücadelesi / Günün Boss'u (en iyi süre)
- * GET ?level=gunluk-a|gunluk-r|gunluk-x|gunluk-t&day=…  → Günün Çeşitleri: Ayna / Boss Üçlüsü / Çeşni / Hasat (lib/dailyPlus.ts, 21 Aralık 2026'dan)
+ * GET ?level=gunluk-a|gunluk-r|gunluk-x|gunluk-t|gunluk-p1..p3&day=…  → Günün Çeşitleri: Ayna / Boss Üçlüsü / Çeşni / Hasat / Sabah, Öğle, Gece Parkuru (lib/dailyPlus.ts, 21 Aralık 2026'dan)
  * GET ?level=kural&city=<şehir>&rule=<kural>        → Kurallı Koşu ve Sinir Bozucu: şehir + kural başına (düşük skor önde)
  * GET ?level=bossrush&variant=duz|kabus|cifte&n=<boss sayısı> → Boss Rush: aynı sayıda boss'luk koşular (süre)
  * GET ?level=etkinlik&week=2026-H49                → Haftanın Etkinliği: üç şehrin hepsini bitirenler, toplam skor
@@ -466,7 +466,7 @@ function parseRun(b: Record<string, unknown>): Run | string {
     if (!dayOk(day)) return 'Bu günün görevi kapandı'
     key = level === 'gunluk-m' ? dailyMiniKey(day) : dailyBossKey(day)
   } else if (plusOfHead(level)) {
-    // Günün Çeşitleri (lib/dailyPlus.ts): 21 Aralık 2026'dan, serbest tekrar. Ayna ve Boss Üçlüsü düz süre; Çeşni ve Hasat ham süre +
+    // Günün Çeşitleri (lib/dailyPlus.ts): 21 Aralık 2026'dan, serbest tekrar. Ayna, Boss Üçlüsü ve parkurlar düz süre; Çeşni ve Hasat ham süre +
     // toplananlar gelir, skoru sunucu hesaplar (Çeşni: günlük net skor × çarpan, Hasat: iki kat indirim)
     const mode = plusOfHead(level)!
     const day = typeof b.day === 'string' ? b.day : ''

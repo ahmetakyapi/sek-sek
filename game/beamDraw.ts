@@ -221,7 +221,7 @@ export function drawBeamBend(c: CanvasRenderingContext2D, x: number, y: number, 
  * a stone fulcrum with a hinge bolt. `ease` (0..1) is the quick settle after a tip, `creak` (0..1) the soft-tip warning.
  * x, y: pixel of the pivot tile's top-left corner (the written row).
  */
-export function drawSeesaw(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, see: Seesaw, ease: number, creak: number) {
+export function drawSeesaw(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, see: Seesaw, ease: number, creak: number, circus = false) {
   begin(c, x, y, sc)
   // fulcrum: a wedge of dark stone with a warm top edge
   c.beginPath()
@@ -230,10 +230,10 @@ export function drawSeesaw(c: CanvasRenderingContext2D, x: number, y: number, sc
   c.lineTo(12.6, 3.2)
   c.lineTo(15.4, 16)
   c.closePath()
-  c.fillStyle = '#6d6a63'
+  c.fillStyle = circus ? '#2f8a94' : '#6d6a63'
   c.fill()
   c.lineWidth = 0.7
-  c.strokeStyle = '#2c2a27'
+  c.strokeStyle = circus ? '#12363e' : '#2c2a27'
   c.stroke()
   c.fillStyle = 'rgba(255,236,190,0.4)'
   c.fillRect(3.6, 3.4, 8.8, 1.1)
@@ -270,7 +270,13 @@ export function drawSeesaw(c: CanvasRenderingContext2D, x: number, y: number, sc
     c.translate(bx + bw / 2, top + 2.5)
     c.rotate(0.08 * (dir < 0 ? 1 : -1) * (low ? -1 : 1))
     c.translate(-(bx + bw / 2), -(top + 2.5))
-    rrect(c, bx, top, bw, 5, 1.6, '#c28a4a', '#5a3a1c')
+    rrect(c, bx, top, bw, 5, 1.6, circus ? '#d8384c' : '#c28a4a', circus ? '#5a1428' : '#5a3a1c')
+    if (circus) {
+      // acrobats' teeterboard: gold stripes and a padded end
+      c.fillStyle = '#ffd45a'
+      for (let q = 5; q < bw - 4; q += 8) c.fillRect(bx + q, top + 1.7, 3, 1.7)
+      rrect(c, dir < 0 ? bx : bx + bw - 7, top - 0.2, 7, 2.2, 1, '#fff0d0', '#5a1428')
+    }
     c.fillStyle = 'rgba(255,230,170,0.5)'
     c.fillRect(bx + 1.4, top + 0.7, bw - 2.8, 0.9)
     c.fillStyle = 'rgba(80,46,20,0.25)'

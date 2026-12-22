@@ -30,7 +30,7 @@ for (const c of 'MN|:') KEEP.set(c, 'M')
 for (const c of 'LRöÖ`ü') KEEP.set(c, 'L')
 for (const c of '<>') KEEP.set(c, '>')
 /** structural tiles that keep their own character */
-const OWN = '=XSOBHJY[]_KD%*{}()-/,çşığÇİ0123456789p'
+const OWN = '=XSOBHJY[]_KD%*{}()-/,çşığÇİ0123456789pâûÛ'
 export function norm(ch: string): string {
   return KEEP.get(ch) ?? (OWN.includes(ch) ? ch : ' ')
 }

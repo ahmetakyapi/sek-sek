@@ -179,6 +179,8 @@ describe('çoğalt, zemin doldur, istatistik, ipucu', () => {
     expect(st).toMatchObject({ width: 80, items: 0, spikes: 2, signs: 1, npcs: 1, boss: false })
     expect(st.hazards).toBe(2)
     expect(mapStats(wizardMap({ template: 'sample', width: 0, boss: true })).boss).toBe(true)
+    // terazi kefeleri ve nefes bacası yüzleri de hareketli parçadır
+    expect(mapStats(['MM âââ  âââ', '#û   Û#   ']).movers).toBe(10)
   })
   it('çözücü ipucu: boşluk, yüksek duvar, genel', () => {
     const put = (rows: string[], x: number, y: number, ch: string) => rows.map((r, yy) => (yy === y ? r.slice(0, x) + ch + r.slice(x + 1) : r))

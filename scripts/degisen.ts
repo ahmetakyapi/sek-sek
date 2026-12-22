@@ -17,6 +17,7 @@
  * Şehir seçimi `ci-cities.ts` ile aynı: şehir dosyası değişen şehir + motor değiştiyse nöbetçiler; her birinde bölüm çözücüsü,
  * yeniden doğuş ve boss botu (dört bot) koşar.
  * Makine payı: vitest `--maxWorkers` ve şehir adımları boştaki çekirdek kadar (`JOBS` ile sabitlenir, `scripts/kosucu.ts`).
+ * Motor ya da parkur üretici değişince önümüzdeki 8 günün Günün Parkurları da çözücüyle koşar (`scripts/gunluk-parca.ts --gun`).
  * Yavaş test muhafızı: çözücü testi olmayan tek bir test 5 sn'yi (yükle ölçeklenir) aşarsa koşu düşer (`scripts/yavas-test.ts`).
  */
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -29,8 +30,9 @@ import { guard } from './yavas-test'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
-/** her defterden çözücüsü kısa süren birer şehir: motor değişikliği her kitapta en az bir kez oynanır */
-export const SENTINELS = ['istanbul', 'edirne', 'atina', 'meksiko', 'seul']
+/** her defterden bölüm çözücüsü kısa süren (≤ 20 sn) şehirler: motor değişikliği her kitapta en az bir kez oynanır. Şehir büyüyüp
+ * yavaşlarsa değiştir (21 Aralık 2026: İstanbul, Edirne, Atina, Meksiko dakikalar sürüyordu); süreyi `time … verify-levels.ts <id>` söyler */
+export const SENTINELS = ['sinop', 'bursa', 'roma', 'rio', 'seul']
 /** bunlar değişirse fizik, boss ya da çözücü bütün şehirleri etkiler (heroMoves, heroTurn yalnız çizimdir: çözücüye girmez) */
 export const ENGINE = [
   /^game\/(sim|boss|levels|types|features|extensions|assists|challenges|medals)\.ts$/,
@@ -39,6 +41,10 @@ export const ENGINE = [
 ]
 /** bunlar değişirse bütün testler koşar: test ortamının ve seçicinin kendisi */
 const WHOLE = [/^package(-lock)?\.json$/, /^tsconfig\.json$/, /^vitest\.config\.[cm]?[jt]s$/, /^scripts\/degisen\.ts$/, /^\.github\/workflows\//]
+/** Günün Parkurları: üretici ya da parça havuzu değişince (motorla birlikte de) önümüzdeki günlerin haritaları çözücüyle denenir */
+export const DAILY = /^(game\/gunlukPar(kur|calar)|scripts\/gunluk-parca)\.ts$/
+/** denenecek gün sayısı (günde üç harita; ~3 sn/gün) */
+const DAILY_DAYS = 8
 const CODE = /\.(ts|tsx|js|cjs|mjs)$/
 const DIRS = ['game', 'lib', 'components', 'app', 'scripts', 'tests']
 
@@ -249,35 +255,43 @@ export interface Plan {
   /** null: bütün testler */
   tests: string[] | null
   cities: string[]
+  /** Günün Parkurları denensin mi */
+  daily: boolean
   why: string
 }
 
 export function plan(base: string, all: boolean, ids: string[]): Plan {
   const files = changedFiles(base)
-  if (all) return { base, files, tests: null, cities: ids, why: '--hepsi' }
+  if (all) return { base, files, tests: null, cities: ids, daily: true, why: '--hepsi' }
   const data = dataOnlyFiles(base, files)
   const cities = citiesFor(files, ids, data)
   const whole = files.find((f) => WHOLE.some((re) => re.test(f)))
   const engine = files.some((f) => ENGINE.some((re) => re.test(f)) && !data.has(f))
-  if (whole) return { base, files, tests: null, cities, why: `${whole} değişti: bütün testler` }
+  const daily = engine || files.some((f) => DAILY.test(f))
+  if (whole) return { base, files, tests: null, cities, daily, why: `${whole} değişti: bütün testler` }
   const graph = testDeps()
   // kayıt dosyalarının yalnız şehir verisi olan farkları şehir verisi sayılır: o dosyayı içe aktaran her test değil, DATA_TESTS koşar
   const touched = files.filter((f) => (CODE.test(f) || f.startsWith('drizzle/') || f.startsWith('public/')) && !data.has(f))
   const tests = pickTests(graph, touched, files.some((f) => DATA.test(f)) || data.size > 0)
   const why = engine ? 'motor değişti: nöbetçi şehirler de' : data.size ? `şehir verisi: ${data.size} kayıt dosyasının farkı yalnız şehre ait (motor değişmedi)` : 'import çizgesi'
-  return { base, files, tests, cities, why }
+  return { base, files, tests, cities, daily, why }
 }
 
-async function runCities(cities: string[]): Promise<boolean> {
+async function runCities(cities: string[], daily: boolean, workers: number): Promise<boolean> {
   const out = mkdtempSync(join(tmpdir(), 'seksek-degisen-'))
   console.log(`\nşehirler (${cities.length}): ${cities.join(' ')} · günlükler ${out}`)
   // iş birimi (şehir, adım) çifti; süreç sayısı makinenin boş çekirdeğinden, yük kapısı ve süre sınırı scripts/kosucu.ts'te
   const STEPS = [['verify-levels', 'bölüm'], ['verify-respawn', 'doğuş'], ['bossbot', 'boss']] as const
   const jobs: Job[] = cities.flatMap((c) => STEPS.map(([script, label]) => ({ group: c, label, script, args: [c] })))
+  if (daily) {
+    const today = new Date().toISOString().slice(0, 10)
+    for (let i = 0; i < 4; i++) jobs.push({ group: 'gunluk', label: `parkur ${i + 1}/4`, script: 'gunluk-parca', args: ['--gun', today, `--n=${DAILY_DAYS}`, `--pay=${i}/4`] })
+  }
   const res = await runJobs(jobs, {
+    jobs: workers,
     timeoutSec: Number(process.env.ADIM_SURE ?? 1200),
     onDone: (r) => {
-      writeFileSync(join(out, `${r.group}.${r.label}.log`), r.log)
+      writeFileSync(join(out, `${r.group}.${r.label.replace('/', '-')}.log`), r.log)
       console.log(`${mark(r.status)} ${r.group} · ${r.label} (${r.sec.toFixed(0)} sn)`)
       if (r.status !== 'ok') console.log(r.log.split('\n').slice(-30).join('\n'))
     },
@@ -297,20 +311,22 @@ async function main() {
   const onlyCity = flag('--sehir')
   console.log(`taban ${p.base.slice(0, 10)} · ${p.files.length} değişen dosya · ${p.why}`)
   if (!onlyCity) console.log(`testler: ${p.tests === null ? 'hepsi' : p.tests.length ? p.tests.join(' ') : 'yok'}`)
-  if (!onlyTest) console.log(`şehirler: ${p.cities.length ? p.cities.join(' ') : 'yok'}`)
+  if (!onlyTest) console.log(`şehirler: ${p.cities.length ? p.cities.join(' ') : 'yok'}${p.daily ? ` · Günün Parkurları (${DAILY_DAYS} gün)` : ''}`)
   if (flag('--plan')) return
+  // testlerin kendi yükü dinmeden ölçülürse şehirler tek işe düşer: sayı baştan, makine boşken alınır (aşırı yükte koşucu yine bekler)
+  const jobs = defaultJobs()
   let ok = true
   if (!onlyCity && (p.tests === null || p.tests.length)) {
     // worker count follows the machine's free cores; the JSON report feeds the slow test guard (scripts/yavas-test.ts)
     const report = join(mkdtempSync(join(tmpdir(), 'seksek-vitest-')), 'rapor.json')
-    const r = spawnSync('npx', ['vitest', 'run', `--maxWorkers=${defaultJobs()}`, '--reporter=default', '--reporter=json', `--outputFile.json=${report}`, ...(p.tests ?? [])], {
+    const r = spawnSync('npx', ['vitest', 'run', `--maxWorkers=${jobs}`, '--reporter=default', '--reporter=json', `--outputFile.json=${report}`, ...(p.tests ?? [])], {
       cwd: ROOT,
       stdio: 'inherit',
     })
     ok = r.status === 0
     ok = guard(report, ROOT) && ok
   }
-  if (!onlyTest && p.cities.length) ok = (await runCities(p.cities)) && ok
+  if (!onlyTest && (p.cities.length || p.daily)) ok = (await runCities(p.cities, p.daily, jobs)) && ok
   process.exit(ok ? 0 : 1)
 }
 

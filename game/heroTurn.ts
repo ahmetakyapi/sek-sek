@@ -10,7 +10,6 @@
 import { NO_KIT, type AccessoryId, type Kit } from './accessories'
 import { blob, drawBackGear, drawPattern, groundBob, resolveSkin, setSoft, stroke, type Look, type Pose } from './heroDraw'
 import { drawTurnHead } from './portraitDraw'
-import type { TurnChain } from './turnChain'
 
 export type TurnView = 'front' | 'back'
 
@@ -74,8 +73,8 @@ function leg(c: CanvasRenderingContext2D, s: Skin, view: TurnView, hx: number, h
   const ky = hipY + Math.cos(rad(a)) * THIGH
   const ey = ky + Math.cos(rad(a - k)) * SHIN
   // öne kalkan diz biraz dışa açılır
-  const ex = hx + side * (0.4 + relaxed * 1.7)
-  const kx = hx + shift * 0.5 + side * (0.6 + Math.max(0, Math.sin(rad(a))) * 1.2 + relaxed * 1.1)
+  const ex = hx + side * (0.4 + relaxed * 3.4)
+  const kx = hx + shift * 0.5 + side * (0.6 + Math.max(0, Math.sin(rad(a))) * 1.2 + relaxed * 2.6)
   hy = hipY
   hx += shift
   const pants = near ? s.pants : s.pantsS
@@ -92,7 +91,7 @@ function leg(c: CanvasRenderingContext2D, s: Skin, view: TurnView, hx: number, h
   c.save()
   c.translate(ex, ey)
   // feet turn out a little (a straight-parallel stance reads stiff from the front)
-  if (view === 'front') c.rotate(side * (0.1 + relaxed * 0.1))
+  if (view === 'front') c.rotate(side * (0.1 + relaxed * 0.16))
   blob(
     c,
     () => {
@@ -148,9 +147,9 @@ function arm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a1: n
  * Arm to a fixed hand spot (pocket mouth, small of the back): the elbow hangs `out` to the side and the forearm sweeps in.
  * `hand` false leaves the sleeve end bare (the hand is inside the pocket or hidden behind the body).
  */
-function armTo(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, tx: number, ty: number, side: number, near: boolean, out: number, hand: boolean) {
+function armTo(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, tx: number, ty: number, side: number, near: boolean, out: number, hand: boolean, drop = 14.6) {
   const kx = sx + side * out
-  const ky = sy + 14.6
+  const ky = sy + drop
   const coat = near ? s.coat : s.coatS
   stroke(c, [sx, sy, kx, ky, tx, ty], 8.8, coat)
   const dx = tx - kx
@@ -382,8 +381,6 @@ export interface TurnOpts {
   scarfS?: string
   acc?: Kit
   flow?: number
-  /** spine-like turn (game/turnChain.ts): the head looks ahead into the new direction, the hips trail toward the old one */
-  chain?: TurnChain
 }
 
 /**
@@ -404,20 +401,17 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   const [fl, nl] = pose.legs
   // adım: kalça basan bacağa doğru kayar, omuzlar hafifçe ters yatar
   const step = moving ? Math.max(-1, Math.min(1, (nl[0] - fl[0]) / 70)) : Math.sin(t * 1.3) * 0.12
-  const ch = opts.chain
-  // world-side azimuths (+1 right): in the front window the chest sits at 0, the head is already looking toward the new side
-  // and the hips still trail toward the old one
-  const headLook = ch ? ch.sh - ch.sc : 0
-  const hipLook = ch ? ch.sp - ch.sc : 0
   // standing contrapposto: the straighter leg carries the weight, the pelvis slides over that foot, shoulders tilt the other way
   // and the head partly levels out (wt: + = weight on the viewer's right; 0 while moving or airborne)
   const m = view === 'front' ? 1 : -1
   const wt = pose.ground && !moving ? -m * Math.max(-1, Math.min(1, (nl[1] - fl[1]) / 20)) : 0
   const ankleX = step * 0.9
-  const hipX = ankleX + wt * 1.3
+  const hipX = ankleX + wt * 2
   const hipY = HIP_Y + bob
   const ty = hipY + 1
   const breath = pose.ground && !moving ? Math.sin(t * 2.6 + 0.9) * 0.45 : 0
+  /** ayak açıklığı: yan pozun adımı önden iki ayağın arası olarak okunur */
+  const stand = pose.ground && !moving ? 4.9 + Math.min(1.5, Math.abs(nl[0] - fl[0]) * 0.05) : 4.6
   const sY = ty - 22 + breath
   // önden yakın bacak/kol izleyenin sağında; arkadan solunda
   if (pose.ground) {
@@ -445,8 +439,8 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   }
   const head = (part: 'behind' | 'neck' | 'head' | 'nape' | 'back') => {
     c.save()
-    c.translate(hipX * 1.2 + headLook * 1.7, ty - 41.6 + breath)
-    c.rotate(-step * 0.03 + headLook * 0.09 - wt * 0.02)
+    c.translate(hipX * 1.2, ty - 41.6 + breath)
+    c.rotate(-step * 0.03 - wt * 0.05)
     c.scale(HEAD_S, HEAD_S)
     c.translate(-HEAD_X, -HEAD_Y)
     drawTurnHead(c, look, t, part, { scarf: opts.scarf, scarfS: opts.scarfS, acc: kit, sway: step * 1.5 + Math.sin(t * 1.3) * 0.6, blink: !!pose.blink, line: HEAD_LINE })
@@ -455,7 +449,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
   /** üst gövde: adımla çok hafif yana yatar */
   const upper = () => {
     c.translate(hipX, hipY)
-    c.rotate(-step * 0.025 + wt * 0.032)
+    c.rotate(-step * 0.025 + wt * 0.05)
     c.translate(-hipX, -hipY)
   }
 
@@ -474,13 +468,12 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
     [nl, m, true],
   ]
   if (Math.sin(rad(legs[0][0][0])) * m > Math.sin(rad(legs[1][0][0])) * m) legs.reverse()
-  for (const [l, side, near] of legs) leg(c, s, view, ankleX + hipLook * 1.2 + side * 4.6, hipY, l[0], l[1], side, near, wt * 1.3, side * wt < 0 ? Math.abs(wt) : 0)
+  for (const [l, side, near] of legs) leg(c, s, view, ankleX + side * stand, hipY, l[0], l[1], side, near, wt * 2, side * wt < 0 ? Math.abs(wt) : 0)
   c.save()
   upper()
-  if (hd === 'behind' && view === 'front') {
-    // hands clasped behind the back: only the sleeves peek out at the sides, the forearms vanish behind the torso
-    for (const sd of [-1, 1]) armTo(c, s, hipX + sd * 10.6, sY + 1, hipX + sd * 1.6, ty - 3, sd, sd === 1, 1.6, false)
-  }
+  /** eller gövdenin öbür yüzünde: yalnız dirsekler iki yandan görünür (önden arkada birleşen, arkadan göğüste bağlı kollar) */
+  const hidden = hd === 'behind' ? view === 'front' : (hd === 'cross' || hd === 'chin') && view === 'back'
+  if (hidden) for (const sd of [-1, 1]) armTo(c, s, hipX + sd * 10.6, sY + 1, hipX + sd * 1.6, ty - (hd === 'behind' ? 3 : 10), sd, sd === m, hd === 'behind' ? 1.6 : 3.4, false)
   torso(c, s, view, hipX, ty + breath * 0.3)
   if (view === 'front') {
     gear('front', false, 1)
@@ -489,11 +482,19 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
     // arkadan: askı sırtı çaprazlar (aynalı), eşya sırtın ortasında; pelerin sırtı örter
     if (back !== 'pelerin' && back !== 'yok') gear('front', true, 1)
   }
-  if (hd && !(hd === 'behind' && view === 'front')) {
-    // tucked hands: pocket mouth at hip height; from behind the hands meet at the small of the back
+  if (hd === 'cross' && !hidden) {
+    // kollar bağlı: uzak ön kol altta, yakın ön kol üstte; yakın el karşı pazuda
+    armTo(c, s, hipX - 10.6, sY + 1, hipX + 6, ty - 12.6, -1, false, 2.6, false, 13)
+    armTo(c, s, hipX + 10.6, sY + 1, hipX - 6.4, ty - 10.4, 1, true, 2.6, true, 13.6)
+  } else if (hd === 'chin' && !hidden) {
+    // uzak kol karnın önünden yakın dirseği tutar; yakın ön kol baştan sonra çizilir (el çenede)
+    armTo(c, s, hipX - 10.6, sY + 1, hipX + 5.6, ty - 7.4, -1, false, 2.4, true, 14)
+  } else if (hd && !hidden) {
+    // tucked hands: pocket mouth at hip height; hands on the hip bones; from behind the hands meet at the small of the back
     for (const sd of [-1, 1]) {
-      const near = view === 'front' ? sd === 1 : sd === -1
-      if (hd === 'pocket') {
+      const near = sd === m
+      if (hd === 'hip') armTo(c, s, hipX + sd * 10.6, sY + 1, hipX + sd * 13.4, ty - 4 + breath * 0.3, sd, near, 9.8, true, 11)
+      else if (hd === 'pocket') {
         const px = hipX + sd * 8.6
         const py = ty + 2.4 + breath * 0.3
         armTo(c, s, hipX + sd * 10.6, sY + 1, px, py, sd, near, 2.6, false)
@@ -510,6 +511,7 @@ export function drawHeroTurn(c: CanvasRenderingContext2D, look: Look, view: Turn
     head('neck')
     if (!s.bare) scarf(c, s, view, hipX, ty + breath, t, flow)
     head('head')
+    if (hd === 'chin') armTo(c, s, hipX + 10.6, sY + 1, hipX + 5.4, ty - 23.6 + breath, 1, true, 0.6, true, 14.4)
   } else {
     head('nape')
     if (!s.bare) scarf(c, s, view, hipX, ty + breath, t, flow)

@@ -6,7 +6,7 @@
  * Birim: 100 x 119'luk çerçeve (64:76), yüz hafifçe sağa dönük; kılığa göre saç, sakal, başlık ve yaka değişir.
  */
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
-import { PORTRAIT_HEAD, PORTRAIT_HEAD_BEARD, drawFaceItem, drawHeadItem, drawPortraitBack, drawPortraitBackFront } from './accessoryDraw'
+import { PORTRAIT_HEAD, PORTRAIT_HEAD_BEARD, drawFaceItem, drawHeadItem, drawPortraitBack, drawPortraitBackFront, within, yarnPom } from './accessoryDraw'
 import { INK, LOOKS, blob, drawPattern, isHeroLook, resolveSkin, setInkWidth, setShadeBox, setSoft, stroke, withOwnHead, type Look } from './heroDraw'
 import { clipUnderHat, drawHairBack, drawHairTop, hatSeat, seatHat, type HatSeat } from './hairDraw'
 import type { Expr, Front } from './looks'
@@ -32,7 +32,9 @@ const FACE_RIM = 'rgba(255,228,196,0.6)'
 /** tenin ışık alan yerlerinde (yanak, dudak, burun) küçük parlama */
 const GLOSS = 'rgba(255,255,255,0.5)'
 /** yüz uzadıkça omuzlar, yaka ve atkı bu kadar aşağı iner */
-const BODY_DY = 6
+const BODY_DY = 3.4
+/** gövdenin alt ucu: küçülen kadrajda (geniş şapka) büst havada bitmesin */
+const BUST_END = 170
 
 export interface PortraitOpts {
   /** Mağazada manzara karttan gelir. */
@@ -187,17 +189,17 @@ const BOKEH: ReadonlyArray<[number, number, number, number]> = [
  * Fon: stüdyo perdesi gibi sade ama zengin. Kahramanlarda atkı renginden, şehir insanında kılığın tonundan türeyen
  * yumuşak radyal geçiş (ışık sol üstte), başın arkasında ılık hale, silik ışık lekeleri ve hafif vinyet.
  */
-function background(c: Ctx, look: Look, s: Skin) {
+function background(c: Ctx, look: Look, s: Skin, side: number) {
   const hero = isHeroLook(look)
   const [m0, e0] = BACKDROP[look]
   const mid = hero ? mix(s.scarf, '#fff8ee', 0.7) : m0
   const edge = hero ? mix(s.scarf, '#2a2040', 0.12) : e0
-  const g = c.createRadialGradient(38, 34, 4, 50, 54, 96)
+  const g = c.createRadialGradient(38, 34, 4, 50, 54, 96 + side * 1.2)
   g.addColorStop(0, mix(mid, '#ffffff', 0.35))
   g.addColorStop(0.45, mid)
   g.addColorStop(1, edge)
   c.fillStyle = g
-  c.fillRect(0, 0, PORTRAIT_W, PORTRAIT_H)
+  c.fillRect(-side, 0, PORTRAIT_W + side * 2, PORTRAIT_H)
   // ışık lekeleri
   for (const [x, y, r, a] of BOKEH) {
     const b = c.createRadialGradient(x, y, 0, x, y, r)
@@ -214,13 +216,13 @@ function background(c: Ctx, look: Look, s: Skin) {
   h.addColorStop(0, 'rgba(255,246,226,0.55)')
   h.addColorStop(1, 'rgba(255,246,226,0)')
   c.fillStyle = h
-  c.fillRect(0, 0, PORTRAIT_W, PORTRAIT_H)
+  c.fillRect(-side, 0, PORTRAIT_W + side * 2, PORTRAIT_H)
   // vinyet: köşeler hafifçe koyulaşır, bakış yüze toplanır
-  const v = c.createRadialGradient(50, 52, 44, 50, 58, 92)
+  const v = c.createRadialGradient(50, 52, 44 + side, 50, 58, 92 + side)
   v.addColorStop(0, 'rgba(40,24,48,0)')
   v.addColorStop(1, 'rgba(40,24,48,0.32)')
   c.fillStyle = v
-  c.fillRect(0, 0, PORTRAIT_W, PORTRAIT_H)
+  c.fillRect(-side, 0, PORTRAIT_W + side * 2, PORTRAIT_H)
 }
 
 // ── gövde ────────────────────────────────────────────────────────────────
@@ -235,19 +237,19 @@ const FOLD_LIGHT: ReadonlyArray<readonly [number, number, number, number, number
 
 function shoulders(c: Ctx, look: Look, s: Skin) {
   const path = () => {
-    c.moveTo(3, 124)
+    c.moveTo(1, BUST_END)
+    c.lineTo(3, 124)
     c.bezierCurveTo(3, 102, 14, 94, 38, 89.5)
     c.quadraticCurveTo(52, 93, 64, 89.5)
     c.bezierCurveTo(88, 94, 97, 102, 98, 124)
+    c.lineTo(100, BUST_END)
   }
   blob(c, path, s.coat, { color: s.coatS, dx: -4.5, dy: -1.5 })
-  if (s.pat && s.patC) drawPattern(c, s.pat, s.patC, 3, 89, 95, 40, 2.2, () => (path(), c.lineTo(98, 130), c.lineTo(3, 130)))
+  if (s.pat && s.patC) drawPattern(c, s.pat, s.patC, 3, 89, 95, 40, 2.2, path)
   // kumaşın hacmi: başın ve atkının göğse düşen gölgesi, göğüste kol altına doğru toplanan kıvrımlar, omuz başında ışık
   c.save()
   c.beginPath()
   path()
-  c.lineTo(98, 130)
-  c.lineTo(3, 130)
   c.closePath()
   c.clip()
   soft(c, 52, 96, 15, 5, clear(s.coatS, 0.55))
@@ -255,7 +257,7 @@ function shoulders(c: Ctx, look: Look, s: Skin) {
   sh.addColorStop(0, clear(s.coatS, 0))
   sh.addColorStop(1, clear(s.coatS, 0.35))
   c.fillStyle = sh
-  c.fillRect(0, 100, PORTRAIT_W, 24)
+  c.fillRect(-10, 100, PORTRAIT_W + 20, BUST_END - 100)
   for (const [x0, y0, cx, cy, x1, y1, w] of FOLDS) curve(c, x0, y0, cx, cy, x1, y1, w, clear(s.coatS, 0.7))
   for (const [x0, y0, cx, cy, x1, y1, w] of FOLD_LIGHT) curve(c, x0, y0, cx, cy, x1, y1, w, clear(s.coatL, 0.55))
   c.restore()
@@ -342,8 +344,8 @@ function hoodie(c: Ctx, s: Skin) {
     () => {
       c.moveTo(31.5, 90.5)
       c.quadraticCurveTo(39, 93.5, 51.6, 104)
-      c.lineTo(51.6, 124)
-      c.lineTo(29, 124)
+      c.lineTo(51.6, BUST_END)
+      c.lineTo(29, BUST_END)
       c.quadraticCurveTo(27, 100, 31.5, 90.5)
     },
     s.coat,
@@ -354,8 +356,8 @@ function hoodie(c: Ctx, s: Skin) {
     () => {
       c.moveTo(73.5, 90.5)
       c.quadraticCurveTo(66, 93.5, 53, 104)
-      c.lineTo(53, 124)
-      c.lineTo(76, 124)
+      c.lineTo(53, BUST_END)
+      c.lineTo(76, BUST_END)
       c.quadraticCurveTo(78, 100, 73.5, 90.5)
     },
     s.coat,
@@ -396,8 +398,8 @@ function collar(c: Ctx, look: Look, s: Skin) {
     () => {
       c.moveTo(38.5, 88.5)
       c.quadraticCurveTo(41, 100, 52, 111)
-      c.lineTo(52, 124)
-      c.lineTo(33.5, 124)
+      c.lineTo(52, BUST_END)
+      c.lineTo(33.5, BUST_END)
       c.quadraticCurveTo(29, 101, 38.5, 88.5)
     },
     s.coatL,
@@ -408,8 +410,8 @@ function collar(c: Ctx, look: Look, s: Skin) {
     () => {
       c.moveTo(64, 88.5)
       c.quadraticCurveTo(62, 100, 52.5, 111)
-      c.lineTo(52.5, 124)
-      c.lineTo(70, 124)
+      c.lineTo(52.5, BUST_END)
+      c.lineTo(70, BUST_END)
       c.quadraticCurveTo(73.5, 101, 64, 88.5)
     },
     s.coat,
@@ -755,12 +757,12 @@ function nose(c: Ctx, s: Skin, F: FaceSpec) {
   c.globalAlpha = 0.45
   ell(c, nx, ny - 1.6, F.noseTip * 1.9, F.noseTip * 1.4, s.blush)
   c.globalAlpha = 1
-  ell(c, nx - 0.4, ny - 2.6, F.noseTip * 0.85, F.noseTip * 0.6, 'rgba(255,255,255,0.55)')
+  ell(c, nx - 0.4, ny - 2.6, F.noseTip * 0.7, F.noseTip * 0.5, 'rgba(255,255,255,0.42)')
 }
 
 /**
  * Yaş ve karakter izleri: kaz ayağı, burun kanadından ağza inen çizgi, alın çizgileri, göz altı, elmacık gölgesi,
- * çil, gamze, ben, traş gölgesi, çene çukuru, boya lekesi. Ağızdan önce çizilir.
+ * çil, ben, traş gölgesi, çene çukuru, boya lekesi. Ağızdan önce çizilir.
  */
 function marks(c: Ctx, s: Skin, F: FaceSpec) {
   const xl = EYE_MID - F.eyeGap / 2
@@ -820,7 +822,6 @@ function marks(c: Ctx, s: Skin, F: FaceSpec) {
       c.fill()
     }
   }
-  if (F.dimple) curve(c, 56.4 - 8.8 * F.mouthW, F.mouthY - 1.4, 56.4 - 9.4 * F.mouthW, F.mouthY - 0.4, 56.4 - 9 * F.mouthW, F.mouthY + 0.8, 0.7, clear(s.skinS, 0.75))
   if (F.cleft) curve(c, AX - 0.6, F.chinY - 3.6, AX - 0.2, F.chinY - 2.4, AX + 0.2, F.chinY - 1.2, 0.8, ln)
   if (F.mole) {
     const [x, y] = F.mole
@@ -868,12 +869,12 @@ function face(c: Ctx, look: Look, s: Skin, shut: boolean, F: FaceSpec, ex: Expr 
   const th = F.browW
   const arch = F.browArch
   const bw = F.eyeW / 4
-  const light = look === 'memo' ? clear(s.hairL, 0.8) : 'rgba(255,255,255,0.3)'
+  const light = clear(s.hairL, look === 'memo' ? 0.45 : 0.4)
   brow(c, xl + 6.6 * bw, base + bl + inner - F.browIn, xl + 0.2, base - arch + bl + inner * 0.2, xl - 7.2 * bw, base + 0.8 + bl, th, s.brow, F.bushy, light)
   brow(c, xr - 4.4 * bw, base - 0.2 + br - F.browIn, xr + 0.6, base - arch - 0.2 + br, xr + 6.2 * bw, base + 0.3 + br, th * 0.95, s.brow, F.bushy, light)
   // yanağın üstünde parlama: ten canlı dursun
-  ell(c, 36.8, 62.6, 1.7, 0.95, GLOSS, -0.5)
-  ell(c, 67.6, 62.2, 1.1, 0.7, 'rgba(255,255,255,0.36)', 0.4)
+  soft(c, 37, 62.4, 2.2, 1.2, 'rgba(255,255,255,0.3)', -0.5)
+  soft(c, 67.8, 62, 1.5, 0.9, 'rgba(255,255,255,0.22)', 0.4)
   nose(c, s, F)
   marks(c, s, F)
 }
@@ -893,7 +894,7 @@ function mouth(c: Ctx, s: Skin, F: FaceSpec, ex: Expr = 'ozgun') {
   // dudak altı gölgesi ve çene ışığı
   if (!s.beard && !s.trim) {
     soft(c, MOUTH_X + 0.4, F.mouthY + 4.6, 3.4 * F.mouthW, 1, fade(s.skinS, 0.35))
-    ell(c, AX - 1, F.chinY - 3.4, 2.6, 1.1, 'rgba(255,255,255,0.16)')
+    soft(c, AX - 1, F.chinY - 3.6, 3, 1.1, 'rgba(255,255,255,0.14)')
   }
 }
 
@@ -985,26 +986,28 @@ function mouthShape(c: Ctx, s: Skin, F: FaceSpec, ex: Expr) {
     c.translate(0, 1.4)
     const open = () => {
       c.beginPath()
-      c.moveTo(49, 71.6)
-      c.quadraticCurveTo(56, 73.6, 63, 71)
-      c.quadraticCurveTo(57.4, 79, 49, 71.6)
+      c.moveTo(48.8, 71.3)
+      c.quadraticCurveTo(56, 73.2, 63.2, 70.8)
+      c.bezierCurveTo(62.4, 75.8, 59.2, 78.4, 56.2, 78.4)
+      c.bezierCurveTo(52.8, 78.4, 49.6, 75.8, 48.8, 71.3)
       c.closePath()
     }
+    // alt dudak: ağzın altını saran dolgun yay
     c.beginPath()
-    c.moveTo(49.6, 72.6)
-    c.quadraticCurveTo(57.8, 80 + F.lip * 4, 62.8, 72)
-    c.quadraticCurveTo(57.4, 78.4, 50, 73)
+    c.moveTo(50.4, 74.6)
+    c.quadraticCurveTo(56.4, 80.6 + F.lip * 1.6, 61.8, 74.2)
+    c.quadraticCurveTo(56.4, 79.6, 50.4, 74.6)
     c.closePath()
     c.fillStyle = mix(lc, '#ffffff', 0.12)
     c.fill()
     c.save()
     open()
-    c.fillStyle = '#7a2230'
+    c.fillStyle = '#8a2a36'
     c.fill()
     c.clip()
     c.fillStyle = '#fffdf8'
-    c.fillRect(46, 69.4, 20, 3.9)
-    ell(c, 56.8, 77.4, 3.4, 1.6, '#e8707a')
+    c.fillRect(46, 69.4, 20, 5)
+    ell(c, 56.6, 78.6, 3.8, 2, '#ea7a82')
     c.restore()
     // üst dudak: ortada kalp kıvrımı
     c.beginPath()
@@ -1014,16 +1017,16 @@ function mouthShape(c: Ctx, s: Skin, F: FaceSpec, ex: Expr) {
     c.quadraticCurveTo(60.2, 69.2, 63.4, 70.9)
     c.quadraticCurveTo(56, 73.6, 48.6, 71.5)
     c.closePath()
-    c.fillStyle = mix(lc, '#3a1c24', 0.15)
+    c.fillStyle = mix(lc, '#3a1c24', 0.12)
     c.fill()
     open()
-    c.strokeStyle = LINE
-    c.lineWidth = 1.1
+    c.strokeStyle = mix(lc, '#3a1c24', 0.6)
+    c.lineWidth = 0.9
     c.lineJoin = 'round'
     c.stroke()
-    curve(c, 47.8, 70.6, 48.2, 71.6, 49.2, 72, 1.2, LINE)
-    curve(c, 64.2, 70, 64, 70.9, 62.9, 71.3, 1.2, LINE)
-    ell(c, 58.4, 77.9, 1.7, 0.6, 'rgba(255,255,255,0.6)', -0.35)
+    curve(c, 47.6, 70.4, 47.8, 71.3, 48.9, 71.6, 1, mix(lc, '#3a1c24', 0.6))
+    curve(c, 64.4, 69.8, 64.2, 70.7, 63.1, 71.1, 1, mix(lc, '#3a1c24', 0.6))
+    ell(c, 57.6, 79.6, 1.6, 0.45, 'rgba(255,255,255,0.45)', -0.15)
     c.restore()
     return
   }
@@ -1165,9 +1168,9 @@ function trimmedBeard(c: Ctx, s: Skin, F: FaceSpec) {
     // dudak boşluğu: bıyığın altı, ağız, alt dudağın altındaki açıklık
     c.moveTo(48.4, 73.6)
     c.quadraticCurveTo(56.6, 70.8, 64.8, 72.3)
-    c.quadraticCurveTo(65.8, 76, 62.4, 79)
-    c.quadraticCurveTo(57, 81.2, 51.6, 79.2)
-    c.quadraticCurveTo(47.6, 76.6, 48.4, 73.6)
+    c.quadraticCurveTo(65.4, 74.6, 62, 76.4)
+    c.quadraticCurveTo(57, 78.6, 52, 76.8)
+    c.quadraticCurveTo(48, 75.2, 48.4, 73.6)
     c.closePath()
   }
   c.save()
@@ -1209,9 +1212,9 @@ function trimmedBeard(c: Ctx, s: Skin, F: FaceSpec) {
   // ağız çevresi: ince hat; çene hattında ince ışık
   c.beginPath()
   c.moveTo(48.4, 73.6)
-  c.quadraticCurveTo(47.6, 76.6, 51.6, 79.2)
-  c.quadraticCurveTo(57, 81.2, 62.4, 79)
-  c.quadraticCurveTo(65.8, 76, 64.8, 72.3)
+  c.quadraticCurveTo(48, 75.2, 52, 76.8)
+  c.quadraticCurveTo(57, 78.6, 62, 76.4)
+  c.quadraticCurveTo(65.4, 74.6, 64.8, 72.3)
   c.strokeStyle = clear(s.trimS!, 0.6)
   c.lineWidth = 0.6 * boost
   c.lineJoin = 'round'
@@ -1368,8 +1371,8 @@ function wavyHairBack(c: Ctx, s: Skin, sw: number) {
 }
 
 /**
- * Saçın parlak ışık bandı: tepede, başın yuvarlağını izleyen geniş yumuşak bir hale ve üstünde kısa, sivri parıltı
- * tutamları (bakımlı, parlak saç). Saçın şekline kırpılır; ışık sol üstten.
+ * Saçın ışığı: başın yuvarlağını izleyen halka boyunca tek tek tellerde parlayan, iki ucu incelen kısa tutamlar.
+ * (21 Aralık 2026: sürekli beyaz bant saçı plastik miğfer gibi gösteriyordu.) Şekle kırpılır; ışık sol üstten, sağa söner.
  */
 function hairGloss(c: Ctx, s: Skin, path: () => void, cy = 44, r = 24) {
   c.save()
@@ -1377,40 +1380,42 @@ function hairGloss(c: Ctx, s: Skin, path: () => void, cy = 44, r = 24) {
   path()
   c.closePath()
   c.clip()
-  const a0 = -Math.PI * 0.95
-  const a1 = -Math.PI * 0.28
-  // geniş yumuşak hale
-  c.lineCap = 'round'
+  const a0 = -Math.PI * 0.93
+  const a1 = -Math.PI * 0.2
+  // altta çok hafif geniş ton: tutamların oturduğu yuvarlaklık
+  c.lineCap = 'butt'
   c.beginPath()
   c.arc(51, cy, r, a0, a1)
-  c.strokeStyle = clear(s.hairL, 0.35)
-  c.lineWidth = 6 * boost
+  c.strokeStyle = clear(s.hairL, 0.16)
+  c.lineWidth = 8
   c.stroke()
-  // parlak bant: dışı düzgün yay, içi tel tel tırtıklı (saç tellerinin ucu); uçlara doğru incelir
-  const n = 14
-  c.beginPath()
-  for (let i = 0; i <= n; i++) {
-    const a = a0 + ((a1 - a0) * i) / n
-    const w = Math.sin((Math.PI * i) / n)
-    const rr = r + 1.3 * w
-    if (i === 0) c.moveTo(51 + Math.cos(a) * rr, cy + Math.sin(a) * rr)
-    else c.lineTo(51 + Math.cos(a) * rr, cy + Math.sin(a) * rr)
+  // tutamlar: merkezden dışa akan mercek biçimli teller, boyları ve aralıkları konumdan değişir
+  const n = 15
+  for (const [k, col] of [[0, clear(s.hairL, 0.62)], [1, clear(mix(s.hairL, '#fff2dc', 0.4), 0.6)]] as const) {
+    c.beginPath()
+    for (let i = 0; i < n; i++) {
+      if (k && (i < 2 || i > 8 || i % 3 === 1)) continue
+      const u = (i + 0.5) / n
+      const w = Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.06))
+      const j = Math.sin(i * 12.9) * 0.5 + 0.5
+      const a = a0 + (a1 - a0) * u + (j - 0.5) * 0.05
+      const len = (k ? 3 : 5) * (0.6 + 0.4 * j) * w
+      const mid = r + (Math.sin(i * 7.3) * 0.9)
+      const hw = (k ? 0.03 : 0.07) * (0.55 + 0.6 * j)
+      // tel, tepeden aşağı inerken hafif yana yatar
+      const lean = 0.05
+      const at = (rr: number, d: number): [number, number] => [51 + Math.cos(a + d) * rr, cy + Math.sin(a + d) * rr]
+      const p0 = at(mid + len, lean)
+      const p1 = at(mid - len, -lean)
+      const q0 = at(mid, hw)
+      const q1 = at(mid, -hw)
+      c.moveTo(p0[0], p0[1])
+      c.quadraticCurveTo(q0[0], q0[1], p1[0], p1[1])
+      c.quadraticCurveTo(q1[0], q1[1], p0[0], p0[1])
+    }
+    c.fillStyle = col
+    c.fill()
   }
-  for (let i = n; i >= 0; i--) {
-    const a = a0 + ((a1 - a0) * i) / n
-    const w = Math.sin((Math.PI * i) / n)
-    const rr = r - (i % 2 ? 2.6 : 0.9) * w
-    c.lineTo(51 + Math.cos(a) * rr, cy + Math.sin(a) * rr)
-  }
-  c.closePath()
-  c.fillStyle = clear(mix(s.hairL, '#ffffff', 0.35), 0.75)
-  c.fill()
-  // en parlak çekirdek: kısa ince yay
-  c.beginPath()
-  c.arc(51, cy, r + 0.3, a0 + 0.35, a0 + 0.95)
-  c.strokeStyle = 'rgba(255,255,255,0.55)'
-  c.lineWidth = 0.9 * boost
-  c.stroke()
   c.restore()
 }
 
@@ -1535,8 +1540,8 @@ function shortHairPath(c: Ctx) {
   c.quadraticCurveTo(49, 40.6, 40.6, 37)
   c.quadraticCurveTo(34.2, 40.4, 33, 47.6)
   // favori
-  c.lineTo(33, 61.5)
-  c.quadraticCurveTo(29.6, 61.4, 25.6, 59)
+  c.quadraticCurveTo(33.2, 54.6, 31, 60.6)
+  c.quadraticCurveTo(28.6, 60.4, 25.6, 58.5)
 }
 
 /** dağınık kısa: her yöne kalkan sivri tutamlar, alna düşen kısa uçlar (kaşın üstünde biter), kısa favori */
@@ -1568,8 +1573,8 @@ function messyHairPath(c: Ctx) {
   c.lineTo(45.4, 40.6)
   c.quadraticCurveTo(43, 37.4, 39.4, 38)
   c.quadraticCurveTo(34.2, 40.4, 33, 47.6)
-  c.lineTo(33, 61.5)
-  c.quadraticCurveTo(29.6, 61.4, 25.6, 59)
+  c.quadraticCurveTo(33.2, 54.6, 31, 60.6)
+  c.quadraticCurveTo(28.6, 60.4, 25.6, 58.5)
 }
 
 function messyHair(c: Ctx, s: Skin) {
@@ -1602,8 +1607,8 @@ function sideHairPath(c: Ctx) {
   // ayrımın öbür yanı: kısa, kulağın üstünden favoriye
   c.quadraticCurveTo(38.6, 37, 35.6, 39.2)
   c.quadraticCurveTo(33.4, 42.6, 33, 47.6)
-  c.lineTo(33, 61.5)
-  c.quadraticCurveTo(29.6, 61.4, 25.6, 59)
+  c.quadraticCurveTo(33.2, 54.6, 31, 60.6)
+  c.quadraticCurveTo(28.6, 60.4, 25.6, 58.5)
 }
 
 function sideHair(c: Ctx, s: Skin) {
@@ -1637,8 +1642,8 @@ function waveHairPath(c: Ctx) {
   c.quadraticCurveTo(50, 39.6, 46.4, 36.4)
   c.quadraticCurveTo(41.6, 35, 38.6, 38.4)
   c.quadraticCurveTo(34.2, 40.4, 33, 47.6)
-  c.lineTo(33, 61.5)
-  c.quadraticCurveTo(29.6, 61.4, 25.6, 59)
+  c.quadraticCurveTo(33.2, 54.6, 31, 60.6)
+  c.quadraticCurveTo(28.6, 60.4, 25.6, 58.5)
 }
 
 function waveHair(c: Ctx, s: Skin) {
@@ -1736,12 +1741,15 @@ function memoHair(c: Ctx, s: Skin) {
   c.lineTo(33.7, 52)
   c.quadraticCurveTo(33.6, 56.4, 32.6, 60)
   c.quadraticCurveTo(30.6, 58.4, 29.9, 53.6)
-  c.quadraticCurveTo(27.4, 50.8, 26, 46.6)
-  c.quadraticCurveTo(25.7, 43.8, 26.4, 42)
+  c.quadraticCurveTo(26.4, 51.6, 25.4, 46.6)
+  c.quadraticCurveTo(24.8, 41, 25.4, 34)
+  c.lineTo(34, 34)
   c.closePath()
-  c.moveTo(78.4, 40)
-  c.quadraticCurveTo(79.6, 46.6, 77.5, 52.6)
-  c.quadraticCurveTo(76.4, 47.6, 76, 41.6)
+  c.moveTo(71.6, 34)
+  c.lineTo(79, 38)
+  c.quadraticCurveTo(79.8, 46.6, 77.3, 53.6)
+  c.quadraticCurveTo(76, 47.6, 75, 42)
+  c.quadraticCurveTo(74, 38.6, 71.6, 36)
   c.closePath()
   c.fillStyle = s.hair
   c.fill()
@@ -1754,7 +1762,7 @@ function memoHair(c: Ctx, s: Skin) {
   curve(c, 71.6, 35.4, 71.6, 29, 67, 23.6, 0.8, s.hairS)
   curve(c, 44, 36.6, 43, 31, 37.6, 27.6, 0.8, s.hairS)
   // tutamların sırtında yumuşak ışık
-  curve(c, 24.8, 37, 27, 25, 40, 20, 1.8, clear(s.hairL, 0.8))
+  curve(c, 28.4, 34, 30, 25, 41, 20.4, 1.6, clear(s.hairL, 0.7))
   curve(c, 55, 29, 60, 26.4, 65.4, 28.4, 1, clear(s.hairL, 0.7))
 }
 
@@ -1863,7 +1871,18 @@ function yazmaKnot(c: Ctx, s: Skin) {
   )
 }
 
+/** kılığın kendi şapkasının alna inişi (portre birimi): kenar kaşın üstüne gelir, altında kalın saç bandı kalmaz */
+const HAT_DROP: Record<string, number> = { kasket: 3.4, toque: 5.4, beret: 5.2, kalpak: 2.4 }
+
 function hat(c: Ctx, s: Skin) {
+  if (!s.hat || s.hat === 'yazma') return
+  c.save()
+  c.translate(0, HAT_DROP[s.hat])
+  hatShape(c, s)
+  c.restore()
+}
+
+function hatShape(c: Ctx, s: Skin) {
   const col = s.hatC!
   const sh = { color: s.hatS!, dx: -4, dy: -3 }
   switch (s.hat) {
@@ -2008,15 +2027,15 @@ function propBack(c: Ctx, s: Skin, gear = true) {
 function propFront(c: Ctx, s: Skin, gear = true) {
   if (gear && s.role === 'violin') {
     // kutunun göğüsten geçen kayışı
-    stroke(c, [26, 96, 44, 108, 62, 124], 2.6, '#3a221a')
+    stroke(c, [26, 96, 44, 108, 62, 124, 78, 144], 2.6, '#3a221a')
   }
-  if (gear && s.role === 'kemence') stroke(c, [26, 96, 44, 108, 62, 124], 2.6, '#7a1e28')
-  if (gear && s.role === 'paint') stroke(c, [72, 94, 58, 108, 44, 124], 2.6, '#b8a882')
+  if (gear && s.role === 'kemence') stroke(c, [26, 96, 44, 108, 62, 124, 78, 144], 2.6, '#7a1e28')
+  if (gear && s.role === 'paint') stroke(c, [72, 94, 58, 108, 44, 124, 30, 142], 2.6, '#b8a882')
   if (s.role === 'courier') {
     // kurye çantasının askısı (sırt yuvası boşken) ve boyundaki fotoğraf makinesinin kayışı (hep)
-    if (gear) stroke(c, [72, 94, 58, 108, 44, 124], 3, '#3e4a2c')
-    stroke(c, [43.4, 96, 45, 110, 47, 122], 1.1, '#3a2a24')
-    stroke(c, [61.4, 96, 60, 110, 58, 122], 1.1, '#3a2a24')
+    if (gear) stroke(c, [72, 94, 58, 108, 44, 124, 30, 142], 3, '#3e4a2c')
+    stroke(c, [43.4, 96, 45, 110, 47, 122, 48, 144], 1.1, '#3a2a24')
+    stroke(c, [61.4, 96, 60, 110, 58, 122, 57, 144], 1.1, '#3a2a24')
   }
   if (s.prop === 'apron') {
     // önlük: göğüslük ve boyun askısı
@@ -2028,6 +2047,8 @@ function propFront(c: Ctx, s: Skin, gear = true) {
         c.moveTo(34, 103.5)
         c.quadraticCurveTo(52, 100.5, 70, 103.5)
         c.lineTo(72, 124)
+        c.lineTo(75, BUST_END)
+        c.lineTo(29, BUST_END)
         c.lineTo(32, 124)
       },
       '#f6f2ea',
@@ -2245,9 +2266,11 @@ function headAcc(c: Ctx, acc: AccessoryId, sw: number) {
         { color: '#8e2028', dx: 0, dy: -2 },
       )
       // örgü ve ışık
-      curve(c, 36, 20, 44, 13, 56, 12.4, 1, dark)
-      curve(c, 34, 23, 52, 21.6, 72, 19.4, 1, dark)
-      curve(c, 33, 22, 33.6, 13.6, 42, 9, 2, lite)
+      within(c, crown, () => {
+        curve(c, 30, 19.6, 53, 22.6, 77, 16.8, 0.8, dark)
+        curve(c, 34, 14.6, 53, 17.4, 74, 12.2, 0.7, dark)
+        curve(c, 34, 22.6, 34.4, 16, 42, 12.6, 2, lite)
+      })
       break
     }
     case 'bere': {
@@ -2255,24 +2278,18 @@ function headAcc(c: Ctx, acc: AccessoryId, sw: number) {
       const dark = '#33498a'
       const lite = '#7c98d8'
       const px = 46 + sw
-      const py = 4
-      const pom = () => {
-        for (let i = 0; i < 11; i++) {
-          const a = (i * Math.PI * 2) / 11
-          const r = i % 2 ? 8.6 : 9.6
-          if (i === 0) c.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r)
-          else c.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r)
-        }
-      }
-      blob(c, pom, '#f4ead2', { color: '#cdbd9a', dx: -2.4, dy: -2.4 })
+      const py = 8.6
+      yarnPom(c, px, py, 9, '#f4ead2', '#cdbd9a')
       const dome = () => {
         c.moveTo(22.6, 45)
         c.bezierCurveTo(17, 8, 85, 4, 81.4, 40.4)
         c.quadraticCurveTo(54, 33, 22.6, 45)
       }
       blob(c, dome, col, { color: dark, dx: -4, dy: -2 })
-      for (const [x0, x1] of [[38, 36], [52, 50], [66, 64]]) curve(c, x0, 32, x0 + 1.4, 22, x1, 12, 1, dark)
-      curve(c, 25, 32, 26, 18, 38, 11, 2.2, lite)
+      within(c, dome, () => {
+        for (const [x0, x1] of [[31, 44], [41.5, 48], [52.5, 52], [63.5, 56], [73.5, 60]]) curve(c, x0, 34, x0 + (x0 - 52) * 0.1, 22, x1, 11, 0.9, dark)
+        curve(c, 27, 33, 28.4, 22, 38, 17.4, 2.2, lite)
+      })
       const cuff = () => {
         c.moveTo(22.4, 46)
         c.quadraticCurveTo(54, 33.6, 81.6, 41.4)
@@ -2518,8 +2535,13 @@ function capeClasp(c: Ctx) {
 /** omuzların ve saçın arkasına, her şeyden önce çizilen sırt parçaları (öbürleri omuzlarla birlikte) */
 const BEHIND_ALL: ReadonlySet<AccessoryId> = new Set(['sal', 'okluk', 'kalkan', 'gitar', 'kaykay', 'balon'])
 
+/** yüksek başlıklar: yüz kadrajı tepeleri kesilmesin diye geri çekilir */
+const HIGH_HAT: ReadonlySet<AccessoryId> = new Set(['kovboy', 'asci', 'kece', 'karbere', 'bere', 'yilkulah', 'gondolcu'])
+
 function frame(s: Skin, acc: AccessoryId): [number, number, number] {
-  if (acc === 'kovboy') return [0.9, 53, 0]
+  if (acc === 'kovboy') return [0.9, 53, -7]
+  if (acc === 'kece' || acc === 'karbere') return [0.98, 52, -9]
+  if (acc === 'yilkulah' || acc === 'gondolcu' || acc === 'bambu') return [1, 52, -3]
   if (acc === 'asci') return [1.0, 52, 0]
   if (acc === 'fiyonk') return [1.02, 52, 2]
   if (acc === 'bandana') return [1.0, 52, 0]
@@ -2527,6 +2549,8 @@ function frame(s: Skin, acc: AccessoryId): [number, number, number] {
   if (acc === 'bere') return [1.0, 52, -6]
   if (acc === 'hasir') return [0.94, 53, 0]
   if (acc === 'kulaklik') return [1.04, 52, 6]
+  if (s.back === 'hightail') return [0.98, 53, -5]
+  if (s.back === 'afro') return [0.92, 52, -4]
   if (s.back === 'bun' || s.back === 'buns') return [1.0, 52, 1]
   if (s.back === 'tail' || s.back === 'braid' || s.back === 'bob' || s.back === 'pigtails' || s.back === 'sidebraid') return [1.05, 51.5, 9]
   if (s.front === 'messy' || s.front === 'wave') return [1.05, 52, 4]
@@ -2591,6 +2615,13 @@ function buzzHair(c: Ctx, s: Skin, skull: () => void) {
   c.stroke()
 }
 
+/** portrede ön saçın boyu: kafatasının üstünde kabaran hacim biraz alçalır (yandan görünüşteki yuvarlak başla aynı oran) */
+const HAIR_Y = 0.88
+function hairScale(c: Ctx) {
+  c.translate(0, 43 * (1 - HAIR_Y))
+  c.scale(1, HAIR_Y)
+}
+
 /** ön saçın dış yolu (alna düşen gölge ve parlak bant için) */
 function frontPath(c: Ctx, front: Front | 'parted') {
   if (front === 'fringe') fringePath(c)
@@ -2633,7 +2664,8 @@ function headCtx(look: Look, s: Skin, kit: Kit, t: number, sway: number, shut: b
 function hairBehind(c: Ctx, h: HeadCtx) {
   const { s, sway, seat } = h
   c.save()
-  if (seat) clipUnderHat(c, PORTRAIT_HEAD, seat)
+  // yan at kuyruğu ve örgü zaten kenarın altında toplanır: kırpılınca köşeli kalıyordu
+  if (seat && s.back !== 'tail' && s.back !== 'braid') clipUnderHat(c, PORTRAIT_HEAD, seat)
   if (s.back === 'long' || s.back === 'wavy') {
     if (s.back === 'wavy') wavyHairBack(c, s, sway)
     else longHairBack(c, s, sway)
@@ -2670,6 +2702,7 @@ function headPart(c: Ctx, h: HeadCtx) {
   for (const d of [0.9, 1.8, 2.7, 3.6]) {
     c.save()
     c.translate(d * 0.3, d)
+    hairScale(c)
     c.beginPath()
     frontPath(c, front)
     c.fill()
@@ -2689,6 +2722,7 @@ function headPart(c: Ctx, h: HeadCtx) {
   // ön saç: başlık takılıysa başlık hattının altı
   c.save()
   if (h.seat) clipUnderHat(c, PORTRAIT_HEAD, h.seat)
+  if (front !== 'buzz') hairScale(c)
   if (front === 'fringe') longHairFront(c, s)
   else if (front === 'parted') partedHair(c, s)
   else if (front === 'curly') curlyHair(c, s)
@@ -2756,21 +2790,24 @@ export function drawPortrait(c: Ctx, look: Look, w: number, h: number, t: number
   c.beginPath()
   c.rect(0, 0, w, h)
   c.clip()
-  const k = Math.max(w / PORTRAIT_W, h / PORTRAIT_H)
+  // büst hep kutunun boyuna sığar; portreden geniş kutuda fon iki yana uzar (boş bant ve kesik baş yok)
+  const k = h / PORTRAIT_H
+  const side = Math.max(0, (w / k - PORTRAIT_W) / 2)
   const hc = headCtx(look, s, kit, t, sway, shut)
   c.translate(w / 2, h)
   c.scale(k, k)
   c.translate(-PORTRAIT_W / 2, -PORTRAIT_H)
-  if (!opts.transparent) background(c, look, s)
+  if (!opts.transparent) background(c, look, s, side + 0.5)
   if (opts.face) {
     // yalnız baş: saçın tepesinden çeneye kare kırpım (küçük gösterge pulu). 26 Kasım 2026: kırpım genişledi, alın,
     // saç ve baş aksesuarı (fiyonk, şapka) kesilmiyordu, yüz kutuyu dolduruyordu
-    // görünen alanın ortasına (kare kutuda kadrajın alt 100 birimi) saçın tepesinden çeneye ~86 birim (başlıkta 96) sığar
+    // kutunun kısa kenarına saçın tepesinden çeneye ~86 birim (başlıkta 96) sığar: yatay kartta da yüz kesilmez
     const tall = (!!s.hat && s.hat !== 'yazma') || ON_HEAD.has(acc)
-    const f = PORTRAIT_W / (tall ? 96 : 86)
-    c.translate(PORTRAIT_W / 2, PORTRAIT_H - h / k / 2)
+    const high = HIGH_HAT.has(acc)
+    const f = Math.min(w, h) / k / (high ? 106 : tall ? 96 : 86)
+    c.translate(PORTRAIT_W / 2, PORTRAIT_H / 2)
     c.scale(f, f)
-    c.translate(-53, -(tall ? 42 : 47))
+    c.translate(-53, -(high ? 40 : tall ? 44 : 49))
     boost = Math.max(1, 0.62 / (k * f))
   } else {
     const [f0, cx, top0] = frame(s, acc)

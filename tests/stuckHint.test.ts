@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import { World } from '../game/sim'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
+import { localize } from '../lib/i18n'
+import { SIGN_MAX, fallCause, noteFall, signLine, type StuckState } from '../lib/stuckHint'
+
+const row = (s: string) => s.padEnd(60, ' ')
+const world = (line: string, floor = '#'.repeat(60)) => new World({ ...LEVELS[0], map: [row(''), row(''), row(''), row(line), floor, floor], wind: 0 })
+const put = (w: World, tx: number) => Object.assign(w.player, { x: tx * 16, y: 3 * 16, dead: true })
+
+describe('takılana ipucu', () => {
+  it('aynı bayraktan yalnız beşinci ve onuncu düşüşte çıkar', () => {
+    const w = world('  P    ^^')
+    put(w, 7)
+    let s: StuckState | null = null
+    const shown: number[] = []
+    for (let i = 1; i <= 20; i++) {
+      const r = noteFall(s, w)
+      s = r.state
+      if (r.tip) shown.push(i)
+    }
+    expect(shown).toEqual([5, 10])
+  })
+
+  it('yeni bayrak ve yeni koşu sayacı sıfırlar', () => {
+    const w = world('  P    ^^')
+    put(w, 7)
+    let s = noteFall(null, w).state
+    for (let i = 0; i < 3; i++) s = noteFall(s, w).state
+    expect(s.falls).toBe(4)
+    w.checkpointIndex = 0
+    const r = noteFall(s, w)
+    expect(r.state.falls).toBe(1)
+    expect(r.tip).toBeNull()
+    expect(noteFall(s, world('  P    ^^')).state.falls).toBe(1)
+  })
+
+  it('nedeni düştüğü yerden okur: diken, su, çukur, ritim taşı, düşman, ok, nefes', () => {
+    const at = (line: string, tx = 7) => {
+      const w = world(line)
+      put(w, tx)
+      return w
+    }
+    expect(fallCause(at('  P    ^^'))).toBe('spike')
+    expect(fallCause(at('  P    ~~'))).toBe('water')
+    expect(fallCause(at('  P'))).toBe('pit')
+    expect(fallCause(at('  P    {}  ^'))).toBe('mech:rhythm')
+    const e = at('  P    e')
+    expect(fallCause(e)).toBe('enemy')
+    const a = at('  P    ^^')
+    a.projectiles.push({ x: 7 * 16, y: 3 * 16, w: 8, h: 4, vx: 0, vy: 0, g: 0 })
+    expect(fallCause(a)).toBe('arrow')
+    expect(fallCause(at('  P    ^^'), 'drown')).toBe('breath')
+  })
+
+  it('dövüşte düşüren hamlenin kartını söyler, tabelayı tekrarlamaz', () => {
+    const w = world('  P  ?')
+    put(w, 7)
+    Object.assign(w, { boss: { state: 'attack', move: 'shield', hidden: false } })
+    let s: StuckState | null = null
+    let tip = null
+    for (let i = 0; i < 5; i++) ({ state: s, tip } = noteFall(s, w))
+    expect(tip).toMatchObject({ id: 'stuck:boss:shield', sign: -1 })
+    expect(tip!.text).toMatch(/plakaya bas/)
+  })
+
+  it('en yakın önceki tabelayı hatırlatır, ilerideki tabelayı değil', () => {
+    const w = world('  P ?  ^^       ?')
+    put(w, 7)
+    let s: StuckState | null = null
+    let tip = null
+    for (let i = 0; i < 5; i++) ({ state: s, tip } = noteFall(s, w))
+    expect(tip!.sign).toBe(0)
+  })
+
+  it('uzun tabeladan nedenle ilgili cümleyi seçer, ilgisiz uzun tabelada susar', () => {
+    const long = 'Rynek: dikenli oluğu tezgâh çatılarından geç, çatlak çatıda durma. İlk bacada duvardan duvara sek, tepede simit var. İkinci bacada ok geçince sek.'
+    expect(signLine(long, 'arrow')).toBe('İkinci bacada ok geçince sek.')
+    expect(signLine(long, 'mech:realm')).toBeNull()
+    expect(signLine('Kısa söz.', 'spike')).toBe('Kısa söz.')
+  })
+
+  it('hiçbir şehirde hatırlatılan söz şeride sığmayacak kadar uzun değil', () => {
+    for (const l of ALL_LEVELS)
+      for (const h of [...l.hints, ...localize(l, 'en').hints]) expect((signLine(h, 'spike') ?? '').length).toBeLessThanOrEqual(SIGN_MAX)
+  })
+})

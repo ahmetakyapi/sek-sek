@@ -8,7 +8,7 @@
  * hale (şehir rengi ne olursa olsun tehlike kırmızısı halka: düşmandaki kırmızı haleyle aynı dil) ve çekirdek (hacimli, dönen
  * ayrıntı). Yerdeki hedefte dıştan içe daralan halka "buraya düşecek" der; yağmur sütununda aşağı akan oklar.
  */
-import { BOSS, airFor, platePoints, swipeReach, type Boss } from './boss'
+import { BOSS, airFor, platePoints, squeezeCurtains, swipeReach, type Boss } from './boss'
 import { cbc } from './colorBlind'
 import type { Projectile } from './sim'
 import type { CityKey } from './types'
@@ -17,6 +17,14 @@ type Ctx = CanvasRenderingContext2D
 
 /** şehre özgü mermi rengi [dolgu, ayrıntı]: yoksa şehrin vurgu rengi */
 const SHOT: Partial<Record<CityKey, [string, string]>> = {
+  // Patlayan Kardan Adam maytap kıvılcımı; Gece Rakunu ezik teneke kutu; Dev Balon Balığı dikeni; Fener Ustası Tarsiyer kâğıt feneri;
+  // Yedi Başlı Naga kumtaşı parçası; Adana Biberi kor tohum
+  zurih: ['#ff8a2a', '#fff0a8'],
+  toronto: ['#9aa4ae', '#e0483a'],
+  osaka: ['#f2e2b8', '#d8483a'],
+  manila: ['#f0506a', '#ffe07a'],
+  siemreap: ['#b89468', '#7a8a4a'],
+  adana: ['#e83a1e', '#ffd86a'],
   zonguldak: ['#2a2630', '#f2a12e'],
   // Yeti kar kütlesi (beyaz, buz mavisi iz); Kum Akrebi kum topu (kızıl kum, altın)
   kathmandu: ['#f4f8ff', '#a8d4ee'],
@@ -228,6 +236,80 @@ function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number) 
 }
 
 /**
+ * Kıskaç perdesi (`squeeze`): merkez x, zemin y (ekran pikseli). İki perde renksiz de ayrılır: alçak, yerden dişli kısa duvar ve yukarı
+ * oklar (atla); yüksek, havada asılı uzun perde, altı boş ve aşağı oklar (altından geç). `a` görünürlük; `order` işaretteki sıra noktaları.
+ */
+function curtainAt(c: Ctx, x: number, fy: number, sc: number, t: number, low: boolean, dir: number, a: number, order = 0) {
+  const hw = (BOSS.curtainW / 2) * sc
+  const red = cbc('#e5484d')
+  const top = fy - (low ? BOSS.curtainLow : BOSS.curtainTop) * sc
+  const bottom = low ? fy : fy - BOSS.curtainDuck * sc
+  const glow = low ? '#ffcf6a' : '#a99bff'
+  const core = low ? '#fff3cf' : '#efeaff'
+  // ardında kalan ışık izi (yürüdüğü yönün tersine)
+  for (let i = 1; i <= 3; i++) {
+    c.fillStyle = rgba(glow, (0.2 * a) / i)
+    c.fillRect(x - hw - dir * i * 4 * sc, top, hw * 2, bottom - top)
+  }
+  c.fillStyle = rgba(glow, 0.75 * a)
+  c.strokeStyle = rgba(red, 0.95 * a)
+  c.lineWidth = Math.max(1.5, sc * 1.1)
+  c.beginPath()
+  if (low) {
+    // tepesi üç alev dişi
+    c.moveTo(x - hw, fy)
+    c.lineTo(x - hw, top + 2 * sc)
+    for (let i = 0; i < 3; i++) {
+      const bx = x - hw + (i * 2 * hw) / 3
+      c.lineTo(bx + hw / 3, top - (0.6 + 0.8 * Math.sin(t * 14 + i * 2)) * sc)
+      c.lineTo(bx + (2 * hw) / 3, top + 2 * sc)
+    }
+    c.lineTo(x + hw, fy)
+  } else {
+    // eteği aşağı sarkan püskül
+    c.moveTo(x - hw, top)
+    c.lineTo(x - hw, bottom - 3 * sc)
+    c.quadraticCurveTo(x - hw / 2, bottom + (0.5 + 0.6 * Math.sin(t * 9)) * sc, x, bottom - 2 * sc)
+    c.quadraticCurveTo(x + hw / 2, bottom + (0.5 + 0.6 * Math.sin(t * 9 + 2)) * sc, x + hw, bottom - 3 * sc)
+    c.lineTo(x + hw, top)
+  }
+  c.closePath()
+  c.fill()
+  c.stroke()
+  c.fillStyle = rgba(core, 0.85 * a)
+  c.fillRect(x - hw * 0.3, top + 2 * sc, hw * 0.6, bottom - top - 5 * sc)
+  // ne yapılacağı: alçakta yukarı, yüksekte aşağı bakan ok çifti
+  const d = low ? -1 : 1
+  const ay = low ? top - (9 + 1.5 * Math.sin(t * 8)) * sc : fy - (14 + 1.5 * Math.sin(t * 8)) * sc
+  c.strokeStyle = rgba('#3a1a20', 0.8 * a)
+  c.lineWidth = Math.max(2, sc * 2)
+  c.lineCap = 'round'
+  const arrows = () => {
+    c.beginPath()
+    for (const o of [0, 4]) {
+      c.moveTo(x - 3 * sc, ay + d * o * sc)
+      c.lineTo(x, ay + d * (o + 3) * sc)
+      c.lineTo(x + 3 * sc, ay + d * o * sc)
+    }
+    c.stroke()
+  }
+  arrows()
+  c.strokeStyle = rgba('#fff4dc', 0.95 * a)
+  c.lineWidth = Math.max(1, sc * 1)
+  arrows()
+  // çıkış sırası: bir ya da iki nokta
+  for (let i = 0; i < order; i++) {
+    c.fillStyle = rgba('#fff4dc', a)
+    c.beginPath()
+    c.arc(x + (dir * 9 + (i - (order - 1) / 2) * 4.5) * sc, fy - 6 * sc, 1.6 * sc, 0, Math.PI * 2)
+    c.fill()
+    c.strokeStyle = rgba('#3a1a20', 0.8 * a)
+    c.lineWidth = Math.max(1, sc * 0.5)
+    c.stroke()
+  }
+}
+
+/**
  * İşaretin okunur hedefleri (`bossCues`): atışta düşeceği yer (oyuncuyla kayar), yağmurda sütun (yukarıdan inen soluk ışık
  * şeridi + yerde halka), üçlü atışta üç halka. Yer dalgasında boss'un iki yanında yere yayılan, dışa bakan oklar.
  * `cues` dünya pikseli x; (cx, cy) kamera, `sc` ölçek.
@@ -244,6 +326,29 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     // ışınlanma sürerken iniş yeri yerde belli kalır
     c.save()
     target(c, (b.tx + b.w / 2 - cx) * sc, (b.floor - 0.5 - cy) * sc, sc, t, 1)
+    c.restore()
+    return
+  }
+  if (b.move === 'decoy' && b.state === 'attack') {
+    // İkizler süzülürken üç iniş yeri yerde belli kalır
+    c.save()
+    for (const x of cues) target(c, (x - cx) * sc, (b.floor - 0.5 - cy) * sc, sc, t, 0.6)
+    c.restore()
+    return
+  }
+  if (b.move === 'squeeze') {
+    // perdeler çıkacakları uçta belirir; ikincisi, birincisi yürürken de ucunda bekler
+    const wait = BOSS.squeezeGap[b.def.tier - 1]
+    const cross = (b.max + b.w - b.min - BOSS.curtainW) / BOSS.squeezeSpeed[b.def.tier - 1]
+    const second = b.state === 'attack' ? b.timer - cross : wait
+    if (second <= 0 || (b.state !== 'warn' && b.state !== 'attack')) return
+    const k = b.state === 'warn' ? 0.6 + 0.35 * Math.min(1, Math.max(0, 1 - b.timer / 0.8)) : 0.95
+    const pulse = 0.85 + 0.15 * Math.sin(t * 12)
+    c.save()
+    squeezeCurtains(b).forEach((q, i) => {
+      if (b.state === 'attack' && i === 0) return
+      curtainAt(c, (q.x - cx) * sc, (b.floor - cy) * sc, sc, t, q.low, q.dir, k * pulse * (i ? 0.75 : 1), i + 1)
+    })
     c.restore()
     return
   }
@@ -459,6 +564,12 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       c.stroke()
       continue
     }
+    if (q.kind === 'low' || q.kind === 'high') {
+      const fade = Math.min(1, (q.life ?? 1) / 0.2)
+      const base = q.kind === 'low' ? q.y + q.h : q.y + q.h + BOSS.curtainDuck
+      curtainAt(c, X(px), Y(base), sc, t, q.kind === 'low', Math.sign(q.vx) || 1, fade)
+      continue
+    }
     if (q.kind === 'minion') {
       // Yardımcı (21 Aralık 2026, kullanıcı: "yerden çıkardığı iki yaratık"): tabelada ne çağrılıyorsa o çizilir (Kurşun Asker
       // oyuncak asker, Dev Seta yavru mantar…; `drawMinion`). Çağrıldığı an yerden yükselir (yalnız görünüm, kutu aynı), yürüdükçe
@@ -671,7 +782,8 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
   const mx = X(b.x + b.w / 2)
   const my = Y(b.y + b.h / 2)
   c.save()
-  if (!front && b.furious) {
+  // İkizler sürerken öfke ışığı yanmaz: gerçeği ele vermesin (ipucu gölgedir)
+  if (!front && b.furious && !b.twinFrom) {
     // öfke: gövdenin arkasında kızıl ışık nabzı ve yükselen kıvılcımlar
     const pulse = 0.5 + 0.5 * Math.sin(t * 6)
     const r = Math.max(b.w, b.h) * (0.95 + 0.12 * pulse) * sc
@@ -685,6 +797,47 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
     for (let i = 0; i < 5; i++) {
       const u = (t * 0.7 + i / 5) % 1
       sparkle(c, mx + Math.sin(i * 2.4 + t) * b.w * 0.5 * sc, my + (b.h * 0.4 - u * b.h * 1.5) * sc, 1.6 * sc, t * 3 + i, rgba('#ffd9a0', 0.8 * (1 - u)))
+    }
+  }
+  if (front && b.state === 'hurt' && b.rageT !== undefined && b.rageT > 0.28 && b.rageT < 0.95) {
+    // öfkelenme anı: gövdeden açılan iki kızıl halka ve dışa fırlayan çizgiler
+    const u = (b.rageT - 0.28) / 0.67
+    c.lineCap = 'round'
+    for (const [lag, col] of [[0, cbc('#ff5a3c')], [0.22, '#ffd9a0']] as const) {
+      const v = (u - lag) / (1 - lag)
+      if (v <= 0) continue
+      c.strokeStyle = rgba(col, 0.85 * (1 - v))
+      c.lineWidth = Math.max(1, (2.6 - 1.8 * v) * sc)
+      c.beginPath()
+      c.ellipse(mx, my, (b.w * 0.6 + 34 * v) * sc, (b.h * 0.6 + 26 * v) * sc, 0, 0, Math.PI * 2)
+      c.stroke()
+    }
+    c.strokeStyle = rgba(cbc('#ff5a3c'), 0.9 * (1 - u))
+    c.lineWidth = Math.max(1, 1.3 * sc)
+    c.beginPath()
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.2
+      const r0 = (Math.max(b.w, b.h) * 0.75 + 16 * u) * sc
+      c.moveTo(mx + Math.cos(a) * r0, my + Math.sin(a) * r0)
+      c.lineTo(mx + Math.cos(a) * (r0 + 7 * (1 - u) * sc), my + Math.sin(a) * (r0 + 7 * (1 - u) * sc))
+    }
+    c.stroke()
+  }
+  if (!front && b.move === 'decoy' && b.state === 'warn') {
+    // ayrılmadan önce gövde ışıldar: iki yana kayan soluk izler ve kıvılcımlar
+    const k = Math.min(1, Math.max(0, 1 - b.timer / BOSS.decoyWarn))
+    c.strokeStyle = rgba('#fff0c8', 0.25 + 0.45 * k)
+    c.lineWidth = Math.max(1, sc * 0.9)
+    c.beginPath()
+    for (const d of [-1, 1]) {
+      const ex = mx + d * (4 + 12 * k + 2 * Math.sin(t * 18)) * sc
+      c.moveTo(ex + b.w * 0.5 * sc, my)
+      c.ellipse(ex, my, b.w * 0.5 * sc, b.h * 0.55 * sc, 0, 0, Math.PI * 2)
+    }
+    c.stroke()
+    for (let i = 0; i < 6; i++) {
+      const a = t * 3 + (i * Math.PI) / 3
+      sparkle(c, mx + Math.cos(a) * b.w * (0.7 + 0.3 * k) * sc, my + Math.sin(a) * b.h * 0.7 * sc, 2 * sc, t * 4 + i, rgba('#fff4dc', 0.5 + 0.5 * k))
     }
   }
   if (!front && b.move === 'pull' && b.n === 0 && (b.state === 'warn' || b.state === 'attack')) {
@@ -933,6 +1086,76 @@ function drawMinion(c: Ctx, city: CityKey, d: number, t: number, fill: string, a
       c.fillStyle = '#3ad0c0'
       c.fillRect(-2.6, -3.4, 5.2, 0.8)
       eye(4.2, -7.4, 0.7)
+      break
+    }
+    case 'aksaray': {
+      // yavru deve: ince bacak, tek hörgüç, kıvrık boyun, kırmızı heybe
+      legs('#8a6236', 2.4, 3.4)
+      shape(() => {
+        c.moveTo(-4.2, -3)
+        c.quadraticCurveTo(-4.2, -6.2, -1.8, -6.4)
+        c.quadraticCurveTo(0, -10, 1.8, -6.4)
+        c.quadraticCurveTo(4.2, -6.2, 4.2, -3)
+        c.closePath()
+      }, '#d2a064', '#6a4420')
+      c.fillStyle = '#c8403a'
+      c.fillRect(-1.6, -6, 3.2, 2.2)
+      c.strokeStyle = '#6a4420'
+      c.lineWidth = 2.6
+      c.beginPath()
+      c.moveTo(3.4 * d, -4.4)
+      c.quadraticCurveTo(6.4 * d, -4.6, 5.6 * d, -9)
+      c.stroke()
+      c.strokeStyle = '#d2a064'
+      c.lineWidth = 1.5
+      c.stroke()
+      shape(() => c.ellipse(6.4 * d, -9.8, 2.3, 1.5, 0, 0, Math.PI * 2), '#d2a064', '#6a4420')
+      eye(6.4, -10.3, 0.6)
+      break
+    }
+    case 'toronto': {
+      // yavru rakun: gri gövde, siyah göz maskesi, halkalı kuyruk
+      legs('#4a4650', 2.2, 2.2)
+      c.lineCap = 'butt'
+      for (let i = 0; i < 4; i++) {
+        c.strokeStyle = i % 2 ? '#3a3640' : '#a8a2a8'
+        c.lineWidth = 2.4 - i * 0.2
+        c.beginPath()
+        c.moveTo((-3 - i * 1.4) * d, -4 - i * 0.9)
+        c.lineTo((-4.5 - i * 1.4) * d, -4.9 - i * 0.9 + Math.sin(t * 6) * 0.3)
+        c.stroke()
+      }
+      shape(() => c.ellipse(0, -3.8, 4, 3, 0, 0, Math.PI * 2), '#8e8890', '#3a3640')
+      shape(() => c.arc(0.2 * d, -10.2, 1.2, 0, Math.PI * 2), '#8e8890', '#3a3640')
+      shape(() => c.arc(3.4 * d, -10.2, 1.2, 0, Math.PI * 2), '#8e8890', '#3a3640')
+      shape(() => c.ellipse(1.8 * d, -7.8, 3.2, 2.6, 0, 0, Math.PI * 2), '#c4bec2', '#3a3640')
+      c.fillStyle = '#2e2a34'
+      c.beginPath()
+      c.ellipse(2.2 * d, -8.2, 2.8, 1.1, 0, 0, Math.PI * 2)
+      c.fill()
+      eye(1.2, -8.2, 0.7)
+      eye(3.2, -8.2, 0.7)
+      break
+    }
+    case 'ulanbator': {
+      // kurt yavrusu: sıcak kum post, dik kulak, uzun burun, kabarık kuyruk
+      legs('#6e4630', 2.6, 2.6)
+      shape(() => c.ellipse(-5 * d, -5.4 + Math.sin(t * 8) * 0.4, 2.8, 1.4, -0.5 * d, 0, Math.PI * 2), '#dcb47c', '#5c3828')
+      shape(() => c.ellipse(-0.4 * d, -4.2, 4.2, 2.7, 0, 0, Math.PI * 2), '#dcb47c', '#5c3828')
+      for (const ex of [1.4, 3.6])
+        shape(() => {
+          c.moveTo((ex - 1) * d, -9)
+          c.lineTo(ex * d, -12.4)
+          c.lineTo((ex + 1) * d, -9)
+          c.closePath()
+        }, '#85503a', '#5c3828')
+      shape(() => c.arc(2.6 * d, -8, 2.5, 0, Math.PI * 2), '#dcb47c', '#5c3828')
+      shape(() => c.ellipse(4.8 * d, -7.2, 1.9, 1.1, 0, 0, Math.PI * 2), '#fff0d4', '#5c3828')
+      eye(3, -8.6, 0.6)
+      c.fillStyle = ink
+      c.beginPath()
+      c.arc(6.5 * d, -7.5, 0.6, 0, Math.PI * 2)
+      c.fill()
       break
     }
     case 'vancouver':

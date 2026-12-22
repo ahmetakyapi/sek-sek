@@ -42,6 +42,8 @@ export interface Challenge {
    * Ölçüm: `npx tsx scripts/flow-measure.ts <id>` (çözücünün yolunun zinciri; hedef bundan büyük olmamalı).
    */
   chain?: number
+  /** Günün Parkuru (`game/gunlukParkur.ts`): hangi parkur, hangi gün; listelerde durmaz, bitişi Günün Çeşitleri'ne yazılır */
+  daily?: { kind: 'sabah' | 'ogle' | 'gece'; day: string }
 }
 
 export const CHALLENGES: Challenge[] = [

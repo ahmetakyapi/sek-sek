@@ -19,72 +19,87 @@ export interface HairTones {
 const band = '#e0566a'
 
 /**
- * Başlığın saça oturuşu (19 Aralık 2026, sahibi: "şapkalar karakterin saçına tam oturmuyor, özellikle kadınlarda").
- * Başlıklar (accessoryDraw, heroDraw, portraitDraw) varsayılan bir saç hacmine göre çizilmişti; topuzlu, küt kesim, kabarık
- * ya da perçemli saçta başlık saçın içinde kalıyor, saç kenarlarından ve tepesinden taşıyordu. Şimdi her saç biçiminin başlık
- * hattındaki ölçüsü var: o hizada saçın yarı genişliği ve ortası (`SEAT_*`, HeadFrame birimi). Başlık bu ölçüye göre büyür
- * ve kayar (`seatHat`), başlık hattının üstünde kalan saç kırpılır (`clipUnderHat`): saç başlığın altından doğal çıkar,
- * topuz ve yüksek at kuyruğu ense hizasına iner (`drawHairBack(..., hat)`).
+ * Başlığın başa oturuşu (19 Aralık 2026; 21 Aralık 2026'da yeniden kuruldu, sahibi: "şapka duruşu düzelsin"). Eskiden her başlık
+ * saç hacmine göre büyüyor ama kendi kenarının nerede olduğunu kimse bilmiyordu: kimi (fes, aşçı) saçın tepesinde tünüyor,
+ * altında kalın bir saç bandı kalıyordu. Şimdi her başlığın ölçüsü yazılı (`FIT`): alt kenarının ortası, taç yarı genişliği.
+ * Oturuş bundan hesaplanır: kenar alın çizgisine (`REST`) iner, taç saçı sarar, yandan görünüşte arkası enseye alçalır (`rot`).
+ * Kenarın üstündeki saç kırpılır (`clipUnderHat`), altından taşan saç kenarda içeri kıvrılır, kenarın altına ince temas gölgesi düşer (`seatHat`).
  */
 export interface HatSeat {
-  /** başlığın büyüme çarpanı, yatay kayması ve dikey kayması (HeadFrame birimi) */
+  /** büyüme çarpanı, yatay ve dikey kayma (HeadFrame birimi), dönme (radyan; eksi: arkası alçak) */
   k: number
   dx: number
   dy: number
-  /** başlık hattı (b, göz hattından aşağı +): bunun üstündeki saç başlığın altında kalır; tilt eğimi (profilde ense alçak) */
+  rot: number
+  /** başlık biriminde (kenar hattına göre): saçın kırpıldığı hat, eğimi, tacın yarı genişliği ve ortası, alt kenar */
   line: number
   tilt: number
+  r: number
+  c: number
+  edge: number
 }
 
-/** Önden (portre): saçın başlık hattındaki yarı genişliği ve ortası; başlıklar 13,6 yarı genişliğe göre çizildi */
-const FRONT_REF = 13.6
+/** saçın başlık hattındaki yarı genişliği: önden [yarı genişlik, orta], yandan yarı genişlik */
 const SEAT_FRONT: Record<Front | 'parted', readonly [number, number]> = {
-  fringe: [15.2, -0.9],
-  quiff: [15.1, 0.3],
-  short: [14.7, -0.5],
-  curly: [15.8, 0.6],
-  buzz: [11.4, 0],
-  messy: [14.7, -0.5],
-  side: [15.6, 0.4],
-  wave: [14.7, -0.5],
-  parted: [13.6, 0],
+  fringe: [15, -0.4],
+  quiff: [14.7, 0.4],
+  short: [14.5, -0.1],
+  curly: [15.2, 0.2],
+  buzz: [13.7, 0],
+  messy: [14.5, -0.1],
+  side: [14.9, 0.2],
+  wave: [14.5, -0.1],
+  parted: [13.8, 0],
 }
-/** arka saçın başlık hattında taşması (önden): küt kesimin perdeleri, afro ve uzun düz saç kenarda geniştir */
-const SEAT_BACK_FRONT: Partial<Record<Back, number>> = { bob: 17.4, afro: 19, straight: 15.8, wavy: 15.6, long: 15.2 }
-/**
- * Yandan (oyun): başlıklar kafatasının tepesine (yarı genişlik ~13,4) göre çizilmişti, saçın ön ve arka hacmini sarmıyordu:
- * başlık tepede küçük kalıp havada duruyordu. Değerler [başlık hattında saçın yarı genişliği, dikey kayma]; perçemli ve
- * kabarık tepeli saç başlığı biraz yukarı iter.
- */
-const SIDE_REF = 13.4
-const SEAT_SIDE: Record<Front | 'parted', readonly [number, number]> = {
-  fringe: [19.2, -2.4],
-  quiff: [18.7, -0.6],
-  short: [18.4, 0],
-  curly: [19.8, -1.6],
-  buzz: [16, 0.8],
-  messy: [19, -1],
-  side: [19, -0.8],
-  wave: [19, -1],
-  parted: [18.7, 0],
-}
-const SEAT_BACK_SIDE: Partial<Record<Back, number>> = { bob: 20, afro: 22, long: 19.4, straight: 19.4, wavy: 19.6 }
+const SEAT_BACK_FRONT: Partial<Record<Back, number>> = { bob: 15.6, afro: 16.4, straight: 15.2, wavy: 15.2, long: 15 }
+const SEAT_SIDE: Record<Front | 'parted', number> = { fringe: 17.9, quiff: 17.6, short: 17.4, curly: 17.9, buzz: 16.9, messy: 17.6, side: 17.6, wave: 17.6, parted: 17.4 }
+const SEAT_BACK_SIDE: Partial<Record<Back, number>> = { bob: 18.2, afro: 19, long: 18, straight: 18, wavy: 18 }
 
-/**
- * Başlığın taç tabanı (kenar hattına göre, başlık biriminde): saç bu hattın üstünde kırpılır. [önden hat, yandan hat, önden eğim,
- * yandan eğim]. Kenarlı başlıkta (hasır, sombrero, bambu) taç kenardan aşağıda başlar; hat orada değilse kenarın üstünde taçla
- * kenar arasında köşeli saç kalır. Yana yatık bağlanan bandanada alt kenar bir yanda yüksektir: eğim o çizgiyi izler.
- * Yazılmayan başlık varsayılanı kullanır (taç kenar hattında biter).
- */
-const HAT_LINE: Partial<Record<AccessoryId, readonly [number, number, number?, number?]>> = {
-  bandana: [3.2, 3.6, -0.23, -0.19],
-  kaptan: [0.4, -0.6],
-  kova: [1.4, 1.8],
-  piyango: [2.2, 1.4],
-  gondolcu: [3.4, 2.6],
-  bambu: [4, 3.2],
-  sombrero: [3.2, 2.4],
+/** alt kenarın ortası başta nereye iner (b, göz hattından aşağı +): önden kaşın hemen üstü, yandan alın ile kulak arası */
+const REST_FRONT = -8.9
+const REST_SIDE = -10.9
+
+interface Fit {
+  /** alt kenarın ortası (başlığın kendi kenar hattı `brim`e göre) ve tacın yarı genişliği */
+  edge: number
+  r: number
+  /** saçın kırpıldığı hat: tacın kenarla buluştuğu yer (yazılmazsa kenarın 1,4 üstü) ve eğimi */
+  line?: number
+  tilt?: number
+  /** tacın ortası (`mid`e göre) */
+  c?: number
+  /** yandan ek dönme (başlığın kendi çizimi zaten eğikse 0) */
+  rot?: number
+  /** başa göre ek kayma: + daha alçak */
+  dy?: number
 }
+/** başlık başına [önden, yandan] ölçü; siperli ve kenarlı başlıkta kenar, siperin değil başa değen hattın kendisidir */
+const FIT: Partial<Record<AccessoryId, readonly [Fit, Fit]>> = {
+  fes: [{ edge: -1.9, r: 13.3, line: -2.6 }, { edge: -2.1, r: 13.5, line: -3, tilt: -0.14, rot: 0, dy: 0.4 }],
+  bere: [{ edge: 3.7, r: 15.5, line: 3.4 }, { edge: 0.8, r: 17.4, line: 0.2, tilt: -0.13, rot: 0, dy: 1 }],
+  hasir: [{ edge: 3.9, r: 12.4, line: -0.2, dy: 1 }, { edge: 4, r: 12.6, line: -0.4, tilt: -0.1, rot: -0.04, dy: 1 }],
+  bandana: [{ edge: 5, r: 11.4, line: 3.4, tilt: -0.23, dy: 0.6 }, { edge: 5, r: 14, line: 3.6, tilt: -0.19, c: 3.4, rot: 0 }],
+  kovboy: [{ edge: 5, r: 11, line: 0.6, dy: 1.1 }, { edge: 5, r: 11, line: 0.6, c: 2.2, dy: 1.4 }],
+  asci: [{ edge: 1.2, r: 12 }, { edge: 1.2, r: 12, line: 0.2, c: 1.2 }],
+  melon: [{ edge: 4.9, r: 11.4, line: 2, dy: 0.6 }, { edge: 4.9, r: 11.4, line: 2, dy: 1 }],
+  kask: [{ edge: 5.1, r: 11.8, line: 2.6, dy: 0.4 }, { edge: 5.1, r: 11.8, line: 2.4, dy: 0.8 }],
+  takke: [{ edge: 2.1, r: 12.4, line: 1, dy: -1.6 }, { edge: 2.1, r: 12.4, line: 1, dy: -1 }],
+  kasket: [{ edge: 4.4, r: 14, line: 2.6, dy: -0.2 }, { edge: 2.6, r: 14.4, line: 1.4, tilt: -0.08, c: 3, rot: -0.07 }],
+  ressam: [{ edge: 3.8, r: 12, line: 1.4, dy: -0.8 }, { edge: 3.8, r: 12, line: 1.4, dy: 0 }],
+  kep: [{ edge: 3, r: 12.6, line: 1.6, dy: -0.8 }, { edge: 2.6, r: 12.6, line: 1.4 }],
+  kaptan: [{ edge: 2.6, r: 12, line: 1.2, dy: -0.8 }, { edge: 2.1, r: 12, line: 0.8 }],
+  yuzucu: [{ edge: 6.3, r: 13.4, line: 5, dy: 0.2 }, { edge: 6.3, r: 13.4, line: 5, dy: 0.6 }],
+  kova: [{ edge: 3.4, r: 11.8, line: 2, dy: 0.2 }, { edge: 3.4, r: 11.8, line: 2, dy: 0.4 }],
+  sarik: [{ edge: 4.5, r: 13.4, line: 3 }, { edge: 4.5, r: 13.4, line: 3, dy: 0.4 }],
+  kece: [{ edge: 5, r: 12, line: 2.4 }, { edge: 5, r: 12, line: 2.4, dy: 0.4 }],
+  karbere: [{ edge: 8.3, r: 14, line: 6 }, { edge: 8.3, r: 14, line: 6, dy: 0.6 }],
+  yilkulah: [{ edge: 9.4, r: 14.6, line: 7 }, { edge: 9.4, r: 14.6, line: 7, dy: 0.8 }],
+  piyango: [{ edge: 6.5, r: 11.4, line: 4.6, dy: 0.8 }, { edge: 6.5, r: 11.4, line: 4.6, dy: 1 }],
+  gondolcu: [{ edge: 9.2, r: 10.8, line: 5.6, dy: 1 }, { edge: 9.2, r: 10.8, line: 5.6, dy: 1.4 }],
+  bambu: [{ edge: 8.5, r: 14, line: 6.2, dy: 0.8 }, { edge: 8.5, r: 15, line: 6.2, dy: 1 }],
+  sombrero: [{ edge: 8.2, r: 11, line: 3.6, dy: 1 }, { edge: 8.2, r: 11, line: 3.6, dy: 1.4 }],
+}
+const FIT_DEFAULT: Fit = { edge: 2, r: 12.4 }
 
 const seats = new Map<string, HatSeat>()
 /** saç biçiminin başlık oturuşu (önbellekte: kare başına nesne ayrılmaz) */
@@ -92,47 +107,87 @@ export function hatSeat(id: AccessoryId, front: Front | 'parted', back: Back, pr
   const key = `${id}|${front}|${back}|${profile ? 1 : 0}`
   let v = seats.get(key)
   if (v) return v
-  if (profile) {
-    const [fw, dy] = SEAT_SIDE[front]
-    const hw = Math.max(fw, SEAT_BACK_SIDE[back] ?? 0)
-    // yandan başlık alından enseye saçı sarar; tam oran oyundaki boyda iri durur, farkın dörtte üçü kadar büyür
-    const k = Math.min(1.38, Math.max(1, 1 + (hw / SIDE_REF - 1) * 0.75))
-    v = { k, dx: 0.4, dy, line: HAT_LINE[id]?.[1] ?? -2.2, tilt: HAT_LINE[id]?.[3] ?? -0.06 }
-  } else {
-    const [fw, cx] = SEAT_FRONT[front]
-    const bw = SEAT_BACK_FRONT[back] ?? 0
-    const hw = Math.max(fw, bw)
-    const k = Math.min(1.24, Math.max(1, 1 + (hw - FRONT_REF) / FRONT_REF * 0.85))
-    v = { k, dx: bw > fw ? 0 : cx, dy: -(k - 1) * 2.5, line: HAT_LINE[id]?.[0] ?? -1.4, tilt: HAT_LINE[id]?.[2] ?? 0 }
+  const f = FIT[id]?.[profile ? 1 : 0] ?? FIT_DEFAULT
+  const [fw, cx] = SEAT_FRONT[front]
+  const hw = profile ? Math.max(SEAT_SIDE[front], SEAT_BACK_SIDE[back] ?? 0) : Math.max(fw, SEAT_BACK_FRONT[back] ?? 0)
+  const k = Math.min(profile ? 1.46 : 1.34, Math.max(1, hw / f.r))
+  const c = f.c ?? 0
+  v = {
+    k,
+    // tacın ortası başın ortasına gelir (yandan saçın ortası kafatasının biraz gerisinde)
+    dx: (profile ? 0.7 : cx) - c * k,
+    dy: (profile ? REST_SIDE + 13.3 : REST_FRONT + 12.6) + (f.dy ?? 0) - f.edge * k,
+    rot: profile ? f.rot ?? -0.12 : 0,
+    line: f.line ?? f.edge - 1.4,
+    tilt: f.tilt ?? 0,
+    r: f.r,
+    c,
+    edge: f.edge,
   }
   seats.set(key, v)
   return v
 }
 
-/** başlığı oturuşa göre çizer: (orta, kenar hattı) çevresinde büyür ve kayar */
-export function seatHat(c: CanvasRenderingContext2D, H: HeadFrame, seat: HatSeat, draw: () => void) {
-  const mid = H.f > 4 ? -1 : 0
-  const ox = H.cx + mid * H.sx
+/** başlığın kendi birimine geçer: (orta, kenar hattı) çevresinde kayar, döner, büyür */
+function toHat(c: CanvasRenderingContext2D, H: HeadFrame, seat: HatSeat) {
+  const ox = H.cx + (H.f > 4 ? -1 : 0) * H.sx
   const oy = H.cy + H.brim * H.sy
-  c.save()
   c.translate(ox + seat.dx * H.sx, oy + seat.dy * H.sy)
+  // dönme başın ortasından: tacın ortası (`c`) yerinde kalsın
+  c.translate(seat.c * seat.k * H.sx, 0)
+  c.rotate(seat.rot)
+  c.translate(-seat.c * seat.k * H.sx, 0)
   c.scale(seat.k, seat.k)
   c.translate(-ox, -oy)
+}
+
+/** başlığı oturuşa göre çizer; altına, kenarın saça ve alna düşen ince temas gölgesini koyar */
+export function seatHat(c: CanvasRenderingContext2D, H: HeadFrame, seat: HatSeat, draw: () => void) {
+  c.save()
+  toHat(c, H, seat)
+  // temas gölgesi: kenarın hemen altında, başın içinde kalan yumuşak yay (iki kademe)
+  const mid = H.cx + ((H.f > 4 ? -1 : 0) + seat.c) * H.sx
+  const y = (b: number) => H.cy + (H.brim + b) * H.sy
+  const w = (seat.r - 1.6) * H.sx
+  const bow = H.f > 4 ? 0 : 0.8
+  c.lineCap = 'butt'
+  for (const [d, lw] of [[0.5, 2.6], [0.2, 1.4]] as const) {
+    c.beginPath()
+    c.moveTo(mid - w, y(seat.edge + d - bow - seat.tilt * seat.r))
+    c.quadraticCurveTo(mid, y(seat.edge + d + bow), mid + w, y(seat.edge + d - bow + seat.tilt * seat.r))
+    c.strokeStyle = 'rgba(58,22,34,0.2)'
+    c.lineWidth = lw * H.sy
+    c.stroke()
+  }
   draw()
   c.restore()
 }
 
-/** başlık hattının altını kırpar (c.save içinde çağır): üstte kalan saç başlığın altındadır */
+/**
+ * Başlık hattının altını kırpar (c.save içinde çağır): üstte kalan saç başlığın altındadır. Hattın iki ucunda sınır dışa doğru
+ * yuvarlanır: saç kenarın altından köşeli bir kutu gibi değil, sıkışıp kabararak çıkar.
+ */
 export function clipUnderHat(c: CanvasRenderingContext2D, H: HeadFrame, seat: HatSeat) {
-  // hat başlık biriminde: başlık (orta, kenar) çevresinde k kadar büyüdüğü için hat da aynı oranla iner
-  const mid = H.f > 4 ? -1 : 0
-  const y = (b: number) => H.cy + (H.brim + seat.dy + b * seat.k) * H.sy
-  const x = (a: number) => H.cx + (mid + seat.dx + (a - mid) * seat.k) * H.sx
+  const m = H.cx + (H.f > 4 ? -1 : 0) * H.sx
+  const y0 = H.cy + H.brim * H.sy
+  const cs = Math.cos(seat.rot)
+  const sn = Math.sin(seat.rot)
+  // başlık birimindeki (a, b) noktasının baştaki yeri (`toHat` ile aynı dönüşüm)
+  const X = (a: number, b: number) => m + (seat.dx + seat.c * seat.k + ((a - seat.c) * cs - b * sn) * seat.k) * H.sx
+  const Y = (a: number, b: number) => y0 + (seat.dy + ((a - seat.c) * sn + b * cs) * seat.k) * H.sy
+  const L = seat.c - seat.r + 0.5
+  const R = seat.c + seat.r - 0.5
+  const at = (a: number) => seat.line + seat.tilt * (a - seat.c)
   c.beginPath()
-  c.moveTo(x(-80), y(seat.line + seat.tilt * -80))
-  c.lineTo(x(80), y(seat.line + seat.tilt * 80))
-  c.lineTo(x(80), y(160))
-  c.lineTo(x(-80), y(160))
+  c.moveTo(X(L, at(L)), Y(L, at(L)))
+  c.lineTo(X(R, at(R)), Y(R, at(R)))
+  c.quadraticCurveTo(X(R + 3, at(R) + 1), Y(R + 3, at(R) + 1), X(R + 5, at(R) + 7), Y(R + 5, at(R) + 7))
+  c.lineTo(X(R + 60, at(R) + 40), Y(R + 60, at(R) + 40))
+  c.lineTo(X(R + 60, 160), Y(R + 60, 160))
+  c.lineTo(X(L - 60, 160), Y(L - 60, 160))
+  c.lineTo(X(L - 60, at(L) + 40), Y(L - 60, at(L) + 40))
+  c.lineTo(X(L - 5, at(L) + 7), Y(L - 5, at(L) + 7))
+  c.quadraticCurveTo(X(L - 3, at(L) + 1), Y(L - 3, at(L) + 1), X(L, at(L)), Y(L, at(L)))
   c.closePath()
   c.clip()
 }

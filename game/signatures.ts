@@ -51,11 +51,11 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   kocaeli: {
-    en: { hints: ["The old SEKA quay: the paper rolls are rotten. Do not stop on them, keep hopping!"], npcs: [{"name": "Ayten, Factory Watchwoman", "text": "SEKA closed down, but its chimneys still greet the city. Paper was made here once; now there is a park and a museum."}] },
+    en: { hints: ["The old SEKA quay: the paper rolls are rotten. Do not stop on them, keep hopping!"], npcs: [{"name": "Ayten, Factory Watchwoman", "text": "When the shift whistle blew, the whole neighbourhood used to wake up. Now children run around here, and those machines stand in the museum."}] },
     at: 144,
     medal: 15,
     hints: ["Eski SEKA rıhtımı: kâğıt bobinleri çürük, üstünde durma, sek sek geç!"],
-    npcs: [{ name: "Fabrika Bekçisi Ayten", look: "teyze", text: "SEKA kapandı ama bacaları hâlâ şehri selamlar. Eskiden burada kâğıt yapılırdı, şimdi park ve müze var." }],
+    npcs: [{ name: "Fabrika Bekçisi Ayten", look: "teyze", text: "Eskiden vardiya düdüğü çalınca bütün mahalle uyanırdı. Şimdi aynı yerde çocuklar koşuyor, müzede de o makineler duruyor." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -150,11 +150,11 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   adana: {
-    en: { hints: ["The Seyhan weirs: step on the plate and the orange bridge vanishes while the blue one appears."], npcs: [{"name": "Hüseyin the Şalgam Seller", "text": "Kebab without şalgam? Never! Do not ask hot or mild, in Adana we drink it hot."}] },
+    en: { hints: ["The Seyhan weirs: step on the plate and the orange bridge vanishes while the blue one appears."], npcs: [{"name": "Hüseyin the Şalgam Seller", "text": "Şalgam is made from black carrots and turns sour in the barrel. Whoever pulls a face at the first sip asks for a second glass!"}] },
     at: 163,
     medal: 15,
     hints: ["Seyhan bentleri: plakaya basınca turuncu köprü kaybolur, mavi köprü belirir."],
-    npcs: [{ name: "Şalgamcı Hüseyin", look: "amca", text: "Kebabın yanında şalgam olmazsa olmaz! Acılı mı acısız mı diye sorma, Adana’da acılı içilir." }],
+    npcs: [{ name: "Şalgamcı Hüseyin", look: "amca", text: "Şalgam kara havuçtan olur, fıçıda bekler, ekşir. İlk yudumda yüzünü buruşturan, ikinci bardağı kendi ister!" }],
     rows: [
       '                                  ',
       '                                  ',
@@ -216,11 +216,11 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   malatya: {
-    en: { hints: ["Apricot crates bounce like springs: hop from crate to crate and dodge the bees."], npcs: [{"name": "Fatma the Apricot Grower", "text": "We spread the apricots on the rooftops to sun-dry. The more sun they get, the sweeter they turn. Take a handful for the road."}] },
+    en: { hints: ["Apricot crates bounce like springs: hop from crate to crate and dodge the bees."], npcs: [{"name": "Fatma the Apricot Grower", "text": "Don’t be fooled by the bright yellow ones; a truly sun-dried apricot is brown. Dark in colour, but it tastes almost like honey."}] },
     at: 160,
     medal: 15,
     hints: ["Kayısı kasaları yay gibidir: kasadan kasaya sek, arılara çarpma."],
-    npcs: [{ name: "Kayısıcı Fatma", look: "teyze", text: "Gün kurusu kayısıyı damlarda sereriz. Güneş ne kadar vurursa o kadar tatlı olur, bir avuç al da yolda ye." }],
+    npcs: [{ name: "Kayısıcı Fatma", look: "teyze", text: "Parlak sarı kayısıya aldanma, asıl gün kurusu esmer olur. Rengi koyudur ama tadı bala çalar." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -249,10 +249,10 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   corum: {
-    en: { hints: ["Yerkapı: the Hittites’ stone tunnel. Wait for the rhythm of the arrow traps and hop over the arrows."], npcs: [{"name": "Recep the Dolma Cook", "text": "İskilip dolma cooks overnight in a copper pot over a low fire; it is the pride of every wedding table. I saved you a plate at the end of the tunnel, do not skip it!"}] },
+    en: { hints: ["Arrow traps guard the foot of the wall. Move once an arrow has passed and jump over the next one."], npcs: [{"name": "Recep the Dolma Cook", "text": "İskilip dolma cooks overnight in a copper pot over a low fire; it is the pride of every wedding table. I saved you a plate at the end of the tunnel, do not skip it!"}] },
     at: 168,
     medal: 15,
-    hints: ["Yerkapı: Hititlerin taş tüneli. Ok tuzaklarının ritmini bekle, okun üstünden sek."],
+    hints: ["Surun dibinde ok tuzakları var. Bir ok geçince ilerle, sıradaki gelirken üstünden zıpla."],
     npcs: [{ name: "Dolma Ustası Recep", look: "usta", text: "İskilip dolması bakır kazanda, geceden ağır ateşte pişer; düğün sofrasının baş tacıdır. Tünelin sonunda bir tabak ayırdım, sakın atlama!" }],
     rows: [
       '                                    ',
@@ -282,10 +282,10 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   ordu: {
-    en: { hints: ["The Boztepe cable car: hop from cabin to cabin with the hazelnut groves beneath your feet."], npcs: [{"name": "Hatice the Hazelnut Picker", "text": "In August the whole family heads to the groves and the hazelnuts are picked by hand. From the cable car the slopes look like a green sea."}] },
+    en: { hints: ["The Boztepe cable car: ride a cabin and hop to the next one as it draws near. Hazelnut groves lie below."], npcs: [{"name": "Hatice the Hazelnut Picker", "text": "In August the whole family heads to the groves and the hazelnuts are picked by hand. From the cable car the slopes look like a green sea."}] },
     at: 171,
     medal: 15,
-    hints: ["Boztepe teleferiği: kabinden kabine geç, fındık bahçeleri ayağının altında."],
+    hints: ["Boztepe teleferiği: kabine bin, sıradaki kabin yaklaşınca ona atla. Aşağısı fındık bahçesi."],
     npcs: [{ name: "Fındıkçı Hatice", look: "teyze", text: "Ağustosta bütün aile bahçeye çıkar, fındık elde toplanır. Teleferikten bakınca yamaçlar yeşil bir deniz gibi." }],
     rows: [
       '                                        ',
@@ -315,11 +315,11 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   sivas: {
-    en: { hints: ["Ice is slippery: let go early, stop late. Wolves are fast on ice too."], npcs: [{"name": "Veli, Kangal Owner", "text": "A kangal guards the flock and stands up even to wolves. But it will wag its tail at you, do not worry."}] },
+    en: { hints: ["On ice let go before the pit, slide up to it and jump at the edge. Wolves are just as fast on ice: jump over them."], npcs: [{"name": "Veli, Kangal Owner", "text": "The spiked collar is no ornament; it keeps wolves off its throat. The flock sleeps, the kangal does not."}] },
     at: 168,
     medal: 15,
-    hints: ["Buz kaygandır: erken bırak, geç dur. Kurtlar buzda da hızlıdır."],
-    npcs: [{ name: "Kangal Sahibi Veli", look: "coban", text: "Kangal sürünün bekçisidir, kurda bile kafa tutar. Ama sana kuyruk sallar, korkma." }],
+    hints: ["Buzda çukura gelmeden tuşu bırak, kayarak yaklaş, kenarda zıpla. Kurtlar buzda da hızlıdır: üstlerinden atla."],
+    npcs: [{ name: "Kangal Sahibi Veli", look: "coban", text: "Boynundaki dikenli tasma süs değil, kurt boğazına yapışmasın diye. Sürü uyur, o uyumaz." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -348,11 +348,11 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   ardahan: {
-    en: { hints: ["In Çıldır, people fish through holes in the ice. Do not fall in, the wind will push you!"], npcs: [{"name": "Sabri the Ice Fisher", "text": "When the lake freezes we cut holes in the ice and lower our nets, then ride home on a horse-drawn sleigh. Keep the wind at your back and the rest is easy."}] },
+    en: { hints: ["In Çıldır, people fish through holes in the ice. Do not fall in, the wind will push you!"], npcs: [{"name": "Sabri the Ice Fisher", "text": "The horses know the way, I only hold the reins. Keep the wind at your back and the rest is easy."}] },
     at: 103,
     medal: 15,
     hints: ["Çıldır’da buz deliklerinden balık tutulur. Deliğe düşme, rüzgâr seni iter!"],
-    npcs: [{ name: "Buz Balıkçısı Sabri", look: "coban", text: "Göl donunca buzu delip ağ salarız, atlı kızakla eve döneriz. Rüzgârı arkana al, gerisi kolay." }],
+    npcs: [{ name: "Buz Balıkçısı Sabri", look: "coban", text: "Kızağın yolunu atlar bilir, ben yalnız dizgini tutarım. Rüzgârı arkana al, gerisi kolay." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -381,11 +381,11 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   bayburt: {
-    en: { hints: ["The rafts of the Çoruh: the wind blows from the west, so lean forward on the raft."], npcs: [{"name": "Rüstem the Raftsman", "text": "The Çoruh runs wild, and it only makes way for those who know it. Lean into the wind and you will not fall."}] },
+    en: { hints: ["The rafts of the Çoruh: board when a raft reaches the bank. The wind pushes you back, so keep holding forward, both on the raft and in the air."], npcs: [{"name": "Rüstem the Raftsman", "text": "The Çoruh runs wild, and it only makes way for those who know it. Jump when the wind drops and you will not fall short."}] },
     at: 30,
     medal: 15,
-    hints: ["Çoruh’un salları: rüzgâr batıdan eser, salın üstünde öne eğil."],
-    npcs: [{ name: "Salcı Rüstem", look: "amca", text: "Çoruh hırçın akar, sal ancak bilene yol verir. Rüzgâra karşı eğil, düşmezsin." }],
+    hints: ["Çoruh’un salları: sal kıyıya yanaşınca bin. Rüzgâr seni geri iter, salda da atlarken de ileri tuşunu bırakma."],
+    npcs: [{ name: "Salcı Rüstem", look: "amca", text: "Çoruh hırçın akar, sal ancak bilene yol verir. Rüzgâr dinince atla, yarı yolda kalmazsın." }],
     rows: [
       '                                    ',
       '                                    ',

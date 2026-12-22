@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { backdropHaze } from '@/game/paintings'
 import { CITY } from '@/game/art'
+import { calmLayer } from '@/game/atmosphere'
 
 const rgb = (h: string): [number, number, number] => {
   const n = parseInt(h.slice(1), 16)
@@ -28,5 +29,13 @@ describe('manzara ile zemin ayrımı', () => {
       expect(h.air).toBeLessThanOrEqual(0.32)
       expect(h.fade).toBeLessThanOrEqual(0.52)
     }
+  })
+  it('çizim katmanı: sakin katman değişmez, bağıran katman kısılır ama rengini yitirmez, yakın katmanın bütçesi en dar', () => {
+    expect(calmLayer(50, 40, 1)).toEqual([1, 1])
+    const [petra, wave] = calmLayer(138, 60, 1)
+    expect(petra * 138).toBeLessThan(95)
+    expect(petra * 138).toBeGreaterThan(70)
+    expect(wave).toBeLessThan(1)
+    expect(calmLayer(100, 40, 1)[0]).toBeLessThan(calmLayer(100, 40, 0)[0])
   })
 })

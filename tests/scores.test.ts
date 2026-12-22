@@ -554,6 +554,18 @@ describe('Günün Çeşitleri: Ayna, Boss Üçlüsü, Çeşni, Hasat (21 Aralık
     expect((await get(`level=gunluk&day=${day}`)).scores.some((r) => r.name === 'İpek')).toBe(false)
   })
 
+  it('Günün Parkurları: üç tablo ayrı, alt sınırın altı reddedilir, bilinmeyen parkur reddedilir', async () => {
+    for (const p of ['p1', 'p2', 'p3']) {
+      const floor = minScoreMs(`gunluk-${p}:${day}`)
+      expect(floor).toBeGreaterThan(1000)
+      expect((await go(R[0], `gunluk-${p}`, floor - 1)).status).toBe(floor - 1 < 5000 ? 400 : 422)
+    }
+    expect((await go(R[0], 'gunluk-p2', minScoreMs(`gunluk-p2:${day}`) + 30000)).status).toBe(200)
+    expect((await get(`level=gunluk-p2&day=${day}`)).scores.map((r) => r.name)).toEqual(['Hakan'])
+    expect((await get(`level=gunluk-p1&day=${day}`)).scores).toHaveLength(0)
+    expect((await go(R[0], 'gunluk-p4', 60000)).status).toBe(400)
+  })
+
   it('Çeşni: sunucu skoru hesaplar (günlük net skor × çarpan); ham süre sınırı, fazla toplanan ve eksik rawMs reddedilir', async () => {
     const city = dailyRun(day, ALL_LEVELS).levelId
     const rule = dailyTwist(day, ALL_LEVELS)

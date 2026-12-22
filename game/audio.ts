@@ -733,6 +733,29 @@ export class Sound {
         // rope handle grabbed: a short rope rustle and one soft chime
         this.noise(0.1, 0.02, 1500 * vary, now, 0.8, 'bandpass')
         return this.chime(this.scaleNote(4, 1), 0.03, now + 0.05, 0.35)
+      case 'guardFlip:a':
+      case 'guardFlip:b':
+        // guard stones swapped (on every jump, so very quiet): a muffled wooden tock and a tiny note, lower for A, higher for B
+        this.noise(0.04, 0.018, 900 * vary, now, 0.8, 'lowpass')
+        return this.chime(this.scaleNote(name === 'guardFlip:a' ? 0 : 4, 0), 0.022, now + 0.01, 0.16)
+      case 'chimeHit:0':
+      case 'chimeHit:1':
+      case 'chimeHit:2':
+      case 'chimeHit:3': {
+        // chime of the bell puzzle: every bell keeps its own note of the scale, with a soft fifth ringing after it
+        const d = [0, 2, 4, 7][Number(name.slice(9))]
+        this.chime(this.scaleNote(d, 1), 0.055, now, 0.9)
+        return this.chime(this.scaleNote(d + 4, 1), 0.018, now + 0.06, 0.7)
+      }
+      case 'chimeWrong':
+        // out of order: a damped, low tap (a hand on the bell), no buzzer
+        this.noise(0.05, 0.022, 700 * vary, now, 0.8, 'lowpass')
+        return this.chime(this.scaleNote(0, 0), 0.035, now + 0.01, 0.18)
+      case 'chimeOpen':
+        // the whole order rang: the four notes run up softly while the wooden gate slides away
+        ;[0, 2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.045, now + 0.25 + i * 0.12, i === 3 ? 1.1 : 0.5))
+        this.tone(120 * vary, 0.35, 'sine', 0.04, -30, now + 0.2)
+        return this.noise(0.4, 0.018, 520, now + 0.2, 0.5, 'lowpass')
       case 'beamTurn':
         // light-beam mirror turned: a soft glassy tick and one high chime
         this.noise(0.04, 0.02, 3800 * vary, now, 1.4, 'bandpass')
@@ -754,6 +777,23 @@ export class Sound {
         // weight on a high plank end: a dry wooden creak, a warning before it tips
         this.tone(180 * vary, 0.2, 'triangle', 0.025, 50, now)
         return this.noise(0.16, 0.012, 1100 * vary, now, 1.1, 'bandpass')
+      case 'scaleCreak':
+        // terazinin zinciri gerildi, kefe yolunun sonuna geliyor: iki kısık halka tıkırtısı ve kuru gıcırtı
+        this.tone(330 * vary, 0.09, 'triangle', 0.022, -40, now)
+        this.tone(290 * vary, 0.1, 'triangle', 0.02, -40, now + 0.1)
+        return this.noise(0.2, 0.012, 1500 * vary, now, 1.1, 'bandpass')
+      case 'scaleStop':
+        // kefe durdu: yumuşak, tok bir dokunuş ve pirincin kısacık çınısı
+        this.tone(130 * vary, 0.16, 'sine', 0.045, -30, now)
+        return this.chime(this.scaleNote(2, 0), 0.018, now + 0.03, 0.35)
+      case 'breathIn':
+        // nefes bacası kapanmak üzere: içeri çekilen alçak bir soluk
+        this.tone(120, 0.5, 'sine', 0.03, 50, now)
+        return this.noise(0.55, 0.018, 520 * vary, now, 0.8, 'bandpass')
+      case 'breathOut':
+        // duvarlar açıldı: kısa, yumuşak bir veriş
+        this.tone(150, 0.35, 'sine', 0.022, -50, now)
+        return this.noise(0.4, 0.014, 380 * vary, now, 0.7, 'bandpass')
       case 'perfect':
         ;[0, 4, 7, 12].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.05, now + i * 0.04, 0.35))
         return
@@ -840,6 +880,17 @@ export class Sound {
         return this.tone(190, 0.9, 'sine', 0.05, -110, now)
       case 'bossFx:swipe':
         return this.noise(0.18, 0.04, 1400, now, 0.4, 'bandpass')
+      case 'bossFx:decoy':
+        // üçe ayrılma: iç içe üç yumuşak çan
+        ;[2, 4, 6].forEach((d, i) => this.chime(this.scaleNote(d, 2), 0.035, now + i * 0.07, 0.6))
+        return
+      case 'bossFx:decoyPop':
+        this.noise(0.16, 0.035, 900, now, 0.5, 'lowpass')
+        return this.tone(420, 0.16, 'sine', 0.04, -180, now)
+      case 'bossFx:squeeze':
+        // perde: uzun, yumuşak esinti
+        this.noise(0.5, 0.025, 650, now, 0.5, 'lowpass')
+        return this.chime(this.scaleNote(1, 1), 0.035, now, 0.9)
       case 'bossFx:crush':
         this.tone(48, 0.55, 'sine', 0.12, -16, now)
         return this.noise(0.25, 0.04, 380, now, 0.5, 'lowpass')

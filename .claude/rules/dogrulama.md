@@ -119,9 +119,20 @@ Yeni şehrin kayıt satırları (`levels.ts`, `boss.ts`, `types.ts`… yalnız o
 değil şehir verisi sayılır (18 Aralık 2026: `cityDataOnly`). Önce `--plan` ile neyin koşacağına bak (`--taban HEAD`: yalnız
 commit'lenmemiş değişiklikler). Yapılandırma (package.json, tsconfig, vitest ayarı, CI, `scripts/degisen.ts`) değişince kendiliğinden
 bütün testler koşar. Fizik ya da çözücü bir yolu **kapatabilecek** biçimde değiştiyse (hız, zıplama yüksekliği, çarpışma, çözücü
-betikleri) yayından önce `npm run test:degisen -- --hepsi` ile bütün şehirler taranır; yalnız yeni bir yetenek ekleyen değişiklikte
-(ör. baca sekmesi) nöbetçi şehirler ve değişen şehirler yeter. Tam `npm test` ~25 sn boş makinede (boss botları testte değil,
+betikleri) yayından önce `npm run test:degisen -- --hepsi` ile bütün şehirler taranır. Motora yeni mekanik eklendiyse önce
+`npx tsx scripts/fizik-esit.ts` (~4 dk): eski şehirler yayındaki sürümle bire bir aynı oynuyorsa (`AYNI`) çözücü taraması gerekmez,
+boss değiştiyse yalnız `bossbot` koşar; FARK çıkan şehirler `verify-all` ister. Yalnız yeni bir yetenek ekleyen değişiklikte
+(ör. baca sekmesi) nöbetçi şehirler ve değişen şehirler yeter. Tam `npm test` 4 çekirdekli bulut kabında ~55 sn, 10 çekirdekte daha kısa (boss botları testte değil,
 `scripts/bossbot.ts`te).
+
+Motor, parkur üretici ya da parça havuzu değişince önümüzdeki 8 günün Günün Parkurları da çözülür (`gunluk · parkur 1/4…4/4`, dört iş).
+
+**Hızlı kalsın (21 Aralık 2026: tam koşu 98 → 55 sn, tek test silinmeden).** Vitest dosyaları paralel, dosya içini sırayla koşar: çözücü
+koşan testleri konusuna göre ayrı dosyaya böl (`mechanics`, `mechanicsAvrupa`, `mechanicsAsya`, `mechanicsHalat`, `mechanicsIsin`; ortak
+kurulum `tests/yardim/dunya.ts`), tek dosya ~20 sn'yi geçmesin. Betikler `tsx` ile koşar: başka dosyadan gelen sabite sıcak döngüde her erişim bir
+getter çağrısıdır; `sim.ts` ve `solver.ts` `T`yi bu yüzden dosya başında yerele alır (`import { T as TILE }`), çözücü %30-40 hızlandı. Nöbetçi şehirler
+(`SENTINELS`) 20 sn'nin altında çözülür; şehir büyürse nöbetçiyi değiştir. Uzun
+taramayı `--pay=i/n` ile parçala ve aynı anda koş. Çözücüyü hızlandırınca durum sayısı ve süre eskisiyle birebir aynı mı diye bak.
 
 **Yavaş test muhafızı** (`scripts/yavas-test.ts`): `test:degisen` vitest'in JSON raporunu okur; adında "çözücü"/"solver" geçmeyen tek bir
 test 5 sn'yi (yük/çekirdek oranıyla ölçeklenir, `YAVAS_SINIR` ms) aşarsa koşu düşer. CI'da yalnız uyarır. 18 Aralık 2026: günlük mod

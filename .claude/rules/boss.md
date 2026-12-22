@@ -24,7 +24,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   Kışın Kralı, Fenerli Fıçı ve Ova Kartalı bu yaklaşımı gösterir. Kişi adı, ad soyad veya bir kişiye ait eşya kalıbı kullanma.
   `game/boss.ts` içindeki `name` ve `nameEn` aynı fikri taşımalı. Hikâye ve konuşmaları da denetle.
   `tests/bossMemory.test.ts` her dilde adların benzersizliğini ve yeniden karşılaşma sözlerinin 40 karaktere sığmasını sınar.
-- `ALL_LEVELS` içindeki 105 şehrin portreleri `public/resimler/boss/<city>.webp` altında. `game/paintings.ts` içindeki `bossArt` yolunu kullan.
+- `ALL_LEVELS`'taki her şehrin portresi `public/resimler/boss/<city>.webp` altında. `game/paintings.ts` içindeki `bossArt` yolunu kullan.
   `components/Figures.tsx` kilitli kartta resmi indirmeden silüet gösterir. Görsel yüklenemezse aynı şehrin yerel çizimine döner.
   Portredeki ayırt edici öğeler, `game/bossDraw.ts` içindeki hareketli çizim ve şehir adı eşleşmeli.
 - Yeni boss: `BOSSES` (ad TR/EN, can ≥ 3, `moves` sırası, hız, `tier`, kutu, nasıl yenileceğini söyleyen `taunt` TR/EN) +
@@ -79,6 +79,30 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   Genel çizim `game/bossFx.ts` (`drawBossAura`: kalkan, plaka ve ışık bağı, öfke ışığı; mermi türleri `minion`, `quake`); sesler `bossFx:*` (davulsuz).
   Yaratıklar (`minion`) halkadan ilk 0,28 sn'de yerden toprak saçarak çıkar (ilk yaratıkta "Üstlerinden Atla!" yazısı) ve şehre özgü çizilir (`drawMinion`: Kopenhag kurşun asker, Sevilla mantar,
   Quebec kardan adam…; tabeladaki "çırak/yavru" sözüne uyar). Yeni `summon` boss'u kendi yaratığını `drawMinion`'a ekler, yoksa yumuşak top çizilir.
+- **İki yeni hamle: İkizler ve Kıskaç (21 Aralık 2026, kullanıcı: "boss yetenekleri ve hareketleri de iyileşsin").** Kural aynı; yalnız
+  kaydında yazan boss'ta, yalnız kademe 2-3'te. Yerler işaretin başında kilitlenir, rastgelelik yok (kayıttaki tohum).
+
+  | Hamle | İşaret | Saldırı | Güvenli cevap (tabelada söylenir) | Hangi fikre |
+  |---|---|---|---|---|
+  | `decoy` (İkizler) | 0,9 sn: yerde üç halka | boss üç eşe ayrılır, havada yer değiştirir (`decoyLegs` 1/1/2 tur, tur başına ~1,1-1,3 sn), üçü birden halkalara iner; 3,0 sn yorgunluk | halkalardan çekil; **yerde gölgesi olan gerçektir**, ona bas. Sahteye basmak zararsızdır: dağılır, oyuncu seker | ayna, maske, fener, sikke, atom, hayalet, sürü |
+  | `squeeze` (Kıskaç) | 1,0 sn (2. turda 0,8): iki uçta perde yarı saydam belirir, üstünde yön oku | oyuncuya yakın uçtan birinci, 1,1/1,0/0,9 sn sonra öbür uçtan ikinci ışık perdesi arenayı boydan boya geçer (105/125/145 px/sn); kademe 3'te ikinci tur ters sırayla | **alçağın (12 px, yukarı ok) üstünden atla, yükseğin (24 px yukarıda biter, aşağı ok) altında yerde kal** | ışık, su duvarı, kapı, ayna, iki başlı canlı |
+
+  Renk körü güvenli: ipucu gölge, yükseklik ve ok yönüdür, renk değil. Can çubuğu, yazı ("Gölgesi Olana Bas!") ve boss sözü ikizler
+  varken arenanın ortasına asılır, yoksa gerçeği ele verir. Yakın uçtan başlama kuralı ("duran oyuncuya iki perde en az `squeezeGap` arayla
+  varır") bozulursa kaçışsız örüntü doğar; test bekler. `squeeze` kademe 3'te can başına ~10 sn: listede en çok 3 hamle, can en çok 4.
+  Kod: `bossTwins`, `popTwin` (sim, `touchBoss`'tan önce çağırır), `squeezeCurtains`; çizim `drawTwin` (`bossDraw.ts`), `curtainAt` (`bossFx.ts`).
+  `Boss` sığ kopyalanır (`snapshot`): `twinFrom`/`twinTo` dizileri yerinde değiştirilmez, yenisi yazılır.
+  **Tabela kalıbı:** "Üçe ayrılınca işaretli yerlerden çekil, inince yalnız gölgesi olana bas; sahtesi dağılır." / "When it splits into three,
+  leave the marked spots, and once they land stomp only the one with a shadow; a fake just pops." · "İki uçtan ışık perdesi yürür: alçağın
+  üstünden atla, yükseğin altından geç." / "Curtains of light march in from both ends: jump the low one, pass under the high one."
+- **Gövde hissi (21 Aralık 2026, bütün boss'lar, yalnız görünüm).** `paintBoss`: işarette önce toplanma, sonra tutuş (`WINDUP` hamleye göre
+  yaslanma), atışta kamçı gibi öne savrulma, inişte ezilip yaylanma (`landT`), yorgunlukta soluk soluğa sallanma, vurulunca titreme ve geri
+  tepme, öfkeye geçişte şahlanma ve halka (`rageT`). Bu saatler süre ve teması etkilemez. Yatay ölçek 0,88-1,18, dikey 0,80-1,15 dışına
+  çıkmaz. Bakmak için `node scripts/art/hareket.cjs --ne=hamle --hamle=crush,pull` (gerçek `updateBoss` ile işaret, saldırı, yorgun, vurulma şeridi).
+- **Zenginleşen eski boss'lar (21 Aralık 2026).** Yedi Orta/Zor boss aynı `charge+throw+hop` listesini paylaşıyordu, Adana'nın tek hamlesi vardı.
+  Değişenler (`moves[0]` aynı): Adana `volley`, Hatay `swipe`, Konya `pull`, Mardin `swipe`, Karabük `crush`+`throw`, Kahramanmaraş `pull`,
+  Manisa `decoy` (iki yüzlü sikke), Gümüşhane `quake` (maden göçüğü), Aksaray `summon` (yavru develer), Sakarya `sweep` (su dalgası).
+- **Tabela cümlesi.** Her hamleyi tek kez ve cevabıyla söyle ("Toslarsa üstünden atla"); önce hamle listesi, sonra kademe cümleleri diye ikiye bölme.
 - **Boss motoru yükseltmesi (18 Aralık 2026, kullanıcı: boss'ların görseli, mekaniği, yapay zekâsı ve gövde hareketi çok daha iyi olsun; "hep silah ateşi olmasın").**
   Kural aynı (işaret → saldırı → yorgunluk → üstüne bas); aşağıdakilerin hiçbiri bir süreyi eskisinin altına indirmez.
   - **Yapay zekâ (bütün boss'larda, kayıt değişmeden).** Hamle artık `list[(hp_max - hp) % len]` değil (düşük canda hamle atlanıyordu): `pickMove`
@@ -173,9 +197,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
 **Boss değiştirmek.** `game/boss.ts` (BOSSES: can, hareket sırası, hız; BOSS: süreler) → `npx tsx scripts/bossbot.ts <id>`
 (bot ve zayıf oyuncu botu yenmeli). Çizimi `game/bossDraw.ts`. Kural her şehirde aynı kalsın: işaret → saldırı → yorgunluk → üstüne bas.
-Zorluk kademeyle gelir (`BossDef.tier`; ayrıntı `.claude/rules/boss.md`): Kolay şehirlerin boss'u kademe 1, Orta 2, Zor ve
-Çok Zor 3 (16 Kasım 2026: boss'lar zorlaştı, yorgunluk kısaldı); kademe 2-3 boss'lar öngörülü nişan alır, dört kez sıçrar/atar, inişte şok dalgası
-yollar, Çok Zor'da duvardan sekip yeniden toslar, iki kez dalar, sahte kabarır. Can artırmak zorluk değildir.
+Zorluk kademeyle gelir (yukarıdaki kademe tablosu).
 
 ## Ortak canlılık ve mermi dili (5 Aralık 2026, görsel revizyon)
 

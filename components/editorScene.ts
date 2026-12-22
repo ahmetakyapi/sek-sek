@@ -13,10 +13,11 @@ import { drawBoss } from '@/game/bossDraw'
 import { CITY, LAYER_H, LAYER_W, buildLayers, enemySpecies, type CityStyle, type Layers } from '@/game/art'
 import { drawBelt, drawWaltz, drawEnemy, drawKeepsake, drawPortal, drawRealmGate, drawRealmStone, drawThing } from '@/game/enemyDraw'
 import { INK, POSES, drawHero, type Look as HeroLook } from '@/game/heroDraw'
+import { CHIME_COLORS, drawChimeBell, drawChimeGate, drawGuardStone } from '@/game/guardDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
 import type { CityKey } from '@/game/types'
-import { ROWS, customLevel, type CustomTexts } from '@/lib/customLevel'
+import { ROWS, customLevel, emptyTexts, type CustomTexts } from '@/lib/customLevel'
 import { KEEP } from '@/lib/editorKit'
 
 export type ViewMode = 'oyun' | 'sema'
@@ -480,6 +481,41 @@ export class EditorScene {
       }
     for (const [ch, x, y] of late) drawTile(c, ch, x * cell, y * cell, cell, look)
     c.setTransform(1, 0, 0, 1, 0, 0)
+  }
+}
+
+/** Parkur kartının ön planı (`MapThumb` `CourseScene`): oyunun kendi zemini, nesneleri ve canlıları, tek durağan kare */
+export interface CourseArt {
+  /** (camX, camY): sol üst köşenin karosu (kesirli olabilir) */
+  draw(c: Ctx, camX: number, camY: number, devW: number, devH: number): void
+}
+export function courseArt(map: string[], city: CityKey, tileDev: number): CourseArt {
+  const sc = tileDev / T
+  // `customLevel` yalnız Türkiye temasını bilir; defter şehrinin teması üstüne yazılır
+  const texts = emptyTexts()
+  const terrain = new TerrainHD(new World({ ...customLevel(map, city, texts), city }), city, sc)
+  const look = lookFor(city)
+  const npc = npcLooks(map, texts)
+  const cols = map[0].length
+  const order = (ch: string) => (ch === 'E' || ch === 'F' || ch === '?' ? 0 : ch === 'P' ? 2 : 1)
+  return {
+    draw(c, camX, camY, devW, devH) {
+      c.setTransform(1, 0, 0, 1, 0, 0)
+      terrain.draw(c, camX * T, camY * T, devW, devH, true)
+      c.setTransform(sc, 0, 0, sc, -camX * tileDev, -camY * tileDev)
+      const late: Array<[string, number, number]> = []
+      const x1 = Math.min(cols, Math.ceil(camX + devW / tileDev) + 2)
+      for (let y = 0; y < map.length; y++)
+        for (let x = Math.max(0, Math.floor(camX) - 2); x < x1; x++) {
+          const ch = map[y][x]
+          if (ch === ' ' || TERRAIN.has(ch) || ch === 'Q') continue
+          if (HAS_ART.has(ch)) late.push([ch, x, y])
+          else drawTile(c, ch, x * T, y * T, T, look, y > 0 ? map[y - 1][x] : ' ')
+        }
+      late.sort((a, b) => order(a[0]) - order(b[0]))
+      for (const [ch, x, y] of late) stampArt(c, ART[ch], ch, x, y, sc, city, ch === 'n' ? (npc.get(y * cols + x) ?? 'amca') : '')
+      c.setTransform(1, 0, 0, 1, 0, 0)
+    },
   }
 }
 
@@ -1149,6 +1185,34 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.stroke()
       break
     }
+    case 'é':
+    case 'É':
+      drawGuardStone(c, x, y, u, ch === 'É', ch === 'é', 1)
+      break
+    case 'ß':
+      drawChimeBell(c, x, y, u, 0, 0, false, 0, false, 0)
+      break
+    case 'Š':
+      drawChimeGate(c, x, y, u, 0, true, true, true)
+      break
+    case 'ø': {
+      // pano karosu: tahta üstünde üç küçük biçim (oyunda bitişik karolar tek büyük pano olur)
+      c.fillStyle = '#8a5f38'
+      c.fillRect(x, y + 2 * u, 16 * u, 12 * u)
+      c.fillStyle = '#f1e2bf'
+      c.fillRect(x + 1 * u, y + 3 * u, 14 * u, 10 * u)
+      disc(c, x + 4 * u, y + 8 * u, 1.8 * u, CHIME_COLORS[0])
+      c.fillStyle = CHIME_COLORS[1]
+      c.fillRect(x + 6.6 * u, y + 6.4 * u, 3.2 * u, 3.2 * u)
+      c.fillStyle = CHIME_COLORS[2]
+      c.beginPath()
+      c.moveTo(x + 12.4 * u, y + 6 * u)
+      c.lineTo(x + 14.4 * u, y + 9.8 * u)
+      c.lineTo(x + 10.4 * u, y + 9.8 * u)
+      c.closePath()
+      c.fill()
+      break
+    }
     case 'Ü': {
       // receiver: dark socket with an amber eye
       c.fillStyle = '#6a5a44'
@@ -1186,6 +1250,30 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.fill()
       c.fillStyle = '#c28a4a'
       c.fillRect(ch === 'ï' ? x : x + 9 * u, y, 7 * u, 3 * u)
+      break
+    }
+    case 'â': {
+      // terazi kefesi: zincir, kayışlar ve pirinç çanak
+      c.fillStyle = '#5a4028'
+      c.fillRect(x + 7.4 * u, y - 10 * u, 1.2 * u, 10 * u)
+      c.fillStyle = '#b9812f'
+      c.fillRect(x, y + 2 * u, 16 * u, 4 * u)
+      c.fillStyle = '#efc474'
+      c.fillRect(x, y, 16 * u, 2 * u)
+      break
+    }
+    case 'û':
+    case 'Û': {
+      // nefes bacasının yüzü: duvara yakın körük, içe bakan taş
+      const at = (v: number, len: number) => x + (ch === 'û' ? v : 16 - v - len) * u
+      c.fillStyle = '#6b3b2c'
+      c.fillRect(at(0, 9), y + u, 9 * u, 14 * u)
+      c.fillStyle = 'rgba(30,12,10,0.42)'
+      for (const v of [1, 4, 7]) c.fillRect(at(v, 1.2), y + u, 1.2 * u, 14 * u)
+      c.fillStyle = '#b99b76'
+      c.fillRect(at(9, 7), y, 7 * u, 16 * u)
+      c.fillStyle = 'rgba(62,40,28,0.7)'
+      c.fillRect(at(11.6, 1), y + 5 * u, u, 6 * u)
       break
     }
     case 'ü': {

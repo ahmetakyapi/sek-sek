@@ -3,7 +3,7 @@ import { talk, type Talk } from './types'
 /** İkinci defterin yeni sayfaları: Adıyaman, Kastamonu */
 export const DEFTER2D: Record<string, Talk> = {
   'Çiğköfteci Remzi Usta': talk(
-    ['Hoş geldin {rol}! Ellerimi sıkmayayım, isotlu. Tepsinin başına geç, yoğurmayı izle; bu iş seyirciyle daha iyi kıvamına gelir.', 'Welcome, {rol}! I won’t shake your hand, it is covered in isot. Stand by the tray and watch me knead; this job finds its texture better with an audience.'],
+    ['Hoş geldin {rol}! Elini sıkmayayım, elim isotlu. Tepsinin başına geç, yoğurmayı izle; bu iş seyirciyle daha iyi kıvamına gelir.', 'Welcome, {rol}! I won’t shake your hand, it is covered in isot. Stand by the tray and watch me knead; this job finds its texture better with an audience.'],
     [
       [['Çiğ köfteyi neden bu kadar uzun yoğuruyorsunuz?', 'Why do you knead the çiğ köfte for so long?'], ['Bulgur ilk başta inatçıdır, isotla barışmaz. Avucun sıcaklığıyla yumuşar, yavaş yavaş kızarır. Erken bırakırsan dişte kum gibi kalır; sabırla yoğurursan ağızda erir.', 'Bulgur is stubborn at first and won’t make peace with the isot. The warmth of your palm softens it until it slowly turns red. Stop too early and it stays like sand in your teeth; knead with patience and it melts in your mouth.']],
       [['Acıdan gözlerin hiç yaşarmıyor mu?', 'Doesn’t the heat ever make your eyes water?'], ['Yaşarır tabii, ama müşteriye “soğandan” derim! Gerçi isotu ben seçerim, kabahat de bende. Dürümlerin üçü kaçtı, onlar da acıya dayanamadı herhalde.', 'Of course it does, but I tell the customers it’s the onions! Then again, I pick the isot myself, so the blame is mine. Three wraps ran off; I suppose they couldn’t stand the heat either.']],

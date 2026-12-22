@@ -2,6 +2,7 @@ import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { CHALLENGES } from '@/game/challenges'
 import type { LevelDef } from '@/game/types'
 import { draftCity } from './draft'
+import { poolOrder, poolRows } from './poolOrder'
 import { SOLVER_TIME } from '@/game/medals'
 
 /**
@@ -419,13 +420,13 @@ export const POWER_RULES_FROM = '2026-12-05'
 export const dailyRules = (day: string): DailyRule[] => (day >= POWER_RULES_FROM ? FREE_RULES : RULES)
 
 /**
- * Günlük Meydan Okuma'nın şehir havuzu (12 Aralık 2026): `ALL_LEVELS` sırasının başı (Türkiye, sonra yurt dışı defterleri).
+ * Günlük Meydan Okuma'nın şehir havuzu (12 Aralık 2026): seçim sırasının (`poolOrder`) başı (Türkiye, sonra yurt dışı defterleri).
  * Satır `[gün, o günden önceki günlerin havuz boyu]`; son satırın boyu üst sınırdır. Geçmiş günlerin şehri kaymaz
  * (skor anahtarı `gunluk:<gün>`, sunucu şehri `dailyRun` ile yeniden bulur). Yurt dışı şehirleri 21 Aralık 2026'dan girer
- * (Avrupa Defteri'nin 12 şehri; 13 Aralık 2026: San Francisco ve Jaipur ile 107; 17 Aralık 2026: Reykjavik, New Orleans ve Singapur ile 112; 18 Aralık 2026: Edinburgh, Honolulu, Kathmandu ve Petra ile 116; 18 Aralık 2026: Kopenhag, Dubrovnik, Sevilla, Krakov, Québec, Cartagena, Valparaíso, Hanoi, İsfahan ve Dubai ile 126; 19 Aralık 2026: Floransa, Salzburg, Bergen, Porto, Montevideo, Oaxaca, Vancouver, Şanghay, Varanasi ve Taipei ile 136; 21 Aralık'a dek yayınlanan günlerin havuzu değişmediği için sona gün satırı eklenmedi). **Yeni defter şehri eklenince** sona gelecek bir günle yeni satır yaz (son boy = havuz boyu);
+ * (o günkü 136 şehrin tamamı); sonradan eklenen şehirler `lib/poolOrder.ts` tablosundaki pazartesiden;
  * yalnız kuralı fizik değiştirmeyen şehirler havuzdadır: yetenek ve Sinir Bozucu kuralları `_OK` listeleriyle şehre bağlıdır.
  */
-const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ['9999-12-31', 136]]
+const DAILY_POOL: [string, number][] = [['2026-12-21', 81], ...poolRows('9999-12-31')]
 export const WORLD_DAILY_FROM = DAILY_POOL[0][0]
 /** o günün havuz boyu (`levels` uzunluğuyla sınırlı: yalnız Türkiye verilirse eski davranış) */
 export const dailyPoolSize = (day: string, n: number) => Math.min(n, (DAILY_POOL.find(([d]) => day < d) ?? DAILY_POOL[DAILY_POOL.length - 1])[1])
@@ -441,7 +442,8 @@ export const DAILY_HARD_FROM = '2026-12-19'
 const candCache = new WeakMap<LevelDef[], Map<number, number[]>>()
 
 /** Günün meydan okuması: art arda iki gün aynı şehir gelmez. `levels`: `ALL_LEVELS` (havuz güne göre `DAILY_POOL`) */
-export function dailyRun(day: string, levels: LevelDef[]): DailyRun {
+export function dailyRun(day: string, all: LevelDef[]): DailyRun {
+  const levels = poolOrder(all)
   const size = (k: string) => dailyPoolSize(k, levels.length)
   // Çok Zor günlerde adaylar havuzun Çok Zor şehirleri; yoksa (yalnız eski, kısa listeyle çağrılar) tüm havuz
   const cands = (k: string) => {
@@ -451,9 +453,9 @@ export function dailyRun(day: string, levels: LevelDef[]): DailyRun {
     if (!byLen) candCache.set(levels, (byLen = new Map()))
     const hit = byLen.get(n)
     if (hit) return hit
-    const all = Array.from({ length: n }, (_, i) => i)
-    const hard = all.filter((i) => levels[i].difficulty === 'Çok Zor' && !draftCity(levels[i]))
-    const out = hard.length ? hard : all
+    const every = Array.from({ length: n }, (_, i) => i)
+    const hard = every.filter((i) => levels[i].difficulty === 'Çok Zor' && !draftCity(levels[i]))
+    const out = hard.length ? hard : every
     byLen.set(n, out)
     return out
   }
@@ -624,6 +626,9 @@ export interface TrioMark {
   boss3?: number
   cesni?: number
   hasat?: number
+  sabah?: number
+  ogle?: number
+  gece?: number
   /** tamamlanan günlük-çeşit sayısı (gün + çeşit başına bir; hiçbir zaman azalmaz) */
   plus?: number
   days: number
@@ -631,7 +636,7 @@ export interface TrioMark {
 }
 
 /** Günün Çeşitleri'nin kimlikleri (iz alanı adlarıyla aynı) */
-export const PLUS_PARTS = ['ayna', 'boss3', 'cesni', 'hasat'] as const
+export const PLUS_PARTS = ['ayna', 'boss3', 'cesni', 'hasat', 'sabah', 'ogle', 'gece'] as const
 export type PlusPart = (typeof PLUS_PARTS)[number]
 
 export const emptyTrio = (): TrioMark => ({ day: '', days: 0, last: '' })
@@ -639,6 +644,8 @@ export const emptyTrio = (): TrioMark => ({ day: '', days: 0, last: '' })
 /** Bir parça bitti: aynı gün en iyi süre kalır, yeni günde parçalar sıfırlanır; sayaç sürer */
 export function markTrio(m: TrioMark | null | undefined, day: string, part: 'mini' | 'boss' | PlusPart, timeMs: number): { mark: TrioMark; best: boolean } {
   const cur = m ?? emptyTrio()
+  // gece yarısını aşan koşu yeni günün izini silmez; daha ileri bir gün ileri alınmış saatten kalmadır, bugünün koşusu onun yerine geçer
+  if (cur.day === shiftDay(day, 1)) return { mark: cur, best: false }
   const base: TrioMark = cur.day === day ? cur : { day, days: cur.days, last: cur.last, ...(cur.plus ? { plus: cur.plus } : {}) }
   const old = base[part]
   const best = old === undefined || timeMs < old
@@ -648,15 +655,16 @@ export function markTrio(m: TrioMark | null | undefined, day: string, part: 'min
   return { mark: { ...base, [part]: timeMs, ...plus }, best }
 }
 
-/** Buluttan ya da dışarıdan gelen iz biçime zorlanır (bozuk tip, sayı dışı değer, uydurma gün düşer) */
-export function cleanTrio(x: unknown): TrioMark | null {
+/** Buluttan ya da dışarıdan gelen iz biçime zorlanır (bozuk tip, sayı dışı değer, uydurma ya da yarından ileri gün düşer) */
+export function cleanTrio(x: unknown, today = istanbulDay(new Date())): TrioMark | null {
   if (!x || typeof x !== 'object') return null
   const r = x as Record<string, unknown>
-  const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '')
+  const limit = shiftDay(today, 1)
+  const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= limit ? v : '')
   const ms = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 3 * 3_600_000 ? v : undefined)
   const days = typeof r.days === 'number' && Number.isInteger(r.days) ? Math.max(0, Math.min(5000, r.days)) : 0
   const plus = typeof r.plus === 'number' && Number.isInteger(r.plus) ? Math.max(0, Math.min(5000, r.plus)) : 0
-  return { day: day(r.day), mini: ms(r.mini), boss: ms(r.boss), ayna: ms(r.ayna), boss3: ms(r.boss3), cesni: ms(r.cesni), hasat: ms(r.hasat), ...(plus ? { plus } : {}), days, last: day(r.last) }
+  return { day: day(r.day), mini: ms(r.mini), boss: ms(r.boss), ayna: ms(r.ayna), boss3: ms(r.boss3), cesni: ms(r.cesni), hasat: ms(r.hasat), sabah: ms(r.sabah), ogle: ms(r.ogle), gece: ms(r.gece), ...(plus ? { plus } : {}), days, last: day(r.last) }
 }
 
 /** Üçü de bugün bitti mi (meydan okuma için bugünkü iz) */
@@ -682,8 +690,8 @@ export function mergeTrio(a: TrioMark | null | undefined, b: TrioMark | null | u
   return {
     day: neu.day,
     ...(same
-      ? { mini: min(a.mini, b.mini), boss: min(a.boss, b.boss), ayna: min(a.ayna, b.ayna), boss3: min(a.boss3, b.boss3), cesni: min(a.cesni, b.cesni), hasat: min(a.hasat, b.hasat) }
-      : { mini: neu.mini, boss: neu.boss, ayna: neu.ayna, boss3: neu.boss3, cesni: neu.cesni, hasat: neu.hasat }),
+      ? { mini: min(a.mini, b.mini), boss: min(a.boss, b.boss), ayna: min(a.ayna, b.ayna), boss3: min(a.boss3, b.boss3), cesni: min(a.cesni, b.cesni), hasat: min(a.hasat, b.hasat), sabah: min(a.sabah, b.sabah), ogle: min(a.ogle, b.ogle), gece: min(a.gece, b.gece) }
+      : { mini: neu.mini, boss: neu.boss, ayna: neu.ayna, boss3: neu.boss3, cesni: neu.cesni, hasat: neu.hasat, sabah: neu.sabah, ogle: neu.ogle, gece: neu.gece }),
     ...(Math.max(a.plus ?? 0, b.plus ?? 0) ? { plus: Math.max(a.plus ?? 0, b.plus ?? 0) } : {}),
     days: Math.max(a.days, b.days),
     last: a.last > b.last ? a.last : b.last,
@@ -890,11 +898,11 @@ export const tournamentKey = (week: string, id: string) => `turnuva:${week}:${id
  */
 export const TOURNAMENT2_FROM = '2026-12-21'
 /**
- * Seçim havuzu `ALL_LEVELS` sırasının başı: satır `[pazartesi, o haftadan önceki havuz boyu]`, son satırın boyu üst sınırdır.
- * **Yeni şehir eklenince** gelecek bir pazartesiyle yeni satır yaz (son boy = şehir sayısı): geçmiş ve bu haftanın seçimi kaymaz.
+ * Seçim havuzu `poolOrder(ALL_LEVELS)` sırasının başı: satır `[pazartesi, o haftadan önceki havuz boyu]`, son satırın boyu üst
+ * sınırdır. Yeni şehir `lib/poolOrder.ts` tablosundaki pazartesiden girer: geçmiş ve bu haftanın seçimi kaymaz.
  * Zorluk etiketi o anki `LevelDef.difficulty`dir: seçilmiş bir şehrin etiketi değişirse o haftanın seçimi değişebilir.
  */
-const TOURNAMENT2_POOL: [string, number][] = [['9999-12-27', 136]]
+const TOURNAMENT2_POOL = poolRows('9999-12-27')
 const t2Size = (monday: string) => (TOURNAMENT2_POOL.find(([d]) => monday < d) ?? TOURNAMENT2_POOL[TOURNAMENT2_POOL.length - 1])[1]
 /** hafta Turnuva 2.0 düzeninde mi */
 export const tournamentV2 = (week: string) => {
@@ -910,7 +918,7 @@ export function tournamentCities(monday: string): [string, string, string] {
   const hit = t2Cache.get(monday)
   if (hit) return hit
   const prev: string[] = monday > TOURNAMENT2_FROM ? tournamentCities(shiftDay(monday, -7)) : []
-  const pool = ALL_LEVELS.slice(0, t2Size(monday)).filter((l) => !draftCity(l) && !prev.includes(l.id))
+  const pool = poolOrder(ALL_LEVELS).slice(0, t2Size(monday)).filter((l) => !draftCity(l) && !prev.includes(l.id))
   const order = (ls: LevelDef[]) => [...ls].sort((a, b) => hash(`turnuva2:${monday}:${a.id}`) - hash(`turnuva2:${monday}:${b.id}`) || (a.id < b.id ? -1 : 1))
   // 18 Aralık 2026, kullanıcı: haftalık mücadele hep Çok Zor. Üç şehir de Çok Zor havuzundan (yoksa Zor); aşamalar çözücü süresine
   // göre kısadan uzuna sıralanır, hafta yine kolaydan zora gider. İlk Turnuva 2.0 haftası 21 Aralık: geçmiş hafta kaymaz.

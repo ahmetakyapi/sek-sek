@@ -133,22 +133,22 @@ export default function BookEnding({
 
   return (
     <Overlay>
-      <div className={`rise eu-book ${BOOK_CLASS[book.id]} flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-5 text-center sm:p-6 short:py-3`}>
+      <div className={`rise eu-book ${BOOK_CLASS[book.id]} flex max-h-[calc(100dvh-32px)] w-full ${page === 0 && map && !portrait ? 'max-w-5xl' : 'max-w-3xl'} flex-col p-5 text-center sm:p-6 short:py-3`}>
         <p className="text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{[t('{n} ŞEHİR', { n: plan.length }), t('DEFTERİN SON SAYFASI'), t('JENERİK')][page]}</p>
         <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden" key={page}>
           {page === 0 && (
             <div className="flex min-h-0 flex-1 flex-col items-center">
-              <h2 className="font-display text-3xl leading-tight text-[var(--bk-cream)] short:text-2xl">{t('{book}, Bir Bakışta', { book: t(book.name) })}</h2>
-              <div className={`mt-3 grid min-h-0 w-full items-center gap-3 ${map ? 'wide:grid-cols-[1.35fr_1fr]' : ''}`}>
+              <h2 className="font-display text-3xl leading-tight text-[var(--bk-cream)] max-sm:text-[22px] short:text-2xl">{t('{book}, Bir Bakışta', { book: t(book.name) })}</h2>
+              <div className={`mt-3 grid min-h-0 w-full flex-1 auto-rows-max content-start items-center gap-3 overflow-y-auto wide:content-center ${map ? (portrait ? 'wide:grid-cols-[1fr_1.5fr]' : 'wide:grid-cols-[1fr_1fr]') : ''}`}>
                 {map && (
                   <figure
-                    className={`eu-map m-0 mx-auto w-full overflow-hidden rounded-md short:hidden ${portrait ? 'max-w-[300px] [@media(max-height:760px)]:max-w-[230px]' : 'max-w-[460px] [@media(max-height:760px)]:max-w-[380px]'}`}
+                    className={`eu-map m-0 mx-auto w-full overflow-hidden rounded-md short:hidden ${portrait ? 'max-w-[300px] [@media(max-height:760px)]:max-w-[230px] max-sm:max-w-[150px]' : 'max-w-[460px] [@media(max-height:760px)]:max-w-[380px] max-sm:max-w-[230px]'}`}
                     style={{ aspectRatio: `${map.w} / ${map.h}` }}
                   >
                     <RouteMap map={map} plan={plan} lit={lit} lng={lng} />
                   </figure>
                 )}
-                <ol className={`grid w-full gap-1.5 ${map ? 'grid-cols-6 wide:grid-cols-3' : 'grid-cols-3 sm:grid-cols-4 short:grid-cols-6'}`}>
+                <ol className={`grid w-full gap-1.5 ${map ? 'grid-cols-5 short:grid-cols-9' : 'grid-cols-3 sm:grid-cols-4 short:grid-cols-6'}`}>
                   {plan.map((p, i) => {
                     const on = i < lit
                     const playable = levels.some((l) => l.id === p.id)
@@ -171,7 +171,7 @@ export default function BookEnding({
                   })}
                 </ol>
               </div>
-              <dl className="mt-auto flex flex-wrap justify-center gap-2 pt-3 text-[13px] font-bold">
+              <dl className="flex shrink-0 flex-wrap justify-center gap-2 pt-3 text-[13px] font-bold">
                 <div className="be-stat">
                   <dt>{t('Şehir')}</dt>
                   <dd>

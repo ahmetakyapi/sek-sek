@@ -3,9 +3,9 @@ import { DATA_TESTS, PATH_LITERAL, SENTINELS, citiesFor, cityDataOnly, cityIdsOf
 
 // Değişene göre doğrulamanın şehir kuralı (CI ve `npm run test:degisen` aynı kuralı kullanır)
 describe('değişene göre şehir seçimi', () => {
-  const ids = ['istanbul', 'edirne', 'atina', 'meksiko', 'seul', 'konya', 'roma']
+  const ids = [...SENTINELS, 'istanbul', 'konya', 'atina']
   it('şehir dosyası değişen şehir girer; çizim ve arayüz şehir taramaz', () => {
-    expect(citiesFor(['game/cities/konya.ts', 'game/finales/roma.ts'], ids)).toEqual(['konya', 'roma'])
+    expect(citiesFor(['game/cities/konya.ts', 'game/finales/atina.ts'], ids)).toEqual(['konya', 'atina'])
     expect(citiesFor(['game/render.ts', 'game/heroMoves.ts', 'components/TitleMenu.tsx', 'app/globals.css'], ids)).toEqual([])
   })
   it('motor değişince her defterden nöbetçi şehir eklenir', () => {

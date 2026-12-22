@@ -188,6 +188,8 @@
 .actionBar { flex: none; display: grid; gap: 6px; }
 .actionBar :global(.pixel-btn) { min-height: 44px; }
 .figure { display: block; width: 76px; height: 116px; }
+/* duruş ve koşu tarzı kartı: figür yandan, tam boy */
+.stance { display: block; width: 72px; height: 88px; }
 .catalog { position: relative; }
 /* kategori sırası: dört büyük hedef; alt sekmeler hap şeridi */
 .cats {

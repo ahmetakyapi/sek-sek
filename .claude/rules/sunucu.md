@@ -91,7 +91,7 @@ Düello ve Co-op (aynı cihazda iki kişi; rekoru cihazda). Yeni tablo eklerken:
 (giriş gerekir, günde 10, başlık süzgeci `lib/communityMaps.ts`); galeri `/haritalar` (Yeni, En Beğenilen, En Çok Oynanan),
 beğeni `seksek_map_likes`, oynanma sayacı bağlantı + harita başına saatte bir. Modlar ekranının altından bağlantı verilir. API'ye dokununca `tests/maps.test.ts`.
 
-**Günün Çeşitleri tabloları (21 Aralık 2026'dan).** `gunluk-a|r|x|t:<gün>` (Ayna, Boss Üçlüsü, Çeşni, Hasat; `lib/dailyPlus.ts` `plusKey`); POST `level=gunluk-a|r|x|t` + `day` (yalnız dün, bugün, yarın ve `plusOpen`; öncesi 400, `minScoreMs` Infinity), GET `level=…&day=`.
+**Günün Çeşitleri tabloları (21 Aralık 2026'dan).** `gunluk-p1|p2|p3|a|r|x|t:<gün>` (Sabah, Öğle, Gece Parkuru, Ayna, Boss Üçlüsü, Çeşni, Hasat; `lib/dailyPlus.ts` `plusKey`); POST `level=gunluk-a|r|x|t` + `day` (yalnız dün, bugün, yarın ve `plusOpen`; öncesi 400, `minScoreMs` Infinity), GET `level=…&day=`.
 Ayna ve Boss Üçlüsü düz süre + düşüş; Çeşni ve Hasat `rawMs` + `items`/`stamp`/`charm` gönderir, skoru sunucu hesaplar (`twistScore(dailyScore(…))` ve `harvestScore`), toplananlar `packPickups` ile `items` sütununda, GET'te çözülür (`keeps`, `stamps`, `charms`). Alt sınırlar `antiCheat.minScoreMs`:
 Ayna aynalı haritanın yolu, Çeşni günün şehri, Hasat kendi şehri (ham süreye bakılır), Boss Üçlüsü `BOSS_FLOOR_MS × 3`. Genel sıralamaya, toplu aktarıma ve sezon puanına girmez. Yeni şema yok (`seksek_scores` aynı sütunlar). Kanıt `tests/scores.test.ts`.
 

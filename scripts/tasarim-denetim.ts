@@ -13,6 +13,7 @@
  *   ok-hatti        an arrow trap's line reaches a flag, sign, person or the start
  *   ok-karsilikli   two arrow traps face each other on one row with an open line between them
  *   catlak-diken    crumbling stone (X) right above a spike: the gap reads as a 1-tile corridor (build the trench 2 deep)
+ *   can-sirasi      a clue board without 3-4 bells or without a gate, or bells and gates without a board (game/chimes.ts)
  * UYARI (exit 0) — solver cost and readability, thresholds from the verified cities (max seen per part):
  *   bayrak-yakin    two flags closer than 12 tiles on the same side of the square door (tests/sim.test.ts enforces it in
  *                   every book; `scripts/bayrak-seyrelt.ts` thins them)
@@ -25,6 +26,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { chimeProblem } from '../game/chimes'
 import { ALL_LEVELS, chunk } from '../game/levels'
 import { ONEWAY, World } from '../game/sim'
 import type { LevelDef } from '../game/types'
@@ -75,6 +77,13 @@ export function lint(l: LevelDef, starts: number[] = [0]): Finding[] {
   const ch = (x: number, y: number) => map[y]?.[x] ?? ' '
   const solid = (x: number, y: number) => w.isSolid(x, y)
   const add = (level: Finding['level'], rule: string, x: number, y: number, msg: string) => out.push({ level, rule, x, y, msg })
+
+  // bell puzzles
+  const bells = chimeProblem(map)
+  if (bells) {
+    const y = map.findIndex((r) => /[øßŠ]/.test(r))
+    add('hata', 'can-sirasi', map[y].search(/[øßŠ]/), y, bells)
+  }
 
   // flags
   for (let y = 0; y < map.length; y++)

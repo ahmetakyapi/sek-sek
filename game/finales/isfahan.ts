@@ -14,8 +14,8 @@ export const prelude: Prelude = {
   hintsEn: [
     'Ali Qapu’s music room: the plates flip the curtains. The first curtain opens on one press, the second when the press is undone, the third on a press again. If two plates sit side by side, step on only one: they cancel each other.',
   ],
-  npcs: [{ name: 'Santurcu Farhad', look: 'amca', text: 'Santurun telleri gibi: bir perde bir notada açılır, bir sonraki notayı geri alınca. Yan yana iki plakada ikisine birden basma, nota kendini siler. Üç perdeden sonra yukarıda, basamakların ucunda bir göz parlıyor.' }],
-  npcsEn: [{ name: 'Santur Player Farhad', text: 'It works like the strings of a santur: one curtain opens on a note, the next when you take that note back. With two plates side by side, do not step on both; the note cancels itself. Past the three curtains, up at the end of the steps, an eye is glowing.' }],
+  npcs: [{ name: 'Santurcu Farhad', look: 'amca', text: 'Santurda iki tele birden vurursan nota karışır, plakalar da öyle: biri perdeyi açar, yanındaki geri kapatır. Yan yana iki plaka görürsen yalnız birine bas. Üç perdeden sonra yukarıda, basamakların ucunda bir göz parlıyor.' }],
+  npcsEn: [{ name: 'Santur Player Farhad', text: 'Strike two strings of a santur at once and the note blurs, and the plates are the same: one opens the curtain, its neighbour shuts it again. When you see two side by side, step on only one. Past the three curtains, up at the end of the steps, an eye is glowing.' }],
   chunks: [
     [
       '             [          ]                [                        ',

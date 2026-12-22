@@ -6,10 +6,11 @@ import { RuleIcon } from '@/components/RuleArt'
 import { Board } from '@/components/ScoreBoard'
 import { Overlay, SectionTitle, ic } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
+import { PARKUR_KINDS, PARKUR_SHORT, gunlukParkur, type ParkurKind } from '@/game/gunlukParkur'
 import { cityThumb } from '@/game/paintings'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { DAILY_RULES, dayLabel, istanbulDay, type DailyRule, type TrioMark } from '@/lib/extras'
-import { DAILY_PLUS_FROM, HARVEST_DEATH_S, PLUS_HEAD, PLUS_MODES, PLUS_NAME, TWIST_MULT, harvestSeconds, plusOpen, plusToday as plusTodayOf, type PlusMode } from '@/lib/dailyPlus'
+import { DAILY_PLUS_FROM, HARVEST_DEATH_S, PLUS_HEAD, PLUS_MODES, PLUS_NAME, TWIST_MULT, harvestSeconds, isParkur, plusOpen, plusToday as plusTodayOf, type PlusMode } from '@/lib/dailyPlus'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
 import type { BoardKind } from '@/components/ScoreBoard'
@@ -21,13 +22,16 @@ export const plusToday = (mode: PlusMode, day: string) => plusTodayOf(mode, day,
 
 const bestOf = (m: TrioMark | null | undefined, day: string, mode: PlusMode) => (m?.day === day ? m[mode] : undefined)
 
-/** Günün Çeşitleri: dört kart (solda), seçili çeşidin bugünkü sıralaması (sağda). 21 Aralık 2026'dan önce kilitli */
+/** Günün Çeşitleri: üstte Günün Parkurları (tek kart, üç parkur), altında dört çeşit (solda); seçili çeşidin bugünkü sıralaması (sağda). 21 Aralık 2026'dan önce kilitli */
 export function PlusHub({ mark, player, onStart, onBack, initial }: { mark: TrioMark | null | undefined; player: string; onStart: (mode: PlusMode) => void; onBack: () => void; initial?: PlusMode }) {
   const t = useT()
   const lng = useLang()
   const today = istanbulDay(new Date())
   const open = plusOpen(today)
-  const [sel, setSel] = useState<PlusMode>(initial ?? 'ayna')
+  const [sel, setSel] = useState<PlusMode>(() => initial ?? PARKUR_KINDS.find((k) => bestOf(mark, today, k) === undefined) ?? 'sabah')
+  /** kartta seçili parkur: seçim başka çeşitteyse bugün bitmemiş ilk parkur */
+  const parkur = isParkur(sel) ? sel : (PARKUR_KINDS.find((k) => bestOf(mark, today, k) === undefined) ?? 'sabah')
+  const firstLeft = PLUS_MODES.find((m) => bestOf(mark, today, m) === undefined)
   const opens = dayLabel(DAILY_PLUS_FROM, today, lng === 'en' ? 'en' : 'tr').date
   const done = PLUS_MODES.filter((m) => bestOf(mark, today, m) !== undefined).length
   const desc = (mode: PlusMode, rule?: DailyRule): string =>
@@ -45,9 +49,9 @@ export function PlusHub({ mark, player, onStart, onBack, initial }: { mark: Trio
           <div className="min-w-0">
             <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-3xl leading-none text-cream short:text-2xl">
               {t('Günün Çeşitleri')}
-              <span className="border-2 border-gold/70 bg-gold/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-gold">{open ? t('{n}/4 bitti', { n: done }) : t('{date} Tarihinde Açılır', { date: opens })}</span>
+              <span className="border-2 border-gold/70 bg-gold/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-gold">{open ? t('{n}/{m} bitti', { n: done, m: PLUS_MODES.length }) : t('{date} Tarihinde Açılır', { date: opens })}</span>
             </h2>
-            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Günlük Meydan Okuma’nın yanında dört ek koşu: hepsi serbest tekrar, her günün en iyisi sıralanır.')}</p>
+            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Günlük Meydan Okuma’nın yanında her gün üç yeni parkur ve dört ek koşu: hepsi serbest tekrar, her günün en iyisi sıralanır.')}</p>
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
             {ic(t('← Geri'))}
@@ -55,32 +59,36 @@ export function PlusHub({ mark, player, onStart, onBack, initial }: { mark: Trio
         </div>
         <div className="mt-4 grid min-h-0 flex-1 gap-4 max-sm:grid-rows-[auto_minmax(0,1fr)] max-sm:gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:mt-2 short:grid-cols-2 short:gap-3">
           <div className="flex min-h-0 flex-col gap-1.5">
-            {PLUS_MODES.map((mode) => {
+            <ParkurCard mark={mark} today={today} open={open} kind={parkur} selected={isParkur(sel)} focus={isParkur(firstLeft)} onSelect={setSel} onStart={onStart} opens={opens} />
+            {PLUS_MODES.filter((m) => !isParkur(m)).map((mode) => {
               const today1: { levelIds: string[]; rule?: DailyRule } = open ? plusToday(mode, today) : { levelIds: [] }
               const lvs = today1.levelIds.map((id) => ALL_LEVELS.find((l) => l.id === id)).filter(Boolean).map((l) => localize(l!, lng))
               const best = bestOf(mark, today, mode)
               const bosses = mode === 'boss3' ? today1.levelIds.map((id) => BOSSES[LEVELS.find((l) => l.id === id)!.city]) : []
               const first = lvs[0]
               return (
-                <section key={mode} className={`mode-tile relative flex min-h-0 flex-1 flex-col overflow-hidden px-2.5 py-2 short:py-1 ${best !== undefined ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'} ${sel === mode ? 'ring-2 ring-gold/70' : ''}`}>
+                <section key={mode} className={`mode-tile relative flex min-h-0 flex-auto flex-col overflow-hidden px-2.5 py-2 max-sm:py-1.5 short:justify-center short:py-1 ${best !== undefined ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'} ${sel === mode ? 'ring-2 ring-gold/70' : ''}`}>
                   {first && <span aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.14] bg-cover bg-center" style={{ backgroundImage: `url(${cityThumb(first.id)})` }} />}
                   <div className="relative grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2.5">
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 font-display text-[15px] ${best !== undefined ? 'text-teal shadow-[0_0_0_2px_var(--color-teal)]' : 'text-gold shadow-[0_0_0_2px_var(--color-gold)]'}`}>
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 short:h-7 short:w-7 font-display text-[15px] ${best !== undefined ? 'text-teal shadow-[0_0_0_2px_var(--color-teal)]' : 'text-gold shadow-[0_0_0_2px_var(--color-gold)]'}`}>
                       {best !== undefined ? '✓' : first ? <ItemIcon city={first.city} taken size={20} /> : '·'}
                     </span>
-                    <button className="min-w-0 text-left" onClick={() => setSel(mode)} aria-pressed={sel === mode} title={open ? t('Sıralamayı Göster') : undefined}>
+                    <button className="min-w-0 text-left" onClick={() => setSel(mode)} aria-pressed={sel === mode} title={open ? `${lvs.map((l) => l.name).join(' · ')} · ${t('Sıralamayı Göster')}` : undefined}>
                       <span className="flex flex-wrap items-center gap-x-1.5 font-display text-[16px] leading-tight text-cream">
                         {t(PLUS_NAME[mode])}
                         {mode === 'cesni' && <span className="font-mono text-[12px] font-bold text-accent-2">×{String(TWIST_MULT).replace('.', lng === 'en' ? '.' : ',')}</span>}
                       </span>
-                      <span className="block text-[13px] leading-tight text-muted">
+                      <span className="block truncate text-[13px] leading-tight text-muted short:hidden">
                         {open ? (
                           <>
                             {mode === 'boss3' ? bosses.map((b) => (lng === 'en' ? b.nameEn : b.name)).join(' · ') : first ? first.name : ''}
                             {mode === 'cesni' && today1.rule ? (
                               <>
                                 {' · '}
-                                <RuleIcon rule={today1.rule} size={13} /> {t(DAILY_RULES[today1.rule].name)}
+                                <span className="inline-block align-[-2px]">
+                                  <RuleIcon rule={today1.rule} size={13} />
+                                </span>{' '}
+                                {t(DAILY_RULES[today1.rule].name)}
                               </>
                             ) : null}
                             {best !== undefined ? <strong className="font-semibold tabular-nums text-cream"> · {formatTime(best)}</strong> : null}
@@ -90,11 +98,11 @@ export function PlusHub({ mark, player, onStart, onBack, initial }: { mark: Trio
                         )}
                       </span>
                     </button>
-                    <button className={`pixel-btn justify-center px-3 py-1.5 text-[13px] ${best === undefined && sel === mode ? 'primary' : 'tone'}`} onClick={() => onStart(mode)} disabled={!open} autoFocus={mode === PLUS_MODES.find((m) => bestOf(mark, today, m) === undefined) && open}>
+                    <button className={`pixel-btn justify-center px-3 py-1.5 text-[13px] short:py-1 ${best === undefined && sel === mode ? 'primary' : 'tone'}`} onClick={() => onStart(mode)} disabled={!open} autoFocus={mode === firstLeft && open}>
                       {ic(best !== undefined ? t('↺ Yeniden') : t('▶ Oyna'))}
                     </button>
                   </div>
-                  <p className="relative mt-1.5 line-clamp-2 text-[12.5px] leading-snug text-cream/80 max-sm:hidden short:hidden" title={desc(mode, today1.rule)}>{desc(mode, today1.rule)}</p>
+                  <p className="relative mt-1 line-clamp-2 text-[12.5px] leading-snug text-cream/80 max-sm:hidden short:hidden" title={desc(mode, today1.rule)}>{desc(mode, today1.rule)}</p>
                 </section>
               )
             })}
@@ -109,6 +117,47 @@ export function PlusHub({ mark, player, onStart, onBack, initial }: { mark: Trio
         </div>
       </div>
     </Overlay>
+  )
+}
+
+/** Günün Parkurları: bugün üretilen üç harita (Sabah, Öğle, Gece) tek kartta; sekme parkuru seçer, düğme oynatır */
+function ParkurCard({ mark, today, open, kind, selected, focus, onSelect, onStart, opens }: { mark: TrioMark | null | undefined; today: string; open: boolean; kind: ParkurKind; selected: boolean; focus: boolean; onSelect: (m: PlusMode) => void; onStart: (m: PlusMode) => void; opens: string }) {
+  const t = useT()
+  const lng = useLang()
+  const cities = open ? plusToday(kind, today).levelIds.map((id) => localize(ALL_LEVELS.find((l) => l.id === id)!, lng)) : []
+  const best = bestOf(mark, today, kind)
+  const left = PARKUR_KINDS.filter((k) => bestOf(mark, today, k) === undefined).length
+  const gold = open ? gunlukParkur(kind, today).gold! : 0
+  const names = cities.map((c) => c.name).join(' · ')
+  return (
+    <section className={`mode-tile relative flex min-h-0 flex-auto flex-col overflow-hidden px-2.5 py-2 max-sm:py-1.5 short:justify-center short:py-1 ${left ? '[--tone:var(--color-gold)]' : '[--tone:var(--color-teal)]'} ${selected ? 'ring-2 ring-gold/70' : ''}`}>
+      {cities[0] && <span aria-hidden className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.14]" style={{ backgroundImage: `url(${cityThumb(cities[0].id)})` }} />}
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5">
+        <div className="min-w-0">
+          <p className="font-display text-[16px] leading-tight text-cream short:hidden">{t('Günün Parkurları')}</p>
+          <div className="seg mt-1 flex short:mt-0" role="group" aria-label={t('Günün Parkurları')}>
+            {PARKUR_KINDS.map((k) => (
+              <button key={k} className="flex-1 whitespace-nowrap px-1.5 text-[13px]" aria-pressed={selected && k === kind} title={t(PLUS_NAME[k])} onClick={() => onSelect(k)}>
+                {bestOf(mark, today, k) !== undefined ? <span className="mr-1 text-teal">✓</span> : null}
+                {t(PARKUR_SHORT[k])}
+              </button>
+            ))}
+          </div>
+        </div>
+        <button className={`pixel-btn justify-center px-3 py-1.5 text-[13px] short:py-1 ${best === undefined && selected ? 'primary' : 'tone'}`} onClick={() => onStart(kind)} disabled={!open} autoFocus={focus && open}>
+          {ic(best !== undefined ? t('↺ Yeniden') : t('▶ Oyna'))}
+        </button>
+      </div>
+      <p className="relative mt-1 shrink-0 truncate text-[13px] leading-tight text-muted short:hidden" title={names}>
+        {open ? names : t('{date} Tarihinde Açılır', { date: opens })}
+      </p>
+      {open && (
+        <p className="relative mt-0.5 shrink-0 text-[12.5px] leading-snug text-cream/80 short:hidden">
+          <span className="text-gold">{t('Altın')} {formatTime(gold * 1000)}</span>
+          {best !== undefined ? <strong className="font-semibold tabular-nums text-cream"> · {t('En İyi')} {formatTime(best)}</strong> : <span className="max-sm:hidden"> · {t('Bu harita yalnız bugün var; yarın üç yenisi gelir.')}</span>}
+        </p>
+      )}
+    </section>
   )
 }
 
@@ -152,6 +201,7 @@ export function PlusEnd({ result, player, status, rank, onRetry, onHub, onNext, 
   }
   const stats: [string, string][] = [
     ...(result.best ? [] : ([[t('Bugünün En İyisi'), formatTime(result.bestMs)]] as [string, string][])),
+    ...(isParkur(mode) ? ([[t('Altın'), formatTime(gunlukParkur(mode, day).gold! * 1000)]] as [string, string][]) : []),
     [t('Düşüş'), String(result.deaths)],
     ...(mode === 'cesni' || mode === 'hasat' ? ([[t('Hatıra'), `${result.found}/3`]] as [string, string][]) : []),
   ].slice(0, 3) as [string, string][]
@@ -165,22 +215,22 @@ export function PlusEnd({ result, player, status, rank, onRetry, onHub, onNext, 
           </div>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[14px] text-muted">
             {t('Günün Çeşitleri')} ·{' '}
-            <span className="text-cream">{mode === 'boss3' ? bosses.map((b) => (lng === 'en' ? b.nameEn : b.name)).join(' · ') : lvs[0] ? lvs[0].name : ''}</span>
+            <span className="text-cream">{mode === 'boss3' ? bosses.map((b) => (lng === 'en' ? b.nameEn : b.name)).join(' · ') : lvs.map((l) => l.name).join(' · ')}</span>
             {mode === 'cesni' && today.rule ? (
               <span className="flex items-center gap-1 text-accent-2">
                 <RuleIcon rule={today.rule} size={15} /> {t(DAILY_RULES[today.rule].name)}
               </span>
             ) : null}
           </p>
-          <div className="mt-4 border-2 border-line bg-ink/40 px-4 py-3 tabular-nums short:mt-2 short:py-2">
+          <div className="mt-4 border-2 border-line bg-ink/40 px-4 py-3 tabular-nums short:mt-1.5 short:py-1">
             <p className="flex items-baseline justify-between gap-3">
               <span className="text-[14px] font-bold text-gold">{mode === 'cesni' || mode === 'hasat' ? t('Skor') : t('Süre')}</span>
               <span className="font-display text-5xl leading-none text-cream short:text-4xl">{formatTime(result.scoreMs)}</span>
             </p>
             {lines.length > 0 && (
-              <div className="mt-2 border-t-2 border-line pt-1.5 text-[13px]">
+              <div className="mt-2 border-t-2 border-line pt-1.5 text-[13px] short:mt-1 short:pt-1 short:leading-tight">
                 {lines.map(([k, v]) => (
-                  <p key={k} className="flex justify-between gap-3 py-0.5 text-cream/85">
+                  <p key={k} className="flex justify-between gap-3 py-0.5 text-cream/85 short:py-0">
                     <span>{k}</span>
                     <span>{v}</span>
                   </p>

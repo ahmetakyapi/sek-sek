@@ -139,7 +139,7 @@ function trace(level: LevelDef, path: Macro[], start?: Snapshot, until?: (w: Wor
 }
 
 /** Çözücüden yol ister ve iz çıkarır. rejoin: çıkışa değil, eldeki ize yeniden kavuşulan ilk yere kadar (kısa ve ucuz arama). */
-function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: number; y: number; reached: (w: World) => boolean }): Plan | null {
+function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: number; y: number; reached: (w: World) => boolean; budget?: number }): Plan | null {
   const dir = process.env.YOL_DIZIN ?? join(tmpdir(), 'seksek-yol')
   const hash = createHash('sha1').update(JSON.stringify([2, level.map, PHYS, macros('all'), start ?? null, rejoin ? [rejoin.x, rejoin.y] : null])).digest('hex').slice(0, 16)
   const file = join(dir, `${level.id}-${tag}-${hash}.json`)
@@ -150,7 +150,7 @@ function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: numb
     const got = saved && trace(level, saved, start, rejoin?.reached)
     if (got || !saved) return got
   }
-  const r = solve(level, { exitOnly: true, budget: rejoin ? 400 : 12000, trace: true, start, goal: rejoin })
+  const r = solve(level, { exitOnly: true, budget: rejoin ? (rejoin.budget ?? 400) : 12000, trace: true, start, goal: rejoin })
   const found = r.won && (!rejoin || r.path.length > 0)
   if (cache) {
     mkdirSync(dir, { recursive: true })
@@ -297,8 +297,12 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     segReplans++
     since = steps
     // önce kısa arama: izde şimdiki yerden sonra yere basılan ilk örneğe kavuşan yol (çıkışa kadar yeniden aramak pahalı)
-    const from = samples.findIndex((s, k) => k > cur + 4 && s.grounded && s.switchOn === w.switchOn && s.hasKey === w.hasKey && Math.hypot(s.x - p.x, s.y - p.y) > 24)
-    const local = from < 0 ? null : plan(level, tag, snapshot(w), { x: samples[from].x, y: samples[from].y, reached: (x) => matchOf(samples, x, from, from + 600, 'ground') >= 0 })
+    const next = (same: boolean) => samples.findIndex((s, k) => k > cur + 4 && s.grounded && (!same || (s.switchOn === w.switchOn && s.hasKey === w.hasKey)) && Math.hypot(s.x - p.x, s.y - p.y) > 24)
+    // terazi: anahtarın önünde aynı durumda örnek kalmaz; bütün haritayı yeniden çözmek yerine anahtar alınmış ilk örneğe kavuşulur
+    let from = next(true)
+    const keyed = from < 0 && w.hasScale
+    if (keyed) from = next(false)
+    const local = from < 0 ? null : plan(level, tag, snapshot(w), { x: samples[from].x, y: samples[from].y, reached: (x) => matchOf(samples, x, from, from + 600, 'ground') >= 0, budget: keyed ? 1500 : 400 })
     if (local) {
       exact = { plan: local, i: 0, waits: 0, rejoin: true }
       return true
@@ -373,6 +377,8 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     // 1. her makroyu ortalama gecikmeyle dene
     const cands: Array<{ m: Macro; score: number; k: number }> = []
     for (const m of MACROS) {
+      // uçurtmada tek hamleyle hattın sonuna dek asılı kalmaz: bırakma anını insan gibi yol boyunca kollar
+      if (f0.s.player.hang === 3 && m.jump === 0 && m.dashAt === 0 && (m.hold > 0.35 || m.wait > 0.5)) continue
       load(w, f0)
       let n = 0
       let near = 24

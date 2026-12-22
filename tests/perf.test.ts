@@ -11,7 +11,8 @@ import { driftAt } from '../game/atmosphere'
 import { DashTrail } from '../game/dashTrail'
 import { drawEnemy } from '../game/enemyDraw'
 import { TerrainHD } from '../game/terrainDraw'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
+import { IndoorWalls, wallRuns } from '../game/interiors'
 import { World } from '../game/sim'
 import { Sound } from '../game/audio'
 
@@ -176,6 +177,48 @@ describe('hareket ve tehlike çizimi', () => {
       const w = new World({ ...LEVELS[0], map: ['       ', '##' + symbol + '  ##', '##   ##', '##   ##'] })
       expect(new TerrainHD(w, 'istanbul', 2).pitRuns, symbol).toMatchObject([{ a: 3, b: 4, top: 1, h: 4, rightTop: 1 }])
     }
+  })
+})
+
+describe('kapalı mekân duvarı (game/interiors.ts)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const level = (id: string) => ALL_LEVELS.find((l) => l.id === id)!
+
+  it('pano bir kez boyanır, sonraki kareler yalnız birkaç resim basar', () => {
+    let canvases = 0
+    let painted = 0
+    vi.stubGlobal('document', { createElement: () => {
+      canvases++
+      return { getContext: () => new Proxy({}, { get: () => () => { painted++ }, set: () => true }) }
+    } })
+    for (const id of ['bruksel', 'stokholm', 'zurih', 'toronto', 'lapaz', 'ulanbator', 'manila', 'siemreap']) {
+      const w = new World(level(id))
+      const walls = new IndoorWalls()
+      const runs = walls.runsOf(w, w.level.city)
+      const kinds = new Set(runs.map((r) => r.kind)).size
+      let ops = 0
+      const c = new Proxy({} as CanvasRenderingContext2D, { get: () => () => { ops++ }, set: () => true })
+      canvases = 0
+      for (let x = 0; x < w.cols * 16; x += 64) walls.draw(c, w, w.level.city, x, 480)
+      expect(canvases, id).toBe(kinds)
+      const once = painted
+      let worst = 0
+      for (let x = 0; x < w.cols * 16; x += 16) {
+        ops = 0
+        walls.draw(c, w, w.level.city, x, 480)
+        worst = Math.max(worst, ops)
+      }
+      expect(painted, id).toBe(once)
+      expect(worst, id).toBeGreaterThan(0)
+      expect(worst, id).toBeLessThanOrEqual(24)
+    }
+  })
+
+  it('duvar tavanı izler: Stokholm’ün asılı bacasında gök açık kalır, metronun dışına taşmaz', () => {
+    const w = new World(level('stokholm'))
+    const runs = wallRuns(w, 'stokholm')
+    for (const r of runs.filter((q) => q.kind === 'metro')) for (let x = r.a; x <= r.b; x++) expect(w.isSolid(x, 0), `${x}`).toBe(true)
+    expect(runs.some((r) => r.kind === 'museum' && r.top > 6)).toBe(true)
   })
 })
 

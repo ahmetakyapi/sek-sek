@@ -152,7 +152,7 @@ describe('Günün Çeşitleri alt sınırı', () => {
   })
 
   it('çeşit açılmadan önceki günde hiçbir süre kabul edilmez (Infinity)', () => {
-    for (const head of ['gunluk-a', 'gunluk-r', 'gunluk-x', 'gunluk-t']) {
+    for (const head of ['gunluk-a', 'gunluk-r', 'gunluk-x', 'gunluk-t', 'gunluk-p1', 'gunluk-p2', 'gunluk-p3']) {
       expect(minScoreMs(`${head}:2026-12-20`)).toBe(Infinity)
       expect(Number.isFinite(minScoreMs(`${head}:2026-12-21`))).toBe(true)
     }

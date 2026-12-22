@@ -4,7 +4,7 @@
  * verify-levels (geçilebilir mi) ve audit-difficulty (ne kadar hassas oyun istiyor) kullanır.
  */
 import type { LevelDef } from '../game/types'
-import { DRAW_CYCLE, FROST, FROST_CYCLE, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
+import { BREATH, DRAW_CYCLE, FROST, FROST_CYCLE, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
 import { T, emptyInput, type Input } from '../game/types'
 
 const DT = 1 / 120
@@ -290,6 +290,55 @@ function seeKey(s: Snapshot, w: World, x: number): string {
   return near.length ? `|e${near.join('.')}` : ''
 }
 
+/**
+ * Terazi: 20 karo yanındaki terazilerin denge farkı (bir karoluk dilimler; dengedeyken boş). Nefes bacası: 10 karo yanında, 7 karo
+ * dikeyinde yüz varsa ortak döngünün yarım saniyelik dilimi (faz kaymaları 1 sn'nin katı: kapanma anı dilim sınırına oturur). İkisi de haritada yokken boş: başka şehirlerin anahtarı değişmez.
+ */
+function balanceKey(s: Snapshot, w: World, x: number, y: number): string {
+  let out = ''
+  if (w.hasScale) {
+    const near = w.scales.flatMap((q, i) => ([q.a, q.b].some((k) => Math.abs(w.platforms[k].x + w.platforms[k].w / 2 - x) <= 20 * 16) ? [Math.round(s.scales[i] / 16) || ''] : []))
+    if (near.length) out += `|a${near.join('.')}`
+  }
+  if (w.hasBreath) {
+    const cx = Math.floor(x / 16)
+    const cy = Math.floor(y / 16)
+    let near = false
+    for (let ty = cy - 7; ty <= cy + 7 && !near; ty++) for (let tx = Math.max(0, cx - 10); tx <= cx + 10 && !near; tx++) near = tx < w.cols && w.breaths.has(ty * w.cols + tx)
+    if (near) out += `|n${Math.floor((s.clock % (BREATH.half * 2)) / (BREATH.half / 4))}`
+  }
+  return out
+}
+
+/**
+ * Nöbet taşı ve çan sırası. Nöbet: 24 sütun, 14 satır yakında nöbet taşı varken hangi takımın katı olduğu (tek bit; uzaktayken önemsiz:
+ * yerinde zıplayıp istenen sayıya her zaman geçilir). Çan: panosunun ya da çanlarının 32 sütun yakınındaki çözülmemiş bulmacanın
+ * ilerlemesi; çözülmüş bulmaca (açık kapı) her yerde. İkisi de yoksa boş: başka şehirlerin anahtarı değişmez.
+ */
+function guardChimeKey(s: Snapshot, w: World, x: number, y: number): string {
+  let out = ''
+  const cx = Math.floor(x / 16)
+  const cy = Math.floor(y / 16)
+  if (w.hasGuard) {
+    let near = false
+    for (let ty = cy - 14; ty <= cy + 14 && !near; ty++) for (let tx = cx - 24; tx <= cx + 24 && !near; tx++) {
+      const t = w.raw(tx, ty)
+      near = t === GUARD_A || t === GUARD_B
+    }
+    if (near) out += s.guardB ? '|qB' : '|qA'
+  }
+  if (w.hasChime) {
+    const bits = w.chimes.map((g, i) => {
+      const [progress, solved] = s.chimes[i]
+      if (solved) return '*'
+      const near = (g.x0 - 32 <= cx && cx <= g.x1 + 32) || g.bells.some((b) => Math.abs(w.chimeBells[b].tx - cx) <= 32)
+      return near ? String(progress) : '-'
+    })
+    out += `|t${bits.join('')}`
+  }
+  return out
+}
+
 /** the solver's state key (exported so tests can pin which state parts it separates) */
 export function key(s: Snapshot, w: World) {
   const p = s.player
@@ -330,7 +379,7 @@ export function key(s: Snapshot, w: World) {
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const power = w.level.power ? `|p${+p.powerReady}${+p.canDash}` : ''
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y)
 }
 
 export interface SolveResult {
@@ -422,7 +471,14 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   const pool: Snapshot[] = []
   const aim = opts.aimAt ?? w.exit
   const toExit = (q: Snapshot) => (opts.speed ? Math.hypot(q.player.x - aim.x, q.player.y - aim.y) / opts.speed : 0)
-  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : target ? -Math.hypot(q.player.x - target.x, q.player.y - target.y) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40))
+  // terazi: çözüm geriye bakar (önce bir kefeyi batır, sonra ötekine koş). Batık terazi önceliği yükseltir (en çok 4 kat yol = 16 karo),
+  // yoksa arama altındaki zeminin bütün denge dilimlerini tüketmeden kefede beklemeyi denemez; anahtarı alan dal da öne geçer
+  // aynı bulmaca hâlinde (aynalar, anahtar, düğme, terazinin yattığı yan) uzun oyalanan arama önceliğini yitirir: geri dönüp aynayı yeniden çeviren dal da sıra bulur
+  const spent = new Map<string, number>()
+  // (30 karoluk bölge başına sayılır, ceza sınırlıdır: uzun haritada arama en başa dönmez)
+  const puzzle = (q: Snapshot) => `${Math.floor(q.player.x / (30 * T))}.${q.mirrors.map(Number).join('')}.${+q.hasKey}.${+q.switchOn}.${q.scales.map((d) => (Math.abs(d) > 2 ? Math.sign(d) : 0)).join('')}`
+  const tilt = (q: Snapshot) => (w.hasScale ? Math.max(0, ...q.scales.map(Math.abs)) * 4 + (q.hasKey ? 25 * T : 0) - Math.min(spent.get(puzzle(q)) ?? 0, 200) * 6 : 0)
+  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + (target ? -Math.hypot(q.player.x - target.x, q.player.y - target.y) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40)))
   const push = (q: Snapshot & { pr?: number }, keep = true) => {
     if (keep) pool.push(q)
     q.pr = pri(q)
@@ -472,6 +528,17 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   const segX0 = w.player.x
   const segDone = () => firstAt >= 0 && (expanded - firstAt >= segExtra || !stateBetween(segX0))
   const allDone = () => won && (opts.exitOnly || (stamp && charm && gotKey && picks.size === w.pickups.length && cps.size === w.checkpoints.length))
+  // çıkış bulunduktan sonra bir süre yeni bir şey alınmadıysa genel arama ara verir: genel öncelik haritanın ucuna bakar, geride
+  // kalan hatırayı hedefli tur çok daha çabuk bulur (bulamazsa genel arama kaldığı yerden kalan bütçeyle sürer)
+  let foundN = 0
+  let foundAt = 0
+  const stale = () => {
+    const n = picks.size + cps.size + +stamp + +charm + +gotKey + +won
+    if (n !== foundN) [foundN, foundAt] = [n, expanded]
+    return won && expanded - foundAt > (w.hasScale ? 800 : 250)
+  }
+  // açılmış durum yeniden açılmaz: çocukları zaten havuzdadır
+  const opened = new Set<Snapshot>()
   const loop = (budget: number, done: () => boolean) => {
     let n = 0
     while (queue.length && n < budget && !done()) {
@@ -480,8 +547,17 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
         if (s.time + toExit(s) >= best) break
         if (revisit === 1 && s.k !== undefined && earliest.get(s.k)![0] < s.time) continue
       }
+      if (w.hasScale && !byTime && pri(s) < (s as { pr?: number }).pr! - 32) {
+        push(s, false)
+        continue
+      }
+      if (!byTime) {
+        if (opened.has(s)) continue
+        opened.add(s)
+      }
       expanded++
       n++
+      if (w.hasScale) spent.set(puzzle(s), (spent.get(puzzle(s)) ?? 0) + 1)
       for (const m of ms) {
         restore(w, s)
         if (opts.trace) holdPlates(w)
@@ -552,16 +628,25 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
       }
     }
   }
-  loop(opts.budget ?? 15000, byTime ? () => false : opts.segment ? segDone : allDone)
+  loop(opts.budget ?? 15000, byTime ? () => false : opts.segment ? segDone : () => allDone() || stale())
   const goals = () =>
     opts.exitOnly
       ? !won ? [w.exit] : []
       : [...w.pickups.filter((p) => !picks.has(p.index)), ...w.checkpoints.filter((c) => !cps.has(c.index)), ...(!stamp && w.stampBox ? [w.stampBox] : []), ...(!charm && w.charmBox ? [w.charmBox] : []), ...(!gotKey && w.keyBox ? [w.keyBox] : []), ...(!won ? [w.exit] : [])]
-  for (const g of byTime || opts.segment ? [] : goals()) {
-    target = { x: g.x, y: g.y }
+  const refill = () => {
     queue.length = 0
-    for (const q of [...pool]) push(q, false)
+    for (const q of [start, ...pool]) if (!opened.has(q)) push(q, false)
+  }
+  for (const g of byTime || opts.segment ? [] : goals()) {
+    if (!goals().includes(g)) continue // önceki hedefin yolunda alındı
+    target = { x: g.x, y: g.y }
+    refill()
     loop(6000, () => !goals().includes(g))
+  }
+  if (!byTime && !opts.segment && goals().length && expanded < (opts.budget ?? 15000)) {
+    target = null
+    refill()
+    loop((opts.budget ?? 15000) - expanded, allDone)
   }
   const path: Macro[] = []
   if (opts.trace) for (let g = goal as { from: Snapshot; via: Macro } | null | undefined; g; g = links.get(g.from)) path.unshift(g.via)

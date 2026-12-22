@@ -52,7 +52,7 @@ Dalga dosyası örneği (`scripts/sehir-dalgasi.ts`): `[{ "id": "lyon", "defter"
 (ajan başına `JOBS=2`, şehir başına bir tasarımcı, 3-4 şehre bir çizer, rapordan önceki denetim) ve "Sık tuzaklar" tablosu.
 
 Betik (18 Aralık 2026) yurt dışı şehrinin eski elle kayıtlarını da yazar: `scripts/art/banners.cjs` ve `scripts/preview.cjs` BOOKS listeleri,
-`lib/extras.ts` `DAILY_POOL` boyu (+1), Amerika/Asya için `scripts/art/kita-haritalari.mjs` iğnesi (`--konum boylam,enlem --yon`; sonra
+`lib/poolOrder.ts` satırı (şehrin seçim havuzlarına girdiği pazartesi), Amerika/Asya için `scripts/art/kita-haritalari.mjs` iğnesi (`--konum boylam,enlem --yon`; sonra
 `node scripts/art/kita-haritalari.mjs`) ve sonunda eksik kalanları (Avrupa iğnesi, ülke bayrağı `COUNTRY_FLAG`, kutu dışı şehir için ek) listeler.
 `--defter` şehri `EUROPE`'a yazar, Türkiye'ye özgü kayıtları atlar (harita, plaka testi, sürüm, sürüm notu, sayılar, README), plan
 listesinde yoksa `EUROPE_PLAN`'a ekler. Her tablo (art, boss, bossDraw, KEEPSAKES, LOOK, SCALES, finale, hikâye, flagMoments, features,
@@ -64,7 +64,7 @@ Planın sırası `EUROPE_PLAN`'dır: yeni şehri plandaki sırasına göre ekle 
 - **En az altı gerçek yer + meydan yolu yeri** (ana yol en az 6 parça, CLAUDE.md 12. madde; ilk defter şehirleri daha kısaydı). Şehrin
   herkesin tanıdığı yerleri: Atina'da Plaka, Agora, Likavitos, Panathinaiko, Akropolis; Roma'da Tiber, Trevi, Forum, Palatino, Kolezyum yeraltı. Bilgi (facts) doğrulanmış olsun; emin değilsen yuvarla.
 - **Hatıra yiyecek ya da el işi** (zeytin, gelato…), **boss şehrin simgesinden** (Atina sikkesinin baykuşu, Kolezyum aslanı) ve
-  hareketi fikrine göre (`yeni-sehir` "Boss'un sekiz hareketi"). Boss adı kişi adı taşımaz (`metin.md`).
+  hareketi fikrine göre (`.claude/rules/boss.md`). Boss adı kişi adı taşımaz (`metin.md`).
 - **Kişiler yerel adlı** (Stavros, Eleni; Marco, Giulia): adları bütün depoda ara, hiçbiri tekrar etmez. Söz Türkçe yazılır, yerel
   selam bir iki kelime kalabilir ("Kaliméra", "Ciao"). Esnaf (1. kişi) şehrin ustasıdır, yanında tezgâh `s`.
 - **Ad yazımı ve tekdüzelik (18 Aralık 2026, kullanıcı):** plandaki `name` Türkçe yazım (Kopenhag, Katmandu), `nameEn` İngilizce
@@ -121,7 +121,7 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 - **Kıta kutusunun dışındaki şehir (Honolulu, Petra):** iğne için küçük bir ek (inset) çizilir (Reykjavik gibi); kutuyu büyütmek bütün iğneleri kaydırır.
 
 - **Zorlu bölüm ve hız (15 Aralık 2026, Chicago ve Hong Kong):** `new-city.ts` yalnız Çok Zor kabul eder ve şehri
-  `game/challenge.ts` `ZORLU` ile `COK_ZOR`'a ekler. Boss kaydını ajanlardan önce yaz; şehir başına bir tasarımcı metin bloklarını da yazar
+  `game/challenge.ts` `ZORLU` ve `COK_ZOR`'a ekler. Boss kaydını ajanlardan önce yaz; şehir başına bir tasarımcı metin bloklarını da yazar
   (ortak dosyada yalnız kendi bloğu), tek çizer iki şehrin çizimini yapar. Kartlar (`banners.cjs`) harita bitince ana oturumda.
 
 - **Türkiye'ye özgü sayım `LEVELS`'tan.** Defter şehri `LEVELS`'a girerse "81 il", `unlocked`, Ayna Yolu ve günlük şehir bozulur;
@@ -139,8 +139,9 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   (`components/amMap.ts`, `asMap.ts`…) defter haritası çöker; `scripts/preview.cjs` ve `scripts/art/banners.cjs` BOOKS
   listelerine de şehri ekle, yoksa önizleme defteri açamaz. Boyalı manzara yoksa boss portresi ve hatıra resmi
   `node scripts/art/vector-portraits.cjs <id>` ile vektör çizimden üretilir.
-- **Günlük havuzu.** `lib/extras.ts` `DAILY_POOL` son satırının boyu `ALL_LEVELS.length` olmalı (`tests/dunyaModlar.test.ts`).
-  Yeni şehirde boyu artır; geçmiş bir günün şehri kayacaksa (kapı geçmişte kaldıysa) gelecek bir günle yeni satır yaz.
+- **Seçim havuzları.** Günlük, Hasat, Haftanın Şehri ve turnuva `lib/poolOrder.ts` tablosundan beslenir; iskelet şehri gelecek bir
+  pazartesiye yazar. Yayın o pazartesiden sonraya kalırsa satırın gününü ileri al: yayındaki günün şehri kayarsa o günün skorları
+  başka şehre yazılmış olur (21 Aralık 2026: on yeni şehir o günü değiştiriyordu; `tests/poolOrder.test.ts`).
 - **Derleme skor kartını hazırlar.** `next.config.ts` `prepareScoreCard` her `assets/cities/<id>.png` için kart üretir; boyalı manzarası
   (sceneFocus kaydı) olmayan şehir şehir kartından kırpılır. Yeni şehirde `npm run build`'i mutlaka koş (13 Aralık 2026: Jaipur'da kırılmıştı).
 
@@ -165,7 +166,9 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 `yeni-sehir` "Bitti" listesinin tamamı, ek olarak yurt dışına özgü şunlar çıktıyla gösterilir (her biri bir kez canlıda
 kırıldığı ya da sessizce yanlış göründüğü için listede):
 
-- `npx vitest run tests/books.test.ts tests/dunyaModlar.test.ts` geçti (ad yazımı TR/EN, ülke bayrağı, `DAILY_POOL` boyu).
+- `npx vitest run tests/books.test.ts tests/dunyaModlar.test.ts` geçti (ad yazımı TR/EN, ülke bayrağı, havuz boyu).
 - Kıta haritası iğnesi yazıldı ve `node scripts/art/kita-haritalari.mjs` koştu; defter ekranı önizlemede haritalı açıldı.
+- Şehrin kimliği `lib/storage.ts` `WORLD_NEWS`'e yazıldı (yeni dalgada liste yenilenir); sürüm notu `RELEASE_NOTES`'ta listedeki bir şehre
+  bağlı. Listede olmayan defter şehrinin notu oyuncuya hiç görünmez (22 Aralık 2026'ya dek böyleydi).
 - `scripts/preview.cjs` ve `scripts/art/banners.cjs` BOOKS listelerinde şehir var; şehir kartı açılıp bakıldı.
 - Şehir `LEVELS`'a değil kendi defterinin dizisine girdi (`new-city.ts` `--defter` ile koştu).

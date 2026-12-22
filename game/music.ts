@@ -333,6 +333,25 @@ export const SCALES: Record<CityKey, Makam> = {
   varanasi: { root: 53, steps: [0, 1, 4, 5, 7, 8, 11, 12] },
   // Taipei: B minor pentatonic with a high reach (Hakka and Hoklo folk songs, the erhu over night-market noise): warm, rounded, a little wistful
   taipei: { root: 59, steps: [0, 3, 5, 7, 10, 12, 15, 17] },
+  // Stockholm: G Dorian, the nyckelharpa's cool drone with a bright raised sixth: polska light on winter water; middle root
+  stokholm: { root: 55, steps: [0, 2, 3, 7, 9, 10, 12, 14] },
+  // Brussels: F major with a lifted fourth (Lydian): the carillon's clear upper partials over the Grand-Place, a little dreamy
+  bruksel: { root: 53, steps: [0, 2, 4, 6, 7, 9, 11, 12] },
+  // Zürih: alphorn’un doğal dizisi (F majör, artık dördüncü “alphorn fa”): açık, temiz, dağ havası (yalnız efektler)
+  zurih: { root: 53, steps: [0, 4, 6, 7, 9, 12, 14, 16] },
+  // Quito: E minor pentatonic across two octaves, the sanjuanito and pasillo on rondador panpipes: airy, high and open
+  kito: { root: 64, steps: [0, 3, 5, 7, 10, 12, 15, 17] },
+  // Toronto: A major pentatonic with a passing seventh: a streetcar bell over an acoustic folk guitar, easygoing and warm (effects only)
+  toronto: { root: 57, steps: [0, 2, 4, 7, 9, 11, 12, 16] },
+  // La Paz: D minor pentatonic with the major sixth of the morenada, low zampoñas and matracas in the thin air (effects only)
+  lapaz: { root: 62, steps: [0, 3, 5, 7, 9, 10, 12, 15] },
+  // Osaka: D miyako-bushi (in scale: minor second, fourth, fifth, minor sixth), the shamisen of the bunraku theatre, two octaves for the festival flute
+  osaka: { root: 62, steps: [0, 1, 5, 7, 8, 12, 13, 17] },
+  // Ulaanbaatar: G major pentatonic over two octaves, the long song and the morin khuur: wide open, no semitones (effects only)
+  ulanbator: { root: 55, steps: [0, 2, 4, 7, 9, 12, 14, 16] },
+  manila: { root: 57, steps: [0, 2, 5, 7, 9, 12, 14, 17] },
+  // Siem Reap: B flat pentatonic as the roneat plays it, wooden bars rippling in octaves over the pin peat gongs (effects only)
+  siemreap: { root: 58, steps: [0, 2, 4, 7, 9, 12, 16, 19] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

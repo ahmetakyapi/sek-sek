@@ -10,6 +10,7 @@ import { INK, blob, setInkWidth, setSoft, stroke } from './heroDraw'
 import { cbHalo, cbHaloScale, cbc } from './colorBlind'
 import type { Enemy, EnemyKind } from './sim'
 import { T, type CityKey } from './types'
+import { CREATURE_SHAPE, CREATURE_WIDE, newYawCtx } from './yawWarp'
 
 type Ctx = CanvasRenderingContext2D
 type Mood = 'stern' | 'angry' | 'dizzy'
@@ -35,6 +36,8 @@ let wasSoft = false
 
 /** ışık hep ekranın sol üstünden: çizim aynalanınca (dir, dost hayvan) gölge bandı da yön değiştirir (1: yerel +x ekranda sağ) */
 let lx = 1
+/** dönen düşmanın çizim yüzeyi (yawWarp.ts) */
+const turnCtx = newYawCtx()
 const shade = (color: string) => ({ color, dx: -0.9 * lx, dy: -0.7 })
 /** göz kapağı (1: kapalı): çizen işlev saatten kurar, `eye` / `softEye` okur */
 let lid = 0
@@ -638,6 +641,80 @@ const ENEMIES: Record<string, EnemyPainter> = {
     jaws(c, 2.2, 5.8, -3.4, a.open, 2.8)
     eye(c, 2.4, -6, 1.2, a.mood, a.t)
   },
+  // Fruit bat (Siem Reap): fox face, rust ruff, broad leathery wings with long finger bones
+  fruitBat: (c, a) => {
+    const f = a.flap
+    const g = a.lag
+    const by = -f * 0.5
+    for (const k of [-1, 1]) {
+      poly(c, [k * 1.8, -6.4 + by, k * 5, -8 - f * 2.4 + by, k * 9.6, -6.6 - g * 4, k * 8.8, -3.2 - g * 2, k * 6.6, -4 - f, k * 5, -1.4 - f * 0.4, k * 3, -2.8 + by, k * 1.6, -1.8 + by], '#6a4a44', '#2e1c22')
+      line(c, [k * 2, -6 + by, k * 5, -7.4 - f * 2.4 + by, k * 6.6, -4.4 - f], 0.4, '#c89a78', false)
+      line(c, [k * 5, -7.4 - f * 2.4 + by, k * 8.8, -3.6 - g * 2], 0.4, '#c89a78', false)
+    }
+    ell(c, 0, -3.8 + by, 2.7, 3.3, '#5a3a34', '#2e1c22')
+    ell(c, 0, -5.4 + by, 3.1, 1.9, '#e08a3c', '#7a3e1c')
+    for (const k of [-1, 1]) poly(c, [k * 0.9, -8.6 + by, k * 2.8, -11.4 + by - (k < 0 ? a.tw : a.tw2) * 0.5, k * 2.7, -7.6 + by], '#7a4a34', '#2e1c22')
+    ell(c, 0, -7.6 + by, 2.6, 2.3, '#c87a40', '#6a3820')
+    ell(c, 0.5, -6.5 + by, 1.5, 1.1, '#f0bc84', '#8a5230')
+    dab(c, 0.8, -7.1 + by, 0.55, 0.4, '#2a1a1c')
+    eye(c, -1, -8.2 + by, 0.95, a.mood, a.t)
+    eye(c, 1.4, -8.2 + by, 0.95, a.mood, a.t)
+  },
+  // Snakehead of the Tonle Sap: long olive body with dark saddles, flat head, wide jaw, one ribbon fin along the back
+  snakehead: (c, a) => {
+    const f = a.flap
+    const S = '#7e9444'
+    const SH = '#2c3a22'
+    tailFin(c, -6.8, -4.6, f, 2.8, '#a8b454', SH)
+    shape(c, () => {
+      c.moveTo(-6, -6)
+      for (let k = 0; k <= 5; k++) c.lineTo(-5 + k * 1.7, -8.6 - (k % 2) * 0.8 + Math.sin(a.t * 7 + k) * 0.3)
+      c.lineTo(4.4, -6)
+    }, '#b8c45c', SH)
+    shape(c, () => {
+      c.moveTo(-7, -4.6)
+      c.quadraticCurveTo(-3, -7.8, 3, -7.2)
+      c.quadraticCurveTo(7.4, -6.6, 8.4, -4)
+      c.quadraticCurveTo(6, -1.6, 0, -1.6)
+      c.quadraticCurveTo(-5, -2, -7, -4.6)
+    }, S, SH)
+    dab(c, 1, -2.4, 5, 0.8, '#f0e4a8')
+    for (const x of [-4.4, -1.8, 0.8]) poly(c, [x - 0.9, -6.6, x + 0.9, -6.9, x + 0.5, -3.2], '#46582c')
+    lit(c, 0, -6.4, 3, 0.6, 'rgba(255,255,214,0.5)')
+    poly(c, [1.4, -2.6, -1, 0.2 - f * 0.4, 3, -2], '#b8c45c', SH)
+    jaws(c, 4.4, 8.4, -3.4, a.open, 2.6)
+    eye(c, 4.6, -6, 1.2, a.mood, a.t)
+  },
+  // Armoured catfish of the Pasig: rows of bony plates, sail fin, sucker mouth with whiskers
+  pleco: (c, a) => {
+    const f = a.flap
+    const MUD = '#c08a4a'
+    const SH = '#4e3022'
+    poly(c, [-5, -5, -9.4, -8.4 + f, -8.2, -4.6 + f * 0.6, -9.6, -1.2 + f, -5, -3.4], '#8a5a34', SH)
+    // spotted sail on the back
+    poly(c, [-3.4, -7, -3.8, -12 + f * 0.3, 0, -11 + f * 0.2, 3, -7.4], '#dca050', SH)
+    for (const [x, y] of [[-2.6, -10], [-0.8, -9], [-2.4, -8], [0.8, -8.4]] as const) dab(c, x, y, 0.5, 0.5, SH)
+    shape(c, () => {
+      c.moveTo(-6, -4.4)
+      c.quadraticCurveTo(-3, -8, 2, -7.8)
+      c.quadraticCurveTo(6.6, -7, 7.2, -3.4)
+      c.quadraticCurveTo(5, -1, 0, -1.4)
+      c.quadraticCurveTo(-4, -1.8, -6, -4.4)
+    }, MUD, SH)
+    dab(c, 1.6, -2.4, 4.4, 0.9, '#f0d8a0')
+    // overlapping plates, each with a lit upper edge
+    for (const [y, n] of [[-6, 4], [-4.2, 5]] as const) for (let i = 0; i < n; i++) {
+      const x = -4.4 + i * 1.7 + (y < -5 ? 0.9 : 0)
+      poly(c, [x, y - 0.9, x + 1.7, y, x, y + 0.9, x - 0.5, y], '#96622f')
+      line(c, [x, y - 0.8, x + 1.3, y - 0.1], 0.35, '#ffdc9a', false)
+    }
+    poly(c, [1.4, -2.2, -1.6, 0.6 - f * 0.4, 3.4, -1.6], '#dca050', SH)
+    // sucker lips, two whiskers
+    ell(c, 6.4, -2.6 + a.open * 0.3, 1.5, 1 + a.open * 0.8, '#6a2a2c', SH)
+    ring(c, 6.4, -2.6 + a.open * 0.3, 1.5, 0.6, '#f0b888')
+    for (const k of [0, 1]) line(c, [6.8, -1.8, 8 + k, -0.8 + a.sway * 0.3, 8.8 + k * 0.6, 0.4 + k * 0.4], 0.45, '#8a5a34', false)
+    eye(c, 4.2, -5.8, 1.3, a.mood, a.t)
+  },
   // Yengeç: yassı kırmızı kabuk, havada iki kıskaç, saplı gözler; kıskaçlar sırayla açılıp kapanır, kabuk adımla yalpalar
   crab: (c, a) => {
     for (let i = 0; i < 3; i++) {
@@ -673,6 +750,109 @@ const ENEMIES: Record<string, EnemyPainter> = {
   },
   // Gökçekuş (martı): zarif beyaz gövde, gümüş gri kanat, siyah beyaz benekli uç tüyleri, kırmızı benekli sarı gaga;
   // kanat dirsekten kırılarak çırpar: yukarıda açık V, aşağıda iniş vuruşu; kuyruk ve baş çırpışa karşı dengeler
+  // Greylag goose (Stockholm): guards the quay with a lowered neck, hisses with an orange bill, wings half open in the charge
+  goose: (c, a) => {
+    const FUR = '#8c8078'
+    const SH = '#544a48'
+    const low = a.mood === 'angry' ? 1 : a.tense
+    legs(c, [-1.4, 1.2], -2.2, '#e8803a', a.step, 1)
+    poly(c, [-4.4, -5.4, -8.6 - a.sway * 0.3, -6.6, -7.8, -4, -3.6, -3], '#f2eee6', SH)
+    ell(c, -0.6, -4.8, 5.2, 3, FUR, SH)
+    dab(c, 1.4, -3.6, 3, 1.4, '#d8cec2')
+    shape(c, () => {
+      c.moveTo(2.6, -6.4)
+      c.quadraticCurveTo(-2, -8.6 - low * 2.6, -7, -6 - low * 3.4)
+      c.quadraticCurveTo(-3.6, -3.4, 1.8, -3.8)
+      c.closePath()
+    }, '#6e625e', SH)
+    for (const k of [0, 1, 2]) line(c, [-4.6 + k * 2, -5.8 - low * (2 - k), -2.6 + k * 1.8, -4.4], 0.4, '#c8bcb0', false)
+    const hx = 5 + low * 2.6
+    const hy = -11.4 + low * 4 + a.tw * 0.4
+    line(c, [2.8, -6, 3 + low, -8.8 + low * 1.4, hx - 0.8, hy + 0.6], 2.3, FUR)
+    ell(c, hx, hy, 2, 1.75, FUR, SH)
+    const open = low * 1.1
+    poly(c, [hx + 1.4, hy - 0.8, hx + 4.8, hy + 0.1 - open * 0.3, hx + 1.4, hy + 0.5], '#f08a34', '#a0480e')
+    poly(c, [hx + 1.4, hy + 0.5, hx + 4.2, hy + 0.7 + open, hx + 1.2, hy + 1.2 + open * 0.4], '#d86e20', '#a0480e')
+    eye(c, hx + 0.4, hy - 0.5, 0.95, a.mood, a.t)
+  },
+  // Canada goose (Toronto): long black neck with a white chin strap, brown scalloped back; stretches the neck flat and hisses in the charge
+  // Viskaça (La Paz): uzun kulaklı, kıvrık kuyruklu And kemirgeni; ağır göz kapağı, uzun bıyık
+  viscacha: (c, a) => {
+    const FUR = '#c89a6a'
+    const SH = '#7a5236'
+    const w = a.sway
+    // bushy curled tail, dark along the top
+    line(c, [-4, -3, -7.6, -3.4 + w * 0.3, -9.8 + w * 0.3, -6 + w * 0.4, -8.8 + w * 0.5, -8.8, -6.8 + w * 0.4, -8.2], 2.3, '#7a4a34')
+    line(c, [-5, -3.6, -7.6, -4 + w * 0.3, -9.2 + w * 0.3, -6 + w * 0.4], 0.8, '#f0d0a0', false)
+    // long hind foot, forefeet
+    ell(c, -2.8 - a.step * 0.9, -0.9, 2.8, 1, '#8a5e40', SH)
+    legs(c, [2.6], -2, '#8a5e40', a.step, 1.2)
+    ell(c, -1.6, -4, 4.8, 3.8, FUR, SH)
+    dab(c, 0.6, -2.4, 3, 1.6, '#f4dcb4')
+    lit(c, -2.6, -5.8, 2.4, 0.9, 'rgba(255,240,206,0.5)')
+    // tall ears, folding back as it tenses
+    const k = a.tense * 1.8
+    for (const [x, q] of [[1.6, 0.8], [3.4, 1]] as const) {
+      ell(c, x - 0.2 - k * 0.6, -11 + k * 0.6 - a.tw * q * 0.4, 1.35, 3.6, FUR, SH, -0.12 - k * 0.22)
+      dab(c, x - k * 0.6, -10.9 + k * 0.6 - a.tw * q * 0.4, 0.6, 2.5, '#eaa08e', -0.12 - k * 0.22)
+    }
+    ell(c, 3.4, -6.6, 3.2, 2.7, FUR, SH)
+    ell(c, 5.4, -5.6, 1.7, 1.4, '#f4dcb4', '#a07a56')
+    dab(c, 6.7, -6.2, 0.6, 0.45, '#4a2430')
+    poly(c, [5.6, -4.6, 6.6, -4.6, 6.4, -3.2, 5.7, -3.2], '#fffaf0', '#a08a70')
+    eye(c, 3.6, -7.3, 1.2, a.mood, a.t)
+    line(c, [2.4, -8.5, 4.9, -8.1], 0.8, '#7a4a34', false)
+    for (const y of [-5.6, -4.8]) line(c, [5, y, 1.4, y + 1.2 + a.tw2 * 0.4], 0.28, 'rgba(60,34,30,0.75)', false)
+  },
+  // Bozkır marmotu (Ulan Batur): öfkeyle şişmiş tombul gövde, kara takke, iri ön dişler, küt kuyruk
+  tarbagan: (c, a) => {
+    const FUR = '#d2923e'
+    const SH = '#7e4c1e'
+    const puffed = 1 + a.tense * 0.14 + Math.sin(a.t * 3) * 0.02
+    line(c, [-5, -2.4, -8, -2.6 + a.sway * 0.4, -9.6, -4 + a.sway * 0.8], 2.2, '#5a3420')
+    for (const [x, s] of [[-3, 1], [2.6, -1]] as const) ell(c, x + a.step * s, -0.7, 2.1, 0.9, '#5a3420', '#2e1a14')
+    ell(c, -0.8, -4.8, 5.6 * puffed, 4.6 * puffed, FUR, SH)
+    dab(c, 1.6, -3.6, 3, 2.9, '#f2cc84')
+    lit(c, -2.4, -7, 2.6, 1.1, 'rgba(255,238,190,0.55)')
+    // bristles stand up along the back
+    for (let i = 0; i < 4; i++) line(c, [-5.4 + i * 1.7, -7.4 - i * 0.7, -6.6 + i * 1.7 - a.tense, -8.8 - i * 0.7 - a.tense], 0.7, SH, false)
+    ell(c, 1.8, -11.4 - a.tw * 0.3, 1.1, 1, '#8a5a30', '#4a2a18')
+    ell(c, 3.4, -8.8, 3.3, 2.9, FUR, SH)
+    dab(c, 3, -10.8, 2.5, 1, '#4a2c20')
+    ell(c, 5.5, -7.6, 2, 1.6, '#f6dca4', '#a07840')
+    dab(c, 6.9, -8.4, 0.8, 0.55, '#2a1a1a')
+    poly(c, [5.2, -6.3, 7, -6.3, 6.8, -4.1 - a.open * 0.4, 5.4, -4.1 - a.open * 0.4], '#fffaf0', '#a89070')
+    line(c, [6.1, -6.1, 6.1, -4.4], 0.3, '#a89070', false)
+    eye(c, 4.2, -9.4, 1.15, a.mood, a.t)
+    line(c, [2, -5.4, 4.6, -4.4 - a.tense], 1.3, '#8a5a30')
+  },
+  canadaGoose: (c, a) => {
+    const FUR = '#94785e'
+    const SH = '#4e3c34'
+    const NECK = '#2c2a32'
+    const low = a.mood === 'angry' ? 1 : a.tense
+    legs(c, [-1.4, 1.2], -2.2, '#3a3438', a.step, 1)
+    poly(c, [-4.4, -5.6, -8.8 - a.sway * 0.3, -6.8, -8, -4.2, -3.6, -3], NECK, '#16141a')
+    dab(c, -5.2, -4.2, 1.6, 1, '#fbf4e6')
+    ell(c, -0.6, -4.9, 5.4, 3.2, FUR, SH)
+    dab(c, 2.6, -4.2, 2, 1.8, '#dcc8ae')
+    shape(c, () => {
+      c.moveTo(2.4, -6.6)
+      c.quadraticCurveTo(-2, -8.8 - low * 2.6, -7.2, -6.2 - low * 3.4)
+      c.quadraticCurveTo(-3.6, -3.4, 1.6, -4)
+      c.closePath()
+    }, '#745a48', SH)
+    for (const k of [0, 1, 2]) line(c, [-4.8 + k * 2, -6 - low * (2 - k), -2.8 + k * 1.8, -4.6], 0.45, '#d8bc9c', false)
+    const hx = 4.6 + low * 3.6
+    const hy = -13.4 + low * 5.4 + a.tw * 0.4
+    line(c, [3, -6.2, 3.2 + low, -9.6 + low * 2, hx - 0.7, hy + 0.6], 2.1, NECK)
+    ell(c, hx, hy, 2.1, 1.8, NECK, '#16141a')
+    dab(c, hx - 0.3, hy + 0.7, 1.1, 0.8, '#fdf8ec')
+    const open = low * 1.1
+    poly(c, [hx + 1.5, hy - 0.8, hx + 4.4, hy + 0.1 - open * 0.3, hx + 1.5, hy + 0.5], '#4a444c', '#16141a')
+    poly(c, [hx + 1.5, hy + 0.5, hx + 3.8, hy + 0.7 + open, hx + 1.3, hy + 1.2 + open * 0.4], open > 0.3 ? '#e87a80' : '#4a444c', '#16141a')
+    eye(c, hx + 0.5, hy - 0.5, 0.95, a.mood, a.t)
+  },
   gull: (c, a) => {
     const f = a.flap
     const WHITE = '#fbfaf6'
@@ -736,6 +916,33 @@ const ENEMIES: Record<string, EnemyPainter> = {
   pigeon: (c, a) => bird(c, a, { body: '#8a90a6', bodySh: '#5c6278', wing: '#c8ccd8', wingSh: '#6a7088', beak: '#e0a040', beakLen: 1.9, tail: [-3.8, -5.4, -7.4, -7, -8, -4.6, -7, -2.6, -3.8, -2.8], tailCol: '#5c6278', rx: 4.9, ry: 3.5, band: '#7ad0a0' }),
   // Kuzgun: simsiyah, kalın gaga, tırtıklı kuyruk
   raven: (c, a) => bird(c, a, { body: '#2e2c3e', bodySh: '#15141c', wing: '#454260', wingSh: '#1b1a24', beak: '#c9a24a', beakLen: 3.6, tail: [-4, -5.4, -8, -6.6, -6.6, -5, -8.2, -4.4, -6.6, -3.4, -7.6, -2.4, -4, -2.8], tailCol: '#1b1a24', rx: 5, ry: 3.2 }),
+  // And kerkenezi (La Paz): kızıl sırt, barut mavisi kanat, yanağında iki kara bıyık çizgisi, bantlı uzun kuyruk
+  kestrel: (c, a) => {
+    bird(c, a, { body: '#e08a4a', bodySh: '#8a4424', wing: '#5a78b4', wingSh: '#2c3e6c', beak: '#4a4454', beakLen: 1.9, tail: [-3.6, -5.2, -9.4, -6.4, -10, -3.2, -3.6, -2.8], tailCol: '#c8642e', rx: 4.4, ry: 3, belly: '#ffe6c0' })
+    if (!a.fold) line(c, [-8.6, -5.9, -9, -3.5], 1.2, '#2a2230', false)
+    const hy = a.fold ? -a.tw2 * 0.5 : -a.flap * 0.3
+    dab(c, 3.8, -8.4 + hy, 1.8, 0.6, '#5a78b4')
+    line(c, [5.6, -5.9 + hy, 5.4, -4.5 + hy], 0.8, '#2a2230', false)
+    line(c, [3, -6.2 + hy, 2.8, -4.7 + hy], 0.8, '#2a2230', false)
+    dab(c, 6.4, -6.3 + hy, 0.6, 0.6, '#f6c83c')
+    for (const x of [-1, 0.6, 2]) dab(c, x, -3 - (x > 0 ? 0.6 : 0), 0.4, 0.5, '#8a4424')
+  },
+  // Bozkır kartalı (Ulan Batur): iri, koyu kahve; parmak uçlu geniş kanat, soluk ense, sarı kancalı gaga
+  steppeEagle: (c, a) => {
+    bird(c, a, { body: '#7a4a2c', bodySh: '#3e2218', wing: '#9a6438', wingSh: '#4a2a1a', beak: '#f2b83a', beakLen: 2.8, tail: [-3.8, -5.6, -9, -7, -9.6, -4.8, -9, -2.6, -3.8, -2.6], tailCol: '#4a2a1a', rx: 5.2, ry: 3.5 })
+    if (!a.fold) {
+      // finger feathers beyond the wing tip
+      const f = a.flap
+      for (const k of [0, 1, 2]) line(c, [-3 - k * 0.8, -5.2 - f * 4.8 + k * 0.7, -6 - k * 0.9, -5.6 - f * 6.4 + k * 1.2], 1, '#3e2218')
+      line(c, [1.8, -5.4 - f * 1.2, -2.6, -5 - f * 3.6], 0.8, '#e8c080', false)
+    }
+    const hy = a.fold ? -a.tw2 * 0.5 : -a.flap * 0.3
+    dab(c, 2.9, -7.4 + hy, 1.3, 1.1, '#e8c080')
+    line(c, [8.4, -6.2 + hy, 8.3, -5 + hy], 0.9, '#3a3038', false)
+    line(c, [5, -5.4 + hy, 7, -5.6 + hy], 0.6, '#f8dc78', false)
+    // yellow feet tucked under the breast
+    for (const x of [-0.6, 1.4]) line(c, [x, -1.4, x + 0.9, -0.3], 0.9, '#f2b83a')
+  },
   // Saksağan: siyah-beyaz, uzun mavi-yeşil kuyruk; tünekte kanat kapalı
   magpie: (c, a) => bird(c, a, { body: '#22202c', bodySh: '#0e0d14', wing: '#f4f2ea', wingSh: '#2e5a78', beak: '#3a3640', beakLen: 2.4, tail: [-3.6, -5, -8.6, -4.6, -8.8, -2.8, -3.6, -3], tailCol: '#2e8a8a', rx: 4.4, ry: 3, belly: '#f4f2ea' }),
   // Kızıl kardinal (Honolulu): parlak kırmızı, sivri ibik, gagasının çevresinde kara maske, turuncu-kırmızı kalın gaga
@@ -1592,6 +1799,7 @@ export function drawEnemy(
   t: number,
   still = false,
   windupLeft = e.timer,
+  yaw = 0,
 ): void {
   const paint = ENEMIES[species] ?? unknownEnemy
   const st = e.state
@@ -1708,14 +1916,16 @@ export function drawEnemy(
         c.globalAlpha = 1
       }
     // dikenli tür daha kalın ve sabit parlar: üstüne basılmaz
+    // dönüş: gövdenin içi yüzeyinde kayar, silueti hafifçe daralır (facing.ts, yawWarp.ts)
+    const g = yaw > 0.01 ? turnCtx.begin(c, CREATURE_SHAPE, 0, 0, (e.w * 0.54) / kx, yaw, CREATURE_WIDE) : c
     haloW = e.kind === 'spiky' || e.kind === 'shark' || aunt ? 1.05 : 0.62 + Math.sin(t * 5 + ph) * 0.14
     halo = true
     haloDark = true
-    paint(c, a)
+    paint(g, a)
     haloDark = false
-    paint(c, a)
+    paint(g, a)
     halo = false
-    paint(c, a)
+    paint(g, a)
     c.restore()
     // Sıçrayan havalanırken yön seçer. Daha önce yön göstermek yanıltır.
     if (st === 'windup' && !aunt) bang(c, top, tense, e.kind === 'hopper' ? 0 : dir)
@@ -2600,6 +2810,260 @@ const FRIENDS: Record<string, FriendPainter> = {
     softEye(c, 3.6 + hx, -13.2 + hy, 0.6, p.happy)
     if (p.happy) blush(c, 3.4 + hx, -11.8 + hy)
   },
+  // Malinois (Brussels): lean fawn shepherd, black mask and tall pointed ears, saddle shading; sits up, tail sweeps the setts
+  // Alpine marmot (Zurich): sits up like a small sentry, silver-brown coat, dark cap, two big teeth; whistles when petted
+  marmot: (c, p) => {
+    const FUR = '#b08a5e'
+    const SH = '#6c4e34'
+    line(c, [-4.2, -1.6, -7 + p.wag * 0.5, -1.4, -9 + p.wag * 0.9, -2.6], 2, '#5c4232')
+    ell(c, -0.8, -4.2, 4.8, 4.2, FUR, SH)
+    ell(c, 0.4, -6.4, 3.7, 4.2, FUR, SH)
+    dab(c, 1.6, -5, 2.2, 3.2, '#e2c698')
+    lit(c, -1.6, -8, 1.8, 1.1, 'rgba(255,240,206,0.45)')
+    for (const x of [-2, 2.2]) ell(c, x, -0.7, 2, 0.9, '#5c4232', '#3a281e')
+    const hy = p.sway * 0.25 - p.tw2 * 0.4
+    ell(c, 0.4, -13 + hy, 1.1, 1.1, '#6c4e34', '#4a3424')
+    ell(c, 2, -10.8 + hy, 3.3, 2.8, FUR, SH)
+    dab(c, 1.6, -12.6 + hy, 2.4, 1, '#6c4e34')
+    ell(c, 4.2, -9.9 + hy, 1.9, 1.5, '#ecd8b2', '#a88a62')
+    dab(c, 5.5, -10.6 + hy, 0.7, 0.5, '#2e2220')
+    poly(c, [4.4, -8.9 + hy, 5.6, -8.9 + hy, 5.4, -7.5 + hy, 4.6, -7.5 + hy], '#fffaf0', '#a89a84')
+    softEye(c, 2.9, -11.3 + hy, 0.62, p.happy)
+    const up = p.happy ? 1.2 + Math.sin(p.t * 9) * 0.5 : 0
+    for (const x of [1.4, 3.4]) line(c, [x, -6.6, x + 1.2, -5.6 - up], 1.2, SH)
+    if (p.happy) blush(c, 3, -9.4 + hy)
+  },
+  // Beaver (Toronto): round chestnut body, orange teeth, the flat scaly tail that slaps the ground when it is happy
+  // Çift hörgüçlü deve yavrusu (Ulan Batur): tüylü, iki hörgüç arasında mavi çul, alnında perçem
+  // white zebu calf (Siem Reap): small shoulder hump, long drooping ears, a checked red scarf round the neck
+  zebu: (c, p) => {
+    const W = '#f8f2e6'
+    const SH = '#a89a8c'
+    line(c, [-6.4, -9, -8 + p.wag * 0.6, -7, -7.8 + p.wag, -4], 0.8, W)
+    dab(c, -7.8 + p.wag, -3.4, 0.8, 1.1, '#6a5248')
+    for (const x of [-3, 3.4]) line(c, [x, -5, x, -1], 1.5, '#d4c8b8')
+    for (const x of [-4.6, 2]) line(c, [x, -5, x, -1], 1.6, W)
+    for (const x of [-4.6, -3, 2, 3.4]) dab(c, x + 0.1, -0.7, 0.9, 0.6, '#6a5248')
+    ell(c, 2, -10.6, 2.5, 2.2, W, SH)
+    ell(c, -1, -7.6, 6, 3.5, W, SH)
+    dab(c, -0.6, -5, 3.6, 0.8, '#dccfc0')
+    const hy = p.sway * 0.3
+    line(c, [4, -9, 6, -11.4 + hy], 3.6, W)
+    line(c, [3.6, -7.4, 5.6, -8.2, 7.6, -9.4 + hy], 2, '#d8384c')
+    for (const [x, y] of [[4, -7.6], [5.6, -8.3], [7, -9.1]] as const) dab(c, x, y, 0.4, 0.4, '#fff0dc')
+    poly(c, [4.6, -7.4, 6.4, -7.8, 6.4, -4.4, 4.8, -4.8], '#d8384c', '#6a1a28')
+    for (const s of [-1, 1]) line(c, [6.8 + s * 1.4, -14.4 + hy, 6.8 + s * 2, -15.8 + hy], 0.9, '#c8b49a')
+    for (const s of [-1, 1]) ell(c, 6.8 + s * 3.5, -11.8 + hy + (s < 0 ? p.tw : p.tw2) * 0.7, 1, 2, '#f0d8cc', SH, -s * 0.6)
+    ell(c, 6.8, -12.4 + hy, 2.8, 2.7, W, SH)
+    const chew = Math.sin(p.t * 4.8)
+    ell(c, 7.4 + chew * 0.15, -10.6 + hy, 1.9, 1.4, '#f0b8b0', '#b07a78')
+    for (const x of [6.8, 8.1]) dab(c, x + chew * 0.15, -10.8 + hy, 0.3, 0.35, '#8a4a50')
+    softEye(c, 5.7, -13 + hy, 0.75, p.happy)
+    softEye(c, 8, -13 + hy, 0.75, p.happy)
+    if (p.happy) blush(c, 5.4, -11.2 + hy)
+  },
+  // carabao calf (Manila): slate blue-grey water buffalo, stubby crescent horns, a hibiscus behind the ear
+  carabao: (c, p) => {
+    const HIDE = '#8892a4'
+    const SH = '#3c4254'
+    line(c, [-6.6, -7.4, -8 + p.wag * 0.5, -5.6, -8.2 + p.wag, -3.6], 0.9, HIDE)
+    dab(c, -8.2 + p.wag, -3, 0.8, 1.1, SH)
+    for (const x of [-3.4, 3.4]) line(c, [x, -4, x, -0.9], 1.9, '#5e667a')
+    for (const x of [-4.8, 2]) line(c, [x, -4, x, -0.9], 2, HIDE)
+    for (const x of [-4.8, -3.4, 2, 3.4]) dab(c, x + 0.2, -0.6, 1.1, 0.6, SH)
+    ell(c, -1, -6.2, 6.4, 3.9, HIDE, SH)
+    dab(c, -0.6, -3.4, 3.8, 0.9, '#c4c4cc')
+    lit(c, -2.4, -8.4, 3.2, 1, 'rgba(255,240,220,0.5)')
+    const hy = p.sway * 0.3
+    for (const s of [-1, 1]) shape(c, () => {
+      const x = 5.6 + s * 1.8
+      c.moveTo(x, -11.4 + hy)
+      c.quadraticCurveTo(x + s * 3.6, -11.8 + hy, x + s * 3.4, -15 + hy)
+      c.quadraticCurveTo(x + s * 1.6, -13.2 + hy, x - s * 0.8, -12.6 + hy)
+    }, '#e8dcc4', '#7a6a5c')
+    for (const s of [-1, 1]) ell(c, 5.6 + s * 3.6, -9.8 + hy + (s < 0 ? p.tw * 0.7 : p.tw2 * 0.7), 1.7, 0.9, HIDE, SH, s * 0.35)
+    ell(c, 5.6, -9.2 + hy, 3.1, 3, HIDE, SH)
+    dab(c, 4.8, -11 + hy, 1.4, 0.7, '#aab2c0')
+    const chew = Math.sin(p.t * 4.6)
+    ell(c, 6.4 + chew * 0.15, -7.2 + hy, 2.4, 1.6, '#d8ccc8', '#7a7480')
+    for (const x of [5.6, 7.3]) dab(c, x + chew * 0.15, -7.5 + hy, 0.35, 0.4, SH)
+    line(c, [5.6 + chew * 0.2, -6.4 + hy, 7.2 + chew * 0.2, -6.4 + hy], 0.35, SH, false)
+    softEye(c, 4.5, -9.8 + hy, 0.75, p.happy)
+    softEye(c, 7, -9.8 + hy, 0.75, p.happy)
+    for (let k = 0; k < 5; k++) dab(c, 2.6 + Math.cos(k * 1.257) * 1.2, -12 + hy + Math.sin(k * 1.257) * 1.2, 0.85, 0.85, '#f0506e')
+    dab(c, 2.6, -12 + hy, 0.6, 0.6, '#ffd84a')
+    if (p.happy) blush(c, 4, -8 + hy)
+  },
+  bactrian: (c, p) => {
+    const FUR = '#d8a262'
+    const SH = '#80542e'
+    const WOOL = '#a86e3a'
+    line(c, [-6.4, -9, -8 + p.wag * 0.5, -7, -7.8 + p.wag * 0.8, -4.8], 0.9, FUR)
+    dab(c, -7.8 + p.wag * 0.8, -4.4, 0.8, 1, WOOL)
+    for (const x of [-4.8, 3]) line(c, [x + 1.3, -6, x + 1.3, -0.7], 1.6, SH)
+    for (const x of [-5.6, 2.2]) {
+      line(c, [x, -6, x, -0.7], 1.7, FUR)
+      ell(c, x + 0.3, -0.6, 1.5, 0.8, '#6a4428', '#3a2418')
+    }
+    for (const x of [-4.2, 1.6]) shape(c, () => {
+      c.moveTo(x - 2.7, -10)
+      c.quadraticCurveTo(x - 2, -15.6 + p.sway * 0.1, x + 0.5, -15.8 + p.sway * 0.2)
+      c.quadraticCurveTo(x + 2.5, -14.4, x + 2.9, -10)
+    }, WOOL, SH)
+    ell(c, -1.2, -8.2, 6.4, 3.8, FUR, SH)
+    lit(c, -2.6, -10, 3, 0.9, 'rgba(255,240,206,0.5)')
+    // small blue felt cloth between the humps
+    poly(c, [-2.8, -11.8, 0.2, -11.8, 0.8, -7, -3.4, -7], '#2c78d0', '#173a70')
+    line(c, [-3, -8, 0.6, -8], 0.6, '#f2c650', false)
+    dab(c, -1.3, -9.8, 0.7, 0.7, '#f2c650')
+    // neck with a woolly beard, head
+    const hy = p.sway * 0.25 - p.tw2 * 0.4
+    line(c, [4.4, -8.4, 7.4, -8, 8.6, -11.4, 8.4, -14.6 + hy], 3, FUR)
+    for (const [x, y] of [[5.6, -6.2], [7.2, -6.2], [8.8, -8]] as const) line(c, [x, y - 1, x + 0.2, y + 1.2], 1.2, WOOL, false)
+    ell(c, 9.6, -15.8 + hy, 3.3, 2.3, FUR, SH)
+    ell(c, 11.9, -15 + hy, 1.9, 1.5, '#f0d0a0', '#a07448')
+    dab(c, 13.1, -15.6 + hy, 0.4, 0.4, '#4a2c20')
+    line(c, [11.6, -14.2 + hy, 13, -14.1 + hy], 0.4, '#80542e', false)
+    ell(c, 7.4, -17.8 + hy - p.tw * 0.3, 0.9, 1.3, FUR, SH, -0.4)
+    for (const x of [8, 9.2, 10.2]) line(c, [x, -17.6 + hy, x + 0.8, -19 + hy], 1.1, WOOL, false)
+    softEye(c, 10, -16.4 + hy, 0.7, p.happy)
+    if (p.happy) blush(c, 9.6, -14.7 + hy)
+  },
+  beaver: (c, p) => {
+    const FUR = '#8a5636'
+    const SH = '#4e2c1e'
+    const slap = p.happy ? Math.abs(Math.sin(p.t * 8)) * 3 : p.wag * 0.3
+    shape(c, () => {
+      c.moveTo(-4, -2.4)
+      c.quadraticCurveTo(-7.4, -4.4 - slap, -11.4, -2.8 - slap)
+      c.quadraticCurveTo(-12.4, -1 - slap * 0.8, -10.4, -0.4 - slap * 0.6)
+      c.quadraticCurveTo(-7, 0, -4, -0.8)
+    }, '#5e463e', '#2e201e')
+    for (const k of [0, 1, 2]) line(c, [-10.4 + k * 2, -2.8 - slap * (0.9 - k * 0.25), -9.4 + k * 2, -0.9 - slap * (0.7 - k * 0.2)], 0.35, '#8c6e60', false)
+    ell(c, -0.6, -4.4, 5.4, 4.3, FUR, SH)
+    dab(c, 1.6, -3.4, 2.8, 2.6, '#b88258')
+    lit(c, -1.8, -6.8, 2.6, 1, 'rgba(255,222,170,0.4)')
+    for (const x of [-2.4, 2.4]) ell(c, x, -0.6, 1.8, 0.8, '#4a322c', '#2a1a18')
+    const hy = p.sway * 0.25 - p.tw * 0.3
+    for (const x of [0.8, 4.4]) ell(c, x, -11.2 + hy, 1.1, 1, SH, '#2e1a14')
+    ell(c, 2.8, -8.8 + hy, 3.7, 3.1, FUR, SH)
+    ell(c, 5.2, -7.7 + hy, 2.1, 1.6, '#b88258', '#6e4228')
+    dab(c, 6.6, -8.6 + hy, 0.9, 0.65, '#241816')
+    poly(c, [5, -6.5 + hy, 6.6, -6.5 + hy, 6.3, -4.9 + hy, 5.3, -4.9 + hy], '#f6b85a', '#8a5a1c')
+    softEye(c, 3.7, -9.6 + hy, 0.65, p.happy)
+    line(c, [2, -5, 4.4, -4.2], 1.3, SH)
+    if (p.happy) blush(c, 3.4, -7.6 + hy)
+  },
+  malinois: (c, p) => {
+    const FUR = '#cf955a'
+    const SH = '#8a5a30'
+    line(c, [-5, -3, -8 + p.wag * 0.9, -2.4, -9.6 + p.wag * 1.4, -4.6], 1.6, '#8a5a30')
+    shape(c, () => {
+      c.moveTo(-6, -0.5)
+      c.quadraticCurveTo(-7, -5.4, -2.6, -8)
+      c.quadraticCurveTo(0.4, -10.4, 2.8, -10)
+      c.quadraticCurveTo(4.4, -6, 3.4, -0.5)
+      c.closePath()
+    }, FUR, SH)
+    shape(c, () => {
+      c.moveTo(-5.4, -4.6)
+      c.quadraticCurveTo(-3.4, -8.4, 1, -9.8)
+      c.quadraticCurveTo(-0.4, -6.4, -3.6, -3.8)
+      c.closePath()
+    }, '#6a4630')
+    ell(c, -3, -2.2, 3, 2.2, FUR, SH)
+    for (const x of [1.4, 3]) line(c, [x, -5, x + 0.3, -0.8], 1.4, x === 3 ? FUR : SH)
+    dab(c, 2.6, -6, 1.2, 1.7, 'rgba(250,226,186,0.75)')
+    const hy = p.sway * 0.3 - p.tw2 * 0.4
+    line(c, [1, -8.6, 4.6, -8], 0.9, '#c83a36', false)
+    dab(c, 3.6, -7.4, 0.6, 0.6, '#f0c040')
+    for (const [x, w] of [[2, 1.9], [4.2, 1.8]] as const) poly(c, [x - 0.4, -12.4 + hy, x + 0.2 - p.tw * 0.6, -16.4 + hy, x + w, -12.8 + hy], '#4a3228', '#2a1a16')
+    ell(c, 3.8, -11.6 + hy, 2.8, 2.4, FUR, SH)
+    poly(c, [4.6, -12.2 + hy, 8.6, -10.9 + hy, 8.2, -9.6 + hy, 4.4, -9.6 + hy], '#3a2a26', '#1e1412')
+    dab(c, 8.6, -10.9 + hy, 0.6, 0.5, '#15100e')
+    softEye(c, 4.7, -12.2 + hy, 0.65, p.happy)
+    if (p.happy) ell(c, 7, -8.8 + hy + Math.abs(Math.sin(p.t * 12)) * 0.4, 0.8, 1.1, '#f07a8a', '#c8506a')
+  },
+  // Sparkling violetear (Quito): hovering at a red flower, emerald body, violet ear patch; the wings are only a shimmer
+  hummingbird: (c, p) => {
+    const bob = Math.sin(p.t * 3.2) * 0.7 - (p.happy ? 1.4 : 0)
+    line(c, [6.4, 0, 6, -4, 7.6, -7.6], 0.8, '#4e8a3e')
+    poly(c, [6, -3, 3.4, -4.8, 4, -2.2], '#5a9a46', '#2e5a26')
+    for (const [x, y] of [[8.4, -9.2], [6.8, -9.4], [7.6, -8]] as const) ell(c, x, y, 1.3, 0.95, '#ea3e46', '#8a1424')
+    c.save()
+    c.translate(-1.4, -8.6 + bob)
+    poly(c, [-2.2, 1.4, -6.2, 4.8 + p.wag * 0.4, -5.2, 5.6 + p.wag * 0.4, -3.8, 4.4, -3.4, 5.6, -0.8, 2.4], '#1e6a7a', '#0e3a4a')
+    const f = Math.sin(p.t * 38)
+    for (const [k, a] of [[f, 0.55], [-f * 0.7, 0.32]] as const) {
+      c.fillStyle = `rgba(196,240,232,${a})`
+      c.beginPath()
+      c.ellipse(-2.6, -2 - k * 2.4, 5, 1.5, 0.5 + k * 0.8, 0, TAU)
+      c.fill()
+    }
+    ell(c, 0, 0.4, 2.7, 3.5, '#2aa06a', '#125a44', 0.55)
+    dab(c, 0.8, 0.9, 1.2, 2, 'rgba(150,240,190,0.55)', 0.5)
+    ell(c, 2.2, -3.2, 2.1, 1.9, '#2eae74', '#125a44')
+    dab(c, 1.6, -2.7, 1, 0.65, '#7a48c8')
+    line(c, [4, -3.2, 7.6, -2.6], 0.55, '#2a2228')
+    softEye(c, 2.8, -3.7, 0.5, p.happy)
+    c.restore()
+  },
+  // Reindeer (Skansen): thick winter coat, pale ruff, wide velvet antlers, red woven collar with a bell; noses the snow, flicks an ear
+  reindeer: (c, p) => {
+    const FUR = '#8e7462'
+    const SH = '#5a463c'
+    for (const x of [-4.4, -2.6, 2, 3.8]) {
+      line(c, [x, -5, x, -0.9], 1.3, x === -2.6 || x === 3.8 ? FUR : SH)
+      dab(c, x + 0.2, -0.6, 0.95, 0.55, '#2e2428')
+    }
+    dab(c, -6.2, -7.6 + p.wag * 0.2, 1.1, 0.8, '#f4ece0')
+    ell(c, -0.8, -7, 5.8, 3.4, FUR, SH)
+    lit(c, -1.4, -8.4, 3.2, 0.9, 'rgba(250,232,210,0.4)')
+    const hy = p.sway * 0.4 + p.tw2 * 0.8
+    // antlers behind and before the head
+    const antler = (dx: number, col: string) => {
+      line(c, [4.6 + dx, -13.4 + hy, 3 + dx, -17 + hy, 4.2 + dx, -20.6 + hy, 7 + dx, -22 + hy], 0.95, col)
+      line(c, [3.4 + dx, -18.2 + hy, 0.6 + dx, -20.4 + hy], 0.8, col)
+      line(c, [4 + dx, -20 + hy, 3 + dx, -22.6 + hy], 0.7, col)
+      line(c, [4.2 + dx, -14.4 + hy, 7 + dx, -16 + hy, 7.6 + dx, -17.4 + hy], 0.75, col)
+    }
+    antler(1.4, '#a8845e')
+    ell(c, 3.4, -9, 2.7, 3.4, '#e4d6c4', '#a8927e', 0.4)
+    line(c, [2, -10.6, 5.2, -8.6], 1.2, '#d03a34', false)
+    dab(c, 5, -7.7, 0.75, 0.75, '#f0c244')
+    poly(c, [3.6, -13 + hy, 0.8 - p.tw * 0.7, -13.6 + hy - p.tw * 0.5, 2.8, -11.6 + hy], FUR, SH)
+    ell(c, 6, -11.8 + hy, 3.1, 2, FUR, SH, 0.4)
+    dab(c, 8.4, -10.6 + hy, 1, 0.8, '#5a463c')
+    dab(c, 8.9, -10.7 + hy, 0.5, 0.42, '#241a1c')
+    antler(0, '#d8b48a')
+    softEye(c, 5.6, -12.6 + hy, 0.7, p.happy)
+  },
+  // Shiba (Osaka): round red-and-cream dog in a festival scarf, curled tail; tilts its head, wags in tight little sweeps
+  shiba: (c, p) => {
+    const FUR = '#de8a42'
+    const SH = '#96501e'
+    c.save()
+    c.translate(-5, -8)
+    c.rotate(p.wag * 0.14)
+    ell(c, 0, 0, 2.7, 2.6, FUR, SH)
+    ell(c, 0.6, 0.4, 1.3, 1.2, '#fbeedb', '#c89a6a')
+    c.restore()
+    for (const x of [-4, -2.4, 1.8, 3.4]) line(c, [x, -3.6, x, -0.7], 1.5, x === -2.4 || x === 3.4 ? '#fbeedb' : SH)
+    ell(c, -0.6, -5.4, 5.1, 3.2, FUR, SH)
+    dab(c, 0.6, -3.8, 3, 1.3, '#fbeedb')
+    const hy = p.sway * 0.3 - p.tw2 * 0.5
+    poly(c, [1.4, -7.4, 6, -6.6, 5, -4.4, 3.4, -2.8, 1.6, -4.8], '#2e58b0', '#16306a')
+    dab(c, 3.4, -5, 0.6, 0.6, '#fffaf0')
+    dab(c, 2.4, -6.2, 0.45, 0.45, '#fffaf0')
+    for (const x of [2.2, 5.2]) poly(c, [x - 1, -11.6 + hy, x + 0.2, -14.2 + hy + p.tw * 0.4, x + 1.4, -11.6 + hy], FUR, SH)
+    ell(c, 4, -9.8 + hy, 3.4, 3, FUR, SH)
+    ell(c, 5.6, -8.9 + hy, 2.1, 1.7, '#fff4e4', '#d0a884')
+    dab(c, 7.4, -9.3 + hy, 0.55, 0.45, '#20161a')
+    dab(c, 3.4, -11.4 + hy, 0.5, 0.35, '#fff4e4')
+    softEye(c, 4, -10.2 + hy, 0.7, p.happy)
+    if (p.happy) ell(c, 6.4, -7.4 + hy + Math.abs(Math.sin(p.t * 12)) * 0.4, 0.75, 1, '#f07a8a', '#c8506a')
+    blush(c, 3.2, -8.8 + hy)
+  },
 }
 
 /** bilinmeyen dost: sarı civciv */
@@ -2614,7 +3078,7 @@ const unknownFriend: FriendPainter = (c, p) => {
 }
 
 /** dostların boyu (kalbin çıkacağı yer) */
-const FRIEND_TOP: Record<string, number> = { yak: 14.5, camel: 21, flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, highland: 13, honu: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14, oryx: 26 }
+const FRIEND_TOP: Record<string, number> = { yak: 14.5, camel: 21, flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, highland: 13, honu: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14, oryx: 26, malinois: 16, marmot: 15, beaver: 13, bactrian: 20, carabao: 16, zebu: 17, hummingbird: 14, reindeer: 22, shiba: 13 }
 
 function heart(c: Ctx, x: number, y: number, s: number) {
   c.save()
@@ -6739,6 +7203,317 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     lit(c, -5.4, 1.4, 0.8, 3.4, 'rgba(255,255,255,0.7)')
     c.restore()
   },
+  // Stockholm: a kanelbulle: one long dough ribbon rolled in a spiral, cinnamon in the seams, pearl sugar on top, on a pleated paper
+  stokholm: (c) => {
+    c.save()
+    c.scale(0.8, 0.8)
+    poly(c, [-9, 3.4, -7.6, 7, -5, 8, 5, 8, 7.6, 7, 9, 3.4], '#f4efe2', '#8a7a66')
+    for (const x of [-6, -3, 0, 3, 6]) line(c, [x, 5, x * 0.9, 7.8], 0.35, '#c8bca4', false)
+    ell(c, 0, 0.4, 8.6, 7, '#d08a3e', '#6a3410')
+    ell(c, 0, -0.8, 7.8, 5.9, '#eab062')
+    const turn = (w: number, col: string, off: number) => {
+      const pts: number[] = []
+      for (let k = 0; k <= 34; k++) {
+        const a = k * 0.42 + 0.6
+        const r = 7.4 - k * 0.2 + off
+        pts.push(Math.cos(a) * r, -0.7 + Math.sin(a) * r * 0.76)
+      }
+      line(c, pts, w, col, false)
+    }
+    turn(1.25, '#8a4218', 0)
+    turn(0.45, '#fbd898', -0.9)
+    for (const [x, y] of [[-5, -3], [-2.4, -4.8], [1.2, -5], [4.4, -3.2], [5.6, 0.2], [2.4, -1.6], [-1.4, -1.8], [-4.4, 0.6], [-1.8, 2.4], [2, 2.6], [0.4, 0.2]] as const) ell(c, x, y, 0.75, 0.62, '#fffdf4', '#a8a08c')
+    if (!halo) lit(c, -4.4, -3.8, 2.4, 1, 'rgba(255,248,214,0.55)')
+    c.restore()
+  },
+  // Brussels: a deep rectangular waffle with powdered sugar, a strawberry and a curl of cream
+  bruksel: (c) => {
+    c.save()
+    c.rotate(-0.12)
+    c.scale(0.76, 0.76)
+    c.translate(0, 1.6)
+    poly(c, [-8.6, -4.4, 8.6, -4.4, 9, 6.4, -9, 6.4], '#b0682a', '#5a2c0e')
+    poly(c, [-8.6, -5.6, 8.6, -5.6, 8.8, 4.8, -8.8, 4.8], '#eaae56', '#7a4214')
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) {
+      const x = -7.6 + i * 3.1
+      const y = -4.6 + j * 3
+      poly(c, [x, y, x + 2.4, y, x + 2.4, y + 2.2, x, y + 2.2], '#b87430')
+      poly(c, [x + 0.7, y + 0.7, x + 2.4, y + 0.7, x + 2.4, y + 2.2, x + 0.7, y + 2.2], '#d8944a')
+    }
+    // drifts of sugar, soft and uneven
+    for (const [x, y, rx, ry] of [[-4.4, -3.4, 3.2, 1.3], [1.4, -1.4, 3.6, 1.4], [5.6, 2, 2.2, 1.1], [-5.6, 2.8, 2.2, 1]] as const) dab(c, x, y, rx, ry, 'rgba(255,253,246,0.8)')
+    ell(c, 3.4, -5.6, 3.8, 2.4, '#fffaf0', '#a89a88')
+    ell(c, 2.8, -7.4, 2.4, 1.7, '#fffdf8', '#b8aa98')
+    shape(c, () => {
+      c.moveTo(-0.2, -7.4)
+      c.quadraticCurveTo(-4.6, -9.4, -4.8, -5.8)
+      c.quadraticCurveTo(-3.8, -2.8, -1.6, -2.4)
+      c.quadraticCurveTo(0.8, -4, -0.2, -7.4)
+    }, '#e23a38', '#7a1220')
+    poly(c, [-3.8, -8.4, -2.2, -7.2, -0.2, -8.2, -1.6, -9.6, -2.4, -10.6], '#4e9a42', '#1e4a1c')
+    for (const [x, y] of [[-3.2, -6], [-1.6, -5.4], [-2.6, -4.2]] as const) dab(c, x, y, 0.3, 0.42, '#ffe28a')
+    if (!halo) lit(c, -6.8, -4.8, 1.8, 0.5, 'rgba(255,246,210,0.6)')
+    c.restore()
+  },
+  // Zurich: a red enamel caquelon of melted cheese on its burner, a long fork with a dripping bread cube, a curl of steam
+  zurih: (c) => {
+    c.save()
+    c.scale(0.68, 0.68)
+    c.translate(-1.8, 2)
+    poly(c, [-5, 7.6, 4.6, 7.6, 5.6, 9, -6, 9], '#6a5648', '#2a1e1a')
+    shape(c, () => {
+      c.moveTo(-1.8, 7.2)
+      c.quadraticCurveTo(-1.8, 4.8, 0, 3.8)
+      c.quadraticCurveTo(1.6, 5, 1.4, 7.2)
+    }, '#ffb43c', '#c8541e')
+    line(c, [7, -1.2, 12.4, -2.4], 2.5, '#c23330')
+    shape(c, () => {
+      c.moveTo(-8.6, -2.4)
+      c.quadraticCurveTo(-9, 5.4, -4.4, 5.8)
+      c.lineTo(4.4, 5.8)
+      c.quadraticCurveTo(8.8, 5.4, 8.4, -2.4)
+    }, '#dc3e38', '#6a1218')
+    poly(c, [2.8, 1, 7.4, -1, 6.4, 4, 3.6, 5.2], 'rgba(110,16,28,0.4)')
+    ell(c, -0.1, -2.6, 8.6, 2.7, '#a82a2c', '#6a1218')
+    ell(c, -0.1, -2.6, 7.2, 1.95, '#ffdc78', '#c88a2c')
+    dab(c, -2.8, -3, 2.4, 0.6, '#fff4bc')
+    for (const [x, y] of [[1, -2], [3.6, -2.8], [-4.6, -2]] as const) ell(c, x, y, 0.6, 0.4, '#f0bc50', '#c88a2c')
+    line(c, [3.6, -7.4, 11, -13.6], 0.9, '#c8ccd4')
+    line(c, [9, -11.9, 11.6, -14.1], 1.7, '#6a4028')
+    shape(c, () => {
+      c.moveTo(-1.4, -9.4)
+      c.lineTo(3.6, -10.4)
+      c.lineTo(4.6, -6)
+      c.quadraticCurveTo(3.6, -3.6, 2.4, -5.2)
+      c.quadraticCurveTo(1.4, -2.4, 0.4, -4.8)
+      c.lineTo(-0.6, -5.4)
+    }, '#ffd464', '#a86a1c')
+    poly(c, [-1.2, -9.6, 3.4, -10.6, 4, -8, -0.8, -7.2], '#d89a54', '#8a5424')
+    if (!halo) {
+      lit(c, -5.8, 0.6, 1, 2.2, 'rgba(255,220,206,0.7)')
+      for (const x of [-6, -3.6]) line(c, [x, -6, x + 1, -7.8, x - 0.2, -9.6, x + 0.8, -11.2], 0.7, 'rgba(255,255,250,0.6)', false)
+    }
+    c.restore()
+  },
+  // Quito: a broken tablet of dark chocolate slipping out of its gold foil, an opened cacao pod with white beans beside it
+  kito: (c) => {
+    c.save()
+    c.scale(0.7, 0.7)
+    c.translate(-1.8, 0.6)
+    c.save()
+    c.rotate(-0.24)
+    poly(c, [-7, -8.8, 4.2, -8.8, 4.6, -5, 3.2, -3.4, 4.8, -1.4, 4.4, 3, -7, 3], '#5a2e1c', '#220e08')
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+      const x = -6.3 + i * 3.5
+      const y = -8.1 + j * 3.7
+      poly(c, [x, y, x + 2.9, y, x + 2.9, y + 3, x, y + 3], '#7a452a')
+      line(c, [x + 0.2, y + 2.8, x + 0.2, y + 0.2, x + 2.7, y + 0.2], 0.4, '#b87a50', false)
+    }
+    // the foil: torn zigzag edge, creases
+    poly(c, [-7.8, 1.4, -5.8, 0, -4, 1.6, -2, -0.2, 0, 1.6, 2, 0, 4, 1.4, 5.4, 0.4, 5.4, 8.4, -7.8, 8.4], '#f0c040', '#7a5210')
+    poly(c, [-7.8, 4, 5.4, 4, 5.4, 6.8, -7.8, 6.8], '#c8303a')
+    for (const x of [-5, -1, 3]) line(c, [x, 1.8, x + 0.8, 3.8], 0.4, '#fff0b0', false)
+    dab(c, -1.2, 5.4, 1.4, 1, '#f8dc8a')
+    c.restore()
+    shape(c, () => {
+      c.moveTo(3.6, 7.6)
+      c.quadraticCurveTo(4.4, 0.4, 9.6, -2.4)
+      c.quadraticCurveTo(12.4, 2.4, 9.2, 6.4)
+      c.quadraticCurveTo(6.6, 8.8, 3.6, 7.6)
+    }, '#d8782a', '#6a2c0c')
+    shape(c, () => {
+      c.moveTo(5, 6.6)
+      c.quadraticCurveTo(5.4, 1.4, 9.2, -0.6)
+      c.quadraticCurveTo(10.8, 2.8, 8.4, 5.6)
+      c.quadraticCurveTo(6.8, 7.2, 5, 6.6)
+    }, '#f8e8cc', '#a8804e')
+    for (const [x, y] of [[8.6, 1.2], [7.2, 2.8], [8.6, 3.4], [6.4, 5]] as const) ell(c, x, y, 1.05, 0.8, '#fffaf0', '#8a5a3a')
+    c.restore()
+  },
+  // Toronto: a butter tart: fluted golden crust, glossy caramel filling with two raisins and one drip
+  toronto: (c) => {
+    c.save()
+    c.scale(0.8, 0.8)
+    c.translate(0, 0.8)
+    shape(c, () => {
+      c.moveTo(-9, -1.8)
+      c.lineTo(-6, 6.6)
+      c.quadraticCurveTo(0, 8.4, 6, 6.6)
+      c.lineTo(9, -1.8)
+    }, '#d89a4e', '#6e3c14')
+    for (let k = -3; k <= 3; k++) {
+      line(c, [k * 2.5, 0.8, k * 1.75, 6.6], 0.8, '#a86628', false)
+      if (!halo) line(c, [k * 2.5 - 0.8, 0.8, k * 1.75 - 0.6, 6.2], 0.5, 'rgba(255,232,176,0.65)', false)
+    }
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * TAU
+      ell(c, Math.cos(a) * 8.6, -2.6 + Math.sin(a) * 3.6, 1.9, 1.5, k > 6 ? '#e8b468' : '#f2c680', '#8a5220')
+    }
+    ell(c, 0, -2.6, 8, 3.3, '#eab868')
+    ell(c, 0, -2.7, 6.9, 2.7, '#b05a1c', '#6e300c')
+    dab(c, -0.2, -3, 6.2, 2.1, '#d87e2a')
+    shape(c, () => {
+      c.moveTo(3.4, -0.8)
+      c.quadraticCurveTo(4, 3.4, 5, 3.6)
+      c.quadraticCurveTo(6.4, 3.2, 5.8, -1.6)
+    }, '#d0742a', '#7a3810')
+    for (const [x, y] of [[-2, -2], [2.6, -3.4]] as const) {
+      ell(c, x, y, 1.3, 0.9, '#5a2a2a', '#2e1216')
+      dab(c, x - 0.4, y - 0.3, 0.4, 0.2, '#b07a70')
+    }
+    if (!halo) {
+      dab(c, -2.8, -4, 2.4, 0.55, 'rgba(255,246,206,0.9)')
+      dab(c, 0.8, -4.4, 0.7, 0.3, 'rgba(255,246,206,0.9)')
+    }
+    c.restore()
+  },
+  lapaz: (c) => {
+    // salteña: golden juicy turnover, braided seam along the top, a bite open at the right end with steam
+    c.save()
+    c.scale(0.77, 0.77)
+    c.rotate(-0.12)
+    shape(c, () => {
+      c.moveTo(-9.4, 2.6)
+      c.quadraticCurveTo(-9.6, -4.4, -0.6, -5.8)
+      c.quadraticCurveTo(7, -5.4, 9, 1)
+      c.quadraticCurveTo(8.4, 5.6, 0, 6)
+      c.quadraticCurveTo(-8, 6, -9.4, 2.6)
+    }, '#eda53e', '#8a4418')
+    dab(c, -0.6, 3.6, 6.4, 1.6, 'rgba(176,84,24,0.4)')
+    dab(c, -3, -0.4, 4, 2.4, 'rgba(255,214,120,0.65)')
+    for (const [x, y] of [[-5, 1.6], [-1, 2.6], [2.6, 0.4], [-2.4, -1.4]] as const) dab(c, x, y, 0.8, 0.5, 'rgba(168,78,22,0.6)')
+    // braid: plump overlapping twists
+    for (let k = 0; k < 9; k++) {
+      const u = k / 8
+      const x = -8.6 + u * 14.6
+      const y = 0.4 - Math.sin(0.35 + u * 2.35) * 6.6
+      ell(c, x, y, 1.9, 1.35, k % 2 ? '#f8c464' : '#f2b04a', '#8a4418', -0.7 + u * 1.5)
+    }
+    // the open end: dark juicy filling with peas, potato, an olive
+    ell(c, 7.2, 0.8, 2.3, 3.5, '#a8441e', '#5a1c10', 0.24)
+    for (const [x, y, col] of [[6.6, -0.8, '#8ac04a'], [7.8, 0.6, '#ffe2a0'], [6.8, 2.2, '#8ac04a'], [7.9, 2.5, '#4a3040']] as const) dab(c, x, y, 0.8, 0.75, col)
+    if (!halo) {
+      dab(c, -4.6, -2.6, 2, 0.6, 'rgba(255,250,220,0.9)', -0.5)
+      line(c, [7.6, -4.4, 8.6, -6, 7.6, -7.4, 8.6, -9], 0.8, 'rgba(255,255,255,0.75)', false)
+    }
+    c.restore()
+  },
+  // Osaka: takoyaki: six browned balls in a folded paper boat, brown sauce, mayo zigzag, aonori flecks, dancing bonito, one pick
+  osaka: (c) => {
+    c.save()
+    c.scale(0.74, 0.74)
+    c.translate(0, 1.6)
+    poly(c, [-10.4, 0.6, 10.4, 0.6, 7.8, 7.2, -7.8, 7.2], '#f6e6c4', '#7a5a36')
+    poly(c, [-10.4, 0.6, -7.8, 7.2, -5.6, 7.2, -7.4, 2], '#d8bc8a')
+    line(c, [-6.6, 5, 6.6, 5], 0.9, '#d8483a', false)
+    for (const [x, y] of [[-4.8, -3.4], [0, -4], [4.8, -3.4], [-6.4, 0.4], [-0.2, 0.2], [6.2, 0.4]] as const) {
+      ell(c, x, y, 3.2, 3, '#d8904a', '#6a3412')
+      ell(c, x + 0.1, y - 0.9, 2.5, 1.6, '#7a3a18')
+      dab(c, x - 1.1, y - 1.6, 0.8, 0.45, 'rgba(255,226,180,0.8)')
+    }
+    line(c, [-7.4, -0.8, -5.4, -2.6, -3.8, -0.6, -1.6, -3, 0.6, -0.6, 2.8, -3, 4.6, -0.6, 7.4, -1.6], 0.75, '#fff6da', false)
+    for (const [x, y] of [[-6, -4.6], [-3.6, -5], [0.8, -5.8], [4, -4.8], [6, -3.8], [-1.4, -1], [3.4, 0]] as const) dab(c, x, y, 0.45, 0.3, '#3e8a3e')
+    poly(c, [-3.8, -6, -1.6, -9, -0.4, -7.4, -2.2, -5.6], '#eeb48c', '#a8603e')
+    poly(c, [1.4, -6, 2.4, -9.8, 4.2, -8.6, 3, -6], '#f6c8a4', '#a8603e')
+    line(c, [5.6, -3.4, 10, -11.4], 0.8, '#e8c88a')
+    if (!halo) lit(c, -6, 3, 2.2, 0.7, 'rgba(255,255,240,0.5)')
+    c.restore()
+  },
+  ulanbator: (c) => {
+    c.save()
+    c.scale(0.77, 0.77)
+    // aaruul: three pressed curd cakes with a woven pattern on a carved wooden tray, a blue silk corner
+    poly(c, [4, 3.6, 9.6, 3, 9, 6.4, 7.2, 5.4, 5.6, 7.2], '#2c78d0', '#173a70')
+    ell(c, 0, 4, 9.4, 3, '#a8663a', '#4e2a18')
+    ell(c, 0, 3.4, 7.8, 2.1, '#7e4628', '#4e2a18')
+    for (const k of [-1, 1]) line(c, [k * 8.6, 4.6, k * 6.6, 6], 0.6, '#e0a862', false)
+    const cake = (x: number, y: number, r: number, rot: number) => {
+      c.save()
+      c.translate(x, y)
+      c.rotate(rot)
+      shape(c, () => c.roundRect(-r, -r * 0.62, r * 2, r * 1.5, r * 0.4), '#d8c29a', '#7e6238')
+      shape(c, () => c.roundRect(-r, -r * 0.92, r * 2, r * 1.3, r * 0.42), '#fff4d8', '#a88a5a')
+      for (const q of [-0.45, 0, 0.45]) {
+        line(c, [q * r * 1.5 - 0.7, -r * 0.66, q * r * 1.5 + 0.7, r * 0.1], 0.5, '#cfae74', false)
+        line(c, [q * r * 1.5 + 0.7, -r * 0.66, q * r * 1.5 - 0.7, r * 0.1], 0.5, '#cfae74', false)
+      }
+      dab(c, -r * 0.5, -r * 0.7, r * 0.36, r * 0.12, 'rgba(255,255,255,0.95)')
+      c.restore()
+    }
+    cake(-3.7, 0.9, 3.8, -0.06)
+    cake(3.7, 0.9, 3.8, 0.08)
+    cake(0, -4.2, 4, -0.03)
+    c.restore()
+  },
+  manila: (c) => {
+    c.save()
+    c.translate(0, 1.6)
+    c.scale(0.55, 0.55)
+    // halo-halo: tall flared glass, layers of beans, green jelly, custard and shaved ice, purple yam scoop, long spoon
+    ell(c, 0, 9, 5.4, 1.5, '#cfe6ee', '#6a8a9c')
+    poly(c, [-1.2, 6.6, 1.2, 6.6, 1.6, 9, -1.6, 9], '#e6f4f8', '#6a8a9c')
+    line(c, [3.4, -5, 7.6, -13], 1.2, '#aab4c2')
+    ell(c, 8, -13.6, 1.4, 2, '#d8e0ea', '#6a7488', 0.45)
+    shape(c, () => {
+      c.moveTo(-6.4, -5)
+      c.lineTo(6.4, -5)
+      c.quadraticCurveTo(5.8, 4, 2.4, 7)
+      c.lineTo(-2.4, 7)
+      c.quadraticCurveTo(-5.8, 4, -6.4, -5)
+    }, '#f4fbff', '#6a8a9c')
+    poly(c, [-4.2, 4, 4.2, 4, 2.2, 6.4, -2.2, 6.4], '#a03c34')
+    for (const [x, y] of [[-2.4, 4.9], [0.2, 5.4], [2.3, 4.8]] as const) dab(c, x, y, 0.9, 0.6, '#d8685a')
+    poly(c, [-5.2, 1.2, 5.2, 1.2, 4.3, 3.8, -4.3, 3.8], '#48b070')
+    for (const x of [-3, -0.4, 2.2]) poly(c, [x - 0.8, 1.7, x + 0.8, 1.7, x + 0.8, 3.2, x - 0.8, 3.2], '#90e0a0')
+    poly(c, [-5.8, -1.4, 5.8, -1.4, 5.3, 1, -5.3, 1], '#ffca4c')
+    line(c, [-5.2, -1, 5.2, -1], 0.6, '#ffeaa8', false)
+    // ice heap
+    for (const [x, y, r] of [[-4, -5.4, 2.8], [4, -5.4, 2.8], [0, -6.4, 3.8]] as const) ell(c, x, y, r, r * 0.8, '#eaf8ff', '#9cc0d4')
+    ell(c, -0.6, -9.4, 4, 3.4, '#9a5cc8', '#4c2470')
+    lit(c, -1.8, -10.8, 1.7, 0.9, 'rgba(255,240,255,0.75)')
+    for (const [x, y] of [[1.4, -8], [-2.8, -7.8], [0, -7.2]] as const) dab(c, x, y, 0.6, 0.4, '#7a3ca8')
+    poly(c, [1.8, -11.4, 5.6, -11, 4.8, -8.4, 1.8, -8.8], '#ffd05c', '#a8701e')
+    ell(c, -3.6, -11.8, 1.3, 1.3, '#e83c48', '#7a1a28')
+    line(c, [-3.4, -13, -2.2, -14.6], 0.5, '#4a7a3a', false)
+    line(c, [-4.8, -3.6, -3.8, 3], 0.8, 'rgba(255,255,255,0.85)', false)
+    c.restore()
+  },
+  siemreap: (c) => {
+    c.save()
+    c.translate(-0.6, 0)
+    c.scale(0.64, 0.64)
+    // palm sugar: a little round box woven of palm leaf, lid leaning on it, golden-brown discs inside and one in front
+    ell(c, 0, 7.4, 8.6, 1.6, 'rgba(60,34,24,0.28)')
+    // lid behind, tilted
+    c.save()
+    c.translate(6, -2.4)
+    c.rotate(0.42)
+    ell(c, 0, 0, 3.4, 7.4, '#8cb04c', '#3c5a26')
+    ell(c, -0.6, 0, 2.4, 5.8, '#b8d070')
+    for (const y of [-3.6, -1.2, 1.2, 3.6]) line(c, [-2.6, y, 1.4, y + 0.6], 0.5, '#6a9038', false)
+    c.restore()
+    shape(c, () => {
+      c.moveTo(-8, -2)
+      c.lineTo(-7.2, 6)
+      c.quadraticCurveTo(-1.4, 8.6, 4.4, 6)
+      c.lineTo(5.2, -2)
+    }, '#a8c85c', '#3c5a26')
+    // weave: two tones in a chequer
+    for (let k = 0; k < 6; k++) for (let j = 0; j < 3; j++) if ((k + j) % 2) poly(c, [-7.2 + k * 2, -0.2 + j * 2.2, -5.3 + k * 2, 0 + j * 2.2, -5.3 + k * 1.96, 2 + j * 2.1, -7.1 + k * 1.96, 1.8 + j * 2.1], j === 1 ? '#7ea844' : '#8cb44c')
+    line(c, [-7.4, 5.4, -1.4, 7.4, 4.6, 5.4], 0.7, '#e4e89a', false)
+    ell(c, -1.4, -2, 6.6, 2.3, '#54702e', '#3c5a26')
+    const disc = (x: number, y: number, r: number) => {
+      ell(c, x, y + 1.3, r, r * 0.46, '#9a5420', '#54280e')
+      ell(c, x, y, r, r * 0.46, '#e8a03c', '#54280e')
+      ell(c, x - r * 0.1, y - 0.1, r * 0.7, r * 0.28, '#ffc860')
+      line(c, [x - r * 0.6, y - 0.4, x - r * 0.1, y - r * 0.32], 0.5, '#fff2c0', false)
+    }
+    disc(-1.6, -2.6, 5)
+    disc(-1.2, -5, 4.8)
+    disc(-1.8, -7.4, 4.6)
+    disc(6.6, 5.6, 4)
+    c.restore()
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */
@@ -6849,29 +7624,55 @@ export { PORTAL_COLORS, drawPortal } from './portalDraw'
  * Gizli köprü taşı (karonun sol üstü (x, y), ekran pikseli, karo 16 birim). Sandık açılmadan: soluk kesik hatlı hayalet;
  * açılınca: boyalı yassı taş (sol üstten ışık, sağ altta serin gölge). k (0..1): belirme anı (açılınca yumuşakça dolar).
  */
-export function drawBridgeStone(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, k: number): void {
+export function drawBridgeStone(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, k: number, planks = false): void {
   begin(c, x, y, sc)
   try {
     if (k <= 0) {
       // hayalet: kesik hat, saatle hafifçe nabız atar
       c.globalAlpha = 0.32 + Math.sin(t * 2 + x * 0.01) * 0.08
       c.setLineDash([1.6, 1.4])
+      c.beginPath()
+      c.roundRect(1, 1, 14, 14, 2.4)
       c.strokeStyle = '#f2e6c8'
-      c.lineWidth = 0.7
-      c.strokeRect(1, 1, 14, 14)
+      c.lineWidth = 0.9
+      c.stroke()
       c.setLineDash([])
       c.globalAlpha = 1
       return
     }
     c.globalAlpha = Math.min(1, k)
-    poly(c, [0.4, 0.6, 15.6, 0.6, 15.6, 15.4, 0.4, 15.4], '#c2a77a', '#7e6444')
-    // yürünen üst kenarda açık ışık bandı, ortada harç çizgisi
-    poly(c, [0.6, 0.8, 15.4, 0.8, 15.4, 3, 0.6, 3], '#e6d2a6')
-    line(c, [0.8, 8.6, 15.2, 8.6], 0.45, '#8a6e4a', false)
-    line(c, [8, 3, 8, 8.6], 0.45, '#8a6e4a', false)
-    line(c, [4.5, 8.6, 4.5, 15], 0.45, '#8a6e4a', false)
-    line(c, [12, 8.6, 12, 15], 0.45, '#8a6e4a', false)
-    dab(c, 3.4, 5.4, 2, 0.8, 'rgba(255,248,220,0.35)')
+    if (planks) {
+      // lacquered timber deck (Binondo): two boards, a red rail beam under them, gilded nail heads
+      poly(c, [0, 0.4, 16, 0.4, 16, 6.4, 0, 6.4], '#d8944e', '#5e3020')
+      line(c, [0.4, 1.1, 15.6, 1.1], 1, '#ffe0a4', false)
+      line(c, [8, 1.8, 8, 6], 0.7, '#7a4428', false)
+      for (const q of [2.6, 13.4]) dab(c, q, 3.8, 0.8, 0.8, '#ffd45a')
+      poly(c, [0, 6.8, 16, 6.8, 16, 10.6, 0, 10.6], '#c8382e', '#5a1820')
+      poly(c, [3, 11, 13, 11, 8, 15.2], '#b02e2c', '#5a1820')
+      c.globalAlpha = 1
+      return
+    }
+    // yuvarlak köşeli sıcak taş: üst kenarda ışık, sağ altta gölge, ortada kabartma baklava
+    c.beginPath()
+    c.roundRect(0.4, 0.4, 15.2, 15.2, 2.2)
+    c.fillStyle = '#c2a77a'
+    c.fill()
+    c.fillStyle = 'rgba(90,54,40,0.22)'
+    c.beginPath()
+    c.roundRect(0.8, 11.4, 14.4, 3.8, 1.8)
+    c.roundRect(12.8, 1.4, 2.4, 13, 1.2)
+    c.fill()
+    c.fillStyle = '#ecd9ae'
+    c.beginPath()
+    c.roundRect(0.9, 0.9, 14.2, 2.5, 1.2)
+    c.fill()
+    poly(c, [8, 5.2, 11.2, 8.4, 8, 11.6, 4.8, 8.4], '#a98c5e', '#8a6e4a')
+    line(c, [5.2, 8.2, 8, 5.4], 0.6, 'rgba(255,240,205,0.7)', false)
+    c.strokeStyle = '#7e6444'
+    c.lineWidth = 0.8
+    c.beginPath()
+    c.roundRect(0.4, 0.4, 15.2, 15.2, 2.2)
+    c.stroke()
     c.globalAlpha = 1
   } finally {
     end(c)
@@ -6914,10 +7715,150 @@ export function drawVehicle(
     else if (opt.city === 'semerkant') drawSemerkantArba(c, t, w, opt.wire, opt.moving, busy, opt.dir)
     else if (opt.city === 'bangkok') drawBangkokRide(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'tokyo') drawShinkansenTokyo(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'stokholm') drawBlueLineStockholm(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'zurih' || opt.city === 'toronto') drawStreetcar(c, t, w, opt.wire, busy, opt.dir, STREETCAR[opt.city])
+    else if (opt.city === 'manila') drawJeepney(c, t, w, opt.wire, opt.moving, opt.ready, opt.dir)
+    else if (opt.city === 'ulanbator') drawHorses(c, t, w, opt.wire, opt.moving, opt.ready, opt.dir)
     else drawTram(c, t, w, opt.wire, busy)
   } finally {
     end(c)
   }
+}
+
+/**
+ * Naadam's ride (Ulan Batur, in place of the tram): two sturdy horses one behind the other, joined by one long felt cloth that is the deck.
+ * They stand and paw while waiting, gallop on the line's clock; a pennant post marks each end of the run. No wire, no rail.
+ */
+function drawJeepney(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, ready: boolean, dir: 1 | -1) {
+  // stop posts: a pole with a round sign, a jeepney-coloured band and a bench; no rail and no wire
+  for (const [px, col] of [[wire[0] - 6, '#e8506a'], [wire[1] + 6, '#2f9aa8']] as const) {
+    line(c, [px, 16, px, -24], 1.4, '#5a5460')
+    ell(c, px, -27, 4.6, 4.6, col, '#3a2430')
+    ell(c, px, -27, 3, 3, '#fff0cc')
+    poly(c, [px - 1.8, -27.4, px + 1.8, -27.4, px + 1.8, -25.6, px - 1.8, -25.6], col)
+    line(c, [px - 1.4, -28.6, px + 1.4, -28.6], 0.7, col, false)
+  }
+  // the lane: thin planks at street level, faint so it never reads as a floor
+  c.globalAlpha = 0.5
+  line(c, [wire[0], 16.6, wire[1], 16.6], 0.9, '#8a6a4a', false)
+  c.setLineDash([5, 4])
+  line(c, [wire[0], 17.8, wire[1], 17.8], 0.7, '#5a4434', false)
+  c.setLineDash([])
+  c.globalAlpha = 1
+  c.save()
+  if (dir < 0) {
+    c.translate(w, 0)
+    c.scale(-1, 1)
+  }
+  const jig = moving ? Math.sin(t * 30) * 0.25 : ready ? Math.sin(t * 44) * 0.2 : 0
+  if (moving) for (let k = 0; k < 3; k++) {
+    const u = (t * 1.6 + k / 3) % 1
+    dab(c, -3 - u * 13, 13 - u * 4, 1.4 + u * 2.6, 1.1 + u * 2, `rgba(214,206,200,${(0.4 * (1 - u)).toFixed(2)})`)
+  }
+  for (const wx of [9, w - 7]) {
+    ell(c, wx, 12.8, 3.5, 3.5, '#3a3440', '#1c1822')
+    ell(c, wx, 12.8, 1.7, 1.7, '#e4e8ee', '#6a7080')
+    const a = moving ? t * 16 : 0.4
+    line(c, [wx - Math.cos(a) * 1.4, 12.8 - Math.sin(a) * 1.4, wx + Math.cos(a) * 1.4, 12.8 + Math.sin(a) * 1.4], 0.5, '#6a7080', false)
+  }
+  c.translate(0, jig)
+  // long cabin, open window band with passengers' heads, chrome bonnet
+  poly(c, [0.6, 1.6, w - 9, 1.6, w - 8, 6.4, w + 0.4, 7.2, w + 1.6, 12.6, w - 2.4, 12.6, w - 11.4, 12.6, 13.4, 12.6, 4.6, 12.6, 0, 12.6], '#e83c4c', '#5a1626')
+  poly(c, [2.4, 2.8, w - 11, 2.8, w - 10, 6.4, 2.4, 6.4], '#3c3040')
+  for (let k = 0; k < 5; k++) {
+    const x = 5.4 + k * 5.9
+    dab(c, x, 5.4, 1.5, 1.7, ['#8a5a3c', '#a87048', '#7c4e34', '#a87048', '#8a5a3c'][k])
+    dab(c, x, 4.4, 1.6, 0.9, ['#2a1c20', '#f0c050', '#2a1c20', '#48a8a0', '#2a1c20'][k])
+  }
+  for (let k = 0; k < 6; k++) line(c, [2.6 + k * 6, 2.4, 2.6 + k * 6, 6.8], 0.8, '#f8f4ea', false)
+  // painted side: sunrise, waves, stars
+  poly(c, [1, 7, w - 11, 7, w - 11, 8.2, 1, 8.2], '#ffd24a')
+  for (let k = 0; k < 4; k++) {
+    const x = 16.4 + k * 5
+    poly(c, [x - 2.2, 11.8, x, 8.8, x + 2.2, 11.8], k % 2 ? '#ffd24a' : '#38b0b8')
+    dab(c, x + 2.5, 9.4, 0.7, 0.7, '#fff6dc')
+  }
+  line(c, [14, 12.2, w - 12, 12.2], 0.8, '#38b0b8', false)
+  poly(c, [w - 9.4, 7.4, w + 0.6, 7.9, w + 1.2, 10, w - 9.4, 9.8], '#e8eef4', '#7a8494')
+  line(c, [w - 8.6, 8, w, 8.3], 0.6, '#ffffff', false)
+  for (let k = 0; k < 3; k++) line(c, [w + 0.2 - k * 1.1, 10.4, w + 0.4 - k * 1.1, 12.2], 0.6, '#e8eef4', false)
+  ell(c, w + 0.8, 9.6, 1.4, 1.5, moving || ready ? '#fff4b0' : '#f0e4c0', '#7a8494')
+  if (moving || ready) dab(c, w + 5, 9.8, 4.4, 1.7, 'rgba(255,240,170,0.3)')
+  // trumpet and mirror on the bonnet
+  line(c, [w - 5, 7.4, w - 4.4, 5.2, w - 2, 4.8], 0.8, '#d4dce6')
+  line(c, [w - 8.6, 6.4, w - 6.6, 4], 0.7, '#d4dce6')
+  // roof: the walked line, with fringe
+  poly(c, [-1, -0.2, w + 1, -0.2, w + 0.4, 2.2, -0.4, 2.2], '#38b0b8', '#184a58')
+  line(c, [-0.4, 0.4, w + 0.4, 0.4], 0.9, '#fff4d0', false)
+  for (let k = 0; k < 12; k++) dab(c, 2 + k * ((w - 4) / 11), 2.4, 1, 0.8, ['#ffd24a', '#e83c4c', '#fff6dc'][k % 3])
+  if (ready && Math.sin(t * 14) > 0) line(c, [0, 0.4, w, 0.4], 1.1, '#fffbe0', false)
+  c.restore()
+}
+
+function drawHorses(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, ready: boolean, dir: 1 | -1) {
+  for (const [px, col] of [[wire[0] - 6, '#e8b83a'], [wire[1] + 6, '#2c78d0']] as const) {
+    line(c, [px, 10, px, -34], 1.4, '#8a5a34')
+    dab(c, px, -35, 1.4, 1.4, '#f2c650')
+    const f = Math.sin(t * 5 + px) * 1.4
+    poly(c, [px, -33, px + 8, -32 + f * 0.5, px + 16, -28 + f, px + 8, -26.4 + f * 0.6, px, -25], col, '#3a2a3a')
+    line(c, [px + 1, -29, px + 10, -28.4 + f * 0.6], 0.8, 'rgba(255,246,222,0.8)', false)
+  }
+  const pace = t * 15
+  const hop = moving ? Math.abs(Math.sin(pace * 0.5)) * 0.9 : 0
+  c.save()
+  if (dir < 0) {
+    c.translate(w, 0)
+    c.scale(-1, 1)
+  }
+  if (moving) for (let k = 0; k < 4; k++) {
+    const u = (t * 1.8 + k * 0.25) % 1
+    dab(c, -3 - u * 16, 9 - u * 5, 1.6 + u * 3, 1.2 + u * 2.2, `rgba(226,196,140,${(0.42 * (1 - u)).toFixed(2)})`)
+  }
+  for (const [x, coat, sh, mane, i] of [[w * 0.23, '#d8b27c', '#8c6440', '#4a3024', 1], [w * 0.7, '#a85a32', '#5e2c1e', '#2e1c1c', 0]] as const) {
+    const q = pace + i * 1.4
+    const nod = moving ? Math.sin(q) * 1.1 : Math.sin(t * 1.4 + i * 2) * 0.5
+    // far legs, near legs: gathered and stretched in turn; idle: the front one paws
+    for (const near of [0, 1]) for (const [lx, ph] of [[-7.4, 0], [6.6, 1.2]] as const) {
+      const s = moving ? Math.sin(q + ph + near * 0.7) * 5.4 : lx > 0 && near && (ready || Math.sin(t * 0.9 + i) > 0.8) ? 1.8 * Math.abs(Math.sin(t * 7)) : 0
+      const y1 = moving ? 9.6 - Math.max(0, Math.cos(q + ph + near * 0.7)) * 3 : 9.6 - s * 0.7
+      const col = near ? coat : sh
+      line(c, [x + lx + near * 1.6, 3, x + lx + near * 1.6 + s * 0.35, 6.4, x + lx + near * 1.6 + s, y1], 2, col)
+      dab(c, x + lx + near * 1.6 + s, y1 + 0.3, 1.2, 0.8, '#2e2226')
+    }
+    // tail
+    const tl = moving ? 5 : 1.4
+    line(c, [x - 10.6, 0.6 + hop * 0.3, x - 12.4 - tl, 2 + Math.sin(t * 6 + i) * 0.8, x - 12.6 - tl * 1.5, 7 - tl * 0.7], 2.3, mane)
+    // barrel, neck, head
+    ell(c, x - 0.4, 2.9, 11, 4.4, coat, sh)
+    lit(c, x - 2, 1.6, 6, 1.3)
+    shape(c, () => {
+      c.moveTo(x + 4.6, 1.6)
+      c.quadraticCurveTo(x + 8, -6, x + 11.4, -12.4 + nod)
+      c.lineTo(x + 15.4, -9.6 + nod)
+      c.quadraticCurveTo(x + 13, -3, x + 10.4, 4)
+    }, coat, sh)
+    poly(c, [x + 11, -13.6 + nod, x + 14.8, -13.8 + nod, x + 20.4, -8 + nod, x + 19.6, -5.4 + nod, x + 16.6, -5.8 + nod, x + 12, -8.8 + nod], coat, sh)
+    dab(c, x + 19.4, -6.8 + nod, 1.3, 1.1, i ? '#f0dcb8' : '#7a3c28')
+    poly(c, [x + 11.4, -13 + nod, x + 11.6, -16.6 + nod, x + 13.6, -13.6 + nod], coat, sh)
+    // cropped mane: one brush along the crest, blown back at the gallop
+    const bl = moving ? 1.6 : 0
+    poly(c, [x + 4.4, 0.4, x + 6.6, -5.4 + nod * 0.4, x + 10.4, -12.6 + nod, x + 12.6, -14.4 + nod, x + 10.2 - bl, -15 + nod, x + 6.8 - bl, -9.6 + nod * 0.6, x + 3.4 - bl, -3], mane)
+    // bridle with a blue ribbon
+    line(c, [x + 16.4, -11.4 + nod, x + 15.6, -6.8 + nod], 0.7, '#c8382e', false)
+    line(c, [x + 13, -9.4 + nod, x + 17.4, -7.6 + nod], 0.6, '#c8382e', false)
+    softEye(c, x + 14.6, -10.8 + nod, 0.9, false)
+    line(c, [x + 12.4, -8.6 + nod, x + 9.4, -5.6 + nod], 1, '#3a86d8', false)
+  }
+  // the deck: long felt cloth over both backs, embroidered edge and tassels
+  poly(c, [-1, 0, w + 1, 0, w + 0.4, 3.2, -0.4, 3.2], '#c8382e', '#5a1820')
+  line(c, [0, 0.5, w, 0.5], 0.9, '#ffe2a0', false)
+  for (let k = 0; k < 8; k++) {
+    const x = 3 + (k * (w - 6)) / 7
+    dab(c, x, 2, 1, 0.8, k % 2 ? '#3a86d8' : '#f2c650')
+    line(c, [x, 3.4, x - (moving ? 0.9 : 0), 5.2], 0.7, k % 2 ? '#f2c650' : '#3a86d8', false)
+  }
+  if (ready && Math.sin(t * 14) > 0) line(c, [0, 0.4, w, 0.4], 1.1, '#fff8d8', false)
+  c.restore()
 }
 
 /** teknenin kılığı: gövde ve şerit renkleri, lomboz, can simidi, kıç bayrağı, güvertenin ardındaki üst yapı (oyuncunun arkasında kalır) */
@@ -6947,6 +7888,115 @@ function cabin(c: Ctx, stern: number, s: number, len: number, h: number, fill: s
 }
 
 const BOAT_SKIN: Record<string, BoatSkin> = {
+  // Siem Reap: long narrow plank boat with a raised bow, a woven arch of palm leaf over the stern
+  siemreap: {
+    hull: '#9a6238',
+    hullD: '#3e221c',
+    stripe: '#48a8a0',
+    port: null,
+    deck: ['#d0a060', '#6e4628', '#ffe4a8'],
+    ring: null,
+    flag: null,
+    top: (c, t, w, bow, stern, s) => {
+      const x0 = stern + s * 2
+      const x1 = stern + s * w * 0.4
+      shape(c, () => {
+        c.moveTo(x0, -0.4)
+        c.lineTo(x0, -7)
+        c.quadraticCurveTo((x0 + x1) / 2, -13, x1, -7)
+        c.lineTo(x1, -0.4)
+      }, '#d0aa58', '#6e4e28')
+      for (const k of [0.25, 0.5, 0.75]) line(c, [x0 + (x1 - x0) * k, -9.6, x0 + (x1 - x0) * k, -1], 0.6, '#9a7434', false)
+      line(c, [x0, -4.6, x1, -4.6], 0.6, '#9a7434', false)
+      poly(c, [bow - s * 3, -0.4, bow + s * 4, -5.4, bow + s * 1.4, 0.6], '#9a6238', '#3e221c')
+      dab(c, bow + s * 1.2, -1.8 + Math.sin(t * 2) * 0.1, 0.9, 0.9, '#f0c050')
+    },
+  },
+  // Pasig river ferry: white hull, blue-green and gold band, a low cabin with an orange roof line at the stern
+  manila: {
+    hull: '#f6f2e6',
+    hullD: '#5c6a78',
+    stripe: '#2f9aa8',
+    port: '#4a7a94',
+    deck: ['#d89a58', '#7a4a30', '#ffe0a8'],
+    ring: '#f08a3c',
+    flag: null,
+    top: (c, t, w, _bow, stern, s) => {
+      cabin(c, stern, s, w * 0.42, 8.6, '#fbf6ea', '#5c6a78', '#7cc0cc')
+      line(c, [stern + s * 1, -9.4, stern + s * w * 0.44, -9.4], 1.6, '#f08a3c')
+      line(c, [stern + s * 3, -9.8, stern + s * 3, -14], 0.6, '#5c6a78', false)
+      const f = Math.sin(t * 3) * 0.4
+      poly(c, [stern + s * 3, -14, stern - s * 1.6, -13.2 + f, stern + s * 3, -11.8], '#e8506a')
+    },
+  },
+  // Osaka: Tenjin Matsuri festival boat: lacquered dark red hull, gold line, a frame of paper lanterns over the stern half
+  osaka: {
+    hull: '#8a3230',
+    hullD: '#4e1a20',
+    stripe: '#f0c24a',
+    port: null,
+    deck: ['#c89458', '#80502e', '#f0d09a'],
+    ring: null,
+    flag: null,
+    top: (c, t, w, _bow, stern, s) => {
+      const x0 = stern + s * 2
+      const x1 = stern + s * w * 0.62
+      for (const x of [x0, x1]) line(c, [x, -0.6, x, -21], 0.9, '#5a3426')
+      line(c, [x0 - s * 2, -21, x1 + s * 2, -21], 1, '#c8382e')
+      for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) {
+        const lx = x0 + ((x1 - x0) * (k + 0.5)) / 4 + Math.sin(t * 2.2 + k + r) * 0.25
+        const ly = -17.4 + r * 6
+        ell(c, lx, ly, 1.7, 2.2, (k + r) % 2 ? '#fff0c4' : '#ee4a34', '#7a1a1a')
+        if (!halo) dab(c, lx - 0.3, ly, 0.7, 1.3, 'rgba(255,236,160,0.75)')
+      }
+    },
+  },
+  // Zurich: a flat timber barge of the weavers' guild: tarred hull with a blue-white stripe, cloth bales under a rope aft
+  zurih: {
+    hull: '#6e4c34',
+    hullD: '#38241a',
+    stripe: '#e8f0f4',
+    port: null,
+    deck: ['#c49a62', '#7c5430', '#ecca92'],
+    ring: null,
+    flag: '#2f6cb4',
+    top: (c, _t, w, _bow, stern, s) => {
+      const x0 = stern + s * w * 0.1
+      for (const [dx, dy, col] of [[0, 0, '#4a7cb8'], [w * 0.2, 0, '#e8dcc0'], [w * 0.1, -6.4, '#c85a4c']] as const) {
+        const a = x0 + s * dx
+        const b = a + s * w * 0.18
+        shape(c, () => c.roundRect(Math.min(a, b), -7 + dy, Math.abs(b - a), 6.6, 2), col, '#3a2a2a')
+        for (const k of [0.3, 0.7]) line(c, [a + (b - a) * k, -6.8 + dy, a + (b - a) * k, -0.8 + dy], 0.6, '#7a5a3a', false)
+      }
+    },
+  },
+  // Stockholm: white archipelago steamer: varnished cabin with a lit window row, yellow funnel with a blue band, Swedish ensign
+  stokholm: {
+    hull: '#f4f4f0',
+    hullD: '#9aa4b0',
+    stripe: '#2c5a9c',
+    port: '#6a8aa8',
+    deck: ['#c08a52', '#7a4e2c', '#ecc894'],
+    ring: '#e8573e',
+    flag: null,
+    top: (c, t, w, _bow, stern, s) => {
+      cabin(c, stern, s, w * 0.56, 8.6, '#fbf8f0', '#9a9aa0', '#ffe2a4')
+      const fx = stern + s * w * 0.32
+      poly(c, [fx - 1.8, -9, fx + 1.8, -9, fx + 1.6, -17.6, fx - 1.6, -17.6], '#eebc4a', '#8a5c14')
+      poly(c, [fx - 1.7, -13.4, fx + 1.7, -13.4, fx + 1.7, -11.8, fx - 1.7, -11.8], '#2c5a9c')
+      poly(c, [fx - 1.7, -17.8, fx + 1.7, -17.8, fx + 1.7, -16.4, fx - 1.7, -16.4], '#30343e')
+      if (!halo) for (let k = 0; k < 3; k++) {
+        const u = (t * 0.45 + k / 3) % 1
+        dab(c, fx - s * u * 7, -19 - u * 7, 1 + u * 1.7, 0.9 + u * 1.4, `rgba(244,246,250,${(0.55 * (1 - u)).toFixed(2)})`)
+      }
+      const gx = stern - s * 0.4
+      const fl = Math.sin(t * 6) * 0.4
+      line(c, [gx, -0.4, gx, -13], 0.5, '#7a5a3a', false)
+      poly(c, [gx, -13, gx - s * 5.4, -12.7 + fl, gx - s * 5.4, -9.3 + fl, gx, -9.6], '#2c66ae', '#1a3a6a')
+      line(c, [gx - s * 1.9, -12.8 + fl * 0.3, gx - s * 1.9, -9.6 + fl * 0.3], 0.8, '#f6cc3c', false)
+      line(c, [gx, -11.3, gx - s * 5.2, -11 + fl], 0.8, '#f6cc3c', false)
+    },
+  },
   // Sumida su otobüsü: ak gövde, lacivert şerit, kıçta geniş camlı alçak kabin; damında bir sıra kızıl kâğıt fener
   // (nehrin yakatabune tekneleri gibi), kıçta küçük Japon bayrağı
   tokyo: {
@@ -7637,12 +8687,10 @@ export function drawDrawbridge(c: CanvasRenderingContext2D, x: number, y: number
  * aşağı yukarı kayar. warn (0..1) iken tıngırdar: hafifçe titrer, basamaklarda pas rengi parıltı. Tehlike değildir: siyah
  * mürekkep yok, demir kendi koyusundan hatla çizilir.
  */
-export function drawFireLadder(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, n: number, ext: number, fold: number, warn: number): void {
+export function drawFireLadder(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, n: number, ext: number, fold: number, warn: number, bamboo = false): void {
   begin(c, x, y, sc)
   try {
-    const IRON = '#3e5a50'
-    const DARK = '#24382f'
-    const LIGHT = '#7fa292'
+    const [IRON, DARK, LIGHT] = bamboo ? ['#c89a4c', '#5a3a1c', '#ffe6a0'] : ['#3e5a50', '#24382f', '#7fa292']
     const jig = warn > 0 ? Math.sin(t * 46) * 0.7 * warn : 0
     const ladder = (top: number, bot: number, dx: number, a: number) => {
       c.globalAlpha = a
@@ -7774,15 +8822,23 @@ export function drawRealmGate(c: CanvasRenderingContext2D, x: number, y: number,
  * açık oklar (saatten: bandın hızıyla, BELT.speed). (x, y) karonun sol üst köşesi (ekran pikseli); dir 1 sağa, -1 sola;
  * left / right: şeridin o ucu bitiyor mu (makara çizilir). Oklar tehlike değil yön işaretidir: siyah mürekkep yok.
  */
-export function drawBelt(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, dir: 1 | -1, left: boolean, right: boolean, speed: number, water = false, car = false): void {
+export function drawBelt(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, dir: 1 | -1, left: boolean, right: boolean, speed: number, skin?: 'water' | 'car' | 'cart' | 'sand'): void {
   begin(c, x, y, sc)
   try {
-    if (water) {
+    if (skin === 'water') {
       drawChannel(c, t, dir, left, right, speed)
       return
     }
-    if (car) {
+    if (skin === 'car') {
       drawCarRoof(c, t, dir, left, right, speed)
+      return
+    }
+    if (skin === 'sand') {
+      drawSandFlow(c, t, dir, left, right, speed)
+      return
+    }
+    if (skin === 'cart') {
+      drawPorterCart(c, t, dir, left, right, speed)
       return
     }
     // şerit: koyu kauçuk, üstünde ılık ışık çizgisi
@@ -7812,6 +8868,71 @@ export function drawBelt(c: CanvasRenderingContext2D, x: number, y: number, sc: 
   }
 }
 
+/** direction chevrons sliding with the belt (8 px apart), clipped by the caller */
+function beltArrows(c: Ctx, t: number, dir: number, speed: number, y: number, col: string) {
+  const off = (((t * speed * dir) % 8) + 8) % 8
+  for (let k = -1; k < 3; k++) {
+    const ax = k * 8 + off
+    line(c, [ax - dir * 1.2, y - 1.3, ax + dir * 1.6, y, ax - dir * 1.2, y + 1.3], 0.8, col, false)
+  }
+}
+
+/** Gobi: a tongue of loose sand running downwind: pale crest, grains, darker chevrons as ripples */
+function drawSandFlow(c: Ctx, t: number, dir: number, left: boolean, right: boolean, speed: number) {
+  const x0 = left ? 1 : 0
+  const x1 = right ? 15 : 16
+  poly(c, [x0, 0.2, x1, 0.2, x1, 4.6, x0, 4.6], '#e8a850', '#a4602c')
+  line(c, [x0, 0, x1, 0], 1, '#fff0b8', false)
+  c.save()
+  c.beginPath()
+  c.rect(x0, -3, x1 - x0, 8)
+  c.clip()
+  beltArrows(c, t, dir, speed, 2.3, '#a4541e')
+  for (let k = 0; k < 5; k++) {
+    const u = (((t * speed * dir * (1 + k * 0.12)) / 16 + k * 0.23) % 1 + 1) % 1
+    dab(c, u * 16, -0.7 - (k % 3) * 0.6, 0.8, 0.4, k % 2 ? '#fff0b8' : '#f4c070')
+  }
+  c.restore()
+}
+
+/** El Alto: porters' carts under one blue tarp, laced along the edge, small wheels at both ends */
+function drawPorterCart(c: Ctx, t: number, dir: number, left: boolean, right: boolean, speed: number) {
+  const x0 = left ? 1.2 : 0
+  const x1 = right ? 14.8 : 16
+  poly(c, [x0, -0.6, x1, -0.6, x1, 4.4, x0, 4.4], '#2f6cc0', '#173a70')
+  line(c, [x0, 0.1, x1, 0.1], 0.7, '#8cc0f4', false)
+  c.save()
+  c.beginPath()
+  c.rect(x0, -0.6, x1 - x0, 5)
+  c.clip()
+  beltArrows(c, t, dir, speed, 1.9, '#ffe07a')
+  c.restore()
+  for (const k of [4, 12]) line(c, [k - 1, 4.4, k, 3.4, k + 1, 4.4], 0.5, '#f0e4d0', false)
+  for (const [on, mx] of [[left, 2.4], [right, 13.6]] as const) {
+    if (!on) continue
+    const a = t * speed * dir * 0.45
+    ell(c, mx, 3, 2.3, 2.3, '#4a4454', '#221e2a')
+    line(c, [mx - Math.cos(a) * 1.5, 3 - Math.sin(a) * 1.5, mx + Math.cos(a) * 1.5, 3 + Math.sin(a) * 1.5], 0.6, '#e8d8c0', false)
+  }
+}
+
+/** a railway station clock face behind the gear (Zurich): white dial, plain black bars, one red hand with a round tip that rests at the top */
+function stationDial(c: Ctx, t: number, r: number) {
+  ell(c, 0, 0, r + 3.2, r + 3.2, '#4a525c', '#20262e')
+  ell(c, 0, 0, r, r, '#fbfaf4', '#b8bcbc')
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * TAU
+    const big = i % 5 === 0
+    const q = r - (big ? 7 : 2.8)
+    line(c, [Math.cos(a) * q, Math.sin(a) * q, Math.cos(a) * (r - 1), Math.sin(a) * (r - 1)], big ? 1.7 : 0.6, '#2a2c34', false)
+  }
+  // the sweep takes 58.5 s, then waits for the minute
+  const a = Math.min(1, (t % 60) / 58.5) * TAU - Math.PI / 2
+  const q = r * 0.76
+  line(c, [-Math.cos(a) * 6, -Math.sin(a) * 6, Math.cos(a) * q, Math.sin(a) * q], 1, '#e0302c', false)
+  dab(c, Math.cos(a) * q, Math.sin(a) * q, 2.9, 2.9, '#e0302c')
+}
+
 /**
  * Dönen saat dişlisi (sim GEAR, Prag'ın Orloj'u): (x, y) göbeğin merkezi (ekran pikseli), birimler dünya pikseli. Arkada
  * sabit astronomik kadran (üstte gece mavisi gök, altta toprak kahvesi, ufukta alacakaranlık şeridi, dışta 24 çentikli altın
@@ -7820,50 +8941,53 @@ export function drawBelt(c: CanvasRenderingContext2D, x: number, y: number, sc: 
  * önce (warnK 0..1) çekiç iki kez vurur, göbekteki taş ve tepsi uçlarındaki lambalar parlar (renk değil parlaklık ve hareket:
  * renk körü dostu). ang: dişlinin dönüşü (radyan, saat yönü artı).
  */
-export function drawGear(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { r: number; w: number; ang: number; warnK: number }): void {
+export function drawGear(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { r: number; w: number; ang: number; warnK: number; station?: boolean }): void {
   begin(c, x, y, sc)
   try {
     const R = o.r
     const Rd = R - 13
     const warn = o.warnK >= 0
-    // kadran: dış altın halka
-    ell(c, 0, 0, Rd + 3.2, Rd + 3.2, '#c99a3a', '#7a5a1e')
-    c.save()
-    c.beginPath()
-    c.arc(0, 0, Rd, 0, TAU)
-    c.clip()
-    c.fillStyle = '#2c4f86'
-    c.fillRect(-Rd, -Rd, 2 * Rd, Rd)
-    c.fillStyle = '#4a2e22'
-    c.fillRect(-Rd, 0, 2 * Rd, Rd)
-    // alacakaranlık şeridi (ufuk) ve gece göğünde yıldızlar
-    c.fillStyle = 'rgba(214,122,64,0.75)'
-    c.fillRect(-Rd, -2.4, 2 * Rd, 2.4)
-    c.fillStyle = 'rgba(120,70,40,0.8)'
-    c.fillRect(-Rd, 0, 2 * Rd, 2)
-    for (let i = 0; i < 9; i++) {
-      const a = Math.PI + 0.25 + i * 0.33
-      const rr = Rd * (0.45 + ((i * 37) % 10) / 22)
-      dab(c, Math.cos(a) * rr, Math.sin(a) * rr, 0.5, 0.5, `rgba(255,246,214,${0.45 + 0.35 * Math.sin(t * 1.3 + i * 2.1) ** 2})`)
+    if (o.station) stationDial(c, t, Rd)
+    else {
+      // kadran: dış altın halka
+      ell(c, 0, 0, Rd + 3.2, Rd + 3.2, '#c99a3a', '#7a5a1e')
+      c.save()
+      c.beginPath()
+      c.arc(0, 0, Rd, 0, TAU)
+      c.clip()
+      c.fillStyle = '#2c4f86'
+      c.fillRect(-Rd, -Rd, 2 * Rd, Rd)
+      c.fillStyle = '#4a2e22'
+      c.fillRect(-Rd, 0, 2 * Rd, Rd)
+      // alacakaranlık şeridi (ufuk) ve gece göğünde yıldızlar
+      c.fillStyle = 'rgba(214,122,64,0.75)'
+      c.fillRect(-Rd, -2.4, 2 * Rd, 2.4)
+      c.fillStyle = 'rgba(120,70,40,0.8)'
+      c.fillRect(-Rd, 0, 2 * Rd, 2)
+      for (let i = 0; i < 9; i++) {
+        const a = Math.PI + 0.25 + i * 0.33
+        const rr = Rd * (0.45 + ((i * 37) % 10) / 22)
+        dab(c, Math.cos(a) * rr, Math.sin(a) * rr, 0.5, 0.5, `rgba(255,246,214,${0.45 + 0.35 * Math.sin(t * 1.3 + i * 2.1) ** 2})`)
+      }
+      c.restore()
+      // kaçık merkezli burç halkası (Orloj'un zodyak çemberi)
+      ring(c, 0, -Rd * 0.24, Rd * 0.56, 1.1, '#d8b45a')
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU
+        const cxz = Math.cos(a) * Rd * 0.56
+        const cyz = -Rd * 0.24 + Math.sin(a) * Rd * 0.56
+        dab(c, cxz, cyz, 0.55, 0.55, '#f6e2a0')
+      }
+      // 24 saat çentiği ve tepede XII
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * TAU
+        const r0 = i % 6 === 0 ? Rd - 3.4 : Rd - 1.8
+        line(c, [Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a) * (Rd + 1.6), Math.sin(a) * (Rd + 1.6)], i % 6 === 0 ? 0.7 : 0.4, '#fff0c0', false)
+      }
+      const xy = -Rd - 0.2
+      for (const [a, b] of [[-3.2, -1.6], [-1.6, -3.2]] as const) line(c, [a, xy - 2.6, b, xy - 0.2], 0.45, '#3a2410', false)
+      for (const k of [0.2, 1.4, 2.6]) line(c, [k, xy - 2.6, k, xy - 0.2], 0.45, '#3a2410', false)
     }
-    c.restore()
-    // kaçık merkezli burç halkası (Orloj'un zodyak çemberi)
-    ring(c, 0, -Rd * 0.24, Rd * 0.56, 1.1, '#d8b45a')
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * TAU
-      const cxz = Math.cos(a) * Rd * 0.56
-      const cyz = -Rd * 0.24 + Math.sin(a) * Rd * 0.56
-      dab(c, cxz, cyz, 0.55, 0.55, '#f6e2a0')
-    }
-    // 24 saat çentiği ve tepede XII
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * TAU
-      const r0 = i % 6 === 0 ? Rd - 3.4 : Rd - 1.8
-      line(c, [Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a) * (Rd + 1.6), Math.sin(a) * (Rd + 1.6)], i % 6 === 0 ? 0.7 : 0.4, '#fff0c0', false)
-    }
-    const xy = -Rd - 0.2
-    for (const [a, b] of [[-3.2, -1.6], [-1.6, -3.2]] as const) line(c, [a, xy - 2.6, b, xy - 0.2], 0.45, '#3a2410', false)
-    for (const k of [0.2, 1.4, 2.6]) line(c, [k, xy - 2.6, k, xy - 0.2], 0.45, '#3a2410', false)
 
     // dönen pirinç dişli
     const Rg = 25
@@ -8281,7 +9405,7 @@ export function drawThing(
   y: number,
   sc: number,
   t: number,
-  opt?: { active?: boolean; ready?: boolean; charge?: number; squash?: number; accent?: string; crate?: boolean; fountain?: boolean; open?: number },
+  opt?: { active?: boolean; ready?: boolean; charge?: number; squash?: number; accent?: string; crate?: boolean; fountain?: boolean | 'marble'; open?: number; lacquer?: boolean; parol?: boolean },
 ): void {
   begin(c, x, y, sc)
   try {
@@ -8467,7 +9591,20 @@ export function drawThing(
         // kanatlar altın-turuncu, iki kat tüylü ve geniş (uçuş tüyünün yuvarlak mavi kabarcığından tek bakışta ayrılsın;
         // 11 Aralık 2026, kullanıcı); saatle çırpar
         const flap = Math.sin(t * 5) * 1.1
-        for (const d of [-1, 1]) {
+        if (opt?.parol) {
+          // Manila: the ring is the hoop of a lit five-pointed star lantern with two paper tassels
+          for (const d of [-1, 1]) for (const q of [-0.8, 0, 0.8]) line(c, [d * 4.6, 6, d * 5 + q + Math.sin(t * 2.4 + d) * 0.6, 13], 0.8, d < 0 ? '#ff7a8c' : '#ffe08a', false)
+          const star = (r: number, col: string, edge?: string) => {
+            const p: number[] = []
+            for (let i = 0; i < 10; i++) {
+              const an = -Math.PI / 2 + (i * Math.PI) / 5
+              p.push(Math.cos(an) * (i % 2 ? r * 0.56 : r), Math.sin(an) * (i % 2 ? r * 0.56 : r))
+            }
+            poly(c, p, col, edge)
+          }
+          star(11.6 + flap * 0.3, '#f0506a', '#6a1a34')
+          star(9.4 + flap * 0.3, '#ffd46a')
+        } else for (const d of [-1, 1]) {
           const X = (x: number) => x * d
           poly(c, [X(4.2), -0.8, X(11), -5.2 - flap, X(10.2), -2.4 - flap * 0.6, X(11.6), -0.6 - flap * 0.5, X(9.6), 1, X(10.6), 2.4 - flap * 0.3, X(7.4), 2.6, X(4.4), 1.8], d < 0 ? '#ffd27a' : '#f0a848', d < 0 ? '#c8781e' : '#a85a14')
           line(c, [X(5.4), 0, X(9.4), -2.6 - flap * 0.7], 0.45, d < 0 ? '#fff0c0' : '#ffd27a', false)
@@ -8576,9 +9713,10 @@ export function drawThing(
           }
           c.globalAlpha = 1
         }
-        // gövde (alt yarı): sol yüz ılık, sağ yüz serin gölge
-        poly(c, [-7, -1, 7, -1, 6.6, 6, -6.6, 6], '#a8683a', '#6e3e20')
-        line(c, [-6.4, 2.6, 6.4, 2.6], 0.4, '#6e3e20', false)
+        // gövde (alt yarı): sol yüz ılık, sağ yüz serin gölge; lacquer: Binondo's red and gold trunk
+        const [WOOD, WOOD_D, LID] = opt?.lacquer ? ['#c8322e', '#5e141e', '#e0483a'] : ['#a8683a', '#6e3e20', '#b8763e']
+        poly(c, [-7, -1, 7, -1, 6.6, 6, -6.6, 6], WOOD, WOOD_D)
+        line(c, [-6.4, 2.6, 6.4, 2.6], 0.4, WOOD_D, false)
         for (const bx of [-4.6, 4.6]) poly(c, [bx - 0.9, -1, bx + 0.9, -1, bx + 0.9, 6, bx - 0.9, 6], '#f2c14e', '#b8862a')
         if (k > 0) {
           // açık: sandığın ağzı karanlık, kapak geriye yatmış (arkada, ince)
@@ -8587,7 +9725,7 @@ export function drawThing(
           c.save()
           c.translate(0, -1.6)
           c.scale(1, 1 - k * 0.75)
-          poly(c, [-7, 0, 7, 0, 6.4, -4.6, -6.4, -4.6], '#b8763e', '#7a4a24')
+          poly(c, [-7, 0, 7, 0, 6.4, -4.6, -6.4, -4.6], LID, WOOD_D)
           c.restore()
         } else {
           // kapalı: kemerli kapak, kuşaklar ve kilit plakası
@@ -8596,7 +9734,7 @@ export function drawThing(
             c.lineTo(-7, -3.2)
             c.quadraticCurveTo(0, -8.4, 7, -3.2)
             c.lineTo(7, -1)
-          }, '#b8763e', '#7a4a24')
+          }, LID, WOOD_D)
           for (const bx of [-4.6, 4.6]) line(c, [bx, -1.2, bx, -5.2 + Math.abs(bx) * 0.25], 1.6, '#f2c14e', false)
           poly(c, [-1.6, -2.4, 1.6, -2.4, 1.6, 1.4, -1.6, 1.4], '#f2c14e', '#b8862a')
           dab(c, 0, -0.9, 0.55, 0.55, '#3a2418')
@@ -8648,8 +9786,8 @@ export function drawThing(
         if (opt?.fountain) {
           // Dubai fountain jet: sandstone basin, turquoise water plate on top (the platform you land on, y = -4 + sq) and a
           // translucent jet that rises and falls on the clock; pressing the plate makes the jet burst higher for a moment
-          const SAND = '#d8bf94'
-          const SAND_D = '#8a6a3e'
+          const SAND = opt.fountain === 'marble' ? '#f2e8d8' : '#d8bf94'
+          const SAND_D = opt.fountain === 'marble' ? '#7a6a78' : '#8a6a3e'
           poly(c, [-6.6, 0.4, 6.6, 0.4, 5.8, 4, -5.8, 4], SAND, SAND_D)
           line(c, [-6, 1.2, 6, 1.2], 0.4, 'rgba(255,246,214,0.6)', false)
           line(c, [-5.4, 2.8, 5.4, 2.8], 0.35, 'rgba(138,106,62,0.5)', false)
@@ -8821,7 +9959,57 @@ export function drawBamboo(c: CanvasRenderingContext2D, x: number, y: number, sc
  * Uçurtmanın önünde gidiş yönüne akan rüzgâr çizgileri yönü uzaktan okutur. o.ride yolcusu var mı, o.v hat boyunca hız (px/sn),
  * o.back evine dönüyor mu, o.warn (0..1) dönmeden önceki pırpır (kanat titrer, şeritler düşer).
  */
-export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { dir: 1 | -1; ride: boolean; v: number; back: boolean; warn: number }): void {
+export type KiteLook = 'swallow' | 'kestrel' | 'eagle'
+/** body, body edge, wing band, band edge, wing tip, tip edge, dot; ribbon pair */
+const KITE_TONE: Record<KiteLook, readonly string[]> = {
+  swallow: ['#fbf3e4', '#b8a888', '#d8362e', '#8a1e1a', '#2f6fb3', '#1a3e66', '#f2c03e', '#e0463a', '#f2c03e'],
+  // La Paz: Andean kestrel in aguayo cloth
+  kestrel: ['#f2a24e', '#8a3c1e', '#ec4a86', '#86204c', '#5a6ec0', '#28305e', '#ffe08a', '#ec4a86', '#38b0a0'],
+  // Ulan Batur: steppe eagle, brown and gold, blue and red tail
+  eagle: ['#9c6636', '#46281a', '#f0c050', '#8a5a1c', '#4a2c22', '#22141a', '#fff0c8', '#d8382e', '#2c78d0'],
+}
+
+/** Pekin's sha yan: white body, red bands, blue tips, forked tail */
+function swallowKite(c: Ctx, flutter: number, [body, edge, band, bandD, tip, tipD, dot]: readonly string[]) {
+  for (const s of [-1, 1]) {
+    poly(c, [0, -6, s * 6, -8.5 - flutter * 0.3, s * 17, -5 + flutter, s * 16, -1 + flutter, s * 7, 0.5, s * 2.6, 4], body, edge)
+    poly(c, [s * 5.5, -7.2, s * 12, -6.4 + flutter * 0.6, s * 11.2, -2.8 + flutter * 0.6, s * 5, -1.6], band, bandD)
+    poly(c, [s * 13.6, -5.6 + flutter, s * 17, -5 + flutter, s * 16, -1 + flutter, s * 13, -1.8 + flutter], tip, tipD)
+    dab(c, s * 8.6, -4.4 + flutter * 0.6, 1.1, 1.1, dot)
+  }
+  for (const s of [-1, 1]) poly(c, [s * 1.2, 6, s * 2.8, 6.4, s * 6, 15.5, s * 4, 15.8], body, edge)
+  poly(c, [0, -12, 3, -6, 2.6, 7, 0, 9, -2.6, 7, -3, -6], body, edge)
+  poly(c, [0, -4, 2, -1, 0, 6, -2, -1], band, bandD)
+  lit(c, -0.8, -6, 1.6, 2.4)
+  for (const s of [-1, 1]) dab(c, s * 1.2, -8.6, 0.75, 0.75, '#1c1820')
+  line(c, [-1.4, -11, 0, -12.6, 1.4, -11], 0.5, dot, false)
+}
+
+/** wings and tail of the two birds of prey: broad fingered wings, a fan tail */
+function raptorKite(c: Ctx, look: 'kestrel' | 'eagle', flutter: number, tone: readonly string[]) {
+  const [body, edge, band, bandD, tip, tipD, dot] = tone
+  const big = look === 'eagle'
+  const span = big ? 21 : 18
+  poly(c, [-2.6, 6, 2.6, 6, big ? 7 : 5, 15, 2, 14, 0, 16, -2, 14, big ? -7 : -5, 15], body, edge)
+  poly(c, [-3.6, 11, 3.6, 11, 4.6, 13.2, -4.6, 13.2], big ? '#fff0c8' : tip)
+  for (const s of [-1, 1]) {
+    // three finger feathers, then the wing with its band
+    for (let k = 0; k < 3; k++) poly(c, [s * (span - 7), -5 + k * 2.4 + flutter * 0.6, s * (span + 1 - k * 1.4), -7 + k * 3.4 + flutter, s * (span - 1 - k * 1.6), -4.4 + k * 3.4 + flutter], tip, tipD)
+    poly(c, [0, -7, s * 7, -10 - flutter * 0.3, s * (span - 4), -7 + flutter * 0.8, s * (span - 6), 1.4 + flutter * 0.8, s * 7, 3.4, s * 2.2, 5], body, edge)
+    poly(c, [s * 4, -5.6, s * (span - 6), -4.6 + flutter * 0.6, s * (span - 6.6), -1.4 + flutter * 0.6, s * 4, 0.2], band, bandD)
+    for (const q of [6, 9.4]) dab(c, s * q, -2.8 + flutter * 0.4, 1, 1, dot)
+  }
+  poly(c, [0, -11, 3.4, -5, 2.8, 7, 0, 9, -2.8, 7, -3.4, -5], body, edge)
+  for (let k = 0; k < 3; k++) line(c, [-1.6, -1 + k * 2.6, 0, 0 + k * 2.6, 1.6, -1 + k * 2.6], 0.7, dot, false)
+  ell(c, 0, -10, 3, 2.8, big ? '#f0dcb0' : body, edge)
+  for (const s of [-1, 1]) {
+    if (!big) line(c, [s * 2, -9.4, s * 1.7, -7.8], 0.7, tipD, false)
+    dab(c, s * 1.3, -10.3, 0.75, 0.75, '#1c1820')
+  }
+  poly(c, [-0.9, -11.4, 0.9, -11.4, 0, -13.8], '#f6c040', '#7a4a14')
+}
+
+export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { dir: 1 | -1; ride: boolean; v: number; back: boolean; warn: number; look?: KiteLook }): void {
   begin(c, x, y, sc)
   try {
     const d = o.dir
@@ -8856,7 +10044,9 @@ export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: 
     c.translate(kx, ky)
     c.rotate(tilt)
     const droop = o.warn * 6 + (o.ride ? 0 : 3)
-    for (const [side, col] of [[-1, '#e0463a'], [1, '#f2c03e']] as const) {
+    const look = o.look ?? 'swallow'
+    const tone = KITE_TONE[look]
+    for (const [side, col] of [[-1, tone[7]], [1, tone[8]]] as const) {
       const rb: number[] = []
       for (let i = 0; i <= 7; i++) {
         const u = i / 7
@@ -8867,20 +10057,8 @@ export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: 
     }
     // kanatlar (titreşim uyarıda büyür): beyaz zemin, kırmızı bant, mavi uç
     const flutter = Math.sin(t * 9) * (0.6 + o.warn * 1.6)
-    for (const s of [-1, 1]) {
-      poly(c, [0, -6, s * 6, -8.5 - flutter * 0.3, s * 17, -5 + flutter, s * 16, -1 + flutter, s * 7, 0.5, s * 2.6, 4], '#fbf3e4', '#b8a888')
-      poly(c, [s * 5.5, -7.2, s * 12, -6.4 + flutter * 0.6, s * 11.2, -2.8 + flutter * 0.6, s * 5, -1.6], '#d8362e', '#8a1e1a')
-      poly(c, [s * 13.6, -5.6 + flutter, s * 17, -5 + flutter, s * 16, -1 + flutter, s * 13, -1.8 + flutter], '#2f6fb3', '#1a3e66')
-      dab(c, s * 8.6, -4.4 + flutter * 0.6, 1.1, 1.1, '#f2c03e')
-    }
-    // çatal kuyruk ve gövde
-    for (const s of [-1, 1]) poly(c, [s * 1.2, 6, s * 2.8, 6.4, s * 6, 15.5, s * 4, 15.8], '#fbf3e4', '#b8a888')
-    poly(c, [0, -12, 3, -6, 2.6, 7, 0, 9, -2.6, 7, -3, -6], '#fbf3e4', '#b8a888')
-    poly(c, [0, -4, 2, -1, 0, 6, -2, -1], '#d8362e', '#8a1e1a')
-    lit(c, -0.8, -6, 1.6, 2.4)
-    // baş: kırlangıcın gözleri ve altın gaga çizgisi
-    for (const s of [-1, 1]) dab(c, s * 1.2, -8.6, 0.75, 0.75, '#1c1820')
-    line(c, [-1.4, -11, 0, -12.6, 1.4, -11], 0.5, '#f2c03e', false)
+    if (look !== 'swallow') raptorKite(c, look, flutter, tone)
+    else swallowKite(c, flutter, tone)
     c.restore()
     // tutamak: tahta makara (oyuncu buna asılır), ipin sargısı
     ell(c, 0, 0, 3.4, 3.4, '#a8743a', '#5e3e1c')
@@ -8895,15 +10073,73 @@ export function drawKite(c: CanvasRenderingContext2D, x: number, y: number, sc: 
   }
 }
 
+/** height of the cable car's rope above the deck, world pixels */
+const CABLE_UP = 44
+
+/** the hanging cabin's coat: shell, shell edge, pillars; `clear`: La Paz's glass capsule on a double rope with white steel masts */
+export interface CableLook {
+  shell: string
+  edge: string
+  post: string
+  clear?: boolean
+}
+export const QUITO_CABLE: CableLook = { shell: '#d8483c', edge: '#7a1f20', post: '#a83230' }
+/** Mi Teleférico: the line you ride first is red, the next one yellow */
+export const PAZ_CABLE: readonly CableLook[] = [
+  { shell: '#e0333c', edge: '#761620', post: '#9c2028', clear: true },
+  { shell: '#f4c22a', edge: '#80560e', post: '#b88412', clear: true },
+]
+
+/** Quito's TelefériQo line: two steel ropes over the cabin's roof between a pylon at each end; nothing stands under the line */
+function cableLine(c: Ctx, t: number, o: { ex: number; ey: number; w: number; warm: boolean }, k: CableLook) {
+  const mx = o.w / 2
+  const s = Math.sign(o.ex || 1)
+  const a = [mx - s * (o.w / 2 + 6), 0]
+  const b = [mx + o.ex + s * (o.w / 2 + 6), o.ey]
+  for (const [px, py] of [a, b]) {
+    poly(c, [px - 2.4, py + 7, px + 2.4, py + 7, px + 1.3, py - CABLE_UP - 2, px - 1.3, py - CABLE_UP - 2], k.clear ? '#e4eaf2' : '#7c8a92', '#3a444c')
+    if (!k.clear) for (let q = 0; q < 4; q++) line(c, [px - 1.9 + q * 0.2, py + 1 - q * 11, px + 1.7 - q * 0.2, py - 8 - q * 11], 0.5, '#3a444c', false)
+    poly(c, [px - 6, py - CABLE_UP - 3.4, px + 6, py - CABLE_UP - 3.4, px + 5, py - CABLE_UP - 1, px - 5, py - CABLE_UP - 1], k.clear ? k.shell : '#c8443a', k.clear ? k.edge : '#6a1e1c')
+    dab(c, px, py - CABLE_UP - 5, 3.4, 3.4, `rgba(255,214,120,${(0.2 + (o.warm ? 0.16 : 0.05 * Math.sin(t * 2 + px))).toFixed(2)})`)
+    ell(c, px, py - CABLE_UP - 5, 1.3, 1.5, '#ffd677', '#8a5a1c')
+  }
+  for (const [d, w, col] of [[0, 1.3, '#38424c'], [0, 0.5, '#a8b4bc'], [2.6, 0.6, '#4a545e']] as const) line(c, [a[0], a[1] - CABLE_UP + d, mx, d - CABLE_UP, mx + o.ex, o.ey - CABLE_UP + d, b[0], b[1] - CABLE_UP + d], w, col, false)
+}
+
+/** hanging cabin: red and white shell with a broad window over the city, steel arm up to the grip on the rope, a folded sill as the deck */
+function cableCabin(c: Ctx, t: number, o: { w: number; ready: boolean; moving: boolean }, k: CableLook) {
+  const w = o.w
+  const m = w / 2
+  c.translate(0, o.moving ? Math.sin(t * 9) * 0.2 : 0)
+  line(c, [m, -30, m, -CABLE_UP + 1], 1.6, '#5a666e')
+  for (const q of [-3, 3]) ell(c, m + q, -CABLE_UP - 0.4, 1.7, 1.7, '#8a969e', '#30383e')
+  poly(c, [m - 5, -CABLE_UP + 1, m + 5, -CABLE_UP + 1, m + 4, -CABLE_UP + 3, m - 4, -CABLE_UP + 3], '#5a666e', '#30383e')
+  shape(c, () => c.roundRect(-1.6, -30, w + 3.2, 34, k.clear ? 10 : 5), k.shell, k.edge)
+  // the capsule is nearly all glass: a tall window under a thin coloured roof
+  if (k.clear) shape(c, () => c.roundRect(0.4, -27.4, w - 0.8, 20.4, 7), 'rgba(214,238,250,0.94)', k.edge)
+  else shape(c, () => c.roundRect(1, -25.6, w - 2, 15, 3), 'rgba(206,232,244,0.92)', '#5a2a30')
+  poly(c, [4, -24.6, 9, -24.6, 5.4, -12, 2.4, -12], 'rgba(255,255,255,0.5)')
+  const panes = Math.max(2, Math.round(w / 16))
+  for (let q = 1; q < panes; q++) line(c, [(w * q) / panes, -25.4, (w * q) / panes, k.clear ? -7.6 : -10.8], 0.9, k.post, false)
+  if (!k.clear) poly(c, [-1.2, -8.6, w + 1.2, -8.6, w + 1.2, -5.6, -1.2, -5.6], '#fff4e0')
+  lit(c, m * 0.6, -28.4, m * 0.5, 0.7)
+  dab(c, m, -31, 1.5, 1.2, o.ready && Math.sin(t * 16) > 0 ? '#fff6c0' : '#e8b84a')
+  poly(c, [-2, 0, w + 2, 0, w + 1, 2.6, -1, 2.6], '#d8dee2', '#4a545c')
+}
+
 /**
  * Funicular rail (sim FUNI): (x, y) is the deck top at the cabin's home (screen pixels), `ex`/`ey` the line's end offset in world
  * pixels (the cabin travels from (0,0) to (ex,ey)), `w` the cabin width; `legs[i]` is the trestle height under the i-th tie (px,
  * 0 = none). A dark timber rail with two edge lines, ties every 16 px, trestle posts down to the ground and a lit station post
  * with a lantern at each end (`warm` brightens the lanterns while a cabin is boarded or moving).
  */
-export function drawFuniRail(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { ex: number; ey: number; w: number; legs: number[]; warm: boolean }): void {
+export function drawFuniRail(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { ex: number; ey: number; w: number; legs: number[]; warm: boolean; cable?: CableLook }): void {
   begin(c, x, y, sc)
   try {
+    if (o.cable) {
+      cableLine(c, t, o, o.cable)
+      return
+    }
     const mx = o.w / 2
     const n = o.legs.length
     // trestle posts first (behind the rail)
@@ -8945,12 +10181,17 @@ export function drawFuniRail(c: CanvasRenderingContext2D, x: number, y: number, 
  * dark chassis with two small wheels on the rail. The front is open (the rider stands on the deck, drawn over it). `ready`
  * (boarded, the count is running) flashes the roof lantern; `moving` shakes the body a hair; `warn` is unused for now.
  */
-export function drawFuniCabin(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { w: number; ready: boolean; moving: boolean; look: number }): void {
+export function drawFuniCabin(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { w: number; ready: boolean; moving: boolean; look: number; cable?: CableLook; red?: boolean }): void {
   begin(c, x, y, sc)
   try {
+    if (o.cable) {
+      cableCabin(c, t, o, o.cable)
+      return
+    }
     const w = o.w
-    const body = ['#b8452e', '#d08a2e', '#2f7f86'][o.look % 3]
-    const trim = ['#7a2a1c', '#8a5a14', '#1c4a52'][o.look % 3]
+    // `red`: Zurich's Polybahn, always scarlet under a pale grey roof
+    const body = o.red ? '#d4322e' : ['#b8452e', '#d08a2e', '#2f7f86'][o.look % 3]
+    const trim = o.red ? '#6e1218' : ['#7a2a1c', '#8a5a14', '#1c4a52'][o.look % 3]
     const shake = o.moving ? Math.sin(t * 38) * 0.18 : 0
     c.translate(0, shake)
     // chassis and wheels
@@ -8979,7 +10220,7 @@ export function drawFuniCabin(c: CanvasRenderingContext2D, x: number, y: number,
       c.quadraticCurveTo(w / 2, -37.5, w + 3.4, -28.6)
       c.lineTo(w + 1.6, -26.6)
       c.lineTo(-1.6, -26.6)
-    }, '#3f8f5a', '#1e4a2e')
+    }, o.red ? '#c8ccc8' : '#3f8f5a', o.red ? '#5e646a' : '#1e4a2e')
     lit(c, w * 0.3, -31.6, w * 0.2, 1.1)
     const flash = o.ready ? (Math.sin(t * 12) > 0 ? 1 : 0.35) : 0.6
     dab(c, w / 2, -37, 3.6, 3.6, `rgba(255,214,120,${0.3 * flash})`)
@@ -8998,7 +10239,7 @@ export function drawFuniCabin(c: CanvasRenderingContext2D, x: number, y: number,
  * whether somebody hangs on it (the rope is taut) and `warm` lights the handle ring (someone is about to grab it). A ceiling
  * bracket with a bolt, a twisted two-tone hemp rope and a wooden toggle handle with an iron ring.
  */
-export function drawSwingRope(c: CanvasRenderingContext2D, x: number, y: number, sc: number, o: { len: number; ang: number; av: number; ride: boolean; opposite: boolean }): void {
+export function drawSwingRope(c: CanvasRenderingContext2D, x: number, y: number, sc: number, o: { len: number; ang: number; av: number; ride: boolean; opposite: boolean; skin?: 'chain' | 'wool' | 'cable' | 'trapeze' }): void {
   begin(c, x, y, sc)
   try {
     const hx = o.len * Math.sin(o.ang)
@@ -9010,8 +10251,14 @@ export function drawSwingRope(c: CanvasRenderingContext2D, x: number, y: number,
     const cx = hx / 2 + nx * bow
     const cy = hy / 2 + ny * bow
     // ceiling bracket
-    poly(c, [-5, -3, 5, -3, 4, 2.2, -4, 2.2], '#5a4636', '#2e2018')
-    ell(c, 0, 0.5, 1.4, 1.4, '#c8b8a0', '#6a5a48')
+    if (o.skin === 'cable') {
+      // sheave block at the crane's jib
+      poly(c, [-6, -4, 6, -4, 4, 3, -4, 3], '#e8a040', '#6a3e1c')
+      ell(c, 0, 0.5, 2.6, 2.6, '#8a98a4', '#38424e')
+    } else {
+      poly(c, [-5, -3, 5, -3, 4, 2.2, -4, 2.2], '#5a4636', '#2e2018')
+      ell(c, 0, 0.5, 1.4, 1.4, '#c8b8a0', '#6a5a48')
+    }
     // rope: dark base, hemp highlight, twist ticks
     const pts: number[] = []
     for (let i = 0; i <= 14; i++) {
@@ -9020,9 +10267,24 @@ export function drawSwingRope(c: CanvasRenderingContext2D, x: number, y: number,
     }
     pts[0] = 0
     pts[1] = 0.5
-    line(c, pts, 1.7, o.opposite ? '#6a8a8c' : '#7a5a34')
-    line(c, pts, 0.8, o.opposite ? '#bcd8da' : '#d8b878', false)
-    for (let i = 1; i < 14; i += 2) {
+    const wool = o.skin === 'wool'
+    const cable = o.skin === 'cable'
+    const show = o.skin === 'trapeze'
+    if (o.skin === 'chain') {
+      // incense burner's chain: open bronze links
+      line(c, pts, 1.6, '#4a3020')
+      for (let i = 0; i < 14; i++) {
+        const mx = (pts[i * 2] + pts[i * 2 + 2]) / 2
+        const my = (pts[i * 2 + 1] + pts[i * 2 + 3]) / 2
+        const a = Math.atan2(pts[i * 2 + 3] - pts[i * 2 + 1], pts[i * 2 + 2] - pts[i * 2])
+        dab(c, mx, my, o.len / 36, i % 2 ? 1.5 : 0.8, '#d8a44c', a)
+        if (i % 2) dab(c, mx, my, o.len / 64, 0.6, '#4a3020', a)
+      }
+    } else {
+      line(c, pts, wool ? 2.6 : 1.7, wool ? '#6a4228' : show ? '#8a2438' : cable ? '#3a4650' : o.opposite ? '#6a8a8c' : '#7a5a34')
+      line(c, pts, wool ? 1.4 : 0.8, wool ? '#dcb078' : show ? '#ffe0a0' : cable ? '#c8d6dc' : o.opposite ? '#bcd8da' : '#d8b878', false)
+    }
+    if (o.skin !== 'chain') for (let i = 1; i < 14; i += 2) {
       const dx = pts[(i + 1) * 2] - pts[(i - 1) * 2]
       const dy = pts[(i + 1) * 2 + 1] - pts[(i - 1) * 2 + 1]
       const d = Math.hypot(dx, dy) || 1
@@ -9033,8 +10295,30 @@ export function drawSwingRope(c: CanvasRenderingContext2D, x: number, y: number,
     c.translate(hx, hy)
     c.rotate(o.ang)
     ring(c, 0, -0.6, 2.2, 0.8, '#9aa0a8')
+    if (o.skin === 'chain') {
+      // the censer: bronze bowl on a grip bar, pierced lid, a thread of smoke
+      ell(c, 0, 7, 4.6, 3.6, '#a8743a', '#4a3020')
+      poly(c, [-4.4, 5.6, 4.4, 5.6, 2.4, 3, -2.4, 3], '#c8944a', '#4a3020')
+      for (const k of [-2, 0, 2]) dab(c, k, 7.4, 0.6, 0.9, '#ffb04a')
+      line(c, [0.6, 11, 2.4, 14, 1.4, 17, 3.6, 20], 0.9, 'rgba(255,250,236,0.35)', false)
+    }
     shape(c, () => c.roundRect(-5, 0.6, 10, 2.8, 1.3), '#a8743a', '#5e3e1c')
     dab(c, -1.6, 1.4, 2.6, 0.6, 'rgba(255,240,210,0.55)')
+    if (show) {
+      // trapeze: gilded end caps and a red tassel on each side of the bar
+      for (const k of [-5, 5]) {
+        line(c, [k, 3, k * 1.06, 8], 1.4, '#d8384c')
+        ell(c, k, 2, 1.5, 1.8, '#ffd45a', '#7a4a14')
+      }
+    }
+    if (cable) {
+      // striped weight and the hook under the grip
+      poly(c, [-3, 3.6, 3, 3.6, 2.2, 8, -2.2, 8], '#e8a040', '#6a3e1c')
+      line(c, [-2.4, 7, 2.4, 4.6], 1, '#3a3440', false)
+      line(c, [0, 8, 0, 10, 2, 11.6, 0.4, 13.2, -1.8, 12], 1.1, '#8a98a4')
+    }
+    // blue and red wool tufts under the toggle
+    if (wool) for (const [k, col] of [[-3, '#2c78d0'], [0, '#d8382e'], [3, '#f0c050']] as const) line(c, [k, 3.8, k * 1.2, 7.4], 1.3, col)
     c.restore()
   } finally {
     end(c)
@@ -9237,6 +10521,85 @@ function sumidaTopTokyo(c: Ctx, t: number, w: number, stern: number, s: number) 
   const fl = Math.sin(t * 6) * 0.4
   poly(c, [gx, -13, gx - s * 5, -12.6 + fl, gx - s * 5, -9.6 + fl, gx, -10], '#fbf8f0', '#9a968c')
   dab(c, gx - s * 2.5, -11.3 + fl * 0.5, 0.95, 0.95, '#d8282a')
+}
+
+/**
+ * Stockholm metro, Blue Line car: boxy pale-blue body with a deep blue skirt band, wide lit windows, paired doors, a dark front with two
+ * round lamps; runs on rails over a rock bed. Same deck and physics as every other tram.
+ */
+function drawBlueLineStockholm(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1) {
+  poly(c, [wire[0] - 2, 9.6, wire[1] + 2, 9.6, wire[1] + 2, 13, wire[0] - 2, 13], '#8a94a8', '#5c6678')
+  line(c, [wire[0] - 2, 9.9, wire[1] + 2, 9.9], 0.6, '#d0d8e2', false)
+  c.translate(0, busy ? Math.sin(t * 34) * 0.1 : 0)
+  for (const wx of [6, 10, w - 10, w - 6]) {
+    ell(c, wx, 8.2, 1.7, 1.7, '#3a3f50', '#20242e')
+    dab(c, wx - 0.4, 7.8, 0.4, 0.4, '#a4aec0')
+  }
+  shape(c, () => c.roundRect(-1.4, -26, w + 2.8, 32.4, 3), '#5a9ad0', '#2a527e')
+  poly(c, [-1.2, -25.2, w + 1.2, -25.2, w + 1.2, -23.6, -1.2, -23.6], '#a4d0ec')
+  poly(c, [-1.2, -5.4, w + 1.2, -5.4, w + 1.2, 5.8, -1.2, 5.8], '#234e94')
+  poly(c, [-1.2, -6.4, w + 1.2, -6.4, w + 1.2, -5.4, -1.2, -5.4], '#f4f6f8')
+  const x0 = dir > 0 ? 2 : 8
+  const x1 = dir > 0 ? w - 8 : w - 2
+  for (let k = x0; k + 6 <= x1; k += 7.4) {
+    shape(c, () => c.roundRect(k, -20.8, 6, 8.4, 1), '#ffe8b4', '#2a3a58')
+    dab(c, k + 1.8, -19, 1, 1.2, 'rgba(255,255,255,0.7)')
+  }
+  const mid = (x0 + x1) / 2
+  for (const k of [-3.6, 0.2]) {
+    shape(c, () => c.roundRect(mid + k, -21.6, 3.4, 26, 0.7), '#c8dcec', '#34587e')
+    poly(c, [mid + k + 0.7, -20, mid + k + 2.7, -20, mid + k + 2.7, -11.4, mid + k + 0.7, -11.4], '#ffe8b4')
+  }
+  const f = dir > 0 ? w + 1 : -1
+  poly(c, [f, -22, f - dir * 5.4, -22, f - dir * 5.4, -11.6, f, -11.6], '#22304a', '#18202e')
+  dab(c, f - dir * 3.6, -19.6, 1, 0.8, 'rgba(200,228,250,0.6)')
+  ell(c, f - dir * 1.8, -2.4, 1.1, 1.1, busy ? '#fff4b8' : '#e8dcb0', '#18202e')
+  // the walked deck stays a clear line
+  poly(c, [-1.2, -1, w + 1.2, -1, w + 1.2, 0.6, -1.2, 0.6], '#e8eef4', '#5c6c84')
+}
+
+/** body, belt, window band, roof, dark edge of a city streetcar */
+const STREETCAR = {
+  zurih: { low: '#2f6cb4', belt: '#fbfaf4', top: '#f2f2ea', roof: '#8a98a4', edge: '#1c3a66' },
+  toronto: { low: '#cc3230', belt: '#fbf6ec', top: '#c82e2e', roof: '#f4eee2', edge: '#5e1218' },
+} as const
+
+/**
+ * City streetcar on an overhead wire: Zurich's blue and white tram, Toronto's red one with a white roof. Rounded ends, a lit window row, a
+ * pantograph, one headlamp. Same deck and physics as every other tram.
+ */
+function drawStreetcar(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1, k: (typeof STREETCAR)[keyof typeof STREETCAR]) {
+  poly(c, [wire[0] - 2, 10, wire[1] + 2, 10, wire[1] + 2, 12.4, wire[0] - 2, 12.4], '#6c6a72', '#3a3840')
+  line(c, [wire[0] - 2, 10, wire[1] + 2, 10], 0.6, '#d8d4cc', false)
+  line(c, [wire[0] - 2, -41, wire[1] + 2, -41], 0.6, '#3a3640', false)
+  c.translate(0, busy ? Math.sin(t * 34) * 0.1 : 0)
+  for (const wx of [6, 10.4, w - 10.4, w - 6]) {
+    ell(c, wx, 8.4, 1.8, 1.8, '#3a3640', '#201e26')
+    dab(c, wx - 0.4, 7.9, 0.45, 0.45, '#b8b4b8')
+  }
+  const px = w / 2 - dir * 3
+  line(c, [px - 4, -28.6, px + 1.6, -34.4, px - 2, -40.6], 0.8, '#4a4650', false)
+  line(c, [px - 5, -40.8, px + 1, -40.8], 0.9, '#4a4650', false)
+  shape(c, () => c.roundRect(1.6, -29, w - 3.2, 4, 1.6), k.roof, k.edge)
+  shape(c, () => c.roundRect(-1.6, -26.4, w + 3.2, 33.4, [4, 4, 1.8, 1.8]), k.top, k.edge)
+  poly(c, [-1.4, -8.6, w + 1.4, -8.6, w + 1.4, 5.4, -1.4, 5.4], k.low)
+  poly(c, [-1.4, -9.8, w + 1.4, -9.8, w + 1.4, -8.4, -1.4, -8.4], k.belt)
+  poly(c, [-1.2, 5, w + 1.2, 5, w + 0.8, 6.8, -0.8, 6.8], '#3e3a44')
+  const n = Math.max(3, Math.round(w / 9))
+  const pw = (w - 3) / n
+  for (let i = 0; i < n; i++) {
+    const x = 1.5 + i * pw + 0.6
+    shape(c, () => c.roundRect(x, -22.6, pw - 1.2, 10.6, 1), i === (dir > 0 ? n - 1 : 0) ? '#b4d2dc' : '#ffe6ae', k.edge)
+    dab(c, x + pw * 0.28, -20.4, pw * 0.14, 1.4, 'rgba(255,255,255,0.7)')
+  }
+  const mid = w / 2 + dir * pw * 0.5
+  for (const q of [-3.5, 0.2]) shape(c, () => c.roundRect(mid + q, -23.4, 3.3, 27.4, 0.6), k.belt, k.edge)
+  for (const q of [-2.8, 0.9]) poly(c, [mid + q, -21.6, mid + q + 1.9, -21.6, mid + q + 1.9, -11, mid + q, -11], '#ffe6ae')
+  const f = dir > 0 ? w - 0.2 : 0.2
+  ell(c, f, 1.4, 1.2, 1.2, busy ? '#fff8c4' : '#f0e2b0', k.edge)
+  if (busy) dab(c, f + dir * 3, 1.6, 3, 1.3, 'rgba(255,240,170,0.35)')
+  // the walked deck stays a clear line
+  poly(c, [-1.4, -1, w + 1.4, -1, w + 1.4, 0.6, -1.4, 0.6], '#fbf8f0', k.edge)
 }
 
 /**

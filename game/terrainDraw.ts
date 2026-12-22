@@ -12,7 +12,7 @@
 import { CITY } from './art'
 import { loadArt } from './paintings'
 import { cb, cbc, cbSpike } from './colorBlind'
-import { BEAM_LAMP, BLOCK_A, BLOCK_B, BRIDGE, SEE_RAISED, CRUMBLE, DRAWBRIDGE, LADDER, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WATERFALL, WET, type World } from './sim'
+import { BEAM_LAMP, BREATH_L, BREATH_R, BLOCK_A, BLOCK_B, BRIDGE, CHIME_GATE, CRUMBLE, DRAWBRIDGE, LADDER, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WATERFALL, WET, type World } from './sim'
 import { T, type CityKey } from './types'
 import { drawAccent, drawProp, drawWall, hash01, kitOf, siteAt, wallAt, type Ink, type PartProps } from './terrainProps'
 
@@ -341,6 +341,24 @@ const LOOK: Record<CityKey, Look> = {
   varanasi: { mat: 'sand', cap: 'stone' },
   // Taipei: weathered grey-green concrete and granite, wet; steel rivet beam under the cap (viaducts, stalls)
   taipei: { mat: 'granite', cap: 'rivet' },
+  // Stokholm: Gamla Stan's rust-red lime plaster over medieval brick; the coping is verdigris copper
+  stokholm: { mat: 'ashlar', cap: 'jade' },
+  // Brüksel: the Grand-Place's cool blue-grey bluestone blocks, a band of small setts under the kerb
+  bruksel: { mat: 'quadratum', cap: 'pflaster' },
+  // Zurich: the station platform's polished grey granite with the yellow safety line
+  zurih: { mat: 'granite', cap: 'stone' },
+  // Kito: dark plum-grey Pichincha andesite, unevenly cut; pale limestone kerb
+  kito: { mat: 'cyclop', cap: 'stone' },
+  // Toronto: Victorian red brick under a patched asphalt kerb
+  toronto: { mat: 'brick', cap: 'pflaster' },
+  // La Paz: river-rounded cobbles in rose brown; a woven aguayo lozenge band under the kerb
+  lapaz: { mat: 'karst', cap: 'zsolnay' },
+  // Osaka: rain-dark canal embankment slabs, a riveted steel lip that catches the neon
+  osaka: { mat: 'marble', cap: 'rivet' },
+  // Ulan Batur: the great square's pale granite slabs, a blue and white band under the coping
+  ulanbator: { mat: 'quadratum', cap: 'cini' },
+  manila: { mat: 'mossy', cap: 'stone' },
+  siemreap: { mat: 'ashlar', cap: 'stone' },
 }
 
 /**
@@ -420,6 +438,26 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   varanasi: { mat: 'cyclop', cap: 'stone', pal: { tile: '#b88a68', tileLight: '#e0b48a', tileDark: '#4a3224', tileTop: '#d8a870' } },
   // Taipei 101 damper hall: brushed steel plates under a gold-leaf cap
   taipei: { mat: 'quadratum', cap: 'rivet', pal: { tile: '#9aa4b0', tileLight: '#dce4ee', tileDark: '#2a343e', tileTop: '#e0b43c' } },
+  // Laeken royal greenhouses (Brüksel): white-painted iron and damp pale stone, moss along the beds
+  bruksel: { mat: 'karst', cap: 'grass', pal: { tile: '#8fa79c', tileLight: '#d6e6da', tileDark: '#2c443c', tileTop: '#5f9a58' } },
+  // Pichincha's crater rim (Kito): black volcanic scoria with sulphur crust on top
+  kito: { mat: 'rock', cap: 'stone', pal: { tile: '#4e4248', tileLight: '#8a7478', tileDark: '#1c161c', tileTop: '#d8bc48' } },
+  // Grossmünster (Zurich): big hand-cut blocks of green-grey molasse, worn pale steps
+  zurih: { mat: 'cyclop', cap: 'stone', pal: { tile: '#8e9a7e', tileLight: '#ccd4b0', tileDark: '#343e34', tileTop: '#ece4c4' } },
+  // Horseshoe Falls (Toronto): wet black dolostone ledges under spray-fed moss
+  toronto: { mat: 'strata', cap: 'grass', pal: { tile: '#3e4e58', tileLight: '#7c96a0', tileDark: '#141e26', tileTop: '#5a9c6c' } },
+  // Killi Killi's white arched terrace at dusk (La Paz): lilac limewash, black and white pebble band
+  lapaz: { mat: 'marble', cap: 'calcada', pal: { tile: '#b4a2c4', tileLight: '#f6e8f2', tileDark: '#34264c', tileTop: '#ffe4d4' } },
+  // Turtle Rock, Terelj (Ulan Batur): huge weathered pink granite, moss and short grass on top
+  ulanbator: { mat: 'granite', cap: 'grass', pal: { tile: '#a8867e', tileLight: '#ecc8b0', tileDark: '#36263a', tileTop: '#7a9e54' } },
+  // Angkor Thom's south causeway (Siem Reap): long pale grey-green stones with a worn lip
+  siemreap: { mat: 'quadratum', cap: 'stone', pal: { tile: '#98a294', tileLight: '#d4dac4', tileDark: '#2c3a3c', tileTop: '#d8dcc0' } },
+  // Rizal Park (Manila): pale paving stone under clipped lawn
+  manila: { mat: 'quadratum', cap: 'grass', pal: { tile: '#c4b8a4', tileLight: '#f6ead0', tileDark: '#4a4440', tileTop: '#5fae58' } },
+  // Sumiyoshi bridge (Osaka): vermilion lacquered timber on the shrine's gravel, red fence band under the walk
+  osaka: { mat: 'brick', cap: 'tamagaki', pal: { tile: '#b8483a', tileLight: '#ec8468', tileDark: '#4a1a20', tileTop: '#f0d8b8' } },
+  // Stadshuset's Blue Hall (Stokholm): hand-hewn dark red brick, marble steps on top
+  stokholm: { mat: 'brick', cap: 'stone', pal: { tile: '#a04c3c', tileLight: '#d07e64', tileDark: '#3c1c1e', tileTop: '#ece2d2' } },
 }
 
 /**
@@ -576,6 +614,106 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
     { mat: 'quadratum', cap: 'stone', tint: ['#f0b830', 0.22], bw: 1.2, dress: 0.6 },
     { mat: 'karst', cap: 'dry', tint: ['#c8a45a', 0.2], capK: 1.3, dress: 1.5 },
     { mat: 'cyclop', cap: 'rivet', tint: ['#3e68b8', 0.3], chip: 1.3 },
+  ],
+  // Brüksel: Grand-Place's bluestone setts -> Saint-Hubert's pale pink pilaster marble -> Mont des Arts' clipped hedge over garden stone ->
+  // the comic wall's cream paper in navy ink frames -> Marolles' worn wine-red shop brick -> Atomium's brushed steel plates and rivets
+  bruksel: [
+    null,
+    { mat: 'marble', cap: 'stone', pal: { tile: '#c9a096', tileLight: '#f4d8cc', tileDark: '#5a3a3e', tileTop: '#f2e2d0' }, bw: 1.2, bh: 1.1, dress: 0.3 },
+    { mat: 'ashlar', cap: 'grass', pal: { tile: '#9a9a7c', tileLight: '#ccccaa', tileDark: '#38402e', tileTop: '#4e8a44' }, capK: 1.6, dress: 1.3 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#d8c496', tileLight: '#fff0c8', tileDark: '#28346a', tileTop: '#4a62a8' }, bw: 1.45, bh: 1.3, chip: 0.2, dress: 0.1 },
+    { mat: 'brick', cap: 'pflaster', pal: { tile: '#8a4a48', tileLight: '#bc7a6c', tileDark: '#34181e', tileTop: '#b0a496' }, chip: 1.8, dress: 1.7 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#8c9cae', tileLight: '#dce8f0', tileDark: '#26323e', tileTop: '#d4dee6' }, bw: 1.3, bh: 0.92, chip: 0.2, dress: 0.2 },
+  ],
+  // Kito: La Ronda's plum andesite and kerb -> San Francisco's broad warm courtyard slabs -> the Basilica's grey neogothic ashlar with battlements ->
+  // El Panecillo's green volcanic earth -> TelefériQo's páramo rock under straw grass -> Mitad del Mundo's stepped travertine with the yellow line
+  kito: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#94785e', tileLight: '#cfae8a', tileDark: '#3a2a24', tileTop: '#dcc8a4' }, bw: 1.25, bh: 1.1, dress: 0.9 },
+    { mat: 'ashlar', cap: 'merlon', pal: { tile: '#7c8494', tileLight: '#b4bcc8', tileDark: '#2a2e3c', tileTop: '#c4ccd2' }, bh: 1.15, chip: 0.8, dress: 0.8 },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#6e4e40', tileLight: '#a07a5e', tileDark: '#2c1e1c', tileTop: '#6aa844' }, capK: 1.4, dress: 1.4 },
+    { mat: 'rock', cap: 'dry', pal: { tile: '#6e7884', tileLight: '#a6b0b8', tileDark: '#262e38', tileTop: '#d4b45c' }, capK: 1.5, chip: 1.4, dress: 1.6 },
+    { mat: 'strata', cap: 'stone', pal: { tile: '#a89880', tileLight: '#e6d8ba', tileDark: '#463a30', tileTop: '#f0c838' }, dress: 0.5 },
+  ],
+  // Zurich: platform granite -> the bank vault's bronze-brown steel plates and brass sill -> Lindenhof's ochre fieldstone under small setts ->
+  // the guild quay's green molasse ashlar -> the university terrace's warm sandstone slabs -> Uetliberg's slate-blue rock under snow
+  zurih: [
+    null,
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#7c6c60', tileLight: '#c4ac90', tileDark: '#2c221e', tileTop: '#f0bc48' }, bw: 1.5, bh: 1.35, chip: 0.1, dress: 0.2 },
+    { mat: 'cyclop', cap: 'pflaster', pal: { tile: '#a8946a', tileLight: '#dccc9a', tileDark: '#443a28', tileTop: '#b8c0a0' }, bw: 0.85, dress: 1.4 },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#64887a', tileLight: '#a4c8b0', tileDark: '#1e3630', tileTop: '#e4dcc0' }, bw: 1.15, chip: 0.9, dress: 1 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#c49868', tileLight: '#f0cc98', tileDark: '#503822', tileTop: '#fff0d0' }, bw: 1.2, bh: 0.95, chip: 0.3, dress: 0.5 },
+    { mat: 'rock', cap: 'snow', pal: { tile: '#52667e', tileLight: '#92aac0', tileDark: '#1a2638', tileTop: '#f6fafc' }, capK: 1.4, chip: 1.3, dress: 1.3 },
+  ],
+  // Toronto: Kensington brick -> Queen Street's grey roadworks concrete and steel rail -> the PATH's cream travertine -> the distillery's
+  // wine-dark brick under copper -> Casa Loma's grey battlemented sandstone -> the tower's pale smooth concrete
+  toronto: [
+    null,
+    { mat: 'granite', cap: 'rivet', pal: { tile: '#6a6870', tileLight: '#a8a4a8', tileDark: '#24222a', tileTop: '#e88a3c' }, bw: 1.3, chip: 1.4, dress: 1.4 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#cdb894', tileLight: '#fbeccc', tileDark: '#564634', tileTop: '#fff8e4' }, bw: 1.3, bh: 0.9, chip: 0.1, dress: 0.2 },
+    { mat: 'brick', cap: 'rivet', pal: { tile: '#6c3034', tileLight: '#a85c50', tileDark: '#220e14', tileTop: '#dc8a50' }, chip: 1.4, dress: 1.5 },
+    { mat: 'ashlar', cap: 'merlon', pal: { tile: '#888478', tileLight: '#c8c4b0', tileDark: '#2e2c2a', tileTop: '#d8d2bc' }, bw: 0.95, chip: 1, dress: 0.9 },
+    { mat: 'karst', cap: 'rivet', pal: { tile: '#a4aab4', tileLight: '#eceef0', tileDark: '#343a48', tileTop: '#e8564a' }, bw: 1.5, bh: 1.4, chip: 0.2, dress: 0.2 },
+  ],
+  // La Paz: the Witches' Market cobbles -> San Francisco's gilt-edged carved stone -> the cable station's white steel -> El Alto's bare brick and
+  // glazed tile -> Valle de la Luna's bleached fluted clay -> the Yungas road's wet mossy rock
+  lapaz: [
+    null,
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#b0866a', tileLight: '#f0c69c', tileDark: '#40222c', tileTop: '#f0b83e' }, bw: 1.15, bh: 1.1, chip: 0.5, dress: 0.8 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#8c9ab4', tileLight: '#f0f4fa', tileDark: '#2a3254', tileTop: '#f6ca2c' }, bw: 1.45, bh: 1.2, chip: 0.1, dress: 0.1 },
+    { mat: 'brick', cap: 'cini', pal: { tile: '#c0623a', tileLight: '#f29c64', tileDark: '#44191e', tileTop: '#3cc4aa' }, chip: 1.3, dress: 1.2 },
+    { mat: 'canyon', cap: 'stone', pal: { tile: '#c6a67e', tileLight: '#f8e0b4', tileDark: '#583e34', tileTop: '#f6deae' }, dress: 1.2 },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#4c6252', tileLight: '#8cac74', tileDark: '#16261f', tileTop: '#56b446' }, capK: 1.6, dress: 1.8 },
+  ],
+  // Ulan Batur: the square's granite -> Gandan's limewash under painted green eaves -> the frozen Tuul's blue slate under snow -> the Naadam
+  // field's trodden turf -> Hustai's dark burrowed soil under dry grass -> Gobi's honey sand
+  ulanbator: [
+    null,
+    { mat: 'karst', cap: 'dancheong', pal: { tile: '#d6c4ae', tileLight: '#fff4e0', tileDark: '#681e24', tileTop: '#358e60' }, bw: 1.3, chip: 0.4, dress: 0.4 },
+    { mat: 'schist', cap: 'snow', pal: { tile: '#6e8498', tileLight: '#bcd2de', tileDark: '#1e3044', tileTop: '#f4fafe' }, capK: 1.3, dress: 1.1 },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#94663e', tileLight: '#d4a066', tileDark: '#38221a', tileTop: '#86b844' }, capK: 0.9, dress: 1.2 },
+    { mat: 'strata', cap: 'dry', pal: { tile: '#5a4238', tileLight: '#947052', tileDark: '#22171a', tileTop: '#d2b848' }, capK: 1.6, dress: 1.6 },
+    { mat: 'sand', cap: 'stone', pal: { tile: '#dc9a50', tileLight: '#ffdc94', tileDark: '#74341e', tileTop: '#ffe49c' }, dress: 0.7 },
+  ],
+  // Siem Reap: pitted laterite under sandstone -> Bayon's mossy giant blocks -> Ta Prohm's pale root-bound ruin -> Banteay Srei's carved
+  // rose stone -> stilt-village timber under thatch -> the circus stage's crimson boards with a brass edge
+  siemreap: [
+    null,
+    { mat: 'cyclop', cap: 'grass', pal: { tile: '#66705c', tileLight: '#a8b08a', tileDark: '#20281f', tileTop: '#7a9a44' }, bw: 1.25, bh: 1.15, dress: 1.8 },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#a4a898', tileLight: '#e0e2cc', tileDark: '#343c36', tileTop: '#54985a' }, chip: 1.6, dress: 1.6, capK: 1.2 },
+    { mat: 'marble', cap: 'zsolnay', pal: { tile: '#cc7468', tileLight: '#ffc0a4', tileDark: '#5a2030', tileTop: '#f4b490' }, dress: 0.3 },
+    { mat: 'strata', cap: 'dry', pal: { tile: '#7c5638', tileLight: '#c89a62', tileDark: '#2c1c1a', tileTop: '#dcb85c' }, dress: 0.6 },
+    { mat: 'schist', cap: 'rivet', pal: { tile: '#7c2c3c', tileLight: '#c05a54', tileDark: '#260e20', tileTop: '#f0b840' }, dress: 0.2 },
+  ],
+  // Manila: mossy tuff under terracotta -> the fort's wet black volcanic stone -> Binondo's faded plaster with a red and green sill ->
+  // Divisoria's warm pavement -> Pasig's stained concrete with rusty steel -> the bay's pale breakwater and wave-pattern promenade
+  manila: [
+    null,
+    { mat: 'cyclop', cap: 'grass', pal: { tile: '#4c5654', tileLight: '#8a9a90', tileDark: '#141c1e', tileTop: '#4f8f52' }, bw: 0.9, capK: 0.7, dress: 1.8 },
+    { mat: 'brick', cap: 'dancheong', pal: { tile: '#5f9c8c', tileLight: '#c0dcba', tileDark: '#2e2a30', tileTop: '#c03a34' }, chip: 1.2, dress: 0.9 },
+    { mat: 'earth', cap: 'pflaster', pal: { tile: '#9a7058', tileLight: '#e0b088', tileDark: '#3a2424', tileTop: '#dcc49c' }, dress: 0.6 },
+    { mat: 'granite', cap: 'rivet', pal: { tile: '#74828a', tileLight: '#b8c4c2', tileDark: '#22303a', tileTop: '#c4683a' }, bw: 1.3, dress: 1.4 },
+    { mat: 'karst', cap: 'calcada', pal: { tile: '#c8b0a0', tileLight: '#ffeccc', tileDark: '#4e3444', tileTop: '#f6dcb4' }, dress: 0.6 },
+  ],
+  // Osaka: Dotonbori's wet slate quay -> Kuromon's glazed cream market tile -> Shinsekai's brass-topped red brick -> the castle's giant
+  // pale stones under verdigris copper -> Umeda's teal glass and steel -> Tenjin's river granite with the red shrine rail
+  osaka: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#a8927c', tileLight: '#e6d2b4', tileDark: '#3e3034', tileTop: '#f0e2c6' }, bw: 0.85, bh: 0.9, chip: 0.4, dress: 0.5 },
+    { mat: 'brick', cap: 'rivet', pal: { tile: '#8e4a44', tileLight: '#cc7e68', tileDark: '#341a26', tileTop: '#e8b848' }, dress: 1.2 },
+    { mat: 'cyclop', cap: 'jade', pal: { tile: '#9a9690', tileLight: '#d8d2c4', tileDark: '#36343e', tileTop: '#5aa890' }, bw: 1.35, bh: 1.2, dress: 0.8 },
+    { mat: 'marble', cap: 'rivet', pal: { tile: '#4e8490', tileLight: '#9cd4d4', tileDark: '#16323e', tileTop: '#f0b070' }, bw: 1.35, bh: 1.2, chip: 0.2, dress: 0.2 },
+    { mat: 'granite', cap: 'tamagaki', pal: { tile: '#5e6690', tileLight: '#a2aad0', tileDark: '#1e2040', tileTop: '#dccab4' }, dress: 1.5 },
+  ],
+  // Stokholm: Gamla Stan's rust plaster and copper -> Slussen's grey concrete lock with steel beams -> T-Centralen's white-washed bedrock with navy
+  // vines -> Vasa's black oak strakes under gilt -> Skansen's snowy granite -> the archipelago's round pink-grey rock and straw grass
+  stokholm: [
+    null,
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#7c8890', tileLight: '#b8c4c8', tileDark: '#283238', tileTop: '#c4ccce' }, bw: 1.4, bh: 1.15, chip: 0.6, dress: 1.5 },
+    { mat: 'rock', cap: 'stone', pal: { tile: '#8aa6cc', tileLight: '#e8f2fa', tileDark: '#1c3a7c', tileTop: '#f0f4f4' }, bw: 1.2, chip: 1.2, dress: 0.6 },
+    { mat: 'strata', cap: 'stone', pal: { tile: '#5e3e2c', tileLight: '#966a48', tileDark: '#22140e', tileTop: '#d8a840' }, dress: 1.1 },
+    { mat: 'granite', cap: 'snow', pal: { tile: '#7e7a88', tileLight: '#b4b0bc', tileDark: '#2c2c3a', tileTop: '#f4f8fc' }, capK: 1.3, dress: 1.2 },
+    { mat: 'granite', cap: 'dry', pal: { tile: '#a07e7c', tileLight: '#d8b6ac', tileDark: '#3a2a34', tileTop: '#b8b060' }, bw: 1.4, bh: 1.2, dress: 1.6 },
   ],
 }
 
@@ -902,8 +1040,10 @@ const tileOf = (w: World, tx: number, ty: number) => {
   const r = w.raw(tx, ty)
   // açılır köprü (DRAWBRIDGE) saate bağlı kalkar: render.ts drawDrawbridgesHD çizer; yangın merdiveni (LADDER) iner ve
   // toplanır: render.ts drawLaddersHD çizer
-  // light beam parts and seesaws (BEAM, SEESAW) are drawn per frame by render.ts (drawBeamsHD, drawSeesawsHD)
-  if (r >= BEAM_LAMP && r <= SEE_RAISED) return EMPTY
+  // light beam parts, seesaws, guard stones and chime gates are drawn per frame by render.ts (drawBeamsHD, drawSeesawsHD, drawGuardsHD, drawChimesHD)
+  if (r >= BEAM_LAMP && r <= CHIME_GATE) return EMPTY
+  // nefes bacasının yüzleri (BREATH) saatle açılıp kapanır: render.ts drawBreathsHD çizer
+  if (r === BREATH_L || r === BREATH_R) return EMPTY
   return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 
@@ -1186,7 +1326,7 @@ export class TerrainHD {
   /**
    * Haritanın tepesinin üstü: tepeye dayanan duvar (ilk üç satırı katı sütun) ekranın üstüne dek sürer. Kesik bitseydi
    * "üstünden aşılır" gibi görünürdü; oysa sim onu göğe kadar katı sayar. Bant 0'da bu sütunların üst kenarı çizilmez,
-   * dokusu kesintisizdir: 1-2. satırlarının görüntüsü yukarıya iki karoluk adımlarla yeniden basılır (yeni çizim yok).
+   * dokusu kesintisizdir: bant 0 hücresinin iki satırı (0-1) yukarıya iki karoluk adımlarla yeniden basılır (yeni çizim yok).
    */
   private drawAbove(c: Ctx, i: number, camX: number, camY: number) {
     const w = this.w
@@ -1209,7 +1349,7 @@ export class TerrainHD {
         const wx = tx * T - padL
         const ww = (end + 1 - tx) * T + padL + padR
         const sx = (wx - (i * CHUNK * T - MARGIN)) * sc
-        const sy = (T - this.top(0)) * sc
+        const sy = -this.top(0) * sc
         for (let y = -2 * T; y + 2 * T > camY; y -= 2 * T)
           c.drawImage(cv, sx, sy, ww * sc, 2 * T * sc, Math.round((wx - camX) * sc), Math.round((y - camY) * sc), Math.round(ww * sc), Math.round(2 * T * sc))
       }

@@ -23,6 +23,10 @@ describe('ilk karşılaşma kartları', () => {
     expect(BOSS_TIPS.shield.textEn).toMatch(/plate/)
     expect(BOSS_TIPS.summon.text).toMatch(/üstlerinden atla/)
     expect(BOSS_TIPS.summon.textEn).toMatch(/jump over them/)
+    expect(BOSS_TIPS.decoy.text).toMatch(/gölgelinin üstüne bas/)
+    expect(BOSS_TIPS.decoy.textEn).toMatch(/shadow/)
+    expect(BOSS_TIPS.squeeze.text).toMatch(/üstünden atla.*yerde kal/)
+    expect(BOSS_TIPS.squeeze.textEn).toMatch(/jump the low one/)
   })
 
   it('mekanik görüş alanına girince bir kez çıkar', () => {

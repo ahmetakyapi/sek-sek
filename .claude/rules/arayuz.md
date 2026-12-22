@@ -197,6 +197,10 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   aynı kayıtta). Oyun durmaz; kart 4,5-7,5 sn kalır (`tipMs`), aynı anda tek kart, boss'un üç adımlı koçunun (`coach`) yerine geçer. Her kart oyuncu
   başına bir kez: kayıtta `tips` (buluta gider, birleşimi bileşim, `cleanTips` bilinmeyeni atar). Yeni mekanik ya da boss hamlesi eklenince
   kartını da yaz (`tests/tips.test.ts` her kartın bir haritada karşılığı olmasını ve TR/EN'i bekler).
+- **Takılana ipucu (21 Aralık 2026).** Aynı bayraktan art arda 5. ve 10. düşüşte aynı kartta "Bir İpucu" çıkar: düşüşün nedenine göre bir söz
+  ve varsa en yakın önceki tabelanın ilgili cümlesi ("Tabelada: …"). Saf mantık `lib/stuckHint.ts` (`noteFall`, `fallCause`, `signLine`;
+  `tests/stuckHint.test.ts`); yeni bayrak ya da yeni koşu sayacı sıfırlar, Co-op'ta eşin düşüşü sayılmaz, skora dokunmaz. Ayarlar > İpuçları
+  (`save.keyHints`) kapatır. Düşüren yeni mekanik eklenince `FALL_MECHS`e kart kimliğini, tabelada aranacak sözü `WORDS`e yaz.
 
 - **Telefonda HUD sade.** Hep görünen şey çok yer kaplamaz: dar (`max-width: 639px`) ya da alçak (`max-height: 500px`, yatay
   telefon) ekranda kartlar 32 px'lik ince, yarı saydam şerittir; portre ve zorluk gizlenir (`.hud-extra`), plaka + şehir adı (tek satır,

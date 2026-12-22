@@ -2,7 +2,7 @@
 
 # Sek-Sek · Şehir Şehir Anadolu
 
-**136 şehir · 408 hatıra · 7 yolcu**
+**146 şehir · 438 hatıra · 7 yolcu**
 
 [**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/duzenle) · [Topluluk Haritaları](https://sek-sek.vercel.app/haritalar) · [Sıralama](https://sek-sek.vercel.app/siralama)
 
@@ -34,19 +34,19 @@ Her defterde bir şehri bitirdiğinde sıradaki açılıyor. Aşağıdaki görse
 </td>
 <td width="50%" valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/sehirler/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
-<br><strong>Avrupa · 22 şehir</strong><br>
+<br><strong>Avrupa · 25 şehir</strong><br>
 Atina’da Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=newyork"><img src="public/sehirler/newyork.webp" alt="Amerika Defteri’ni New York’ta aç" width="100%"></a>
-<br><strong>Amerika · 16 şehir</strong><br>
+<br><strong>Amerika · 19 şehir</strong><br>
 New York’ta yangın merdiveninin altına gelince biraz bekle. Merdiven inince zıpla, tutun ve çatıya çık.
 </td>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=tokyo"><img src="public/sehirler/tokyo.webp" alt="Asya Defteri’ni Tokyo’da aç" width="100%"></a>
-<br><strong>Asya · 17 şehir</strong><br>
+<br><strong>Asya · 21 şehir</strong><br>
 Tokyo’da Asakusa’nın dükkân damlarından tapınağa geç. Beş katlı pagodaya saçaktan saçağa tırman.
 </td>
 </tr>
@@ -245,7 +245,7 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 </details>
 
 <details>
-<summary><strong>Avrupa Defteri · Atina’dan Porto’ya 22 şehir</strong></summary>
+<summary><strong>Avrupa Defteri · Atina’dan Zürih’e 25 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -271,11 +271,14 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 20 | Salzburg · Demir tabelalar, kale teleferiği ve tuz madeni | Avusturya | Çok Zor | Getreidegasse’de tahterevalli, Hohensalzburg’un füniküleri, Hallein tuz madeninin kayan bantları | Nockerl Tatlısı |
 | 21 | Bergen · Balık pazarı, ıslak Bryggen iskeleleri ve tahterevalli tahtalar | Norveç | Çok Zor | Bryggen’in ıslak iskeleleri ve tahterevalli tahtaları, gelgitte yüzme | Kurutulmuş Morina |
 | 22 | Porto · Ribeira rıhtımı, azulejo salonu ve fener ışığı | Portekiz | Çok Zor | Azulejo salonunda ışın ve ayna, Ribeira rıhtımı | Mavi Azulejo |
+| 23 | Stokholm · Dar sokak, kalyon ve takımada | İsveç | Çok Zor | Gamla Stan’ın nefes bacaları, tek plakanın yönettiği Katarina Köprüsü ve Vasa’nın ambarı | Tarçınlı Çörek |
+| 24 | Brüksel · Lonca evleri, karillon, çizgi roman duvarları ve Atomium | Belçika | Çok Zor | Grand-Place’te panodan okunan çan sırası, Mont des Arts’ın saat dişlisi, Atomium’un küreleri | Waffle |
+| 25 | Zürih · Lonca terazisi, çift kilitli kasa ve Polybahn | İsviçre | Çok Zor | Orta basamağı ayna olan terazi, iki kapılı kasa, Lindenhof’un taş satrancı | Fondü |
 
 </details>
 
 <details>
-<summary><strong>Amerika Defteri · New York’tan Vancouver’a 16 şehir</strong></summary>
+<summary><strong>Amerika Defteri · New York’tan La Paz’a 19 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -295,11 +298,14 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 14 | Montevideo · Rambla’da tahterevalli, candombe ritmi ve Cerro’nun feneri | Uruguay | Çok Zor | Rambla’da tahterevalli, Barrio Sur’da candombe ritim taşları, Cerro’nun füniker ve sarkaç halatı | Mate Kabağı |
 | 15 | Oaxaca · Işık, ayna ve Monte Albán | Meksika | Çok Zor | Zócalo’da ışın ve ayna, Hierve el Agua’da sarkaç halat, Monte Albán’ın ayna galerisi | Mole Negro |
 | 16 | Vancouver · Buhar Saati, Deniz Uçağı İskelesi, Sarkaç Halat ve Tahterevalli Köprüler | Kanada | Çok Zor | Gastown’da buhar saatinin ritim taşları, Deniz Uçağı İskelesi’nde tahterevalli, Capilano’da sarkaç halat | Nanaimo Barı |
+| 17 | Kito · Taş sokaklar, And Dağları ve Ekvator | Ekvador | Çok Zor | La Ronda’da her zıplayışta yer değiştiren nöbet taşları, San Francisco’nun mahzeninde evren kapısı | Kakao Çikolatası |
+| 18 | Toronto · Kepenkler, tramvaylar ve göğe çıkan kule | Kanada | Çok Zor | Queen Caddesi’nde tramvay aktarması, PATH’in ters akan yolu ve turnikesi | Tereyağlı Tart |
+| 19 | La Paz · Teleferik hatları, Cadılar Pazarı ve Ay Vadisi | Bolivya | Çok Zor | Cadılar Pazarı’nın ot terazisi, tek çanın yönettiği perdeler, havada aktarılan teleferik | Salteña |
 
 </details>
 
 <details>
-<summary><strong>Asya Defteri · Tokyo’dan Taipei’ye 17 şehir</strong></summary>
+<summary><strong>Asya Defteri · Tokyo’dan Siem Reap’e 21 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -320,6 +326,10 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 15 | Şanghay · Bund’un Işık Kapıları, Pudong Kuleleri ve Yu Bahçesi’nin Dokuz Dönümlü Köprüsü | Çin | Çok Zor | Pudong şantiyesinde tokmaklar, Yu Bahçesi’nde ayna ve çatlayan köprü, Maglev treni | Çorba Mantısı |
 | 16 | Varanasi · Gat basamakları, kandil ışığı ve çatılarda uçurtma | Hindistan | Çok Zor | Gatlarda ışın ve ayna, nehirde tekneler, çatıda uçurtma halatları | Pirinç Kandil |
 | 17 | Taipei · Gece pazarı, gondol ve 101 | Tayvan | Çok Zor | Gece pazarı, gondol ve 101’in sarkaçlı tepesi | Çay Kâsesi |
+| 18 | Osaka · Dotonbori neonları, kale ve festival teknesi | Japonya | Çok Zor | Zıpladıkça yer değiştiren neonlar, Kuromon’un bantları, Tsutenkaku’nun kapaklı bacası | Takoyaki |
+| 19 | Ulan Batur · Gandan’ın çanları, donan Tuul ve bozkır rüzgârı | Moğolistan | Çok Zor | Üç ayrı çan sırası, su iken altından buz iken üstünden geçilen Tuul, Naadam’ın atları | Aaruul |
+| 20 | Manila · Nefes alan duvarlar, pazar terazileri ve yıldız fenerler | Filipinler | Çok Zor | Fort Santiago’nun gelgit zindanı, jeepney üstünde ok atlama, Divisoria’nın terazisi | Halo-Halo |
+| 21 | Siem Reap · Nöbet tutan taşlar, gülen yüzler ve kazıklı evler | Kamboçya | Çok Zor | Bayon’da kimi çalınıp kiminin yanından susarak geçilen çanlar, Ta Prohm’un kökleri | Palmiye Şekeri |
 
 </details>
 

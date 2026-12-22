@@ -102,6 +102,41 @@ function starPath(g: ReturnType<typeof kit>, a: number, b: number, r: number, ro
   }
 }
 
+/**
+ * Kubbenin ışığı: tacın sol omzunu izleyen yumuşak yay. Kubbenin kendi eğrisinden (`cf` tepe çarpanı) içeri çekilerek
+ * hesaplanır, dış hattın dışına taşamaz (21 Aralık 2026: elle verilen yaylar şapkanın üstünde havada duruyordu).
+ */
+function shine(c: CanvasRenderingContext2D, g: ReturnType<typeof kit>, cx: number, by: number, R: number, H2: number, cf: number, w: number, color: string) {
+  const h = H2 * cf
+  c.beginPath()
+  for (let i = 0; i <= 8; i++) {
+    const t = 0.2 + (i / 8) * 0.24
+    const u = 1 - t
+    const a = (-u * u * u - 3 * u * u * t + 3 * u * t * t + t * t * t) * R
+    const b = -3 * u * t * h
+    const x = g.x(cx + a * 0.8)
+    const y = g.y(by - h * 0.06 + b * 0.86)
+    if (i) c.lineTo(x, y)
+    else c.moveTo(x, y)
+  }
+  c.strokeStyle = color
+  c.lineWidth = w * g.k
+  c.lineCap = 'round'
+  c.lineJoin = 'round'
+  c.stroke()
+}
+
+/** `draw`ı kapalı yolun içine kırpar (ışık ve dikiş çizgileri dış hattın dışına taşmasın) */
+export function within(c: CanvasRenderingContext2D, path: () => void, draw: () => void) {
+  c.save()
+  c.beginPath()
+  path()
+  c.closePath()
+  c.clip()
+  draw()
+  c.restore()
+}
+
 /** başa takılan, karaktere özgü parça; çizildiyse true (heroDraw / portraitDraw bilinmeyen kimlikte eskisine döner) */
 export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an: Anim): boolean {
   if (NEW_HEAD.has(id)) return headNew(c, id, H, an)
@@ -152,7 +187,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       g.fine(cx + (P ? 3 : 0), by - H2 * 0.92, cx + (P ? 6.6 : 0), by - H2 * 0.5, cx + (P ? 8 : 0), by + 0.6, 0.6, dark)
       g.fine(cx + (P ? 3 : 0), by - H2 * 0.92, cx - 3.6, by - H2 * 0.6, cx - 6.6, by + 0.4, 0.6, dark)
       if (!P) g.fine(cx, by - H2 * 0.92, cx + 3.6, by - H2 * 0.6, cx + 6.6, by + 0.4, 0.6, dark)
-      g.fine(cx - R + 2.4, by - H2 * 0.4, cx - R + 3.4, by - H2 * 0.8, cx - 4.4, by - H2 * 0.92, 1.6, 'rgba(255,255,255,0.4)')
+      shine(c, g, cx, by, R, H2, 1.24, 1.6, 'rgba(255,255,255,0.4)')
       blob(c, () => g.ell(cx + (P ? 3 : 0), by - H2 * 0.96, 1.4, 0.9), '#f6f2e6')
       // arma: önde beyaz yıldız
       blob(c, () => starPath(g, cx + (P ? 8.6 : 0), by - H2 * 0.42, 2.4, 0.1), '#fff6dc', { color: '#d8cba8', dx: -0.4, dy: -0.3 })
@@ -371,20 +406,21 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         '#e04646',
         { color: '#9c2430', dx: -1, dy: -0.6 },
       )
-      blob(
-        c,
-        () => {
-          g.m(left, top + 6.4)
-          g.bz(left - 0.6, top - 8, right - 8, top - 10.4, right, top + 1.2)
-          g.q(right - 2, top + 3.2, right - 5, top + 3)
-          g.q((left + right) / 2, top + 6.4, left, top + 6.4)
-        },
-        '#d63a3a',
-        { color: '#9c2430', dx: -3, dy: -1.4 },
-      )
+      const wrap = () => {
+        g.m(left, top + 6.4)
+        g.bz(left - 0.6, top - 8, right - 8, top - 10.4, right, top + 1.2)
+        g.q(right - 2, top + 3.2, right - 5, top + 3)
+        g.q((left + right) / 2, top + 6.4, left, top + 6.4)
+      }
+      blob(c, wrap, '#d63a3a', { color: '#9c2430', dx: -3, dy: -1.4 })
       // alın bandı kenarı, kumaş kıvrımı, benekler, düğüm
       g.fine(left + 0.4, top + 4.8, (left + right) / 2, top + 4.6, right - 3, top + 1.6, 0.9, '#9c2430')
-      g.fine(left + 2.4, top + 1, left + 4, top - 5.6, left + 9, top - 8, 1.6, 'rgba(255,190,170,0.6)')
+      within(c, wrap, () => {
+        g.fine(left + 2.4, top + 1.6, left + 3.6, top - 2.6, left + 8, top - 4.6, 1.5, 'rgba(255,190,170,0.6)')
+        // düğüme toplanan kıvrımlar
+        g.fine(left + 0.6, top + 4.6, left + 5, top + 2.4, left + 10.4, top + 2.6, 0.6, '#9c2430')
+        g.fine(left + 0.6, top + 4.2, left + 4, top - 0.6, left + 9.4, top - 1.6, 0.5, 'rgba(120,24,38,0.7)')
+      })
       for (const [a, b] of [[left + 5, top + 0.4], [left + 9.4, top - 3], [(left + right) / 2 + 2, top - 1.4], [right - 5.4, top + 0.2], [left + 3.4, top + 3.4]]) g.dot(a, b, 0.7, '#fff2e0')
       blob(c, () => g.ell(tailX + 1, top + 5, 1.6, 1.8), '#e04646', { color: '#9c2430', dx: -0.6, dy: -0.4 })
       return true
@@ -521,7 +557,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         g.m(cx - R, by)
         g.bz(cx - R - 1.4, by - H2 * 0.9, cx + R + 1.4, by - H2 * 0.9, cx + R, by)
       }, '#58546a', { color: '#34303f', dx: -3, dy: -1.6 })
-      g.fine(cx - R + 2.6, by - H2 * 0.5, cx - R + 3.8, by - H2 * 0.84, cx - 1, by - H2 * 0.92, 1.7, 'rgba(255,255,255,0.28)')
+      shine(c, g, cx, by, R, H2, 0.9, 1.7, 'rgba(255,255,255,0.28)')
       blob(c, () => {
         g.m(cx - R - 0.4, by - 0.4)
         g.q(cx, by - 4.2, cx + R + 0.4, by - 0.4)
@@ -548,7 +584,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         g.l(cx + 2.2, by + 0.6)
         g.l(cx - 2.2, by + 0.6)
       }, '#ffd84a', { color: '#d9a418', dx: -1, dy: 0 })
-      g.fine(cx - R + 2.4, by - H2 * 0.4, cx - R + 3.2, by - H2 * 0.8, cx - 4.4, by - H2 * 0.92, 1.6, 'rgba(255,255,255,0.45)')
+      shine(c, g, cx, by, R, H2, 1.1, 1.6, 'rgba(255,255,255,0.45)')
       // siper: profilde öne, portrede alna doğru
       blob(c, () => g.ell(cx + (H.f > 4 ? 4.2 : 0), by + 1.4, R + 2.4, 2.3), '#e0aa14', { color: '#b88408', dx: -1.6, dy: 1 })
       blob(c, () => g.ell(cx + (H.f > 4 ? 8 : 0), by - 4.6, 2.2, 1.8), '#f6f2e6', { color: '#cfc8b0', dx: -0.6, dy: 0.4 })
@@ -573,8 +609,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       c.clip()
       for (const o of [-4.4, 4.4]) g.st([cx + o - 2.4, by + 1, cx + o * 0.7, by - H2 * 0.6, cx + o * 0.2, by - H2 * 1.1], 1.3, '#f4fbfb', false)
       c.restore()
-      g.fine(cx - R + 2.6, by - H2 * 0.4, cx - R + 4, by - H2 * 0.82, cx - 2.4, by - H2 * 0.92, 2, 'rgba(255,255,255,0.55)')
-      g.dot(cx - R + 5, by - H2 * 0.7, 0.8, GLOSS)
+      shine(c, g, cx, by, R, H2, 1.22, 2, 'rgba(255,255,255,0.55)')
       return true
     }
     case 'kova': {
@@ -591,7 +626,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         g.bz(cx - R + 0.4, by - H2 * 1.25, cx + R - 0.4, by - H2 * 1.25, cx + R, by)
         g.q(cx, by + 1.6, cx - R, by)
       }, col, { color: dark, dx: -3, dy: -1.2 })
-      g.fine(cx - R + 2.4, by - H2 * 0.45, cx - R + 3.6, by - H2 * 0.82, cx - 2, by - H2 * 0.95, 1.6, 'rgba(255,255,255,0.35)')
+      shine(c, g, cx, by, R, H2, 1.25, 1.6, 'rgba(255,255,255,0.35)')
       const f = P ? 1.6 : 0
       const brim = () => {
         g.m(cx - R - 4.2 + f * 0.4, by + 4)
@@ -635,7 +670,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         g.fine(cx - R - 1, y + 3.4, cx, y - 2.6, cx + R + 1, y - 0.4, 0.75, '#b89e70')
       }
       c.restore()
-      g.fine(cx - R + 2.4, by - H2 * 0.5, cx - R + 3.4, by - H2 * 0.88, cx - 3, by - H2 * 1.0, 1.8, 'rgba(255,255,255,0.5)')
+      shine(c, g, cx, by, R, H2, 1.3, 1.8, 'rgba(255,255,255,0.5)')
       const jx = cx + (P ? 9.6 : 0)
       const jy = by - H2 * 0.36
       blob(c, () => g.ell(jx, jy, 2, 2.4), '#c8a03a', { color: '#8e6c1e', dx: -0.6, dy: -0.4 })
@@ -679,7 +714,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         g.q(cx, by + 2, cx - R, by)
       }
       blob(c, dome, '#e6dcc4', { color: '#b8aa88', dx: -3, dy: -1.4 })
-      g.fine(cx - R + 2.6, by - H2 * 0.4, cx - R + 4, by - H2 * 0.78, cx - 2.6, by - H2 * 0.98, 1.6, 'rgba(255,255,255,0.45)')
+      shine(c, g, cx, by, R, H2, 1.02, 1.6, 'rgba(255,255,255,0.45)')
       g.fine(cx - 1, by - H2 * 1.0, cx + 2, by - H2 * 0.6, cx + 1.4, by - 1, 0.55, '#b8aa88')
       blob(c, () => g.ell(cx + (H.f > 4 ? 1 : 0), by + 0.4, R + 1.4, 2.6), '#d4c8a8', { color: '#a89a78', dx: 0, dy: 1 })
       for (let i = -3; i <= 3; i++) g.dot(cx + i * 3.2, by - 2.6 + Math.abs(i) * 0.15, 0.6, i % 2 ? '#c8304a' : '#2e3c74')
@@ -716,7 +751,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         g.dot(cx + a, fy, 0.6, '#e04a44')
       }
       c.restore()
-      g.fine(cx - R + 2.6, by - H2 * 0.5, cx - R + 4.2, by - H2 * 0.9, cx - 2, by - H2 * 0.98, 1.4, 'rgba(255,255,255,0.3)')
+      shine(c, g, cx, by, R, H2, 1.25, 1.4, 'rgba(255,255,255,0.3)')
       blob(c, () => g.ell(cx, by - H2 * 0.95, 1.5, 1.1), '#f0c24e', { color: '#b8862a', dx: -0.5, dy: -0.4 })
       return true
     }
@@ -2348,6 +2383,38 @@ function flake(g: G, a: number, b: number, r: number, w: number, color: string) 
   }
 }
 
+/**
+ * Yün ponpon: dış hattı kısa kıvrık tutamlardan (köşeli çokgen değil), içinde merkezden dışa ışınsal iplikler.
+ * Koordinat ve yarıçap çizici biriminde; oyundaki bere ve portredeki bere aynı ponponu çizer.
+ */
+export function yarnPom(c: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, shade: string) {
+  const n = 13
+  const tip = (i: number, k: number): [number, number] => {
+    const a = (i / n) * TAU + 0.2
+    return [x + Math.cos(a) * r * k, y + Math.sin(a) * r * k]
+  }
+  blob(c, () => {
+    const s = tip(0, 0.9)
+    c.moveTo(s[0], s[1])
+    for (let i = 0; i < n; i++) {
+      const m = tip(i + 0.5, i % 3 ? 1.16 : 1.24)
+      const e = tip(i + 1, 0.9)
+      c.quadraticCurveTo(m[0], m[1], e[0], e[1])
+    }
+  }, fill, { color: shade, dx: -r * 0.26, dy: -r * 0.26 })
+  c.beginPath()
+  for (let i = 0; i < n; i++) {
+    const a = tip(i + 0.3, i % 2 ? 0.32 : 0.5)
+    const b = tip(i + 0.5, i % 2 ? 0.7 : 0.84)
+    c.moveTo(a[0], a[1])
+    c.lineTo(b[0], b[1])
+  }
+  c.strokeStyle = shade
+  c.lineWidth = r * 0.1
+  c.lineCap = 'round'
+  c.stroke()
+}
+
 /** tüylü top (ponpon, manşon): küçük dairelerden yumuşak küme */
 function fluff(c: CanvasRenderingContext2D, g: G, a: number, b: number, r: number, fill: string, shade: string) {
   blob(c, () => {
@@ -2392,7 +2459,7 @@ function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
       flake(g, cx + 4.6, by - H2 * 0.62, 2.1, 0.5, '#f4f8ff')
       flake(g, cx + 1, by - H2 * 0.22, 1.5, 0.45, '#cfe0f8')
       c.restore()
-      g.fine(cx - R + 2.4, by - H2 * 0.45, cx - R + 3.6, by - H2 * 0.85, cx - 2.4, by - H2 * 0.98, 1.8, 'rgba(255,255,255,0.4)')
+      shine(c, g, cx, by, R, H2, 1.22, 1.8, 'rgba(255,255,255,0.4)')
       blob(c, () => {
         g.m(cx - R - 0.8, by - 2.4)
         g.l(cx + R + 0.8, by - 2.4)
@@ -2517,7 +2584,7 @@ function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
         g.bz(cx - R + 0.4, by - H2 * 1.25, cx + R - 0.4, by - H2 * 1.25, cx + R, by)
         g.q(cx, by + 1.6, cx - R, by)
       }, '#3f6a4e', { color: '#274a35', dx: -3, dy: -1.2 })
-      g.fine(cx - R + 2.4, by - H2 * 0.5, cx - R + 3.6, by - H2 * 0.86, cx - 2, by - H2 * 0.98, 1.6, 'rgba(255,255,255,0.3)')
+      shine(c, g, cx, by, R, H2, 1.25, 1.6, 'rgba(255,255,255,0.3)')
       blob(c, () => {
         g.m(cx - R - 3.2, by + 2.6)
         g.q(cx, by - 1.4, cx + R + 3.2 + (P ? 2 : 0), by + 2.6)
@@ -2587,7 +2654,7 @@ function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
         const x0 = cx - R + 0.8
         g.st([x0, by - 0.4 + k, x0 - 5, by + 3 + k * 2 + sway * 0.5, x0 - 7.6, by + 7.4 + k * 2.2 + sway * 0.9], 1.5, col)
       }
-      g.fine(cx - R + 2, by - H2 * 0.7, cx - R + 3, by - H2 * 0.98, cx - 3, by - H2 * 1.04, 1.5, 'rgba(255,255,255,0.45)')
+      g.fine(cx - R + 2.4, by - H2 * 0.42, cx - R + 2.5, by - H2 * 0.7, cx - R + 2.8, by - H2 * 0.82, 1.5, 'rgba(255,255,255,0.45)')
       return true
     }
     case 'bambu': {
@@ -2612,8 +2679,8 @@ function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
       c.clip()
       for (let i = 1; i <= 4; i++) g.fine(cx - R, by + 2 - i * 0.2, cx, by - H2 * (0.1 + i * 0.2) - 4, cx + R, by + 2 - i * 0.2, 0.5, 'rgba(140,108,50,0.5)')
       for (let i = -3; i <= 3; i++) g.fine(cx, by - H2 + 0.6, cx + i * 3.2, by - H2 * 0.4, cx + i * 6.4, by + 2, 0.4, 'rgba(140,108,50,0.4)')
+      g.fine(cx - R * 0.56, by - H2 * 0.12, cx - R * 0.3, by - H2 * 0.32, cx - 2, by - H2 * 0.8, 1.6, 'rgba(255,255,255,0.4)')
       c.restore()
-      g.fine(cx - R * 0.5, by - H2 * 0.24, cx - R * 0.3, by - H2 * 0.5, cx - 1.6, by - H2 * 0.86, 1.6, 'rgba(255,255,255,0.4)')
       return true
     }
     case 'sombrero': {
@@ -2643,7 +2710,7 @@ function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
       }, '#e2be72', { color: '#b08a42', dx: -3, dy: -1.4 })
       g.st([cx - R + 0.2, by - 1.4, cx, by - 0.4, cx + R - 0.2, by - 1.4], 2.4, '#c8303a')
       for (let i = -3; i <= 3; i++) g.dot(cx + i * 3, by - 1.2 + (3 - Math.abs(i)) * 0.18 - 0.6, 0.55, '#f2c24e')
-      g.fine(cx - R + 2, by - H2 * 0.5, cx - R + 3, by - H2 * 0.88, cx - 2.4, by - H2 * 0.98, 1.6, 'rgba(255,255,255,0.4)')
+      shine(c, g, cx, by, R, H2, 1.1, 1.6, 'rgba(255,255,255,0.4)')
       return true
     }
   }

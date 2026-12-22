@@ -9,11 +9,12 @@
  */
 import { GHOST_HZ } from '@/game/ghost'
 import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
+import { gunlukParkur } from '@/game/gunlukParkur'
 import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
 import { PHYS, World } from '@/game/sim'
 import { T, type LevelDef } from '@/game/types'
 import { dailyMini, dailyRun, tournamentV2 } from './extras'
-import { GAUNTLET_SIZE, harvestCity, mirrorDaily, plusOfHead, plusOpen } from './dailyPlus'
+import { GAUNTLET_SIZE, harvestCity, isParkur, mirrorDaily, plusOfHead, plusOpen } from './dailyPlus'
 import { mirrorLevel } from '@/game/mirror'
 
 /** oyuncunun yatayda erişebileceği en yüksek hız (px/sn) */
@@ -93,10 +94,11 @@ export function minScoreMs(key: string): number {
   }
   if (head === 'gunluk-b') return BOSS_FLOOR_MS
   // Günün Çeşitleri (lib/dailyPlus.ts): Boss Üçlüsü üç arena için sabit alt sınır; Ayna aynalı haritanın, Çeşni günün şehrinin,
-  // Hasat kendi şehrinin yolu. Çeşit açılmadan önceki gün ya da havuz boşken 0 değil Infinity: hiçbir süre kabul edilmez
+  // Hasat kendi şehrinin yolu; Günün Parkurları o gün üretilen haritanın yolu. Çeşit açılmadan önceki gün ya da havuz boşken 0 değil Infinity: hiçbir süre kabul edilmez
   const plus = plusOfHead(head)
   if (plus) {
     if (!plusOpen(rest[0])) return Infinity
+    if (isParkur(plus)) return minTimeMs(challengeLevel(gunlukParkur(plus, rest[0])))
     if (plus === 'boss3') return BOSS_FLOOR_MS * GAUNTLET_SIZE
     const id = plus === 'ayna' ? mirrorDaily(rest[0], ALL_LEVELS) : plus === 'hasat' ? harvestCity(rest[0], ALL_LEVELS) : dailyRun(rest[0], ALL_LEVELS).levelId
     const l = id ? byId.get(id) : undefined

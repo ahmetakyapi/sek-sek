@@ -97,20 +97,47 @@ export function flipAt(e: number, out: [number, number]): [number, number] {
   return out
 }
 
-/** baca hamlesinin süresi (sn): duvardan itiş, karşı duvara uzanış; bacada sekmeler ~0,2-0,35 sn arayla gelir */
-export const BACA_T = 0.3
+/** karşı duvar bulunmazsa (ya da oyuncu tuşu bırakıp yavaşlarsa) baca hamlesinin en uzun süresi (sn) */
+export const BACA_T = 0.36
+
+/** karşı duvara varış: ayaklar öne açılıp duvara basar (taban duvarda, dizler bükük), eller duvara yaslanır */
+export const BACA_PLANT: Pose = { legs: [[52, 26], [82, 34]], arms: [[128, 158], [66, 96]], tilt: -0.04, head: 0.1, hair: 0.5, lift: 0.5, feet: [-42, -58], twist: 0.3, gaze: 0.3 }
+/** bacadan itiş: yakın el arkada kalan duvarı iter, uzak kol öne açılır; hiçbir kol yüzün önünden geçmez */
+export const BACA_KICK: Pose = { legs: [[-44, 6], [56, 92]], arms: [[92, 116], [-74, -46]], lean: 0.6, tilt: 0.12, hair: 0.95, lift: -0.8, feet: [56, 22] }
 
 /**
- * Baca parkuru (15 Aralık 2026, kullanıcı: yan yana duvarlarda üst üste basınca sağdan sola parkur hamlesiyle geçsin):
- * duvardan iten gövde gidiş yönüne yatıp dizlerini yarı toplar, sonra açılıp ayaklarını karşı duvara uzatır.
- * e: hamlenin başından beri geçen süre. `out`: [yatış açısı (radyan, + öne), toplanma 0..1, karşı duvara uzanma 0..1].
+ * Baca parkuru (21 Aralık 2026, ikinci geçiş): iki duvar arasında üst üste basınca duvardan duvara seken parkur. Eskiden hamle saate
+ * bağlıydı; sekiş 0,2 sn'de bittiği için ayaklar duvara hiç varmıyor, gövde bacanın ortasında yüzüyordu. Artık `u` yolun kendisidir
+ * (0 eski duvar, 1 karşı duvar), 2 karo ve 4 karo geniş bacada aynı hamle tam duvarda biter: itiş (gidişe yatar), orta yol (dizler
+ * toplanır), varış (gövde geri yatar, önce ayaklar basar). Varış açısı aynalanınca bir sonraki itişin başlangıç açısıdır: sekişler
+ * tek parça salınım gibi akar. `out`: [yatış (radyan, + öne), toplanma 0..1, ayak basışı 0..1, bize dönüş (yaw) 0..1].
  */
-export function bacaAt(e: number, out: [number, number, number]): [number, number, number] {
-  const u = Math.max(0, Math.min(1, e / BACA_T))
+export function bacaAt(u: number, out: [number, number, number, number]): [number, number, number, number] {
+  const c = Math.max(0, Math.min(1, u))
   const sm = (x: number) => x * x * (3 - 2 * x)
-  out[0] = 0.6 * Math.sin(Math.PI * u) * (1 - 0.35 * u)
-  out[1] = 0.55 * Math.sin(Math.PI * Math.min(1, u / 0.7))
-  out[2] = u < 0.5 ? 0 : sm((u - 0.5) / 0.5)
+  const plant = c < 0.5 ? 0 : sm((c - 0.5) / 0.5)
+  out[0] = c < 0.25 ? BACA_LEAN + (0.5 - BACA_LEAN) * sm(c / 0.25) : 0.5 - (0.5 + BACA_LEAN) * sm((c - 0.25) / 0.75)
+  out[1] = c < 0.15 || c > 0.8 ? 0 : 0.7 * Math.sin((Math.PI * (c - 0.15)) / 0.65)
+  out[2] = plant
+  out[3] = 0.42 * plant
+  return out
+}
+/** varışta geri yatış, itişin başında aynı açıyla öne yatış (radyan) */
+export const BACA_LEAN = 0.24
+
+/**
+ * Yön bir karede çevrilirken (baca sekmesi) ekrandaki poz: aynalanınca kol ve bacak yerinde kalsın diye yakın ve uzak yan yer
+ * değiştirir, açılar ters işaretlenir. İki açı aynı turda kalır: önkol tek başına dolanırsa dirsek 200° ters döner.
+ */
+export function mirrorPose(out: Pose, src: Pose): Pose {
+  copyPose(out, src)
+  for (let i = 0; i < 2; i++) {
+    const [up, fore] = src.arms[1 - i]
+    out.arms[i][0] = -up
+    out.arms[i][1] = -fore
+    for (let j = 0; j < 2; j++) out.legs[i][j] = -src.legs[1 - i][j]
+  }
+  if (out.tilt) out.tilt = -out.tilt
   return out
 }
 
@@ -424,8 +451,8 @@ export const TURN: Pose = { legs: [[58, 48], [-40, 36]], arms: [[-78, -52], [86,
 export const HORON: Pose = { legs: [[4, 18], [106, 108]], arms: [[-14, -6], [16, -6]], tilt: 0, hair: 0.5, head: 0.04, feet: [44, 8], mood: 'happy' }
 /** pirouette (Lale): arms overhead in a ring, one leg tucked to the knee, on the toes */
 export const PIROUETTE: Pose = { legs: [[-4, 6], [64, 84]], arms: [[162, 170], [-168, -176]], tilt: -0.02, hair: 1, head: -0.1, feet: [62, 54], mood: 'happy', palm: 1 }
-/** wind dash (Uktun): the body slants forward, arms swept back like wings, legs trailing */
-export const WIND_DASH: Pose = { legs: [[-34, 12], [-10, 34]], arms: [[-112, -96], [-98, -76]], lean: -1.2, tilt: 0.4, hair: 1.3, head: 0.08, feet: [54, 40], palm: 1 }
+/** wind dash (Uktun): the body slants forward (heroAnim adds ~55°), chin up, arms and scarf stream straight back, legs trail */
+export const WIND_DASH: Pose = { legs: [[-26, 10], [2, 30]], arms: [[-62, -44], [-44, -24]], lean: -1.2, tilt: 0.04, hair: 1.3, head: -0.5, lift: -1.2, feet: [54, 40], palm: 1 }
 /** ram dash (Memo): both fists forward, wide driving stance */
 export const RAM_DASH: Pose = { legs: [[-52, 10], [30, 62]], arms: [[88, 104], [98, 108]], lean: -1.4, tilt: 0.5, hair: 0.8, head: 0.14, feet: [48, 26], palm: 0 }
 

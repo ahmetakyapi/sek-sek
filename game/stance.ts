@@ -15,39 +15,48 @@ import { armTo, moveStyle } from './heroMoves'
 const PI2 = Math.PI * 2
 const smooth = (u: number) => u * u * (3 - 2 * u)
 
-/** taban duruşlar: [uzak bacak, yakın bacak, uzak kol, yakın kol] eklem açıları */
-const BASE: Record<string, { legs: [[number, number], [number, number]]; arms: [[number, number], [number, number]] }> = {
-  // rahat: ağırlık uzak bacakta (düz), yakın diz gevşek öne bükük; kollar gövdeden ayrık, dirsekte yumuşak bükük.
-  // Kalça öne, omuzlar geriye, baş hafif öne eğik (profilde S eğrisi: `TILT`, `HEAD`)
-  rahat: { legs: [[-5, 2], [10, 24]], arms: [[-14, -4], [12, 30]] },
-  // eller belde: dirsekler geriye açık, ön kollar beli tutar; ayaklar biraz açık
-  bel: { legs: [[-11, 4], [9, 8]], arms: [[-34, 62], [-28, 70]] },
-  // kollar bağlı: dirsekler öne açık, ön kollar göğse doğru geri döner (profilde kavuşturulmuş kol)
-  bagli: { legs: [[-4, 3], [9, 6]], arms: [[30, -95], [42, -100]] },
-  // eller cepte: dirsekler hafif geride, eller kalça cebinde
-  cep: { legs: [[-6, 2], [5, 12]], arms: [[-10, 34], [-14, 40]] },
-  // düşünceli: yakın elin üstünde çene, uzak kol karnın önünden yakın dirseği tutar
-  cene: { legs: [[-4, 3], [8, 5]], arms: [[24, -88], [80, 205]] },
-  // eller arkada: kollar geriye, eller belin arkasında birleşir; göğüs hafif önde, ayaklar bitişik
-  arka: { legs: [[-3, 2], [5, 4]], arms: [[-16, -22], [-18, -20]] },
+/** taban duruşun kolu: bilek bel hizasına göre (x, y) noktasına ters kinematikle gider (el gerçekten bele, cebe, çeneye değer) */
+const reach = (near: boolean, x: number, y: number, elbow: 1 | -1): [number, number] => {
+  const a: [number, number] = [0, 0]
+  armTo(a, near, x, y, elbow, 1)
+  return a
 }
 
-/** stances that tuck the hands away (front and back views hide them; `Pose.hands`) */
-const HANDS: Partial<Record<string, 'pocket' | 'behind'>> = { cep: 'pocket', arka: 'behind' }
+/** taban duruşlar: [uzak bacak, yakın bacak, uzak kol, yakın kol] eklem açıları. Her duruşun silueti ayrıdır (21 Aralık 2026) */
+const BASE: Record<string, { legs: [[number, number], [number, number]]; arms: [[number, number], [number, number]] }> = {
+  // rahat: ağırlık uzak bacakta (düz), yakın diz gevşek öne bükük, ayak bir adım önde; kollar yanda gevşek sarkar
+  rahat: { legs: [[-7, 1], [17, 24]], arms: [[8, 22], [-9, 12]] },
+  // eller belde: yakın dirsek geriye, uzak dirsek öne açılır, iki el kalça kemiğinde; ayaklar açık, gövde dik
+  bel: { legs: [[-15, 2], [14, 7]], arms: [reach(false, 7.5, -4.5, 1), reach(true, 0.6, -4.2, -1)] },
+  // kollar bağlı: ön kollar göğüste üst üste, yakın el uzak kolun altında, uzak el yakın pazuda; ağırlık geride, yakın ayak ileride
+  bagli: { legs: [[-9, 1], [19, 12]], arms: [reach(false, 14.6, -13, -1), reach(true, 14.4, -11.4, -1)] },
+  // eller cepte: bilek cebin ağzında, el içeride (`Pose.hands`); omuzlar geride, kalça önde
+  cep: { legs: [[-4, 1], [21, 27]], arms: [reach(false, 5, 1.6, -1), reach(true, 3.4, 2.4, -1)] },
+  // düşünceli: yakın el çenede (yüzü örtmez), uzak kol karnın önünden yakın dirseği tutar
+  cene: { legs: [[-7, 2], [12, 14]], arms: [reach(false, 9.6, -9, -1), reach(true, 12.4, -23.4, -1)] },
+  // eller arkada: kollar geriye, eller belin arkasında birleşir; göğüs hafif önde, ayaklar bitişik
+  arka: { legs: [[-3, 1], [4, 2]], arms: [reach(false, -11, -3, -1), reach(true, -11.4, -5, -1)] },
+}
+
+/** elin duruştaki yeri: cepte çizilmez; ön ve arka görüş kolu buna göre bele, göğse, çeneye götürür (`Pose.hands`) */
+const HANDS: Partial<Record<string, Pose['hands']>> = { cep: 'pocket', arka: 'behind', bel: 'hip', bagli: 'cross', cene: 'chin' }
 
 /** taban duruşun üst gövde eğimi (- geriye: kalça önde, omuz geride) ve başın öne eğilmesi */
-const TILT: Record<string, number> = { rahat: -0.05, bel: -0.03, cep: -0.03, bagli: 0.015, cene: 0.03, arka: -0.04 }
-const HEAD: Record<string, number> = { rahat: 0.05, bel: 0.03, cep: 0.045, bagli: 0.02, cene: -0.05, arka: -0.02 }
+const TILT: Record<string, number> = { rahat: -0.05, bel: -0.015, cep: -0.085, bagli: -0.06, cene: 0.04, arka: -0.04 }
+const HEAD: Record<string, number> = { rahat: 0.05, bel: -0.03, cep: 0.09, bagli: 0.05, cene: 0.03, arka: -0.03 }
 
 /** hareketlerin süresi (sn) ve ardışık hareketler arasındaki boşluk */
 const DUR: Record<IdleMove, number> = { bak: 3.4, tik: 3.2, esne: 3.4, sal: 1.9, sek: 2.4, sallan: 3.2 }
 const SLOT = 6.6
 /** hareketsiz kaldıktan bu kadar sonra ilk hareket */
 const FIRST = 3
-const ARMS_UP: [[number, number], [number, number]] = [[208, 212], [198, 202]]
+const ARMS_UP: [[number, number], [number, number]] = [[208, 212], [207, 196]]
 const WAVE: [number, number] = [105, 140]
 
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u
+
+/** menüde (kapak, yolcu kartları) yolcunun kendi duruşu; Mağaza'da duruş seçildiyse o geçer. Oyunda herkes `rahat` başlar */
+export const MENU_STANCE: Readonly<Record<string, string>> = { uktun: 'bel', memo: 'cep', lina: 'arkada', teo: 'bagli', defne: 'bel', ayaz: 'cep', lale: 'dusunur' }
 
 /**
  * Yolcunun imza bekleme hareketi (Avrupa Defteri yolcuları, 11 Aralık 2026): duruşun küçük hareketleriyle sırayla yapılır
@@ -193,10 +202,10 @@ function microInto(out: Pose, sig: Signature, t: number, idleT: number) {
   if (idleT < 0.8) return
   switch (sig) {
     case 'harita': {
-      // Uktun checks the strap of his pack: near hand to the shoulder, a glance toward it
+      // Uktun checks the strap of his pack: near hand on the strap across the chest (never over the face), a glance toward it
       const e = microWin(t, 8.6, 1.2, 1.5)
       if (e > 0) {
-        armTo(out.arms[1], true, 4.6, -26, -1, e)
+        armTo(out.arms[1], true, 9.4, -15, -1, e)
         out.head = (out.head ?? 0) + 0.05 * e
         out.gaze = (out.gaze ?? 0) - 0.4 * e
       }
@@ -424,6 +433,9 @@ function idleCore(out: Pose, stance: string | undefined, idleT: number, t: numbe
   }
   return out
 }
+
+/** duruşu durağan karede tanıtan an (hareketsiz süre, sn): bakınma, esneme ve sekmede hareketin ortası, öbürlerinde taban duruş */
+export const stanceMoment = (id: string) => (id === 'esner' ? FIRST + DUR.esne * 0.5 : id === 'sekip' ? FIRST + DUR.sek * 0.42 : id === 'bakinir' ? FIRST + DUR.bak * 0.3 : 0)
 
 /** Önizleme kipleri: tek tek ya da hepsi sırayla */
 export type DemoMode = 'dur' | 'kos' | 'zipla' | 'dash' | 'duvar' | 'selam' | 'dongu'

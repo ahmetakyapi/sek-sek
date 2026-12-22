@@ -33,7 +33,13 @@ import { T, type CityKey, type GameEvent } from './types'
  *   swipe  kolu ya da kuyruğu iki yana sırayla savurur (yerde 42 px'lik bölge): bölgeden çekil ya da üstünden atla
  *   crush  yere çöker; iki yana şeritler halinde çatlaklar açılır: aralardaki boşlukta dur ya da atla
  */
-export type BossMove = 'charge' | 'dive' | 'hop' | 'burrow' | 'throw' | 'sweep' | 'rain' | 'volley' | 'shield' | 'summon' | 'quake' | 'teleport' | 'lunge' | 'pull' | 'swipe' | 'crush'
+/**
+ * 21 Aralık 2026: iki akıl hamlesi daha (kural aynı; yalnız kademe 2-3):
+ *   decoy   İkizler: ışıldayıp havada üç eşe ayrılır, işaretli üç yere süzülür ve iner. Gölgesi olan gerçektir; sahteler zararsızdır,
+ *           ters yöne bakar, basılınca dağılır. Üçü birden yorulur: gerçeğine bas
+ *   squeeze Kıskaç: arenanın iki ucundan sırayla alçak ve yüksek ışık perdesi yürür: alçağın üstünden atla, yükseğin altından geç
+ */
+export type BossMove = 'charge' | 'dive' | 'hop' | 'burrow' | 'throw' | 'sweep' | 'rain' | 'volley' | 'shield' | 'summon' | 'quake' | 'teleport' | 'lunge' | 'pull' | 'swipe' | 'crush' | 'decoy' | 'squeeze'
 
 export interface BossDef {
   name: string
@@ -66,38 +72,38 @@ export const BOSSES: Record<CityKey, BossDef> = {
   istanbul: { name: 'Galata Martısı', nameEn: 'The Galata Gull', hp: 3, moves: ['dive'], speed: 0.85, tier: 1, w: 22, h: 18, taunt: 'Gölgesi düşünce kenara çekil; gagası yere saplanınca üstüne bas!', tauntEn: 'Step aside when its shadow falls; stomp it when its beak gets stuck!' },
   kocaeli: { name: 'Pişmaniye Yumağı', nameEn: 'The Pişmaniye Puff', hp: 3, moves: ['charge'], speed: 0.85, tier: 1, w: 24, h: 22, taunt: 'Yuvarlanırken üstünden atla; duvara çarpıp sersemleyince bas!', tauntEn: 'Jump over it as it rolls; stomp it once it hits the wall and gets dizzy!' },
   canakkale: { name: 'Truva Atı', nameEn: 'The Trojan Horse', hp: 3, moves: ['charge', 'throw'], speed: 0.9, tier: 1, w: 26, h: 26, taunt: 'Tekerlekleriyle üstüne gelir, sonra karnından üç kalkan fırlatır. Duvara toslayınca sırtına bas!', tauntEn: 'It rolls at you on its wheels, then flings three shields from its belly. Stomp its back when it hits the wall!' },
-  diyarbakir: { name: 'Dicle Karpuzu', nameEn: 'The Tigris Watermelon', hp: 4, moves: ['charge', 'hop', 'throw'], speed: 1.05, tier: 2, w: 26, h: 24, taunt: 'Yuvarlanır, seker, çekirdek savurur. Daha çabuk toslar. Dört kez sıçrar, gideceğin yere iner. Yorulup çatlayınca üstüne bas!', tauntEn: 'It rolls, bounces and spits seeds. It charges sooner. It hops four times and lands where you are heading. Stomp it when it tires and cracks!' },
-  sinop: { name: 'Fenerli Fıçı', nameEn: 'The Lantern Barrel', hp: 4, moves: ['charge', 'hop', 'burrow'], speed: 1.1, tier: 3, w: 24, h: 24, taunt: '“Gölge etme!” diye hızla yuvarlanır, gittiğin yere seker, kumdan çıkıp iki yana savurur. Duvardan sekip bir daha toslar. Her inişte şok dalgası yollar: üstünden atla. Sersemleyince üstüne bas!', tauntEn: 'It rolls in fast shouting “Out of my light!”, bounces to where you are heading, pops out of the sand and flings both ways. It bounces off the wall and charges again. Every landing sends a shockwave: jump over it. Stomp it when it is dizzy!' },
+  diyarbakir: { name: 'Dicle Karpuzu', nameEn: 'The Tigris Watermelon', hp: 4, moves: ['charge', 'hop', 'throw'], speed: 1.05, tier: 2, w: 26, h: 24, taunt: 'Üstüne yuvarlanır: atla. Dört kez gideceğin yere sıçrar: inerken altından kaç. Sonra çekirdek savurur: yerdeki gölgelerden çekil. Yorulup çatlayınca üstüne bas!', tauntEn: 'It rolls at you: jump over it. It hops four times to where you are heading: slip out from under it. Then it spits seeds: step off the shadows on the ground. Stomp it when it tires and cracks!' },
+  sinop: { name: 'Fenerli Fıçı', nameEn: 'The Lantern Barrel', hp: 4, moves: ['charge', 'hop', 'burrow'], speed: 1.1, tier: 3, w: 24, h: 24, taunt: '“Gölge etme!” diye yuvarlanır, duvardan sekip bir daha gelir: ikisinde de üstünden atla. Sıçrayınca inişindeki dalgayı atla. Kuma dalınca ilk kabartı sahtedir, ikincisinden uzak dur. Sersemleyince üstüne bas!', tauntEn: 'Shouting “Out of my light!” it rolls in, bounces off the wall and comes again: jump it both times. When it hops, jump the wave where it lands. When it digs into the sand the first mound is a fake; keep clear of the second. Stomp it when it is dizzy!' },
   edirne: { name: 'Kırkpınar Davulu', nameEn: 'The Kırkpınar Drum', hp: 3, moves: ['charge', 'sweep', 'hop'], speed: 0.85, tier: 1, w: 24, h: 24, taunt: 'Gümbür gümbür yuvarlanır, sonra davulunu döver: yerden iki dalga gelir, üstünden atla. Üç kez de zıplar. Tokmağı düşünce üstüne bas!', tauntEn: 'It rolls in with a boom, then beats itself: two waves run along the ground, jump over them. It bounces three times too. Stomp it when it drops its mallet!' },
   bursa: { name: 'Kaçak Gölge', nameEn: 'The Runaway Shadow', hp: 3, moves: ['burrow', 'hop'], speed: 0.9, tier: 1, w: 22, h: 26, taunt: 'Perdenin dibinden belirir, sonra hoplaya zıplaya gelir. Şaşkın şaşkın bakınınca üstüne bas!', tauntEn: 'It rises from the foot of the screen, then comes hopping. Stomp it when it looks around bewildered!' },
-  antalya: { name: 'Aspendos Maskesi', nameEn: 'The Aspendos Mask', hp: 3, moves: ['dive', 'throw'], speed: 1, tier: 2, w: 24, h: 24, taunt: 'Sahnenin üstünde süzülür, dalar; sonra dört defne yaprağı savurur. Dalınca iki yana şok dalgası yollar. Gideceğin yere nişan alır. Yere düşünce üstüne bas!', tauntEn: 'It floats above the stage and dives, then flings four laurel leaves. Its dive sends a shockwave both ways. It aims where you are heading. Stomp it when it falls!' },
-  sanliurfa: { name: 'Göbeklitepe Dikilitaşı', nameEn: 'The Göbeklitepe Pillar', hp: 4, moves: ['hop', 'burrow', 'throw'], speed: 1.05, tier: 2, w: 22, h: 28, taunt: 'On iki bin yıllık taş uyanmış: sıçrar, yerden çıkar, çakıl savurur. Dört kez sıçrar, gideceğin yere iner. Çıkınca iki yana savurur. Yorulunca tepesine bas!', tauntEn: 'A twelve-thousand-year-old stone has woken: it leaps, rises from the ground, flings pebbles. It hops four times and lands where you are heading. It flings both ways when it bursts out. Stomp its top when it tires!' },
+  antalya: { name: 'Aspendos Maskesi', nameEn: 'The Aspendos Mask', hp: 3, moves: ['dive', 'throw'], speed: 1, tier: 2, w: 24, h: 24, taunt: 'Sahnenin üstünde süzülür: gölgesinden çekil, inince yayılan dalgayı atla. Sonra dört defne yaprağı savurur: atınca yön değiştir. Yere düşünce üstüne bas!', tauntEn: 'It floats above the stage: leave its shadow, then jump the wave when it lands. Then it flings four laurel leaves: change direction as it throws. Stomp it when it falls!' },
+  sanliurfa: { name: 'Göbeklitepe Dikilitaşı', nameEn: 'The Göbeklitepe Pillar', hp: 4, moves: ['hop', 'burrow', 'throw'], speed: 1.05, tier: 2, w: 22, h: 28, taunt: 'On iki bin yıllık taş uyanmış. Dört kez sıçrar: inerken altından kaç. Yerden çıkınca iki yana taş savurur: üstünden atla. Çakıl atınca yön değiştir. Yorulunca tepesine bas!', tauntEn: 'A twelve-thousand-year-old stone has woken. It hops four times: slip out from under it. It bursts from the ground flinging stones both ways: jump them. Change direction when it throws pebbles. Stomp its top when it tires!' },
   van: { name: 'Van Gölü Canavarı', nameEn: 'The Lake Van Monster', hp: 4, moves: ['dive', 'burrow', 'throw'], speed: 1.15, tier: 3, w: 26, h: 24, taunt: 'Dalarken seni izler, kıyıdan çıkıp iki yana savurur, köpüğü koştuğun yere atar. İndiği yer sarsılır: dalganın üstünden atla. İki kez dalar. Önce sahte kabarır, başka yerden çıkar. Karaya vurunca üstüne bas!', tauntEn: 'It tracks you as it dives, surfaces and flings both ways, spits foam where you are running. The ground shakes where it lands: jump the wave. It dives twice. It fakes one mound and bursts from another. Stomp it when it beaches itself!' },
-  kayseri: { name: 'Kayseri Mantısı', nameEn: 'The Kayseri Mantı', hp: 4, moves: ['hop', 'volley', 'charge', 'throw'], speed: 1.05, tier: 2, w: 24, h: 22, taunt: 'Zıplar, yuvarlanır, yoğurt fırlatır. Üç mantıyı birden savurur: yerde beliren işaretlerin arasında dur. Dört kez sıçrar, gideceğin yere iner. Daha çabuk toslar. Soluklanınca üstüne bas!', tauntEn: 'It hops, rolls and flings yogurt. It flings three mantı at once: stand between the marks on the ground. It hops four times and lands where you are heading. It charges sooner. Stomp it when it stops for breath!' },
-  hatay: { name: 'Künefe Tepsisi', nameEn: 'The Künefe Tray', hp: 4, moves: ['charge', 'throw', 'hop'], speed: 1.05, tier: 2, w: 26, h: 16, taunt: 'Kızgın tepsi döne döne gelir, şerbet sıçratır. Daha çabuk toslar. Gideceğin yere nişan alır. Soğuyunca üstüne bas!', tauntEn: 'The hot tray spins in, then splashes syrup. It charges sooner. It aims where you are heading. Stomp it once it cools!' },
+  kayseri: { name: 'Kayseri Mantısı', nameEn: 'The Kayseri Mantı', hp: 4, moves: ['hop', 'volley', 'charge', 'throw'], speed: 1.05, tier: 2, w: 24, h: 22, taunt: 'Dört kez zıplar: inerken altından kaç. Üç mantıyı birden savurur: yerdeki halkaların arasında dur. Yuvarlanınca üstünden atla, yoğurt atınca yön değiştir. Soluklanınca üstüne bas!', tauntEn: 'It hops four times: slip out from under it. It flings three mantı at once: stand between the rings on the ground. Jump over it when it rolls, change direction when it throws yogurt. Stomp it when it stops for breath!' },
+  hatay: { name: 'Künefe Tepsisi', nameEn: 'The Künefe Tray', hp: 4, moves: ['charge', 'throw', 'swipe'], speed: 1.05, tier: 2, w: 26, h: 16, taunt: 'Kızgın tepsi döne döne gelir: üstünden atla. Şerbet sıçratınca yön değiştir. Kenarıyla önce bir yana, sonra öbür yana savurur: kırmızı bölgeden çekil ya da atla. Soğuyunca üstüne bas!', tauntEn: 'The hot tray spins at you: jump over it. Change direction when it splashes syrup. It swings its rim to one side, then the other: leave the red zone or jump. Stomp it once it cools!' },
   eskisehir: { name: 'Tatar Çiböreği', nameEn: 'The Tatar Çibörek', hp: 3, moves: ['charge', 'hop'], speed: 0.9, tier: 1, w: 24, h: 16, taunt: 'Kızgın yağdan fırlar, sonra zıplar. Sönünce üstüne bas!', tauntEn: 'It shoots out of the hot oil, then hops. Stomp it when it goes limp!' },
-  erzurum: { name: 'Palandöken Çığı', nameEn: 'The Palandöken Avalanche', hp: 4, moves: ['charge', 'hop', 'sweep', 'dive'], speed: 1.2, tier: 3, w: 26, h: 26, taunt: 'Buzda hızla yuvarlanır, gittiğin yere sıçrar, yere çöküp yerden üç kar dalgası yollar, çökerken seni izler; indiği yer sarsılır, dalganın üstünden atla. Duvardan sekip bir daha toslar. Her inişte şok dalgası yollar: üstünden atla. Dağılıp toparlanırken üstüne bas!', tauntEn: 'It rolls fast across the ice, leaps to where you are heading, slams down to send three snow waves along the ground and tracks you as it crashes down; the ground shakes, so jump the wave. It bounces off the wall and charges again. Every landing sends a shockwave: jump over it. Stomp it while it pulls itself together!' },
+  erzurum: { name: 'Palandöken Çığı', nameEn: 'The Palandöken Avalanche', hp: 4, moves: ['charge', 'hop', 'sweep', 'dive'], speed: 1.2, tier: 3, w: 26, h: 26, taunt: 'Yuvarlanıp duvardan döner: iki kez atla. Sıçrar ya da tepeden çökerse altından kaç, inişindeki dalgayı atla. Yere vurunca art arda üç kar dalgası gelir: her birini atla. Dağılıp toparlanırken üstüne bas!', tauntEn: 'It rolls in and comes back off the wall: jump twice. When it leaps or crashes down, get out from under it and jump the wave where it lands. When it slams the ground three snow waves follow: jump each one. Stomp it while it pulls itself together!' },
   izmir: { name: 'Körfez Ahtapotu', nameEn: 'The Gulf Octopus', hp: 3, moves: ['burrow'], speed: 0.9, tier: 1, w: 22, h: 22, taunt: 'İskele hangi delikten kabarıyorsa oradan çıkar; mürekkebinden atla, sersemleyince bas!', tauntEn: 'It pops out where the pier bubbles; hop over its ink, stomp it when it is dizzy!' },
-  ankara: { name: 'Bakanlık Dosyası', nameEn: 'The Ministry File', hp: 3, moves: ['throw', 'rain', 'volley'], speed: 0.95, tier: 2, w: 22, h: 24, taunt: 'Dört mühür fırlatır, tepeden evrak yağdırır, üç mühürü birden savurur. Gideceğin yere nişan alır. Yerde parlayan yerden çekil, mühürlerin altından yürü; soluklanınca bas!', tauntEn: 'It hurls four stamps, rains paperwork from above and flings three stamps at once. It aims where you are heading. Step away from the glowing marks, walk under the stamps and stomp it when it rests!' },
-  konya: { name: 'Semazen Topacı', nameEn: 'The Whirling Top', hp: 3, moves: ['charge', 'hop'], speed: 1, tier: 2, w: 22, h: 24, taunt: 'Dönerek gelir, sonra dört kez seker, gideceğin yere iner. Daha çabuk toslar. Yorulup yalpalayınca üstüne bas!', tauntEn: 'It spins at you, then bounces four times, landing where you are heading. It charges sooner. Stomp it when it wobbles!' },
-  nevsehir: { name: 'Kapadokya Balonu', nameEn: 'The Cappadocia Balloon', hp: 3, moves: ['dive', 'rain', 'throw'], speed: 1, tier: 2, w: 24, h: 26, taunt: 'Tepeden iner, sepetten kum torbası yağdırır ya da atar. Yerde parlayan sütunlardan çekil. Dalınca iki yana şok dalgası yollar. Gideceğin yere nişan alır. Yere oturunca sepetine bas!', tauntEn: 'It drops from above, rains sandbags from its basket or lobs them. Step out of the glowing columns. Its dive sends a shockwave both ways. It aims where you are heading. Stomp its basket when it lands!' },
-  adana: { name: 'Adana Biberi', nameEn: 'The Adana Pepper', hp: 3, moves: ['hop'], speed: 1.05, tier: 2, w: 20, h: 24, taunt: 'Dört kez sıçrar, gideceğin yere iner: altından koş! Dili yanıp soluklanınca üstüne bas!', tauntEn: 'It leaps four times and lands where you are heading: run under it! Stomp it when it stops to cool its tongue!' },
-  gaziantep: { name: 'Fıstık Faresi', nameEn: 'The Pistachio Mouse', hp: 3, moves: ['burrow', 'charge'], speed: 1.05, tier: 2, w: 22, h: 20, taunt: 'Çuvalların arasından çıkar, sonra üstüne koşar. Çıkınca iki yana savurur. Daha çabuk toslar. Sersemleyince bas!', tauntEn: 'It pops out among the sacks, then charges. It flings both ways when it bursts out. It charges sooner. Stomp it when it is dizzy!' },
-  mardin: { name: 'Yılanlar Kraliçesi', nameEn: 'The Serpent Queen', hp: 4, moves: ['burrow', 'throw'], speed: 1.05, tier: 2, w: 22, h: 26, taunt: 'Taşın altından yükselir, sonra dört mücevher fırlatır. Çıkınca iki yana savurur. Gideceğin yere nişan alır. Başını eğince üstüne bas!', tauntEn: 'It rises from under the stone, then tosses four jewels. It flings both ways when it bursts out. It aims where you are heading. Stomp when it bows its head!' },
-  malatya: { name: 'Malatya Kayısısı', nameEn: 'The Malatya Apricot', hp: 4, moves: ['hop', 'charge'], speed: 1.1, tier: 2, w: 24, h: 24, taunt: 'Önce seker, sonra yuvarlanır. Dört kez sıçrar, gideceğin yere iner. Daha çabuk toslar. Yorulunca sapına bas!', tauntEn: 'First it bounces, then it rolls. It hops four times and lands where you are heading. It charges sooner. Stomp its stem when it tires!' },
-  corum: { name: 'Leblebi Tavası', nameEn: 'The Leblebi Pan', hp: 3, moves: ['throw', 'hop'], speed: 1.0, tier: 3, w: 26, h: 20, taunt: 'Kızgın leblebiyi koştuğun yere savurur, sonra gittiğin yere hoplar. İkişer savurur; alçak olanın üstünden atla. Her inişte şok dalgası yollar: üstünden atla. Yön değiştir; soğuyunca üstüne bas!', tauntEn: 'It flings hot chickpeas where you are running, then hops to where you are heading. It throws in pairs; jump over the low one. Every landing sends a shockwave: jump over it. Change direction; stomp it once it cools down!' },
-  ordu: { name: 'Fındık Kurdu', nameEn: 'The Hazelnut Weevil', hp: 4, moves: ['burrow', 'hop'], speed: 1.15, tier: 3, w: 22, h: 22, taunt: 'Topraktan çıkıp iki yana savurur, sonra gittiğin yere dört kez sıçrar. Önce sahte kabarır, başka yerden çıkar. Her inişte şok dalgası yollar: üstünden atla. Sersemleyince bas!', tauntEn: 'It digs out and flings both ways, then leaps four times to where you are heading. It fakes one mound and bursts from another. Every landing sends a shockwave: jump over it. Stomp it when it is dizzy!' },
-  trabzon: { name: 'Hamsi Kralı', nameEn: 'The Anchovy King', hp: 4, moves: ['hop', 'dive'], speed: 1.15, tier: 3, w: 26, h: 18, taunt: 'Gittiğin yere sıçrar, sonra dalarken seni izler; indiği yer sarsılır. Her inişte şok dalgası yollar: üstünden atla. İki kez dalar. Yön değiştir, dalganın üstünden atla; karaya vurunca üstüne bas!', tauntEn: 'It leaps to where you are heading, then tracks you as it dives and shakes the ground. Every landing sends a shockwave: jump over it. It dives twice. Change direction, jump the wave; stomp it when it flops ashore!' },
+  ankara: { name: 'Bakanlık Dosyası', nameEn: 'The Ministry File', hp: 3, moves: ['throw', 'rain', 'volley'], speed: 0.95, tier: 2, w: 22, h: 24, taunt: 'Dört mühür fırlatır: her atışta yön değiştir. Tepeden evrak yağdırır ya da üç mühürü birden savurur: yerdeki işaretlerin arasında dur. Soluklanınca üstüne bas!', tauntEn: 'It hurls four stamps: change direction at each throw. It rains paperwork or flings three stamps at once: stand between the marks on the ground. Stomp it when it rests!' },
+  konya: { name: 'Semazen Topacı', nameEn: 'The Whirling Top', hp: 3, moves: ['charge', 'hop', 'pull'], speed: 1, tier: 2, w: 22, h: 24, taunt: 'Dönerek gelir: üstünden atla. Dört kez seker: inerken altından kaç. Sonra girdap gibi seni kendine çeker: ters yöne koş, çekiş bitince dibinden uzak dur. Yalpalayınca üstüne bas!', tauntEn: 'It spins at you: jump over it. It bounces four times: slip out from under it. Then it pulls you in like a whirlpool: run the other way and keep off its sides when the pull ends. Stomp it when it wobbles!' },
+  nevsehir: { name: 'Kapadokya Balonu', nameEn: 'The Cappadocia Balloon', hp: 3, moves: ['dive', 'rain', 'throw'], speed: 1, tier: 2, w: 24, h: 26, taunt: 'Tepeden iner: gölgesinden çekil, yayılan dalgayı atla. Kum torbası yağdırınca parlayan sütunların arasında dur. Torba fırlatınca yön değiştir. Yere oturunca sepetine bas!', tauntEn: 'It drops from above: leave its shadow and jump the wave. When it rains sandbags, stand between the glowing columns. When it lobs one, change direction. Stomp its basket when it lands!' },
+  adana: { name: 'Adana Biberi', nameEn: 'The Adana Pepper', hp: 3, moves: ['hop', 'volley'], speed: 1.05, tier: 2, w: 20, h: 24, taunt: 'Dört kez gideceğin yere sıçrar: inerken altından kaç. Sonra üç kor tohum birden püskürtür: yerdeki halkaların arasında dur. Dili yanıp soluklanınca üstüne bas!', tauntEn: 'It leaps four times to where you are heading: slip out from under it. Then it spits three burning seeds at once: stand between the rings on the ground. Stomp it when it stops to cool its tongue!' },
+  gaziantep: { name: 'Fıstık Faresi', nameEn: 'The Pistachio Mouse', hp: 3, moves: ['burrow', 'charge'], speed: 1.05, tier: 2, w: 22, h: 20, taunt: 'Çuvalların arasında yer kabarır: oradan uzaklaş, iki yana savurduğunun üstünden atla. Sonra üstüne koşar: üstünden atla. Duvara çarpıp sersemleyince üstüne bas!', tauntEn: 'The ground swells among the sacks: move away, then jump what it flings both ways. Next it charges: jump over it. Stomp it when it hits the wall and gets dizzy!' },
+  mardin: { name: 'Yılanlar Kraliçesi', nameEn: 'The Serpent Queen', hp: 4, moves: ['burrow', 'swipe', 'throw'], speed: 1.05, tier: 2, w: 22, h: 26, taunt: 'Taşın kabardığı yerden uzaklaş, iki yana savurduğunun üstünden atla. Kuyruğunu önce bir yana, sonra öbür yana savurur: kırmızı bölgeden çekil ya da atla. Mücevher fırlatınca yön değiştir. Başını eğince üstüne bas!', tauntEn: 'Move away from the swelling stone and jump what it flings both ways. It lashes its tail to one side, then the other: leave the red zone or jump. Change direction when it tosses jewels. Stomp it when it bows its head!' },
+  malatya: { name: 'Malatya Kayısısı', nameEn: 'The Malatya Apricot', hp: 4, moves: ['hop', 'charge'], speed: 1.1, tier: 2, w: 24, h: 24, taunt: 'Dört kez gideceğin yere seker: inerken altından kaç. Sonra üstüne yuvarlanır: atla. Yorulunca sapına bas!', tauntEn: 'It bounces four times to where you are heading: slip out from under it. Then it rolls at you: jump. Stomp its stem when it tires!' },
+  corum: { name: 'Leblebi Tavası', nameEn: 'The Leblebi Pan', hp: 3, moves: ['throw', 'hop'], speed: 1.0, tier: 3, w: 26, h: 20, taunt: 'Kızgın leblebiyi ikişer savurur: yüksek gelenin altından koş, alçağın üstünden atla. Sonra dört kez hoplar: altından kaç, inişindeki dalgayı atla. Soğuyunca üstüne bas!', tauntEn: 'It flings hot chickpeas in pairs: run under the high ones, jump the low ones. Then it hops four times: get out from under it and jump the wave where it lands. Stomp it once it cools down!' },
+  ordu: { name: 'Fındık Kurdu', nameEn: 'The Hazelnut Weevil', hp: 4, moves: ['burrow', 'hop'], speed: 1.15, tier: 3, w: 22, h: 22, taunt: 'Toprakta ilk kabartı sahtedir: ikincisinden uzak dur, iki yana savurduğunun üstünden atla. Sonra dört kez sıçrar: altından kaç, inişindeki dalgayı atla. Sersemleyince üstüne bas!', tauntEn: 'The first mound in the soil is a fake: keep clear of the second and jump what it flings both ways. Then it leaps four times: get out from under it and jump the wave where it lands. Stomp it when it is dizzy!' },
+  trabzon: { name: 'Hamsi Kralı', nameEn: 'The Anchovy King', hp: 4, moves: ['hop', 'dive'], speed: 1.15, tier: 3, w: 26, h: 18, taunt: 'Dört kez gideceğin yere sıçrar: altından kaç, inişindeki dalgayı atla. Sonra iki kez dalar: gölgesinden çekil, dalgayı yine atla. Karaya vurunca üstüne bas!', tauntEn: 'It leaps four times to where you are heading: get out from under it and jump the wave where it lands. Then it dives twice: leave its shadow and jump the wave again. Stomp it when it flops ashore!' },
   sivas: { name: 'Kışın Kralı', nameEn: 'The Winter King', hp: 4, moves: ['throw', 'charge', 'rain'], speed: 1.15, tier: 3, w: 22, h: 26, taunt: 'Kartopunu koştuğun yere atar, buzda hızla kayar, gökten buz sarkıtı yağdırır: yerde parlayan yerden çekil. İkişer savurur; alçak olanın üstünden atla. Duvardan sekip bir daha toslar. Yön değiştir, üstünden atla; duvara toslayınca bas!', tauntEn: 'It throws snowballs where you are running, slides in fast and rains icicles from the sky: step away from the glowing marks. It throws in pairs; jump over the low one. It bounces off the wall and charges again. Change direction, jump over it; stomp it when it hits the wall!' },
   ardahan: { name: 'Çıldır Kuğusu', nameEn: 'The Çıldır Swan', hp: 4, moves: ['charge', 'dive'], speed: 1.2, tier: 3, w: 24, h: 24, taunt: 'Tıslayıp hızla koşar, sonra havalanır ve dalarken seni izler; indiği yer sarsılır, dalganın üstünden atla. Duvardan sekip bir daha toslar. İki kez dalar. Sersemleyince üstüne bas!', tauntEn: 'It hisses and charges fast, then takes off and tracks you as it dives; the ground shakes, so jump the wave. It bounces off the wall and charges again. It dives twice. Stomp it when it is dizzy!' },
   amasya: { name: 'Dağ Delen Kazma', nameEn: 'The Mountain Splitter', hp: 4, moves: ['burrow', 'throw', 'hop'], speed: 1.15, tier: 3, w: 22, h: 26, taunt: 'Önce sahte kabarır, başka yerden çıkar; taşları ikişer savurur; dört sıçrayışı yeri sarsar, dalgasından atla. Soluklanınca üstüne bas!', tauntEn: 'It fakes one mound and bursts from another; flings stones in pairs; its four leaps shake the ground, so jump the wave. Stomp it when it stops for breath!' },
   mugla: { name: 'Poyraz Değirmeni', nameEn: 'The Northwind Mill', hp: 4, moves: ['dive', 'throw', 'charge'], speed: 1.2, tier: 3, w: 24, h: 28, taunt: 'İki kez dalar, indiği yer sarsılır; çuvalları ikişer savurur; duvardan sekip bir daha gelir. Kanatları durunca üstüne bas!', tauntEn: 'It dives twice and shakes the ground; flings sacks in pairs; bounces off the wall and charges again. Stomp it when its sails stop turning!' },
-  rize: { name: 'Çay Semaveri', nameEn: 'The Tea Samovar', hp: 4, moves: ['hop', 'throw', 'charge'], speed: 1.1, tier: 2, w: 22, h: 26, taunt: 'Fokurdayıp sıçrar, sıcak çay damlası savurur, sonra üstüne yürür. Dört kez sıçrar, gideceğin yere iner. Gideceğin yere nişan alır. Buharı kesilip soluklanınca üstüne bas!', tauntEn: 'It bubbles and hops, flings hot drops of tea, then charges. It hops four times and lands where you are heading. It aims where you are heading. Stomp it when its steam runs out and it stops for breath!' },
-  artvin: { name: 'Yayla Boğası', nameEn: 'The Highland Bull', hp: 4, moves: ['charge', 'hop', 'charge'], speed: 1.2, tier: 3, w: 26, h: 24, taunt: 'Toynağını yere vurup toslar, sıçrar, yine toslar. Duvardan sekip bir daha toslar. Her inişte şok dalgası yollar: üstünden atla. Boynuzu taşa saplanıp soluklanınca üstüne bas!', tauntEn: 'It paws the ground and charges, leaps, then charges again. It bounces off the wall and charges again. Every landing sends a shockwave: jump over it. Stomp it when its horns get stuck in the rock and it stops for breath!' },
+  rize: { name: 'Çay Semaveri', nameEn: 'The Tea Samovar', hp: 4, moves: ['hop', 'throw', 'charge'], speed: 1.1, tier: 2, w: 22, h: 26, taunt: 'Fokurdayıp dört kez sıçrar: inerken altından kaç. Sıcak çay savurunca yön değiştir. Sonra üstüne yürür: üstünden atla. Buharı kesilip soluklanınca üstüne bas!', tauntEn: 'It bubbles and hops four times: slip out from under it. Change direction when it flings hot tea. Then it charges: jump over it. Stomp it when its steam runs out and it stops for breath!' },
+  artvin: { name: 'Yayla Boğası', nameEn: 'The Highland Bull', hp: 4, moves: ['charge', 'hop', 'charge'], speed: 1.2, tier: 3, w: 26, h: 24, taunt: 'Toynağını yere vurunca toslayacak: üstünden atla, duvardan dönünce bir daha atla. Sıçrarsa altından kaç, inişindeki dalgayı atla. Boynuzu taşa saplanınca üstüne bas!', tauntEn: 'When it paws the ground it is about to charge: jump over it, then jump again when it comes back off the wall. If it leaps, get out from under it and jump the wave where it lands. Stomp it when its horns get stuck in the rock!' },
   kars: { name: 'Kars Kazı', nameEn: 'The Kars Goose', hp: 3, moves: ['charge', 'dive', 'hop'], speed: 1.15, tier: 3, w: 22, h: 24, taunt: 'Kanat çırpıp toslar, havalanıp dalar, sonra sıçrar. Duvardan sekip bir daha toslar. İki kez dalar. Tüyleri kabarıp soluklanınca üstüne bas!', tauntEn: 'It flaps and charges, takes off and dives, then hops. It bounces off the wall and charges again. It dives twice. Stomp it when its feathers puff up and it stops for breath!' },
   bitlis: { name: 'Nemrut Lav Taşı', nameEn: 'The Nemrut Lava Rock', hp: 4, moves: ['burrow', 'throw', 'hop'], speed: 1.2, tier: 3, w: 22, h: 22, taunt: 'Yerin altından çıkıp kızgın taş savurur, sonra sıçrar. Önce sahte kabarır, başka yerden çıkar. İkişer savurur; alçak olanın üstünden atla. Soğuyup kararınca üstüne bas!', tauntEn: 'It bursts out of the ground, flings red-hot stones, then hops. It fakes one mound and bursts from another. It throws in pairs; jump over the low one. Stomp it when it cools and turns dark!' },
-  giresun: { name: 'Ada Karabatağı', nameEn: 'The Island Cormorant', hp: 4, moves: ['dive', 'hop', 'dive'], speed: 1.1, tier: 2, w: 24, h: 22, taunt: 'Kayalıktan havalanıp dalar, sahilde sıçrar, yine dalar. Dalınca iki yana şok dalgası yollar. Dört kez sıçrar, gideceğin yere iner. Kanatları ıslanıp soluklanınca üstüne bas!', tauntEn: 'It takes off from the rocks and dives, hops along the shore, then dives again. Its dive sends a shockwave both ways. It hops four times and lands where you are heading. Stomp it when its wings get soaked and it stops for breath!' },
-  tokat: { name: 'Yazma Kalıbı', nameEn: 'The Print Block', hp: 3, moves: ['hop', 'charge', 'throw'], speed: 1.15, tier: 3, w: 24, h: 24, taunt: 'Kumaşa basar gibi sıçrar, inişte yer sarsılır; sonra toslar ve boya damlası savurur. Her inişte şok dalgası yollar: üstünden atla. Duvardan sekip bir daha toslar. Boyası kuruyup soluklanınca üstüne bas!', tauntEn: 'It hops as if stamping cloth and the ground shakes when it lands; then it charges and flings drops of dye. Every landing sends a shockwave: jump over it. It bounces off the wall and charges again. Stomp it when its dye dries and it stops for breath!' },
+  giresun: { name: 'Ada Karabatağı', nameEn: 'The Island Cormorant', hp: 4, moves: ['dive', 'hop', 'dive'], speed: 1.1, tier: 2, w: 24, h: 22, taunt: 'Kayalıktan havalanıp dalar: gölgesinden çekil, yayılan dalgayı atla. Sahilde dört kez sıçrar: inerken altından kaç. Kanatları ıslanıp soluklanınca üstüne bas!', tauntEn: 'It takes off from the rocks and dives: leave its shadow and jump the wave. It hops four times along the shore: slip out from under it. Stomp it when its wings get soaked and it stops for breath!' },
+  tokat: { name: 'Yazma Kalıbı', nameEn: 'The Print Block', hp: 3, moves: ['hop', 'charge', 'throw'], speed: 1.15, tier: 3, w: 24, h: 24, taunt: 'Kumaşa basar gibi sıçrar: altından kaç, inişindeki dalgayı atla. Toslarsa üstünden atla, duvardan dönünce bir daha atla. Boyayı ikişer savurur: yüksek gelenin altından koş, alçağı atla. Boyası kuruyunca üstüne bas!', tauntEn: 'It hops as if stamping cloth: get out from under it and jump the wave where it lands. If it charges, jump over it, and again when it comes back off the wall. It flings dye in pairs: run under the high one, jump the low one. Stomp it when its dye dries!' },
   denizli: { name: 'Denizli Horozu', nameEn: 'The Denizli Rooster', hp: 3, moves: ['charge', 'hop', 'dive'], speed: 1.15, tier: 3, w: 24, h: 28, taunt: 'Uzun uzun ötüp toslar, kanat çırpıp sıçrar, havadan dalar; duvardan sekip yine gelir. Sesi kısılıp soluklanınca üstüne bas!', tauntEn: 'It crows long and loud and charges, flaps and hops, then dives from the air; it bounces off the wall and comes again. Stomp it when its voice gives out and it stops for breath!' },
   zonguldak: { name: 'Kömür Devi', nameEn: 'The Coal Giant', hp: 5, moves: ['burrow', 'charge', 'throw', 'hop'], speed: 1.15, tier: 3, w: 26, h: 28, taunt: 'Kömür damarından çıkıp iki yana parça savurur, vagon gibi toslar, kömür atar, gittiğin yere sıçrar. Duvardan sekip yine gelir. Tozu çöküp soluklanınca tepesine bas!', tauntEn: 'It bursts from the coal seam and flings chunks both ways, charges like a mine cart, hurls coal and leaps to where you are heading. It bounces off the wall and comes again. Stomp its top when the dust settles and it stops for breath!' },
   balikesir: { name: 'Manyas Pelikanı', nameEn: 'The Manyas Pelican', hp: 5, moves: ['dive', 'throw', 'hop', 'dive'], speed: 1.15, tier: 3, w: 26, h: 26, taunt: 'Kuşcenneti’nin pelikanı süzülür: gölgesi düşünce iki kez dalar, inişte iki yana şok dalgası yollar; kesesinden balık savurur, hem durduğun yere hem gideceğin yere; sonra sıçrar. Kanatları ıslanıp soluklanınca sırtına bas!', tauntEn: 'The pelican of Kuşcenneti glides: when its shadow falls it dives twice and sends a shockwave both ways on landing; it flings fish from its pouch at where you stand and where you are heading; then it hops. Stomp its back when its wings get soaked and it stops for breath!' },
@@ -108,23 +114,23 @@ export const BOSSES: Record<CityKey, BossDef> = {
   elazig: { name: 'Buz Devi', nameEn: 'The Ice Giant', hp: 4, moves: ['burrow', 'charge', 'throw', 'hop'], speed: 1.2, tier: 3, w: 26, h: 30, taunt: 'Buzluk Mağarası’nın devi buzdan çıkar: önce sahte kabarır, başka yerden çıkıp iki yana buz savurur; sonra toslar, duvardan sekip yine gelir; sarkıt fırlatır, gideceğin yere de; her inişte şok dalgası yollar. Eriyip soluklanınca tepesine bas!', tauntEn: 'The giant of Buzluk Cave bursts out of the ice: it fakes one mound, bursts from another and flings ice both ways; then it charges, bouncing off the wall to come again; it hurls icicles, at where you are heading too; every landing sends a shockwave. Stomp its top when it melts and stops for breath!' },
   aydin: { name: 'Yılan Saçlı Maske', nameEn: 'The Serpent Mask', hp: 5, moves: ['dive', 'throw', 'hop'], speed: 1.2, tier: 3, w: 26, h: 30, taunt: 'Yılan saçları titreyince gökten iki kez dalar, inişte iki yana şok dalgası yollar; yılan başlarını hem durduğun yere hem gideceğin yere fırlatır, sıçrayıp inerken yine dalga gönderir. Taşlaşıp soluklanınca tepesine bas!', tauntEn: 'When her snake hair trembles she dives twice from the air and sends a shock wave both ways on landing; she flings snake heads at where you stand and where you are heading, and sends waves again as she leaps down. Stomp her top when she turns to stone and stops for breath!' },
   mersin: { name: 'Kızkalesi Yılanı', nameEn: 'The Kızkalesi Snake', hp: 4, moves: ['burrow', 'throw', 'charge'], speed: 1.1, tier: 2, w: 24, h: 24, taunt: 'Kızkalesi’nin yılanı meyve sepetinden süzülür: kumdan çıkıp iki yana savurur, üzüm tanelerini gideceğin yere atar, sonra kayarak toslar, daha çabuk gelir. Kıvrılıp soluklanınca başına bas!', tauntEn: 'The snake of Kızkalesi slips out of the fruit basket: it bursts from the sand and flings both ways, throws grapes where you are heading, then slithers into a charge, sooner each time. Stomp its head when it coils up for breath!' },
-  karabuk: { name: 'Dev Çekiç', nameEn: 'The Giant Hammer', hp: 3, moves: ['hop', 'charge', 'throw'], speed: 1.15, tier: 3, w: 24, h: 24, taunt: 'Haddehanenin kızgın çekici gibi sıçrar, inişte yer sarsılır ve şok dalgası yollar: üstünden atla. Sonra toslar, duvardan sekip bir daha gelir; en sonunda kıvılcım savurur, bir kısmı gittiğin yere gelir. Soğuyup soluklanınca üstüne bas!', tauntEn: 'It hops like the red-hot hammer of the rolling mill; every landing shakes the ground and sends a shockwave: jump over it. Then it charges, bouncing off the wall to come again, and finally flings sparks, some of them where you are heading. Stomp it when it cools and stops for breath!' },
+  karabuk: { name: 'Dev Çekiç', nameEn: 'The Giant Hammer', hp: 3, moves: ['hop', 'crush', 'throw'], speed: 1.15, tier: 3, w: 24, h: 24, taunt: 'Dört kez sıçrar: altından kaç, inişindeki dalgayı atla. Havaya kalkıp yere çökerse iki yanında çatlaklar açılır: aralarındaki boşlukta dur. Kıvılcımı ikişer savurur: yükseğin altından koş, alçağı atla. Soğuyunca üstüne bas!', tauntEn: 'It hops four times: get out from under it and jump the wave where it lands. When it rears up and slams down, cracks open on both sides: stand in the gaps. It flings sparks in pairs: run under the high one, jump the low one. Stomp it when it cools!' },
   agri: { name: 'Ağrı Kartopu', nameEn: 'The Ağrı Snowball', hp: 5, moves: ['dive', 'charge', 'hop'], speed: 1.25, tier: 3, w: 24, h: 24, taunt: 'Yamaçtan havalanıp dalar, yuvarlanarak toslar, sonra sıçrar. Erimeye başlayıp soluklanınca üstüne bas!', tauntEn: 'It leaps off the slope and dives, rolls into a charge, then hops. Stomp it when it starts to melt and stops for breath!' },
   bayburt: { name: 'Tek Gözlü Dev', nameEn: 'The One-Eyed Giant', hp: 5, moves: ['charge', 'hop', 'throw', 'dive', 'burrow'], speed: 1.2, tier: 3, w: 26, h: 28, taunt: 'Dede Korkut’un devi her canında başka oyun oynar ve hiçbirini bir kez yapmaz: seker, döner, yeniden dalar. Gözü dönünce üstüne bas!', tauntEn: 'Dede Korkut’s giant changes its game with every heart and never does a thing just once: it bounces back, turns, dives again. Stomp it when its eye spins!' },
   kutahya: { name: 'Lale Desenli Vazo', nameEn: 'The Tulip Vase', hp: 4, moves: ['throw', 'charge', 'hop'], speed: 1.1, tier: 2, w: 24, h: 28, taunt: 'Çini fırınından çıkan dev vazo titreyince çini kırıkları atar: durduğun yere değil, gideceğin yere nişan alır, adımını değiştir. Sonra yan yatıp yuvarlanır, toslar. En sonda dört kez sıçrar, inişte yer sarsılır: havadayken altından çekil. Duvara çarpıp ya da sıçrayıp sersemleyince ağzına bas!', tauntEn: 'The giant vase from the tile kiln shakes, then throws tile shards: it aims at where you are heading, not where you stand, so change your step. Then it tips over, rolls and charges. Last it hops four times and the ground shakes on each landing: slip out from under it while it is in the air. When it hits the wall or gets dizzy from hopping, stomp its rim!' },
   samsun: { name: 'Delta Mandası', nameEn: 'The Delta Buffalo', hp: 4, moves: ['burrow', 'charge', 'throw'], speed: 1.15, tier: 3, w: 28, h: 24, taunt: 'Kızılırmak deltasının mandası çamura dalar: önce bir yerde sahte kabarır, sonra yanındaki çamur titrer ve oradan fırlar. Titreyen yerden kaç. Sonra boynuzlarını indirip toslar, duvardan sekip bir daha gelir. En sonda çamur topu atar, durduğun ve gideceğin yere; yüksek gelenin altından koş, alçağın üstünden atla. Soluk soluğa kalınca sırtına bas!', tauntEn: 'The buffalo of the Kızılırmak delta dives into the mud: first a fake bulge, then the mud trembles nearby and it bursts out there. Run from the trembling ground. Then it lowers its horns and charges, bouncing off the wall to come again. Last it throws mud balls at where you stand and where you are heading; run under the high ones, jump over the low ones. Stomp its back when it is out of breath!' },
-  isparta: { name: 'Gül Kazanı', nameEn: 'The Rose Still', hp: 4, moves: ['hop', 'throw', 'charge'], speed: 1.05, tier: 2, w: 24, h: 26, taunt: 'Gül yağının bakır kazanı fokurdar: sıçrar, gül yaprağı savurur, sonra yan yatıp yuvarlanır. Dört kez sıçrar, gideceğin yere iner. Gideceğin yere nişan alır. Daha çabuk toslar. Buharı bitip soluklanınca kapağına bas!', tauntEn: 'The copper still for rose oil bubbles over: it hops, flings rose petals, then tips over and rolls. It hops four times and lands where you are heading. It aims where you are heading. It charges sooner. Stomp its lid when its steam runs out and it stops for breath!' },
-  kahramanmaras: { name: 'Dövme Dondurma', nameEn: 'The Pounded Ice Cream', hp: 4, moves: ['charge', 'throw', 'hop'], speed: 1.05, tier: 2, w: 22, h: 28, taunt: 'Dondurmacının külahından kaçan dövme dondurma uzar uzar: önce kayarak toslar, sonra dondurma topu fırlatır, en sonda zıplar. Daha çabuk toslar. Gideceğin yere nişan alır. Dört kez sıçrar, gideceğin yere iner. Erimeye başlayıp soluklanınca tepesine bas!', tauntEn: 'The pounded ice cream has escaped the vendor’s cone and stretches and stretches: first it slides into a charge, then it throws scoops, last it hops. It charges sooner. It aims where you are heading. It hops four times and lands where you are heading. Stomp its top when it starts to melt and stops for breath!' },
-  manisa: { name: 'Lidya Sikkesi', nameEn: 'The Lydian Coin', hp: 4, moves: ['charge', 'throw', 'hop'], speed: 1.05, tier: 2, w: 24, h: 24, taunt: 'Dünyanın ilk sikkelerinden biri uyanmış: önce parlayıp yuvarlanarak toslar, daha çabuk gelir. Sonra küçük sikkeler fırlatır, gideceğin yere nişan alır. En sonda dört kez seker, gideceğin yere iner. Yan yatıp sallanınca aslanlı yüzüne bas!', tauntEn: 'One of the world’s first coins has woken: first it glints and rolls into a charge, sooner each time. Then it flings small coins, aiming where you are heading. Last it bounces four times, landing where you are heading. Stomp its lion face when it tips over and wobbles!' },
+  isparta: { name: 'Gül Kazanı', nameEn: 'The Rose Still', hp: 4, moves: ['hop', 'throw', 'charge'], speed: 1.05, tier: 2, w: 24, h: 26, taunt: 'Gül yağının bakır kazanı fokurdar. Dört kez sıçrar: inerken altından kaç. Gül yaprağı savurunca yön değiştir. Yan yatıp yuvarlanınca üstünden atla. Buharı bitince kapağına bas!', tauntEn: 'The copper still for rose oil bubbles over. It hops four times: slip out from under it. Change direction when it flings rose petals. Jump over it when it tips over and rolls. Stomp its lid when its steam runs out!' },
+  kahramanmaras: { name: 'Dövme Dondurma', nameEn: 'The Pounded Ice Cream', hp: 4, moves: ['charge', 'pull', 'hop'], speed: 1.05, tier: 2, w: 22, h: 28, taunt: 'Külahından kaçan dondurma kayarak toslar: üstünden atla. Uzayıp yapışır, seni kendine çeker: ters yöne koş, çekiş bitince dibinden uzak dur. Sonra dört kez zıplar: inerken altından kaç. Erimeye başlayınca tepesine bas!', tauntEn: 'The ice cream that fled its cone slides into a charge: jump over it. It stretches, sticks and pulls you in: run the other way and keep off its sides when the pull ends. Then it hops four times: slip out from under it. Stomp its top when it starts to melt!' },
+  manisa: { name: 'Lidya Sikkesi', nameEn: 'The Lydian Coin', hp: 4, moves: ['charge', 'throw', 'decoy'], speed: 1.05, tier: 2, w: 24, h: 24, taunt: 'Dünyanın ilk sikkelerinden biri uyanmış. Yuvarlanınca üstünden atla, küçük sikke fırlatınca yön değiştir. Sonra üç sikkeye ayrılır: işaretli yerlerden çekil, inince yalnız gölgesi olana bas. Sahtesi dağılır, canın yanmaz!', tauntEn: 'One of the world’s first coins has woken. Jump over it when it rolls, change direction when it flings small coins. Then it splits into three coins: leave the marked spots, and once they land stomp only the one with a shadow. A fake just pops, no harm done!' },
   bolu: { name: 'Gümüş Yeleli At', nameEn: 'The Silver-Maned Steed', hp: 4, moves: ['charge', 'hop', 'dive'], speed: 1.2, tier: 3, w: 28, h: 26, taunt: 'Köroğlu’nun efsanevi atı kişneyip toslar, duvardan sekip bir daha gelir. Sonra gittiğin yere sıçrar, her inişte şok dalgası yollar: üstünden atla. En sonda havalanır, gölgesi düşünce iki kez dalar. Soluk soluğa kalıp başını eğince sırtına bas!', tauntEn: 'Köroğlu’s legendary steed neighs and charges, bouncing off the wall to come again. Then it leaps to where you are heading and every landing sends a shockwave: jump over it. Last it takes to the air and dives twice when its shadow falls. Stomp its back when it is out of breath and lowers its head!' },
   erzincan: { name: 'Tulum Peyniri', nameEn: 'The Tulum Cheese', hp: 3, moves: ['hop', 'throw', 'charge'], speed: 1.05, tier: 3, w: 26, h: 24, taunt: 'Keçi derisinden tulum şişip zıplar: gittiğin yere sıçrar, her inişte şok dalgası yollar, üstünden atla. Sonra peynir parçası savurur, hem durduğun hem gideceğin yere; yüksek gelenin altından koş, alçağın üstünden atla. En sonda yuvarlanıp toslar, duvardan sekip bir daha gelir. Söner gibi büzülüp soluklanınca tepesine bas!', tauntEn: 'The goatskin tulum puffs up and bounces: it leaps to where you are heading and every landing sends a shockwave, so jump over it. Then it flings chunks of cheese at where you stand and where you are heading; run under the high ones, jump over the low ones. Last it rolls into a charge, bouncing off the wall to come again. Stomp its top when it sags and stops for breath!' },
   tekirdag: { name: 'Tekirdağ Köftesi', nameEn: 'The Tekirdağ Köfte', hp: 4, moves: ['charge', 'throw', 'hop'], speed: 1.05, tier: 2, w: 24, h: 18, taunt: 'Közden fırlayan dev köfte cızırdayıp yuvarlanır, toslar; her seferinde daha çabuk gelir. Sonra kızgın biber savurur, gideceğin yere nişan alır. En sonda dört kez seker, gideceğin yere iner. Soğuyup buharı kesilince üstüne bas!', tauntEn: 'A giant köfte leaps off the coals, sizzles and rolls into a charge, sooner each time. Then it flings hot peppers, aiming where you are heading. Last it bounces four times, landing where you are heading. Stomp it when it cools and its steam stops!' },
-  gumushane: { name: 'Maden Vagonu', nameEn: 'The Mine Cart', hp: 3, moves: ['charge', 'throw', 'hop'], speed: 1.0, tier: 3, w: 28, h: 22, taunt: 'Eski gümüş madeninin vagonu raydan çıkmış: gıcırdayıp toslar, duvardan sekip bir daha gelir. Sonra gümüş cevheri savurur, hem durduğun hem gideceğin yere; yüksek gelenin altından koş, alçağın üstünden atla. En sonda sıçrar, her inişte şok dalgası yollar: üstünden atla. Tekerleği dönmez olup soluklanınca üstüne bas!', tauntEn: 'The cart of the old silver mine has jumped its rails: it creaks and charges, bouncing off the wall to come again. Then it flings silver ore at where you stand and where you are heading; run under the high ones, jump over the low ones. Last it leaps and every landing sends a shockwave: jump over it. Stomp it when its wheels stop turning and it catches its breath!' },
+  gumushane: { name: 'Maden Vagonu', nameEn: 'The Mine Cart', hp: 3, moves: ['charge', 'throw', 'quake'], speed: 1.0, tier: 3, w: 28, h: 22, taunt: 'Eski gümüş madeninin vagonu toslar: üstünden atla, duvardan dönünce bir daha atla. Cevheri ikişer savurur: yükseğin altından koş, alçağı atla. Zemini çökertince sahanlığa çık ya da çatlakların arasında dur. Tekerleği durunca üstüne bas!', tauntEn: 'The cart of the old silver mine charges: jump over it, and again when it comes back off the wall. It flings ore in pairs: run under the high one, jump the low one. When it caves in the ground, climb the ledge or stand between the cracks. Stomp it when its wheels stop!' },
   tunceli: { name: 'Munzur Dağ Keçisi', nameEn: 'The Munzur Wild Goat', hp: 5, moves: ['hop', 'charge', 'dive'], speed: 1.2, tier: 3, w: 26, h: 26, taunt: 'Munzur’un kayalarında doğan yaban keçisi gittiğin yere sıçrar, her inişte şok dalgası yollar: üstünden atla. Sonra boynuzlarını indirip toslar, duvardan sekip bir daha gelir. En sonda kayadan havalanır, gölgesi düşünce iki kez dalar. Soluk soluğa kalıp başını eğince sırtına bas!', tauntEn: 'The wild goat born on the rocks of Munzur leaps to where you are heading and every landing sends a shockwave: jump over it. Then it lowers its horns and charges, bouncing off the wall to come again. Last it springs from the rock and dives twice when its shadow falls. Stomp its back when it is out of breath and lowers its head!' },
   burdur: { name: 'Sagalassos Taş Aslanı', nameEn: 'The Sagalassos Lion', hp: 3, moves: ['charge', 'hop'], speed: 0.9, tier: 1, w: 26, h: 24, taunt: 'Antik çeşmenin taş aslanı yerinden kalkmış: kükreyip ağır ağır toslar. Sonra sıçrar, indiği yeri sarsar. Duvara çarpıp ya da yorulup yere çöküp soluklanınca yelesine bas!', tauntEn: 'The stone lion of the ancient fountain has left its plinth: it roars and charges slowly. Then it leaps and shakes the ground where it lands. When it hits the wall or slumps down to catch its breath, stomp its mane!' },
-  aksaray: { name: 'Kervan Devesi', nameEn: 'The Caravan Camel', hp: 4, moves: ['charge', 'throw', 'hop'], speed: 1.05, tier: 2, w: 28, h: 26, taunt: 'Sultanhanı’nın kervanından kopan deve inatla toslar, her seferinde daha çabuk gelir. Sonra heybesinden tuz kesesi savurur, gideceğin yere nişan alır. En sonda dört kez seker, gideceğin yere iner. Çöküp soluklanınca hörgücüne bas!', tauntEn: 'A camel broken loose from the Sultanhanı caravan charges stubbornly, sooner each time. Then it flings salt sacks from its saddlebag, aiming where you are heading. Last it bounces four times, landing where you are heading. Stomp its hump when it kneels to catch its breath!' },
+  aksaray: { name: 'Kervan Devesi', nameEn: 'The Caravan Camel', hp: 4, moves: ['charge', 'throw', 'summon'], speed: 1.05, tier: 2, w: 28, h: 26, taunt: 'Kervandan kopan deve inatla toslar: üstünden atla. Tuz kesesi savurunca yön değiştir. Sonra yavrularını çağırır, uzak uçtan sıra hâlinde yürürler: üstlerinden atla. Çöküp soluklanınca hörgücüne bas!', tauntEn: 'A camel broken loose from the caravan charges stubbornly: jump over it. Change direction when it flings salt sacks. Then it calls its calves, who march across from the far end in a line: jump over them. Stomp its hump when it kneels to catch its breath!' },
   hakkari: { name: 'Ters Lale', nameEn: 'The Upside-Down Tulip', hp: 3, moves: ['dive', 'throw', 'hop'], speed: 1.1, tier: 3, w: 24, h: 28, taunt: 'Cilo’nun yamacında açan dev ters lale uyanmış: önce havalanır, gölgesi düşünce iki kez dalar, inişte şok dalgası yollar: üstünden atla. Sonra çiçeğinden gözyaşı damlaları savurur, hem durduğun hem gideceğin yere. En sonda sıçrar, her inişte yer sarsılır. Boynunu büküp soluklanınca taç yapraklarına bas!', tauntEn: 'The giant upside-down tulip on the slopes of Cilo has woken: first it rises and dives twice when its shadow falls, sending a shockwave on landing: jump over it. Then it sheds teardrops from its bloom at where you stand and where you are heading. Last it leaps and every landing shakes the ground. Stomp its petals when it bows its head to catch its breath!' },
-  sakarya: { name: 'Çark Deresi Su Çarkı', nameEn: 'The Çark Water Wheel', hp: 4, moves: ['charge', 'throw', 'hop'], speed: 1.05, tier: 2, w: 26, h: 26, taunt: 'Çark Deresi’nin dev ahşap su çarkı yerinden çıkmış: önce gıcırdayıp yuvarlanarak toslar, her seferinde daha çabuk gelir. Sonra kovalarından su savurur, gideceğin yere nişan alır. En sonda dört kez seker, gideceğin yere iner. Dönmez olup soluklanınca göbeğine bas!', tauntEn: 'The giant wooden water wheel of Çark Deresi has come off its axle: first it creaks and rolls into a charge, sooner each time. Then it flings water from its buckets, aiming where you are heading. Last it bounces four times, landing where you are heading. Stomp its hub when it stops turning and catches its breath!' },
+  sakarya: { name: 'Çark Deresi Su Çarkı', nameEn: 'The Çark Water Wheel', hp: 4, moves: ['charge', 'throw', 'sweep'], speed: 1.05, tier: 2, w: 26, h: 26, taunt: 'Dev su çarkı yuvarlanarak gelir: üstünden atla. Kovalarından su savurunca yön değiştir. Yere vurunca iki yana iki su dalgası yayılır: ikisinin de üstünden atla. Dönmez olunca göbeğine bas!', tauntEn: 'The giant water wheel rolls at you: jump over it. Change direction when it flings water from its buckets. When it slams the ground two waves of water run out both ways: jump both. Stomp its hub when it stops turning!' },
   usak: { name: 'Kanatlı Denizatı', nameEn: 'The Winged Seahorse', hp: 4, moves: ['dive', 'throw', 'charge'], speed: 1.05, tier: 2, w: 22, h: 26, taunt: 'Karun Hazinesi’nin altın broşu canlanmış: önce havalanır, gölgesi düşünce dalar; dalarken seni izler, indiği yer sarsılır, dalganın üstünden atla. Sonra inci savurur, gideceğin yere nişan alır. En sonda kanatlarını açıp toslar, daha çabuk gelir. Kanatları düşüp soluklanınca başına bas!', tauntEn: 'The golden brooch of the Karun Treasure has come to life: first it takes off and dives when its shadow falls; it follows you while diving and the ground shakes where it lands, so jump over the wave. Then it flings pearls, aiming where you are heading. Last it spreads its wings and charges, coming sooner. Stomp its head when its wings droop and it stops for breath!' },
   nigde: { name: 'Demirkazık Yaban Keçisi', nameEn: 'The Demirkazık Wild Goat', hp: 5, moves: ['charge', 'hop', 'throw'], speed: 1.1, tier: 3, w: 26, h: 26, taunt: 'Aladağlar’ın dev yaban keçisi Demirkazık’tan inmiş: önce boynuzlarını indirip toslar, duvara çarpınca dönüp bir kez daha gelir: üstünden atla. Sonra kayadan kayaya sıçrar, her inişte yer sarsılır, şok dalgasının üstünden atla. En sonda yamaçtan taş yuvarlar, hem durduğun hem gideceğin yere. Dili dışarıda soluklanınca sırtına bas!', tauntEn: 'The giant wild goat of the Aladağlar has come down from Demirkazık: first it lowers its horns and charges, and after hitting the wall it turns and comes once more: jump over it. Then it leaps from rock to rock and every landing shakes the ground: jump the shockwave. Last it rolls stones down the slope at where you stand and where you are heading. Stomp its back when it pants with its tongue out!' },
   siirt: { name: 'Büryan Kuyusu', nameEn: 'The Büryan Pit', hp: 5, moves: ['burrow', 'throw', 'hop'], speed: 1.1, tier: 3, w: 22, h: 26, taunt: 'Büryancının köz dolu kuyu fırını uyanmış: önce bir yerde sahte tüter, sonra yanındaki toprak titrer ve oradan fırlayıp iki yana köz savurur. Titreyen yerden kaç. Sonra ağzından köz atar, hem durduğun hem gideceğin yere; yüksek gelenin altından koş, alçağın üstünden atla. En sonda sıçrar, her inişte şok dalgası yollar: üstünden atla. Közü sönüp soluklanınca kapağına bas!', tauntEn: 'The büryan maker’s ember-filled pit oven has woken: first it smokes in one spot, then the ground beside it trembles and it bursts out there, flinging embers both ways. Run from the trembling ground. Then it spits embers at where you stand and where you are heading; run under the high ones, jump over the low ones. Last it leaps and every landing sends a shockwave: jump over it. Stomp its lid when its embers die down and it stops for breath!' },
@@ -199,6 +205,16 @@ export const BOSSES: Record<CityKey, BossDef> = {
   sanghay: { name: 'Bahçe Duvarı Ejderi', nameEn: 'The Garden Wall Dragon', hp: 4, moves: ['pull', 'swipe'], fury: 'lunge', speed: 0.9, tier: 3, w: 34, h: 24, taunt: 'Yu Bahçesi’nin ejderha duvarının çini ejderi Bund’un neon ışığında canlanmış, gövdesi yeşil çini gibi parlıyor: önce derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş, yüksek bir yere çık ya da dash’le kurtul. Çekişin sonunda iki yanını ısırır: kırmızı bölgeden çekil ya da atla. Sonra kuyruğunu iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Yarı canda öfkelenir: çömelip halkaya atılır, halkadan çekil; alçak yayın altından da geçebilirsin. Pulları sönüp soluklanınca sırtına bas!', tauntEn: 'The glazed-tile dragon of the Yu Garden dragon wall has come alive in the neon light of the Bund, its body glowing like green ceramic: first it draws a deep breath and wind streaks run toward it; run away, climb somewhere high, or dash out. When the pull ends it bites both sides: leave the red zone or jump. Then it swings its tail to both sides in turn: step out of the red zone or jump over it. Its last swing hits both sides at once: jump over it. At half health it rages: it crouches and pounces on a ring, so leave the ring, or run under its low arc. When its scales dim and it catches its breath, stomp its back!' },
   varanasi: { name: 'Uçurtma Hırsızı Makak', nameEn: 'The Kite-Thief Macaque', hp: 4, moves: ['lunge', 'swipe'], fury: 'summon', speed: 1.0, tier: 3, w: 26, h: 22, taunt: 'Gat basamaklarındaki makak sürüsünün en gözü kara elebaşı çatılardan uçurtma çalmaya gelmiş: önce çömelir, yerde bir halka belirir; halkadan çekil ya da atlayışının altından koş. Sonra uzun kolunu iki yana sırayla savurur: kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Yarı canda öfkelenir: sürüsünden yavru makaklar sıra hâlinde koşar, üstlerinden atla. Soluklanıp yorulunca tepesine bas!', tauntEn: 'The boldest leader of the macaque troupe on the ghat steps has come to steal kites off the rooftops: first it crouches and a ring appears on the ground; leave the ring or run under its leap. Then it swings a long arm to both sides in turn: step out of the red zone or jump over it. Its last swing hits both sides at once: jump over it. At half health it rages and young macaques from its troupe run across in a line: jump over them. Stomp it once it tires!' },
   taipei: { name: 'Altın Sönümleyici', nameEn: 'The Golden Damper', hp: 4, moves: ['crush', 'pull'], fury: 'swipe', speed: 0.9, tier: 3, w: 30, h: 30, taunt: 'Taipei 101’in tepesindeki altın sönümleyici küre çelik halatlarından kurtulmuş, tayfunla birlikte sallanıyor: önce yükselip kendi yerine çöker, iki yana çatlak şeritleri açılır; yanındaki ve şeritler arasındaki boşlukta dur ya da atla. Sonra derin bir nefes çeker, rüzgâr çizgileri ona akar; koşarak uzaklaş, yüksek bir yere çık ya da dash’le kurtul. Çekişin sonunda iki yanını ısırır: kırmızı bölgeden çekil ya da atla. Yarı canda öfkelenir: halatlarını iki yana sırayla savurur, yerdeki kırmızı bölgeden çekil ya da üstünden atla. Son savuruşu iki yana birden gelir: üstünden atla. Halatları gevşeyip soluklanınca tepesine bas!', tauntEn: 'The golden tuned-mass ball from the top of Taipei 101 has slipped its steel cables and swings with the typhoon: first it rises and slams its own spot, cracks open in stripes on both sides; stand in the gaps next to it or between the stripes, or jump. Then it draws a deep breath and wind streaks run toward it; run away, climb somewhere high, or dash out. When the pull ends it bites both sides: leave the red zone or jump. At half health it rages: it whips its cables to both sides in turn, so step out of the red zone or jump over it. Its last swing hits both sides at once: jump over it. When its cables go slack and it catches its breath, stomp its top!' },
+  stokholm: { name: 'Kalyon Aslanı', nameEn: 'The Galleon Lion', hp: 4, moves: ['lunge', 'squeeze', 'swipe'], fury: 'pull', speed: 0.95, tier: 3, w: 30, h: 26, taunt: 'Kalyonun burnundaki yaldızlı aslan canlanmış. Çömelince halkadan çekil. İki uçtan sırayla ışık perdesi yürütür: alçağın üstünden atla, yükseğin altından geç. Pençesini savurunca kırmızı bölgeden çekil ya da atla; son savuruş iki yana birdendir. Yarı canda öfkelenir: seni içine çeker, ters yöne koş. Yorulunca üstüne bas!', tauntEn: 'The gilded lion from the galleon’s prow has come alive. When it crouches, leave the ring. It sends curtains of light from both ends in turn: jump the low one, pass under the high one. When it swings its paw, leave the red zone or jump; the last swing hits both sides. At half health it rages and pulls you in: run the other way. Stomp it once it tires!' },
+  bruksel: { name: 'Çelik Atom', nameEn: 'The Steel Atom', hp: 4, moves: ['crush', 'decoy'], fury: 'quake', speed: 0.9, tier: 3, w: 28, h: 28, taunt: 'Dokuz parlak küre yerinden kopmuş. Yükselip çökünce iki yanında çatlaklar açılır: aralarındaki boşlukta dur. Sonra üç eşe ayrılır: işaretli yerlerden çekil, inince yalnız gölgesi olana bas; sahtesi dağılır. Yarı canda öfkelenir, zemini çatlatır: sahanlığa çık ya da boşlukta dur!', tauntEn: 'Nine shining spheres have broken loose. When it rises and slams down, cracks open on both sides: stand in the gaps. Then it splits into three: leave the marked spots, and once they land stomp only the one with a shadow; a fake just pops. At half health it rages and cracks the ground: climb the ledge or stand in the gaps!' },
+  zurih: { name: 'Patlayan Kardan Adam', nameEn: 'The Bursting Snowman', hp: 4, moves: ['lunge', 'rain'], fury: 'decoy', speed: 0.95, tier: 3, w: 26, h: 30, taunt: 'Baharı getirmek için yakılan kardan adam kaçmış, içinde maytaplar çatırdıyor. Çömelince halkadan çekil. Kıvılcım yağdırınca parlayan sütunların arasında dur. Yarı canda öfkelenip üçe ayrılır: inince yalnız gölgesi olana bas, sahtesi dağılır. Fitili sönünce tepesine bas!', tauntEn: 'The snowman burned to bring in the spring has escaped, firecrackers sputtering inside. When it crouches, leave the ring. When it rains sparks, stand between the glowing columns. At half health it rages and splits into three: once they land stomp only the one with a shadow, a fake just pops. Stomp its top when the fuse goes out!' },
+  kito: { name: 'Taş Gargoyl Kertenkelesi', nameEn: 'The Stone Gargoyle Lizard', hp: 4, moves: ['swipe', 'squeeze'], fury: 'teleport', speed: 0.95, tier: 3, w: 30, h: 22, taunt: 'Bazilikanın saçağından inen taş kertenkele kuyruğunu sırayla iki yana savurur: kırmızı bölgeden çekil ya da atla; son savuruş iki yana birdendir. Sonra iki uçtan ışık perdesi yürür: alçağın üstünden atla, yükseğin altından geç. Yarı canda öfkelenip ışınlanır: halkadan çekil, dalgayı atla. Yorulunca üstüne bas!', tauntEn: 'The stone lizard climbs down from the basilica’s eaves and lashes its tail to each side in turn: leave the red zone or jump; the last lash hits both sides. Then curtains of light march in from both ends: jump the low one, pass under the high one. At half health it rages and teleports: leave the ring, then jump the wave. Stomp it once it tires!' },
+  toronto: { name: 'Gece Rakunu', nameEn: 'The Night Raccoon', hp: 4, moves: ['lunge', 'decoy', 'throw'], fury: 'summon', speed: 0.9, tier: 3, w: 26, h: 22, taunt: 'Çöp kutularının maskeli ustası! Çömelince halkadan çekil. Üçe ayrılınca işaretli yerlerden çekil, inince yalnız gölgesi olana bas; sahtesi dağılır. Çöpü ikişer savurur: yükseğin altından koş, alçağı atla. Yarı canda öfkelenir, yavruları sıra hâlinde yürür: üstlerinden atla. Yorulunca üstüne bas!', tauntEn: 'The masked master of the garbage bins! When it crouches, leave the ring. When it splits into three, leave the marked spots, and once they land stomp only the one with a shadow; a fake just pops. It flings trash in pairs: run under the high one, jump the low one. At half health it rages and its kits march across in a line: jump over them. Stomp it once it tires!' },
+  lapaz: { name: 'Aynalı Diablada', nameEn: 'The Mirrored Diablada', hp: 4, moves: ['crush', 'squeeze'], fury: 'lunge', speed: 0.95, tier: 3, w: 28, h: 28, taunt: 'Aynalı maskesiyle dans eden şeytan yükselip yere çöker: iki yanında açılan çatlakların arasında dur. Aynalarından iki ışık perdesi yürütür: alçağın üstünden atla, yükseğin altından geç. Yarı canda öfkelenip sıçrar: yerdeki halkadan çekil. Dansı bitip soluklanınca üstüne bas!', tauntEn: 'The dancing devil in the mirrored mask rises and slams down: stand between the cracks that open on both sides. Its mirrors send out two curtains of light: jump the low one, pass under the high one. At half health it rages and pounces: leave the ring on the ground. Stomp it when the dance ends and it catches its breath!' },
+  osaka: { name: 'Dev Balon Balığı', nameEn: 'The Giant Pufferfish', hp: 4, moves: ['pull', 'crush', 'rain'], fury: 'squeeze', speed: 0.9, tier: 3, w: 28, h: 28, taunt: 'Lokanta tabelasından kopan fener balık derin nefes alıp seni içine çeker: ters yöne koş, çekiş bitince dibinden uzak dur. Şişip çökünce çatlakların arasında dur. Diken yağdırınca parlayan sütunların arasına geç. Yarı canda öfkelenir, iki uçtan ışık perdesi yürür: alçağı atla, yükseğin altından geç. Havası kaçınca üstüne bas!', tauntEn: 'The lantern fish torn from a restaurant sign draws a deep breath and pulls you in: run the other way and keep off its sides when the pull ends. When it swells up and slams down, stand between the cracks. When it rains spines, step between the glowing columns. At half health it rages and curtains of light march in: jump the low one, pass under the high one. Stomp it when it deflates!' },
+  ulanbator: { name: 'Bozkır Kurdu', nameEn: 'The Steppe Wolf', hp: 4, moves: ['lunge', 'summon', 'swipe'], fury: 'decoy', speed: 0.95, tier: 3, w: 30, h: 24, taunt: 'Çömelince halkadan çekil ya da atlayışının altından koş. Uluyunca yavruları uzak uçtan sıra hâlinde yürür: üstlerinden atla. Pençesini savurunca kırmızı bölgeden çekil ya da atla; son savuruş iki yana birdendir. Yarı canda öfkelenip üçe ayrılır: inince yalnız gölgesi olana bas. Dili sarkınca tepesine bas!', tauntEn: 'When it crouches, leave the ring or run under its leap. When it howls, its pups march across from the far end in a line: jump over them. When it swings its claws, leave the red zone or jump; the last swing hits both sides. At half health it rages and splits into three: once they land stomp only the one with a shadow. Stomp its head when its tongue hangs out!' },
+  manila: { name: 'Fener Ustası Tarsiyer', nameEn: 'The Lantern Tarsier', hp: 4, moves: ['teleport', 'volley', 'decoy'], fury: 'sweep', speed: 0.9, tier: 3, w: 24, h: 24, taunt: 'İri gözlü fener ustası ışığa karışıp ışınlanır: halkadan çekil, dalgayı atla. Üç fener birden savurur: halkaların arasında dur. Üçe ayrılınca işaretli yerlerden çekil, inince yalnız gölgesi olana bas; sahtesi dağılır. Yarı canda öfkelenir, yerden dalgalar yollar: her birini atla. Yorulunca üstüne bas!', tauntEn: 'The big-eyed lantern maker melts into light and teleports: leave the ring, then jump the wave. It flings three lanterns at once: stand between the rings. When it splits into three, leave the marked spots, and once they land stomp only the one with a shadow; a fake just pops. At half health it rages and sends waves along the ground: jump each one. Stomp it once it tires!' },
+  siemreap: { name: 'Yedi Başlı Naga', nameEn: 'The Seven-Headed Naga', hp: 4, moves: ['swipe', 'squeeze', 'dive'], fury: 'rain', speed: 0.95, tier: 3, w: 32, h: 28, taunt: 'Tapınak köprüsünün yedi başlı yılanı kuyruğunu iki yana savurur: kırmızı bölgeden çekil ya da atla; son savuruş iki yana birdendir. İki uçtan ışık perdesi yürütür: alçağın üstünden atla, yükseğin altından geç. İki kez dalar: gölgesinden çekil, dalgayı atla. Yarı canda öfkelenir, gökten taş yağar: sütunların arasında dur. Yorulunca üstüne bas!', tauntEn: 'The seven-headed serpent of the temple causeway lashes its tail to both sides: leave the red zone or jump; the last lash hits both sides. It sends curtains of light from both ends: jump the low one, pass under the high one. It dives twice: leave its shadow and jump the wave. At half health it rages and stones rain down: stand between the columns. Stomp it once it tires!' },
 }
 
 export type BossState = 'sleep' | 'intro' | 'move' | 'warn' | 'attack' | 'tired' | 'hurt' | 'down'
@@ -253,6 +269,14 @@ export interface Boss extends Box {
   tellK?: number
   /** hamle başındaki x (atılma) */
   ox?: number
+  /** İkizler (`decoy`): bu süzülüşte üç eşin gövde sol x'leri [gerçek, sahte, sahte] (diziler yerinde değişmez; anlık görüntü paylaşır) */
+  twinFrom?: readonly number[]
+  twinTo?: readonly number[]
+  /** dağılan sahteler (bit maskesi) */
+  popped?: number
+  /** yalnız görünüm: son yere/duvara çarpıştan ve öfkelenme anından beri geçen süre (sn) */
+  landT?: number
+  rageT?: number
   /** yalnız görünüm: durum/hamle değişiminden beri geçen süre, oyuncuya bakış (-1..1), gövde eğimi (-1..1), hasarın süresi */
   since?: number
   pst?: string
@@ -279,7 +303,7 @@ export const BOSS = {
   intro: 1.3,
   hurt: 0.9,
   /** yorgunluk süreleri (saniye): oyuncunun yanaşıp basması için pay */
-  tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0, lunge: 2.2, pull: 2.2, swipe: 2.0, crush: 2.2 },
+  tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0, lunge: 2.2, pull: 2.2, swipe: 2.0, crush: 2.2, decoy: 3.0, squeeze: 2.2 },
   /**
    * Kalkan (`shield`): açılırken `shieldWarn` sn işaret (boss havalanır, plaka yanar), sonra kalkan plakaya basılana dek açık kalır; boss bu
    * sürede `shieldGap` arayla gökten yağmur yollar (işaret `shieldMark`, sütunlar yerde belli, plakadan uzak). Tek plaka vardır
@@ -368,6 +392,32 @@ export const BOSS = {
   crushFirst: 50,
   crushGap: 80,
   crushStripes: [2, 2, 3],
+  /**
+   * İkizler (`decoy`): `decoyWarn` sn işaret (üç iniş yeri yerde), boss `decoyHover` px yükseğe süzülüp üçe ayrılır; her süzülüş
+   * `decoyGlide` sn, kademeye göre `decoyLegs` kez (sonraki süzülüşte gerçek, komşusuyla yer değiştirir), sonra `decoyHang` sn asılı kalıp
+   * inerler. Yerler arası `decoyGap` px. Yalnız gerçeğin yerde gölgesi vardır; sahteye basmak zararsızdır (`popTwin`).
+   */
+  decoyWarn: 0.9,
+  decoyHover: 96,
+  decoyGlide: [1.3, 1.2, 1.05],
+  decoyLegs: [1, 1, 2],
+  decoyHang: 0.4,
+  decoyGap: 84,
+  /**
+   * Kıskaç (`squeeze`): `squeezeWarn` sn işaret, sonra oyuncuya yakın uçtan birinci perde, `squeezeGap` sn sonra öbür uçtan ikincisi çıkar ve
+   * arenayı boydan boya geçer. Alçak perde `curtainLow` px boyundadır (atlanır), yüksek perdenin altı `curtainDuck` px boştur (yürünür).
+   * Birinci perde yakın uçtan geldiği için yerinde duran oyuncuya ikisi en az `squeezeGap` arayla varır. Kademe 3'ün ikinci
+   * turunda (`squeezeChain` işaret) sıra terstir: önce yüksek, sonra alçak.
+   */
+  squeezeWarn: 1.0,
+  squeezeChain: 0.8,
+  squeezeRounds: [1, 1, 2],
+  squeezeSpeed: [105, 125, 145],
+  squeezeGap: [1.1, 1.0, 0.9],
+  curtainW: 8,
+  curtainLow: 12,
+  curtainDuck: 24,
+  curtainTop: 130,
   /** AI: yakın/uzak sınırları (px), oyuncu bu kadar durunca "cezalandır", işaretin en çok uzama oranı */
   aiNear: 100,
   aiFar: 220,
@@ -466,7 +516,7 @@ function roll(b: Boss): number {
 
 export function makeBoss(def: BossDef, x: number, floor: number, min: number, max: number, rot = 0): Boss {
   const hx = Math.min(max, Math.max(min, x))
-  return { seed: seedFor(def, min, max, rot), bag: 0, picks: 0, idle: 0, rot, tellK: 1, since: 0, look: 0, lean: 0, px0: hx, def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0, readX: undefined, lockedAim: undefined, cols: undefined, span: undefined, shield: false, plates: 0, aux: 0, furious: false }
+  return { seed: seedFor(def, min, max, rot), bag: 0, picks: 0, idle: 0, rot, tellK: 1, since: 0, look: 0, lean: 0, px0: hx, def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0, readX: undefined, lockedAim: undefined, cols: undefined, twinFrom: undefined, twinTo: undefined, popped: 0, landT: undefined, rageT: undefined, span: undefined, shield: false, plates: 0, aux: 0, furious: false }
 }
 
 export function resetBoss(b: Boss) {
@@ -514,10 +564,10 @@ function shock(b: Boss, host: BossHost) {
 }
 
 /** menzil isteyen hamleler (uzakta tercih), yakın dövüş hamleleri (yakında tercih), duran oyuncuyu cezalandıranlar */
-const FAR_MOVES: ReadonlySet<BossMove> = new Set(['throw', 'rain', 'volley', 'pull', 'sweep'])
-const NEAR_MOVES: ReadonlySet<BossMove> = new Set(['charge', 'hop', 'lunge', 'swipe', 'crush', 'burrow', 'dive'])
-const NEW_MOVES: ReadonlySet<BossMove> = new Set(['lunge', 'pull', 'swipe', 'crush'])
-const PUNISH_MOVES: ReadonlySet<BossMove> = new Set(['rain', 'quake', 'volley', 'lunge', 'teleport', 'pull'])
+const FAR_MOVES: ReadonlySet<BossMove> = new Set(['throw', 'rain', 'volley', 'pull', 'sweep', 'squeeze'])
+const NEAR_MOVES: ReadonlySet<BossMove> = new Set(['charge', 'hop', 'lunge', 'swipe', 'crush', 'burrow', 'dive', 'decoy'])
+const NEW_MOVES: ReadonlySet<BossMove> = new Set(['lunge', 'pull', 'swipe', 'crush', 'decoy', 'squeeze'])
+const PUNISH_MOVES: ReadonlySet<BossMove> = new Set(['rain', 'quake', 'volley', 'lunge', 'teleport', 'pull', 'squeeze'])
 
 /**
  * Sıradaki hamle (tohumlu, oyuncuya duyarlı). Dövüşün ilk hamlesi hep `moves[0]` (arena ona göre kurulur). Sonrası "torba":
@@ -577,6 +627,7 @@ function pickMove(b: Boss): BossMove {
 }
 
 function begin(b: Boss, host: BossHost) {
+  dropTwins(b, host)
   b.move = pickMove(b)
   b.p2 = b.p1
   b.p1 = b.move
@@ -679,6 +730,22 @@ function begin(b: Boss, host: BossHost) {
       b.timer = BOSS.crushWarn
       b.cols = crushSpots(b)
       break
+    case 'decoy': {
+      b.state = 'warn'
+      b.timer = BOSS.decoyWarn
+      const spots = decoySpots(b)
+      b.cols = spots.map((x) => x + b.w / 2)
+      // gerçeğin yeri tohumdan; hep yer değiştirir (boss'un durduğu yere düşen seçilmez), sahteler öbür ikisine
+      const open = spots.filter((x) => Math.abs(x - b.x) > 12)
+      const real = open[Math.floor(roll(b) * open.length)]
+      b.twinTo = [real, ...spots.filter((x) => x !== real)]
+      break
+    }
+    case 'squeeze':
+      b.state = 'warn'
+      b.timer = BOSS.squeezeWarn
+      squeezeSide(b, host)
+      break
   }
   // işaret yalnız uzar (en çok +%18): ritim tahmin edilemez ama işaret okunur kalır. Atış ve yürüyüş hamlelerinin
   // kendi işaretleri (yürüyüşten sonra) sabit kalır
@@ -704,6 +771,70 @@ function crushSpots(b: Boss): number[] {
     for (const c of [cx - o, cx + o]) if (c - BOSS.crushW / 2 >= b.min && c + BOSS.crushW / 2 <= b.max + b.w) out.push(c)
   }
   return out
+}
+
+/** `decoy` iniş yerleri (gövde sol x): arenanın ortasında eşit aralıklı üç yer */
+function decoySpots(b: Boss): number[] {
+  const gap = Math.min(BOSS.decoyGap, (b.max - b.min) / 2.2)
+  const mid = (b.min + b.max) / 2
+  return [mid - gap, mid, mid + gap]
+}
+
+/**
+ * Ayaktaki sahteler (gövde sol x, sıra no). Yerleri gerçeğin süzülüşünden okunur (`b.x`): çizim adımlar arasında `b.x`i ara değerleyince
+ * sahteler de onunla akar, ayrıca saklanmaz. Yüksekliği boss'unkiyle aynıdır.
+ */
+export function bossTwins(b: Boss): { i: number; x: number }[] {
+  const { twinFrom: from, twinTo: to } = b
+  if (!from || !to || b.hidden) return []
+  const u = Math.abs(to[0] - from[0]) < 1 ? 1 : Math.min(1, Math.max(0, (b.x - from[0]) / (to[0] - from[0])))
+  return [1, 2].filter((i) => !((b.popped ?? 0) & (1 << i))).map((i) => ({ i, x: from[i] + (to[i] - from[i]) * u }))
+}
+
+/** hamle bitince kalan sahteler puf diye söner */
+function dropTwins(b: Boss, host: BossHost) {
+  for (const q of bossTwins(b)) host.events.push({ type: 'bossFx', what: 'decoyPop', x: q.x + b.w / 2, y: b.y + b.h / 2 })
+  b.twinFrom = b.twinTo = undefined
+  b.popped = 0
+}
+
+/** Oyuncu bir sahteye bastı (ya da dash'le girdi): sahte dağılır, ceza yok. Basışta true (sim oyuncuyu hafifçe sektirir). */
+export function popTwin(b: Boss, host: BossHost): boolean {
+  if (!b.twinFrom) return false
+  const p = host.player
+  for (const q of bossTwins(b)) {
+    if (!(p.x + 1 < q.x + b.w && p.x + p.w - 1 > q.x && p.y + 1 < b.y + b.h && p.y + p.h - 1 > b.y)) continue
+    const stomp = (host.prevFeet !== undefined && host.prevFeet <= b.y + 4 && p.vy > -150) || (p.vy > 0 && p.y + p.h - b.y < b.h * 0.5)
+    // yerde yandan değmek hiçbir şey yapmaz (gerçeği de yorgunken öyledir); tepesine düşen sahte ise dağılır
+    if (!stomp && p.dashTime <= 0 && b.state !== 'attack') continue
+    b.popped = (b.popped ?? 0) | (1 << q.i)
+    host.events.push({ type: 'bossFx', what: 'decoyPop', x: q.x + b.w / 2, y: b.y + b.h / 2 })
+    return stomp && p.dashTime <= 0
+  }
+  return false
+}
+
+/** `squeeze`: birinci perde oyuncuya yakın uçtan çıkar (aux: -1 sol, 1 sağ) */
+function squeezeSide(b: Boss, host: BossHost) {
+  b.aux = host.player.x + host.player.w / 2 < (b.min + b.max + b.w) / 2 ? -1 : 1
+}
+
+/** `squeeze` bu turun iki perdesi, çıkış sırasıyla: hangi uç (merkez x), yürüyüş yönü, alçak mı */
+export function squeezeCurtains(b: Boss): { x: number; dir: number; low: boolean }[] {
+  const side = b.aux || 1
+  const lowFirst = b.n % 2 === 0
+  return [side, -side].map((s, i) => ({ x: s < 0 ? b.min + BOSS.curtainW / 2 : b.max + b.w - BOSS.curtainW / 2, dir: -s, low: (i === 0) === lowFirst }))
+}
+
+/** perdenin arenayı boydan boya geçme süresi (sn) */
+const squeezeCross = (b: Boss) => (b.max + b.w - b.min - BOSS.curtainW) / BOSS.squeezeSpeed[b.def.tier - 1]
+
+function curtain(b: Boss, host: BossHost, i: number) {
+  const c = squeezeCurtains(b)[i]
+  const h = c.low ? BOSS.curtainLow : BOSS.curtainTop - BOSS.curtainDuck
+  const y = b.floor - (c.low ? BOSS.curtainLow : BOSS.curtainTop)
+  host.projectiles.push({ x: c.x - BOSS.curtainW / 2, y, w: BOSS.curtainW, h, vx: c.dir * BOSS.squeezeSpeed[b.def.tier - 1], kind: c.low ? 'low' : 'high', life: squeezeCross(b) })
+  host.events.push({ type: 'bossFx', what: 'squeeze', x: c.x, y: b.floor })
 }
 
 /** `swipe` savuruşunun boyu (px, kademeye göre; iki yana birden savuruş en kısa boyla: üstünden atlanır, kaçmak da yetişir) */
@@ -917,7 +1048,9 @@ export function throwTargets(b: Boss, host: BossHost): { xs: number[]; low: bool
  */
 export function bossCues(b: Boss, host: BossHost): number[] {
   if (b.move === 'teleport' && (b.state === 'warn' || (b.state === 'attack' && b.hidden))) return [b.tx + b.w / 2]
+  if (b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')) return b.cols ?? []
   if (b.state !== 'warn' || b.hidden) return []
+  if (b.move === 'squeeze') return squeezeCurtains(b).map((c) => c.x)
   if (b.move === 'lunge') return [b.tx + b.w / 2]
   if (b.move === 'swipe') return sideCues(b, swipeReach(b), swipeDouble(b))
   if (b.move === 'pull') return b.n === 1 ? sideCues(b, BOSS.pullBite, true) : []
@@ -948,7 +1081,12 @@ const busy = (o: Boss | null | undefined) => !!o && !o.hidden && (o.state === 'w
 export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
   const x0 = b.x
   const was = b.state
+  const up = b.y < b.floor - b.h - 1
   stepBoss(b, host, dt, rival)
+  // yalnız görünüm: yere iniş ve duvara tosma anı (gövde ezilip yaylanır), öfkelenme anı
+  const slam = (up && b.y >= b.floor - b.h - 0.01) || (b.move === 'charge' && was === 'attack' && b.state !== 'attack')
+  b.landT = slam ? 0 : b.landT === undefined ? undefined : b.landT + dt
+  if (b.rageT !== undefined) b.rageT += dt
   // zincirdeki ve yürüyüşten sonraki işaretler de uzar (hamle başındakiler `begin`de uzatıldı): okunurluk payı, asla kısalmaz
   if (b.state === 'warn' && (was === 'attack' || was === 'move')) b.timer *= b.tellK ?? 1
   // yalnız görünüm ve AI bağlamı: durum değişiminden beri süre, oyuncuya bakış, gövde eğimi, oyuncunun durduğu süre
@@ -1514,6 +1652,76 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       }
       break
     }
+    case 'decoy': {
+      // işaret → havada üçe ayrılıp süzülür (`n`: biten süzülüş) → asılı kalır → üçü birden iner ve yorulur
+      const legs = BOSS.decoyLegs[tier - 1]
+      const glide = BOSS.decoyGlide[tier - 1]
+      b.dir = pcx > bcx() ? 1 : -1
+      b.timer -= dt
+      if (b.state === 'warn') {
+        if (b.timer <= 0) {
+          b.state = 'attack'
+          b.timer = glide
+          b.twinFrom = [b.x, b.x, b.x]
+          b.popped = 0
+          host.events.push({ type: 'bossFx', what: 'decoy', x: bcx(), y: b.y + b.h / 2 })
+        }
+        break
+      }
+      const from = b.twinFrom ?? [b.x, b.x, b.x]
+      const to = b.twinTo ?? from
+      if (b.n < legs) {
+        const u = Math.min(1, 1 - b.timer / glide)
+        b.x = from[0] + (to[0] - from[0]) * u * u * (3 - 2 * u)
+        b.y = Math.max(b.floor - BOSS.decoyHover - b.h, b.y - 190 * dt)
+        if (b.timer > 0) break
+        b.x = to[0]
+        b.n++
+        if (b.n < legs) {
+          // gerçek, komşu sahtelerden biriyle yer değiştirir (gölgeyi izleyen oyuncu şaşırmaz)
+          const near = [1, 2].filter((i) => Math.abs(to[i] - to[0]) < BOSS.decoyGap * 1.5)
+          const k = near[Math.floor(roll(b) * near.length)]
+          b.twinFrom = to
+          b.twinTo = to.map((x, i) => (i === 0 ? to[k] : i === k ? to[0] : x))
+          b.timer = glide
+        } else b.timer = BOSS.decoyHang
+      } else if (b.timer <= 0) {
+        b.vy = Math.min(380, b.vy + 900 * dt)
+        b.y += b.vy * dt
+        if (b.y >= b.floor - b.h) {
+          b.cols = undefined
+          tire(b)
+          host.events.push({ type: 'bossSlam', x: bcx(), y: b.floor })
+        }
+      }
+      break
+    }
+    case 'squeeze': {
+      // iki uçtan sırayla iki ışık perdesi; ikinci perde birinciden `squeezeGap` sonra çıkar, son perde geçince tur biter
+      b.dir = pcx > bcx() ? 1 : -1
+      const was = b.timer
+      b.timer -= dt
+      if (b.state === 'warn') {
+        if (b.timer <= 0) {
+          b.state = 'attack'
+          b.timer = BOSS.squeezeGap[tier - 1] + squeezeCross(b)
+          curtain(b, host, 0)
+        }
+        break
+      }
+      const second = squeezeCross(b)
+      if (was > second && b.timer <= second) curtain(b, host, 1)
+      if (b.timer <= 0) {
+        b.n++
+        if (b.n >= BOSS.squeezeRounds[tier - 1]) tire(b)
+        else {
+          b.state = 'warn'
+          b.timer = BOSS.squeezeChain
+          squeezeSide(b, host)
+        }
+      }
+      break
+    }
   }
 }
 
@@ -1535,6 +1743,7 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   const stomp = fromAbove || (p.vy >= -30 && feet - b.y < Math.max(10, b.h * 0.5))
   if (!stomp && p.dashTime <= 0) return null
   b.hp--
+  dropTwins(b, host)
   const x = b.x + b.w / 2
   if (b.hp <= 0) {
     b.state = 'down'
@@ -1548,10 +1757,12 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
     if (b.def.fury && !b.furious && b.hp <= furyAt(b)) {
       // ikinci evre: hızlanır, ışığı kızarır, hamle listesine `fury` eklenir
       b.furious = true
+      b.rageT = 0
       host.events.push({ type: 'bossFx', what: 'fury', x, y: b.y })
     }
     if (b.def.tier > 1 && b.hp === rageAt(b)) {
       // öfke anı: vurulup sarsıldığı sırada "Öfkelendi!" (zorlaşacağı önceden görünür; süreler değişmez)
+      b.rageT = 0
       host.events.push({ type: 'bossRage', x, y: b.y })
     }
   }

@@ -12,7 +12,7 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Avrupa Defteri (22/22 oynanır)
+## Avrupa Defteri (25/25 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -38,8 +38,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 20 | Salzburg | Çok Zor | Getreidegasse'de tahterevalli ve çatlayan demir tabelalar, Mirabell'de ritim taşları, Hohensalzburg füniküleri ve ok kulesi, Hallein tuz madeninin bantları, Residenzplatz çanlarının sarkaç halatları, Untersberg buzu ve teleferiği, Nockerl hatırası, Org Boğası (öfke: yer sarsıntısı) | ✅ 19 Aralık 2026 |
 | 21 | Bergen | Çok Zor | Bryggen'in ıslak iskeleleri ve tahterevalli tahtaları, gelgitte yüzme, plakalı kapılar, Kurutulmuş Morina hatırası, Fjord Krakeni (çekme, savurma, dalış; öfke: ezme) | ✅ 19 Aralık 2026 |
 | 22 | Porto | Çok Zor | Ribeira rıhtımı, azulejo salonunda ışın ve ayna kapıları, fener ışığı, Mavi Azulejo hatırası, Mahzen Fıçı Devi (öfke: yavru fıçı çağırma) | ✅ 19 Aralık 2026 |
+| 23 | Stokholm | Çok Zor | Mårten Trotzigs gränd’da nefes bacası, Katarina asansörü, mağara metrosu, Vasa Müzesi, Skansen, takımada vapurları; Kalyon Aslanı | ✅ 21 Aralık 2026 |
+| 24 | Brüksel | Çok Zor | Mont des Arts’ta çan sırası, Grand-Place, çizgi roman duvarları, Atomium küreleri; Çelik Atom | ✅ 21 Aralık 2026 |
+| 25 | Zürih | Çok Zor | Lonca evlerinde terazi, Polybahn, kasa bulmacası, Uetliberg; Patlayan Kardan Adam | ✅ 21 Aralık 2026 |
 
-## Amerika Defteri (16/16 oynanır)
+## Amerika Defteri (19/19 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -59,8 +62,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 14 | Montevideo | Çok Zor | Rambla'da tahterevalli ve plakalı kapı, Barrio Sur'da candombe ritim taşları, Mercado del Puerto'da çatlak sundurma ve yük arabası, Palacio Salvo'da asansör ve gölge duvarı, Ciudad Vieja'da tokmaklar, Cerro'da füniker ve sarkaç halat, Mate Kabağı hatırası, Plata Balinası (öfke: ışınlanma) | ✅ 19 Aralık 2026 |
 | 15 | Oaxaca | Çok Zor | Zócalo'da ışın ve ayna, kakao değirmeninde asansör ve dişli, alebrije atölyesinde boya plakaları ve iki aynalı galeri, Hierve el Agua'da ıslak taş ve sarkaç halat, mezkal palenque'sinde bantlar ve tokmaklar, Monte Albán'da ayna ve ritim taşları, Mole Negro hatırası, Oyma Alebrije (öfke: yavru çağırma) | ✅ 19 Aralık 2026 |
 | 16 | Vancouver | Çok Zor | Gastown buhar saatinin ritim taşları, Deniz Uçağı İskelesi'nde tekne ve ilk tahterevalli, Capilano'da sarkaç halatlar, Fraser'da kereste yığınları ve iki tahterevalli, Grouse'da buz ve teleferik, Stanley Park'ta tahterevalli ve kaldırma köprüsü, Nanaimo Barı hatırası, Kereste Ayısı (öfke: yavru çağırma) | ✅ 19 Aralık 2026 |
+| 17 | Kito | Çok Zor | Ekvator çizgisinde nöbet taşları, bazilika kuleleri, TelefériQo; Taş Gargoyl Kertenkelesi | ✅ 21 Aralık 2026 |
+| 18 | Toronto | Çok Zor | PATH tünelinde nefes bacası, tramvay, CN Kulesi, Niagara; Gece Rakunu | ✅ 21 Aralık 2026 |
+| 19 | La Paz | Çok Zor | Teleferik karşı ağırlığıyla terazi, Cadılar Pazarı, Ay Vadisi; Aynalı Diablada | ✅ 21 Aralık 2026 |
 
-## Asya Defteri (17/17 oynanır)
+## Asya Defteri (21/21 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -81,6 +87,24 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 15 | Şanghay | Çok Zor | Pudong şantiyesinde kazık tokmakları ve vinç platformları, lilong sokaklarının bacaları, Doğu İnci Kulesi asansörleri, Yu Bahçesi'nde iki aynalı Dokuz Dönümlü Köprü, Maglev ve Lujiazui, Çorba Mantısı hatırası, Bahçe Duvarı Ejderi (çekme, savurma; öfke: atılma) | ✅ 19 Aralık 2026 |
 | 16 | Varanasi | Çok Zor | Assi Gat'ında ışın ve ayna, tekneler, Vishwanath Gali çatıları, ipek dokumacılarının ritmi ve tezgâh asansörleri, Makar Sankranti çatılarında sarkaç halat ve uçurtma, Dashashwamedh Gat'ında üç aynalı kandil bulmacası, Pirinç Kandil hatırası, Uçurtma Hırsızı Makak (öfke: yavru çağırma) | ✅ 19 Aralık 2026 |
 | 17 | Taipei | Çok Zor | Gece pazarı, gondol, 101'in sarkaçlı tepesi, Çay Kâsesi hatırası, Altın Sönümleyici (ezme, çekme; öfke: savurma) | ✅ 19 Aralık 2026 |
+| 18 | Osaka | Çok Zor | Dotonbori neonlarında nöbet taşları, Osaka Kalesi, Umeda; Dev Balon Balığı | ✅ 21 Aralık 2026 |
+| 19 | Ulan Batur | Çok Zor | Gandan’da çan sırası, Naadam, bozkır rüzgârı, Gobi; Bozkır Kurdu | ✅ 21 Aralık 2026 |
+| 20 | Manila | Çok Zor | Divisoria’da terazi, Fort Santiago’da nefes bacası, jeepney; Fener Ustası Tarsiyer | ✅ 21 Aralık 2026 |
+| 21 | Siem Reap | Çok Zor | Bayon’da çan sırası ve nöbet taşı, Ta Prohm kökleri, yüzen köy; Yedi Başlı Naga | ✅ 21 Aralık 2026 |
+
+## Afrika Defteri (ileride; 21 Aralık 2026, kullanıcı kararı)
+
+Kullanıcı: "Afrika defteri yerine şu an yeni bölümleri olan kısımlara ekleyelim, Afrika'yı ileride roadmap olarak tutalım." Defter açılınca
+`yeni-dunya-sehri` 5. adımı izlenir (`BookId`, `WORLD_BOOKS`, harita, tema, şerit rengi). Taslak sıra:
+
+| Şehir | Fikir | Boss adayı |
+|---|---|---|
+| Kahire | Giza basamakları, Han el-Halili, Nil feluka’sı; ışık huzmesiyle açılan mezar odası | Sfenks Kedisi |
+| Marakeş | Cemaa el-Fna, tabakhane küpleri, medina çatıları; renk sırası bulmacası | Bakır Fener |
+| Kap | Masa Dağı teleferiği, Bo-Kaap, fırtınalı burun; rüzgâr ve sarkaç | Fırtına Albatrosu |
+| Zanzibar | Taş Kent’in oymalı kapıları, dhow tekneleri, gelgit; kapı-anahtar zinciri | Baharat Ahtapotu |
+| Nairobi | Matatu, Karura ormanı, savan; ritim ve sürü zamanlaması | Kızıl Toz Fili |
+| Timbuktu | Kerpiç camiler, el yazması kütüphanesi, çöl kervanı; sıra okuma bulmacası | Kum Yazmacısı |
 
 ## Mekanik adayları (defter başına bir iki)
 
@@ -127,3 +151,48 @@ Avrupa'da 3 şehir bitince). Fizik herkeste aynıdır; fark görünüm, imza bek
 - ✅ 12 Aralık 2026: Defter şehirlerine Usta Parkuru (`game/puzzles/avrupa.ts`): Amsterdam'da Herengracht Köprüleri
   (açılır köprü, kanal teknesi, çatlak taşlar), Prag'da Malá Strana Tramvayı (tramvay, ritim taşları). Görünüş şehri bitince açılır;
   iki kişilik düelloda yok (düello Türkiye sırasıyla çalışır).
+
+## İnceleme ve öneriler (21 Aralık 2026)
+
+Bütün proje taranınca çıkan liste. Sıra, oyuncuya katkı / emek oranına göredir; ✅ bu turda yapıldı, kalanı kullanıcı onayını bekler.
+
+**Yapıldı:** ✅ hacimli dönüş (yolcu, şehir insanı, boss, düşman) · ✅ baca sekmesi parkur pozları · ✅ Günün Parkurları (günde üç otomatik harita) ·
+✅ testler ve çözücü hızlandı · ✅ `new-mode.ts` iskeleti.
+
+### Önce yapılacaklar
+
+| Öneri | Neden | Nasıl |
+|---|---|---|
+| Defteri açınca yükle | Bütün şehirlerin haritası, metni ve çizimi tek pakette: bölüm verisi 2,8 MB (sıkışık 539 KB), ilk yük ~2 MB sıkışık. Yavaş telefonda ilk açılışı bu belirliyor | `ALL_LEVELS` yerine defter başına `import()`; menü yalnız ad, plaka, kapak bilgisini taşıyan küçük bir dizin okur. Kayıt ve hile denetimi kimlikle çalıştığı için etkilenmez |
+| Takılana ipucu, ikinci adım | 5. ve 10. düşüşte neden + tabela sözü çıkıyor (`lib/stuckHint.ts`); yolu gösteren bir şey yok | 8. düşüşte çözücünün yolunu soluk hayalet izi olarak 3 sn oynat (skor yazılır, "İpucu Alındı" işareti konur) |
+
+### Yeni zorlu parkur öğeleri (hepsi `/yeni-mekanik` ister)
+
+| Öğe | Oyuncuya sorduğu soru | Birlikte çalışacağı |
+|---|---|---|
+| Sıkışan baca | Duvarlar ritimle 4 ↔ 2 karo açılıp kapanır; hangi anda sekmeli? | baca sekmesi, ritim taşı |
+| Yankı taşı | Son 3 saniyeni tekrar eden gölgen düğmeye basar; önce kime ne yaptıracaksın? | anahtar kapısı, plaka |
+| Ağırlık terazisi | İki kefe zincirle bağlı; birinden zıplayınca öbürü iner | tahterevalli, sarkaç |
+| Kopan halat köprü | Üstünden geçtikçe arkadan çözülür; durmadan ama acele etmeden | ok tuzağı, termal |
+| Mıknatıs ray | Dash yönüne göre çeker ya da iter | dash halkası, fünikiler |
+
+### Bulmaca kuralları (yeni şehir bunlardan en az birini taşır)
+
+- **Geri dönüşlü bulmaca:** kapı önce görülür, anahtarı ötesindedir; çözünce kısa yol açılır.
+- **Tek nesne, iki iş:** aynı ayna önce köprüyü, sonra kapıyı açar. Nesne sayısı değil kullanım sayısı artar.
+- **Yanlış deneme öğretir:** yanlış sıra öldürmez, 2 sn'de eski hâline döner ve neyin yanlış olduğunu gösterir.
+- **Göz yol gösterir:** hatıra, ışık huzmesi ve zemin kaplaması doğru yöne dizilir; ok işareti son çaredir. Kör atlayış yok.
+
+### Yeni mücadele ve günlük içerik
+
+- **Haftanın Parkuru:** aynı üreticiyle dokuz parçalık tek uzun harita, haftalık sıralama (havuz ve kanıt hazır).
+- **Hayalet Kovalama:** Günün Parkuru'nda birincinin izi soluk koşar (`ghost.ts` zaten var).
+- **Baca Merdiveni:** yalnız dikey, bitişi olmayan tırmanış; skor yükseklik.
+- **Parkur havuzu:** her şehir dalgasından sonra `gunluk-parca.ts --dene`; 200 parçaya çıkınca bir yıl boyunca aynı üçlü gelmez.
+
+### Animasyon ve görsel
+
+- İnişte zemine göre iz: karda çöküntü, kumda toz, suda halka, çimende yaprak (iniş sertliğini `render.ts` zaten ölçüyor).
+- Boss'a vuruşta parça kopması: şehrin ayrıntısından (simit susamı, kar tanesi) 6-8 parça, can azaldıkça eksik kalır.
+- Zemin gövdesinin alt sıraları birbirine çok benziyor: her 12-16 sütunda bir şehre özgü tek kabartma (kemer, çini, çeşme aynası).
+- Uzak planda yavaş yaşayan bir şey: vapur, tramvay, uçurtma; şehir başına bir tane, `Atmosphere` bütçesinde.

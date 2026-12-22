@@ -40,6 +40,9 @@
 - Yerel makine 10 çekirdek ve ortak (bulut kabı daha az). On şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü. Ajan başına `JOBS=2`, aynı anda en çok ~5 çözücü koşan ajan; koşucular yükü okur, takılan adım `ADIM_SURE` sonunda TIMEOUT olur (`.claude/rules/dogrulama.md`).
 - Şehir yazarken her turda `sehir-hizli` (tasarım denetimi ve benzerlik dahil), kanıt için `verify-all <id>`. Deneme-yanılma tuzakları (bayrak yeri, çatlak taş + diken, sarkaç + `M`, kopya parça) artık saniyede söylenir.
 - Birden çok şehir iskeleti `new-city.ts --toplu`. Ortak dosyayı betikle baştan yazma, kullanılmayan değişken bırakma: ikisi de başka ajanların işini bozdu.
+- Karakter "kâğıt gibi" şikâyetinin kökü yatay ezmeydi (21 Aralık 2026). Çözüm çizimin yüzeyinde dönmesi (`game/yawWarp.ts`); ezmeyi azaltmak ya da ayrı ön görünüş eklemek yetmemişti. Poz işine başlamadan `scripts/art/hareket.cjs` şeridine bak: tek pozluk föy geçiş hatasını göstermez.
+- Kullanıcı günlük içerik hemen bitmesin istiyor (21 Aralık 2026). Elle harita çizmek yerine kanıtlı parçaları diken üretici: her gün üç yeni parkur, bakım yok.
+- Kamera bacada zaten yumuşak (21 Aralık 2026, izle ölçüldü): duvardan duvara sekerken ayrı kural denemesi kazanç vermedi, geri alındı.
 - Bir muhafız test yazınca bir kez bilerek bozup kırmızı gördüğünü doğrula: "ok tuzakları aynı hizada" testi ok tuzağı katı karo olduğu için hiçbir şey yakalamıyordu.
 
 ## Birlikte çalışma

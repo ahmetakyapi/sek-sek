@@ -15,8 +15,10 @@
  *   uyku     kapalı göz + burun balonu + Zzz
  */
 import { BOSS, type Boss } from './boss'
+import type { Facing } from './facing'
 import { INK, blob as inkBlob, setInkWidth, setSoft, stroke } from './heroDraw'
 import type { CityKey } from './types'
+import { BOSS_SHAPE, BOSS_WIDE, warpUnit } from './yawWarp'
 
 type Ctx = CanvasRenderingContext2D
 type Mood = 'calm' | 'angry' | 'warn' | 'dizzy' | 'sleep' | 'hurt' | 'down'
@@ -16887,6 +16889,1361 @@ const PAINT: Record<CityKey, Painter> = {
     if (slam) for (let i = 0; i < 4; i++) dab(c, -10 + i * 7, -1.2, 2.4, 0.9, `rgba(210,200,170,${(0.5 - i * 0.08).toFixed(2)})`)
     aura(c, mood, t, ex, cy - R - 2, ex + 7, cy - 1, ex - 8)
   },
+  // The Galleon Lion: a gilded oak figurehead that jumped off a warship's prow: heavy carved mane in curling locks, a small crown, a blue
+  // shield with three crowns on the shoulder, gold leaf chipped down to dark oak, a scroll of ship's timber still under its belly.
+  // It crouches and stretches for the pounce, lifts and swings one paw, bares its glowing throat to pull; worn out, the gilding goes dull
+  // and the tongue hangs. Haunches, body, legs, mane rings, head and tail are separate parts so the shared spine warp keeps them solid
+  stokholm: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const coil = on('lunge', 'warn')
+    const leap = on('lunge', 'attack')
+    const raise = on('swipe', 'warn')
+    const swing = on('swipe', 'attack')
+    const glowing = b.move === 'squeeze' && (b.state === 'warn' || b.state === 'attack')
+    const drag = b.move === 'pull' && (b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const AU = out ? '#b89a54' : '#e6b03a'
+    const AU_D = out ? '#6e5830' : '#96601a'
+    const AU_L = out ? '#d4bc80' : '#ffdf80'
+    const MANE = out ? '#94713a' : '#c67f24'
+    const OAK = '#5c3a26'
+    const low = coil ? 3 : out ? 2.4 : 0
+    const step = b.state === 'move' ? Math.sin(t * 7) : 0
+    const br = Math.sin(t * 2.2) * 0.3
+    const by = low
+    // tail: an S of carved wood with a leaf-shaped tuft
+    const tw = out ? -3 : Math.sin(t * 2.6) * 1.6 + (raise ? 2.4 : 0)
+    const tail = tubeOf([[-10, -8 + by], [-15, -8 + by], [-17, -14 + tw * 0.4 + by], [-13.6, -19 + tw + by]], [1.7, 1.5, 1.2, 0.9])
+    blob(c, () => tubePath(c, tail), AU, shade(AU_D, 0.6, -0.5))
+    poly(c, [-14.4, -17.6 + tw + by, -17.6, -22 + tw + by, -13.8, -25.6 + tw + by, -10.6, -21.6 + tw + by], MANE, AU_D)
+    hair(c, [-14, -18.6 + tw + by, -13.8, -23.6 + tw + by], 0.45, AU_L)
+    const paw = (x: number, y: number, fill: string) => {
+      ell(c, x + 0.8, y - 1.5, 3, 1.8, fill, AU_D)
+      for (const k of [0, 1.4, 2.8]) hair(c, [x + k, y - 2.2, x + k + 0.3, y - 0.7], 0.45, AU_D)
+    }
+    // far legs
+    const st = leap ? 4 : 0
+    poly(c, [-9.4, -8 + by, -5, -8 + by, -5.4 - st - step, -1.4, -8.4 - st - step, -1.4], MANE, AU_D)
+    paw(-7 - st - step, 0, MANE)
+    poly(c, [5.4, -9 + by, 9, -9 + by, 10.2 + st + step, -1.4, 7.2 + st + step, -1.4], MANE, AU_D)
+    paw(8.4 + st + step, 0, MANE)
+    // ship's scroll under the belly: blue strake with a gold edge
+    blob(c, () => {
+      c.moveTo(-11, -5.4 + by * 0.6)
+      c.quadraticCurveTo(-2, -2.2 + by * 0.5, 7, -6 + by * 0.6)
+      c.lineTo(6.4, -8.6 + by)
+      c.lineTo(-10, -9 + by)
+    }, OAK, shade('#33201a', 0, -0.8))
+    hair(c, [-10.4, -6.6 + by * 0.7, -2, -4 + by * 0.6, 6.4, -7 + by * 0.7], 1.1, '#3c6aa8')
+    // body and haunch
+    blob(c, () => {
+      c.moveTo(-11.6, -8 + by)
+      c.quadraticCurveTo(-13, -15 + by, -6, -15.4 - br + by)
+      c.quadraticCurveTo(2, -16.4 - br + by, 8, -18.4 + by)
+      c.quadraticCurveTo(12.6, -12 + by, 8, -6.4 + by)
+      c.quadraticCurveTo(-2, -4.4 + by, -11.6, -8 + by)
+    }, AU, shade(AU_D, 1.6, -1.8))
+    ell(c, -7.4, -8.2 + by, 4.8, 4.6, AU, AU_D)
+    hair(c, [-10.4, -9.6 + by, -8.2, -11.8 + by, -5.2, -10.6 + by, -5.2, -7.8 + by, -7.2, -7.2 + by, -8, -8.8 + by], 0.6, AU_D)
+    dab(c, -8.6 * LIT, -12.6 + by, 2.2, 0.8, AU_L)
+    // chipped gilding: oak underneath
+    for (const [x, y, q] of [[-3.4, -13.4, 1.1], [-1.4, -8.4, 0.9], [-10.4, -6.4, 0.7]] as const) dab(c, x, y + by, q, q * 0.6, OAK)
+    // near hind leg
+    poly(c, [-10, -6 + by, -5.4, -6 + by, -6.4 - st * 1.2 + step, -1.4, -10 - st * 1.2 + step, -1.4], AU, AU_D)
+    paw(-8.8 - st * 1.2 + step, 0, AU)
+    // mane: a back ring of long locks and a front ring of short curls round the face
+    const hx = 9 + (leap ? 2 : 0)
+    const hy = -17.4 + by * 1.1 + (out ? 1.4 : 0)
+    const lock = (a: number, r0: number, r1: number, w: number, fill: string) => {
+      const sway = out ? 0 : Math.sin(t * 2.4 + a * 2) * 0.05
+      const f = drag ? 0.16 : 0
+      const q = a + sway + f
+      const px = -Math.sin(q)
+      const py = Math.cos(q)
+      blob(c, () => {
+        c.moveTo(hx + Math.cos(q) * r0 + px * w, hy + Math.sin(q) * r0 + py * w)
+        c.quadraticCurveTo(hx + Math.cos(q) * r1 * 0.9 + px * w * 1.5, hy + Math.sin(q) * r1 * 0.9 + py * w * 1.5, hx + Math.cos(q + 0.16) * r1, hy + Math.sin(q + 0.16) * r1)
+        c.quadraticCurveTo(hx + Math.cos(q) * r1 * 0.8 - px * w, hy + Math.sin(q) * r1 * 0.8 - py * w, hx + Math.cos(q) * r0 - px * w, hy + Math.sin(q) * r0 - py * w)
+      }, fill, shade(AU_D, 0.5, -0.5))
+      hair(c, [hx + Math.cos(q) * r0, hy + Math.sin(q) * r0, hx + Math.cos(q + 0.06) * r1 * 0.82, hy + Math.sin(q + 0.06) * r1 * 0.82], 0.45, AU_L)
+    }
+    for (let k = 0; k < 12; k++) lock(0.5 + (k * Math.PI * 2) / 12, 4, 10.4 + (k % 2), 2.1, MANE)
+    ell(c, hx, hy, 7.6, 7.6, MANE)
+    for (let k = 0; k < 10; k++) lock(0.2 + (k * Math.PI * 2) / 10, 3.4, 8, 1.7, AU)
+    // blue shield with three crowns on the shoulder
+    poly(c, [-3.4, -13.4 + by, 2.4, -13.8 + by, 2.2, -9.4 + by, -0.4, -7 + by, -3.2, -9.2 + by], out ? '#5a7090' : '#2f66ae', '#1c3a6a')
+    for (const [x, y] of [[-1.8, -11.8], [0.9, -12], [-0.4, -9.4]] as const) poly(c, [x - 0.9, y + 0.5 + by, x - 1, y - 0.8 + by, x - 0.4, y - 0.2 + by, x, y - 1.1 + by, x + 0.4, y - 0.2 + by, x + 1, y - 0.8 + by, x + 0.9, y + 0.5 + by], '#ffd65a')
+    // head: broad brow, muzzle to the front, round ears, small crown
+    for (const x of [-4, 3.6]) ell(c, hx + x, hy - 5.4, 1.8, 1.7, AU, AU_D)
+    ell(c, hx + 0.4, hy - 0.4, 5.8, 5.4, AU, AU_D)
+    dab(c, hx - 1.6 * LIT, hy - 3.8, 2.4, 0.9, AU_L)
+    const open = drag ? 2.4 : swing || leap ? 1.6 : raise ? 1 : 0
+    if (open || out) {
+      ell(c, hx + 3, hy + 3.4 + open * 0.4, 2.7, 1.2 + open * 0.9, '#4a1a1c', '#2a0e12')
+      if (glowing || drag) dab(c, hx + 3, hy + 3.8 + open * 0.4, 1.7, 0.7 + open * 0.5, fury ? '#ff8a4a' : '#ffd070')
+      if (out) ell(c, hx + 3.6, hy + 5.8, 1.2, 2, '#d86a70', '#8a3040')
+      else for (const k of [1.4, 4.6]) poly(c, [hx + k - 0.6, hy + 2.4, hx + k + 0.6, hy + 2.4, hx + k, hy + 4.2], '#fff4d8')
+    }
+    ell(c, hx + 3, hy + 1.6, 3.4, 2.2, AU_L, AU_D)
+    ell(c, hx + 4, hy + 0.2, 1.5, 1, '#5a2e1c')
+    if (!open && !out) hair(c, [hx + 1, hy + 3, hx + 2.8, hy + 2.4, hx + 3.8, hy + 1.2, hx + 4.4, hy + 2.6, hx + 5.6, hy + 2.8], 0.6, '#5a2e1c')
+    for (const x of [-1.4, 4]) eye(c, hx + x, hy - 1.6, 1.6, mood, t, '#4a2614')
+    if (glowing && !out) for (const x of [-1.4, 4]) dab(c, hx + x, hy - 1.6, 2.4, 2.2, 'rgba(255,240,170,0.42)')
+    poly(c, [hx - 3, hy - 5.2, hx - 3.8, hy - 9.4, hx - 1.6, hy - 7.6, hx + 0.4, hy - 10.4, hx + 2.2, hy - 7.6, hx + 4.4, hy - 9.2, hx + 3.6, hy - 5.2], out ? '#c8b070' : '#ffd250', AU_D)
+    for (const x of [-1.6, 0.4, 2.4]) dab(c, hx + x, hy - 6.2, 0.55, 0.55, x === 0.4 ? '#d8443a' : '#3a6ab0')
+    // near front leg: planted, raised for the swing, or thrown forward
+    if (raise) {
+      poly(c, [3.4, -11.4 + by, 5.6, -7 + by, 17.6, -7.6, 18.6, -11.4], AU, AU_D)
+      poly(c, [15.4, -9.6, 18.8, -7.6, 22.4, -17.4, 18.8, -18.4], AU, AU_D)
+      ell(c, 20.8, -19.4, 3.1, 2.7, AU, AU_D)
+      for (const k of [-1.6, 0.4, 2.2]) poly(c, [19.8 + k, -21.2, 20.8 + k, -21.4, 21.2 + k, -23.8], '#fff4d8')
+    } else if (swing) {
+      poly(c, [4, -11, 7, -7, 17, -3.4, 17.6, -6.4], AU, AU_D)
+      ell(c, 18.4, -4.2, 3.2, 2.7, AU, AU_D)
+      for (const k of [-1.8, 0, 1.8]) poly(c, [20.6, -4.6 + k, 20.6, -3.6 + k, 23.4, -3.6 + k], '#fff4d8')
+      for (const k of [0, 1, 2]) hair(c, [12 + k * 3, -17 + k * 1.6, 18 + k * 2.4, -13 + k * 2, 21 + k * 1.6, -8 + k * 1.8], 0.7, `rgba(255,240,190,${(0.6 - k * 0.15).toFixed(2)})`)
+    } else {
+      const f = leap ? 5 : coil ? 1.6 : -step
+      poly(c, [2.4, -11 + by, 7, -11 + by, 6.8 + f, -1.4, 3.4 + f, -1.4], AU, AU_D)
+      hair(c, [4, -9 + by, 4.6 + f * 0.6, -3.6], 0.5, AU_L)
+      paw(4.6 + f, 0, AU)
+    }
+    if (drag) for (let k = 0; k < 4; k++) {
+      const u = (t * 1.8 + k / 4) % 1
+      hair(c, [hx + 17 - u * 10, hy - 2 + k * 2.4, hx + 13 - u * 8, hy + k * 2], 0.55, 'rgba(255,244,206,0.7)')
+    }
+    aura(c, mood, t, hx + 1, hy - 11, hx + 9, hy + 1, hx - 9)
+  },
+  // The Steel Atom: nine polished spheres on tubes, the big one in the middle carries the face; two spheres walk, two swing as fists,
+  // the rest float on their struts with rows of little lit windows. It stretches tall and slams flat, blows its spheres apart for the
+  // decoy trick, hammers the ground with both fists in the rage; worn out, the frame folds and the steel goes dull
+  bruksel: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const rise = on('crush', 'warn') ? 5 : 0
+    const slam = on('crush', 'attack')
+    const split = b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')
+    const lift = on('quake', 'warn')
+    const pound = on('quake', 'attack')
+    const fury = !!b.furious
+    const ST = out ? '#8a96a2' : '#a6bccc'
+    const ST_D = out ? '#4e5a68' : '#4e6a86'
+    const ST_L = out ? '#b4bec6' : '#eef8fc'
+    const WIN = out ? '#5e6874' : fury ? '#ff7a4a' : '#ffd27a'
+    const step = b.state === 'move' ? Math.sin(t * 7) * 1.6 : 0
+    const f = (k: number) => (out ? 0 : Math.sin(t * 2.4 + k * 1.3) * 0.5)
+    const wide = split ? 1.16 + Math.sin(t * 9) * 0.05 : 1
+    const cy = -14 - rise + (out ? 3.4 : slam ? 3 : 0)
+    type Ball = [number, number, number]
+    const top: Ball = [out ? 3.4 : f(0) * 0.6, cy - 12.4 * wide + (out ? 2.6 : 0), 3.3]
+    const shL: Ball = [-9.4 * wide, cy - 7.4 * wide + f(1) + (out ? 4 : 0), 3.2]
+    const shR: Ball = [9.4 * wide, cy - 7.4 * wide + f(2) + (out ? 3 : 0), 3.2]
+    const arm = (sd: number): Ball => {
+      if (lift) return [sd * 11, cy - 14, 3.8]
+      if (pound) return [sd * 13, -3.8, 3.8]
+      if (out) return [sd * 13.4, -3.6, 3.6]
+      if (slam) return [sd * 14, -8, 3.6]
+      return [sd * 12.4 * wide, cy + 2.6 + f(sd + 4), 3.6]
+    }
+    const aL = arm(-1)
+    const aR = arm(1)
+    const fL: Ball = [-6.2 * (slam || out ? 1.3 : 1) - step, -3.2, 3.2]
+    const fR: Ball = [6.2 * (slam || out ? 1.3 : 1) + step, -3.2, 3.2]
+    const back: Ball = [0, Math.min(-3.4, cy + 9), 2.8]
+    const tube = (a: Ball, q: Ball, w = 2) => {
+      hair(c, [a[0], a[1], q[0], q[1]], w + 1, '#34465a')
+      hair(c, [a[0], a[1], q[0], q[1]], w, ST_D)
+      hair(c, [a[0] - 0.4 * LIT, a[1] - 0.4, q[0] - 0.4 * LIT, q[1] - 0.4], w * 0.36, ST_L)
+    }
+    const ball = ([x, y, r]: Ball, windows = true) => {
+      ell(c, x, y, r, r, ST, ST_D)
+      gloss(c, x, y, -r * 0.36 * LIT, -r * 0.42, r * 0.34, out ? 0.3 : 0.8)
+      hair(c, [x - r * 0.86, y + r * 0.26, x, y + r * 0.44, x + r * 0.86, y + r * 0.26], 0.35, ST_D)
+      if (windows) for (const k of [-0.5, 0, 0.5]) rect(c, x + k * r - 0.35, y + r * (0.62 - Math.abs(k) * 0.16), 0.75, 0.75, WIN)
+    }
+    const mid: Ball = [0, cy, 7.6]
+    // frame behind the core
+    tube(top, shL)
+    tube(top, shR)
+    tube(shL, aL, 1.7)
+    tube(shR, aR, 1.7)
+    tube(mid, back)
+    ball(back)
+    tube(mid, fL, 2.4)
+    tube(mid, fR, 2.4)
+    tube(mid, shL, 2.2)
+    tube(mid, shR, 2.2)
+    tube(mid, top, 2.2)
+    ball(fL)
+    ball(fR)
+    ball(shL)
+    ball(shR)
+    ball(top)
+    // the antenna on the top sphere
+    hair(c, [top[0], top[1] - 3, top[0] + (out ? 2.4 : 0.2), top[1] - 5.6], 0.7, '#34465a')
+    dab(c, top[0] + (out ? 2.4 : 0.2), top[1] - 5.8, 0.8, 0.8, fury && !out ? '#ff5a3a' : '#e8483a')
+    // the core sphere: riveted seams, a visor band for the eyes, a slotted jaw
+    ell(c, 0, cy, 7.6, 7.6, ST, ST_D)
+    hair(c, [-6.6, cy - 3.6, 0, cy - 5, 6.6, cy - 3.6], 0.4, ST_D)
+    hair(c, [-6.8, cy + 2.8, 0, cy + 4.4, 6.8, cy + 2.8], 0.4, ST_D)
+    gloss(c, 0, cy, -2.8 * LIT, -4.6, 2, out ? 0.25 : 0.75)
+    for (const k of [-5, -2.4, 2.6, 5.2]) dab(c, k, cy - 4 - (5 - Math.abs(k)) * 0.14, 0.35, 0.35, '#dce8f0')
+    const ex = 1.4
+    blob(c, () => c.roundRect(ex - 5.6, cy - 2.8, 11.2, 4.6, 2.2), '#22303e')
+    eye(c, ex - 2.5, cy - 0.5, 1.8, mood, t, out ? '#c8d4dc' : '#ffe6a8')
+    eye(c, ex + 2.7, cy - 0.5, 1.8, mood, t, out ? '#c8d4dc' : '#ffe6a8')
+    mouth(c, ex + 0.2, cy + 4.4, 2, mood, t, '#22303e')
+    ball(aL)
+    ball(aR)
+    if (split) for (let k = 0; k < 6; k++) {
+      const a = t * 4 + k * 1.047
+      dab(c, Math.cos(a) * 16, cy + Math.sin(a) * 11, 0.7, 0.7, k % 2 ? '#ffe6a8' : '#bfe6fa')
+    }
+    if (slam || pound) for (const sd of [-1, 1]) for (const k of [0, 1]) dab(c, sd * (13 + k * 4), -1.2, 2.4 - k * 0.6, 0.9, `rgba(214,206,190,${0.5 - k * 0.2})`)
+    aura(c, mood, t, 6.6, cy - 8, 9, cy + 4, -9)
+  },
+  // The Bursting Snowman: three packed cotton balls on a scorched hem, a battered top hat with a sputtering fuse, a carrot, a clay pipe and a
+  // birch broom. Firecrackers glow through its stitched seams, brighter before the spark rain and in the rage; it squashes low before
+  // the leap and stretches in the air. Worn out, the fuse smokes, the hat slips over one eye and the bottom ball melts into a puddle
+  zurih: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const crouch = on('lunge', 'warn')
+    const air = b.y < b.floor - b.h - 2
+    const rain = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const split = b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const SN = out ? '#d2dbe2' : '#eef4f8'
+    const SN_D = out ? '#7c8a9a' : '#8ba0bc'
+    const HAT = '#3c3a52'
+    const HAT_D = '#1e1c2e'
+    const hot = out ? 0 : rain ? 0.75 + Math.sin(t * 22) * 0.25 : fury ? 0.55 + Math.sin(t * 9) * 0.2 : 0.22 + Math.sin(t * 3) * 0.08
+    const sq = crouch ? 0.8 : out ? 0.84 : air ? 1.08 : 1 + Math.sin(t * 2.6) * 0.012
+    const wide = crouch ? 1.12 : air ? 0.95 : 1
+    const sway = b.state === 'move' ? Math.sin(t * 6) * 1 : split ? Math.sin(t * 26) * 0.8 : 0
+    // puddle of the melting hem
+    if (out) {
+      dab(c, 0.6, -0.5, 14, 1.5, 'rgba(150,196,224,0.75)')
+      dab(c, -4, -0.8, 5, 0.6, 'rgba(240,250,255,0.8)')
+    }
+    const by = -6.6 * sq
+    const my = -15.4 * sq
+    const hy = -22.8 * sq + (out ? 0.8 : 0)
+    const hx = 1.4 + sway * 0.7 + (out ? 1.6 : 0)
+    // broom behind the back, lifted for the rain
+    const up = rain ? 7 : 0
+    const bx = -11.4 * wide
+    hair(c, [bx + 1, -3 - up * 0.6, bx - 2.6, -20 - up], 2.1, '#5a3a26')
+    hair(c, [bx + 0.7, -3 - up * 0.6, bx - 2.9, -20 - up], 0.8, '#c08a54')
+    for (const k of [-2.4, -1.2, 0, 1.2, 2.4]) hair(c, [bx - 2.4, -18.6 - up, bx - 3 + k * 1.3, -26 - up - (2.4 - Math.abs(k))], 1, k % 2.4 ? '#a87440' : '#7a5230')
+    hair(c, [bx - 4, -20 - up, bx - 1.2, -20.2 - up], 1.1, '#c83a36')
+    // twig arms
+    hair(c, [-6 * wide, my - 0.6, -9.4 * wide, my + 0.6 - up * 0.3, bx - 0.6, -12 - up * 0.8], 1.5, '#5a3a26')
+    const ay = out ? 5 : crouch ? 3 : rain ? -8 : Math.sin(t * 3) * 0.8
+    hair(c, [6.4 * wide, my - 0.6, 10 * wide, my + 0.4 + ay * 0.5, 12.6 * wide, my - 1.6 + ay], 1.5, '#5a3a26')
+    for (const [dx, dy] of [[1.9, -1.8], [2.4, 0.2], [0.6, -2.6]] as const) hair(c, [12.6 * wide, my - 1.6 + ay, 12.6 * wide + dx, my - 1.6 + ay + dy], 0.9, '#5a3a26')
+    const ball = (x: number, y: number, rx: number, ry: number) => {
+      ell(c, x, y, rx, ry, SN, SN_D)
+      dab(c, x + rx * 0.3 * LIT, y + ry * 0.42, rx * 0.6, ry * 0.42, 'rgba(122,146,184,0.28)')
+      gloss(c, x, y, -rx * 0.38 * LIT, -ry * 0.46, rx * 0.3, out ? 0.25 : 0.7)
+    }
+    /** a stitched seam with embers behind it */
+    const seam = (pts: number[]) => {
+      if (hot > 0.05) hair(c, pts, 2.6, `rgba(255,150,50,${(hot * 0.5).toFixed(2)})`)
+      hair(c, pts, 0.9, hot > 0.3 ? '#ff7a2a' : '#7a5a50')
+      if (hot > 0.5) hair(c, pts, 0.4, '#fff0a0')
+      for (let i = 0; i + 3 < pts.length; i += 2) {
+        const mx = (pts[i] + pts[i + 2]) / 2
+        const mz = (pts[i + 1] + pts[i + 3]) / 2
+        hair(c, [mx - 0.8, mz - 1, mx + 0.8, mz + 1], 0.45, '#4a3a44')
+      }
+    }
+    ball(sway * 0.2, by, 10.8 * wide * (out ? 1.12 : 1), 6.8 * sq)
+    // scorched hem and logs' ash
+    for (const k of [-7.4, -3.4, 1, 5.4, 8]) dab(c, k * wide, -1.4 - (Math.abs(k) % 2) * 0.5, 2, 0.9, 'rgba(74,58,66,0.5)')
+    seam([-7.6 * wide, by - 2.4, -5 * wide, by + 0.4, -6 * wide, by + 3.2])
+    seam([4.4 * wide, by - 3.4, 6.8 * wide, by - 0.8, 5 * wide, by + 2.2, 7 * wide, by + 3.6])
+    ball(sway * 0.45, my, 7.9 * wide, 5.6 * sq)
+    seam([-5.2 * wide, my - 1.6, -3 * wide, my + 0.8, -4 * wide, my + 3])
+    for (const [k, x] of [[-1.8, 2], [1.4, 2.4]] as const) ell(c, x + sway * 0.45, my + k, 0.9, 0.9, '#3c3a52', HAT_D)
+    // guild scarf, blue and white, one end flying
+    const fly = air ? -3 : Math.sin(t * 3.4) * 0.8
+    poly(c, [-4.6 + sway * 0.5, my - 4.6 * sq, -11 + sway * 0.4, my - 2.6 + fly, -10.4 + sway * 0.4, my + 0.6 + fly, -4 + sway * 0.5, my - 2.2 * sq], '#2f6cb4', '#1a3a66')
+    hair(c, [-10.7 + sway * 0.4, my - 1 + fly, -4.6 + sway * 0.5, my - 3.4 * sq], 0.9, '#f6f8fa')
+    ball(hx, hy, 6.3, 5.7)
+    blob(c, () => c.roundRect(hx - 6, hy + 3, 11.6, 2.9, 1.4), '#2f6cb4', shade('#1a3a66', 0.8, -0.8))
+    for (const k of [-4, -1, 2, 5]) hair(c, [hx + k - 0.6, hy + 3.2, hx + k - 1.2, hy + 5.6], 0.9, '#f6f8fa')
+    // face: coal eyes, carrot, grin, pipe
+    eye(c, hx - 0.7, hy - 1.1, 1.65, mood, t)
+    eye(c, hx + 3.5, hy - 1.1, 1.65, mood, t)
+    mouth(c, hx + 1.6, hy + 2.7, 1.5, mood, t)
+    poly(c, [hx + 1.1, hy - 0.1, hx + 7.8, hy + 1 + (out ? 1.4 : 0), hx + 1.3, hy + 1.9], '#f08430', '#a8440e')
+    hair(c, [hx + 3, hy + 0.4, hx + 3.2, hy + 1.2], 0.4, '#a8440e')
+    dab(c, hx - 3, hy + 1.2, 1.2, 0.8, 'rgba(255,150,140,0.45)')
+    if (!out) {
+      hair(c, [hx + 3.4, hy + 3, hx + 7, hy + 4], 0.8, '#8a5a3a')
+      poly(c, [hx + 6, hy + 1.9, hx + 8.8, hy + 1.9, hx + 8.4, hy + 4.7, hx + 6.4, hy + 4.7], '#a06a40', '#5a3420')
+    }
+    // the hat: band, dent, fuse
+    c.save()
+    c.translate(hx - 0.3, hy - 4)
+    c.rotate((out ? 0.42 : -0.1) + (split ? Math.sin(t * 24) * 0.05 : 0))
+    poly(c, [-4, -0.4, -4.4, -7.6, 4.2, -8, 3.9, -0.4], HAT, HAT_D)
+    poly(c, [-4.05, -1, -4.2, -3, 4, -3, 3.95, -1], '#c83a36')
+    hair(c, [-2.8 * LIT, -6.8, -2.6 * LIT, -3.6], 0.9, 'rgba(255,236,206,0.4)')
+    ell(c, 0, -0.2, 7, 1.5, HAT, HAT_D)
+    hair(c, [-5.4, -0.9, 0, -1.4, 4.6, -1], 0.5, 'rgba(255,236,206,0.45)')
+    for (const x of [-2.2, 0.2]) poly(c, [x - 0.8, -7.6, x + 0.8, -7.6, x + 0.8, -10.4, x - 0.8, -10.4], '#e0483c', '#7a1a1c')
+    const fx = 3.6
+    const fy = out ? -10 : -12.6
+    hair(c, [2, -7.8, 3.8, -9.4, fx - 0.6, -10.8, fx, fy], 0.8, '#c8b48a')
+    if (out) {
+      for (const k of [0, 1, 2]) {
+        const u = (t * 0.5 + k / 3) % 1
+        dab(c, fx + Math.sin(u * 5 + k) * 1.4, fy - 1 - u * 7, 0.8 + u * 1.3, 0.7 + u, `rgba(170,170,184,${(0.6 * (1 - u)).toFixed(2)})`)
+      }
+    } else {
+      const q = 1.5 + Math.sin(t * 27) * 0.4 + hot
+      dab(c, fx, fy, q * 1.8, q * 1.8, 'rgba(255,170,60,0.35)')
+      for (let k = 0; k < 6; k++) {
+        const a = k * 1.047 + t * 5
+        hair(c, [fx, fy, fx + Math.cos(a) * q * 1.6, fy + Math.sin(a) * q * 1.6], 0.5, k % 2 ? '#fff0a8' : '#ff8a2a')
+      }
+      dab(c, fx, fy, 0.9, 0.9, '#fffbe0')
+    }
+    c.restore()
+    if (rain) for (let k = 0; k < 7; k++) {
+      const u = (t * 1.5 + k / 7) % 1
+      dab(c, hx + (k - 3) * 2.8 * u * 1.5, hy - 12 - u * 9, 0.8 * (1.2 - u), 0.8 * (1.2 - u), k % 2 ? '#fff0a8' : '#ff8a2a')
+    }
+    aura(c, mood, t, hx + 1, hy - 14, hx + 9, hy + 2, hx - 9)
+  },
+  // The Stone Gargoyle Lizard: a marine iguana cut from the basilica's grey andesite: low heavy body, a comb of stone spines, chisel scales,
+  // moss in the joints and a rain-spout mouth. The tail rears over its back for the lash and comes down in front; for the curtains it lifts
+  // its crest and the rose-window colours run through it; in the rage the cracks glow. Worn out, it lies flat with the comb drooping
+  kito: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const raise = on('swipe', 'warn')
+    const lash = on('swipe', 'attack')
+    const rose = b.move === 'squeeze' && (b.state === 'warn' || b.state === 'attack')
+    const port = b.move === 'teleport' && (b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const ST = out ? '#8c7a6a' : '#a87f5c'
+    const ST_D = out ? '#4c4648' : '#4a3030'
+    const ST_L = out ? '#aca49c' : '#ffe6b8'
+    const FAR = '#74543f'
+    const MOSS = '#7a9a52'
+    const low = out ? 2.6 : 0
+    const step = b.state === 'move' ? Math.sin(t * 7) * 1.6 : 0
+    const w = Math.sin(t * 2.2)
+    // tail
+    const keys = raise
+      ? [[-9, -7], [-16, -9], [-18, -18], [-11, -26 + w * 0.5], [-3, -27 + w]]
+      : lash
+        ? [[-9, -8], [-13, -17], [-3, -26], [12, -22], [21, -6]]
+        : out
+          ? [[-9, -4], [-14, -2.4], [-18, -1.6], [-21, -1.4]]
+          : [[-9, -7], [-14, -4], [-18, -6 + w], [-19, -12 + w * 1.6], [-15.4, -14.6 + w * 2]]
+    const T = tubeOf(keys, keys.length === 5 ? [3.4, 2.7, 2.1, 1.6, 0.8] : [3.4, 2.4, 1.6, 0.8])
+    const drawTail = () => {
+      // spines first, so their roots sit under the tube
+      for (let i = 4; i < T.P.length - 2; i += 3) {
+        const [x, y] = T.P[i]
+        const [nx, ny] = T.N[i]
+        const r = T.R[i]
+        poly(c, [x - ny * 1.1, y + nx * 1.1, x + nx * (r + 2.2), y + ny * (r + 2.2), x + ny * 1.1, y - nx * 1.1], ST_L, ST_D)
+      }
+      blob(c, () => tubePath(c, T), ST, shade(ST_D, 0.8, -1))
+      for (let i = 3; i < T.P.length - 2; i += 2) {
+        const [x, y] = T.P[i]
+        const [nx, ny] = T.N[i]
+        const r = T.R[i] * 0.8
+        hair(c, [x + nx * r, y + ny * r, x - nx * r, y - ny * r], 0.35, ST_D)
+      }
+      // the lit side of the tube
+      const rim: number[] = []
+      for (let i = 1; i < T.P.length - 1; i++) rim.push(T.P[i][0] + T.N[i][0] * T.R[i] * 0.62, T.P[i][1] + T.N[i][1] * T.R[i] * 0.62)
+      hair(c, rim, out ? 0.5 : 0.9, out ? 'rgba(236,220,192,0.4)' : 'rgba(255,232,186,0.75)')
+    }
+    if (!lash) drawTail()
+    const leg = (x: number, front: boolean, fill: string, s: number) => {
+      const kx = front ? x + 2.4 : x - 2.4
+      poly(c, [x - 2, -7 + low, x + 2, -7 + low, kx + 1.6, -4.4 + low * 0.5, x + s + 1.2, -1.2, x + s - 1.4, -1.2, kx - 1.4, -4.2 + low * 0.5], fill, ST_D)
+      ell(c, x + s + 0.8, -1, 2.6, 1.1, fill, ST_D)
+      for (const k of [1.4, 2.6, 3.6]) poly(c, [x + s + k - 0.5, -1.5, x + s + k + 0.4, -1.5, x + s + k + 0.9, -0.1], '#3e4454')
+    }
+    leg(-6, false, FAR, -step)
+    leg(6.4, true, FAR, step)
+    // comb of stone spines along the back; coloured glass light in the squeeze
+    const GLASS = ['#e8564a', '#f2b840', '#4ab8c8', '#8a62d0']
+    // at rest the panes are only a tint in the stone
+    const GLASS_CALM = ['#ec7c62', '#fac460', '#74d0cc', '#b48ae0']
+    for (let k = 0; k < 8; k++) {
+      const x = -9.6 + k * 2.5
+      const y = -12 - Math.sin(((k + 1) / 9) * Math.PI) * 2.6 + low
+      const h = (3 + Math.sin(((k + 1) / 9) * Math.PI) * 3) * (out ? 0.6 : rose || raise ? 1.3 : 1)
+      poly(c, [x - 1.5, y + 1.6, x - (out ? 2.6 : 1) + w * 0.12, y - h, x + 1.5, y + 1.4], out ? ST_L : rose ? GLASS[k % 4] : GLASS_CALM[k % 4], ST_D)
+    }
+    // body
+    blob(c, () => {
+      c.moveTo(-11.6, -7 + low)
+      c.quadraticCurveTo(-9, -13 + low, -1, -14.4 + low - (out ? 0 : w * 0.2))
+      c.quadraticCurveTo(7.4, -14.6 + low, 10.4, -9.6 + low)
+      c.quadraticCurveTo(9, -3.4 + low * 0.4, 0, -3 + low * 0.4)
+      c.quadraticCurveTo(-8, -3 + low * 0.4, -11.6, -7 + low)
+    }, ST, shade(ST_D, 1.2, -2.2))
+    dab(c, -4 * LIT, -12.4 + low, 4, 0.9, ST_L)
+    // rim light along the back and the brow side: keeps the stone apart from the blue cobbles
+    hair(c, [-10.6, -8.8 + low, -8, -11.4 + low, -1, -13.6 + low, 6, -13.2 + low], out ? 0.6 : 1, out ? 'rgba(236,220,192,0.4)' : 'rgba(255,232,186,0.85)')
+    // chiselled scales
+    for (let j = 0; j < 2; j++) for (let k = 0; k < 6; k++) hair(c, [-8 + k * 2.8 + j * 1.4, -10 + j * 2.8 + low, -6.9 + k * 2.8 + j * 1.4, -9 + j * 2.8 + low, -5.8 + k * 2.8 + j * 1.4, -10 + j * 2.8 + low], 0.4, ST_D)
+    // cracks: dark, lit from inside in the rage
+    const CR = fury && !out ? '#ff8a3a' : '#3e4454'
+    hair(c, [-6.4, -12.6 + low, -4.8, -9.6 + low, -6, -7.4 + low, -4.4, -4.8 + low], fury ? 0.9 : 0.5, CR)
+    hair(c, [3, -13.6 + low, 1.8, -10.6 + low, 3.4, -8.4 + low], fury ? 0.8 : 0.45, CR)
+    for (const [x, y, q] of [[-8.6, -9.8, 1.7], [0.4, -13.6, 2], [5, -5, 1.4]] as const) {
+      dab(c, x, y + low, q, q * 0.5, MOSS)
+      dab(c, x - q * 0.3 * LIT, y - 0.2 + low, q * 0.5, q * 0.24, '#a4bc74')
+    }
+    leg(-7.6, false, ST, step)
+    leg(4.4, true, ST, -step)
+    // head: blunt snout, heavy brow, throat fan
+    const hx = 11
+    const hy = -14.6 + low * 1.5 + (out ? 2 : w * 0.3) - (rose ? 1 : 0)
+    poly(c, [5, -13.6 + low, 8, -17 + low, 12, hy + 2, 9.4, -7.6 + low, 6, -8 + low], ST, ST_D)
+    poly(c, [8, hy + 3.4, 12.4, hy + 3.6, 11.6, hy + 7.4, 9.6, hy + 6.4, 8.6, hy + 8.2], rose && !out ? '#e8564a' : FAR, ST_D)
+    for (let k = 0; k < 4; k++) poly(c, [hx - 5.4 + k * 1.9, hy - 3.2 - k * 0.3, hx - 5.6 + k * 1.9, hy - 7 + k * 0.4, hx - 3.4 + k * 1.9, hy - 3.8 - k * 0.2], ST_L, ST_D)
+    const gape = lash || raise || rose ? 1.6 : out ? 1 : 0.3
+    poly(c, [hx - 2, hy + 1.6, hx + 7, hy + 1.8 + gape * 0.6, hx + 6.4, hy + 3.4 + gape, hx - 1, hy + 4], FAR, ST_D)
+    if (gape > 0.8) poly(c, [hx, hy + 1.4, hx + 7, hy + 1.4, hx + 6.6, hy + 2.4 + gape * 0.6, hx + 0.6, hy + 2.8], fury ? '#ff8a3a' : '#3a2a3a')
+    blob(c, () => {
+      c.moveTo(hx - 4.6, hy + 2.6)
+      c.quadraticCurveTo(hx - 5.4, hy - 4.4, hx + 0.4, hy - 4.6)
+      c.quadraticCurveTo(hx + 4.4, hy - 4.2, hx + 6, hy - 2)
+      c.quadraticCurveTo(hx + 8.6, hy - 1, hx + 7.8, hy + 1.8)
+      c.quadraticCurveTo(hx + 2, hy + 2.8, hx - 4.6, hy + 2.6)
+    }, ST, shade(ST_D, 0.8, -1.2))
+    dab(c, hx + 1.4, hy - 3.4, 2, 0.6, ST_L)
+    hair(c, [hx - 4, hy - 2, hx - 2.4, hy - 3.8, hx + 0.6, hy - 4, hx + 4, hy - 3.2, hx + 6, hy - 1.6], out ? 0.5 : 0.9, 'rgba(255,232,186,0.75)')
+    dab(c, hx + 7, hy - 0.2, 0.55, 0.45, '#3a3a4a')
+    dab(c, hx + 5.6, hy - 0.8, 0.45, 0.4, '#3a3a4a')
+    for (const k of [0.6, 2.4, 4.2]) poly(c, [hx + k, hy + 2, hx + k + 1, hy + 2, hx + k + 0.5, hy + 3.2], '#e6eaea')
+    dab(c, hx - 2.8, hy + 0.8, 1.2, 1.2, ST_D)
+    dab(c, hx - 2.9, hy + 0.6, 0.8, 0.8, ST_L)
+    eye(c, hx + 3.9, hy - 2.7, 1.4, mood, t, '#2e3040')
+    eye(c, hx + 0.4, hy - 1.8, 2, mood, t, '#2e3040')
+    // the rain spout still drips
+    if (!out) {
+      const u = (t * 0.9) % 1
+      dab(c, hx + 7, hy + 3.4 + u * 9, 0.5, 0.8, `rgba(170,214,236,${(0.8 * (1 - u)).toFixed(2)})`)
+    }
+    if (lash) {
+      drawTail()
+      for (const k of [0, 1, 2]) hair(c, [2 + k * 4, -29 + k * 1.4, 14 + k * 2.6, -25 + k * 2.4, 22 + k * 1.4, -14 + k * 2.6], 0.7, `rgba(230,236,240,${(0.6 - k * 0.15).toFixed(2)})`)
+    }
+    if (port) for (let k = 0; k < 8; k++) {
+      const a = t * 5 + k * 0.785
+      const q = 11 + Math.sin(t * 7 + k) * 2
+      shard(c, Math.cos(a) * q * 1.2, -9 + Math.sin(a) * q * 0.7, 1.3, a, k % 2 ? ST_L : '#ffb060')
+    }
+    aura(c, mood, t, hx, hy - 8, hx + 10, hy + 1)
+  },
+  // The Night Raccoon: a round grey raccoon with a black mask and a fat ringed tail, a dented bin lid on its arm like a shield. It flattens
+  // before the pounce, whirls its tail for the split, holds a tied bag overhead before the throw, whistles its kits in the rage with
+  // glowing eyes and raised fur. Worn out, it sits with the lid on its head and its tongue out
+  toronto: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const crouch = on('lunge', 'warn')
+    const lift = on('throw', 'warn')
+    const toss = on('throw', 'attack')
+    const split = b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')
+    const call = b.move === 'summon' && (b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const FUR = out ? '#8c8890' : '#948c9a'
+    const FUR_D = '#443e50'
+    const FUR_L = out ? '#b4b0b6' : '#ccc4cc'
+    const MASK = '#2a2634'
+    const CREAM = '#f0e6dc'
+    const low = crouch ? 3 : out ? 1.6 : 0
+    const step = b.state === 'move' ? Math.sin(t * 8) * 1.8 : 0
+    const breath = Math.sin(t * 2.6) * 0.3
+    // ringed tail: seven tapering bands along a curve
+    const w = split ? Math.sin(t * 20) * 2.6 : Math.sin(t * 2.4) * 1.1
+    const keys = out ? [[-7, -4], [-12, -2.6], [-17, -2.4], [-21, -3]] : [[-7, -5 + low * 0.5], [-13, -5 + low * 0.4], [-17.4, -10 + w], [-17 + w * 0.5, -17 + w], [-13 + w, -21.4 + w * 0.6]]
+    const TT = tubeOf(keys, keys.length === 5 ? [2.6, 3.8, 4.2, 3.6, 1.1] : [2.6, 3.6, 3.4, 1.1])
+    blob(c, () => tubePath(c, TT), FUR, shade(FUR_D, 1, -1.2))
+    const n = TT.P.length
+    for (let i = 3; i < n - 1; i += 4) {
+      const j = Math.min(n - 1, i + 2)
+      const e = (q: number, sd: number) => [TT.P[q][0] + TT.N[q][0] * TT.R[q] * 0.94 * sd, TT.P[q][1] + TT.N[q][1] * TT.R[q] * 0.94 * sd]
+      poly(c, [...e(i, 1), ...e(j, 1), ...e(j, -1), ...e(i, -1)], MASK)
+    }
+    const rim: number[] = []
+    for (let i = 2; i < n - 1; i++) rim.push(TT.P[i][0] + TT.N[i][0] * TT.R[i] * 0.66, TT.P[i][1] + TT.N[i][1] * TT.R[i] * 0.66)
+    hair(c, rim, 0.8, 'rgba(255,238,220,0.45)')
+    // back leg and far arm
+    const foot = (x: number, s: number) => {
+      ell(c, x + s, -1.3, 3.2, 1.4, MASK, '#14121c')
+      for (const k of [1.6, 2.6]) hair(c, [x + s + k, -1.8, x + s + k + 0.5, -0.6], 0.4, '#6a6478')
+    }
+    ell(c, -4.4, -4.6 + low * 0.4, 4.2, 4.2, '#7c7484', FUR_D)
+    foot(-4 - (crouch ? 1.6 : 0), -step * 0.8)
+    foot(4.6 + (crouch ? 1.4 : 0), step * 0.8)
+    // body: pear, cream belly, tufts
+    blob(c, () => {
+      c.moveTo(-8.8, -3.4 + low * 0.4)
+      c.quadraticCurveTo(-9.6, -11 + low, -3.6, -14.4 + low - breath)
+      c.quadraticCurveTo(2.6, -16.4 + low - breath, 6.4, -12.4 + low)
+      c.quadraticCurveTo(9.4, -7.4 + low * 0.6, 7.6, -2.6)
+      c.quadraticCurveTo(0, -0.6, -8.8, -3.4 + low * 0.4)
+    }, FUR, shade(FUR_D, 1.4, -1.8))
+    dab(c, 3, -6.4 + low * 0.6, 4, 4.4, CREAM)
+    for (const [x, y] of [[-6.4, -10], [-7, -7], [-4.4, -12.4], [-3.6, -8]] as const) hair(c, [x, y + low * 0.8, x - 1.2, y + 1.7 + low * 0.8], 0.5, FUR_D)
+    hair(c, [-8, -9 + low, -5.8, -12.2 + low, -2.6, -14 + low], 1, 'rgba(255,238,220,0.6)')
+    if (fury && !out) for (const [x, y] of [[-8, -11], [-5.6, -13.6], [-2.8, -15]] as const) poly(c, [x - 0.8, y + 1.2 + low, x - 2, y - 1.8 + low, x + 1.2, y + 0.2 + low], FUR_L, FUR_D)
+    // head: wide cheeks, two ears, mask with cream brows, long snout
+    const hx = 3.6 + (crouch ? 2 : 0) + (out ? 0.6 : 0)
+    const hy = -15.6 + low * 1.4 + (out ? 1 : 0) - breath * 0.6 - (call ? 1 : 0)
+    for (const x of [-4.8, 4]) {
+      ell(c, hx + x, hy - 4.8, 2.3, 2.5, FUR, FUR_D)
+      dab(c, hx + x + 0.2, hy - 4.5, 1.2, 1.5, '#4e4658')
+      hair(c, [hx + x - 1.4, hy - 6.2, hx + x, hy - 7], 0.6, CREAM)
+    }
+    blob(c, () => {
+      c.moveTo(hx - 8.4, hy + 1.8)
+      c.quadraticCurveTo(hx - 6.8, hy - 5.8, hx - 0.4, hy - 6)
+      c.quadraticCurveTo(hx + 6, hy - 5.8, hx + 7.4, hy + 1.8)
+      c.lineTo(hx + 4.8, hy + 2.8)
+      c.quadraticCurveTo(hx + 0.4, hy + 6, hx - 4.8, hy + 3.4)
+    }, FUR, shade(FUR_D, 1, -1.4))
+    poly(c, [hx - 7.4, hy + 0.6, hx - 3.4, hy - 3.6, hx + 5, hy - 3.6, hx + 7, hy + 1.2, hx + 3.4, hy + 2.6, hx - 3.4, hy + 2.6], CREAM)
+    blob(c, () => {
+      c.moveTo(hx - 7.4, hy + 2)
+      c.quadraticCurveTo(hx - 4.8, hy - 3.2, hx - 1.6, hy - 2.6)
+      c.lineTo(hx + 0.8, hy - 1.4)
+      c.lineTo(hx + 3, hy - 2.6)
+      c.quadraticCurveTo(hx + 6, hy - 2.6, hx + 7, hy + 1.6)
+      c.quadraticCurveTo(hx + 4, hy + 2.4, hx + 1.8, hy + 1)
+      c.quadraticCurveTo(hx - 2, hy + 3, hx - 7.4, hy + 2)
+    }, MASK)
+    hair(c, [hx + 0.8, hy - 5.4, hx + 0.8, hy - 1.6], 1, MASK)
+    ell(c, hx + 2.4, hy + 2.9, 3.1, 2.1, CREAM, '#a89a94')
+    ell(c, hx + 4.4, hy + 1.6, 1.2, 0.9, '#1c1822', '#0e0c14')
+    dab(c, hx + 4, hy + 1.3, 0.4, 0.25, 'rgba(255,255,255,0.8)')
+    if (fury && !out) for (const x of [-2.6, 3]) dab(c, hx + x, hy - 0.4, 2.7, 2.4, 'rgba(255,196,80,0.4)')
+    eye(c, hx - 2.6, hy - 0.4, 1.75, mood, t, '#f0e6dc')
+    eye(c, hx + 3, hy - 0.6, 1.65, mood, t, '#f0e6dc')
+    mouth(c, hx + 2.2, hy + 4.3, call ? 1.7 : 1.3, mood, t)
+    for (const k of [0, 1]) hair(c, [hx - 0.6, hy + 3 + k, hx - 3.8, hy + 3.4 + k * 1.3], 0.3, 'rgba(255,250,240,0.8)')
+    // the bin lid: a shield on the near arm, a hat when it is worn out
+    const lid = (x: number, y: number, rot: number, q = 1) => {
+      c.save()
+      c.translate(x, y)
+      c.rotate(rot)
+      c.scale(q, q)
+      ell(c, 0, 0, 5.4, 5, '#8f9ca8', '#3e4854')
+      hair(c, [-3.4, -2.2, -1.4, -3.6, 1.4, -3.6], 0.9, 'rgba(240,248,252,0.8)')
+      ell(c, 0, 0, 3.5, 3.2, '#a8b4be', '#5e6a76')
+      hair(c, [-1.6, 0, -1.4, -1.3, 1.4, -1.3, 1.6, 0], 0.9, '#46505c')
+      hair(c, [2.4, 1.6, 3.6, 3], 0.5, '#5e6a76')
+      c.restore()
+    }
+    if (out) {
+      c.save()
+      c.translate(hx - 0.6, hy - 6)
+      c.rotate(-0.16)
+      ell(c, 0, 0, 7, 1.7, '#8f9ca8', '#3e4854')
+      blob(c, () => {
+        c.moveTo(-5, -0.6)
+        c.quadraticCurveTo(0, -5, 5, -0.6)
+      }, '#a8b4be', shade('#5e6a76', 0.8, -0.8))
+      hair(c, [-1.2, -2.8, -1, -4, 1, -4, 1.2, -2.8], 0.8, '#46505c')
+      c.restore()
+      for (const x of [-1, 7]) hair(c, [x, -6, x + 1.6, -2.4], 2.4, FUR_D)
+    } else if (lift || toss) {
+      // both paws up with a tied bag, or empty after the swing
+      const py = lift ? -25 + Math.sin(t * 24) * 0.4 : -13
+      const px = lift ? 1.4 : 11
+      for (const x of [-3.4, 6]) {
+        hair(c, [x, -11, lift ? x - 0.4 : x + 4, lift ? -20 : -13], 2.8, FUR_D)
+        ell(c, lift ? x - 0.4 : x + 5, lift ? -21 : -13.2, 1.5, 1.4, MASK, '#14121c')
+      }
+      if (lift) {
+        blob(c, () => {
+          c.moveTo(px - 5.6, py + 2.8)
+          c.quadraticCurveTo(px - 6.4, py - 3, px - 0.8, py - 4)
+          c.quadraticCurveTo(px + 6.4, py - 3.4, px + 5.6, py + 2.8)
+          c.quadraticCurveTo(px, py + 4.6, px - 5.6, py + 2.8)
+        }, '#4c5a78', shade('#262e46', 1, -1.2))
+        poly(c, [px - 1.8, py - 3.8, px - 2.8, py - 6.6, px, py - 5.4, px + 2.4, py - 6.8, px + 1, py - 3.8], '#5e6e90', '#262e46')
+        hair(c, [px - 3.4, py - 0.6, px - 2, py - 2.4], 0.8, 'rgba(226,236,250,0.7)')
+      }
+    } else {
+      hair(c, [-3.6, -11 + low, -6.2, -7.4 + low * 0.6, -3, -5.6 + low * 0.4], 2.8, FUR_D)
+      hair(c, [6, -10.6 + low, 9.2, -8.6 + low * 0.7], 2.8, FUR_D)
+      lid(9.4 + (split ? Math.sin(t * 18) : 0), -7.8 + low * 0.6, split ? t * 8 : 0.12, 0.96)
+    }
+    if (call) for (const k of [0, 1]) {
+      c.beginPath()
+      c.arc(hx + 6, hy + 4, 3 + k * 2.4 + (t * 5) % 1.6, -0.7, 0.7)
+      c.lineWidth = 0.7
+      c.strokeStyle = 'rgba(255,240,200,0.75)'
+      c.stroke()
+    }
+    aura(c, mood, t, hx, hy - (out ? 11 : 8), hx + 10, hy + 1, hx - 10)
+  },
+  // Aynalı Diablada: Oruro ve La Paz karnavalının dans eden şeytanı: kızıl maske, ayna göz ve ayna döşlük, kıvrık boynuz, tepesinde ejderha
+  lapaz: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const air = b.y < b.floor - b.h - 2
+    const crouch = (on('crush', 'warn') || on('lunge', 'warn')) && !air
+    const beam = b.move === 'squeeze' && (b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const RED = out ? '#c0504a' : '#e03a32'
+    const RED_D = '#7a1424'
+    const RED_L = out ? '#e08a78' : '#ff7a5a'
+    const GOLD = out ? '#d8b060' : '#f8c23a'
+    const GOLD_D = '#8a4e14'
+    const TEAL = out ? '#4a9a9c' : '#22b2b4'
+    const TEAL_D = '#0e4e5e'
+    const PINK = '#f04a90'
+    const WHITE = '#fff6e6'
+    const MIR = '#d4f0fa'
+    const low = crouch ? 3.4 : out ? 2 : 0
+    const dance = b.state === 'move' ? Math.sin(t * 9) : 0
+    const step = dance * 1.7
+    const bob = b.state === 'move' ? Math.abs(Math.cos(t * 9)) * -0.8 : Math.sin(t * 2.4) * 0.3
+    const flash = beam ? 0.5 + 0.5 * Math.sin(t * 18) : 0
+    /** one mirror disc in a gold ring, light upper left */
+    const mirror = (x: number, y: number, r: number) => {
+      ell(c, x, y, r, r, GOLD, GOLD_D)
+      dab(c, x, y, r * 0.72, r * 0.72, beam ? '#ffffff' : MIR)
+      dab(c, x + r * 0.2, y + r * 0.24, r * 0.4, r * 0.36, beam ? '#fff2b0' : '#7ab8d8')
+      dab(c, x - r * 0.26, y - r * 0.28, r * 0.24, r * 0.18, '#ffffff')
+      if (beam) spark(c, x, y, r * (1.5 + flash), t * 2, 'rgba(255,250,214,0.75)')
+    }
+    // cape: turquoise with a gold sun hem, swings behind the dance
+    const sw = air ? -3 : Math.sin(t * 3) * 0.8 - dance * 0.8
+    blob(c, () => {
+      c.moveTo(-6, -13 + low)
+      c.quadraticCurveTo(-13 + sw, -9 + low * 0.6, -13.4 + sw, air ? -4 : -1.4)
+      c.quadraticCurveTo(-9 + sw * 0.6, -2.6, -6, -0.8)
+      c.quadraticCurveTo(0, -2.2, 6, -1.2)
+      c.lineTo(7, -13 + low)
+    }, TEAL, shade(TEAL_D, 1.4, -1.6))
+    hair(c, [-12.4 + sw, -3, -9 + sw * 0.6, -4, -6, -2.4], 1, GOLD)
+    for (const [x, y] of [[-10.6 + sw, -6.4], [-8.4, -8.6]] as const) ell(c, x, y, 1, 1, PINK, '#8a1a4a')
+    // legs: white trousers, red boots with gold bells, one lifted in the dance
+    for (const [x, s] of [[-4, 1], [4.4, -1]] as const) {
+      const lift = Math.max(0, dance * s) * 2
+      hair(c, [x, -7 + low * 0.5, x + s * step * 0.3, -3.6 - lift], 4, WHITE)
+      poly(c, [x - 2.4 + step * s * 0.3, -4.6 - lift, x + 2.2 + step * s * 0.3, -4.6 - lift, x + 2.4 + step * s * 0.3, -1.6 - lift, x + 4.8 + step * s * 0.3, -0.2 - lift, x - 2.6 + step * s * 0.3, -0.2 - lift], RED, RED_D)
+      for (const k of [-1.6, 0, 1.6]) ell(c, x + k + step * s * 0.3, -4.8 - lift, 0.8, 0.8, GOLD, GOLD_D)
+    }
+    // tunic: red, tiered fringe in weaving colours, breastplate of mirrors
+    blob(c, () => {
+      c.moveTo(-6.4, -13.6 + low + bob)
+      c.quadraticCurveTo(0, -15 + low + bob, 6.6, -13.6 + low + bob)
+      c.lineTo(8, -5 + low * 0.4)
+      c.quadraticCurveTo(0, -3 + low * 0.4, -7.8, -5 + low * 0.4)
+    }, RED, shade(RED_D, 1.4, -1.6))
+    for (let k = 0; k < 8; k++) {
+      const x = -7 + k * 1.95
+      poly(c, [x, -6.6 + low * 0.4, x + 1.9, -6.6 + low * 0.4, x + 1 + Math.sin(t * 5 + k) * 0.3, -3 + low * 0.4], [PINK, GOLD, TEAL, WHITE][k % 4])
+    }
+    hair(c, [-7.4, -6.8 + low * 0.4, 0, -6.2 + low * 0.4, 7.6, -6.8 + low * 0.4], 1.3, GOLD)
+    mirror(-3.2, -9.2 + low * 0.7, 1.7)
+    mirror(3.8, -9.2 + low * 0.7, 1.7)
+    // arms: spread wide for the light curtains, up when it jumps, hands on the knees when tired
+    const arm = (s: number) => {
+      const sx = s * 6.4
+      const sy = -12 + low
+      const [ex, ey] = out ? [s * 8, -4.4] : beam ? [s * 12.4, -14.6 + flash * 0.6] : air ? [s * 10.4, -19] : [s * 10.6, -8.6 + low * 0.6 + dance * s * 2.4]
+      hair(c, [sx, sy, (sx + ex) / 2 + s * 1.4, (sy + ey) / 2 + 0.6, ex, ey], 3.4, RED_D)
+      hair(c, [sx, sy, (sx + ex) / 2 + s * 1.4, (sy + ey) / 2 + 0.6, ex, ey], 2.5, s < 0 ? RED : RED_L)
+      ell(c, ex, ey, 2, 1.8, WHITE, '#9a8a94')
+      ell(c, (sx + ex) / 2 + s * 1.2, (sy + ey) / 2 + 0.4, 1.5, 1.7, GOLD, GOLD_D)
+      if (beam) mirror(ex + s * 1.4, ey - 1.6, 2)
+    }
+    arm(-1)
+    arm(1)
+    // the mask, big as the body
+    const hx = 0.6 + (crouch ? 1.2 : 0)
+    const hy = -17.2 + low * 1.5 + bob + (out ? 0.8 : 0)
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(out ? 0.1 + Math.sin(t * 2.4) * 0.03 : dance * 0.05)
+    // mane of coloured ribbons round the mask
+    for (let k = 0; k < 13; k++) {
+      const a = Math.PI * (0.96 + (k / 12) * 1.08)
+      const q = Math.sin(t * 4 + k) * 0.4
+      poly(c, [Math.cos(a - 0.12) * 7.6, Math.sin(a - 0.12) * 6.4, Math.cos(a) * (11.4 + q), Math.sin(a) * (9.4 + q), Math.cos(a + 0.12) * 7.6, Math.sin(a + 0.12) * 6.4], [PINK, GOLD, TEAL][k % 3], [ '#8a1a4a', GOLD_D, TEAL_D][k % 3])
+    }
+    // horns: cream, ringed, curling up and out
+    for (const s of [-1, 1]) {
+      blob(c, () => {
+        c.moveTo(s * 3.6, -5)
+        c.quadraticCurveTo(s * 10.6, -6.4, s * 11, -12.6)
+        c.quadraticCurveTo(s * 10.8, -15, s * 8.6, -15.6)
+        c.quadraticCurveTo(s * 9.2, -10.6, s * 6.8, -9.4)
+        c.quadraticCurveTo(s * 4.6, -8.6, s * 2.4, -7.4)
+      }, WHITE, shade('#b08a6a', 1, -1.2))
+      for (const [x0, y0, x1, y1] of [[6, -9, 7, -6], [8.4, -10, 10.2, -8.2], [8.9, -12.4, 11, -12.2]] as const) hair(c, [s * x0, y0, s * x1, y1], 0.9, TEAL)
+    }
+    // dragon headdress: a small green dragon leaning over the brow
+    {
+      const G = out ? '#6aa06a' : '#46b45c'
+      const GD = '#1c5a3a'
+      const n = Math.sin(t * 2.8) * 0.5
+      hair(c, [-4.6, -6.4, -5, -9.6, -1.6, -11, 0.6, -9.6 + n * 0.3], 3.6, GD)
+      hair(c, [-4.6, -6.4, -5, -9.6, -1.6, -11, 0.6, -9.6 + n * 0.3], 2.7, G)
+      for (const [x, y] of [[-6.4, -9.6], [-4.4, -12.4], [-1.4, -13.2]] as const) poly(c, [x - 1, y + 1.4, x - 0.8, y - 1.8, x + 1.2, y + 1], PINK, '#8a1a4a')
+      ell(c, 2.2, -10.4 + n, 3, 2.3, G, GD)
+      ell(c, 4.6, -9.6 + n, 1.9, 1.3, '#8ada7a', GD)
+      dab(c, 5.6, -10.2 + n, 0.4, 0.4, GD)
+      dab(c, 2.6, -11.2 + n, 0.9, 0.9, '#fff6d0')
+      dab(c, 2.9, -11.1 + n, 0.45, 0.45, '#2a1a24')
+      hair(c, [4, -8.6 + n, 6, -8.4 + n], 0.5, GD)
+    }
+    blob(c, () => {
+      c.moveTo(-7.8, -3.4)
+      c.quadraticCurveTo(-6, -7.6, 0.4, -7.4)
+      c.quadraticCurveTo(7, -7.6, 8.4, -3)
+      c.quadraticCurveTo(9.2, 2.4, 5.6, 5)
+      c.quadraticCurveTo(0.6, 7.4, -5, 5)
+      c.quadraticCurveTo(-8.8, 2.4, -7.8, -3.4)
+    }, RED, shade(RED_D, 1.4, -1.8))
+    gloss(c, 0, 0, 0, -0.4, 6.6, 0.34)
+    // gold brow scrolls, cheek spirals, teal chin
+    hair(c, [-6.6, -4, -3.8, -6, -0.6, -4.6], 1.4, GOLD)
+    hair(c, [7.4, -4, 4.8, -6, 1.8, -4.6], 1.4, GOLD)
+    for (const x of [-5.8, 6.6]) {
+      ell(c, x, 2.4, 1.5, 1.4, GOLD, GOLD_D)
+      dab(c, x, 2.4, 0.7, 0.6, PINK)
+    }
+    // mirror eyes: broad ring of facets round the pupil
+    for (const x of [-3, 4]) {
+      ell(c, x, -1.4, 3.1, 2.9, GOLD, GOLD_D)
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + 0.2
+        dab(c, x + Math.cos(a) * 2.35, -1.4 + Math.sin(a) * 2.2, 0.62, 0.62, beam && k % 2 ? '#ffffff' : k > 3 && k < 7 ? '#ffffff' : MIR)
+      }
+      if (fury && !out) dab(c, x, -1.4, 2.4, 2.2, '#ffd84a')
+      eye(c, x, -1.4, 1.75, mood, t)
+      if (beam) spark(c, x - 1.6, -3.4, 1.8 + flash, t * 3, '#ffffff')
+    }
+    // snub nose, wide carnival grin with two friendly tusks
+    ell(c, 0.7, 1.2, 1.7, 1.2, RED_L, RED_D)
+    if (mood === 'dizzy' || mood === 'hurt' || mood === 'down' || mood === 'sleep') mouth(c, 0.8, 4, 1.8, mood, t)
+    else {
+      blob(c, () => {
+        c.moveTo(-4.4, 2.6)
+        c.quadraticCurveTo(0.6, 4.6, 5.8, 2.6)
+        c.quadraticCurveTo(5, 6, 0.7, 6.2)
+        c.quadraticCurveTo(-3.6, 6, -4.4, 2.6)
+      }, '#5a1024')
+      poly(c, [-3.8, 3.1, 0.7, 4.1, 5.2, 3.1, 4.8, 4.4, 0.7, 5.2, -3.4, 4.4], WHITE)
+      for (const x of [-1.8, -0.2, 1.4, 3]) hair(c, [x, 3.8, x, 4.9], 0.35, '#b08a7a')
+    }
+    for (const x of [-3.8, 5.2]) poly(c, [x - 0.9, 4.2, x + 0.9, 4.2, x, 1.6], WHITE, '#a88a74')
+    c.restore()
+    aura(c, mood, t, hx, hy - (out ? 14 : 11), hx + 9, hy + 1, hx - 9)
+  },
+  // The Giant Pufferfish: a restaurant's paper-lantern fish torn off its bracket: ribbed glowing belly, black lantern rims, a snapped cable
+  // spitting sparks, paper fins, stubby spines. It breathes itself bigger before the slam, puckers and drags the air in for the pull,
+  // bristles for the rain; when it tires the air goes out and the paper creases. Radius follows one `puffed` value, so every part moves together
+  osaka: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const swell = on('crush', 'warn')
+    const slam = on('crush', 'attack')
+    const suck = b.move === 'pull' && (b.state === 'warn' || b.state === 'attack')
+    const bristle = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const beam = b.move === 'squeeze' && (b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const puffed = out ? 0.86 : swell ? 1.18 : slam ? 1.1 : suck ? 1.08 : 1 + Math.sin(t * 2.2) * 0.02
+    const RX = 11.4 * puffed * (out ? 1.12 : slam ? 1.08 : 1)
+    const RY = 11 * puffed * (out ? 0.7 : slam ? 0.86 : 1)
+    const cy = -RY - 1.8 - (swell ? 2.4 : 0)
+    const BACK = out ? '#b08250' : fury ? '#e8743a' : '#eba046'
+    const BACK_D = out ? '#6a4a34' : '#9c4e20'
+    const BELLY = out ? '#d8c8a4' : beam ? '#fff8d0' : '#ffeebc'
+    const RIM_C = '#2c2230'
+    const flap = Math.sin(t * (out ? 2 : 9))
+    // tail fin
+    poly(c, [-RX + 2, cy - 2, -RX - 6.4, cy - 7 + flap, -RX - 4.6, cy + 0.4, -RX - 6.6, cy + 6.6 - flap, -RX + 2, cy + 3], out ? '#a8602e' : '#d8562e', '#7a2416')
+    for (const k of [-3.6, 0, 3.4]) hair(c, [-RX + 0.6, cy + k * 0.3, -RX - 4.6, cy + k * 1.2], 0.45, '#ffc07a')
+    // spines all round; flat when tired, long when it bristles
+    const len = out ? 1.2 : bristle ? 5.4 : swell ? 4.4 : 3
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2 + 0.1
+      if (Math.sin(a) > 0.86) continue
+      const x = Math.cos(a)
+      const y = Math.sin(a)
+      const l = len * (bristle ? 1 + 0.12 * Math.sin(t * 30 + k) : 1)
+      const lean = out ? 0.5 : 0
+      poly(c, [x * RX * 0.96 - y * 1.2, cy + y * RY * 0.96 + x * 1.2, x * (RX + l) - lean * 2, cy + y * (RY + l) + lean * 2, x * RX * 0.96 + y * 1.2, cy + y * RY * 0.96 - x * 1.2], fury && !out ? '#ffd27a' : '#f4dcae', BACK_D)
+    }
+    // stubby fin feet
+    for (const [x, q] of [[-4.4, 0], [4.8, 1.8]] as const) {
+      const s = b.state === 'move' ? Math.sin(t * 8 + q) * 1.2 : 0
+      poly(c, [x - 1.6, -3.4, x + 1.6, -3.4, x + 3.6 + s, -0.4, x - 2 + s, -0.4], '#d8562e', '#7a2416')
+    }
+    // body: paper lantern
+    ell(c, 0, cy, RX, RY, BACK, BACK_D)
+    ell(c, 1.4, cy + RY * 0.32, RX * 0.8, RY * 0.6, BELLY)
+    if (!out) {
+      dab(c, 1.4, cy + RY * 0.24, RX * 0.56, RY * 0.4, fury ? 'rgba(255,150,80,0.55)' : 'rgba(255,214,120,0.6)')
+      dab(c, 1.4, cy + RY * 0.24, RX * 0.3, RY * 0.22, 'rgba(255,250,220,0.75)')
+    }
+    // bamboo ribs follow the curve of the ball
+    for (const k of [-0.7, -0.42, -0.14, 0.14, 0.42, 0.7]) {
+      const q = Math.sqrt(1 - k * k) * 0.97
+      const sag = out ? Math.sin(k * 9) * 0.8 : 0
+      hair(c, [-RX * q, cy + RY * k, -RX * q * 0.5, cy + RY * (k + 0.05) + sag, 0, cy + RY * (k + 0.07), RX * q * 0.5, cy + RY * (k + 0.05) - sag, RX * q, cy + RY * k], 0.4, 'rgba(110,48,22,0.5)')
+    }
+    for (const [x, y, q] of [[-6, -0.5, 1.5], [-2.6, -0.76, 1.2], [-8, -0.12, 1.1], [3.4, -0.8, 1.3], [-4.4, -0.24, 0.9]] as const) dab(c, x * puffed, cy + y * RY, q, q * 0.8, '#a8501e')
+    gloss(c, 0, cy, -RX * 0.42 * LIT, -RY * 0.6, 2.4, out ? 0.2 : 0.6)
+    if (out) for (const x of [-5, -1.6, 6]) hair(c, [x, cy - RY * 0.6, x + 1.4, cy - RY * 0.1, x - 0.4, cy + RY * 0.5], 0.5, BACK_D)
+    // lantern rims, the bracket and the torn cable
+    blob(c, () => c.roundRect(-4.2, cy - RY - 1.6, 8.4, 2.4, 0.8), RIM_C)
+    blob(c, () => c.roundRect(-4, cy + RY - 1, 8, 2, 0.8), RIM_C)
+    hair(c, [-3.4, cy - RY - 1, 3.4, cy - RY - 1], 0.4, '#e8b84a')
+    const cw = out ? 3 : Math.sin(t * 3) * 1.2
+    hair(c, [0, cy - RY - 1.6, -1 + cw * 0.4, cy - RY - 4.4, 2.4 + cw, cy - RY - 6.4], 1.3, RIM_C)
+    if (!out && Math.sin(t * 13) > -0.2) spark(c, 2.6 + cw, cy - RY - 6.8, 1.9, t * 5, '#ffe66a')
+    // face: big round eyes, painted brows, puckered mouth
+    const ey = cy - RY * 0.2
+    for (const x of [1, 8]) ell(c, x * (0.7 + puffed * 0.3), ey, 3.1, 3.1, '#fff8e6', '#caa476')
+    eye(c, 1.3 * (0.7 + puffed * 0.3), ey, 2.4, mood, t, RIM_C)
+    eye(c, 8.2 * (0.7 + puffed * 0.3), ey, 2.4, mood, t, RIM_C)
+    const mx = 5.2
+    const my = cy + RY * 0.36
+    const mr = suck ? 3.2 + Math.sin(t * 16) * 0.3 : swell || bristle ? 1.3 : out ? 2 : 1.7
+    ell(c, mx, my, mr + 1.3, mr * (out ? 0.6 : 1) + 1.1, '#e0604a', '#96301e')
+    ell(c, mx, my, mr * 0.8, mr * (out ? 0.3 : 0.8), '#4a1420')
+    if (!suck && !out) {
+      rect(c, mx - 1, my - mr * 0.7, 0.9, 1, '#fffaf0')
+      rect(c, mx + 0.1, my - mr * 0.7, 0.9, 1, '#fffaf0')
+    }
+    if (swell) for (const x of [-0.6, 10.2]) dab(c, x, cy + RY * 0.2, 1.7, 1.1, 'rgba(240,110,90,0.6)')
+    // near side fin
+    c.save()
+    c.translate(-4.6 * puffed, cy + RY * 0.14)
+    c.rotate((out ? 0.9 : 0.2) + flap * (out ? 0.04 : 0.24))
+    poly(c, [1.4, -2, -5.4, -3.4, -4.4, -0.4, -5.8, 2.4, 1.2, 2.2], out ? '#b06a38' : '#e8663a', '#7a2416')
+    for (const k of [-1.4, 0.2, 1.6]) hair(c, [0.4, k * 0.6, -4, k * 1.3], 0.4, '#ffc07a')
+    c.restore()
+    if (suck) for (let k = 0; k < 5; k++) {
+      const u = (t * 1.8 + k / 5) % 1
+      hair(c, [mx + 19 - u * 14, my - 6 + k * 3, mx + 14 - u * 10, my - 4 + k * 2.2], 0.6, 'rgba(236,246,255,0.72)')
+    }
+    if (out) for (let k = 0; k < 2; k++) {
+      const u = (t * 0.8 + k * 0.5) % 1
+      dab(c, mx + 4 + u * 6, my - u * 3, 0.8 + u * 1.2, 0.7 + u, `rgba(255,248,230,${(0.6 * (1 - u)).toFixed(2)})`)
+    }
+    if (slam) for (const sd of [-1, 1]) for (const k of [0, 1]) dab(c, sd * (12 + k * 4), -1.2, 2.4 - k * 0.6, 0.9, `rgba(255,214,160,${0.5 - k * 0.2})`)
+    aura(c, mood, t, 6, cy - RY - 1, RX + 4, cy + 2, -RX - 3)
+  },
+  // Bozkır Kurdu: bal kumu post, koyu kestane sırt ve kuyruk ucu, krem göğüs, boynunda rüzgârda uçuşan mavi ipek
+  ulanbator: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const air = b.y < b.floor - b.h - 2
+    const crouch = on('lunge', 'warn') && !air
+    const leap = air && !out
+    const howl = b.move === 'summon' && (b.state === 'warn' || b.state === 'attack')
+    const rear = on('swipe', 'warn')
+    const slash = on('swipe', 'attack')
+    const split = b.move === 'decoy' && b.state === 'warn'
+    const fury = !!b.furious
+    const FUR = out ? '#cdb492' : '#dcb47c'
+    const FUR_D = '#6e4630'
+    const BACK = out ? '#86695c' : '#85503a'
+    const CREAM = '#fff0d2'
+    const CREAM_D = '#b08860'
+    const PAW = '#f0d6aa'
+    const low = crouch ? 3.4 : out ? 2.2 : 0
+    const run = b.state === 'move' ? Math.sin(t * 9) : 0
+    const br = Math.sin(t * 2.4) * 0.3
+    // tail: thick brush with a dark tip, high when angry, dragging when tired
+    const tw = Math.sin(t * (split ? 18 : 2.6)) * (split ? 1.6 : 0.9)
+    const tail = out ? [[-9, -6], [-14, -3.4], [-19, -2.4]] : leap ? [[-9, -9], [-14.6, -10], [-20, -8 + tw]] : [[-9, -9 + low * 0.6], [-14, -9.4 + low * 0.5 + tw * 0.4], [-17.4 + tw * 0.4, -14 + tw]]
+    const TT = tubeOf(tail, [2.4, 4.3, 1.2])
+    blob(c, () => tubePath(c, TT), FUR, shade(FUR_D, 1, -1.4))
+    const n = TT.P.length
+    const tip: number[] = []
+    for (let i = n - 4; i < n; i++) tip.push(TT.P[i][0] + TT.N[i][0] * TT.R[i] * 0.9, TT.P[i][1] + TT.N[i][1] * TT.R[i] * 0.9)
+    for (let i = n - 1; i >= n - 4; i--) tip.push(TT.P[i][0] - TT.N[i][0] * TT.R[i] * 0.9, TT.P[i][1] - TT.N[i][1] * TT.R[i] * 0.9)
+    poly(c, tip, '#54322c')
+    // legs, far pair first
+    const leg = (x: number, near: boolean, s: number, front: boolean) => {
+      const col = near ? FUR : BACK
+      let kx = x + s * 1.4
+      let ky = -4.4 + low * 0.4
+      let fx = x + s * 3
+      let fy = -0.8 - Math.max(0, s) * 1.2
+      if (leap) {
+        kx = x + (front ? 4 : -3)
+        ky = -5
+        fx = x + (front ? 7.6 : -6.4)
+        fy = -4.4
+      } else if (crouch) {
+        kx = x + (front ? 2.6 : -1.6)
+        ky = -2.8
+        fx = x + (front ? 4.8 : 1)
+      } else if (front && near && rear) {
+        kx = x + 4
+        ky = -11
+        fx = x + 6.6
+        fy = -15.6 + Math.sin(t * 22) * 0.4
+      } else if (front && near && slash) {
+        kx = x + 5
+        ky = -6.4
+        fx = x + 10
+        fy = -3
+      }
+      hair(c, [x, -8 + low, kx, ky, fx, fy], 4.2, near ? FUR_D : '#4a2c26')
+      hair(c, [x, -8 + low, kx, ky, fx, fy], 3.2, col)
+      ell(c, fx + 0.9, fy, 2.5, 1.5, PAW, '#6e4630')
+      for (const k of [1.6, 2.5]) hair(c, [fx + k, fy - 0.5, fx + k + 0.5, fy + 0.7], 0.4, '#7a5038')
+      if ((rear || slash) && front && near) for (const k of [-0.8, 0.5, 1.8]) poly(c, [fx + 2.4, fy + k - 0.5, fx + 5, fy + k + 0.4, fx + 2.4, fy + k + 0.5], CREAM, CREAM_D)
+    }
+    leg(-6, false, -run, false)
+    leg(4.4, false, run, true)
+    // body: deep chest, tucked belly
+    blob(c, () => {
+      c.moveTo(-11, -8 + low * 0.7)
+      c.quadraticCurveTo(-11, -13.8 + low - br, -4, -13.8 + low - br)
+      c.quadraticCurveTo(3, -14.6 + low, 8.6, -14.8 + low * 0.9)
+      c.quadraticCurveTo(11.4, -9 + low * 0.7, 7.4, -4.8 + low * 0.5)
+      c.quadraticCurveTo(2, -3.8 + low * 0.5, -3, -5.8 + low * 0.5)
+      c.quadraticCurveTo(-10, -4 + low * 0.4, -11, -8 + low * 0.7)
+    }, FUR, shade(FUR_D, 1.6, -2))
+    // rust saddle in tufts along the back
+    blob(c, () => {
+      c.moveTo(-10.6, -10.4 + low * 0.8)
+      c.quadraticCurveTo(-9, -14 + low - br, -4, -14 + low - br)
+      c.quadraticCurveTo(3, -14.8 + low, 7, -14.8 + low)
+      c.lineTo(5, -11.4 + low)
+      c.lineTo(3, -12.4 + low)
+      c.lineTo(1, -10.4 + low)
+      c.lineTo(-1.4, -11.8 + low)
+      c.lineTo(-3.8, -9.8 + low)
+      c.lineTo(-6, -11.4 + low)
+      c.lineTo(-8, -9.4 + low)
+    }, BACK)
+    hair(c, [-9.6, -11.8 + low, -5, -13.4 + low, 1, -13.6 + low], 0.9, 'rgba(255,214,160,0.6)')
+    if (fury && !out) for (let k = 0; k < 6; k++) poly(c, [-8 + k * 2.6, -12.8 + low, -9.4 + k * 2.6, -16.6 + low - (k % 2), -5.8 + k * 2.6, -13.2 + low], BACK, FUR_D)
+    leg(-7.6, true, run, false)
+    leg(6, true, -run, true)
+    // cream ruff in three points
+    const hx = 9.4 + (crouch ? 2 : 0) + (leap ? 1.6 : 0) - (howl ? 1.6 : 0)
+    const hy = -18 + low * 1.7 + (out ? 1.6 : 0) - br * 0.6 - (howl ? 1.6 : 0) + (rear ? -0.6 : 0)
+    blob(c, () => {
+      c.moveTo(hx - 6, hy + 0.6)
+      c.lineTo(hx + 3.4, hy + 3)
+      c.lineTo(hx + 2, hy + 8.6)
+      c.lineTo(hx - 0.4, hy + 7.4)
+      c.lineTo(hx - 2, hy + 10.4)
+      c.lineTo(hx - 4, hy + 7.6)
+      c.lineTo(hx - 6.6, hy + 7.6)
+    }, CREAM, shade(CREAM_D, 1, -1.2))
+    // blue silk round the neck, two ends in the wind
+    const f = Math.sin(t * 5) * 0.9
+    for (const [dy, len, col] of [[0, 7.6, '#1f5cae'], [1.8, 6, '#3a8ee6']] as const) poly(c, [hx - 5.4, hy + 3.6 + dy, hx - 5.4 - len * 0.5, hy + 2.4 + dy + f, hx - 5.4 - len, hy + 3.4 + dy - f, hx - 5 - len, hy + 5.4 + dy - f, hx - 5.4 - len * 0.5, hy + 4.6 + dy + f, hx - 5.2, hy + 5.4 + dy], col, '#123a70')
+    hair(c, [hx - 6, hy + 4.6, hx - 1.6, hy + 6, hx + 2.8, hy + 4.8], 2.8, '#123a70')
+    hair(c, [hx - 6, hy + 4.6, hx - 1.6, hy + 6, hx + 2.8, hy + 4.8], 2, '#2c78d0')
+    hair(c, [hx - 5.4, hy + 4.2, hx - 1.6, hy + 5.4, hx + 2, hy + 4.4], 0.6, '#a8d4fa')
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(howl ? -0.85 : out ? 0.22 : crouch ? 0.1 : leap ? -0.12 : Math.sin(t * 1.6) * 0.03)
+    // ears: up, or flat when tired
+    for (const [x, col] of [[-3.8, BACK], [1.4, FUR]] as const) {
+      const flat = out ? 3.4 : fury ? 1.2 : 0
+      poly(c, [x - 2.6, -3.2, x - 1.8 - flat, -8.6 + flat, x - 0.4 - flat, -9 + flat, x + 2.8, -4.2], col, FUR_D)
+      poly(c, [x - 1.2, -4.6, x - 1 - flat * 0.8, -7.4 + flat, x + 1.2, -5], '#e8a890')
+    }
+    // head: broad cheeks with tufts, long muzzle
+    blob(c, () => {
+      c.moveTo(-9, 1)
+      c.lineTo(-6.8, -1)
+      c.quadraticCurveTo(-5.8, -5.8, 0, -5.8)
+      c.quadraticCurveTo(4, -5.4, 5.2, -1.8)
+      c.lineTo(5, 2.4)
+      c.quadraticCurveTo(1, 5, -3.4, 4.4)
+      c.lineTo(-7.4, 5.2)
+      c.lineTo(-6.4, 3.2)
+      c.lineTo(-8.8, 3)
+      c.lineTo(-7, 1.6)
+    }, FUR, shade(FUR_D, 1.2, -1.6))
+    poly(c, [-2.2, -5.2, 0.8, -5.4, 2.4, -1.4, 0.6, -0.6, -1, -2], BACK)
+    blob(c, () => {
+      c.moveTo(1.4, -1)
+      c.quadraticCurveTo(7, -2.2, 10, 0)
+      c.quadraticCurveTo(11.2, 2.6, 8.8, 3.6)
+      c.quadraticCurveTo(3, 4.4, -1.6, 3.8)
+      c.quadraticCurveTo(-1, 0.6, 1.4, -1)
+    }, CREAM, shade(CREAM_D, 0.9, -1.2))
+    poly(c, [2.4, -1.4, 6, -1.9, 9.4, -0.7, 6, 0.3], FUR)
+    ell(c, 10.2, -0.1, 1.6, 1.3, '#3a2028', '#1c0e14')
+    dab(c, 10, -0.2, 0.5, 0.3, 'rgba(255,255,255,0.8)')
+    if (howl) {
+      blob(c, () => {
+        c.moveTo(4.6, 3.2)
+        c.quadraticCurveTo(8, 2.8, 9.4, 3)
+        c.quadraticCurveTo(9.4, 6.2, 6.8, 6.6)
+        c.quadraticCurveTo(4.8, 6, 4.6, 3.2)
+      }, '#6a1e2a')
+      dab(c, 7, 5.4, 1.3, 0.8, '#f08a90')
+    } else if (out) {
+      // tongue out, panting
+      const p = Math.sin(t * 7) * 0.5
+      blob(c, () => {
+        c.moveTo(5.4, 3)
+        c.quadraticCurveTo(5, 7 + p, 6.8, 7.8 + p)
+        c.quadraticCurveTo(8.8, 7.6 + p, 8.4, 2.8)
+      }, '#f27a86', shade('#b03a50', 0.6, -0.8))
+      hair(c, [6.9, 3.6, 6.9, 6.4 + p], 0.5, '#b03a50')
+      hair(c, [3.6, 3.4, 6, 3, 9.6, 2.6], 0.7, '#6a3622')
+    } else {
+      hair(c, [2.4, 2.8, 5.6, 3.2, 9.8, 2.2], 0.8, '#6a3622')
+      if (mood !== 'calm' && mood !== 'sleep') for (const x of [5.4, 8]) poly(c, [x - 0.6, 2.9, x + 0.7, 2.7, x + 0.2, 4.4], '#ffffff', CREAM_D)
+    }
+    if (fury && !out) for (const x of [-2.2, 2.6]) dab(c, x, -1.8, 2.7, 2.4, 'rgba(255,206,70,0.55)')
+    poly(c, [-8, 1.6, -5, 0.4, -3.4, 3.8, -6.6, 4.4, -6, 3], CREAM)
+    dab(c, -2.2, -3.6, 1.5, 0.9, CREAM)
+    dab(c, 2.8, -3.7, 1.2, 0.8, CREAM)
+    eye(c, -2.2, -1.6, 1.8, mood, t)
+    eye(c, 2.6, -1.8, 1.6, mood, t)
+    c.restore()
+    if (howl) for (const k of [0, 1, 2]) {
+      const u = (t * 1.5 + k / 3) % 1
+      c.beginPath()
+      c.arc(hx + 9, hy - 6, 2.4 + u * 7, -1.5, 0.1)
+      c.lineWidth = 0.9
+      c.strokeStyle = `rgba(255,244,206,${(0.8 * (1 - u)).toFixed(2)})`
+      c.stroke()
+    }
+    if (slash) for (const k of [0, 1, 2]) hair(c, [13 + k * 1.6, -13 + k, 18 + k, -8 + k * 1.2, 16.6 + k * 0.6, -2 + k * 0.4], 0.9, 'rgba(255,248,226,0.8)')
+    aura(c, mood, t, hx, hy - (out ? 9 : 11), hx + 11, hy + 2, hx - 9)
+  },
+  // The Lantern Tarsier (Manila): a small furry lantern maker with enormous amber eyes, leaf-thin ears, long padded fingers and a tufted
+  // tail, in a crimson work apron, holding a lit five-pointed star lantern on a bamboo pole
+  manila: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const lift = on('teleport', 'warn') || on('decoy', 'warn')
+    const wind = on('volley', 'warn')
+    const fling = on('volley', 'attack')
+    const sweep = on('sweep', 'warn') || on('sweep', 'attack')
+    const FUR = out ? '#c0a08c' : '#c8925c'
+    const FUR_D = '#583226'
+    const BACK = out ? '#8a6c62' : '#94582e'
+    const CREAM = '#ffe9c6'
+    const GLOW = fury ? '#ff8a4a' : '#ffd86a'
+    const br = Math.sin(t * 2.6) * 0.3
+    const sag = out ? 2.6 : 0
+    const bob = b.state === 'move' ? Math.abs(Math.sin(t * 8)) * 1.1 : 0
+    // tail: long and thin, curling up behind, a brush at the end
+    const tw = Math.sin(t * 2.2) * 1.2
+    const tail = out ? [[-5, -3], [-12, -1.8], [-19, -2.4]] : [[-5, -3], [-13, -3.4], [-17 + tw * 0.4, -11], [-13.4 + tw, -18]]
+    const tx = tail[tail.length - 1][0]
+    const ty = tail[tail.length - 1][1]
+    hair(c, tail.flat(), 2.5, FUR_D)
+    hair(c, tail.flat(), 1.6, BACK)
+    for (const [dx, dy, r] of [[0, 0, 2.2], [0.8, -2.4, 1.9], [1.8, -4.4, 1.3]] as const) ell(c, tx + (out ? dy : dx), ty + (out ? dx * 0.4 : dy), r, r, BACK, FUR_D)
+    // folded frog legs with long flat feet
+    for (const s of [-1, 1]) {
+      ell(c, s * 6.4, -4.4 + sag * 0.3, 4.4, 4, s < 0 ? BACK : FUR, FUR_D, s * 0.3)
+      hair(c, [s * 6, -1.2, s * 11 + 1, -0.9], 2.6, FUR_D)
+      hair(c, [s * 6, -1.3, s * 11 + 1, -1], 1.7, '#e4b48c')
+      for (const k of [-1.4, 0.4, 2]) ell(c, s * 11 + 1 + k, -0.8, 0.95, 0.8, '#f4cda8', '#8a5442')
+    }
+    // the lantern pole: raised to vanish, drawn back to fling, low to sweep
+    const hx = out ? 11 : wind ? -9 : fling ? 14 : sweep ? 14 : 11.4
+    const hy = out ? -3 : lift ? -19 : wind ? -15 : fling ? -10 : sweep ? -6 : -11 + br
+    const lx = hx + (out ? 7 : wind ? -6 : fling ? 8 : sweep ? 7 : 3.4)
+    const ly = hy + (out ? 0.4 : lift ? -11 : wind ? -8 : fling ? -2 : sweep ? 2 : -11)
+    const sway = out ? 0 : Math.sin(t * 3) * 0.12
+    const lit = !out && mood !== 'sleep'
+    const sx = lx + (out || sweep ? 1.4 : 0.6)
+    const sy = ly + (out || sweep ? 0.6 : 4.6)
+    // body: pear shape, cream belly
+    blob(c, () => {
+      c.moveTo(-7.4, -3.4)
+      c.quadraticCurveTo(-8.4, -12 + sag - bob, -4, -15 + sag - bob - br)
+      c.lineTo(4.4, -15 + sag - bob - br)
+      c.quadraticCurveTo(8.4, -11 + sag - bob, 7.2, -3.4)
+      c.quadraticCurveTo(0, -0.4, -7.4, -3.4)
+    }, FUR, shade(FUR_D, 1.6, -1.8))
+    blob(c, () => {
+      c.moveTo(-3.6, -13 + sag - bob)
+      c.lineTo(5, -13 + sag - bob)
+      c.quadraticCurveTo(6.6, -7, 4.6, -3)
+      c.lineTo(-3, -3)
+      c.quadraticCurveTo(-5, -8, -3.6, -13 + sag - bob)
+    }, CREAM)
+    // crimson work apron, gold hem, pocket with paper strips
+    poly(c, [-4.6, -10 + sag * 0.7 - bob, 6, -10 + sag * 0.7 - bob, 7, -2.4, -5, -2.4], '#c83648', '#5e1428')
+    hair(c, [-4.6, -3.4, 6.6, -3.4], 0.9, '#ffd05c')
+    poly(c, [-1.6, -7.6 + sag * 0.4, 3.6, -7.6 + sag * 0.4, 3.2, -4.4, -1.2, -4.4], '#e0586a', '#5e1428')
+    for (const [k, col] of [[-0.6, '#ffd05c'], [1, '#54c0b8'], [2.6, '#fff4dc']] as const) hair(c, [k, -7.4 + sag * 0.4, k + 0.4, -9.8 + sag * 0.4], 0.9, col)
+    hair(c, [-5, -14 + sag - bob, -4.4, -10 + sag * 0.7 - bob], 1, '#c83648')
+    hair(c, [5.4, -14 + sag - bob, 6, -10 + sag * 0.7 - bob], 1, '#c83648')
+    // far arm: on the belly, or thrown wide when it splits
+    const ax = lift ? -13 : out ? -10 : -7.6
+    const ay = lift ? -17 + Math.sin(t * 20) * 0.4 : out ? -2.4 : -6.4
+    hair(c, [-5.4, -12.4 + sag - bob, -9.6, lift ? -12 : -9 + sag * 0.6, ax, ay], 3, FUR_D)
+    hair(c, [-5.4, -12.4 + sag - bob, -9.6, lift ? -12 : -9 + sag * 0.6, ax, ay], 2, BACK)
+    const fingers = (x: number, y: number, up: number) => {
+      for (const k of [-1.6, 0, 1.6]) {
+        hair(c, [x, y, x + k * 1.1, y - 2.4 * up], 0.9, '#e4b48c')
+        ell(c, x + k * 1.2, y - 2.7 * up, 0.85, 0.8, '#ffdcb8', '#8a5442')
+      }
+    }
+    fingers(ax, ay, lift ? 1 : -0.8)
+    // head: wide, low, almost all eyes
+    c.save()
+    c.translate(0.8, -20 + sag * 1.7 - bob - br * 0.6)
+    c.rotate(out ? 0.14 : lift ? -0.08 : wind ? -0.12 : fling || sweep ? 0.1 : Math.sin(t * 1.4) * 0.04)
+    const tilt = out ? 3 : fury ? -0.8 : Math.sin(t * 5.2) > 0.9 ? 0.9 : 0
+    for (const s of [-1, 1]) {
+      poly(c, [s * 5, -5, s * 10, -11.4 + tilt, s * 14.4, -9.4 + tilt * 1.5, s * 13.4, -3.4 + tilt, s * 8, -0.6], s < 0 ? BACK : FUR, FUR_D)
+      poly(c, [s * 7, -4.4, s * 10.4, -9.4 + tilt, s * 12.8, -8 + tilt * 1.4, s * 12, -4 + tilt, s * 8.4, -2.2], '#f2a894')
+      hair(c, [s * 8, -4, s * 11.4, -7.6 + tilt * 1.2], 0.6, '#b8625a')
+    }
+    blob(c, () => {
+      c.moveTo(-10, 0.4)
+      c.quadraticCurveTo(-10, -8.4, 0, -8.6)
+      c.quadraticCurveTo(10, -8.4, 10, 0.4)
+      c.quadraticCurveTo(8, 6.6, 0, 6.8)
+      c.quadraticCurveTo(-8, 6.6, -10, 0.4)
+    }, FUR, shade(FUR_D, 1.4, -1.8))
+    for (const k of [-2, 0, 2]) poly(c, [k - 1.3, -7.8, k * 1.4, -11.2 - (k ? 0 : 1) + (out ? 1.6 : 0), k + 1.3, -7.8], BACK, FUR_D)
+    dab(c, 0, 4.4, 4.6, 2.2, CREAM)
+    // eyes: two huge amber discs; the shared eye draws the closed and dizzy ones on the dark socket
+    for (const s of [-1, 1]) {
+      const x = s * 4.9
+      ell(c, x, -0.8, 5, 5.1, '#4a2a24', '#2a1418')
+      if (out || mood === 'sleep') {
+        ell(c, x, -0.8, 4.3, 4.4, '#e8b48a')
+        eye(c, x, -0.8, 2.6, mood, t)
+        continue
+      }
+      ell(c, x, -0.8, 4.3, 4.4, fury ? '#ff7a3a' : '#f8a828')
+      ell(c, x, 0.6, 3.5, 2.8, fury ? '#ffc05a' : '#ffe07a')
+      const look = fling || sweep ? 1.2 : wind ? -0.8 : Math.sin(t * 0.9) * 0.5
+      const pr = mood === 'warn' ? 1.5 : mood === 'angry' ? 1.8 : 2.5
+      ell(c, x + look, -0.7, pr, pr * 1.1, '#241018')
+      dab(c, x + look - 1.1, -2.2, 1.1, 1, '#ffffff')
+      dab(c, x + look + 1, 0.7, 0.5, 0.5, '#fff4d0')
+      // upper lid: flat and friendly, only a little lower when cross
+      const lid = mood === 'angry' || mood === 'warn' ? 1.7 : (t * 0.37 + 0.1) % 1 < 0.035 ? 6 : 0.7
+      c.save()
+      c.beginPath()
+      c.ellipse(x, -0.8, 4.4, 4.5, 0, 0, Math.PI * 2)
+      c.clip()
+      c.fillStyle = BACK
+      c.fillRect(x - 5, -6, 10, lid)
+      c.restore()
+    }
+    ell(c, 0.4, 2.9, 1.3, 0.95, '#d87868', '#6a2a30')
+    if (out) mouth(c, 0.4, 5, 1.6, mood, t)
+    else if (mood === 'angry' || mood === 'warn') {
+      poly(c, [-2.4, 4.3, 3.2, 4.3, 2, 6.3, -1.2, 6.3], '#5a1a24')
+      for (const k of [-1.3, 2]) poly(c, [k - 0.5, 4.3, k + 0.6, 4.3, k, 5.5], '#ffffff')
+    } else hair(c, [-1.8, 4.4, -0.4, 5.2, 0.4, 4.6, 1.2, 5.2, 2.6, 4.4], 0.7, '#6a2a30')
+    c.restore()
+    // pole, star, near arm in front of it
+    const bx = hx - (lx - hx) * 0.7
+    const by = hy - (ly - hy) * 0.7
+    hair(c, [bx, by, lx, ly], 2.1, '#5a3c1c')
+    hair(c, [bx, by, lx, ly], 1.3, '#d8b45c')
+    c.save()
+    c.translate(sx, sy)
+    c.rotate(sway + (out ? 0.5 : fling ? 0.6 : 0))
+    if (!out) hair(c, [lx - sx, ly - sy, 0, -4], 0.6, '#5a3c1c')
+    if (lit) {
+      const r = lift || wind ? 11 + Math.sin(t * 14) : 8.6 + Math.sin(t * 3) * 0.5
+      dab(c, 0, 0, r, r, fury ? 'rgba(255,120,70,0.2)' : 'rgba(255,214,110,0.2)')
+      dab(c, 0, 0, r * 0.66, r * 0.66, fury ? 'rgba(255,150,80,0.26)' : 'rgba(255,230,150,0.26)')
+    }
+    for (const s of [-1, 1]) for (const q of [-0.6, 0.6]) hair(c, [s * 3, 3, s * 3.4 + q + Math.sin(t * 3.4 + s) * 0.6, 8.6], 0.8, s < 0 ? '#f0506a' : '#54c0b8')
+    const star = (r: number, fill: string, edge?: string) => {
+      const p: number[] = []
+      for (let k = 0; k < 10; k++) {
+        const an = -Math.PI / 2 + (k * Math.PI) / 5
+        p.push(Math.cos(an) * (k % 2 ? r * 0.48 : r), Math.sin(an) * (k % 2 ? r * 0.48 : r))
+      }
+      poly(c, p, fill, edge)
+    }
+    star(5.8, lit ? '#f0506a' : '#8a5a68', '#5a1430')
+    star(4, lit ? GLOW : '#a88a84')
+    dab(c, 0, 0, 1.3, 1.3, lit ? '#fffbe4' : '#c8b0a4')
+    c.restore()
+    hair(c, [5.4, -12.4 + sag - bob, (5.4 + hx) / 2 + 1.4, (hy - 11) / 2 + 2, hx, hy], 3.1, FUR_D)
+    hair(c, [5.4, -12.4 + sag - bob, (5.4 + hx) / 2 + 1.4, (hy - 11) / 2 + 2, hx, hy], 2.1, FUR)
+    for (const k of [-1.2, 0.2, 1.6]) ell(c, hx + k * 0.7, hy + k, 1.3, 0.8, '#ffdcb8', '#8a5442')
+    if (lift) for (let k = 0; k < 5; k++) {
+      const a = t * 2.4 + (k * Math.PI * 2) / 5
+      spark(c, Math.cos(a) * 17, -13 + Math.sin(a) * 9, 1.5 + (k % 2) * 0.6, a, GLOW)
+    }
+    aura(c, mood, t, out ? -9 : 9, -29 + sag, 10, -17 + sag, -9)
+  },
+  // The Seven-Headed Naga (Siem Reap): jade serpent of the temple causeway; a gold-bellied trunk on two coils, seven necks opening like a
+  // lotus, the middle head large with a gilded crest, six small ones round it; the tail with its gold leaf tip does the lashing
+  siemreap: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const air = b.y < b.floor - b.h - 2
+    const lash = on('swipe', 'attack')
+    const wind = on('swipe', 'warn')
+    const wide = on('squeeze', 'warn') || on('squeeze', 'attack')
+    const pray = on('rain', 'warn') || on('rain', 'attack')
+    const JADE = out ? '#7c9c8a' : '#3f9a78'
+    const LIGHT = out ? '#a4bcaa' : '#6cc89a'
+    const DEEP_J = '#123c3a'
+    const GOLD = fury && !out ? '#ff9c4a' : '#f4c452'
+    const GOLD_D = '#7a4a18'
+    const CREAM = '#fff0c4'
+    const br = Math.sin(t * 2.2) * 0.4
+    const sag = out ? 5 : air ? 1.5 : 0
+    // tail: at rest it curls on the left; it rises before the lash and sweeps out in front
+    const tw = Math.sin(t * 2) * 1.2
+    const tail = lash ? [[-13, -4], [0, -1.4], [15, -2], [25, -4.4]] : wind ? [[-8, -4], [-17, -7], [-19, -17 + Math.sin(t * 20) * 0.5], [-13, -24]] : out ? [[-8, -3], [-15, -2], [-22, -1.8]] : [[-8, -4], [-16, -3.4], [-20 + tw * 0.4, -9], [-17 + tw, -14]]
+    const TT = tubeOf(tail, lash ? [0.8, 3.2, 1] : [3.4, 2.6, 1])
+    const drawTail = () => {
+      blob(c, () => tubePath(c, TT), JADE, shade(DEEP_J, 1, -1.2))
+      const n = TT.P.length
+      for (let i = 2; i < n - 2; i += 3) dab(c, TT.P[i][0] + TT.N[i][0] * 0.6, TT.P[i][1] + TT.N[i][1] * 0.6, 0.8, 0.6, LIGHT)
+      const [ex, ey] = TT.P[n - 1]
+      const [px, py] = TT.P[n - 3]
+      const a = Math.atan2(ey - py, ex - px)
+      c.save()
+      c.translate(ex, ey)
+      c.rotate(a)
+      poly(c, [-1, 0, 1.6, -3, 7.4, 0, 1.6, 3], GOLD, GOLD_D)
+      poly(c, [0, 0, 2, -1.2, 5.4, 0, 2, 1.2], CREAM)
+      c.restore()
+    }
+    if (!lash) drawTail()
+    // two coils on the ground
+    const coil = (x: number, y: number, rx: number, ry: number) => {
+      ell(c, x, y, rx, ry, JADE, DEEP_J)
+      dab(c, x - rx * 0.2, y - ry * 0.45, rx * 0.62, ry * 0.26, LIGHT)
+      for (let k = -3; k <= 3; k++) poly(c, [x + k * rx * 0.25 - 1.1, y + ry * 0.3, x + k * rx * 0.25, y - ry * 0.12, x + k * rx * 0.25 + 1.1, y + ry * 0.3, x + k * rx * 0.25, y + ry * 0.66], k % 2 ? GOLD : '#2a7a62')
+    }
+    if (!air) {
+      coil(0, -3.4, 14, 3.6)
+      coil(1, -8, 10.4, 3.6)
+    } else coil(0, -5, 9, 4)
+    // hood behind the necks: a lotus-petal fan, opened wide for the light curtains
+    const spread = out ? 0.7 : wide ? 0.62 : air ? 0.32 : 0.47 + Math.sin(t * 1.6) * 0.014
+    const cx = 1
+    const cy = -13 + sag * 0.6
+    const head = (k: number) => {
+      const i = k - 3
+      const a = -Math.PI / 2 + i * spread + (out ? Math.sin(t * 2 + k * 2) * 0.05 : 0)
+      const r = (i === 0 ? 13.4 : Math.abs(i) === 1 ? 21.5 : Math.abs(i) === 2 ? 17.4 : 15) - (out ? 2 : 0) + (pray ? 1.2 : 0) + Math.sin(t * 2.6 + k * 0.9) * 0.5
+      return [cx + Math.cos(a) * r * 1.12, cy + Math.sin(a) * r + (out ? 3.4 : 0), a] as const
+    }
+    const H = [0, 1, 2, 3, 4, 5, 6].map(head)
+    for (const k of [0, 6, 1, 5, 2, 4]) {
+      const [x, y, a] = H[k]
+      const [nx, ny] = [-Math.sin(a), Math.cos(a)]
+      poly(c, [cx - nx * 2, cy - ny * 2 + 4, x - nx * 5.2 - Math.cos(a) * 3, y - ny * 5.2 - Math.sin(a) * 3, x + Math.cos(a) * 5.6, y + Math.sin(a) * 5.6, x + nx * 5.2 - Math.cos(a) * 3, y + ny * 5.2 - Math.sin(a) * 3, cx + nx * 2, cy + ny * 2 + 4], k % 2 ? '#2a7a62' : '#33886c', DEEP_J)
+      hair(c, [cx, cy + 2, x + Math.cos(a) * 3.6, y + Math.sin(a) * 3.6], 0.8, GOLD)
+    }
+    // trunk with gold belly plates
+    blob(c, () => {
+      c.moveTo(-7, -8)
+      c.quadraticCurveTo(-8.4, -15 + sag * 0.6 - br, -5, -20 + sag)
+      c.lineTo(7, -20 + sag)
+      c.quadraticCurveTo(10.4, -15 + sag * 0.6 - br, 9, -8)
+      c.quadraticCurveTo(1, -5.4, -7, -8)
+    }, JADE, shade(DEEP_J, 1.6, -1.8))
+    for (let k = 0; k < 4; k++) {
+      const y = -9 - k * 3 + sag * (k / 5)
+      const q = 4.6 - Math.abs(k - 1) * 0.4
+      poly(c, [1 - q, y - 2, 1 + q, y - 2, 1 + q * 0.9, y + 0.6, 1, y + 1.5, 1 - q * 0.9, y + 0.6], k % 2 ? '#ffe09a' : GOLD, GOLD_D)
+    }
+    // six side heads: small, each looks its own way, with a gilded comb
+    for (const k of [0, 6, 1, 5, 2, 4]) {
+      const [x, y] = H[k]
+      const s = k < 3 ? -1 : 1
+      const nod = out ? 0.5 * s : Math.sin(t * 2.2 + k * 1.3) * 0.12
+      c.save()
+      c.translate(x, y)
+      c.rotate(nod)
+      poly(c, [-2.2, -2.6, -s * 0.8, -6.4, 2.2, -2.6], GOLD, GOLD_D)
+      ell(c, 0, 0, 3.7, 3.2, JADE, DEEP_J)
+      ell(c, s * 2.2, 0.9, 2.5, 1.8, LIGHT, DEEP_J)
+      dab(c, -s * 1, -1.7, 1.4, 0.6, 'rgba(220,255,226,0.6)')
+      if (out) hair(c, [s * 0.1, -1.2, s * 1.6, -0.6], 0.8, '#0e2a2c')
+      else {
+        ell(c, s * 0.8, -0.9, 1.2, 1.2, '#fff8da')
+        dab(c, s * 1.1, -0.8, 0.62, 0.75, '#1a1c28')
+      }
+      if (mood === 'angry' || mood === 'warn') {
+        poly(c, [s * 1.4, 1.6, s * 4.2, 1.2, s * 3.4, 3.2, s * 1.8, 3], '#7a1c2c')
+        poly(c, [s * 3.2, 1.3, s * 3.8, 1.3, s * 3.5, 2.5], '#ffffff')
+      } else hair(c, [s * 1.2, 1.8, s * 3.8, 1.5], 0.6, '#0e2a2c')
+      if (!out && (t * 0.5 + k * 0.143) % 1 < 0.13) hair(c, [s * 4.4, 1.6, s * 6.4, 1.8, s * 7.4, 1.2], 0.6, '#e8465a')
+      c.restore()
+    }
+    // the great head
+    {
+      const [x, y] = [H[3][0] + (out ? 1.4 : 0), H[3][1] + (out ? 3 : 0)]
+      c.save()
+      c.translate(x, y)
+      c.rotate(out ? 0.16 : pray ? -0.12 : lash ? 0.1 : Math.sin(t * 1.5) * 0.03)
+      // crest of five gilded flames
+      for (const [q, h] of [[-5, 6], [5, 6], [-2.7, 9], [2.7, 9], [0, 12.4]] as const) {
+        poly(c, [q - 2.4, -4, q * 1.3 - 0.4, -4.6 - h * 0.6, q * 1.24, -4 - h, q * 1.1 + 1.5, -4.6 - h * 0.5, q + 2.4, -4], GOLD, GOLD_D)
+        dab(c, q * 1.12, -5 - h * 0.32, 0.8, h * 0.16, '#fff4c4')
+      }
+      blob(c, () => {
+        c.moveTo(-8, -1)
+        c.quadraticCurveTo(-7.6, -6.6, 0, -6.8)
+        c.quadraticCurveTo(7.6, -6.6, 8, -1)
+        c.quadraticCurveTo(8.2, 3.4, 4.4, 5.6)
+        c.quadraticCurveTo(0, 7.6, -4.4, 5.6)
+        c.quadraticCurveTo(-8.2, 3.4, -8, -1)
+      }, JADE, shade(DEEP_J, 1.4, -1.8))
+      poly(c, [-6.6, -4.4, 0, -6, 6.6, -4.4, 0, -3.2], GOLD, GOLD_D)
+      ell(c, 0, -4.7, 1.4, 1.3, fury ? '#ff5a3a' : '#e0405a', '#5a1428')
+      dab(c, -0.4, -5.1, 0.5, 0.4, '#ffd8dc')
+      ell(c, 0.4, 3, 5, 3, LIGHT, DEEP_J)
+      for (const s of [-1, 1]) {
+        dab(c, 0.4 + s * 1.5, 1.4, 0.5, 0.4, '#123c3a')
+        poly(c, [s * 7.4, 0, s * 11, -2.4, s * 10.4, 0.6, s * 11.4, 2.4, s * 7, 3], GOLD, GOLD_D)
+        if (fury && !out) dab(c, s * 3.6, -1, 3, 2.6, 'rgba(255,190,70,0.5)')
+        eye(c, s * 3.6, -1, 2.1, mood, t)
+      }
+      if (out) mouth(c, 0.4, 4, 1.8, mood, t)
+      else if (mood === 'angry' || mood === 'warn') {
+        poly(c, [-3.2, 3, 4, 3, 2.8, 5.8, -2, 5.8], '#7a1c2c')
+        for (const q of [-2, 2.8]) poly(c, [q - 0.7, 3, q + 0.7, 3, q, 5], '#ffffff')
+        hair(c, [0.4, 5, 0.6, 7.6, -0.6, 9], 0.8, '#e8465a')
+        hair(c, [0.6, 7.6, 1.8, 9], 0.8, '#e8465a')
+      } else hair(c, [-2.8, 3.6, 0.4, 4.8, 3.6, 3.6], 0.8, '#123c3a')
+      c.restore()
+      if (pray) for (let k = 0; k < 6; k++) {
+        const a = t * 1.8 + (k * Math.PI) / 3
+        spark(c, x + Math.cos(a) * 12, y - 12 + Math.sin(a) * 4, 1.3 + (k % 2) * 0.5, a, GOLD)
+      }
+      if (wide) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) hair(c, [s * (20 + k * 2.4), -20 + k * 1.4, s * (22 + k * 2.4), -12, s * (20 + k * 2.4), -4 - k], 1, `rgba(255,230,140,${(0.75 - k * 0.22).toFixed(2)})`)
+      aura(c, mood, t, x + (out ? -9 : 8), y - 10, x + 11, y + 3, x - 11)
+    }
+    if (lash) drawTail()
+  },
 }
 
 /** yerden çıkarken toprak değil sıcak su kabaran şehirler */
@@ -17058,7 +18415,20 @@ function zzz(c: Ctx, x: number, y: number, t: number) {
  * dalış işaretinde nabız atar (düşeceği yer: oynanış işareti, eskisi gibi koyu).
  */
 function groundShadow(c: Ctx, b: Boss, t: number, fade: number) {
+  if (TWIN) return
   const lift = Math.max(0, b.floor - b.h - b.y)
+  // İkizler: gerçeği ele veren tek işaret gölgesidir, havada da yerde de geniş ve koyu durur
+  if (b.move === 'decoy' && b.twinFrom) {
+    c.fillStyle = `rgba(22,10,36,${(0.26 * fade).toFixed(3)})`
+    c.beginPath()
+    c.ellipse(b.w * 0.12, lift + 1, b.w * 1.15, 5, 0, 0, Math.PI * 2)
+    c.fill()
+    c.fillStyle = `rgba(22,10,36,${(0.5 * fade).toFixed(3)})`
+    c.beginPath()
+    c.ellipse(b.w * 0.08, lift + 0.8, b.w * 0.95, 3.6, 0, 0, Math.PI * 2)
+    c.fill()
+    return
+  }
   const k = 1 / (1 + lift / 46)
   // dalışta gölge oynanış işaretidir: yükseklikle küçülmez (eski boyu ve koyuluğu), işarette nabız atar
   const dive = b.move === 'dive' && (b.state === 'warn' || b.state === 'attack' || b.state === 'move')
@@ -17132,6 +18502,19 @@ interface Fx {
 
 const smooth = (u: number) => u * u * (3 - 2 * u)
 
+/** İkizler hamlesinin sahtesi çiziliyor: yerde gölgesi yok */
+let TWIN = false
+
+/** İkizler hamlesinin sahtesi: aynı gövde, gölgesiz; kusuru, oyuncuya sırtını dönüp ters yöne bakmasıdır */
+export function drawTwin(c: Ctx, city: CityKey, b: Boss, x: number, y: number, sc: number, t: number, detail: boolean, still: boolean): void {
+  TWIN = true
+  try {
+    drawBoss(c, city, b, x, y, sc, t, detail, still, { dir: b.dir > 0 ? -1 : 1, yaw: 0 })
+  } finally {
+    TWIN = false
+  }
+}
+
 /** öfke çatlakları: şehir adından türeyen sabit üç kırık çizgi (gövde kutusuna göre) */
 function furyCracks(o: Ctx, city: string, b: Boss, t: number) {
   let h = 7
@@ -17158,6 +18541,47 @@ function furyCracks(o: Ctx, city: string, b: Boss, t: number) {
       o.stroke()
     }
   }
+}
+
+/** bu karede çizilen yön ve dönüş açısı (`drawBoss` girişte yazar; facing.ts) */
+let FACE = 1
+let YAW = 0
+/** dönüşte kullanılan ikinci ara tuval */
+let turnCv: HTMLCanvasElement | null = null
+
+/**
+ * Dönen gövde: ara tuvaldeki boyanmış gövdeyi dikey şeritlerle bir silindirin yüzeyindeymiş gibi kaydırır (`BOSS_SHAPE`):
+ * yüz ortaya gelir, arka yan toplanır, siluet biraz daralır. (ox: gövde ekseni, r: yarı genişlik, ekran pikseli)
+ */
+function turnBody(src: HTMLCanvasElement, w: number, h: number, ox: number, r: number, dir: number, yaw: number): HTMLCanvasElement {
+  turnCv ??= document.createElement('canvas')
+  if (turnCv.width < w || turnCv.height < h) {
+    turnCv.width = Math.max(turnCv.width, w)
+    turnCv.height = Math.max(turnCv.height, h)
+  }
+  const o = turnCv.getContext('2d')
+  if (!o) return src
+  o.clearRect(0, 0, w, h)
+  const wide = 1 + BOSS_WIDE * yaw
+  const at = (x: number) => {
+    const u = ((x - ox) / r) * dir
+    return Math.round(ox + (u + (warpUnit(BOSS_SHAPE, u) - u) * yaw) * wide * r * dir)
+  }
+  const step = Math.max(2, Math.ceil(w / 72))
+  let from = 0
+  let left = at(0)
+  for (let x = step; ; x += step) {
+    const x1 = Math.min(w, x)
+    const right = at(x1)
+    // hedef kenarlar tam piksel ve ortak: şeritler arasında dikiş kalmaz
+    if (right > left) {
+      o.drawImage(src, from, 0, x1 - from, h, left, 0, right - left, h)
+      from = x1
+      left = right
+    }
+    if (x1 >= w) break
+  }
+  return turnCv
 }
 
 /**
@@ -17192,7 +18616,7 @@ function paintBody(c: Ctx, city: CityKey, b: Boss, mood: Mood, t: number, flash:
         PAINT[city](o, b, mood, t)
         // ortak katmanlar siluetin içinde kalır (source-atop). Ekranın sol üstünden ılık ışık, sağ yanda serin gölge
         o.globalCompositeOperation = 'source-atop'
-        const side = b.dir
+        const side = FACE
         const W = b.w * 1.4
         const H = b.h * 1.3
         o.fillStyle = 'rgba(255,238,200,0.075)'
@@ -17214,20 +18638,21 @@ function paintBody(c: Ctx, city: CityKey, b: Boss, mood: Mood, t: number, flash:
           o.fillRect(0, 0, w, h)
         }
         o.globalCompositeOperation = 'source-over'
+        const src = YAW > 0.01 ? turnBody(flashCv, w, h, ox, b.w * 0.56 * Math.hypot(m.a, m.b), FACE, YAW) : flashCv
         c.save()
         c.setTransform(1, 0, 0, 1, 0, 0)
         const dx0 = Math.round(m.e - ox)
         const dy0 = Math.round(m.f - oy)
-        if (Math.abs(fx.a1) + Math.abs(fx.a2) < 0.12) c.drawImage(flashCv, 0, 0, w, h, dx0, dy0, w, h)
+        if (Math.abs(fx.a1) + Math.abs(fx.a2) < 0.12) c.drawImage(src, 0, 0, w, h, dx0, dy0, w, h)
         else {
           // omurga: tabandan (u = 0) tepeye (u = 1) artan kayma; baş bölgesi ayrıca öne ya da oyuncuya eğilir
           const bodyH = b.h * 1.2 * s
-          const dir = b.dir
+          const dir = FACE
           const step = 2
           for (let y = 0; y < h; y += step) {
             const u = Math.min(1, Math.max(0, (oy - (y + step / 2)) / bodyH))
             const off = (fx.a1 * Math.pow(u, 1.6) + fx.a2 * smooth(Math.min(1, Math.max(0, (u - 0.5) / 0.5)))) * dir * s
-            c.drawImage(flashCv, 0, y, w, Math.min(step, h - y), dx0 + Math.round(off), dy0 + y, w, Math.min(step, h - y))
+            c.drawImage(src, 0, y, w, Math.min(step, h - y), dx0 + Math.round(off), dy0 + y, w, Math.min(step, h - y))
           }
         }
         c.restore()
@@ -17241,21 +18666,24 @@ function paintBody(c: Ctx, city: CityKey, b: Boss, mood: Mood, t: number, flash:
 /**
  * Boss'u ekran pikselinde çizer. (x, y): gövde kutusunun taban ortası, sc: bir dünya pikseli kaç ekran pikseli.
  */
-export function drawBoss(c: Ctx, city: CityKey, b: Boss, x: number, y: number, sc: number, t: number, detail = true, still = false): void {
+export function drawBoss(c: Ctx, city: CityKey, b: Boss, x: number, y: number, sc: number, t: number, detail = true, still = false, facing?: Facing): void {
   c.save()
   c.translate(x, y)
   c.scale(sc, sc)
   c.lineJoin = 'round'
   setInkWidth(BODY_INK)
   const wasSoft = setSoft(true)
-  LIT = b.dir
-  GAZE = still ? 0 : (b.look ?? 0) * b.dir
+  FACE = facing?.dir ?? b.dir
+  YAW = facing?.yaw ?? 0
+  LIT = FACE
+  GAZE = still ? 0 : (b.look ?? 0) * FACE
   relief = detail
   try {
     paintBoss(c, city, b, still ? 0 : t, still)
   } finally {
     relief = true
     LIT = 1
+    YAW = 0
     GAZE = 0
     setSoft(wasSoft)
     setInkWidth(3.2)
@@ -17281,6 +18709,9 @@ const WINDUP: Partial<Record<Boss['move'], { back: number; rise: number; crouch:
   swipe: { back: 3.6, rise: 0.02, crouch: 0.6 },
   rain: { back: 1.2, rise: 0.09, crouch: 0 },
   quake: { back: 1.6, rise: 0.08, crouch: 0.2 },
+  dive: { back: 2.6, rise: 0.05, crouch: 0.5 },
+  decoy: { back: 0.8, rise: 0.1, crouch: 0 },
+  squeeze: { back: 2.2, rise: 0.1, crouch: 0 },
   shield: { back: 1, rise: 0.08, crouch: 0 },
   summon: { back: 1.2, rise: 0.08, crouch: 0 },
 }
@@ -17308,8 +18739,8 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
   const fury = !!b.furious
   // öfkede soluk hızlanır
   const tb = fury ? t * 1.55 : t
-  const fwdLook = still ? 0 : (b.look ?? 0) * b.dir
-  const mv = still ? 0 : (b.lean ?? 0) * b.dir
+  const fwdLook = still ? 0 : (b.look ?? 0) * FACE
+  const mv = still ? 0 : (b.lean ?? 0) * FACE
   switch (b.state) {
     case 'sleep': {
       // derin, yavaş nefes; baş öne düşer
@@ -17337,19 +18768,18 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
       break
     }
     case 'warn': {
-      // gerilme: saldırıya yaklaştıkça daha çok çöker, daha çok titrer; hamleye göre geriye yaslanır, uzar ya da çömelir
+      // toplanma: işaretin ilk üçte birinde belirgin geri çekilir (uzaktan okunur), sonra gerilim artar, son 0,14 sn'de yay gibi kurulur
       const k = clamp01(since / (since + Math.max(b.timer, 0.001)))
-      const wu = WINDUP[b.move]
-      if (!still) c.translate(Math.sin(t * (fury ? 58 : 46)) * (0.45 + 0.5 * k), 0)
-      syk = 0.965 - 0.06 * k + Math.sin(t * 23) * 0.012
-      sxk = 1.03 + 0.045 * k
-      if (wu) {
-        syk += wu.rise * k - 0.05 * wu.crouch * k
-        sxk += 0.03 * wu.crouch * k
-        a1 = -wu.back * k
-      } else a1 = -1.4 * k
+      const wu = WINDUP[b.move] ?? { back: 1.4, rise: 0, crouch: 0.3 }
+      const first = 1 - Math.pow(1 - clamp01(k / 0.35), 3)
+      const coil = clamp01(1 - b.timer / 0.14)
+      const amt = 0.7 * first + 0.3 * k + 0.2 * coil
+      if (!still) c.translate(Math.sin(t * (fury ? 58 : 46)) * (0.2 + 0.8 * k * k) - FACE * 0.6 * wu.back * amt, 0)
+      syk = 0.985 - 0.05 * amt + wu.rise * amt - 0.045 * wu.crouch * amt + Math.sin(t * 23) * 0.01 * k
+      sxk = 1.015 + 0.035 * amt - 0.35 * wu.rise * amt + 0.03 * wu.crouch * amt
+      a1 = -1.3 * wu.back * amt
       a2 = fwdLook * 1.8
-      if (b.move === 'charge' || b.move === 'throw' || b.move === 'volley') lean = -(0.02 + 0.05 * k)
+      if (b.move === 'charge' || b.move === 'throw' || b.move === 'volley' || b.move === 'lunge' || b.move === 'swipe') lean = -0.075 * amt
       break
     }
     case 'attack': {
@@ -17402,24 +18832,42 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
         syk = 1.04 - 0.02 * strain
         a1 = 1.8 + 0.5 * strain
         a2 = 1
+      } else if (b.move === 'throw' || b.move === 'volley') {
+        // atış: gövde kırbaç gibi öne savrulur, uzar, sönümlenerek toparlanır
+        const whip = snap * Math.cos(since * 11)
+        syk = 1 + 0.06 * snap
+        sxk = 1 + 0.05 * whip
+        lean = 0.1 * whip
+        a1 = 5 * whip
+        a2 = 1.6 * snap
+      } else if (b.move === 'burrow') {
+        // yerden fırlar: önce uzar, sonra yaylanıp oturur
+        const pop = Math.exp(-since * 6) * Math.cos(since * 17)
+        syk = 1 + 0.15 * pop
+        sxk = 1 - 0.08 * pop
+        a1 = 1.6 * pop
       } else {
+        // yağmur, sarsıntı, çağrı, perde: kollarını indirir gibi bir an çöker, sonra uğraşarak nabız gibi atar
         const p = Math.sin(t * 13)
-        syk = 1 + 0.03 * p
-        sxk = 1 - 0.02 * p
+        syk = 1 + 0.03 * p - 0.09 * snap
+        sxk = 1 - 0.02 * p + 0.06 * snap
         lean = 0.03
-        a1 = 1.4 * Math.exp(-since * 4)
+        a1 = 3 * snap
       }
       break
     }
     case 'tired': {
       // soluk soluğa: önce çöker, yalpalar; kalkmasına az kala toparlanmaya başlar (basma penceresi kapanıyor)
       const sink = clamp01(((b.span ?? 2) - b.timer) / 0.22) * (0.45 + 0.55 * clamp01(b.timer / 0.35))
-      sxk = 1 + 0.085 * sink
-      syk = 1 - 0.105 * sink + Math.sin(t * 11) * 0.026
-      c.rotate(Math.sin(t * 3.2) * 0.05)
+      // soluma: hızlı çeker, yavaş verir; bütün gövde yana sallanır
+      const pant = Math.sin(t * 8.4 + 0.5 * Math.sin(t * 8.4))
+      sxk = 1 + 0.08 * sink - 0.022 * pant
+      syk = 1 - 0.09 * sink + pant * 0.042
+      if (!still) c.translate(Math.sin(t * 2.7) * 1.2 * sink, 0)
+      c.rotate(Math.sin(t * 2.7) * 0.075 * (0.4 + 0.6 * sink))
       // saldırının devamı: öne doğru sönümlü sallanma, sonra baş öne sarkar ve yalpalar
       a1 = 1.6 * sink + 3.4 * Math.exp(-since * 5) * Math.cos(since * 13)
-      a2 = 2.8 * clamp01(since / 0.35) * (0.4 + 0.6 * sink) + Math.sin(t * 3.2) * 0.9
+      a2 = 2.8 * clamp01(since / 0.35) * (0.4 + 0.6 * sink) + Math.sin(t * 2.7 - 0.7) * 1.5
       break
     }
     case 'hurt': {
@@ -17432,6 +18880,20 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
       if (!flash && Math.floor(t * 14) % 2) c.globalAlpha = 0.72
       a1 = -5.5 * Math.exp(-hit * 5) * (1 - 0.35 * Math.cos(hit * 18))
       a2 = -2.4 * Math.exp(-hit * 6)
+      if (!still) {
+        // darbe geriye iter (yalnız çizim), sarsar; sonra yerine döner
+        const back = Math.sin(clamp01(hit / 0.12) * Math.PI * 0.5) * (1 - smooth(clamp01((hit - 0.35) / 0.55)))
+        c.translate(-FACE * 6 * back + Math.sin(t * 74) * 1.7 * Math.exp(-hit * 6), 0)
+        // öfkelenme anı: sarsıntının ardından dikilip titreyerek kabarır
+        const rage = b.rageT === undefined ? 0 : Math.sin(clamp01((b.rageT - 0.28) / 0.6) * Math.PI)
+        if (rage > 0) {
+          syk += 0.17 * rage
+          sxk += 0.05 * rage
+          a1 -= 3.2 * rage
+          c.globalAlpha = 1
+          c.translate(Math.sin(t * 60) * 1.3 * rage, 0)
+        }
+      }
       break
     }
     case 'down': {
@@ -17439,17 +18901,28 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
       const pop = b.timer < 0.16 ? Math.sin((b.timer / 0.16) * Math.PI) : 0
       flash = !still && b.timer < 0.22 ? 1 - b.timer / 0.22 : 0
       c.globalAlpha = 1 - gone * gone
-      if (!still) c.rotate(gone * 1.2 * b.dir)
+      if (!still) c.rotate(gone * 1.2 * FACE)
       sxk = syk = 1 - gone * 0.5 + pop * 0.16
       c.translate(0, -gone * 14)
       break
     }
   }
+  // vuruş anı: yere inen ya da duvara toslayan gövde ezilir, sönümlenerek geri yaylanır (sonraki işarete ve yorgunluğa taşar)
+  if (!still && b.landT !== undefined && b.landT < 0.7 && b.state !== 'hurt' && b.state !== 'down') {
+    const q = Math.exp(-6.5 * b.landT) * Math.cos(b.landT * 20)
+    syk *= 1 - 0.16 * q
+    sxk *= 1 + 0.12 * q
+    if (b.move === 'charge') a1 -= 4.5 * q
+  }
+  if (b.state !== 'hurt' && b.state !== 'down') {
+    syk = Math.min(1.15, Math.max(0.8, syk))
+    sxk = Math.min(1.18, Math.max(0.88, sxk))
+  }
   if (still) a1 = a2 = 0
   const cap = b.w * 0.3
   a1 = Math.max(-cap, Math.min(cap, a1))
   a2 = Math.max(-cap, Math.min(cap, a2))
-  c.scale(b.dir, 1)
+  c.scale(FACE, 1)
   if (lean) c.rotate(lean)
   // gövde kutusundan biraz büyük çizilir: heybetli dursun
   c.scale(sxk * 1.12, syk * 1.12)
@@ -17462,8 +18935,8 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
   if (b.state === 'down') {
     burst(c, b, b.timer)
     c.globalAlpha = Math.max(0, 1 - gone * gone * gone)
-    whiteFlag(c, -b.dir * b.w * 0.3, top * 0.7 - gone * 8, t, Math.min(1, b.timer / 0.18))
+    whiteFlag(c, -FACE * b.w * 0.3, top * 0.7 - gone * 8, t, Math.min(1, b.timer / 0.18))
     c.globalAlpha = 1
   }
-  if (b.state === 'sleep') zzz(c, b.dir * 6, top - 3, t)
+  if (b.state === 'sleep') zzz(c, FACE * 6, top - 3, t)
 }

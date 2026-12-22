@@ -5,7 +5,6 @@ import { HEAD_LEAD, HIP_LAG, T_AF, T_ALL, TURN_A, TURN_F, newChain, restChain, s
  * The spine-like turn: the head crosses the front before the chest, the chest before the hips, and everything settles.
  * The chest timeline is the one heroAnim runs (run turn: the front window is skipped; slow turn: it is shown).
  */
-const NARROW = 0.38
 
 interface Trace {
   cross: { head: number; chest: number; hips: number }
@@ -26,10 +25,9 @@ function simulate(hz: number, front: boolean, still = false, seconds = 0.7): Tra
     const tt = i * dt
     // run turn: after the first phase the timeline jumps over the front window, as heroAnim does
     const turnT = front || tt < TURN_A ? tt : T_AF + (tt - TURN_A)
-    const inFront = front && turnT >= TURN_A && turnT < T_AF
     const o = turnT < T_AF ? 1 : -1
-    const yaw = inFront ? 0 : 1 - Math.abs(sigmaAt(front ? turnT : turnT - (turnT >= T_AF ? TURN_F : 0), 1, front))
-    stepChain(ch, dt, o, yaw, inFront, front, turnT, NARROW, 0, still)
+    const yaw = 1 - Math.abs(sigmaAt(front ? turnT : turnT - (turnT >= T_AF ? TURN_F : 0), 1, front))
+    stepChain(ch, dt, o, yaw, front, turnT, 0, still)
     if (cross.head < 0 && ch.sh <= 0) cross.head = tt
     if (cross.chest < 0 && ch.sc <= 0) cross.chest = tt
     if (cross.hips < 0 && ch.sp <= 0) cross.hips = tt
@@ -55,7 +53,7 @@ describe('turn chain: the head leads, the hips trail', () => {
     }
   }
 
-  it('settles on the new direction: head, chest and hips all face it, mirrors and scales are back to 1', () => {
+  it('settles on the new direction: head, chest and hips all face it, nothing stays mirrored', () => {
     for (const hz of [30, 60, 144]) {
       for (const front of [false, true]) {
         const { end } = simulate(hz, front)
@@ -64,8 +62,6 @@ describe('turn chain: the head leads, the hips trail', () => {
         expect(end.sp).toBeCloseTo(-1, 2)
         expect(end.hy).toBeLessThan(0.02)
         expect(end.py).toBeLessThan(0.02)
-        expect(end.hk).toBeCloseTo(1, 2)
-        expect(end.pk).toBeCloseTo(1, 2)
         // facing left: nothing is mirrored against the (left-facing) chest
         expect(end.hm).toBe(false)
         expect(end.pm).toBe(false)
@@ -113,7 +109,7 @@ describe('turn chain: the head leads, the hips trail', () => {
         tsv += (-15 * 15 * tsp - 2 * 0.38 * 15 * tsv) * (dt / 3)
         tsp += tsv * (dt / 3)
       }
-      stepChain(ch, dt, 1, 0, false, true, 9, NARROW, tsp, false)
+      stepChain(ch, dt, 1, 0, true, 9, tsp, false)
       if (firstArm < 0 && Math.abs(ch.aq) > 0.1) firstArm = i
       if (firstTail < 0 && Math.abs(ch.tq) > 0.1) firstTail = i
     }
@@ -132,10 +128,10 @@ describe('turn chain: the head leads, the hips trail', () => {
     let turnT = 0
     for (let i = 0; i < 4; i++) {
       turnT += dt
-      stepChain(ch, dt, 1, 1 - Math.abs(sigmaAt(turnT, 1)), false, true, turnT, NARROW, 0, false)
+      stepChain(ch, dt, 1, 1 - Math.abs(sigmaAt(turnT, 1)), true, turnT, 0, false)
     }
-    for (let i = 0; i < 60; i++) stepChain(ch, dt, 1, 0, false, true, 9, NARROW, 0, false)
-    for (const v of [ch.sh, ch.sc, ch.sp, ch.hy, ch.py, ch.hk, ch.pk]) expect(Number.isFinite(v)).toBe(true)
+    for (let i = 0; i < 60; i++) stepChain(ch, dt, 1, 0, true, 9, 0, false)
+    for (const v of [ch.sh, ch.sc, ch.sp, ch.hy, ch.py]) expect(Number.isFinite(v)).toBe(true)
     expect(ch.sh).toBeCloseTo(1, 2)
     expect(ch.sp).toBeCloseTo(1, 2)
   })

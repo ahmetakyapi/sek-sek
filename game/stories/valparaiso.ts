@@ -9,7 +9,7 @@ export const STORY_VALPARAISO: Record<string, Talk> = {
       [['Alfajoru tepelere neden dağıttın?', 'Why did you scatter alfajores on the hills?'], ['Kabin yavaş çıkar, insan acıkır. Biri terasta, biri Cerro Alegre’nin çatısında, biri mirador’da bekliyor. Bulan benim adıma yer.', 'The cabin climbs slowly and people get hungry. One waits on the terrace, one on a roof of Cerro Alegre, one at the lookout. Whoever finds it eats it in my name.']],
       [['Kabinler neden çift çalışır?', 'Why do the cabins work in pairs?'], ['Biri yukarı çıkarken öbürü iner; ağırlıkları birbirini tutar. Bizim kabin tek, ama düşünce aynı: çıkan inmeyi, inen çıkmayı hatırlar.', 'One climbs while the other descends, and their weights hold each other. Ours runs alone, but the idea is the same: the one that goes up remembers coming down, and the one that comes down remembers going up.']],
     ],
-    [['Nicanor’un sözü', 'Nicanor’s saying'], ['Kabine bin, sayaç dolsun; acele eden yarı yolda kalır, alfajor ise yarısını bile yemez.', 'Board the cabin and let the count fill; whoever hurries is left halfway, and an alfajor is never eaten by halves.']],
+    [['Nicanor’un sözü', 'Nicanor’s saying'], ['Kabine bin, sayacın dolmasını bekle; alfajorunu da yarı yolda bitirme.', 'Board the cabin and let the count fill; and don’t finish your alfajor halfway up.']],
   ),
   'Muralista Marisol Teyze': talk(
     ['Ben Marisol. Cerro Alegre’nin duvarlarını kırk yıldır boyarım; yağmur siler, ben yeniden yazarım.', 'I’m Marisol. I have painted the walls of Cerro Alegre for forty years; the rain wipes them and I write them again.'],

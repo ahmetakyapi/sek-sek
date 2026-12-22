@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOSS, BOSSES, bossCues, bossPull, bossZone, swipeDouble, swipeReach, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
+import { BOSS, BOSSES, bossCues, bossPull, bossTwins, bossZone, popTwin, squeezeCurtains, swipeDouble, swipeReach, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
 import { LEVELS } from '../game/levels'
 import type { Projectile } from '../game/sim'
 import type { CityKey } from '../game/types'
@@ -973,7 +973,7 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
   })
 
   it('işaret hiçbir zaman kısalmaz ve yorgunluk alt sınırı korunur (yeni hamleler dahil)', () => {
-    for (const move of ['lunge', 'pull', 'swipe', 'crush', 'sweep', 'rain', 'quake', 'teleport'] as const) {
+    for (const move of ['lunge', 'pull', 'swipe', 'crush', 'sweep', 'rain', 'quake', 'teleport', 'decoy', 'squeeze'] as const) {
       for (let r = 0; r < 5; r++) {
         const b = mk([move], 3, r)
         const h = hostAt(250, FLOOR - 14)
@@ -1159,5 +1159,106 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
     expect(b.rot).toBe(1)
     expect(b.seed).not.toBe(s0)
     expect(b.picks).toBe(0)
+  })
+
+  it('ikizler: iniş yerleri baştan belli ve sabit, gerçek tek; sahte zararsızca dağılır, gerçeğe basınca can gider', () => {
+    for (const tier of [2, 3] as const)
+      for (let rot = 0; rot < 6; rot++) {
+        const b = mk(['decoy'], tier, rot)
+        const h = hostAt(110, FLOOR - 14)
+        for (let i = 0; i < 400 && (b.state as string) !== 'warn'; i++) updateBoss(b, h, DT)
+        const spots = [...bossCues(b, h)]
+        expect(spots).toHaveLength(3)
+        for (let i = 1; i < 3; i++) expect(spots[i] - spots[i - 1]).toBeGreaterThan(b.w + 24)
+        expect(b.timer).toBeGreaterThanOrEqual(BOSS.warnMin)
+        for (let i = 0; i < 900 && (b.state as string) !== 'tired'; i++) {
+          expect(bossCues(b, h)).toEqual(spots)
+          updateBoss(b, h, DT)
+        }
+        expect(b.state).toBe('tired')
+        expect(b.y).toBeCloseTo(FLOOR - b.h)
+        const fakes = bossTwins(b)
+        expect(fakes).toHaveLength(2)
+        // üç eş üç ayrı işaretli yerde
+        expect([b.x, ...fakes.map((q) => q.x)].map((x) => Math.round(x + b.w / 2)).sort((p, q) => p - q)).toEqual(spots.map(Math.round))
+        const above = (x: number) => ({ ...h, prevFeet: b.y, player: { ...h.player, x: x + b.w / 2 - 6, y: b.y - 10, vy: 120 } })
+        const hp = b.hp
+        const s0 = above(fakes[0].x)
+        expect(touchBoss(b, s0)).toBeNull()
+        expect(popTwin(b, s0)).toBe(true)
+        expect(b.hp).toBe(hp)
+        expect(bossTwins(b)).toHaveLength(1)
+        // dağılan sahte bir daha sayılmaz; yandan değmek hiçbir şey yapmaz
+        expect(popTwin(b, s0)).toBe(false)
+        const side = { ...h, prevFeet: FLOOR, player: { ...h.player, x: fakes[1].x - 6, y: FLOOR - 14, vy: 0 } }
+        expect(popTwin(b, side)).toBe(false)
+        expect(popTwin(b, above(b.x))).toBe(false)
+        expect(touchBoss(b, above(b.x))).toBe('hit')
+        expect(bossTwins(b)).toHaveLength(0)
+      }
+  })
+
+  it('kıskaç: önce yakın uçtan, sonra öbür uçtan; duran oyuncuya iki perde aynı anda varmaz, sıra 2. turda ters', () => {
+    for (const tier of [2, 3] as const)
+      for (const px of [104, 200, 262, 330, 420]) {
+        const b = mk(['squeeze'], tier)
+        const h = hostAt(px, FLOOR - 14)
+        const seen = new Map<object, { low: boolean; at: number }>()
+        const reach: { t: number; low: boolean; n: number }[] = []
+        const lowFirst: boolean[] = []
+        for (let i = 0; i < 30 * 120 && (b.state as string) !== 'tired'; i++) {
+          const was = b.state
+          const cues = squeezeCurtains(b)
+          updateBoss(b, h, DT)
+          if (b.state === 'warn' && was !== 'warn') {
+            const [first, second] = squeezeCurtains(b)
+            expect(first.low).toBe(!second.low)
+            expect(first.dir).toBe(-second.dir)
+            // ilk perde oyuncuya yakın uçtan
+            expect(Math.abs(first.x - px - 6)).toBeLessThanOrEqual(Math.abs(second.x - px - 6))
+            lowFirst.push(first.low)
+          }
+          for (const q of h.projectiles) {
+            const was2 = seen.get(q)
+            if (!was2) {
+              const k = q.kind === 'low'
+              expect(k || q.kind === 'high').toBe(true)
+              // ekranda işaretlenen uçtan ve işaretlenen türden çıkar
+              expect(cues.some((c) => c.low === k && Math.abs(c.x - (q.x + q.w / 2)) < 0.01)).toBe(true)
+              // yüksek perdenin altında ayakta durulur; alçak perde zıplamayla aşılır
+              if (k) expect(q.h).toBeLessThanOrEqual(BOSS.swipeH)
+              else expect(FLOOR - (q.y + q.h)).toBeGreaterThanOrEqual(14 + 8)
+              seen.set(q, { low: k, at: q.x })
+            }
+            const x0 = q.x
+            q.x += q.vx * DT
+            q.life! -= DT
+            if ((x0 + 4 - px - 6) * (q.x + 4 - px - 6) <= 0) reach.push({ t: i * DT, low: q.kind === 'low', n: b.n })
+          }
+          h.projectiles = h.projectiles.filter((q) => q.life! > 0)
+        }
+        expect(b.state).toBe('tired')
+        expect(lowFirst).toEqual(tier === 3 ? [true, false] : [true])
+        expect(reach.length).toBeGreaterThanOrEqual(tier === 3 ? 3 : 1)
+        for (let i = 1; i < reach.length; i++) expect(reach[i].t - reach[i - 1].t, `${px}`).toBeGreaterThan(0.8)
+      }
+  })
+
+  it('gövdenin görünüm saatleri süreyi değiştirmez: iniş ve öfkelenme anı işlenir', () => {
+    const b = mk(['hop'], 3)
+    const h = hostAt(300, FLOOR - 14)
+    for (let i = 0; i < 900 && b.landT === undefined; i++) updateBoss(b, h, DT)
+    expect(b.landT).toBe(0)
+    expect(b.y).toBeCloseTo(FLOOR - b.h)
+    const f = mk(['hop'], 3, 0, { hp: 4, fury: 'swipe' })
+    f.state = 'tired'
+    f.hp = 3
+    f.timer = 1
+    expect(touchBoss(f, { ...h, prevFeet: f.y, player: { ...h.player, x: f.x + 4, y: f.y - 10, vy: 120 } })).toBe('hit')
+    expect(f.rageT).toBe(0)
+    updateBoss(f, h, DT)
+    expect(f.rageT).toBeCloseTo(DT)
+    resetBoss(f)
+    expect(f.rageT).toBeUndefined()
   })
 })

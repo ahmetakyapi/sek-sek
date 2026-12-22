@@ -18,7 +18,8 @@ describe('özel harita kodu', () => {
   })
 
   it('her şehir ve her simge, uzun koşular dahil gidiş-dönüş', () => {
-    const syms = SYMBOLS.filter((s) => !'PEC$!KDp[]?nQG1235'.includes(s))
+    // sayısı ya da eşi denetlenen simgeler rastgele serpilmez (çan bulmacası dahil; onun gidiş-dönüşü aşağıda)
+    const syms = SYMBOLS.filter((s) => !'PEC$!KDp[]?nQG1235ßŠø'.includes(s))
     let seed = 7
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648)
     for (const city of CITY_CODES) {
@@ -376,6 +377,34 @@ describe('ışınlanma kapısı (1 2 3), uçuş tüyü (4), hazine sandığı (5
     expect(w.mirrors).toHaveLength(1)
     expect(w.receivers).toHaveLength(1)
     expect(w.seesaws).toHaveLength(2)
+  })
+  it('terazi (â) ve nefes bacası (û Û) ışın ve tahterevalliden sonra eklendi; kod gidip gelir ve dünyayı kurar', () => {
+    const at = SYMBOLS.indexOf('â')
+    expect(at).toBeGreaterThan(SYMBOLS.indexOf('Ï'))
+    expect(SYMBOLS.slice(at, at + 3)).toEqual(['â', 'û', 'Û'])
+    const map = SAMPLE_MAP.map((r, y) => (y === 10 ? r.slice(0, 4) + 'ââ   ââ' + r.slice(11, 14) + 'û  Û' + r.slice(18) : r))
+    expect(validateMap(map)).toBeNull()
+    const back = decodeMap(encodeMap(map, 'istanbul'))
+    expect('error' in back).toBe(false)
+    if (!('error' in back)) expect(back.map).toEqual(map)
+    const w = new World(customLevel(map, 'istanbul'))
+    expect(w.scales).toHaveLength(1)
+    expect(w.breaths.size).toBe(2)
+  })
+  it('nöbet taşı (é É) ve çan sırası (ß Š ø) sona eklendi; kod gidip gelir, dünyayı kurar, eksik bulmaca reddedilir', () => {
+    const at = SYMBOLS.indexOf('é')
+    expect(at).toBeGreaterThan(SYMBOLS.indexOf('Ï'))
+    expect(SYMBOLS.slice(at, at + 5)).toEqual(['é', 'É', 'ß', 'Š', 'ø'])
+    const map = SAMPLE_MAP.map((r, y) => (y === 10 ? r.slice(0, 4) + 'éÉ øø  ß   ß   ß   Š' + r.slice(24) : r))
+    expect(map.every((r) => r.length === map[0].length)).toBe(true)
+    expect(validateMap(map)).toBeNull()
+    const back = decodeMap(encodeMap(map, 'istanbul'))
+    expect('error' in back).toBe(false)
+    if (!('error' in back)) expect(back.map).toEqual(map)
+    const w = new World(customLevel(map, 'istanbul'))
+    expect(w.hasGuard).toBe(true)
+    expect(w.chimes.map((g) => [g.bells.length, g.gates.length, g.order])).toEqual([[3, 1, [1, 2, 0]]])
+    expect(validateMap(map.map((r) => r.replace('ß', ' ')))).toMatch(/üç ya da dört çan/)
   })
   it('bambu yayı (ı ğ) ve uçurtma (ü) listenin sonunda; kod gidip gelir, eski simgelerin sırası değişmez', () => {
     expect(SYMBOLS.slice(SYMBOLS.indexOf('ı'), SYMBOLS.indexOf('ı') + 3)).toEqual(['ı', 'ğ', 'ü'])

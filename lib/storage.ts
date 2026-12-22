@@ -308,7 +308,7 @@ const KEY = 'seksek:v1'
 /** 8 Kasım'a dek anahtar `memleket:v1`di; ilk açılışta yeni anahtara taşınır, ilerleme kaybolmaz. */
 const LEGACY_KEY = 'memleket:v1'
 
-export const defaultSave = (): Save => ({ unlocked: 0, best: {}, name: '', sfx: true, music: true, touch: 'auto', character: null, seenStory: false, tutorial: true, controlSize: 'normal', keyHints: true, relaxed: false, ghost: false, ghostV: 1, player: null, skippedName: false, stamps: {}, charms: {}, bosses: {}, scarf: 'al', daily: { last: '', count: 0 }, weekly: { last: '', count: 0 }, rush: null, mapVersion: MAP_VERSION, lang: 'tr', accountVersion: 2, seen: LEVELS.map((l) => l.id) })
+export const defaultSave = (): Save => ({ unlocked: 0, best: {}, name: '', sfx: true, music: true, touch: 'auto', character: null, seenStory: false, tutorial: true, controlSize: 'normal', keyHints: true, relaxed: false, ghost: false, ghostV: 1, player: null, skippedName: false, stamps: {}, charms: {}, bosses: {}, scarf: 'al', daily: { last: '', count: 0 }, weekly: { last: '', count: 0 }, rush: null, mapVersion: MAP_VERSION, lang: 'tr', accountVersion: 2, seen: ALL_LEVELS.map((l) => l.id) })
 
 export function loadSave(): Save {
   try {
@@ -358,7 +358,7 @@ export function normalizeSave(parsed: Partial<Save>): Save {
   const done = LEVELS.reduce((m, l, i) => (s.best[l.id] ? i : m), -1)
   s.unlocked = Math.max(s.unlocked, Math.min(done + 1, LEVELS.length - 1))
   // bilinen şehirler: alan yoksa kaydın sürümündeki sıra (sonradan eklenenler "yeni" görünür)
-  if (!parsed.seen) s.seen = order && (s.unlocked > 0 || Object.keys(s.best).length) ? [...order] : LEVELS.map((l) => l.id)
+  if (!parsed.seen) s.seen = order && (s.unlocked > 0 || Object.keys(s.best).length) ? [...order] : ALL_LEVELS.map((l) => l.id)
   // şehir başına sürüm: sürümsüz eski rekor, kaydın sürümündeki haritaya bağlanır. Haritası değişen şehirde rekor,
   // hatıralar ve sıralama olduğu gibi kalır; oyuncuya yalnız hangi şehirlerin yenilendiği söylenir.
   const best: Record<string, Best> = {}
@@ -538,7 +538,8 @@ export function mergeSaves(local: Save, cloud: Save): Save {
     scarf: local.scarf !== 'al' ? local.scarf : cloud.scarf,
     seenStory: local.seenStory || cloud.seenStory,
     tutorial: local.tutorial && cloud.tutorial,
-    seen: [...new Set([...(local.seen ?? []), ...(cloud.seen ?? [])])],
+    // hiç oynanmamış cihazın listesi 'hepsi bilinir' der: girişte buluttaki liste kalır, yoksa yeni şehir duyurusu kaybolur
+    seen: cloud.seen && !local.unlocked && !Object.keys(local.best).length ? cloud.seen : [...new Set([...(local.seen ?? []), ...(cloud.seen ?? [])])],
   }
 }
 
@@ -546,24 +547,30 @@ export function mergeSaves(local: Save, cloud: Save): Save {
 export const isRenewed = (b: Best | undefined, id: string) => !!b && !b.stale && b.v !== cityVersion(id)
 
 /**
+ * Defterlere bu sürümde eklenen şehirler (22 Aralık 2026'ya dek defter şehirlerinin notu hiç görünmüyordu: liste yalnız Türkiye'ye
+ * bakıyordu). Eski kayıtların `seen`inde defter şehri yoktur; bütün defterler değil, yalnız bu liste duyurulur. Yeni dalgada yenilenir.
+ */
+export const WORLD_NEWS = ['stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap']
+
+/**
  * Güncelleme notu: haritası yenilenen şehirler (rekor ve sıralama durur) ve sonradan eklenen şehirler. Yalnız
  * ilerlemesi olan oyuncuya gösterilir; hiçbir şey toplu sıfırlanmaz, oyuncu istediği şehre tıklayıp oynar.
  */
-export function mapNews(s: Save): { renewed: string[]; added: string[] } {
-  if (s.unlocked === 0 && !Object.keys(s.best).length) return { renewed: [], added: [] }
-  const seen = new Set(s.seen ?? LEVELS.map((l) => l.id))
+export function mapNews(s: Save): { renewed: string[]; added: string[]; world: string[] } {
+  if (s.unlocked === 0 && !Object.keys(s.best).length) return { renewed: [], added: [], world: [] }
+  const seen = new Set(s.seen ?? ALL_LEVELS.map((l) => l.id))
   const renewed = LEVELS.filter((l) => {
     const b = s.best[l.id]
     return isRenewed(b, l.id) && b!.ack !== cityVersion(l.id)
   }).map((l) => l.id)
-  return { renewed, added: LEVELS.filter((l) => !seen.has(l.id)).map((l) => l.id) }
+  return { renewed, added: LEVELS.filter((l) => !seen.has(l.id)).map((l) => l.id), world: WORLD_NEWS.filter((id) => !seen.has(id)) }
 }
 
 /** Not okundu: listeler boşalır, rekorlar ve hatıralar olduğu gibi kalır */
 export const ackMapNews = (s: Save): Save => ({
   ...s,
   best: Object.fromEntries(Object.entries(s.best).map(([id, b]) => [id, isRenewed(b, id) ? { ...b, ack: cityVersion(id) } : b])),
-  seen: LEVELS.map((l) => l.id),
+  seen: ALL_LEVELS.map((l) => l.id),
 })
 
 /** İlerleme sıfırlanır; ad, karakter ve ayarlar kalır */

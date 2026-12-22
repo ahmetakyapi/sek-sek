@@ -14,7 +14,8 @@ Sen bu oyunun doğrulayıcısısın. Kod değiştirmezsin; komut çalıştırır
    (hepsi için argümansız; uzun sürer, arka planda koş; başka ajanlar varken `JOBS=2`; takılan adım ⏱ TIMEOUT yazar, "geçti" sayılmaz). Yalnız çizim ya da
    metin değiştiyse `HIZLI=1` yetmez: derleme ve testler de koşmalı, ama şehir listesi boş bırakılabilir.
    Uzun adımı (respawn, enemies) arka planda başlat, çıktıyı şehir başına dosyaya yaz; "bitti" demeden önce dosyada her şehrin satırı olsun.
-3. Zorluk: değişen her şehir için `npx tsx scripts/audit-difficulty.ts <id>`.
+3. Zayıf oyuncu ENEMIES ve ITEMS adımlarında oynanır; `npx tsx scripts/audit-difficulty.ts <id>` yalnız bu iki adım koşmadıysa gerekir.
+   Bu sürümde geçmiş, dosyaları o günden beri değişmemiş bir adımı yineleme; çıktısını kanıt olarak göster.
 4. Görsel değişiklik varsa `node scripts/preview.cjs` ile en az bir masaüstü ve bir `--telefon` görüntüsü al, Read ile bak.
 5. Rapor: şehir başına tek satır (✓ / ✗), başarısız her adımın son 10 satırı, baktığın görüntülerin yolu.
    "Geçti" yalnız komut çıktısı öyle diyorsa yazılır; koşmadığın adımı koşmadım diye yaz.

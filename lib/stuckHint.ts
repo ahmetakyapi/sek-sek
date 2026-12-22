@@ -1,0 +1,182 @@
+/**
+ * Takılana ipucu (21 Aralık 2026): aynı bayraktan art arda beşinci ve onuncu düşüşte, düşüşün nedenine göre kısa bir söz ve
+ * en yakın önceki tabelanın ilgili cümlesi. Yalnız gösterimdir: fiziğe, süreye ve skora dokunmaz.
+ * DOM'suz: Game.tsx her düşüşte `noteFall` çağırır, testler doğrudan çalıştırır.
+ */
+import { BOSS_TIPS, MECH_TIPS, type Tip } from '@/game/tips'
+import type { World } from '@/game/sim'
+
+/** ipucunun çıktığı düşüş sayıları (aynı bayraktan) */
+const STUCK_AT: readonly number[] = [5, 10]
+
+type OwnCause = 'spike' | 'water' | 'pit' | 'arrow' | 'hammer' | 'enemy' | 'breath' | 'towel' | 'chase'
+/** düşüş anındaki olay: dünyanın durumundan okunamayan nedenler */
+export type FallEvent = 'drown' | 'shriek' | 'bite' | null
+/** `mech:<kart>`: hemen yakındaki mekanik · `boss:<hamle>`: dövüşte */
+export type FallCause = OwnCause | `mech:${string}` | `boss:${string}`
+
+type Line = readonly [tr: string, en: string]
+/** [beşinci düşüş, onuncu düşüş] */
+const LINES: Record<OwnCause, readonly [Line, Line]> = {
+  spike: [
+    ['Dikene çok yakından zıplıyor olabilirsin. Bir adım geriden koş, zıplamayı basılı tut.', 'You may be jumping too close to the spikes. Start a step further back and hold jump.'],
+    ['Zıplayışın en tepesinde dash at: dikenin öbür yanına güvenle inersin.', 'Dash at the very top of your jump and you land safely past the spikes.'],
+  ],
+  water: [
+    ['Kenara kadar koş, öyle zıpla. Tuşu basılı tutarsan daha uzağa gidersin.', 'Run right up to the edge before you jump. Hold the button to go further.'],
+    ['Karşıya az kalıyorsa zıplayışın tepesinde dash at.', 'If you fall just short, dash at the top of your jump.'],
+  ],
+  pit: [
+    ['Kenara kadar koş, öyle zıpla. Tuşu basılı tutarsan daha uzağa gidersin.', 'Run right up to the edge before you jump. Hold the button to go further.'],
+    ['Karşı duvara değince bir daha zıpla: duvardan sekerek de çıkılır.', 'Jump again when you touch the far wall: you can bounce your way up too.'],
+  ],
+  arrow: [
+    ['Oklar hep aynı aralıkla gelir. Biri geçince hemen ilerle.', 'The arrows always keep the same gap. Move as soon as one has passed.'],
+    ['Bekle ve iki ok arasını say. Yetişemiyorsan gelen okun üstünden zıpla.', 'Wait and count the gap between two arrows. If there is no time, jump over the next one.'],
+  ],
+  hammer: [
+    ['Tokmak titreyince dur. Vurup kalkmaya başlayınca altından geç.', 'Stop when the hammer trembles. Go under as it starts to rise.'],
+    ['İki tokmağın arasında durulur: hepsini tek koşuda geçmen gerekmez.', 'You can stand between two hammers: no need to clear them all in one run.'],
+  ],
+  enemy: [
+    ['Düşmana yandan değme: üstüne bas ya da dash atarak geç. Dikenliyse üstünden atla.', 'Do not touch enemies from the side: stomp them or dash through. Jump over the spiky ones.'],
+    ['Acele etme, sana gelmesini bekle. Yaklaşınca zıpla ve tepesine in.', 'No rush, let it come to you. Jump as it gets close and land on its head.'],
+  ],
+  breath: [
+    ['Dalmadan önce yüzeyde bekle, nefesin dolsun. Aşağı basılı tutarsan daha hızlı dalarsın.', 'Wait at the surface until your breath is full before you dive. Hold down to dive faster.'],
+    ['Yolun ortasında yüzeye çıkılacak bir cep ara: başın sudan çıkınca nefesin dolar.', 'Look for an air pocket halfway: your breath refills once your head is above water.'],
+  ],
+  towel: [
+    ['Teyze “Hı?” derse sana dönmek üzere. Sırtı dönükken geç.', 'When the auntie says “Huh?” she is about to turn. Pass while her back is turned.'],
+    ['Suyun altındayken havlu sana değmez: bakarken dal, dönünce ilerle.', 'Towels cannot reach you under water: dive while she looks, move on when she turns away.'],
+  ],
+  chase: [
+    ['Kangal ancak durunca ya da geri dönünce yetişir: hep ileri koş.', 'The Kangal only catches you if you stop or turn back: keep running forward.'],
+    ['Düz yerde dash at, aranı aç; zor atlayışa o zaman vaktin kalır.', 'Dash on flat ground to build a lead; it buys you time for the hard jump.'],
+  ],
+}
+
+const CALM_BOSS: Line = ['Bir tur hiç basmaya çalışma, yalnız kaç. Hamleleri gördükten sonra yorulduğu anı kolla.', 'For one round do not try to stomp, only dodge. Once you know its moves, watch for the moment it tires.']
+const CALM_MECH: Line = ['Güvenli yerde bir tur bekle, ne zaman değiştiğini gör, sonra yola çık.', 'Wait one full round somewhere safe, see when it changes, then go.']
+
+/** yanında düşülünce asıl nedenin kendisi olan mekanikler (anahtar, plaka, sandık gibi duranlar değil) */
+const FALL_MECHS = new Set(['crumble', 'rhythm', 'tide', 'frost', 'falls', 'island', 'ice', 'platform', 'sema', 'balloon', 'horon', 'belt', 'gear', 'waltz', 'bamboo', 'kite', 'funi', 'swing', 'seesaw', 'rope', 'cable', 'lift', 'spring', 'dashRing', 'wing', 'flight', 'realm', 'drawbridge', 'vehicle', 'scale', 'breath', 'guard'])
+const MECH_AT = new Map<string, string>()
+for (const m of MECH_TIPS) if (FALL_MECHS.has(m.id)) for (const c of m.chars) MECH_AT.set(c, m.id)
+
+const T = 16
+const NEAR = { x: 6, up: 10, down: 2 }
+
+/** düştüğü yere en yakın mekanik (yatay uzaklık önce) */
+function mechNear(w: World, cx: number, cy: number): string | null {
+  let best: string | null = null
+  let score = Infinity
+  for (let y = Math.max(0, cy - NEAR.up); y <= Math.min(w.level.map.length - 1, cy + NEAR.down); y++)
+    for (let x = Math.max(0, cx - NEAR.x); x <= cx + NEAR.x; x++) {
+      const id = MECH_AT.get(w.level.map[y][x] ?? ' ')
+      if (!id) continue
+      const d = Math.abs(x - cx) + Math.abs(y - cy) * 0.25
+      if (d < score) [best, score] = [id, d]
+    }
+  return best
+}
+
+/** Düşüşün nedeni: `death` olayının geldiği anda dünyaya bakar (oyuncu düştüğü yerde durur). */
+export function fallCause(w: World, event: FallEvent = null): FallCause {
+  if (event === 'drown') return 'breath'
+  if (event === 'shriek') return 'towel'
+  if (event === 'bite') return 'chase'
+  const p = w.player
+  for (const b of [w.boss, w.boss2]) if (b && b.state !== 'sleep' && b.state !== 'down') return `boss:${b.move}`
+  const near = (o: { x: number; y: number; w: number; h: number }, m: number) => p.x < o.x + o.w + m && p.x + p.w > o.x - m && p.y < o.y + o.h + m && p.y + p.h > o.y - m
+  const shot = w.projectiles.find((o) => near(o, 6))
+  if (shot) return shot.towel ? 'towel' : 'arrow'
+  if (w.enemies.some((e) => e.alive && near(e, 2))) return 'enemy'
+  const cx = Math.floor((p.x + p.w / 2) / T)
+  const cy = Math.floor((p.y + p.h / 2) / T)
+  if (w.hammers.some((h) => Math.abs(h.x + T / 2 - (p.x + p.w / 2)) < T && p.y > h.top && p.y < h.bottom + T)) return 'hammer'
+  const mech = mechNear(w, cx, cy)
+  if (mech) return `mech:${mech}`
+  for (let y = cy - 1; y <= cy + 1; y++)
+    for (let x = cx - 1; x <= cx + 1; x++) {
+      const c = w.level.map[y]?.[x]
+      if (c === '^' || c === 'v') return 'spike'
+      if (c === '~') return 'water'
+    }
+  return 'pit'
+}
+
+/** tabelanın bu nedenle ilgili cümlesini seçen sözcükler (TR ve EN birlikte) */
+const WORDS: Partial<Record<string, RegExp>> = {
+  spike: /diken|dash|spike/i,
+  water: /zıpla|dash|jump/i,
+  pit: /zıpla|dash|sek|jump|bounce/i,
+  arrow: /(?<!\p{L})ok(un|u|lar|ların|ları)?(?!\p{L})|arrow/iu,
+  hammer: /tokma|çekiç|pres|hammer|stamp|press/i,
+  enemy: /bas|dash|yengeç|arı|kirpi|kurt|stomp/i,
+  breath: /nefes|dal|yüz|breath|dive|swim/i,
+  towel: /teyze|havlu|sırt|auntie|towel|back/i,
+  'mech:crumble': /çatlak|çürük|crack|crumbl/i,
+  'mech:rhythm': /ritim|yanıp|sırayla|belir|rhythm|blink|turn/i,
+  'mech:tide': /su (yüksel|çekil|dol)|köpük|gelgit|tide|foam|water/i,
+  'mech:frost': /buz|don|çözül|ice|freez|thaw/i,
+  'mech:falls': /şelale|fall/i,
+  'mech:swing': /halat|salın|rope|swing/i,
+  'mech:seesaw': /tahterevalli|tahta|seesaw|plank/i,
+  'mech:realm': /evren|gece|gündüz|gölge|realm|night|shadow/i,
+  'mech:ice': /buz|ıslak|kay|ice|wet|slip/i,
+}
+/** şeritte iki satıra sığan en uzun tabela sözü */
+export const SIGN_MAX = 120
+
+/** Uzun tabeladan nedenle ilgili tek cümle; sığan ilgili cümle yoksa null (yanlış sözü hatırlatmaktansa susar). */
+export function signLine(text: string, cause: FallCause): string | null {
+  const sentences = text.split(/(?<=[.!?])\s+/)
+  const re = WORDS[cause]
+  return (re && sentences.find((s) => re.test(s) && s.length <= SIGN_MAX)) || (text.length <= SIGN_MAX ? text : null)
+}
+
+/** düşülen yerden önceki en yakın tabela: son bayraktan çok gerideyse başka yerin sözüdür, sayılmaz */
+function signBefore(w: World): number {
+  const cp = w.checkpoints[w.checkpointIndex]
+  const from = (cp ? cp.x : 0) - 40 * T
+  let best = -1
+  let bx = -Infinity
+  for (const s of w.signs) if (s.x <= w.player.x + 2 * T && s.x >= from && s.x > bx) [best, bx] = [s.index, s.x]
+  return best
+}
+
+export interface StuckState {
+  world: World
+  flag: number
+  falls: number
+}
+
+export interface StuckTip extends Tip {
+  /** hatırlatılan tabela (LevelDef.hints sırası), yoksa -1 */
+  sign: number
+  cause: FallCause
+}
+
+/** Bir düşüşü sayar; sırası geldiyse ipucunu da verir. Yeni bayrak ya da yeni koşu sayacı sıfırlar. */
+export function noteFall(prev: StuckState | null, w: World, event: FallEvent = null): { state: StuckState; tip: StuckTip | null } {
+  const same = prev && prev.world === w && prev.flag === w.checkpointIndex
+  const state = { world: w, flag: w.checkpointIndex, falls: same ? prev.falls + 1 : 1 }
+  const step = STUCK_AT.indexOf(state.falls)
+  return { state, tip: step < 0 ? null : stuckTip(fallCause(w, event), step, signBefore(w)) }
+}
+
+function stuckTip(cause: FallCause, step: number, sign: number): StuckTip {
+  const base = { id: `stuck:${cause}`, title: 'Bir İpucu', titleEn: 'A Tip', sign, cause }
+  if (cause.startsWith('boss:')) {
+    const b = Object.values(BOSS_TIPS).find((x) => x.id === cause)
+    // arenada tabela boss'un bütün hamlelerini sayar: kart yalnız düşüren hamleyi söyler
+    return { ...base, sign: -1, text: step || !b ? CALM_BOSS[0] : b.text, textEn: step || !b ? CALM_BOSS[1] : b.textEn }
+  }
+  if (cause.startsWith('mech:')) {
+    const m = MECH_TIPS.find((x) => `mech:${x.id}` === cause)
+    return { ...base, text: step || !m ? CALM_MECH[0] : m.text, textEn: step || !m ? CALM_MECH[1] : m.textEn }
+  }
+  const [text, textEn] = LINES[cause as OwnCause][step]
+  return { ...base, text, textEn }
+}

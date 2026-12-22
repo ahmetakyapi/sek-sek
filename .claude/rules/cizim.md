@@ -51,7 +51,7 @@ paths:
   Su (`drawWaterHD`): sütun koşuları katman başına tek `Path2D`'de toplanır, katman başına tek dolgu (karo başına boyama yok);
   derinlik `DEPTH_BANDS` beş ince yarı saydam bant (gradyan yok), yüzey altında gök yansıması (`sky[2]`), kayan pırıltı, derinde
   ışık ağı, kıyı köpüğü. Yüzülen su dalgalı ve yuvarlak köpüklü; öldüren su düz, koyu, ucu öne kıvrılan sivri köpük dişli (diken
-  gibi düz üçgen değil, yine de yüzülen sudan tek bakışta ayrılır); renk körü çizgileri gövdeye kırpılır. Zehirli su ön tamponda
+  gibi düz üçgen değil, yine de yüzülen sudan tek bakışta ayrılır); renk körü çizgileri gövdeye kırpılır. Zehirli su `mechDraw.ts`'te
   kaldı (`drawPoison`). Bayrak (`drawFlagsHD`): bez dalgası tepe/etek eğrisi, kıvrımın ışıklı/koyu yüzü iki yarı saydam katman,
   ay ve yıldız kıvrımla oynar. Kapı (`drawExitHD`): şehrin taşından basık kemer, kemer taşları, kilit taşı, sol söve ılık sağ
   serin, nabızlı sıcak iç ışık, hale üç halkada (tek daire sert kenar bırakır). Ölçüm: su ~0,1-0,2 ms/kare (kayıt süresi).
@@ -93,8 +93,8 @@ paths:
   silinmişse `Renderer.recover()` bütün önbellekleri bırakır (`skyCache`, katmanlar, süsler, zemin, bulut, gelgit yatağı, insanlar,
   atmosfer, `terrainDraw.ts` `dropTerrainCaches`). Yeni kalıcı önbellek tuvali eklersen `recover()`a da yaz. Yeniden üretmek:
   `?debug` ile `__mk.renderer().skyCache.cv`yi boş tuvalle değiştir; düzeltmeden önce görüntü kullanıcının ekranıyla aynıydı.
-- Çizim sırası (`render.ts`): arka tampon (gök, bulut, parallax, süs; `bk` katında, keskin) → HD zemin → ön tampon (su, nesne,
-  canlı, parçacık; keskin büyütülür) → boss → karakterler → atmosfer (ışık, renk tonu, süzülenler, vinyet) →
+- Çizim sırası (`render.ts`): arka tampon (gök, bulut, parallax, süs; `bk` katında, keskin) → HD zemin → mekanik katman (`mechDraw.ts`: su, karo, ray, tahta,
+  plaka, parçacık; ekran çözünürlüğünde) → ön tampon (yalnız tam ekran örtü varsa) → boss → karakterler → atmosfer (ışık, renk tonu, süzülenler, vinyet) →
   yazılar. Düşük çözünürlüklü katmanlar tam piksele, HD katmanlar kesirli kameraya çizilir.
 - Fizik sabit adımlıdır; çizim `capture()` / `blend()` ile adımlar arasında ara değerlenir. Yeni hareketli nesne
   eklersen ikisine de ekle, yoksa yüksek tazeleme hızında titrer.
@@ -159,14 +159,14 @@ paths:
   ile arka arkaya açık/kapalı): yumuşak hat kare başına ~0,7-1,6 ms, temel kademe p95 8-10 ms (hedef 20). Bedel alandan değil, karakter tuvalinin okunmasından ve
   tuvalden tuvale kopya sayısından gelir: yarım çözünürlük bedeli yarıya indirmedi. Hattı ucuzlatmak için kopya sayısını azalt.
   **Hat tek yanlı kenar ışığıdır (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın").** Açık hat yalnız ışığın geldiği yanda
-  (`RIM_SIDE`: sol, üst, sol üst), koyu ayrım her yönde eşit ve soluk (`RIM_DIAG` dört çapraz, `darkA` 0,3): dört yöne eşit açık hat karakteri
+  (`RIM_SIDE`: sol, üst, sol üst), koyu ayrım her yönde eşit ve soluk (`RIM_DIAG` dört çapraz, `darkA` 0,42): dört yöne eşit açık hat karakteri
   kâğıttan kesilmiş çıkartma gibi, tek yöne kayan koyu gölge karton kalınlığı gibi gösteriyordu.
   Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
   Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
 - Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına
   uzatılmış düz bir V'ydi): eller başın üstünde telde, biri önde biri arkada; kollar ters kinematikle normal boyda, dirsekler
   dışa bükük, yüz açıkta; baş telin altında (`CABLE_Y`). Eller telin sarkmasına oturur (`heroDraw.ts` `cablePose`).
-- Yükselen hava (`V`) ılık turuncu sütun, yukarı kıvrılan hava şeritleri, alt ucunda ızgara, tepesinde buğu ve sütunlarda yukarı akan çift "^" ok başları (`flowChevron`, saatle kayar); şelale (`;`) serin turkuaz, ivmelenen damlalar ve aşağı akan çift "v" ok başları (18 Aralık 2026, kullanıcı: düz oklar yerine daha görsel ve anlaşılır): hangisinin taşıdığı, hangisinin ittiği tek bakışta okunur (`render.ts` `drawLift`, `drawFalls`; 1 Aralık 2026).
+- Yükselen hava (`V`) ılık turuncu sütun, yukarı kıvrılan hava şeritleri, alt ucunda ızgara, tepesinde buğu ve sütunlarda yukarı akan çift "^" ok başları (`mechDraw.ts` `chevron`, saatle kayar); şelale (`;`) serin turkuaz, ivmelenen damlalar ve aşağı akan çift "v" ok başları (18 Aralık 2026, kullanıcı: düz oklar yerine daha görsel ve anlaşılır): hangisinin taşıdığı, hangisinin ittiği tek bakışta okunur (`render.ts` `drawLift`, `drawFalls`; 1 Aralık 2026).
   **Havada pozlar (5 Aralık 2026)** dikey hıza göre akar (`heroDraw` airPoseInto): kalkış ve yükselişte kollar bacağın tersine (yüz açık),
   tepede asılı an (dizler toplu, yakın kol önde bükük), düşüşte uzak kol yukarı-geride, yakın kol önde bükük (yakın kol yüzün ve sırttaki
   saçın önünden geçmez: telefonda saç üstünde şerit gibi duruyordu), inişe az kala preland. Kanat zıplamasında kollar bir an kalkıp
@@ -206,17 +206,25 @@ paths:
   dümdüz yukarı uzanır; kol uzaması 1,36'yı geçerse yumruk karakter tuvalinin (`paintHero`) dışına taşar. `copyPose` `reach`
   değerlerini hedef tamponun kendi dizisine kopyalar. İki poz birbirinin kol mesafesini değiştirmemeli.
   Geçişe bakmak için oyun içinden film şeridi çek (rAF'ta oyuncunun çevresini kırpıp yan yana basan betik); föy tek pozu gösterir.
-- **Dönüş hacimlidir, kâğıt değil (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi çevriliyor, fiziği olsun").** Eskiden yön değişimi
-  0,1 sn'de gövdeyi %40 daraltıp aynalıyordu. Şimdi üç evre (`render.ts` heroAnim, `TURN_A/F/B` ≈ 0,05 + 0,06 + 0,075 sn): eski yöne
-  bakarken üç çeyreğe döner (`drawHero` `yaw`: uzak kol ve bacak öne, yakın yan geriye kayar, göğsün önü ortaya gelir, gövde en çok %22
-  daralır), bir an önden görünür (`heroTurn` `drawHeroTurn('front')`, genişlik 0,8 → 1 → 0,8), yeni yönde açılır. **Koşarken ani dönüşte ön görüş yok** (14 Aralık 2026, kullanıcı: "sağdan sola dönünce dağılacak gibi"): koşu
-  pozundan bir anlık dik ön duruşa geçip dönmek gövdeyi kopuk gösteriyordu; yakın geçmişin hızı (`spd`, frende sıfırdan geçerken de) 60 px/sn'yi
-  aşıyorsa gövde koşu pozunu bırakmadan kenardan görünene dek incelir (`TURN_K_RUN` %50) ve o incelikte yeni yöne açılır; ön görüş yalnız yavaşken. Dash'te yalnız açılış;
-  duvarda, suda, tutunurken ve dönen gövdede ön görüş atlanır. Açılırken geri dönülürse aynı açıdan döner. Dönüşün itkisi sönümlü
-  yaydır (`tsp/tsv`, `TURN_W` 15, `TURN_Z` 0,38, koşuda tam): üst gövde geriye yaslanır, saç, atkı ve sırt eşyası eski yöne savrulur,
-  salınarak oturur. Beklerken gövde bize doğru üç çeyreğe yarı döner (`REST_YAW` 0,42); yürüyünce yana döner. Oyuncunun ardına basılan koyu
-  yuvarlak gölge (`heroShade`) kaldırıldı: açık zeminde başın yanında mor bir bulut gibi duruyordu, ayrımı kenar hattı (`paintRim`) verir.
-  Bakmak için oyun içinden film şeridi: oyuncunun çevresini kare kare kırp (`r.cam`, `r.scale`, `world.player`), sola basılı tutarken 14 kare.
+- **Dönüş hacimlidir, kâğıt değil (14 ve 21 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın, sağ sol yaparken akıcı olsun").**
+  Çizim yatayda ezilmez, kendi hacminin üstünde döner (`game/yawWarp.ts`): baş küre, gövde silindir sayılır; `YawCtx` tuvalin önünde durur ve
+  yalnız yol noktalarını kaydırır. Dış hat yerinde kalır, içi döner: uzak göz açılır, kulak kenara kaçar, fermuar ortaya gelir. Tam önde (yaw 1)
+  çizim simetriktir, aynalama o karede yapılır ve göze görünmez. Saç, şapka, gözlük, çanta çizen işlevler değişmeden döner. Yeni çizim
+  işlevi `YawCtx`te olmayan bir tuval yöntemi kullanırsa (`arcTo`, `drawImage`…) oraya eklenir. Eğri (`YawShape`) artan olmalı, uçları sabit.
+  Zaman çizelgesi `turnChain.ts` (`TURN_A/F/B`): önce baş, sonra göğüs, en son kalça; kol, saç, atkı ve sırt eşyası yayla oturur.
+  Koşarken ani dönüşte ön duruşa atlanmaz, gövde koşu pozunu bırakmaz; ön duruş yalnız yavaşken. Açılırken geri dönülürse aynı açıdan döner.
+  Beklerken gövde üç çeyreğe yarı döner (`REST_YAW`). `drawHeroTurn` (heroTurn.ts) yalnız mağaza döner sahnesinindir.
+  **Boss ve düşman da tek karede aynalanmaz** (`game/facing.ts` `facingOf`, `TURN_SEC`): simülasyondaki `dir` hemen değişir, çizim 0,16-0,22 sn
+  içinde döner, yarısında yeni yön görünür. Düşman `CREATURE_SHAPE` ile `YawCtx`ten, boss gövdesi ara tuvalden dikey şeritle (`bossDraw.ts`
+  `turnBody`, `BOSS_SHAPE`) geçer. Havuz teyzesi (yüzü görüş yönüdür) ve köpekbalığı anında döner. Boss çiziminde yön için `FACE` kullan, `b.dir` değil.
+  **Ölçmek için pürüz ölçer:** `npx tsx scripts/art/puruz.ts --kim=lina --ne=baca,donus` gerçek fizik ve `heroAnim` ile el, ayak ve başın
+  tek karelik sıçramasını verir (boyun yüzdesi; eşikler `tests/puruz.test.ts`), `--iz=60-66` o karelerin pozunu yazar. Şeritte görünmeyen
+  sıçrama buradan bulunur: aynalanan poz ve süren geçiş aynı karede yer değiştirmeli, poz `if` ile kesilmez, ağırlıkla söner.
+  **Bakmak için film şeridi:** `node scripts/art/hareket.cjs <çıktı.png> --ne=donus,yavas,dur,zipla,baca,duvar,dash --kim=lina,memo`; açı föyü
+  `--ne=aci --kit='{"head":"kaptan","face":"gunes","back":"kanat"}'`; boss ve düşman `--ne=canli --kim=istanbul,atina,ram,hedgehog`.
+  Gerçek `World` ve `Renderer` koşar, sunucu gerekmez, saniyeler sürer. Test `tests/facing.test.ts`, `tests/turnChain.test.ts`.
+- **Baca sekmesi parkur gibi akar (21 Aralık 2026, kullanıcı).** Üst üste basınca her sekiş duvara ayak basar, itilir, havada karşı duvara döner
+  (`heroMoves.ts` `bacaAt`, `BACA_PLANT`, `mirrorPose`). Fizik değişmez, yalnız poz.
   Şehir insanı da oyuncu yanından geçince ~0,13 sn önden görünerek döner (`render.ts` `npcTurn`, `NPC_TURN`; dönüş boyunca önbellek
   her kare yeniden boyanır, sonra yine bütçeyle). Gövde kendi üstüne gölge düşürür (`heroDraw.ts` `CAST`, yalnız boyalı kipte): yakın
   kolun ceket üstüne (`armShadow`, ceket yoluna `torsoPath` ile kırpılır, sağ alta kayık), çenenin boyna ve atkıya, ceket eteğinin
@@ -237,6 +245,9 @@ paths:
   yakınsa pus güçlenir ve taşın tersine çalar (sıcak taşa serin mavi, serin taşa ılık krem). `tests/backdrop.test.ts`. Zemin kütlesi
   yüzeyden içeri daha çabuk koyulaşır (`terrainDraw.ts` `DEEP_MAX` 0,82, `DEEP_RATE` 0,4; eskiden 0,26): göz yürünen kenarda kalır.
   Yeni şehrin paletini seçerken taşı manzaranın ortalamasından uzak tut; pus yalnız destekler.
+  **Çizim katmanlı şehirde de (22 Aralık 2026, kullanıcı: "karakter zeminlerde daha belirgin olmalı, arka plan oynanışın önüne geçmesin ama
+  çok da güzel dursun").** `atmosphere.ts` `paintLayer` boyadığı katmanın renk canlılığını ve parlaklık dalgasını ölçer; bütçeyi (`calmLayer`,
+  yakın katman en dar) aşan kısmı kısar, sakin katmana dokunmaz (Petra 138'den ~87'ye). Şehre özel ek pus `art.ts` `veil`. Kenar hattı `RIM` 0,78 / 0,42 / 0,52.
 - Düşman kırmızı haleyle çizilir (üç geçiş: önce kalın koyu kontur `HALO_DARK`, sonra kırmızı hat, sonra gövde), dost hayvanda hale yoktur; ikisi karışmasın.
   Koyu kontur 13 Aralık 2026'da eklendi (kullanıcı: çarpılacak canlılar daha belirgin olsun): beyaz martı açık gökte ve beyaz duvar önünde
   kayboluyordu. Suda yaşayan düşmanın gövdesi suyun turkuazından ayrı tonda olsun (pirana zeytin-gri sırt, turuncu-kırmızı karın).
@@ -294,8 +305,6 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
   kayan katman eklenmez (göz ucunda baş döndürür).
 - `ctx.filter` yalnız kurulumda (önceden çizilen imgeye bulanıklık) kullanılır, kare içinde asla.
 - Yeni şehir paleti: gök soluk beyaza değil ılık ufka insin; katmanlar iki üç tonla çizilsin (tek düz renk blok boyalı durmaz).
-
-## CLAUDE.md'den taşınanlar (26 Kasım 2026)
 
 ## Öğrenilmiş kurallar
 
@@ -372,4 +381,41 @@ pencereye sığdırılır, PNG düğmesi portreyi o anda 960 px genişlikte vekt
 betiksiz çalışsın diye hazır dosyaya gider: `public/portreler/buyuk/<yolcu>.png`, `node scripts/art/portraits.cjs --indir` üretir
 (portre çizimi değişince yeniden üret). Oynanış hareketleri
 `game/heroDraw.ts` ve `game/render.ts` içinde kalır. `public/resimler/` altındaki şehirlerden biri değişince
-`npx tsx scripts/art/postcards.ts` ile küçük kartları yenile. Görsel kimlikler [çizim kurallarında](.claude/rules/cizim.md).
+`npx tsx scripts/art/postcards.ts` ile küçük kartları yenile.
+
+## Yolcu çizimi turu (21 Aralık 2026, kullanıcı: "portreler, ön görüş, giriş ekranındaki duruşlar, mağaza görselleri, şapka duruşu")
+
+- **Şapka oturuşu** `game/hairDraw.ts` `FIT` tablosundadır: başlık başına `[ön, yan]` kenar hattı, taç yarıçapı, eğim. Kenar alın hattına, yandan
+  arkası enseye doğru alçalır; ayarlamak için `dy`. Süs ve ışık başlığın siluetine kırpılır (`within`, `shine`), ponpon `yarnPom`. Kılığın kendi
+  şapkası: `HAT_SIT` (yan), `HAT_DROP` (portre). Yüksek başlık eklerken portre `frame` ve `HIGH_HAT`e bak (tepesi kesilmesin).
+- **Duruş** `game/stance.ts` `BASE`: kollar açıyla değil el hedefiyle yazılır (`reach`: bilek bele, cebe, çeneye gider), her duruşun silueti ayrıdır.
+  `Pose.hands` (`hip`, `pocket`, `cross`, `chin`, `behind`) yan çizimde cepteki / bağlı eli, ön ve arka görüşte bütün kolu belirler. Menüde yolcunun
+  kendi duruşu `MENU_STANCE`; kapaktaki figür üç çeyrek durur (`HeroMini`, baş > göğüs > kalça dönüşü). Föy: `looks.cjs out.png taban`.
+- **Yatay kutuda portre** `PortraitFill`: `drawPortrait` büstü boya sığdırır, fonu yana uzatır; `face` yüzü kısa kenara sığdırır. Kesik yüz ve boş bant yok.
+  Mağaza'nın baş, yüz, saç ve ifade kartı `Portrait face`, duruş ve koşu kartı `FigureThumb stance / run` ile çizilir.
+- **Dash'te atkı** gidişin tersine akar (`drawScarf`, flow > 1,22 iken gövdeye göre iner); dash pozunda çene kalkık, yüz ileriye bakar.
+
+## Kapalı mekân duvarı (`game/interiors.ts`, 22 Aralık 2026)
+
+- Yolun yalnız bir parçası içerideyse (metro, müze, galeri) `ROOMS`'a satır ekle: `{ part, kind, span }`. `roofed` en üst satırı taş olan sütunları, `hall` parçanın iki uç duvarı arasını kaplar; sütun numarası yazılmaz, asılı baca kendiliğinden açık gök kalır.
+- Duvar türü `PANEL`'e tek ressamdır: 320x384 dünya pikseli, soldan sağa eksiz, zemin çizgisi y = 320; renkler soluk ve birbirine yakın (taş, diken ve kişi önünde net okunmalı), kenar sütununun tonları `TONE`'da. Pano bir kez önbelleğe boyanır, karede yalnız `drawImage`.
+- Bak: `npx vitest run perf` (karede en çok 24 çağrı), sonra oyun karesinde iki kenar, baca ve boss; zayıf cihaz kademesini de aç. Bütün şehir içerideyse bu değil `LevelDef.indoor` kullanılır.
+
+- `span: 'under'`: parçanın üst yarısındaki en uzun yatay damın altı (La Paz nefi); `closed: true`: salonun içindeki baca göğe açılmaz
+- `span: 'tide'`: gelgitli mahzen (Manila zindanı; duvar suyun çekildiği anda görünür); `span: 'show'`: parçanın ilk tam boy duvarından son diken çukuruna dek (Siem Reap sirk çadırı)
+  (Ulan Batur tapınağı). Gök katmanında dalga `wave(x, tam sayı)` ile yazılır: katman `LAYER_W`'de tekrarlar, dönem tam bölünmezse ek yeri görünür.
+- Mekaniğin şehir kılığı çizim işlevine `look`/`skin` olarak girer (terazi `ScaleLook`, çan `ChimeSkin`, uçurtma `KiteLook`, kabin `CableLook`,
+  bant ve salıncak `skin`); biçim, arma ve ölçü değişmez, şehir ve parça seçimi `render.ts`'te (`partAt`), sütun numarası yok.
+
+## Mekanik karolar (`game/mechDraw.ts`, 22 Aralık 2026)
+
+- Oynanan hiçbir mekanik 1 dünya pikselli ön tampona (`fbuf`) çizilmez: akım sütunları, şelale, ritim ve renkli blok, kapı, parmaklık,
+  donan su, gelgit, zehirli su, ray ve tahtalar, sema tepsisi, yüzen ada, horon, plaka, tabela ve konuşma işareti `mechDraw.ts`'te, ana
+  tuvalde, dünya koordinatıyla çizilir (dönüşümü `drawFront` kurar). Ön tamponda yalnız tam ekran örtüler kalır.
+- Biçimi değişmeyen parça `stamp` ile ölçek başına bir kez küçük tuvale boyanır; anahtara görünümü değiştiren her şey (renk, durum,
+  genişlik) yazılır. Yarı saydam komşu dolgular `fill` ile ekran pikseline oturur, yoksa karo arasında çizgi görünür.
+- Renk, yön ve dolu/boş farkı mekaniğin kuralıdır, çizim yenilenirken değişmez. Hareketi azalt açıkken yanıp sönme yerine sabit soluk hâl.
+- Föy: `node scripts/art/mekanik.cjs <çıktı.png> [--sehir=] [--olcek=5] [--sec=akım,kapı] [--temel] [--durgun]` (sunucu gerekmez):
+  bütün mekanikleri her durumuyla oyunun kendi çizicisinden basar. Yeni mekanik eklenince `CELLS` listesine de yazılır.
+- `indoor` bölümün içi (Afyon oteli: duvar, çini, büfe, sofralar, havlu) `game/spaDraw.ts`'te: durağan her parça `still` ile bir kez boyanır,
+  arka tampona kopyalanır; yalnız buhar ve penceredeki bulut saatle yürür. Yeni yemek `DISHES`'e, sırası `BUFFET` / `TABLE`'a yazılır.

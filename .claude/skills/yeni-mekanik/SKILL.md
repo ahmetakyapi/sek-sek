@@ -37,9 +37,9 @@ Bu yol gelgit (`A`, Mersin), yükselen hava (`V`, Balıkesir) ve donan su (`Z`, 
 | `scripts/solver.ts` | saate bağlıysa yakındaki evre `key`e girer (`frostNear` / `rhythmNear` kalıbı). Oyuncu yeni bir "karar verilebilir" durumdaysa (suda, termalde) `runMacro` kısa keser, dal açma koşulu ve `held` anahtarı onu sayar |
 | `scripts/verify-enemies.ts` | `rest()`: botun karar verdiği durumlar çözücüyle aynı olmalı |
 | `game/terrainDraw.ts` | zemin önbelleği saate bağlı karoyu çizmez: `tileOf` yeni karoyu `EMPTY` sayar (dinamik karo render'da çizilir) |
-| `game/render.ts` | `drawX(f, w, cx, cy)`, ön tamponda (`drawWater` yanında), yalnız `w.hasX` ise. Hepsi saatten: `Math.random()` yok. Görünür alanla sınırlı döngü, kare başına nesne ayırma yok |
+| `game/mechDraw.ts` + `game/render.ts` | `drawX(c, v, w)`: vektör, dünya koordinatı, durağan parça `stamp` ile önbellekte; `drawFront`'tan yalnız `w.hasX` ise çağrılır (ön tampona çizilmez). `scripts/art/mekanik.cjs` `CELLS` listesine her durumu eklenir. Hepsi saatten: `Math.random()` yok. Görünür alanla sınırlı döngü, kare başına nesne ayırma yok |
 | `lib/customLevel.ts` · `components/Editor.tsx` · `components/editorScene.ts` | `SYMBOLS` **sonuna** ekle (eski kodlar bozulmaz). Palete `TileDef` ekle (kısayol harfi boşsa `key`siz). `drawTile`'a önizleme çizimi |
-| `tests/mechanics.test.ts` | davranış testi (küçük harita, `mk` + `step`): değişim, uyarı, sıkışmama, tasarım kuralı |
+| `tests/mechanics*.test.ts` | davranış testi (küçük harita, `tests/yardim/dunya.ts` `mk` + `step`; çözücü koşan yeni mekaniğe kendi `mechanics<Ad>.test.ts` dosyası, dosyalar ayrı süreçte koşar): değişim, uyarı, sıkışmama, tasarım kuralı |
 | `tests/customLevel.test.ts` | kod gidip gelir, eski simgelerin sırası değişmez |
 | `lib/ui.en.ts` | palet karosunun adı ve açıklamasının İngilizcesi (düzenleyici `t()` ile çevirir) |
 | `scripts/check-text.ts` `MECHS` | mekaniğin sözcükleri (TR, küçük harf) → karosu: metin "şelaleye girme" diyorsa haritada `;` aranır. Testi `tests/checkText.test.ts` |
@@ -53,7 +53,7 @@ dal açar mı, "aşağı" basmadığı için ne yapamaz) ve `bolumler.md`'ye yaz
 
 ## Kanıt
 
-1. `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` ve `npx vitest run tests/mechanics.test.ts tests/customLevel.test.ts tests/checkText.test.ts`;
+1. `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` ve `npx vitest run mechanics tests/customLevel.test.ts tests/checkText.test.ts`;
    ses eklediysen `node scripts/audio-render.cjs` (sessiz, NaN ya da patlayan efekt FAIL)
 2. Mekaniğin kullanıldığı şehirde bütün zincir (`yeni-sehir` 3. adım). Mekaniği kullanmayan şehirlerin çözücü anahtarı değişmemeli
    (yeni anahtar parçası mekanik yokken boş dizgi).
@@ -68,7 +68,7 @@ dal açar mı, "aşağı" basmadığı için ne yapamaz) ve `bolumler.md`'ye yaz
 
 ## Bitti
 
-- "Kanıt" listesinin 1-5. adımları çıktıyla raporda; `tests/mechanics.test.ts`e eklenen davranış testi bir kez bilerek bozulup kırmızı görüldü.
+- "Kanıt" listesinin 1-5. adımları çıktıyla raporda; `tests/mechanics*.test.ts`e eklenen davranış testi bir kez bilerek bozulup kırmızı görüldü.
 - `grep -n "case '<ch>'" game/sim.ts` tek satır; `SYMBOLS`'a sona eklendi, `tests/customLevel.test.ts` geçti.
 - Mekanik `bolumler.md` "Tasarım tuzakları"nda kesin ölçüsüyle yazılı; `check-text.ts` `MECHS`'te sözcükleri var.
 - Mekaniği kullanmayan şehirlerin çözücü anahtarı değişmedi; fizik değiştiyse `sehir-bul.ts` ile bulunan şehirlerde `verify-all` koştu.

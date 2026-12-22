@@ -7,7 +7,7 @@ export const STORY_OAXACA: Record<string, Talk> = {
     [
       [['Kara mole’de kaç malzeme var?', 'How many ingredients are in black mole?'], ['Yirmiden fazla: kuru biber, kakao, tarçın, susam, muz… Hangisini unutsam tadı kaçar, o yüzden yazıya dökmem, kalbimde tutarım.', 'More than twenty: dried chillies, cacao, cinnamon, sesame, plantain… If I forget one the taste is off, so I never write it down; I keep it in my heart.']],
       [['Mole yedi çeşit mi gerçekten?', 'Are there really seven moles?'], ['Yedi demeyi severiz ama hesabı kimse tutmaz! Her ailenin kendi mole’si var; yeter ki yanında sıcak tortilla olsun.', 'We like to say seven, but nobody keeps count! Every family has its own mole; as long as there is warm tortilla beside it.']],
-      [['Tezgâhının önünde neden lamba var?', 'Why is there a lamp in front of your stall?'], ['Akşam olunca ışığı aynaya tutarım, komşular tezgâhı uzaktan bulur. Kapıyı açan ışık, yolu bulan da ışık.', 'At dusk I hold its light to the mirror so the neighbours find the stall from afar. The light opens the door and the light finds the way.']],
+      [['Tezgâhının önünde neden lamba var?', 'Why is there a lamp in front of your stall?'], ['Akşam olunca ışığı aynaya tutarım, komşular tezgâhı uzaktan bulur. Kapıyı da ışık açar burada, yolu da o gösterir.', 'At dusk I hold its light to the mirror so the neighbours find the stall from afar. Here light opens the doors and shows the way too.']],
     ],
     [['Defterine bir söz', 'A saying for your notebook'], ['“Acele eden mole yakar.” Oaxaca’da her şeyin tadı sabırdan gelir.', '“Whoever hurries burns the mole.” In Oaxaca every flavour comes from patience.']],
   ),

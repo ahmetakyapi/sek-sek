@@ -75,7 +75,11 @@ export const MECHS: Mech[] = [
   { name: 'fünikiler', re: /fünik|ascensor|funiculaire/, chars: 'Ç' },
   { name: 'sarkaç halat', re: /sarkaç|salıncak|sallanan halat/, chars: 'öÖ' },
   { name: 'ışık huzmesi', re: /huzme|ışık demeti|aynayı (çevir|döndür)|aynaya (in|bas|atla)|ışık kapısı/, chars: 'ŞĞñÑÜÄ' },
+  { name: 'nöbet taşı', re: /nöbet taş|nöbetçi taş|nöbet değiş|(kalkanlı|baklavalı) taş/, chars: 'éÉ' },
+  { name: 'çan sırası', re: /çan sırası|çanlara? (sırayla|o sırayla|doğru sırayla)|doğru çan|yanlış çan|çan kapısı|çanları(n)? (sıra|çal)/, chars: 'ßŠø' },
   { name: 'tahterevalli', re: /tahterevalli/, chars: 'ëïÏ' },
+  { name: 'terazi', re: /terazi|kefe(?!n)/, chars: 'â' },
+  { name: 'nefes bacası', re: /nefes baca|nefes al(an|ıp veren) (duvar|baca|taş)|duvarlar nefes/, chars: 'ûÛ' },
 ]
 
 const sim = readFileSync(join(import.meta.dirname, '../game/sim.ts'), 'utf8')

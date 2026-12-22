@@ -14,9 +14,9 @@ const ids = args.filter((a) => !a.startsWith('--'))
 const port = (args.find((a) => a.startsWith('--port=')) || '--port=3100').split('=')[1]
 // ayrı defterlerin şehirleri: kapaktan değil, defterin kartından açılır
 const BOOKS = {
-  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto'],
-  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver'],
-  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei'],
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap'],
 }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
 const BOOK = new Set(Object.values(BOOKS).flat())
@@ -58,7 +58,12 @@ const save = { character: 'uktun', heroSeen: { lina: true, teo: true, defne: tru
     // kartpostal sahnesi skor kartı fonksiyonuyla Vercel'e gider: 256 renkli paletli PNG (piksel sanatında gözle fark yok, ~5 kat küçük)
     const card = path.join(root, `assets/cities/${id}.png`)
     fs.writeFileSync(card, await require('sharp')(card).removeAlpha().png({ palette: true, quality: 95, effort: 10, compressionLevel: 9, dither: 0.6 }).toBuffer())
-    console.log('ok', id)
+    // yüklü makinede sahne çizilmeden çekilen kare tek renktir ve yüz bayta iner
+    const small = [card, path.join(root, `public/sehirler/${id}.webp`)].filter((f) => fs.statSync(f).size < 5000)
+    if (small.length) {
+      process.exitCode = 1
+      console.log('BOŞ KARE', id, small.join(' '), '(yeniden koş)')
+    } else console.log('ok', id)
   }
   await b.close()
 })()

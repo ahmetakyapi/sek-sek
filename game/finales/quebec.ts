@@ -11,14 +11,14 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 55,
   hints: [
-    'Karnaval gecesi: güneş taşı ( yalnız gündüz, gölge taşı ) yalnız gece katıdır. Adadaki kapıya girince dünya döner; atlamadan önce hangi dünyada olduğuna bak, gece olunca ekran mora çalar.',
+    'Karnaval gecesi: güneş taşı yalnız gündüz, gölge taşı yalnız gece katıdır. Adadaki kapıdan geçince gündüz ile gece yer değiştirir; gece ekran mora çalar. Atlamadan önce önündeki taşa bak.',
     'İkinci ada: gece taşları buradan yukarı merdiven gibi çıkıyor, tepede bir göz parlıyor. Kapıya girmeden çık, dönüp sonra gir.',
-    'Direk gündüz taşından: gece olunca hayalet gibi geçilir. Son adanın kapısı hangi dünyayı getiriyor, bir düşün.',
+    'Önündeki direk güneş taşı: gündüz duvardır, gece içinden geçilir. Son adanın kapısı hangisini getirecek, atlamadan önce düşün.',
   ],
   hintsEn: [
-    'Carnival night: a sun stone ( is solid only by day, a shadow stone ) only by night. The gate on an island turns the world; check which world you are in before you jump, and at night the screen turns purple.',
+    'Carnival night: sun stones are solid only by day, shadow stones only by night. The gate on the island swaps day and night; at night the screen turns purple. Check the stone ahead before you jump.',
     'The second island: from here the night stones climb like a stair, and an eye glows at the top. Climb before you enter the gate, then come back and go in.',
-    'The pillar is made of day stone: at night you walk through it like a ghost. Think about which world the last island gate brings.',
+    'The pillar ahead is sun stone: a wall by day, open at night. Before you jump, work out which one the last island’s gate will bring.',
   ],
   npcs: [{ name: 'Buz Heykeltıraşı Océane', look: 'teyze', text: 'Karnaval gecesi kanalın üstüne taş dizerim: bazısı gündüz için, bazısı gece için. Kapıdan geçince dünya döner, taşların yarısı buz gibi çözülür. İlk iki adada gündüzden geceye, geceden gündüze geç; son adada gece olmadan direkten geçemezsin. Nazar boncuğu gece taşlarının merdivenini çıkınca parlar.' }],
   npcsEn: [{ name: 'Ice Sculptor Océane', text: 'On carnival night I lay stones over the canal, some for the day and some for the night. When you pass a gate the world turns and half the stones melt like ice. Go from day to night and night to day on the first two islands; on the last island you cannot pass the pillar until it is night. The evil eye bead glows once you climb the ladder of night stones.' }],

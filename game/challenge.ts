@@ -35,6 +35,16 @@ export const ZORLU: readonly string[] = [
   'sanghay',
   'varanasi',
   'taipei',
+  'stokholm',
+  'bruksel',
+  'zurih',
+  'kito',
+  'toronto',
+  'lapaz',
+  'osaka',
+  'ulanbator',
+  'manila',
+  'siemreap',
 ]
 
 /**
@@ -80,17 +90,30 @@ export const COK_ZOR: readonly string[] = [
   'sanghay',
   'varanasi',
   'taipei',
+  'stokholm',
+  'bruksel',
+  'zurih',
+  'kito',
+  'toronto',
+  'lapaz',
+  'osaka',
+  'ulanbator',
+  'manila',
+  'siemreap',
 ]
 export const COK_ZOR_MIN = { chimneys: 6, timing: 40, kinds: 7, calm: 16 }
 /** başlangıçta güvenli öğretim payı (sütun) */
 export const CALM_GRACE = 24
 
 /** zamanlama isteyen karolar: hareketli platform, çatlak taş, ok, ritim ve renk blokları, araç, köprü, dişli, vals, bambu, uçurtma, fünikiler (Ç), sarkaç halat (ö Ö), tokmak, horon */
+// guard stones (é É) count as timing (they swap on every jump); the bell puzzle (ß Š ø) is an obstacle
 // seesaw pivot (ï Ï) counts as timing (creak / hard landing); the beam parts and planks below are obstacles (HAZARD), not timing
-const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ{}ÇöÖïÏ'])
+const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ{}ÇöÖïÏâûÛéÉ'])
 /** engel sayılan öbür karolar: diken, su, dash ve kanat halkası, yay, uçuş tüyü, düşmanlar, halat, bant, kapılar, evren taşları */
-const HAZARD = new Set([...'^v~W*S9O4efhcuxjyULR78123()0ëŞĞñÑÜÄ'])
+const HAZARD = new Set([...'^v~W*S9O4efhcuxjyULR78123()0ëŞĞñÑÜÄßŠø'])
 const SOLID = new Set([...'#iI'])
+/** bacanın duvarı sayılanlar: katı taş ve nefes bacasının yüzleri (kapalı hâlindeki açıklık ölçülür) */
+const WALL = new Set([...SOLID, 'û', 'Û'])
 
 export interface ChallengeCount {
   /** en az 4 karo yüksek, içi 1-3 karo geniş, iki yanı duvar olan dikey geçit */
@@ -113,10 +136,10 @@ export function challengeOf(map: string[]): ChallengeCount {
     const row = map[r]
     const seen = new Set<string>()
     for (let c = 0; c < row.length; c++) {
-      if (!SOLID.has(at(r, c)) || SOLID.has(at(r, c + 1))) continue
+      if (!WALL.has(at(r, c)) || WALL.has(at(r, c + 1))) continue
       let w = 0
-      while (w < 4 && !SOLID.has(at(r, c + 1 + w))) w++
-      if (w < 1 || w > 3 || !SOLID.has(at(r, c + 1 + w))) continue
+      while (w < 4 && !WALL.has(at(r, c + 1 + w))) w++
+      if (w < 1 || w > 3 || !WALL.has(at(r, c + 1 + w))) continue
       const key = `${c}:${w}`
       seen.add(key)
       const n = (runs.get(key) ?? 0) + 1

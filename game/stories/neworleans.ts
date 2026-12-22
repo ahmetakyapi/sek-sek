@@ -6,8 +6,8 @@ export const STORY_NEWORLEANS: Record<string, Talk> = {
     ['Hey, cher! Ben Satchel. Bourbon Sokağı’nda otuz yıldır trompet çalarım; dudağım sert, kalbim yumuşaktır.', 'Hey, cher! I’m Satchel. I’ve played trumpet on Bourbon Street for thirty years; my lip is hard, my heart is soft.'],
     [
       [['Caz nasıl başladı?', 'How did jazz begin?'], ['Bu şehirde bando, blues ve kilise şarkıları aynı sokakta karşılaştı. Kimse “caz yapalım” demedi; herkes herkesi dinledi, caz kendiliğinden doğdu.', 'In this city brass bands, blues and church songs met on the same street. Nobody said “let’s make jazz”; everyone listened to everyone and jazz was born by itself.']],
-      [['Bir trompet çalmak zor mu?', 'Is it hard to play a trumpet?'], ['İlk yıl komşular kapıyı kapatır! İkinci yıl pencereyi açarlar. Üçüncü yıl dinlemeye gelirler.', 'The first year the neighbours close the door! The second year they open the window. The third year they come to listen.']],
-      [['Sokak neden hiç susmaz?', 'Why is the street never quiet?'], ['Burada sessizlik bir arada çalmaktır. Biri durunca öbürü başlar; bu yüzden sokak hep birinin sırasıdır.', 'Here silence means taking turns. When one stops another starts; that is why the street is always somebody’s turn.']],
+      [['Trompet çalmak zor mu?', 'Is the trumpet hard to play?'], ['İlk yıl komşular kapıyı kapatır! İkinci yıl pencereyi açarlar. Üçüncü yıl dinlemeye gelirler.', 'The first year the neighbours close the door! The second year they open the window. The third year they come to listen.']],
+      [['Sokak neden hiç susmaz?', 'Why is the street never quiet?'], ['Biri durunca öbürü başlar; bu sokakta sıra hep birindedir.', 'When one stops another starts; on this street it is always somebody’s turn.']],
     ],
     [['Satchel’in sözü', 'Satchel’s saying'], ['Notayı kaçırırsan üzülme; ritim seni bir sonraki vuruşta yine bekler.', 'If you miss a note, do not mourn; the rhythm waits for you on the next beat.']],
   ),

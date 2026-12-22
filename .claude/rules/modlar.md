@@ -90,7 +90,7 @@ havada zıplama basılıyken `GLIDE.time` 1,2 sn güç; ilk 0,25 sn'de en çok 8
 poz `POSES.soar`, kalan güç oyuncunun çevresinde yeşil yay). Hepsi `ruleLevel` ile bölüme yazılır, ceza düşüş başına 3 sn. **Hile önleme:** koşu + bant (190 px/sn) dash hızının (285,
 `VMAX_X`) altında: `minScoreMs` değişmeden geçerli (`tests/antiCheat.test.ts` "güç kuralları"). **Kanıt:** `WING_ALWAYS_OK` / `FAST_RUN_OK` / `GLIDE_OK` listeleri
 (`npx tsx scripts/verify-rage.ts <kanatli|hizlikosu|suzulus> <şehir…>`; Süzülüş'te basılı zıplama süzüldüğü için çözücünün makroları da süzülür, yol değişir: yetenek kuralı da kanıtsız açılmaz). 4 Aralık 2026 kanıtı: üçü de 60/61 (`POWER_PROVEN`; Ordu'da çözücü x≈111'de takılır, kapalı). Listede olmayan şehri betik atlar: yeni şehirde `--hepsi` ile koş (`verify-rage.ts kanatli burdur --hepsi`).
-**Dünya şehirleri (12 Aralık 2026):** Günlük Meydan Okuma şehri `dailyRun(gün, ALL_LEVELS)`; havuz `DAILY_POOL` (21 Aralık 2026'dan önce 81 Türkiye şehri, sonra defter şehirleri de). Günün Boss'u `dailyBoss(gün, LEVELS, ALL_LEVELS)` (arena Türkiye'de kalır). Kanıt `tests/dunyaModlar.test.ts`.
+**Dünya şehirleri (12 Aralık 2026):** Günlük Meydan Okuma şehri `dailyRun(gün, ALL_LEVELS)`; havuz `DAILY_POOL` (21 Aralık 2026'dan önce 81 Türkiye şehri, sonra defter şehirleri de; yeni şehrin giriş pazartesisi `lib/poolOrder.ts`). Günün Boss'u `dailyBoss(gün, LEVELS, ALL_LEVELS)` (arena Türkiye'de kalır). Kanıt `tests/dunyaModlar.test.ts`.
 
 **Tarih kapıları:** Günlük Meydan Okuma `dailyRules(gün)`: `POWER_RULES_FROM` (2026-12-05) öncesi eski `RULES`, sonrası `FREE_RULES` (= RULES + güç); geçmiş günlerin kuralı değişmez
 (`tests/extras.test.ts` eski formülle karşılaştırır). Haftanın Etkinliği `EVENT_RULES` sona eklendi, `EVENT_GROWTH` [['2026-12-07', 17]] ile 7 Aralık haftasından seçime girer
@@ -172,9 +172,15 @@ Günün Boss'u (`dailyBoss(gün, LEVELS)`: boss arenası, `rushArena`); ikisi se
 `days` tamamlanan Üçlü sayısı, `last`; `markTrio` / `settleTrio` / `mergeTrio` / `cleanTrio`, bulutla birleşir); üçü de bitince `trio` / `trio7` başarımı.
 Skorlar aynı tabloda `gunluk-m:<gün>` / `gunluk-b:<gün>` (Skor Tablosu → Günlük → Meydan Okuma / Mücadele / Boss; genel sıralamaya ve toplu aktarıma girmez).
 
-**Günün Çeşitleri (18 Aralık 2026, kullanıcı: "günlük mücadeleye farklı oyun modları ve seçenekler de ekleyelim"; açılış `DAILY_PLUS_FROM` 2026-12-21).** Günlük Meydan Okuma'nın yanında dört ek koşu;
+**Günün Çeşitleri (18 Aralık 2026, kullanıcı: "günlük mücadeleye farklı oyun modları ve seçenekler de ekleyelim"; açılış `DAILY_PLUS_FROM` 2026-12-21).** Günlük Meydan Okuma'nın yanında yedi ek koşu (üç Günün Parkuru + dört çeşit);
 saf mantık `lib/dailyPlus.ts`, ekranlar `components/DailyPlus.tsx` (`PlusHub`, `PlusEnd`), Game.tsx `startPlus` / `plusResult` / `plusEnd`. Hepsi yalnız tarihten türer (sunucu ve istemci aynı sonucu bulur),
-21 Aralık'tan önce kart kilitli ve sunucu satırı kabul etmez (`plusOpen`; `minScoreMs` kapalı günde Infinity). Modlar → Bugün → Günün Üçlüsü kartının üçüncü satırı ("Çeşitler n/4 ▶") ve Kurallı Koşu kutucuğunun çeşidi (`plus`) açar.
+21 Aralık'tan önce kart kilitli ve sunucu satırı kabul etmez (`plusOpen`; `minScoreMs` kapalı günde Infinity). Modlar → Bugün → Günün Üçlüsü kartının üçüncü satırı ("Çeşitler n/7 ▶") ve Kurallı Koşu kutucuğunun çeşidi (`plus`) açar.
+- **Günün Parkurları** (`sabah` / `ogle` / `gece`, `gunluk-p1|p2|p3:<gün>`; 21 Aralık 2026, kullanıcı: "hemen bitmesin, günlük oynanacak otomatik haritalar"):
+  her gün üç yeni harita. `game/gunlukParkur.ts` `gunlukParkur(kind, day)` kanıtlı parçaları (`game/gunlukParcalar.ts`, 140 parça, üç kademe) günün
+  destesinden çeker, `dik` tek haritaya diker; ortaya `Challenge` çıkar (`challengeRef` akışı, altın = par × 1,15). Bir şehrin parçası o gün bir kez gelir.
+  **Havuzu büyütmek:** `scripts/gunluk-parca.ts --dene --pay=i/3` (üç süreçte) → `--yaz`; var olanın SIRASI değişmez, yeni sona girer. Boy değişince
+  seçim kayar: `PARCA_POOL`a gelecek bir günden başlayan satır yaz. Kanıt `--gun <gün> --n=16 --pay=i/4` (dört süreç, ~45 sn: 48 harita bayraktan bayrağa
+  çözülür); motor ya da üretici değişince `test:degisen` önümüzdeki 8 günü kendisi dener. Yeni şehir havuza kendiliğinden girmez.
 - **Günün Aynası** (`ayna`, `gunluk-a:<gün>`): `MIRROR_PROVEN` havuzundan (çözücüyle aynası bitirilen 26 Çok Zor şehir; `npx tsx scripts/verify-mirror.ts <şehir>` artık defter şehirlerini de dener) zincirli seçim (`chainPick`: ne dünkü ne günün meydan okuma şehri). Süre + düşüş, alt sınır aynalı haritanın yolu.
   Yeni şehir: önce `verify-mirror`, sonra listenin SONUNA ekle ve `MIRROR_POOL`a gelecek bir güne satır yaz (geçmiş seçim kaymasın). TASLAK şehir listeye girmez (10 yeni şehir bitince eklenecek).
 - **Boss Üçlüsü** (`boss3`, `gunluk-r:<gün>`): `dailyGauntlet` üç farklı Türkiye arenası (ilki Günün Boss'u, günün meydan okuma şehri yok), `rushRef.gauntlet`; süre ve düşüş birikir. Alt sınır `BOSS_FLOOR_MS × 3`.
@@ -184,8 +190,8 @@ saf mantık `lib/dailyPlus.ts`, ekranlar `components/DailyPlus.tsx` (`PlusHub`, 
   yalnız en iyi süre kalır (`least`), cihazda `TrioMark` aynı gün en iyiyi tutar. Gerekçe: serbest tekrar öğrenmeyi (aynada haritayı, boss üçlüsünü) ödüllendirir, ranked hak baskısı yalnız klasikte; çeşit başına en iyi skor sunucuda doğrulanır.
   Rahat Mod skor yazmaz. Çeşitler sezon puanına ve Günün Üçlüsü'ne girmez (Üçlü üç iş olarak kalır).
 - **Kayıt:** `TrioMark`a `ayna`, `boss3`, `cesni`, `hasat` (günün en iyisi, ms) ve `plus` (gün + çeşit başına ilk bitiriş, hiç azalmaz) eklendi; `mergeTrio` / `cleanTrio` / `markTrio` yeni alanları taşır, eski kayıt alansız bozulmadan okunur. Başarım `plus10` (Çeşit Avcısı).
-- **Sıralama:** Skor Tablosu → Günlük → Ayna / Boss Üçlüsü / Çeşni / Hasat sekmeleri (`ScoreBoard` sort `pa|pr|px|pt`, gün seçici ortak). Bitiş ekranı `PlusEnd` (skor dökümü, bugünün en iyisi, sıra, "Sıradaki: …" bitmemiş çeşit).
-- **Kanıt:** `tests/extras.test.ts` "Günün Çeşitleri", `tests/antiCheat.test.ts` "Günün Çeşitleri alt sınırı", `tests/scores.test.ts` "Günün Çeşitleri" (iki blok: açık gün ve kapalı gün); sabotaj günlüğü `scratchpad/gunluk2/sabotage.log`.
+- **Sıralama:** Skor Tablosu → Günlük → Sabah / Öğle / Gece / Ayna / Boss Üçlüsü / Çeşni / Hasat sekmeleri (`ScoreBoard` sort `p1|p2|p3|pa|pr|px|pt`, gün seçici ortak). Bitiş ekranı `PlusEnd` (skor dökümü, bugünün en iyisi, sıra, "Sıradaki: …" bitmemiş çeşit).
+- **Kanıt:** `tests/gunlukParkur.test.ts`, `tests/extras.test.ts` "Günün Çeşitleri", `tests/antiCheat.test.ts` "Günün Çeşitleri alt sınırı", `tests/scores.test.ts` "Günün Çeşitleri" (iki blok: açık gün ve kapalı gün); sabotaj günlüğü `scratchpad/gunluk2/sabotage.log`.
 
 **Turnuva Serisi ve turnuva ekranı (18 Aralık 2026).** `TournamentMark`a `run` (art arda bitirilen hafta), `done` (son bitirilen hafta) ve `top` (en uzun seri) eklendi; `settleTournamentRun` üç aşama bitince haftada bir kez sayar (önceki hafta da bitmişse büyür, yoksa 1),
 `markTournament` ve `mergeTournament` seriyi yeni haftaya taşır (hafta değişince silinmez, `top` iki cihazda büyük olan), `liveTournamentRun` seri bu hafta ya da geçen hafta sürüyorsa gösterir. Başarım `tour3` (üç hafta). `TournamentHub`: başlıkta 🔥 seri çipi, üç adımlı ilerleme (`Stepper`, "Sıradaki Aşama"),

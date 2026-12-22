@@ -35,6 +35,7 @@ import { ALL_LEVELS, LEVELS, bookById } from '../game/levels'
 import type { BookId } from '../game/types'
 import { MAP_VERSION, ORDERS } from '../lib/storage'
 import { ilOf } from './iller'
+import { joinPool } from './pool-join'
 import { parseWave, waveArgs, type WaveEntry } from './sehir-dalgasi'
 
 const root = join(import.meta.dirname, '..')
@@ -518,12 +519,8 @@ plan.edit('lib/customLevel.ts', 'CITY_CODES', (s) => {
 if (book) {
   const defterAdi = bookById(book).name
   for (const f of ['scripts/art/banners.cjs', 'scripts/preview.cjs']) plan.edit(f, `${defterAdi} listesi`, extendLine(`  '${defterAdi}': [`, '],', `, '${id}'`))
-  // Günlük Meydan Okuma havuzu: son satırın boyu ALL_LEVELS.length olmalı (tests/dunyaModlar.test.ts); geçmiş günler kaymaz
-  plan.edit('lib/extras.ts', 'DAILY_POOL boyu', (src) => {
-    const m = /\['9999-12-31', (\d+)\]/.exec(src)
-    if (!m) throw new Error("DAILY_POOL'un son satırı ['9999-12-31', N] bulunamadı")
-    return src.replace(m[0], `['9999-12-31', ${Number(m[1]) + 1}]`)
-  })
+  // seçim havuzları (günlük, Hasat, Haftanın Şehri, turnuva): şehir en az üç gün sonraki pazartesiden girer, yayındaki seçim kaymaz
+  plan.edit('lib/poolOrder.ts', 'havuza giriş günü', (src) => joinPool(src, id, new Date().toISOString().slice(0, 10)))
   // kıta haritası iğnesi (Amerika ve Asya: lon/lat'ten üretilir; Avrupa haritası Natural Earth, iğnesini elle ekle)
   const KITA: Partial<Record<BookId, string>> = { amerika: 'AMERICA', asya: 'ASIA' }
   const yon = opt('yon') ?? 'right'

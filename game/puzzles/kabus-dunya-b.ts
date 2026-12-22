@@ -4,7 +4,7 @@ import type { Challenge } from '../challenges'
  * Kâbus Parkurları, dünya defterleri B (`tier: 'kabus'`): Asya ve Avrupa defterlerinin yeni mekanikleri birlikte.
  * Floransa: ışık lambası (`Ş` `Ğ`), dönen ayna (`ñ` `Ñ`), alıcı (`Ü`), ışık kapısı (`Ä`) ve tahterevalli (`ï` `Ï` `ë`).
  * Taipei: tahterevalli, bambu yayı (`ı`), uçurtma (`ü`, hattın iki ucu `|`) ve baca sekmesi.
- * Tahterevalli modülü `tests/mechanics.test.ts` "seesaw" ölçüsündedir: kenardan 3 karo düşüp yüksek yarıya sert iniş, 12 karoluk
+ * Tahterevalli modülü `tests/mechanics*.test.ts` "seesaw" ölçüsündedir: kenardan 3 karo düşüp yüksek yarıya sert iniş, 12 karoluk
  * çukur, karşı ada iki karo aşağıda. Kapılar en yakın alıcıya bağlanır (her kapı grubunun alıcısı kendi parçasında, en yakını o).
  * Kanıt: `BUDGET=40000 npx tsx scripts/verify-challenges.ts <id>` (`par`), altın `BUDGET=150000 npx tsx scripts/fast-time.ts <id>`.
  */

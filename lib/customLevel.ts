@@ -16,6 +16,7 @@
  */
 import { LEVELS } from '@/game/levels'
 import type { CityKey, LevelDef, Npc } from '@/game/types'
+import { chimeProblem } from '@/game/chimes'
 import { isRude } from './communityMaps'
 
 export const ROWS = 24
@@ -55,6 +56,10 @@ export const SYMBOLS = [
   'Ç', 'İ', 'ö', 'Ö',
   // light beam: lamp right, lamp left, mirror /, mirror \, receiver, gate; seesaw: plank, pivot (left low), pivot (right low) (19 Dec 2026)
   'Ş', 'Ğ', 'ñ', 'Ñ', 'Ü', 'Ä', 'ë', 'ï', 'Ï',
+  // terazi kefesi, nefes bacasının sol ve sağ yüzü (21 Aralık 2026)
+  'â', 'û', 'Û',
+  // guard stones (A, B); bell order: bell, bell gate, clue board (21 Dec 2026)
+  'é', 'É', 'ß', 'Š', 'ø',
 ] as const
 /**
  * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,
@@ -115,7 +120,7 @@ export const CITY_CODES = [
   'adana', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon',
   'sivas', 'van', 'erzurum', 'kayseri', 'hatay', 'eskisehir', 'ardahan', 'amasya', 'mugla', 'bayburt',
   'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak',
-  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'sanfrancisco', 'jaipur', 'hongkong', 'chicago', 'reykjavik', 'neworleans', 'singapur', 'edinburgh', 'honolulu', 'kathmandu', 'petra', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'quebec', 'cartagena', 'valparaiso', 'hanoi', 'isfahan', 'dubai', 'floransa', 'salzburg', 'bergen', 'porto', 'montevideo', 'oaxaca', 'vancouver', 'sanghay', 'varanasi', 'taipei',
+  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'sanfrancisco', 'jaipur', 'hongkong', 'chicago', 'reykjavik', 'neworleans', 'singapur', 'edinburgh', 'honolulu', 'kathmandu', 'petra', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'quebec', 'cartagena', 'valparaiso', 'hanoi', 'isfahan', 'dubai', 'floransa', 'salzburg', 'bergen', 'porto', 'montevideo', 'oaxaca', 'vancouver', 'sanghay', 'varanasi', 'taipei', 'stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap',
 ] as const satisfies readonly CityKey[]
 
 const V1_SYMBOLS = 25
@@ -151,7 +156,7 @@ export function validateMap(map: string[]): string | null {
   for (const d of '123') if (count(d) !== 0 && count(d) !== 2) return 'Her ışınlanma kapısının bir eşi olmalı: aynı rakamdan tam iki kapı.'
   if (count('5') > 1) return 'Haritada yalnız bir hazine sandığı olabilir.'
   if (count('5') && !count('K')) return 'Hazine sandığı var ama anahtar yok.'
-  return null
+  return chimeProblem(map)
 }
 
 function toB64url(bytes: number[]): string {

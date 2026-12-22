@@ -18,6 +18,6 @@ export const STORY_VANCOUVER: Record<string, Talk> = {
       [['Çay soğursa ne yaparsın?', 'What do you do if your tea goes cold?'], ['Uçak kalkarken sular dalgalanır, fincan sallanır; ben de yeniden demlerim. Rıhtımda soğuyan çay diye bir şey yok, bitmeyen çay var.', 'When a plane leaves the water ripples and the cup rocks; I just brew again. On the dock tea never goes cold, it only never runs out.']],
       [['Tekneyle ilgili bir tavsiye?', 'Any advice about the boat?'], ['Üstüne basınca hemen kalkmaz, durağa dönmesi de uzun sürer. Bir kez bin, bir kez in; sabırlı olan karşıya varır.', 'It doesn’t leave the moment you step on, and it takes a while to come back. Board once, step off once; the patient reach the far shore.']],
     ],
-    [['Odette’in Sayfası', 'Odette’s Page'], ['Rıhtımda en güzel an, uçağın sudan ayrıldığı andır: o an tahterevalli de tam böyle tartar.', 'The best moment on the dock is when the plane leaves the water: a seesaw weighs you in just that way.']],
+    [['Odette’in Sayfası', 'Odette’s Page'], ['Rıhtımda en güzel an, uçağın sudan ayrıldığı andır: önce hız alır, sonra havalanır. Tahterevallide de öyle yap.', 'The best moment on the dock is when the plane leaves the water: first it gathers speed, then it lifts. Do the same on the seesaw.']],
   ),
 }

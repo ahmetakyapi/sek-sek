@@ -71,6 +71,17 @@ describe('check-text: metin ve harita uyumu', () => {
     expect(lift.re.test('termalin tepesinde asılı kal')).toBe(true)
   })
 
+  it('nöbet taşı ve çan sırası sözü haritada karosunu arar; başka çan ve nöbet sözleri aramaz', () => {
+    const hints = ['Nöbet taşları her zıplayışta değişir.']
+    expect(textProblems(lv('  ?      ', { hints }), { features: '' })).toHaveLength(1)
+    expect(textProblems(lv('  ?   éÉ ', { hints }), { features: '' })).toEqual([])
+    const bells = ['Panoyu oku, çanlara o sırayla dokun.']
+    expect(textProblems(lv('  ?      ', { hints: bells }), { features: '' })).toHaveLength(1)
+    expect(textProblems(lv('  ? ø ß  ', { hints: bells }), { features: '' })).toEqual([])
+    const chime = MECHS.find((m) => m.name === 'çan sırası')!
+    expect(chime.re.test('zil çalınca bekle, kulenin çanı on ikiyi vurur')).toBe(false)
+  })
+
   it('oyunda olmayan mekaniğin kuralı çalışmaz (karosu sim.ts\'te yoksa)', () => {
     expect(live({ name: 'yok', re: /x/, chars: '\u0001' })).toBe(false)
     expect(live(MECHS.find((m) => m.name === 'gelgit')!)).toBe(true)

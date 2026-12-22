@@ -1,6 +1,6 @@
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai' | 'floransa' | 'salzburg' | 'bergen' | 'porto' | 'montevideo' | 'oaxaca' | 'vancouver' | 'sanghay' | 'varanasi' | 'taipei'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai' | 'floransa' | 'salzburg' | 'bergen' | 'porto' | 'montevideo' | 'oaxaca' | 'vancouver' | 'sanghay' | 'varanasi' | 'taipei' | 'stokholm' | 'bruksel' | 'zurih' | 'kito' | 'toronto' | 'lapaz' | 'osaka' | 'ulanbator' | 'manila' | 'siemreap'
 
 export interface Fact {
   title: string
@@ -193,6 +193,20 @@ export type GameEvent =
   | { type: 'seesaw'; x: number; y: number; hard: boolean }
   /** weight stands on a high seesaw half: the plank starts to creak (soft tip in SEESAW.creak s) */
   | { type: 'seesawCreak'; x: number; y: number }
+  /** nöbet taşları yer değiştirdi (yakında nöbet taşı varken; b: şimdi B takımı katı): sık çalan, çok kısık tahta tıkırtısı */
+  | { type: 'guardFlip'; b: boolean }
+  /** çan çaldı: doğru sırada (again false) ya da zaten yanan çan (again true); kind: kimliği (notası) */
+  | { type: 'chimeHit'; x: number; y: number; kind: number; again: boolean }
+  /** sırası olmayan çana dokunuldu: dizi sıfırlandı (kısık tık) */
+  | { type: 'chimeWrong'; x: number; y: number }
+  /** dizi tamamlandı: çan kapısı açıldı (x, y: kapının ortası) */
+  | { type: 'chimeOpen'; x: number; y: number }
+  /** terazinin yüklü kefesi yolunun sonuna yaklaştı (zincir gıcırdar) / sonuna vardı (SCALE) */
+  | { type: 'scaleCreak'; x: number; y: number }
+  | { type: 'scaleStop'; x: number; y: number }
+  /** yakındaki nefes bacası BREATH.warn sn sonra kapanacak / şimdi açıldı */
+  | { type: 'breathIn' }
+  | { type: 'breathOut' }
   | { type: 'freeze' }
   | { type: 'thaw' }
   | { type: 'shriek'; x: number; y: number }
@@ -217,7 +231,7 @@ export type GameEvent =
   | { type: 'bossRage'; x: number; y: number }
   | { type: 'bossDown'; x: number; y: number }
   /** yeni hamlelerin ve öfke evresinin genel efektleri (18 Aralık 2026) */
-  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury' | 'lunge' | 'pull' | 'swipe' | 'crush'; x: number; y: number }
+  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury' | 'lunge' | 'pull' | 'swipe' | 'crush' | 'decoy' | 'decoyPop' | 'squeeze'; x: number; y: number }
   /** gelgit birazdan değişecek: su yükselecek ya da çekilecek */
   | { type: 'tideUp' }
   | { type: 'tideDown' }

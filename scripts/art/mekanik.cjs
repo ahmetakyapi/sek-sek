@@ -1,0 +1,178 @@
+/**
+ * Mekanik föyü: bütün mekanik karoları ve nesneleri küçük bir deneme haritasına kurar, oyunun kendi çizicisiyle (Renderer)
+ * yan yana basar. Sunucu gerekmez. Çizim değişince önce/sonra karşılaştırması için.
+ *
+ *   node scripts/art/mekanik.cjs <çıktı.png> [--sehir=toronto] [--olcek=3] [--sec=rit,asansör] [--temel] [--durgun] [--sutun=6]
+ */
+const { chromium } = require('playwright')
+const esbuild = require('esbuild')
+const path = require('path')
+const fs = require('fs')
+const os = require('os')
+
+const root = path.join(__dirname, '..', '..')
+const args = process.argv.slice(2)
+const val = (k, d) => (args.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('=')
+const out = args.find((a) => !a.startsWith('--')) || '/tmp/seksek-mekanik.png'
+
+// [ad, satırlar (alttaki zeminin hemen üstünden yukarı doğru değil, yukarıdan aşağı), ayar]; hücre 10 karo geniş
+const CELLS = [
+  ['yukarı akım', ['', '   VVV', '   VVV', '   VVV', '   VVV', '   VVV', '   VVV']],
+  ['aşağı akım (şelale)', ['   ;;;', '   ;;;', '   ;;;', '   ;;;', '   ;;;', '   ;;;', '   ;;;']],
+  ['şelale suya', ['   ;;;', '   ;;;', '   ;;;', '   ;;;', '   ;;;'], { floor: ['##WWWWWW##', '##WWWWWW##'] }],
+  ['ritim A dolu', ['', '  {{ }}', '  {{ }}', '', '  {{{ }}}'], { clock: 0.35 }],
+  ['ritim B dolu', ['', '  {{ }}', '  {{ }}', '', '  {{{ }}}'], { clock: 'B' }],
+  ['ritim uyarı', ['', '  {{ }}', '  {{ }}', '', '  {{{ }}}'], { clock: 'warn' }],
+  ['renkli blok + plaka', ['', '  [[ ]]', '  [[ ]]', '  [[ ]]', '', '    _']],
+  ['renkli blok (düğme açık)', ['', '  [[ ]]', '  [[ ]]', '  [[ ]]', '', '    _'], { sw: true }],
+  ['kapı (kilitli)', ['   #', '   #', '   D', '   D', '   D', '   D']],
+  ['kapı (anahtarla)', ['   #', '   #', '   D', '   D', '   D', '   D'], { key: true }],
+  ['meydan parmaklığı', ['   ##', '   ##', '   GG', '   GG', '   GG', '   GG  Q']],
+  ['donan su (buz)', [''], { floor: ['##ZZZZZZ##', '##ZZZZZZ##'], clock: 'ice' }],
+  ['donan su (çatlıyor)', [''], { floor: ['##ZZZZZZ##', '##ZZZZZZ##'], clock: 'crack' }],
+  ['donan su (su, donacak)', [''], { floor: ['##ZZZZZZ##', '##ZZZZZZ##'], clock: 'freeze' }],
+  ['gelgit (yüksek)', [''], { floor: ['##AAAAAA##', '##AAAAAA##', '##AAAAAA##'], tide: 'high' }],
+  ['gelgit (çekiliyor)', [''], { floor: ['##AAAAAA##', '##AAAAAA##', '##AAAAAA##'], tide: 'ebb' }],
+  ['gelgit (alçak, uyarı)', [''], { floor: ['##AAAAAA##', '##AAAAAA##', '##AAAAAA##'], tide: 'low' }],
+  ['derin su', [''], { floor: ['##WWWWWW##', '##WWWWWW##'] }],
+  ['öldüren su', [''], { floor: ['##~~~~~~##', '##~~~~~~##'] }],
+  ['raylı tahta', ['', '', '  MMM', '', '']],
+  ['dikey tahta', ['', '', '    NNN', '', '']],
+  ['sema tepsisi', ['', '', '   OOO', '', '', '']],
+  ['yüzen ada', [''], { floor: ['##WWWWWW##', '##WWWWWW##'], top: '    +++' }],
+  ['horon', ['', '', '  HHHH', '', '']],
+  ['koçari', ['', '', '  JJJJ', '', '']],
+  ['balon', ['', '', '   BBB', '', '']],
+  ['yay ve sandık', ['', '', '', '  S   5']],
+  ['itilen kasa', ['', '', '', '  p  p']],
+  ['dash halkası, nitro', ['', '  *  T', '', '']],
+  ['tüy, kanat', ['', '  4  9', '', '']],
+  ['anahtar, hatıra', ['', '  K  C', '', '']],
+  ['pul, nazar', ['', '  $  !', '', '']],
+  ['gizli köprü', ['', '  666666', '', ''], {}],
+  ['gizli köprü (açık)', ['', '  666666', '', '  5'], { chest: true }],
+  ['bant', [''], { floor: ['#7777#888#'] }],
+  ['vals pisti', [''], { floor: ['##şşşşşş##'] }],
+  ['çatlak taş', ['', '  XXXXX', '', '']],
+  ['buz, ıslak', [''], { floor: ['#IIII#iii#'] }],
+  ['tek yönlü', ['', '  =====', '', '']],
+  ['diken', ['  ####', '  vvvv', '', '', '  ^^^^']],
+  ['ok tuzağı', ['', '', ' >', '        <']],
+  ['tokmak', [' ########', '    Y', '', '', ''], { clock: 1.4 }],
+  ['halat, tel', ['  #RRRRR#', '    L', '    L', '    L', '']],
+  ['yangın merdiveni', ['', '   ####', '    `', '    `', '    `', '']],
+  ['açılır köprü', [''], { floor: ['##,,,,,,##', '##      ##'] }],
+  ['evren kapısı', ['', '  0  0', '  (( ))', '  (( ))', '']],
+  ['kapı çifti', ['', '', '  1    1', '']],
+  ['saat dişlisi', ['', '', '', '  ççççç', '', '', '']],
+  ['bambu yayı', ['', '', '    ı', '', '']],
+  ['sarkaç halat', ['  ######', '    ö', '    ö', '    ö', '    ö', '', '']],
+  ['tahterevalli', ['', '', '  ëëïëë', '', '']],
+  ['ışın, ayna, alıcı', ['     Ü', '', '', '  Ş  ñ', '', '']],
+  ['ışın kapısı', ['   ##   Ü', '   ÄÄ', '   ÄÄ', '   ÄÄ']],
+  ['nöbetçi taşlar', ['', '  éé ÉÉ', '  éé ÉÉ', '']],
+  ['çan ve çan kapısı', ['', '  ß  ø  Š', '        Š', '        Š']],
+  ['nefes bacası', ['   û  Û', '   û  Û', '   û  Û', '   û  Û', '']],
+  ['terazi', ['', '  ââ  ââ', '', '', '']],
+  ['tramvay', ['', '', ' ///    |', ''], {}],
+  ['tekne', [''], { floor: ['##WWWWWW##', '##WWWWWW##'], top: '  ---' }],
+  ['bayrak, tabela', ['', '', ' F  ?', '']],
+  ['meydan kapısı', ['', '', '', '    @']],
+  ['çıkış', ['', '', '', '    E']],
+]
+
+;(async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-mek-'))
+  const g = (f) => JSON.stringify(path.join(root, 'game', f))
+  fs.writeFileSync(path.join(dir, 'e.ts'), `export {Renderer} from ${g('render')}\nexport * as sim from ${g('sim')}\nexport {ALL_LEVELS} from ${g('levels')}\n`)
+  await esbuild.build({ entryPoints: [path.join(dir, 'e.ts')], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'error', alias: { '@': root }, define: { 'process.env.NODE_ENV': '"production"' } })
+  const b = await chromium.launch()
+  const pg = await b.newPage({ viewport: { width: 800, height: 640 } })
+  pg.on('pageerror', (e) => console.log('HATA', e.message))
+  pg.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 300)))
+  await pg.route('http://x.local/**', (r) => {
+    const p = new URL(r.request().url()).pathname
+    if (p === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset=utf-8><body><canvas id=c></canvas><script src="/s.js"></script>' })
+    if (p === '/s.js') return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: fs.readFileSync(path.join(dir, 's.js')) })
+    const f = path.join(root, 'public', p)
+    return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' })
+  })
+  await pg.goto('http://x.local/')
+  const sec = val('sec', '')
+  const cells = sec ? CELLS.filter(([n]) => sec.split(',').some((k) => n.includes(k))) : CELLS
+  const url = await pg.evaluate(
+    async ({ cells, city, sc, tier, still, cols }) => {
+      const { World, RHYTHM, FROST_CYCLE, tidePhase, tideFill } = S.sim
+      const base = S.ALL_LEVELS.find((l) => l.city === city)
+      const CW = 12, CH = 11, ROWS = 24, GROUND = 18
+      const sheet = document.createElement('canvas')
+      const cw = CW * 16 * sc, ch = CH * 16 * sc
+      sheet.width = cols * cw
+      sheet.height = Math.ceil(cells.length / cols) * ch
+      const g = sheet.getContext('2d')
+      for (let n = 0; n < cells.length; n++) {
+        const [name, rows, o = {}] = cells[n]
+        const W = 60, x0 = 24
+        const m = Array.from({ length: ROWS }, (_, y) => (y >= GROUND ? '#' : ' ').repeat(W).split(''))
+        const put = (s, y) => [...s].forEach((k, i) => (m[y][x0 + i] = k))
+        const up = [...rows]
+        if (o.top) put(o.top, GROUND - 1)
+        else up.forEach((s, i) => put(s, GROUND - up.length + i))
+        ;(o.floor || []).forEach((s, i) => put(s, GROUND + i))
+        if (o.top) for (let i = 0; i < 6; i++) m[GROUND][x0 + 2 + i] = 'W'
+        m[GROUND - 1][2] = 'P'
+        if (!m.some((r) => r.includes('E'))) m[GROUND - 1][W - 3] = 'E'
+        let cv
+        try {
+          const w = new World({ ...base, map: m.map((r) => r.join('')), parts: undefined, wind: 0, signs: [], npcs: [] })
+          cv = document.createElement('canvas')
+          const r = new S.Renderer(cv, tier)
+          r.still = still
+          // en küçük kenar / 208 = ölçek
+          r.resize(CW * 16 * sc < 260 * sc ? 260 * sc : cw, 208 * sc, 1)
+          r.setLevel(w)
+          r.still = still
+          if (o.sw) w.switchOn = true
+          if (o.key) w.hasKey = true
+          if (o.chest) w.chestOpen = true
+          if (typeof o.clock === 'number') w.clock = o.clock
+          const seek = (f) => { for (let c = 0; c < 60; c += 0.05) { w.clock = c; if (f(c)) return } }
+          if (o.clock === 'B') w.clock = RHYTHM.half + 0.35
+          if (o.clock === 'warn') w.clock = RHYTHM.half - RHYTHM.warn * 0.55
+          if (o.clock === 'ice') seek(() => w.tile(x0 + 3, GROUND) === S.sim.ICE)
+          if (o.clock === 'crack') { seek(() => w.tile(x0 + 3, GROUND) === S.sim.ICE); w.clock = (Math.floor(w.clock / FROST_CYCLE.half) + 1) * FROST_CYCLE.half - FROST_CYCLE.warn * 0.2 }
+          if (o.clock === 'freeze') { seek(() => w.tile(x0 + 3, GROUND) !== S.sim.ICE); w.clock = (Math.floor(w.clock / FROST_CYCLE.half) + 1) * FROST_CYCLE.half - FROST_CYCLE.warn * 0.3 }
+          if (o.tide === 'high') seek((c) => tidePhase(c).phase === 'high')
+          if (o.tide === 'ebb') seek((c) => tidePhase(c).phase === 'ebb' && tideFill(c) < 0.55)
+          if (o.tide === 'low') seek((c) => tidePhase(c).phase === 'low' && tidePhase(c).next < 0.6)
+          const cx = (x0 + 5) * 16, cy = (GROUND - 2.5) * 16
+          r.photo = { x: cx - r.viewW / 2, y: cy - r.viewH / 2 }
+          r.camX = r.photo.x
+          r.camY = r.photo.y
+          for (let i = 0; i < 12; i++) {
+            r.render(w, 1 / 20, 1, false)
+            if (i % 4 === 3) await new Promise((s) => setTimeout(s, 15))
+          }
+          const s = r.scale
+          g.drawImage(cv, (cx - r.camX - (CW * 16) / 2) * s, (cy - r.camY - (CH * 16) / 2) * s, CW * 16 * s, CH * 16 * s, (n % cols) * cw, Math.floor(n / cols) * ch, cw - 3, ch - 3)
+        } catch (e) {
+          console.error(name, e)
+          g.fillStyle = '#803'
+          g.fillRect((n % cols) * cw, Math.floor(n / cols) * ch, cw - 3, ch - 3)
+        }
+        g.font = '600 15px sans-serif'
+        g.lineWidth = 4
+        g.strokeStyle = '#1a1020'
+        g.fillStyle = '#fff'
+        g.strokeText(name, (n % cols) * cw + 6, Math.floor(n / cols) * ch + 18)
+        g.fillText(name, (n % cols) * cw + 6, Math.floor(n / cols) * ch + 18)
+      }
+      return sheet.toDataURL('image/png')
+    },
+    { cells, city: val('sehir', 'toronto'), sc: +val('olcek', 3), tier: args.includes('--temel') ? 'light' : 'rich', still: args.includes('--durgun'), cols: +val('sutun', 6) },
+  )
+  fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'))
+  await b.close()
+  fs.rmSync(dir, { recursive: true })
+  console.log(out)
+})()

@@ -441,6 +441,21 @@ export function upscaleInto(s: Uint32Array, W: number, H: number, k: number, wra
   oc.putImageData(img, 0, 0)
 }
 
+/** katmanın ortalama renk canlılığı (en parlak ile en koyu kanalın farkı) ve parlaklık dalgası için bütçe: uzak, orta, yakın */
+const CALM_CHROMA = [96, 78, 60]
+const CALM_WAVE = 44
+
+/**
+ * Manzara oynanışın önüne geçmez (22 Aralık 2026, kullanıcı: "karakter zeminlerde daha belirgin olmalı, arka plan oynanışın önüne
+ * geçmesin ama çok da güzel dursun"). Boyanmış katmanın ölçüsü bütçeyi aşıyorsa yalnız aşan kısım kısılır; sakin katman hiç değişmez.
+ * `depth` 0 uzak … 1 yakın: oyuncuya en yakın katmanın bütçesi en dar. Dönen sayılar renk ve parlaklık dalgası çarpanıdır.
+ */
+export function calmLayer(chroma: number, wave: number, depth: number): [number, number] {
+  const budget = CALM_CHROMA[Math.round(depth * 2)]
+  const ease = (v: number, max: number, keep: number) => (v <= max ? 1 : (max + (v - max) * keep) / v)
+  return [ease(chroma, budget, 0.35), ease(wave, CALM_WAVE, 0.5)]
+}
+
 /**
  * Arka plan katmanına boya hacmi verir (katman başına bir kez, şehir yüklenirken): güneşe bakan üst kenarlar ışık
  * renginde yanar (kenar ışığı), şekiller yukarıda ılık, aşağıda gölge renginde koyulaşır, yüzeye ince fırça
@@ -465,6 +480,10 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
   const grain = new Float32Array(Math.ceil(W / 3) * Math.ceil(H / 2))
   for (let i = 0; i < grain.length; i++) grain[i] = (r() - 0.5) * (0.07 + depth * 0.03)
   const gw = Math.ceil(W / 3)
+  let chroma = 0
+  let light = 0
+  let light2 = 0
+  let count = 0
   // her sütunda şeklin tepesini bul: gölgelenme şeklin kendi boyuna göre (tepede ışık, dipte gölge)
   for (let x = 0; x < W; x++) {
     let top = -1
@@ -511,7 +530,24 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
       d[k] = Math.max(0, Math.min(255, R * n))
       d[k + 1] = Math.max(0, Math.min(255, G * n))
       d[k + 2] = Math.max(0, Math.min(255, B * n))
+      if ((x + y) % 4) continue
+      const l = d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11
+      chroma += Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2])
+      light += l
+      light2 += l * l
+      count++
     }
+  }
+  if (count) {
+    const mean = light / count
+    const [ck, wk] = calmLayer(chroma / count, Math.sqrt(Math.max(0, light2 / count - mean * mean)), depth)
+    if (ck < 1 || wk < 1)
+      for (let k = 0; k < d.length; k += 4) {
+        if (d[k + 3] === 0) continue
+        const l = d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11
+        const to = mean + (l - mean) * wk
+        for (let j = k; j < k + 3; j++) d[j] = to + (d[j] - l) * ck
+      }
   }
   c.putImageData(img, 0, 0)
 }

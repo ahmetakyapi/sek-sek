@@ -10,8 +10,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Hasankeyf’in kaya odaları: ışık kapısına giren eşinden çıkar. Alt odada sütunla seki arasında duvardan duvara sekip sekideki kapıya ulaş.'],
-  hintsEn: ['The rock rooms of Hasankeyf: step into a light gate and you come out of its twin. In the lower room, wall jump between the pillar and the ledge to reach the gate on the ledge.'],
+  hints: ['Hasankeyf’in kaya odaları: ışınlanma kapısına giren eşinden çıkar. Alt odada sütunla seki arasında duvardan duvara sekip sekideki kapıya ulaş.'],
+  hintsEn: ['The rock rooms of Hasankeyf: step into a portal and you come out of its twin. In the lower room, wall jump between the pillar and the ledge to reach the portal on the ledge.'],
   npcs: [{ name: 'Mağara Rehberi Gülnaz', look: 'teyze', text: 'Bu kayada binlerce oda var evladım; dedelerimiz yazın serin, kışın ılık diye buralarda yaşadı. Orta odanın tavanında bir baca açılır, içinden bir halat sarkar. Tırmanan soldaki küçük odada bir gözün parladığını görür.' }],
   npcsEn: [{ name: 'Gülnaz the Cave Guide', text: 'There are thousands of rooms in this rock, my child; our grandparents lived here because they were cool in summer and mild in winter. A shaft opens in the ceiling of the middle room and a rope hangs down it. Whoever climbs it sees an eye glinting in the small room on the left.' }],
   chunks: [

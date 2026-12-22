@@ -35,7 +35,7 @@ const TAIL_W = 9
 const TAIL_Z = 0.32
 
 /** field slots of the chain state (see `TurnChain`) */
-const F = { sh: 0, sc: 1, sp: 2, hy: 3, py: 4, ay: 5, hk: 6, pk: 7, aq: 8, av: 9, tq: 10, tv: 11, ht: 12, n: 13 } as const
+const F = { sh: 0, sc: 1, sp: 2, hy: 3, py: 4, ay: 5, aq: 6, av: 7, tq: 8, tv: 9, ht: 10, n: 11 } as const
 
 /**
  * Per-hero chain state. The numbers live in one `Float64Array` behind accessors, so rewriting them every frame never boxes a
@@ -60,11 +60,6 @@ export class TurnChain {
   set py(v: number) { this.f[F.py] = v }
   get ay() { return this.f[F.ay] }
   set ay(v: number) { this.f[F.ay] = v }
-  /** x scale of the head / hips relative to the chest sprite (the sprite itself narrows with the chest yaw) */
-  get hk() { return this.f[F.hk] }
-  set hk(v: number) { this.f[F.hk] = v }
-  get pk() { return this.f[F.pk] }
-  set pk(v: number) { this.f[F.pk] = v }
   /** arm spring (follows the chest turn spring) and tail spring (hair, scarf, back gear follow the arms), with velocities */
   get aq() { return this.f[F.aq] }
   set aq(v: number) { this.f[F.aq] = v }
@@ -79,7 +74,6 @@ export class TurnChain {
   set ht(v: number) { this.f[F.ht] = v }
   constructor() {
     this.f[F.sh] = this.f[F.sc] = this.f[F.sp] = 1
-    this.f[F.hk] = this.f[F.pk] = 1
   }
 }
 
@@ -130,19 +124,17 @@ export function headSigmaAt(tt: number, oOld: number, hasFront: boolean): number
  * Advances the chain by `dt`.
  * @param o drawn orientation of the chest (+1 right, -1 left)
  * @param yaw the chest's final yaw (0 side .. 1 front)
- * @param front the front view is being drawn (the chest sits at azimuth 0)
  * @param canFront this turn may use the front window (slow turns); a run turn skips it, so the head's timeline skips it too
  * @param turnT the heroAnim turn clock (>= T_ALL: not turning)
- * @param narrow how much the sprite narrows at full yaw (render's `narrow`)
  * @param tsp the chest turn spring (heroAnim `tsp`), which the arm spring follows
  * @param still reduced motion: shorter lead and lag, no spring
  */
-export function stepChain(ch: TurnChain, dt: number, o: number, yaw: number, front: boolean, canFront: boolean, turnT: number, narrow: number, tsp: number, still: boolean) {
-  const sc = front ? 0 : o * (1 - yaw)
+export function stepChain(ch: TurnChain, dt: number, o: number, yaw: number, canFront: boolean, turnT: number, tsp: number, still: boolean) {
+  const sc = o * (1 - yaw)
   const lead = still ? HEAD_LEAD * 0.4 : HEAD_LEAD
   const lag = still ? HIP_LAG * 0.4 : HIP_LAG
   // outside a turn (braking, resting three-quarter view) the head is turned further than the chest: it looks ahead of the body
-  let headT = front ? 0 : o * (1 - Math.min(1, yaw * HEAD_YAW_GAIN))
+  let headT = o * (1 - Math.min(1, yaw * HEAD_YAW_GAIN))
   if (turnT < T_ALL) {
     // the head's own clock: a run turn's clock jumps over the front window at the flip, so take that gap back out
     const te = canFront || turnT < T_AF ? turnT : turnT - TURN_F
@@ -161,9 +153,6 @@ export function stepChain(ch: TurnChain, dt: number, o: number, yaw: number, fro
   // mirror against the chest: the segment faces the other way than the drawn orientation (kept while it is near the front)
   if (Math.abs(ch.sh) > 0.04) ch.hm = ch.sh * o < 0
   if (Math.abs(ch.sp) > 0.04) ch.pm = ch.sp * o < 0
-  const base = 1 - narrow * yaw
-  ch.hk = (1 - narrow * ch.hy) / base
-  ch.pk = (1 - narrow * ch.py) / base
   // secondary springs (closed sub-steps so the response does not depend on the frame rate)
   if (still) {
     ch.aq = ch.av = ch.tq = ch.tv = 0
@@ -184,5 +173,4 @@ export function restChain(ch: TurnChain, o: number) {
   ch.sh = ch.sc = ch.sp = o
   ch.hy = ch.py = ch.ay = 0
   ch.hm = ch.pm = false
-  ch.hk = ch.pk = 1
 }

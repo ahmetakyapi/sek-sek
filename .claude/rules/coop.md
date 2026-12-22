@@ -26,7 +26,7 @@ kolaylaştırdığı için rekoru ayrıdır (`coopKey` sonu `:kurtar`, kapalıyk
 omuz sekmesinde alttaki de zıplıyorsa (`buffer` ya da yukarı hız) sekiş yükselir, olay `thrown` taşır. **İşaretler** (`World.ping`, `PING_LIFE`):
 1. oyuncu 1-4, 2. oyuncu 7-0 (Burada, Bekle, Dikkat, Aferin; `lib/coopRules.ts` `pingFromKey`, oyuncunun hareket tuşu olan rakam işaret
 sayılmaz), oyun kolunda LB / RB. Saf kurallar (pay, `credit`, `coopAwards` kişisel ve ikili unvanlar, `legTimes`) `lib/coopRules.ts`te,
-testi `tests/coop.test.ts` ve `tests/mechanics.test.ts` "co-op: Kurtarma, Fırlatma, işaret". `Coop.tsx`: önce **Hazır mısınız?** (ikisi de
+testi `tests/coop.test.ts` ve `tests/mechanics*.test.ts` "co-op: Kurtarma, Fırlatma, işaret". `Coop.tsx`: önce **Hazır mısınız?** (ikisi de
 zıpla/dash tuşuna ya da oyun kolunda A'ya basar, kural kartları ve işaret tuşları orada), sonra geri sayım; başın üstünde renkli ad etiketi,
 ayakta halka, işaret balonu ve kurtarma balonu üstteki ikinci tuvalde (`drawTags`, kamera `camX/viewW` ile izdüşüm). Bitişte bayrak süreleri,
 rekora fark, ikili unvanlar, "Tekrar" / "Başka Şehir". Sunucu sıralaması yok (iki yolcu tek cihazda, tek hesap kimliği yok; düello ve Co-op
@@ -42,7 +42,7 @@ süre; boss'ta boss başına 75 sn). **Omuz sekmesi** (`sim.ts` `shoulder`, `SHO
 basılıysa ~3,5 karo seker, basılı değilse yana kısa hop (başta takılı kalınmaz). Olaylar onları üreten adıma göre oyunculara
 yazılır (`credit`: step 1. oyuncu, stepPartner 2. oyuncu); bitişte "Kim Ne Yaptı" ve unvanlar (`coopAwards`). Tek oyun kolu
 takılıysa 2. oyuncunun olur. Sim'e oyuncuya özel yeni durum eklersen eşin de taşıdığından emin ol
-(`tests/mechanics.test.ts` "co-op eşi", "omuz sekmesi").
+(`tests/mechanics*.test.ts` "co-op eşi", "omuz sekmesi").
 
 **Düello.** `DuelSetupValue`: tur 1/3/5 (`duelResult` yarısından fazlasını alan), şehir ya da parkur (`course`, `duelLevel`),
 şartlar `terms` (`DuelTerms`: düşüş cezası 0/5/10, Hatıra Avı −5 sn, oyuncu başına avantaj); skor `duelScoreWith`; **Tek Can** (`terms.oneLife`, yalnız Yan Yana Yarış: ilk düşüşte o oyuncunun turu biter, bitiremedi sayılır);

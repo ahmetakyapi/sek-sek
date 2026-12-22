@@ -8,12 +8,12 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 80,
   hints: [
-    'Yerkapı: surun altından geçen taş tünel. Tavan alçak, zıplayışın kısalır: geniş dikeni dash atarak geç, okların ritmini bekle.',
+    'Yerkapı’nın içi: tavan alçak, zıplayışın kısalır. Geniş dikeni dash atarak geç; önce okun geçmesini bekle.',
     'Plaka iki mavi kapıyı da açar: biri altta, biri üstte. Hangisi çıkışa götürür? Mavi taşların hepsi birlikte kalkar.',
     'Kırmızı kapı kapalı, bu geçit çıkmaz. Üst geçidin sonundaki plaka kırmızıyı açar.',
   ],
   hintsEn: [
-    'Yerkapı: a stone tunnel under the ramparts. The ceiling is low, so your jump is cut short: dash across the wide spikes and wait for the rhythm of the arrows.',
+    'Inside Yerkapı: the low ceiling cuts your jump short. Dash across the wide spikes, but let the arrow pass first.',
     'The plate opens both blue doors: one below, one above. Which leads out? Every blue stone lifts together.',
     'The red door is shut, this passage is a dead end. The plate at the end of the upper passage opens the red.',
   ],

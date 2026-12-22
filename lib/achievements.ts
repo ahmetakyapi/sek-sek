@@ -49,7 +49,7 @@ const story = (s: Save) => storyStats(s.story, (k) => STORY_KEYS.includes(k))
 export const ACHIEVEMENTS: Achievement[] = [
   // yolculuk
   { id: 'firstCity', name: 'İlk Sayfa', text: 'Bir şehri bitir.', icon: '✎', progress: (s) => [Math.min(1, cities(s)), 1] },
-  { id: 'tenCities', name: 'Yolun Ortası', text: 'On şehri bitir.', icon: '⌖', progress: (s) => [Math.min(10, cities(s)), 10] },
+  { id: 'tenCities', name: 'Yola Koyuldum', text: 'On şehri bitir.', icon: '⌖', progress: (s) => [Math.min(10, cities(s)), 10] },
   { id: 'allCities', name: 'Baştan Sona', text: 'Bütün şehirleri bitir.', icon: '⚑', progress: (s) => [cities(s), N] },
   // toplananlar
   { id: 'keeps30', name: 'Cep Dolusu', text: 'Otuz hatıra topla.', icon: '✦', progress: (s) => [Math.min(30, keeps(s)), 30] },
@@ -65,8 +65,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'bossesAll', name: 'Meydanların Efendisi', text: 'Bütün boss’ları yen.', icon: '♛', progress: (s) => [count(s.bosses), N] },
   { id: 'usta10', name: 'Çırak', text: 'On şehrin ustasının görevini yap.', icon: '⚒', progress: (s) => [Math.min(10, count(s.ustalar ?? {})), 10] },
   { id: 'ustaAll', name: 'Usta Eli', text: 'Bütün ustaların görevini yap.', icon: '⚒', progress: (s) => [count(s.ustalar ?? {}), N] },
-  { id: 'full1', name: 'Hepsi Bir Arada', text: 'Bir şehri her şeyini aynı koşuda alarak bitir (%100).', icon: '✦', progress: (s) => [Math.min(1, Object.keys(s.full ?? {}).length), 1] },
-  { id: 'cleanBoss', name: 'Tek Hamlede', text: 'Bir boss’u hiç düşmeden yen.', icon: '⚔', progress: feat('cleanBoss') },
+  { id: 'full1', name: 'Hepsi Bir Arada', text: 'Bir şehirde her şeyi tek koşuda toplayıp bitir (%100).', icon: '✦', progress: (s) => [Math.min(1, Object.keys(s.full ?? {}).length), 1] },
+  { id: 'cleanBoss', name: 'Ayakta Kalan', text: 'Bir boss’u hiç düşmeden yen.', icon: '⚔', progress: feat('cleanBoss') },
   // madalya
   { id: 'gold5', name: 'Altın Adım', text: 'Beş şehirde altın madalya al.', icon: '●', progress: (s) => [Math.min(5, golds(s)), 5] },
   { id: 'goldHard', name: 'Zirvede Altın', text: 'Zor ya da Çok Zor bir şehirde altın madalya al.', icon: '●', progress: (s) => [Math.min(1, golds(s, hard)), 1] },
@@ -75,8 +75,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   // modlar
   { id: 'daily', name: 'Günün Yolcusu', text: 'Bir Günlük Meydan Okuma bitir.', icon: '☀', progress: (s) => [s.meydan ? 1 : 0, 1] },
   { id: 'streak7', name: 'Her Gün Yolda', text: 'Günlük Meydan Okuma’yı yedi gün üst üste oyna.', icon: '☀', progress: feat('streak7') },
-  { id: 'trio', name: 'Günün Üçlüsü', text: 'Bir günde Meydan Okuma, Günün Mücadelesi ve Günün Boss’u üçünü de bitir.', icon: '☀', progress: (s) => [Math.min(1, s.trio?.days ?? 0), 1] },
-  { id: 'trio7', name: 'Üçlü Alışkanlık', text: 'Yedi günde Günün Üçlüsü’nü tamamla.', icon: '☀', progress: (s) => [Math.min(7, s.trio?.days ?? 0), 7] },
+  { id: 'trio', name: 'Günün Üçlüsü', text: 'Aynı gün Meydan Okuma’yı, Günün Mücadelesi’ni ve Günün Boss’unu bitir.', icon: '☀', progress: (s) => [Math.min(1, s.trio?.days ?? 0), 1] },
+  { id: 'trio7', name: 'Üçlü Alışkanlık', text: 'Günün Üçlüsü’nü yedi ayrı günde tamamla.', icon: '☀', progress: (s) => [Math.min(7, s.trio?.days ?? 0), 7] },
   { id: 'plus10', name: 'Çeşit Avcısı', text: 'Günün Çeşitleri’nden on koşu bitir.', icon: '☀', progress: (s) => [Math.min(10, s.trio?.plus ?? 0), 10] },
   { id: 'tour3', name: 'Turnuva Serisi', text: 'Haftalık Turnuva’nın üç aşamasını art arda üç hafta bitir.', icon: '☀', progress: (s) => [Math.min(3, s.turnuva?.top ?? 0), 3] },
   { id: 'rules7', name: 'Kural Ustası', text: 'Yedi farklı kuralda rekor yaz.', icon: '§', progress: (s) => [Math.min(7, new Set(Object.keys(s.rules ?? {}).map((k) => k.split(':')[1])).size), 7] },
@@ -92,7 +92,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'ghost', name: 'Hayalet Avcısı', text: 'Skor tablosundan bir yolcunun hayaletini geç.', icon: '◌', progress: feat('ghostBeaten') },
   { id: 'challenge3', name: 'Mücadeleci', text: 'Üç mücadele haritasını bitir.', icon: '▲', progress: (s) => [Math.min(3, chals(s)), 3] },
   { id: 'challengeAll', name: 'Hepsi Bitti', text: 'Bütün mücadele haritalarını bitir.', icon: '▲', progress: (s) => [chals(s), CHALLENGES.length] },
-  { id: 'cark10', name: 'Felek Dostu', text: 'Çarkıfelek’in on çevirmesini bitir.', icon: '✺', progress: (s) => [Math.min(10, s.cark?.wins ?? 0), 10] },
+  { id: 'cark10', name: 'Felek Dostu', text: 'Çarkıfelek’ten çıkan on koşuyu bitir.', icon: '✺', progress: (s) => [Math.min(10, s.cark?.wins ?? 0), 10] },
   { id: 'quizPerfect', name: 'Defter Kurdu', text: 'Defter Bilmecesi’nde on soruda on yap.', icon: '?', progress: (s) => [s.quiz?.perfect ? 1 : 0, 1] },
   // Hikâye Gezisi
   { id: 'storyFirst', name: 'Selam Verdim', text: 'Hikâye Gezisi’nde bir şehir insanıyla tanış.', icon: '❝', progress: (s) => [Math.min(1, story(s).met), 1] },

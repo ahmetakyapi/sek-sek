@@ -97,7 +97,7 @@ const m = (id: ModeId, heat: 1 | 2 | 3, ranked: boolean, tags: string, howto: st
 export const MODES: Record<ModeId, ModeMeta> = {
   daily: m('daily', 2, true, 'günlük bugün meydan okuma daily'),
   trio: m('trio', 2, true, 'üçlü günün trio günlük'),
-  plus: m('plus', 2, true, 'günün çeşitleri günlük ayna boss üçlüsü çeşni hasat toplayıcı ek kural çarpan daily variants mirror gauntlet modifier harvest', ['Dört çeşitten birini seç: Ayna, Boss Üçlüsü, Çeşni ya da Hasat.', 'Hepsi serbest tekrar; her günün en iyi skoru sıralanır.', 'Günlük Meydan Okuma’nın tek hakkına dokunmaz.'], { isNew: true }),
+  plus: m('plus', 2, true, 'günün çeşitleri günlük ayna boss üçlüsü çeşni hasat toplayıcı ek kural çarpan daily variants mirror gauntlet modifier harvest parkur sabah öğle gece yeni harita otomatik course map', ['Bugün üretilen üç parkurdan birini ya da bir çeşidi seç: Ayna, Boss Üçlüsü, Çeşni, Hasat.', 'Hepsi serbest tekrar; her günün en iyi skoru sıralanır.', 'Günlük Meydan Okuma’nın tek hakkına dokunmaz.'], { isNew: true }),
   tournament: m('tournament', 3, true, 'haftalık turnuva weekly'),
   event: m('event', 3, true, 'haftanın etkinliği haftalık etkinlik sinir bozucu kural üç şehir sezon event weekly', ['Her hafta bir Sinir Bozucu kuralı ve üç şehir gelir.', 'Kilitli şehir de koşulur; her şehrin en iyisi sayılır.', 'Üçünü bitirince toplam skorunla haftalık sıralamaya girersin.']),
   rules: m('rules', 2, true, 'kural tek can dash’siz zamana karşı güç kanatlı hızlı koşu süzülüş uçma rules power', ['Bitirdiğin bir şehri seç.', 'Bir kural seç: Tek Can, Zamana Karşı ya da Kanatlı, Süzülüş gibi bir güç…', 'Bitir; rekorun şehir ve kural başına yazılır.']),
@@ -107,13 +107,13 @@ export const MODES: Record<ModeId, ModeMeta> = {
   rageCourses: m('rageCourses', 3, false, 'öfke parkurları parkur elle çizilmiş uzun zor rage courses'),
   powers: m('powers', 2, true, 'yetenek parkurları hava adımı çift dash adım dünya power dash ability', [
     'Hava Adımı ile havada tekrar zıpla ve dash hakkını yenile.',
-    'Çift Dash ile yere inmeden bir kez daha atıl.',
+    'Çift Dash ile yere inmeden bir kez daha dash at.',
     'Yere inince yeteneğin yenilenir.',
   ], { isNew: true }),
-  challenges: m('challenges', 3, false, 'parkur kesit kısa madalya challenge usta efsane kabus kâbus evren gölge dünya bant kanat ışınlanma uçuş realm nightmare', ['Zor şehirlerden kesilmiş kısa parkurlar.', 'Süreni madalya sürelerine göre geç.', 'Her parkurun en iyisi cihazında kalır.']),
-  rooms: m('rooms', 3, true, 'kaçış odaları oda bulmaca anahtar sandık hazine ışınlanma kapı portal uçuş tüy kafa escape room puzzle key chest teleport flight', ['Her oda kapalı bir bulmaca: anahtarı bul, sandığı aç, gizli köprü belirsin.', 'Işınlanma kapıları eşine çıkar; hangisinin nereye gittiğini çöz. Tüy kısa bir uçuş verir.', 'Önce düşün, sonra koş: çıkışa en hızlı varan sıralamada.']),
-  chain: m('chain', 3, false, 'parkur zinciri usta efsane kabus kâbus can arka arkaya mücadele chain gauntlet master legend nightmare lives', ['Bir kademe seç: Usta, Efsane ya da Kâbus; o kademenin açık parkurları sırayla gelir.', 'Zincir boyunca beş canın var: her düşüş bir can, bayraktan sürersin.', 'Hepsini bitir; toplam süren ve kalan canın kademenin rekoru olur.']),
-  kumsaati: m('kumsaati', 3, true, 'kum saati zaman banka süre kesit haftalık sıralama hourglass sand time bank weekly sections', ['Haftanın kesitleri arka arkaya gelir; kum saati oynarken akar.', 'Her biten kesit kum saatine süre ekler; tur başa döner, eklenen süre azalır.', 'Kum bitince koşu biter: çok kesit bitiren haftanın sıralamasında önde.']),
+  challenges: m('challenges', 3, false, 'parkur kesit kısa madalya challenge usta efsane kabus kâbus evren gölge dünya bant kanat ışınlanma uçuş realm nightmare', ['Zor şehirlerden kesilmiş kısa parkurlar.', 'Süreni madalya sürelerinin altına indir.', 'Her parkurun en iyisi cihazında kalır.']),
+  rooms: m('rooms', 3, true, 'kaçış odaları oda bulmaca anahtar sandık hazine ışınlanma kapı portal uçuş tüy kafa escape room puzzle key chest teleport flight', ['Her oda kapalı bir bulmaca: anahtarı bul, sandığı aç, gizli köprü belirsin.', 'Işınlanma kapıları eşine çıkar; hangisinin nereye gittiğini çöz. Tüy kısa bir uçuş verir.', 'Önce düşün, sonra koş: çıkışa en hızlı varan sıralamada öne geçer.']),
+  chain: m('chain', 3, false, 'parkur zinciri usta efsane kabus kâbus can arka arkaya mücadele chain gauntlet master legend nightmare lives', ['Bir kademe seç: Usta, Efsane ya da Kâbus; o kademenin açık parkurları sırayla gelir.', 'Zincir boyunca beş canın var: her düşüş bir can götürür, son bayraktan devam edersin.', 'Hepsini bitir; toplam süren ve kalan canın kademenin rekoru olur.']),
+  kumsaati: m('kumsaati', 3, true, 'kum saati zaman banka süre kesit haftalık sıralama hourglass sand time bank weekly sections', ['Haftanın kesitleri arka arkaya gelir; kum saati oynarken akar.', 'Her biten kesit süre ekler; kesitler başa dönünce eklenen süre azalır.', 'Kum bitince koşu biter: en çok kesiti bitiren haftanın sıralamasında öne geçer.']),
   rush: m('rush', 3, true, 'boss rush dövüş arena', ['Yendiğin boss’larla arka arkaya dövüşürsün.', 'Her boss’ta işareti bekle, yorulunca üstüne bas.', 'Kâbus, Çifte ve Kule daha sert çeşitlerdir.']),
   rushKabus: m('rushKabus', 3, true, 'kâbus kabus nightmare hızlı en yüksek kademe'),
   rushCifte: m('rushCifte', 3, true, 'çifte iki boss double'),
@@ -251,7 +251,7 @@ export function recommend(s: RecState): Recommendation[] {
   if (s.trioDone > 0 && s.trioDone < 3) add('trio', 'Günün Üçlüsü’nden {n}/3 bitti. Kalanı serbest tekrar.')
   if (s.bossesBeaten >= s.rushNeeds && !s.rushPlayed) add('rush', 'Yendiğin boss’lar arka arkaya. İlk rekorunu yaz.')
   if (s.kupaOpen && !s.kupaWon) add('kupa', 'Bir bölgenin şehirleri arka arkaya: ilk kupanı kazan.')
-  if (s.plusOpen && !s.plusDone) add('plus', 'Günlüğün yanında dört serbest koşu: Ayna, Boss Üçlüsü, Çeşni, Hasat.')
+  if (s.plusOpen && !s.plusDone) add('plus', 'Bugünün üç yeni parkuru hazır: Sabah, Öğle, Gece.')
   if (s.cities <= 5 && s.ruleRecords === 0) add('rules', 'İlk şehrini bitirdin: şimdi kuralı sen seç.')
   if (s.mirrorOpen && s.mirrorDone === 0) add('mirror', 'Otuz şehir bitti: bu sefer sağdan sola.')
   if (s.challengeDone === 0 && s.cities >= 3) add('challenges', 'Zor şehirlerin en sıkı yerleri, kısa parkurlarda.')

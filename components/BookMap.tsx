@@ -206,7 +206,7 @@ function labelAt(at: LabelAt | undefined, state: State) {
 }
 
 // Orta Avrupa'nın yakın duraklarını ve kıyıdaki adları birbirinden uzağa aç.
-const LABELS: Partial<Record<string, LabelAt>> = { viyana: 'down', budapeste: 'right', prag: 'left', londra: 'left', reykjavik: 'right', buenosaires: 'down', sevilla: 'right', newyork: 'down', salzburg: 'left', roma: 'down', venedik: 'left', floransa: 'left', lizbon: 'left', bergen: 'right' }
+const LABELS: Partial<Record<string, LabelAt>> = { viyana: 'down', budapeste: 'right', prag: 'left', londra: 'left', reykjavik: 'right', buenosaires: 'down', sevilla: 'right', newyork: 'down', salzburg: 'up', zurih: 'left', bruksel: 'right', roma: 'down', venedik: 'left', floransa: 'left', lizbon: 'left', bergen: 'right' }
 
 type PlanCity = {
   p: BookPlace

@@ -1,5 +1,9 @@
-import { BOSSES, bossPull, makeBoss, resetBoss, touchBoss, updateBoss, type Boss, type BossDef } from './boss'
-import { T, type GameEvent, type Input, type LevelDef } from './types'
+import { BOSSES, bossPull, makeBoss, popTwin, resetBoss, touchBoss, updateBoss, type Boss, type BossDef } from './boss'
+import { T as TILE, type GameEvent, type Input, type LevelDef } from './types'
+import { chimeGroups, type ChimeCell } from './chimes'
+
+/** karo boyu yerel sabit: fizik onu karede binlerce kez okur, modül erişimcisinden okumak çözücünün ve testlerin süresine ~%20 ekliyordu */
+const T = TILE
 
 /* ── Tile kodları ───────────────────────────────────────────── */
 export const EMPTY = 0
@@ -96,6 +100,24 @@ export const BEAM_GATE = 32
 export const SEE_PIVOT = 33
 export const SEE_PLANK = 34
 export const SEE_RAISED = 35
+/**
+ * Nöbet Taşı (`é` A, `É` B; 21 Aralık 2026): saat yok, tek bit dünya durumu (`World.guardB`). Başta A katı, B yalnız çerçevedir;
+ * oyuncunun (co-op'ta ikisinin de) HER zıplayışı ikisini değiştirir: yerden (ve kenar payıyla), duvardan, baca sekmesi, kanat halkası ya da
+ * Kanatlı kuralı, hava adımı, halattan / uçurtmadan / sarkaçtan zıplayarak bırakış. Saymayanlar: sudaki kulaç, yay, bambu
+ * fırlatması, tahterevalli, teleferikten bırakış, dash, düşmana basış, omuz sekmesi. Değişim zıplamanın ilk adımındadır: üstünden
+ * zıplanan taş ayağın altından çerçeveye döner. Katılaşan karo bir gövdenin (oyuncu, eş, sandık) içindeyse o çıkana dek boş
+ * kalır (`guardHold`). Doğunca ve meydan kapısından geçince A katı başlar (bayrakta saklanmaz: doğan oyuncu hep aynı sayıdan başlar).
+ */
+export const GUARD_A = 36
+export const GUARD_B = 37
+/**
+ * Çan kapısı (`Š`): panosunun (`ø`) çanları (`ß`) doğru sırayla çalınana dek katı, sonra bölüm boyunca açık (ölünce de).
+ * Çan ve pano fizikte boşluktur. Kurulum kuralları `chimes.ts`, dokunma kuralı `World.chimeBody`.
+ */
+export const CHIME_GATE = 38
+/** nefes bacasının sol (`û`) ve sağ (`Û`) yüzü: saatle açılıp kapanan taş (BREATH); açıkken boşluk, kapalıyken katı */
+export const BREATH_L = 56
+export const BREATH_R = 57
 
 /* ── Fizik sabitleri (dünya pikseli / saniye) ───────────────── */
 /** dash halkası harcandıktan sonra yeniden dolma süresi (sn) */
@@ -282,7 +304,7 @@ export const SINK = { rate: 11, depth: 11, under: 1.5, rise: 26 }
  */
 export const VEHICLE = { speed: 64, back: 96, board: 0.4, rest: 1, lonely: 2.5, maxRun: 30, assist: 10, carry: 0.6 }
 /** aracın hattını bitiren karolar (aracın satırında): duvar, ray sonu ve öbür katı karolar */
-const VEHICLE_STOP = '#|IiX=78ş()[]{}D%G6,-/^v'
+const VEHICLE_STOP = '#|IiX=78ş()[]{}D%G6,-/^vûÛ'
 
 /**
  * Açılır köprü döngüsü (saate bağlı, `period` = down + up = 6 sn): saat 0'da iner; `down` saniye iner (yürünür), `up` saniye
@@ -354,7 +376,7 @@ export const FIRE_ESCAPE = { fold: 2, warn: 0.25, drop: 240, stay: 2.5, rattle: 
  * (eğildiği yönün tersine) `sideLo` → `sideHi` (eğilmeyle doğrusal). Gerilmişken (titrerken) zıplayan "tam zamanında" fırlar:
  * iki hız `perfect` katı. Fırlayan `keep` sn boyunca havada yön tuşuyla az döner (FLING_CONTROL) ve zıplama tuşunu bıraksa da
  * kısa zıplamaya düşmez: atış yayı oyuncunun elinden çok bambunun. Üstünden yürüyerek inen fırlamaz; bambu `back` sn'de doğrulur.
- * Ölçüler `bolumler.md`'de (`tests/mechanics.test.ts` "bambu yayı" ölçer). Aynalı haritada `ı` ile `ğ` yer değiştirir.
+ * Ölçüler `bolumler.md`'de (`tests/mechanics*.test.ts` "bambu yayı" ölçer). Aynalı haritada `ı` ile `ğ` yer değiştirir.
  */
 export const BAMBOO = { charge: 0.75, hold: 0.5, back: 0.12, sink: 10, sway: 6, upLo: 340, upHi: 450, sideLo: 120, sideHi: 230, perfect: 1.08, keep: 0.5 }
 /** bambudan fırlayan ya da uçurtmadan bırakan oyuncunun `Player.fling` süresince havadaki ivme katı (atış yayı korunur) */
@@ -464,6 +486,31 @@ export interface BeamLamp {
   dir: 0 | 1 | 2 | 3
 }
 
+/** çan bulmacası (chimes.ts): `progress` doğru çalınan çan sayısı, `solved` kapı açıldı; `openAt` yalnız çizim (açılış saati) */
+export interface ChimePuzzle {
+  x0: number
+  x1: number
+  ty: number
+  bells: number[]
+  gates: ChimeCell[]
+  order: readonly number[]
+  progress: number
+  solved: boolean
+  openAt: number
+  /** panonun altındaki zemine uzaklık (karo; en çok 6, yoksa 0): ayakları çizilir */
+  feet: number
+}
+
+/** çan: karesi, bulmacası (-1 panosuz), kimliği (0 daire, 1 kare, 2 üçgen, 3 yıldız); `ring` / `wrong` yalnız çizim (1 -> 0 sallanma) */
+export interface ChimeBell extends ChimeCell {
+  puzzle: number
+  kind: number
+  ring: number
+  wrong: boolean
+  /** ipin asıldığı taşa uzaklık (karo; en çok 8, yoksa 0: kendi askısı), yalnız çizim */
+  cord: number
+}
+
 /** rotating mirror: `slash` true is "/", false "\\"; `slash0` the state written in the map; `turn` is visual only (0..1 after a turn) */
 export interface BeamMirror {
   tx: number
@@ -488,6 +535,44 @@ export interface Seesaw {
   state0: 0 | 1
   creak: number
   kick: number
+}
+
+/**
+ * Terazi (`â`, 21 Aralık 2026): zincirle birbirine bağlı iki kefe. Bir satırdaki bitişik `â` karoları tek kefedir; aynı satırdaki
+ * kefeler asıl haritada soldan sağa ikişer ikişer eşleşir (araları en çok `reach` karo; eşi olmayan kefe kımıldamaz). Kefe yalnız
+ * yukarıdan basılan bir tahtadır (yandan itmez, ezmez). Üstünde duran (oyuncu ya da eş) kefeyi `sink` px/sn indirir, eşi aynı kadar
+ * çıkar; en çok `travel` px, altındaki zemine ya da üstündeki tavana (yolcuya yer kalacak kadar) gelince ikisi birden durur. İki
+ * kefe de boşken (ya da ikisi de doluyken) `back` px/sn ile dengeye döner (tam inmiş kefe ~5 sn). Sona `creak` px kala zincir gıcırdar
+ * ve kefe titrer (`scaleCreak`). Bütün durum tek sayıdır: `Scale.d` (px; artı: ilk kefe aşağıda). Ölünce denge kurulur.
+ */
+export const SCALE = { travel: 4 * T, sink: 40, back: 13, creak: 20, reach: 20 }
+export interface Scale {
+  /** kefelerin platforms sırası (asıl haritada soldaki önce) */
+  a: number
+  b: number
+  /** dengedeki kefe üstü (dünya pikseli) */
+  y0: number
+  d: number
+  min: number
+  max: number
+  /** makaraların yüksekliği (yalnız çizim) */
+  beam: number
+}
+
+/**
+ * Nefes bacası (`û` sol yüz, `Û` sağ yüz; 21 Aralık 2026): bacanın duvarlarından çıkan taş yüzler saatle nefes alır. `half` saniye
+ * açık (yüzler duvarın içinde, karoları boşluk), `half` saniye kapalı (karoları katı). Aralarında 3 boş karo varsa (önerilen) açıklık
+ * 5 ↔ 3: kapalıyken baca sekmesi (CHIMNEY, en çok 4 karo) her basışta çalışır, açıkken yalnız duvara değince sekilir. 2 boş karoyla
+ * açıklık 4 ↔ 2: iki hâlde de her basış sekme (kolay hâli). Faz, sol yüzün asıl haritadaki sütunundan: (sütun mod 4) çeyrek döngü ileri; bir satırda `û` ile sağındaki ilk `Û`
+ * (en çok `span` karo ötede) hep birlikte kapanır. Kapanmadan `warn` saniye önce yüzler titrer, ışıldar ve ses verir (`breathIn`).
+ * Kimseyi ezmez: içinde biri varken karo boş kalır ve onu `push` px/sn ile bacanın ortasına iter; çıkınca katılaşır.
+ */
+export const BREATH = { half: 2, warn: 0.7, push: 90, span: 6, slide: 0.25 }
+/** verilen saatte (faz kayması `off` sn) kapalı mı, değişmesine kalan süre ve değiştiğinden beri geçen süre (sn) */
+export function breathPhase(clock: number, off: number): { shut: boolean; left: number; since: number } {
+  const ph = (clock + off) % (BREATH.half * 2)
+  const since = ph % BREATH.half
+  return { shut: ph >= BREATH.half, left: BREATH.half - since, since }
 }
 
 /** `t` anındaki sarkaç durumu (clock-based: oyuncu, çizim ve çözücü aynı işi görür) */
@@ -668,6 +753,8 @@ export interface Player extends Box {
   kite: number
   /** tutunulan sarkaç halatın sırası (World.swings); -1 yok */
   swing: number
+  /** gövdesinin değdiği çan (World.chimeBells), -1 yok: ayrılmadan aynı çan yeniden sayılmaz */
+  chimeOn: number
   /** mirror (World.mirrors) the player is standing on, -1 none: landing on a new one turns it (BEAM) */
   mirrorOn: number
   /** seesaw half (seesaw * 2 + half) the player is standing on, -1 none; seeFall: last airborne fall speed (SEESAW hard landing) */
@@ -718,9 +805,10 @@ export interface Platform extends Box {
   /** x/y: gidip gelir · o: çember çizer (sema) · b: binince yükselen balon · h: horon halkası (ritimle zıplar) · f: yüzen ada (basınca batar) ·
    *  v: binilen araç · g: saat dişlisinin tepsisi (GEAR; cx, cy, r, a0: kolun açısı) ·
    *  k: bambu yayının salı (BAMBOO; cx, cy: dik duruşta salın yeri, dir: fırlatma yönü, bend, bt; vt: son fırlatmadan beri sn) ·
+   *  t: terazinin kefesi (SCALE; yeri World.scales'ten) ·
    *  n: fünikülerin kabini (FUNI; home/hy: evin x ve güverte y'si, dir: yatay yön, rise: dikey yön (-1 yukarı), run: hat uzunluğu (her eksende px);
    *  durum vs/vt/vl araçtaki gibi) */
-  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v' | 'g' | 'k' | 'n'
+  axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v' | 'g' | 'k' | 'n' | 't'
   /** fünikülerin evi (güverte y'si), dikey yönü ve hattın uzunluğu */
   hy?: number
   rise?: 1 | -1
@@ -842,7 +930,7 @@ export interface Projectile extends Box {
   land?: number
   floor?: number
   /** boss'un yer dalgası (`sweep`) ya da gökten düşen yağmur nesnesi (`rain`): yalnız çizim için (fizik aynı mermi) */
-  kind?: 'wave' | 'rain' | 'minion' | 'quake'
+  kind?: 'wave' | 'rain' | 'minion' | 'quake' | 'low' | 'high'
   /** kalan ömür (sn): bitince silinir (boss yardımcısı, sarsıntı dikeni) */
   life?: number
 }
@@ -1039,6 +1127,20 @@ export class World {
   private readonly gateOf = new Map<number, number>()
   /** mirror states at the last flag */
   cpMirrors: boolean[] = []
+  /** nöbet taşları (GUARD_A / GUARD_B): haritada var mı, hangi takım katı (true: B), son değişimin saati (yalnız çizim) */
+  hasGuard = false
+  guardB = false
+  guardAt = -9
+  /** katılaştığı an bir gövdenin içinde kalan nöbet taşları: gövde çıkana dek boş */
+  readonly guardHold = new Set<number>()
+  /** Eşin adımında `player` geçici olarak eştir; asıl oyuncu burada durur (nöbet taşı bütün gövdeleri korur) */
+  private lead: Player | null = null
+  /** çan bulmacaları ve çanlar (chimes.ts) */
+  readonly chimes: ChimePuzzle[] = []
+  readonly chimeBells: ChimeBell[] = []
+  hasChime = false
+  /** çan kapısı karosunun bulmacası (y * cols + x) */
+  private readonly chimeGateOf = new Map<number, number>()
   /** seesaws (SEESAW): see[idx] -> [seesaw, half] for plank cells and their raised cells */
   readonly seesaws: Seesaw[] = []
   hasSeesaw = false
@@ -1047,11 +1149,21 @@ export class World {
   cpSee: Array<0 | 1> = []
   /** hard landings on a seesaw this step: [seesaw, half, lander (null: crate)] */
   private seeHits: Array<[number, 0 | 1, Player | null]> = []
+  /** teraziler (SCALE): kefeleri platforms'ta (axis 't') */
+  readonly scales: Scale[] = []
+  hasScale = false
+  /** nefes bacası yüzleri (BREATH): y * cols + x → faz kayması (sn) */
+  readonly breaths = new Map<number, number>()
+  /** haritadaki farklı faz kaymaları (en çok dört) */
+  private breathOffs: number[] = []
+  hasBreath = false
+  /** içinde biri ya da bir sandık olan yüzler: çıkana dek boş. Her adımın başında konumlardan yeniden kurulur (saklanmaz) */
+  readonly breathHold = new Set<number>()
   /** fünikülerler (FUNI): kabinler platforms'ta (axis 'n') */
   hasFuni = false
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
-  private frostLast = -1
+  frostLast = -1
   /** zehirli su karoları (y * cols + x): fizikte öldüren su, çizimde yeşil */
   readonly poison = new Set<number>()
 
@@ -1165,6 +1277,20 @@ export class World {
             this.set(tx, ty, FROST)
             this.hasFrost = true
             break
+          case 'û':
+          case 'Û':
+            this.set(tx, ty, ch === 'û' ? BREATH_L : BREATH_R)
+            this.hasBreath = true
+            break
+          case 'â': {
+            // terazinin kefesi: bitişik karolar tek kefe; kefeler harita kurulunca eşleşir (buildScales)
+            if (row[tx - 1] === ch) break
+            let n = 1
+            while (row[tx + n] === ch) n++
+            this.platforms.push({ x: px, y: py, w: n * T, h: 6, axis: 't', min: py, max: py, dir: 1, speed: 0, dx: 0, dy: 0 })
+            this.hasScale = true
+            break
+          }
           case 'V':
             this.set(tx, ty, LIFT)
             this.hasLift = true
@@ -1299,6 +1425,20 @@ export class World {
           case 'Ä':
             this.set(tx, ty, BEAM_GATE)
             this.hasBeam = true
+            break
+          case 'é':
+          case 'É':
+            this.set(tx, ty, ch === 'é' ? GUARD_A : GUARD_B)
+            this.hasGuard = true
+            break
+          case 'Š':
+            this.set(tx, ty, CHIME_GATE)
+            this.hasChime = true
+            break
+          case 'ß':
+          case 'ø':
+            // çan ve pano: fizikte boşluk; taramadan sonra bulmacalara toplanır (buildChimes)
+            this.hasChime = true
             break
           case 'ë':
             this.set(tx, ty, SEE_PLANK)
@@ -1467,7 +1607,6 @@ export class World {
           case 'b':
           case 'd':
           case 'g':
-          case 'h':
           case 'k':
           case 'l':
           case 'o':
@@ -1497,7 +1636,10 @@ export class World {
     byX(this.npcs)
     if (this.hasSwing) this.updateSwings()
     if (this.hasSeesaw) this.buildSeesaws()
+    if (this.hasScale) this.buildScales()
+    if (this.hasBreath) this.buildBreaths()
     if (this.hasBeam) this.buildBeams()
+    if (this.hasChime) this.buildChimes()
     this.start = start
     this.spawn = { ...start }
     this.exit = exit
@@ -1800,6 +1942,145 @@ export class World {
     }
   }
 
+  /** Terazi (SCALE): aynı satırdaki kefeleri eşler, iki kefenin gidebileceği yolu ölçer */
+  private buildScales() {
+    // eşleme asıl haritanın soldan sağa sırasıyla: aynalı haritada aynı kefeler eştir
+    const dir = this.level.mirror ? -1 : 1
+    const ids = this.platforms.flatMap((pl, i) => (pl.axis === 't' ? [i] : []))
+    ids.sort((i, j) => this.platforms[i].y - this.platforms[j].y || dir * (this.platforms[i].x - this.platforms[j].x))
+    const open = (tx: number, ty: number) => {
+      const t = this.raw(tx, ty)
+      return t === EMPTY || t === ONEWAY || t === ROPE || t === CABLE || t === LADDER || t === LIFT || t === WATERFALL
+    }
+    /** kefenin gidebileceği yol (px): aşağı (altındaki ilk dolu karoya değene dek) ve yukarı (tavanla arasında bir gövde kalana dek) */
+    const room = (pl: Platform): [number, number] => {
+      const row = pl.y / T
+      let down: number = SCALE.travel
+      let up: number = SCALE.travel
+      for (let tx = pl.x / T; tx < (pl.x + pl.w) / T; tx++) {
+        for (let k = 1; k * T - pl.h < down && row + k < this.rows; k++) if (!open(tx, row + k)) down = k * T - pl.h
+        for (let k = 1; (k - 1) * T < up + T && row - k >= 0; k++) if (!open(tx, row - k)) up = Math.max(0, Math.min(up, (k - 2) * T))
+      }
+      return [down, up]
+    }
+    for (let i = 0; i + 1 < ids.length; i++) {
+      const [a, b] = [this.platforms[ids[i]], this.platforms[ids[i + 1]]]
+      if (a.y !== b.y || Math.abs(a.x - b.x) - (a.x < b.x ? a.w : b.w) > SCALE.reach * T) continue
+      const [da, ua] = room(a)
+      const [db, ub] = room(b)
+      const [max, up] = [Math.min(da, ub), Math.min(db, ua)]
+      a.min = a.y - up
+      a.max = a.y + max
+      b.min = b.y - max
+      b.max = b.y + up
+      this.scales.push({ a: ids[i], b: ids[i + 1], y0: a.y, d: 0, min: -up, max, beam: a.y - Math.max(max, up) - 2.6 * T })
+      i++
+    }
+  }
+
+  /** Terazi (SCALE): yükü olan kefe iner, eşi çıkar; yük yokken (ya da eşitken) denge. Yükselen kefe yolcuyu tavana sıkıştırmaz: durur. */
+  private updateScales(dt: number) {
+    const load = (pl: Platform, b: Player | null) => (b && !b.dead && b.grounded && b.onPlatform === pl ? 1 : 0)
+    for (const s of this.scales) {
+      const pans = [this.platforms[s.a], this.platforms[s.b]]
+      const net = Math.sign(load(pans[0], this.player) + load(pans[0], this.partner) - load(pans[1], this.player) - load(pans[1], this.partner))
+      let d = s.d
+      if (net > 0) d = Math.min(s.max, d + SCALE.sink * dt)
+      else if (net < 0) d = Math.max(s.min, d - SCALE.sink * dt)
+      else d = d > 0 ? Math.max(0, d - SCALE.back * dt) : Math.min(0, d + SCALE.back * dt)
+      const blocked = pans.some((pl, i) => {
+        const ny = s.y0 + (i === 0 ? d : -d)
+        return ny < pl.y && [this.player, this.partner].some((b) => b && load(pl, b) && this.boxHitsSolid(b.x, ny - b.h, b.w, b.h))
+      })
+      if (blocked) d = s.d
+      const heavy = net > 0 ? pans[0] : pans[1]
+      const left = (v: number) => (net > 0 ? s.max - v : v - s.min)
+      if (net !== 0 && d !== s.d) {
+        if (left(s.d) > SCALE.creak && left(d) <= SCALE.creak) this.events.push({ type: 'scaleCreak', x: heavy.x + heavy.w / 2, y: heavy.y })
+        if (left(d) === 0) this.events.push({ type: 'scaleStop', x: heavy.x + heavy.w / 2, y: heavy.y })
+      }
+      s.d = d
+      pans.forEach((pl, i) => {
+        const ny = s.y0 + (i === 0 ? d : -d)
+        pl.dy = ny - pl.y
+        pl.y = ny
+        const p = this.player
+        if (p.dead || p.onPlatform !== pl) return
+        // kefe inerken yarısı kenardaki taşın üstünde duran yolcu taşta kalır
+        if (this.boxHitsSolid(p.x, pl.y - p.h, p.w, p.h)) p.onPlatform = null
+        else p.y = pl.y - p.h
+      })
+    }
+  }
+
+  /** Nefes bacası (BREATH): her yüzün faz kayması asıl haritadaki sol yüzün sütunundan; eşi olmayan yüz kendi sütunundan */
+  private buildBreaths() {
+    const ox = (tx: number) => (this.level.mirror ? this.cols - 1 - tx : tx)
+    const put = (tx: number, ty: number, col: number) => this.breaths.set(ty * this.cols + tx, ((col % 4) * BREATH.half) / 2)
+    for (let ty = 0; ty < this.rows; ty++)
+      for (let tx = 0; tx < this.cols; tx++) {
+        const t = this.raw(tx, ty)
+        if (t === BREATH_R && !this.breaths.has(ty * this.cols + tx)) put(tx, ty, ox(tx))
+        if (t !== BREATH_L) continue
+        let r = tx + 1
+        while (r - tx <= BREATH.span && this.raw(r, ty) !== BREATH_R && this.raw(r, ty) !== BREATH_L) r++
+        const pair = this.raw(r, ty) === BREATH_R
+        // aynalı haritada asıl sol yüz şimdiki sağ yüzdür
+        const col = pair && this.level.mirror ? ox(r) : ox(tx)
+        put(tx, ty, col)
+        if (pair) put(r, ty, col)
+      }
+    this.breathOffs = [...new Set(this.breaths.values())]
+  }
+
+  /** nefes yüzü şu an kapalı (dışarı çıkmış) mı; içinde biri olsa da saatin dediği */
+  breathShut(tx: number, ty: number): boolean {
+    return breathPhase(this.clock, this.breaths.get(ty * this.cols + tx) ?? 0).shut
+  }
+
+  /**
+   * Nefes bacası: içinde gövde ya da sandık olan yüzler boş tutulur (kapanan da, bayraktan içinde doğulan da) ve kapalıyken gövdeyi
+   * bacanın ortasına iter. Kapanmadan `warn` saniye önce ve açılınca yakındaki oyuncuya ses.
+   */
+  private updateBreath(clock0: number) {
+    const hold = this.breathHold
+    hold.clear()
+    const dt = this.clock - clock0
+    const cover = (b: Box, body: boolean) => {
+      let push = 0
+      for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++)
+        for (let tx = Math.floor(b.x / T); tx <= Math.floor((b.x + b.w - 0.001) / T); tx++) {
+          // haritanın üstünde duvar göğe uzanır: ilk satırın yüzü tutulur
+          const row = Math.max(0, ty)
+          const t = this.raw(tx, row)
+          if (t !== BREATH_L && t !== BREATH_R) continue
+          hold.add(row * this.cols + tx)
+          if (this.breathShut(tx, row)) push = t === BREATH_L ? 1 : -1
+        }
+      if (body && push) {
+        const nx = b.x + push * BREATH.push * dt
+        if (!this.boxHitsSolid(nx, b.y, b.w, b.h)) b.x = nx
+      }
+    }
+    if (!this.player.dead) cover(this.player, true)
+    if (this.partner && !this.partner.dead) cover(this.partner, true)
+    for (const c of this.crates) if (c.sunk <= 0) cover(c, false)
+    for (const off of this.breathOffs) {
+      const a = breathPhase(clock0, off)
+      const b = breathPhase(this.clock, off)
+      const closing = !b.shut && a.left > BREATH.warn && b.left <= BREATH.warn
+      if ((closing || (a.shut && !b.shut)) && this.breathNear(off)) this.events.push({ type: closing ? 'breathIn' : 'breathOut' })
+    }
+  }
+
+  /** oyuncunun 12 karo yanında, 9 karo dikeyinde bu fazda nefes yüzü var mı */
+  private breathNear(off: number): boolean {
+    const cx = this.player.x / T
+    const cy = this.player.y / T
+    for (const [k, o] of this.breaths) if (o === off && Math.abs((k % this.cols) - cx) <= 12 && Math.abs(Math.floor(k / this.cols) - cy) <= 9) return true
+    return false
+  }
+
   /** Seesaws: collect the plank cells on both sides of every pivot and reserve the empty cell above each (its high surface). */
   private buildSeesaws() {
     this.cpSee = this.seesaws.map((q) => q.state)
@@ -2080,6 +2361,114 @@ export class World {
     this.traceBeams()
   }
 
+  /** Zıplayış: nöbet taşlarının katı takımı değişir (GUARD_A). Katılaşan karoda kalan gövde (oyuncu, eş, sandık) çıkana dek karo boştur. */
+  private guardFlip() {
+    if (!this.hasGuard) return
+    this.guardB = !this.guardB
+    this.guardAt = this.clock
+    // bütün gövdeler hemen korunur: eş aynı karede yürürse katılaşan taş onu yana itmesin
+    for (const b of this.guardBodies()) this.holdGuard(b)
+    const cx = Math.floor((this.player.x + PW / 2) / T)
+    const cy = Math.floor(this.player.y / T)
+    for (let ty = cy - 9; ty <= cy + 9; ty++)
+      for (let tx = cx - 14; tx <= cx + 14; tx++) {
+        const t = this.raw(tx, ty)
+        if (t === GUARD_A || t === GUARD_B) {
+          this.events.push({ type: 'guardFlip', b: this.guardB })
+          return
+        }
+      }
+  }
+
+  private holdGuard(b: Box) {
+    const on = this.guardB ? GUARD_B : GUARD_A
+    for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++)
+      for (let tx = Math.floor(b.x / T); tx <= Math.floor((b.x + b.w - 0.001) / T); tx++) {
+        // a column that reaches the top row goes on into the open sky (see `tile`)
+        const row = Math.max(0, ty)
+        if (this.raw(tx, row) === on) this.guardHold.add(row * this.cols + tx)
+      }
+  }
+
+  private guardBodies(): Box[] {
+    const alive = [this.player, this.lead, this.partner].filter((b): b is Player => !!b && !b.dead)
+    return [...alive, ...this.crates]
+  }
+
+  private updateGuardHold() {
+    const bodies = this.guardBodies()
+    for (const k of this.guardHold) {
+      const row = Math.floor(k / this.cols)
+      const up = row ? 0 : SKY_ROWS * T
+      const cell = { x: (k % this.cols) * T, y: row * T - up, w: T, h: T + up }
+      if (!bodies.some((b) => overlap(b, cell))) this.guardHold.delete(k)
+    }
+  }
+
+  private buildChimes() {
+    /** (tx, ty)den `dir` yönünde ilk durulan taşa dek boş karo sayısı + 1; `max` içinde yoksa 0 (yalnız çizim) */
+    const reachTo = (tx: number, ty: number, dir: 1 | -1, max: number) => {
+      for (let n = 1; n <= max; n++) if ([SOLID, ICE, WET, ONEWAY].includes(this.raw(tx, ty + dir * n))) return n
+      return 0
+    }
+    chimeGroups(this.level.map, this.level.mirror).forEach((g, i) => {
+      const bells = g.bells.map((c, kind) => this.chimeBells.push({ ...c, puzzle: i, kind, ring: 0, wrong: false, cord: Math.max(0, reachTo(c.tx, c.ty, -1, 8) - 1) }) - 1)
+      for (const c of g.gates) this.chimeGateOf.set(c.ty * this.cols + c.tx, i)
+      this.chimes.push({ x0: g.x0, x1: g.x1, ty: g.ty, bells, gates: g.gates, order: g.order, progress: 0, solved: false, openAt: -9, feet: reachTo(Math.floor((g.x0 + g.x1) / 2), g.ty, 1, 6) })
+    })
+  }
+
+  /** Gövde başına, adımın sonunda: yeni değilen çan çalar. Çanın karesinden 2 px çıkmadan aynı (ya da bitişik) çan yeniden sayılmaz. */
+  private chimeBody(p: Player) {
+    const body = reach(p)
+    const at = (b: ChimeBell, pad: number) => overlap(body, { x: b.tx * T - pad, y: b.ty * T - pad, w: T + pad * 2, h: T + pad * 2 })
+    if (p.chimeOn >= 0) {
+      if (!p.dead && at(this.chimeBells[p.chimeOn], 2)) return
+      p.chimeOn = -1
+    }
+    if (p.dead) return
+    const i = this.chimeBells.findIndex((b) => at(b, -2))
+    if (i < 0) return
+    p.chimeOn = i
+    this.ringChime(i)
+  }
+
+  /**
+   * Çan çaldı: sıradaki çansa ilerler, sıranın dışındaysa ilerleme sıfırlanır. Zaten yanan çan (doğru çalınmış ya da bulmaca çözülmüş)
+   * yalnız çınlar: altından zıplayıp aynı çanın içinden geri düşen cezalanmaz.
+   */
+  ringChime(i: number) {
+    const b = this.chimeBells[i]
+    const g = this.chimes[b.puzzle]
+    const x = b.tx * T + T / 2
+    const y = b.ty * T + T / 2
+    b.ring = 1
+    b.wrong = false
+    if (g.solved || g.order.indexOf(b.kind) < g.progress) this.events.push({ type: 'chimeHit', x, y, kind: b.kind, again: true })
+    else if (g.order[g.progress] === b.kind) {
+      g.progress++
+      this.events.push({ type: 'chimeHit', x, y, kind: b.kind, again: false })
+      if (g.progress === g.order.length) {
+        g.solved = true
+        g.openAt = this.clock
+        const c = g.gates[Math.floor(g.gates.length / 2)]
+        this.events.push({ type: 'chimeOpen', x: c ? c.tx * T + T / 2 : x, y: c ? c.ty * T + T / 2 : y })
+      }
+    } else {
+      g.progress = 0
+      b.wrong = true
+      this.events.push({ type: 'chimeWrong', x, y })
+    }
+  }
+
+  /** doğuş ve meydan kapısı: nöbet A'dan başlar, yarım kalan çan dizisi sıfırlanır; çözülmüş çan kapısı açık kalır */
+  private resetGuardChime() {
+    this.guardB = false
+    this.guardHold.clear()
+    for (const g of this.chimes) if (!g.solved) g.progress = 0
+    for (const b of this.chimeBells) b.ring = 0
+  }
+
   /** Swinging ropes (SWING): angle, handle position and tangential velocity from the shared clock only. */
   private updateSwings() {
     for (const s of this.swings) Object.assign(s, swingAt(s, this.clock))
@@ -2336,6 +2725,7 @@ export class World {
       realmLock: -1,
       kite: -1,
       swing: -1,
+      chimeOn: -1,
       mirrorOn: -1,
       seeOn: -1,
       seeFall: 0,
@@ -2495,6 +2885,9 @@ export class World {
     if (t === BEAM_LAMP || t === BEAM_MIRROR || t === BEAM_RECEIVER || t === SEE_PIVOT) return true
     if (t === BEAM_GATE) return !this.gateOpen[this.gateOf.get(ty * this.cols + tx) ?? -1]
     if (t === RHYTHM_A || t === RHYTHM_B) return this.rhythmOn(t) && !this.rhythmHold.has(ty * this.cols + tx)
+    if (t === BREATH_L || t === BREATH_R) return this.breathShut(tx, Math.max(0, ty)) && !this.breathHold.has(Math.max(0, ty) * this.cols + tx)
+    if (t === GUARD_A || t === GUARD_B) return (t === GUARD_B) === this.guardB && !this.guardHold.has(Math.max(0, ty) * this.cols + tx)
+    if (t === CHIME_GATE) return !this.chimes[this.chimeGateOf.get(ty * this.cols + tx) ?? -1]?.solved
     if (t === BOSS_GATE) return (this.boss !== null && this.boss.state !== 'down') || (this.boss2 !== null && this.boss2.state !== 'down')
     return false
   }
@@ -2559,8 +2952,10 @@ export class World {
     this.updateCrumbles(dt)
     this.updateRhythm()
     if (this.hasFrost) this.updateFrost()
+    if (this.hasBreath) this.updateBreath(clock0)
     if (this.crates.length) this.updateCrates(dt)
     if (this.bridgeHold.size) this.updateBridgeHold()
+    if (this.guardHold.size) this.updateGuardHold()
 
     if (p.dead) {
       p.deadTimer -= dt
@@ -2587,6 +2982,10 @@ export class World {
       this.beamBody(p)
       for (const m of this.mirrors) if (m.turn > 0) m.turn = Math.max(0, m.turn - dt * 5)
       this.settleGates()
+    }
+    if (this.hasChime) {
+      this.chimeBody(p)
+      for (const b of this.chimeBells) if (b.ring > 0) b.ring = Math.max(0, b.ring - dt * 1.4)
     }
     if (this.hasSeesaw) {
       this.seeBody(p)
@@ -2698,6 +3097,7 @@ export class World {
     const z = this.chaseCalm
     const pad = (x0: number, y0: number, x1: number, y1: number, sx = 3 * T, up = 4 * T, down = 2 * T) => z.push({ x: x0 - sx, y: y0 - up, w: x1 - x0 + 2 * sx, h: y1 - y0 + up + down })
     for (const pl of this.platforms) {
+      if (pl.axis === 't') continue
       if (pl.axis === 'x') pad(pl.min, pl.y, pl.max + pl.w, pl.y + pl.h)
       else if (pl.axis === 'y') pad(pl.x, pl.min, pl.x + pl.w, pl.max + pl.h)
       else if (pl.axis === 'o' && pl.cx !== undefined && pl.cy !== undefined && pl.r !== undefined) pad(pl.cx - pl.r, pl.cy - pl.r, pl.cx + pl.r + pl.w, pl.cy + pl.r + pl.h)
@@ -2726,6 +3126,15 @@ export class World {
       }
     // açılır köprü: kalkmasını beklemek zorunlu, altındaki sudan yüzüp çıkan cezalanmasın
     for (const s of this.drawSpans) pad(s.x0 * T, s.ty * T, s.x1 * T + T, s.ty * T + T, 3 * T, 4 * T, 4 * T)
+    // nöbet taşı ve çan sırası: düşünmek, saymak, panoya dönmek zorunlu; köpek oralarda bekler
+    if (this.hasGuard)
+      for (let ty = 0; ty < this.rows; ty++)
+        for (let tx = 0; tx < this.cols; tx++) {
+          const t = this.tiles[ty * this.cols + tx]
+          if (t === GUARD_A || t === GUARD_B) pad(tx * T, ty * T, tx * T + T, ty * T + T, 3 * T, 4 * T, 3 * T)
+        }
+    for (const b of this.chimeBells) pad(b.tx * T, b.ty * T, b.tx * T + T, b.ty * T + T, 6 * T, 6 * T, 6 * T)
+    for (const g of this.chimes) pad(g.x0 * T, g.ty * T, g.x1 * T + T, g.ty * T + T, 6 * T, 6 * T, 6 * T)
     // vals pisti: doğru ölçüyü beklemek zorunlu (satırdaki bitişik karolar tek kutu)
     for (let ty = 0; ty < this.rows; ty++)
       for (let tx = 0; tx < this.cols; tx++) {
@@ -2737,6 +3146,12 @@ export class World {
     // yangın merdiveni: köpek merdivenin dibinde, oyuncu inmesini bekleyip tırmanırken oturur
     for (const l of this.ladders) pad(l.tx * T, l.top * T, l.tx * T + T, (l.bottom + 3) * T, 3 * T, 3 * T, 3 * T)
     // uçurtma: köpek uçamaz; hattın boyunca ve altında oturur (bambu salı platformların genel kutusunda)
+    // terazi: kefenin inmesi beklenir; nefes bacası: yüzlerin açılıp kapanması beklenir
+    for (const s of this.scales) for (const i of [s.a, s.b]) {
+      const pl = this.platforms[i]
+      pad(pl.x, pl.min, pl.x + pl.w, pl.max + pl.h, 4 * T, 4 * T, 3 * T)
+    }
+    for (const k of this.breaths.keys()) pad((k % this.cols) * T, Math.floor(k / this.cols) * T, (k % this.cols) * T + T, Math.floor(k / this.cols) * T + T, 3 * T, 3 * T, 3 * T)
     for (const s of this.swings) pad(s.x - s.len - T, s.y, s.x + s.len + T, s.y + s.len + T, 3 * T, 3 * T, 3 * T)
     for (const k of this.kites) pad(Math.min(k.home, k.end) - T, k.y0 - KITE.swell, Math.max(k.home, k.end) + T, k.y0 + 2 * T, 3 * T, 3 * T, 4 * T)
   }
@@ -2759,7 +3174,9 @@ export class World {
   private updatePlatforms(dt: number) {
     const p = this.player
     this.clock += dt
+    if (this.hasScale) this.updateScales(dt)
     for (const pl of this.platforms) {
+      if (pl.axis === 't') continue
       if (pl.axis === 'v') {
         this.updateVehicle(pl, dt)
         continue
@@ -3246,6 +3663,7 @@ export class World {
           p.onPlatform = null
           // banttan zıplayan bandın hızının bir kısmını yanına alır
           if (p.belt) p.vx += p.belt * BELT.speed * BELT.carry
+          this.guardFlip()
           this.events.push({ type: 'jump' })
         } else if (p.wallDir !== 0) {
           // duvara doğru basılıyken "tırmanma sekmesi": daha dik, aynı duvara geri döner (bacada yok: baca hep karşıya sektirir)
@@ -3261,6 +3679,7 @@ export class World {
           p.buffer = 0
           if (this.level.wingAlways) p.airJump = true
           if (inChimney) p.hop++
+          this.guardFlip()
           this.flowMove(inChimney ? 'chimney' : 'wall')
           this.events.push({ type: 'walljump' })
         } else if (chim !== 0) {
@@ -3272,6 +3691,7 @@ export class World {
           p.buffer = 0
           p.hop++
           if (this.level.wingAlways) p.airJump = true
+          this.guardFlip()
           this.flowMove('chimney')
           this.events.push({ type: 'walljump' })
         } else if (p.wing) {
@@ -3279,6 +3699,7 @@ export class World {
           p.wing = false
           p.vy = -PHYS.jumpV
           p.buffer = 0
+          this.guardFlip()
           this.flowMove('wing')
           this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h, partner: p === this.partner })
         } else if (this.level.wingAlways && p.airJump) {
@@ -3286,6 +3707,7 @@ export class World {
           p.airJump = false
           p.vy = -PHYS.jumpV
           p.buffer = 0
+          this.guardFlip()
           this.flowMove('wing')
           this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h, partner: p === this.partner })
         } else if (input.jumpPressed && p.powerReady && this.level.power === 'step' && !flying && !p.lift && !this.landingJump(p, dt, g)) {
@@ -3293,6 +3715,7 @@ export class World {
           this.spendPower(p)
           p.vy = -PHYS.jumpV
           p.buffer = 0
+          this.guardFlip()
           p.gliding = false
           // Dash → hava adımı → dash. Normal bekleme sürer, adımdan önceki dash komutu taşınmaz.
           p.canDash = true
@@ -3504,6 +3927,7 @@ export class World {
       if (p.buffer > 0) {
         this.flowMove('swing')
         letGo(s.vy - SWING.boost)
+        this.guardFlip()
         if (ix !== 0) p.vx += ix * PHYS.run * 0.4
         this.events.push({ type: 'jump' })
         return false
@@ -3538,6 +3962,7 @@ export class World {
       if (p.buffer > 0) {
         this.flowMove('kite')
         letGo(-PHYS.jumpV * 0.92 + Math.min(0, kvy))
+        this.guardFlip()
         if (ix !== 0) p.vx += ix * PHYS.run * 0.4
         this.events.push({ type: 'jump' })
         return false
@@ -3560,6 +3985,7 @@ export class World {
     } else if (p.hang === 1) {
       if (p.buffer > 0) {
         release(-PHYS.jumpV * 0.92, ix * PHYS.run)
+        this.guardFlip()
         this.events.push({ type: 'jump' })
         return false
       }
@@ -4371,6 +4797,13 @@ export class World {
 
     for (const b of [this.boss, this.boss2]) {
       if (!b) continue
+      // İkizler: sahteye basan hafifçe seker, ceza yok (dash sürer)
+      if (popTwin(b, this)) {
+        p.vy = -PHYS.stompV * 0.75
+        p.canDash = true
+        p.grounded = false
+        break
+      }
       const r = touchBoss(b, this)
       if (r === 'kill') return this.kill()
       if (r === 'hit') {
@@ -4393,6 +4826,7 @@ export class World {
       this.switchOn = false
       this.cpSwitch = false
       this.resetBeamSee(true)
+      this.resetGuardChime()
       this.realm = this.cpRealm = 0
       this.events.push({ type: 'warp' })
       return
@@ -4603,7 +5037,7 @@ export class World {
     if (pl && !q.dead) {
       if (pl.dx !== 0 && !this.boxHitsSolid(q.x + pl.dx, q.y, q.w, q.h)) q.x += pl.dx
       // saat dişlisi eşi de taşa sokmaz: tepsiden düşer
-      if (pl.axis === 'g' && this.boxHitsSolid(q.x, pl.y - q.h, q.w, q.h)) q.onPlatform = null
+      if ((pl.axis === 'g' || pl.axis === 't') && this.boxHitsSolid(q.x, pl.y - q.h, q.w, q.h)) q.onPlatform = null
       else q.y = pl.y - q.h
     }
     if (q.dead) {
@@ -4620,6 +5054,7 @@ export class World {
     const p1 = this.player
     const down = this.prevDown
     const feet = this.prevFeet
+    this.lead = p1
     self.player = q
     this.prevDown = this.partnerPrevDown
     this.prevFeet = q.y + q.h
@@ -4627,10 +5062,12 @@ export class World {
       this.updatePlayer(dt, input)
       if (!q.dead) this.interactions()
       if (this.hasBeam) this.beamBody(q)
+      if (this.hasChime) this.chimeBody(q)
       if (this.hasSeesaw) this.seeBody(q)
     } finally {
       this.partnerPrevDown = this.prevDown
       self.player = p1
+      this.lead = null
       this.prevDown = down
       this.prevFeet = feet
     }
@@ -4673,6 +5110,7 @@ export class World {
     this.switchOn = this.cpSwitch
     this.realm = this.cpRealm
     this.resetBeamSee(false)
+    this.resetGuardChime()
     for (const pl of this.plates) pl.pressed = false
     if (this.boss && this.boss.state !== 'down') resetBoss(this.boss)
     if (this.boss2 && this.boss2.state !== 'down') resetBoss(this.boss2)
@@ -4701,6 +5139,11 @@ export class World {
         pl.y = pl.min
         pl.under = 0
       }
+    // teraziler dengeye döner
+    for (const s of this.scales) {
+      s.d = 0
+      for (const i of [s.a, s.b]) Object.assign(this.platforms[i], { y: s.y0, dy: 0 })
+    }
     for (const c of this.crates) Object.assign(c, { x: c.rx, y: c.ry, vy: 0, sunk: 0 })
     // yangın merdivenleri toplanır (yanına gelen yeniden indirir)
     for (const l of this.ladders) Object.assign(l, { ext: Math.min(FIRE_ESCAPE.fold, l.bottom - l.top + 1) * T, idle: 0, shake: 0 })
@@ -4786,6 +5229,15 @@ export interface Snapshot {
   /** seesaws: [low half, creak] and the low halves at the last flag */
   seesaws: Array<[number, number]>
   cpSee: number[]
+  /** teraziler (scales sırasıyla): denge farkı */
+  scales: number[]
+  /** nöbet taşları: B mi katı, bekletilen karolar; çan bulmacaları: çalınan çan sayısı ve çözüldü mü */
+  guardB: boolean
+  guardHold: number[]
+  /** donan su: donarken gövdenin içinde kaldığı karolar ve son görülen evre; taşınmazsa çözücü önceki dalın buzunu görür */
+  frostHold: number[]
+  frostLast: number
+  chimes: Array<[number, boolean]>
   boss: Boss | null
   boss2: Boss | null
   projectiles: Projectile[]
@@ -4828,6 +5280,12 @@ export function snapshot(w: World): Snapshot {
     gateOpen: [...w.gateOpen],
     seesaws: w.seesaws.map((q) => [q.state, q.creak]),
     cpSee: [...w.cpSee],
+    guardB: w.guardB,
+    guardHold: [...w.guardHold],
+    frostHold: [...w.frostHold],
+    frostLast: w.frostLast,
+    chimes: w.chimes.map((g) => [g.progress, g.solved]),
+    scales: w.scales.map((q) => q.d),
     boss: w.boss ? { ...w.boss, home: { ...w.boss.home } } : null,
     boss2: w.boss2 ? { ...w.boss2, home: { ...w.boss2.home } } : null,
     projectiles: w.projectiles.map((q) => ({ ...q })),
@@ -4874,10 +5332,22 @@ export function restore(w: World, s: Snapshot) {
     w.traceBeams()
     w.gateOpen = [...s.gateOpen]
   }
+  s.scales.forEach((d, i) => (w.scales[i].d = d))
   if (w.hasSeesaw) {
     s.seesaws.forEach(([state, creak], i) => Object.assign(w.seesaws[i], { state: state as 0 | 1, creak, kick: 0 }))
     w.cpSee = s.cpSee as Array<0 | 1>
   }
+  if (w.hasGuard) {
+    w.guardB = s.guardB
+    w.guardHold.clear()
+    for (const k of s.guardHold) w.guardHold.add(k)
+  }
+  if (w.hasFrost) {
+    w.frostLast = s.frostLast
+    w.frostHold.clear()
+    for (const k of s.frostHold) w.frostHold.add(k)
+  }
+  s.chimes.forEach(([progress, solved], i) => Object.assign(w.chimes[i], { progress, solved }))
   if (w.boss && s.boss) Object.assign(w.boss, s.boss, { home: { ...s.boss.home } })
   if (w.boss2 && s.boss2) Object.assign(w.boss2, s.boss2, { home: { ...s.boss2.home } })
   w.projectiles = s.projectiles.map((q) => ({ ...q }))

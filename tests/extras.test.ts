@@ -710,6 +710,11 @@ describe('Günün Üçlüsü', () => {
     const n = markTrio(done, shiftDay(d, 1), 'boss', 30000).mark
     expect(n).toMatchObject({ day: shiftDay(d, 1), boss: 30000, days: 1 })
     expect(n.mini).toBeUndefined()
+    // gece yarısını aşan dünkü koşu yeni günü silmez; ileri alınmış saatin izi ise bugünü kilitlemez
+    expect(markTrio(n, d, 'mini', 9000)).toEqual({ mark: n, best: false })
+    const far = { ...n, day: '2027-11-22' }
+    expect(markTrio(far, d, 'mini', 9000)).toMatchObject({ best: true, mark: { day: d, mini: 9000, days: 1 } })
+    expect(cleanTrio(far, d)).toMatchObject({ day: '', days: 1 })
   })
   it('iki cihazın izi birleşir: sayaç kaybolmaz, aynı günde en iyi süreler', () => {
     const x = { day: '2026-11-21', mini: 20000, days: 3, last: '2026-11-20' }
@@ -854,8 +859,8 @@ describe('Günün Çeşitleri', () => {
     expect(plusOpen('2026-12-21')).toBe(true)
     expect(plusOpen('')).toBe(false)
     const keys = PLUS_MODES.map((m) => plusKey(m, '2026-12-21'))
-    expect(new Set(keys).size).toBe(4)
-    expect(keys).toEqual(['gunluk-a:2026-12-21', 'gunluk-r:2026-12-21', 'gunluk-x:2026-12-21', 'gunluk-t:2026-12-21'])
+    expect(new Set(keys).size).toBe(PLUS_MODES.length)
+    expect(keys).toEqual(['gunluk-p1:2026-12-21', 'gunluk-p2:2026-12-21', 'gunluk-p3:2026-12-21', 'gunluk-a:2026-12-21', 'gunluk-r:2026-12-21', 'gunluk-x:2026-12-21', 'gunluk-t:2026-12-21'])
     for (const m of PLUS_MODES) expect(plusOfHead(PLUS_HEAD[m])).toBe(m)
     expect(plusOfHead('gunluk-m')).toBeNull()
   })
@@ -951,8 +956,9 @@ describe('Günün Çeşitleri', () => {
 
   it('iki cihazın izi: aynı günde en iyi süreler, sayaç büyük olan; eski kayıt (çeşitsiz) bozulmaz; bozuk iz biçime zorlanır', () => {
     const x = { day: '2026-12-21', ayna: 90000, plus: 2, days: 1, last: '2026-12-20' }
-    const y = { day: '2026-12-21', ayna: 85000, cesni: 60000, plus: 4, days: 0, last: '' }
-    expect(mergeTrio(x, y)).toMatchObject({ ayna: 85000, cesni: 60000, plus: 4, days: 1 })
+    const y = { day: '2026-12-21', ayna: 85000, cesni: 60000, gece: 70000, plus: 4, days: 0, last: '' }
+    expect(mergeTrio(x, y)).toMatchObject({ ayna: 85000, cesni: 60000, gece: 70000, plus: 4, days: 1 })
+    expect(cleanTrio(JSON.parse(JSON.stringify(y)))).toMatchObject({ gece: 70000 })
     // sayaç hiçbir birleşmede azalmaz (gün farklı olsa da)
     expect(mergeTrio({ ...x, day: '2026-12-22' }, y)!.plus).toBe(4)
     // eski kayıtta çeşit alanı yok: sonuç alan eklemez, sayaç 0 sayılır

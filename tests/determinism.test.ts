@@ -87,9 +87,11 @@ describe('sabit adımlı sim belirlenimci', () => {
     expect(() => play(id, seq)).not.toThrow()
   })
 
-  it.each(SAMPLE)('%s: snapshot → restore sonrası aynı girişle aynı gelecek (düşmanlar hariç)', (id) => {
+  it.each(SAMPLE)('%s: snapshot → restore sonrası aynı girişle aynı gelecek (düşmansız)', (id) => {
     const seq = inputs(23, 120 * 12)
     const w = new World(ALL_LEVELS.find((l) => l.id === id)!)
+    // snapshot düşmanları saklamaz; koşuda kalırlarsa yolcuya çarpıp iki geleceği ayırırlar
+    w.enemies.length = 0
     for (const inp of seq.slice(0, 120 * 6)) w.step(DT, inp)
     const s = snapshot(w)
     const rest = seq.slice(120 * 6)
@@ -99,7 +101,7 @@ describe('sabit adımlı sim belirlenimci', () => {
     for (const inp of rest) w.step(DT, inp)
     // Snapshot çözücünün durumudur: düşmanlar, ok tuzakları ve basma plakaları bilerek dışarıda (çözücü onları görmez;
     // verify-enemies kendi `save`inde ekler). Olay listesi de girmez. Geri kalan her şey aynı geleceği vermeli.
-    const bare = (x: ReturnType<typeof state>) => ({ ...x, enemies: [], events: 0 })
+    const bare = (x: ReturnType<typeof state>) => ({ ...x, events: 0 })
     expect(bare(state(w))).toEqual(bare(first))
   })
 })

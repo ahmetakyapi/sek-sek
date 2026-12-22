@@ -2,6 +2,7 @@ import { forHero, hasAccessory, type AccessoryId, type Hero } from '@/game/acces
 import { LOOK_AXES, hasLook, inVitrin, lookKey, optionsFor, type Axis } from '@/game/looks'
 import { ALL_LEVELS, FIRST_BOOK, LEVELS } from '@/game/levels'
 import { draftCity } from './draft'
+import { poolOrder, poolRows } from './poolOrder'
 import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, dayNum, hash, mondayOf, ruleFits, shiftDay, tournamentIds, tournamentKey, tournamentWeek, weekMonday, type DailyRule } from './extras'
 
 /**
@@ -340,7 +341,7 @@ export const SEASONS: { name: string; text: string }[] = [
   { name: 'Yayla Sezonu', text: 'Sis çekildi, yaylada çay demlendi.' },
   { name: 'Bağbozumu Sezonu', text: 'Üzümler toplandı, bağlar şenlikte.' },
   { name: 'Nar Sezonu', text: 'Narlar çatladı, yaprak kızardı.' },
-  { name: 'Hazan Sezonu', text: 'Yapraklar yolu altın döşedi.' },
+  { name: 'Hazan Sezonu', text: 'Dökülen yapraklar yolu altın rengine boyadı.' },
   { name: 'Ayaz Sezonu', text: 'Gece ayaz, sabah kırağı: yıl bitiyor.' },
 ]
 export const SEASON_TIERS = 25
@@ -589,13 +590,13 @@ export function cleanEvent(x: unknown): EventMark | null {
 /**
  * Haftanın Şehri: her hafta herkes için aynı, öne çıkan bir şehir (dönem zinciri: art arda iki hafta aynı şehir gelmez).
  * Havuz şehir sırasıyla büyür (`CITY_GROWTH`, `[pazartesi, o haftadan önceki havuz boyu]`; son satırın boyu üst sınırdır):
- * yeni şehirler yalnız yazılan haftadan sonra girer, geçmiş ve bu haftanın şehri kaymaz. **Yeni şehir eklenince** sona
- * gelecek bir pazartesiyle yeni satır yaz (son boy = şehir sayısı). Metni TASLAK olan şehir seçilmez: zincirde sıradaki
- * TASLAK olmayan şehre geçilir (yalnız TASLAK varken ve yalnız o hafta etkilenir). Havuz `ALL_LEVELS` sırasındadır (Türkiye,
+ * yeni şehirler `lib/poolOrder.ts` tablosundaki pazartesiden girer, geçmiş ve bu haftanın şehri kaymaz. Metni TASLAK olan şehir seçilmez: zincirde sıradaki
+ * TASLAK olmayan şehre geçilir (yalnız TASLAK varken ve yalnız o hafta etkilenir). Havuz `poolOrder` sırasındadır (Türkiye,
  * sonra yurt dışı defterleri): Avrupa Defteri'nin 12 şehri 21 Aralık 2026 haftasından girer. Defter şehri kilitliyse Oyna kilitli.
  * Ödülü `odul['s:<pazartesi>']`; sıralaması sunucuda şehir koşusundan türer (`weekCityKey`), istemci ayrı skor göndermez.
  */
-const CITY_GROWTH: [string, number][] = [['2026-12-14', 61], ['2026-12-21', 81], ['9999-12-27', 136]]
+const CITY_GROWTH: [string, number][] = [['2026-12-14', 61], ['2026-12-21', 81], ...poolRows('9999-12-27')]
+const CITY_ORDER = poolOrder(ALL_LEVELS)
 const cityPoolAt = (i: number) => {
   const row = CITY_GROWTH.find(([day]) => i < weekNum(day)) ?? CITY_GROWTH[CITY_GROWTH.length - 1]
   return Math.min(ALL_LEVELS.length, row[1])
@@ -608,11 +609,11 @@ export function cityOfWeek(monday: string): string {
   const size = cityPoolAt(i)
   // zincirin seçtiği şehir; TASLAK ise o haftanın sırasıyla ilk TASLAK olmayan (önceki haftanın şehri hariç)
   const [pick] = periodPick('haftasehir', i, CITY_GROWTH[CITY_GROWTH.length - 1][1], 1, WEEK_ANCHOR, cityPoolAt)
-  let id = ALL_LEVELS[pick]?.id
-  if (!id || draftCity(ALL_LEVELS[pick])) {
+  let id = CITY_ORDER[pick]?.id
+  if (!id || draftCity(CITY_ORDER[pick])) {
     // önceki hafta yalnız bu yedek yolda sorulur (havuzun TASLAK'sız ilk haftalarında özyineleme biter)
     const prev = i > WEEK_ANCHOR ? cityOfWeek(shiftDay(monday, -7)) : ''
-    const alt = ALL_LEVELS.slice(0, size)
+    const alt = CITY_ORDER.slice(0, size)
       .filter((l) => !draftCity(l) && l.id !== prev)
       .sort((a, b) => hash(`haftasehir:${monday}:${a.id}`) - hash(`haftasehir:${monday}:${b.id}`) || (a.id < b.id ? -1 : 1))
     id = alt[0]?.id ?? LEVELS[0].id

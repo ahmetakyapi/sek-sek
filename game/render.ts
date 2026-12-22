@@ -1,19 +1,25 @@
 import { fitSurface, FramePressure, limitedDevice, PIXEL_BUDGET, type Graphics } from './graphics'
 import { drawBalloon } from './balloonDraw'
+import { dropMechCache, drawDancers, drawDeck, drawFrostWater, drawIsland, drawPlates, drawPoisonWater, drawRail, drawSignposts, drawSwitchTiles, drawTalkMark, drawTidePools, drawTray, drawUpdraft, drawWaterfall, paintTideBed, type View } from './mechDraw'
+import { dropSpaCache, SpaRoom } from './spaDraw'
+import { drawBreathFace, drawScale, type BreathLook, type ScaleLook } from './balanceDraw'
+import { SCENE_DOWN, SCENE_UP, SCENE_W, scenePaint } from './streetScenes'
+import { IndoorWalls } from './interiors'
 import { drawBeamBend, drawBeamGate, drawBeamLamp, drawBeamMirror, drawBeamRay, drawBeamReceiver, drawSeesaw } from './beamDraw'
+import { CHIME_COLORS, drawChimeBell, drawChimeBoard, drawChimeGate, drawGuardStone } from './guardDraw'
 import { drawSimitCart, drawTree } from './marketArt'
 import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './paintings'
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
 import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
-import { REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
+import { PAZ_CABLE, QUITO_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
-import { BOSSES, bossCues, type Boss } from './boss'
-import { drawBoss } from './bossDraw'
+import { BOSSES, bossCues, bossTwins, type Boss } from './boss'
+import { drawBoss, drawTwin } from './bossDraw'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
-import { drawHeroTurn } from './heroTurn'
-import { BACA_T, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, moveStyle, newChainFx, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
+import { TURN_SEC, facingOf } from './facing'
+import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { idlePose, landInto, signatureOf } from './stance'
@@ -26,7 +32,7 @@ import { CAM, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pi
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { Player, Portal } from './sim'
-import { AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, BLOCK_A, FLIGHT, GLIDE, WING, BLOCK_B, BOSS_GATE, CABLE, CRYSTAL_RECHARGE, ONEWAY, DOOR, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, FROST_CYCLE, LADDER, ICE, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, RHYTHM, RHYTHM_A, RHYTHM_B, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, TIDE_CYCLE, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, tidePhase, type World } from './sim'
+import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { signGate } from './signGate'
 
@@ -66,6 +72,14 @@ interface Fx {
 const SPICE = ['#d8432c', '#8ab84a', '#f2b43a', '#b8321e']
 const PAINTS = ['224,64,90', '242,193,78', '47,179,192', '240,138,160', '79,154,74']
 /** aynı anda en çok efekt (eskisi düşer): çizim yükü sınırlı kalır */
+/** the moving belt's coat: Mardin's running water, Havana's car roof, El Alto's porter carts, Gobi's loose sand */
+const BELT_SKIN: Partial<Record<CityKey, 'water' | 'car' | 'cart' | 'sand'>> = { mardin: 'water', havana: 'car', lapaz: 'cart', ulanbator: 'sand' }
+/** La Paz: the scale by road part: herb seller's straw pans, station counterweight, logs on the Yungas road; the square's is stone */
+const PAZ_SCALE: Partial<Record<number, ScaleLook>> = { 0: 'straw', 2: 'steel', 5: 'log' }
+/** Manila: breathing walls by road part: capiz window, stone loophole, folding shop shutter, pier hatch */
+const MANILA_BREATH: Partial<Record<number, BreathLook>> = { 0: 'capiz', 1: 'loophole', 3: 'folding', 5: 'hatch' }
+/** road part under a world x; -1 on the square road */
+const partAt = (w: World, x: number) => (w.arrival && x >= w.arrival.x - 8 * T ? -1 : (w.level.parts ?? []).filter((c) => c * T <= x).length)
 const FX_MAX = 48
 /** karda ayak izleri arası dünya pikseli (mesafeye göre bırakılır) ve izin ömrü (sn) */
 const PRINT_GAP = 7
@@ -75,8 +89,6 @@ const PRINT_LIFE = 5
 const SWIM_COLORS = ['#5cc4cf', '#3fa9b8', '#a8eef2']
 /** suyun derinlik bantları: yüzeyden kaç px aşağıda başlar (drawWaterHD) */
 const DEPTH_BANDS = [8, 17, 27, 39, 54]
-/** zehirli su (kükürtlü çukur): asit yeşili, koyu dip, açık köpük; öldüren mavi su ve yüzülen turkuazla karışmasın */
-const POISON_COLORS = ['#a6e04a', '#4c8a2e', '#eaff9e']
 
 /** kanat zıplamasında kanat çırpma pozunun süresi (sn) */
 const FLAP_T = 0.36
@@ -346,14 +358,18 @@ export class Renderer {
   /** Bütün önbellekli tuvalleri bırakır; bir sonraki karede baştan çizilirler. */
   recover() {
     dropTerrainCaches()
+    dropMechCache()
+    dropSpaCache()
     this.skyCache = null
     this.layers = null
     this.layerFor = ''
     this.props = new WeakMap()
+    this.sceneArt.clear()
+    this.walls.clear()
+    this.streetArt.clear()
     this.terrain = null
     this.clouds = null
     this.tideBeds = null
-    this.tilePat = null
     this.dlgFace = null
     this.npcCache.clear()
     if (this.atmo) this.atmo = new Atmosphere(this.city, CITY[this.city])
@@ -508,6 +524,7 @@ export class Renderer {
     this.layers = null
     this.warmStage = 0
     this.warmWait = 0
+    this.warmList = null
     this.atmo = new Atmosphere(this.city, CITY[this.city])
     this.levelAt = this.t
     this.npcCache.clear()
@@ -714,6 +731,7 @@ export class Renderer {
   /** warm-up progress of the first-frame caches (see `warmStep`); reset by `setLevel` */
   private warmStage = 0
   private warmWait = 0
+  private warmList: (() => void)[] | null = null
 
   /**
    * Builds the first-frame caches (sky fill, parallax layers, sky backdrop) one step per call, so a city start is
@@ -724,8 +742,18 @@ export class Renderer {
    */
   warmStep(): boolean {
     const w = this.world
-    if (this.warmStage >= 4 || !w || !this.atmo || this.photo) return true
+    if (this.warmStage >= 5 || !w || !this.atmo || this.photo) return true
     if (this.warmStage === 0 && this.art && !this.art.ready && this.warmWait++ < 90) return false
+    if (this.warmStage === 4) {
+      // pictures of the road parts further on: painted here, a few per call, instead of in the frame that first shows them
+      const t0 = performance.now()
+      this.warmList ??= [...new Set(w.decor.map((d) => this.sceneAt(w, d.ch, d.tx)))].flatMap((p) => (p ? [() => void this.sceneShot(p)] : [])).concat(this.walls.warmers(w, this.city), w.tidePools.length ? [() => void this.tideBedsOf(w)] : [])
+      while (this.warmList.length && performance.now() - t0 < 8) this.warmList.pop()!()
+      if (this.warmList.length) return false
+      this.warmList = null
+      this.warmStage++
+      return true
+    }
     const stage = this.warmStage++
     if (stage === 0) {
       // the canvas keeps the previous screen until the first real frame: show the new city's sky colour meanwhile
@@ -744,7 +772,7 @@ export class Renderer {
     }
     // a still frame primes the per-prop caches (propShot, props) the first real frame would build while the player waits
     else this.render(w, 0, 1, false)
-    return this.warmStage >= 4
+    return false
   }
 
   private skyCanvas(sky: [string, string, string]) {
@@ -942,6 +970,9 @@ export class Renderer {
           this.shake = Math.max(this.shake, 5)
           this.burst(e.x, e.y - 2, 18, 'rgba(210,190,160,0.9)', 90, 1)
         } else if (e.what === 'lunge') this.burst(e.x, e.y + 14, 10, 'rgba(230,220,200,0.8)', 60, 1)
+        else if (e.what === 'decoy') this.burst(e.x, e.y, 18, 'rgba(255,240,200,0.9)', 90, 1)
+        else if (e.what === 'decoyPop') this.burst(e.x, e.y, 16, 'rgba(255,246,226,0.9)', 80, 2)
+        else if (e.what === 'squeeze') this.burst(e.x, e.y - 4, 8, 'rgba(255,240,200,0.8)', 50, 1)
         else if (e.what === 'swipe') this.burst(e.x, e.y - 3, 8, 'rgba(235,225,205,0.85)', 50, 1)
         else if (e.what === 'vanish') this.burst(e.x, e.y + 10, 16, 'rgba(217,196,255,0.9)', 80, 1)
         else if (e.what === 'appear') this.burst(e.x, e.y + 14, 16, 'rgba(217,196,255,0.9)', 90, 1)
@@ -1087,6 +1118,20 @@ export class Renderer {
         this.flapAt.set(owner, this.t)
         break
       }
+      case 'chimeHit':
+        // doğru çan: kendi renginde kısa ışıltı ve açılan ses halkası; zaten yanan çan yalnız sallanır
+        if (e.again) break
+        this.burst(e.x, e.y, 10, CHIME_COLORS[e.kind], 60, 1)
+        this.addFx({ kind: 'ring', x: e.x, y: e.y, life: 0.5, dir: 0, size: 14, color: '255,224,150' })
+        break
+      case 'chimeWrong':
+        // sıra bozuldu: ne olduğu yazıyla da okunur
+        this.pop(e.x, e.y - 12, this.lang === 'en' ? 'Start the order again' : 'Sıra baştan', '#ffd0b0')
+        break
+      case 'chimeOpen':
+        this.burst(e.x, e.y, 18, '#ffd98a', 90, 2)
+        this.pop(p.x + p.w / 2, p.y - 12, this.lang === 'en' ? 'The gate is open!' : 'Kapı açıldı!', '#ffd36a', true)
+        break
       case 'chest':
         // hazine sandığı açıldı: altın ışık, yazı; köprü taşları yumuşakça belirir
         this.chestAt = this.t
@@ -1448,7 +1493,9 @@ export class Renderer {
   /** gelgitin çizim saati (fizik saatinin ara değerlenmiş hâli) */
   private tideT = 0
   /** gelgit havuzlarının dibi: havuz başına bir kez çizilen ıslak kum (dünya değişince yeniden) */
-  private tideBeds: { w: World; beds: { cv: HTMLCanvasElement; x: number; y: number; x1: number }[] } | null = null
+  /** bütünü iç mekân olan bölüm (termal otel): duvar, çini, büfe */
+  private readonly spa = new SpaRoom()
+  private tideBeds: { w: World; beds: ReturnType<typeof paintTideBed>[] } | null = null
 
   /** 60 Hz'de kare başına p olasılığı, her kare hızında saniyede aynı sıklık verir (yüksek Hz'de parçacık yığılmaz) */
   private chance(p60: number) {
@@ -1681,7 +1728,8 @@ export class Renderer {
     b.save()
     b.translate(-cx, -cy)
     if (w.hasTide) this.drawTideBeds(b, w, cx)
-    if (w.level.indoor) this.drawInterior(b, w, cx)
+    this.walls.draw(b, w, this.city, cx, this.viewW)
+    if (w.level.indoor) this.spa.draw(b, w, cx, this.viewW, this.popFont())
     else if (this.city === 'istanbul') this.drawCistern(b, w, cx)
     this.drawDecor(b, w, cx, cy)
     b.restore()
@@ -1693,7 +1741,13 @@ export class Renderer {
     const ease = Math.min(1, dt * 3)
     this.duskV += ((this.vakit === 'aksam' ? 1 : 0) - this.duskV) * ease
     this.nightV += ((this.vakit === 'gece' ? 1 : 0) - this.nightV) * ease
-    if (this.duskV > 0.01 || this.nightV > 0.01) this.drawVakitSky(b)
+    if (this.duskV > 0.01 || this.nightV > 0.01) {
+      // no sun disc or stars on an indoor wall
+      b.save()
+      this.walls.clipOutside(b, w, this.city, cx, cy, 1, this.viewW, this.viewH)
+      this.drawVakitSky(b)
+      b.restore()
+    }
     if (this.nightK > 0.01) {
       b.fillStyle = `rgba(16,20,56,${(0.55 * this.nightK).toFixed(3)})`
       b.fillRect(0, 0, this.viewW, this.viewH)
@@ -1731,6 +1785,10 @@ export class Renderer {
     if (w.hasSwing) this.drawSwingsHD(w, hdX, hdY)
     if (w.hasSeesaw) this.drawSeesawsHD(w, hdX, hdY)
     if (w.hasBeam) this.drawBeamsHD(w, hdX, hdY)
+    if (w.hasGuard) this.drawGuardsHD(w, hdX, hdY)
+    if (w.hasChime) this.drawChimesHD(w, hdX, hdY)
+    if (w.hasBreath) this.drawBreathsHD(w, hdX, hdY)
+    if (w.hasScale) this.drawScalesHD(w, hdX, hdY)
     // Kapılar düşmanlardan ve oyunculardan önce çizilir. Geçiş anında da gövde seçilir.
     if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
     if (w.arrival && !this.still && this.warpAt >= this.levelAt && this.t - this.warpAt < 0.42) {
@@ -1757,7 +1815,11 @@ export class Renderer {
     // ışık, renk tonu, süzülenler ve vinyet: dünyanın üstünde, yazıların altında
     if (this.atmo) {
       if (this.tier === 2) this.atmo.overlay(this.ctx, this.canvas.width, this.canvas.height)
+      // it does not snow indoors
+      this.ctx.save()
+      if (CITY[this.city].weather === 'snow') this.walls.clipOutside(this.ctx, w, this.city, hdX, hdY, this.scale, this.canvas.width, this.canvas.height)
       this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.dpr, Math.max(this.nightK, this.nightV), this.tier === 2)
+      this.ctx.restore()
     }
     if (this.dark) this.drawDarkness(w, hdX, hdY)
     this.drawGlints(hdX, hdY)
@@ -1916,13 +1978,19 @@ export class Renderer {
 
   private drawWind(b: Ctx, w: World) {
     const strength = Math.abs(w.windNow) / 210
-    b.fillStyle = `rgba(230,236,255,${0.12 + strength * 0.2})`
+    b.strokeStyle = `rgba(236,240,255,${0.16 + strength * 0.22})`
+    b.lineCap = 'round'
+    b.lineWidth = 0.9
+    b.beginPath()
     for (let i = 0; i < 14; i++) {
       const len = 10 + (i % 4) * 8
       const x = ((((i * 131 - this.t * (220 + i * 10)) % (this.viewW + 60)) + this.viewW + 60) % (this.viewW + 60)) - 30
       const y = (i * 53) % this.viewH
-      b.fillRect(Math.round(x), y, Math.round(len * (0.4 + strength)), 1)
+      const reach = len * (0.4 + strength)
+      b.moveTo(x, y)
+      b.quadraticCurveTo(x + reach * 0.5, y - 1.4, x + reach, y)
     }
+    b.stroke()
   }
 
   /**
@@ -2017,6 +2085,48 @@ export class Renderer {
     b.imageSmoothingEnabled = smooth
   }
 
+  /** indoor back walls of single road parts (interiors.ts) */
+  private walls = new IndoorWalls()
+
+  /** cached vector street scenery (streetScenes.ts), one canvas per picture; empty after a GPU reset (`recover`) */
+  private sceneArt = new Map<object, HTMLCanvasElement>()
+
+  private sceneAt(w: World, ch: string, tx: number) {
+    const square = !!w.arrival && tx * T >= w.arrival.x - 8 * T
+    let part = 0
+    for (const p of w.level.parts ?? []) if (tx >= p) part++
+    return scenePaint(this.city, ch, part, square)
+  }
+
+  /** the city's own stall, lamp, tree or landmark for this road part; false: the older drawing is used */
+  private sceneProp(b: Ctx, w: World, ch: string, tx: number, x: number, bot: number) {
+    const paint = this.sceneAt(w, ch, tx)
+    if (!paint) return false
+    const cv = this.sceneShot(paint)
+    const smooth = b.imageSmoothingEnabled
+    b.imageSmoothingEnabled = true
+    b.drawImage(cv, x + T / 2 - SCENE_W / 2, bot - SCENE_UP, SCENE_W, SCENE_UP + SCENE_DOWN)
+    b.imageSmoothingEnabled = smooth
+    return true
+  }
+
+  private sceneShot(paint: NonNullable<ReturnType<typeof scenePaint>>) {
+    let cv = this.sceneArt.get(paint)
+    if (!cv) {
+      cv = document.createElement('canvas')
+      cv.width = SCENE_W * 3
+      cv.height = (SCENE_UP + SCENE_DOWN) * 3
+      const brush = cv.getContext('2d')!
+      brush.scale(3, 3)
+      brush.translate(SCENE_W / 2, SCENE_UP)
+      brush.lineCap = 'round'
+      brush.lineJoin = 'round'
+      paint(brush)
+      this.sceneArt.set(paint, cv)
+    }
+    return cv
+  }
+
   private drawDecor(b: Ctx, w: World, cx: number, cy: number) {
     const s = CITY[this.city]
     for (const d of w.decor) {
@@ -2024,7 +2134,7 @@ export class Renderer {
       const y = d.ty * T
       if (x < cx - 48 || x > cx + this.viewW + 48 || y < cy - 48 || y > cy + this.viewH + 48) continue
       // otelin içinde sokak feneri ve ağaç olmaz (duvarda lamba var)
-      if (w.level.indoor && (d.ch === 'l' || d.ch === 't') && this.roomOf(w).top[d.tx] >= 0) continue
+      if (w.level.indoor && (d.ch === 'l' || d.ch === 't') && this.spa.inside(w, d.tx)) continue
       if (this.city === 'istanbul' && 'ltqz'.includes(d.ch) && this.inCistern(w, d.tx)) continue
       const bot = y + T
       if (d.ch === 'l') {
@@ -2032,6 +2142,7 @@ export class Renderer {
         disc(b, x + 8, bot - 35, 13, 'rgba(255,210,120,0.09)')
         disc(b, x + 8, bot - 35, 8, 'rgba(255,210,120,0.12)')
       }
+      if (this.sceneProp(b, w, d.ch, d.tx, x, bot)) continue
       if (d.ch === 's' && this.city === 'istanbul') {
         this.streetProp(b, 'simit', x, bot)
         continue
@@ -2180,26 +2291,14 @@ export class Renderer {
       else this.prop(b, d, x, bot, paint)
     }
     // tabelalar
-    for (const sg of w.signs) {
-      const x = sg.x
-      const bot = sg.y + T
-      this.prop(b, sg, x, bot, (b) => {
-        rect(b, x + 7, bot - 10, 2, 10, '#5a3c26')
-        rect(b, x + 1, bot - 16, 14, 9, '#8a5a35')
-        rect(b, x + 2, bot - 15, 12, 7, '#c79a62')
-        rect(b, x + 7, bot - 14, 2, 3, '#3a2a1e')
-        rect(b, x + 7, bot - 10, 2, 1, '#3a2a1e')
-      })
-      if (w.nearSign === sg.index) rect(b, x + 1, bot - 17, 14, 1, '#ffd36a')
-    }
     // şehir insanları
     w.npcs.forEach((n, i) => {
       const look = w.level.npcs[i]?.look ?? 'amca'
       // oyuncuya döner; hafifçe nefes alır
       const br = 2 + 4 * (0.5 + 0.5 * Math.sin(this.t * 2.2 + i * 1.7))
       const pose: Pose = { ...POSES.idle, legs: [[POSES.idle.legs[0][0], POSES.idle.legs[0][1] + br - 2], [POSES.idle.legs[1][0], POSES.idle.legs[1][1] + br - 2]], blink: (this.t + i * 1.3) % 3.8 < 0.12 }
-      // oyuncu yanından geçince bir an önden görünerek döner (anında aynalanmaz)
-      const flip = w.player.x < n.x
+      // oyuncu yanından geçince bize doğru dönerek öbür yana açılır; dururken hafif üç çeyrek durur
+      let flip = w.player.x < n.x
       let turn = this.npcTurn.get(i)
       if (!turn) this.npcTurn.set(i, (turn = { flip, at: -9 }))
       else if (turn.flip !== flip) {
@@ -2207,69 +2306,11 @@ export class Renderer {
         turn.at = this.still ? -9 : this.t
       }
       const u = (this.t - turn.at) / NPC_TURN
-      const front = u >= 0 && u < 1 ? 0.82 + 0.18 * Math.sin(Math.PI * u) : 0
-      this.heroes.push({ look, pose, x: n.x + T / 2, y: n.y + T, flip, alpha: 1, ghost: false, moving: false, sx: 1, sy: 1, size: NPC_SIZE, cache: i, front })
-      // "konuşacak" işareti; konuşma açıkken baloncuk kendisi görünür, işaret çekilir
-      const near = w.nearNpc === i
-      if (near && this.dialog?.kind === 'npc') return
-      const by = n.y + T - NPC_SIZE - 10 - (near ? 0 : Math.round(Math.sin(this.t * 3 + i)))
-      rect(b, n.x + 3, by, 10, 7, near ? '#ffd36a' : '#f4ead8')
-      rect(b, n.x + 6, by + 7, 2, 2, near ? '#ffd36a' : '#f4ead8')
-      for (let d = 0; d < 3; d++) rect(b, n.x + 5 + d * 2, by + 3, 1, 1, '#2a2236')
+      const turning = u >= 0 && u < 1
+      const yaw = turning ? NPC_YAW + (1 - NPC_YAW) * smooth01(1 - Math.abs(2 * u - 1)) : NPC_YAW
+      if (turning && u < 0.5) flip = !flip
+      this.heroes.push({ look, pose, x: n.x + T / 2, y: n.y + T, flip, alpha: 1, ghost: false, moving: false, sx: 1, sy: 1, size: NPC_SIZE, cache: i, yaw })
     })
-  }
-
-  /** Horon ve koçari halkası: kol kola oyuncular, eller yukarıda kenetli; oyuncu ellerin üstüne basar */
-  private drawHoron(b: Ctx, pl: { x: number; y: number; w: number; max: number; dance?: 'horon' | 'kocari' }) {
-    const kocari = pl.dance === 'kocari'
-    const lift = pl.max - pl.y
-    const n = Math.max(2, Math.round(pl.w / 11))
-    const step = pl.w / n
-    const shimmy = kocari ? 0 : Math.round(Math.sin(this.t * 40) * 0.6)
-    const skin = '#e0a880'
-    for (let i = 0; i < n; i++) {
-      const dx = Math.round(pl.x + i * step + step / 2 - 4 + (i % 2 ? shimmy : -shimmy))
-      const top = pl.y + 5
-      // kollar: omuzdan kenetli ellere
-      rect(b, dx, top + 1, 1, 6, kocari ? '#f4ead8' : '#1d1a22')
-      rect(b, dx + 8, top + 1, 1, 6, kocari ? '#f4ead8' : '#1d1a22')
-      rect(b, dx, pl.y + 2, 1, 2, skin)
-      rect(b, dx + 8, pl.y + 2, 1, 2, skin)
-      // baş: horoncuda siyah kolay, koçaride renkli puşi
-      rect(b, dx + 2, top + 1, 5, 5, skin)
-      if (kocari) {
-        rect(b, dx + 1, top, 7, 2, i % 2 ? '#d6403a' : '#3f8f5a')
-        rect(b, dx + 2, top + 2, 5, 1, '#f2c14e')
-      } else rect(b, dx + 2, top, 5, 2, '#1a1418')
-      rect(b, dx + 3, top + 3, 1, 1, '#1d1a22')
-      rect(b, dx + 5, top + 3, 1, 1, '#1d1a22')
-      // gövde
-      if (kocari) {
-        rect(b, dx + 1, top + 6, 7, 11, '#f4ead8')
-        rect(b, dx + 2, top + 6, 5, 9, '#a8302a')
-        rect(b, dx + 4, top + 7, 1, 7, '#f2c14e')
-        rect(b, dx + 1, top + 14, 7, 2, '#3a2a24')
-      } else {
-        rect(b, dx + 1, top + 6, 7, 11, '#1d1a22')
-        rect(b, dx + 3, top + 8, 3, 1, '#c8d0dc')
-        rect(b, dx + 3, top + 10, 3, 1, '#c8d0dc')
-        rect(b, dx + 1, top + 14, 7, 1, '#c8a050')
-      }
-      // bacaklar: horonda kesik kesik titrer, koçaride yere ağır vurur
-      const up = lift > 6
-      const l1 = kocari ? (up ? 3 : 0) : up ? 2 : 0
-      const l2 = kocari ? 0 : up ? 0 : 2
-      rect(b, dx + 2, top + 17, 2, 8 - l1, '#2a2a36')
-      rect(b, dx + 5, top + 17, 2, 8 - l2, '#2a2a36')
-      rect(b, dx + 1, top + 25 - l1, 3, 1, '#0d0b10')
-      rect(b, dx + 5, top + 25 - l2, 3, 1, '#0d0b10')
-    }
-    // kenetli eller: ince halka, düğüm yerlerinde ten rengi
-    rect(b, pl.x, pl.y, pl.w, 2, kocari ? '#f4ead8' : '#2a2430')
-    for (let i = 0; i <= n; i++) rect(b, Math.round(pl.x + i * step - 1), pl.y, 3, 2, skin)
-    // yere vuruşta toz
-    if (lift < 1 && kocari && this.chance(0.3)) this.particles.push({ x: pl.x + Math.random() * pl.w, y: pl.max + 30, vx: (Math.random() - 0.5) * 30, vy: -20, life: 0.3, max: 0.3, color: 'rgba(200,190,170,0.7)', size: 1, grav: 60 })
-    rect(b, pl.x + 2 + lift / 4, pl.max + 30, pl.w - 4 - lift / 2, 1, 'rgba(0,0,0,0.35)')
   }
 
   /** Şehrin tezgâhı: simit arabası, mırra, kayısı, leblebi kazanı, Sivas halısı, saman ve kopuz */
@@ -7741,329 +7782,6 @@ export class Renderer {
     b.fillRect(cx, lh, this.viewW, h)
   }
 
-  private drawDynamicTiles(b: Ctx, w: World, cx: number, cy: number) {
-    const x0 = Math.max(0, Math.floor(cx / T))
-    const x1 = Math.min(w.cols - 1, Math.ceil((cx + this.viewW) / T))
-    // haritanın üstü: tepeye dayanan blok sütunu (ilk üç satırı aynı karo) göğe dek sürer; sim de onu (katıyken) göğe kadar katı sayar
-    const y0 = Math.min(0, Math.floor(cy / T))
-    const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T))
-    const pillar = (tx: number) => {
-      const t = w.raw(tx, 0)
-      return SKY_PILLAR.has(t) && w.raw(tx, 1) === t && w.raw(tx, 2) === t ? t : EMPTY
-    }
-    for (let ty = y0; ty <= y1; ty++)
-      for (let tx = x0; tx <= x1; tx++) {
-        const t = ty < 0 ? pillar(tx) : w.tile(tx, ty)
-        if (t === EMPTY) continue
-        const x = tx * T
-        const y = ty * T
-        if (t === DOOR) {
-          if (w.doorPassable) {
-            b.globalAlpha = 0.15
-            rect(b, x + 2, y, 12, T, '#c88a3a')
-            b.globalAlpha = 1
-          } else {
-            rect(b, x + 1, y, 14, T, '#7a4a24')
-            rect(b, x + 2, y, 2, T, '#9a6a3a')
-            rect(b, x + 7, y, 2, T, '#9a6a3a')
-            rect(b, x + 12, y, 2, T, '#9a6a3a')
-            rect(b, x + 1, y + 6, 14, 2, '#3a3440')
-            if (w.tile(tx, ty - 1) !== DOOR) {
-              rect(b, x + 5, y + 9, 6, 5, '#f2c14e')
-              rect(b, x + 7, y + 10, 2, 3, '#120f1a')
-            }
-          }
-        }
-        if (t === BOSS_GATE && w.isSolid(tx, ty)) {
-          // meydan kapısı: demir parmaklık, boss yenilince kalkar
-          rect(b, x, y, T, T, 'rgba(18,12,26,0.45)')
-          for (let i = 1; i < T; i += 5) {
-            rect(b, x + i, y, 3, T, '#4a4654')
-            rect(b, x + i, y, 1, T, '#8a8694')
-          }
-          rect(b, x, y + 6, T, 2, '#2e2a38')
-          rect(b, x, y + 6, T, 1, '#6a6674')
-        }
-        if (t === RHYTHM_A || t === RHYTHM_B) {
-          // ritim bloğu: kiremit (önce) ve turkuaz (sonra) takımlar; kaybolmadan önce yanıp söner, belirmeden önce
-          // kesik çerçevesi dolmaya başlar (dörtte bir vuruş). Hepsi saatten: her Hz'de aynı
-          const on = w.rhythmOn(t)
-          const left = RHYTHM.half - (w.clock % RHYTHM.half)
-          const col = t === RHYTHM_A ? '#ff9a7a' : '#5ad6c6'
-          const deep = t === RHYTHM_A ? '#b8503a' : '#2a8a7e'
-          if (on) {
-            const blink = left < RHYTHM.warn && Math.floor(left * 12) % 2 === 0
-            b.globalAlpha = blink ? 0.45 : 1
-            rect(b, x, y, T, T, deep)
-            rect(b, x + 1, y + 1, T - 2, T - 2, col)
-            rect(b, x + 1, y + 1, T - 2, 1, 'rgba(255,255,255,0.5)')
-            rect(b, x + 5, y + 5, 6, 6, deep)
-            // vuruş göstergesi: ortadaki kare kalan süreyle küçülür
-            const k = Math.max(0, Math.round((left / RHYTHM.half) * 4))
-            rect(b, x + 8 - k, y + 8 - k, k * 2, k * 2, 'rgba(255,255,255,0.55)')
-            b.globalAlpha = 1
-          } else {
-            const soon = left < RHYTHM.warn
-            for (let i = 0; i < T; i += 4) {
-              rect(b, x + i, y, 2, 1, col)
-              rect(b, x + i, y + T - 1, 2, 1, col)
-              rect(b, x, y + i, 1, 2, col)
-              rect(b, x + T - 1, y + i, 1, 2, col)
-            }
-            if (soon) rect(b, x + 2, y + 2, T - 4, T - 4, t === RHYTHM_A ? 'rgba(255,154,122,0.35)' : 'rgba(90,214,198,0.35)')
-          }
-        }
-        if (t === BLOCK_A || t === BLOCK_B) {
-          const solid = t === BLOCK_A ? !w.switchOn : w.switchOn
-          const skin = SWITCH_SKIN[this.city]
-          // gölge oyunu: perde rengi ve siyah suret · gece-gündüz: güneş taşı ve ay taşı
-          const col = skin === 'shadow' ? (t === BLOCK_A ? '#f0dca8' : '#3a2a44') : skin === 'daynight' ? (t === BLOCK_A ? '#f2c14e' : '#8ab4e8') : cbc(t === BLOCK_A ? '#e8794a' : '#4aa8e0')
-          const inner = skin === 'shadow' ? (t === BLOCK_A ? '#c8ac6c' : '#1e1426') : skin === 'daynight' ? (t === BLOCK_A ? '#c8922a' : '#4a6ea8') : cbc(t === BLOCK_A ? '#c8582a' : '#2a7ab0')
-          if (solid) {
-            rect(b, x, y, T, T, col)
-            rect(b, x + 1, y + 1, T - 2, T - 2, inner)
-            rect(b, x + 3, y + 3, T - 6, T - 6, col)
-            if (skin === 'daynight') disc(b, x + 8, y + 8, 3, t === BLOCK_A ? '#fff4c8' : '#e8f0ff')
-            if (skin === 'daynight' && t === BLOCK_B) disc(b, x + 10, y + 7, 3, col)
-            if (skin === 'shadow') rect(b, x + 5, y + 5, 6, 6, inner)
-            rect(b, x + 1, y + 1, T - 2, 1, 'rgba(255,255,255,0.35)')
-          } else {
-            for (let i = 0; i < T; i += 4) {
-              rect(b, x + i, y, 2, 1, col)
-              rect(b, x + i, y + T - 1, 2, 1, col)
-              rect(b, x, y + i, 1, 2, col)
-              rect(b, x + T - 1, y + i, 1, 2, col)
-            }
-          }
-          // renk körü: renge ek ikinci işaret, A bloğu daire, B bloğu üçgen (açıkken dolu, kapalıyken soluk)
-          if (cb.mode !== 'yok' && !skin) this.drawBlockMark(b, x, y, t === BLOCK_A, solid)
-        }
-      }
-  }
-
-  /** renk körü: blok türünü renksiz gösteren simge (A: daire, B: üçgen) */
-  private drawBlockMark(b: Ctx, x: number, y: number, isA: boolean, solid: boolean) {
-    const col = solid ? '#14121f' : 'rgba(255,255,255,0.55)'
-    if (isA) disc(b, x + 8, y + 8, 2, col)
-    else for (let r = 0; r < 4; r++) rect(b, x + 8 - r, y + 6 + r, 1 + r * 2, 1, col)
-  }
-
-  /** iç mekânın sütunları (dünya başına bir kez): tavanın altı (ilk boş satır); tavansız sütun -1 */
-  private room: { w: World | null; top: Int16Array; buf: Int16Array; runs: [number, number][] } = { w: null, top: new Int16Array(0), buf: new Int16Array(0), runs: [] }
-
-  /** çini lambrinin deseni (16x16, bir kez çizilir): turkuaz zemin, beyaz baklavalar şaşırtmalı; dünya koordinatına oturur */
-  private tilePat: CanvasPattern | null = null
-  private tilePattern(b: Ctx): CanvasPattern | string {
-    if (this.tilePat) return this.tilePat
-    if (typeof document === 'undefined') return '#2f8f9a'
-    const cv = document.createElement('canvas')
-    cv.width = T
-    cv.height = T
-    const c = cv.getContext('2d')
-    if (!c) return '#2f8f9a'
-    c.fillStyle = '#2f8f9a'
-    c.fillRect(0, 0, T, T)
-    c.fillStyle = '#e8f6f4'
-    for (const [ox, oy] of [[0, 0], [8, 8]]) {
-      c.fillRect(ox + 3, oy + 2, 2, 1)
-      c.fillRect(ox + 2, oy + 3, 4, 1)
-      c.fillRect(ox + 3, oy + 4, 2, 1)
-    }
-    this.tilePat = b.createPattern(cv, 'repeat')
-    return this.tilePat ?? '#2f8f9a'
-  }
-
-  private roomOf(w: World) {
-    if (this.room.w === w) return this.room
-    const top = new Int16Array(w.cols).fill(-1)
-    for (let tx = 0; tx < w.cols; tx++) {
-      if (!w.isSolid(tx, 0)) continue
-      let r = 1
-      while (r < w.rows && w.isSolid(tx, r)) r++
-      if (r < w.rows - 4) top[tx] = r
-    }
-    // açık büfe: tavanlı sütunların altında kızgın tepsi (diken) varsa orası büfe salonudur; duvara uzun tezgâh çizilir
-    const buf = new Int16Array(w.cols).fill(-1)
-    const runs: [number, number][] = []
-    let start = -1
-    for (let tx = 0; tx <= w.cols; tx++) {
-      let hot = false
-      if (tx < w.cols && top[tx] >= 0) for (let ty = top[tx]; ty < w.rows && !hot; ty++) hot = w.raw(tx, ty) === SPIKE_UP
-      if (hot && start < 0) start = tx
-      if (!hot && start >= 0) {
-        if (tx - start >= 6) {
-          runs.push([start, tx - 1])
-          for (let k = start; k < tx; k++) buf[k] = k - start
-        }
-        start = -1
-      }
-    }
-    this.room = { w, top, buf, runs }
-    return this.room
-  }
-
-  /**
-   * Açık büfe (termal otelin kahvaltı salonu): duvar boyu mermer tezgâh, üstünde sırayla büyük ve tanınır kahvaltılıklar
-   * (benmari kapları, sucuklu yumurta, menemen, simit kulesi, semaver ve çay, kaymak ve bal, peynir, zeytin, domates,
-   * kakaolu süt kutuları, bebe bisküvisi, lokum, portakal suyu), tepede piksel yazılı "AÇIK BÜFE" tabelası. Arka tampona,
-   * yalnız görünen sütunlar; buhar saatten.
-   */
-  private drawBuffet(b: Ctx, w: World, a: number, z: number, from: number, to: number) {
-    const top = this.room.top
-    const cy = (w.rows - 7) * T // tezgâhın üstü: çini lambrinin hizası
-    const t = w.clock
-    const ITEMS = 14
-    for (let tx = from; tx <= to; tx++) {
-      const x = tx * T
-      const k = tx - a
-      // tezgâh: mermer üst, ahşap ön, pirinç şerit
-      rect(b, x, cy - 3, T, 3, '#f4f0ea')
-      rect(b, x, cy - 3, T, 1, '#ffffff')
-      rect(b, x + ((k * 5) % 11), cy - 2, 4, 1, '#d8d0c8')
-      // ön yüz soluk: arka plandır, üstüne basılmaz (çini lambri arasından görünür)
-      rect(b, x, cy, T, 12, 'rgba(176,136,96,0.55)')
-      rect(b, x, cy, T, 1, 'rgba(120,84,52,0.6)')
-      if (k % 2 === 0) rect(b, x + 3, cy + 3, 10, 6, 'rgba(150,110,74,0.45)')
-      if (tx === a || tx === z) continue
-      const ix = x
-      const iy = cy - 3 // eşyaların oturduğu çizgi
-      switch ((k - 1) % ITEMS) {
-        case 0: // benmari: gümüş kap, kapağı açık, içinde sucuklu yumurta
-        case 7: {
-          rect(b, ix + 1, iy - 6, 14, 6, '#aab2bc')
-          rect(b, ix + 1, iy - 6, 14, 1, '#e4e8ee')
-          rect(b, ix + 2, iy - 7, 12, 1, '#fff4e0')
-          for (const dx of [3, 7, 11]) rect(b, ix + dx, iy - 8, 2, 2, '#fff8ee')
-          for (const dx of [4, 8, 12]) rect(b, ix + dx, iy - 8, 1, 1, '#f2a81e')
-          for (const dx of [5, 10]) rect(b, ix + dx, iy - 8, 1, 1, '#b8402e')
-          // kapak arkada açık durur
-          rect(b, ix + 2, iy - 14, 12, 2, '#c8ced6')
-          rect(b, ix + 7, iy - 15, 2, 1, '#8a929c')
-          break
-        }
-        case 1: // menemen tavası, sapı yana
-          rect(b, ix + 1, iy - 4, 12, 4, '#2a2630')
-          rect(b, ix + 2, iy - 5, 10, 1, '#e8582e')
-          rect(b, ix + 3, iy - 5, 2, 1, '#f2c14e')
-          rect(b, ix + 8, iy - 5, 2, 1, '#f2c14e')
-          rect(b, ix + 6, iy - 6, 1, 1, '#5aa83e')
-          rect(b, ix + 13, iy - 3, 3, 1, '#2a2630')
-          break
-        case 2: // simit kulesi
-          for (let r = 0; r < 4; r++) {
-            const ox = r % 2 ? 4 : 2
-            rect(b, ix + ox, iy - 3 - r * 3, 10, 3, '#b8743a')
-            rect(b, ix + ox + 3, iy - 2 - r * 3, 4, 1, '#7a4a22')
-            rect(b, ix + ox + 1, iy - 3 - r * 3, 2, 1, '#f4e6c0')
-          }
-          break
-        case 3: { // semaver: buhar tüter
-          rect(b, ix + 4, iy - 14, 8, 14, '#c8a050')
-          rect(b, ix + 4, iy - 14, 2, 14, '#f0d080')
-          rect(b, ix + 6, iy - 17, 4, 3, '#a87a30')
-          rect(b, ix + 12, iy - 8, 3, 1, '#a87a30')
-          rect(b, ix + 3, iy - 2, 10, 2, '#8a6420')
-          const ph = (t * 0.8) % 1
-          b.globalAlpha = 0.6 * (1 - ph)
-          rect(b, ix + 7, Math.round(iy - 19 - ph * 8), 2, 2, '#ffffff')
-          b.globalAlpha = 1
-          break
-        }
-        case 4: // ince belli çay bardakları, tabakta
-          for (const dx of [1, 6, 11]) {
-            rect(b, dx + ix, iy - 1, 4, 1, '#e4e8ee')
-            rect(b, dx + ix, iy - 6, 4, 5, '#c84a1e')
-            rect(b, dx + ix + 1, iy - 4, 2, 1, '#e8742e')
-            rect(b, dx + ix, iy - 6, 4, 1, '#f4e6c0')
-          }
-          break
-        case 5: // kaymak tabağı ve bal peteği (şehrin hatırası)
-          rect(b, ix + 1, iy - 2, 14, 2, '#e4e8ee')
-          rect(b, ix + 2, iy - 6, 7, 4, '#fff8e8')
-          rect(b, ix + 3, iy - 7, 5, 1, '#fffdf6')
-          rect(b, ix + 10, iy - 6, 5, 4, '#e8a43a')
-          rect(b, ix + 11, iy - 5, 1, 1, '#f8d070')
-          rect(b, ix + 13, iy - 4, 1, 1, '#f8d070')
-          break
-        case 6: // tekerlek peynir, bir dilimi kesik
-          rect(b, ix + 2, iy - 7, 12, 7, '#f4dc8a')
-          rect(b, ix + 2, iy - 7, 12, 1, '#fff0b0')
-          rect(b, ix + 10, iy - 7, 4, 3, '#eadcc0')
-          rect(b, ix + 5, iy - 4, 1, 1, '#d8b860')
-          rect(b, ix + 8, iy - 2, 1, 1, '#d8b860')
-          break
-        case 8: // kakaolu süt kutuları (markasız): kahverengi kutu, sarı şerit, pipet
-          for (const dx of [1, 6, 11]) {
-            rect(b, ix + dx, iy - 9, 4, 9, '#7a4a2a')
-            rect(b, ix + dx, iy - 9, 4, 1, '#a87a52')
-            rect(b, ix + dx, iy - 6, 4, 2, '#f2c14e')
-            rect(b, ix + dx + 2, iy - 12, 1, 3, '#f2f2f2')
-          }
-          break
-        case 9: // bebe bisküvisi paketi ve tabakta bisküviler (markasız)
-          rect(b, ix + 1, iy - 8, 8, 8, '#f2d24e')
-          rect(b, ix + 2, iy - 6, 6, 2, '#e8794a')
-          rect(b, ix + 3, iy - 8, 4, 1, '#ffffff')
-          rect(b, ix + 9, iy - 1, 7, 1, '#e4e8ee')
-          for (const [dx, dy] of [[10, 3], [13, 3], [11, 5]]) rect(b, ix + dx, iy - dy, 3, 2, '#e4b46a')
-          break
-        case 10: // zeytin kâsesi ve domates salatalık
-          rect(b, ix + 1, iy - 4, 7, 4, '#ffffff')
-          rect(b, ix + 2, iy - 5, 5, 1, '#2a2430')
-          rect(b, ix + 3, iy - 6, 2, 1, '#4a5a2a')
-          rect(b, ix + 9, iy - 4, 3, 3, '#d8342a')
-          rect(b, ix + 9, iy - 5, 1, 1, '#4a8a2a')
-          rect(b, ix + 12, iy - 3, 4, 2, '#6aae4a')
-          rect(b, ix + 12, iy - 3, 4, 1, '#c8e8a8')
-          break
-        case 11: // portakal suyu sürahisi ve bardak
-          rect(b, ix + 2, iy - 11, 7, 11, '#d8eef4')
-          rect(b, ix + 3, iy - 9, 5, 8, '#f29a2e')
-          rect(b, ix + 9, iy - 8, 2, 4, '#d8eef4')
-          rect(b, ix + 12, iy - 5, 3, 5, '#d8eef4')
-          rect(b, ix + 12, iy - 4, 3, 4, '#f29a2e')
-          break
-        case 12: // lokum tepsisi
-          rect(b, ix + 1, iy - 2, 14, 2, '#c8a060')
-          for (const [dx, c] of [[2, '#f2a8c0'], [6, '#ffffff'], [10, '#f2a8c0']] as const) {
-            rect(b, ix + dx, iy - 5, 3, 3, c)
-            rect(b, ix + dx + 2, iy - 8, 3, 3, c === '#ffffff' ? '#f2a8c0' : '#ffffff')
-          }
-          break
-        default: // tabak kulesi ve çatal bıçak
-          for (let r = 0; r < 5; r++) rect(b, ix + 2, iy - 1 - r * 2, 9, 1, r % 2 ? '#dfe4ea' : '#ffffff')
-          rect(b, ix + 13, iy - 9, 1, 9, '#aab2bc')
-          rect(b, ix + 15, iy - 8, 1, 8, '#aab2bc')
-      }
-    }
-    // tabela: tezgâhın ortasında, tavandan iki zincirle; içinde piksel "AÇIK BÜFE"
-    const mid = Math.floor((a + z) / 2)
-    if (mid >= from - 3 && mid <= to + 3 && top[mid] >= 0) {
-      const text = 'AÇIK BÜFE'
-      const tw = text.length * 4 - 1
-      const bw = tw + 8
-      const bx = mid * T + T / 2 - Math.round(bw / 2)
-      // tezgâhın biraz üstünde asılı (telefonda üst gösterge altında kalmasın)
-      const by = Math.max(top[mid] * T + 22, cy - 46)
-      rect(b, bx + 3, top[mid] * T + 4, 1, by - top[mid] * T - 4, '#5a4a3a')
-      rect(b, bx + bw - 4, top[mid] * T + 4, 1, by - top[mid] * T - 4, '#5a4a3a')
-      rect(b, bx - 1, by - 1, bw + 2, 13, '#5a3a20')
-      rect(b, bx, by, bw, 11, '#2f5a4a')
-      rect(b, bx, by, bw, 1, '#4a7a66')
-      let px = bx + 4
-      for (const ch of text) {
-        const g = PIX_FONT[ch]
-        if (g) for (let r = 0; r < 7; r++) for (let c = 0; c < 3; c++) if (g[r][c] === '#') rect(b, px + c, by + 2 + r, 1, 1, '#f8e8b8')
-        px += 4
-      }
-    }
-  }
-
-  /**
-   * Termal otelin içi (LevelDef.indoor): tavanlı sütunlarda gök yerine duvar. Krem sıva, altta turkuaz çini lambri (beyaz
-   * baklava), ahşap pervaz; aralıklı kemerli pencere (dışarıda buhar) ve tavandan sarkan lamba. Büfe masalarında (altı su
-   * olmayan tek yönlü tahta) yemek tepsileri, havuz yüzünde buhar. Otelin içinde sokak feneri ve ağaç süsü çizilmez. Arka tampona, saate bağlı (her Hz'de aynı), yalnız görünen sütunlar.
-   */
   /** İstanbul'un Yerebatan Sarnıcı: tepeye dayanan en az 6 sütunluk tavanın altı (dünya başına bir kez) */
   private cistern: { w: World | null; runs: [number, number, number][] } = { w: null, runs: [] }
   private cisternOf(w: World) {
@@ -8191,393 +7909,6 @@ export class Renderer {
     rect(b, 0, 0, 1, 3, '#7a6c5c')
     rect(b, -2, 4, 4, 1, '#5a4c40')
     b.restore()
-  }
-
-  private drawInterior(b: Ctx, w: World, cx: number) {
-    const { top, buf, runs } = this.roomOf(w)
-    const x0 = Math.max(0, Math.floor(cx / T) - 1)
-    const x1 = Math.min(w.cols - 1, Math.ceil((cx + this.viewW) / T) + 1)
-    const t = w.clock
-    for (let tx = x0; tx <= x1; tx++) {
-      if (top[tx] < 0) continue
-      const x = tx * T
-      const y0 = top[tx] * T
-      // duvar haritanın dibine dek: taş, seki ve su önde çizilir (araya giren seki altında gök kalmaz)
-      const y1 = w.rows * T
-      rect(b, x, y0, T, y1 - y0, '#eadcc0')
-      // sıva dokusu: birkaç ince yatay iz
-      for (let k = 0; k < 4; k++) rect(b, x + ((tx * 5 + k * 7) % 9), y0 + 9 + k * 23 + (tx % 3) * 4, 4, 1, 'rgba(160,130,90,0.12)')
-      // tavan pervazı
-      rect(b, x, y0, T, 3, '#8a6a48')
-      rect(b, x, y0 + 3, T, 1, '#c8a060')
-      // çini lambri: bütün odada aynı hizada (yürünen satırın iki karo üstü), zemine dek
-      const wy = Math.max(y0 + 4, (w.rows - 7) * T)
-      b.fillStyle = this.tilePattern(b)
-      b.fillRect(x, wy, T, y1 - wy)
-      rect(b, x, wy, T, 2, '#c8a060')
-      // tavan lambası
-      if (tx % 7 === 1) {
-        rect(b, x + 7, y0 + 4, 1, 7, '#5a4a3a')
-        rect(b, x + 4, y0 + 11, 7, 3, '#e8b04a')
-        rect(b, x + 5, y0 + 14, 5, 1, 'rgba(255,232,170,0.9)')
-        rect(b, x + 2, y0 + 15, 11, 4, 'rgba(255,232,170,0.18)')
-      }
-      // büfe masası: tek yönlü tahtanın üstünde tepsi ve yemek
-      for (let ty = top[tx]; ty < w.rows; ty++) {
-        // havuzun üstündeki ızgara masa değildir (altı su)
-        if (w.raw(tx, ty) !== ONEWAY || w.isSolid(tx, ty - 1) || w.tile(tx, ty + 1) === SWIM) continue
-        const by = ty * T
-        rect(b, x + 1, by - 2, T - 2, 2, '#c8ccd4')
-        rect(b, x + 1, by - 1, T - 2, 1, '#9aa0aa')
-        // kahvaltı büfesi: masa masa başka yemek (sütuna göre sabit)
-        switch (tx % 9) {
-          case 0: // sucuklu yumurta tavası
-            rect(b, x + 3, by - 4, 10, 2, '#3a3440')
-            rect(b, x + 4, by - 5, 8, 1, '#fff4e0')
-            rect(b, x + 6, by - 5, 2, 1, '#f2b134')
-            for (const dx of [4, 9]) rect(b, x + dx, by - 5, 2, 1, '#b8402e')
-            rect(b, x + 13, by - 4, 2, 1, '#3a3440')
-            break
-          case 1: // rulo kaymak ve bal
-            rect(b, x + 4, by - 5, 8, 3, '#fff8e8')
-            rect(b, x + 9, by - 5, 2, 1, '#e8a43a')
-            rect(b, x + 11, by - 3, 1, 1, '#e8a43a')
-            break
-          case 2: // simit
-            rect(b, x + 4, by - 5, 7, 3, '#b87a3a')
-            rect(b, x + 6, by - 4, 3, 1, '#c8ccd4')
-            rect(b, x + 5, by - 5, 1, 1, '#f4e6c0')
-            break
-          case 3: // ince belli çay bardakları
-            for (const dx of [4, 9]) {
-              rect(b, x + dx, by - 6, 3, 4, '#c8502a')
-              rect(b, x + dx, by - 6, 3, 1, '#f4e6c0')
-            }
-            break
-          case 4: // menemen tavası
-            rect(b, x + 3, by - 4, 10, 2, '#3a3440')
-            rect(b, x + 4, by - 5, 8, 1, '#e8582e')
-            rect(b, x + 5, by - 5, 2, 1, '#f2c14e')
-            rect(b, x + 9, by - 5, 1, 1, '#6aae4a')
-            break
-          case 5: // peynir ve zeytin tabağı
-            rect(b, x + 3, by - 4, 5, 2, '#fffaf0')
-            for (const dx of [9, 11, 13]) rect(b, x + dx, by - 4, 1, 1, '#2a2430')
-            rect(b, x + 10, by - 5, 1, 1, '#4a5a2a')
-            break
-          case 6: // kakaolu süt kutusu (markasız), yanında bardak
-            rect(b, x + 4, by - 9, 5, 7, '#7a4a2a')
-            rect(b, x + 4, by - 9, 5, 1, '#f4e6c0')
-            rect(b, x + 5, by - 6, 3, 2, '#f2c14e')
-            rect(b, x + 10, by - 5, 3, 3, '#a87a52')
-            rect(b, x + 10, by - 5, 3, 1, '#fff4e8')
-            break
-          case 7: // bebe bisküvisi paketi (markasız) ve tabakta bisküviler
-            rect(b, x + 3, by - 6, 6, 4, '#f2d24e')
-            rect(b, x + 4, by - 5, 4, 1, '#e8794a')
-            for (const dx of [10, 12]) rect(b, x + dx, by - 3, 2, 1, '#e4b46a')
-            rect(b, x + 11, by - 4, 2, 1, '#e4b46a')
-            break
-          default: // domates, salatalık ve lokum
-            rect(b, x + 3, by - 4, 3, 2, '#d8342a')
-            rect(b, x + 7, by - 4, 3, 2, '#6aae4a')
-            rect(b, x + 7, by - 4, 3, 1, '#c8e8a8')
-            rect(b, x + 11, by - 4, 3, 2, '#f2a8c0')
-        }
-      }
-    }
-    for (const [a, z] of runs) if (z >= x0 - 2 && a <= x1 + 2) this.drawBuffet(b, w, a, z, Math.max(a, x0 - 1), Math.min(z, x1 + 1))
-    // kemerli pencereler: duvarlardan sonra (iki karo genişliğinde, komşu sütunun duvarı üstüne binmesin); oda yeterince yüksekse
-    for (let tx = x0; tx <= x1; tx++) {
-      if (tx % 9 !== 3 || top[tx] < 0 || top[tx + 1] < 0 || buf[tx] >= 0 || buf[tx + 1] >= 0) continue
-      const y0 = top[tx] * T
-      const wt = y0 + T + 2
-      const wh = Math.min((w.rows - 7) * T - wt - T, 3 * T)
-      if (wh < T * 2) continue
-      const wx = tx * T + 6
-      const ww = 2 * T - 12
-      rect(b, wx - 2, wt - 2, ww + 4, wh + 4, '#8a6a48')
-      rect(b, wx, wt, ww, wh, '#bfe2ee')
-      // kemer: üst köşeler pervaz renginde yuvarlatılır
-      rect(b, wx, wt, 3, 2, '#8a6a48')
-      rect(b, wx + ww - 3, wt, 3, 2, '#8a6a48')
-      rect(b, wx, wt + 2, 1, 2, '#8a6a48')
-      rect(b, wx + ww - 1, wt + 2, 1, 2, '#8a6a48')
-      rect(b, wx + 3, wt + 3, ww - 6, 2, '#d8eef4')
-      // dışarıda geçen buhar bulutu
-      const sx = (t * 5 + tx * 13) % (ww + 8)
-      rect(b, Math.round(wx - 4 + sx), wt + wh - 10, 7, 3, 'rgba(255,255,255,0.75)')
-      rect(b, wx + Math.floor(ww / 2), wt, 1, wh, '#8a6a48')
-      rect(b, wx, wt + Math.floor(wh / 2), ww, 1, '#8a6a48')
-    }
-    // sıcak havuz: yüzeyden tüten buhar (tavanlı sütunlarda)
-    for (let tx = x0; tx <= x1; tx++) {
-      if (top[tx] < 0) continue
-      for (let ty = top[tx]; ty < w.rows; ty++) {
-        if (w.tile(tx, ty) !== SWIM || w.tile(tx, ty - 1) === SWIM) continue
-        // havuz kenarı duvarında askıda çizgili havlu (dört sütunda bir; renkleri sırayla)
-        if (tx % 4 === 0) {
-          const hy = (w.rows - 7) * T - 10
-          const col = ['#f08aa8', '#7ac8d8', '#f2c14e'][Math.floor(tx / 4) % 3]
-          rect(b, tx * T + 6, hy, 4, 1, '#8a6a48')
-          rect(b, tx * T + 5, hy + 1, 6, 8, '#fffaf4')
-          rect(b, tx * T + 5, hy + 3, 6, 2, col)
-          rect(b, tx * T + 5, hy + 7, 6, 1, col)
-        }
-        for (let k = 0; k < 2; k++) {
-          const ph = (t * 0.7 + tx * 0.37 + k * 0.5) % 1
-          const yy = ty * T - 2 - ph * 14
-          const xx = tx * T + 3 + k * 7 + Math.round(Math.sin(t * 2 + tx + k) * 2)
-          b.globalAlpha = 0.5 * (1 - ph)
-          rect(b, xx, Math.round(yy), 3, 2, '#ffffff')
-          b.globalAlpha = 1
-        }
-        break
-      }
-    }
-  }
-
-  /**
-   * Yükselen hava (V): sütunun içi sıcak, yarı saydam bir hava; içinde yukarı akan çizgiler, tüyler ve kuru yapraklar.
-   * Sütunun tepesinde dalgalı bir kenar: oyuncu nereye dek taşınacağını görür. Hepsi saatten (her Hz'de aynı).
-   */
-  private drawLift(b: Ctx, w: World, cx: number, cy: number) {
-    const x0 = Math.floor(cx / T) - 1
-    const x1 = Math.ceil((cx + this.viewW) / T) + 1
-    const y0 = Math.max(0, Math.floor(cy / T) - 1)
-    const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T) + 1)
-    const t = this.still ? 0 : w.clock
-    for (let tx = x0; tx <= x1; tx++)
-      for (let ty = y0; ty <= y1; ty++) {
-        if (!w.isLift(tx, ty)) continue
-        const x = tx * T
-        const y = ty * T
-        const top = !w.isLift(tx, ty - 1)
-        // ılık turuncu sütun, kenarlarında ışık (1 Aralık 2026, kullanıcı: yukarı taşıyan hava ile aşağı iten şelale
-        // belirgin değildi): sütun her zeminde okunur, şelalenin serin turkuazıyla karışmaz
-        rect(b, x, y, T, T, top ? 'rgba(255,186,96,0.2)' : 'rgba(255,186,96,0.3)')
-        const leftEdge = !w.isLift(tx - 1, ty)
-        if (leftEdge) rect(b, x, y, 1, T, 'rgba(255,214,140,0.7)')
-        if (!w.isLift(tx + 1, ty)) rect(b, x + T - 1, y, 1, T, 'rgba(255,214,140,0.7)')
-        // Yukarı kayan ok başları: her sütunda kendi evresinde, alt uçta belirip tepede söner (durağan hâli de ok olarak okunur)
-        this.flowChevron(b, w, tx, ty, true, t)
-        // yukarı kıvrılan hava şeritleri: iki ince sinüs, başı parlak kuyruğu soluk (dünya y'sine bağlı: karo sınırında kopmaz)
-        for (let k = 0; k < 2; k++) {
-          const period = 5 * T
-          const len = 34
-          const head = (t * (50 + k * 14) + (tx * 41 + k * 77)) % period
-          for (let yy = y; yy < y + T; yy += 2) {
-            const d = ((head - (-yy) % period) % period + period) % period
-            if (d >= len) continue
-            const sx = x + 8 + (k ? 3 : -3) + Math.round(Math.sin(yy * 0.13 - t * 4 + k * 2.4 + tx) * 4)
-            b.globalAlpha = (1 - d / len) * 0.8
-            rect(b, sx, yy, 2, 2, d < 5 ? '#ffffff' : '#fff1c2')
-          }
-          b.globalAlpha = 1
-        }
-        // arada bir yukarı süzülen tüy ya da yaprak
-        const f = (t * 0.9 + ((tx * 13 + ty * 7) % 11) * 0.37) % 4
-        if (f < 1) {
-          const fy = y + T - f * T
-          const fx = x + 8 + Math.sin(t * 3 + tx) * 3
-          rect(b, Math.round(fx), Math.round(fy), 2, 1, (tx + ty) % 3 === 0 ? '#e8b04a' : '#ffffff')
-          rect(b, Math.round(fx) + 1, Math.round(fy) - 1, 1, 1, 'rgba(255,255,255,0.7)')
-        }
-        if (top) {
-          // tepe kenarı: dalgalı, hafif parlayan çizgi
-          for (let i = 0; i < T; i += 2) rect(b, x + i, y + Math.round(1.5 + Math.sin(t * 4 + (x + i) * 0.4) * 1.5), 2, 1, 'rgba(255,244,214,0.6)')
-          // tepede sütunun söndüğü yeri gösteren, yukarı dağılan sıcak buğu topakları
-          for (let k = 0; k < 2; k++) {
-            const m = (t * 0.6 + k * 0.5 + tx * 0.17) % 1
-            b.globalAlpha = 0.55 * (1 - m)
-            rect(b, Math.round(x + 3 + k * 6 + Math.sin(t * 2 + k + tx) * 2), Math.round(y - 2 - m * 9), 4, 2, '#fff3d6')
-            b.globalAlpha = 1
-          }
-        }
-        if (!w.isLift(tx, ty + 1)) {
-          // sütunun doğduğu yer: ılık parlayan ızgara ve üstünde yükselen toz, hava buradan fışkırır
-          rect(b, x, y + T - 8, T, 5, 'rgba(255,214,140,0.22)')
-          rect(b, x, y + T - 3, T, 3, 'rgba(98,52,36,0.55)')
-          for (let i = 1; i < T; i += 4) rect(b, x + i, y + T - 3, 2, 3, 'rgba(255,226,168,0.8)')
-        }
-      }
-  }
-
-  /**
-   * Akım yönünü gösteren ok başı: yukarı (sıcak hava) ya da aşağı (şelale) akar; her sütunda ayrı evrede ve üç karoda bir.
-   * Saate bağlıdır (her Hz'de aynı); sütunun ucunda söner/belirir. Durgun modda tek karede sabit durur.
-   */
-  private flowChevron(b: Ctx, w: World, tx: number, ty: number, up: boolean, t: number) {
-    const P = 4 * T
-    const speed = up ? 38 : 64
-    const pos = (t * speed + tx * 29) % P
-    const y = ty * T
-    const n = up ? Math.ceil((y + pos) / P) : Math.ceil((y - pos) / P)
-    const Y = up ? n * P - pos : n * P + pos
-    if (Y < y || Y >= y + T) return
-    const has = up ? (a: number, c: number) => w.isLift(a, c) : (a: number, c: number) => w.isFalls(a, c)
-    let a = 0.95
-    const f = (Y - y) / T
-    if (!has(tx, ty - 1)) a *= up ? f : 1 - f
-    if (!has(tx, ty + 1)) a *= up ? 1 - f : f
-    if (a <= 0.05) return
-    const mid = tx * T + T / 2
-    const dark = up ? '#945036' : '#286784'
-    const bright = up ? '#fff1c2' : '#f2ffff'
-    b.globalAlpha = a
-    // iki üst üste ok başı (ᐱᐱ / ᐯᐯ): tek çentikten çok daha belirgin, yönü akışla birlikte okutur
-    for (let c = 0; c < 2; c++) {
-      const base = Math.round(Y) + (up ? c * 6 : -c * 6)
-      b.globalAlpha = a * (c ? 0.7 : 1)
-      for (let j = 0; j < 7; j++) {
-        const dy = base + (up ? j : -j)
-        rect(b, mid - 2 - j, dy + 1, 3, 3, dark)
-        rect(b, mid + j - 1, dy + 1, 3, 3, dark)
-        rect(b, mid - 2 - j, dy, 3, 3, bright)
-        rect(b, mid + j - 1, dy, 3, 3, bright)
-      }
-    }
-    b.globalAlpha = 1
-  }
-
-  /**
-   * Şelale (`;`): yarı saydam açık turkuaz su perdesi; içinde aşağı akan beyaz ve turkuaz şeritler (sütuna göre kaymış, ayrı
-   * hızlarda), sol kenarda ılık parıltı, sağ kenarda serin gölge (ışık sol üstten). Tepede kayadan dökülen parlak dudak, dipte
-   * kabaran köpük ve yukarı süzülen sis. Hepsi ara değerlenmiş saatten (`tideT`: her Hz'de aynı, titremez); karo sabit
-   * olduğundan capture/blend gerekmez. Kare başına nesne ayrılmaz, döngü görünür alanla sınırlı.
-   */
-  private drawFalls(b: Ctx, w: World, cx: number, cy: number) {
-    const x0 = Math.floor(cx / T) - 1
-    const x1 = Math.ceil((cx + this.viewW) / T) + 1
-    const y0 = Math.max(0, Math.floor(cy / T) - 1)
-    const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T) + 1)
-    const t = this.still ? 0 : this.tideT
-    for (let tx = x0; tx <= x1; tx++)
-      for (let ty = y0; ty <= y1; ty++) {
-        if (!w.isFalls(tx, ty)) continue
-        const x = tx * T
-        const y = ty * T
-        const top = !w.isFalls(tx, ty - 1)
-        const bottom = !w.isFalls(tx, ty + 1)
-        const leftEdge = !w.isFalls(tx - 1, ty)
-        const rightEdge = !w.isFalls(tx + 1, ty)
-        // dibinde su varsa perde su yüzeyine dek iner (yüzey karonun 6 px altında çizilir), köpük oraya biner
-        const below = bottom ? w.tile(tx, ty + 1) : EMPTY
-        const h = bottom && (below === SWIM || below === WATER) ? T + 6 : T
-        // su perdesi: iki kademe (ortası daha dolu), kenarlarda ışık ve gölge
-        rect(b, x, y, T, h, 'rgba(150,218,226,0.46)')
-        rect(b, x + 3, y, T - 6, h, 'rgba(206,242,244,0.22)')
-        if (leftEdge) rect(b, x, y, 1, h, 'rgba(255,250,232,0.65)')
-        if (rightEdge) rect(b, x + T - 1, y, 1, h, 'rgba(70,140,168,0.5)')
-        // aşağı akan şeritler: her biri kendi hızında, sütuna göre kaymış (karo sınırında kesintisiz: konum dünya y'sinden)
-        for (let k = 0; k < 6; k++) {
-          const lane = (tx * 7 + k * 5) % 15
-          const speed = 120 + ((tx * 11 + k * 29) % 5) * 22
-          const len = 5 + ((k + tx) % 3) * 2
-          const period = 3 * T
-          const head = (t * speed + (tx * 41 + k * 67)) % period
-          // şeridin başı sütun boyunca period aralıklarla tekrar eder: bu karoya düşen parçayı çiz
-          const off = (((head - y) % period) + period) % period
-          for (let i = -1; i <= 0; i++) {
-            const sy = y + off + i * period
-            const a = Math.max(y, sy - len)
-            const z = Math.min(y + T, sy)
-            if (z > a) rect(b, x + 1 + Math.min(lane, 13), a, k % 3 === 0 ? 2 : 1, z - a, k % 2 ? 'rgba(255,255,255,0.62)' : 'rgba(214,248,250,0.5)')
-          }
-        }
-        if (top) {
-          // kayadan dökülen dudak: kalın, parlak ve hafif dalgalı
-          rect(b, x, y, T, 2, 'rgba(240,253,255,0.7)')
-          for (let i = 0; i < T; i += 2) rect(b, x + i, y + 2 + Math.round(1 + Math.sin(t * 5 + (x + i) * 0.5)), 2, 1, 'rgba(255,255,255,0.55)')
-        }
-        this.flowChevron(b, w, tx, ty, false, t)
-        // ivmelenerek düşen damlalar: yukarıda yavaş, aşağıda hızlı (ağırlık hissi); arkasında kısa iz
-        for (let k = 0; k < 2; k++) {
-          const P = 3 * T
-          const tau = (t * 0.7 + k * 0.5 + ((tx * 13 + k * 7) % 10) * 0.1) % 1
-          const Y = Math.floor(y / P) * P + tau * tau * P
-          if (Y < y || Y >= y + T) continue
-          const dx = x + 3 + ((tx * 5 + k * 7) % 10)
-          rect(b, dx, Math.round(Y) - 4, 1, 3, 'rgba(255,255,255,0.35)')
-          rect(b, dx - 1, Math.round(Y) - 1, 3, 2, 'rgba(244,255,255,0.95)')
-          rect(b, dx, Math.round(Y) + 1, 1, 1, 'rgba(150,218,226,0.9)')
-        }
-        // Boşluğa akan perdenin sonunda sahte bir iniş yüzeyi oluşturma.
-        if (bottom && (below === SWIM || below === ONEWAY || w.isSolid(tx, ty + 1))) {
-          const by = y + h
-          for (let i = -4; i < T + 4; i += 3) {
-            const puff = 1.5 + Math.sin(t * 6 + (x + i) * 0.7) * 1.2 + Math.sin(t * 2.3 + i) * 0.6
-            const ph = Math.max(1, Math.round(puff + (i < 0 || i >= T ? -1 : 1)))
-            rect(b, x + i, by - ph - 1, 3, ph + 1, 'rgba(250,255,255,0.8)')
-          }
-          rect(b, x - 2, by - 1, T + 4, 1, 'rgba(232,251,255,0.65)')
-          for (let k = 0; k < 3; k++) {
-            const m = (t * 0.7 + k * 0.33 + (tx % 5) * 0.21) % 1
-            const mx = x + 2 + ((k * 6 + tx * 3) % 12) + Math.round(Math.sin(t * 1.3 + k) * 2)
-            b.globalAlpha = 0.4 * (1 - m)
-            rect(b, mx, Math.round(by - 3 - m * 14), 3, 2, '#ffffff')
-          }
-          b.globalAlpha = 1
-        }
-      }
-  }
-
-  /**
-   * Donan su (Z): buzken açık mavi buz (kenarı beyaz, içinde kabarcık), erimeden önce çatlaklar büyür ve yanıp söner;
-   * suyken suyu drawWater çizer, donmadan önce yüzeyde kırağı çizgisi belirir. Hepsi saatten (her Hz'de aynı).
-   */
-  private drawFrost(b: Ctx, w: World, cx: number, cy: number) {
-    const x0 = Math.floor(cx / T) - 1
-    const x1 = Math.ceil((cx + this.viewW) / T) + 1
-    const y0 = Math.max(0, Math.floor(cy / T) - 1)
-    const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T) + 1)
-    const left = FROST_CYCLE.half - (w.clock % FROST_CYCLE.half)
-    const soon = left < FROST_CYCLE.warn
-    const crack = soon ? 1 - left / FROST_CYCLE.warn : 0
-    for (let tx = x0; tx <= x1; tx++)
-      for (let ty = y0; ty <= y1; ty++) {
-        if (!w.isFrost(tx, ty)) continue
-        const x = tx * T
-        const y = ty * T
-        const ice = w.tile(tx, ty) === ICE
-        const top = !w.isFrost(tx, ty - 1) && !w.isSolid(tx, ty - 1)
-        if (ice) {
-          const blink = soon && Math.floor(left * 12) % 2 === 0
-          b.globalAlpha = blink ? 0.6 : 1
-          rect(b, x, y, T, T, '#9fd4ec')
-          rect(b, x, y, T, top ? 3 : 1, '#e8f8ff')
-          rect(b, x + 3 + ((tx * 5) % 7), y + 6 + ((ty * 3) % 5), 2, 2, 'rgba(255,255,255,0.7)')
-          rect(b, x + 10 - ((tx * 3) % 5), y + 10, 1, 1, 'rgba(255,255,255,0.8)')
-          if (!w.isFrost(tx, ty + 1)) rect(b, x, y + T - 1, T, 1, '#6aa6c8')
-          if (crack > 0) {
-            // çatlak: erimeye yaklaştıkça uzar
-            const n = Math.ceil(crack * 8)
-            for (let i = 0; i < n; i++) rect(b, x + 3 + i, y + 4 + ((i * 7 + tx) % 3) + (i > 4 ? i - 4 : 0), 1, 1, '#3a6e94')
-          }
-          b.globalAlpha = 1
-        } else if (soon && top) {
-          // donacak yüzey: kırağı kenardan ortaya yürür
-          const k = Math.ceil(crack * (T / 2))
-          rect(b, x, y, k, 2, 'rgba(240,252,255,0.85)')
-          rect(b, x + T - k, y, k, 2, 'rgba(240,252,255,0.85)')
-        }
-      }
-  }
-
-  /** Ön tamponda yalnız zehirli su (Afyon ve benzeri) kalır; derin ve öldüren su ekran çözünürlüğünde boyanır (`drawWaterHD`). */
-  private drawWater(b: Ctx, w: World, cx: number) {
-    if (!w.poison.size) return
-    const x0 = Math.floor(cx / T)
-    const x1 = Math.ceil((cx + this.viewW) / T)
-    for (let tx = x0; tx <= x1; tx++) {
-      for (let ty = 0; ty < w.rows; ty++) {
-        if (!w.poison.has(ty * w.cols + tx) || w.isTide(tx, ty)) continue
-        const kind = w.tile(tx, ty)
-        if (kind !== WATER && kind !== SWIM) continue
-        const above = w.tile(tx, ty - 1)
-        this.drawPoison(b, tx * T, ty * T, tx, (above !== WATER && above !== SWIM) || w.isTide(tx, ty - 1))
-      }
-    }
   }
 
   /** vakit göğü (arka tampon, düşük çözünürlük): gün batımında ufukta alçak güneş, gecede ay ve göz kırpan yıldızlar */
@@ -8935,102 +8266,16 @@ export class Renderer {
    * Zehirli su karosu: koyu, bulanık yeşil gövde; parlayan köpüklü yüzey; dipten yükselip yüzeyde patlayan kabarcıklar;
    * üstte soluk buhar. Çimenle karışmasın diye gövde koyu ve mor gölgeli, yüzey kıvrak. Her şey saate bağlı.
    */
-  private drawPoison(b: Ctx, x: number, y: number, tx: number, surface: boolean) {
-    const top = surface ? 5 : 0
-    rect(b, x, y + top, T, T - top, POISON_COLORS[1])
-    rect(b, x, y + top + 5, T, T - top - 5, 'rgba(40,20,50,0.45)')
-    rect(b, x, y + T - 3, T, 3, 'rgba(30,12,40,0.4)')
-    if (!surface) return
-    for (let i = 0; i < 16; i++) {
-      const h = Math.round(Math.sin(this.t * 2.4 + (x + i) * 0.45) * 1.2)
-      rect(b, x + i, y + 5 + h, 1, 2, POISON_COLORS[0])
-      if (h < 0) rect(b, x + i, y + 5 + h, 1, 1, POISON_COLORS[2])
-    }
-    // kabarcıklar: dipten yükselir, yüzeye varınca patlar (karoya göre ayrı faz)
-    for (let k = 0; k < 3; k++) {
-      const ph = (this.t * (0.6 + k * 0.22) + tx * 0.37 + k * 0.33) % 1
-      const bx = x + 2 + ((tx * 5 + k * 5) % 11)
-      if (ph < 0.82) {
-        const by = Math.round(y + 14 - (ph / 0.82) * 8)
-        const r = k === 0 ? 3 : 2
-        rect(b, bx, by, r, r, POISON_COLORS[0])
-        rect(b, bx, by, 1, 1, POISON_COLORS[2])
-      } else {
-        // yüzeyde patlama: sıçrayan damlalar
-        const up = Math.round((ph - 0.82) * 30)
-        rect(b, bx - 1, y + 4 - up, 1, 1, POISON_COLORS[2])
-        rect(b, bx + 2, y + 4 - up, 1, 1, POISON_COLORS[2])
-        rect(b, bx, y + 5, 2, 1, POISON_COLORS[2])
-      }
-    }
-    // zehir buharı: yükselip solar
-    for (let k = 0; k < 2; k++) {
-      const vap = (this.t * 0.45 + tx * 0.29 + k * 0.5) % 1
-      const vx = x + ((tx * 3 + k * 7) % 12) + Math.round(Math.sin(this.t + tx + k) * 1.5)
-      rect(b, vx, Math.round(y + 3 - vap * 14), 3, 2, `rgba(170,230,90,${(0.4 * (1 - vap)).toFixed(2)})`)
-    }
-  }
-
   /**
-   * Yüzen ada (Bingöl): kök ve turba gövdeli, üstü çimenli, kamışlı sazlık ada. Battıkça sallanır ve koyulaşır; gömülmeye az
-   * kala kabarcık çıkar; suyun altındayken yalnız soluk gölgesi ve kabarcıklar görünür. Hepsi saatten ve adanın hâlinden.
-   */
-  private drawIsland(b: Ctx, pl: { x: number; y: number; w: number; min: number; max: number; under?: number }, t: number) {
-    const sink = (pl.y - pl.min) / Math.max(1, pl.max - pl.min)
-    const x = Math.round(pl.x)
-    const y = Math.round(pl.y)
-    if (pl.under) {
-      b.globalAlpha = 0.35
-      rect(b, x + 1, y + 2, pl.w - 2, 5, '#1e4a3a')
-      b.globalAlpha = 1
-      for (let i = 0; i < 3; i++) {
-        const ph = (t * 1.6 + i * 0.33 + pl.x * 0.01) % 1
-        rect(b, x + 4 + ((i * 11) % Math.max(4, pl.w - 6)), Math.round(y - ph * 8), 2, 2, 'rgba(230,250,255,0.75)')
-      }
-      return
-    }
-    // sallantı: batarken iki yana yatar (saatle)
-    const wob = sink > 0.05 ? Math.round(Math.sin(t * 18) * sink * 1.5) : 0
-    // gövde suya gömülü: turba suyun içine dek iner (su yüzü adanın 4 px altında), altta su rengine karışan kök
-    rect(b, x - 1, y + 2, pl.w + 2, 9, 'rgba(14,20,24,0.35)')
-    rect(b, x, y + 1, pl.w, 7, sink > 0.6 ? '#4a3a26' : '#5e4a2e')
-    rect(b, x, y + 5, pl.w, 3, '#3a2c1c')
-    rect(b, x + 1, y + 8, pl.w - 2, 3, 'rgba(58,44,28,0.55)')
-    for (let i = 3; i < pl.w; i += 6) rect(b, x + i, y + 10, 1, 3, 'rgba(58,44,28,0.5)')
-    // su yüzünde adanın çevresinde ince köpük halkası
-    rect(b, x - 2, y + 4, 2, 1, 'rgba(230,250,255,0.7)')
-    rect(b, x + pl.w, y + 4, 2, 1, 'rgba(230,250,255,0.7)')
-    // çimen örtüsü
-    rect(b, x, y, pl.w, 2, sink > 0.6 ? '#4f8a3e' : '#6aae4a')
-    rect(b, x, y, pl.w, 1, '#9ad06a')
-    // kamış ve saz başları
-    for (let i = 2; i < pl.w - 1; i += 5) {
-      const h = 4 + ((i * 7 + x) % 4)
-      const lean = wob + (((i + x) % 3) - 1)
-      rect(b, x + i + Math.round(lean / 2), y - h, 1, h, '#5e9a3e')
-      if ((i + x) % 2 === 0) rect(b, x + i + lean, y - h - 2, 1, 3, '#7a5432')
-    }
-    // gömülmeye az kala kabarcık
-    if (sink > 0.7) for (let i = 0; i < 2; i++) rect(b, x + 3 + i * (pl.w - 8), y + 6 - Math.round(((t * 3 + i) % 1) * 4), 2, 1, 'rgba(230,250,255,0.8)')
-  }
-
-  /**
-   * Ön tampon (dünya pikseli) ve ekran çözünürlüğündeki binilen platformlar, eski katman sırasıyla. Platform tahtası ekran
-   * pikseline oturduğu için ana tuvale basılır (`drawPlanksHD`); onun altında kalması gerekenler (yeraltı, dinamik karolar,
-   * asansör, su, şelale, buz, gelgit, ray ve duraklar) ön tamponun ilk geçişinde, üstünde kalması gerekenler (basınç plakaları,
-   * hayalet, karakter izleri, parçacıklar, ölüm işaretleri, rüzgâr, örtüler) ikinci geçişte çizilir. Ekranda platform yoksa
-   * tek geçiş (ek blit yok). Kaynak-üstü (source-over) birleşim birleşmeli olduğundan iki geçiş tek geçişle aynı pikselleri verir
-   * (19 Aralık 2026, inceleme: tahta ana tuvale ön tampondan önce basılınca ray noktaları ve su tahtanın üstüne biniyordu).
+   * Zeminin önündeki dünya, eski katman sırasıyla ve ekran çözünürlüğünde (22 Aralık 2026): mekanik karolar, su, ray ve binilen
+   * platformlar, basınç plakaları, karakter izleri, parçacıklar. Çizimleri `mechDraw.ts`'te; hareketsiz parçalar önbellekten
+   * basılır. Eskiden bunlar dünya pikseli çözünürlüğündeki ön tampondaydı ve kaba kare görünüyordu. Ön tamponda yalnız yumuşak
+   * tam ekran örtüler kaldı (parıltı, kararma, evren tonu, temel kademenin ışığı); örtü yoksa tampon hiç basılmaz.
    */
   private drawFront(w: World, dt: number, cx: number, cy: number, hdX: number, hdY: number, offX: number, offY: number) {
     const c = this.ctx
-    const f = this.f
-    const blit = () => {
-      c.imageSmoothingEnabled = false
-      c.drawImage(this.fbuf, 0, 0, this.viewW, this.viewH, -offX, -offY, this.viewW * this.scale, this.viewH * this.scale)
-    }
-    // ekran çözünürlüğündeki alt katmanlar ön tamponun altında kalır (ön tampon en sonda basılır)
-    // Van gölünün canavarı ön tampondan (su) önce: su gövdesinin altını örter, hörgüçler sudan çıkar
+    const sc = this.scale
+    // Van gölünün canavarı sudan önce: su gövdesinin altını örter, hörgüçler sudan çıkar
     if (this.lakeRuns.length) this.drawLakeMonster(hdX, hdY)
     this.drawWaterHD(w, hdX, hdY)
     if (this.terrain?.pitRuns.length) this.drawPitsHD(hdX, hdY)
@@ -9038,240 +8283,138 @@ export class Renderer {
     this.drawExitHD(w.exit, hdX, hdY)
     if (w.warp) this.drawExitHD(w.warp, hdX, hdY, true)
 
-    // dünya, ön: su, hareketli nesneler, canlılar, parçacıklar
-    f.clearRect(0, 0, this.viewW, this.viewH)
-    f.save()
-    f.translate(-cx, -cy)
-    this.drawUnderground(f, w, cx, cy)
-    this.drawDynamicTiles(f, w, cx, cy)
-    if (w.hasLift) this.drawLift(f, w, cx, cy)
-    this.drawWater(f, w, cx)
-    if (w.hasFalls) this.drawFalls(f, w, cx, cy)
-    if (w.hasFrost) this.drawFrost(f, w, cx, cy)
-    if (w.hasTide) this.drawTide(f, w, cx)
-    this.drawEntities(f, w, hdX, hdY)
-    if (this.hdPlanks.length) {
-      // ilk geçiş basılır, tahta üstüne, ikinci geçiş temiz ön tampona
-      f.restore()
-      blit()
-      this.drawPlanksHD(w, hdX, hdY)
-      f.clearRect(0, 0, this.viewW, this.viewH)
-      f.save()
-      f.translate(-cx, -cy)
-    }
-    this.drawPlates(f, w)
+    const v: View = { x: hdX, y: hdY, w: this.viewW, h: this.viewH, sc, t: this.still ? 0 : this.t, still: this.still }
+    c.save()
+    // hdX * sc tam sayıdır: dünya koordinatı zeminle aynı ekran ızgarasına oturur
+    c.setTransform(sc, 0, 0, sc, -Math.round(hdX * sc), -Math.round(hdY * sc))
+    this.drawUnderground(c, w, cx, cy)
+    drawSignposts(c, v, w)
+    w.npcs.forEach((n, i) => {
+      // "konuşacak" işareti; konuşma açıkken baloncuk kendisi görünür, işaret çekilir
+      const near = w.nearNpc === i
+      if ((near && this.dialog?.kind === 'npc') || n.x + T < hdX || n.x > hdX + this.viewW) return
+      drawTalkMark(c, v, n.x + 3, n.y + T - NPC_SIZE - 11 - (near ? 0 : Math.sin(v.t * 3 + i)), near)
+    })
+    drawSwitchTiles(c, v, w, SWITCH_SKIN[this.city])
+    if (w.hasLift) drawUpdraft(c, v, w, this.tideT)
+    drawPoisonWater(c, v, w)
+    if (w.hasFalls) drawWaterfall(c, v, w, this.tideT)
+    if (w.hasFrost) drawFrostWater(c, v, w)
+    if (w.hasTide) drawTidePools(c, v, w, this.tideT)
+    this.drawRides(c, v, w)
+    drawPlates(c, v, w)
+    c.restore()
     this.drawGhostRun(w)
     this.updateDash(w.player, this.dashTrail, this.character.id, this.scarf?.color)
     if (w.partner) this.updateDash(w.partner, this.partnerTrail, this.partnerLook, this.partnerScarf?.color)
     this.drawPlayer(w, dt)
     this.drawPartner(w)
-    this.drawParticles(f, dt)
-    for (const m of this.deathMarks) {
-      const x = Math.round(m.x)
-      const y = Math.round(m.y)
-      for (let k = -3; k <= 3; k++) {
-        rect(f, x + k, y + k, 1, 1, cbc('#e5484d'))
-        rect(f, x + k, y - k, 1, 1, cbc('#e5484d'))
+    c.save()
+    c.setTransform(sc, 0, 0, sc, -Math.round(hdX * sc), -Math.round(hdY * sc))
+    this.drawParticles(c, dt)
+    if (this.deathMarks.length) {
+      c.beginPath()
+      for (const m of this.deathMarks) {
+        c.moveTo(m.x - 3, m.y - 3)
+        c.lineTo(m.x + 3, m.y + 3)
+        c.moveTo(m.x + 3, m.y - 3)
+        c.lineTo(m.x - 3, m.y + 3)
       }
+      c.lineCap = 'round'
+      c.strokeStyle = 'rgba(40,12,20,0.5)'
+      c.lineWidth = 2.6
+      c.stroke()
+      c.strokeStyle = cbc('#e5484d')
+      c.lineWidth = 1.5
+      c.stroke()
     }
-    f.restore()
-
     // fırtına / rüzgâr çizgileri önde
-    if (this.city === 'bayburt' || w.level.wind) this.drawWind(f, w)
+    if (this.city === 'bayburt' || w.level.wind) {
+      c.setTransform(sc, 0, 0, sc, 0, 0)
+      this.drawWind(c, w)
+    }
+    c.restore()
 
+    // tam ekran örtüler: dünya pikseli çözünürlüğündeki ön tampon yeter (yumuşak ışık), ekrana tek kez basılır
+    const f = this.f
+    let used = false
+    const veil = (col: string) => {
+      if (!used) f.clearRect(0, 0, this.viewW, this.viewH)
+      used = true
+      f.fillStyle = col
+      f.fillRect(0, 0, this.viewW, this.viewH)
+    }
     if (this.flash > 0) {
       // parıltı birden sönmez, kısa sürede solar (art arda dash'te göz kırpması gibi yanıp sönmesin)
       // 26 Kasım 2026: çok kısık (en çok %4): yanıp sönen tam ekran ışık göz yoruyordu
-      f.fillStyle = `rgba(255,255,255,${Math.min(0.04, this.flash * 0.4).toFixed(3)})`
+      veil(`rgba(255,255,255,${Math.min(0.04, this.flash * 0.4).toFixed(3)})`)
       this.flash -= dt
-      f.fillRect(0, 0, this.viewW, this.viewH)
     }
     // far respawn / portal cut: the new spot fades in from dark (time based, never a hard pop)
     if (this.cutFade > 0) {
-      f.fillStyle = `rgba(8,6,12,${Math.min(0.85, this.cutFade * 0.85).toFixed(3)})`
-      f.fillRect(0, 0, this.viewW, this.viewH)
+      veil(`rgba(8,6,12,${Math.min(0.85, this.cutFade * 0.85).toFixed(3)})`)
       this.cutFade = Math.max(0, this.cutFade - dt / CAM.cutFade)
     }
-
-    if (w.hasRealm) this.drawRealmTint(f, w)
+    // Gölge Evreni'nde dünya mor-laciverde çalar, geçişte yumuşakça
+    if (w.hasRealm) {
+      const k = Math.min(1, (this.t - this.realmAt) / 0.35)
+      const a = (w.realm === 1 ? k : 1 - k) * 0.27
+      if (a > 0.002) veil(`rgba(52,30,120,${a.toFixed(3)})`)
+    }
     // atmosferin ışık örtüsü (ışık, ılık ton, vinyet, fener halesi) düşük çözünürlükte kurulur; temel kademede ön
     // tampona biner (ek tam ekran karışım yok), zengin kademede karakterlerin de üstüne tam çözünürlükte basılır
     if (this.atmo) {
       const me = w.player
       this.atmo.light(this.viewW, this.viewH, this.t, Math.max(this.nightK, this.nightV), this.lamps, me.x + me.w / 2 - hdX, me.y - hdY)
       if (this.tier < 2) {
+        if (!used) f.clearRect(0, 0, this.viewW, this.viewH)
+        used = true
         this.atmo.overlay(f, this.viewW, this.viewH)
       }
     }
-    blit()
+    if (!used) return
+    c.imageSmoothingEnabled = false
+    c.drawImage(this.fbuf, 0, 0, this.viewW, this.viewH, -offX, -offY, this.viewW * sc, this.viewH * sc)
   }
-
-  /** ekran çözünürlüğünde çizilecek hareketli platformlar (drawEntities toplar, drawPlanksHD çizer) */
-  private hdPlanks: World['platforms'] = []
 
   /**
-   * Hareketli platformlar (ray üstünde gidip gelen tahta, teleferik kabini, servis arabası) ekran pikseline oturur (19 Aralık
-   * 2026, ikinci tur). Eskiden ön tamponda tam dünya pikseline yuvarlanıyordu, üstündeki karakter ise ekran pikseline: binince
-   * ayaklar tahtaya 1-2 cihaz pikseli gömülüp kalkıyordu (kamera izi: p95 1-2,3 px → ≤0,5 px). Biçim aynı: tahta kendi
-   * pikselleriyle çizilir, yalnız başlangıcı zeminle aynı ızgaraya kayar. Ön tamponun iki geçişi arasında basılır (`drawFront`).
+   * Binilen platformlar: önce bütün raylar, sonra tahtalar (ray başka bir tahtanın üstüne binmez). Balon, sema tepsisi, yüzen
+   * ada ve halka oyunu kendi çizimiyle; araç, dişli, bambu, fünikiler ve terazi kefesi kendi HD katmanında çizilir.
    */
-  private drawPlanksHD(w: World, hdX: number, hdY: number) {
-    if (!this.hdPlanks.length) return
-    const c = this.ctx
-    const sc = this.scale
-    c.save()
-    c.imageSmoothingEnabled = false
-    for (const pl of this.hdPlanks) {
-      if (pl.x + pl.w + 40 < hdX || pl.x - 40 > hdX + this.viewW || pl.y + 24 < hdY || pl.y - 40 > hdY + this.viewH) continue
-      // rect() dünya pikseline yuvarlar: round(pl.x) ekranda round((pl.x - hdX) * sc)'ye düşsün
-      c.setTransform(sc, 0, 0, sc, Math.round((pl.x - hdX) * sc) - Math.round(pl.x) * sc, Math.round((pl.y - hdY) * sc) - Math.round(pl.y) * sc)
-      this.drawPlank(c, w, pl)
-    }
-    c.restore()
-    this.hdPlanks.length = 0
-  }
-
-  /** Gidip gelen tahtanın gövdesi (dünya pikseli): ray ve duraklar drawEntities'te, ön tamponun ilk geçişinde */
-  private drawPlank(b: Ctx, w: World, pl: World['platforms'][number]) {
-    const s = CITY[this.city]
-    rect(b, pl.x - 1, pl.y + 1, pl.w + 2, 6, 'rgba(18,12,26,0.55)')
-    rect(b, pl.x, pl.y, pl.w, 6, s.plank)
-    rect(b, pl.x, pl.y, pl.w, 1, lighten(s.plank))
-    rect(b, pl.x, pl.y + 5, pl.w, 1, 'rgba(0,0,0,0.45)')
-    rect(b, pl.x, pl.y + 6, pl.w, 2, 'rgba(0,0,0,0.18)')
-    for (let i = 8; i < pl.w; i += 8) rect(b, pl.x + i, pl.y + 1, 1, 4, 'rgba(0,0,0,0.3)')
-    for (let i = 3; i < pl.w; i += 8) rect(b, pl.x + i, pl.y + 2, 1, 1, 'rgba(255,240,210,0.55)')
-    if (this.city === 'ordu') {
-      // teleferik kabini: askı ve kırmızı gövde
-      rect(b, pl.x + pl.w / 2 - 1, pl.y - 30, 2, 30, '#2a3a30')
-      rect(b, pl.x - 30, pl.y - 31, pl.w + 60, 1, '#2a3a30')
-      rect(b, pl.x + 4, pl.y + 6, pl.w - 8, 10, '#d6403a')
-      rect(b, pl.x + 7, pl.y + 8, pl.w - 14, 4, '#cfe8f0')
-    }
-    if (w.level.indoor) {
-      // servis arabası: paslanmaz ayaklar, tekerlek, alt rafta çaydanlık ve tabaklar
-      rect(b, pl.x + 1, pl.y + 6, 2, 12, '#9aa2ac')
-      rect(b, pl.x + pl.w - 3, pl.y + 6, 2, 12, '#9aa2ac')
-      rect(b, pl.x + 1, pl.y + 14, pl.w - 2, 2, '#c8ced6')
-      disc(b, pl.x + 3, pl.y + 19, 2, '#2a2630')
-      disc(b, pl.x + pl.w - 3, pl.y + 19, 2, '#2a2630')
-      rect(b, pl.x + 6, pl.y + 9, 6, 5, '#d8d0c8')
-      rect(b, pl.x + 7, pl.y + 8, 4, 1, '#aab2bc')
-      rect(b, pl.x + 12, pl.y + 10, 2, 1, '#aab2bc')
-      for (let i = 18; i < pl.w - 6; i += 8) {
-        rect(b, pl.x + i, pl.y + 12, 6, 2, '#ffffff')
-        rect(b, pl.x + i + 1, pl.y + 11, 4, 1, '#f2c14e')
+  private drawRides(c: Ctx, v: View, w: World) {
+    const seen = (pl: World['platforms'][number], up: number, down: number) =>
+      pl.x + pl.w + 40 > v.x && pl.x - 40 < v.x + v.w && pl.y + down > v.y && pl.y - up < v.y + v.h
+    // Gidip geldiği yol (13 Aralık 2026, kullanıcı: engeller belirgin olsun): tahtanın nereye döneceği binmeden görülür.
+    // Teleferiğin kendi teli, servis arabasının mutfağı var
+    if (this.city !== 'ordu' && !w.level.indoor)
+      for (const pl of w.platforms) {
+        if (pl.axis === 'x' ? pl.max + pl.w > v.x && pl.min < v.x + v.w && pl.y + 6 > v.y && pl.y < v.y + v.h : pl.axis === 'y' && seen(pl, pl.y - pl.min + 4, pl.max - pl.y + 8)) drawRail(c, pl)
       }
-    }
-    if (this.city === 'istanbul' && pl.w >= 5 * T) {
-      // Şehir Hatları vapuru (5 karo ve üstü): güverte tahtası yürünen yer; altında beyaz tekne, lacivert su hattı,
-      // lomboz sırası, kıç ve baş kavisli; güvertede ince korkuluk ve kıçta bayrak (yürüme yolunu kapatmaz)
-      const x = Math.round(pl.x)
-      const y = Math.round(pl.y)
-      const hw = pl.w
-      // su hattı: platformun altındaki ilk su satırı (yoksa kısa tekne)
-      const ptx = Math.floor((pl.x + hw / 2) / T)
-      let wr = Math.floor((pl.y + 6) / T) + 1
-      while (wr < w.rows && w.tile(ptx, wr) === EMPTY) wr++
-      const wl = Math.min(y + 40, Math.max(y + 18, wr * T + 2))
-      const mid = y + 6 + Math.round((wl - y - 6) * 0.6)
-      rect(b, x - 3, y + 6, hw + 6, mid - y - 6, '#f2ece2')
-      rect(b, x - 3, y + 6, hw + 6, 1, '#ffffff')
-      rect(b, x - 3, mid - 3, hw + 6, 1, 'rgba(120,110,100,0.35)')
-      rect(b, x - 1, mid, hw + 2, wl - mid, '#24324e')
-      rect(b, x - 1, mid, hw + 2, 1, '#c8302a')
-      rect(b, x - 5, y + 6, 2, 5, '#e8e0d2')
-      rect(b, x + hw + 3, y + 6, 2, 5, '#e8e0d2')
-      for (let i = 6; i < hw - 4; i += 8) {
-        disc(b, x + i, y + 11, 1, '#3a5a7a')
-        rect(b, x + i, y + 10, 1, 1, '#cfe8f4')
-      }
-      // korkuluk: ince dikmeler ve üst tırabzan
-      for (let i = 1; i < hw; i += 6) rect(b, x + i, y - 5, 1, 5, 'rgba(244,236,222,0.75)')
-      rect(b, x, y - 6, hw, 1, 'rgba(244,236,222,0.85)')
-      // kıçta bayrak direği
-      rect(b, x + 1, y - 16, 1, 11, '#d8d8d8')
-      const fl = Math.round(Math.sin(this.t * 4) * 1)
-      rect(b, x + 2, y - 16 + fl, 7, 5, '#e30a17')
-      rect(b, x + 4, y - 15 + fl, 2, 2, '#ffffff')
-      // su hattında köpük
-      const fo = Math.floor(this.t * 6) % 3
-      rect(b, x - 6 + fo, wl - 2, 4, 1, 'rgba(230,250,255,0.75)')
-      rect(b, x + hw + 2 - fo, wl - 2, 4, 1, 'rgba(230,250,255,0.75)')
-    } else if (this.city === 'istanbul') {
-      // iskele dubaları
-      rect(b, pl.x + 2, pl.y + 6, 6, 3, '#e8794a')
-      rect(b, pl.x + pl.w - 8, pl.y + 6, 6, 3, '#e8794a')
-    }
-  }
-
-  private drawEntities(b: Ctx, w: World, cx: number, cy: number) {
-    // platformlar
     for (const pl of w.platforms) {
       if (pl.axis === 'b') {
-        const center = pl.x + pl.w / 2
-        const r = Math.max(pl.w / 2, 19)
-        if (center + r >= cx && center - r <= cx + this.viewW && pl.y + 7 >= cy && pl.y - 49 <= cy + this.viewH) {
-          const c = this.ctx
-          c.save()
-          c.scale(this.scale, this.scale)
-          c.translate(center - cx, pl.y - cy)
-          drawBalloon(c, pl.w, pl.dy < -0.05, this.still ? 0 : this.t)
-          c.restore()
-        }
-        continue
-      }
-      if (pl.axis === 'h') {
-        this.drawHoron(b, pl)
-        continue
-      }
-      if (pl.axis === 'f') {
-        this.drawIsland(b, pl, w.clock)
-        continue
-      }
-      // binilen araç (tekne, tramvay), saat dişlisinin tepsileri ve bambu yayları ekran çözünürlüğünde çizilir: drawVehiclesHD, drawGearsHD, drawBamboosHD
-      if (pl.axis === 'v' || pl.axis === 'g' || pl.axis === 'k') continue
-      if (pl.axis === 'o') {
-        // sema halkası: merkeze ince ip, turkuaz dönen tepsi
-        const cx = Math.round(pl.cx!)
-        const cy = Math.round(pl.cy!)
-        disc(b, cx, cy, 2, '#f2c14e')
-        const n = 8
-        for (let k = 1; k < n; k++) rect(b, cx + ((pl.x + pl.w / 2 - cx) * k) / n, cy + ((pl.y + 3 - cy) * k) / n, 1, 1, 'rgba(244,234,216,0.55)')
-        rect(b, pl.x, pl.y, pl.w, 5, '#2f9a94')
-        rect(b, pl.x, pl.y, pl.w, 1, '#7ad8cc')
-        rect(b, pl.x, pl.y + 4, pl.w, 1, '#1e6a66')
-        for (let i = 2; i < pl.w; i += 5) rect(b, pl.x + i, pl.y + 2, 2, 1, '#f4ead8')
-        continue
-      }
-      // Gidip geldiği yol: soluk noktalı ray ve iki uçta durak (13 Aralık 2026, kullanıcı: engeller belirgin olsun). Oyuncu
-      // tahtanın nereye döneceğini binmeden görür. Teleferiğin kendi teli, servis arabasının mutfağı var.
-      if ((pl.axis === 'x' || pl.axis === 'y') && this.city !== 'ordu' && !w.level.indoor) {
-        const dot = 'rgba(255,238,200,0.34)'
-        const post = 'rgba(46,28,34,0.5)'
-        if (pl.axis === 'x') {
-          const ry = Math.round(pl.y + 2)
-          for (let x = pl.min + 1; x < pl.max + pl.w - 1; x += 4) rect(b, Math.round(x), ry, 2, 1, dot)
-          rect(b, Math.round(pl.min), ry - 2, 1, 5, post)
-          rect(b, Math.round(pl.max + pl.w) - 1, ry - 2, 1, 5, post)
-        } else {
-          const rx = Math.round(pl.x + pl.w / 2)
-          for (let y = pl.min + 1; y < pl.max + 5; y += 4) rect(b, rx, Math.round(y), 1, 2, dot)
-          rect(b, rx - 2, Math.round(pl.min), 5, 1, post)
-          rect(b, rx - 2, Math.round(pl.max + 6), 5, 1, post)
-        }
-      }
-      // binilen platform (İstanbul vapuru dahil) ekran pikseline oturur: drawPlanksHD, ön tamponun iki geçişi arasında
-      this.hdPlanks.push(pl)
+        if (!seen(pl, 49, 7)) continue
+        c.save()
+        c.translate(pl.x + pl.w / 2, pl.y)
+        drawBalloon(c, pl.w, pl.dy < -0.05, v.t)
+        c.restore()
+      } else if (pl.axis === 'h') {
+        // koçaride yere ağır vuruşun tozu
+        if (pl.dance === 'kocari' && pl.max - pl.y < 1 && this.chance(0.3)) this.particles.push({ x: pl.x + Math.random() * pl.w, y: pl.max + 30, vx: (Math.random() - 0.5) * 30, vy: -20, life: 0.3, max: 0.3, color: 'rgba(200,190,170,0.7)', size: 1, grav: 60 })
+        if (seen(pl, 4, 48)) drawDancers(c, v, pl)
+      } else if (pl.axis === 'f') {
+        if (seen(pl, 16, 16)) drawIsland(c, v, pl, w.clock, this.city === 'manila' ? 'hyacinth' : this.city === 'siemreap' ? 'garden' : undefined)
+      } else if (pl.axis === 'o') drawTray(c, v, pl)
+      else if ((pl.axis === 'x' || pl.axis === 'y') && seen(pl, 40, 44)) drawDeck(c, v, pl, this.city, CITY[this.city].plank, !!w.level.indoor, this.waterline(w, pl))
     }
   }
 
-  /** basınç plakaları (ön tampon; binilen platformların üstünde, eski sırayla) */
-  private drawPlates(b: Ctx, w: World) {
-    for (const pl of w.plates) {
-      rect(b, pl.x, pl.y + (pl.pressed ? 2 : 0), pl.w, pl.pressed ? 2 : 4, cbc(w.switchOn ? '#4aa8e0' : '#e8794a'))
-      rect(b, pl.x - 1, pl.y + 3, pl.w + 2, 1, '#2a2438')
-    }
+  /** İstanbul vapurunun oturduğu su hattı: güvertenin altındaki ilk su ya da taş satırı (yoksa kısa tekne) */
+  private waterline(w: World, pl: { x: number; y: number; w: number }) {
+    if (this.city !== 'istanbul' || pl.w < 5 * T) return 0
+    const tx = Math.floor((pl.x + pl.w / 2) / T)
+    let row = Math.floor((pl.y + 6) / T) + 1
+    while (row < w.rows && w.tile(tx, row) === EMPTY) row++
+    return Math.min(pl.y + 40, Math.max(pl.y + 18, row * T + 2))
   }
 
   /**
@@ -9793,18 +8936,35 @@ export class Renderer {
           c.moveTo(X(mx), Y(top))
           c.quadraticCurveTo(X(mx + sway * 0.4), Y((top + bot) / 2), X(mx + sway), Y(bot))
         }
+        const root = this.city === 'siemreap'
         path()
-        c.strokeStyle = INK
-        c.lineWidth = sc * 3.4
+        c.strokeStyle = root ? '#5c5a50' : INK
+        c.lineWidth = sc * (root ? 4 : 3.4)
         c.stroke()
         path()
-        c.strokeStyle = '#c49a5a'
-        c.lineWidth = sc * 2
+        c.strokeStyle = root ? '#d4ccb4' : '#c49a5a'
+        c.lineWidth = sc * (root ? 2.8 : 2)
         c.stroke()
         // örgü: çapraz kısa çizgiler
-        c.strokeStyle = '#8a6434'
+        c.strokeStyle = root ? '#8e8872' : '#8a6434'
         c.lineWidth = sc * 0.7
-        for (let y = top + 3; y < bot - 2; y += 4) {
+        // Ta Prohm's hanging root: knots at uneven steps and a hair rootlet beside each
+        if (root)
+          for (let y = top + 7, i = 0; y < bot - 4; y += 11 + (i % 3) * 3, i++) {
+            const k = (y - top) / Math.max(1, bot - top)
+            const ox = mx + sway * k * (0.8 + 0.2 * k)
+            const s = i % 2 ? 1 : -1
+            c.fillStyle = '#e8e0c8'
+            c.beginPath()
+            c.ellipse(X(ox), Y(y), sc * 2.1, sc * 1.4, 0, 0, Math.PI * 2)
+            c.fill()
+            c.beginPath()
+            c.moveTo(X(ox + s * 1.6), Y(y))
+            c.lineTo(X(ox + s * 3.6), Y(y + 3))
+            c.lineTo(X(ox + s * 3.2), Y(y + 6))
+            c.stroke()
+          }
+        else for (let y = top + 3; y < bot - 2; y += 4) {
           const k = (y - top) / Math.max(1, bot - top)
           const ox = mx + sway * k * (0.8 + 0.2 * k)
           c.beginPath()
@@ -9813,8 +8973,8 @@ export class Renderer {
           c.stroke()
         }
         // tepede bağ, uçta düğüm
-        c.fillStyle = '#8a6434'
-        c.strokeStyle = INK
+        c.fillStyle = root ? '#c4bca4' : '#8a6434'
+        c.strokeStyle = root ? '#5c5a50' : INK
         c.lineWidth = sc * 0.8
         for (const [px, py, r] of [
           [mx, top + 1, 2.2],
@@ -9909,197 +9069,14 @@ export class Renderer {
     c.fillRect(0, 0, this.viewW * sc, this.viewH * sc)
   }
 
-  /**
-   * Gelgit suyu (ön tampon): havuzun düz su yüzü ara değerlenen saatle akıcı iner çıkar. Su gövdesi derinleştikçe koyulaşır,
-   * yüzünde dalga ve köpük. Çekilen suyun bıraktığı ıslak iz kumda koyu kalır; havuzun dolacağı çizgide hep soluk bir
-   * deniz izi durur. Uyarı: değişimden TIDE_CYCLE.warn sn önce, alçak suda varılacak çizgide köpük yanıp söner;
-   * yüksek suda yüzey köpürür ve kenarlarda çekilme okları belirir.
-   */
+  private tideBedsOf(w: World) {
+    if (this.tideBeds?.w !== w) this.tideBeds = { w, beds: w.tidePools.map((_, id) => paintTideBed(w, id)) }
+    return this.tideBeds.beds
+  }
+
   /** Gelgit havuzlarının dibi (arka tampon, zeminin arkası): önbellekteki ıslak kum, görünen havuzlar için tek drawImage. */
   private drawTideBeds(b: Ctx, w: World, cx: number) {
-    if (this.tideBeds?.w !== w) this.tideBeds = { w, beds: w.tidePools.map((_, id) => this.paintTideBed(w, id)) }
-    for (const bed of this.tideBeds.beds) if (bed.x1 >= cx && bed.x <= cx + this.viewW) b.drawImage(bed.cv, bed.x, bed.y)
-  }
-
-  /**
-   * Bir havuzun dibi: koyu ıslak kum (havuzun ağzı gölgede, dibe doğru açılır), kum dalgacıkları, benekler; tabanda açık kum
-   * şeridi, çakıl, deniz kabuğu ve ara sıra deniz yıldızı. Desen karo koordinatından türer (sabit, her açılışta aynı).
-   */
-  private paintTideBed(w: World, id: number) {
-    const q = w.tidePools[id]
-    const ox = q.x0 * T
-    const oy = q.top
-    const cv = document.createElement('canvas')
-    cv.width = (q.x1 - q.x0 + 1) * T
-    cv.height = q.bottom - q.top
-    const g = cv.getContext('2d')!
-    const hh = q.bottom - q.top
-    const solid = (tx: number, ty: number) => !w.isTide(tx, ty) && w.isSolid(tx, ty)
-    for (let tx = q.x0; tx <= q.x1; tx++) {
-      for (let ty = q.top / T; ty < q.bottom / T; ty++) {
-        if (w.tideOf[ty * w.cols + tx] !== id) continue
-        const x = tx * T - ox
-        const y = ty * T - oy
-        const h = tideHash(tx, ty)
-        // gövde: ağızda koyu, dipte ıslak kum
-        for (let r = 0; r < T; r++) rect(g, x, y + r, T, 1, mixHex('#54432f', '#8a6d48', Math.min(1, (y + r) / Math.max(T, hh - 4))))
-        // kum dalgacıkları: dalgalı koyu çizgiler, karo başına kayık
-        for (let r = (h % 7) + 2; r < T; r += 8)
-          for (let i = 0; i < T; i++) {
-            const gx = tx * T + i
-            if (Math.sin(gx * 0.45 + ty * 1.7) > -0.3) rect(g, x + i, y + r + Math.round(Math.sin(gx * 0.3) * 0.8), 1, 1, 'rgba(30,20,12,0.2)')
-          }
-        // benekler
-        for (let k = 0; k < 4; k++) {
-          const v = tideHash(tx * 7 + k, ty * 13 - k)
-          rect(g, x + (v % T), y + ((v >> 4) % T), 1, 1, k % 2 ? 'rgba(255,232,196,0.22)' : 'rgba(24,16,10,0.3)')
-        }
-        // sol duvarın gölgesi (ışık sol üstten)
-        if (solid(tx - 1, ty)) rect(g, x, y, 2, T, 'rgba(16,10,6,0.28)')
-        if (solid(tx, ty - 1)) rect(g, x, y, T, 2, 'rgba(16,10,6,0.25)')
-        if (!solid(tx, ty + 1)) continue
-        // taban: açık ıslak kum şeridi ve üstünde çakıl, kabuk, ara sıra deniz yıldızı
-        rect(g, x, y + T - 4, T, 4, '#a3855a')
-        for (let i = 0; i < T; i++) if (Math.sin((tx * T + i) * 0.7) > 0.2) rect(g, x + i, y + T - 5, 1, 1, '#a3855a')
-        rect(g, x, y + T - 4, T, 1, 'rgba(255,236,200,0.22)')
-        const px = x + 1 + (h % 9)
-        if (h % 4 === 0) {
-          // yassı çakıl: açık tepe, koyu alt
-          rect(g, px + 1, y + T - 8, 4, 1, '#9c978c')
-          rect(g, px, y + T - 7, 6, 2, '#77736b')
-          rect(g, px + 1, y + T - 7, 2, 1, '#c4bfb2')
-          rect(g, px, y + T - 5, 6, 1, '#3e3a34')
-        } else if (h % 4 === 1) {
-          rect(g, px + 2, y + T - 6, 3, 2, '#86817a')
-          rect(g, px + 2, y + T - 6, 1, 1, '#c4bfb2')
-          rect(g, px + 2, y + T - 4, 3, 1, '#3e3a34')
-        }
-        const sx = x + 2 + ((h >> 5) % 9)
-        if ((h >> 3) % 3 === 0) {
-          // tarak kabuğu: yelpaze, kaburgalı
-          rect(g, sx + 1, y + T - 8, 3, 1, '#f6d6bc')
-          rect(g, sx, y + T - 7, 5, 2, '#f2c6a6')
-          rect(g, sx + 1, y + T - 7, 1, 2, '#c4876a')
-          rect(g, sx + 3, y + T - 7, 1, 2, '#c4876a')
-          rect(g, sx + 1, y + T - 5, 3, 1, '#8a5440')
-        } else if (h % 13 === 7) {
-          // deniz yıldızı
-          rect(g, sx + 2, y + T - 9, 1, 2, '#e07a3e')
-          rect(g, sx, y + T - 7, 5, 1, '#e07a3e')
-          rect(g, sx + 1, y + T - 6, 1, 1, '#e07a3e')
-          rect(g, sx + 3, y + T - 6, 1, 1, '#e07a3e')
-          rect(g, sx + 2, y + T - 7, 1, 1, '#f8c08a')
-        }
-      }
-    }
-    // havuzun ağzı gökyüzüne yumuşakça açılır: üst kenar sert bir duvar çizgisi olmasın
-    const fade = g.createLinearGradient(0, 0, 0, 28)
-    fade.addColorStop(0, 'rgba(0,0,0,0.9)')
-    fade.addColorStop(1, 'rgba(0,0,0,0)')
-    g.globalCompositeOperation = 'destination-out'
-    g.fillStyle = fade
-    g.fillRect(0, 0, cv.width, 28)
-    g.globalCompositeOperation = 'source-over'
-    return { cv, x: ox, y: oy, x1: (q.x1 + 1) * T }
-  }
-
-  private drawTide(b: Ctx, w: World, cx: number) {
-    const fill = tideFill(this.tideT)
-    const { phase, next } = tidePhase(this.tideT)
-    const warn = (phase === 'high' || phase === 'low') && next < TIDE_CYCLE.warn
-    const blink = warn && Math.floor(next * 8) % 2 === 0
-    // su çekilirken kum ıslak parlar; alçak suda kurudukça söner
-    const wet = phase === 'ebb' ? 1 : phase === 'low' ? next / TIDE_CYCLE.hold : phase === 'flood' ? 0.45 : 0
-    const x0 = Math.max(0, Math.floor(cx / T))
-    const x1 = Math.min(w.cols - 1, Math.ceil((cx + this.viewW) / T))
-    for (let tx = x0; tx <= x1; tx++) {
-      for (let ty = 0; ty < w.rows; ty++) {
-        if (!w.isTide(tx, ty)) continue
-        const pool = w.tideOf[ty * w.cols + tx]
-        const surf = w.tideSurface(pool, fill)
-        const x = tx * T
-        const y = ty * T
-        const top = Math.max(y, Math.round(surf))
-        const isTop = !w.isTide(tx, ty - 1)
-        const floor = !w.isTide(tx, ty + 1) && w.isSolid(tx, ty + 1)
-        const hv = tideHash(tx, ty)
-        // yosun: tabanda, suyun içinde salınır, su çekilince kuma yatar
-        if (floor && hv % 3 === 0) {
-          const under = surf < y + T - 8
-          for (let s = 0; s < 2; s++) {
-            const bx = x + 3 + ((hv >> (2 + s * 3)) % 10)
-            const len = under ? 6 + ((hv >> s) % 4) : 3
-            for (let r = 0; r < len; r++) {
-              const sway = Math.round(Math.sin(this.t * 1.6 + tx + s * 2 + r * 0.5) * (under ? r / 4 : 0) + (under ? 0 : r * 0.7))
-              rect(b, bx + sway, y + T - 5 - r, 1, 1, r % 3 === 1 ? '#6fae5e' : '#3c7a46')
-            }
-          }
-        }
-        // ıslak iz: suyun hemen üstünde koyu ıslak kum ve yanıp sönen parıltılar
-        if (wet > 0.02 && surf > y) {
-          const band0 = Math.max(y, Math.round(surf) - 10)
-          const band1 = Math.min(y + T, Math.round(surf))
-          if (band1 > band0) {
-            rect(b, x, band0, T, band1 - band0, `rgba(20,30,40,${(0.16 * wet).toFixed(2)})`)
-            for (let i = 0; i < T; i++) {
-              // suyun bıraktığı parlak çizgi (kesik kesik), üstünde seyrek parıltı
-              const sy = Math.round(surf) - 2
-              if (sy >= band0 && sy < band1 && Math.sin((x + i) * 0.5) > -0.2) rect(b, x + i, sy, 1, 1, `rgba(220,245,250,${(0.45 * wet).toFixed(2)})`)
-              const v = tideHash(x + i, ty)
-              if (v % 9 !== 0) continue
-              const gy = Math.round(surf) - 1 - ((v >> 3) % 9)
-              const a = wet * (0.35 + 0.35 * Math.sin(this.t * 5 + (v % 17)))
-              if (gy >= band0 && gy < band1 && a > 0.05) rect(b, x + i, gy, 1, 1, `rgba(236,250,255,${a.toFixed(2)})`)
-            }
-          }
-        }
-        // deniz izi: havuzun en üst çizgisi (su oraya dek dolar), su çekilince soluk noktalar; alçak suda uyarıyla parlar
-        if (isTop && surf > y + 2) {
-          const strong = warn && phase === 'low'
-          for (let i = 0; i < T; i++) if ((x + i) % 4 === 0 || (strong && (x + i + Math.floor(this.t * 12)) % 6 < 4)) rect(b, x + i, y, 1, strong ? 2 : 1, strong ? (blink ? 'rgba(255,255,255,0.95)' : 'rgba(170,236,242,0.75)') : 'rgba(210,244,248,0.35)')
-          if (strong) {
-            // dolacak suyun yönü: aşağıdan yukarı küçük oklar
-            const ay = y + 4 + ((Math.floor(this.t * 6) + tx) % 3)
-            if (tx % 3 === 0) {
-              rect(b, x + 7, ay, 1, 3, 'rgba(255,255,255,0.8)')
-              rect(b, x + 6, ay + 1, 3, 1, 'rgba(255,255,255,0.8)')
-            }
-          }
-        }
-        // çekilen suyun ıslak izi: suyun bir zaman kapladığı kum koyu kalır (alt kenarda, zemine değen yerde)
-        if (top > y && !w.isTide(tx, ty + 1) && surf > y + T - 1) rect(b, x, y + T - 2, T, 2, 'rgba(30,60,70,0.22)')
-        if (top >= y + T) continue
-        const h = y + T - top
-        // dibe yakın su berrak: kum, çakıl ve yosun altından görünür
-        const toFloor = floor ? 0 : !w.isTide(tx, ty + 2) ? 1 : 2
-        rect(b, x, top, T, h, hexA(SWIM_COLORS[ty % 2 ? 1 : 0], [0.58, 0.78, 0.9][toFloor]))
-        const depth = (y + T / 2 - surf) / T
-        const dk = Math.min(0.42, Math.max(0, depth - 0.5) * 0.11)
-        if (dk > 0) rect(b, x, top, T, h, `rgba(8,14,36,${dk.toFixed(2)})`)
-        // yüz: karonun içinde kalıyorsa dalga ve köpük çizgisi
-        if (surf >= y - 0.5 && surf < y + T) {
-          const churn = warn && phase === 'high'
-          for (let i = 0; i < 16; i++) {
-            const hh = Math.round(Math.sin(this.t * 3 + (x + i) * 0.35) * 1.2)
-            rect(b, x + i, top + hh, 1, 2, SWIM_COLORS[2])
-            if (hh < 0 || (churn && (i + Math.floor(this.t * 10)) % 3 === 0)) rect(b, x + i, top + hh, 1, 1, churn && blink ? '#ffffff' : 'rgba(240,250,255,0.75)')
-          }
-          if (churn) {
-            // çekilecek: yüzeyde aşağı bakan küçük oklar
-            const ay = top + 3 + ((Math.floor(this.t * 6) + tx) % 3)
-            if (tx % 3 === 1 && ay + 3 < y + T) {
-              rect(b, x + 7, ay, 1, 3, 'rgba(255,255,255,0.75)')
-              rect(b, x + 6, ay + 2, 3, 1, 'rgba(255,255,255,0.75)')
-            }
-          }
-          // kıyıya vuran köpük
-          const shore = (dx: number) => !w.isTide(tx + dx, ty) && w.isSolid(tx + dx, ty)
-          const surfw = Math.round((Math.sin(this.t * 2.2 + tx) + 1) * 1.5)
-          if (shore(-1)) rect(b, x, top - 1, 2 + surfw, 2, 'rgba(240,250,255,0.7)')
-          if (shore(1)) rect(b, x + T - 2 - surfw, top - 1, 2 + surfw, 2, 'rgba(240,250,255,0.7)')
-        }
-      }
-    }
+    for (const bed of this.tideBedsOf(w)) if (bed.x1 >= cx && bed.x <= cx + this.viewW) b.drawImage(bed.cv, bed.x, bed.y, bed.w, bed.h)
   }
 
   /**
@@ -10462,7 +9439,7 @@ export class Renderer {
     for (const sp of w.springs) if (seen(sp.x, sp.y)) {
       const k = this.still ? 0 : smooth01(sp.squash / 0.2)
       const cue = Math.max(this.springCue(w, w.player, sp), w.partner ? this.springCue(w, w.partner, sp) : 0)
-      drawThing(c, 'spring', X(sp.x + 7), Y(sp.y + 4), sc, t, { squash: k, charge: cue, accent, crate: this.city === 'malatya', fountain: this.city === 'dubai' })
+      drawThing(c, 'spring', X(sp.x + 7), Y(sp.y + 4), sc, t, { squash: k, charge: cue, accent, crate: this.city === 'malatya', fountain: this.city === 'manila' ? 'marble' : this.city === 'dubai' })
     }
     const keepsake = this.keepsake?.ready ? this.keepsake.image : undefined
     for (const p of w.pickups) if (!p.taken && seen(p.x, p.y)) {
@@ -10478,14 +9455,14 @@ export class Renderer {
     for (const f of w.feathers) if (seen(f.x, f.y)) drawThing(c, 'feather', X(f.x + 5), Y(f.y + 6), sc, t, { active: f.active, charge: 1 - f.timer / FLIGHT.recharge })
     const wingReady = (!w.player.dead && !w.player.hang && !w.player.wing) || !!(w.partner && !w.partner.dead && !w.partner.hang && !w.partner.wing)
     for (const r of w.wings)
-      if (seen(r.x, r.y)) drawThing(c, 'wing', X(r.x + 6), Y(r.y + 6), sc, t, { active: r.active, ready: wingReady, charge: 1 - r.timer / WING.recharge })
+      if (seen(r.x, r.y)) drawThing(c, 'wing', X(r.x + 6), Y(r.y + 6), sc, t, { active: r.active, ready: wingReady, charge: 1 - r.timer / WING.recharge, parol: this.city === 'manila' })
     if (w.hasBelt) this.drawBeltsHD(w, cx, cy)
     if (w.hasWaltz) this.drawWaltzHD(w, cx, cy)
     if (w.hasRealm) this.drawRealmStonesHD(w, cx, cy)
     if (w.hasBridge) this.drawBridgesHD(w, cx, cy)
     if (w.chestBox && seen(w.chestBox.x, w.chestBox.y)) {
       const open = w.chestOpen ? (this.still || this.chestAt < 0 ? 1 : Math.min(1, (t - this.chestAt) / 0.35)) : 0
-      drawThing(c, 'chest', X(w.chestBox.x + 7), Y(w.chestBox.y + 6), sc, t, { open })
+      drawThing(c, 'chest', X(w.chestBox.x + 7), Y(w.chestBox.y + 6), sc, t, { open, lacquer: this.city === 'manila' })
     }
     if (w.keyBox && !w.hasKey && !w.keySpent && seen(w.keyBox.x, w.keyBox.y)) drawThing(c, 'key', X(w.keyBox.x + 5), Y(w.keyBox.y + 5 + Math.sin(t * 3) * 2), sc, t)
     if (w.stampBox && !w.stampTaken && seen(w.stampBox.x, w.stampBox.y)) drawThing(c, 'stamp', X(w.stampBox.x + 6), Y(w.stampBox.y + 6 + Math.sin(t * 2) * 1.5), sc, t, { accent })
@@ -10497,7 +9474,10 @@ export class Renderer {
       if (!visible(e)) continue
       // Teyzenin dönüşü saldırı sayacına değil, kendi saatine bağlı.
       const left = e.kind === 'aunt' && e.state === 'windup' ? auntFacing(w.clock, e.phase0 ?? 0, !!w.level.mirror).left : e.timer
-      drawEnemy(c, enemySpecies(e.kind, this.city), e, X(e.x + e.w / 2), Y(e.y + e.h), sc, e.dir > 0 ? 1 : -1, t, this.still, left)
+      // yüzü teyzenin görüş yönüdür, köpekbalığı uzundur: ikisi anında döner
+      const dir = e.dir > 0 ? 1 : -1
+      const f = this.still || e.kind === 'aunt' || e.kind === 'shark' ? null : facingOf(e, dir, this.t, TURN_SEC.enemy)
+      drawEnemy(c, enemySpecies(e.kind, this.city), e, X(e.x + e.w / 2), Y(e.y + e.h), sc, f?.dir ?? dir, t, this.still, left, f?.yaw)
     }
     // havuz teyzesi: dönmeden önce "Hı?", görünce "Aaaa!" (konuşma balonu başının üstünde)
     for (const e of w.enemies)
@@ -10536,15 +9516,6 @@ export class Renderer {
     }
   }
 
-  /** Gölge Evreni'nde dünya mor-laciverde çalar (düşük çözünürlüklü ön tamponda tek dolgu; geçişte yumuşakça) */
-  private drawRealmTint(f: CanvasRenderingContext2D, w: World) {
-    const k = Math.min(1, (this.t - this.realmAt) / 0.35)
-    const a = (w.realm === 1 ? k : 1 - k) * 0.27
-    if (a <= 0.002) return
-    f.fillStyle = `rgba(52,30,120,${a.toFixed(3)})`
-    f.fillRect(0, 0, this.viewW, this.viewH)
-  }
-
   /** yürüyen bantlar: taşın üst yüzünde kayan şerit (görünür alanla sınırlı, saatten) */
   private drawBeltsHD(w: World, cx: number, cy: number) {
     for (const [idx, dir] of w.belts) {
@@ -10556,7 +9527,7 @@ export class Renderer {
       const left = w.belts.get(idx - 1) !== dir
       const right = w.belts.get(idx + 1) !== dir
       // Mardin'de bant Kasımiye'nin akan su kanalı (selsebil) olarak çizilir; kural aynı
-      drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed, this.city === 'mardin', this.city === 'havana')
+      drawBelt(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, left, right, BELT.speed, BELT_SKIN[this.city])
     }
   }
 
@@ -10586,7 +9557,7 @@ export class Renderer {
       const m = g.r + g.w
       if (g.cx + m < cx || g.cx - m > cx + this.viewW || g.cy + m < cy || g.cy - m > cy + this.viewH) continue
       const paint = this.city === 'kathmandu' ? drawPrayerWheel : drawGear
-      paint(this.ctx, (g.cx - cx) * this.scale, (g.cy - cy) * this.scale, this.scale, this.t, { r: g.r, w: g.w, ang: g.dir * gp.turned, warnK })
+      paint(this.ctx, (g.cx - cx) * this.scale, (g.cy - cy) * this.scale, this.scale, this.t, { r: g.r, w: g.w, ang: g.dir * gp.turned, warnK, station: this.city === 'zurih' })
     }
   }
 
@@ -10779,7 +9750,7 @@ export class Renderer {
       const ride = (w.player.hang === 3 && w.kites[w.player.kite] === k) || (!!w.partner && w.partner.hang === 3 && w.kites[w.partner.kite] === k)
       // bırakılmış uçurtma dönmeden son 0,6 sn pırpır eder (lonely yolcusuz geçen süre, KITE.lonely'de döner)
       const warn = k.s === 2 ? Math.max(0, (k.lonely - (KITE.lonely - 0.6)) / 0.6) : 0
-      drawKite(c, (k.x - cx) * sc, (k.y - cy) * sc, sc, this.t, { dir: k.dir, ride, v: k.v, back: k.s === 3, warn })
+      drawKite(c, (k.x - cx) * sc, (k.y - cy) * sc, sc, this.t, { dir: k.dir, ride, v: k.v, back: k.s === 3, warn, look: this.city === 'lapaz' ? 'kestrel' : this.city === 'ulanbator' ? 'eagle' : undefined })
       if (!ride) this.drawKiteCue(w, k, cx, cy)
     }
   }
@@ -10841,8 +9812,12 @@ export class Renderer {
   private drawFunicularsHD(w: World, cx: number, cy: number) {
     const sc = this.scale
     const c = this.ctx
+    let rank = -1
     for (const pl of w.platforms) {
       if (pl.axis !== 'n') continue
+      rank++
+      // La Paz: the lines change colour in riding order, red then yellow
+      const cable = this.city === 'kito' ? QUITO_CABLE : this.city === 'lapaz' ? PAZ_CABLE[rank % PAZ_CABLE.length] : undefined
       const run = pl.run ?? 0
       const x0 = Math.min(pl.home!, pl.home! + pl.dir * run)
       const x1 = Math.max(pl.home!, pl.home! + pl.dir * run) + pl.w
@@ -10863,8 +9838,8 @@ export class Renderer {
         this.funiLegs.set(pl, legs)
       }
       const busy = pl.vs === 1 || pl.vs === 2
-      if (run > 0) drawFuniRail(c, (pl.home! - cx) * sc, (pl.hy! - cy) * sc, sc, this.t, { ex: pl.dir * run, ey: pl.rise! * run, w: pl.w, legs, warm: busy })
-      drawFuniCabin(c, (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, { w: pl.w, ready: pl.vs === 1, moving: pl.vs === 2 || pl.vs === 4, look: Math.round(Math.abs(pl.home!) / T) })
+      if (run > 0) drawFuniRail(c, (pl.home! - cx) * sc, (pl.hy! - cy) * sc, sc, this.t, { ex: pl.dir * run, ey: pl.rise! * run, w: pl.w, legs, warm: busy, cable })
+      drawFuniCabin(c, (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, { w: pl.w, ready: pl.vs === 1, moving: pl.vs === 2 || pl.vs === 4, look: Math.round(Math.abs(pl.home!) / T), cable, red: this.city === 'zurih' })
       if (run > 0) this.drawFuniCue(w, pl, cx, cy)
     }
   }
@@ -10928,7 +9903,99 @@ export class Renderer {
       if (x + reach < cx || x - reach > cx + this.viewW || see.ty * T + 3 * T < cy || see.ty * T - 3 * T > cy + this.viewH) continue
       const ease = Math.max(0, Math.min(1, (see.kick - 0.3) / 0.1))
       const creak = see.creak > 0 ? Math.min(1, 0.4 + see.creak / SEESAW.creak) : 0
-      drawSeesaw(this.ctx, (x - cx) * sc, (see.ty * T - cy) * sc, sc, this.t, see, ease, creak)
+      drawSeesaw(this.ctx, (x - cx) * sc, (see.ty * T - cy) * sc, sc, this.t, see, ease, creak, this.city === 'siemreap')
+    }
+  }
+
+  /** Teraziler (SCALE): kefelerin yeri blend() ile ara değerli; zincir ve makaralar kefeden türer. */
+  private drawScalesHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    for (const s of w.scales) {
+      const [a, b] = [w.platforms[s.a], w.platforms[s.b]]
+      if (Math.max(a.x + a.w, b.x + b.w) + T < cx || Math.min(a.x, b.x) - T > cx + this.viewW || s.beam - T > cy + this.viewH || Math.max(a.max, b.max) + T < cy) continue
+      const view = (pl: World['platforms'][number]) => {
+        const left = pl.max - pl.y
+        const near = pl.dy > 0 && left > 0 && left <= SCALE.creak && s.d !== 0
+        return { x: pl.x, y: pl.y, w: pl.w, min: pl.min, max: pl.max, warn: near && !this.still ? 1 - (left / SCALE.creak) * 0.5 : 0 }
+      }
+      // dengeye dönerken inen kefe (eşi boşalmış) uyarmaz: yalnız yüklü kefe titrer
+      const [va, vb] = [view(a), view(b)]
+      if (s.d < 0) va.warn = 0
+      else vb.warn = 0
+      drawScale(this.ctx, -cx * sc, -cy * sc, sc, this.t, [va, vb], s.beam, a.y - s.y0, this.city === 'lapaz' ? PAZ_SCALE[partAt(w, a.x)] ?? 'stone' : this.city === 'manila' ? (partAt(w, a.x) === 5 ? 'net' : 'market') : this.city === 'siemreap' ? 'naga' : undefined)
+    }
+  }
+
+  /** Nefes bacaları (BREATH): aynı sütunda art arda yüzler tek parça; içinde biri varken taş ona dek çıkar (fizik de orada boş). */
+  private drawBreathsHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    const held = (k: number) => w.breathHold.has(k)
+    for (const [k, off] of w.breaths) {
+      const tx = k % w.cols
+      const ty = Math.floor(k / w.cols)
+      const x = tx * T
+      if (x + T < cx || x > cx + this.viewW || ty * T > cy + this.viewH) continue
+      const kind = w.raw(tx, ty)
+      const joined = (q: number) => w.breaths.get(q) === off && w.raw(tx, Math.floor(q / w.cols)) === kind && held(q) === held(k)
+      if (ty > 0 && joined(k - w.cols)) continue
+      let n = 1
+      while (joined(k + n * w.cols)) n++
+      if ((ty + n) * T < cy) continue
+      const ph = breathPhase(Math.max(0, this.tideT), off)
+      const side = kind === BREATH_L ? 1 : -1
+      // katılaştığı an tam çıkmış, boşaldıktan sonra çekiliyor
+      let ext = ph.shut ? 1 : ph.left < BREATH.slide ? 1 - smooth01(ph.left / BREATH.slide) : ph.since < BREATH.slide ? 1 - smooth01(ph.since / BREATH.slide) : 0
+      if (held(k))
+        for (const b of [w.player, w.partner])
+          if (b && !b.dead && b.x < x + T && b.x + b.w > x && b.y < (ty + n) * T && b.y + b.h > ty * T) ext = Math.min(ext, Math.max(0, (side > 0 ? b.x - x : x + T - b.x - b.w) - 3) / 13)
+      const warn = !ph.shut && ph.left < BREATH.warn ? 1 - (ph.left / BREATH.warn) * 0.5 : 0
+      const fade = ph.shut && ph.left < BREATH.warn ? 1 - ph.left / BREATH.warn : 0
+      drawBreathFace(this.ctx, (x - cx) * sc, (ty * T - cy) * sc, sc, this.still ? 0 : this.t, n, side, ext, warn, fade, breathLook(this.city, w, tx))
+    }
+  }
+
+  /** Nöbet taşları (GUARD_A / GUARD_B): dolu takım ile çerçeve; tepeye dayanan sütun (sim onu göğe dek katı sayar) göğe dek çizilir. */
+  private drawGuardsHD(w: World, cx: number, cy: number) {
+    const sc = this.scale
+    const k = Math.max(0, Math.min(1, (w.clock - w.guardAt) / 0.15))
+    const x0 = Math.max(0, Math.floor(cx / T))
+    const x1 = Math.min(w.cols - 1, Math.ceil((cx + this.viewW) / T))
+    const y0 = Math.max(-SKY_ROWS, Math.floor(cy / T))
+    const y1 = Math.min(w.rows - 1, Math.ceil((cy + this.viewH) / T))
+    for (let ty = y0; ty <= y1; ty++)
+      for (let tx = x0; tx <= x1; tx++) {
+        const t = w.raw(tx, Math.max(0, ty))
+        if (t !== GUARD_A && t !== GUARD_B) continue
+        const solid = w.isSolid(tx, Math.max(0, ty))
+        // göğe uzanan pay yalnız katıyken vardır
+        if (ty < 0 && !solid) continue
+        drawGuardStone(this.ctx, (tx * T - cx) * sc, (ty * T - cy) * sc, sc, t === GUARD_B, solid, k, this.city === 'osaka', this.city === 'siemreap')
+      }
+  }
+
+  /** Çan sırası (chimes.ts): kapılar, panolar, çanlar. */
+  private drawChimesHD(w: World, cx: number, cy: number) {
+    const skin = this.city === 'ulanbator' ? 'steppe' : this.city === 'siemreap' ? 'khmer' : 'brass'
+    const sc = this.scale
+    const c = this.ctx
+    const seen = (tx: number, ty: number, pad: number) => tx * T + T + pad >= cx && tx * T - pad <= cx + this.viewW && ty * T + T + pad >= cy && ty * T - pad <= cy + this.viewH
+    for (const g of w.chimes) {
+      const k = g.solved ? Math.max(0, Math.min(1, (w.clock - g.openAt) / 0.7)) : 0
+      const is = (tx: number, ty: number) => g.gates.some((q) => q.tx === tx && q.ty === ty)
+      for (const q of g.gates) {
+        // tepeye dayanan kapı göğe dek sürer
+        for (let ty = q.ty === 0 ? -SKY_ROWS : q.ty; ty <= q.ty; ty++) {
+          if (!seen(q.tx, ty, 0)) continue
+          const above = ty < 0 || is(q.tx, ty - 1)
+          drawChimeGate(c, (q.tx * T - cx) * sc, (ty * T - cy) * sc, sc, k, above, ty < 0 || is(q.tx, ty + 1), ty % 3 === 0, skin)
+        }
+      }
+      if (seen(g.x0, g.ty, 6 * T)) drawChimeBoard(c, (((g.x0 + g.x1 + 1) / 2) * T - cx) * sc, ((g.ty + 0.5) * T - cy) * sc, sc, this.t, g.order, g.progress, g.solved, g.feet, skin)
+    }
+    for (const b of w.chimeBells) {
+      if (!seen(b.tx, b.ty, T + b.cord * T)) continue
+      const g = w.chimes[b.puzzle]
+      drawChimeBell(c, (b.tx * T - cx) * sc, (b.ty * T - cy) * sc, sc, this.t, b.kind, g.solved || g.order.indexOf(b.kind) < g.progress, b.ring, b.wrong, b.cord, skin)
     }
   }
 
@@ -10976,7 +10043,7 @@ export class Renderer {
         }
         c.restore()
       }
-      drawSwingRope(c, (s.x - cx) * sc, (s.y - cy) * sc, sc, { len: s.len, ang: st.ang, av: this.still ? 0 : av, ride, opposite: s.phase !== 0 })
+      drawSwingRope(c, (s.x - cx) * sc, (s.y - cy) * sc, sc, { len: s.len, ang: st.ang, av: this.still ? 0 : av, ride, opposite: s.phase !== 0, skin: this.city === 'manila' ? 'cable' : this.city === 'siemreap' ? 'trapeze' : this.city !== 'ulanbator' ? undefined : partAt(w, s.x) === 1 ? 'chain' : 'wool' })
       if (ride) this.drawSwingArc(w, s, cx, cy)
       else if (near) this.drawSwingCue(w, st, cx, cy)
     })
@@ -11083,7 +10150,7 @@ export class Renderer {
       if (x + T < cx - 2 * T || x > cx + this.viewW + 2 * T || y + n * T < cy - 2 * T || y > cy + this.viewH + 2 * T) return
       const fold = Math.min(F.fold, n) * T
       const warn = l.shake > 0 ? 1 : l.ext > fold && l.idle >= F.stay - F.rattle && l.idle < F.stay ? 1 : 0
-      drawFireLadder(this.ctx, (x - cx) * sc, (y - cy) * sc, sc, this.t, n, show, fold, warn)
+      drawFireLadder(this.ctx, (x - cx) * sc, (y - cy) * sc, sc, this.t, n, show, fold, warn, this.city === 'siemreap')
     })
   }
 
@@ -11120,7 +10187,7 @@ export class Renderer {
       const x = (idx % w.cols) * T
       const y = Math.floor(idx / w.cols) * T
       if (x < cx - T || x > cx + this.viewW || y < cy - T || y > cy + this.viewH) continue
-      drawBridgeStone(c, (x - cx) * sc, (y - cy) * sc, sc, this.t, w.bridgeHold.has(idx) ? 0 : k)
+      drawBridgeStone(c, (x - cx) * sc, (y - cy) * sc, sc, this.t, w.bridgeHold.has(idx) ? 0 : k, this.city === 'manila')
     }
   }
 
@@ -11250,10 +10317,10 @@ export class Renderer {
       c.translate(x, y)
       c.lineJoin = 'round'
       c.fillStyle = '#b8824a'
-      c.strokeStyle = '#22161f'
-      c.lineWidth = sc * 1.1
+      c.strokeStyle = '#5a3418'
+      c.lineWidth = sc * 0.9
       c.beginPath()
-      c.roundRect(sc * 0.6, sc * 0.6, s - sc * 1.2, s - sc * 1.2, sc * 1.2)
+      c.roundRect(sc * 0.6, sc * 0.6, s - sc * 1.2, s - sc * 1.2, sc * 1.8)
       c.fill()
       c.stroke()
       // sol üstten ışık, alt sağdan gölge
@@ -11358,7 +10425,7 @@ export class Renderer {
 
   private drawBossHD(w: World, cx: number, cy: number) {
     // işaretin okunur hedefleri boss'un arkasında, yerde (bossFx.ts)
-    for (const b of [w.boss, w.boss2]) if (b && (b.state === 'warn' || (b.state === 'attack' && (b.move === 'hop' || (b.move === 'teleport' && b.hidden))))) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.still ? 0 : this.t)
+    for (const b of [w.boss, w.boss2]) if (b && (b.state === 'warn' || (b.state === 'attack' && (b.move === 'hop' || b.move === 'decoy' || b.move === 'squeeze' || (b.move === 'teleport' && b.hidden))))) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.still ? 0 : this.t)
     for (const b of [w.boss, w.boss2]) if (b) drawBossAura(this.ctx, b, cx, cy, this.scale, this.still ? 0 : this.t, false)
     this.drawOneBoss(w.boss, this.bossCity, cx, cy, true)
     // Co-op Boss Kapışması: ikinci boss kendi şehrinin çizimiyle (konuşma balonu birincinin)
@@ -11369,6 +10436,8 @@ export class Renderer {
 
   private drawOneBoss(b: Boss | null, city: CityKey, cx: number, cy: number, main: boolean) {
     if (!b) return
+    // İkizler: canlar, yazı ve söz gerçeğin değil üçünün ortasında durur, yerini ele vermez
+    const twins = bossTwins(b)
     if (main) {
       if (b.state === 'tired' && this.bossWas !== 'tired') this.say('tired', 1.8)
       this.bossWas = b.state
@@ -11376,10 +10445,13 @@ export class Renderer {
     if (b.state === 'down' && b.timer > 1.4) return
     const c = this.ctx
     const sc = this.scale
-    const x = (b.x + b.w / 2 - cx) * sc
+    const bodyX = (b.x + b.w / 2 - cx) * sc
+    const x = b.twinFrom && b.twinTo ? ((b.min + b.max + b.w) / 2 - cx) * sc : bodyX
     const y = (b.y + b.h - cy) * sc
     if (x < -200 * sc || x > this.canvas.width + 200 * sc) return
-    drawBoss(c, city, b, x, y, sc, this.t, !this.light, this.still)
+    const f = this.still || b.state === 'down' ? undefined : facingOf(b, b.dir > 0 ? 1 : -1, this.t, TURN_SEC.boss)
+    for (const q of twins) drawTwin(c, city, b, (q.x + b.w / 2 - cx) * sc, y, sc, this.t, !this.light, this.still)
+    drawBoss(c, city, b, bodyX, y, sc, this.t, !this.light, this.still, f)
     if (b.state === 'sleep' || b.state === 'down') return
     // canlar: dolu kalp kırmızı, giden kalp boş
     const top = b.hidden ? (b.floor - 16 - cy) * sc : (b.y - 12 - cy) * sc
@@ -11413,7 +10485,7 @@ export class Renderer {
     if ((waking || tired || guard) && x >= 0 && x <= this.canvas.width) {
       const en = this.lang === 'en'
       const left = Math.max(0, b.timer)
-      const label = tired ? (en ? 'Stomp Now!' : 'Şimdi Bas!') : guard ? (en ? 'Step on the Plate!' : 'Plakaya Bas!') : en ? b.def.nameEn : b.def.name
+      const label = tired ? (b.twinFrom ? (en ? 'Find the Shadow!' : 'Gölgesi Olana Bas!') : en ? 'Stomp Now!' : 'Şimdi Bas!') : guard ? (en ? 'Step on the Plate!' : 'Plakaya Bas!') : en ? b.def.nameEn : b.def.name
       const badge = waking ? memoBadge(this.bossMemo, en) : null
       const portrait = waking && this.bossPortrait?.ready ? this.bossPortrait.image : null
       const face = portrait ? sc * 14 : 0
@@ -11747,12 +10819,19 @@ export class Renderer {
   private drawHeroes(cx: number, cy: number) {
     // Duran şehir insanlarından bu karede yalnız en bayatı yeniden boyanır (`NPC_REPAINTS`); öbürleri hazır görüntüden basılır
     this.npcFresh.length = 0
+    // Kadrajın dışındaki şehir insanı ne boyanır ne basılır: eskiden bölümdeki herkes her kare işleniyordu
+    const half = NPC_SIZE
+    const right = cx + this.canvas.width / this.scale + half
+    const low = cy + this.canvas.height / this.scale + half * 1.4
+    let kept = 0
+    for (const h of this.heroes) if (h.cache === undefined || (h.x > cx - half && h.x < right && h.y > cy - half && h.y < low)) this.heroes[kept++] = h
+    this.heroes.length = kept
     const every = this.tier === 2 ? NPC_REFRESH.rich : NPC_REFRESH.basic
     for (const h of this.heroes) {
       if (h.cache === undefined) continue
       const e = this.npcCache.get(h.cache)
       const age = !e || e.at > this.t ? Infinity : this.t - e.at
-      if (!e || e.flip !== h.flip || e.front || h.front || e.px !== (h.size ?? HERO_SIZE) * this.scale) this.npcFresh.push(h.cache)
+      if (!e || e.flip !== h.flip || e.yaw !== h.yaw || e.px !== (h.size ?? HERO_SIZE) * this.scale) this.npcFresh.push(h.cache)
       else if (age > every) this.npcStale.push([h.cache, age])
     }
     this.npcStale.sort((a, b) => b[1] - a[1])
@@ -11813,13 +10892,13 @@ export class Renderer {
       g.rotate(h.flip ? -h.rot : h.rot)
       g.translate(-W / 2, -py)
     }
-    if (h.front) drawHeroTurn(g, h.look, 'front', h.pose, W / 2, oy, px, this.t, { moving: h.moving, sx: h.front * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow, chain: h.chain })
-    else drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: h.moving, sx: h.sx * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow, yaw: h.yaw, chain: h.chain })
+    drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: h.moving, sx: h.sx * HERO_WIDE, sy: h.sy, scarf: h.scarf, scarfS: h.scarfS, acc: h.acc, flow: h.flow, yaw: h.yaw, chain: h.chain })
     g.restore()
     // Zengin kademede keskin hat; temel kademede yarım çözünürlükte yumuşak hat (tam boyu kare kaçırtıyordu, verify-perf)
     if (h.rim) {
-      if (this.tier === 2) this.paintRim(g, cv, W, H, px, oy, RIM[h.rim])
-      else this.paintRimLite(g, cv, W, H, px, oy, RIM[h.rim])
+      const tight = !h.rot && (h.flow ?? 0) < 1.1
+      if (this.tier === 2) this.paintRim(g, cv, W, H, px, oy, RIM[h.rim], tight)
+      else this.paintRimLite(g, cv, W, H, px, oy, RIM[h.rim], tight)
     }
     return oy
   }
@@ -11833,13 +10912,15 @@ export class Renderer {
    * tuvalin tamamına dokunan karışım kipleri (`copy`, `source-in`) kullanılmaz: yazılımla boyayan cihazda 16 tam tuval
    * kopyası kareyi kaçırtıyordu (verify-perf)
    */
-  private paintRim(g: CanvasRenderingContext2D, cv: HTMLCanvasElement, W: number, H: number, px: number, oy: number, light: string) {
+  private paintRim(g: CanvasRenderingContext2D, cv: HTMLCanvasElement, W: number, H: number, px: number, oy: number, light: string, tight: boolean) {
     const r = Math.max(1, RIM.w * this.scale)
     const pad = Math.ceil(r * 2.5)
-    const x0 = Math.max(0, Math.floor(W / 2 - px * 0.72))
+    // dik duran gövdenin kutusu dardır; yatan ya da dönen gövde (dash, takla, yüzme) geniş kutuyu ister
+    const side = px * (tight ? 0.6 : 0.72)
+    const x0 = Math.max(0, Math.floor(W / 2 - side))
     const y0 = Math.max(0, Math.floor(oy - px * 1.28))
-    const w = Math.min(W, Math.ceil(W / 2 + px * 0.72)) - x0
-    const h = Math.min(H, Math.ceil(oy + px * 0.3)) - y0
+    const w = Math.min(W, Math.ceil(W / 2 + side)) - x0
+    const h = Math.min(H, Math.ceil(oy + px * (tight ? 0.12 : 0.3))) - y0
     const s = (this.rimCv ??= document.createElement('canvas'))
     if (s.width !== W || s.height !== H) {
       s.width = W
@@ -11871,11 +10952,13 @@ export class Renderer {
    * büyütülerek basılır. Kopyaların hedef alanı dörtte bir, tam boyda yalnız bir basım kalır (13 Aralık 2026 profili:
    * yazılımla boyamada keskin yolun ~üçte biri). Hat biraz yumuşar; kim oynanıyor her cihazda okunur.
    */
-  private paintRimLite(g: CanvasRenderingContext2D, cv: HTMLCanvasElement, W: number, H: number, px: number, oy: number, light: string) {
-    const x0 = Math.max(0, Math.floor(W / 2 - px * 0.72))
+  private paintRimLite(g: CanvasRenderingContext2D, cv: HTMLCanvasElement, W: number, H: number, px: number, oy: number, light: string, tight: boolean) {
+    // dik duran gövdenin kutusu dardır; yatan ya da dönen gövde (dash, takla, yüzme) geniş kutuyu ister
+    const side = px * (tight ? 0.6 : 0.72)
+    const x0 = Math.max(0, Math.floor(W / 2 - side))
     const y0 = Math.max(0, Math.floor(oy - px * 1.28))
-    const w = Math.min(W, Math.ceil(W / 2 + px * 0.72)) - x0
-    const h = Math.min(H, Math.ceil(oy + px * 0.3)) - y0
+    const w = Math.min(W, Math.ceil(W / 2 + side)) - x0
+    const h = Math.min(H, Math.ceil(oy + px * (tight ? 0.12 : 0.3))) - y0
     const hw = Math.ceil(w / 2)
     const hh = Math.ceil(h / 2)
     const r = Math.max(1, (RIM.w * this.scale) / 2)
@@ -11911,7 +10994,7 @@ export class Renderer {
   }
 
   /** şehir insanlarının önbelleği: sıra → tuval, çizildiği an, yönü ve boyu */
-  private npcCache = new Map<number, { cv: HTMLCanvasElement; at: number; flip: boolean; px: number; front: boolean }>()
+  private npcCache = new Map<number, { cv: HTMLCanvasElement; at: number; flip: boolean; px: number; yaw?: number }>()
   /** şehir insanının baktığı yön ve son dönüşün başladığı an */
   private npcTurn = new Map<number, { flip: boolean; at: number }>()
 
@@ -11932,17 +11015,16 @@ export class Renderer {
       const cv = document.createElement('canvas')
       cv.width = W
       cv.height = H
-      e = { cv, at: -1, flip: h.flip, px, front: false }
+      e = { cv, at: -1, flip: h.flip, px }
       this.npcCache.set(h.cache!, e)
     }
     if (repaint || e.at < 0) {
       const g = e.cv.getContext('2d')!
       g.clearRect(0, 0, W, H)
-      if (h.front) drawHeroTurn(g, h.look, 'front', h.pose, W / 2, oy, px, this.t, { sx: h.front * HERO_WIDE, sy: 1 })
-      else drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: false, sx: HERO_WIDE, sy: 1 })
+      drawHero(g, h.look, h.pose, W / 2, oy, px, h.flip, this.t, { moving: false, sx: HERO_WIDE, sy: 1, yaw: h.yaw })
       e.at = this.t
       e.flip = h.flip
-      e.front = !!h.front
+      e.yaw = h.yaw
     }
     this.ctx.drawImage(e.cv, Math.round((h.x - cx) * sc - W / 2), Math.round((h.y - cy) * sc - oy))
   }
@@ -12143,7 +11225,15 @@ export class Renderer {
   private chainFx = newChainFx()
   /** swinging-rope hold pose buffer (rewritten every frame) */
   private swingPose: Pose = newPose()
-  private bacaTmp: [number, number, number] = [0, 0, 0]
+  /** baktığı yöndeki duvara uzaklık (px); baca genişliği içinde duvar yoksa 0 */
+  private wallAhead(p: Player) {
+    const wd = this.world
+    if (!wd) return 0
+    const ty = Math.floor((p.y + p.h / 2) / T)
+    for (let d = 1; d <= CHIMNEY.gap; d += 2) if (wd.isSolid(Math.floor((p.facing > 0 ? p.x + p.w + d : p.x - d) / T), ty)) return d
+    return 0
+  }
+  private bacaTmp: [number, number, number, number] = [0, 0, 0, 0]
 
   /**
    * Oyuncunun (ve co-op eşinin) bu karedeki pozu. Her şey fizik durumundan ve saatten türer, kare hızından bağımsızdır:
@@ -12161,9 +11251,9 @@ export class Renderer {
       a = {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: p.vy,
-        wjT: 9, wjN: 0, hopN: p.hop, hopT: 9, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
+        wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(),
-        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, fxPose: newPose(),
+        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, climb: 0, hopDx: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
     }
@@ -12188,7 +11278,7 @@ export class Renderer {
     }
     if (p.grounded) {
       a.landT += dt
-      a.hopRot = 0
+      a.hopRot = a.hopDx = 0
     }
     a.pkT += dt
     a.dashAge = dashing ? 0 : a.dashAge + dt
@@ -12220,6 +11310,7 @@ export class Renderer {
     // kanat açma / takla gibi zincir hamlesi araya giriyor, gövde bacada yatay uçuyordu (21 Aralık 2026, kullanıcı)
     if (a.wall !== 0 && !p.grounded && a.pvy > -150 && p.vy < -200 && Math.sign(p.vx) === -a.wall && p.hop === a.hopN && a.hopT >= BACA_T) {
       a.wjT = 0
+      a.wjDir = a.wall
       a.wjN++
       this.parkourAct(a, 1, mv)
     } else a.wjT += dt
@@ -12227,7 +11318,11 @@ export class Renderer {
     if (p.hop !== a.hopN) {
       a.hopN = p.hop
       a.hopT = 0
+      a.hopX = p.x
+      a.hopD = this.wallAhead(p)
       a.flipT0 = -9
+      // yön çevrildi: önceki sekişin geri yatışı ekranda aynı açıda kalıp yeni yönde öne yatış olur
+      if ((p.facing < 0) !== a.vflip) a.hopRot = -a.hopRot
       this.parkourAct(a, 2, mv)
       if (a.wjT > 0) {
         a.wjT = 0
@@ -12389,14 +11484,33 @@ export class Renderer {
         const ft = this.t - (this.flapAt.get(p) ?? -9)
         if (ft >= 0 && ft < FLAP_T) wingBeatInto(pose, a.tmp, ft / FLAP_T, this.still)
         // duvardan sekme: itiş pozu kısa tutulur, sonra havaya akar; ardışık sekmelerde kollar sırayla atılır
-        if (a.wjT < 0.32) lerpPoseInto(pose, pose, a.wjN % 2 ? POSES.kick2 : POSES.kick, 1 - smooth01((a.wjT - 0.09) / 0.23))
+        // (bacada her sekiş aynalandığı için tek poz yeter: ayrıca değiştirmek kolu her ikinci sekişte tam tur döndürüyordu)
+        const climb = a.wjT < 0.32 && a.hopT > a.wjT && p.facing === a.wjDir
+        // aynı duvara tırmanış: ayaklar önündeki duvara basar, gövde geri yatar, sonra eller yukarı uzanıp duvara yetişir
+        a.climb = climb ? 1 : a.climb < 0.02 ? 0 : a.climb * Math.exp(-dt / 0.07)
+        if (a.climb) lerpPoseInto(pose, pose, POSES.wall, 0.75 * smooth01(a.wjT / 0.26) * a.climb)
+        if (climb) {
+          lerpPoseInto(pose, pose, BACA_PLANT, 1 - smooth01((a.wjT - 0.05) / 0.15))
+          rot -= 0.22 * Math.sin(Math.PI * Math.min(1, a.wjT / 0.3))
+          if (!pivot) pivot = DASH_PIVOT
+        } else if (a.wjT < 0.32) lerpPoseInto(pose, pose, a.hopT <= a.wjT ? BACA_KICK : a.wjN % 2 ? POSES.kick2 : POSES.kick, 1 - smooth01((a.wjT - 0.09) / 0.23))
         // baca parkuru: gidişe yatar, dizler yarı toplanır, sonunda ayaklar karşı duvara uzanır (hareketi azaltta yalnız itiş)
         if (a.hopT < BACA_T && !this.still) {
-          const [ang, tuck, reach] = bacaAt(a.hopT, this.bacaTmp)
+          // yolun oranı: duvar varsa alınan yol (en geç `BACA_T` sonunda biter), yoksa yalnız süre
+          const u = a.hopD > 0 ? Math.max(Math.abs(p.x - a.hopX) / a.hopD, a.hopT / BACA_T - 0.4) : (a.hopT / BACA_T) * 0.5
+          const [ang, tuck, plant, turn] = bacaAt(u, this.bacaTmp)
           lerpPoseInto(pose, pose, TUCK, tuck)
-          lerpPoseInto(pose, pose, POSES.wall, reach * 0.8)
-          a.hopRot += (ang * (mv.baca ?? 1) - a.hopRot) * ease(0.035)
-        } else a.hopRot *= Math.exp(-dt / 0.05)
+          lerpPoseInto(pose, pose, BACA_PLANT, plant)
+          const lean = mv.baca ?? 1
+          a.hopRot += (ang * (Math.abs(ang) > BACA_LEAN ? lean : 1) - a.hopRot) * ease(0.022)
+          a.hopYaw = Math.max(a.hopYaw, turn)
+          // ayaklar duvara basarken gövde duvardan bacak boyu geride çizilir (sekişte yön dönünce sıçramadan karşıya kayar)
+          a.hopDx += (-p.facing * 3 * plant - a.hopDx) * ease(0.03)
+        } else {
+          a.hopRot *= Math.exp(-dt / 0.05)
+          a.hopDx = Math.abs(a.hopDx) < 0.02 ? 0 : a.hopDx * Math.exp(-dt / 0.05)
+        }
+        dx += a.hopDx
         if (Math.abs(a.hopRot) > 0.002 && !this.still) {
           rot += a.hopRot
           pivot = DASH_PIVOT
@@ -12480,7 +11594,7 @@ export class Renderer {
       }
       // kayma pozu: hızla girer, durunca yumuşakça çözülür (bekleme pozuna karışır)
       const skid0 = a.skid
-      a.skid += (skidT - a.skid) * ease(skidT > a.skid ? 0.025 : 0.12)
+      a.skid += (skidT - a.skid) * ease(skidT > a.skid ? 0.045 : 0.12)
       // kayma başlarken ön topuğun önünde küçük bir toz (bir kez)
       if (self && skid0 < 0.5 && a.skid >= 0.5) this.addFx({ kind: 'puff', x: p.x + p.w / 2 + p.facing * 4, y: p.y + p.h, life: 0.3, dir: p.facing, size: 1.8, color: this.dustTone() })
       if (a.skid > 0.01 && !brake) {
@@ -12712,24 +11826,30 @@ export class Renderer {
       a.xf += dt
       pose = lerpPoseInto(a.tmp, a.from, pose, smooth01(a.xf / a.xfDur))
     }
-    // Yön değişimi gövdeyi gerçekten döndürür (14 Aralık 2026, kullanıcı: kâğıt gibi çevriliyordu): önce eski yöne bakarken
-    // uzak omuz ve kalça öne gelir (üç çeyrek, `yaw`), sonra bir an önden görünür (`heroTurn` ön görüşü), ardından yeni yönde
-    // açılır. Dash anında döner, yalnız açılması görünür; duvarda, suda, tutunmada ve dönen gövdede ön görüş atlanır.
-    // Koşarken ani dönüşte ön görüş atlanır (14 Aralık 2026, kullanıcı: "sola gidince dağılacak gibi"): koşu pozundan bir anlık
-    // dik ön duruşa geçip geri dönmek gövdeyi kopuk gösteriyordu. Koşuda gövde koşu pozunu bırakmadan yana doğru incelir
-    // (uzak omuz öne gelir, kenardan görünür) ve tam o incelikte yeni yöne açılır; ön görüş yalnız yavaşken.
+    // Yön değişimi gövdeyi gerçekten döndürür (21 Aralık 2026): `yaw` 0 yandan 1 öne gider, çizim tam önde simetriktir ve o anda
+    // aynalanır, sonra yeni yöne açılır (heroDraw `YawCtx`: ezme değil, yüzeyde kayma). Yavaşken kısa bir an önde kalır (`front`),
+    // koşarken durmadan geçer; dash anında döner, yalnız açılması görünür.
     a.spd = Math.max(Math.abs(p.vx), a.spd - a.spd * ease(0.3))
     const front = !hold && !p.swim && mode !== 'wall' && Math.abs(rot) < 0.05 && a.spd < TURN_FRONT_V
-    // reduced motion: the turn squash is much milder (kx stays >= 0.85)
-    const narrow = (front ? TURN_K : TURN_K_RUN) * (this.still ? 0.35 : 1)
+    const narrow = front ? TURN_K : TURN_K_RUN
     // baca sekmesi yönü her basışta çevirir: üç evreli dönüş ve savrulma her sekmede baştan başlayıp gövdeyi titretiyordu
     // (21 Aralık 2026, kullanıcı). Sekmede dash gibi hemen döner, yalnız kısa açılma görünür; yatış görünür açısını korur
     const hopTurn = flip !== a.vflip && a.hopT < 0.06 && !p.grounded
     if (hopTurn) {
       a.vflip = flip
-      a.turnT = T_AF + TURN_B * 0.6
-      if (mode === 'air') rot -= 2 * a.hopRot
-      a.hopRot = -a.hopRot
+      a.turnT = T_AF + TURN_B * 0.2
+      if (a.hopT > 0) {
+        if (mode === 'air') rot -= 2 * a.hopRot
+        a.hopRot = -a.hopRot
+      }
+      a.hopYaw = 0
+      // önceki kare ekranda yerinde kalarak yeni itişe açılır
+      mirrorPose(a.from, a.prev)
+      a.xfDur = 0.07
+      // geçiş bu karede başlar: sonraki kareye kalırsa yeni poz bir kare aynasız görünüp geri sıçrıyordu
+      a.xf = dt
+      pose = lerpPoseInto(a.tmp, a.from, pose, smooth01(a.xf / a.xfDur))
+      a.chain.sh = a.chain.sc = a.chain.sp = (flip ? -1 : 1) * 0.1
     } else if (flip !== a.vflip && a.turnT >= T_AF) {
       if (dashing) {
         a.vflip = flip
@@ -12744,7 +11864,6 @@ export class Renderer {
       }
     }
     let yaw = 0
-    let frontK = 0
     if (a.turnT < T_AF + TURN_B) {
       if (a.turnT < TURN_A && flip === a.vflip) a.turnT = T_AF + TURN_B * (1 - a.turnT / TURN_A)
       a.turnT += dt
@@ -12752,17 +11871,34 @@ export class Renderer {
         yaw = smooth01(a.turnT / TURN_A)
         kx *= 1 - narrow * yaw
       } else if (a.turnT < T_AF && front) {
-        // önden: dar başlar, ortada tam genişlik, dar biter
-        frontK = 0.8 + 0.2 * Math.sin(Math.PI * (a.turnT - TURN_A) / TURN_F)
+        yaw = 1
       } else {
         if (a.turnT < T_AF) a.turnT = T_AF
-        a.vflip = flip
+        if (a.vflip !== flip) {
+          a.vflip = flip
+          // Ayna yakın ve uzak yanı değiştirir: aynı kol ve bacak ekranda yerinde kalsın diye koşu evresi yarım adım kayar
+          if (mode === 'run' && (pose === a.out || pose === a.tmp)) {
+            a.ph = (a.ph + 0.5) % 1
+            swapPair(pose.arms)
+            swapPair(pose.legs)
+            if (pose.feet) pose.feet.reverse()
+            // sürmekte olan geçişin çıkış pozu da yan değiştirir, yoksa sonraki karede uzuvlar eski yanından gelir
+            if (a.xf < a.xfDur) {
+              swapPair(a.from.arms)
+              swapPair(a.from.legs)
+              if (a.from.feet) a.from.feet.reverse()
+            }
+          }
+        }
         yaw = 1 - smooth01((a.turnT - T_AF) / TURN_B)
         kx *= 1 - narrow * yaw
       }
     } else a.vflip = flip
     flip = a.vflip
-    if (a.fxYaw > yaw && frontK === 0) yaw = a.fxYaw
+    if (a.fxYaw > yaw) yaw = a.fxYaw
+    if (mode !== 'air' || a.hopT >= BACA_T) a.hopYaw *= Math.exp(-dt / 0.06)
+    if (a.hopYaw < 0.004) a.hopYaw = 0
+    if (a.hopYaw > yaw) yaw = a.hopYaw
     // Braking against the old direction already starts the turn: the torso comes around while the feet still slide
     // (the turn then continues from this angle, see `a.brk` above).
     const brkT = mode === 'brake' && !this.still && !dashing ? BRAKE_YAW : 0
@@ -12774,7 +11910,11 @@ export class Renderer {
     }
     // beklerken gövde bize doğru üç çeyreğe yarı döner (yalnız yan görünüş kâğıt gibi duruyordu); yürüyünce yana döner
     // imza hareketi çalarken gövde yana döner: üç çeyrekte omuz kayıp el eşyadan (yay, makine, tabak) ayrılıyordu
-    const restT = mode === 'idle' && a.idleT > 0.35 && !hold && !this.still && !pose.play ? REST_YAW : 0
+    // koşarken göğüs adımla birlikte hafifçe açılıp kapanır, zıplamanın tepesinde bize döner (yan görünüş düz kalmasın)
+    const restT = hold || this.still || dashing || pose.play ? 0
+      : mode === 'idle' ? (a.idleT > 0.35 ? REST_YAW : 0)
+      : mode === 'run' ? RUN_YAW * (1 + 0.5 * Math.sin(Math.PI * 2 * a.ph))
+      : mode === 'air' && a.hopT >= BACA_T ? RUN_YAW + AIR_YAW * Math.max(0, 1 - Math.abs(p.vy) / 200) : 0
     a.rest += (restT - a.rest) * ease(restT > a.rest ? 0.3 : 0.08)
     if (a.rest > yaw) {
       kx *= 1 - TURN_K * 0.5 * (a.rest - yaw)
@@ -12787,7 +11927,12 @@ export class Renderer {
     }
     if (this.still) a.tsp = a.tsv = 0
     // Spine-like turn chain: head leads, chest follows the timeline above, hips trail; arms and tail settle on springs
-    stepChain(a.chain, dt, a.vflip ? -1 : 1, yaw, frontK > 0, front, a.turnT, narrow, a.tsp, this.still)
+    stepChain(a.chain, dt, a.vflip ? -1 : 1, yaw, front, a.turnT, a.tsp, this.still)
+    // bacaklar göğüsten sonra aynalanır: o ana dek eski yanlarında kalırlar
+    if (a.chain.pm && mode === 'run' && a.turnT < T_ALL && (pose === a.out || pose === a.tmp)) {
+      swapPair(pose.legs)
+      if (pose.feet) pose.feet.reverse()
+    }
     // Omurga: kalça bir kütle gibi hızlanınca göğüs geride kalır, başı göğüsten de geç izler (iki sönümlü yay zinciri).
     // Sürücü ivmenin ani değişimidir (yavaş ortalamadan farkı): sabit koşuda gövde kendi pozuyla durur, kalkışta,
     // fren yaparken ve yön değişince salınıp oturur. Dash, tutunma ve dönüş kendi pozunu taşır; orada yalnız söner.
@@ -12838,7 +11983,7 @@ export class Renderer {
     if (dashing) copyPose(a.recPose, a.out)
     pose = a.out
     const moving = hold ? hold.moving : Math.abs(p.vx) > 40 || !p.grounded
-    return { pose, rot, pivot, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.chain.tq) * 0.9, brake, yaw, frontK, chain: a.chain }
+    return { pose, rot, pivot, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.chain.tq) * 0.9, brake, yaw, chain: a.chain }
   }
 
   /**
@@ -12974,7 +12119,7 @@ export class Renderer {
     const m = this.heroAnim(q, false)
     if ((this.t + 1.7) % 3.4 < 0.12) m.pose.blink = true
     const spent = !w.dashReady(q)
-    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner', yaw: m.yaw, front: m.frontK, chain: m.chain })
+    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner', yaw: m.yaw, chain: m.chain })
   }
 
   private drawPlayer(w: World, dt: number) {
@@ -13022,7 +12167,7 @@ export class Renderer {
     const footY = p.y + p.h
     // dash hakkı bitince atkı soluklaşır: ne zaman yeniden dash atabileceğin görünür
     const spent = !w.dashReady(p)
-    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow, rim: 'light', yaw: m.yaw, front: m.frontK, chain: m.chain })
+    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, flow: m.flow, rim: 'light', yaw: m.yaw, chain: m.chain })
 
     this.petTimer = Math.max(0, this.petTimer - dt)
     // koşu tozu ve duvar kayma kıvılcımı
@@ -13073,7 +12218,12 @@ export class Renderer {
       if (pt.life <= 0) continue
       this.particles[live++] = pt
       b.globalAlpha = Math.min(1, pt.life / 0.4)
-      rect(b, pt.x, pt.y, pt.size, pt.size, pt.color)
+      // yuvarlak zerre: aynı kütle, köşesiz
+      const r = pt.size * 0.58
+      b.beginPath()
+      b.arc(pt.x + pt.size / 2, pt.y + pt.size / 2, r, 0, Math.PI * 2)
+      b.fillStyle = pt.color
+      b.fill()
     }
     b.globalAlpha = 1
     this.particles.length = live
@@ -13470,21 +12620,45 @@ export class Renderer {
     return this.textFamily
   }
 
-  /** Yol tabelası: renkli levha, beyaz çerçeve, ortalanmış yazı. */
+  /** Yol levhası: emaye boyalı, köşeleri yuvarlak, ince krem çerçeveli; yazı oyunun başlık yazısıyla. */
   private sign(c: Ctx, x: number, y: number, sc: number, label: string, color: string) {
     if (x < -200 || x > this.canvas.width + 200) return
-    c.font = `700 ${Math.round(sc * 5)}px ui-monospace, monospace`
-    const tw = c.measureText(label).width
-    const pad = sc * 3
+    c.save()
+    c.font = `700 ${(sc * 5.4).toFixed(1)}px ${this.popFont()}`
+    const w = c.measureText(label).width + sc * 9
+    const h = sc * 9.6
+    const x0 = Math.round(x - w / 2)
+    const y0 = Math.round(y - sc * 6.4)
+    const plate = (inset: number, r: number) => {
+      c.beginPath()
+      c.roundRect(x0 + inset, y0 + inset, w - inset * 2, h - inset * 2, r)
+    }
+    plate(0, sc * 2.4)
     c.fillStyle = color
-    c.fillRect(x - tw / 2 - pad, y - sc * 6, tw + pad * 2, sc * 9)
-    c.strokeStyle = '#f4f4f4'
-    c.lineWidth = Math.max(1, sc * 0.6)
-    c.strokeRect(x - tw / 2 - pad + sc, y - sc * 5, tw + pad * 2 - sc * 2, sc * 7)
-    c.fillStyle = '#ffffff'
+    c.fill()
+    c.strokeStyle = 'rgba(28,14,30,0.6)'
+    c.lineWidth = sc * 0.7
+    c.stroke()
+    // üstte ılık ışık, altta gölge, içte krem çerçeve
+    c.fillStyle = 'rgba(255,236,200,0.2)'
+    c.beginPath()
+    c.roundRect(x0 + sc * 0.6, y0 + sc * 0.5, w - sc * 1.2, sc * 2.6, sc * 1.8)
+    c.fill()
+    c.fillStyle = 'rgba(20,8,30,0.2)'
+    c.beginPath()
+    c.roundRect(x0 + sc * 0.6, y0 + h - sc * 2.4, w - sc * 1.2, sc * 1.9, sc * 1.6)
+    c.fill()
+    plate(sc * 1.15, sc * 1.5)
+    c.strokeStyle = '#f8ecd2'
+    c.lineWidth = sc * 0.5
+    c.stroke()
     c.textAlign = 'center'
     c.textBaseline = 'middle'
-    c.fillText(label, x, y - sc * 1.5)
+    c.fillStyle = 'rgba(20,8,30,0.45)'
+    c.fillText(label, x, y0 + h / 2 + sc * 0.75)
+    c.fillStyle = '#fffaf0'
+    c.fillText(label, x, y0 + h / 2 + sc * 0.3)
+    c.restore()
   }
 }
 
@@ -13493,6 +12667,16 @@ export class Renderer {
  * taşmadan. Böyle yerleşince karakterin kutusuyla çakışıyorsa (yukarıda yer yok) karakterin yanına, boş tarafa geçer.
  */
 /** iç mekân bölümünde gök (ve bulut) görünmez */
+/** what a breathing block is made of: organ pipes in Stockholm's Blue Hall; in Toronto shop shutters, sliding glass doors, iron valves */
+function breathLook(city: CityKey, w: World, tx: number): BreathLook {
+  if (city === 'manila') return MANILA_BREATH[partAt(w, tx * T)] ?? 'loophole'
+  if (city !== 'stokholm' && city !== 'toronto') return 'stone'
+  if (w.arrival && tx * T >= w.arrival.x - 8 * T) return city === 'stokholm' ? 'organ' : 'valve'
+  if (city === 'stokholm') return 'stone'
+  const part = (w.level.parts ?? []).filter((p) => p <= tx).length
+  return (['shutter', 'shutter', 'glass', 'valve'] as const)[part] ?? 'stone'
+}
+
 function w0Indoor(w: World) {
   return !!w.level.indoor
 }
@@ -13598,9 +12782,9 @@ interface DlgLayout { key: string; lines: DlgLine[]; bullets: boolean; indent: n
  * Ara tuvalde silüetin kaydırılmış kopyaları (`paintRim`); `filter` ve `shadowBlur` yok
  */
 /** Duran şehir insanının en çok bu aralıkla tazelenmesi (sn) ve bir karede en çok kaç insanın yeniden boyanacağı */
-const NPC_REFRESH = { rich: 1 / 20, basic: 1 / 12 }
+const NPC_REFRESH = { rich: 1 / 15, basic: 1 / 12 }
 const NPC_REPAINTS = 1
-const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.6, dark: '#190f25', darkA: 0.3, w: 0.42 }
+const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.78, dark: '#190f25', darkA: 0.42, w: 0.52 }
 /**
  * Açık hat yalnız ışığın geldiği yandadır (sol üst): eskiden dört yöne eşit basılıyordu, karakter kâğıttan kesilmiş çıkartma
  * gibi duruyordu (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın"). Tek yanlı kenar ışığı hacim okutur, sağ alttaki koyu
@@ -13635,9 +12819,8 @@ interface HeroDraw {
   cache?: number
   /** oynanan karakter: açık kenar hattıyla çizilir (`RIM`) */
   rim?: 'light' | 'partner'
-  /** dönüşte üç çeyrek (0 yan .. 1 yüzü bize dönük); `front` > 0 ise o genişlikte önden çizilir (`heroTurn`) */
+  /** dönüş açısı: 0 yan .. 1 yüzü bize dönük */
   yaw?: number
-  front?: number
   /** spine-like turn chain of this hero (heroAnim state, rewritten every frame) */
   chain?: TurnChain
 }
@@ -13698,9 +12881,15 @@ interface HeroAnim {
   /** son duvar sekmesinden beri geçen süre ve sekme sayısı (ardışık sekmelerde poz sırayla değişir) */
   wjT: number
   wjN: number
+  /** sekilen duvarın yönü: yüz hâlâ ona dönükse aynı duvara tırmanıştır */
+  wjDir: number
   /** son görülen baca sekmesi sayacı ve hamlenin başından beri geçen süre */
   hopN: number
   hopT: number
+  /** sekişin başladığı x, karşı duvara uzaklık (px; duvar yoksa 0) ve varışta gövdenin bize dönüşü */
+  hopX: number
+  hopD: number
+  hopYaw: number
   /** baca yatışının çizilen açısı (yayla hedefe akar; yön dönünce işareti çevrilir, gövde tek karede dikleşmez) */
   hopRot: number
   /** dash başladığından beri geçen süre */
@@ -13758,6 +12947,10 @@ interface HeroAnim {
   edgeSide: number
   push: number
   ride: number
+  /** weight of the wall-climb pose, fades out after the hop */
+  climb: number
+  /** chimney: how far the body is drawn back from the wall it braces on (px) */
+  hopDx: number
   fxPose: Pose
 }
 
@@ -13778,9 +12971,9 @@ const CHIMNEY_CLING = 0.4
 /** how far the torso has come around (0..1 of the first turn phase) by the end of a brake skid */
 const BRAKE_YAW = 0.45
 /** üç çeyrekte gövdenin yan genişliğinden kaybı (uzak omuz öne gelir, gövde tümden daralmaz) */
-const TURN_K = 0.22
+const TURN_K = 0.03
 /** koşarken dönüşte (ön görüş yok) gövdenin kenardan görünene dek incelmesi ve ön görüşün üst hız sınırı (px/sn) */
-const TURN_K_RUN = 0.38
+const TURN_K_RUN = 0.05
 const TURN_FRONT_V = 60
 /** dönüş yayı: açısal sıklık, sönüm oranı ve dönüşün itkisi (koşuda tam) */
 const TURN_W = 15
@@ -13807,10 +13000,22 @@ const SPINE_LIFT = 1.7
 const HEAD_W = 8.5
 const HEAD_Z = 0.4
 const HEAD_LAG = 0.9
-/** şehir insanının önden görünerek dönüşü (sn) */
-const NPC_TURN = 0.13
+/** iki kolun ya da bacağın açılarını yer değiştirir (kare başına nesne ayrılmaz) */
+function swapPair(p: Pose['arms']) {
+  for (let i = 0; i < 2; i++) {
+    const q = p[0][i]
+    p[0][i] = p[1][i]
+    p[1][i] = q
+  }
+}
+/** şehir insanının bize doğru dönerek yön değiştirme süresi (sn) ve dururken üç çeyrek açısı */
+const NPC_TURN = 0.26
+const NPC_YAW = 0.3
 /** beklerken üç çeyrek dönüş (yaw) */
 const REST_YAW = 0.42
+/** koşuda ve zıplamanın tepesinde göğsün hafif açılması (yaw) */
+const RUN_YAW = 0.12
+const AIR_YAW = 0.18
 /** dash'in ardından gövdenin toparlanma süresi (sn) */
 const DASH_RECOVER = 0.2
 /** dash ve toparlanmada gövdenin döndüğü nokta: ayak tabanından yukarı (dünya px) */
@@ -13827,8 +13032,6 @@ interface Pop {
 }
 
 /** Renkli blokların şehre özgü kılığı: mantık aynı (plaka rengi değiştirir), görüntü şehre göre */
-/** haritanın tepesine dayanınca göğe dek süren (çizilen) değişken karolar: sim'de o an katıysa göğe kadar katıdır */
-const SKY_PILLAR = new Set<number>([BLOCK_A, BLOCK_B, RHYTHM_A, RHYTHM_B, DOOR, BOSS_GATE])
 const SWITCH_SKIN: Partial<Record<CityKey, 'shadow' | 'daynight'>> = { bursa: 'shadow', van: 'daynight', cusco: 'daynight' }
 
 /** hayalet atkısı: soluk, gri-mavi (filtre yerine) */
@@ -13938,7 +13141,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   floransa: 'SALZBURG',
   salzburg: 'BERGEN',
   bergen: 'PORTO',
-  porto: null,
+  porto: 'STOKHOLM',
+  stokholm: 'BRÜKSEL',
+  bruksel: 'ZÜRİH',
+  zurih: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
   havana: 'RİO DE JANEİRO',
@@ -13954,7 +13160,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   valparaiso: 'MONTEVİDEO',
   montevideo: 'OAXACA',
   oaxaca: 'VANCOUVER',
-  vancouver: null,
+  vancouver: 'KİTO',
+  kito: 'TORONTO',
+  toronto: 'LA PAZ',
+  lapaz: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
@@ -13971,7 +13180,11 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   dubai: 'ŞANGHAY',
   sanghay: 'VARANASİ',
   varanasi: 'TAİPEİ',
-  taipei: null,
+  taipei: 'OSAKA',
+  osaka: 'ULAN BATUR',
+  ulanbator: 'MANİLA',
+  manila: 'SİEM REAP',
+  siemreap: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -13991,33 +13204,6 @@ function mixHex(hex: string, to: string, t: number) {
   const b = parseInt(to.slice(1), 16)
   const ch = (sh: number) => Math.round(((a >> sh) & 255) + ((((b >> sh) & 255) - ((a >> sh) & 255)) * t))
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`
-}
-
-function lighten(hex: string) {
-  const n = parseInt(hex.slice(1), 16)
-  const r = Math.min(255, ((n >> 16) & 255) + 40)
-  const g = Math.min(255, ((n >> 8) & 255) + 40)
-  const b = Math.min(255, (n & 255) + 40)
-  return `rgb(${r},${g},${b})`
-}
-
-/** karo koordinatından sabit desen sayısı (gelgit dibinin çakılı, kabuğu, yosunu) */
-function tideHash(a: number, b: number) {
-  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0
-  h = Math.imul(h ^ (h >>> 13), 1274126177)
-  return (h ^ (h >>> 16)) >>> 0
-}
-
-/** tabela yazısı için 3×7 piksel harfler (üstte iki satır nokta/şapka payı) */
-const PIX_FONT: Record<string, string[]> = {
-  A: ['...', '...', '###', '#.#', '###', '#.#', '#.#'],
-  Ç: ['...', '...', '###', '#..', '#..', '###', '.#.'],
-  I: ['...', '...', '###', '.#.', '.#.', '.#.', '###'],
-  K: ['...', '...', '#.#', '##.', '#..', '##.', '#.#'],
-  B: ['...', '...', '##.', '#.#', '##.', '#.#', '##.'],
-  Ü: ['...', '#.#', '...', '#.#', '#.#', '#.#', '###'],
-  F: ['...', '...', '###', '#..', '##.', '#..', '#..'],
-  E: ['...', '...', '###', '#..', '##.', '#..', '###'],
 }
 
 /** havuz teyzesinin çığlık sözleri [TR, EN]: görünce bağırıp havlu fırlatırken (komik, kısa; balonda okunur) */
@@ -14054,6 +13240,28 @@ export const FLAG_H = 11
 const dot = (u: number, v: number, cu: number, cv: number, r: number) => ((u - cu) * FLAG_W) ** 2 + ((v - cv) * FLAG_H) ** 2 < r * r
 const tri = (a: string, b: string, c: string) => (t: number) => (t < 1 / 3 ? a : t < 2 / 3 ? b : c)
 export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
+  İsveç: (u, v) => (Math.abs(u - 0.36) < 0.07 || Math.abs(v - 0.5) < 0.11 ? '#fecc02' : '#006aa7'),
+  Belçika: (u) => tri('#1d1d1d', '#fdda24', '#ef3340')(u),
+  İsviçre: (u, v) => {
+    const x = Math.abs(u - 0.5) * FLAG_W
+    const y = Math.abs(v - 0.5) * FLAG_H
+    return (x < 1.1 && y < 3.3) || (y < 1.1 && x < 3.3) ? '#ffffff' : '#da291c'
+  },
+  Ekvador: (u, v) => (dot(u, v, 0.5, 0.48, 1.7) ? '#6b4a2a' : v < 0.5 ? '#ffd100' : v < 0.75 ? '#0072ce' : '#ef3340'),
+  Bolivya: (u, v) => (dot(u, v, 0.5, 0.5, 1.4) ? '#8a5a2b' : tri('#da291c', '#f4e400', '#007a33')(v)),
+  Moğolistan: (u, v) => {
+    // kırmızı-mavi-kırmızı; gönder yanında altın soyombo (alev, daire, iki sütun)
+    if (dot(u, v, 1 / 6, 0.2, 0.7) || dot(u, v, 1 / 6, 0.42, 1) || (v > 0.55 && v < 0.84 && Math.abs(Math.abs(u - 1 / 6) - 0.07) < 0.03)) return '#f9cf02'
+    return tri('#da2031', '#0066b3', '#da2031')(u)
+  },
+  Filipinler: (u, v) => (dot(u, v, 0.15, 0.5, 1.2) ? '#fcd116' : u < 0.48 * (1 - Math.abs(v - 0.5) * 2) ? '#f4f5f0' : v < 0.5 ? '#0038a8' : '#ce1126'),
+  Kamboçya: (u, v) => {
+    // mavi-kırmızı-mavi, ortada üç kuleli beyaz Angkor Vat
+    const x = Math.abs(u - 0.5) * FLAG_W
+    if (v > 0.6 && v < 0.7 && x < 3.4) return '#f4f5f0'
+    if ((x < 0.75 && v > 0.32 && v < 0.6) || (Math.abs(x - 2.3) < 0.65 && v > 0.42 && v < 0.6)) return '#f4f5f0'
+    return v < 0.25 || v > 0.75 ? '#032ea1' : '#e00025'
+  },
   Yunanistan: (u, v) => (u < 0.4 && v < 0.5 ? (Math.abs(u - 0.2) < 0.05 || Math.abs(v - 0.25) < 0.09 ? '#ffffff' : '#0d5eaf') : Math.floor(v * 6) % 2 ? '#ffffff' : '#0d5eaf'),
   İtalya: (u) => tri('#009246', '#f4f5f0', '#ce2b37')(u),
   Fransa: (u) => tri('#0055a4', '#f4f5f0', '#ef4135')(u),

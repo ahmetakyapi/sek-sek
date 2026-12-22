@@ -18,7 +18,8 @@ describe('dünya şehirleri günlükte ve Haftanın Şehri’nde', () => {
   })
 
   it('geçişten sonra defter şehirleri de gelir: art arda aynı şehir yok, kural şehre uyar, boss Türkiye arenası', () => {
-    expect(dailyPoolSize(WORLD_DAILY_FROM, ALL_LEVELS.length)).toBe(ALL_LEVELS.length)
+    expect(dailyPoolSize(WORLD_DAILY_FROM, ALL_LEVELS.length)).toBeGreaterThan(LEVELS.length)
+    expect(dailyPoolSize('2099-01-01', ALL_LEVELS.length)).toBe(ALL_LEVELS.length)
     let prev = ''
     const world = new Set<string>()
     for (let i = 0; i < 365; i++) {

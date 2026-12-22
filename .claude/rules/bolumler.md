@@ -16,7 +16,7 @@ paths:
   - "scripts/check-text.ts"
   - "scripts/city-check.ts"
   - "tests/sim.test.ts"
-  - "tests/mechanics.test.ts"
+  - "tests/mechanics*.test.ts"
 ---
 
 # Bölüm haritaları
@@ -40,6 +40,10 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 
 `Ş` `Ğ` ışık lambası (sağa, sola) · `ñ` `Ñ` dönen ayna (`/`, `\`) · `Ü` ışık alıcısı · `Ä` ışık kapısı (perde) · `ë` tahterevalli tahtası · `ï` `Ï` tahterevalli dayanağı (`ï` sol yarı alçak, `Ï` sağ yarı alçak başlar) (19 Aralık 2026; ASCII harflerin hepsi dolu olduğundan Latin harfleriyle; aşağıda "Tasarım tuzakları").
 
+`é` `É` nöbet taşı (`é` kalkanlı, başta katı; `É` baklavalı, başta çerçeve) · `ß` çan · `Š` çan kapısı · `ø` ipucu panosu (yan yana 1-4: genişlik sırayı seçer) (21 Aralık 2026; aşağıda "Tasarım tuzakları").
+
+`â` terazi kefesi (aynı satırda ikişer ikişer eş) · `û` `Û` nefes bacasının sol / sağ yüzü (21 Aralık 2026; aşağıda "Tasarım tuzakları").
+
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
 ## Katmanlar ve sıra
@@ -51,9 +55,10 @@ Yeni şehirlerin ana yolu `game/cities/<id>.ts`, meydan yolu `game/finales/<id>.
 
 1. Haritayı yazdır, fikri yaz (dosya başına 2–4 satır yorum).
 2. `npx tsx scripts/verify-prelude.ts <id> --goster` (meydan yolu, saniyeler).
-3. `HIZLI=1 bash scripts/verify-all.sh <id>` (bölüm, yeniden doğuş, boss).
-4. `npx tsx scripts/audit-difficulty.ts <id>` (zayıf oyuncu; Kolay şehirde `--teknik` ile yürü+zıpla da geçmeli).
-5. `node scripts/preview.cjs <id> arrival` ile göz at (dev sunucusu 3100'de).
+3. `npx tsx scripts/sehir-hizli.ts <id>` temizlenince
+   `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` (LEVELS, RESPAWN, BOSS, REACH, ITEMS, ENEMIES).
+4. ITEMS ve ENEMIES koşmadıysa `npx tsx scripts/audit-difficulty.ts <id>` (zayıf oyuncu; Kolay şehirde `--teknik` ile yürü+zıpla da geçmeli).
+5. `node scripts/preview.cjs <id> arrival` ile göz at (ortak dev sunucusu 3101).
 
 ## Çözücünün kör noktaları
 
@@ -64,7 +69,7 @@ Yeni şehirlerin ana yolu `game/cities/<id>.ts`, meydan yolu `game/finales/<id>.
 
 ## CLAUDE.md'den taşınanlar (26 Kasım 2026)
 
-**Bölüm haritası değiştirmek.** Yeni şehirler `scripts/art/newcities.py`, imza bölümleri `scripts/art/sig.py`.
+**Bölüm haritası değiştirmek.** Yeni şehir `game/cities/<id>.ts` içindedir; eski şehirler `scripts/art/newcities.py`, imza bölümleri `scripts/art/sig.py`.
 Değiştir → `python3 scripts/art/newcities.py && python3 scripts/art/sig.py && python3 scripts/art/sync.py` →
 `npx tsx scripts/verify-levels.ts <id>`. Eski şehirlerin ana haritası doğrudan `game/levels.ts` içinde.
 
@@ -73,7 +78,7 @@ simge nesne `z`, NEXT_CITY) → `music.ts` SCALES → `levels.ts` LEVELS + DECOR
 `components/TurkeyMap.tsx` koordinat → `game/features.ts` → `game/finales/<id>.ts` (meydan yolu + nazar boncuğu) ve
 `finales/index.ts` kaydı → `game/boss.ts` BOSSES (boss) + `game/bossDraw.ts` (çizimi) → `terrainDraw.ts` LOOK (zemin
 malzemesi) → `public/sehirler/<id>.webp` ve `assets/cities/<id>.png` (`node scripts/art/banners.cjs <id>`) → `lib/storage.ts` ORDERS (eski sıra) → `tests/sim.test.ts`
-plaka listesi. "Bölüm ölçütleri"ndeki sekiz maddenin hepsi sağlanmadan ve `npx tsx scripts/city-check.ts <id>` OK vermeden şehir eklenmiş sayılmaz (CI de koşar). Ayrıntılı yol: `.claude/skills/yeni-sehir`. Şehir sırası değişince (yeni şehir) `lib/storage.ts` MAP_VERSION artır ve eski sırayı ORDERS'a yaz; haritanın kendisi değişince hiçbir sayı artırılmaz (aşağıda "Harita sürümü").
+plaka listesi. "Bölüm ölçütleri"ndeki maddelerin hepsi sağlanmadan ve `npx tsx scripts/city-check.ts <id>` OK vermeden şehir eklenmiş sayılmaz (CI de koşar). Ayrıntılı yol: `.claude/skills/yeni-sehir`. Şehir sırası değişince (yeni şehir) `lib/storage.ts` MAP_VERSION artır ve eski sırayı ORDERS'a yaz; haritanın kendisi değişince hiçbir sayı artırılmaz (aşağıda "Harita sürümü").
 
 **Madalyalar.** Elle yazılmaz: `game/medals.ts` (çözücü süresi × 1,2 + insan paylı boss botu × 1,0, 1 Aralık 2026'dan beri; altın daha zor; gümüş × 1,3, bronz × 1,75;
 eskisinden uzun olmaz). Haritası ya da boss'u değişen şehirde `npx tsx scripts/solver-time.ts <şehir>` ve `bossbot` ile ölç,
@@ -107,7 +112,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   düz aşağı bırakılır), `W` derin su (yüzülür: zıplama kulaç; boğulma yok). **Suda zıplanmaz** (16 Aralık 2026, kullanıcı): yüzeyde kulaç sudan yalnız 2 karo
   yakınında yüzeyi aşan katı bir kenar (kıyı, iskele, kaya) varken çıkarır (`sim.ts` `shoreBeside`, `PHYS.swimLeap`); açık suda yüzeyde
   basmak yalnız su üstünde tutar (`PHYS.swimFloat`). Sudan yüksek taşa çıkış kıyının dibinde olsun. Öldüren `~` ile
-  karışmasın diye `W` açık turkuaz çizilir. Çözücü asılı ve yüzen durumları da dal sayar (`tests/mechanics.test.ts`).
+  karışmasın diye `W` açık turkuaz çizilir. Çözücü asılı ve yüzen durumları da dal sayar (`tests/mechanics*.test.ts`).
   Teleferiğin bittiği yer güvenli zeminin üstünde olsun: bırakınca düz aşağı inilir.
 - `A` gelgit suyu (Mersin; `sim.ts` TIDE, TIDE_CYCLE): saate bağlı 8 sn'lik döngü (2,6 sn yüksek, 1,4 sn iner, 2,6 sn alçak,
   1,4 sn yükselir; aynalı haritada da aynı). Birbirine değen `A` kareleri bir havuzdur, suyu düz durur: yüksekte en üst karesine
@@ -116,7 +121,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   (yoksa su havada asılı durur). İki yönlü kullan: yüksek suda kıyının dibinden (2 karo içinde katı kenar) sıçrayarak yüksek taşa (yalnız suyla erişilen taş
   duvardan en az 8 karo uzak olsun: her duvar tırmanılır), alçak suda dipten ve mağara ağzından yürü (yüksekte dalınır).
   Dipte duran oyuncu boğulmaz: su altı süresi (~3,8 sn) nefesten kısa. Uyarı: değişimden 0,9 sn önce varılacak çizgide köpük
-  yanıp söner (render `drawTide`, saat ara değerlenir) ve havuza 14 karo yakın oyuncuya ses (`tideUp` / `tideDown`). Düzenleyicide
+  yanıp söner (`mechDraw.ts` `drawTidePools`, saat ara değerlenir) ve havuza 14 karo yakın oyuncuya ses (`tideUp` / `tideDown`). Düzenleyicide
   de karo (`A`). Mersin bütün Sinir Bozucu fiziklerinde kanıtlı (RAGE_PROVEN); Kovalamaca'da köpek gelgit havuzunun başında bekler. Çözücü yakındaki gelgitin evresini durum sayar; geniş havuz aramayı
   yavaşlatır, havuzu dar tut.
 - `{` `}` ritim blokları (`sim.ts` RHYTHM): saate bağlı iki takım, 1,6 sn'de bir yer değiştirir, kaybolmadan 0,45 sn önce yanıp söner;
@@ -128,7 +133,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - `;` şelale (Kastamonu; `sim.ts` WATERFALL, FALLS): termalin tersi, saate bağlı değil. Fizikte boşluk; gövdesinin ortası içinde
   olan oyuncunun yerçekimi ×1,8, yukarı giderken ×2 (zıplama ~yarıya iner: ~50 → ~25 px), düşüş sınırı ×1,6 (480 px/sn). Islak kaya:
   içindeyken duvarda kayılmaz, duvardan sekilmez. Yatay hareket ve dash serbest (yatay dash şelalede itilmez). Girişte `splash`
-  olayı (su şırıltısı + iki çan damlası, damla parçacıkları). Ölçü (`tests/mechanics.test.ts` "şelale"): zorunlu yolda şelale en çok
+  olayı (su şırıltısı + iki çan damlası, damla parçacıkları). Ölçü (`tests/mechanics*.test.ts` "şelale"): zorunlu yolda şelale en çok
   3 karo geniş; altı öldüren boşluksa koşarak atlanan en çok 2 karo (zayıf oyuncu da geçer), 3 karo zıpla + yatay dash ister
   (Orta/Zor; dash'e pencere geniş). Dibine genellikle havuz (`W`): içine düşen yüzer, havuzun içinde şelale itmez ama yüzeyde
   sıçrayan şelaleye girip geri düşer; havuz şelalenin en az bir yanında 2+ karo taşsın, kıyıya şelalenin dışından çıkılsın.
@@ -138,15 +143,15 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - `V` yükselen hava (Balıkesir; `sim.ts` LIFT, THERMAL): fizikte boşluk; gövdesinin ortası içinde olan oyuncu yerçekimi yerine
   yukarı itilir (en çok 170 px/sn), sütunun tepesinde asılı kalır, oradan yana atlar; aşağı basan iner (çözücü aşağı basmaz:
   yana çıkar). Termalin en üst `V` satırı, inilecek taşın üstündeki yürüme satırından en az bir satır yukarıda olsun
-  (`tests/mechanics.test.ts` "yükselen hava"). Termalde dash yenilenmez. Çözücü termalin içinde de dallanır (`p.lift`);
+  (`tests/mechanics*.test.ts` "yükselen hava"). Termalde dash yenilenmez. Çözücü termalin içinde de dallanır (`p.lift`);
   köpek termalin çevresinde oturur. Çizimi `render.ts` `drawLift` (yukarı akan çizgiler, tüy ve yaprak, dalgalı tepe).
 - `Z` donan su (Elazığ; `sim.ts` FROST, FROST_CYCLE): saate bağlı, saat 0'da buz; 2,4 sn buz (ICE: katı, kaygan), 2,4 sn derin su
   (yüzülür, nefes kuralı). Bütün `Z` aynı anda döner; değişmeden 0,7 sn önce buz çatlar, su kırağılanır (`drawFrost`), yakındaki
   oyuncuya ses (`freeze` / `thaw`). Donma anında oyuncunun içindeki karo çıkana dek su kalır (`frostHold`). Buz altında en çok
   2,4 sn beklenir (nefesten kısa). `tile()` karonun o anki hâlini verir, ham hâli `isFrost()`; zemin önbelleğine girmez
   (`terrainDraw.ts` `tileOf`). Hatıra, pul, nazarı `Z`nin içine koyma (W ya da hava). Çözücü yakındaki evreyi durum sayar.
-  Çözücünün anlık görüntüsü `frostHold`'u taşımaz (`rhythmHold` gibi): donan suya bitişik gizli cep ya da çıkış ağzı yapma; donma anında
-  suyun içindeki oyuncu yanlış izlenir (4 Aralık 2026, Hakkari: nazarın ağzı göle bakınca verify-enemies "çözücü yol bulamadı" dedi).
+  Çözücünün anlık görüntüsü `frostHold` ve `frostLast`'ı taşır (22 Aralık 2026, Stokholm: taşımazken önceki dalın buzu görünüyor,
+  verify-enemies açık haritaya "çözücü yol bulamadı" diyordu). `rhythmHold` hâlâ taşınmaz (yukarıda).
 - Derin suda nefes (`sim.ts` AIR, 6 sn): başı `W` içindeyken azalır, sudan çıkınca dolar, biterse boğulur (`drown` olayı).
   Son üç saniyede her saniye `breath` olayı (ses, titreşim, kabarcık, ilkinde "yüzeye çık" sözü); başın üstünde kabarcık
   simgeli çubuk (son 2,5 sn kırmızı, içinde kalan saniye, ekran kenarı mavi nabız: `render.ts` `drawBreath`); boğulunca
@@ -215,9 +220,9 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   bunda başlar) ve Gölge (realm 1). Güneş taşı yalnız Gün'de, gölge taşı yalnız Gölge'de katıdır; öbür evrende hayalettir. Gövde ortası
   kapının karesine girince bütün haritanın evreni döner, çıkana dek yeniden dönmez (`Player.realmLock`); geçişte gövdeye taş gelecekse
   dönmez (kapının bir karo çevresine evren taşı koyma). Bayrak alınan andaki evren saklanır (`cpRealm`), ölünce o evrende doğulur:
-  bayrağı o evrende güvenli yere koy. Gölge Evreni'nde ekran mora çalar (`render.ts` `drawRealmTint`, ön tamponda tek dolgu). Çözücü evreni
+  bayrağı o evrende güvenli yere koy. Gölge Evreni'nde ekran mora çalar (`render.ts` `drawFront`, ön tamponda tek dolgu). Çözücü evreni
   ve kapı kilidini anahtarda sayar, kapıdan geçince dal açar. Kimse sıkışmaz: her evrende oyuncunun bir çıkışı olsun.
-  **Kapı tek karodur** (21 Aralık 2026, kullanıcı: "üst üste gece gündüz çeviren küre tekli olsun"): yürünen satıra tek `0` yaz (gövde ortası o kareye girer); üst üste iki kapı yazma (`tests/mechanics.test.ts` "evren kapısı tek karodur", şehirler ve parkurlar).
+  **Kapı tek karodur** (21 Aralık 2026, kullanıcı: "üst üste gece gündüz çeviren küre tekli olsun"): yürünen satıra tek `0` yaz (gövde ortası o kareye girer); üst üste iki kapı yazma (`tests/mechanics*.test.ts` "evren kapısı tek karodur", şehirler ve parkurlar).
   Tepeye dayanan evren taşı duvarı (o evrende katıyken) göğe uzanır, üstünden tırmanılmaz. Dash'li zıplayış düz zeminde 8 karo
   aşar: yanlış evrende atlanmasın istenen evren taşı tarlasında iki katı nokta arası en az 9 karo olsun.
 - `-` kanal teknesi ve `/` tramvay (Avrupa Defteri: Amsterdam, Paris'in Seine kıyısı / Prag, Viyana; `sim.ts` VEHICLE,
@@ -230,7 +235,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   durağına döner (yolun ortasında inilirse de); dönen araca binen durakta yeniden kalkar. Ölünce bütün araçlar durağa döner.
   Tekne: suyun **en üst satırına** yaz, altı `W` (karoları ve hattın ucundaki `|` su olur); güverte su yüzünün 3 px üstünde.
   Tramvay: sokağın (zeminin) bir üst satırına yaz; güverte sokaktan 10 px yukarıda (üstüne zıplanarak binilir, yürüyerek
-  değil); çizim hattın boyunca havai tel, iki uçta direk ve rayı da çizer. Ölçü (`tests/mechanics.test.ts` "binilen araç"):
+  değil); çizim hattın boyunca havai tel, iki uçta direk ve rayı da çizer. Ölçü (`tests/mechanics*.test.ts` "binilen araç"):
   hat en çok **30 karo** (en uzun yolculuk ~7,5 sn, dönüş ~5 sn); güvertenin üstünde hattın boyunca **2 karo** boş (tabela,
   kişi, köprü, tavan yok: üstündeki taşa çarparsa araçtan kayar). Teknenin iki ucundaki kıyı (`#`) teknenin satırındadır:
   kıyının üst yüzü güvertenin 1 px üstü, yürüyerek inilir; tramvaydan sokağa 10 px inilir. Zorunlu yol olabilir (çözücü
@@ -287,7 +292,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   bırakılır), inmemiş karo boşluktur. Yanında kimse kalmayınca `stay` (2,5 sn) bekler, son `rattle` (0,6 sn) tıngırdar ve 80 px/sn
   ile toplanır; asılı olan ya da altında duran varken toplanmaz. Ölünce bütün merdivenler toplanır; hâl anlık görüntüde
   (`Snapshot.ladders`), çözücü yakındaki merdivenin inik boyunu ve bekleme süresini durum sayar (`solver.ts` `ladderKey`, kaba
-  dilimler: merdivenli parça yavaş çözülür, parça başına bir iki merdiven yeter). Ölçü (`tests/mechanics.test.ts` "yangın
+  dilimler: merdivenli parça yavaş çözülür, parça başına bir iki merdiven yeter). Ölçü (`tests/mechanics*.test.ts` "yangın
   merdiveni"): inik merdivenin alt ucu yürüme satırının **en çok 2 karo** üstünde (zıplayan tutunur), toplanık hâlinin alt ucu
   **en az 4 karo** üstünde (inmeden tutunulmaz: merdivenin anlamı bu), sütunu boyunca katı karo yok. Merdivenin üst ucunun
   yanına sahanlık (`=`) koy: tırmanan oraya çıkar. Hatıra, pul, nazarı merdivenin sütununa koyma. Çizim `enemyDraw.ts`
@@ -301,7 +306,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   gerilmişken (gıcırtıdan sonraki 0,5 sn) zıplayan "tam zamanında" ×1,08 (`perfect` olayı). Fırlayan 0,5 sn havada az döner
   (ivme ×0,15) ve tuşu bıraksa da kısa zıplamaya düşmez; sonra hava denetimi normal (karşı yöne basan ~5 karo kısaltır).
   Yön tuşuna basan saldan yürür, **yürüyerek inen fırlamaz** (bambu 0,12 sn'de doğrulur); dash da fırlatmaz. Ölçü (sal zeminden 1
-  karo yukarıda, iniş sal satırının bir altında; `tests/mechanics.test.ts` "bambu yayı"): hemen zıplayış **~4 karo** öte, 3,8
+  karo yukarıda, iniş sal satırının bir altında; `tests/mechanics*.test.ts` "bambu yayı"): hemen zıplayış **~4 karo** öte, 3,8
   yukarı · yarı eğilme (0,4 sn) **~7 karo**, 4,75 yukarı · kendiliğinden fırlayış **~10,5 karo**, 5,7 yukarı, 0,96 sn havada ·
   tam zamanında **~12 karo**, 7 yukarı. Bambunun önündeki ölümcül çukur **en çok 9 karo** (beklemek yeter, öğretici), **10-11
   karo** tam zamanında zıplayış ister (Zor); 12'den geniş koyma. Kısa sıçrama için öndeki iniş 4-7 karoda olsun. Atış yayının
@@ -346,7 +351,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   ####   ##########    r+1   ← alt istasyon zemini (kabin güvertesi bunun üstünde), arada 3 sütun uçurum: örnek yalnız yazımı gösterir, gerçek haritada fünikiyi zorunlu kılmak için aralığı 9+ karo yap
   ```
   Kabin satırı r ise güverte (r+1) satırının üstü (zemin satırı); `İ` (r-k) satırında ve k sütun sağındaysa üst istasyonun zemini (r-k+1) satırıdır
-  ve bloğun sol yüzü `İ`nin sütunu + (kabin karo sayısı - 1) olur (örnekte k = 4, blok 7. sütunda). Bu örnek `tests/mechanics.test.ts` "funicular" bloğunda çözücüyle geçilir.
+  ve bloğun sol yüzü `İ`nin sütunu + (kabin karo sayısı - 1) olur (örnekte k = 4, blok 7. sütunda). Bu örnek `tests/mechanics*.test.ts` "funicular" bloğunda çözücüyle geçilir.
   **Döngü:** durakta bekler → üstüne (oyuncu ya da eş) inilince `funiBell` ve **0,8 sn** kalkış sayacı (üstünde kimse kalmazsa sayaç
   sıfırlanır: yoldan geçen göndermez) → her eksende **64 px/sn** (köşegende ~90; 10 karo = 2,5 sn) hattın sonuna gider, en az 1 sn
   bekler → yolcusuz **2,5 sn** kalınca **96 px/sn** evine döner (yolda binen evine kadar taşınır). Yolculuğun ortasında inilirse kabin
@@ -384,7 +389,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   halatın süpürdüğü sektör (askıdan yarıçap uzunluk, ±54°) ve asılı gövde (14 px) boş olsun; iniş platformunun üstü tutamağın en yüksek yerinden (uzunluk×0,41
   aşağıda) alçak olmasın. **Halat zeminin altına sarkmaz** (21 Aralık 2026, kullanıcı: Porto'nun 9 karoluk halatı "çok uzun diye tutunulmuyor"): tutamağın geçtiği her zeminin
   üstü, halatın en alt noktasında asılı gövdenin ayağının altında kalır; yoksa kenardan uzanınca asılı gövde taşa girer ve tutunma reddedilir. Askıyı yukarı al ya da halatı kısalt
-  (askı noktası ile kalkış platformunun üstü arası en az uzunluk + 15 px; `tests/mechanics.test.ts` "every city rope" bütün şehirlerde denetler, tutamağın en yükseğinin üstündeki taş duvar sayılır). **Çözücü:** `canBranch` asılı durumu (`hang` 4) dal sayar; halatın evresi yakında (uzunluk + 12 karo) 1/20'lik dilimlerle anahtara girer
+  (askı noktası ile kalkış platformunun üstü arası en az uzunluk + 15 px; `tests/mechanics*.test.ts` "every city rope" bütün şehirlerde denetler, tutamağın en yükseğinin üstündeki taş duvar sayılır). **Çözücü:** `canBranch` asılı durumu (`hang` 4) dal sayar; halatın evresi yakında (uzunluk + 12 karo) 1/20'lik dilimlerle anahtara girer
   (`solver.ts` `swingKey`, halat yokken boş); zıplama zamanı ~0,1 sn ızgarasında denenir (bekleme makrosu 0,3 sn + zıplama gecikmeleri). Halatlı parça yavaşsa
   halat sayısını azalt (parçada bir iki halat). Köpek halatın çevresinde oturur. Çizim `enemyDraw.ts` `drawSwingRope` (`render.ts` `drawSwingsHD`: hasır halat,
   tavan askısı, ahşap tutamak; halat ara değerli saatten çizilir: titremez); ipuçları: sallanma aralığı soluk noktalar, tutulabilen alan (nabız atan halka,
@@ -401,7 +406,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   yeniden çevirir; aynanın üstünde durmak ya da yürüyüp geçmek çevirmez; eş de çevirir, sandık çevirmez. Işın çevirme anında yeniden hesaplanır
   (yol önceden izlenir, yalnız ayna dönünce tazelenir; çeyrek dönüş çizimi 0,2 sn sürer, fizik anlıktır). `turnMirror` testlerde doğrudan çağrılır.
   **Kapı-alıcı bağı:** her kapı karosu, **en yakın alıcıya** (Manhattan karo uzaklığı; eşitlikte soldaki, sonra üstteki) bağlanır; alıcısı olmayan kapı hiç açılmaz
-  (yazım hatası olur: her kapı grubunu çözücüyle kanıtla, `tests/mechanics.test.ts`'teki gibi). Alıcı yanıkken kapıları açık, ışın kesilince kapalı;
+  (yazım hatası olur: her kapı grubunu çözücüyle kanıtla, `tests/mechanics*.test.ts`'teki gibi). Alıcı yanıkken kapıları açık, ışın kesilince kapalı;
   kapıda duran oyuncu/eş/sandık varsa kapı onlar çıkana dek açık kalır (kimse ezilmez). **Kayıt:** ayna durumu bayrakla saklanır (düğme gibi): ölünce
   son bayraktaki hâle, bayraksızsa yazılı hâle dönülür; meydan kapısından geçince yazılı hâle sıfırlanır.
   **Yazım kuralları (tasarımcı):** (1) ayna yürünen zemine oturur (tek bir `ñ`/`Ñ` karosu, zeminle aynı satırda ya da en çok 2 karo yüksekte), üstündeki 2 karo boş olsun
@@ -409,7 +414,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   kapatır (kaçarak geçilmez kuralı; boş yukarıdan zıplanmaz); (4) alıcı ışını **görünür** bir yoldan alır (ayna ile alıcı arasında taş olmasın; ışın çizilir, ipucu ışının
   kendisidir); (5) en yakın alıcı kuralı yüzünden bir parçada kapı sütunu **kendi alıcısına** başka alıcıdan daha yakın dursun (iki alıcıyı kapıya eşit uzaklıkta koyma);
   (6) alıcı ışının gerçekten varabileceği bir yere konur (taşla kapalı kovuğa koyma: çözülemez).
-  **Örnek** (`tests/mechanics.test.ts` "light beam"; 40 sütun, zemin 11. satırdan, çözücü ayna ile çözer, aynasız çözemez):
+  **Örnek** (`tests/mechanics*.test.ts` "light beam"; 40 sütun, zemin 11. satırdan, çözücü ayna ile çözer, aynasız çözemez):
   ```
   satır 3          Ü           Ä          ← alıcı (10,3); kapı sütunu x = 20, satır 0-10 (tepeye dek)
   satır 4-9                    Ä
@@ -436,7 +441,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   sesiyle **0,6 sn** gıcırdar (çizim titrer, aşağı oklar) ve yarı yatar (alt yarı ağırlığı taşıyıp 1 karo alçalır; karşı yarıdakiler 1 karo kalkar, fırlatılmaz); yarıdan inen önce iptal eder.
   (3) **Sandık ağır:** alçak yarıda duran sandık yumuşak yatışı engeller (sert iniş yine yatırır). (4) Yarıya kalkan biri tavana/taşa girecekse **yatış bekler** (kimse sıkışmaz).
   **Kayıt:** durum bayrakla saklanır; ölünce son bayraktaki hâle, bayraksızsa yazılı hâle döner; meydan kapısından geçince yazılıya sıfırlanır.
-  **Örnek** (`tests/mechanics.test.ts` "seesaw"; kenardan düşüp yüksek yarıya sert inmek 11 karo boşluğu aşar; tahterevallisiz çözülmez (tahta hem basamak hem fırlatma verir); satır numaraları testteki gibi):
+  **Örnek** (`tests/mechanics*.test.ts` "seesaw"; kenardan düşüp yüksek yarıya sert inmek 11 karo boşluğu aşar; tahterevallisiz çözülmez (tahta hem basamak hem fırlatma verir); satır numaraları testteki gibi):
   ```
    8   P
    9 ###########
@@ -453,6 +458,39 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   gerektiren yer kurma. **Çözücü:** yakındaki (20 sütun) tahterevallinin alçak yarısı ve gıcırtı sayacı (0,15 sn dilimli) durumun parçasıdır (`solver.ts` `seeKey`, tahterevalli yokken boş);
   düşme makroları yarıya sert inip fırlamayı kendiliğinden dener. **Maliyet:** bir tahterevalli ~5 genişletme / 0,2 sn (ölçüm); parçada **en çok 2**, haritada 4'ü geçme; art arda
   zincirleme (fırlat→öbür tahterevalli) en çok 2. `challenge.ts`: dayanak `ï` `Ï` zamanlama karosu sayılır (tür olarak ikisi ayrı), tahta `ë` ve ışık parçaları (`Ş Ğ ñ Ñ Ü Ä`) engel sayılır (düz yol bozar, zamanlama karosu sayılmaz). Çizim `beamDraw.ts` `drawSeesaw` (iki düz tahta hafif eğik, tahta payandası, taş dayanak, menteşe; titreme ve oturma), ses `seesaw` / `seesawCreak`.
+- `â` terazi (21 Aralık 2026; `sim.ts` SCALE, `World.scales`; `tests/mechanicsTerazi.test.ts`): bir satırda bitişik `â` tek kefe (2-3 karo), yalnız üstünden basılır.
+  Aynı satırdaki kefeler soldan sağa **ikişer** eşleşir (araları en çok 20 karo); eşi olmayan kefe kımıldamaz. Üstünde durulan kefe 40 px/sn iner, eşi aynı kadar çıkar,
+  en çok **4 karo** (1,6 sn); boşalınca 13 px/sn ile dengeye döner (tam inmişten ~5 sn; ilk 1,5 sn'de yalnız 1,2 karo). Kefe zemine, dikene, suya ya da tavana (1 karo pay) gelince ikisi
+  de durur: tam yol için A'nın altında 4, B'nin üstünde 5 boş satır bırak. Sona ~0,5 sn kala zincir gıcırdar, kefe titrer. Ölünce denge. Co-op'ta iki kefe de doluyken denge.
+  **Kullanım:** A'yı çukura batır → aradaki basamaktan (dengedeki satırda `==`) ~2 sn içinde B'ye in → batmadan zıpla. **Ölçü:** zıplayış 3,1, zıplayış + dash 6,1 karo yükselir;
+  dengedeki kefeden de yetişilen yer teraziyi gereksiz kılar. Yalnız teraziyle varılsın istenen sahanlık denge satırından **7 karo** yukarıda (yükselmiş B'den ~8 karoya dek yetişilir) ve
+  altı oyuk olsun: yere inen duvar tırmanılır, terazi atlanır. Sandık kefede durmaz (içinden düşer). **Çözücü:** fark 16 px'lik dilimlerle anahtarda (`balanceKey`, 20 sütun yakında); batık terazi aramada öne geçer (`tilt`), kefenin altı güvenli geniş zemin olursa yine uzar: altını diken ya da su yap;
+  parçada en çok 1, haritada 3 terazi; teraziyi ritim ya da ikinci saatli mekanikle aynı 20 sütunda çarpıştırma.
+- `û` `Û` nefes bacası (21 Aralık 2026; `sim.ts` BREATH, `breathPhase`; `tests/mechanicsNefes.test.ts`): duvarların iç yüzü 2 sn açık (boşluk), 2 sn kapalı (katı). **Yazım:** her satıra
+  `#û   Û#` (arada 3 boş karo): açıklık **5 ↔ 3**; kapalıyken her basış baca sekmesi (2 sn'de 20 karoya dek), açıkken havadan sekilmez, yalnız duvara değince sekilir. `#û  Û#` (2 boş) 4 ↔ 2
+  kolay hâlidir: iki hâlde de her basış seker. Faz `û` sütunundan: **sütun mod 4** saniye ileri (0: önce 2 sn açık; 2: kapalı başlar); art arda bacaların `û` sütunu farklı kalan versin.
+  Kapanmadan **0,7 sn** önce yüzler titrer, ışıldar, soluk sesi gelir; varacakları yer hep kesik çizgiyle görünür. Kimseyi ezmez: içindeki karo boş kalır, yolcu ortaya itilir (bayraktan
+  doğan da); yine de bayrak, tabela, kişi yüz sütununa konmaz. Kapalı yüzün üstünde durulur, açılınca düşülür: tepedeki çıkış basamağı sabit taş olsun. Duvarlar tırmanıldığı için baca tek
+  başına kapı değildir: açıkken düşülen yere diken değil güvenli dip ya da zaman baskısı koy; yüzler arkasında duvar olmadan asılıysa yalnız kapalıyken tırmanılır (gerçek kapı).
+  **Çözücü:** 10 sütun yakındayken yarım saniyelik evre (8 dilim) anahtarda; sekme makroları kendiliğinden tırmanır. `challenge.ts`: `â û Û` zamanlama, kapalı açıklığı 1-3 olan yüzler baca sayılır.
+- `é` `É` nöbet taşı (21 Aralık 2026; `sim.ts` GUARD_A): saat yok, tek bit dünya durumu. Başta `é` katı, `É` çerçeve; oyuncunun (co-op'ta ikisinin de) HER
+  zıplayışı ikisini değiştirir. **Sayar:** yer, duvar, baca sekmesi, kanat halkası, halat / uçurtma / sarkaçtan zıplayarak bırakış. **Saymaz:** kulaç, yay, bambu, tahterevalli,
+  teleferikten bırakış, dash, düşmana basış. Değişim zıplamanın ilk adımında: basılan taş ayağın altından gider, yerinde zıplayan aynı taşa inemez. Uyarı taşın
+  kendisidir (dolu / çerçeve hep görünür), saatli uyarı yoktur. Katılaşan karo gövdenin (oyuncu, eş, sandık) içindeyse çıkana dek boştur. Doğunca ve meydan kapısından geçince
+  `é` katı başlar: bayrak olağan zeminde dursun (`É` üstünde olmaz), bayraktan sonraki dizi "sıfır zıplayış"tan da çözülsün.
+  **Ölçü:** olağan zeminde herkes yerinde zıplayıp sayıyı düzeltir; bulmaca zeminin bittiği yerde başlar. Diziyi taştan taşa `é É é` diye değişmeli kur (aynı takımdan iki taş art arda
+  geçilmez); aralık en çok 3 karo. Atlanmasın istenen taşta iki katı nokta arası en az 9 karo. Sayıyı değiştiren araçlar: aradaki tek yönlü tahta (fazladan zıplayış), yay ya da bambu
+  (saymadan geçiş), baca (kaç sekme?), çifte taş (`éÉ` yan yana). Bacanın duvarını nöbet taşından yapma: her sekişte duvar kaybolur. Perde olarak (tepeye dek sütun) zeminde tek başına bulmaca değildir
+  (yerinde bir zıplayış açar). **Çözücü:** 24 sütun yakında nöbet taşı varken durum bir bit büyür; ucuz (iki taşlık çukur ~5 açılım). Köpek çevresinde oturur. Çizim `guardDraw.ts`, ses `guardFlip`.
+- `ß` çan, `Š` çan kapısı, `ø` ipucu panosu (21 Aralık 2026; `game/chimes.ts`, `sim.ts` `chimeBody`): bir pano bir bulmacadır ve **3 ya da 4 çan** ister. Çan ve bitişik `Š` kümesi en yakın
+  panoya bağlanır (yatay + dikey karo). Çanın biçimi grupta soldan sağa yerinden gelir (daire, kare, üçgen, yıldız); doğru sırayı **panonun genişliği** seçer (soldan sağa çan numarası, 1 en soldaki):
+  üç çan `ø` 3-1-2, `øø` 2-3-1, `øøø` 2-1-3, `øøøø` 1-3-2; dört çan `ø` 2-4-1-3, `øø` 3-1-4-2, `øøø` 4-2-1-3, `øøøø` 1-4-2-3. Aynada aynı çan aynı biçimdir. Dokunmak yeter; yanlış çan ilerlemeyi siler, öldürmez;
+  yanan çan yeniden çalınca bozmaz; çanda durmak bir kez sayar. Kapı bir kez açılınca ölünce de açık kalır; yarım dizi doğunca sıfırlanır.
+  **Ölçü:** dokunma çizilen gövdeyledir (26 px): zeminin 1. ve 2. satırındaki çana yürüyen değer (yanlışsa üstünden atlanır), 3. ve 4. satırdakine zıplayan değer. Çanlar arası en az 3 karo, her yanlış çanın
+  altından ya da üstünden değmeden geçilebilsin. Pano zeminin 2-4 karo üstünde, çevresi 2'şer karo boş; çizimi 3-4 karo geniş, karolarının ortasına oturur. Panoyu çanlardan önce, yolda göster; iki
+  bulmacada kapı genelde kendi panosundan uzaktadır: ikinci panoyu birinci kapıdan, birinci panonun o kapıya uzaklığından daha uzağa koy (yoksa kapı ikinciye bağlanır). Kapı tepeye dek. Eksik bulmacayı `tasarim-denetim` ve `tests/mechanicsCan.test.ts` söyler.
+  **Çözücü:** 32 sütun yakındaki bulmacanın ilerlemesi (0-4) ve açık kapı durum sayılır: çanların olduğu odada arama ~4 katına çıkar; parçada bir, haritada en çok 3 bulmaca. Pano okunmadan deneyerek de çözülür (3 çanda en çok birkaç
+  deneme): asıl zorluğu çanlara ulaşma yolundan kur (nöbet taşı, halat, ritim). `challenge.ts`: `é É` zamanlama karosu, `ß Š ø` engel sayılır.
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
   itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya
@@ -496,16 +534,16 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 
 ## Zorlu bölüm ve baca sekmesi (15 Aralık 2026, kullanıcı; kalıcı)
 
-- **Yeni her bölüm zorludur.** Zor ya da Çok Zor etiketli; her parça bir zamanlama fikrini önce güvenli yerde öğretir, sonra sınar:
+- **Yeni her bölüm zorludur.** Çok Zor etiketli (sayılar aşağıda "Çok zor kademe"); her parça bir zamanlama fikrini önce güvenli yerde öğretir, sonra sınar:
   üst üste tam zamanında zıplama, bacada duvardan duvara sekme, hareketli platformda doğru an, okların ritmi, çatlak taştan
-  kopmadan geçmek. `game/challenge.ts` sayar (`ZORLU_MIN`, 16 Aralık 2026'da sıkılaştı): en az 4 baca (en az 4 karo yüksek, içi 1-3
+  kopmadan geçmek. `game/challenge.ts` sayar (`ZORLU_MIN`, eski zorlu şehirler): en az 4 baca (en az 4 karo yüksek, içi 1-3
   karo geniş, iki yanı `#`), 24 zamanlama karosu (`M N X > < [ ] _ - / , ç ş ı ğ ü \` Y H J { }`), bunların en az 5 farklı türü, ve
   başlangıçtan 24 sütun sonra meydan kapısına dek en çok 30 sütun engelsiz düz yol (`calm`: sütunda zamanlama karosu, diken, su,
   halka, yay, düşman, halat, bant, kapı yoksa ve altında zemin varsa düz sayılır). `city-check` düz yolun başladığı sütunu yazar.
   Ölçüt yalnız alt sınırdır: tek diken serpiştirmek yetmez, her engel oynanışa bir şey katsın. `new-city.ts` yeni şehri `ZORLU`'ya ekler; `city-check` ve `tests/sim.test.ts` denetler.
   Zorluk adil kalır: kıl payı ya da kör atlayış yok, zayıf oyuncu botu geçer.
 - **Baca sekmesi** (`CHIMNEY` sim.ts): iki duvar arası en çok 4 karo; havada zıplama basılınca (18 Aralık 2026'dan beri aralığın her yerinde: eskiden yalnız yakın duvar 18 px içindeyse, 4 karo baca ortasında basış yutuluyordu) yakın duvarın ters yanına
-  duvara değmeden sekilir; bacada duvara değerken de hep karşıya sekilir, aynı duvara tırmanma sekmesi yok (yön tuşu yok, `PHYS.wallJumpVX`, yukarı `CHIMNEY.vy`); 21 Aralık 2026'dan beri duvara değerek sekilse de yukarı hız `CHIMNEY.vy` (eskiden duvara değince `PHYS.wallJumpVY`, sekmeler 2,4/2,5 karo değişiyordu: her sekiş aynı yükseltir, `tests/mechanics.test.ts` "bacada her sekiş aynı yükseltir"; çizimde duvara yapışma pozu ancak sekmeden 0,4 sn sonra, `render.ts` `CHIMNEY_CLING`), sekmeler arası `PHYS.wallLock`. Bastıkça ~2,5 karo
+  duvara değmeden sekilir; bacada duvara değerken de hep karşıya sekilir, aynı duvara tırmanma sekmesi yok (yön tuşu yok, `PHYS.wallJumpVX`, yukarı `CHIMNEY.vy`); 21 Aralık 2026'dan beri duvara değerek sekilse de yukarı hız `CHIMNEY.vy` (eskiden duvara değince `PHYS.wallJumpVY`, sekmeler 2,4/2,5 karo değişiyordu: her sekiş aynı yükseltir, `tests/mechanics*.test.ts` "bacada her sekiş aynı yükseltir"; çizimde duvara yapışma pozu ancak sekmeden 0,4 sn sonra, `render.ts` `CHIMNEY_CLING`), sekmeler arası `PHYS.wallLock`. Bastıkça ~2,5 karo
   çıkılır; seyrek basan (0,35 sn) yavaş çıkar. Zamanlama karşı duvara yaklaşırken basmaktır (tampon 0,16 sn tutar). Çizim her sekmede
   parkur hamlesini oynatır (`Player.hop` sayacı → render `hopN`, `heroMoves.ts` `bacaAt`: gidişe yatış, yarı toplanma, ayaklar karşı
   duvara). Tek duvarın dibinde havada zıplama hakkı vermez.
@@ -534,7 +572,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - **Şehir tekdüze olmaz (18 Aralık 2026, kullanıcı).** Her parça başka bir fikir, ritim ve mekân getirir (zemin yüksekliği, dikey/yatay
   akış, iç/dış mekân değişir); aynı kalıp iki parçada, aynı zamanlama dizilimi iki şehirde tekrarlanmaz. Kaplama parçadan parçaya
   değişir (`.claude/rules/cizim.md`).
-- **Altın kısa kalır (18 Aralık 2026, kullanıcı).** `SOLVER_TIME` ≤ 115 sn (en az 6 parçalı uzun şehirde ≤ 140 sn, CLAUDE.md 12. madde), `BOSS_TIME` ≤ 45 sn. Aşan şehirde boş
+- **Altın kısa kalır (18 Aralık 2026, kullanıcı).** Yeni şehirde `SOLVER_TIME` ≤ 140 sn, `BOSS_TIME` ≤ 45 sn. Aşan şehirde boş
   yürüyüşü ve uzun bekleme döngüsünü kısalt ya da boss'un canını/hızını ayarla; madalya çarpanları değişmez.
 - **Binme, tutunma ve fırlatma okunur olmalı (17 Aralık 2026, kullanıcı).** Araç (`-` `/`): güverteyi `VEHICLE.assist` (10 px) içinde
   ıskalayan düşen oyuncu güverteye alınır; aracın üstündeyken zıplayan aracın hızının `VEHICLE.carry` (0,6) katını yanına alır; çizim

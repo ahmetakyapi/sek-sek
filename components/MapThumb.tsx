@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { CITY, LAYER_H, LAYER_W, buildLayers, type Layers } from '@/game/art'
 import type { CityKey } from '@/game/types'
+import { courseArt, type CourseArt } from '@/components/editorScene'
 import { thumbColors } from '@/lib/editorKit'
 import styles from './MapThumb.module.css'
 
@@ -82,11 +83,16 @@ export function CourseScene({ map, city, className = '', look, children, canvasS
     top = Math.max(0, Math.min(rows - 8, (top < 0 ? rows - 8 : top) - 2))
     // Kesitlerde taban bazen sekiz satır kesintisiz taş. İki sıra taş kalsın, kadraj yolun kendisine açılsın.
     let bottom = rows
-    if (slider) while (bottom > top + 8 && /^#+$/.test(map[bottom - 3]) && /^#+$/.test(map[bottom - 2]) && /^#+$/.test(map[bottom - 1])) bottom--
+    while (bottom > top + 8 && /^#+$/.test(map[bottom - 3]) && /^#+$/.test(map[bottom - 2]) && /^#+$/.test(map[bottom - 1])) bottom--
     const start = map.findIndex((r) => r.includes('P'))
     const sx = start < 0 ? 0 : map[start].indexOf('P')
+    // kural önizlemesi: yolcu ve başlangıcı kadrajın öznesi, altta üç sıra zemin yeter
+    if (look && start >= 0) bottom = Math.min(rows, start + 4)
     let previous = ''
     let layers: Layers | undefined
+    let art: CourseArt | undefined
+    let artTile = 0
+    const shown = look?.hiddenSpikes || look?.noFlags ? map.map((r) => (look.hiddenSpikes ? r.replace(/[\^v]/g, ' ') : r).replace(look.noFlags ? /F/g : /(?!)/, ' ')) : map
     const draw = () => {
       const c = cv.getContext('2d')
       const W = el.clientWidth
@@ -122,19 +128,19 @@ export function CourseScene({ map, city, className = '', look, children, canvasS
       const frame = (v: number) => {
         const t = Math.max(H / v, W / cols)
         const span = Math.max(0, cols - W / t)
-        const x0 = slider ? span * slider.valueAsNumber / 100 : Math.max(0, Math.min(span, sx - 3))
+        const x0 = slider ? span * slider.valueAsNumber / 100 : Math.max(0, Math.min(span, sx - (look ? 4 : 3)))
         return { t, x0, x1: Math.min(cols, x0 + Math.ceil(W / t)) }
       }
       // Sürüklerken ölçek sabit, sabit kartlarda yalnız görünecek parça ölçülür.
       let vis = bottom - top
       if (!slider) {
-        vis = Math.min(13, rows - top)
+        vis = look ? 10 : Math.min(13, bottom - top)
         const w0 = frame(vis)
         let topW = rows
-        for (let y = 0; y < rows && topW === rows; y++) if (map[y].slice(Math.floor(w0.x0), w0.x1).trim() !== '') topW = y
-        vis = Math.max(vis, Math.min(rows - top, rows - topW + 2))
+        for (let y = 0; !look && y < rows && topW === rows; y++) if (map[y].slice(Math.floor(w0.x0), w0.x1).trim() !== '') topW = y
+        vis = Math.max(vis, Math.min(bottom - top, bottom - topW + 2))
       }
-      const { t: tile, x0, x1 } = frame(vis)
+      const { t: tile, x0 } = frame(vis)
       if (slider) {
         const visible = Math.min(1, W / (cols * tile))
         slider.hidden = visible > 0.995
@@ -155,127 +161,35 @@ export function CourseScene({ map, city, className = '', look, children, canvasS
       c.globalAlpha = 1
       c.fillStyle = 'rgba(12,20,43,.10)'
       c.fillRect(0, 0, W, H)
-      // karolar
-      const solid = (ch: string | undefined) => ch === '#' || ch === 'I' || ch === 'i' || ch === 'X' || ch === '%'
-      const rect = (x: number, y: number, w: number, h: number, col: string) => {
-        c.fillStyle = col
-        c.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h))
+      // karolar, canlılar ve yolcu: oyunun kendi çizimi
+      const tileDev = tile * dpr
+      if (!art || artTile !== tileDev) {
+        art = courseArt(shown, city, tileDev)
+        artTile = tileDev
       }
-      for (let y = 0; y < rows; y++)
-        for (let x = Math.max(0, Math.floor(x0) - 1); x < Math.min(cols, x1 + 1); x++) {
-          const ch = map[y][x]
-          const px = ox + x * tile
-          const py = oy + y * tile
-          if (ch === ' ' || py > H || py < -tile * 2 || px > W) continue
-          // Hayalet Zemin: yolcudan uzaklaştıkça karolar sise karışır
-          c.globalAlpha = look?.ghost ? Math.max(0.06, 1 - Math.abs(x - sx) / 9) : 1
-          if (look?.hiddenSpikes && (ch === '^' || ch === 'v')) continue
-          if (look?.noFlags && ch === 'F') continue
-          if (solid(ch)) {
-            const topEdge = !solid(map[y - 1]?.[x])
-            rect(px, py, tile, tile, ch === 'I' ? p.water[2] : ch === 'X' ? p.tileDark : p.tile)
-            if (tile >= 4) {
-              rect(px, py, tile, tile * 0.24, (x * 3 + y) % 5 === 0 ? 'rgba(255,235,179,.15)' : 'rgba(255,235,179,.07)')
-              rect(px + tile * 0.74, py + tile * 0.22, tile * 0.26, tile * 0.78, 'rgba(12,20,43,.16)')
-            }
-            if (topEdge) {
-              rect(px, py, tile, Math.max(1, tile * 0.3), ch === 'i' ? '#2896be' : p.tileTop)
-              rect(px, py + tile * 0.3, tile, Math.max(1, tile * 0.08), 'rgba(12,20,43,.35)')
-            }
-          } else if (ch === '=' || ch === 'M' || ch === 'N' || ch === 'B' || ch === 'O' || ch === 'H' || ch === 'J') rect(px, py, tile, tile * 0.32, p.plank)
-          else if (ch === '^' || ch === 'v') {
-            c.fillStyle = p.spike[0]
-            c.beginPath()
-            const up = ch === '^'
-            c.moveTo(px, up ? py + tile : py)
-            c.lineTo(px + tile / 2, up ? py + tile * 0.25 : py + tile * 0.75)
-            c.lineTo(px + tile, up ? py + tile : py)
-            c.fill()
-          } else if (ch === '~') rect(px, py + tile * 0.25, tile, tile * 0.75, p.water[0])
-          else if ('WAZ'.includes(ch)) rect(px, py, tile, tile, ch === 'Z' ? '#a2dfea' : '#3fa9b8')
-          else if ('1230'.includes(ch)) {
-            c.beginPath()
-            c.ellipse(px + tile * .5, py + tile * .2, tile * .55, tile, 0, 0, Math.PI * 2)
-            c.fillStyle = '#382f63'
-            c.fill()
-            c.lineWidth = Math.max(1, tile * .22)
-            c.strokeStyle = ch === '0' ? '#b896ff' : ch === '1' ? '#58f4dc' : ch === '2' ? '#ffd177' : '#ff88a5'
-            c.stroke()
-          } else if ('()[]6'.includes(ch)) {
-            rect(px, py, tile, tile, ch === '(' ? '#e7b359' : ch === ')' ? '#8a65c8' : ch === '[' ? '#e1695b' : ch === ']' ? '#15998a' : '#7a628b')
-            rect(px, py, tile, tile * .2, '#ffedc1')
-          } else if ('78'.includes(ch)) {
-            rect(px, py, tile, tile, p.tileDark)
-            rect(px, py, tile, tile * .35, '#7ed9d7')
-            rect(px + tile * (ch === '7' ? .65 : .1), py + tile * .23, tile * .22, tile * .25, '#faf8c0')
-          } else if (ch === 'D') {
-            rect(px, py - tile, tile, 2 * tile, '#583866')
-            rect(px + tile * .3, py - tile * .6, tile * .4, tile * 1.3, '#efad59')
-          } else if (ch === '5' || ch === 'p') {
-            rect(px, py, tile, tile, '#915636')
-            rect(px + tile * .2, py + tile * .2, tile * .6, tile * .6, ch === '5' ? '#ffce6e' : '#d59257')
-          } else if ('4K9*'.includes(ch)) {
-            const ring = ch === '9' || ch === '*'
-            c.beginPath()
-            c.arc(px + tile * .5, py + tile * .5, tile * .52, 0, Math.PI * 2)
-            c.lineWidth = Math.max(1, tile * .2)
-            c.strokeStyle = ch === '*' ? '#9fd8ff' : ch === '9' ? '#94f5b8' : '#f5d68d'
-            if (!ring) {
-              c.fillStyle = ch === '4' ? '#f5f4ff' : '#f2af40'
-              c.fill()
-            }
-            c.stroke()
-          }
-          else if (ch === '{' || ch === '}') rect(px + 1, py + 1, tile - 2, tile - 2, ch === '{' ? '#ff9a7a' : '#5ad6c6')
-          else if (ch === 'L') rect(px + tile * 0.42, py, tile * 0.16, tile, '#c49a5a')
-          else if (ch === 'R') rect(px, py + tile * 0.4, tile, Math.max(1, tile * 0.12), '#8f96a3')
-          else if (ch === 'Y') rect(px + tile * 0.1, py, tile * 0.8, tile * 0.8, '#b8682e')
-          else if ('efhcuxj'.includes(ch) && ch !== ' ') {
-            c.fillStyle = '#ff6b6b'
-            c.beginPath()
-            c.arc(px + tile / 2, py + tile * 0.62, tile * 0.36, 0, Math.PI * 2)
-            c.fill()
-          } else if (ch === 'F') {
-            rect(px + tile * 0.3, py - tile, Math.max(1, tile * 0.12), tile * 2, '#ece6da')
-            rect(px + tile * 0.42, py - tile, tile * 0.5, tile * 0.38, '#e30a17')
-          } else if (ch === 'P') {
-            // Küçük kadrajda da atkı ve mont ayrışsın.
-            rect(px + tile * .23, py + tile * .53, tile * .56, tile * .47, '#14213e')
-            rect(px + tile * .2, py - tile * .15, tile * .6, tile * .84, '#ffcf70')
-            c.fillStyle = '#f0c8a0'
-            c.beginPath()
-            c.arc(px + tile / 2, py - tile * .55, tile * .38, 0, Math.PI * 2)
-            c.fill()
-            if (tile >= 5) {
-              c.fillStyle = '#392641'
-              c.beginPath()
-              c.arc(px + tile * .45, py - tile * .55, tile * .43, Math.PI * .88, Math.PI * 1.98)
-              c.fill()
-              rect(px - tile * .43, py - tile * .1, tile * .68, tile * .19, '#65ddc6')
-            }
-            rect(px + tile * .1, py - tile * .26, tile * .76, tile * .23, '#65ddc6')
-          } else if (ch === 'E') {
-            // çıkış: altın kemerli kapı
-            for (const [width, tint] of [[.64, '#614835'], [.45, '#ffcf70']] as const) {
-              c.beginPath()
-              c.arc(px + tile * .5, py - tile * .36, tile * width, Math.PI, 2 * Math.PI)
-              c.lineTo(px + tile * (.5 + width), py + tile)
-              c.lineTo(px + tile * (.5 - width), py + tile)
-              c.fillStyle = tint
-              c.fill()
-            }
-          }
-          else if (ch === 'T' || ch === 'S') rect(px + tile * 0.25, py + tile * 0.25, tile * 0.5, tile * 0.5, ch === 'T' ? '#ff9a3c' : p.accent)
-          else if (ch === '>' || ch === '<') rect(px, py + tile * 0.3, tile, tile * 0.4, p.tileDark)
-        }
-      c.globalAlpha = 1
+      if (look?.ghost) {
+        // Hayalet Zemin: yolcudan uzaklaştıkça karolar sise karışır
+        const g = document.createElement('canvas')
+        g.width = cv.width
+        g.height = cv.height
+        const gc = g.getContext('2d')!
+        art.draw(gc, x0, bottom - H / tile, g.width, g.height)
+        const at = (ox + (sx + 0.5) * tile) * dpr
+        const fog = gc.createRadialGradient(at, g.height / 2, 0, at, g.height / 2, tileDev * 9)
+        fog.addColorStop(0, '#000')
+        fog.addColorStop(1, 'rgba(0,0,0,.08)')
+        gc.globalCompositeOperation = 'destination-in'
+        gc.fillStyle = fog
+        gc.fillRect(0, 0, g.width, g.height)
+        c.drawImage(g, 0, 0, W, H)
+      } else {
+        art.draw(c, x0, bottom - H / tile, cv.width, cv.height)
+        c.setTransform(dpr, 0, 0, dpr, 0, 0)
+      }
       // yolcunun ekrandaki yeri: önizleme katmanları (karanlıkta ışık, yakın kamera) buraya bakar
       el.style.setProperty('--px', `${(((ox + (sx + 0.5) * tile) / W) * 100).toFixed(1)}%`)
       el.style.setProperty('--py', `${(((oy + ((start < 0 ? 20 : start) - 0.3) * tile) / H) * 100).toFixed(1)}%`)
-      // haritanın sağında kalan alan: son sütunun zemini sürer
-      if (ox + cols * tile < W)
-        for (let y = 0; y < rows; y++)
-          if (solid(map[y][cols - 1])) rect(ox + cols * tile, oy + y * tile, W - ox - cols * tile, tile, !solid(map[y - 1]?.[cols - 1]) ? p.tileTop : p.tile)
+      el.style.setProperty('--ground', `${(((oy + ((start < 0 ? 20 : start) + 1) * tile) / H) * 100).toFixed(1)}%`)
       // alt kenarda hafif koyuluk: kart yazısı ve çerçeveyle karışmasın
       const fade = c.createLinearGradient(0, H * 0.6, 0, H)
       fade.addColorStop(0, 'rgba(12,20,43,0)')

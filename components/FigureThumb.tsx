@@ -3,9 +3,9 @@
 import { useLayoutEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
-import { newPose } from '@/game/heroDraw'
+import { drawHero, gaitInto, newPose } from '@/game/heroDraw'
 import { drawHeroTurn } from '@/game/heroTurn'
-import { idlePose } from '@/game/stance'
+import { idlePose, stanceMoment } from '@/game/stance'
 
 interface ScarfColor {
   color: string
@@ -20,10 +20,11 @@ const pose = newPose()
 /**
  * Küçük, tam boy, önden duran karakter (oyundaki `drawHeroTurn`): üst ve alt rengi birlikte görünür. Tek kare çizilir ve önbelleğe
  * alınır (aynı kılık, atkı ve boyutta yeniden çizilmez); canlı döngü yok, bu yüzden kart ızgarasında ağır değil.
+ * `stance` / `run`: duruş ve koşu tarzı kartı; figür yandan, o duruşun ya da adımın en okunur anında çizilir.
  */
-export default function FigureThumb({ id, kit, scarf, className = '' }: { id: CharacterId; kit: Kit; scarf?: ScarfColor | null; className?: string }) {
+export default function FigureThumb({ id, kit, scarf, stance, run, className = '' }: { id: CharacterId; kit: Kit; scarf?: ScarfColor | null; stance?: string; run?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const key = `${id}|${kitKey(kit)}|${scarf?.color ?? ''}|${scarf?.shade ?? ''}`
+  const key = `${id}|${kitKey(kit)}|${scarf?.color ?? ''}|${scarf?.shade ?? ''}|${stance ?? ''}|${run ?? ''}`
   useLayoutEffect(() => {
     const cv = ref.current
     if (!cv) return
@@ -43,9 +44,16 @@ export default function FigureThumb({ id, kit, scarf, className = '' }: { id: Ch
       hit = document.createElement('canvas')
       hit.width = w
       hit.height = h
-      idlePose(pose, undefined, 0, 0)
-      const size = Math.min(h * 0.98, w * 1.7)
-      drawHeroTurn(hit.getContext('2d')!, id, 'front', pose, w / 2, h * 0.99, size, 0, { acc: kit, scarf: scarf?.color, scarfS: scarf?.shade })
+      const look = { acc: kit, scarf: scarf?.color, scarfS: scarf?.shade }
+      const hc = hit.getContext('2d')!
+      if (stance || run) {
+        if (run) gaitInto(pose, 0.3, 1, run)
+        else idlePose(pose, stance, stanceMoment(stance!), 0.4)
+        drawHero(hc, id, pose, w * 0.5, h * 0.97, Math.min(h * 0.88, w * 1.5), false, 0.3, { ...look, moving: !!run, flow: run ? 0.7 : 0 })
+      } else {
+        idlePose(pose, undefined, 0, 0)
+        drawHeroTurn(hc, id, 'front', pose, w / 2, h * 0.99, Math.min(h * 0.98, w * 1.7), 0, look)
+      }
       frames.set(k, hit)
       while (frames.size > CACHE_MAX) frames.delete(frames.keys().next().value!)
     }

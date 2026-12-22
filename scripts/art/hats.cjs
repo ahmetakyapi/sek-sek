@@ -38,9 +38,9 @@ const wantL = ${JSON.stringify(opt('kilik'))}, wantH = ${JSON.stringify(opt('bas
 const looks = Object.keys(S.LOOKS).filter((k) => !wantL.length || wantL.includes(k))
 const hats = ['yok', ...S.COVERS_HEAD].filter((h) => !wantH.length || wantH.includes(h))
 const side = mode !== 'portre', front = mode !== 'yan'
-const sw = close ? 120 : 92
+const sw = close ? 150 : 92
 const pw = close ? 200 : 116, ph = Math.round(pw * 119 / 100)
-const cellW = (side ? 3 * sw : 0) + (front ? pw + 4 : 0) + 12, rowH = close && front ? ph + 24 : 168
+const cellW = (side ? 3 * sw : 0) + (front ? pw + 4 : 0) + 12, rowH = close && front ? ph + 24 : close ? 190 : 168
 const W = 90 + looks.length * cellW, H = 30 + hats.length * rowH
 const cv = document.getElementById('c'); cv.width = W; cv.height = H
 const c = cv.getContext('2d'); c.fillStyle = '#5a4660'; c.fillRect(0, 0, W, H)
@@ -58,9 +58,9 @@ hats.forEach((h, r) => {
       poses.forEach(([p, mv], j) => {
         const fx = x + 46 + j * sw, fy = y0 + rowH - 8
         if (close) {
-          // baş kırpımı: 118x160 kutuda, karakter 300 px boyunda
+          // baş kırpımı: 148x182 kutuda, karakter 300 px boyunda
           c.save(); c.beginPath(); c.rect(x + j * sw, y0 + 4, sw - 2, rowH - 8); c.clip()
-          S.drawHero(c, k, p, x + j * sw + 66, y0 + 330, 300, false, 0.3 + j * 0.37, { moving: mv, acc })
+          S.drawHero(c, k, p, x + j * sw + 72, y0 + 372, 300, false, 0.3 + j * 0.37, { moving: mv, acc })
           c.restore()
           return
         }

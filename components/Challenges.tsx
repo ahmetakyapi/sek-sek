@@ -386,7 +386,7 @@ function ChallengeCard({ c, open, cityDone, best, tone, badge, onStart }: { c: C
         {!open && <span className="course-lock" aria-hidden>🔒</span>}
       </div>
       {c.power ? (
-        <p className="my-2 text-sm leading-snug text-cream">{t(c.power === 'step' ? 'Hava Adımı ile havada tekrar zıpla ve dash hakkını yenile.' : 'Çift Dash ile yere inmeden bir kez daha atıl.')}</p>
+        <p className="my-2 text-sm leading-snug text-cream">{t(c.power === 'step' ? 'Hava Adımı ile havada tekrar zıpla ve dash hakkını yenile.' : 'Çift Dash ile yere inmeden bir kez daha dash at.')}</p>
       ) : <dl className={styles.facts}>
         {facts.filter(([, count]) => count > 0).map(([k, v]) => (
           <div key={k}>

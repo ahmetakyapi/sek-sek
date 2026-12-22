@@ -13,7 +13,7 @@ verilmez, verilirse aynı körlüğü devralırsın: yalnız diff'e ve depoya ba
    görselleri (`public/resimler/`, `public/sehirler/`, föyler) ve tip/test hatalarını atla: onları `scripts/check.sh` ve CI yakalar.
 3. Bu depoya özgü bakılacaklar:
    - Kayıt (`lib/storage.ts`, `lib/cloud.ts`): yeni alan `mergeSaves` ve `cleanIncoming`'de mi, eski kayıt yüklenir mi, yazım `persist`/`patch` ile mi.
-   - Tarihe bağlı seçim (`DAILY_POOL`, `periodPick`, görev havuzları): havuz büyüdüyse geçmiş günlerin seçimi kayıyor mu (büyüme satırı var mı).
+   - Tarihe bağlı seçim (`DAILY_POOL`, `CITY_GROWTH`, yeni şehir satırları `lib/poolOrder.ts`, `periodPick`, görev havuzları): havuz büyüdüyse geçmiş günlerin seçimi kayıyor mu (büyüme satırı var mı).
    - Sim (`game/sim.ts`): `Math.random()`, `Date.now()`, kare başına sabit olmayan adım; yeni dünya durumu `snapshot`/`restore`a girdi mi.
    - Harita: CLAUDE.md "Harita için en kritik kurallar" (suda zıplanmaz, baş payı, bayrak yeri, kestirme); harita değiştiyse
      `verify-all` çıktısı brifte ya da PR'da var mı — yoksa Önemli.

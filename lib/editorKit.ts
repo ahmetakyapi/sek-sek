@@ -800,7 +800,7 @@ export function mapStats(map: string[]): MapStats {
   const spikes = count('^v')
   const enemies = count('efhcuxj')
   const traps = count('><Y')
-  return { width: w, items: count('C'), flags: count('F'), spikes, pits, enemies, traps, movers: count('MNBO{}'), signs: count('?'), npcs: count('n'), boss: count('Q') > 0, hazards: spikes + pits + enemies + traps }
+  return { width: w, items: count('C'), flags: count('F'), spikes, pits, enemies, traps, movers: count('MNBO{}âûÛ'), signs: count('?'), npcs: count('n'), boss: count('Q') > 0, hazards: spikes + pits + enemies + traps }
 }
 
 /** Çözücü takılınca civardaki sorunun sebebini tahmin eder: ne yapılacağını söyler (metin TR, arayüz t() ile çevirir) */
@@ -1022,7 +1022,7 @@ export interface MapNote {
 }
 
 /** üstünde durulan karolar (çözücünün katı saydıkları ve platformlar) */
-const STAND = new Set('#=IiX[]DG><{}pMNWS_,-/'.split(''))
+const STAND = new Set('#=IiX[]DG><{}pMNWS_,-/é'.split(''))
 const DEADLY = new Set(['~', '^'])
 
 /** (x, y) noktasından aşağı düşen oyuncu güvenli bir yere mi iner? */

@@ -867,18 +867,12 @@ button.mode-card:focus-visible {
   .seg.sb-wrap-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .seg.sb-wrap-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   /* son satır yarım kalırsa son sekme boşluğu doldurur */
   .seg.sb-wrap-4 > button:last-child:nth-child(4n + 3) {
     grid-column: span 2;
   }
   .seg.sb-wrap-4 > button:last-child:nth-child(4n + 2) {
     grid-column: span 3;
-  }
-  .seg.sb-wrap-3 > button:last-child:nth-child(3n + 2) {
-    grid-column: span 2;
   }
   .seg.sb-wrap > button {
     border-left: 0;
@@ -2558,7 +2552,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 }
 .pf-row {
   display: grid;
-  grid-template-columns: 2.6rem minmax(0, 1fr) 6.2rem 5.6rem 3.2rem;
+  grid-template-columns: 3.6rem minmax(0, 1fr) 6.2rem 5.6rem 3.2rem;
   align-items: center;
   gap: 10px;
   min-height: 40px;
@@ -2575,6 +2569,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
   box-shadow: inset 3px 0 0 var(--color-gold);
 }
 .pf-row-h {
+  white-space: nowrap;
   position: sticky;
   top: 0;
   z-index: 1;

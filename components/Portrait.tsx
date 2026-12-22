@@ -140,31 +140,32 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
  * Büst portre (64:76). `id` oynanan karakter ya da şehir insanı kılığıdır; `scarf` verilirse oyuncunun seçtiği
  * atkı rengi, `accessory` verilirse Mağaza kombini giydirilir. Tuval çizilene dek (ve betiksiz)
  * public/portreler'deki hazır kare görünür (aksesuarlı ya da atkılı portrede görünmez: hazır kare aksesuarsızdır).
+ * `face`: kare kadrajda yalnız baş (Mağaza'nın baş, yüz ve saç kartları: parça küçük boyda da seçilir; `transparent` ile).
  * `live={false}`: yalnız hazır kare (çok portreli sayfa: Hakkında); atkı ya da kombinle kullanılmaz.
  */
-export default function Portrait({ id, className = '', scarf, accessory, transparent = false, live = true }: { id: Look; className?: string; scarf?: ScarfColor | null; accessory?: Kit; transparent?: boolean; live?: boolean }) {
+export default function Portrait({ id, className = '', scarf, accessory, transparent = false, live = true, face = false }: { id: Look; className?: string; scarf?: ScarfColor | null; accessory?: Kit; transparent?: boolean; live?: boolean; face?: boolean }) {
   const name = isCharacterId(id) ? CHARACTERS[id].name : null
   return (
     <span
-      className={`relative block aspect-[64/76] bg-cover ${className}`}
+      className={`relative block ${face ? 'aspect-square' : 'aspect-[64/76]'} bg-cover ${className}`}
       style={transparent || scarf || (accessory && kitKey(accessory) !== kitKey(NO_KIT)) ? undefined : { backgroundImage: `url(/portreler/${id}.png)` }}
       role={name ? 'img' : undefined}
       aria-label={name ? `${name} portresi` : undefined}
       aria-hidden={name ? undefined : true}
     >
-      {live && <PortraitCanvas id={id} scarf={scarf} accessory={accessory} transparent={transparent} className="absolute inset-0 h-full w-full" />}
+      {live && <PortraitCanvas id={id} scarf={scarf} accessory={accessory} transparent={transparent} face={face} className="absolute inset-0 h-full w-full" />}
     </span>
   )
 }
 
-function PortraitCanvas({ id, scarf, accessory, transparent = false, fit, className }: { id: Look; scarf?: ScarfColor | null; accessory?: Kit; transparent?: boolean; fit?: Fit; className: string }) {
-  const ref = usePortraitCanvas(id, false, scarf, accessory, false, transparent, fit)
+function PortraitCanvas({ id, scarf, accessory, transparent = false, face = false, fit, className }: { id: Look; scarf?: ScarfColor | null; accessory?: Kit; transparent?: boolean; face?: boolean; fit?: Fit; className: string }) {
+  const ref = usePortraitCanvas(id, face, scarf, accessory, false, transparent, fit)
   return <canvas ref={ref} className={className} />
 }
 
 /**
  * Kutuyu dolduran büst (19 Aralık 2026, sahibin kararı: yapay zekâ resimleri yerine oyunun kendi vektör portresi). Kare ya da
- * yatay kutuda (gösterge pulu, defter yüzü, yolcu kartı) varsayılan `cover`, kadraj tepeden; büyük galeri penceresinde `contain`.
+ * yatay kutuda (gösterge pulu, defter yüzü, yolcu kartı) varsayılan `cover`, kadraj tepeden; `contain` büstü kutuya sığdırır (galeri penceresi `PortraitFill`).
  * Hep public/portreler'deki durağan PNG basılır; `live` verilirse üstünde aynı kadrajda, cihaz çözünürlüğünde canlı tuval
  * çizilir. Çok portreli ekranda (yolcu seçici, Hakkında, defter) yalnız seçili portre canlıdır.
  */
@@ -175,6 +176,19 @@ export function PortraitTile({ id, live = false, fit = 'cover', alt = '', classN
       {/* eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarımda (iOS) next/image iyileştirmesi yok; PNG zaten boyutunda */}
       <img src={`/portreler/${id}.png`} alt="" width={384} height={456} decoding="async" draggable={false} className={place} />
       {live && <PortraitCanvas id={id} fit={fit} className={place} />}
+    </span>
+  )
+}
+
+/**
+ * Yatay ya da dar kartı dolduran portre: `face` yüzü (saçın tepesinden çeneye) kısa kenara sığdırır, yoksa büst kutunun boyuna
+ * oturur; fon iki yana uzar, boş bant ve kesik yüz kalmaz (21 Aralık 2026). `live` değilse tek kare çizilir.
+ */
+export function PortraitFill({ id, live = false, face = false, alt = '' }: { id: Look; live?: boolean; face?: boolean; alt?: string }) {
+  const ref = usePortraitCanvas(id, face, null, undefined, !live)
+  return (
+    <span className="relative block h-full w-full overflow-hidden rounded-[inherit]" role={alt ? 'img' : undefined} aria-label={alt || undefined}>
+      <canvas ref={ref} className="absolute inset-0 h-full w-full" />
     </span>
   )
 }

@@ -10,7 +10,7 @@
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'
-import { BAMBOO, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE, RHYTHM_A, RHYTHM_B } from '../game/sim'
+import { BAMBOO, BREATH_L, BREATH_R, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE, RHYTHM_A, RHYTHM_B, GUARD_A, GUARD_B } from '../game/sim'
 import { T, emptyInput } from '../game/types'
 
 const UP = 4 * T
@@ -22,10 +22,10 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   const w = new World(level)
   const solid = (x: number, y: number) => {
     const t = w.tile(x, y)
-    return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B || t === REALM_SUN || t === REALM_SHADE
+    return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B || t === REALM_SUN || t === REALM_SHADE || t === BREATH_L || t === BREATH_R
   }
-  // rhythm stones are solid half the time: something above one is reached by timing the stone, like a moving platform
-  const stand = (x: number, y: number) => (solid(x, y) || w.tile(x, y) === ONEWAY || w.tile(x, y) === RHYTHM_A || w.tile(x, y) === RHYTHM_B) && !solid(x, y - 1)
+  // rhythm and guard stones are solid half the time: something above one is reached by timing the stone, like a moving platform
+  const stand = (x: number, y: number) => (solid(x, y) || w.tile(x, y) === ONEWAY || w.tile(x, y) === RHYTHM_A || w.tile(x, y) === RHYTHM_B || w.tile(x, y) === GUARD_A || w.tile(x, y) === GUARD_B) && !solid(x, y - 1)
   // hareketli platformların taradığı üst yüzeyler (dünya pikseli): bir süre boş girdiyle akıt, konumları topla
   const tops: { x0: number; x1: number; y: number }[] = []
   w.enemies.length = 0
@@ -40,7 +40,7 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   }
   // balon ve iniş-çıkış platformları binilince oynar: bütün yolları sayılır
   for (const q of w.platforms as unknown as { axis: string; x: number; w: number; min: number; max: number }[])
-    if (q.axis === 'b' || q.axis === 'y') for (let y = q.min; y <= q.max; y += 8) tops.push({ x0: q.x, x1: q.x + q.w, y })
+    if (q.axis === 'b' || q.axis === 'y' || q.axis === 't') for (let y = q.min; y <= q.max; y += 8) tops.push({ x0: q.x, x1: q.x + q.w, y })
     else if (q.axis === 'n') {
       const f = q as unknown as { x: number; w: number; home: number; hy: number; dir: number; rise: number; run: number }
       for (let d = 0; d <= f.run; d += 8) tops.push({ x0: f.home + f.dir * d, x1: f.home + f.dir * d + f.w, y: f.hy + f.rise * d })

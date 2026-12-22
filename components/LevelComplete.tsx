@@ -140,7 +140,7 @@ export function LevelComplete({
         onPlayer(null)
         return
       }
-      if (!res.ok) throw new Error(j.error ?? t('Gönderilemedi'))
+      if (!res.ok) throw new Error(t(j.error ?? 'Gönderilemedi'))
       setRank(j.rank ?? null)
       let bestMs = j.bestMs ?? result.timeMs
       // listede en kısa süre dursun (11 Aralık 2026, kullanıcı: listede ilk süresi yazıyordu): cihazdaki rekor tablodakinden

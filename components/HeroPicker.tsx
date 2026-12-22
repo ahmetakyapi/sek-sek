@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import HeroMini from '@/components/HeroMini'
-import { PortraitHead, PortraitTile } from '@/components/Portrait'
+import { PortraitFill, PortraitHead } from '@/components/Portrait'
 import type { Kit } from '@/game/accessories'
 import { CHARACTERS, CHARACTER_IDS, heroOpen, unlockNeed, type CharacterId } from '@/game/characters'
 import { characterFor, useLang, useT } from '@/lib/i18n'
@@ -135,7 +135,7 @@ export default function HeroPicker({
             >
               <span className={`relative block w-full shrink-0 ${s.fig}`}>
                 {illustrated ? (
-                  <span key={hops.current[id]} className="gallery-face"><PortraitTile id={id} live={on} /></span>
+                  <span key={hops.current[id]} className="gallery-face"><PortraitFill id={id} live={on} face /></span>
                 ) : faces ? (
                   <span className="absolute inset-0 flex justify-center">
                     <PortraitHead id={id} scarf={scarfOf?.(id) ?? null} accessory={kitOf?.(id)} className={need ? 'opacity-35 grayscale' : ''} />

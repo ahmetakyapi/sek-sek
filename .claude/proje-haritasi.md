@@ -20,9 +20,15 @@ game/            DOM'suz oyun çekirdeği (testlenebilir)
   art.ts         şehir paletleri, arka plan katmanları (piksel), düşman türü seçimi, canlı adları
   render.ts      iki düşük çözünürlüklü tampon (arka: gök, bulut, parallax, süs; yumuşak büyütülür · ön: su, nesne, canlı, parçacık), arada HD zemin, en üstte atmosfer; adımlar arası ara değerleme, kesirli kamera
   atmosphere.ts  el boyaması atmosfer (25 Kasım 2026, kullanıcı kararı; kuralı `.claude/rules/cizim.md` "Atmosfer"): şehrin ışığı `moodOf`, katmanlara boya hacmi `paintLayer`, boyalı bulutlar `Clouds`, her kare ışık haritası (güneş, huzme, fener halesi), renk tonu, üç derinlikte süzülenler (yaprak, kar, taç yaprağı, ışık zerresi), vinyet
+  yawWarp.ts     hacimli dönüş: `YawCtx` yol noktalarını baş/gövde yüzeyinde kaydırır (yolcu, şehir insanı, düşman); eğriler `YawShape`
+  facing.ts      boss ve düşmanın dönüş saati (yalnız çizim)
+  turnChain.ts   yolcunun dönüş zinciri: baş → göğüs → kalça
+  gunlukParkur.ts  Günün Parkurları üreticisi; parça havuzu gunlukParcalar.ts (betik yazar: scripts/gunluk-parca.ts)
   camera.ts      kamera hesabı (DOM'suz): takip, boss kadrajı, saate bağlı yaklaşım ve sarsıntı; kare hızından bağımsız (tests/camera.test.ts)
   terrainDraw.ts elle çizilmiş zemin ve duvarlar: şehre göre taş örgüsü, mürekkep dış hat, üst örtü (taş, çimen, kar); küçük hücrelerde önbelleklenir, kamera varmadan kare bütçesiyle önceden çizilir
   bossDraw.ts    30 boss’un vektör çizimi (ruh hâli: öfkeli, titrek, sersem, uykuda)
+  mechDraw.ts    mekanik karolar (akım, blok, kapı, donan su, gelgit, tahta, plaka…): vektör, önbellekli; föyü scripts/art/mekanik.cjs
+  spaDraw.ts     bütünü iç mekân olan bölümün (`indoor`, Afyon oteli) duvarı, çinisi, büfesi ve yemekleri: vektör, önbellekli, arka tampona
   enemyDraw.ts   düşmanlar, dost hayvanlar, hatıralar ve ortak nesneler (anahtar, pul, dash halkası, nazar, yay): vektör; föyü scripts/art/creatures.cjs
   characters.ts  Uktun ve Memo kimliği (ad, rol, hikâye)
   heroDraw.ts    elle çizilmiş görünümlü karakterler ve şehir insanları (kasket, yazma, kalfa, kalpak, saz, değnek): vektör eğri, mürekkep hat + gölge, eklem açılı poz ve sürekli koşu döngüsü; ana tuvalde ekran çözünürlüğünde çizilir
@@ -51,7 +57,7 @@ Claude kodu okuyabildiği için klasör turu her oturumda yüklenmez; mekanik li
 
 ```text
 game/          DOM'suz oyun çekirdeği (testlenebilir)
-  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, FUNI (fünikiler `Ç İ`), SWING (sarkaç halat `ö Ö`), BEAM (ışık huzmesi: lamba `Ş Ğ`, dönen ayna `ñ Ñ`, alıcı `Ü`, kapı `Ä`), SEESAW (tahterevalli: dayanak `ï Ï` + tahta `ë`), sandık + BRIDGE…)
+  sim.ts       fizik + dünya: zıplama, duvar, dash, düşmanlar, bulmaca nesneleri ve şehir mekanikleri (TIDE, LIFT, FROST, AUNT, SINK, PORTAL, FLIGHT, BELT, WING, REALM, VEHICLE, DRAWBRIDGE, GEAR, WALTZ, FIRE_ESCAPE, BAMBOO, KITE, FUNI (fünikiler `Ç İ`), SWING (sarkaç halat `ö Ö`), BEAM (ışık huzmesi: lamba `Ş Ğ`, dönen ayna `ñ Ñ`, alıcı `Ü`, kapı `Ä`), SEESAW (tahterevalli: dayanak `ï Ï` + tahta `ë`), SCALE (terazi kefesi `â`) ve BREATH (nefes bacası `û Û`; ikisinin çizimi `balanceDraw.ts`), GUARD_A / GUARD_B (nöbet taşı `é É`), CHIME_GATE (çan sırası `ß Š ø`: kurulumu `chimes.ts`, çizimi `guardDraw.ts`), sandık + BRIDGE…)
   levels.ts    bütün bölümler (ASCII, 24 satır; `FIRST_BOOK`'tan sonrası ikinci defter) + şehir metinleri; extend, addSignature, addFinale, bossLevel;
                `WORLD_BOOKS` yurt dışı defterleri (Avrupa 22/22, Amerika 16/16, Asya 17/17 şehir): `ALL_LEVELS` = LEVELS + defterler; Türkiye sayımı LEVELS'tan
   cities/      yeni şehirlerin ana yolu (şehir başına dosya) · finales/ meydan yolu + arena · extensions.ts, signatures.ts eski şehirlerin ek parçaları
@@ -68,5 +74,5 @@ lib/           kayıt (storage, cloud), skor (scoreKey, antiCheat, points, rateL
 app/           / oyun · /duzenle · /hakkinda · /gizlilik · /oyuncu/[ad] · /sehir/[id] · /haritalar · /skor · /api/* (yalnız sunucuda olanlar `.web.ts(x)`: iOS derlemesine girmez)
 ios/           iOS uygulaması (Capacitor; `npm run build:ios`, ayrıntı `yayin.md`)
 scripts/       new-city (yeni şehir iskeleti) · city-check · check-text · sehir-bul (mekaniğe dokunan şehirler) · verify-* ve audit-* doğrulama botları · preview.cjs · art/ görsel üreteçleri
-tests/         vitest: sim, mechanics, boss, camera, perf, cloud, scores, story, extras, courses, antiCheat…
+tests/         vitest: sim, mechanics* (beş dosya), facing, gunlukParkur, boss, camera, perf, cloud, scores, story, extras, courses, antiCheat…
 ```

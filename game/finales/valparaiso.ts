@@ -7,10 +7,10 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Meydan yolu: ilk kabin seni plato’ya çıkarır; plato’da kısa bir kabin daha var, sütunun tepesine bakmadan geçme. Son kabin seni rıhtıma indirir.'],
-  hintsEn: ['The square road: the first cabin takes you up to the plateau; there is a short cabin more up there, don’t pass without looking at the top of the pillar. The last cabin lowers you to the wharf.'],
-  npcs: [{ name: 'Meydancı Rosario', look: 'amca', text: 'Burası Valparaíso’nun meydanı; kabinler sabahtan akşama çıkar iner. Plato’daki sütunun tepesinde bir göz parlar, onu görmeyen kabini kaçırır.' }],
-  npcsEn: [{ name: 'Rosario the Square Keeper', text: 'This is the square of Valparaíso; the cabins go up and down from morning till night. An eye glows at the top of the pillar on the plateau, and whoever misses it misses the cabin.' }],
+  hints: ['Meydan yolu: ilk kabin seni düzlüğe çıkarır. Orada kısa bir kabin daha var: binmeden önce sütunun tepesine bak. Son kabin rıhtıma iner.'],
+  hintsEn: ['The square road: the first cabin lifts you to the flat. There is a short cabin up there too: look at the top of the pillar before you board. The last cabin goes down to the wharf.'],
+  npcs: [{ name: 'Meydancı Rosario', look: 'amca', text: 'Burası Valparaíso’nun meydanı; kabinler sabahtan akşama çıkar iner. Düzlükteki sütunun tepesinde bir göz parlar; oraya giden kısa kabini çoğu yolcu fark etmez.' }],
+  npcsEn: [{ name: 'Rosario the Square Keeper', text: 'This is the square of Valparaíso; the cabins go up and down from morning till night. An eye glows at the top of the pillar on the flat; most travellers never notice the short cabin that goes there.' }],
   chunks: [
     [
       '                                                                        ',

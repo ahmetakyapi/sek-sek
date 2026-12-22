@@ -5,8 +5,9 @@ import { useEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
 import { drawHero, drawTrickProp, newPose } from '@/game/heroDraw'
-import { moveStyle, newTrick, trickInto, type Trick } from '@/game/heroMoves'
-import { idlePose, signatureOf } from '@/game/stance'
+import { TRICK_T, moveStyle, newTrick, trickInto, type Trick } from '@/game/heroMoves'
+import { newChain } from '@/game/turnChain'
+import { MENU_STANCE, idlePose, signatureOf } from '@/game/stance'
 
 interface ScarfColor {
   color: string
@@ -59,6 +60,9 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
     const pose = newPose()
     const tmp = newPose()
     const trick = newTrick()
+    // kapaktaki figür üç çeyrek durur: baş en çok, göğüs az, kalça neredeyse hiç dönmez (ayaklar üst üste binmez); imza
+    // hareketinde ve gösteride yana döner (eşya yan görünüşe göre yerleşir)
+    const turn = newChain()
     const trail = moveStyle(id).trail
     const sig = signatureOf(id)
     // kartlar aynı anda aynı hareketi yapmasın: yolcuya göre kayık saat
@@ -67,10 +71,18 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
       const hopping = !still && hopAt.current >= 0 && now - hopAt.current < HOP * 1000
       const t = still ? 0.3 : elapsed + offset
       // bekleme: imza hareketi olan yolcu döngünün başında onu yapar, öbürleri duruşun küçük hareketlerini
-      idlePose(pose, undefined, still ? 0 : 3 + (t % LOOP), t, sig)
+      idlePose(pose, kitRef.current?.look?.st ?? MENU_STANCE[id], still ? 0 : 3 + (t % LOOP), t, sig)
       const size = h * (tricks ? ROOMY : 0.84)
       const base = h - h * 0.05 * (size / (h * 0.84))
       const body = tricks && !still ? trickInto(id, (t % LOOP) - TRICK_AT, pose, tmp, trick) : pose
+      // gösteri öncesi ve sonrası yumuşak dönüş
+      const tt = (t % LOOP) - TRICK_AT
+      const near = Math.max(0, Math.min(1, (tt + 0.35) / 0.3, (TRICK_T + 0.35 - tt) / 0.3))
+      const trickTurn = near * near * (3 - 2 * near)
+      const yaw = tricks ? (still ? 1 : 1 - trickTurn) : 0
+      turn.ay = 0.3 * yaw
+      turn.hy = 0.42 * yaw
+      turn.py = 0.08 * yaw
       let dy = tricks && !still ? trick.dy * size : 0
       let sx = 1
       if (hopping) {
@@ -91,7 +103,7 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
         c.rotate(trick.rot)
         c.translate(-x, -py)
       }
-      drawHero(c, id, body, x, base - dy, size, false, t, { moving: false, sx: Math.abs(sx) < 0.08 ? 0.08 : sx, scarf: color, scarfS: shade, acc: kitRef.current, flow: trick.rot ? 1 : 0 })
+      drawHero(c, id, body, x, base - dy, size, false, t, { moving: false, sx: Math.abs(sx) < 0.08 ? 0.08 : sx, scarf: color, scarfS: shade, acc: kitRef.current, yaw: turn.ay, chain: tricks ? turn : undefined, flow: trick.rot ? 1 : 0 })
       c.restore()
       if (show) drawTrickProp(c, trick, body, x, base - dy, size, 'front')
       if (locked) {

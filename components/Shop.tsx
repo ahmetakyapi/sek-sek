@@ -773,7 +773,7 @@ export default function Shop({
         <button key={o.id} aria-pressed={on} onClick={() => pickLook(axis, o.id)} className={cardCls(on, mine, reach, wearing)}>
           {tick(wearing)}
           {badges}
-          <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, look: normalizeLook(hero, { ...draft.look, [axis]: o.id }) }} className={`w-[72px] max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
+          <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, look: normalizeLook(hero, { ...draft.look, [axis]: o.id }) }} face={axis !== 'oc' && axis !== 'op'} className={`${axis !== 'oc' && axis !== 'op' ? 'w-[86px]' : 'w-[72px]'} max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
           <span className="text-center text-[13px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
           {pill(wearing, mine, reach, price, t('Senin'))}
         </button>
@@ -784,6 +784,7 @@ export default function Shop({
         <button key={o.id} aria-pressed={on} onClick={() => pickLook(axis, o.id)} className={`${cardCls(on, mine, reach, wearing)} min-h-[56px] justify-center`}>
           {tick(wearing)}
           {badges}
+          {(axis === 'st' || axis === 'rs') && <FigureThumb id={hero} scarf={scarf.id === 'al' ? null : scarf} kit={draft} stance={axis === 'st' ? o.id : undefined} run={axis === 'rs' ? o.id : undefined} className={`${styles.figure} ${styles.stance} ${mine ? '' : 'opacity-80'}`} />}
           <span className="text-center text-[13px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
           {pill(wearing, mine, reach, price, t('Senin'))}
         </button>
@@ -818,7 +819,7 @@ export default function Shop({
     return (
       <div key={axis} className={`mb-3 ${styles.axis}`} data-axis={axis}>
         <SectionTitle title={nameOf(def)} note={t('{a}/{b} Senin', { a: mineN, b: all.length })} className="mb-2" />
-        <div className={kind === 'swatch' ? 'grid grid-cols-4 gap-1.5 sm:grid-cols-5' : kind === 'text' ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-3 gap-2 max-sm:gap-1.5 wide:grid-cols-4'}>
+        <div className={kind === 'swatch' ? 'grid grid-cols-4 gap-1.5 sm:grid-cols-5' : kind === 'text' ? 'grid grid-cols-3 gap-1.5 wide:grid-cols-4' : 'grid grid-cols-3 gap-2 max-sm:gap-1.5 wide:grid-cols-4'}>
           {list.map((o) => lookCard(axis, o))}
           {customAxis && (
             <button aria-pressed={customOn} onClick={() => pickLook(axis, customOn ? current : seed)} className={`${cardCls(customOn, lockOpen, true, customWorn)} !gap-0.5 !p-1.5`} title={t('Kendi rengini yap')}>
@@ -874,7 +875,7 @@ export default function Shop({
       <button key={`${slot}:${id}`} aria-pressed={on} onClick={() => pick(slot, id)} className={cardCls(on, mine, reach, wearing)}>
         {tick(wearing)}
         {a && badgeRow(badgesOf(a, `a:${a.id}`, a.seals !== undefined))}
-        <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, [slot]: id }} className={`w-[72px] max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
+        <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, [slot]: id }} face={slot !== 'back'} className={`${slot === 'back' ? 'w-[72px]' : 'w-[86px]'} max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
         <span className="text-center text-[13px] font-semibold leading-tight text-cream">{a ? nameOf(a) : t('Yok')}</span>
         {pill(wearing, mine, reach, a ? priceLabel(a) : '', a ? t('Senin') : t('Boş'))}
       </button>

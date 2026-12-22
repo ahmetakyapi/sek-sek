@@ -74,7 +74,7 @@ const CATS: [Cat | 'hepsi', string][] = [
  * basınca açılır. Kategoriler süzgeçtir. Uzun metinlerin İngilizcesi zaten `lib/ui.en.ts`te.
  */
 const MECHANICS: { icon: string; cat: Cat; title: string; short: string; long: string }[] = [
-  { icon: 'flag', cat: 'isaret', title: 'Bayrak', short: 'Dokun, düşersen buradan başlarsın.', long: 'Dokununca kontrol noktası olur; düşersen buradan başlarsın.' },
+  { icon: 'flag', cat: 'isaret', title: 'Bayrak', short: 'Dokun, düşersen buradan başlarsın.', long: 'Dokununca checkpoint olur; düşersen buradan başlarsın.' },
   { icon: 'stamp', cat: 'isaret', title: 'Gizli Pul', short: 'Her şehirde bir tane, defterde gizli sayfa açar.', long: 'Her şehirde bir tane: bulunca defterine gizli bir sayfa açılır.' },
   { icon: 'fake', cat: 'isaret', title: 'Tünel Ağzı', short: 'Kayadaki karanlık aralıklardan içeri girilir.', long: 'Kayadaki karanlık aralıklardan içeri girilir. Gizli pullar ve nazar boncukları oralarda saklı.' },
   { icon: 'crystal', cat: 'hareket', title: 'Dash Halkası', short: 'İçinden geçince dash’in yenilenir.', long: 'Toplanmaz, içinden geçilir: havada dash’ini yeniler. Dash at, halkadan geç, bir daha dash at.' },
@@ -307,12 +307,12 @@ export default function About({ onClose, onPlay, heroName, best }: { onClose: ()
                       </li>
                     ))}
                   </ul>
-                  {/* zorluk anahtarı: Türkiye defterindeki şehir sayılarıyla */}
+                  {/* zorluk anahtarı: bütün defterlerin şehir sayılarıyla */}
                   <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label={t('Zorluk')}>
                     {DIFFS.map((d) => (
                       <li key={d} className="flex items-center gap-1.5">
                         <span aria-hidden className="h-2.5 w-2.5" style={{ background: DIFF_COLOR[d] }} />
-                        {t(d)} <span className="tabular-nums">{LEVELS.filter((l) => l.difficulty === d).length}</span>
+                        {t(d)} <span className="tabular-nums">{ALL_LEVELS.filter((l) => l.difficulty === d).length}</span>
                       </li>
                     ))}
                   </ul>

@@ -13,6 +13,13 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
 Önce benzer bir modu örnek al: tek şehirde kurallı koşu için Kurallı Koşu / Sinir Bozucu (`lib/extras.ts` `DAILY_RULES`),
 şehirler zinciri için Boss Rush (`rushRef`; Maraton 5 Aralık 2026'da kaldırıldı), kesit için Mücadeleler (`challengeRef`), sakin gezinti için Sakin Gezi (`customRef` + `LevelDef.calm`).
 
+## 0. İskelet (tek komut)
+
+`npx tsx scripts/new-mode.ts <id> --ad="Rüzgâr Koşusu" --ad-en="Wind Run" --kutucuk=kural [--zorluk=1|2|3] [--siralama] [--kisi=2]`
+katalog kaydını (`lib/modeHints.ts`), İngilizcesini, `lib/<id>.ts` mantığını ve testini TASLAK değerlerle yazar; önce `--kuru` ile bak. Ardından
+`npx tsc --noEmit`: `components/Modes.tsx`te eksik üç kaydı (`open`, `actions`, `V`) satırıyla gösterir. Günlük bir çeşitse iskelet yerine
+`lib/dailyPlus.ts` `PLUS_MODES`a eklenir (kart, sekme ve kayıt oradan türer). `TASLAK` / `DRAFT` kalmadan bitmez.
+
 ## 1. Saf mantık önce (testli)
 
 - Kurallar, skor ve seçim saf işlev olarak `lib/extras.ts`'e ya da kendi `lib/<mod>.ts` dosyasına yazılır. Fizik değişiyorsa
@@ -46,7 +53,7 @@ Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/ru
 
 ## 5. Kanıt
 
-- `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, push'tan önce `npm run test:degisen` (etkilenen testler; tam `npm test` ~25 sn).
+- `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, push'tan önce `npm run test:degisen` (etkilenen testler; tam `npm test` ~1 dk).
 - [Ekran turunda](../ekran-turu/SKILL.md) Modlar kutucuğunu ve yeni ekranı altı boyutta incele.
   `scripts/audit-menus.cjs` içindeki `SCREENS` listesine yeni akışı ekle. Mola, Devam Et ve Çıkış'ı denetle.
 - Fizik bayrağı eklediysen `*_OK` listesindeki her şehirde `npx tsx scripts/verify-rage.ts <kip> <şehir>` (şehirleri ayrı süreçlerde, `xargs -P`).

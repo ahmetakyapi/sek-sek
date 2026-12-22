@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { Look } from '@/game/heroDraw'
 import { drawPortrait } from '@/game/portraitDraw'
-import { PortraitTile } from '@/components/Portrait'
+import { PortraitFill } from '@/components/Portrait'
 import { useT } from '@/lib/i18n'
 import styles from './PortraitCard.module.css'
 
@@ -61,7 +61,7 @@ export default function PortraitCard({ id, name }: { id: Look; name: string }) {
   return (
     <figure className={styles.art}>
       <div className={styles.window}>
-        <PortraitTile id={id} live fit="contain" alt={name} />
+        <PortraitFill id={id} live alt={name} />
       </div>
       <figcaption>
         <span className={styles.name}>{name}</span>

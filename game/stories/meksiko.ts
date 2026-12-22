@@ -14,7 +14,7 @@ export const STORY_MEKSIKO: Record<string, Talk> = {
   'Guadalupe Teyze': talk(
     ['Ben Guadalupe. Her sabah Zócalo’nun kenarında tamale satarım; bayrağın göndere çekilişini kırk yıldır seyrederim.', 'I’m Guadalupe. Every morning I sell tamales at the edge of the Zócalo; for forty years I’ve watched the flag being raised.'],
     [
-      [['Şehir gerçekten bir gölün üstünde mi?', 'Is the city really on top of a lake?'], ['Öyle! Aztek’ler Texcoco Gölü’nün adasına kurdu; göl kurudu ama şehir hâlâ yavaş yavaş çöker, kiliseler bile eğiktir.', 'It is! The Aztecs built it on an island in Lake Texcoco; the lake dried up, but the city still sinks little by little, and even the churches lean.']],
+      [['Şehir gerçekten bir gölün üstünde mi?', 'Is the city really on top of a lake?'], ['Öyle! Aztekler Texcoco Gölü’nün adasına kurdu; göl kurudu ama şehir hâlâ yavaş yavaş çöker, kiliseler bile eğiktir.', 'It is! The Aztecs built it on an island in Lake Texcoco; the lake dried up, but the city still sinks little by little, and even the churches lean.']],
       [['Tamaleyi mısır yaprağıyla mı yiyoruz?', 'Do we eat the tamale with the corn husk?'], ['Yaprağı yiyeni bir kez gördüm, bütün meydan güldü! Yaprağı aç, içini ye.', 'I saw someone eat the husk once, and the whole square laughed! Open the husk and eat what’s inside.']],
       [['Meydanın en güzel günü hangisi?', 'Which is the square’s best day?'], ['Ölüler Günü: her yer turuncu çiçek, şeker kafatası, mum. Gidenler bir geceliğine eve döner.', 'The Day of the Dead: orange flowers, sugar skulls and candles everywhere. Those who are gone come home for one night.']],
     ],

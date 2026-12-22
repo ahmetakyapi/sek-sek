@@ -4,7 +4,7 @@ Türkiye'nin 81 ilinde ve Avrupa, Amerika, Asya defterlerinde geçen platform oy
 Neon/Drizzle skor tablosu, Vercel’de `main`den otomatik yayın: https://sek-sek.vercel.app
 
 Önce bu rehberi ve göreve ilişkin `.claude/rules/` dosyalarını oku. Ayrıntılar [proje haritasında](.claude/proje-haritasi.md).
-Kullanıcı kalıcı tarayıcı izni verdi. Bu makinede masaüstü Chrome çökebildiği için izole,
+Kullanıcı kalıcı tarayıcı izni verdi. Yerel Mac'te masaüstü Chrome çökebildiği için izole,
 geçici profilde başsız Playwright Chromium tercih et. Node ölçümlerini, gerçek ekran bulgularını ve cihazda açık kalanları ayrı bildir.
 
 Kalıcı tasarım tercihlerini ve doğrulamada öğrenilenleri [proje hafızasında](.claude/memory/MEMORY.md) tut.
@@ -20,17 +20,17 @@ Görsel kimlikler, yolcu çizimleri ve küçük kartların yenilenmesi [çizim k
 2. **Doğrulamadan push yok.** Son birleşik sürümde `npm run typecheck` → `npm run test:degisen` → `npm run build`.
    `test:degisen` yalnız değişikliğin dokunduğu testleri ve şehirleri koşar (önce `npx tsx scripts/degisen.ts --plan`); şehir
    yazarken önce `npx tsx scripts/sehir-hizli.ts <id>` (saniyeler; her parça yazılınca `--parca <n>` ile o parça çözücüyle), kanıt `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`.
-   Fizik ya da çözücü bir yolu kapatabilecek biçimde değiştiyse yayından önce `npm run test:degisen -- --hepsi`.
+   Motor değiştiyse önce `npx tsx scripts/fizik-esit.ts` (eski şehirler aynı oynuyor mu); fark varsa `npm run test:degisen -- --hepsi`.
    Seçim kuralları, ortam değişkenleri, yavaş test muhafızı ve makine payı: [`.claude/rules/dogrulama.md`](.claude/rules/dogrulama.md).
 3. **Sırlar depoya girmez.** `DATABASE_URL`, `VERCEL_TOKEN` yalnızca ortam değişkeninde; `.env*` gitignore’da.
    Oyunun Neon veritabanındaki tablolar `seksek_*` önekli.
-4. **Commit mesajı:** `feat|fix|refactor|docs(kapsam): açıklama`, Türkçe, gövdede madde madde ne değişti.
-   Model adı yazma.
+4. **Commit mesajı:** `feat|fix|refactor|docs(kapsam): açıklama`, Türkçe, gövdede madde madde ne değişti; model adı yok.
 5. **Ölü kod bırakma.** Kullanılmayan export, prop, dosya ve yorum satırına alınmış kodu sil;
    `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz kalsın.
-6. **CI ve test bütçesi.** Doğrulamalar yerelde birleşir; PR başına tek CI koşusu (tek workflow, tek iş, yeni matris ya da iş yok;
-   concurrency, `paths-ignore` ve `timeout-minutes` yerinde kalır). Yeni test koruduğu modülü içe aktarır ki seçici bulsun;
-   hiçbir şey yakalamayan test silinir. Ayrıntı `.claude/rules/dogrulama.md` "CI ve test bütçesi".
+6. **CI ve test bütçesi.** Değiştirdiğinin testini bir kez, tam takımı en sonda bir kez koş. Geçen koşu, bağlı olduğu dosyalar
+   değişmedikçe geçerlidir; yinelenmez (riskli iş istisna: kayıt, göç, zor yakalanan hata). PR başına tek CI koşusu (tek workflow, tek iş;
+   concurrency, `paths-ignore` ve `timeout-minutes` yerinde kalır). Yeni test koruduğu modülü içe aktarır;
+   bir şey yakalamayan test silinir. Ayrıntı `.claude/rules/dogrulama.md` "CI ve test bütçesi".
 
 ## Proje haritası
 
@@ -42,12 +42,12 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
 
 ### Ortak çalışma
 
-- Ana oturum bağımsız işleri dosya ve davranışa göre ayırır. Her görevde kapsamı, değişmeyecek sözleşmeleri
-  (şehir kimliği, kayıt anahtarı, bileşen girdileri), beklenen sonucu ve hedefli kontrolü paylaşır.
+- Ana oturum bağımsız işleri dosya ve davranışa göre ayırır. Görev sorunun tamamını, değişmeyecek sözleşmeleri (şehir kimliği, kayıt anahtarı),
+  ölçülebilir hedefi, kontrol komutunu ve süre sınırını taşır; yöntem açık kalır. Kapsam dışı fikir yapılmaz, raporun sonuna yazılır.
 - Şehirler `game/cities/` ile `game/finales/` altında ayrı ayrı yürüyebilir. Ortak dosyalardaki işleri ana oturum birleştirir.
   `components/Game.tsx`, `app/globals.css`, `game/levels.ts`, `game/render.ts`, `game/boss.ts`, `lib/ui.en.ts`
   ve ortak testler için aynı anda tek kişi yazar. Devralınca son hâli oku, yalnız ilgili bölümü değiştir ve diğer çalışmaları koru.
-- Her ajan değişen dosyaları, ölçüm veya test sonucunu ve açık kalan konuyu bildirir. Ağır doğrulamaları aynı anda tekrarlama.
+- Her ajan değişen dosyaları, ölçüm veya test sonucunu ve açık kalan konuyu bildirir. Rapora körü körüne uyma, bağımsız düşün: iddiayı dosyada ve çıktıda gör.
   Makine paylaşılır (yerelde 10 çekirdek, bulut kabında daha az; boş çekirdeği `npx tsx scripts/kosucu.ts is-sayisi` söyler): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; koşucular yük
   çekirdek sayısını aşınca kendiliğinden bekler. Başka işin sürecini veya çıktısını temizleme (`pkill` yok).
 - Ajan raporundan önce: `npx tsx scripts/sehir-hizli.ts <id>` temiz (tasarım + benzerlik dahil), kendi dosyalarında
@@ -68,11 +68,11 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
 
 | Değişiklik | Doğrudan kontrol |
 |---|---|
-| Fizik, giriş ve kamera | `sim`, `mechanics`, `input`, `camera` |
-| Çizim ve menü | `perf`, `heroMoves`, [ekran turu](.claude/skills/ekran-turu/SKILL.md) |
+| Fizik, giriş ve kamera | `sim`, `mechanics*` (`npx vitest run mechanics`), `input`, `camera` |
+| Çizim ve menü | `perf`, `heroMoves`, `facing`, `turnChain`, `puruz` (uzuv sıçraması: `npx tsx scripts/art/puruz.ts`), film şeridi `node scripts/art/hareket.cjs`, [ekran turu](.claude/skills/ekran-turu/SKILL.md) |
 | Şehir haritası ve metni | `npx tsx scripts/sehir-hizli.ts <id>` (ölçüt, metin, meydan, baş payı, erişim, tasarım, benzerlik; saniyeler); parça yazılınca `--parca <n>`; altın süre `solver-time.ts` parça toplamı |
 | Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `npx tsx scripts/bossbot.ts <id>` |
-| Parkur ve kilit | `courses`, `dunyaModlar`, `antiCheat`, `npx tsx scripts/verify-challenges.ts <id>` |
+| Parkur ve kilit | `courses`, `dunyaModlar`, `antiCheat`, `npx tsx scripts/verify-challenges.ts <id>`; Günün Parkurları `gunlukParkur`, `npx tsx scripts/gunluk-parca.ts --gun <gün> --n=8` |
 | Metin ve hikâye | `checkText`, `story`, `npx tsx scripts/check-text.ts <id>` |
 | Kayıt ve skor | `cloud`, `scores`, `antiCheat` |
 
@@ -84,7 +84,7 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
 | Yurt dışı şehri / yeni defter (Avrupa, Amerika, Asya) | `/yeni-dunya-sehri <ad>` yeteneği · iskelet: `npx tsx scripts/new-city.ts <id> --defter avrupa|amerika|asya --ad … --plaka <ülke kodu> --ulke … --kod XX` (Türkiye'ye özgü kayıtları atlar) · defter düzeni `WORLD_BOOKS` (`bookOpen`, `nextInBook`, `plateOf`) · sıradaki şehirler ve fikirler `docs/yol-haritasi.md` |
 | Yeni mekanik / karo | `/yeni-mekanik` yeteneği (sim, çözücü, çizim, ses, düzenleyici, test, doğrulama botları); yeni şehirden **önce** |
 | Günlük/haftalık içerik, sezon ödülü | `lib/gorevler.ts` (havuzlar yalnız sona eklenir) · `.claude/rules/modlar.md` "Görevler" · sıralama sunucuda doğrulanmış satırlardan (`sunucu.md`) |
-| Yeni mod | `/yeni-mod` yeteneği (saf mantık + test, Modlar kutucuğu, oyun akışı, sıralama, menü denetimi) |
+| Yeni mod | `/yeni-mod` yeteneği · iskelet tek komut: `npx tsx scripts/new-mode.ts <id> --ad=… --ad-en=… --kutucuk=…` (saf mantık + test, Modlar kutucuğu, oyun akışı, sıralama, menü denetimi) |
 | Yeni parkur (Yetenek ve Öfke dahil) | `/yeni-parkur` yeteneği (harita, `verify-challenges`, `par`, kilit, `tests/courses.test.ts`) |
 | Var olan şehre parça | `/yeni-parca` yeteneği (harita değişince madalya, mücadele, kural listeleri, ayna) |
 | Mobil ve web ekranları, metin, dokunmatik | `/ekran-turu` · `.claude/rules/arayuz.md` · `.claude/rules/metin.md` |
@@ -127,13 +127,13 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
 8. **Söz ve insan.** Her tabelanın ve her şehir insanının metni TR + EN yazılır, şehre özgüdür, kısadır ve sıcaktır;
    kişi adları oyun genelinde tekrar etmez. Tabela ne yapılacağını, insan şehri ve (üstü kapalı) gizli köşeyi anlatır.
    Metin harita bittikten sonra haritaya göre gözden geçirilir: metinde geçen mekanik haritada olmalı (`check-text`).
-9. **Zorlu bölüm (15 Aralık 2026, kullanıcı; zorunlu).** Bundan sonra eklenen her bölüm Zor ya da Çok Zor'dur ve oyuncuyu
+9. **Zorlu bölüm (15 Aralık 2026, kullanıcı; zorunlu).** Yeni şehrin etiketi ve sayıları 10. maddededir; her zorlu bölüm oyuncuyu
    zamanlamayla sınar: üst üste tam zamanında zıplama, duvar sekmesi bacaları (baca sekmesi), hareketli platformda doğru an,
    ok ve diken arasında ritim, sekişte daha yükseğe çıkmak. Harita düz bir çizgi gibi ilerlemez (16 Aralık 2026, kullanıcı: "tek
-   düze olmasın, hep zor detaylar çıksın"). `game/challenge.ts` `ZORLU` listesindeki her şehirde en az 4 baca, 24 zamanlama
+   düze olmasın, hep zor detaylar çıksın"). `game/challenge.ts` `ZORLU` listesindeki eski şehirlerde en az 4 baca, 24 zamanlama
    karosu, 5 farklı zamanlama türü ve başlangıç payından (24 sütun) meydan kapısına dek en çok 30 sütun engelsiz düz yol
-   (`ZORLU_MIN`) `city-check` ve `tests/sim.test.ts` ile denetlenir; `new-city.ts` yeni şehri listeye kendisi ekler
-   ve yalnız Çok Zor kabul eder (10. madde). Zor ama adil: 5. madde ve zayıf oyuncu botu geçerli kalır. Yeni şehir hızlı yapılır: iskelet
+   (`ZORLU_MIN`) `city-check` ve `tests/sim.test.ts` ile denetlenir.
+   Zor ama adil: 5. madde ve zayıf oyuncu botu geçerli kalır. Yeni şehir hızlı yapılır: iskelet
    → boss kaydı → şehir başına bir tasarımcı (harita + metin) ve tek çizer paralel → ana oturum birleştirir.
 10. **Çok zor kademe (17 Aralık 2026, kullanıcı; zorunlu).** "Artık yeni eklenecek her harita çok çok çok zor olacak, kolay bölüm yok, sınırlarını
    zorla." Bundan sonra eklenen her şehir **Çok Zor**'dur (`new-city.ts` başka zorluk kabul etmez, şehri `ZORLU` ve `COK_ZOR`'a ekler;
@@ -145,7 +145,7 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    bazı şeylerin beraber çalışmasıyla işlesin; şehirler aynı hissettirmesin, ilerledikçe farklı detaylar olsun; altın süreleri uzamasın."
    Her parçanın sınavı en az iki mekaniğin birbirine bağlı çalışmasından doğar; kombinasyon parçadan parçaya büyür (tek → iki → üç); her
    şehirde ipucu görünür bir "önce düşün" anı vardır. Parçadan parçaya fikir, ritim, mekân ve kaplama değişir; aynı dizilim iki şehirde
-   olmaz. `SOLVER_TIME` ≤ 115 sn (en az 6 parçalı uzun şehirde ≤ 140 sn, 12. madde), `BOSS_TIME` ≤ 45 sn: zorluk uzunluktan değil yoğunluktan gelir.
+   olmaz. Süre sınırı 12. maddededir: zorluk uzunluktan değil yoğunluktan gelir.
    Yeni boss'lar yeni hamlelerden ve öfke evresinden en az birini taşır (`.claude/rules/boss.md`). Şehir adı dile göre yazılır
    (Türkçe metinde Pekin, Katmandu; İngilizcede Beijing, Kathmandu; `tests/books.test.ts`).
 12. **Uzun ve zengin şehir (18 Aralık 2026, kullanıcı; zorunlu).** "Uzun bölümler olsun, çok zorlu olsun; şehirlerin her detayında farklı öğeler,

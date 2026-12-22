@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { cityVersion } from '../lib/mapVersion'
-import { kitOf, scarfIdOf, MAP_VERSION, ackMapNews, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
+import { kitOf, scarfIdOf, MAP_VERSION, ackMapNews, WORLD_NEWS, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
 
 const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 
@@ -103,6 +103,17 @@ describe('şehir başına harita sürümü', () => {
     expect(s.mapVersion).toBe(MAP_VERSION)
   })
 
+  it('defterlere eklenen şehirler eski oyuncuya bir kez duyurulur, yeni oyuncuya duyurulmaz', () => {
+    const best = { izmir: { timeMs: 60000, deaths: 1, items: [true, false, false] } }
+    const old = normalizeSave({ unlocked: 20, best, seen: LEVELS.map((l) => l.id) })
+    expect(mapNews(old).world).toEqual(WORLD_NEWS)
+    expect(WORLD_NEWS.every((id) => ALL_LEVELS.some((l) => l.id === id && l.book))).toBe(true)
+    expect(mapNews(normalizeSave(ackMapNews(old))).world).toEqual([])
+    expect(mapNews({ ...defaultSave(), unlocked: 1 }).world).toEqual([])
+    // yeni cihazda giriş duyuruyu yutmaz
+    expect(mapNews(mergeSaves(defaultSave(), old)).world).toEqual(WORLD_NEWS)
+  })
+
   it('sonradan eklenen şehirler yeni şehir olarak listelenir', () => {
     const s = normalizeSave({ mapVersion: 7, migrated: true, unlocked: 20, best: { izmir: { timeMs: 60000, deaths: 1, items: [true, false, false] } } })
     expect(mapNews(s).added.sort()).toEqual(['adiyaman', 'afyon', 'agri', 'aksaray', 'amasya', 'artvin', 'aydin', 'balikesir', 'bartin', 'batman', 'bilecik', 'bingol', 'bitlis', 'bolu', 'burdur', 'cankiri', 'denizli', 'duzce', 'elazig', 'erzincan', 'eskisehir', 'giresun', 'gumushane', 'hakkari', 'hatay', 'igdir', 'isparta', 'kahramanmaras', 'karabuk', 'karaman', 'kars', 'kastamonu', 'kayseri', 'kilis', 'kirikkale', 'kirklareli', 'kirsehir', 'kutahya', 'manisa', 'mersin', 'mugla', 'mus', 'nigde', 'osmaniye', 'rize', 'sakarya', 'samsun', 'siirt', 'sirnak', 'tekirdag', 'tokat', 'tunceli', 'usak', 'yalova', 'yozgat', 'zonguldak'])
@@ -171,7 +182,7 @@ describe('şehir başına harita sürümü', () => {
     expect(mapNews(s23).added).toEqual(['sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak'])
     expect(LEVELS[s23.unlocked].id).toBe('sakarya')
     expect(LEVELS[s10.unlocked].id).toBe('giresun')
-    expect(mapNews(defaultSave())).toEqual({ renewed: [], added: [] })
+    expect(mapNews(defaultSave())).toEqual({ renewed: [], added: [], world: [] })
   })
 
   it('not bir kez görülür: onay bulut gidiş dönüşünde kaybolmaz (sunucu da birleştirir)', () => {

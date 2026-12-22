@@ -9,7 +9,7 @@ export const STORY_BANGKOK: Record<string, Talk> = {
       [['Mangoyu tezgâhtan önce kim tadıyor?', 'Who tastes the mango before it reaches the stall?'], ['Komşu sampandaki maymun! Bir keresinde sepetimden en sarısını kaptı; o günden beri en iyi mangoyu o seçiyor diye ona müdür diyorum.', 'The monkey on the next sampan! Once it snatched the yellowest one from my basket; ever since, I call it the manager, because it picks the best mango.']],
       [['Bu tatlıyı size kim öğretti?', 'Who taught you this sweet?'], ['Annem, kanalın öbür yakasında. Elimi tutup sütü pirince yavaşça yedirmeyi gösterdi; acele dökersen üstte kalır, derdi. Hâlâ onun kaşığını kullanırım.', 'My mother, on the other side of the canal. She held my hand and showed me how to let the milk soak slowly into the rice; pour it too fast and it stays on top, she’d say. I still use her spoon.']],
     ],
-    [['Somsak Usta’nın sözü', 'Master Somsak’s saying'], ['Mango olgunlaşınca kendi kokusuyla çağırır; sen sadece kulak ver.', 'A ripe mango calls you with its own scent; all you have to do is listen.']],
+    [['Somsak Usta’nın sözü', 'Master Somsak’s saying'], ['Mango olgunlaşınca kendi kokusuyla çağırır; sen burnunun götürdüğü yere git.', 'A ripe mango calls you with its own scent; just go where your nose takes you.']],
   ),
   'Sampancı Malee Teyze': talk(
     ['Ben Malee. Otuz yıldır kanalda kürek çekerim; sampanımda muz, hindistancevizi, bazen de sıcak çorba satarım.', 'I’m Malee. I’ve been rowing on the canal for thirty years; from my sampan I sell bananas, coconuts and sometimes hot soup.'],

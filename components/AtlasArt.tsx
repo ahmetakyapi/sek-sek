@@ -34,7 +34,7 @@ export function BookTerrain({ id, map, tint }: { id: string; map: BookMap; tint:
       <use href={`#${id}-continent`} stroke="#d4ebdc" strokeWidth="14" fill="none" opacity=".55" />
       <use href={`#${id}-continent`} stroke="#fffee7" strokeWidth="6" fill="none" opacity=".7" />
       <path d={land} className="eu-c-land" fill={`url(#${id}-land)`} />
-      {countries.map(([code, path]) => <path key={code} d={path} className={`be-country ${tint(code)}`} />)}
+      {countries.map(([code, path]) => <path key={code} d={path} fill={`url(#${id}-land)`} className={`be-country ${tint(code)}`} />)}
       <image href={map.relief} width={w} height={h} clipPath={`url(#${id}-relief)`} style={{ mixBlendMode: 'multiply' }} opacity=".5" />
       {/* Kıyının iç gölgesi karayı kâğıttan kaldırır. */}
       <use href={`#${id}-continent`} clipPath={`url(#${id}-relief)`} stroke="#8c6a42" strokeWidth="7" fill="none" opacity=".22" />
