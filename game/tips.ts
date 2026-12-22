@@ -2,11 +2,13 @@
  * İlk karşılaşma kartları (21 Aralık 2026, kullanıcı: "ilk gördüğümüz yerlerde anlatmalı, mesela ışın çıkınca; bossdaki
  * butonları da anlatmak lazım, nasıl geçeceğine dair daha bilgilendirici olmalı").
  *
- * Bir mekanik ekranda ilk kez görününce ya da bir boss hamlesi ilk kez başlayınca oyun kısa bir kart gösterir: ne olduğu ve
+ * Bir mekaniğe ilk kez yaklaşılınca ya da bir boss hamlesi ilk kez başlayınca oyun kısa bir kart gösterir: ne olduğu ve
  * ne yapılacağı (tek cümle, TR + EN). Her kart oyuncu başına bir kez çıkar; görülenler kayıtta `tips` (bulutla birleşir).
+ * Tam o an basılacak tuşu `coach.ts` gösterir.
  * DOM'suz: Game.tsx her 0,1 sn `nextTip` sorar, testler doğrudan çağırır.
  */
 import type { BossMove } from './boss'
+import { COACH_IDS } from './coach'
 import type { World } from './sim'
 
 export interface Tip {
@@ -69,7 +71,7 @@ export const MECH_TIPS: readonly MechTip[] = [
   { id: 'chime', chars: 'ßŠø', title: 'Çan Sırası', text: 'Panodaki biçimleri soldan sağa oku, çanlara o sırayla dokun: kapı açılır. Yanlış çan sırayı baştan başlatır.', titleEn: 'Bell Order', textEn: 'Read the shapes on the board from left to right and touch the bells in that order to open the gate. A wrong bell starts the order again.' },
   { id: 'seesaw', chars: 'ïÏë', title: 'Tahterevalli', text: 'Yüksek ucuna yukarıdan sert in: karşıya fırlarsın. Usulca basarsan yavaşça yatar.', titleEn: 'Seesaw', textEn: 'Drop hard onto the high end to fly across. Step on gently and it tilts slowly.' },
   { id: 'scale', chars: 'â', title: 'Terazi', text: 'Üstünde durduğun kefe iner, eşi yükselir: önce birini batır, sonra denge gelmeden öbürüne zıpla.', titleEn: 'Scales', textEn: 'The pan you stand on sinks and its twin rises: weigh one down first, then jump to the other before they level out.' },
-  { id: 'breath', chars: 'ûÛ', title: 'Nefes Bacası', text: 'Duvarlar nefes alır: titreyince kapanırlar. Kapalıyken dar bacada üst üste zıplayarak tırman, açılınca ortada kalma.', titleEn: 'Breathing Shaft', textEn: 'The walls breathe: they tremble, then close in. While they are close, keep jumping to climb the narrow shaft; do not hang in the middle when they open.' },
+  { id: 'breath', chars: 'ûÛ', title: 'Nefes Bacası', text: 'Duvarlar titreyip kapanır, sonra açılır. Bacada kapanmalarını bekle, zıplama tuşuna üst üste basıp tırman. Yolu kesen perdede açılmasını bekle, geç.', titleEn: 'Breathing Shaft', textEn: 'The walls tremble, close, then open again. In a shaft wait until they close and keep pressing jump to climb. At a curtain across the path, wait for it to open and walk through.' },
 ]
 
 /** boss hamlesi kartları: hamle ilk kez başlayınca (işaret anında) çıkar; hepsi kuralın kendisiyle biter */
@@ -90,14 +92,14 @@ export const BOSS_TIPS: Readonly<Record<BossMove, Tip>> = {
   pull: { id: 'boss:pull', title: 'Çekim', text: 'Boss seni kendine çeker, sonra iki yanını ısırır: ters yöne koş, kırmızı bölgeden çekil ya da üstünden atla.', titleEn: 'Pull', textEn: 'The boss drags you in, then bites both sides: run the other way, leave the red zone or jump over it.' },
   swipe: { id: 'boss:swipe', title: 'Savurma', text: 'Yerde kırmızı bölge yanar, sonra savurur; son savuruş iki yana birden: bölgeden çekil ya da üstünden atla.', titleEn: 'Swipe', textEn: 'A red zone lights up, then it swipes; the last swing hits both sides: leave the zone or jump over it.' },
   decoy: { id: 'boss:decoy', title: 'İkizler', text: 'Boss üçe ayrılır. Yalnız gerçeğinin yerde gölgesi vardır: inince gölgelinin üstüne bas; sahteye basarsan dağılır, canın yanmaz.', titleEn: 'Twins', textEn: 'The boss splits in three. Only the real one casts a shadow: once they land, stomp the one with the shadow; a fake just pops, no harm done.' },
-  squeeze: { id: 'boss:squeeze', title: 'Kıskaç', text: 'İki uçtan sırayla ışık perdesi yürür: alçak perdenin üstünden atla, yüksek perdenin altında yerde kal. Yorulunca üstüne bas!', titleEn: 'Pincer', textEn: 'Curtains of light march in from both ends in turn: jump the low one, stay on the ground under the high one. Stomp the boss once it tires!' },
+  squeeze: { id: 'boss:squeeze', title: 'Kıskaç', text: 'İki uçtan ışık perdesi yürür. Yerdeki kısa perdenin üstünden atla. Havada asılı uzun perde gelirken zıplama, yerde kal: başının üstünden geçer. Yorulunca üstüne bas!', titleEn: 'Pincer', textEn: 'Curtains of light march in from both ends. Jump the low one on the ground. When the tall hanging one comes, do not jump: stay on the ground and it passes over your head. Stomp it once it tires!' },
   crush: { id: 'boss:crush', title: 'Çöküş', text: 'Yere çöker, iki yanında çatlak şeritler açılır: şeritlerin arasındaki boşlukta dur.', titleEn: 'Crush', textEn: 'It slams down and cracked strips open on both sides: stand in the gaps between them.' },
 }
 
 const MECH_BY_CHAR = new Map<string, MechTip>()
 for (const t of MECH_TIPS) for (const c of t.chars) MECH_BY_CHAR.set(c, t)
 
-const ALL_IDS = new Set([...MECH_TIPS.map((t) => t.id), ...Object.values(BOSS_TIPS).map((t) => t.id)])
+const ALL_IDS = new Set([...COACH_IDS.map((id) => `do:${id}`), ...MECH_TIPS.map((t) => t.id), ...Object.values(BOSS_TIPS).map((t) => t.id)])
 export const isTipId = (id: unknown): id is string => typeof id === 'string' && ALL_IDS.has(id)
 
 export interface View {
@@ -107,9 +109,13 @@ export interface View {
   h: number
 }
 
+/** mekanik kartı yolcu bu kadar yaklaşınca çıkar (karo): kadraja uzaktan girince değil, oyuncu mekaniğe bakarken */
+const TIP_NEAR = { x: 11, y: 11 }
+
 /**
- * Şu an gösterilecek ilk karşılaşma kartı (yoksa null). Önce başlayan boss hamlesi (en çok gereken an), sonra görüş alanına
- * giren mekanik. Görüş alanı karo cinsinden taranır (yaklaşık 40 × 25 karo: ucuz).
+ * Şu an gösterilecek ilk karşılaşma kartı (yoksa null). Önce başlayan boss hamlesi (en çok gereken an), sonra kadrajda olup
+ * yolcuya `TIP_NEAR` kadar yaklaşan en yakın mekanik (eskiden kadraja girer girmez çıkıyordu: Stokholm'de nefes bacasının kartı
+ * doğuşta açılıp oyuncu varmadan kapanıyordu). Karo cinsinden taranır: ucuz.
  */
 export function nextTip(w: World, view: View, seen: ReadonlySet<string>): Tip | null {
   for (const b of [w.boss, w.boss2]) {
@@ -118,16 +124,22 @@ export function nextTip(w: World, view: View, seen: ReadonlySet<string>): Tip | 
     if (t && !seen.has(t.id)) return t
   }
   const map = w.level.map
-  const x0 = Math.max(0, Math.floor(view.x / 16))
-  const x1 = Math.min(w.cols - 1, Math.floor((view.x + view.w) / 16))
-  const y0 = Math.max(0, Math.floor(view.y / 16))
-  const y1 = Math.min(map.length - 1, Math.floor((view.y + view.h) / 16))
+  const px = Math.floor((w.player.x + w.player.w / 2) / 16)
+  const py = Math.floor((w.player.y + w.player.h / 2) / 16)
+  const x0 = Math.max(0, px - TIP_NEAR.x, Math.floor(view.x / 16))
+  const x1 = Math.min(w.cols - 1, px + TIP_NEAR.x, Math.floor((view.x + view.w) / 16))
+  const y0 = Math.max(0, py - TIP_NEAR.y, Math.floor(view.y / 16))
+  const y1 = Math.min(map.length - 1, py + TIP_NEAR.y, Math.floor((view.y + view.h) / 16))
+  let best: Tip | null = null
+  let score = Infinity
   for (let x = x0; x <= x1; x++)
     for (let y = y0; y <= y1; y++) {
       const t = MECH_BY_CHAR.get(map[y][x] ?? ' ')
-      if (t && !seen.has(t.id)) return t
+      if (!t || seen.has(t.id)) continue
+      const d = Math.abs(x - px) + Math.abs(y - py) * 0.25
+      if (d < score) [best, score] = [t, d]
     }
-  return null
+  return best
 }
 
 /** kartın ekranda kalma süresi (ms): okunacak kadar, uzun metin daha uzun */

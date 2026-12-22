@@ -1767,7 +1767,7 @@ export function DuelSetup({ initial, unlocked, finished, canSide, onStart, onBac
                   ? t('Tek cihaz elden ele: ikinci koşan rakibinin hayaletini görür. Yan yana yarış klavye ya da oyun kolu ister.')
                   : v.style === 'sirayla'
                     ? t('Tek cihaz elden ele: ikinci koşan rakibinin hayaletini görür. Telefonda da oynanır.')
-                    : t('Ekran ikiye bölünür, aynı anda koşarsınız. Klavye (WASD + Shift, ok tuşları + Enter) ya da iki oyun kolu gerekir.')}
+                    : t('Ekran ikiye bölünür, aynı anda koşarsınız. Klavye (WASD + F, ok tuşları + Enter) ya da iki oyun kolu gerekir.')}
               </p>
             </section>
             <section>

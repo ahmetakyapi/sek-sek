@@ -151,7 +151,7 @@ export function DuoRemap({ keys, onChange, compact = false, panel = false }: { k
       {t('Varsayılana Dön')}
     </button>
   )
-  const note = t('Her oyuncunun kendi dash tuşu var: biri ötekini dash attırmaz. Windows’ta Shift’e art arda beş kez basınca Yapışkan Tuşlar açılabilir.')
+  const note = t('Her oyuncunun kendi dash tuşu var: biri ötekini dash attırmaz. Shift’i atarsan Windows’ta art arda beş kez basınca Yapışkan Tuşlar açılabilir.')
 
   if (panel)
     return (

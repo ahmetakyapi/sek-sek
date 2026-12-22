@@ -85,7 +85,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   | Hamle | İşaret | Saldırı | Güvenli cevap (tabelada söylenir) | Hangi fikre |
   |---|---|---|---|---|
   | `decoy` (İkizler) | 0,9 sn: yerde üç halka | boss üç eşe ayrılır, havada yer değiştirir (`decoyLegs` 1/1/2 tur, tur başına ~1,1-1,3 sn), üçü birden halkalara iner; 3,0 sn yorgunluk | halkalardan çekil; **yerde gölgesi olan gerçektir**, ona bas. Sahteye basmak zararsızdır: dağılır, oyuncu seker | ayna, maske, fener, sikke, atom, hayalet, sürü |
-  | `squeeze` (Kıskaç) | 1,0 sn (2. turda 0,8): iki uçta perde yarı saydam belirir, üstünde yön oku | oyuncuya yakın uçtan birinci, 1,1/1,0/0,9 sn sonra öbür uçtan ikinci ışık perdesi arenayı boydan boya geçer (105/125/145 px/sn); kademe 3'te ikinci tur ters sırayla | **alçağın (12 px, yukarı ok) üstünden atla, yükseğin (24 px yukarıda biter, aşağı ok) altında yerde kal** | ışık, su duvarı, kapı, ayna, iki başlı canlı |
+  | `squeeze` (Kıskaç) | 1,0 sn (2. turda 0,8): iki uçta perde yarı saydam belirir, üstünde yön oku | oyuncuya yakın uçtan birinci, 1,1/1,0/0,9 sn sonra öbür uçtan ikinci ışık perdesi arenayı boydan boya geçer (105/125/145 px/sn); kademe 3'te ikinci tur ters sırayla | **alçağın (12 px, yukarı ok) üstünden atla, yükseğin (24 px yukarıda biter, üstü çizili yukarı ok ve yeşil geçit çerçevesi) altında yerde kal** | ışık, su duvarı, kapı, ayna, iki başlı canlı |
 
   Renk körü güvenli: ipucu gölge, yükseklik ve ok yönüdür, renk değil. Can çubuğu, yazı ("Gölgesi Olana Bas!") ve boss sözü ikizler
   varken arenanın ortasına asılır, yoksa gerçeği ele verir. Yakın uçtan başlama kuralı ("duran oyuncuya iki perde en az `squeezeGap` arayla

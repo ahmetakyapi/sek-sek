@@ -556,7 +556,7 @@ export function ChallengeEnd({
           {/* parkurun kuşbakışı ve madalya hedefleri: hangisine yetiştin, sıradaki ne kadar uzakta */}
           <CourseScene map={level.map} city={ALL_LEVELS.find((l) => l.id === c.level)!.city} className="mt-3 h-[clamp(54px,13vh,132px)] rounded-xl max-sm:hidden short:hidden" />
           <div className="short:hidden"><MedalTrack medals={level.medals} best={result.timeMs} /></div>
-          <dl className="mt-2 grid grid-cols-3 gap-[2px] overflow-hidden rounded-xl border border-line bg-line/70 text-center short:hidden">
+          <dl className="mb-4 mt-2 grid grid-cols-3 gap-[2px] overflow-hidden rounded-xl border border-line bg-line/70 text-center short:hidden">
             {(
               [
                 ['altin', level.medals[0], t('Altın')],
@@ -576,17 +576,17 @@ export function ChallengeEnd({
             })}
           </dl>
           {next && onNext && (
-            <button className="pixel-btn primary mt-4 w-full justify-between gap-3 px-4 py-3 text-left sm:mt-auto short:mt-2 short:py-2" onClick={onNext} autoFocus aria-keyshortcuts="Enter N">
+            <button className="pixel-btn primary w-full justify-between gap-3 px-4 py-3 text-left sm:mt-auto short:mt-2 short:py-2" onClick={onNext} autoFocus aria-keyshortcuts="Enter N">
               <span className="min-w-0">
-                <span className="block text-[12px] font-semibold text-cream/75">{t('Sıradaki Mücadele')}</span>
-                <span className="block truncate text-[17px] font-semibold text-cream">{t(next.name)}</span>
+                <span className="block text-[12px] font-semibold opacity-80">{t('Sıradaki Mücadele')}</span>
+                <span className="block truncate text-[17px] font-semibold">{t(next.name)}</span>
               </span>
               <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-semibold">
                 {t('Başla')} ▶<span className="key-cap" aria-hidden>Enter</span>
               </span>
             </button>
           )}
-          <div className={`grid grid-cols-2 gap-2.5 short:mt-2 short:pt-0 ${next && onNext ? 'mt-2.5' : 'mt-4 sm:mt-auto sm:pt-4 short:pt-2'}`}>
+          <div className={`grid grid-cols-2 gap-2.5 short:mt-2 short:pt-0 ${next && onNext ? 'mt-2.5' : 'sm:mt-auto short:pt-2'}`}>
             <button className={`${styles.retry} pixel-btn justify-center whitespace-nowrap px-3 short:py-2 ${next && onNext ? '' : 'primary'}`} onClick={onRetry} autoFocus={!(next && onNext)} aria-keyshortcuts="R">
               {ic(t('↺ Yeniden Dene'))}
               <span className="key-cap ml-1" aria-hidden>R</span>

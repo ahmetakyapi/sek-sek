@@ -127,6 +127,23 @@ export function lint(l: LevelDef, starts: number[] = [0]): Finding[] {
       add('hata', 'ok-karsilikli', t.tx, t.ty, `${t.tx} ile ${r} aynı satırda araları açık: birini iki satır kaydır`)
   }
 
+  // a wooden lid (`=`) across the mouth of a climbed shaft: it lets you through from below but reads as a ceiling (user, 22 Dec 2026)
+  for (let y = 1; y < map.length - 1; y++)
+    for (let x = 1; x < map[y].length; x++) {
+      if (ch(x, y) !== '=' || ch(x - 1, y) === '=') continue
+      let r = x
+      while (ch(r, y) === '=') r++
+      if (r - x > 4 || !solid(x - 1, y) || !solid(r, y)) continue
+      let deep = 0
+      const shaft = (ty: number) => {
+        if (ty >= map.length || !solid(x - 1, ty) || !solid(r, ty)) return false
+        for (let cx = x; cx < r; cx++) if (solid(cx, ty) || ch(cx, ty) === '=') return false
+        return true
+      }
+      while (shaft(y + 1 + deep)) deep++
+      if (deep >= 3) add('hata', 'baca-kapak', x, y, `${deep} karo derin bacanın ağzı ${r - x} karoluk tahtayla kapalı: alttan geçilir ama yol kapalı görünür; tahtayı kaldır`)
+    }
+
   // spikes
   for (let y = 1; y < map.length; y++) {
     // crumbling stone right on top of a spike run that is open at one end: the spike row reads as a 1-tile walkable corridor

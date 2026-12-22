@@ -26,15 +26,17 @@ describe('ilk karşılaşma kartları', () => {
     expect(BOSS_TIPS.decoy.text).toMatch(/gölgelinin üstüne bas/)
     expect(BOSS_TIPS.decoy.textEn).toMatch(/shadow/)
     expect(BOSS_TIPS.squeeze.text).toMatch(/üstünden atla.*yerde kal/)
-    expect(BOSS_TIPS.squeeze.textEn).toMatch(/jump the low one/)
+    expect(BOSS_TIPS.squeeze.textEn).toMatch(/Jump the low one.*do not jump/)
   })
 
-  it('mekanik görüş alanına girince bir kez çıkar', () => {
+  it('mekanik kadrajdayken yolcu yaklaşınca bir kez çıkar', () => {
     const row = (s: string) => s.padEnd(80, ' ')
     const map = [row(''), row(''), row(''), row('  P' + ' '.repeat(50) + 'Ş   ñ   Ü'), '#'.repeat(80), '#'.repeat(80)]
     const w = new World({ ...LEVELS[0], map, wind: 0 })
     const seen = new Set<string>()
     expect(nextTip(w, { x: 0, y: 0, w: 320, h: 96 }, seen)).toBeNull()
+    expect(nextTip(w, { x: 700, y: 0, w: 320, h: 96 }, seen)).toBeNull()
+    w.player.x = 46 * 16
     const t = nextTip(w, { x: 700, y: 0, w: 320, h: 96 }, seen)
     expect(t?.id).toBe('beam')
     seen.add('beam')

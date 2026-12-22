@@ -164,6 +164,7 @@ const SCREENS = {
   'gunluk-sonu': [SAVE, ['Modlar', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
   'yetenek-parkurlari': [SAVE, ['Modlar', 'Mücadeleler', 'Yetenek Parkurları']],
   'mucadeleler-kesit': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler']],
+  'mucadele-sonu-siradaki': [ALL, ['Modlar', 'Mücadeleler', 'Yetenek Parkurları', 'eval:document.querySelector(".pixel-btn.primary").click()', 'wait:900', FINISH, 'wait:900']],
   'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler', 'Madalyaya Yakın', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
   'defter-basarim': [SAVE, ['^Defter', 'tab:Başarımlar']],
   'defter-album': [SAVE, ['^Defter', 'tab:Albüm']],

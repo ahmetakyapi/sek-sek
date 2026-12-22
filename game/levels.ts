@@ -4941,10 +4941,10 @@ export const EUROPE: LevelDef[] = [
     ],
     secret: { title: 'Mavi Olmayan Mavi Salon', text: 'Stadshuset’in Mavi Salonu mavi değildir. Mimar Ragnar Östberg kırmızı tuğlayı o kadar beğenmiş ki maviye boyatmaktan vazgeçmiş, ad ise kalmış. Nobel yemeği her aralık ayında burada verilir; salonun orgunda on binden fazla boru vardır.' },
     hints: [
-      'Gamla Stan: Duvarlar nefes alır. Titreyip yaklaştıklarında arada üst üste zıpla, çatıya çık. Çatıların arasındaki körüklü taşlar da aynı nefesle gelir gider.',
+      'Gamla Stan: Duvarlar nefes alır. Titreyip yaklaşınca aralarına gir ve zıplama tuşuna üst üste bas, çatıya çık. Çatıların arasındaki körüklü taşlar da aynı nefesle gelir gider.',
       'Mårten Trotzigs Gränd: Bu bacanın arkasında duvar yok, yalnız daraldığında tırmanılır. Ortadaki güvenli taşta bekle ve titremeyi izle.',
       'Slussen: Tekneyle karşıya geç, kabinlerle Katarina Köprüsü’ne çık. Uçtaki tek plaka iki iş görür; basmadan önce ambar kapağının altındaki kanala bak.',
-      'T-Centralen: Yürüyen merdivenin ucunda çukur, çukurun hemen ardında perde var. Banda karşı yürüyüp yerinde kal, perde açılınca atla. Trenden de körüklü taş belirince in.',
+      'T-Centralen: Yürüyen merdivenin ucunda çukur, çukurun hemen ardında perde var. Banda karşı yürüyüp yerinde kal; perde kapalıyken geçilmez, açılınca atla. Trenden de körüklü taş belirince in.',
       'Vasa: Dirsekli bacanın alt katı açılırken üst katı kapanır. Oku kollayıp arma halatlarından güverteye geç. Kapı kilitliyse anahtarı ayağının altında, ambarda ara.',
       'Skansen: Kabinle tepeye çık. Kulenin bacası göletin üstünde asılı: buz tutunca altına geç, duvarlar daralınca tırman. İki saatin buluştuğu anı bekle.',
       'Takımada: Buz burada kapalı kapıdır, çözülünce fener kayasının altından dal. Vapurdan hattın sonunda inme; başının üstündeki baca daralınca oradan yukarı sek.',

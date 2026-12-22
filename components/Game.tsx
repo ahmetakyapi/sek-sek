@@ -77,13 +77,14 @@ import NewHero from '@/components/NewHero'
 
 /** yolcu başına değer (Mağaza ve kılık): bütün yolcular için tek yazım */
 const byHero = <T,>(f: (h: Hero) => T) => Object.fromEntries(HEROES.map((h) => [h, f(h)])) as Record<Hero, T>
-import { InputManager, normalizeDuo, normalizeKeys } from '@/game/input'
+import { InputManager, keyLabel, normalizeDuo, normalizeKeys } from '@/game/input'
 import PhotoMode from '@/components/PhotoMode'
 import KeyRemap, { DuoRemap } from '@/components/KeyRemap'
 import Coop, { CoopEnd, CoopSetup, coopKey, type CoopPlan, type CoopResult } from '@/components/Coop'
 import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/ustalar'
 import { BOSSES } from '@/game/boss'
+import { Coach, type CoachAct } from '@/game/coach'
 import { nextTip, tipMs, type Tip } from '@/game/tips'
 import { noteFall, signLine, type StuckState, type StuckTip } from '@/lib/stuckHint'
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
@@ -389,6 +390,7 @@ export default function Game() {
   const tutRef = useRef<Tutorial>(freshTutorial(0))
   /** ilk karşılaşma kartı (game/tips.ts): görülenler (kayıttan + bu oturumda gösterilenler) ve ekrandaki kartın bitiş anı */
   const tipSeenRef = useRef<Set<string>>(new Set())
+  const touchOnRef = useRef(false)
   const tipUntilRef = useRef(0)
   /** meydan kapısından geçildi / boss yenildi: HUD hedefi buna göre değişir */
   const goalRef = useRef<Goal>('square')
@@ -443,6 +445,9 @@ export default function Game() {
   const [quip, setQuip] = useState<{ text: string; key: number } | null>(null)
   /** boss uyandı, henüz vurulmadı: nasıl yenileceği üç adımda görünür */
   const [coach, setCoach] = useState(false)
+  /** tuş işaretinin (game/coach.ts) o anki eylemi: dokunmatikte ilgili düğme parlar */
+  const [cueAct, setCueAct] = useState<CoachAct | null>(null)
+  const coachRef = useRef(new Coach())
   /** `sign`: takılana ipucunda (lib/stuckHint.ts) hatırlatılan tabela sözü */
   const [tip, setTip] = useState<{ at: number; tip: Tip; ms: number; sign?: string } | null>(null)
   const stuckRef = useRef<StuckState | null>(null)
@@ -1108,6 +1113,20 @@ export default function Game() {
               })
             }
           }
+          // tuş işareti: mekaniğin yanında yolcunun üstünde basılacak tuş; bir kez başarılınca öğrenilmiş sayılır
+          const guide = coachRef.current
+          const cue = saveRef.current?.keyHints === false || tutorialOnRef.current ? null : guide.step(w, 0.1, tipSeenRef.current, !touchOnRef.current && normalizeKeys(saveRef.current?.keys).jump.includes('ArrowUp'))
+          if (cue || renderer.coach) renderer.coach = cue ? { cue, keys: touchOnRef.current ? null : keyNames(saveRef.current?.keys, langRef.current), card: performance.now() < tipUntilRef.current } : null
+          setCueAct(cue?.act ?? null)
+          if (guide.learned) {
+            const id = `do:${guide.learned}`
+            tipSeenRef.current.add(id)
+            setSave((prev) => {
+              const next = { ...prev, tips: [...new Set([...(prev.tips ?? []), id])] }
+              writeSave(next)
+              return next
+            })
+          }
           setHint(w.nearSign >= 0 ? (localize(w.level, langRef.current).hints[w.nearSign] ?? null) : null)
           setNpc(w.nearNpc)
           setNpcSay(w.nearNpc >= 0 ? (localize(w.level, langRef.current).npcs[w.nearNpc] ?? null) : null)
@@ -1185,6 +1204,12 @@ export default function Game() {
       if (screenRef.current === 'play' && !noCheckpointRef.current) worldRef.current?.retryFromCheckpoint()
     }
     // Shift + R: baştan başla (oyunda ya da molada); günlükte tek hak: süre ve düşüş sürer
+    input.onKeyTrouble = (kind) => {
+      if (screenRef.current !== 'play' || worldRef.current?.partner) return
+      const dash = normalizeKeys(saveRef.current?.keys).dash.slice(0, 5)
+      const list = (kind === 'blocked' ? dash.filter((c) => c !== 'Space') : dash).map((c) => keyLabel(c, langRef.current === 'en' ? 'en' : 'tr')).join(', ')
+      setQuip({ text: kind === 'shift' ? t('Shift dash atmaz. Dash tuşların: {list}', { list }) : t('Klavyen bu üç tuşu birlikte göndermiyor. Dash için şunları dene: {list}', { list }), key: Date.now() })
+    }
     input.onRestart = () => {
       if (screenRef.current !== 'play' && screenRef.current !== 'pause') return
       restartRef.current()
@@ -1322,7 +1347,9 @@ export default function Game() {
     }
   }, [])
   useEffect(() => {
-    if (screen !== 'play' && screen !== 'pause') closeTalk()
+    if (screen === 'play' || screen === 'pause') return
+    closeTalk()
+    if (rendererRef.current) rendererRef.current.coach = null
   }, [screen, closeTalk])
 
   // Yalnız açılışta yerel oturumu doğrula veya çerezden geri al.
@@ -1836,7 +1863,7 @@ export default function Game() {
   const dailyLevel = ALL_LEVELS.find((l) => l.id === daily.levelId)!
 
   if (pauseKeys && screen !== 'pause') setPauseKeys(false)
-  /** iki kişilik tuşlar: oyuncunun ataması ya da varsayılan (WASD + Shift, oklar + Enter) */
+  /** iki kişilik tuşlar: oyuncunun ataması ya da varsayılan (WASD + F, oklar + Enter) */
   const duoKeys = normalizeDuo(save.duoKeys)
 
   /** bugünün hakkı kullanıldı mı: başlandıysa (yarıda bırakılsa da) ya da bitirildiyse */
@@ -3168,6 +3195,7 @@ export default function Game() {
   }, [save.lang, ready])
 
   const showTouch = save.touch === 'on' || (save.touch === 'auto' && coarse)
+  touchOnRef.current = showTouch
   const introBest = save.best[level.id]?.stale ? undefined : save.best[level.id]
   /** defterde boş kalan sayfalar: hatıra + gizli pul + nazar boncuğu (şehir başına beş) */
   const notebookLeft = LEVELS.length * 5 - LEVELS.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0) + (save.stamps[l.id] ? 1 : 0) + (save.charms[l.id] ? 1 : 0), 0)
@@ -3300,7 +3328,7 @@ export default function Game() {
     <>
       <Toggle label={t('Dokunmatik Kontroller')} hint={t('Ekranda joystick ve tuşlar.')} on={showTouch} onChange={() => patch({ touch: showTouch ? 'off' : 'on' })} />
       {/* ikisi de hep listede: dokunmatik açılıp kapanınca liste zıplamasın */}
-      <Toggle label={t('İpuçları')} hint={t('Klavyede tuş rehberi. Aynı yerde takılırsan kısa bir ipucu.')} on={save.keyHints} onChange={() => patch({ keyHints: !save.keyHints })} />
+      <Toggle label={t('İpuçları')} hint={t('Tuş rehberi, yeni mekanikte basılacak tuş ve takılınca kısa bir ipucu.')} on={save.keyHints} onChange={() => patch({ keyHints: !save.keyHints })} />
       <Toggle label={t('Büyük Tuşlar')} hint={t('Daha geniş dokunma alanı.')} on={save.controlSize === 'buyuk'} onChange={() => patch({ controlSize: save.controlSize === 'buyuk' ? 'normal' : 'buyuk' })} />
     </>
   )
@@ -3761,7 +3789,7 @@ export default function Game() {
             />
           )}
           {customRef.current?.story && talkNpc >= 0 && <StoryTalk key={`${levelIdx}:${talkNpc}`} level={ALL_LEVELS[levelIdx]} npc={talkNpc} hero={heroId} mask={save.story?.[npcKey(ALL_LEVELS[levelIdx].id, talkNpc)] ?? 0} onMeet={meetNpc} onAsk={askNpc} onGift={giftNpc} onClose={closeTalk} />}
-          {showTouch && inputRef.current && <TouchControls input={inputRef.current} big={save.controlSize === 'buyuk'} canDash={hud.canDash} focus={tutStep === 'walk' ? 'stick' : tutStep === 'jump' ? 'jump' : tutStep === 'dash' ? 'dash' : null} />}
+          {showTouch && inputRef.current && <TouchControls input={inputRef.current} big={save.controlSize === 'buyuk'} canDash={hud.canDash} focus={tutStep === 'walk' ? 'stick' : tutStep === 'jump' ? 'jump' : tutStep === 'dash' || cueAct === 'dash' ? 'dash' : cueAct === 'climb' || cueAct === 'go' ? 'stick' : cueAct === 'jump' || cueAct === 'mash' || cueAct === 'hold' ? 'jump' : null} />}
           {!showTouch && save.keyHints && !save.tutorial && <KeyHints canDash={hud.canDash} show={hud.hints} keys={normalizeKeys(save.keys)} />}
         </>
       )}

@@ -10,11 +10,13 @@ export const DEFAULT_KEYS: KeyBindings = {
   right: ['ArrowRight', 'KeyD'],
   down: ['ArrowDown', 'KeyS'],
   jump: ['ArrowUp', 'KeyW', 'KeyZ', 'KeyK', 'KeyC'],
-  dash: ['Space', 'KeyX', 'KeyJ', 'KeyL'],
+  // F: ← ↑ Boşluk'u birlikte göndermeyen klavyede (çoğu Windows klavyesi) yedek; `onKeyTrouble` söyler
+  dash: ['Space', 'KeyX', 'KeyJ', 'KeyL', 'KeyF'],
 }
 /**
  * İki kişilik tuşlar (Co-op ve Yan Yana Yarış), oyuncu atayabilir (`save.duoKeys`, Ayarlar → Kontroller ve molada).
- * Varsayılan: solda WASD + Sol Shift, sağda ok tuşları + Enter; her oyuncunun tek dash tuşu var. Boşluk ve Shift'ler
+ * Varsayılan: solda WASD + F, sağda ok tuşları + Enter; her oyuncunun tek dash tuşu var. Sol Shift 22 Aralık 2026'da kalktı
+ * (Windows'ta Yapışkan Tuşlar); isteyen atar. Boşluk ve Shift'ler
  * karışmasın diye Sağ Shift kimsede yok (bazı klavyelerde iki Shift aynı kodu verir). Boşluk varsayılanda
  * kimsede yok: tek kişilikte dash Boşluk, iki kişide alışkanlıkla basılınca öbürünü atıyordu. Bir tuş yalnız bir
  * oyuncunun bir eylemidir (`bindDuo`). Zıpla tuşu yukarıdır da (halat, kapı). Oyun kolu: 1. kol sola, 2. kol sağa.
@@ -22,11 +24,11 @@ export const DEFAULT_KEYS: KeyBindings = {
 export type DuoBindings = Record<KeyAction, string[]>
 export type DuoKeys = [DuoBindings, DuoBindings]
 export const DEFAULT_DUO: DuoKeys = [
-  { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], dash: ['ShiftLeft'] },
+  { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], dash: ['KeyF'] },
   { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'], dash: ['Enter', 'NumpadEnter'] },
 ]
 /** eski varsayılan dash tuşları (Sağ Shift 2. oyuncudaydı, Shift'ler karışıyordu): kayıtta bunlar duruyorsa yenisine geçilir */
-const OLD_DUO_DASH = ['ShiftLeft,KeyX', 'Enter,ShiftRight,NumpadEnter,Numpad0']
+const OLD_DUO_DASH = [['ShiftLeft,KeyX', 'ShiftLeft'], ['Enter,ShiftRight,NumpadEnter,Numpad0']]
 /** iki kişilikte atanamayan tuşlar: mola ve tarayıcı tuşları (Shift burada serbest: istenen dash tuşu) */
 export const DUO_RESERVED = ['Escape', 'KeyP', 'Tab', 'MetaLeft', 'MetaRight', 'F5', 'F11', 'F12']
 
@@ -37,7 +39,7 @@ export function normalizeDuo(k?: Partial<Record<KeyAction, string[]>>[] | null):
     for (const a of KEY_ACTIONS) {
       const v = k?.[i]?.[a]
       if (Array.isArray(v) && v.length) out[a] = v.filter((c) => typeof c === 'string' && !DUO_RESERVED.includes(c))
-      if (a === 'dash' && OLD_DUO_DASH[i] === out.dash.join()) out.dash = DEFAULT_DUO[i].dash
+      if (a === 'dash' && OLD_DUO_DASH[i].includes(out.dash.join())) out.dash = DEFAULT_DUO[i].dash
       if (!out[a].length) out[a] = DEFAULT_DUO[i][a]
     }
     return out
@@ -124,6 +126,14 @@ export class InputManager {
   onRetry: (() => void) | null = null
   /** Shift + R: şehrin başından (R tek başına checkpoint) */
   onRestart: (() => void) | null = null
+  /**
+   * Klavye sorunu: `shift` art arda iki Shift (dash sanılıyor, Windows'ta Yapışkan Tuşlar açar); `blocked` klavye yön + zıpla + dash
+   * üçlüsünü birlikte göndermiyor. Engellenen tuş, öbürlerinden biri kalktığı anda gelir: iki kez görülünce haber verilir.
+   */
+  onKeyTrouble: ((kind: 'shift' | 'blocked') => void) | null = null
+  private shiftAt = -Infinity
+  private freedAt = -Infinity
+  private blocked = 0
 
   private down = (e: KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement) return
@@ -133,7 +143,14 @@ export class InputManager {
     this.keys.add(k)
     if (e.repeat) return
     if (this.bind.jump.includes(k)) this.jumpLatch = true
-    if (this.bind.dash.includes(k)) this.dashLatch = true
+    if (this.bind.dash.includes(k)) {
+      this.dashLatch = true
+      if (e.timeStamp - this.freedAt < 5 && ++this.blocked === 2) this.onKeyTrouble?.('blocked')
+    }
+    if (k === 'ShiftLeft' || k === 'ShiftRight') {
+      if (e.timeStamp - this.shiftAt < 1200) this.onKeyTrouble?.('shift')
+      this.shiftAt = e.timeStamp
+    }
     if (this.bind.down.includes(k)) this.downLatch = true
     if (k === 'Escape' || k === 'KeyP') this.onPause?.()
     if (k === 'KeyR') (e.shiftKey ? this.onRestart : this.onRetry)?.()
@@ -141,6 +158,8 @@ export class InputManager {
   private up = (e: KeyboardEvent) => {
     // boşluk odaktaki bir düğmeyi tetiklemesin
     if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) e.preventDefault()
+    const held = (a: KeyAction) => this.bind[a].some((c) => this.keys.has(c))
+    if (held('jump') && (held('left') || held('right'))) this.freedAt = e.timeStamp
     this.keys.delete(e.code)
     // macOS'ta ⌘ basılıyken öteki tuşların bırakılışı gelmez: ⌘ kalkınca takılı tuş kalmasın
     if (e.key === 'Meta') this.keys.clear()

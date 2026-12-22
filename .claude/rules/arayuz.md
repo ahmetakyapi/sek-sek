@@ -192,11 +192,19 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 ## Oyun içi HUD ve dokunmatik düğmeler (5 Aralık 2026, kullanıcı)
 
 - **İlk karşılaşma kartı (21 Aralık 2026, kullanıcı: "ilk gördüğümüz yerlerde anlatmalı, mesela ışın çıkınca; bossdaki butonları da anlatmak lazım").**
-  Bir mekanik ekrana ilk kez girince ya da bir boss hamlesi ilk kez başlayınca HUD'un altında kısa kart çıkar: "Yeni Mekanik · Işık Huzmesi" /
+  Bir mekaniğe ilk kez yaklaşınca (11 karo; kadraja uzaktan girmesi yetmez) ya da bir boss hamlesi ilk kez başlayınca HUD'un altında kısa kart çıkar: "Yeni Mekanik · Işık Huzmesi" /
   "Boss Hamlesi · Kalkan" ve tek cümle ne yapılacağı (`game/tips.ts`: `MECH_TIPS` karo karakterinden, `BOSS_TIPS` her `BossMove` için; TR + EN
   aynı kayıtta). Oyun durmaz; kart 4,5-7,5 sn kalır (`tipMs`), aynı anda tek kart, boss'un üç adımlı koçunun (`coach`) yerine geçer. Her kart oyuncu
   başına bir kez: kayıtta `tips` (buluta gider, birleşimi bileşim, `cleanTips` bilinmeyeni atar). Yeni mekanik ya da boss hamlesi eklenince
   kartını da yaz (`tests/tips.test.ts` her kartın bir haritada karşılığı olmasını ve TR/EN'i bekler).
+- **Tuş işareti (22 Aralık 2026, kullanıcı: "üst oka üst üste basılınca geçileceği ilk karşılaşmada anlaşılsın; böyle ux detayları da ekleyelim").**
+  Kart mekaniği anlatır, işaret tam o an basılacak tuşu gösterir: yolcunun başının üstünde oyuncunun kendi tuşu (dokunmatikte ok; ilgili
+  düğme de parlar), ritmi (bir kez, üst üste, basılı) ve "bekle"de kalan süre halkası. Saf mantık `game/coach.ts` (`Coach.step`,
+  `tests/coach.test.ts`), çizim `render.ts` `drawCoach`. Oyuncu hareketi başarınca `save.tips`'e `do:<id>` yazılır, bir daha çıkmaz.
+  Co-op'ta, öğreticide ve İpuçları kapalıyken görünmez; kısa ekranda kart açıkken ayağının altına iner. Bir tuşla kullanılan yeni
+  mekaniğe işaretini de ekle.
+- **Oyunda olmayan hareketi ima eden işaret çizme (22 Aralık 2026, kullanıcı).** Kıskaç'ın yüksek perdesindeki aşağı ok "eğil" sanıldı;
+  oyunda eğilme yok. Zıplanmayacak yerde üstü çizili yukarı ok ve geçilecek boşluğun çerçevesi çizilir (`curtainAt`).
 - **Takılana ipucu (21 Aralık 2026).** Aynı bayraktan art arda 5. ve 10. düşüşte aynı kartta "Bir İpucu" çıkar: düşüşün nedenine göre bir söz
   ve varsa en yakın önceki tabelanın ilgili cümlesi ("Tabelada: …"). Saf mantık `lib/stuckHint.ts` (`noteFall`, `fallCause`, `signLine`;
   `tests/stuckHint.test.ts`); yeni bayrak ya da yeni koşu sayacı sıfırlar, Co-op'ta eşin düşüşü sayılmaz, skora dokunmaz. Ayarlar > İpuçları

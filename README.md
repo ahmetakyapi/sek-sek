@@ -127,7 +127,7 @@ atkıyı, saçı, teni, gözü, yüz ifadesini ve duruşu seçersin.
 | --- | --- | --- | --- |
 | Yürü | ← → veya A D | Soldaki çubuk | Sol çubuk veya yön tuşları |
 | Zıpla | ↑, W, Z, K veya C | Zıpla | A veya Y |
-| Dash at | Boşluk, X, J veya L | Dash | X, B veya RT |
+| Dash at | Boşluk, X, F, J veya L | Dash | X, B veya RT |
 | İnce platformdan in | ↓ veya S | Çubuğu aşağı çek | Aşağı |
 | Mola ver | Esc veya P | Mola | Start |
 
@@ -136,7 +136,7 @@ Kamera yolu daha yukarıdan çerçeveler: zemin ekranın altında dar bir şerit
 Zıplama tuşunu basılı tutarsan daha yükseğe çıkarsın. Duvarda sekmek için duvara doğru ilerlerken tekrar zıpla.
 **R** son bayrağa döner. **Shift + R** şehri baştan başlatır.
 
-İki kişi aynı klavyeyi paylaşıyorsanız soldaki oyuncu **WASD** ve **Sol Shift**, sağdaki oyuncu **yön tuşları** ve **Enter** kullanır.
+İki kişi aynı klavyeyi paylaşıyorsanız soldaki oyuncu **WASD** ve **F**, sağdaki oyuncu **yön tuşları** ve **Enter** kullanır.
 Ayarlar’dan tuşları değiştirebilir, büyük yazıyı, renk körlüğü paletini ve Rahat Mod’u açabilirsin.
 
 ## Şehir Rehberi

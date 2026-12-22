@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest'
+import { Coach } from '../game/coach'
+import { emptyInput } from '../game/types'
+import { isTipId, nextTip } from '../game/tips'
+import { ALL_LEVELS } from '../game/levels'
+import { BOSS } from '../game/boss'
+import { BREATH, World } from '../game/sim'
+
+const T = 16
+const stokholm = ALL_LEVELS.find((l) => l.id === 'stokholm')!
+const world = () => {
+  const w = new World(stokholm)
+  w.started = true
+  return w
+}
+/** oyuncunun ortasını verilen karoya koyar */
+const put = (w: World, x: number, y: number) => {
+  w.player.x = x * T
+  w.player.y = y * T
+}
+/** çiftin istenen hâline (kapalı/açık) dek saati kaydırır */
+const until = (w: World, x: number, y: number, shut: boolean) => {
+  for (let i = 0; i < 40 && w.breathShut(x, y) !== shut; i++) w.clock += BREATH.half / 10
+  expect(w.breathShut(x, y)).toBe(shut)
+}
+const none = new Set<string>()
+
+/** haritada ilk/ son `û…Û` çifti: tırmanılan baca ya da üstü kapalı perde */
+const pairs = (() => {
+  const out: Array<{ x: number; y: number; roof: boolean }> = []
+  stokholm.map.forEach((row, y) => {
+    for (const m of row.matchAll(/û   Û/g)) {
+      const above = stokholm.map[y - 1]
+      if (above && /[ûÛ]/.test(above.slice(m.index, m.index + 5))) continue
+      out.push({ x: m.index, y, roof: above?.[m.index + 2] === '#' })
+    }
+  })
+  return out.sort((a, b) => a.x - b.x)
+})()
+
+describe('tuş işareti (game/coach.ts)', () => {
+  it('nefes bacasında kapanınca "üst üste zıpla", açıkken kalan süreyle "bekle" der; dört sekişte öğrenilir', () => {
+    const s = pairs.find((q) => !q.roof)!
+    const w = world()
+    const c = new Coach()
+    put(w, s.x + 2, s.y + 3)
+    until(w, s.x, s.y, true)
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'shaft', act: 'mash' })
+    until(w, s.x, s.y, false)
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'shaft', act: 'wait' })
+    w.player.hop += 4
+    c.step(w, 0.1, none)
+    expect(c.learned).toBe('shaft')
+    expect(c.step(w, 0.1, new Set(['do:shaft']))).toBeNull()
+  })
+
+  it('üstü kapalı perdede tırman demez: kapalıyken bekle, açılınca geç; geçince öğrenilir', () => {
+    const g = pairs.find((q) => q.roof)!
+    const w = world()
+    const c = new Coach()
+    let floor = g.y
+    while (/[ûÛ]/.test(stokholm.map[floor + 1][g.x])) floor++
+    put(w, g.x - 2, floor)
+    until(w, g.x, g.y, true)
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'gate', act: 'wait' })
+    until(w, g.x, g.y, false)
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'gate', act: 'go', dir: 1 })
+    put(w, g.x + 6, floor)
+    c.step(w, 0.1, none)
+    expect(c.learned).toBe('gate')
+  })
+
+  it('kıskaç perdesinde alçağa zıpla, yükseğe zıplama der', () => {
+    const w = world()
+    const c = new Coach()
+    Object.assign(w, { boss: { state: 'attack', move: 'squeeze' } })
+    const veil = (kind: string) => {
+      w.projectiles.length = 0
+      w.projectiles.push({ x: w.player.x - 40, y: 0, w: 8, h: 12, vx: 145, kind } as never)
+    }
+    veil('low')
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'curtain', act: 'jump' })
+    veil('high')
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'curtain', act: 'stay' })
+    w.projectiles[0].x = w.player.x + 200
+    expect(c.step(w, 0.1, none)).toBeNull()
+  })
+
+  it('alçak perdede söze normal tepkiyle (0,15-0,35 sn) kısa basan sağ geçer', () => {
+    for (const wait of [0.15, 0.25, 0.35]) {
+      const w = world()
+      const run = (patch = {}) => w.step(1 / 120, { ...emptyInput(), ...patch })
+      for (let i = 0; i < 60; i++) run()
+      const p = w.player
+      const q = { x: p.x + 130, y: p.y + p.h - BOSS.curtainLow, w: BOSS.curtainW, h: BOSS.curtainLow, vx: -145, kind: 'low', life: 9 }
+      w.projectiles.push({ vy: 0, ...q } as never)
+      const c = new Coach()
+      const fight = Object.create(w, { boss: { value: { state: 'attack', move: 'squeeze' } } }) as World
+      let at = -1
+      for (let i = 0; i < 240; i++) {
+        if (at < 0 && i % 12 === 0 && c.step(fight, 0.1, none)) at = i + Math.round(wait * 120)
+        run(at >= 0 && i >= at && i < at + 12 ? { jump: true, jumpPressed: i === at } : {})
+        expect(p.dead, `tepki ${wait} sn`).toBe(false)
+      }
+      expect(at).toBeGreaterThan(0)
+      expect(w.projectiles.some((q) => q.kind === 'low' && q.x > p.x)).toBe(false)
+    }
+  })
+
+  it('halat: yukarı tuşu zıplama ise basılı tut der, tutununca yeni basış önermez', () => {
+    const w = world()
+    const c = new Coach()
+    w.player.hang = 1
+    expect(c.step(w, 0.1, none, true)).toBeNull()
+    expect(c.step(w, 0.1, none, false)).toMatchObject({ id: 'rope', act: 'climb' })
+  })
+
+  it('kart uzaktan değil, yolcu yaklaşınca çıkar (Stokholm doğuşunda nefes kartı harcanmaz)', () => {
+    const w = world()
+    const view = { x: 0, y: 0, w: w.cols * T, h: w.rows * T }
+    expect(nextTip(w, view, none)?.id).not.toBe('breath')
+    const s = pairs.find((q) => !q.roof)!
+    put(w, s.x - 4, s.y + 8)
+    expect(nextTip(w, view, none)?.id).toBe('breath')
+  })
+
+  it('sarkaçta düşmek "bıraktı" sayılmaz', () => {
+    const w = world()
+    const c = new Coach()
+    w.player.hang = 4
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'swing' })
+    w.player.dead = true
+    c.step(w, 0.1, none)
+    w.player.dead = false
+    w.player.hang = 0
+    c.step(w, 0.1, none)
+    expect(c.learned).toBeNull()
+  })
+
+  it('öğrenilen işaret kayda girer', () => {
+    expect(isTipId('do:shaft')).toBe(true)
+    expect(isTipId('do:yok')).toBe(false)
+  })
+})

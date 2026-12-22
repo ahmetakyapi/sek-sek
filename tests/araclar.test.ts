@@ -64,6 +64,11 @@ describe('tasarim-denetim: design lint', () => {
     // the same pit under open sky is fine
     expect(rules([...sky(5), '', '', ' P                E ', '#######    #########', '#######^^^^#########', '####################'])).not.toContain('alcak-cukur')
   })
+  it('a plank lid on a climbed shaft reads as a ceiling (Brussels, 22 Dec 2026)', () => {
+    const shaft = (lid: string) => [...sky(3), ' P    ########' + lid + '#####E ', ...Array<string>(5).fill('      ########   #####  '), '                 #####  ', '########################']
+    expect(rules(shaft('==='))).toContain('baca-kapak')
+    expect(rules(shaft('   '))).not.toContain('baca-kapak')
+  })
   it('solver cost: a swing rope and a moving platform in one part', () => {
     const rows = [...sky(4), '   ######       ', '      ö         ', '      ö         ', '      ö         ', '            |M |', ' P            E ', '####      ######', '################']
     expect(rules(rows)).toContain('cozucu-sarkac-M')

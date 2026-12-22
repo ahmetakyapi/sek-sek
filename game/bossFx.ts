@@ -237,7 +237,7 @@ function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number) 
 
 /**
  * Kıskaç perdesi (`squeeze`): merkez x, zemin y (ekran pikseli). İki perde renksiz de ayrılır: alçak, yerden dişli kısa duvar ve yukarı
- * oklar (atla); yüksek, havada asılı uzun perde, altı boş ve aşağı oklar (altından geç). `a` görünürlük; `order` işaretteki sıra noktaları.
+ * oklar (atla); yüksek, havada asılı uzun perde, altı boş, üstü çizili yukarı ok (zıplama, yerde kal). `a` görünürlük; `order` işaretteki sıra noktaları.
  */
 function curtainAt(c: Ctx, x: number, fy: number, sc: number, t: number, low: boolean, dir: number, a: number, order = 0) {
   const hw = (BOSS.curtainW / 2) * sc
@@ -278,25 +278,65 @@ function curtainAt(c: Ctx, x: number, fy: number, sc: number, t: number, low: bo
   c.stroke()
   c.fillStyle = rgba(core, 0.85 * a)
   c.fillRect(x - hw * 0.3, top + 2 * sc, hw * 0.6, bottom - top - 5 * sc)
-  // ne yapılacağı: alçakta yukarı, yüksekte aşağı bakan ok çifti
-  const d = low ? -1 : 1
-  const ay = low ? top - (9 + 1.5 * Math.sin(t * 8)) * sc : fy - (14 + 1.5 * Math.sin(t * 8)) * sc
-  c.strokeStyle = rgba('#3a1a20', 0.8 * a)
-  c.lineWidth = Math.max(2, sc * 2)
+  // ne yapılacağı: alçakta yukarı oklar (atla); yüksekte üstü çizili yukarı ok (zıplama), altındaki geçidin iki kenarı ışıklı.
+  // Eskiden yüksekte aşağı ok vardı, "eğil" sanılıyordu; oyunda eğilme yok (22 Aralık 2026, kullanıcı)
   c.lineCap = 'round'
-  const arrows = () => {
-    c.beginPath()
-    for (const o of [0, 4]) {
-      c.moveTo(x - 3 * sc, ay + d * o * sc)
-      c.lineTo(x, ay + d * (o + 3) * sc)
-      c.lineTo(x + 3 * sc, ay + d * o * sc)
-    }
+  c.lineJoin = 'round'
+  const twice = (path: () => void, color: string, wide: number) => {
+    c.strokeStyle = rgba('#3a1a20', 0.85 * a)
+    c.lineWidth = Math.max(2, sc * (wide + 1))
+    path()
+    c.stroke()
+    c.strokeStyle = rgba(color, 0.95 * a)
+    c.lineWidth = Math.max(1, sc * wide)
+    path()
     c.stroke()
   }
-  arrows()
-  c.strokeStyle = rgba('#fff4dc', 0.95 * a)
-  c.lineWidth = Math.max(1, sc * 1)
-  arrows()
+  if (low) {
+    const ay = top - (9 + 1.5 * Math.sin(t * 8)) * sc
+    twice(() => {
+      c.beginPath()
+      for (const o of [0, 4]) {
+        c.moveTo(x - 3 * sc, ay - o * sc)
+        c.lineTo(x, ay - (o + 3) * sc)
+        c.lineTo(x + 3 * sc, ay - o * sc)
+      }
+    }, '#fff4dc', 1)
+  } else {
+    const by = bottom - 13 * sc
+    const r = 7.5 * sc
+    c.fillStyle = rgba('#fff4dc', 0.95 * a)
+    c.beginPath()
+    c.arc(x, by, r, 0, Math.PI * 2)
+    c.fill()
+    c.strokeStyle = rgba('#3a1a20', 0.95 * a)
+    c.lineWidth = Math.max(1.5, sc * 1.5)
+    c.beginPath()
+    c.moveTo(x, by + 4 * sc)
+    c.lineTo(x, by - 4 * sc)
+    c.moveTo(x - 3 * sc, by - 1 * sc)
+    c.lineTo(x, by - 4 * sc)
+    c.lineTo(x + 3 * sc, by - 1 * sc)
+    c.stroke()
+    c.strokeStyle = rgba(red, a)
+    c.lineWidth = Math.max(1.5, sc * 1.6)
+    c.beginPath()
+    c.arc(x, by, r, 0, Math.PI * 2)
+    c.moveTo(x - r * 0.7, by + r * 0.7)
+    c.lineTo(x + r * 0.7, by - r * 0.7)
+    c.stroke()
+    // güvenli geçit: yerden perdenin eteğine dek iki köşeli ayraç
+    const g = 9 * sc
+    twice(() => {
+      c.beginPath()
+      for (const s of [-1, 1]) {
+        c.moveTo(x + s * (g - 3 * sc), bottom + 4 * sc)
+        c.lineTo(x + s * g, bottom + 4 * sc)
+        c.lineTo(x + s * g, fy - sc)
+        c.lineTo(x + s * (g - 3 * sc), fy - sc)
+      }
+    }, '#9fe8b0', 0.9)
+  }
   // çıkış sırası: bir ya da iki nokta
   for (let i = 0; i < order; i++) {
     c.fillStyle = rgba('#fff4dc', a)

@@ -195,7 +195,7 @@ export default function Hakkinda() {
         <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {[
             ['Telefon', ['Sol yarıda nereye dokunursan joystick orada çıkar', 'ZIPLA: uzun basarsan daha yükseğe', 'DASH: joystick yönünde hızla fırla', 'Mola menüsünden büyük tuşlar ve tam ekran']],
-            ['Klavye', ['← → ya da A D ile yürü', '↑, W ya da Z ile zıpla', 'Boşluk, X ya da Shift ile 8 yöne dash at', '↓ ile ince platformdan in · Esc mola · R bayrak']],
+            ['Klavye', ['← → ya da A D ile yürü', '↑, W ya da Z ile zıpla', 'Boşluk, X ya da F ile 8 yöne dash at', '↓ ile ince platformdan in · Esc mola · R bayrak']],
             ['Oyun Kolu', ['Sol çubuk ya da yön tuşları', 'A / Y zıpla', 'X / B / RT dash at', 'Start mola']],
           ].map(([t, items]) => (
             <div key={t as string} className="pixel-panel p-4 sm:p-5">

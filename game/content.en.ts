@@ -4002,10 +4002,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     secret: { title: 'The Blue Hall That Isn’t Blue', text: 'The Blue Hall of the City Hall is not blue. Architect Ragnar Östberg liked the red brick so much that he gave up the idea of painting it, but the name stayed. The Nobel banquet is held here every December, and the hall’s organ has more than ten thousand pipes.' },
     hints: [
-      'Gamla Stan: The walls breathe. When they tremble and draw close, keep jumping between them to reach the roof. The bellows stones between the roofs come and go with the same breath.',
+      'Gamla Stan: The walls breathe. When they tremble and draw close, get between them and keep pressing jump to reach the roof. The bellows stones between the roofs come and go with the same breath.',
       'Mårten Trotzigs Gränd: There is no wall behind this shaft, so it can only be climbed while it is narrow. Wait on the safe stone in the middle and watch for the tremble.',
       'Slussen: Cross by boat and take the lifts up to the Katarina footbridge. The single plate at its end does two jobs; before you press it, look at the canal under the hatch.',
-      'T-Centralen: At the end of the moving walkway there is a pit, with a curtain right behind it. Walk against the belt to hold your place and jump when the curtain opens. Leave the train only once the bellows stone appears.',
+      'T-Centralen: At the end of the moving walkway there is a pit, with a curtain right behind it. Walk against the belt to hold your place; the curtain blocks you while it is closed, so jump when it opens. Leave the train only once the bellows stone appears.',
       'The Vasa: As the lower half of the crooked shaft opens, the upper half closes. Mind the arrow and cross to the deck on the rigging. If the door is locked, look for the key under your feet, in the hold.',
       'Skansen: Ride the cabin up the hill. The tower shaft hangs above the pond: get under it while the pond is frozen and climb while the walls are close. Wait for the moment the two clocks meet.',
       'The Archipelago: Here the ice is a closed door; once it thaws, dive under the lighthouse rock. Stay on the ferry at the end of the line and climb when the shaft above your head narrows.',

@@ -31,6 +31,7 @@ import { cb, cbc, type CbMode } from './colorBlind'
 import { CAM, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, type CamState } from './camera'
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
+import type { CoachCue } from './coach'
 import type { Player, Portal } from './sim'
 import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
@@ -1479,6 +1480,12 @@ export class Renderer {
    * kuyruklu baloncuk olarak çizilir: ekranın ortasını kaplamaz, karakterin üstüne binmez, kimin konuştuğu belli olur.
    */
   dialog: { kind: 'npc' | 'sign'; name?: string; text: string } | null = null
+  /** tuş işareti (`coach.ts`): yolcunun başının üstünde ne yapılacağı; `keys` klavyede tuş adı, dokunmatikte null; `card` ekranda ipucu kartı var */
+  coach: { cue: CoachCue; keys: { jump: string; dash: string; left: string; right: string } | null; card: boolean } | null = null
+  /** işaretin belirme payı (0-1) ve son çizilen kimliği */
+  private coachIn = 0
+  private coachKey = ''
+  private coachLast = 0
   private dlgKey = ''
   /** konuşma baloncuğunun satır düzeni ve kelime genişlikleri: söz ve yazı ölçüsü değişmedikçe bir kez ölçülür (`drawDialog`) */
   private dlgLayout: DlgLayout | null = null
@@ -12282,6 +12289,107 @@ export class Renderer {
     if (w.warp) this.sign(c, (w.warp.x + T / 2 - cx) * sc, (w.warp.y + w.warp.h - 48 - cy) * sc, sc, this.lang === 'en' ? 'TOWN SQUARE →' : 'MEYDAN →', '#8e2630')
     this.sign(c, ex, ey, sc, next ? `${next} →` : this.lang === 'en' ? 'LAST STOP' : 'SON DURAK', '#1d4f91')
     this.drawDialog(w, cx, cy)
+    this.drawCoach(w, cx, cy)
+  }
+
+  /** Tuş işareti: koyu hap içinde tuş (üst üste basılacaksa vuruşla iner) ve iki üç kelime; "bekle"de kalan süre halkası. */
+  private drawCoach(w: World, cx: number, cy: number) {
+    const k = this.coach
+    const dt = Math.min(0.1, Math.max(0, this.t - this.coachLast))
+    this.coachLast = this.t
+    if (!k || w.player.dead || (this.dialog && this.dlgAt !== Infinity)) {
+      this.coachIn = 0
+      return
+    }
+    const { cue, keys } = k
+    if (cue.id !== this.coachKey) this.coachIn = 0
+    this.coachKey = cue.id
+    this.coachIn = Math.min(1, this.coachIn + dt * 6)
+    const c = this.ctx
+    const u = Math.max(0.75, this.dpr)
+    const small = this.canvas.height / u < 520 || this.canvas.width / u < 500
+    const size = Math.round((small ? 13 : 15) * u)
+    const box = Math.round((small ? 24 : 28) * u)
+    const pad = 8 * u
+    const text = this.lang === 'en' ? cue.textEn : cue.text
+    const wait = cue.act === 'wait'
+    const label = wait ? '' : cue.act === 'go' ? (cue.dir === 1 ? '→' : '←') : !keys ? (cue.act === 'dash' ? '»' : '↑') : cue.act === 'stay' || cue.act === 'climb' || (cue.id === 'rope' && cue.act === 'hold') ? '↑' : cue.act === 'dash' ? keys.dash : keys.jump
+    // basılı görünme payı: üst üste 4 vuruş/sn, tek basışta 1,2 sn'de bir, tutarken hep basılı
+    const beat = cue.act === 'mash' ? (this.t * 4) % 1 : (this.t / 1.2) % 1
+    const down = cue.act === 'stay' ? 0 : cue.act === 'hold' || cue.act === 'climb' ? 1 : cue.act === 'mash' ? (beat < 0.45 ? 1 : 0) : cue.act === 'go' ? 0 : beat < 0.16 ? 1 : 0
+    c.save()
+    c.textBaseline = 'middle'
+    c.textAlign = 'left'
+    const keyFont = `700 ${size}px ${this.textFont()}`
+    c.font = keyFont
+    const kw = Math.max(box, label ? c.measureText(label).width + 14 * u : 0)
+    c.font = `600 ${size}px ${this.textFont()}`
+    const tw = c.measureText(text).width
+    const W = pad + kw + pad + tw + pad * 1.4
+    const H = box + pad * 1.3
+    const p = w.player
+    const px = (p.x + p.w / 2 - cx) * this.scale
+    const top = (p.y + p.h - HERO_SIZE - 6 - cy) * this.scale
+    const x = Math.round(Math.max(8 * u, Math.min(this.canvas.width - W - 8 * u, px - W / 2)))
+    // kısa ekranda ipucu kartı yolcunun başına dek iner: işaret o sırada ayağının altında durur
+    const under = small && k.card
+    const y0 = under ? Math.min(this.canvas.height - H - 8 * u, (p.y + p.h - cy) * this.scale + 6 * u) : Math.max(64 * u, top - H - 4 * u)
+    const y = Math.round(y0 + (1 - this.coachIn) * 6 * u)
+    c.globalAlpha = this.coachIn
+    c.fillStyle = 'rgba(16,18,46,0.9)'
+    c.beginPath()
+    c.roundRect(x, y, W, H, H / 2)
+    c.fill()
+    c.lineWidth = Math.max(1, 1.5 * u)
+    c.strokeStyle = wait ? 'rgba(246,244,255,0.35)' : '#f2c14e'
+    c.stroke()
+    const kx = x + pad
+    const ky = y + (H - box) / 2
+    if (wait) {
+      const left = breathPhase(w.clock, cue.off ?? 0).left / BREATH.half
+      const r = box * 0.36
+      const mx = kx + kw / 2
+      const my = ky + box / 2
+      c.lineWidth = 3.5 * u
+      c.strokeStyle = 'rgba(246,244,255,0.25)'
+      c.beginPath()
+      c.arc(mx, my, r, 0, Math.PI * 2)
+      c.stroke()
+      c.strokeStyle = '#f2c14e'
+      c.beginPath()
+      c.arc(mx, my, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left)
+      c.stroke()
+    } else {
+      const edge = 3 * u
+      const dy = down * edge
+      const rr = keys ? 6 * u : box / 2
+      c.fillStyle = '#a8701c'
+      c.beginPath()
+      c.roundRect(kx, ky + edge, kw, box - edge, rr)
+      c.fill()
+      c.fillStyle = down ? '#ffe29a' : '#f2c14e'
+      c.beginPath()
+      c.roundRect(kx, ky + dy, kw, box - edge, rr)
+      c.fill()
+      c.font = keyFont
+      c.fillStyle = '#3a2208'
+      c.textAlign = 'center'
+      c.fillText(label, kx + kw / 2, ky + dy + (box - edge) / 2 + u)
+      if (cue.act === 'stay') {
+        c.lineWidth = 3 * u
+        c.lineCap = 'round'
+        c.strokeStyle = cbc('#e5484d')
+        c.beginPath()
+        c.moveTo(kx + 4 * u, ky + box - 6 * u)
+        c.lineTo(kx + kw - 4 * u, ky + 4 * u)
+        c.stroke()
+      }
+    }
+    c.textAlign = 'left'
+    c.font = `600 ${size}px ${this.textFont()}`
+    c.fillStyle = '#f6f4ff'
+    c.fillText(text, kx + kw + pad, y + H / 2 + u)
+    c.restore()
   }
 
   /** Konuşma baloncuğu: kişinin (ya da tabelanın) üstünde, kuyruğu ona dönük; yazı daktilo gibi akar. */

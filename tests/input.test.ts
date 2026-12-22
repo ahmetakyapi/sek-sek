@@ -57,6 +57,42 @@ describe('tuş atama', () => {
     expect(bindKey(DEFAULT_KEYS, 'dash', 'KeyR')).toBe(DEFAULT_KEYS)
   })
 
+  it('klavye sorununu haber verir: art arda Shift ve üç tuşu birlikte göndermeyen klavye; olağan basışta susar', () => {
+    const events = new EventTarget()
+    vi.stubGlobal('window', events)
+    vi.stubGlobal('document', new EventTarget())
+    vi.stubGlobal('HTMLInputElement', class {})
+    const input = new InputManager()
+    const seen: string[] = []
+    input.onKeyTrouble = (kind) => seen.push(kind)
+    const send = (type: string, code: string, at: number) => {
+      const e = Object.assign(new Event(type), { code })
+      Object.defineProperty(e, 'timeStamp', { value: at })
+      events.dispatchEvent(e)
+    }
+    input.attach()
+    try {
+      const jumpDash = (t0: number, gap: number) => {
+        send('keydown', 'ArrowLeft', t0)
+        send('keydown', 'ArrowUp', t0 + 50)
+        send('keyup', 'ArrowUp', t0 + 300)
+        send('keydown', 'Space', t0 + 300 + gap)
+        send('keyup', 'Space', t0 + 400)
+        send('keyup', 'ArrowLeft', t0 + 450)
+      }
+      for (let i = 0; i < 4; i++) jumpDash(i * 1000, 40)
+      expect(seen).toEqual([])
+      for (let i = 4; i < 8; i++) jumpDash(i * 1000, 1)
+      expect(seen).toEqual(['blocked'])
+      send('keydown', 'ShiftLeft', 9000)
+      expect(seen).toHaveLength(1)
+      send('keydown', 'ShiftLeft', 9300)
+      expect(seen).toEqual(['blocked', 'shift'])
+    } finally {
+      input.detach()
+      vi.unstubAllGlobals()
+    }
+  })
   it('tuş adları okunur', () => {
     expect(keyLabel('KeyZ')).toBe('Z')
     expect(keyLabel('ArrowLeft')).toBe('←')
@@ -71,19 +107,20 @@ describe('iki kişilik tuşlar', () => {
     for (const c of all[0]) expect(all[1].has(c)).toBe(false)
     for (const s of all) expect(s.has('Space')).toBe(false)
   })
-  it('solda WASD + Shift, sağda ok tuşları + Enter', () => {
-    expect(DEFAULT_DUO[0].dash[0]).toBe('ShiftLeft')
+  it('solda WASD + F, sağda ok tuşları + Enter', () => {
+    expect(DEFAULT_DUO[0].dash[0]).toBe('KeyF')
     expect(DEFAULT_DUO[0].left).toContain('KeyA')
     expect(DEFAULT_DUO[1].dash[0]).toBe('Enter')
     expect(DEFAULT_DUO[1].left).toContain('ArrowLeft')
   })
   it('her oyuncunun tek dash tuşu var; Sağ Shift kimsede yok (biri ötekini dash attırmasın)', () => {
-    expect(DEFAULT_DUO[0].dash).toEqual(['ShiftLeft'])
+    expect(DEFAULT_DUO[0].dash).toEqual(['KeyF'])
     expect(DEFAULT_DUO[1].dash[0]).toBe('Enter')
     for (const b of DEFAULT_DUO) expect(Object.values(b).flat()).not.toContain('ShiftRight')
     // eski varsayılanı kayıtlı oyuncu yenisine geçer
     const old = normalizeDuo([{ dash: ['ShiftLeft', 'KeyX'] }, { dash: ['Enter', 'ShiftRight', 'NumpadEnter', 'Numpad0'] }])
-    expect(old[0].dash).toEqual(['ShiftLeft'])
+    expect(old[0].dash).toEqual(['KeyF'])
+    expect(normalizeDuo([{ dash: ['ShiftLeft'] }, {}])[0].dash).toEqual(['KeyF'])
     expect(old[1].dash).not.toContain('ShiftRight')
   })
   it('atanan tuş öbür oyuncudan ve öbür eylemden alınır; eylem boş kalmaz', () => {

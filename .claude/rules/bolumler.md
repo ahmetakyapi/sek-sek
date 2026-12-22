@@ -542,6 +542,8 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   halka, yay, düşman, halat, bant, kapı yoksa ve altında zemin varsa düz sayılır). `city-check` düz yolun başladığı sütunu yazar.
   Ölçüt yalnız alt sınırdır: tek diken serpiştirmek yetmez, her engel oynanışa bir şey katsın. `new-city.ts` yeni şehri `ZORLU`'ya ekler; `city-check` ve `tests/sim.test.ts` denetler.
   Zorluk adil kalır: kıl payı ya da kör atlayış yok, zayıf oyuncu botu geçer.
+- **Baca ağzı açık kalır (22 Aralık 2026, kullanıcı: "yukarı çıkılıyor ama engel var, böyle şeyler olmasın").** Tırmanılan bacanın ağzına
+  tahta (`=`) konmaz: alttan geçilse de yol kapalı görünür. `tasarim-denetim` `baca-kapak` hata verir.
 - **Baca sekmesi** (`CHIMNEY` sim.ts): iki duvar arası en çok 4 karo; havada zıplama basılınca (18 Aralık 2026'dan beri aralığın her yerinde: eskiden yalnız yakın duvar 18 px içindeyse, 4 karo baca ortasında basış yutuluyordu) yakın duvarın ters yanına
   duvara değmeden sekilir; bacada duvara değerken de hep karşıya sekilir, aynı duvara tırmanma sekmesi yok (yön tuşu yok, `PHYS.wallJumpVX`, yukarı `CHIMNEY.vy`); 21 Aralık 2026'dan beri duvara değerek sekilse de yukarı hız `CHIMNEY.vy` (eskiden duvara değince `PHYS.wallJumpVY`, sekmeler 2,4/2,5 karo değişiyordu: her sekiş aynı yükseltir, `tests/mechanics*.test.ts` "bacada her sekiş aynı yükseltir"; çizimde duvara yapışma pozu ancak sekmeden 0,4 sn sonra, `render.ts` `CHIMNEY_CLING`), sekmeler arası `PHYS.wallLock`. Bastıkça ~2,5 karo
   çıkılır; seyrek basan (0,35 sn) yavaş çıkar. Zamanlama karşı duvara yaklaşırken basmaktır (tampon 0,16 sn tutar). Çizim her sekmede
