@@ -10,7 +10,8 @@
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'
-import { BAMBOO, BREATH_L, BREATH_R, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE, RHYTHM_A, RHYTHM_B, GUARD_A, GUARD_B } from '../game/sim'
+import { BAMBOO, BREATH_L, BREATH_R, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE, RHYTHM_A, RHYTHM_B, GUARD_A, GUARD_B, LEAF, MAGNET_BLUE, MAGNET_RED, MEM_REAL } from '../game/sim'
+import { MAGNET } from '../game/haller'
 import { T, emptyInput } from '../game/types'
 
 const UP = 4 * T
@@ -22,10 +23,10 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   const w = new World(level)
   const solid = (x: number, y: number) => {
     const t = w.tile(x, y)
-    return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B || t === REALM_SUN || t === REALM_SHADE || t === BREATH_L || t === BREATH_R
+    return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B || t === REALM_SUN || t === REALM_SHADE || t === BREATH_L || t === BREATH_R || t === MAGNET_RED || t === MAGNET_BLUE || t === MEM_REAL
   }
   // rhythm and guard stones are solid half the time: something above one is reached by timing the stone, like a moving platform
-  const stand = (x: number, y: number) => (solid(x, y) || w.tile(x, y) === ONEWAY || w.tile(x, y) === RHYTHM_A || w.tile(x, y) === RHYTHM_B || w.tile(x, y) === GUARD_A || w.tile(x, y) === GUARD_B) && !solid(x, y - 1)
+  const stand = (x: number, y: number) => (solid(x, y) || w.tile(x, y) === ONEWAY || w.tile(x, y) === RHYTHM_A || w.tile(x, y) === RHYTHM_B || w.tile(x, y) === GUARD_A || w.tile(x, y) === GUARD_B || w.raw(x, y) === LEAF) && !solid(x, y - 1)
   // hareketli platformların taradığı üst yüzeyler (dünya pikseli): bir süre boş girdiyle akıt, konumları topla
   const tops: { x0: number; x1: number; y: number }[] = []
   w.enemies.length = 0
@@ -61,6 +62,15 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   for (const k of w.kites) tops.push({ x0: Math.min(k.home, k.end), x1: Math.max(k.home, k.end), y: k.y0 - KITE.swell + T })
   // swinging ropes: the hanging body's feet sweep the arc; samples along it count as standing places
   for (const s of w.swings) for (let a = -0.95; a <= 0.95; a += 0.1) tops.push({ x0: s.x + s.len * Math.sin(a) - 8, x1: s.x + s.len * Math.sin(a) + 8, y: s.y + s.len * Math.cos(a) + 15 })
+  // mıknatıs taşı: aynı kutuplu yolcu taşın üstünde en çok MAGNET.range karo yukarıda asılı kalır, zıt kutuplu altına yapışır
+  const flips = w.stateGates.filter((g) => g.kind === 'flip').map((g) => Math.floor(g.x / T))
+  for (let y = 0; y < w.rows; y++)
+    for (let x = 0; x < w.cols; x++) {
+      const t = w.raw(x, y)
+      if (t === MAGNET_RED || t === MAGNET_BLUE) for (let k = -1; k <= MAGNET.range; k++) tops.push({ x0: x * T, x1: x * T + T, y: (y - k) * T + (k < 0 ? T : 0) })
+      // ters yerçekimi: kapının 60 sütun yakınındaki her tavan altı da zemindir
+      if (solid(x, y) && !solid(x, y + 1) && flips.some((f) => Math.abs(f - x) <= 60)) for (let k = 2; k <= 4; k++) tops.push({ x0: x * T, x1: x * T + T, y: (y + k) * T })
+    }
   // sandık: itildiği sırada üstüne çıkılır (başladığı satırda birkaç karo öteye gidebilir)
   for (const k of w.crates) tops.push({ x0: k.x - 6 * T, x1: k.x + 7 * T, y: k.y })
 

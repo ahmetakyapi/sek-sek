@@ -8,7 +8,7 @@
  *   npx tsx scripts/city-check.ts balikesir elazig     (argümansız: bütün şehirler)
  */
 import { COK_ZOR, COK_ZOR_MIN, ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS, bookById } from '../game/levels'
@@ -117,8 +117,12 @@ for (const l of list) {
   need((CITY_CODES as readonly string[]).includes(l.id), 'lib/customLevel.ts CITY_CODES sonuna ekle (düzenleyici kodu)')
   if (!l.book) need(simTest.includes(`['${l.name}', ${l.plate}]`), `tests/sim.test.ts plaka listesinde yok: ['${l.name}', ${l.plate}]`)
   if (!l.book) need(readme.includes(`| ${l.name} ·`), 'README.md şehir tablosunda satırı yok')
-  need(existsSync(join(root, `public/sehirler/${l.id}.webp`)), `public/sehirler/${l.id}.webp yok (node scripts/art/banners.cjs ${l.id})`)
-  need(existsSync(join(root, `assets/cities/${l.id}.png`)), `assets/cities/${l.id}.png yok (node scripts/art/banners.cjs ${l.id})`)
+  // yüklü makinede boş çekilen kart da dosyadır (Pisa, 148 bayt): en küçük gerçek kart ~28 KB webp, ~117 KB png
+  for (const [card, least] of [[`public/sehirler/${l.id}.webp`, 12_000], [`assets/cities/${l.id}.png`, 50_000]] as const) {
+    const file = join(root, card)
+    const size = existsSync(file) ? statSync(file).size : 0
+    need(size >= least, `${card} ${size ? `boş görünüyor (${size} bayt)` : 'yok'} (node scripts/art/banners.cjs ${l.id})`)
+  }
   need(existsSync(join(root, `game/finales/${l.city}.ts`)), `game/finales/${l.city}.ts yok`)
   // zorlu bölüm kuralı (game/challenge.ts): yeni şehirler Zor, bacalı ve zamanlamalı
   if (ZORLU.includes(l.id)) {

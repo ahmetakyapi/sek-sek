@@ -14,6 +14,8 @@ import { CITY, LAYER_H, LAYER_W, buildLayers, enemySpecies, type CityStyle, type
 import { drawBelt, drawWaltz, drawEnemy, drawKeepsake, drawPortal, drawRealmGate, drawRealmStone, drawThing } from '@/game/enemyDraw'
 import { INK, POSES, drawHero, type Look as HeroLook } from '@/game/heroDraw'
 import { CHIME_COLORS, drawChimeBell, drawChimeGate, drawGuardStone } from '@/game/guardDraw'
+import { STATE_GATES } from '@/game/haller'
+import { drawEchoGate, drawEchoPlate, drawHourglass, drawLeaf, drawMagnet, drawMemoryStone, drawMouseHole, drawStateGate, hallerSkin } from '@/game/hallerDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
 import type { CityKey } from '@/game/types'
@@ -1188,6 +1190,37 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
     case 'é':
     case 'É':
       drawGuardStone(c, x, y, u, ch === 'É', ch === 'é', 1)
+      break
+    case 'à':
+    case 'ò':
+    case 'í':
+    case 'Í':
+      drawStateGate(c, x, y, u, 1, 1, STATE_GATES[ch], 0)
+      break
+    case 'ó':
+      c.fillStyle = hallerSkin().body
+      c.fillRect(x, y, 16 * u, 16 * u)
+      drawMouseHole(c, x, y, u, true, true, hallerSkin())
+      break
+    case 'Ó':
+      drawLeaf(c, x, y, u, 0, 0, true)
+      break
+    case 'ì':
+    case 'Ì':
+      drawMagnet(c, x, y, u, ch === 'ì', 0, false)
+      break
+    case 'á':
+      drawEchoPlate(c, x, y, u, { pressed: false, log: [[0, false]] }, 0, 0, 0, hallerSkin())
+      break
+    case 'Á':
+      drawEchoGate(c, x, y, u, 0, 0, true, 0, hallerSkin())
+      break
+    case 'ô':
+      drawHourglass(c, x, y, u, true, 1, 0)
+      break
+    case 'ê':
+    case 'Ê':
+      drawMemoryStone(c, x, y, u, ch === 'ê', false, ch === 'ê' ? 1 : 0, hallerSkin())
       break
     case 'ß':
       drawChimeBell(c, x, y, u, 0, 0, false, 0, false, 0)

@@ -335,7 +335,8 @@ export function hazardAhead(w: World): number {
  */
 export function landingY(w: World): number | null {
   const p = w.player
-  if (p.grounded || p.dead || p.hang || p.swim || p.wallDir !== 0) return null
+  // ters yerçekiminde iniş yukarıdadır: iniş kestirimi yok, kamera gövdeyi izler
+  if (p.inv || p.grounded || p.dead || p.hang || p.swim || p.wallDir !== 0) return null
   let x = p.x + p.w / 2
   let y = p.y + p.h
   let vy = p.vy

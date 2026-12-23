@@ -12,7 +12,8 @@
 import { CITY } from './art'
 import { loadArt } from './paintings'
 import { cb, cbc, cbSpike } from './colorBlind'
-import { BEAM_LAMP, BREATH_L, BREATH_R, BLOCK_A, BLOCK_B, BRIDGE, CHIME_GATE, CRUMBLE, DRAWBRIDGE, LADDER, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WATERFALL, WET, type World } from './sim'
+import { wallRuns, type WallRun } from './interiors'
+import { BEAM_LAMP, BREATH_L, BREATH_R, BLOCK_A, BLOCK_B, BRIDGE, CHIME_GATE, CRUMBLE, DRAWBRIDGE, ECHO_GATE, LADDER, MEM_FAKE, MOUSE_HOLE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WATERFALL, WET, type World } from './sim'
 import { T, type CityKey } from './types'
 import { drawAccent, drawProp, drawWall, hash01, kitOf, siteAt, wallAt, type Ink, type PartProps } from './terrainProps'
 
@@ -26,6 +27,8 @@ const WARM_MS = 1.5
 /** görünenin iki yanında hazır tutulan parça, altında ve üstünde hazır tutulan hücre sırası */
 const AHEAD = 2
 const VAHEAD = 2
+/** kare başına bu kadar dünya pikselinden az kayan kadraj sakin sayılır */
+const CALM_STEP = 4
 /** haritanın altına sürdürülen satır: dikey ekranda kamera haritanın altını da gösterir, zemin orada düz bir banda dönmesin */
 const BELOW = 16
 
@@ -40,14 +43,24 @@ type Material = 'brick' | 'ashlar' | 'cyclop' | 'strata' | 'earth' | 'rock' | 'c
  *  Portekiz mozaiği (calçada) şeridi (yürünen yüz düz kalır, salt görünüş); dry: yazın sararmış kuru ot; pflaster: taş silmenin altında
  *  Berlin kaldırımının yelpaze (Segmentbogen) dizili küçük granit küp taşları; zsolnay: taş silmenin altında Zsolnay'ın baklava
  *  desenli sırlı çini şeridi (yeşil, altın, kiremit); rivet: taş silmenin altında perçinli çelik kiriş (Chicago, L treni); jade: taş silmenin
- *  altında yeşil sırlı çini kuşak (Hong Kong) */
-type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong' | 'sakura' | 'tamagaki' | 'rivet' | 'jade'
+ *  altında yeşil sırlı çini kuşak (Hong Kong); geo: kerb over dark varnished pebbles parted by one pale drawn line (Nazca);
+ *  salt: thick white crust of salt polygons hanging over the edge (Uyuni); aguayo: a woven striped runner hanging under the kerb (Uyuni);
+ *  dune: loose sand lying over the edge (Dunhuang);
+ *  mud: dried grey crust, curling plates and a few drips (Baku); brass: polished band with a brass strip (Houston's tunnels); thunder: black stone band inlaid with a bronze thunder meander (Xi'an) */
+type Cap = 'stone' | 'grass' | 'snow' | 'merlon' | 'cini' | 'calcada' | 'dry' | 'pflaster' | 'zsolnay' | 'dancheong' | 'sakura' | 'tamagaki' | 'rivet' | 'jade' | 'geo' | 'salt' | 'aguayo' | 'thunder' | 'brass' | 'mud' | 'dune'
 /** katman katman çizilen malzemeler (geri kalanı taş örgüsü) */
 type Layered = 'strata' | 'earth' | 'coal' | 'canyon' | 'sand'
 const layered = (m: Material): m is Layered => m === 'strata' || m === 'earth' || m === 'coal' || m === 'canyon' || m === 'sand'
 /** zeminin renkleri (şehir paletinin zemin alanları; bölgesel görünüş kendi paletini taşır) */
 type Pal = { tile: string; tileLight: string; tileDark: string; tileTop: string }
-type Look = { mat: Material; cap: Cap }
+/** built surfaces laid over the body: rust / panel = riveted hull sheets, old or clean; tile = small pool tiles; box = stacked shipping boxes;
+ *  pier = boards between round piles; frame = half-timbering; blocks = giant toy bricks; truss = orbital lattice girder; books = shelves of tiny spines; glyph = figures scratched into rock; glass = leaning panes lit by fire;
+ *  twist = laminated posts wound like a rope; fish = slatted fish boxes under ice; lattice = Higashi Chaya fronts; namako = castle plaster over stone;
+ *  komo = earth wall in winter straw mats; dojo = dark temple boards with blind doors; cast = smooth concrete;
+ *  rammed = tamped earth beds; yardang = wind-fluted rock; dune = slip faces of sand; fresco = red posts and faded panels; scrolls = racks of scrolls;
+ *  coffer = painted ceiling (Dunhuang) */
+type Sheet = 'rust' | 'panel' | 'tile' | 'box' | 'truss' | 'books' | 'glyph' | 'glass' | 'pier' | 'frame' | 'blocks' | 'twist' | 'fish' | 'lattice' | 'namako' | 'komo' | 'dojo' | 'cast' | 'rammed' | 'yardang' | 'dune' | 'fresco' | 'scrolls' | 'coffer'
+type Look = { mat: Material; cap: Cap; sheet?: Sheet }
 
 // Toprak, kireçtaşı, ceviz ve yosun aynı görselde. Bir kez çözülür, yalnız kullanılan yüzeyler hazırlanır.
 let surface: ReturnType<typeof loadArt> = null
@@ -359,6 +372,26 @@ const LOOK: Record<CityKey, Look> = {
   ulanbator: { mat: 'quadratum', cap: 'cini' },
   manila: { mat: 'mossy', cap: 'stone' },
   siemreap: { mat: 'ashlar', cap: 'stone' },
+  // Pisa: veined grey-white Carrara marble under the lawn of the Piazza dei Miracoli
+  pisa: { mat: 'marble', cap: 'grass' },
+  // Nuremberg: the city wall's red Burgsandstein blocks under fresh snow
+  nurnberg: { mat: 'quadratum', cap: 'snow' },
+  // Geneva: soft grey molasse with wind pits, small quay setts under the kerb
+  cenevre: { mat: 'sand', cap: 'pflaster' },
+  // Houston: blue-grey launch pad concrete in big slabs, a riveted steel lip
+  houston: { mat: 'quadratum', cap: 'rivet' },
+  // Uyuni: blue-violet clay beds of the old lake under a thick crust of salt polygons
+  uyuni: { mat: 'strata', cap: 'salt' },
+  // Nazca: iron-red desert beds; under the edge the dark varnished pebbles are parted by one pale line, the way the drawings were made
+  nazca: { mat: 'earth', cap: 'geo' },
+  // Baku: pitted shell limestone of the Old City, rounded battlements along the edge
+  baku: { mat: 'sand', cap: 'merlon' },
+  // Xi'an: rammed loess beds of the pits and the old wall's core, a green, amber and cream glazed band under the coping
+  sian: { mat: 'strata', cap: 'zsolnay' },
+  // Kanazawa: blue-green castle stone under fresh snow
+  kanazawa: { mat: 'granite', cap: 'snow' },
+  // Dunhuang: fluted Mogao cliff conglomerate, a malachite band under the kerb
+  dunhuang: { mat: 'canyon', cap: 'jade' },
 }
 
 /**
@@ -366,6 +399,26 @@ const LOOK: Record<CityKey, Look> = {
  * bütün harita) şehrin başka bir yapısıdır. Fizik değişmez, yalnız malzeme, örtü ve renk.
  */
 const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
+  // Piazza dei Miracoli (Pisa): bright white Carrara blocks under the clipped lawn
+  pisa: { mat: 'marble', cap: 'grass', pal: { tile: '#ccc4b8', tileLight: '#fffaee', tileDark: '#4e4a52', tileTop: '#68ac46' } },
+  // Hauptmarkt (Nuremberg): grey granite setts and plinths dusted white, cooler than the city's red sandstone
+  nurnberg: { mat: 'granite', cap: 'snow', pal: { tile: '#6e7290', tileLight: '#aeb0c8', tileDark: '#24243c', tileTop: '#fafaff' } },
+  // The Globe of Science (Geneva): laminated larch, layer on glued layer, a pale steel edge on top
+  cenevre: { mat: 'strata', cap: 'stone', pal: { tile: '#a06c44', tileLight: '#e4b07c', tileDark: '#3c2420', tileTop: '#dce4e6' } },
+  // The orbital girder (Houston): white lattice over dark foil
+  houston: { mat: 'marble', cap: 'rivet', sheet: 'truss', pal: { tile: '#a8b4c8', tileLight: '#f4f6f4', tileDark: '#1c2444', tileTop: '#fdf6e4' } },
+  // Ojos del Salar (Uyuni): blocks cut from wet salt, turquoise with the lake that breathes below
+  uyuni: { mat: 'quadratum', cap: 'salt', pal: { tile: '#5c9aa8', tileLight: '#c4ece4', tileDark: '#1a3850', tileTop: '#fdffff' } },
+  // Fountains Square (Baku): cool pale marble over a band of turquoise tile
+  baku: { mat: 'marble', cap: 'cini', pal: { tile: '#d0dcda', tileLight: '#ffffff', tileDark: '#5c7c90', tileTop: '#fffcf0' } },
+  // The Tang garden (Xi'an): weathered grey-green lake stone under mown grass
+  sian: { mat: 'karst', cap: 'grass', pal: { tile: '#8a9a94', tileLight: '#d8e0cc', tileDark: '#26343a', tileTop: '#6c9c54' } },
+  // The 21st Century Museum (Kanazawa): smooth pale concrete
+  kanazawa: { mat: 'marble', cap: 'stone', sheet: 'cast', pal: { tile: '#e2e8e6', tileLight: '#ffffff', tileDark: '#a0b0c0', tileTop: '#ffffff' } },
+  // Pipa Square (Dunhuang): cool grey paving, away from the lapis ceiling before it
+  dunhuang: { mat: 'quadratum', cap: 'pflaster', pal: { tile: '#7e8c94', tileLight: '#d4dcd4', tileDark: '#2a3246', tileTop: '#f4e8cc' } },
+  // Plaza de Armas (Nazca): honey-coloured square stone, the line running on along its kerb
+  nazca: { mat: 'ashlar', cap: 'geo', pal: { tile: '#b88c5c', tileLight: '#f2d09a', tileDark: '#442c28', tileTop: '#fdf0d0' } },
   // Lovrijenac (Dubrovnik): kaya üstüne oturan kalenin iri, kaba kesilmiş koyu gri-mavi taşı; üstü taş silme
   dubrovnik: { mat: 'cyclop', cap: 'stone', pal: { tile: '#8c92a0', tileLight: '#b8bcc6', tileDark: '#383c4a', tileTop: '#aeb2ba' } },
   // Metropol Parasol (Sevilla): çatı altındaki açık renkli, damarlı ahşap-beton yüzey; üstü taş silme
@@ -481,8 +534,133 @@ interface PartLook {
   chip?: number
   dress?: number
   capK?: number
+  sheet?: Sheet
+  /** the walked underside (`soffits`) shows the sky's reflection (Uyuni's salt mirror) */
+  mirror?: boolean
+  /** the underside of every overhang is a roof edge: glazed tiles, brackets, a gold rim (Xi'an's gates, towers and pagodas) */
+  eave?: Eave
 }
+/** roof edge colours: [tile, lit tile, bracket beam, block, rim] */
+const EAVES = {
+  grey: ['#565c70', '#949cac', '#8e3a34', '#d8a860', '#e8d0a8'],
+  green: ['#2e7458', '#74b88c', '#b83a30', '#3f78a0', '#f4c460'],
+  yellow: ['#a87438', '#ecc070', '#c08c48', '#fce4a4', '#fff0c8'],
+  bronze: ['#2a2638', '#625a74', '#6c4830', '#d89c4c', '#f0c070'],
+  blue: ['#46548c', '#8ca0d0', '#a84434', '#4c9484', '#f0d8a4'],
+} as const
+type Eave = keyof typeof EAVES
 const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
+  // Pisa: the Lungarno's grey-white marble quay -> Borgo Stretto's warm plastered brick -> Knights' Square, pale palace stone with a painted
+  // band -> the botanical garden's root-threaded earth -> the Baptistery's green-grey marble -> the tower's pale galleried stone
+  pisa: [
+    { mat: 'marble', cap: 'stone', pal: { tile: '#b0b2bc', tileLight: '#f6f4f0', tileDark: '#3e4252', tileTop: '#fbf4e4' }, bw: 1.15, chip: 0.5, dress: 0.6 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#c07c50', tileLight: '#f0b482', tileDark: '#46281e', tileTop: '#f4dcb4' }, chip: 0.9, dress: 1 },
+    { mat: 'quadratum', cap: 'cini', pal: { tile: '#a4928c', tileLight: '#ecd8c0', tileDark: '#3a2e38', tileTop: '#f0e2cc' }, bw: 1.25, bh: 0.95, chip: 0.4, dress: 0.6 },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#8a6446', tileLight: '#c49a6c', tileDark: '#34241e', tileTop: '#5a9a48' }, chip: 1, dress: 1 },
+    { mat: 'marble', cap: 'calcada', pal: { tile: '#7e988c', tileLight: '#c4d8c8', tileDark: '#26382f', tileTop: '#f6f2e4' }, bw: 1.3, bh: 0.8, chip: 0.2, dress: 0.3 },
+    { mat: 'ashlar', cap: 'merlon', pal: { tile: '#c4b698', tileLight: '#fff0d0', tileDark: '#4c4236', tileTop: '#fffaea' }, bw: 1.1, chip: 0.5, dress: 0.6 },
+  ],
+  // Geneva: the Paquis baths' bleached jetty boards -> the English Garden's lawn over pale rubble -> the watchmakers' walnut and brass ->
+  // Saint-Pierre's cool grey ashlar -> the Reformers' Wall, warm mossy limestone -> the collider's blue concrete under an orange rail
+  cenevre: [
+    { mat: 'marble', cap: 'stone', pal: { tile: '#a8886a', tileLight: '#ecd4ac', tileDark: '#42302c', tileTop: '#f6e6c8' }, chip: 0, dress: 0.2, sheet: 'pier' },
+    { mat: 'cyclop', cap: 'grass', pal: { tile: '#a4a696', tileLight: '#e0e0cc', tileDark: '#38443e', tileTop: '#5ea04e' }, chip: 0.6, dress: 1 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#74492f', tileLight: '#bc8456', tileDark: '#2a1814', tileTop: '#ecb84c' }, bw: 1.9, bh: 0.8, chip: 0.1, dress: 0.2 },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#868c98', tileLight: '#ccd2d6', tileDark: '#2a3040', tileTop: '#e4e6e2' }, bw: 1.2, chip: 0.6, dress: 0.6 },
+    { mat: 'mossy', cap: 'stone', pal: { tile: '#b4a88c', tileLight: '#f0e6c8', tileDark: '#443e34', tileTop: '#faf0d8' }, bw: 1.3, bh: 1.1, chip: 0.7, dress: 1.2 },
+    { mat: 'granite', cap: 'rivet', pal: { tile: '#526e90', tileLight: '#94b4d0', tileDark: '#182638', tileTop: '#ec8c3c' }, bw: 1.5, bh: 1.3, chip: 0.2, dress: 0.2 },
+  ],
+  // Nuremberg: the old town's red sandstone -> giant toy bricks -> brass clock plates -> the town wall's dark rubble in the craftsmen's yard ->
+  // half-timbered Durer House -> the Kaiserburg's ochre ashlar under battlements -> green market boards; snow only where the sky is open
+  nurnberg: [
+    null,
+    { mat: 'marble', cap: 'stone', pal: { tile: '#b88c68', tileLight: '#f4dcb0', tileDark: '#482a30', tileTop: '#fff0d0' }, chip: 0, dress: 0.1, sheet: 'blocks' },
+    { mat: 'marble', cap: 'brass', pal: { tile: '#a87c4a', tileLight: '#f2cc88', tileDark: '#382428', tileTop: '#fce4a4' }, chip: 0, dress: 0.2, sheet: 'panel' },
+    { mat: 'cyclop', cap: 'snow', pal: { tile: '#76666c', tileLight: '#b8a4a0', tileDark: '#2a2030', tileTop: '#fafaff' }, bw: 0.95, chip: 0.9, dress: 0.7 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#dcc8a4', tileLight: '#fff2d4', tileDark: '#58302a', tileTop: '#f0dcb4' }, chip: 0, dress: 0.2, sheet: 'frame' },
+    { mat: 'ashlar', cap: 'merlon', pal: { tile: '#b88058', tileLight: '#f0c494', tileDark: '#48282c', tileTop: '#f6f2f4' }, bw: 1.5, bh: 1.2, chip: 0.7, dress: 0.6 },
+    { mat: 'marble', cap: 'snow', pal: { tile: '#4c7a68', tileLight: '#9cc4a4', tileDark: '#1a2e34', tileTop: '#fafaff' }, chip: 0, dress: 0.2, sheet: 'pier' },
+  ],
+  // Uyuni: Colchani's sun-dried adobe under a salt crust -> the salt hotel's pale cut blocks with a woven runner -> rusted riveted plate of the
+  // train cemetery -> the salt mirror (sky blue beds, the underside reflects the sky) -> Incahuasi's fossil coral under dry grass -> Tunupa's
+  // orange volcanic rock -> Laguna Colorada's crimson mud rimmed with white borax
+  uyuni: [
+    { mat: 'brick', cap: 'salt', pal: { tile: '#a87c6c', tileLight: '#e4c0a4', tileDark: '#3a2430', tileTop: '#fdfaf4' }, bw: 1.35, bh: 1.4, chip: 1.4, dress: 0.6 },
+    { mat: 'quadratum', cap: 'aguayo', pal: { tile: '#e4d6de', tileLight: '#fffaf6', tileDark: '#74607c', tileTop: '#fffaf4' }, bw: 1.1, bh: 0.95, chip: 0.4, dress: 0.3 },
+    { mat: 'earth', cap: 'rivet', pal: { tile: '#9a4c34', tileLight: '#dc9060', tileDark: '#34161e', tileTop: '#f0c8a4' }, dress: 0.6, sheet: 'rust' },
+    { mat: 'strata', cap: 'salt', pal: { tile: '#7e94c4', tileLight: '#dcecfa', tileDark: '#26305c', tileTop: '#ffffff' }, dress: 0.3, mirror: true },
+    { mat: 'karst', cap: 'dry', pal: { tile: '#b88a74', tileLight: '#f4d0ac', tileDark: '#4a2c38', tileTop: '#f0d88c' }, chip: 1.2, dress: 1.3 },
+    { mat: 'rock', cap: 'stone', pal: { tile: '#c06030', tileLight: '#f4b05c', tileDark: '#40182a', tileTop: '#fcdc94' }, bw: 1.2, chip: 1, dress: 0.6 },
+    { mat: 'earth', cap: 'salt', pal: { tile: '#c84858', tileLight: '#ffa498', tileDark: '#541838', tileTop: '#fffaf4' }, dress: 0.5 },
+  ],
+  // Houston: white rocket panels -> the training pool's pale blue tiles -> polished tunnel granite with a brass strip -> Buffalo Bayou's mossy
+  // concrete -> the chapel's plum-dark plaster -> stacked boxes of the ship channel -> Galveston's bleached pier timber
+  houston: [
+    { mat: 'marble', cap: 'rivet', pal: { tile: '#ccd0d8', tileLight: '#fffaf0', tileDark: '#465070', tileTop: '#fff0da' }, chip: 0, dress: 0.2, sheet: 'panel' },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#78b4cc', tileLight: '#d4f4f8', tileDark: '#1e4464', tileTop: '#f0fcf8' }, chip: 0, dress: 0.3, sheet: 'tile' },
+    { mat: 'quadratum', cap: 'brass', pal: { tile: '#a07e8c', tileLight: '#ecccca', tileDark: '#38283e', tileTop: '#f8e6d4' }, bw: 2, bh: 1.7, chip: 0.2, dress: 0.2 },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#7e8678', tileLight: '#c4c8a8', tileDark: '#26322e', tileTop: '#6a9a4a' }, bw: 1.5, bh: 1.3, dress: 1.6 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#5a4260', tileLight: '#94749c', tileDark: '#1c1226', tileTop: '#e4c4c8' }, bw: 1.6, bh: 1.5, chip: 0, dress: 0.1 },
+    { mat: 'marble', cap: 'rivet', pal: { tile: '#7c86a0', tileLight: '#d8d4c8', tileDark: '#242a44', tileTop: '#f4dcb4' }, chip: 0, dress: 0.4, sheet: 'box' },
+    { mat: 'strata', cap: 'stone', pal: { tile: '#ac9484', tileLight: '#f0dcc0', tileDark: '#3c2e38', tileTop: '#fff0d4' }, dress: 0.7 },
+  ],
+  // Baku: the boulevard's pale shell limestone -> shelves of miniature books -> the Old City's honey ashlar under battlements -> Maiden Tower's
+  // grey ribbed courses -> the fire temple's sooty red yard stone -> Gobustan's carved rock under dried mud -> the Flame Towers' burning glass
+  baku: [
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#ecd2a8', tileLight: '#fff8e4', tileDark: '#806258', tileTop: '#fffaea' }, bw: 1.7, bh: 1.4, chip: 0.4, dress: 0.6 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#8c583c', tileLight: '#e0a870', tileDark: '#34191c', tileTop: '#f8e0b4' }, chip: 0, dress: 0.1, sheet: 'books' },
+    { mat: 'ashlar', cap: 'merlon', pal: { tile: '#cc9048', tileLight: '#fcd088', tileDark: '#522a28', tileTop: '#fff0c8' }, bw: 0.9, bh: 0.9, dress: 1 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#a09080', tileLight: '#dcd0b8', tileDark: '#38303a', tileTop: '#f0e6cc' }, bw: 2.4, bh: 1, chip: 0.4, dress: 0.4 },
+    { mat: 'cyclop', cap: 'stone', pal: { tile: '#a4604a', tileLight: '#eca87c', tileDark: '#3c1c28', tileTop: '#ffdca8' }, dress: 0.6 },
+    { mat: 'rock', cap: 'mud', pal: { tile: '#8a7c7c', tileLight: '#d0c0b4', tileDark: '#342e3c', tileTop: '#e0dcd8' }, dress: 0.4, sheet: 'glyph' },
+    { mat: 'marble', cap: 'rivet', pal: { tile: '#34789c', tileLight: '#a8ecf0', tileDark: '#122848', tileTop: '#f4faf0' }, chip: 0, dress: 0.1, sheet: 'glass' },
+  ],
+  // Kanazawa: the Tsuzumi Gate's wound timber -> Omicho's iced fish boxes -> Higashi Chaya's red lattice with gold leaf behind -> Kenroku-en's mossy
+  // stones under snow -> the castle's cut stone below lozenge plaster -> Nagamachi's earth walls in straw mats -> the Ninja Temple's dark boards
+  kanazawa: [
+    { mat: 'marble', cap: 'snow', pal: { tile: '#b4784c', tileLight: '#f0c890', tileDark: '#442428', tileTop: '#fafcff' }, chip: 0, dress: 0.2, sheet: 'twist' },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#6c8494', tileLight: '#d4ecf4', tileDark: '#1e3044', tileTop: '#e4f2f6' }, chip: 0, dress: 0.3, sheet: 'fish' },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#8c4038', tileLight: '#d88c68', tileDark: '#30161e', tileTop: '#f4d890' }, chip: 0, dress: 0.1, sheet: 'lattice' },
+    { mat: 'mossy', cap: 'snow', pal: { tile: '#6c8068', tileLight: '#b4c89c', tileDark: '#22342e', tileTop: '#fafcff' }, bw: 1.2, capK: 1.3, dress: 1.4 },
+    { mat: 'quadratum', cap: 'snow', pal: { tile: '#94a4ac', tileLight: '#dce8e8', tileDark: '#344458', tileTop: '#fafcff' }, bw: 1.5, bh: 1.3, chip: 0.3, dress: 0.4, sheet: 'namako' },
+    { mat: 'sand', cap: 'snow', pal: { tile: '#b88c54', tileLight: '#ecc888', tileDark: '#4c3030', tileTop: '#fafcff' }, dress: 0.6, sheet: 'komo' },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#604038', tileLight: '#b08468', tileDark: '#20121a', tileTop: '#e4bc84' }, chip: 0, dress: 0.1, sheet: 'dojo' },
+  ],
+  // Dunhuang: Yumen Pass's rammed earth, straw in every bed -> the Yardang's rust-red fluted rock -> the Singing Sands, gold crests over violet
+  // lee sides -> wet olive earth and turf by the Crescent Lake -> Mogao's red posts and painted panels under blue eaves -> the Library Cave's
+  // shelves of scrolls -> the apsaras' lapis and gold coffers, walked from below. No two sand colours stand side by side
+  dunhuang: [
+    { mat: 'strata', cap: 'stone', pal: { tile: '#c09c68', tileLight: '#f4dcaa', tileDark: '#483846', tileTop: '#fcecc4' }, dress: 0.5, sheet: 'rammed' },
+    { mat: 'sand', cap: 'stone', pal: { tile: '#ac5434', tileLight: '#f0a468', tileDark: '#401830', tileTop: '#ffc88c' }, dress: 0.3, sheet: 'yardang' },
+    { mat: 'sand', cap: 'dune', pal: { tile: '#d0a45c', tileLight: '#fce8ac', tileDark: '#4a3c70', tileTop: '#fff0bc' }, dress: 0, sheet: 'dune' },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#6a6a4a', tileLight: '#b0ac78', tileDark: '#22282e', tileTop: '#7ca850' }, capK: 1.2, dress: 1.4 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#a43c30', tileLight: '#e88860', tileDark: '#381222', tileTop: '#f4d8a4' }, chip: 0, dress: 0.1, sheet: 'fresco', eave: 'blue' },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#54484e', tileLight: '#a89488', tileDark: '#1c1626', tileTop: '#e4d0ac' }, chip: 0, dress: 0.1, sheet: 'scrolls' },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#2c4488', tileLight: '#7c9cdc', tileDark: '#10163c', tileTop: '#f0c468' }, chip: 0, dress: 0, sheet: 'coffer' },
+  ],
+  // Xi'an: the South Gate's grey wall brick with battlements -> the Bell and Drum Towers' red lacquered timber under green glaze -> the Muslim
+  // Quarter's street stone -> the Wild Goose Pagodas' pale yellow brick -> the pits' rammed loess -> Afang's black stone inlaid with bronze.
+  // `eave`: every overhang ends in a roof edge of its part
+  sian: [
+    { mat: 'brick', cap: 'merlon', pal: { tile: '#6e6876', tileLight: '#b4a4a4', tileDark: '#241c2e', tileTop: '#e4ccac' }, bw: 1.15, bh: 1.05, chip: 1.2, dress: 0.9, eave: 'grey' },
+    { mat: 'strata', cap: 'jade', pal: { tile: '#a8342c', tileLight: '#e87850', tileDark: '#3c0e1c', tileTop: '#f0c884' }, dress: 0.3, eave: 'green' },
+    { mat: 'ashlar', cap: 'pflaster', pal: { tile: '#7e8488', tileLight: '#c4c4b8', tileDark: '#262a38', tileTop: '#e8dcc4' }, bw: 0.95, chip: 0.9, dress: 1 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#d0a050', tileLight: '#fce09c', tileDark: '#50302a', tileTop: '#fff0c4' }, bw: 1.1, bh: 0.95, chip: 0.7, dress: 0.7, eave: 'yellow' },
+    { mat: 'earth', cap: 'stone', pal: { tile: '#c4864a', tileLight: '#f8cc88', tileDark: '#42201e', tileTop: '#f8d49c' }, dress: 0.8 },
+    { mat: 'quadratum', cap: 'thunder', pal: { tile: '#464254', tileLight: '#90889c', tileDark: '#15101f', tileTop: '#e0ac58' }, bw: 1.35, bh: 1.15, chip: 0.4, dress: 0.3, eave: 'bronze' },
+  ],
+  // Nazca: red desert beds under the Mirador -> dark varnished rock where the hummingbird and the monkey lie -> Cantalloc's rounded river stones,
+  // damp and mossy -> Cahuachi's sun-dried adobe courses -> the spider's violet-brown slate pampa -> Cerro Blanco's pale gold sand -> the
+  // airstrip's grey concrete
+  nazca: [
+    null,
+    { mat: 'rock', cap: 'geo', pal: { tile: '#7e3e3a', tileLight: '#c4826a', tileDark: '#30161e', tileTop: '#fae2b4' }, bw: 1.2, chip: 1.1, dress: 0.7 },
+    { mat: 'karst', cap: 'stone', pal: { tile: '#7c8478', tileLight: '#c0c4a8', tileDark: '#283430', tileTop: '#e8e4c4' }, bw: 0.9, bh: 0.9, chip: 0.6, dress: 1.4 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#c48e54', tileLight: '#f4cc8c', tileDark: '#4c2e22', tileTop: '#fdeac0' }, bw: 1.3, bh: 1.35, chip: 1.4, dress: 0.6 },
+    { mat: 'schist', cap: 'geo', pal: { tile: '#70485a', tileLight: '#b48a92', tileDark: '#28162a', tileTop: '#f6dcc0' }, dress: 0.6 },
+    { mat: 'sand', cap: 'stone', pal: { tile: '#d8a868', tileLight: '#fde2a8', tileDark: '#5a382a', tileTop: '#fff6d8' }, dress: 0.4 },
+    { mat: 'quadratum', cap: 'pflaster', pal: { tile: '#726c78', tileLight: '#b8b0b4', tileDark: '#2a2430', tileTop: '#f0e8dc' }, bw: 1.4, bh: 1.1, chip: 0.6, dress: 0.5 },
+  ],
   // Floransa: Signoria'nın sıcak travertin ve mermer blokları -> Ponte Vecchio'nun ahşap köprüsü ve oker kuyumcu dükkânları -> Uffizi'nin gri-krem galeri mermeri -> Boboli'nin selvili, çimli terasları ->
   // Duomo kubbesinin kızıl tuğla iç duvarı -> Vasari Koridoru'nun dar, kapalı, mazgallı gri taşı
   floransa: [
@@ -752,9 +930,14 @@ interface Region {
   chip: number
   dress: number
   capK: number
+  mirror: boolean
+  eave?: Eave
   /** props, wall accents and surface accent of the part (`terrainProps.ts`) */
   kit: PartProps
 }
+
+/** cities whose road is walked on the ceiling too: their slabs wear a soffit (`soffits`); Xi'an: roof edges under the overhangs */
+const CEILING_WALK: ReadonlySet<CityKey> = new Set<CityKey>(['pisa', 'houston', 'uyuni', 'sian', 'dunhuang'])
 
 /** half width of the ragged join between two parts, in tiles: the join column of each row moves within -RAG..+RAG (a keyed, toothed join like bonded masonry) */
 const RAG = 2
@@ -773,7 +956,7 @@ function makeRegion(look: Look, basePal: Pal, p: PartLook | null | undefined, se
     pal = { tile: mix(pal.tile, c, t), tileLight: mix(pal.tileLight, c, t * 0.6), tileDark: mix(pal.tileDark, c, t * 0.5), tileTop: mix(pal.tileTop, c, t * 0.4) }
   }
   return {
-    look: { mat: p?.mat ?? look.mat, cap: p?.cap ?? look.cap },
+    look: { mat: p?.mat ?? look.mat, cap: p?.cap ?? look.cap, sheet: p?.sheet ?? look.sheet },
     pal,
     tones: toneSet(pal),
     seed,
@@ -782,6 +965,8 @@ function makeRegion(look: Look, basePal: Pal, p: PartLook | null | undefined, se
     chip: p?.chip ?? 1,
     dress: p?.dress ?? 1,
     capK: p?.capK ?? 1,
+    mirror: !!p?.mirror,
+    eave: p?.eave,
     kit,
   }
 }
@@ -1044,6 +1229,9 @@ const tileOf = (w: World, tx: number, ty: number) => {
   if (r >= BEAM_LAMP && r <= CHIME_GATE) return EMPTY
   // nefes bacasının yüzleri (BREATH) saatle açılıp kapanır: render.ts drawBreathsHD çizer
   if (r === BREATH_L || r === BREATH_R) return EMPTY
+  // fare deliği duvarın parçasıdır (oyuğu hallerDraw.ts üstüne çizer); yaprak, mıknatıs, hafıza taşı ve yankı kapısı hep orada çizilir
+  if (r === MOUSE_HOLE) return SOLID
+  if (r >= ECHO_GATE && r <= MEM_FAKE) return EMPTY
   return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 
@@ -1058,6 +1246,7 @@ export class TerrainHD {
   private readonly textured = surface?.ready === true
   private cells = new Map<number, HTMLCanvasElement | null>()
   private keep = 120
+  private previousY = 0
   private previousX = Number.NaN
   /** görünür olduğu karede hazır olmayan bant sayısı (doğrulama için: koşu ve dash sırasında artmamalı) */
   syncBands = 0
@@ -1095,6 +1284,9 @@ export class TerrainHD {
   private readonly propSeed: number
   /** some part carries props or wall accents */
   private hasProps = false
+
+  /** indoor walls of the level, read on the first snow tuft */
+  private rooms: WallRun[] | null = null
 
   constructor(
     private readonly w: World,
@@ -1249,6 +1441,11 @@ export class TerrainHD {
     this.previousX = camX
     const speed = Math.abs(dx)
     const fast = speed > 8 && speed < span
+    // Sakin yürüyüşte kare başına tek hücre: çizim komutları burada kısa sürer ama tarayıcı onları karenin sonunda boyar, iki üç
+    // hücre üst üste gelince o kare uzuyordu. Hızlı hareket ve düşüşte süre bütçesi geçerlidir (hücre kameradan önce hazır olsun)
+    const calm = speed < CALM_STEP && Math.abs(camY - this.previousY) < CALM_STEP
+    this.previousY = camY
+    let painted = 0
     const start = performance.now()
     const lo = Math.max(0, b0 - VAHEAD)
     const hi = Math.min(this.bandCount - 1, b1 + VAHEAD)
@@ -1256,8 +1453,8 @@ export class TerrainHD {
       if (!this.valid(i)) return true
       for (let bb = from; bb <= to; bb++) {
         if (this.cells.has(i * 64 + bb)) continue
-        if (performance.now() - start > budget) return false
-        this.cell(i, bb, false)
+        if ((calm && painted > 0) || performance.now() - start > budget) return false
+        if (this.cell(i, bb, false)) painted++
       }
       return true
     }
@@ -1306,13 +1503,21 @@ export class TerrainHD {
     return true
   }
 
-  /** İlk çizim öncesi: görünen bölge ve çevresi hazırlanır (bölüm açılırken bir kez) */
-  prime(camX: number, camY: number, devW: number, devH: number) {
+  /** İlk çizim öncesi: görünen bölge ve çevresi hazırlanır (bölüm açılırken bir kez). `budget` ms dolunca false döner, aynı
+   * çağrı kaldığı yerden sürer (`Renderer.warmStep`). */
+  prime(camX: number, camY: number, devW: number, devH: number, budget = Infinity) {
+    const start = performance.now()
+    this.keep = Infinity
     const span = CHUNK * T
     const b0 = Math.max(0, Math.floor(camY / (BAND * T)) - VAHEAD)
     const b1 = Math.min(this.bandCount - 1, Math.floor((camY + devH / this.scale) / (BAND * T)) + VAHEAD)
     for (let i = Math.floor(camX / span) - AHEAD; i <= Math.floor((camX + devW / this.scale) / span) + AHEAD; i++)
-      if (this.valid(i)) for (let bb = b0; bb <= b1; bb++) this.cell(i, bb, false)
+      if (this.valid(i)) for (let bb = b0; bb <= b1; bb++) {
+        if (this.cells.has(i * 64 + bb)) continue
+        if (performance.now() - start > budget) return false
+        this.cell(i, bb, false)
+      }
+    return true
   }
 
   private get bandCount() {
@@ -1439,7 +1644,7 @@ export class TerrainHD {
     // elle yazılmış ilk parça varyantı (0) şehrin kendi görünüşünün üstüne biner
     if (hand && hand[0]) this.regions[0] = makeRegion(base, st, hand[0], this.seed, this.regions[0].kit)
     const zoneIdx = this.zone ? this.regions.length : -1
-    if (this.zone) this.regions.push(makeRegion(this.zone.look, this.zone.pal, null, seedOf(city, 2), { ...kitOf(city, 90, this.zone.look.cap, this.zone.look.mat), accent: undefined, density: 0.1 }))
+    if (this.zone) this.regions.push(makeRegion(this.zone.look, this.zone.pal, null, seedOf(city, 2), { ...kitOf(city, 90, this.zone.look.cap, this.zone.look.mat), accent: undefined, density: 0.1, ...(this.zone.look.sheet === 'truss' && { props: ['railing', 'lantern'] as const, wall: ['bracket'] as const, density: 0.06 }) }))
     const n = w.cols
     this.regMap = new Uint8Array(n * this.rows)
     if (this.regions.length > 1)
@@ -1546,7 +1751,9 @@ export class TerrainHD {
     const d = this.depth[y * this.w.cols + x] / 5
     if (d <= 1) return 0
     // doyan eğri: yüzeyin hemen altında yumuşak başlar, dipte sert bir eşiğe çarpmadan sakinleşir
-    return Math.max(0, DEEP_MAX * (1 - Math.exp(-(d - 1) * DEEP_RATE)) + (hash(tx >> 1, ty >> 1, 91) - 0.5) * 0.05)
+    const v = Math.max(0, DEEP_MAX * (1 - Math.exp(-(d - 1) * DEEP_RATE)) + (hash(tx >> 1, ty >> 1, 91) - 0.5) * 0.05)
+    // smooth pale concrete: the full shade would read as soot
+    return this.regions[this.regAt(x, y)]?.look.sheet === 'cast' ? v * 0.4 : v
   }
 
   /**
@@ -1848,6 +2055,18 @@ export class TerrainHD {
           c.fillStyle = finish
           c.fillRect(ax, my0, bx - ax, my1 - my0)
         }
+        if (lk.sheet === 'rust' || lk.sheet === 'panel') ironPlates(c, ax, bx, my0, my1, pal, lk.sheet === 'rust')
+        else if (lk.sheet === 'tile') poolTiles(c, ax, bx, my0, my1, pal)
+        else if (lk.sheet === 'box') seaBoxes(c, ax, bx, my0, my1)
+        else if (lk.sheet === 'truss') trussBays(c, ax, bx, my0, my1, pal)
+        else if (lk.sheet === 'books') bookShelves(c, ax, bx, my0, my1, pal)
+        else if (lk.sheet === 'glyph') petroglyphs(c, ax, bx, my0, my1, pal)
+        else if (lk.sheet === 'glass') flamePanes(c, ax, bx, my0, my1, pal)
+        else if (lk.sheet === 'pier') pierBoards(c, ax, bx, my0, my1, pal)
+        else if (lk.sheet === 'frame') timberFrame(c, ax, bx, my0, my1, pal)
+        else if (lk.sheet === 'blocks') toyBlocks(c, ax, bx, my0, my1, pal)
+        else if (lk.sheet && this.city === 'dunhuang') dunhuangSheet(c, lk.sheet, ax, bx, my0, my1, pal)
+        else if (lk.sheet) kanazawaSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         if (cut) c.restore()
       }
       // boya dokusu: kütlenin bütününe tek dolgu (önbellekteki desen; derinlik gölgesi üstüne biner, dipte sakinleşir)
@@ -1881,7 +2100,7 @@ export class TerrainHD {
       const R = this.regions[ri]
       const lk = R.look
       const s = R.pal
-      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' || lk.cap === 'sakura' || lk.cap === 'tamagaki' || lk.cap === 'rivet' || lk.cap === 'jade' ? 'stone' : lk.cap
+      const cap = lk.cap === 'merlon' || lk.cap === 'cini' || lk.cap === 'calcada' || lk.cap === 'pflaster' || lk.cap === 'zsolnay' || lk.cap === 'dancheong' || lk.cap === 'sakura' || lk.cap === 'tamagaki' || lk.cap === 'rivet' || lk.cap === 'jade' || lk.cap === 'geo' || lk.cap === 'salt' || lk.cap === 'aguayo' || lk.cap === 'thunder' || lk.cap === 'brass' || lk.cap === 'mud' || lk.cap === 'dune' ? 'stone' : lk.cap
       const patch = new Path2D()
       const fleck = new Path2D()
       const line = new Path2D()
@@ -1961,6 +2180,7 @@ export class TerrainHD {
     }
     c.restore()
     this.undersides(c, tx0, tx1, r0, r1)
+    if (CEILING_WALK.has(this.city)) this.soffits(c, tx0, tx1, r0, r1)
 
     // ── ıslak taş: aynı örgü, üstünde su parıltısı (kaygan olduğu okunmalı)
     for (let ty = r0; ty < r1; ty++)
@@ -2652,6 +2872,64 @@ export class TerrainHD {
   }
 
   /**
+   * Walkable ceilings (`CEILING_WALK`): the underside of a slab gets its own trodden edge in the part's cap colour, so it reads as a floor
+   * seen upside down: a pale moulding with a shadow line above it and small blocks, under turf a timber beam with a fringe of round leaves.
+   * Drawn tile by tile from world positions, so neighbouring cells join.
+   */
+  private soffits(c: Ctx, tx0: number, tx1: number, r0: number, r1: number) {
+    const { w, solid } = this
+    for (let ty = r0; ty < Math.min(r1, w.rows - 3); ty++)
+      for (let tx = tx0; tx <= tx1; tx++) {
+        // room for a walker: two free rows below
+        if (!solid(tx, ty) || solid(tx, ty + 1) || solid(tx, ty + 2) || tileOf(w, tx, ty) !== SOLID) continue
+        const { pal, look, mirror, eave } = this.regionAt(tx, ty)
+        const x = tx * T
+        const y = (ty + 1) * T
+        const green = look.cap === 'grass'
+        const a = solid(tx - 1, ty) && !solid(tx - 1, ty + 1) ? x : x + 0.8
+        const b = solid(tx + 1, ty) && !solid(tx + 1, ty + 1) ? x + T : x + T - 0.8
+        if (eave) {
+          roofEdge(c, x, y, eave, !solid(tx - 1, ty), !solid(tx + 1, ty))
+          continue
+        }
+        if (this.city === 'sian' || (this.city === 'dunhuang' && look.sheet !== 'coffer')) continue
+        if (mirror) {
+          skyMirror(c, a, b, y, ty)
+          continue
+        }
+        const face = green ? '#a87c54' : mix(pal.tileTop, pal.tileLight, 0.35)
+        c.fillStyle = mix(pal.tileDark, pal.tile, 0.3)
+        c.fillRect(a, y - 6.4, b - a, 6.4)
+        c.fillStyle = mix(face, pal.tileDark, 0.3)
+        for (const k of [1.2, 9.2]) c.fillRect(x + k, y - 5.6, 5.6, 2.2)
+        c.fillStyle = face
+        c.fillRect(a, y - 3.6, b - a, 3.6)
+        c.fillStyle = mix(face, '#fffaf0', 0.55)
+        c.fillRect(a, y - 1.5, b - a, 1.1)
+        c.fillStyle = mix(face, pal.tileDark, 0.42)
+        if (hash(tx, ty, 431) < 0.4) c.fillRect(x + 4 + hash(tx, ty, 432) * 8, y - 3.6, 0.6, 3.2)
+        if (!green) continue
+        for (let k = 0; k < 3; k++) {
+          const lx = x + 2.4 + k * 5 + hash(tx * 3 + k, ty, 433) * 2
+          const r = 1.3 + hash(tx * 3 + k, ty, 434) * 0.9
+          c.fillStyle = mix(pal.tileTop, k % 2 ? '#d8e08a' : pal.tileDark, 0.22)
+          c.beginPath()
+          c.ellipse(lx, y + r * 0.35, r * 1.25, r, 0, 0, Math.PI * 2)
+          c.fill()
+        }
+      }
+  }
+
+  /** a snow tuft may hang into this tile: under the open sky (no room), and no gate or plate stands right below */
+  private snowsAt(tx: number, ty: number): boolean {
+    const x = tx * T
+    const y = ty * T
+    const on = (q: { x: number; y: number; w: number; h: number }) => q.x < x + T && q.x + q.w > x && q.y < y + T && q.y + q.h > y
+    this.rooms ??= wallRuns(this.w, this.city)
+    return !this.rooms.some((r) => tx >= r.a && tx <= r.b && ty >= r.top) && !this.w.stateGates.some(on) && !this.w.plates.some(on)
+  }
+
+  /**
    * Çıkıntının altı: kütlenin dışına, havaya sarkan yumuşak ortam gölgesi (üç soluk kat, dalgalı alt kenar, uçlarda söner);
    * karlı şehirde altında tek tük buz sarkıtı. Dünyadaki konumdan türer: komşu hücre aynı şekli çizer.
    */
@@ -2693,7 +2971,7 @@ export class TerrainHD {
         // Zararsız kar çıkıntıları kısa ve yuvarlak. Keskin üçgen yalnız hasar veren dikende kalsın.
         if (ice && iceLit)
           for (let k = run; k < tx; k++) {
-            if (hash(k, ty, 186) > 0.4 || tileOf(w, k, ty) !== SOLID) continue
+            if (hash(k, ty, 186) > 0.4 || w.raw(k, ty) !== SOLID || !this.snowsAt(k, ty + 1)) continue
             const px = k * T + 3 + hash(k, ty, 187) * 10
             const len = 1.2 + hash(k, ty, 188) * 1.6
             const wd = 1.8 + hash(k, ty, 189) * 1.6
@@ -3492,6 +3770,36 @@ export class TerrainHD {
       hongkongJade(c, x0, x1, y)
       cap = 'stone'
     }
+    // desert and salt: no moss grows in the joints of the kerb
+    const barren = cap === 'geo' || cap === 'salt'
+    if (cap === 'geo') {
+      nazcaLine(c, x0, x1, y, hy)
+      cap = 'stone'
+    }
+    if (cap === 'salt') {
+      uyuniCrust(c, x0, x1, y, hy)
+      cap = 'stone'
+    }
+    if (cap === 'aguayo') {
+      uyuniRunner(c, x0, x1, y)
+      cap = 'stone'
+    }
+    if (cap === 'dune') {
+      duneCap(c, x0, x1, y, s)
+      cap = 'stone'
+    }
+    if (cap === 'mud') {
+      bakuCrust(c, x0, x1, y)
+      cap = 'stone'
+    }
+    if (cap === 'brass') {
+      houstonBrass(c, x0, x1, y)
+      cap = 'stone'
+    }
+    if (cap === 'thunder') {
+      sianThunder(c, x0, x1, y)
+      cap = 'stone'
+    }
     const sakura = cap === 'sakura'
     if (sakura) cap = 'stone'
     const color = cap === 'snow' ? '#eef5fc' : cap === 'dry' ? mix(DRY, s.tileTop, 0.18) : s.tileTop
@@ -3734,7 +4042,7 @@ export class TerrainHD {
         pebble.ellipse(px, y + 2.6, rx, ry, 0, 0, Math.PI * 2)
         pebbleLit.moveTo(px - rx * 0.1, y + 2.6 - ry * 0.35)
         pebbleLit.ellipse(px - rx * 0.35, y + 2.6 - ry * 0.35, rx * 0.4, ry * 0.32, 0, 0, Math.PI * 2)
-      } else if (cap === 'stone' && r < 0.36) {
+      } else if (cap === 'stone' && !barren && r < 0.36) {
         const rx = 1.6 + hash(tx, hy, 76) * 2
         moss.moveTo(px + rx, y + 2.2)
         moss.ellipse(px, y + 2.2, rx, 0.9, 0, 0, Math.PI * 2)
@@ -4856,4 +5164,1148 @@ function hongkongJade(c: Ctx, x0: number, x1: number, y: number) {
   c.moveTo(a, top + h + 0.3)
   c.lineTo(b, top + h + 0.3)
   c.stroke()
+}
+
+/** Nazca: under the kerb the pebbles are dark with desert varnish; one pale line, cleared down to the light soil, walks through them in
+ *  steps, zigzags and small spirals. The motif hangs on the world x, so it runs on from tile to tile */
+function nazcaLine(c: Ctx, x0: number, x1: number, y: number, row: number) {
+  const a = x0 + 1.5
+  const b = x1 - 1.5
+  const top = y + 3.2
+  const h = 7.4
+  if (b - a < 3) return
+  c.fillStyle = 'rgba(62,26,30,0.82)'
+  c.beginPath()
+  c.moveTo(a, top)
+  c.lineTo(b, top)
+  wline(c, b, top + h, a, top + h, 1.1, 97 + row, true)
+  c.closePath()
+  c.fill()
+  const warm = new Path2D()
+  const cold = new Path2D()
+  for (let k = Math.floor(a / 2.6); k * 2.6 < b; k++) {
+    const px = k * 2.6 + hash(k, row, 401) * 1.8
+    if (px < a + 1 || px > b - 1) continue
+    const r = 0.5 + hash(k, row, 402) * 0.55
+    const py = top + 1 + hash(k, row, 403) * (h - 2)
+    const p = hash(k, row, 404) < 0.5 ? warm : cold
+    p.moveTo(px + r, py)
+    p.ellipse(px, py, r, r * 0.7, 0, 0, Math.PI * 2)
+  }
+  c.fillStyle = 'rgba(196,112,80,0.62)'
+  c.fill(warm)
+  c.fillStyle = 'rgba(124,80,92,0.72)'
+  c.fill(cold)
+  // the line: one motif per 64 px, chosen by place
+  const P = 64
+  const mid = top + h / 2
+  const line = new Path2D()
+  const at = (u: number, m: number) => {
+    if (m === 0) return u < 16 || u > 48 ? 0 : (Math.abs(((u - 16) % 8) - 4) / 4) * 4.4 - 2.2
+    if (m === 1) return u < 12 || u > 52 ? 0 : [-1.1, -2.2, -1.1, 0, 1.1, 2.2, 1.1][Math.min(6, Math.floor((u - 12) / 5.8))]
+    return 0
+  }
+  let open = false
+  for (let x = Math.ceil(a + 0.8); x <= b - 0.8; x++) {
+    const k = Math.floor(x / P)
+    const m = Math.floor(hash(k, row, 405) * 3)
+    const u = x - k * P
+    const q = mid + at(u, m)
+    if (open) line.lineTo(x, q)
+    else line.moveTo(x, q)
+    open = true
+  }
+  for (let k = Math.floor(a / P); k * P < b; k++) {
+    if (Math.floor(hash(k, row, 405) * 3) !== 2) continue
+    for (const u of [20, 44]) {
+      const cx = k * P + u
+      if (cx < a + 4 || cx > b - 4) continue
+      for (let i = 0; i <= 22; i++) {
+        const t = (i / 22) * Math.PI * 3.6
+        const r = 2.9 * (1 - i / 26)
+        const px = cx + Math.cos(t + Math.PI / 2) * r
+        const py = mid - 0.1 + Math.sin(t + Math.PI / 2) * r
+        if (i) line.lineTo(px, py)
+        else line.moveTo(px, py)
+      }
+    }
+  }
+  c.lineJoin = 'round'
+  c.lineCap = 'round'
+  c.strokeStyle = 'rgba(40,16,24,0.5)'
+  c.lineWidth = 1.9
+  c.stroke(line)
+  c.strokeStyle = '#f4d09a'
+  c.lineWidth = 1.05
+  c.stroke(line)
+}
+
+/** Xi'an: one tile of a roof edge under an overhang, all inside the stone: rounded roof tiles over a bracketed beam, a bright rim; at a free
+ *  end (`l`, `r`) the corner lifts in a small upturned tip */
+function roofEdge(c: Ctx, x: number, y: number, kind: Eave, l: boolean, r: boolean) {
+  const [tile, lit, beam, block, rim] = EAVES[kind]
+  const a = l ? x + 0.8 : x
+  const b = r ? x + T - 0.8 : x + T
+  // tile field; the shadow it throws on the beam below
+  c.fillStyle = tile
+  c.beginPath()
+  c.moveTo(a, y - 6.4)
+  c.lineTo(a, y - (l ? 14.6 : 12.4))
+  if (l) c.quadraticCurveTo(x + 2, y - 12.2, x + 6, y - 12.4)
+  if (r) {
+    c.lineTo(x + T - 6, y - 12.4)
+    c.quadraticCurveTo(x + T - 2, y - 12.2, b, y - 14.6)
+  } else c.lineTo(b, y - 12.4)
+  c.lineTo(b, y - 6.4)
+  c.closePath()
+  c.fill()
+  c.fillStyle = lit
+  c.fillRect(a, y - 12.4, b - a, 0.9)
+  for (let k = 0; k < 4; k++) c.fillRect(x + k * 4 + 1, y - 11.4, 1.3, 4.6)
+  c.fillStyle = beam
+  c.fillRect(a, y - 6.4, b - a, 5)
+  c.fillStyle = 'rgba(24,10,28,0.38)'
+  c.fillRect(a, y - 6.4, b - a, 1.2)
+  // round tile ends along the lip
+  for (let k = 0; k < 4; k++) {
+    c.beginPath()
+    c.arc(x + k * 4 + 2, y - 6.8, 1.55, 0, Math.PI * 2)
+    c.fillStyle = tile
+    c.fill()
+    c.beginPath()
+    c.arc(x + k * 4 + 1.7, y - 7.1, 0.75, 0, Math.PI * 2)
+    c.fillStyle = lit
+    c.fill()
+  }
+  c.fillStyle = block
+  for (const k of [2, 10]) {
+    c.fillRect(x + k, y - 4.8, 4, 1.4)
+    c.fillRect(x + k + 1, y - 3.5, 2, 2)
+  }
+  c.fillStyle = rim
+  c.fillRect(a, y - 1.5, b - a, 1.5)
+  for (const [on, px] of [[l, x + 2.4], [r, x + T - 2.4]] as const) {
+    if (!on) continue
+    c.beginPath()
+    c.arc(px, y - 9.6, 1.5, 0, Math.PI * 2)
+    c.fill()
+  }
+}
+
+/** Xi'an's Afang: a black polished band with a square bronze spiral running on from tile to tile, a bronze rule above and below */
+function sianThunder(c: Ctx, x0: number, x1: number, y: number) {
+  const a = x0 + 1.5
+  const b = x1 - 1.5
+  if (b - a < 3) return
+  const top = y + 3.2
+  const h = 7.6
+  c.fillStyle = '#1c1626'
+  c.fillRect(a, top, b - a, h)
+  const P = 8
+  const line = new Path2D()
+  c.save()
+  c.beginPath()
+  c.rect(a, top, b - a, h)
+  c.clip()
+  for (let k = Math.floor(a / P); k * P < b; k++) {
+    const x = k * P
+    line.moveTo(x, top + 6)
+    line.lineTo(x + 6.4, top + 6)
+    line.lineTo(x + 6.4, top + 1.9)
+    line.lineTo(x + 2, top + 1.9)
+    line.lineTo(x + 2, top + 4.2)
+    line.lineTo(x + 4.4, top + 4.2)
+    line.moveTo(x + 6.4, top + 6)
+    line.lineTo(x + P, top + 6)
+  }
+  c.lineWidth = 1
+  c.strokeStyle = '#d09048'
+  c.stroke(line)
+  c.restore()
+  c.fillStyle = '#f4c478'
+  c.fillRect(a, top, b - a, 0.7)
+  c.fillStyle = '#8a5c34'
+  c.fillRect(a, top + h - 0.7, b - a, 0.7)
+}
+
+/** Houston's training pool: 8 px glazed tiles in pale blues, a lit corner on some, dark grout */
+function poolTiles(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const P = 8
+  c.fillStyle = mix(pal.tile, pal.tileDark, 0.42)
+  c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  const tone = [new Path2D(), new Path2D(), new Path2D()]
+  const lit = new Path2D()
+  for (let j = Math.floor(y0 / P); j * P < y1; j++)
+    for (let k = Math.floor(x0 / P); k * P < x1; k++) {
+      const v = hash(k, j, 441)
+      tone[j % 12 === 3 ? 2 : v < 0.6 ? 0 : 1].rect(k * P + 0.5, j * P + 0.5, P - 1, P - 1)
+      if (v > 0.3) lit.rect(k * P + 1.1, j * P + 1.1, v > 0.85 ? 4.4 : 2.4, 0.9)
+    }
+  for (const [i, col] of [pal.tile, mix(pal.tile, pal.tileLight, 0.32), '#3c78b0'].entries()) {
+    c.fillStyle = col
+    c.fill(tone[i])
+  }
+  c.fillStyle = 'rgba(255,255,255,0.55)'
+  c.fill(lit)
+}
+
+/** Houston's ship channel: stacked shipping boxes, 96 x 48 px, ribbed sides, steel corner posts, door bars at the right end */
+function seaBoxes(c: Ctx, x0: number, x1: number, y0: number, y1: number) {
+  const PW = 96
+  const PH = 48
+  const PAINT = ['#4c80a0', '#c8643c', '#d0a048', '#5c8c74', '#a84850', '#7c86a0']
+  const rib = new Path2D()
+  const lit = new Path2D()
+  const post = new Path2D()
+  const bar = new Path2D()
+  for (let j = Math.floor(y0 / PH); j * PH < y1; j++)
+    for (let k = Math.floor(x0 / PW) - 1; k * PW < x1; k++) {
+      const x = k * PW + (j % 2) * 32
+      const y = j * PH
+      if (x > x1 || x + PW < x0) continue
+      c.fillStyle = PAINT[(((k * 2 + j * 3 + Math.floor(hash(k, j, 451) * 2)) % 6) + 6) % 6]
+      c.fillRect(x, y, PW, PH)
+      for (let q = 5; q < PW - 20; q += 5) {
+        rib.rect(x + q, y + 5, 2, PH - 10)
+        lit.rect(x + q + 2, y + 5, 0.8, PH - 10)
+      }
+      post.rect(x, y, 3.4, PH)
+      post.rect(x + PW - 3, y, 3, PH)
+      post.rect(x, y, PW, 3.2)
+      post.rect(x, y + PH - 3.4, PW, 3.4)
+      lit.rect(x + 3.4, y + 3.2, PW - 6.4, 0.9)
+      for (const q of [PW - 15, PW - 8]) bar.rect(x + q, y + 5, 1.5, PH - 10)
+      bar.rect(x + PW - 17, y + 24, 5, 1.6)
+      bar.rect(x + PW - 10, y + 24, 5, 1.6)
+    }
+  c.fillStyle = 'rgba(24,18,48,0.26)'
+  c.fill(rib)
+  c.fillStyle = 'rgba(24,18,48,0.42)'
+  c.fill(post)
+  c.fillStyle = 'rgba(255,240,214,0.34)'
+  c.fill(lit)
+  c.fillStyle = 'rgba(255,244,224,0.62)'
+  c.fill(bar)
+}
+
+/** Houston's orbital girder: 32 px bays of pale lattice over dark foil: chords, posts, one diagonal per bay, ball joints, a gold blanket here and there */
+function trussBays(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const P = 32
+  c.fillStyle = mix(pal.tileDark, pal.tile, 0.28)
+  c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  const beam = new Path2D()
+  const ball = new Path2D()
+  const foil = new Path2D()
+  for (let j = Math.floor(y0 / P); j * P < y1; j++)
+    for (let k = Math.floor(x0 / P); k * P < x1; k++) {
+      const x = k * P
+      const y = j * P
+      if (hash(k, j, 461) < 0.24) foil.rect(x + 4, y + 4, P - 8, P - 8)
+      beam.moveTo(x, y + P)
+      beam.lineTo(x, y)
+      beam.lineTo(x + P, y)
+      if ((k + j) % 2) {
+        beam.moveTo(x, y)
+        beam.lineTo(x + P, y + P)
+      } else {
+        beam.moveTo(x + P, y)
+        beam.lineTo(x, y + P)
+      }
+      ball.moveTo(x + 3.2, y)
+      ball.arc(x, y, 3.2, 0, Math.PI * 2)
+    }
+  c.fillStyle = '#b08448'
+  c.fill(foil)
+  c.strokeStyle = mix(pal.tileDark, '#101428', 0.5)
+  c.lineWidth = 4.6
+  c.stroke(beam)
+  c.strokeStyle = pal.tile
+  c.lineWidth = 3.1
+  c.stroke(beam)
+  c.save()
+  c.translate(-0.6, -0.7)
+  c.strokeStyle = pal.tileLight
+  c.lineWidth = 0.9
+  c.stroke(beam)
+  c.restore()
+  c.fillStyle = pal.tileLight
+  c.fill(ball)
+}
+
+/** Houston's tunnels: a polished dark kerb band with a brass strip let into it, a thin glint on the brass */
+function houstonBrass(c: Ctx, x0: number, x1: number, y: number) {
+  const a = x0 + 1.5
+  const b = x1 - 1.5
+  if (b - a < 3) return
+  for (const [dy, h, col] of [[3.2, 6.6, '#3a2e40'], [5, 2.6, '#c08c40'], [5, 0.8, '#ffe09c'], [9.2, 0.6, '#8a7488']] as const) {
+    c.fillStyle = col
+    c.fillRect(a, y + dy, b - a, h)
+  }
+  c.fillStyle = '#6c4a2c'
+  for (let k = Math.ceil(a / 24); k * 24 < b; k++) c.fillRect(k * 24, y + 5, 0.7, 2.6)
+}
+
+/** Boards on edge between round piles (Geneva's jetty, Nuremberg's market stalls): 8 px planks, butt joints behind the piles, a pile every 48 px */
+function pierBoards(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const P = 48
+  const H = 8
+  const W = 8
+  c.fillStyle = mix(pal.tile, pal.tileDark, 0.86)
+  c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  const tone = [new Path2D(), new Path2D(), new Path2D()]
+  const lit = new Path2D()
+  const grain = new Path2D()
+  const nail = new Path2D()
+  for (let j = Math.floor(y0 / H); j * H < y1; j++)
+    for (let k = Math.floor(x0 / P) - 1; k * P < x1; k++) {
+      const x = k * P
+      const y = j * H
+      tone[Math.floor(hash(k, j, 481) * 3)].rect(x, y + 0.6, P, H - 1.3)
+      lit.rect(x, y + 0.6, P, 0.8)
+      const q = x + 12 + hash(k, j, 482) * 14
+      grain.rect(q, y + 3.4, 12 + hash(k, j, 483) * 8, 0.6)
+      nail.rect(x + W + 2, y + 3.6, 1, 1)
+      nail.rect(x + P - 3, y + 3.6, 1, 1)
+    }
+  for (const [i, k] of [0.14, 0.24, 0.34].entries()) {
+    c.fillStyle = mix(pal.tile, pal.tileDark, k)
+    c.fill(tone[i])
+  }
+  c.fillStyle = mix(pal.tile, pal.tileLight, 0.34)
+  c.fill(lit)
+  c.fillStyle = mix(pal.tile, pal.tileDark, 0.5)
+  c.fill(grain)
+  c.fill(nail)
+  for (let k = Math.floor(x0 / P); k * P < x1; k++) {
+    const x = k * P
+    // the pile: its shadow on the boards, a round body in four flat steps, an iron strap
+    for (const [dx, w, col] of [[W, 2.4, mix(pal.tile, pal.tileDark, 0.72)], [0, W, mix(pal.tile, pal.tileDark, 0.46)], [0, W - 2.4, pal.tile], [1, 2.6, mix(pal.tile, pal.tileLight, 0.62)]] as const) {
+      c.fillStyle = col
+      c.fillRect(x + dx, y0, w, y1 - y0)
+    }
+    c.fillStyle = mix(pal.tileDark, pal.tile, 0.16)
+    c.fillRect(x - 0.6, y0, 0.8, y1 - y0)
+    for (let j = Math.floor(y0 / 64); j * 64 < y1; j++) c.fillRect(x, j * 64 + 26 + hash(k, j, 484) * 12, W, 2)
+  }
+}
+
+/** Half-timbering (Durer House): pale plaster in 32 px bays, dark posts and rails, a brace or a saltire in every other bay */
+function timberFrame(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const P = 32
+  c.fillStyle = mix(pal.tile, pal.tileDark, 0.12)
+  c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  const patch = new Path2D()
+  const beam = new Path2D()
+  const lit = new Path2D()
+  const shade = new Path2D()
+  const brace = new Path2D()
+  for (let j = Math.floor(y0 / P); j * P < y1; j++)
+    for (let k = Math.floor(x0 / P); k * P < x1; k++) {
+      const x = k * P
+      const y = j * P
+      const v = hash(k, j, 491)
+      if (v > 0.5) patch.rect(x + 8, y + 9, 12, 7)
+      shade.rect(x + 5, y + 5, P - 5, 1.8)
+      shade.rect(x + 5, y + 5, 1.6, P - 5)
+      if (v < 0.3 || v > 0.84) {
+        brace.moveTo(x + 5, y + P)
+        brace.lineTo(x + P, y + 5)
+      }
+      if (v < 0.52 && v > 0.12) {
+        brace.moveTo(x + 5, y + 5)
+        brace.lineTo(x + P, y + P)
+      }
+      beam.rect(x, y, 5, P)
+      beam.rect(x, y, P, 5)
+      lit.rect(x + 0.4, y + 5, 0.9, P - 5)
+      lit.rect(x, y + 0.4, P, 0.9)
+    }
+  c.fillStyle = mix(pal.tile, pal.tileLight, 0.5)
+  c.fill(patch)
+  c.fillStyle = mix(pal.tile, pal.tileDark, 0.42)
+  c.fill(shade)
+  c.lineWidth = 4
+  c.lineCap = 'butt'
+  c.strokeStyle = mix(pal.tileDark, pal.tile, 0.14)
+  c.stroke(brace)
+  c.fillStyle = mix(pal.tileDark, pal.tile, 0.08)
+  c.fill(beam)
+  c.fillStyle = mix(pal.tileDark, pal.tileLight, 0.4)
+  c.fill(lit)
+}
+
+/** Giant wooden toy bricks (Nuremberg's Toy Museum): 32 px, muted paints, a pale inlaid shape on some faces, rows shifted by half a brick */
+function toyBlocks(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const P = 32
+  const HUES = ['#a84c44', '#48749c', '#c4984c', '#588a6c', '#b88c68']
+  c.fillStyle = mix(pal.tileDark, pal.tile, 0.1)
+  c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  const face = HUES.map(() => new Path2D())
+  const lit = new Path2D()
+  const dark = new Path2D()
+  const mark = new Path2D()
+  for (let j = Math.floor(y0 / P); j * P < y1; j++)
+    for (let k = Math.floor(x0 / P) - 1; k * P < x1; k++) {
+      const x = k * P + (j & 1) * 16
+      const y = j * P
+      if (x > x1 || x + P < x0) continue
+      face[(((k * 2 + j * 3 + Math.floor(hash(k, j, 501) * 2)) % 5) + 5) % 5].rect(x + 0.7, y + 0.7, P - 1.4, P - 1.4)
+      lit.rect(x + 0.7, y + 0.7, P - 1.4, 1.8)
+      lit.rect(x + 0.7, y + 2.5, 1.5, P - 3.2)
+      dark.rect(x + 0.7, y + P - 3.4, P - 1.4, 2.7)
+      dark.rect(x + P - 3, y + 2.5, 2.3, P - 5.9)
+      const [mx, my] = [x + 15.6, y + 15.6]
+      const s = Math.floor(hash(k, j, 502) * 6)
+      if (s === 0) {
+        mark.moveTo(mx + 6.6, my)
+        mark.arc(mx, my, 6.6, 0, Math.PI * 2)
+      } else if (s === 1) {
+        mark.moveTo(mx - 7, my + 5.6)
+        mark.lineTo(mx, my - 6.6)
+        mark.lineTo(mx + 7, my + 5.6)
+        mark.closePath()
+      } else if (s === 2) mark.rect(mx - 5.4, my - 5.4, 10.8, 10.8)
+      else if (s === 3)
+        for (let q = 0; q <= 10; q++) {
+          const a = q * Math.PI * 0.2 - Math.PI / 2
+          const r = q % 2 ? 3.4 : 7.8
+          mark[q ? 'lineTo' : 'moveTo'](mx + Math.cos(a) * r, my + Math.sin(a) * r)
+        }
+    }
+  face.forEach((p, i) => {
+    c.fillStyle = mix(HUES[i], pal.tileDark, 0.24)
+    c.fill(p)
+  })
+  c.fillStyle = 'rgba(255,236,204,0.2)'
+  c.fill(mark)
+  c.fillStyle = 'rgba(255,240,212,0.3)'
+  c.fill(lit)
+  c.fillStyle = 'rgba(34,16,40,0.26)'
+  c.fill(dark)
+}
+
+/** Baku's miniature books: walnut shelves 16 px apart, tiny spines in muted leather, a leaning one here and there, uprights every 64 px */
+function bookShelves(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const P = 16
+  const HUES = ['#8c4a3c', '#3c6c74', '#a8783c', '#5c5074', '#58704c', '#b89a74', '#743848']
+  c.fillStyle = mix(pal.tileDark, pal.tile, 0.22)
+  c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  const spines = HUES.map(() => new Path2D())
+  const gilt = new Path2D()
+  const lit = new Path2D()
+  const wood = new Path2D()
+  const edge = new Path2D()
+  for (let j = Math.floor(y0 / P); j * P < y1; j++) {
+    const base = j * P + P - 2.6
+    for (let k = Math.floor(x0 / 4); k * 4 < x1; k++) {
+      const v = hash(k, j, 471)
+      if ((k & 15) === 0 || v < 0.1) continue
+      const h = 7.4 + hash(k, j, 472) * 4.6
+      const x = k * 4 + 0.3
+      spines[Math.floor(hash(k >> 1, j, 473) * HUES.length)].rect(x, base - h, 3.4, h)
+      lit.rect(x, base - h, 0.8, h)
+      if (v > 0.5) gilt.rect(x + 0.7, base - h * 0.76, 2, 0.8)
+      if (v > 0.8) gilt.rect(x + 0.7, base - h * 0.3, 2, 0.7)
+    }
+    wood.rect(x0, base, x1 - x0, 2.6)
+    edge.rect(x0, base, x1 - x0, 0.7)
+  }
+  for (let k = Math.ceil(x0 / 64) - 1; k * 64 < x1; k++) {
+    wood.rect(k * 64, y0, 3.6, y1 - y0)
+    edge.rect(k * 64, y0, 0.8, y1 - y0)
+  }
+  spines.forEach((p, i) => {
+    c.fillStyle = mix(HUES[i], pal.tileDark, 0.34)
+    c.fill(p)
+  })
+  c.fillStyle = 'rgba(255,232,196,0.14)'
+  c.fill(lit)
+  c.fillStyle = 'rgba(228,184,96,0.55)'
+  c.fill(gilt)
+  c.fillStyle = pal.tile
+  c.fill(wood)
+  c.fillStyle = pal.tileLight
+  c.fill(edge)
+}
+
+/** Gobustan: ochre-pale figures pecked into the rock, one to a 72 x 56 px field: a ring of dancers, an aurochs, a long boat with a sun */
+function petroglyphs(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const PW = 72
+  const PH = 56
+  const p = new Path2D()
+  const poly = (x: number, y: number, q: readonly number[]) => {
+    p.moveTo(x + q[0], y + q[1])
+    for (let i = 2; i < q.length; i += 2) p.lineTo(x + q[i], y + q[i + 1])
+  }
+  for (let j = Math.floor(y0 / PH) - 1; j * PH < y1; j++)
+    for (let k = Math.floor(x0 / PW) - 1; k * PW < x1; k++) {
+      const v = hash(k, j, 481)
+      if (v < 0.36) continue
+      const x = k * PW + 14 + hash(k, j, 482) * 16
+      const y = j * PH + 18 + hash(k, j, 483) * 12
+      if (v < 0.6) {
+        // dancers hand in hand
+        for (let q = 0; q < 4; q++) {
+          const a = x + q * 9
+          p.moveTo(a + 1.5, y - 8)
+          p.arc(a, y - 8, 1.5, 0, Math.PI * 2)
+          poly(a, y, [0, -6, 0, 0, -2.6, 6])
+          poly(a, y, [0, 0, 2.6, 6])
+          poly(a, y, [-4.5, -7 + (q % 2) * 4, 0, -4, 4.5, -3 - (q % 2) * 4])
+        }
+      } else if (v < 0.82) {
+        // aurochs, long horns
+        poly(x, y, [0, 8, 1, -2, 5, -5, 14, -3, 22, -6, 27, -3, 25, 1, 21, 1, 20, 8])
+        poly(x, y, [5, 8, 6, 2, 15, 2, 16, 8])
+        poly(x, y, [24, -6, 25, -11, 30, -13])
+        poly(x, y, [26, -5, 29, -8, 33, -8])
+        poly(x, y, [1, -2, -3, 2])
+      } else {
+        // boat of reeds with rowers, a sun at its bow
+        poly(x, y, [-1, -3, 3, 4, 27, 4, 32, -5])
+        for (let q = 0; q < 6; q++) poly(x + 6 + q * 3.8, y, [0, 3, 0, -3])
+        p.moveTo(x + 36, y - 9)
+        p.arc(x + 33, y - 9, 3, 0, Math.PI * 2)
+      }
+    }
+  c.lineCap = 'round'
+  c.lineJoin = 'round'
+  c.lineWidth = 2.4
+  c.strokeStyle = mix(pal.tileDark, pal.tile, 0.35)
+  c.stroke(p)
+  c.lineWidth = 1.3
+  c.strokeStyle = mix(pal.tileLight, '#f0c08c', 0.4)
+  c.stroke(p)
+}
+
+/** The Flame Towers: leaning blue panes, 24 x 32 px, each second diagonal band glowing like fire behind the glass */
+function flamePanes(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const PW = 24
+  const PH = 32
+  const tone = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()]
+  const glint = new Path2D()
+  const quad = (p: Path2D, x: number, y: number) => {
+    p.moveTo(x + 6, y)
+    p.lineTo(x + PW + 6, y)
+    p.lineTo(x + PW, y + PH)
+    p.lineTo(x, y + PH)
+    p.closePath()
+  }
+  for (let j = Math.floor(y0 / PH); j * PH < y1; j++)
+    for (let k = Math.floor((x0 + j * 6) / PW) - 1; k * PW - j * 6 < x1; k++) {
+      const x = k * PW - j * 6
+      const y = j * PH
+      const m = (((k * 2 + j * 3) % 11) + 11) % 11
+      quad(tone[m === 0 ? 2 : m === 2 ? 3 : m === 5 ? 4 : hash(k, j, 491) < 0.5 ? 0 : 1], x, y)
+      if (hash(k, j, 492) > 0.45) {
+        glint.moveTo(x + 11, y + 3)
+        glint.lineTo(x + 15, y + 3)
+        glint.lineTo(x + 7, y + PH - 5)
+        glint.lineTo(x + 4.6, y + PH - 5)
+        glint.closePath()
+      }
+    }
+  const cols = [pal.tile, mix(pal.tile, pal.tileLight, 0.26), '#e07c40', '#f0b050', mix(pal.tile, '#c85a50', 0.55)]
+  tone.forEach((p, i) => {
+    c.fillStyle = cols[i]
+    c.fill(p)
+    c.lineWidth = 1.8
+    c.strokeStyle = mix(pal.tileDark, pal.tile, 0.2)
+    c.stroke(p)
+  })
+  c.fillStyle = 'rgba(240,255,255,0.3)'
+  c.fill(glint)
+}
+
+/** Baku's mud volcanoes: a dried pale crust in plates that curl at their edges, dark cracks between, a slow drip here and there */
+function bakuCrust(c: Ctx, x0: number, x1: number, y: number) {
+  const P = 13
+  const plate = new Path2D()
+  const gap = new Path2D()
+  for (let k = Math.floor(x0 / P); k * P < x1; k++) {
+    const a = Math.max(x0 + 1, k * P + hash(k, 3, 501) * 3)
+    const b = Math.min(x1 - 1, (k + 1) * P + hash(k + 1, 3, 501) * 3 - 1.3)
+    if (b - a < 2.5) continue
+    const h = 7.5 + hash(k, 4, 501) * 3
+    const drip = hash(k, 5, 501) > 0.62 ? 5 + hash(k, 6, 501) * 5 : 0
+    plate.moveTo(a, y + 2)
+    plate.lineTo(b, y + 2)
+    plate.lineTo(b, y + h - 1.6)
+    plate.quadraticCurveTo(b - 0.6, y + h + 0.6, b - 2.4, y + h)
+    const m = (a + b) / 2
+    if (drip && b - a > 8) {
+      plate.lineTo(m + 2, y + h)
+      plate.lineTo(m + 1.5, y + h + drip)
+      plate.arc(m, y + h + drip, 1.5, 0, Math.PI)
+      plate.lineTo(m - 2, y + h)
+    }
+    plate.lineTo(a + 2, y + h)
+    plate.quadraticCurveTo(a, y + h, a, y + h - 2)
+    plate.closePath()
+    gap.rect(b, y + 2, 1.3, h - 1)
+  }
+  c.fillStyle = 'rgba(44,36,56,0.5)'
+  c.fill(gap)
+  c.fillStyle = '#b8b4b8'
+  c.fill(plate)
+  c.lineWidth = 0.8
+  c.strokeStyle = '#5c5666'
+  c.stroke(plate)
+}
+
+/** flat fills batched by colour: one path per colour, painted in the order the colours first appear */
+function colourBatch(c: Ctx) {
+  const fills = new Map<string, Path2D>()
+  return {
+    on: (col: string) => {
+      let p = fills.get(col)
+      if (!p) fills.set(col, (p = new Path2D()))
+      return p
+    },
+    flush: () => {
+      for (const [col, p] of fills) {
+        c.fillStyle = col
+        c.fill(p)
+      }
+    },
+  }
+}
+
+/** Dunhuang's surfaces; all hang on world positions */
+function dunhuangSheet(c: Ctx, kind: Sheet, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const { on, flush } = colourBatch(c)
+  const W = x1 - x0
+  const base = (col: string) => {
+    c.fillStyle = col
+    c.fillRect(x0, y0, W, y1 - y0)
+  }
+  /** wavy band between two heights, clipped by the region */
+  const band = (col: string, top: (x: number) => number, h: (x: number) => number) => {
+    const p = on(col)
+    const a = Math.floor(x0 / 8) * 8
+    const b = Math.ceil(x1 / 8) * 8
+    p.moveTo(a, top(a))
+    for (let x = a + 8; x <= b; x += 8) p.lineTo(x, top(x))
+    for (let x = b; x >= a; x -= 8) p.lineTo(x, top(x) + h(x))
+    p.closePath()
+  }
+  if (kind === 'rammed') {
+    // beds a hand high, each tamped flat; a mat of reeds between every fourth, putlog holes, straw flecks
+    base(pal.tile)
+    const tones = [mix(pal.tile, pal.tileLight, 0.42), mix(pal.tile, pal.tileDark, 0.16), mix(pal.tile, pal.tileLight, 0.12), mix(pal.tile, '#a4685c', 0.34)]
+    for (let j = Math.floor(y0 / 12); j * 12 < y1; j++) {
+      const y = j * 12
+      on(tones[Math.floor(hash(j, 1, 571) * 4)]).rect(x0, y, W, 12)
+      on('rgba(60,44,62,0.34)').rect(x0, y + 11, W, 1)
+      on('rgba(255,246,220,0.4)').rect(x0, y, W, 0.9)
+      if (j % 4 === 0) for (let k = Math.floor(x0 / 5); k * 5 < x1; k++) on('rgba(92,66,58,0.6)').rect(k * 5 + hash(k, j, 572) * 2, y + 9.6 + hash(k, j, 573) * 1.4, 3.8, 0.9)
+      for (let k = Math.floor(x0 / 18); k * 18 < x1; k++) {
+        const v = hash(k, j, 574)
+        if (v < 0.4) on('#f0dca0').rect(k * 18 + v * 24, y + 3 + hash(k, j, 575) * 5, 4.4, 0.8)
+      }
+      if (j % 6 === 2)
+        for (let k = Math.floor(x0 / 72); k * 72 < x1; k++) {
+          const p = on('rgba(54,38,58,0.55)')
+          const x = k * 72 + 30 + (j % 12) * 3
+          p.moveTo(x + 2.2, y + 6)
+          p.arc(x, y + 6, 2.2, 0, Math.PI * 2)
+        }
+    }
+  } else if (kind === 'yardang') {
+    // the wind's flutes: long bands of uneven depth, lit lip above, cool hollow below
+    base(pal.tile)
+    for (let j = Math.floor(y0 / 26) - 1; j * 26 < y1; j++) {
+      const f = 0.6 + hash(j, 1, 581) * 0.7
+      const top = (x: number) => j * 26 + Math.sin(x * 0.021 * f + j * 2.1) * 6 + Math.sin(x * 0.053 + j) * 1.6
+      const fat = (x: number) => 5 + 4.4 * Math.sin(x * 0.034 * f + j * 1.3)
+      band('rgba(64,24,60,0.34)', (x) => top(x) + 5, (x) => 3 + fat(x))
+      band(mix(pal.tile, pal.tileLight, 0.55), top, (x) => 2.2 + fat(x) * 0.36)
+      band('rgba(255,214,150,0.6)', top, () => 0.9)
+    }
+  } else if (kind === 'dune') {
+    // slip faces: broad slanting planes, gold where the moon reaches, violet in the lee; fine wind ripples on the lit ones
+    base(pal.tile)
+    for (let k = Math.floor((x0 - y1) / 120) - 1; k * 120 < x1 + 80; k++) {
+      const x = k * 120
+      const at = (y: number) => x + y * 0.9 + Math.sin(y * 0.03 + k) * 9
+      const p = on('rgba(98,78,150,0.42)')
+      p.moveTo(at(y0), y0)
+      for (let y = y0; y <= y1 + 8; y += 8) p.lineTo(at(y), y)
+      for (let y = y1 + 8; y >= y0; y -= 8) p.lineTo(at(y) + 34 + Math.sin(y * 0.05 + k * 2) * 8, y)
+      p.closePath()
+      const q = on('rgba(255,244,196,0.7)')
+      for (let y = y0; y < y1; y += 8) {
+        q.moveTo(at(y) - 1.4, y)
+        q.lineTo(at(y), y)
+        q.lineTo(at(y + 8), y + 8)
+        q.lineTo(at(y + 8) - 1.4, y + 8)
+        q.closePath()
+      }
+    }
+    for (let j = Math.floor(y0 / 9); j * 9 < y1; j++) band('rgba(255,240,190,0.3)', (x) => j * 9 + Math.sin(x * 0.09 + j * 0.8) * 1.6, () => 0.9)
+  } else if (kind === 'fresco') {
+    // bays 64 x 64: a red post, a beam with painted brackets, a faded panel; the painting stays far quieter than the stones and signs
+    base(mix('#d0a684', pal.tile, 0.24))
+    for (let j = Math.floor(y0 / 64); j * 64 < y1; j++)
+      for (let k = Math.floor(x0 / 64); k * 64 < x1; k++) {
+        const x = k * 64
+        const y = j * 64
+        const v = hash(k, j, 591)
+        if (v < 0.5) {
+          // rows of tiny niches, the thousand-fold pattern
+          for (let q = 0; q < 12; q++) {
+            const nx = x + 20 + (q % 4) * 11
+            const ny = y + 28 + Math.floor(q / 4) * 13
+            const p = on(q % 3 === 1 ? '#8c9c8c' : q % 3 ? '#b87c60' : '#8c92a8')
+            p.moveTo(nx, ny + 7)
+            p.arc(nx + 3.4, ny, 3.4, Math.PI, 0)
+            p.lineTo(nx + 6.8, ny + 7)
+            p.closePath()
+          }
+        } else {
+          // cloud scrolls
+          for (const [dx, dy, r] of [[24, 34, 6], [34, 30, 7.4], [45, 35, 6], [32, 52, 5], [42, 54, 6]] as const) {
+            const p = on(dy > 40 ? '#8c9c8c' : '#8c92a8')
+            p.moveTo(x + dx + r, y + dy)
+            p.arc(x + dx, y + dy, r, 0, Math.PI * 2)
+            const g = on('#d8b894')
+            g.moveTo(x + dx + r * 0.5, y + dy)
+            g.arc(x + dx, y + dy, r * 0.5, 0, Math.PI * 2)
+          }
+        }
+        on(mix(pal.tile, pal.tileDark, 0.5)).rect(x + 11, y, 2.4, 64)
+        on(pal.tile).rect(x, y, 11, 64)
+        on(mix(pal.tile, pal.tileLight, 0.5)).rect(x + 1.4, y, 2.2, 64)
+        on(mix(pal.tile, pal.tileDark, 0.2)).rect(x, y, 64, 12)
+        on('#3f6c84').rect(x, y + 12, 64, 4)
+        for (let q = 0; q < 4; q++) on('#d8b070').rect(x + 4 + q * 16, y + 3.4, 8, 5)
+        on(mix(pal.tile, pal.tileLight, 0.5)).rect(x, y, 64, 1)
+      }
+  } else if (kind === 'scrolls') {
+    // racks 48 x 24: round scroll ends in twos and threes, a wrapped bundle here and there
+    base(mix(pal.tileDark, pal.tile, 0.25))
+    for (let j = Math.floor(y0 / 24); j * 24 < y1; j++)
+      for (let k = Math.floor(x0 / 48); k * 48 < x1; k++) {
+        const x = k * 48
+        const y = j * 24
+        const v = hash(k, j, 601)
+        if (v > 0.7) {
+          on(v > 0.85 ? '#4c7078' : '#84504c').rect(x + 6, y + 10, 37, 11)
+          on('rgba(255,236,200,0.3)').rect(x + 6, y + 10, 37, 1)
+          for (const q of [15, 32]) on('#c0a070').rect(x + q, y + 10, 1.6, 11)
+        } else
+          for (let q = 0; q < 9; q++) {
+            const row = q < 5 ? 0 : 1
+            if (row && hash(k * 9 + q, j, 602) < 0.4) continue
+            const cx = x + 9 + (row ? (q - 5) * 8 + 4 : q * 8)
+            const cy = y + 17.6 - row * 6.6
+            for (const [r, col] of [[3.8, ['#c4ac84', '#b49a7c', '#ccbc98'][q % 3]], [2.2, '#8a6c5c'], [1, '#e4d0a8']] as const) {
+              const p = on(col)
+              p.moveTo(cx + r, cy)
+              p.arc(cx, cy, r, 0, Math.PI * 2)
+            }
+          }
+        on(pal.tile).rect(x, y, 48, 3.4)
+        on(mix(pal.tile, pal.tileLight, 0.4)).rect(x, y, 48, 0.9)
+        on(pal.tile).rect(x, y, 3.4, 24)
+        on(mix(pal.tile, pal.tileLight, 0.26)).rect(x, y, 0.9, 24)
+      }
+  } else if (kind === 'coffer') {
+    // painted ceiling: nested square coffers 48 px wide with a small lotus; thin dull gold lines only, so the walked edge below stays the brightest
+    base(pal.tile)
+    const gold = mix('#c89c50', pal.tile, 0.36)
+    for (let j = Math.floor(y0 / 48); j * 48 < y1; j++)
+      for (let k = Math.floor(x0 / 48); k * 48 < x1; k++) {
+        const x = k * 48 + 24
+        const y = j * 48 + 24
+        on(mix(pal.tile, pal.tileDark, 0.3)).rect(x - 24, y - 24, 48, 48)
+        on(gold).rect(x - 24, y - 24, 48, 1)
+        on(gold).rect(x - 24, y - 24, 1, 48)
+        const p = on(mix(pal.tile, (k + j) % 2 ? '#3c8c8c' : pal.tileLight, 0.2))
+        p.moveTo(x, y - 20)
+        p.lineTo(x + 20, y)
+        p.lineTo(x, y + 20)
+        p.lineTo(x - 20, y)
+        p.closePath()
+        for (let q = 0; q < 8; q++) {
+          const a = (q * Math.PI) / 4
+          const g = on(q % 2 ? gold : mix(pal.tile, pal.tileLight, 0.55))
+          const [px, py] = [x + Math.cos(a) * 6.4, y + Math.sin(a) * 6.4]
+          g.moveTo(px + 2.4, py)
+          g.arc(px, py, 2.4, 0, Math.PI * 2)
+        }
+      }
+  }
+  flush()
+}
+
+/** Dunhuang's dunes: loose sand lies over the edge in soft lobes */
+function duneCap(c: Ctx, x0: number, x1: number, y: number, pal: Pal) {
+  const a = x0 + 0.8
+  const b = x1 - 0.8
+  if (b - a < 3) return
+  const deep = (x: number) => 8.4 + Math.sin(x * 0.11) * 2.4 + Math.sin(x * 0.047 + 1) * 2
+  for (const [k, col] of [[1.6, mix(pal.tile, pal.tileDark, 0.42)], [0, mix(pal.tileTop, pal.tile, 0.3)]] as const) {
+    c.beginPath()
+    c.moveTo(a, y + 1)
+    c.lineTo(b, y + 1)
+    for (let x = b; x > a; x -= 4) c.lineTo(x, y + deep(x) + k)
+    c.lineTo(a, y + deep(a) + k)
+    c.closePath()
+    c.fillStyle = col
+    c.fill()
+  }
+}
+
+/** Kanazawa's built surfaces; all hang on world positions, flat fills batched by colour */
+function kanazawaSheet(c: Ctx, kind: Sheet, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const { on, flush } = colourBatch(c)
+  const W = x1 - x0
+  const base = (col: string) => {
+    c.fillStyle = col
+    c.fillRect(x0, y0, W, y1 - y0)
+  }
+  const dark = mix(pal.tile, pal.tileDark, 0.55)
+  const lit = mix(pal.tile, pal.tileLight, 0.5)
+  if (kind === 'twist') {
+    // posts 32 px wide, each wound of six laminated staves; neighbours turn the other way
+    base(mix(pal.tile, pal.tileDark, 0.75))
+    for (let k = Math.floor(x0 / 32); k * 32 < x1; k++) {
+      const x = k * 32 + 1
+      const s = k % 2 ? 1 : -1
+      for (let q = Math.floor(y0 / 11) - 3; q * 11 < y1 + 33; q++) {
+        const y = q * 11
+        const col = hash(k, q, 511)
+        const p = on(col < 0.4 ? pal.tile : col < 0.7 ? mix(pal.tile, pal.tileLight, 0.2) : mix(pal.tile, pal.tileDark, 0.16))
+        p.moveTo(x, y + (s > 0 ? 0 : 20))
+        p.quadraticCurveTo(x + 15, y + 10 + s * 3, x + 30, y + (s > 0 ? 20 : 0))
+        p.lineTo(x + 30, y + (s > 0 ? 29.6 : 9.6))
+        p.quadraticCurveTo(x + 15, y + 19.6 + s * 3, x, y + (s > 0 ? 9.6 : 29.6))
+        p.closePath()
+      }
+      on('rgba(255,236,196,0.24)').rect(x + 3, y0, 5, y1 - y0)
+      on('rgba(40,18,36,0.24)').rect(x + 22, y0, 8, y1 - y0)
+    }
+  } else if (kind === 'fish') {
+    // boxes 48 x 24: crushed ice heaped over two slats, a fish tail or a crab claw peeping out of some
+    base(mix(pal.tileDark, pal.tile, 0.3))
+    for (let j = Math.floor(y0 / 24); j * 24 < y1; j++)
+      for (let k = Math.floor(x0 / 48) - 1; k * 48 < x1; k++) {
+        const x = k * 48 + (j % 2) * 24
+        const y = j * 24
+        const v = hash(k, j, 521)
+        const ice = on(mix(pal.tileLight, '#ffffff', 0.4))
+        ice.moveTo(x + 2, y + 12)
+        for (let q = 0; q <= 6; q++) ice.lineTo(x + 2 + q * 7.3, y + 4.4 + hash(k * 7 + q, j, 522) * 3.4)
+        ice.lineTo(x + 46, y + 12)
+        ice.closePath()
+        for (let q = 0; q < 4; q++) on('rgba(255,255,255,0.7)').rect(x + 6 + q * 10 + hash(k + q, j, 523) * 5, y + 7.4 + (q % 2) * 1.4, 3, 1.1)
+        if (v > 0.66) {
+          const p = on('#d4684c')
+          p.moveTo(x + 18, y + 9)
+          p.quadraticCurveTo(x + 24, y + 2, x + 31, y + 9)
+          p.closePath()
+          for (const s of [-1, 1]) p.rect(x + 24 + s * 8, y + 5, 1.6, 4)
+        } else if (v > 0.33) {
+          const p = on('#94b4c4')
+          p.moveTo(x + 10, y + 9)
+          p.quadraticCurveTo(x + 20, y + 2.6, x + 32, y + 8)
+          p.lineTo(x + 38, y + 4)
+          p.lineTo(x + 37, y + 10)
+          p.closePath()
+          on('#24344a').rect(x + 14, y + 6.4, 1.2, 1.2)
+        }
+        const wood = on(['#a47c5c', '#946c54', '#b08a66'][Math.floor(hash(k, j, 524) * 3)])
+        wood.rect(x + 1, y + 11, 46, 5.4)
+        wood.rect(x + 1, y + 17.4, 46, 5.4)
+        on('rgba(255,236,204,0.4)').rect(x + 1, y + 11, 46, 0.8)
+        on('rgba(34,22,40,0.36)').rect(x + 1, y + 11, 3, 12)
+        on('rgba(34,22,40,0.36)').rect(x + 44, y + 11, 3, 12)
+      }
+  } else if (kind === 'lattice') {
+    // bays 48 x 48: close vertical bars, warm paper or a leaf of gold behind them, beams between
+    base(mix(pal.tileDark, pal.tile, 0.2))
+    for (let j = Math.floor(y0 / 48); j * 48 < y1; j++)
+      for (let k = Math.floor(x0 / 48); k * 48 < x1; k++) {
+        const v = hash(k, j, 531)
+        if (v > 0.52) on(v > 0.8 ? '#c8963c' : '#a4704a').rect(k * 48 + 4, j * 48 + 6, 40, 40)
+      }
+    for (let k = Math.floor(x0 / 6); k * 6 < x1; k++) {
+      on(pal.tile).rect(k * 6, y0, 3.4, y1 - y0)
+      on(lit).rect(k * 6, y0, 0.7, y1 - y0)
+    }
+    for (let j = Math.floor(y0 / 48); j * 48 < y1; j++) {
+      on(dark).rect(x0, j * 48, W, 6)
+      on(lit).rect(x0, j * 48, W, 0.9)
+      on(pal.tile).rect(x0, j * 48 + 26, W, 2.4)
+    }
+  } else if (kind === 'namako') {
+    // only the upper storey (above row 12): grey tiles set as lozenges in raised white plaster; cut stone shows below
+    const foot = Math.min(y1, 192)
+    if (foot <= y0) return
+    c.save()
+    c.beginPath()
+    c.rect(x0, y0, W, foot - y0)
+    c.clip()
+    c.fillStyle = '#75849a'
+    c.fillRect(x0, y0, W, foot - y0)
+    const p = new Path2D()
+    const h = foot - y0
+    for (let k = Math.floor((x0 + y0 - h) / 24) - 1; k * 24 < x1 + foot; k++) {
+      p.moveTo(k * 24 - y0, y0)
+      p.lineTo(k * 24 - foot, foot)
+    }
+    for (let k = Math.floor((x0 - foot) / 24) - 1; k * 24 < x1 - y0; k++) {
+      p.moveTo(k * 24 + y0, y0)
+      p.lineTo(k * 24 + foot, foot)
+    }
+    for (const [w, col] of [[5, '#a8b4c0'], [3.4, '#f4f6f0']] as const) {
+      c.lineWidth = w
+      c.strokeStyle = col
+      c.stroke(p)
+    }
+    c.fillStyle = '#eef0ea'
+    c.fillRect(x0, 186, W, 6)
+    c.restore()
+  } else if (kind === 'komo') {
+    // straw mats 40 px wide hung in two rows on the earth wall, tied with rope; bare earth in the gaps and lower down
+    for (let j = Math.floor(y0 / 80); j * 80 < y1; j++)
+      for (let k = Math.floor(x0 / 44); k * 44 < x1; k++) {
+        if (hash(k, j, 541) < 0.24) continue
+        const x = k * 44 + 2
+        const y = j * 80 + 14
+        on('#dcb468').rect(x, y, 40, 50)
+        for (let q = 0; q < 10; q++) {
+          on('rgba(120,74,40,0.42)').rect(x + 2.4 + q * 4, y, 0.8, 50 + hash(k * 11 + q, j, 542) * 5)
+          on('#dcb468').rect(x + q * 4, y + 48, 2.8, 2 + hash(k * 11 + q, j, 543) * 4.4)
+        }
+        for (const d of [7, 25, 42]) on('#7c4c34').rect(x - 1, y + d, 42, 1.8)
+        on('rgba(255,244,200,0.45)').rect(x, y, 40, 1.4)
+        on('#7c4c34').rect(x - 2, y - 2.6, 44, 2.6)
+      }
+  } else if (kind === 'dojo') {
+    // boards 16 px wide with knots, dark beams every 64 px; some bays carry the outline of a door that opens nowhere
+    base(pal.tile)
+    for (let k = Math.floor(x0 / 16); k * 16 < x1; k++) {
+      for (let j = Math.floor(y0 / 64); j * 64 < y1; j++) {
+        const v = hash(k, j, 551)
+        if (v < 0.36) on(mix(pal.tile, pal.tileDark, 0.24)).rect(k * 16, j * 64, 16, 64)
+        else if (v > 0.74) on(mix(pal.tile, pal.tileLight, 0.12)).rect(k * 16, j * 64, 16, 64)
+        if (v > 0.6) {
+          const p = on('rgba(28,14,24,0.4)')
+          p.moveTo(k * 16 + 10, j * 64 + 20 + v * 24)
+          p.ellipse(k * 16 + 8, j * 64 + 20 + v * 24, 2, 3, 0, 0, Math.PI * 2)
+        }
+      }
+      on('rgba(24,12,22,0.6)').rect(k * 16, y0, 1, y1 - y0)
+      on('rgba(255,220,176,0.12)').rect(k * 16 + 1, y0, 0.8, y1 - y0)
+    }
+    for (let j = Math.floor(y0 / 64); j * 64 < y1; j++) {
+      for (let k = Math.floor(x0 / 64); k * 64 < x1; k++) {
+        if (hash(k, j, 552) < 0.7) continue
+        const x = k * 64 + 16
+        const y = j * 64 + 14
+        for (const [a, b, w, h] of [[0, 0, 32, 1.4], [0, 0, 1.4, 50], [30.6, 0, 1.4, 50]]) on(mix(pal.tileLight, pal.tile, 0.45)).rect(x + a, y + b, w, h)
+        on('#d8a848').rect(x + 25, y + 26, 2.4, 2.4)
+      }
+      on(mix(pal.tileDark, pal.tile, 0.3)).rect(x0, j * 64, W, 7)
+      on(mix(pal.tile, pal.tileLight, 0.34)).rect(x0, j * 64, W, 1)
+    }
+  } else if (kind === 'cast') {
+    // panels 64 x 48 with four tie holes, a faint second tone
+    base(pal.tile)
+    for (let j = Math.floor(y0 / 48); j * 48 < y1; j++)
+      for (let k = Math.floor(x0 / 64); k * 64 < x1; k++) {
+        const x = k * 64
+        const y = j * 48
+        if (hash(k, j, 561) > 0.55) on(mix(pal.tile, pal.tileLight, 0.5)).rect(x, y, 64, 48)
+        on('rgba(90,112,136,0.4)').rect(x, y, 64, 0.9)
+        on('rgba(90,112,136,0.4)').rect(x, y, 0.9, 48)
+        on('rgba(255,255,255,0.7)').rect(x + 0.9, y + 0.9, 63, 0.8)
+        for (const [a, b] of [[12, 11], [52, 11], [12, 37], [52, 37]]) {
+          const p = on('rgba(78,98,124,0.55)')
+          p.moveTo(x + a + 1.5, y + b)
+          p.arc(x + a, y + b, 1.5, 0, Math.PI * 2)
+        }
+      }
+  }
+  flush()
+}
+
+/** Uyuni's train cemetery: hull sheets, 48 x 32 px, each row shifted by half a sheet: a lit top and left edge, a dark lap below and right,
+ *  rivets along the seams, rust runs under some of them. Everything hangs on world positions, so cells join */
+function ironPlates(c: Ctx, x0: number, x1: number, y0: number, y1: number, pal: Pal, rust: boolean) {
+  const PW = 48
+  const PH = 32
+  const lit = new Path2D()
+  const lap = new Path2D()
+  const head = new Path2D()
+  const glint = new Path2D()
+  const run = new Path2D()
+  for (let j = Math.floor(y0 / PH); j * PH < y1; j++)
+    for (let k = Math.floor(x0 / PW) - 1; k * PW < x1; k++) {
+      const x = k * PW + (j % 2) * (PW / 2)
+      const y = j * PH
+      if (x > x1 || x + PW < x0) continue
+      const v = hash(k, j, 431)
+      c.globalAlpha = rust ? 0.5 : 0.95
+      c.fillStyle = v < 0.34 ? mix(pal.tile, pal.tileLight, 0.34) : v < 0.68 ? pal.tile : mix(pal.tile, rust ? '#6a5468' : pal.tileDark, rust ? 0.45 : 0.2)
+      c.fillRect(x, y, PW, PH)
+      c.globalAlpha = 1
+      lit.rect(x + 1, y + 1.1, PW - 2, 0.9)
+      lit.rect(x + 1, y + 1.1, 0.8, PH - 2)
+      lap.rect(x, y + PH - 1.1, PW, 1.9)
+      lap.rect(x + PW - 0.9, y, 1.7, PH)
+      const nail = (rx: number, ry: number) => {
+        head.moveTo(rx + 1.25, ry)
+        head.arc(rx, ry, 1.25, 0, Math.PI * 2)
+        glint.rect(rx - 0.8, ry - 0.8, 0.8, 0.7)
+      }
+      for (let q = 4; q < PW; q += 8) nail(x + q, y + 5)
+      for (let q = 13; q < PH - 2; q += 8) nail(x + 4, y + q)
+      if (rust && hash(k, j, 432) < 0.6) {
+        const rx = x + 4 + Math.floor(hash(k, j, 433) * 6) * 8
+        run.rect(rx - 0.8, y + 6.2, 1.7, 7 + hash(k, j, 434) * 12)
+      }
+    }
+  c.fillStyle = 'rgba(226,120,56,0.4)'
+  c.fill(run)
+  c.fillStyle = mix(pal.tileDark, pal.tile, 0.25)
+  c.fill(lap)
+  c.fill(head)
+  c.fillStyle = mix(pal.tileLight, pal.tile, 0.25)
+  c.fill(lit)
+  c.fillStyle = pal.tileLight
+  c.fill(glint)
+}
+
+/** Uyuni's salt mirror: the slab's wet underside holds the sky: deep blue thinning to a bright horizon at the walked edge, clouds lying
+ *  upside down in it, a thin salt rim. Clouds hang on the world x, so they run on from tile to tile */
+function skyMirror(c: Ctx, a: number, b: number, y: number, row: number) {
+  const H = 11
+  for (const [k, h, col] of [[0, H, '#4c74bc'], [1, H - 2.4, '#6c98d4'], [2, H - 5, '#96c0e8'], [3, H - 7.6, '#c8e4f6']] as const) {
+    c.fillStyle = col
+    c.fillRect(a, y - h, b - a, h - (k === 3 ? 0 : 0.2))
+  }
+  c.save()
+  c.beginPath()
+  c.rect(a, y - H, b - a, H)
+  c.clip()
+  const P = 30
+  for (let k = Math.floor(a / P) - 1; k * P < b + P; k++) {
+    const cx = k * P + hash(k, row, 421) * 14
+    const cy = y - 4 - hash(k, row, 422) * 2.4
+    for (const [dx, dy, rx, ry] of [[-6, 0.4, 5, 1.5], [0, 1, 6.4, 2.3], [6, 0.3, 4.4, 1.3]] as const) {
+      c.beginPath()
+      c.ellipse(cx + dx, cy + dy, rx, ry, 0, 0, Math.PI * 2)
+      c.fillStyle = 'rgba(255,250,246,0.72)'
+      c.fill()
+    }
+  }
+  c.restore()
+  c.fillStyle = 'rgba(38,48,92,0.5)'
+  c.fillRect(a, y - H - 0.8, b - a, 0.8)
+  c.fillStyle = '#ffffff'
+  c.fillRect(a, y - 1.5, b - a, 1.5)
+}
+
+/** Uyuni's salt hotel: a woven runner (aguayo) hangs under the kerb: crimson with thin sky, gold and green stripes and a row of diamonds.
+ *  The straight hem ends in short round tassels */
+function uyuniRunner(c: Ctx, x0: number, x1: number, y: number) {
+  const a = x0 + 1.5
+  const b = x1 - 1.5
+  if (b - a < 3) return
+  const top = y + 3.2
+  c.fillStyle = 'rgba(40,20,48,0.32)'
+  c.fillRect(a, top + 8, b - a, 1.5)
+  for (const [dy, h, col] of [[0, 8, '#b8344e'], [0.7, 0.9, '#f4c050'], [2, 0.6, '#3f98b4'], [6, 0.7, '#5ca45c'], [7, 1, '#f4c050']] as const) {
+    c.fillStyle = col
+    c.fillRect(a, top + dy, b - a, h)
+  }
+  const P = 5
+  const gem = new Path2D()
+  const knot = new Path2D()
+  for (let k = Math.floor(a / P); k * P < b; k++) {
+    const x = k * P + P / 2
+    if (x < a + 1.6 || x > b - 1.6) continue
+    gem.moveTo(x - 1.6, top + 4.3)
+    gem.lineTo(x, top + 2.9)
+    gem.lineTo(x + 1.6, top + 4.3)
+    gem.lineTo(x, top + 5.7)
+    gem.closePath()
+    knot.moveTo(x + 0.8, top + 8.6)
+    knot.arc(x, top + 8.6, 0.8, 0, Math.PI * 2)
+  }
+  c.fillStyle = '#fff0d8'
+  c.fill(gem)
+  c.fillStyle = '#d8506a'
+  c.fill(knot)
+}
+
+/** Uyuni: the salt crust breaks in blunt polygon plates over the edge: white rims pushed up between the cells, a rose shadow under each
+ *  plate, a few crystals that catch the light. Blunt angles only: nothing here may read as a spike */
+function uyuniCrust(c: Ctx, x0: number, x1: number, y: number, row: number) {
+  const a = x0 + 0.8
+  const b = x1 - 0.8
+  const top = y + 2.4
+  if (b - a < 3) return
+  const P = 9
+  const knot = (k: number): [number, number] => [k * P + (hash(k, row, 411) - 0.5) * 4, 7.6 + hash(k, row, 412) * 1.8]
+  const hem = (k: number) => 9.2 + hash(k, row, 413) * 2.2
+  const at = (x: number) => {
+    const k = Math.floor(x / P)
+    const pts: [number, number][] = [knot(k - 1), [k * P - P / 2, hem(k - 1)], knot(k), [k * P + P / 2, hem(k)], knot(k + 1), [k * P + P * 1.5, hem(k + 1)], knot(k + 2)]
+    for (let i = 0; i + 1 < pts.length; i++) if (x >= pts[i][0] && x <= pts[i + 1][0]) return pts[i][1] + ((pts[i + 1][1] - pts[i][1]) * (x - pts[i][0])) / Math.max(0.01, pts[i + 1][0] - pts[i][0])
+    return 9
+  }
+  const body = (dy: number) => {
+    c.beginPath()
+    c.moveTo(a, top)
+    for (let x = a; x < b; x += 1.5) c.lineTo(x, y + at(x) + dy)
+    c.lineTo(b, y + at(b) + dy)
+    c.lineTo(b, top)
+    c.closePath()
+  }
+  body(1.6)
+  c.fillStyle = 'rgba(34,22,64,0.36)'
+  c.fill()
+  body(0)
+  c.fillStyle = '#e4d6e6'
+  c.fill()
+  c.strokeStyle = 'rgba(96,74,128,0.75)'
+  c.lineWidth = 0.6
+  c.stroke()
+  body(-1.8)
+  c.fillStyle = '#f8f0f4'
+  c.fill()
+  // cell walls from the knots up to the kerb, and the short crossbars that close the polygons
+  const rim = new Path2D()
+  const dim = new Path2D()
+  const gem = new Path2D()
+  for (let k = Math.floor(a / P) - 1; k * P < b + P; k++) {
+    const [kx, ky] = knot(k)
+    const [nx, ny] = knot(k + 1)
+    const seg = (p: Path2D, xa: number, ya: number, xb: number, yb: number) => {
+      if (Math.min(xa, xb) < a + 0.4 || Math.max(xa, xb) > b - 0.4) return
+      p.moveTo(xa, y + ya)
+      p.lineTo(xb, y + yb)
+    }
+    const j = (hash(k, row, 414) - 0.5) * 2.4
+    seg(dim, kx + 0.6, ky - 0.6, kx + 1 + j, 3)
+    seg(rim, kx, ky - 0.8, kx + j, 3)
+    if (hash(k, row, 415) < 0.45) seg(dim, kx + 0.8, ky - 2.6, nx - 0.8, ny - 2.8)
+    if (hash(k, row, 416) < 0.5) {
+      const gx = kx + 2.4 + hash(k, row, 417) * 4
+      if (gx > a + 1 && gx < b - 1) gem.rect(gx, y + 4 + hash(k, row, 418) * 2.6, 0.9, 0.9)
+    }
+  }
+  c.lineCap = 'round'
+  c.strokeStyle = 'rgba(150,120,170,0.6)'
+  c.lineWidth = 0.75
+  c.stroke(dim)
+  c.strokeStyle = '#ffffff'
+  c.lineWidth = 0.9
+  c.stroke(rim)
+  c.fillStyle = '#ffffff'
+  c.fill(gem)
 }

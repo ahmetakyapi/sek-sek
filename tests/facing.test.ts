@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { TURN_SEC, facingOf } from '../game/facing'
+import { NO_KIT } from '../game/accessories'
+import { CHARACTERS } from '../game/characters'
+import { POSES, drawHero } from '../game/heroDraw'
+import { HAIR_STYLES, normalizeLook } from '../game/looks'
 import { BOSS_SHAPE, CREATURE_SHAPE, HEAD_SHAPE, SCARF_SHAPE, TORSO_SHAPE, newYawCtx, warpUnit } from '../game/yawWarp'
 
 describe('hacimli dönüş eğrileri', () => {
@@ -55,5 +59,34 @@ describe('canlıların dönüş saati', () => {
     const b = { ...facingOf(e, 1, 1 + sec * 0.3, sec) }
     expect(b.dir).toBe(a.dir)
     expect(b.yaw).toBeCloseTo(a.yaw, 6)
+  })
+})
+
+describe('yandan öne dönen baş', () => {
+  /** her çağrının sayılarını denetleyen boş tuval: eksik nokta tuvalde sessizce düşer, burada yakalanır */
+  const strict = () => {
+    let calls = 0
+    const bad: string[] = []
+    const c = new Proxy({} as Record<string, unknown>, {
+      get: (o, key: string) =>
+        key in o
+          ? o[key]
+          : (...a: unknown[]) => {
+              calls++
+              if (a.some((v) => typeof v === 'number' && !Number.isFinite(v))) bad.push(key)
+              return { addColorStop() {} }
+            },
+    })
+    return { c: c as unknown as CanvasRenderingContext2D, bad, calls: () => calls }
+  }
+  it('her saç biçiminin yan ve ön anahtarı eksiksizdir', () => {
+    for (const id of Object.keys(CHARACTERS) as (keyof typeof CHARACTERS)[])
+      for (const hs of Object.keys(HAIR_STYLES))
+        for (const yaw of [0, 0.5, 1]) {
+          const m = strict()
+          drawHero(m.c, id, POSES.idle, 0, 0, 100, false, 0.4, { yaw, acc: { ...NO_KIT, look: normalizeLook(id, { hs }) } })
+          expect(m.calls(), `${id} ${hs}`).toBeGreaterThan(50)
+          expect(m.bad, `${id} ${hs} yaw ${yaw}`).toEqual([])
+        }
   })
 })

@@ -35,9 +35,9 @@ const findPort = async () => {
 }
 /** defterler ve şehirleri, defterdeki sırayla (game/levels.ts WORLD_BOOKS); önizlenen şehre kadarkiler kayda bitmiş yazılır */
 const BOOKS = {
-  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih'],
-  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz'],
-  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap'],
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih', 'pisa', 'nurnberg', 'cenevre'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz', 'houston', 'uyuni', 'nazca'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap', 'baku', 'sian', 'kanazawa', 'dunhuang'],
 }
 const BOOK_EN = { 'Avrupa Defteri': 'Europe Book', 'Amerika Defteri': 'Americas Book', 'Asya Defteri': 'Asia Book' }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
@@ -59,6 +59,9 @@ const GUEST = {
   const b = await chromium.launch()
   const opt = has('telefon') ? devices['iPhone 13 landscape'] : has('dikey') ? devices['iPhone 13'] : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
   const ctx = await b.newContext(opt)
+  // sıcak yenileme oyun açılınca kesilir: o sırada kaydedilen bir oyun dosyası tuvali boşaltıyordu (baştan kesilirse sayfa açılmaz)
+  let hot = true
+  await ctx.routeWebSocket(/hmr/, (ws) => { const s = ws.connectToServer(); s.onMessage((m) => { if (hot) ws.send(m) }) })
   const pg = await ctx.newPage()
   pg.on('pageerror', (e) => console.log('SAYFA HATASI:', e.message))
   const hero = ['memo', 'lina', 'teo', 'defne', 'ayaz', 'lale'].find(has) ?? 'uktun'
@@ -80,6 +83,7 @@ const GUEST = {
   await pg.waitForTimeout(700)
   await tap(pg.getByRole('button', { name: /^(Başla|Start)$/ }))
   await pg.waitForTimeout(1200)
+  hot = false
   // ?debug ile window.__mk.world() oyunun dünyasını verir
   await pg.evaluate((where) => {
     const w = window.__mk.world()
@@ -89,6 +93,10 @@ const GUEST = {
     else if (where === 'boss') put(w.boss.min + 40, w.boss.floor - 14)
     else if (where.startsWith('npc')) { const n = w.npcs[Number(where.split(':')[1] || 0)]; put(n.x - 20, n.y + 2) }
     else if (where.includes(',')) { const [x, y] = where.split(',').map(Number); put(x * 16, y * 16 - 14) }
+    // kamera yerine kesilir; yoksa uzun şehirde kare, kamera yoldayken çekilir (Houston)
+    const r = window.__mk.renderer()
+    if (where !== 'start') r.cutCamera(w, 0)
+    r.cutFade = 0
   }, where)
   await pg.waitForTimeout(Number(val('bekle', where === 'boss' ? 4200 : 1500)))
   // Başsız tarayıcıda zengin kademenin oyun tuvali ekran görüntüsüne boş (koyu) düşüyor, tuvalin içeriği ise sağlam

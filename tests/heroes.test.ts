@@ -16,14 +16,8 @@ import { cleanIncoming, cloudPart, defaultSave, kitOf, mergeSaves, normalizeSave
 const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 const done = { timeMs: 90000, deaths: 0, items: [false, false, false] as [boolean, boolean, boolean] }
 
-it('galeride her kılığın portresi ve tam boyu, her yolcunun İstanbul kapağı var', () => {
-  for (const id of [...CHARACTER_IDS, ...NPC_LOOKS]) {
-    expect(LOOKS[id], id).toBeDefined()
-    for (const folder of ['figur', 'yolcu']) {
-      const file = `public/resimler/${folder}/${id}.webp`
-      expect(existsSync(file), file).toBe(true)
-    }
-  }
+it('her kılığın çizimi, her yolcunun İstanbul kapağı var', () => {
+  for (const id of [...CHARACTER_IDS, ...NPC_LOOKS]) expect(LOOKS[id], id).toBeDefined()
   for (const id of CHARACTER_IDS) expect(existsSync(`public/resimler/${id}.webp`), id).toBe(true)
 })
 

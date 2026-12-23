@@ -32,6 +32,131 @@ if (!cities.length) {
  * Siluet tek renkle çizilir, sonra bulanıklaştırılır: boss önde keskin kalır.
  */
 const SCENE = {
+  baku: {
+    fit: [122, 0.94],
+    sky: ['#1c8cb4', '#84d2d6', '#fdf2d0'],
+    light: 'rgba(255,250,214,0.5)',
+    back: `(c) => {
+      // three leaning glass flames, the round tower with its buttress, the bay
+      c.fillStyle = '#7cbcca'; for (const [x, h, s] of [[42, 150, 1], [84, 178, -1], [126, 138, -1]]) { c.beginPath(); c.moveTo(x - 16, 214); c.quadraticCurveTo(x - 30, 214 - h * 0.5, x + s * 14, 214 - h); c.quadraticCurveTo(x + 34, 214 - h * 0.4, x + 16, 214); c.fill() }
+      c.fillStyle = '#e8d0a0'; c.fillRect(178, 62, 52, 152); c.fillStyle = '#c4a884'; c.fillRect(216, 62, 14, 152); c.fillRect(230, 70, 22, 144); c.fillStyle = '#fbecc8'; for (let k = 0; k < 6; k++) c.fillRect(178 + k * 9, 54, 6, 9); c.fillStyle = 'rgba(140,100,100,0.4)'; for (let y = 104; y < 210; y += 11) c.fillRect(178, y, 52, 4)
+      c.fillStyle = '#4cb4bc'; c.fillRect(0, 200, 256, 20); c.fillStyle = '#e2d0a4'; c.fillRect(0, 214, 256, 42); c.fillStyle = '#fff4d0'; c.fillRect(0, 214, 256, 4)
+    }`,
+  },
+  sian: {
+    fit: [114, 0.92],
+    sky: ['#8c3a40', '#e08a50', '#ffd88c'],
+    light: 'rgba(255,226,160,0.5)',
+    back: `(c) => {
+      // the square brick pagoda, the long crenellated wall, red lanterns on a line
+      let y = 214; for (let k = 0; k < 6; k++) { const w = 38 - k * 5, h = 32 - k * 3; c.fillStyle = '#d8986c'; c.fillRect(196 - w, y - h, w * 2, h); c.fillStyle = '#a86a5c'; c.fillRect(196 + w * 0.4, y - h, w * 0.6, h); c.fillRect(192, y - h * 0.6, 8, h * 0.6); c.fillStyle = '#ffd49a'; c.fillRect(196 - w - 5, y - h - 2, w * 2 + 10, 5); y -= h }
+      c.fillStyle = '#b08070'; c.fillRect(0, 176, 256, 80); for (let x = 0; x < 256; x += 22) c.fillRect(x, 164, 14, 14); c.fillStyle = '#e8b48c'; c.fillRect(0, 176, 256, 4)
+      c.strokeStyle = '#7c3c40'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 26); c.quadraticCurveTo(128, 74, 256, 26); c.stroke(); for (let k = 0; k < 6; k++) { const x = 20 + k * 43; const v = 30 + Math.sin((x / 256) * Math.PI) * 24; c.fillStyle = '#e04434'; c.beginPath(); c.ellipse(x, v + 14, 14, 12, 0, 0, 7); c.fill(); c.fillStyle = '#ffc060'; c.fillRect(x - 5, v, 10, 4); c.fillRect(x - 5, v + 25, 10, 4) }
+    }`,
+  },
+  kanazawa: {
+    fit: [118, 0.9],
+    sky: ['#76968a', '#bccfbe', '#f8f0d0'],
+    light: 'rgba(255,244,200,0.5)',
+    back: `(c) => {
+      // snow range, white castle turret, the rope-tented pine
+      c.fillStyle = '#dce6e0'; c.beginPath(); c.moveTo(-10, 180); c.lineTo(60, 84); c.lineTo(110, 130); c.lineTo(170, 70); c.lineTo(270, 180); c.fill()
+      c.fillStyle = '#f2f4ea'; c.fillRect(158, 118, 84, 60); c.fillRect(174, 72, 50, 36); c.fillStyle = '#8c9ea2'; c.fillRect(158, 150, 84, 28); c.fillStyle = '#6c8088'; for (const [x, y, w] of [[146, 118, 108], [164, 72, 70]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 16, y - 18); c.lineTo(x + w - 16, y - 18); c.lineTo(x + w, y); c.fill() }
+      c.fillStyle = '#fafcf6'; c.fillRect(160, 98, 80, 6); c.fillRect(178, 52, 42, 6)
+      c.fillStyle = '#6c5c54'; c.fillRect(50, 110, 9, 110); c.fillStyle = '#5c8870'; for (const [x, y, w] of [[54, 180, 52], [40, 150, 38], [66, 126, 32], [54, 104, 22]]) { c.beginPath(); c.ellipse(x, y, w, 13, 0, 0, 7); c.fill() } c.fillStyle = '#fafcf6'; for (const [x, y, w] of [[54, 171, 44], [40, 142, 32], [66, 118, 26]]) { c.beginPath(); c.ellipse(x, y, w, 5, 0, 0, 7); c.fill() }
+      c.strokeStyle = '#dcb868'; c.lineWidth = 3; c.beginPath(); for (let k = -4; k < 5; k++) { c.moveTo(54, 34); c.lineTo(54 + k * 13, 178) } c.stroke()
+      c.fillStyle = '#e4ece4'; c.fillRect(0, 206, 256, 50)
+    }`,
+  },
+  dunhuang: {
+    fit: [104, 0.8],
+    sky: ['#0c1642', '#2c4688', '#8ea4d0'],
+    light: 'rgba(220,230,255,0.42)',
+    back: `(c) => {
+      // stars, the full moon over a knife-edged dune, the nine red storeys in lamplight
+      c.fillStyle = '#eef2ff'; for (let k = 0; k < 44; k++) { c.beginPath(); c.arc((k * 97) % 256, (k * 41) % 120, 1 + (k % 3) * 0.7, 0, 7); c.fill() } c.fillStyle = '#fdf4d8'; c.beginPath(); c.arc(56, 52, 22, 0, 7); c.fill()
+      c.fillStyle = '#a4a2c4'; c.beginPath(); c.moveTo(-20, 210); c.quadraticCurveTo(50, 160, 96, 112); c.quadraticCurveTo(150, 170, 270, 210); c.fill(); c.fillStyle = '#4c5a94'; c.beginPath(); c.moveTo(96, 112); c.quadraticCurveTo(150, 170, 270, 210); c.lineTo(90, 210); c.quadraticCurveTo(120, 170, 100, 150); c.fill()
+      for (let k = 0; k < 7; k++) { const w = 40 - k * 4, y = 212 - k * 22; c.fillStyle = '#a85450'; c.fillRect(204 - w, y - 18, w * 2, 18); c.fillStyle = '#ffcc80'; for (let q = 0; q < 4; q++) c.fillRect(204 - w + 5 + q * (w * 2 - 6) / 4, y - 13, (w * 2 - 10) / 4 - 4, 10); c.fillStyle = '#4a5080'; c.beginPath(); c.moveTo(204 - w - 12, y - 18); c.lineTo(204 - w + 4, y - 25); c.lineTo(204 + w - 4, y - 25); c.lineTo(204 + w + 12, y - 18); c.fill() }
+      c.fillStyle = '#7c80ac'; c.fillRect(0, 210, 256, 46); c.fillStyle = '#c8cce4'; c.fillRect(0, 210, 256, 3)
+    }`,
+  },
+  pisa: {
+    fit: [122, 1],
+    sky: ['#4e78a8', '#e0bc96', '#ffd488'],
+    light: 'rgba(255,232,164,0.5)',
+    back: `(c) => {
+      // the leaning tower itself at the right, a domed baptistery at the left, umbrella pines and the lawn
+      c.save(); c.translate(206, 214); c.rotate(0.1); for (let k = 0; k < 7; k++) { c.fillStyle = '#d8c8b8'; c.fillRect(-24, -26 - k * 26, 48, 24); c.fillStyle = '#9c8c94'; for (let i = 0; i < 5; i++) c.fillRect(-20 + i * 9, -20 - k * 26, 5, 16); c.fillStyle = '#fff0d4'; c.fillRect(-26, -28 - k * 26, 52, 5) } c.restore()
+      c.fillStyle = '#c88a64'; c.beginPath(); c.ellipse(48, 128, 42, 56, 0, Math.PI, 0); c.fill(); c.fillStyle = '#e0d0bc'; c.fillRect(4, 126, 88, 90); c.fillStyle = '#a4949a'; for (let x = 10; x < 88; x += 12) c.fillRect(x, 140, 6, 22)
+      c.fillStyle = '#7c9468'; for (const [x, y] of [[128, 146], [150, 156], [106, 158]]) { c.beginPath(); c.ellipse(x, y, 26, 10, 0, 0, 7); c.fill(); c.fillRect(x - 2, y, 4, 62) }
+      c.fillStyle = '#9ca860'; c.fillRect(0, 206, 256, 50); c.fillStyle = '#dcd080'; c.fillRect(0, 206, 256, 4)
+    }`,
+  },
+  nurnberg: {
+    fit: [120, 0.92],
+    sky: ['#34406e', '#a486a8', '#ffc494'],
+    light: 'rgba(255,214,150,0.5)',
+    back: `(c) => {
+      // round keep and square tower under snow, half-timbered gables with lit panes, bulbs on a line
+      c.fillStyle = '#a07078'; c.fillRect(176, 62, 44, 160); c.fillRect(20, 84, 36, 130); c.fillStyle = '#e4e2f0'; for (const [x, y, w] of [[198, 62, 32], [38, 84, 28]]) { c.beginPath(); c.moveTo(x - w, y); c.lineTo(x, y - 44); c.lineTo(x + w, y); c.fill() }
+      c.fillStyle = '#ffd890'; for (const [x, y] of [[194, 84], [194, 116], [34, 106], [34, 134]]) c.fillRect(x, y, 7, 14)
+      for (const [x, k] of [[-14, '#d8bca4'], [66, '#c8a090'], [146, '#d4c0a8'], [214, '#c8a48c']]) { c.fillStyle = k; c.beginPath(); c.moveTo(x, 256); c.lineTo(x, 172); c.lineTo(x + 38, 126); c.lineTo(x + 76, 172); c.lineTo(x + 76, 256); c.fill(); c.strokeStyle = '#7a4a48'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, 172); c.lineTo(x + 76, 172); c.moveTo(x, 204); c.lineTo(x + 76, 204); c.moveTo(x + 38, 132); c.lineTo(x + 38, 250); c.moveTo(x + 4, 200); c.lineTo(x + 34, 174); c.stroke(); c.strokeStyle = '#f4f0f8'; c.lineWidth = 8; c.beginPath(); c.moveTo(x - 4, 172); c.lineTo(x + 38, 122); c.lineTo(x + 80, 172); c.stroke(); c.fillStyle = '#ffd890'; c.fillRect(x + 46, 180, 14, 18) }
+      c.fillStyle = '#ffe8b0'; for (let k = 0; k < 11; k++) { c.beginPath(); c.arc(6 + k * 25, 30 + Math.sin(k * 0.9) * 10, 5, 0, 7); c.fill() }
+      c.fillStyle = '#dcdaec'; c.fillRect(0, 226, 256, 30)
+    }`,
+  },
+  cenevre: {
+    fit: [122, 1],
+    sky: ['#2c78c4', '#9ad2ee', '#fff0cc'],
+    light: 'rgba(255,250,214,0.5)',
+    back: `(c) => {
+      // Mont Blanc's broad dome, the jet's white plume, the cathedral's green spire, the lake
+      c.fillStyle = '#e4eef6'; c.beginPath(); c.moveTo(-20, 176); c.lineTo(54, 96); c.lineTo(84, 108); c.lineTo(136, 58); c.lineTo(168, 62); c.lineTo(214, 106); c.lineTo(280, 176); c.fill(); c.fillStyle = '#a8c2dc'; for (const [x, y] of [[54, 96], [150, 58], [204, 98]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 34, y + 44); c.lineTo(x + 12, y + 60); c.fill() }
+      c.fillStyle = 'rgba(255,255,255,0.85)'; c.beginPath(); c.moveTo(26, 200); c.lineTo(22, 40); c.quadraticCurveTo(40, 14, 62, 44); c.quadraticCurveTo(78, 90, 74, 190); c.quadraticCurveTo(54, 80, 34, 70); c.lineTo(32, 200); c.fill()
+      c.fillStyle = '#b8bab0'; for (const x of [192, 222]) c.fillRect(x, 108, 20, 100); c.fillStyle = '#78ac9a'; c.beginPath(); c.moveTo(206, 130); c.lineTo(216, 34); c.lineTo(228, 130); c.fill()
+      const col = ['#d4d2c2', '#c4c4ba', '#e0d2b8', '#ccc4b8']; for (let i = 0; i < 4; i++) { c.fillStyle = col[i]; c.fillRect(140 + i * 32, 172, 30, 40); c.fillStyle = '#8090a4'; c.fillRect(138 + i * 32, 164, 34, 12) }
+      c.fillStyle = '#5cb0ce'; c.fillRect(0, 200, 256, 56); c.fillStyle = 'rgba(244,254,252,0.6)'; for (let k = 0; k < 10; k++) c.fillRect((k * 67) % 230, 206 + (k * 11) % 44, 34, 3)
+    }`,
+  },
+  houston: {
+    fit: [122, 0.94],
+    sky: ['#2a3868', '#92688c', '#ffaa6a'],
+    light: 'rgba(255,214,160,0.46)',
+    back: `(c) => {
+      // stars, lit towers, a white rocket beside its lattice tower, the hangar's warm doorway
+      c.fillStyle = '#fff4dc'; for (let k = 0; k < 30; k++) { c.beginPath(); c.arc((k * 83) % 256, (k * 37) % 90, 1 + (k % 3) * 0.6, 0, 7); c.fill() }
+      for (const [x, w, h] of [[10, 26, 96], [40, 22, 130], [66, 28, 82], [98, 20, 112], [150, 24, 74]]) { c.fillStyle = '#7c6088'; c.fillRect(x, 210 - h, w, h); c.fillStyle = '#ffdc9c'; for (let y = 218 - h; y < 200; y += 14) for (let q = 4; q < w - 5; q += 8) if ((y * 7 + q * 3 + x) % 5 < 3) c.fillRect(x + q, y, 4, 6) }
+      c.strokeStyle = '#b8645a'; c.lineWidth = 4; c.beginPath(); c.moveTo(226, 210); c.lineTo(226, 40); c.moveTo(246, 210); c.lineTo(246, 40); for (let y = 44; y < 200; y += 24) { c.moveTo(226, y); c.lineTo(246, y + 24); c.moveTo(246, y); c.lineTo(226, y + 24) } c.stroke()
+      c.fillStyle = '#f4e4d8'; c.fillRect(192, 92, 24, 118); c.beginPath(); c.moveTo(192, 94); c.lineTo(204, 34); c.lineTo(216, 94); c.fill(); c.fillStyle = '#5a4a68'; c.fillRect(192, 120, 24, 8); c.fillRect(192, 170, 24, 8)
+      c.fillStyle = '#a87880'; c.fillRect(0, 206, 256, 50); c.fillStyle = '#ffd098'; c.fillRect(0, 206, 256, 3)
+    }`,
+  },
+  uyuni: {
+    fit: [116, 1],
+    sky: ['#5c62b0', '#cc9cd0', '#ffd0c4'],
+    light: 'rgba(255,236,226,0.5)',
+    back: `(c) => {
+      // the volcano and its reflection, giant cacti on the island rock, salt cones, polygons underfoot
+      const cone = (k, a) => { c.globalAlpha = a; c.fillStyle = '#a87e9e'; c.beginPath(); c.moveTo(16, 170); c.lineTo(100, 170 - 96 * k); c.lineTo(118, 170 - 90 * k); c.lineTo(136, 170 - 100 * k); c.lineTo(236, 170); c.fill(); c.fillStyle = '#e0a8a0'; c.beginPath(); c.moveTo(16, 170); c.lineTo(100, 170 - 96 * k); c.lineTo(92, 170 - 40 * k); c.lineTo(66, 170); c.fill(); c.fillStyle = '#fdeeee'; c.beginPath(); c.moveTo(94, 170 - 90 * k); c.lineTo(100, 170 - 96 * k); c.lineTo(118, 170 - 90 * k); c.lineTo(136, 170 - 100 * k); c.lineTo(146, 170 - 90 * k); c.lineTo(118, 170 - 76 * k); c.fill() }
+      c.fillStyle = '#f0c8d0'; c.fillRect(0, 170, 256, 86); cone(1, 1); cone(-0.8, 0.45); c.globalAlpha = 1
+      c.fillStyle = '#7c8e78'; for (const [x, h] of [[214, 96], [238, 70], [20, 80], [44, 58]]) { c.beginPath(); c.roundRect(x - 7, 176 - h, 14, h, 7); c.fill(); c.beginPath(); c.roundRect(x + 9, 150 - h * 0.4, 9, 30, 4); c.fill(); c.fillRect(x, 174 - h * 0.4, 16, 7) }
+      c.fillStyle = '#fff8f6'; for (const x of [80, 132, 184]) { c.beginPath(); c.moveTo(x - 22, 184); c.lineTo(x, 160); c.lineTo(x + 22, 184); c.fill() }
+      c.fillStyle = '#f6e8ee'; c.fillRect(0, 212, 256, 44); c.strokeStyle = '#b494bc'; c.lineWidth = 3; c.beginPath(); for (let k = 0; k < 7; k++) { c.moveTo(k * 44 - 10, 228); c.lineTo(k * 44 + 12, 216); c.lineTo(k * 44 + 34, 228); c.lineTo(k * 44 + 34, 256) } c.stroke()
+    }`,
+  },
+  nazca: {
+    fit: [108, 0.66],
+    sky: ['#7c6096', '#f0a48c', '#ffdc9c'],
+    light: 'rgba(255,238,190,0.5)',
+    back: `(c) => {
+      // the white dune, red hills with the pale drawing on them, the steel viewpoint
+      c.fillStyle = '#b494b0'; c.beginPath(); c.moveTo(0, 170); c.quadraticCurveTo(70, 116, 140, 160); c.quadraticCurveTo(200, 120, 256, 160); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      c.fillStyle = '#f4d6b0'; c.beginPath(); c.moveTo(20, 190); c.lineTo(120, 82); c.lineTo(230, 190); c.fill(); c.fillStyle = '#cc9c9c'; c.beginPath(); c.moveTo(120, 82); c.lineTo(230, 190); c.lineTo(150, 190); c.lineTo(138, 134); c.fill()
+      c.strokeStyle = '#80586a'; c.lineWidth = 5; c.beginPath(); c.moveTo(206, 214); c.lineTo(216, 76); c.moveTo(246, 214); c.lineTo(236, 76); for (let y = 90; y < 200; y += 30) { c.moveTo(214, y); c.lineTo(240, y + 30); c.moveTo(238, y); c.lineTo(212, y + 30) } c.stroke(); c.fillStyle = '#c86a54'; c.fillRect(204, 40, 44, 10); c.fillStyle = '#80586a'; c.fillRect(206, 72, 40, 7)
+      c.fillStyle = '#c47c64'; c.beginPath(); c.moveTo(0, 196); c.quadraticCurveTo(90, 160, 180, 196); c.quadraticCurveTo(220, 208, 256, 196); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      c.strokeStyle = '#fff0c8'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i < 40; i++) { const a = i * 0.45, r = 3 + i * 0.75; c.lineTo(34 + Math.cos(a) * r, 212 + Math.sin(a) * r * 0.6) } c.lineTo(110, 224); c.lineTo(140, 214); c.lineTo(256, 230); c.stroke()
+    }`,
+  },
   bruksel: {
     sky: ['#3a5480', '#8a9cb0', '#f2c882'],
     light: 'rgba(255,226,160,0.55)',

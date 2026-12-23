@@ -3,7 +3,10 @@ import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace, nextInBook, plate
 import { COUNTRY_FLAG } from '@/game/render'
 import { LEVELS_EN } from '@/game/content.en'
 import { localize } from '@/lib/i18n'
+import { loadEnglish } from '@/lib/english'
 import sitemap from '@/app/sitemap'
+
+await loadEnglish()
 
 /** Yurt dışı defterleri (`WORLD_BOOKS`): Türkiye sayımına girmez, sırayla açılır, bölüm sonu başka deftere geçmez. */
 describe('yurt dışı defterleri', () => {

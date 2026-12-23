@@ -1,25 +1,55 @@
 'use client'
 
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { BOSSES } from '@/game/boss'
-import { BOOK_ENDINGS_EN, CHARACTERS_EN, ENDING_EN, LEVELS_EN, STORY_EN } from '@/game/content.en'
+import type { CharacterId } from '@/game/characters'
 import { PRELUDES } from '@/game/finales'
 import { WORLD_BOOKS } from '@/game/levels'
 import { SIGNATURES } from '@/game/signatures'
 import { BOOK_ENDINGS } from '@/game/story'
 import type { BookId, LevelDef } from '@/game/types'
-import { UI_EN } from './ui.en'
+import { english, loadEnglish } from './english'
+import { endLangWait } from './langWait'
 
 export type Lang = 'tr' | 'en'
 
 const LangCtx = createContext<Lang>('tr')
-export const LangProvider = LangCtx.Provider
+
+/**
+ * İstenen dilin metinleri hazır olunca o dile geçen dil: İngilizce inene dek Türkçe kalır (ilk açılışta bu ara `langWait`
+ * örtüsünün altındadır). Ağ yokken yüklenemezse bağlantı gelince yeniden dener.
+ */
+export function useLoadedLang(want: Lang): Lang {
+  const [, redraw] = useState(0)
+  // çizerken okunur: iç içe sağlayıcılar aynı karede geçer
+  const ready = !!english()
+  useEffect(() => {
+    if (want === 'tr' || ready) return
+    let live = true
+    const load = () => loadEnglish().then(() => live && redraw((n) => n + 1), endLangWait)
+    void load()
+    window.addEventListener('online', load)
+    return () => {
+      live = false
+      window.removeEventListener('online', load)
+    }
+  }, [want, ready])
+  const lang = want === 'en' && ready ? 'en' : 'tr'
+  useLayoutEffect(() => {
+    if (lang === 'en') endLangWait()
+  }, [lang])
+  return lang
+}
+
+export function LangProvider({ value, children }: { value: Lang; children: ReactNode }) {
+  return <LangCtx.Provider value={useLoadedLang(value)}>{children}</LangCtx.Provider>
+}
 export const useLang = () => useContext(LangCtx)
 
 /** Türkçe metni anahtar olarak kullanır: sözlükte yoksa Türkçesi görünür. {ad} yer tutucularını doldurur. */
 export function makeT(lang: Lang) {
   return (s: string, vars?: Record<string, string | number>) => {
-    let out = lang === 'en' ? (UI_EN[s] ?? s) : s
+    let out = lang === 'en' ? (english()?.ui[s] ?? s) : s
     if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v))
     return out
   }
@@ -31,7 +61,8 @@ const cache = new Map<string, LevelDef>()
 
 /** Bölümün metinlerini seçili dile çevirir; harita ve sayılar aynı kalır. */
 export function localize(level: LevelDef, lang: Lang): LevelDef {
-  if (lang === 'tr') return level
+  const LEVELS_EN = english()?.content.LEVELS_EN
+  if (lang === 'tr' || !LEVELS_EN) return level
   const hit = cache.get(level.id)
   if (hit) return hit
   // şehirden türetilen haritalar (mücadele, Ayna Yolu, özel harita): tabela ve kişi yok, şehrin metinleri çevrilir
@@ -74,8 +105,8 @@ export function localize(level: LevelDef, lang: Lang): LevelDef {
   return out
 }
 
-export const storyFor = (lang: Lang) => (lang === 'en' ? STORY_EN : null)
-export const endingFor = (lang: Lang) => (lang === 'en' ? ENDING_EN : null)
+export const storyFor = (lang: Lang) => (lang === 'en' && english()?.content.STORY_EN) || null
+export const endingFor = (lang: Lang) => (lang === 'en' && english()?.content.ENDING_EN) || null
 /** yurt dışı defterinin son sözü (defter sonu sahnesi) */
-export const bookEndingFor = (lang: Lang, id: BookId) => (lang === 'en' ? BOOK_ENDINGS_EN[id] : BOOK_ENDINGS[id])
-export const characterFor = (lang: Lang, id: keyof typeof CHARACTERS_EN) => (lang === 'en' ? CHARACTERS_EN[id] : null)
+export const bookEndingFor = (lang: Lang, id: BookId) => (lang === 'en' && english()?.content.BOOK_ENDINGS_EN[id]) || BOOK_ENDINGS[id]
+export const characterFor = (lang: Lang, id: CharacterId) => (lang === 'en' && english()?.content.CHARACTERS_EN[id]) || null

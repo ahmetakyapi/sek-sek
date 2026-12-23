@@ -161,3 +161,5 @@ Doğrulamaları yerelde birleştir ve GitHub Actions tekrarlarını sınırlı t
 `node scripts/preview.cjs <id> [yer] [çıktı.png]` (Playwright depoda bağımlılık değil, harici araçtır: Ahmet'in Mac'inde başına `NODE_PATH=/Users/ahmetakyapi/.hammerspoon/node_modules` eklenir; bulut kabında Chromium ve Playwright hazır, `require('playwright')` doğrudan çalışır). Port: `--port=`, yoksa `PORT`,
 yoksa 3101 (ortak sunucu) sonra 3100 denenir. Kopyalanan kare boşsa (düz renk) 5 kez yeniden dener, yine boşsa "UYARI" yazar
 (sunucu derliyordur, bir kez daha çalıştır). Next aynı klasörde tek geliştirme sunucusuna izin verir: açık olanı kullan, durdurma.
+
+- Denetimi süreyle sınırlarken `timeout <sn> node --import tsx scripts/<ad>.ts` yaz: `timeout … npx tsx` yalnız sarmalayıcıyı durdurur, asıl süreç çalışmayı sürdürür. Uzun `verify-all`ı `ADIMLAR` ile bölerek koş (ENEMIES ayrı): kap yeniden başlarsa yalnız o parça yinelenir.

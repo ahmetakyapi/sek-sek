@@ -2,8 +2,9 @@
 
 import { cityThumb } from '@/game/paintings'
 import { BookTerrain } from './AtlasArt'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { BOOK_CLASS, BOOK_MAPS, legD, routeD, type BookMap, type LabelAt } from '@/components/bookMaps'
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { BOOK_CLASS, BOOK_MAPS, legD, routeD, type BookMap } from '@/components/bookMaps'
+import { MAX_ZOOM, clampView, fitView, placeLabels, textWidth, zoomView, type Pt, type View } from '@/components/mapView'
 import { ItemIcon } from '@/components/HudBits'
 import { medalFor } from '@/components/medal'
 import { PostcardButton } from '@/components/Postcard'
@@ -158,9 +159,8 @@ const LOOK: Record<BookId, { Ring: Ring; Vehicle: () => React.ReactNode }> = {
   asya: { Ring: LanternRing, Vehicle: Crane },
 }
 
-/** haritanın süsleri: dağ sırtı, İpek Yolu, deniz adları, pusula gülü */
-function Ornaments({ map, still, lng }: { map: BookMap; still: boolean; lng: 'tr' | 'en' }) {
-  const t = useT()
+/** haritanın süsleri: İpek Yolu ve pusula gülü (dar ekranda gül çizilmez: duraklara yer kalsın) */
+function Ornaments({ map, still, lng, compact }: { map: BookMap; still: boolean; lng: 'tr' | 'en'; compact: boolean }) {
   return (
     <g aria-hidden>
       {map.silk && (
@@ -169,12 +169,7 @@ function Ornaments({ map, still, lng }: { map: BookMap; still: boolean; lng: 'tr
           <path d={routeD(map.silk, 0)} className={`bk-silk ${still ? '' : 'bk-silk-go'}`} />
         </>
       )}
-      {map.labels?.map(([text, x, y, size]) => (
-        <text key={text} x={x} y={y} textAnchor="middle" className="bk-sea" style={{ fontSize: size }}>
-          {t(text)}
-        </text>
-      ))}
-      {map.compass && (
+      {map.compass && !compact && (
         <g transform={`translate(${map.compass[0]} ${map.compass[1]})`}>
           <circle r="54" className="bk-rose-ring" />
           <circle r="44" className="bk-rose-ring bk-rose-dash" />
@@ -195,18 +190,6 @@ function Ornaments({ map, still, lng }: { map: BookMap; still: boolean; lng: 'tr
     </g>
   )
 }
-
-/** iğneye göre şehir adının yeri (açık iğne damla biçiminde yukarı uzar) */
-function labelAt(at: LabelAt | undefined, state: State) {
-  const open = state === 'open'
-  if (at === 'down') return { x: 0, y: 40, anchor: 'middle' as const }
-  if (at === 'right') return { x: open ? 19 : 22, y: open ? -24 : 8, anchor: 'start' as const }
-  if (at === 'left') return { x: open ? -19 : -22, y: open ? -24 : 8, anchor: 'end' as const }
-  return { x: 0, y: open ? -56 : -22, anchor: 'middle' as const }
-}
-
-// Orta Avrupa'nın yakın duraklarını ve kıyıdaki adları birbirinden uzağa aç.
-const LABELS: Partial<Record<string, LabelAt>> = { viyana: 'down', budapeste: 'right', prag: 'left', londra: 'left', reykjavik: 'right', buenosaires: 'down', sevilla: 'right', newyork: 'down', salzburg: 'up', zurih: 'left', bruksel: 'right', roma: 'down', venedik: 'left', floransa: 'left', lizbon: 'left', bergen: 'right' }
 
 type PlanCity = {
   p: BookPlace
@@ -347,7 +330,7 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
           {map && (
             <div className={styles.frame}>
               <figure className={`eu-map ${styles.map}`} style={{ aspectRatio: `${map.w} / ${map.h}` }}>
-                <RouteMap map={map} plan={plan} reach={reach} focus={shown} still={still} lng={lng} Vehicle={look.Vehicle} label={t('{book} rotası', { book: t(book.name) })} onPick={pick} onHover={setFocus} />
+                <RouteMap key={book.id} map={map} plan={plan} reach={reach} focus={shown} still={still} lng={lng} Vehicle={look.Vehicle} label={t('{book} rotası', { book: t(book.name) })} onPick={pick} onHover={setFocus} />
               </figure>
               {!portrait && note}
             </div>
@@ -448,6 +431,133 @@ function Lock() {
   )
 }
 
+/** Zemin ağırdır (gölgelendirme, kıyı dalgaları): görünüm değişirken yeniden kurulmaz. */
+const Terrain = memo(BookTerrain)
+
+/** İşaretler, yazı ve çizgiler ekranda sabit boydadır; yakınlaşınca yalnız coğrafya büyür ve adlara yer açılır. */
+function useMapView(pts: Pt[], map: BookMap, still: boolean) {
+  const box = useRef<SVGSVGElement>(null)
+  const [size, setSize] = useState<Pt>([map.w * 0.58, map.h * 0.58])
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (width > 40 && height > 40) setSize([width, height])
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const [pw, ph] = size
+  const base = useMemo(() => fitView(pts, pw / ph, map.w, map.h, pw < 400 ? 44 : 60, map.slack), [pts, pw, ph, map])
+  const [state, setState] = useState<{ zoom: number; view: View } | null>(null)
+  const zoom = state?.zoom ?? 1
+  const view = useMemo(() => (state ? clampView(base, { ...state.view, w: base.w / state.zoom, h: base.h / state.zoom }) : base), [state, base])
+  // Jestler son görünümü okur: kare arasında birden çok olay gelebilir.
+  const live = useRef({ zoom, view, base })
+  useEffect(() => { live.current = { zoom, view, base } }, [zoom, view, base])
+  const raf = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(raf.current), [])
+
+  const show = useCallback((z: number, v: View) => {
+    live.current = { ...live.current, zoom: z, view: v }
+    setState(z <= 1.001 ? null : { zoom: z, view: v })
+  }, [])
+  const jump = useCallback((z: number, v: View) => {
+    cancelAnimationFrame(raf.current)
+    show(z, v)
+  }, [show])
+  const glide = useCallback((z: number, v: View) => {
+    cancelAnimationFrame(raf.current)
+    if (still) return show(z, v)
+    const from = live.current
+    const t0 = performance.now()
+    const step = (now: number) => {
+      const k = Math.min(1, Math.max(0, now - t0) / 300)
+      const e = 1 - (1 - k) ** 3
+      // kadrajın eni zoom ile birlikte değişir: konum da aynı orandan gelir, yolda titreme olmaz
+      const w = from.view.w + (v.w - from.view.w) * e
+      const { base } = live.current
+      show(k < 1 ? base.w / w : z, k < 1 ? { x: from.view.x + (v.x - from.view.x) * e, y: from.view.y + (v.y - from.view.y) * e, w, h: (w * base.h) / base.w } : v)
+      if (k < 1) raf.current = requestAnimationFrame(step)
+    }
+    raf.current = requestAnimationFrame(step)
+  }, [show, still])
+  const zoomTo = useCallback((z: number, at?: Pt, instant = false) => {
+    const { base, view } = live.current
+    const next = Math.max(1, Math.min(MAX_ZOOM, z))
+    ;(instant ? jump : glide)(next, zoomView(base, view, next, at))
+  }, [glide, jump])
+  /** yakındayken seçilen şehri ortaya getir */
+  const centre = useCallback(([x, y]: Pt) => {
+    const { zoom, base, view } = live.current
+    if (zoom > 1.001) glide(zoom, clampView(base, { ...view, x: x - view.w / 2, y: y - view.h / 2 }))
+  }, [glide])
+
+  // İki parmak yakınlaştırır, tek parmak ya da fare yakındaki haritayı sürükler, tekerlek imlece yaklaşır.
+  const dragged = useRef(false)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const down = new Map<number, Pt>()
+    const at = (e: { clientX: number; clientY: number }): Pt => {
+      const r = el.getBoundingClientRect()
+      return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
+    }
+    let travel = 0
+    const start = (e: PointerEvent) => {
+      if (e.button) return
+      if (!down.size) {
+        dragged.current = false
+        travel = 0
+      }
+      down.set(e.pointerId, at(e))
+    }
+    const move = (e: PointerEvent) => {
+      const old = down.get(e.pointerId)
+      if (!old) return
+      const now = at(e)
+      const { zoom, view, base } = live.current
+      if (down.size > 1) {
+        const other = [...down].find(([id]) => id !== e.pointerId)![1]
+        const dist = (p: Pt) => Math.hypot((p[0] - other[0]) * base.w, (p[1] - other[1]) * base.h)
+        dragged.current = true
+        zoomTo(zoom * (dist(now) / Math.max(1, dist(old))), [(now[0] + other[0]) / 2, (now[1] + other[1]) / 2], true)
+      } else {
+        travel += Math.hypot((now[0] - old[0]) * el.clientWidth, (now[1] - old[1]) * el.clientHeight)
+        if (travel > 7) dragged.current = true
+        if (dragged.current && zoom > 1) jump(zoom, clampView(base, { ...view, x: view.x - (now[0] - old[0]) * view.w, y: view.y - (now[1] - old[1]) * view.h }))
+      }
+      down.set(e.pointerId, now)
+    }
+    const end = (e: PointerEvent) => down.delete(e.pointerId)
+    const wheel = (e: WheelEvent) => {
+      // harita zaten bütün görünüyorken aşağı çevirmek sayfayı kaydırır
+      if (live.current.zoom <= 1 && e.deltaY > 0) return
+      e.preventDefault()
+      zoomTo(live.current.zoom * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.006), at(e), true)
+    }
+    el.addEventListener('pointerdown', start)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => {
+      el.removeEventListener('pointerdown', start)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      el.removeEventListener('wheel', wheel)
+    }
+  }, [jump, zoomTo])
+
+  return { box, view, zoom, u: view.w / pw, compact: pw < 400, zoomTo, centre, dragged }
+}
+
+/** Sıradaki şehirden sonra gösterilen bacak ve geride belirgin kalan etap sayısı: bütün rota haritayı ağ gibi örtmesin. */
+const AHEAD = 2
+const BEHIND = 4
+
 /** Deniz, kara, defter süsleri, rota, taşıt ve şehirler. */
 function RouteMap({
   map,
@@ -479,156 +589,247 @@ function RouteMap({
   // kenardaki okta yön: batı kenarında +1, doğu kenarında -1 (ok dışa, yazı içe)
   const side = origin.edge === 'e' ? -1 : 1
   // İlk durak İstanbul. Harita dışındaysa yol kenardaki işaretten çıkar.
-  const start: [number, number] = origin.edge ? [origin.at[0] + side * 30, origin.at[1]] : origin.at
-  const route = [start, ...plan.map((c) => [map.pin[c.p.id][0], map.pin[c.p.id][1]] as [number, number])]
+  const start: Pt = origin.edge ? [origin.at[0] + side * 30, origin.at[1]] : origin.at
+  const route = useMemo(() => [start, ...plan.map((c): Pt => [map.pin[c.p.id][0], map.pin[c.p.id][1]])], [map, plan]) // eslint-disable-line react-hooks/exhaustive-deps -- start haritadan gelir
+  const { box, view, zoom, u, compact, zoomTo, centre, dragged } = useMapView(route, map, still)
   const visited = reach < 0 ? plan.length : reach
+  const near = Math.max(0, visited - BEHIND)
   const current = plan[reach]?.state === 'open' ? legD(route[reach], route[reach + 1], bend) : null
   const selected = plan.findIndex((city) => city.p.id === focus)
   const preview = selected >= 0 && selected !== reach ? legD(route[selected], route[selected + 1], bend) : null
   const marker = selected >= 0 ? route[selected + 1] : null
-  const tint = (code: string) => {
+  const tint = useCallback((code: string) => {
     const cs = plan.filter((c) => c.p.code === code)
     if (!cs.length) return code === map.home ? 'eu-c-home' : 'eu-c-land'
     if (cs.some((c) => c.state === 'open')) return 'eu-c-open'
     if (cs.some((c) => c.state === 'done')) return 'eu-c-done'
     return 'eu-c-soon'
-  }
+  }, [plan, map.home])
   const istanbul = lng === 'en' ? 'Istanbul' : 'İstanbul'
+  // İğnenin çizimi 28 birimlik damgadır: ekranda bitmiş durak ~17 px, kilitli mühür ~10 px.
+  const k = u * (compact ? 0.52 : 0.62)
+  const fs = u * (compact ? 11.5 : 13.5)
+  const big = (c: PlanCity) => c.state === 'done' || c.state === 'open' || c.p.id === focus
+  // Yakınlaştırma düğmelerinin kutusu (Atlas.module.css `.zoom`): altında şehir adı kalmaz.
+  const pad = 56 * u
+  const tray = {
+    x0: map.corner === 'sw' ? view.x : view.x + view.w - pad,
+    x1: map.corner === 'sw' ? view.x + pad : view.x + view.w,
+    y0: map.corner === 'ne' ? view.y : view.y + view.h - 1.7 * pad,
+    y1: map.corner === 'ne' ? view.y + 1.7 * pad : view.y + view.h,
+  }
+  const labels = useMemo(
+    () =>
+      placeLabels(
+        [...plan.map((c) => ({
+          id: c.p.id,
+          name: lng === 'en' ? c.p.nameEn : c.p.name,
+          x: map.pin[c.p.id][0],
+          y: map.pin[c.p.id][1],
+          r: (big(c) ? 15 : 9) * k,
+          tall: c.state === 'open' ? 34 * k : 0,
+          rank: c.p.id === focus ? 0 : c.i === reach ? 1 : 2 + Math.abs(c.i - visited),
+          side: map.pin[c.p.id][2],
+        })), { id: 'ev', name: istanbul, x: start[0], y: start[1], r: 9 * k, tall: 0, rank: 1.5, side: origin.edge ? (side > 0 ? 'right' : 'left') : 'up' }],
+        fs,
+        view,
+        [tray],
+      ),
+    [plan, lng, map, k, fs, view, focus, reach, visited], // eslint-disable-line react-hooks/exhaustive-deps -- kalanlar bunlardan türer
+  )
+  const home = labels.get('ev')
+  // Deniz adları şehirlere yer verir.
+  const seas = (map.labels ?? []).filter(([text, x, y, size]) => {
+    const sf = size * u * 0.62
+    const half = (textWidth(t(text)) * sf) / 2 + sf * 0.5
+    if (x - half < view.x || x + half > view.x + view.w || y - sf < view.y || y + sf * 0.4 > view.y + view.h) return false
+    const inBox = (x0: number, x1: number, y0: number, y1: number) => x0 < x + half && x1 > x - half && y0 < y + sf * 0.3 && y1 > y - sf
+    return ![...labels.values()].some(({ box: b }) => inBox(b.x0, b.x1, b.y0, b.y1)) && !route.some(([px, py]) => inBox(px - 9 * k, px + 9 * k, py - 9 * k, py + 9 * k))
+  })
+  // Kara kutunun sınırında biter: kadraj sınırı aşıyorsa kesik kenar denize erir.
+  const mist = 46
+  const fade = [
+    view.y < -1 && { key: 'k', at: `translate(${-w} 0)` },
+    view.y + view.h > h + 1 && { key: 'g', at: `translate(${-w} ${h}) scale(1 -1)` },
+    view.x < -1 && { key: 'b', at: `matrix(0 1 1 0 0 ${-h})` },
+    view.x + view.w > w + 1 && { key: 'd', at: `matrix(0 1 -1 0 ${w} ${-h})` },
+  ].filter((f) => !!f)
+  const pick = (id: string, at: Pt) => {
+    onPick(id)
+    centre(at)
+  }
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="block h-full w-full" preserveAspectRatio="xMidYMid meet" role="group" aria-label={label}>
-      <BookTerrain id={uid} map={map} tint={tint} />
-      {map.equator !== undefined && (
-        <g aria-hidden>
-          <path d={`M0 ${map.equator}H${w}`} className="bk-equator" />
-          <text x={w - 10} y={map.equator - 8} textAnchor="end" className="bk-sea" style={{ fontSize: 15 }}>
-            {lng === 'en' ? 'Equator' : 'Ekvator'}
-          </text>
-        </g>
-      )}
-      <Ornaments map={map} still={still} lng={lng} />
-      {/* Gidilen yol turkuaz, sıradaki açık yol altın. Kilitli durağın bağlantısı kesik kalır. */}
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" aria-hidden>
-        <path d={routeD(route, bend)} className="bk-route-soon" strokeWidth="4" strokeDasharray="2 12" />
-        {visited > 0 && (
-          <g opacity=".8">
-            <path d={routeD(route.slice(0, visited + 1), bend)} stroke="var(--tm-paper)" strokeWidth="10" opacity=".63" />
-            <path d={routeD(route.slice(0, visited + 1), bend)} pathLength={1} className={still ? '' : 'eu-route'} stroke="var(--tm-route)" strokeWidth="5" />
+    <>
+      <svg ref={box} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} className={`block h-full w-full ${styles.sheet}`} data-near={zoom > 1.001 || undefined} preserveAspectRatio="xMidYMid slice" role="group" aria-label={label}>
+        <Terrain id={uid} map={map} tint={tint} />
+        {fade.length > 0 && (
+          <g pointerEvents="none" aria-hidden>
+            <linearGradient id={`${uid}-mist`} x2="0" y2="1">
+              <stop stopColor="#a3cfc6" />
+              <stop offset="1" stopColor="#a3cfc6" stopOpacity="0" />
+            </linearGradient>
+            {fade.map(({ key, at }) => (
+              <g key={key} transform={at}>
+                <rect y={-w} width={3 * w + h} height={w + 0.5} fill="#a3cfc6" />
+                <rect width={3 * w + h} height={mist} fill={`url(#${uid}-mist)`} />
+              </g>
+            ))}
           </g>
         )}
-        {current && (
-          <>
-            <path d={current} stroke="var(--tm-paper)" strokeWidth="11" opacity=".58" />
-            <path d={current} pathLength={1} className={`bk-route ${still ? '' : 'eu-route'}`} strokeWidth="6" />
-          </>
-        )}
-        {preview && (
-          <path
-            key={focus}
-            d={preview}
-            pathLength={1}
-            stroke="var(--tm-route)"
-            strokeWidth="5"
-            className={styles.trace}
-            strokeDasharray={selected < visited ? '1' : '0.035 0.045'}
-            data-future={selected >= visited || undefined}
-          />
-        )}
-      </g>
-      {!still && current && (
-        <g pointerEvents="none" aria-hidden>
-          <animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" path={current} keyTimes="0;1" keySplines="0.45 0 0.55 1" calcMode="spline" />
-          <Vehicle />
-        </g>
-      )}
-      {/* yolculuğun çıktığı yer: haritadaysa İstanbul iğnesi, değilse kenarda dışa bakan ok */}
-      <g transform={`translate(${origin.at[0]} ${origin.at[1]})`}>
-        {origin.edge ? (
-          <>
-            <path d={`M${side * 20} -11L${side * 6} 0 ${side * 20} 11`} fill="none" className="bk-home-arrow" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx={side * 30} r="9" className="bk-home" strokeWidth="3" />
-            <text x={side * 44} y="8" textAnchor={side > 0 ? 'start' : 'end'} className="eu-label eu-label-sm">
-              {istanbul}
+        {map.equator !== undefined && (
+          <g aria-hidden>
+            <path d={`M${-w} ${map.equator}H${2 * w}`} className="bk-equator" />
+            <text x={view.x + view.w - 12 * u} y={map.equator - 5 * u} textAnchor="end" className="bk-sea" style={{ fontSize: 10 * u, strokeWidth: 2.4 * u }}>
+              {lng === 'en' ? 'Equator' : 'Ekvator'}
             </text>
-          </>
-        ) : (
-          <>
-            <circle r="9" className="bk-home" strokeWidth="3" />
-            <text y="-16" textAnchor="middle" className="eu-label eu-label-sm">
-              {istanbul}
-            </text>
-          </>
+          </g>
         )}
-      </g>
-      {marker && (
-        <g aria-hidden className={styles.selection} style={{ transform: `translate(${marker[0]}px, ${marker[1]}px)` }}>
-          <circle r="21" stroke="var(--tm-paper)" strokeWidth="7" />
-          <circle r="21" strokeWidth="3.8" fill="var(--tm-gold)" fillOpacity=".15" />
+        <Ornaments map={map} still={still} lng={lng} compact={compact} />
+        {seas.map(([text, x, y, size]) => (
+          <text key={text} x={x} y={y} textAnchor="middle" className="bk-sea" aria-hidden style={{ fontSize: size * u * 0.62, strokeWidth: 2.4 * u }}>
+            {t(text)}
+          </text>
+        ))}
+        {/* Gidilen yol kiremit; son etaplar belirgin, öncesi soluk. Önde yalnız birkaç bacak noktalı görünür. */}
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" aria-hidden>
+          {route.slice(visited + 1, visited + 1 + AHEAD).map((p, n) => {
+            const next = route[visited + 2 + n]
+            return next && <path key={n} d={legD(p, next, bend)} className="bk-route-soon" strokeWidth={2.2 * u} strokeDasharray={`${0.1 * u} ${5.5 * u}`} style={{ opacity: 0.75 - n * 0.35 }} />
+          })}
+          {near > 0 && <path d={routeD(route.slice(0, near + 1), bend)} stroke="var(--tm-route)" strokeWidth={1.3 * u} opacity=".26" />}
+          {visited > 0 && (
+            <g opacity=".85">
+              <path d={routeD(route.slice(near, visited + 1), bend)} stroke="var(--tm-paper)" strokeWidth={5 * u} opacity=".63" />
+              <path d={routeD(route.slice(near, visited + 1), bend)} pathLength={1} className={still ? '' : 'eu-route'} stroke="var(--tm-route)" strokeWidth={2.3 * u} />
+            </g>
+          )}
+          {current && (
+            <>
+              <path d={current} stroke="var(--tm-paper)" strokeWidth={6 * u} opacity=".58" />
+              <path d={current} pathLength={1} className={`bk-route ${still ? '' : 'eu-route'}`} strokeWidth={3.1 * u} />
+            </>
+          )}
+          {preview && (
+            <path
+              key={focus}
+              d={preview}
+              pathLength={1}
+              stroke="var(--tm-route)"
+              strokeWidth={2.6 * u}
+              className={styles.trace}
+              strokeDasharray={selected < visited ? '1' : '0.035 0.045'}
+              data-future={selected >= visited || undefined}
+            />
+          )}
         </g>
-      )}
-      {plan.map(({ p, i, state }) => {
-        const [x, y, at] = map.pin[p.id]
-        const name = lng === 'en' ? p.nameEn : p.name
-        const lab = labelAt(LABELS[p.id] ?? at, state)
-        return (
-          <g
-            key={p.id}
-            transform={`translate(${x} ${y})`}
-            className={`eu-pin eu-pin-${state} ${focus === p.id ? 'eu-pin-focus' : ''}`}
-            role="button"
-            aria-label={state === 'locked' ? t('{city}: Kilitli', { city: name }) : state === 'soon' ? t('{city}: yakında', { city: name }) : name}
-            aria-pressed={focus === p.id}
-            tabIndex={focus === p.id ? 0 : -1}
-            data-stop={i}
-            data-nonav
-            onClick={() => onPick(p.id)}
-            onPointerMove={(e) => e.pointerType === 'mouse' && onHover(p.id)}
-            onFocus={(e) => e.currentTarget.matches(':focus-visible') && onHover(p.id)}
-            onKeyDown={(e) => {
-              if (e.altKey || e.ctrlKey || e.metaKey) return
-              if (e.key === 'Enter' || e.key === ' ') {
+        {!still && current && (
+          <g pointerEvents="none" aria-hidden>
+            <animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" path={current} keyTimes="0;1" keySplines="0.45 0 0.55 1" calcMode="spline" />
+            <g transform={`scale(${k})`}><Vehicle /></g>
+          </g>
+        )}
+        {/* yolculuğun çıktığı yer: haritadaysa İstanbul iğnesi, değilse kenarda dışa bakan ok */}
+        <g transform={`translate(${origin.at[0]} ${origin.at[1]})`} aria-hidden>
+          {origin.edge && <path d={`M${side * 20} -11L${side * 6} 0 ${side * 20} 11`} fill="none" className="bk-home-arrow" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />}
+          <circle cx={origin.edge ? side * 30 : 0} r={8 * k} className="bk-home" strokeWidth={3 * k} />
+        </g>
+        {home && (
+          <text x={home.x} y={home.y} textAnchor={home.anchor} className="eu-label" aria-hidden style={{ fontSize: fs * 0.9, strokeWidth: fs * 0.25 }}>
+            {istanbul}
+          </text>
+        )}
+        {marker && (
+          <g aria-hidden className={styles.selection} data-still={zoom > 1.001 || undefined} style={{ transform: `translate(${marker[0]}px, ${marker[1]}px)` }}>
+            <circle r={21 * k} stroke="var(--tm-paper)" strokeWidth={7 * k} />
+            <circle r={21 * k} strokeWidth={3.8 * k} fill="var(--tm-gold)" fillOpacity=".15" />
+          </g>
+        )}
+        {/* Seçili durak en üstte: yakın komşusunun altında kalmaz. */}
+        {[...plan].sort((a, b) => Number(a.p.id === focus) - Number(b.p.id === focus) || Number(big(a)) - Number(big(b))).map((c) => {
+          const { p, i, state } = c
+          const [x, y] = map.pin[p.id]
+          const name = lng === 'en' ? p.nameEn : p.name
+          const lab = labels.get(p.id)
+          return (
+            <g
+              key={p.id}
+              transform={`translate(${x} ${y})`}
+              className={`eu-pin eu-pin-${state} ${focus === p.id ? 'eu-pin-focus' : ''}`}
+              role="button"
+              aria-label={state === 'locked' ? t('{city}: Kilitli', { city: name }) : state === 'soon' ? t('{city}: yakında', { city: name }) : name}
+              aria-pressed={focus === p.id}
+              tabIndex={focus === p.id ? 0 : -1}
+              data-stop={i}
+              data-nonav
+              onClick={() => !dragged.current && pick(p.id, [x, y])}
+              onPointerMove={(e) => e.pointerType === 'mouse' && !e.buttons && onHover(p.id)}
+              onFocus={(e) => e.currentTarget.matches(':focus-visible') && onHover(p.id)}
+              onKeyDown={(e) => {
+                if (e.altKey || e.ctrlKey || e.metaKey) return
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  pick(p.id, [x, y])
+                  return
+                }
+                const to = ({ ArrowLeft: i - 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowDown: i + 1, Home: 0, End: plan.length - 1 } as Record<string, number>)[e.key]
+                if (to === undefined) return
                 e.preventDefault()
-                onPick(p.id)
-                return
-              }
-              const to = ({ ArrowLeft: i - 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowDown: i + 1, Home: 0, End: plan.length - 1 } as Record<string, number>)[e.key]
-              if (to === undefined) return
-              e.preventDefault()
-              const index = Math.max(0, Math.min(plan.length - 1, to))
-              e.currentTarget.ownerSVGElement?.querySelector<SVGGElement>(`[data-stop="${index}"]`)?.focus({ preventScroll: true })
-            }}
-          >
-            <circle r="29" fill="transparent" className={styles.keyboard} />
-            <g className="eu-pin-in" style={{ animationDelay: `${0.15 + i * 0.06}s` }}>
-              <g className="eu-pin-zoom">
-                {state === 'open' && !still && <circle r="12" className="eu-pulse" />}
-                <g className="eu-pin-body">
-                  {state === 'done' ? (
-                    <>
-                      <circle r="15" className="bk-pin-done" strokeWidth="3" />
-                      <path d="M-6 0l4 4 8-9" fill="none" className="bk-pin-tick" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </>
-                  ) : state === 'open' ? (
-                    <>
-                      <path d="M0 6C-10-6-14-11-14-18a14 14 0 0 1 28 0c0 7-4 12-14 24z" transform="translate(0 -14)" className="bk-pin-open" strokeWidth="3" />
-                      <circle cy="-32" r="5" className="bk-pin-eye" />
-                    </>
-                  ) : state === 'locked' ? (
-                    <g className={styles.lock}>
-                      <circle r="14" className="bk-pin-lock" strokeWidth="2.5" />
-                      <Lock />
-                    </g>
-                  ) : (
-                    <circle r="9" className="bk-pin-soon" strokeWidth="2.5" strokeDasharray="4 4" />
-                  )}
+                const index = Math.max(0, Math.min(plan.length - 1, to))
+                centre(route[index + 1])
+                e.currentTarget.ownerSVGElement?.querySelector<SVGGElement>(`[data-stop="${index}"]`)?.focus({ preventScroll: true })
+              }}
+            >
+              <g transform={`scale(${k})`}>
+                <circle r="29" fill="transparent" className={styles.keyboard} />
+                <g className="eu-pin-in" style={{ animationDelay: `${0.1 + (0.45 * i) / plan.length}s` }}>
+                  {state === 'open' && !still && <circle r="12" className="eu-pulse" />}
+                  <g className="eu-pin-body">
+                    {state === 'done' ? (
+                      <>
+                        <circle cx="1.5" cy="2.5" r="15" className={styles.shade} />
+                        <circle r="15" className="bk-pin-done" strokeWidth="3" />
+                        <path d="M-6 0l4 4 8-9" fill="none" className="bk-pin-tick" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </>
+                    ) : state === 'open' ? (
+                      <>
+                        <path d="M0 6C-10-6-14-11-14-18a14 14 0 0 1 28 0c0 7-4 12-14 24z" transform="translate(0 -14)" className="bk-pin-open" strokeWidth="3" />
+                        <circle cy="-32" r="5" className="bk-pin-eye" />
+                      </>
+                    ) : state === 'soon' ? (
+                      <circle r="9" className="bk-pin-soon" strokeWidth="2.5" strokeDasharray="4 4" />
+                    ) : focus === p.id ? (
+                      <g className={styles.lock}>
+                        <circle r="14" className="bk-pin-lock" strokeWidth="2.5" />
+                        <Lock />
+                      </g>
+                    ) : (
+                      // kilitli durak Türkiye haritasındaki gibi mürekkep noktalı küçük mühür: ada ve rotaya yer bırakır
+                      <>
+                        <circle cx="1" cy="1.8" r="9" className={styles.shade} />
+                        <circle r="9" className="bk-pin-lock" strokeWidth="2.4" />
+                        <circle r="3.4" className={styles.seal} />
+                      </>
+                    )}
+                  </g>
                 </g>
-                <text x={lab.x} y={lab.y} textAnchor={lab.anchor} className={`eu-label ${state === 'soon' ? 'eu-label-dim' : ''}`}>
+              </g>
+              {lab && (
+                <text x={lab.x - x} y={lab.y - y} textAnchor={lab.anchor} className={`eu-label ${styles.name}`} data-state={state} style={{ fontSize: fs, strokeWidth: fs * 0.27 }}>
                   {name}
                 </text>
-              </g>
+              )}
             </g>
-          </g>
-        )
-      })}
-    </svg>
+          )
+        })}
+      </svg>
+      <div className={styles.zoom} data-corner={map.corner}>
+        <button type="button" data-zoom="in" aria-label={t('Yakınlaştır')} disabled={zoom >= MAX_ZOOM - 0.01} onClick={() => zoomTo(zoom * 1.6, marker && zoom < 1.01 ? [(marker[0] - view.x) / view.w, (marker[1] - view.y) / view.h] : undefined)}>
+          <svg viewBox="0 0 20 20" aria-hidden><path d="M4 10h12M10 4v12" /></svg>
+        </button>
+        <button type="button" data-zoom="out" aria-label={t('Uzaklaştır')} disabled={zoom <= 1.001} onClick={() => zoomTo(zoom < 1.7 ? 1 : zoom / 1.6)}>
+          <svg viewBox="0 0 20 20" aria-hidden><path d="M4 10h12" /></svg>
+        </button>
+      </div>
+    </>
   )
 }

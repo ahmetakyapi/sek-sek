@@ -108,7 +108,7 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 1. `game/types.ts` `BookId`'ye değer; `game/levels.ts`'te `AMERICA` kalıbında dizi + `*_PLAN`, `for` döngüsüne ekle, `WORLD_BOOKS`'a kayıt.
 2. `scripts/new-city.ts` `BOOKS` tablosuna dizi ve plan adı.
 3. `app/globals.css` `.plate[data-book="…"]::before` şerit rengi; `lib/ui.en.ts` defterin adı, `region`, `blurb`.
-4. Haritası: `components/bookMaps.ts` `BOOK_MAPS`'e kayıt (harita verisi `scripts/art/kita-haritalari.mjs` kalıbında), `BOOK_CLASS` ve `globals.css` `.eu-book.bk-<id>` teması, `BookMap.tsx` `LOOK` (halka + araç). Haritası yoksa ekran kart listesiyle açılır.
+4. Haritası: `components/bookMaps.ts` `BOOK_MAPS`'e kayıt (harita verisi `scripts/art/kita-haritalari.mjs` kalıbında; `slack` açık denizin yanı, `corner` yakınlaştırma düğmelerinin şehirsiz köşesi), `BOOK_CLASS` ve `globals.css` `.eu-book.bk-<id>` teması, `BookMap.tsx` `LOOK` (halka + araç). Haritası yoksa ekran kart listesiyle açılır.
 5. Testler: `tests/books.test.ts` bütün defterleri dolaşır; `story` ve `customLevel` testleri `ALL_LEVELS` okur.
 
 ## Öğrenilenler

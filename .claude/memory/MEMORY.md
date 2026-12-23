@@ -45,6 +45,16 @@
 - Kamera bacada zaten yumuşak (21 Aralık 2026, izle ölçüldü): duvardan duvara sekerken ayrı kural denemesi kazanç vermedi, geri alındı.
 - Bir muhafız test yazınca bir kez bilerek bozup kırmızı gördüğünü doğrula: "ok tuzakları aynı hizada" testi ok tuzağı katı karo olduğu için hiçbir şey yakalamıyordu.
 
+## 22-23 Aralık 2026 dalgası (on dünya şehri, yolcu çizimi, performans)
+
+- Kullanıcı yolcunun ön yüzünün yan profil kalitesinde ve aynı dilde olmasını istiyor; ikisi de "çok daha kusursuz". Yüz değişince ön, yan ve
+  geçiş açılarına aynı föyde bak.
+- Yeni hâller (ters yerçekimi, küçülme, kutup) bir oyuncuya aittir. Eşi getiren, kurtaran ya da ipten çeken her yol aynı hâli taşımalı
+  (`World.joinAt`); toplanan her şey iki oyuncuya da bakmalı. Kod incelemesi bunu buldu, tek kişilik botlar göremez.
+- Bot boyunu yolla birlikte izlemez: küçük ve büyük geçilen iki yol aynı karodan geçerse şaşırıp takılır. Yolları birer karo ayır.
+- Çözücü önbelleği boşken `verify-enemies` bir Çok Zor şehirde 20 dakikayı aşabilir: `TOHUM=31|7|19` ile tohumları yan yana koş.
+- Geç yüklenen ekranı tarayıcıda, açılıştan sonra gelen bütün `.js` isteklerini keserek dene: parça adları tahmin edildiği gibi çıkmıyor.
+
 ## Birlikte çalışma
 
 Ortak dosyaları ve son doğrulamayı [ana oturum](../../CLAUDE.md#ortak-çalışma) koordine eder. Tek iş tek commit ile teslim edilir.

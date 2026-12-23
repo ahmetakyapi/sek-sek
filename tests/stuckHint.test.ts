@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { World } from '../game/sim'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { localize } from '../lib/i18n'
+import { loadEnglish } from '../lib/english'
 import { SIGN_MAX, fallCause, noteFall, signLine, type StuckState } from '../lib/stuckHint'
+
+await loadEnglish()
 
 const row = (s: string) => s.padEnd(60, ' ')
 const world = (line: string, floor = '#'.repeat(60)) => new World({ ...LEVELS[0], map: [row(''), row(''), row(''), row(line), floor, floor], wind: 0 })

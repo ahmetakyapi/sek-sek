@@ -82,8 +82,8 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
  * Çözücünün dal açtığı (karar verilebilir) durum: yerde (bambu salında da), halatta/teleferikte/uçurtmada, suda, termalde, uçuşta (tüy) ya da
  * ışınlanma kapısından yeni çıkmış ya da evren kapısından yeni geçmiş ya da kanat halkasından havada zıplama hakkı almış (her makro onu zıplamayla harcayabilir). verify-enemies de aynı durumlarda karar verir.
  */
-export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number }) =>
-  p.grounded || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0 || p.wing || p.realmLock >= 0
+export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number; gateLock: number; mag: number }) =>
+  p.grounded || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0 || p.wing || p.realmLock >= 0 || p.gateLock >= 0 || p.mag > 0
 
 /**
  * Akış Parkurları (`mucadele-akis-*`) için ek makrolar: zincirleme hamleler tek makroda (duvar tırmanışı sonra dash, dash sonra
@@ -120,7 +120,7 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     // ışınlanma kapısından geçti: varılan kapının başından yeni dallar açılır (havadaysa da)
     // kanat halkasından geçti (havada): havadaki zıplamanın anı buradan dallanır
     // evren kapısından geçti: dünya değişti, yeni dallar buradan
-    const warped = w.events.some((e) => e.type === 'portal' || e.type === 'realm' || (e.type === 'wing' && !w.player.grounded))
+    const warped = w.events.some((e) => e.type === 'portal' || e.type === 'realm' || (e.type === 'stateGate' && !e.blocked) || (e.type === 'wing' && !w.player.grounded))
     if (m.wait > 0 && !flung && w.events.some((e) => e.type === 'bambooFling')) {
       flung = true
       limit = t + 2.6
@@ -137,6 +137,8 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     if (p.swim && t >= 0.5) break
     // yükselen havada da: termalin içinden yana yana dallanılır
     if (p.lift && t >= 0.35) break
+    // mıknatısın kaldırdığı yolcu tavanda ya da havada yana yana dallanır
+    if (p.mag > 0 && t >= 0.35) break
     // uçuşta da (tüy): zıplama basılı tutup yükselmek ya da bırakıp süzülmek kısa kısa dallanır
     if (p.fly > 0 && !p.grounded && t >= 0.3) break
     if (!w.player.grounded) air = true
@@ -339,6 +341,27 @@ function guardChimeKey(s: Snapshot, w: World, x: number, y: number): string {
   return out
 }
 
+/**
+ * Hâller (haller.ts): ters yerçekimi, boy, kutup, geçilen kapı; duran dünyanın kalan süresi (0,25 sn) ve yakındaki boş kum saatleri;
+ * plakasının ya da kapısının 40 sütun yakınındaki yankı (bekleyen basışlar 0,2 sn'lik dilimlerle). Yoksa boş: eski anahtarlar değişmez.
+ */
+function stateKey(s: Snapshot, w: World): string {
+  const p = s.player
+  let out = ''
+  if (p.inv || p.small || p.pole || p.gateLock >= 0) out += `|S${+p.inv}${+p.small}${p.pole}${p.gateLock >= 0 ? 'k' + p.gateLock : ''}${p.mag ? 'm' + p.mag + '.' + Math.round(p.vy / 50) : ''}`
+  if (w.hourglasses.length) {
+    const spent = s.hourglasses.flatMap(([a, t], i) => (!a && Math.abs(w.hourglasses[i].x - p.x) < 320 ? [`${i}.${Math.ceil(t)}`] : []))
+    if (s.freeze > 0 || spent.length) out += `|F${Math.ceil(s.freeze * 4)}:${spent.join(',')}`
+  }
+  w.echoPlates.forEach((q, i) => {
+    const log = s.echoLogs[i]
+    if (log.length === 1 && !log[0][1]) return
+    const near = Math.abs(q.x - p.x) < 640 || w.echoGates.some((g) => g.plate === i && Math.abs(g.cells[0].tx * T - p.x) < 640)
+    if (near) out += `|E${i}${+log[0][1]}${log.slice(1).map(([t, on]) => `${on ? '+' : '-'}${Math.floor((s.clock - t) / 0.2)}`).join('')}`
+  })
+  return out
+}
+
 /** the solver's state key (exported so tests can pin which state parts it separates) */
 export function key(s: Snapshot, w: World) {
   const p = s.player
@@ -379,7 +402,7 @@ export function key(s: Snapshot, w: World) {
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const power = w.level.power ? `|p${+p.powerReady}${+p.canDash}` : ''
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + stateKey(s, w) + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y)
 }
 
 export interface SolveResult {

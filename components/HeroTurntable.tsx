@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
-import { drawHero } from '@/game/heroDraw'
-import { drawHeroTurn } from '@/game/heroTurn'
+import { copyPose, drawHero, newPose, type Pose } from '@/game/heroDraw'
+import { drawHeroRear } from '@/game/heroTurn'
 import { demoPose, newDemo, signatureOf, type DemoMode } from '@/game/stance'
 
 interface ScarfColor {
@@ -25,13 +25,23 @@ const KEY_STEP = Q
 /** görünen açı her görüşte biraz oyalanır, geçişte çabuk akar (geçiş sıkıştırma + çapraz geçiştir: kısa sürsün) */
 const DWELL = 0.5
 const shown = (a: number) => a - (DWELL / 4) * Math.sin(4 * a)
-/** yan görüş komşusuna dönerken gövdenin en çok daralması (oyundaki dönüşle aynı: `TURN_K`) */
-const YAW_SQUEEZE = 0.22
-/** önden ve arkadan görüş geçişte bu kadar daralır (oyunda 0,8 → 1) */
-const FRONT_SQUEEZE = 0.2
+/** yandan arkaya geçişte gövde bu kadar daralır (yan ile ön arası gerçek dönüştür: `drawHero` `yaw`) */
+const BACK_SQUEEZE = 0.2
 const smooth = (e0: number, e1: number, x: number) => {
   const u = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)))
   return u * u * (3 - 2 * u)
+}
+
+const swapped = newPose()
+/**
+ * Yakın ve uzak uzuvları `k` kadar yer değiştirmiş poz. Tam önde çizim aynalanır; değişmiş poz aynalanınca aynı kareyi verdiği için
+ * karakter öbür yana dönerken kolları ve bacakları sıçramaz, `k` sönerken kendi pozuna akar.
+ */
+function swapInto(src: Pose, k: number): Pose {
+  const o = copyPose(swapped, src)
+  for (const part of ['arms', 'legs'] as const) for (const i of [0, 1] as const) for (const j of [0, 1] as const) o[part][i][j] += (src[part][1 - i][j] - src[part][i][j]) * k
+  if (src.feet && o.feet) for (const i of [0, 1] as const) o.feet[i] += (src.feet[1 - i] - src.feet[i]) * k
+  return o
 }
 
 /**
@@ -45,10 +55,9 @@ function springStep(x: number, v: number, w: number, dt: number): [number, numbe
 
 /**
  * Mağazanın döner sahnesi: karakter seçilen kombin ve görünümle canlı durur (oyundaki poz kodu: game/stance.ts) ve 360
- * derece döndürülür. Dört gerçek görüş var: yan (sağa; oyundaki çizim), ön ve arka (game/heroTurn.ts: portre yüzü, sırt
- * eşyası arkadan tam), yan (sola). Görüşler arasında kısa bir yatay sıkıştırma (en dar anda gövdenin %62'si) ve çapraz
- * geçiş olur; arkası dönükken gövde biraz koyulaşır, önü dönükken ılık ışık alır, gölge elipsi daralır, sahne tablasının
- * çivileri aynı açıyla döner. Fareyle ya da parmakla yatay sürüklenir (dikey sürükleme sayfayı kaydırır), odaktayken
+ * derece döndürülür. Yan, üç çeyrek ve ön görünüşün hepsi oyundaki çizimdir (`drawHero`, `yaw` 0 → 1 kesintisiz döner; yüz her açıda
+ * aynı elden çıkar), arkası `drawHeroRear`. Yandan arkaya kısa bir daralma ve çapraz geçiş vardır; arkası dönükken gövde biraz
+ * koyulaşır, gölge elipsi daralır, sahne tablasının çivileri aynı açıyla döner. Fareyle ya da parmakla yatay sürüklenir (dikey sürükleme sayfayı kaydırır), odaktayken
  * ←/→ çeyrek tur döndürür, Home baştaki yan görünüşe döner. Bırakınca yay en yakın görüşe oturtur; `spin` açıkken yavaşça
  * kendi döner. Her şey saate bağlı; hareket azaltma seçiliyse kendiliğinden dönmez, yay beklemeden oturur.
  */
@@ -135,30 +144,18 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       const t = still ? (mode === 'zipla' ? .48 : mode === 'dash' ? .5 : mode === 'duvar' || mode === 'selam' ? .6 : .08) : (now - t0) / 1000
       const { kit: k, scarf } = kitRef.current
       const d = demoPose(demo, mode, t, k.look?.st, k.look?.rs, signatureOf(hero), hero)
-      // görünen açı → iki komşu görüş ve aralarındaki geçiş payı
+      // görünen açı → çeyrek ve içindeki pay
       const u = shown(s.a) / Q
       const i0 = Math.floor(u)
       const f = u - i0
-      const e = 1 - Math.abs(2 * f - 1)
-      const sx = 1 - FRONT_SQUEEZE * e * e * (3 - 2 * e)
-      // kısa çapraz geçiş: iki görüş yalnız dönüşün ortasında üst üste biner (soluk hayalet kalmaz)
+      const quarter = ((i0 % 4) + 4) % 4
+      const e = quarter > 1 ? 1 - Math.abs(2 * f - 1) : 0
+      const sx = 1 - BACK_SQUEEZE * e * e * (3 - 2 * e)
+      // yandan arkaya: iki görüş yalnız dönüşün ortasında üst üste biner (soluk hayalet kalmaz)
       const topA = smooth(0.45, 0.57, f)
       const baseA = 1 - smooth(0.5, 0.57, f)
-      const viewOf = (i: number) => ((i % 4) + 4) % 4
-      /**
-       * Hacimli dönüş (14 Aralık 2026, kullanıcı: karakter kâğıt gibi dönmesin, Mağaza önizlemesi de): görüş komşusuna
-       * yaklaştıkça yan görüşte gövde ekseni döner (oyundaki `yaw`: öne dönerken uzak kol ve bacak öne, arkaya dönerken
-       * geriye kayar), yalnız biraz daralır; önden ve arkadan görüş geçişte hafifçe daralır. Bütün gövde kâğıt gibi ezilmez.
-       */
-      // geçiş payı: taban görüş f büyüdükçe, üstteki görüş f küçüldükçe döner (ikisi ortada buluşur)
-      const turnOf = (v: number, other: number, k: number) => {
-        const amount = Math.min(1, k * 2)
-        if (v === 0 || v === 2) return { yaw: (other === 1 ? 1 : -1) * amount, sx: 1 - YAW_SQUEEZE * amount }
-        return { yaw: 0, sx: 1 - FRONT_SQUEEZE * amount }
-      }
-      // gölge ve ışık için ağırlıklı görüş: yan görüşte geniş, önde/arkada dar; arka koyu, ön ılık
-      const wOf = (v: number) => (v % 2 === 0 ? 1 : 0)
-      const wide = wOf(viewOf(i0)) * (1 - topA) + wOf(viewOf(i0 + 1)) * topA
+      // gölge yan görüşte geniş, önde ve arkada dar
+      const wide = quarter % 2 ? f : 1 - f
       // Denetimler tuvalin dışında. Sahne daraldığında karakter tablanın üstünde ortalı kalsın.
       const size = Math.min(h * .72, w * .84)
       const ground = h * .53 + size * .46
@@ -208,31 +205,45 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       c.ellipse(cx, ground, size * 0.24 * (1 - d.dy * 0.35) * (0.72 + 0.28 * wide) * sx, size * 0.04, 0, 0, Math.PI * 2)
       c.fill()
 
-      // Yan görünüşü doğrudan çiz. Ön/arka ışığı ve dönüş geçişi için tek tamponu yeniden kullan.
-      const paint = (v: number, alpha: number) => {
-        const direct = (v === 0 || v === 2) && alpha === 1
-        const g = direct ? c : lc
-        if (!direct) {
-          if (layer.width !== w) layer.width = w
-          if (layer.height !== h) layer.height = h
-          g.clearRect(0, 0, w, h)
-        }
-        const base = v === viewOf(i0)
-        const tr = turnOf(v, base ? viewOf(i0 + 1) : viewOf(i0), base ? f : 1 - f)
-        const o = { moving: d.moving, flow: d.flow, sx: d.kx * tr.sx, sy: d.ky, scarf: scarf?.color, scarfS: scarf?.shade, acc: k, yaw: tr.yaw }
-        if (v === 0 || v === 2) drawHero(g, hero, d.pose, cx, ground - lift, size, v === 2, t, o)
-        else drawHeroTurn(g, hero, v === 1 ? 'front' : 'back', d.pose, cx, ground - lift, size, t, o)
-        if (direct) return
-        g.globalCompositeOperation = 'source-atop'
-        g.fillStyle = v === 3 ? 'rgba(18,14,44,0.16)' : v === 1 ? 'rgba(255,222,170,0.07)' : 'rgba(0,0,0,0)'
-        if (v === 1 || v === 3) g.fillRect(0, 0, w, h)
-        g.globalCompositeOperation = 'source-over'
+      const o = { moving: d.moving, flow: d.flow, sx: d.kx * sx, sy: d.ky, scarf: scarf?.color, scarfS: scarf?.shade, acc: k, yaw: 0 }
+      /** saydam geçen görüş tek tampona çizilir, sonra bütün olarak basılır (parçalar birbirinin altından görünmez) */
+      const paint = (alpha: number, draw: (g: CanvasRenderingContext2D) => void) => {
+        if (alpha <= 0.001) return
+        if (alpha === 1) return draw(c)
+        if (layer.width !== w) layer.width = w
+        if (layer.height !== h) layer.height = h
+        lc.clearRect(0, 0, w, h)
+        draw(lc)
         c.globalAlpha = alpha
         c.drawImage(layer, 0, 0)
         c.globalAlpha = 1
       }
-      if (baseA > 0.001) paint(viewOf(i0), baseA)
-      if (topA > 0.001) paint(viewOf(i0 + 1), topA)
+      // imza hareketinin eşyası yan görünüşe göre yerleşir: önden bakarken eşya çekilir, gövde yana kaçmadan hareketi sürdürür
+      const play = d.pose.play ?? 0
+      const side = (g: CanvasRenderingContext2D, flip: boolean, pose = d.pose) => {
+        pose.play = play * (1 - o.yaw) ** 2
+        drawHero(g, hero, pose, cx, ground - lift, size, flip, t, o)
+        pose.play = play
+      }
+      if (quarter === 0) {
+        o.yaw = f
+        side(c, false)
+      } else if (quarter === 1) {
+        // tam önde aynalanır: yalnız tek yana takılan toka ve çanta kısa bir geçişle yer değiştirir
+        const over = smooth(0.01, 0.12, f)
+        o.yaw = 1
+        if (over < 1) side(c, false)
+        o.yaw = 1 - f
+        const turned = d.pose.hands ? d.pose : swapInto(d.pose, 1 - smooth(0.05, 0.7, f))
+        paint(over, (g) => side(g, true, turned))
+      } else {
+        const rear = (g: CanvasRenderingContext2D) => {
+          drawHeroRear(g, hero, d.pose, cx, ground - lift, size, t, o)
+        }
+        const [first, second] = quarter === 2 ? [(g: CanvasRenderingContext2D) => side(g, true), rear] : [rear, (g: CanvasRenderingContext2D) => side(g, false)]
+        paint(baseA, first)
+        paint(topA, second)
+      }
 
       // erişilebilirlik: kaydırıcının değeri (yalnız değişince)
       const deg = Math.round((((-s.a * 180) / Math.PI) % 360 + 360) % 360) % 360

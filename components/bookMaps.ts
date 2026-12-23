@@ -5,7 +5,7 @@ import type { BookId } from '@/game/types'
 
 type Pt = [number, number]
 /** şehir adının iğneye göre yeri */
-export type LabelAt = 'up' | 'down' | 'left' | 'right'
+type LabelAt = 'up' | 'down' | 'left' | 'right'
 
 /**
  * Yurt dışı defterinin haritası (defter ekranı `BookMap.tsx` ve defter sonu `BookEnding.tsx` ortak kullanır). Kara ve
@@ -27,6 +27,10 @@ export interface BookMap {
   home?: string
   /** rota bükümü: 0 düz çizgi (Avrupa), üstü yay (bacak boyunun oranı) */
   bend: number
+  /** kutu haritadan genişse fazlalığın batıya düşen payı (açık deniz yanı): 1 batı, 0 doğu */
+  slack: number
+  /** yakınlaştırma düğmelerinin durduğu, şehirsiz köşe */
+  corner: 'ne' | 'sw' | 'se'
   /** dağ sırtı tepecikleri */
   peaks?: Pt[]
   /** harita kutusunun dışındaki şehirlerin küçük ekleri (Hawai'i, Ürdün): çerçeve [x, y, genişlik, yükseklik] */
@@ -53,6 +57,8 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     origin: { at: EU_PIN.istanbul },
     home: 'TR',
     bend: 0,
+    slack: 1,
+    corner: 'ne',
     labels: [['Atlas Okyanusu', 140, 450, 24], ['Kuzey Denizi', 392, 168, 18], ['Akdeniz', 430, 668, 24], ['Karadeniz', 928, 540, 18]],
     compass: [66, 560],
   },
@@ -66,6 +72,8 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     pin: AM_PIN,
     origin: AM_ORIGIN,
     bend: 0.2,
+    slack: 0.5,
+    corner: 'sw',
     peaks: AM_PEAKS,
     labels: AM_LABELS,
     insets: AM_INSETS,
@@ -82,6 +90,8 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     pin: AS_PIN,
     origin: AS_ORIGIN,
     bend: 0.18,
+    slack: 0,
+    corner: 'se',
     peaks: AS_PEAKS,
     labels: AS_LABELS,
     insets: AS_INSETS,

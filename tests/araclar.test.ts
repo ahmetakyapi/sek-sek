@@ -139,7 +139,15 @@ describe('parca: part stages', () => {
     expect(partStages([0, 50, 100], [10, 120], false).map((p) => [p.startStage, p.endStage])).toEqual([
       [0, 1],
       [1, 1 + 1],
-      [1, 3],
+      [2, 3], // starts where the flagless part's chain ended, so no stretch is timed twice
+    ])
+  })
+  it('a first part without a flag: the second part does not count the start stretch again (uyuni)', () => {
+    expect(partStages([0, 50, 100, 150], [60, 90, 120], true).map((p) => [p.startStage, p.endStage])).toEqual([
+      [0, 1],
+      [1, 2],
+      [2, 4],
+      [4, null],
     ])
   })
 })

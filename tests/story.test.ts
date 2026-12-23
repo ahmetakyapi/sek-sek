@@ -10,6 +10,10 @@ const allBi = (name: string): Bi[] => {
 }
 
 describe('Hikâye Gezisi: diyalog verisi', () => {
+  it('STORY_KEYS güncel (npx tsx scripts/story-keys.ts)', () => {
+    expect(STORY_KEYS).toEqual(Object.keys(STORIES))
+  })
+
   it('her konuşma gerçek bir şehir insanına ait; adlar tekrar etmez', () => {
     const all = ALL_LEVELS.flatMap((l) => l.npcs.map((n) => n.name))
     expect(new Set(all).size).toBe(all.length)

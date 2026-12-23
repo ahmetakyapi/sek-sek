@@ -1,8 +1,7 @@
 /**
  * Karaktere özgü Mağaza parçalarının çizimi (game/accessories.ts: `for`). Baş ve yüz parçaları tek yerde çizilir,
- * hem oyundaki karakter (heroDraw) hem vesikalık (portraitDraw) çağırır: parça "baş çerçevesi"ne (`HeadFrame`) göre
- * yazılır; çerçeve her çizicide gözün, ağzın, çenenin ve alnın yerini söyler (oyundaki karakter profilden, portre
- * önden bakar). Koordinatlar karakter birimidir (karakter 100 birim boyunda, göz hattı sıfır); çerçeve onları kendi
+ * karakteri çizen heroDraw çağırır (portre de odur): parça "baş çerçevesi"ne (`HeadFrame`) göre
+ * yazılır; çerçeve gözün, ağzın, çenenin ve alnın yerini söyler (`heroHead` yandan, `heroHeadFront` önden). Koordinatlar karakter birimidir (karakter 100 birim boyunda, göz hattı sıfır); çerçeve onları kendi
  * ölçeğine çevirir. Sırt parçalarının oyun ve portre çizimi ayrıdır (gövdenin yeri farklı).
  * Fırça: mürekkep hat, düz renk, tek kademe gölge, ışık sol üstten (`blob`, `stroke`). Saate bağlıdır, rastgele yok.
  */
@@ -29,17 +28,16 @@ export interface HeadFrame {
   brim: number
   /** tepesi yüksek başlıkların (aşçı, kovboy) boy çarpanı: portre kadrajına sığsın diye kısalır */
   crown: number
+  /** arkadan görünüş (Mağaza döner sahnesi): arma, siper ve toka başın öbür yüzünde kalır, çizilmez */
+  rear?: boolean
   /** yanakta sakal var (Memo): yanağa takılan parça (yara bandı) sakalın üstüne çıkar */
   beard?: boolean
 }
 
 /** oyundaki karakterin başı (heroDraw drawHead: hx, hy) */
 export const heroHead = (hx: number, hy: number): HeadFrame => ({ cx: hx, cy: hy + 1.3, sx: 1, sy: 1, f: 9.3, e: 4.3, fw: 0.5, mx: 10.8, mw: 3.3, mouth: 8.7, chin: 12.7, brim: -13.3, crown: 1 })
-/** vesikalık portrenin başı (portraitDraw koordinatı) */
-export const PORTRAIT_HEAD: HeadFrame = { cx: 52.2, cy: 55.6, sx: 1.9, sy: 1.9, f: 1.15, e: 4.75, fw: 1, mx: 1, mw: 4.5, mouth: 7, chin: 13.4, brim: -12.6, crown: 0.62 }
-/** sakallı yüzün portre başı */
-export const PORTRAIT_HEAD_BEARD: HeadFrame = { ...PORTRAIT_HEAD, beard: true }
-
+/** oyundaki başın önden çerçevesi: portreyle aynı oranlar, gözler ve kafatası oyundaki ön yüzünkiyle örtüşür */
+export const heroHeadFront = (hx: number, hy: number): HeadFrame => ({ cx: hx, cy: hy + 1.3, sx: 1.2, sy: 1.2, f: 0.83, e: 4.83, fw: 1, mx: 0.83, mw: 3.2, mouth: 7.3, chin: 12.6, brim: -12.6, crown: 0.85 })
 export interface Anim {
   t: number
   moving: boolean
@@ -176,7 +174,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       const R = 12.6
       const H2 = 12 * (0.6 + 0.4 * H.crown)
       const cx = mid
-      if (!P) blob(c, () => g.ell(cx, by + 1.2, 13.4, 2.6), dark, { color: '#163664', dx: 0, dy: 1 })
+      if (!P && !H.rear) blob(c, () => g.ell(cx, by + 1.2, 13.4, 2.6), dark, { color: '#163664', dx: 0, dy: 1 })
       const dome = () => {
         g.m(cx - R, by)
         g.bz(cx - R - 0.6, by - H2 * 1.24, cx + R + 0.6, by - H2 * 1.24, cx + R, by)
@@ -189,6 +187,16 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       if (!P) g.fine(cx, by - H2 * 0.92, cx + 3.6, by - H2 * 0.6, cx + 6.6, by + 0.4, 0.6, dark)
       shine(c, g, cx, by, R, H2, 1.24, 1.6, 'rgba(255,255,255,0.4)')
       blob(c, () => g.ell(cx + (P ? 3 : 0), by - H2 * 0.96, 1.4, 0.9), '#f6f2e6')
+      if (H.rear) {
+        // arkada ayar bandı: kubbenin altında yarım ay açıklık ve kayış
+        blob(c, () => {
+          g.m(-4.4, by + 0.9)
+          g.bz(-4, by - 5, 4, by - 5, 4.4, by + 0.9)
+          g.q(0, by + 1.7, -4.4, by + 0.9)
+        }, dark)
+        g.st([-5.4, by + 0.3, 0, by + 1, 5.4, by + 0.3], 1.4, dark, false)
+        return true
+      }
       // arma: önde beyaz yıldız
       blob(c, () => starPath(g, cx + (P ? 8.6 : 0), by - H2 * 0.42, 2.4, 0.1), '#fff6dc', { color: '#d8cba8', dx: -0.4, dy: -0.3 })
       if (P) {
@@ -274,7 +282,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
           g.q(mid + 15, by + 3.6, mid + 7, by + 1.8)
         }, '#1e1c26', { color: '#0e0c14', dx: 0, dy: 1 })
         g.fine(mid + 9, by + 0.2, mid + 14, by - 0.6, mid + 18.4, by + 0.8, 0.7, 'rgba(255,255,255,0.45)')
-      } else {
+      } else if (!H.rear) {
         blob(c, () => {
           g.m(-11, by + 0.4)
           g.q(0, by - 1.4, 11, by + 0.4)
@@ -282,6 +290,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         }, '#1e1c26', { color: '#0e0c14', dx: 0, dy: 1.2 })
         g.fine(-7, by + 1.6, 0, by + 2.8, 7, by + 1.6, 0.7, 'rgba(255,255,255,0.4)')
       }
+      if (H.rear) return true
       // çapa arması
       const ax = mid + (P ? 8.4 : 0)
       const ay = by - 5.2 * hh
@@ -371,18 +380,50 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       )
       g.fine(cx - w + 1, base + 1.2, cx, base + 3.2, cx + w - 1, base + 1.2, 0.8, '#c48a28')
       g.fine(cx - w + 0.6, base + 0.2, cx - w + 0.8, tip(cx - w, 5) + 2, cx - w * 0.64, base - 1.8, 0.9, 'rgba(255,248,200,0.8)')
+      for (const s of [-1, 1]) g.dot(cx + s * w * 0.34, tip(cx + s * w * 0.34, 8.4) - 0.4, 0.8, '#fff4c2')
+      if (H.rear) return true
       blob(c, () => g.ell(cx, base + 0.2, 1.7, 1.9), '#ff6f9a', { color: '#c63c6a', dx: -0.6, dy: -0.5 })
       g.dot(cx - 0.5, base - 0.4, 0.45, GLOSS)
       for (const s of [-1, 1]) blob(c, () => g.ell(cx + s * w * 0.62, base + 1, 1.1, 1.2), '#5ab8ff', { color: '#2a7acb', dx: -0.4, dy: -0.4 })
-      for (const s of [-1, 1]) g.dot(cx + s * w * 0.34, tip(cx + s * w * 0.34, 8.4) - 0.4, 0.8, '#fff4c2')
       return true
     }
     case 'bandana': {
       // kırmızı bandana: kafatasını sarar, alnı kesen kenar, enseden düğüm ve iki ucu savrulur; beyaz benekli
-      const left = H.f > 4 ? -11.5 : -11.4
-      const right = H.f > 4 ? 16.4 : 11.4
-      const tailX = left - 1
       const wave = sway * 0.5 + an.hair * 2.5
+      if (H.f < 4) {
+        // önden ve arkadan: örtü iki yana eşit oturur; düğüm ensededir, önden yalnız iki ucu yanlardan görünür
+        const cloth = '#d63a3a'
+        const dark = '#9c2430'
+        const end = (x: number, y: number, dx: number, dy: number, dir: number) =>
+          blob(c, () => {
+            g.m(x - dir * 0.8, y - 1.4)
+            g.q(x + dx * 0.5 + dir * 1.4, y + dy * 0.4 - 1, x + dx + dir * 1.6, y + dy - 1 - an.lift * 2)
+            g.l(x + dx - dir * 1.8, y + dy + 1.2 - an.lift * 2)
+            g.q(x + dx * 0.4 - dir, y + dy * 0.7, x - dir * 0.8, y + 1.6)
+          }, '#e04646', { color: dark, dx: -1, dy: -0.6 })
+        if (!H.rear) for (const d of [-1, 1]) end(d * 11.4, top + 5, d * (2.6 + wave * 0.4), 4.6, d)
+        const cap = () => {
+          g.m(-12.6, top + 6)
+          g.bz(-14.6, top - 9.6, 14.6, top - 9.6, 12.6, top + 6)
+          g.q(0, top + 1, -12.6, top + 6)
+        }
+        blob(c, cap, cloth, { color: dark, dx: -3, dy: -1.4 })
+        within(c, cap, () => {
+          g.fine(-12.4, top + 4.2, 0, top - 0.8, 12.4, top + 4.2, 0.9, dark)
+          g.fine(-10.6, top + 1, -9.6, top - 4, -4.4, top - 5.4, 1.5, 'rgba(255,190,170,0.6)')
+          g.fine(12, top + 3.4, 8.4, top - 0.6, 4, top - 1.4, 0.6, dark)
+        })
+        for (const [a, b] of [[-8, top + 0.6], [-3.4, top - 3], [2.6, top - 1.2], [7.4, top - 2.6], [9.6, top + 1.6], [-0.8, top - 5.4]]) g.dot(a, b, 0.7, '#fff2e0')
+        if (H.rear) {
+          end(-0.6, top + 4, -2.6 - wave * 0.5, 9, -1)
+          end(0.6, top + 4, 2.4 - wave * 0.4, 8, 1)
+          blob(c, () => g.ell(0, top + 3.6, 2, 1.7), '#e04646', { color: dark, dx: -0.6, dy: -0.4 })
+        }
+        return true
+      }
+      const left = -11.5
+      const right = 16.4
+      const tailX = left - 1
       // düğüm uçları (arkada)
       blob(
         c,
@@ -468,7 +509,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         '#5a3a22',
         { color: '#3a2414', dx: 0, dy: 0.8 },
       )
-      blob(c, () => g.ell(cx + 1.5, by - 3.2, 1.9, 1.7), '#f0c050', { color: '#b8862a', dx: -0.6, dy: -0.5 })
+      if (!H.rear) blob(c, () => g.ell(cx + 1.5, by - 3.2, 1.9, 1.7), '#f0c050', { color: '#b8862a', dx: -0.6, dy: -0.5 })
       g.fine(cx - 4.6, by - 17, cx - 2, by - 13.2, cx + 1, by - 15.6, 0.8, dark)
       g.fine(cx - 9, by - 5.6, cx - 9.4, by - 11, cx - 7, by - 15.2, 1.4, lite)
       g.fine(cx - 19, by - 1.6, cx - 12, by + 1.6, cx - 4, by + 2.2, 1, lite)
@@ -587,7 +628,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       shine(c, g, cx, by, R, H2, 1.1, 1.6, 'rgba(255,255,255,0.45)')
       // siper: profilde öne, portrede alna doğru
       blob(c, () => g.ell(cx + (H.f > 4 ? 4.2 : 0), by + 1.4, R + 2.4, 2.3), '#e0aa14', { color: '#b88408', dx: -1.6, dy: 1 })
-      blob(c, () => g.ell(cx + (H.f > 4 ? 8 : 0), by - 4.6, 2.2, 1.8), '#f6f2e6', { color: '#cfc8b0', dx: -0.6, dy: 0.4 })
+      if (!H.rear) blob(c, () => g.ell(cx + (H.f > 4 ? 8 : 0), by - 4.6, 2.2, 1.8), '#f6f2e6', { color: '#cfc8b0', dx: -0.6, dy: 0.4 })
       return true
     }
     case 'yuzucu': {
@@ -671,6 +712,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       }
       c.restore()
       shine(c, g, cx, by, R, H2, 1.3, 1.8, 'rgba(255,255,255,0.5)')
+      if (H.rear) return true
       const jx = cx + (P ? 9.6 : 0)
       const jy = by - H2 * 0.36
       blob(c, () => g.ell(jx, jy, 2, 2.4), '#c8a03a', { color: '#8e6c1e', dx: -0.6, dy: -0.4 })
@@ -808,7 +850,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
             g.bz(12, by - 12 * hh, 18.4, by - 7.4 * hh, 14.8, by + 1.4)
             g.q(0, by - 1.4, -14.6, by + 1.6)
           }
-      if (!P) blob(c, () => g.ell(0, by + 1.6, 13.6, 3.2), dark, { color: '#2e2a24', dx: 0, dy: 1 })
+      if (!P && !H.rear) blob(c, () => g.ell(0, by + 1.6, 13.6, 3.2), dark, { color: '#2e2a24', dx: 0, dy: 1 })
       blob(c, crown, col, { color: dark, dx: -3, dy: -1.4 })
       c.save()
       c.beginPath()
@@ -835,7 +877,7 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
           g.q(17.4, by + 3.4, 9.6, by + 2)
         }, dark, { color: '#2e2a24', dx: 0, dy: 1 })
         g.fine(-11.6, by + 0.6, -2, by - 1.4, 12.6, by - 1.2, 0.8, dark)
-      } else {
+      } else if (!H.rear) {
         blob(c, () => {
           g.m(-11.6, by + 0.8)
           g.q(0, by - 1.6, 11.6, by + 0.8)
@@ -853,6 +895,8 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
 export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an: Anim): boolean {
   if (NEW_FACE.has(id)) return faceNew(c, id, H, an)
   const g = kit(c, H)
+  // bize döndükçe gözlüğün iki sapı da kulağa kısalır; uzak yandaki sap bu payla belirir
+  const wing = Math.max(0, Math.min(1, (4 - H.f) / 3))
   const near = H.f - H.e
   const far = H.f + H.e
   const farR = (r: number) => r * H.fw
@@ -965,7 +1009,8 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       const r2 = farR(4.4) + 0.4
       const lens = (a: number, w: number) => () => c.roundRect(g.x(a - w), g.y(-3.6), w * 2 * H.sx, 7.6 * H.sy, 2.4 * g.k)
       g.st([near + r1, -1.2, (near + far) / 2, -2, far - r2, -1.2], 1.4, col)
-      g.st([near - r1, -1.4, near - r1 - 6.6, -2.2], 1.4, col)
+      g.st([near - r1, -1.4, near - r1 - 6.6 + 2.4 * wing, -2.2], 1.4, col)
+      if (wing) g.st([far + r2, -1.4, far + r2 + 4.2 * wing, -2.2], 1.4, col)
       for (const [a, w] of [[near, r1], [far, r2]] as const) {
         c.beginPath()
         lens(a, w)()
@@ -1035,7 +1080,8 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       const r2 = farR(4.2) + 0.5
       // köprü ve sap
       g.st([near + r1 * 0.8, -2.2, (near + far) / 2, -3.2, far - r2 * 0.8, -2.2], 0.9, col)
-      g.st([near - r1 - 1.4, -5, near - r1 - 7.6, -3.4], 0.9, col)
+      g.st([near - r1 - 1.4, -5, near - r1 - 7.6 + 2.4 * wing, -3.4], 0.9, col)
+      if (wing) g.st([far + r2 + 1.4, -5, far + r2 + 5.2 * wing, -3.4], 0.9, col)
       for (const [a, r, wing, dir] of [[near, r1, 1.8, -1], [far, r2, 1.2, 1]] as const) {
         c.beginPath()
         lens(a, r, wing, dir)
@@ -1059,7 +1105,8 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       const r1 = 4.4
       const r2 = farR(4.4) + 0.5
       g.st([near + r1 * 0.9, -1.4, (near + far) / 2, -2.6, far - r2 * 0.9, -1.6], 0.9, '#e0408a')
-      g.st([near - r1 * 1.2, -1.6, near - r1 - 6.8, -2.4], 0.9, '#e0408a')
+      g.st([near - r1 * 1.2, -1.6, near - r1 - 6.8 + 2.4 * wing, -2.4], 0.9, '#e0408a')
+      if (wing) g.st([far + r2 * 1.2, -1.6, far + r2 + 4.4 * wing, -2.4], 0.9, '#e0408a')
       blob(c, () => heartPath(g, near, 0.4, r1), '#ff5fa2', { color: '#c7357a', dx: -1.2, dy: -0.8 })
       blob(c, () => heartPath(g, far, 0.4, r2), '#ff5fa2', { color: '#c7357a', dx: -1.2, dy: -0.8 })
       g.fine(near - 2.4, -0.4, near - 1.6, -2.2, near - 0.2, -2.4, 1, GLOSS)
@@ -1109,7 +1156,8 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       const r1 = 4.5
       const r2 = farR(4.5) + 0.5
       g.st([near + r1, -2.6, (near + far) / 2, -3.6, far - r2, -2.8], 0.8, '#d0a038')
-      g.st([near - r1 + 0.4, -3, near - r1 - 6.4, -2.6], 0.9, '#d0a038')
+      g.st([near - r1 + 0.4, -3, near - r1 - 6.4 + 2.4 * wing, -2.6], 0.9, '#d0a038')
+      if (wing) g.st([far + r2 - 0.4, -3, far + r2 + 4.0 * wing, -2.6], 0.9, '#d0a038')
       for (const [a, r] of [[near, r1], [far, r2]] as const) {
         c.save()
         c.beginPath()
@@ -1156,7 +1204,8 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       const r1 = 5.4
       const r2 = farR(5.4) + 0.6
       g.st([near + r1 * 0.5, -0.6, (near + far) / 2, -1.6, far - r2 * 0.5, -0.8], 0.9, '#d9a020')
-      g.st([near - r1 * 0.9, -1.8, near - r1 - 6.4, -2.6], 0.9, '#d9a020')
+      g.st([near - r1 * 0.9, -1.8, near - r1 - 6.4 + 2.4 * wing, -2.6], 0.9, '#d9a020')
+      if (wing) g.st([far + r2 * 0.9, -1.8, far + r2 + 4.0 * wing, -2.6], 0.9, '#d9a020')
       blob(c, () => starPath(g, near, 0.8, r1, 0.1), '#ffe36a', { color: '#e0b020', dx: -1.2, dy: -0.8 })
       blob(c, () => starPath(g, far, 0.8, r2, 0.1), '#ffe36a', { color: '#e0b020', dx: -1.2, dy: -0.8 })
       blob(c, () => starPath(g, near, 0.8, r1 * 0.5, 0.1), 'rgba(255,170,205,0.7)')
@@ -1179,7 +1228,8 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       g.st([x0 + 1.2, 0.2, x1 - 1.2, 0.4], 1.5, 'rgba(70,240,230,0.55)', false)
       g.st([sx - 3, 0.2, sx + 3, 0.3], 1.9, '#b8fff6', false)
       g.fine(x0 + 1.4, -2.6, (x0 + x1) / 2, -3.8, x1 - 2, -2.4, 0.9, 'rgba(255,255,255,0.28)')
-      g.st([x0 - 0.4, -1.4, x0 - 6.4, -2.2], 1, '#262a3c')
+      g.st([x0 - 0.4, -1.4, x0 - 6.4 + 2.4 * wing, -2.2], 1, '#262a3c')
+      if (wing) g.st([x1 + 0.4, -1.4, x1 + 4.0 * wing, -2.2], 1, '#262a3c')
       return true
     }
     case 'cil': {
@@ -2275,62 +2325,6 @@ export function drawPortraitBack(c: CanvasRenderingContext2D, id: AccessoryId): 
   return false
 }
 
-/** portrede omuzların üstüne binen kısım (askı ve öne düşen uçlar) */
-export function drawPortraitBackFront(c: CanvasRenderingContext2D, id: AccessoryId): boolean {
-  const strap = BACK_STRAP[id]
-  if (strap) {
-    stroke(c, [21, 92.4, 27, 90.2, 32, 95, 37, 124], 3.2, strap)
-    return true
-  }
-  switch (id) {
-    case 'gitar':
-      // kayış: sol omuzdan göğsü çaprazlama geçer
-      stroke(c, [21, 92.4, 27, 90.2, 34, 96, 62, 124], 3.4, '#3a3050')
-      return true
-    case 'kaykay':
-      stroke(c, [81, 92, 75, 89.6, 70, 95, 65, 124], 3.6, '#4a3a5a')
-      return true
-    case 'can':
-      stroke(c, [21, 92.4, 27, 90.2, 32, 95, 37, 124], 2.6, '#f4f0e6')
-      return true
-    case 'kamp':
-      stroke(c, [21, 92, 27, 89.6, 32, 95, 37, 124], 3.6, '#3a5e2e')
-      stroke(c, [81, 92, 75, 89.6, 70, 95, 65, 124], 3.6, '#3a5e2e')
-      return true
-    case 'jet':
-      stroke(c, [21, 92.4, 27, 90.2, 32, 95, 37, 124], 3.4, '#4a4e60')
-      stroke(c, [81, 92.4, 75, 90.2, 70, 95, 65, 124], 3.4, '#4a4e60')
-      return true
-    case 'sirtcanta':
-      stroke(c, [21, 92, 27, 89.6, 32, 95, 37, 124], 3.6, '#4a3a5a')
-      stroke(c, [81, 92, 75, 89.6, 70, 95, 65, 124], 3.6, '#4a3a5a')
-      return true
-    case 'okluk':
-      stroke(c, [22, 90, 40, 102, 66, 124], 3.4, '#6a4428')
-      return true
-    case 'kalkan':
-      stroke(c, [21, 92.4, 27, 90.2, 32, 95, 37, 124], 3.6, '#6a4428')
-      return true
-    case 'sepet':
-      stroke(c, [21, 92.4, 27, 90.2, 32, 95, 37, 124], 3.2, '#c89a4a')
-      return true
-    case 'ayi':
-      stroke(c, [21, 92.4, 27, 90.2, 32, 95, 37, 124], 3.6, '#7e4c24')
-      stroke(c, [81, 92.4, 75, 90.2, 70, 95, 65, 124], 3.6, '#7e4c24')
-      return true
-    case 'ucurtma':
-      stroke(c, [21, 92.4, 27, 90.2, 32, 95, 37, 124], 2.4, '#e8e0d0')
-      return true
-    case 'sal':
-      stroke(c, [32, 90, 35, 104, 36, 124], 6, '#c8486e')
-      stroke(c, [72, 90, 69, 104, 68, 124], 6, '#c8486e')
-      stroke(c, [34, 100, 35.4, 112, 35.6, 124], 1.4, '#f2c45a', false)
-      stroke(c, [70, 100, 68.6, 112, 68.4, 124], 1.4, '#f2c45a', false)
-      return true
-  }
-  return false
-}
-
 /** burgu: küçük krem düğme (gitar sapı) */
 function g0(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
   c.beginPath()
@@ -2511,6 +2505,7 @@ function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
       }
       horn(cx + (P ? 5 : 6.6), 1, P ? 0.85 : 1)
       horn(cx - (P ? 6.6 : 6.6), -1, 1)
+      if (H.rear) return true
       blob(c, () => {
         g.m(cx - 1.4, by - 2.6)
         g.l(cx + 3.2, by - 0.6)
@@ -2591,6 +2586,7 @@ function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
         g.q(cx, by + 4.4, cx - R - 3.2, by + 2.6)
       }, '#2f5640', { color: '#1c3a28', dx: 0, dy: 1 })
       g.st([cx - R + 0.4, by - 0.2, cx, by - 1.6, cx + R - 0.4, by - 0.2], 2.6, '#c8303a')
+      if (H.rear) return true
       const tx = cx + (P ? 5.6 : 5)
       blob(c, () => {
         g.m(tx - 2.4, by - 7.4)
@@ -2624,7 +2620,7 @@ function headNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
         blob(c, () => g.ell(a, b - 0.4, 1.5, 1.5), '#bfe6fa', { color: '#6aaed6', dx: -0.4, dy: -0.3 })
         g.dot(a - 0.4, b - 0.9, 0.4, GLOSS)
       }
-      flake(g, cx, by - hh * 0.4, 2, 0.5, '#fff6d0')
+      if (!H.rear) flake(g, cx, by - hh * 0.4, 2, 0.5, '#fff6d0')
       return true
     }
     case 'gondolcu': {

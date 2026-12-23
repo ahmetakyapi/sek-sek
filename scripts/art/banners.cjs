@@ -14,9 +14,9 @@ const ids = args.filter((a) => !a.startsWith('--'))
 const port = (args.find((a) => a.startsWith('--port=')) || '--port=3100').split('=')[1]
 // ayrı defterlerin şehirleri: kapaktan değil, defterin kartından açılır
 const BOOKS = {
-  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih'],
-  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz'],
-  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap'],
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih', 'pisa', 'nurnberg', 'cenevre'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz', 'houston', 'uyuni', 'nazca'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap', 'baku', 'sian', 'kanazawa', 'dunhuang'],
 }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
 const BOOK = new Set(Object.values(BOOKS).flat())
@@ -28,6 +28,9 @@ const save = { character: 'uktun', heroSeen: { lina: true, teo: true, defne: tru
   for (const id of all) {
     for (const [w, h, out] of [[800, 420, `public/sehirler/${id}.png`], [720, 590, `assets/cities/${id}.png`]]) {
       const pg = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })
+      // sıcak yenileme oyun açılınca kesilir: o sırada kaydedilen bir oyun dosyası tuvali boşaltıyordu (baştan kesilirse sayfa açılmaz)
+      let hot = true
+      await pg.routeWebSocket(/hmr/, (ws) => { const s = ws.connectToServer(); s.onMessage((m) => { if (hot) ws.send(m) }) })
       await pg.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
       await pg.goto(`http://localhost:${port}/?debug&zengin&sehir=${id}`)
       await pg.waitForTimeout(2500)
@@ -39,13 +42,18 @@ const save = { character: 'uktun', heroSeen: { lina: true, teo: true, defne: tru
       } else await pg.getByRole('button', { name: /Devam|Başla|Yolculu/ }).first().click()
       await pg.waitForTimeout(600)
       await pg.getByRole('button', { name: /^(▶ )?Başla$/ }).click()
+      hot = false
       // oyuncu biraz ilerlesin: kadraja şehrin ilk tezgâhı ve insanı girsin
       await pg.keyboard.down('ArrowRight')
       await pg.waitForTimeout(1500)
       await pg.keyboard.up('ArrowRight')
       await pg.waitForTimeout(900)
       // konuşma baloncuğu kadraja girmesin (şehir insanının yanında durulduysa çıkar): kapat, bir kare bekle
-      await pg.evaluate(() => (window.__mk.renderer().dialog = null))
+      await pg.evaluate(() => {
+        const r = window.__mk.renderer()
+        r.dialog = null
+        r.drawEchoSelf = () => {} // kartta yolcunun yankısı kenarda yarım görünüyordu
+      })
       await pg.waitForTimeout(120)
       const data = await pg.evaluate(() => document.querySelector('canvas').toDataURL('image/png'))
       fs.writeFileSync(path.join(root, out), Buffer.from(data.split(',')[1], 'base64'))

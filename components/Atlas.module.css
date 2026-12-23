@@ -130,10 +130,45 @@
   box-shadow: 0 0 0 4px rgb(90 60 34 / 0.12), inset 0 0 44px rgb(90 60 34 / 0.22);
 }
 .map :global(.eu-pin) { touch-action: manipulation; outline: none; }
-.map :global(.eu-pin) :global(.eu-pin-zoom) { transform: none; }
 .map :global(.eu-pin) text { fill: var(--tm-ink); }
 .map :global(.eu-pin-open) text { fill: var(--tm-route); }
 .map :global(.eu-pin-focus) text { fill: var(--tm-route); }
+.map .name[data-state=locked] { font-weight: 600; opacity: .86; }
+.map :global(.eu-pin-focus) .name { opacity: 1; font-weight: 700; }
+.shade { fill: var(--tm-ink); opacity: .26; }
+.seal { fill: var(--tm-lock); }
+/* Harita kendi içinde sürüklenir; uzaktayken sayfanın dokunuşu değişmez. */
+.sheet { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sheet :global(.be-country), .sheet :global(.eu-c-land) { vector-effect: non-scaling-stroke; stroke-width: .9px; }
+.sheet :global(.eu-c-open) { stroke-width: 1.5px; }
+.sheet[data-near] { touch-action: none; cursor: grab; }
+.sheet[data-near]:active { cursor: grabbing; }
+.selection[data-still] { transition: none !important; }
+.zoom {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  overflow: hidden;
+  border: 1.5px solid var(--tm-ink);
+  border-radius: 10px;
+  background: var(--tm-paper);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--color-ink) 34%, transparent);
+}
+.zoom button { display: grid; place-items: center; width: 36px; height: 36px; color: var(--tm-ink); }
+.zoom[data-corner=ne] { top: 12px; bottom: auto; }
+.zoom[data-corner=sw] { left: 12px; right: auto; }
+.zoom button + button { border-top: 1px solid color-mix(in srgb, var(--tm-ink) 32%, transparent); }
+.zoom button:disabled svg { opacity: .3; }
+.zoom button:enabled:hover { background: color-mix(in srgb, var(--tm-gold) 38%, var(--tm-paper)); }
+.zoom button:focus-visible { outline: 3px solid var(--tm-route); outline-offset: -3px; }
+.zoom svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+@media (pointer: coarse) {
+  .zoom button { width: 40px; height: 40px; }
+  /* Uzaktan bakarken yalnız + durur: küçük haritada yer kaplamaz (iki parmak da çalışır). */
+  .zoom button:disabled { display: none; }
+}
 .map :global(.eu-pin):focus-visible .keyboard { stroke: var(--tm-ink); stroke-width: 4; }
 .note:global(.eu-note) {
   position: relative;
@@ -244,11 +279,6 @@
   .book .list :global(.eu-card) > span:first-child { width: 74px; }
   .book .list :global(.eu-card) :global(.font-display) { font-size: 16px; }
 }
-@media (max-width: 500px) {
-  .map :global(.eu-pin) :global(.eu-label) { font-size: 31px; }
-  .book[data-portrait] .map :global(.eu-pin) :global(.eu-label) { font-size: 38px; }
-  .book[data-portrait] .map :global(.eu-label-sm) { font-size: 28px; }
-}
 @media (max-width: 400px) {
   .header:has(:global(.be-open)) > svg { display: none; }
   .header:has(:global(.be-open)) :global(.pc-mini) { width: 40px; }
@@ -262,8 +292,9 @@
 }
 @media (max-height: 500px) {
   .book:global(.eu-book) { width: 100%; padding-block: 10px; }
-  .book .layout[data-map=true] { grid-template-rows: minmax(0,1fr); }
-  .frame { display: none; }
+  /* Yatay telefonda harita solda, tek sütun liste sağda: ikisi de panelin içinde kalır. */
+  .book .layout[data-map=true] { grid-template: minmax(0,1fr) / minmax(0,1.12fr) minmax(0,1fr); }
+  .book[data-portrait] .layout[data-map=true] { grid-template-columns: minmax(0,.86fr) minmax(0,1fr); }
   .header { margin-bottom: 8px; }
   .header h2 { font-size: 20px; }
   .book .list :global(.eu-card) > span:first-child { width: 64px; }

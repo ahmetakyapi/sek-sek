@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LEVELS } from '@/game/levels'
 import { useLang, useT } from '@/lib/i18n'
 import type { Save } from '@/lib/storage'
+import { textWidth } from './mapView'
 import styles from './Atlas.module.css'
 
 type Box = { x0: number; y0: number; x1: number; y1: number }
@@ -170,7 +171,7 @@ function placeLabels(geo: Geo, fs: number, r: number, fixed: Box[], unlocked: nu
     const near = Math.abs(selected - i) <= 1 || Math.abs(unlocked - i) <= 1
     if (!near && !anchors.has(LEVELS[i].id) && (compact || i > unlocked || i % 3 === 0)) continue
     const { x, y } = point
-    const w = (i === selected ? fs * .95 : 0) + fs * [...LEVELS[i].name].reduce((n, c) => n + ('ıilİ'.includes(c) ? .32 : 'mwMW'.includes(c) ? .93 : 'rstfj'.includes(c) ? .46 : .64), 0)
+    const w = (i === selected ? fs * .95 : 0) + fs * textWidth(LEVELS[i].name)
     const radius = radiusAt(i) + pad * 1.6
     const priority = i === selected || i === unlocked
     const offsets = priority ? [0, .5, 1, 1.5] : compact ? [0, .5] : [0]

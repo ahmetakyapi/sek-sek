@@ -4,7 +4,6 @@ import { useLayoutEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
 import { drawHero, gaitInto, newPose } from '@/game/heroDraw'
-import { drawHeroTurn } from '@/game/heroTurn'
 import { idlePose, stanceMoment } from '@/game/stance'
 
 interface ScarfColor {
@@ -18,7 +17,7 @@ const frames = new Map<string, HTMLCanvasElement>()
 const pose = newPose()
 
 /**
- * Küçük, tam boy, önden duran karakter (oyundaki `drawHeroTurn`): üst ve alt rengi birlikte görünür. Tek kare çizilir ve önbelleğe
+ * Küçük, tam boy, önden duran karakter (oyundaki çizim, `yaw` 1): üst ve alt rengi birlikte görünür. Tek kare çizilir ve önbelleğe
  * alınır (aynı kılık, atkı ve boyutta yeniden çizilmez); canlı döngü yok, bu yüzden kart ızgarasında ağır değil.
  * `stance` / `run`: duruş ve koşu tarzı kartı; figür yandan, o duruşun ya da adımın en okunur anında çizilir.
  */
@@ -52,7 +51,7 @@ export default function FigureThumb({ id, kit, scarf, stance, run, className = '
         drawHero(hc, id, pose, w * 0.5, h * 0.97, Math.min(h * 0.88, w * 1.5), false, 0.3, { ...look, moving: !!run, flow: run ? 0.7 : 0 })
       } else {
         idlePose(pose, undefined, 0, 0)
-        drawHeroTurn(hc, id, 'front', pose, w / 2, h * 0.99, Math.min(h * 0.98, w * 1.7), 0, look)
+        drawHero(hc, id, pose, w / 2, h * 0.985, Math.min(h * 0.94, w * 1.7), false, 0, { ...look, yaw: 1 })
       }
       frames.set(k, hit)
       while (frames.size > CACHE_MAX) frames.delete(frames.keys().next().value!)

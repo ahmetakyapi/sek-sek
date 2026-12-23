@@ -91,7 +91,8 @@ export function paintBackdrop(canvas: HTMLCanvasElement, art: Painting, tile = '
   const [fx, fy] = focus[name as CityKey] ?? [0.5, 0.5]
   const x = Math.min(0, Math.max(width - w, width / 2 - fx * w))
   const y = Math.min(0, Math.max(height - h, (height - h) * fy))
-  const c = canvas.getContext('2d')!
+  // manzara tuvali saydamsızdır: ekrana karışımsız kopyalanır
+  const c = canvas.getContext('2d', { alpha: sky })!
   c.save()
   c.imageSmoothingEnabled = true
   c.imageSmoothingQuality = 'high'

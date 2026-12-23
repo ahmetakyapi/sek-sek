@@ -5,7 +5,7 @@
  *  - /api/* asla önbelleğe alınmaz (skor, hesap, hayalet: hep canlı).
  *  - Sürüm adı değişince eski önbellekler silinir.
  */
-const VERSION = 'seksek-v6'
+const VERSION = 'seksek-v7'
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon.png', '/apple-icon.png', '/logo-emblem.png',
   '/resimler/teras.webp', '/resimler/dokular.webp',
   '/portreler/uktun.png', '/portreler/memo.png',

@@ -18244,6 +18244,1442 @@ const PAINT: Record<CityKey, Painter> = {
     }
     if (lash) drawTail()
   },
+  // The Leaning Bell: a tower bell of old bronze that broke loose; it stands on two stubs of the tower's marble colonnettes, always out of
+  // plumb, its clapper hangs from the mouth of the bell like a tongue, two lengths of bell rope serve as arms. For the slam it swings back
+  // on one stub, for the sound waves it tolls from side to side with ringing arcs; in the rage the inscription glows; worn out, it lies over
+  // on its rim with the clapper lolling
+  pisa: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const lift = on('crush', 'warn') || on('squeeze', 'warn')
+    const slam = on('crush', 'attack')
+    const toll = b.move === 'sweep' && (b.state === 'warn' || b.state === 'attack')
+    const BR = out ? '#a48a6c' : '#c98f42'
+    const BR_D = '#4e2a22'
+    const BR_L = out ? '#d2bea0' : '#f2ca78'
+    const PAT = 'rgba(92,164,140,0.55)'
+    const step = b.state === 'move' ? Math.sin(t * 7) : 0
+    // the lean: never upright
+    const lean = out ? 0.3 : lift ? -0.12 : slam ? 0.02 : toll ? 0.12 + Math.sin(t * 13) * 0.13 : 0.15 + Math.sin(t * 1.7) * 0.03 + step * 0.04
+    // marble stubs
+    for (const s of [-1, 1]) {
+      const x = s * 6.6 + (s > 0 ? 0.6 : 0)
+      const up = Math.max(0, step * s) * 1.6 + (lift && s > 0 ? 1.8 : 0)
+      poly(c, [x - 2.3, -1.4 - up, x + 2.3, -1.4 - up, x + 2, -7.4 - up, x - 2, -7.4 - up], '#e8e0d4', '#7c7684')
+      poly(c, [x - 3.2, 0 - up, x + 3.2, 0 - up, x + 2.8, -2 - up, x - 2.8, -2 - up], '#fbf4e6', '#7c7684')
+      hair(c, [x + 0.7, -2.4 - up, x + 0.7, -6.6 - up], 0.5, 'rgba(92,88,112,0.5)')
+    }
+    c.save()
+    c.translate(0, out ? -5 : -7.2)
+    c.rotate(lean)
+    c.scale(0.94, 0.94)
+    // rope arms with frayed tassels
+    const arm = (s: number) => {
+      const w = Math.sin(t * 3 + s) * 0.8
+      const p = out
+        ? [s * 7, -13, s * 12, -8, s * 13.4, -1.4]
+        : lift
+          ? [s * 7, -14, s * 12.4, -18 + w, s * 14.4, -24 + w]
+          : toll
+            ? [s * 7, -14, s * 12.6, -14 + w * 3, s * 15.6, -10 - w * 3]
+            : [s * 7, -14, s * 12.2, -11 + w, s * 13.4, -6 + w]
+      hair(c, p, 3, '#6a4632')
+      hair(c, p, 2, '#e0c08c')
+      for (const u of [0.3, 0.6, 0.85]) {
+        const k = u < 0.5 ? 0 : 2
+        const v = u < 0.5 ? u * 2 : (u - 0.5) * 2
+        const x = p[k] + (p[k + 2] - p[k]) * v
+        const y = p[k + 1] + (p[k + 3] - p[k + 1]) * v
+        hair(c, [x - 0.8, y - 0.8, x + 0.8, y + 0.8], 0.6, '#a87c50')
+      }
+      ell(c, p[4], p[5], 2.2, 2.1, '#c8463c', '#5e1a1c')
+      const d = lift ? -1 : 1
+      for (const k of [-1.4, 0, 1.4]) hair(c, [p[4] + k * 0.6, p[5] + d * 1.6, p[4] + k * 1.2, p[5] + d * 4.2], 0.9, '#e88a6a')
+    }
+    arm(-1)
+    // clapper: iron tongue under the rim
+    const sw = out ? 6.4 + Math.sin(t * 2) * 0.4 : toll ? -Math.sin(t * 13) * 6 : Math.sin(t * 2.4) * 1.6 + step * 1.6
+    const cy = out ? 2.4 : toll ? 3.6 : 4
+    hair(c, [0, -4, sw * 0.6, 0, sw, cy - 1], 2.4, '#3a3440')
+    ell(c, sw, cy, 3, 2.7, '#9a93a6')
+    dab(c, sw + 0.6 * LIT, cy + 0.9, 2, 1.4, 'rgba(48,40,72,0.4)')
+    gloss(c, sw, cy, -1, -1, 1, 0.8)
+    // oak headstock and the crown loops
+    hair(c, [-3.4, -23, -2.8, -26.6, 0, -27.8, 2.8, -26.6, 3.4, -23], 2.8, BR_D)
+    hair(c, [-3.4, -23, -2.8, -26.6, 0, -27.8, 2.8, -26.6, 3.4, -23], 1.7, BR)
+    poly(c, [-8, -25.2, 7.6, -26, 8.4, -28.4, 4, -29.6, -4.6, -29.2, -8.6, -27.6], '#8a5a3a', '#3e221c')
+    hair(c, [-6.6, -27.2, 0, -27.7, 6.4, -27.6], 0.6, '#c89464')
+    for (const x of [-3.2, 3]) poly(c, [x - 0.9, -29.7, x + 0.9, -29.7, x + 0.9, -24.8, x - 0.9, -24.8], '#5a5664', '#26222e')
+    if (!out) hair(c, [7.6, -27.6, 10.6, -28.8, 12, -26.8], 0.8, '#8a5a3a')
+    // the bell
+    const bell = () => {
+      c.moveTo(-6, -23.4)
+      c.quadraticCurveTo(0, -26, 6, -23.4)
+      c.quadraticCurveTo(8.6, -20, 9, -13)
+      c.quadraticCurveTo(9.6, -5.4, 14, -1.6)
+      c.quadraticCurveTo(13.6, 0.8, 11.4, 1)
+      c.quadraticCurveTo(0, 3.4, -11.4, 1)
+      c.quadraticCurveTo(-13.6, 0.8, -14, -1.6)
+      c.quadraticCurveTo(-9.6, -5.4, -9, -13)
+      c.quadraticCurveTo(-8.6, -20, -6, -23.4)
+    }
+    blob(c, bell, BR)
+    // verdigris running down from the shoulder and along the rim
+    for (const [x, y, rx, ry] of [[-5.6, -21, 2.4, 1.3], [5.4, -19, 1.8, 2.4], [-9.6, -3.4, 2.8, 1], [8.6, -2.4, 3, 1]] as const) dab(c, x, y, rx, ry, PAT)
+    for (const [x, y, h] of [[-6.6, -20, 4], [6, -17, 5], [10, -2.6, 2.4]] as const) hair(c, [x, y, x + 0.2, y + h], 0.9, PAT)
+    volume(c, bell, shade(BR_D, 1.9, -1.6))
+    // cast mouldings and the inscription band
+    hair(c, [-7.8, -20.4, 0, -21.6, 7.8, -20.4], 0.8, BR_L)
+    hair(c, [-8.2, -18.2, 0, -19.4, 8.2, -18.2], 0.6, BR_D)
+    for (let k = -5; k < 6; k++) {
+      const x = k * 1.35
+      const y = -20.1 + k * k * 0.033
+      hair(c, [x, y, x + (k % 2) * 0.4, y + 1], 0.55, fury ? '#ffdc7a' : BR_D)
+    }
+    if (fury) hair(c, [-7.8, -19.3, 0, -20.5, 7.8, -19.3], 2.4, 'rgba(255,150,60,0.28)')
+    hair(c, [-11.6, -3.6, 0, -1.2, 11.6, -3.6], 0.9, BR_L)
+    hair(c, [-13, -1.2, 0, 1.4, 13, -1.2], 0.7, BR_D)
+    // relief of little arches round the waist
+    for (const x of [-8.6, 8.6]) for (const k of [0, 1]) hair(c, [x - 0.9 + k * 0.2, -6.2, x - 0.9, -7.8, x, -8.8, x + 0.9, -7.8, x + 0.9 - k * 0.2, -6.2], 0.5, BR_D)
+    hair(c, [-7 * LIT, -18, -7.6 * LIT, -12, -9 * LIT, -7], 1.4, 'rgba(255,244,206,0.6)')
+    // the old crack
+    hair(c, [4.2, 1.6, 5, -1.2, 3.8, -3, 5, -5], 0.7, fury ? '#ffb04a' : '#3a1e1a')
+    // face
+    eye(c, -2.4, -13.2, 2.4, mood, t)
+    eye(c, 4.4, -13.2, 2.4, mood, t)
+    mouth(c, 1.4, -7.6, 2.5, mood, t)
+    dab(c, -5.6, -9.6, 1.4, 0.8, BLUSH)
+    dab(c, 7, -9.6, 1.2, 0.8, BLUSH)
+    arm(1)
+    c.restore()
+    // ringing: nested arcs on both sides
+    if (toll) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const u = (t * 1.6 + k / 3) % 1
+      const x = 15 + u * 8
+      const h = 5 + u * 3
+      hair(c, [s * (x - 2), -10 - h, s * (x - 0.6), -10 - h * 0.55, s * x, -10, s * (x - 0.6), -10 + h * 0.55, s * (x - 2), -10 + h], 1.1, `rgba(255,232,160,${(0.85 * (1 - u)).toFixed(2)})`)
+    }
+    if (b.move === 'squeeze' && b.state !== 'move' && !out) for (let k = 0; k < 6; k++) {
+      const a = t * 1.8 + (k * Math.PI) / 3
+      spark(c, Math.cos(a) * 17, -17 + Math.sin(a) * 9, 1.2 + (k % 2) * 0.5, a, '#ffe08a')
+    }
+    aura(c, mood, t, out ? 10 : 4, -32, 15, -14, -14)
+  },
+  // The Giant Nutcracker: turned and painted wood, red coat with gold frogging, a tall black hat with a brass plate, cotton-wool hair and
+  // beard, and a square lever jaw full of teeth. The jaw drops wide to call the walnuts out, the wooden saber swings on a dowel shoulder;
+  // for the slam it stands up on its boots. Worn out, the clockwork key at its back stops and the jaw hangs open
+  nurnberg: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const call = b.move === 'summon' && (b.state === 'warn' || b.state === 'attack')
+    const wind = on('swipe', 'warn')
+    const slash = on('swipe', 'attack')
+    const rise = on('crush', 'warn')
+    const RED = out ? '#b06a62' : fury ? '#e8342c' : '#d23c34'
+    const RED_D = '#5a1420'
+    const GOLD = out ? '#c8b07a' : '#f4c654'
+    const GOLD_D = '#7c4e1a'
+    const SKIN = '#f0c090'
+    const SKIN_D = '#93573a'
+    const WOOL = '#f8f4ec'
+    const WOOL_D = '#a49cae'
+    // clockwork walk: stiff alternate legs
+    const st = b.state === 'move' ? Math.sin(t * 8) : 0
+    const rock = b.state === 'move' ? st * 0.05 : out ? 0.1 : Math.sin(t * 2) * 0.012
+    const up = rise ? 1.6 : 0
+    const sag = out ? 2.2 : 0
+    // key turning at the back
+    c.save()
+    c.translate(-9.4, -13 + sag)
+    hair(c, [3, 0, -1.4, 0], 1.6, '#8a6424')
+    const kw = out ? 0.7 : Math.abs(Math.cos(t * (call ? 7 : 3)))
+    for (const s of [-1, 1]) ell(c, -2.8, s * 2.4 * kw, 1.5, 0.7 + 1.5 * kw, GOLD, GOLD_D)
+    dab(c, -2.8, 0, 0.7, 0.7, GOLD_D)
+    c.restore()
+    // boots and blue-striped trousers
+    for (const s of [-1, 1]) {
+      const x = s * 3.8
+      const lf = Math.max(0, st * s) * 1.8
+      poly(c, [x - 2.6, -10 - lf, x + 2.6, -10 - lf, x + 2.4, -4.6 - lf - up * 0.4, x - 2.4, -4.6 - lf - up * 0.4], '#f4ecdc', '#8a7e96')
+      hair(c, [x + 1.2, -9.6 - lf, x + 1.1, -5 - lf], 0.9, '#3f62ac')
+      poly(c, [x - 2.8, -5.8 - lf, x + 2.8, -5.8 - lf, x + 3, -1.8 - lf, x + 5, -1 - lf, x + 5, 0 - lf, x - 3, 0 - lf], '#34303e', '#14121c')
+      hair(c, [x - 2.4, -5.4 - lf, x + 2.4, -5.4 - lf], 0.9, GOLD)
+      dab(c, x - 1.2 * LIT, -3.4 - lf, 0.6, 1.4, 'rgba(255,240,220,0.4)')
+    }
+    c.save()
+    c.translate(0, -8 + sag * 0.5 - up)
+    c.rotate(rock)
+    /** a turned arm: two dowels, brass shoulder, mitten; returns nothing, draws the saber when asked */
+    const limb = (sx: number, sy: number, a: number, bend: number, saber: number | null) => {
+      const ex = sx + Math.cos(a) * 6
+      const ey = sy + Math.sin(a) * 6
+      const hx = ex + Math.cos(a + bend) * 5.6
+      const hy = ey + Math.sin(a + bend) * 5.6
+      if (saber !== null) {
+        const px = Math.cos(saber)
+        const py = Math.sin(saber)
+        poly(c, [hx - py * 0.9, hy + px * 0.9, hx + px * 10 - py * 1.4, hy + py * 10 + px * 1.4, hx + px * 16, hy + py * 16, hx + px * 10 + py * 0.7, hy + py * 10 - px * 0.7, hx + py * 0.7, hy - px * 0.7], '#e4e8ee', '#5c6680')
+        hair(c, [hx + px * 2, hy + py * 2, hx + px * 13, hy + py * 13], 0.5, '#ffffff')
+        hair(c, [hx + py * 2.6, hy - px * 2.6, hx - py * 2.6, hy + px * 2.6], 1.5, GOLD)
+      }
+      hair(c, [sx, sy, ex, ey], 4.8, RED_D)
+      hair(c, [sx, sy, ex, ey], 3.6, RED)
+      hair(c, [ex, ey, hx, hy], 4.4, RED_D)
+      hair(c, [ex, ey, hx, hy], 3.2, RED)
+      hair(c, [ex + (hx - ex) * 0.66 - Math.sin(a + bend) * 1.6, ey + (hy - ey) * 0.66 + Math.cos(a + bend) * 1.6, ex + (hx - ex) * 0.66 + Math.sin(a + bend) * 1.6, ey + (hy - ey) * 0.66 - Math.cos(a + bend) * 1.6], 1.4, GOLD)
+      dab(c, ex, ey, 0.8, 0.8, RED_D)
+      ell(c, hx, hy, 2, 1.9, '#fbf6ea', '#9a90a8')
+    }
+    // far arm: on the belt, thrown up to call
+    limb(-6.6, -10.4, call ? -2.5 + Math.sin(t * 9) * 0.1 : rise ? -2.2 : out ? 1.9 : 2.2, call || rise ? 0.5 : out ? -0.2 : -1.6, null)
+    // coat: barrel chest, skirt, gold frogging, white cross belt
+    blob(c, () => {
+      c.moveTo(-6.6, -12.6)
+      c.quadraticCurveTo(0, -14.6, 6.6, -12.6)
+      c.lineTo(7, -4)
+      c.lineTo(7.8, 0.8)
+      c.quadraticCurveTo(0, 2.4, -7.8, 0.8)
+      c.lineTo(-7, -4)
+    }, RED, shade(RED_D, 1.7, -1.4))
+    hair(c, [-7, -3.6, 0, -2.6, 7, -3.6], 2.2, '#fbf6ea')
+    poly(c, [-1.6, -4.4, 1.8, -4.4, 1.8, -1.4, -1.6, -1.4], GOLD, GOLD_D)
+    for (const y of [-10.6, -8.4, -6.2]) {
+      hair(c, [-4.4, y - 0.5, 0, y, 4.4, y - 0.5], 0.9, GOLD)
+      for (const x of [-4.4, 4.4]) dab(c, x, y - 0.5, 0.8, 0.8, '#fff0b8')
+    }
+    hair(c, [-7.4, 0.4, 0, 1.6, 7.4, 0.4], 0.8, GOLD)
+    for (const s of [-1, 1]) {
+      ell(c, s * 6.6, -12, 2.9, 1.5, GOLD, GOLD_D)
+      for (const k of [-1.4, 0, 1.4]) hair(c, [s * 6.6 + k, -11.2, s * 6.6 + k * 1.2, -9.6], 0.6, '#ffe69a')
+    }
+    // head: a turned block with painted cheeks; the jaw drops on its lever
+    c.save()
+    c.translate(0.8, -13.4)
+    c.rotate(out ? 0.12 : wind ? -0.07 : 0)
+    const gape = out ? 3.2 : call ? 3.4 + Math.sin(t * 20) * 0.8 : mood === 'angry' ? 2.4 : fury ? 1.2 + Math.abs(Math.sin(t * 8)) : mood === 'warn' ? 0.5 : 0.8 + Math.max(0, Math.sin(t * 2.4)) * 0.6
+    for (const s of [-1, 1]) puff(c, s * 6.6, -6.4, 1.6, 3, 7, 1.6, WOOL, WOOL_D)
+    poly(c, [-6, -11.4, 6.4, -11.4, 6.6, -4, 6, -1.4, -5.6, -1.4, -6.2, -4], SKIN, SKIN_D)
+    // open mouth, then the jaw block with the beard
+    poly(c, [-3.8, -3.6, 5, -3.6, 5, -1 + gape, -3.8, -1 + gape], '#4a1420')
+    for (let k = 0; k < 5; k++) rect(c, -3.4 + k * 1.68, -3.6, 1.4, 1.5, '#fffaf0')
+    poly(c, [-4.4, -1.4 + gape, 5.6, -1.4 + gape, 5, 1.9 + gape, -3.8, 1.9 + gape], SKIN, SKIN_D)
+    for (let k = 0; k < 5; k++) rect(c, -3.2 + k * 1.62, -2.3 + gape, 1.35, 1.3, '#fffaf0')
+    for (const x of [-4.6, 5.8]) hair(c, [x, -4, x, 1.4 + gape], 0.6, SKIN_D)
+    blob(c, () => {
+      c.moveTo(-3.6, 0.6 + gape)
+      c.lineTo(4.8, 0.6 + gape)
+      c.quadraticCurveTo(5, 4.6 + gape, 2.8, 5.4 + gape)
+      c.quadraticCurveTo(1.8, 7.6 + gape, 0.6, 7.8 + gape)
+      c.quadraticCurveTo(-0.6, 7.4 + gape, -1.4, 5.4 + gape)
+      c.quadraticCurveTo(-3.8, 4.4 + gape, -3.6, 0.6 + gape)
+    }, WOOL, shade(WOOL_D, 1.1, -1.1))
+    for (const k of [-1.6, 0.6, 2.8]) hair(c, [k, 2 + gape, k * 0.7 + 0.2, 5 + gape], 0.45, WOOL_D)
+    // moustache, nose, cheeks, eyes
+    for (const s of [-1, 1]) hair(c, [0.8, -4.6, 0.8 + s * 2.8, -4.2, 0.8 + s * 5, -5.6], 1.5, '#3a3040')
+    ell(c, 1.4, -6, 1.3, 1.2, '#e89a72', SKIN_D)
+    dab(c, -3.8, -5.6, 1.3, 1, 'rgba(232,90,80,0.6)')
+    dab(c, 5.2, -5.6, 1, 1, 'rgba(232,90,80,0.6)')
+    eye(c, -1.8, -8.4, 2.2, mood, t)
+    eye(c, 3.9, -8.4, 2.2, mood, t)
+    // hat: lacquered black, brass plate and chain, red plume
+    const hb = -10.8
+    if (!out) for (const [dx, h, col] of [[-1, 6, '#b82a34'], [1, 6.6, '#f0584a'], [0, 8, '#e0403a']] as const) ell(c, 0.4 + dx + Math.sin(t * 3) * 0.3, hb - 9.4 - h * 0.35, 1.5, h * 0.42, col, '#6a141e')
+    else ell(c, 5, hb - 7.6, 3.4, 1.5, '#c05a54', '#6a141e', 0.5)
+    blob(c, () => {
+      c.moveTo(-6, hb)
+      c.lineTo(-6.6, hb - 8.6)
+      c.quadraticCurveTo(0, hb - 10.8, 7, hb - 8.6)
+      c.lineTo(6.4, hb)
+      c.quadraticCurveTo(0, hb + 1.4, -6, hb)
+    }, out ? '#5a5666' : '#383444', shade('#12101a', 1.7, -1.4))
+    hair(c, [-4.6 * LIT, hb - 8, -4.2 * LIT, hb - 1.6], 1.3, 'rgba(255,238,220,0.42)')
+    hair(c, [-6.4, hb - 8.2, 0, hb - 9.8, 6.8, hb - 8.2], 1, GOLD)
+    hair(c, [-6, hb - 0.6, 0, hb + 0.6, 6.4, hb - 0.6], 1.6, GOLD)
+    poly(c, [0.4, hb - 7.6, 2.8, hb - 5.4, 2, hb - 2.4, 0.4, hb - 1.4, -1.2, hb - 2.4, -2, hb - 5.4], GOLD, GOLD_D)
+    dab(c, 0.4, hb - 4.6, 1, 1, '#d23c34')
+    c.restore()
+    // near arm and the saber
+    const sa = wind ? [-1, -0.5, -2.15] : slash ? [0.5, -0.2, 0.32] : call ? [-1.1, -0.4, -1.4] : rise ? [-0.7, -0.7, -1.7] : out ? [0.9, -0.1, 0.2] : [0.9, -1.1, -1.05 + Math.sin(t * 2) * 0.05]
+    limb(6.6, -10.4, sa[0], sa[1], sa[2])
+    c.restore()
+    if (slash) for (const k of [0, 1, 2]) hair(c, [14 + k * 2.4, -22 + k * 2, 23 + k * 1.6, -13 + k, 25, -4 - k], 1, `rgba(255,248,230,${(0.8 - k * 0.22).toFixed(2)})`)
+    if (out) for (const k of [0, 1]) {
+      const u = (t * 0.6 + k / 2) % 1
+      hair(c, [-12 - u * 3, -14 - u * 6, -13.4 - u * 3, -15 - u * 6, -12 - u * 3, -16 - u * 6], 0.8, `rgba(120,90,50,${(0.7 * (1 - u)).toFixed(2)})`)
+    }
+    aura(c, mood, t, 9.4, -35 + sag, 10, -20, -9)
+  },
+  // The Flower Clock: a round bed that climbed out of the lakeside lawn: clipped box hedge for a rim, rings of begonias, twelve gilt markers, a
+  // marigold heart for a face; its gilded hour and minute hands are the arms, two clods of turf the feet. It winds the hour hand back
+  // before the swing, folds into a ring of petals to vanish, lifts both hands to shed blossoms; worn out, the hands droop and petals fall
+  cenevre: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const wind = on('swipe', 'warn')
+    const slash = on('swipe', 'attack')
+    const fade = on('teleport', 'warn')
+    const rain = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const LEAF = out ? '#8a9464' : '#4e9a48'
+    const LEAF_D = '#1e4630'
+    const ROSE = out ? '#c88a92' : fury ? '#ff3e54' : '#ec4a72'
+    const PINK = out ? '#dcbcb8' : '#ffb4c4'
+    const SUN = out ? '#d8c084' : '#ffce4a'
+    const GOLD = out ? '#c4b080' : '#f6cc5a'
+    const GOLD_D = '#7a4e18'
+    const st = b.state === 'move' ? Math.sin(t * 7) : 0
+    const bob = b.state === 'move' ? Math.abs(st) * 1 : Math.sin(t * 2.4) * 0.3
+    const cy = out ? -13.4 : rain ? -17 : -15.8 - bob
+    // turf feet
+    for (const s of [-1, 1]) {
+      const x = s * 6.4
+      const lf = Math.max(0, st * s) * 1.8
+      ell(c, x + 0.8, -1.7 - lf, 4.4, 2, '#8a5c3e', '#3e241c')
+      puff(c, x + 0.4, -3 - lf, 2.6, 0.7, 7, 1.3, LEAF, LEAF_D)
+    }
+    /** a gilded clock hand used as an arm: stem from (x, y) at angle a, spade tip */
+    const hand = (x: number, y: number, a: number, len: number, fat: number) => {
+      const px = Math.cos(a)
+      const py = Math.sin(a)
+      const at = (u: number, v: number): [number, number] => [x + px * u - py * v, y + py * u + px * v]
+      const flatten = (l: [number, number][]) => l.flat()
+      poly(c, flatten([at(0, -1.1 * fat), at(len * 0.6, -0.9 * fat), at(len * 0.6, 0.9 * fat), at(0, 1.1 * fat)]), GOLD)
+      poly(c, flatten([at(len * 0.56, 0), at(len * 0.66, -2.5 * fat), at(len * 0.8, -2 * fat), at(len, 0), at(len * 0.8, 2 * fat), at(len * 0.66, 2.5 * fat)]), GOLD)
+      hair(c, flatten([at(1, 0.7 * fat), at(len * 0.6, 0.6 * fat), at(len * 0.66, 2 * fat), at(len * 0.78, 1.6 * fat), at(len * 0.95, 0.1)]), 0.7, 'rgba(122,78,24,0.6)')
+      hair(c, flatten([at(1, -0.4), at(len * 0.6, -0.4)]), 0.6, '#fff4c4')
+      dab(c, ...at(len * 0.74, 0), 0.9 * fat, 0.9 * fat, ROSE)
+      ell(c, x, y, 1.9, 1.9, GOLD)
+      dab(c, x - 0.5 * LIT, y - 0.5, 0.8, 0.6, '#fff4c4')
+    }
+    // minute hand behind
+    const ma = out ? 2 : rain ? -2.1 + Math.sin(t * 6) * 0.12 : fade ? -2.7 : wind ? 2.8 : 2.5 + Math.sin(t * 2) * 0.12
+    hand(-10.6, cy + 2, ma, 13.4, 0.8)
+    // bed of the dial: hedge rim
+    c.save()
+    c.translate(0, cy)
+    if (out) c.rotate(0.14)
+    const R = fade ? 12.4 + Math.sin(t * 18) * 0.4 : 12.6
+    puff(c, 0, 0, R, R, 18, 2.3, LEAF, LEAF_D)
+    for (let k = 0; k < 18; k++) {
+      const a = k * 0.349 + 0.1
+      dab(c, Math.cos(a) * (R + 0.6) - 0.4 * LIT, Math.sin(a) * (R + 0.6) - 0.5, 0.8, 0.6, 'rgba(206,238,150,0.55)')
+    }
+    ell(c, 0, 0, 11.6, 11.6, out ? '#7c8658' : '#3c8246', LEAF_D)
+    // outer ring: rose begonias with light hearts; every third is white like the hour marks
+    for (let k = 0; k < 24; k++) {
+      const a = (k * Math.PI) / 12 + (fade ? t * 3 : 0)
+      const x = Math.cos(a) * 10
+      const y = Math.sin(a) * 10
+      dab(c, x, y, 1.55, 1.55, k % 2 ? ROSE : PINK)
+      dab(c, x - 0.4 * LIT, y - 0.4, 0.6, 0.6, k % 2 ? '#ff9ab0' : '#fff6f2')
+    }
+    // inner ring of small violet flowers, quarter marks in gilt
+    for (let k = 0; k < 20; k++) {
+      const a = (k * Math.PI) / 10
+      dab(c, Math.cos(a) * 7.9, Math.sin(a) * 7.9, 1, 1, k % 2 ? (out ? '#a89ab4' : '#8a62c8') : out ? '#dcd4c4' : '#fff4e4')
+    }
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2
+      ell(c, Math.cos(a) * 9.8, Math.sin(a) * 9.8, 1.9, 1.9, '#fff8e8')
+      for (const w of [-0.6, 0.6]) hair(c, [Math.cos(a) * 9.8 + w, Math.sin(a) * 9.8 - 1, Math.cos(a) * 9.8 + w, Math.sin(a) * 9.8 + 1], 0.6, GOLD_D)
+    }
+    // marigold heart: petals, then the face
+    puff(c, 0, 0, 5.7, 5.7, 14, 1.35, out ? '#c89a58' : '#f09a34', '#8a441a')
+    ell(c, 0, 0, 6.3, 6.3, SUN, '#c07a24')
+    gloss(c, 0, 0, -3, -3.6, 1.8, 0.5)
+    eye(c, -1.9, -1.4, 2.25, mood, t)
+    eye(c, 3.3, -1.4, 2.25, mood, t)
+    mouth(c, 1, 3.4, 2, mood, t)
+    dab(c, -4.2, 1.6, 1.1, 0.7, BLUSH)
+    dab(c, 5.2, 1.6, 0.8, 0.7, BLUSH)
+    // a small tuft of tall flowers on top, the second hand's red pin
+    for (const [x, h, col] of [[-3, 4.4, PINK], [0, 6, ROSE], [3, 4.6, '#fff4e4']] as const) {
+      const wv = out ? x * 0.4 + 2.4 : Math.sin(t * 2.6 + x) * 0.5
+      hair(c, [x * 0.8, -12.4, x + wv * 0.4, -14 - h * 0.4], 0.9, LEAF_D)
+      ell(c, x + wv, -13.6 - h * (out ? 0.2 : 0.6), 1.7, 1.7, col, '#7a2440')
+      dab(c, x + wv, -13.6 - h * (out ? 0.2 : 0.6), 0.6, 0.6, SUN)
+    }
+    c.restore()
+    // hour hand in front: short, fat, the one that hits
+    const ha = wind ? -1.45 + Math.sin(t * 22) * 0.05 : slash ? 0.36 : rain ? -1 + Math.sin(t * 6 + 1) * 0.12 : fade ? -0.5 : out ? 1.3 : 0.5 + Math.sin(t * 2.2) * 0.12
+    hand(10.6, cy + 2.4, ha, slash ? 14 : 11, 1.25)
+    if (slash) for (const k of [0, 1, 2]) hair(c, [14 + k * 2, -26 + k * 2, 23 + k, -17 + k, 25 - k * 0.6, -7 - k], 1, `rgba(255,240,190,${(0.8 - k * 0.22).toFixed(2)})`)
+    // loose petals: a ring when it vanishes, a fountain in the rage, a few falling when worn out
+    if (fade) for (let k = 0; k < 9; k++) {
+      const a = t * 4 + k * 0.698
+      ell(c, Math.cos(a) * 17, cy + Math.sin(a) * 15, 1.2, 0.8, k % 2 ? ROSE : PINK, '#7a2440', a)
+    }
+    if (rain) for (let k = 0; k < 8; k++) {
+      const u = (t * 1.1 + k / 8) % 1
+      dab(c, (k - 3.5) * 4.6 * (0.4 + u), cy - 16 - Math.sin(u * Math.PI) * 9, 1.1, 0.8, k % 2 ? ROSE : SUN)
+    }
+    if (out) for (let k = 0; k < 3; k++) {
+      const u = (t * 0.5 + k / 3) % 1
+      dab(c, -9 + k * 8 + Math.sin(u * 6 + k) * 1.6, -20 + u * 19, 1, 0.7, k % 2 ? ROSE : PINK)
+    }
+    aura(c, mood, t, out ? 3 : 0, cy - 21, 15, cy + 2, -15)
+  },
+  // The Empty Spacesuit: a white pressure suit with nobody in it: a big glass helmet full of night, two lit eyes among drifting stars, safety
+  // orange stripes, a chest box that still blinks. The gloves float a little away from their cuffs, starlight leaks in the gap. For the pull the
+  // visor swings open on a whirl; for the slam it rises weightless; worn out, it runs out of air and folds at the waist
+  houston: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const pull = b.move === 'pull' && (b.state === 'warn' || b.state === 'attack')
+    const rise = on('crush', 'warn')
+    const slam = on('crush', 'attack')
+    const rain = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const SUIT = out ? '#d4cedc' : '#f4eee6'
+    const SUIT_D = '#5c5880'
+    const ORG = out ? '#c89070' : fury ? '#ff6a2a' : '#f08a3e'
+    const ORG_D = '#7a3418'
+    const STEEL = '#a8b2c8'
+    const STEEL_D = '#3c4464'
+    const st = b.state === 'move' ? Math.sin(t * 6) : 0
+    const float = out ? 0 : rise ? -2 : Math.sin(t * 1.8) * 0.5 - Math.abs(st) * 0.6
+    const sag = out ? 3 : slam ? 1.4 : 0
+    // life support pack behind
+    poly(c, [-10.6, -24 + sag + float, -3, -25 + sag + float, -3, -9.6 + float, -10, -9 + float], '#c6c8d6', STEEL_D)
+    for (const k of [0, 1, 2]) hair(c, [-9.4, -20.4 + k * 3 + sag + float, -5, -20.8 + k * 3 + sag + float], 0.8, STEEL)
+    hair(c, [-8.4, -24 + sag + float, -8.8, -29 + sag + float], 0.8, STEEL_D)
+    dab(c, -8.8, -29.6 + sag + float, 1.1, 1.1, Math.sin(t * 5) > 0 && !out ? '#ff6a4a' : '#8a4a4a')
+    // legs: bellows at the knee, heavy boots
+    for (const s of [-1, 1]) {
+      const x = s * 4.3
+      const lf = Math.max(0, st * s) * 2 + (rise ? 1.8 + s * 0.5 : 0)
+      const kx = x + s * (out ? 1.6 : 0.4)
+      hair(c, [x, -10 + float * 0.5, kx, -6.4 - lf, x, -3.4 - lf], 6.6, SUIT_D)
+      hair(c, [x, -10 + float * 0.5, kx, -6.4 - lf, x, -3.4 - lf], 5.4, SUIT)
+      hair(c, [x + 1.7 * LIT, -10, kx + 1.8 * LIT, -6.4 - lf, x + 1.6 * LIT, -3.6 - lf], 1.3, 'rgba(70,64,120,0.26)')
+      for (const k of [-1, 0.6]) hair(c, [kx - 2.4, -6.4 - lf + k, kx + 2.4, -6.2 - lf + k], 0.5, 'rgba(92,88,128,0.7)')
+      blob(c, () => {
+        c.moveTo(x - 3, -4 - lf)
+        c.lineTo(x + 2.6, -4 - lf)
+        c.quadraticCurveTo(x + 5.6, -3 - lf, x + 5.4, -0.9 - lf)
+        c.lineTo(x + 5.2, -lf)
+        c.lineTo(x - 3.2, -lf)
+      }, STEEL, shade(STEEL_D, 1.1, -1))
+      hair(c, [x - 3, -0.7 - lf, x + 5.2, -0.7 - lf], 1.2, STEEL_D)
+      hair(c, [x - 2.6, -3.6 - lf, x + 2.4, -3.6 - lf], 1, ORG)
+    }
+    /** a puffed arm from the shoulder; the glove hangs in the air past the cuff with stars in the gap */
+    const arm = (s: number, ex: number, ey: number, hx: number, hy: number) => {
+      const sx = s * 7
+      const sy = -18.6 + sag + float
+      const bend = [sx, sy, ex, ey + float, ex + (hx - ex) * 0.62, ey + (hy - ey) * 0.62 + float]
+      hair(c, bend, 6.4, SUIT_D)
+      hair(c, bend, 5.2, SUIT)
+      hair(c, [sx + 0.4, sy + 1.4, ex + 0.4, ey + 1.5 + float], 1.4, 'rgba(70,64,120,0.24)')
+      dab(c, ex, ey + float, 1.8, 1.8, ORG)
+      const cx = bend[4]
+      const cy = bend[5]
+      dab(c, cx, cy, 2.7, 2.7, '#20244a')
+      dab(c, cx + (hx - ex) * 0.1, cy + (hy - ey) * 0.1, 0.5, 0.5, '#fff6d0')
+      const gx = hx + Math.sin(t * 2.4 + s) * 0.4
+      const gy = hy + float + Math.cos(t * 2.1 + s) * 0.4
+      spark(c, (cx + gx) / 2 + 0.6, (cy + gy) / 2, 0.8, t, '#ffe9a8')
+      ell(c, gx, gy, 2.8, 2.6, '#d8dce8', STEEL_D)
+      const a = Math.atan2(hy - ey, hx - ex)
+      for (const k of [-0.6, 0, 0.6]) hair(c, [gx + Math.cos(a + k) * 1.8, gy + Math.sin(a + k) * 1.8, gx + Math.cos(a + k * 0.8) * 4, gy + Math.sin(a + k * 0.8) * 4], 1.7, '#d8dce8')
+      hair(c, [gx + Math.cos(a - 1.4) * 1.4, gy + Math.sin(a - 1.4) * 1.4, gx + Math.cos(a - 1.1) * 3.4, gy + Math.sin(a - 1.1) * 3.4], 1.5, '#d8dce8')
+      hair(c, [gx - Math.sin(a) * 2.2, gy + Math.cos(a) * 2.2, gx + Math.sin(a) * 2.2, gy - Math.cos(a) * 2.2], 0.9, ORG)
+    }
+    const w = Math.sin(t * 2.2) * 0.8
+    if (pull) arm(-1, -12.4, -20, -16.4, -25 + w * 2)
+    else if (rain) arm(-1, -11.6, -24, -13.4, -31 + w)
+    else if (rise) arm(-1, -12.4, -22, -17, -24 + w)
+    else if (out) arm(-1, -10.4, -11, -11.6, -4.6)
+    else arm(-1, -11.4, -14 + st, -12.4, -8 + st * 1.6 + w)
+    // torso
+    blob(c, () => {
+      c.moveTo(-6.6, -21.6 + sag + float)
+      c.quadraticCurveTo(0, -23.6 + sag + float, 6.8, -21.6 + sag + float)
+      c.quadraticCurveTo(9.4, -15 + sag * 0.6 + float, 7.8, -8.6 + float)
+      c.quadraticCurveTo(0, -6 + float, -7.6, -8.6 + float)
+      c.quadraticCurveTo(-9.2, -15 + sag * 0.6 + float, -6.6, -21.6 + sag + float)
+    }, SUIT, shade(SUIT_D, 1.7, -1.6))
+    hair(c, [-7.6, -10.6 + float, 0, -8.6 + float, 7.8, -10.6 + float], 1.7, ORG)
+    for (const s of [-1, 1]) hair(c, [s * 6.4, -20.6 + sag + float, s * 7, -16.4 + sag * 0.7 + float], 1.2, ORG)
+    // chest box, hose, lamps
+    poly(c, [-3.2, -17 + sag * 0.6 + float, 4.6, -17 + sag * 0.6 + float, 4.2, -11.8 + float + sag * 0.3, -2.8, -11.8 + float + sag * 0.3], '#7c88a8', STEEL_D)
+    for (let k = 0; k < 3; k++) dab(c, -1.2 + k * 2, -15.4 + sag * 0.6 + float, 0.75, 0.75, out ? '#6a6480' : [['#ff6a5a', '#ffd86a', '#7ae0a0'][k], '#4a5474'][(Math.floor(t * 3) + k) % 3 ? 0 : 1])
+    rect(c, -1.6, -13.8 + sag * 0.5 + float, 4.4, 1.1, '#2a3050')
+    hair(c, [-2.6, -13 + float + sag * 0.4, -6.4, -12.6 + float, -7, -17 + sag + float], 1.5, STEEL_D)
+    hair(c, [-2.6, -13 + float + sag * 0.4, -6.4, -12.6 + float, -7, -17 + sag + float], 0.8, STEEL)
+    // helmet
+    c.save()
+    c.translate(0.6, -26.4 + sag * 1.5 + float)
+    c.rotate(out ? 0.24 : pull ? -0.06 : Math.sin(t * 1.4) * 0.03)
+    hair(c, [-5.8, 5.4, 0, 6.8, 5.8, 5.4], 3.2, STEEL_D)
+    hair(c, [-5.6, 5.2, 0, 6.6, 5.6, 5.2], 2, STEEL)
+    ell(c, 0, -0.6, 10.2, 8.7, SUIT, SUIT_D)
+    ell(c, 1, -0.2, 8.6, 7, '#1c2250', '#0c0e28')
+    // the night inside: nebula, drifting stars
+    dab(c, -2.4, 2.4, 4, 2.2, fury ? 'rgba(240,110,90,0.5)' : 'rgba(120,96,200,0.5)')
+    dab(c, 4.6, -3, 2.8, 1.7, fury ? 'rgba(255,170,90,0.4)' : 'rgba(90,150,220,0.42)')
+    if (pull) {
+      for (let k = 0; k < 3; k++) {
+        const a = -t * 7 + (k * Math.PI * 2) / 3
+        const p: number[] = []
+        for (let i = 0; i < 7; i++) p.push(1 + Math.cos(a + i * 0.5) * (7 - i) * 1, -0.2 + Math.sin(a + i * 0.5) * (7 - i) * 0.82)
+        hair(c, p, 0.8, 'rgba(190,214,255,0.75)')
+      }
+    }
+    for (let k = 0; k < 11; k++) {
+      const u = frac(k * 0.381 + t * 0.03 * (1 + (k % 3)))
+      const y = Math.sin(k * 2.4) * 5
+      const m = Math.sqrt(1 - (y / 6.4) ** 2) * 7.6
+      const tw = 0.3 + 0.24 * Math.abs(Math.sin(t * 2 + k))
+      dab(c, 1 + (u * 2 - 1) * m, -0.2 + y, tw, tw, k % 3 ? '#ffffff' : '#ffe29a')
+    }
+    const glow = fury ? 'rgba(255,140,80,0.4)' : 'rgba(150,220,255,0.34)'
+    if (!out) for (const x of [-2, 4.8]) dab(c, x, -0.8, 3.4, 3.2, glow)
+    eye(c, -2, -0.8, 2.4, mood, t, '#d8ecff')
+    eye(c, 4.8, -0.8, 2.4, mood, t, '#d8ecff')
+    mouth(c, 1.6, 3.9, 1.9, mood, t, '#d8ecff')
+    // glass: one long reflection, the visor rim, the lamp
+    hair(c, [-6 * LIT, -2.2, -4.6 * LIT, -5, -1.6 * LIT, -6.4], 1.1, 'rgba(255,255,255,0.72)')
+    hair(c, [-6.6 * LIT, 0.4, -6.5 * LIT, 1.4], 0.9, 'rgba(255,255,255,0.5)')
+    if (out) hair(c, [6.4, -4.6, 4.6, -3, 5.6, -1.6, 3.6, 0.4, 5.8, -1.4, 7.6, -0.8], 0.55, '#eaf4ff')
+    poly(c, [-3.6, -8.6, 3.4, -8.6, 2.6, -10.6, -2.8, -10.6], ORG, ORG_D)
+    dab(c, 0, -9.8, 1.2, 0.6, out ? '#a89a90' : '#fff6c8')
+    c.restore()
+    if (pull) arm(1, 12.6, -20, 16.6, -25 - w * 2)
+    else if (rain) arm(1, 11.8, -24, 13.8, -31 - w)
+    else if (rise) arm(1, 12.6, -22, 17.2, -24 - w)
+    else if (out) arm(1, 10.8, -11, 12.4, -4.4)
+    else arm(1, 11.6, -14 - st, 13.8, -9.4 - st * 1.6 - w)
+    // air drawn in, dust under the weightless boots, air leaking when spent
+    if (pull) for (let k = 0; k < 8; k++) {
+      const u = 1 - ((t * 1.3 + k / 8) % 1)
+      const s = k % 2 ? 1 : -1
+      hair(c, [s * (9 + u * 14), -24 + ((k * 5) % 13) * u, s * (12 + u * 17), -24 + ((k * 5) % 13) * u * 1.2], 0.9, `rgba(214,228,255,${(0.8 * (1 - u) + 0.1).toFixed(2)})`)
+    }
+    if (rise) for (let k = 0; k < 5; k++) dab(c, -8 + k * 4, 0.4 - ((t * 9 + k * 2.3) % 6), 0.7, 0.7, 'rgba(230,224,240,0.6)')
+    if (out) for (let k = 0; k < 3; k++) {
+      const u = (t * 0.9 + k / 3) % 1
+      dab(c, -11 - u * 7, -17 - u * 5, 0.9 + u * 2, 0.8 + u * 1.6, `rgba(240,246,255,${(0.6 * (1 - u)).toFixed(2)})`)
+    }
+    aura(c, mood, t, out ? 9 : 7, -35 + sag, 13, -23, -12)
+  },
+  // The Rusty Locomotive: a narrow-gauge engine from the train cemetery: a round smokebox door for a face, a tall flared chimney, a cowcatcher
+  // jaw, salt caked along the boiler and the frames. It paws with its wheels before the charge, blows steam from the cylinders for the waves,
+  // rears and drops to crack the crust; worn out, the fire dies, the chimney bends and the door hangs askew
+  uyuni: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const wind = on('charge', 'warn')
+    const rush = on('charge', 'attack')
+    const blow = b.move === 'sweep' && (b.state === 'warn' || b.state === 'attack')
+    const rear = on('quake', 'warn')
+    const RUST = out ? '#a06c5c' : fury ? '#cc5232' : '#b4583a'
+    const RUST_D = '#48202a'
+    const RUST_L = out ? '#c49a84' : '#e08c58'
+    const IRON = '#4c4658'
+    const IRON_D = '#1e1a2a'
+    const SALT = '#fbf4f4'
+    const spin = rush ? t * 22 : wind ? t * 26 : b.state === 'move' ? t * 8 : 0
+    const bump = rush ? Math.abs(Math.sin(t * 20)) * 0.7 : b.state === 'move' ? Math.abs(Math.sin(t * 8)) * 0.6 : 0
+    c.save()
+    c.translate(0, -bump)
+    if (rear) {
+      c.translate(-12, 0)
+      c.rotate(-0.13)
+      c.translate(12, 0)
+    } else if (out) {
+      c.translate(-6, 0)
+      c.rotate(0.05)
+      c.translate(6, 0)
+    } else if (wind) c.translate(Math.sin(t * 30) * 0.4 - 1, 0)
+    // cab at the back: bent roof, empty window with dusk in it
+    poly(c, [-18, -23, -8, -23, -8, -6, -17.4, -6], RUST, RUST_D)
+    poly(c, [-15.8, -20.6, -10.2, -20.6, -10.2, -14.6, -15.6, -14.6], fury && !out ? '#ff9a4a' : '#6a5a8c', IRON_D)
+    if (!out) dab(c, -14, -16.4, 1.6, 1.2, fury ? '#ffe07a' : 'rgba(255,200,180,0.6)')
+    poly(c, [-20, -23, -6.4, -23.6, -7.4, -26, -13, -27, -19, -25.6], IRON, IRON_D)
+    hair(c, [-18.4, -25.2, -13, -26.4, -8, -25.6], 0.8, 'rgba(255,226,206,0.6)')
+    for (const [x, y] of [[-16.6, -12.4], [-9.4, -12.4], [-16.4, -8.6], [-9.4, -8.6]] as const) dab(c, x, y, 0.5, 0.5, RUST_L)
+    // boiler
+    blob(c, () => {
+      c.moveTo(-9, -21.4)
+      c.lineTo(7, -21.6)
+      c.lineTo(7, -6.4)
+      c.lineTo(-9, -6.4)
+      c.closePath()
+    }, RUST, shade(RUST_D, 0.6, -2.4))
+    hair(c, [-8.4, -19.4, 3, -19.6], 1.3, 'rgba(255,214,170,0.6)')
+    for (const x of [-5.6, 0]) {
+      hair(c, [x, -21.2, x, -6.8], 1.5, IRON)
+      hair(c, [x - 0.4, -21, x - 0.4, -7], 0.4, 'rgba(240,210,210,0.55)')
+      for (const y of [-19, -15.6, -12.2, -8.8]) dab(c, x + 0.1, y, 0.42, 0.42, '#a89aac')
+    }
+    // eaten patches and rust runs
+    for (const [x, y, rx, ry] of [[-3, -11.4, 1.8, 1.1], [-7.4, -16.4, 1.1, 1.6], [2.6, -9, 1.4, 0.8]] as const) dab(c, x, y, rx, ry, 'rgba(70,28,36,0.62)')
+    for (const [x, y, h] of [[-3.4, -10.4, 3], [-7.2, -15, 4.4], [-2, -17.6, 3]] as const) hair(c, [x, y, x + 0.2, y + h], 0.7, 'rgba(96,36,30,0.5)')
+    // dome, whistle
+    ell(c, -3, -22, 3.4, 3, '#d08a4a', RUST_D)
+    gloss(c, -3, -22.4, -1.1, -1, 1, 0.5)
+    hair(c, [0.8, -21.6, 0.8, -25.4], 1.2, '#d8a860')
+    dab(c, 0.8, -26, 1, 0.8, '#f0cc84')
+    // salt caked on top
+    for (const [x, y, r] of [[-7.4, -21.8, 1.4], [-6, -22.2, 1.1], [3.4, -22, 1.2], [-17, -26.2, 1.3], [-15, -26.8, 1.1]] as const) ell(c, x, y, r * 1.5, r * 0.8, SALT)
+    // chimney with a flared crown
+    c.save()
+    c.translate(6.2, -21.6)
+    c.rotate(out ? 0.42 : wind ? -0.05 : 0)
+    poly(c, [-2.6, 0.6, 2.6, 0.6, 2.2, -6.4, 4.2, -9.6, -4.2, -9.6, -2.2, -6.4], IRON, IRON_D)
+    poly(c, [-4.8, -9.4, 4.8, -9.4, 4.4, -11.2, -4.4, -11.2], RUST, RUST_D)
+    hair(c, [-1.4 * LIT, -0.4, -1.2 * LIT, -6.2], 0.9, 'rgba(255,230,220,0.5)')
+    if (fury && !out) flame(c, 0, -10.8, 2.4, 5, t)
+    c.restore()
+    const smoke = out ? 'rgba(196,182,204,' : fury ? 'rgba(110,84,100,' : 'rgba(232,220,232,'
+    for (let k = 0; k < 4; k++) {
+      const u = (t * (rush || wind ? 2 : 0.8) + k / 4) % 1
+      dab(c, (out ? 10.6 : 6.2) - u * (rush ? 22 : 6) + Math.sin(u * 5 + k) * 0.8, -33.6 - u * 9 + (out ? 4 : 0), 1.7 + u * 3.2, 1.5 + u * 2.6, `${smoke}${(0.62 * (1 - u)).toFixed(2)})`)
+    }
+    // frame, running gear
+    poly(c, [-18.4, -7.4, 13, -7.4, 13, -4.6, -18.4, -4.6], IRON, IRON_D)
+    hair(c, [-18, -7, 10, -7], 0.6, 'rgba(255,220,210,0.45)')
+    for (const [x, r] of [[-13.4, 4.4], [-4, 4.4], [5, 4.4]] as const) {
+      ell(c, x, -r, r, r, IRON, IRON_D)
+      ell(c, x, -r, r * 0.68, r * 0.68, RUST_L, RUST_D)
+      for (let k = 0; k < 3; k++) {
+        const a = spin + (k * Math.PI) / 3
+        hair(c, [x - Math.cos(a) * r * 0.62, -r - Math.sin(a) * r * 0.62, x + Math.cos(a) * r * 0.62, -r + Math.sin(a) * r * 0.62], 0.9, IRON)
+      }
+      dab(c, x, -r, 1.2, 1.2, '#e8c0a0')
+    }
+    {
+      const rx = Math.cos(spin) * 2
+      const ry = Math.sin(spin) * 2
+      hair(c, [-13.4 + rx, -4.4 + ry, 5 + rx, -4.4 + ry], 1.9, IRON_D)
+      hair(c, [-13.4 + rx, -4.4 + ry, 5 + rx, -4.4 + ry], 1.1, '#c8bccc')
+    }
+    // steam cylinder
+    poly(c, [5.6, -9.4, 12, -9.4, 12, -5.4, 5.6, -5.4], '#8a7a8c', IRON_D)
+    // cowcatcher: a jaw of iron bars
+    poly(c, [9.4, -5.4, 17, -5.4, 20.4, 0, 9.8, 0], RUST, RUST_D)
+    for (const k of [0, 1, 2, 3]) hair(c, [11 + k * 1.8, -5, 11.6 + k * 2.5, -0.4], 0.8, IRON)
+    hair(c, [9.6, -5.2, 17, -5.2], 1.2, RUST_L)
+    // smokebox door: the face
+    c.save()
+    c.translate(9.6, -14.4)
+    c.rotate(out ? 0.16 : 0)
+    ell(c, 0, 0, 9.4, 9.7, IRON, IRON_D)
+    ell(c, 0.5, 0, 8.1, 8.4, RUST, RUST_D)
+    hair(c, [-5.6 * LIT, -3.6, -3.6 * LIT, -6.2, -0.6 * LIT, -7.3], 0.9, 'rgba(255,224,190,0.6)')
+    for (let k = 0; k < 10; k++) {
+      const a = (k * Math.PI) / 5 + 0.3
+      dab(c, Math.cos(a) * 8.8, Math.sin(a) * 9.1, 0.55, 0.55, '#a89aac')
+    }
+    dab(c, 5.6, 4.4, 1.7, 1.2, 'rgba(70,28,36,0.4)')
+    // furnace glow behind the teeth in the rage
+    if (fury && !out) dab(c, 0.8, 4, 5, 2.8, 'rgba(255,150,50,0.45)')
+    eye(c, -2.6, -1.6, 2.6, mood, t)
+    eye(c, 4.6, -1.6, 2.6, mood, t)
+    mouth(c, 1.2, 4, 2.7, mood, t)
+    dab(c, -5, 2, 1.1, 0.8, 'rgba(255,170,120,0.45)')
+    hair(c, [-8.6, 1.4, -10.4, 2.4], 1.3, '#a89aac')
+    c.restore()
+    // headlamp over the door
+    ell(c, 11.4, -25 + (out ? 1 : 0), 2.7, 2.5, '#d8a860', RUST_D)
+    dab(c, 12.2, -25 + (out ? 1 : 0), 1.7, 1.7, out ? '#8a7a80' : mad(mood) || fury ? '#fff0a0' : '#ffe0b0')
+    if (rush && !out) {
+      c.fillStyle = 'rgba(255,240,170,0.26)'
+      c.beginPath()
+      c.moveTo(13.6, -26.4)
+      c.lineTo(28, -31)
+      c.lineTo(28, -19)
+      c.lineTo(13.6, -23.6)
+      c.fill()
+    }
+    // salt grown on the frame
+    for (const [x, y, r] of [[-17, -7.6, 1.2], [-9.4, -7.7, 1], [0.6, -7.7, 1.1], [15.4, -5.7, 1.1]] as const) ell(c, x, y, r * 1.5, r * 0.75, SALT)
+    c.restore()
+    // steam from the cylinders along the ground
+    if (blow) for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
+      const u = (t * 1.8 + k / 4) % 1
+      const x = s > 0 ? 17 + u * 9 : -17 - u * 9
+      ell(c, x, -2.4 - u * 2.4, 1.6 + u * 2.6, 1.4 + u * 2, `rgba(250,244,250,${(0.78 * (1 - u)).toFixed(2)})`)
+    }
+    if (rush) for (let k = 0; k < 3; k++) hair(c, [-21 - k * 2.4, -20 + k * 6, -30 - k * 2, -20 + k * 6], 1, `rgba(255,240,240,${(0.7 - k * 0.18).toFixed(2)})`)
+    if (wind) for (let k = 0; k < 5; k++) {
+      const u = (t * 3 + k / 5) % 1
+      dab(c, -8 - u * 14 + k, -0.8 - Math.sin(u * Math.PI) * 5, 0.9, 0.8, k % 2 ? SALT : '#e0c8d4')
+    }
+    aura(c, mood, t, out ? 3 : 0, -29, 21, -13)
+  },
+  // The Line Hummingbird: the great drawing got up and flew. Every part is one cleared line: sand-coloured bands with the pale groove running
+  // on through them, finger feathers on wings and tail, a coil on the breast, a long ruled beak; pebbles of dark varnish still drip from its edges. It
+  // hangs back with wings high before the leap, burns bright to split in three; worn out, the wings go still and the line breaks into dashes
+  nazca: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const coil = on('lunge', 'warn')
+    const dart = on('lunge', 'attack')
+    const split = b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')
+    const wide = b.move === 'squeeze' && (b.state === 'warn' || b.state === 'attack')
+    const SAND = out ? '#cdb494' : fury ? '#f8a854' : '#f0c078'
+    const SAND_D = '#5a2028'
+    const VARN = '#5a262c'
+    const LINE = out ? '#efe0c4' : split || fury ? '#fffbe0' : '#fff0c4'
+    const asleep = mood === 'sleep'
+    const beatA = asleep ? 0 : out ? Math.sin(t * 3) * 0.05 : Math.sin(t * (dart ? 30 : 24))
+    const hov = out ? 4.4 : asleep ? 3.6 : coil ? -1.6 : Math.sin(t * 3) * 0.7 - 0.6
+    /** one finger of the drawing: dark edge, sand band, pale groove; the groove breaks when the bird is spent */
+    const finger = (p: number[], w: number) => {
+      hair(c, p, w + 1.3, SAND_D)
+      hair(c, p, w, SAND)
+      if (!out) return hair(c, p, w * 0.34, LINE)
+      const n = p.length
+      for (const u of [0.12, 0.5, 0.84]) {
+        const x0 = p[0] + (p[n - 2] - p[0]) * u
+        const y0 = p[1] + (p[n - 1] - p[1]) * u
+        hair(c, [x0, y0, x0 + (p[n - 2] - p[0]) * 0.13, y0 + (p[n - 1] - p[1]) * 0.13], w * 0.34, LINE)
+      }
+    }
+    /** a wing: five squared fingers in a fan from the shoulder, long in the middle */
+    const wing = (x: number, y: number, a: number, spread: number, len: number, w: number) => {
+      const L = [0.7, 0.92, 1, 0.9, 0.7]
+      const tips: number[] = []
+      for (let k = 0; k < 5; k++) {
+        const an = a + (k - 2) * spread
+        const l = len * L[k]
+        const sx = x - (k - 2) * 0.9
+        finger([sx, y, sx + Math.cos(an) * l, y + Math.sin(an) * l], w)
+        tips.push(sx + Math.cos(an) * l, y + Math.sin(an) * l)
+      }
+      // blunt joints between neighbouring tips, as the drawing turns from finger to finger
+      for (let k = 0; k < 4; k += 2) hair(c, [tips[k * 2], tips[k * 2 + 1], tips[k * 2 + 2], tips[k * 2 + 3]], w * 0.34, LINE)
+    }
+    c.save()
+    c.translate(0, hov)
+    c.rotate(out ? 0.16 : coil ? -0.1 : dart ? 0.1 : wide ? -0.08 : Math.sin(t * 1.6) * 0.04)
+    // far wing
+    const base = out ? 2.5 : asleep ? 2.86 : coil ? -2.05 : dart ? -2.7 : wide ? -2.1 : -1.92
+    const amp = out || asleep ? 0 : coil ? 0.16 : 0.34
+    const wl = out || asleep ? 11 : 17
+    c.save()
+    c.globalAlpha *= 0.86
+    wing(-0.4, -14, base + 0.62 * (out || asleep ? 0 : 1) - beatA * amp, out || asleep ? 0.07 : 0.17, wl * 0.92, 2.1)
+    c.restore()
+    // three-finger tail
+    for (const [k, l] of [[-1, 11.6], [1, 11.6], [0, 14.4]] as const) {
+      const a = Math.PI - 0.28 + k * 0.24 + (out ? 0.1 : Math.sin(t * 3 + k) * 0.03)
+      finger([-7, -8.4, -7 + Math.cos(a) * l, -8.4 + Math.sin(a) * l], 2.5)
+    }
+    // body: breast full and round, narrowing to the tail
+    blob(c, () => {
+      c.moveTo(-9.6, -7.4)
+      c.quadraticCurveTo(-6.4, -15, 1.6, -17.6)
+      c.quadraticCurveTo(8.6, -17, 8.4, -11)
+      c.quadraticCurveTo(6.6, -3.6, -0.8, -3.6)
+      c.quadraticCurveTo(-6.6, -3.8, -9.6, -7.4)
+    }, SAND, shade(SAND_D, 1.5, -1.8))
+    // the coil on the breast runs out along the flank
+    {
+      const p: number[] = [-8.4, -7.6, -4.6, -6]
+      for (let i = 0; i <= 20; i++) {
+        const a = Math.PI * 0.86 - i * 0.56
+        const r = 5 - i * 0.215
+        p.push(1.2 + Math.cos(a) * r, -9.8 + Math.sin(a) * r * 0.94)
+      }
+      hair(c, p, 1.9, 'rgba(120,52,44,0.42)')
+      if (out) for (let k = 0; k < p.length - 4; k += 6) hair(c, p.slice(k, k + 4), 0.95, LINE)
+      else hair(c, p, 0.95, LINE)
+    }
+    // little feet, tucked in flight
+    for (const x of [-1.4, 1.8]) hair(c, out || asleep ? [x, -4, x + 0.6, -hov * 0.9 - 0.4, x + 2.2, -hov * 0.9 - 0.2] : [x, -4, x + 1.2, -2, x - 0.2, -1.2], 0.9, VARN)
+    // head and beak
+    c.save()
+    c.translate(8.6, -17.6)
+    c.rotate(out ? 0.3 : coil ? 0.24 : dart ? -0.06 : 0)
+    const gape = mood === 'angry' ? 0.17 : mood === 'dizzy' ? 0.1 : mood === 'warn' ? 0.05 : 0
+    for (const s of [1, -1]) {
+      const a = s * gape + 0.04
+      const px = Math.cos(a)
+      const py = Math.sin(a)
+      poly(c, [4, s * 1.5, 4 + px * 7, py * 7 + s * 0.9, 4 + px * 15.4, py * 15.4 + s * 0.35, 4 + px * 15.4, py * 15.4 - s * 0.1, 4, -s * 0.2], s < 0 ? SAND : '#c88a58', SAND_D)
+    }
+    if (!out) hair(c, [6, -0.7, 18, 0.2], 0.55, LINE)
+    if (mood === 'dizzy') hair(c, [12, 1, 13.4, 3.4 + Math.sin(t * 10) * 0.4], 1, TONGUE)
+    // stepped crest
+    finger([-3.4, -3.4, -7, -5.6 + Math.sin(t * 3) * 0.3], 1.7)
+    finger([-1.6, -5, -4, -8.4 + Math.sin(t * 3 + 1) * 0.3], 1.7)
+    ell(c, 0, 0, 6.4, 6, SAND, SAND_D)
+    hair(c, [-5, 2.2, -5.2, -1.2, -3.2, -4.2, 0.6, -5, 3.8, -3.6], 0.9, LINE)
+    dab(c, -1.6, 3, 1.4, 0.9, BLUSH)
+    if (fury && !out) dab(c, 1.6, -0.8, 3.7, 3.5, 'rgba(255,240,170,0.5)')
+    eye(c, 1.6, -0.8, 2.8, mood, t)
+    c.restore()
+    // near wing in front of the back, never over the face
+    wing(-3.4, -13, base - (out || asleep ? 0.1 : 0) + beatA * amp, out || asleep ? 0.08 : 0.19, wl, 2.5)
+    if (!out && !asleep) for (const k of [1, 2]) {
+      // the beat leaves two soft arcs
+      const a0 = base + beatA * amp + k * 0.2 * (beatA > 0 ? -1 : 1)
+      const p: number[] = []
+      for (let i = 0; i < 6; i++) p.push(-3.4 + Math.cos(a0 - 0.4 + i * 0.16) * (wl + 1.4), -13 + Math.sin(a0 - 0.4 + i * 0.16) * (wl + 1.4))
+      hair(c, p, 0.8, `rgba(255,240,200,${0.5 - k * 0.16})`)
+    }
+    c.restore()
+    // swept pebbles: drip in the air, ring when it splits, streaks behind the leap
+    for (let k = 0; k < 4; k++) {
+      const u = (t * 0.7 + k / 4) % 1
+      if (!asleep) dab(c, -9 + k * 5.6, -6 + u * 5.4, 0.8 - u * 0.3, 0.6 - u * 0.2, k % 2 ? VARN : SAND)
+    }
+    if (split) for (let k = 0; k < 9; k++) {
+      const a = t * 3.6 + (k * Math.PI * 2) / 9
+      ell(c, Math.cos(a) * 19, -13 + Math.sin(a) * 12, 1, 0.8, k % 2 ? VARN : '#fff0c4')
+    }
+    if (dart) for (let k = 0; k < 3; k++) hair(c, [-20 - k * 2, -16 + k * 4.6, -30 - k * 2, -17 + k * 4.6], 1, `rgba(255,236,190,${(0.75 - k * 0.2).toFixed(2)})`)
+    if (wide) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) hair(c, [s * (20 + k * 2.4), -20 + k, s * (21.6 + k * 2.4), -12, s * (20 + k * 2.4), -4 - k], 1, `rgba(255,238,180,${(0.75 - k * 0.22).toFixed(2)})`)
+    aura(c, mood, t, 4, -28 + hov, 16, -13 + hov)
+  },
+  // The Mud Volcano: one of Gobustan's cold grey cones got up on two mud feet: a wet crater for a hat, slow bubbles, runs of fresh mud over a
+  // crackled skin, stubby dripping arms. It swells before it rains mud, stamps for the quake; in the rage the gas at its mouth catches fire;
+  // worn out, the bubbling stops and it dries pale and cracked
+  baku: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const rain = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
+    const lift = on('crush', 'warn') || on('quake', 'warn')
+    const slam = on('crush', 'attack') || on('quake', 'attack')
+    const MUD = out ? '#b8b0a4' : fury ? '#8a7274' : '#8c8a94'
+    const MUD_D = '#34303e'
+    const WET = out ? '#a89e92' : fury ? '#6c5054' : '#66646f'
+    const PALE = out ? '#e2d8c4' : '#c4c2c4'
+    const st = b.state === 'move' ? Math.sin(t * 6) : 0
+    const swell = rain ? 1.1 + Math.sin(t * 16) * 0.02 : lift ? 1.08 : slam ? 0.84 : out ? 0.88 : 1 + Math.sin(t * 2.2) * 0.018
+    const wide = 2 - swell
+    // splashed foot of wet mud
+    ell(c, 0, -0.7, 17.5 * wide, 1.6, WET)
+    for (const s of [-1, 1]) {
+      const lf = Math.max(0, st * s) * 2
+      ell(c, s * 7.4 + 0.8, -2 - lf, 5, 2.6, MUD, MUD_D)
+      for (const k of [-1.8, 0.4, 2.6]) dab(c, s * 7.4 + 1 + k, -1 - lf, 0.8, 0.5, WET)
+    }
+    c.save()
+    c.translate(0, -1.4 - Math.abs(st) * 0.5)
+    c.scale(wide, swell)
+    /** a lump of an arm with a drip at its end */
+    const arm = (s: number, hx: number, hy: number) => {
+      const sx = s * 10.4
+      hair(c, [sx, -10.6, (sx + hx) / 2 + s * 1.2, (-10 + hy) / 2 + 1, hx, hy], 5.8, MUD_D)
+      hair(c, [sx, -10.6, (sx + hx) / 2 + s * 1.2, (-10 + hy) / 2 + 1, hx, hy], 4.7, MUD)
+      ell(c, hx, hy, 3.4, 3.1, MUD, MUD_D)
+      const u = (t * 0.7 + (s > 0 ? 0.4 : 0)) % 1
+      if (!out) dab(c, hx + s * 0.8, hy + 2.6 + u * 2.6, 0.9 - u * 0.4, 1.3 - u * 0.4, WET)
+    }
+    const w = Math.sin(t * 2.4) * 0.7
+    if (rain) arm(-1, -15.6, -21 + w)
+    else if (lift) arm(-1, -16.4, -15 + w)
+    else if (out) arm(-1, -14.4, -3.6)
+    else arm(-1, -15, -7.4 - st * 1.6 + w)
+    const cone = () => {
+      c.moveTo(-15.4, 0)
+      c.quadraticCurveTo(-13.4, -7, -9.4, -14)
+      c.quadraticCurveTo(-7.4, -20, -7.6, -24.6)
+      c.lineTo(7.6, -24.6)
+      c.quadraticCurveTo(7.6, -19, 9.8, -13.6)
+      c.quadraticCurveTo(13.6, -6.6, 15.4, 0)
+      c.quadraticCurveTo(0, 1.6, -15.4, 0)
+    }
+    blob(c, cone, MUD, shade(MUD_D, 2.6, -2))
+    // old flows: soft ledges, a crackled skin that opens when it dries
+    for (const [y, r] of [[-19.6, 7.2], [-3.4, 13]] as const) hair(c, [-r, y, -r * 0.4, y + 1.5, r * 0.4, y + 1.4, r, y - 0.2], 0.9, 'rgba(52,44,64,0.26)')
+    const crack = out ? 'rgba(60,44,50,0.75)' : 'rgba(52,44,64,0.34)'
+    for (const p of [[-12, -2.6, -9.4, -5.6, -10.4, -8.6], [-9.4, -5.6, -6.8, -4.6], [11.4, -3, 9.8, -6.6, 10.4, -9], [9.8, -6.6, 7.4, -5.2], [-7.4, -17.6, -6, -19.6, -6.6, -21.6]]) hair(c, p, out ? 0.8 : 0.55, crack)
+    if (out) for (const p of [[-5, -3, -3.4, -5.4, 0, -4.6, 2.6, -6], [-8.4, -13, -6.6, -14.6]]) hair(c, p, 0.75, crack)
+    hair(c, [-12.4 * LIT, -4.6, -9.6 * LIT, -10.6, -7.4 * LIT, -16.4], 1.4, 'rgba(255,248,226,0.34)')
+    // fresh runs from the lip
+    if (!out) for (const [x, l, q] of [[-5.4, 7, 1.5], [6, 9.4, 1.7], [0.6, 3, 1.2]] as const) {
+      const g = l + Math.sin(t * 1.3 + x) * 0.8
+      hair(c, [x, -23.4, x + Math.sign(x) * g * 0.16, -23.4 + g], q * 2, WET)
+      dab(c, x + Math.sign(x) * g * 0.16, -23.2 + g, q * 1.25, q * 1.3, WET)
+      dab(c, x + Math.sign(x) * g * 0.16 - 0.5 * LIT, -23.6 + g, 0.45, 0.45, PALE)
+    }
+    // crater: a thick lip, dark throat, the mud pool with its bubbles
+    ell(c, 0, -24.8, 8.8, 3.3, MUD, MUD_D)
+    ell(c, 0, -25.2, 6.9, 2.2, '#3a3440')
+    dab(c, 0, out ? -24.4 : -25, 6.2, 1.6, fury && !out ? '#a84c34' : WET)
+    if (!out) for (let k = 0; k < 4; k++) {
+      const u = (t * (rain ? 1.9 : 0.8) + k * 0.27) % 1
+      const x = [-3.6, 1.2, 4, -0.8][k]
+      const r = 0.7 + u * (rain ? 2.4 : 1.7)
+      if (u < 0.86) {
+        ell(c, x, -25.4 - r * 0.7, r, r, MUD, MUD_D)
+        dab(c, x - r * 0.34 * LIT, -25.8 - r * 0.95, r * 0.28, r * 0.24, '#fbf6ea')
+      } else for (const s of [-1, 0, 1]) dab(c, x + s * 2, -28.4 - (1 - Math.abs(s)) * 1.2, 0.6, 0.6, WET)
+    }
+    if (fury && !out) {
+      flame(c, -2.4, -25.4, 2.4, 7.6, t)
+      flame(c, 2.4, -25.4, 2.8, 9.6, t + 1)
+    }
+    if (rain) for (let k = 0; k < 7; k++) {
+      const u = (t * 1.5 + k / 7) % 1
+      ell(c, (k - 3) * 3.6 * (0.3 + u), -27 - Math.sin(u * Math.PI) * 11, 1.3, 1.5, k % 2 ? MUD : WET, MUD_D)
+    }
+    // face
+    eye(c, -2.6, -13.4, 2.9, mood, t)
+    eye(c, 5, -13.4, 2.9, mood, t)
+    mouth(c, 1.3, -7.6, 2.9, mood, t)
+    if (!out) for (const x of [-6.4, 8.4]) dab(c, x, -9.6, 1.4, 0.8, 'rgba(232,140,120,0.4)')
+    if (rain) arm(1, 15.8, -21 - w)
+    else if (lift) arm(1, 16.6, -15 - w)
+    else if (out) arm(1, 14.8, -3.4)
+    else arm(1, 15.4, -8 + st * 1.6 - w)
+    c.restore()
+    if (slam) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const u = (t * 2.4 + k / 3) % 1
+      dab(c, s * (16 + u * 9), -1 - Math.sin(u * Math.PI) * 6, 1.3 - u * 0.5, 1.2 - u * 0.4, k % 2 ? MUD : WET)
+    }
+    aura(c, mood, t, out ? 6 : 9, -30, 13, -11, -11)
+  },
+  // The Terracotta Sentinel: a clay soldier of the pit: side topknot tied with a ribbon, moustache, plated armour with pale lacing over a
+  // skirted robe, square-toed shoes, specks of the old paint left in the folds. Spear at rest, drawn back for the swing, raised to wake the
+  // little ones; worn out, the clay opens in cracks and crumbs fall
+  sian: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const wind = on('swipe', 'warn')
+    const slash = on('swipe', 'attack')
+    const guard = b.move === 'shield' && (b.state === 'warn' || b.state === 'attack')
+    const call = b.move === 'summon' && (b.state === 'warn' || b.state === 'attack')
+    const CLAY = out ? '#ccb09c' : fury ? '#ec8a58' : '#e09a70'
+    const CLAY_L = out ? '#e4d0bc' : '#f8cca4'
+    const CLAY_D = '#54261f'
+    // slate paint still clings to the plates: the figure stays clear of the amber evening behind it
+    const PLATE = out ? '#8c8490' : fury ? '#5c4468' : '#545a78'
+    const LACE = out ? '#d8c4b0' : '#f6dcb0'
+    const RED = out ? '#b0776c' : '#cc4034'
+    const GREEN = out ? '#8c9c8c' : '#5a9a7c'
+    const st = b.state === 'move' ? Math.sin(t * 6) : 0
+    const sag = out ? 2.6 : guard ? 1.6 : slash ? 1 : 0
+    const bob = Math.sin(t * 2) * 0.3 - Math.abs(st) * 0.7
+    const lean = out ? 0.1 : wind ? -0.09 : slash ? 0.12 : 0
+    // legs: puttees, square shoes
+    for (const s of [-1, 1]) {
+      const lf = Math.max(0, st * s) * 2
+      const x = s * 3.8 + (s > 0 ? st * 1.2 : -st * 1.2)
+      hair(c, [s * 3.4, -9, x, -2.6 - lf], 5, CLAY_D)
+      hair(c, [s * 3.4, -9, x, -2.6 - lf], 4, CLAY)
+      for (const k of [0, 1]) hair(c, [x - 1.9, -5.6 - lf + k * 1.8, x + 1.9, -5 - lf + k * 1.8], 0.6, 'rgba(84,38,31,0.5)')
+      poly(c, [x - 2.8, -2.8 - lf, x + 2.4, -2.8 - lf, x + 5, -1.6 - lf, x + 5, -lf, x - 2.8, -lf], PLATE, CLAY_D)
+    }
+    c.save()
+    c.translate(0, -8 + bob)
+    c.rotate(lean)
+    c.translate(0, 8 + sag)
+    /** bent arm in a wide sleeve, fist at (hx, hy) */
+    const arm = (s: number, ex: number, ey: number, hx: number, hy: number) => {
+      const p = [s * 7, -20.4, ex, ey, hx, hy]
+      hair(c, p, 5.6, CLAY_D)
+      hair(c, p, 4.5, CLAY)
+      hair(c, [s * 7 - 1.2 * LIT, -21, ex - 1.2 * LIT, ey - 0.6], 1, 'rgba(255,226,190,0.4)')
+      hair(c, [ex + (hx - ex) * 0.66 - 1.6, ey + (hy - ey) * 0.66 - 1, ex + (hx - ex) * 0.66 + 1.6, ey + (hy - ey) * 0.66 + 1], 1.4, RED)
+      ell(c, hx, hy, 2.5, 2.4, CLAY_L, CLAY_D)
+    }
+    /** the long spear: shaft, bronze leaf blade, red tassel; pivot at the fist */
+    const spear = (x: number, y: number, a: number, back: number, len: number) => {
+      c.save()
+      c.translate(x, y)
+      c.rotate(a)
+      hair(c, [-back, 0, len, 0], 2, '#4a2820')
+      hair(c, [-back, 0, len, 0], 1.2, '#a86c44')
+      poly(c, [len, -1.4, len + 3, -2.3, len + 8.6, 0, len + 3, 2.3, len, 1.4], '#9cb4a0', '#2e4840')
+      hair(c, [len + 1, -0.2, len + 7, 0], 0.7, '#e2ecd4')
+      for (const k of [-1, 0, 1]) hair(c, [len - 0.6, 0, len - 2.6 + Math.sin(t * 4 + k) * 0.5, 2.4 + k * 0.7], 1, RED)
+      c.restore()
+    }
+    const far = () => {
+      if (call) arm(-1, -11.6, -23, -11, -29)
+      else if (out) arm(-1, -9.8, -13.4, -9.4, -7.4)
+      else if (guard) arm(-1, -9, -16, -3, -14.6)
+      else arm(-1, -10.4, -15 - st, -9.6, -9.6 - st * 1.4)
+    }
+    far()
+    // skirted robe in three folds
+    blob(c, () => {
+      c.moveTo(-7.4, -13)
+      c.lineTo(7.4, -13)
+      c.quadraticCurveTo(9.4, -8, 10.8 + st * 0.5, -4.6)
+      c.quadraticCurveTo(5, -3.2, 0, -4.4)
+      c.quadraticCurveTo(-5, -3.2, -10.8 + st * 0.5, -4.6)
+      c.quadraticCurveTo(-9.4, -8, -7.4, -13)
+    }, CLAY, shade(CLAY_D, 1.7, -1.4))
+    for (const [x0, x1] of [[-4, -5.8], [0, 0.3], [4, 5.8]] as const) hair(c, [x0, -10, x1, -4.8], 0.8, 'rgba(84,38,31,0.42)')
+    hair(c, [-10, -5.4, -5, -4.2, 0, -5.2, 5, -4.2, 10, -5.4], 1.1, GREEN)
+    // armour: rows of overlapping plates, pale laces
+    const coat = () => {
+      c.moveTo(-7.4, -23)
+      c.quadraticCurveTo(0, -24.6, 7.4, -23)
+      c.quadraticCurveTo(9, -16, 8.4, -10.4)
+      c.lineTo(3.4, -9)
+      c.lineTo(0, -7.6)
+      c.lineTo(-3.4, -9)
+      c.lineTo(-8.4, -10.4)
+      c.quadraticCurveTo(-9, -16, -7.4, -23)
+    }
+    blob(c, coat, PLATE, shade(CLAY_D, 1.8, -1.5))
+    c.save()
+    c.beginPath()
+    coat()
+    c.clip()
+    for (let j = 0; j < 5; j++) {
+      const y = -20.4 + j * 2.9
+      hair(c, [-9, y, 9, y], 0.7, 'rgba(50,20,20,0.55)')
+      hair(c, [-9, y + 0.6, 9, y + 0.6], 0.4, 'rgba(255,214,170,0.4)')
+      for (let k = -3; k < 4; k++) {
+        const x = k * 2.8 + (j % 2) * 1.4
+        hair(c, [x, y, x, y + 2.8], 0.45, 'rgba(50,20,20,0.42)')
+        rect(c, x + 0.8, y + 1.1, 1, 0.8, LACE)
+      }
+    }
+    c.restore()
+    // shoulder guards
+    for (const s of [-1, 1]) {
+      blob(c, () => {
+        c.moveTo(s * 5, -23.8)
+        c.quadraticCurveTo(s * 10.4, -23, s * 10.4, -17)
+        c.lineTo(s * 6.4, -16.6)
+        c.quadraticCurveTo(s * 5.6, -20, s * 5, -23.8)
+      }, PLATE, shade(CLAY_D, 1, -1))
+      for (const y of [-21, -18.6]) for (const x of [7, 8.8]) rect(c, s * x - 0.45, y, 0.9, 0.7, LACE)
+    }
+    // scarf
+    hair(c, [-4.6, -23.6, 0, -21.8, 4.6, -23.6], 2.9, CLAY_D)
+    hair(c, [-4.6, -23.8, 0, -22, 4.6, -23.8], 2, RED)
+    // head
+    c.save()
+    c.translate(0.5, -29.4 + sag * 0.4)
+    c.rotate(out ? 0.18 : call ? -0.08 : Math.sin(t * 1.6) * 0.02)
+    // hair, braided back, the topknot leaning to one side
+    ell(c, -0.6, -1.4, 7.5, 7.1, '#7c4536', '#381612')
+    ell(c, 3, -8.6, 3.1, 2.8, '#7c4536', '#381612')
+    hair(c, [0.6, -7.2, 5.4, -6.6], 1.5, RED)
+    hair(c, [5, -6.8, 8.4, -5.4 + Math.sin(t * 3) * 0.6, 9.6, -3.6 + Math.sin(t * 3 + 1) * 0.7], 1.1, RED)
+    hair(c, [1.4 * LIT, -9.8, 3.6 * LIT, -10.4], 0.7, 'rgba(255,214,170,0.55)')
+    blob(c, () => {
+      c.moveTo(-5.6, -3.6)
+      c.quadraticCurveTo(0.6, -6.2, 6.8, -3.4)
+      c.quadraticCurveTo(8.2, 1.6, 5.4, 4.6)
+      c.quadraticCurveTo(1.4, 7.6, -3, 5)
+      c.quadraticCurveTo(-6.6, 1.6, -5.6, -3.6)
+    }, CLAY_L, shade(CLAY, 1.8, -1.6))
+    ell(c, -6, 0.6, 1.5, 2.1, CLAY_L, CLAY_D)
+    for (const k of [-3, -0.4, 2.4]) hair(c, [k, -4.6, k * 0.8 - 0.2, -7.6], 0.5, 'rgba(255,210,170,0.35)')
+    if (fury && !out) for (const x of [-1.6, 4.4]) dab(c, x, -0.4, 3.2, 2.9, 'rgba(255,150,60,0.4)')
+    eye(c, -1.6, -0.4, 2.4, mood, t)
+    eye(c, 4.4, -0.4, 2.4, mood, t)
+    for (const s of [-1, 1]) hair(c, [1.6 + s * 0.5, 2.7, 1.6 + s * 2.6, 2.9, 1.6 + s * 4, 2], 0.9, '#6a3428')
+    mouth(c, 1.6, 4.6, 1.5, mood, t)
+    c.restore()
+    // cracks: a hairline always, wide open when spent, ember light in the rage
+    const cr = out ? '#3a1816' : fury ? '#ffb05a' : 'rgba(58,24,22,0.55)'
+    hair(c, [-6.4, -21.6, -4.4, -19, -5.4, -16.4, -3.2, -14.4], out ? 1 : 0.6, cr)
+    if (out || fury) {
+      hair(c, [6.6, -14.6, 4.4, -12.6, 5.2, -10.4], 0.8, cr)
+      hair(c, [-1, -34.6, -2.2, -32.4, -1, -30.8], 0.7, cr)
+    }
+    // near hand and the spear
+    if (wind) {
+      arm(1, 9, -23.6, 4.4, -26.8)
+      spear(4.4, -26.8, 2.62, 12, 13)
+    } else if (slash) {
+      arm(1, 12, -18.4, 16, -14.8)
+      spear(16, -14.8, 0.2, 17, 8)
+      for (const k of [0, 1, 2]) hair(c, [13 + k * 2, -32 + k * 2, 24 + k, -24 + k, 27 - k, -12, 23 - k, -4 - k], 1.1, `rgba(255,226,180,${(0.8 - k * 0.22).toFixed(2)})`)
+    } else if (call) {
+      arm(1, 11.6, -22, 12.4, -27)
+      spear(12.4, -27 + Math.sin(t * 16) * 0.6, -1.57, 14, 8)
+    } else if (out) {
+      arm(1, 10.6, -14, 13, -8.6)
+      spear(13, -8.6, -0.5, 13, 9)
+    } else {
+      arm(1, 10.8, -16, 12.6, -13.6)
+      spear(12.6, -13.6, -1.5 + Math.sin(t * 2) * 0.02, 12, 17)
+    }
+    c.restore()
+    // crumbs of clay; three wake-up rings on the ground
+    if (out) for (let k = 0; k < 4; k++) {
+      const u = (t * 0.8 + k / 4) % 1
+      ell(c, -8 + k * 5.4, -14 + u * 13.4, 0.9, 0.7, k % 2 ? CLAY : PLATE)
+    }
+    if (call) for (let k = 0; k < 3; k++) {
+      const u = (t * 1.2 + k / 3) % 1
+      hair(c, [-10 - u * 9, -0.6, -6 - u * 9, -1.6 + u, 6 + u * 9, -1.6 + u, 10 + u * 9, -0.6], 0.9, `rgba(255,206,140,${(0.8 * (1 - u)).toFixed(2)})`)
+    }
+    aura(c, mood, t, out ? 9 : 10, -37 + sag, 12, -24, -10)
+  },
+  // The Gold-Leaf Armor: an empty suit from the ninja temple's hidden doors: black lacquer plates laced in indigo, half its skin already gold
+  // leaf, a crescent on the helmet, a whiskered half mask and only two lit eyes in the dark between them. It slips away in a square of leaf,
+  // draws a gilt-guarded sword in the rage; worn out, the leaf peels and the helmet slides over its eyes
+  kanazawa: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const fade = b.move === 'teleport' && (b.state === 'warn' || b.state === 'attack')
+    const split = b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')
+    const wind = on('swipe', 'warn')
+    const slash = on('swipe', 'attack')
+    const GOLD = out ? '#c8b080' : fury ? '#ffc23a' : '#f0c04a'
+    const GOLD_L = out ? '#e4d6b0' : '#fff0b0'
+    const GOLD_D = '#6e4416'
+    const LACQ = out ? '#5a5260' : '#3a3444'
+    const LACQ_D = '#15101c'
+    const CORD = out ? '#8a90a0' : fury ? '#c8383c' : '#3c6a9c'
+    const st = b.state === 'move' ? Math.sin(t * 5.4) : 0
+    const float = out ? 0 : fade ? -1.8 : -0.8 + Math.sin(t * 2.2) * 0.6
+    const sag = out ? 3.2 : slash ? 1.2 : 0
+    // shin guards, sandals: hollow legs that do not quite touch the body
+    for (const s of [-1, 1]) {
+      const lf = Math.max(0, st * s) * 2 + (fade ? 0.8 : 0)
+      const x = s * 4.2
+      poly(c, [x - 2.5, -7.6 - lf, x + 2.5, -7.6 - lf, x + 2, -1.8 - lf, x - 2, -1.8 - lf], s > 0 ? GOLD : LACQ, s > 0 ? GOLD_D : LACQ_D)
+      for (const k of [-0.9, 0.9]) hair(c, [x + k, -7 - lf, x + k * 0.8, -2.4 - lf], 0.6, s > 0 ? GOLD_L : '#6c647c')
+      hair(c, [x - 2.4, -5 - lf, x + 2.4, -5 - lf], 0.9, CORD)
+      poly(c, [x - 2.8, -1.7 - lf, x + 3.4, -1.7 - lf, x + 4.6, -lf, x - 2.8, -lf], LACQ, LACQ_D)
+    }
+    c.save()
+    c.translate(0, float + sag - Math.abs(st) * 0.5)
+    c.rotate(out ? 0.08 : wind ? -0.08 : slash ? 0.1 : 0)
+    /** lacquer sleeve with a gilt back-plate, dark glove */
+    const arm = (s: number, ex: number, ey: number, hx: number, hy: number) => {
+      const p = [s * 8, -19.4, ex, ey, hx, hy]
+      hair(c, p, 4.9, LACQ_D)
+      hair(c, p, 3.8, '#4c5c78')
+      for (const u of [0.24, 0.56]) dab(c, ex + (hx - ex) * u, ey + (hy - ey) * u, 1.5, 1.5, GOLD)
+      ell(c, hx, hy, 2.4, 2.3, LACQ, LACQ_D)
+      dab(c, hx - 0.6 * LIT, hy - 0.8, 0.9, 0.6, GOLD_L)
+    }
+    const katana = (x: number, y: number, a: number) => {
+      c.save()
+      c.translate(x, y)
+      c.rotate(a)
+      hair(c, [-6, 0.6, 0, 0], 2.3, LACQ_D)
+      for (const k of [-5, -3.2, -1.4]) dab(c, k, 0.4, 0.7, 0.6, GOLD)
+      ell(c, 0.8, 0, 1, 2.6, GOLD, GOLD_D)
+      blob(c, () => {
+        c.moveTo(1.6, -1)
+        c.quadraticCurveTo(12, -2.2, 21, 1.6)
+        c.quadraticCurveTo(12, 0.8, 1.6, 1)
+      }, '#e2eaf0', shade('#5a6a80', 0.2, -0.7))
+      hair(c, [3, -0.2, 11, -0.8, 18.6, 0.7], 0.45, '#ffffff')
+      c.restore()
+    }
+    const w = Math.sin(t * 2.2) * 0.8
+    if (split) arm(-1, -11.4, -18, -4, -17.4)
+    else if (fade) arm(-1, -13.4, -17.6, -16.4, -22 + w)
+    else if (out) arm(-1, -10.6, -13, -11, -7)
+    else arm(-1, -11.4, -14.4, -10.6 + st, -9 + w)
+    // skirt plates (kusazuri), swinging apart
+    for (let k = -2; k < 3; k++) {
+      const x = k * 3.6
+      const sw = k * 0.9 + Math.sin(t * 3 + k) * 0.4 + st * 0.7
+      poly(c, [x - 1.8, -11, x + 1.8, -11, x + 2.2 + sw, -4.8, x - 2 + sw, -4.8], k % 2 ? GOLD : LACQ, k % 2 ? GOLD_D : LACQ_D)
+      for (const y of [-9, -6.8]) hair(c, [x - 1.6 + sw * 0.4, y, x + 1.7 + sw * 0.5, y], 0.7, CORD)
+    }
+    // cuirass: lacquer bands, leaf laid over the lit side, indigo lacing
+    const chest = () => {
+      c.moveTo(-7, -21.6)
+      c.quadraticCurveTo(0, -23.4, 7, -21.6)
+      c.quadraticCurveTo(9, -16, 7.6, -10.4)
+      c.quadraticCurveTo(0, -8.6, -7.6, -10.4)
+      c.quadraticCurveTo(-9, -16, -7, -21.6)
+    }
+    blob(c, chest, LACQ, shade(LACQ_D, 1.7, -1.6))
+    c.save()
+    c.beginPath()
+    chest()
+    c.clip()
+    poly(c, out ? [-9, -23, -2, -23, -4, -19, -1.6, -16.4, -5, -13, -9, -14] : [-9, -24, 3.6, -24, 1.6, -20.4, 4.4, -17.6, 1.4, -14.6, 3.4, -11, 0, -8, -9, -8], GOLD)
+    for (const [x, y, q] of [[-5.4, -20, 2.4], [-1.4, -18, 2.6], [-5, -14.6, 2.6], [-1.6, -12.4, 2]] as const) hair(c, [x - q, y, x, y - q * 0.7, x + q, y], 0.5, 'rgba(255,248,200,0.6)')
+    for (let j = 0; j < 4; j++) {
+      const y = -19.4 + j * 2.7
+      hair(c, [-9, y, 0, y + 0.7, 9, y], 0.7, 'rgba(20,12,24,0.6)')
+      for (let k = -3; k < 4; k++) hair(c, [k * 2.3 - 0.5, y - 1.3, k * 2.3 + 0.4, y - 0.4], 0.8, CORD)
+    }
+    c.restore()
+    hair(c, [-7.4, -11, 0, -9.4, 7.4, -11], 1.9, '#7a2430')
+    hair(c, [0.6, -9.6, -0.8, -6.6, 1.2, -5.8], 1.1, '#c84450')
+    // broad shoulder plates
+    for (const s of [-1, 1]) {
+      const q = Math.sin(t * 2.2 + s) * 0.04 + (fade ? 0.16 : 0)
+      c.save()
+      c.translate(s * 6.8, -22)
+      c.rotate(-s * q)
+      const near = s * LIT < 0
+      poly(c, [0, -0.4, s * 5.6, 0.6, s * 6.8, 8, s * 0.6, 8.6], near ? GOLD : LACQ, near ? GOLD_D : LACQ_D)
+      for (const k of [1, 2, 3]) hair(c, [s * 0.5, k * 2.1, s * (5.6 + k * 0.3), k * 2 + 0.2], 0.8, k % 2 ? CORD : near ? GOLD_D : '#6c647c')
+      c.restore()
+    }
+    // the dark in the collar
+    dab(c, 0.4, -23.2, 4.8, 2.4, LACQ_D)
+    // helmet
+    c.save()
+    c.translate(0.6, -28 + (out ? 1.4 : 0))
+    c.rotate(out ? 0.22 : Math.sin(t * 1.7) * 0.025)
+    // neck guard flares wide behind the face
+    for (let k = 0; k < 3; k++) poly(c, [-7.4 - k * 1.2, -1.6 + k * 1.9, 7.4 + k * 1.2, -1.6 + k * 1.9, 8.6 + k * 1.4, 1.2 + k * 1.9, -8.6 - k * 1.4, 1.2 + k * 1.9], k === 1 ? GOLD : LACQ, k === 1 ? GOLD_D : LACQ_D)
+    // nothing inside but night
+    ell(c, 0.6, 0.6, 6.4, 5.4, '#120c1c')
+    const glow = fury ? 'rgba(255,120,60,0.42)' : 'rgba(255,214,110,0.36)'
+    if (!out) for (const x of [-2, 4]) dab(c, x, 0, 3.4, 3, glow)
+    eye(c, -2, 0, 2.3, mood, t, '#ffe9a8')
+    eye(c, 4, 0, 2.3, mood, t, '#ffe9a8')
+    // half mask with silver whiskers
+    blob(c, () => {
+      c.moveTo(-5.2, 2.4)
+      c.quadraticCurveTo(1, 4, 7, 2.4)
+      c.quadraticCurveTo(6.6, 6.6, 3.4, 8)
+      c.quadraticCurveTo(0.8, 9, -1.8, 8)
+      c.quadraticCurveTo(-5, 6.4, -5.2, 2.4)
+    }, out ? '#8c5a5c' : '#a8343a', shade('#3a1018', 1, -1))
+    for (const s of [-1, 1]) hair(c, [1 + s * 0.7, 4, 1 + s * 3, 3.9, 1 + s * 5, 5.4], 1, '#f0ece4')
+    mouth(c, 1, 6, 1.7, mood, t, '#2a0c14')
+    // bowl: ridged, leaf on the lit half
+    blob(c, () => {
+      c.moveTo(-8.2, -1.6)
+      c.quadraticCurveTo(-8.4, -9.4, 0.2, -10)
+      c.quadraticCurveTo(8.6, -9.6, 8.4, -1.6)
+      c.quadraticCurveTo(0, -4.4, -8.2, -1.6)
+    }, LACQ, shade(LACQ_D, 1.6, -1.2))
+    if (!out) poly(c, [-7.4, -3, -7, -6.6, -4, -9, 0, -9.7, 1.6, -7.4, 0, -5.6, 1, -3.9, -3.4, -3.6], GOLD)
+    for (const k of [-5, -2.4, 0.2, 2.8, 5.4]) hair(c, [k, -3.4 - (1 - Math.abs(k) / 9) * 0.8, k * 0.5, -9.5], 0.5, k < 0 && !out ? GOLD_D : '#7c748c')
+    blob(c, () => {
+      c.moveTo(-8.8, -1)
+      c.quadraticCurveTo(0.6, -5.4, 10, -1)
+      c.quadraticCurveTo(0.8, -2.8, -8.8, -1)
+    }, GOLD, shade(GOLD_D, 0.4, -0.6))
+    // crescent crest
+    blob(c, () => {
+      c.moveTo(-6.4, -12.6)
+      c.quadraticCurveTo(-4.6, -5, 0.8, -4.4)
+      c.quadraticCurveTo(6.2, -5, 8, -12.6)
+      c.quadraticCurveTo(5, -7.6, 0.8, -7.2)
+      c.quadraticCurveTo(-3.4, -7.6, -6.4, -12.6)
+    }, GOLD_L, shade(GOLD, 0.8, -0.9))
+    dab(c, 0.8, -5.8, 1.2, 1.2, '#c84450')
+    c.restore()
+    if (wind) {
+      arm(1, 10, -22, 5.4, -25.6)
+      katana(5.4, -25.6, -2.5)
+    } else if (slash) {
+      arm(1, 12.4, -17.4, 14.8, -13)
+      katana(14.8, -13, 0.36)
+      for (const k of [0, 1, 2]) hair(c, [11 + k * 2, -33 + k * 2, 24 + k, -25 + k, 28 - k, -13, 24 - k, -3 - k], 1.1, `rgba(255,232,150,${(0.85 - k * 0.24).toFixed(2)})`)
+    } else if (split) arm(1, 11.6, -18, 5, -16.4)
+    else if (fade) arm(1, 13.6, -17.6, 16.8, -22 - w)
+    else if (out) arm(1, 11, -13, 12, -6.6)
+    else {
+      arm(1, 11.8, -14.8, 11.4 - st, -10 - w)
+      if (fury) katana(11.4 - st, -10 - w, 0.8)
+    }
+    c.restore()
+    // loose squares of leaf: a slow drift, a whirl for the hidden door, a shower when it peels
+    const n = fade || split ? 12 : out ? 7 : fury ? 6 : 4
+    for (let k = 0; k < n; k++) {
+      let x: number
+      let y: number
+      if (fade || split) {
+        const a = t * 4.4 + (k * Math.PI * 2) / n
+        x = Math.cos(a) * (15 + (k % 3) * 2)
+        y = -16 + Math.sin(a) * 15
+      } else {
+        const u = frac(t * (out ? 0.6 : 0.3) + k * 0.37)
+        x = -13 + frac(k * 0.618) * 27 + Math.sin(u * 7 + k) * 1.8
+        y = -30 + u * 29
+      }
+      const f = Math.sin(t * 5 + k * 1.7)
+      poly(c, [x - 1.2, y - 0.9 * f, x + 0.8, y - 1.2, x + 1.3, y + 0.8 * f, x - 0.8, y + 1.2], f > 0 ? GOLD_L : GOLD)
+    }
+    aura(c, mood, t, out ? 10 : 11, -35 + sag, 12, -21, -11)
+  },
+  // The Nine-Colored Deer: stepped down from the cave painting: a slim cream deer in the mural's soft line, nine mineral colours in its spots,
+  // coral-branched pale antlers, a long ribbon that streams like the painted clouds. It bows before the leap, stretches out in the air, lifts
+  // its head to call the light, rings itself in colour to split; worn out, the pigments fade to dust and it lies down on folded legs
+  dunhuang: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
+    const fury = !!b.furious
+    const bow = on('lunge', 'warn')
+    const leap = on('lunge', 'attack')
+    const split = b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')
+    const call = b.move === 'squeeze' && (b.state === 'warn' || b.state === 'attack')
+    const FUR = out ? '#d8d0c8' : fury ? '#fff0d0' : '#fbf0dc'
+    const FUR_D = '#6a4a54'
+    const FAR = out ? '#b8aeac' : '#d8c4b4'
+    const HORN = out ? '#c0b4a4' : '#f0d490'
+    const HORN_D = '#7a5230'
+    const NINE = ['#2cb09a', '#2f62b8', '#d8483c', '#f0b03c', '#8a5cb0', '#e8829a', '#5cb8dc', '#e87a34', '#7cb04a']
+    const pig = (k: number) => (out ? ['#a8b0a8', '#a4a8b4', '#bca4a0'][k % 3] : NINE[k % 9])
+    const st = b.state === 'move' ? t * 7 : 0
+    const walk = b.state === 'move'
+    const dy = out ? 6.4 : bow ? 2.6 : leap ? -1.6 : Math.sin(t * 2) * 0.3
+    // ribbon behind: two streaming bands
+    const ribbon = (x0: number, y0: number, len: number, ph: number, col: string, wd: number) => {
+      const p: number[] = []
+      for (let i = 0; i < 9; i++) {
+        const u = i / 8
+        p.push(x0 - u * len, y0 + Math.sin(t * 3 + ph - u * 5) * (1 + u * 2.6) - u * (out ? -4 : leap ? 1 : 5))
+      }
+      hair(c, p, wd + 0.9, FUR_D)
+      hair(c, p, wd, col)
+      hair(c, p.slice(0, 14), wd * 0.3, 'rgba(255,250,226,0.6)')
+    }
+    c.save()
+    c.translate(0, dy)
+    ribbon(4, -21, 21, 0, pig(0), 1.7)
+    ribbon(3, -19.6, 17, 1.7, pig(2), 1.5)
+    /** slim leg from hip (x, y): knee and gilded hoof; the foot stays on the ground whatever the body does */
+    const leg = (x: number, k: number, far: boolean) => {
+      const col = far ? FAR : FUR
+      let kx = x + 0.6
+      let ky = -5.4
+      let fx = x
+      let fy = -dy
+      if (out) {
+        kx = x + (x > 0 ? 4.6 : 4)
+        ky = -5.6
+        fx = x - 1
+        fy = -dy + 0.2
+      } else if (leap) {
+        kx = x + (x > 0 ? 5.4 : -4)
+        ky = x > 0 ? -9 : -6.4
+        fx = x + (x > 0 ? 9.6 : -9.6)
+        fy = x > 0 ? -4.6 : -3
+      } else if (bow) {
+        kx = x + (x > 0 ? 2.6 : -1.6)
+        ky = -4
+      } else if (walk) {
+        const s = Math.sin(st + k)
+        fx = x + s * 3
+        fy = -dy - Math.max(0, Math.cos(st + k)) * 2.4
+        kx = x + s * 1.2 + 1
+      } else if (call && x > 0 && !far) {
+        kx = x + 3.4
+        ky = -8.4
+        fx = x + 2.6
+        fy = -4.4
+      }
+      hair(c, [x, -10, kx, ky], 3.7, FUR_D)
+      hair(c, [kx, ky, fx, fy - 1.2], 2.7, FUR_D)
+      hair(c, [x, -10, kx, ky], 2.8, col)
+      hair(c, [kx, ky, fx, fy - 1.2], 1.8, col)
+      poly(c, [fx - 1.3, fy - 1.9, fx + 1, fy - 1.9, fx + 1.9, fy, fx - 1.3, fy], HORN, HORN_D)
+      dab(c, kx, ky, 0.8, 0.8, pig(k > 2 ? 3 : 1))
+    }
+    leg(-6.4, 3.4, true)
+    leg(7, 0.4, true)
+    // short tail
+    blob(c, () => {
+      c.moveTo(-10.4, -15)
+      c.quadraticCurveTo(-15, -17.4 + Math.sin(t * 4) * 0.8, -14.6, -12.4 + Math.sin(t * 4) * 0.6)
+      c.quadraticCurveTo(-12, -11.6, -10.4, -12.6)
+    }, FUR, shade(FUR_D, 0.6, -0.8))
+    // body: deep chest, tucked waist
+    const body = () => {
+      c.moveTo(-11, -14.6)
+      c.quadraticCurveTo(-9, -18.8, -2, -17.4)
+      c.quadraticCurveTo(4, -17.6, 8.4, -20)
+      c.quadraticCurveTo(12.6, -16.4, 10.6, -11)
+      c.quadraticCurveTo(7.6, -7.4, 2, -9)
+      c.quadraticCurveTo(-3, -10, -7, -8.2)
+      c.quadraticCurveTo(-11.8, -9.6, -11, -14.6)
+    }
+    blob(c, body, FUR, shade('#c89c8c', 1.4, -2.2))
+    // the nine colours: painted spots, each with a pale heart
+    const S9 = [[-8.4, -14.4, 1.5], [-5.4, -11.6, 1.3], [-4.6, -15.4, 1.6], [-1.4, -12.8, 1.4], [0.4, -15.8, 1.3], [2.8, -12, 1.5], [4.6, -15.6, 1.6], [7.4, -12.4, 1.4], [8.4, -16.4, 1.3]] as const
+    S9.forEach(([x, y, r], k) => {
+      const q = r * (fury && !out ? 1.12 + Math.sin(t * 6 + k) * 0.1 : 1)
+      dab(c, x, y, q, q * 0.92, pig(k))
+      dab(c, x - 0.3 * LIT, y - 0.3, q * 0.36, q * 0.32, out ? '#dcd8d0' : '#fff6da')
+    })
+    leg(-8, 0, false)
+    leg(6, 3.6, false)
+    // neck
+    const hx = out ? 15.6 : bow ? 16.4 : leap ? 17.4 : call ? 10.6 : 12.4
+    const hy = out ? -17 : bow ? -18.4 : leap ? -24.6 : call ? -31.6 : -28.4 + Math.sin(t * 2) * 0.4
+    const neck = () => {
+      c.moveTo(4.4, -18.4)
+      c.quadraticCurveTo((4 + hx) / 2 - 1.4, (-20 + hy) / 2 - 1, hx - 3.4, hy - 1)
+      c.lineTo(hx + 1, hy + 3)
+      c.quadraticCurveTo((12 + hx) / 2 + 0.8, (-14 + hy) / 2 + 1.6, 11, -13)
+    }
+    blob(c, neck, FUR, shade('#c89c8c', 1.1, -0.8))
+    // collar: a bead string with a red tassel
+    {
+      const x = 5 + (hx - 5) * 0.4
+      const y = -17 + (hy + 17) * 0.4
+      hair(c, [x - 2.8, y - 1.4, x + 0.4, y + 1.4, x + 3.4, y + 1.2], 1.7, pig(2))
+      for (const k of [-1.8, 0.2, 2.2]) dab(c, x + k, y + (k < 0 ? 0 : 1.3), 0.6, 0.6, HORN)
+      hair(c, [x + 1.6, y + 2, x + 1.4 + Math.sin(t * 3) * 0.5, y + 5], 1.2, pig(2))
+    }
+    // head
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(out ? 0.4 : bow ? 0.3 : leap ? -0.12 : call ? -0.34 : Math.sin(t * 1.5) * 0.03)
+    const antler = (x: number, y: number, k: number, a: number, col: string) => {
+      c.save()
+      c.translate(x, y)
+      c.scale(k, k)
+      c.rotate(a)
+      const B: number[][] = [[0, 0, -2.4, -4.6, -1.8, -9.6, -4.4, -14], [-2.4, -4.4, -6, -7, -6.8, -10.4], [-1.9, -8.6, 1.8, -11.4, 1.8, -14.6], [-1, -2.6, 2.4, -4.8, 3.6, -8]]
+      for (const p of B) hair(c, p, 2.3, HORN_D)
+      for (const p of B) hair(c, p, 1.4, col)
+      for (const [q, r] of [[-4.4, -14], [-6.8, -10.4], [1.8, -14.6], [3.6, -8]]) dab(c, q, r, 1.1, 1.1, out ? '#d8d0c0' : '#fff4d0')
+      c.restore()
+    }
+    antler(0.4, -4, 0.86, 0.34, out ? '#aca090' : '#d8b478')
+    // ears
+    blob(c, () => {
+      c.moveTo(-3, -3)
+      c.quadraticCurveTo(-8.4, -5.6 + (out ? 3 : 0), -9, -2.6 + (out ? 4 : 0) + Math.sin(t * 5) * 0.3)
+      c.quadraticCurveTo(-6, -0.4, -3, -0.6)
+    }, FUR, shade(FUR_D, 0.6, -0.8))
+    hair(c, [-4, -2, -7.2, -3 + (out ? 3.4 : 0)], 1, '#e8a09c')
+    blob(c, () => {
+      c.moveTo(-4.4, -1.4)
+      c.quadraticCurveTo(-3.4, -5.8, 1.6, -5.4)
+      c.quadraticCurveTo(5.6, -4.4, 7.4, -0.6)
+      c.quadraticCurveTo(9.6, 1, 8.6, 3)
+      c.quadraticCurveTo(6, 4.8, 2, 4.2)
+      c.quadraticCurveTo(-4, 4.2, -4.4, -1.4)
+    }, FUR, shade('#c89c8c', 1, -1.3))
+    antler(-1.6, -4.6, 0.96, -0.06, HORN)
+    dab(c, 8, 0.8, 1.2, 0.9, '#7a4650')
+    // painted forehead jewel and cheek
+    dab(c, 3.2, -4, 0.9, 1.1, pig(2))
+    dab(c, 0, 2, 1.5, 0.9, out ? 'rgba(200,170,170,0.4)' : BLUSH)
+    if (fury && !out) dab(c, 2, -0.8, 3.8, 3.4, 'rgba(255,214,120,0.5)')
+    eye(c, 2, -0.8, 2.6, mood, t)
+    mouth(c, 6.4, 2.8, 1.2, mood, t)
+    c.restore()
+    c.restore()
+    // the pigments: a ring for the split, light above the raised head, streaks behind the leap, dust when spent
+    if (split) for (let k = 0; k < 9; k++) {
+      const a = t * 3.4 + (k * Math.PI * 2) / 9
+      ell(c, Math.cos(a) * 20, -16 + Math.sin(a) * 15, 1.6, 1.6, NINE[k])
+      dab(c, Math.cos(a) * 20 - 0.4, -16.5 + Math.sin(a) * 15, 0.5, 0.5, '#fff8e0')
+    }
+    if (call) for (let k = 0; k < 9; k++) {
+      const u = (t * 0.9 + k / 9) % 1
+      const s = k % 2 ? 1 : -1
+      dab(c, 6 + s * (4 + u * 17), -44 + u * 16 + (k % 3) * 2, 1.2 * (1 - u * 0.4), 1.2 * (1 - u * 0.4), NINE[k])
+    }
+    if (leap) for (let k = 0; k < 5; k++) hair(c, [-14 - k * 1.6, -21 + k * 3.4, -26 - k * 1.4, -20 + k * 3.4], 1.1, NINE[k * 2 % 9])
+    if (out) for (let k = 0; k < 6; k++) {
+      const u = (t * 0.5 + k / 6) % 1
+      dab(c, -10 + k * 4, -9 - u * 9, 0.9 * (1 - u * 0.5), 0.9 * (1 - u * 0.5), NINE[k])
+    }
+    aura(c, mood, t, out ? 13 : 9, out ? -20 : -37, 19, out ? -9 : -27)
+  },
 }
 
 /** yerden çıkarken toprak değil sıcak su kabaran şehirler */

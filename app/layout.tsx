@@ -5,6 +5,7 @@ import PwaRegister from '@/components/PwaRegister'
 import Spotlight from '@/components/Spotlight'
 import Telemetry from '@/components/Telemetry'
 import { gameDescription } from '@/lib/game-description'
+import { langWaitScript } from '@/lib/langWait'
 import { IS_APP, SITE } from '@/lib/site'
 import './globals.css'
 
@@ -51,8 +52,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" className={`${title.variable} ${body.variable}`}>
+    <html lang="tr" className={`${title.variable} ${body.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: langWaitScript }} />
         {/* iOS durum çubuğunun altı düz renk: Safari oraya kayan içeriği bulanıklaştırmasın */}
         <div className="status-cover" aria-hidden />
         <NativeShell>{children}</NativeShell>

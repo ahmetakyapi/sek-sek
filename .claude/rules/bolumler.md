@@ -44,6 +44,9 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 
 `â` terazi kefesi (aynı satırda ikişer ikişer eş) · `û` `Û` nefes bacasının sol / sağ yüzü (21 Aralık 2026; aşağıda "Tasarım tuzakları").
 
+`à` ters yerçekimi kapısı · `ò` küçülme kapısı · `ó` fare deliği · `Ó` yaprak köprü · `í` `Í` kırmızı (+) / mavi (−) kutup kapısı · `ì` `Ì` kırmızı (+) / mavi (−) mıknatıs taşı · `á` yankı plakası · `Á` yankı kapısı ·
+`ô` kum saati · `ê` `Ê` hafıza taşı (gerçek, sahte) (22 Aralık 2026; aşağıda "Tasarım tuzakları").
+
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
 ## Katmanlar ve sıra
@@ -491,6 +494,33 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   bulmacada kapı genelde kendi panosundan uzaktadır: ikinci panoyu birinci kapıdan, birinci panonun o kapıya uzaklığından daha uzağa koy (yoksa kapı ikinciye bağlanır). Kapı tepeye dek. Eksik bulmacayı `tasarim-denetim` ve `tests/mechanicsCan.test.ts` söyler.
   **Çözücü:** 32 sütun yakındaki bulmacanın ilerlemesi (0-4) ve açık kapı durum sayılır: çanların olduğu odada arama ~4 katına çıkar; parçada bir, haritada en çok 3 bulmaca. Pano okunmadan deneyerek de çözülür (3 çanda en çok birkaç
   deneme): asıl zorluğu çanlara ulaşma yolundan kur (nöbet taşı, halat, ritim). `challenge.ts`: `é É` zamanlama karosu, `ß Š ø` engel sayılır.
+- **Hâl kapıları ve altı yeni mekanik (22 Aralık 2026; `game/haller.ts` sabitler, `sim.ts`, çizim `hallerDraw.ts`; `tests/mechanicsHaller.test.ts`).** Bitişik kapı karoları (önce dikey sütun, tek satırsa yatay şerit)
+  tek kapıdır; gövde ortası girince bir kez işler, çıkıp yeniden girince yine işler. Kapı atlanamasın: geçidin bütün yüksekliğini (zeminden tavana) kapla. Duvarın içine ya da bayrağın üstüne kapı koyma.
+  - `à` **ters yerçekimi:** geçen tavana düşer; kapı her **girişte** çevirir (çıkıp yeniden giren düzelir), bu yüzden ters yürüyüş isteniyorsa altta en az 10 karo diken olur; tavanda koşu, zıplama (aşağı doğru), dash, baca yerdekiyle birebir aynı ölçüde, harita baş aşağı okunur. Ters yürüyenin zemini taşın **altıdır**: orada `v` diken gibidir, `^` da öldürür.
+    Tek yönlü tahta, platform, sandık, halat, su, yay ters yürüyeni taşımaz; plakaya basamaz (`_` ve `á`). Üstü açık yerde göğe düşüp kaybolur: ters bölgenin üstü hep taş tavan, tavan boşluğu = çukur (en çok 3 karo).
+    Bölge ikinci `à` ile biter. **Ters bölgeye bayrak koyma** (bayraktan hep düz doğulur). Kapıdan sonra 3-4 karo güvenli iniş; düşülen yer görünür olsun.
+  - `ò` **küçülme:** gövde 12×14 → 8×9. Küçük: 1 karoluk `ó` deliğinden geçer, `Ó` yaprakta yürür, yavaş düşer; zıplayış **2,3 karo** (büyük 3,2), düz mesafe aynı (4 / dash'le 6,5); plakaya basamaz (`_` ve `á`). Delikte büyünmez.
+    `ó` büyük için duvardır (kısa kesintisiz tünel, 1 satır; ağzında zemin aynı satırda). `Ó` büyüğü hiç taşımaz: düşünce ölmesin istiyorsan altını geri dönüşlü yap. Bayrak boyu saklar. Soru: hangi iş büyük, hangi iş küçükken? Büyüme kapısı ulaşılır yerde.
+  - `í Í` **kutup**, `ì Ì` **mıknatıs taşı:** aynı işaret iter, zıt işaret çeker. Taş, kendi sütununda yukarı ve aşağı 6 karo etkiler, araya giren katı keser. Aynı kutup zemindeyse yolcu taşın üstünden **5 karo** yukarıda (ayak) asılı kalır ve yanlara yürür;
+    zıt kutup tavandaysa altına yapışıp koşar (taşın altı 6 karo içinden çeker; Aşağı bırakır). Zıt kutup zeminde ağırlaştırır (alçak zıplar), aynı kutup tavanda aşağı iter. Kutup bir sonraki kutup kapısına dek sürer, bayrakta saklanır: kapıdan önce mıknatıssız
+    çözüm olmasın, yanlış kutupla ölünce doğru kapıya dönülebilsin. Alan boyunca tavanla mıknatıs arası ≥ 7 satır. Asılıyken zıplanmaz; alandan çıkınca düşer. Bir geçişte 8-14 mıknatıs taşı yeter, araya 2-3 karoluk kutup değişimi koy.
+    Havadaki kutup kapısı ikinci alanın ilk sütununda durur (bir sütun önce olursa yolcu eski taşa çekilir). Yanıltıcı kapının gerisinde rengi geri veren kapı olsun, yoksa kapandır.
+    Tavan mıknatısının hemen altına ritim kalkanı koyma: asılı yolcunun üstüne kapanmaz, bulmaca atlanır (Cenevre).
+  - `á` **yankı plakası**, `Á` **yankı kapısı:** plakada ne kadar durulursa kapı **2,4 sn sonra o kadar** açık kalır. Kapı en yakın plakaya bağlanır. Plakadan kapıya yol **1,2-2,2 sn** (12-20 karo düz koşu, arada bir engel) olsun; gereken bekleme 0,8-2 sn.
+    Bekleme kendiliğinden zorunlu olmaz: kapıya yaslanıp bekleyen de geçer. "Önce bekle sonra koş" isteniyorsa kapının önü çukur kıyısı olsun, durulacak yer kalmasın (Pisa). Plakadan sonra geniş düz zemin çözücüyü patlatır: hemen ardına çukur ya da kapı koy. İki plaka-iki kapı: ilkinin yankısı çalarken ikincisine basılır. Kapı tepeye dek (üstüne `#`), içinde biri varken kapanmaz. Büyük ve düz yolcu ister.
+  - Kum saatini yalnız ritim kalkanı açıkken varılan yere koy: kalkan kapalıyken de alınabiliyorsa çözücünün durum sayısı üç dört katına çıkar (Cenevre: 3997 → 1113 açılım).
+  - Gelgit gölünde tek kum saati ya gereksiz ya haksız kalır: araları ~3 sn yüzme olan iki saat koy (Dunhuang, Hilal Gölü). "Saat gerekli mi" denemesini (saati silip çözdür) birkaç evrede yap; tek evre yanıltır.
+  - İki yankı kapısının arasındaki hafıza taşından düşen kapana kısılır: altta geri dönüş yolu bırak; kuru zemin ezberi atlatır, alçak su atlatmaz (Kanazawa). Çekiç `Y` hafıza taşında durmaz, üstüne koyma.
+  - `verify-enemies` botu izinde boyu tutmaz: aynı noktadan hem büyük hem küçük geçen yolda şaşırır, yolları ayır (Bakü).
+  - Yankı ve mıknatıs (Şian'da ölçüldü): üstünden atlanabilen yankı plakasında `verify-enemies` botu kapıda bekler, geri dönmez; plakanın üstüne 2 karo boşluklu alçak çatı koy. Plaka çukurun son karosundaysa arama çok küçülür (900+ → 47 açılım).
+    Sola giden bacağa yankı ya da ritim koyma (çözücü sağa öncelik verir, patlar). Gövdenin ortası mıknatısı geçince itilmez: son karodaki plakaya yanlış renk de basar, mıknatısı plakanın bir karo ötesine uzat.
+  - Bayrağın kutusu 2 karo yüksektir ve üstünden atlanabilir; atlanmaması gereken bayrağı 2 karoluk geçide koy. Mıknatıslı köprünün son kapısı köprü ucuna dek uzansın, altında taş ayak olsun (Houston).
+  - `ô` **kum saati:** dünya **3 sn** durur (platform, ritim, sarkaç, ok, düşman, gelgit, çatlak taş; yankı ve hafıza saati de); 9 sn sonra yeniden dolar. 3 sn ≈ 18 karo koşu. Kullanım: hareketli platformu doğru yerde dondurup basamak yapmak, çatlak taşlarda koşmak, kapanan nefes bacasını açık tutmak.
+    Havada alınır, düşünmeden alınmasın (yolun 1-2 karo üstünde ya da yanında dursun). Çevresinde dönünce yeniden dolmasını beklemek güvenli olsun.
+  - `ê` `Ê` **hafıza taşı:** ikisi aynı görünür; 6 sn'de bir ilk **1,3 sn** yalnız `ê` parlar. `Ê` taşımaz; içinden geçilince kırık görünür (ölünce de hatırlanır), basılan `ê` yanık kalır. Bütün diziyi gösteren güvenli bir bekleme yeri şart (ekrana sığsın: en çok 20 sütun). Nazca'dan: masaüstünde kadraj ~23x14 karo, yolcunun önünde 13-14 sütun (dik telefonda 9-10); daha uzun dizinin sonu ortadaki gerçek taştan okunmalı, dizi bakış yerinin en çok 5 satır altında olsun. Bilinen iki sağlam nokta arası en az 9 karo; yukarı dash 4 satır, uçurtmadan bırakış 11 karo atlatır. Taşları söküp yeniden çözdür: hâlâ geçiliyorsa kestirme vardır.
+    Dizide 3-6 seçim; `ê`'ler arası normal zıplayış ölçüsünde (≤3 boşluk). `Ê`'nin altı güvenli bir çukursa öğretir, dikense sınar: ilkinde güvenli çukur.
+  - **Çözücü:** boy, yön, kutup ve yankı kaydı durumun parçasıdır; parçada bir yankı çifti, bir kum saati, en çok iki tür hâl kapısı; aynı 20 sütunda yankı + ritim + platform üçü birden olmasın. Çözücü sahteyi bilir, oyuncu bilmez: hafıza dizisinin adilliğini sen denetle.
+    `challenge.ts`: `à Á ê Ê ì Ì ô Ó` zamanlama, `á ò ó í Í` engel sayılır.
 - Yeni lejant: `i` ıslak taş (kaygan), `p` itilen sandık (çözücü sandık konumunu da durum sayar: az ve yerel kullan).
   Sandığı yalnız ona doğru yürüyüp o yöne basan iter (`pushIx`): buzda kayarak, rüzgârla, bantla değen ya da yaslanıp duran
   itmez. Bayrak alınınca sandıkların o anki yeri saklanır (`Crate.rx/ry`, anlık görüntüde de): ölünce ve suya düşünce oraya

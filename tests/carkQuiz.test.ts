@@ -5,7 +5,10 @@ import { ruleFits, type DailyRule } from '../lib/extras'
 import { RULE_ART } from '../components/RuleArt'
 import { CARK_PAID, CARK_RULES, CARK_SLICES, carkCities, carkCoins, carkLeft, carkReward, carkSeed, cleanCark, mergeCark, spinCark, spinMark, winMark } from '../lib/cark'
 import { QUIZ_MIN, QUIZ_PRIZE, QUIZ_SIZE, cleanQuiz, draftCity, makeQuiz, markQuiz, mergeQuiz, quizCoins, quizInfo, quizPoints, quizPrompt } from '../lib/quiz'
+import { loadEnglish } from '../lib/english'
 import { cleanIncoming, defaultSave, mergeSaves } from '../lib/storage'
+
+await loadEnglish()
 
 const fold = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i')
 const rw = (r: DailyRule) => carkReward(RULE_ART[r].heat)

@@ -1,7 +1,6 @@
 'use client'
 
 import { cityThumb } from '@/game/paintings'
-import dynamic from 'next/dynamic'
 import { InGameNavContext, type InGameNav } from '@/components/InGameNav'
 import Link from 'next/link'
 import { ProfileLink } from '@/components/ProfileLink'
@@ -22,41 +21,36 @@ import SyncStatus from '@/components/SyncStatus'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
 import { ActionIcon, ItemIcon, Key, keyNames, KeyHints, MenuIcon, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
-import About from '@/components/About'
-import Bestiary from '@/components/Bestiary'
+import { About, Bestiary, CarkScreen, ChainEnd, ChainSetup, Coop, CoopEnd, CoopSetup, DailyEnd, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, GorevlerHub, KumEnd, KumSetup, KupaEnd, KupaSetup, MapGallery, ModesHub, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, warmScreens } from '@/components/lazyScreens'
 import Defter, { RUSH_NEEDS } from '@/components/Defter'
 import { recommend } from '@/lib/modeHints'
 import CityScores, { CityScoreChip } from '@/components/CityScores'
 import HeroPicker from '@/components/HeroPicker'
 import ScoreBoard, { Board } from '@/components/ScoreBoard'
-import Race from '@/components/Race'
 import { PlusEnd, PlusHub, plusToday, type PlusResult } from '@/components/DailyPlus'
 import { gunlukParkur } from '@/game/gunlukParkur'
 import { PLUS_HEAD, PLUS_MODES, PLUS_NAME, dailyGauntlet, harvestScore, isParkur, plusOpen, twistScore, type PlusMode } from '@/lib/dailyPlus'
-import { DNF, DailyEnd, DuelEnd, DuelSetup, DuelTurn, ModesHub, RuleSetup, duelLevel, duelTerms, type DailyResult, type DuelSetupValue } from '@/components/Modes'
+import type { DailyResult } from '@/components/Modes'
+import { DNF, duelLevel, duelTerms, type DuelSetupValue } from '@/lib/duel'
 import { ChallengeEnd, ChallengeList, MedalTrack, nextChallenge, type ChallengeResult } from '@/components/Challenges'
 import BookEnding from '@/components/BookEnding'
 import { BookMapScreen } from '@/components/BookMap'
-import { TournamentEnd, TournamentHub, type TournamentResult } from '@/components/Tournament'
-import { EventHub } from '@/components/Etkinlik'
-import { GorevlerHub } from '@/components/Gorevler'
+import type { TournamentResult } from '@/components/Tournament'
 import { applyRun, dealKey, dealRefund, eventFor, markEvent, mondayOf, rewardCoins, rewardScarves, seasonPoints, taskBoard, tierOf, vitrinFor, type Deal, type RunReport, type TaskDone } from '@/lib/gorevler'
 import { CalmSetup, GezginHub } from '@/components/FunModes'
-import { ChainEnd, ChainSetup, type ChainResult } from '@/components/Chain'
-import { KumEnd, KumSetup, type KumResult } from '@/components/KumSaati'
-import { KupaEnd, KupaSetup, regionLegs, type KupaResult } from '@/components/Kupa'
+import type { ChainResult } from '@/components/Chain'
+import type { KumResult } from '@/components/KumSaati'
+import type { KupaResult } from '@/components/Kupa'
+import { regionLegs } from '@/lib/kupaLegs'
 import { REGIONS, isKupaRecord, kupaDone, kupaMark, kupaMedal, kupaNext, kupaTally, startKupa as newKupa, type KupaRun, type RegionId } from '@/lib/kupa'
-import { CarkScreen } from '@/components/Cark'
-import { QuizScreen } from '@/components/Quiz'
 import { RULE_ART } from '@/components/RuleArt'
 import { carkCities, carkCoins, carkLeft, spinMark, winMark } from '@/lib/cark'
 import { QUIZ_MIN, draftCity, markQuiz, quizCoins } from '@/lib/quiz'
-import { StorySetup, StoryTalk, TalkPrompt, npcKey } from '@/components/StoryMode'
-import { talkOf } from '@/game/stories'
+import { TalkPrompt, npcKey } from '@/components/TalkPrompt'
+import { STORY_KEYS } from '@/game/stories/keys'
 import { ASK_BIT, GIFT_BIT, MET_BIT, mark as markStory } from '@/lib/storyRules'
 import Ending from '@/components/Ending'
 import MirrorList from '@/components/Mirror'
-import Shop from '@/components/Shop'
 import { CUSTOM_KEY, lookKey, normalizeLook, optionsFor, type Axis } from '@/game/looks'
 import { customLocksNeeded, customLocksPrice } from '@/lib/wardrobe'
 import { bundleStatus, kitParts, partKey, setOutfit, toOutfit } from '@/game/sets'
@@ -64,14 +58,14 @@ import { ACCESSORIES, HEROES, NO_KIT, earned, kitKey, ownedKey, walletOf, type A
 import { mirrorLevel } from '@/game/mirror'
 import { customLevel, decodeMap } from '@/lib/customLevel'
 import type { BookId, LevelDef, Npc } from '@/game/types'
-import { LangProvider, characterFor, localize, makeT, storyFor, useLang, useT } from '@/lib/i18n'
+import { LangProvider, characterFor, localize, makeT, storyFor, useLang, useLoadedLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
 import { RankTag } from '@/components/RankTag'
 import { invalidateRanks } from '@/lib/listRanks'
 import { LevelComplete, type RunResult as Result } from '@/components/LevelComplete'
 import { CITY_FILTERS, CityStats, FilterHint, cityMatches, type CityFilter } from '@/components/CityList'
 import { MedalBadge, SectionTitle, SetRow, SetSection, Overlay, displayName, fitName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
-import { Sound } from '@/game/audio'
+import { sfxName, Sound } from '@/game/audio'
 import { CHARACTERS, CHARACTER_IDS, heroOpen, playableHero, type CharacterId } from '@/game/characters'
 import NewHero from '@/components/NewHero'
 
@@ -80,7 +74,8 @@ const byHero = <T,>(f: (h: Hero) => T) => Object.fromEntries(HEROES.map((h) => [
 import { InputManager, keyLabel, normalizeDuo, normalizeKeys } from '@/game/input'
 import PhotoMode from '@/components/PhotoMode'
 import KeyRemap, { DuoRemap } from '@/components/KeyRemap'
-import Coop, { CoopEnd, CoopSetup, coopKey, type CoopPlan, type CoopResult } from '@/components/Coop'
+import type { CoopPlan, CoopResult } from '@/components/Coop'
+import { coopKey } from '@/lib/coopKey'
 import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/ustalar'
 import { BOSSES } from '@/game/boss'
@@ -110,10 +105,6 @@ import { isKumRecord, kumCourse, kumDone, kumLeft, kumMark, kumNext, kumOver, ku
 import { chainBroken, chainCourses, chainDeath, chainDone, chainMark, chainNext, isChainRecord, startChain as newChain, type ChainRun, type ChainTier } from '@/lib/chain'
 import { markFall, markMeet, markWin, memoOf } from '@/lib/bossMemory'
 import { adoptable, clearProgress, cloudPart, defaultSave, formatSec, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, writeSave, betterRush, parseSaveText, SAVE_KEY, type Player, type Save } from '@/lib/storage'
-
-// düzenleyici ve galeri büyük: oyunun ilk yüklemesine girmesin, ekran açılınca yüklenir
-const Editor = dynamic(() => import('@/components/Editor'), { ssr: false })
-const MapGallery = dynamic(() => import('@/components/MapGallery'), { ssr: false })
 
 /** zorluk rozeti: metin ve ton birlikte değişir */
 const DIFF_TONE: Record<string, string> = {
@@ -277,6 +268,13 @@ const RELEASE_NOTES: Record<string, [string, string][]> = {
     ['Boss’lara İki Yeni Hamle', 'İkizler’de üçe ayrılır, gerçeğini yerdeki gölgesinden tanı; Kıskaç’ta iki uçtan ışık perdesi yürür.'],
     ['Hacimli Yolcular', 'Yolcular dönerken derinliğiyle döner, bacada duvardan duvara parkur yapar; ön yüzleri, şapkaları ve mağaza resimleri yeniden çizildi.'],
     ['Daha Belirgin Oyun', 'Arka plan geri çekildi; yolcu, zemin ve engeller her şehirde daha kolay seçilir.'],
+  ],
+  pisa: [
+    ['On Yeni Dünya', 'Avrupa’da Pisa, Nürnberg ve Cenevre; Amerika’da Houston, Uyuni ve Nazca; Asya’da Bakü, Şian, Kanazawa ve Dunhuang. Hepsi Çok Zor.'],
+    ['Altı Yeni Yetenek', 'Tavanda koş, küçülüp fare deliğinden geç, mıknatısla süzül, kendi yankınla kapı aç, dünyayı üç saniye durdur, doğru taşları aklında tut.'],
+    ['Yakınlaşan Haritalar', 'Defter haritaları yakınlaşır ve sürüklenir, adlar üst üste binmez. Yatay telefonda da harita var.'],
+    ['Yeniden Çizilen Yolcular', 'Yüz, saç ve giysi önden de yandan da aynı özenle çizilir; dönüşler ve koşu daha akıcı.'],
+    ['Daha Hızlı Oyun', 'Oyun daha çabuk açılır, kareler daha hafif çizilir; dolu sahnelerde daha az takılır.'],
   ],
 }
 
@@ -518,7 +516,7 @@ export default function Game() {
   const openBook = (id: BookId) => (setBookId(id), setScreen('book'))
 
   saveRef.current = save
-  const lang = save.lang ?? 'tr'
+  const lang = useLoadedLang(save.lang ?? 'tr')
   const t = makeT(lang)
   const level = localize(ALL_LEVELS[levelIdx], lang)
   // şehir bir yurt dışı defterindeyse defteri ve sırası (Türkiye'de null)
@@ -724,7 +722,8 @@ export default function Game() {
       const active = screenRef.current === 'play' || screenRef.current === 'photo'
       if (!active) {
         lastRaf = 0
-        if (now - lastMenu < 1000 / 30 - 0.8) return
+        // açılış önbellekleri kurulurken her kare bir basamak: ısınma kareye bölündüğü için 30 Hz'de şehir geç görünürdü
+        if (!renderer.warming && now - lastMenu < 1000 / 30 - 0.8) return
         lastMenu = now
       }
       if (active && half && lastRaf) {
@@ -803,7 +802,7 @@ export default function Game() {
         let bitten = false
         for (const e of w.events) {
           renderer.handle(e, w)
-          soundRef.current?.sfx(e.type === 'bossFx' ? `bossFx:${e.what}` : e.type === 'flow' ? `flow:${Math.min(e.n, 12)}` : e.type === 'chimeHit' ? `chimeHit:${e.kind}` : e.type === 'guardFlip' ? `guardFlip:${e.b ? 'b' : 'a'}` : e.type)
+          soundRef.current?.sfx(sfxName(e))
           switch (e.type) {
             case 'collect': {
               tutRef.current.got = true
@@ -1312,7 +1311,7 @@ export default function Game() {
   const storyBits = useCallback(
     (bits: number) => {
       const key = npcKey(ALL_LEVELS[levelRef.current].id, talkRef.current)
-      if (key && talkOf(key)) persist((s) => ({ ...s, story: markStory(s.story, key, bits) }))
+      if (STORY_KEYS.includes(key)) persist((s) => ({ ...s, story: markStory(s.story, key, bits) }))
     },
     [persist],
   )
@@ -3188,11 +3187,13 @@ export default function Game() {
     else void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
   }
 
-  langRef.current = save.lang ?? 'tr'
+  langRef.current = lang
   useEffect(() => {
-    document.documentElement.lang = save.lang ?? 'tr'
-    if (rendererRef.current) rendererRef.current.lang = save.lang ?? 'tr'
-  }, [save.lang, ready])
+    document.documentElement.lang = lang
+    if (rendererRef.current) rendererRef.current.lang = lang
+  }, [lang, ready])
+  // sonradan yüklenen ekranlar ve öbür dil, sayfa boşa çıkınca iner; koşu sürerken beklenir
+  useEffect(() => warmScreens(() => ['play', 'coop', 'race'].includes(screenRef.current)), [])
 
   const showTouch = save.touch === 'on' || (save.touch === 'auto' && coarse)
   touchOnRef.current = showTouch

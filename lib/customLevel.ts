@@ -60,6 +60,8 @@ export const SYMBOLS = [
   'â', 'û', 'Û',
   // guard stones (A, B); bell order: bell, bell gate, clue board (21 Dec 2026)
   'é', 'É', 'ß', 'Š', 'ø',
+  // hâl kapıları (ters yerçekimi, boy, kırmızı ve mavi kutup), fare deliği, yaprak, mıknatıs taşları, yankı plakası ve kapısı, kum saati, hafıza taşları (22 Aralık 2026)
+  'à', 'ò', 'í', 'Í', 'ó', 'Ó', 'ì', 'Ì', 'á', 'Á', 'ô', 'ê', 'Ê',
 ] as const
 /**
  * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,
@@ -120,7 +122,7 @@ export const CITY_CODES = [
   'adana', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon',
   'sivas', 'van', 'erzurum', 'kayseri', 'hatay', 'eskisehir', 'ardahan', 'amasya', 'mugla', 'bayburt',
   'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak',
-  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'sanfrancisco', 'jaipur', 'hongkong', 'chicago', 'reykjavik', 'neworleans', 'singapur', 'edinburgh', 'honolulu', 'kathmandu', 'petra', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'quebec', 'cartagena', 'valparaiso', 'hanoi', 'isfahan', 'dubai', 'floransa', 'salzburg', 'bergen', 'porto', 'montevideo', 'oaxaca', 'vancouver', 'sanghay', 'varanasi', 'taipei', 'stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap',
+  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'sanfrancisco', 'jaipur', 'hongkong', 'chicago', 'reykjavik', 'neworleans', 'singapur', 'edinburgh', 'honolulu', 'kathmandu', 'petra', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'quebec', 'cartagena', 'valparaiso', 'hanoi', 'isfahan', 'dubai', 'floransa', 'salzburg', 'bergen', 'porto', 'montevideo', 'oaxaca', 'vancouver', 'sanghay', 'varanasi', 'taipei', 'stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap', 'pisa', 'nurnberg', 'cenevre', 'houston', 'uyuni', 'nazca', 'baku', 'sian', 'kanazawa', 'dunhuang',
 ] as const satisfies readonly CityKey[]
 
 const V1_SYMBOLS = 25

@@ -159,8 +159,10 @@ describe('binilen araç (- tekne, / tramvay; Avrupa Defteri)', () => {
         expect((car.max + car.w - car.min) / T, where).toBeLessThanOrEqual(VEHICLE.maxRun)
         const row = Math.floor(car.y / T)
         for (let x = car.min / T; x < (car.max + car.w) / T; x++)
-          // nöbet perdesi (é É) hattı bilerek keser: yolcu zıplayarak açar
-          for (const r of [row - 1, row - 2]) if (!/[éÉ]/.test(l.map[r][x])) expect(w.isSolid(x, r), `${where}: (${x}, ${r}) dolu`).toBe(false)
+          // hattı bilerek kesenler: nöbet perdesi (é É, yolcu zıplayarak açar), yankı kapısı (Á, önceden bırakılan yankı açar),
+          // yolda basılan düğmenin kaldırdığı renkli bloklar ([),
+          // fare deliği (ó, yalnız küçülmüş yolcu sığar; üstü katı kalır)
+          for (const r of [row - 1, row - 2]) if (l.map[row - 1][x] !== 'ó' && !/[éÉÁ[]/.test(l.map[r][x])) expect(w.isSolid(x, r), `${where}: (${x}, ${r}) dolu`).toBe(false)
       }
     }
   })

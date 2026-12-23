@@ -33,7 +33,7 @@ eksi kendi dolabında alınanların fiyatıdır (`walletOf(kazanç, owned, yolcu
 tamamı (aksesuarlar + ücretli görünüm seçenekleri, `closetPrice`) alınacak biçimde, oyunun parçasının %80-100'ü (`tests/extras.test.ts` bekler; 21 Kasım 2026: görünüm gelince eski aksesuar fiyatları ~%30 indirildi). Co-op / Düello / Yarış'ta her oyuncu seçtiği karakterin kılığını giyer
 (`Coop` / `Race` `looks`). Yeni aksesuar: `ACCESSORIES` (yuva, fiyat, `for`) + çizim: baş ve yüz parçaları `game/accessoryDraw.ts`
 (`drawHeadItem` / `drawFaceItem`: tek yazım, `HeadFrame` ile hem oyundaki karakter hem portre çizer), sırt parçaları aynı dosyada
-oyun ve portre için ayrı (`drawHeroBack`, `drawPortraitBack`); eski ortak parçalar heroDraw / portraitDraw içinde. Föy:
+oyun ve portre için ayrı (`drawHeroBack`, `drawPortraitBack`); eski ortak parçalar heroDraw içinde. Portre kişiyi `drawHero`'nun ön görünüşüyle çizer (22 Aralık 2026), ayrı portre yüzü yok. Föy:
 `node scripts/art/accessories.cjs`. `seals` verilen aksesuar parayla alınmaz, o kadar Usta Mührüyle açılır (Altın Defne Tacı: 10).
 Yolcu (Uktun / Memo) şehir kartında seçilir; molada değişirse onayla şehrin başına dönülür (yalnız düz şehir koşusunda, `plainRun`).
 
@@ -45,7 +45,7 @@ kendi değeriyse varsayılan görünüm, eski kayıt bozulmaz); bulutla (`CLOUD_
 bilinmeyeni düşürür, `clearProgress` siler. **Görünüm kombinle gezer**: `Kit.look` (kitOf birleştirir), bu yüzden `acc` / `accessory` geçen her yer (oyun, eş, portre,
 profil) otomatik uyar; `kitKey` görünümü de içerir. `normalizeLook` aynı içeriği aynı nesneye tekilleştirir: `resolveSkin` (heroDraw) kimlik karşılaştırmasıyla önbellekler, kare başına nesne ayrılmaz.
 Sahiplik `owned['uktun:hs:topuz']` (`lookKey`, `hasLook`; fiyatı 0 olan herkesin), cüzdan `walletOf` hepsini sayar, satın alma `Game.tsx` `buyLook`. Saç parçalarının
-tek yazımı `game/hairDraw.ts` (arka saç ve topuz, `HeadFrame` ile oyun ve portre); ön saç biçimleri ve kazıma heroDraw / portraitDraw içinde; desen `drawPattern`; ifade
+tek yazımı `game/hairDraw.ts` (arka saç ve topuz, `HeadFrame` ile oyun ve portre); ön saç biçimleri ve kazıma heroDraw içinde; desen `drawPattern`; ifade
 göz / kaş / ağız heroDraw ve portraitDraw'da. Yeni seçenek: `LOOK_AXES` + (saç / renk ise) ilgili tablo + çizim, sonra föy `node scripts/art/looks.cjs [çıktı.png] [sac|renk|ifade|durus|kosu|taban]`.
 Yeni aksesuarlar: Uktun kedikulak, tavsan, yildizgoz, kanat; Memo melon, kask, vizor, jet.
 **Duruşlar** `game/stance.ts` (saf poz kodu, tampona yazar): `idlePose` = taban duruş (rahat, eller belde, kollar bağlı, eller cepte; "bakınır" ve "esneyip durur" aynı tabana
@@ -58,8 +58,8 @@ kalkışta daha çok uzama, tepede yuvarlaklaşma. Mağaza önizlemesi `demoPose
 **360° önizleme (26 Kasım 2026).** `components/HeroTurntable.tsx`: sürükle, ←/→ (çeyrek tur), Döndür; dört görüş (yan sağ, ön, yan sol,
 arka) arasında hacimli dönüş + kısa çapraz geçiş (14 Aralık 2026, kullanıcı: önizleme de kâğıt gibi dönmesin): yan görüş komşusuna
 yaklaştıkça oyundaki `drawHero` `yaw`'ıyla üç çeyreğe döner (öne dönerken göğüs bize, arkaya dönerken sırt; `YAW_SQUEEZE` %22 daralma),
-ön ve arka görüş geçişte yalnız %20 daralır (`FRONT_SQUEEZE`); eskiden bütün gövde %62'ye eziliyordu. İki görüş yalnız ortada üst üste biner. Önden ve arkadan tam boy çizim yalnız Mağaza
-içindir: `game/heroTurn.ts` `drawHeroTurn`; yüz portrenin parçalarından (`portraitDraw.ts` `drawTurnHead`), sırt eşyası oyundaki yan
+ön ve arka görüş geçişte yalnız %20 daralır (`FRONT_SQUEEZE`); eskiden bütün gövde %62'ye eziliyordu. İki görüş yalnız ortada üst üste biner. Önden tam boy çizim
+oyundaki `drawHero`'dur (yüz yandakiyle aynı kod); arkadan çizim yalnız Mağaza içindir: `game/heroTurn.ts` `drawHeroRear`, sırt eşyası oyundaki yan
 çizimden (`heroDraw.ts` `drawBackGear`). Oyundaki karakter yan görünüşte kalır, yalnız yön değiştirirken bir an önden görünür (`.claude/rules/cizim.md` "Dönüş hacimlidir"). Yeni aksesuar ya da görünüm eklerken dört görüşte de bak.
 Karakter galerisinde yazısız orijinal çizim indirilir. Mağazada saç, atkı ve satın alınan parçalar canlı çizimle gösterilir.
 Portrelerin ilk karesi önbellekte (`components/Portrait.tsx`): sekme geçişinde boş kare yok.
@@ -68,7 +68,7 @@ Portrelerin ilk karesi önbellekte (`components/Portrait.tsx`): sekme geçişind
 taşıyordu. Şimdi `COVERS_HEAD` başlıklar için `game/hairDraw.ts` `hatSeat(id, ön saç, arka saç, yan mı)` saç hacminden bir oturuş verir
 (`SEAT_FRONT` / `SEAT_SIDE` / `SEAT_BACK_*` saçın genişliği; `k` büyütme, `dx/dy` kayma, `line` saçın kırpıldığı hat): başlık `seatHat` ile
 (orta, kenar) çevresinde büyür, saç `clipUnderHat` ile hattın üstünde kırpılır, tepe topuzu ve yüksek kuyruk ensede alçak topuza / kuyruğa
-döner (`drawHairBack(..., hat)`, portre `hairBehind`, dönen önizlemenin arka görüşü). Kenarlı ya da yana yatık başlıkta taç tabanı kenardan
+döner (`drawHairBack(..., hat)`, dönen önizlemenin arka görüşü). Kenarlı ya da yana yatık başlıkta taç tabanı kenardan
 aşağıdadır: `FIT` başlığa özgü kenar, yarıçap, hat ve eğimi yazar (yazılmazsa `FIT_DEFAULT`; 21 Aralık 2026). Oyun, portre, dönen önizleme aynı tabloyu kullanır.
 Yeni başlık ya da saç eklerken föye bak: `node scripts/art/hats.cjs [çıktı] [--yan|--portre] [--yakin] [--kilik=a,b] [--baslik=x,y]`.
 
@@ -93,7 +93,7 @@ Sekmeler iki sıra: Dolabım · Setler · Vitrin · Baş · Yüz · Sırt / Atk�
   boşaltılan yuva geri gelmez), `cleanOutfits` (`cleanIncoming`), `clearProgress` siler.
 - **Yeni ürünler:** aksesuar Yüzücü Bonesi, Balıkçı Şapkası, Kervancı Sarığı, Dalış Maskesi, Can Simidi (ortak); Pullu Alın Bandı, Çiçek Yanak Boyası, Güneş Şemsiyesi
   (Uktun); Keçe Külah, Kervan Peçesi, Kervan Feneri (Memo). Saç stili Afro, Uzun Düz, Yüksek At Kuyruğu, Taç Örgü, Kazıma Topuz, Kıvırcık At Kuyruğu, Dağınık Uzun
-  (yeni arka saçlar `straight`, `afro`, `hightail`, `crown`: `hairDraw.ts`, portre `hairBehind`, döner sahne `backHairMass`/`backTail`); Küt Kesim, Çift Topuz,
+  (yeni arka saçlar `straight`, `afro`, `hightail`, `crown`: `hairDraw.ts`, döner sahne `backHairMass`/`backTail`); Küt Kesim, Çift Topuz,
   Dalgalı Uzun, Kazıma, Yan Tarama, Kısa Dalgalı artık iki yolcuda (Örgü, İki Yandan Örgü, Yan Örgü Uktun'da; Omuz Saçı Memo'da: Uktun'un kendi saçıyla aynı).
   Altı saç rengi, altı ücretli kıyafet rengi (1 parça), desen Kilim, Baklava Dilimi, Gökkuşağı (`drawPattern`).
 - **Vitrin kaymaz:** `dealRefund` geçmiş günlerin vitrinini yeniden hesaplar; sonradan eklenen öğe `since` (ve eskiden tek yolcuya özgüyse `wasFor`) taşır,

@@ -40,7 +40,7 @@ export interface HatSeat {
 }
 
 /** saçın başlık hattındaki yarı genişliği: önden [yarı genişlik, orta], yandan yarı genişlik */
-const SEAT_FRONT: Record<Front | 'parted', readonly [number, number]> = {
+const SEAT_FRONT: Record<Front, readonly [number, number]> = {
   fringe: [15, -0.4],
   quiff: [14.7, 0.4],
   short: [14.5, -0.1],
@@ -49,10 +49,9 @@ const SEAT_FRONT: Record<Front | 'parted', readonly [number, number]> = {
   messy: [14.5, -0.1],
   side: [14.9, 0.2],
   wave: [14.5, -0.1],
-  parted: [13.8, 0],
 }
 const SEAT_BACK_FRONT: Partial<Record<Back, number>> = { bob: 15.6, afro: 16.4, straight: 15.2, wavy: 15.2, long: 15 }
-const SEAT_SIDE: Record<Front | 'parted', number> = { fringe: 17.9, quiff: 17.6, short: 17.4, curly: 17.9, buzz: 16.9, messy: 17.6, side: 17.6, wave: 17.6, parted: 17.4 }
+const SEAT_SIDE: Record<Front, number> = { fringe: 17.9, quiff: 17.6, short: 17.4, curly: 17.9, buzz: 16.9, messy: 17.6, side: 17.6, wave: 17.6 }
 const SEAT_BACK_SIDE: Partial<Record<Back, number>> = { bob: 18.2, afro: 19, long: 18, straight: 18, wavy: 18 }
 
 /** alt kenarın ortası başta nereye iner (b, göz hattından aşağı +): önden kaşın hemen üstü, yandan alın ile kulak arası */
@@ -78,7 +77,7 @@ const FIT: Partial<Record<AccessoryId, readonly [Fit, Fit]>> = {
   fes: [{ edge: -1.9, r: 13.3, line: -2.6 }, { edge: -2.1, r: 13.5, line: -3, tilt: -0.14, rot: 0, dy: 0.4 }],
   bere: [{ edge: 3.7, r: 15.5, line: 3.4 }, { edge: 0.8, r: 17.4, line: 0.2, tilt: -0.13, rot: 0, dy: 1 }],
   hasir: [{ edge: 3.9, r: 12.4, line: -0.2, dy: 1 }, { edge: 4, r: 12.6, line: -0.4, tilt: -0.1, rot: -0.04, dy: 1 }],
-  bandana: [{ edge: 5, r: 11.4, line: 3.4, tilt: -0.23, dy: 0.6 }, { edge: 5, r: 14, line: 3.6, tilt: -0.19, c: 3.4, rot: 0 }],
+  bandana: [{ edge: 5.6, r: 12.6, line: 3.8, dy: 0.6 }, { edge: 5, r: 14, line: 3.6, tilt: -0.19, c: 3.4, rot: 0 }],
   kovboy: [{ edge: 5, r: 11, line: 0.6, dy: 1.1 }, { edge: 5, r: 11, line: 0.6, c: 2.2, dy: 1.4 }],
   asci: [{ edge: 1.2, r: 12 }, { edge: 1.2, r: 12, line: 0.2, c: 1.2 }],
   melon: [{ edge: 4.9, r: 11.4, line: 2, dy: 0.6 }, { edge: 4.9, r: 11.4, line: 2, dy: 1 }],
@@ -103,7 +102,7 @@ const FIT_DEFAULT: Fit = { edge: 2, r: 12.4 }
 
 const seats = new Map<string, HatSeat>()
 /** saç biçiminin başlık oturuşu (önbellekte: kare başına nesne ayrılmaz) */
-export function hatSeat(id: AccessoryId, front: Front | 'parted', back: Back, profile: boolean): HatSeat {
+export function hatSeat(id: AccessoryId, front: Front, back: Back, profile: boolean): HatSeat {
   const key = `${id}|${front}|${back}|${profile ? 1 : 0}`
   let v = seats.get(key)
   if (v) return v
@@ -479,7 +478,7 @@ function drawBuns(c: CanvasRenderingContext2D, H: HeadFrame, an: Anim, tone: Hai
 
 /**
  * Dalgalı uzun saç (profil): başın arkasından sırta dökülür, dış hat dalga dalga, uçlar üç tutam; savruldukça uçlar
- * gecikerek izler. Önden (portre) çizimi portraitDraw `wavyHairBack`.
+ * gecikerek izler. Önden perdeyi heroDraw çizer.
  */
 function drawWavy(c: CanvasRenderingContext2D, H: HeadFrame, an: Anim, tone: HairTones): boolean {
   const g = kit(c, H)

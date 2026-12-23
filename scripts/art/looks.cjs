@@ -25,7 +25,7 @@ const only = process.argv[3] || 'hepsi'
       `export { drawPortrait } from ${JSON.stringify(path.join(root, 'game/portraitDraw'))}\n` +
       `export { idlePose, demoPose, newDemo } from ${JSON.stringify(path.join(root, 'game/stance'))}\n` +
       `export { LOOK_AXES, optionsFor, normalizeLook, COLOR_PRESETS } from ${JSON.stringify(path.join(root, 'game/looks'))}\n` +
-      `export { drawHeroTurn } from ${JSON.stringify(path.join(root, 'game/heroTurn'))}\n`,
+      `export { drawHeroRear } from ${JSON.stringify(path.join(root, 'game/heroTurn'))}\n`,
   )
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'silent' })
   fs.writeFileSync(
@@ -109,7 +109,8 @@ if (sec('don')) heroes.forEach((hero) => {
         const x = 10 + size / 2 + i++ * (size * 0.8)
         c.fillStyle = '#8a95a8'; c.fillRect(x - 40, y + size, 80, 3)
         if (v === 'side') S.drawHero(c, hero, S.POSES.idle, x, y + size, size, false, 0.3, { moving: false, acc })
-        else S.drawHeroTurn(c, hero, v, S.POSES.idle, x, y + size, size, 0.3, { acc })
+        else if (v === 'front') S.drawHero(c, hero, S.POSES.idle, x, y + size, size, false, 0.3, { moving: false, acc, yaw: 1 })
+        else S.drawHeroRear(c, hero, S.POSES.idle, x, y + size, size, 0.3, { acc })
         label(c, n + ' ' + vn, x, y + size + 18, 'center')
       })
     })
@@ -123,7 +124,8 @@ if (only === 'taban') heroes.forEach((hero) => {
   const turned = (v) => (c, y) => sts.forEach((st, i) => {
     const size = 230, x = 10 + size / 2 + i * (size * 0.92)
     c.fillStyle = '#8a95a8'; c.fillRect(x - 40, y + size, 80, 3)
-    S.drawHeroTurn(c, hero, v, idle(st, 0), x, y + size, size, 0.3, {})
+    if (v === 'front') S.drawHero(c, hero, idle(st, 0), x, y + size, size, false, 0.3, { moving: false, yaw: 1 })
+    else S.drawHeroRear(c, hero, idle(st, 0), x, y + size, size, 0.3, {})
     label(c, st + ' ' + v, x, y + size + 18, 'center')
   })
   // üç çeyrek (kapak, döner sahne): oyundaki çizim, yaw ile

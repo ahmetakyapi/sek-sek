@@ -1,7 +1,7 @@
 import { medalFor } from '@/components/medal'
 import { CHALLENGES, RAGE_COURSES } from '@/game/challenges'
 import { LEVELS } from '@/game/levels'
-import { STORY_KEYS } from '@/game/stories'
+import { STORY_KEYS } from '@/game/stories/keys'
 import { POSTCARD_BOOKS, postcardId, postcardProgress } from './bookEnding'
 import { RAGE_RULES, emptyStats, type RageRule } from './extras'
 import type { Save } from './storage'

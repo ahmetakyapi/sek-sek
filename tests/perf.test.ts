@@ -5,9 +5,10 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PIXEL_BUDGET, backingDpr, surfaceLayout } from '../game/render'
-import { fitSurface, FramePressure } from '../game/graphics'
+import { Coverage, fitSurface, FramePressure } from '../game/graphics'
 import { cloudPart, normalizeSave } from '../lib/storage'
-import { driftAt } from '../game/atmosphere'
+import { driftAt, moodOf, warmTint } from '../game/atmosphere'
+import { CITY } from '../game/art'
 import { DashTrail } from '../game/dashTrail'
 import { drawEnemy } from '../game/enemyDraw'
 import { TerrainHD } from '../game/terrainDraw'
@@ -267,5 +268,45 @@ describe('şehir başlangıcı donmaz (ilk kare önbellekleri parça parça kuru
     const render = readFileSync('game/render.ts', 'utf8')
     expect(render).toMatch(/warmStep\(\): boolean/)
     expect(render).toMatch(/prevCity === this\.city && prevArt === /)
+  })
+})
+
+describe('tam ekran geçişleri (22 Aralık 2026)', () => {
+  it('arka tamponun dolu yeri: her çizimi kenar payıyla örter, dikdörtgenler örtüşmez, boş kare hiç basmaz', () => {
+    const c = new Coverage()
+    const rects = () => {
+      const out: [number, number, number, number][] = []
+      c.each((x, y, w, h) => out.push([x, y, w, h]))
+      return out
+    }
+    c.reset(358, 204)
+    expect(rects()).toEqual([])
+    const drawn = [[20.4, 100, 40, 60], [50, 90, 30, 20], [300, 150, 90, 80], [-30, 10, 40, 12]]
+    for (const [x, y, w, h] of drawn) c.add(x, y, w, h)
+    const got = rects()
+    for (const [x, y, w, h] of drawn)
+      for (const px of [Math.max(0, x - 1), Math.min(357, x + w + 0.9)])
+        for (const py of [Math.max(0, y - 1), Math.min(203, y + h + 0.9)])
+          expect(got.filter(([a, b, W, H]) => px >= a && px < a + W && py >= b && py < b + H)).toHaveLength(1)
+    // yatayda ayrık: saydam çizim iki kez binmez
+    for (let i = 1; i < got.length; i++) expect(got[i][0]).toBeGreaterThan(got[i - 1][0] + got[i - 1][2])
+    for (const [x, y, w, h] of got) expect(x >= 0 && y >= 0 && x + w <= 358 && y + h <= 204).toBe(true)
+    c.all()
+    expect(rects()).toEqual([[0, 0, 358, 204]])
+    c.reset(358, 204)
+    expect(rects()).toEqual([])
+  })
+
+  it('ılık ton her şehirde soft-light eğrisine yakın kalır (ek tam ekran karışım yok)', () => {
+    const bent = (d: number, s: number) => (s <= 0.5 ? (1 - 2 * s) * d * (d - 1) : (2 * s - 1) * ((d <= 0.25 ? ((16 * d - 12) * d + 4) * d : Math.sqrt(d)) - d))
+    for (const [city, style] of Object.entries(CITY)) {
+      const m = moodOf(style)
+      const [r, g, b, a] = warmTint(m).match(/[\d.]+/g)!.map(Number)
+      const power = 0.12 * (0.6 + 0.4 * m.power)
+      let worst = 0
+      for (let i = 0; i <= 50; i++)
+        for (const [k, c] of [r, g, b].entries()) worst = Math.max(worst, Math.abs(a * (c / 255 - i / 50) - power * bent(i / 50, m.key[k] / 255)) * 255)
+      expect(worst, city).toBeLessThan(6)
+    }
   })
 })

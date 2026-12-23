@@ -54,7 +54,7 @@ function disc(c: C, x: number, y: number, r: number, fill: string) {
 }
 
 /** çan kimliğinin biçimi: 0 daire, 1 kare, 2 üçgen, 3 yıldız (yarıçap r) */
-function markPath(c: C, kind: number, x: number, y: number, r: number) {
+export function markPath(c: C, kind: number, x: number, y: number, r: number) {
   c.beginPath()
   if (kind === 0) c.arc(x, y, r * 0.92, 0, Math.PI * 2)
   else if (kind === 1) c.rect(x - r * 0.82, y - r * 0.82, r * 1.64, r * 1.64)
@@ -92,12 +92,109 @@ function crest(c: C, b: boolean) {
   c.closePath()
 }
 
+/** Xi'an: a clay soldier's face and scaled shoulders; A a bare topknot, B an officer's square cap in the pits' faded blue */
+function clayGuard(c: C, b: boolean, dark: string) {
+  box(c, 0.9, 0.9, 14.2, 14.2, 1.8)
+  c.fillStyle = b ? '#54699a' : '#c07040'
+  c.fill()
+  c.beginPath()
+  c.moveTo(1.4, 15)
+  c.quadraticCurveTo(2, 10.8, 5.4, 10.4)
+  c.lineTo(10.6, 10.4)
+  c.quadraticCurveTo(14, 10.8, 14.6, 15)
+  c.closePath()
+  paint(c, b ? '#344a7c' : '#8c4830', dark, 0.6)
+  c.fillStyle = b ? '#c4d4f4' : '#f8cc94'
+  for (let k = 0; k < 4; k++) c.fillRect(3.6 + k * 2.6, 12.2, 1, 0.9)
+  c.beginPath()
+  c.ellipse(8, 7.4, 3.5, 4, 0, 0, Math.PI * 2)
+  paint(c, b ? '#dce0ec' : '#fad8ae', dark, 0.7)
+  if (b) {
+    // folded officer's crown: hair below, two raised lobes above
+    c.beginPath()
+    c.moveTo(4.4, 5.8)
+    c.quadraticCurveTo(4.8, 3.6, 5.6, 3.2)
+    c.lineTo(5, 1.3)
+    c.quadraticCurveTo(6.8, 0.7, 8, 2)
+    c.quadraticCurveTo(9.2, 0.7, 11, 1.3)
+    c.lineTo(10.4, 3.2)
+    c.quadraticCurveTo(11.2, 3.6, 11.6, 5.8)
+    c.quadraticCurveTo(8, 4.2, 4.4, 5.8)
+    paint(c, '#2c3f6e', dark, 0.6)
+  } else {
+    c.beginPath()
+    c.moveTo(4.4, 6)
+    c.quadraticCurveTo(5, 3, 8, 3)
+    c.quadraticCurveTo(11, 3, 11.6, 6)
+    c.quadraticCurveTo(8, 4.4, 4.4, 6)
+    paint(c, '#6c3424', dark, 0.5)
+    disc(c, 9.4, 2.4, 1.5, '#6c3424')
+  }
+  c.beginPath()
+  for (const q of [6.6, 9.4]) {
+    c.moveTo(q - 0.8, 7.2)
+    c.lineTo(q + 0.8, 7.2)
+  }
+  c.moveTo(6.8, 9.4)
+  c.quadraticCurveTo(8, 10, 9.2, 9.4)
+  c.lineWidth = 0.8
+  c.strokeStyle = dark
+  c.stroke()
+}
+
+/** Baku's fire temple: a soot-dark hearth; A one round orange flame, B three slim blue gas flames */
+function fireGuard(c: C, b: boolean, dark: string) {
+  box(c, 0.9, 0.9, 14.2, 14.2, 1.8)
+  c.fillStyle = b ? '#33406c' : '#6c3630'
+  c.fill()
+  disc(c, 8, 7.8, 6.2, b ? 'rgba(130,200,255,0.3)' : 'rgba(255,176,80,0.34)')
+  const flame = (x: number, w: number, h: number, col: string) => {
+    c.beginPath()
+    c.moveTo(x, 12.6)
+    c.bezierCurveTo(x - w * 1.3, 12.6, x - w * 1.1, 12.6 - h * 0.5, x - w * 0.2, 12.6 - h * 0.7)
+    c.quadraticCurveTo(x + w * 0.1, 12.6 - h * 0.86, x, 12.6 - h)
+    c.quadraticCurveTo(x + w * 1.1, 12.6 - h * 0.7, x + w * 1.05, 12.6 - h * 0.34)
+    c.quadraticCurveTo(x + w, 12.6, x, 12.6)
+    c.closePath()
+    c.fillStyle = col
+    c.fill()
+  }
+  if (b) for (const [x, h] of [[4.4, 7.6], [11.6, 7.6], [8, 10.8]] as const) {
+    flame(x, 1.9, h, '#58b0ff')
+    flame(x, 1.1, h * 0.6, '#f0fbff')
+  } else {
+    flame(8, 4.5, 11.4, '#ff8a2c')
+    flame(8, 3, 8, '#ffc848')
+    flame(8, 1.6, 4.6, '#fffbe0')
+  }
+  box(c, 2.2, 12, 11.6, 2.4, 0.9)
+  paint(c, b ? '#8c9cc4' : '#dc9c68', dark, 0.6)
+}
+
+/** Baku, burnt out: a cold bowl with one grey thread of smoke in the empty frame */
+function coldHearth(c: C) {
+  c.beginPath()
+  c.moveTo(8, 11)
+  c.bezierCurveTo(4.6, 8.8, 11.4, 7, 8, 3)
+  c.lineWidth = 2
+  c.strokeStyle = 'rgba(40,30,44,0.35)'
+  c.stroke()
+  c.lineWidth = 1
+  c.strokeStyle = 'rgba(240,238,240,0.8)'
+  c.stroke()
+  box(c, 4.4, 11.6, 7.2, 1.9, 0.8)
+  paint(c, 'rgba(84,72,86,0.8)', 'rgba(36,26,40,0.8)', 0.5)
+}
+
 /**
  * Nöbet taşı. `solid`: şimdi katı (dolu taş, parlak arma), değilse yalnız köşe köşe çerçeve ve armanın boş hattı.
  * `neon`: Osaka's version, a signboard: same crests and team colours, the solid stone is a lit panel in a dark metal frame.
+ * `clay`: Xi'an's pits, the stone is a clay soldier's bust.
+ * `fire`: Baku's fire temple, the solid stone burns, the empty one smokes.
  * `k` (0..1): son değişimden beri geçen kısa an: dolan taş yerine oturur, boşalan taş solup çerçeveye döner.
  */
-export function drawGuardStone(c: C, x: number, y: number, sc: number, b: boolean, solid: boolean, k: number, neon = false, temple = false) {
+export function drawGuardStone(c: C, x: number, y: number, sc: number, b: boolean, solid: boolean, k: number, style?: 'neon' | 'temple' | 'clay' | 'fire') {
+  const neon = style === 'neon'
   const fill = b ? '#3f5f9c' : '#cf8347'
   const dark = b ? '#1c2b4d' : '#5e3216'
   const light = b ? '#8fb0e6' : '#f4bd84'
@@ -115,12 +212,15 @@ export function drawGuardStone(c: C, x: number, y: number, sc: number, b: boolea
       }
       c.stroke()
     }
-    crest(c, b)
-    c.lineWidth = 0.8
-    c.strokeStyle = light
-    c.globalAlpha = 0.6
-    c.stroke()
-    c.globalAlpha = 1
+    if (style === 'fire') coldHearth(c)
+    else {
+      crest(c, b)
+      c.lineWidth = 0.8
+      c.strokeStyle = light
+      c.globalAlpha = 0.6
+      c.stroke()
+      c.globalAlpha = 1
+    }
   }
   if (solid || k < 1) {
     c.globalAlpha = solid ? 1 : (1 - k) * 0.6
@@ -153,7 +253,8 @@ export function drawGuardStone(c: C, x: number, y: number, sc: number, b: boolea
     c.fillRect(13.6, 2.4, 1.3, 10.5)
     crest(c, b)
     paint(c, neon ? (b ? '#d8f0ff' : '#fff0b8') : CREAM, dark, 0.8)
-    if (temple) {
+    if (style === 'clay') clayGuard(c, b, dark)
+    if (style === 'temple') {
       // Siem Reap: the crest is a face; A a calm deva under a pointed crown, B a scowling asura under a helmet with a crest
       c.beginPath()
       if (b) {
@@ -192,13 +293,16 @@ export function drawGuardStone(c: C, x: number, y: number, sc: number, b: boolea
       }
       c.stroke()
     }
-    // armanın gölgeli yarısı hacim verir
-    c.save()
-    crest(c, b)
-    c.clip()
-    c.fillStyle = b ? `rgba(63,95,156,${neon ? 0.14 : 0.35})` : `rgba(207,131,71,${neon ? 0.14 : 0.38})`
-    c.fillRect(8, 2, 6, 12)
-    c.restore()
+    if (style === 'fire') fireGuard(c, b, dark)
+    else {
+      // armanın gölgeli yarısı hacim verir
+      c.save()
+      crest(c, b)
+      c.clip()
+      c.fillStyle = b ? `rgba(63,95,156,${neon ? 0.14 : 0.35})` : `rgba(207,131,71,${neon ? 0.14 : 0.38})`
+      c.fillRect(8, 2, 6, 12)
+      c.restore()
+    }
     if (solid && k < 1) {
       box(c, 0.3, 0.3, 15.4, 15.4, 2.2)
       c.fillStyle = `rgba(255,250,232,${(0.5 * (1 - k)).toFixed(2)})`

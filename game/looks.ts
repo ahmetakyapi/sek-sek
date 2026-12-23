@@ -2,8 +2,8 @@
  * Görünüm özelleştirmesi (Mağaza): iki yolcunun (Uktun, Memo) her biri için saç stili ve rengi, ten, kıyafet rengi ve deseni,
  * göz rengi, yüz ifadesi, bekleme duruşu ve koşu tarzı. Hepsi yolcu başına kayıtlıdır (`save.looks[yolcu]`, `LookPrefs`);
  * kayıtta yoksa (ya da 'ozgun' / 'duz' ise) yolcunun kendi görünümü çizilir: eski kayıt bozulmaz.
- * Burası saf veridir (çizim yok): seçenekler, fiyatlar, sahiplik ve renk türetme. Çizimi heroDraw.ts (oyun, duruş)
- * ve portraitDraw.ts (portre); saç parçaları hairDraw.ts.
+ * Burası saf veridir (çizim yok): seçenekler, fiyatlar, sahiplik ve renk türetme. Çizimi heroDraw.ts (oyun, duruş,
+ * portre); saç parçaları hairDraw.ts.
  * Sahiplik `owned['uktun:hs:topuz']` (ücretli seçenek); ücretsiz seçenekler herkesin. Fiyatlar parçayla ödenir (accessories.ts walletOf).
  */
 import type { Hero } from './accessories'

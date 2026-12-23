@@ -24,6 +24,19 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   osaka: ['#f2e2b8', '#d8483a'],
   manila: ['#f0506a', '#ffe07a'],
   siemreap: ['#b89468', '#7a8a4a'],
+  // Eğik Çan tunç ses dalgası; Dev Fındıkkıran cevizi; Çiçekli Saat sardunya çiçeği
+  pisa: ['#d8a24a', '#fff0b8'],
+  nurnberg: ['#b07a44', '#f2d49a'],
+  cenevre: ['#ee5a78', '#ffe48a'],
+  // Empty Spacesuit: glowing meteorite; Rusty Locomotive: salt lump with rust; Line Hummingbird: pebble and pale soil
+  houston: ['#6a5a78', '#ffb05a'],
+  uyuni: ['#f6eef4', '#c8583a'],
+  nazca: ['#a8563a', '#fbe0a8'],
+  // Mud Volcano: grey mud clot; Terracotta Sentinel: clay shard; Gold-Leaf Armor: leaf flake; Nine-Colored Deer: malachite and lapis paint
+  baku: ['#74727c', '#d8d2c4'],
+  sian: ['#b4603c', '#f4c084'],
+  kanazawa: ['#f0c44a', '#fff4c0'],
+  dunhuang: ['#2cb09a', '#f4d070'],
   adana: ['#e83a1e', '#ffd86a'],
   zonguldak: ['#2a2630', '#f2a12e'],
   // Yeti kar kütlesi (beyaz, buz mavisi iz); Kum Akrebi kum topu (kızıl kum, altın)
@@ -1175,6 +1188,83 @@ function drawMinion(c: Ctx, city: CityKey, d: number, t: number, fill: string, a
       c.fill()
       eye(1.2, -8.2, 0.7)
       eye(3.2, -8.2, 0.7)
+      break
+    }
+    case 'sian': {
+      // little clay soldier: topknot, plated tunic with pale rivets, a short spear on the shoulder
+      legs('#6a3428', 1.8, 2.8)
+      c.strokeStyle = '#7a4a34'
+      c.lineWidth = 0.9
+      c.beginPath()
+      c.moveTo(-3.6 * d, -1.6)
+      c.lineTo(-3.6 * d, -15)
+      c.stroke()
+      shape(() => {
+        c.moveTo(-3.6 * d, -15)
+        c.lineTo(-4.6 * d, -15)
+        c.lineTo(-3.6 * d, -18)
+        c.lineTo(-2.6 * d, -15)
+        c.closePath()
+      }, '#d8b48c', '#5a2c22')
+      shape(() => {
+        c.moveTo(-2.8, -8.2)
+        c.lineTo(2.8, -8.2)
+        c.lineTo(4.2, -2)
+        c.lineTo(-4.2, -2)
+        c.closePath()
+      }, '#c07850', '#5a2c22')
+      c.strokeStyle = 'rgba(90,40,34,0.5)'
+      c.lineWidth = 0.5
+      c.beginPath()
+      for (const y of [-6.4, -4.4]) {
+        c.moveTo(-3.6, y)
+        c.lineTo(3.6, y)
+      }
+      c.moveTo(0, -8)
+      c.lineTo(0, -2.2)
+      c.stroke()
+      c.fillStyle = '#f0d0a4'
+      for (const [x, y] of [[-1.8, -5.4], [1.8, -5.4], [-2, -3.2], [2, -3.2]]) c.fillRect(x - 0.35, y - 0.35, 0.7, 0.7)
+      shape(() => c.ellipse(0.6 * d, -13.6, 1.7, 1.5, 0, 0, Math.PI * 2), '#8a4a38', '#5a2c22')
+      shape(() => c.ellipse(0, -10.6, 3, 2.9, 0, 0, Math.PI * 2), '#d49468', '#5a2c22')
+      eye(0.4, -10.6, 0.8)
+      eye(2, -10.6, 0.8)
+      break
+    }
+    case 'nurnberg': {
+      // yürüyen ceviz: iki yarım kabuk, dikiş çizgisi, kıvrımlı damar, küçük kırmızı bere, siyah çizmeler
+      legs('#2c2632', 2, 2.4)
+      c.rotate(step * 0.07)
+      shape(() => c.ellipse(0, -6, 5, 4.7, 0, 0, Math.PI * 2), '#c08a50', '#56301c')
+      c.fillStyle = 'rgba(80,40,40,0.24)'
+      c.beginPath()
+      c.ellipse(1.4, -4.2, 3.8, 2.8, 0, 0, Math.PI)
+      c.fill()
+      c.fillStyle = 'rgba(255,232,180,0.6)'
+      c.beginPath()
+      c.ellipse(-2.2, -8.4, 1.6, 0.9, -0.5, 0, Math.PI * 2)
+      c.fill()
+      c.strokeStyle = '#7c4c28'
+      c.lineWidth = 0.7
+      c.beginPath()
+      c.moveTo(-1 * d, -10.6)
+      c.quadraticCurveTo(-2.6 * d, -6, -1 * d, -1.4)
+      c.moveTo(-3 * d, -8.6)
+      c.quadraticCurveTo(-4.4 * d, -7, -3.2 * d, -5.4)
+      c.moveTo(-3.4 * d, -4.4)
+      c.lineTo(-2.4 * d, -3)
+      c.stroke()
+      eye(0.8, -6.8, 1)
+      eye(3.2, -6.8, 1)
+      shape(() => {
+        c.moveTo(-3 * d, -9.8)
+        c.quadraticCurveTo(-1.4 * d, -14.4, 3 * d, -10)
+        c.closePath()
+      }, '#d23c34', '#5a1420')
+      c.fillStyle = '#fbf6ea'
+      c.beginPath()
+      c.arc(-1.4 * d, -13, 1, 0, Math.PI * 2)
+      c.fill()
       break
     }
     case 'ulanbator': {

@@ -25,8 +25,8 @@ export interface YawShape {
 
 /** baş: iki göz (0,24 ve 0,72) ortalanır, yakın kulak ve favori kenara kaçar */
 export const HEAD_SHAPE: YawShape = {
-  from: [-1, -0.62, -0.38, 0.1, 0.24, 0.56, 0.72, 0.9, 1],
-  to: [-1, -0.95, -0.87, -0.44, -0.3, 0, 0.3, 0.68, 1],
+  from: [-1, -0.62, -0.38, 0.05, 0.24, 0.5, 0.72, 0.88, 1],
+  to: [-1, -0.97, -0.9, -0.52, -0.34, 0, 0.34, 0.6, 1],
   top: 10,
   fade: 18,
   back: 0.35,
@@ -71,6 +71,14 @@ export function warpUnit(s: YawShape, u: number): number {
 }
 
 type C = CanvasRenderingContext2D
+
+/** gövdenin `up` birim yukarısındaki yatay kayma: omuzla kalça arasında yay (`bend`, belde tam), kalçanın altında etek savrulması (`hem`) */
+export function spineShift(up: number, bend: number, hem: number): number {
+  if (up <= 0) return hem * Math.min(1.5, -up / 13)
+  const v = up / 28
+  return v >= 1 ? 0 : bend * 4 * v * (1 - v)
+}
+
 /** dönüşüm yığını: en derin iç içe save (şapka, gözlük) 12'yi geçmez; taşarsa büyür */
 class YawCtx {
   private c!: C
@@ -80,6 +88,8 @@ class YawCtx {
   private r = 1
   private k = 0
   private wide = 0
+  private bend = 0
+  private hem = 0
   // çizimin kendi (yerel) uzayından baş/gövde uzayına dönüşüm
   private a = 1
   private b = 0
@@ -95,8 +105,11 @@ class YawCtx {
 
   /**
    * (cx, cy) çevresinde `r` yarı genişlikli hacmi `yaw` kadar döndürerek çizmeye başlar. `wide`: önden bakınca genişleme oranı.
+   * `bend`: omurganın eğrisi, belde en çok, kalçada ve omuzda sıfır; `hem`: bel altındaki kumaşın kayması (`spineShift`).
    */
-  begin(c: C, shape: YawShape, cx: number, cy: number, r: number, yaw: number, wide = 0): C {
+  begin(c: C, shape: YawShape, cx: number, cy: number, r: number, yaw: number, wide = 0, bend = 0, hem = 0): C {
+    this.bend = bend
+    this.hem = hem
     this.c = c
     this.s = shape
     this.cx = cx
@@ -125,7 +138,7 @@ class YawCtx {
   private map(x: number, y: number) {
     const X = this.a * x + this.d * y + this.tx
     const Y = this.b * x + this.e * y + this.ty
-    const dX = this.wx(X, Y) - X
+    const dX = this.wx(X, Y) - X + (this.bend || this.hem ? spineShift(this.cy - Y, this.bend, this.hem) : 0)
     const det = this.a * this.e - this.b * this.d || 1
     this.px = x + (this.e * dX) / det
     this.py = y - (this.b * dX) / det

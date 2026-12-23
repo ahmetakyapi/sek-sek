@@ -124,6 +124,11 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   Dünya defterlerinin zemini (`AtlasArt.tsx` `BookTerrain`, 13 Aralık 2026, kullanıcı: "haritaları da iyileştirelim"): açık denizden
   kıyıya açılan dairesel su degradesi, eski haritaların iki ince kıyı dalgası (mürekkep çizgisi + denizle silinen bant, degrade kullanıcı
   alanında olduğu için iz bırakmaz), kıyı ışığı, kabartma `multiply` .5, karanın iç kıyı gölgesi, gölgeli tepecikler (ışık sol üstten).
+  **Defter haritası yakınlaşır (22 Aralık 2026, kullanıcı: "haritayı da iyileştirelim").** Hesap `components/mapView.ts`'te (saf, `tests/mapView.test.ts`):
+  kadraj bütün durakları gösterir, + / − düğmesi, tekerlek ve iki parmak 4 kata dek yakınlaştırır, yakındayken harita sürüklenir. İşaret, yazı ve
+  çizgi ekranda sabit boydadır (`u`); adlar çakışmadan yerleşir, sığmayan ad yakınlaşınca ya da seçilince açılır: elle etiket yönü yazılmaz.
+  Rotanın yalnız son 4 etabı ve sıradaki 2 bacağı belirgindir, kilitli durak küçük mühürdür. Karanın kesildiği kenar denize erir (`mist`); kutu
+  haritadan genişse fazlalık açık denize düşer (`slack`), düğmeler şehirsiz köşede durur (`corner`): yeni defter bu ikisini de yazar.
   Kâğıt kararması SVG'de değil kutunun kenarında (`Atlas.module.css` `.map::after`): harita oranı kutudan farklıyken sınırda çizgi bırakmaz.
   Her defterde deniz adları (`labels`, `t()` + `ui.en.ts`) ve pusula gülü (`compass`) olur; yerini koyduktan sonra ekran görüntüsünde
   yazının denizde kaldığına bak. Türkiye haritasında kilitli durak boş halka değil, ortası mürekkep noktalı küçük mühürdür (lejantta da).
@@ -164,7 +169,7 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   yolcu (`cover-outlook`) çok ve aynı yöne kayar (CSS `translate`, `transform` animasyonlarıyla çakışmaz). Yolcu ayaklarından nefes alır
   ve atkısıyla canlıdır (çizimin kendisi). Hepsi `prefers-reduced-motion: no-preference` içinde.
 - **Defter ekranı telefonda sayfayı kaydırmaz (Avrupa, Amerika, Asya).** Panel ekran boyunu geçmez; dikeyde harita üstte sabit, şehir
-  kartları kendi alanında kayar; yatay telefonda harita gizlenir, yalnız liste kalır (`ONLY=defteri`). Boyu eninden uzun harita (Amerika)
+  kartları kendi alanında kayar; yatay telefonda harita solda, tek sütun liste sağda durur (22 Aralık 2026; `ONLY=defteri`). Boyu eninden uzun harita (Amerika)
   geniş ekranda solda sabit boyda durur, not ve kartlar sağda (`BookMap.tsx` `portrait`).
 - **Çıkış ve Mağaza ilk bakışta bulunur (11 Aralık 2026, kullanıcı).** Oyun içi HUD'daki Mola düğmesi geniş ekranda "❚❚ Menü"
   yazar. Mola'da "Devam Et"in yanında altın çerçeveli "⌂ Ana Menü" (M), ikisi eşit genişlikte; eylem ızgarası Checkpoint, Baştan Başla, Şehirler,

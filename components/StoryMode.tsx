@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CityPicker } from '@/components/CityPicker'
 import PortraitCard from '@/components/PortraitCard'
 import { PortraitTile } from '@/components/Portrait'
+import { npcKey } from '@/components/TalkPrompt'
 import { Overlay, SectionTitle, displayName, ic } from '@/components/ui'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import type { LevelDef, Npc } from '@/game/types'
@@ -10,11 +11,8 @@ import { STORIES, STORY_KEYS, fill, talkOf, type Hero, type Talk } from '@/game/
 import { localize, useLang, useT } from '@/lib/i18n'
 import { GIFT_BIT, MET_BIT, bondOf, hasAsked, storyStats, type StoryLog } from '@/lib/storyRules'
 
-/** Şehir insanının kayıt anahtarı: Türkçe adı (levels.ts'teki özgün ad); yurt dışı defterlerinin insanları da (ALL_LEVELS) */
-export const npcKey = (levelId: string, i: number) => ALL_LEVELS.find((l) => l.id === levelId)?.npcs[i]?.name ?? ''
-
 /** şehirdeki diyaloglu kişi sayısı ve tanışılanlar */
-export const cityMeet = (levelId: string, story: StoryLog | undefined) => {
+const cityMeet = (levelId: string, story: StoryLog | undefined) => {
   const l = ALL_LEVELS.find((x) => x.id === levelId)
   const names = (l?.npcs ?? []).map((n) => n.name).filter((n) => talkOf(n))
   return { total: names.length, met: names.filter((n) => (story?.[n] ?? 0) & MET_BIT).length, full: names.filter((n) => bondOf(story?.[n]) === 3).length }
@@ -62,17 +60,6 @@ export function StorySetup({ startLevel, open, story, onStart, onBack }: { start
         </button>
       </div>
     </Overlay>
-  )
-}
-
-/** "Konuş" göstergesi: yakındaki kişiye, tuş / dokunma ile */
-export function TalkPrompt({ name, touch, onTalk }: { name: string; touch: boolean; onTalk: () => void }) {
-  const t = useT()
-  return (
-    <button className="pixel-btn primary absolute bottom-[26%] left-1/2 z-30 -translate-x-1/2 whitespace-nowrap px-4 py-2 text-[15px] short:bottom-[22%] short:py-1" onClick={onTalk} aria-label={`${t('Konuş')}: ${name}`}>
-      {touch ? '' : <kbd className="mr-2 border-2 border-ink/50 bg-cream/20 px-1.5 text-[13px]">E</kbd>}
-      {t('Konuş')} · {name}
-    </button>
   )
 }
 

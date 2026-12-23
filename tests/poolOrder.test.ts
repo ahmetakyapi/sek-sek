@@ -27,7 +27,7 @@ describe('seçim havuzu: yeni şehir yayındaki günü kaydırmaz', () => {
     expect(joinMonday('2026-12-21')).toBe('2026-12-28')
     expect(joinMonday('2026-12-26')).toBe('2027-01-04')
     const src = readFileSync('lib/poolOrder.ts', 'utf8')
-    expect(joinPool(src, 'lyon', '2026-12-21')).toContain("'siemreap', 'lyon']],")
+    expect(joinPool(src, 'lyon', '2026-12-21')).toMatch(/\['2026-12-28', \[.*'siemreap',.*, 'lyon'\]\],/)
     expect(joinPool(src, 'lyon', '2027-02-01')).toContain("\n  ['2027-02-08', ['lyon']],\n]\n")
     expect(joinPool(src, 'osaka', '2027-02-01')).toBe(src)
   })

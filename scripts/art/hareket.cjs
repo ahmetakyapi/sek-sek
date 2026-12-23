@@ -6,6 +6,8 @@
  *   node scripts/art/hareket.cjs [çıktı.png] [--kim=lina,memo] [--ne=donus,yavas,dur,zipla] [--sehir=istanbul] [--boy=230] [--kit={"head":"kasket"}]
  *
  * ne: baca (iki duvar arasında üst üste zıplama) · duvar (tek duvarda tırmanış) · donus (tam koşuda sağdan sola) · yavas (dururken dönüş) · dur (koş, bırak, bekle) · zipla (zıpla, in) · dash
+ *     halat (tutun, tırman, bırak) · yuzme (kulaç, durma, yükselme)
+ *     ters (yerçekimi döner: takla, tavanda koşu, geri) · kucuk (küçülür, büyür)
  *     canli (boss ya da düşman dönüşü: --kim=istanbul,rize,ram,hedgehog; şehir kimliği boss'u, tür adı düşmanı seçer)
  *     hamle (boss hamleleri: her satır bir hamle, gerçek `updateBoss` ile işaret → saldırı → yorgunluk → vuruş; --kim=roma,taipei [--hamle=crush,pull])
  *     aci (yaw 0 → 1 → aynalı 0: bütün yolcularda göz, saç, şapka, çanta denetimi)
@@ -26,7 +28,7 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
 ;(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-hareket-'))
   const g = (f) => JSON.stringify(path.join(root, 'game', f))
-  fs.writeFileSync(path.join(dir, 'entry.ts'), `export { Renderer } from ${g('render')}\nexport { World } from ${g('sim')}\nexport { ALL_LEVELS } from ${g('levels')}\nexport { emptyInput } from ${g('types')}\nexport { CHARACTERS } from ${g('characters')}\nexport { drawBoss } from ${g('bossDraw')}\nexport { BOSSES, makeBoss, updateBoss, touchBoss } from ${g('boss')}\nexport { drawEnemy } from ${g('enemyDraw')}\nexport { facingOf, TURN_SEC } from ${g('facing')}\nexport { drawHero, POSES, LOOKS } from ${g('heroDraw')}\nexport { NO_KIT } from ${g('accessories')}\n`)
+  fs.writeFileSync(path.join(dir, 'entry.ts'), `export { Renderer } from ${g('render')}\nexport { World, ROPE, SWIM } from ${g('sim')}\nexport { ALL_LEVELS } from ${g('levels')}\nexport { emptyInput } from ${g('types')}\nexport { CHARACTERS } from ${g('characters')}\nexport { drawBoss } from ${g('bossDraw')}\nexport { BOSSES, makeBoss, updateBoss, touchBoss } from ${g('boss')}\nexport { drawEnemy } from ${g('enemyDraw')}\nexport { facingOf, TURN_SEC } from ${g('facing')}\nexport { drawHero, POSES, LOOKS } from ${g('heroDraw')}\nexport { NO_KIT } from ${g('accessories')}\n`)
   await esbuild.build({ entryPoints: [path.join(dir, 'entry.ts')], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'error', alias: { '@': root }, define: { 'process.env.NODE_ENV': '"production"' } })
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><body style="margin:0;background:#4a5a70"><canvas id="c"></canvas><script src="s.js"></script>')
   const b = await chromium.launch()
@@ -46,6 +48,12 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
         // tek duvarda tırmanış: duvara basılı, üst üste zıplama
         duvar: { from: 34, to: 62, every: 4, inp: (f) => ({ right: true, jump: true, jumpPressed: f >= 6 && (f - 6) % 16 === 0 }), solid: (dx) => dx >= 2 },
         dash: { from: 58, to: 86, every: 2, inp: (f) => ({ right: true, dashPressed: f === 60 }) },
+        // tutunma ve su: halata zıpla, tırman, bırak · suya gir, kulaç at, dur
+        halat: { from: 4, to: 100, every: 7, inp: (f) => ({ up: f > 3 && f < 70, right: f >= 70, jump: f >= 70 && f < 84, jumpPressed: f === 70 }), at: (dx, dy) => (dx === 0 && dy > 0 && dy < 12 ? S.ROPE : 0) },
+        yuzme: { from: 4, to: 114, every: 8, inp: (f) => ({ right: f < 80, up: f > 60 && f < 80 }), at: (dx, dy) => (dy > -9 && dy < 5 ? S.SWIM : 0) },
+        // hâller: yerçekimi döner (havada takla, tavanda baş aşağı koşu, geri dönüş) ve küçülüp büyüme
+        ters: { from: 58, to: 142, every: 3, inp: () => ({ right: true }), roof: 5, on: (f, w) => { if (f === 60 || f === 112) { w.player.inv = !w.player.inv; w.player.grounded = false } } },
+        kucuk: { from: 58, to: 114, every: 4, inp: (f) => ({ right: f < 64 || f > 78 }), on: (f, w) => { if (f === 60 || f === 92) w.resize(w.player, f === 60) } },
       }
       const lv = S.ALL_LEVELS.find((l) => l.id === city)
       const cols = 14, cell = size * 0.92, W = cols * cell
@@ -126,13 +134,15 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
           const R = new S.Renderer(document.createElement('canvas'), 'rich')
           R.character = S.CHARACTERS[id] ?? R.character
           R.world = world
+          R.accessory = { ...S.NO_KIT, ...kit }
           const y0 = Math.floor((world.player.y + world.player.h) / 16 + 0.01)
           const x0 = Math.floor((world.player.x + world.player.w / 2) / 16)
-          world.tile = (x, y) => (y >= y0 || (m.solid && m.solid(x - x0)) ? 1 : 0)
+          world.tile = (x, y) => (y >= y0 || (m.roof && y < y0 - m.roof) || (m.solid && m.solid(x - x0)) ? (m.at?.(x - x0, y0 - y) || 1) : m.at?.(x - x0, y0 - y) || 0)
           const y = row * size * 1.25
           let n = 0
           for (let f = 0; f < m.to; f++) {
             const inp = { ...S.emptyInput(), ...m.inp(f) }
+            m.on?.(f, world)
             world.step(1 / 120, inp)
             world.step(1 / 120, { ...inp, jumpPressed: false, dashPressed: false })
             R.t += 1 / 60
@@ -141,7 +151,7 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
             const a = R.heroAnim(p, true)
             if (f < m.from || (f - m.from) % m.every || n >= (m.solid ? cols / 2 : cols)) continue
             R.scale = size / 31 / 1.25
-            const h = { look: id, pose: a.pose, x: 0, y: 0, flip: a.flip, alpha: 1, ghost: false, moving: a.moving, sx: a.kx, sy: a.ky, rot: a.rot, pivot: a.pivot, flow: a.flow, acc: R.accessory, rim: 'light', yaw: a.yaw, chain: a.chain }
+            const h = { look: id, pose: a.pose, x: 0, y: 0, flip: a.flip, alpha: 1, ghost: false, moving: a.moving, sx: a.kx, sy: a.ky, rot: a.rot, pivot: a.pivot, flow: a.flow, acc: R.accessory, rim: 'light', yaw: a.yaw, chain: a.chain, size: a.size, turn: a.turn, axis: a.axis }
             const t = document.createElement('canvas')
             const oy = R.paintHero(h, t)
             if (m.solid) {
@@ -151,14 +161,14 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
               c.fillStyle = '#4b5666'
               if (m.solid(-2)) c.fillRect(mid - 30 * k, y, 6 * k, size * 1.2)
               c.fillRect(mid + 24 * k, y, 6 * k, size * 1.2)
-              c.drawImage(t, mid + (p.x + p.w / 2 - (x0 * 16 + 8)) * k - t.width / 2, y + size * 1.14 - oy)
+              c.drawImage(t, mid + (p.x + p.w / 2 + a.dx - (x0 * 16 + 8)) * k - t.width / 2, y + size * 1.14 - oy + a.dy * k)
               n++
               continue
             }
             const lift = Math.min(0, (p.y + p.h - y0 * 16) * R.scale) * 0.35
             c.fillStyle = '#4b5666'
             c.fillRect(n * cell + 6, y + size * 1.14, cell - 12, 3)
-            c.drawImage(t, n * cell + cell / 2 - t.width / 2, y + size * 1.14 - oy + lift)
+            c.drawImage(t, n * cell + cell / 2 - t.width / 2 + a.dx * R.scale, y + size * 1.14 - oy + lift + a.dy * R.scale)
             n++
           }
           c.fillStyle = '#fff'

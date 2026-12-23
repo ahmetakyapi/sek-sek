@@ -12,7 +12,7 @@ import { CityPicker } from '@/components/CityPicker'
 import { CourseScene } from '@/components/MapThumb'
 import { FAMILIES, FAMILY_ORDER, Heat, RULE_ART, RuleIcon, byHeat, rulePerks } from '@/components/RuleArt'
 import { finishedBest, type CharacterId } from '@/game/characters'
-import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeLevel } from '@/game/challenges'
+import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, POWER_COURSES, RAGE_COURSES } from '@/game/challenges'
 import { useLastWinner } from '@/components/Tournament'
 import { eventFor, mondayOf } from '@/lib/gorevler'
 import { CarkGlyph } from '@/components/Cark'
@@ -21,18 +21,15 @@ import { HourglassGlyph } from '@/components/KumSaati'
 import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/kumsaati'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
-import type { LevelDef } from '@/game/types'
 import { DAILY_PLUS_FROM, PLUS_MODES, plusOpen } from '@/lib/dailyPlus'
 import { DAILY_RULES, dayLabel, dailyNet, extraMissing, missingFor, PICKUP_SECONDS, ruleText, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
+import { DNF, duelLevel, duelTerms, type DuelSetupValue } from '@/lib/duel'
 import { formatSec, formatTime } from '@/lib/storage'
 import { lastMode, markIntroSeen, rememberCity, rememberMode, seenIntros, type LastMode } from '@/lib/recentCities'
 import { FAMILY, MODES, NAME, TILES, TILE_ORDER, matchesQuery, neighbor, recommend, tileById, tileForDigit, tileMatches, type Family, type ModeId, type Tile, type TileId } from '@/lib/modeHints'
 import { KupaGlyph } from '@/components/Kupa'
 import styles from './Modes.module.css'
-
-/** Yan yana yarışta bitiremeyen oyuncunun skoru: her gerçek süreden büyük */
-export const DNF = 1e9
 
 /** Kurulum ve sonuç ekranlarının başlığı: ad, altında ne işe yaradığını söyleyen tek cümle; sağda isteğe bağlı bilgi ve Geri */
 export function SetupHead({ title, note, side, onBack }: { title: React.ReactNode; note?: React.ReactNode; side?: React.ReactNode; onBack?: () => void }) {
@@ -1644,29 +1641,6 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
       </div>
     </Overlay>
   )
-}
-
-export interface DuelSetupValue {
-  /** şehir (LEVELS dizini); parkurda parkurun şehri (müzik ve görünüş) */
-  level: number
-  names: [string, string]
-  heroes: [CharacterId, CharacterId]
-  bestOf: 1 | 3 | 5
-  /** sırayla (rakibin hayaletiyle) ya da yan yana (bölünmüş ekranda aynı anda) */
-  style: 'sirayla' | 'yanyana'
-  /** mücadele parkuru (ALL_CHALLENGES kimliği): kısa ve sert düellolar; yoksa şehrin bütün yolu */
-  course?: string | null
-  /** şartlar; eski kurulumlarda yok (duelTerms varsayılanı verir) */
-  terms?: DuelTerms
-}
-
-/** Düellonun şartları: kurulumda seçilmediyse sırayla 5 sn düşüş cezası, yan yana cezasız (eski davranış) */
-export const duelTerms = (v: DuelSetupValue): DuelTerms => v.terms ?? { penalty: v.style === 'sirayla' ? 5 : 0, itemBonus: 0, handicap: [0, 0] }
-
-/** Düellonun bölümü: parkur seçildiyse mücadele kesiti, yoksa şehir */
-export function duelLevel(v: DuelSetupValue): LevelDef {
-  const c = v.course ? ALL_CHALLENGES.find((x) => x.id === v.course) : undefined
-  return c ? challengeLevel(c) : LEVELS[v.level]
 }
 
 /** şartların tek satırlık özeti (tur ekranı ve bitiş) */

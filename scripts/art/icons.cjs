@@ -6,7 +6,7 @@
  *   public/logo-emblem.png    256  arayüzde "Sek-Sek" yazısının yanındaki amblem
  *   public/icon-192.png       192  PWA ana ekran ikonu (yuvarlak köşeli amblem)
  *   public/icon-maskable.png  512  PWA maskable: içerik ortadaki %80'de
- *   app/opengraph-image.png, app/twitter-image.png  1200x630 (yalnız --og; yazı tipi için dev sunucusu 3100'de açık olmalı)
+ *   app/opengraph-image.png, app/twitter-image.png  1200x630 (yalnız --og; yazı tipi için dev sunucusu açık olmalı, --port=3100)
  *
  *   node scripts/art/icons.cjs                 ikon dosyalarını üretir
  *   node scripts/art/icons.cjs --og            ikonlar + paylaşım görseli
@@ -160,10 +160,12 @@ window.sheet = () => {
   if (og) {
     // yazı oyunun kendi yazı tipleriyle dizilsin diye sahne çalışan sitenin içinde kurulur
     const p = await b.newPage({ viewport: { width: 1200, height: 630 } })
-    await p.goto('http://localhost:3100/hakkinda')
+    await p.goto(`http://localhost:${(process.argv.find((a) => a.startsWith('--port=')) ?? '--port=3100').slice(7)}/hakkinda`)
     await p.waitForTimeout(800)
     await p.addScriptTag({ path: bundle })
-    await p.evaluate(() => {
+    // şehir başına bir kart görseli var: sayı elle yazılmaz
+    const cities = fs.readdirSync(path.join(root, 'public/sehirler')).filter((f) => f.endsWith('.webp')).length
+    await p.evaluate((cities) => {
       const el = document.createElement('div')
       el.innerHTML = `
         <div style="position:fixed;inset:0;z-index:2147483647;width:1200px;height:630px;overflow:hidden;background:#23205a">
@@ -172,13 +174,13 @@ window.sheet = () => {
             <canvas id="og-emblem" width="224" height="224" style="width:112px;height:112px;display:block"></canvas>
             <div class="font-display" style="margin-top:26px;font-size:124px;line-height:1;color:#f3f1ff;text-shadow:0 7px 0 #15123a;white-space:nowrap">Sek-Sek</div>
             <div style="margin-top:26px;font-family:var(--font-mono);font-weight:600;font-size:23px;line-height:1.4;color:#f3f1ff;white-space:nowrap">Gezgin’in yarım kalmış defterini tamamla.</div>
-            <div style="display:inline-block;margin-top:24px;padding:9px 18px 10px;font-family:var(--font-mono);font-weight:700;font-size:25px;line-height:1;color:#15123a;background:#ffcc66;border:4px solid #15123a;border-radius:12px;box-shadow:0 5px 0 #15123a">81 şehir · 243 hatıra</div>
+            <div style="display:inline-block;margin-top:24px;padding:9px 18px 10px;font-family:var(--font-mono);font-weight:700;font-size:25px;line-height:1;color:#15123a;background:#ffcc66;border:4px solid #15123a;border-radius:12px;box-shadow:0 5px 0 #15123a">${cities} şehir · ${cities * 3} hatıra</div>
           </div>
         </div>`
       document.body.appendChild(el)
       S.drawShare(document.getElementById('og-scene').getContext('2d'), 1200, 630)
       S.drawEmblem(document.getElementById('og-emblem').getContext('2d'), 224, { round: true })
-    })
+    }, cities)
     await p.evaluate(() => document.fonts.ready)
     await p.waitForTimeout(400)
     for (const f of ['app/opengraph-image.png', 'app/twitter-image.png']) {

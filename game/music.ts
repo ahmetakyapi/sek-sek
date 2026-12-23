@@ -352,6 +352,24 @@ export const SCALES: Record<CityKey, Makam> = {
   manila: { root: 57, steps: [0, 2, 5, 7, 9, 12, 14, 17] },
   // Siem Reap: B flat pentatonic as the roneat plays it, wooden bars rippling in octaves over the pin peat gongs (effects only)
   siemreap: { root: 58, steps: [0, 2, 4, 7, 9, 12, 16, 19] },
+  // Pisa: D major with open fifths and octaves, like one voice stacking a chord under the Baptistery dome (effects only)
+  pisa: { root: 50, steps: [0, 4, 7, 9, 12, 14, 16, 19] },
+  // Nuremberg: C major with an added sixth, high and glassy like a music box in a toy shop window (effects only)
+  nurnberg: { root: 60, steps: [0, 4, 7, 9, 12, 14, 16, 19] },
+  cenevre: { root: 57, steps: [0, 4, 7, 9, 11, 12, 16, 19] },
+  // Houston: E lydian, wide fifths that hang without landing, like a slow orbit (effects only)
+  houston: { root: 52, steps: [0, 4, 6, 7, 11, 12, 16, 18] },
+  // Uyuni: A minor pentatonic with the octave doubled, bare and wide like a zampoña over the salt (effects only)
+  uyuni: { root: 57, steps: [0, 3, 5, 7, 10, 12, 15, 17] },
+  nazca: { root: 57, steps: [0, 3, 5, 7, 8, 10, 12, 15] },
+  // Baku: a raised third over a flat second, the colour of a mugham phrase (effects only)
+  baku: { root: 57, steps: [0, 1, 4, 5, 7, 8, 10, 12] },
+  // Xi'an: a yu-mode pentatonic over a wide octave, bell above and drum below (effects only)
+  sian: { root: 50, steps: [0, 3, 5, 7, 10, 12, 15, 19] },
+  // Kanazawa: the in scale, a half step above the root and above the fifth, like a shamisen heard through a lattice (effects only)
+  kanazawa: { root: 59, steps: [0, 1, 5, 7, 8, 12, 13, 17] },
+  // Dunhuang: a zhi-mode pentatonic with one sharpened passing tone, a pipa plucked in a cave (effects only)
+  dunhuang: { root: 55, steps: [0, 2, 5, 6, 7, 9, 12, 14] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

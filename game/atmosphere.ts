@@ -4,7 +4,7 @@
  * Dünyanın üstüne, yazıların altına üç şey biner:
  *  1. Işık haritası: düşük çözünürlükte (dünya tamponu boyunda) güneş parlaması, süzülen huzmeler, ufuk ışıltısı;
  *     ana tuvale yumuşak büyütmeyle ve `screen` karışımıyla tek kez basılır (kare başına tek tam ekran karışım).
- *  2. Renk tonu: şehrin ışık renginde `soft-light` dolgu + gölge renginde vinyet (köşeler ve alt kenar ağırlaşır).
+ *  2. Renk tonu: şehrin ışık renginde ılık ton (`warmTint`, ışık haritasının altında) + gölge renginde vinyet (köşeler ve alt kenar ağırlaşır).
  *  3. Süzülen şeyler: yaprak, taç yaprağı, kar, toz zerresi, ateş böceği; üç derinlikte, ekran çözünürlüğünde,
  *     önceden çizilmiş küçük imgelerle (kare başına yol çizimi yok). En öndekiler büyük ve bulanıktır (alan derinliği).
  *
@@ -77,6 +77,28 @@ export function moodOf(s: CityStyle): Mood {
   }
 }
 
+const TINT_A = 0.02
+/**
+ * Zengin kademenin ılık tonu. Eskiden ana tuvale her karede ayrı bir tam ekran `soft-light` dolguydu: karışım hedefi okur,
+ * 2,6 milyon pikselde karenin altıda birini tutuyordu (22 Aralık 2026 ölçümü). Etkisi en çok 7/255 kadar bir eğridir; en küçük
+ * kareler doğrusu ışık haritasına bir kez serilen çok saydam bir renktir (eğriden sapma ortalama 2/255, en çok 4/255).
+ */
+export function warmTint(m: Mood) {
+  const a = 0.12 * (0.6 + 0.4 * m.power)
+  const N = 32
+  const c = m.key.map((v) => {
+    const s = v / 255
+    let sum = 0
+    for (let i = 0; i < N; i++) {
+      const d = (i + 0.5) / N
+      const bent = s <= 0.5 ? (1 - 2 * s) * d * (d - 1) : (2 * s - 1) * ((d <= 0.25 ? ((16 * d - 12) * d + 4) * d : Math.sqrt(d)) - d)
+      sum += a * bent + TINT_A * d
+    }
+    return Math.round(Math.max(0, Math.min(255, (sum / N / TINT_A) * 255)))
+  }) as [number, number, number]
+  return rgba(c, TINT_A)
+}
+
 /** Adın tamamı kullanılır. Aynı harfle başlayan eşit uzunlukta iki şehir aynı manzarayı paylaşmaz. */
 function citySeed(city: CityKey, seed: number) {
   for (let i = 0; i < city.length; i++) seed = (Math.imul(seed, 31) + city.charCodeAt(i)) | 0
@@ -123,8 +145,30 @@ export function driftAt(kind: Kind, t: number, m: { phase: number; speed: number
   return out
 }
 
+/** Güneş, ufuk ve huzme katının tazelenme aralığı (sn): huzme bu sürede 0,4 pikselden az döner, parlaklığı 1/255'ten az oynar */
+const GLOW_EVERY = 0.25
+/** fener halesinin yarıçapı (dünya pikseli) */
+const LAMP_R = 34
+
+/** Fener halesi tam güçte; kare başına yalnız saydamlığı değişir */
+function lampSprite() {
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = LAMP_R * 2
+  const c = cv.getContext('2d')!
+  const g = c.createRadialGradient(LAMP_R, LAMP_R, 0, LAMP_R, LAMP_R, LAMP_R)
+  g.addColorStop(0, 'rgb(255,200,110)')
+  g.addColorStop(0.3, 'rgba(255,170,80,0.35)')
+  g.addColorStop(1, 'rgba(255,150,60,0)')
+  c.fillStyle = g
+  c.fillRect(0, 0, LAMP_R * 2, LAMP_R * 2)
+  return cv
+}
+
 const LEAF_COLORS = ['#e8742a', '#d8452a', '#f0a830', '#b8582a', '#e8c040']
 const PETAL_COLORS = ['#ffe0ea', '#ffc8d8', '#fff4f4', '#ffd2a8']
+
+/** world px over which a flake fades before it reaches an indoor wall */
+const FADE = 14
 
 export class Atmosphere {
   private lightCv: HTMLCanvasElement
@@ -134,9 +178,12 @@ export class Atmosphere {
   private drift = { dx: 0, dy: 0 }
 
   readonly mood: Mood
+  /** zengin kademenin ılık tonu, ışık haritasının altına serilir (`warmTint`) */
+  private readonly tint: string
 
   constructor(city: CityKey, style: CityStyle) {
     this.mood = moodOf(style)
+    this.tint = warmTint(this.mood)
     this.lightCv = document.createElement('canvas')
     this.l = this.lightCv.getContext('2d')!
     const r = rng(citySeed(city, 977))
@@ -219,7 +266,7 @@ export class Atmosphere {
    * `overlay` ile tek seferde basılır. Ayrı ayrı `screen`, `soft-light`, `multiply` ve vinyet geçişleri tam
    * çözünürlükte kare başına ~30 ms tutuyordu (verify-perf, yazılımla çizen tarayıcı).
    */
-  light(vw: number, vh: number, t: number, night: number, lamps: number[], fx = vw / 2, fy = vh * 0.45) {
+  light(vw: number, vh: number, t: number, night: number, lamps: number[], fx = vw / 2, fy = vh * 0.45, rich = false) {
     const m = this.mood
     const L = this.lightCv
     if (L.width !== vw || L.height !== vh) {
@@ -227,26 +274,79 @@ export class Atmosphere {
       L.height = vh
     }
     const l = this.l
-    l.globalCompositeOperation = 'source-over'
     l.clearRect(0, 0, vw, vh)
     const p = m.power * (1 - night * 0.7)
-    const sx = (m.sun?.x ?? 0.5) * vw
-    const sy = (m.sun?.y ?? -0.1) * vh
-    // gölge: vinyet (köşeler) ve alt kenar ağırlığı, gölge renginde. Vinyetin merkezi oyuncuya doğru kayar (`fx`, `fy`; yarı yolda,
-    // 13 Aralık 2026, kullanıcı: karakter ön plana çıksın): göz kadrajda önce karaktere gider, kenarlar onun çevresinde kararır
+    // gölge: vinyet (köşeler), gölge renginde. Vinyetin merkezi oyuncuya doğru kayar (`fx`, `fy`; yarı yolda, 13 Aralık 2026,
+    // kullanıcı: karakter ön plana çıksın): göz kadrajda önce karaktere gider, kenarlar onun çevresinde kararır
     const vx = vw / 2 + (Math.min(vw * 0.8, Math.max(vw * 0.2, fx)) - vw / 2) * 0.5
     const vy = vh * 0.45 + (Math.min(vh * 0.8, Math.max(vh * 0.2, fy)) - vh * 0.45) * 0.5
-    const vg = l.createRadialGradient(vx, vy, vh * 0.33, vx, vy, Math.max(vw, vh) * 0.78)
-    vg.addColorStop(0, rgba(m.shade, 0))
-    vg.addColorStop(1, rgba(m.shade, 0.38))
-    l.fillStyle = vg
-    l.fillRect(0, 0, vw, vh)
+    const [ox, oy] = this.shadeSprite(vw, vh, rich)
+    l.drawImage(this.shade.cv, Math.round(vx - ox), Math.round(vy - oy))
+    const g = this.glow
+    if (g.cv.width !== vw || g.cv.height !== vh || t < g.at || t - g.at >= GLOW_EVERY || Math.abs(p - g.p) > 0.01) {
+      g.at = t
+      g.p = p
+      this.paintGlow(vw, vh, t, p)
+    }
+    l.drawImage(g.cv, 0, 0)
+    // fenerler: sıcak, yumuşak hale (videodaki fener ışığı gibi); gece ve gölgeli şehirde daha belirgin
+    const lampA = 0.32 + night * 0.3 + (1 - m.power) * 0.2
+    for (let i = 0; i < lamps.length; i += 2) {
+      const flick = 0.92 + 0.08 * Math.sin(t * 7.3 + i * 1.7) * Math.sin(t * 3.1 + i)
+      l.globalAlpha = lampA * flick
+      l.drawImage((this.lamp ??= lampSprite()), lamps[i] - LAMP_R, lamps[i + 1] - LAMP_R)
+    }
+    l.globalAlpha = 1
+  }
+
+  // Işık haritasının hazır parçaları (22 Aralık 2026, profil): karede 10-12 gradyan kurmak akıcı kademede karenin dörtte biriydi.
+  private shade = { cv: document.createElement('canvas'), key: '' }
+  private glow = { cv: document.createElement('canvas'), at: Infinity, p: -1 }
+  private lamp: HTMLCanvasElement | null = null
+
+  /** Vinyet, merkezinin gezdiği pay kadar geniş bir tuvalde bir kez boyanır, her kare kaydırılıp basılır; merkezin tuvaldeki yerini döndürür */
+  private shadeSprite(vw: number, vh: number, rich: boolean): [number, number] {
+    const { cv } = this.shade
+    // merkez ekranın %35-65'i (yatay) ve %32,5-62,5'i (dikey) arasında gezer; +1: yuvarlama payı
+    const ox = Math.ceil(vw * 0.65) + 1
+    const oy = Math.ceil(vh * 0.625) + 1
+    const key = `${vw}:${vh}:${rich}`
+    if (this.shade.key !== key) {
+      this.shade.key = key
+      cv.width = ox * 2
+      cv.height = oy + Math.ceil(vh * 0.675) + 1
+      const c = cv.getContext('2d')!
+      if (rich) {
+        c.fillStyle = this.tint
+        c.fillRect(0, 0, cv.width, cv.height)
+      }
+      const vg = c.createRadialGradient(ox, oy, vh * 0.33, ox, oy, Math.max(vw, vh) * 0.78)
+      vg.addColorStop(0, rgba(this.mood.shade, 0))
+      vg.addColorStop(1, rgba(this.mood.shade, 0.38))
+      c.fillStyle = vg
+      c.fillRect(0, 0, cv.width, cv.height)
+    }
+    return [ox, oy]
+  }
+
+  /** Yavaş değişen ışık: alt kenar ağırlığı, güneş parlaması, ufkun ılıklığı ve huzmeler (`GLOW_EVERY` saniyede bir) */
+  private paintGlow(vw: number, vh: number, t: number, p: number) {
+    const m = this.mood
+    const { cv } = this.glow
+    if (cv.width !== vw || cv.height !== vh) {
+      cv.width = vw
+      cv.height = vh
+    }
+    const l = cv.getContext('2d')!
+    l.clearRect(0, 0, vw, vh)
+    const sx = (m.sun?.x ?? 0.5) * vw
+    const sy = (m.sun?.y ?? -0.1) * vh
     const bot = l.createLinearGradient(0, vh * 0.55, 0, vh)
     bot.addColorStop(0, rgba(m.shade, 0))
     bot.addColorStop(1, rgba(m.shade, 0.3))
     l.fillStyle = bot
     l.fillRect(0, vh * 0.55, vw, vh * 0.45)
-    // ışık: güneş parlaması, huzmeler, ufuk ışıltısı, fenerler (gölgenin üstüne biner)
+    // ışık gölgenin üstüne biner
     const R = vw * (m.sun ? 0.55 : 0.8)
     const g = l.createRadialGradient(sx, sy, 0, sx, sy, R)
     g.addColorStop(0, rgba(m.key, 0.22 * p))
@@ -281,50 +381,32 @@ export class Atmosphere {
         l.fill()
       }
     }
-    // fenerler: sıcak, yumuşak hale (videodaki fener ışığı gibi); gece ve gölgeli şehirde daha belirgin
-    const lampA = 0.32 + night * 0.3 + (1 - m.power) * 0.2
-    for (let i = 0; i < lamps.length; i += 2) {
-      const lx = lamps[i]
-      const ly = lamps[i + 1]
-      const flick = 0.92 + 0.08 * Math.sin(t * 7.3 + i * 1.7) * Math.sin(t * 3.1 + i)
-      const lg = l.createRadialGradient(lx, ly, 0, lx, ly, 34)
-      lg.addColorStop(0, `rgba(255,200,110,${(lampA * flick).toFixed(3)})`)
-      lg.addColorStop(0.3, `rgba(255,170,80,${(lampA * 0.35 * flick).toFixed(3)})`)
-      lg.addColorStop(1, 'rgba(255,150,60,0)')
-      l.fillStyle = lg
-      l.fillRect(lx - 34, ly - 34, 68, 68)
-    }
-
-    this.lightPower = p
   }
 
-  private lightPower = 1
-
   /**
-   * Işık örtüsünü hedefe basar: temel kademede dünya tamponuna (aynı boy, ek ölçek yok), zengin kademede ana tuvale
-   * yumuşak büyütülerek ve önce tam çözünürlükte ılık yumuşak ışık (`soft-light`) tonuyla.
+   * Işık örtüsünü zengin kademede ana tuvale yumuşak büyütüp basar. Tek tam ekran geçiş: ılık ton haritanın içindedir
+   * (`warmTint`). Temel kademe haritayı (`map`) kendi basar.
    */
   overlay(c: Ctx, W: number, H: number) {
     const L = this.lightCv
     c.save()
-    if (W !== L.width) {
-      c.globalCompositeOperation = 'soft-light'
-      c.fillStyle = rgba(this.mood.key, 0.12 * (0.6 + 0.4 * this.lightPower))
-      c.fillRect(0, 0, W, H)
-      c.globalCompositeOperation = 'source-over'
-      c.imageSmoothingEnabled = true
-      c.imageSmoothingQuality = 'low'
-    }
+    c.imageSmoothingEnabled = true
+    c.imageSmoothingQuality = 'low'
     c.drawImage(L, 0, 0, L.width, L.height, 0, 0, W, H)
     c.restore()
+  }
+
+  /** son kurulan ışık haritası (dünya pikseli) */
+  get map() {
+    return this.lightCv
   }
 
   /**
    * Önde süzülenler (ana tuval, cihaz pikseli; temel kademede yalnız orta derinlik); zengin kademede (`rich`) ek olarak en uzak ve en yakın katman, ışık zerrelerinin
    * parlayan (`lighter`) karışımı. (Alt kenardaki koyu ön plan otları 26 Kasım 2026'da kaldırıldı: taşın üstünde gereksiz
-   * leke gibi duruyordu.)
+   * leke gibi duruyordu.) `shelter`: dünya noktasının en yakın kapalı odaya uzaklığı; süzülen, duvara değmeden söner.
    */
-  front(c: Ctx, W: number, H: number, t: number, camX: number, camY: number, scale: number, dpr: number, night: number, rich: boolean) {
+  front(c: Ctx, W: number, H: number, t: number, camX: number, camY: number, scale: number, dpr: number, night: number, rich: boolean, shelter?: (x: number, y: number) => number) {
     // süzülenler: üç derinlik; ekranın etrafında sarılır, kamerayla derinliğine göre kayar
     const css = dpr
     // kameradan hızlı kayan şey göz ucunda baş döndürür: en yakın katman bile dünyadan hızlı değil
@@ -342,9 +424,11 @@ export class Atmosphere {
       const px = (((ox % span) + span) % span) - 40 * css
       const py = (((oy % spanY) + spanY) % spanY) - 40 * css
       const size = Math.round(sizes[mt.z] * css * (mt.kind === 'mote' ? 1.4 : 1))
+      const open = shelter ? Math.min(1, (shelter(px / scale + camX, py / scale + camY) - size / scale) / FADE) : 1
+      if (open <= 0) continue
       const img = this.sprite(mt.kind, mt.hue, size, Math.round(blurs[mt.z] * css))
       const twinkle = mt.kind === 'mote' ? 0.55 + 0.45 * Math.sin(t * 1.3 + mt.phase * 3) : 1
-      c.globalAlpha = alphas[mt.z] * twinkle
+      c.globalAlpha = alphas[mt.z] * twinkle * open
       if (mt.kind === 'leaf' || mt.kind === 'petal') {
         // takla atarken incelir (yaprak döner); dönüş matrisi doğrudan kurulur (save/restore yok)
         const ang = t * mt.spin + mt.phase

@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { LEVELS } from '../game/levels'
 import { LEVELS_EN } from '../game/content.en'
 import { localize } from '../lib/i18n'
+import { loadEnglish } from '../lib/english'
 import type { LevelDef } from '../game/types'
 import { MECHS, live, textProblems } from '../scripts/check-text'
+
+await loadEnglish()
 
 /** küçük sahte bölüm: istenen satır 19'a yazılır */
 const lv = (row: string, over: Partial<LevelDef> = {}): LevelDef =>

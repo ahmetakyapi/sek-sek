@@ -1,6 +1,6 @@
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai' | 'floransa' | 'salzburg' | 'bergen' | 'porto' | 'montevideo' | 'oaxaca' | 'vancouver' | 'sanghay' | 'varanasi' | 'taipei' | 'stokholm' | 'bruksel' | 'zurih' | 'kito' | 'toronto' | 'lapaz' | 'osaka' | 'ulanbator' | 'manila' | 'siemreap'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai' | 'floransa' | 'salzburg' | 'bergen' | 'porto' | 'montevideo' | 'oaxaca' | 'vancouver' | 'sanghay' | 'varanasi' | 'taipei' | 'stokholm' | 'bruksel' | 'zurih' | 'kito' | 'toronto' | 'lapaz' | 'osaka' | 'ulanbator' | 'manila' | 'siemreap' | 'pisa' | 'nurnberg' | 'cenevre' | 'houston' | 'uyuni' | 'nazca' | 'baku' | 'sian' | 'kanazawa' | 'dunhuang'
 
 export interface Fact {
   title: string
@@ -205,6 +205,13 @@ export type GameEvent =
   | { type: 'scaleCreak'; x: number; y: number }
   | { type: 'scaleStop'; x: number; y: number }
   /** yakındaki nefes bacası BREATH.warn sn sonra kapanacak / şimdi açıldı */
+  | { type: 'stateGate'; kind: 'flip' | 'size' | 'red' | 'blue'; x: number; y: number; on: boolean; blocked: boolean }
+  | { type: 'echoPress'; x: number; y: number }
+  | { type: 'echoGate'; open: boolean; x: number; y: number }
+  | { type: 'timeStop'; x: number; y: number }
+  | { type: 'timeWarn' }
+  | { type: 'timeGo' }
+  | { type: 'memory'; real: boolean; x: number; y: number }
   | { type: 'breathIn' }
   | { type: 'breathOut' }
   | { type: 'freeze' }

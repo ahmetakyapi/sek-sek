@@ -2,7 +2,7 @@
 
 # Sek-Sek · Şehir Şehir Anadolu
 
-**146 şehir · 438 hatıra · 7 yolcu**
+**156 şehir · 468 hatıra · 7 yolcu**
 
 [**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/duzenle) · [Topluluk Haritaları](https://sek-sek.vercel.app/haritalar) · [Sıralama](https://sek-sek.vercel.app/siralama)
 
@@ -34,19 +34,19 @@ Her defterde bir şehri bitirdiğinde sıradaki açılıyor. Aşağıdaki görse
 </td>
 <td width="50%" valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/sehirler/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
-<br><strong>Avrupa · 25 şehir</strong><br>
+<br><strong>Avrupa · 28 şehir</strong><br>
 Atina’da Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=newyork"><img src="public/sehirler/newyork.webp" alt="Amerika Defteri’ni New York’ta aç" width="100%"></a>
-<br><strong>Amerika · 19 şehir</strong><br>
+<br><strong>Amerika · 22 şehir</strong><br>
 New York’ta yangın merdiveninin altına gelince biraz bekle. Merdiven inince zıpla, tutun ve çatıya çık.
 </td>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=tokyo"><img src="public/sehirler/tokyo.webp" alt="Asya Defteri’ni Tokyo’da aç" width="100%"></a>
-<br><strong>Asya · 21 şehir</strong><br>
+<br><strong>Asya · 25 şehir</strong><br>
 Tokyo’da Asakusa’nın dükkân damlarından tapınağa geç. Beş katlı pagodaya saçaktan saçağa tırman.
 </td>
 </tr>
@@ -245,7 +245,7 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 </details>
 
 <details>
-<summary><strong>Avrupa Defteri · Atina’dan Zürih’e 25 şehir</strong></summary>
+<summary><strong>Avrupa Defteri · Atina’dan Cenevre’ye 28 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -274,11 +274,14 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 23 | Stokholm · Dar sokak, kalyon ve takımada | İsveç | Çok Zor | Gamla Stan’ın nefes bacaları, tek plakanın yönettiği Katarina Köprüsü ve Vasa’nın ambarı | Tarçınlı Çörek |
 | 24 | Brüksel · Lonca evleri, karillon, çizgi roman duvarları ve Atomium | Belçika | Çok Zor | Grand-Place’te panodan okunan çan sırası, Mont des Arts’ın saat dişlisi, Atomium’un küreleri | Waffle |
 | 25 | Zürih · Lonca terazisi, çift kilitli kasa ve Polybahn | İsviçre | Çok Zor | Orta basamağı ayna olan terazi, iki kapılı kasa, Lindenhof’un taş satrancı | Fondü |
+| 26 | Pisa · Dikenli kilise, yankılı kubbe ve Eğik Kule | İtalya | Çok Zor | Ters yerçekimiyle revakların tavanında koşu, Vaftizhane’de yankıyla açılan kapılar | Cecina |
+| 27 | Nürnberg · Karlı çatılar, kurmalı saatler ve Noel pazarı | Almanya | Çok Zor | Küçülüp geçilen fare delikleri, Dürer Evi’nin katları ve zembereği durduran kum saati | Lebkuchen |
+| 28 | Cenevre · Kum saati, iki kutup ve yer altındaki halka | İsviçre | Çok Zor | Jet d’Eau’nun suyu, saatçide kırmızı ile mavi mıknatıs ve CERN’in halkası | Çikolata Kazanı |
 
 </details>
 
 <details>
-<summary><strong>Amerika Defteri · New York’tan La Paz’a 19 şehir</strong></summary>
+<summary><strong>Amerika Defteri · New York’tan Nazca’ya 22 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -301,11 +304,14 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 17 | Kito · Taş sokaklar, And Dağları ve Ekvator | Ekvador | Çok Zor | La Ronda’da her zıplayışta yer değiştiren nöbet taşları, San Francisco’nun mahzeninde evren kapısı | Kakao Çikolatası |
 | 18 | Toronto · Kepenkler, tramvaylar ve göğe çıkan kule | Kanada | Çok Zor | Queen Caddesi’nde tramvay aktarması, PATH’in ters akan yolu ve turnikesi | Tereyağlı Tart |
 | 19 | La Paz · Teleferik hatları, Cadılar Pazarı ve Ay Vadisi | Bolivya | Çok Zor | Cadılar Pazarı’nın ot terazisi, tek çanın yönettiği perdeler, havada aktarılan teleferik | Salteña |
+| 20 | Houston · Yukarı düşen yolcular, renkli mıknatıslar ve yer altı tünelleri | ABD | Çok Zor | Uzay merkezinde yukarı düşüş, tünellerde mıknatıs ve gemi kanalının üç vinci | Görev Arması |
+| 21 | Uyuni · Tuz aynası, tren mezarlığı ve kaktüs adası | Bolivya | Çok Zor | Tuz aynasının altına geçiş, vagondan önce yola çıkan yankı ve Incahuasi’nin kaya kuyusu | Tuzdan Lama |
+| 22 | Nazca · Çöl çizgileri, sarmal kuyular ve beyaz kumul | Peru | Çok Zor | Akılda tutulan taşlar, çizgilerin üstünde uçurtma ve Cantalloc’un sarmal kuyuları | Nazca Çömleği |
 
 </details>
 
 <details>
-<summary><strong>Asya Defteri · Tokyo’dan Siem Reap’e 21 şehir</strong></summary>
+<summary><strong>Asya Defteri · Tokyo’dan Dunhuang’a 25 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
@@ -330,6 +336,10 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 19 | Ulan Batur · Gandan’ın çanları, donan Tuul ve bozkır rüzgârı | Moğolistan | Çok Zor | Üç ayrı çan sırası, su iken altından buz iken üstünden geçilen Tuul, Naadam’ın atları | Aaruul |
 | 20 | Manila · Nefes alan duvarlar, pazar terazileri ve yıldız fenerler | Filipinler | Çok Zor | Fort Santiago’nun gelgit zindanı, jeepney üstünde ok atlama, Divisoria’nın terazisi | Halo-Halo |
 | 21 | Siem Reap · Nöbet tutan taşlar, gülen yüzler ve kazıklı evler | Kamboçya | Çok Zor | Bayon’da kimi çalınıp kiminin yanından susarak geçilen çanlar, Ta Prohm’un kökleri | Palmiye Şekeri |
+| 22 | Bakü · Hazar kıyısı, taş kale ve kabaran çamur | Azerbaycan | Çok Zor | Yalnız küçükken taşıyan ince hava, Minyatür Kitap Müzesi’nin fare deliği ve Kız Kalesi’nin kuyusu | Şekerbura |
+| 23 | Şian · Eski surlar, iki kule ve yer altında bekleyen ordu | Çin | Çok Zor | Yankıyla açılan Güney Kapısı, Çan ve Davul Kuleleri, Toprak Ordu’da mıknatıs | Roujiamo |
+| 24 | Kanazawa · Kar ipleri, altın varak ve gizli merdivenler | Japonya | Çok Zor | Omicho’da ezberlenen tahtalar, geç dönen yankı ve Ninja Tapınağı’nın sahte basamakları | Kaga Temarisi |
+| 25 | Dunhuang · Kum saatleri, boyalı mağaralar ve hilal biçimli göl | Çin | Çok Zor | Şeytan Şehri’nde durdurulan kayalar, Hilal Gölü ve Mogao’da aynadan aynaya ışık | Yeşim Bardak |
 
 </details>
 

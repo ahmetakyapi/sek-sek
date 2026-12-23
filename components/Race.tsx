@@ -2,10 +2,10 @@
 import { ic } from '@/components/ui'
 
 import { useEffect, useRef, useState } from 'react'
-import { DNF } from '@/components/Modes'
+import { DNF } from '@/lib/duel'
 import { PortraitFace } from '@/components/Portrait'
 import { ItemIcon, Key } from '@/components/HudBits'
-import type { Sound } from '@/game/audio'
+import { sfxName, type Sound } from '@/game/audio'
 import { CHARACTERS, type CharacterId } from '@/game/characters'
 import type { HeroLook } from '@/game/accessories'
 import { PIXEL_BUDGET, Renderer } from '@/game/render'
@@ -260,7 +260,7 @@ export default function Race({
         for (const s of sides.current) {
           for (const e of s.world.events) {
             s.renderer.handle(e, s.world)
-            sound?.sfx(e.type)
+            sound?.sfx(sfxName(e))
             if (e.type === 'complete' && s.doneMs === null) s.doneMs = Math.round(s.world.time * 1000)
             if (e.type === 'checkpoint' && s.doneMs === null) s.splits.push(Math.round(s.world.time * 1000))
             if (e.type === 'death' && oneLife && s.doneMs === null) s.out = true

@@ -7,18 +7,13 @@ import { BOSSES } from '@/game/boss'
 import { CHALLENGES } from '@/game/challenges'
 import { LEVELS } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
-import { KUPA_NEED, KUPA_SILVER, MEDAL_NAME, REGIONS, kupaCities, kupaLegs, kupaTally, regionById, type KupaLeg, type KupaMark, type KupaMarks, type KupaMedal, type RegionId } from '@/lib/kupa'
+import { KUPA_NEED, KUPA_SILVER, MEDAL_NAME, REGIONS, kupaTally, regionById, type KupaLeg, type KupaMark, type KupaMarks, type KupaMedal, type RegionId } from '@/lib/kupa'
+import { regionLegs } from '@/lib/kupaLegs'
 import { formatTime } from '@/lib/storage'
 import { ILLER } from '@/scripts/iller'
 
 /** madalya renkleri (Altın, Gümüş, Bronz) */
 export const MEDAL_COLOR: Record<KupaMedal, string> = { 3: '#ffcc66', 2: '#d5dcef', 1: '#d79a62' }
-
-/** şehrin mücadele kesiti: CHALLENGES'tan ilki */
-const kesitOf = (id: string) => CHALLENGES.find((c) => c.level === id)?.id
-
-/** bölgenin bugünkü ayakları (bitirilmiş, TASLAK olmayan şehirlerden) */
-export const regionLegs = (region: RegionId, finished: (id: string) => boolean) => kupaLegs(kupaCities(region, LEVELS, finished, kesitOf))
 
 /** ayağın görünen adı: boss'un ya da kesitin adı */
 function useLegName() {

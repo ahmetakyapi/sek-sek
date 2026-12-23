@@ -58,6 +58,15 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   `Renderer.warmStep()` başlık ekranında boşta, menü ekranlarında yeni bölümün ilk çiziminden önce parça parça çalışır (sky rengi → katmanlar → gökyüzü → dt=0 çizim); aynı şehrin yeniden
   başlatılması katmanları korur. Yeni önbellekli ilk-kare işi eklersen `warmStep` basamağına koy. Ölçüm: headless Chromium'da yazılımla çizim ~30 fps verir (`(program)` = tuval boyama); gerçek
   GPU'yu `--use-angle=metal --enable-gpu-rasterization` ile aç, CPU'yu CDP `Emulation.setCPUThrottlingRate` 4 ile yavaşlat.
+- **Tam ekran geçişi azaltmak (22 Aralık 2026, profil).** Kare bedelinin çoğu JS değil (1,5-2 ms) tam ekran karışımlardı. Arka tampon ekrana
+  yalnız dolu yerinden basılır (`Coverage`, 16 px sütunlar). **Tampona (`b`) yeni bir şey çizen kod yerini `back.add` ile bildirir** (bilinmiyorsa
+  `back.all`), yoksa çizim ekrana çıkmaz (`tests/backBuffer.test.ts` bütün şehirlerde yakalar). Ilık ton ayrı `soft-light` dolgusu değil, ışık haritasının ilk katıdır (`warmTint`; eski görüntüden
+  ortalama ~1,6/255 fark). Bayrak kumaşı renk başına tek dolgu. Açılışta katmanlar ve zemin hücreleri de `warmStep`'te basamak basamak kurulur.
+  Ölçüm (yazılımla çizim, ana iş parçacığının CPU süresi, 3 tur): zengin kademe 5 şehirde ort 42,6-48,4 → 27,6-39,6 ms (resimli %35, resimsiz %14-19);
+  açılışın en uzun karesi 89-353 → 18-56 ms, toplamı aynı. Gerçek GPU'da ölçülmedi.
+- **Işık haritası kare başına boyanmaz (22 Aralık 2026).** `atmosphere.ts`: köşe gölgesi bir kez, güneş ve ışınlar saniyede 4 kez, fenerler hazır
+  imgeyle; akıcı kademede harita sis yokken doğrudan ekrana basılır. Akıcı kademe 3 şehir × 2 ekranda ort. %6-15, ortanca kare %8-19 indi;
+  görüntü farkı en çok 5/255. Yolcunun maliyeti (~1,8 ms) kontur, dolgu ve kenar ışığına dağılmıştır, tek ucuz kalemi yok.
 - **Kare içinde ağır iş yok.** 120 Hz'de bütün kare 8 ms'dir. Pahalı çizim (zemin) önceden, küçük parçalar hâlinde ve
   süre bütçesiyle yapılır (`terrainDraw.ts` WARM_MS). Yeni önbellekli çizim eklersen aynı yolu izle.
 - **Hareketli her şey ara değerlenir** (`capture()` / `blend()`), yoksa yüksek Hz'de titrer.

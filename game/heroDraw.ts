@@ -8,9 +8,9 @@ import type { CharacterId } from './characters'
 import type { Npc } from './types'
 import type { Trick } from './heroMoves'
 import type { TurnChain } from './turnChain'
-import { HEAD_SHAPE, SCARF_SHAPE, TORSO_SHAPE, newYawCtx } from './yawWarp'
+import { HEAD_SHAPE, SCARF_SHAPE, TORSO_SHAPE, newYawCtx, spineShift } from './yawWarp'
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
-import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead, within, yarnPom } from './accessoryDraw'
+import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead, heroHeadFront, within, yarnPom } from './accessoryDraw'
 import { clipUnderHat, drawHairBack, drawHairTop, hatSeat, seatHat } from './hairDraw'
 import { BOTTOM_COLORS, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OWN_HAIR, SKIN_TONES, colorOf, light, lum, shade, tonesOf, type Back, type Expr, type Front, type LookPrefs, type Pattern } from './looks'
 
@@ -26,6 +26,9 @@ export interface Pose {
   /** [üst kol, ön kol] mutlak açılar, uzak ve yakın kol */
   arms: [[number, number], [number, number]]
   lean?: number
+  /** omurganın eğrisi (belde ileri +, birim) ve bel altındaki kumaşın savrulması (ileri +): render.ts heroAnim */
+  bend?: number
+  hem?: number
   /** yerdeyse taban zemine oturtulur */
   ground?: boolean
   bob?: number
@@ -115,6 +118,18 @@ interface Skin {
   pat?: Pattern
   patC?: string
   mustache?: string
+  /** bıyığın biçimi: pala (dolgun, uçları aşağı), ince (kısa, düzgün), burma (uçları yukarı kıvrık); boşsa sade fırça */
+  tache?: 'pala' | 'ince' | 'burma'
+  /** yüzün alt yarısı: + geniş ve dolgun, - ince ve uzun çene */
+  jaw?: number
+  /** kaş: [kalınlık çarpanı, kavis (+ düz, - kemerli)] */
+  browK?: readonly [number, number]
+  /** yaşlı yüz: göz kenarı ve gülüş çizgisi, inik kapak (yalnız büyük boyda) */
+  aged?: boolean
+  /** kişisel izler (yalnız büyük boyda): çil, ben (yeri [yan x, ön x, y]), yanakta boya lekesi */
+  freckles?: boolean
+  mole?: readonly [number, number, number]
+  stain?: string
   hat?: 'kasket' | 'yazma' | 'toque' | 'kalpak' | 'beret'
   hatC?: string
   hatS?: string
@@ -151,6 +166,7 @@ export const LOOKS: Record<Look, Skin> = {
     coat: '#31787a', coatS: '#204351', coatL: '#80b1a1', shirt: '#fbf3e2',
     scarf: '#e54232', scarfS: '#942229', pants: '#43466a', pantsS: '#2b2c4b',
     boot: '#7a4630', bootS: '#4c2a1c', brow: '#46251f', fringe: true, fem: true, back: 'long', quilt: true, role: 'tube',
+    freckles: true,
   },
   memo: {
     skin: '#e2ad84', skinS: '#c08460', blush: 'rgba(200,110,90,0.3)',
@@ -168,6 +184,7 @@ export const LOOKS: Record<Look, Skin> = {
     coat: '#8e2c3e', coatS: '#64202e', coatL: '#b84e5e', shirt: '#f4ead8',
     scarf: '#efe2c2', scarfS: '#c4ad84', pants: '#3c3448', pantsS: '#28222f',
     boot: '#4a2c22', bootS: '#2c1a14', brow: '#5a2e1e', fem: true, front: 'side', back: 'bun', coatTail: true, role: 'violin',
+    mole: [4.6, -7.2, 10.6],
   },
   teo: {
     skin: '#d8a07a', skinS: '#b47a56', blush: 'rgba(196,104,86,0.3)',
@@ -203,6 +220,7 @@ export const LOOKS: Record<Look, Skin> = {
     scarf: '#f0b43a', scarfS: '#c08424', pants: '#35577e', pantsS: '#243c58',
     boot: '#c8463a', bootS: '#8e2e26', brow: '#1a1418',
     fem: true, front: 'side', back: 'bob', role: 'paint', splat: true, own: 'lale',
+    mole: [6.8, -3.4, 13], stain: '#35b8c8',
   },
   // ── şehir insanları: aynı çizgi, başka kılık
   amca: {
@@ -210,32 +228,36 @@ export const LOOKS: Record<Look, Skin> = {
     hair: '#8a8690', hairS: '#5e5a66', hairL: '#b4b0b8', iris: '#4a3424',
     coat: '#5a4a72', coatS: '#3e3252', coatL: '#7c6a96', shirt: '#f2ece0',
     scarf: '#d83c36', scarfS: '#9e2430', pants: '#4a4452', pantsS: '#322e3a',
-    boot: '#3a2a26', bootS: '#241a18', brow: '#6e6a74',
+    boot: '#3a2a26', bootS: '#241a18', brow: '#9a959e',
     mustache: '#8a8690', hat: 'kasket', hatC: '#6a6672', hatS: '#484450', bare: true,
+    aged: true, jaw: 0.5, browK: [1.35, 0.4],
   },
   teyze: {
     skin: '#f0c09c', skinS: '#d09874', blush: 'rgba(230,110,100,0.4)',
-    hair: '#5a3a2a', hairS: '#3a241a', hairL: '#7a543c', iris: '#5a3a24',
+    hair: '#8c7f78', hairS: '#655a55', hairL: '#b3a8a0', iris: '#5a3a24',
     coat: '#7a5a9e', coatS: '#583e78', coatL: '#9c7cc0', shirt: '#f4e6c8',
     scarf: '#d83c36', scarfS: '#9e2430', pants: '#583e78', pantsS: '#3e2a58',
-    boot: '#3a2a26', bootS: '#241a18', brow: '#5a3a2a',
+    boot: '#3a2a26', bootS: '#241a18', brow: '#a39488',
     hat: 'yazma', hatC: '#d0563e', hatS: '#a03a2c', bare: true, robe: true,
+    aged: true, jaw: 0.35, browK: [1, 0.5],
   },
   usta: {
-    skin: '#e6b088', skinS: '#c48860', blush: 'rgba(210,110,90,0.3)',
+    skin: '#efbb96', skinS: '#cd9270', blush: 'rgba(226,100,84,0.46)',
     hair: '#3a2a22', hairS: '#241812', hairL: '#5e4636', iris: '#3a2618',
     coat: '#40557e', coatS: '#2c3c5c', coatL: '#6078a4', shirt: '#f6f2ea',
     scarf: '#d83c36', scarfS: '#9e2430', pants: '#3e3a48', pantsS: '#2a2632',
     boot: '#3a2a26', bootS: '#241a18', brow: '#2a1c16',
     mustache: '#3a2a22', hat: 'toque', hatC: '#f6f2ea', hatS: '#cfc8ba', bare: true, prop: 'apron',
+    tache: 'pala', jaw: 1, browK: [1.6, -0.3],
   },
   zanaatkar: {
-    skin: '#e6b088', skinS: '#c48860', blush: 'rgba(210,110,90,0.3)',
+    skin: '#d79f74', skinS: '#b37a52', blush: 'rgba(210,110,90,0.3)',
     hair: '#332723', hairS: '#241812', hairL: '#765339', iris: '#3a2618',
     coat: '#33496b', coatS: '#25314c', coatL: '#677ea2', shirt: '#fff0d8',
     scarf: '#bd4636', scarfS: '#9e2430', pants: '#3e3a48', pantsS: '#2a2632',
     boot: '#56382c', bootS: '#30211d', brow: '#2a1c16',
     mustache: '#3a2a22', bare: true, prop: 'apron', leatherApron: true,
+    tache: 'ince', jaw: -1, browK: [0.85, 1.5],
   },
   rehber: {
     skin: '#f7c9a3', skinS: '#dc9776', blush: 'rgba(225,102,84,0.4)',
@@ -244,6 +266,7 @@ export const LOOKS: Record<Look, Skin> = {
     scarf: '#ebbc4a', scarfS: '#ba7820', pants: '#3e4963', pantsS: '#222c45',
     boot: '#f9efda', bootS: '#baa68f', brow: '#603026',
     fem: true, front: 'side', back: 'tail', bare: true,
+    freckles: true,
   },
   genc: {
     skin: '#f8d0b0', skinS: '#dca884', blush: 'rgba(235,120,105,0.4)',
@@ -254,20 +277,22 @@ export const LOOKS: Record<Look, Skin> = {
     curly: true, bare: true,
   },
   coban: {
-    skin: '#e0a880', skinS: '#be8258', blush: 'rgba(200,100,80,0.3)',
+    skin: '#cf8f64', skinS: '#a86a44', blush: 'rgba(190,74,56,0.36)',
     hair: '#3a2a20', hairS: '#241812', hairL: '#5a4232', iris: '#3a2618',
     coat: '#9a7a50', coatS: '#725638', coatL: '#be9c6c', shirt: '#e8dcc0',
     scarf: '#d83c36', scarfS: '#9e2430', pants: '#725638', pantsS: '#523c26',
     boot: '#3a2a26', bootS: '#241a18', brow: '#2a1c16',
     mustache: '#3a2a20', hat: 'kalpak', hatC: '#6a5238', hatS: '#463422', bare: true, robe: true, prop: 'staff',
+    tache: 'burma', jaw: 0.2, browK: [1.35, -1.2],
   },
   ozan: {
     skin: '#e4ac84', skinS: '#c2865e', blush: 'rgba(200,100,80,0.3)',
     hair: '#e6e2da', hairS: '#b4aea2', hairL: '#ffffff', iris: '#3a2618',
     coat: '#7a2e30', coatS: '#561e22', coatL: '#a04a48', shirt: '#f0e6d0',
     scarf: '#d83c36', scarfS: '#9e2430', pants: '#561e22', pantsS: '#3c1418',
-    boot: '#3a2a26', bootS: '#241a18', brow: '#b4aea2',
+    boot: '#3a2a26', bootS: '#241a18', brow: '#d8d2c6',
     beard: '#f0ece4', beardS: '#c4beb2', hat: 'kalpak', hatC: '#2e2824', hatS: '#1a1614', bare: true, robe: true, prop: 'saz',
+    aged: true, jaw: -0.4, browK: [1.5, 0.2],
   },
 }
 
@@ -285,7 +310,7 @@ export function withOwnHead(look: Look, kit: Kit): Kit {
 }
 
 /** ön saç biçimi: Mağaza stili ya da kılığın kendi saçı */
-export const frontOf = (s: Skin): Front => s.front ?? (s.fringe ? 'fringe' : s.curly ? 'curly' : 'quiff')
+const frontOf = (s: Skin): Front => s.front ?? (s.fringe ? 'fringe' : s.curly ? 'curly' : 'quiff')
 
 interface SkinSlot {
   look: Look
@@ -374,27 +399,76 @@ const NO_DASH: number[] = []
 /** başın çizim ölçeği: boyun dönüm noktasından; baş toplam boyun ~1/4,7'si (videodaki gibi gerçekçi oran) */
 const HEAD_K = 0.73
 /** tam önden bakınca uzak ve yakın omzun, kalçanın yandaki yerinden kayışı (birim): iki yan ortaya göre simetrik durur */
-const YAW_ARM_FAR = 14.2
-const YAW_ARM_NEAR = 14.2
-const YAW_HIP_FAR = 7
-const YAW_HIP_NEAR = 6.5
+const YAW_ARM_FAR = 14.3
+const YAW_ARM_NEAR = 14.3
+const YAW_HIP_FAR = 7.2
+const YAW_HIP_NEAR = 6.7
 /** baş ve gövdenin dönen yüzeyleri (yawWarp.ts): aynı anda bir karakter boyandığı için tek örnek yeter */
 const headYaw = newYawCtx()
 const bodyYaw = newYawCtx()
 const scarfYaw = newYawCtx()
 /** ışığın düştüğü yerde ince vurgu, kumaş ve deri üstünde */
 const GLINT = 'rgba(255,238,210,0.4)'
+/** uzvun ışıktan uzak yanındaki serin çekirdek gölge */
+const LIMB_CORE = 'rgba(40,24,88,0.3)'
 /** ayak altındaki temas gölgesi */
 const CONTACT = 'rgba(30,16,44,0.13)'
+/** pantolonun ışığa bakan kenarı */
+const LEG_LIGHT = 'rgba(214,210,255,0.2)'
 /** gövdenin kendi üstüne düşen gölgesi (kol, baş, etek): serin mor, yarı saydam */
 const CAST = 'rgba(44,22,70,0.3)'
 
-/** `yaw`: gövde bize dönünce öne-arkaya savrulan uzuv yatayda kısalır; `side` ile dirsek ve diz hafifçe dışa açılır */
-function joint(x: number, y: number, a1: number, l1: number, a2: number, l2: number, yaw = 0, side = 0) {
-  const f = 1 - yaw * 0.86
-  const kx = x + Math.sin(rad(a1)) * l1 * f + side * yaw * 1.5
+/** bize doğru gelen parça biraz büyür ve aşağıda, uzağa giden biraz küçülür ve yukarıda görünür (hafif üstten bakış) */
+const NEAR_K = 0.011
+const NEAR_Y = 0.1
+/**
+ * İki boğumlu uzvun boğum ve uç yeri. `yaw`: gövde bize dönünce öne-arkaya savrulan uzuv yatayda kısalır, açtığı yol derinliğe (`kz`, `ez`)
+ * geçer. `side` hangi yan (+1 izleyenin sağı), `s1` / `s2`: boğumun ve ucun önden dışa açılması.
+ */
+/** arkadan çizim (heroTurn.ts): öne savrulan uzuv bizden uzaklaşır, botun topuğu görünür */
+let rear = false
+/** önden küçük adım derinlik yazmaz: dururken iki bot aynı hizada ve boyda, koşuda bize gelen ayak büyür */
+const shallow = (z: number) => (z * z * z) / (z * z + 90)
+function joint(x: number, y: number, a1: number, l1: number, a2: number, l2: number, yaw = 0, side = 0, s1 = 1.5, s2 = 0.4) {
+  const f = 1 - yaw * 0.9
+  const f1 = Math.sin(rad(a1)) * l1
+  const f2 = Math.sin(rad(a2)) * l2
+  const z = rear ? -yaw : yaw
+  const kz = f1 * z
+  const ez = shallow(kz + f2 * z)
+  const kx = x + f1 * f + side * yaw * s1
   const ky = y + Math.cos(rad(a1)) * l1
-  return { kx, ky, ex: kx + Math.sin(rad(a2)) * l2 * f + side * yaw * 0.4, ey: ky + Math.cos(rad(a2)) * l2 }
+  return { kx, ky: ky + kz * NEAR_Y, ex: kx + f2 * f + side * yaw * s2, ey: ky + Math.cos(rad(a2)) * l2 + ez * NEAR_Y, kz, ez }
+}
+/** bacak önden: yük taşımayan (bükük) bacağın dizi ve ayağı dışa açılır */
+const legOut = (k: number) => clamp01(k / 45)
+const legJoint = (hx: number, hy: number, t: number, k: number, yaw: number, side: number) => {
+  const j = joint(hx, hy, t, THIGH, t - k, SHIN, yaw, side, 0.8 + 2.6 * legOut(k), 0.9 + 0.5 * legOut(k))
+  // önden: geriye katlanan baldır kısalır ama bot dizin altında okunur (uyluğun üstüne katlanmaz)
+  const low = j.ky + 8.5
+  if (yaw && !rear && j.ey < low) j.ey += (low - j.ey) * yaw
+  return j
+}
+/** kol önden: dirsek gövdeden açılır, öne gelen ön kol içeri, geriye giden dışarı döner; kalkan el yüzün önüne değil yanına gelir */
+const armJoint = (sx: number, sy: number, a1: number, a2: number, reach: number, yaw: number, side: number, tucked?: Pose['hands']) => {
+  const j = armBones(sx, sy, a1, a2, reach, yaw, side, tucked)
+  // önden koşu: dirsekten bükülüp öne gelen yumruk bize uzanır, çeneye kalkmaz; göğüs hizasında ve gövdenin dış yanında durur
+  const pump = tucked ? 0 : yaw * clamp01(-Math.cos(rad(a2)) * 2) * clamp01((96 - a1) / 26)
+  if (pump > 0) {
+    j.ey += pump * (0.62 * FORE * reach * -Math.cos(rad(a2)) + 3)
+    j.ex += side * pump * 3.4
+  }
+  return j
+}
+const armBones = (sx: number, sy: number, a1: number, a2: number, reach: number, yaw: number, side: number, tucked?: Pose['hands']) => {
+  const f = Math.sin(rad(a2))
+  // kollar bağlıyken ön kollar karnın önünde çaprazlanır, düşünürken el çenenin altına, arkada birleşirken belin ardına gider
+  if (tucked === 'cross') return joint(sx, sy, a1, UPPER * reach, a2, FORE * reach, yaw, side, 3.2, side < 0 ? -15.5 : -13.5)
+  if (tucked === 'chin') return joint(sx, sy, a1, UPPER * reach, a2, FORE * reach, yaw, side, 3, side < 0 ? -9.6 : -13)
+  if (tucked === 'behind') return joint(sx, sy, a1, UPPER * reach, a2, FORE * reach, yaw, side, 3.8, -8)
+  const up = clamp01((1 - Math.cos(rad(a1)) * UPPER - Math.cos(rad(a2)) * FORE) / 8)
+  if (up > 0) return joint(sx, sy, a1, UPPER * reach, a2, FORE * reach, yaw, side, 0.7 + 6.7 * up, mix(f > 0 ? -0.2 - 4 * f : -0.2 - 1.6 * f, 2.6, up))
+  return joint(sx, sy, a1, UPPER * reach, a2, FORE * reach, yaw, side, 0.7, f > 0 ? -0.2 - 4 * f : -0.2 - 1.6 * f)
 }
 
 /** Halat tırmanışında halatın gövdeye göre yeri (çizim biriminde, ileri +): karakter halatın biraz arkasında durur */
@@ -549,20 +623,31 @@ export function setSoft(on: boolean): boolean {
 const SOFT_EDGE = 'rgba(58,26,34,0.82)'
 /** kenar ışığı (ılık) */
 const RIM = 'rgba(255,236,204,0.42)'
-/** koyu dolguda (mor cübbe, lacivert ceket) kenar ışığı güçlenir: koyu zeminde siluet ayrılsın */
-const RIM_DARK = 'rgba(255,226,196,0.65)'
-const darkCache = new Map<string, boolean>()
-function isDark(fill: string): boolean {
-  let d = darkCache.get(fill)
-  if (d !== undefined) return d
+const rimCache = new Map<string, string>()
+const rimOldCache = new Map<string, string>()
+/** yolcu ve şehir insanı çiziliyor: koyu kumaş ve saçın kenar ışığı kendi tonundadır; boss ve düşmanlar ılık kenar ışığını korur */
+let figure = false
+export function setFigure(on: boolean): boolean {
+  const was = figure
+  figure = on
+  return was
+}
+/** kenar ışığı: açık dolguda ılık saydam, koyu dolguda (saç, bot, lacivert ceket) figürde dolgunun kendi açık tonu; siluet ayrılır, bej bant durmaz */
+function rimOf(fill: string): string {
+  const cache = figure ? rimCache : rimOldCache
+  let v = cache.get(fill)
+  if (v) return v
   const m = /^#([0-9a-f]{6})$/i.exec(fill)
-  d = false
+  v = RIM
   if (m) {
-    const v = parseInt(m[1], 16)
-    d = 0.3 * (v >> 16) + 0.55 * ((v >> 8) & 255) + 0.15 * (v & 255) < 95
+    const n = parseInt(m[1], 16)
+    const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255]
+    const lum = 0.3 * r + 0.55 * g + 0.15 * b
+    if (!figure && lum < 95) v = 'rgba(255,226,196,0.65)'
+    else if (figure && lum < 140) v = `rgb(${Math.round(r * 0.8 + 56)},${Math.round(g * 0.82 + 42)},${Math.round(b * 0.84 + 32)})`
   }
-  darkCache.set(fill, d)
-  return d
+  cache.set(fill, v)
+  return v
 }
 const edgeCache = new Map<string, string>()
 /** dolgu renginin koyu-sıcak hattı: klasik kipte mürekkep */
@@ -582,12 +667,48 @@ function edgeOf(fill: string): string {
   edgeCache.set(fill, e)
   return e
 }
+const farCache = new Map<string, string>()
+/**
+ * Uzak uzvun rengi: gölge tonu ayrıca serin ve puslu bir mora çalar, yakın uzuv ılık kalır; kol ve bacak gövdenin önünde ya da
+ * ardında olduğu renkten okunur. `k` 0 uzak .. 1 yakın (dönerken uzak uzuv öne gelir): sekiz basamak, renk bir karede atlamaz.
+ */
+function depthTone(near: string, far: string, k: number): string {
+  if (k >= 1 || !soft) return k >= 1 ? near : far
+  const q = Math.round(k * 8)
+  const key = near + far + q
+  let v = farCache.get(key)
+  if (v) return v
+  if (!/^#[0-9a-f]{6}$/i.test(near) || !/^#[0-9a-f]{6}$/i.test(far)) v = far
+  else {
+    const n = parseInt(near.slice(1), 16)
+    const f = parseInt(far.slice(1), 16)
+    const ch = (sh: number, haze: number) => {
+      const a = (n >> sh) & 255
+      const b = (((f >> sh) & 255) * 0.76 + haze * 0.24)
+      return Math.round(b + (a - b) * (q / 8))
+    }
+    v = '#' + ((1 << 24) | (ch(16, 62) << 16) | (ch(8, 54) << 8) | ch(0, 96)).toString(16).slice(1)
+  }
+  farCache.set(key, v)
+  return v
+}
+/** portre kipi: at kuyruğu omuza düşer; `detail` büyük boyda saç telleri, örgü ve dikiş ekler (küçük boyda okunmaz, kareden çalar) */
+let bust = false
+let detail = false
+/** yüz izleri (çil, ben, yaş çizgisi) yalnız figür bu boydan (piksel) büyükken çizilir: oyunda küçük boyda leke gibi durur */
+const MARK_SIZE = 200
+let marks = false
+/** ince iç hatlar (kıvrım, bağcık, parmak arası) bu boyun altında çizilmez: seçilmez, kareden çalar */
+const FINE_SIZE = 110
+let lod = true
+export function setBust(on: boolean, fine = false) {
+  bust = on
+  detail = on && fine
+}
 /** iç çizgi (saç teli, dikiş, kapama): yumuşak kipte siyah değil */
 const line = () => (soft ? SOFT_EDGE : INK)
-/** portre için: iç çizgi rengi (kip kapalıyken mürekkep) */
-export const inkLine = line
 /** dış hat kalınlığı: yumuşak kipte ince */
-const edgeW = () => (soft ? inkW * 0.74 : inkW)
+const edgeW = () => (soft ? inkW * 0.6 : inkW)
 
 export function stroke(c: CanvasRenderingContext2D, pts: number[], w: number, color: string, ink = true) {
   c.lineCap = 'round'
@@ -625,7 +746,7 @@ export function stroke(c: CanvasRenderingContext2D, pts: number[], w: number, co
 }
 
 /**
- * Gölge bandının çerçevesi (x, y, g, y): varsayılan karakter birimine göredir (taban 0, baş yukarıda). Portre gibi kökeni
+ * Gölge bandının çerçevesi (x, y, g, y): varsayılan karakter birimine göredir (taban 0, baş yukarıda). Portrenin sırt eşyası gibi kökeni
  * sol üstte olan çizimler kendi kutusunu verir; yoksa çerçevenin altında kalan parça tersine gölgelenir.
  */
 let shadeBox: [number, number, number, number] | null = null
@@ -633,8 +754,11 @@ export function setShadeBox(b: [number, number, number, number] | null) {
   shadeBox = b
 }
 
-/** dolu kapalı yol: önce mürekkep dış hat, sonra renk; gölge isteğe bağlı kırpılarak eklenir */
-export function blob(c: CanvasRenderingContext2D, build: () => void, fill: string, shade?: { color: string; dx: number; dy: number }) {
+/**
+ * Dolu kapalı yol: önce mürekkep dış hat, sonra renk; gölge isteğe bağlı kırpılarak eklenir. `rimless`: kenar ışığını figürün ortak
+ * ışığından ya da kendi vurgu çizgisinden alan büyük parça (gövde, etek, atkı); ikinci kırpılmış dolgu yapılmaz.
+ */
+export function blob(c: CanvasRenderingContext2D, build: () => void, fill: string, shade?: { color: string; dx: number; dy: number; rimless?: boolean }) {
   c.beginPath()
   build()
   c.closePath()
@@ -674,20 +798,33 @@ export function blob(c: CanvasRenderingContext2D, build: () => void, fill: strin
       c.globalAlpha = prev * 0.8
       band(shade.dx * 1.3 * lit, shade.dy * 1.3, shade.color)
       c.globalAlpha = prev
-      band(1.35 * u * lit, 1.25 * u, isDark(fill) ? RIM_DARK : RIM)
+      if (!shade.rimless) band(1.35 * u * lit, 1.25 * u, rimOf(fill))
     } else band(shade.dx, shade.dy, shade.color)
     c.restore()
   }
 }
 
-/** iç ayrıntı çizgisi (kıvrım, tel, dikiş): dış hattan ince, uçları yuvarlak, tek eğri */
+/** iç ayrıntı çizgisi (kıvrım, tel, ışık): fırça izi gibi ortada `w` kalın, iki ucu incelip kaybolur */
 function fine(c: CanvasRenderingContext2D, x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, w: number, color: string) {
+  const l = Math.hypot(x1 - x0, y1 - y0) || 1
+  const nx = ((y1 - y0) / l) * w * 1.15
+  const ny = ((x0 - x1) / l) * w * 1.15
+  c.beginPath()
+  c.moveTo(x0, y0)
+  c.quadraticCurveTo(cx + nx, cy + ny, x1, y1)
+  c.quadraticCurveTo(cx - nx, cy - ny, x0, y0)
+  c.fillStyle = color
+  c.fill()
+}
+
+/** kenardan kenara düz şerit (atkı ucu, kuşak, etek bordürü): kalınlığı boyunca aynı, uçları küt */
+function band(c: CanvasRenderingContext2D, x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, w: number, color: string) {
   c.beginPath()
   c.moveTo(x0, y0)
   c.quadraticCurveTo(cx, cy, x1, y1)
   c.strokeStyle = color
   c.lineWidth = w
-  c.lineCap = 'round'
+  c.lineCap = 'butt'
   c.stroke()
 }
 
@@ -699,208 +836,479 @@ function sheen(c: CanvasRenderingContext2D, x0: number, y0: number, cx: number, 
   c.globalAlpha = a
 }
 
-function drawLeg(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, t: number, k: number, near: boolean, foot: number, ground: boolean, yaw = 0) {
-  const j = joint(hx, hy, t, THIGH, t - k, SHIN, yaw, near ? -1 : 1)
-  // önden bakınca iki yan da ışıktadır
-  near ||= yaw > 0.6
-  if (ground) {
-    // Tabanın ağırlığı topuktan burna geçerken temas gölgesi daralır. Havalanınca silinir.
-    const weight = clamp01(1 + (j.ey + 4.5 + dropOf(foot)) / 5)
-    if (weight > 0) {
-      const roll = Math.max(-1, Math.min(1, foot / 22))
-      const center = j.ex + (2 + 5 * roll - rockX(foot)) * (1 - yaw)
-      c.beginPath()
-      c.ellipse(center, -0.15, 8 - Math.abs(roll) * 3.5, 1.4 * weight, 0, 0, TAU)
-      c.fillStyle = 'rgba(42,23,47,0.29)'
-      c.fill()
-    }
-  }
-  const pants = near ? s.pants : s.pantsS
-  const tl = Math.hypot(j.kx - hx, j.ky - hy) || 1
-  const sl = Math.hypot(j.ex - j.kx, j.ey - j.ky) || 1
-  const ux = (j.kx - hx) / tl
-  const uy = (j.ky - hy) / tl
-  const lx = (j.ex - j.kx) / sl
-  const ly = (j.ey - j.ky) / sl
-  // paça bileğin biraz üstünde biter: yuvarlak uç botun tabanından aşağı taşmaz (eskiden ayağın altında top gibi görünüyordu)
-  limb(c, hx, hy, j.kx, j.ky, j.ex - lx * 2.4, j.ey - ly * 2.4, 11.3, 9.2, pants)
-  // paça: bileğin üstünde bir kat kıvrılmış kenar (pantolondan biraz geniş)
-  stroke(c, [j.ex - lx * 5.4, j.ey - ly * 5.4, j.ex - lx * 3.2, j.ey - ly * 3.2], 11, pants)
-  if (near) {
-    // ön kenarda tek kademe gölge, yan dikiş (kesik), dizde kıvrım, paça katında ışık
-    // Dikiş ve katlar bükülürken dizin dışına, düz bacakta kavalın kenarına oturur.
-    const nx = (uy + ly) * 0.5
-    const ny = -(ux + lx) * 0.5
-    stroke(c, [hx + uy * 2, hy - ux * 2, j.kx + nx * 2, j.ky + ny * 2, j.ex + ly * 1.6 - lx * 5.2, j.ey - lx * 1.6 - ly * 5.2], 2.4, s.pantsS, false)
-    c.setLineDash(SEAM_DASH)
-    stroke(c, [hx - uy * 1.4, hy + ux * 1.4, j.kx - nx * 1.4, j.ky - ny * 1.4, j.ex - ly * 1.2 - lx * 5.8, j.ey + lx * 1.2 - ly * 5.8], 0.55, 'rgba(255,226,170,0.38)', false)
-    c.setLineDash(NO_DASH)
-    const crease = Math.min(1, k / 90)
-    fine(c, j.kx - uy * 3, j.ky + ux * 3, j.kx + ux * 1.5, j.ky + uy * 1.5, j.kx + uy * 2, j.ky - ux * 2, 0.65 + 0.36 * crease, s.pantsS)
-    if (crease > 0.25) fine(c, j.kx - ly * 2, j.ky + lx * 2, j.kx + lx * 3, j.ky + ly * 3, j.kx + ly * 2.2, j.ky - lx * 2.2, 0.8, s.pantsS)
-    const px = j.ex - lx * 5.2
-    const py = j.ey - ly * 5.2
-    fine(c, px - ly * 3, py + lx * 3, px + lx * 1.1, py + ly * 1.1, px + ly * 3, py - lx * 3, 0.9, GLINT)
-  }
+/**
+ * Basan tabanın temas gölgesi: ağırlık topuktan burna geçerken daralır, ayak havalanınca silinir. Karakterden ayrı çizilir ki
+ * kenar ışığı ona binmesin (yer gölgesi karakterle birlikte parlayınca ayağın altında bir altlık duruyordu).
+ */
+function contact(c: CanvasRenderingContext2D, hx: number, hy: number, leg: [number, number], foot: number, yaw: number, side: number, m: number) {
+  const j = legJoint(0, hy, leg[0], leg[1], yaw, side)
+  const weight = clamp01(1 + (j.ey - j.ez * NEAR_Y + 4.5 + dropOf(foot)) / 5)
+  if (weight <= 0) return
+  const roll = Math.max(-1, Math.min(1, foot / 22))
+  c.beginPath()
+  c.ellipse(hx + m * (j.ex + (2 + 5 * roll - rockX(foot)) * (1 - yaw)), -0.15 + j.ez * NEAR_Y, 8 - Math.abs(roll) * 3.5 - 1.6 * yaw, 1.4 * weight, 0, 0, TAU)
+  c.fillStyle = 'rgba(42,23,47,0.29)'
+  c.fill()
+}
+
+const BOOT: Morph = {
+  ops: 'MLQQQLQQ',
+  side: [-4.2, -7, 3.5, -7, 3.4, -3.6, 5.6, -1.9, 9.7, -1, 9.8, 2.3, 9.8, 2.6, 9.4, 2.6, -4.9, 2.6, -5.5, 0.2, -4.6, -1.8, -4, -4, -4.2, -7],
+  front: [-4, -7, 4, -7, 4.1, -3.4, 4.9, -1.2, 6.2, 0.6, 6, 2.3, 5.9, 2.8, 5.2, 2.8, -5.2, 2.8, -6.3, 1.6, -4.9, -1.2, -4.1, -3.4, -4, -7],
+}
+const LACE = '#ecd3a4'
+/** burun kıvrımının altında ve tabana yakın gölge */
+const BOOT_SHADE: Morph = {
+  ops: 'MQQLL',
+  side: [-4.9, 0.4, -1, 1.7, 3.4, 0.9, 7.4, 0.2, 9.6, 1.5, 9.3, 2.5, -4.9, 2.5],
+  front: [-5.8, 0.9, -3, 2, 0, 1.9, 3, 2, 5.8, 0.9, 5.4, 2.7, -5.4, 2.7],
+}
+/** taban: burunda kalkık, ökçede basamaklı */
+const BOOT_SOLE: Morph = {
+  ops: 'MQQLLLQ',
+  side: [-5.1, 1.9, 2, 2.5, 9.9, 1.7, 10.4, 3.4, 8.8, 3.4, 1.4, 3.4, 0.6, 2.9, -5.1, 3.4, -5.4, 2.8, -5.1, 1.9],
+  front: [-6.1, 1.8, 0, 3, 6.1, 1.8, 6.4, 3.4, 5.2, 3.4, 2, 3.5, -2, 3.5, -5.2, 3.4, -6.4, 3.4, -6.1, 1.8],
+}
+
+function drawBoot(c: CanvasRenderingContext2D, s: Skin, ex: number, ey: number, foot: number, near: boolean, front: number, yaw: number, side: number, ze: number) {
   // bot: tabanın zemine göre açısıyla döner (topuk-parmak), burnu ileri bakar
   c.save()
-  c.translate(j.ex, j.ey)
+  c.translate(ex, ey)
   c.rotate(rad(foot) * (1 - yaw))
-  // önden bakınca burun kısalır ve ayak bileğin altında ortalanır
   if (yaw) {
-    c.translate(-1.9 * yaw, 0)
-    c.scale(1 - 0.36 * yaw, 1)
+    // önden: burun hafif dışa döner; topuğu kalkan ayağın üstü uzar, burnu kalkanın tabanı görünür
+    c.rotate(-0.07 * side * yaw)
+    c.scale(rear ? ze * 0.84 : ze, ze)
+    const p = Math.sin(rad(foot))
+    const drop = SOLE * Math.cos(rad(foot)) + Math.abs(p) * (p > 0 ? TOE : HEEL)
+    c.translate(0, -4)
+    c.scale(1, mix(1, (drop + 4) / 7.4, rear ? 0.4 : yaw))
+    c.translate(0, 4)
   }
   // bot biraz zarif: taban hizası yerinde kalarak küçülür
   c.translate(0, 3.4)
   c.scale(0.9, 0.9)
   c.translate(0, -3.4)
-  blob(
-    c,
-    () => {
-      c.moveTo(-4.3, -4)
-      c.lineTo(2.8, -4)
-      c.quadraticCurveTo(3.6, -1.9, 6.6, -1.2)
-      c.quadraticCurveTo(9.6, -0.2, 8.9, 3.4)
-      c.lineTo(-4.7, 3.4)
-      c.quadraticCurveTo(-5.3, -0.4, -4.3, -4)
-    },
-    near ? s.boot : s.bootS,
-    near ? { color: s.bootS, dx: 0, dy: -1.9 } : undefined,
-  )
-  // taban: koyu kalın şerit, topukta basamak
-  stroke(c, [-4.5, 2.7, 8.6, 2.7], 1.5, 'rgba(28,16,18,0.5)', false)
-  fine(c, -4.2, 1.6, 1.8, 2.4, 8, 1.4, 0.85, near ? '#e2b67b' : 'rgba(250,210,170,0.4)')
-  if (near) {
-    // bağcık çaprazları, konç kıvrımı ve burunda ışık
-    stroke(c, [0.6, -3.4, 2.6, -1.8, 1.4, -1.8, 3.4, -0.6], 0.6, 'rgba(255,236,206,0.6)', false)
-    fine(c, -3.4, -1.7, -1.6, -1.1, -0.2, -1.9, 0.8, s.bootS)
-    fine(c, 4.6, -0.2, 6.2, 0, 7.1, 0.8, 1, GLINT)
+  const tone = depthTone(s.boot, s.bootS, front)
+  blob(c, () => morph(c, BOOT, yaw, 0, 0), tone)
+  if (rear) {
+    // topuk: orta dikiş, konç kenarı ve alçak ökçe
+    c.beginPath()
+    c.rect(-4.6, 1.2, 9.2, 2.2)
+    c.fillStyle = s.bootS
+    c.fill()
+    fine(c, 0, -3.6, 0.3, -1.4, 0, 1.2, 0.7, s.bootS)
+    fine(c, -3.8, -2.6, 0, -1.6, 3.8, -2.6, 0.7, s.bootS)
+    fine(c, -4.4, 2.7, 0, 3.2, 4.4, 2.7, 1.2, 'rgba(28,16,18,0.5)')
+    fine(c, -3.4 * lit, 0.2, -3.8 * lit, -1, -3 * lit, -2, 1, GLINT)
+    c.restore()
+    return
+  }
+  // burnun ve tabanın gölgesi (kırpmasız: şeklin içinde kalan tek dolgu)
+  c.beginPath()
+  morph(c, BOOT_SHADE, yaw, 0, 0)
+  c.closePath()
+  c.fillStyle = near ? s.bootS : 'rgba(30,16,40,0.28)'
+  c.fill()
+  // taban: açık kenar şeridi ve ökçe
+  c.beginPath()
+  morph(c, BOOT_SOLE, yaw, 0, 0)
+  c.closePath()
+  c.fillStyle = near ? '#d9b07a' : '#8d6f58'
+  c.fill()
+  c.strokeStyle = edgeOf(tone)
+  c.lineWidth = edgeW() * 0.55
+  c.stroke()
+  if (lod && near) {
+    // iki sıra bağcık (küt şerit: küçük boyda da okunur), önden kavisli
+    band(c, mix(1, -2.1, yaw), mix(-4.3, -4, yaw), mix(2.4, 0, yaw), mix(-3.5, -3.3, yaw), mix(3.7, 2.1, yaw), mix(-4, -4, yaw), 0.95, LACE)
+    band(c, mix(1.7, -2.3, yaw), mix(-2.2, -1.9, yaw), mix(3.3, 0, yaw), mix(-1.3, -1.1, yaw), mix(4.9, 2.3, yaw), mix(-2.2, -1.9, yaw), 0.95, LACE)
   }
   c.restore()
 }
 
+function drawLeg(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, t: number, k: number, near: boolean, foot: number, yaw = 0, capped = false) {
+  const side = near ? -1 : 1
+  const j = legJoint(hx, hy, t, k, yaw, side)
+  const zk = 1 + j.kz * NEAR_K
+  const ze = 1 + j.ez * NEAR_K
+  const front = near ? 1 : smooth(clamp01((yaw - 0.1) / 0.5))
+  // önden bakınca iki yan da ışıktadır
+  near ||= yaw > 0.6
+  const pants = depthTone(s.pants, s.pantsS, front)
+  const sl = Math.hypot(j.ex - j.kx, j.ey - j.ky) || 1
+  const lx = (j.ex - j.kx) / sl
+  const ly = (j.ey - j.ky) / sl
+  // bot önce: paça botun koncunun üstüne iner
+  drawBoot(c, s, j.ex, j.ey, foot, near, front, yaw, side, ze)
+  // eteğin önüne geçen uyluk kumaşın altından çıkar: kökü yarı yoldadır, kalçada yuvarlak leke kalmaz
+  const cut = capped ? 0.42 : 0
+  const ox = j.ex - lx * 5.5
+  const oy = j.ey - ly * 5.5
+  limb(c, hx + (j.kx - hx) * cut, hy + (j.ky - hy) * cut, j.kx, j.ky, ox, oy, 6 - 0.3 * yaw, (4.9 - 0.1 * yaw) * zk, (4.75 - 0.05 * yaw) * ze, pants, LEG_LIGHT, near ? s.pantsS : LIMB_CORE, 0, 0, true, capped)
+  if (!near || !lod) return
+  // dizde tek yumuşak iz (bükülünce derinleşir), paçanın üstünde kumaşın yığıldığı kısa kıvrım
+  const bend = Math.min(1, k / 70)
+  const kn = mix(1, 0, yaw)
+  fine(c, j.kx - LB.my * 3.4 + LB.mx * 1.6, j.ky + LB.mx * 3.4 + LB.my * 1.6, j.kx + LB.mx * (2.2 + kn * bend), j.ky + LB.my * (2.2 + kn * bend), j.kx + LB.my * 1.6 - LB.mx * 0.2, j.ky - LB.mx * 1.6 - LB.my * 0.2, 0.55 + 0.4 * bend, s.pantsS)
+  fine(c, ox - ly * 3.9 * ze - lx * 2.6, oy + lx * 3.9 * ze - ly * 2.6, ox - lx * 1.2, oy - ly * 1.2, ox + ly * 1.4 - lx * 2.4, oy - lx * 1.4 - ly * 2.4, 0.7, s.pantsS)
+}
+
+/** bezier parçasının t'den sonraki kısmı (hattın kumaşta kaybolarak başladığı yer) */
+function bezTail(c: CanvasRenderingContext2D, t: number, x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) {
+  const ax = x0 + (x1 - x0) * t
+  const ay = y0 + (y1 - y0) * t
+  const bx = x1 + (x2 - x1) * t
+  const by = y1 + (y2 - y1) * t
+  const ex = x2 + (x3 - x2) * t
+  const ey = y2 + (y3 - y2) * t
+  const dx = ax + (bx - ax) * t
+  const dy = ay + (by - ay) * t
+  const fx = bx + (ex - bx) * t
+  const fy = by + (ey - by) * t
+  c.moveTo(dx + (fx - dx) * t, dy + (fy - dy) * t)
+  c.bezierCurveTo(fx, fy, ex, ey, x3, y3)
+}
+
+/** uzvun ekseni: kök, boğum, uç ve oralardaki yön (tek uzuv aynı anda çizilir, kare başına ayırma yok) */
+const LB = { x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, ux: 0, uy: 0, mx: 0, my: 0, vx: 0, vy: 0, h0: 0, h1: 0, yk: 0, ys: 0, yx: 0, yy: 0 }
 /**
- * İki boğumlu uzuv (kol, bacak): üst parça kalın, alt parça ince; önce iki parçanın dış hattı, sonra dolguları
- * (dirsekte ek yeri görünmez). Yumuşak kipte `stroke` gibi alt-sağda serin gölge, üst-solda kenar ışığı.
+ * Eksenin yanındaki kenar eğrisi (e: +1 / -1 yan; r0, r1, r2: kök, boğum, uç uzaklığı). `mode` 0 baştan uca, 1 uçtan başa (yol sürer),
+ * 2 kökten `from` payı kadar aşağıda başlayan dış hat.
  */
-function limb(c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, w1: number, w2: number, color: string) {
-  c.lineCap = 'round'
+function rail(c: CanvasRenderingContext2D, e: number, r0: number, r1: number, r2: number, mode: 0 | 1 | 2, from = 0) {
+  // önden omuz: hat boyundan yana gider (SA..SD), omuz başında döner, kol oradan düz iner
+  const yoke = LB.yk > 0 && e === LB.ys
+  if (yoke) shoulderArc(e, r0)
+  const ax = yoke ? SH[6] : LB.x0 + LB.uy * r0 * e
+  const ay = yoke ? SH[7] : LB.y0 - LB.ux * r0 * e
+  const bx = LB.x1 + LB.my * r1 * e
+  const by = LB.y1 - LB.mx * r1 * e
+  const ex = LB.x2 + LB.vy * r2 * e
+  const ey = LB.y2 - LB.vx * r2 * e
+  const tx = LB.ux * LB.h0
+  const ty = LB.uy * LB.h0
+  const px = bx - LB.mx * LB.h0
+  const py = by - LB.my * LB.h0
+  const qx = bx + LB.mx * LB.h1
+  const qy = by + LB.my * LB.h1
+  if (mode === 1) {
+    c.bezierCurveTo(ex - LB.vx * LB.h1, ey - LB.vy * LB.h1, qx, qy, bx, by)
+    c.bezierCurveTo(px, py, ax + tx, ay + ty, ax, ay)
+    if (yoke) c.bezierCurveTo(SH[4], SH[5], SH[2], SH[3], SH[0], SH[1])
+    return
+  }
+  if (yoke) {
+    if (mode === 2 && from > 0) bezTail(c, from, SH[0], SH[1], SH[2], SH[3], SH[4], SH[5], ax, ay)
+    else {
+      if (mode === 2) c.moveTo(SH[0], SH[1])
+      else c.lineTo(SH[0], SH[1])
+      c.bezierCurveTo(SH[2], SH[3], SH[4], SH[5], ax, ay)
+    }
+    c.bezierCurveTo(ax + tx, ay + ty, px, py, bx, by)
+  } else if (mode === 2 && from > 0) bezTail(c, from, ax, ay, ax + tx, ay + ty, px, py, bx, by)
+  else {
+    if (mode === 2) c.moveTo(ax, ay)
+    else c.lineTo(ax, ay)
+    c.bezierCurveTo(ax + tx, ay + ty, px, py, bx, by)
+  }
+  c.bezierCurveTo(qx, qy, ex - LB.vx * LB.h1, ey - LB.vy * LB.h1, ex, ey)
+}
+
+/** omuz yayının dört noktası (x, y): boyun dibi, iki tutamak, omuz başının kola döndüğü yer */
+const SH = [0, 0, 0, 0, 0, 0, 0, 0]
+function shoulderArc(e: number, r0: number) {
+  const k = LB.yk
+  const x = LB.x0 + LB.uy * r0 * e
+  const y = LB.y0 - LB.ux * r0 * e
+  SH[0] = x + (LB.yx - x) * k
+  SH[1] = y + (LB.yy - y) * k
+  SH[6] = x + LB.ux * 2.2 * k
+  SH[7] = y + LB.uy * 2.2 * k
+  SH[2] = SH[0] + e * 6 * k
+  SH[3] = SH[1] + 0.9 * k
+  SH[4] = SH[6] - LB.ux * 4 * k
+  SH[5] = SH[7] - LB.uy * 4 * k
+}
+
+/**
+ * İki boğumlu uzuv (kol, bacak): kökten uca incelen, boğumda yuvarlanan tek kumaş. Dış hat kökte yoktur: kol omuza, bacak kalçaya
+ * karışır; `cut` iki kenarın hattının kökten ne kadar aşağıda belirdiğini söyler (koltuk altı). Hacim iki incelen hilalle verilir: ışığa bakan
+ * kenarda açık ton, öbür kenarda gölge; uzuv ışığa paralel olunca ikisi de söner.
+ */
+function limb(c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, r0: number, r1: number, r2: number, color: string, light: string, dark: string, cutP: number, cutM: number, hem = false, capped = false, crown = false) {
+  const l0 = Math.hypot(x1 - x0, y1 - y0) || 1
+  const l1 = Math.hypot(x2 - x1, y2 - y1) || 1
+  LB.x0 = x0
+  LB.y0 = y0
+  LB.x1 = x1
+  LB.y1 = y1
+  LB.x2 = x2
+  LB.y2 = y2
+  LB.ux = (x1 - x0) / l0
+  LB.uy = (y1 - y0) / l0
+  LB.vx = (x2 - x1) / l1
+  LB.vy = (y2 - y1) / l1
+  let mx = LB.ux + LB.vx
+  let my = LB.uy + LB.vy
+  const ml = Math.hypot(mx, my)
+  if (ml < 0.08) {
+    mx = LB.ux
+    my = LB.uy
+  } else {
+    mx /= ml
+    my /= ml
+  }
+  LB.mx = mx
+  LB.my = my
+  LB.h0 = l0 * 0.36
+  LB.h1 = l1 * 0.36
+  const an = Math.atan2(-LB.ux, LB.uy)
   c.lineJoin = 'round'
-  const seg = (ax: number, ay: number, bx: number, by: number, w: number, col: string) => {
-    c.beginPath()
-    c.moveTo(ax, ay)
-    c.lineTo(bx, by)
-    c.strokeStyle = col
-    c.lineWidth = w
-    c.stroke()
+  c.lineCap = 'round'
+  c.beginPath()
+  rail(c, 1, r0, r1, r2, 2, cutP)
+  if (hem) c.quadraticCurveTo(x2 + LB.vx * r2 * 0.5, y2 + LB.vy * r2 * 0.5, x2 - LB.vy * r2, y2 + LB.vx * r2)
+  rail(c, -1, r0, r1, r2, 2, cutM)
+  // giysinin önünde duran uzuvda (taklada karına çekilen bacak) kök de hatlıdır
+  if (capped) c.arc(x0, y0, r0, an + Math.PI, an + TAU)
+  if (crown && LB.yk < 0.5) {
+    // dönerken gövdenin dışında kalan omuz başı: hattı tepeden dış kenara iner
+    const x = x0 + LB.uy * r0
+    const y = y0 - LB.ux * r0
+    const tx = x0 - LB.ux * r0 * 0.8
+    const ty = y0 - LB.uy * r0 * 0.8
+    c.moveTo(tx + (LB.yx - tx) * LB.yk * 2, ty + (LB.yy - ty) * LB.yk * 2)
+    c.quadraticCurveTo(x - LB.ux * r0 * 0.75 * (1 - 2 * LB.yk), y - LB.uy * r0 * 0.75 * (1 - 2 * LB.yk), x + (LB.yx - x) * LB.yk, y + (LB.yy - y) * LB.yk)
   }
-  const edge = edgeOf(color)
-  const e = edgeW()
-  seg(x0, y0, x1, y1, w1 + e, edge)
-  seg(x1, y1, x2, y2, w2 + e, edge)
-  seg(x0, y0, x1, y1, w1, color)
-  seg(x1, y1, x2, y2, w2, color)
-  if (soft) {
-    const o = w2 * 0.17
-    c.beginPath()
-    const ox = o * lit
-    c.moveTo(x0 + ox, y0 + o)
-    c.lineTo(x1 + ox, y1 + o)
-    c.lineTo(x2 + ox, y2 + o)
-    c.strokeStyle = 'rgba(52,30,96,0.22)'
-    c.lineWidth = w2 * 0.5
-    c.stroke()
-    const r = w2 * 0.28
-    c.beginPath()
-    const rx = r * lit
-    c.moveTo(x0 - rx, y0 - r)
-    c.lineTo(x1 - rx, y1 - r)
-    c.lineTo(x2 - rx, y2 - r)
-    c.strokeStyle = RIM
-    c.lineWidth = w2 * 0.1
-    c.stroke()
+  c.strokeStyle = edgeOf(color)
+  c.lineWidth = edgeW()
+  c.stroke()
+  if (lod && cutP + cutM > 0) {
+    // kumaşta kaybolarak başlayan hattın ucu incelir
+    if (cutP) lead(c, 1, r0, cutP, edgeOf(color))
+    if (cutM) lead(c, -1, r0, cutM, edgeOf(color))
   }
+  c.beginPath()
+  limbPath(c, r0, r1, r2, r0 * (cutP + cutM > 0 ? 1.05 : 1.33))
+  c.fillStyle = color
+  c.fill()
+  if (!soft) return
+  // boğumdaki kenarın ışığa (sol üst) dönüklüğü: -1..1, sıfırdan yumuşak geçer
+  const m = (mx - my * lit) * 0.7071
+  const pow = Math.abs(m) / (Math.abs(m) + 0.18)
+  const e = m > 0 ? 1 : -1
+  const ga = c.globalAlpha
+  c.globalAlpha = ga * pow
+  crescent(c, -e, r0, r1, r2, 0.98, -0.06, dark)
+  if (lod) crescent(c, e, r0, r1, r2, 0.8, 0.5, light)
+  c.globalAlpha = ga
+}
+
+/** uzvun kapalı yolu (LB'deki eksenden); `cap` kökün kabarıklığı */
+function limbPath(c: CanvasRenderingContext2D, r0: number, r1: number, r2: number, cap: number) {
+  // kök: yandan alçak yuvarlak omuz başı; önden omuz hattı boyundan geldiği için yuvarlak kapanmaz
+  const yp = LB.yk > 0 ? LB.yk : 0
+  const rx = LB.uy * r0
+  const ry = -LB.ux * r0
+  const px = LB.x0 + rx + (LB.ys > 0 ? (LB.yx - LB.x0 - rx) * yp : 0)
+  const py = LB.y0 + ry + (LB.ys > 0 ? (LB.yy - LB.y0 - ry) * yp : 0)
+  const qx = LB.x0 - rx + (LB.ys < 0 ? (LB.yx - LB.x0 + rx) * yp : 0)
+  const qy = LB.y0 - ry + (LB.ys < 0 ? (LB.yy - LB.y0 + ry) * yp : 0)
+  const kh = cap * (1 - yp)
+  c.moveTo(qx, qy)
+  c.bezierCurveTo(qx - LB.ux * kh, qy - LB.uy * kh, px - LB.ux * kh, py - LB.uy * kh, px, py)
+  rail(c, 1, r0, r1, r2, 0)
+  c.quadraticCurveTo(LB.x2 + LB.vx * r2 * 0.5, LB.y2 + LB.vy * r2 * 0.5, LB.x2 - LB.vy * r2, LB.y2 + LB.vx * r2)
+  rail(c, -1, r0, r1, r2, 1)
+  c.closePath()
+}
+
+/** kökü kumaşta kaybolan hattın incelen başı: `t` hattın belirdiği yer */
+function lead(c: CanvasRenderingContext2D, e: number, r0: number, t: number, color: string) {
+  const k = LB.yk > 0 && e === LB.ys ? LB.yk : 0
+  const w = edgeW() * 0.9
+  // kenar eğrisinin ilk parçası (rail ile aynı noktalar)
+  const x0 = LB.x0 + LB.uy * r0 * e
+  const y0 = LB.y0 - LB.ux * r0 * e
+  const l = LB.h0 / 0.36
+  if (k > 0.5) {
+    // önden hat boyun dibinde incelerek başlar
+    shoulderArc(e, r0)
+    fine(c, SH[0], SH[1], SH[0] + (SH[2] - SH[0]) * 0.6, SH[1] + (SH[3] - SH[1]) * 0.6, SH[0] + (SH[2] - SH[0]) * 1.05, SH[1] + (SH[3] - SH[1]) * 1.6, w, color)
+  }
+  else if (k < 0.05) fine(c, x0 + LB.ux * l * (t - 0.36), y0 + LB.uy * l * (t - 0.36), x0 + LB.ux * l * t * 0.8, y0 + LB.uy * l * t * 0.8, x0 + LB.ux * l * (t + 0.2), y0 + LB.uy * l * (t + 0.2), w, color)
+}
+
+/** uzvun bir kenarını izleyen, iki ucu incelen hilal: `o` dış, `i` iç uzaklık (yarıçap payı) */
+function crescent(c: CanvasRenderingContext2D, e: number, r0: number, r1: number, r2: number, o: number, i: number, color: string) {
+  c.beginPath()
+  rail(c, e, r0 * o, r1 * o, r2 * o, 2)
+  rail(c, e, r0 * o, r1 * i, r2 * (o < 0.9 ? o : i), 1)
+  c.closePath()
+  c.fillStyle = color
+  c.fill()
+}
+
+/**
+ * El: bilekten çıkan sırt, üç parmağın yumuşak bölünmesi, öne bakan ayrı baş parmak. (ax, ay) elin yönü, `th` baş parmağın yanı
+ * (-1..1), `curl` yumruğa kapanma, `palm` açık el. Küçük boyda yalnız dış biçim çizilir.
+ */
+function drawHand(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, ax: number, ay: number, len: number, k: number, th: number, curl: number, palm: number, front: number, near: boolean) {
+  const sk = depthTone(s.skin, s.skinS, front)
+  c.save()
+  // u kolun boyunca, v baş parmağa doğru
+  c.transform(ax * k, ay * k, ay * k, -ax * k, x, y)
+  const L = (7.3 - 1.5 * curl + 1.3 * palm) * len
+  const w = 2.75 + 0.25 * palm
+  const d = th < 0 ? -1 : 1
+  const q = Math.abs(th)
+  const o = 0.35 * q
+  // baş parmak elin sırtıyla aynı yönde sarılır: üst üste binince delik açılmaz
+  const T = (u0: number, v0: number, u1: number, v1: number, u2: number, v2: number) => c.bezierCurveTo(u0, v0 * d, u1, v1 * d, u2, v2 * d)
+  c.beginPath()
+  c.moveTo(-1.4, -1.9 * d)
+  T(0.6, -2.2, 1, -w - 0.25 + o, L * 0.5, -w - 0.1 + o)
+  T(L * 0.8, -w + o, L * 0.94, -w + 0.3 + o, L * 0.9, -w * 0.36 + o)
+  T(L * 1.04, -w * 0.36 + o, L * 1.05, w * 0.34 + o, L * 0.95, w * 0.36 + o)
+  T(L * 0.97, w * 0.94 + o, L * 0.8, w + o, L * 0.56, w * 0.98 + o)
+  T(L * 0.3, w + o, 0.6, 2.2, -1.4, 1.9)
+  const t0 = 1.75 * q
+  const tl = L * (0.6 + 0.12 * palm - 0.06 * curl)
+  const tv = (3.75 + 0.9 * palm - 0.5 * curl) * q
+  c.moveTo(1.2, t0 * 0.2 * d)
+  c.lineTo(tl - 0.5, (tv - 1.8 * q) * d)
+  T(tl + 0.9, tv - 1.9 * q, tl + 1.3, tv - 0.3 * q, tl, tv + 0.1 * q)
+  T(tl * 0.5, tv + 0.55 * q, 0.9, t0 + 1.1 * q, 0.5, t0 * 0.7)
+  c.lineJoin = 'round'
+  c.strokeStyle = edgeOf(sk)
+  c.lineWidth = edgeW() / k
+  c.stroke()
+  c.fillStyle = sk
+  c.fill()
+  if (near && lod) {
+    // parmak araları, baş parmağın kökü ve elin sırtında ışık
+    const g = curl > 0.5 ? 0.62 : 0.56
+    fine(c, L * 0.97, (-w * 0.36 + o) * d, L * 0.76, (-w * 0.4 + o) * d, L * g, (-w * 0.3 + o) * d, 0.42, s.skinS)
+    fine(c, L, (w * 0.35 + o) * d, L * 0.8, (w * 0.32 + o) * d, L * (g + 0.02), (w * 0.34 + o) * d, 0.42, s.skinS)
+    fine(c, 1.1, t0 * 0.5 * d, tl * 0.62, t0 * 1.14 * d, tl - 0.1, (tv - 1.75 * q) * d, 0.5, s.skinS)
+  }
+  c.restore()
+}
+
+/** kolun deseni: gövdedekiyle aynı motif, pazuda ve ön kolda kolun kendi eksenine yatar (limb'in son ekseni) */
+function sleevePattern(c: CanvasRenderingContext2D, pat: Pattern, col: string, r0: number, r1: number, r2: number) {
+  c.save()
+  c.beginPath()
+  limbPath(c, r0, r1, r2, r0 * 1.05)
+  c.clip()
+  const l0 = LB.h0 / 0.36
+  const l1 = LB.h1 / 0.36
+  const { x0, y0, x1, y1, ux, uy, vx, vy } = LB
+  c.save()
+  c.transform(uy, -ux, ux, uy, x0, y0)
+  drawPattern(c, pat, col, -5.4, -4, 10, l0 + 3, 1)
+  c.restore()
+  c.transform(vy, -vx, vx, vy, x1, y1)
+  drawPattern(c, pat, col, -5.4, 0.6, 10, l1 - 1, 1)
+  c.restore()
 }
 
 function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a1: number, a2: number, near: boolean, reach = 1, palm = 0, yaw = 0, tucked?: Pose['hands']) {
-  const j = joint(sx, sy, a1, UPPER * reach, a2, FORE * reach, yaw, near ? -1 : 1)
+  const side = near ? -1 : 1
+  const j = armJoint(sx, sy, a1, a2, reach, yaw, side, tucked)
+  const zk = 1 + j.kz * NEAR_K
+  const ze = Math.min(1.3, 1 + j.ez * NEAR_K * 1.3)
+  const front = near ? 1 : smooth(clamp01((yaw - 0.1) / 0.5))
   near ||= yaw > 0.6
-  const fl = Math.hypot(j.ex - j.kx, j.ey - j.ky) || 1
-  const ul = Math.hypot(j.kx - sx, j.ky - sy) || 1
+  // bize uzanan ön kol kısalır: yönü kısa parçadan değil, en az bu boydan ölçülür (el savrulmaz)
+  const raw = Math.hypot(j.ex - j.kx, j.ey - j.ky)
+  const fl = Math.max(raw, 7 * yaw) || 1
   const dx = (j.ex - j.kx) / fl
   const dy = (j.ey - j.ky) / fl
-  const ux = (j.kx - sx) / ul
-  const uy = (j.ky - sy) / ul
-  const coat = near ? s.coat : s.coatS
-  // kol: omuzda dolgun (kabarık kol başı), bileğe doğru incelir; dirsek yumuşak bükülür
-  limb(c, sx, sy, j.kx, j.ky, j.ex, j.ey, 9.4, 7.8, coat)
-  // kol ağzı: bileği saran biraz geniş manşet (koyu bant)
-  if (near) {
-    stroke(c, [j.ex - dx * 2.2, j.ey - dy * 2.2, j.ex + dx * 0.2, j.ey + dy * 0.2], 8.4, s.coatS)
-    // ışığa bakan kenarda vurgu, kol başında parlama
-    stroke(c, [sx - 1.5, sy - 0.6, j.kx - 1.4, j.ky - 0.7, j.ex - 1.2 - dx * 3, j.ey - 0.8 - dy * 3], 1.5, s.coatL, false)
-    // dirsek büzgüsü: içte üç kısa kıvrım (bükülünce derinleşir)
-    const bend = Math.min(1, Math.abs(a2 - a1) / 70)
-    const kx = j.kx
-    const ky = j.ky
-    fine(c, kx - dy * 2.8, ky + dx * 2.8 - 0.4, kx + 0.4, ky + 0.8, kx + dy * 2.6, ky - dx * 2.6 + 0.6, 0.8, s.coatS)
-    fine(c, kx - dy * 2.2 + dx * 2.6, ky + dx * 2.2 + dy * 2.6, kx + dx * 3.4, ky + dy * 3.6, kx + dy * 2 + dx * 2.8, ky - dx * 2 + dy * 2.8, 0.7, s.coatS)
-    if (bend > 0.25) fine(c, kx - ux * 2.6 - uy * 2.2, ky - uy * 2.6 + ux * 2.2, kx - ux * 1.4, ky - uy * 1.2, kx - ux * 2.4 + uy * 2.2, ky - uy * 2.4 - ux * 2.2, 0.65, s.coatS)
-    // manşette dikiş
-    fine(c, j.ex - dx * 0.9 - dy * 3.4, j.ey - dy * 0.9 + dx * 3.4, j.ex - dx * 0.6, j.ey - dy * 0.6, j.ex - dx * 0.9 + dy * 3.4, j.ey - dy * 0.9 - dx * 3.4, 0.55, 'rgba(255,240,214,0.35)')
+  const ul = Math.hypot(j.kx - sx, j.ky - sy) || 1
+  const down = (j.ky - sy) / ul
+  const coat = depthTone(s.coat, s.coatS, front)
+  // yandan omuz gövdenin üst hattının altında başlar: kol başı atkının ve yakanın üstüne taşmaz
+  const ry = sy + 2.5 * (1 - yaw) * clamp01(down * 2 + 0.6)
+  // önden: dış kenar boyundan omza akar; kol kalktıkça omuz kendi yuvarlağına döner
+  LB.yk = smooth(clamp01((yaw - 0.58) / 0.27)) * smooth(clamp01((down - 0.05) / 0.55)) * (1 - smooth(clamp01((Math.abs(a1) - 16) / 26)))
+  LB.ys = side
+  LB.yx = sx - side * 6.6
+  LB.yy = sy - 3.5
+  // hattın belirdiği yer: gövdenin üstünde kalan kenar koltuk altından başlar, dışarıda kalan kenar baştan
+  const inner = 0.42
+  const crown = side > 0 && yaw > 0.2 && LB.yk < 0.5
+  const outer = crown ? 0 : mix(0.36, 0.2, smooth(clamp01((yaw - 0.3) / 0.4)))
+  limb(c, sx, ry, j.kx, j.ky, j.ex, j.ey, 4.5 + 0.1 * yaw, (3.95 - 0.1 * yaw) * zk, (3.05 - 0.1 * yaw) * ze, coat, s.coatL, near ? s.coatS : LIMB_CORE, side < 0 ? inner : outer, side < 0 ? outer : inner, false, false, crown)
+  if (s.pat && s.patC) sleevePattern(c, s.pat, s.patC, 4.5 + 0.1 * yaw, (3.95 - 0.1 * yaw) * zk, (3.05 - 0.1 * yaw) * ze)
+  LB.yk = 0
+  if (near && lod) {
+    // kol yeri: omzun önünde kısa kıvrım; dirsek içinde bükülünce derinleşen tek kıvrım
+    const bend = Math.min(1, Math.abs(a2 - a1) / 60)
+    const e = side * yaw + (1 - yaw)
+    if (down > 0.3) fine(c, sx + mix(3.6, -side * 1.2, yaw), ry - mix(1.6, 2.6, yaw), sx + mix(4.9, -side * 4, yaw), ry + 1.4, sx + mix(4, -side * 4.2, yaw), ry + 4.8, mix(0.95, 0.5, yaw), s.coatS)
+    const ix = j.kx + dy * 3.3 * (a2 >= a1 ? 1 : -1) * (yaw > 0.5 ? -side : e)
+    const iy = j.ky - dx * 3.3 * (a2 >= a1 ? 1 : -1) * (yaw > 0.5 ? -side : e)
+    fine(c, ix, iy, mix(ix, j.kx, 0.5) + dx * 1.1, mix(iy, j.ky, 0.5) + dy * 1.1, j.kx - (ix - j.kx) * 0.15 - dx * 0.4, j.ky - (iy - j.ky) * 0.15 - dy * 0.4, 0.6 + 0.5 * bend, s.coatS)
   }
-  if (tucked === 'cross') {
+  const skipHand = tucked === 'pocket' || (tucked === 'cross' && (yaw < 0.6 || side > 0))
+  const nl = Math.hypot(dx, dy) || 1
+  const ax = dx / nl
+  const ay = dy / nl
+  // bize uzanan ön kolda yumruk manşetin önündedir, sarkan kolda manşet elin kökünü örter
+  const toward = yaw > 0.6 && raw < 9.4
+  const hand = () => {
+    const th = near && side < 0 ? 1 : 1 - 2 * yaw
+    // koşuda ve tutunurken yumruk, sarkan kolda gevşek el
+    const curl = clamp01((Math.abs(a2 - a1) - 22) / 26) * (1 - palm)
+    drawHand(c, s, j.ex + ax * (toward ? 1.6 : 0.4 * nl), j.ey + ay * (toward ? 1.6 : 0.4 * nl), ax, ay, Math.max(0.74, nl), ze * 0.94, th, curl, palm, front, near)
+  }
+  if (!skipHand && !toward) hand()
+  // manşet: bileği saran bant, elin kökünü örter
+  const cw = 3.55 * ze
+  const cx = ax * Math.max(0.8, nl)
+  const cy = ay * Math.max(0.8, nl)
+  const cuff = () => {
+    const bx = j.ex - cx * 2.9
+    const by = j.ey - cy * 2.9
+    const gx = j.ex + cx * 0.7
+    const gy = j.ey + cy * 0.7
+    c.moveTo(bx + ay * cw, by - ax * cw)
+    c.quadraticCurveTo((bx + gx) / 2 + ay * (cw + 0.5), (by + gy) / 2 - ax * (cw + 0.5), gx + ay * (cw - 0.1), gy - ax * (cw - 0.1))
+    c.quadraticCurveTo(gx + ax * 1.2, gy + ay * 1.2, gx - ay * (cw - 0.1), gy + ax * (cw - 0.1))
+    c.quadraticCurveTo((bx + gx) / 2 - ay * (cw + 0.5), (by + gy) / 2 + ax * (cw + 0.5), bx - ay * cw, by + ax * cw)
+    c.quadraticCurveTo(bx + ax * 1.1, by + ay * 1.1, bx + ay * cw, by - ax * cw)
+  }
+  blob(c, cuff, near ? s.coatS : coat)
+  if (!skipHand && toward) hand()
+  if (near && detail) sleeveSeam(c, s, sx, sy, side)
+  if (tucked === 'cross' && skipHand) {
     // kollar bağlı: yakın el uzak kolun altında kalır, uzak elin parmakları yakın pazunun üstünde
-    if (near) {
+    if (near && side < 0) {
       const hx = sx + (j.kx - sx) * 0.62 + 1.6
       const hy = sy + (j.ky - sy) * 0.62
       blob(c, () => c.ellipse(hx, hy, 3.3, 2.7, 0.2, 0, TAU), s.skin, { color: s.skinS, dx: 0.4, dy: -0.6 })
       for (const d of [-0.9, 0.7]) fine(c, hx - 2.8, hy + d, hx - 1.4, hy + d - 0.2, hx - 0.4, hy + d, 0.6, s.skinS)
     }
-    return
-  }
-  if (tucked === 'pocket') {
+  } else if (tucked === 'pocket' && near && yaw < 0.5) {
     // el cebin içinde: manşetin önünde cebin eğik ağzı ve elin kumaştaki kabartısı
-    if (near) {
-      fine(c, j.ex - 4.6, j.ey + 0.4, j.ex, j.ey + 2.2, j.ex + 4.8, j.ey + 0.2, 1.3, s.pantsS)
-      fine(c, j.ex - 3.4, j.ey + 4.8, j.ex + 0.6, j.ey + 7, j.ex + 4.2, j.ey + 4, 0.8, s.pantsS)
-    }
-    return
-  }
-  // el: bileğin ucunda yumuk avuç (eldiven biçimi), öne bakan ayrık başparmak, parmak boğumu çizgisi
-  const sk = near ? s.skin : s.skinS
-  const px = j.ex + dx * (PALM + palm * 1.2)
-  const py = j.ey + dy * (PALM + palm * 1.2)
-  const tx = px + dy * (2.5 + palm * 0.55) - dx * (0.9 + palm)
-  const ty = py - dx * (2.5 + palm * 0.55) - dy * (0.9 + palm)
-  const ang = Math.atan2(dy, dx)
-  c.beginPath()
-  c.ellipse(px, py, 3.5 + palm * 1.5, 2.9 - palm * 0.35, ang, 0, TAU)
-  c.moveTo(tx + dx * (1.8 + palm), ty + dy * (1.8 + palm))
-  c.ellipse(tx, ty, 1.8 + palm, 1.2, ang - 0.5 - 0.33 * palm, 0, TAU)
-  c.strokeStyle = edgeOf(sk)
-  c.lineWidth = edgeW()
-  c.stroke()
-  c.fillStyle = sk
-  c.fill()
-  if (near) {
-    // parmak boğumu (avucun ucunda kısa kavis) ve elin sırtında ışık
-    if (palm > 0.5) fine(c, px + dy, py - dx, px + dx * 2 + dy, py + dy * 2 - dx, px + dx * 4, py + dy * 4, 0.75, s.skinS)
-    else fine(c, px + dx * 1.3 + dy * 1.4, py + dy * 1.3 - dx * 1.4, px + dx * 2.4, py + dy * 2.4, px + dx * 1.2 - dy * 2, py + dy * 1.2 + dx * 2, 0.7, s.skinS)
-    fine(c, px - dx * 1.6 - dy * 1.6, py - dy * 1.6 + dx * 1.6, px - dy * 2.2, py + dx * 2.2, px + dx * 1.4 - dy * 1.8, py + dy * 1.4 + dx * 1.8, 0.8, GLINT)
+    fine(c, j.ex - 4.6, j.ey + 0.4, j.ex, j.ey + 2.2, j.ex + 4.8, j.ey + 0.2, 1.3, s.pantsS)
+    fine(c, j.ex - 3.4, j.ey + 4.8, j.ex + 0.6, j.ey + 7, j.ex + 4.2, j.ey + 4, 0.8, s.pantsS)
   }
 }
 
 /**
  * Kıyafet deseni: verilen yolun içine kırpılır, `col` renginde. Birim 1 = karakter birimi; (x0, y0) sol üst,
- * (w, h) kutu. Hem oyundaki gövde hem portrenin omuzları çağırır (kare başına ayırma yok: yalnız yol çizimi).
+ * (w, h) kutu. Yandan ve önden gövde çağırır (kare başına ayırma yok: yalnız yol çizimi).
  */
-export function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: string, x0: number, y0: number, w: number, h: number, u: number, clip: () => void) {
+function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: string, x0: number, y0: number, w: number, h: number, u: number, clip?: () => void) {
   c.save()
-  c.beginPath()
-  clip()
-  c.clip()
+  if (clip) {
+    c.beginPath()
+    clip()
+    c.clip()
+  }
   c.beginPath()
   const sp = 5.2 * u
   switch (pat) {
@@ -936,8 +1344,8 @@ export function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: stri
       c.stroke()
       break
     case 'puantiyeli':
-      for (let y = y0 + sp * 0.5, r = 0; y < y0 + h + sp; y += sp * 0.9, r++)
-        for (let x = x0 + (r % 2 ? sp * 0.5 : 0); x < x0 + w + sp; x += sp) {
+      for (let y = y0 + sp * 0.5, r = 0; y < y0 + h + 2 * u; y += sp * 0.9, r++)
+        for (let x = x0 + (r % 2 ? sp * 0.5 : 0); x < x0 + w + 2 * u; x += sp) {
           c.moveTo(x + 1.15 * u, y)
           c.arc(x, y, 1.15 * u, 0, TAU)
         }
@@ -945,8 +1353,8 @@ export function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: stri
       c.fill()
       break
     case 'yildiz':
-      for (let y = y0 + sp * 0.6, r = 0; y < y0 + h + sp; y += sp * 1.05, r++)
-        for (let x = x0 + (r % 2 ? sp * 0.6 : 0); x < x0 + w + sp; x += sp * 1.2)
+      for (let y = y0 + sp * 0.6, r = 0; y < y0 + h + 2 * u; y += sp * 1.05, r++)
+        for (let x = x0 + (r % 2 ? sp * 0.6 : 0); x < x0 + w + 2 * u; x += sp * 1.2)
           for (let i = 0; i < 10; i++) {
             const a = -Math.PI / 2 + (i * Math.PI) / 5
             const rr = (i % 2 ? 0.55 : 1.45) * u
@@ -1006,14 +1414,15 @@ export function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: stri
     case 'cicekli': {
       // beş yapraklı küçük çiçekler, ortaları sıcak sarı; satır satır kayar
       const ctr: number[] = []
-      for (let y = y0 + sp * 0.7, r = 0; y < y0 + h + sp; y += sp * 1.25, r++)
-        for (let x = x0 + (r % 2 ? sp * 0.75 : 0); x < x0 + w + sp; x += sp * 1.5) {
-          for (let i = 0; i < 5; i++) {
-            const a = -Math.PI / 2 + (i * TAU) / 5 + r * 0.3
+      for (let y = y0 + sp * 0.7, r = 0; y < y0 + h + 2 * u; y += sp * 1.25, r++)
+        for (let x = x0 + (r % 2 ? sp * 0.75 : 0); x < x0 + w + 2 * u; x += sp * 1.5) {
+          // tek kapalı yol: yaprak başına bir eğri (beş ayrı daire kare süresini uzatıyordu)
+          for (let i = 0; i <= 5; i++) {
+            const a = -Math.PI / 2 + ((i - 0.5) * TAU) / 5 + r * 0.3
             const px = x + Math.cos(a) * 1.05 * u
             const py = y + Math.sin(a) * 1.05 * u
-            c.moveTo(px + 0.75 * u, py)
-            c.arc(px, py, 0.75 * u, 0, TAU)
+            if (i) c.bezierCurveTo(x + Math.cos(a - 1.2) * 2.3 * u, y + Math.sin(a - 1.2) * 2.3 * u, x + Math.cos(a - 0.06) * 2.3 * u, y + Math.sin(a - 0.06) * 2.3 * u, px, py)
+            else c.moveTo(px, py)
           }
           ctr.push(x, y)
         }
@@ -1030,8 +1439,8 @@ export function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: stri
     }
     case 'kalpli':
       // küçük kalpler: satır satır kayar
-      for (let y = y0 + sp * 0.6, r = 0; y < y0 + h + sp; y += sp * 1.25, r++)
-        for (let x = x0 + (r % 2 ? sp * 0.75 : 0); x < x0 + w + sp; x += sp * 1.5) {
+      for (let y = y0 + sp * 0.6, r = 0; y < y0 + h + 2 * u; y += sp * 1.25, r++)
+        for (let x = x0 + (r % 2 ? sp * 0.75 : 0); x < x0 + w + 2 * u; x += sp * 1.5) {
           const k = 1.55 * u
           c.moveTo(x, y + k * 0.95)
           c.bezierCurveTo(x - k * 1.5, y + k * 0.1, x - k * 1.1, y - k, x, y - k * 0.35)
@@ -1120,15 +1529,20 @@ export function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: stri
 }
 
 /** ceketin dış yolu (gövde dolgusu ve gövdeye düşen gölgelerin kırpması aynı yolu kullanır) */
-function torsoPath(c: CanvasRenderingContext2D, x: number, y: number, turn: number) {
-  const f = turn * 1.3
-  c.moveTo(x - 8.5, y - 25)
-  c.quadraticCurveTo(x + f * 0.5, y - 28.5, x + 8.5 + f * 0.6, y - 25)
-  c.quadraticCurveTo(x + 12.6 + f, y - 14, x + 10.4 + f * 0.6, y + 0.6)
-  c.quadraticCurveTo(x + 10.9, y + 2.2, x + 10.2, y + 2.4)
-  c.quadraticCurveTo(x, y + 4, x - 10.4, y + 2)
-  c.quadraticCurveTo(x - 11, y + 1, x - 10.2, y - 0.2)
-  c.quadraticCurveTo(x - 11.8 - f * 0.4, y - 12, x - 8.5, y - 25)
+const TORSO: Morph = {
+  ops: 'MQQQQQQ',
+  side: [-8.5, -25, 0, -28.5, 8.5, -25, 12.6, -14, 10.4, 0.6, 10.9, 2.2, 10.2, 2.4, 0, 4, -10.4, 2, -11, 1, -10.2, -0.2, -11.8, -12, -8.5, -25],
+  front: [-9.4, -21.4, 0, -29.8, 9.4, -21.4, 10.6, -9.6, 9.8, 0, 10.8, 2, 10, 2.8, 0, 4.8, -10, 2.8, -10.8, 2, -9.8, 0, -10.6, -9.6, -9.4, -21.4],
+}
+/** göğüs dönünce yandan ön kenar, önden bütün omuz hattı kayar (etek ucu geride kalır) */
+const TORSO_TURN = [0, 0, 0.5, 0, 0.6, 0, 1, 0, 0.6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.4, 0, 0, 0]
+const TORSO_FRONT_TURN = [0.8, 0, 0.8, 0, 0.8, 0, 0.3, 0, -0.3, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.3, 0, 0.3, 0, 0.8, 0]
+const TORSO_LIFT = TORSO_TURN.map((v) => -v)
+const TORSO_FRONT_LIFT = TORSO_FRONT_TURN.map((v) => -v)
+const TORSO_M: Morph = { ...TORSO, lift: TORSO_LIFT }
+const TORSO_FM: Morph = { ...TORSO, lift: TORSO_FRONT_LIFT }
+function torsoPath(c: CanvasRenderingContext2D, x: number, y: number, turn: number, yaw = 0) {
+  morph(c, yaw > 0.5 ? TORSO_FM : TORSO_M, yaw, x, y, turn * 1.3)
   c.closePath()
 }
 
@@ -1136,16 +1550,17 @@ function torsoPath(c: CanvasRenderingContext2D, x: number, y: number, turn: numb
  * Gövdeye düşen gölgeler (14 Aralık 2026, kullanıcı: karakter kâğıt gibi duruyor): katmanlar arasında mesafe olduğunu
  * gösterir. Yakın kolun ceket üstüne düşen gölgesi (ışık sol üstten: sağ alta kayık), ceket yoluna kırpılır.
  */
-function armShadow(c: CanvasRenderingContext2D, x: number, y: number, turn: number, sx: number, sy: number, a1: number, a2: number, reach: number, yaw: number) {
-  const j = joint(sx, sy, a1, UPPER * reach, a2, FORE * reach, yaw, -1)
+function armShadow(c: CanvasRenderingContext2D, x: number, y: number, turn: number, sx: number, sy: number, a1: number, a2: number, reach: number, yaw: number, bodyYawK: number) {
+  const j = armJoint(sx, sy, a1, a2, reach, yaw, -1)
+  const o = 2.4 * mix(1, lit, yaw)
   c.save()
   c.beginPath()
-  torsoPath(c, x, y, turn)
+  torsoPath(c, x, y, turn, bodyYawK)
   c.clip()
   c.beginPath()
-  c.moveTo(sx + 2.4, sy + 1.6)
-  c.lineTo(j.kx + 2.4, j.ky + 1.6)
-  c.lineTo(j.ex + 2.4, j.ey + 1.6)
+  c.moveTo(sx + o + (j.kx - sx) * 0.4, sy + 1.6 + (j.ky - sy) * 0.4)
+  c.lineTo(j.kx + o, j.ky + 1.6)
+  c.lineTo(j.ex + o, j.ey + 1.6)
   c.lineCap = 'round'
   c.lineJoin = 'round'
   c.strokeStyle = CAST
@@ -1154,19 +1569,30 @@ function armShadow(c: CanvasRenderingContext2D, x: number, y: number, turn: numb
   c.restore()
 }
 
-function drawTorso(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, turn = 0) {
+const COLLAR: Morph = { ops: 'MQLQ', side: [-6.5, -26.6, 0, -30.4, 7.4, -26.4, 7.8, -23.6, 0, -26.4, -6.8, -23.8], front: [-6.6, -26.8, 0, -29.6, 6.6, -26.8, 7.4, -23.2, 0, -25.2, -7.4, -23.2], lift: [0, 0, 0, 0, -0.5, 0, -0.5, 0, 0, 0, 0, 0] }
+const POCKET: Morph = { ops: 'MLLQ', side: [-7.4, -10.4, -0.6, -10.6, -1, -8.4, -4, -7.4, -7.2, -8.2], front: [-7.6, -9.6, -2.4, -9.2, -2.5, -7, -5, -6.2, -7.5, -7.3] }
+const HEM: Morph = { ops: 'MLQQ', side: [-10.6, -2, 10.8, -2, 10.9, 2, 10.2, 2.4, 0, 4, -10.4, 2], front: [-10, -1.4, 10, -1.4, 10.8, 2, 10, 2.8, 0, 4.8, -10, 2.8] }
+
+function drawTorso(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, turn = 0, yaw = 0) {
   // ceket: omuzdan bele hafif daralan yuvarlak gövde, göğüs biraz önde; etek kalçada hafifçe açılır.
   // turn: göğsün dönüşü (yakın omuz öne +): ön kenar ve önteki ayrıntılar (fermuar, yaka, cep) kayar
   const f = turn * 1.3
-  const body = () => torsoPath(c, x, y, turn)
-  blob(c, body, s.coat, { color: s.coatS, dx: -3.2, dy: -1 })
+  const body = () => torsoPath(c, x, y, turn, yaw)
+  /** yandaki ve öndeki yer; göğüs dönünce üstteki parçalar etekten çok kayar */
+  const X = (a: number, b: number) => x + mix(a, b, yaw)
+  /** kumaş çizgisi: yandaki eğriden öndekine */
+  const crease = (a: readonly number[], b: readonly number[], w: number, color: string) => {
+    if (w > 0.05) fine(c, X(a[0], b[0]), y + mix(a[1], b[1], yaw), X(a[2], b[2]), y + mix(a[3], b[3], yaw), X(a[4], b[4]), y + mix(a[5], b[5], yaw), w, color)
+  }
+  blob(c, body, s.coat, { color: s.coatS, dx: -3.2, dy: -1, rimless: true })
   if (s.pat && s.patC) drawPattern(c, s.pat, s.patC, x - 12, y - 29, 25, 34, 1, body)
-  const zx = x + f
+  const fz = f * (1 - yaw * 0.2)
+  const fb = f * (1 - yaw * 1.3)
   // gömlek açıklığı ve yaka
   c.beginPath()
-  c.moveTo(zx + 1.5, y - 25)
-  c.lineTo(zx + 7.5, y - 25)
-  c.lineTo(zx + 5.5, y - 12)
+  c.moveTo(X(1.5, -3.6) + fz, y - 25)
+  c.lineTo(X(7.5, 3.6) + fz, y - 25)
+  c.lineTo(X(5.5, 0) + fz, y - 12 - 2.4 * yaw)
   c.closePath()
   c.fillStyle = s.shirt
   c.fill()
@@ -1175,70 +1601,57 @@ function drawTorso(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   c.lineJoin = 'round'
   c.stroke()
   // ön kapama: yakadan eteğe inen fermuar (ince hat + çekeceği)
-  fine(c, zx + 5.5, y - 12, zx + 6.8, y - 5, zx + 5.8, y + 2.4, inkW * 0.3, line())
+  fine(c, X(5.5, 0) + fz, y - 12 - 2.4 * yaw, X(6.8, 0.3) + f * (1 - yaw), y - 5, X(5.8, 0) + fb, y + mix(2.4, 3.6, yaw), inkW * 0.3, line())
   c.setLineDash(SEAM_DASH)
-  fine(c, zx + 4.7, y - 11.6, zx + 5.9, y - 5, zx + 5, y + 1.8, 0.5, s.coatS)
+  band(c, X(4.7, -1) + fz, y - 11.6 - 2 * yaw, X(5.9, -0.7) + f * (1 - yaw), y - 5, X(5, -1) + fb, y + mix(1.8, 3, yaw), 0.5, s.coatS)
   c.setLineDash(NO_DASH)
-  stroke(c, [zx + 6.4, y - 11.4, zx + 6.9, y - 9.2], 1, '#d8d2c4', false)
+  stroke(c, [X(6.4, 0.5) + fz, y - 11.4 - 2 * yaw, X(6.9, 0.7) + fz, y - 9.2 - 2 * yaw], 1, '#d8d2c4', false)
   // dik yaka: boynu saran kalkık kenar
-  blob(
-    c,
-    () => {
-      c.moveTo(x - 6.5, y - 26.6)
-      c.quadraticCurveTo(x, y - 30.4, x + 7.4 + f * 0.5, y - 26.4)
-      c.lineTo(x + 7.8 + f * 0.5, y - 23.6)
-      c.quadraticCurveTo(x, y - 26.4, x - 6.8, y - 23.8)
-    },
-    s.coat,
-    { color: s.coatS, dx: 0, dy: -1.4 },
-  )
-  // yan cep: kapaklı, dikişli
-  const px = x + f * 0.6
-  blob(
-    c,
-    () => {
-      c.moveTo(px - 7.4, y - 10.4)
-      c.lineTo(px - 0.6, y - 10.6)
-      c.lineTo(px - 1, y - 8.4)
-      c.quadraticCurveTo(px - 4, y - 7.4, px - 7.2, y - 8.2)
-    },
-    s.coat,
-    { color: s.coatS, dx: 0, dy: -1 },
-  )
-  fine(c, px - 7.4, y - 6.6, px - 4, y - 3.8, px - 0.8, y - 6.6, 0.6, s.coatS)
-  // etek ucu: ribanalı bant (kumaş dokusu)
-  c.save()
+  blob(c, () => morph(c, COLLAR, yaw, x, y, f), s.coat)
+  crease([-6, -24.6, 0, -27.4, 7.2 + f * 0.5, -24.4], [-6.8, -24.2, 0, -26.4, 6.8, -24.2], 1.1, s.coatS)
+  crease([-5.6, -26.7, -1, -28.8, 4, -27.6], [-5, -27, 0, -28.6, 5, -27], 0.8, RIM)
+  // yan cep: kapaklı, dikişli; önden öbür yanda eşi kenardan açılır
+  const pf = mix(f * 0.6, f * 0.1, yaw)
+  const pocket = () => {
+    blob(c, () => morph(c, POCKET, yaw, x + pf, y), s.coat)
+    crease([-6.8 + pf, -8.9, -4 + pf, -8.2, -1.4 + pf, -9], [-7 + pf, -7.9, -5 + pf, -7, -3 + pf, -7.7], 0.9, s.coatS)
+  }
+  pocket()
+  const open = smooth(clamp01((yaw - 0.45) / 0.45))
+  if (open > 0.05) {
+    c.save()
+    c.translate(x + 9.6 * (1 - open), 0)
+    c.scale(-open, 1)
+    c.translate(-x, 0)
+    pocket()
+    c.restore()
+  }
+  // etek ucu: ribanalı bant (kumaş dokusu), ceketin alt kenarını izler
   c.beginPath()
-  body()
-  c.clip()
+  morph(c, HEM, yaw, x - f * 0.5 * yaw, y)
+  c.closePath()
   c.fillStyle = 'rgba(40,20,50,0.16)'
-  c.fillRect(x - 13, y - 2, 27, 7)
+  c.fill()
   c.beginPath()
   for (let i = -8; i <= 8; i += 2) {
-    c.moveTo(x + i, y - 1.6)
-    c.lineTo(x + i + 0.2, y + 3)
+    const sag = yaw * (1 - (i * i) / 81)
+    c.moveTo(x + i * (1 + 0.08 * yaw) - f * 0.5 * yaw, y - 1.6 + sag)
+    c.lineTo(x + i * (1 + 0.08 * yaw) - f * 0.5 * yaw + 0.2, y + 2.2 + sag * 1.4)
   }
   c.strokeStyle = 'rgba(40,20,50,0.18)'
   c.lineWidth = 0.5
   c.stroke()
-  c.restore()
   // etek dikişi; kapitone montta (Uktun) iki dilim dikişi
-  fine(c, x - 9, y - 1.2, x - 1, y + 1, x + 5.8, y - 0.4, 0.9, s.coatS)
+  crease([-9, -1.2, -1, 1, 5.8, -0.4], [-9.6, -1.2, 0, 0.6, 9.6, -1.2], 0.9, s.coatS)
   if (s.quilt) {
-    fine(c, x - 10.2, y - 8.6, x - 2, y - 6.4, x + 5.8 + f * 0.6, y - 8, 0.9, s.coatS)
-    fine(c, x - 10.4, y - 16, x - 2, y - 14, x + 5.4 + f * 0.6, y - 15.4, 0.9, s.coatS)
-    // dilimlerin kabarığında ışık
-    fine(c, x - 8.6, y - 12.6, x - 4, y - 11.6, x + 0.6, y - 12, 0.9, 'rgba(255,240,200,0.32)')
-    fine(c, x - 8.4, y - 5.2, x - 4, y - 4.2, x + 0.6, y - 4.6, 0.9, 'rgba(255,240,200,0.28)')
+    crease([-10.2, -8.6, -2, -6.4, 5.8 + f * 0.6, -8], [-9.2, -11.4, 0, -9.4, 9.2, -11.4], 0.9, s.coatS)
+    crease([-10.4, -16, -2, -14, 5.4 + f * 0.6, -15.4], [-9.2, -17.4, 0, -15.2, 9.2, -17.4], 0.9, s.coatS)
   }
   // kumaş kıvrımları: koltuk altından bele inen çekme kıvrımı, sırtta bel büzgüsü, etekte iki kısa kırışık
-  fine(c, x + 2.6 + f * 0.4, y - 21.4, x + 1.4, y - 17, x + 3.2 + f * 0.3, y - 13.4, 0.75, s.coatS)
-  fine(c, x - 9.6, y - 6.4, x - 7.8, y - 5.2, x - 6.6, y - 6.8, 0.75, s.coatS)
-  fine(c, x - 10, y - 3.8, x - 8.4, y - 2.8, x - 7, y - 3.6, 0.7, s.coatS)
-  fine(c, x + 8.2 + f * 0.5, y - 6, x + 9.2 + f * 0.6, y - 3.6, x + 8.6 + f * 0.5, y - 1.4, 0.7, s.coatS)
-  // ceket parlaması sol kenarda: omuzda dolgun, bele doğru incelir
-  stroke(c, [x - 7.4, y - 22.4, x - 8.8, y - 13], 2.1, s.coatL, false)
-  stroke(c, [x - 8.8, y - 11, x - 8.2, y - 4], 1.3, s.coatL, false)
+  crease([2.6 + f * 0.4, -21.4, 1.4, -17, 3.2 + f * 0.3, -13.4], [7.2, -19.6, 5.4, -17.4, 5, -14.4], 0.75 * (1 - yaw), s.coatS)
+  crease([-10, -4.4, -8.2, -3.2, -6.4, -4.2], [-9.4, -4, -7.8, -2.8, -6, -3.2], 0.8, s.coatS)
+  // ışık ceketin ışığa bakan kenarını izler, bele inerken incelip kaybolur (önden o kenar kolun ardındadır)
+  if (yaw < 0.7) fine(c, x - 7.6, y - 23, x - 10.6, y - 13, x - 9.4, y - 3.4, 1.7 * (1 - yaw / 0.7), s.coatL)
 }
 
 // Aynı anda bir karakter boyanır. Kurdele her kare on yeni nokta ayırmasın.
@@ -1248,7 +1661,26 @@ const scarfPoints = Array.from({ length: 10 }, (): [number, number] => [0, 0])
  * Atkı. Arka uç ensedeki düğümden çıkan bir kurdeledir: dururken sırta sarkar ve hafifçe salınır, koşarken geriye
  * uzanıp dalga dalga çırpınır (dalga düğümden uca doğru yürür), düşerken yukarı savrulur. lift: -1 aşağı .. 1 yukarı.
  */
-function drawScarf(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t: number, flow: number, lift: number) {
+const WRAP: Morph = {
+  ops: 'MQQQQQQ',
+  side: [-7.4, -30.6, 0.6, -27.8, 8, -30, 11, -28, 9.8, -24, 7, -20.4, 1, -20.6, -4.6, -21, -8.4, -24.2, -9.4, -26, -9, -28, -8.6, -29.6, -7.4, -30.6],
+  front: [-7.8, -30.4, 0, -27.2, 7.8, -30.4, 11, -28, 9.6, -24, 6.6, -19.4, 0, -19.2, -6.6, -19.4, -9.6, -24, -10.6, -26, -9.6, -28.6, -9, -30, -7.8, -30.4],
+}
+/** üst kat: önde öbürünün üstüne biner */
+const WRAP_TOP: Morph = {
+  ops: 'MQQQQ',
+  side: [-7.4, -30.6, 0.6, -27.8, 8, -30, 10.4, -28.6, 10, -26.4, 4, -22.6, -2, -24.2, -7, -25.6, -9.2, -28.2, -8.6, -29.6, -7.4, -30.6],
+  front: [-7.8, -30.4, 0, -27.2, 7.8, -30.4, 10.4, -28.6, 9.8, -26.4, 4, -21.8, -2.4, -23.8, -8, -25.4, -10, -28.2, -9, -30, -7.8, -30.4],
+}
+const SCARF_END: Morph = { ops: 'MLLLL', side: [2.5, -24, 6.5, -24, 6.2, -12.6, 4, -14.6, 2, -12.4], front: [-2.5, -22.6, 2.5, -22.6, 3.2, -9.6, 0.2, -11.6, -2.7, -9.2], lift: [0, 0, 0, 0, -1, 0, -1, 0, -1, 0] }
+
+function drawScarf(c: CanvasRenderingContext2D, flat: CanvasRenderingContext2D, s: Skin, x: number, y: number, t: number, flow: number, lift: number, yaw: number, tail: boolean, over: boolean) {
+  if (tail) scarfTail(c, s, x, y, t, flow, lift)
+  else scarfWrap(flat, s, x, y, t, flow, yaw, over)
+}
+
+/** ensedeki düğümden arkaya uçan uç */
+function scarfTail(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t: number, flow: number, lift: number) {
   const ox = x - 6
   const oy = y - 24.5
   // flow: 0 sarkık .. 1 koşu .. 1,4 dash; ara değerler sürekli (oyunda gecikmeli izler: render.ts heroAnim)
@@ -1316,38 +1748,42 @@ function drawScarf(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   c.lineWidth = 2.1
   c.lineCap = 'butt'
   c.stroke()
-  fine(c, a2[0] - nx, a2[1] - ny, (a2[0] + b2[0]) * 0.5, (a2[1] + b2[1]) * 0.5, b2[0] + nx, b2[1] + ny, 1.15, 'rgba(255,243,205,0.65)')
-  // boyun sargısı
-  blob(
-    c,
-    () => {
-      c.moveTo(x - 8, y - 28)
-      c.quadraticCurveTo(x, y - 31, x + 8.5, y - 27.5)
-      c.lineTo(x + 8, y - 22.5)
-      c.quadraticCurveTo(x, y - 25, x - 8, y - 23)
-    },
-    s.scarf,
-    { color: s.scarfS, dx: 0, dy: -2.2 },
-  )
-  fine(c, x - 5.4, y - 27.4, x - 1, y - 28.6, x + 3, y - 28, 1.1, GLINT)
-  // önden düşen uç: adımla hafifçe sallanır
-  const sw = Math.sin(t * 13 + 1.3) * 1.1 * f + Math.sin(t * 2.6 + 1.3) * 0.3 * (1 - f)
-  c.beginPath()
-  c.moveTo(x + 2.5, y - 24)
-  c.lineTo(x + 6.5, y - 24)
-  c.lineTo(x + 6.2 + sw, y - 12.6)
-  c.lineTo(x + 4 + sw, y - 14.6)
-  c.lineTo(x + 2 + sw, y - 12.4)
-  c.closePath()
-  c.strokeStyle = edgeOf(s.scarf)
-  c.lineWidth = edgeW()
-  c.stroke()
-  c.fillStyle = s.scarf
-  c.fill()
-  stroke(c, [x + 5.6, y - 22.6, x + 5.3 + sw, y - 14.6], 1.3, s.scarfS, false)
+  band(c, a2[0] - nx, a2[1] - ny, (a2[0] + b2[0]) * 0.5, (a2[1] + b2[1]) * 0.5, b2[0] + nx, b2[1] + ny, 1.15, 'rgba(255,243,205,0.65)')
 }
 
-function eye(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, w: number, blink: boolean, happy: boolean, lash: boolean, ex: Expr = 'ozgun', gaze = 0) {
+/** boynu saran sargı ve göğse düşen uç: önden sargı bir halka gibi sarkar, ucu ortadan (ışık yanının tersine hafif kayık) iner */
+function scarfWrap(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t: number, flow: number, yaw: number, over: boolean) {
+  const f = Math.max(0, Math.min(1, flow))
+  // adımla hafifçe sallanır
+  const sw = Math.sin(t * 13 + 1.3) * 1.1 * f + Math.sin(t * 2.6 + 1.3) * 0.3 * (1 - f)
+  const o = x + 1.8 * lit * yaw
+  const end = () => {
+    blob(c, () => morph(c, SCARF_END, yaw, o, y, sw), s.scarf)
+    stroke(c, [o + mix(5.6, 1.5, yaw), y - 22.6, o + mix(5.3, 1.9, yaw) + sw, y - mix(14.6, 11.8, yaw)], 1.3, s.scarfS, false)
+    if (yaw > 0.5) band(c, o - 2.4 + sw * 0.8, y - 12.6, o + 0.2 + sw * 0.8, y - 13.4, o + 2.9 + sw * 0.8, y - 13, 1.1 * yaw, 'rgba(255,243,205,0.65)')
+  }
+  // uç sargının altından çıkar; sargı kalkan kolun üstüne yinelenirken uç bir daha çizilmez
+  if (!over) end()
+  // iki kat: alttaki gölgede, üstteki onun üstüne çapraz biner; kıvrımlar düğüme doğru toplanır
+  blob(c, () => morph(c, WRAP, yaw, x, y), s.scarfS)
+  c.beginPath()
+  morph(c, WRAP_TOP, yaw, x, y)
+  c.closePath()
+  c.fillStyle = s.scarf
+  c.fill()
+  if (detail) knit(c, s, x, y, yaw)
+  fine(c, x + mix(-9.2, -10, yaw), y - 28.2, x + mix(-1, 0, yaw), y - mix(21.2, 20.4, yaw), x + mix(10, 9.8, yaw), y - 26.4, 1.1, edgeOf(s.scarf))
+  fine(c, x + mix(-7.4, -7.8 * lit, yaw), y - 28.6, x + mix(-4, -4.4 * lit, yaw), y - 26.4, x + mix(1.4, 0.6 * lit, yaw), y - 26, 1.3, GLINT)
+  if (lod) {
+    fine(c, x - 6.4, y - 26.8, x, y - 24, x + 5.4, y - 26, 0.8, s.scarfS)
+    fine(c, x - 7, y - 23.6, x - 2, y - 20.6, x + 3.4, y - 21.2, 0.9, s.scarf)
+  }
+}
+
+/** `lash`: kirpiğin boyu ve yanı (+ sol uçta, - sağ uçta, 0 yok); `ahead`: bakışın öne kayması (yandan 1, tam önden 0) */
+function eye(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, w: number, blink: boolean, happy: boolean, lash: number, ex: Expr = 'ozgun', gaze = 0, ahead = 1) {
+  const ld = lash < 0 ? -1 : 1
+  const ll = Math.abs(lash)
   c.lineCap = 'round'
   if ((ex === 'sevecen' || ex === 'kahkaha') && !blink) {
     // kapalı, yukarı kavisli gülen göz (^ ^)
@@ -1359,8 +1795,8 @@ function eye(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, w: numb
     c.stroke()
     if (lash) {
       c.beginPath()
-      c.moveTo(x - w - 0.2, y + 1.6)
-      c.lineTo(x - w - 1.6, y + 0.4)
+      c.moveTo(x - (w + 0.2) * ld, y + 1.6)
+      c.lineTo(x - (w + 0.2 + 1.4 * ll) * ld, y + 1.6 - 1.2 * ll)
       c.lineWidth = 1.3
       c.stroke()
     }
@@ -1371,8 +1807,8 @@ function eye(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, w: numb
     c.moveTo(x - w, y + 0.5)
     c.quadraticCurveTo(x, y + 2.4, x + w, y + 0.5)
     if (lash) {
-      c.moveTo(x - w, y + 0.5)
-      c.lineTo(x - w - 1.3, y + 1.5)
+      c.moveTo(x - w * ld, y + 0.5)
+      c.lineTo(x - (w + 1.3 * ll) * ld, y + 0.5 + ll)
     }
     c.strokeStyle = INK
     c.lineWidth = 1.2
@@ -1383,7 +1819,7 @@ function eye(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, w: numb
   // neşelide biraz dolgun; bakış irisi göz içinde kaydırır
   const rx = w * (ex === 'saskin' ? 0.66 : 0.56)
   const ry = happy ? 2.8 : ex === 'saskin' ? 3 : 2.6
-  const gx = w * 0.12 + gaze * w * 0.22
+  const gx = w * 0.12 * ahead + gaze * w * 0.22
   c.beginPath()
   c.ellipse(x + gx, y + 0.2, rx, ry, 0, 0, TAU)
   c.fillStyle = s.iris
@@ -1419,13 +1855,33 @@ function eye(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, w: numb
     c.stroke()
     return
   }
+  // yaşlı göz: kapak biraz iner, üstünde ince kat izi kalır
+  const sag = s.aged && marks ? 1.5 : 0
+  if (sag) {
+    c.save()
+    c.beginPath()
+    c.ellipse(x + gx, y + 0.2, rx + 0.4, ry + 0.4, 0, 0, TAU)
+    c.clip()
+    c.beginPath()
+    c.moveTo(x - w - 2, y - ry - 2)
+    c.lineTo(x - w - 2, y - ry * 0.25)
+    c.lineTo(x + gx - rx - 0.7, y - ry * 0.25)
+    c.quadraticCurveTo(x + gx, y - ry - 1.1 + sag, x + gx + rx + 0.7, y - ry * 0.35)
+    c.lineTo(x + w + 2, y - ry - 2)
+    c.closePath()
+    c.fillStyle = s.skin
+    c.fill()
+    c.restore()
+    fine(c, x + gx - rx - 0.5, y - ry * 0.7, x + gx, y - ry - 1.7, x + gx + rx + 0.5, y - ry * 0.8, 0.6, s.skinS)
+  }
   // üst kapak: gözün üstünde ince yay; kadında dış uçta kısa kirpik
   c.beginPath()
   c.moveTo(x + gx - rx - 0.7, y - ry * 0.25)
-  c.quadraticCurveTo(x + gx, y - ry - (happy ? 1.6 : 1.1), x + gx + rx + 0.7, y - ry * 0.35)
+  c.quadraticCurveTo(x + gx, y - ry - (happy ? 1.6 : 1.1) + sag, x + gx + rx + 0.7, y - ry * 0.35)
   if (lash) {
-    c.moveTo(x + gx - rx - 0.7, y - ry * 0.25)
-    c.lineTo(x + gx - rx - 1.9, y - ry * 0.75)
+    const ly = ld > 0 ? 0.25 : 0.35
+    c.moveTo(x + gx - (rx + 0.7) * ld, y - ry * ly)
+    c.lineTo(x + gx - (rx + 0.7 + 1.2 * ll) * ld, y - ry * (ly + 0.5 * ll))
   }
   c.strokeStyle = INK
   c.lineWidth = 1.3
@@ -1449,7 +1905,7 @@ function brow(c: CanvasRenderingContext2D, x0: number, y0: number, cx: number, c
 }
 
 /** başın ardındaki saç: Mağaza arka saçı ve omuza dökülen uzun saç; başlık takılıysa başlık hattının altı */
-function drawBackHair(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, hf: ReturnType<typeof heroHead>, seat: ReturnType<typeof hatSeat> | null, hair: number, lift: number, t: number, moving: boolean) {
+function drawBackHair(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, hf: ReturnType<typeof heroHead>, seat: ReturnType<typeof hatSeat> | null, hair: number, lift: number, t: number, moving: boolean, yaw = 0) {
   c.save()
   if (seat) clipUnderHat(c, hf, seat)
   // Mağaza arka saçı (at kuyruğu, örgü, küt kesim): omuzdan önce, başın arkasında
@@ -1462,22 +1918,25 @@ function drawBackHair(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: numb
     // uçların gecikmeli salınımı ve düşerken yukarı kalkışı
     const tp = Math.sin(t * 11 - 1.4) * 1.9 * fl + Math.sin(t * 1.7 - 1.4) * 0.45 * (1 - fl)
     const up = lift * 7 + tp * 0.45
-    blob(
-      c,
-      () => {
-        c.moveTo(hx - 5, hy - 20)
-        c.bezierCurveTo(hx - 21, hy - 19, hx - 24 - sw * 0.4, hy - 2, hx - 20 - sw, hy + 14 - up * 0.3)
-        c.quadraticCurveTo(hx - 21 - sw * 1.6, hy + 23 - up * 0.7, hx - 24.5 - sw * 2.2 - tp, hy + 30 - up)
-        c.quadraticCurveTo(hx - 19 - sw * 1.6, hy + 28 - up * 0.8, hx - 17.5 - sw * 1.5, hy + 23.5 - up * 0.6)
-        c.quadraticCurveTo(hx - 16.5 - sw * 1.6, hy + 29 - up * 0.8, hx - 15.5 - sw * 1.8 - tp, hy + 33.5 - up)
-        c.quadraticCurveTo(hx - 11.5 - sw * 1.2, hy + 29.5 - up * 0.7, hx - 11 - sw, hy + 24 - up * 0.5)
-        c.quadraticCurveTo(hx - 9 - sw * 1.1, hy + 28 - up * 0.6, hx - 6.5 - sw * 1.2 - tp * 0.7, hy + 30.5 - up * 0.8)
-        c.quadraticCurveTo(hx - 3.5 - sw * 0.5, hy + 22 - up * 0.3, hx - 4, hy + 12)
-        c.lineTo(hx + 1, hy + 2)
-      },
-      s.hair,
-      { color: s.hairS, dx: -3.2, dy: -1.2 },
-    )
+    const locks = () => {
+      c.moveTo(hx - 5, hy - 20)
+      c.bezierCurveTo(hx - 21, hy - 19, hx - 24 - sw * 0.4, hy - 2, hx - 20 - sw, hy + 14 - up * 0.3)
+      c.quadraticCurveTo(hx - 21 - sw * 1.6, hy + 23 - up * 0.7, hx - 24.5 - sw * 2.2 - tp, hy + 30 - up)
+      c.quadraticCurveTo(hx - 19 - sw * 1.6, hy + 28 - up * 0.8, hx - 17.5 - sw * 1.5, hy + 23.5 - up * 0.6)
+      c.quadraticCurveTo(hx - 16.5 - sw * 1.6, hy + 29 - up * 0.8, hx - 15.5 - sw * 1.8 - tp, hy + 33.5 - up)
+      c.quadraticCurveTo(hx - 11.5 - sw * 1.2, hy + 29.5 - up * 0.7, hx - 11 - sw, hy + 24 - up * 0.5)
+      c.quadraticCurveTo(hx - 9 - sw * 1.1, hy + 28 - up * 0.6, hx - 6.5 - sw * 1.2 - tp * 0.7, hy + 30.5 - up * 0.8)
+      c.quadraticCurveTo(hx - 3.5 - sw * 0.5, hy + 22 - up * 0.3, hx - 4, hy + 12)
+      c.lineTo(hx + 1, hy + 2)
+    }
+    blob(c, locks, s.hair, { color: s.hairS, dx: -3.2, dy: -1.2 })
+    if (yaw) {
+      // önden iki yanda daralan saçın ışığı dışına taşmasın
+      c.beginPath()
+      locks()
+      c.closePath()
+      c.clip()
+    }
     // tutam ayrımları (ince mürekkep), akışı izleyen tel ve sırtta ışık şeridi
     fine(c, hx - 16.4, hy + 6, hx - 16.6 - sw * 0.9, hy + 15 - up * 0.3, hx - 17.5 - sw * 1.5, hy + 23.5 - up * 0.6, inkW * 0.3, line())
     fine(c, hx - 10.4, hy + 10, hx - 10.2 - sw * 0.7, hy + 17 - up * 0.3, hx - 11 - sw, hy + 24 - up * 0.5, inkW * 0.3, line())
@@ -1489,6 +1948,295 @@ function drawBackHair(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: numb
     fine(c, hx - 20.6 - sw * 1.6, hy + 20 - up * 0.6, hx - 21 - sw * 1.8, hy + 23 - up * 0.7, hx - 22.4 - sw * 2 - tp * 0.8, hy + 26.4 - up * 0.9, 1.1, s.hairL)
   }
   c.restore()
+}
+
+const mix = (a: number, b: number, k: number) => a + (b - a) * k
+
+/**
+ * İki anahtar çizim: aynı noktaların yandaki ve öndeki yeri. Arası yaw kadar kayar, böylece ön görünüş kendi çizimidir (yanın çekiştirilmişi
+ * değil) ama dönüşte hiçbir hat atlamaz. Ön anahtar başın ortasına (hx + 1) göre simetriktir: aynalama tam önde olur, saç sıçramaz.
+ * Önde yeni çıkan hatların (uzak şakak) yandaki noktaları üst üste durur. `lift`: neşeli yüzde kalkan perçem uçlarının payı.
+ */
+interface Morph {
+  ops: string
+  side: readonly number[]
+  front: readonly number[]
+  lift?: readonly number[]
+}
+const MV = [0, 0, 0, 0, 0, 0]
+function morph(c: CanvasRenderingContext2D, m: Morph, k: number, ox: number, oy: number, fr = 0) {
+  let i = 0
+  for (const op of m.ops) {
+    const n = op === 'B' ? 6 : op === 'Q' ? 4 : 2
+    // yandan boyu sıfır olan parça (yalnız önden açılan tutam) çizilmez: köşede iz bırakmasın
+    if (!k && i && m.side[i] === m.side[i - 2] && m.side[i + 1] === m.side[i - 1] && m.side[i + n - 2] === m.side[i] && m.side[i + n - 1] === m.side[i + 1]) {
+      i += n
+      continue
+    }
+    for (let j = 0; j < n; j++, i++) MV[j] = (j % 2 ? oy : ox) + (k ? mix(m.side[i], m.front[i], k) : m.side[i]) - (fr && m.lift ? m.lift[i] * fr : 0)
+    if (op === 'M') c.moveTo(MV[0], MV[1])
+    else if (op === 'L') c.lineTo(MV[0], MV[1])
+    else if (op === 'Q') c.quadraticCurveTo(MV[0], MV[1], MV[2], MV[3])
+    else c.bezierCurveTo(MV[0], MV[1], MV[2], MV[3], MV[4], MV[5])
+  }
+}
+
+/** kafatası: yandan alın, küçük burun, dudak ve çene hattan okunur; önden aynı noktalar yuvarlak yüze yatar */
+const SKULL: Morph = {
+  ops: 'MBBBBBBBB',
+  side: [-15, -2, -16, -19, 14, -22, 17, -4, 17.2, -2.4, 17, -0.8, 17, 0.8, 17.1, 2.6, 18.2, 3.5, 18.2, 4.7, 18.2, 5.8, 17.1, 6, 16.9, 7, 17.1, 8.1, 16.8, 9.4, 16, 10.5, 15.4, 11.6, 15.2, 12.9, 13, 14.2, 11, 15.6, 8.2, 16.2, 5, 16.2, -4.4, 16.6, -14, 10.6, -15, -2],
+  front: [-14.8, -3, -16.4, -21.6, 18.4, -21.6, 16.8, -3, 16.9, -1.33, 16.77, 0.31, 16.44, 1.88, 16.1, 3.45, 15.57, 4.96, 14.88, 6.37, 14.19, 7.78, 13.33, 9.08, 12.35, 10.25, 11.37, 11.42, 10.26, 12.44, 9.05, 13.3, 7.85, 14.15, 6.55, 14.82, 5.2, 15.29, 3.84, 15.75, 2.43, 16, 1, 16, -7.6, 16, -15.4, 7, -14.8, -3],
+}
+/** dolgun yanaklı, geniş çene */
+const SKULL_WIDE: Morph = {
+  ops: 'MBBBBBBBB',
+  side: [-15, -2, -16, -19, 14, -22, 17, -4, 17.2, -2.4, 17, -0.8, 17, 0.8, 17.1, 2.6, 18.2, 3.5, 18.2, 4.7, 18.2, 5.8, 17.1, 6, 16.9, 7, 17.1, 8.1, 16.8, 9.4, 16, 10.5, 15.8, 11.8, 16, 13.4, 13.8, 14.8, 11.8, 16.4, 8.8, 17, 5.4, 17, -4.8, 17.4, -14.4, 12, -15, -2],
+  front: [-14.8, -3, -16.4, -21.6, 18.4, -21.6, 16.8, -3, 17.1, -1, 17.17, 0.88, 17.02, 2.62, 16.87, 4.36, 16.51, 5.96, 15.95, 7.41, 15.39, 8.87, 14.63, 10.17, 13.7, 11.3, 12.77, 12.43, 11.66, 13.4, 10.39, 14.19, 9.11, 14.97, 7.69, 15.57, 6.11, 15.98, 4.54, 16.39, 2.83, 16.6, 1, 16.6, -10, 16.6, -16.6, 9, -14.8, -3],
+}
+/** ince, uzun çene */
+const SKULL_LEAN: Morph = {
+  ops: 'MBBBBBBBB',
+  side: [-15, -2, -16, -19, 14, -22, 17, -4, 17.2, -2.4, 17, -0.8, 17, 0.8, 17.1, 2.6, 18.2, 3.5, 18.2, 4.7, 18.2, 5.8, 17.1, 6, 16.9, 7, 17.1, 8.1, 16.8, 9.4, 16, 10.5, 15.2, 11.8, 15, 13.8, 12.6, 15.4, 11, 16.9, 8.6, 17.6, 6, 17.5, -2.4, 17.4, -13, 10.4, -15, -2],
+  front: [-14.8, -3, -16.4, -21.6, 18.4, -21.6, 16.8, -3, 16.67, -1.43, 16.31, 0.17, 15.78, 1.76, 15.25, 3.35, 14.55, 4.92, 13.73, 6.41, 12.9, 7.91, 11.95, 9.33, 10.93, 10.62, 9.9, 11.92, 8.8, 13.08, 7.67, 14.05, 6.55, 15.03, 5.4, 15.81, 4.27, 16.36, 3.14, 16.9, 2.03, 17.2, 1, 17.2, -5.2, 17.2, -14, 6.4, -14.8, -3],
+}
+/** alna düşen saç gölgesi: perçemli ve öbür saçlar */
+const BROW_SHADE: Morph = {
+  ops: 'MLLQQL',
+  side: [-2, -12.5, 15.2, -12, 15.5, -8.8, 7, -10.8, -1, -8.6, -4.6, -4, -5.6, 1.6, -7.4, 1],
+  front: [-12.6, -14, 14.6, -14, 13.8, -7.6, 1, -15, -11.8, -7.6, -12.2, -2, -12, 2, -14, 2],
+}
+const FRINGE_SHADE: Morph = {
+  ops: 'MLLQ',
+  side: [1, -14, 15.6, -11, 15.8, -7.6, 9, -9.4, 1.6, -11.6],
+  front: [-12.6, -14, 14.6, -14, 14, -7.4, 1, -14, -12, -7.4],
+  lift: [0, 0, 0, 0, 0, 1, 0, 1, 0, 0],
+}
+const FRINGE: Morph = {
+  ops: 'MBBQQQQQQQQQQQ',
+  side: [-15.5, 5, -21, -14, -8, -28, 5, -25, 13, -24, 19, -17, 18.4, -10.5, 18.4, -10.5, 18.4, -10.5, 18.4, -10.5, 18.4, -10.5, 18.4, -10.5, 18.4, -10.5,
+    18.8, -9.6, 16.4, -9.4, 15, -12.4, 11.4, -13.8, 11, -11.4, 8, -10.6, 6.4, -13.6, 1, -14.6, -3.6, -9.6, -4.4, -2, -3.8, 5, -5.6, 10.5, -8.4, 5, -8, -2.4, -11.6, -1, -13, 5.6],
+  front: [-16.4, 6, -21.4, -13, -13.6, -26.4, 1, -26.4, 15.6, -26.4, 23.4, -13, 18.4, 6, 18, 9.4, 15.6, 11.6, 16, 2, 14, -6.6, 12.8, -12.4, 9.8, -15,
+    9, -12, 5.4, -10.4, 4, -13.4, 1, -16.6, -2, -13.4, -3.4, -10.4, -7, -12, -7.8, -15, -10.8, -12.4, -12, -6.6, -14, 2, -13.6, 11.6, -15, 9.4, -15.6, 8, -16, 7, -16.4, 6],
+  lift: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0, 1, 0, 0.7, 0, 0.5, 0, 1, 0, 1, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+}
+const CURLY: Morph = {
+  ops: 'MQQQQQQQQQQQQQQ',
+  side: [-15, 2.5, -20.5, -3, -17.4, -9.6, -20, -17, -12.4, -20, -10.4, -26.6, -3, -24.4, 2, -29, 8, -24.8, 14.4, -26.4, 16.6, -20.4, 21.4, -16.4, 18.2, -12, 18.2, -12, 18.2, -12, 18.2, -12, 18.2, -12,
+    16, -9.8, 12.6, -12, 10, -9.8, 6, -12, 2, -10.4, -2, -12.4, -6, -8.4, -7.4, -3.4, -10.4, -0.6, -11, 3, -13, 4.8, -15, 2.5],
+  front: [-15.4, 3, -20.6, -2, -17.8, -8.6, -21.4, -15.6, -14, -19.6, -12.4, -26, -5.4, -24.8, 1, -30, 7.4, -24.8, 14.4, -26, 16, -19.6, 23.4, -15.6, 19.8, -8.6, 22.6, -2, 17.4, 3, 14.2, 4.6, 14.2, -2,
+    14.6, -8, 10, -10.4, 7.6, -7.8, 4.4, -10.8, 1, -8.4, -2.4, -10.8, -5.6, -7.8, -8, -10.4, -12.6, -8, -12.2, -2, -12.2, 4.6, -15.4, 3],
+}
+/** bukle kıvrımları: yandaki x, y, yarıçap, öndeki x */
+const CURLS = [[-11, -16, 3.4, -9], [-1.6, -20.4, 3.6, 1], [8.4, -20.6, 3.4, 10.6], [-13.4, -5.4, 2.8, -15.2], [14.4, -15.4, 2.6, 16.6], [-5.4, -13.4, 2.6, -4], [3.6, -15, 2.4, 5.6]]
+/** kılığın kendi şapkasının altında kalan saç */
+const HAT_HAIR: Morph = {
+  ops: 'MBLQQQQQLQ',
+  side: [-15.5, 4, -19.6, -8, -13, -19, 1, -18.5, 15, -14.5, 15, -14.5, 15, -14.5, 15, -14.5, 15, -14.5, 12, -13.5, 7, -12, 2, -14.5, -2, -11, -5.5, -7, -7, -1, -7.2, 5, -11, 7, -15.5, 4],
+  front: [-15, 4, -19, -8, -15, -19, 1, -18.5, 18.6, -13, 19.6, -3, 17, 4, 15.2, 3, 14.2, -3.4, 13.6, -10, 8.4, -11, 1, -13.4, -6.4, -11, -11.6, -10, -12.2, -3.4, -12.8, 1, -13.4, 3.8, -15, 4],
+}
+const QUIFF: Morph = {
+  ops: 'MBQQQQQQQQQLQ',
+  side: [-15.5, 4, -20, -12, -13, -25.5, -1.4, -23.6, 2.4, -28.8, 7.6, -24.2, 12.4, -27.6, 14.8, -21.8, 20, -20.4, 18.4, -14.4, 19.6, -11.8, 16.5, -10.8, 16.5, -10.8, 16.5, -10.8,
+    12, -13.8, 7, -12.2, 7, -12.2, 7, -12.2, 2, -14.6, -2, -11, -5.5, -7, -7, -1, -7.2, 5, -11, 7, -15.5, 4],
+  front: [-15, 4, -20, -11, -16, -23, -9, -23.6, -5, -28.8, 1, -25.6, 7, -28.8, 11, -23.6, 19.6, -22.6, 19, -8, 19, -1, 17, 4, 15, 2, 14.2, -4,
+    13.8, -10, 9.4, -11.6, 5, -13.6, 1, -10.4, -3, -13.6, -7.4, -11.6, -11.8, -10, -12.2, -4, -12.8, 1, -13.4, 3.8, -15, 4],
+}
+const MESSY: Morph = {
+  ops: 'MQLQLQLQLQLQLQLQQQLQQLQQLQ',
+  side: [-15.5, 4, -19, -3, -18.6, -8, -23, -11.6, -18.4, -13.6, -17, -17, -19.4, -23.4, -13, -21.6, -10.4, -23, -10.6, -30.4, -5, -25.6, -1.6, -25.6, 2.4, -32.2, 5, -26, 8, -25,
+    14.4, -29, 13.6, -23, 15.6, -21, 22.4, -20.4, 18, -17, 18.6, -13.6, 18.2, -10.6, 18.2, -10.6, 18.2, -10.6, 18.2, -10.6, 18.2, -10.6, 15.6, -12.4, 13.6, -12.2, 11.4, -10.4, 9.6, -13.4, 6.4, -12.8,
+    2, -14.6, -2, -11, -2, -11, -2, -11, -2, -11, -5.5, -7, -7, -1, -7.2, 5, -11, 7, -15.5, 4],
+  front: [-15, 4, -18, -2, -17.8, -7, -22, -10.4, -17.8, -12.6, -16.6, -16, -19.8, -22, -13.4, -20.8, -10.6, -22.6, -11.4, -29.6, -5.4, -25.6, -2.6, -25.6, 1, -32, 4.6, -25.6, 7.6, -25,
+    13.4, -29.6, 12.6, -22.6, 18.6, -16, 24, -10.4, 20, -7, 19.4, -4, 19, -1, 18.4, 2, 17, 4, 15, 2, 14.2, -4, 13.2, -9, 11, -11.6, 7.6, -7.8, 6, -11.4, 3, -12.8,
+    1, -13.4, -1, -12.8, -4, -11.4, -5.6, -7.8, -9, -11.6, -11.2, -9, -12.2, -4, -12.8, 1, -13.4, 3.8, -15, 4],
+}
+const WAVE: Morph = {
+  ops: 'MQQQQQQQQQQQQQQQLQ',
+  side: [-15.5, 4, -20.4, -2, -18.8, -8, -22.8, -13, -18.6, -18.4, -17.4, -25.4, -10, -24.8, -5, -29.6, 1, -25.8, 7, -29.2, 11.6, -24.6, 18.2, -24.4, 18.8, -18, 22, -13.6, 18.8, -10.4, 18.8, -10.4, 18.8, -10.4, 18.8, -10.4, 18.8, -10.4,
+    17.2, -8.8, 15.2, -10.4, 13.4, -12.8, 10.2, -11.6, 6, -14.4, 2, -12.4, 2, -12.4, 2, -12.4, -2, -12.6, -4, -8, -6, -4, -7, -1, -7.2, 5, -11, 7, -15.5, 4],
+  front: [-15, 4, -19.4, -1, -17.6, -7, -22, -12, -17.4, -17.6, -17, -25, -9.4, -24.8, -5, -29.8, 1, -26.2, 7, -29.8, 11.4, -24.8, 19, -25, 19.4, -17.6, 24, -12, 19.6, -7, 21.4, -1, 17, 4, 15, 2, 14.2, -4,
+    13.4, -11, 9.8, -12, 8.6, -8, 5, -8.6, 2.6, -9.4, 1, -12.8, -0.6, -9.4, -3, -8.6, -6.6, -8, -7.8, -12, -11.4, -11, -12.2, -4, -12.8, 1, -13.4, 3.8, -15, 4],
+}
+const SIDE_PART: Morph = {
+  ops: 'MLQLBBQQQQQQQLQ',
+  side: [-15.5, 4, -18.2, 2.6, -17.4, 0.4, -17.8, -1.4, -20, -2.6, -21, -14, -12, -26, 2, -25.4, 12.6, -25.4, 20.6, -19.6, 19.6, -12.6, 19.2, -9.8, 16.8, -9.6, 16.8, -9.6, 16.8, -9.6, 16.4, -11.8, 14.4, -12.4,
+    13.4, -10.6, 11.4, -10.6, 10.6, -13.2, 8.4, -13.4, 2, -14.2, -2, -11, -5.5, -7, -7, -1, -7.2, 5, -11, 7, -15.5, 4],
+  front: [-14.6, 6, -16.4, 5, -16.2, 2.4, -17, 0.6, -18.2, -0.6, -21, -16, -13, -26.2, 1, -26.2, 15, -26.2, 23, -16, 20.2, -0.6, 18.4, 2.4, 16.6, 6, 15.6, 0.6, 14.8, -6, 13.4, -9.8, 10.2, -10.8,
+    4.4, -12.2, 1, -16.6, -2.4, -12.2, -8.2, -10.8, -11.4, -9.8, -12.8, -6, -12.8, -1, -13, 1.6, -13.4, 4, -14, 5.4, -14.6, 6],
+}
+const BUZZ: Morph = {
+  ops: 'MLLLLQQQL',
+  side: [-17, 2, -17, -30, 20, -30, 19.4, -11.4, 19.4, -11.4, 19.4, -11.4, 19.4, -11.4, 9, -13.6, 0.6, -10.4, -5.6, -7.6, -7.6, -1.4, -8.6, 4.2],
+  front: [-17, 3, -17, -30, 20, -30, 19.4, 3, 14, 3, 13.8, -7, 8, -11, 1, -13, -6, -11, -11.8, -7, -12, 3, -12.4, 3],
+}
+const TRIM: Morph = {
+  ops: 'MLQQQQQQLLL',
+  side: [-10, 2, -6.2, 1.5, -5, 8.6, 1.6, 11.4, 4.4, 9.6, 6.6, 9.4, 6.4, 12.6, 9, 13.2, 12.6, 13.6, 19, 11.6, 19, 11.6, 19, 11.6, 19, 11.6, 19, 11.6, 19, 11.6, 19, 20, -12, 20],
+  front: [-16, 1, -12.6, 1, -11.6, 7.6, -7, 9.8, -4.4, 8.4, -3, 8.8, -3.2, 13.2, 1, 13.4, 5.2, 13.2, 5, 8.8, 6.4, 8.4, 9, 9.8, 13.6, 7.6, 14.6, 1, 19, 1, 19, 20, -16, 20],
+}
+const BEARD: Morph = {
+  ops: 'MQQQQQQ',
+  side: [-9, 2, -8, 12, -1, 15, 7, 19, 13.5, 13, 16.5, 9, 16.6, 6, 12, 7, 9, 7.2, 3, 7.5, -2, 9, -5, 6, -6, 1.5],
+  front: [-14.6, 1, -14, 11.6, -7, 15.4, 1, 21, 9, 15.4, 16, 11.6, 16.6, 1, 12, 8, 7, 7.8, 1, 6.4, -5, 7.8, -10, 8, -12.4, 1],
+}
+
+/** iç tel (kıvrım, parıltı): yandaki eğriden öndekine kayar; ışık yönlü olanlar (`light`) önde ekranın ışık yanında kalır */
+function strand(c: CanvasRenderingContext2D, hx: number, hy: number, k: number, a: readonly number[], b: readonly number[], w: number, color: string, wide = false, light = true) {
+  if (light && lit < 0 && k) {
+    // aynalı yüzde ışık öbür yandadır: tel alnın ortasından geçmez, bir yanda incelip öbür yanda kalınlaşır
+    w *= Math.abs(1 - 2 * k)
+    if (w < 0.05) return
+  }
+  const m = light && lit < 0 && k >= 0.5 ? -1 : 1
+  const X = (i: number) => hx + (k ? (m < 0 ? 2 - b[i] : mix(a[i], b[i], k)) : a[i])
+  const Y = (i: number) => hy + (k ? mix(a[i], b[i], k) : a[i])
+  ;(wide ? sheen : fine)(c, X(0), Y(1), X(2), Y(3), X(4), Y(5), w, color)
+}
+
+/** kendi önden çizimi olan başlıklar (accessoryDraw `drawHeadItem`, yüz ekseni ortada) */
+const FRONT_HATS: ReadonlySet<AccessoryId> = new Set<AccessoryId>(['kiraz', 'kep', 'ressam', 'kaptan', 'kelebek', 'tac', 'bandana', 'kovboy', 'asci', 'kedikulak', 'tavsan', 'melon', 'kask', 'yuzucu', 'kova', 'sarik', 'pullu', 'kece', 'takke', 'oya', 'kasket', 'karbere', 'yilkulah', 'boynuz', 'manson', 'camtaci', 'piyango', 'kartac', 'gondolcu', 'bambu', 'sombrero'])
+/** önden çizimi ayrı yazılmayan başlığın kendi eğikliği: tam önde düzelir */
+const LEVEL: Partial<Record<AccessoryId, number>> = { fes: 0.13, hasir: 0.12, bere: 0.08, papatya: 0.08, defne: 0.08 }
+/** saça takılan küçük parçalar: önden bakınca kayma payı (lalenin sapı kaşa değmesin diye yukarı çıkar) */
+const CLIPS: Partial<Record<AccessoryId, readonly [number, number]>> = { fiyonk: [-5, 0], lale: [-1.6, -5.2] }
+
+/** iki yanı ağzın ortasına göre aynalı bıyık biçimleri (x: ortadan dışa, y: göz hattından aşağı); yandan uzak yarı dar durur */
+const TACHES = {
+  pala: [0, 6.7, 3.4, 5.9, 6.2, 8.6, 6.8, 12.6, 5, 12.9, 4.4, 10, 0, 9.9],
+  ince: [0, 7.9, 1.8, 7.1, 3.4, 7.8, 4.4, 9.4, 3.2, 9.3, 1.8, 8.9, 0, 9.1],
+  burma: [0, 7.3, 3, 6.6, 5, 10.4, 7.8, 6.2, 8, 10.2, 4.8, 11.4, 0, 9.4],
+} as const
+function mustache(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, yaw: number) {
+  if (!s.tache) {
+    c.strokeStyle = INK
+    c.lineWidth = 2.4 + inkW * 0.62
+    c.lineCap = 'round'
+    c.beginPath()
+    c.moveTo(hx + mix(6.4, -3.8, yaw), hy + 9.2)
+    c.quadraticCurveTo(hx + mix(10.6, 1, yaw), hy + 6.6, hx + mix(15, 5.8, yaw), hy + mix(9, 9.2, yaw))
+    c.stroke()
+    c.strokeStyle = s.mustache!
+    c.lineWidth = 2.4
+    c.stroke()
+    return
+  }
+  const d = TACHES[s.tache]
+  const o = hx + mix(11.2, 1, yaw)
+  const near = -mix(0.86, 1, yaw)
+  const far = mix(0.62, 1, yaw)
+  const half = (k: number) => {
+    c.moveTo(o, hy + d[1])
+    c.bezierCurveTo(o + d[2] * k, hy + d[3], o + d[4] * k, hy + d[5], o + d[6] * k, hy + d[7])
+    c.bezierCurveTo(o + d[8] * k, hy + d[9], o + d[10] * k, hy + d[11], o, hy + d[13])
+    c.closePath()
+  }
+  c.beginPath()
+  half(near)
+  half(far)
+  c.lineJoin = 'round'
+  c.strokeStyle = INK
+  c.lineWidth = inkW * 0.62
+  c.stroke()
+  c.fillStyle = s.mustache!
+  c.fill()
+  if (marks) for (const k of [near, far]) fine(c, o + 0.9 * k, hy + d[1] + 1.2, o + d[4] * 0.6 * k, hy + (d[3] + d[5]) / 2 + 0.7, o + d[6] * 0.72 * k, hy + (d[7] + d[11]) / 2, 0.5, s.hairL)
+}
+
+/** çilin yerleri: yanağın ortasına göre */
+const FRECKLES = [-2.6, -1.8, -0.9, -2.7, 0.9, -2, 2.4, -2.8, -1.7, -0.3, 0.2, -0.7, 1.9, -0.5] as const
+/** kişisel izler ve yaş çizgileri: yandan yakın yüzde, önden iki yanda; uzak yan yüz döndükçe belirir */
+function faceMarks(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, yaw: number) {
+  const a = c.globalAlpha
+  const far = clamp01(yaw * 2 - 0.6)
+  if (s.freckles) {
+    c.fillStyle = 'rgba(168,82,54,0.6)'
+    for (const k of far ? [0, 1] : [0]) {
+      const x = hx + (k ? mix(14.3, 9.2, yaw) : mix(3.6, -7.2, yaw))
+      c.globalAlpha = a * (k ? far : 1)
+      c.beginPath()
+      for (let i = 0; i < FRECKLES.length; i += 2) {
+        const px = x + FRECKLES[i] * (k ? -1 : 1)
+        const py = hy + 8 + FRECKLES[i + 1]
+        c.moveTo(px + 0.5, py)
+        c.arc(px, py, 0.42 + 0.1 * (i % 3), 0, TAU)
+      }
+      c.fill()
+    }
+    c.globalAlpha = a
+  }
+  if (s.mole) {
+    c.beginPath()
+    c.arc(hx + mix(s.mole[0], s.mole[1], yaw), hy + s.mole[2], 0.62, 0, TAU)
+    c.fillStyle = '#5a2e26'
+    c.fill()
+  }
+  if (s.stain) {
+    // fırçadan sıçramış boya: kısa bir sürüş ve yanında damla
+    const x = hx + mix(0.8, -8.8, yaw)
+    stroke(c, [x - 1.5, hy + 10.6, x + 0.2, hy + 9.7, x + 1.9, hy + 9.9], 1.25, s.stain, false)
+    c.beginPath()
+    c.arc(x - 2.4, hy + 9.1, 0.5, 0, TAU)
+    c.fillStyle = s.stain
+    c.fill()
+  }
+  if (!s.aged) return
+  for (const k of far ? [0, 1] : [0]) {
+    const d = k ? 1 : -1
+    // göz kenarı: dış uçtan açılan iki kısa çizgi; yanak: burundan ağız köşesine gülüş çizgisi
+    const ex = hx + (k ? mix(16.4, 11, yaw) : mix(0.8, -9, yaw))
+    const nx = hx + (k ? mix(14.4, 4.8, yaw) : mix(7.4, -2.8, yaw))
+    c.globalAlpha = a * (k ? far : 1)
+    fine(c, ex, hy + 1.2, ex + d * 1.2, hy + 0.7, ex + d * 2.4, hy - 0.2, 0.65, s.skinS)
+    fine(c, ex - d * 0.1, hy + 2.7, ex + d * 1.2, hy + 2.8, ex + d * 2.3, hy + 3.3, 0.65, s.skinS)
+    fine(c, ex - d * 6.4, hy + 5.1, ex - d * 4, hy + 6.1, ex - d * 1.6, hy + 5, 0.55, s.skinS)
+    if (!s.beard) fine(c, nx, hy + 6.9, nx + d * 2.7, hy + 8.2, nx + d * 2.9, hy + 12, 0.8, s.skinS)
+  }
+  c.globalAlpha = a
+}
+
+/** bu dönüşten sonra kulak saçın altındadır (yandan üstünde) */
+const EAR_UNDER = 0.8
+/** kulaklar: saçın arasından görünür (yazma kapatır); içinde kıvrım çizgisi. Uzak kulak yüz bize döndükçe öbür kenardan büyüyerek çıkar */
+function ears(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, yaw: number) {
+  if (s.hat === 'yazma') return
+  const ear = (ex: number, k: number, side: number) => {
+    c.beginPath()
+    c.ellipse(hx + ex, hy + 1.8, 2.5 * k, 3.5 * k, 0.2 * side, 0, TAU)
+    c.strokeStyle = edgeOf(s.skin)
+    c.lineWidth = edgeW()
+    c.stroke()
+    c.fillStyle = s.skin
+    c.fill()
+    fine(c, hx + ex - 0.8 * side, hy, hx + ex + 1.6 * side, hy + 1.4, hx + ex, hy + 3.6, 0.9 * k, s.skinS)
+  }
+  ear(mix(-9.6, -15.4, yaw), 1, 1)
+  if (yaw > 0.6) ear(mix(15.6, 17.4, yaw), smooth(clamp01((yaw - 0.6) / 0.25)), -1)
+}
+
+/** boyun: gövdeden önce çizilir, dibi atkının (ya da yakanın) içine gömülür; atkının ense katı ardında görünür */
+function drawNeck(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, yaw: number) {
+  if (!s.bare) {
+    c.beginPath()
+    c.ellipse(x + 0.6 * (1 - yaw), y - 29.4, 7.4 + 0.6 * yaw, 2.8, 0, 0, TAU)
+    c.strokeStyle = edgeOf(s.scarfS)
+    c.lineWidth = edgeW()
+    c.stroke()
+    c.fillStyle = s.scarfS
+    c.fill()
+  }
+  const w = 3 + 0.3 * yaw
+  const nx = x + 1.2 * (1 - yaw)
+  blob(
+    c,
+    () => {
+      c.moveTo(nx - w, y - 33)
+      c.lineTo(nx + w, y - 33)
+      c.quadraticCurveTo(nx + w - 0.2, y - 28, nx + w + 1, y - 24)
+      c.lineTo(nx - w - 1, y - 24)
+      c.quadraticCurveTo(nx - w + 0.2, y - 28, nx - w, y - 33)
+    },
+    s.skinS,
+  )
 }
 
 function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, blink: boolean, hair: number, lift: number, t: number, moving: boolean, happy = false, kit: Kit = NO_KIT, gaze = 0, mouth?: 'yawn', yaw = 0) {
@@ -1507,6 +2255,9 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
   const hf = heroHead(hx, hy)
   // başı örten başlık saç hacmine oturur: başlık hattının üstündeki saç başlığın altında kalır (hairDraw `hatSeat`)
   const seat = COVERS_HEAD.has(acc) ? hatSeat(acc, front, s.back ?? 'none', true) : null
+  /** başlığın önden çizimine geçiş payı ve önden oturuşu */
+  const turned = yaw > 0.52 && FRONT_HATS.has(acc) ? clamp01((yaw - 0.52) / 0.06) : 0
+  const seatF = turned && seat ? hatSeat(acc, front, s.back ?? 'none', false) : null
   const headFlat = c
   if (yaw > 0.02) {
     // dönen baş: arka saç başın ardında ortalanır, yüz ve ön saç kürenin üstünde kayar
@@ -1514,126 +2265,142 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     const back = s.back ?? 'none'
     // tek parça toplanan saç (at kuyruğu, örgü) ensenin ardına kayar; omuza dökülen saç iki yandan görünür
     const single = back === 'tail' || back === 'braid' || back === 'hightail'
+    // küt kesim önden de dolgun durur: iki yanda yüzü çerçeveler
+    const full = back === 'bob' ? 1 + 0.17 * yaw : 1
     if (!single && back !== 'none') {
       flat.save()
       flat.translate(hx + 1, 0)
-      flat.scale(-yaw, 1)
+      flat.scale(-yaw * full, 1)
       flat.translate(-(hx + 1), 0)
-      drawBackHair(headYaw.begin(flat, HEAD_SHAPE, hx + 1, hy, 16.6, yaw), s, hx, hy, hf, seat, hair, lift, t, moving)
+      drawBackHair(headYaw.begin(flat, HEAD_SHAPE, hx + 1, hy, 16.6, yaw), s, hx, hy, hf, seat, hair, lift, t, moving, yaw)
       flat.restore()
     }
     flat.save()
-    if (single) flat.translate(15 * yaw, 0)
-    drawBackHair(single ? flat : headYaw.begin(flat, HEAD_SHAPE, hx + 1, hy, 16.6, yaw), s, hx, hy, hf, seat, hair, lift, t, moving)
+    // oyunda ortada (aynalama tam önde olur, kuyruk yan değiştirmesin), portrede omzun üstünde
+    if (single) {
+      if (!bust && yaw > 0.5) {
+        // tam dönünce kuyruk sırtın ardındadır: atkının üstünde görünmez
+        flat.beginPath()
+        flat.rect(hx - 60, hy - 60, 120, 60 + mix(60, 13, smooth(clamp01((yaw - 0.5) / 0.35))))
+        flat.clip()
+      }
+      flat.translate((bust ? 1.5 : 15) * yaw, 0)
+    }
+    if (full > 1) {
+      flat.translate(hx + 1, 0)
+      flat.scale(full, 1)
+      flat.translate(-(hx + 1), 0)
+    }
+    drawBackHair(single ? flat : headYaw.begin(flat, HEAD_SHAPE, hx + 1, hy, 16.6, yaw), s, hx, hy, hf, seat, hair, lift, t, moving, yaw)
     flat.restore()
     c = headYaw.begin(flat, HEAD_SHAPE, hx + 1, hy, 16.6, yaw)
-    // uzak kulak yüzün ardından çıkar
-    if (s.hat !== 'yazma' && yaw > 0.3) {
-      const out = (yaw - 0.3) / 0.7
-      blob(flat, () => flat.ellipse(hx + 14.4 + 2.4 * out, hy + 1.6, 2.4, 3.5, -0.2, 0, TAU), s.skinS)
-    }
   } else drawBackHair(c, s, hx, hy, hf, seat, hair, lift, t, moving)
-  // boyun: çenenin gölgesinde
-  stroke(c, [hx - 1, hy + 14, hx - 1, hy + 19], 6.5, s.skinS)
+  if (s.hat === 'yazma' && ownFront(s, yaw) > 0.5) {
+    // yazmanın boynu arkadan saran katı
+    blob(
+      headFlat,
+      () => {
+        headFlat.moveTo(hx - 15.6, hy + 4)
+        headFlat.quadraticCurveTo(hx - 14, hy + 17, hx - 6, hy + 22)
+        headFlat.lineTo(hx + 8, hy + 22)
+        headFlat.quadraticCurveTo(hx + 16, hy + 17, hx + 17.6, hy + 4)
+      },
+      s.hatS!,
+    )
+    stroke(headFlat, [hx + 1, hy + 14, hx + 1, hy + 19], 7.3, s.skinS)
+  }
   // kafa: hafif oval, çene öne doğru
-  const skull = () => {
-    c.moveTo(hx - 15, hy - 2)
-    c.bezierCurveTo(hx - 16, hy - 19, hx + 14, hy - 22, hx + 17, hy - 4)
-    c.bezierCurveTo(hx + 18.5, hy + 4, hx + 15, hy + 13, hx + 6, hy + 15.5)
-    c.bezierCurveTo(hx - 3, hy + 17.5, hx - 14, hy + 12, hx - 15, hy - 2)
-  }
-  blob(c, skull, s.skin, { color: s.skinS, dx: -1.5, dy: -2.3 })
+  // burun ve dudak çıkıntısı dönüşün başında yatar: üç çeyrekte yanak hattı pürüzsüzdür
+  const skullYaw = 1 - (1 - yaw) * (1 - yaw)
+  const skull = () => morph(headFlat, !s.jaw ? SKULL : s.jaw > 0 ? SKULL_WIDE : SKULL_LEAN, skullYaw, hx, hy)
+  blob(headFlat, skull, s.skin, { color: s.skinS, dx: -1.5, dy: -2.3 })
   // saçın (ya da başlığın) alna düşen gölgesi
-  c.beginPath()
-  if (front === 'fringe') {
-    c.moveTo(hx + 1, hy - 14)
-    c.lineTo(hx + 15.6, hy - 11)
-    c.lineTo(hx + 15.8, hy - 7.6 - fr)
-    c.quadraticCurveTo(hx + 9, hy - 9.4 - fr, hx + 1.6, hy - 11.6)
-  } else if (s.hat !== 'yazma') {
-    c.moveTo(hx - 2, hy - 12.5)
-    c.lineTo(hx + 15.2, hy - 12)
-    c.lineTo(hx + 15.5, hy - 8.8)
-    c.quadraticCurveTo(hx + 7, hy - 10.8, hx - 1, hy - 8.6)
-    c.quadraticCurveTo(hx - 4.6, hy - 4, hx - 5.6, hy + 1.6)
-    c.lineTo(hx - 7.4, hy + 1)
-  }
-  c.closePath()
-  c.fillStyle = s.skinS
-  c.fill()
+  headFlat.beginPath()
+  if (front === 'fringe') morph(headFlat, FRINGE_SHADE, yaw, hx, hy, fr)
+  else if (s.hat !== 'yazma') morph(headFlat, BROW_SHADE, yaw, hx, hy)
+  headFlat.closePath()
+  headFlat.fillStyle = s.skinS
+  headFlat.fill()
   // yanaklar
+  // yüz düz tuvale çizilir: her parçanın yandaki ve öndeki yeri ayrı yazılıdır, önde iki yan eşittir
+  const wc = c
+  c = headFlat
+  const nearX = hx + mix(2.6, -8, yaw)
+  const farX = hx + mix(13.2, 10, yaw)
   c.fillStyle = s.blush
   c.beginPath()
-  c.ellipse(hx + 2.6, hy + 7.6, 3.3, 1.9, 0, 0, TAU)
-  c.ellipse(hx + 14.3, hy + 7.2, 1.9, 1.7, 0, 0, TAU)
+  c.ellipse(nearX, hy + mix(7.6, 7.4, yaw), mix(3.3, 3, yaw), 1.9, 0, 0, TAU)
+  c.ellipse(farX, hy + mix(7.2, 7.4, yaw), mix(1.7, 3, yaw), mix(1.6, 1.9, yaw), 0, 0, TAU)
   c.fill()
   if (ex === 'utangac') {
     // utangaç: yanaklar kızarır, yakın yanakta üç kısa kızarıklık çizgisi
     c.fillStyle = s.blush
     c.beginPath()
-    c.ellipse(hx + 2.4, hy + 7.4, 4.2, 2.5, 0, 0, TAU)
-    c.ellipse(hx + 14.3, hy + 7.2, 2.3, 2, 0, 0, TAU)
+    c.ellipse(nearX - 0.2, hy + 7.4, mix(4.2, 3.8, yaw), 2.5, 0, 0, TAU)
+    c.ellipse(farX, hy + 7.3, mix(2.3, 3.8, yaw), mix(2, 2.5, yaw), 0, 0, TAU)
     c.fill()
-    for (const d of [-1.8, 0, 1.8]) fine(c, hx + 1.6 + d, hy + 6.4, hx + 1.2 + d, hy + 7.6, hx + 0.8 + d, hy + 8.6, 0.7, 'rgba(200,70,80,0.55)')
+    for (const d of [-1.8, 0, 1.8]) fine(c, nearX - 1 + d, hy + 6.4, nearX - 1.4 + d, hy + 7.6, nearX - 1.8 + d, hy + 8.6, 0.7, 'rgba(200,70,80,0.55)')
   }
   c.beginPath()
-  c.ellipse(hx + 1.6, hy + 6.7, 1.1, 0.6, -0.4, 0, TAU)
+  c.ellipse(nearX - 1, hy + 6.7, 1.1, 0.6, -0.4, 0, TAU)
   c.fillStyle = GLINT
   c.fill()
+  if (marks) faceMarks(c, s, hx, hy, yaw)
   // gözler: yakın göz büyük, uzak göz yüz kenarında dar
   const shut = blink || mouth === 'yawn'
   // göz kırpan: yakın göz gülerek kapanır, uzak göz açık
-  eye(c, s, hx + 5, hy + 1.4, 3.3, shut, happy, fem, ex === 'gozkirp' ? 'sevecen' : ex, gaze)
-  eye(c, s, hx + 13.3, hy + 1.1, 2.3, shut, happy, false, ex, gaze)
+  // önden iki göz eştir: aynı boy, aynı hiza, kirpik iki dış uçta
+  eye(c, s, hx + mix(5, -4.8, yaw), hy + 1.4, mix(3.3, 3.5, yaw), shut, happy, fem ? 1 : 0, ex === 'gozkirp' ? 'sevecen' : ex, gaze, 1 - yaw)
+  eye(c, s, hx + mix(12.8, 6.8, yaw), hy + mix(1.1, 1.4, yaw), mix(2.2, 3.5, yaw), shut, happy, fem ? -Math.max(0, yaw * 1.6 - 0.6) : 0, ex, gaze, 1 - yaw)
   // kaşlar: gözün epey üstünde ve yukarı kavisli (yüz yumuşak ve meraklı baksın); buruna bakan uç dolgun
-  const th = fem ? 0.8 : s.beard ? 1.25 : 1.05
+  /** kaş: noktaları yandan yazılır; önden gözün üstüne ortalanır, uzak kaş yakının aynası kadar açılır */
+  const browAt = (far: boolean, x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, w: number, up = 0) => {
+    const o = far ? hx + 6.8 : hx - 4.8
+    const d = far ? -1 : 1
+    brow(c, mix(hx + x0 - (far ? (x0 - 11.5) * 0.24 : 0), o - d * 4.6, yaw), hy + y0 + up, mix(hx + x1, o - d * 0.8, yaw), hy + y1 + up + (s.browK?.[1] ?? 0), mix(hx + x2, o + d * 3.4, yaw), hy + y2 + up, w, s.brow)
+  }
+  const th = (fem ? 0.8 : 1.05) * (s.browK?.[0] ?? 1)
   if (happy || ex === 'saskin') {
     const up = ex === 'saskin' ? -1.6 : 0
-    brow(c, hx + 0.8, hy - 7.8 + up, hx + 4.8, hy - 12.6 + up, hx + 8.8, hy - 9.2 + up, th, s.brow)
-    brow(c, hx + 16.2, hy - 8 + up, hx + 13.8, hy - 11.8 + up, hx + 11.5, hy - 9.4 + up, th * 0.9, s.brow)
+    browAt(false, 0.8, -7.8, 4.8, -12.6, 8.8, -9.2, th, up)
+    browAt(true, 16.2, -8, 13.8, -11.8, 11.5, -9.4, th * 0.9, up)
   } else if (ex === 'uykulu') {
-    brow(c, hx + 0.9, hy - 4.8, hx + 4.6, hy - 6.6, hx + 8.5, hy - 5.8, th, s.brow)
-    brow(c, hx + 16, hy - 5.6, hx + 13.9, hy - 7.4, hx + 11.5, hy - 6.2, th * 0.9, s.brow)
+    browAt(false, 0.9, -4.8, 4.6, -6.6, 8.5, -5.8, th)
+    browAt(true, 16, -5.6, 13.9, -7.4, 11.5, -6.2, th * 0.9)
   } else if (ex === 'kurnaz') {
     // yakın kaş çatık, uzak kaş havada
-    brow(c, hx + 0.9, hy - 4.4, hx + 4.6, hy - 7.2, hx + 8.5, hy - 8.4, th, s.brow)
-    brow(c, hx + 16.2, hy - 9.4, hx + 13.9, hy - 13.2, hx + 11.5, hy - 10.4, th * 0.9, s.brow)
+    browAt(false, 0.9, -4.4, 4.6, -7.2, 8.5, -8.4, th)
+    browAt(true, 16.2, -9.4, 13.9, -13.2, 11.5, -10.4, th * 0.9)
   } else if (ex === 'kararli') {
     // kararlı: kaşlar düz ve biraz alçak, iç uç hafif iner ama gözün epey üstünde kalır (dostça)
-    brow(c, hx + 0.9, hy - 6.6, hx + 4.6, hy - 8.6, hx + 8.5, hy - 7.2, th * 1.1, s.brow)
-    brow(c, hx + 16, hy - 7.6, hx + 13.9, hy - 9, hx + 11.5, hy - 7.6, th, s.brow)
+    browAt(false, 0.9, -6.6, 4.6, -8.6, 8.5, -7.2, th * 1.1)
+    browAt(true, 16, -7.6, 13.9, -9, 11.5, -7.6, th)
   } else if (ex === 'gozkirp') {
     // göz kırpan: kapanan gözün kaşı yumuşakça iner, öbürü kalkar
-    brow(c, hx + 0.9, hy - 5.8, hx + 4.6, hy - 9.4, hx + 8.5, hy - 7.6, th, s.brow)
-    brow(c, hx + 16.2, hy - 8.6, hx + 13.9, hy - 12.4, hx + 11.5, hy - 9.8, th * 0.9, s.brow)
+    browAt(false, 0.9, -5.8, 4.6, -9.4, 8.5, -7.6, th)
+    browAt(true, 16.2, -8.6, 13.9, -12.4, 11.5, -9.8, th * 0.9)
   } else if (ex === 'sevecen' || ex === 'utangac') {
-    brow(c, hx + 0.9, hy - 6.8, hx + 4.6, hy - 10.8, hx + 8.5, hy - 8.8, th, s.brow)
-    brow(c, hx + 16, hy - 7.4, hx + 13.9, hy - 10.4, hx + 11.5, hy - 8.8, th * 0.9, s.brow)
+    browAt(false, 0.9, -6.8, 4.6, -10.8, 8.5, -8.8, th)
+    browAt(true, 16, -7.4, 13.9, -10.4, 11.5, -8.8, th * 0.9)
   } else {
-    brow(c, hx + 0.9, hy - 6.2, hx + 4.6, hy - 10.4, hx + 8.5, hy - 8.3, th, s.brow)
-    brow(c, hx + 16, hy - 7, hx + 13.9, hy - 10, hx + 11.5, hy - 8.4, th * 0.9, s.brow)
+    browAt(false, 0.9, -6.2, 4.6, -10.4, 8.5, -8.3, th)
+    browAt(true, 16, -7, 13.9, -10, 11.5, -8.4, th * 0.9)
   }
-  // burun: profilde küçük bir kıvrım
-  fine(c, hx + 10.5, hy + 3.8, hx + 12.3, hy + 6.9, hx + 10.2, hy + 7.5, 1.4, s.skinS)
+  // burun: yandan ucu yüz hattındadır, içeride yalnız kanadın kıvrımı kalır
+  fine(c, hx + mix(15, -0.9, yaw), hy + mix(4.6, 6.2, yaw), hx + mix(14.4, 1, yaw), hy + mix(6.6, 8.6, yaw), hx + mix(16.4, 2.9, yaw), hy + mix(6.5, 6.2, yaw), 1.3, s.skinS)
+  // kulağın altından çeneye inen kıvrım: çene başa bağlanır
+  if (yaw < 0.7 && !s.trim && !s.beard) fine(c, hx - 8.6, hy + 5, hx - 7.8, hy + 10, hx - 2.4, hy + 12.6, 1 - yaw * 1.4, s.skinS)
   // sakal (ozan): çene hattını sarar, bıyıkla ağzı çerçeveler
   if (s.beard) {
     blob(
       c,
-      () => {
-        c.moveTo(hx - 9, hy + 2)
-        c.quadraticCurveTo(hx - 8, hy + 12, hx - 1, hy + 15)
-        c.quadraticCurveTo(hx + 7, hy + 19, hx + 13.5, hy + 13)
-        c.quadraticCurveTo(hx + 16.5, hy + 9, hx + 16.6, hy + 6)
-        c.quadraticCurveTo(hx + 12, hy + 7, hx + 9, hy + 7.2)
-        c.quadraticCurveTo(hx + 3, hy + 7.5, hx - 2, hy + 9)
-        c.quadraticCurveTo(hx - 5, hy + 6, hx - 6, hy + 1.5)
-      },
+      () => morph(c, BEARD, yaw, hx, hy),
       s.beard,
       { color: s.beardS!, dx: -1.6, dy: -1.8 },
     )
     // sakal telleri
-    fine(c, hx - 4.6, hy + 9, hx - 2.6, hy + 12.4, hx + 0.6, hy + 13.8, 0.9, s.beardS!)
-    fine(c, hx + 3.4, hy + 11.4, hx + 5.4, hy + 14.4, hx + 8.4, hy + 15, 0.9, s.beardS!)
+    strand(c, hx, hy, yaw, [-4.6, 9, -2.6, 12.4, 0.6, 13.8], [-9.4, 9, -8, 12.6, -4, 14.6], 0.9, s.beardS!, false, false)
+    strand(c, hx, hy, yaw, [3.4, 11.4, 5.4, 14.4, 8.4, 15], [5, 14.4, 9, 12.6, 11, 9], 0.9, s.beardS!, false, false)
   }
   // kısa sakal (Memo): çene hattında koyu şerit, favoriye bağlı; ağzın üstünde ince bıyık
   if (s.trim) {
@@ -1642,28 +2409,21 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     skull()
     c.clip()
     c.beginPath()
-    c.moveTo(hx - 10, hy + 2)
-    c.lineTo(hx - 6.2, hy + 1.5)
-    c.quadraticCurveTo(hx - 5, hy + 8.6, hx + 1.6, hy + 11.4)
-    c.quadraticCurveTo(hx + 4.4, hy + 9.6, hx + 6.6, hy + 9.4)
-    c.quadraticCurveTo(hx + 6.4, hy + 12.6, hx + 9, hy + 13.2)
-    c.quadraticCurveTo(hx + 12.6, hy + 13.6, hx + 19, hy + 11.6)
-    c.lineTo(hx + 19, hy + 20)
-    c.lineTo(hx - 12, hy + 20)
+    morph(c, TRIM, yaw, hx, hy)
     c.closePath()
     c.fillStyle = s.trim
     c.fill()
     // çene altında tek kademe gölge
     c.beginPath()
-    c.moveTo(hx - 4, hy + 20)
-    c.quadraticCurveTo(hx + 4, hy + 13.4, hx + 19, hy + 14.2)
+    c.moveTo(hx + mix(-4, -9, yaw), hy + 20)
+    c.quadraticCurveTo(hx + mix(4, 1, yaw), hy + 13.4, hx + mix(19, 11, yaw), hy + mix(14.2, 20, yaw))
     c.lineTo(hx + 19, hy + 20)
     c.closePath()
     c.fillStyle = s.trimS!
     c.fill()
     c.restore()
     // bıyık
-    fine(c, hx + 6.6, hy + 9.6, hx + 10.4, hy + 7.4, hx + 14.8, hy + 8.4, 1.7, s.trim)
+    strand(c, hx, hy, yaw, [6.6, 9.6, 10.4, 7.4, 14.8, 8.4], [-3.4, 9.4, 1, 7.2, 5.4, 9.4], 1.7, s.trim, false, false)
     // sakalın örttüğü çene hattı yeniden çekilir
     c.beginPath()
     skull()
@@ -1672,7 +2432,14 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     c.lineWidth = edgeW()
     c.stroke()
   }
-  // ağız
+  // ağız: önden yüzün ortasına gelir, iki köşesi aynı hizaya döner
+  c.save()
+  const lip = s.trim || s.beard ? 0 : 1
+  if (yaw || lip) {
+    c.translate(hx + mix(10.8 + lip, 1, yaw), hy + 11)
+    c.rotate(0.078 * yaw)
+    c.translate(-(hx + 10.8), -(hy + 11))
+  }
   if (mouth === 'yawn') {
     // esneme: iri, yuvarlak açık ağız; içinde dil
     const yawn = () => {
@@ -1785,82 +2552,48 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     c.lineCap = 'round'
     c.lineJoin = 'round'
     c.stroke()
-    if (!s.beard) fine(c, hx + 9.8, hy + 13.2, hx + 11.2, hy + 13.9, hx + 12.5, hy + 12.9, 0.9, s.trim ? s.trimS! : s.skinS)
+    if (!s.beard) fine(c, hx + 9.6, hy + 13, hx + 11, hy + 13.7, hx + 12.3, hy + 12.7, 0.8, s.trim ? s.trimS! : s.skinS)
   }
-  // bıyık (sakalsız): ağzın üstünde iki yana sarkan kalın fırça
-  if (s.mustache && !s.beard) {
-    c.strokeStyle = INK
-    c.lineWidth = 2.4 + inkW * 0.62
-    c.lineCap = 'round'
-    c.beginPath()
-    c.moveTo(hx + 6.4, hy + 9.2)
-    c.quadraticCurveTo(hx + 10.6, hy + 6.6, hx + 15, hy + 9)
-    c.stroke()
-    c.strokeStyle = s.mustache
-    c.lineWidth = 2.4
-    c.stroke()
-  }
-  const hsh = { color: s.hairS, dx: -2.8, dy: -2.2 }
+  c.restore()
+  // bıyık (sakalsız): ağzın üstünde; biçimi kişiye özgü
+  if (s.mustache && !s.beard) mustache(c, s, hx, hy, yaw)
+  // önden kulaklar saçın altından çıkar
+  if (yaw >= EAR_UNDER) ears(c, s, hx, hy, yaw)
+  const hsh = { color: s.hairS, dx: -1.7, dy: -1.3 }
   // ön saç: başlık takılıysa başlık hattının altı
   c.save()
-  if (seat) clipUnderHat(c, hf, seat)
+  if (seatF && turned > 0.5) clipUnderHat(c, heroHeadFront(hx, hy), seatF)
+  else if (seat) clipUnderHat(c, hf, seat)
   if (front === 'fringe') {
     // tepe: kabarık; yana taranmış iki uçlu perçem; şakaktan kulağın önüne inen ince bir tutam.
     // Kulak, boyun ve çene açıkta kalır: saç yüzü sarmaz, arkaya dökülür.
     blob(
       c,
-      () => {
-        c.moveTo(hx - 15.5, hy + 5)
-        c.bezierCurveTo(hx - 21, hy - 14, hx - 8, hy - 28, hx + 5, hy - 25)
-        c.bezierCurveTo(hx + 13, hy - 24, hx + 19, hy - 17, hx + 18.4, hy - 10.5)
-        // perçem uçları
-        c.quadraticCurveTo(hx + 18.8, hy - 9.6 - fr * 0.6, hx + 16.4, hy - 9.4 - fr)
-        c.quadraticCurveTo(hx + 15, hy - 12.4 - fr * 0.7, hx + 11.4, hy - 13.8 - fr * 0.5)
-        c.quadraticCurveTo(hx + 11, hy - 11.4 - fr, hx + 8, hy - 10.6 - fr)
-        c.quadraticCurveTo(hx + 6.4, hy - 13.6 - fr * 0.5, hx + 1, hy - 14.6)
-        // şakak: geriye taranır, kulağın önünde sivri bir tutamla biter
-        c.quadraticCurveTo(hx - 3.6, hy - 9.6, hx - 4.4, hy - 2)
-        c.quadraticCurveTo(hx - 3.8, hy + 5, hx - 5.6, hy + 10.5)
-        c.quadraticCurveTo(hx - 8.4, hy + 5, hx - 8, hy - 2.4)
-        c.quadraticCurveTo(hx - 11.6, hy - 1, hx - 13, hy + 5.6)
-      },
+      () => morph(c, FRINGE, yaw, hx, hy, fr),
       s.hair,
       hsh,
     )
     // ayrım ve tutam çizgileri (ince mürekkep), tel ve tepede ışık şeridi
-    fine(c, hx + 1.2, hy - 14.6, hx - 1.6, hy - 20, hx - 8.6, hy - 22.8, inkW * 0.3, line())
-    fine(c, hx + 11.4, hy - 13.8, hx + 12.6, hy - 17.6, hx + 10, hy - 21, inkW * 0.3, line())
-    fine(c, hx - 9.6, hy - 9, hx - 12.4, hy - 6, hx - 13.4, hy - 1.6, 0.9, s.hairS)
-    sheen(c, hx - 14.4, hy - 6, hx - 11.6, hy - 19, hx + 1, hy - 21.6, 5, s.hairL)
-    sheen(c, hx + 4.6, hy - 21, hx + 11, hy - 20, hx + 14.6, hy - 15.4, 3.4, s.hairL)
-    fine(c, hx - 15, hy - 9, hx - 12.6, hy - 19.4, hx - 2, hy - 22.6, 2.3, s.hairL)
-    fine(c, hx + 5, hy - 22, hx + 11.4, hy - 21, hx + 15, hy - 16.4, 1.5, s.hairL)
-    fine(c, hx + 3.6, hy - 17, hx + 5.6, hy - 16.6, hx + 7, hy - 15.2, 1.1, s.hairL)
+    if (detail) hairFan(c, s, FRINGE, hx, hy, yaw, fr)
+    strand(c, hx, hy, yaw, [1.2, -14.6, -1.6, -20, -8.6, -22.8], [0, -14.6, -0.4, -20, -7.4, -22.8], inkW * 0.3, line())
+    strand(c, hx, hy, yaw, [11.4, -13.8, 12.6, -17.6, 10, -21], [10.2, -13.8, 11.4, -17.6, 8.8, -21], inkW * 0.3, line())
+    strand(c, hx, hy, yaw, [-9.6, -9, -12.4, -6, -13.4, -1.6], [-13.4, -12, -14.6, -8, -15.2, -2], 0.9, s.hairS)
+    strand(c, hx, hy, yaw, [-14.4, -6, -11.6, -19, 1, -21.6], [-13.2, -6, -10.4, -19, -0.2, -21.6], 5, s.hairL, true)
+    strand(c, hx, hy, yaw, [4.6, -21, 11, -20, 14.6, -15.4], [3.4, -21, 9.8, -20, 13.4, -15.4], 3.4, s.hairL, true)
+    strand(c, hx, hy, yaw, [-15, -9, -12.6, -19.4, -2, -22.6], [-13.8, -9, -11.4, -19.4, -0.8, -22.6], 2.3, s.hairL)
+    strand(c, hx, hy, yaw, [5, -22, 11.4, -21, 15, -16.4], [3.8, -22, 10.2, -21, 13.8, -16.4], 1.5, s.hairL)
   } else if (front === 'curly') {
     // kıvırcık: tepede ve ensede lüle lüle, alna düşen iki bukle; favori yok
     blob(
       c,
-      () => {
-        c.moveTo(hx - 15, hy + 2.5)
-        c.quadraticCurveTo(hx - 20.5, hy - 3, hx - 17.4, hy - 9.6)
-        c.quadraticCurveTo(hx - 20, hy - 17, hx - 12.4, hy - 20)
-        c.quadraticCurveTo(hx - 10.4, hy - 26.6, hx - 3, hy - 24.4)
-        c.quadraticCurveTo(hx + 2, hy - 29, hx + 8, hy - 24.8)
-        c.quadraticCurveTo(hx + 14.4, hy - 26.4, hx + 16.6, hy - 20.4)
-        c.quadraticCurveTo(hx + 21.4, hy - 16.4, hx + 18.2, hy - 12)
-        c.quadraticCurveTo(hx + 16, hy - 9.8, hx + 12.6, hy - 12)
-        c.quadraticCurveTo(hx + 10, hy - 9.8, hx + 6, hy - 12)
-        c.quadraticCurveTo(hx + 2, hy - 10.4, hx - 2, hy - 12.4)
-        c.quadraticCurveTo(hx - 6, hy - 8.4, hx - 7.4, hy - 3.4)
-        c.quadraticCurveTo(hx - 10.4, hy - 0.6, hx - 11, hy + 3)
-        c.quadraticCurveTo(hx - 13, hy + 4.8, hx - 15, hy + 2.5)
-      },
+      () => morph(c, CURLY, yaw, hx, hy),
       s.hair,
       hsh,
     )
     // bukle kıvrımları (tek yolda) ve lülelerin sırtında ışık
     c.beginPath()
-    for (const [bx, by, r] of [[-11, -16, 3.4], [-1.6, -20.4, 3.6], [8.4, -20.6, 3.4], [-13.4, -5.4, 2.8], [14.4, -15.4, 2.6], [-5.4, -13.4, 2.6], [3.6, -15, 2.4]]) {
+    for (const [ax, by, r, fx] of CURLS) {
+      const bx = mix(ax, fx, yaw)
       c.moveTo(hx + bx + r, hy + by)
       c.arc(hx + bx, hy + by, r, 0, Math.PI * 0.9)
     }
@@ -1868,35 +2601,26 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     c.lineWidth = 0.9
     c.lineCap = 'round'
     c.stroke()
-    fine(c, hx - 16, hy - 11.6, hx - 14.6, hy - 17, hx - 9.4, hy - 19.4, 1.9, s.hairL)
-    fine(c, hx - 6, hy - 22, hx - 2, hy - 25, hx + 2.6, hy - 24.4, 1.7, s.hairL)
-    fine(c, hx + 8.6, hy - 23.6, hx + 11.6, hy - 24, hx + 13.6, hy - 22.2, 1.5, s.hairL)
+    strand(c, hx, hy, yaw, [-16, -11.6, -14.6, -17, -9.4, -19.4], [-14.8, -11.6, -13.4, -17, -8.2, -19.4], 1.9, s.hairL)
+    strand(c, hx, hy, yaw, [-6, -22, -2, -25, 2.6, -24.4], [-4.8, -22, -0.8, -25, 1.4, -24.4], 1.7, s.hairL)
+    strand(c, hx, hy, yaw, [8.6, -23.6, 11.6, -24, 13.6, -22.2], [7.4, -23.6, 10.4, -24, 12.4, -22.2], 1.5, s.hairL)
   } else if (s.hat !== 'yazma') {
     if (s.hat) {
       // kılığın kendi şapkasının altında kalan saç: yalnız yanlar ve ense
       blob(
         c,
-        () => {
-          c.moveTo(hx - 15.5, hy + 4)
-          c.bezierCurveTo(hx - 19.6, hy - 8, hx - 13, hy - 19, hx + 1, hy - 18.5)
-          c.lineTo(hx + 15, hy - 14.5)
-          c.quadraticCurveTo(hx + 12, hy - 13.5, hx + 7, hy - 12)
-          c.quadraticCurveTo(hx + 2, hy - 14.5, hx - 2, hy - 11)
-          c.quadraticCurveTo(hx - 5.5, hy - 7, hx - 7, hy - 1)
-          c.lineTo(hx - 7.2, hy + 5)
-          c.quadraticCurveTo(hx - 11, hy + 7, hx - 15.5, hy + 4)
-        },
+        () => morph(c, HAT_HAIR, yaw, hx, hy),
         s.hair,
         hsh,
       )
     } else if (front === 'buzz') {
-      drawBuzz(c, s, hx, hy, skull)
+      drawBuzz(c, s, hx, hy, skull, yaw)
     } else if (front === 'messy') {
-      drawMessy(c, s, hx, hy)
+      drawMessy(c, s, hx, hy, yaw)
     } else if (front === 'side') {
-      drawSidePart(c, s, hx, hy)
+      drawSidePart(c, s, hx, hy, yaw)
     } else if (front === 'wave') {
-      drawWave(c, s, hx, hy)
+      drawWave(c, s, hx, hy, yaw)
     } else {
       // kısa saç (Memo): yanlar kısa, tepe hacimli; öne ve yukarı kabaran üç tutam
       // kısa kesim (Mağaza): aynı saç, tepesi alçak ve düz
@@ -1908,39 +2632,39 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
       }
       blob(
         c,
-        () => {
-          c.moveTo(hx - 15.5, hy + 4)
-          c.bezierCurveTo(hx - 20, hy - 12, hx - 13, hy - 25.5, hx - 1.4, hy - 23.6)
-          c.quadraticCurveTo(hx + 2.4, hy - 28.8, hx + 7.6, hy - 24.2)
-          c.quadraticCurveTo(hx + 12.4, hy - 27.6, hx + 14.8, hy - 21.8)
-          c.quadraticCurveTo(hx + 20, hy - 20.4, hx + 18.4, hy - 14.4)
-          c.quadraticCurveTo(hx + 19.6, hy - 11.8, hx + 16.5, hy - 10.8)
-          c.quadraticCurveTo(hx + 12, hy - 13.8, hx + 7, hy - 12.2)
-          c.quadraticCurveTo(hx + 2, hy - 14.6, hx - 2, hy - 11)
-          c.quadraticCurveTo(hx - 5.5, hy - 7, hx - 7, hy - 1)
-          // favori sakala bağlanır
-          c.lineTo(hx - 7.2, hy + 5)
-          c.quadraticCurveTo(hx - 11, hy + 7, hx - 15.5, hy + 4)
-        },
+        () => morph(c, QUIFF, yaw, hx, hy),
         s.hair,
         hsh,
       )
+      if (detail) hairFan(c, s, QUIFF, hx, hy, yaw)
       // tutam aralarında ince mürekkep, tepede ışık şeridi
-      fine(c, hx + 7.6, hy - 24.2, hx + 6.6, hy - 20.4, hx + 2.6, hy - 18.4, inkW * 0.3, line())
-      fine(c, hx + 14.8, hy - 21.8, hx + 13.6, hy - 18.4, hx + 10, hy - 16.6, inkW * 0.3, line())
-      fine(c, hx + 7, hy - 12.2, hx + 6.4, hy - 14.6, hx + 4, hy - 15.8, 0.9, s.hairS)
-      sheen(c, hx - 2, hy - 21, hx + 2.6, hy - 24.6, hx + 6, hy - 22.6, 3.6, s.hairL)
-      fine(c, hx - 0.6, hy - 22, hx + 2.6, hy - 25.6, hx + 5.4, hy - 23.8, 1.5, s.hairL)
-      fine(c, hx + 9.4, hy - 23.4, hx + 12, hy - 24.6, hx + 13.4, hy - 22, 1.3, s.hairL)
+      strand(c, hx, hy, yaw, [7.6, -24.2, 6.6, -20.4, 2.6, -18.4], [6.4, -24.2, 5.4, -20.4, 1.4, -18.4], inkW * 0.3, line())
+      strand(c, hx, hy, yaw, [14.8, -21.8, 13.6, -18.4, 10, -16.6], [13.6, -21.8, 12.4, -18.4, 8.8, -16.6], inkW * 0.3, line())
+      strand(c, hx, hy, yaw, [7, -12.2, 6.4, -14.6, 4, -15.8], [5.8, -12.2, 5.2, -14.6, 2.8, -15.8], 0.9, s.hairS)
+      strand(c, hx, hy, yaw, [-2, -21, 2.6, -24.6, 6, -22.6], [-0.8, -21, 1.4, -24.6, 4.8, -22.6], 3.6, s.hairL, true)
+      strand(c, hx, hy, yaw, [-0.6, -22, 2.6, -25.6, 5.4, -23.8], [0.6, -22, 1.4, -25.6, 4.2, -23.8], 1.5, s.hairL)
+      strand(c, hx, hy, yaw, [9.4, -23.4, 12, -24.6, 13.4, -22], [8.2, -23.4, 10.8, -24.6, 12.2, -22], 1.3, s.hairL)
       if (front === 'short') c.restore()
     }
     if (front !== 'buzz') {
-      sheen(c, hx - 14.6, hy - 4, hx - 12.8, hy - 16, hx - 3, hy - 19.4, 4.6, s.hairL)
-      fine(c, hx - 15.4, hy - 6, hx - 13.6, hy - 16.4, hx - 4, hy - 20.4, 2.1, s.hairL)
+      strand(c, hx, hy, yaw, [-14.6, -4, -12.8, -16, -3, -19.4], [-13.4, -4, -11.6, -16, -1.8, -19.4], 4.6, s.hairL, true)
+      strand(c, hx, hy, yaw, [-15.4, -6, -13.6, -16.4, -4, -20.4], [-14.2, -6, -12.4, -16.4, -2.8, -20.4], 2.1, s.hairL)
       // favoride kısa kesim telleri
-      fine(c, hx - 11.4, hy - 4, hx - 12.4, hy - 0.6, hx - 12, hy + 3, 0.9, s.hairS)
+      if (yaw < 0.95) strand(c, hx, hy, yaw, [-11.4, -4, -12.4, -0.6, -12, 3], [-14, -4, -14.6, -0.6, -14.2, 3], 0.9 * (1 - yaw), s.hairS, false, false)
     }
   } else {
+    if (ownFront(s, yaw) > 0.5) {
+      // önden: alnın iki yanına ayrılan saç
+      c.beginPath()
+      c.moveTo(hx - 13, hy - 3)
+      c.quadraticCurveTo(hx - 8, hy - 9, hx + 1, hy - 12.4)
+      c.quadraticCurveTo(hx + 10, hy - 9, hx + 15, hy - 3)
+      c.quadraticCurveTo(hx + 16, hy - 15, hx + 1, hy - 18)
+      c.quadraticCurveTo(hx - 14, hy - 15, hx - 13, hy - 3)
+      c.closePath()
+      c.fillStyle = s.hair
+      c.fill()
+    } else {
     // yazmanın altından görünen ortadan ayrık saç
     c.beginPath()
     c.moveTo(hx - 3.6, hy - 6.4)
@@ -1949,184 +2673,222 @@ function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, bl
     c.closePath()
     c.fillStyle = s.hair
     c.fill()
+    }
   }
   c.restore()
-  if (yaw > 0.3 && s.hat !== 'yazma') {
-    // uzak şakaktaki saç: yüz bize dönünce öbür yanı da çerçeveler
-    const out = (yaw - 0.3) / 0.7
-    const x0 = hx + 17.6
-    headFlat.beginPath()
-    headFlat.moveTo(x0 - 1.2 - 3.2 * out, hy - 13)
-    headFlat.quadraticCurveTo(x0 - 1.4 * out, hy - 7, x0 - 1.6 - 1.8 * out, hy + 3)
-    headFlat.quadraticCurveTo(x0 + 0.6, hy - 1, x0 + 0.8, hy - 12)
-    headFlat.closePath()
-    headFlat.fillStyle = s.hair
-    headFlat.fill()
-  }
-  // kulak: saçın arasından görünür (yazma kapatır); içinde kıvrım çizgisi
-  if (s.hat !== 'yazma') {
-    c.beginPath()
-    c.ellipse(hx - 9.6, hy + 1.6, 2.6, 3.6, 0.2, 0, TAU)
-    c.strokeStyle = edgeOf(s.skin)
-    c.lineWidth = edgeW()
-    c.stroke()
-    c.fillStyle = s.skin
-    c.fill()
-    fine(c, hx - 10.4, hy - 0.2, hx - 8, hy + 1.2, hx - 9.6, hy + 3.4, 0.9, s.skinS)
-  }
-  if (kit.face === 'gozluk') drawGlasses(c, hx, hy)
-  if (kit.face === 'gunes') drawShades(c, hx, hy)
+  if (yaw < EAR_UNDER) ears(c, s, hx, hy, yaw)
+  // gözlük ve yüz parçası gözleri izler: çerçevesi gözlerin o anki yerinden kurulur, önden eşit iki cam olur
+  if (kit.face === 'gozluk') drawGlasses(c, hx, hy, yaw)
+  if (kit.face === 'gunes') drawShades(c, hx, hy, yaw)
   if (kit.face !== 'yok') {
-    const hf = heroHead(hx, hy)
+    const ff = heroHead(hx, hy)
+    if (yaw) {
+      const f = mix(ff.f, 1, yaw)
+      // çizim yandaki kalıptan öndekine yüz ekseni 4'ü geçince değişir; o ana dek gözler hiç yerinden oynamaz
+      ff.sx = ff.sy = mix(1, 1.2, yaw)
+      ff.f = f / ff.sx
+      ff.e = mix(ff.e, 5.8, yaw) / ff.sx
+      ff.fw = mix(0.5, 1, yaw)
+      ff.mx = mix(ff.mx, 1, yaw) / ff.sx
+      ff.mw = mix(ff.mw, 3.8, yaw) / ff.sx
+      ff.mouth /= ff.sy
+      ff.chin = mix(ff.chin, 15.1, yaw) / ff.sy
+    }
     // sakallı yüzde yanak parçası sakalın üstüne çıkar
-    if (s.trim || s.beard) hf.beard = true
-    drawFaceItem(c, kit.face, hf, { t, moving, hair, lift })
+    if (s.trim || s.beard) ff.beard = true
+    drawFaceItem(c, kit.face, ff, { t, moving, hair, lift })
   }
   // topuz: başlık takılıysa altta kalır
-  drawHairTop(c, s.back ?? 'none', hf, { t, moving, hair, lift }, s, !!seat || (!!s.hat && s.hat !== 'yazma' && !ON_HEAD.has(acc)))
+  const bun = yaw > 0 && s.back === 'bun'
+  drawHairTop(bun ? c : wc, s.back ?? 'none', bun ? { ...hf, cx: hx + 4.4 * yaw } : hf, { t, moving, hair, lift }, s, !!seat || (!!s.hat && s.hat !== 'yazma' && !ON_HEAD.has(acc)))
+  // kayak bandı yazmanın üstünden geçer; kulaklığın kabı kayak bandını örter
+  if (kit.face === 'kayak') drawGoggles(c, hx, hy, s.fringe || s.hat === 'yazma' ? -18.6 : -16.4, yaw)
+  drawHeadGear(c, wc, s, acc, hx, hy, yaw, turned, seat, seatF, { t, moving, hair, lift })
+}
+
+/** başlık, taç, toka, kulaklık: `c` düz tuval, `wc` başın dönen yüzeyi; `turned` önden çizimin payı. Arkadan görünüş de bunu (aynalı) çağırır */
+function drawHeadGear(c: CanvasRenderingContext2D, wc: CanvasRenderingContext2D, s: Skin, acc: AccessoryId, hx: number, hy: number, yaw: number, turned: number, seat: ReturnType<typeof hatSeat> | null, seatF: ReturnType<typeof hatSeat> | null, an: { t: number; moving: boolean; hair: number; lift: number }) {
+  const { t, moving, hair, lift } = an
   // başa takılan aksesuar kılığın şapkasının yerine geçer; yazma örtüdür, kalır ve başlık üstüne oturur
-  if (s.hat && (s.hat === 'yazma' || !ON_HEAD.has(acc))) drawHat(c, s, hx, hy)
-  // kayak bandı ve kulaklık yazmanın üstünden geçer; kulaklığın kabı kayak bandını örter
-  if (kit.face === 'kayak') drawGoggles(c, hx, hy, s.fringe || s.hat === 'yazma' ? -18.6 : -16.4)
-  if (acc === 'kulaklik') drawPhones(c, hx, hy, s.fringe ? -25 : s.hat === 'yazma' ? -25.5 : -27)
-  if (seat) seatHat(c, hf, seat, () => drawHeadAcc(c, acc, hx, hy + (s.hat === 'yazma' ? -1.5 : 0), t, moving, hair, lift))
-  else if (ON_HEAD.has(acc)) drawHeadAcc(c, acc, hx, hy + (s.fringe ? -2.5 : s.hat === 'yazma' ? -1.5 : 0), t, moving, hair, lift)
+  if (s.hat && (s.hat === 'yazma' || !ON_HEAD.has(acc))) {
+    const f = ownFront(s, yaw)
+    if (f < 1) drawHat(wc, s, hx, hy)
+    if (f > 0) {
+      const alpha = c.globalAlpha
+      c.globalAlpha = alpha * f
+      drawHatFront(c, s, hx, hy)
+      c.globalAlpha = alpha
+    }
+  }
+  if (acc === 'kulaklik') drawPhones(c, hx, hy, s.fringe ? -25 : s.hat === 'yazma' ? -25.5 : -27, yaw)
+  const down = s.fringe ? -2.5 : s.hat === 'yazma' ? -1.5 : 0
+  if (yaw && CLIPS[acc] !== undefined) {
+    // saça takılan küçük parça kürenin üstünde ezilmez, yerine kayar
+    c.save()
+    c.translate(CLIPS[acc]![0] * yaw, CLIPS[acc]![1] * yaw)
+    drawHeadAcc(c, acc, hx, hy + down, t, moving, hair, lift)
+    c.restore()
+  } else if (ON_HEAD.has(acc)) {
+    // başlığın yandan ve önden iki çizimi vardır; dönüşün ortasında öndeki yandakinin üstünde belirir
+    if (turned < 1) {
+      const level = yaw * (LEVEL[acc] ?? 0)
+      if (level) {
+        c.save()
+        c.translate(hx + 1, hy - 12)
+        c.rotate(level)
+        c.translate(-hx - 1, 12 - hy)
+      }
+      const side = () => drawHeadAcc(wc, acc, hx, hy + (seat ? Math.max(down, -1.5) * (s.fringe ? 0 : 1) : down), t, moving, hair, lift)
+      if (seat) seatHat(wc, heroHead(hx, hy), seat, side)
+      else side()
+      if (level) c.restore()
+    }
+    if (turned > 0) {
+      const alpha = c.globalAlpha
+      c.globalAlpha = alpha * turned
+      const h = heroHeadFront(hx, hy + (seat ? 0 : down))
+      h.rear = rear
+      const front = () => void drawHeadItem(c, acc, h, an)
+      if (seatF) seatHat(c, h, seatF, front)
+      else front()
+      c.globalAlpha = alpha
+    }
+  }
+}
+
+/** portrede ön saçın ince telleri: tepeden aşağı yelpaze, saçın kendi hattına kırpılır */
+function hairFan(c: CanvasRenderingContext2D, s: Skin, m: Morph, hx: number, hy: number, yaw: number, fr = 0) {
+  c.save()
+  c.beginPath()
+  morph(c, m, yaw, hx, hy, fr)
+  c.closePath()
+  c.clip()
+  const x = hx + 1
+  const a = c.globalAlpha
+  for (const light of [false, true]) {
+    c.beginPath()
+    for (let i = 0; i < 26; i++) {
+      if ((i % 3 === 1) !== light) continue
+      // tellerin aralığı ve boyu biraz değişir: tarak izi gibi, düzenli çizgi değil
+      const u = (i - 12.5) / 12.5 + 0.03 * Math.sin(i * 7.3)
+      const px = x + u * 3.4
+      const py = hy - 25 + Math.abs(u) * 2.4
+      const ex = x + u * 19.4
+      const ey = hy - 9 + 8 * u * u + 2 * Math.sin(i * 4.1)
+      c.moveTo(px, py)
+      c.quadraticCurveTo(x + u * 15.6, hy - 24 + 5 * u * u, ex, ey)
+    }
+    c.globalAlpha = a * (light ? 0.4 : 0.55)
+    c.strokeStyle = light ? s.hairL : s.hairS
+    c.lineWidth = light ? 0.42 : 0.5
+    c.lineCap = 'round'
+    c.stroke()
+  }
+  c.globalAlpha = a
+  c.restore()
+}
+
+/** portrede kumaş: kolun üstünde iki yumuşak kıvrım */
+function sleeveSeam(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, side: number) {
+  fine(c, sx - 3.4, sy + 5, sx, sy + 6.8, sx + 3.4, sy + 5, 0.6, s.coatS)
+  fine(c, sx + side * 3.8, sy + 9, sx + side * 1.4, sy + 10.6, sx - side * 0.6, sy + 10.2, 0.6, s.coatS)
+}
+
+/** portrede atkının örgüsü: sargıyı izleyen ince ilmek sıraları */
+function knit(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, yaw: number) {
+  c.save()
+  c.beginPath()
+  morph(c, WRAP, yaw, x, y)
+  c.closePath()
+  c.clip()
+  const a = c.globalAlpha
+  c.globalAlpha = a * 0.5
+  c.beginPath()
+  for (let i = -8; i <= 8; i++) {
+    const px = x + i * 1.15
+    const sag = 3.4 * (1 - (i * i) / 72)
+    c.moveTo(px, y - 28.4 + sag * 0.3)
+    c.quadraticCurveTo(px + i * 0.12, y - 25.6 + sag * 0.7, px - i * 0.05, y - 22.2 + sag)
+  }
+  c.strokeStyle = s.scarfS
+  c.lineWidth = 0.42
+  c.lineCap = 'round'
+  c.stroke()
+  c.globalAlpha = a
+  c.restore()
 }
 
 /** dağınık kısa: tepede her yöne kalkan sivri tutamlar, alna düşen iki kısa uç; favori kısa */
-function drawMessy(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number) {
+function drawMessy(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, yaw: number) {
   blob(
     c,
-    () => {
-      c.moveTo(hx - 15.5, hy + 4)
-      c.quadraticCurveTo(hx - 19, hy - 3, hx - 18.6, hy - 8)
-      // ense ve tepe: geriye, yukarıya ve öne kalkan tutamlar
-      c.lineTo(hx - 23, hy - 11.6)
-      c.quadraticCurveTo(hx - 18.4, hy - 13.6, hx - 17, hy - 17)
-      c.lineTo(hx - 19.4, hy - 23.4)
-      c.quadraticCurveTo(hx - 13, hy - 21.6, hx - 10.4, hy - 23)
-      c.lineTo(hx - 10.6, hy - 30.4)
-      c.quadraticCurveTo(hx - 5, hy - 25.6, hx - 1.6, hy - 25.6)
-      c.lineTo(hx + 2.4, hy - 32.2)
-      c.quadraticCurveTo(hx + 5, hy - 26, hx + 8, hy - 25)
-      c.lineTo(hx + 14.4, hy - 29)
-      c.quadraticCurveTo(hx + 13.6, hy - 23, hx + 15.6, hy - 21)
-      c.lineTo(hx + 22.4, hy - 20.4)
-      c.quadraticCurveTo(hx + 18, hy - 17, hx + 18.6, hy - 13.6)
-      // alına düşen iki kısa uç (kaşın üstünde biter)
-      c.lineTo(hx + 18.2, hy - 10.6)
-      c.quadraticCurveTo(hx + 15.6, hy - 12.4, hx + 13.6, hy - 12.2)
-      c.lineTo(hx + 11.4, hy - 10.4)
-      c.quadraticCurveTo(hx + 9.6, hy - 13.4, hx + 6.4, hy - 12.8)
-      c.quadraticCurveTo(hx + 2, hy - 14.6, hx - 2, hy - 11)
-      c.quadraticCurveTo(hx - 5.5, hy - 7, hx - 7, hy - 1)
-      c.lineTo(hx - 7.2, hy + 5)
-      c.quadraticCurveTo(hx - 11, hy + 7, hx - 15.5, hy + 4)
-    },
+    () => morph(c, MESSY, yaw, hx, hy),
     s.hair,
-    { color: s.hairS, dx: -2.8, dy: -2.2 },
+    { color: s.hairS, dx: -1.7, dy: -1.3 },
   )
+  if (detail) hairFan(c, s, MESSY, hx, hy, yaw)
   // tutam dipleri (ince mürekkep) ve tutamların sırtında ışık
-  fine(c, hx - 10.4, hy - 23, hx - 9.4, hy - 19.6, hx - 6.6, hy - 18, inkW * 0.3, line())
-  fine(c, hx - 1.6, hy - 25.6, hx - 0.8, hy - 21.6, hx + 2, hy - 19.4, inkW * 0.3, line())
-  fine(c, hx + 8, hy - 25, hx + 8.4, hy - 21, hx + 10.6, hy - 18.6, inkW * 0.3, line())
-  fine(c, hx + 15.6, hy - 21, hx + 14.6, hy - 17.4, hx + 12, hy - 16, inkW * 0.3, line())
-  fine(c, hx - 15, hy - 9, hx - 14.4, hy - 16, hx - 9.6, hy - 21, 2, s.hairL)
-  fine(c, hx - 4.6, hy - 22.6, hx - 1, hy - 26, hx + 1.4, hy - 28.6, 1.4, s.hairL)
-  fine(c, hx + 5.4, hy - 23.4, hx + 9, hy - 24.4, hx + 12.2, hy - 26.4, 1.2, s.hairL)
+  strand(c, hx, hy, yaw, [-10.4, -23, -9.4, -19.6, -6.6, -18], [-9.2, -23, -8.2, -19.6, -5.4, -18], inkW * 0.3, line())
+  strand(c, hx, hy, yaw, [-1.6, -25.6, -0.8, -21.6, 2, -19.4], [-0.4, -25.6, 0.4, -21.6, 0.8, -19.4], inkW * 0.3, line())
+  strand(c, hx, hy, yaw, [8, -25, 8.4, -21, 10.6, -18.6], [6.8, -25, 7.2, -21, 9.4, -18.6], inkW * 0.3, line())
+  strand(c, hx, hy, yaw, [15.6, -21, 14.6, -17.4, 12, -16], [14.4, -21, 13.4, -17.4, 10.8, -16], inkW * 0.3, line())
+  strand(c, hx, hy, yaw, [-15, -9, -14.4, -16, -9.6, -21], [-13.8, -9, -13.2, -16, -8.4, -21], 2, s.hairL)
+  strand(c, hx, hy, yaw, [-4.6, -22.6, -1, -26, 1.4, -28.6], [-3.4, -22.6, 0.2, -26, 0.2, -28.6], 1.4, s.hairL)
+  strand(c, hx, hy, yaw, [5.4, -23.4, 9, -24.4, 12.2, -26.4], [4.2, -23.4, 7.8, -24.4, 11, -26.4], 1.2, s.hairL)
 }
 
 /** kısa dalgalı: tepede yuvarlak dalgalar, öne doğru kıvrılıp alnın üstünde biten bir bukle; yanlar kısa */
-function drawWave(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number) {
+function drawWave(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, yaw: number) {
   blob(
     c,
-    () => {
-      c.moveTo(hx - 15.5, hy + 4)
-      c.quadraticCurveTo(hx - 20.4, hy - 2, hx - 18.8, hy - 8)
-      c.quadraticCurveTo(hx - 22.8, hy - 13, hx - 18.6, hy - 18.4)
-      c.quadraticCurveTo(hx - 17.4, hy - 25.4, hx - 10, hy - 24.8)
-      c.quadraticCurveTo(hx - 5, hy - 29.6, hx + 1, hy - 25.8)
-      c.quadraticCurveTo(hx + 7, hy - 29.2, hx + 11.6, hy - 24.6)
-      c.quadraticCurveTo(hx + 18.2, hy - 24.4, hx + 18.8, hy - 18)
-      // öne kıvrılan bukle: ucu içe döner, kaşın üstünde kalır
-      c.quadraticCurveTo(hx + 22, hy - 13.6, hx + 18.8, hy - 10.4)
-      c.quadraticCurveTo(hx + 17.2, hy - 8.8, hx + 15.2, hy - 10.4)
-      c.quadraticCurveTo(hx + 13.4, hy - 12.8, hx + 10.2, hy - 11.6)
-      c.quadraticCurveTo(hx + 6, hy - 14.4, hx + 2, hy - 12.4)
-      c.quadraticCurveTo(hx - 2, hy - 12.6, hx - 4, hy - 8)
-      c.quadraticCurveTo(hx - 6, hy - 4, hx - 7, hy - 1)
-      c.lineTo(hx - 7.2, hy + 5)
-      c.quadraticCurveTo(hx - 11, hy + 7, hx - 15.5, hy + 4)
-    },
+    () => morph(c, WAVE, yaw, hx, hy),
     s.hair,
-    { color: s.hairS, dx: -2.8, dy: -2.2 },
+    { color: s.hairS, dx: -1.7, dy: -1.3 },
   )
+  if (detail) hairFan(c, s, WAVE, hx, hy, yaw)
   // dalga araları (S kıvrımlı koyu tel) ve dalga sırtlarında ışık
-  fine(c, hx - 10, hy - 24.8, hx - 8.6, hy - 20, hx - 11.6, hy - 15.6, inkW * 0.3, line())
-  fine(c, hx + 1, hy - 25.8, hx + 2.4, hy - 21, hx - 0.6, hy - 16.8, inkW * 0.3, line())
-  fine(c, hx + 11.6, hy - 24.6, hx + 12.6, hy - 19.4, hx + 10, hy - 15.4, inkW * 0.3, line())
-  fine(c, hx + 18.8, hy - 18, hx + 16, hy - 15.6, hx + 16.2, hy - 12.4, 0.9, s.hairS)
-  fine(c, hx - 17.6, hy - 11, hx - 14.4, hy - 13.4, hx - 13.6, hy - 9, 0.9, s.hairS)
-  fine(c, hx - 15.4, hy - 6, hx - 15.6, hy - 14.6, hx - 12.4, hy - 20.6, 2, s.hairL)
-  fine(c, hx - 7.6, hy - 24.4, hx - 4.6, hy - 27, hx - 1.4, hy - 26, 1.6, s.hairL)
-  fine(c, hx + 3.6, hy - 25.8, hx + 6.6, hy - 27.6, hx + 9.6, hy - 25.8, 1.4, s.hairL)
-  fine(c, hx + 14.6, hy - 22.4, hx + 17.4, hy - 21, hx + 18.6, hy - 17.6, 1.2, s.hairL)
+  strand(c, hx, hy, yaw, [-10, -24.8, -8.6, -20, -11.6, -15.6], [-8.8, -24.8, -7.4, -20, -10.4, -15.6], inkW * 0.3, line())
+  strand(c, hx, hy, yaw, [1, -25.8, 2.4, -21, -0.6, -16.8], [-0.2, -25.8, 1.2, -21, 0.6, -16.8], inkW * 0.3, line())
+  strand(c, hx, hy, yaw, [11.6, -24.6, 12.6, -19.4, 10, -15.4], [10.4, -24.6, 11.4, -19.4, 8.8, -15.4], inkW * 0.3, line())
+  strand(c, hx, hy, yaw, [18.8, -18, 16, -15.6, 16.2, -12.4], [17.6, -18, 14.8, -15.6, 15, -12.4], 0.9, s.hairS)
+  strand(c, hx, hy, yaw, [-17.6, -11, -14.4, -13.4, -13.6, -9], [-15.6, -11, -13.2, -13.4, -12.4, -9], 0.9, s.hairS)
+  strand(c, hx, hy, yaw, [-15.4, -6, -15.6, -14.6, -12.4, -20.6], [-14.2, -6, -14.4, -14.6, -11.2, -20.6], 2, s.hairL)
+  strand(c, hx, hy, yaw, [-7.6, -24.4, -4.6, -27, -1.4, -26], [-6.4, -24.4, -3.4, -27, -0.2, -26], 1.6, s.hairL)
+  strand(c, hx, hy, yaw, [3.6, -25.8, 6.6, -27.6, 9.6, -25.8], [2.4, -25.8, 5.4, -27.6, 8.4, -25.8], 1.4, s.hairL)
+  strand(c, hx, hy, yaw, [14.6, -22.4, 17.4, -21, 18.6, -17.6], [13.4, -22.4, 16.2, -21, 17.4, -17.6], 1.2, s.hairL)
 }
 
 /** yan tarama: ayrım tepenin arkasında, saç öne doğru taranır ve alnın üstünde yuvarlak bir dalgayla biter */
-function drawSidePart(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number) {
+function drawSidePart(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, yaw: number) {
   blob(
     c,
-    () => {
-      c.moveTo(hx - 15.5, hy + 4)
-      // ense: iki kısa uç
-      c.lineTo(hx - 18.2, hy + 2.6)
-      c.quadraticCurveTo(hx - 17.4, hy + 0.4, hx - 17.8, hy - 1.4)
-      c.lineTo(hx - 20, hy - 2.6)
-      c.bezierCurveTo(hx - 21, hy - 14, hx - 12, hy - 26, hx + 2, hy - 25.4)
-      c.bezierCurveTo(hx + 12.6, hy - 25.4, hx + 20.6, hy - 19.6, hx + 19.6, hy - 12.6)
-      // dalga iki tutamla alna doğru kıvrılır, kaşın üstünde kalır
-      c.quadraticCurveTo(hx + 19.2, hy - 9.8, hx + 16.8, hy - 9.6)
-      c.quadraticCurveTo(hx + 16.4, hy - 11.8, hx + 14.4, hy - 12.4)
-      c.quadraticCurveTo(hx + 13.4, hy - 10.6, hx + 11.4, hy - 10.6)
-      c.quadraticCurveTo(hx + 10.6, hy - 13.2, hx + 8.4, hy - 13.4)
-      c.quadraticCurveTo(hx + 2, hy - 14.2, hx - 2, hy - 11)
-      c.quadraticCurveTo(hx - 5.5, hy - 7, hx - 7, hy - 1)
-      c.lineTo(hx - 7.2, hy + 5)
-      c.quadraticCurveTo(hx - 11, hy + 7, hx - 15.5, hy + 4)
-    },
+    () => morph(c, SIDE_PART, yaw, hx, hy),
     s.hair,
-    { color: s.hairS, dx: -2.8, dy: -2.2 },
+    { color: s.hairS, dx: -1.7, dy: -1.3 },
   )
+  if (detail) hairFan(c, s, SIDE_PART, hx, hy, yaw)
   // ayrım çizgisi ve öne taranan teller
-  fine(c, hx - 3, hy - 24.6, hx - 8.6, hy - 22, hx - 11.4, hy - 17.4, inkW * 0.34, line())
-  fine(c, hx - 6.4, hy - 18, hx + 4, hy - 22.6, hx + 15.6, hy - 16.4, 0.9, s.hairS)
-  fine(c, hx - 3.6, hy - 14.4, hx + 6, hy - 18.4, hx + 16.6, hy - 12.4, 0.9, s.hairS)
-  fine(c, hx + 14.4, hy - 12.4, hx + 14.6, hy - 16, hx + 11.6, hy - 19, inkW * 0.3, line())
-  fine(c, hx - 15.4, hy - 6, hx - 14.4, hy - 18, hx - 4, hy - 22.6, 2.1, s.hairL)
-  fine(c, hx + 3.6, hy - 23.4, hx + 11.4, hy - 23.6, hx + 16.6, hy - 18.6, 1.5, s.hairL)
+  strand(c, hx, hy, yaw, [-3, -24.6, -8.6, -22, -11.4, -17.4], [-1.8, -24.6, -7.4, -22, -10.2, -17.4], inkW * 0.34, line())
+  strand(c, hx, hy, yaw, [-6.4, -18, 4, -22.6, 15.6, -16.4], [-5.2, -18, 2.8, -22.6, 14.4, -16.4], 0.9, s.hairS)
+  strand(c, hx, hy, yaw, [-3.6, -14.4, 6, -18.4, 16.6, -12.4], [-2.4, -14.4, 4.8, -18.4, 15.4, -12.4], 0.9, s.hairS)
+  strand(c, hx, hy, yaw, [-15.4, -6, -14.4, -18, -4, -22.6], [-14.2, -6, -13.2, -18, -2.8, -22.6], 2.1, s.hairL)
+  strand(c, hx, hy, yaw, [3.6, -23.4, 11.4, -23.6, 16.6, -18.6], [2.4, -23.4, 10.2, -23.6, 15.4, -18.6], 1.5, s.hairL)
 }
 
 /** kazıma: kafatasına oturan ince saç; alın çizgisi, şakakta ve kulak arkasında inen kıl (iç ton, yumuşak) */
-function drawBuzz(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, skull: () => void) {
+function drawBuzz(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, skull: () => void, yaw: number) {
   c.save()
   c.beginPath()
   skull()
   c.clip()
   c.beginPath()
-  c.moveTo(hx - 17, hy + 2)
-  c.lineTo(hx - 17, hy - 30)
-  c.lineTo(hx + 20, hy - 30)
-  c.lineTo(hx + 19.4, hy - 11.4)
-  c.quadraticCurveTo(hx + 9, hy - 13.6, hx + 0.6, hy - 10.4)
-  c.quadraticCurveTo(hx - 5.6, hy - 7.6, hx - 7.6, hy - 1.4)
-  c.lineTo(hx - 8.6, hy + 4.2)
+  morph(c, BUZZ, yaw, hx, hy)
   c.closePath()
   c.fillStyle = s.hairS
   c.fill()
   // tepede hafif ışık: kısa kıl üstte açık
   c.beginPath()
-  c.ellipse(hx - 3, hy - 21, 11, 5, -0.12, 0, TAU)
+  c.ellipse(hx + mix(-3, 1, yaw), hy - 21, 11, 5, -0.12 * (1 - yaw), 0, TAU)
   c.fillStyle = s.hair
   c.fill()
   c.beginPath()
@@ -2143,13 +2905,174 @@ function drawBuzz(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, 
   c.stroke()
   c.restore()
   // hat: alın çizgisinde ince, kenar çizgisi kafatasında yeniden
-  fine(c, hx + 19.4, hy - 11.4, hx + 9, hy - 13.6, hx + 0.6, hy - 10.4, 0.8, s.hairS)
+  strand(c, hx, hy, yaw, [14.6, -12.2, 7.6, -13.4, 0.6, -10.4], [8, -11, 1, -13, -6, -11], 0.8, s.hairS, false, false)
   c.beginPath()
   skull()
   c.closePath()
   c.strokeStyle = edgeOf(s.skin)
   c.lineWidth = edgeW()
   c.stroke()
+}
+
+/** kılığın kendi şapkasının önden çizimine geçiş payı */
+const ownFront = (s: Skin, yaw: number) => (s.hat && yaw > 0.52 ? clamp01((yaw - 0.52) / 0.06) : 0)
+
+/** kılığın kendi şapkası önden: yüz eksenine (hx + 1) göre dengeli; arkadan görünüşte siper ve düğüm çizilmez */
+function drawHatFront(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number) {
+  const col = s.hatC!
+  const dark = s.hatS!
+  const sh = { color: dark, dx: -3, dy: -2.2 }
+  const x = hx + 1
+  switch (s.hat) {
+    case 'kasket':
+      blob(
+        c,
+        () => {
+          c.moveTo(x - 17.4, hy - 8.6)
+          c.bezierCurveTo(x - 22, hy - 21, x - 12, hy - 28, x, hy - 28)
+          c.bezierCurveTo(x + 12, hy - 28, x + 22, hy - 21, x + 17.4, hy - 8.6)
+          c.quadraticCurveTo(x, hy - 13.4, x - 17.4, hy - 8.6)
+        },
+        col,
+        sh,
+      )
+      fine(c, x, hy - 27.4, x - 7.4, hy - 22, x - 8.6, hy - 11.6, 0.9, dark)
+      fine(c, x, hy - 27.4, x + 7.4, hy - 22, x + 8.6, hy - 11.6, 0.9, dark)
+      if (!rear) {
+        blob(
+          c,
+          () => {
+            c.moveTo(x - 14.6, hy - 11)
+            c.quadraticCurveTo(x, hy - 15.4, x + 14.6, hy - 11)
+            c.quadraticCurveTo(x + 13, hy - 5.8, x, hy - 6.4)
+            c.quadraticCurveTo(x - 13, hy - 5.8, x - 14.6, hy - 11)
+          },
+          dark,
+          { color: '#2c2a34', dx: 0, dy: -1.4 },
+        )
+      }
+      blob(c, () => c.ellipse(x, hy - 28, 2, 1.2, 0, 0, TAU), dark)
+      fine(c, x - 15.8 * lit, hy - 14, x - 14.6 * lit, hy - 22, x - 6.4 * lit, hy - 25.6, 1.8, s.hairL)
+      break
+    case 'toque':
+      blob(
+        c,
+        () => {
+          c.moveTo(x - 15, hy - 15)
+          c.bezierCurveTo(x - 27, hy - 20, x - 22, hy - 35, x - 10.6, hy - 31.6)
+          c.bezierCurveTo(x - 7, hy - 39, x + 7, hy - 39, x + 10.6, hy - 31.6)
+          c.bezierCurveTo(x + 22, hy - 35, x + 27, hy - 20, x + 15, hy - 15)
+        },
+        col,
+        sh,
+      )
+      fine(c, x - 10, hy - 31, x - 8.4, hy - 25, x - 9.4, hy - 19.4, 1, dark)
+      fine(c, x + 10, hy - 31, x + 8.4, hy - 25, x + 9.4, hy - 19.4, 1, dark)
+      fine(c, x, hy - 34, x + 0.8, hy - 27, x, hy - 20, 0.8, dark)
+      blob(
+        c,
+        () => {
+          c.moveTo(x - 16.2, hy - 18.4)
+          c.quadraticCurveTo(x, hy - 21.6, x + 16.2, hy - 18.4)
+          c.lineTo(x + 16.6, hy - 9.6)
+          c.quadraticCurveTo(x, hy - 14, x - 16.6, hy - 9.6)
+        },
+        col,
+        { color: dark, dx: -2, dy: -1.6 },
+      )
+      break
+    case 'beret':
+      blob(
+        c,
+        () => {
+          c.moveTo(x - 16.6, hy - 10.8)
+          c.quadraticCurveTo(x, hy - 16.4, x + 16.6, hy - 10.8)
+          c.bezierCurveTo(x + 25.4, hy - 15, x + 19, hy - 30, x + 0.6, hy - 30)
+          c.bezierCurveTo(x - 18, hy - 30, x - 26, hy - 16, x - 16.6, hy - 10.8)
+        },
+        col,
+        sh,
+      )
+      band(c, x - 16.2, hy - 12.4, x, hy - 17.4, x + 16.2, hy - 12.4, 1.4, dark)
+      fine(c, x - 16.6 * lit, hy - 18.4, x - 6 * lit, hy - 22.6, x + 7 * lit, hy - 22, 0.8, dark)
+      fine(c, x - 17 * lit, hy - 20.6, x - 13.4 * lit, hy - 27, x - 3 * lit, hy - 28.2, 1.8, 'rgba(255,240,214,0.42)')
+      stroke(c, [x, hy - 29.6, x + 0.8, hy - 32.4], 1.4, dark)
+      break
+    case 'kalpak':
+      blob(
+        c,
+        () => {
+          c.moveTo(x - 17.8, hy - 8.8)
+          c.lineTo(x - 17, hy - 25.6)
+          c.quadraticCurveTo(x, hy - 33, x + 17, hy - 25.6)
+          c.lineTo(x + 17.8, hy - 8.8)
+          c.quadraticCurveTo(x, hy - 14.4, x - 17.8, hy - 8.8)
+        },
+        col,
+        sh,
+      )
+      c.beginPath()
+      for (const [dx, dy] of [[-12, -23.6], [-5, -26.4], [2.4, -26], [9.4, -24.4], [-8.4, -19], [-1, -20.6], [6, -20], [12.6, -18.6], [-13, -14.6], [-5, -15.6], [2.6, -16.4], [10, -14.4]]) {
+        c.moveTo(x + dx, hy + dy)
+        c.quadraticCurveTo(x + dx + 1.5, hy + dy + 1.4, x + dx + 0.5, hy + dy + 3.2)
+      }
+      c.strokeStyle = dark
+      c.lineWidth = 1
+      c.lineCap = 'round'
+      c.stroke()
+      fine(c, x - 14.6 * lit, hy - 13, x - 15 * lit, hy - 19, x - 14 * lit, hy - 24, 1.5, GLINT)
+      break
+    case 'yazma': {
+      // alnı ve yanakları saran örtü; arkadan bütün başı kapatır
+      const wrap = () => {
+        c.moveTo(x - 16.6, hy + 12.6)
+        c.bezierCurveTo(x - 22, hy - 8, x - 17, hy - 27, x, hy - 27)
+        c.bezierCurveTo(x + 17, hy - 27, x + 22, hy - 8, x + 16.6, hy + 12.6)
+        if (rear) c.quadraticCurveTo(x, hy + 25, x - 16.6, hy + 12.6)
+        else {
+          c.quadraticCurveTo(x + 15.6, hy - 4, x + 9.4, hy - 9.6)
+          c.quadraticCurveTo(x, hy - 16.4, x - 9.4, hy - 9.6)
+          c.quadraticCurveTo(x - 15.6, hy - 4, x - 16.6, hy + 12.6)
+        }
+      }
+      blob(c, wrap, col, sh)
+      fine(c, x - 15.6, hy + 4, x - 17, hy - 8, x - 9.4, hy - 16, 0.9, dark)
+      fine(c, x + 15.6, hy + 4, x + 17, hy - 8, x + 9.4, hy - 16, 0.9, dark)
+      fine(c, x - 17.4 * lit, hy - 6, x - 16 * lit, hy - 19, x - 5.4 * lit, hy - 24, 1.7, GLINT)
+      c.fillStyle = '#f6d98a'
+      c.beginPath()
+      for (const [dx, dy] of [[-13, -13.4], [-6, -20.4], [4, -21.6], [12.4, -15.6], [-17.2, -1.4], [17.2, -1.4], [0, -17.4]]) {
+        c.moveTo(x + dx + 1, hy + dy)
+        c.arc(x + dx, hy + dy, 1, 0, TAU)
+      }
+      c.fill()
+      if (rear) break
+      // yüz kenarında oya
+      c.fillStyle = '#fff3d0'
+      c.beginPath()
+      for (const [dx, dy] of [[-14.8, 0], [-13, -5], [-9.6, -9], [-5, -12.2], [0, -13.4], [5, -12.2], [9.6, -9], [13, -5], [14.8, 0]]) {
+        c.moveTo(x + dx + 0.7, hy + dy)
+        c.arc(x + dx, hy + dy, 0.7, 0, TAU)
+      }
+      c.fill()
+      // çenenin altında düğüm
+      for (const sd of [-1, 1]) {
+        blob(
+          c,
+          () => {
+            c.moveTo(x, hy + 17.6)
+            c.quadraticCurveTo(x + sd * 6.4, hy + 16.6, x + sd * 9.4, hy + 23.4)
+            c.quadraticCurveTo(x + sd * 5.4, hy + 23.4, x + sd * 4, hy + 26.6)
+            c.quadraticCurveTo(x + sd, hy + 22.4, x, hy + 20)
+          },
+          col,
+          { color: dark, dx: -1.4, dy: -1.4 },
+        )
+      }
+      blob(c, () => c.ellipse(x, hy + 18, 2.7, 2.3, 0, 0, TAU), col, { color: dark, dx: -0.8, dy: -0.8 })
+      break
+    }
+  }
 }
 
 /** kılığın kendi şapkasının başa oturuşu: [aşağı kayma, dönme] (arkası enseye alçalır) */
@@ -2254,7 +3177,7 @@ function hatShape(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number) 
         sh,
       )
       // bant (alt kenarda koyu şerit), keçe kıvrımı ve tepede ışık
-      fine(c, hx - 16, hy - 16.8, hx, hy - 20.6, hx + 16, hy - 16.6, 1.4, dark)
+      band(c, hx - 16, hy - 16.8, hx, hy - 20.6, hx + 16, hy - 16.6, 1.4, dark)
       fine(c, hx - 18, hy - 21, hx - 6, hy - 23.6, hx + 8, hy - 22.8, 0.8, dark)
       fine(c, hx - 15, hy - 26, hx - 9, hy - 31.4, hx + 1, hy - 32, 1.8, 'rgba(255,240,214,0.42)')
       stroke(c, [hx - 0.6, hy - 33.4, hx + 0.6, hy - 36], 1.4, dark)
@@ -2312,21 +3235,30 @@ function daisy(c: CanvasRenderingContext2D, x: number, y: number, r: number, rot
 }
 
 /** yuvarlak gözlük: ince altın çerçeve, camda ışık; uzak cam yüz döndüğü için dar, sap kulağa uzanır */
-function drawGlasses(c: CanvasRenderingContext2D, hx: number, hy: number) {
+function drawGlasses(c: CanvasRenderingContext2D, hx: number, hy: number, yaw: number) {
+  const nx = hx + mix(5, -4.8, yaw)
+  const fx = hx + mix(13.6, 6.8, yaw)
+  const fr = mix(2.3, 4.7, yaw)
+  const fy = hy + mix(1, 1.3, yaw)
+  const ry = mix(4.4, 4.6, yaw)
   const rimPath = () => {
     c.beginPath()
-    c.ellipse(hx + 5, hy + 1.3, 4.7, 4.6, 0, 0, TAU)
-    c.moveTo(hx + 15.9, hy + 1)
-    c.ellipse(hx + 13.6, hy + 1, 2.3, 4.4, 0, 0, TAU)
-    c.moveTo(hx + 9.7, hy + 0.6)
-    c.quadraticCurveTo(hx + 10.5, hy - 0.6, hx + 11.3, hy + 0.4)
-    c.moveTo(hx + 0.3, hy + 0.4)
-    c.lineTo(hx - 8.2, hy - 0.6)
+    c.ellipse(nx, hy + 1.3, 4.7, 4.6, 0, 0, TAU)
+    c.moveTo(fx + fr, fy)
+    c.ellipse(fx, fy, fr, ry, 0, 0, TAU)
+    c.moveTo(nx + 4.7, hy + 0.6)
+    c.quadraticCurveTo((nx + 4.7 + fx - fr) / 2, hy - 0.6 - 0.4 * yaw, fx - fr, hy + mix(0.4, 0.6, yaw))
+    c.moveTo(nx - 4.7, hy + 0.4)
+    c.lineTo(hx + mix(-8.2, -14.6, yaw), hy - 0.6)
+    if (yaw > 0.3) {
+      c.moveTo(fx + fr, hy + 0.4)
+      c.lineTo(hx + mix(17.4, 16.6, yaw), hy - 0.6)
+    }
   }
   // cam: çok hafif mavi, sol üstte ışık
   c.beginPath()
-  c.ellipse(hx + 5, hy + 1.3, 4.7, 4.6, 0, 0, TAU)
-  c.ellipse(hx + 13.6, hy + 1, 2.3, 4.4, 0, 0, TAU)
+  c.ellipse(nx, hy + 1.3, 4.7, 4.6, 0, 0, TAU)
+  c.ellipse(fx, fy, fr, ry, 0, 0, TAU)
   c.fillStyle = 'rgba(200,228,255,0.22)'
   c.fill()
   c.lineCap = 'round'
@@ -2339,30 +3271,33 @@ function drawGlasses(c: CanvasRenderingContext2D, hx: number, hy: number) {
   c.strokeStyle = '#d6a23a'
   c.lineWidth = 1.05
   c.stroke()
-  fine(c, hx + 2.2, hy - 0.8, hx + 3, hy - 2.4, hx + 4.8, hy - 2.6, 1, 'rgba(255,255,255,0.75)')
+  fine(c, nx - 2.8, hy - 0.8, nx - 2, hy - 2.4, nx - 0.2, hy - 2.6, 1, 'rgba(255,255,255,0.75)')
 }
 
 /** güneş gözlüğü: koyu cam, dış üst köşesi hafif kanatlı kalın çerçeve; yakın camda tek beyaz parıltı */
-function drawShades(c: CanvasRenderingContext2D, hx: number, hy: number) {
+function drawShades(c: CanvasRenderingContext2D, hx: number, hy: number, yaw: number) {
+  const n = hx - 9.8 * yaw
+  const X = (a: number, b: number) => hx + mix(a, b, yaw)
   const lenses = () => {
     // yakın cam: üstü düz, dış (sol) üst köşe kanat gibi kalkar, altı yuvarlak
-    c.moveTo(hx - 0.6, hy - 3.4)
-    c.lineTo(hx + 9.6, hy - 2.4)
-    c.quadraticCurveTo(hx + 10, hy + 4.6, hx + 5.6, hy + 5.4)
-    c.quadraticCurveTo(hx + 0.6, hy + 5.6, hx - 0.2, hy - 0.4)
+    c.moveTo(n - 0.6, hy - 3.4)
+    c.lineTo(n + 9.6, hy - 2.4)
+    c.quadraticCurveTo(n + 10, hy + 4.6, n + 5.6, hy + 5.4)
+    c.quadraticCurveTo(n + 0.6, hy + 5.6, n - 0.2, hy - 0.4)
     c.closePath()
-    // uzak cam: yüz döndüğü için dar, kanadı yüzün kenarında
-    c.moveTo(hx + 11.4, hy - 2.4)
-    c.lineTo(hx + 16.6, hy - 3.2)
-    c.quadraticCurveTo(hx + 16.4, hy + 4.8, hx + 13.4, hy + 5)
-    c.quadraticCurveTo(hx + 11.2, hy + 4.6, hx + 11.4, hy - 2.4)
+    // uzak cam: yandan dar, kanadı yüzün kenarında; önden yakının eşi
+    c.moveTo(X(11.4, 2.2), hy - 2.4)
+    c.lineTo(X(16.6, 12.4), hy - mix(3.2, 3.4, yaw))
+    c.quadraticCurveTo(X(16.4, 11.6), hy + mix(4.8, 5.4, yaw), X(13.4, 6.8), hy + mix(5, 5.5, yaw))
+    c.quadraticCurveTo(X(11.2, 1.8), hy + mix(4.6, 5, yaw), X(11.4, 2.2), hy - 2.4)
     c.closePath()
   }
   c.lineCap = 'round'
   c.lineJoin = 'round'
   // köprü ve kulağa uzanan sap
-  stroke(c, [hx + 9.6, hy - 1.6, hx + 11.4, hy - 1.6], 1.1, '#3a2c3a')
-  stroke(c, [hx - 0.4, hy - 2.4, hx - 8.4, hy - 1.4], 1.2, '#3a2c3a')
+  stroke(c, [n + 9.6, hy - 1.6, X(11.4, 2.2), hy - 1.6], 1.1, '#3a2c3a')
+  stroke(c, [n - 0.4, hy - 2.4, X(-8.4, -14.6), hy - 1.4], 1.2, '#3a2c3a')
+  if (yaw > 0.3) stroke(c, [X(16, 12), hy - 2.4, X(17, 16.6), hy - 1.4], 1.2, '#3a2c3a')
   c.beginPath()
   lenses()
   c.strokeStyle = INK
@@ -2374,34 +3309,36 @@ function drawShades(c: CanvasRenderingContext2D, hx: number, hy: number) {
   c.fillStyle = '#2a2236'
   c.fill()
   // camın altında hafif mor yansıma, yakın camda tek parıltı
-  fine(c, hx + 1.8, hy + 3.4, hx + 5, hy + 4.6, hx + 8.2, hy + 2.8, 1, '#5a4a78')
-  fine(c, hx + 1.6, hy + 1.2, hx + 2.6, hy - 0.6, hx + 4.4, hy - 1.4, 1.1, 'rgba(255,255,255,0.9)')
+  fine(c, n + 1.8, hy + 3.4, n + 5, hy + 4.6, n + 8.2, hy + 2.8, 1, '#5a4a78')
+  fine(c, n + 1.6, hy + 1.2, n + 2.6, hy - 0.6, n + 4.4, hy - 1.4, 1.1, 'rgba(255,255,255,0.9)')
 }
 
 /**
  * kayak gözlüğü: iki gözü birden örten tek parça ayna cam (turuncudan mora), kalın çerçeve; lastik bant başın
  * çevresinden (kulağın üstünden) arkaya geçer. back: bandın arkada bittiği yer (saçın dış kenarı)
  */
-function drawGoggles(c: CanvasRenderingContext2D, hx: number, hy: number, back: number) {
+function drawGoggles(c: CanvasRenderingContext2D, hx: number, hy: number, back: number, yaw: number) {
+  const X = (p: number, q: number) => hx + mix(p, q, yaw)
   // bant: çerçevenin dış kenarından ensenin arkasına
-  stroke(c, [hx - 0.6, hy - 0.4, hx - 6, hy - 1.6, hx + back + 1.2, hy - 2.6], 4.4, '#4a3a7a')
-  stroke(c, [hx - 2, hy - 1.6, hx - 6.6, hy - 2.6, hx + back + 2, hy - 3.6], 0.9, '#f08a3a', false)
+  stroke(c, [X(-0.6, -10), hy - 0.4, X(-6, -12.6), hy - 1.6, X(back + 1.2, -15.6), hy - 2.6], 4.4, '#4a3a7a')
+  if (yaw > 0.4) stroke(c, [X(16, 12), hy - 0.4, X(17, 17.6), hy - 2.6], 4.4, '#4a3a7a')
+  stroke(c, [X(-2, -11), hy - 1.6, X(-6.6, -13), hy - 2.6, X(back + 2, -15.6), hy - 3.6], 0.9, '#f08a3a', false)
   const rimPath = () => {
-    c.moveTo(hx - 1.6, hy - 4.6)
-    c.quadraticCurveTo(hx + 8, hy - 6.4, hx + 17.6, hy - 5)
-    c.quadraticCurveTo(hx + 18.6, hy + 1, hx + 17, hy + 5.6)
-    c.quadraticCurveTo(hx + 13.4, hy + 6.6, hx + 11.6, hy + 5.4)
+    c.moveTo(X(-1.6, -11), hy - 4.6)
+    c.quadraticCurveTo(X(8, 1), hy - 6.4, X(17.6, 13), hy - mix(5, 4.6, yaw))
+    c.quadraticCurveTo(X(18.6, 14.2), hy + 1, X(17, 12.4), hy + 5.6)
+    c.quadraticCurveTo(X(13.4, 7), hy + 6.6, X(11.6, 3), hy + 5.4)
     // burun çentiği
-    c.quadraticCurveTo(hx + 10.4, hy + 3.4, hx + 9, hy + 5.4)
-    c.quadraticCurveTo(hx + 3, hy + 7.6, hx - 1, hy + 5.6)
-    c.quadraticCurveTo(hx - 2.8, hy + 0.6, hx - 1.6, hy - 4.6)
+    c.quadraticCurveTo(X(10.4, 1), hy + mix(3.4, 2.8, yaw), X(9, -1), hy + 5.4)
+    c.quadraticCurveTo(X(3, -5), hy + mix(7.6, 6.6, yaw), X(-1, -10.4), hy + 5.6)
+    c.quadraticCurveTo(X(-2.8, -12.2), hy + mix(0.6, 1, yaw), X(-1.6, -11), hy - 4.6)
   }
   blob(c, rimPath, '#3a3446')
   // cam: çerçevenin içinde biraz küçük, turuncudan mora
   c.save()
-  c.translate(hx + 8, hy + 0.4)
-  c.scale(0.84, 0.72)
-  c.translate(-(hx + 8), -(hy + 0.4))
+  c.translate(X(8, 1), hy + 0.4)
+  c.scale(mix(0.84, 0.88, yaw), 0.72)
+  c.translate(-X(8, 1), -(hy + 0.4))
   c.beginPath()
   rimPath()
   c.closePath()
@@ -2413,18 +3350,20 @@ function drawGoggles(c: CanvasRenderingContext2D, hx: number, hy: number, back: 
   c.fill()
   c.restore()
   // ayna camda iki çapraz parıltı
-  fine(c, hx + 1.4, hy + 1.6, hx + 2.6, hy - 1, hx + 4.8, hy - 2.6, 1.3, 'rgba(255,255,255,0.85)')
-  fine(c, hx + 4.4, hy + 2.6, hx + 5.4, hy + 0.6, hx + 7, hy - 0.8, 0.8, 'rgba(255,255,255,0.6)')
+  const n = hx - 9.4 * yaw
+  fine(c, n + 1.4, hy + 1.6, n + 2.6, hy - 1, n + 4.8, hy - 2.6, 1.3, 'rgba(255,255,255,0.85)')
+  fine(c, n + 4.4, hy + 2.6, n + 5.4, hy + 0.6, n + 7, hy - 0.8, 0.8, 'rgba(255,255,255,0.6)')
 }
 
 /** kulaklık: tepeden geçen bant, kulağın üstünde yastıklı yuvarlak kap (uzak kap başın arkasında kalır). top: bandın tepesi */
-function drawPhones(c: CanvasRenderingContext2D, hx: number, hy: number, top: number) {
+function drawPhones(c: CanvasRenderingContext2D, hx: number, hy: number, top: number, yaw: number) {
+  const X = (p: number, q: number) => hx + mix(p, q, yaw)
   const col = '#2fb3a6'
   const dark = '#1d7f78'
   // bant: yakın kulaktan tepeye, oradan yüzün uzak kenarına (başın arkasına geçer)
   c.beginPath()
-  c.moveTo(hx - 10.4, hy - 3)
-  c.bezierCurveTo(hx - 12, hy + top + 4, hx + 8, hy + top - 2, hx + 15.6, hy - 10)
+  c.moveTo(X(-10.4, -17), hy - 3)
+  c.bezierCurveTo(X(-12, -17.6), hy + mix(top + 4, top - 3.4, yaw), X(8, 19.6), hy + mix(top - 2, top - 3.4, yaw), X(15.6, 19), hy - mix(10, 3, yaw))
   c.strokeStyle = INK
   c.lineWidth = 3 + inkW
   c.lineCap = 'round'
@@ -2434,15 +3373,20 @@ function drawPhones(c: CanvasRenderingContext2D, hx: number, hy: number, top: nu
   c.stroke()
   // bandın içinde yastık şeridi ve ışık
   c.beginPath()
-  c.moveTo(hx - 9.4, hy + top + 6)
-  c.bezierCurveTo(hx - 7, hy + top + 1.4, hx - 1, hy + top, hx + 3, hy + top + 0.4)
+  c.moveTo(X(-9.4, -10), hy + top + mix(6, 4, yaw))
+  c.bezierCurveTo(X(-7, -7), hy + top + mix(1.4, 1.6, yaw), X(-1, -3), hy + top, X(3, 1), hy + top + mix(0.4, 0, yaw))
   c.strokeStyle = '#7fd6cc'
   c.lineWidth = 1
   c.stroke()
   // yakın kap: dış kabuk (renkli) ve yastık
-  blob(c, () => c.ellipse(hx - 10.4, hy + 1.2, 5.2, 6.4, 0.15, 0, TAU), col, { color: dark, dx: -1.6, dy: -1.4 })
-  blob(c, () => c.ellipse(hx - 9.2, hy + 1.2, 2.6, 4, 0.15, 0, TAU), '#3a3446')
-  fine(c, hx - 13.6, hy + 0.4, hx - 13.4, hy - 2.6, hx - 11, hy - 4, 1.2, 'rgba(255,255,255,0.6)')
+  const cup = (x: number, side: number) => {
+    blob(c, () => c.ellipse(x, hy + 1.2, mix(5.2, 3.6, yaw), 6.4, 0.15 * side * (1 - yaw), 0, TAU), col, { color: dark, dx: -1.6, dy: -1.4 })
+    blob(c, () => c.ellipse(x + mix(1.2, 2.4, yaw) * side, hy + 1.2, mix(2.6, 1.7, yaw), mix(4, 5, yaw), 0.15 * side * (1 - yaw), 0, TAU), '#3a3446')
+  }
+  cup(X(-10.4, -17.4), 1)
+  if (yaw > 0.6) cup(hx + 19.4, -1)
+  const n = hx - 6 * yaw
+  fine(c, n - 13.6, hy + 0.4, n - 13.4, hy - 2.6, n - 11, hy - 4, 1.2, 'rgba(255,255,255,0.6)')
 }
 
 /** başa takılan aksesuar (baş koordinatında). hair: geriye savrulma, lift: dikey savrulma (püskül ve ponpon izler) */
@@ -2466,7 +3410,7 @@ function drawHeadAcc(c: CanvasRenderingContext2D, acc: AccessoryId, hx: number, 
         { color: dark, dx: -3, dy: -1.2 },
       )
       // tepe yüzü (koyu), ışık ve kenar dikişi
-      fine(c, hx - 10, hy - 30.2, hx - 1, hy - 32, hx + 8, hy - 31.8, 1.2, dark)
+      band(c, hx - 10, hy - 30.2, hx - 1, hy - 32, hx + 8, hy - 31.8, 1.2, dark)
       fine(c, hx - 9.2, hy - 13.4, hx - 10, hy - 21, hx - 8, hy - 28, 1.7, 'rgba(255,190,170,0.5)')
       fine(c, hx - 12.4, hy - 13.6, hx, hy - 18.4, hx + 12.4, hy - 17.4, 0.9, dark)
       // püskül: düğümden kordon, ucunda saçaklı demet
@@ -2725,9 +3669,24 @@ function drawBag(c: CanvasRenderingContext2D, tx: number, ty: number, sw: number
 }
 
 /** heybenin askısı: heybeden sırta, omzun üstünden göğsü çaprazlama geçer (gövdeden sonra çizilir) */
+/** gövdeyi dolanan kayış: uçları gövdenin dış hattında biter (küt uç), arkaya geçtiği okunur */
+function sash(c: CanvasRenderingContext2D, x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, w: number, color: string, light?: string) {
+  c.beginPath()
+  c.moveTo(x0, y0)
+  c.quadraticCurveTo(cx, cy, x1, y1)
+  c.lineCap = 'butt'
+  c.strokeStyle = edgeOf(color)
+  c.lineWidth = w + edgeW() * 0.8
+  c.stroke()
+  c.strokeStyle = color
+  c.lineWidth = w
+  c.stroke()
+  if (light && lod) fine(c, x0 + (cx - x0) * 0.5, y0 + (cy - y0) * 0.5 - w * 0.2, cx, cy - w * 0.4, x1 + (cx - x1) * 0.3, y1 + (cy - y1) * 0.3 - w * 0.2, w * 0.3, light)
+}
+
 function drawStrap(c: CanvasRenderingContext2D, tx: number, ty: number) {
-  stroke(c, [tx - 9.6, ty - 14, tx - 8.4, ty - 21.6, tx - 4, ty - 26.4, tx + 1, ty - 22, tx + 9.2, ty - 6.4], 2.1, '#7a4a2a')
-  stroke(c, [tx - 3.4, ty - 25.6, tx + 1.2, ty - 21.6], 0.8, 'rgba(255,220,180,0.5)', false)
+  stroke(c, [tx - 9.6, ty - 14, tx - 8.4, ty - 21.6, tx - 4, ty - 26.4], 2.1, '#7a4a2a')
+  sash(c, tx - 4.6, ty - 26, tx + 3, ty - 19.6, tx + 11.4, ty - 7, 2.3, '#7a4a2a', 'rgba(255,220,180,0.5)')
 }
 
 /** sırtta bağlama: tekne belin arkasında, sap sırttan çaprazlama yukarı-geriye uzanır, burgular başın arkasından görünür (gövdeden önce) */
@@ -2782,17 +3741,22 @@ function drawTube(c: CanvasRenderingContext2D, tx: number, ty: number, sw: numbe
   c.save()
   c.translate(tx - 8, ty - 15)
   c.rotate(-0.55 + sw * 0.02)
-  blob(c, () => c.roundRect(-2.8, -26, 5.6, 38, 2.4), '#d7a25e', { color: '#a8743c', dx: -1.6, dy: 0 })
-  blob(c, () => c.roundRect(-3.3, -27.4, 6.6, 4.4, 1.6), '#7a4a2a', { color: '#52301a', dx: -1.2, dy: -0.8 })
-  blob(c, () => c.roundRect(-3.3, 9, 6.6, 4, 1.6), '#7a4a2a', { color: '#52301a', dx: -1.2, dy: -0.8 })
+  blob(c, () => c.roundRect(-2.8, -26, 5.6, 38, 2.4), '#d7a25e', { color: '#a8743c', dx: -1.6, dy: 0, rimless: true })
+  blob(c, () => c.roundRect(-3.3, -27.4, 6.6, 4.4, 1.6), '#7a4a2a', { color: '#52301a', dx: -1.2, dy: -0.8, rimless: true })
+  blob(c, () => c.roundRect(-3.3, 9, 6.6, 4, 1.6), '#7a4a2a', { color: '#52301a', dx: -1.2, dy: -0.8, rimless: true })
   stroke(c, [-2.6, -8, 2.6, -8], 0.7, '#a8743c', false)
   stroke(c, [-1.2, -20, -1.2, 6], 0.7, GLINT, false)
   c.restore()
 }
 
 /** çantanın göğüsten geçen askısı */
-function drawRoleStrap(c: CanvasRenderingContext2D, tx: number, ty: number, col: string) {
-  stroke(c, [tx - 6.5, ty - 25, tx + 1, ty - 15, tx + 8.4, ty - 4.4], 1.5, col)
+function drawRoleStrap(c: CanvasRenderingContext2D, tx: number, ty: number, col: string, turn: number, yaw = 0) {
+  c.save()
+  c.beginPath()
+  torsoPath(c, tx, ty, turn, yaw)
+  c.clip()
+  sash(c, tx - mix(6.5, 8, yaw), ty - mix(25, 23.6, yaw), tx + mix(3.4, 0.4, yaw), ty - mix(18.6, 13.4, yaw), tx + mix(14, 11.6, yaw), ty - mix(7, 1.4, yaw), 2, col, 'rgba(255,226,190,0.4)')
+  c.restore()
 }
 
 /** Telefoncunun omuz çantası: kalçada, kapaklı, tokalı; askı karşı omuzdan çapraz iner */
@@ -2801,7 +3765,7 @@ function drawSatchel(c: CanvasRenderingContext2D, tx: number, ty: number, sw: nu
   c.save()
   c.translate(tx - 7.4, ty - 4 + Math.abs(sw) * 0.4)
   c.rotate(sw * 0.05)
-  blob(c, () => c.roundRect(-5.6, -3.6, 10.4, 8.4, 2.2), '#9a6234', { color: '#6c3e1e', dx: -1.6, dy: -1.6 })
+  blob(c, () => c.roundRect(-5.6, -3.6, 10.4, 8.4, 2.2), '#9a6234', { color: '#6c3e1e', dx: -1.6, dy: -1.6, rimless: true })
   blob(
     c,
     () => {
@@ -2811,9 +3775,9 @@ function drawSatchel(c: CanvasRenderingContext2D, tx: number, ty: number, sw: nu
       c.quadraticCurveTo(-0.4, 2.6, -5.8, 0.6)
     },
     '#7e4c26',
-    { color: '#5a3418', dx: 0, dy: -1 },
+    { color: '#5a3418', dx: 0, dy: -1, rimless: true },
   )
-  blob(c, () => c.roundRect(-1.2, 0.2, 2.4, 2.2, 0.6), '#e4c060', { color: '#a88830', dx: -0.6, dy: -0.6 })
+  blob(c, () => c.roundRect(-1.2, 0.2, 2.4, 2.2, 0.6), '#e4c060', { color: '#a88830', dx: -0.6, dy: -0.6, rimless: true })
   c.setLineDash(SEAM_DASH)
   stroke(c, [-4.8, 3.8, 4, 3.8], 0.45, 'rgba(255,226,180,0.5)', false)
   c.setLineDash(NO_DASH)
@@ -2841,13 +3805,13 @@ function drawViolinCase(c: CanvasRenderingContext2D, tx: number, ty: number, sw:
       c.quadraticCurveTo(-5.6, -8, -2.9, -13)
     },
     CASE,
-    { color: CASE_S, dx: -1.8, dy: 0 },
+    { color: CASE_S, dx: -1.8, dy: 0, rimless: true },
   )
   // kapak dikişi, kilitler ve tutma kulpu; ışık sol kenarda
   fine(c, -3.8, -1, -4.6, 6, -2.6, 10.2, 0.6, 'rgba(255,214,170,0.35)')
   stroke(c, [-1.6, -20, -1.8, -6, -3.4, 4], 0.8, 'rgba(255,226,196,0.4)', false)
-  blob(c, () => c.roundRect(-1.1, 2.6, 2.2, 1.8, 0.5), BRASS, { color: '#9a7430', dx: -0.5, dy: -0.5 })
-  blob(c, () => c.roundRect(-1, -15.4, 2, 1.6, 0.5), BRASS, { color: '#9a7430', dx: -0.5, dy: -0.5 })
+  blob(c, () => c.roundRect(-1.1, 2.6, 2.2, 1.8, 0.5), BRASS, { color: '#9a7430', dx: -0.5, dy: -0.5, rimless: true })
+  blob(c, () => c.roundRect(-1, -15.4, 2, 1.6, 0.5), BRASS, { color: '#9a7430', dx: -0.5, dy: -0.5, rimless: true })
   c.restore()
 }
 
@@ -2857,7 +3821,7 @@ function drawCourierBag(c: CanvasRenderingContext2D, tx: number, ty: number, sw:
   c.save()
   c.translate(tx - 8.2, ty - 2.4 + Math.abs(sw) * 0.5)
   c.rotate(sw * 0.06)
-  blob(c, () => c.roundRect(-7, -4.8, 13.2, 10.6, 2.4), '#6f7a44', { color: '#4c5630', dx: -1.8, dy: -1.6 })
+  blob(c, () => c.roundRect(-7, -4.8, 13.2, 10.6, 2.4), '#6f7a44', { color: '#4c5630', dx: -1.8, dy: -1.6, rimless: true })
   blob(
     c,
     () => {
@@ -2867,11 +3831,11 @@ function drawCourierBag(c: CanvasRenderingContext2D, tx: number, ty: number, sw:
       c.quadraticCurveTo(-0.4, 3.2, -7.2, 1.4)
     },
     '#5c6638',
-    { color: '#3e4a2c', dx: 0, dy: -1 },
+    { color: '#3e4a2c', dx: 0, dy: -1, rimless: true },
   )
   // yansıtıcı şerit ve toka
   stroke(c, [-6.2, -1.6, 5.4, -1.6], 1.1, '#e8e2c8', false)
-  blob(c, () => c.roundRect(-1.3, 0.8, 2.6, 2.2, 0.6), '#c8c2b4', { color: '#8a8478', dx: -0.6, dy: -0.6 })
+  blob(c, () => c.roundRect(-1.3, 0.8, 2.6, 2.2, 0.6), '#c8c2b4', { color: '#8a8478', dx: -0.6, dy: -0.6, rimless: true })
   c.restore()
 }
 
@@ -2891,7 +3855,7 @@ function drawPan(c: CanvasRenderingContext2D, tx: number, ty: number, sw: number
   c.stroke()
   stroke(c, [0, -1.8, 0, 4.4], 2.1, '#3a3034')
   // tava: kalçaya yaslı, önden görünen yuvarlak tas; kalın kenar, içte koyu taban, sol üstte ışık
-  blob(c, () => c.ellipse(0, 10, 5.8, 5.6, 0, 0, TAU), COPPER, { color: COPPER_S, dx: -1.6, dy: -1.2 })
+  blob(c, () => c.ellipse(0, 10, 5.8, 5.6, 0, 0, TAU), COPPER, { color: COPPER_S, dx: -1.6, dy: -1.2, rimless: true })
   c.beginPath()
   c.ellipse(0.5, 10.5, 3.7, 3.5, 0, 0, TAU)
   c.fillStyle = 'rgba(110,52,22,0.42)'
@@ -2912,9 +3876,9 @@ function drawKemence(c: CanvasRenderingContext2D, tx: number, ty: number, sw: nu
   c.translate(tx - 8.4, ty - 13.4)
   c.rotate(-0.44 + sw * 0.02)
   // sap ve burgu kafası gövdenin arkasında
-  blob(c, () => c.roundRect(-1.6, -21.4, 3.2, 10.4, 0.9), '#6a3018', { color: '#45200f', dx: -0.8, dy: 0 })
+  blob(c, () => c.roundRect(-1.6, -21.4, 3.2, 10.4, 0.9), '#6a3018', { color: '#45200f', dx: -0.8, dy: 0, rimless: true })
   for (const py of [-24.6, -22.6, -20.6]) stroke(c, [-2.2, py, -4.4, py - 0.4], 1, '#2a1810')
-  blob(c, () => c.roundRect(-2.4, -26.2, 4.8, 6.2, 1.8), MULBERRY, { color: MULBERRY_S, dx: -1, dy: -0.6 })
+  blob(c, () => c.roundRect(-2.4, -26.2, 4.8, 6.2, 1.8), MULBERRY, { color: MULBERRY_S, dx: -1, dy: -0.6, rimless: true })
   blob(
     c,
     () => {
@@ -2925,7 +3889,7 @@ function drawKemence(c: CanvasRenderingContext2D, tx: number, ty: number, sw: nu
       c.quadraticCurveTo(4.8, -6, 2.2, -12)
     },
     MULBERRY,
-    { color: MULBERRY_S, dx: -1.7, dy: 0 },
+    { color: MULBERRY_S, dx: -1.7, dy: 0, rimless: true },
   )
   // ses delikleri (iki ince kavis), köprü, teller ve gövdede ışık
   fine(c, -2.4, -5, -3.1, -1.8, -2.3, 1.4, 0.75, '#2a1208')
@@ -2957,7 +3921,7 @@ function drawPaintTote(c: CanvasRenderingContext2D, tx: number, ty: number, sw: 
     blob(c, () => c.ellipse(0, -10, 0.95, 1.9, 0, 0, TAU), col)
     c.restore()
   }
-  blob(c, () => c.roundRect(-6.4, -4.6, 12.4, 10.8, 2), '#ece2c8', { color: '#c4b48e', dx: -1.6, dy: -1.4 })
+  blob(c, () => c.roundRect(-6.4, -4.6, 12.4, 10.8, 2), '#ece2c8', { color: '#c4b48e', dx: -1.6, dy: -1.4, rimless: true })
   // çantada boya lekeleri ve ağzın dikişi
   blob(c, () => c.ellipse(1.6, 2.2, 1.5, 1.05, 0.3, 0, TAU), '#e0405a')
   c.fillStyle = '#2fb3c0'
@@ -2973,7 +3937,8 @@ function drawPaintTote(c: CanvasRenderingContext2D, tx: number, ty: number, sw: 
 
 /** Kemençecinin ceketinde göğüs boyunca gümüş düğmeler (Karadeniz işi), her birinde küçük ışık */
 const SILVER_AT: Array<[number, number]> = [[6.8, -19], [6.9, -15], [7, -11], [7.1, -7]]
-function drawSilver(c: CanvasRenderingContext2D, tx: number, ty: number) {
+function drawSilver(c: CanvasRenderingContext2D, x: number, ty: number, yaw: number) {
+  const tx = x - 0.6 * yaw
   for (const [dx, dy] of SILVER_AT) {
     blob(c, () => c.arc(tx + dx, ty + dy, 1.05, 0, TAU), '#dfe3ea', { color: '#8a909c', dx: 0.4, dy: 0.4 })
     c.fillStyle = 'rgba(255,255,255,0.9)'
@@ -2981,6 +3946,8 @@ function drawSilver(c: CanvasRenderingContext2D, tx: number, ty: number) {
     c.arc(tx + dx - 0.35, ty + dy - 0.35, 0.35, 0, TAU)
     c.fill()
   }
+  // önden dizinin eşi öbür önde
+  if (yaw > 0.5) for (const [dx, dy] of SILVER_AT) blob(c, () => c.arc(x - (dx - 0.6) * (yaw * 2 - 1), ty + dy, 1.05, 0, TAU), '#dfe3ea', { color: '#8a909c', dx: 0.4, dy: 0.4 })
   // düğme dizisinin iki yanında ince gümüş işleme
   fine(c, tx + 5.2, ty - 20, tx + 4.8, ty - 13, tx + 5.4, ty - 6, 0.5, 'rgba(214,220,232,0.7)')
 }
@@ -3048,8 +4015,8 @@ function drawFieldMap(c: CanvasRenderingContext2D, x: number, y: number, sec: nu
   c.lineTo(6, 1.5)
   c.fill()
   c.setLineDash(SEAM_DASH)
-  fine(c, 1, -1, 6, -10, 9, -5, 1.1, '#995338')
-  fine(c, 9, -5, 12, -2, 15, -6, 1.1, '#995338')
+  band(c, 1, -1, 6, -10, 9, -5, 1.1, '#995338')
+  band(c, 9, -5, 12, -2, 15, -6, 1.1, '#995338')
   c.setLineDash(NO_DASH)
   // yol bulununca iğne tepeden düşüp batar, çevresinde bir halka açılır
   const pin = clamp01((sec - 2.05) / 0.25)
@@ -3321,17 +4288,17 @@ function drawTulip(c: CanvasRenderingContext2D, tx: number, ty: number, playT: n
 const TULIP_K = 1.45
 
 /** Eski fotoğraf makinesi (yan görünüş): gümüş üst kapak, deri gövde, öne çıkan objektif; (x, y) gövdenin ortası */
-function drawCamera(c: CanvasRenderingContext2D, x: number, y: number, rot: number, k = 1) {
+function drawCamera(c: CanvasRenderingContext2D, x: number, y: number, rot: number, k = 1, yaw = 0) {
   c.save()
   c.translate(x, y)
   c.rotate(rot)
   c.scale(k, k)
   blob(c, () => c.roundRect(-3.6, -3.2, 7.2, 6.4, 1.4), '#2e2a30', { color: '#18151a', dx: -1, dy: -1 })
   blob(c, () => c.roundRect(-3.6, -3.4, 7.2, 2.4, 1), '#d2cdc2', { color: '#9a958c', dx: -0.6, dy: -0.6 })
-  blob(c, () => c.roundRect(3.2, -1.6, 3.4, 4, 1), '#3a3640', { color: '#1c1a20', dx: -0.8, dy: -0.6 })
+  blob(c, () => c.roundRect(mix(3.2, -2.2, yaw), mix(-1.6, -1.5, yaw), mix(3.4, 4.4, yaw), mix(4, 4.4, yaw), mix(1, 2.2, yaw)), '#3a3640', { color: '#1c1a20', dx: -0.8, dy: -0.6 })
   // objektifin camı ve deklanşör düğmesi
   c.beginPath()
-  c.ellipse(6.6, 0.4, 0.8, 1.6, 0, 0, TAU)
+  c.ellipse(mix(6.6, 0, yaw), mix(0.4, 0.7, yaw), mix(0.8, 1.3, yaw), mix(1.6, 1.3, yaw), 0, 0, TAU)
   c.fillStyle = '#7ab4d8'
   c.fill()
   blob(c, () => c.roundRect(1, -4.6, 1.8, 1.3, 0.4), '#d2cdc2')
@@ -3489,9 +4456,15 @@ function drawNotes(c: CanvasRenderingContext2D, tx: number, ty: number, playT: n
 }
 
 function drawSazStrap(c: CanvasRenderingContext2D, tx: number, ty: number) {
-  stroke(c, [tx - 9.4, ty - 12, tx - 8, ty - 21.6, tx - 3.6, ty - 26.4, tx + 1.4, ty - 22, tx + 9.4, ty - 5], 2.2, '#b0302e')
+  stroke(c, [tx - 9.4, ty - 12, tx - 8, ty - 21.6, tx - 3.6, ty - 26.4], 2.2, '#b0302e')
+  sash(c, tx - 4.2, ty - 26, tx + 3, ty - 19.4, tx + 11.3, ty - 6, 2.4, '#b0302e')
   c.setLineDash([1.2, 1.6])
-  stroke(c, [tx - 3.6, ty - 26.4, tx + 1.4, ty - 22, tx + 9.4, ty - 5], 0.8, '#f2c45a', false)
+  c.beginPath()
+  c.moveTo(tx - 4.2, ty - 26)
+  c.quadraticCurveTo(tx + 3, ty - 19.4, tx + 11.3, ty - 6)
+  c.strokeStyle = '#f2c45a'
+  c.lineWidth = 0.8
+  c.stroke()
   c.setLineDash([])
 }
 
@@ -3555,15 +4528,19 @@ function drawCape(c: CanvasRenderingContext2D, tx: number, ty: number, t: number
 
 /**
  * Karakteri çizer. (x, y): ayak tabanı orta noktası ekran pikselinde, size: karakter boyu pikselde.
+ * opts.part: yalnız gövde ya da yalnız yer gölgesi (render.ts ışığı gövdeye uygulayıp gölgeyi altına basar); boşsa ikisi.
  * flip: sola bakar. t: saniye (atkı ve saç salınımı, nefes). opts.flow: atkının savrulması (0 sarkık .. 1,4 dash).
  */
-export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x: number, y: number, size: number, flip: boolean, t: number, opts: { moving?: boolean; sx?: number; sy?: number; scarf?: string; scarfS?: string; acc?: Kit; flow?: number; yaw?: number; chain?: TurnChain } = {}) {
+export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x: number, y: number, size: number, flip: boolean, t: number, opts: { moving?: boolean; sx?: number; sy?: number; scarf?: string; scarfS?: string; acc?: Kit; flow?: number; yaw?: number; chain?: TurnChain; part?: 'body' | 'shadow' } = {}) {
+  marks = size > MARK_SIZE || (bust && detail)
+  lod = size > FINE_SIZE
   // başa bir şey takılmamışsa kılığın kendi baş eşyası (bandana, toka) aksesuar gibi çizilir
   const kit = withOwnHead(look, opts.acc ?? NO_KIT)
   // Mağaza görünümü (saç, ten, kıyafet, göz, ifade) kombinle birlikte gelir; sonuç önbellekte
   const s = resolveSkin(look, kit.look, opts.scarf, opts.scarfS)
   const moving = !!opts.moving
   const wasSoft = soft
+  const wasFigure = setFigure(true)
   soft = painted
   c.save()
   c.translate(x, y)
@@ -3578,12 +4555,16 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const armYaw = ch ? ch.ay * damp : yaw
   const hipYaw = ch ? ch.py * damp : yaw
   const headTurn = ch ? ch.hy * damp : yaw
-  lit = flip ? -1 : 1
+  lit = flip !== (opts.sx ?? 1) < 0 ? -1 : 1
   const lean = (pose.lean ?? 0) * (1 - yaw)
   const bob = (pose.bob ?? 0) + (pose.ground ? groundBob(pose) : 0)
-  const hipX = lean
+  // ağırlık (önden): dizi düz olan bacak yükü taşır, kalça onun üstüne kayar, omuzlar ters yana yatar. Oyundaki dönüşte tam önde
+  // sıfırdır: aynalama o anda olur, gövde yana sıçramaz
+  const wt = yaw ? Math.max(-1, Math.min(1, (pose.legs[0][1] - pose.legs[1][1]) / 30)) * yaw * (ch ? Math.min(1, 4 * (1 - yaw)) : 1) : 0
+  const roll = -wt * 0.05
+  const hipX = lean - wt * 1.9
   const hipY = HIP_Y + bob
-  const tx = lean * 1.3
+  const tx = hipX + lean * 0.3
   const ty = hipY + 1
   const [fa, na] = pose.arms
   const [fl, nl] = pose.legs
@@ -3595,8 +4576,12 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   // omuz dönüşü: öne savrulan kolun omzu da biraz öne gelir
   const twist = (a: number) => Math.max(-1.6, Math.min(1.6, a * 0.03)) * (1 - armYaw)
   // göğüs dönüşü: yakın omuz öne gelince uzak omuz geride kalır (koşuda adımın tersine)
-  const tw = (pose.twist ?? 0) * (1 - yaw)
-  const armFar = armYaw * YAW_ARM_FAR
+  const twist0 = pose.twist ?? 0
+  const tw = twist0 * (1 - yaw)
+  /** gövdenin kendi dönüşü: önden omuz hattı kalçanın tersine kayar */
+  const chest = twist0 * (1 - 0.4 * yaw) * (ch ? 1 - yaw : 1)
+  // uzak omuz dönüşün başında öne çıkar: üç çeyrekte kolun tamamı gövdenin önünden okunur
+  const armFar = (1 - (1 - armYaw) * (1 - armYaw)) * YAW_ARM_FAR
   const armNear = -armYaw * YAW_ARM_NEAR
   const hipFar = hipYaw * YAW_HIP_FAR
   const hipNear = -hipYaw * YAW_HIP_NEAR
@@ -3604,26 +4589,52 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const headMirror = !!ch && ch.hm && damp > 0.5
   // baş: gövde eğilince yüz ileriye bakmayı sürdürür (yürürken başın gecikmeli sallanışı pozun `head`inde)
   const nod = (-tilt * 0.45 + (pose.head ?? 0)) * (1 - headTurn)
+  // omurga: gövde kalçayla omuz arasında bükülür (tek parça tahta gibi dönmez); eşya tutan imza hareketinde düz durur
+  const bend = (pose.bend ?? 0) * (1 - yaw * 0.7) * damp
+  const hem = (pose.hem ?? 0) * (1 - yaw)
+  const shoulder = spineShift(22, bend, 0)
   /** üst gövde kalçadan eğilir; bacaklar eğilmez */
   const upper = () => {
     c.translate(hipX, hipY)
-    c.rotate(tilt)
+    c.rotate(tilt + roll)
     c.translate(-hipX, -hipY)
   }
-  if (pose.ground) {
-    // Yumuşak gövde gölgesi, tek tek tabanların teması drawLeg'de.
+  if (pose.ground && opts.part !== 'body') {
+    // Yumuşak gövde gölgesi ve tek tek tabanların teması
     c.fillStyle = CONTACT
     for (let i = 0; i < 3; i++) {
       c.beginPath()
       c.ellipse(lean * 0.5, -0.4, 16 - i * 3.4, 3 - i * 0.6, 0, 0, TAU)
       c.fill()
     }
+    const m = legMirror ? -1 : 1
+    contact(c, hipX + m * (hipFar - 2.5), hipY, fl, footOf(pose, 0), hipYaw, 1, m)
+    contact(c, hipX + m * (hipNear + 2), hipY, nl, footOf(pose, 1), hipYaw, -1, m)
+  }
+  if (opts.part === 'shadow') {
+    c.restore()
+    soft = wasSoft
+    figure = wasFigure
+    lit = 1
+    return
   }
   // uzak kol ve bacak önce, gövde, yakın bacak, atkı, kafa, yakın kol (pelerin hepsinin arkasında)
   c.save()
   upper()
   /** gövdenin dönen yüzeyine çizer (her çağrı temiz dönüşümle başlar) */
-  const body = () => (yaw > 0.02 ? bodyYaw.begin(c, TORSO_SHAPE, tx + 0.4, ty, 11.2, yaw, 0.08) : c)
+  const body = () => (yaw > 0.02 || bend || hem ? bodyYaw.begin(c, TORSO_SHAPE, tx + 0.4, ty, 11.2, yaw, 0.08, bend, hem) : c)
+  /** aynı gövde, kaydırmasız: kendi ön anahtarı olan parçalar (`Morph`) dönüşü kendileri çizer, yalnız omurga eğrisi kalır */
+  const plain = () => (bend || hem ? bodyYaw.begin(c, TORSO_SHAPE, tx + 0.4, ty, 11.2, 0, 0, bend, hem) : c)
+  /** kalça çantası: önden yana kayar, askısı karşı omza uzanır */
+  const hipBag = (draw: (g: CanvasRenderingContext2D) => void) => {
+    if (yaw < 0.02) return draw(body())
+    c.save()
+    c.translate(tx - 0.8 * yaw, 0)
+    c.scale(1 + 0.2 * yaw, 1)
+    c.translate(-tx, 0)
+    draw(c)
+    c.restore()
+  }
   /** sırttakini çizer: gövde bize dönünce ensenin ardına kayar; iki yana açılan (pelerin, kanat) öbür yanda da belirir */
   const behind = (paired: boolean, draw: () => void) => {
     if (yaw < 0.02) return draw()
@@ -3640,8 +4651,30 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     draw()
     c.restore()
   }
-  if (kit.back === 'pelerin') behind(true, () => drawCape(c, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift))
-  drawArm(c, s, tx - 4 + armFar + twist(fa[0]) - tw * 2.4, sY + Math.abs(tw) * 0.4, fa[0], fa[1], false, armReach(pose, 0), pose.palm, armYaw, pose.hands)
+  // vesikalıkta sırt eşyası omzun arkasında portrenin kendi yerindedir (portraitDraw); kanat ve saz oyundaki çizimin aynısıdır
+  const gear = !bust || kit.back === 'kanat' || kit.back === 'saz'
+  if (gear && kit.back === 'pelerin') behind(true, () => drawCape(c, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift))
+  /** gövde bize dönünce iki kol da gövdenin önünde, saçın ve atkının ardındadır (iki yan eşit dursun); yakın kol tek anda geçer, kesik omuz görünmez */
+  const fore = armYaw > 0.66
+  const foreFar = clamp01((armYaw - 0.6) / 0.3)
+  const farArm = () => drawArm(c, s, tx - 4 + shoulder + armFar + twist(fa[0]) - tw * 2.4, sY + Math.abs(tw) * 0.4 + (1.4 - chest) * armYaw, fa[0], fa[1], false, armReach(pose, 0), pose.palm, armYaw, pose.hands)
+  const nearArm = () => drawArm(c, s, tx + 4 + shoulder + armNear + twist(na[0]) + tw * 2.8, sY + (1.4 + chest) * armYaw, na[0], na[1], true, armReach(pose, 1), pose.palm, armYaw, pose.hands)
+  /** elleri arkada birleşen kollar önden gövdenin ardında kalır */
+  const hidden = pose.hands === 'behind'
+  /** uzak kol gövdenin kenarını dönüp öne geçer: göğsün üstünde dış kenardan içe doğru açılır (yarı saydam hayalet yok) */
+  const farOver = () => {
+    if (foreFar <= 0) return
+    c.save()
+    if (foreFar < 1) {
+      c.beginPath()
+      c.rect(tx + mix(12, -14, foreFar), ty - 120, 120, 240)
+      c.clip()
+    }
+    farArm()
+    c.restore()
+  }
+  if (foreFar < 1 || hidden) farArm()
+  if (hidden && fore) nearArm()
   c.restore()
   if (legMirror) {
     c.save()
@@ -3650,8 +4683,12 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     c.translate(-hipX, 0)
     lit = -lit
   }
-  drawLeg(c, s, hipX - 2.5 + hipFar, hipY, fl[0], fl[1], false, footOf(pose, 0), !!pose.ground, hipYaw)
-  drawLeg(c, s, hipX + 2 + hipNear, hipY, nl[0], nl[1], true, footOf(pose, 1), !!pose.ground, hipYaw)
+  const farLeg = () => drawLeg(c, s, hipX - 2.5 + hipFar, hipY, fl[0], fl[1], false, footOf(pose, 0), hipYaw)
+  // önden: bize yakın olan bacak üstte
+  const over = hipYaw > 0.6 && Math.sin(rad(fl[0])) + Math.sin(rad(fl[0] - fl[1])) > Math.sin(rad(nl[0])) + Math.sin(rad(nl[0] - nl[1]))
+  if (!over) farLeg()
+  drawLeg(c, s, hipX + 2 + hipNear, hipY, nl[0], nl[1], true, footOf(pose, 1), hipYaw)
+  if (over) farLeg()
   if (legMirror) {
     c.restore()
     lit = -lit
@@ -3670,9 +4707,9 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const play = pose.play ?? 0
   const playT = pose.playT ?? 0
   behind(kit.back === 'kanat', () => {
-    if (kit.back === 'heybe') drawBag(c, tx, ty, bagSw)
+    if (gear && kit.back === 'heybe') drawBag(c, tx, ty, bagSw)
     if (kit.back === 'saz') drawBackSaz(c, tx, ty, bagSw)
-    drawHeroBack(c, kit.back, tx, ty, t, bagSw, opts.flow ?? (moving ? 1 : 0), lift)
+    if (gear) drawHeroBack(c, kit.back, tx, ty, t, bagSw, opts.flow ?? (moving ? 1 : 0), lift)
     if (role === 'tube') drawTube(c, tx, ty, bagSw)
     if (role === 'violin') drawViolinCase(c, tx, ty, bagSw)
     if (role === 'kemence') drawKemence(c, tx, ty, bagSw)
@@ -3684,26 +4721,27 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     c.ellipse(tx - 0.4, ty + 3.4, 8.6, 2.2, 0, 0, TAU)
     c.fill()
   }
-  drawTorso(body(), s, tx, ty, tw)
-  if (s.silver) drawSilver(body(), tx, ty)
+  drawNeck(c, s, tx, ty + breath, yaw)
+  drawTorso(plain(), s, tx, ty, chest, yaw)
+  if (s.silver) drawSilver(plain(), tx, ty, yaw)
   if (s.splat) drawSplats(body(), tx, ty)
-  if (s.coatTail) drawCoatTail(body(), s, tx, ty, opts.flow ?? (moving ? 1 : 0), nl[0], fl[0])
+  if (s.coatTail) drawCoatTail(plain(), s, tx, ty, opts.flow ?? (moving ? 1 : 0), nl[0], fl[0], yaw)
   if (s.coatTail && nl[0] > 70 && !legMirror) {
     // taklada karına çekilen yakın bacak eteğin önündedir (yoksa bacaklar paltonun içinde kaybolur)
     c.save()
     c.translate(hipX, hipY)
     c.rotate(-tilt)
     c.translate(-hipX, -hipY)
-    drawLeg(c, s, hipX + 2 + hipNear, hipY, nl[0], nl[1], true, footOf(pose, 1), !!pose.ground, hipYaw)
+    drawLeg(c, s, hipX + 2 + hipNear, hipY, nl[0], nl[1], true, footOf(pose, 1), hipYaw, true)
     c.restore()
   }
-  if (role === 'tube') drawRoleStrap(body(), tx, ty, '#6a3e24')
-  if (role === 'violin') drawRoleStrap(body(), tx, ty, '#3a221a')
-  if (role === 'kemence') drawRoleStrap(body(), tx, ty, '#7a1e28')
-  if (role === 'satchel') drawSatchel(body(), tx, ty, bagSw)
-  if (role === 'courier') drawCourierBag(body(), tx, ty, bagSw)
-  if (role === 'paint') drawPaintTote(body(), tx, ty, bagSw)
-  if (role === 'pan') drawPan(body(), tx, ty, bagSw)
+  if (role === 'tube') drawRoleStrap(plain(), tx, ty, '#6a3e24', chest, yaw)
+  if (role === 'violin') drawRoleStrap(plain(), tx, ty, '#3a221a', chest, yaw)
+  if (role === 'kemence') drawRoleStrap(plain(), tx, ty, '#7a1e28', chest, yaw)
+  if (role === 'satchel') hipBag((g) => drawSatchel(g, tx, ty, bagSw))
+  if (role === 'courier') hipBag((g) => drawCourierBag(g, tx, ty, bagSw))
+  if (role === 'paint') hipBag((g) => drawPaintTote(g, tx, ty, bagSw))
+  if (role === 'pan') hipBag((g) => drawPan(g, tx, ty, bagSw))
   if (s.robe) {
     // etek / cübbe: belden bileğe, hafif açılarak iner
     blob(
@@ -3721,34 +4759,38 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     // pililer, kuşak ve etek ucunda ışık
     fine(c, tx - 4, ty - 1, tx - 5.4, ty + 12, tx - 5, -bob - 7.5, 1, s.pantsS)
     fine(c, tx + 3, ty + 1, tx + 4.6, ty + 12, tx + 4.4, -bob - 7.5, 1, s.pantsS)
-    fine(c, tx - 9, ty - 4.6, tx, ty - 3.2, tx + 6, ty - 4.4, 1.5, s.coatS)
+    band(c, tx - 9, ty - 4.6, tx, ty - 3.2, tx + 6, ty - 4.4, 1.5, s.coatS)
     fine(c, tx - 9.4, ty + 2, tx - 10.6, ty + 12, tx - 9.8, -bob - 9, 1.2, GLINT)
   }
   if (s.prop === 'apron') {
-    const g = body()
+    const g = plain()
+    const side = 1 - yaw
+    const ax = (a: number, b: number) => tx + mix(a, b, yaw)
     // önlük: göğüsten dize; şeritli önlük (Defne) koşarken etek ucundan geriye savrulur
     const seam = s.leatherApron ? '#683224' : '#cfc8ba'
-    const fl = s.apronTrim ? (opts.flow ?? (moving ? 1 : 0)) * (-1.8 + Math.sin(t * 11) * 0.9 - 1.1 * lift) : 0
+    const fl = s.apronTrim ? (opts.flow ?? (moving ? 1 : 0)) * (-1.8 + Math.sin(t * 11) * 0.9 - 1.1 * lift) * (1 - yaw * 0.8) : 0
     blob(
       g,
       () => {
-        g.moveTo(tx - 3, ty - 20)
-        g.lineTo(tx + 8.5, ty - 20)
-        g.lineTo(tx + 10 + fl * 0.4, ty + 9)
-        g.quadraticCurveTo(tx + 3 + fl, ty + 11, tx - 4.5 + fl * 1.5, ty + 9 - fl * 0.3)
+        g.moveTo(ax(-3, -6), ty - 20)
+        g.lineTo(ax(8.5, 6), ty - 20)
+        g.quadraticCurveTo(ax(9.25, 6.4) + fl * 0.2, ty - 5.5, ax(10, 8.8) + fl * 0.4, ty + 9)
+        g.quadraticCurveTo(ax(3, 0) + fl, ty + 11 + yaw, ax(-4.5, -8.8) + fl * 1.5, ty + 9 - fl * 0.3)
+        // yandan sol kenar yakın kolun altında düz iner
+        if (side < 1) g.quadraticCurveTo(ax(-3.75, -6.4) + fl * 0.75 * side, ty - 5.5 - fl * 0.15 * side, ax(-3, -6), ty - 20)
         g.closePath()
       },
       s.leatherApron ? '#aa5e35' : '#f6f2ea',
-      { color: seam, dx: -2, dy: 0 },
+      { color: seam, dx: -2, dy: 0, rimless: true },
     )
     // bel bağı ve cep
-    fine(g, tx - 4, ty - 5, tx + 2, ty - 4, tx + 7.6, ty - 5.2, 0.9, seam)
-    fine(g, tx - 1.6, ty + 1, tx + 1.6, ty + 3.4, tx + 5, ty + 1, 0.9, seam)
+    fine(g, ax(-4, -7), ty - 5, ax(2, 0), ty - 4, ax(7.6, 7), ty - 5.2, 0.9, seam)
+    fine(g, ax(-1.6, -3.6), ty + 1, ax(1.6, 0), ty + 3.4, ax(5, 3.6), ty + 1, 0.9, seam)
     if (s.apronTrim) {
       // kırmızı kenar şeridi (üstte ve etek ucunda), bel bağının sarkan ucu
-      fine(g, tx + 10 + fl * 0.4, ty + 8.4, tx + 3 + fl, ty + 10.4, tx - 4.3 + fl * 1.5, ty + 8.4 - fl * 0.3, 1.4, s.apronTrim)
-      stroke(g, [tx - 2.8, ty - 19.4, tx + 8.4, ty - 19.4], 1.2, s.apronTrim, false)
-      stroke(g, [tx - 4.6, ty - 4.8, tx - 7 + fl * 0.6, ty + 1.4, tx - 6.2 + fl, ty + 4.6], 0.9, '#e8e2d6')
+      band(g, ax(10, 8.8) + fl * 0.4, ty + 8.4, ax(3, 0) + fl, ty + 10.4 + yaw, ax(-4.3, -8.8) + fl * 1.5, ty + 8.4 - fl * 0.3, 1.4, s.apronTrim)
+      stroke(g, [ax(-2.8, -5.8), ty - 19.4, ax(8.4, 5.8), ty - 19.4], 1.2, s.apronTrim, false)
+      if (yaw < 0.5) stroke(g, [tx - 4.6, ty - 4.8, tx - 7 + fl * 0.6, ty + 1.4, tx - 6.2 + fl, ty + 4.6], 0.9, '#e8e2d6')
     }
   }
   if (kit.back === 'heybe') drawStrap(body(), tx, ty)
@@ -3772,28 +4814,43 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     c.fill()
     fine(c, tx - 4.6, ty - 5.4, tx - 3.4, ty - 9.4, tx + 0.4, ty - 11, 1.2, GLINT)
   }
-  if (!s.bare) drawScarf(yaw > 0.02 ? scarfYaw.begin(c, SCARF_SHAPE, tx + 0.4, ty, 11.2, yaw) : c, s, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift)
+  if (soft && !s.robe && fore && !pose.hands) armShadow(c, tx, ty, chest, tx + 4 + shoulder + armNear + twist(na[0]), sY + 1.4, na[0], na[1], armReach(pose, 1), armYaw, yaw)
+  // önden göğse kalkan yumruk atkının ve saçın önündedir
+  const raised = (a: [number, number], k: number) => armYaw > 0.6 && Math.sin(rad(a[1])) > 0 && Math.cos(rad(a[0])) * UPPER + Math.cos(rad(a[1])) * FORE * k < 9
+  const farUp = raised(fa, armReach(pose, 0))
+  const nearUp = raised(na, armReach(pose, 1)) || (pose.hands === 'chin' && armYaw > 0.6)
+  /** atkı: arkaya uçan uç (`tail`) önden kolun ardında, sargı ve göğse inen uç kolun önündedir */
+  const scarf = (tail: boolean, over = false) => {
+    if (!s.bare && (!tail || yaw < 0.9)) drawScarf(yaw > 0.02 ? scarfYaw.begin(c, SCARF_SHAPE, tx + 0.4, ty, 11.2, yaw) : c, c, s, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift, yaw, tail, over)
+  }
+  if (fore) scarf(true)
+  if (!farUp && !hidden) farOver()
+  if (fore && !nearUp && !hidden) nearArm()
+  if (!fore) scarf(true)
+  scarf(false)
   const held = play > 0.35
   // kuryenin boynundaki fotoğraf makinesi (imza hareketinde göze kalkar); askı boyundan iner
   const down = s.role === 'courier' && play > 0 ? photoDown(playT) : 0
   const shoot = s.role === 'courier' && play > 0.35 && down < 0.5
   const cam = s.role === 'courier' ? (shoot ? CAM_EYE : CAM_CHEST) : null
-  if (cam) stroke(c, [tx + 0.4, ty - 26 + breath, tx + cam[0] * (1 - 0.7 * yaw) - 2.6, ty + cam[1] - 2.8 + (shoot ? 0 : breath)], 0.7, '#3a2a24', false)
+  if (cam && yaw > 0.3) stroke(c, [tx + 5.4 * yaw, ty - 24 + breath, tx + 2.8, ty + cam[1] - 1.8 + breath], 0.7 * yaw, '#3a2a24', false)
+  if (cam) stroke(c, [tx + mix(0.4, -5.4, yaw), ty - 26 + 2 * yaw + breath, tx + cam[0] * (1 - yaw) - 2.6, ty + cam[1] - 2.8 + (shoot ? 0 : breath)], 0.7, '#3a2a24', false)
   const bowing = s.role === 'violin' && play > 0.35
   // keman çenenin altında: baştan önce çizilir (çene ve boyun kuyruk ucunu örter), uzak elin parmakları sapın üstünde
   if (bowing) drawViolinPlay(c, tx, ty)
   if (bowing) drawViolinFingers(c, s, tx, ty)
-  if (soft) {
+  const chinShade = () => {
     // çenenin boyna ve atkıya düşen gölgesi
     c.fillStyle = CAST
     c.beginPath()
-    c.ellipse(tx + 2.6, ty - 25.4 + breath, 5.8, 2.3, -0.12, 0, TAU)
+    c.ellipse(tx + 2 * (1 - yaw), ty - (s.bare ? 29.2 : 28.6) + breath, s.bare ? 4 : 6, s.bare ? 1.5 : 2.2, 0, 0, TAU)
     c.fill()
   }
+  if (soft) chinShade()
   // kafa boyuna göre biraz büyük: sevimli oran
   c.save()
   c.translate(tx + 1 - yaw, ty - 28 + breath)
-  c.rotate(headMirror ? -nod : nod)
+  c.rotate((headMirror ? -nod : nod) - roll * 1.4)
   c.scale(headMirror ? -HEAD_K : HEAD_K, HEAD_K)
   // tam önde kafatasının ortası boynun üstündedir (yandan bakınca yüz öndedir)
   c.translate(-(tx + 1) - 2.5 * headTurn, -(ty - 28))
@@ -3804,10 +4861,28 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   if (held && s.role === 'tube') drawFieldMap(c, tx, ty, playT, play)
   if (held && s.role === 'satchel') drawPhone(c, tx, ty, playT, play)
   // makine göze kalkınca yüzün önünde, ellerin arasında (yakın el altından tutar)
-  if (soft && !s.robe) armShadow(c, tx, ty, tw, tx + 4 + armNear + twist(na[0]) + tw * 2.8, sY, na[0], na[1], armReach(pose, 1), armYaw)
-  drawArm(c, s, tx + 4 + armNear + twist(na[0]) + tw * 2.8, sY, na[0], na[1], true, armReach(pose, 1), pose.palm, armYaw, pose.hands)
+  if (!fore) {
+    if (soft && !s.robe) armShadow(c, tx, ty, tw, tx + 4 + shoulder + armNear + twist(na[0]) + tw * 2.8, sY, na[0], na[1], armReach(pose, 1), armYaw, yaw)
+    if (!nearUp || hidden) nearArm()
+  }
+  if (farUp && !hidden) farOver()
+  if (nearUp && !hidden) nearArm()
+  if ((farUp || nearUp) && !hidden && !s.bare && pose.hands !== 'chin') {
+    // kalkan kolun omzu atkının altında kalır
+    c.save()
+    c.beginPath()
+    c.moveTo(tx - 14, ty - 28)
+    c.quadraticCurveTo(tx, ty - 33.6 + breath, tx + 14, ty - 28)
+    c.lineTo(tx + 14, ty - 14)
+    c.lineTo(tx - 14, ty - 14)
+    c.closePath()
+    c.clip()
+    scarf(false, true)
+    if (soft) chinShade()
+    c.restore()
+  }
   // boyunda asılı makine göğsün önünde, yakın kolun önünde sallanır
-  if (cam && !shoot) drawCamera(c, tx + CAM_CHEST[0] * (1 - 0.7 * yaw), ty + CAM_CHEST[1] + breath, 0.1 + bagSw * 0.04)
+  if (cam && !shoot) drawCamera(c, tx + CAM_CHEST[0] * (1 - yaw), ty + CAM_CHEST[1] + breath + yaw, 0.1 * (1 - yaw) + bagSw * 0.04, 1, yaw)
   // göze kalkan makine yakın elin önünde (eli altından kavrar, işaret parmağı deklanşörde); fotoğraf yakın elde
   if (shoot) {
     drawCamera(c, tx + CAM_EYE[0], ty + CAM_EYE[1], 0, 1.3)
@@ -3828,7 +4903,229 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   c.restore()
   c.restore()
   soft = wasSoft
+  figure = wasFigure
   lit = 1
+}
+
+/** arkadan görünüşün bir uzvu, oyundaki iskelet ve fırçayla: `left` izleyenin solundaki; (x, y) kalça ya da omuz */
+export function drawRearLimb(c: CanvasRenderingContext2D, s: Skin, kind: 'arm' | 'leg', pose: Pose, i: 0 | 1, left: boolean, x: number, y: number) {
+  rear = true
+  if (kind === 'leg') drawLeg(c, s, x, y, pose.legs[i][0], pose.legs[i][1], left, footOf(pose, i), 1)
+  else drawArm(c, s, x, y, pose.arms[i][0], pose.arms[i][1], left, armReach(pose, i), pose.palm, 1, pose.hands)
+  rear = false
+}
+
+/** arka saçın ucu: [yarı genişlik, boy, sivri tutam sayısı] (göz hattından aşağı); yazılmayan saç ensede biter */
+const REAR_HAIR: Partial<Record<Back, readonly [number, number, number]>> = { long: [16, 31, 5], wavy: [18, 32, 5], straight: [15, 42, 4], bob: [18.6, 14.5, 0] }
+/** dalgalı, kıvırcık ve dağınık saçın tepesindeki kabarıklar: [açı (derece, 0 tepe), yarıçap] */
+const REAR_CURLS: ReadonlyArray<readonly [number, number]> = [[-84, 5.4], [-60, 6], [-36, 5.6], [-12, 6.2], [12, 5.8], [36, 6.2], [60, 5.6], [84, 5.4]]
+
+/** saçın önüne ya da şakağa takılan küçük parçalar: arkadan saçın ardında kalır */
+const REAR_CLIPS: ReadonlySet<AccessoryId> = new Set<AccessoryId>(['kiraz', 'lale', 'kelebek', 'fiyonk'])
+
+/**
+ * Başın arkası: ön görünüşle aynı kafatası, aynı saç boyu, aynı fırça (hat, gölge, tutam teli, tepede ışık). (x, y) ensedeki dönüm
+ * noktası. Kulaklar iki yandan taşar; topuz, örgü ve başlık öndeki çizimin aynalanmışıdır (tek yana takılan toka doğru yanda kalır).
+ */
+export function drawRearHead(c: CanvasRenderingContext2D, look: Look, kit0: Kit, x: number, y: number, rot: number, t: number, moving: boolean, hair: number, lift: number, opts: { scarf?: string; scarfS?: string } = {}) {
+  const kit = withOwnHead(look, kit0)
+  const s = resolveSkin(look, kit.look, opts.scarf, opts.scarfS)
+  const acc = kit.head
+  const back = s.back ?? 'none'
+  const front = frontOf(s)
+  const an = { t, moving, hair, lift }
+  const f = clamp01(hair)
+  // savrulan uçlar: saat ve hızdan
+  const sw = Math.sin(t * (moving ? 11 : 1.7)) * (moving ? 1.4 : 0.4)
+  const up = lift * 7 + f * 3
+  const seat = COVERS_HEAD.has(acc) ? hatSeat(acc, front, back, true) : null
+  const turned = FRONT_HATS.has(acc) ? 1 : 0
+  const seatF = seat && turned ? hatSeat(acc, front, back, false) : null
+  c.save()
+  c.translate(x, y)
+  c.rotate(rot)
+  c.scale(HEAD_K, HEAD_K)
+  // yerel birim: göz hattı 0, baş ortası x = 0
+  c.translate(0, -19)
+  // boyun: atkılıda atkının içine gömülür
+  stroke(c, [0, 12, 0, s.bare ? 19 : 13.4], 7.3, s.skinS)
+  for (const sd of [-1, 1]) {
+    // kulağın arkası: ten rengi kepçe, saça değdiği yerde gölge
+    blob(c, () => c.ellipse(16.6 * sd, 2, 3.4, 5, 0.12 * sd, 0, TAU), s.skin, { color: s.skinS, dx: -1 * sd, dy: -1 })
+    fine(c, 15.6 * sd, -1, 17 * sd, 1.6, 15.8 * sd, 5, 0.9, s.skinS)
+  }
+  const mirrored = (draw: () => void) => {
+    c.save()
+    c.scale(-1, 1)
+    lit = -lit
+    draw()
+    lit = -lit
+    c.restore()
+  }
+  // öne ve şakağa takılan toka saçın arkasındadır: yalnız başın dışına taşan ucu görünür
+  if (REAR_CLIPS.has(acc)) mirrored(() => drawHeadGear(c, c, s, acc, -1, 0, 1, turned, seat, seatF, an))
+  c.save()
+  if (seatF) {
+    c.scale(-1, 1)
+    clipUnderHat(c, heroHeadFront(-1, 0), seatF)
+    c.scale(-1, 1)
+  } else if (seat || (s.hat && s.hat !== 'yazma' && !ON_HEAD.has(acc))) {
+    // önden çizimi olmayan başlık: saç kenar hattının altında kalır, yanlarda başlığa doğru yuvarlanır
+    c.beginPath()
+    c.moveTo(-60, 107)
+    c.lineTo(-60, 0)
+    c.lineTo(-22, 0)
+    c.quadraticCurveTo(-20, -12, -9, -15)
+    c.lineTo(9, -15)
+    c.quadraticCurveTo(20, -12, 22, 0)
+    c.lineTo(60, 0)
+    c.lineTo(60, 107)
+    c.closePath()
+    c.clip()
+  }
+  if (back === 'afro') drawHairBack(c, 'afro', heroHeadFront(0, 0), an, s, !!seat)
+  const spec = REAR_HAIR[back]
+  const [w, len, tips] = spec ?? [12.6, 12.5, 5]
+  const buzz = front === 'buzz' && !spec
+  const bumps = front === 'curly' || front === 'messy' || front === 'wave' || front === 'quiff'
+  const big = front === 'curly' ? 1 : front === 'quiff' ? 0.55 : 0.75
+  const top = buzz ? -23 : -25.4
+  const wide = buzz ? 16.6 : 17.8
+  const mass = () => {
+    c.moveTo(-wide, 1)
+    if (bumps) {
+      let px = -wide
+      let py = 1
+      for (const [deg, rr] of REAR_CURLS) {
+        const a = rad(deg + 12)
+        const nx = Math.sin(a) * wide
+        const ny = -9 - Math.cos(a) * 16
+        const k = (rr * big) / Math.hypot(nx - px || 1, ny - py)
+        c.quadraticCurveTo((px + nx) / 2 + (ny - py) * k * 1.3, (py + ny) / 2 - (nx - px) * k * 1.3, nx, ny)
+        px = nx
+        py = ny
+      }
+      c.lineTo(wide, 1)
+    } else {
+      c.bezierCurveTo(-wide - 1.6, -14, -13, top, 0, top)
+      c.bezierCurveTo(13, top, wide + 1.6, -14, wide, 1)
+    }
+    if (!tips) {
+      // küt kesim: çene hizasında, köşeleri yuvarlak
+      c.bezierCurveTo(wide + 1.4, 6, w + 1, len - 5, w - 1 + sw * 0.3, len - 0.6)
+      c.quadraticCurveTo(sw * 0.4, len + 2.6, -w + 1 + sw * 0.3, len - 0.6)
+      c.bezierCurveTo(-w - 1, len - 5, -wide - 1.4, 6, -wide, 1)
+      return
+    }
+    const y1 = len - up
+    const wv = back === 'wavy' ? 3 : 0
+    c.bezierCurveTo(wide + 0.8 + wv, len * 0.35, w + 1.4 - wv, len * 0.7, w + sw, y1 - 1.6)
+    // sivri uçlar: her tutamın ucu biraz başka boyda, araları kısa
+    const step = (w * 2) / tips
+    for (let i = 0; i < tips; i++) {
+      const xr = w - i * step
+      const drop = i % 2 ? 2.8 : 1
+      if (i) c.lineTo(xr + sw, y1 - (spec ? 5 : 2.2))
+      c.quadraticCurveTo(xr - step * 0.3 + sw, y1 + drop * 0.4, xr - step * 0.62 + sw * 1.3, y1 + drop + 1.2)
+      c.quadraticCurveTo(xr - step * 0.86 + sw, y1 + drop * 0.2 - 1, xr - step + sw, y1 - (i === tips - 1 ? 1.6 : spec ? 5 : 2.2))
+    }
+    c.bezierCurveTo(-w - 1.4 + wv, len * 0.7, -wide - 0.8 - wv, len * 0.35, -wide, 1)
+  }
+  blob(c, mass, buzz ? s.hairS : s.hair, { color: s.hairS, dx: -3.4, dy: -2.2 })
+  if (!buzz) {
+    const gather = back === 'tail' || back === 'braid' || back === 'hightail' || back === 'bun' || back === 'buns' || back === 'crown'
+    const gy = back === 'tail' || back === 'braid' ? -5 : -19
+    if (gather) {
+      // toplanmış saç: teller bağın olduğu yere akar
+      for (const [dx, dy] of [[-15, 4], [-8, 11], [8, 11], [15, 4], [-14.6, -9], [14.6, -9]]) fine(c, dx, dy, dx * 0.62, (dy + gy) / 2 - 1.4, dx * 0.12, gy, 0.8, s.hairS)
+    } else {
+      // tepedeki girdaptan inen tutamlar
+      fine(c, 2.4, -19, 0, -21, -1.6, -18.4, inkW * 0.3, line())
+      for (const u of [-0.72, -0.3, 0.16, 0.6]) fine(c, u * 6, -18, u * wide * 1.24, len * 0.1 - 6, u * w + sw * 0.8, len - (spec ? 5.4 : 2.6) - up, u === -0.3 || u === 0.6 ? inkW * 0.3 : 0.9, u === -0.3 || u === 0.6 ? line() : s.hairS)
+    }
+    // ışık sol üstte: tepeden inen geniş parıltı, içinde ince parlak tel
+    const L = lit
+    sheen(c, -13.2 * L, -5, -12.4 * L, -17, -2 * L, -21, 5, s.hairL)
+    sheen(c, 5 * L, -20.6, 11 * L, -18.4, 13.6 * L, -11, 3.2, s.hairL)
+    fine(c, -14.8 * L, -5, -13.6 * L, -17.6, -4 * L, -22, 2.1, s.hairL)
+    fine(c, 5.6 * L, -21.6, 11.2 * L, -19.4, 14.4 * L, -12.4, 1.3, s.hairL)
+    if (spec) {
+      sheen(c, -13 * L, 2, -13.6 * L, len * 0.45, (-w + 4) * L + sw, len - 9 - up, 3.4, s.hairL)
+      fine(c, -14.6 * L, 3, -15 * L, len * 0.45, (-w + 2) * L + sw, len - 8 - up, 1.4, s.hairL)
+      fine(c, 5 * L, 1, 6.4 * L, len * 0.5, 6 * L + sw, len - 8 - up, 1, s.hairL)
+    }
+  }
+  const tail = back === 'tail' || back === 'hightail'
+  if (tail || back === 'braid') {
+    // at kuyruğu ve örgü sırtın ortasına iner; koşarken yana savrulur
+    const ty = back === 'hightail' && !seat ? -19 : -5
+    const end = ty + 38 - up * 1.4
+    const tx = sw * 2.2
+    if (tail) {
+      blob(c, () => {
+        c.moveTo(-3.4, ty)
+        c.bezierCurveTo(-8, ty + 9, -6.6 + tx * 0.5, ty + 22, -2.4 + tx, end - 3)
+        c.quadraticCurveTo(-1 + tx, end, 0.4 + tx * 1.2, end + 3)
+        c.quadraticCurveTo(1.6 + tx, end - 1, 3 + tx, end - 4)
+        c.bezierCurveTo(6.8 + tx * 0.5, ty + 22, 7.6, ty + 9, 3.4, ty)
+      }, s.hair, { color: s.hairS, dx: -1.8, dy: -1 })
+      fine(c, 1, ty + 3, 2.4, ty + 16, 1 + tx * 0.9, end - 3, inkW * 0.3, line())
+      fine(c, -2.8 * lit, ty + 4, -4.6 * lit + tx * 0.3, ty + 14, -2.2 * lit + tx * 0.7, end - 9, 1.6, s.hairL)
+    } else {
+      for (let i = 0; i < 6; i++) blob(c, () => c.ellipse(tx * (i / 6), ty + 3 + i * 5.6, 4.2 - i * 0.22, 3.7, i % 2 ? 0.45 : -0.45, 0, TAU), i % 2 ? s.hairS : s.hair, i % 2 ? undefined : { color: s.hairS, dx: -1.4, dy: -0.8 })
+      band(c, tx, ty + 37, tx * 1.1 - 1, ty + 41, tx * 1.2, ty + 43, 2.4, s.hair)
+      blob(c, () => c.ellipse(tx, ty + 35.6, 2.6, 2.2, 0, 0, TAU), '#e0566a')
+    }
+    blob(c, () => c.ellipse(0, ty, 4, 2.3, 0, 0, TAU), '#e0566a')
+  }
+  c.restore()
+  if (seat && (back === 'bun' || back === 'buns')) {
+    // başlığın altında topuz enseye iner
+    blob(c, () => c.ellipse(0, 8, 5.6, 5, 0, 0, TAU), s.hair, { color: s.hairS, dx: -1.6, dy: -1.1 })
+    fine(c, -4, 8, 0, 4, 4, 7.6, 0.9, s.hairS)
+    blob(c, () => c.ellipse(0, 3.6, 3.8, 1.3, 0, 0, TAU), '#e0566a')
+  }
+  mirrored(() => {
+    // öndeki çizimin ortası göz hattının 1 birim önündedir
+    c.translate(-1, 0)
+    const hatOn = !!seat || (!!s.hat && s.hat !== 'yazma' && !ON_HEAD.has(acc))
+    drawHairTop(c, back, back === 'bun' ? { ...heroHead(0, 0), cx: 4.4 } : heroHeadFront(0, 0), an, s, hatOn)
+    rear = true
+    if (!REAR_CLIPS.has(acc)) drawHeadGear(c, headYaw.begin(c, HEAD_SHAPE, 1, 0, 16.6, 1), s, acc, 0, 0, 1, turned, seat, seatF, an)
+    rear = false
+  })
+  c.restore()
+}
+
+/** arkadan ceket: önden gövdenin aynı dış hattı; omuz arası dikişi, orta dikiş, kapitone dilimleri, riban */
+export function drawRearTorso(c: CanvasRenderingContext2D, s: Skin, x: number, y: number) {
+  const body = () => torsoPath(c, x, y, 0, 1)
+  blob(c, body, s.coat, { color: s.coatS, dx: -3.2, dy: -1, rimless: true })
+  if (s.pat && s.patC) drawPattern(c, s.pat, s.patC, x - 12, y - 29, 25, 34, 1, body)
+  fine(c, x - 9, y - 19.6, x, y - 17, x + 9, y - 19.6, 0.9, s.coatS)
+  c.setLineDash(SEAM_DASH)
+  band(c, x, y - 18.2, x + 0.3, y - 9, x, y + 2, 0.6, s.coatS)
+  c.setLineDash(NO_DASH)
+  if (s.quilt) {
+    fine(c, x - 9.2, y - 11.4, x, y - 9.4, x + 9.2, y - 11.4, 0.9, s.coatS)
+    fine(c, x - 7.6, y - 14.2, x - 4.6, y - 13.2, x - 1.6, y - 13.2, 0.9, 'rgba(255,240,200,0.32)')
+    fine(c, x - 8, y - 5.8, x - 5, y - 4.6, x - 1.6, y - 4.4, 0.9, 'rgba(255,240,200,0.28)')
+  }
+  // koltuk altı ve bel kıvrımları, etek ucu
+  for (const sd of [-1, 1]) {
+    fine(c, x + 7.2 * sd, y - 19.6, x + 5.4 * sd, y - 17.4, x + 5 * sd, y - 14.4, 0.75, s.coatS)
+    fine(c, x + 9.2 * sd, y - 6.4, x + 6.8 * sd, y - 5, x + 4.4 * sd, y - 5.4, 0.75, s.coatS)
+  }
+  c.beginPath()
+  morph(c, HEM, 1, x, y)
+  c.closePath()
+  c.fillStyle = 'rgba(40,20,50,0.16)'
+  c.fill()
+  fine(c, x - 9.6, y - 1.2, x, y + 0.6, x + 9.6, y - 1.2, 0.9, s.coatS)
+  blob(c, () => morph(c, COLLAR, 1, x, y), s.coat)
+  stroke(c, [x - 7, y - 21.4, x - 8, y - 13], 1.6, s.coatL, false)
+  stroke(c, [x - 8, y - 11, x - 7.6, y - 4], 1.3, s.coatL, false)
+  if (s.coatTail) drawCoatTail(c, s, x, y, 0, 0, 0, 1)
 }
 
 /** yayın evresi 0..1 (imza hareketinin saatinden; stance.ts aynı işlevle yakın eli kurbağaya götürür) */
@@ -3901,30 +5198,37 @@ function drawFlash(c: CanvasRenderingContext2D, x: number, y: number, playT: num
 }
 
 /** palto eteği (Lina): belden uyluğun ortasına; koşarken arka kenarı savrulur, önde kruvaze düğmeler ve bel kuşağı */
-function drawCoatTail(c: CanvasRenderingContext2D, s: Skin, tx: number, ty: number, flow: number, near: number, far: number) {
-  const fw = Math.max(0, near) * 0.07
-  const bk = flow * 2.6 + Math.max(0, -far) * 0.05
+function drawCoatTail(c: CanvasRenderingContext2D, s: Skin, tx: number, ty: number, flow: number, near: number, far: number, yaw: number) {
+  const side = 1 - yaw
+  const fw = Math.max(0, near) * 0.07 * side
+  const bk = (flow * 2.6 + Math.max(0, -far) * 0.05) * side
+  // önden: öne gelen uyluk kendi yanının ucunu kaldırır
+  const kn = Math.max(0, near) * 0.05 * yaw
+  const kf = Math.max(0, far) * 0.05 * yaw
   // takla ve dizler karına çekilince etek belde toplanır: bacaklar eteğin içinde kaybolmaz
   const up = Math.max(0, Math.min(1, (Math.min(near, far) - 45) / 50)) * 11.5
   const tail = () => {
     c.moveTo(tx - 10.2, ty - 1.4)
     c.lineTo(tx + 10.4, ty - 1.4)
-    c.quadraticCurveTo(tx + 11.8, ty + 6 - up * 0.5, tx + 12 + fw - up * 0.2, ty + 14 - up)
-    c.quadraticCurveTo(tx + 1, ty + 16.4 - up, tx - 12.4 - bk, ty + 14 - bk * 0.6 - up * 0.7)
+    c.quadraticCurveTo(tx + 11.8, ty + 6 - up * 0.5, tx + 12 + fw - up * 0.2, ty + 14 - up - kf)
+    c.quadraticCurveTo(tx + side, ty + 16.4 + yaw - up, tx - 12.4 + 0.4 * yaw - bk, ty + 14 - bk * 0.6 - up * mix(0.7, 1, yaw) - kn)
     c.quadraticCurveTo(tx - 11.8, ty + 6 - up * 0.3, tx - 10.2, ty - 1.4)
   }
-  blob(c, tail, s.coat, { color: s.coatS, dx: -3, dy: -0.6 })
+  blob(c, tail, s.coat, { color: s.coatS, dx: -3, dy: -0.6, rimless: true })
   if (s.pat && s.patC) drawPattern(c, s.pat, s.patC, tx - 14, ty - 2, 28, 19, 1, tail)
   // yırtmaç, etek ucunda ışık, kuşak
-  fine(c, tx + 4.6, ty + 3 - up * 0.3, tx + 4.4, ty + 9 - up * 0.6, tx + 5.2, ty + 15 - up, 0.8, s.coatS)
+  fine(c, tx + mix(4.6, 0, yaw), ty + 3 - up * 0.3, tx + mix(4.4, 0.4, yaw), ty + 9 - up * 0.6, tx + mix(5.2, 0, yaw), ty + 15 - up, 0.8, s.coatS)
+  if (yaw > 0.4) for (const sd of [-1, 1]) fine(c, tx + 5.4 * sd, ty + 1, tx + 6.4 * sd, ty + 7 - up * 0.5, tx + 7 * sd, ty + 13.4 - up, 0.7 * yaw, s.coatS)
   fine(c, tx - 10.6, ty + 2, tx - 11.4, ty + 8 - up * 0.4, tx - 11.2 - bk * 0.6, ty + 12.6 - up * 0.7, 1.1, s.coatL)
   stroke(c, [tx - 10.4, ty - 3, tx + 10.6, ty - 3], 1.8, s.coatS, false)
   // kruvaze düğmeler: iki sıra
   c.fillStyle = '#e8c88a'
   c.beginPath()
   for (const [dx, dy] of [[3.4, -19], [7.6, -19], [3.6, -13], [7.8, -13], [3.8, -7], [8, -7]]) {
-    c.moveTo(tx + dx + 0.85, ty + dy)
-    c.arc(tx + dx, ty + dy, 0.85, 0, TAU)
+    // önden iki sıra fermuarın iki yanındadır
+    const bx = tx + mix(dx, dx < 6 ? -5 : 5, yaw)
+    c.moveTo(bx + 0.85, ty + dy)
+    c.arc(bx, ty + dy, 0.85, 0, TAU)
   }
   c.fill()
 }
@@ -3946,9 +5250,9 @@ export function drawBackGear(c: CanvasRenderingContext2D, look: Look, kit: Kit, 
     if (role === 'violin') drawViolinCase(c, tx, ty, sw)
     if (role === 'kemence') drawKemence(c, tx, ty, sw)
   } else {
-    if (role === 'tube') drawRoleStrap(c, tx, ty, '#6a3e24')
-    if (role === 'violin') drawRoleStrap(c, tx, ty, '#3a221a')
-    if (role === 'kemence') drawRoleStrap(c, tx, ty, '#7a1e28')
+    if (role === 'tube') drawRoleStrap(c, tx, ty, '#6a3e24', 0)
+    if (role === 'violin') drawRoleStrap(c, tx, ty, '#3a221a', 0)
+    if (role === 'kemence') drawRoleStrap(c, tx, ty, '#7a1e28', 0)
     if (role === 'satchel') drawSatchel(c, tx, ty, sw)
     if (role === 'courier') drawCourierBag(c, tx, ty, sw)
     if (role === 'paint') drawPaintTote(c, tx, ty, sw)
@@ -3981,6 +5285,8 @@ export function copyPose(out: Pose, src: Pose): Pose {
   out.arms[1][0] = src.arms[1][0]
   out.arms[1][1] = src.arms[1][1]
   out.lean = src.lean ?? 0
+  out.bend = src.bend
+  out.hem = src.hem
   out.tilt = src.tilt ?? 0
   out.bob = src.bob ?? 0
   out.hair = src.hair ?? 0
@@ -4272,6 +5578,29 @@ function dropOf(a: number) {
   return Math.max(TOE * sa, -HEEL * sa) + SOLE * Math.cos(r) - SOLE
 }
 
+/** tabanın yere değen noktasının kalçaya göre yatayı (yuvarlanma payı çıkmış: topuk ya da burunda dönerken yerinde durur) */
+export function soleX(p: Pose, i: number): number {
+  const [t, k] = p.legs[i]
+  return THIGH * Math.sin(rad(t)) + SHIN * Math.sin(rad(t - k)) - rockX(footOf(p, i))
+}
+
+/** tabanın yerden yüksekliği (birim) */
+export function soleGap(p: Pose, i: number): number {
+  const [t, k] = p.legs[i]
+  return -4.5 - (p.bob ?? 0) - groundBob(p) - (HIP_Y + THIGH * Math.cos(rad(t)) + SHIN * Math.cos(rad(t - k)) + dropOf(footOf(p, i)))
+}
+
+/** basan ayağı yatayda `d` birim kaydırır, bileğin yüksekliği korunur (bacak iki kemikli ters kinematikle yetişir); gerçekten kaydığı kadarı döner */
+export function shiftSole(p: Pose, i: number, d: number): number {
+  const leg = p.legs[i]
+  const dy = THIGH * Math.cos(rad(leg[0])) + SHIN * Math.cos(rad(leg[0] - leg[1]))
+  const lim = Math.sqrt(Math.max(0, REACH * REACH - dy * dy))
+  const dx = THIGH * Math.sin(rad(leg[0])) + SHIN * Math.sin(rad(leg[0] - leg[1]))
+  const to = Math.max(Math.min(-lim, dx), Math.min(Math.max(lim, dx), dx + d))
+  if (to !== dx) reachLeg(leg, to, dy)
+  return to - dx
+}
+
 /** ayak topuğunda (burun kalkık) ya da parmak ucunda (topuk kalkık) dönerken bileğin düz basışa göre ileri kayması */
 function rockX(a: number) {
   const r = rad(a)
@@ -4489,6 +5818,8 @@ export function lerpPoseInto(out: Pose, a: Pose, b: Pose, u: number): Pose {
     out.arms[i][1] = m(a.arms[i][1], b.arms[i][1])
   }
   out.lean = m(a.lean ?? 0, b.lean ?? 0)
+  out.bend = m(a.bend ?? 0, b.bend ?? 0)
+  out.hem = m(a.hem ?? 0, b.hem ?? 0)
   out.tilt = m(a.tilt ?? 0, b.tilt ?? 0)
   out.hair = m(a.hair ?? 0, b.hair ?? 0)
   out.lift = m(a.lift ?? 0, b.lift ?? 0)
@@ -4626,7 +5957,7 @@ export function dashPoseInto(out: Pose, target: Pose, phase: number, gather: num
 }
 
 export const POSES: Record<string, Pose> = {
-  idle: { legs: [[-5, 4], [10, 26]], arms: [[-14, -4], [12, 30]], ground: true, tilt: -0.05, head: 0.05 },
+  idle: { legs: [[-4, 3], [6, 10]], arms: [[-1, 9], [7, 21]], ground: true, tilt: -0.05, head: 0.05 },
   jump: { legs: [[-16, 14], [52, 96]], arms: [[-50, -30], [115, 140]], hair: 0.7, lift: -0.5, tilt: 0.04 },
   /**
    * kalkış (yerden kopan ilk an): arka bacak itişten dümdüz, parmak ucu sivri; ön diz kalkar. Kollar bacağın tersine
@@ -4681,7 +6012,7 @@ export const POSES: Record<string, Pose> = {
   dashDown: { legs: [[42, 111], [27, 5]], arms: [[-112, -132], [-34, 58]], tilt: -0.06, twist: -0.58, head: 0.35, hair: 0.6, lift: 1, feet: [12, -14] },
   /** aşağı dash: ayakla iner; yakın bacak dümdüz aşağı, uzak diz bükük, uzak kol yukarıda kalır, yakın kol geride savrulur */
   stomp: { legs: [[28, 74], [4, 3]], arms: [[140, 164], [-66, -92]], reach: [1.25, 1], hair: 0.1, lift: 1, tilt: 0.03, feet: [6, -6] },
-  wave: { legs: [[-5, 4], [10, 26]], arms: [[-14, -4], [105, 140]], ground: true, tilt: -0.05, head: 0.05 },
+  wave: { legs: [[-4, 3], [6, 10]], arms: [[-14, -4], [105, 140]], ground: true, tilt: -0.05, head: 0.05 },
   /** suda yükselirken (kulaç atmadan): kollar aşağı iter, bacaklar birlikte vurur */
   swimUp: { arms: [[-38, -16], [34, 14]], legs: [[-12, 18], [14, 22]], hair: 0.5, lift: -0.7, tilt: 0.06 },
   /** sıcak havada süzülme (yükselen hava): kollar kanat gibi yana açık, dirsekler hafif bükük; bacaklar gevşek sarkar, saç ve atkı yukarı akar */
@@ -4880,8 +6211,8 @@ export function drawTrickProp(c: CanvasRenderingContext2D, k: Trick, pose: Pose,
     c.fillStyle = 'rgba(130,67,52,0.2)'
     c.fillRect(-3.6, -7.6, 7.2, 15.2)
     c.setLineDash(SEAM_DASH)
-    fine(c, -7, 4, -1, -2, 3, 2, 1.1, '#995338')
-    fine(c, 3, 2, 6, 5, 7.6, -3, 1.1, '#995338')
+    band(c, -7, 4, -1, -2, 3, 2, 1.1, '#995338')
+    band(c, 3, 2, 6, 5, 7.6, -3, 1.1, '#995338')
     c.setLineDash(NO_DASH)
     if (k.pk > 0.85) blob(c, () => c.arc(7.6, -3.6, 1.8 + 0.8 * Math.sin(Math.PI * (k.pk - 0.85) / 0.15), 0, TAU), '#ce4245')
   } else if (k.fx === 'selfie' && layer === 'front') {

@@ -60,7 +60,7 @@ const CALM_BOSS: Line = ['Bir tur hiç basmaya çalışma, yalnız kaç. Hamlele
 const CALM_MECH: Line = ['Güvenli yerde bir tur bekle, ne zaman değiştiğini gör, sonra yola çık.', 'Wait one full round somewhere safe, see when it changes, then go.']
 
 /** yanında düşülünce asıl nedenin kendisi olan mekanikler (anahtar, plaka, sandık gibi duranlar değil) */
-const FALL_MECHS = new Set(['crumble', 'rhythm', 'tide', 'frost', 'falls', 'island', 'ice', 'platform', 'sema', 'balloon', 'horon', 'belt', 'gear', 'waltz', 'bamboo', 'kite', 'funi', 'swing', 'seesaw', 'rope', 'cable', 'lift', 'spring', 'dashRing', 'wing', 'flight', 'realm', 'drawbridge', 'vehicle', 'scale', 'breath', 'guard'])
+const FALL_MECHS = new Set(['crumble', 'rhythm', 'tide', 'frost', 'falls', 'island', 'ice', 'platform', 'sema', 'balloon', 'horon', 'belt', 'gear', 'waltz', 'bamboo', 'kite', 'funi', 'swing', 'seesaw', 'rope', 'cable', 'lift', 'spring', 'dashRing', 'wing', 'flight', 'realm', 'drawbridge', 'vehicle', 'scale', 'breath', 'guard', 'flip', 'magnet', 'echo', 'hourglass', 'memory'])
 const MECH_AT = new Map<string, string>()
 for (const m of MECH_TIPS) if (FALL_MECHS.has(m.id)) for (const c of m.chars) MECH_AT.set(c, m.id)
 
@@ -124,6 +124,11 @@ const WORDS: Partial<Record<string, RegExp>> = {
   'mech:swing': /halat|salın|rope|swing/i,
   'mech:seesaw': /tahterevalli|tahta|seesaw|plank/i,
   'mech:realm': /evren|gece|gündüz|gölge|realm|night|shadow/i,
+  'mech:flip': /ters|tavan|gökyüz|göğ|upside|ceiling|sky/i,
+  'mech:magnet': /mıknatıs|kutup|kutb|çek|it(er|en)|magnet|pole/i,
+  'mech:echo': /yankı|echo/i,
+  'mech:hourglass': /kum saati|zaman|dur(ur|du)|hourglass|time/i,
+  'mech:memory': /hafıza|parla|gerçek|sahte|aklında|memory|glow|remember/i,
   'mech:ice': /buz|ıslak|kay|ice|wet|slip/i,
 }
 /** şeritte iki satıra sığan en uzun tabela sözü */

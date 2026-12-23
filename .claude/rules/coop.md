@@ -15,7 +15,7 @@ paths:
 **Co-op.** `World.enableCoop()` eşi (`partner`) kurar; `stepPartner` eşi aynı adımda, oyuncu kaydını geçici olarak eşe
 çevirerek yürütür: çarpışma, toplama, tehlike, bayrak, boss'a basma ve çıkış ortak koddan geçer. Kural iki oyuncuya aynı
 (kullanıcı kararı, 17 Kasım 2026): biri düşerse bölüm son bayraktan kurulur ve ikisi birden orada doğar (eş düşerse
-`stepPartner` `respawn` + `bringPartner`, oyuncu düşerse Coop.tsx `respawn` olayında `bringPartner`). Tuşlar oyuncunun ataması (`save.duoKeys`, `normalizeDuo` / `bindDuo`; Ayarlar → Kontroller "İki Kişilik" ve Co-op /
+`stepPartner` `respawn` + `bringPartner`, oyuncu düşerse Coop.tsx `respawn` olayında `bringPartner`). Bir yolcuyu ötekinin yanına koyan her yol (getirme, ip, kurtarma balonu) `World.joinAt`ten geçer: boy, kutup ve ters yerçekimi ötekininkidir, yoksa büyük doğan fare deliğine gömülür, düz doğan tavandan düşer. Tuşlar oyuncunun ataması (`save.duoKeys`, `normalizeDuo` / `bindDuo`; Ayarlar → Kontroller "İki Kişilik" ve Co-op /
 Yarış molasında `DuoRemap`), varsayılan `DEFAULT_DUO`: solda WASD + F (Sol Shift Windows'ta Yapışkan Tuşlar'ı açıyordu, 22 Aralık 2026), sağda ok tuşları + Enter; her oyuncunun tek dash
 tuşu (Sağ Shift kimsede yok: bazı klavyelerde iki Shift karışıyor, biri ötekini dash attırıyordu). Boşluk varsayılanda kimsede yok (tek kişilikte dash Boşluk, alışkanlıkla basılınca öbürünü atıyordu); bir
 tuş tek oyuncunun tek eylemi, atanan tuş öbüründen alınır (takas) (`tests/input.test.ts`). Molada değişen tuş hemen uyar (`keysRef`).

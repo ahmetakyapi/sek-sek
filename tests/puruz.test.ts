@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { soleGap, soleX } from '@/game/heroDraw'
 import { MOVES, pops } from '@/scripts/art/puruz'
 
 /**
@@ -12,4 +13,36 @@ const LIMIT: Record<string, number> = { kalkis: 12, dur: 14, donus: 17, yavas: 1
 it.each(Object.keys(MOVES))('%s: uzuvlar kareler arasında sıçramaz', (move) => {
   const worst = pops(['lina', 'uktun', 'memo', 'teo'], [move]).sort((a, b) => b.jump - a.jump)[0]
   expect(worst.jump, `${worst.hero} @${worst.frame} ${worst.part}`).toBeLessThan(LIMIT[move])
+})
+
+it('basan ayak koşuda yerde kaymaz: tabanın dünyadaki yeri temas boyunca aynı kalır', () => {
+  let last: { on: boolean[]; x: number[] } | null = null
+  let slip = 0
+  pops(['lina'], ['kalkis'], 120, (f, m, a, p) => {
+    const u = 0.31 * m.kx
+    const f0 = 1 - m.chain.py * 0.86
+    const x = [0, 1].map((i) => p.x + m.dx + u * ((m.pose.lean ?? 0) * (1 - m.yaw) + m.chain.py * (i ? -6.5 : 7) + soleX(m.pose, i) * f0))
+    const on = [0, 1].map((i) => f > 36 && a.mode === 'run' && soleGap(m.pose, i) < 0.01)
+    for (let i = 0; i < 2; i++) if (last?.on[i] && on[i]) slip = Math.max(slip, Math.abs(x[i] - last.x[i]))
+    last = { on, x }
+  })
+  // 120 Hz'de kare başına dünya pikseli; gövde aynı karede 0,83 px ilerler
+  expect(slip).toBeLessThan(0.12)
+})
+
+it('küçülünce çizim ölçeği, yerçekimi dönünce takla süresinde yerine oturur ve yön korunur', () => {
+  const seen: Record<number, { size: number; turn: number; flip: boolean }> = {}
+  pops(['uktun'], ['kalkis'], 120, (f, m, _a, p) => {
+    if (f === 5) Object.assign(p, { small: true, inv: true })
+    const q = m as unknown as { size: number; turn: number; flip: boolean }
+    seen[f] = { size: q.size / 31, turn: q.turn, flip: q.flip }
+  })
+  expect(seen[5]).toEqual({ size: 1, turn: 0, flip: false })
+  expect(seen[10].turn).toBeGreaterThan(0.2)
+  expect(seen[10].turn).toBeLessThan(Math.PI)
+  expect(seen[19].turn).toBeCloseTo(Math.PI, 5)
+  // yarım tur + ayna = baş aşağı, aynı yöne bakar
+  expect(seen[19].flip).toBe(true)
+  expect(seen[22].size).toBeGreaterThan(0.5)
+  expect(seen[22].size).toBeLessThan(0.6)
 })

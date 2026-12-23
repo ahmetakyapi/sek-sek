@@ -12,7 +12,7 @@ export interface LookKey {
 /** stone kinds that read alike at game size (the step between two of the same family is small) */
 const FAMILIES = [['ashlar', 'quadratum'], ['cyclop', 'rock', 'granite'], ['karst', 'sand', 'marble'], ['strata', 'canyon', 'earth', 'coal'], ['mossy', 'schist'], ['brick']]
 /** cover kinds that read alike (dressed stone bands and plain stone) */
-const CAP_FAMILIES = [['stone', 'merlon'], ['cini', 'zsolnay', 'jade', 'dancheong', 'tamagaki', 'calcada', 'pflaster'], ['grass', 'dry', 'sakura'], ['snow']]
+const CAP_FAMILIES = [['stone', 'merlon'], ['cini', 'zsolnay', 'jade', 'dancheong', 'tamagaki', 'calcada', 'pflaster', 'geo', 'aguayo', 'thunder', 'brass'], ['grass', 'dry', 'sakura'], ['snow', 'salt', 'mud', 'dune']]
 
 const rgb = (c: string): [number, number, number] => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]
 const dist = (a: string, b: string) => {

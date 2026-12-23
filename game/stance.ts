@@ -25,13 +25,13 @@ const reach = (near: boolean, x: number, y: number, elbow: 1 | -1): [number, num
 /** taban duruşlar: [uzak bacak, yakın bacak, uzak kol, yakın kol] eklem açıları. Her duruşun silueti ayrıdır (21 Aralık 2026) */
 const BASE: Record<string, { legs: [[number, number], [number, number]]; arms: [[number, number], [number, number]] }> = {
   // rahat: ağırlık uzak bacakta (düz), yakın diz gevşek öne bükük, ayak bir adım önde; kollar yanda gevşek sarkar
-  rahat: { legs: [[-7, 1], [17, 24]], arms: [[8, 22], [-9, 12]] },
+  rahat: { legs: [[-7, 2], [12, 10]], arms: [[1, 11], [-5, 12]] },
   // eller belde: yakın dirsek geriye, uzak dirsek öne açılır, iki el kalça kemiğinde; ayaklar açık, gövde dik
-  bel: { legs: [[-15, 2], [14, 7]], arms: [reach(false, 7.5, -4.5, 1), reach(true, 0.6, -4.2, -1)] },
+  bel: { legs: [[-10, 2], [11, 7]], arms: [reach(false, 7.5, -4.5, 1), reach(true, 0.6, -4.2, -1)] },
   // kollar bağlı: ön kollar göğüste üst üste, yakın el uzak kolun altında, uzak el yakın pazuda; ağırlık geride, yakın ayak ileride
-  bagli: { legs: [[-9, 1], [19, 12]], arms: [reach(false, 14.6, -13, -1), reach(true, 14.4, -11.4, -1)] },
+  bagli: { legs: [[-8, 1], [14, 11]], arms: [reach(false, 14.6, -13, -1), reach(true, 14.4, -11.4, -1)] },
   // eller cepte: bilek cebin ağzında, el içeride (`Pose.hands`); omuzlar geride, kalça önde
-  cep: { legs: [[-4, 1], [21, 27]], arms: [reach(false, 5, 1.6, -1), reach(true, 3.4, 2.4, -1)] },
+  cep: { legs: [[-5, 1], [14, 14]], arms: [reach(false, 5, 1.6, -1), reach(true, 3.4, 2.4, -1)] },
   // düşünceli: yakın el çenede (yüzü örtmez), uzak kol karnın önünden yakın dirseği tutar
   cene: { legs: [[-7, 2], [12, 14]], arms: [reach(false, 9.6, -9, -1), reach(true, 12.4, -23.4, -1)] },
   // eller arkada: kollar geriye, eller belin arkasında birleşir; göğüs hafif önde, ayaklar bitişik

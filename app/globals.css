@@ -2142,6 +2142,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 
 /* Çentik / durum çubuğu şeridi: iOS 26 Safari bu şeridin altına giren içeriği bulanık gösterir. Opak bir örtü
    koyunca şerit düz renk olur; HUD şeridin 12 px altından (--safe-top), menü katmanı (Overlay) şeridin altından başlar. */
+html[data-lang-wait] body { visibility: hidden; }
 :root { --safe-top: max(12px, calc(env(safe-area-inset-top) + 12px)); }
 .status-cover {
   position: fixed;
@@ -4480,11 +4481,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
   paint-order: stroke;
   stroke-linejoin: round;
 }
-.eu-label-sm { font-size: 20px; }
-.eu-label-dim { fill: var(--tm-lock); font-size: 21px; }
 .eu-pin { cursor: pointer; }
-.eu-pin-zoom { transition: transform 0.2s ease; }
-.eu-pin-focus .eu-pin-zoom, .eu-pin:hover .eu-pin-zoom { transform: scale(1.2); }
 .eu-pulse { fill: none; stroke: var(--tm-route); stroke-width: 4; transform-box: fill-box; transform-origin: center; }
 .eu-card {
   border: 2px solid var(--bk-card-rim);

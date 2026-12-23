@@ -88,17 +88,12 @@ const web: NextConfig = {
 async function prepareScoreCard() {
   const { default: sharp } = await import('sharp')
   const focus: Record<string, number[]> = JSON.parse(await readFile('game/sceneFocus.json', 'utf8'))
-  const faces = new Set(await readdir('public/resimler/yolcu'))
   for (const [source, target] of [['assets/cities', 'cities'], ['public/portreler', 'portraits']]) {
     const dir = join('.score-card', target)
     await mkdir(dir, { recursive: true })
     const files = (await readdir(source)).filter((name) => name.endsWith('.png'))
     await Promise.all(files.map(async (file) => {
       const id = file.slice(0, -4)
-      const landscape = `${id}.webp`
-      if (target === 'portraits' && faces.has(landscape)) {
-        return sharp(join('public/resimler/yolcu', landscape)).resize(152, 180, { fit: 'cover' }).png().toFile(join(dir, file))
-      }
       if (target === 'portraits') {
         return sharp(join(source, file)).resize(152, 180, { fit: 'fill' }).png({ palette: true }).toFile(join(dir, file))
       }
@@ -106,7 +101,7 @@ async function prepareScoreCard() {
       if (!focus[id]) {
         return sharp(join(source, file)).resize(612, 502, { fit: 'cover' }).jpeg({ quality: 74, mozjpeg: true }).toFile(join(dir, `${id}.jpg`))
       }
-      const scene = sharp(join('public/resimler', landscape))
+      const scene = sharp(join('public/resimler', `${id}.webp`))
       const { width, height } = await scene.metadata()
       const w = Math.min(width, Math.round(height * 720 / 590))
       // Otomatik kırpma kuleleri ve köprüleri kesebiliyor. Oyunla aynı odak noktasını kullan.

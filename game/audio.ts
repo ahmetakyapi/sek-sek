@@ -1,4 +1,4 @@
-import type { CityKey } from './types'
+import type { CityKey, GameEvent } from './types'
 import { SCALES, titleTheme, type Inst, type NoteEvent, type Song } from './music'
 import { CITY } from './art'
 import { Ambience, MENU_BED, bedOf, type Bed } from './ambience'
@@ -91,6 +91,26 @@ const CHANNEL: Record<Inst, { pan: number; wet: number; echo: number }> = {
 const wobble = (n: number) => {
   const x = Math.sin(n * 12.9898) * 43758.5453
   return x - Math.floor(x)
+}
+
+/** Olayın ses adı: aynı olayın iki hâli (çanın türü, nöbetin yarısı, sahte taş) ayrı ses çıkarır. Tek kişilik, co-op ve yarış ortak kullanır. */
+export function sfxName(e: GameEvent): string {
+  switch (e.type) {
+    case 'bossFx':
+      return `bossFx:${e.what}`
+    case 'flow':
+      return `flow:${Math.min(e.n, 12)}`
+    case 'chimeHit':
+      return `chimeHit:${e.kind}`
+    case 'guardFlip':
+      return `guardFlip:${e.b ? 'b' : 'a'}`
+    case 'stateGate':
+      return `stateGate:${e.kind}`
+    case 'memory':
+      return e.real ? 'memory' : 'memoryFalse'
+    default:
+      return e.type
+  }
 }
 
 export class Sound {
@@ -786,6 +806,48 @@ export class Sound {
         // kefe durdu: yumuşak, tok bir dokunuş ve pirincin kısacık çınısı
         this.tone(130 * vary, 0.16, 'sine', 0.045, -30, now)
         return this.chime(this.scaleNote(2, 0), 0.018, now + 0.03, 0.35)
+      case 'stateGate:flip':
+        // ters yerçekimi: yön değiştiren yumuşak bir kayış ve iki nota
+        this.tone(170 * vary, 0.4, 'sine', 0.04, 160, now)
+        this.chime(this.scaleNote(7, 0), 0.035, now + 0.04, 0.4)
+        return this.chime(this.scaleNote(3, 0), 0.03, now + 0.16, 0.5)
+      case 'stateGate:size':
+        // boy: üç küçük nota çabucak iner
+        ;[9, 7, 4].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.03, now + i * 0.07, 0.25))
+        return
+      case 'stateGate:red':
+      case 'stateGate:blue':
+        // kutup: kısık elektrik uğultusu ve tek nota (kırmızı tiz, mavi pes)
+        this.tone(name === 'stateGate:red' ? 130 : 98, 0.4, 'triangle', 0.028, 14, now)
+        return this.chime(this.scaleNote(name === 'stateGate:red' ? 6 : 2, 1), 0.034, now + 0.05, 0.4)
+      case 'echoPress':
+        // plaka: tok dokunuş, ardından iki kez sönerek yinelenen nota
+        this.tone(120 * vary, 0.12, 'sine', 0.045, -20, now)
+        ;[0.05, 0.03, 0.018].forEach((v, i) => this.chime(this.scaleNote(4, 1), v, now + 0.03 + i * 0.22, 0.35))
+        return
+      case 'echoGate':
+        // teller toplanır: arp gibi kısacık bir süpürme
+        ;[0, 2, 4, 6].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.024, now + i * 0.035, 0.3))
+        return
+      case 'timeStop':
+        // zaman durur: ağırlaşan alçak ton ve cam tınısı
+        this.tone(240, 0.7, 'sine', 0.05, -150, now)
+        this.chime(this.scaleNote(8, 1), 0.04, now, 0.9)
+        return this.chime(this.scaleNote(4, 1), 0.03, now + 0.18, 0.9)
+      case 'timeWarn':
+        // süre bitiyor: üç kısık tik
+        ;[0, 0.22, 0.44].forEach((d) => this.chime(this.scaleNote(7, 1), 0.026, now + d, 0.1))
+        return
+      case 'timeGo':
+        this.tone(110, 0.4, 'sine', 0.035, 110, now)
+        return this.chime(this.scaleNote(4, 1), 0.03, now + 0.1, 0.4)
+      case 'memory':
+        // hafıza taşı: gerçekte sıcak bir çınlama, sahtede ufalanan kuru ses (Game yalnız gerçek olanı adıyla yollar)
+        this.chime(this.scaleNote(5, 1), 0.026, now, 0.3)
+        return this.chime(this.scaleNote(9, 1), 0.016, now + 0.05, 0.4)
+      case 'memoryFalse':
+        this.noise(0.22, 0.03, 900 * vary, now, 0.7, 'lowpass')
+        return this.tone(140 * vary, 0.2, 'triangle', 0.025, -50, now)
       case 'breathIn':
         // nefes bacası kapanmak üzere: içeri çekilen alçak bir soluk
         this.tone(120, 0.5, 'sine', 0.03, 50, now)

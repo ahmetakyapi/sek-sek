@@ -128,6 +128,13 @@ paths:
 - **Şehirler birbirine benzemesin (benzerlik denetimi).** `npx tsx scripts/audit-looks.ts` taş türü + örtü + palet uzaklığını (`game/groundLooks.ts`)
   en yakın çiftten sıralar; `tests/groundLooks.test.ts` çizilmiş şehirler arasında uzaklık < 17 olan çifti reddeder. Yeni şehrin `LOOK`u mevcut bir
   şehirle aynı taş ve örtüde ise paleti ya da taşı ayır.
+- **`geo` örtüsü (Nazca):** taş silmenin altında koyu cilalı çakıl kuşağı ve onu yaran tek açık çizgi (sarmal, zikzak, basamak; `nazcaLine`). Şerit ailesindendir; yosun ve ot almaz.
+- **`salt` örtüsü (Uyuni):** kenardan sarkan kalın beyaz tuz kabuğu, çokgen çatlaklı (`uyuniCrust`). Kar ailesindendir; alt kenarı alçak dalgalı kalır, sivrilirse diken sanılır. Yosun ve ot almaz.
+- **Uyuni parçaları:** `aguayo` örtüsü (kenardan sarkan dokuma yolluk), `PartLook.mirror` (tavanda yürünen alt yüzde gök yansıması, `skyMirror`).
+- **Şian parçaları:** `thunder` örtüsü (siyah taşta bronz meander), `PartLook.eave` (çıkıntının altı saçak: `EAVES` gri, yeşil, sarı, bronz). Hâl taşları `SKINS.bronze` ile bronz çerçeve ve oymalı taş kapak olur; nöbet taşı `clay` (toprak asker).
+- **Kurulu yüzeyler (`Look.sheet`):** `rust` ve `panel` perçinli sac, `tile` havuz fayansı, `box` konteyner istifi, `truss` yörünge kirişi, `books` minik kitap rafı, `glyph` kaya resmi (taşı örtmez, üstüne kazınır), `glass` alev yansıyan cam (Bakü); Kanazawa: `twist` burgulu ahşap, `fish` buzlu balık kasası, `lattice` kafesli cephe, `namako` baklava sıva (yalnız 12. satırın üstü), `komo` hasırlı toprak duvar, `dojo` koyu tahta, `cast` düz beton (derinlik gölgesi hafif); Dunhuang: `rammed` dövme toprak, `yardang` rüzgâr oluğu, `dune` kumul (örtü `dune`), `fresco` boyalı pano, `scrolls` tomar rafı, `coffer` boyalı tavan (`CEILING_WALK`: yürünen alt kenar en parlak yer). Taş örgüsünün üstüne kaplanır, dünya konumundan türer (Houston, Uyuni). `brass` örtüsü pirinç şeritli kuşak, `mud` kuru çamur kabuğu.
+- **Hafıza ve yankı:** `glow` 0 iken gerçek ve sahte hafıza taşı birebir aynı çizilir; gösterirken gerçeğin gözü altın yanar, sahte saydamlaşıp gözünü kapar. Yankı plakasının arması havada durur, yankı siluetinin çevresinde halka vardır (`drawEchoHalo`). Oda: `lid` yatay yankı kapısının altı, `deep` parçanın son sütununa dek salon. Kum saati koyu madalyon içindedir; dünya durunca soğuk çerçeve ve havada asılı kum taneleri (`stillAir`), bitmeye yakın taneler düşer.
+- **İnce hava (tek satırlık `V`):** `mechDraw.ts` `thinAir`, uçları kıvrımlı yatay akım ve üstünde tüy; iki satır ve fazlası kehribar sütun kalır. Küçülen yolcunun arkasında `drawSmallLight` ışığı durur. Nöbet taşı `fire` (yanan ocak, sönükte duman).
 - **Parça başına eşya ve yüzey izi: `PART_PROPS` (18 Aralık 2026, kullanıcı: her ayrıntı farklı öğe ve doku taşısın).** `game/terrainProps.ts` yürünen kenara
   eşya (saksı, fener, sandık, varil, korkuluk, bank, çuval, taş yığını, kamış, saman balyası, kar/kum yığını, kâğıt fener, bolluk), duvar yüzüne afiş, bayrak, levha,
   duvar feneri, sarmaşık, sızıntı izi ve yüzeye bir iz (`wet` su birikintisi, `moss` yosun, `rust` pas, `dust` kum) koyar. **Hiçbir kayıt gerekmeden** her şehrin her parçası
@@ -151,15 +158,13 @@ paths:
 - **Parça dikişi (18 Aralık 2026).** İki parça katı taşın içinde buluşunca tırtıllı geçiş artık usta dikişi gibi okunur (`joinSeams`: ince koyu derz, alt-sağ bloğa ortam gölgesi, üst-sol bloğa ışık kenarı;
   opak taş üstünde çizildiği için iki hücrenin örtüştüğü payda iki kat olmaz). `pflaster` (Berlin kaldırımı) kenarları tam cihaz pikseline oturur (adım, derz ve sıralar `scale`e göre yuvarlanır): 1,25 px adım
   2-4x ölçekte piksel altı aralıklar bırakıp moiré ağı yapıyordu. Arka plan `paintLayer` uzak ve orta katmana hava perspektifi katar (tabana doğru ışığın rengine çalan pus, yakın katman temiz; katman başına bir kez, kare maliyeti sıfır).
-- Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRim`;
+- Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRimLite`;
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
-  Zengin kademede keskin hat (`paintRim`), temel kademede yarım çözünürlükte kurulup tek basımda büyütülen yumuşak hat
-  (`paintRimLite`, 13 Aralık 2026; eskiden temel kademede hat hiç yoktu, telefonda karakter çevreye karışıyordu). Kaydırma tam piksele
+  İki kademede de yarım çözünürlükte kurulup tek basımda büyütülen yumuşak hat (`paintRimLite`; keskin `paintRim` 22 Aralık 2026'da kalktı). Kaydırma tam piksele
   yuvarlanır. Ölçüm (DPR 2, yazılımla boyama, `profile-render --kapat=paintRimLite`
   ile arka arkaya açık/kapalı): yumuşak hat kare başına ~0,7-1,6 ms, temel kademe p95 8-10 ms (hedef 20). Bedel alandan değil, karakter tuvalinin okunmasından ve
   tuvalden tuvale kopya sayısından gelir: yarım çözünürlük bedeli yarıya indirmedi. Hattı ucuzlatmak için kopya sayısını azalt.
-  **Hat tek yanlı kenar ışığıdır (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın").** Açık hat yalnız ışığın geldiği yanda
-  (`RIM_SIDE`: sol, üst, sol üst), koyu ayrım her yönde eşit ve soluk (`RIM_DIAG` dört çapraz, `darkA` 0,42): dört yöne eşit açık hat karakteri
+  **Hat tek yanlı kenar ışığıdır (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın").** Açık hat ince ve yalnız sol üstte, koyu ayrım her yönde eşit ve soluk (`RIM_DIAG` dört çapraz, `darkA` 0,44): dört yöne eşit açık hat karakteri
   kâğıttan kesilmiş çıkartma gibi, tek yöne kayan koyu gölge karton kalınlığı gibi gösteriyordu.
   Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
   Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
@@ -213,7 +218,17 @@ paths:
   işlevi `YawCtx`te olmayan bir tuval yöntemi kullanırsa (`arcTo`, `drawImage`…) oraya eklenir. Eğri (`YawShape`) artan olmalı, uçları sabit.
   Zaman çizelgesi `turnChain.ts` (`TURN_A/F/B`): önce baş, sonra göğüs, en son kalça; kol, saç, atkı ve sırt eşyası yayla oturur.
   Koşarken ani dönüşte ön duruşa atlanmaz, gövde koşu pozunu bırakmaz; ön duruş yalnız yavaşken. Açılırken geri dönülürse aynı açıdan döner.
-  Beklerken gövde üç çeyreğe yarı döner (`REST_YAW`). `drawHeroTurn` (heroTurn.ts) yalnız mağaza döner sahnesinindir.
+  Beklerken gövde üç çeyreğe yarı döner (`REST_YAW`). Mağaza döner sahnesi de `drawHero` `yaw`'ını kullanır; `heroTurn.ts` yalnız arka görünüşü (`drawHeroRear`) çizer.
+  **Önden yüz yandaki yüzdür (22 Aralık 2026, kullanıcı: "ön profili de bu yan görsel kaliteye çekelim", "özellikle yüzü").** Göz, kaş, burun, ağız ve allık
+  tek çizimdir, dönüşte yalnız yer değiştirir; saç, sakal, yaka ve bot yan ile ön anahtar arasında dönüşür (`tests/facing.test.ts` iki anahtarı da ister).
+  Gerçekçi iris, dişli ağız, dolgun dudak, sivri çene yok. Ölçü yan ile önün birlikte bakılmasıdır (22 Aralık 2026, kullanıcı: "yan ve ön profiller
+  daha kusursuz olsun"): yeni saç, kılık ya da uzuv yandan, üç çeyrekten ve önden, 900 px boyda yan yana konup bakılır.
+- **Figür işçiliği (22 Aralık 2026, `heroDraw.ts`).** Boyun gövdeden önce çizilir, dibi atkının (`WRAP`, `WRAP_TOP`) ya da yakanın içinde kalır
+  (`drawNeck`). Kol ve bacak `limb` ile tek kumaştır: kökte hat yoktur (yandan hat koltuk altından incelerek başlar, önden hat boyundan
+  yana gider, omuz başında döner ve kol düz iner: `shoulderArc`; tek eğriyle inerse kollar parantez gibi okunur), paça bota tek hacimde iner. El `drawHand` (sırt, üç parmak, ayrı baş parmak). Yandan alın, küçük burun, dudak ve çene
+  kafatasının kendi hattındadır (`SKULL`). Koyu dolgunun kenar ışığı figürde kendi açık tonudur (`rimOf`; `setFigure`, boss ve
+  düşman ılık ışığını korur). Desenli ceketin kolu da desenlidir (`sleevePattern`, kolun ekseninde).
+  İç çizgi `fine` iki ucu incelen fırça izidir; kenardan kenara düz şerit ve kesik dikiş `band` ile çizilir. 110 px altında iç hatlar atlanır (`lod`).
   **Boss ve düşman da tek karede aynalanmaz** (`game/facing.ts` `facingOf`, `TURN_SEC`): simülasyondaki `dir` hemen değişir, çizim 0,16-0,22 sn
   içinde döner, yarısında yeni yön görünür. Düşman `CREATURE_SHAPE` ile `YawCtx`ten, boss gövdesi ara tuvalden dikey şeritle (`bossDraw.ts`
   `turnBody`, `BOSS_SHAPE`) geçer. Havuz teyzesi (yüzü görüş yönüdür) ve köpekbalığı anında döner. Boss çiziminde yön için `FACE` kullan, `b.dir` değil.
@@ -229,6 +244,15 @@ paths:
   her kare yeniden boyanır, sonra yine bütçeyle). Gövde kendi üstüne gölge düşürür (`heroDraw.ts` `CAST`, yalnız boyalı kipte): yakın
   kolun ceket üstüne (`armShadow`, ceket yoluna `torsoPath` ile kırpılır, sağ alta kayık), çenenin boyna ve atkıya, ceket eteğinin
   pantolona. Katmanlar arası mesafe okunur; cübbeli insanda (`robe`) kol ve etek gölgesi yok.
+- **Tek hacim (22 Aralık 2026, kullanıcı: "karakterin kâğıt gibi hissetmemesi").** Kâğıt hissinin kökü poz değil ışıktı: kalın krem dış hat
+  (çıkartma), parça parça ışık, düz boru uzuvlar, ışık alan yer gölgesi. Oyunda figür bütün olarak ışık alır (`render.ts` `paintRimLite`): silüetin
+  içinde sağ altta serin çekirdek gölge, sol üstte ılık kenar ışığı, üstüne önceden boyanmış `formLight` dokusu; hepsi tek basım, takla atarken de
+  ekranın sol üstünden. Yer gölgesi ayrı geçiştir (`drawHero` `part: 'shadow'`), ışık ona binmez. Uzuv incelen tek biçimdir (`limb`, `taper`), gölgesi
+  parçanın eğimine göre düşer, kökte dış hat yoktur; uzak uzuv serin ve puslu (`depthTone`). Gövde kalçayla omuz arasında bükülür (`Pose.bend`,
+  `spineShift`), etek ucu kendi yayıyla gelir (`Pose.hem`); tutunurken eğri sıfırdır, yoksa el telden ayrılır.
+  Basan ayak dünyada kilitlidir (`plantFeet`, `shiftSole`; fren, buz, bant ve dönüşte yok). Burgu dash'i eni ezmez, `yaw` ile döner.
+  **Küçülme ve ters yerçekimi:** `Player.small` 0,55 ölçek (`HeroDraw.size`, ayak yerinde, yaylı), `Player.inv` 0,22 sn'lik takla (`HeroDraw.turn`: yarım
+  tur + tam öndeyken ayna). Poz `vy`yi ters çevirip okur; heroAnim içinde `p.vy` yazma. Şerit: `hareket.cjs --ne=ters,kucuk,halat,yuzme`.
 - **Omurga (14 Aralık 2026, kullanıcı: "gerçekten bir omurgası, fiziği olsun, tutarlı hareket etsin").** `render.ts` heroAnim iki sönümlü
   yay zinciri: göğüs kalçaya göre (`sc`, `SPINE_W` 11, `SPINE_Z` 0,42), baş göğsün ardından (`sh`, `HEAD_W` 8,5). Sürücü yatay ivmenin ani
   değişimidir (yavaş ortalamadan farkı, `SPINE_SLOW`): kalkışta göğüs geride kalır, frende öne düşer, sabit koşuda gövde kendi pozunda durur.
@@ -247,7 +271,7 @@ paths:
   Yeni şehrin paletini seçerken taşı manzaranın ortalamasından uzak tut; pus yalnız destekler.
   **Çizim katmanlı şehirde de (22 Aralık 2026, kullanıcı: "karakter zeminlerde daha belirgin olmalı, arka plan oynanışın önüne geçmesin ama
   çok da güzel dursun").** `atmosphere.ts` `paintLayer` boyadığı katmanın renk canlılığını ve parlaklık dalgasını ölçer; bütçeyi (`calmLayer`,
-  yakın katman en dar) aşan kısmı kısar, sakin katmana dokunmaz (Petra 138'den ~87'ye). Şehre özel ek pus `art.ts` `veil`. Kenar hattı `RIM` 0,78 / 0,42 / 0,52.
+  yakın katman en dar) aşan kısmı kısar, sakin katmana dokunmaz (Petra 138'den ~87'ye). Şehre özel ek pus `art.ts` `veil`. Kenar hattı `RIM` 0,62 / 0,44 / 0,42 (ışığın çoğu figürün içinde, aşağıda "Tek hacim").
 - Düşman kırmızı haleyle çizilir (üç geçiş: önce kalın koyu kontur `HALO_DARK`, sonra kırmızı hat, sonra gövde), dost hayvanda hale yoktur; ikisi karışmasın.
   Koyu kontur 13 Aralık 2026'da eklendi (kullanıcı: çarpılacak canlılar daha belirgin olsun): beyaz martı açık gökte ve beyaz duvar önünde
   kayboluyordu. Suda yaşayan düşmanın gövdesi suyun turkuazından ayrı tonda olsun (pirana zeytin-gri sırt, turuncu-kırmızı karın).
@@ -300,7 +324,7 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
 - `game/atmosphere.ts`: `moodOf(CITY)` şehrin ışığını paletinden türetir (ışık rengi, gölge rengi, güneş yeri, güç;
   karda ve yağmurda serin ve kısık). `paintLayer` arka plan katmanını şehir yüklenirken bir kez boyar (kenar ışığı, tepede
   ılık dipte gölge, doygunluk, fırça dokusu). `Clouds` boyalı bulutlar. `Atmosphere.draw` her kare: düşük çözünürlüklü ışık
-  haritası (`screen`), `soft-light` + `multiply` renk tonu, üç derinlikte süzülenler (önceden çizilmiş imgeler), vinyet. Kare başına tam ekran karışım sayısı sabit (dört): yenisini eklemeden önce `verify-perf` ile ölç.
+  haritası (`screen`; ılık ton onun ilk katı, `warmTint`), `multiply` renk tonu, üç derinlikte süzülenler (önceden çizilmiş imgeler), vinyet. Kare başına tam ekran karışım sayısı sabit (üç): yenisini eklemeden önce `verify-perf` ile ölç.
 - Oynanış okunur kalır: ışık ve ton zeminin üst kenarını, dikenleri, düşmanın kırmızı halesini bastırmaz. Kameradan hızlı
   kayan katman eklenmez (göz ucunda baş döndürür).
 - `ctx.filter` yalnız kurulumda (önceden çizilen imgeye bulanıklık) kullanılır, kare içinde asla.
@@ -334,10 +358,9 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
 
 - `game/sceneFocus.json` içinde şehrin odak noktası, kaynak resim boyutuna göre 0 ile 1 arasında tanımlanır. Dikey kadrajda simgesel yapı çerçevede, kahramanın geçtiği alan sakin kalmalı. `resimler/kart` küçük liste görselleri içindir. Tam boy dosyayı yalnız seçilen manzara kullanır. Çizim gelmeden şehir katmanları çalışmaya devam eder. Kapalı mekân ve mağara kendi ışığını korur.
 - `dokular.webp` dört eşit parçadan oluşur. Üstte pişmiş toprak ve kireçtaşı, altta ceviz ve yosun vardır. Kenarlar dünyaya göre yansıtılır. Bu yüzeyler yalnız arazi hücresi hazırlanırken basılır. Yükleme gecikirse o koşuda üretilen kâğıt dokusu korunur.
-- `game/heroDraw.ts` içindeki her `Look` için `resimler/yolcu` altında kare portre, `resimler/figur` altında saydam, 920 piksel yüksekliğinde tam boy çizim var. Saç, atkı, bot ve eşyalar için dört yanda en az 8 piksel pay bırak. Oynanabilir yolcunun ayrıca yatay İstanbul kapağı bulunur.
-  **Değişti (19 Aralık 2026, sahibin kararı):** bu yapay zekâ resimleri oyundaki karakterle tutmuyordu (Lale resimde kıvırcık, oyunda lale
-  tokalı siyah küt saç; Lina, Uktun ve Rehber neredeyse aynı kızıl saçlı kadın). Başlık menüsü, yolcu seçici, gösterge, Hikâye defteri ve
-  Hakkında artık oyunun kendi vektör portresini gösterir (aşağıda "Yolcu çizimi"). webp dosyaları depoda durur, yeni ekranda kullanılmaz.
+- Yolcu ve şehir insanı portresi her ekranda oyunun kendi vektör çizimidir (aşağıda "Yolcu çizimi"); yapay zekâ üretimi portreler oyundaki
+  karakterle tutmuyordu (19 Aralık 2026, sahibin kararı) ve depodan da silindi (23 Aralık 2026, kullanıcı: "eski portreleri de sil").
+  Oynanabilir yolcunun yatay İstanbul kapağı (`resimler/<yolcu>.webp`) durur.
 - Yeni bir şehir insanı tipi eklediğinde `Npc`, `LOOKS`, `BACKDROP`, `NPC_LOOKS`, düzenleyici seçenekleri ve iki dildeki adını kontrol et. Kayıt anahtarı Türkçe kişi adıdır. Görünüm değişikliği hikâye yıldızlarını sıfırlamamalı.
 - **Lina'nın kemanı gerçek tutuşla (14 Aralık 2026, iki geçiş; kullanıcı: "keman çalma kısmı çok zayıf", sonra "keman hareketi hiç
   olmamış").** Eskiden keman gövdesi ağzın ve burnun önündeydi, iki kol göğüste toplanıyor, yay başın arkasında kalıyordu: yemek yer gibi
@@ -363,13 +386,15 @@ otu konmaz (26 Kasım 2026, kullanıcı: taşın üstünde gereksiz leke).
   tavasını silker, künefe havada bir tur dönüp tavaya oturur (`pan`); Lale dümdüz fırça koluyla arkadan öne-yukarı savurur, ardında dört
   renkli boya yayı kalır (`swirl`). Eşyanın yeri kolun açılarından hesaplanır (`palmOf`): el nereye giderse eşya oraya. Hareketi azalt'ta yok.
 
-- **Önden portrede her kişinin kendi yüzü. Değişti (19 Aralık 2026, kullanıcı: "ön portreler çok kötü, yan profil kalitesinde yapalım").**
-  Eskiden bütün kılıklar aynı yüzü taşıyordu (yalnız saç ve aksesuar değişiyordu). Şimdi yüz yapısı `game/faces.ts` `FACES[look]`
-  (`FaceSpec`: çene ve elmacık, boyun, göz yeri / eğimi / kapak, kaş kalınlığı ve kavsi, burun köprüsü ve ucu, ağız genişliği ve gülüşü,
-  yaş izleri: kaz ayağı, nazolabial, alın çizgisi, göz altı, sakal gölgesi, çil, ben, gamze). `portraitDraw.ts` başı bu tablodan çizer;
-  saçta hacim ve tel yelpazesi (`hairDepth`, `CROWN`), kumaşta kıvrım ve gölge (`FOLDS`). Yan profilde okunan kişiyle aynı olmalı: saç
-  hacmi ve rengi, ten, yaş, aksesuar. Yeni kılık eklerken `FACES`a satır yaz, sonra `node scripts/art/portraits.cjs` (PNG'ler) ve
-  `--foy` / `--buyuk` föyüyle yan profille yan yana bak.
+- **Portre oyundaki karakterin kendisidir. Değişti (22 Aralık 2026, kullanıcı: "yüzü yandaki gibi olsun").** Ayrı portre yüzü yoktur:
+  `drawPortrait` fonu ve sırt eşyasını çizer, kişiyi `drawHero`ya `yaw: 1` ile çizdirir. Yüz, saç, başlık, desen ve ifade tek yerde
+  (`heroDraw.ts` ön anahtarları, `hairDraw.ts`, `accessoryDraw.ts`); yan görünüş düzelince portre de düzelir. Portreye özgü olan: kadraj
+  (`HEAD_BOX`, `HAIR_BOX`, `OWN_BOX`, `HAT_BOX`: göz hattından tepeye boy ve yarı genişlik), fon, hat kalınlığı ve `setBust(açık, ince)`:
+  at kuyruğu omuza düşer, boyun atkının içine girer; büyük boyda (260 px üstü) saç teli, atkı örgüsü, omuz dikişi eklenir. Yüksek ya da geniş
+  başlık, saç eklerken ölçüsünü kadraj tablosuna yaz (tepesi ve kenarı kesilmesin). Çizim değişince `node scripts/art/portraits.cjs` ve
+  `--indir`; `--foy` / `--buyuk` föyüyle yan profille yan yana bak.
+  Kişiyi ayıran izler kılık kaydındadır: `tache` (bıyık biçimi), `jaw`, `browK` her boyda; `aged`, `freckles`, `mole`, `stain` yalnız büyük boyda
+  (figür 200, portre 260 px üstü). Yeni şehir insanı en az ikisiyle ötekilerden ayrılır.
 
 ## Yolcu çizimi ve küçük kartlar (19 Aralık 2026'da CLAUDE.md'den taşındı)
 
@@ -387,7 +412,7 @@ betiksiz çalışsın diye hazır dosyaya gider: `public/portreler/buyuk/<yolcu>
 
 - **Şapka oturuşu** `game/hairDraw.ts` `FIT` tablosundadır: başlık başına `[ön, yan]` kenar hattı, taç yarıçapı, eğim. Kenar alın hattına, yandan
   arkası enseye doğru alçalır; ayarlamak için `dy`. Süs ve ışık başlığın siluetine kırpılır (`within`, `shine`), ponpon `yarnPom`. Kılığın kendi
-  şapkası: `HAT_SIT` (yan), `HAT_DROP` (portre). Yüksek başlık eklerken portre `frame` ve `HIGH_HAT`e bak (tepesi kesilmesin).
+  şapkası: `HAT_SIT` (yan), `drawHatFront` (önden ve arkadan). Arkadan bakınca (`HeadFrame.rear`) arma, siper ve toka çizilmez.
 - **Duruş** `game/stance.ts` `BASE`: kollar açıyla değil el hedefiyle yazılır (`reach`: bilek bele, cebe, çeneye gider), her duruşun silueti ayrıdır.
   `Pose.hands` (`hip`, `pocket`, `cross`, `chin`, `behind`) yan çizimde cepteki / bağlı eli, ön ve arka görüşte bütün kolu belirler. Menüde yolcunun
   kendi duruşu `MENU_STANCE`; kapaktaki figür üç çeyrek durur (`HeroMini`, baş > göğüs > kalça dönüşü). Föy: `looks.cjs out.png taban`.

@@ -441,6 +441,55 @@ function runs(v: View, w: World, has: (tx: number, ty: number) => boolean, run: 
 }
 
 /**
+ * Thin air (an updraft one row high, Baku): a level stream that carries only the small traveller. A slim cool band with pale streaks running
+ * along it, a curl at each end and a feather riding on top: light things float here. Fainter for the big one, who falls through.
+ */
+function thinAir(c: Ctx, x0: number, x1: number, y: number, t: number, holds: boolean) {
+  const W = x1 - x0
+  c.globalAlpha = holds ? 1 : 0.86
+  box(c, x0 + 0.5, y + 3, W - 1, 10.4, 5.2, 'rgba(16,62,104,0.5)')
+  box(c, x0 + 2, y + 4.4, W - 4, 7.4, 3.7, holds ? 'rgba(150,236,250,0.62)' : 'rgba(150,226,244,0.46)')
+  // streaks: each lane slides along the band and bows gently
+  const P = 46
+  const wave = (px: number, k: number) => y + 5.4 + k * 2.7 + Math.sin(px * 0.1 - t * 2.2) * 0.8
+  for (let k = 0; k < 3; k++) {
+    const s = (t * (30 + k * 9) + k * 19) % P
+    for (let n = Math.floor(x0 / P) - 1; n * P + s < x1; n++) {
+      const a = Math.max(x0 + 4, n * P + s)
+      const b = Math.min(x1 - 4, n * P + s + 30)
+      if (b - a < 5) continue
+      const pts: number[] = []
+      for (let q = a; q < b; q += 5) pts.push(q, wave(q, k))
+      pts.push(b, wave(b, k))
+      line(c, pts, k === 1 ? 1.7 : 1.1, '#fbffff')
+    }
+  }
+  // the wind's curl, closing each end
+  for (const [ex, s] of [[x0 + 5, -1], [x1 - 5, 1]] as const) {
+    const pts: number[] = []
+    for (let q = 0; q <= 9; q++) {
+      const a = Math.PI / 2 - q * 0.52
+      const r = 4.6 - q * 0.34
+      pts.push(ex + s * Math.cos(a) * r, y + 5.6 + Math.sin(a) * r)
+    }
+    line(c, pts, 3, 'rgba(16,62,104,0.6)')
+    line(c, pts, 1.5, '#fbffff')
+  }
+  // a feather lies on the stream and drifts from end to end
+  const f = 0.5 + 0.5 * Math.sin(t * 0.5 + x0)
+  const fx = x0 + 11 + f * (W - 22)
+  const fy = y + 1 + Math.sin(t * 2.1 + x0) * 1.2
+  c.save()
+  c.translate(fx, fy)
+  c.rotate(-0.2 + Math.sin(t * 1.4 + x0) * 0.16)
+  oval(c, 0, 0, 5, 1.9, '#7c5a50')
+  oval(c, -0.1, -0.2, 4.3, 1.3, '#fff4dc')
+  line(c, [-6.6, 0.8, 3.4, -0.3], 0.6, '#7c5a50')
+  c.restore()
+  c.globalAlpha = 1
+}
+
+/**
  * Updraft: a warm amber column with soft edges, curling air ribbons, arrows that climb, dust and a feather now and then. It is
  * born from a glowing slot and melts away in puffs at the top. Warm against the cool waterfall: up and down never look alike.
  */
@@ -449,7 +498,18 @@ export function drawUpdraft(c: Ctx, v: View, w: World, clock: number) {
   const lift = (tx: number, ty: number) => w.isLift(tx, ty)
   c.lineCap = 'round'
   c.lineJoin = 'round'
+  const thin = (tx: number, ty: number) => lift(tx, ty) && !lift(tx, ty - 1) && !lift(tx, ty + 1)
+  const first = Math.max(0, Math.floor(v.x / T) - 1)
   runs(v, w, lift, (tx, a, b) => {
+    if (a === b) {
+      // drawn once per stream, by its first column on screen
+      if (tx > first && thin(tx - 1, a)) return
+      let l = tx
+      let r = tx
+      while (thin(l - 1, a)) l--
+      while (thin(r + 1, a)) r++
+      return thinAir(c, l * T, (r + 1) * T, a * T, t, w.player.small)
+    }
     const x = tx * T
     const y0 = a * T
     const y1 = (b + 1) * T

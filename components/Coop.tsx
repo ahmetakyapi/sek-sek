@@ -11,7 +11,7 @@ import { MedalBadge, Overlay, SectionTitle, displayName, ic } from '@/components
 import { CardToggles, Toggle } from '@/components/CityBanner'
 import { SetupHead } from '@/components/Modes'
 import { medalFor } from '@/components/medal'
-import type { Sound } from '@/game/audio'
+import { sfxName, type Sound } from '@/game/audio'
 import { finishedBest, CHARACTERS, type CharacterId } from '@/game/characters'
 import type { HeroLook } from '@/game/accessories'
 import { ALL_LEVELS, LEVELS, bossLevel } from '@/game/levels'
@@ -22,6 +22,7 @@ import { CourseScene } from '@/components/MapThumb'
 import { Renderer } from '@/game/render'
 import { World } from '@/game/sim'
 import { emptyInput, type Input, type LevelDef } from '@/game/types'
+import { coopKey } from '@/lib/coopKey'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatSec, formatTime } from '@/lib/storage'
 import { PING_KEYS, PING_TEXT, coopAwards, credit, emptyShare, legTimes, pingFromKey, type CoopShare } from '@/lib/coopRules'
@@ -77,15 +78,6 @@ export function coopLevel(plan: CoopPlan): LevelDef {
   const { boss } = plan
   const A = LEVELS[boss.a]
   return { ...bossLevel(A), bossOf: A.city, bossOf2: boss.b !== null ? LEVELS[boss.b].city : undefined, bossBoost: COOP_DIFF[boss.diff].boost }
-}
-
-/** Co-op rekorunun anahtarı (save.coop): kip + şehir ya da parkur ya da boss'lar ve zorluk */
-export function coopKey(plan: CoopPlan): string {
-  // Kurtarma kolaylaştırır: eski (kurtarmasız) rekorlar anahtarını korur, kurtarmalı koşunun rekoru ayrıdır
-  const tail = plan.rescue === false ? '' : ':kurtar'
-  if (plan.mode === 'parkur') return `parkur:${plan.course}${tail}`
-  if (plan.mode === 'boss') return `boss:${LEVELS[plan.boss.a].id}${plan.boss.b !== null ? `+${LEVELS[plan.boss.b].id}` : ''}:${plan.boss.diff}${tail}`
-  return `yol:${LEVELS[plan.level].id}${tail}`
 }
 
 /** Zamana Karşı'nın sınırı (sn): şehir ve parkurda gümüş madalya, boss'ta boss başına 75 sn (zorluk kısaltır) */
@@ -679,12 +671,12 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
         const q = world.partner!
         for (const e of world.events) {
           renderer.handle(e, world)
-          sound?.sfx(e.type === 'rescue' ? 'checkpoint' : e.type === 'ping' ? 'switch' : e.type)
+          sound?.sfx(e.type === 'rescue' ? 'checkpoint' : e.type === 'ping' ? 'switch' : sfxName(e))
           // bölüm bayraktan yeniden kuruldu ya da meydan kapısından geçildi: eş de oraya
           if (e.type === 'respawn') world.bringPartner()
           if (e.type === 'warp') {
             if (Math.abs(p.x - (world.arrival?.x ?? p.x)) < 32) world.bringPartner(p)
-            else if (world.arrival) Object.assign(p, { x: q.x, y: q.y, vx: 0, vy: 0 })
+            else if (world.arrival) world.joinAt(p, q)
           }
           if (e.type === 'complete' && phase.current === 'run') end()
         }
@@ -695,7 +687,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
         // ip: geride kalan öne ışınlanır (ipin boyunu aşan uzaklık); önde olan, sağa ya da yukarı daha ileride olandır
         if (!p.dead && !q.dead && !p.hang && !q.hang && (Math.abs(p.x - q.x) > renderer.viewW * tether || Math.abs(p.y - q.y) > renderer.viewH * tether)) {
           if (p.x >= q.x) world.bringPartner(p)
-          else Object.assign(p, { x: q.x - 10, y: q.y, vx: 0, vy: 0 })
+          else world.joinAt(p, q)
           sound?.sfx('respawn')
         }
         hudTimer += dt

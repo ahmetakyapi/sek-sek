@@ -32,11 +32,14 @@ export function partStages(starts: number[], flagCols: number[], gate: boolean):
   const floor = (col: number) => flagCols.filter((c) => c <= col).length
   const roadParts = gate ? starts.length - 1 : starts.length
   const gateStage = flagCols.length + 1
+  let reached = 0
   return starts.map((from, i) => {
     if (gate && i === roadParts) return { n: i + 1, from, startStage: gateStage, endStage: null, square: true }
-    const startStage = i === 0 ? 0 : floor(from)
+    // the part before had no flag: its chain already ran to this part's first flag, so start there (uyuni counted 16 s twice)
+    const startStage = Math.min(Math.max(floor(from), reached), gateStage - 1)
     const next = i + 1 < roadParts ? floor(starts[i + 1]) : gateStage
     // a part with no flag of its own still has to progress: end at the next stage
-    return { n: i + 1, from, startStage, endStage: Math.max(next, startStage + 1), square: false }
+    reached = Math.max(next, startStage + 1)
+    return { n: i + 1, from, startStage, endStage: reached, square: false }
   })
 }

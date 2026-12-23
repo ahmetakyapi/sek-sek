@@ -1,7 +1,7 @@
 import { BOSSES } from '@/game/boss'
-import { LEVELS_EN } from '@/game/content.en'
 import type { LevelDef } from '@/game/types'
 import { draftCity } from './draft'
+import { english } from './english'
 
 /**
  * Defter Bilmecesi: oyunun kendi verisinden (LEVELS, BOSSES, content.en) üretilen şehir bilgi yarışması. Saf ve testli
@@ -43,7 +43,7 @@ const fold = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/
 
 /** sorunun metni (soruda görünen ipucu): TR ya da EN */
 export function quizPrompt(q: Pick<QuizQ, 'kind' | 'fact'>, l: LevelDef, lang: 'tr' | 'en'): string {
-  const en = lang === 'en' ? LEVELS_EN[l.id] : undefined
+  const en = lang === 'en' ? english()?.content.LEVELS_EN[l.id] : undefined
   switch (q.kind) {
     case 'fact':
       return (en?.facts ?? l.facts)[q.fact ?? 0].title
@@ -60,7 +60,7 @@ export function quizPrompt(q: Pick<QuizQ, 'kind' | 'fact'>, l: LevelDef, lang: '
 
 /** yanıttan sonra gösterilen bilgi metni */
 export function quizInfo(q: Pick<QuizQ, 'kind' | 'fact'>, l: LevelDef, lang: 'tr' | 'en'): string {
-  const facts = (lang === 'en' ? LEVELS_EN[l.id]?.facts : undefined) ?? l.facts
+  const facts = (lang === 'en' ? english()?.content.LEVELS_EN[l.id]?.facts : undefined) ?? l.facts
   if (q.kind === 'fact') return facts[q.fact ?? 0].text
   if (q.kind === 'item') {
     const item = fold(quizPrompt(q, l, lang))

@@ -12,7 +12,7 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Avrupa Defteri (25/25 oynanır)
+## Avrupa Defteri (28/28 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -41,8 +41,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 23 | Stokholm | Çok Zor | Mårten Trotzigs gränd’da nefes bacası, Katarina asansörü, mağara metrosu, Vasa Müzesi, Skansen, takımada vapurları; Kalyon Aslanı | ✅ 21 Aralık 2026 |
 | 24 | Brüksel | Çok Zor | Mont des Arts’ta çan sırası, Grand-Place, çizgi roman duvarları, Atomium küreleri; Çelik Atom | ✅ 21 Aralık 2026 |
 | 25 | Zürih | Çok Zor | Lonca evlerinde terazi, Polybahn, kasa bulmacası, Uetliberg; Patlayan Kardan Adam | ✅ 21 Aralık 2026 |
+| 26 | Pisa | Çok Zor | ters yerçekimi (`à`) ve yankı (`á` `Á`): Vaftizhane, Eğik Kule’nin tavanı; Eğik Çan | ✅ 22 Aralık 2026 |
+| 27 | Nürnberg | Çok Zor | küçülme (`ò` `ó` `Ó`) ve kum saati (`ô`): oyuncak müzesi, saatçi, Noel pazarı; Dev Fındıkkıran | ✅ 22 Aralık 2026 |
+| 28 | Cenevre | Çok Zor | mıknatıs (`í` `Í` `ì` `Ì`) ve kum saati: CERN halkası, Jet d’Eau, saat atölyesi; Çiçekli Saat | ✅ 22 Aralık 2026 |
 
-## Amerika Defteri (19/19 oynanır)
+## Amerika Defteri (22/22 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -65,8 +68,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 17 | Kito | Çok Zor | Ekvator çizgisinde nöbet taşları, bazilika kuleleri, TelefériQo; Taş Gargoyl Kertenkelesi | ✅ 21 Aralık 2026 |
 | 18 | Toronto | Çok Zor | PATH tünelinde nefes bacası, tramvay, CN Kulesi, Niagara; Gece Rakunu | ✅ 21 Aralık 2026 |
 | 19 | La Paz | Çok Zor | Teleferik karşı ağırlığıyla terazi, Cadılar Pazarı, Ay Vadisi; Aynalı Diablada | ✅ 21 Aralık 2026 |
+| 20 | Houston | Çok Zor | ters yerçekimi ve mıknatıs: uzay merkezi, yer altı tünelleri, gemi kanalı; Boş Uzay Giysisi | ✅ 22 Aralık 2026 |
+| 21 | Uyuni | Çok Zor | ters yerçekimi ve yankı: tuz aynası, tren mezarlığı, Incahuasi; Paslı Lokomotif | ✅ 22 Aralık 2026 |
+| 22 | Nazca | Çok Zor | hafıza taşı (`ê` `Ê`) ve havadan bakış: çizgiler, Cantalloc kuyuları; Çizgi Sinek Kuşu | ✅ 22 Aralık 2026 |
 
-## Asya Defteri (21/21 oynanır)
+## Asya Defteri (25/25 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -91,6 +97,10 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 19 | Ulan Batur | Çok Zor | Gandan’da çan sırası, Naadam, bozkır rüzgârı, Gobi; Bozkır Kurdu | ✅ 21 Aralık 2026 |
 | 20 | Manila | Çok Zor | Divisoria’da terazi, Fort Santiago’da nefes bacası, jeepney; Fener Ustası Tarsiyer | ✅ 21 Aralık 2026 |
 | 21 | Siem Reap | Çok Zor | Bayon’da çan sırası ve nöbet taşı, Ta Prohm kökleri, yüzen köy; Yedi Başlı Naga | ✅ 21 Aralık 2026 |
+| 22 | Bakü | Çok Zor | küçülme ve yükselen hava: Minyatür Kitap Müzesi, Kız Kalesi, Ateşgâh; Çamur Volkanı | ✅ 22 Aralık 2026 |
+| 23 | Şian | Çok Zor | mıknatıs ve yankı: mıknatıslı saray kapısı, Çan ve Davul Kuleleri, toprak ordu; Pişmiş Toprak Nöbetçi | ✅ 22 Aralık 2026 |
+| 24 | Kanazawa | Çok Zor | hafıza taşı ve yankı: Ninja Tapınağı, Kenroku-en, altın varak; Altın Varaklı Zırh | ✅ 22 Aralık 2026 |
+| 25 | Dunhuang | Çok Zor | kum saati ve hafıza taşı: Mogao mağaraları, öten kumlar, Hilal Gölü; Dokuz Renkli Geyik | ✅ 22 Aralık 2026 |
 
 ## Afrika Defteri (ileride; 21 Aralık 2026, kullanıcı kararı)
 
@@ -123,6 +133,12 @@ Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen p
 | Işık huzmesi (lamba `Ş` `Ğ`, dönen ayna `ñ` `Ñ`, alıcı `Ü`, kapı `Ä`) | Floransa, Porto, Oaxaca, Şanghay, Varanasi | ✅ 19 Aralık 2026: lamba ışını düz gider, ayna ışını döndürür; ışın alıcıya varınca kapı açılır (`bolumler.md`) |
 | Tahterevalli (dayanak `ï` `Ï` + tahta `ë`) | Salzburg, Bergen, Montevideo, Vancouver | ✅ 19 Aralık 2026: yüksek yarıya yukarıdan sert inersen karşı yana fırlatır, usulca basarsan gıcırdar ve yatar (`bolumler.md`) |
 | Uçurtma ipi `ü` | Pekin | ✅ 12 Aralık 2026: tutamağa asılanı rüzgârın yönünde (rüzgârsız: hattın uzun yanına) `|` ya da duvara dek 4,5 karo/sn taşır, yol ortasında 2 karo yükselir; zıplayan hızını yanına alır, bırakılan 2 sn sonra evine döner (`bolumler.md`) |
+| Ters yerçekimi `à` | Pisa, Houston, Uyuni | ✅ 22 Aralık 2026: kapıdan geçen tavanda koşar; ölçüler yerdekiyle aynı |
+| Küçülme `ò`, fare deliği `ó`, yaprak `Ó` | Nürnberg, Bakü | ✅ 22 Aralık 2026: küçük gövde delikten geçer, yaprakta yürür, plakaya basamaz |
+| Mıknatıs `í` `Í` `ì` `Ì` | Cenevre, Houston, Şian | ✅ 22 Aralık 2026: aynı işaret iter, zıt işaret çeker; 6 karo |
+| Yankı `á` `Á` | Pisa, Uyuni, Şian, Kanazawa | ✅ 22 Aralık 2026: plakada durduğun süre 2,4 sn sonra kapıyı açar |
+| Kum saati `ô` | Nürnberg, Cenevre, Dunhuang | ✅ 22 Aralık 2026: dünya 3 sn durur |
+| Hafıza taşı `ê` `Ê` | Nazca, Kanazawa, Dunhuang | ✅ 22 Aralık 2026: gerçek taşlar 6 sn'de bir parlar |
 
 Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister (`yeni-mekanik`); şehir haritası mekanik bitmeden çizilmez.
 

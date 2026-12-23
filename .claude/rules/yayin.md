@@ -26,6 +26,11 @@ paths:
 - `public/sw.js` (kaydı `components/PwaRegister.tsx`, yalnız üretimde): `/_next/static`, harita altlıkları, şehir görselleri ve portreler önce
   önbellekten, sayfalar önce ağdan (çevrimdışında önbellekteki `/`), `/api/*` hiç önbelleğe girmez. Önbelleğe giren yolların
   davranışını değiştirirsen `VERSION`ı artır. "Ana Ekrana Ekle" `lib/useInstallPrompt.ts` → Ayarlar.
+- **İlk yük ve geç parçalar (22 Aralık 2026).** Menü ekranları (`components/lazyScreens.tsx`), diyaloglar (`game/stories`) ve İngilizce metin
+  (`lib/english.ts`) ilk sayfayla inmez: gerekince ya da sayfa boşa çıkınca (`lib/warm.ts`; koşu sürerken bekler) iner, bitince `PwaRegister`
+  adreslerini worker'a bildirir; bir kez açılan oyun ağsız da her ekranıyla iki dilde oynanır. Yeni ekranı `lazyScreens`e ekle (tam ekransa bir çıkış propu taşır, kartın içine gömülüyse `inline`; inemeyen parça 5 sn'de bir yeniden istenir); `Game.tsx` ondan
+  yalnız `import type` alır, ortak yardımcı `lib/`ye çıkar (`tests/lazyScreens.test.ts`). İlk JS (sıkışık) 2397 → 1851 KB (İngilizcede 2123).
+  Türkçe sayfa İngilizce oynayana görünmez (`lib/langWait.ts` örtüsü); İngilizce metni eşzamanlı okuyan test önce `await loadEnglish()` der.
 - Vercel Analytics + Speed Insights `components/Telemetry.tsx`: adresin sorgu kısmı silinerek gönderilir (`?yaris=` ad, `?ozel=` harita taşır).
 - CI (`.github/workflows/ci.yml`): tek iş; typecheck → city-check → etkilenen testler (`scripts/degisen.ts --test --taban <PR tabanı>`;
   yapılandırma, CI ya da seçici değiştiyse ya da elle "hepsi" ile bütün testler) → build → yalnız değişen şehirlerde (motor değiştiyse

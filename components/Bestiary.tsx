@@ -6,7 +6,7 @@ import { CITY, CREATURE_NAMES, FRIEND_NAMES, enemySpecies, rect, type Ctx } from
 import { drawEnemy, drawFriend, drawThing } from '@/game/enemyDraw'
 import type { EnemyKind } from '@/game/sim'
 import type { LevelDef } from '@/game/types'
-import { CREATURE_NAMES_EN } from '@/game/content.en'
+import { english } from '@/lib/english'
 import { useLang, useT } from '@/lib/i18n'
 
 interface Entry {
@@ -187,7 +187,7 @@ export default function Bestiary({ level, only }: { level: LevelDef; /** canlıl
             <li key={e.id} className={`bst-item flex min-w-0 items-center gap-2 py-1 pl-1 pr-2 ${e.friend ? 'bst-friend' : 'bst-foe'}`}>
               <Icon entry={e} />
               <span className="leading-tight">
-                <span className="block font-display text-[13px] text-cream">{lang === 'en' ? (CREATURE_NAMES_EN[e.key] ?? t(e.name)) : e.name}</span>
+                <span className="block font-display text-[13px] text-cream">{lang === 'en' ? (english()?.content.CREATURE_NAMES_EN[e.key] ?? t(e.name)) : e.name}</span>
                 <span className={`block text-[12px] leading-snug ${e.friend ? 'text-[#8fd09a]' : 'text-[#ff8a8a]'}`}>{t(e.note)}</span>
               </span>
             </li>

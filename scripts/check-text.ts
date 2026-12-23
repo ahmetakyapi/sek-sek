@@ -54,7 +54,7 @@ export const MECHS: Mech[] = [
   { name: 'kanat halkası', re: /kanat halka|havada (bir kez )?zıpla/, chars: '9' },
   { name: 'evren kapısı', re: /evren kapı|gölge evren|gün evren|güneş taş|gölge taş/, chars: '0()' },
   { name: 'yürüyen bant', re: /yürüyen bant|bant(ın|lar)? (seni )?taşı/, chars: '78' },
-  { name: 'plaka', re: /plaka|düğme/, chars: '_' },
+  { name: 'plaka', re: /plaka|düğme/, chars: '_á' },
   { name: 'ok tuzağı', re: /ok tuza|oklar(ı)? (at|uç)/, chars: '<>' },
   { name: 'tokmak', re: /tokma(k|ğ)/, chars: 'Y' },
   { name: 'çatlak taş', re: /çatlak (taş|cam|zemin)|çöken (taş|zemin)/, chars: 'X' },
@@ -79,6 +79,12 @@ export const MECHS: Mech[] = [
   { name: 'çan sırası', re: /çan sırası|çanlara? (sırayla|o sırayla|doğru sırayla)|doğru çan|yanlış çan|çan kapısı|çanları(n)? (sıra|çal)/, chars: 'ßŠø' },
   { name: 'tahterevalli', re: /tahterevalli/, chars: 'ëïÏ' },
   { name: 'terazi', re: /terazi|kefe(?!n)/, chars: 'â' },
+  { name: 'ters yerçekimi', re: /ters yerçekim|yerçekimi (ters|dön)|tavana düş|baş aşağı/, chars: 'à' },
+  { name: 'küçülme', re: /küçülme|küçül(ünce|ür|üp|en|dü)|fare deli/, chars: 'òó' },
+  { name: 'mıknatıs', re: /mıknatıs taş|mıknatıs(lar)? (it|çek)|kutup kapı/, chars: 'íÍìÌ' },
+  { name: 'yankı', re: /yankı (plaka|kapı)|yankın/, chars: 'áÁ' },
+  { name: 'kum saati', re: /kum saati|dünya dur/, chars: 'ô' },
+  { name: 'hafıza taşı', re: /hafıza taş|sahte taş/, chars: 'êÊ' },
   { name: 'nefes bacası', re: /nefes baca|nefes al(an|ıp veren) (duvar|baca|taş)|duvarlar nefes/, chars: 'ûÛ' },
 ]
 

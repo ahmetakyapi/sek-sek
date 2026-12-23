@@ -118,6 +118,16 @@ export const SOLVER_TIME: Record<string, number> = {
   ulanbator: 132.5, // npx tsx scripts/solver-time.ts ulanbator (road 99.0 + square road 33.4)
   manila: 124.4, // npx tsx scripts/solver-time.ts manila (road 101.9 + square road 22.5)
   siemreap: 106, // npx tsx scripts/solver-time.ts siemreap (road 89.2 + square road 16.7)
+  pisa: 120.3, // npx tsx scripts/solver-time.ts pisa (road 98.5 + square road 21.8)
+  nurnberg: 135.5, // npx tsx scripts/solver-time.ts nurnberg (road 113.2 + square road 22.3)
+  cenevre: 130.9, // npx tsx scripts/solver-time.ts cenevre (yol 98.7 + meydan yolu 32.2)
+  houston: 137.3, // npx tsx scripts/solver-time.ts houston (road 114.9 + square road 22.4)
+  uyuni: 122.7, // npx tsx scripts/solver-time.ts uyuni (road 104.8 + square road 17.9)
+  nazca: 116, // npx tsx scripts/solver-time.ts nazca (road 99.3 + square road 16.7)
+  baku: 135, // npx tsx scripts/solver-time.ts baku (road 111.5 + square road 23.9)
+  sian: 124, // npx tsx scripts/solver-time.ts sian (road 100.6 + square road 23.4)
+  kanazawa: 138, // npx tsx scripts/solver-time.ts kanazawa (road 115.3 + square road 22.6)
+  dunhuang: 130.5, // npx tsx scripts/solver-time.ts dunhuang (yol 109.2 + meydan yolu 21.3)
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -237,6 +247,16 @@ export const BOSS_TIME: Record<string, number> = {
   ulanbator: 35, // npx tsx scripts/bossbot.ts ulanbator
   manila: 23, // npx tsx scripts/bossbot.ts manila
   siemreap: 30, // npx tsx scripts/bossbot.ts siemreap
+  pisa: 25, // npx tsx scripts/bossbot.ts pisa: seeds 1-4 give 24-25; seed 7 dies once and restarts (51)
+  nurnberg: 28, // npx tsx scripts/bossbot.ts nurnberg (11 of 12 seeds 25-39 s without a fall; seed 7 falls three times, 103 s)
+  cenevre: 25, // npx tsx scripts/bossbot.ts cenevre
+  houston: 24, // npx tsx scripts/bossbot.ts houston (24.0, 0 falls)
+  uyuni: 21, // npx tsx scripts/bossbot.ts uyuni: seeds 1-3 give 20; seed 7 dies once and restarts (27)
+  nazca: 25, // npx tsx scripts/bossbot.ts nazca
+  baku: 26, // npx tsx scripts/bossbot.ts baku
+  sian: 26, // npx tsx scripts/bossbot.ts sian: no deaths, human-paced bots 26
+  kanazawa: 24, // npx tsx scripts/bossbot.ts kanazawa: no deaths, human-paced bots 23 and 23
+  dunhuang: 32, // npx tsx scripts/bossbot.ts dunhuang
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5
