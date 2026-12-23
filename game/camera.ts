@@ -105,6 +105,8 @@ export const CAM = {
   /** yürüyüş çizgisi alttaki yol için en çok bu orana dek yukarı çıkar (üstteki yol da görünür kalsın; 21 Aralık 2026: 0,56 → 0,5,
    *  5 karo aşağıdaki diken masaüstünde kadrajın dışında kalıyordu) */
   underMin: 0.5,
+  /** ters yerçekiminde yolcunun ekrandaki çizgisi (yukarıdan) */
+  invLine: 0.36,
   /** alttaki yolun derinliği yavaşça (sn başına kalan oran, ~0,8 sn) izlenir: yürürken sütunlar girip çıkınca kadraj sıçramaz */
   underKeep: 0.3,
   /** alttaki yol derinleşirken (yeni engel ya da yol kadraja girerken) daha çabuk açılır: ~0,5 sn */
@@ -119,6 +121,8 @@ export interface CamState {
   y: number
   /** havadayken sabit kalan basılan yükseklik */
   feet?: number
+  /** yolcu ters mi yürüyordu: dönünce çapa hemen düşülecek yüzeye geçer */
+  inv?: boolean
   /** yumuşatılmış bakış payı (dünya pikseli) */
   lead?: number
   /** yumuşatılmış aşağı bakış (dünya pikseli) */
@@ -286,6 +290,7 @@ export function kickShift(age: number, dx: number, dy: number, gain = 1): [numbe
  */
 export function lookDown(w: World, vh: number, floorY?: number, peek?: number): number {
   const p = w.player
+  if (p.inv) return 0
   // measured from the last standing height while the player is above it (a jump or an upward dash is not a ledge ahead)
   const feet = Math.floor((Math.max(p.y + p.h, floorY !== undefined && !p.hang && p.wallDir === 0 && !inChimney(w) ? floorY : 0) + 1) / T)
   const cx = Math.floor((p.x + p.w / 2) / T)
@@ -317,8 +322,17 @@ export function lookDown(w: World, vh: number, floorY?: number, peek?: number): 
  */
 export function hazardAhead(w: World): number {
   const p = w.player
-  const feet = Math.floor((p.y + p.h + 1) / T)
   const cx = Math.floor((p.x + p.w / 2) / T)
+  if (p.inv) {
+    // ters yürürken yol taşın altıdır: önündeki tavan boşluğu ya da sarkan diken
+    const top = Math.floor((p.y - 1) / T)
+    for (let d = 2; d <= CAM.hazardScan; d++) {
+      const tx = cx + p.facing * d
+      if ((!w.isSolid(tx, top) && !w.isSolid(tx, top - 1)) || w.tile(tx, top + 1) === SPIKE_DOWN) return 1 - (d - 2) / (CAM.hazardScan - 1)
+    }
+    return 0
+  }
+  const feet = Math.floor((p.y + p.h + 1) / T)
   for (let d = 2; d <= CAM.hazardScan; d++) {
     const tx = cx + p.facing * d
     const t = w.tile(tx, feet)
@@ -387,6 +401,7 @@ export function landingY(w: World): number | null {
  */
 export function underPath(w: World, floorY: number, vw: number): number {
   const p = w.player
+  if (p.inv) return 0
   const row = Math.floor((floorY + 1) / T)
   const cx = Math.floor((p.x + p.w / 2) / T)
   const span = Math.max(4, Math.round((vw * CAM.underSpan) / T))
@@ -432,7 +447,7 @@ export function underPath(w: World, floorY: number, vw: number): number {
 export function climbing(w: World): boolean {
   const p = w.player
   // duvarda aşağı kayarken yukarı bakmaz: yalnız tutunup dururken ya da yükselirken
-  return !p.dead && (p.hang === 1 || (p.wallDir !== 0 && p.vy < 40) || (!p.grounded && p.vy < -PHYS.jumpV * 0.6 && p.hang === 0 && !p.swim))
+  return !p.dead && !p.inv && (p.hang === 1 || (p.wallDir !== 0 && p.vy < 40) || (!p.grounded && p.vy < -PHYS.jumpV * 0.6 && p.hang === 0 && !p.swim))
 }
 
 /** Baca: karakterin hizasında iki yanında da (3 karo içinde) dolu duvar var; yükselen karakter orada yukarıyı görmeli */
@@ -477,6 +492,12 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
   const onGround = p.grounded || p.wallDir !== 0 || p.dead || p.swim || !!p.hang
   const feet = p.y + p.h
   if (onGround || cam.feet === undefined) cam.feet = feet
+  // Yerçekimi döndü (23 Aralık 2026, kullanıcı: "göz yormasın"): çapa düşülecek yüzeye hemen geçer, kadraj tavana tek yumuşak
+  // hareketle gider; eskiden düşüşte bekleyip değince fırlıyor, sonra bir daha oturuyordu
+  if (!frame && cam.inv !== p.inv) {
+    if (cam.inv !== undefined) cam.feet = cam.fy = turnedFeet(w)
+    cam.inv = p.inv
+  }
   // Kadraj çapası (ikinci tur): yüzerken, halatta, duvarda ve binilen platformda sürekli izlenir (ölü bölge orada adım adım
   // sıçratırdı); inişte ve basamakta ölü bölgeyle, yalnız `feetWin`i aşan kısım (düz yolda zıplayıp aynı yere inmek hiç
   // oynatmaz). Çapa ve kalkış biçimi yalnız fizik adımındaki konumla güncellenir: çizilen karenin ara değerli konumu inişte
@@ -586,6 +607,16 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
   }
 }
 
+/** Yerçekimi yeni dönmüşken yolcunun duracağı yerin ayak yüksekliği (gövdenin alt kenarı): sütununda ilk dolu taş, en çok 20 karo */
+function turnedFeet(w: World): number {
+  const p = w.player
+  const tx = Math.floor((p.x + p.w / 2) / T)
+  const from = Math.floor((p.y + p.h / 2) / T)
+  for (let d = 1; d <= 20; d++)
+    if (w.isSolid(tx, from + (p.inv ? -d : d))) return p.inv ? (from - d + 1) * T + p.h : (from + d) * T
+  return p.y + p.h
+}
+
 /** Gevşek üst bant isteniyor mu: havadaki zıplayış basılan yüksekliğe (ya da yukarıya) inecek ve yerden kalkmış
  * (bacada ve duvardan sekişte tırmanış izlenir) */
 function looseWant(w: World, anchor: number, fromGround: boolean | undefined): number {
@@ -652,7 +683,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   }
   // tırmanış: halat ve duvar hemen, baca ve hızlı yükseliş yumuşak; sıçrama başında kadraj yukarı oynamaz
   const hold = p.hang === 1 || (p.wallDir !== 0 && p.vy < 40 && !p.dead)
-  const chimney = !p.dead && p.vy < -60 && inChimney(w)
+  const chimney = !p.dead && !p.inv && p.vy < -60 && inChimney(w)
   // a plain jump or dash that stays within ~2.5 tiles of the standing height is not a climb (no upward drift, no bob)
   const risen = cam?.feet === undefined || cam.feet - (p.y + p.h) > 2.5 * T
   const climbWant = hold || chimney ? 1 : climbing(w) && risen ? 0.3 : 0
@@ -671,7 +702,8 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   if (cam) cam.look = cam.look === undefined ? look : approach(cam.look, look, dt, CAM.lookKeep)
   // under water the frame centres a little (the dive and the surface both stay in view)
   // (smoothed: entering or leaving water used to move the target by ~18% of the screen in one frame)
-  const relWant = p.swim ? Math.min(shape.anchor, 0.55) : shape.anchor
+  // ters yürürken yol tavandadır: çizgi ekranın üst yanına geçer, altındaki boşluk (zıpladığı yer, dikenler) görünür kalır
+  const relWant = p.inv ? CAM.invLine : p.swim ? Math.min(shape.anchor, 0.55) : shape.anchor
   if (cam) cam.rel = cam.rel === undefined ? relWant : approach(cam.rel, relWant, dt, 0.02)
   // aşağıda bir yol varsa (alt geçit, alçak zemin, çukurdaki hatıra) yürüyüş çizgisi onu da gösterecek kadar yukarı çıkar.
   // Derinlik fizik adımında yavaşça yumuşar (`underKeep`, observe); burada yeniden yumuşatılmaz (çizilen karede yumuşatmak
@@ -694,7 +726,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // İkinci tur: zıplayış basılan yüksekliğe (ya da yukarıya) inecekse üst bant gevşer: kadraj zıplayışın tepesine gidip geri
   // dönmez (masaüstünde dikey yön değişimlerinin çoğu havadaydı). Karakter yine ekranın üst %10'unun altında kalır
   const loose = cam?.loose ?? looseWant(w, anchor, cam?.fromGround)
-  const top = Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
+  const top = p.inv ? 0.16 : Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
   const maxTy = pc - vh * (top + (0.1 - top) * loose)
   const raw = ty
   ty = Math.max(minTy, Math.min(maxTy, ty))

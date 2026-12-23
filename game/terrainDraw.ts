@@ -14,6 +14,8 @@ import { loadArt } from './paintings'
 import { cb, cbc, cbSpike } from './colorBlind'
 import { wallRuns, type WallRun } from './interiors'
 import { BEAM_LAMP, BREATH_L, BREATH_R, BLOCK_A, BLOCK_B, BRIDGE, CHIME_GATE, CRUMBLE, DRAWBRIDGE, ECHO_GATE, LADDER, MEM_FAKE, MOUSE_HOLE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WATERFALL, WET, type World } from './sim'
+import { SLACK } from './duzenek'
+import { SPORT_GATE } from './spor'
 import { T, type CityKey } from './types'
 import { drawAccent, drawProp, drawWall, hash01, kitOf, siteAt, wallAt, type Ink, type PartProps } from './terrainProps'
 
@@ -1232,6 +1234,8 @@ const tileOf = (w: World, tx: number, ty: number) => {
   // fare deliği duvarın parçasıdır (oyuğu hallerDraw.ts üstüne çizer); yaprak, mıknatıs, hafıza taşı ve yankı kapısı hep orada çizilir
   if (r === MOUSE_HOLE) return SOLID
   if (r >= ECHO_GATE && r <= MEM_FAKE) return EMPTY
+  // halat köprü, havuz, devrilen sütun (duzenekDraw.ts) ve spor kapısı (sporDraw.ts) hâle bağlıdır: her karede çizilir
+  if (r >= SLACK && r <= SPORT_GATE) return EMPTY
   return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 

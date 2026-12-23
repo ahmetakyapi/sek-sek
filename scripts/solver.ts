@@ -5,6 +5,7 @@
  */
 import type { LevelDef } from '../game/types'
 import { BREATH, DRAW_CYCLE, FROST, FROST_CYCLE, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
+import { bridgeEnd, poolMoving } from '../game/duzenek'
 import { T, emptyInput, type Input } from '../game/types'
 
 const DT = 1 / 120
@@ -149,6 +150,18 @@ export function runMacro(w: World, m: Macro, each: () => void) {
       if (m.repeat && air && t > 0.6) break
       if (!jumping && (t >= m.hold || air) && (air || Math.abs(w.player.vx) < 1)) break
     }
+  }
+  // atılan topun sonucu beklenir (sayı ya da yerine dönüş): havadaki topun yolu durum uzayına girmez
+  const flying = () => w.spor?.toplar.some((b) => b.s >= 2)
+  for (let left = 5; left > 0 && flying() && w.deaths === deaths && !w.complete; left -= DT) {
+    w.step(DT, emptyInput())
+    each()
+  }
+  // yerde bekleyen, giden suyun oturmasını da bekler: ara seviyeler dal açmaz
+  const moving = () => w.duzenek?.pools.some((q) => poolMoving(q) && w.player.x > (q.x0 - 24) * T && w.player.x < (q.x1 + 24) * T)
+  while (m.wait > 0 && w.player.grounded && moving() && w.deaths === deaths && !w.complete) {
+    w.step(DT, emptyInput())
+    each()
   }
 }
 
@@ -362,6 +375,53 @@ function stateKey(s: Snapshot, w: World): string {
   return out
 }
 
+/**
+ * Düzenekler (duzenek.ts): 12 sütun yakında çözülen köprünün yönü ve 0,2 sn'lik (boşken 0,5 sn'lik) dilimi; 24 sütun yakındaki havuzun hedefi ve
+ * giden suyun üç karoluk dilimi; dik durmayan sütunun hâli. Spor (spor.ts): vurulmuş hedefler, eldeki top ve top eldeyken raylı hedeflerin evresi (12
+ * dilim); havadaki top anahtarda yoktur, çünkü `runMacro` atışın sonucunu bekler. Haritada yokken boş: başka şehirlerin anahtarı değişmez.
+ */
+function duzenekKey(s: Snapshot, w: World, x: number): string {
+  let out = ''
+  const near = (x0: number, x1: number, tiles: number) => x > x0 - tiles * T && x < x1 + tiles * T
+  if (w.duzenek && s.duzenek) {
+    const { bridges, pools, pillars } = w.duzenek
+    const q = s.duzenek
+    const parts = [
+      ...bridges.flatMap((b, i) => {
+        const [dir, t] = q.bridges[i]
+        return dir && near(b.x0 * T, b.x1 * T, 12) ? [`k${i}${dir}${t < bridgeEnd(b) ? Math.floor(t / 0.2) : 'b' + Math.floor((t - bridgeEnd(b)) * 2)}`] : []
+      }),
+      ...pools.flatMap((b, i) => {
+        const [y, full] = q.pools[i]
+        const still = y === (full ? b.top : b.low)
+        return near(b.x0 * T, b.x1 * T, 24) || !still ? [`h${+full}${still ? '' : Math.floor((y - b.top) / (3 * T))}`] : [`h${+full}`]
+      }),
+      ...pillars.flatMap((b, i) => {
+        const [st, dir, t, rest] = q.pillars[i]
+        return st ? [`s${i}${st}${dir}${rest ? '!' : near(b.tx * T, b.tx * T, 24) ? Math.floor(t * 4) : ''}`] : []
+      }),
+    ]
+    if (parts.length) out += `|D${parts.join('.')}`
+  }
+  if (w.spor && s.spor) {
+    const held = s.spor.toplar.flatMap(([, , , , st], i) => (st === 1 ? [i] : []))
+    out += `|T${s.spor.hits.map((h) => h.map(Number).join('')).join('.')}${held.length ? 'e' + held.join('.') : ''}`
+    for (const i of held)
+      w.spor.sinavlar[w.spor.toplar[i].sinav].hedefler.forEach((h, k) => {
+        if (!h.amp || s.spor!.hits[w.spor!.toplar[i].sinav][k]) return
+        out += `.${Math.floor((((h.omega * s.clock) / (Math.PI * 2)) % 1) * 12)}`
+      })
+  }
+  return out
+}
+
+/** bayrağa varışları ayıran kalıcı dünya hâli: havuzların hedefi, köprü olmuş sütunlar, vurulmuş hedefler (hiçbiri yoksa boş) */
+export const worldMark = (w: World) =>
+  (w.duzenek ? w.duzenek.pools.map((q) => +q.full).join('') + '/' + w.duzenek.pillars.map((q) => q.rest).join('') : '') + (w.spor ? '/' + w.spor.sinavlar.map((q) => q.hedefler.map((h) => +h.hit).join('')).join('.') : '')
+
+/** kalıcı hâli değiştiren yerler (px): vanalar, sütunlar, spor hedefleri */
+export const stateSpots = (w: World) => [...(w.duzenek ? [...w.duzenek.valves.map((v) => v.x), ...w.duzenek.pillars.map((q) => q.tx * T)] : []), ...(w.spor ? w.spor.sinavlar.flatMap((q) => q.hedefler.map((h) => h.mx)) : [])]
+
 /** the solver's state key (exported so tests can pin which state parts it separates) */
 export function key(s: Snapshot, w: World) {
   const p = s.player
@@ -391,8 +451,9 @@ export function key(s: Snapshot, w: World) {
   const nearTide = w.hasTide && tideNear(w, p.x, p.y)
   const tp = nearTide ? tidePhase(s.clock) : null
   const tide = tp ? `t${tp.phase[0]}${tp.next > (tp.phase === 'high' || tp.phase === 'low' ? TIDE_CYCLE.hold : TIDE_CYCLE.move) / 2 ? 0 : 1}` : ''
-  const coarse = nearTide && p.swim
-  const pos = coarse ? [Math.round(p.x / 12), Math.round(p.y / 8), Math.round(p.vx / 60)] : [Math.round(p.x / 6), Math.round(p.y / 4), Math.round(p.vx / 40)]
+  const coarse = p.swim && (nearTide || !!w.duzenek?.pools.length)
+  // çubukta yer açıdan çıkar: çubuk, 16 dilimlik açı ve dönüş yönü
+  const pos = p.hang === 5 ? [`B${p.bar}`, Math.floor((p.barAng / (Math.PI * 2) + 1) * 16) % 16, p.barSpin] : coarse ? [Math.round(p.x / 12), Math.round(p.y / 8), Math.round(p.vx / 60)] : [Math.round(p.x / 6), Math.round(p.y / 4), Math.round(p.vx / 40)]
   const swim = coarse ? `s${Math.round(p.vy / 120)}` : held
   // hazine sandığı açık mı, anahtar kapıda mı harcandı (yalnız sandıklı haritada); ışınlanınca varılan kapı (çıkana dek)
   const chest = w.chestBox ? `c${s.chestOpen ? 1 : 0}${s.doorOpen ? 1 : 0}` : ''
@@ -402,7 +463,7 @@ export function key(s: Snapshot, w: World) {
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const power = w.level.power ? `|p${+p.powerReady}${+p.canDash}` : ''
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + stateKey(s, w) + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + stateKey(s, w) + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y) + duzenekKey(s, w, p.x)
 }
 
 export interface SolveResult {
@@ -418,7 +479,7 @@ export interface SolveResult {
   /** en sağa varılan yer (dünya pikseli) */
   far: { x: number; y: number }
   /** her bayrağa (ve meydan kapısının varışına, index -1) varıldığı an: düğme/anahtar durumu başına bir görüntü */
-  arrivals: Array<{ index: number; switchOn: boolean; hasKey: boolean; snap: Snapshot }>
+  arrivals: Array<{ index: number; switchOn: boolean; hasKey: boolean; mark: string; snap: Snapshot }>
   /** trace istenirse: başlangıçtan çıkışa giden makro dizisi (çıkışa varılamadıysa boş) */
   path: Macro[]
   /** grabs istenirse: her toplanabilir şeyin (C0, C1…, $, !, K) alındığı anın durumu, şey başına en çok üç; oradan çıkışa varılıyor mu diye sınanır */
@@ -472,8 +533,9 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   if (opts.start) restore(w, opts.start)
   const arrivals: SolveResult['arrivals'] = []
   const arrive = (index: number) => {
-    const same = arrivals.find((a) => a.index === index && a.switchOn === w.switchOn && a.hasKey === w.hasKey && a.snap.chestOpen === w.chestOpen && a.snap.doorOpen === w.doorOpen)
-    if (!same) arrivals.push({ index, switchOn: w.switchOn, hasKey: w.hasKey, snap: snapshot(w) })
+    const mark = worldMark(w)
+    const same = arrivals.find((a) => a.index === index && a.switchOn === w.switchOn && a.hasKey === w.hasKey && a.snap.chestOpen === w.chestOpen && a.snap.doorOpen === w.doorOpen && a.mark === mark)
+    if (!same) arrivals.push({ index, switchOn: w.switchOn, hasKey: w.hasKey, mark, snap: snapshot(w) })
     // order 'time': keep the earliest arrival per state (the fastest path to that flag)
     else if (opts.order === 'time' && w.time < same.snap.time) same.snap = snapshot(w)
   }
@@ -547,7 +609,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   // segment: once a flag / the gate is reached, states more than 8 tiles past it are dropped (they would only run on to later flags)
   let segCap = Infinity
   // other arrival states (button on / off, key held) only exist when a plate, key or chest lies between the start and the flag
-  const stateBetween = (x0: number) => w.plates.some((q) => q.x >= x0 - T && q.x <= segCap) || [w.keyBox, w.chestBox].some((b) => b && b.x >= x0 - T && b.x <= segCap)
+  const stateBetween = (x0: number) => w.plates.some((q) => q.x >= x0 - T && q.x <= segCap) || [w.keyBox, w.chestBox].some((b) => b && b.x >= x0 - T && b.x <= segCap) || stateSpots(w).some((x) => x >= x0 - T && x <= segCap)
   const segX0 = w.player.x
   const segDone = () => firstAt >= 0 && (expanded - firstAt >= segExtra || !stateBetween(segX0))
   const allDone = () => won && (opts.exitOnly || (stamp && charm && gotKey && picks.size === w.pickups.length && cps.size === w.checkpoints.length))

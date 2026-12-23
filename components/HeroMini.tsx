@@ -7,6 +7,7 @@ import type { CharacterId } from '@/game/characters'
 import { drawHero, drawTrickProp, newPose } from '@/game/heroDraw'
 import { TRICK_T, moveStyle, newTrick, trickInto, type Trick } from '@/game/heroMoves'
 import { newChain } from '@/game/turnChain'
+import { danceInto, danceMoment, isDance, newFront } from '@/game/dances'
 import { MENU_STANCE, idlePose, signatureOf } from '@/game/stance'
 
 interface ScarfColor {
@@ -41,7 +42,7 @@ const OFFSET: Record<CharacterId, number> = { uktun: 6.1, memo: 2.2, lina: 0, te
  * (heroMoves `trickInto`: Lina takla, Teo omuz hamlesi, Ayaz horon sekmesi, Uktun harita ve pusula gülü, Memo zıplayarak
  * özçekim, Defne künefe çevirme, Lale boya yayı; eşya heroDraw `drawTrickProp`); Defne baharat, Lale boya, Ayaz yay izi bırakır.
  */
-export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tricks = false, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; kit?: Kit; locked?: boolean; hop?: number; tricks?: boolean; className?: string }) {
+export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tricks = false, dancing = false, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; kit?: Kit; locked?: boolean; hop?: number; tricks?: boolean; /** önden, yolcunun seçtiği dans (bölüm sonu) */ dancing?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const kitRef = useRef(kit)
   kitRef.current = kit
@@ -58,6 +59,7 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
     const cv = ref.current
     if (!cv) return
     const pose = newPose()
+    const front = newFront()
     const tmp = newPose()
     const trick = newTrick()
     // kapaktaki figür üç çeyrek durur: baş en çok, göğüs az, kalça neredeyse hiç dönmez (ayaklar üst üste binmez); imza
@@ -72,15 +74,17 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
       const t = still ? 0.3 : elapsed + offset
       // bekleme: imza hareketi olan yolcu döngünün başında onu yapar, öbürleri duruşun küçük hareketlerini
       idlePose(pose, kitRef.current?.look?.st ?? MENU_STANCE[id], still ? 0 : 3 + (t % LOOP), t, sig)
-      const size = h * (tricks ? ROOMY : 0.84)
+      const dn = kitRef.current?.look?.dn
+      if (dancing) danceInto(pose, front, isDance(dn) ? dn : 'ters', still ? danceMoment('ters') : elapsed)
+      const size = dancing ? Math.min(h * 0.92, w * 1.36) : h * (tricks ? ROOMY : 0.84)
       const base = h - h * 0.05 * (size / (h * 0.84))
       const body = tricks && !still ? trickInto(id, (t % LOOP) - TRICK_AT, pose, tmp, trick) : pose
       // gösteri öncesi ve sonrası yumuşak dönüş
       const tt = (t % LOOP) - TRICK_AT
       const near = Math.max(0, Math.min(1, (tt + 0.35) / 0.3, (TRICK_T + 0.35 - tt) / 0.3))
       const trickTurn = near * near * (3 - 2 * near)
-      const yaw = tricks ? (still ? 1 : 1 - trickTurn) : 0
-      turn.ay = 0.3 * yaw
+      const yaw = dancing ? 1 : tricks ? (still ? 1 : 1 - trickTurn) : 0
+      turn.ay = (dancing ? 1 : 0.3) * yaw
       turn.hy = 0.42 * yaw
       turn.py = 0.08 * yaw
       let dy = tricks && !still ? trick.dy * size : 0
@@ -91,7 +95,7 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
         sx = Math.cos(Math.PI * 2 * u)
         body.mood = 'happy'
       }
-      const x = tricks ? w * 0.5 + trick.dx * size : w * 0.44
+      const x = tricks ? w * 0.5 + trick.dx * size : w * (dancing ? 0.5 : 0.44)
       const show = tricks && !still
       if (show && trail) drawTrail(c, trail, x, base, size, trick, t)
       if (show) drawTrickProp(c, trick, body, x, base - dy, size, 'back')
@@ -113,7 +117,7 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
         c.globalCompositeOperation = 'source-over'
       }
     }, locked)
-  }, [id, locked, color, shade, key, tricks])
+  }, [id, locked, color, shade, key, tricks, dancing])
 
   return <canvas ref={ref} className={className} aria-hidden />
 }

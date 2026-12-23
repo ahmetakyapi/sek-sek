@@ -16,10 +16,13 @@ export interface HeadFrame {
   cy: number
   sx: number
   sy: number
-  /** yüz ekseni (iki gözün ortası), göz yarı aralığı ve uzak gözün dar kalma oranı (profilde ~0,5) */
+  /** yüz ekseni (iki gözün ortası), göz yarı aralığı ve uzak gözün dar kalma oranı (profilde ~0,35) */
   f: number
   e: number
   fw: number
+  /** burun ucu (palyaço ve geyik burnu oraya oturur) */
+  nx: number
+  ny: number
   /** ağzın orta noktası ve yarı genişliği, çene hattı ve alın (şapka kenarı) hattı (b, göz hattından aşağı +) */
   mx: number
   mw: number
@@ -35,9 +38,11 @@ export interface HeadFrame {
 }
 
 /** oyundaki karakterin başı (heroDraw drawHead: hx, hy) */
-export const heroHead = (hx: number, hy: number): HeadFrame => ({ cx: hx, cy: hy + 1.3, sx: 1, sy: 1, f: 9.3, e: 4.3, fw: 0.5, mx: 10.8, mw: 3.3, mouth: 8.7, chin: 12.7, brim: -13.3, crown: 1 })
+export const heroHead = (hx: number, hy: number): HeadFrame => ({ cx: hx, cy: hy + 1.3, sx: 1, sy: 1, f: 12, e: 3.6, fw: 0.35, nx: 18.4, ny: 3.3, mx: 14, mw: 2.4, mouth: 8.7, chin: 12.7, brim: -13.3, crown: 1 })
 /** oyundaki başın önden çerçevesi: portreyle aynı oranlar, gözler ve kafatası oyundaki ön yüzünkiyle örtüşür */
-export const heroHeadFront = (hx: number, hy: number): HeadFrame => ({ cx: hx, cy: hy + 1.3, sx: 1.2, sy: 1.2, f: 0.83, e: 4.83, fw: 1, mx: 0.83, mw: 3.2, mouth: 7.3, chin: 12.6, brim: -12.6, crown: 0.85 })
+export const heroHeadFront = (hx: number, hy: number): HeadFrame => ({ cx: hx, cy: hy + 1.3, sx: 1.2, sy: 1.2, f: 0.83, e: 4.83, fw: 1, nx: 0.83, ny: 4.2, mx: 0.83, mw: 3.2, mouth: 7.3, chin: 12.6, brim: -12.6, crown: 0.85 })
+/** uzak yanağın görünen payı: yandan yanak yüzün ardındadır, dönünce açılır */
+const cheekSeen = (H: HeadFrame) => Math.max(0, Math.min(1, (H.fw - 0.47) * 5))
 export interface Anim {
   t: number
   moving: boolean
@@ -900,6 +905,7 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
   const near = H.f - H.e
   const far = H.f + H.e
   const farR = (r: number) => r * H.fw
+  const farCheek = cheekSeen(H)
   switch (id) {
     case 'cicekboya': {
       // çiçek yanak boyası: iki yanakta beş yapraklı küçük çiçek, ortası sarı; yanında minik nokta
@@ -915,7 +921,7 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
         g.dot(a, b, r * 0.45, '#ffd84a')
       }
       flower(P ? near - 2.4 : near - 3, 6.6, P ? 1.5 : 1.8)
-      flower(P ? far + 0.6 : far + 3, 6.4, P ? 1.05 : 1.7)
+      if (farCheek) flower(P ? far + 0.6 : far + 3, 6.4, (P ? 1.05 : 1.7) * farCheek)
       g.dot(P ? near + 0.8 : near + 1, 8.6, 0.45, '#f2a8d0')
       return true
     }
@@ -924,10 +930,10 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       const P = H.f > 4
       const cloth = P
         ? () => {
-            g.m(H.f - 12, 2.2)
+            g.m(H.f - 16, 2.2)
             g.q(H.f - 2, 0.6, H.mx + 5.8, 3)
             g.q(H.mx + 6, H.mouth + 3, H.mx + 2.6, H.chin + 4.4)
-            g.q(H.f - 3, H.chin + 2.4, H.f - 11, H.chin + 1)
+            g.q(H.f - 3, H.chin + 2.4, H.f - 15, H.chin + 1)
           }
         : () => {
             g.m(-13.4, 2.4)
@@ -943,7 +949,7 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       cloth()
       c.closePath()
       c.clip()
-      if (P) g.st([H.f - 12, 3.6, H.f - 2, 2, H.mx + 6, 4.4], 1.1, '#e0aa3e', false)
+      if (P) g.st([H.f - 16, 3.6, H.f - 2, 2, H.mx + 6, 4.4], 1.1, '#e0aa3e', false)
       else g.st([-13.4, 3.8, 0, 1.8, 13.4, 3.8], 1.1, '#e0aa3e', false)
       // seyrek hardal benekler ve kumaşın kıvrımı (bandana gibi)
       const dots: [number, number][] = P ? [[H.f - 7, 7], [H.f - 1, 9.6], [H.f + 3, 6.4], [H.f - 4, 12]] : [[-8, 7], [-2.6, 9.4], [3, 7], [8, 8.6], [0, 13.4], [-5, 12.4], [5, 12.4]]
@@ -996,7 +1002,7 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       blob(c, () => heartPath(g, a1, b1, P ? 2 : 2.4), '#f2588e', { color: '#c83a6c', dx: -0.6, dy: -0.4 })
       g.dot(a1 - 0.8, b1 - 0.6, 0.45, GLOSS)
       const a2 = P ? far + 0.6 : far + 3
-      blob(c, () => heartPath(g, a2, b1 - 0.2, (P ? 1.4 : 2.2)), '#f2588e', { color: '#c83a6c', dx: -0.6, dy: -0.4 })
+      if (farCheek) blob(c, () => heartPath(g, a2, b1 - 0.2, (P ? 1.4 : 2.2) * farCheek), '#f2588e', { color: '#c83a6c', dx: -0.6, dy: -0.4 })
       g.dot(a1 + (P ? 3 : 3.8), b1 - 2.4, 0.5, '#fff6fa')
       g.dot(a1 - (P ? 3.2 : 3.6), b1 + 1.6, 0.4, '#ffd0e2')
       return true
@@ -1058,8 +1064,8 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
     case 'burun': {
       // palyaço burnu: burnun ucunda parlak kırmızı top
       const P = H.fw < 1
-      const a = P ? 12 : 2.9
-      const b = P ? 4.6 : 4.4
+      const a = H.nx
+      const b = H.ny
       const r = P ? 2.6 : 3
       blob(c, () => g.ell(a, b, r, r), '#e8322e', { color: '#a81e1e', dx: -0.9, dy: -0.8 })
       g.dot(a - r * 0.35, b - r * 0.4, r * 0.28, GLOSS)
@@ -1237,7 +1243,7 @@ export function drawFaceItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       const near0: [number, number][] = [[-3.2, 5.4], [-1.6, 6.6], [-0.2, 5.2], [-2.4, 4], [-4.4, 6.6], [1.2, 6.2]]
       const far0: [number, number][] = [[1.4, 5.2], [3, 6.4], [0.2, 6.6], [2.4, 4]]
       for (const [a, b] of near0) g.dot(near + a, b, 0.5, 'rgba(150,78,44,0.62)')
-      for (const [a, b] of far0) g.dot(far + a * H.fw, b, 0.45, 'rgba(150,78,44,0.55)')
+      if (farCheek) for (const [a, b] of far0) g.dot(far + a * H.fw, b, 0.45 * farCheek, 'rgba(150,78,44,0.55)')
       return true
     }
     case 'nazar': {
@@ -2751,8 +2757,8 @@ function faceNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
     }
     case 'geyikburun': {
       // parlayan geyik burnu: burnun ucunda kırmızı top, etrafında yumuşak kırmızı ışık halesi (saate bağlı nabız)
-      const a = P ? 12.4 : 2.9
-      const b = P ? 4.8 : 4.6
+      const a = H.nx
+      const b = H.ny
       const r = P ? 3 : 3.3
       const pulse = 0.7 + 0.3 * Math.sin(an.t * 3.2)
       const prev = c.globalAlpha
@@ -2775,7 +2781,8 @@ function faceNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
         g.dot(a + r * 1.2, b - r * 0.9, 0.35, '#f4faff')
       }
       snow(P ? near - 2.4 : near - 3, 6.4, P ? 1.8 : 2.1)
-      snow(P ? far + 0.4 : far + 3, 6.2, P ? 1.2 : 2.0)
+      const farCheek = cheekSeen(H)
+      if (farCheek) snow(P ? far + 0.4 : far + 3, 6.2, (P ? 1.2 : 2.0) * farCheek)
       return true
     }
     case 'venedik': {

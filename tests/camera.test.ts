@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/kamera-sahne'
-import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, stepCamera, spring, underPath } from '../game/camera'
+import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, spring, underPath } from '../game/camera'
 import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
 import { CONTEXTS, SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, reversals, settleWindow, type Frame } from '../scripts/kamera-iz'
@@ -1291,6 +1291,40 @@ describe('atlayış kadrajı: aşağı inmez, alttakini ve yukarıyı gösterir'
       const d = sceneDown(v, hz)
       expect(d.over, `${name} ${hz} Hz`).toBeLessThan(2)
       expect(d.fill * 16, `${name} ${hz} Hz dolgu`).toBeLessThan(v[1] * (1 - frameShape(v[0], v[1]).anchor) + 16)
+    }
+  })
+})
+
+describe('ters yerçekiminde kadraj', () => {
+  it('tavana geçerken yolcu ekranın kenarına savrulmaz, sonra üst çizgide durur; her Hz’de aynı', () => {
+    const ends = [60, 30, 240].map((hz) => {
+      const w = new World(ALL_LEVELS.find((l) => l.id === 'pisa')!)
+      w.player.x = 13 * 16
+      w.player.y = 20 * 16 - 14
+      const [vw, vh] = [400, 225]
+      const [x, y] = startCamera(w, vw, vh)
+      const cam: CamState = { x, y }
+      let acc = 0
+      let low = 1
+      let speed = 0
+      for (let i = 0; i < 1.9 * hz; i++) {
+        for (acc += 1 / hz; acc >= STEP - 1e-9; acc -= STEP) {
+          w.step(STEP, { ...emptyInput(), right: w.player.x < 22 * 16 })
+          observe(w, cam, vw)
+        }
+        const y0 = cam.y
+        stepCamera(w, cam, 1 / hz, vw, vh)
+        speed = Math.max(speed, Math.abs(cam.y - y0) * hz)
+        low = Math.min(low, (w.player.y + 7 - cam.y) / vh)
+      }
+      expect(w.player.inv && w.player.grounded).toBe(true)
+      expect(low).toBeGreaterThan(0.3)
+      expect(speed).toBeLessThan(400)
+      return (w.player.y + 7 - cam.y) / vh
+    })
+    for (const e of ends) {
+      expect(e).toBeLessThan(0.45)
+      expect(Math.abs(e - ends[0])).toBeLessThan(0.02)
     }
   })
 })

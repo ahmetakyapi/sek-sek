@@ -4,7 +4,7 @@ import { cityImage } from '@/game/paintings'
 import { IS_APP, remote, siteOrigin } from '@/lib/site'
 import { invalidateRanks } from '@/lib/listRanks'
 import { useEffect, useState } from 'react'
-import Portrait from '@/components/Portrait'
+import HeroMini from '@/components/HeroMini'
 import AuthForm from '@/components/AuthForm'
 import { ItemIcon } from '@/components/HudBits'
 import { Board } from '@/components/ScoreBoard'
@@ -227,10 +227,10 @@ export function LevelComplete({
           <div className="lc-hero-fade absolute inset-0" />
           <div className="kilim absolute inset-x-0 top-0" />
           <div className="relative flex items-center gap-4 short:gap-3">
-            <figure className="polaroid relative w-[78px] shrink-0 rotate-[-4deg] max-sm:hidden short:hidden wide:[@media(max-height:760px)]:hidden">
+            <figure className="polaroid relative w-[78px] shrink-0 rotate-[-4deg] max-sm:hidden short:hidden wide:[@media(max-height:760px)]:w-[72px] wide:[@media(max-height:760px)]:pb-1.5">
               <span className="tape" />
-              <Portrait id={heroId} scarf={scarfFor(scarfIdOf(save, heroId)).id === 'al' ? null : scarfFor(scarfIdOf(save, heroId))} accessory={kitOf(save, heroId)} className="w-full" />
-              <figcaption className="!text-[13px]">{heroName}</figcaption>
+              <HeroMini id={heroId} dancing scarf={scarfFor(scarfIdOf(save, heroId)).id === 'al' ? null : scarfFor(scarfIdOf(save, heroId))} kit={kitOf(save, heroId)} className="aspect-[5/7] w-full" />
+              <figcaption className="!text-[13px] wide:[@media(max-height:760px)]:hidden">{heroName}</figcaption>
             </figure>
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-baseline gap-x-2.5 [text-shadow:0_1px_0_#0e0d22]">

@@ -34,13 +34,13 @@ export function suggestOutfit(hero: Hero, worn: Kit, preview: Kit, owned: Record
 
 /* ── Mağaza gezintisi: üst kategoriler ve alt sekmeler ───────────────────────────────── */
 
-export type ShopTab = 'dolap' | 'setler' | 'vitrin' | 'yilbasi' | Slot | 'scarf' | 'hair' | 'skin' | 'colors' | 'expr' | 'stance'
+export type ShopTab = 'dolap' | 'setler' | 'vitrin' | 'yilbasi' | Slot | 'scarf' | 'hair' | 'skin' | 'colors' | 'expr' | 'stance' | 'dance'
 export type ShopCategory = 'featured' | 'kilik' | 'gorunum' | 'dolap'
 export const SHOP_CATEGORIES: readonly ShopCategory[] = ['featured', 'kilik', 'gorunum', 'dolap']
 const CATEGORY_TABS: Record<ShopCategory, readonly ShopTab[]> = {
   featured: ['setler', 'vitrin'],
   kilik: ['head', 'face', 'back', 'scarf'],
-  gorunum: ['hair', 'skin', 'colors', 'expr', 'stance'],
+  gorunum: ['hair', 'skin', 'colors', 'expr', 'stance', 'dance'],
   dolap: ['dolap'],
 }
 

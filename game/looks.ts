@@ -1,6 +1,6 @@
 /**
  * Görünüm özelleştirmesi (Mağaza): iki yolcunun (Uktun, Memo) her biri için saç stili ve rengi, ten, kıyafet rengi ve deseni,
- * göz rengi, yüz ifadesi, bekleme duruşu ve koşu tarzı. Hepsi yolcu başına kayıtlıdır (`save.looks[yolcu]`, `LookPrefs`);
+ * göz rengi, yüz ifadesi, bekleme duruşu, koşu tarzı ve dans. Hepsi yolcu başına kayıtlıdır (`save.looks[yolcu]`, `LookPrefs`);
  * kayıtta yoksa (ya da 'ozgun' / 'duz' ise) yolcunun kendi görünümü çizilir: eski kayıt bozulmaz.
  * Burası saf veridir (çizim yok): seçenekler, fiyatlar, sahiplik ve renk türetme. Çizimi heroDraw.ts (oyun, duruş,
  * portre); saç parçaları hairDraw.ts.
@@ -8,6 +8,7 @@
  */
 import type { Hero } from './accessories'
 import { CHARACTERS } from './characters'
+import type { DanceId } from './dances'
 
 /** yolcunun dolap havuzu (accessories.ts `poolOf` ile aynı; döngüsel içe aktarma olmasın diye burada da) */
 const poolOf = (hero: Hero) => CHARACTERS[hero].pool
@@ -34,9 +35,11 @@ export interface LookPrefs {
   st?: string
   /** koşu tarzı */
   rs?: string
+  /** dans (dances.ts) */
+  dn?: string
 }
 export type Axis = keyof LookPrefs
-export const AXES: readonly Axis[] = ['hs', 'hc', 'sk', 'oc', 'op', 'ey', 'ex', 'st', 'rs', 'bc']
+export const AXES: readonly Axis[] = ['hs', 'hc', 'sk', 'oc', 'op', 'ey', 'ex', 'st', 'rs', 'bc', 'dn']
 
 export interface LookOption {
   id: string
@@ -295,6 +298,10 @@ const NEW: Partial<LookOption> = { since: LOOKS_GROWTH_DAY }
 export const COLOR_DAY = '2026-12-19'
 const NEW_FOR_ALL = (was: 'uktun' | 'memo'): Partial<LookOption> => ({ since: LOOKS_GROWTH_DAY, wasFor: was })
 
+/** 23 Aralık 2026: danslar (dances.ts); biri herkesin, öbürleri parçayla */
+export const DANCE_DAY = '2026-12-23'
+const dance = (id: DanceId, name: string, nameEn: string, price: number) => opt(id, name, nameEn, price, { since: DANCE_DAY })
+
 /** eksenler ve seçenekler (sıra: seçicide görünen sıra) */
 export const LOOK_AXES: AxisDef[] = [
   {
@@ -438,6 +445,13 @@ export const LOOK_AXES: AxisDef[] = [
       opt('ozgun', 'Kendi Rengi', 'Original'),
       ...Object.keys(BOTTOM_COLORS).map((k, i) => opt(k, BOTTOM_NAMES[k][0], BOTTOM_NAMES[k][1], i < BOTTOM_FREE ? 0 : 1, { since: COLOR_DAY, swatch: BOTTOM_COLORS[k] })),
     ],
+  },
+  {
+    id: 'dn',
+    name: 'Dans',
+    nameEn: 'Dance',
+    base: 'ters',
+    options: [dance('ters', 'Ters Köşe', 'Side Swing', 0), dance('dalga', 'Kol Dalgası', 'Arm Wave', 3), dance('disko', 'Disko Parmağı', 'Disco Point', 3), dance('omuz', 'Omuz Silkme', 'Shoulder Pop', 3), dance('zipzip', 'Zıp Zıp', 'Jumping Jack', 2), dance('kasik', 'Kaşık Havası', 'Spoon Dance', 3), dance('tavuk', 'Tavuk Kanadı', 'Chicken Wings', 3), dance('robot', 'Robot', 'Robot', 4), dance('kayan', 'Diz Çek', 'Knee Lift', 3)],
   },
 ]
 

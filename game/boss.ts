@@ -39,7 +39,7 @@ import { T, type CityKey, type GameEvent } from './types'
  *           ters yöne bakar, basılınca dağılır. Üçü birden yorulur: gerçeğine bas
  *   squeeze Kıskaç: arenanın iki ucundan sırayla alçak ve yüksek ışık perdesi yürür: alçağın üstünden atla, yükseğin altından geç
  */
-export type BossMove = 'charge' | 'dive' | 'hop' | 'burrow' | 'throw' | 'sweep' | 'rain' | 'volley' | 'shield' | 'summon' | 'quake' | 'teleport' | 'lunge' | 'pull' | 'swipe' | 'crush' | 'decoy' | 'squeeze'
+export type BossMove = 'charge' | 'dive' | 'hop' | 'burrow' | 'throw' | 'sweep' | 'rain' | 'volley' | 'shield' | 'summon' | 'quake' | 'teleport' | 'lunge' | 'pull' | 'swipe' | 'crush' | 'decoy' | 'squeeze' | 'skip' | 'shadow' | 'snare' | 'rally'
 
 export interface BossDef {
   name: string
@@ -284,6 +284,8 @@ export interface Boss extends Box {
   twinTo?: readonly number[]
   /** dağılan sahteler (bit maskesi) */
   popped?: number
+  /** Gölgen (`shadow`): oyuncunun hamle başından beri izi, `shadowStep` arayla [orta x, ayak y, ...] (dizi yerinde değişmez) */
+  trail?: readonly number[]
   /** yalnız görünüm: son yere/duvara çarpıştan ve öfkelenme anından beri geçen süre (sn) */
   landT?: number
   rageT?: number
@@ -313,7 +315,7 @@ export const BOSS = {
   intro: 1.3,
   hurt: 0.9,
   /** yorgunluk süreleri (saniye): oyuncunun yanaşıp basması için pay */
-  tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0, lunge: 2.2, pull: 2.2, swipe: 2.0, crush: 2.2, decoy: 3.0, squeeze: 2.2 },
+  tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0, lunge: 2.2, pull: 2.2, swipe: 2.0, crush: 2.2, decoy: 3.0, squeeze: 2.2, skip: 2.2, shadow: 3.0, snare: 1.7, rally: 1.9 },
   /**
    * Kalkan (`shield`): açılırken `shieldWarn` sn işaret (boss havalanır, plaka yanar), sonra kalkan plakaya basılana dek açık kalır; boss bu
    * sürede `shieldGap` arayla gökten yağmur yollar (işaret `shieldMark`, sütunlar yerde belli, plakadan uzak). Tek plaka vardır
@@ -428,6 +430,62 @@ export const BOSS = {
   curtainLow: 12,
   curtainDuck: 24,
   curtainTop: 130,
+  /**
+   * Halat (`skip`): boss arenanın iki ucuna bağlı halatı çevirir. `skipWarn` sn işaret (halat başların üstüne kalkar), sonra halat
+   * `skipFirst` sn'de, ardından `skipGap` aralıklarla yeri süpürür: o an (±`skipHalf` sn) zeminin `skipH` px üstü yanar. Kaçacak yer
+   * yoktur, cevap ritimdir: her vuruşta zıpla. Aralık zıplamadan (~0,64 sn) hep uzundur.
+   */
+  skipWarn: 1.1,
+  skipFirst: 0.9,
+  skipGap: [[1.2], [1.15, 1.05], [1.1, 1.0, 0.92]] as readonly (readonly number[])[],
+  skipHalf: 0.07,
+  skipH: 8,
+  skipEnd: 0.3,
+  /**
+   * Gölgen (`shadow`): boss havalanır, oyuncunun izini `shadowDelay` sn geriden yürüyen bir gölge bırakır (`shadowWarn` sn işaret:
+   * gölge zararsız ve yerinde). `shadowTime` sn sürer, değmek yakar. İz yerde noktalarla görünür. Durma; dönünce gölgenin üstünden atla.
+   */
+  shadowWarn: 1.0,
+  shadowDelay: [1.2, 1.1, 0.95],
+  shadowTime: [3.0, 3.4, 4.0],
+  shadowStep: 1 / 30,
+  shadowW: 10,
+  shadowH: 12,
+  /**
+   * Kapan (`snare`): `snareWarn` sn işaretli iki yere `snareW` px'lik kapan kurar (değmek yakar), sonra oyuncuya sıçrar (`snareAim` sn
+   * halka, son `snareLock` sn kilitli; `snareLeap` sn havada). İnişte gövde ortası kapana `snareReach` px'ten yakınsa kapan boss'u yakalar:
+   * `snareHeld` sn yorgun. Hiç yakalanmazsa `snareLeaps` sıçrayıştan sonra kısa yorulur.
+   */
+  snareWarn: 1.0,
+  snareW: 24,
+  snareH: 7,
+  snareReach: 52,
+  snareAim: 0.8,
+  snareLock: 0.45,
+  snareLeap: 0.6,
+  snareArc: 54,
+  snareLeaps: [3, 3, 4],
+  snareHeld: 3.0,
+  snareLife: 30,
+  /**
+   * Ralli (`rally`): boss biraz çekilir (`rallyRoom` px, en çok `rallyBackoff` sn), yerden tek top yollar (`rallyWarn` işaret, sonrakiler
+   * `rallyChain`); top üstünden atlanır ya da dash ile geri sektirilir. Boss'a dönen top onu `rallyDazed` sn yorar; kademe 3 ilk dönüşü
+   * tutup (`rallyCatch` işaret) hızlı topla (`rallyFast`) karşılar, ikincisinde yorulur. Hiç sektirilmezse `rallyCount` toptan sonra yorulur.
+   */
+  rallyWarn: 0.8,
+  rallyChain: 0.55,
+  /** atış yönü işaretin son bu kadarında (sn) değişmez */
+  rallyLock: 0.35,
+  rallyCatch: 0.65,
+  rallyRoom: 120,
+  rallyBackoff: 0.9,
+  rallySpeed: [120, 140, 155],
+  rallyFast: 185,
+  rallyReturn: 300,
+  rallyCount: [2, 3, 3],
+  rallyGap: 0.9,
+  rallySize: 10,
+  rallyDazed: 2.8,
   /** AI: yakın/uzak sınırları (px), oyuncu bu kadar durunca "cezalandır", işaretin en çok uzama oranı */
   aiNear: 100,
   aiFar: 220,
@@ -526,7 +584,7 @@ function roll(b: Boss): number {
 
 export function makeBoss(def: BossDef, x: number, floor: number, min: number, max: number, rot = 0): Boss {
   const hx = Math.min(max, Math.max(min, x))
-  return { seed: seedFor(def, min, max, rot), bag: 0, picks: 0, idle: 0, rot, tellK: 1, since: 0, look: 0, lean: 0, px0: hx, def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0, readX: undefined, lockedAim: undefined, cols: undefined, twinFrom: undefined, twinTo: undefined, popped: 0, landT: undefined, rageT: undefined, span: undefined, shield: false, plates: 0, aux: 0, furious: false }
+  return { seed: seedFor(def, min, max, rot), bag: 0, picks: 0, idle: 0, rot, tellK: 1, since: 0, look: 0, lean: 0, px0: hx, def, x: hx, y: floor - def.h, w: def.w, h: def.h, hp: def.hp, state: 'sleep', move: def.moves[0], timer: 0, dir: -1, vx: 0, vy: 0, n: 0, tx: hx, t: 0, min, max, floor, hidden: def.moves[0] === 'burrow', home: { x: hx, y: floor - def.h }, still: 0, readX: undefined, lockedAim: undefined, cols: undefined, twinFrom: undefined, twinTo: undefined, trail: undefined, popped: 0, landT: undefined, rageT: undefined, span: undefined, shield: false, plates: 0, aux: 0, furious: false }
 }
 
 export function resetBoss(b: Boss) {
@@ -574,10 +632,10 @@ function shock(b: Boss, host: BossHost) {
 }
 
 /** menzil isteyen hamleler (uzakta tercih), yakın dövüş hamleleri (yakında tercih), duran oyuncuyu cezalandıranlar */
-const FAR_MOVES: ReadonlySet<BossMove> = new Set(['throw', 'rain', 'volley', 'pull', 'sweep', 'squeeze'])
-const NEAR_MOVES: ReadonlySet<BossMove> = new Set(['charge', 'hop', 'lunge', 'swipe', 'crush', 'burrow', 'dive', 'decoy'])
-const NEW_MOVES: ReadonlySet<BossMove> = new Set(['lunge', 'pull', 'swipe', 'crush', 'decoy', 'squeeze'])
-const PUNISH_MOVES: ReadonlySet<BossMove> = new Set(['rain', 'quake', 'volley', 'lunge', 'teleport', 'pull', 'squeeze'])
+const FAR_MOVES: ReadonlySet<BossMove> = new Set(['throw', 'rain', 'volley', 'pull', 'sweep', 'squeeze', 'skip', 'rally'])
+const NEAR_MOVES: ReadonlySet<BossMove> = new Set(['charge', 'hop', 'lunge', 'swipe', 'crush', 'burrow', 'dive', 'decoy', 'snare'])
+const NEW_MOVES: ReadonlySet<BossMove> = new Set(['lunge', 'pull', 'swipe', 'crush', 'decoy', 'squeeze', 'skip', 'shadow', 'snare', 'rally'])
+const PUNISH_MOVES: ReadonlySet<BossMove> = new Set(['rain', 'quake', 'volley', 'lunge', 'teleport', 'pull', 'squeeze', 'shadow'])
 
 /**
  * Sıradaki hamle (tohumlu, oyuncuya duyarlı). Dövüşün ilk hamlesi hep `moves[0]` (arena ona göre kurulur). Sonrası "torba":
@@ -651,6 +709,7 @@ function begin(b: Boss, host: BossHost) {
   b.still = 0
   b.readX = undefined
   b.lockedAim = b.cols = undefined
+  b.trail = undefined
   b.vx = 0
   b.vy = 0
   b.hidden = false
@@ -756,6 +815,24 @@ function begin(b: Boss, host: BossHost) {
       b.timer = BOSS.squeezeWarn
       squeezeSide(b, host)
       break
+    case 'skip':
+      b.state = 'warn'
+      b.timer = BOSS.skipWarn
+      break
+    case 'shadow':
+      b.state = 'warn'
+      b.timer = BOSS.shadowWarn
+      host.events.push({ type: 'bossFx', what: 'shadow', x: px, y: b.floor })
+      break
+    case 'snare':
+      b.state = 'warn'
+      b.timer = BOSS.snareWarn
+      b.cols = snareSpots(b)
+      break
+    case 'rally':
+      b.state = 'move'
+      b.timer = 0
+      break
   }
   // işaret yalnız uzar (en çok +%18): ritim tahmin edilemez ama işaret okunur kalır. Atış ve yürüyüş hamlelerinin
   // kendi işaretleri (yürüyüşten sonra) sabit kalır
@@ -847,6 +924,64 @@ function curtain(b: Boss, host: BossHost, i: number) {
   host.events.push({ type: 'bossFx', what: 'squeeze', x: c.x, y: b.floor })
 }
 
+/** `skip`: halatın yere değdiği anlar (saldırı başından sn) */
+export function skipBeats(b: Boss): number[] {
+  const out: number[] = [BOSS.skipFirst]
+  for (const g of BOSS.skipGap[b.def.tier - 1]) out.push(out[out.length - 1] + g)
+  return out
+}
+
+/** `skip`: halatın şu anki yüksekliği (0 yerde, 1 başların üstünde), iniyor mu ve kaç vuruş kaldı; işarette yukarıdadır */
+export function skipRope(b: Boss): { up: number; down: boolean; left: number; next: number } | null {
+  if (b.move !== 'skip' || (b.state !== 'warn' && b.state !== 'attack')) return null
+  const beats = skipBeats(b)
+  if (b.state === 'warn') return { up: 1, down: false, left: beats.length, next: b.timer + beats[0] }
+  const t = b.aux ?? 0
+  const i = beats.findIndex((x) => x >= t)
+  // son vuruştan sonra halat yarım tur kalkar ve biter
+  if (i < 0) return { up: (1 - Math.cos(Math.PI * Math.min(1, (t - beats[beats.length - 1]) / BOSS.skipEnd))) / 2, down: false, left: 0, next: Infinity }
+  // ilk tur tepeden başlar (yarım tur)
+  const u = i === 0 ? 0.5 + (0.5 * t) / beats[0] : (t - beats[i - 1]) / (beats[i] - beats[i - 1])
+  return { up: (1 - Math.cos(u * Math.PI * 2)) / 2, down: u >= 0.5, left: beats.length - i, next: beats[i] - t }
+}
+
+/** `shadow`: gölgenin şu anki yeri (orta x, ayak y) ve izdeki yeri (örnek no); hamle başında oyuncunun ilk yerinde bekler */
+export function bossShadow(b: Boss): { x: number; y: number; at: number } | null {
+  const tr = b.trail
+  if (b.move !== 'shadow' || !tr || tr.length < 2 || (b.state !== 'warn' && b.state !== 'attack')) return null
+  const last = tr.length / 2 - 1
+  const at = Math.min(last, Math.max(0, ((b.aux ?? 0) - BOSS.shadowDelay[b.def.tier - 1]) / BOSS.shadowStep))
+  const i = Math.floor(at)
+  const j = Math.min(last, i + 1)
+  const f = at - i
+  return { x: tr[i * 2] + (tr[j * 2] - tr[i * 2]) * f, y: tr[i * 2 + 1] + (tr[j * 2 + 1] - tr[i * 2 + 1]) * f, at }
+}
+
+/** `snare` kapanlarının yerleri (merkez x): arenanın iki yanında, duvardan ve birbirinden uzak */
+function snareSpots(b: Boss): number[] {
+  const w = b.max + b.w - b.min
+  return [b.min + w * 0.28, b.min + w * 0.72]
+}
+
+/** boss'un kendi kapanları (iki boss'lu arenada öbürününkine dokunmaz) */
+const clearTraps = (b: Boss, host: BossHost) => {
+  for (const q of host.projectiles) if (q.kind === 'trap' && b.cols?.some((c) => Math.abs(c - (q.x + q.w / 2)) < 1)) q.life = 0
+}
+
+/** `rally`: oyuncu topa dash ile girdi (sim çağırır): top hızla geri döner, artık oyuncuyu yakmaz */
+export function bounceOrb(q: Projectile, host: BossHost) {
+  q.kind = 'back'
+  q.vx = -Math.sign(q.vx || 1) * BOSS.rallyReturn
+  q.life = 3
+  host.events.push({ type: 'bossFx', what: 'rallyBack', x: q.x + q.w / 2, y: q.y + q.h / 2 })
+}
+
+/** hamle bitti: yorgunluk en az `secs` sn (kapana yakalanan, topu yiyen boss) */
+function daze(b: Boss, secs: number) {
+  tire(b)
+  b.timer = b.span = Math.max(b.timer, secs)
+}
+
 /** `swipe` savuruşunun boyu (px, kademeye göre; iki yana birden savuruş en kısa boyla: üstünden atlanır, kaçmak da yetişir) */
 export function swipeReach(b: Boss): number {
   return swipeDouble(b) ? BOSS.swipeReach[0] : BOSS.swipeReach[b.def.tier - 1]
@@ -894,6 +1029,14 @@ export function bossZone(b: Boss): { x: number; y: number; w: number; h: number 
   if (b.state !== 'attack') return null
   if (b.move === 'swipe') return swipeZone(b)
   if (b.move === 'pull' && b.n === 1) return biteZone(b)
+  if (b.move === 'skip') {
+    const t = b.aux ?? 0
+    return skipBeats(b).some((x) => Math.abs(x - t) <= BOSS.skipHalf) ? { x: b.min, y: b.floor - BOSS.skipH, w: b.max + b.w - b.min, h: BOSS.skipH } : null
+  }
+  if (b.move === 'shadow') {
+    const s = bossShadow(b)
+    return s && { x: s.x - BOSS.shadowW / 2, y: s.y - BOSS.shadowH, w: BOSS.shadowW, h: BOSS.shadowH }
+  }
   return null
 }
 
@@ -1059,6 +1202,8 @@ export function throwTargets(b: Boss, host: BossHost): { xs: number[]; low: bool
 export function bossCues(b: Boss, host: BossHost): number[] {
   if (b.move === 'teleport' && (b.state === 'warn' || (b.state === 'attack' && b.hidden))) return [b.tx + b.w / 2]
   if (b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')) return b.cols ?? []
+  // kapan: önce iki kapanın yeri, sonra sıçrayışın ineceği yer (havadayken de)
+  if (b.move === 'snare' && (b.state === 'warn' || b.state === 'attack')) return b.n === 0 ? (b.cols ?? []) : [b.tx + b.w / 2]
   if (b.state !== 'warn' || b.hidden) return []
   if (b.move === 'squeeze') return squeezeCurtains(b).map((c) => c.x)
   if (b.move === 'lunge') return [b.tx + b.w / 2]
@@ -1155,7 +1300,8 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       b.timer += dt
       return
   }
-  if (p.dead) return
+  // halat oyuncuya bağlı değildir: co-op'ta biri düşünce yere yapışıp kalmaz, eş ritmi sürdürür
+  if (p.dead && b.move !== 'skip') return
 
   switch (b.move) {
     case 'charge': {
@@ -1732,14 +1878,155 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       }
       break
     }
+    case 'skip': {
+      // halat arenayı baştan başa süpürür: yerin yandığı anlar `skipBeats`, bölge `bossZone`; ses vuruştan önce kabarır
+      if (b.state === 'warn') {
+        b.dir = pcx > bcx() ? 1 : -1
+        b.timer -= dt
+        if (b.timer <= 0) {
+          b.state = 'attack'
+          b.aux = 0
+        }
+        break
+      }
+      const t0 = b.aux ?? 0
+      const t1 = (b.aux = t0 + dt)
+      const beats = skipBeats(b)
+      for (const x of beats) if (t0 < x - 0.3 && t1 >= x - 0.3) host.events.push({ type: 'bossFx', what: 'skip', x: bcx(), y: b.floor })
+      b.n = beats.filter((x) => x <= t1).length
+      if (t1 >= beats[beats.length - 1] + BOSS.skipEnd) tire(b)
+      break
+    }
+    case 'shadow': {
+      // iz hamle başından yazılır; boss kuklacı gibi havada durur (yol açık kalır), bitince iner ve yorulur
+      const t0 = b.aux ?? 0
+      if (!b.trail || Math.floor(t0 / BOSS.shadowStep) >= b.trail.length / 2) b.trail = [...(b.trail ?? []), pcx, p.y + p.h]
+      b.aux = t0 + dt
+      b.y = Math.max(b.floor - BOSS.shieldHover - b.h, b.y - 220 * dt)
+      b.dir = (bossShadow(b)?.x ?? pcx) > bcx() ? 1 : -1
+      b.timer -= dt
+      if (b.timer > 0) break
+      if (b.state === 'warn') {
+        b.state = 'attack'
+        b.timer = BOSS.shadowTime[tier - 1]
+      } else tire(b, true)
+      break
+    }
+    case 'snare': {
+      // `n` 0: kapanlar kuruluyor; 1..: kaçıncı sıçrayış. Kapanın yanına çekilen boss yakalanır
+      if (b.state === 'warn') {
+        b.timer -= dt
+        if (b.n > 0 && b.timer > BOSS.snareLock) b.tx = clampX(b, ahead(b, host, tier > 2 ? 0.25 : 0) - b.w / 2)
+        b.dir = (b.n > 0 ? b.tx + b.w / 2 : pcx) > bcx() ? 1 : -1
+        if (b.timer > 0) break
+        if (b.n === 0) {
+          for (const c of b.cols ?? []) host.projectiles.push({ x: c - BOSS.snareW / 2, y: b.floor - BOSS.snareH, w: BOSS.snareW, h: BOSS.snareH, vx: 0, kind: 'trap', life: BOSS.snareLife })
+          host.events.push({ type: 'bossFx', what: 'snare', x: bcx(), y: b.floor })
+          b.n = 1
+          b.timer = BOSS.snareAim
+          b.tx = clampX(b, pcx - b.w / 2)
+          break
+        }
+        b.ox = b.x
+        b.state = 'attack'
+        b.timer = 0
+        b.aux = BOSS.snareLeap
+        host.events.push({ type: 'bossFx', what: 'lunge', x: bcx(), y: b.y })
+        break
+      }
+      b.timer += dt
+      const u = Math.min(1, b.timer / BOSS.snareLeap)
+      b.x = (b.ox ?? b.x) + (b.tx - (b.ox ?? b.x)) * u
+      b.y = b.floor - b.h - BOSS.snareArc * 4 * u * (1 - u)
+      if (u < 1) break
+      b.x = b.tx
+      b.y = b.floor - b.h
+      host.events.push({ type: 'bossSlam', x: bcx(), y: b.floor })
+      const trap = b.cols?.find((c) => Math.abs(c - bcx()) <= BOSS.snareReach)
+      if (trap !== undefined) {
+        clearTraps(b, host)
+        // yakalayan kapan yorgunluk boyunca çizilir (`cols` tek eleman)
+        b.cols = [trap]
+        host.events.push({ type: 'bossFx', what: 'snared', x: trap, y: b.floor })
+        daze(b, BOSS.snareHeld)
+      } else if (b.n >= BOSS.snareLeaps[tier - 1]) {
+        clearTraps(b, host)
+        b.cols = undefined
+        tire(b)
+      } else {
+        b.n++
+        b.state = 'warn'
+        b.timer = BOSS.snareAim
+      }
+      break
+    }
+    case 'rally': {
+      // `n` atılan top, `aux` 1: top tutuldu, sıradaki hızlı; 2: hızlı top atıldı
+      const orbs = host.projectiles.filter((q) => (q.kind === 'orb' || q.kind === 'back') && (q.life ?? 1) > 0)
+      if (b.state === 'move') {
+        // oyuncuya yer açar: geri çekilir (üstüne yürümez), duvara dayanınca ya da süre dolunca atar
+        b.dir = pcx > bcx() ? 1 : -1
+        b.timer += dt
+        if (Math.abs(pcx - bcx()) < BOSS.rallyRoom) b.x = clampX(b, b.x - b.dir * 80 * k * dt)
+        if (Math.abs(pcx - bcx()) >= BOSS.rallyRoom || b.x <= b.min || b.x >= b.max || b.timer >= BOSS.rallyBackoff) {
+          b.state = 'warn'
+          b.timer = BOSS.rallyWarn
+        }
+        break
+      }
+      if (b.state === 'warn') {
+        if (b.timer > BOSS.rallyLock) b.dir = pcx > bcx() ? 1 : -1
+        b.timer -= dt
+        if (b.timer > 0) break
+        const s = BOSS.rallySize
+        const fast = b.aux === 1
+        const v = fast ? BOSS.rallyFast : BOSS.rallySpeed[tier - 1]
+        const x = b.dir > 0 ? b.x + b.w : b.x - s
+        host.projectiles.push({ x, y: b.floor - s - 3, w: s, h: s, vx: b.dir * v, kind: 'orb', life: Math.max(0.1, (b.dir > 0 ? b.max + b.w - x - s : x - b.min) / v) })
+        host.events.push({ type: 'bossFx', what: 'rally', x: x + s / 2, y: b.floor - 8 })
+        if (fast) b.aux = 2
+        else b.n++
+        b.state = 'attack'
+        b.timer = 0
+        break
+      }
+      b.timer += dt
+      const home = orbs.find((q) => q.kind === 'back' && q.x + q.w > b.x && q.x < b.x + b.w)
+      if (home) {
+        home.life = 0
+        host.events.push({ type: 'thud', x: home.x + home.w / 2, y: b.floor })
+        if (tier === 3 && !b.aux) {
+          b.aux = 1
+          b.state = 'warn'
+          b.timer = BOSS.rallyCatch
+        } else {
+          for (const q of orbs) q.life = 0
+          daze(b, BOSS.rallyDazed)
+        }
+        break
+      }
+      // top oyuncuyu geçene (ya da duvarda sönene) dek yenisi gelmez: aynı anda tek top
+      const live = orbs.some((q) => q.kind === 'back' || (pcx - (q.x + q.w / 2)) * Math.sign(q.vx) > -20)
+      if (live || b.timer < BOSS.rallyGap) break
+      if (b.n >= BOSS.rallyCount[tier - 1]) {
+        for (const q of orbs) q.life = 0
+        tire(b)
+      } else {
+        b.state = 'warn'
+        b.timer = BOSS.rallyChain
+      }
+      break
+    }
   }
 }
 
 /** Oyuncuyla temas: 'hit' boss can kaybetti (oyuncu sektirilir), 'kill' oyuncu yandı, null temas yok. */
 export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   const p = host.player
-  // kalkan kurulurken boss yerden yükselir: o sırada gövdesi zararsızdır (az önce üstüne basılan oyuncu yanında kalabilir)
-  if (b.shield && b.state === 'warn' && b.y > b.floor - b.h - 70) return null
+  // kalkan kurulurken (ve gölgeyi bırakırken) boss yerden yükselir: o sırada gövdesi zararsızdır (az önce üstüne basılan oyuncu yanında kalabilir)
+  if ((b.shield || b.move === 'shadow') && b.state === 'warn' && b.y > b.floor - b.h - 70) return null
+  // kapan: boss oyuncunun dibine iner; nişan alırken gövdesi zararsızdır, yalnız sıçrayış ve kapanlar yakar
+  if (b.move === 'snare' && b.state === 'warn') return null
   if (b.hidden || b.state === 'sleep' || b.state === 'intro' || b.state === 'hurt' || b.state === 'down') return null
   const z = bossZone(b)
   if (z && p.x + 1 < z.x + z.w && p.x + p.w - 1 > z.x && p.y + 1 < z.y + z.h && p.y + p.h - 1 > z.y) return 'kill'

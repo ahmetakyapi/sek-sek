@@ -17,6 +17,7 @@
 import { LEVELS } from '@/game/levels'
 import type { CityKey, LevelDef, Npc } from '@/game/types'
 import { chimeProblem } from '@/game/chimes'
+import { sporProblem } from '@/game/spor'
 import { isRude } from './communityMaps'
 
 export const ROWS = 24
@@ -62,6 +63,8 @@ export const SYMBOLS = [
   'é', 'É', 'ß', 'Š', 'ø',
   // hâl kapıları (ters yerçekimi, boy, kırmızı ve mavi kutup), fare deliği, yaprak, mıknatıs taşları, yankı plakası ve kapısı, kum saati, hafıza taşları (22 Aralık 2026)
   'à', 'ò', 'í', 'Í', 'ó', 'Ó', 'ì', 'Ì', 'á', 'Á', 'ô', 'ê', 'Ê',
+  // çözülen köprü, jimnastik çubuğu, havuz (üst, dip), vana (inik, dolu), şamandıra, devrilen sütun; top, pota (sabit, raylı), skor tabelası, spor kapısı (23 Aralık 2026)
+  'õ', '°', 'ù', 'Ù', 'ý', 'Ý', 'ÿ', 'þ', 'å', 'ã', 'Ã', 'Å', 'Ð',
 ] as const
 /**
  * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,
@@ -158,7 +161,8 @@ export function validateMap(map: string[]): string | null {
   for (const d of '123') if (count(d) !== 0 && count(d) !== 2) return 'Her ışınlanma kapısının bir eşi olmalı: aynı rakamdan tam iki kapı.'
   if (count('5') > 1) return 'Haritada yalnız bir hazine sandığı olabilir.'
   if (count('5') && !count('K')) return 'Hazine sandığı var ama anahtar yok.'
-  return chimeProblem(map)
+  if (count('ý') + count('Ý') && !(count('ù') + count('Ù') + count('ÿ'))) return 'Vana var ama yöneteceği bir havuz yok.'
+  return chimeProblem(map) ?? sporProblem(map)
 }
 
 function toB64url(bytes: number[]): string {

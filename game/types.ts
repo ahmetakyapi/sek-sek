@@ -212,6 +212,26 @@ export type GameEvent =
   | { type: 'timeWarn' }
   | { type: 'timeGo' }
   | { type: 'memory'; real: boolean; x: number; y: number }
+  /** halat köprü çözülmeye başladı (basılan uç) / bir kalas koptu */
+  | { type: 'ropeCreak'; x: number; y: number }
+  | { type: 'ropeSnap'; x: number; y: number }
+  /** jimnastik çubuğuna tutunuldu / çubuktan fırlandı */
+  | { type: 'barGrab'; x: number; y: number }
+  | { type: 'barLaunch'; x: number; y: number }
+  /** vana çevrildi (up: havuz doluyor) */
+  | { type: 'valve'; x: number; y: number; up: boolean }
+  /** sütun çatırdadı / yattı (rest: kalıcı köprü oldu) / geri doğruluyor */
+  | { type: 'pillarCrack'; x: number; y: number }
+  | { type: 'pillarFall'; x: number; y: number; rest: boolean }
+  | { type: 'pillarBack'; x: number; y: number }
+  /** spor sınavı (spor.ts): top alındı, sektirildi, atıldı, yere/duvara değdi, çembere/panoya değdi, sayı (left: kalan hedef), kapı açıldı */
+  | { type: 'ballPick'; x: number; y: number }
+  | { type: 'ballDribble'; x: number; y: number }
+  | { type: 'ballThrow'; x: number; y: number }
+  | { type: 'ballBounce'; x: number; y: number; power: number }
+  | { type: 'ballRim'; x: number; y: number }
+  | { type: 'ballScore'; x: number; y: number; left: number }
+  | { type: 'sportDone'; x: number; y: number }
   | { type: 'breathIn' }
   | { type: 'breathOut' }
   | { type: 'freeze' }
@@ -238,7 +258,7 @@ export type GameEvent =
   | { type: 'bossRage'; x: number; y: number }
   | { type: 'bossDown'; x: number; y: number }
   /** yeni hamlelerin ve öfke evresinin genel efektleri (18 Aralık 2026) */
-  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury' | 'lunge' | 'pull' | 'swipe' | 'crush' | 'decoy' | 'decoyPop' | 'squeeze'; x: number; y: number }
+  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury' | 'lunge' | 'pull' | 'swipe' | 'crush' | 'decoy' | 'decoyPop' | 'squeeze' | 'skip' | 'shadow' | 'snare' | 'snared' | 'rally' | 'rallyBack'; x: number; y: number }
   /** gelgit birazdan değişecek: su yükselecek ya da çekilecek */
   | { type: 'tideUp' }
   | { type: 'tideDown' }

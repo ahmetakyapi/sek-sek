@@ -13,7 +13,7 @@ import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { World, restore, snapshot, type Snapshot } from '../game/sim'
 import { T } from '../game/types'
 import { closure, stageOfIndex, type Item } from './respawn-kapanis'
-import { solve } from './solver'
+import { solve, stateSpots } from './solver'
 
 interface Spot extends Item {
   snap: Snapshot | null
@@ -25,7 +25,7 @@ let failed = false
 const only = process.argv[2]
 const budget = Number(process.env.BUDGET ?? 9000)
 // a level without plates or a key has one state per flag: stop at the first arrival; otherwise keep collecting other states
-const extraOf = (w: World) => (process.env.EXTRA !== undefined ? Number(process.env.EXTRA) : w.plates.length || w.keyBox ? 150 : 0)
+const extraOf = (w: World) => (process.env.EXTRA !== undefined ? Number(process.env.EXTRA) : w.plates.length || w.keyBox || stateSpots(w).length ? 150 : 0)
 for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   const t0 = Date.now()
   const w0 = new World(level)
@@ -35,7 +35,7 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   const before = w0.warp ? w0.checkpoints.filter((c) => c.x < w0.warp!.x).length : cpCount
   const exitStage = cpCount + 2
   const flagOf = (stage: number) => (stage > before + 1 ? stage - 1 : stage)
-  const label = (s: Spot) => `${s.stage === before + 1 ? 'meydan varışı' : `bayrak ${flagOf(s.stage)}`} (düğme ${s.switchOn ? 'açık' : 'kapalı'}, anahtar ${s.hasKey ? 'var' : 'yok'})`
+  const label = (s: Spot) => `${s.stage === before + 1 ? 'meydan varışı' : `bayrak ${flagOf(s.stage)}`} (düğme ${s.switchOn ? 'açık' : 'kapalı'}, anahtar ${s.hasKey ? 'var' : 'yok'}${s.id.length > 4 ? `, düzenek ${s.id.slice(4)}` : ''})`
   const start: Spot = { stage: 0, id: 'start', snap: null, switchOn: false, hasKey: false }
   const respawned = (item: Spot): Snapshot | undefined => {
     if (!item.snap) return undefined
@@ -45,7 +45,7 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
     w.respawn()
     return snapshot(w)
   }
-  const toSpot = (a: { index: number; switchOn: boolean; hasKey: boolean; snap: Snapshot }): Spot => ({ stage: stageOfIndex(a.index, before), id: `${+a.switchOn}${+a.hasKey}${+a.snap.chestOpen}${+a.snap.doorOpen}`, snap: a.snap, switchOn: a.switchOn, hasKey: a.hasKey })
+  const toSpot = (a: { index: number; switchOn: boolean; hasKey: boolean; mark: string; snap: Snapshot }): Spot => ({ stage: stageOfIndex(a.index, before), id: `${+a.switchOn}${+a.hasKey}${+a.snap.chestOpen}${+a.snap.doorOpen}${a.mark}`, snap: a.snap, switchOn: a.switchOn, hasKey: a.hasKey })
   // a flag the first-found paths skip (a side perch): aimed search from the items before it, at most 3 tries
   const rescue = (stage: number, from: Spot[]): Spot[] => {
     const index = stage <= before ? stage - 1 : stage - 2

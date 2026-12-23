@@ -71,6 +71,14 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
       // ters yerçekimi: kapının 60 sütun yakınındaki her tavan altı da zemindir
       if (solid(x, y) && !solid(x, y + 1) && flips.some((f) => Math.abs(f - x) <= 60)) for (let k = 2; k <= 4; k++) tops.push({ x0: x * T, x1: x * T + T, y: (y + k) * T })
     }
+  // çözülen köprü, jimnastik çubuğu (tutunanın ayağı), havuzun iki seviyesi ve şamandıra, devrilen sütunun yattığı satır
+  const d = w.duzenek
+  if (d) {
+    for (const b of d.bridges) tops.push({ x0: b.x0 * T, x1: (b.x1 + 1) * T, y: b.ty * T })
+    for (const b of d.bars) tops.push({ x0: b.x - T, x1: b.x + T, y: b.y + 2 * T })
+    for (const q of d.pools) for (let y = q.top; y <= q.bottom; y += T) tops.push({ x0: q.x0 * T, x1: (q.x1 + 1) * T, y })
+    for (const q of d.pillars) tops.push({ x0: (q.tx - q.n) * T, x1: (q.tx + q.n + 1) * T, y: q.ty * T }, { x0: q.tx * T, x1: q.tx * T + T, y: (q.ty - q.n + 1) * T })
+  }
   // sandık: itildiği sırada üstüne çıkılır (başladığı satırda birkaç karo öteye gidebilir)
   for (const k of w.crates) tops.push({ x0: k.x - 6 * T, x1: k.x + 7 * T, y: k.y })
 

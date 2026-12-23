@@ -27,6 +27,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chimeProblem } from '../game/chimes'
+import { sporProblem } from '../game/spor'
 import { ALL_LEVELS, chunk } from '../game/levels'
 import { ONEWAY, World } from '../game/sim'
 import type { LevelDef } from '../game/types'
@@ -83,6 +84,13 @@ export function lint(l: LevelDef, starts: number[] = [0]): Finding[] {
   if (bells) {
     const y = map.findIndex((r) => /[øßŠ]/.test(r))
     add('hata', 'can-sirasi', map[y].search(/[øßŠ]/), y, bells)
+  }
+
+  // spor sınavı: tabelasız top ya da pota, kapısız tabela
+  const spor = sporProblem(map)
+  if (spor) {
+    const y = map.findIndex((r) => /[åãÃÅÐ]/.test(r))
+    add('hata', 'spor-sinavi', map[y].search(/[åãÃÅÐ]/), y, spor)
   }
 
   // flags

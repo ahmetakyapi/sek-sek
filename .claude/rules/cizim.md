@@ -221,11 +221,17 @@ paths:
   Beklerken gövde üç çeyreğe yarı döner (`REST_YAW`). Mağaza döner sahnesi de `drawHero` `yaw`'ını kullanır; `heroTurn.ts` yalnız arka görünüşü (`drawHeroRear`) çizer.
   **Önden yüz yandaki yüzdür (22 Aralık 2026, kullanıcı: "ön profili de bu yan görsel kaliteye çekelim", "özellikle yüzü").** Göz, kaş, burun, ağız ve allık
   tek çizimdir, dönüşte yalnız yer değiştirir; saç, sakal, yaka ve bot yan ile ön anahtar arasında dönüşür (`tests/facing.test.ts` iki anahtarı da ister).
+  **Sert yan profil çizilmez (23 Aralık 2026, kullanıcı: "burunlar çok kötü", "çok uzun olmuş", "bunlar çok kötü olmuş").** Gövde yandan
+  yürürken de baş en az `FACE_MIN` (0,4) kadar oyuncuya dönüktür: iki göz, yuvarlak yanak, küçük burun hep görünür. Alın, dudak ve çene girintili
+  gerçekçi profil iki kez denendi, bu sevimli kafada ağzı öne çıkmış bir yüz verdi; geri getirme. Yüz hattı yuvarlak ve tektir (`FACE_SIDE`), burun
+  o hattın en çok 3 birimlik payıdır (`NOSES`; kılıkta `nose`). Gözlerin yeri `nearEyeX` / `farEyeX`tedir; kaş, gözlük, yüz parçası
+  (`HeadFrame.f/e/nx/ny`) ve ağız onları izler, sayı elle yazılmaz.
+  Kulak (`ear`) saçtan önce çizilir, saç biçimleri kulağın üstünde kemer bırakır; uzak kulak kafatasından önce çizilip yanağın ardından doğar.
   Gerçekçi iris, dişli ağız, dolgun dudak, sivri çene yok. Ölçü yan ile önün birlikte bakılmasıdır (22 Aralık 2026, kullanıcı: "yan ve ön profiller
   daha kusursuz olsun"): yeni saç, kılık ya da uzuv yandan, üç çeyrekten ve önden, 900 px boyda yan yana konup bakılır.
 - **Figür işçiliği (22 Aralık 2026, `heroDraw.ts`).** Boyun gövdeden önce çizilir, dibi atkının (`WRAP`, `WRAP_TOP`) ya da yakanın içinde kalır
   (`drawNeck`). Kol ve bacak `limb` ile tek kumaştır: kökte hat yoktur (yandan hat koltuk altından incelerek başlar, önden hat boyundan
-  yana gider, omuz başında döner ve kol düz iner: `shoulderArc`; tek eğriyle inerse kollar parantez gibi okunur), paça bota tek hacimde iner. El `drawHand` (sırt, üç parmak, ayrı baş parmak). Yandan alın, küçük burun, dudak ve çene
+  yana gider, omuz başında döner ve kol düz iner: `shoulderArc`; tek eğriyle inerse kollar parantez gibi okunur), paça bota tek hacimde iner. El `drawHand` (sırt, üç parmak, ayrı baş parmak). Alın, küçük burun ve yuvarlak çene
   kafatasının kendi hattındadır (`SKULL`). Koyu dolgunun kenar ışığı figürde kendi açık tonudur (`rimOf`; `setFigure`, boss ve
   düşman ılık ışığını korur). Desenli ceketin kolu da desenlidir (`sleevePattern`, kolun ekseninde).
   İç çizgi `fine` iki ucu incelen fırça izidir; kenardan kenara düz şerit ve kesik dikiş `band` ile çizilir. 110 px altında iç hatlar atlanır (`lod`).

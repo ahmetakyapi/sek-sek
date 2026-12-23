@@ -119,3 +119,13 @@ Alt Rengi (`bc`) yan yana, Hazır Kombinler (`COLOR_PRESETS`, ayrı satılmaz, `
 Set Parçası), önizleme sahnesinde spot ışığı, Yakın/Tam Boy, Karşılaştır yan yana önce-sonra; Yılbaşı sezonunda sahnede hafif kar (`ShopBackdrop festive`, yalnız CSS, hareket azaltmada durgun).
 İlk açılışta bir kez 3 adımlık ipucu (`localStorage seksek:shopGuide`). Satın alma sesi mevcut `collect` olayıdır (`Game.tsx` `buyChime`). Ekran turu: `dukkan-*` senaryoları;
 Yılbaşı için `NOW=2026-12-23T12:00:00+03:00`.
+
+## Danslar (23 Aralık 2026)
+
+- Görünüm ekseni `dn` (`looks.ts`), hareket `game/dances.ts`: 116 vuruş/dk, 16 vuruşluk döngü. Dans yalnız hedef yazar (kalça, ayak, el); eklemler
+  ters kinematikle bulunur ve `Pose.front` ile **önden** çizilir. Yeni dans: `DANCE_IDS` + `choreo` + `MOMENT` + `looks.ts` seçeneği + TR/EN.
+- Kol `arm(m, i, açı, uzaklık, dirsek)` ile konur; el omuza `ARM_MIN`den çok yaklaşmaz. Yaklaşınca kol halkaya döner (kullanıcı: "kollar çok
+  kötü"). Dirsek dışa bakar, kol yüzün önünden geçmez. Yan değiştiren hamle eski yanın son değerinden karışır, sıfırdan başlamaz.
+- Kanıt `tests/dances.test.ts` (sıçrama, ayak kayması, kol katlanması, döngü kapanışı) ve büyük boy film şeridi: Memo ile en az 450 px, bir de arkadan.
+- Nerede: Mağaza > Görünüm > Dans, oyunda B ya da şehir kartına dokunma (kıpırdayınca biter), uzun bekleme, bölüm sonu kartı.
+- Set seçilince sağ sütun kaymaz: eylem satırı, fiyat satırı ve set parçaları yerini her durumda korur; koşullu satır ekleme.

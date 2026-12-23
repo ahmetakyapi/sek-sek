@@ -8,7 +8,7 @@
  * hale (şehir rengi ne olursa olsun tehlike kırmızısı halka: düşmandaki kırmızı haleyle aynı dil) ve çekirdek (hacimli, dönen
  * ayrıntı). Yerdeki hedefte dıştan içe daralan halka "buraya düşecek" der; yağmur sütununda aşağı akan oklar.
  */
-import { BOSS, airFor, platePoints, squeezeCurtains, swipeReach, type Boss } from './boss'
+import { BOSS, airFor, bossShadow, platePoints, skipRope, squeezeCurtains, swipeReach, type Boss } from './boss'
 import { cbc } from './colorBlind'
 import type { Projectile } from './sim'
 import type { CityKey } from './types'
@@ -362,6 +362,366 @@ function curtainAt(c: Ctx, x: number, fy: number, sc: number, t: number, low: bo
   }
 }
 
+/** `skip` halatının bir yanı: elden kazığa, ortası `apex` yüksekliğine sarkan (yerde yatınca zemine kırpılan) yay */
+function ropePath(c: Ctx, hx: number, hy: number, ex: number, ey: number, apex: number, fy: number, t: number, sc: number) {
+  c.beginPath()
+  for (let i = 0; i <= 18; i++) {
+    // uçlarda sık, ortada seyrek: dik dönüş yumuşak çizilir
+    const u = (1 - Math.cos((Math.PI * i) / 18)) / 2
+    const belly = Math.pow(Math.sin(Math.PI * u), 0.55)
+    const y = (hy + (ey - hy) * u) * (1 - belly) + apex * belly + Math.sin(t * 19 + i * 0.9) * 0.5 * sc * belly
+    const x = hx + (ex - hx) * u
+    if (i) c.lineTo(x, Math.min(fy, y))
+    else c.moveTo(x, Math.min(fy, y))
+  }
+}
+
+/**
+ * Halat (`skip`): iki uçta kazık, boss'un elinden iki yana dönen kalın örgü halat. Yukarı kalkarken arkada ve soluk (zararsız),
+ * inerken önde, kalın ve kırmızı hatlı; zemin bandı halat yaklaştıkça dolar, üstündeki yukarı oklar "zıpla" der (renksiz de okunur).
+ */
+function skipAt(c: Ctx, b: Boss, X: (x: number) => number, Y: (y: number) => number, sc: number, t: number, front: boolean) {
+  const r = skipRope(b)
+  if (!r) return
+  const red = cbc('#e5484d')
+  const warn = b.state === 'warn'
+  const fy = Y(b.floor - 1)
+  const lift = warn ? Math.min(1, (1 - b.timer / BOSS.skipWarn) * 1.6) : 1
+  const heat = r.down ? Math.pow(1 - r.up, 1.6) : 0
+  const l = b.min + 3
+  const h = b.max + b.w - 3
+  c.lineCap = 'round'
+  if (!front) {
+    // kazıklar: ucu halkalı kısa direk
+    for (const x of [l, h]) {
+      c.fillStyle = '#7a5636'
+      c.strokeStyle = '#3a2418'
+      c.lineWidth = Math.max(1, sc * 0.7)
+      c.beginPath()
+      c.roundRect(X(x) - 2 * sc, Y(b.floor - 19), 4 * sc, 19 * sc, 1.4 * sc)
+      c.fill()
+      c.stroke()
+      c.fillStyle = 'rgba(255,232,190,0.45)'
+      c.fillRect(X(x) - 1.3 * sc, Y(b.floor - 17), 1 * sc, 14 * sc)
+      c.strokeStyle = '#f0c860'
+      c.lineWidth = Math.max(1.5, sc * 1.1)
+      c.beginPath()
+      c.arc(X(x), Y(b.floor - 19), 2.4 * sc, 0, Math.PI * 2)
+      c.stroke()
+    }
+    // yanacak zemin bandı: baştan başa, halat indikçe dolar
+    const band = warn ? 0 : 0.08 + 0.5 * heat
+    c.fillStyle = rgba(red, band)
+    c.fillRect(X(b.min), Y(b.floor - BOSS.skipH), (b.max + b.w - b.min) * sc, BOSS.skipH * sc)
+    c.fillStyle = rgba('#fff0c8', warn ? 0.35 : 0.15 + 0.6 * heat)
+    c.fillRect(X(b.min), Y(b.floor - BOSS.skipH), (b.max + b.w - b.min) * sc, Math.max(1, 0.8 * sc))
+    if (warn || heat > 0.12) {
+      // yukarı oklar: şimdi zıpla
+      const a = warn ? 0.55 : Math.min(1, 0.35 + heat)
+      const rise = warn ? 2 * Math.sin(t * 9) : 6 * heat
+      for (const [w, col] of [[2.4, '#3a1a20'], [1.2, '#fff4dc']] as const) {
+        c.strokeStyle = rgba(col, a)
+        c.lineWidth = Math.max(1, sc * w)
+        c.beginPath()
+        for (let x = b.min + 24; x < b.max + b.w - 12; x += 44) {
+          if (Math.abs(x - (b.x + b.w / 2)) < b.w / 2 + 8) continue
+          const y = Y(b.floor - 14 - rise)
+          c.moveTo(X(x - 3.4), y)
+          c.lineTo(X(x), y - 3.4 * sc)
+          c.lineTo(X(x + 3.4), y)
+        }
+        c.stroke()
+      }
+    }
+  }
+  // iniyorsa önde, kalkıyorsa arkada
+  if (front !== (warn || r.down)) return
+  c.save()
+  // işarette soluk ve kırmızısız: henüz yakmaz
+  if (warn) c.globalAlpha *= 0.45 + 0.35 * lift
+  const apex = Y(b.floor - 74 * r.up * lift - (1 - lift) * 14)
+  const hy = Y(b.y + b.h * 0.42)
+  const near = r.down ? 1 + 0.5 * heat : warn ? 1 : 0.8
+  for (const [hx, ex] of [[b.x + 2, l], [b.x + b.w - 2, h]]) {
+    if (Math.abs(hx - ex) < 14) continue
+    const layers: [number, string][] = [
+      [5.2 * near, rgba(red, warn ? 0 : r.down ? 0.35 + 0.6 * heat : 0.12)],
+      [3.5 * near, '#5a3418'],
+      [2.3 * near, r.down || warn ? '#e8b868' : '#b08a58'],
+    ]
+    for (const [w, col] of layers) {
+      c.strokeStyle = col
+      c.lineWidth = Math.max(1, sc * w)
+      ropePath(c, X(hx), hy, X(ex), Y(b.floor - 19), apex, fy, t, sc)
+      c.stroke()
+    }
+    // örgü: açık kısa çizgiler halat boyunca
+    c.strokeStyle = 'rgba(255,244,214,0.85)'
+    c.lineWidth = Math.max(1, sc * 1 * near)
+    c.setLineDash([1.6 * sc, 4 * sc])
+    ropePath(c, X(hx), hy - 0.4 * sc, X(ex), Y(b.floor - 19.4), apex - 0.4 * sc, fy, t, sc)
+    c.stroke()
+    c.setLineDash([])
+  }
+  c.restore()
+  // kaç vuruş kaldığı: boss'un üstünde noktalar
+  for (let i = 0; i < r.left; i++) {
+    c.fillStyle = '#fff4dc'
+    c.strokeStyle = 'rgba(58,26,32,0.85)'
+    c.lineWidth = Math.max(1, sc * 0.6)
+    c.beginPath()
+    c.arc(X(b.x + b.w / 2 + (i - (r.left - 1) / 2) * 6), Y(b.y - 12), 1.9 * sc, 0, Math.PI * 2)
+    c.fill()
+    c.stroke()
+  }
+}
+
+/**
+ * Gölgen (`shadow`): oyuncunun izini yürüyen mor duman silüet; ardında duman, önünde gideceği yol noktalarla. İşarette yarı saydam ve
+ * kesik çizgilidir, saldırıda dolu ve kırmızı hatlıdır; boss'tan gölgeye kukla ipleri iner.
+ */
+function shadowAt(c: Ctx, b: Boss, X: (x: number) => number, Y: (y: number) => number, sc: number, t: number) {
+  const s = bossShadow(b)
+  const tr = b.trail
+  if (!s || !tr) return
+  const red = cbc('#e5484d')
+  const live = b.state === 'attack'
+  const n = tr.length / 2
+  // yürüyeceği yol: gölgeden oyuncuya, uca doğru solan noktalar
+  for (let i = Math.ceil(s.at / 3) * 3; i < n; i += 3) {
+    const u = (i - s.at) / Math.max(1, n - s.at)
+    c.fillStyle = rgba(live ? red : '#e8dcff', 0.75 - 0.45 * u)
+    c.beginPath()
+    c.arc(X(tr[i * 2]), Y(tr[i * 2 + 1] - 6), (1.5 - 0.6 * u) * sc, 0, Math.PI * 2)
+    c.fill()
+  }
+  const back = Math.max(0, Math.floor(s.at) - 3)
+  const d = s.x >= tr[back * 2] ? 1 : -1
+  const run = live && Math.abs(s.x - tr[back * 2]) > 2
+  // kukla ipleri
+  c.strokeStyle = 'rgba(214,196,255,0.5)'
+  c.lineWidth = Math.max(1, sc * 0.5)
+  c.beginPath()
+  for (const o of [-4, 4]) {
+    c.moveTo(X(b.x + b.w / 2 + o * 2), Y(b.y + b.h))
+    c.quadraticCurveTo(X((b.x + b.w / 2 + s.x) / 2 + o), Y((b.y + b.h + s.y) / 2 + 14), X(s.x + o), Y(s.y - 9))
+  }
+  c.stroke()
+  // ardında kalan duman
+  for (let i = 1; i <= 4; i++) {
+    const k = Math.max(0, Math.floor(s.at) - i * 2)
+    c.fillStyle = rgba('#4a3470', (live ? 0.34 : 0.16) / i)
+    c.beginPath()
+    c.arc(X(tr[k * 2] + Math.sin(t * 6 + i) * 1.2), Y(tr[k * 2 + 1] - 6 - i), (6.5 - i * 0.8) * sc, 0, Math.PI * 2)
+    c.fill()
+  }
+  c.save()
+  c.translate(X(s.x), Y(s.y))
+  c.scale(sc * d, sc)
+  c.lineJoin = 'round'
+  const g = run ? Math.sin(t * 16) : 0
+  const body = () => {
+    c.beginPath()
+    // bacaklar, gövde, baş: tek silüet; tepesi alev gibi dağılır
+    c.moveTo(-3.6 - 2 * g, 0)
+    c.lineTo(-0.6 - 2 * g, 0)
+    c.lineTo(0, -3.6)
+    c.lineTo(1.2 + 2.4 * g, 0)
+    c.lineTo(4.2 + 2.4 * g, 0)
+    c.quadraticCurveTo(4.6, -5, 3.8, -8)
+    c.quadraticCurveTo(6.4, -10, 5.4, -13)
+    c.quadraticCurveTo(3.8, -17, 0, -16.6 - 0.8 * Math.sin(t * 9))
+    c.quadraticCurveTo(-3, -19 - Math.sin(t * 7), -6.4, -17 + Math.sin(t * 8))
+    c.quadraticCurveTo(-4.6, -15, -5.2, -12)
+    c.quadraticCurveTo(-5.4, -9.4, -3.8, -8)
+    c.quadraticCurveTo(-5, -4, -3.6 - 2 * g, 0)
+    c.closePath()
+  }
+  body()
+  if (live) {
+    c.strokeStyle = rgba(red, 0.95)
+    c.lineWidth = 2.6
+    c.stroke()
+  }
+  c.fillStyle = live ? '#2c1c48' : 'rgba(60,42,96,0.45)'
+  c.fill()
+  c.strokeStyle = live ? '#8a6ad0' : 'rgba(232,220,255,0.85)'
+  c.lineWidth = 0.8
+  if (!live) c.setLineDash([2, 1.6])
+  c.stroke()
+  c.setLineDash([])
+  // sol üstten ışık ve parlayan iki göz
+  c.fillStyle = live ? 'rgba(160,130,230,0.45)' : 'rgba(232,220,255,0.25)'
+  c.beginPath()
+  c.ellipse(-1.6 * d, -13.4, 2.4, 1.6, -0.5 * d, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = live ? '#fff0c0' : 'rgba(255,255,255,0.6)'
+  for (const ex of [1, 3.6]) {
+    c.beginPath()
+    c.ellipse(ex, -11.8, 0.75, 1.15, 0, 0, Math.PI * 2)
+    c.fill()
+  }
+  c.restore()
+}
+
+/** Kapan (`snare`): iki dişli çene, ortada kehribar göz; `shut` 0 açık, 1 kapalı. Merkez x, zemin y (ekran pikseli) */
+function trapAt(c: Ctx, x: number, fy: number, sc: number, t: number, shut: number, a: number) {
+  const red = cbc('#e5484d')
+  const w = (BOSS.snareW / 2) * sc
+  c.save()
+  c.globalAlpha *= a
+  c.lineJoin = 'round'
+  c.fillStyle = 'rgba(30,18,32,0.4)'
+  c.beginPath()
+  c.ellipse(x, fy + 0.6 * sc, w * 1.15, 1.8 * sc, 0, 0, Math.PI * 2)
+  c.fill()
+  for (const d of [-1, 1]) {
+    c.save()
+    c.translate(x, fy - 0.5 * sc)
+    c.scale(d * sc, sc)
+    c.rotate(-shut * 0.95)
+    // çene: dışa kıvrılan yay ve üç diş
+    c.beginPath()
+    c.moveTo(1, 0)
+    c.quadraticCurveTo(8, 0.8, 13, -3)
+    c.lineTo(12.6, -8.6)
+    c.lineTo(10.2, -4.4)
+    c.lineTo(8.6, -8.4)
+    c.lineTo(6.6, -3.4)
+    c.lineTo(4.6, -6.4)
+    c.lineTo(3, -2.6)
+    c.lineTo(1, -2.6)
+    c.closePath()
+    // kapanmış kapan artık yakmaz: tehlike hattı söner
+    c.strokeStyle = rgba(red, 0.9 * (1 - shut))
+    c.lineWidth = 2.2
+    c.stroke()
+    c.fillStyle = '#6a5a6e'
+    c.fill()
+    c.strokeStyle = '#2a1a2c'
+    c.lineWidth = 0.7
+    c.stroke()
+    c.strokeStyle = 'rgba(255,240,214,0.6)'
+    c.lineWidth = 0.6
+    c.beginPath()
+    c.moveTo(3, -1.6)
+    c.quadraticCurveTo(8, -0.8, 12, -3.4)
+    c.stroke()
+    c.restore()
+  }
+  const p = 0.5 + 0.5 * Math.sin(t * 6)
+  c.fillStyle = rgba('#ffc860', 0.3 + 0.2 * p)
+  c.beginPath()
+  c.arc(x, fy - 2.6 * sc, 4 * sc, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = '#ffd880'
+  c.strokeStyle = '#5a3418'
+  c.lineWidth = Math.max(1, sc * 0.6)
+  c.beginPath()
+  c.arc(x, fy - 2.6 * sc, 2 * sc, 0, Math.PI * 2)
+  c.fill()
+  c.stroke()
+  c.restore()
+}
+
+/** Kapanın yakalama alanı (`snareReach`): iki yanda altın köşeli ayraç, arası kesik çizgi. "Boss'u buraya çek" */
+function trapReach(c: Ctx, x: number, fy: number, sc: number, t: number, a: number) {
+  const r = BOSS.snareReach * sc
+  c.lineCap = 'round'
+  for (const [w, col, k] of [[2.4, '#4a3010', 0.5], [1.1, '#ffd870', 0.95]] as const) {
+    c.strokeStyle = rgba(col, k * a)
+    c.lineWidth = Math.max(1, sc * w)
+    c.beginPath()
+    for (const d of [-1, 1]) {
+      c.moveTo(x + d * (r - 4 * sc), fy - 9 * sc)
+      c.lineTo(x + d * r, fy - 9 * sc)
+      c.lineTo(x + d * r, fy)
+      c.lineTo(x + d * (r - 4 * sc), fy)
+    }
+    c.stroke()
+  }
+  // içeri akan küçük oklar: boss'u kapana çek
+  c.strokeStyle = rgba('#ffe6a0', 0.75 * a)
+  c.lineWidth = Math.max(1, sc * 0.9)
+  c.beginPath()
+  for (const d of [-1, 1])
+    for (let i = 0; i < 2; i++) {
+      const u = (t * 0.9 + i / 2) % 1
+      const ax = x + d * (r - (5 + u * 16) * sc)
+      c.moveTo(ax + d * 2 * sc, fy - 7 * sc)
+      c.lineTo(ax, fy - 4.6 * sc)
+      c.lineTo(ax + d * 2 * sc, fy - 2.2 * sc)
+    }
+  c.stroke()
+}
+
+/** Ralli topu: yaklaşırken şehir renginde, kırmızı hatlı ve üstünde çift ok (dash); dönerken buz mavisi, hatsız ve uzun izli */
+function orbAt(c: Ctx, x: number, y: number, fy: number, sc: number, t: number, dir: number, fill: string, detail: string, back: boolean) {
+  const red = cbc('#e5484d')
+  const r = (BOSS.rallySize / 2 + 1) * sc
+  const body = back ? '#8ae4ff' : fill
+  c.fillStyle = 'rgba(30,18,36,0.35)'
+  c.beginPath()
+  c.ellipse(x, fy, r * 1.05, 1.5 * sc, 0, 0, Math.PI * 2)
+  c.fill()
+  // iz: arkaya incelen üç şerit
+  for (const [o, len, a] of [[0, back ? 44 : 22, 0.5], [-3.2, back ? 30 : 14, 0.35], [3, back ? 34 : 16, 0.35]] as const) {
+    c.fillStyle = rgba(back ? '#d8f8ff' : fill, a)
+    c.beginPath()
+    c.moveTo(x, y + (o - 1.6) * sc)
+    c.lineTo(x - dir * len * sc, y + o * sc)
+    c.lineTo(x, y + (o + 1.6) * sc)
+    c.fill()
+  }
+  c.beginPath()
+  c.arc(x, y, r, 0, Math.PI * 2)
+  if (!back) {
+    c.strokeStyle = rgba(red, 0.95)
+    c.lineWidth = Math.max(2.5, sc * 2.6)
+    c.stroke()
+  }
+  c.fillStyle = body
+  c.fill()
+  c.strokeStyle = back ? '#1e5a78' : '#2a1a2c'
+  c.lineWidth = Math.max(1, sc * 0.7)
+  c.stroke()
+  // hacim: sağ altta gölge, sol üstte ışık; dönen dikiş yuvarlandığını söyler
+  c.fillStyle = 'rgba(40,24,60,0.26)'
+  c.beginPath()
+  c.arc(x, y, r * 0.94, -0.5, 2.1)
+  c.quadraticCurveTo(x + r * 0.35, y + r * 0.4, x + r * 0.8, y - r * 0.45)
+  c.fill()
+  const a = (dir * t * (back ? 16 : 9)) % (Math.PI * 2)
+  c.strokeStyle = back ? '#f4feff' : detail
+  c.lineWidth = Math.max(1, sc * 1.1)
+  c.beginPath()
+  c.arc(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9, r * 0.8, a + Math.PI * 0.72, a + Math.PI * 1.28)
+  c.moveTo(x - Math.cos(a) * r * 0.9 + Math.cos(a + Math.PI * 1.72) * r * 0.8, y - Math.sin(a) * r * 0.9 + Math.sin(a + Math.PI * 1.72) * r * 0.8)
+  c.arc(x - Math.cos(a) * r * 0.9, y - Math.sin(a) * r * 0.9, r * 0.8, a - Math.PI * 0.28, a + Math.PI * 0.28)
+  c.stroke()
+  c.fillStyle = 'rgba(255,255,255,0.75)'
+  c.beginPath()
+  c.ellipse(x - r * 0.36, y - r * 0.42, r * 0.26, r * 0.16, -0.6, 0, Math.PI * 2)
+  c.fill()
+  if (back) {
+    sparkle(c, x + dir * r * 1.2, y - r * 0.6, 3 * sc, t * 6, 'rgba(255,255,255,0.95)')
+    return
+  }
+  // topa doğru bakan çift ok: dash ile karşıla
+  const ay = y - r - (5 + Math.sin(t * 9)) * sc
+  for (const [w, col] of [[2.6, '#1e4a60'], [1.3, '#b8f4ff']] as const) {
+    c.strokeStyle = col
+    c.lineWidth = Math.max(1, sc * w)
+    c.beginPath()
+    for (const o of [-2.2, 2.2]) {
+      c.moveTo(x + (o * 1 + dir * 1.6) * sc, ay - 3 * sc)
+      c.lineTo(x + (o * 1 - dir * 1.6) * sc, ay)
+      c.lineTo(x + (o * 1 + dir * 1.6) * sc, ay + 3 * sc)
+    }
+    c.stroke()
+  }
+}
+
 /**
  * İşaretin okunur hedefleri (`bossCues`): atışta düşeceği yer (oyuncuyla kayar), yağmurda sütun (yukarıdan inen soluk ışık
  * şeridi + yerde halka), üçlü atışta üç halka. Yer dalgasında boss'un iki yanında yere yayılan, dışa bakan oklar.
@@ -402,6 +762,23 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
       if (b.state === 'attack' && i === 0) return
       curtainAt(c, (q.x - cx) * sc, (b.floor - cy) * sc, sc, t, q.low, q.dir, k * pulse * (i ? 0.75 : 1), i + 1)
     })
+    c.restore()
+    return
+  }
+  if (b.move === 'snare') {
+    // önce kapanların yeri, sonra sıçrayışın halkası; kapanların yakalama alanı boss'u nereye çekeceğini söyler
+    const fy = (b.floor - 0.5 - cy) * sc
+    const k = b.state === 'warn' ? Math.min(1, Math.max(0, 1 - b.timer / BOSS.snareWarn)) : 1
+    c.save()
+    for (const x of b.cols ?? []) {
+      const sx = (x - cx) * sc
+      trapReach(c, sx, fy, sc, t, b.n === 0 ? 0.4 * k : 0.95)
+      if (b.n === 0) {
+        target(c, sx, fy, sc, t, k)
+        trapAt(c, sx, fy, sc, t, 0, 0.25 + 0.4 * k)
+      }
+    }
+    if (b.n > 0) for (const x of cues) target(c, (x - cx) * sc, fy, sc, t, b.state === 'warn' && b.timer > BOSS.snareLock ? 0.4 : 1)
     c.restore()
     return
   }
@@ -621,6 +998,14 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       const fade = Math.min(1, (q.life ?? 1) / 0.2)
       const base = q.kind === 'low' ? q.y + q.h : q.y + q.h + BOSS.curtainDuck
       curtainAt(c, X(px), Y(base), sc, t, q.kind === 'low', Math.sign(q.vx) || 1, fade)
+      continue
+    }
+    if (q.kind === 'trap') {
+      trapAt(c, X(px), Y(q.y + q.h - 0.5), sc, t, 0, 1)
+      continue
+    }
+    if (q.kind === 'orb' || q.kind === 'back') {
+      orbAt(c, X(px), Y(py), Y(q.y + q.h + 2.5), sc, t, Math.sign(q.vx) || 1, fill, detail, q.kind === 'back')
       continue
     }
     if (q.kind === 'minion') {
@@ -914,6 +1299,57 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
     c.stroke()
     c.fillStyle = rgba(cbc('#e5484d'), 0.25 + 0.35 * k)
     for (const side of [-1, 1]) c.fillRect(mx + side * BOSS.pullReach * sc - 0.6 * sc, fy - 5 * sc, 1.2 * sc, 6 * sc)
+  }
+  if (b.move === 'skip') skipAt(c, b, X, Y, sc, t, front)
+  if (front && b.move === 'shadow') shadowAt(c, b, X, Y, sc, t)
+  if (front && b.move === 'snare' && b.state === 'tired' && b.cols) {
+    // yakalandı: kapan kapanır, zinciri boss'a dolanır
+    const fy = Y(b.floor - 0.5)
+    const tx = X(b.cols[0])
+    const shut = Math.min(1, ((b.span ?? 0) - b.timer) / 0.12)
+    const side = b.cols[0] < b.x + b.w / 2 ? -1 : 1
+    for (const [w, col, dash] of [[3.4, '#2a1a2c', false], [2, '#b8a8b4', true]] as const) {
+      c.strokeStyle = col
+      c.lineWidth = Math.max(1, sc * w)
+      c.setLineDash(dash ? [3 * sc, 1.6 * sc] : [])
+      c.beginPath()
+      c.moveTo(tx, fy - 3 * sc)
+      c.quadraticCurveTo((tx + mx) / 2, fy + 1 * sc, mx + side * b.w * 0.5 * sc, Y(b.y + b.h * 0.72))
+      c.quadraticCurveTo(mx, Y(b.y + b.h * 0.9), mx - side * b.w * 0.5 * sc, Y(b.y + b.h * 0.62))
+      c.stroke()
+    }
+    c.setLineDash([])
+    trapAt(c, tx, fy, sc, t, shut, 1)
+  }
+  if (!front && b.move === 'rally' && b.state === 'warn') {
+    // top elde toplanır, yönü yerde oklarla belli; tutulan (hızlı) topta oklar sıklaşır
+    const fast = b.aux === 1
+    const k = Math.min(1, Math.max(0, 1 - b.timer / BOSS.rallyWarn))
+    const red = cbc('#e5484d')
+    const ox = b.dir > 0 ? b.x + b.w + 5 : b.x - 5
+    c.strokeStyle = rgba(red, 0.5 + 0.45 * k)
+    c.lineWidth = Math.max(1.5, sc * 1.4)
+    c.fillStyle = rgba(fast ? '#a8f0ff' : '#ffe6a8', 0.4 + 0.5 * k)
+    c.beginPath()
+    c.arc(X(ox), Y(b.floor - 8), (2 + 4 * k) * sc, 0, Math.PI * 2)
+    c.fill()
+    c.stroke()
+    for (let i = 0; i < (fast ? 5 : 3); i++) {
+      const u = (t * (fast ? 2.4 : 1.4) + i / (fast ? 5 : 3)) % 1
+      const ax = X(ox + b.dir * (12 + u * 60))
+      c.globalAlpha = Math.min(1, (1 - u) * 1.5) * (0.6 + 0.4 * k)
+      c.fillStyle = rgba(red, 0.95)
+      c.strokeStyle = rgba('#3a1a20', 0.8)
+      c.lineWidth = Math.max(1, sc * 0.6)
+      c.beginPath()
+      c.moveTo(ax + b.dir * 4 * sc, Y(b.floor - 7))
+      c.lineTo(ax - b.dir * 2 * sc, Y(b.floor - 11))
+      c.lineTo(ax - b.dir * 2 * sc, Y(b.floor - 3))
+      c.closePath()
+      c.fill()
+      c.stroke()
+    }
+    c.globalAlpha = 1
   }
   if (!front && b.move === 'teleport' && b.state === 'warn') {
     // ışınlanmadan önce gövde parıldar: halka daralır

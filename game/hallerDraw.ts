@@ -6,7 +6,7 @@
  */
 import { CHIME_COLORS, markPath } from './guardDraw'
 import { ECHO, FREEZE, MAGNET, memoryGlow, type EchoPlate, type StateKind } from './haller'
-import { ECHO_GATE, LEAF, MAGNET_BLUE, MAGNET_RED, MEM_FAKE, MEM_REAL, MOUSE_HOLE, SKY_ROWS, World } from './sim'
+import { ECHO_GATE, LEAF, MAGNET_BLUE, MAGNET_RED, MEM_FAKE, MEM_REAL, MOUSE_HOLE, PHYS, SKY_ROWS, World } from './sim'
 import { T, type CityKey } from './types'
 
 type C = CanvasRenderingContext2D
@@ -100,10 +100,11 @@ function sign(c: C, x: number, y: number, r: number, plus: boolean, col: string,
 }
 
 /**
- * Hâl kapısı: iki sütun arasında (yatay şeritte iki uç arasında) gerilmiş ışık zarı ve ortasında ne yapacağını söyleyen arma:
- * yerçekimi yukarı-aşağı oklar, boy iç içe büyük ve küçük halka, kutup + ya da −. w, h karo.
+ * Hâl kapısı: iki sütun arasında (yatay şeritte iki uç arasında) gerilmiş ışık zarı ve geçince ne olacağını söyleyen arma: yerçekimi
+ * düşeceğin yönü gösteren tek ok, boy içe (küçülürsün) ya da dışa (büyürsün) iki ok, kutup + ya da −. Uzun kapıda arma iki uca yakın
+ * da durur: yolcu yerde de tavanda da göz hizasında okur. `turned`: yolcu şimdi ters (yerçekimi) ya da küçük (boy). w, h karo.
  */
-export function drawStateGate(c: C, x: number, y: number, sc: number, w: number, h: number, kind: StateKind, t: number, inverted = false) {
+export function drawStateGate(c: C, x: number, y: number, sc: number, w: number, h: number, kind: StateKind, t: number, turned = false) {
   const [mid, light, dark] = GATE_TONE[kind]
   const W = w * T
   const H = h * T
@@ -115,20 +116,27 @@ export function drawStateGate(c: C, x: number, y: number, sc: number, w: number,
   c.fillStyle = mid
   c.fill()
   c.globalAlpha = 0.75
-  // içinden akan ışık çizgileri: yerçekiminde yukarı/aşağı, ötekinde yavaş dalga
-  c.lineWidth = 0.8
+  // içinden akan ışık çizgileri: yerçekiminde düşülecek yöne ok uçları, ötekinde yavaş dalga
+  c.lineWidth = kind === 'flip' ? 1.2 : 0.8
   c.strokeStyle = light
   const tall = H >= W
+  const up = kind === 'flip' && !turned
+  const n = kind === 'flip' ? Math.max(2, Math.round(h * 0.7)) : 3
   c.beginPath()
-  for (let i = 0; i < 3; i++) {
-    const u = (t * (kind === 'flip' ? 0.55 : 0.28) + i / 3) % 1
-    const v = kind === 'flip' && !inverted ? 1 - u : u
-    if (tall || kind === 'flip') {
-      const yy = 3 + v * (H - 6)
+  for (let i = 0; i < n; i++) {
+    const u = (t * (kind === 'flip' ? 1.1 / h : 0.28) + i / n) % 1
+    if (kind === 'flip') {
+      const yy = 5 + (up ? 1 - u : u) * (H - 10)
+      const k = up ? 2.4 : -2.4
+      c.moveTo(W / 2 - 3.4, yy + k)
+      c.lineTo(W / 2, yy)
+      c.lineTo(W / 2 + 3.4, yy + k)
+    } else if (tall) {
+      const yy = 3 + u * (H - 6)
       c.moveTo(4, yy)
-      c.quadraticCurveTo(W / 2, yy + (kind === 'flip' ? -2 : 2 * Math.sin(t * 2 + i)), W - 4, yy)
+      c.quadraticCurveTo(W / 2, yy + 2 * Math.sin(t * 2 + i), W - 4, yy)
     } else {
-      const xx = 3 + v * (W - 6)
+      const xx = 3 + u * (W - 6)
       c.moveTo(xx, 4)
       c.lineTo(xx, H - 4)
     }
@@ -148,38 +156,88 @@ export function drawStateGate(c: C, x: number, y: number, sc: number, w: number,
     disc(c, px, py, 2.3, dark)
     disc(c, px, py, 1.5, light)
   }
-  // arma
-  const cx = W / 2
-  const cy = H / 2
-  disc(c, cx, cy, 6.1, dark)
-  disc(c, cx, cy, 5.2, mid)
-  c.strokeStyle = '#fffaf0'
-  c.lineWidth = 1.3
+  if (tall && h >= 7) for (const cy of [26, H - 26]) gateMark(c, W / 2, cy, kind, turned, pulse, dark, mid)
+  else gateMark(c, W / 2, H / 2, kind, turned, pulse, dark, mid)
+  c.restore()
+}
+
+/** Kapının arması: geçince ne olacağı */
+function gateMark(c: C, cx: number, cy: number, kind: StateKind, turned: boolean, pulse: number, dark: string, mid: string) {
+  disc(c, cx, cy, 7.4, dark)
+  disc(c, cx, cy, 6.4, mid)
+  c.strokeStyle = c.fillStyle = '#fffaf0'
+  c.lineWidth = 1.8
   c.beginPath()
   if (kind === 'flip') {
-    const k = pulse * 0.5
-    c.moveTo(cx - 1.9, cy + 2.8)
-    c.lineTo(cx - 1.9, cy - 2.6 - k)
-    c.moveTo(cx - 3.6, cy - 1 - k)
-    c.lineTo(cx - 1.9, cy - 2.8 - k)
-    c.lineTo(cx - 0.2, cy - 1 - k)
-    c.moveTo(cx + 1.9, cy - 2.8)
-    c.lineTo(cx + 1.9, cy + 2.6 + k)
-    c.moveTo(cx + 0.2, cy + 1 + k)
-    c.lineTo(cx + 1.9, cy + 2.8 + k)
-    c.lineTo(cx + 3.6, cy + 1 + k)
+    const d = turned ? 1 : -1
+    const y = cy + d * pulse * 0.6
+    c.moveTo(cx, y - d * 3.8)
+    c.lineTo(cx, y + d * 3.4)
+    c.moveTo(cx - 2.9, y + d * 0.7)
+    c.lineTo(cx, y + d * 3.6)
+    c.lineTo(cx + 2.9, y + d * 0.7)
     c.stroke()
   } else if (kind === 'size') {
-    c.arc(cx, cy, 3.6, 0, Math.PI * 2)
+    // köşegende iki ok: içe bakan küçültür, dışa bakan büyütür
+    const o = 0.5 * pulse
+    for (const d of [1, -1]) {
+      const [a, b] = turned ? [1.2, 4 + o] : [4.6, 1.4 - o]
+      c.moveTo(cx + d * a, cy - d * a)
+      c.lineTo(cx + d * b, cy - d * b)
+      const q = turned ? -2.6 : 2.6
+      c.moveTo(cx + d * (b + q), cy - d * b)
+      c.lineTo(cx + d * b, cy - d * b)
+      c.lineTo(cx + d * b, cy - d * (b + q))
+    }
+    c.lineWidth = 1.4
     c.stroke()
-    disc(c, cx, cy, 1 + 0.6 * pulse, '#fffaf0')
   } else sign(c, cx, cy, 2.9, kind === 'red', '#fffaf0', 1.6)
-  c.restore()
+}
+
+/** Kapının yakınından geçince düşülecek yer: noktalı yol ve yüzeyde ayak bandı. Kör düşüş olmasın diye yalnız yaklaşırken görünür */
+function drawTurnPath(c: C, w: World, g: { x: number; y: number; w: number; h: number }, cx: number, cy: number, sc: number, t: number) {
+  const p = w.player
+  const gx = g.x + g.w / 2
+  const px = p.x + p.w / 2
+  const near = Math.abs(gx - px) / T
+  if (near > 7 || near < 0.6 || p.dead || p.gateLock >= 0 || p.y + p.h < g.y || p.y > g.y + g.h || g.h < T * 3) return
+  const dir = Math.sign(gx - px)
+  if (dir !== p.facing) return
+  const d = p.inv ? 1 : -1
+  const y0 = p.y + p.h / 2
+  let x = gx
+  let y = y0
+  let vy = 0
+  const dots: [number, number][] = []
+  for (let i = 0; i < 90; i++) {
+    vy = Math.min(PHYS.fallMax, vy + PHYS.gravity / 60)
+    y += (d * vy) / 60
+    const nx = x + (dir * PHYS.run) / 60
+    if (!w.isSolid(Math.floor(nx / T), Math.floor(y / T))) x = nx
+    if (i % 4 === 2) dots.push([x, y])
+    const ty = Math.floor(y / T)
+    if (!w.isSolid(Math.floor(x / T), ty)) continue
+    const face = d < 0 ? (ty + 1) * T : ty * T
+    const a = Math.min(1, (7 - near) / 2)
+    begin(c, (x - cx) * sc, (face - cy) * sc, sc)
+    c.globalAlpha = a * (0.6 + 0.2 * Math.sin(t * 4))
+    box(c, -13, d < 0 ? 0 : -3, 26, 3, 1.5)
+    paint(c, GATE_TONE.flip[1], GATE_TONE.flip[2], 0.8)
+    c.restore()
+    begin(c, -cx * sc, -cy * sc, sc)
+    c.globalAlpha = a * 0.85
+    for (const [qx, qy] of dots) if ((face - qy) * d > 5) {
+      disc(c, qx, qy, 1.7, GATE_TONE.flip[2])
+      disc(c, qx, qy, 1.1, GATE_TONE.flip[1])
+    }
+    c.restore()
+    return
+  }
 }
 
 /** Küçük yolcunun arkasındaki ılık ışık: koyu tuğla, raf ve kürsü önünde de seçilir. (x, y) gövdenin ortası, ekran pikseli */
 export function drawSmallLight(c: C, x: number, y: number, sc: number) {
-  for (const [r, a] of [[14, 0.13], [10.5, 0.2], [7.5, 0.28]]) disc(c, x, y, r * sc, `rgba(255,244,212,${a})`)
+  for (let r = 16; r > 4; r -= 1.5) disc(c, x, y, r * sc, 'rgba(255,244,212,0.075)')
 }
 
 /** Yankı siluetinin yeri: içi serin ışık, çevresinde koyu altlıklı açık halka; koyu ahşapta da beyaz duvarda da görünür. Ekran pikseli */
@@ -566,7 +624,8 @@ export function drawHaller(c: C, w: World, cx: number, cy: number, sc: number, v
       for (let ty = q.ty === 0 ? -SKY_ROWS : q.ty; ty <= q.ty; ty++)
         if (seen(q.tx * T, ty * T, T, T)) drawEchoGate(c, (q.tx * T - cx) * sc, (ty * T - cy) * sc, sc, g.slide, g.plate, q === mid && ty === q.ty, t, s)
   }
-  for (const g of w.stateGates) if (seen(g.x, g.y, g.w, g.h)) drawStateGate(c, (g.x - cx) * sc, (g.y - cy) * sc, sc, g.w / T, g.h / T, g.kind, t, p.inv)
+  for (const g of w.stateGates) if (seen(g.x, g.y, g.w, g.h)) drawStateGate(c, (g.x - cx) * sc, (g.y - cy) * sc, sc, g.w / T, g.h / T, g.kind, t, g.kind === 'size' ? p.small : p.inv)
+  for (const g of w.stateGates) if (g.kind === 'flip' && seen(g.x - 8 * T, g.y, g.w + 16 * T, g.h)) drawTurnPath(c, w, g, cx, cy, sc, t)
   w.echoPlates.forEach((q, i) => {
     if (seen(q.x - T * 2, q.y - T * 3, T * 5, T * 4)) drawEchoPlate(c, (q.x - 1 - cx) * sc, (q.y - 12 - cy) * sc, sc, q, i, w.clock, t, s)
   })

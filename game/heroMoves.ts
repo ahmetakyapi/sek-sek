@@ -438,6 +438,25 @@ export function teeterInto(out: Pose, base: Pose, t: number, side: number, k: nu
   return out
 }
 
+/**
+ * Jimnastik çubuğu (duzenek.ts BAR): eller `grip`teki gibi çubukta. `ang` dönüş yönünde ölçülen açı (rad, 0 çubuğun altı, artı ileri), `fwd` 1:
+ * yüzü dönüş yönünde. Alttan geçerken gövde gerilir, yükselirken bacaklar öne katlanır (ayaklar çeker), tepede düzleşir, inerken geride kalır.
+ */
+export function barPoseInto(out: Pose, grip: Pose, ang: number, fwd: number): Pose {
+  copyPose(out, grip)
+  const up = Math.sin(ang) * fwd
+  const pike = Math.max(0, up)
+  const trail = Math.max(0, -up)
+  out.legs[0][0] = 2 + 26 * pike - 26 * trail
+  out.legs[0][1] = 8 + 10 * pike + 30 * trail
+  out.legs[1][0] = 8 + 34 * pike - 18 * trail
+  out.legs[1][1] = 12 + 26 * pike + 38 * trail
+  out.head = -0.1 + 0.22 * pike - 0.14 * trail
+  out.hair = 0.75
+  out.lift = -0.3 * Math.cos(ang)
+  return out
+}
+
 /** how long a chain move lasts (s): the gap between two wall jumps is ~0.2-0.35 s */
 export const CHAIN_T = 0.3
 

@@ -9,6 +9,7 @@ import { CHARACTERS, CHARACTER_IDS, heroOpen, unlockNeed, type CharacterId } fro
 import { LOOKS } from '@/game/heroDraw'
 import HeroTurntable from '@/components/HeroTurntable'
 import { COLOR_PRESETS, CUSTOM_COLOR_AXES, CUSTOM_COLOR_PRICE, LOOK_AXES, axisDef, hasLook, isCustomColor, normalizeLook, optionsFor, type Axis, type ColorPreset, type CustomColorAxis, type LookOption } from '@/game/looks'
+import { isDance } from '@/game/dances'
 import type { DemoMode } from '@/game/stance'
 import { ALL_SCARVES, REWARD_SCARVES, SCARVES, type Scarf } from '@/lib/extras'
 import { type Deal } from '@/lib/gorevler'
@@ -29,7 +30,7 @@ const GUIDE_KEY = 'seksek:shopGuide'
 const CATEGORY_NAME: Record<ShopCategory, [string, string]> = { featured: ['Öne Çıkan', 'Featured'], kilik: ['Kılık', 'Gear'], gorunum: ['Görünüm', 'Look'], dolap: ['Dolabım', 'Wardrobe'] }
 const TAB_NAME: Record<Exclude<Tab, Slot>, [string, string]> = {
   dolap: ['Dolabım', 'Wardrobe'], setler: ['Setler', 'Sets'], vitrin: ['Vitrin', 'Deals'], yilbasi: ['Yılbaşı', 'New Year'], scarf: ['Atkı', 'Scarf'],
-  hair: ['Saç', 'Hair'], skin: ['Ten ve Göz', 'Skin and Eyes'], colors: ['Renkler', 'Colours'], expr: ['İfade', 'Expression'], stance: ['Duruş', 'Stance'],
+  hair: ['Saç', 'Hair'], skin: ['Ten ve Göz', 'Skin and Eyes'], colors: ['Renkler', 'Colours'], expr: ['İfade', 'Expression'], stance: ['Duruş', 'Stance'], dance: ['Dans', 'Dance'],
 }
 /** her sekmenin tek satır açıklaması */
 const TAB_HINT: Record<Tab, string> = {
@@ -46,6 +47,7 @@ const TAB_HINT: Record<Tab, string> = {
   colors: 'Üst ve alt rengini ayrı seç, hazır kombin dene ya da kendi rengini yap.',
   expr: 'Yüzündeki ifade.',
   stance: 'Beklerken duruşun ve koşu tarzın.',
+  dance: 'Bölüm bitince, B tuşuyla ya da oyunda şehrin adına dokununca oynadığın dans.',
 }
 /** öğe listelerinin süzgeci: hepsi, cüzdanın yettiği (alınmamış), senin olanlar */
 type Show = 'all' | 'afford' | 'mine'
@@ -60,11 +62,12 @@ const LOOK_TABS: { id: Tab; axes: Axis[] }[] = [
   { id: 'colors', axes: ['oc', 'bc', 'op'] },
   { id: 'expr', axes: ['ex'] },
   { id: 'stance', axes: ['st', 'rs'] },
+  { id: 'dance', axes: ['dn'] },
 ]
 /** seçici türü: renk yuvarlağı, portreli kart ya da yazı kartı */
-const AXIS_KIND: Record<Axis, 'swatch' | 'card' | 'text'> = { hs: 'card', hc: 'swatch', sk: 'swatch', oc: 'swatch', bc: 'swatch', op: 'card', ey: 'swatch', ex: 'card', st: 'text', rs: 'text' }
-const MODES: DemoMode[] = ['dongu', 'dur', 'kos', 'zipla', 'dash', 'duvar', 'selam']
-const MODE_NAME: Record<DemoMode, string> = { dongu: 'Döngü', dur: 'Dur', kos: 'Koş', zipla: 'Zıpla', dash: 'Dash', duvar: 'Duvar', selam: 'Selam' }
+const AXIS_KIND: Record<Axis, 'swatch' | 'card' | 'text'> = { hs: 'card', hc: 'swatch', sk: 'swatch', oc: 'swatch', bc: 'swatch', op: 'card', ey: 'swatch', ex: 'card', st: 'text', rs: 'text', dn: 'text' }
+const MODES: DemoMode[] = ['dongu', 'dur', 'dans', 'kos', 'zipla', 'dash', 'duvar', 'selam']
+const MODE_NAME: Record<DemoMode, string> = { dongu: 'Döngü', dur: 'Dur', dans: 'Dans', kos: 'Koş', zipla: 'Zıpla', dash: 'Dash', duvar: 'Duvar', selam: 'Selam' }
 
 /** odaktaki şey: bir aksesuar ya da bir görünüm seçeneği (fiyatı, sahipliği ve "Al" düğmesi buna göre) */
 type Focus = { k: 'acc'; id: AccessoryId } | { k: 'look'; axis: Axis; id: string }
@@ -269,6 +272,8 @@ export default function Shop({
     lastTab[categoryOf(next)] = next
     lastCategory = categoryOf(next)
     setQuery('')
+    // Dans sekmesinde sahne dans eder, çıkınca döngüye döner
+    setMode((m) => (next === 'dance' ? 'dans' : m === 'dans' ? 'dongu' : m))
   }
   useEffect(() => {
     try {
@@ -287,7 +292,7 @@ export default function Shop({
   // toplu alım onayı: 'draft' (denenen kombin) ya da setin kimliği
   const [confirm, setConfirm] = useState<string | null>(null)
   const [drafts, setDrafts] = useState<Record<Hero, Kit>>(kits)
-  const [mode, setMode] = useState<DemoMode>('dongu')
+  const [mode, setMode] = useState<DemoMode>(tab === 'dance' ? 'dans' : 'dongu')
   const [compare, setCompare] = useState(false)
   const [collection, setCollection] = useState<OutfitSet | ColorPreset | 'mix' | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -387,7 +392,7 @@ export default function Shop({
   }
   const pickLook = (axis: Axis, id: string) => {
     clearPreview()
-    if (axis === 'st' || axis === 'rs') setMode(axis === 'st' ? 'dur' : 'kos')
+    if (axis === 'st' || axis === 'rs' || axis === 'dn') setMode(axis === 'st' ? 'dur' : axis === 'rs' ? 'kos' : 'dans')
     setDrafts((d) => ({ ...d, [hero]: { ...d[hero], look: normalizeLook(hero, { ...d[hero].look, [axis]: id }) } }))
     setFocus({ k: 'look', axis, id })
     setNote('')
@@ -452,7 +457,7 @@ export default function Shop({
   const deal = dealAt >= 0 ? deals[hero][dealAt] : undefined
   /** toplu alımın onay kutusu: kaç parça, ne kadar düşer; Onayla / Vazgeç */
   const confirmBox = (n: number, price: number, go: () => void) => (
-    <div className="flex flex-col gap-1.5 border-2 border-gold/70 bg-gold/10 p-2" role="group" aria-label={t('Toplu Alımı Onayla')}>
+    <div className={styles.confirm} role="group" aria-label={t('Toplu Alımı Onayla')}>
       <p className="text-center text-[13px] leading-snug text-cream">{t('{n} öğe alınacak, cüzdandan {p} Parça düşer.', { n, p: price })}</p>
       <div className="flex gap-1.5">
         <button className="pixel-btn primary flex-1 justify-center py-1.5 text-[13px]" onClick={() => (setConfirm(null), go())}>
@@ -464,19 +469,19 @@ export default function Shop({
       </div>
     </div>
   )
-  /** toplu alım düğmesi: yetiyorsa onaya götürür, yetmiyorsa kapalı ve ne kadar eksik olduğunu söyler */
+  /** toplu alım düğmesi (onay kutusu üstüne biner, düzeni itmez): yetiyorsa onaya götürür, yetmiyorsa kapalı ve ne kadar eksik olduğunu söyler */
   const bundleBtn = (key: string, st: { missing: { length: number }; price: number }, label: string, go: () => void, small = false) =>
-    confirm === key ? (
-      confirmBox(st.missing.length, st.price, go)
-    ) : (
+    <div className={styles.buy}>
       <button
         className={`pixel-btn ${small ? styles.bundle : 'primary'} w-full justify-center`}
         disabled={wallet < st.price}
+        aria-expanded={confirm === key}
         onClick={() => setConfirm(key)}
       >
         {wallet < st.price ? t('{n} Parça Daha Bul · {k} Eksik', { n: st.price - wallet, k: st.missing.length }) : label}
       </button>
-    )
+      {confirm === key && confirmBox(st.missing.length, st.price, go)}
+    </div>
   // denenen kombinde eksik parça varsa (set denemek, birkaç yuvayı değiştirmek) hepsi tek düğmeyle alınır; tek eksik odaktaki parçaysa onun "Al ve Giy"i yeter
   const one = draftStat.missing[0]
   const onlyFocus = draftStat.missing.length === 1 && !locks.length && (one.kind === 'acc' ? one.id === lockedFocus?.id : focus.k === 'look' && one.axis === focus.axis && one.id === lockedLook?.id)
@@ -485,7 +490,7 @@ export default function Shop({
   const action = bulk ? (
     <>
       {bundleBtn('draft', need, need.missing.length > 1 ? t('Hepsini Al ve Giy · {k} Öğe · {n} Parça', { k: need.missing.length, n: need.price }) : t('Al ve Giy · {n} Parça', { n: need.price }), () => onBuyBundle(hero, draft, true))}
-      {confirm !== 'draft' && (lockedFocus || lockedLook) && (lockedFocus ? lockedFocus.seals === undefined : true) && (
+      {(lockedFocus || lockedLook) && (lockedFocus ? lockedFocus.seals === undefined : true) && (
         <button
           className="pixel-btn w-full justify-center py-1 text-[12px]"
           disabled={wallet < singlePrice}
@@ -562,7 +567,7 @@ export default function Shop({
   const showAfford = () => {
     setShow('afford')
     if (!filtered || !affordOf(tab)) {
-      const first = (['setler', 'head', 'face', 'back', 'hair', 'skin', 'colors', 'expr', 'stance'] as Tab[]).find((x) => affordOf(x) > 0)
+      const first = (['setler', 'head', 'face', 'back', 'hair', 'skin', 'colors', 'expr', 'stance', 'dance'] as Tab[]).find((x) => affordOf(x) > 0)
       if (first) setTab(first)
     }
   }
@@ -589,22 +594,20 @@ export default function Shop({
                 <i key={pt.kind === 'acc' ? pt.id : `${pt.axis}:${pt.id}`} data-owned={!st.missing.includes(pt) && !st.sealed.includes(pt)} />
               ))}
             </span>
+            {/* parçalar her kartta hep görünür: seçince kart uzayıp listeyi kaydırmaz */}
+            <span className={styles.parts}>
+              {st.parts.map((pt) => {
+                const mine = !st.missing.includes(pt) && !st.sealed.includes(pt)
+                return (
+                  <span key={pt.kind === 'acc' ? pt.id : `${pt.axis}:${pt.id}`} data-owned={mine}>
+                    {mine ? '✓ ' : ''}{nameOf(pt)}{!mine && pt.kind === 'acc' && pt.seals !== undefined ? ` (${t('{n} Usta Mührü', { n: pt.seals })})` : !mine && pt.price ? ` ${pt.price}` : ''}
+                  </span>
+                )
+              })}
+            </span>
           </span>
         </button>
-        {(on || confirm === set.id) && (
-          <ul className={styles.parts} aria-label={t('Setin Parçaları')}>
-            {st.parts.map((pt) => {
-              const mine = !st.missing.includes(pt) && !st.sealed.includes(pt)
-              return (
-                <li key={pt.kind === 'acc' ? pt.id : `${pt.axis}:${pt.id}`} className={mine ? 'text-teal' : 'text-cream'}>
-                  {mine ? '✓ ' : ''}{nameOf(pt)}
-                  {mine ? '' : pt.kind === 'acc' && pt.seals !== undefined ? ` · ${t('{n} Usta Mührü', { n: pt.seals })}` : pt.price ? ` · ${pt.price}` : ''}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-        <div className="mt-auto">
+        <div className={styles.setAct}>
           {st.complete ? (
             wearingIt ? (
               <p className="flex min-h-[36px] items-center justify-center border-2 border-teal/40 bg-teal/10 text-[13px] font-semibold text-teal">✓ {t('Üstünde')}</p>
@@ -784,7 +787,7 @@ export default function Shop({
         <button key={o.id} aria-pressed={on} onClick={() => pickLook(axis, o.id)} className={`${cardCls(on, mine, reach, wearing)} min-h-[56px] justify-center`}>
           {tick(wearing)}
           {badges}
-          {(axis === 'st' || axis === 'rs') && <FigureThumb id={hero} scarf={scarf.id === 'al' ? null : scarf} kit={draft} stance={axis === 'st' ? o.id : undefined} run={axis === 'rs' ? o.id : undefined} className={`${styles.figure} ${styles.stance} ${mine ? '' : 'opacity-80'}`} />}
+          {(axis === 'st' || axis === 'rs' || axis === 'dn') && <FigureThumb id={hero} scarf={scarf.id === 'al' ? null : scarf} kit={draft} stance={axis === 'st' ? o.id : undefined} run={axis === 'rs' ? o.id : undefined} dance={axis === 'dn' && isDance(o.id) ? o.id : undefined} className={`${styles.figure} ${styles.stance} ${mine ? '' : 'opacity-80'}`} />}
           <span className="text-center text-[13px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
           {pill(wearing, mine, reach, price, t('Senin'))}
         </button>
@@ -797,7 +800,7 @@ export default function Shop({
           {!mine && !reach && <span className="absolute -right-1.5 -top-1.5 text-[11px]">🔒</span>}
         </span>
         <span className="text-center text-[12px] font-semibold leading-tight text-cream">{nameOf(o)}</span>
-        {wearing ? null : !mine ? <span className={`text-[11px] leading-none ${reach ? 'text-gold' : 'text-muted'}`}>{price}</span> : null}
+        <span className={`text-[11px] leading-none ${reach ? 'text-gold' : 'text-muted'}`}>{wearing || mine ? '\u00a0' : price}</span>
       </button>
     )
   }
@@ -1068,7 +1071,6 @@ export default function Shop({
       })}
     </div>
   )
-  const showAction = changed || !!lockedFocus || !!lockedLook
   const actionNode = changed && compare ? <button className="pixel-btn w-full justify-center" onClick={() => setCompare(false)}>{t('Denemeye Dön')}</button> : action
   const nextMode = () => setMode((m) => MODES[(MODES.indexOf(m) + 1) % MODES.length])
 
@@ -1154,11 +1156,10 @@ export default function Shop({
                 {chips}
                 <div className={styles.trial}>
                   {trialButtons}
-                  {!changed && action}
                 </div>
-                {changed && <div className={styles.action}>{actionNode}</div>}
+                <div className={styles.action}>{actionNode}</div>
               </div>
-            ) : !portrait && showAction ? (
+            ) : !portrait ? (
               <div className={styles.tools}>
                 <div className={styles.action}>{actionNode}</div>
               </div>
@@ -1262,7 +1263,7 @@ export default function Shop({
             <div className={styles.crumbs}>
               <nav aria-label={t('Konum')}>
                 <ol>
-                  {(searching ? [t('Arama'), `“${query.trim()}”`] : [catName(cat), ...(subTabs.length > 1 ? [tabName(tab)] : []), ...(focus.k === 'look' && lookTab?.axes.includes(focus.axis) && lookTab.axes.length > 1 ? [nameOf(axisDef(focus.axis))] : [])]).map((c, i, all) => (
+                  {(searching ? [t('Arama'), `“${query.trim()}”`] : [catName(cat), ...(subTabs.length > 1 ? [tabName(tab)] : [])]).map((c, i, all) => (
                     <li key={i} aria-current={i === all.length - 1 ? 'location' : undefined}>
                       {c}
                     </li>
@@ -1357,7 +1358,7 @@ export default function Shop({
             )}
           </div>
         </div>
-        {portrait && showAction && <div className={styles.actionBar}>{actionNode}</div>}
+        {portrait && <div className={styles.actionBar}>{actionNode}</div>}
       </div>
     </Overlay>
   )

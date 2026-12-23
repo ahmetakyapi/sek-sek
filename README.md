@@ -97,7 +97,7 @@ Defne yarım döner, Ayaz horon adımı atar, Lale pirouette yapar.
 
 ## Mağaza
 
-Mağaza’dan her yolcunun görünümünü ayrı ayrı düzenlersin. Topladığın parçalarla başlık, yüz ve sırt aksesuarlarını,
+Mağaza’dan her yolcunun görünümünü ayrı ayrı düzenlersin. Dokuz danstan birini seçip oyunda da oynatabilirsin. Topladığın parçalarla başlık, yüz ve sırt aksesuarlarını,
 atkıyı, saçı, teni, gözü, yüz ifadesini ve duruşu seçersin.
 
 - **Üst ve alt renk ayrı.** Kıyafetin üstünü ve altını ayrı boya. Beğendiğin tonu **özel renk** seçiciyle kendin de yapabilirsin.

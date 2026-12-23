@@ -377,8 +377,8 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     // 1. her makroyu ortalama gecikmeyle dene
     const cands: Array<{ m: Macro; score: number; k: number }> = []
     for (const m of MACROS) {
-      // uçurtmada tek hamleyle hattın sonuna dek asılı kalmaz: bırakma anını insan gibi yol boyunca kollar
-      if (f0.s.player.hang === 3 && m.jump === 0 && m.dashAt === 0 && (m.hold > 0.35 || m.wait > 0.5)) continue
+      // uçurtmada ve jimnastik çubuğunda tek hamleyle hattın sonuna dek asılı kalmaz: bırakma anını insan gibi yol boyunca kollar
+      if ((f0.s.player.hang === 3 || f0.s.player.hang === 5) && m.jump === 0 && m.dashAt === 0 && (m.hold > 0.35 || m.wait > 0.5)) continue
       load(w, f0)
       let n = 0
       let near = 24

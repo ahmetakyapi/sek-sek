@@ -95,6 +95,26 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   **Tabela kalıbı:** "Üçe ayrılınca işaretli yerlerden çekil, inince yalnız gölgesi olana bas; sahtesi dağılır." / "When it splits into three,
   leave the marked spots, and once they land stomp only the one with a shadow; a fake just pops." · "İki uçtan ışık perdesi yürür: alçağın
   üstünden atla, yükseğin altından geç." / "Curtains of light march in from both ends: jump the low one, pass under the high one."
+- **Arenayı kullanan dört hamle (23 Aralık 2026, kullanıcı: "çok farklı bosslar").** Kural aynı; yalnız kaydında yazan boss'ta, yalnız kademe 2-3'te.
+  Dördü de hem `moves`ta hem `fury`de çalışır, sahanlık ya da özel arena istemez. Rastgelelik yok; hepsi `snapshot` ile geri yüklenir.
+
+  | Hamle | İşaret | Saldırı (kademe 2 / 3) | Güvenli cevap (tabelada söylenir) | Yorgunluk | Hangi fikre |
+  |---|---|---|---|---|---|
+  | `skip` (Halat) | 1,1 sn: soluk halat başların üstüne kalkar, uçta iki kazık, boss'un üstünde vuruş sayısı kadar nokta | halat bütün zemini süpürür: ilk vuruş 0,9 sn'de, sonra 1,15 + 1,05 / 1,1 + 1,0 + 0,92 sn arayla (3 / 4 vuruş); vuruşta ±0,07 sn zeminin 8 px üstü yanar | arenada kaçacak yer yok: halat inerken **ritimle zıpla** (kısa zıplama da yeter) | 2,2 | halat, tel, ip, köprü teli, dalga, dans, sirk, liman |
+  | `shadow` (Gölgen) | 1,0 sn: boss havalanır (135 px), oyuncunun ilk yerinde kesik çizgili zararsız silüet | silüet dolar ve oyuncunun izini 1,1 / 0,95 sn geriden aynen yürür (zıplamalar dahil), 3,4 / 4,0 sn; yürüyeceği yol noktalı | **durma**; geri dönünce gölgenin üstünden atla; bitince boss inip yorulur | 3,0 + düşüş | kukla, gölge oyunu, ayna, hayalet, gece, sis, film |
+  | `snare` (Kapan) | 1,0 sn: arenanın %28 ve %72'sinde iki kapan yeri | kapanlar (24 px) kalır ve yakar; boss oyuncuya sıçrar (0,8 sn halka, son 0,45 sn kilitli, 0,6 sn uçuş, 54 px yay), en çok 3 / 4 kez; nişan alırken gövdesi zararsızdır | **kapanın yanında dur** (altın ayraç: merkezden 52 px), halka sabitlenince kaç: kapan boss'u yakalar | yakalanınca 3,0, yoksa 1,7 | av hayvanı, orman, ağ, örümcek, çöl, maden, hazine |
+  | `rally` (Ralli) | geri çekilir (≤ 0,9 sn), 0,8 sn: elinde top, yerde yön okları (sonrakiler 0,55) | yerden tek top (10 px, 140 / 155 px/sn), 3 top; kademe 3 ilk dönen topu tutar, 0,65 sn işaretle hızlı (185) yollar | **üstünden atla** ya da **topa dash at**: geri sektirilen top boss'u hemen yorar (kademe 3'te ikinci dönüş) | sektirince 2,8, yoksa 1,9 | top, tenis, pelota, gülle, hindistan cevizi, spor, liman |
+
+  Ölçü (4 can, dört bot, tek hamle): `skip` 22-28 sn, `shadow` 26-38, `rally` 26-41, `snare` 18-33 (Bakü kademe 3'te düşüşlerle 61'e dek); karışık listelerde insan paylı
+  bot 25-42 sn. İyi eşleşme: `skip`+`snare` öfke `shadow`; `shadow`+`lunge` öfke `skip`; `rally`+`quake` öfke `snare`; `rally`+`decoy` öfke `shadow`.
+  Kaçın: `snare` ile `lunge`/`hop` aynı listede (sıçrayış iki kez öğretilir), `skip` ile `squeeze` (ikisi de "zamanında zıpla"), `skip`+`teleport` (zayıf bot 107 sn, 4 düşüş).
+  Kod: `skipBeats`/`skipRope`, `bossShadow` (iz `Boss.trail`, dizi yerinde değişmez), `clearTraps`, `bounceOrb` (sim dash'te çağırır); yakan bölge `bossZone`,
+  mermi türleri `trap | orb | back`. Co-op: gölge birinci oyuncunun izidir, ikisini de yakar; halat bir oyuncu düşünce donmaz (yoksa yerde yapışıp eşi yakardı).
+  Çizim `bossFx.ts` `skipAt`, `shadowAt`, `trapAt`/`trapReach`, `orbAt`. Bakmak için `node scripts/art/hareket.cjs --ne=hamle --kim=<şehir> --hamle=skip,shadow,snare,rally`.
+  **Tabela kalıbı:** "Halatı çevirince kaçma, yere inerken üstünden zıpla." / "When it swings the rope, do not run: jump as it comes down." ·
+  "Gölgen bir saniye arkandan gelir: durma, dönerken üstünden atla." / "Your shadow follows a second behind: never stop, and jump over it when you turn." ·
+  "Kapanın yanında dur, sana sıçrayınca kaç; kapan onu yakalar." / "Stand beside a trap and run when it leaps; the trap will catch it." ·
+  "Topunun üstünden atla ya da dash atıp ona geri yolla." / "Jump over its ball, or dash into it to send it back."
 - **Gövde hissi (21 Aralık 2026, bütün boss'lar, yalnız görünüm).** `paintBoss`: işarette önce toplanma, sonra tutuş (`WINDUP` hamleye göre
   yaslanma), atışta kamçı gibi öne savrulma, inişte ezilip yaylanma (`landT`), yorgunlukta soluk soluğa sallanma, vurulunca titreme ve geri
   tepme, öfkeye geçişte şahlanma ve halka (`rageT`). Bu saatler süre ve teması etkilemez. Yatay ölçek 0,88-1,18, dikey 0,80-1,15 dışına

@@ -388,6 +388,8 @@ export default function Game() {
   const tutRef = useRef<Tutorial>(freshTutorial(0))
   /** ilk karşılaşma kartı (game/tips.ts): görülenler (kayıttan + bu oturumda gösterilenler) ve ekrandaki kartın bitiş anı */
   const tipSeenRef = useRef<Set<string>>(new Set())
+  const tipLowRef = useRef(false)
+  const [tipLow, setTipLow] = useState(false)
   const touchOnRef = useRef(false)
   const tipUntilRef = useRef(0)
   /** meydan kapısından geçildi / boss yenildi: HUD hedefi buna göre değişir */
@@ -1112,6 +1114,8 @@ export default function Game() {
               })
             }
           }
+          // kart yolcuyu örtmesin: tavanda koşarken aşağıya iner
+          if (tipLowRef.current !== w.player.inv) setTipLow((tipLowRef.current = w.player.inv))
           // tuş işareti: mekaniğin yanında yolcunun üstünde basılacak tuş; bir kez başarılınca öğrenilmiş sayılır
           const guide = coachRef.current
           const cue = saveRef.current?.keyHints === false || tutorialOnRef.current ? null : guide.step(w, 0.1, tipSeenRef.current, !touchOnRef.current && normalizeKeys(saveRef.current?.keys).jump.includes('ArrowUp'))
@@ -1316,6 +1320,9 @@ export default function Game() {
     [persist],
   )
   const meetNpc = useCallback(() => storyBits(MET_BIT), [storyBits])
+  const toggleDance = useCallback(() => {
+    if (rendererRef.current && talkRef.current < 0) rendererRef.current.dance = !rendererRef.current.dance
+  }, [])
   const askNpc = useCallback((i: number) => storyBits(ASK_BIT[i]), [storyBits])
   const giftNpc = useCallback(() => storyBits(GIFT_BIT), [storyBits])
   useEffect(() => {
@@ -1326,6 +1333,8 @@ export default function Game() {
       setTalkNpc(w.nearNpc)
     }
     const onKey = (e: KeyboardEvent) => {
+      // B: yolcu seçtiği dansı oynar (yalnız görünüş; kıpırdayınca biter)
+      if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey && screenRef.current === 'play') toggleDance()
       if ((e.code === 'KeyE' || e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && !e.ctrlKey && !e.metaKey) open()
     }
     let down = false
@@ -1344,7 +1353,7 @@ export default function Game() {
       window.removeEventListener('keydown', onKey)
       cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [toggleDance])
   useEffect(() => {
     if (screen === 'play' || screen === 'pause') return
     closeTalk()
@@ -3670,7 +3679,7 @@ export default function Game() {
             label={modeLabel}
             countdown={kumRef.current ? kumLeft(kumRef.current, hud.time * 1000) : undefined}
             penaltyFor={modeRef.current?.kind === 'daily' ? ((r, day) => (d: number, f: number) => dailyAdjust(r, d, f, day))(modeRef.current.run.rule, modeRef.current.free ? '' : modeRef.current.run.day) : tournamentRef.current && !challengeRef.current ? (_d: number, f: number) => -f * PICKUP_SECONDS.item * 1000 : modeRef.current?.kind === 'duel' && duel ? (d: number, f: number) => d * duelTerms(duel.setup).penalty * 1000 - f * duelTerms(duel.setup).itemBonus * 1000 : undefined}
-            onPause={() => setScreen('pause')} />
+            onDance={toggleDance} onPause={() => setScreen('pause')} />
           {flowHud && (
             <div key={flowHud.n} className="flow-chip pointer-events-none absolute left-[max(12px,env(safe-area-inset-left))] top-[calc(var(--safe-top)+62px)] z-10 sm:top-[calc(var(--safe-top)+70px)]" data-tier={flowHud.tier} role="status" aria-label={t('Akış ×{n}', { n: flowHud.n })}>
               <span className="flow-chip-n font-display tabular-nums">×{flowHud.n}</span>
@@ -3703,8 +3712,8 @@ export default function Game() {
             <TutorialHint key={tutStep} step={tutStep} touch={showTouch} keys={normalizeKeys(save.keys)} />
           ) : null}
           {tip && (
-            <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+108px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]" role="status" aria-live="polite">
-              <div key={tip.at} className={`tip-card max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 ${tip.sign ? 'short:max-w-[min(560px,72vw)]' : 'short:max-w-[min(420px,64vw)]'} short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]`} style={{ animationDuration: `${tip.ms}ms` }}>
+            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+176px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+108px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
+              <div key={tip.at} className={`tip-card max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 ${tip.sign ? 'short:max-w-[min(560px,72vw)]' : tipLow ? 'short:max-w-[min(420px,48vw)]' : 'short:max-w-[min(420px,64vw)]'} short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]`} style={{ animationDuration: `${tip.ms}ms` }}>
                 <p className="flex items-center gap-2 text-[13px] font-bold text-gold short:text-[12px]">
                   <span className="grid h-5 w-5 shrink-0 place-items-center bg-gold text-[12px] text-ink" aria-hidden>{tip.tip.id.startsWith('boss:') ? '!' : '?'}</span>
                   <span>
@@ -5331,7 +5340,7 @@ export default function Game() {
 
 const GOAL_TEXT: Record<Goal, string> = { square: 'Meydana Git', boss: 'Boss’u Yen', exit: 'Çıkışa Git' }
 
-function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countdown, onPause }: { kit: Kit; scarf: { color: string; shade: string } | null; level: (typeof LEVELS)[number]; hud: HudState; hero: CharacterId; showGoal: boolean; /** modlarda süreye eklenen ceza (ms); eksiyse toplananların düşürdüğü süre (net süre) */ penaltyFor?: (deaths: number, found: number) => number; /** şehir adının altındaki satır (mod adı); yoksa zorluk */ label?: string; /** Kum Saati: süre yerine bankada kalan (ms) */ countdown?: number; onPause: () => void }) {
+function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countdown, onPause, onDance }: { kit: Kit; scarf: { color: string; shade: string } | null; level: (typeof LEVELS)[number]; hud: HudState; hero: CharacterId; showGoal: boolean; /** modlarda süreye eklenen ceza (ms); eksiyse toplananların düşürdüğü süre (net süre) */ penaltyFor?: (deaths: number, found: number) => number; /** şehir adının altındaki satır (mod adı); yoksa zorluk */ label?: string; /** Kum Saati: süre yerine bankada kalan (ms) */ countdown?: number; onPause: () => void; /** şehir kartına dokununca yolcu dans eder (klavyede B) */ onDance: () => void }) {
   const t = useT()
   const lng = useLang()
   const shown = hud.time * 1000
@@ -5351,6 +5360,7 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
             {Array.from({ length: hud.flags }, (_, i) => <i key={i} data-on={i < hud.reached} />)}
           </span>
         )}
+        <button type="button" tabIndex={-1} className="pointer-events-auto absolute inset-0" aria-label={t('Dans')} title={`${t('Dans')} (B)`} onClick={(e) => (e.currentTarget.blur(), onDance())} />
         <span className="hud-extra hidden min-[400px]:block">
           {!scarf && kitKey(kit) === kitKey(NO_KIT) ? (
             <span className="block size-10 rounded-xl ring-1 ring-gold/70"><PortraitTile id={hero} /></span>

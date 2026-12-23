@@ -81,6 +81,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
+  min-height: 74px;
+  flex-shrink: 0;
   padding: 10px 12px 0;
   text-shadow: 0 2px 4px var(--color-ink);
 }
@@ -119,7 +121,8 @@
 .trial button:first-child svg { color: var(--color-accent); }
 .trial button:nth-child(2) { flex: 1; }
 .equipped { flex: 1; text-align: center; font-weight: 700; color: var(--color-teal); font-size: 13px; }
-.action { display: grid; gap: 6px; }
+.action { display: flex; gap: 6px; align-items: stretch; min-height: 38px; }
+.action > * { flex: 1 1 0; min-width: 0; align-self: center; }
 .note {
   position: absolute;
   top: 12px;
@@ -185,7 +188,8 @@
 .tabMenuList button[aria-pressed=true] { color: var(--color-gold); background: var(--gold-wash); }
 .searchToggle { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--rim); background: color-mix(in srgb, var(--color-ink) 40%, transparent); color: var(--color-accent-2); }
 .searchToggle[aria-pressed=true] { color: var(--color-gold); border-color: color-mix(in srgb, var(--color-gold) 55%, transparent); }
-.actionBar { flex: none; display: grid; gap: 6px; }
+.actionBar { flex: none; display: flex; gap: 6px; min-height: 44px; }
+.actionBar > * { flex: 1 1 0; min-width: 0; align-self: center; }
 .actionBar :global(.pixel-btn) { min-height: 44px; }
 .figure { display: block; width: 76px; height: 116px; }
 /* duruş ve koşu tarzı kartı: figür yandan, tam boy */
@@ -409,7 +413,7 @@
 }
 .filters > div button + button { border-left: 1px solid var(--rim); }
 .filters > div button { font-size: 13px; }
-.list { flex: 1; min-height: 0; overflow-y: auto; padding: 5px 5px 4px 2px; overscroll-behavior: contain; }
+.list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 5px 5px 4px 2px; overscroll-behavior: contain; }
 .list :global(.shop-card) {
   border-radius: 14px;
   border: 1px solid var(--rim);
@@ -523,8 +527,23 @@
 .progress { display: flex; gap: 3px; }
 .progress i { height: 4px; width: 14px; flex: 1; border-radius: 4px; background: var(--quiet-line); }
 .progress i[data-owned=true] { background: var(--color-teal); }
-.parts { display: flex; gap: 4px; flex-wrap: wrap; padding: 1px 2px; }
-.parts li { padding: 3px 6px; border-radius: 6px; font-size: 12px; line-height: 1.15; background: var(--glass); }
+/* setin parçaları kartta hep görünür: seçim kartın boyunu değiştirmez */
+.parts { display: flex; flex-wrap: wrap; gap: 1px 7px; min-height: 45px; align-content: flex-start; font-size: 11.5px; line-height: 1.25; font-weight: 600; color: var(--color-cream); }
+.parts > [data-owned=true] { color: var(--color-teal); }
+.setAct { position: relative; margin-top: auto; min-height: 36px; }
+.buy { position: relative; min-width: 0; }
+/* onay kutusu düğmenin üstüne biner (yukarı açılır): kart ve liste yerinde kalır */
+.confirm {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 8;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--color-gold);
+  background: color-mix(in srgb, var(--color-gold) 9%, var(--color-ink));
+  box-shadow: 0 -6px 22px #000a;
+}
 .list :global(.pixel-btn), .tools :global(.pixel-btn) {
   min-height: 36px;
   line-height: 1.2;
@@ -589,7 +608,7 @@
   .preview > [role=img], .preview .offerPortrait, .poster[aria-pressed=true] .setPortrait {
     transform: scale(1.035);
   }
-  .stage .scene, .note, .parts, .action { animation: reveal 160ms ease-out; }
+  .stage .scene, .note, .confirm { animation: reveal 160ms ease-out; }
   .trial button:active svg, .motion button:active svg { transform: rotate(12deg); }
 }
 @media (prefers-reduced-motion: reduce) {

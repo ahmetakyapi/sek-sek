@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
 import { copyPose, drawHero, newPose, type Pose } from '@/game/heroDraw'
+import { isDance, mirrorFront, newFront } from '@/game/dances'
 import { drawHeroRear } from '@/game/heroTurn'
 import { demoPose, newDemo, signatureOf, type DemoMode } from '@/game/stance'
 
@@ -33,6 +34,9 @@ const smooth = (e0: number, e1: number, x: number) => {
 }
 
 const swapped = newPose()
+const flipped = newFront()
+/** önden okunan kipler: seçilince sahne bize döner, hareket kipleri yandan okunur */
+const FACING: Partial<Record<DemoMode, number>> = { dans: 1, dur: 1, selam: 1, kos: 0, zipla: 0, dash: 0, duvar: 0 }
 /**
  * Yakın ve uzak uzuvları `k` kadar yer değiştirmiş poz. Tam önde çizim aynalanır; değişmiş poz aynalanınca aynı kareyi verdiği için
  * karakter öbür yana dönerken kolları ve bacakları sıçramaz, `k` sönerken kendi pozuna akar.
@@ -69,7 +73,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
   kitRef.current = { kit, scarf }
   const wake = useRef<() => void>(() => {})
   /** dönüş durumu: açı, hız, hedef, sürükleme */
-  const turn = useRef({ a: 0, v: 0, target: 0, drag: false, px: 0, pa: 0, pt: 0, spin, dirty: true })
+  const turn = useRef({ a: Q, v: 0, target: Q, drag: false, px: 0, pa: 0, pt: 0, spin, dirty: true })
   turn.current.spin = spin
 
   // dönüş kapanınca en yakın görüşe otur
@@ -86,6 +90,16 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
     s.dirty = true
     wake.current()
   }, [spin, key, scarf?.color, scarf?.shade])
+
+  // poz seçilince sahne o pozun en iyi okunduğu görüşe kısa yoldan döner (kendi dönerken ve sürüklerken karışmaz)
+  useEffect(() => {
+    const s = turn.current
+    const view = FACING[mode]
+    if (view === undefined || s.spin || s.drag) return
+    s.target = view * Q + Math.round((s.a - view * Q) / (Q * 4)) * Q * 4
+    s.dirty = true
+    wake.current()
+  }, [mode])
 
   useEffect(() => {
     const cv = ref.current
@@ -143,7 +157,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       last = now
       const t = still ? (mode === 'zipla' ? .48 : mode === 'dash' ? .5 : mode === 'duvar' || mode === 'selam' ? .6 : .08) : (now - t0) / 1000
       const { kit: k, scarf } = kitRef.current
-      const d = demoPose(demo, mode, t, k.look?.st, k.look?.rs, signatureOf(hero), hero)
+      const d = demoPose(demo, mode, t, k.look?.st, k.look?.rs, signatureOf(hero), hero, isDance(k.look?.dn) ? k.look.dn : undefined)
       // görünen açı → çeyrek ve içindeki pay
       const u = shown(s.a) / Q
       const i0 = Math.floor(u)
@@ -222,7 +236,11 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       const play = d.pose.play ?? 0
       const side = (g: CanvasRenderingContext2D, flip: boolean, pose = d.pose) => {
         pose.play = play * (1 - o.yaw) ** 2
+        // dans ekranda aynı yana çalışır: aynalanan çizimde önden pozu ters çevir
+        const front = pose.front
+        if (flip && front) pose.front = mirrorFront(flipped, front)
         drawHero(g, hero, pose, cx, ground - lift, size, flip, t, o)
+        pose.front = front
         pose.play = play
       }
       if (quarter === 0) {

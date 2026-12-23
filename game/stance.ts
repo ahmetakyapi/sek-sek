@@ -10,6 +10,7 @@
  */
 import { STANCES, type IdleMove } from './looks'
 import { BRUSH_DIR, POSES, PLATE, airPoseInto, bowAt, bowFrog, brushAt, forkAt, VIOLIN_HAND, PRINT_HAND, photoDown, gaitInto, lerpPoseInto, mapFold, newPose, phoneTap, setArmReach, strideLength, type Look, type Pose } from './heroDraw'
+import { danceInto, newFront, type DanceId } from './dances'
 import { armTo, moveStyle } from './heroMoves'
 
 const PI2 = Math.PI * 2
@@ -438,11 +439,12 @@ function idleCore(out: Pose, stance: string | undefined, idleT: number, t: numbe
 export const stanceMoment = (id: string) => (id === 'esner' ? FIRST + DUR.esne * 0.5 : id === 'sekip' ? FIRST + DUR.sek * 0.42 : id === 'bakinir' ? FIRST + DUR.bak * 0.3 : 0)
 
 /** Önizleme kipleri: tek tek ya da hepsi sırayla */
-export type DemoMode = 'dur' | 'kos' | 'zipla' | 'dash' | 'duvar' | 'selam' | 'dongu'
+export type DemoMode = 'dur' | 'kos' | 'zipla' | 'dash' | 'duvar' | 'selam' | 'dongu' | 'dans'
 
 /** önizleme durumu: poz tamponu ve çizimin yeri/biçimi (dy: yukarı px olarak yükseklik oranı, boy birimiyle) */
 export interface Demo {
   pose: Pose
+  front: ReturnType<typeof newFront>
   /** zıplama yüksekliği (karakter boyuna oranı) */
   dy: number
   kx: number
@@ -451,7 +453,7 @@ export interface Demo {
   /** 0..1: atkı savrulması */
   flow: number
 }
-export const newDemo = (): Demo => ({ pose: newPose(), dy: 0, kx: 1, ky: 1, moving: false, flow: 0.2 })
+export const newDemo = (): Demo => ({ pose: newPose(), front: newFront(), dy: 0, kx: 1, ky: 1, moving: false, flow: 0.2 })
 const land = POSES.land
 const scratch = newPose()
 
@@ -464,7 +466,7 @@ const DASH_T = 1.6
  * Mağaza önizlemesi: oyundaki pozlarla aynı kod. mode 'dur': bekleme (etkinlikler hemen görünür: `t` hareketsiz süreyi de verir),
  * 'kos': koşu tarzıyla, 'zipla': zıplama ve iniş, 'dongu': imza sonuna kadar bekle, 2,4 sn koş, 1,7 sn zıpla.
  */
-export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, runStyle?: string, sig?: Signature, hero?: Look): Demo {
+export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, runStyle?: string, sig?: Signature, hero?: Look, dance: DanceId = 'ters'): Demo {
   let m = mode
   let lt = t
   const style = moveStyle(hero ?? 'uktun')
@@ -482,6 +484,11 @@ export function demoPose(d: Demo, mode: DemoMode, t: number, stance?: string, ru
   d.ky = 1
   d.moving = false
   d.flow = 0.2
+  d.pose.front = undefined
+  if (m === 'dans') {
+    danceInto(idlePose(d.pose, stance, 0, t), d.front, dance, t)
+    return d
+  }
   if (m === 'dur') {
     // önizlemede ilk hareket erken gelsin: hareketsiz süre FIRST'ten başlar
     idlePose(d.pose, stance, FIRST + lt, t, sig)

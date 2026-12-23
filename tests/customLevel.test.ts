@@ -18,8 +18,8 @@ describe('özel harita kodu', () => {
   })
 
   it('her şehir ve her simge, uzun koşular dahil gidiş-dönüş', () => {
-    // sayısı ya da eşi denetlenen simgeler rastgele serpilmez (çan bulmacası dahil; onun gidiş-dönüşü aşağıda)
-    const syms = SYMBOLS.filter((s) => !'PEC$!KDp[]?nQG1235ßŠø'.includes(s))
+    // sayısı ya da eşi denetlenen simgeler rastgele serpilmez (çan bulmacası, havuzlu vana ve spor sınavı dahil; onların gidiş-dönüşü aşağıda)
+    const syms = SYMBOLS.filter((s) => !'PEC$!KDp[]?nQG1235ßŠøýÝåãÃÅÐ'.includes(s))
     let seed = 7
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648)
     for (const city of CITY_CODES) {

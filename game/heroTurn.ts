@@ -122,11 +122,14 @@ export function drawHeroRear(c: CanvasRenderingContext2D, look: Look, pose: Pose
   c.translate(x, y)
   const k = size / 100
   c.scale(k * (opts.sx ?? 1), k * (opts.sy ?? 1))
-  const bob = (pose.bob ?? 0) + (pose.ground ? groundBob(pose) : 0)
+  const fr = pose.front
+  const fw = fr?.w ?? 0
+  const mix = (a: number, b: number) => a + (b - a) * fw
+  const bob = mix((pose.bob ?? 0) + (pose.ground ? groundBob(pose) : 0), fr?.hipY ?? 0)
   const [fl, nl] = pose.legs
   // ağırlık ön görünüşle aynı: dizi düz olan bacak yükü taşır, kalça onun üstüne kayar, omuzlar ters yana yatar
   const wt = -Math.max(-1, Math.min(1, (fl[1] - nl[1]) / 30))
-  const hipX = -wt * 1.9
+  const hipX = mix(-wt * 1.9, -(fr?.hipX ?? 0))
   const hipY = HIP_Y + bob
   const ty = hipY + 1
   const breath = pose.ground && !moving ? Math.sin(t * 2.6 + 0.9) * 0.45 : 0
@@ -160,7 +163,7 @@ export function drawHeroRear(c: CanvasRenderingContext2D, look: Look, pose: Pose
   leg(first ? 0 : 1)
   c.save()
   c.translate(hipX, hipY)
-  c.rotate(-wt * 0.05)
+  c.rotate(mix(-wt * 0.05, -(fr?.roll ?? 0)))
   c.translate(-hipX, -hipY)
   const arms = () => {
     drawRearLimb(c, s, 'arm', pose, 0, true, hipX - 11.7, sY)
@@ -181,7 +184,7 @@ export function drawHeroRear(c: CanvasRenderingContext2D, look: Look, pose: Pose
     if (PAIRED.has(back)) gear('back', true, 1)
     if (back === 'yok' && (s.role === 'satchel' || s.role === 'courier' || s.role === 'pan' || s.role === 'paint')) gear('front', true, 1)
   }
-  drawRearHead(c, look, kit, hipX, ty - 28 + breath, wt * 0.07, t, moving, pose.hair ?? 0, lift, opts)
+  drawRearHead(c, look, kit, hipX, ty - 28 + breath, mix(wt * 0.07, (fr?.roll ?? 0) - (fr?.head ?? 0)), t, moving, pose.hair ?? 0, lift, opts)
   c.restore()
   c.restore()
   setSoft(wasSoft)

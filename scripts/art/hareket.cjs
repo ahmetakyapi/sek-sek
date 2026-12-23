@@ -9,7 +9,8 @@
  *     halat (tutun, tırman, bırak) · yuzme (kulaç, durma, yükselme)
  *     ters (yerçekimi döner: takla, tavanda koşu, geri) · kucuk (küçülür, büyür)
  *     canli (boss ya da düşman dönüşü: --kim=istanbul,rize,ram,hedgehog; şehir kimliği boss'u, tür adı düşmanı seçer)
- *     hamle (boss hamleleri: her satır bir hamle, gerçek `updateBoss` ile işaret → saldırı → yorgunluk → vuruş; --kim=roma,taipei [--hamle=crush,pull])
+ *     hamle (boss hamleleri: her satır bir hamle, gerçek `updateBoss` ile işaret → saldırı → yorgunluk → vuruş; --kim=roma,taipei [--hamle=crush,pull];
+ *     arenayı kullanan hamleler (skip, shadow, snare, rally) dokuz geniş karede, zemin işaretleri ve cevabı oynayan yolcuyla çizilir)
  *     aci (yaw 0 → 1 → aynalı 0: bütün yolcularda göz, saç, şapka, çanta denetimi)
  */
 const { chromium } = require('playwright')
@@ -28,11 +29,12 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
 ;(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-hareket-'))
   const g = (f) => JSON.stringify(path.join(root, 'game', f))
-  fs.writeFileSync(path.join(dir, 'entry.ts'), `export { Renderer } from ${g('render')}\nexport { World, ROPE, SWIM } from ${g('sim')}\nexport { ALL_LEVELS } from ${g('levels')}\nexport { emptyInput } from ${g('types')}\nexport { CHARACTERS } from ${g('characters')}\nexport { drawBoss } from ${g('bossDraw')}\nexport { BOSSES, makeBoss, updateBoss, touchBoss } from ${g('boss')}\nexport { drawEnemy } from ${g('enemyDraw')}\nexport { facingOf, TURN_SEC } from ${g('facing')}\nexport { drawHero, POSES, LOOKS } from ${g('heroDraw')}\nexport { NO_KIT } from ${g('accessories')}\n`)
+  fs.writeFileSync(path.join(dir, 'entry.ts'), `export { Renderer } from ${g('render')}\nexport { World, ROPE, SWIM } from ${g('sim')}\nexport { ALL_LEVELS } from ${g('levels')}\nexport { emptyInput } from ${g('types')}\nexport { CHARACTERS } from ${g('characters')}\nexport { drawBoss } from ${g('bossDraw')}\nexport { BOSSES, makeBoss, updateBoss, touchBoss, bossCues, bossShadow, skipRope, bounceOrb } from ${g('boss')}\nexport { drawBossAura, drawBossCues, drawBossShots } from ${g('bossFx')}\nexport { drawEnemy } from ${g('enemyDraw')}\nexport { facingOf, TURN_SEC } from ${g('facing')}\nexport { drawHero, POSES, LOOKS } from ${g('heroDraw')}\nexport { NO_KIT } from ${g('accessories')}\n`)
   await esbuild.build({ entryPoints: [path.join(dir, 'entry.ts')], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'error', alias: { '@': root }, define: { 'process.env.NODE_ENV': '"production"' } })
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><body style="margin:0;background:#4a5a70"><canvas id="c"></canvas><script src="s.js"></script>')
   const b = await chromium.launch()
   const pg = await b.newPage()
+  pg.on('console', (m) => m.text().startsWith('YANDI') && console.log(m.text()))
   pg.on('pageerror', (e) => console.log('HATA', e.message))
   await pg.goto('file://' + path.join(dir, 'index.html'))
   const info = await pg.evaluate(
@@ -59,8 +61,20 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
       const cols = 14, cell = size * 0.92, W = cols * cell
       const cv = document.getElementById('c')
       cv.width = W
+      // sahneli hamle: çizilecek kareler [durum, hamle içi sayaç (n; null: fark etmez), o durumda geçen sn] ve oyuncunun cevabı (dir, zıpla, dash)
+      const SCENE = {
+        skip: { at: [['warn', 0, 0.3], ['warn', 0, 0.95], ['attack', 0, 0.45], ['attack', 0, 0.74], ['attack', 1, 0.02], ['attack', 1, 0.5], ['tired', null, 0.1], ['tired', null, 0.9], ['hurt', null, 0.1]], x: 250, act: (b) => ({ dir: 0, jump: (S.skipRope(b)?.next ?? 9) < 0.27 }) },
+        shadow: { top: 200, at: [['warn', 0, 0.25], ['warn', 0, 0.9], ['attack', 0, 0.5], ['attack', 0, 1.3], ['attack', 0, 2], ['attack', 0, 2.8], ['tired', null, 0.12], ['tired', null, 0.9], ['hurt', null, 0.1]], x: 120, act: (b, p, m) => {
+          if (p.x > 300) m.dir = -1
+          if (p.x < 30) m.dir = 1
+          const s = S.bossShadow(b)
+          return b.state === 'tired' ? { dir: 0 } : { dir: (m.dir ??= 1), jump: !!s && b.state === 'attack' && Math.abs(s.x - p.x) < 60 && Math.sign(s.x - p.x) === m.dir }
+        } },
+        snare: { at: [['warn', 0, 0.3], ['warn', 0, 0.9], ['warn', 1, 0.2], ['warn', 1, 0.7], ['attack', 1, 0.25], ['attack', 1, 0.5], ['tired', null, 0.03], ['tired', null, 0.9], ['hurt', null, 0.1]], x: 128, act: (b) => ({ dir: b.n === 1 && b.state !== 'tired' && (b.state === 'attack' || b.timer < 0.45) ? 1 : 0 }) },
+        rally: { at: [['warn', 0, 0.3], ['warn', 0, 0.75], ['attack', 1, 0.2], ['attack', 1, 0.5], ['attack', 1, 0.85], ['attack', 1, 1.02], ['tired', null, 0.1], ['tired', null, 0.9], ['hurt', null, 0.1]], x: 60, act: (b, p, m, host) => ({ dir: 0, dash: host.projectiles.some((q) => q.kind === 'orb' && Math.abs(q.x - p.x) < 34) }) },
+      }
       const movesOf = (id) => (moves.length ? moves : [...S.BOSSES[id].moves, S.BOSSES[id].fury].filter(Boolean))
-      cv.height = (what[0] === 'hamle' ? who.reduce((n, id) => n + movesOf(id).length, 0) : who.length * what.length) * size * 1.25
+      cv.height = (what[0] === 'hamle' ? who.reduce((n, id) => n + movesOf(id).reduce((m, mv) => m + (SCENE[mv] ? 3 : 1), 0), 0) : who.length * what.length) * size * 1.25
       const c = cv.getContext('2d')
       c.fillStyle = '#6f7f92'
       c.fillRect(0, 0, cv.width, cv.height)
@@ -82,6 +96,70 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
             // boss hamlesi: durum başına birkaç kare (işaret 3, saldırı 4, yorgunluk 3, vuruş 4); oyuncu 90 px sağda durur
             const AT = { warn: [0.05, 0.4, 0.7], attack: [0.03, 0.12, 0.3, 0.6], tired: [0.05, 0.4, 1.1], hurt: [0.02, 0.12, 0.3, 0.6] }
             for (const mv of movesOf(id)) {
+              if (SCENE[mv]) {
+                const { at, x: x0, act, top = 150 } = SCENE[mv]
+                const wide = W / 3, tall = size * 1.25, L = 336, sc = Math.min(wide / L, tall / top)
+                const boss = S.makeBoss({ ...S.BOSSES[id], moves: [mv], tier: 2 }, 210, 100, 0, L - S.BOSSES[id].w)
+                const player = { x: x0, y: 86, w: 12, h: 14, vx: 0, vy: 0, dead: false, dashTime: 0 }
+                const host = { player, projectiles: [], events: [] }
+                const mem = {}
+                let k = 0, key = '', since = 0, face = 1
+                for (let f = 0; f < 120 * 20 && k < at.length; f++) {
+                  const dt = 1 / 120
+                  const a = act(boss, player, mem, host)
+                  if (a.dir) face = a.dir
+                  if (a.dash && player.dashTime <= 0 && !mem.dashed) { mem.dashed = true; player.dashTime = 0.14; face = 1 }
+                  player.dashTime = Math.max(0, player.dashTime - dt)
+                  player.vx = player.dashTime > 0 ? face * 285 : (a.dir ?? 0) * 100
+                  if (a.jump && player.y >= 86) player.vy = -312
+                  player.vy += 980 * dt
+                  player.x = Math.min(L - 14, Math.max(2, player.x + player.vx * dt))
+                  player.y = Math.min(86, player.y + player.vy * dt)
+                  if (player.y >= 86) player.vy = Math.min(0, player.vy)
+                  for (const q of host.projectiles) {
+                    q.x += q.vx * dt
+                    if (q.life !== undefined) q.life -= dt
+                    if (q.kind === 'orb' && player.dashTime > 0 && q.x < player.x + 12 && q.x + q.w > player.x) S.bounceOrb(q, host)
+                  }
+                  host.projectiles = host.projectiles.filter((q) => (q.life ?? 1) > 0)
+                  S.updateBoss(boss, host, dt)
+                  const hit = S.touchBoss(boss, host)
+                  if (hit === 'kill') console.log('YANDI', mv, boss.state, boss.n, f / 120)
+                  const now = `${boss.state}:${boss.n}`
+                  if (now !== key) { key = now; since = 0 } else since += dt
+                  if (boss.state === 'tired' && since > 1.1) {
+                    S.touchBoss(boss, { ...host, player: { ...player, x: boss.x + 4, y: boss.y - 10, vy: 120 }, prevFeet: boss.y })
+                    continue
+                  }
+                  const [st, n, sec] = at[k]
+                  if (boss.state !== st || (n !== null && boss.n !== n) || since < sec) continue
+                  const ox = (k % 3) * wide, oy = (row + Math.floor(k / 3)) * tall
+                  const t = f / 120
+                  c.save()
+                  c.beginPath()
+                  c.rect(ox + 4, oy + 4, wide - 8, tall - 8)
+                  c.clip()
+                  c.fillStyle = '#a9b6bd'
+                  c.fillRect(ox, oy, wide, tall)
+                  const fy = oy + tall - 16
+                  c.fillStyle = '#7a6248'
+                  c.fillRect(ox, fy, wide, 20)
+                  const cx = -ox / sc - (wide / sc - L) / 2, cy = 100 - fy / sc
+                  if (st === 'warn' || (mv === 'snare' && st === 'attack')) S.drawBossCues(c, boss, S.bossCues(boss, host), cx, cy, sc, t)
+                  S.drawBossAura(c, boss, cx, cy, sc, t, false)
+                  S.drawBoss(c, id, boss, (boss.x + boss.w / 2 - cx) * sc, (boss.y + boss.h - cy) * sc, sc, t, true, false)
+                  S.drawBossAura(c, boss, cx, cy, sc, t, true)
+                  S.drawBossShots(c, host.projectiles, cx, cy, sc, t, id, '#e8a64a', false)
+                  S.drawHero(c, 'uktun', player.y < 85 ? S.POSES.jump ?? S.POSES.idle : S.POSES.idle, (player.x + 6 - cx) * sc, (player.y + 14 - cy) * sc, 24 * sc, face < 0, t, { yaw: 0, acc: S.NO_KIT })
+                  c.fillStyle = '#1e1626'
+                  c.font = '13px sans-serif'
+                  c.fillText(`${mv} · ${st} ${boss.n} · ${since.toFixed(2)} sn`, ox + 12, oy + 22)
+                  c.restore()
+                  k++
+                }
+                row += 3
+                continue
+              }
               const y = row++ * size * 1.25 + size * 1.14
               const def = { ...S.BOSSES[id], moves: [mv], tier: Math.max(2, S.BOSSES[id].tier) }
               const boss = S.makeBoss(def, 200, 100, 0, 400)

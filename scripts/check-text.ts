@@ -85,6 +85,11 @@ export const MECHS: Mech[] = [
   { name: 'yankı', re: /yankı (plaka|kapı)|yankın/, chars: 'áÁ' },
   { name: 'kum saati', re: /kum saati|dünya dur/, chars: 'ô' },
   { name: 'hafıza taşı', re: /hafıza taş|sahte taş/, chars: 'êÊ' },
+  { name: 'çözülen köprü', re: /çözülen (halat )?köprü|köprü (arkandan )?çözül/, chars: 'õ' },
+  { name: 'jimnastik çubuğu', re: /jimnastik çubuğ|demir çubu(k|ğ)|çubuğa (tutun|değ|atla)|çubuktan çubuğa/, chars: '°' },
+  { name: 'vana ve havuz', re: /vana(yı|ya|lar)? (çevir|değ|dokun|bas)|vanaya|şamandıra/, chars: 'ýÝÿ' },
+  { name: 'devrilen sütun', re: /sütun(u|a|lar)? (devir|devril|dash)|devrilen sütun/, chars: 'þ' },
+  { name: 'basket', re: /basket(i|e)? at|pota|topu (at|al|fırlat)/, chars: 'åãÃ' },
   { name: 'nefes bacası', re: /nefes baca|nefes al(an|ıp veren) (duvar|baca|taş)|duvarlar nefes/, chars: 'ûÛ' },
 ]
 

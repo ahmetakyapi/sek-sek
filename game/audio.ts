@@ -104,6 +104,10 @@ export function sfxName(e: GameEvent): string {
       return `chimeHit:${e.kind}`
     case 'guardFlip':
       return `guardFlip:${e.b ? 'b' : 'a'}`
+    case 'valve':
+      return `valve:${e.up ? 'up' : 'down'}`
+    case 'pillarFall':
+      return `pillarFall:${e.rest ? 'bridge' : 'loose'}`
     case 'stateGate':
       return `stateGate:${e.kind}`
     case 'memory':
@@ -776,6 +780,68 @@ export class Sound {
         ;[0, 2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.045, now + 0.25 + i * 0.12, i === 3 ? 1.1 : 0.5))
         this.tone(120 * vary, 0.35, 'sine', 0.04, -30, now + 0.2)
         return this.noise(0.4, 0.018, 520, now + 0.2, 0.5, 'lowpass')
+      case 'ropeCreak':
+        // halat köprü çözülmeye başladı: iki kuru gıcırtı, uyarı
+        this.tone(210 * vary, 0.18, 'triangle', 0.028, 60, now)
+        return this.tone(180 * vary, 0.2, 'triangle', 0.026, 70, now + 0.17)
+      case 'ropeSnap':
+        // kalas koptu: üst üste gelir, çok kısık bir ahşap tıkırtısı
+        return this.noise(0.05, 0.02, 820 * vary, now, 0.8, 'lowpass')
+      case 'barGrab':
+        // çubuğa tutunuş: yumuşak metal tınısı
+        this.noise(0.05, 0.02, 1700 * vary, now, 0.9, 'bandpass')
+        return this.chime(this.scaleNote(2, 1), 0.03, now + 0.02, 0.4)
+      case 'barLaunch':
+        // fırlayış: yükselen hafif rüzgâr ve bir nota
+        this.noise(0.26, 0.022, 1100 * vary, now, 0.6, 'bandpass')
+        return this.chime(this.scaleNote(6, 1), 0.034, now + 0.04, 0.45)
+      case 'valve:up':
+      case 'valve:down':
+        // vana: çarkın dönüşü, ardından suyun yönünde iki nota
+        this.tone(150 * vary, 0.22, 'triangle', 0.026, name === 'valve:up' ? 70 : -50, now)
+        this.noise(0.7, 0.024, 640 * vary, now + 0.12, 0.5, 'lowpass')
+        this.chime(this.scaleNote(name === 'valve:up' ? 0 : 4, 1), 0.036, now + 0.14, 0.45)
+        return this.chime(this.scaleNote(name === 'valve:up' ? 4 : 0, 1), 0.036, now + 0.28, 0.6)
+      case 'pillarCrack':
+        // sütun çatırdıyor: kuru taş çıtırtısı
+        this.noise(0.12, 0.05, 950 * vary, now, 0.9, 'lowpass')
+        return this.noise(0.1, 0.035, 620 * vary, now + 0.11, 0.9, 'lowpass')
+      case 'pillarFall:bridge':
+        // köprü oldu: tok iniş ve yükselen iki sıcak nota
+        this.tone(86, 0.3, 'sine', 0.09, -26, now)
+        this.noise(0.3, 0.05, 380, now, 0.6, 'lowpass')
+        this.chime(this.scaleNote(2, 1), 0.04, now + 0.12, 0.5)
+        return this.chime(this.scaleNote(6, 1), 0.04, now + 0.24, 0.7)
+      case 'pillarFall:loose':
+        this.tone(90, 0.24, 'sine', 0.07, -26, now)
+        return this.noise(0.24, 0.04, 380, now, 0.6, 'lowpass')
+      case 'pillarBack':
+        this.tone(96 * vary, 0.4, 'sine', 0.035, 40, now)
+        return this.noise(0.35, 0.016, 420 * vary, now, 0.5, 'lowpass')
+      case 'ballPick':
+        this.noise(0.05, 0.02, 700 * vary, now, 0.8, 'lowpass')
+        return this.chime(this.scaleNote(4, 1), 0.032, now + 0.02, 0.3)
+      case 'ballDribble':
+        // dripling: yastık gibi yumuşak, çok kısık (yarım saniyede bir çalar)
+        return this.tone(118 * vary, 0.07, 'sine', 0.03, -34, now)
+      case 'ballThrow':
+        this.noise(0.18, 0.02, 1300 * vary, now, 0.6, 'bandpass')
+        return this.chime(this.scaleNote(3, 1), 0.026, now, 0.25)
+      case 'ballBounce':
+        return this.tone(112 * vary, 0.09, 'sine', 0.045, -36, now)
+      case 'ballRim':
+        // çember: kısık demir tınısı
+        this.chime(this.scaleNote(7, 0), 0.028, now, 0.35)
+        return this.noise(0.03, 0.014, 2200 * vary, now, 1.2, 'bandpass')
+      case 'ballScore':
+        // file hışırtısı ve üç notalık sevinç
+        this.noise(0.22, 0.034, 2600 * vary, now, 0.6, 'bandpass')
+        ;[2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.045, now + 0.08 + i * 0.09, 0.45))
+        return
+      case 'sportDone':
+        // bütün hedefler vuruldu: kapı kayarken makamda çıkan dört nota
+        ;[0, 2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.045, now + 0.35 + i * 0.12, i === 3 ? 1.1 : 0.5))
+        return this.noise(0.4, 0.018, 520, now + 0.3, 0.5, 'lowpass')
       case 'beamTurn':
         // light-beam mirror turned: a soft glassy tick and one high chime
         this.noise(0.04, 0.02, 3800 * vary, now, 1.4, 'bandpass')
@@ -953,6 +1019,27 @@ export class Sound {
         // perde: uzun, yumuşak esinti
         this.noise(0.5, 0.025, 650, now, 0.5, 'lowpass')
         return this.chime(this.scaleNote(1, 1), 0.035, now, 0.9)
+      case 'bossFx:skip':
+        // halat: yere yaklaşırken kabaran kısa vızıltı (vuruştan 0,3 sn önce başlar)
+        this.noise(0.34, 0.035, 900, now, 0.5, 'bandpass')
+        return this.tone(150, 0.32, 'sine', 0.045, 80, now)
+      case 'bossFx:shadow':
+        // gölge kopar: pes, yumuşak iki nota
+        this.chime(this.scaleNote(5, 1), 0.035, now, 0.8)
+        return this.chime(this.scaleNote(2, 1), 0.035, now + 0.14, 1)
+      case 'bossFx:snare':
+        this.noise(0.12, 0.035, 1800, now, 0.4, 'bandpass')
+        return this.chime(this.scaleNote(1, 2), 0.03, now + 0.05, 0.4)
+      case 'bossFx:snared':
+        // kapan kapanır: kısa tok ses, ardından yükselen iki çan (başardın)
+        this.tone(84, 0.25, 'sine', 0.1, -20, now)
+        this.chime(this.scaleNote(4, 2), 0.05, now + 0.05, 0.5)
+        return this.chime(this.scaleNote(7, 2), 0.05, now + 0.14, 0.7)
+      case 'bossFx:rally':
+        return this.tone(170, 0.2, 'sine', 0.06, 70, now)
+      case 'bossFx:rallyBack':
+        this.noise(0.1, 0.03, 1500, now, 0.4, 'bandpass')
+        return this.chime(this.scaleNote(7, 2), 0.055, now, 0.5)
       case 'bossFx:crush':
         this.tone(48, 0.55, 'sine', 0.12, -16, now)
         return this.noise(0.25, 0.04, 380, now, 0.5, 'lowpass')

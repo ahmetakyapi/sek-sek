@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
+import { danceInto, danceMoment, newFront, type DanceId } from '@/game/dances'
 import { drawHero, gaitInto, newPose } from '@/game/heroDraw'
 import { idlePose, stanceMoment } from '@/game/stance'
 
@@ -15,15 +16,16 @@ interface ScarfColor {
 const CACHE_MAX = 160
 const frames = new Map<string, HTMLCanvasElement>()
 const pose = newPose()
+const front = newFront()
 
 /**
  * Küçük, tam boy, önden duran karakter (oyundaki çizim, `yaw` 1): üst ve alt rengi birlikte görünür. Tek kare çizilir ve önbelleğe
  * alınır (aynı kılık, atkı ve boyutta yeniden çizilmez); canlı döngü yok, bu yüzden kart ızgarasında ağır değil.
  * `stance` / `run`: duruş ve koşu tarzı kartı; figür yandan, o duruşun ya da adımın en okunur anında çizilir.
  */
-export default function FigureThumb({ id, kit, scarf, stance, run, className = '' }: { id: CharacterId; kit: Kit; scarf?: ScarfColor | null; stance?: string; run?: string; className?: string }) {
+export default function FigureThumb({ id, kit, scarf, stance, run, dance, className = '' }: { id: CharacterId; kit: Kit; scarf?: ScarfColor | null; stance?: string; run?: string; dance?: DanceId; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const key = `${id}|${kitKey(kit)}|${scarf?.color ?? ''}|${scarf?.shade ?? ''}|${stance ?? ''}|${run ?? ''}`
+  const key = `${id}|${kitKey(kit)}|${scarf?.color ?? ''}|${scarf?.shade ?? ''}|${stance ?? ''}|${run ?? ''}|${dance ?? ''}`
   useLayoutEffect(() => {
     const cv = ref.current
     if (!cv) return
@@ -51,8 +53,10 @@ export default function FigureThumb({ id, kit, scarf, stance, run, className = '
         drawHero(hc, id, pose, w * 0.5, h * 0.97, Math.min(h * 0.88, w * 1.5), false, 0.3, { ...look, moving: !!run, flow: run ? 0.7 : 0 })
       } else {
         idlePose(pose, undefined, 0, 0)
-        drawHero(hc, id, pose, w / 2, h * 0.985, Math.min(h * 0.94, w * 1.7), false, 0, { ...look, yaw: 1 })
+        if (dance) danceInto(pose, front, dance, danceMoment(dance))
+        drawHero(hc, id, pose, w / 2, h * 0.985, Math.min(h * (dance ? 0.88 : 0.94), w * (dance ? 1.36 : 1.7)), false, 0, { ...look, yaw: 1 })
       }
+      pose.front = undefined
       frames.set(k, hit)
       while (frames.size > CACHE_MAX) frames.delete(frames.keys().next().value!)
     }

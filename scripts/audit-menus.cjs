@@ -219,6 +219,7 @@ const SCREENS = {
   'dukkan-sekme-menu': [SAVE, ['Mağaza', 'tab:Görünüm', 'opt:^Saç', 'wait:300']],
   'dukkan-ifade': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:İfade']],
   'dukkan-durus': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:Duruş']],
+  'dukkan-dans': [SAVE, ['Mağaza', 'tab:Görünüm', 'tab:Dans', 'wait:900']],
   'dukkan-atki': [SAVE, ['Mağaza', 'tab:Kılık', 'tab:Atkı']],
   // Yılbaşı (20 Aralık - 6 Ocak): kar ve sıcak ışık, Öne Çıkan'ın en üstünde; NOW=2026-12-23T12:00:00+03:00 ile koş
   'dukkan-yilbasi': [SAVE, ['Mağaza', 'tab:Yılbaşı', 'wait:500']],

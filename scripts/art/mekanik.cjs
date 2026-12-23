@@ -79,6 +79,20 @@ const CELLS = [
   ['kum saati', ['', '   ô', '', '']],
   ['hafıza taşı (parlıyor)', ['', '  êêÊÊêê', '', ''], { clock: 0.6 }],
   ['hafıza taşı', ['', '  êêÊÊêê', '', ''], { clock: 3 }],
+  ['çözülen köprü', [''], { floor: ['##õõõõõõ##', '##      ##', '##      ##'] }],
+  ['çözülen köprü (kopuyor)', [''], { floor: ['##õõõõõõ##', '##      ##', '##      ##'], poke: 'bridge' }],
+  ['jimnastik çubuğu', ['', '', '  °   °', '', '', ''], { poke: 'near' }],
+  ['jimnastik çubuğu (tutunan)', ['', '', '  °   °', '', '', ''], { poke: 'bar' }],
+  ['jimnastik çubuğu (yükselen)', ['', '', '  °   °', '', '', ''], { poke: 'barUp' }],
+  ['havuz inik, vana', ['', ' ý'], { floor: ['##ÿÿùùùù##', '##ùùùùùù##', '##ùùùùùù##', '##ÙÙÙÙÙÙ##'] }],
+  ['havuz doluyor', ['', ' ý'], { floor: ['##ÿÿùùùù##', '##ùùùùùù##', '##ùùùùùù##', '##ÙÙÙÙÙÙ##'], poke: 'pool' }],
+  ['havuz dolu', ['', ' Ý'], { floor: ['##ÿÿùùùù##', '##ùùùùùù##', '##ùùùùùù##', '##ÙÙÙÙÙÙ##'] }],
+  ['sütun', ['', '  þ', '  þ', '  þ', '  þ', '  þ'], { floor: ['###    ###', '###    ###'], poke: 'near' }],
+  ['sütun (devriliyor)', ['', '  þ', '  þ', '  þ', '  þ', '  þ'], { floor: ['###    ###', '###    ###'], poke: 'fall' }],
+  ['sütun (köprü)', ['', '  þ', '  þ', '  þ', '  þ', '  þ'], { floor: ['###    ###', '###    ###'], poke: 'rest' }],
+  ['basket', ['  ÅÅÅ', '', '', '        ã', '', '', 'å         Ð']],
+  ['basket (atış)', ['  ÅÅÅ', '', '', '        ã', '', '', 'å         Ð'], { poke: 'aim' }],
+  ['basket (sayı, raylı)', ['  ÅÅÅ', '', '   |  Ã  |', '', '      ã', '', 'å        Ð'], { poke: 'score' }],
   ['nefes bacası', ['   û  Û', '   û  Û', '   û  Û', '   û  Û', '']],
   ['terazi', ['', '  ââ  ââ', '', '', '']],
   ['tramvay', ['', '', ' ///    |', ''], {}],
@@ -142,6 +156,18 @@ const CELLS = [
           if (o.sw) w.switchOn = true
           if (o.key) w.hasKey = true
           if (o.chest) w.chestOpen = true
+          const d = w.duzenek, gx = (n) => (x0 + n) * 16, pl = w.player, feet = GROUND * 16 - 14
+          if (o.poke === 'bridge') { Object.assign(d.bridges[0], { dir: 1, t: 0.98 }); Object.assign(pl, { x: gx(5), y: feet }) }
+          if (o.poke === 'bar' || o.poke === 'barUp') {
+            const a = o.poke === 'bar' ? 0.75 : 2.1, b = d.bars[0]
+            Object.assign(pl, { hang: 5, bar: 0, barAng: a, barSpin: 1, facing: 1, x: b.x + Math.sin(a) * 18 - 6, y: b.y + Math.cos(a) * 18 - 7, grounded: false })
+          }
+          if (o.poke === 'pool') { Object.assign(d.pools[0], { full: true, y: GROUND * 16 + 30 }); Object.assign(pl, { x: gx(0.2), y: feet }) }
+          if (o.poke === 'near') Object.assign(pl, { x: gx(0.4), y: feet })
+          if (o.poke === 'fall') Object.assign(d.pillars[0], { s: 2, dir: 1, t: 0.24 })
+          if (o.poke === 'rest') { Object.assign(d.pillars[0], { s: 3, dir: 1, rest: 1 }); Object.assign(pl, { x: gx(5), y: feet - 16 }) }
+          if (o.poke === 'aim') { w.spor.toplar[0].s = 1; Object.assign(pl, { x: gx(1.5), y: feet - 44, vy: 0, facing: 1, grounded: false }) }
+          if (o.poke === 'score') { const h = w.spor.sinavlar[0].hedefler[0]; h.hit = true; h.at = w.clock - 0.1; Object.assign(w.spor.toplar[0], { s: 2, x: h.mx, y: h.my + 9, in: true }) }
           if (typeof o.clock === 'number') w.clock = o.clock
           const seek = (f) => { for (let c = 0; c < 60; c += 0.05) { w.clock = c; if (f(c)) return } }
           if (o.clock === 'B') w.clock = RHYTHM.half + 0.35

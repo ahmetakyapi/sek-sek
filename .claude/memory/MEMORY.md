@@ -18,6 +18,9 @@
 
 - Şehirler aynı hissettirmez (18 Aralık 2026, kullanıcı): şehirde ilerledikçe her parça başka bir fikir, ritim ve ayrıntı getirir; her bölüm Çok Zor ve kendine has zamanlama işiyle hem zorlar hem keyif verir. Kaplama ve süs oyun boyunca tekrarlanmaz, mümkünse şehir içinde parçadan parçaya değişir.
 - Şehir adları dile göre yazılır: Türkçe metinde Türkçe yazım (Pekin, Seul, Katmandu, Kopenhag, Krakov), İngilizce metinde İngilizce yazım. Defter planı, bölüm kaydı ve İngilizce kayıt aynı adı taşır (`tests/books.test.ts`).
+- **Yüz hep oyuncuya biraz dönük (23 Aralık 2026, kullanıcı).** Sert yan profil ve uzun burun istenmiyor; dans pozunda kol halka gibi katlanmaz, el omuza yapışmaz.
+- **Ters yerçekimi ve küçülme çok beğenildi (23 Aralık 2026, kullanıcı).** Yeni hâl mekanikleri de böyle olsun: ne olacağı önceden görünür, kadraj sakin, yazı yolcunun yanında.
+- Küçük düzeltmeler büyük dalgayı (yeni şehirler) beklemeden yayınlanır (23 Aralık 2026, kullanıcı).
 
 ## Tekrar karşılaşılabilecek durumlar
 
@@ -34,6 +37,9 @@
   Kural: kök yalnız ölçülen alanı doldurur (`lib/appHeight.ts`), ana ekranda belge `100lvh` (iOS'u tam boya büyütmeye iter). Cihazda doğrula.
 - **Ana ekran ikonu (20 Aralık 2026, kullanıcı: mağaza oyunlarının yanında "görselleri iyileştirelim").** Yakın plan yolcu portresi +
   İstanbul akşamı (`scripts/art/emblem.ts` `drawEmblem`). iOS ana ekrandaki ikonu yeniden eklemeden yenilemez.
+
+- **Sıcak yola yeni karo eklerken (23 Aralık 2026).** `isSolid` ve `tile` adım başına yüzlerce kez çağrılır; başka modülden gelen karo sabitini orada koşulsuz okumak
+  Vitest'te çözücüyü iki kat yavaşlattı. Karşılaştırmayı mekaniğin varlığına bağla (`if (this.duzenek) …`). Yavaş test muhafızı düşünce önce `HEAD` ile yan yana ölç.
 
 ## Araçlar ve paralel çalışma (18 Aralık 2026 dalgasından)
 

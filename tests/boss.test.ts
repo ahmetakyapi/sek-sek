@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { BOSS, BOSSES, bossCues, bossPull, bossTwins, bossZone, popTwin, squeezeCurtains, swipeDouble, swipeReach, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
+import { BOSS, BOSSES, bossCues, bossPull, bossShadow, bossTwins, bossZone, bounceOrb, popTwin, skipBeats, skipRope, squeezeCurtains, swipeDouble, swipeReach, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
 import { LEVELS } from '../game/levels'
-import type { Projectile } from '../game/sim'
-import type { CityKey } from '../game/types'
+import { World, restore, snapshot, type Projectile } from '../game/sim'
+import { emptyInput, type CityKey } from '../game/types'
 
 const DT = 1 / 120
 const FLOOR = 320
@@ -973,7 +973,7 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
   })
 
   it('işaret hiçbir zaman kısalmaz ve yorgunluk alt sınırı korunur (yeni hamleler dahil)', () => {
-    for (const move of ['lunge', 'pull', 'swipe', 'crush', 'sweep', 'rain', 'quake', 'teleport', 'decoy', 'squeeze'] as const) {
+    for (const move of ['lunge', 'pull', 'swipe', 'crush', 'sweep', 'rain', 'quake', 'teleport', 'decoy', 'squeeze', 'skip', 'shadow', 'snare'] as const) {
       for (let r = 0; r < 5; r++) {
         const b = mk([move], 3, r)
         const h = hostAt(250, FLOOR - 14)
@@ -1260,5 +1260,205 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
     expect(f.rageT).toBeCloseTo(DT)
     resetBoss(f)
     expect(f.rageT).toBeUndefined()
+  })
+})
+
+describe('arenayı kullanan hamleler: halat, gölge, kapan, ralli', () => {
+  type Move = BossDef['moves'][number]
+  const NEW: Move[] = ['skip', 'shadow', 'snare', 'rally']
+  const make = (move: Move, tier: 2 | 3): Boss => {
+    const b = makeBoss({ ...BOSSES.kocaeli, moves: [move], tier, hp: 4 }, 250, FLOOR, 100, 410)
+    b.state = 'intro'
+    b.timer = 0
+    return b
+  }
+  /** bir adım: boss, sonra mermiler (dünyadaki gibi) */
+  const tick = (b: Boss, h: BossHost) => {
+    updateBoss(b, h, DT)
+    for (const q of h.projectiles) {
+      q.x += q.vx * DT
+      if (q.life !== undefined) q.life -= DT
+    }
+    h.projectiles = h.projectiles.filter((q) => (q.life ?? 1) > 0)
+  }
+  const until = (b: Boss, h: BossHost, ok: () => boolean, secs = 15) => {
+    let t = 0
+    for (; t < secs && !ok(); t += DT) tick(b, h)
+    expect(ok()).toBe(true)
+    return t
+  }
+
+  it('halat (skip): bütün arena yalnız vuruş anında yanar, aralıklar zıplamadan uzun, zıplayan geçer, eş düşünce ritim donmaz', () => {
+    for (const tier of [2, 3] as const) {
+      const b = make('skip', tier)
+      const h = hostAt(150, FLOOR - 14)
+      tick(b, h)
+      expect(b.timer).toBeGreaterThanOrEqual(BOSS.skipWarn - DT)
+      const beats = skipBeats(b)
+      expect(beats).toHaveLength(tier + 1)
+      for (let i = 1; i < beats.length; i++) expect(beats[i] - beats[i - 1] - 2 * BOSS.skipHalf).toBeGreaterThan(0.7)
+      until(b, h, () => b.state === 'attack')
+      h.player.dead = tier === 3
+      let hot = 0
+      while (b.state === 'attack') {
+        const z = bossZone(b)
+        const near = beats.some((x) => Math.abs(x - b.aux!) < BOSS.skipHalf - DT)
+        if (near) expect(z).not.toBeNull()
+        if (z) {
+          hot += DT
+          expect(skipRope(b)!.up).toBeLessThan(0.15)
+          for (const x of [b.min + 2, b.max + b.w - 14]) {
+            expect(touchBoss(b, { ...h, player: { ...h.player, x, y: FLOOR - 14 } })).toBe('kill')
+            expect(touchBoss(b, { ...h, player: { ...h.player, x, y: FLOOR - 14 - 12 } })).toBeNull()
+          }
+        }
+        tick(b, h)
+      }
+      expect(hot).toBeCloseTo(beats.length * 2 * BOSS.skipHalf, 1)
+      expect(b.state).toBe('tired')
+    }
+  })
+
+  it('gölge (shadow): işarette zararsız, sonra oyuncunun izini aynı gecikmeyle yürür; duran yanar, koşan yanmaz; boss havada, sonunda iner', () => {
+    for (const tier of [2, 3] as const) {
+      const b = make('shadow', tier)
+      const h = hostAt(120, FLOOR - 14)
+      const path: number[] = []
+      const move = () => {
+        h.player.x += 60 * DT
+        tick(b, h)
+        path.push(h.player.x + 6)
+      }
+      while (b.state !== 'attack') {
+        expect(bossZone(b)).toBeNull()
+        move()
+      }
+      expect(b.y).toBeCloseTo(FLOOR - BOSS.shieldHover - b.h)
+      for (let i = 0; i < 120; i++) {
+        move()
+        const want = path[Math.max(0, path.length - 1 - Math.round(BOSS.shadowDelay[tier - 1] / DT))]
+        expect(Math.abs(bossShadow(b)!.x - want)).toBeLessThan(3)
+        expect(touchBoss(b, h)).toBeNull()
+      }
+      // durunca gölge yetişir
+      const t = until(b, h, () => touchBoss(b, h) === 'kill', 2)
+      expect(t).toBeGreaterThan(BOSS.shadowDelay[tier - 1] * 0.6)
+      until(b, h, () => b.state === 'tired')
+      expect(bossZone(b)).toBeNull()
+      expect(b.span!).toBeGreaterThan(BOSS.tired.shadow * 0.8)
+      until(b, h, () => b.y >= FLOOR - b.h - 0.01, 1)
+    }
+  })
+
+  it('kapan (snare): kapanlar işaretli yere kurulur; kapanın yanına çekilen boss uzun yorulur, çekilmeyen birkaç sıçrayıştan sonra kısa', () => {
+    for (const tier of [2, 3] as const) {
+      const b = make('snare', tier)
+      const h = hostAt(150, FLOOR - 14)
+      tick(b, h)
+      const spots = [...bossCues(b, h)]
+      expect(spots).toHaveLength(2)
+      until(b, h, () => b.n === 1)
+      const traps = h.projectiles.filter((q) => q.kind === 'trap')
+      expect(traps.map((q) => q.x + q.w / 2)).toEqual(spots)
+      // kapanın yanında durulacak güvenli ve boss'u yakalatan yer: her iki yanda en az 24 px
+      const safe = BOSS.snareW / 2 + 6
+      expect(BOSS.snareReach - safe).toBeGreaterThan(24)
+      h.player.x = spots[0] + 36 - 6
+      until(b, h, () => b.timer < BOSS.snareLock - DT)
+      const ring = bossCues(b, h)[0]
+      h.player.x = spots[1] - 60
+      until(b, h, () => b.state === 'attack')
+      until(b, h, () => b.state === 'tired')
+      expect(b.x + b.w / 2).toBeCloseTo(ring, 3)
+      expect(b.n).toBe(1)
+      expect(b.span!).toBeGreaterThanOrEqual(BOSS.snareHeld)
+      tick(b, h)
+      expect(h.projectiles.some((q) => q.kind === 'trap')).toBe(false)
+      // kapandan uzakta (arenanın ortasında) duran oyuncu boss'u yakalatamaz: yine de kilitlenmez, yorulur
+      const f = make('snare', tier)
+      const mid = hostAt((spots[0] + spots[1]) / 2 - 6, FLOOR - 14)
+      until(f, mid, () => f.state === 'tired', 20)
+      expect(f.n).toBe(BOSS.snareLeaps[tier - 1])
+      expect(f.span!).toBeGreaterThanOrEqual(BOSS.tiredMin)
+      expect(f.span!).toBeLessThan(BOSS.snareHeld - 1)
+      tick(f, mid)
+      expect(mid.projectiles.some((q) => q.kind === 'trap')).toBe(false)
+    }
+  })
+
+  it('ralli (rally): aynı anda tek top; sektirilen top boss’u hemen yorar, kademe 3 ilkini tutup hızlı atar; sektirmeyen de bitirir', () => {
+    for (const tier of [2, 3] as const) {
+      const b = make('rally', tier)
+      const h = hostAt(110, FLOOR - 14)
+      const speeds: number[] = []
+      for (let back = 0; back < (tier === 3 ? 2 : 1); back++) {
+        until(b, h, () => h.projectiles.some((q) => q.kind === 'orb'))
+        const orb = h.projectiles.find((q) => q.kind === 'orb')!
+        speeds.push(Math.abs(orb.vx))
+        until(b, h, () => orb.x < h.player.x + 30)
+        bounceOrb(orb, h)
+        expect(b.state).toBe('attack')
+        until(b, h, () => b.state !== 'attack')
+        expect(h.projectiles.some((q) => q.kind === 'orb')).toBe(false)
+        if (back === 0 && tier === 3) {
+          expect(b.state).toBe('warn')
+          expect(b.timer).toBeGreaterThanOrEqual(BOSS.warnMin)
+        }
+      }
+      expect(b.state).toBe('tired')
+      expect(b.n).toBe(1)
+      expect(b.span!).toBeGreaterThanOrEqual(BOSS.rallyDazed)
+      if (tier === 3) expect(speeds[1]).toBeGreaterThan(speeds[0])
+      const f = make('rally', tier)
+      const j = hostAt(110, FLOOR - 14)
+      let most = 0
+      until(f, j, () => {
+        most = Math.max(most, j.projectiles.filter((q) => q.kind === 'orb' && q.x + q.w > j.player.x).length)
+        return f.state === 'tired'
+      })
+      expect(most).toBe(1)
+      expect(f.n).toBe(BOSS.rallyCount[tier - 1])
+    }
+  })
+
+  const arena = (move: Move) => {
+    const w = new World(LEVELS.find((l) => l.id === 'ankara')!)
+    w.enemies.length = 0
+    w.turrets.length = 0
+    const o = w.boss!
+    w.boss = makeBoss({ ...o.def, moves: [move], tier: 3, hp: 4 }, o.x, o.floor, o.min, o.max)
+    Object.assign(w.player, { x: o.min + 60, y: o.floor - w.player.h })
+    return w
+  }
+
+  it('dünyada dash topu geri sektirir, dash’siz değmek yakar', () => {
+    for (const dash of [true, false]) {
+      const w = arena('rally')
+      const p = w.player
+      w.step(DT, emptyInput())
+      p.facing = 1
+      w.projectiles.push({ x: p.x + p.w + 8, y: w.boss!.floor - 13, w: 10, h: 10, vx: -140, kind: 'orb', life: 3 })
+      for (let i = 0; i < 24; i++) w.step(DT, { ...emptyInput(), dashPressed: dash && i === 0 })
+      expect(p.dead).toBe(!dash)
+      expect(w.projectiles.some((q) => q.kind === 'back' && q.vx > 0)).toBe(dash)
+      expect(w.events.some((e) => e.type === 'bossFx' && e.what === 'rallyBack')).toBe(dash)
+    }
+  })
+
+  it('anlık görüntü: her yeni hamlenin ortasından geri yüklenen dövüş aynı sürer', () => {
+    for (const move of NEW) {
+      const w = arena(move)
+      const run = (n: number, from: number) => {
+        for (let i = from; i < from + n; i++) w.step(DT, { ...emptyInput(), right: i % 200 < 100, left: i % 200 >= 100, jump: i % 90 < 30, jumpPressed: i % 90 === 0 })
+        const b = w.boss!
+        return JSON.stringify([b.state, b.move, b.x, b.y, b.timer, b.aux, b.n, b.trail, b.cols, w.projectiles, w.player.x, w.player.y, w.deaths])
+      }
+      run(360, 0)
+      expect(w.boss!.move).toBe(move)
+      const s = snapshot(w)
+      const a = run(400, 360)
+      restore(w, s)
+      expect(run(400, 360), move).toBe(a)
+    }
   })
 })

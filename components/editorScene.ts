@@ -16,6 +16,8 @@ import { INK, POSES, drawHero, type Look as HeroLook } from '@/game/heroDraw'
 import { CHIME_COLORS, drawChimeBell, drawChimeGate, drawGuardStone } from '@/game/guardDraw'
 import { STATE_GATES } from '@/game/haller'
 import { drawEchoGate, drawEchoPlate, drawHourglass, drawLeaf, drawMagnet, drawMemoryStone, drawMouseHole, drawStateGate, hallerSkin } from '@/game/hallerDraw'
+import { drawDuzenekTile } from '@/game/duzenekDraw'
+import { drawSporTile } from '@/game/sporDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
 import type { CityKey } from '@/game/types'
@@ -1221,6 +1223,26 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
     case 'ê':
     case 'Ê':
       drawMemoryStone(c, x, y, u, ch === 'ê', false, ch === 'ê' ? 1 : 0, hallerSkin())
+      break
+    case 'õ':
+    case '°':
+    case 'ù':
+    case 'Ù':
+    case 'ý':
+    case 'Ý':
+    case 'ÿ':
+    case 'þ':
+    case 'å':
+    case 'ã':
+    case 'Ã':
+    case 'Å':
+    case 'Ð':
+      c.save()
+      c.translate(x, y)
+      c.scale(u, u)
+      if ('åãÃÅÐ'.includes(ch)) drawSporTile(c, ch)
+      else drawDuzenekTile(c, ch)
+      c.restore()
       break
     case 'ß':
       drawChimeBell(c, x, y, u, 0, 0, false, 0, false, 0)

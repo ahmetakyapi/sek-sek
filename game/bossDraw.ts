@@ -20148,6 +20148,10 @@ const WINDUP: Partial<Record<Boss['move'], { back: number; rise: number; crouch:
   dive: { back: 2.6, rise: 0.05, crouch: 0.5 },
   decoy: { back: 0.8, rise: 0.1, crouch: 0 },
   squeeze: { back: 2.2, rise: 0.1, crouch: 0 },
+  skip: { back: 1.8, rise: 0.11, crouch: 0 },
+  shadow: { back: 1, rise: 0.08, crouch: 0 },
+  snare: { back: 3, rise: 0, crouch: 1.6 },
+  rally: { back: 3.6, rise: 0.02, crouch: 0.5 },
   shield: { back: 1, rise: 0.08, crouch: 0 },
   summon: { back: 1.2, rise: 0.08, crouch: 0 },
 }
@@ -20242,7 +20246,7 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
         sxk = 1.1
         syk = 0.88
         a1 = 4 * snap
-      } else if (b.move === 'lunge') {
+      } else if (b.move === 'lunge' || b.move === 'snare') {
         // atılış: uzanır, öne doğru okla; iniş anında ezilir
         const u = clamp01(b.timer / Math.max(0.2, b.aux ?? 0.4))
         sxk = 1.14
@@ -20268,7 +20272,7 @@ function paintBoss(c: Ctx, city: CityKey, b: Boss, t: number, still: boolean) {
         syk = 1.04 - 0.02 * strain
         a1 = 1.8 + 0.5 * strain
         a2 = 1
-      } else if (b.move === 'throw' || b.move === 'volley') {
+      } else if (b.move === 'throw' || b.move === 'volley' || b.move === 'rally') {
         // atış: gövde kırbaç gibi öne savrulur, uzar, sönümlenerek toparlanır
         const whip = snap * Math.cos(since * 11)
         syk = 1 + 0.06 * snap

@@ -14,7 +14,7 @@
  */
 import type { LevelDef } from '../game/types'
 import { PHYS, World, restore, snapshot } from '../game/sim'
-import { BOSS, platePoints, swipeReach } from '../game/boss'
+import { BOSS, bossShadow, platePoints, skipBeats, skipRope, swipeReach } from '../game/boss'
 import { BOSS_TIME } from '../game/medals'
 import { emptyInput, type Input } from '../game/types'
 
@@ -24,10 +24,15 @@ const HORIZON = 11
 const TRIES = 16
 /** hazır kalıplar (yalnız boss yorgunken): boss'a yürü, j. dilimde üstüne zıpla, sonra uzaklaş */
 const STOMPS = 6
+/** hazır kalıplar (yalnız `rally` topu gelirken): j. dilimde topa dash */
+const DASHES = 4
+/** hazır kalıplar (yalnız `skip` halatı dönerken): halat inerken zıpla; üç yön × iki erkenlik */
+const HOPS = 6
 
 interface Act {
   dir: -1 | 0 | 1
   jump: boolean
+  dash?: boolean
 }
 
 function rng(seed: number) {
@@ -56,6 +61,8 @@ function target(w: World) {
   return list.find((b) => b.state === 'tired' && !b.hidden) ?? list.sort((x, y) => Math.abs(x.x - p.x) - Math.abs(y.x - p.x))[0]
 }
 
+const orbNear = (w: World) => w.projectiles.find((q) => q.kind === 'orb' && (w.player.x + w.player.w / 2 - (q.x + q.w / 2)) * Math.sign(q.vx) > -4 && Math.abs(q.x - w.player.x) < 130)
+
 function stepFor(w: World, a: Act, secs: number, prevJump: { v: boolean }, seen?: Seen) {
   const n = Math.round(secs / DT)
   for (let i = 0; i < n; i++) {
@@ -70,6 +77,7 @@ function stepFor(w: World, a: Act, secs: number, prevJump: { v: boolean }, seen?
     inp.right = a.dir > 0
     inp.jump = a.jump
     inp.jumpPressed = a.jump && !prevJump.v
+    inp.dashPressed = !!a.dash && i === 0
     prevJump.v = a.jump
     w.step(DT, inp)
     if (w.player.dead || allDown(w)) return
@@ -104,6 +112,21 @@ function score(w: World, hp0: number, deaths0: number): number {
   if (b.move === 'pull' && b.n === 1) s -= Math.max(0, b.w / 2 + BOSS.pullBite + 16 - dx) * 0.8
   // İkizler: iniş anında gerçeğin halkasında durma (gölgesi belli); sahteler zararsız
   if (b.move === 'decoy' && b.state === 'attack') s -= Math.max(0, b.w / 2 + 20 - dx) * 1.2
+  // Gölgen: gölgeden uzak dur (arkadan gelir; sıkışmadan önce üstünden atlayacak yer kalsın)
+  const sh = bossShadow(b)
+  if (sh && b.state === 'attack') s -= Math.max(0, 60 - Math.hypot(p.x + p.w / 2 - sh.x, p.y + p.h - sh.y)) * 1.5
+  if (b.move === 'snare' && (b.state === 'warn' || b.state === 'attack')) {
+    // Kapan: halka kilitlenene dek kapanın hemen yanında dur, kilitlenince halkadan çekil
+    const off = Math.min(...(b.cols ?? []).map((c) => Math.max(0, Math.abs(Math.abs(p.x + p.w / 2 - c) - 37) - 7)))
+    // arenanın dışına kaçma (boss oraya gelmez, kapana da girmez)
+    s -= Math.max(0, b.min + 12 - p.x) * 1.5
+    if (b.state === 'warn' && (b.n === 0 || b.timer > BOSS.snareLock)) s -= off * 1.2
+    else s -= Math.max(0, 40 - Math.abs(p.x + p.w / 2 - (b.tx + b.w / 2))) * 1.5
+    return s
+  }
+  // Ralli: geri dönen top boss'u yorar
+  if (w.projectiles.some((q) => q.kind === 'back')) s += 250
+  if (b.move === 'rally' && b.aux && b.state !== 'tired') s += 250
   // Kıskaç: alçak perde yaklaşırken yerde, yüksek perde yaklaşırken havada durma (son anda değil, erkenden karar ver)
   for (const q of w.projectiles) {
     if (q.kind !== 'low' && q.kind !== 'high') continue
@@ -171,12 +194,23 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
       let bestAct = last
       const b = target(w)!
       const toBoss: -1 | 1 = b.x + b.w / 2 > p.x + p.w / 2 ? 1 : -1
-      const tries = b.state === 'tired' && !b.hidden ? TRIES + STOMPS : TRIES
+      const orb = b.state === 'tired' ? undefined : orbNear(w)
+      const rope = skipRope(b)
+      const tries = b.state === 'tired' && !b.hidden ? TRIES + STOMPS : orb ? TRIES + DASHES : rope ? TRIES + HOPS : TRIES
+      const lag = human ? SEG : 0
       for (let k = 0; k < tries; k++) {
         const seq: Act[] = []
         let a: Act = k < 6 ? { dir: ([-1, 0, 1] as const)[k % 3], jump: k >= 3 } : last
         for (let i = 0; i < HORIZON; i++) {
-          if (k >= TRIES) {
+          if (k >= TRIES && orb) {
+            const at = -Math.sign(orb.vx) as -1 | 1
+            a = i === k - TRIES ? { dir: at, jump: false, dash: true } : { dir: i < k - TRIES ? 0 : (-at as -1 | 1), jump: false }
+          } else if (k >= TRIES && rope) {
+            // vuruştan 0,3 / 0,42 sn önce bas, iki dilim basılı tut (ekrandaki halat ne zaman ineceğini gösterir)
+            const beats = skipBeats(b).map((x) => rope.next + x - skipBeats(b)[skipBeats(b).length - rope.left])
+            const until = (x: number) => x - lag - (k - TRIES < 3 ? 0.3 : 0.42) - i * SEG
+            a = { dir: ([-1, 0, 1] as const)[(k - TRIES) % 3], jump: beats.some((x) => until(x) <= 0 && until(x) > -2 * SEG) }
+          } else if (k >= TRIES) {
             const j = k - TRIES
             a = i < j ? { dir: toBoss, jump: false } : i < j + 4 ? { dir: toBoss, jump: true } : { dir: -toBoss as -1 | 1, jump: false }
           } else if (k >= 6 && rand() < 0.45) a = { dir: ([-1, 0, 1] as const)[Math.floor(rand() * 3)], jump: rand() < 0.4 }
