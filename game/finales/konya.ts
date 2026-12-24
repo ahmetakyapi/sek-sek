@@ -15,7 +15,7 @@ export const prelude: Prelude = {
     'The whirling rings: neighbours turn opposite ways. Step on as a ring swings toward you, cross when the next one comes close.',
     'Rest and watch the rhythm. The second ring carries you up onto the terrace; hurry and you land in the pool.',
   ],
-  npcs: [{ name: 'Neyzen Hüsrev Dede', look: 'ozan', text: 'Ney üflerken nefesi saymam, dinlerim. Halkalar da öyle: sayma, dinle. Setin üstündeki halka en yükseğe çıkar; göğe en yakın yerde sana bir emanet bıraktım.' }],
+  npcs: [{ name: 'Neyzen Hüsrev Dede', look: 'ey3SwNw', text: 'Ney üflerken nefesi saymam, dinlerim. Halkalar da öyle: sayma, dinle. Setin üstündeki halka en yükseğe çıkar; göğe en yakın yerde sana bir emanet bıraktım.' }],
   npcsEn: [{ name: 'Hüsrev the Ney Player', text: 'When I play the ney I do not count my breath, I listen. The rings are the same: don’t count, listen. The ring on the terrace climbs highest; where it is nearest the sky, I left something in your keeping.' }],
   chunks: [
     [

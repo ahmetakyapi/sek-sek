@@ -9,12 +9,12 @@ export const STORY_LIZBON: Record<string, Talk> = {
       [['Bir tanesini şimdi yesem kimse fark eder mi?', 'Would anyone notice if I ate one now?'], ['Ben fark ederim! Ama yoldakileri bulursan üçü de senin.', 'I would! But find the ones on the road and all three are yours.']],
       [['Alfama’da sabah nasıl başlar?', 'How does morning begin in Alfama?'], ['Önce martılar, sonra çamaşır ipleri, sonra benim fırınımın kokusu. Tramvay en son uyanır.', 'First the gulls, then the washing lines, then the smell of my oven. The tram wakes up last.']],
     ],
-    [['Duarte’nin sözü', 'Duarte’s saying'], ['Yokuş ne kadar dikse, pastel o kadar tatlı gelir.', 'The steeper the hill, the sweeter the pastry.']],
+    [['Duarte’nin sözü', 'Duarte’s saying'], ['Yokuş ne kadar dikse, pastel de nata o kadar tatlı gelir.', 'The steeper the hill, the sweeter the pastry.']],
   ),
   'Teresa Teyze': talk(
     ['Ben Teresa. Elli yıldır bu terastan Tejo’ya bakarım; buradaki çiçekleri de ben diktim.', 'I’m Teresa. For fifty years I’ve looked out at the Tagus from this terrace; I planted the flowers here myself.'],
     [
-      [['Duvarlardaki çiniler ne anlatıyor?', 'What do the tiles on the walls tell?'], ['Azulejo deriz; kimi bir azizi, kimi bir gemiyi anlatır. Mavi beyazdır, güneşte serin kalır.', 'We call them azulejos; some show a saint, some a ship. They are blue and white and stay cool in the sun.']],
+      [['Duvarlardaki çiniler ne anlatıyor?', 'What do the tiles on the walls tell?'], ['Azulejo deriz; kimi bir azizi, kimi bir gemiyi anlatır. Çoğu mavi beyazdır, güneşte serin kalır.', 'We call them azulejos; some show a saint, some a ship. Most are blue and white, and they stay cool in the sun.']],
       [['Bu basamaklar hiç bitmez mi?', 'Do these steps ever end?'], ['Biter, sonra yenisi başlar. Lizbon’da dizlerin de bir şarkısı vardır.', 'They end, and then new ones begin. In Lisbon even your knees have a song.']],
       [['Mahalleyi en çok ne zaman seversiniz?', 'When do you love the neighbourhood most?'], ['Haziranda, Santo António gecelerinde: sokaklarda sardalya kızarır, herkes dans eder.', 'In June, on the nights of Santo António: sardines grill in the streets and everyone dances.']],
     ],

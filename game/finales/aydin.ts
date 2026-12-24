@@ -22,8 +22,8 @@ export const prelude: Prelude = {
     'The columns of Artemis: blue stones stand while the plate is on, orange stones while it is off. The plate sits at the edge of the pit: step on it and the bridge appears. Every press removes the way behind you.',
     'The plate on top of the blue columns switches the stones off: the orange bridge comes and the blue columns go. Below there are rhythm steps: jump from the blinking set to the other one; a nazar bead glints at the very top.',
   ],
-  npcs: [{ name: 'Efe Necati', look: 'amca', text: 'Artemis’in tapınağında yüz yirmi yedi sütun vardı derler, bir tanesi bile yerli yerinde sayılmazdı: her biri bir sıraya girerdi. Bastığın plakayı say; çifte basan yerinde sayar. Bayraktan sonra yükselen ritim taşlarının tepesinde de bir şey parlıyor, ama oraya çıkmak sabır ister.' }],
-  npcsEn: [{ name: 'Efe Necati', text: 'They say the temple of Artemis had a hundred and twenty-seven columns, and every one of them kept to its row. Count the plates you step on: step twice and you stay where you were. Something also glints at the top of the rising rhythm stones after the flag, but getting up there takes patience.' }],
+  npcs: [{ name: 'Efe Necati', look: 'eo4tcAm', text: 'Magnesia’da Artemis’in sütunları sıra sıra dururmuş, her biri yerini bilirmiş derler. Bastığın plakayı say; çifte basan yerinde sayar. Bayraktan sonra yükselen ritim taşlarının tepesinde de bir şey parlıyor, ama oraya çıkmak sabır ister.' }],
+  npcsEn: [{ name: 'Efe Necati', text: 'They say the columns of Artemis at Magnesia stood row upon row, and every one knew its place. Count the plates you step on: step twice and you stay where you were. Something also glints at the top of the rising rhythm stones after the flag, but getting up there takes patience.' }],
   chunks: [
     [
       '                                                                       ',

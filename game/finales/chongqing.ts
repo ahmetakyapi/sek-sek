@@ -16,7 +16,7 @@ export const prelude: Prelude = {
     'The Dazu Carvings: The stone wheel stops at every quarter turn. When a tray reaches the edge, walk onto it, keep still and step off on the far side.',
     'Two Wheels: From the edge a rider stops at nine, at twelve and at three. Look ahead: where a wall stands in the way you can’t get off at three, so step off at twelve. On the last wheel take your time, the way out is below.',
   ],
-  npcs: [{ name: 'Taş Onarımcısı Yufen', look: 'usta', text: 'Bu kayalarda elli bini aşkın heykel var, en eskileri bin yıldan yaşlı. Taşçılar yaşam çarkını da oymuş: herkes biner, kimse hep tepede kalmaz. İlk çarkın tepesinde bir galeri var, sonu kapalı diye kimse uğramaz; orada mavi bir göz bekler.' }],
+  npcs: [{ name: 'Taş Onarımcısı Yufen', look: 'ko3fsE', text: 'Bu kayalarda elli bini aşkın heykel var, en eskileri bin yıldan yaşlı. Taşçılar yaşam çarkını da oymuş: herkes biner, kimse hep tepede kalmaz. İlk çarkın tepesinde bir galeri var, sonu kapalı diye kimse uğramaz; orada mavi bir göz bekler.' }],
   npcsEn: [{ name: 'Yufen the Stone Restorer', text: 'There are more than fifty thousand figures in these cliffs, and the oldest are over a thousand years old. The masons carved the wheel of life as well: everyone gets on, and nobody stays at the top. At the top of the first wheel there is a gallery nobody visits, because it leads nowhere; a blue eye is waiting there.' }],
   chunks: [
     [

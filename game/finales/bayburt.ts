@@ -14,10 +14,10 @@ export const prelude: Prelude = {
   ],
   hintsEn: [
     'Climb the bastion: jump at the wall, and jump again when you touch it. The wind blows in your face; if you drop into the yard, the steps lead back up.',
-    'The next bastion is far. Dash, go through the dash ring and dash again; or go down to the yard and take the steps. Both are roads.',
+    'The next bastion is far. Dash, go through the dash ring and dash again; or go down to the yard and take the steps. Either way works.',
     'The keep is tall: jump at its wall, and jump again when you touch it. At the top, turn back and put the wind behind you; something shines on the hanging bastion.',
   ],
-  npcs: [{ name: 'Taş Ustası Hamza', look: 'zanaatkar', text: 'Bu burçları dedelerimiz rüzgâra karşı ördü, taş taş. Rüzgâr yüzüne eserse acele etme, arkandan eserse kanat yap. Kaleyi aşan, meydanda kendini bulur evlat.' }],
+  npcs: [{ name: 'Taş Ustası Hamza', look: 'eo3ocNt', text: 'Bu burçları dedelerimiz rüzgâra karşı ördü, taş taş. Rüzgâr yüzüne eserse acele etme, arkandan eserse kanat yap. Kaleyi aşan, meydanda kendini bulur evlat.' }],
   npcsEn: [{ name: 'Hamza the Stonemason', text: 'Our grandfathers raised these bastions against the wind, stone by stone. When the wind is in your face, take your time; when it is at your back, make it your wings. Whoever crosses the castle finds himself in the square, my child.' }],
   chunks: [
     [

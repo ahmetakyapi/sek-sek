@@ -14,7 +14,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Kale Bekçisi Rüştü',
-      look: 'amca',
+      look: 'ey3kgDm',
       text: 'Ceneviz gemileri bu surlara yanaşırdı. Mandala bastın mı bir kapı açılır, öbürü kapanır; Kemere’nin tahtası da onlarla kurulur. Avluya girince hemen koşma: taş basamaklar seni doğu surundaki mazgala çıkarır, orada bir göz parlıyor.',
     },
   ],

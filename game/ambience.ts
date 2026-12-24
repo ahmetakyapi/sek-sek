@@ -12,6 +12,8 @@ export interface Bed {
   rain: number
   birds: number
   crickets: number
+  /** kıyının martı çığlığı */
+  gulls?: number
 }
 
 /** menülerde: hafif esinti ve uzakta birkaç kuş */
@@ -21,7 +23,7 @@ export const MENU_BED: Bed = { wind: 0.2, water: 0, rain: 0, birds: 0.35, cricke
 export function bedOf(weather: CityStyle['weather']): Bed {
   switch (weather) {
     case 'gulls':
-      return { wind: 0.25, water: 0.7, rain: 0, birds: 0.3, crickets: 0 }
+      return { wind: 0.2, water: 0.9, rain: 0, birds: 0, crickets: 0, gulls: 0.6 }
     case 'dust':
       return { wind: 0.4, water: 0, rain: 0, birds: 0.25, crickets: 0.6 }
     case 'petals':
@@ -37,8 +39,8 @@ export function bedOf(weather: CityStyle['weather']): Bed {
   }
 }
 
-/** yatağın genel düzeyi: müziğin altında, efektlerin çok altında */
-const LEVEL = { wind: 0.05, water: 0.045, rain: 0.03 }
+/** yatağın genel düzeyi: müziğin ~20 dB altı (24 Aralık 2026 ölçümü: eskisi 31-40 dB altındaydı, telefonda hiç duyulmuyordu) */
+const LEVEL = { wind: 0.2, water: 0.17, rain: 0.045 }
 
 export class Ambience {
   private ac: AudioContext
@@ -47,6 +49,7 @@ export class Ambience {
   private bed: Bed = MENU_BED
   private nextBird = 0
   private nextCricket = 0
+  private nextGull = 0
 
   constructor(ac: AudioContext, dest: AudioNode) {
     this.ac = ac
@@ -161,6 +164,10 @@ export class Ambience {
       if (this.nextBird > 0) this.bird(now + 0.05)
       this.nextBird = now + (2.5 + Math.random() * 6) / this.bed.birds
     }
+    if (this.bed.gulls && now >= this.nextGull) {
+      if (this.nextGull > 0) this.gull(now + 0.05)
+      this.nextGull = now + (5 + Math.random() * 9) / this.bed.gulls
+    }
     if (this.bed.crickets > 0 && now >= this.nextCricket) {
       if (this.nextCricket > 0) this.cricket(now + 0.05)
       this.nextCricket = now + (0.9 + Math.random() * 2.2) / this.bed.crickets
@@ -195,6 +202,41 @@ export class Ambience {
       g.connect(dest)
       o.start(at)
       o.stop(at + len + 0.02)
+    }
+  }
+
+  /** martı: uzakta iki-dört çığlık; her biri kısa yükselip uzun iner, sonrakiler kısalır */
+  private gull(t: number) {
+    const ac = this.ac
+    const pan = ac.createStereoPanner ? ac.createStereoPanner() : null
+    if (pan) {
+      pan.pan.value = Math.random() * 1.6 - 0.8
+      pan.connect(this.out)
+    }
+    const base = 1050 + Math.random() * 250
+    const n = 2 + Math.floor(Math.random() * 3)
+    for (let i = 0; i < n; i++) {
+      const at = t + i * 0.42
+      const len = 0.34 - i * 0.04
+      const g = ac.createGain()
+      g.gain.setValueAtTime(0.0001, at)
+      g.gain.exponentialRampToValueAtTime(0.01, at + 0.05)
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len)
+      g.connect(pan ?? this.out)
+      // ikinci ses bir oktav üstte ve kısık: ıslık değil, gırtlak
+      for (const [k, v] of [[1, 1], [2, 0.35]]) {
+        const o = ac.createOscillator()
+        o.type = 'triangle'
+        o.frequency.setValueAtTime(base * k * 0.85, at)
+        o.frequency.exponentialRampToValueAtTime(base * k * 1.2, at + 0.06)
+        o.frequency.exponentialRampToValueAtTime(base * k * 0.75, at + len)
+        const og = ac.createGain()
+        og.gain.value = v
+        o.connect(og)
+        og.connect(g)
+        o.start(at)
+        o.stop(at + len + 0.02)
+      }
     }
   }
 

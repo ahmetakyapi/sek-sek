@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Credits from '@/components/Credits'
 import Portrait from '@/components/Portrait'
 import { BossFigure } from '@/components/Figures'
 import { ItemIcon } from '@/components/HudBits'
@@ -93,45 +94,43 @@ export default function Ending({
             </div>
           )}
           {page === 2 && (
-            <div className="credits-mask relative h-[min(52vh,420px)] overflow-hidden short:h-[46vh]">
-              <div className="credits-roll mx-auto max-w-md">
-                <p className="font-display text-3xl text-cream">Sek-Sek</p>
-                <p className="mt-1 text-[13px] text-muted">{t('Türkiye’nin otuz şehrinde bir yol defteri')}</p>
-                <p className="mt-8 text-[12px] font-bold tracking-[0.18em] text-gold">{t('YOLCULAR')}</p>
-                <div className="mt-2 flex justify-center gap-3">
-                  <Portrait id="uktun" className="w-[64px]" />
-                  <Portrait id="memo" className="w-[64px]" />
-                </div>
-                <p className="mt-1 text-[14px] text-cream">Uktun · Memo</p>
-                <p className="mt-8 text-[12px] font-bold tracking-[0.18em] text-gold">{t('YOLUN BOSS’LARI')}</p>
-                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-left">
-                  {LEVELS.map((l) => (
-                    <p key={l.id} className="flex items-center gap-2 text-[13px] text-cream/90">
-                      <BossFigure city={l.city} className="h-[26px] w-[30px] shrink-0" />
-                      <span className="min-w-0">
-                        <span className="block leading-tight">{lng === 'en' ? BOSSES[l.city].nameEn : BOSSES[l.city].name}</span>
-                        <span className="block text-[12px] text-muted">{displayName(l)}</span>
-                      </span>
-                    </p>
-                  ))}
-                </div>
-                <p className="mt-8 text-[12px] font-bold tracking-[0.18em] text-gold">{t('YOLDA TANIŞTIKLARIN')}</p>
-                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
-                  {people.map((p, i) => (
-                    <p key={i} className="truncate text-cream/85">
-                      {p.name} <span className="text-[12px] text-muted">· {p.city}</span>
-                    </p>
-                  ))}
-                </div>
-                <p className="mt-8 text-[12px] font-bold tracking-[0.18em] text-gold">{t('HATIRALAR')}</p>
-                <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-                  {LEVELS.map((l) => (
-                    <ItemIcon key={l.id} city={l.city} taken size={22} />
-                  ))}
-                </div>
-                <p className="mt-10 font-display text-2xl text-cream">{t('İyi yolculuklar.')}</p>
+            <Credits className="h-[min(52vh,420px)] short:h-[46vh]">
+              <p className="font-display text-3xl text-cream">Sek-Sek</p>
+              <p className="mt-1 text-[13px] text-muted">{t('Türkiye’nin otuz şehrinde bir yol defteri')}</p>
+              <p className="mt-8 text-[12px] font-bold tracking-[0.18em] text-gold">{t('YOLCULAR')}</p>
+              <div className="mt-2 flex justify-center gap-3">
+                <Portrait id="uktun" className="w-[64px]" />
+                <Portrait id="memo" className="w-[64px]" />
               </div>
-            </div>
+              <p className="mt-1 text-[14px] text-cream">Uktun · Memo</p>
+              <p className="mt-8 text-[12px] font-bold tracking-[0.18em] text-gold">{t('YOLUN BOSS’LARI')}</p>
+              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-left">
+                {LEVELS.map((l) => (
+                  <p key={l.id} className="flex items-center gap-2 text-[13px] text-cream/90">
+                    <BossFigure city={l.city} className="h-[26px] w-[30px] shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block leading-tight">{lng === 'en' ? BOSSES[l.city].nameEn : BOSSES[l.city].name}</span>
+                      <span className="block text-[12px] text-muted">{displayName(l)}</span>
+                    </span>
+                  </p>
+                ))}
+              </div>
+              <p className="mt-8 text-[12px] font-bold tracking-[0.18em] text-gold">{t('YOLDA TANIŞTIKLARIN')}</p>
+              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
+                {people.map((p, i) => (
+                  <p key={i} className="truncate text-cream/85">
+                    {p.name} <span className="text-[12px] text-muted">· {p.city}</span>
+                  </p>
+                ))}
+              </div>
+              <p className="mt-8 text-[12px] font-bold tracking-[0.18em] text-gold">{t('HATIRALAR')}</p>
+              <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                {LEVELS.map((l) => (
+                  <ItemIcon key={l.id} city={l.city} taken size={22} />
+                ))}
+              </div>
+              <p className="mt-10 font-display text-2xl text-cream">{t('İyi yolculuklar.')}</p>
+            </Credits>
           )}
           {page === 3 && (
             <div className="flex h-full flex-col items-center justify-center">

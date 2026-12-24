@@ -52,7 +52,7 @@ export default function NewHero({ id, onPick, onClose }: { id: CharacterId; onPi
     }
   }, [id])
   return (
-    <div className="overlay-scroll fixed inset-0 z-50 flex overflow-y-auto bg-ink/70 p-4" onClick={onClose}>
+    <div className="safe-veil overlay-scroll fixed inset-0 z-50 flex overflow-y-auto bg-ink/70" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="nh-title" className="nh-card pixel-panel relative m-auto w-full max-w-[420px] shrink-0 p-4 text-center sm:p-6" onClick={(e) => e.stopPropagation()}>
         <span aria-hidden className="pointer-events-none absolute left-1/2 top-[38%]">
           {BITS.map(([x, y, r, col], i) => (

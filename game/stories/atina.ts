@@ -18,6 +18,6 @@ export const STORY_ATINA: Record<string, Talk> = {
       [['Bu sütunlar neden hep yarım?', 'Why are these columns always half broken?'], ['Depremler, savaşlar, bir de taşı söküp ev yapan komşular! Yarım sütun da bir şey anlatır, iyi dinle.', 'Earthquakes, wars and neighbours who took the stones to build houses! A broken column still tells a story; listen closely.']],
       [['Size en çok ne sorulur?', 'What are you asked most often?'], ['“Tuvalet nerede?” Ama ikincisi güzeldir: “Burada demokrasi gerçekten başladı mı?” Bu soruyu sevenleri severim.', '“Where’s the toilet?” But the second one is lovely: “Did democracy really begin here?” I like people who love that question.']],
     ],
-    [['Deftere bir söz', 'A line for the notebook'], ['Şunu yaz: “Bildiğim tek şey, hiçbir şey bilmediğimdir.” Bunu buradaki bir yolcu söylemiş.', 'Write this: “The only thing I know is that I know nothing.” A traveller here said it first.']],
+    [['Deftere bir söz', 'A line for the notebook'], ['Şunu yaz: “Bildiğim tek şey, hiçbir şey bilmediğimdir.” Bu söz, Agora’da soru soran Sokrates’e yakıştırılır.', 'Write this: “The only thing I know is that I know nothing.” People credit it to Socrates, who asked his questions in this Agora.']],
   ),
 }

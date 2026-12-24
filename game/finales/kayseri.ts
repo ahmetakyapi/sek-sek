@@ -18,7 +18,7 @@ export const prelude: Prelude = {
     'Board the second car while it is down. When it stops at the top, jump to the far station.',
     'The last car goes down. Jump as it passes the low station; if you miss it, no rush, the car always comes back.',
   ],
-  npcs: [{ name: 'Teleferikçi Oğuz', look: 'coban', text: 'Erciyes’te rüzgâr sert eser ama kabinlerim kışın da yazın da çalışır. Acele etme, kabin geri gelir. İkinci kabin tepeye varınca herkes ileri bakar; ben geriye bakarım, dağ orada bir göz saklar.' }],
+  npcs: [{ name: 'Teleferikçi Oğuz', look: 'eo3ccPm', text: 'Erciyes’te rüzgâr sert eser ama kabinlerim kışın da yazın da çalışır. Acele etme, kabin geri gelir. İkinci kabin tepeye varınca herkes ileri bakar; ben geriye bakarım, dağ orada bir göz saklar.' }],
   npcsEn: [{ name: 'Oğuz the Cable Car Man', text: 'The wind blows hard on Erciyes, but my cars run winter and summer alike. No rush, the car always comes back. When the second car reaches the top, everyone looks ahead; I look back, the mountain keeps an eye hidden there.' }],
   chunks: [
     [

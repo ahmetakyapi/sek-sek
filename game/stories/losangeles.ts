@@ -14,10 +14,10 @@ export const STORY_LOSANGELES: Record<string, Talk> = {
   'Sokak Koçu Delroy': talk(
     ['Selam {rol}. Ben Delroy, gündüz otobüs sürerim, akşam burada düdük çalarım. Düdüğüm yok, ıslık çalıyorum.', 'Hey, {rol}. I’m Delroy. I drive a bus by day and blow the whistle here at night. I don’t own a whistle, so I use my fingers.'],
     [
-      [['Bu sahada kim oynar?', 'Who plays on this court?'], ['Gelen oynar. Doktor da gelir, okuldan kaçan da. Top ikisine de aynı seker.', 'Whoever turns up. Doctors come, and so do kids skipping school. The ball bounces the same for both.']],
+      [['Bu sahada kim oynar?', 'Who plays on this court?'], ['Gelen oynar. Doktor da gelir, okuldan çıkan da. Top ikisine de aynı seker.', 'Whoever turns up. Doctors come, and so do kids straight from school. The ball bounces the same for both.']],
       [['Hiç gözün kapalı sayı attın mı?', 'Ever scored with your eyes shut?'], ['Bir kez. Kendi potamıza. O gün bugündür gözüm açık atıyorum.', 'Once. In our own hoop. I have kept them open ever since.']],
       [['Gençlere ilk ne öğretirsin?', 'What do you teach the kids first?'], ['Iskalamayı. Kaçan topun peşinden küsmeden koşan, gerisini kendi öğrenir.', 'How to miss. If you can chase a lost ball without sulking, you will teach yourself the rest.']],
     ],
-    [['Delroy’in çizgisi', 'Delroy’s line'], ['Top elindeyken acele etme, elinden çıkınca da pişman olma. İkisinin arası bir nefestir.', 'Don’t rush while you hold the ball and don’t regret it once it leaves your hand. Between the two there is one breath.']],
+    [['Delroy’un çizgisi', 'Delroy’s line'], ['Top elindeyken acele etme, elinden çıkınca da pişman olma. İkisinin arası bir nefestir.', 'Don’t rush while you hold the ball and don’t regret it once it leaves your hand. Between the two there is one breath.']],
   ),
 }

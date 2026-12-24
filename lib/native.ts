@@ -13,6 +13,8 @@ import { IS_APP, SITE } from './site'
 
 const REMOTE = ['/api/', '/skor/kart']
 const BACKUP_KEY = 'seksek:yedek'
+/** yarım koşunun yeri (`yarim.ts`): burada durur, çünkü bu modül açılışta yüklenir ve bölüm verisini çekmez */
+export const YARIM_KEY = 'seksek:yarim'
 
 let fetchPatched = false
 /** Göreli `/api/…` isteklerini canlı siteye yönlendirir (bir kez, modül yüklenince) */
@@ -59,7 +61,8 @@ function watchStorage() {
   const clear = proto.clear
   proto.setItem = function (k: string, v: string) {
     set.call(this, k, v)
-    if (this === localStorage) scheduleBackup()
+    // yarım koşu her bayrakta yazılır: oyun akarken bütün kaydın kopyası çıkarılmaz (arka plana geçerken yedek zaten alınır)
+    if (this === localStorage && k !== YARIM_KEY) scheduleBackup()
   }
   proto.removeItem = function (k: string) {
     remove.call(this, k)

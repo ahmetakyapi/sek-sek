@@ -10,7 +10,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Kraliyet Seraları: aynanın üstüne her inişinde ışık demeti yön değiştirir. Işığı yukarıdaki alıcıya ulaştır, cam kapı açılsın.'],
   hintsEn: ['Royal Greenhouses: every time you land on a mirror the light beam changes direction. Bring the light to the receiver up high and the glass gate opens.'],
-  npcs: [{ name: 'Sera Bahçıvanı Ghislaine', look: 'teyze', text: 'Bu seralar halka yılda yalnız birkaç hafta, baharda açılır. Yukarı çıkmak istersen eski ısıtma bacasında duvardan duvara sek. Çatıdaki aynayı çevirmeden önce ışığın nereye düştüğüne de bak: güneş bazen saklı şeyleri gösterir.' }],
+  npcs: [{ name: 'Sera Bahçıvanı Ghislaine', look: 'ko6hsC', text: 'Bu seralar halka yılda yalnız birkaç hafta, baharda açılır. Yukarı çıkmak istersen eski ısıtma bacasında duvardan duvara sek. Çatıdaki aynayı çevirmeden önce ışığın nereye düştüğüne de bak: güneş bazen saklı şeyleri gösterir.' }],
   npcsEn: [{ name: 'Ghislaine the Greenhouse Gardener', text: 'These greenhouses open to the public for only a few weeks a year, in spring. To get up high, bounce from wall to wall in the old heating shaft. Before you turn the mirror under the roof, look where the light falls: the sun sometimes points at hidden things.' }],
   chunks: [
     [

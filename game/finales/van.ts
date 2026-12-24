@@ -16,7 +16,7 @@ export const prelude: Prelude = {
     'The rock of Tushpa. A day stone blocks the chimney: step on the plate on the shelf to bring the night. If a night stone stops you higher up, look in the hollow to the side.',
     'The top of the castle. The bridge is a day stone: cross it by day. The plate on the shelf brings the night; then the bridge goes and other stones appear.',
   ],
-  npcs: [{ name: 'Balıkçı Berfin', look: 'rehber', text: 'İnci kefali akıntıya karşı sıçrar, sen de kayalığa karşı sıçra. Urartular bu kayaya Tuşpa demiş. Tepeye varınca hemen köprüye koşma: gece olunca göğe doğru dört basamak belirir, yıldıza en yakın olana çık.' }],
+  npcs: [{ name: 'Balıkçı Berfin', look: 'kg3vsL', text: 'İnci kefali akıntıya karşı sıçrar, sen de kayalığa karşı sıçra. Urartular bu kayaya Tuşpa demiş. Tepeye varınca hemen köprüye koşma: gece olunca göğe doğru dört basamak belirir, yıldıza en yakın olana çık.' }],
   npcsEn: [{ name: 'Berfin the Fisher', text: 'The pearl mullet leaps against the current, so you leap against the rock. The Urartians called this rock Tushpa. When you reach the top, don’t run straight for the bridge: at night four steps appear leading to the sky. Climb the one nearest the stars.' }],
   chunks: [
     [

@@ -14,8 +14,8 @@ export const prelude: Prelude = {
   medal: 55,
   hints: ['Registan: her plaka medreselerin taşlarını değiştirir; tuğla taşlar ile firuze çiniler sırayla sağlamlaşır. Kapı yolunu kesiyorsa plakaya bas, avluyu hangi taşlar beliriyorsa onların üstünden geç.'],
   hintsEn: ['The Registan: every plate changes the stones of the madrasas; fired-brick stones and turquoise tiles take turns being solid. If a gate blocks your way, step on the plate, then cross the courtyard on whichever stones appear.'],
-  npcs: [{ name: 'Rehber Nodira', look: 'teyze', text: 'Registan eskiden kervanların yükünü indirdiği kumlu meydandı; adı da “kumlu yer” demek. Üç medresenin kapıları renk değiştirir: biri tuğla, biri firuze. Tilla Kari’nin eşiğindeki son plakaya basınca yukarı bak; altın kubbenin üstünde mavi bir parıltı var.' }],
-  npcsEn: [{ name: 'Nodira the Guide', text: 'The Registan used to be the sandy square where caravans unloaded their goods; its name even means “sandy place”. The gates of the three madrasas change colour: one brick, one turquoise. When you step on the last plate at the threshold of Tilya-Kori, look up; there is a blue glint above the golden dome.' }],
+  npcs: [{ name: 'Rehber Nodira', look: 'kg3CcI', text: 'Registan eskiden kervanların yükünü indirdiği kumlu meydandı; adı da “kumlu yer” demek. Üç medresenin kapıları renk değiştirir: biri tuğla, biri firuze. Tilla Kari’nin eşiğindeki son plakaya basınca yukarı bak; firuze kubbenin üstünde mavi bir parıltı var.' }],
+  npcsEn: [{ name: 'Nodira the Guide', text: 'The Registan used to be the sandy square where caravans unloaded their goods; its name even means “sandy place”. The gates of the three madrasas change colour: one brick, one turquoise. When you step on the last plate at the threshold of Tilya-Kori, look up; there is a blue glint above the turquoise dome.' }],
   chunks: [
     [
       '           [                     ]                                      ',

@@ -13,14 +13,14 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 60,
   hints: [
-    'Ballıca Mağarası. Turuncu kapak yolu kesiyorsa önündeki çatlak damlataşta dur: kırılır, alttaki salona inersin.',
+    'Ballıca Mağarası. Turuncu kapak yolu kesiyorsa önündeki çatlak damla taşta dur: kırılır, alttaki salona inersin.',
     'Plakaya bas: turuncu taşlar kalkar, mavi basamaklar çıkar. Galerideki plaka mavileri geri alır, çıkış açılır.',
   ],
   hintsEn: [
     'Ballıca Cave. If an orange lid blocks the way, stand on the cracked dripstone in front of it: it breaks and you drop into the hall below.',
     'Step on the plate: the orange stones lift and blue steps appear. The plate up in the gallery takes the blue ones back and opens the way out.',
   ],
-  npcs: [{ name: 'Mağara Rehberi Nimet Hanım', look: 'teyze', text: 'Ballıca’nın sarkıtları damla damla, milyonlarca yılda uzadı evladım; başını kaldırırken dikkat et. Salondaki plakaya basınca turuncu perde de kalkar; mağaranın en dibinde, dikitlerin ardında bir göz parlar.' }],
+  npcs: [{ name: 'Mağara Rehberi Nimet Hanım', look: 'ko2fcE', text: 'Ballıca’nın sarkıtları damla damla, milyonlarca yılda uzadı evladım; başını kaldırırken dikkat et. Salondaki plakaya basınca turuncu perde de kalkar; mağaranın en dibinde, dikitlerin ardında bir göz parlar.' }],
   npcsEn: [{ name: 'Nimet the Cave Guide', text: 'The stalactites of Ballıca grew drop by drop over millions of years, my dear; mind your head when you look up. When you step on the plate in the hall, the orange curtain lifts too; at the very back of the cave, behind the stalagmites, an eye glimmers.' }],
   chunks: [
     [

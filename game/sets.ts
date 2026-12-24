@@ -31,7 +31,7 @@ export const OUTFIT_SETS: readonly OutfitSet[] = [
   { id: 'salda', name: 'Salda Yüzücüsü', nameEn: 'Salda Swimmer', head: 'yuzucu', face: 'dalis', back: 'can', look: { oc: 'turkuaz', op: 'dalga' } },
   { id: 'kervanci', name: 'Kervancı', nameEn: 'Caravaneer', for: 'memo', head: 'sarik', face: 'pece', back: 'fener', look: { oc: 'deve' } },
   { id: 'kervansaray', name: 'Kervansaray Gezgini', nameEn: 'Caravanserai Wanderer', for: 'uktun', head: 'hasir', face: 'gunes', back: 'semsiye', look: { oc: 'deve', hs: 'uzunduz' } },
-  { id: 'hakkari', name: 'Hakkari Kilimi', nameEn: 'Hakkari Kilim', for: 'uktun', head: 'pullu', face: 'cicekboya', back: 'sal', look: { oc: 'nar', op: 'kilim' } },
+  { id: 'hakkari', name: 'Hakkâri Kilimi', nameEn: 'Hakkâri Kilim', for: 'uktun', head: 'pullu', face: 'cicekboya', back: 'sal', look: { oc: 'nar', op: 'kilim' } },
   { id: 'cilo', name: 'Cilo Dağcısı', nameEn: 'Cilo Mountaineer', for: 'memo', head: 'kece', face: 'kayak', back: 'kamp', look: { oc: 'cam', op: 'kilim' } },
   { id: 'disko', name: 'Disko Gecesi', nameEn: 'Disco Night', face: 'gunes', look: { hs: 'afro', hc: 'ates', oc: 'safran', op: 'gokkusagi' } },
   { id: 'yaz', name: 'Yaz Tatili', nameEn: 'Summer Break', head: 'kova', face: 'gunes', back: 'ucurtma', look: { hs: 'kivirciat', op: 'baklava' } },

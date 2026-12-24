@@ -5,9 +5,11 @@
  */
 import { ON_HEAD, NO_KIT, type AccessoryId, type Kit } from './accessories'
 import { drawPortraitBack } from './accessoryDraw'
-import { INK, LOOKS, blob, drawHero, isHeroLook, resolveSkin, setBust, setInkWidth, setShadeBox, setSoft, withOwnHead, type Look, type Pose } from './heroDraw'
+import { folkBackdrop } from './folk'
+import { INK, blob, drawHero, isHeroLook, resolveSkin, setBust, setInkWidth, setShadeBox, setSoft, withOwnHead, type Look, type Pose, type Skin } from './heroDraw'
+import type { CharacterId } from './characters'
+import type { StockLook } from './types'
 
-type Skin = (typeof LOOKS)[Look]
 type Ctx = CanvasRenderingContext2D
 
 const PORTRAIT_W = 100
@@ -34,7 +36,7 @@ export interface PortraitOpts {
 }
 
 /** Fon: vesikalık perdesi gibi sade; kılığın renklerine karşıt tek ton, ortası aydınlık */
-const BACKDROP: Record<Look, [string, string]> = {
+const BACKDROP: Record<CharacterId | StockLook, readonly [string, string]> = {
   uktun: ['#b9c6e6', '#7f90c2'],
   memo: ['#f6dcae', '#e2a878'],
   lina: ['#f4e2d0', '#d8a894'],
@@ -89,7 +91,7 @@ const BOKEH: ReadonlyArray<[number, number, number, number]> = [
  */
 function background(c: Ctx, look: Look, s: Skin, side: number) {
   const hero = isHeroLook(look)
-  const [m0, e0] = BACKDROP[look]
+  const [m0, e0] = (BACKDROP as Partial<Record<Look, readonly [string, string]>>)[look] ?? folkBackdrop(look)
   const mid = hero ? mix(s.scarf, '#fff8ee', 0.7) : m0
   const edge = hero ? mix(s.scarf, '#2a2040', 0.12) : e0
   const g = c.createRadialGradient(38, 34, 4, 50, 54, 96 + side * 1.2)

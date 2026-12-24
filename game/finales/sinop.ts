@@ -19,7 +19,7 @@ export const prelude: Prelude = {
     'The blue bridge holds while the blue doors are shut. Press the plate and cross; the plate on the far side opens the door and pulls the bridge away.',
     'The red bridge is solid now. Hop over the plate on the floor and the one in the middle of the bridge: press either and the bridge slips from under you.',
   ],
-  npcs: [{ name: 'Müze Rehberi Nurettin', look: 'amca', text: 'Burası 1887’den 1997’ye dek cezaevi idi, şimdi müze. Sabahattin Ali “Aldırma Gönül”ü bu duvarların ardında yazdı. Koğuşların kapıları sırayla açılır, acele etme. Mavi köprü çekilince dibine de bir bak evlat.' }],
+  npcs: [{ name: 'Müze Rehberi Nurettin', look: 'eo3CcNg', text: 'Burası 1887’den 1997’ye dek cezaevi idi, şimdi müze. Sabahattin Ali “Aldırma Gönül”ü bu duvarların ardında yazdı. Koğuşların kapıları sırayla açılır, acele etme. Mavi köprü çekilince dibine de bir bak evlat.' }],
   npcsEn: [{ name: 'Nurettin the Museum Guide', text: 'This was a prison from 1887 to 1997; now it is a museum. Sabahattin Ali wrote “Aldırma Gönül” behind these walls. The ward doors open in turn, so take your time. And when the blue bridge pulls away, have a look underneath, my child.' }],
   chunks: [
     [

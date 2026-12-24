@@ -3691,7 +3691,7 @@ export class World {
           if (t === RHYTHM_A || t === RHYTHM_B) covered.add(ty * this.cols + tx)
         }
     if (phase !== this.rhythmLast) {
-      if (this.rhythmLast >= 0) this.events.push({ type: 'beat' })
+      if (this.rhythmLast >= 0 && this.nearPlayer(RHYTHM_A, RHYTHM_B)) this.events.push({ type: 'beat' })
       this.rhythmLast = phase
       for (const k of covered) this.rhythmHold.add(k)
     }
@@ -3707,18 +3707,22 @@ export class World {
       for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++)
         for (let tx = Math.floor(b.x / T); tx <= Math.floor((b.x + b.w - 0.001) / T); tx++) if (this.raw(tx, ty) === FROST) covered.add(ty * this.cols + tx)
     if (phase !== this.frostLast) {
-      if (this.frostLast >= 0 && this.frostNearPlayer()) this.events.push({ type: phase ? 'freeze' : 'thaw' })
+      if (this.frostLast >= 0 && this.nearPlayer(FROST)) this.events.push({ type: phase ? 'freeze' : 'thaw' })
       this.frostLast = phase
       if (phase) for (const k of covered) this.frostHold.add(k)
     }
     for (const k of [...this.frostHold]) if (!covered.has(k)) this.frostHold.delete(k)
   }
 
-  /** oyuncunun 14 karo çevresinde donan su var mı (ses uyarısı yalnız yakındayken) */
-  private frostNearPlayer() {
+  /** oyuncunun 14 karo çevresinde bu karolardan var mı (ses uyarısı yalnız yakındayken) */
+  private nearPlayer(a: number, b = a) {
     const cx = Math.floor((this.player.x + PW / 2) / T)
     const cy = Math.floor(this.player.y / T)
-    for (let ty = cy - 9; ty <= cy + 9; ty++) for (let tx = cx - 14; tx <= cx + 14; tx++) if (this.raw(tx, ty) === FROST) return true
+    for (let ty = cy - 9; ty <= cy + 9; ty++)
+      for (let tx = cx - 14; tx <= cx + 14; tx++) {
+        const c = this.raw(tx, ty)
+        if (c === a || c === b) return true
+      }
     return false
   }
 

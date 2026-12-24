@@ -5,7 +5,8 @@
  * Birim: karakter boyu ~100 birim, ayak tabanı orta noktası (0, 0), y yukarı eksi.
  */
 import type { CharacterId } from './characters'
-import type { Npc } from './types'
+import { folkSkin } from './folk'
+import type { Npc, StockLook } from './types'
 import type { Trick } from './heroMoves'
 import type { TurnChain } from './turnChain'
 import { HEAD_SHAPE, SCARF_SHAPE, TORSO_SHAPE, newYawCtx, spineShift } from './yawWarp'
@@ -111,7 +112,7 @@ export function setInkWidth(w: number) {
 /** geçerli dış hat kalınlığı: ölçeklenen alt çizimler (accessoryDraw sırt eşyaları portrede) kalınlığı korusun diye */
 export const getInkWidth = () => inkW
 
-interface Skin {
+export interface Skin {
   skin: string
   skinS: string
   blush: string
@@ -184,6 +185,8 @@ interface Skin {
   role?: 'tube' | 'satchel' | 'violin' | 'courier' | 'pan' | 'kemence' | 'paint'
   /** kılığın kendi baş eşyası: başa bir şey takılmamışsa çizilir (Defne'de bandana, Lale'de lale tokası) */
   own?: AccessoryId
+  /** şehir insanının kendi eşyası (`folk.ts`: şapka, gözlük) */
+  kit?: Kit
   /** göğüste gümüş düğme dizisi (Ayaz) */
   silver?: boolean
   /** giyside boya lekeleri (Lale) */
@@ -192,7 +195,7 @@ interface Skin {
   coatTail?: boolean
 }
 
-export const LOOKS: Record<Look, Skin> = {
+export const LOOKS: Record<CharacterId | StockLook, Skin> = {
   uktun: {
     nose: 'kalkik',
     skin: '#fbd3b4', skinS: '#e8a98a', blush: 'rgba(240,120,110,0.45)',
@@ -260,7 +263,7 @@ export const LOOKS: Record<Look, Skin> = {
     fem: true, front: 'side', back: 'bob', role: 'paint', splat: true, own: 'lale',
     mole: [10.6, -3.4, 13], stain: '#35b8c8',
   },
-  // ── şehir insanları: aynı çizgi, başka kılık
+  // ── düzenleyici haritalarının insanları: aynı çizgi, sekiz hazır kılık (oyunun şehirlerindekiler `folk.ts` koduyla çizilir)
   amca: {
     nose: 'kemerli',
     skin: '#eab892', skinS: '#c88e6a', blush: 'rgba(210,110,90,0.3)',
@@ -340,10 +343,15 @@ export const LOOKS: Record<Look, Skin> = {
   },
 }
 
+/** kılığın yalın görünüşü: hazır kalıp ya da şehir insanının kodu */
+export const baseSkin = (look: Look): Skin => (LOOKS as Partial<Record<Look, Skin>>)[look] ?? folkSkin(look)
+
 /** kılığın kendi baş eşyası, başa bir şey takılmamışsa kombine eklenir (önbellekte: kare başına nesne ayrılmaz) */
 const ownKits = new WeakMap<Kit, Kit>()
 export function withOwnHead(look: Look, kit: Kit): Kit {
-  const own = LOOKS[look].own
+  const base = baseSkin(look)
+  if (base.kit && kit === NO_KIT) return base.kit
+  const own = base.own
   if (!own || kit.head !== 'yok') return kit
   let k = ownKits.get(kit)
   if (!k || k.head !== own) {
@@ -366,7 +374,7 @@ interface SkinSlot {
 const skinSlots: SkinSlot[] = []
 
 function buildSkin(look: Look, prefs: LookPrefs | undefined, scarf?: string, scarfS?: string): Skin {
-  const b = LOOKS[look]
+  const b = baseSkin(look)
   const s: Skin = scarf ? { ...b, scarf, scarfS: scarfS ?? b.scarfS } : { ...b }
   if (!prefs || !isHeroLook(look)) return s
   // saç stili: ön saç ve arka saç; 'ozgun' kılığın kendi saçıdır
@@ -422,7 +430,7 @@ function buildSkin(look: Look, prefs: LookPrefs | undefined, scarf?: string, sca
  * kare başına nesne ayrılmaz. Seçim ve atkı yoksa kılığın kendisi.
  */
 export function resolveSkin(look: Look, prefs?: LookPrefs, scarf?: string, scarfS?: string): Skin {
-  if (!prefs && !scarf) return LOOKS[look]
+  if (!prefs && !scarf) return baseSkin(look)
   for (const sl of skinSlots) if (sl.look === look && sl.prefs === prefs && sl.scarf === scarf && sl.scarfS === scarfS) return sl.skin
   const skin = buildSkin(look, prefs, scarf, scarfS)
   skinSlots.push({ look, prefs, scarf, scarfS, skin })
@@ -5576,7 +5584,7 @@ function drawCoatTail(c: CanvasRenderingContext2D, s: Skin, tx: number, ty: numb
 export function drawBackGear(c: CanvasRenderingContext2D, look: Look, kit: Kit, part: 'back' | 'front', tx: number, ty: number, t: number, sw: number, flow: number, lift: number) {
   const wasSoft = soft
   soft = painted
-  const role = kit.back === 'yok' ? LOOKS[look].role : undefined
+  const role = kit.back === 'yok' ? baseSkin(look).role : undefined
   if (part === 'back') {
     if (kit.back === 'pelerin') drawCape(c, tx, ty, t, flow, lift)
     if (kit.back === 'heybe') drawBag(c, tx, ty, sw)

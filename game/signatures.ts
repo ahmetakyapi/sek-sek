@@ -19,7 +19,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 208,
     medal: 20,
     hints: ["Kız Kulesi vapuru: vapur yanaşınca bin. Adacıkta in, kulenin üstünden geç, ikinci vapura bin."],
-    npcs: [{ name: "Balık-Ekmekçi Kenan", look: "usta", text: "Eminönü’nde balık ekmek teknede pişer, dalga vurdukça ızgara sallanır. Kız Kulesi’nde inersen kulenin arka yüzüne de bak; eski fenerciler orada küçük bir oda tutarmış." }, { name: "Vapur Kaptanı Nuri", look: "amca", text: "Kırk yıldır Eminönü ile Üsküdar arasında gidip gelirim, her seferde Kız Kulesi’ne el sallarım. Dalga sert, martı arsız; ama her sefer bir başka güzel." }],
+    npcs: [{ name: "Balık-Ekmekçi Kenan", look: "eo3ecQm", text: "Eminönü’nde balık ekmek teknede pişer, dalga vurdukça ızgara sallanır. Kız Kulesi’nde inersen kulenin arka yüzüne de bak; eski fenerciler orada küçük bir oda tutarmış." }, { name: "Vapur Kaptanı Nuri", look: "ey2cgAw", text: "Kırk yıldır Eminönü ile Üsküdar arasında gidip gelirim, her seferde Kız Kulesi’ne el sallarım. Dalga sert, martı arsız; ama her sefer bir başka güzel." }],
     // Kız Kulesi aktarması (5 Aralık 2026): Eminönü'nden uzun vapur adacığa yanaşır; kuleye basamaktan çık, fenerin
     // üstünden öbür yana in, ikinci vapurla Üsküdar'a geç. Pul kulenin arka kapısının (%) ardındaki odada. Bayrak iskelede
     // (eski kolaylık yaması kaynağa işlendi). Vapurlar 6 karo: render.ts geniş platformu Şehir Hatları vapuru olarak çizer.
@@ -55,7 +55,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 144,
     medal: 15,
     hints: ["Eski SEKA rıhtımı: kâğıt bobinleri çürük, üstünde durma, sek sek geç!"],
-    npcs: [{ name: "Fabrika Bekçisi Ayten", look: "teyze", text: "Eskiden vardiya düdüğü çalınca bütün mahalle uyanırdı. Şimdi aynı yerde çocuklar koşuyor, müzede de o makineler duruyor." }],
+    npcs: [{ name: "Fabrika Bekçisi Ayten", look: "ko2fkE", text: "Eskiden vardiya düdüğü çalınca bütün mahalle uyanırdı. Şimdi aynı yerde çocuklar koşuyor, müzede de o makineler duruyor." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -88,7 +88,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 182,
     medal: 15,
     hints: ["Kemeraltı: tentelerden sek, aşağıdaki çivili kasalara basma."],
-    npcs: [{ name: "Kumrucu Erdem", look: "genc", text: "Kumru dediğin sucuklu, kaşarlı, domatesli olur. Kemeraltı’nda bir tane ye, sonra Kordon’a in!" }],
+    npcs: [{ name: "Kumrucu Erdem", look: "eg2scR", text: "Kumru dediğin sucuklu, kaşarlı, domatesli olur. Kemeraltı’nda bir tane ye, sonra Kordon’a in!" }],
     rows: [
       '                                    ',
       '                                    ',
@@ -121,7 +121,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 168,
     medal: 15,
     hints: ["Kale burcu: duvara yaslanıp zıpla, tırman. İnince koça dikkat, görünce hücum eder!"],
-    npcs: [{ name: "Hamamönü Esnafı Kadir", look: "usta", text: "Ankara simidi bir başka olur, gevrek gevrek. Kaleden inince Hamamönü’nde bir çay iç, yorgunluğun geçer." }],
+    npcs: [{ name: "Hamamönü Esnafı Kadir", look: "eo3ecGm", text: "Ankara simidi bir başka olur, gevrek gevrek. Kaleden inince Hamamönü’nde bir çay iç, yorgunluğun geçer." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -154,7 +154,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 163,
     medal: 15,
     hints: ["Seyhan bentleri: plakaya basınca turuncu köprü kaybolur, mavi köprü belirir."],
-    npcs: [{ name: "Şalgamcı Hüseyin", look: "amca", text: "Şalgam kara havuçtan olur, fıçıda bekler, ekşir. İlk yudumda yüzünü buruşturan, ikinci bardağı kendi ister!" }],
+    npcs: [{ name: "Şalgamcı Hüseyin", look: "eo4esIm", text: "Şalgam kara havuçtan olur, fıçıda bekler, ekşir. İlk yudumda yüzünü buruşturan, ikinci bardağı kendi ister!" }],
     rows: [
       '                                  ',
       '                                  ',
@@ -183,11 +183,11 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   mardin: {
-    en: { hints: ["Kasımiye’s water channel: the flowing water carries you. Jump with the flow to go far; against it, hop short."], npcs: [{"name": "Aziz the Stonemason", "text": "Kasımiye’s water is born at the fountain, rushes young down the narrow channel and comes to rest in the pool; like a life, they say. My great-grandfather mended this stone channel. Let the current carry you, but mind the spiked gaps."}] },
+    en: { hints: ["Kasımiye’s water channel: the flowing water carries you. Jump with the flow to go far; against it, hop short."], npcs: [{"name": "Aziz the Stonemason", "text": "Kasımiye’s water is born at the fountain, rushes young down the narrow channel and comes to rest in the pool; like a life, they say. My great-great-grandfather mended this stone channel. Let the current carry you, but mind the spiked gaps."}] },
     at: 177,
     medal: 15,
     hints: ["Kasımiye’nin su kanalı: akan su seni taşır. Akışla zıpla, uzağa gidersin; akışa karşı kısa sek."],
-    npcs: [{ name: "Taş Ustası Aziz", look: "usta", text: "Kasımiye’nin suyu şadırvanda doğar, dar kanalda delikanlı gibi koşar, havuzda durulur; ömür gibi derler. Bu taş kanalı dedemin dedesi onardı. Akıntıya kapıl ama dikenli aralıklara dikkat." }],
+    npcs: [{ name: "Taş Ustası Aziz", look: "eo4osN", text: "Kasımiye’nin suyu çeşmeden doğar, dar kanalda delikanlı gibi koşar, havuzda durulur; ömür gibi derler. Bu taş kanalı dedemin dedesi onardı. Akıntıya kapıl ama dikenli aralıklara dikkat." }],
     rows: [
       '                                              ',
       '                                              ',
@@ -220,7 +220,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 160,
     medal: 15,
     hints: ["Kayısı kasaları yay gibidir: kasadan kasaya sek, arılara çarpma."],
-    npcs: [{ name: "Kayısıcı Fatma", look: "teyze", text: "Parlak sarı kayısıya aldanma, asıl gün kurusu esmer olur. Rengi koyudur ama tadı bala çalar." }],
+    npcs: [{ name: "Kayısıcı Fatma", look: "ko3ycR", text: "Parlak sarı kayısıya aldanma, asıl gün kurusu esmer olur. Rengi koyudur ama tadı bala çalar." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -253,7 +253,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 168,
     medal: 15,
     hints: ["Surun dibinde ok tuzakları var. Bir ok geçince ilerle, sıradaki gelirken üstünden zıpla."],
-    npcs: [{ name: "Dolma Ustası Recep", look: "usta", text: "İskilip dolması bakır kazanda, geceden ağır ateşte pişer; düğün sofrasının baş tacıdır. Tünelin sonunda bir tabak ayırdım, sakın atlama!" }],
+    npcs: [{ name: "Dolma Ustası Recep", look: "eo3acR", text: "İskilip dolması bakır kazanda, geceden ağır ateşte pişer; düğün sofrasının baş tacıdır. Tünelin sonunda bir tabak ayırdım, sakın atlama!" }],
     rows: [
       '                                    ',
       '                                    ',
@@ -286,7 +286,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 171,
     medal: 15,
     hints: ["Boztepe teleferiği: kabine bin, sıradaki kabin yaklaşınca ona atla. Aşağısı fındık bahçesi."],
-    npcs: [{ name: "Fındıkçı Hatice", look: "teyze", text: "Ağustosta bütün aile bahçeye çıkar, fındık elde toplanır. Teleferikten bakınca yamaçlar yeşil bir deniz gibi." }],
+    npcs: [{ name: "Fındıkçı Hatice", look: "ky2igC", text: "Ağustosta bütün aile bahçeye çıkar, fındık elde toplanır. Teleferikten bakınca yamaçlar yeşil bir deniz gibi." }],
     rows: [
       '                                        ',
       '                                        ',
@@ -319,7 +319,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 168,
     medal: 15,
     hints: ["Buzda çukura gelmeden tuşu bırak, kayarak yaklaş, kenarda zıpla. Kurtlar buzda da hızlıdır: üstlerinden atla."],
-    npcs: [{ name: "Kangal Sahibi Veli", look: "coban", text: "Boynundaki dikenli tasma süs değil, kurt boğazına yapışmasın diye. Sürü uyur, o uyumaz." }],
+    npcs: [{ name: "Kangal Sahibi Veli", look: "ey3xgCm", text: "Boynundaki dikenli tasma süs değil, kurt boğazına yapışmasın diye. Sürü uyur, o uyumaz." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -348,11 +348,11 @@ export const SIGNATURES: Record<string, Signature> = {
     ],
   },
   ardahan: {
-    en: { hints: ["In Çıldır, people fish through holes in the ice. Do not fall in, the wind will push you!"], npcs: [{"name": "Sabri the Ice Fisher", "text": "The horses know the way, I only hold the reins. Keep the wind at your back and the rest is easy."}] },
+    en: { hints: ["In Çıldır, people fish through holes in the ice. Do not fall in, the wind will push you!"], npcs: [{"name": "Sabri the Ice Fisher", "text": "I cut a small hole in the ice, let down my net and wait. If the wind blows in your face, do not rush; patience gets you across."}] },
     at: 103,
     medal: 15,
     hints: ["Çıldır’da buz deliklerinden balık tutulur. Deliğe düşme, rüzgâr seni iter!"],
-    npcs: [{ name: "Buz Balıkçısı Sabri", look: "coban", text: "Kızağın yolunu atlar bilir, ben yalnız dizgini tutarım. Rüzgârı arkana al, gerisi kolay." }],
+    npcs: [{ name: "Buz Balıkçısı Sabri", look: "ey2wgAm", text: "Buza küçük bir delik açarım, ağımı salar beklerim. Rüzgâr yüzüne eserse acele etme, sabreden geçer." }],
     rows: [
       '                                    ',
       '                                    ',
@@ -385,7 +385,7 @@ export const SIGNATURES: Record<string, Signature> = {
     at: 30,
     medal: 15,
     hints: ["Çoruh’un salları: sal kıyıya yanaşınca bin. Rüzgâr seni geri iter, salda da atlarken de ileri tuşunu bırakma."],
-    npcs: [{ name: "Salcı Rüstem", look: "amca", text: "Çoruh hırçın akar, sal ancak bilene yol verir. Rüzgâr dinince atla, yarı yolda kalmazsın." }],
+    npcs: [{ name: "Salcı Rüstem", look: "eo3kcBm", text: "Çoruh hırçın akar, sal ancak bilene yol verir. Rüzgâr dinince atla, yarı yolda kalmazsın." }],
     rows: [
       '                                    ',
       '                                    ',

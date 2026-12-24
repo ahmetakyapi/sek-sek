@@ -14,7 +14,7 @@ export const STORY_BERLIN: Record<string, Talk> = {
   'U-Bahn Sürücüsü Jonas': talk(
     ['Hallo! Ben Jonas, U1’in sarı trenini sürerim. Kreuzberg’in kemerlerinden Oberbaum Köprüsü’ne, her gün defalarca.', 'Hallo! I’m Jonas, and I drive the yellow train on the U1. From the arches of Kreuzberg to the Oberbaum Bridge, again and again every day.'],
     [
-      [['Trenler neden sarı?', 'Why are the trains yellow?'], ['Berlin’in trenleri yıllardır sarıdır; gri bir kış sabahında bile uzaktan görünsün diye.', 'Berlin’s trains have been yellow for years, so you can spot them from afar even on a grey winter morning.']],
+      [['Trenler neden sarı?', 'Why are the trains yellow?'], ['Eskiden ikinci mevki vagonlar kırmızı, üçüncü mevki vagonlar sarıydı. Mevkiler kalktı, sonunda hepsi sarıya boyandı.', 'Long ago second-class cars were red and third-class cars yellow. The classes went away, and in the end they were all painted yellow.']],
       [['Hiç kendi trenine geç kaldığın oldu mu?', 'Have you ever been late for your own train?'], ['Bir kez! Kahvemi peronda unuttum, döndüğümde kapılar kapanıyordu. Neyse ki tren benim, beni bekledi.', 'Once! I left my coffee on the platform, and when I came back the doors were closing. Luckily it’s my train, so it waited for me.']],
       [['Köprüden geçerken en çok neyi seversin?', 'What do you love most when you cross the bridge?'], ['Spree’nin üstüne vuran akşam ışığını. Köprünün kuleleri kızarır, su altın olur; yolcular bir an konuşmayı keser.', 'The evening light on the Spree. The bridge’s towers turn red, the water turns gold, and the passengers stop talking for a moment.']],
     ],

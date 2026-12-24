@@ -10,7 +10,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Times Square: ışıklı panolar ritimle yanar söner. Yanıp sönen pano az sonra kaybolur, öbürü belirir: belirirken üstüne zıpla, çukura düşme.'],
   hintsEn: ['Times Square: the billboards flash on and off in rhythm. The flashing one will soon disappear and the other appears: jump onto it as it appears, and don’t fall into the pit.'],
-  npcs: [{ name: 'Panocu Eddie', look: 'amca', text: 'Kırk yıldır bu meydanın ışıklı panolarını yakarım; hepsi aynı ritimle yanar söner, gece gündüz hiç durmaz. Yukarıdaki çıkıntıya varınca sola bak: kornişin tepesinde mavi bir parıltı var.' }],
+  npcs: [{ name: 'Panocu Eddie', look: 'eo2srTt', text: 'Kırk yıldır bu meydanın ışıklı panolarını yakarım; hepsi aynı ritimle yanar söner, gece gündüz hiç durmaz. Yukarıdaki çıkıntıya varınca sola bak: kornişin tepesinde mavi bir parıltı var.' }],
   npcsEn: [{ name: 'Eddie the Sign Man', text: 'For forty years I’ve lit the billboards of this square; they all flash on and off to the same rhythm, day and night, without stopping. When you reach the high ledge, look to the left: there’s a blue glint on top of the cornice.' }],
   chunks: [
     [

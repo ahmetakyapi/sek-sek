@@ -32,7 +32,7 @@ export const ENDING: StoryPage = {
 export const BOOK_ENDINGS: Record<BookId, StoryPage> = {
   avrupa: {
     title: 'Avrupa Sayfaları Doldu',
-    text: '{name}, {city} meydanında Avrupa sayfalarının sonuncusunu kapattı. Atina’nın mermerinden Londra’nın sisine, Venedik’in kanallarından Tuna’nın buharına yol şehir şehir aktı; her şehir defterde bir sayfa. Gezgin bu sayfaların kenarına hep aynı notu düşmüş: “Uzaklaştıkça ev daha iyi görünür.” Son sayfanın arasından boş bir kartpostal düştü; pulu yapıştırılmış, adresi yazılmamış. Belki de bir sonraki defterin ilk satırı odur.',
+    text: '{name}, {city} meydanında Avrupa sayfalarının sonuncusunu kapattı. Atina’nın mermerinden Londra’nın köprülerine, Venedik’in kanallarından Tuna’nın buharına yol şehir şehir aktı; her şehir defterde bir sayfa. Gezgin bu sayfaların kenarına hep aynı notu düşmüş: “Uzaklaştıkça ev daha iyi görünür.” Son sayfanın arasından boş bir kartpostal düştü; pulu yapıştırılmış, adresi yazılmamış. Belki de bir sonraki defterin ilk satırı odur.',
   },
   amerika: {
     title: 'Amerika Sayfaları Doldu',

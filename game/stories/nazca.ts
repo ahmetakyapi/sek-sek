@@ -15,7 +15,7 @@ export const STORY_NAZCA: Record<string, Talk> = {
     ['Merhaba {rol}, gel gölgeye. Ben Eusebia. Alpaka yünü eğirir, sinek kuşu dokurum; gözüm iyi görür ama ezberim daha iyidir.', 'Hello, {rol}, come into the shade. I’m Eusebia. I spin alpaca and weave hummingbirds; my eyes are good, but my memory is better.'],
     [
       [['Deseni bir yere çiziyor musun?', 'Do you draw the pattern anywhere?'], ['Hayır, sayarım. Üç kırmızı, iki beyaz, bir boş. Boşlukları unutan kuşu uçuramaz.', 'No, I count it. Three red, two white, one empty. Forget the empty ones and the bird will never fly.']],
-      [['Hiç yanlış dokuduğun oldu mu?', 'Have you ever woven one wrong?'], ['Olmaz mı! Bir kuş üç kanatlı çıktı. En pahalıya onu sattım, nadir dedim.', 'Of course! One bird came out with three wings. I sold that one for the most and called it rare.']],
+      [['Hiç yanlış dokuduğun oldu mu?', 'Have you ever woven one wrong?'], ['Olmaz mı! Bir kuş üç kanatlı çıktı. Torunum “Bu daha hızlı uçar” dedi, ona verdim.', 'Of course! One bird came out with three wings. My grandson said it would fly faster, so I gave it to him.']],
       [['Çizgilere bakınca ne hissediyorsun?', 'What do you feel when you look at the lines?'], ['Onları çizenler belki hiç yukarıdan görmedi. Yine de bitirdiler. Göremeyeceğin bir şeyi özenle yapmak, bence sevginin ta kendisi.', 'The people who drew them perhaps never saw them from above. They finished them all the same. Making with care something you will never see, I think that is what love is.']],
     ],
     [['Eusebia’nın sayımı', 'Eusebia’s count'], ['Deseni ipler değil, aralarındaki boşluklar tutar.', 'It is not the threads that hold a pattern, but the gaps between them.']],

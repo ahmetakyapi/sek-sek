@@ -15,8 +15,8 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Dondurma kazanı: ritim taşı yanıp sönerken öbürüne atla; tokmak yanıp sönünce bekle, kalkınca geç!'],
   hintsEn: ['The ice cream vat: jump to the next rhythm stone while this one flashes; wait while the hammer flashes, pass when it rises!'],
-  npcs: [{ name: 'Kazancı Nevin Hanım', look: 'teyze', text: 'Kazan yukarıda kaynar, ateşi aşağıda yanar. Kazandan inince arkana bak; ocağın ağzında bir göz parlıyor.' }],
-  npcsEn: [{ name: 'Nevin Hanım of the Vat', text: 'The vat boils up top, its fire burns down below. When you come down from the vat, look behind you; an eye is glinting in the mouth of the stove.' }],
+  npcs: [{ name: 'Kazancı Nevin Hanım', look: 'ko2ocO', text: 'Kazan yukarıda kaynar, ateşi aşağıda yanar. Kazandan inince arkana bak; ocağın ağzında bir göz parlıyor.' }],
+  npcsEn: [{ name: 'Nevin of the Vat', text: 'The vat boils up top, its fire burns down below. When you come down from the vat, look behind you; an eye is glinting in the mouth of the stove.' }],
   chunks: [
     [
       '                                                                    ',

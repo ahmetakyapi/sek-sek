@@ -9,9 +9,9 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 55,
   hints: ['Yedigöller: göller basamak basamak iner. Yüzeyde zıpla, kulaçla kıyıya fırla; kaya göğe dek çıkıyorsa altından dal, nefesin yeter.'],
-  hintsEn: ['Seven Lakes: the lakes step down one below the other. Jump at the surface to stroke out onto the shore; where the rock rises to the sky, dive beneath it, your breath will last.'],
-  npcs: [{ name: 'Göl Bekçisi Şükrü Amca', look: 'amca', text: 'Kırk yıldır bu yedi gölü beklerim; her biri bir öncekinin suyunu içer. Beşinci göl Nazlıgöl’dür, nazlı olduğu kadar da sinsidir: dibine in, doğu kıyısının altına bak, orada bir göz parlar.' }],
-  npcsEn: [{ name: 'Uncle Şükrü the Lake Warden', text: 'For forty years I have watched over these seven lakes; each one drinks the water of the one above. The fifth is Nazlıgöl, as coy as its name: sink to its bed and look under the eastern shore, an eye glints there.' }],
+  hintsEn: ['Seven Lakes: the lakes step down one below the other. At the surface, jump to leap out onto the shore; where the rock rises to the sky, dive beneath it, your breath will last.'],
+  npcs: [{ name: 'Göl Bekçisi Mithat Amca', look: 'ey3bgKm', text: 'Gençliğimden beri bu yedi gölü beklerim; her biri bir öncekinin suyunu içer. Beşinci göl Nazlıgöl’dür, nazlı olduğu kadar da sinsidir: dibine in, doğu kıyısının altına bak, orada bir göz parlar.' }],
+  npcsEn: [{ name: 'Uncle Mithat the Lake Warden', text: 'I have watched over these seven lakes since I was young; each one drinks the water of the one above. The fifth is Nazlıgöl, as coy as its name: sink to its bed and look under the eastern shore, an eye glints there.' }],
   chunks: [
     [
       '                           ##          ###             ##       ',

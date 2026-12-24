@@ -17,7 +17,7 @@ const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 const done = { timeMs: 90000, deaths: 0, items: [false, false, false] as [boolean, boolean, boolean] }
 
 it('her kılığın çizimi, her yolcunun İstanbul kapağı var', () => {
-  for (const id of [...CHARACTER_IDS, ...NPC_LOOKS]) expect(LOOKS[id], id).toBeDefined()
+  for (const id of [...CHARACTER_IDS, ...NPC_LOOKS]) expect(LOOKS[id as keyof typeof LOOKS], id).toBeDefined()
   for (const id of CHARACTER_IDS) expect(existsSync(`public/resimler/${id}.webp`), id).toBe(true)
 })
 

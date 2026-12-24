@@ -15,7 +15,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Reichstag kubbesi: kapıdan geçince gündüz ile gece yer değiştirir. Güneş taşı gündüz, gölge taşı gece katıdır; kapının üstünden atlarsan değişmez. Gündüz yukarı, gece aşağı.'],
   hintsEn: ['The Reichstag dome: pass through a gate and day and night swap. Sun stones are solid by day, shadow stones by night; jump over a gate and nothing changes. Climb by day, come down by night.'],
-  npcs: [{ name: 'Kubbe Rehberi Hilde', look: 'teyze', text: 'Guten Tag! Ortadaki ayna koni gündüz güneşi aşağıdaki meclis salonuna indirir; gece salonun ışığı kubbeden dışarı vurur. Gündüz rampasına çıkmak için girişteki kapının üstünden atla. Kapıdan geçip gece olunca soluna bak: gecenin merdiveni bir göze çıkar; dönerken yine kapının üstünden atla.' }],
+  npcs: [{ name: 'Kubbe Rehberi Hilde', look: 'ky1bgKg', text: 'Guten Tag! Ortadaki ayna koni gündüz güneşi aşağıdaki meclis salonuna indirir; gece salonun ışığı kubbeden dışarı vurur. Gündüz rampasına çıkmak için girişteki kapının üstünden atla. Kapıdan geçip gece olunca soluna bak: gecenin merdiveni bir göze çıkar; dönerken yine kapının üstünden atla.' }],
   npcsEn: [{ name: 'Hilde the Dome Guide', text: 'Guten Tag! By day, the mirrored cone in the middle sends sunlight down into the debating chamber; at night the chamber’s light shines out through the dome. To climb the day ramp, jump over the gate at the entrance. Walk through it and, once it is night, look to your left: the night stair leads up to an eye; on the way back, jump over the gate again.' }],
   chunks: [
     [

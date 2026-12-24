@@ -9,7 +9,7 @@ export const STORY_AMSTERDAM: Record<string, Talk> = {
       [['Hiç yanlışlıkla iki tane yaptığın oldu mu?', 'Ever made two by mistake?'], ['Her gün! Fazlasını kanaldaki ördeklere vermem ama, merak etme.', 'Every day! Don’t worry, I don’t give the extras to the ducks.']],
       [['Bu tarifi kimden öğrendin?', 'Who taught you this recipe?'], ['Büyükannemden. Ölçüsü yok; elin şurubu tanır.', 'My grandmother. There are no measurements; your hand learns the syrup.']],
     ],
-    [['Usta’nın sözü', 'The master’s saying'], ['İki ince gofret, arada biraz tatlılık: dostluk da böyledir.', 'Two thin waffles with a little sweetness between: friendship is like that.']],
+    [['Ustanın sözü', 'The master’s saying'], ['İki ince gofret, arada biraz tatlılık: dostluk da böyledir.', 'Two thin waffles with a little sweetness between: friendship is like that.']],
   ),
   'Griet Teyze': talk(
     ['Ben Griet. Kırk yıldır bu kanalın kıyısındaki dar evde oturuyorum.', 'I’m Griet. I’ve lived in the narrow house on this canal for forty years.'],

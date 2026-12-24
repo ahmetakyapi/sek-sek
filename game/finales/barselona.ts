@@ -19,8 +19,8 @@ export const prelude: Prelude = {
     'Casa Batlló: every time you step on a plate, the orange and blue glass swap. The orange stained glass bars the door: press it and climb the blue balconies to the terrace.',
     'The plate on the terrace puts out the blue glass and lays the orange scale bridge. Reach the terrace first, then press; press it on a balcony and you will fall.',
   ],
-  npcs: [{ name: 'Camcı Núria', look: 'teyze', text: 'Bon dia! Bu cephenin camlarını Gaudí’nin ustalarından öğrendim; turuncular yanınca maviler söner. Ejderin sırtındaki son plakaya herkes boşuna der. Bas da Aziz Yorgi’nin kulesine bak: tepesinde bir göz parlar.' }],
-  npcsEn: [{ name: 'Núria the Glazier', text: 'Bon dia! I learned this façade’s glass from Gaudí’s craftsmen; when the oranges light up, the blues go out. Everyone says the last plate on the dragon’s back is pointless. Press it and look at Saint George’s tower: an eye gleams at the top.' }],
+  npcs: [{ name: 'Camcı Núria', look: 'ko3osE', text: 'Bon dia! Camcılığı, Gaudí’nin ustalarının yetiştirdiği bir ustadan öğrendim; turuncular yanınca maviler söner. Ejderin sırtındaki son plakaya herkes boşuna der. Bas da Aziz Yorgi’nin kulesine bak: tepesinde bir göz parlar.' }],
+  npcsEn: [{ name: 'Núria the Glazier', text: 'Bon dia! I learned glassmaking from a master trained by Gaudí’s craftsmen; when the oranges light up, the blues go out. Everyone says the last plate on the dragon’s back is pointless. Press it and look at Saint George’s tower: an eye gleams at the top.' }],
   chunks: [
     [
       '             [                                                        ',

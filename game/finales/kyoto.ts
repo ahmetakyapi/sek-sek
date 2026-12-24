@@ -11,8 +11,8 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Nijō Kalesi: bülbül döşemesine bas, öter ve sürgülü kapılar yer değiştirir; turuncular kapanırsa maviler açılır. Önündeki kapı kapalıysa geri dönüp öbür döşemeye bas.'],
   hintsEn: ['Nijō Castle: step on a nightingale floorboard and it chirps as the sliding doors swap; when the orange ones close, the blue ones open. If the door ahead is shut, go back and step on the other floorboard.'],
-  npcs: [{ name: 'Kapı Bekçisi Shozo', look: 'amca', text: 'Ninomaru Sarayı’nın döşemeleri bülbül gibi öter; eskiden gizlice yaklaşan kimse duyulmadan içeri giremezdi. İkinci döşemeye bastıktan sonra arkana dön ve basamaklara bak: raftan mavi bir parıltı göz kırpıyor.' }],
-  npcsEn: [{ name: 'Shozo the Gatekeeper', text: 'The floors of Ninomaru Palace sing like nightingales; in the old days nobody creeping up could get in without being heard. After you step on the second floorboard, turn around and look at the steps: a blue glint is winking from the shelf.' }],
+  npcs: [{ name: 'Kapı Bekçisi Shozo', look: 'ey3bgGg', text: 'Ninomaru Sarayı’nın döşemeleri bülbül gibi öter; derler ki eskiden gizlice yaklaşan kimse duyulmadan içeri giremezmiş. İkinci döşemeye bastıktan sonra arkana dön ve basamaklara bak: raftan mavi bir parıltı göz kırpıyor.' }],
+  npcsEn: [{ name: 'Shozo the Gatekeeper', text: 'The floors of Ninomaru Palace sing like nightingales; they say that in the old days nobody creeping up could get in without being heard. After you step on the second floorboard, turn around and look at the steps: a blue glint is winking from the shelf.' }],
   chunks: [
     [
       '             #                  #                     #         ',

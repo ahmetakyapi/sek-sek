@@ -17,13 +17,13 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Paraşüt Hocası Seher Abla',
-      look: 'teyze',
-      text: 'Otuz yıldır bu tepeden kalkarım, deniz hep aynı mavi. Tepedeki tüyü alınca hemen süzülme; zıplamayı basılı tut, koyun üstündeki kayaya bir yüksel. Orada bir göz denize bakıyor.',
+      look: 'ko2fkL',
+      text: 'Otuz yıldır bu tepeden kalkarım, deniz hep aynı mavi. Tepedeki tüyü alınca hemen süzülme; zıplamayı basılı tut, koya bakan kayaya bir yüksel. Orada bir göz denize bakıyor.',
     },
   ],
   npcsEn: [
     {
-      name: 'Seher Abla the Paragliding Coach',
+      name: 'Seher the Paragliding Coach',
       text: 'Thirty years I have taken off from this hill, and the sea is always the same blue. When you grab the feather on the hilltop, do not glide straight away; hold jump and rise to the rock above the cove. An eye up there is watching the sea.',
     },
   ],

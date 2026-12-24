@@ -20,7 +20,7 @@ export const prelude: Prelude = {
     'The carpet loom: there are warp threads of two colours, red and dark blue. Every step on a treadle (plate) lowers one and raises the other. If the red warp blocks your way, press.',
     'If the dark blue warp blocks your way, press this treadle: the red weft bridge appears. Fall from the bridge and a spiked comb waits below.',
   ],
-  npcs: [{ name: 'Dokumacı Dudu Nine', look: 'teyze', text: 'Bu tezgâhta altmış yıldır halı dokurum kuzum. Çözgüyü bilmeyen motifi tutturamaz: pedal bir rengi indirir, öbürünü kaldırır. Köprüyü geçip son pedala basınca köprünün yerine bir bak; tepede bir göz sana bakıyor.' }],
+  npcs: [{ name: 'Dokumacı Dudu Nine', look: 'ky2ywH', text: 'Bu tezgâhta altmış yıldır halı dokurum kuzum. Çözgüyü bilmeyen motifi tutturamaz: pedal bir rengi indirir, öbürünü kaldırır. Köprüyü geçip son pedala basınca köprünün yerine bir bak; tepede bir göz sana bakıyor.' }],
   npcsEn: [{ name: 'Granny Dudu the Weaver', text: 'I have woven carpets on this loom for sixty years, dear. Whoever doesn’t know the warp can’t get the motif right: a treadle lowers one colour and raises the other. Once you cross the bridge and press the last treadle, look where the bridge was; up high an eye is looking at you.' }],
   chunks: [
     [

@@ -246,7 +246,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Haddehaneden vardiya düdüğü.', 'The shift whistle blows at the rolling mill.'],
   ],
   aydin: [
-    ['Mermer Cadde’de bir kedi güneşleniyor.', 'A cat sunbathes on the Marble Way.'],
+    ['Afrodisias’ın mermerinde bir kedi güneşleniyor.', 'A cat sunbathes on the marble of Aphrodisias.'],
     ['Tiyatroda bir fısıltı en üst sıraya ulaşıyor.', 'A whisper reaches the top row of the theatre.'],
     ['Didim’de bir yılan saçlı baş taştan bakıyor.', 'At Didyma a snake-haired head stares from the stone.'],
     ['Tünelin içinden su sesi geliyor.', 'The sound of water drifts out of the tunnel.'],
@@ -315,7 +315,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Bakırcı çekiçleri çarşıda tıngırdıyor.', 'Coppersmiths’ hammers ring through the bazaar.'],
     ['Dondurmacı tokmağını kazana vuruyor.', 'The ice cream maker beats his paddle against the vat.'],
     ['Kale burcundan şehir avuç içi gibi görünüyor.', 'From the castle tower the whole city fits in your palm.'],
-    ['Ahır Dağı’nın çamları rüzgârda hışırdıyor.', 'The pines of Ahır Mountain rustle in the wind.'],
+    ['Ahır Dağı’nın çamları rüzgârda hışırdıyor.', 'The pines of Mount Ahır rustle in the wind.'],
   ],
   manisa: [
     ['Bağlarda serilen üzümler güneşte kuruyor.', 'Grapes spread out in the vineyards dry in the sun.'],
@@ -379,7 +379,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   ],
   usak: [
     ['Boyahanenin önünde kök boyalı çileler güneşte kuruyor.', 'Madder-dyed skeins dry in the sun outside the dye house.'],
-    ['Banaz Çayı Clandras’ın taş kemerlerinin altından akıyor.', 'The Banaz stream flows beneath the stone arches of Clandras.'],
+    ['Banaz Çayı Clandras’ın taş kemerinin altından akıyor.', 'The Banaz stream flows beneath the stone arch of Clandras.'],
     ['Ulubey Kanyonu’nun pembe kayaları akşam ışığında yanıyor.', 'The pink rocks of the Ulubey Canyon glow in the evening light.'],
     ['Müzenin vitrininde Lidya altınları parıldıyor.', 'Lydian gold glitters in the museum’s display case.'],
   ],
@@ -402,7 +402,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Yıldız Dağları’nın kayınları sisin içinde hışırdıyor.', 'The beeches of the Yıldız Mountains rustle in the mist.'],
   ],
   yozgat: [
-    ['Çamlığın kara çamları bozkırın ortasında yeşil bir ada.', 'The black pines of the grove make a green island in the middle of the steppe.'],
+    ['Çamlığın karaçamları bozkırın ortasında yeşil bir ada.', 'The black pines of the grove make a green island in the middle of the steppe.'],
     ['Kerkenes’in yanık surları dağın sırtında uzanıyor.', 'The burned walls of Kerkenes stretch along the mountain’s back.'],
     ['Sorgun’un sıcak suyu soğuk havada buhar salıyor.', 'Sorgun’s hot water sends up steam into the cold air.'],
     ['Saat kulesinin çanı Çapanoğlu Camii’nin avlusuna vuruyor.', 'The clock tower’s bell rings out over the courtyard of the Çapanoğlu Mosque.'],
@@ -428,7 +428,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   cankiri: [
     ['Kalenin surundan bozkırın içindeki şehir görünüyor.', 'From the castle wall you see the city in the middle of the steppe.'],
     ['Yaren evinin penceresinden saz sesi ve kahkaha geliyor.', 'The sound of a saz and laughter drifts from the yaren house window.'],
-    ['Galerinin duvarlarında tuz kristalleri pembe pembe parlıyor.', 'Salt crystals glow pink on the gallery walls.'],
+    ['Galerinin duvarlarında tuz kristalleri cam gibi parlıyor.', 'Salt crystals sparkle like glass on the gallery walls.'],
     ['Ilgaz’ın karaçamlarından reçine kokusu yükseliyor.', 'The scent of resin rises from the black pines of Ilgaz.'],
   ],
   igdir: [
@@ -518,7 +518,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   prag: [
     ['Orloj’un penceresinde havariler bir an göründü.', 'The apostles appeared for a moment in the Orloj’s windows.'],
     ['Bir tramvay çanını iki kez çaldı.', 'A tram rang its bell twice.'],
-    ['Karlov Köprüsü’nde bir kemancı çalmaya başladı.', 'A violinist began to play on Charles Bridge.'],
+    ['Karl Köprüsü’nde bir kemancı çalmaya başladı.', 'A violinist began to play on Charles Bridge.'],
     ['Aziz Vitus’un çanları kalenin üstünde yankılandı.', 'The bells of St. Vitus echoed over the castle.'],
   ],
   viyana: [
@@ -549,7 +549,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Kreuzberg’de bir sokak müzisyeni trenin kemerlerinin altında çalmaya başladı.', 'In Kreuzberg a busker started playing under the train’s arches.'],
     ['Sarı bir tren köprünün üst katından tıkırdayarak geçti.', 'A yellow train clattered across the bridge’s upper deck.'],
     ['Spree’de bir gezi teknesi düdüğünü çaldı.', 'A tour boat sounded its horn on the Spree.'],
-    ['Fernsehturm’ün küresi güneşte parıldadı; yüzünde ışıktan bir haç belirdi.', 'The Fernsehturm’s sphere gleamed in the sun, and a cross of light appeared on it.'],
+    ['Fernsehturm’un küresi güneşte parıldadı; yüzünde ışıktan bir haç belirdi.', 'The Fernsehturm’s sphere gleamed in the sun, and a cross of light appeared on it.'],
   ],
   venedik: [
     ['Kanalın dönemecinde bir gondolcu ‘Oe!’ diye seslendi.', 'At a bend in the canal a gondolier called out ‘Oe!’.'],
@@ -590,7 +590,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   buenosaires: [
     ['Caminito’da bir çift kaldırımın ortasında tango yapıyor.', 'In Caminito a couple is dancing tango in the middle of the pavement.'],
     ['Bir bandoneon derin bir nefes aldı, ağır bir tango başladı.', 'A bandoneon took a deep breath and a slow tango began.'],
-    ['Bir köpek gezdirici on köpekle birden karşıdan karşıya geçti.', 'A dog walker crossed the street with ten dogs at once.'],
+    ['Bir köpek gezdirici sekiz köpekle birden karşıdan karşıya geçti.', 'A dog walker crossed the street with eight dogs at once.'],
     ['Puente de la Mujer’in beyaz direği akşam güneşinde parladı.', 'The white mast of the Puente de la Mujer gleamed in the evening sun.'],
   ],
   cusco: [
@@ -606,7 +606,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Kiraz dallarının altında bir aile hanami için örtüsünü serdi.', 'Under the cherry branches a family spread out its blanket for hanami.'],
   ],
   kyoto: [
-    ['Tapınağın önünde biri iki kez el çırptı, çanın ipini salladı.', 'In front of the shrine someone clapped twice and swung the bell rope.'],
+    ['Tapınağın önünde biri çanın ipini salladı, sonra iki kez el çırptı.', 'In front of the shrine someone swung the bell rope, then clapped twice.'],
     ['Rüzgâr bambuların arasından geçti; bütün orman fısıldadı.', 'The wind passed through the bamboo, and the whole grove whispered.'],
     ['Bir maikonun tahta takunyaları taş sokakta tıkırdadı.', 'A maiko’s wooden clogs clattered along the stone lane.'],
     ['Kamo’nun sığında bir balıkçıl tek ayağının üstünde bekliyor.', 'In the shallows of the Kamo a heron waits on one leg.'],
@@ -632,7 +632,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   semerkant: [
     ['Tandırın kapağı açıldı; taze nan kokusu bütün pazara yayıldı.', 'The tandoor lid came off; the smell of fresh bread filled the whole bazaar.'],
     ['Bir kervan çanı uzaktan, yavaş yavaş yaklaşıyor.', 'A caravan bell, far off, drawing slowly nearer.'],
-    ['Çayhanede kök çay geniş piyalelere döküldü.', 'In the teahouse, green tea was poured into wide piyala bowls.'],
+    ['Çayhanede yeşil çay geniş piyalelere döküldü.', 'In the teahouse, green tea was poured into wide piyala bowls.'],
     ['Bir doyra davulu çalıyor, kubbelerde yankılanıyor.', 'A doira drum is playing, its echo rolling around the domes.'],
     ['Güvercinler Registan’ın kubbesinden havalandı.', 'Pigeons rose from the dome of the Registan.'],
   ],
@@ -694,12 +694,12 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Thamel’de bir tezgâhtan taze momo buharı yükseldi.', 'Steam rose from a fresh momo stall in Thamel.'],
     ['Boudhanath’ta dua çarkları saat yönünde dönüyor.', 'The prayer wheels turn clockwise at Boudhanath.'],
     ['Swayambhu’nun maymunları basamakta nöbette.', 'The monkeys of Swayambhu stand guard on the steps.'],
-    ['Rüzgâr dua bayraklarını uzaktan uzağa taşıdı.', 'The wind carried the prayer flags far across the valley.'],
+    ['Rüzgâr bayraklardaki duaları vadiye yaydı.', 'The wind carried the prayers on the flags across the valley.'],
   ],
   petra: [
-    ['Siq’ın duvarlarında bir bedevi türküsü yankılandı.', 'A Bedouin song echoed along the walls of the Siq.'],
+    ['Kanyonun duvarlarında bir bedevi türküsü yankılandı.', 'A Bedouin song echoed along the walls of the Siq.'],
     ['Hazine’nin cephesine sabah ışığı vurdu, taş pembeleşti.', 'Morning light hit the Treasury’s facade and the stone turned pink.'],
-    ['Cezvede çay üç kez köpürdü.', 'The tea foamed three times in the pot.'],
+    ['Kömürün üstünde çaydanlık fokurdadı.', 'The teapot bubbled away on the coals.'],
     ['Manastır’ın basamaklarında bir deve çanı çaldı.', 'A camel bell rang on the steps of the Monastery.'],
   ],
   kopenhag: [
@@ -741,7 +741,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   valparaiso: [
     ['Plaza Sotomayor’da kabin çanı üç kez çaldı.', 'The cabin bell rang three times at Plaza Sotomayor.'],
     ['Cerro Alegre’nin duvarında taze bir resim kuruyor.', 'A fresh mural dries on a wall of Cerro Alegre.'],
-    ['Limana bakan mirador’da rüzgâr bir şapkayı uçurdu.', 'At the lookout above the harbour the wind blew a hat away.'],
+    ['Limana bakan seyir terasında rüzgâr bir şapkayı uçurdu.', 'At the lookout above the harbour the wind blew a hat away.'],
     ['Rıhtımda bir pelikan balıkçı teknesini izliyor.', 'On the wharf a pelican watches a fishing boat.'],
   ],
   hanoi: [
@@ -752,15 +752,15 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   ],
   isfahan: [
     ['Çarşıda bakır tabaklara kalem vuruluyor: tak, tak, tak.', 'Chisels tap on copper plates in the bazaar: tak, tak, tak.'],
-    ['Gül suyu kokusu, taze gaz: İsfahan’dasın.', 'Rose water and fresh gaz: you are in Isfahan.'],
-    ['Zayande’nin üstünde otuz üç kemer ışıldıyor.', 'Thirty-three arches glow above the Zayande.'],
+    ['Gül suyu kokusu, taze gaz şekeri: İsfahan’dasın.', 'Rose water and fresh gaz: you are in Isfahan.'],
+    ['Zayende’nin üstünde otuz üç kemer ışıldıyor.', 'Thirty-three arches glow above the Zayande.'],
     ['Havuzda yirmi sütun, suda kırk.', 'Twenty columns above, forty in the water.'],
   ],
   dubai: [
     ['Bastakiya’nın barjeel kulesinden serin bir hava süzüldü.', 'Cool air drifted down from a barjeel tower in Bastakiya.'],
     ['Bir abra Creek’te iskeleye yanaştı.', 'An abra pulled up at the pier on the Creek.'],
     ['Deira’da safran ve zerdeçal kokusu yükseldi.', 'The smell of saffron and turmeric rose in Deira.'],
-    ['Burj’ün eteğinde çeşmeler ritimle dans etti.', 'The fountains danced to a rhythm at the foot of the Burj.'],
+    ['Burj’un eteğinde çeşmeler ritimle dans etti.', 'The fountains danced to a rhythm at the foot of the Burj.'],
   ],
   floransa: [
     ['Signoria’da mermer tozu havada ışıldadı.', 'Marble dust glittered in the air of the Signoria.'],
@@ -771,7 +771,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   salzburg: [
     ['Getreidegasse’de bir demir tabela rüzgârda gıcırdadı.', 'An iron sign creaked in the wind on Getreidegasse.'],
     ['Mirabell’de Pegasus Çeşmesi’nin suyu ışıldadı.', 'The water of the Pegasus Fountain glittered in Mirabell.'],
-    ['Hohensalzburg teleferiğinin zili vadiye çınladı.', 'The bell of the fortress railway rang across the valley.'],
+    ['Hohensalzburg fünikülerinin zili vadiye çınladı.', 'The bell of the fortress railway rang across the valley.'],
     ['Residenzplatz’da çan kulesi bir ezgi çaldı.', 'The bell tower on Residenzplatz played a tune.'],
   ],
   bergen: [
@@ -818,7 +818,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   ],
   taipei: [
     ['Tezgâhların buharı çatıya yükseldi, kokulu tofu kuyruğu uzadı.', 'Steam rose from the stalls to the roof and the stinky tofu queue grew longer.'],
-    ['Gondol çay tepelerinin üstünden sessizce süzüldü.', 'The gondola glided silently above the tea hills.'],
+    ['Kabin çay tepelerinin üstünden sessizce süzüldü.', 'The gondola glided silently above the tea hills.'],
     ['Merdivenlerin kırmızı fenerleri birer birer yandı.', 'The red lanterns on the stairs lit up one by one.'],
     ['101’in tepesinde altın küre rüzgârla yavaşça salındı.', 'High in the 101 the golden sphere swayed slowly in the wind.'],
   ],
@@ -875,7 +875,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   ],
   manila: [
     ['Surun üstünde bir fayton durdu, at başını salladı.', 'A carriage stopped on the rampart and the horse nodded.'],
-    ['Zindanın suyu bir karış çekildi, taşlar parladı.', 'The dungeon water dropped a hand and the stones shone.'],
+    ['Nehir kapısının suyu bir karış çekildi, taşlar parladı.', 'The water at the river gate dropped a hand and the stones shone.'],
     ['Pazarda biri terazisini bir avuç pirinçle dengeledi.', 'Someone at the market balanced the scales with a handful of rice.'],
     ['Körfezde güneş battı, ilk yıldız fener yandı.', 'The sun set over the bay and the first star lantern lit up.'],
   ],
@@ -963,7 +963,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Bir balıkçı teknesi kalenin altından geçti, dümende bir kedi vardı.', 'A fishing boat slipped past the castle with a cat at the helm.'],
     ['Balkondan bir sepet indi, içinde ekmek ve bir şaka vardı.', 'A basket came down from a balcony with bread and a joke in it.'],
     ['Sokak ikiye ayrıldı, kahve kokusu ikisine birden yetti.', 'The street split in two, and the smell of coffee filled both halves.'],
-    ['Yeraltında bir damla düştü; şehir yukarıda hiç duymadı.', 'A drop fell underground, and the city above never heard it.'],
+    ['Yer altında bir damla düştü; şehir yukarıda hiç duymadı.', 'A drop fell underground, and the city above never heard it.'],
     ['Forumda bir kertenkele, iki bin yıllık taşta güneşlendi.', 'In the forum a lizard sunned itself on a two-thousand-year-old stone.'],
     ['Vezüv’ün omzunda küçük bir bulut soluklandı.', 'A small cloud caught its breath on the shoulder of Vesuvius.'],
   ],

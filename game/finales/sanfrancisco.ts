@@ -14,8 +14,8 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Golden Gate sisin içinde. Sis düdüğü her öttüğünde sis bir takım kalası örter, öbürünü açar: yanıp sönen kalas az sonra kaybolur. Öbürü belirirken üstüne zıpla, köprü ayağında soluklan.'],
   hintsEn: ['The Golden Gate is lost in the fog. Each time the foghorn sounds, the fog hides one set of planks and reveals the other: the blinking plank is about to vanish. Jump onto the other one as it appears, and catch your breath on the bridge pier.'],
-  npcs: [{ name: 'Köprü Boyacısı Hank', look: 'genc', text: 'Bu köprünün boyası hiç bitmez: deniz havası pas yapar, biz de bir ucundan öbür ucuna boyarız. Rengine uluslararası turuncu derler. Güney kulesinin yanında bir askı halatı sarkar; ona tırmanan, kulenin tepesinde sisin üstünde mavi bir parıltı görür.' }],
-  npcsEn: [{ name: 'Hank the Bridge Painter', text: 'The painting on this bridge never ends: the sea air brings rust, so we paint it from one end to the other. They call its colour International Orange. A suspender rope hangs beside the south tower; climb it, and on top of the tower, above the fog, you will see a blue glint.' }],
+  npcs: [{ name: 'Köprü Boyacısı Hank', look: 'eg2fbQ', text: 'Bu köprünün boyası hiç bitmez: deniz havası pas yapar, biz de pas nerede baş gösterirse orayı boyarız. Rengine uluslararası turuncu derler. Güney kulesinin yanında bir askı halatı sarkar; ona tırmanan, kulenin tepesinde sisin üstünde mavi bir parıltı görür.' }],
+  npcsEn: [{ name: 'Hank the Bridge Painter', text: 'The painting on this bridge never ends: the sea air brings rust, and wherever it shows up, we paint. They call its colour International Orange. A suspender rope hangs beside the south tower; climb it, and on top of the tower, above the fog, you will see a blue glint.' }],
   chunks: [
     [
       '                                                                      ',

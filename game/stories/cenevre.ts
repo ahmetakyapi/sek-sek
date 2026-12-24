@@ -12,7 +12,7 @@ export const STORY_CENEVRE: Record<string, Talk> = {
     [['Amélie’nin tarifi', 'Amélie’s recipe'], ['Çikolatayı aceleyle soğutursan matlaşır, sabredersen parlar. İnsan da öyle.', 'Cool chocolate in a hurry and it turns dull; be patient and it shines. So do people.']],
   ),
   'Saat Ustası Gaspard': talk(
-    ['Gir {rol}, ama yavaş kapat kapıyı; içeride iki yüz saat aynı anda düşünüyor. Ben Gaspard, elli yıldır bu tezgâhtayım.', 'Come in, {rol}, but close the door gently; two hundred watches are thinking in here. I’m Gaspard, fifty years at this bench.'],
+    ['Gir {rol}, ama kapıyı yavaş kapat; içeride iki yüz saat aynı anda düşünüyor. Ben Gaspard, elli yıldır bu tezgâhtayım.', 'Come in, {rol}, but close the door gently; two hundred watches are thinking in here. I’m Gaspard, fifty years at this bench.'],
     [
       [['Bir saatin içinde kaç parça olur?', 'How many parts are there in a watch?'], ['Sade olanında yüz küsur, süslüsünde yüzlerce. En küçüğünü nefesimle kaybettiğim oldu; üç gün yerde aradım.', 'A hundred or so in a simple one, many hundreds in a fancy one. I once lost the smallest with a breath and spent three days looking on the floor.']],
       [['Sen hiç bir yere geç kaldın mı?', 'Have you ever been late for anything?'], ['Kendi düğünüme! Saatimi gösterip geç kaldığımı söylediler, ben de saatin ileri gittiğini kanıtlamaya çalışmıştım.', 'My own wedding! They pointed at my watch to show me I was late, and I tried to prove that the watch was running fast.']],

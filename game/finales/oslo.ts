@@ -10,7 +10,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Holmenkollen: Her kapı boyunu değiştirir: ilki küçültür, ikincisi büyütür. Karşıdaki çam dalından ince köprü yalnız küçük olanı taşır. Kapıları rayın başında say, nerede zıplayacağına orada karar ver.'],
   hintsEn: ['Holmenkollen: Each gate changes your size: the first shrinks you, the second makes you big again. The thin bridge of pine twigs across only holds you when you are small. Count the gates from the top of the rail and decide there where to jump.'],
-  npcs: [{ name: 'Pist Bekçisi Torbjørn', look: 'coban', text: 'Burada 1892’den beri kayakla atlanır; hafif olan uzağa gider. Çam dallarından aşağı düşersen kızma, ışınlanma kapısı seni kuleye çıkarır. Ben arada bilerek düşerim: o kapının üstünden atlayınca arkadaki karanlıkta mavi bir şey parlıyor.' }],
+  npcs: [{ name: 'Pist Bekçisi Torbjørn', look: 'eo1wrKw', text: 'Burada 1892’den beri kayakla atlanır; hafif olan uzağa gider. Çam dallarından aşağı düşersen kızma, ışınlanma kapısı seni kuleye çıkarır. Ben arada bilerek düşerim: o kapının üstünden atlayınca arkadaki karanlıkta mavi bir şey parlıyor.' }],
   npcsEn: [{ name: 'Torbjørn the Hill Keeper', text: 'People have been ski jumping here since 1892, and the light ones fly far. Don’t be cross if you drop through the pine twigs: the portal takes you back up the tower. Now and then I fall on purpose. Jump over that portal and something blue glints in the dark behind it.' }],
   chunks: [
     [

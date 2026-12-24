@@ -7,7 +7,7 @@ export const STORY_ULANBATOR: Record<string, Talk> = {
     [
       [['Aaruul neden bu kadar sert?', 'Why is aaruul so hard?'], ['Güneş suyunu alır, rüzgâr gerisini. Kışa dayansın diye böyle; ısırma, ağzında beklet. Acele eden dişinden olur.', 'The sun takes its water and the wind takes the rest. It is made to last the winter; do not bite, let it wait in your mouth. The hasty lose a tooth.']],
       [['Rüzgâr tezgâhını hiç uçurdu mu?', 'Has the wind ever blown your stall away?'], ['Bir kere, ta karşı kaldırıma! Müşteri de peşinden koştu, o gün en çok satışı orada yaptım.', 'Once, right across the street! The customers ran after it, and I sold more there that day than ever.']],
-      [['Bunu size kim öğretti?', 'Who taught you this?'], ['Ninem. Damın üstüne çıkar, bana göğü okuturdu: bulut varsa serme, rüzgâr varsa bekleme. Hâlâ önce göğe bakarım.', 'My grandmother. She would take me up on the roof and have me read the sky: if there are clouds do not lay it out, if there is wind do not wait. I still look at the sky first.']],
+      [['Bunu size kim öğretti?', 'Who taught you this?'], ['Ninem. Beni çadırın önüne çıkarır, göğü okuturdu: bulut varsa serme, rüzgâr varsa bekleme. Hâlâ önce göğe bakarım.', 'My grandmother. She would take me out in front of the ger and have me read the sky: if there are clouds do not lay it out, if there is wind do not wait. I still look at the sky first.']],
     ],
     [['Oyuun’un tepsisi', 'Oyuun’s tray'], ['Rüzgârla kavga edilmez, ne zaman bırakacağın bilinir.', 'You do not quarrel with the wind, you learn when to let go.']],
   ),

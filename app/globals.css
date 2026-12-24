@@ -1267,19 +1267,21 @@ blockquote {
 }
 
 /* Final jeneriği: yazılar aşağıdan yukarı akar, üstte ve altta solar */
+/* jenerik (components/Credits.tsx): paylar panelin boyuyla ölçülür (cqh). İlk satır hemen görünür, son satır ortada durur */
 .credits-mask {
+  container-type: size;
   mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
 }
 .credits-roll {
-  animation: credits-roll 38s linear forwards;
-  padding-top: 100%;
+  animation: credits-roll 40s linear 1.6s both;
+  padding-top: 32cqh;
 }
 @keyframes credits-roll {
   from {
     transform: translateY(0);
   }
   to {
-    transform: translateY(-100%);
+    transform: translateY(calc(-100% + 62cqh));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2197,6 +2199,11 @@ html[data-lang-wait] body { visibility: hidden; }
   z-index: 70;
   pointer-events: none;
 }
+/* Kendi başına duran tam ekran pencereler (yenilik notu, "Nasıl Oynanır", yeni yolcu): `--gap` kenar payı; içerik çentiğin,
+   durum çubuğunun ve ana ekran çubuğunun altına girmez */
+.safe-veil {
+  padding: max(var(--gap, 16px), env(safe-area-inset-top)) max(var(--gap, 16px), env(safe-area-inset-right)) max(var(--gap, 16px), env(safe-area-inset-bottom)) max(var(--gap, 16px), env(safe-area-inset-left));
+}
 /* Menü katmanı çentiğin altından başladığı için paneller güvenli alanları da düşer (telefonda taşmasın) */
 .overlay-scroll .max-h-\[calc\(100dvh-32px\)\] {
   max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -2583,6 +2590,12 @@ html[data-lang-wait] body { visibility: hidden; }
   .pf-book {
     min-height: 44px;
   }
+}
+/* süzgeç ve sıralamanın açılır liste hâli: yalnız alçak ekranda (aşağıda `max-height: 500px`) görünür */
+.pf-pick {
+  display: none;
+  margin-left: 0;
+  min-width: 0;
 }
 .pf-seg > button {
   min-height: 36px;
@@ -2997,17 +3010,20 @@ html[data-lang-wait] body { visibility: hidden; }
   .pf-fit .pf-row-h {
     display: none;
   }
-  .pf-fit .pf-head {
-    flex-wrap: nowrap;
-  }
+  .pf-fit .pf-head,
   .pf-fit .pf-tools {
     flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    min-width: 0;
+    gap: 6px;
+  }
+  .pf-fit .pf-book {
+    padding-inline: 4px 2px;
+    font-size: 12.5px;
   }
   .pf-fit .pf-tools .seg {
-    flex: none;
+    display: none;
+  }
+  .pf-fit .pf-pick {
+    display: block;
   }
   .pf-fit .pf-h {
     flex: none;

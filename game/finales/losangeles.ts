@@ -15,7 +15,7 @@ export const prelude: Prelude = {
     'Watts Towers: The mosaic floors swap every time you jump, and hopping off a wall counts too. If a floor looks solid, take one extra hop and pass when it turns to an outline.',
     'The Second Tower: This time there are two floors, and they work in opposite ways. Once past the lower one, stand on it and count when the upper one opens.',
   ],
-  npcs: [{ name: 'Mozaikçi Lupita', look: 'teyze', text: 'Bu kuleleri Simon Rodia adında bir işçi, otuz üç yılda tek başına kurdu. Kırık tabak, şişe dibi, deniz kabuğu; kimsenin istemediğini duvara koydu. İkinci kulenin ilk katında soluklanan, duvardaki oyukta mavi bir cam görür.' }],
+  npcs: [{ name: 'Mozaikçi Lupita', look: 'ko4PsR', text: 'Bu kuleleri Simon Rodia adında bir işçi, otuz üç yılda tek başına kurdu. Kırık tabak, şişe dibi, deniz kabuğu; kimsenin istemediğini duvara koydu. İkinci kulenin ilk katında soluklanan, duvardaki oyukta mavi bir cam görür.' }],
   npcsEn: [{ name: 'Lupita the Mosaic Maker', text: 'A labourer named Simon Rodia built these towers alone, over thirty-three years. Broken plates, bottle bottoms, seashells: he put what nobody wanted into the walls. Whoever catches their breath on the first floor of the second tower sees blue glass in a hollow of the wall.' }],
   chunks: [
     [

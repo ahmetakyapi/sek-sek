@@ -263,7 +263,7 @@ describe('bölüm verisi', () => {
       ['Tunceli', 62],
       ['Burdur', 15],
       ['Aksaray', 68],
-      ['Hakkari', 30],
+      ['Hakkâri', 30],
       ['Sakarya', 54],
       ['Uşak', 64],
       ['Niğde', 51],

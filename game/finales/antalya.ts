@@ -17,8 +17,8 @@ export const prelude: Prelude = {
     'Wet steps: stop on each step first, then jump.',
     'The stones in the water are short: jump before the edge, let go when you land. The cave beyond has a low roof.',
   ],
-  npcs: [{ name: 'Şelale Bekçisi Tahir', look: 'amca', text: 'Düden kırk metreden denize dökülür, sesi uzaktan duyulur. Suyun ardı mağaradır; oradan koşarak geçen yalnız ayağına bakar. Ortadaki taşta bir dur, başını kaldır evlat.' }],
-  npcsEn: [{ name: 'Tahir the Waterfall Keeper', text: 'The Düden drops forty metres into the sea; you hear it long before you see it. Behind the water is a cave, and whoever runs through looks only at their feet. Stop on the middle stone and lift your head, my child.' }],
+  npcs: [{ name: 'Şelale Bekçisi Tahir', look: 'eo3vcCm', text: 'Düden kırk metreden denize dökülür, sesi uzaktan duyulur. Yukarı Düden’de suyun ardı mağaradır; oradan koşarak geçen yalnız ayağına bakar. Ortadaki taşta bir dur, başını kaldır evlat.' }],
+  npcsEn: [{ name: 'Tahir the Waterfall Keeper', text: 'The Düden drops forty metres into the sea; you hear it long before you see it. At the Upper Düden there is a cave behind the water, and whoever runs through looks only at their feet. Stop on the middle stone and lift your head, my child.' }],
   chunks: [
     [
       '                                                    ##                  ',

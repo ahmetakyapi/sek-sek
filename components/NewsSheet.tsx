@@ -58,7 +58,7 @@ export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, o
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4 max-sm:p-2.5 short:p-2" role="dialog" aria-modal="true" aria-labelledby="harita-notu">
+    <div className="safe-veil fixed inset-0 z-50 flex items-center justify-center bg-ink/80 [--gap:16px] max-sm:[--gap:10px] short:[--gap:8px]" role="dialog" aria-modal="true" aria-labelledby="harita-notu">
       <div className={`rise pixel-panel ${styles.sheet}`}>
         <header className={styles.head}>
           <div className="min-w-0">

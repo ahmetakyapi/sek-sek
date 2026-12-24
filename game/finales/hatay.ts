@@ -19,7 +19,7 @@ export const prelude: Prelude = {
     'Jump over the plate at the start of the blue bridge. If the bridge disappears, step off the plate and back on.',
     'The hall of spikes. Cross on the orange stones and climb onto the island. The plate there brings the next blue stone.',
   ],
-  npcs: [{ name: 'Müze Bekçisi Mustafa', look: 'amca', text: 'Bu salonlarda Roma’dan kalma mozaikler yatar evlat; Okeanos ile Tethys bile burada. Taşlar renk renk dizilir, her plaka resmi değiştirir. Köprünün başındaki plakaya bir kez bilerek bas, sonra başını kaldır: tavana çıkan turuncu taşlar bir şey saklıyor.' }],
+  npcs: [{ name: 'Müze Bekçisi Mustafa', look: 'eo3ccA', text: 'Bu salonlarda Roma’dan kalma mozaikler yatar evlat; Okeanos ile Tethys bile burada. Taşlar renk renk dizilir, her plaka resmi değiştirir. Köprünün başındaki plakaya bir kez bilerek bas, sonra başını kaldır: tavana çıkan turuncu taşlar bir şey saklıyor.' }],
   npcsEn: [{ name: 'Mustafa the Museum Guard', text: 'Roman mosaics lie in these halls, my child; even Oceanus and Tethys are here. The stones are laid colour by colour, and every plate changes the picture. Step on the plate at the head of the bridge once on purpose, then look up: the orange stones climbing to the ceiling are hiding something.' }],
   chunks: [
     [

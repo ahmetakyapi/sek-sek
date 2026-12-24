@@ -339,7 +339,7 @@ export const LOOK_AXES: AxisDef[] = [
   {
     id: 'hc',
     name: 'Saç Rengi',
-    nameEn: 'Hair Color',
+    nameEn: 'Hair Colour',
     base: 'ozgun',
     options: [
       opt('ozgun', 'Kendi Rengi', 'Natural'),
@@ -409,7 +409,7 @@ export const LOOK_AXES: AxisDef[] = [
   {
     id: 'ey',
     name: 'Göz Rengi',
-    nameEn: 'Eye Color',
+    nameEn: 'Eye Colour',
     base: 'ozgun',
     options: [
       opt('ozgun', 'Kendi Gözü', 'Natural'),
@@ -568,7 +568,7 @@ export const COLOR_PRESETS: ColorPreset[] = [
   { id: 'adacayi-krem', name: 'Adaçayı & Krem', en: 'Sage & Cream', oc: 'adacayi', bc: 'krem' },
   { id: 'krem-kahve', name: 'Krem & Kahve', en: 'Cream & Brown', oc: 'krem', bc: 'kahve' },
   { id: 'mercan-lacivert', name: 'Mercan & Lacivert', en: 'Coral & Navy', oc: 'mercan', bc: 'lacivert' },
-  { id: 'turkuaz-gri', name: 'Turkuaz & Gri', en: 'Teal & Gray', oc: 'turkuaz', bc: 'gri' },
+  { id: 'turkuaz-gri', name: 'Turkuaz & Gri', en: 'Teal & Grey', oc: 'turkuaz', bc: 'gri' },
   { id: 'lila-antrasit', name: 'Lila & Antrasit', en: 'Lilac & Charcoal', oc: 'lila', bc: 'antrasit' },
   { id: 'pembe-kot', name: 'Pembe & Kot', en: 'Pink & Denim', oc: 'pembe', bc: 'kot' },
   { id: 'antrasit-haki', name: 'Antrasit & Haki', en: 'Charcoal & Khaki', oc: 'antrasit', bc: 'haki' },

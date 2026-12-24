@@ -15,7 +15,7 @@
  * Simge ve şehir sıraları kalıcıdır: yeni simge ya da şehir yalnız listenin SONUNA eklenir, yoksa eski kodlar bozulur.
  */
 import { LEVELS } from '@/game/levels'
-import type { CityKey, LevelDef, Npc } from '@/game/types'
+import type { CityKey, LevelDef, Npc, StockLook } from '@/game/types'
 import { chimeProblem } from '@/game/chimes'
 import { harikaProblem } from '@/game/harika'
 import { sporProblem } from '@/game/spor'
@@ -106,7 +106,7 @@ export const MAX_NPCS = 4
 export const SIGN_MAX = 140
 export const NPC_NAME_MAX = 24
 export const NPC_TEXT_MAX = 160
-export const NPC_LOOKS: Npc['look'][] = ['amca', 'teyze', 'usta', 'genc', 'coban', 'ozan', 'rehber', 'zanaatkar']
+export const NPC_LOOKS: StockLook[] = ['amca', 'teyze', 'usta', 'genc', 'coban', 'ozan', 'rehber', 'zanaatkar']
 export const emptyTexts = (): CustomTexts => ({ signs: [], npcs: [] })
 
 /** Metinlerdeki ilk sorun (uzunluk, kaba söz); yoksa null */
@@ -294,7 +294,7 @@ export function decodeMap(code: string): { map: string[]; city: CityKey; texts: 
       const str = (v: unknown) => (typeof v === 'string' ? v : '')
       texts = {
         signs: Array.isArray(j.s) ? j.s.map(str) : [],
-        npcs: Array.isArray(j.n) ? j.n.map((x) => (Array.isArray(x) ? { name: str(x[0]), text: str(x[1]), look: NPC_LOOKS.includes(x[2]) ? x[2] : 'amca' } : { name: '', text: '', look: 'amca' as const })) : [],
+        npcs: Array.isArray(j.n) ? j.n.map((x) => (Array.isArray(x) ? { name: str(x[0]), text: str(x[1]), look: (NPC_LOOKS as string[]).includes(x[2]) ? x[2] : 'amca' } : { name: '', text: '', look: 'amca' as const })) : [],
         ...(str(j.t).trim() ? { title: str(j.t).trim() } : {}),
         ...(str(j.d).trim() ? { desc: str(j.d).trim() } : {}),
         ...(city(j.b) ? { boss: city(j.b) } : {}),

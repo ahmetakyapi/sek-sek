@@ -7,6 +7,7 @@ import { CountUp } from '@/components/CountUp'
 import { BOOK_CLASS, BOOK_MAPS, legD, routeD, type BookMap } from '@/components/bookMaps'
 import { BossFigure } from '@/components/Figures'
 import { ItemIcon } from '@/components/HudBits'
+import Credits from '@/components/Credits'
 import Portrait from '@/components/Portrait'
 import { Postcard } from '@/components/Postcard'
 import { Overlay } from '@/components/ui'
@@ -215,51 +216,49 @@ export default function BookEnding({
                   {earned ? t('Bütün hatıralar toplandı: kartpostal defterine yapıştırıldı.') : t('Defterin bütün hatıralarını topla, kartpostal pullansın: {n}/{m}.', { n: sum.keeps, m: sum.keepsMax })}
                 </p>
               </div>
-              <div className="credits-mask relative h-[26vh] overflow-hidden sm:h-[34vh] short:h-[58vh] wide:order-1 wide:h-[min(52vh,420px)]">
-                <div className="credits-roll mx-auto max-w-md" style={{ animationDuration: `${Math.max(18, 10 + levels.length * 1.6)}s` }}>
-                  <p className="font-display text-3xl text-[var(--bk-cream)]">Sek-Sek</p>
-                  <p className="mt-1 text-[13px] text-[var(--bk-muted)]">{t('{book}: {n} şehirlik bir yol', { book: t(book.name), n: plan.length })}</p>
-                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('YOLCULAR')}</p>
-                  <div className="mt-2 flex justify-center gap-2">
-                    {CHARACTER_IDS.map((id) => (
-                      <span key={id} className="flex flex-col items-center gap-1">
-                        <Portrait id={id} className="w-[52px]" />
-                        <span className="text-[13px] text-[var(--bk-cream)]">{CHARACTERS[id].short}</span>
-                      </span>
-                    ))}
-                  </div>
-                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('DEFTERİN BOSS’LARI')}</p>
-                  <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-left">
-                    {levels.map((l) => {
-                      const boss = BOSSES[l.city]
-                      return (
-                        <p key={l.id} className="flex items-center gap-2 text-[13px] text-[var(--bk-cream)]/90">
-                          <BossFigure city={l.city} className="h-[30px] w-[34px] shrink-0" />
-                          <span className="min-w-0">
-                            <span className="block leading-tight">{boss ? (lng === 'en' ? boss.nameEn : boss.name) : '…'}</span>
-                            <span className="block text-[12px] text-[var(--bk-muted)]">{nameOf(plan.find((p) => p.id === l.id)!)}</span>
-                          </span>
-                        </p>
-                      )
-                    })}
-                  </div>
-                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('YOLDA TANIŞTIKLARIN')}</p>
-                  <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
-                    {people.map((p, i) => (
-                      <p key={i} className="text-[var(--bk-cream)]/85">
-                        {p.name} <span className="text-[12px] text-[var(--bk-muted)]">· {p.city}</span>
-                      </p>
-                    ))}
-                  </div>
-                  <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('HATIRALAR')}</p>
-                  <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-                    {levels.map((l) => (
-                      <ItemIcon key={l.id} city={l.city} taken size={24} />
-                    ))}
-                  </div>
-                  <p className="mt-10 font-display text-2xl text-[var(--bk-cream)]">{t('İyi yolculuklar.')}</p>
+              <Credits className="h-[26vh] sm:h-[34vh] short:h-[58vh] wide:order-1 wide:h-[min(52vh,420px)]">
+                <p className="font-display text-3xl text-[var(--bk-cream)]">Sek-Sek</p>
+                <p className="mt-1 text-[13px] text-[var(--bk-muted)]">{t('{book}: {n} şehirlik bir yol', { book: t(book.name), n: plan.length })}</p>
+                <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('YOLCULAR')}</p>
+                <div className="mt-2 flex flex-wrap justify-center gap-2">
+                  {CHARACTER_IDS.map((id) => (
+                    <span key={id} className="flex flex-col items-center gap-1">
+                      <Portrait id={id} className="w-[52px]" />
+                      <span className="text-[13px] text-[var(--bk-cream)]">{CHARACTERS[id].short}</span>
+                    </span>
+                  ))}
                 </div>
-              </div>
+                <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('DEFTERİN BOSS’LARI')}</p>
+                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-left">
+                  {levels.map((l) => {
+                    const boss = BOSSES[l.city]
+                    return (
+                      <p key={l.id} className="flex items-center gap-2 text-[13px] text-[var(--bk-cream)]/90">
+                        <BossFigure city={l.city} className="h-[30px] w-[34px] shrink-0" />
+                        <span className="min-w-0">
+                          <span className="block leading-tight">{boss ? (lng === 'en' ? boss.nameEn : boss.name) : '…'}</span>
+                          <span className="block text-[12px] text-[var(--bk-muted)]">{nameOf(plan.find((p) => p.id === l.id)!)}</span>
+                        </span>
+                      </p>
+                    )
+                  })}
+                </div>
+                <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('YOLDA TANIŞTIKLARIN')}</p>
+                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
+                  {people.map((p, i) => (
+                    <p key={i} className="text-[var(--bk-cream)]/85">
+                      {p.name} <span className="text-[12px] text-[var(--bk-muted)]">· {p.city}</span>
+                    </p>
+                  ))}
+                </div>
+                <p className="mt-7 text-[12px] font-bold tracking-[0.18em] text-[var(--bk-gold)]">{t('HATIRALAR')}</p>
+                <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                  {levels.map((l) => (
+                    <ItemIcon key={l.id} city={l.city} taken size={24} />
+                  ))}
+                </div>
+                <p className="mt-10 font-display text-2xl text-[var(--bk-cream)]">{t('İyi yolculuklar.')}</p>
+              </Credits>
             </div>
           )}
         </div>

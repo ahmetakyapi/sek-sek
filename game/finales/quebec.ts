@@ -20,7 +20,7 @@ export const prelude: Prelude = {
     'The second island: from here the night stones climb like a stair, and an eye glows at the top. Climb before you enter the gate, then come back and go in.',
     'The pillar ahead is sun stone: a wall by day, open at night. Before you jump, work out which one the last island’s gate will bring.',
   ],
-  npcs: [{ name: 'Buz Heykeltıraşı Océane', look: 'teyze', text: 'Karnaval gecesi kanalın üstüne taş dizerim: bazısı gündüz için, bazısı gece için. Kapıdan geçince dünya döner, taşların yarısı buz gibi çözülür. İlk iki adada gündüzden geceye, geceden gündüze geç; son adada gece olmadan direkten geçemezsin. Nazar boncuğu gece taşlarının merdivenini çıkınca parlar.' }],
+  npcs: [{ name: 'Buz Heykeltıraşı Océane', look: 'kg1waK', text: 'Karnaval gecesi kanalın üstüne taş dizerim: bazısı gündüz için, bazısı gece için. Kapıdan geçince dünya döner, taşların yarısı buz gibi çözülür. İlk iki adada gündüzden geceye, geceden gündüze geç; son adada gece olmadan direkten geçemezsin. Nazar boncuğu gece taşlarının merdivenini çıkınca parlar.' }],
   npcsEn: [{ name: 'Ice Sculptor Océane', text: 'On carnival night I lay stones over the canal, some for the day and some for the night. When you pass a gate the world turns and half the stones melt like ice. Go from day to night and night to day on the first two islands; on the last island you cannot pass the pillar until it is night. The evil eye bead glows once you climb the ladder of night stones.' }],
   chunks: [
     [

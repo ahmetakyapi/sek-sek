@@ -15,7 +15,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Çoban Vasfi',
-      look: 'amca',
+      look: 'ey4xgOw',
       text: 'Ahora’nın dibinden sıcak hava yükselir, kartallar onunla süzülür. Boğazda duvardan duvara sekerken sol duvara iyi bak: taşın yüzünde karanlık bir oyuk var, içinde bir göz parlar.',
     },
   ],

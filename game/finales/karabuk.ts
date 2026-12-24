@@ -24,8 +24,8 @@ export const prelude: Prelude = {
     'Each gate opens in its own colour: if the gate ahead is blue, the plate must open it. When two plates come in a row, step on one and hop over the other: press both and nothing changes.',
     'The last gate is blue: press the last plate, the orange ones close and the blue ones open. Before the gate, look up: the upper benches of the courtyard come into view.',
   ],
-  npcs: [{ name: 'Hancı Tahsin Efendi', look: 'amca', text: 'Cinci Han’ın kapıları üç yüz yıldır arkandan kapanır evlat; biri açılırsa öbürü kapanır, han böyle çalışır. İki plaka yan yanaysa ikisine basmak boşunadır. Son kapıya varınca yukarı bak: avlunun sedirlerinde bir göz parlar.' }],
-  npcsEn: [{ name: 'Tahsin the Innkeeper', text: 'The gates of Cinci Han have closed behind travellers for three hundred years, my child; when one opens the other closes, that is how the inn works. If two plates sit side by side, pressing both is wasted effort. When you reach the last gate, look up: an eye glints on the benches of the courtyard.' }],
+  npcs: [{ name: 'Hancı Tahsin Efendi', look: 'ey3tgBw', text: 'Cinci Han’ın kapıları dört yüz yıla yakındır arkandan kapanır evlat; biri açılırsa öbürü kapanır, han böyle çalışır. İki plaka yan yanaysa ikisine basmak boşunadır. Son kapıya varınca yukarı bak: avlunun sedirlerinde bir göz parlar.' }],
+  npcsEn: [{ name: 'Tahsin the Innkeeper', text: 'The gates of Cinci Han have closed behind travellers for nearly four hundred years, my child; when one opens the other closes, that is how the inn works. If two plates sit side by side, pressing both is wasted effort. When you reach the last gate, look up: an eye glints on the benches of the courtyard.' }],
   chunks: [
     [
       '################################################################',

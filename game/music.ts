@@ -413,6 +413,41 @@ export const SCALES: Record<CityKey, Makam> = {
   chiangmai: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
 }
 
+/** bestenin perdeleri (Re hicaz ve minörü): efektler bu notaların dışına çıkmaz */
+const SONG_TONES = new Set([0, 1, 2, 4, 5, 7, 9, 10])
+const effectScales = new Map<CityKey, number[]>()
+
+/**
+ * Efektlerin çaldığı yedi perde: şehrin makamı, müziğin tonunda olmayan her basamağı en yakın perdeye oturtulmuş hâli.
+ * Kök ve karakter kalır; hatıra çanı müziğe yarım ses çarpmaz. Basamaklar artan sırada kalır (iki basamak birleşmez).
+ */
+export function effectScale(city: CityKey): number[] {
+  let out = effectScales.get(city)
+  if (!out) {
+    const sc = SCALES[city]
+    const raw = sc.steps.slice(0, 7).map((s) => sc.root + s)
+    // beş sesli diziler (Karayip, Doğu Asya) yedi basamakta oktavı aşar
+    const span = raw[6] - raw[0] < 12 ? 12 : Infinity
+    let least = Infinity
+    // toplam kaymanın en azı; yedi basamak bir oktava sığar
+    const seat = (at: number[], cost: number) => {
+      if (cost >= least) return
+      if (at.length === 7) {
+        least = cost
+        out = at
+        return
+      }
+      const m = raw[at.length]
+      for (const c of [m, m - 1, m + 1, m - 2, m + 2])
+        if (SONG_TONES.has(c % 12) && (!at.length || (c > at[at.length - 1] && c < at[0] + span))) seat([...at, c], cost + (c - m) ** 2)
+    }
+    seat([], 0)
+    out ??= raw
+    effectScales.set(city, out)
+  }
+  return out
+}
+
 // ── ortak araçlar ─────────────────────────────────────────────────────────
 
 /** tohumdan küçük rastgele üreteç: aynı tohum, aynı beste (insan eli de buradan: her döngüde aynı) */

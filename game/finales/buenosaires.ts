@@ -14,7 +14,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Plaza Dorrego’da milonga: parke pist vals ritmiyle bir sağa, bir sola kayar; üçüncü vuruşta lambalar yanıp söner, yön döner. Pist seni aralığa doğru taşırken zıpla.'],
   hintsEn: ['A milonga on Plaza Dorrego: the parquet floor glides right, then left, to the waltz beat; on the third beat the lamps flash and it turns. Jump while the floor carries you towards the gap.'],
-  npcs: [{ name: 'Milonguera Graciela', look: 'teyze', text: 'Pazar akşamları bu meydanda dans ederiz. Tangonun üç zamanlı kardeşi vals criollo’dur: bir-iki-üç! Pist hangi yöne kayıyorsa o yöne zıpla. Antikacının dükkânından inince arkana bak; kapının karanlığında mavi bir göz parlar.' }],
+  npcs: [{ name: 'Milonguera Graciela', look: 'ko2ucG', text: 'Pazar akşamları bu meydanda dans ederiz. Tangonun üç zamanlı kardeşi vals criollo’dur: bir-iki-üç! Pist hangi yöne kayıyorsa o yöne zıpla. Antikacının dükkânından inince arkana bak; kapının karanlığında mavi bir göz parlar.' }],
   npcsEn: [{ name: 'Graciela the Milonguera', text: 'On Sunday evenings we dance on this square. The three-beat sister of tango is the vals criollo: one-two-three! Jump the way the floor is gliding. When you come down from the antique shop, look behind you; a blue eye glints in the dark of its doorway.' }],
   chunks: [
     [

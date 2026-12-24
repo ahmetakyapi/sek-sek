@@ -14,7 +14,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Makasçı Naci',
-      look: 'amca',
+      look: 'eo3kcO',
       text: 'Kırk yıl bu hatta makas çevirdim. Kola bastın mı bir ray döşenir, öbürü kalkar; tünelin kapıları da onlarla açılır. İkinci kola koşmadan önce yarığın ardında tavana doğru bir bak: karanlıkta bir göz parlıyor.',
     },
   ],

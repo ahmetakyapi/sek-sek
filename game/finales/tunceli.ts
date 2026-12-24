@@ -21,7 +21,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Gözeci Zelha Nine',
-      look: 'teyze',
+      look: 'ky3ywG',
       text: 'Munzur bu gözelerden doğar; derler ki hepsi yerin altında el ele tutuşur. Dalınca şaşırma, aynı renk göze seni karşılar. Kurumuş gözeler de yolu bilir, kapısı yerde parlar. Son mercan gözeden çıkmadan dibine bak: doğu kıyısının altında bir göz parlar.',
     },
   ],

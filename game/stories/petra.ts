@@ -3,13 +3,13 @@ import { talk, type Talk } from './types'
 /** Petra: ilk iki şehir insanının Hikâye Gezisi konuşması (ad levels.ts ile aynı). */
 export const STORY_PETRA: Record<string, Talk> = {
   'Bedevi Çaycı Atallah Usta': talk(
-    ['Merhaba, yolcu! Ben Atallah. Siq’ın girişinde cezvemi kömüre koyarım; adaçayı kokusu kanyonun içine kadar gider.', 'Welcome, traveller! I’m Atallah. I put my pot on the coals at the mouth of the Siq; the smell of sage reaches deep into the canyon.'],
+    ['Merhaba, yolcu! Ben Atallah. Kanyonun girişinde çaydanlığımı kömüre koyarım; adaçayı kokusu ta Hazine’ye kadar gider.', 'Welcome, traveller! I’m Atallah. I put my pot on the coals at the mouth of the Siq; the smell of sage reaches deep into the canyon.'],
     [
-      [['Bedevi çayı nasıl demlenir?', 'How is Bedouin tea brewed?'], ['Cezvede adaçayı ve bolca şekerle kömür ateşinde üç kez köpürtülür. Acele edene çay vermem: çay da misafirlik de sabırla olur.', 'Sage and plenty of sugar go into the pot and it is foamed three times on the coals. I don’t serve tea to the hasty: tea and hospitality both take patience.']],
+      [['Bedevi çayı nasıl demlenir?', 'How is Bedouin tea brewed?'], ['Siyah çay, adaçayı ve bolca şekerle çaydanlıkta, kömür ateşinde ağır ağır kaynar. Acele edene çay vermem: çay da misafirlik de sabırla olur.', 'Black tea, sage and plenty of sugar go into the pot and simmer slowly over the coals. I don’t serve tea to the hasty: tea and hospitality both take patience.']],
       [['Deve çayı sever mi?', 'Do camels like tea?'], ['Çayı sevmez ama şekeri tanır. Cebimde bir tane taşısam hemen sezer; ben de bu yüzden cebimi kapalı tutarım.', 'It doesn’t care for tea but it knows sugar. If I carry a lump in my pocket it senses it at once, so I keep my pocket closed.']],
-      [['Siq’ı yürümek nasıl bir şey?', 'What is it like to walk the Siq?'], ['İki yanda kızıl duvar, tepede ince bir gök şeridi. Ses duvardan duvara gider; adımının bile yankısı olur, insan kendi nefesini duyar.', 'Red walls on both sides, a thin strip of sky above. Sound travels wall to wall; even your footstep has an echo, and you hear your own breath.']],
+      [['Kanyonda yürümek nasıl bir şey?', 'What is it like to walk the Siq?'], ['İki yanda kızıl duvar, tepede ince bir gök şeridi. Ses duvardan duvara gider; adımının bile yankısı olur, insan kendi nefesini duyar.', 'Red walls on both sides, a thin strip of sky above. Sound travels wall to wall; even your footstep has an echo, and you hear your own breath.']],
     ],
-    [['Atallah Usta’nın sözü', 'Master Atallah’s saying'], ['Bacada da çayda da sırayla: önce duvara, sonra göğe, sonra dostuna.', 'In the shaft and with tea alike, in order: first the wall, then the sky, then your friend.']],
+    [['Atallah Usta’nın sözü', 'Master Atallah’s saying'], ['Kanyonda yankı, bardakta çay: ikisi de paylaşınca güzelleşir.', 'An echo in the canyon, tea in the glass: both get better when shared.']],
   ),
   'Baharatçı Hanan Teyze': talk(
     ['Ben Hanan. Hazine’ye giden yolda baharat satarım; kimyonu sabah ışığında tanırım, kokusu pembe taşa karışır.', 'I’m Hanan. I sell spices on the road to the Treasury; I know cumin in the morning light, its smell mixes with the pink stone.'],

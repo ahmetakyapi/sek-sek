@@ -632,9 +632,9 @@ export const clearProgress = (s: Save): Save => ({
   owner: null,
 })
 
-const GHOST_KEY = /^(seksek|memleket):ghost:/
+const GHOST_KEY = /^((seksek|memleket):ghost:|seksek:yarim$)/
 
-/** Cihazdaki bütün hayalet koşuları siler (hesaptan çıkınca sonraki yolcuya kalmasın) */
+/** Cihazdaki bütün hayalet koşuları ve yarım koşuları siler (hesaptan çıkınca sonraki yolcuya kalmasın) */
 export function clearGhosts() {
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {

@@ -12,9 +12,9 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Hősök tere: kanat halkasından geçince havada bir kez daha zıplayabilirsin; yere ya da suya değince söner. Halkadan geç, tepede bir daha zıpla: galeriye, sütuna, sonra buzun kırıldığı yerin üstünden halkadan halkaya.'],
+  hints: ['Kahramanlar Meydanı: kanat halkasından geçince havada bir kez daha zıplayabilirsin; yere ya da suya değince söner. Halkadan geç, tepede bir daha zıpla: galeriye, sütuna, sonra buzun kırıldığı yerin üstünden halkadan halkaya.'],
   hintsEn: ['Heroes’ Square: fly through a wing ring and you can jump once more in mid-air; it fades when you touch the ground or water. Go through the ring and jump again at the top: onto the colonnade, onto the column, then from ring to ring over the broken ice.'],
-  npcs: [{ name: 'Patenci Kinga', look: 'rehber', text: 'Kışın Városliget’in gölü buz pistine döner, ben de çocuklara paten öğretirim. Sütunun tepesindeki Cebrail kanat açmış; bu halkalar da kanat verir. Gölün ötesinde Vajdahunyad Kalesi’nin kapı kulesine bak: önündeki halkadan geçip havada zıplayan, tepedeki mavi parıltıyı alır.' }],
+  npcs: [{ name: 'Patenci Kinga', look: 'kg1wuK', text: 'Kışın Kent Parkı’nın gölü buz pistine döner, ben de çocuklara paten öğretirim. Sütunun tepesindeki Cebrail kanat açmış; bu halkalar da kanat verir. Gölün ötesinde Vajdahunyad Kalesi’nin kapı kulesine bak: önündeki halkadan geçip havada zıplayan, tepedeki mavi parıltıyı alır.' }],
   npcsEn: [{ name: 'Kinga the Skater', text: 'In winter the City Park lake turns into an ice rink, and I teach children to skate. Gabriel spreads his wings on top of the column, and these rings give you wings too. Beyond the lake, look at the gate tower of Vajdahunyad Castle: whoever flies through the ring in front of it and jumps in mid-air takes the blue gleam on top.' }],
   chunks: [
     [

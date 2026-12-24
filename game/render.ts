@@ -31,7 +31,7 @@ import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { TURN_SEC, facingOf } from './facing'
 import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, bubbleInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, LOADED, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOT, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, skiInto, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
-import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, shiftSole, soleGap, soleX, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
+import { baseSkin, CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, shiftSole, soleGap, soleX, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { BPM, danceInto, danceYaw, isDance, mixFront, newFront, nextDance, syncBeat, type DanceId } from './dances'
 import { axisDef } from './looks'
 import { idlePose, landInto, signatureOf } from './stance'
@@ -274,13 +274,13 @@ export class Renderer {
   /** hayaletin poz tamponu: oyuncuyla aynı poz kodu (heroDraw gaitInto / airPoseInto, stance idlePose), kare başına ayırma yok */
   private ghostPose: Pose = newPose()
   private echoPose: Pose = newPose()
-  /** ekran sarsıntısı çarpanı: 0 = kapalı (ayarlar ya da "hareketi azalt") */
   /** boss'u çizilen şehir (özel haritada başka şehrin boss'u olabilir) */
   bossCity: CityKey = 'istanbul'
   bossCity2: CityKey = 'istanbul'
   /** Van gölünün canavarının dolaştığı su yüzeyleri (dünya pikseli) */
   private lakeRuns: { x0: number; x1: number; y: number }[] = []
-  shakeScale = 1
+  /** ekran sarsıntısı çarpanı: 0 = kapalı (ayarlar ya da "hareketi azalt"); yalnız tek kişilik oyun açar, ortak ekranlar bilerek sarsılmaz */
+  shakeScale = 0
   /** 1 right after the camera cut to a far spot, fades to 0 over CAM.cutFade seconds */
   private cutFade = 0
   /** Kolaylık: hayalet koşunun görünürlüğü (0.25 soluk, 0.46 normal, 0.8 belirgin) */
@@ -1856,7 +1856,7 @@ export class Renderer {
     // küçük ekranda büyütme oranı yüksek: aynı sarsıntı ekranda daha büyük görünür, orana göre küçülür
     const small = Math.min(1, this.viewW / 420)
     // hareketi azalt tercihinde sarsıntı yok (dash itmesi gibi; ikinci tur)
-    let [sx, sy] = shakeOffset(this.t, this.still ? 0 : this.shake * (this.quake ? 1 : CAM.shakeGain) * this.shakeScale * small)
+    let [sx, sy] = shakeOffset(this.t, this.still ? 0 : this.shake, (this.quake ? 1 : CAM.shakeGain) * this.shakeScale * small)
     const [kx, ky] = kickShift(this.t - this.kick.t, this.kick.dx, this.kick.dy, this.still ? 0 : this.shakeScale * small)
     sx += kx
     sy += ky
@@ -2102,7 +2102,7 @@ export class Renderer {
     this.drawFx(hdX, hdY, true)
     if (w.hasFeather || w.level.glide) this.drawFlyAura(w, hdX, hdY)
     this.dashTrail.draw(c, this.t, hdX, hdY, this.scale, this.scarf?.color ?? LOOKS[this.character.id].scarf)
-    if (w.partner) this.partnerTrail.draw(c, this.t, hdX, hdY, this.scale, this.partnerScarf?.color ?? LOOKS[this.partnerLook].scarf)
+    if (w.partner) this.partnerTrail.draw(c, this.t, hdX, hdY, this.scale, this.partnerScarf?.color ?? baseSkin(this.partnerLook).scarf)
     this.sizeHint(w)
     if (w.level.power) {
       this.drawPower(w.player, w.level.power, hdX, hdY)
@@ -12717,7 +12717,7 @@ export class Renderer {
     const cy = p.y + p.h / 2
     const [dx, dy] = p.dashDir
     if (path === this.dashTrail) this.kick = { t: this.t, dx, dy }
-    const tint = scarf ?? LOOKS[look].scarf
+    const tint = scarf ?? baseSkin(look).scarf
     this.addFx({ kind: 'ring', x: cx - dx * 3, y: cy - dy * 3, life: 0.2, dir: 0, size: 9, color: rgbOf(tint) })
     if (!p.swim && (p.grounded || this.groundBelow(p) < 2))
       this.addFx({ kind: 'puff', x: cx - dx * 5, y: soleOf(p), ty: p.inv ? -1 : 0, life: 0.36, dir: dx < 0 ? 1 : -1, size: 3.2, color: this.dustTone() })
@@ -14045,7 +14045,7 @@ const FOUL_WORDS: Record<'denge' | 'zemin' | 'tas' | 'kare', [string, string]> =
 
 const AUNT_SHOUT: [string, string][] = [
   ['Aaaa! Bakma!', 'Eeek! Don’t look!'],
-  ['Bizi dikizleme!', 'Stop peeking at us!'],
+  ['Burası bizim!', 'This pool is ours!'],
   ['Telefonu bırak!', 'Put that phone down!'],
   ['Çek o kamerayı!', 'Get that camera away!'],
   ['Utanmaz! Al sana havlu!', 'Shameless! Have a towel!'],
