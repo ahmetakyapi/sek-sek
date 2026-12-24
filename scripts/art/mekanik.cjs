@@ -93,6 +93,15 @@ const CELLS = [
   ['basket', ['  ÅÅÅ', '', '', '        ã', '', '', 'å         Ð']],
   ['basket (atış)', ['  ÅÅÅ', '', '', '        ã', '', '', 'å         Ð'], { poke: 'aim' }],
   ['basket (sayı, raylı)', ['  ÅÅÅ', '', '   |  Ã  |', '', '      ã', '', 'å        Ð'], { poke: 'score' }],
+  ['bowling', [' ÆÆÆ', '      :', '', '', '      ķ', '', 'æ     : ł łÐ'], { clock: 1.1 }],
+  ['bowling (elde)', [' ÆÆÆ', '      :', '', '', '      ķ', '', 'æ     : ł łÐ'], { poke: 'aim', feet: true }],
+  ['bowling (devrilen)', [' ÆÆÆ', '', '', '', '', '', 'æ     ł ł łÐ'], { poke: 'pin' }],
+  ['hokey', [' ĦĦĦ', '      :', '', '', '      ķ', '', ' ħ    :  Ł Ð'], { poke: 'near' }],
+  ['hokey (yatay kaleci, gol)', [' ĦĦĦ', '', '', '', '', '', ' ħ  | ķ| Ł Ð'], { poke: 'goal' }],
+  ['masa tenisi (servis)', ['   ŦŦŦ', '', '', '', '', '', '          ŧÐ'], { clock: 2.1, poke: 'near' }],
+  ['masa tenisi (vuruş anı)', ['   ŦŦŦ', '', '', '', '', '', '          ŧÐ'], { poke: 'serve' }],
+  ['sek sek', [' ŒŒŒ', '', '', '', '', ''], { floor: ['œœ#œ#œ#œ#œœ'], poke: 'hop' }],
+  ['sek sek (havada, 2. tur)', [' ŒŒŒ', '', '', '    œ', '  œ   œ', 'œœ      œœ', '', ''], { poke: 'round' }],
   ['nefes bacası', ['   û  Û', '   û  Û', '   û  Û', '   û  Û', '']],
   ['terazi', ['', '  ââ  ââ', '', '', '']],
   ['tramvay', ['', '', ' ///    |', ''], {}],
@@ -167,6 +176,12 @@ const CELLS = [
           if (o.poke === 'fall') Object.assign(d.pillars[0], { s: 2, dir: 1, t: 0.24 })
           if (o.poke === 'rest') { Object.assign(d.pillars[0], { s: 3, dir: 1, rest: 1 }); Object.assign(pl, { x: gx(5), y: feet - 16 }) }
           if (o.poke === 'aim') { w.spor.toplar[0].s = 1; Object.assign(pl, { x: gx(1.5), y: feet - 44, vy: 0, facing: 1, grounded: false }) }
+          if (o.feet) Object.assign(pl, { y: feet, grounded: true })
+          if (o.poke === 'pin') w.spor.sinavlar[0].hedefler.forEach((h, i) => i < 2 && Object.assign(h, { hit: true, at: w.clock - 0.12 - (1 - i) * 0.6 }))
+          if (o.poke === 'goal') { const h = w.spor.sinavlar[0].hedefler[0]; h.hit = true; h.at = w.clock - 0.1; Object.assign(w.spor.toplar[0], { s: 2, x: h.mx, y: h.my + 4, in: true }) }
+          if (o.poke === 'serve') { const b = w.spor.toplar[0]; Object.assign(pl, { x: gx(0.9), y: feet, facing: 1, grounded: true }); Object.assign(b, { s: 2, x: gx(2.9), y: feet - 6, vx: -118, vy: 20 }) }
+          if (o.poke === 'hop') { Object.assign(w.spor.sinavlar[0].sek, { step: 2, t: 0.6 }); Object.assign(pl, { x: gx(3.1), y: feet, grounded: true }) }
+          if (o.poke === 'round') w.spor.sinavlar[0].hedefler[0].hit = true
           if (o.poke === 'score') { const h = w.spor.sinavlar[0].hedefler[0]; h.hit = true; h.at = w.clock - 0.1; Object.assign(w.spor.toplar[0], { s: 2, x: h.mx, y: h.my + 9, in: true }) }
           if (typeof o.clock === 'number') w.clock = o.clock
           const seek = (f) => { for (let c = 0; c < 60; c += 0.05) { w.clock = c; if (f(c)) return } }

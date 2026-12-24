@@ -59,21 +59,21 @@ export function EventHub({ mark, player, friends, onStart, onBack }: { mark: Eve
               const lv = localize(LEVELS.find((l) => l.id === id)!, lng)
               const ms = best[id]
               return (
-                <section key={id} className={`mode-tile flex min-h-0 flex-1 flex-col px-2.5 py-2 short:py-1 ${ms !== undefined ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'}`}>
+                <section key={id} className={`mode-tile flex min-h-0 flex-1 flex-col px-2.5 py-2 short:shrink-0 short:justify-center short:py-0.5 ${ms !== undefined ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'}`}>
                   <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5">
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 font-display text-[15px] ${ms !== undefined ? 'text-teal shadow-[0_0_0_2px_var(--color-teal)]' : 'text-gold shadow-[0_0_0_2px_var(--color-gold)]'}`}>
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 font-display text-[15px] short:h-7 short:w-7 ${ms !== undefined ? 'text-teal shadow-[0_0_0_2px_var(--color-teal)]' : 'text-gold shadow-[0_0_0_2px_var(--color-gold)]'}`}>
                       {ms !== undefined ? '✓' : i + 1}
                     </span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 font-display text-[16px] leading-tight text-cream">
+                    <span className="min-w-0 short:flex short:items-center short:gap-2">
+                      <span className="flex min-w-0 items-center gap-1.5 font-display text-[16px] leading-tight text-cream">
                         <ItemIcon city={lv.city} taken size={18} />
                         <span className="truncate">{lv.name}</span>
                       </span>
-                      <span className="block truncate text-[13px] text-muted">
+                      <span className={`block truncate text-[13px] text-muted ${ms === undefined ? 'short:hidden' : ''}`}>
                         {ms !== undefined ? <strong className="font-semibold tabular-nums text-cream">{formatTime(ms)}</strong> : t('henüz koşulmadı')}
                       </span>
                     </span>
-                    <button className={`pixel-btn justify-center px-3 py-1.5 text-[13px] ${i === next ? 'primary' : 'tone'}`} onClick={() => onStart(id)} autoFocus={i === next}>
+                    <button className={`pixel-btn justify-center px-3 py-1.5 text-[13px] short:py-1 ${i === next ? 'primary' : 'tone'}`} onClick={() => onStart(id)} autoFocus={i === next}>
                       {ic(ms !== undefined ? t('↺ Yeniden') : t('▶ Oyna'))}
                     </button>
                   </div>
@@ -81,10 +81,10 @@ export function EventHub({ mark, player, friends, onStart, onBack }: { mark: Eve
                 </section>
               )
             })}
-            <div className="mt-0.5 flex shrink-0 items-end justify-between gap-3 border-t-2 border-line px-1 pt-2">
+            <div className="mt-0.5 flex shrink-0 items-end justify-between gap-3 border-t-2 border-line px-1 pt-2 short:items-center short:pt-1">
               <span className="min-w-0 text-[13px] leading-snug text-muted">
                 <strong className="block font-bold text-gold">{t('Toplamın')}</strong>
-                {t('Her şehir sezon puanı da getirir.')}
+                <span className="short:hidden">{t('Her şehir sezon puanı da getirir.')}</span>
               </span>
               <span className="shrink-0 font-display text-2xl leading-none tabular-nums text-cream">{total !== null ? formatTime(total) : `${ev.cities.filter((c) => best[c] !== undefined).length}/3`}</span>
             </div>

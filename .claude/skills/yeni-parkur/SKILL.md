@@ -43,7 +43,7 @@ Yetenek Parkurlarında `Challenge.power` değeri `challengeLevel` üzerinden `Le
 
 ## 3. Kanıt ve madalya
 
-1. `npx tsx scripts/verify-challenges.ts <id>` OK (büyük parkurda `BUDGET=40000`); yazdırdığı süre `par` olur (bir ondalık).
+1. `node scripts/kos.mjs scripts/verify-challenges.ts <id>` OK (büyük parkurda `BUDGET=40000`); yazdırdığı süre `par` olur (bir ondalık).
 2. Madalya: `npx tsx scripts/fast-time.ts <id>` (en hızlı makro yolu; büyük parkurda `BUDGET=40000`, "bütçe" yazmamalı) → yazdırdığı `öneri` (hızlı süre × 1,15, yukarı) `gold` alanına. `par` altına dayanmaz (çözücünün ilk bulduğu yol, en hızlısı değil). Gümüş ×1,5, bronz ×2,2 altından türer. Yol düşman ya da okla ölüyorsa (`yol N kez ölür`) × 1,3 kullan; varamazsa `SPEED=120` dene. Ölçülmüş usta koşusu (× 1,08) daha sıkıysa o kalır. `tests/courses.test.ts` altının hile önleme alt sınırının 1,3 katından büyük olduğunu bekler.
 3. Hile önleme alt sınırı haritadan hesaplanır (`minScoreMs`); ayrı iş yok. `npx vitest run tests/courses.test.ts tests/antiCheat.test.ts`.
 4. [Ekran turunda](../ekran-turu/SKILL.md) parkurun bağlı olduğu menüyü, kartını, kilit gerekçesini ve güç anlatımını incele.
@@ -71,7 +71,7 @@ Yayın istenmişse son doğrulama [yayın rehberinde](../yayinla/SKILL.md).
 
 ## Bitti
 
-- `npx tsx scripts/verify-challenges.ts <id>` OK ve `par` onun yazdırdığı süre (bir ondalık).
+- `node scripts/kos.mjs scripts/verify-challenges.ts <id>` OK ve `par` onun yazdırdığı süre (bir ondalık).
 - `gold` `fast-time.ts` önerisinden; `npx vitest run tests/courses.test.ts tests/antiCheat.test.ts` geçti (altın hile önleme alt sınırının 1,3 katından büyük).
 - Mekaniğin gerçekten gerektiği kanıtlandı: karakteri silinmiş haritada çözücü küçük bütçeyle FAIL verdi (komut ve çıktı raporda).
 - Parkur adı ve kilit metni TR + EN; menüdeki kartı ve kilit gerekçesi ekran turunda görüldü; `bash scripts/check.sh` geçti.

@@ -90,6 +90,10 @@ export const MECHS: Mech[] = [
   { name: 'vana ve havuz', re: /vana(yı|ya|lar)? (çevir|değ|dokun|bas)|vanaya|şamandıra/, chars: 'ýÝÿ' },
   { name: 'devrilen sütun', re: /sütun(u|a|lar)? (devir|devril|dash)|devrilen sütun/, chars: 'þ' },
   { name: 'basket', re: /basket(i|e)? at|pota|topu (at|al|fırlat)/, chars: 'åãÃ' },
+  { name: 'bowling', re: /bowling|lobut|topu yuvarla/, chars: 'æł' },
+  { name: 'hokey', re: /hokey|paka? (vur|çarp|kaldır)|kaleci/, chars: 'ħŁ' },
+  { name: 'masa tenisi', re: /masa tenisi|(topu|servisi) karşıla|raket/, chars: 'ŧ' },
+  { name: 'sek sek', re: /sek sek (oyna|kare|çiz)|taşlı kare|tek ayak (kare|üstünde)/, chars: 'œ' },
   { name: 'nefes bacası', re: /nefes baca|nefes al(an|ıp veren) (duvar|baca|taş)|duvarlar nefes/, chars: 'ûÛ' },
 ]
 
@@ -109,6 +113,7 @@ export function textProblems(l: LevelDef, opts: { features?: string; all?: boole
   const count = (ch: string) => cells.filter((c) => c.ch === ch).length
   const signs = cells.filter((c) => c.ch === '?').sort((a, b) => a.x - b.x || a.y - b.y)
   if (signs.length !== l.hints.length) out.push(`tabela: haritada ${signs.length} ?, metinde ${l.hints.length}`)
+  if (l.item.split(' ').some((w) => /^\p{Ll}/u.test(w) && !['de', 've'].includes(w))) out.push(`hatıra adı başlık düzeninde değil: ${l.item}`)
   if (count('n') !== l.npcs.length) out.push(`kişi: haritada ${count('n')} n, metinde ${l.npcs.length}`)
   const has = (m: Mech, from = -Infinity, to = Infinity) => (m.flag?.(l) ?? false) || cells.some((c) => m.chars?.includes(c.ch) && c.x >= from && c.x <= to)
   const boss = cells.find((c) => c.ch === 'Q')

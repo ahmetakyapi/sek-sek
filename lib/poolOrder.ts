@@ -8,7 +8,7 @@ import type { LevelDef } from '@/game/types'
  * hiç değişmez. `scripts/new-city.ts` satırı kendisi yazar (`joinDay`).
  */
 const JOINS: [string, string[]][] = [
-  ['2026-12-28', ['stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap', 'pisa', 'nurnberg', 'cenevre', 'houston', 'uyuni', 'nazca', 'baku', 'sian', 'kanazawa', 'dunhuang']],
+  ['2026-12-28', ['stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap', 'pisa', 'nurnberg', 'cenevre', 'houston', 'uyuni', 'nazca', 'baku', 'sian', 'kanazawa', 'dunhuang', 'napoli', 'dublin', 'valensiya', 'losangeles', 'panama', 'montreal', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur']],
 ]
 /** tablodan önceki şehir sayısı (Türkiye 81 + defterler 55) */
 const BASE = 136

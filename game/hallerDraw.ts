@@ -35,6 +35,18 @@ const SKINS: Partial<Record<CityKey, Skin>> = {
   sian: { body: '#a89480', dark: '#38222a', light: '#f0dcb4', inlay: '#4e9a74', bronze: true },
   kanazawa: { body: '#7a70ae', dark: '#231c3c', light: '#dcd6f8', inlay: '#f2c650' },
   dunhuang: { body: '#dcc8a8', dark: '#33244a', light: '#fffaf0', inlay: '#30b89e' },
+  // lava stone with lemon majolica; bog oak with harp gold; honey stone with orange tile; lock steel with signal yellow; bath brick with balcony turquoise
+  napoli: { body: '#767286', dark: '#241c30', light: '#d8d2de', inlay: '#f6d24a' },
+  dublin: { body: '#6e5a48', dark: '#221a22', light: '#d8bc90', inlay: '#e8bc48' },
+  valensiya: { body: '#d0a878', dark: '#4a2c2a', light: '#ffecc4', inlay: '#f08030' },
+  panama: { body: '#7e929a', dark: '#1c2c38', light: '#dcecec', inlay: '#f8c43c' },
+  tiflis: { body: '#bc805a', dark: '#40202a', light: '#f8d0a0', inlay: '#3cb0aa' },
+  // sun-bleached plaster with hoop orange; rink grey with maple red; stair stone with lantern gold; andesite with batik gold; colonial brick with copper-dome green
+  losangeles: { body: '#c0947e', dark: '#42243c', light: '#ffe4c4', inlay: '#f47c34' },
+  montreal: { body: '#8a9cb4', dark: '#222f4c', light: '#f0f6fc', inlay: '#e0483c' },
+  chongqing: { body: '#7e867c', dark: '#262a30', light: '#dce0c8', inlay: '#ffb83c' },
+  yogyakarta: { body: '#867e8a', dark: '#2a2234', light: '#dcd0d4', inlay: '#e8b444' },
+  kualalumpur: { body: '#b86c5c', dark: '#401c2c', light: '#fcd8bc', inlay: '#4cb890' },
 }
 export const hallerSkin = (city?: CityKey) => (city && SKINS[city]) ?? STONE
 

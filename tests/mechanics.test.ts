@@ -392,6 +392,16 @@ describe('zamanlama mekanikleri', () => {
     step(v, 0.02)
     expect(v.rhythmHold.size).toBeGreaterThan(0)
     expect(v.isSolid(6, 2)).toBe(false)
+    // kayıt bu hâli taşır: çözücü başka bir daldan dönünce blok oyundaki gibi boş kalır, dışarıda çekilen kayıtta ise katıdır
+    const inside = snapshot(v)
+    v.player.x = T
+    step(v, 0.02)
+    const outside = snapshot(v)
+    expect(v.isSolid(6, 2)).toBe(true)
+    restore(v, inside)
+    expect(v.isSolid(6, 2)).toBe(false)
+    restore(v, outside)
+    expect(v.isSolid(6, 2)).toBe(true)
   })
   it('yaya inerken zıplama basılıysa daha yükseğe seker', () => {
     const map = ['          ', '          ', '          ', '          ', ' P        ', '          ', '          ', ' S        ', '##########']

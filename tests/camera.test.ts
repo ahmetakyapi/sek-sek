@@ -8,13 +8,14 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/kamera-sahne'
 import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, spring, underPath } from '../game/camera'
+import { edgeHints, targetHint } from '../game/edgeHints'
 import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
 import { CONTEXTS, SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, reversals, settleWindow, type Frame } from '../scripts/kamera-iz'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { platePoints } from '../game/boss'
-import { emptyInput } from '../game/types'
+import { T, emptyInput } from '../game/types'
 
 const STEP = 1 / 120
 const HZ = [60, 90, 120, 144, 165, 240]
@@ -498,6 +499,22 @@ describe('kesme ve bulmaca kadrajı', () => {
     expect(w.player.x - (tx + dx)).toBeGreaterThan(160 * 0.18)
     w.player.x = 5 * 16
     expect(poiShift(w, tx, ty, 160, 208)).toEqual([0, 0])
+  })
+  it('spor sınavında vurulacak hedef kadraja çekilir; sığmıyorsa kenarda gösterilir (Los Angeles, tavandaki pota)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'losangeles')!)
+    const q = w.spor!.sinavlar.find((s) => s.hedefler.some((h) => h.my < 3 * T))!
+    const roof = q.hedefler.find((h) => h.my < 3 * T)!
+    for (const h of q.hedefler) h.hit = h !== roof
+    let ty = Math.floor(roof.my / T)
+    while (!w.isSolid(Math.floor(roof.mx / T) - 4, ty)) ty++
+    Object.assign(w.player, { x: roof.mx - 4 * T, y: ty * T - w.player.h })
+    for (let i = 0; i < 30; i++) w.step(STEP, emptyInput())
+    const [x, y] = startCamera(w, 427, 241)
+    const [dx, dy] = poiShift(w, x, y, 427, 241)
+    expect(targetHint(w, x + dx, y + dy, 427, 241)).toBeNull()
+    expect(targetHint(w, x, y + 60, 427, 180)).not.toBeNull()
+    roof.hit = true
+    expect(poiShift(w, x, y, 427, 241)).toEqual([0, 0])
   })
 })
 
@@ -1326,5 +1343,34 @@ describe('ters yerçekiminde kadraj', () => {
       expect(e).toBeLessThan(0.45)
       expect(Math.abs(e - ends[0])).toBeLessThan(0.02)
     }
+  })
+
+  /** Houston 1. parça: tavanda (sütun 51) duran yolcu; aşağıda diken, ortada çatlak taş basamak (sütun 58-61, satır 14) */
+  const houston = (vw: number, vh: number) => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'houston')!)
+    Object.assign(w.player, { x: 51 * T, y: 3 * T, inv: true })
+    for (let i = 0; i < 30; i++) w.step(STEP, emptyInput())
+    const [x, y] = startCamera(w, vw, vh)
+    return { w, x, y }
+  }
+
+  it('tavandayken düşülecek basamak masaüstünde kadrajda (23 Aralık 2026, kullanıcı: "düşülecek yer belli olmuyor")', () => {
+    const { w, y } = houston(427, 241)
+    expect(w.player.inv && w.player.grounded).toBe(true)
+    expect(y + 241).toBeGreaterThan(15 * T)
+    expect((w.player.y - y) / 241).toBeGreaterThan(0.1)
+  })
+
+  it('kadraja sığmayan karşı yüzey kenarda gösterilir: diken tehlike, basamak basılacak yer; kapıdan uzakta işaret yok', () => {
+    const { w, x, y } = houston(390, 180)
+    const down = edgeHints(w, x, y, 390, 180).filter((r) => r.side === 'down')
+    expect(down.find((r) => r.a <= 59 && r.b >= 59)).toMatchObject({ a: 58, b: 61, danger: false })
+    expect(down.some((r) => r.danger && r.a <= 50 && r.b >= 55)).toBe(true)
+    // yukarı düşmeden önce: sahanlığın üstündeki tavan basılacak yer, tavandaki açık gök tehlike
+    Object.assign(w.player, { x: 42 * T, y: 9 * T - 14, inv: false })
+    const up = edgeHints(w, 36 * T, 4 * T, 390, 180).filter((r) => r.side === 'up')
+    expect(up.map((r) => [r.a, r.danger])).toEqual([[36, false], [47, true], [50, false], [57, false]])
+    const flat = new World(LEVELS[0])
+    expect(edgeHints(flat, flat.player.x - 200, flat.player.y - 90, 390, 180)).toEqual([])
   })
 })

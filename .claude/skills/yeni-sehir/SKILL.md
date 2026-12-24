@@ -86,14 +86,14 @@ yavaşlattı, Kangal bölümün sonunda yetişti; rüzgâr kaldırıldı, metinl
 erişim, **tasarım** (bayrak, ok hattı, dikenli çukur, çözücü yoğunluğu) ve **benzerlik** (başka şehrin dizilimi kopyalandı mı); uyarılar
 altta listelenir, `--ayrinti` hepsini basar. **Önce parça parça, sonda bir kez `verify-all`:** her parça yazılır yazılmaz
 `npx tsx scripts/sehir-hizli.ts <id> --parca <n>` (hızlı adımlar + o parçayı çözücüyle: bayraktan bayrağa zincir, sonraki parçaya var; tam ve zayıf oyuncu; saniyeler,
-`--parca` tek başına bütün parçalar, doğrudan `npx tsx scripts/verify-parca.ts <id> [n] [--sure]`). Bütün parçalar yeşilken ağır doğrulama şehir başına BİR kez: `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>`
+`--parca` tek başına bütün parçalar, doğrudan `node scripts/kos.mjs scripts/verify-parca.ts <id> [n] [--sure]`). Bütün parçalar yeşilken ağır doğrulama şehir başına BİR kez: `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id ...>`
 (şehir × adım paralel; yalnız bir yanı değiştiysen `ADIMLAR=BOSS` gibi alt küme; takılan adım `ADIM_SURE` sonunda TIMEOUT yazar).
 Ortam değişkenleri ve eşikler: `.claude/rules/dogrulama.md`.
 Çok zor ölçüt (17 Aralık 2026, `COK_ZOR_MIN`: 6 baca, 40 zamanlama, 7 tür, en çok 16 sütun düz yol; her parça tepeye dek kapalı, bulmacayla açılır) ve eski zorlu ölçüt (`ZORLU_MIN`) `city-check`te; düz yol uyarısı başladığı sütunu yazar.
 `verify-prelude` (yalnız meydan yolunu yazarken) · `verify-levels` · `verify-respawn` · `verify-items` · `verify-enemies` · `verify-chase` · `audit-difficulty` ·
 `audit-reach` · `bossbot` · `audit-clearance`. (`verify-respawn` artık her (bayrak, durum) çiftinden yalnız bir sonraki bayrağa dek çözer ve varışları
 iş listesine ekler: kanıt aynı, süre haritanın bir katı değil, parça sayısı kadar küçük adımlar.)
-Sonra `npx tsx scripts/solver-time.ts <id>` (parça toplamı; tam harita yakınsamıyorsa da çalışır, eski kip `--tam`) → `game/medals.ts` `SOLVER_TIME` (TASLAK yorumunu sil); bossbot'un "insan paylı" süresi → `BOSS_TIME`.
+Sonra `node scripts/kos.mjs scripts/solver-time.ts <id>` (parça toplamı; tam harita yakınsamıyorsa da çalışır, eski kip `--tam`) → `game/medals.ts` `SOLVER_TIME` (TASLAK yorumunu sil); bossbot'un "insan paylı" süresi → `BOSS_TIME`.
 Metinler: `npx tsx scripts/check-text.ts <id>` (tabela/kişi sayısı, metinde geçen mekanik haritada var mı) ve `--hepsi` ile kişi sözlerine de göz at.
 `npx tsx scripts/city-check.ts <id>` ile kalan taslakları ara. [Hedefli kontrolleri](../../../CLAUDE.md#hedefli-kontroller)
 ajanlar görevlerinde, tam test ve derlemeyi ana oturum birleşik sürümde çalıştırır.
@@ -123,7 +123,7 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 1. **İskelet toplu** (ana oturum): `npx tsx scripts/new-city.ts --toplu dalga.json` (dosya biçimi `scripts/sehir-dalgasi.ts`; ağaç kirliyse
    `--zorla`). Ardından `npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts <id ...>`.
 2. **Boss kayıtları ve şehir geneli ayarlar** ajanlardan önce (bölüm 2).
-3. **Ajanlar:** şehir başına bir `level-designer` (harita + o şehrin metni + madalya), 3-4 şehre bir `artist`. Aynı anda en çok ~5 şehir
+3. **Ajanlar:** şehir başına bir `level-designer` (harita + o şehrin metni + madalya), 3-4 şehre bir `artist`. Aynı anda en çok çekirdek - 1 (bulutta 3) şehir
    ajanı çözücü koşsun; her brife: `JOBS=2`, kendi `OUT="$(mktemp -d)"`, ortak dosyada dar düzenleme, `pkill` ve `git checkout` yok,
    dev sunucusu 3101'de ortak (durdurma).
 4. **Ajan rapordan önce:** `sehir-hizli <id>` TEMİZ (tasarım + benzerlik uyarılarına baktı), kendi dosyalarında

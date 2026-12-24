@@ -50,6 +50,96 @@ export const MAX_PROP_H = 24
  * `null` = nothing in that part, a missing or `undefined` item = `autoProps`.
  */
 export const PART_PROPS: Record<string, (PartProps | null | undefined)[]> = {
+  // Naples: harbour bollards and barrels -> lane pots under posters -> workshop crates and lamps -> dripping cistern stone -> forum benches and planters -> vineyard cairns
+  napoli: [
+    { props: ['bollard', 'barrel', 'crate'], wall: ['stain', 'plaque'], accent: 'wet', hue: '#f2c83c', density: 0.13 },
+    { props: ['pot', 'planter', 'crate', 'bench'], wall: ['poster', 'vine', 'banner'], accent: 'dust', hue: '#e05048', hue2: '#3f7cb0', density: 0.18 },
+    { props: ['sack', 'crate', 'lantern', 'planter'], wall: ['banner', 'poster', 'bracket'], hue: '#c83c3a', density: 0.16 },
+    { props: ['barrel', 'pot'], wall: ['stain', 'stain', 'bracket'], accent: 'moss', hue: '#8ac8b8', density: 0.07 },
+    { props: ['pot', 'bench', 'planter'], wall: ['plaque', 'vine'], accent: 'dust', hue: '#e0a03c', hue2: '#a84a34', density: 0.12 },
+    { props: ['cairn', 'mound', 'reeds', 'railing'], wall: ['stain', 'vine'], accent: 'dust', hue: '#f0d04a', density: 0.14 },
+  ],
+  // Dublin: quay rails and bollards -> barrels and flower tubs at the doors -> reading lamps and benches -> lock rails, moss -> park cairns, reeds -> cliff cairns and a rail
+  dublin: [
+    { props: ['bollard', 'railing', 'bench'], wall: ['stain', 'plaque'], accent: 'wet', hue: '#4a90a0', density: 0.12 },
+    { props: ['barrel', 'planter', 'barrel', 'lantern'], wall: ['bracket', 'banner', 'poster'], accent: 'wet', hue: '#d8485a', hue2: '#2f5a4a', density: 0.18 },
+    { props: ['lantern', 'bench', 'crate'], wall: ['plaque', 'bracket'], hue: '#a8783c', density: 0.1 },
+    { props: ['bollard', 'railing', 'reeds'], wall: ['stain', 'vine'], accent: 'moss', hue: '#e8e0c8', density: 0.13 },
+    { props: ['mound', 'reeds', 'bench'], wall: ['vine'], accent: 'moss', hue: '#f0c040', density: 0.15 },
+    { props: ['cairn', 'mound', 'railing'], wall: ['stain'], hue: '#f0c83a', density: 0.13 },
+  ],
+  // Valencia: market crates and sacks -> bare silk hall with lamps -> garden pots -> workshop barrels, prints -> white plaza bollards and benches -> rice bales and reeds
+  valensiya: [
+    { props: ['crate', 'sack', 'crate', 'planter'], wall: ['banner', 'poster'], hue: '#f08a30', density: 0.2 },
+    { props: ['lantern', 'bench'], wall: ['plaque', 'banner'], accent: 'dust', hue: '#b8443c', density: 0.07 },
+    { props: ['planter', 'pot', 'bench', 'reeds'], wall: ['vine', 'vine'], accent: 'moss', hue: '#f07a9a', hue2: '#4a8ab8', density: 0.2 },
+    { props: ['barrel', 'crate', 'paperLamp'], wall: ['poster', 'poster', 'banner'], hue: '#d84a9a', density: 0.16 },
+    { props: ['bollard', 'bench'], wall: ['plaque'], accent: 'wet', hue: '#5ab8d8', density: 0.07 },
+    { props: ['reeds', 'bale', 'reeds', 'barrel'], wall: ['vine', 'stain'], accent: 'wet', hue: '#e8c84a', density: 0.2 },
+  ],
+  // Panama: old town pots and lamps -> lock rails and bollards -> cut cairns and drums -> lake reeds and barrels -> forest mounds, vines -> clean lock rails
+  panama: [
+    { props: ['planter', 'lantern', 'pot'], wall: ['vine', 'bracket', 'plaque'], hue: '#e84a7a', hue2: '#d89a4a', density: 0.17 },
+    { props: ['bollard', 'railing', 'barrel'], wall: ['plaque', 'stain'], accent: 'rust', hue: '#f8c43c', density: 0.13 },
+    { props: ['cairn', 'barrel', 'mound'], wall: ['stain', 'stain'], accent: 'rust', hue: '#e88a3a', density: 0.13 },
+    { props: ['reeds', 'barrel', 'reeds', 'crate'], wall: ['vine', 'stain'], accent: 'wet', hue: '#8ad0a0', density: 0.18 },
+    { props: ['mound', 'reeds', 'pot'], wall: ['vine', 'vine'], accent: 'moss', hue: '#e0508a', density: 0.2 },
+    { props: ['bollard', 'railing', 'planter'], wall: ['plaque', 'banner'], accent: 'wet', hue: '#3aa8d8', density: 0.1 },
+  ],
+  // Tbilisi: bath copper pots and sacks -> gorge reeds and moss -> bare fortress stone -> balcony planters and vines -> theatre prints and paper lamps -> fairground rails and lamps
+  tiflis: [
+    { props: ['pot', 'sack', 'barrel'], wall: ['stain', 'bracket'], accent: 'wet', hue: '#3cb0aa', hue2: '#b8683c', density: 0.14 },
+    { props: ['reeds', 'cairn', 'mound'], wall: ['vine', 'stain'], accent: 'moss', hue: '#c8d86a', density: 0.17 },
+    { props: ['cairn', 'barrel'], wall: ['stain', 'plaque'], accent: 'dust', hue: '#c8604a', density: 0.08 },
+    { props: ['planter', 'bench', 'pot'], wall: ['vine', 'banner', 'bracket'], hue: '#b84a8a', hue2: '#8a4a3a', density: 0.18 },
+    { props: ['lantern', 'crate', 'paperLamp'], wall: ['poster', 'poster', 'plaque'], hue: '#d86a3a', density: 0.14 },
+    { props: ['railing', 'lantern', 'planter'], wall: ['banner', 'poster'], hue: '#f2c23c', density: 0.13 },
+  ],
+  // Los Angeles: beach rails and sand drifts -> court benches, prints -> film lot crates and lamps -> bare hall, banners -> tar pit cairns -> hill cairns and reeds
+  losangeles: [
+    { props: ['railing', 'planter', 'bench'], wall: ['poster', 'poster', 'plaque'], accent: 'dust', hue: '#ff7a5c', hue2: '#f4e0c0', density: 0.14 },
+    { props: ['bench', 'railing', 'barrel'], wall: ['poster', 'banner'], accent: 'dust', hue: '#f6a02e', density: 0.13 },
+    { props: ['crate', 'lantern', 'crate', 'barrel'], wall: ['poster', 'bracket'], hue: '#d8405c', density: 0.18 },
+    { props: ['bench', 'railing'], wall: ['banner', 'plaque'], hue: '#f8c03c', density: 0.07 },
+    { props: ['cairn', 'mound', 'railing'], wall: ['stain', 'stain'], accent: 'dust', hue: '#d8b070', density: 0.13 },
+    { props: ['reeds', 'cairn', 'bench'], wall: ['vine', 'stain'], accent: 'dust', hue: '#f0c860', density: 0.16 },
+  ],
+  // Montreal: quay bollards and barrels -> rink benches -> metro lamps, prints -> planters on the cubes -> firewood cairns, reeds -> hall rails and banners
+  montreal: [
+    { props: ['bollard', 'barrel', 'crate'], wall: ['plaque', 'bracket'], hue: '#4a84b8', density: 0.14 },
+    { props: ['bench', 'lantern', 'railing'], wall: ['poster'], accent: 'wet', hue: '#d8a02e', density: 0.1 },
+    { props: ['bench', 'planter', 'lantern'], wall: ['poster', 'poster', 'plaque'], hue: '#3aa8a0', density: 0.12 },
+    { props: ['planter', 'railing', 'pot'], wall: ['stain', 'vine'], hue: '#c8503c', hue2: '#7c8898', density: 0.13 },
+    { props: ['cairn', 'reeds', 'bale'], wall: ['stain', 'vine'], accent: 'moss', hue: '#d8603a', density: 0.15 },
+    { props: ['railing', 'bench'], wall: ['banner', 'banner', 'plaque'], hue: '#f0c040', density: 0.08 },
+  ],
+  // Chongqing: lantern houses -> pier barrels and rope posts -> balcony pots -> yard benches -> kitchen sacks and jars -> stair pots, ferns
+  chongqing: [
+    { props: ['paperLamp', 'pot', 'lantern'], wall: ['banner', 'bracket'], hue: '#f04a2c', hue2: '#a85c34', density: 0.18 },
+    { props: ['bollard', 'barrel', 'railing'], wall: ['stain', 'plaque'], accent: 'rust', hue: '#e8a040', density: 0.13 },
+    { props: ['pot', 'planter', 'crate'], wall: ['vine', 'stain', 'poster'], accent: 'wet', hue: '#6cb050', hue2: '#c0643c', density: 0.16 },
+    { props: ['bench', 'planter'], wall: ['poster', 'vine'], accent: 'moss', hue: '#f05a3c', density: 0.12 },
+    { props: ['sack', 'barrel', 'crate', 'sack'], wall: ['banner', 'bracket'], accent: 'wet', hue: '#e03c28', density: 0.2 },
+    { props: ['pot', 'reeds', 'lantern', 'pot'], wall: ['vine', 'vine', 'plaque'], accent: 'moss', hue: '#f0a03c', hue2: '#8c6a54', density: 0.19 },
+  ],
+  // Yogyakarta: street lamps and flower pots -> bare palace yard -> water palace ivy -> dye barrels and cloth -> temple cairns -> ash mounds
+  yogyakarta: [
+    { props: ['lantern', 'planter', 'crate'], wall: ['poster', 'banner'], accent: 'dust', hue: '#e85a4a', hue2: '#4a7a6a', density: 0.18 },
+    { props: ['pot', 'lantern'], wall: ['plaque', 'bracket'], accent: 'dust', hue: '#f0b83c', hue2: '#3c7c60', density: 0.1 },
+    { props: ['pot', 'reeds', 'cairn'], wall: ['vine', 'stain', 'vine'], accent: 'wet', hue: '#f08aa8', hue2: '#a86850', density: 0.16 },
+    { props: ['barrel', 'pot', 'sack', 'barrel'], wall: ['banner', 'banner'], accent: 'wet', hue: '#3a5ca8', hue2: '#7a4a34', density: 0.2 },
+    { props: ['cairn', 'bench'], wall: ['stain', 'vine'], accent: 'moss', hue: '#c8b890', density: 0.08 },
+    { props: ['mound', 'cairn', 'mound'], wall: ['stain'], accent: 'dust', hue: '#f07a3c', density: 0.15 },
+  ],
+  // Kuala Lumpur: lawn planters and lamps -> market sacks, paper lamps -> lane benches -> bridge rails -> jungle reeds -> cave offerings and lamps
+  kualalumpur: [
+    { props: ['planter', 'lantern', 'bench'], wall: ['plaque', 'banner'], accent: 'moss', hue: '#f8c83c', density: 0.15 },
+    { props: ['paperLamp', 'sack', 'crate', 'pot'], wall: ['banner', 'poster'], accent: 'wet', hue: '#e84040', hue2: '#3c8c84', density: 0.21 },
+    { props: ['bench', 'railing'], wall: ['poster', 'plaque'], hue: '#f0588c', density: 0.08 },
+    { props: ['railing', 'bollard'], wall: ['plaque'], accent: 'wet', hue: '#5cb8e8', density: 0.1 },
+    { props: ['reeds', 'mound', 'reeds'], wall: ['vine', 'vine'], accent: 'moss', hue: '#f0703c', density: 0.2 },
+    { props: ['pot', 'lantern', 'cairn'], wall: ['stain', 'vine'], accent: 'wet', hue: '#f8a83c', hue2: '#c86a3c', density: 0.14 },
+  ],
   // Pisa: river bollards and flower pots -> bookshop crates and lanterns -> square benches and banners -> garden pots, ivy -> bare holy stone -> tower rails
   pisa: [
     { props: ['bollard', 'pot', 'bench'], wall: ['plaque', 'stain'], accent: 'wet', hue: '#3f78a8', density: 0.12 },

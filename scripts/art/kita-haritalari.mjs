@@ -667,6 +667,8 @@ const AMERICA = {
     PE: { parts: [{ c: ['PE-CL', 'PE-EC'] }, { b: 'PEEC' }, { b: 'PECO' }, { b: 'BRPE' }, { b: 'PEBO' }, { b: 'PECL' }] },
     // Kanada: batı kıyısından Labrador'a, sonra ABD sınırı boyunca geri (kuzey kenarı kutunun dışına taşar)
     CA: { parts: [{ c: ['US-CA-W', 'US-CA-E'] }, { b: 'USCA', rev: true }], isles: CANADA_ISLES },
+    // Panama: Kosta Rika sınırından Darién'e ince kıstak
+    PA: { ring: [[[-82.9, 9.5], [-81.8, 9.1], [-80.6, 9.05], [-79.6, 9.6], [-78.4, 9.45], [-77.35, 8.6], [-77.8, 7.5], [-78.3, 8.2], [-78.9, 8.85], [-79.7, 8.75], [-80.3, 8.2], [-80.1, 7.5], [-80.9, 7.25], [-81.8, 8.05], [-82.9, 8.2]]] },
     CO: { parts: [{ c: ['CO-EC', 'CO-PA-W'] }, { b: 'COPA' }, { c: ['CO-PA-N', 'CO-VE-N'] }, { b: 'COVE' }, { b: 'BRCO', rev: true }, { b: 'PECO', rev: true }, { b: 'COEC' }] },
     // Şili: Macellan'dan Peru sınırına kıyı, Peru, Bolivya ve Arjantin sınırları; Ateş Toprağı'nın Şili yarısı
     // Uruguay: Brezilya üçlüsünden Río de la Plata'ya kıyı, Arjantin ve Brezilya sınırları
@@ -726,6 +728,9 @@ const AMERICA = {
     houston: [-95.37, 29.76, 'US', 'left'],
     uyuni: [-66.83, -20.46, 'BO', 'down'],
     nazca: [-74.94, -14.83, 'PE', 'down'],
+    losangeles: [-118.24, 34.05, 'US', 'down'],
+    panama: [-79.52, 8.98, 'PA', 'up'],
+    montreal: [-73.57, 45.5, 'CA', 'left'],
   },
   // İstanbul doğuda: Atlas'ın öbür yakasından gelen ok
   origin: ['e', 41],
@@ -780,14 +785,22 @@ const GULF_UAE = [
   [55.3, 23.1], [55.2, 22.7], [52.6, 22.95],
 ].map(gf)
 
-/** Hazar eki: Bakü (49,87 D) harita kutusunun (58 D) batısında kalır; Hazar kıyısı Ürdün ekinin altına, Hint Okyanusu'na 1,76 kat büyütülüp konur */
-const hz = ([lo, la]) => [59.4 + 1.76 * (lo - 46.3), -2.3 + 2.3 * (la - 38.55)]
-const HAZAR_FRAME = [...hz([46.3, 42.2]), ...hz([53.8, 38.55])]
+/** Hazar eki: Tiflis (44,80 D) ve Bakü (49,87 D) harita kutusunun (58 D) batısında kalır; Güney Kafkasya ve Hazar kıyısı Ürdün ekinin altına, Hint Okyanusu'na 1,25 kat büyütülüp konur */
+const hz = ([lo, la]) => [59.4 + 1.245 * (lo - 43.2), -2.3 + 1.63 * (la - 38.0)]
+const HAZAR_FRAME = [...hz([43.2, 43.1]), ...hz([53.8, 38.0])]
 /** Azerbaycan kıyısı kuzeyden güneye, ortada Abşeron yarımadası */
 const HAZAR_AZ_COAST = [[48.6, 41.82], [49.15, 41.15], [49.5, 40.72], [50.0, 40.62], [50.45, 40.42], [50.3, 40.28], [49.85, 40.22], [49.5, 39.95], [49.42, 39.4], [49.1, 39.15], [48.9, 38.55]]
-const HAZAR_WEST = [[46.3, 42.2], [48.25, 42.2], ...HAZAR_AZ_COAST, [46.3, 38.55]].map(hz)
-const HAZAR_EAST = [[53.8, 42.2], [52.4, 42.2], [52.5, 41.75], [52.85, 41.3], [52.75, 40.7], [52.75, 40.05], [53.35, 39.85], [53.1, 39.2], [53.45, 38.55], [53.8, 38.55]].map(hz)
+const HAZAR_WEST = [[43.2, 43.1], [47.5, 43.1], [48.25, 42.2], ...HAZAR_AZ_COAST, [48.9, 38.0], [43.2, 38.0]].map(hz)
+const HAZAR_EAST = [[53.8, 43.1], [51.6, 43.1], [52.4, 42.2], [52.5, 41.75], [52.85, 41.3], [52.75, 40.7], [52.75, 40.05], [53.35, 39.85], [53.1, 39.2], [53.45, 38.55], [53.8, 38.0]].map(hz)
 const HAZAR_AZ = [...HAZAR_AZ_COAST, [48.05, 38.8], [48.1, 39.45], [47.2, 39.2], [46.5, 39.4], [46.3, 40.3], [46.3, 41.6], [46.9, 41.25], [47.8, 41.2]].map(hz)
+
+/** Gürcistan (batısı ekin dışına taşar) */
+const HAZAR_GE = [[43.2, 42.85], [44.2, 42.7], [45.6, 42.5], [46.4, 41.95], [46.6, 41.2], [45.1, 41.35], [44.0, 41.15], [43.2, 41.15]].map(hz)
+
+/** Cava eki: Yogyakarta (7,8 G) harita kutusunun (3 G) altında kalır; ada Filipinler'in doğusuna, boş Pasifik'e 1,5 kat büyütülüp konur */
+const jv = ([lo, la]) => [130 + 1.5 * (lo - 104.6), 8.6 + 1.5 * (la + 9.4)]
+const CAVA_FRAME = [...jv([104.6, -5.2]), ...jv([115.2, -9.4])]
+const CAVA = [[105.2, -6.8], [106.0, -5.95], [107.0, -5.95], [108.4, -6.4], [109.0, -6.85], [110.4, -6.95], [110.9, -6.4], [111.6, -6.7], [112.7, -6.9], [112.9, -7.6], [114.4, -7.75], [114.4, -8.6], [113.0, -8.35], [111.4, -8.3], [110.0, -7.95], [108.5, -7.8], [106.6, -7.4], [106.4, -7.0]].map(jv)
 
 /** Tayvan (Asya haritasında hem kara hem TW ülkesi) */
 const TAIWAN = [[121.5, 25.3], [122.0, 25.0], [121.6, 23.9], [120.85, 21.9], [120.1, 22.6], [120.05, 23.4], [120.7, 24.6]]
@@ -1123,6 +1136,8 @@ const ASIA = {
     IR: { ring: [GULF_IRAN] },
     AE: { ring: [GULF_UAE] },
     AZ: { ring: [HAZAR_AZ] },
+    GE: { ring: [HAZAR_GE] },
+    ID: { ring: [CAVA] },
     UZ: {
       ring: [[[56.0, 45.0], [58.6, 45.6], [61.0, 44.4], [62.1, 43.5], [64.9, 43.7], [65.8, 42.9], [66.1, 42.0], [67.9, 41.15], [68.6, 40.65], [69.1, 41.4], [70.3, 42.1], [71.0, 42.3], [70.7, 41.6], [71.6, 41.4], [72.2, 41.05], [73.15, 40.85], [72.6, 40.45], [71.8, 40.2], [70.6, 40.25], [69.5, 40.2], [68.7, 39.9], [68.1, 38.4], [67.8, 37.2], [66.5, 37.35], [66.6, 38.0], [64.5, 38.6], [63.5, 39.4], [62.0, 40.5], [61.0, 41.2], [60.0, 42.2], [58.5, 42.7], [57.0, 41.3], [56.0, 41.3]]],
     },
@@ -1154,6 +1169,7 @@ const ASIA = {
     GULF_LAND,
     HAZAR_WEST,
     HAZAR_EAST,
+    CAVA,
   ],
   lakes: [
     // Baykal, Balkaş
@@ -1188,11 +1204,15 @@ const ASIA = {
     sian: [108.94, 34.34, 'CN', 'left'],
     kanazawa: [137.0, 37.2, 'JP', 'up'],
     dunhuang: [94.66, 40.14, 'CN', 'up'],
+    chongqing: [106.55, 29.56, 'CN', 'down'],
+    yogyakarta: [...jv([110.37, -7.6]), 'ID', 'up'],
+    tiflis: [...hz([44.8, 41.72]), 'GE', 'up'],
+    kualalumpur: [101.69, 3.14, 'MY', 'left'],
   },
   // İstanbul batıda: İpek Yolu'nun başından gelen ok
   origin: ['w', 44],
   // Ürdün eki çerçevesi (sahte konum: Arap Denizi)
-  frames: [[59.4, 21.6, 72.6, 6.8], GULF_FRAME, HAZAR_FRAME],
+  frames: [[59.4, 21.6, 72.6, 6.8], GULF_FRAME, HAZAR_FRAME, CAVA_FRAME],
   // İpek Yolu: Merv, Buhara, Semerkant, Kaşgar, Aksu, Turfan, Dunhuang, Lanzhou, Şian
   silk: [[58, 37.4], [61.8, 37.6], [64.4, 39.8], [66.96, 39.65], [69.3, 41.0], [72.8, 40.5], [75.99, 39.47], [80.3, 41.2], [84.0, 41.7], [89.2, 42.9], [94.66, 40.14], [98.5, 39.7], [103.8, 36.06], [108.94, 34.34]],
   // Himalaya, Tanrı Dağları, Pamir (süs tepecikleri)

@@ -1,6 +1,8 @@
+import type { SporTuru } from './spor'
+
 export const T = 16
 
-export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai' | 'floransa' | 'salzburg' | 'bergen' | 'porto' | 'montevideo' | 'oaxaca' | 'vancouver' | 'sanghay' | 'varanasi' | 'taipei' | 'stokholm' | 'bruksel' | 'zurih' | 'kito' | 'toronto' | 'lapaz' | 'osaka' | 'ulanbator' | 'manila' | 'siemreap' | 'pisa' | 'nurnberg' | 'cenevre' | 'houston' | 'uyuni' | 'nazca' | 'baku' | 'sian' | 'kanazawa' | 'dunhuang'
+export type CityKey = 'istanbul' | 'edirne' | 'kocaeli' | 'bursa' | 'canakkale' | 'izmir' | 'antalya' | 'ankara' | 'konya' | 'nevsehir' | 'adana' | 'gaziantep' | 'sanliurfa' | 'diyarbakir' | 'mardin' | 'malatya' | 'corum' | 'sinop' | 'ordu' | 'trabzon' | 'sivas' | 'van' | 'erzurum' | 'kayseri' | 'hatay' | 'eskisehir' | 'ardahan' | 'amasya' | 'mugla' | 'bayburt' | 'rize' | 'artvin' | 'kars' | 'agri' | 'giresun' | 'tokat' | 'denizli' | 'bitlis' | 'zonguldak' | 'mersin' | 'karabuk' | 'aydin' | 'balikesir' | 'elazig' | 'afyon' | 'bingol' | 'adiyaman' | 'kastamonu' | 'kutahya' | 'samsun' | 'isparta' | 'kahramanmaras' | 'manisa' | 'bolu' | 'erzincan' | 'tekirdag' | 'gumushane' | 'tunceli' | 'burdur' | 'aksaray' | 'hakkari' | 'sakarya' | 'usak' | 'nigde' | 'siirt' | 'kirklareli' | 'yozgat' | 'karaman' | 'batman' | 'bilecik' | 'cankiri' | 'igdir' | 'osmaniye' | 'duzce' | 'kirsehir' | 'mus' | 'kilis' | 'yalova' | 'bartin' | 'kirikkale' | 'sirnak' | 'atina' | 'roma' | 'paris' | 'amsterdam' | 'prag' | 'viyana' | 'barselona' | 'lizbon' | 'londra' | 'berlin' | 'venedik' | 'budapeste' | 'newyork' | 'meksiko' | 'havana' | 'rio' | 'buenosaires' | 'cusco' | 'tokyo' | 'kyoto' | 'seul' | 'pekin' | 'bangkok' | 'semerkant' | 'sanfrancisco' | 'jaipur' | 'hongkong' | 'chicago' | 'reykjavik' | 'neworleans' | 'singapur' | 'edinburgh' | 'honolulu' | 'kathmandu' | 'petra' | 'kopenhag' | 'dubrovnik' | 'sevilla' | 'krakov' | 'quebec' | 'cartagena' | 'valparaiso' | 'hanoi' | 'isfahan' | 'dubai' | 'floransa' | 'salzburg' | 'bergen' | 'porto' | 'montevideo' | 'oaxaca' | 'vancouver' | 'sanghay' | 'varanasi' | 'taipei' | 'stokholm' | 'bruksel' | 'zurih' | 'kito' | 'toronto' | 'lapaz' | 'osaka' | 'ulanbator' | 'manila' | 'siemreap' | 'pisa' | 'nurnberg' | 'cenevre' | 'houston' | 'uyuni' | 'nazca' | 'baku' | 'sian' | 'kanazawa' | 'dunhuang' | 'napoli' | 'dublin' | 'valensiya' | 'losangeles' | 'panama' | 'montreal' | 'chongqing' | 'yogyakarta' | 'tiflis' | 'kualalumpur'
 
 export interface Fact {
   title: string
@@ -227,10 +229,15 @@ export type GameEvent =
   /** spor sınavı (spor.ts): top alındı, sektirildi, atıldı, yere/duvara değdi, çembere/panoya değdi, sayı (left: kalan hedef), kapı açıldı */
   | { type: 'ballPick'; x: number; y: number }
   | { type: 'ballDribble'; x: number; y: number }
-  | { type: 'ballThrow'; x: number; y: number }
+  | { type: 'ballThrow'; x: number; y: number; tur: SporTuru }
   | { type: 'ballBounce'; x: number; y: number; power: number }
   | { type: 'ballRim'; x: number; y: number }
-  | { type: 'ballScore'; x: number; y: number; left: number }
+  | { type: 'ballScore'; x: number; y: number; left: number; tur: SporTuru }
+  /** masa tenisi: robot servis attı, top masaya ya da yere değdi; sek sek: sıradaki kareye basıldı, tur bozuldu */
+  | { type: 'serve'; x: number; y: number }
+  | { type: 'tableTick'; x: number; y: number }
+  | { type: 'sekStep'; x: number; y: number; step: number }
+  | { type: 'sekFoul'; x: number; y: number; why: 'denge' | 'zemin' | 'tas' | 'kare' }
   | { type: 'sportDone'; x: number; y: number }
   | { type: 'breathIn' }
   | { type: 'breathOut' }

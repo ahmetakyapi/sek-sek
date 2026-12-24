@@ -2,7 +2,7 @@
  * Kural kanıtı: "Dash’siz" kuralı ve "Hiç Dash Atmadan Bitir" görevi yalnız NO_DASH_OK şehirlerinde çıkar
  * (lib/extras.ts). Bu betik o şehirlerin
  * çıkışına yalnız yürüyüp zıplayarak (dash ve duvar sekmesi olmadan) varılabildiğini çözücüyle kanıtlar.
- * Kullanım: npx tsx scripts/verify-rules.ts [şehir ...]   (biri FAIL ise çıkış kodu 1)
+ * Kullanım: node scripts/kos.mjs scripts/verify-rules.ts [şehir ...]   (biri FAIL ise çıkış kodu 1)
  */
 import { LEVELS } from '../game/levels'
 import { ruleFits } from '../lib/extras'

@@ -7,6 +7,7 @@
  *
  * HATA (exit 1) — the same invariants `tests/sim.test.ts` and `audit-clearance` hold, reported with the fix:
  *   bayrak-havada   flag (F) with nothing to stand on below
+ *   kisi-havada     person (n) with nothing but air below (standing on water in a boat is fine)
  *   bayrak-duvarda  flag with a solid tile on both sides (a pocket cut into a wall or a chimney wall)
  *   bayrak-tavan    solid tile right above a flag (no head room: the respawned body is 2 tiles tall)
  *   bayrak-aralik   flags more than 75 tiles apart (start, gate and arrival count)
@@ -27,9 +28,9 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chimeProblem } from '../game/chimes'
-import { sporProblem } from '../game/spor'
+import { SPOR_CHARS, sporProblem } from '../game/spor'
 import { ALL_LEVELS, chunk } from '../game/levels'
-import { ONEWAY, World } from '../game/sim'
+import { EMPTY, ONEWAY, World } from '../game/sim'
 import type { LevelDef } from '../game/types'
 import { ROOT } from './kosucu'
 
@@ -86,16 +87,18 @@ export function lint(l: LevelDef, starts: number[] = [0]): Finding[] {
     add('hata', 'can-sirasi', map[y].search(/[øßŠ]/), y, bells)
   }
 
-  // spor sınavı: tabelasız top ya da pota, kapısız tabela
+  // spor sınavı: tabelasız parça, eksik ya da kapısız sınav
   const spor = sporProblem(map)
   if (spor) {
-    const y = map.findIndex((r) => /[åãÃÅÐ]/.test(r))
-    add('hata', 'spor-sinavi', map[y].search(/[åãÃÅÐ]/), y, spor)
+    const at = (r: string) => [...r].findIndex((c) => SPOR_CHARS.includes(c))
+    const y = map.findIndex((r) => at(r) >= 0)
+    add('hata', 'spor-sinavi', at(map[y]), y, spor)
   }
 
   // flags
   for (let y = 0; y < map.length; y++)
     for (let x = 0; x < map[y].length; x++) {
+      if (ch(x, y) === 'n' && !solid(x, y + 1) && w.tile(x, y + 1) === EMPTY) add('hata', 'kisi-havada', x, y, 'şehir insanı boşluğun üstünde duruyor: zemini olan bir sütuna al')
       if (ch(x, y) !== 'F') continue
       if (!solid(x, y + 1) && w.tile(x, y + 1) !== ONEWAY) add('hata', 'bayrak-havada', x, y, 'bayrağın altında basılacak zemin yok: bir satır aşağı al ya da altına zemin koy')
       if (solid(x - 1, y) && solid(x + 1, y)) add('hata', 'bayrak-duvarda', x, y, 'bayrak iki yanı katı bir oyukta (duvarın içi): bayrağı duvarın dışına, açık zemine al')

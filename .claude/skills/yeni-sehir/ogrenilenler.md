@@ -8,7 +8,7 @@ Gerektiğinde oku; sık tuzakların kısa hâli `SKILL.md` "Sık tuzaklar" tablo
   `teleport` (işaretli yere ışınlanır, iner, şok dalgası). Ayrıca `BossDef.fury`: can yarıya inince öfke evresi (hızlanır, listeye bu hamle
   eklenir). Yeni şehrin boss'u bunlardan en az birini taşır (Kolay şehirde değil); şehir fikrine göre: kalkan/zırh/kubbe/kapı → `shield`;
   sürü/kalabalık/yavru/arı → `summon`; deprem/çökme/buz/zemin → `quake`; ışık/ayna/duman/tüy → `teleport`. Tabela kalıbı, süreler ve botların
-  geçici denemesi (`MOVES=… FURY=… TIER=… HP=… npx tsx scripts/bossbot.ts <şehir>`) `.claude/rules/boss.md` "Dört yeni hamle". `BOSS_TIME` ≤ 45 sn.
+  geçici denemesi (`MOVES=… FURY=… TIER=… HP=… node scripts/kos.mjs scripts/bossbot.ts <şehir>`) `.claude/rules/boss.md` "Dört yeni hamle". `BOSS_TIME` ≤ 45 sn.
 - **Boss'un sekiz hareketi var (5 Aralık 2026).** Eski beşine (`charge`, `dive`, `hop`, `burrow`, `throw`) üç yenisi eklendi:
   `sweep` (yere vurur, iki yana yerden dalga: üstünden atlanır), `rain` (yerde parlayan sütunlara gökten nesne düşer: çekilinir),
   `volley` (üç yüksek kavisli mermi aynı anda, yerleri işaretle belli: aralarında durulur). Yeni şehrin boss'unu şehrin fikrine göre
@@ -18,7 +18,7 @@ Gerektiğinde oku; sık tuzakların kısa hâli `SKILL.md` "Sık tuzaklar" tablo
   arasında dur"); mermi rengi `game/bossFx.ts` SHOT tablosuna (ön tamponda değil). Kanıt: `bossbot` dört bot, `verify-rush kabus|cifte <id>`.
 
 - **Kural kanıtı yeni şehirde `--hepsi` ister (4 Aralık 2026).** `verify-rage.ts <kural> <şehir>` yalnız o kuralın listesindeki şehirleri dener;
-  listede olmayan yeni şehri sessizce atlar ve hiçbir şey yazmaz. Yeni şehirde `npx tsx scripts/verify-rage.ts kanatli <id> --hepsi` gibi koş,
+  listede olmayan yeni şehri sessizce atlar ve hiçbir şey yazmaz. Yeni şehirde `node scripts/kos.mjs scripts/verify-rage.ts kanatli <id> --hepsi` gibi koş,
   OK verenleri listeye (`POWER_PROVEN`, `RAGE_PROVEN`…) yaz. Haritası değişen şehirde de yeniden koş.
 - **Uçuş, hız ve süzülüş yeni şehirlerde de (4 Aralık 2026, kullanıcı).** Tüy (`4`), kanat halkası (`9`), termal (`V`) ve nitro (`T`, yalnız
   isteğe bağlı kestirme) ikinci defter şehirlerinin ana yolunda da kullanılır; metni (tabela, kişi, giriş, `features.ts`) haritadan sonra güncelle, madalyayı yeniden ölç.

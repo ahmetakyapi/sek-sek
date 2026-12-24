@@ -166,9 +166,14 @@ export const completes = (ch: Challenge, level: LevelDef, run: RunStats) => !run
  * Gün İstanbul saatine göre döner ki skor tablosu herkes için aynı anda yenilensin.
  * Skor = süre + düşüş cezası + eksik hatıra cezası; düşük skor önde. Şehrin rekoruna ve ilerlemeye dokunmaz.
  */
-export type DailyRule = 'ceza' | 'hiz' | 'hatira' | 'tekcan' | 'bayraksiz' | 'zaman' | 'dashsiz' | PowerRule | RageRule
+export type DailyRule = 'ceza' | 'hiz' | 'hatira' | 'tekcan' | 'bayraksiz' | 'zaman' | 'dashsiz' | PowerRule | RageRule | FreshRule
 /** Yetenek kuralları (5 Aralık 2026): oyuncuya güç verir (Kanatlı, Hızlı Koşu, Süzülüş); Günlük, Kurallı Koşu ve Haftanın Etkinliği'nde */
 export type PowerRule = 'kanatli' | 'hizlikosu' | 'suzulus'
+/**
+ * Saat ve can kuralları (23 Aralık 2026, kullanıcı: "bayraksız ve tek can aynı mantık, daha fazla içerik ekle"). Fiziğe ve haritaya
+ * dokunmazlar, bu yüzden dünya şehirleri dahil her şehirde açılırlar: oyuncunun neyi harcadığını değiştirirler.
+ */
+export type FreshRule = 'uccan' | 'artan' | 'gizliav' | 'pahalidash' | 'durma' | 'inceip' | 'dortnala'
 /** Sinir bozucu (zor) modlar: Kurallı Koşu altyapısında, günlüğe çıkmaz */
 export type RageRule = 'cehennem' | 'kaygan' | 'ters' | 'coken' | 'kabus' | 'sonnefes' | 'karanlik' | 'basasagi' | 'aynaekran' | 'turbo' | 'geceyarisi' | 'kaos' | 'ay' | 'firtina' | 'gorunmez' | 'hayalet' | 'dar' | 'korkabus' | 'kovala' | 'agir' | 'kisadash' | 'afyok' | 'deprem'
 
@@ -181,6 +186,16 @@ export interface DailyRuleDef {
   perDeath: number
   /** eksik hatıra başına eklenen saniye */
   perMissing: number
+  /** can sayısı: her `lives`inci düşüşte şehrin başına dönülür (canlar dolar), aradaki düşüşler bayraktan sürer; süre akar */
+  lives?: number
+  /** artan ceza: n'inci düşüş n × bu kadar saniye (en çok `STEP_CAP` katı) */
+  deathStep?: number
+  /** gizli pul ve nazar boncuğunun her eksiği için eklenen saniye */
+  perSecret?: number
+  /** her dash'te saate yazılan saniye */
+  dashCost?: number
+  /** yerde durunca saat iki kat akar (`IDLE_GRACE` payından sonra) */
+  idleClock?: boolean
   /** düşünce koşu baştan başlar, süre sıfırlanır (skor: düşmeden bitirilen koşunun süresi) */
   oneLife?: boolean
   /** bayraklar çalışmaz: düşünce şehrin başına dönülür, süre akmaya devam eder */
@@ -261,6 +276,13 @@ export const DAILY_RULES: Record<DailyRule, DailyRuleDef> = {
   kanatli: { name: 'Kanatlı', text: 'Her havada bir kez daha zıplarsın: yere, halata ya da duvara değince kanat yenilenir. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, wingAlways: true },
   hizlikosu: { name: 'Hızlı Koşu', text: 'Koşun %30 hızlı, dünya aynı hızda: atlayışlar uzar, frenlemeyi erken yap. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, fastRun: true },
   suzulus: { name: 'Süzülüş', text: 'Havada zıplamayı basılı tut: biraz yükselir, sonra yavaşça süzülürsün. Güç yere değince dolar. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, glide: true },
+  uccan: { name: 'Üç Can', text: 'Üç canın var. İlk iki düşüş bayraktan sürer, üçüncüde şehrin başına dönersin ve canların dolar.', speed: 1, perDeath: 0, perMissing: 0, lives: 3 },
+  artan: { name: 'Artan Ceza', text: 'İlk düşüş 2 saniye ekler, ikincisi 4, üçüncüsü 6: her düşüş bir öncekinden pahalı.', speed: 1, perDeath: 0, perMissing: 0, deathStep: 2 },
+  gizliav: { name: 'Gizli Av', text: 'Gizli pul ya da nazar boncuğu eksikse her biri 25 saniye ekler. Köşelere bak. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, perSecret: 25 },
+  pahalidash: { name: 'Pahalı Dash', text: 'Her dash saate 1 saniye yazar: gerekince at. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, dashCost: 1 },
+  durma: { name: 'Durmak Yok', text: 'Yerde durunca saat iki kat akar. Önünü okurken bile kımılda. Her düşüş 3 saniye.', speed: 1, perDeath: 3, perMissing: 0, idleClock: true },
+  inceip: { name: 'İnce İp', text: 'Üç can ve artan ceza bir arada: üçüncü düşüşte şehrin başına dönersin, her düşüş bir öncekinden pahalı.', speed: 1, perDeath: 0, perMissing: 0, lives: 3, deathStep: 2 },
+  dortnala: { name: 'Dörtnala', text: 'Dünya %15 hızlı ve yerde durunca saat iki kat akar. Her düşüş 3 saniye.', speed: 1.15, perDeath: 3, perMissing: 0, idleClock: true },
   kaos: { name: 'Kaos', text: 'Baş aşağı ekran, ters tuşlar ve kaygan zemin bir arada. Her düşüş 5 saniye.', speed: 1, perDeath: 5, perMissing: 0, slippery: true, swapKeys: true, view: { flipY: true } },
 }
 
@@ -409,15 +431,24 @@ export interface DailyRun {
 export const RULES: DailyRule[] = ['ceza', 'hiz', 'hatira', 'tekcan', 'bayraksiz', 'zaman', 'dashsiz']
 /** Yetenek kuralları: Kurallı Koşu listesinde RULES'un ardından, günlüğe POWER_RULES_FROM'dan sonra katılır */
 export const POWER_RULES: PowerRule[] = ['kanatli', 'hizlikosu', 'suzulus']
+/** Saat ve can kuralları: yeni kural yalnız sona eklenir */
+export const FRESH_RULES: FreshRule[] = ['uccan', 'artan', 'gizliav', 'pahalidash', 'durma', 'inceip', 'dortnala']
 /** serbest Kurallı Koşu'nun listesi */
-export const FREE_RULES: DailyRule[] = [...RULES, ...POWER_RULES]
+export const FREE_RULES: DailyRule[] = [...RULES, ...POWER_RULES, ...FRESH_RULES]
 /**
  * Yetenek kurallarının günlüğe katıldığı gün. Skor anahtarı `gunluk:<gün>` ve sunucu `dailyRun(gün)` ile şehri ve kuralı
  * yeniden hesaplar: bu günden önceki günler eski havuzdan (RULES) seçer, geçmiş günlerin kuralı değişmez (testle sabit).
  */
 export const POWER_RULES_FROM = '2026-12-05'
+/**
+ * Saat ve can kurallarının günlüğe katıldığı gün. Aynı gün Tek Can günlükten çıkar: tek haklı günlükte süre sürdüğü için
+ * Bayraksız'la birebir aynı oynanıyordu (serbest Kurallı Koşu'da kalır; orada düşünce süre sıfırlanır). Önceki günler kaymaz.
+ */
+export const FRESH_RULES_FROM = '2026-12-25'
+const POWER_POOL: DailyRule[] = [...RULES, ...POWER_RULES]
+const FRESH_POOL: DailyRule[] = [...POWER_POOL.filter((r) => r !== 'tekcan'), ...FRESH_RULES]
 /** o günün kural havuzu (şehre uyma süzgecinden önce) */
-export const dailyRules = (day: string): DailyRule[] => (day >= POWER_RULES_FROM ? FREE_RULES : RULES)
+export const dailyRules = (day: string): DailyRule[] => (day >= FRESH_RULES_FROM ? FRESH_POOL : day >= POWER_RULES_FROM ? POWER_POOL : RULES)
 
 /**
  * Günlük Meydan Okuma'nın şehir havuzu (12 Aralık 2026): seçim sırasının (`poolOrder`) başı (Türkiye, sonra yurt dışı defterleri).
@@ -531,10 +562,24 @@ export const NET_DAILY_FROM = '2026-12-17'
 /** o günün meydan okuması net süreli mi (serbest Kurallı Koşu gün taşımaz: eski kural) */
 export const dailyNet = (day: string) => !!day && day >= NET_DAILY_FROM
 
+/** Artan Ceza'nın tavanı: beşinci düşüşten sonra her düşüş aynı (5 × adım); zorlanan oyuncunun skoru sonsuza kaçmaz */
+export const STEP_CAP = 5
+/** kuralın düşüşlere yazdığı toplam ceza (sn) */
+export function deathPenalty(rule: DailyRule, deaths: number) {
+  const r = DAILY_RULES[rule]
+  const k = Math.min(deaths, STEP_CAP)
+  return deaths * r.perDeath + (r.deathStep ?? 0) * ((k * (k + 1)) / 2 + (deaths - k) * STEP_CAP)
+}
+/** eksik gizlilerin (pul, nazar) cezası (sn) */
+export const secretPenalty = (rule: DailyRule, p: { stamp?: boolean; charm?: boolean }) => (DAILY_RULES[rule].perSecret ?? 0) * (Number(!p.stamp) + Number(!p.charm))
+/** can sayılan kuralda kalan can; kural can saymıyorsa null */
+export const livesLeft = (rule: DailyRule, deaths: number) => (DAILY_RULES[rule].lives ? DAILY_RULES[rule].lives! - (deaths % DAILY_RULES[rule].lives!) : null)
+/** Durmak Yok: durduktan bu kadar saniye sonra saat iki kat akar (iniş, dönüş ve nişan payı) */
+export const IDLE_GRACE = 0.5
+
 /** Günlük skorun süreye eklenen kısmı (ms): cezalar, net süre günlerinde eksi toplananlar (eksi olabilir) */
 export function dailyAdjust(rule: DailyRule, deaths: number, found: number, day: string, extra: { stamp?: boolean; charm?: boolean } = {}) {
-  const r = DAILY_RULES[rule]
-  const pen = deaths * r.perDeath * 1000 + Math.max(0, 3 - found) * missingFor(rule, day) * 1000
+  const pen = (deathPenalty(rule, deaths) + secretPenalty(rule, extra) + Math.max(0, 3 - found) * missingFor(rule, day)) * 1000
   return dailyNet(day) ? pen - pickupBonusMs({ items: found, stamp: !!extra.stamp, charm: !!extra.charm }) : pen
 }
 /** Günlük skor (ms): süre + cezalar (net süre günlerinde eksi toplananlar; sıfırın altına inmez) */

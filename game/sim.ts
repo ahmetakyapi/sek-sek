@@ -2,7 +2,7 @@ import { BOSSES, bossPull, bounceOrb, makeBoss, popTwin, resetBoss, touchBoss, u
 import { T as TILE, type GameEvent, type Input, type LevelDef } from './types'
 import { chimeGroups, type ChimeCell } from './chimes'
 import { BAR, PILLAR, POOL, SLACK, buildBuoys, buildDuzenek, buoyBeside, buoyY, packDuzenek, plankOn, resetDuzenek, saveDuzenek, stepDuzenek, strikePillar, treadBridge, unpackDuzenek, type Duzenek, type DuzenekSave } from './duzenek'
-import { SPORT_GATE, buildSpor, packSpor, resetSpor, stepSpor, throwBall, unpackSpor, type Spor, type SporSave } from './spor'
+import { SPORT_GATE, buildSpor, packSpor, resetSpor, sekSolid, sporDash, stepSpor, unpackSpor, type Spor, type SporSave } from './spor'
 import { FREEZE, MAGNET, SMALL, echoGates, echoNow, stateGates, type EchoGate, type EchoPlate, type StateGate } from './haller'
 
 /** karo boyu yerel sabit: fizik onu karede binlerce kez okur, modül erişimcisinden okumak çözücünün ve testlerin süresine ~%20 ekliyordu */
@@ -1086,7 +1086,7 @@ export class World {
   hasRhythm = false
   /** belirdiği an oyuncunun içinde kalan ritim blokları: oyuncu çıkana dek boş */
   readonly rhythmHold = new Set<number>()
-  private rhythmLast = -1
+  rhythmLast = -1
   /** haritada gelgit suyu var mı */
   hasTide = false
   /** gelgit karosunun havuzu (y * cols + x → havuz sırası; -1: gelgit değil) */
@@ -1636,6 +1636,10 @@ export class World {
             break
           case 'Ð':
             this.set(tx, ty, SPORT_GATE)
+            break
+          case 'œ':
+            // sek sek karesi: yerde taş, havada tek yönlü tahta (tebeşir çizgisini sporDraw çizer)
+            this.set(tx, ty, sekSolid(map, tx, ty) ? SOLID : ONEWAY)
             break
           case '_':
             this.plates.push({ x: px + 1, y: py + 12, w: 14, h: 4, pressed: false })
@@ -3821,8 +3825,8 @@ export class World {
   private movePlayer(dt: number, input: Input) {
     const p = this.player
     const wasGrounded = p.grounded
-    // elinde top olanın dash tuşu topu atar (spor.ts)
-    if (input.dashPressed && this.spor && !this.flip && throwBall(this, p)) input = { ...input, dashPressed: false }
+    // elinde top olanın dash tuşu topu atar, masa tenisinde gelen topa vurur (spor.ts)
+    if (input.dashPressed && this.spor && !this.flip && sporDash(this, p)) input = { ...input, dashPressed: false }
 
     // zamanlayıcılar
     p.coyote = p.grounded ? (this.level.noMercy ? NO_MERCY.coyote : PHYS.coyote) : Math.max(0, p.coyote - dt)
@@ -5707,6 +5711,9 @@ export interface Snapshot {
   /** donan su: donarken gövdenin içinde kaldığı karolar ve son görülen evre; taşınmazsa çözücü önceki dalın buzunu görür */
   frostHold: number[]
   frostLast: number
+  /** ritim: takım değişirken gövdenin içinde kaldığı bloklar ve son görülen takım; taşınmazsa çözücünün yolu oyunda takılır (Valensiya) */
+  rhythmHold: number[]
+  rhythmLast: number
   chimes: Array<[number, boolean]>
   /** yankı: plakaların kaydı, açık kapılar; kum saati: kalan durma süresi ve tüpler; bayraktaki boy ve kutup */
   echoLogs: [number, boolean][][]
@@ -5763,6 +5770,8 @@ export function snapshot(w: World): Snapshot {
     guardHold: [...w.guardHold],
     frostHold: [...w.frostHold],
     frostLast: w.frostLast,
+    rhythmHold: [...w.rhythmHold],
+    rhythmLast: w.rhythmLast,
     chimes: w.chimes.map((g) => [g.progress, g.solved]),
     scales: w.scales.map((q) => q.d),
     echoLogs: w.echoPlates.map((q) => q.log.map(([t, on]) => [t, on])),
@@ -5828,6 +5837,11 @@ export function restore(w: World, s: Snapshot) {
     w.guardB = s.guardB
     w.guardHold.clear()
     for (const k of s.guardHold) w.guardHold.add(k)
+  }
+  if (w.hasRhythm) {
+    w.rhythmLast = s.rhythmLast
+    w.rhythmHold.clear()
+    for (const k of s.rhythmHold) w.rhythmHold.add(k)
   }
   if (w.hasFrost) {
     w.frostLast = s.frostLast

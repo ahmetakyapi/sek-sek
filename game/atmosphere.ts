@@ -10,7 +10,7 @@
  *
  * Her şey saate bağlıdır (kare hızından bağımsız); rastgelelik yalnız kurulurken, tohumlu.
  */
-import { rng, type CityStyle } from './art'
+import { layerGround, rng, type CityStyle } from './art'
 import type { CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
@@ -569,8 +569,10 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
   let light2 = 0
   let count = 0
   // her sütunda şeklin tepesini bul: gölgelenme şeklin kendi boyuna göre (tepede ışık, dipte gölge)
+  const ground = layerGround.get(cv)
   for (let x = 0; x < W; x++) {
     let top = -1
+    const floor = ground ? Math.round(ground(x / sc) * sc) : H
     for (let y = 0; y < H; y++) {
       const k = (y * W + x) * 4
       if (d[k + 3] === 0) {
@@ -590,7 +592,7 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
         B += (kb - B) * a
       }
       // dikey hacim: tepeden 40 piksel boyunca ılık, ötesi gölgeye doğru
-      const v = Math.min(1, from / (60 * sc))
+      const v = Math.min(1, (y >= floor && top < floor ? y - floor : from) / (60 * sc))
       const warm = (1 - v) * 0.12
       const cool = v * (0.18 + depth * 0.12)
       R += (kr - R) * warm + (sr - R) * cool

@@ -128,6 +128,16 @@ export const SOLVER_TIME: Record<string, number> = {
   sian: 124, // npx tsx scripts/solver-time.ts sian (road 100.6 + square road 23.4)
   kanazawa: 138, // npx tsx scripts/solver-time.ts kanazawa (road 115.3 + square road 22.6)
   dunhuang: 130.5, // npx tsx scripts/solver-time.ts dunhuang (yol 109.2 + meydan yolu 21.3)
+  napoli: 123.3, // npx tsx scripts/solver-time.ts napoli (road 103.2 + square road 20.2)
+  dublin: 121.4, // npx tsx scripts/solver-time.ts dublin (road 101.7 + square road 19.7)
+  valensiya: 127.7, // npx tsx scripts/solver-time.ts valensiya (road 105.0 + square road 22.7)
+  losangeles: 136.8, // npx tsx scripts/solver-time.ts losangeles (road 115.8 + square road 21.0)
+  panama: 119,
+  montreal: 124.9, // npx tsx scripts/solver-time.ts montreal (road 104.7 + square road 20.2)
+  chongqing: 115.8, // solver-time.ts chongqing (road 94.9 + square road 20.9)
+  yogyakarta: 115.7, // solver-time.ts yogyakarta (road 93.4 + square road 22.4)
+  tiflis: 130.5, // npx tsx scripts/solver-time.ts tiflis (road 110.3 + square road 20.2)
+  kualalumpur: 122.9, // npx tsx scripts/solver-time.ts kualalumpur (road 102.4 + square road 20.5)
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -257,6 +267,16 @@ export const BOSS_TIME: Record<string, number> = {
   sian: 26, // npx tsx scripts/bossbot.ts sian: no deaths, human-paced bots 26
   kanazawa: 24, // npx tsx scripts/bossbot.ts kanazawa: no deaths, human-paced bots 23 and 23
   dunhuang: 32, // npx tsx scripts/bossbot.ts dunhuang
+  napoli: 35, // npx tsx scripts/bossbot.ts napoli (human pace 35, weak 24)
+  dublin: 30, // npx tsx scripts/bossbot.ts dublin: no deaths, human-paced bots 30 and 28
+  valensiya: 40, // node scripts/kos.mjs scripts/bossbot.ts valensiya (human-paced bot, seed 7)
+  losangeles: 25, // npx tsx scripts/bossbot.ts losangeles: no deaths for the human-paced bot (25), its weak twin 34
+  panama: 26,
+  montreal: 29, // npx tsx scripts/bossbot.ts montreal (human pace 29, weak 30)
+  chongqing: 30,
+  yogyakarta: 27, // bossbot.ts yogyakarta (human pace 27, weak 27)
+  tiflis: 44, // npx tsx scripts/bossbot.ts tiflis (human pace 44, weak 30)
+  kualalumpur: 18, // npx tsx scripts/bossbot.ts kualalumpur (human pace 18, weak 21)
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

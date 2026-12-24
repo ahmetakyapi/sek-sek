@@ -7,6 +7,7 @@
  *
  *   npx tsx scripts/city-check.ts balikesir elazig     (argümansız: bütün şehirler)
  */
+import { needsParts } from '../game/interiors'
 import { COK_ZOR, COK_ZOR_MIN, ZORLU, ZORLU_MIN, challengeOf } from '../game/challenge'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -90,7 +91,7 @@ for (const l of list) {
   need(l.npcs.filter((n) => talkOf(n.name)).length >= 2, 'game/stories: en az iki şehir insanına diyalog yaz')
   // madalya ve hile önleme
   const draftLine = (src: string) => new RegExp(`\\n  ${l.id}: [\\d.]+, // ${DRAFT}`).test(src)
-  need(SOLVER_TIME[l.id] > 0 && !draftLine(medals.slice(0, bossAt)), `medals.ts SOLVER_TIME ${SOLVER_TIME[l.id] ? 'taslak' : 'yok'} (npx tsx scripts/solver-time.ts ${l.id})`)
+  need(SOLVER_TIME[l.id] > 0 && !draftLine(medals.slice(0, bossAt)), `medals.ts SOLVER_TIME ${SOLVER_TIME[l.id] ? 'taslak' : 'yok'} (node scripts/kos.mjs scripts/solver-time.ts ${l.id})`)
   need(BOSS_TIME[l.id] > 0 && !draftLine(medals.slice(bossAt)), `medals.ts BOSS_TIME ${BOSS_TIME[l.id] ? 'taslak' : 'yok'} (bossbot "insan paylı" süresi)`)
   // iskeletten kalan TASLAK (scripts/new-city.ts): metin tabloları ve kaynak satırları
   const draftData = Object.entries({
@@ -124,6 +125,7 @@ for (const l of list) {
     need(size >= least, `${card} ${size ? `boş görünüyor (${size} bayt)` : 'yok'} (node scripts/art/banners.cjs ${l.id})`)
   }
   need(existsSync(join(root, `game/finales/${l.city}.ts`)), `game/finales/${l.city}.ts yok`)
+  need(!!l.parts || !needsParts(l.city), 'iç duvarı var ama parts yok: levels.ts kaydına `parts: partStarts(<id>Road)` ekle')
   // zorlu bölüm kuralı (game/challenge.ts): yeni şehirler Zor, bacalı ve zamanlamalı
   if (ZORLU.includes(l.id)) {
     const c = challengeOf(l.map)

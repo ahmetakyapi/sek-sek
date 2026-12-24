@@ -6,6 +6,7 @@
 import type { LevelDef } from '../game/types'
 import { BREATH, DRAW_CYCLE, FROST, FROST_CYCLE, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
 import { bridgeEnd, poolMoving } from '../game/duzenek'
+import { TENIS, sekOrder, tableEnd, type Ray, type Sinav } from '../game/spor'
 import { T, emptyInput, type Input } from '../game/types'
 
 const DT = 1 / 120
@@ -152,7 +153,7 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     }
   }
   // atılan topun sonucu beklenir (sayı ya da yerine dönüş): havadaki topun yolu durum uzayına girmez
-  const flying = () => w.spor?.toplar.some((b) => b.s >= 2)
+  const flying = () => w.spor?.toplar.some((b) => b.s >= 2 && !w.spor!.sinavlar[b.sinav].robot)
   for (let left = 5; left > 0 && flying() && w.deaths === deaths && !w.complete; left -= DT) {
     w.step(DT, emptyInput())
     each()
@@ -377,8 +378,9 @@ function stateKey(s: Snapshot, w: World): string {
 
 /**
  * Düzenekler (duzenek.ts): 12 sütun yakında çözülen köprünün yönü ve 0,2 sn'lik (boşken 0,5 sn'lik) dilimi; 24 sütun yakındaki havuzun hedefi ve
- * giden suyun üç karoluk dilimi; dik durmayan sütunun hâli. Spor (spor.ts): vurulmuş hedefler, eldeki top ve top eldeyken raylı hedeflerin evresi (12
- * dilim); havadaki top anahtarda yoktur, çünkü `runMacro` atışın sonucunu bekler. Haritada yokken boş: başka şehirlerin anahtarı değişmez.
+ * giden suyun üç karoluk dilimi; dik durmayan sütunun hâli. Spor (spor.ts): vurulmuş hedefler, eldeki top ve top eldeyken (hokeyde pakın 4
+ * sütun yakınında) raylı hedef ve engellerin evresi (12 dilim); havadaki top anahtarda yoktur, çünkü `runMacro` atışın sonucunu bekler. Masa
+ * tenisinde robotun 14 sütun yakınında servis evresi (0,2 sn) ve topun karşılanıp karşılanmadığı; sek sekte turda basılan kare. Haritada yokken boş: başka şehirlerin anahtarı değişmez.
  */
 function duzenekKey(s: Snapshot, w: World, x: number): string {
   let out = ''
@@ -406,11 +408,18 @@ function duzenekKey(s: Snapshot, w: World, x: number): string {
   if (w.spor && s.spor) {
     const held = s.spor.toplar.flatMap(([, , , , st], i) => (st === 1 ? [i] : []))
     out += `|T${s.spor.hits.map((h) => h.map(Number).join('')).join('.')}${held.length ? 'e' + held.join('.') : ''}`
-    for (const i of held)
-      w.spor.sinavlar[w.spor.toplar[i].sinav].hedefler.forEach((h, k) => {
-        if (!h.amp || s.spor!.hits[w.spor!.toplar[i].sinav][k]) return
-        out += `.${Math.floor((((h.omega * s.clock) / (Math.PI * 2)) % 1) * 12)}`
-      })
+    const phase = (h: Ray) => (h.amp ? (out += `.${Math.floor((((h.omega * s.clock) / (Math.PI * 2)) % 1) * 12)}`) : 0)
+    for (const [i, b] of w.spor.toplar.entries()) {
+      const q = w.spor.sinavlar[b.sinav]
+      const hits = s.spor.hits[b.sinav]
+      if (hits.every(Boolean)) continue
+      if (q.robot) out += near(q.robot.x, q.robot.x, 14) ? `m${Math.floor((s.clock % TENIS.period) / 0.2)}${+s.spor.toplar[i][7]}` : ''
+      else if (held.includes(i) || (q.tur === 'hokey' && near(b.hx, b.hx, 4))) {
+        q.hedefler.forEach((h, k) => !hits[k] && phase(h))
+        q.engeller.forEach(phase)
+      }
+    }
+    for (const q of s.spor.sek) if (q?.[0]) out += `q${q[0]}`
   }
   return out
 }
@@ -419,8 +428,27 @@ function duzenekKey(s: Snapshot, w: World, x: number): string {
 export const worldMark = (w: World) =>
   (w.duzenek ? w.duzenek.pools.map((q) => +q.full).join('') + '/' + w.duzenek.pillars.map((q) => q.rest).join('') : '') + (w.spor ? '/' + w.spor.sinavlar.map((q) => q.hedefler.map((h) => +h.hit).join('')).join('.') : '')
 
+/** verify-enemies'in izi eşlediği hâl: `worldMark`, elde tutulan top ve sek sek turunda basılan kare (hiçbiri yoksa boş) */
+export const liveMark = (w: World) => worldMark(w) + (w.spor ? '/' + w.spor.toplar.map((b) => +(b.s === 1)).join('') + '/' + w.spor.sinavlar.map((q) => q.sek?.step ?? '').join('.') : '')
+
 /** kalıcı hâli değiştiren yerler (px): vanalar, sütunlar, spor hedefleri */
 export const stateSpots = (w: World) => [...(w.duzenek ? [...w.duzenek.valves.map((v) => v.x), ...w.duzenek.pillars.map((q) => q.tx * T)] : []), ...(w.spor ? w.spor.sinavlar.flatMap((q) => q.hedefler.map((h) => h.mx)) : [])]
+
+/** sınavda durulacak yer (px): topun yanı, eldeyken potanın altı sütun önü, masa tenisinde masanın ardı, sek sekte sıradaki kare */
+function sporSpot(w: World, i: number, s: Snapshot): number {
+  const q: Sinav = w.spor!.sinavlar[i]
+  const { hits, toplar, sek } = s.spor!
+  if (q.robot) return tableEnd(q.robot) + q.robot.dir * TENIS.stand
+  if (q.sek) {
+    const k = q.sek.kareler[sekOrder(q.sek, hits[i].filter(Boolean).length)[sek[i]![0]]]
+    return ((k.x0 + k.x1 + 1) / 2) * T
+  }
+  const ball = w.spor!.toplar.findIndex((b) => b.sinav === i)
+  const hx = w.spor!.toplar[ball]?.hx ?? NaN
+  const next = q.hedefler.find((_, k) => !hits[i][k])!
+  if (q.tur === 'hokey') return hx - next.back * 1.5 * T
+  return q.tur === 'basket' && toplar[ball]?.[4] === 1 ? next.mx - next.back * 6 * T : hx
+}
 
 /** the solver's state key (exported so tests can pin which state parts it separates) */
 export function key(s: Snapshot, w: World) {
@@ -563,7 +591,22 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   // (30 karoluk bölge başına sayılır, ceza sınırlıdır: uzun haritada arama en başa dönmez)
   const puzzle = (q: Snapshot) => `${Math.floor(q.player.x / (30 * T))}.${q.mirrors.map(Number).join('')}.${+q.hasKey}.${+q.switchOn}.${q.scales.map((d) => (Math.abs(d) > 2 ? Math.sign(d) : 0)).join('')}`
   const tilt = (q: Snapshot) => (w.hasScale ? Math.max(0, ...q.scales.map(Math.abs)) * 4 + (q.hasKey ? 25 * T : 0) - Math.min(spent.get(puzzle(q)) ?? 0, 200) * 6 : 0)
-  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + (target ? -Math.hypot(q.player.x - target.x, q.player.y - target.y) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40)))
+  // bitmemiş spor sınavının 24 sütun yakınında öncelik kapıya koşmak değil sınavı sürdürmektir: ilerleme (vurulan hedef, basılan kare) önce,
+  // sonra sınavda durulacak yere yakınlık; bitmiş sınav her zaman öndedir
+  const sport = (q: Snapshot) => {
+    const { sinavlar } = w.spor!
+    const done = q.spor!.hits.filter((h) => h.every(Boolean)).length * 100 * T
+    const base = target ? done - Math.hypot(q.player.x - target.x, q.player.y - target.y) : done + mx(q.player.x) - q.player.y * 0.3
+    for (const [i, c] of sinavlar.entries()) {
+      const hits = q.spor!.hits[i].filter(Boolean).length
+      if (hits === c.hedefler.length || !c.gates.length) continue
+      const gate = (c.gates[0] % w.cols) * T
+      const off = Math.abs(q.player.x + 6 - sporSpot(w, i, q))
+      if (off < 24 * T && mx(q.player.x) < mx(gate) && (!target || mx(target.x) > mx(gate))) return done + (target ? -Math.abs(target.x - gate) : mx(gate)) + (hits * 8 + (q.spor!.sek[i]?.[0] ?? 0)) * T - off
+    }
+    return base
+  }
+  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + (w.spor ? sport(q) : target ? -Math.hypot(q.player.x - target.x, q.player.y - target.y) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40)))
   const push = (q: Snapshot & { pr?: number }, keep = true) => {
     if (keep) pool.push(q)
     q.pr = pri(q)

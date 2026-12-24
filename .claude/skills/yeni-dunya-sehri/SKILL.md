@@ -149,7 +149,7 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   Dev Tiki'yi bot için yenilmez yaptı (0 ve 100 geçti, 115 ve 130 kaldı). Rüzgârlı şehirde `bossbot`'u rüzgâr değerinden **sonra**
   koş; rüzgâr değişirse bütün zinciri (özellikle LEVELS ve RESPAWN) yeniden doğrula, tabeladaki rüzgâr metnini `check-text` ile denetle.
 - **Önce parça parça, sonda bir kez `verify-all` (19 Aralık 2026).** Her parça yazılınca `npx tsx scripts/sehir-hizli.ts <id> --parca <n>` (hızlı adımlar +
-  o parça çözücüyle, tam ve zayıf oyuncu, saniyeler; `--parca` tek başına hepsi). Altın süre: `npx tsx scripts/solver-time.ts <id>` parça toplamıdır
+  o parça çözücüyle, tam ve zayıf oyuncu, saniyeler; `--parca` tek başına hepsi). Altın süre: `node scripts/kos.mjs scripts/solver-time.ts <id>` parça toplamıdır
   (`--tam` eski tam harita kipi, uzun şehirde yakınsamaz). `verify-respawn` her (bayrak, durum) çiftinden yalnız sonraki bayrağa dek çözer.
 - **Basma plakasız ulaşılan bayrak.** `verify-respawn` düğme durumuna bakar: plakaya basmadan alınabilen bayrak FAIL verir; bayrağı
   plakanın ardına koy. Baca duvarı zemine dek inmezse baca tırmanılamaz. Tehlike sayacında (CALM) `V` ve `A` tehlike sayılmaz.
@@ -160,6 +160,10 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   `setsid nohup` ile ayır, ajanlar `pkill -f verify` ile genel süreç öldürmesin (başkasının koşusunu keser). 18 Aralık 2026 akşamından
   beri koşucu (`scripts/kosucu.ts`) yük çekirdek sayısını aşınca yeni adım başlatmaz, her adım `ADIM_SURE` (varsayılan 1200 sn) sonunda
   TIMEOUT yazıp süreç grubuyla ölür; ajan başına `JOBS=2` ver (`.claude/rules/dogrulama.md`).
+- **Geri çıkışı olmayan oda (23 Aralık 2026, Dublin).** Aynaya, çarka ya da anahtara basmadan düşülebilen her odada geri çıkış bacası bırak:
+  LEVELS, RESPAWN ve ITEMS geçti, kapanı ancak ENEMIES'teki zayıf oyuncu buldu. Vana en yakın havuza bağlanır, kendi havuzunun dibine
+  koy; havuzu salla tam kapla (yüzme hâlleri çözücüyü patlatır). Parça tek başına `HIZLI` sürede bitmiyorsa haritayı sadeleştir.
+- **`story-keys.ts` ortak dosyayı yazar.** Bayrak tanımaz (`--help` de yazar); paralel dalgada yalnız ana oturum, bütün metinler bitince koşar.
 
 ## Bitti
 

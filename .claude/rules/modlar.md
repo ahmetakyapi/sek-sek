@@ -62,8 +62,16 @@ döndürür ama süre ve düşüş sürer (`restartKeep`, oyun döngüsünde `ra
 **Kurallar.** Kurallı koşular (Günlük Meydan Okuma ve serbest Kurallı Koşu) `lib/extras.ts` DAILY_RULES'tan gelir: hız,
 düşüş/eksik hatıra cezası, Tek Can (düşünce baştan), Bayraksız, Zamana Karşı (bronz süre), Dash’siz. Kural haritayı
 değiştirmez; yeni kural eklerken her şehirde bitirilebildiğini kanıtla. Etikete güvenme: İstanbul "Kolay" ama dash'siz
-bitmiyor, bu yüzden Dash’siz yalnız NO_DASH_OK listesinde çıkar (`npx tsx scripts/verify-rules.ts`; o şehirlerin haritası
+bitmiyor, bu yüzden Dash’siz yalnız NO_DASH_OK listesinde çıkar (`node scripts/kos.mjs scripts/verify-rules.ts`; o şehirlerin haritası
 değişince yeniden koş). Kurallı Koşu yalnız bitirilmiş şehirlerde açılır; rekoru şehir + kural başınadır.
+
+**Saat ve can kuralları (23 Aralık 2026, kullanıcı: "bayraksız ve tek can aynı mantık, daha fazla içerik ekle").** `FreshRule`, `FRESH_RULES`; `RuleArt` ailesi
+**Saat ve Can**. Fiziğe ve haritaya dokunmazlar, bu yüzden dünya şehirleri dahil her şehirde açıktır (kanıt gerekmez): **Üç Can** (`lives`: üçüncü düşüşte şehrin başı, canlar
+dolar; HUD'da kalp), **Artan Ceza** (`deathStep`: 2, 4, 6… sn, `STEP_CAP` 5 katta durur), **Gizli Av** (`perSecret`: eksik pul ve nazar 25'er sn), **Pahalı Dash** (`dashCost`:
+saate 1 sn), **Durmak Yok** (`idleClock`: yerde 0,5 sn'den uzun durunca saat iki kat), **İnce İp** (üç can + artan ceza), **Dörtnala** (%15 hız + durmak yok). Pahalı Dash ve Durmak
+Yok ek süreyi ham süreye yazar (`Game.tsx` `clockRef`; `w.time` değişmez, mekanik saatleri kaymaz): ham süre yalnız uzar, hile alt sınırı geçerli kalır; düşüş ve gizli cezalarını
+sunucu `dailyAdjust` ile kendisi hesaplar. Günlüğe `FRESH_RULES_FROM` (2026-12-25) ile girerler; aynı gün **Tek Can günlükten çıkar**, çünkü tek haklı günlükte Bayraksız'la birebir
+aynıydı (serbest Kurallı Koşu'da kalır: orada süre sıfırlanır). Yeni kural eklerken sor: günlükte var olan bir kuraldan farklı bir karar verdiriyor mu?
 
 **Kural simgeleri.** `components/RuleArt.tsx`: her kuralın SVG piktogramı, ailesi (Kurallar, Güç, Zemin, Görüş, Fizik, Baskı, Karışım)
 ve zorluğu (1-5 alev); "ne değişir" rozetleri kural tanımından türer (`rulePerks`). Seçim ekranında canlı önizleme
@@ -74,11 +82,11 @@ Kurallı Koşu altyapısında (`save.rules`, rekor şehir + mod başına), günl
 bölüme yazılır: `LevelDef.slippery` (her zemin buz), `crumbleAll` (üstü boş her katı yüzey çatlak taş; başlangıç, bayrak, çıkış
 ve boss arenası sağlam); Ters Tuşlar girdide (`swapPhase`, 9 sn'lik turun son 4 sn'si, öncesinde uyarı). Kaygan ve çöken
 fizik yalnız SLIPPERY_OK / CRUMBLE_OK şehirlerinde açılır: yeni şehir ya da harita değişikliğinde
-`npx tsx scripts/verify-rage.ts <kaygan|coken> <şehir>` koş ve listeye yaz. Renk ailesi kiremit (`--color-coral`).
+`node scripts/kos.mjs scripts/verify-rage.ts <kaygan|coken> <şehir>` koş ve listeye yaz. Renk ailesi kiremit (`--color-coral`).
 
 **Yeni fizik kuralları (21 Kasım 2026).** `LevelDef.heavy` (Ağır Yerçekimi: yerçekimi ×1,25, `HEAVY`), `shortDash` (Kısa Dash: dash süresi ×0,7, `SHORT_DASH`),
 `noMercy` (Af Yok: coyote 0, zıplama tamponu 0,02 sn, `NO_MERCY`); üçü `ruleLevel` ile bölüme yazılır ve yalnız `HEAVY_OK` / `SHORT_DASH_OK` /
-`NO_MERCY_OK` şehirlerinde açılır: listeye şehir yazmadan önce `npx tsx scripts/verify-rage.ts <agir|kisadash|afyok> <şehir>` (çözücü çıkışa varmalı;
+`NO_MERCY_OK` şehirlerinde açılır: listeye şehir yazmadan önce `node scripts/kos.mjs scripts/verify-rage.ts <agir|kisadash|afyok> <şehir>` (çözücü çıkışa varmalı;
 `--hepsi` bütün şehirleri dener, yavaştır: şehirleri ayrı süreçlerde koş). Haritası değişen şehirde yeniden koş. Kanıt (21 Kasım 2026, `BUDGET=5000`): Ağır Yerçekimi 27/40 şehir, Kısa Dash 39/40 (Malatya yok), Af Yok 40/40; kanıtlanamayanlar kapalı kalır, bütçeyi artırıp yeniden denenebilir. Deprem yalnız görüntüdür
 (`view.quake` → `renderer.quake`, sarsıntı ayarı kapalıysa etkisiz) ve her şehirde açıktır. Önizleme: `rage-quake` (globals.css).
 
@@ -89,7 +97,7 @@ yere, halata, suya değince ve duvardan sekince dolar; halka hakkı önce harcan
 havada zıplama basılıyken `GLIDE.time` 1,2 sn güç; ilk 0,25 sn'de en çok 80 px/sn yükseliş, sonra düşüş en çok 60 px/sn; yerde/halatta/suda dolar, duvarda dolmaz; tüy açıkken tüy kazanır;
 poz `POSES.soar`, kalan güç oyuncunun çevresinde yeşil yay). Hepsi `ruleLevel` ile bölüme yazılır, ceza düşüş başına 3 sn. **Hile önleme:** koşu + bant (190 px/sn) dash hızının (285,
 `VMAX_X`) altında: `minScoreMs` değişmeden geçerli (`tests/antiCheat.test.ts` "güç kuralları"). **Kanıt:** `WING_ALWAYS_OK` / `FAST_RUN_OK` / `GLIDE_OK` listeleri
-(`npx tsx scripts/verify-rage.ts <kanatli|hizlikosu|suzulus> <şehir…>`; Süzülüş'te basılı zıplama süzüldüğü için çözücünün makroları da süzülür, yol değişir: yetenek kuralı da kanıtsız açılmaz). 4 Aralık 2026 kanıtı: üçü de 60/61 (`POWER_PROVEN`; Ordu'da çözücü x≈111'de takılır, kapalı). Listede olmayan şehri betik atlar: yeni şehirde `--hepsi` ile koş (`verify-rage.ts kanatli burdur --hepsi`).
+(`node scripts/kos.mjs scripts/verify-rage.ts <kanatli|hizlikosu|suzulus> <şehir…>`; Süzülüş'te basılı zıplama süzüldüğü için çözücünün makroları da süzülür, yol değişir: yetenek kuralı da kanıtsız açılmaz). 4 Aralık 2026 kanıtı: üçü de 60/61 (`POWER_PROVEN`; Ordu'da çözücü x≈111'de takılır, kapalı). Listede olmayan şehri betik atlar: yeni şehirde `--hepsi` ile koş (`verify-rage.ts kanatli burdur --hepsi`).
 **Dünya şehirleri (12 Aralık 2026):** Günlük Meydan Okuma şehri `dailyRun(gün, ALL_LEVELS)`; havuz `DAILY_POOL` (21 Aralık 2026'dan önce 81 Türkiye şehri, sonra defter şehirleri de; yeni şehrin giriş pazartesisi `lib/poolOrder.ts`). Günün Boss'u `dailyBoss(gün, LEVELS, ALL_LEVELS)` (arena Türkiye'de kalır). Kanıt `tests/dunyaModlar.test.ts`.
 
 **Tarih kapıları:** Günlük Meydan Okuma `dailyRules(gün)`: `POWER_RULES_FROM` (2026-12-05) öncesi eski `RULES`, sonrası `FREE_RULES` (= RULES + güç); geçmiş günlerin kuralı değişmez
@@ -137,7 +145,7 @@ Kilitleri, madalya eşiklerini ve puanlamayı parkur verisinden al. `MapThumb` �
 ve klavyeyle erişilebilmeli. Günün Mücadelesi yurt dışındaki bir şehirde de olabilir.
 
 **Mücadele haritaları.** `game/challenges.ts` CHALLENGES: şehir + bayrak aralığı (`from`, `to`) + `par` (çözücünün süresi).
-Harita şehirden kesildiği için şehir haritası değişince kesit de değişir: Zor şehre dokununca `npx tsx scripts/verify-challenges.ts`
+Harita şehirden kesildiği için şehir haritası değişince kesit de değişir: Zor şehre dokununca `node scripts/kos.mjs scripts/verify-challenges.ts`
 koş, süre çok oynadıysa `par`ı güncelle. **Madalya** (26 Kasım 2026, elden geçti): `par` çözücünün *ilk bulduğu* yolun süresidir, en hızlısı değil (parkurdan parkura
 gerçek hızlı koşunun 1,2-2 katı); madalya ona dayanmaz. Altın = en hızlı makro süresi × 1,15, yukarı yuvarlanır:
 `npx tsx scripts/fast-time.ts <id>` (çözücünün makrolarıyla süreye göre A* arama, `solve` `order: 'time'`; büyük parkurda
@@ -181,7 +189,7 @@ saf mantık `lib/dailyPlus.ts`, ekranlar `components/DailyPlus.tsx` (`PlusHub`, 
   **Havuzu büyütmek:** `scripts/gunluk-parca.ts --dene --pay=i/3` (üç süreçte) → `--yaz`; var olanın SIRASI değişmez, yeni sona girer. Boy değişince
   seçim kayar: `PARCA_POOL`a gelecek bir günden başlayan satır yaz. Kanıt `--gun <gün> --n=16 --pay=i/4` (dört süreç, ~45 sn: 48 harita bayraktan bayrağa
   çözülür); motor ya da üretici değişince `test:degisen` önümüzdeki 8 günü kendisi dener. Yeni şehir havuza kendiliğinden girmez.
-- **Günün Aynası** (`ayna`, `gunluk-a:<gün>`): `MIRROR_PROVEN` havuzundan (çözücüyle aynası bitirilen 26 Çok Zor şehir; `npx tsx scripts/verify-mirror.ts <şehir>` artık defter şehirlerini de dener) zincirli seçim (`chainPick`: ne dünkü ne günün meydan okuma şehri). Süre + düşüş, alt sınır aynalı haritanın yolu.
+- **Günün Aynası** (`ayna`, `gunluk-a:<gün>`): `MIRROR_PROVEN` havuzundan (çözücüyle aynası bitirilen 26 Çok Zor şehir; `node scripts/kos.mjs scripts/verify-mirror.ts <şehir>` artık defter şehirlerini de dener) zincirli seçim (`chainPick`: ne dünkü ne günün meydan okuma şehri). Süre + düşüş, alt sınır aynalı haritanın yolu.
   Yeni şehir: önce `verify-mirror`, sonra listenin SONUNA ekle ve `MIRROR_POOL`a gelecek bir güne satır yaz (geçmiş seçim kaymasın). TASLAK şehir listeye girmez (10 yeni şehir bitince eklenecek).
 - **Boss Üçlüsü** (`boss3`, `gunluk-r:<gün>`): `dailyGauntlet` üç farklı Türkiye arenası (ilki Günün Boss'u, günün meydan okuma şehri yok), `rushRef.gauntlet`; süre ve düşüş birikir. Alt sınır `BOSS_FLOOR_MS × 3`.
 - **Günün Çeşnisi** (`cesni`, `gunluk-x:<gün>`): günün şehri + `dailyTwist` ek kuralı (`TWIST_RULES`: tek can ve bayraksız olmayan, günlüğün `RULES`/`POWER_RULES` havuzundan ayrık; şehre `ruleFits` ile uyar). İsteğe bağlı: skor = günlük net skor × `TWIST_MULT` (0,85).
@@ -208,7 +216,7 @@ doğrulanır (Rahat Mod sayılmaz), mühür `save.ustalar`; Mağaza'da para say�
 ilk kişisi esnaf olsun (usta o).
 
 **Boss Rush çeşitleri.** `rushArena` (levels.ts) + `rushPlan` (extras): Kâbus (kademe 3, %30 hızlı), Çifte (boss'lar ikişer
-aynı arenada, `bossOf2`). Rekorları `save.rushPlus[variant]`. Kanıt `npx tsx scripts/verify-rush.ts <kabus|cifte> [şehir]`: tam ve
+aynı arenada, `bossOf2`). Rekorları `save.rushPlus[variant]`. Kanıt `node scripts/kos.mjs scripts/verify-rush.ts <kabus|cifte> [şehir]`: tam ve
 insan paylı bot yenmeli (en zor modlar; zayıf bot `--zayif` ile bilgi için). Boss botu iki boss'la da dövüşür (hedef: yorgun olan).
 
 **Kovalamaca (Sinir Bozucu `kovala`).** `LevelDef.chaser` → `World.chaser` (`sim.ts` `updateChaser`, `CHASE`): Kangal oyuncunun
@@ -216,7 +224,7 @@ izini (yol boyu) sabit hızla koşar, hızı artar, en çok `maxLag` sn geride k
 Doğuşta ve meydan kapısında bekler, boss uyanınca durur; hareketli platform, asansör, tokmak, ritim, gelgit ve plakanın
 başında (`chaseCalm`) oturur, iz de birikmez: zorunlu bekleme ve bulmacada geri dönüş cezalanmaz. Ekran dışındayken kenarda yakınlık işareti (`render.ts`
 `drawChaserHD`, çizim `enemyDraw.ts` `drawChaseDog`). Bu sayede Sivas (Kangal orada dost) dışında her şehirde açık (`CHASE_NO`);
-kanıt `npx tsx scripts/verify-chase.ts [şehir] [--hepsi]` (çözücünün yolu, köpek %15 hızlıyken ısırılmadan biter; makronun duvarı iterek geçen süresi sayılmaz).
+kanıt `node scripts/kos.mjs scripts/verify-chase.ts [şehir] [--hepsi]` (çözücünün yolu, köpek %15 hızlıyken ısırılmadan biter; makronun duvarı iterek geçen süresi sayılmaz).
 Haritası değişen şehirde yeniden koş (CI yalnız haritası değişen şehirde koşar). Köpek yetişmesine bir saniye kala bir kez hırlar (`growl`).
 
 **Ayna Yolu ve final.** Otuz şehir bitince final sahnesi (`Ending`) ve Ayna Yolu açılır. Ayna haritası şehirden üretilir;

@@ -11,6 +11,11 @@
  *     canli (boss ya da düşman dönüşü: --kim=istanbul,rize,ram,hedgehog; şehir kimliği boss'u, tür adı düşmanı seçer)
  *     hamle (boss hamleleri: her satır bir hamle, gerçek `updateBoss` ile işaret → saldırı → yorgunluk → vuruş; --kim=roma,taipei [--hamle=crush,pull];
  *     arenayı kullanan hamleler (skip, shadow, snare, rally) dokuz geniş karede, zemin işaretleri ve cevabı oynayan yolcuyla çizilir)
+ *     kos (tam koşuda bir adım çevrimi) · yuru (şehir insanının ve sahnenin yürüyüşü: gaitInto 0,45) · dans (her dans bir satır: --dans=ters,robot; ilk 8 vuruştan 14 an; ters:16 bütün döngü)
+ *     set (Mağaza setleri, her set bir satır: yan, üç çeyrek, ön, arka, koşu, zıplama, dash, dans; --set=korsan,opera --kare=10; sahibi olan set kendi yolcusunda)
+ *     arka (arkadan: her sırt eşyası, her saç başlıksız ve bereyle; --boy=150 --kare=14)
+ *     suzul (süzülme ve kanat çırpışı)
+ *     --kare=7: satırda kare sayısı (az kare, büyük boy)
  *     aci (yaw 0 → 1 → aynalı 0: bütün yolcularda göz, saç, şapka, çanta denetimi)
  */
 const { chromium } = require('playwright')
@@ -27,9 +32,10 @@ const who = val('kim', 'uktun,memo,lina').split(',')
 const what = val('ne', 'donus,yavas,dur,zipla').split(',')
 
 ;(async () => {
+  const DANCES = fs.readFileSync(path.join(root, 'game', 'dances.ts'), 'utf8').match(/DANCE_IDS = \[(.*?)\]/)[1].replace(/[' ]/g, '')
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-hareket-'))
   const g = (f) => JSON.stringify(path.join(root, 'game', f))
-  fs.writeFileSync(path.join(dir, 'entry.ts'), `export { Renderer } from ${g('render')}\nexport { World, ROPE, SWIM } from ${g('sim')}\nexport { ALL_LEVELS } from ${g('levels')}\nexport { emptyInput } from ${g('types')}\nexport { CHARACTERS } from ${g('characters')}\nexport { drawBoss } from ${g('bossDraw')}\nexport { BOSSES, makeBoss, updateBoss, touchBoss, bossCues, bossShadow, skipRope, bounceOrb } from ${g('boss')}\nexport { drawBossAura, drawBossCues, drawBossShots } from ${g('bossFx')}\nexport { drawEnemy } from ${g('enemyDraw')}\nexport { facingOf, TURN_SEC } from ${g('facing')}\nexport { drawHero, POSES, LOOKS } from ${g('heroDraw')}\nexport { NO_KIT } from ${g('accessories')}\n`)
+  fs.writeFileSync(path.join(dir, 'entry.ts'), `export { Renderer } from ${g('render')}\nexport { World, ROPE, SWIM } from ${g('sim')}\nexport { ALL_LEVELS } from ${g('levels')}\nexport { danceInto, danceYaw, newFront } from ${g('dances')}\nexport { emptyInput } from ${g('types')}\nexport { CHARACTERS } from ${g('characters')}\nexport { drawBoss } from ${g('bossDraw')}\nexport { BOSSES, makeBoss, updateBoss, touchBoss, bossCues, bossShadow, skipRope, bounceOrb } from ${g('boss')}\nexport { drawBossAura, drawBossCues, drawBossShots } from ${g('bossFx')}\nexport { drawEnemy } from ${g('enemyDraw')}\nexport { facingOf, TURN_SEC } from ${g('facing')}\nexport { drawHeroRear } from ${g('heroTurn')}\nexport { drawHero, POSES, newPose, copyPose, gaitInto, soarInto, LOOKS } from ${g('heroDraw')}\nexport { NO_KIT, ACCESSORIES } from ${g('accessories')}\nexport { HAIR_STYLES } from ${g('looks')}\nexport { OUTFIT_SETS } from ${g('sets')}\n`)
   await esbuild.build({ entryPoints: [path.join(dir, 'entry.ts')], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'error', alias: { '@': root }, define: { 'process.env.NODE_ENV': '"production"' } })
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><body style="margin:0;background:#4a5a70"><canvas id="c"></canvas><script src="s.js"></script>')
   const b = await chromium.launch()
@@ -38,7 +44,7 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
   pg.on('pageerror', (e) => console.log('HATA', e.message))
   await pg.goto('file://' + path.join(dir, 'index.html'))
   const info = await pg.evaluate(
-    ({ who, what, city, size, kit, moves }) => {
+    ({ who, what, city, size, kit, moves, cols }) => {
       // girdi: kare numarasına göre; `from` ile `to` arası her `every`. kare şeride girer
       const MOVES = {
         donus: { from: 70, to: 84, every: 1, inp: (f) => ({ right: f < 70, left: f >= 70 }) },
@@ -49,6 +55,7 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
         baca: { from: 34, to: 62, every: 4, inp: (f) => ({ jump: true, jumpPressed: f >= 6 && (f - 6) % 14 === 0 }), solid: (dx) => dx <= -2 || dx >= 2 },
         // tek duvarda tırmanış: duvara basılı, üst üste zıplama
         duvar: { from: 34, to: 62, every: 4, inp: (f) => ({ right: true, jump: true, jumpPressed: f >= 6 && (f - 6) % 16 === 0 }), solid: (dx) => dx >= 2 },
+        kos: { from: 80, to: 80 + 28, every: Math.round(28 / cols), inp: () => ({ right: true }) },
         dash: { from: 58, to: 86, every: 2, inp: (f) => ({ right: true, dashPressed: f === 60 }) },
         // tutunma ve su: halata zıpla, tırman, bırak · suya gir, kulaç at, dur
         halat: { from: 4, to: 100, every: 7, inp: (f) => ({ up: f > 3 && f < 70, right: f >= 70, jump: f >= 70 && f < 84, jumpPressed: f === 70 }), at: (dx, dy) => (dx === 0 && dy > 0 && dy < 12 ? S.ROPE : 0) },
@@ -58,7 +65,7 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
         kucuk: { from: 58, to: 114, every: 4, inp: (f) => ({ right: f < 64 || f > 78 }), on: (f, w) => { if (f === 60 || f === 92) w.resize(w.player, f === 60) } },
       }
       const lv = S.ALL_LEVELS.find((l) => l.id === city)
-      const cols = 14, cell = size * 0.92, W = cols * cell
+      const cell = size * (what.some((w) => w.startsWith('dans')) ? 1.05 : 0.92), W = cols * cell
       const cv = document.getElementById('c')
       cv.width = W
       // sahneli hamle: çizilecek kareler [durum, hamle içi sayaç (n; null: fark etmez), o durumda geçen sn] ve oyuncunun cevabı (dir, zıpla, dash)
@@ -74,7 +81,7 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
         rally: { at: [['warn', 0, 0.3], ['warn', 0, 0.75], ['attack', 1, 0.2], ['attack', 1, 0.5], ['attack', 1, 0.85], ['attack', 1, 1.02], ['tired', null, 0.1], ['tired', null, 0.9], ['hurt', null, 0.1]], x: 60, act: (b, p, m, host) => ({ dir: 0, dash: host.projectiles.some((q) => q.kind === 'orb' && Math.abs(q.x - p.x) < 34) }) },
       }
       const movesOf = (id) => (moves.length ? moves : [...S.BOSSES[id].moves, S.BOSSES[id].fury].filter(Boolean))
-      cv.height = (what[0] === 'hamle' ? who.reduce((n, id) => n + movesOf(id).reduce((m, mv) => m + (SCENE[mv] ? 3 : 1), 0), 0) : who.length * what.length) * size * 1.25
+      cv.height = (what[0] === 'hamle' ? who.reduce((n, id) => n + movesOf(id).reduce((m, mv) => m + (SCENE[mv] ? 3 : 1), 0), 0) : what[0] === 'arka' ? who.length * (Math.ceil(S.ACCESSORIES.filter((a) => a.slot === 'back').length / cols) + Math.ceil((Object.keys(S.HAIR_STYLES).length * 2) / cols)) : who.length * what.length) * size * 1.25
       const c = cv.getContext('2d')
       c.fillStyle = '#6f7f92'
       c.fillRect(0, 0, cv.width, cv.height)
@@ -90,6 +97,60 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
             c.fillStyle = '#fff'
             c.font = '14px sans-serif'
             c.fillText(`${id} · yaw`, 8, y - size * 1.14 + 16)
+            continue
+          }
+          if (w.startsWith('set:')) {
+            const y = row++ * size * 1.25 + size * 1.14
+            const st = S.OUTFIT_SETS.find((x) => x.id === w.slice(4))
+            const acc = { ...S.NO_KIT, head: st.head ?? S.NO_KIT.head, face: st.face ?? S.NO_KIT.face, back: st.back ?? S.NO_KIT.back, look: st.look }
+            const idle = S.POSES.idle
+            const gait = (ph) => S.gaitInto(S.newPose(), ph, 1)
+            const dance = (dn, t) => S.danceInto(S.copyPose(S.newPose(), idle), S.newFront(), dn, t)
+            ;[[idle, 0], [idle, 0.42], [idle, 1], 'arka', [gait(0.05), 0.12], [gait(0.3), 0.12], [S.POSES.jump, 0.2], [S.POSES.dash, 0], [dance('ters', 0.26), 1], [dance('zeybek', 1), 1]].forEach((v, i) => {
+              const x = i * cell + cell / 2
+              if (v === 'arka') S.drawHeroRear(c, st.for ?? id, idle, x, y, size, 0.4, { acc })
+              else S.drawHero(c, st.for ?? id, v[0], x, y, size, false, 0.4, { yaw: v[1], acc })
+            })
+            c.fillStyle = '#fff'
+            c.font = '14px sans-serif'
+            c.fillText(`${st.for ?? id} · ${st.id}`, 8, y - size * 1.14 + 16)
+            continue
+          }
+          if (w === 'arka') {
+            const backs = S.ACCESSORIES.filter((a) => a.slot === 'back').map((a) => ({ back: a.id }))
+            const styles = Object.keys(S.HAIR_STYLES).flatMap((hs) => [{ look: { hs } }, { look: { hs }, head: 'bere' }])
+            for (const list of [backs, styles])
+              for (let at = 0; at < list.length; at += cols) {
+                const y = row++ * size * 1.25 + size * 1.14
+                list.slice(at, at + cols).forEach((k, i) => S.drawHeroRear(c, id, S.POSES.idle, i * cell + cell / 2, y, size, 0.4, { acc: { ...S.NO_KIT, ...k } }))
+              }
+            continue
+          }
+          if (w === 'yuru' || w === 'suzul' || w.startsWith('dans:')) {
+            const y = row++ * size * 1.25 + size * 1.14
+            c.fillStyle = '#4b5666'
+            c.fillRect(6, y, W - 12, 3)
+            for (let i = 0; i < cols; i++) {
+              const pose = S.newPose()
+              let opts = { yaw: 0, moving: true, flow: 0.4 }
+              if (w === 'yuru') S.gaitInto(pose, i / cols, 0.45)
+              else if (w === 'suzul') {
+                S.copyPose(pose, S.POSES.apex)
+                S.soarInto(pose, (i / cols) * Math.PI * 2, 1, 0.7, 0.8)
+                opts = { yaw: 0.2, moving: true, flow: 1 }
+              }
+              else {
+                S.copyPose(pose, S.POSES.idle)
+                const [, dn, len8 = '8'] = w.split(':')
+                const at = ((i / cols) * Number(len8) * 60) / 116
+                S.danceInto(pose, S.newFront(), dn, at)
+                opts = { yaw: S.danceYaw(dn, at), moving: false }
+              }
+              S.drawHero(c, id, pose, i * cell + cell / 2, y, size, false, i / 6, { ...opts, acc: { ...S.NO_KIT, ...kit } })
+            }
+            c.fillStyle = '#fff'
+            c.font = '14px sans-serif'
+            c.fillText(`${id} · ${w}`, 8, y - size * 1.14 + 16)
             continue
           }
           if (w === 'hamle') {
@@ -256,7 +317,7 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
         }
       return { W: cv.width, H: cv.height }
     },
-    { who, what, moves: val('hamle', '').split(',').filter(Boolean), city: val('sehir', 'istanbul'), size: Number(val('boy', '180')), kit: JSON.parse(val('kit', '{}')) },
+    { who, what: what.flatMap((w) => (w === 'dans' ? val('dans', DANCES).split(',').map((d) => `dans:${d}`) : w === 'set' ? val('set', '').split(',').map((d) => `set:${d}`) : [w])), cols: Number(val('kare', '14')), moves: val('hamle', '').split(',').filter(Boolean), city: val('sehir', 'istanbul'), size: Number(val('boy', '180')), kit: JSON.parse(val('kit', '{}')) },
   )
   await pg.setViewportSize({ width: Math.ceil(info.W), height: Math.ceil(info.H) })
   await pg.locator('#c').screenshot({ path: out })

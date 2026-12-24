@@ -30,15 +30,15 @@ Yeni `?` ya da `n` eklenince metin sırası kayar. Doğru sıraya TR (`levels.ts
 | Ne | Komut / yer |
 |---|---|
 | Bölüm zinciri | `verify-prelude`, `verify-levels`, `verify-respawn`, `verify-items`, `verify-enemies`, `verify-chase`, `audit-difficulty`, `audit-reach`, `audit-clearance` |
-| Madalya ve hile önleme | `npx tsx scripts/solver-time.ts <id>` → `game/medals.ts` `SOLVER_TIME` (`tests/antiCheat.test.ts` de okur) |
-| Mücadele kesitleri (Zor şehirler) | `npx tsx scripts/verify-challenges.ts`; süre çok oynadıysa `game/challenges.ts` `par` |
-| Kural listeleri | Dash'siz `NO_DASH_OK` → `scripts/verify-rules.ts` · Kaygan/Çöken/Ağır/Kısa Dash/Af Yok → `npx tsx scripts/verify-rage.ts <kip> <id>` (listede olan şehir yeniden kanıtlanır) |
-| Ayna Yolu (ilk defter) | `npx tsx scripts/verify-mirror.ts <id>` |
+| Madalya ve hile önleme | `node scripts/kos.mjs scripts/solver-time.ts <id>` → `game/medals.ts` `SOLVER_TIME` (`tests/antiCheat.test.ts` de okur) |
+| Mücadele kesitleri (Zor şehirler) | `node scripts/kos.mjs scripts/verify-challenges.ts`; süre çok oynadıysa `game/challenges.ts` `par` |
+| Kural listeleri | Dash'siz `NO_DASH_OK` → `scripts/verify-rules.ts` · Kaygan/Çöken/Ağır/Kısa Dash/Af Yok → `node scripts/kos.mjs scripts/verify-rage.ts <kip> <id>` (listede olan şehir yeniden kanıtlanır) |
+| Ayna Yolu (ilk defter) | `node scripts/kos.mjs scripts/verify-mirror.ts <id>` |
 | Harita sürümü | elle sayı artırılmaz: `lib/mapVersion.ts` haritanın özetinden üretir, oyuncuya "Yenilendi" rozeti kendiliğinden çıkar |
 | Kayıt denetimi | `npx tsx scripts/city-check.ts <id>` (metin sayıları, toplananlar) |
 | Metin ve harita | `npx tsx scripts/check-text.ts <id>`: tabela sayısı ve sırası, metinde geçen mekanik o parçada var mı. Kaldırılan mekaniğin sözü eski tabelada, kişide, `intro`da, `features.ts`te kalmasın |
 
-Boss değiştiyse: `npx tsx scripts/bossbot.ts <id>` (dört bot yenmeli) → `BOSS_TIME`, kural için `.claude/rules/boss.md`.
+Boss değiştiyse: `node scripts/kos.mjs scripts/bossbot.ts <id>` (dört bot yenmeli) → `BOSS_TIME`, kural için `.claude/rules/boss.md`.
 
 ## 4. Görsel ve yayın
 

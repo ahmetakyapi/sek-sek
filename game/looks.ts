@@ -451,7 +451,7 @@ export const LOOK_AXES: AxisDef[] = [
     name: 'Dans',
     nameEn: 'Dance',
     base: 'ters',
-    options: [dance('ters', 'Ters Köşe', 'Side Swing', 0), dance('dalga', 'Kol Dalgası', 'Arm Wave', 3), dance('disko', 'Disko Parmağı', 'Disco Point', 3), dance('omuz', 'Omuz Silkme', 'Shoulder Pop', 3), dance('zipzip', 'Zıp Zıp', 'Jumping Jack', 2), dance('kasik', 'Kaşık Havası', 'Spoon Dance', 3), dance('tavuk', 'Tavuk Kanadı', 'Chicken Wings', 3), dance('robot', 'Robot', 'Robot', 4), dance('kayan', 'Diz Çek', 'Knee Lift', 3)],
+    options: [dance('ters', 'Ters Köşe', 'Side Swing', 0), dance('dalga', 'Kol Dalgası', 'Arm Wave', 3), dance('disko', 'Disko Parmağı', 'Disco Point', 3), dance('omuz', 'Omuz Silkme', 'Shoulder Pop', 3), dance('zipzip', 'Zıp Zıp', 'Jumping Jack', 2), dance('kasik', 'Kaşık Havası', 'Spoon Dance', 3), dance('tavuk', 'Tavuk Kanadı', 'Chicken Wings', 3), dance('robot', 'Robot', 'Robot', 4), dance('kayan', 'Kayan Adım', 'Glide Step', 3), dance('zeybek', 'Zeybek', 'Zeybek', 4), dance('halay', 'Halay', 'Halay', 3), dance('kosan', 'Koşan Adım', 'Running Step', 3), dance('degirmen', 'Kol Değirmeni', 'Arm Mill', 3)],
   },
 ]
 

@@ -202,6 +202,14 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   aynı kayıtta). Oyun durmaz; kart 4,5-7,5 sn kalır (`tipMs`), aynı anda tek kart, boss'un üç adımlı koçunun (`coach`) yerine geçer. Her kart oyuncu
   başına bir kez: kayıtta `tips` (buluta gider, birleşimi bileşim, `cleanTips` bilinmeyeni atar). Yeni mekanik ya da boss hamlesi eklenince
   kartını da yaz (`tests/tips.test.ts` her kartın bir haritada karşılığı olmasını ve TR/EN'i bekler).
+  Kart yatay ekranda sol üstte, dikeyde ortadadır; yer değiştirmez. Yolcu arkasına girerse soluklaşır (`tipCovers`), tavanda koşarken
+  aşağıdadır. Kart varken akış rozeti gizlenir. Kart sözü tek şehre bağlanmaz: aynı mekanik başka şehirde başka nesnedir ("Esnek Dal").
+- **Bayrak sözü yerinde ve bir kez (23 Aralık 2026).** `flagMoment` şehrin cümlelerini bayraklara parça sırasıyla yayar; aradaki bayrak yalnız
+  "Checkpoint" der. Cümleleri parça sırasıyla yaz; yeni liste ya da `index % uzunluk` kullanma, söz başka semtte yinelenir.
+- **Dans tuşu (23 Aralık 2026, kullanıcı).** HUD'da küçük düğme, klavyede B: yalnız yerde dururken başlar, her basışta başka dans, dans müziği
+  çalar, yolcu kıpırdayınca biter (`pressDance`, `danceTheme`). Azaltılmış harekette düğme görünmez.
+- **Üst çubuğun arkasında oyun bilgisi kalmaz.** Spor tabelası kamera aşağıdayken en çok 3 karo iner (`sporDraw.ts` `drawBoard`).
+- **Yatay telefonda mankenin önü boş kalır.** Mağaza sahnesinin düğmeleri sağ kenarda alt altadır.
 - **Tuş işareti (22 Aralık 2026, kullanıcı: "üst oka üst üste basılınca geçileceği ilk karşılaşmada anlaşılsın; böyle ux detayları da ekleyelim").**
   Kart mekaniği anlatır, işaret tam o an basılacak tuşu gösterir: yolcunun başının üstünde oyuncunun kendi tuşu (dokunmatikte ok; ilgili
   düğme de parlar), ritmi (bir kez, üst üste, basılı) ve "bekle"de kalan süre halkası. Saf mantık `game/coach.ts` (`Coach.step`,

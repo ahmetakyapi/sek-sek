@@ -1,6 +1,6 @@
 import type { CityKey } from './types'
 
-/** Bayrak anları: her bayrakta şehrin kısa bir sesi ya da sözü (sırayla). [Türkçe, İngilizce] */
+/** Bayrak anları: her bayrakta şehrin kısa bir sesi ya da sözü (parça sırasıyla; dağılım `flagMoment`). [Türkçe, İngilizce] */
 export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   istanbul: [
     ['Simiiit! Taze simit!', 'Simiiit! Fresh simit!'],
@@ -959,4 +959,109 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Hilal Gölü’nde ay iki tane oldu.', 'For a moment there were two moons on Crescent Lake.'],
     ['Mogao’da bir fener yandı, bir yüz gülümsedi.', 'A lamp was lit at Mogao and a painted face smiled.'],
   ],
+  napoli: [
+    ['Bir balıkçı teknesi kalenin altından geçti, dümende bir kedi vardı.', 'A fishing boat slipped past the castle with a cat at the helm.'],
+    ['Balkondan bir sepet indi, içinde ekmek ve bir şaka vardı.', 'A basket came down from a balcony with bread and a joke in it.'],
+    ['Sokak ikiye ayrıldı, kahve kokusu ikisine birden yetti.', 'The street split in two, and the smell of coffee filled both halves.'],
+    ['Yeraltında bir damla düştü; şehir yukarıda hiç duymadı.', 'A drop fell underground, and the city above never heard it.'],
+    ['Forumda bir kertenkele, iki bin yıllık taşta güneşlendi.', 'In the forum a lizard sunned itself on a two-thousand-year-old stone.'],
+    ['Vezüv’ün omzunda küçük bir bulut soluklandı.', 'A small cloud caught its breath on the shoulder of Vesuvius.'],
+  ],
+  dublin: [
+    ['Liffey çekildi, rıhtımın yosunlu basamakları göründü.', 'The Liffey went out and the mossy steps of the quay came into view.'],
+    ['Temple Bar’da bir keman akort edildi, kapılardan biri usulca aralandı.', 'Somewhere in Temple Bar a fiddle was tuned, and one of the doors opened a crack.'],
+    ['Long Room’da bir sayfa kendi kendine çevrildi.', 'In the Long Room a page turned by itself.'],
+    ['Kanalda bir mavna ağır ağır yükseldi, kuğular yol verdi.', 'A barge rose slowly on the canal, and the swans made way.'],
+    ['Phoenix Park’ta bir alageyik durdu, sana baktı, sonra otlamaya döndü.', 'In Phoenix Park a deer stopped, looked at you and went back to grazing.'],
+    ['Howth’ta fener bir kez döndü, kayalar aydınlandı.', 'The light at Howth turned once and the rocks shone.'],
+  ],
+  valensiya: [
+    ['Pazarda bir portakal yuvarlandı, üç tezgâh birden peşine düştü.', 'An orange rolled through the market and three stalls ran after it.'],
+    ['Lonja’nın sütunları ışıkta döndü, ama yerlerinden kıpırdamadı.', 'The columns of the Lonja turned in the light without ever moving.'],
+    ['Kuru nehirden bir bisiklet geçti, köprü ona gölgesini verdi.', 'A bicycle crossed the dry river and the bridge lent it some shade.'],
+    ['Atölyede bir kuklanın kaşı boyandı, bütün yüzü şaşırdı.', 'In the workshop a puppet got its eyebrow painted and its whole face looked surprised.'],
+    ['Beyaz kaburgalar havuza düştü, su onları kırmadan geri verdi.', 'White ribs fell into the pool, and the water gave them back unbroken.'],
+    ['Gölden bir balıkçıl kalktı, pirinçler arkasından eğildi.', 'A heron rose from the lake and the rice bowed after it.'],
+  ],
+  losangeles: [
+    ['Kaykay havuzundan bir tekerlek sesi çıktı, geri dönmedi.', 'A wheel rolled out of the skate bowl and never came back.'],
+    ['Bir martı çembere kondu, kimse atış yapmadı.', 'A gull settled on the rim and nobody took a shot.'],
+    ['Tel örgünün ardında bir top sekti, sayı sayan çıkmadı.', 'A ball bounced behind the fence, and nobody was keeping score.'],
+    ['Dekor sokağın lambası yandı, ardında duvar yoktu.', 'A lamp lit up on the fake street, with no wall behind it.'],
+    ['Projektör döndü, gölgen senden önce rolünü ezberledi.', 'The spotlight turned, and your shadow learned its part before you did.'],
+    ['Parke gıcırdadı, boş tribün ayağa kalkacak gibi oldu.', 'The parquet creaked, and the empty stands almost rose to their feet.'],
+    ['Katrandan bir kabarcık çıktı, on bin yıllık bir iç çekişti.', 'A bubble rose from the tar, a sigh ten thousand years old.'],
+    ['Şehrin ışıkları yandı, yıldızlar biraz kenara çekildi.', 'The city lights came on, and the stars moved over a little.'],
+  ],
+  panama: [
+    ['Casco Viejo’da bir balkonun begonvili rüzgârsız havada sallandı.', 'A bougainvillea stirred on a Casco Viejo balcony though the air was still.'],
+    ['Bir gemi havuzda usulca yükseldi, güvertesinden biri el salladı.', 'A ship rose quietly in the lock, and someone waved from its deck.'],
+    ['Culebra’da son vagonun sesi yamaçta kayboldu.', 'At Culebra the sound of the last wagon faded into the hillside.'],
+    ['Gölde bir balıkçıl batık bir dala kondu, su tek halka yaptı.', 'A heron settled on a sunken branch and the lake made a single ring.'],
+    ['Ormanın tepesinde bir tukan öttü, tembel hayvan başını bile çevirmedi.', 'A toucan called from the treetops, and the sloth did not even turn its head.'],
+    ['Yan havuzun suyu durulunca iki kıyının ışığı aynı suda buluştu.', 'When the side basin grew calm, the lights of both banks met in the same water.'],
+  ],
+  montreal: [
+    ['Liman saatinin camı buğulandı, biri içeriden bir yıldız çizdi.', 'The glass of the harbour clock misted over, and someone drew a star from inside.'],
+    ['Pistin lambaları yandı, bir çift eldiven çitte unutulmuş.', 'The rink lamps came on; a pair of mittens had been left on the fence.'],
+    ['Metronun rüzgârı koridordan geçti, atkının ucu önden gitti.', 'The wind of the metro swept the corridor, and the end of your scarf went ahead.'],
+    ['Bir küpün penceresi aydınlandı, terasta küçük bir çam ışıldadı.', 'A window lit up in one of the cubes, and a small pine glowed on its terrace.'],
+    ['Dağdan şehre bakan kar baykuşu gözünü yavaşça kapadı.', 'The snowy owl looking down on the city slowly closed its eyes.'],
+    ['Boş salonda bir pak tıkırdadı, yankısı tribünleri dolaştı.', 'A puck clicked in the empty hall, and its echo walked around the stands.'],
+  ],
+  chongqing: [
+    ['Fenerler sırayla yandı, en alttaki göz kırptı.', 'The lanterns lit up one by one, and the lowest gave a wink.'],
+    ['On birinci kattan bir ayakkabı sesi indi, sahibi inmedi.', 'Footsteps came down from the eleventh floor; their owner did not.'],
+    ['Teleferiğin halatı uğuldadı, nehir de aynı notayı tuttu.', 'The cable hummed, and the river held the same note.'],
+    ['Kabinin camına bir martı yansıdı, bilet kesen olmadı.', 'A gull was mirrored in the cabin window, and nobody asked for its ticket.'],
+    ['Tren geçti, bir çaydanlığın kapağı zıpladı.', 'The train went by, and the lid of a teapot jumped.'],
+    ['Balkondaki çamaşırlar trene el salladı.', 'The laundry on the balcony waved to the train.'],
+    ['Masanın altından eski bir top yuvarlandı, üstünde diş izi vardı.', 'An old ball rolled out from under the table with tooth marks on it.'],
+    ['Pinpon sesi kesildi, avlu bir an nefesini tuttu.', 'The ping-pong stopped, and for a moment the yard held its breath.'],
+    ['Biber çelengi kıpırdadı, burnun ondan önce anladı.', 'The string of chillies stirred, and your nose knew before you did.'],
+    ['Buhar camda bir balık çizdi, sonra sildi.', 'The steam drew a fish on the window, then wiped it away.'],
+    ['Karşı tezgâhta biri kaşığını sana doğru kaldırdı.', 'Someone at the far counter raised a spoon to you.'],
+    ['Sis bir basamak yukarı çıktı, sana yer açtı.', 'The fog climbed one step up and made room for you.'],
+    ['Bir hamal sırığını duvara dayadı, duvar da ona dayandı.', 'A porter leaned his pole on the wall, and the wall leaned back.'],
+    ['On sekizinci basamak gıcırdadı, on dokuzuncusu yoktu.', 'The eighteenth step creaked; there was no nineteenth.'],
+    ['Taş aslan bir gözünü açtı, seni görünce yine uyudu.', 'A stone lion opened one eye, saw you and went back to sleep.'],
+    ['Çarkın gölgesi ayağının ucunda durdu.', 'The shadow of the wheel stopped at the tip of your shoe.'],
+    ['Uzakta bir kazan fokurdadı, kapağı tıkırdadı.', 'Far off a cauldron bubbled, and its lid rattled.'],
+  ],
+  yogyakarta: [
+    ['Bir becak zilini çaldı, sokak ona yol verdi.', 'A becak rang its bell and the street made way.'],
+    ['Damların üstünden bir gong sesi geçti, akşam kızardı.', 'A gong sounded over the rooftops and the evening turned red.'],
+    ['Saray görevlisi sarığını düzeltti, seni başıyla selamladı.', 'The palace attendant straightened his headcloth and greeted you with a nod.'],
+    ['Kanalın suyunda bir kandil titredi, sonra duruldu.', 'A lamp trembled on the water of the canal, then grew still.'],
+    ['Kumaşın üstünde ilk çiçek belirdi, mum hâlâ sıcaktı.', 'The first flower appeared on the cloth while the wax was still warm.'],
+    ['Sis taş çanların arasından usulca çekildi.', 'The mist drew softly back between the stone bells.'],
+    ['Merapi’nin tepesinden ince bir duman kıvrıldı.', 'A thin curl of smoke rose from the top of Merapi.'],
+  ],
+  tiflis: [
+    ['Hamamın kubbesinden bir bulut çıktı, göğe yerleşti.', 'A cloud rose from the dome of the bathhouse and settled in the sky.'],
+    ['Şelalenin yanındaki incir ağacı bir yaprağını suya bıraktı.', 'The fig tree by the waterfall let one leaf go on the water.'],
+    ['Kalenin surunda bir saksağan oturmuş, şehri sayıyordu.', 'A magpie sat on the fortress wall, counting the city.'],
+    ['Bir balkondan şarkı geldi, karşı balkon ikinci sesi tuttu.', 'A song came from one balcony, and the balcony across took the second voice.'],
+    ['Eğik kulenin meleği çana vurdu, sonra kapısını usulca çekti.', 'The angel of the crooked tower struck the bell, then softly closed its door.'],
+    ['Dönme dolabın ışıkları yandı, bütün Tiflis yukarı baktı.', 'The lights of the Ferris wheel came on, and all of Tbilisi looked up.'],
+  ],
+  kualalumpur: [
+    ['Yağmur dindi, bakır kubbeler güneşe döndü.', 'The rain stopped, and the copper domes turned to the sun.'],
+    ['Sokağın bütün fenerleri aynı anda yandı.', 'All the lanterns in the street lit up at once.'],
+    ['Uzak bir kulvarda bütün lobutlar devrildi, sonra bir kahkaha.', 'On a distant lane every pin went down, and then came a laugh.'],
+    ['Kulelerin camında bir bulut yavaşça yürüdü.', 'A cloud walked slowly across the glass of the towers.'],
+    ['Bir boynuzgaga ağaçların üstünden geçti, orman sustu ve dinledi.', 'A hornbill passed over the trees, and the forest hushed to listen.'],
+    ['Mağaranın tavanındaki açıklıktan ince bir ışık indi.', 'A thin ray of light came down through the opening in the cave roof.'],
+  ],
+}
+
+/**
+ * Bayrağın cümlesi: cümleler şehrin parçaları sırasındadır, bayrak ise parça başına birden çoktur. Bu yüzden cümleler bayraklara
+ * yayılır: her biri kendi yerinde bir kez söylenir, aradaki bayraklar cümlesizdir (null).
+ */
+export function flagMoment(city: CityKey, index: number, flags: number): [string, string] | null {
+  const lines = FLAG_MOMENTS[city]
+  if (flags <= lines.length) return lines[index]
+  const at = (i: number) => Math.floor((i * lines.length) / flags)
+  return index === 0 || at(index) !== at(index - 1) ? lines[at(index)] : null
 }

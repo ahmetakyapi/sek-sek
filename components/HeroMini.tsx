@@ -7,7 +7,7 @@ import type { CharacterId } from '@/game/characters'
 import { drawHero, drawTrickProp, newPose } from '@/game/heroDraw'
 import { TRICK_T, moveStyle, newTrick, trickInto, type Trick } from '@/game/heroMoves'
 import { newChain } from '@/game/turnChain'
-import { danceInto, danceMoment, isDance, newFront } from '@/game/dances'
+import { danceInto, danceMoment, danceYaw, isDance, newFront } from '@/game/dances'
 import { MENU_STANCE, idlePose, signatureOf } from '@/game/stance'
 
 interface ScarfColor {
@@ -75,7 +75,9 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
       // bekleme: imza hareketi olan yolcu döngünün başında onu yapar, öbürleri duruşun küçük hareketlerini
       idlePose(pose, kitRef.current?.look?.st ?? MENU_STANCE[id], still ? 0 : 3 + (t % LOOP), t, sig)
       const dn = kitRef.current?.look?.dn
-      if (dancing) danceInto(pose, front, isDance(dn) ? dn : 'ters', still ? danceMoment('ters') : elapsed)
+      const own = isDance(dn) ? dn : 'ters'
+      const dt = still ? danceMoment(own) : elapsed
+      if (dancing) danceInto(pose, front, own, dt)
       const size = dancing ? Math.min(h * 0.92, w * 1.36) : h * (tricks ? ROOMY : 0.84)
       const base = h - h * 0.05 * (size / (h * 0.84))
       const body = tricks && !still ? trickInto(id, (t % LOOP) - TRICK_AT, pose, tmp, trick) : pose
@@ -83,7 +85,7 @@ export default function HeroMini({ id, scarf, kit, locked = false, hop = 0, tric
       const tt = (t % LOOP) - TRICK_AT
       const near = Math.max(0, Math.min(1, (tt + 0.35) / 0.3, (TRICK_T + 0.35 - tt) / 0.3))
       const trickTurn = near * near * (3 - 2 * near)
-      const yaw = dancing ? 1 : tricks ? (still ? 1 : 1 - trickTurn) : 0
+      const yaw = dancing ? danceYaw(own, dt) : tricks ? (still ? 1 : 1 - trickTurn) : 0
       turn.ay = (dancing ? 1 : 0.3) * yaw
       turn.hy = 0.42 * yaw
       turn.py = 0.08 * yaw

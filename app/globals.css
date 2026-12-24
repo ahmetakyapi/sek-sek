@@ -796,13 +796,43 @@ button.mode-card:focus-visible {
     position: absolute;
     inset: -6px;
   }
+  .hud-root .hud-dance {
+    position: relative;
+    min-width: 34px;
+    height: 32px;
+    padding: 0 7px;
+    border-radius: 9px;
+    background: rgba(18, 16, 42, 0.62);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .hud-root .hud-dance::after {
+    content: '';
+    position: absolute;
+    inset: -6px -3px;
+  }
+}
+/* dar telefonda dans düğmesi Menü'nün altına iner: şehir adı ve süre sıkışmaz */
+@media (max-width: 540px) {
+  .hud-root .hud-dance {
+    position: absolute;
+    top: calc(var(--safe-top) + 40px);
+    right: max(12px, env(safe-area-inset-right));
+    height: 36px;
+    min-width: 40px;
+  }
+}
+/* hareketi azalt: yolcu dans etmez, düğmesi de görünmez */
+@media (prefers-reduced-motion: reduce) {
+  .hud-root .hud-dance {
+    display: none;
+  }
 }
 /* Hedefin her dilde kendi satırı olur. Zaman ve mola düğmesi dar bir şehir adını sıkıştırmaz. */
 @media (max-width: 540px) {
   .hud-root .hud-goal {
     position: absolute;
-    top: calc(var(--safe-top) + 37px);
-    right: max(12px, env(safe-area-inset-right));
+    top: calc(var(--safe-top) + 41px);
+    right: calc(max(12px, env(safe-area-inset-right)) + 48px);
     height: auto;
     padding: 4px 9px;
     border: 0;
@@ -1135,6 +1165,14 @@ figcaption {
   line-height: 1.25;
   opacity: 0;
   animation: msg-pill ease-out both;
+}
+/* yatay telefon: söz tek satıra sığar, altındaki ilk karşılaşma kartına değmez */
+@media (max-height: 500px) {
+  .msg-pill { max-width: min(100%, 600px); }
+}
+/* dik ekranda bayrak sözü iki satıra kırılır: kart açıkken yalnız "Checkpoint" kalır, kartın başlığını örtmez */
+@media (orientation: portrait) {
+  .msg-lane[data-tip='true'][data-kind='flag'] .msg-text { display: none; }
 }
 .msg-ico { display: flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; font-size: 13px; line-height: 1; }
 .msg-flag { border-radius: 50%; background: #e30a17; color: #fff; font-size: 11px; }

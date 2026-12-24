@@ -196,3 +196,10 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   `npm run verify:frames` ile hazır olmayan zemin hücresini (hedef 0) kontrol et. `npm run verify:perf` için üretim sunucusunda,
   çözücüler ve diğer ağır işler durduğunda ölç. Hedef p95 ≤ 20 ms ve 25 ms'yi aşan karelerin oranı en çok %2.
   Yazılımla çizimde gürültülü sonuçları aynı koşullarda tekrarla. Node çizim süresini, tarayıcı kare süresini ve cihaz deneyimini ayrı bildir.
+- **Ters yerçekiminde düşülecek yer görünür (23 Aralık 2026, kullanıcı: "aşağıda düşülecek yer, geçilecek yer belli olmuyor … engeller
+  tutarsız oluyor").** Tavandayken karşı yüzey yolun öbür yüzüdür: `acrossDepth` onu ölçer, yolcunun çizgisi %36'dan en çok %20'ye
+  (`CAM.invMin`) çıkar. Tavanla zemin arası ekrandan yüksekse (Houston 19 karo, masaüstü 15, telefon ~11) kadraj yetmez: `game/edgeHints.ts`
+  düşülen kenara kırmızı diş (diken, dipsiz çukur, açık gök) ya da açık çizgi + ok (basılacak yer) çizer; ters yürürken hep, ayaktayken
+  çevirme kapısına 8 karo kala. Yeni ters yerçekimi parçasında arayı en çok 13 karo tut; görmek için `node scripts/preview.cjs <şehir> x,y --ters`.
+- **Spor sınavının hedefi görünür (23 Aralık 2026).** Vurulmamış pota, lobut ve kaleler `CAM.sportNear` karo içindeyse kadraja çekilir
+  (`poiShift`, `sportBox`); sığmayan için kenarda halka ve ok çıkar (`edgeHints.ts` `targetHint`). Hedefi atış yerinden en çok 10 satır yukarı koy.

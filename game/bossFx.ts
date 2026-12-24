@@ -28,6 +28,18 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   pisa: ['#d8a24a', '#fff0b8'],
   nurnberg: ['#b07a44', '#f2d49a'],
   cenevre: ['#ee5a78', '#ffe48a'],
+  // Mosaic Dog: a ball of blue and gold tesserae; Celtic Harp: a green note with gold; Falla Puppet: firework; Lock Mule: lamp-lit steel; Sulphur Pheasant: hot spring drop
+  napoli: ['#2f6ea8', '#f2c84a'],
+  dublin: ['#2f8a5e', '#f2cc62'],
+  valensiya: ['#e8443e', '#ffe27a'],
+  panama: ['#8a94a4', '#ffc23a'],
+  tiflis: ['#e8c23e', '#fff4c0'],
+  // Tar Mammoth: violet-black tar bead; Ice Goalie: a chip of rink ice; Bubbling Cauldron: chilli oil drop; Shadow Puppet: lamplit leather; Rhinoceros Beetle: bark and sap
+  losangeles: ['#3a2c48', '#c09ae0'],
+  montreal: ['#a8dcf4', '#ffffff'],
+  chongqing: ['#e4341c', '#ffc050'],
+  yogyakarta: ['#5c3850', '#ffd070'],
+  kualalumpur: ['#7a5234', '#d8e85c'],
   // Empty Spacesuit: glowing meteorite; Rusty Locomotive: salt lump with rust; Line Hummingbird: pebble and pale soil
   houston: ['#6a5a78', '#ffb05a'],
   uyuni: ['#f6eef4', '#c8583a'],

@@ -3,7 +3,7 @@
  *   - tam hareket setiyle sona varılıyor, nazar boncuğu alınabiliyor mu
  *   - zayıf oyuncu (zıplama %5 alçak, koşu %8 yavaş) sona varabiliyor mu
  *   - yalnız yürü + zıpla yetiyor mu, yoksa dash / duvar sekmesi nerede şart (bilgi)
- * Kullanım: npx tsx scripts/verify-prelude.ts <şehir> [--goster]
+ * Kullanım: node scripts/kos.mjs scripts/verify-prelude.ts <şehir> [--goster]
  */
 import { PRELUDES, buildRoad } from '../game/finales'
 import { ALL_LEVELS as LEVELS, chunk } from '../game/levels'

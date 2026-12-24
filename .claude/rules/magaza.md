@@ -127,5 +127,11 @@ Yılbaşı için `NOW=2026-12-23T12:00:00+03:00`.
 - Kol `arm(m, i, açı, uzaklık, dirsek)` ile konur; el omuza `ARM_MIN`den çok yaklaşmaz. Yaklaşınca kol halkaya döner (kullanıcı: "kollar çok
   kötü"). Dirsek dışa bakar, kol yüzün önünden geçmez. Yan değiştiren hamle eski yanın son değerinden karışır, sıfırdan başlamaz.
 - Kanıt `tests/dances.test.ts` (sıçrama, ayak kayması, kol katlanması, döngü kapanışı) ve büyük boy film şeridi: Memo ile en az 450 px, bir de arkadan.
-- Nerede: Mağaza > Görünüm > Dans, oyunda B ya da şehir kartına dokunma (kıpırdayınca biter), uzun bekleme, bölüm sonu kartı.
+- Nerede: Mağaza > Görünüm > Dans, oyunda **dans tuşu** (klavyede B, kolda Select, HUD'da dansçı simgesi), uzun bekleme, bölüm sonu kartı.
+  Tuşa her basış `nextDance` ile sıradakine geçer (ilki oyuncunun kendi dansı, sonra `DANCE_IDS` sırası), dansın adı başın üstünde kısaca
+  görünür; kıpırdayınca biter. Danstan dansa 0,3 sn karışır (`mixFront`), adım şarkının vuruşuna oturur (`syncBeat`).
+- Dans sürerken dans şarkısı çalar (`ses.md`). Oyuncu B'yi başka eyleme atadıysa tuş dansa çalışmaz.
+- Halk oyunları ve kendi adlarımız kullanılır (zeybek, halay, kaşık); başka oyunun adı ya da birebir hareketi yazılmaz.
+- Arkadan bakış: saç ense hizasında yuvarlak biter (sivri uç ve pembe toka yüzdeki sakal ve ağız gibi okunuyordu), sırt eşyası `REACH` ile ortalanır.
+  Denetim: `node scripts/art/hareket.cjs <png> --ne=arka` ve `--ne=set` (her set: yan, üç çeyrek, ön, arka, koşu, zıplama, dash, dans).
 - Set seçilince sağ sütun kaymaz: eylem satırı, fiyat satırı ve set parçaları yerini her durumda korur; koşullu satır ekleme.

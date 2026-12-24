@@ -17,6 +17,7 @@ import { CHIME_COLORS, drawChimeBell, drawChimeGate, drawGuardStone } from '@/ga
 import { STATE_GATES } from '@/game/haller'
 import { drawEchoGate, drawEchoPlate, drawHourglass, drawLeaf, drawMagnet, drawMemoryStone, drawMouseHole, drawStateGate, hallerSkin } from '@/game/hallerDraw'
 import { drawDuzenekTile } from '@/game/duzenekDraw'
+import { SPOR_CHARS } from '@/game/spor'
 import { drawSporTile } from '@/game/sporDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
@@ -1237,10 +1238,21 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
     case 'Ã':
     case 'Å':
     case 'Ð':
+    case 'æ':
+    case 'ł':
+    case 'Æ':
+    case 'ķ':
+    case 'ħ':
+    case 'Ł':
+    case 'Ħ':
+    case 'ŧ':
+    case 'Ŧ':
+    case 'œ':
+    case 'Œ':
       c.save()
       c.translate(x, y)
       c.scale(u, u)
-      if ('åãÃÅÐ'.includes(ch)) drawSporTile(c, ch)
+      if (SPOR_CHARS.includes(ch)) drawSporTile(c, ch)
       else drawDuzenekTile(c, ch)
       c.restore()
       break

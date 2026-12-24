@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
 import { copyPose, drawHero, newPose, type Pose } from '@/game/heroDraw'
-import { isDance, mirrorFront, newFront } from '@/game/dances'
+import { danceYaw, isDance, mirrorFront, newFront } from '@/game/dances'
 import { drawHeroRear } from '@/game/heroTurn'
 import { demoPose, newDemo, signatureOf, type DemoMode } from '@/game/stance'
 
@@ -234,7 +234,11 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
       }
       // imza hareketinin eşyası yan görünüşe göre yerleşir: önden bakarken eşya çekilir, gövde yana kaçmadan hareketi sürdürür
       const play = d.pose.play ?? 0
+      // yandan okunan dans (kayan adım) sahnede de gövdeyi yana çevirir
+      const own = mode === 'dans' ? danceYaw(isDance(k.look?.dn) ? k.look.dn : 'ters', t) : 1
       const side = (g: CanvasRenderingContext2D, flip: boolean, pose = d.pose) => {
+        const facing = o.yaw
+        o.yaw = (facing ?? 0) * own
         pose.play = play * (1 - o.yaw) ** 2
         // dans ekranda aynı yana çalışır: aynalanan çizimde önden pozu ters çevir
         const front = pose.front
@@ -242,6 +246,7 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
         drawHero(g, hero, pose, cx, ground - lift, size, flip, t, o)
         pose.front = front
         pose.play = play
+        o.yaw = facing
       }
       if (quarter === 0) {
         o.yaw = f

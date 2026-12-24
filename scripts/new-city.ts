@@ -538,8 +538,8 @@ if (book) {
 plan.edit('game/challenge.ts', 'ZORLU listesi', intoTable('export const ZORLU: readonly string[] = [', `  '${id}',\n`, '\n]'))
 plan.edit('game/challenge.ts', 'COK_ZOR listesi', intoTable('export const COK_ZOR: readonly string[] = [', `  '${id}',\n`, '\n]'))
 plan.edit('game/medals.ts', 'SOLVER_TIME + BOSS_TIME (taslak)', (s) => {
-  s = intoTable('export const SOLVER_TIME: Record<string, number> = {', `  ${id}: 60, // ${T}: npx tsx scripts/solver-time.ts ${id}\n`)(s)
-  return intoTable('export const BOSS_TIME: Record<string, number> = {', `  ${id}: 40, // ${T}: npx tsx scripts/bossbot.ts ${id} ("insan paylı")\n`)(s)
+  s = intoTable('export const SOLVER_TIME: Record<string, number> = {', `  ${id}: 60, // ${T}: node scripts/kos.mjs scripts/solver-time.ts ${id}\n`)(s)
+  return intoTable('export const BOSS_TIME: Record<string, number> = {', `  ${id}: 40, // ${T}: node scripts/kos.mjs scripts/bossbot.ts ${id} ("insan paylı")\n`)(s)
 })
 if (!book) plan.edit('tests/sim.test.ts', 'plaka listesi', afterLine(`      ['${prev.name}', ${prev.plate}],`, `      [${q(name)}, ${plate}],\n`))
 
@@ -668,7 +668,7 @@ console.log(`
   çizim        game/art.ts CITY + buildLayers case · game/enemyDraw.ts KEEPSAKES · game/render.ts tezgâh s / simge z · game/terrainDraw.ts LOOK  → artist
   ses          game/music.ts SCALES (makam)${bump ? `\n  sürüm notu   components/Game.tsx RELEASE_NOTES.${id} + lib/ui.en.ts` : `\n  sürüm notu   bu sürümün ilk şehrinin RELEASE_NOTES satırına ${name} şehrini de yaz (aynı sürüm)`}
 ${book ? bookNotes() : ''}  görsel       node scripts/art/banners.cjs ${id} · node scripts/art/icons.cjs --og
-  madalya      npx tsx scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME
+  madalya      node scripts/kos.mjs scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME
 Denetim (saniyeler; TASLAK kaldıkça FAIL beklenir): npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts ${id}
 Kanıt (harita bitince): JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh ${id}
 Birden çok şehir: --toplu dalga.json (bir komut, .claude/skills/yeni-sehir "Paralel şehir dalgası")

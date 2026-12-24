@@ -47,7 +47,7 @@ const TAB_HINT: Record<Tab, string> = {
   colors: 'Üst ve alt rengini ayrı seç, hazır kombin dene ya da kendi rengini yap.',
   expr: 'Yüzündeki ifade.',
   stance: 'Beklerken duruşun ve koşu tarzın.',
-  dance: 'Bölüm bitince, B tuşuyla ya da oyunda şehrin adına dokununca oynadığın dans.',
+  dance: 'Dans tuşuna (B) ilk basışta ve bölüm bitince oynadığın dans. Her basış sıradaki dansa geçer.',
 }
 /** öğe listelerinin süzgeci: hepsi, cüzdanın yettiği (alınmamış), senin olanlar */
 type Show = 'all' | 'afford' | 'mine'
@@ -215,6 +215,7 @@ export default function Shop({
   onSaveOutfit,
   onWear,
   onBack,
+  onDance,
 }: {
   /** kılığı kurulan yolcu: sekmeyi değiştirmek oyundaki yolcuyu da değiştirir */
   hero: CharacterId
@@ -251,6 +252,8 @@ export default function Shop({
   onSaveOutfit: (hero: Hero, i: number, k: Kit | null) => void
   onWear: (hero: Hero, k: Kit) => void
   onBack: () => void
+  /** sahne dans ediyor: dans müziği çalar */
+  onDance: (on: boolean) => void
 }) {
   const t = useT()
   const lng = useLang()
@@ -293,6 +296,12 @@ export default function Shop({
   const [confirm, setConfirm] = useState<string | null>(null)
   const [drafts, setDrafts] = useState<Record<Hero, Kit>>(kits)
   const [mode, setMode] = useState<DemoMode>(tab === 'dance' ? 'dans' : 'dongu')
+  const danceRef = useRef(onDance)
+  useEffect(() => {
+    const play = danceRef.current
+    play(mode === 'dans')
+    return () => play(false)
+  }, [mode])
   const [compare, setCompare] = useState(false)
   const [collection, setCollection] = useState<OutfitSet | ColorPreset | 'mix' | null>(null)
   const listRef = useRef<HTMLDivElement>(null)

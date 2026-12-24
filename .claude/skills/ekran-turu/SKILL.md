@@ -30,6 +30,25 @@ PORT=3100 SIZE=dikey,yatay ONLY='=ana-menu,hesap,=mola,=sehir-karti' node script
 5. Oyunda en az bir dikey ve bir yatay telefonda iki parmakla yön, zıplama ve Dash'i dene. Parmağı düğmeler arasında kaydır, sonra dokunmayı iptal et. Zıplamadan hemen sonra (200 ms içinde) Mola'yı aç ve devam et. Menü, süre ve hedef birlikte okunmalı. Masaüstünde Tab, oklar, Enter, Esc ve yeniden atanmış tuşlarla aynı akışa bak.
 6. `prefers-reduced-motion` ile ana eylem, saldırı işareti ve seçili durum görünür kalmalı. Performans ölçümünü üretim derlemesinde, ekran turu ve çözücüler bittikten sonra `scripts/verify-perf.cjs` ile yap. Kare sürelerini, koşulan cihaz profilini ve açık kalan denetimleri kaydet.
 
+`taşma:0` tek başına yetmez (23 Aralık 2026): panelden sağa taşan düğmeler ve birbirine binen satırlar turu geçiyordu. Betik artık ezilen
+kutuyu ve kendisi taşan kabı da yakalar; yine de `--goster` görsellerini föy yapıp gözle bak. Yük altında "adım tamamlanamadı" diyen ekranı
+`ONLY='=ad'` ile yeniden koş, geçerse yük yüzündendir.
+
+## Oyna ve puanla (23 Aralık 2026, kullanıcı: "ekranda test et, puanla, tekrar oyna, kusursuz olana kadar")
+
+`npx tsx scripts/oyna.ts <şehir> <çıktı dizini>` çözücünün yolunu gerçek oyun döngüsünde, telefon boyunda baştan sona oynar ve 3 saniyede
+bir kareyi numaralı föylere dizer (şehir başına 2-3 dakika; yol önbelleği `verify-levels` ya da `verify-enemies` ile dolar).
+`--masaustu` geniş ekranı, `--ara=1` sık kareyi verir. Her föye bakıp şehri beş başlıkta 10 üzerinden puanla; 9'un altındaki başlık
+düzeltilir, düzeltilen şehir yeniden oynatılır:
+
+| Başlık | 10 puanın ölçütü |
+|---|---|
+| Yön | Her karede sıradaki adım (iniş yeri, kapı, tutamak) kadrajda ya da kenar işaretiyle belli |
+| Okunurluk | Yolcu, tehlike ve zemin manzaradan ayrılır; hiçbir kart ya da yazı yolcuyu ve yolu örtmez |
+| Çeşit | Parçalar kaplama, fikir ve ritimce birbirinden farklı; aynı süs üst üste gelmez |
+| Söz | Kart, bayrak ve kişi sözü durduğu yere uyar, yinelenmez, kesilmez |
+| İşçilik | Havada duran nesne, üst üste binen süs, boş ya da düz kalan yüzey yok |
+
 ## Node ile ölçüm ve sınırlar
 
 - İlgili kontrolleri [test tablosundan](../../../CLAUDE.md#hedefli-kontroller) seç. Şehir, boyut ve örnek sayısını kaydet.

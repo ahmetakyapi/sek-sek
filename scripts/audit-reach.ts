@@ -6,7 +6,7 @@
  * Menzil: dayanağın 3 karo yanı içinde ve en çok 4 karo yukarısı (zıplama + gövde boyu).
  * Gökyüzünde dayanaksız asılı duran şey, çözücü bir yol bulsa bile oyuncuya "ulaşılmaz" görünür: FAIL.
  *
- *   npx tsx scripts/audit-reach.ts [şehir]
+ *   node scripts/kos.mjs scripts/audit-reach.ts [şehir]
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'

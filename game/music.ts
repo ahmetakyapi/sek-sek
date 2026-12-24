@@ -1,4 +1,5 @@
 import type { CityKey } from './types'
+import { BPM } from './dances'
 
 /**
  * Besteli müzik: notalar burada veri olarak durur, sesi audio.ts çalar. DOM'suz, testlenebilir.
@@ -370,6 +371,26 @@ export const SCALES: Record<CityKey, Makam> = {
   kanazawa: { root: 59, steps: [0, 1, 5, 7, 8, 12, 13, 17] },
   // Dunhuang: a zhi-mode pentatonic with one sharpened passing tone, a pipa plucked in a cave (effects only)
   dunhuang: { root: 55, steps: [0, 2, 5, 6, 7, 9, 12, 14] },
+  // Naples: G minor with the flat second leaning on the root, a mandolin under a balcony (effects only)
+  napoli: { root: 55, steps: [0, 1, 3, 5, 7, 8, 11, 12] },
+  // Dublin: D mixolydian without the sixth, wide harp steps (effects only)
+  dublin: { root: 50, steps: [0, 2, 4, 5, 7, 10, 12, 14] },
+  // Valencia: A major with a flat sixth, a warm dolçaina colour (effects only)
+  valensiya: { root: 57, steps: [0, 2, 4, 5, 7, 8, 12, 14] },
+  // Los Angeles: E flat major pentatonic with a passing blue third, a slow evening groove (effects only)
+  losangeles: { root: 51, steps: [0, 2, 3, 4, 7, 9, 12, 14] },
+  // Panama: F major sixth chord tones over a wide octave, soft like marimba bars in wet air (effects only)
+  panama: { root: 53, steps: [0, 2, 4, 7, 9, 12, 14, 16] },
+  // Montreal: G major with a wide open top, like a rink organ heard from the street (effects only)
+  montreal: { root: 55, steps: [0, 4, 5, 7, 9, 12, 16, 17] },
+  // Chongqing: a shang-mode pentatonic, low and close, voices over a steaming pot (effects only)
+  chongqing: { root: 50, steps: [0, 2, 5, 7, 10, 12, 14, 17] },
+  // Yogyakarta: a pelog colour, half steps leaning on the root and the fifth, soft bronze (effects only)
+  yogyakarta: { root: 52, steps: [0, 1, 3, 7, 8, 12, 13, 15] },
+  // Tbilisi: E with stacked fourths and a neutral-sounding pair, three voices round a table (effects only)
+  tiflis: { root: 52, steps: [0, 2, 3, 5, 7, 9, 10, 14] },
+  // Kuala Lumpur: B flat with a flat second and a major third, a joget phrase in warm rain (effects only)
+  kualalumpur: { root: 58, steps: [0, 1, 4, 5, 7, 9, 12, 13] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────
@@ -740,6 +761,82 @@ function song(id: string, step: number, length: number, events: NoteEvent[], bar
   const byStep: NoteEvent[][] = Array.from({ length }, () => [])
   for (const e of events) byStep[e.at].push(e)
   return { id, step, length, events, byStep, bar, roots, swing, loop, echo }
+}
+
+/**
+ * Dans müziği (23 Aralık 2026, kullanıcı): yolcu dans tuşuyla dans ederken jeneriğin yerine geçer. Tempo dansların
+ * vuruşudur (dances.ts `BPM`), makam ve çalgılar jeneriğinki (Re minör, piyano, kanun, ney): aynı oyunun neşeli yüzü.
+ * Yumuşak dörtlük bas davul, kaşık gibi kenar vuruşu, off-beat piyano; ezgi önce kanunda, sonra neyde. Izgara on altılık.
+ */
+const DANCE_A = ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A']
+const DANCE_B = ['Bb', 'C', 'Dm', 'F', 'Gm', 'C', 'A', 'A']
+/** ezgi: ölçü başına [adım, süre, nota] */
+type Riff = [number, number, number][]
+const RIFF_A: Riff[] = [
+  [[0, 2, 74], [3, 1, 77], [4, 2, 79], [7, 1, 77], [8, 3, 81], [11, 1, 79], [12, 2, 77], [14, 2, 76]],
+  [[0, 3, 74], [4, 2, 77], [7, 1, 74], [10, 2, 72], [12, 3, 74]],
+  [[0, 2, 72], [3, 1, 76], [4, 2, 77], [7, 1, 76], [8, 3, 79], [11, 1, 77], [12, 2, 76], [14, 2, 72]],
+  [[0, 3, 74], [4, 2, 76], [7, 1, 74], [8, 5, 72]],
+  [[0, 2, 74], [3, 1, 77], [4, 2, 79], [7, 1, 77], [8, 3, 81], [11, 1, 82], [12, 2, 81], [14, 2, 79]],
+  [[0, 3, 77], [4, 2, 74], [7, 1, 77], [10, 2, 79], [12, 3, 77]],
+  [[0, 2, 74], [3, 1, 77], [4, 2, 79], [8, 2, 82], [11, 1, 81], [12, 3, 79]],
+  [[0, 3, 76], [4, 2, 73], [7, 1, 76], [8, 2, 79], [11, 1, 77], [12, 2, 76], [14, 2, 73]],
+]
+const RIFF_B: Riff[] = [
+  [[0, 6, 77], [6, 2, 76], [8, 6, 74]],
+  [[0, 6, 76], [6, 2, 74], [8, 6, 72]],
+  [[0, 4, 74], [4, 4, 77], [8, 7, 81]],
+  [[0, 6, 79], [6, 2, 77], [8, 6, 76]],
+  [[0, 6, 79], [6, 2, 81], [8, 6, 82]],
+  [[0, 6, 81], [6, 2, 79], [8, 6, 76]],
+  [[0, 4, 77], [4, 4, 76], [8, 7, 73]],
+  [[0, 3, 73], [3, 3, 76], [6, 2, 79], [8, 6, 81]],
+]
+function danceSong(): Song {
+  const BAR = 16
+  const ev: NoteEvent[] = []
+  const roots: number[] = []
+  const rand = rng('dans')
+  const human = () => 0.92 + rand() * 0.16
+  const names = [...DANCE_A, ...DANCE_A, ...DANCE_B, ...DANCE_B]
+  let prev: number[] | null = null
+  names.forEach((name, bar) => {
+    const at0 = bar * BAR
+    const add = (at: number, dur: number, inst: Inst, midi: number[], vol: number) => ev.push({ at: at0 + at, dur, inst, midi, vol: 0.55 * vol * human() })
+    const ch = CHORD[name]
+    const v: number[] = voiceLead(prev, ch.tones, 53, 74)
+    prev = v
+    const root = lift(ch.root)
+    roots.push(root)
+    const part = Math.floor(bar / 8)
+    const last = bar % 8 === 7
+    for (const b of [0, 4, 8, 12]) add(b, 1, 'kick', [], b % 8 ? 0.15 : 0.18)
+    // kaşık: ikide ve dörtte; ölçü sonunda küçük bir cevap
+    for (const b of [4, 12]) add(b, 1, 'rim', [], 0.075)
+    if (bar % 2) for (const b of [14, 15]) add(b, 1, 'rim', [], 0.034)
+    for (let s = 0; s < BAR; s++) if (s % 4) add(s, 1, 'hat', [], s % 4 === 2 ? 0.03 : 0.012)
+    if (last) for (const [b, n] of [[10, 12], [12, 7], [14, 0]]) add(b, 1, 'tom', [lift(root - 12) + n], 0.09)
+    // bas: kökte seken oktav, ölçü sonunda beşli
+    for (const [b, d, n, w] of [[0, 2, 0, 1], [3, 1, 0, 0.7], [6, 2, 12, 0.75], [8, 2, 0, 0.9], [11, 1, 0, 0.65], [14, 2, 7, 0.75]]) add(b, d, 'sub', [root + n], 0.15 * w)
+    if (part % 2) for (const b of [0, 3, 6, 10]) add(b, 2, 'keys', v, b ? 0.075 : 0.1)
+    else for (const b of [2, 6, 10, 14]) add(b, 1, 'keys', v, b % 8 === 2 ? 0.085 : 0.07)
+    add(0, BAR, 'pad', [v[0], v[2], v[3] ?? v[1]], 0.026)
+    if (bar % 8 === 0) add(0, 8, 'bell', [v[v.length - 1] + 12 < 74 ? v[v.length - 1] + 24 : v[v.length - 1] + 12], 0.05)
+    for (const [at, dur, n] of (part < 2 ? RIFF_A : RIFF_B)[bar % 8]) {
+      if (part < 2) add(at, dur, 'kanun', [n], 0.12)
+      else add(at, dur, 'ney', [n], 0.12)
+      // ikinci kez gelen ezgiye piyano alt sekizliden eşlik eder
+      if (part === 1 && at % 4 === 0) add(at, dur, 'keys', [n - 12], 0.05)
+    }
+    // neyin altında kanun boşlukları doldurur
+    if (part === 3) for (const b of [2, 7, 10, 15]) add(b, 1, 'kanun', [v[(b >> 1) % v.length] + 12], 0.06)
+  })
+  const step = 60 / BPM / 4
+  return song('dans', step, names.length * BAR, ev, BAR, roots, 0.12, 0, step * 3)
+}
+let danceCache: Song | null = null
+export function danceTheme(): Song {
+  return (danceCache ??= danceSong())
 }
 
 let titleCache: Song | null = null

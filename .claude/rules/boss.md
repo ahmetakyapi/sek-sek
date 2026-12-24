@@ -75,7 +75,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   "Yer çatlayınca sahanlığa çık ya da boşlukta dur!" / "When the ground cracks, climb the ledge or stand in the gaps!" ·
   "Işınlanacağı halkadan çekil, dalgayı atla!" / "Leave the ring it will land on, then hop the wave!" · öfke: "Yarı canda öfkelenir: …"/"At half health it rages: …".
   **Hangi şehir fikrine hangisi:** kalkan, zırh, kapı, cam, kubbe → `shield`; kalabalık, sürü, çırak, yavru, arı → `summon`; deprem, çökme, buz, zemin → `quake`; ışık, ayna, duman, tüy, kapı ışığı → `teleport`.
-  Geçici deneme (kayıt değişmeden): `MOVES=shield,quake FURY=summon TIER=3 HP=5 npx tsx scripts/bossbot.ts <şehir>` o şehrin boss'unu süreç içinde değiştirir.
+  Geçici deneme (kayıt değişmeden): `MOVES=shield,quake FURY=summon TIER=3 HP=5 node scripts/kos.mjs scripts/bossbot.ts <şehir>` o şehrin boss'unu süreç içinde değiştirir.
   Genel çizim `game/bossFx.ts` (`drawBossAura`: kalkan, plaka ve ışık bağı, öfke ışığı; mermi türleri `minion`, `quake`); sesler `bossFx:*` (davulsuz).
   Yaratıklar (`minion`) halkadan ilk 0,28 sn'de yerden toprak saçarak çıkar (ilk yaratıkta "Üstlerinden Atla!" yazısı) ve şehre özgü çizilir (`drawMinion`: Kopenhag kurşun asker, Sevilla mantar,
   Quebec kardan adam…; tabeladaki "çırak/yavru" sözüne uyar). Yeni `summon` boss'u kendi yaratığını `drawMinion`'a ekler, yoksa yumuşak top çizilir.
@@ -146,7 +146,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
     Kod: `BOSS` sabitleri (`lunge*`, `pull*`, `swipe*`, `crush*`), `bossPull` (sim `moveX` ile uygular: duvar/sahanlık sığınak), `bossZone` (savurma ve ısırık bölgesi, `touchBoss`
     öldürür; `swipeReach`/`swipeDouble` boyu ve çift savuruşu verir; ısırık `pull` hamlesinin `n` 1 evresi), `bossCues` (halka/şerit/bölge). Görünüm `bossFx.ts` (`drawBossCues`, `drawBossAura` rüzgâr çizgileri), ses `bossFx:lunge|pull|swipe|crush`.
-    Tasarım: `crush` en az 8 karoluk arena ister; `pull` ile `shield` aynı listede ≤ 3 hamleyle kullanılmaz (`BOSS_TIME`). Hızlı deneme: `MOVES=lunge,swipe FURY=crush TIER=3 HP=5 npx tsx scripts/bossbot.ts <şehir>`.
+    Tasarım: `crush` en az 8 karoluk arena ister; `pull` ile `shield` aynı listede ≤ 3 hamleyle kullanılmaz (`BOSS_TIME`). Hızlı deneme: `MOVES=lunge,swipe FURY=crush TIER=3 HP=5 node scripts/kos.mjs scripts/bossbot.ts <şehir>`.
     Kanıt `tests/boss.test.ts` "boss motoru" (tohum, torba, duyarlılık, işaret ≥ 0,6, her yeni hamlenin işaret/saldırı/yorgunluk izi).
   - **Omurga ve gövde (ortak katman, `bossDraw.ts` `paintBoss` + `paintBody`).** Şehir çizimleri değişmedi; gövde ara tuvale çizilir ve ince
     yatay şeritlerle ekrana basılır, şeritler tabandan tepeye artan kaydırılır: **omurga bükülmesi** (`Fx.a1` gövde, `a2` baş). İşarette hamleye
@@ -204,7 +204,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   0,45 sn (`BOSS.chainMin`); kademe 2-3'te yorgunluk en az 1,6 sn (`BOSS.tiredMin`). Öfke son iki canda (dört canlıda). Öfke işareti ve yorgunluğu kısaltmaz.
   Kaçışsız örüntü olmaz: aynı anda hem atlanması hem altından geçilmesi gereken iki şey, köşeye sıkıştıran tek hamle yok;
   her saldırının güvenli bir cevabı bulunur. `taunt` kademe davranışını da söyler ("duvardan sekip bir daha gelir").
-- Kanıt: `npx tsx scripts/bossbot.ts <şehir>` + `tests/boss.test.ts`. Dört bot da yenmeli: tam görüşlü bot ve zayıf oyuncu
+- Kanıt: `node scripts/kos.mjs scripts/bossbot.ts <şehir>` + `tests/boss.test.ts`. Dört bot da yenmeli: tam görüşlü bot ve zayıf oyuncu
   botu (güvenli cevap var), **insan paylı** bot ve zayıfı (`sight: 'telegraph'`: yalnız gösterilmiş işaretin sonucunu
   öngörür, yeni işarette ileri oynatma kesilir, kararı 0,15 sn geç uygular). Kademe 1'de insan paylı bot en çok iki kez
   düşer (test bekler); kademe 3'te birkaç düşüş beklenen şeydir.
@@ -215,7 +215,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
 ## CLAUDE.md'den taşınanlar (26 Kasım 2026)
 
-**Boss değiştirmek.** `game/boss.ts` (BOSSES: can, hareket sırası, hız; BOSS: süreler) → `npx tsx scripts/bossbot.ts <id>`
+**Boss değiştirmek.** `game/boss.ts` (BOSSES: can, hareket sırası, hız; BOSS: süreler) → `node scripts/kos.mjs scripts/bossbot.ts <id>`
 (bot ve zayıf oyuncu botu yenmeli). Çizimi `game/bossDraw.ts`. Kural her şehirde aynı kalsın: işaret → saldırı → yorgunluk → üstüne bas.
 Zorluk kademeyle gelir (yukarıdaki kademe tablosu).
 

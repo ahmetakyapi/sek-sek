@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { FLAG_MOMENTS, flagMoment } from '../game/flagMoments'
 import { LANE_MS, LANE_ORDER, laneMs, pickLane } from '../lib/messageLane'
 
 const css = readFileSync('app/globals.css', 'utf8')
@@ -36,5 +37,15 @@ describe('in-play message lane', () => {
 
   it('touch catch zones reach at least 70% of the height', () => {
     for (const m of touch.matchAll(/\.(zone|jumpZone) \{[^}]*height: (\d+)%/g)) expect(Number(m[2])).toBeGreaterThanOrEqual(70)
+  })
+})
+
+describe('flag lines', () => {
+  it('each line is said once, in the order of the parts, however many flags the city has', () => {
+    const lines = FLAG_MOMENTS.napoli
+    for (const flags of [3, lines.length, lines.length + 1, 17]) {
+      const said = Array.from({ length: flags }, (_, i) => flagMoment('napoli', i, flags)).filter((m) => m !== null)
+      expect(said, `${flags}`).toEqual(lines.slice(0, Math.min(flags, lines.length)))
+    }
   })
 })

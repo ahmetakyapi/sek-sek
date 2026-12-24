@@ -1,5 +1,5 @@
 import type { CityKey, GameEvent } from './types'
-import { SCALES, titleTheme, type Inst, type NoteEvent, type Song } from './music'
+import { SCALES, danceTheme, titleTheme, type Inst, type NoteEvent, type Song } from './music'
 import { CITY } from './art'
 import { Ambience, MENU_BED, bedOf, type Bed } from './ambience'
 
@@ -108,6 +108,12 @@ export function sfxName(e: GameEvent): string {
       return `valve:${e.up ? 'up' : 'down'}`
     case 'pillarFall':
       return `pillarFall:${e.rest ? 'bridge' : 'loose'}`
+    case 'ballThrow':
+      return e.tur === 'hokey' ? 'puckHit' : e.tur === 'bowling' ? 'ballRoll' : e.type
+    case 'ballScore':
+      return e.tur === 'bowling' ? 'pinHit' : e.tur === 'tenis' ? 'paddleHit' : e.type
+    case 'sekStep':
+      return `sekStep:${Math.min(e.step, 9)}`
     case 'stateGate':
       return `stateGate:${e.kind}`
     case 'memory':
@@ -598,6 +604,12 @@ export class Sound {
       if (n >= 8) this.chime(this.scaleNote(d + 7, 1), 0.015, now + 0.11, 0.7)
       return
     }
+    if (name.startsWith('sekStep:')) {
+      // sek sek: her kare gamda bir basamak yukarı, tebeşir hışırtısıyla
+      const n = Number(name.slice(8)) || 1
+      this.noise(0.05, 0.016, 1500 * vary, now, 0.8, 'lowpass')
+      return this.chime(this.scaleNote(n - 1, 1), 0.034, now, 0.35)
+    }
     switch (name) {
       case 'jump':
         // yumuşak bir "hop": kısa, yukarı kayan sinüs
@@ -838,6 +850,30 @@ export class Sound {
         this.noise(0.22, 0.034, 2600 * vary, now, 0.6, 'bandpass')
         ;[2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.045, now + 0.08 + i * 0.09, 0.45))
         return
+      case 'puckHit':
+        // sopa: kısa tok tahta ve kayan pak
+        this.tone(210 * vary, 0.07, 'sine', 0.05, -70, now)
+        return this.noise(0.3, 0.018, 900 * vary, now + 0.03, 0.5, 'lowpass')
+      case 'ballRoll':
+        this.tone(92 * vary, 0.16, 'sine', 0.045, -14, now)
+        return this.noise(0.6, 0.018, 260, now + 0.04, 0.5, 'lowpass')
+      case 'pinHit':
+        // lobut: iki yumuşak tahta tını ve makamdan bir nota
+        this.tone(430 * vary, 0.08, 'sine', 0.045, -110, now)
+        this.tone(330 * vary, 0.1, 'sine', 0.03, -80, now + 0.07)
+        return this.chime(this.scaleNote(4, 1), 0.034, now + 0.1, 0.4)
+      case 'paddleHit':
+        this.tone(560 * vary, 0.05, 'sine', 0.05, -160, now)
+        this.chime(this.scaleNote(2, 1), 0.036, now + 0.05, 0.35)
+        return this.chime(this.scaleNote(5, 1), 0.036, now + 0.13, 0.45)
+      case 'serve':
+        return this.tone(460 * vary, 0.05, 'sine', 0.032, -120, now)
+      case 'tableTick':
+        return this.tone(640 * vary, 0.04, 'sine', 0.024, -140, now)
+      case 'sekFoul':
+        // tur baştan: inen iki kısık nota, ceza değil
+        this.chime(this.scaleNote(3, 0), 0.03, now, 0.35)
+        return this.chime(this.scaleNote(0, 0), 0.03, now + 0.13, 0.5)
       case 'sportDone':
         // bütün hedefler vuruldu: kapı kayarken makamda çıkan dört nota
         ;[0, 2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.045, now + 0.35 + i * 0.12, i === 3 ? 1.1 : 0.5))
@@ -1082,14 +1118,32 @@ export class Sound {
     if (this.city !== city) this.intense = false
     this.city = city
     this.setBed(bedOf(CITY[city].weather))
-    this.play(titleTheme())
+    if (!this.dancing) this.play(titleTheme())
   }
 
   /** menülerin müziği: aynı jenerik (zaten çalıyorsa baştan başlamaz), boss katmanı söner */
   playTheme() {
     this.intense = false
     this.setBed(MENU_BED)
-    this.play(titleTheme())
+    if (!this.dancing) this.play(titleTheme())
+  }
+
+  /** yolcu dans ederken dans müziği çalar; bitince jenerik kaldığı ölçüden sürer */
+  setDance(on: boolean) {
+    if (on === this.dancing || (on && !this.song)) return
+    this.dancing = on
+    if (on) this.themeStep = this.stepIdx
+    this.play(on ? danceTheme() : titleTheme())
+    if (!on && this.song) this.stepIdx = Math.ceil(this.themeStep / this.song.bar) * this.song.bar
+  }
+  private dancing = false
+  private themeStep = 0
+  private danceAt = 0
+
+  /** dans müziğinin kulağa varan süresi (sn); çalmıyorsa null. Dansın adımı buna oturur (render.ts `danceSong`) */
+  get danceTime(): number | null {
+    if (!this.dancing || !this.ac || !this._musicOn || this.ac.state !== 'running') return null
+    return this.ac.currentTime - (this.ac.outputLatency || 0) - this.danceAt
   }
 
   private setBed(bed: Bed) {
@@ -1131,7 +1185,7 @@ export class Sound {
     this.fadeOutBus()
     const bus = this.ac.createGain()
     bus.gain.setValueAtTime(0.0001, this.ac.currentTime)
-    bus.gain.exponentialRampToValueAtTime(1, this.ac.currentTime + 0.6)
+    bus.gain.exponentialRampToValueAtTime(1, this.ac.currentTime + (this.dancing ? 0.1 : 0.6))
     bus.connect(this.musicGain)
     this.songBus = bus
     this.heat = 0
@@ -1140,6 +1194,7 @@ export class Sound {
     // şehre girişte kare kaçırtır; çalma 0,3 sn önden zamanlandığı için gecikme duyulmaz
     this.stepIdx = 0
     this.nextTime = this.ac.currentTime + 0.12
+    this.danceAt = this.nextTime
     if (this.timer === null) this.timer = window.setInterval(() => this.schedule(), 50)
   }
 
@@ -1180,6 +1235,7 @@ export class Sound {
     // müzik kapalıyken nota üretilmez (sessiz de çalmaz); açılınca kaldığı ölçüden sürer
     if (!this._musicOn) {
       this.nextTime = this.ac.currentTime + 0.12
+      this.danceAt = this.nextTime - this.stepIdx * song.step
       return
     }
     this.followSfx()
@@ -1194,7 +1250,7 @@ export class Sound {
       const t = this.nextTime + (i % 2 ? song.swing * song.step : 0)
       for (const e of song.byStep[i]) if (e.pass === undefined || e.pass === pass) this.voice(e, t, song.step)
       // dövüş katmanı ~3 sn'de kabarır, ~2 sn'de söner
-      this.heat = this.intense ? Math.min(1, this.heat + song.step / 3) : Math.max(0, this.heat - song.step / 2)
+      this.heat = this.intense && !this.dancing ? Math.min(1, this.heat + song.step / 3) : Math.max(0, this.heat - song.step / 2)
       if (this.heat > 0) this.battle(i, t, song)
       this.nextTime += song.step
       this.stepIdx++

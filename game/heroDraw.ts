@@ -83,6 +83,16 @@ export interface FrontPose {
   /** göğsün ve başın yatması (radyan, + sağa; baş ekrana göre) */
   roll: number
   head: number
+  /** omurganın yana kavsi (birim, + sağa: belde en çok, omuzda ve kalçada sıfır) ve etek ucunun geride kalması */
+  bend: number
+  hem: number
+  /** göğsün kendi çevresinde dönmesi (-1..1, + soldaki omuz öne) ve başın bakışı (-1 sola .. 1 sağa) */
+  twist: number
+  look: number
+  /** omuz silkme (birim, + yukarı) */
+  shrug: [number, number]
+  /** karşıya uzanan kolda omzun gövdeye toplanması (birim) */
+  inset: [number, number]
   arms: [Bones, Bones]
   legs: [Bones, Bones]
   /** kol gövdenin ardından geçer */
@@ -988,7 +998,8 @@ function drawLeg(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, t
   // bot önce: paça botun koncunun üstüne iner
   drawBoot(c, s, j.ex, j.ey, foot, near, front, yaw, side, ze)
   // eteğin önüne geçen uyluk kumaşın altından çıkar: kökü yarı yoldadır, kalçada yuvarlak leke kalmaz
-  const cut = capped ? 0.42 : 0
+  // önden: uyluğun kökü eteğin altında başlar, belin yanından pantolon köşesi çıkmaz
+  const cut = capped ? 0.42 : 0.2 * yaw + (fk ? 0.12 * fw : 0)
   const ox = j.ex - lx * 5.5
   const oy = j.ey - ly * 5.5
   if (fk && fw > 0.5) LB.jk = 0.6
@@ -1019,7 +1030,7 @@ function bezTail(c: CanvasRenderingContext2D, t: number, x0: number, y0: number,
 }
 
 /** uzvun ekseni: kök, boğum, uç ve oralardaki yön; `jk` boğumun yumuşaklığı (1 kavis, küçüldükçe köşe) (tek uzuv aynı anda çizilir, kare başına ayırma yok) */
-const LB = { x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, ux: 0, uy: 0, mx: 0, my: 0, vx: 0, vy: 0, h0: 0, h1: 0, jk: 1, yk: 0, ys: 0, yx: 0, yy: 0 }
+const LB = { x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, ux: 0, uy: 0, mx: 0, my: 0, vx: 0, vy: 0, h0: 0, h1: 0, jk: 1, yk: 0, ys: 0, yx: 0, yy: 0, top: 0, low: 0 }
 /**
  * Eksenin yanındaki kenar eğrisi (e: +1 / -1 yan; r0, r1, r2: kök, boğum, uç uzaklığı). `mode` 0 baştan uca, 1 uçtan başa (yol sürer),
  * 2 kökten `from` payı kadar aşağıda başlayan dış hat.
@@ -1120,7 +1131,20 @@ function limb(c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y
   rail(c, -1, r0, r1, r2, 2, cutM)
   // giysinin önünde duran uzuvda (taklada karına çekilen bacak) kök de hatlıdır
   if (capped) c.arc(x0, y0, r0, an + Math.PI, an + TAU)
-  if (crown && LB.yk < 0.5) {
+  if (LB.top) {
+    // dansta kalkan omuz: üst kenarın hattı omuz başını dönüp atkının altına girer, açıkta kesik uç kalmaz
+    const s0 = LB.top > 0 ? an - 1.35 * (1 - 2 * LB.yk) : an + Math.PI
+    const s1 = LB.top > 0 ? an : an + Math.PI + 1.35 * (1 - 2 * LB.yk)
+    c.moveTo(x0 + Math.cos(s0) * r0, y0 + Math.sin(s0) * r0)
+    c.arc(x0, y0, r0, s0, s1)
+  }
+  if (LB.low > 0) {
+    // koltuk altı: kalkan kolun alt kenarı omuz başını alttan dönüp gövdeye girer
+    const s0 = LB.top > 0 ? an + Math.PI : an
+    c.moveTo(x0 + Math.cos(s0) * r0, y0 + Math.sin(s0) * r0)
+    c.arc(x0, y0, r0, s0, s0 + LB.top * 1.1 * LB.low, LB.top < 0)
+  }
+  if (crown && !LB.top && LB.yk < 0.5) {
     // dönerken gövdenin dışında kalan omuz başı: hattı tepeden dış kenara iner
     const x = x0 + LB.uy * r0
     const y = y0 - LB.ux * r0
@@ -1323,14 +1347,18 @@ function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a
   LB.yy = sy - 5
   // hattın belirdiği yer: gövdenin üstünde kalan kenar koltuk altından başlar, dışarıda kalan kenar baştan
   const free = !!fk && fw > 0.5
-  const inner = free && under ? 0 : 0.42
+  // kalkan kolda koltuk altı gövdenin dışına taşar: alt kenarın hattı da kökten başlar
+  const inner = free && under ? 0 : 0.42 * (free ? smooth(clamp01((down + 0.35) / 0.8)) : 1)
   const crown = side > 0 && yaw > 0.2 && LB.yk < 0.5
   const outer = crown || free ? 0 : mix(0.36, 0.2, smooth(clamp01((yaw - 0.3) / 0.4)))
   // dansta dirsek köşelenir; gövdenin ardından ya da önünden karşıya geçen kolun omuz başı da hatlıdır
   const cap = free && LB.yk < 0.3 && (under || side * (j.kx - sx) < -4)
   if (free) LB.jk = 0.55
+  LB.top = free && !cap && LB.yk < 0.5 ? side : 0
+  LB.low = LB.top ? smooth(clamp01((0.25 - down) / 0.5)) : 0
   limb(c, sx, ry, j.kx, j.ky, j.ex, j.ey, 4.9 - 0.2 * yaw, (3.8 - 0.05 * yaw) * zk, (2.9 - 0.05 * yaw) * ze, coat, s.coatL, near ? s.coatS : LIMB_CORE, side < 0 ? inner : outer, side < 0 ? outer : inner, false, cap, crown)
   LB.jk = 1
+  LB.top = LB.low = 0
   if (s.pat && s.patC) sleevePattern(c, s.pat, s.patC, 4.9 - 0.2 * yaw, (3.8 - 0.05 * yaw) * zk, (2.9 - 0.05 * yaw) * ze)
   LB.yk = 0
   if (near && lod) {
@@ -1618,15 +1646,15 @@ function drawPattern(c: CanvasRenderingContext2D, pat: Pattern, col: string, x0:
   c.restore()
 }
 
-/** ceketin dış yolu (gövde dolgusu ve gövdeye düşen gölgelerin kırpması aynı yolu kullanır) */
+/** ceketin dış yolu: yandan sırt kürek kemiğinde yuvarlak, belde içeri çukur, göğüs önde; tahta gibi düz inmez (gövde dolgusu ve gövdeye düşen gölgelerin kırpması aynı yolu kullanır) */
 const TORSO: Morph = {
-  ops: 'MQQQQQQ',
-  side: [-8.5, -25, 0, -28.5, 8.5, -25, 12.8, -15, 9.8, 0.6, 10.9, 2.2, 10.2, 2.4, 0, 4, -10.4, 2, -11, 1, -10.2, -0.2, -11.8, -12, -8.5, -25],
-  front: [-9.4, -21.4, 0, -29.8, 9.4, -21.4, 7.6, -9.6, 9.8, 0, 10.8, 2, 10, 2.8, 0, 4.8, -10, 2.8, -10.8, 2, -9.8, 0, -7.6, -9.6, -9.4, -21.4],
+  ops: 'MQQQQQQQ',
+  side: [-8.5, -25, 0, -28.5, 8.5, -25, 12.8, -15, 9.8, 0.6, 10.9, 2.2, 10.2, 2.4, 0, 4, -10.4, 2, -11, 1, -10.2, -0.2, -8.7, -6.6, -10, -12.6, -11.5, -19.6, -8.5, -25],
+  front: [-9.4, -21.4, 0, -29.8, 9.4, -21.4, 7.6, -9.6, 9.8, 0, 10.8, 2, 10, 2.8, 0, 4.8, -10, 2.8, -10.8, 2, -9.8, 0, -8.7, -4.8, -8.6, -10.2, -8.5, -15.5, -9.4, -21.4],
 }
 /** göğüs dönünce yandan ön kenar, önden bütün omuz hattı kayar (etek ucu geride kalır) */
-const TORSO_TURN = [0, 0, 0.5, 0, 0.6, 0, 1, 0, 0.6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.4, 0, 0, 0]
-const TORSO_FRONT_TURN = [0.8, 0, 0.8, 0, 0.8, 0, 0.3, 0, -0.3, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.3, 0, 0.3, 0, 0.8, 0]
+const TORSO_TURN = [0, 0, 0.5, 0, 0.6, 0, 1, 0, 0.6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.2, 0, -0.2, 0, -0.2, 0, 0, 0]
+const TORSO_FRONT_TURN = [0.8, 0, 0.8, 0, 0.8, 0, 0.3, 0, -0.3, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.4, 0, -0.3, 0, 0, 0, 0.28, 0, 0.55, 0, 0.8, 0]
 const TORSO_LIFT = TORSO_TURN.map((v) => -v)
 const TORSO_FRONT_LIFT = TORSO_FRONT_TURN.map((v) => -v)
 const TORSO_M: Morph = { ...TORSO, lift: TORSO_LIFT }
@@ -1742,7 +1770,7 @@ function drawTorso(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   crease([2.6 + f * 0.4, -21.4, 1.4, -17, 3.2 + f * 0.3, -13.4], [7.2, -19.6, 5.4, -17.4, 5, -14.4], 0.75 * (1 - yaw), s.coatS)
   crease([-10, -4.4, -8.2, -3.2, -6.4, -4.2], [-9.4, -4, -7.8, -2.8, -6, -3.2], 0.8, s.coatS)
   // ışık ceketin ışığa bakan kenarını izler, bele inerken incelip kaybolur (önden o kenar kolun ardındadır)
-  if (yaw < 0.7) fine(c, x - 7.6, y - 23, x - 10.6, y - 13, x - 9.4, y - 3.4, 1.7 * (1 - yaw / 0.7), s.coatL)
+  if (yaw < 0.7) fine(c, x - 7.6, y - 23, x - 10.2, y - 14, x - 8.6, y - 5, 1.7 * (1 - yaw / 0.7), s.coatL)
 }
 
 // Aynı anda bir karakter boyanır. Kurdele her kare on yeni nokta ayırmasın.
@@ -4808,13 +4836,13 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const ch = opts.chain
   const armYaw = ch ? ch.ay * damp : yaw
   const hipYaw = ch ? ch.py * damp : yaw
-  const headTurn = FACE_MIN + (1 - FACE_MIN) * (ch ? ch.hy * damp : yaw)
   lit = flip !== (opts.sx ?? 1) < 0 ? -1 : 1
   const lean = (pose.lean ?? 0) * (1 - yaw)
   // önden poz (dans): gövdeninki `fw`, kolların ve bacakların ağırlığı kendi dönüşlerinden
   const fr = pose.front
   const fg = fr ? fr.w * damp : 0
   const fw = fg * yaw
+  const headTurn = FACE_MIN + (1 - FACE_MIN) * (ch ? ch.hy * damp : yaw) * (1 - Math.abs(fr?.look ?? 0) * fw)
   const bob = mix((pose.bob ?? 0) + (pose.ground ? groundBob(pose) : 0), fr?.hipY ?? 0, fw)
   // ağırlık (önden): dizi düz olan bacak yükü taşır, kalça onun üstüne kayar, omuzlar ters yana yatar. Oyundaki dönüşte tam önde
   // sıfırdır: aynalama o anda olur, gövde yana sıçramaz. Menüde ve portrede (dönüş zinciri yok) ağırlık hep hafifçe bir bacaktadır
@@ -4837,20 +4865,22 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const twist0 = pose.twist ?? 0
   const tw = twist0 * (1 - yaw)
   /** gövdenin kendi dönüşü: önden omuz hattı kalçanın tersine kayar */
-  const chest = twist0 * (1 - 0.4 * yaw) * (ch ? 1 - yaw : 1)
+  const chest = mix(twist0 * (1 - 0.4 * yaw) * (ch ? 1 - yaw : 1), fr?.twist ?? 0, fw)
   // uzak omuz dönüşün başında öne çıkar: üç çeyrekte kolun tamamı gövdenin önünden okunur
   const armFar = (1 - (1 - armYaw) * (1 - armYaw)) * YAW_ARM_FAR
   const armNear = -armYaw * YAW_ARM_NEAR
   const hipFar = hipYaw * YAW_HIP_FAR
   const hipNear = -hipYaw * YAW_HIP_NEAR
   const legMirror = !!ch && ch.pm && damp > 0.5
-  const headMirror = !!ch && ch.hm && damp > 0.5
+  const headMirror = (!!ch && ch.hm && damp > 0.5) || (fw > 0.5 && fr!.look < 0)
   // baş: gövde eğilince yüz ileriye bakmayı sürdürür (yürürken başın gecikmeli sallanışı pozun `head`inde)
   const nod = (-tilt * 0.45 + (pose.head ?? 0)) * (1 - headTurn)
   // omurga: gövde kalçayla omuz arasında bükülür (tek parça tahta gibi dönmez); eşya tutan imza hareketinde düz durur
-  const bend = (pose.bend ?? 0) * (1 - yaw * 0.7) * damp
-  const hem = (pose.hem ?? 0) * (1 - yaw)
+  const bend = mix((pose.bend ?? 0) * (1 - yaw * 0.7) * damp, fr?.bend ?? 0, fw)
+  const hem = mix((pose.hem ?? 0) * (1 - yaw), fr?.hem ?? 0, fw)
   const shoulder = spineShift(22, bend, 0)
+  const shrugFar = (fr?.shrug[0] ?? 0) * fw
+  const shrugNear = (fr?.shrug[1] ?? 0) * fw
   /** üst gövde kalçadan eğilir; bacaklar eğilmez */
   const upper = () => {
     c.translate(hipX, hipY)
@@ -4915,8 +4945,8 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   /** gövde bize dönünce iki kol da gövdenin önünde, saçın ve atkının ardındadır (iki yan eşit dursun); yakın kol tek anda geçer, kesik omuz görünmez */
   const fore = armYaw > 0.66
   const foreFar = clamp01((armYaw - 0.6) / 0.3)
-  const farArm = () => drawArm(c, s, tx - 4 + shoulder + armFar + twist(fa[0]) - tw * 2.4, sY + Math.abs(tw) * 0.4 + (1.4 - chest) * armYaw, fa[0], fa[1], false, armReach(pose, 0), pose.palm, armYaw, pose.hands, fr?.arms[0], fg * armYaw, !!fr?.under[0])
-  const nearArm = () => drawArm(c, s, tx + 4 + shoulder + armNear + twist(na[0]) + tw * 2.8, sY + (1.4 + chest) * armYaw, na[0], na[1], true, armReach(pose, 1), pose.palm, armYaw, pose.hands, fr?.arms[1], fg * armYaw, !!fr?.under[1])
+  const farArm = () => drawArm(c, s, tx - 4 + shoulder + armFar + twist(fa[0]) - tw * 2.4 - (fr?.inset[0] ?? 0) * fw, sY + Math.abs(tw) * 0.4 + (1.4 - chest) * armYaw - shrugFar, fa[0], fa[1], false, armReach(pose, 0), pose.palm, armYaw, pose.hands, fr?.arms[0], fg * armYaw, !!fr?.under[0])
+  const nearArm = () => drawArm(c, s, tx + 4 + shoulder + armNear + twist(na[0]) + tw * 2.8 + (fr?.inset[1] ?? 0) * fw, sY + (1.4 + chest) * armYaw - shrugNear, na[0], na[1], true, armReach(pose, 1), pose.palm, armYaw, pose.hands, fr?.arms[1], fg * armYaw, !!fr?.under[1])
   /** elleri arkada birleşen kollar önden gövdenin ardında kalır */
   const hidden = pose.hands === 'behind'
   /** uzak kol gövdenin kenarını dönüp öne geçer: göğsün üstünde dış kenardan içe doğru açılır (yarı saydam hayalet yok) */
@@ -4947,6 +4977,13 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const farLeg = () => drawLeg(c, s, hipX - 2.5 + hipFar, hipY, fl[0], fl[1], false, footOf(pose, 0), hipYaw, false, fr?.legs[0], fg * hipYaw)
   // önden: bize yakın olan bacak üstte
   const over = hipYaw > 0.6 && Math.sin(rad(fl[0])) + Math.sin(rad(fl[0] - fl[1])) > Math.sin(rad(nl[0])) + Math.sin(rad(nl[0] - nl[1]))
+  if (fw > 0) {
+    // dansta bacaklar açılır: iki uyluğun arasını kapatan ağ (eteğin altında boşluk kalmaz)
+    c.fillStyle = s.pants
+    c.beginPath()
+    c.ellipse(hipX, hipY + 2.4, 8 * fw, 5.6, 0, 0, TAU)
+    c.fill()
+  }
   if (!over) farLeg()
   drawLeg(c, s, hipX + 2 + hipNear, hipY, nl[0], nl[1], true, footOf(pose, 1), hipYaw, false, fr?.legs[1], fg * hipYaw)
   if (over) farLeg()
@@ -4987,7 +5024,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   if (s.silver) drawSilver(plain(), tx, ty, yaw)
   if (s.splat) drawSplats(body(), tx, ty)
   if (s.coatTail) drawCoatTail(plain(), s, tx, ty, opts.flow ?? (moving ? 1 : 0), nl[0], fl[0], yaw)
-  if (s.coatTail && nl[0] > 70 && !legMirror) {
+  if (s.coatTail && nl[0] > 92 && !legMirror) {
     // taklada karına çekilen yakın bacak eteğin önündedir (yoksa bacaklar paltonun içinde kaybolur)
     c.save()
     c.translate(hipX, hipY)
@@ -5235,6 +5272,8 @@ export function drawRearHead(c: CanvasRenderingContext2D, look: Look, kit0: Kit,
   }
   // öne ve şakağa takılan toka saçın arkasındadır: yalnız başın dışına taşan ucu görünür
   if (REAR_CLIPS.has(acc)) mirrored(() => drawHeadGear(c, c, s, acc, -1, 0, 1, turned, seat, seatF, an))
+  // başlık altındaki kabarık saç: tepesi başlığın içinde ezilir, iki yanda ve ensede yumuşak taşar
+  if (back === 'afro' && seat) blob(c, () => c.ellipse(0, 4.6, 23, 11.4, 0, 0, TAU), s.hair, { color: s.hairS, dx: -3.4, dy: -2.2 })
   c.save()
   if (seatF) {
     c.scale(-1, 1)
@@ -5254,7 +5293,7 @@ export function drawRearHead(c: CanvasRenderingContext2D, look: Look, kit0: Kit,
     c.closePath()
     c.clip()
   }
-  if (back === 'afro') drawHairBack(c, 'afro', heroHeadFront(0, 0), an, s, !!seat)
+  if (back === 'afro' && !seat) drawHairBack(c, 'afro', heroHeadFront(0, 0), an, s, false)
   const spec = REAR_HAIR[back]
   const [w, len, tips] = spec ?? [12.6, 12.5, 5]
   const buzz = front === 'buzz' && !spec
@@ -5288,6 +5327,19 @@ export function drawRearHead(c: CanvasRenderingContext2D, look: Look, kit0: Kit,
       c.bezierCurveTo(-w - 1, len - 5, -wide - 1.4, 6, -wide, 1)
       return
     }
+    if (!spec) {
+      // kısa ya da toplanmış saç: ense çizgisi yuvarlak ve temiz; sivri uçlar yüzün önündeki sakal gibi okunuyordu
+      const tidy = buzz || back !== 'none'
+      c.bezierCurveTo(wide + 0.4, 6.4, 13.8, 9.6, 9.8 + sw * 0.4, 11.4)
+      if (tidy) c.quadraticCurveTo(0, 15, -9.8 + sw * 0.4, 11.4)
+      else {
+        c.quadraticCurveTo(7.4 + sw, 14.2, 3.4 + sw * 0.6, 12.9)
+        c.quadraticCurveTo(0.6 + sw, 15.2, -3.4 + sw * 0.6, 12.9)
+        c.quadraticCurveTo(-6.6 + sw, 14.4, -9.8 + sw * 0.4, 11.4)
+      }
+      c.bezierCurveTo(-13.8, 9.6, -wide - 0.4, 6.4, -wide, 1)
+      return
+    }
     const y1 = len - up
     const wv = back === 'wavy' ? 3 : 0
     c.bezierCurveTo(wide + 0.8 + wv, len * 0.35, w + 1.4 - wv, len * 0.7, w + sw, y1 - 1.6)
@@ -5296,9 +5348,9 @@ export function drawRearHead(c: CanvasRenderingContext2D, look: Look, kit0: Kit,
     for (let i = 0; i < tips; i++) {
       const xr = w - i * step
       const drop = i % 2 ? 2.8 : 1
-      if (i) c.lineTo(xr + sw, y1 - (spec ? 5 : 2.2))
+      if (i) c.lineTo(xr + sw, y1 - 3)
       c.quadraticCurveTo(xr - step * 0.3 + sw, y1 + drop * 0.4, xr - step * 0.62 + sw * 1.3, y1 + drop + 1.2)
-      c.quadraticCurveTo(xr - step * 0.86 + sw, y1 + drop * 0.2 - 1, xr - step + sw, y1 - (i === tips - 1 ? 1.6 : spec ? 5 : 2.2))
+      c.quadraticCurveTo(xr - step * 0.86 + sw, y1 + drop * 0.2 - 1, xr - step + sw, y1 - (i === tips - 1 ? 1.6 : 3))
     }
     c.bezierCurveTo(-w - 1.4 + wv, len * 0.7, -wide - 0.8 - wv, len * 0.35, -wide, 1)
   }
@@ -5352,9 +5404,11 @@ export function drawRearHead(c: CanvasRenderingContext2D, look: Look, kit0: Kit,
   c.restore()
   if (seat && (back === 'bun' || back === 'buns')) {
     // başlığın altında topuz enseye iner
-    blob(c, () => c.ellipse(0, 8, 5.6, 5, 0, 0, TAU), s.hair, { color: s.hairS, dx: -1.6, dy: -1.1 })
-    fine(c, -4, 8, 0, 4, 4, 7.6, 0.9, s.hairS)
-    blob(c, () => c.ellipse(0, 3.6, 3.8, 1.3, 0, 0, TAU), '#e0566a')
+    // toka görünmez: topuzun ortasında pembe bir çizgi ağız gibi duruyordu; sarımı saçın kendi tonunda döner
+    blob(c, () => c.ellipse(0, 5.6, 7.4, 6.2, 0, 0, TAU), s.hair, { color: s.hairS, dx: -1.8, dy: -1.3 })
+    fine(c, -5.4, 6.8, -2, 0.6, 4.4, 3.4, 0.9, s.hairS)
+    fine(c, 5.2, 5.4, 3, 10.4, -2.8, 9, 0.9, s.hairS)
+    fine(c, -4.4 * lit, 3, -2 * lit, 0.8, 1.4 * lit, 1, 1.4, s.hairL)
   }
   mirrored(() => {
     // öndeki çizimin ortası göz hattının 1 birim önündedir

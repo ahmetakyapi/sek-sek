@@ -125,7 +125,7 @@ paths:
   yok. Yazılmış: dubrovnik, sevilla, krakov, hanoi, isfahan, dubai. Henüz çizilmemiş kopenhag, quebec, cartagena, valparaiso `PART_LOOKS`e
   eklenir (parça sırası `game/cities/<id>.ts` `chunks` sırası); yeni bir `PART_LOOKS` kaydı LOOK2'den (meydan yolu) ayırt edilir olmalı.
   Ölçüm (`terrain.cjs --olc`, 6 şehir): 0,76 -> 0,82 ms/hücre (+%8).
-- **Şehirler birbirine benzemesin (benzerlik denetimi).** `npx tsx scripts/audit-looks.ts` taş türü + örtü + palet uzaklığını (`game/groundLooks.ts`)
+- **Şehirler birbirine benzemesin (benzerlik denetimi).** `node scripts/kos.mjs scripts/audit-looks.ts` taş türü + örtü + palet uzaklığını (`game/groundLooks.ts`)
   en yakın çiftten sıralar; `tests/groundLooks.test.ts` çizilmiş şehirler arasında uzaklık < 17 olan çifti reddeder. Yeni şehrin `LOOK`u mevcut bir
   şehirle aynı taş ve örtüde ise paleti ya da taşı ayır.
 - **`geo` örtüsü (Nazca):** taş silmenin altında koyu cilalı çakıl kuşağı ve onu yaran tek açık çizgi (sarmal, zikzak, basamak; `nazcaLine`). Şerit ailesindendir; yosun ve ot almaz.
@@ -134,6 +134,8 @@ paths:
 - **Şian parçaları:** `thunder` örtüsü (siyah taşta bronz meander), `PartLook.eave` (çıkıntının altı saçak: `EAVES` gri, yeşil, sarı, bronz). Hâl taşları `SKINS.bronze` ile bronz çerçeve ve oymalı taş kapak olur; nöbet taşı `clay` (toprak asker).
 - **Kurulu yüzeyler (`Look.sheet`):** `rust` ve `panel` perçinli sac, `tile` havuz fayansı, `box` konteyner istifi, `truss` yörünge kirişi, `books` minik kitap rafı, `glyph` kaya resmi (taşı örtmez, üstüne kazınır), `glass` alev yansıyan cam (Bakü); Kanazawa: `twist` burgulu ahşap, `fish` buzlu balık kasası, `lattice` kafesli cephe, `namako` baklava sıva (yalnız 12. satırın üstü), `komo` hasırlı toprak duvar, `dojo` koyu tahta, `cast` düz beton (derinlik gölgesi hafif); Dunhuang: `rammed` dövme toprak, `yardang` rüzgâr oluğu, `dune` kumul (örtü `dune`), `fresco` boyalı pano, `scrolls` tomar rafı, `coffer` boyalı tavan (`CEILING_WALK`: yürünen alt kenar en parlak yer). Taş örgüsünün üstüne kaplanır, dünya konumundan türer (Houston, Uyuni). `brass` örtüsü pirinç şeritli kuşak, `mud` kuru çamur kabuğu.
 - **Hafıza ve yankı:** `glow` 0 iken gerçek ve sahte hafıza taşı birebir aynı çizilir; gösterirken gerçeğin gözü altın yanar, sahte saydamlaşıp gözünü kapar. Yankı plakasının arması havada durur, yankı siluetinin çevresinde halka vardır (`drawEchoHalo`). Oda: `lid` yatay yankı kapısının altı, `deep` parçanın son sütununa dek salon. Kum saati koyu madalyon içindedir; dünya durunca soğuk çerçeve ve havada asılı kum taneleri (`stillAir`), bitmeye yakın taneler düşer.
+  Yankı yönünü kapıda bir anda değil gövde ortasından dönerek değiştirir (`echoTurn`); baş aşağı çizimin başı zemine gömülünce kullanıcı onu yere giren
+  küçük yolcu sandı (23 Aralık 2026). Halka gövdenin ortasındadır, yankı ilk göründüğünde adı yazar ("Yankın: Seni Tekrarlar").
 - **İnce hava (tek satırlık `V`):** `mechDraw.ts` `thinAir`, uçları kıvrımlı yatay akım ve üstünde tüy; iki satır ve fazlası kehribar sütun kalır. Küçülen yolcunun arkasında `drawSmallLight` ışığı durur. Nöbet taşı `fire` (yanan ocak, sönükte duman).
 - **Parça başına eşya ve yüzey izi: `PART_PROPS` (18 Aralık 2026, kullanıcı: her ayrıntı farklı öğe ve doku taşısın).** `game/terrainProps.ts` yürünen kenara
   eşya (saksı, fener, sandık, varil, korkuluk, bank, çuval, taş yığını, kamış, saman balyası, kar/kum yığını, kâğıt fener, bolluk), duvar yüzüne afiş, bayrak, levha,
@@ -450,3 +452,6 @@ betiksiz çalışsın diye hazır dosyaya gider: `public/portreler/buyuk/<yolcu>
   bütün mekanikleri her durumuyla oyunun kendi çizicisinden basar. Yeni mekanik eklenince `CELLS` listesine de yazılır.
 - `indoor` bölümün içi (Afyon oteli: duvar, çini, büfe, sofralar, havlu) `game/spaDraw.ts`'te: durağan her parça `still` ile bir kez boyanır,
   arka tampona kopyalanır; yalnız buhar ve penceredeki bulut saatle yürür. Yeni yemek `DISHES`'e, sırası `BUFFET` / `TABLE`'a yazılır.
+- **`colourBatch` sırası (terrainDraw.ts):** renkler ilk kullanım sırasıyla doldurulur; zemin rengini desenden önce adlandır (`under(...)`), yoksa desen hücreden hücreye kaybolur.
+- **Forma (`sporDraw.ts` `CITY_KIT`):** spor sınavının rengi şehrin kimliğindense buraya yazılır (Los Angeles mor-altın); öbürleri addan seçilir.
+- **Boş önizleme karesi:** başka bir ajan dosya kaydederken geliştirme sunucusu sayfayı yeniler ve tuval 300 px'e döner. Şehirde hata aramadan önce kareyi yeniden çek.

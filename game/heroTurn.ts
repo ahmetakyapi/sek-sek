@@ -15,6 +15,8 @@ const CAPE = '#4656b0'
 const CAPE_S = '#2e3a80'
 /** yan çizimde ince duran sırt eşyaları: arkadan bakınca genişler */
 const WIDE_BACK: ReadonlySet<AccessoryId> = new Set(['sirtcanta', 'kamp', 'ayi', 'heybe', 'sepet', 'jet', 'okluk'])
+/** yan çizimde sırtın gerisinde duran tek parça eşyalar: ortaları sırtın ortasına gelsin diye kayma */
+const REACH: Partial<Record<AccessoryId, number>> = { hediye: 20.5, kizak: 17, camsirt: 18, narcanta: 20, termos: 19, bavul: 20, ucurtma: 20 }
 /** iki yanda simetrik duran eşyalar: yan çizim aynalanarak ikilenir */
 const PAIRED: ReadonlySet<AccessoryId> = new Set(['kanat'])
 
@@ -152,7 +154,7 @@ export function drawHeroRear(c: CanvasRenderingContext2D, look: Look, pose: Pose
     if (mirror) c.scale(-1, 1)
     c.scale(wide, 1)
     // genişleyen çanta yan çizimde sırtın gerisine taşar: ortası sırtın ortasına gelsin
-    c.translate(wide > 1 ? 13 : 9, 0)
+    c.translate((part === 'back' && REACH[back]) || (wide > 1 ? 13 : 9), 0)
     drawBackGear(c, look, kit, part, 0, ty, t, sw, flow, lift)
     c.restore()
   }

@@ -2,7 +2,7 @@
 import { DAILY_RULES, type DailyRule } from '@/lib/extras'
 
 /** Kural aileleri: Sinir Bozucu ekranında modlar bu başlıklar altında durur (kolaydan zora), renk aileyi söyler */
-export type RuleFamily = 'zemin' | 'gorus' | 'fizik' | 'baski' | 'karisim' | 'kural' | 'guc'
+export type RuleFamily = 'zemin' | 'gorus' | 'fizik' | 'baski' | 'karisim' | 'kural' | 'saat' | 'guc'
 
 export const FAMILIES: Record<RuleFamily, { name: string; tagline: string; color: string }> = {
   zemin: { name: 'Zemin', tagline: 'Ayağının altı güvenilmez', color: '#7fd3ff' },
@@ -11,12 +11,13 @@ export const FAMILIES: Record<RuleFamily, { name: string; tagline: string; color
   baski: { name: 'Baskı', tagline: 'Peşinde biri var ya da tek canın', color: '#ff7a7a' },
   karisim: { name: 'Karışım', tagline: 'Hepsi bir arada', color: '#ff9a6b' },
   kural: { name: 'Kurallar', tagline: 'Aynı şehir, başka oyun', color: '#a9b4ff' },
+  saat: { name: 'Saat ve Can', tagline: 'Neyi harcadığına dikkat et', color: '#f2b38a' },
   guc: { name: 'Güç', tagline: 'Bugün sana bir yetenek verildi', color: '#8fe3a6' },
 }
 
 /** Ekranda sıra: aileler kolaydan zora, her ailenin içi zorluğa göre (eşitse tanımdaki sıra). Günlük kuralın seçimi
  * `RULES` dizisinin sırasına bağlıdır, o dizi değişmez: sıralama yalnız gösterimdir. */
-export const FAMILY_ORDER: RuleFamily[] = ['kural', 'guc', 'zemin', 'gorus', 'fizik', 'baski', 'karisim']
+export const FAMILY_ORDER: RuleFamily[] = ['kural', 'saat', 'guc', 'zemin', 'gorus', 'fizik', 'baski', 'karisim']
 export function byHeat<R extends DailyRule>(list: readonly R[]): R[] {
   return [...list].sort((a, b) => RULE_ART[a].heat - RULE_ART[b].heat || list.indexOf(a) - list.indexOf(b))
 }
@@ -56,6 +57,13 @@ export const RULE_ART: Record<DailyRule, { family: RuleFamily; heat: 1 | 2 | 3 |
   kanatli: { family: 'guc', heat: 1 },
   hizlikosu: { family: 'guc', heat: 2 },
   suzulus: { family: 'guc', heat: 1 },
+  uccan: { family: 'saat', heat: 2 },
+  artan: { family: 'saat', heat: 2 },
+  gizliav: { family: 'saat', heat: 3 },
+  pahalidash: { family: 'saat', heat: 2 },
+  durma: { family: 'saat', heat: 3 },
+  inceip: { family: 'saat', heat: 4 },
+  dortnala: { family: 'saat', heat: 4 },
 }
 
 const HEART = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'
@@ -261,6 +269,61 @@ function glyph(rule: DailyRule) {
           <path d="M3 3l18 18" />
         </>
       )
+    case 'uccan':
+      // üç küçük kalp
+      return (
+        <>
+          <path d="M12 10.5s-3.6-2.2-3.6-5a2 2 0 0 1 3.6-1.3 2 2 0 0 1 3.6 1.3c0 2.8-3.6 5-3.6 5z" fill="currentColor" fillOpacity=".3" />
+          <path d="M6.6 20.5S3 18.3 3 15.5a2 2 0 0 1 3.6-1.3 2 2 0 0 1 3.6 1.3c0 2.8-3.6 5-3.6 5z" fill="currentColor" fillOpacity=".3" />
+          <path d="M17.4 20.5s-3.6-2.2-3.6-5a2 2 0 0 1 3.6-1.3 2 2 0 0 1 3.6 1.3c0 2.8-3.6 5-3.6 5z" />
+        </>
+      )
+    case 'artan':
+      // yükselen basamaklar
+      return <path d="M3 20h4.5v-4H12v-5h4.5V6H21M14.5 3.5H21V10" />
+    case 'gizliav':
+      // büyüteç içinde nazar gözü
+      return (
+        <>
+          <circle cx="10" cy="10" r="6.5" fill="currentColor" fillOpacity=".15" />
+          <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+          <path d="M15 15l6 6" />
+        </>
+      )
+    case 'pahalidash':
+      // hız çizgileri ve bozuk para
+      return (
+        <>
+          <path d="M2.5 8h5M2.5 12h3.5M2.5 16h5" />
+          <circle cx="15" cy="12" r="6.5" fill="currentColor" fillOpacity=".2" />
+          <path d="M13.2 9.8 15 8.6v7" />
+        </>
+      )
+    case 'durma':
+      // saat ve ayağın altındaki yol
+      return (
+        <>
+          <circle cx="12" cy="10" r="7" fill="currentColor" fillOpacity=".15" />
+          <path d="M12 6v4l3 2M4 21h4M10 21h4M16 21h4" />
+        </>
+      )
+    case 'inceip':
+      // gerilmiş ip ve üstünde kalp
+      return (
+        <>
+          <path d="M2.5 17q9.5 4 19 0M4 14v7M20 14v7" />
+          <path d="M12 14.5S6.5 11.2 6.5 7a3 3 0 0 1 5.5-1.8A3 3 0 0 1 17.5 7c0 4.2-5.5 7.5-5.5 7.5z" fill="currentColor" fillOpacity=".3" />
+        </>
+      )
+    case 'dortnala':
+      // çift ok ve saat
+      return (
+        <>
+          <path d="M3 5l5.5 5L3 15M9 5l5.5 5L9 15" />
+          <circle cx="17" cy="16.5" r="4.5" fill="currentColor" fillOpacity=".2" />
+          <path d="M17 14.2v2.4l1.6 1" />
+        </>
+      )
     case 'zaman':
       return <path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" />
     case 'dashsiz':
@@ -323,6 +386,11 @@ export function rulePerks(rule: DailyRule): Array<{ icon: DailyRule; text: strin
   if (v.ghostGround) out.push({ icon: 'hayalet', text: 'Sisli Zemin' })
   if (v.zoom) out.push({ icon: 'dar', text: 'Yakın Kamera' })
   if (v.quake) out.push({ icon: 'deprem', text: 'Sarsılan Kadraj' })
+  if (d.lives) out.push({ icon: 'uccan', text: '{n} Can', vars: { n: d.lives } })
+  if (d.deathStep) out.push({ icon: 'artan', text: 'Artan Ceza' })
+  if (d.dashCost) out.push({ icon: 'pahalidash', text: 'Dash +{n} sn', vars: { n: d.dashCost } })
+  if (d.idleClock) out.push({ icon: 'durma', text: 'Durunca Saat ×2' })
+  if (d.perSecret) out.push({ icon: 'gizliav', text: 'Eksik Gizli +{n} sn', vars: { n: d.perSecret } })
   if (d.perDeath) out.push({ icon: 'ceza', text: 'Düşüş +{n} sn', vars: { n: d.perDeath } })
   if (d.perMissing) out.push({ icon: 'hatira', text: 'Eksik Hatıra +{n} sn', vars: { n: d.perMissing } })
   return out

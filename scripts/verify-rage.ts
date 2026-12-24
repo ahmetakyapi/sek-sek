@@ -3,8 +3,8 @@
  * yetenek kuralları Kanatlı, Hızlı Koşu ve Süzülüş de (WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK). Bu modlar ve
  * onları içeren birleşimler (Kâbus, Son Nefes) yalnız SLIPPERY_OK / CRUMBLE_OK şehirlerinde açılır (lib/extras.ts).
  * Bu betik o şehirlerin çıkışına o fizikle varılabildiğini çözücüyle kanıtlar.
- * Kullanım: npx tsx scripts/verify-rage.ts <kaygan|coken|ay|firtina|agir|kisadash|afyok|kanatli|hizlikosu|suzulus> [şehir ...]   (biri FAIL ise çıkış kodu 1)
- *           npx tsx scripts/verify-rage.ts <kaygan|coken|ay|firtina|agir|kisadash|afyok|kanatli|hizlikosu|suzulus> --hepsi     (listeye bakmadan bütün şehirleri dener)
+ * Kullanım: node scripts/kos.mjs scripts/verify-rage.ts <kaygan|coken|ay|firtina|agir|kisadash|afyok|kanatli|hizlikosu|suzulus> [şehir ...]   (biri FAIL ise çıkış kodu 1)
+ *           node scripts/kos.mjs scripts/verify-rage.ts <kaygan|coken|ay|firtina|agir|kisadash|afyok|kanatli|hizlikosu|suzulus> --hepsi     (listeye bakmadan bütün şehirleri dener)
  */
 import { LEVELS } from '../game/levels'
 import { CRUMBLE_OK, FAST_RUN_OK, GLIDE_OK, HEAVY_OK, MOON_OK, NO_MERCY_OK, SHORT_DASH_OK, SLIPPERY_OK, STORM_OK, WING_ALWAYS_OK, ruleLevel } from '../lib/extras'

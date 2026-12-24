@@ -9,6 +9,8 @@ paths:
   - "scripts/solver-time.ts"
   - "scripts/verify-all.sh"
   - "scripts/kosucu.ts"
+  - "scripts/kos.mjs"
+  - "scripts/sira.mjs"
   - "scripts/tasarim-denetim.ts"
   - "scripts/benzerlik.ts"
   - "scripts/yavas-test.ts"
@@ -31,7 +33,7 @@ paths:
 | Ne değişti | Komut | Süre |
 |---|---|---|
 | Şehir haritası, metni, meydan yolu (yazarken, her turda) | `npx tsx scripts/sehir-hizli.ts <id ...>` | saniyeler |
-| Meydan yolu (yazarken) | `npx tsx scripts/verify-prelude.ts <id> --goster` | saniyeler |
+| Meydan yolu (yazarken) | `node scripts/kos.mjs scripts/verify-prelude.ts <id> --goster` | saniyeler |
 | Bir parça yazıldı (her parçadan hemen sonra) | `npx tsx scripts/sehir-hizli.ts <id> --parca <n>` (çözücü: tam + zayıf oyuncu) | saniyeler / dakika |
 | Harita bitti, kanıt | `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` | dakikalar |
 | Yalnız bir yanı (boss, toplananlar…) | `ADIMLAR=BOSS` / `ADIMLAR=REACH,ITEMS` ile aynı komut | daha kısa |
@@ -64,7 +66,7 @@ Doğrulanmış şehirlerde en yüksek çift 15 (Şırnak/Hakkari); Kathmandu'dan
 
 Yeni şehir yazılırken ağır doğrulama sondan önce tek tek parçalara bölünür; **önce her parça, en sonda bir kez `verify-all`**.
 `npx tsx scripts/sehir-hizli.ts <id> --parca <n>` hızlı adımları ve `n`. parçayı çözücüyle koşar (`--parca` tek başına: bütün parçalar);
-doğrudan `npx tsx scripts/verify-parca.ts <id> [n|hepsi] [--sure]`. Parça = `partStartsOf` (şehir dosyasındaki yol parçaları) + kapı ardındaki
+doğrudan `node scripts/kos.mjs scripts/verify-parca.ts <id> [n|hepsi] [--sure]`. Parça = `partStartsOf` (şehir dosyasındaki yol parçaları) + kapı ardındaki
 meydan yolu (çıkışta biter). **Sınır kuralı** (`scripts/parca.ts`): parça bayraktan bayrağa çözümlerin zinciridir; çözücü oyun başından
 gider, her çözüm ölünce doğulacak yerden (bayrak, varışındaki düğme/ayna/anahtar durumuyla) bir sonraki bayrağa dek koşar, parça sınırı
 sonraki parçanın ilk sütunundan önceki son bayraktır. Tek parça istenince önceki parçalar da yürünür (bayrakların taşıdığı bulmaca durumu
@@ -73,7 +75,7 @@ alçak, koşu %8 yavaş) ayrı yürünür. Tam harita çözümü yerine bayrak b
 zincirine ancak oyunun gerçekten koyduğu yerlerden (başlangıç, bayrak doğuşu) hizalanır; rastgele bir sütundan ayakta başlamak
 güvenilmez. Bölüm kuralları değişmez, yalnız harita parçalara bölünerek çözülür.
 
-**Altın süre**: `npx tsx scripts/solver-time.ts <id>` parçaları çözüp süreleri toplar (son satır yol parçaları toplamı ve meydan yolu dahil
+**Altın süre**: `node scripts/kos.mjs scripts/solver-time.ts <id>` parçaları çözüp süreleri toplar (son satır yol parçaları toplamı ve meydan yolu dahil
 toplam; Oaxaca/Floransa'da tam harita yakınsamaz); süre ilk bulunan yolundur, `--en-iyi` her bayraktan bayrağa en kısa yolu arar (dakikalar, çok daha kısa süre verir). `--tam` eski kip: bütün haritayı çıkışa dek çöz. Süre, bayrak doğuşundan bir sonraki bayrağa dek
 çözümlerin toplamıdır (doğuşta oyuncu durarak başlar, taşınan ivme sayılır değil): tam haritadaki süreden farklı olabilir, her şehirde aynı kural.
 Eski SOLVER_TIME değerleriyle birebir tutmaz (Oaxaca 127 kayıtlı, parça toplamı ilk yolda 144,7; Floransa 120 kayıtlı, 108,4): yeni şehirde
@@ -101,6 +103,20 @@ araya düşüyorsa). `AYRINTI=1` her çiftin açılım sayısını ve süresini 
   dizindeki başka dosyalar (çağıranın günlüğü) korunur.
 - `TIP=0`: tip denetimini atla (aynı ağaçta az önce koştuysan) · `YUK=0`: yük kapısını kapat · `KARE=1`: HIZLI kipte de tarayıcı adımları.
 - Düşman adımının çözücü yolu `$TMPDIR/seksek-yol` altında harita + fizik özetiyle önbelleklenir (koşular ve ajanlar arasında paylaşılır).
+
+## Tek koşucu ve makine sırası (`kos.mjs`, 23 Aralık 2026)
+
+Beş şehir ajanı 4 çekirdekte yükü 18'e çıkardı: 16 sn'lik iş 75 sn sürdü, 1818 komutun 59'u 120 sn'yi aştı, 22'si süre sınırında kesildi, 56
+önizleme boş geldi. Neden: ajanların elle başlattığı çözücüler hiçbir sıraya girmiyordu.
+
+- **Çözücü ya da simülasyon koşan her betik** (geçici deneme betikleri dahil): `node scripts/kos.mjs [--sure=sn] <betik.ts> …` ya da `-e "kod"`.
+  esbuild ile tek dosyaya derler (23 Aralık ölçümü: aynı arama 7,5 → 5,5 sn, Bursa LEVELS 16,8 → 14,6 sn işlemci; tsx her işleve ad sarmalayıcısı koyar) ve makine genelinde yer
+  bekler (`scripts/sira.mjs`: çekirdek başına bir iş, uzun adımlar dörtte birini kısalara bırakır). `verify-all`, `sehir-hizli`, `test:degisen` bunu kendisi kullanır.
+- **Süre sınırını `--sure` ile ver, `timeout` ile değil:** sırada beklenen süre sayılmaz. 124 = süre doldu. `ADIM_SURE` de böyle sayılır.
+- 1 dakikayı aşacak iş baştan `run_in_background` ile koşar; ön planda bekletip 120 sn'de düşürme. Aynı komutta art arda uzun iş dizme.
+- **Önizleme:** `node scripts/preview.cjs <id> '12,18;80,10;boss' çıktı.png` bütün yerleri tek tarayıcıda çeker, yan yana koyar (4 kare ~35 sn). Kare boşsa
+  çıkış kodu 3. Kare başına ayrı komut koşma.
+- `SIRA=0` sırayı kapatır (testler). Ölen sürecin yeri kendiliğinden boşalır.
 
 ## Makine payı (kosucu)
 

@@ -7,9 +7,12 @@
  *
  * yer:  start (varsayılan) · arrival (meydan yolunun başı) · arrival:+20 (varıştan 20 karo ileri)
  *       boss (arena, boss uyanmış) · x,y (karo koordinatı) · npc:2 (üçüncü kişinin yanı, diyalog açık)
+ *       birden çok yer tek açılışta: '150,12;300,12;boss' → çıktı-1.png, çıktı-2.png… ve hepsi yan yana çıktı.png (her yer için tarayıcı
+ *       yeniden açılmaz: çok daha hızlı, hep bunu kullan)
+ * Kare boş kalırsa çıkış kodu 3. Tarayıcı sayısı makine genelinde sınırlıdır (scripts/sira.mjs).
  * seçenekler: --telefon (iPhone yatay) · --dikey (telefon dikey) · --memo · --lina · --teo · --defne · --ayaz · --lale (kilitli yolcular:
  *             kayda açacak kadar şehir yazılır) · --en · --bekle=ms · --port=3101 (verilmezse PORT, sonra 3101 ve 3100 denenir)
- *             --temel (zayıf cihaz kademesi: düz karakter, keskin arka plan; varsayılan zengin kademe, `?zengin`)
+ *             --ters (yolcu baş aşağı, tavana basar; y tavanın altındaki ilk boş karo) · --temel (zayıf cihaz kademesi: düz karakter, keskin arka plan; varsayılan zengin kademe, `?zengin`)
  */
 const { chromium, devices } = require('playwright')
 
@@ -35,9 +38,9 @@ const findPort = async () => {
 }
 /** defterler ve şehirleri, defterdeki sırayla (game/levels.ts WORLD_BOOKS); önizlenen şehre kadarkiler kayda bitmiş yazılır */
 const BOOKS = {
-  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih', 'pisa', 'nurnberg', 'cenevre'],
-  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz', 'houston', 'uyuni', 'nazca'],
-  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap', 'baku', 'sian', 'kanazawa', 'dunhuang'],
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih', 'pisa', 'nurnberg', 'cenevre', 'napoli', 'dublin', 'valensiya'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz', 'houston', 'uyuni', 'nazca', 'losangeles', 'panama', 'montreal'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap', 'baku', 'sian', 'kanazawa', 'dunhuang', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur'],
 }
 const BOOK_EN = { 'Avrupa Defteri': 'Europe Book', 'Amerika Defteri': 'Americas Book', 'Asya Defteri': 'Asia Book' }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))
@@ -56,6 +59,8 @@ const GUEST = {
 
 ;(async () => {
   const port = await findPort()
+  const { takeSlot } = await import('./sira.mjs')
+  await takeSlot('tarayici')
   const b = await chromium.launch()
   const opt = has('telefon') ? devices['iPhone 13 landscape'] : has('dikey') ? devices['iPhone 13'] : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
   const ctx = await b.newContext(opt)
@@ -84,21 +89,6 @@ const GUEST = {
   await tap(pg.getByRole('button', { name: /^(Başla|Start)$/ }))
   await pg.waitForTimeout(1200)
   hot = false
-  // ?debug ile window.__mk.world() oyunun dünyasını verir
-  await pg.evaluate((where) => {
-    const w = window.__mk.world()
-    const p = w.player
-    const put = (x, y) => { p.x = x; p.y = y; w.spawn = { x, y } }
-    if (where.startsWith('arrival')) put(w.arrival.x + Number(where.split(':')[1] || 0) * 16, w.arrival.y)
-    else if (where === 'boss') put(w.boss.min + 40, w.boss.floor - 14)
-    else if (where.startsWith('npc')) { const n = w.npcs[Number(where.split(':')[1] || 0)]; put(n.x - 20, n.y + 2) }
-    else if (where.includes(',')) { const [x, y] = where.split(',').map(Number); put(x * 16, y * 16 - 14) }
-    // kamera yerine kesilir; yoksa uzun şehirde kare, kamera yoldayken çekilir (Houston)
-    const r = window.__mk.renderer()
-    if (where !== 'start') r.cutCamera(w, 0)
-    r.cutFade = 0
-  }, where)
-  await pg.waitForTimeout(Number(val('bekle', where === 'boss' ? 4200 : 1500)))
   // Başsız tarayıcıda zengin kademenin oyun tuvali ekran görüntüsüne boş (koyu) düşüyor, tuvalin içeriği ise sağlam
   // (5 Aralık 2026). Tuvalin o anki karesi aynı yere bir görüntü olarak konur; HUD ve balonlar DOM'da üstünde kalır.
   // The copy is sometimes blank although the canvas is fine (18 Dec 2026): check the copied image's pixels, retry if flat.
@@ -135,14 +125,46 @@ const GUEST = {
       }
       return max - min > 30
     }, !has('temel'))
-  let ok = await copy()
-  for (let k = 0; k < 5 && !ok; k++) {
-    if (k === 0) console.log('kare boş çıktı, bekleyip yeniden deneniyor')
-    await pg.waitForTimeout(800)
-    ok = await copy()
+  // ?debug ile window.__mk.world() oyunun dünyasını verir
+  const go = (where) => pg.evaluate(([where, ters]) => {
+    const w = window.__mk.world()
+    const p = w.player
+    const put = (x, y) => { p.x = x; p.y = y; w.spawn = { x, y } }
+    if (where.startsWith('arrival')) put(w.arrival.x + Number(where.split(':')[1] || 0) * 16, w.arrival.y)
+    else if (where === 'boss') put(w.boss.min + 40, w.boss.floor - 14)
+    else if (where.startsWith('npc')) { const n = w.npcs[Number(where.split(':')[1] || 0)]; put(n.x - 20, n.y + 2) }
+    else if (where.includes(',')) { const [x, y] = where.split(',').map(Number); put(x * 16, ters ? y * 16 : y * 16 - 14); p.inv = ters }
+    // kamera yerine kesilir; yoksa uzun şehirde kare, kamera yoldayken çekilir (Houston)
+    const r = window.__mk.renderer()
+    if (where !== 'start') r.cutCamera(w, 0)
+    r.cutFade = 0
+  }, [where, has('ters')])
+  const places = where.split(';').map((x) => x.trim()).filter(Boolean)
+  const files = places.map((_, i) => (places.length > 1 ? out.replace(/\.png$/, '') + `-${i + 1}.png` : out))
+  let blank = 0
+  for (const [i, place] of places.entries()) {
+    // yoğun makinede oyun geç çizer: ilk yerde uzun beklenir; kare boşsa yer yeniden verilir
+    await go(place)
+    await pg.waitForTimeout(Number(val('bekle', place === 'boss' ? 4200 : 1500)))
+    let ok = await copy()
+    for (const until = Date.now() + 40000; !ok && Date.now() < until; ) {
+      await pg.waitForTimeout(1500)
+      ok = await copy()
+    }
+    if (!ok) blank++, console.log(`UYARI: kare boş kaldı (${place})`)
+    await pg.screenshot({ path: files[i] })
+    console.log(files[i])
   }
-  if (!ok) console.log('UYARI: kare hâlâ boş (sunucu derliyor olabilir; bir kez daha çalıştır)')
-  await pg.screenshot({ path: out })
-  console.log(out)
+  if (places.length > 1) {
+    const { readFileSync } = require('node:fs')
+    const { width, height } = opt.viewport
+    const cols = places.length > 4 ? 3 : 2
+    const cell = Math.round(1680 / cols)
+    const sheet = await ctx.browser().newPage({ viewport: { width: cell * cols, height: Math.round((cell * height) / width) * Math.ceil(places.length / cols) } })
+    await sheet.setContent(`<style>*{margin:0}body{display:grid;grid-template-columns:repeat(${cols},1fr)}img{width:100%;display:block}</style>` + files.map((f) => `<img src="data:image/png;base64,${readFileSync(f, 'base64')}">`).join(''))
+    await sheet.screenshot({ path: out })
+    console.log(out)
+  }
+  if (blank) process.exitCode = 3
   await b.close()
 })()

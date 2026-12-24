@@ -2732,6 +2732,9 @@ function faceNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
       // yeni yıl gözlüğü: altın çerçeveli iki yuvarlak cam, camlarda "2" ve "7"; cam pırıltılı
       const r1 = 4.8
       const r2 = Math.max(2.6, farR(4.8))
+      // sola bakan yolcuda çizim aynalıdır: rakamlar geri çevrilir ve yer değiştirir, yıl hep düz okunur
+      const m = c.getTransform?.()
+      const dir = m && m.a * m.d - m.b * m.c < 0 ? -1 : 1
       const lens = (a: number, r: number, rx: number, digit: number[]) => {
         blob(c, () => g.ell(a, -0.4, rx, r), 'rgba(196,226,250,0.5)', { color: 'rgba(120,170,210,0.35)', dx: -1, dy: -0.8 })
         c.beginPath()
@@ -2741,15 +2744,15 @@ function faceNew(c: CanvasRenderingContext2D, id: AccessoryId, H: HeadFrame, an:
         c.lineWidth = 1.5 * g.k
         c.stroke()
         const sx = rx / r1
-        g.st(digit.map((v, i) => (i % 2 ? -0.4 + v * 0.95 : a + v * sx * 0.95)), 0.9, '#c8303a', false)
+        g.st(digit.map((v, i) => (i % 2 ? -0.4 + v * 0.95 : a + dir * v * sx * 0.95)), 0.9, '#c8303a', false)
       }
       const two = [-2, -2.2, -0.6, -3, 1.2, -2, 1, -0.4, -2, 2, 2, 2]
       const seven = [-2, -2.4, 2, -2.4, 0.2, 2.6]
       g.st([near + r1, -0.6, (near + far) / 2, -1.6, far - r2, -0.6], 0.9, '#e8b83a')
       g.st([near - r1, -0.8, near - r1 - (P ? 7 : 3.4), -1.4], 1.1, '#e8b83a')
       if (!P) g.st([far + r2, -0.8, far + r2 + 3, -1.4], 1.1, '#e8b83a')
-      lens(near, r1, r1, two)
-      lens(far, r2, r2, seven)
+      lens(near, r1, r1, dir > 0 ? two : seven)
+      lens(far, r2, r2, dir > 0 ? seven : two)
       const tw = 0.5 + 0.5 * Math.sin(an.t * 4)
       g.dot(near - 3.4, -3.6, 0.5 + tw * 0.3, '#fff6c8')
       g.dot(far + 2.6, 3, 0.4 + (1 - tw) * 0.3, '#fff6c8')

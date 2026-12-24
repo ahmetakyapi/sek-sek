@@ -22,16 +22,16 @@ Yöntem:
 4. Nerede çalışacağını seç:
    - **Meydan yolu** (bulmaca, nazar boncuğu): `game/finales/<id>.ts`. Yasak karakterler `C K $ D P E @ & Q G`,
      tam bir `!`. Düğmeler finale girerken sıfırlanır, bayrakla saklanır. Çözücü "aşağı" basmaz: inişi çatlak taşla (X) yap.
-     Doğrula: `npx tsx scripts/verify-prelude.ts <id> --goster` (saniyeler sürer, OK demeli).
+     Doğrula: `node scripts/kos.mjs scripts/verify-prelude.ts <id> --goster` (saniyeler sürer, OK demeli).
    - **Ana yol (yeni şehirler)**: `game/cities/<id>.ts`.
    - **Ana yol (eski şehirler)**: `scripts/art/newcities.py` ya da `scripts/art/sig.py`, sonra
      `python3 scripts/art/newcities.py && python3 scripts/art/sig.py && python3 scripts/art/sync.py`.
-   - **Boss** (hız, can, hareket sırası): `game/boss.ts`; doğrula: `npx tsx scripts/bossbot.ts <id>`.
+   - **Boss** (hız, can, hareket sırası): `game/boss.ts`; doğrula: `node scripts/kos.mjs scripts/bossbot.ts <id>`.
      Kuralı değiştirme: işaret → saldırı → yorgunluk → üstüne bas.
 5. Her tasarım turunda önce `npx tsx scripts/sehir-hizli.ts <id>` (saniyeler): ölçüt, metin, meydan yolu, baş payı, erişim,
    **tasarım** (bayrak yeri, ok hattı, dikenli çukur, çözücü yoğunluğu) ve **benzerlik** (başka şehrin dizilimi). Hata kalırken
    çözücüyü koşma; uyarıyı oku, gerekçesiz bırakma. Sonra kanıt: `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`
-   (makine ortak: `JOBS=2`; yalnız bir yanı değiştiysen `ADIMLAR=…`; ayrıntı `.claude/rules/dogrulama.md`).
+   (makine ortak: `JOBS=2`; kendi deneme betiklerin de `node scripts/kos.mjs [--sure=sn] <betik.ts>` ile, kareler tek komutta `preview.cjs <id> 'x,y;x,y;boss'`; yalnız bir yanı değiştiysen `ADIMLAR=…`; ayrıntı `.claude/rules/dogrulama.md`).
    `verify-all` altı adımın hepsini içerir: LEVELS OK (hatıra, bayrak, pul, nazar, çıkış) ve öbürleri ✓ olmadan iş bitmez, ama aynı adımı
    ayrıca tek başına koşma ve geçeni yineleme. FAIL olursa yalnız düzeltmenin dokunduğu adımları `ADIMLAR=…` ile koş. Bir hedef
    bulunamıyorsa hedefli tura güvenme: haritayı sadeleştir. Kanıt geçince harita donar; yeni fikir raporun sonuna yazılır.

@@ -1,6 +1,6 @@
 /**
  * Ground look similarity audit: compares every city's own ground identity (stone kind, surface cover, palette) and lists the closest pairs.
- *   npx tsx scripts/audit-looks.ts [--top=20] [--max=<distance>]
+ *   node scripts/kos.mjs scripts/audit-looks.ts [--top=20] [--max=<distance>]
  * Distance is 0 for two cities with the same stone kind and cover and the same palette; a different stone kind or cover adds a fixed step,
  * so only same-material pairs with near palettes come out on top. Exit code 1 when a pair is closer than --max (default 0, off).
  */

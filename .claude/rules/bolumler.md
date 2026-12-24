@@ -57,10 +57,10 @@ Yeni şehirlerin ana yolu `game/cities/<id>.ts`, meydan yolu `game/finales/<id>.
 ## Çalışma döngüsü
 
 1. Haritayı yazdır, fikri yaz (dosya başına 2–4 satır yorum).
-2. `npx tsx scripts/verify-prelude.ts <id> --goster` (meydan yolu, saniyeler).
+2. `node scripts/kos.mjs scripts/verify-prelude.ts <id> --goster` (meydan yolu, saniyeler).
 3. `npx tsx scripts/sehir-hizli.ts <id>` temizlenince
    `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` (LEVELS, RESPAWN, BOSS, REACH, ITEMS, ENEMIES).
-4. ITEMS ve ENEMIES koşmadıysa `npx tsx scripts/audit-difficulty.ts <id>` (zayıf oyuncu; Kolay şehirde `--teknik` ile yürü+zıpla da geçmeli).
+4. ITEMS ve ENEMIES koşmadıysa `node scripts/kos.mjs scripts/audit-difficulty.ts <id>` (zayıf oyuncu; Kolay şehirde `--teknik` ile yürü+zıpla da geçmeli).
 5. `node scripts/preview.cjs <id> arrival` ile göz at (ortak dev sunucusu 3101).
 
 ## Çözücünün kör noktaları
@@ -74,7 +74,7 @@ Yeni şehirlerin ana yolu `game/cities/<id>.ts`, meydan yolu `game/finales/<id>.
 
 **Bölüm haritası değiştirmek.** Yeni şehir `game/cities/<id>.ts` içindedir; eski şehirler `scripts/art/newcities.py`, imza bölümleri `scripts/art/sig.py`.
 Değiştir → `python3 scripts/art/newcities.py && python3 scripts/art/sig.py && python3 scripts/art/sync.py` →
-`npx tsx scripts/verify-levels.ts <id>`. Eski şehirlerin ana haritası doğrudan `game/levels.ts` içinde.
+`node scripts/kos.mjs scripts/verify-levels.ts <id>`. Eski şehirlerin ana haritası doğrudan `game/levels.ts` içinde.
 
 **Yeni şehir.** İskeleti tek komutla `npx tsx scripts/new-city.ts <id>` yazar (aşağıdaki her kayıt, TASLAK değerlerle; `--kuru` önce gösterir). Elle sıra: `types.ts` CityKey → `game/cities/<id>.ts` (ana yol) → `art.ts` (CITY, buildLayers) → `enemyDraw.ts` (KEEPSAKES: hatıra çizimi; yeni tür varsa ENEMIES / FRIENDS) → `render.ts` (karo, tezgâh `s`,
 simge nesne `z`, NEXT_CITY) → `music.ts` SCALES → `levels.ts` LEVELS + DECOR_CYCLE → `content.en.ts` →
@@ -84,7 +84,7 @@ malzemesi) → `public/sehirler/<id>.webp` ve `assets/cities/<id>.png` (`node sc
 plaka listesi. "Bölüm ölçütleri"ndeki maddelerin hepsi sağlanmadan ve `npx tsx scripts/city-check.ts <id>` OK vermeden şehir eklenmiş sayılmaz (CI de koşar). Ayrıntılı yol: `.claude/skills/yeni-sehir`. Şehir sırası değişince (yeni şehir) `lib/storage.ts` MAP_VERSION artır ve eski sırayı ORDERS'a yaz; haritanın kendisi değişince hiçbir sayı artırılmaz (aşağıda "Harita sürümü").
 
 **Madalyalar.** Elle yazılmaz: `game/medals.ts` (çözücü süresi × 1,2 + insan paylı boss botu × 1,0, 1 Aralık 2026'dan beri; altın daha zor; gümüş × 1,3, bronz × 1,75;
-eskisinden uzun olmaz). Haritası ya da boss'u değişen şehirde `npx tsx scripts/solver-time.ts <şehir>` ve `bossbot` ile ölç,
+eskisinden uzun olmaz). Haritası ya da boss'u değişen şehirde `node scripts/kos.mjs scripts/solver-time.ts <şehir>` ve `bossbot` ile ölç,
 SOLVER_TIME / BOSS_TIME'a yaz (hile önleme testi de SOLVER_TIME'ı okur).
 
 **İkinci defter.** Rize, Artvin, Kars, Bitlis, Ağrı ve dönüş yolu Giresun, Tokat, Denizli, Zonguldak, Mersin, Karabük, Aydın, Balıkesir, Elazığ, Afyon, Bingöl (`FIRST_BOOK` = Rize'nin sırası; defter Bingöl'ün yüzen adalarında biter). Bayburt ilk kez bitince final
@@ -92,8 +92,8 @@ sahnesi (`Ending`) açılır, sonundaki "İkinci Defteri Aç" Rize'yi yükler. F
 şehriyle kalır (ikinci defterin aynası doğrulanmadı). Biten en ileri şehrin ardındaki her zaman açıktır (`normalizeSave`):
 yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter eklenirse aynı kalıp.
 
-**Meydan yolu değiştirmek.** `game/finales/<id>.ts` → `npx tsx scripts/verify-prelude.ts <id> --goster` (OK demeli) →
-`npx tsx scripts/verify-levels.ts <id>`. Yasak karakterler: `C K $ D P E @ & Q G`; tam bir `!` olmalı.
+**Meydan yolu değiştirmek.** `game/finales/<id>.ts` → `node scripts/kos.mjs scripts/verify-prelude.ts <id> --goster` (OK demeli) →
+`node scripts/kos.mjs scripts/verify-levels.ts <id>`. Yasak karakterler: `C K $ D P E @ & Q G`; tam bir `!` olmalı.
 
 ## Tasarım tuzakları (öğrenilmiş)
 
@@ -510,14 +510,58 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
     Havadaki kutup kapısı ikinci alanın ilk sütununda durur (bir sütun önce olursa yolcu eski taşa çekilir). Yanıltıcı kapının gerisinde rengi geri veren kapı olsun, yoksa kapandır.
     Tavan mıknatısının hemen altına ritim kalkanı koyma: asılı yolcunun üstüne kapanmaz, bulmaca atlanır (Cenevre).
   - `á` **yankı plakası**, `Á` **yankı kapısı:** plakada ne kadar durulursa kapı **2,4 sn sonra o kadar** açık kalır. Kapı en yakın plakaya bağlanır. Plakadan kapıya yol **1,2-2,2 sn** (12-20 karo düz koşu, arada bir engel) olsun; gereken bekleme 0,8-2 sn.
-    Bekleme kendiliğinden zorunlu olmaz: kapıya yaslanıp bekleyen de geçer. "Önce bekle sonra koş" isteniyorsa kapının önü çukur kıyısı olsun, durulacak yer kalmasın (Pisa). Plakadan sonra geniş düz zemin çözücüyü patlatır: hemen ardına çukur ya da kapı koy. İki plaka-iki kapı: ilkinin yankısı çalarken ikincisine basılır. Kapı tepeye dek (üstüne `#`), içinde biri varken kapanmaz. Büyük ve düz yolcu ister.
+    Bekleme kendiliğinden zorunlu olmaz: kapıya yaslanıp bekleyen de geçer. "Önce bekle sonra koş" isteniyorsa kapının önü çukur kıyısı olsun, durulacak yer kalmasın (Pisa). Plakadan sonra geniş düz zemin çözücüyü patlatır: hemen ardına çukur ya da kapı koy. İki plaka-iki kapı: ilkinin yankısı çalarken ikincisine basılır. Kapı tepeye dek (üstüne `#`), içinde biri varken kapanmaz. `Á` vagon ve platform hattında durak sayılmaz: soluna `|` koy. Büyük ve düz yolcu ister.
   - `õ` **çözülen köprü** (`game/duzenek.ts` ROPE_BRIDGE): basılan uçtan 0,4 sn sonra 84 px/sn ile kopar (koşu 100), boşalınca 2,5 sn'de yeniden örülür. Üstünde durulacak iş (plaka, kişi, tabela) koyma; altı geri dönüşlü ya da öldürücü olsun.
   - `°` **jimnastik çubuğu** (BAR): havada 20 px yakınından geçen tutunur, 1,1 sn'de bir döner, zıplayınca teğet yönünde 360 px/sn çıkar. Tek çubuk 11, üç çubuk 21 karoluk uçurumu geçirir (çözücü testi). Çevresinde 2 karo boşluk bırak: taşa değen elinden kayar.
   - `ù Ù ÿ` **havuz**, `ý Ý` **vana** (POOLS): vana en yakın havuzun suyunu değiştirir (`Ý` dolu başlar), `ÿ` şamandıra suyla taşınır; seviye bayrakta saklanır. Her iki seviyeden de çıkış yolu olsun.
   - `þ` **devrilen sütun** (PILLARS, 2-12 karo): dash ile gidilen yöne devrilir, ucu karşı kıyıya oturursa kalıcı köprü olur, yoksa 2 sn'de doğrulur. Boyu = uçurumun genişliği + 1. Ters yanından devrilince de geri dönülebilmeli.
   - `å` **top**, `ã Ã` **pota** (sabit, raylı), `Å` **tabela**, `Ð` **spor kapısı** (`game/spor.ts`): top elindeyken dash tuşu atar (`BASKET`; zıplamanın tepesinden daha uzağa). Hepsi en yakın tabelaya bağlanır; bütün potalar vurulunca kapı kalıcı açılır.
     Yerden 3 satır yükseğe 5 sütundan girer. Elinde top olan dash atamaz: sınavın içinde dash gerektiren yol koyma. Kapı tepeye dek kapalı olsun. Yeni spor türü `TURLER` (fizik) ve `sporDraw.ts` `LOOKS` (çizim) kaydına girer.
-  - Bu beşinin ilk karşılaşma kartı (`game/tips.ts`) ilk kullanan şehirle birlikte eklenir: haritada olmayan mekaniğin kartı testten geçmez.
+  - **Öteki sporlar** (aynı dosya). Her parça **kendi türünün** en yakın tabelasına, `Ð` ve `ķ` en yakın tabelaya bağlanır. Kaçan top ve bozulan tur yalnız zaman alır; tamamlanan sayı ölünce de kalır. Eksik parçayı `sporProblem` söyler (`sehir-hizli.ts` tasarım adımı).
+    Aşağıdaki kesitler çözücüyle tam ve zayıf oyuncuda, aynasında ve `verify-enemies` botuyla geçti; her birinde `Ð` sütunu tepeye dek çıkar.
+    `ķ` **gezen engel** (ENGEL): yalnız topu keser, yolcuyu durdurmaz; bowlingde halatlı takoz, hokeyde kaleci. Yazıldığı yerden başlar, satırında iki `|` ya da sütununda iki `:` arasında gezer; dikey yolu üç dört satır yap (ikiden azı hep kapatır).
+    Dikey engel yerde giden topu ancak **alt `:` oyun satırının bir altındaysa** keser: kulvarı yükselt, `:` kulvarın alnına gelsin (Kuala Lumpur 3. parça) ya da buzlu zeminin altına koy (Montreal). Aşağıdaki kesitlerde alt ray oyun satırındadır:
+    kaleci topun üstünden geçer, sınav yalnız alıştırmadır; asıl sınavda engel topu en az bir kez durdurmalı (engelsiz ve engelli süreyi kıyasla). Engel atış yerinden 4-5 karo ötede, üstü alçak tavan. Pakın vuruş yeri buz (`I`) olmasın: yolcu durup nişan alamaz.
+    Şehrin ilk sınavından önce ana yolda isteğe bağlı küçük bir hedef bırak (ödülü hatıra değil, alıştırma): Los Angeles'ta oyuncu atışı kapıya gelmeden öğrendi.
+    - **Bowling** `æ` top, `ł` lobut, `Æ` tabela: dash topu yerde 260 px/sn yuvarlar (düz zeminde 39 karo). Top yuvasından en çok **3 karo** taşınır (altın faul çizgisi), engeli çizginin en az 2 karo ötesine koy. Bir atış en çok **6 lobut** devirir, 7 ve fazlası ikinci atış ister. Çukuru yol üstüne koyma: top düşer.
+      ```
+         ÆÆÆ
+                  :       Ð
+                          Ð
+                  ķ       Ð
+      P   æ       : ł ł ł Ð  E
+      ########################
+      ```
+    - **Hokey** `ħ` pak, `Ł` kale (2 karo yüksek, ağzı paka bakar), `Ħ` tabela: dash paka çarpınca düz gider (330 px/sn, 32 karo), **yukarı çapraz** dash kaldırır (tepe 2,6 karo, 9,6 karo ötede yere iner; 1,2-8 karo arasında yerdeki kalecinin üstünden aşar). Yürümek oynatmaz. Dikey kaleci zamanlama, yatay kaleci kaldırma sorar;
+      kaldırmada kale paktan 9-13 karo ötede olsun. Pakın iki yanında 3'er karo düz yer bırak (dash orada başlar). Kale başına bir gol.
+      ```
+         ĦĦĦ                             ĦĦĦ
+                  :       Ð                                Ð
+                          Ð                                Ð
+                  ķ       Ð                                Ð
+      P    ħ      :    Ł  Ð  E         P    ħ    |ķ  |  Ł  Ð  E
+      ########################         ########################
+      ```
+    - **Masa tenisi** `ŧ` robot, `Ŧ` tabela (**genişliği = gereken karşılık**, 3 iyi): robot kapıya sırtını döner, 7 karoluk masası kendisiyle çizilir (karo değildir), 2,4 sn'de bir servis atar. Yolcu altın halkada (robottan ~9 karo) durur, topun çevresi parlayınca dash: pencere **0,32-0,4 sn**, servisten 0,6-0,9 sn sonra; her karşılıkta top hızlanır.
+      Robotun önünde 11 karo düz zemin ve 3 karo boşluk şart; servisin yoluna duvar, ok, düşman koyma (top onlara bakmaz).
+      ```
+            ŦŦŦ           Ð
+                          Ð
+                          Ð
+      P                 ŧ Ð  E
+      ########################
+      ```
+    - **Sek sek** `œ` kare, `Œ` tabela (**genişliği = tur**, tek sayı ver: son tur kapı yanında biter): yan yana karolar tek karedir; 1 karo **tek ayak** (en çok 1,5 sn durulur), 2+ karo **çift ayak** (dinlenme). Sıra soldan sağa, ikinci turda sağdan sola. Çizginin dışına, taşlı kareye ya da sırasız kareye basmak yalnız o turu başa döndürür.
+      Taş uçlardaki iki kareye düşmez; komşularının arası **≤ 3 karo ve ≤ 1 satır** olan karelere sırayla düşer (en az ikisi böyle olsun). Kalıp: iki uç 2 karo, ortadakiler 1'er karo, araları 1'er karo. Zeminde yazılırsa taş, altı boşsa tek yönlü tahta olur; havadaki dizinin altı geri dönüşlü zemin olsun, diken koyma.
+      ```
+            ŒŒŒ           Ð
+                          Ð
+                          Ð
+      P                   Ð  E
+      ####œœ#œ#œ#œ#œ#œœ#######
+      ```
+    - Tabela metinlerinde ne yapılacağı bir cümle: "Takoz kalkınca yuvarla", "Kaleci yerdeyse pakı kaldır", "Halka parlayınca vur", "Taşlı kareyi atla". Bir parçada tek spor; iki sınavı yan yana koyacaksan araya kendi kapısını ve bir bayrak koy.
+  - Bunların ilk karşılaşma kartları `game/tips.ts`'te. Yeni mekaniğin kartı ilk kullanan şehirle eklenir: haritada olmayan mekaniğin kartı testten geçmez.
   - Kum saatini yalnız ritim kalkanı açıkken varılan yere koy: kalkan kapalıyken de alınabiliyorsa çözücünün durum sayısı üç dört katına çıkar (Cenevre: 3997 → 1113 açılım).
   - Gelgit gölünde tek kum saati ya gereksiz ya haksız kalır: araları ~3 sn yüzme olan iki saat koy (Dunhuang, Hilal Gölü). "Saat gerekli mi" denemesini (saati silip çözdür) birkaç evrede yap; tek evre yanıltır.
   - İki yankı kapısının arasındaki hafıza taşından düşen kapana kısılır: altta geri dönüş yolu bırak; kuru zemin ezberi atlatır, alçak su atlatmaz (Kanazawa). Çekiç `Y` hafıza taşında durmaz, üstüne koyma.
@@ -542,7 +586,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - Dost hayvan ile düşman aynı tür olmasın (kedi dostsa düşman kedi olmaz). Düşmanlar kırmızı hatla parlar.
   Şehre özgü düşman: Ordu saksağanı (`j`), dalda tüner, altından geçene uyarıp dalar.
 - Baş payı: yürünen her aralık en az 2 karo yüksek olur (gövde 26 px çizilir). Diken tarlasının üstündeki basamak da
-  sayılır: tarlayı bir karo göm. `npx tsx scripts/audit-clearance.ts` ve `tests/sim.test.ts` "alçak koridorlar" bekler.
+  sayılır: tarlayı bir karo göm. `node scripts/kos.mjs scripts/audit-clearance.ts` ve `tests/sim.test.ts` "alçak koridorlar" bekler.
   Çatlak taş (`X`) zincirli dikenli hendek 2 karo derin kurulur: çatlak taş, altında boş satır, en dipte diken (diken hemen
   çatlak taşın altındaysa `audit-clearance` onu alçak koridor sayar; Chicago, 16 Aralık 2026).
 - Düğme durumu bayrakla birlikte saklanır, ölünce o hale dönülür; meydan kapısından geçince sıfırlanır. Bulmacayı buna göre kur.
@@ -552,11 +596,11 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - Gizli köşe görünmez olmaz: hatıra, pul, nazar ve anahtar ya açıkta ya da görünür bir girişin ardındadır (tünel ağzı `%`
   karanlık aralık olarak çizilir; çatlak taş `X`; plakayla açılan kapı). Tabela ve şehir insanı girişi doğru tarif eder
   ("üstüne atla" deniyorsa üstüne atlayan alır). Her şeyi zayıf oyuncu alabilmeli ve aldığı yerden çıkışa varabilmeli
-  (kapan yok): `npx tsx scripts/verify-items.ts <id>`.
+  (kapan yok): `node scripts/kos.mjs scripts/verify-items.ts <id>`.
 - Toplanan şeyler çizilen gövdeye değince alınır (`sim.ts` reach: 26 px boy); fizik ve tehlikeler 14 px kutuyla kalır.
   Omuz hizası yürüyerek alınır, bir kademe (2 karo) ve yukarısı zıplayarak. Gökyüzünde dayanaksız şey olmaz: her şey
   bir zeminin, tahtanın, hareketli platform yolunun, yayın, sandığın ya da duvarın zıplama menzilinde (3 karo yan,
-  4 karo yukarı): `npx tsx scripts/audit-reach.ts <id>`.
+  4 karo yukarı): `node scripts/kos.mjs scripts/audit-reach.ts <id>`.
 - Art arda iki raylı platform (`M`) arasında atlanacaksa gidip gelme aralıkları **eşit**, başlangıçları **ters fazda** olsun
   (alttaki en solda, üstteki en sağda): buluşma her turda düzenli gelir. Aralıklar farklıysa platformlar zamanla kayar,
   oyuncu 30 saniye bekler (test bekler: en çok 9 sn).
@@ -569,7 +613,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
 - Bayraklar arası **en az 12 karo** (yan yana bayrak yok; bütün defterlerde, `tests/sim.test.ts` ve `tasarim-denetim` `bayrak-yakin`; meydan kapısının
   iki yanındaki çift sayılmaz). Fazlasını seyreltmek için `npx tsx scripts/bayrak-seyrelt.ts <id> [--yaz]` (her silişi haritayı yeniden kurarak doğrular).
 - Her yaştan oyuncu düşün: bayraklar arası **en çok 75 karo** (test bekler), boşluklar 3 karoyu geçmesin; "dash + dash halkası + dash"
-  zinciri isteğe bağlı kestirme olsun, zorunlu yol olmasın. Değişiklikten sonra `npx tsx scripts/audit-difficulty.ts <id>`:
+  zinciri isteğe bağlı kestirme olsun, zorunlu yol olmasın. Değişiklikten sonra `node scripts/kos.mjs scripts/audit-difficulty.ts <id>`:
   zayıf oyuncu (zıplama ~%10 alçak, koşu %8 yavaş) geçebilmeli.
 
 ## Zorlu bölüm ve baca sekmesi (15 Aralık 2026, kullanıcı; kalıcı)

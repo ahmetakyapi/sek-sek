@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { spawn, spawnSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ALL_LEVELS } from '../game/levels'
 import type { LevelDef } from '../game/types'
 import { FAIL_AT, columns, plain, similar } from '../scripts/benzerlik'
@@ -22,6 +26,7 @@ describe('kosucu: machine-aware runner', () => {
   it('a hanging step ends as TIMEOUT and is killed; FAIL lines and exit codes fail the step', async () => {
     const t0 = Date.now()
     const job = (mode: string) => ({ group: 'g', label: mode, script: '../tests/yardim/uyku', args: [mode] })
+    vi.stubEnv('SIRA', '0') // the machine's queue may be full of other work
     const [hang, line, code] = await runJobs([job('uyu'), job('fail-satiri'), job('kod')], { jobs: 3, timeoutSec: 2 })
     expect(hang.status).toBe('timeout')
     expect(hang.log).toContain('TIMEOUT')
@@ -29,6 +34,33 @@ describe('kosucu: machine-aware runner', () => {
     expect(code.status).toBe('fail')
     expect(code.code).toBe(3)
     expect(Date.now() - t0).toBeLessThan(15_000)
+  })
+})
+
+describe('kos and sira: one queue for the whole machine', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  it('never more scripts at once than slots; a dead owner does not keep its slot', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sira-'))
+    // browser slots: half the cores; one of them is held by a process that no longer exists
+    writeFileSync(join(dir, 'tarayici-0'), String(spawnSync('true').pid))
+    const code = `const s = await import(${JSON.stringify(join(process.cwd(), 'scripts/sira.mjs'))}); const free = await s.takeSlot('tarayici'); console.log('+'); await new Promise(r => setTimeout(r, 150)); console.log('-'); free()`
+    const max = Math.max(1, Math.floor((await import('node:os')).availableParallelism() / 2))
+    let now = 0
+    let top = 0
+    let ended = 0
+    await Promise.all(Array.from({ length: max + 3 }, () => new Promise<void>((done) => {
+      const p = spawn(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, SIRA: '1', SIRA_DIZIN: dir } })
+      p.stdout.on('data', (d) => { for (const c of String(d)) { if (c === '+') top = Math.max(top, ++now); if (c === '-') now--, ended++ } })
+      p.on('close', () => done())
+    })))
+    expect(ended).toBe(max + 3)
+    expect(top).toBeLessThanOrEqual(max)
+  })
+  it('a bundled script still knows its own file and its arguments', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'kos-')), 'a.ts')
+    writeFileSync(file, "import { pathToFileURL } from 'node:url'\nconsole.log(import.meta.url === pathToFileURL(process.argv[1]).href, process.argv[2])")
+    const r = spawnSync(process.execPath, ['scripts/kos.mjs', file, 'panama'], { env: { ...process.env, SIRA: '0' }, encoding: 'utf8' })
+    expect(r.stdout.trim()).toBe('true panama')
   })
 })
 
@@ -44,6 +76,7 @@ describe('tasarim-denetim: design lint', () => {
     expect(rules([...sky(8), ' P        F          E ', '#######################', '#######################'])).toEqual([])
   })
   it('flags: in the air, inside a wall, under a ceiling, inside a chimney', () => {
+    expect(rules([...sky(8), ' P     n         E ', '#####   ###########', '###################'])).toContain('kisi-havada')
     expect(rules([...sky(8), ' P     F         E ', '#####   ###########', '###################'])).toContain('bayrak-havada')
     expect(rules([...sky(8), ' P    #F#        E ', '###################', '###################'])).toContain('bayrak-duvarda')
     expect(rules([...sky(7), '       #           ', ' P     F         E ', '###################', '###################'])).toContain('bayrak-tavan')

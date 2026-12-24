@@ -22,7 +22,7 @@ import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/kumsaati'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { DAILY_PLUS_FROM, PLUS_MODES, plusOpen } from '@/lib/dailyPlus'
-import { DAILY_RULES, dayLabel, dailyNet, extraMissing, missingFor, PICKUP_SECONDS, ruleText, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
+import { DAILY_RULES, deathPenalty, secretPenalty, dayLabel, dailyNet, extraMissing, missingFor, PICKUP_SECONDS, ruleText, RAGE_RULES, FREE_RULES, dailyBoss, dailyMini, trioCount, trioParts, type TrioMark, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type TournamentMark, DUEL_HANDICAPS, DUEL_PENALTIES, legDuel, duelResult, duelWins, liveStreak, type DuelTerms, roundWinner, ruleFits, ruleKey, ruleLimit, type DailyMark, type DailyRule, type DailyRun, type DuelRounds } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { DNF, duelLevel, duelTerms, type DuelSetupValue } from '@/lib/duel'
 import { formatSec, formatTime } from '@/lib/storage'
@@ -1293,6 +1293,8 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
   // skorun hesabı: cezalar yalnız varsa yazılır; ceza yoksa skor sürenin kendisidir, aynı sayı tekrar edilmez
   const penalties: [string, string][] = [
     ...(rule.perDeath && result.deaths ? ([[t('{n} düşüş × {s} sn', { n: result.deaths, s: rule.perDeath }), t('+{s} sn', { s: result.deaths * rule.perDeath })]] as [string, string][]) : []),
+    ...(rule.deathStep && result.deaths ? ([[t('{n} düşüş, artan ceza', { n: result.deaths }), t('+{s} sn', { s: deathPenalty(result.run.rule, result.deaths) })]] as [string, string][]) : []),
+    ...(secretPenalty(result.run.rule, result) ? ([[t('Eksik pul ve nazar'), t('+{s} sn', { s: secretPenalty(result.run.rule, result) })]] as [string, string][]) : []),
     ...(missing && result.found < 3 ? ([[t('{n} eksik hatıra × {s} sn', { n: 3 - result.found, s: missing }), t('+{s} sn', { s: (3 - result.found) * missing })]] as [string, string][]) : []),
   ]
   // net süre günü (17 Aralık 2026'dan): toplananlar skordan düşer, satır satır yazılır
@@ -1305,7 +1307,7 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
       ]
     : []
   const lines: [string, string][] = penalties.length || bonuses.length ? [[t('Ham Süre'), formatTime(result.timeMs)], ...penalties, ...bonuses] : []
-  const cleanNote = net ? t('Hiçbir şey toplamadın: net süren ham süren kadar.') : rule.perDeath || missing ? t('Cezasız bitirdin: skorun süren kadar.') : t('Bu kuralda ceza yok: skorun süren.')
+  const cleanNote = net ? t('Hiçbir şey toplamadın: net süren ham süren kadar.') : rule.perDeath || rule.deathStep || missing ? t('Cezasız bitirdin: skorun süren kadar.') : t('Bu kuralda ceza yok: skorun süren.')
   // koşunun özeti: skorla aynı sayıyı yinelemez (rekor bu koşuysa en iyi yerine düşüş yazılır)
   const stats: [string, string][] = [
     ...(result.best ? [] : ([[result.free ? t('Rekorun') : t('En İyin'), formatTime(result.mark.bestMs)]] as [string, string][])),
@@ -1486,8 +1488,8 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
   const fam = FAMILIES[art.family]
   const best = records[ruleKey(lv.id, rule)]
   const lim = ruleLimit(rule, LEVELS[level])
-  // aileler kolaydan zora, içleri zorluğa göre (Kurallı Koşu: Kurallar ve Güç öbekleri)
-  const groups = FAMILY_ORDER.filter((f) => (rage ? f !== 'kural' && f !== 'guc' : f === 'kural' || f === 'guc')).map((f) => ({ f, rules: byHeat(list.filter((r) => RULE_ART[r].family === f)) }))
+  // aileler kolaydan zora, içleri zorluğa göre (Kurallı Koşu: Kurallar, Saat ve Can, Güç öbekleri)
+  const groups = FAMILY_ORDER.filter((f) => !!rage !== ['kural', 'saat', 'guc'].includes(f)).map((f) => ({ f, rules: byHeat(list.filter((r) => RULE_ART[r].family === f)) }))
   return (
     <Overlay>
       <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col p-4 sm:p-6 short:max-w-[min(900px,100%)] short:py-3 wide:max-w-[min(1080px,100%)]">
@@ -1783,7 +1785,7 @@ export function DuelSetup({ initial, unlocked, finished, canSide, onStart, onBac
                 </div>
               ) : (
                 <div className="mt-2 flex items-stretch gap-2">
-                  <CityPicker value={v.level} onChange={(i) => setV((p) => ({ ...p, level: i }))} isOpen={(i) => i < open.length} tone="var(--color-teal)" compact className="h-[clamp(172px,24vh,204px)] flex-1 short:h-[120px]" />
+                  <CityPicker value={v.level} onChange={(i) => setV((p) => ({ ...p, level: i }))} isOpen={(i) => i < open.length} tone="var(--color-teal)" compact className="h-[clamp(172px,24vh,204px)] flex-1 short:h-[140px]" />
                   <button className="pixel-btn shrink-0 self-start px-3 py-2 text-[13px]" onClick={() => setV((p) => ({ ...p, level: Math.floor(Math.random() * open.length) }))}>
                     {ic(t('🎲 Rastgele'))}
                   </button>

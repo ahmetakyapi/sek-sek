@@ -2,7 +2,7 @@
  * Kovalamaca kanıtı: Kangal oyuncunun izini sürer; uzun bekleme (raylı platform, asansör) isteyen şehirde yakalanmadan
  * geçilemez. Bu betik çözücünün bulduğu yolu, köpek oyundakinden sert kovalarken (doğuşta beklemeden, en yüksek hızın
  * STRICT katıyla) yeniden oynatır: CHASE_NO (lib/extras.ts) dışındaki her şehir ısırılmadan çıkışa varmalı.
- * Kullanım: npx tsx scripts/verify-chase.ts [şehir ...] [--hepsi]   (açık şehirlerden biri FAIL ise çıkış kodu 1)
+ * Kullanım: node scripts/kos.mjs scripts/verify-chase.ts [şehir ...] [--hepsi]   (açık şehirlerden biri FAIL ise çıkış kodu 1)
  */
 import { ALL_LEVELS } from '../game/levels'
 import { CHASE, World, restore, snapshot } from '../game/sim'

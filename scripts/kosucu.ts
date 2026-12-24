@@ -1,6 +1,6 @@
 /**
  * Shared job runner for the city checks (`verify-all.sh`, `sehir-hizli.ts`, `degisen.ts`). One job = one (city, step) pair, run as
- * `node --import tsx scripts/<step>.ts <city>` (one process, no npx layer, so a timeout really kills it).
+ * `node scripts/kos.mjs scripts/<step>.ts <city>` (bundled, 1.2 to 1.4 times faster than tsx; waits for a machine-wide slot, see sira.mjs).
  *
  * Machine-aware (18 Dec 2026: ten city agents in parallel pushed the load to 35 on 10 cores and runs timed out):
  *  - the default worker count comes from the free cores (`cpus - loadavg`), at least 1, at most cpus - 1;
@@ -56,36 +56,22 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /** a log line `FAIL ...` (or `... FAIL: ...`) counts as failure even with exit code 0: bossbot reports with lines */
 export const failedLog = (log: string) => /^FAIL|\bFAIL\b:/m.test(log)
 
-function runOne(job: Job, timeoutSec: number): Promise<Result> {
+function runOne(job: Job, timeoutSec: number, long: boolean): Promise<Result> {
   return new Promise((done) => {
     const t0 = Date.now()
-    // detached: own process group, so a timeout can kill the step together with anything it spawned
-    const p = spawn(process.execPath, ['--import', 'tsx', `scripts/${job.script}.ts`, ...job.args], { cwd: ROOT, detached: true })
+    // kos.mjs waits for a machine-wide slot, then bundles and runs the script; the limit counts from the start, not from the queue
+    const flags = [...(timeoutSec > 0 ? [`--sure=${timeoutSec}`] : []), ...(long ? ['--uzun'] : [])]
+    const p = spawn(process.execPath, ['scripts/kos.mjs', ...flags, `scripts/${job.script}.ts`, ...job.args], { cwd: ROOT })
     let log = ''
-    let timedOut = false
     p.stdout.on('data', (d) => (log += d))
     p.stderr.on('data', (d) => (log += d))
-    const kill = (sig: NodeJS.Signals) => {
-      try {
-        process.kill(-p.pid!, sig)
-      } catch {
-        /* already gone */
-      }
-    }
-    const timer =
-      timeoutSec > 0
-        ? setTimeout(() => {
-            timedOut = true
-            kill('SIGTERM')
-            setTimeout(() => kill('SIGKILL'), 3000).unref()
-          }, timeoutSec * 1000)
-        : null
     p.on('close', (code) => {
-      if (timer) clearTimeout(timer)
-      const sec = (Date.now() - t0) / 1000
+      const timedOut = timeoutSec > 0 && code === 124
       if (timedOut) log += `\nTIMEOUT ${job.label}: ${timeoutSec} sn sınırı aşıldı (ADIM_SURE)\n`
       const status: Status = timedOut ? 'timeout' : code === 0 && !failedLog(log) ? 'ok' : 'fail'
-      done({ ...job, status, code, sec, log })
+      // the wait for a slot is not the step's own time
+      const waited = Number(/sıra geldi \((\d+) sn beklendi\)/.exec(log)?.[1] ?? 0)
+      done({ ...job, status, code, sec: Math.max(0, (Date.now() - t0) / 1000 - waited), log })
     })
   })
 }
@@ -113,7 +99,7 @@ export async function runJobs(list: Job[], o: RunOptions = {}): Promise<Result[]
       const i = next++
       if (i >= list.length) return
       running++
-      out[i] = await runOne(list[i], o.timeoutSec ?? 0)
+      out[i] = await runOne(list[i], o.timeoutSec ?? 0, floor === 1)
       running--
       o.onDone?.(out[i])
     }

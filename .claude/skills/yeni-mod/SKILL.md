@@ -56,7 +56,7 @@ katalog kaydını (`lib/modeHints.ts`), İngilizcesini, `lib/<id>.ts` mantığı
 - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, push'tan önce `npm run test:degisen` (etkilenen testler; tam `npm test` ~1 dk).
 - [Ekran turunda](../ekran-turu/SKILL.md) Modlar kutucuğunu ve yeni ekranı altı boyutta incele.
   `scripts/audit-menus.cjs` içindeki `SCREENS` listesine yeni akışı ekle. Mola, Devam Et ve Çıkış'ı denetle.
-- Fizik bayrağı eklediysen `*_OK` listesindeki her şehirde `npx tsx scripts/verify-rage.ts <kip> <şehir>` (şehirleri ayrı süreçlerde, `xargs -P`).
+- Fizik bayrağı eklediysen `*_OK` listesindeki her şehirde `node scripts/kos.mjs scripts/verify-rage.ts <kip> <şehir>` (şehirleri ayrı süreçlerde, `xargs -P`).
 - Sürüm notu: `components/Game.tsx` `RELEASE_NOTES` (yeni şehirle geliyorsa). Kuralı `.claude/rules/modlar.md`'ye kısa bölüm olarak yaz
   (CLAUDE.md'ye yalnız "Konu kuralları" tablosunda gerekiyorsa bir sözcük); yeni dosya açtıysan kuralın `paths:` listesine ekle.
 - [Ortak çalışmada](../../../CLAUDE.md#ortak-çalışma) saf mantık ve testleri ayır. `Game.tsx`, `Modes.tsx` ve `lib/extras.ts`

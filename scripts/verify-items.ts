@@ -5,7 +5,7 @@
  *     Alındığı anın durumu (o anki düğme ve anahtar hâliyle) çözücüden gelir.
  * Görünürlük çizimin işidir: sahte duvar (%) karanlık bir tünel ağzı, ardındaki cep mağara olarak çizilir (terrainDraw).
  *
- *   npx tsx scripts/verify-items.ts [şehir]
+ *   node scripts/kos.mjs scripts/verify-items.ts [şehir]
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'

@@ -354,3 +354,9 @@
 .pin:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
 .pin[aria-pressed=true] { color: var(--color-teal); background: color-mix(in srgb, var(--color-teal) 10%, transparent); }
 .pin:disabled { color: color-mix(in srgb, var(--color-muted) 72%, var(--color-panel)); cursor: not-allowed; }
+
+/* alçak ekranda başlık tek satırdır: iki satıra açılan süzgeç panelden taşardı, şerit yatay kayar */
+@media (max-height: 500px) {
+  .cityHead.cityHead.cityHead :global(.pf-tools) { display: flex; flex: 1 1 0; }
+  .cityHead.cityHead.cityHead :global(.pf-seg):first-child { order: 0; width: auto; }
+}

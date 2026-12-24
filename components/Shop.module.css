@@ -727,6 +727,8 @@
   .chip { width: 36px; height: 36px; }
   .chips { gap: 3px; padding: 4px 4px; }
   .stage:has(> .chips) > .turnWrap { margin-bottom: 46px; }
+  /* alçak sahnede düğmeler sağ kenarda alt alta: yan yana dizilince mankenin yüzünü örtüyordu */
+  .stage > .motion { flex-direction: column; align-items: flex-end; }
   .motion button, .stageIcons button { min-width: 36px; min-height: 36px; width: auto; }
   .stageIcons button { width: 36px; }
   .nav { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: center; }

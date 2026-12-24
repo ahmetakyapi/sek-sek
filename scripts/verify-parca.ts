@@ -4,8 +4,8 @@
  * requested part, twice: full physics and the weak player (jump 5% lower, run 8% slower, same as verify-prelude / verify-items).
  * Use it while writing a city, part by part, before the single full `verify-all` run.
  *
- *   npx tsx scripts/verify-parca.ts <city> [n | hepsi]      (default: every part; prints one OK/FAIL line per part)
- *   npx tsx scripts/verify-parca.ts --sure <city>            (also print the solver time of each part and their sum)
+ *   node scripts/kos.mjs scripts/verify-parca.ts <city> [n | hepsi]      (default: every part; prints one OK/FAIL line per part)
+ *   node scripts/kos.mjs scripts/verify-parca.ts --sure <city>            (also print the solver time of each part and their sum)
  *   BUDGET=n  solver expansions per flag-to-flag solve (default 9000)
  *
  * Checking part n re-walks parts 1..n-1 first (their flags carry the puzzle state part n needs); a failing part stops the walk, the

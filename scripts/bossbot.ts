@@ -3,7 +3,7 @@
  *
  * Yöntem: kısa ufuklu deneme-yanılma (her 0,15 sn'de bir avuç tuş dizisini 1,6 sn ileri oynatır,
  * en iyisinin ilk adımını uygular). Tohumlu sözde-rastgele: aynı girdiyle hep aynı dövüş.
- * `npx tsx scripts/bossbot.ts [şehir]` dört botla dövüşür (CI ve `npm run test:degisen` etkilenen şehirlerde koşar; 14 Aralık 2026'ya dek
+ * `node scripts/kos.mjs scripts/bossbot.ts [şehir]` dört botla dövüşür (CI ve `npm run test:degisen` etkilenen şehirlerde koşar; 14 Aralık 2026'ya dek
  * aynı dövüşler `tests/bossbots-*.test.ts` olarak tam test takımında da koşuyordu, sürenin ~%85'i oydu); kural `tests/boss.test.ts`te.
  *
  * İki görüş vardır:
@@ -245,7 +245,7 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
 
 if (process.argv[1]?.endsWith('bossbot.ts')) {
   // AYNA=1: Ayna Yolu'nun aynalanmış arenasında dövüşür
-  // Geçici deneme boss'u (kayıt değişmez): MOVES=shield,quake [FURY=summon] [TIER=3] npx tsx scripts/bossbot.ts <şehir>
+  // Geçici deneme boss'u (kayıt değişmez): MOVES=shield,quake [FURY=summon] [TIER=3] [HP=4] [SPEED=1.05] node scripts/kos.mjs scripts/bossbot.ts <şehir>
   // süreç içinde o şehrin boss'unu değiştirir; levels içe aktarılmadan önce uygulanır (arena hamleye göre kurulur)
   const patch = async () => {
     const { BOSSES } = await import('../game/boss')
@@ -256,6 +256,7 @@ if (process.argv[1]?.endsWith('bossbot.ts')) {
       if (process.env.FURY) d.fury = process.env.FURY as typeof d.fury
       if (process.env.TIER) d.tier = Number(process.env.TIER) as 1 | 2 | 3
       if (process.env.HP) d.hp = Number(process.env.HP)
+      if (process.env.SPEED) d.speed = Number(process.env.SPEED)
     }
   }
   void patch().then(() => Promise.all([import('../game/levels'), import('../game/mirror'), import('../game/boss')])).then(([{ ALL_LEVELS: LEVELS }, { mirrorLevel }, { BOSSES }]) => {

@@ -158,15 +158,29 @@ describe('binilen araç (- tekne, / tramvay; Avrupa Defteri)', () => {
         expect(car.w, where).toBe(3 * T)
         expect((car.max + car.w - car.min) / T, where).toBeLessThanOrEqual(VEHICLE.maxRun)
         const row = Math.floor(car.y / T)
-        for (let x = car.min / T; x < (car.max + car.w) / T; x++)
+        for (let x = car.min / T; x < (car.max + car.w) / T; x++) {
+          // hattın baca sağında biten yolu: kirişin hemen önü en az 8 karo yukarı açık bacaysa yolcu orada iner (Montreal metrosu)
+          if (w.isSolid(x, row - 2) && w.isSolid(x, row - 8) && [...Array(8).keys()].every((up) => !w.isSolid(x - 2, row - 1 - up))) break
           // hattı bilerek kesenler: nöbet perdesi (é É, yolcu zıplayarak açar), yankı kapısı (Á, önceden bırakılan yankı açar),
-          // yolda basılan düğmenin kaldırdığı renkli bloklar ([),
-          // fare deliği (ó, yalnız küçülmüş yolcu sığar; üstü katı kalır)
-          for (const r of [row - 1, row - 2]) if (l.map[row - 1][x] !== 'ó' && !/[éÉÁ[]/.test(l.map[r][x])) expect(w.isSolid(x, r), `${where}: (${x}, ${r}) dolu`).toBe(false)
+          // yolda basılan düğmenin kaldırdığı renkli bloklar ([), ritim perdesi ({ }, binmeden sayılır),
+          // fare deliği (ó, yalnız küçülmüş yolcu sığar; üstü katı kalır),
+          // batık gövde (en çok 2 karo geniş, tek karo yüksek, üstü 4 karo açık: güverteden zıplanır; Panama)
+          for (const r of [row - 1, row - 2]) if (!(r === row - 1 && low(w, x, r)) && l.map[row - 1][x] !== 'ó' && !/[éÉÁ[{}]/.test(l.map[r][x])) expect(w.isSolid(x, r), `${where}: (${x}, ${r}) dolu`).toBe(false)
+        }
       }
     }
   })
 })
+
+/** (x, r) üstünden zıplanacak alçak engel mi: üst üste ve yan yana kaç katı karo olduğuna bakar */
+const low = (w: World, x: number, r: number) => {
+  if (!w.isSolid(x, r) || [1, 2, 3, 4].some((up) => w.isSolid(x, r - up))) return false
+  let a = x
+  let b = x
+  while (w.isSolid(a - 1, r)) a--
+  while (w.isSolid(b + 1, r)) b++
+  return b - a < 2
+}
 
 describe('açılır köprü (,; Amsterdam, Prag)', () => {
   // dokuz karoluk köprü, altı derin su; iki yanda kıyı

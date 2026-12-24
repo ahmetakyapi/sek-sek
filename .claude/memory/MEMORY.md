@@ -20,6 +20,10 @@
 - Şehir adları dile göre yazılır: Türkçe metinde Türkçe yazım (Pekin, Seul, Katmandu, Kopenhag, Krakov), İngilizce metinde İngilizce yazım. Defter planı, bölüm kaydı ve İngilizce kayıt aynı adı taşır (`tests/books.test.ts`).
 - **Yüz hep oyuncuya biraz dönük (23 Aralık 2026, kullanıcı).** Sert yan profil ve uzun burun istenmiyor; dans pozunda kol halka gibi katlanmaz, el omuza yapışmaz.
 - **Ters yerçekimi ve küçülme çok beğenildi (23 Aralık 2026, kullanıcı).** Yeni hâl mekanikleri de böyle olsun: ne olacağı önceden görünür, kadraj sakin, yazı yolcunun yanında.
+- **Dans tuşu ve hareketler (23 Aralık 2026, kullanıcı).** Oyunda dans tuşu her basışta başka dansa geçer, dans şarkısı çalar. Hareket ve kıyafet işi yan, ön, arka ve dans
+  duruşlarının hepsine büyük boyda bakılmadan bitmiş sayılmaz (`hareket.cjs --ne=set` ve `--ne=arka`). Metinde başka oyunun adı geçmez.
+- **Kamera sıradaki adımı göstermeli (23 Aralık 2026, kullanıcı).** Düşülecek ve geçilecek yer kadrajda ya da kenarda işaretli olmalı; yoksa engel haksız gelir.
+- **Bulmaca kaçılarak geçilmez (23 Aralık 2026).** Kilit mekaniği haritadan silip çözücüyü koş: yine geçiyorsa kestirme vardır (Montreal'de donmadan yüzerek geçiliyordu).
 - Küçük düzeltmeler büyük dalgayı (yeni şehirler) beklemeden yayınlanır (23 Aralık 2026, kullanıcı).
 
 ## Tekrar karşılaşılabilecek durumlar
@@ -43,7 +47,7 @@
 
 ## Araçlar ve paralel çalışma (18 Aralık 2026 dalgasından)
 
-- Yerel makine 10 çekirdek ve ortak (bulut kabı daha az). On şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü. Ajan başına `JOBS=2`, aynı anda en çok ~5 çözücü koşan ajan; koşucular yükü okur, takılan adım `ADIM_SURE` sonunda TIMEOUT olur (`.claude/rules/dogrulama.md`).
+- Yerel makine 10 çekirdek ve ortak (bulut kabı daha az). On şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü. Ajan başına `JOBS=2`, aynı anda en çok çekirdek - 1 çözücü koşan ajan (bulutta 3); her çözücü betiği `kos.mjs` ile sıraya girer (23 Aralık 2026); koşucular yükü okur, takılan adım `ADIM_SURE` sonunda TIMEOUT olur (`.claude/rules/dogrulama.md`).
 - Şehir yazarken her turda `sehir-hizli` (tasarım denetimi ve benzerlik dahil), kanıt için `verify-all <id>`. Deneme-yanılma tuzakları (bayrak yeri, çatlak taş + diken, sarkaç + `M`, kopya parça) artık saniyede söylenir.
 - Birden çok şehir iskeleti `new-city.ts --toplu`. Ortak dosyayı betikle baştan yazma, kullanılmayan değişken bırakma: ikisi de başka ajanların işini bozdu.
 - Karakter "kâğıt gibi" şikâyetinin kökü yatay ezmeydi (21 Aralık 2026). Çözüm çizimin yüzeyinde dönmesi (`game/yawWarp.ts`); ezmeyi azaltmak ya da ayrı ön görünüş eklemek yetmemişti. Poz işine başlamadan `scripts/art/hareket.cjs` şeridine bak: tek pozluk föy geçiş hatasını göstermez.
@@ -60,6 +64,9 @@
 - Bot boyunu yolla birlikte izlemez: küçük ve büyük geçilen iki yol aynı karodan geçerse şaşırıp takılır. Yolları birer karo ayır.
 - Çözücü önbelleği boşken `verify-enemies` bir Çok Zor şehirde 20 dakikayı aşabilir: `TOHUM=31|7|19` ile tohumları yan yana koş.
 - Geç yüklenen ekranı tarayıcıda, açılıştan sonra gelen bütün `.js` isteklerini keserek dene: parça adları tahmin edildiği gibi çıkmıyor.
+- Kullanıcı "kusursuz olana kadar oyna, puanla, düzelt, yayınla" döngüsünü istiyor. Föyler `scripts/oyna.ts` ile üç boyda (yatay, `--dikey`,
+  `--masaustu`): yatayda temiz görünen kart ve söz çakışması dikeyde çıktı.
+- `audit-menus.cjs` varsayılan kapısı 3000'dir; geliştirme sunucusu başka kapıdaysa `PORT=` ver. "Execution context was destroyed" çoğu kez boş kapıdır.
 
 ## Birlikte çalışma
 

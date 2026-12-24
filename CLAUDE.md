@@ -48,13 +48,13 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
   `components/Game.tsx`, `app/globals.css`, `game/levels.ts`, `game/render.ts`, `game/boss.ts`, `lib/ui.en.ts`
   ve ortak testler için aynı anda tek kişi yazar. Devralınca son hâli oku, yalnız ilgili bölümü değiştir ve diğer çalışmaları koru.
 - Her ajan değişen dosyaları, ölçüm veya test sonucunu ve açık kalan konuyu bildirir. Rapora körü körüne uyma, bağımsız düşün: iddiayı dosyada ve çıktıda gör.
-  Makine paylaşılır (yerelde 10 çekirdek, bulut kabında daha az; boş çekirdeği `npx tsx scripts/kosucu.ts is-sayisi` söyler): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; koşucular yük
+  Makine paylaşılır (yerelde 10 çekirdek, bulut kabında daha az; boş çekirdeği `npx tsx scripts/kosucu.ts is-sayisi` söyler): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; çözücü çağıran her betik `node scripts/kos.mjs <betik.ts>` ile koşar (makine genelinde sıra, 1,2-1,4 kat hızlı; `npx tsx` değil); koşucular yük
   çekirdek sayısını aşınca kendiliğinden bekler. Başka işin sürecini veya çıktısını temizleme (`pkill` yok).
 - Ajan raporundan önce: `npx tsx scripts/sehir-hizli.ts <id>` temiz (tasarım + benzerlik dahil), kendi dosyalarında
   `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz (kalan kullanılmayan değişken başkasının denetimini de düşürür).
 - Ana oturum işler bitince birleşik farkı, TR/EN karşılıklarını ve kayıt uyumunu denetler. Son düzenlemeden etkilenen kontrolleri
   yineler ve yayın öncesi zinciri üstlenir. Kalıcı tercihleri hafızaya, uygulanabilir yöntemleri ilgili rehbere yaz.
-- Koordinatör ana oturumdur: aynı anda en çok ~5 çözücü koşan şehir ajanı (18 Aralık dalgası), aynı dosyaya iki ajan dokunmaz;
+- Koordinatör ana oturumdur: aynı anda en çok çekirdek sayısının bir eksiği kadar şehir tasarımcısı (4 çekirdekli bulut kabında 3; 23 Aralık dersi: beşi birden işleri 5 kat yavaşlattı), aynı dosyaya iki ajan dokunmaz;
   komut çıktısı olmadan "bitti" diyen rapor geri gönderilir, çünkü "geçti" ancak çıktıyla doğrulanır. Yazan ajan kendi işini onaylamaz:
   büyük değişiklikte `kod-inceleyici` ajanı (ya da `/code-review`) yalnız diff ve [REVIEW.md](REVIEW.md) ile birleştirmeden önce inceler.
 - "Bitti" = `bash scripts/check.sh` geçti ve [verify skill'i](.claude/skills/verify/SKILL.md) izlendi. Bulut oturumunda Stop kancası
@@ -70,9 +70,9 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
 |---|---|
 | Fizik, giriş ve kamera | `sim`, `mechanics*` (`npx vitest run mechanics`), `input`, `camera` |
 | Çizim ve menü | `perf`, `heroMoves`, `facing`, `turnChain`, `puruz` (uzuv sıçraması: `npx tsx scripts/art/puruz.ts`), film şeridi `node scripts/art/hareket.cjs`, [ekran turu](.claude/skills/ekran-turu/SKILL.md) |
-| Şehir haritası ve metni | `npx tsx scripts/sehir-hizli.ts <id>` (ölçüt, metin, meydan, baş payı, erişim, tasarım, benzerlik; saniyeler); parça yazılınca `--parca <n>`; altın süre `solver-time.ts` parça toplamı |
-| Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `npx tsx scripts/bossbot.ts <id>` |
-| Parkur ve kilit | `courses`, `dunyaModlar`, `antiCheat`, `npx tsx scripts/verify-challenges.ts <id>`; Günün Parkurları `gunlukParkur`, `npx tsx scripts/gunluk-parca.ts --gun <gün> --n=8` |
+| Şehir haritası ve metni | `npx tsx scripts/sehir-hizli.ts <id>` (ölçüt, metin, meydan, baş payı, erişim, tasarım, benzerlik; saniyeler); parça yazılınca `--parca <n>`; altın süre `solver-time.ts` parça toplamı; ekranda oynat ve puanla: `npx tsx scripts/oyna.ts <id> <dizin>` (`ekran-turu` yeteneği) |
+| Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `node scripts/kos.mjs scripts/bossbot.ts <id>` |
+| Parkur ve kilit | `courses`, `dunyaModlar`, `antiCheat`, `node scripts/kos.mjs scripts/verify-challenges.ts <id>`; Günün Parkurları `gunlukParkur`, `npx tsx scripts/gunluk-parca.ts --gun <gün> --n=8` |
 | Metin ve hikâye | `checkText`, `story`, `npx tsx scripts/check-text.ts <id>` |
 | Kayıt ve skor | `cloud`, `scores`, `antiCheat` |
 

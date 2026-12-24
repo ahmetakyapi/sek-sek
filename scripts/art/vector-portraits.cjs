@@ -32,6 +32,58 @@ if (!cities.length) {
  * Siluet tek renkle çizilir, sonra bulanıklaştırılır: boss önde keskin kalır.
  */
 const SCENE = {
+  losangeles: {
+    fit: [122, 0.92],
+    sky: ['#5c54a4', '#e08ca4', '#ffd49c'],
+    light: 'rgba(255,226,170,0.5)',
+    back: `(c) => {
+      // tall thin palms on a purple hill, the white observatory with its dome
+      c.fillStyle = '#a4689c'; c.beginPath(); c.moveTo(0, 170); c.quadraticCurveTo(70, 110, 150, 146); c.quadraticCurveTo(210, 100, 256, 130); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      c.fillStyle = '#ffe8d0'; c.fillRect(176, 92, 70, 28); c.beginPath(); c.arc(211, 92, 19, Math.PI, 0); c.fill()
+      for (const [x, y] of [[22, 60], [58, 90], [236, 50]]) { c.strokeStyle = '#7c4c74'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, 230); c.lineTo(x + 4, y); c.stroke(); c.fillStyle = '#4c7c64'; for (let k = 0; k < 7; k++) { const a = -Math.PI * 1.1 + k * 0.63; c.beginPath(); c.ellipse(x + 4 + Math.cos(a) * 14, y + Math.sin(a) * 12, 15, 4, a, 0, 7); c.fill() } }
+    }`,
+  },
+  montreal: {
+    sky: ['#4c84c0', '#a4cce8', '#f4e6e0'],
+    light: 'rgba(240,250,255,0.5)',
+    back: `(c) => {
+      // the round hill with its firs, the lace sphere, a white rink
+      c.fillStyle = '#7ca0bc'; c.beginPath(); c.ellipse(80, 216, 150, 90, 0, Math.PI, 0); c.fill()
+      c.fillStyle = '#5c8494'; for (let k = 0; k < 9; k++) { const x = 6 + k * 17; c.beginPath(); c.moveTo(x - 9, 212); c.lineTo(x, 176 - (k % 3) * 8); c.lineTo(x + 9, 212); c.fill() }
+      c.fillStyle = '#c8e4f4'; c.beginPath(); c.arc(206, 150, 46, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; for (let k = -3; k < 4; k++) { c.beginPath(); c.moveTo(206 + k * 14 - 20, 104); c.lineTo(206 + k * 14 + 20, 196); c.moveTo(206 + k * 14 + 20, 104); c.lineTo(206 + k * 14 - 20, 196); c.stroke() }
+      c.fillStyle = '#f0f8ff'; c.fillRect(0, 208, 256, 48)
+    }`,
+  },
+  chongqing: {
+    fit: [128, 0.9],
+    sky: ['#3c4c6c', '#b87858', '#ffc474'],
+    light: 'rgba(255,214,130,0.5)',
+    back: `(c) => {
+      // stacked eaves with lit windows, towers in the mist
+      c.fillStyle = '#6c7c90'; for (const [x, w, h] of [[4, 24, 150], [34, 18, 184], [204, 22, 176], [232, 24, 140]]) c.fillRect(x, 220 - h, w, h)
+      for (let k = 0; k < 4; k++) { const w = 92 - k * 16, y = 210 - k * 40; c.fillStyle = '#a4503c'; c.fillRect(128 - w, y - 30, w * 2, 32); c.fillStyle = '#ffd47c'; for (let q = -w + 6; q < w - 8; q += 16) c.fillRect(128 + q, y - 24, 10, 16); c.fillStyle = '#54445c'; c.beginPath(); c.moveTo(128 - w - 16, y - 36); c.lineTo(128 - w + 6, y - 46); c.lineTo(128 + w - 6, y - 46); c.lineTo(128 + w + 16, y - 36); c.lineTo(128 + w, y - 29); c.lineTo(128 - w, y - 29); c.fill() }
+    }`,
+  },
+  yogyakarta: {
+    sky: ['#4c78b0', '#d0a8b8', '#ffdc98'],
+    light: 'rgba(255,234,180,0.5)',
+    back: `(c) => {
+      // the volcano with its thread of smoke, three tall temple spires
+      c.fillStyle = '#7c74a8'; c.beginPath(); c.moveTo(10, 220); c.lineTo(118, 60); c.lineTo(138, 60); c.lineTo(250, 220); c.fill(); c.fillStyle = '#f0a080'; c.fillRect(118, 58, 20, 6); c.fillStyle = 'rgba(255,240,230,0.7)'; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(132 + k * 10, 48 - k * 11, 7 + k * 2, 0, 7); c.fill() }
+      for (const [x, h] of [[34, 116], [214, 128], [244, 88]]) { c.fillStyle = '#a8808c'; for (let k = 0; k < 7; k++) c.fillRect(x - 20 + k * 2.6, 224 - (h * (k + 1)) / 7, 40 - k * 5.2, h / 7 - 2) }
+    }`,
+  },
+  kualalumpur: {
+    fit: [106, 0.8],
+    sky: ['#3c74b8', '#94c8d8', '#fcecb4'],
+    light: 'rgba(255,248,210,0.5)',
+    back: `(c) => {
+      // the twin towers with their bridge, rain-forest crowns
+      for (const x of [150, 216]) { c.fillStyle = '#c8dce8'; c.fillRect(x - 15, 84, 30, 140); c.fillRect(x - 11, 56, 22, 30); c.fillRect(x - 6, 36, 12, 22); c.fillRect(x - 1.5, 10, 3, 28); c.fillStyle = '#94b0c8'; for (let y = 64; y < 220; y += 10) c.fillRect(x - 15, y, 30, 3) }
+      c.fillStyle = '#94b0c8'; c.fillRect(164, 126, 38, 7)
+      c.fillStyle = '#5c9c74'; for (let k = 0; k < 10; k++) { c.beginPath(); c.arc(k * 28, 214 - (k % 3) * 10, 25, 0, 7); c.fill() }
+    }`,
+  },
   baku: {
     fit: [122, 0.94],
     sky: ['#1c8cb4', '#84d2d6', '#fdf2d0'],

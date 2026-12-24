@@ -12,6 +12,7 @@ import { drawHaller, drawHallerOver, drawEchoHalo, drawSmallLight } from './hall
 import { drawDuzenek, drawPoolFront, type Frame } from './duzenekDraw'
 import { BAR, POOL } from './duzenek'
 import { drawSpor, drawSporOver } from './sporDraw'
+import type { SporTuru } from './spor'
 import { drawSimitCart, drawTree } from './marketArt'
 import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './paintings'
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
@@ -27,14 +28,16 @@ import { TURN_SEC, facingOf } from './facing'
 import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, shiftSole, soleGap, soleX, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
-import { danceInto, isDance, newFront } from './dances'
+import { BPM, danceInto, danceYaw, isDance, mixFront, newFront, nextDance, syncBeat, type DanceId } from './dances'
+import { axisDef } from './looks'
 import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
 import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrainDraw'
 import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
-import { CAM, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, type CamState } from './camera'
+import { drawEdgeHints, drawTargetHint, edgeHints, targetHint, type EdgeRun } from './edgeHints'
+import { CAM, approach, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, type CamState } from './camera'
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { CoachCue } from './coach'
@@ -96,6 +99,16 @@ const PRINT_LIFE = 5
 
 /** yüzülen su: açık turkuaz (yüzey, derin, dalga) — öldüren suyla karışmasın */
 const SWIM_COLORS = ['#5cc4cf', '#3fa9b8', '#a8eef2']
+/** Öldüren suyun başka bir sıvı olduğu yol parçası (`part`: 1 = ikinci parça). Yalnız renk ve ağır kabarcık değişir; düz yüzey ve sivri
+ *  dişler aynı kalır, öldürdüğü her şehirde aynı biçimden okunur. */
+const THICK: Partial<Record<CityKey, { part: number; body: string; deep: string; vein: string; sheen: string; crust: string; tooth: string; bubble: string }>> = {
+  // Vezüv'ün lavı: aşağı doğru koyulaşan kızıl gövde, kor damarları
+  napoli: { part: 5, body: '#d0562c', deep: 'rgba(70,18,34,0.26)', vein: 'rgba(255,168,88,0.6)', sheen: 'rgba(246,146,70,0.72)', crust: 'rgba(66,24,34,0.7)', tooth: '#ffb868', bubble: '#e8783c' },
+  // La Brea katranı: mor-kara gövde, üstünde yağ parıltısı, kemik rengi diş
+  losangeles: { part: 4, body: '#3a2c40', deep: 'rgba(14,8,22,0.26)', vein: 'rgba(150,124,164,0.34)', sheen: 'rgba(146,112,140,0.6)', crust: 'rgba(222,176,132,0.42)', tooth: '#dcc4a4', bubble: '#54405a' },
+  // hotpot kazanı: kırmızı biber yağı, üstünde altın yağ halkası
+  chongqing: { part: 4, body: '#a83222', deep: 'rgba(60,12,20,0.26)', vein: 'rgba(255,190,96,0.42)', sheen: 'rgba(255,196,104,0.7)', crust: 'rgba(110,24,24,0.6)', tooth: '#ffd48a', bubble: '#d8602e' },
+}
 /** suyun derinlik bantları: yüzeyden kaç px aşağıda başlar (drawWaterHD) */
 const DEPTH_BANDS = [8, 17, 27, 39, 54]
 
@@ -240,6 +253,12 @@ export class Renderer {
   viewH = 180
   camX = 0
   camY = 0
+  /** kadraj dışındaki karşı yüzeyin işaretleri ve görünürlüğü (edgeHints.ts) */
+  private edgeRuns: EdgeRun[] = []
+  private edgeK = 0
+  /** kadraj dışındaki spor hedefinin işareti ve görünürlüğü */
+  private targetAt: ReturnType<typeof targetHint> = null
+  private targetK = 0
   /** kameranın kare arası durumu (basılan yükseklik, yumuşatılmış bakış payları) */
   private cam: CamState = { x: 0, y: 0 }
   private t = 0
@@ -1249,7 +1268,17 @@ export class Renderer {
         // altın ve mor konfeti
         this.burst(e.x, e.y, 18, '#ffcf4a', 110, 2)
         this.burst(e.x, e.y, 18, '#8a4fd8', 110, 2)
-        this.pop(e.x, e.y - 22, e.left === 0 ? (this.lang === 'en' ? 'All in!' : 'Hepsi girdi!') : this.lang === 'en' ? 'Score!' : 'Sayı!', '#ffd36a', true)
+        this.pop(e.x, e.y - 22, SCORE_WORDS[e.tur][e.left ? 0 : 1][this.lang === 'en' ? 1 : 0], '#ffd36a', true)
+        break
+      case 'tableTick':
+        this.burst(e.x, e.y, 3, '#fff0d0', 30, 1)
+        break
+      case 'sekStep':
+        this.burst(e.x, e.y, 6, '#fff0d0', 45, 1)
+        break
+      case 'sekFoul':
+        // tur bozuldu: neden bozulduğu yazıyla da okunur
+        this.pop(e.x, e.y - 30, FOUL_WORDS[e.why][this.lang === 'en' ? 1 : 0], '#ffd0b0')
         break
       case 'sportDone':
         this.burst(e.x, e.y, 26, '#ffcf4a', 120, 2)
@@ -1961,7 +1990,7 @@ export class Renderer {
     if (w.hasBreath) this.drawBreathsHD(w, hdX, hdY)
     if (w.hasScale) this.drawScalesHD(w, hdX, hdY)
     if (w.duzenek) this.inWorld(w, hdX, hdY, (g, f) => drawDuzenek(g, w, f, this.city))
-    if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSpor(g, w, f))
+    if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSpor(g, w, f, this.city))
     if (w.hasHaller) drawHaller(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t, this.city)
     // Kapılar düşmanlardan ve oyunculardan önce çizilir. Geçiş anında da gövde seçilir.
     if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
@@ -1985,7 +2014,7 @@ export class Renderer {
     this.drawHeroes(hdX, hdY)
     if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
     if (w.hasHaller) drawHallerOver(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t)
-    if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSporOver(g, w, f))
+    if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSporOver(g, w, f, this.city))
     if (this.dashMeter) this.drawDashMeter(w, hdX, hdY)
     this.drawBreath(w, hdX, hdY)
     this.drawSwimHD(w, hdX, hdY)
@@ -1999,6 +2028,19 @@ export class Renderer {
       this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.dpr, Math.max(this.nightK, this.nightV), this.tier === 2, shelter)
     }
     if (this.dark) this.drawDarkness(w, hdX, hdY)
+    // ekrana bağlı işaret: vinyet ve karanlık onu soldurmaz
+    if (w.stateGates.length) {
+      const hints = edgeHints(w, hdX, hdY, this.viewW, this.viewH)
+      if (hints.length) this.edgeRuns = hints
+      this.edgeK = approach(this.edgeK, hints.length ? 1 : 0, dt, 0.0005)
+      if (this.edgeK > 0.02) drawEdgeHints(this.ctx, this.edgeRuns, hdX, this.scale, this.canvas.height, this.edgeK)
+    }
+    if (w.spor) {
+      const h = targetHint(w, hdX, hdY, this.viewW, this.viewH)
+      if (h) this.targetAt = h
+      this.targetK = approach(this.targetK, h ? 1 : 0, dt, 0.0005)
+      if (this.targetAt && this.targetK > 0.02) drawTargetHint(this.ctx, this.targetAt, this.scale, this.targetK)
+    }
     this.drawGlints(hdX, hdY)
     this.drawLabels(w, hdX, hdY)
     this.unblend()
@@ -8317,6 +8359,12 @@ export class Renderer {
     const P = () => ({ body: new Path2D(), d: [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()], sky: new Path2D(), crest: new Path2D(), foam: new Path2D(), glint: new Path2D(), deep: new Path2D(), any: false, surf: false })
     const swim = P()
     const kill = P()
+    const thick = P()
+    const pops = new Path2D()
+    const gleam = new Path2D()
+    const look = THICK[this.city]
+    const thickA = look ? (w.level.parts?.[look.part - 1] ?? w.cols) : w.cols
+    const thickB = look ? (w.level.parts?.[look.part] ?? w.cols) : w.cols
     const isWater = (tx: number, ty: number) => {
       const k = w.tile(tx, ty)
       return (k === WATER || k === SWIM) && !w.isTide(tx, ty) && w.raw(tx, ty) !== POOL && !w.poison.has(ty * w.cols + tx)
@@ -8332,7 +8380,7 @@ export class Renderer {
         const start = ty
         while (ty < w.rows && w.tile(tx, ty) === kind && isWater(tx, ty)) ty++
         const surface = start === 0 || !isWater(tx, start - 1)
-        const g = kind === SWIM ? swim : kill
+        const g = kind === SWIM ? swim : tx >= thickA && tx < thickB ? thick : kill
         g.any = true
         const top = start * T + (surface ? 6 : 0)
         const bot = ty * T
@@ -8395,6 +8443,20 @@ export class Renderer {
             }
             g.crest.rect(xl, Y(top + 1), xr - xl, 0.9 * sc)
           }
+          // koyu sıvıda ağır kabarcık: her üçüncü karoda yavaşça şişer, söner
+          if (g === thick && tx % 3 === 0) {
+            const ph = this.still ? 0.6 : (t * 0.22 + tx * 0.287) % 1
+            const q = 3.6 * Math.sin(Math.min(1, ph * 1.15) * Math.PI * 0.62) * (ph > 0.9 ? (1 - ph) * 10 : 1)
+            if (q > 0.6) {
+              const bx = X(tx * T + 8)
+              const by = Y(top + 1.6)
+              pops.moveTo(bx - q * sc, by)
+              pops.ellipse(bx, by, q * sc, q * 0.86 * sc, 0, Math.PI, Math.PI * 2)
+              pops.closePath()
+              gleam.moveTo(bx, by - q * 0.5 * sc)
+              gleam.ellipse(bx - q * 0.34 * sc, by - q * 0.46 * sc, q * 0.24 * sc, q * 0.16 * sc, -0.5, 0, Math.PI * 2)
+            }
+          }
           // kayan pırıltılar: yansıma bandında, sütuna göre fazlı; yanıp söner
           for (let k = 0; k < 2; k++) {
             const on = Math.sin(t * (1.3 + k * 0.4) + tx * 2.17 + k * 1.9)
@@ -8427,7 +8489,7 @@ export class Renderer {
         }
       }
     }
-    if (!swim.any && !kill.any) return
+    if (!swim.any && !kill.any && !thick.any) return
     c.save()
     const paint = (g: ReturnType<typeof P>, pal: readonly [string, string, string] | readonly string[], killer: boolean) => {
       if (!g.any) return
@@ -8471,10 +8533,32 @@ export class Renderer {
     }
     paint(swim, SWIM_COLORS, false)
     paint(kill, s.water, true)
+    if (look && thick.any) {
+      c.fillStyle = look.body
+      c.fill(thick.body)
+      c.fillStyle = look.deep
+      for (const d of thick.d) c.fill(d)
+      c.strokeStyle = look.vein
+      c.lineWidth = sc * 1.3
+      c.lineCap = 'round'
+      c.stroke(thick.deep)
+      c.fillStyle = look.sheen
+      c.fill(thick.sky)
+      c.fill(thick.crest)
+      c.fillStyle = look.crust
+      c.fill(thick.glint)
+      c.fillStyle = look.tooth
+      c.fill(thick.foam)
+      c.fillStyle = look.bubble
+      c.fill(pops)
+      c.fillStyle = look.tooth
+      c.fill(gleam)
+    }
     // renk körü: öldüren su dikey çizgili (yüzülen suyla renkten bağımsız ayrılır)
-    if (kill.any && cb.mode !== 'yok') {
+    for (const g of [kill, thick]) {
+      if (!g.any || cb.mode === 'yok') continue
       c.save()
-      c.clip(kill.body)
+      c.clip(g.body)
       c.fillStyle = 'rgba(255,236,190,0.3)'
       const left = Math.floor(cx / 4) * 4 + 1
       for (let x = left; x < cx + this.viewW + 4; x += 4) c.fillRect(X(x), 0, sc, this.canvas.height)
@@ -9034,6 +9118,11 @@ export class Renderer {
 
   /** Yankı: yolcunun ECHO.delay sn önceki hâli (halka tampon: saat, x, ayak, vx, vy, yön, yerde, boy, ters) */
   private echoTrail: number[][] = []
+  /** yankının duruşu: 1 düz, -1 baş aşağı; kapıda gövde ortasından yumuşak döner (bir anda dönünce başı zemine gömülüyordu) */
+  private echoTurn = 1
+  private echoTurnAt = 0
+  /** bu bölümde yankının adı söylendi mi */
+  private echoNamed: World | null = null
 
   /** Yankılı haritada yolcunun saydam yankısı onu gecikmeyle izler; plakaların ve kapıların 26 karo yakınında görünür. */
   private drawEchoSelf(w: World, cx: number, cy: number) {
@@ -9049,9 +9138,21 @@ export class Renderer {
     const cyc = (facing < 0 ? -x : x) / ((strideLength(1) * HERO_SIZE) / 100)
     const pose = !grounded ? airPoseInto(this.echoPose, vy, this.t) : Math.abs(vx) > 5 ? gaitInto(this.echoPose, cyc - Math.floor(cyc), Math.min(1.6, Math.abs(vx) / PHYS.run)) : idlePose(this.echoPose, undefined, 0, this.t, signatureOf(this.character.id))
     const k = small ? 0.55 : 1
+    const dt = w.clock - this.echoTurnAt
+    this.echoTurnAt = w.clock
+    const want = inv ? -1 : 1
+    this.echoTurn = dt < 0 || dt > 0.5 ? want : Math.max(-1, Math.min(1, this.echoTurn + (want * dt * 2) / 0.24))
+    const turn = this.echoTurn
+    const half = small ? 4.5 : 7
     const close = Math.hypot(x - p.x, y - p.y - p.h) < 12
-    if (!close) drawEchoHalo(this.ctx, (x - cx) * this.scale, (y - (small ? 7 : 13) - cy) * this.scale, this.scale, this.still ? 0 : this.t)
-    this.heroes.push({ look: this.character.id, pose, x, y: inv ? y - (small ? 9 : 14) : y, flip: facing < 0, alpha: close ? 0.12 : 0.55, ghost: true, scarf: '#f2c23c', scarfS: '#b98a1e', moving: Math.abs(vx) > 5, sx: k, sy: inv ? -k : k })
+    if (!close && this.echoNamed !== w) {
+      this.echoNamed = w
+      this.pop(x, y - 26, this.lang === 'en' ? 'Your Echo: It Repeats You' : 'Yankın: Seni Tekrarlar', '#f2dfae', false, undefined, 2.6)
+    }
+    // çizimin ayağı; halka gövdenin ortasında kalır (baş aşağıyken ayakların çevresinde kalıyordu)
+    const foot = y - half + half * turn
+    if (!close) drawEchoHalo(this.ctx, (x - cx) * this.scale, (foot - (small ? 7 : 13) * turn - cy) * this.scale, this.scale, this.still ? 0 : this.t)
+    this.heroes.push({ look: this.character.id, pose, x, y: foot, flip: facing < 0, alpha: close ? 0.12 : 0.55, ghost: true, scarf: '#f2c23c', scarfS: '#b98a1e', moving: Math.abs(vx) > 5, sx: k, sy: k * turn })
   }
 
   /** En iyi koşunun soluk mavi hayaleti: zamanlayıcıyla aynı anda, aynı yerden geçer. */
@@ -9880,6 +9981,7 @@ export class Renderer {
       }
       const bend = pl.bend ?? 0
       drawBamboo(this.ctx, (pl.x + pl.w / 2 - cx) * sc, (pl.y - cy) * sc, sc, this.t, {
+        maple: w.level.id === 'montreal',
         dir: pl.dir > 0 ? 1 : -1,
         len,
         ox: pl.x - pl.cx!,
@@ -11498,8 +11600,24 @@ export class Renderer {
    * hafif bir salınımla dikilir. Kip değişince poz son çizilen pozdan yumuşakça geçer (tek karede sıçrayan poz yok).
    * Teleferikte gövde sarkaç gibi geride kalır. Atkı, saç ve savrulma hedefi gecikmeyle izler.
    */
-  /** oyuncu dansı istedi (B): duruşta başlar, ilk harekette biter */
-  dance = false
+  /** dans tuşuyla istenen dans: duruşta oynar, ilk harekette biter (Game.tsx sürerken dans müziğini açar) */
+  dance: DanceId | null = null
+  /** dans müziğinin geçen süresi (sn); müzik kapalıyken null: adım vuruşa bununla oturur */
+  danceSong: number | null = null
+  /** dans tuşuna basılalı kalan süre (sn): duran yolcu hemen, durmak üzere olan yolcu durunca başlar; koşarken istek düşer */
+  private danceWait = 0
+  /** dans tuşu: her basış sıradaki dansa geçer */
+  pressDance() {
+    this.danceWait = 0.4
+  }
+  /** sıradaki dansı başlatır, adı başının üstünde bir an görünür */
+  private startDance(w: World) {
+    this.dance = nextDance(this.dance, this.accessory.look?.dn)
+    const o = axisDef('dn').options.find((x) => x.id === this.dance)!
+    this.pops = this.pops.filter((x) => !x.dance)
+    this.pop(w.player.x, w.player.y - 8, this.lang === 'en' ? o.nameEn : o.name, '#ffd98a', false, w.player, 1.3)
+    this.pops[this.pops.length - 1].dance = true
+  }
   private heroAnim(p: Player, self: boolean) {
     let a = this.anims.get(p)
     if (!a) {
@@ -11508,7 +11626,7 @@ export class Renderer {
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
-        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, front: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, climb: 0, hopDx: 0, fxPose: newPose(),
+        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, dnId: 'ters', dnX: 1, dnP: 'ters', dnPT: 0, front: newFront(), frontP: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, climb: 0, hopDx: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
     }
@@ -12196,15 +12314,40 @@ export class Renderer {
       yaw = a.rest
     }
     // dans: bölüm bitince, B tuşuyla ya da uzun beklemede; kıpırdayınca hemen bırakır
-    if (self && (mode !== 'idle' || a.idleT === 0)) this.dance = false
+    const able = p.grounded && !hold && !dashing && !p.swim && !this.still && !p.inv && mode === 'idle' && a.idleT > 0 && a.push === 0 && a.ride === 0
+    if (self) {
+      if (!able) this.dance = null
+      else if (this.danceWait > 0 && this.world) {
+        this.danceWait = 0
+        this.startDance(this.world)
+      }
+      this.danceWait = Math.max(0, this.danceWait - dt)
+    }
+    const asked = self ? this.dance : null
     const wait = a.idleT % DANCE_EVERY
-    const dancing = p.grounded && !hold && !dashing && !p.swim && !this.still && !p.small && !p.inv
-      && (this.world?.complete || (mode === 'idle' && a.edge === 0 && a.push === 0 && a.ride === 0 && ((self && this.dance) || (wait > DANCE_FROM && wait < DANCE_FROM + DANCE_FOR))))
-    if (dancing && a.dnK === 0) a.dnT = 0
+    const dancing = !!asked || (p.grounded && !hold && !dashing && !p.swim && !this.still && !p.small && !p.inv
+      && (this.world?.complete || (able && a.edge === 0 && wait > DANCE_FROM && wait < DANCE_FROM + DANCE_FOR)))
+    const own = asked ?? (isDance(look?.dn) ? look.dn : 'ters')
+    if (dancing && a.dnK === 0) {
+      a.dnT = 0
+      a.dnId = own
+      a.dnX = 1
+    } else if (dancing && a.dnX === 1 && a.dnId !== own) {
+      // danstan dansa: eskisi sürerken yenisi üstüne açılır; geçiş bitmeden yeni geçiş başlamaz
+      a.dnP = a.dnId
+      a.dnPT = a.dnT
+      a.dnId = own
+      a.dnT %= 60 / BPM
+      a.dnX = 0
+    }
+    a.dnX = Math.min(1, a.dnX + dt / 0.3)
     a.dnK = dancing ? Math.min(1, a.dnK + dt / 0.22) : Math.max(0, a.dnK - dt / 0.12)
     if (a.dnK > 0) {
       a.dnT += dt
-      yaw += (1 - yaw) * smooth01(a.dnK)
+      a.dnPT += dt
+      if (asked && this.danceSong !== null) a.dnT = syncBeat(a.dnT, this.danceSong, dt)
+      const u = smooth01(a.dnX)
+      yaw += (danceYaw(a.dnId, a.dnT) * u + (u < 1 ? danceYaw(a.dnP, a.dnPT) * (1 - u) : 0) - yaw) * smooth01(a.dnK)
     }
     // dönüş yayı (sönümlü, kapalı adımlarla; kare hızından bağımsız)
     for (let n = 0, h = dt / 3; n < 3; n++) {
@@ -12280,7 +12423,14 @@ export class Renderer {
     a.out.bend = Math.max(-3.4, Math.min(2.6, 0.6 - a.sc * 13 - (a.out.legs[0][0] + a.out.legs[1][0]) * 0.0225)) * a.bendK
     a.out.hem = a.hem
     a.out.front = undefined
-    if (a.dnK > 0) danceInto(a.out, a.front, isDance(look?.dn) ? look.dn : 'ters', a.dnT, smooth01(a.dnK))
+    if (a.dnK > 0) {
+      const k = smooth01(a.dnK)
+      const u = smooth01(a.dnX)
+      if (u < 1) danceInto(a.out, a.frontP, a.dnP, a.dnPT, k * (1 - u))
+      danceInto(a.out, a.front, a.dnId, a.dnT, k * u)
+      a.front.w = k
+      if (u < 1) mixFront(a.front, a.frontP, u)
+    }
     this.plantFeet(p, a, flip, kx, yaw, dx, dt)
     // Çok erken kesilen hamle de ekranda görülen son pozdan açılır.
     if (dashing) copyPose(a.recPose, a.out)
@@ -13452,6 +13602,12 @@ interface HeroAnim {
   dnK: number
   dnT: number
   front: ReturnType<typeof newFront>
+  /** oynanan dans; danstan dansa geçişin ilerleyişi (1 bitti), bırakılan dans, onun saati ve tamponu */
+  dnId: DanceId
+  dnX: number
+  dnP: DanceId
+  dnPT: number
+  frontP: ReturnType<typeof newFront>
   /** parkour flow (derived from the hero's own wall-jump, hop and dash events): chain length, time since the last air action and its kind (1 wall jump, 2 hop, 3 dash) */
   pkN: number
   pkT: number
@@ -13568,6 +13724,8 @@ const DASH_RECOVER = 0.2
 const DASH_PIVOT = HERO_SIZE / 2
 
 interface Pop {
+  /** dansın adı: yeni dansa geçince eskisi kalkar */
+  dance?: boolean
   follow?: Player
   x: number
   y: number
@@ -13694,7 +13852,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   zurih: 'PİSA',
   pisa: 'NÜRNBERG',
   nurnberg: 'CENEVRE',
-  cenevre: null,
+  cenevre: 'NAPOLİ',
+  napoli: 'DUBLİN',
+  dublin: 'VALENSİYA',
+  valensiya: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
   havana: 'RİO DE JANEİRO',
@@ -13716,7 +13877,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   lapaz: 'HOUSTON',
   houston: 'UYUNİ',
   uyuni: 'NAZCA',
-  nazca: null,
+  nazca: 'LOS ANGELES',
+  losangeles: 'PANAMA',
+  panama: 'MONTREAL',
+  montreal: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
@@ -13741,7 +13905,11 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   baku: 'ŞİAN',
   sian: 'KANAZAWA',
   kanazawa: 'DUNHUANG',
-  dunhuang: null,
+  dunhuang: 'CHONGQİNG',
+  chongqing: 'YOGYAKARTA',
+  yogyakarta: 'TİFLİS',
+  tiflis: 'KUALA LUMPUR',
+  kualalumpur: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -13764,6 +13932,22 @@ function mixHex(hex: string, to: string, t: number) {
 }
 
 /** havuz teyzesinin çığlık sözleri [TR, EN]: görünce bağırıp havlu fırlatırken (komik, kısa; balonda okunur) */
+/** spor sınavında başarının yazısı [TR, EN]: ara sayı, sonuncusu */
+const SCORE_WORDS: Record<SporTuru, [[string, string], [string, string]]> = {
+  basket: [['Sayı!', 'Score!'], ['Hepsi girdi!', 'All in!']],
+  bowling: [['Devrildi!', 'Knocked down!'], ['Lobut kalmadı!', 'All pins down!']],
+  hokey: [['Gol!', 'Goal!'], ['Gol!', 'Goal!']],
+  tenis: [['Güzel karşılık!', 'Nice return!'], ['Seti aldın!', 'You won the set!']],
+  sek: [['Tur tamam, şimdi geri!', 'Round done, now back!'], ['Bütün turlar tamam!', 'All rounds done!']],
+}
+/** sek sek turunun neden bozulduğu [TR, EN] */
+const FOUL_WORDS: Record<'denge' | 'zemin' | 'tas' | 'kare', [string, string]> = {
+  denge: ['Tek ayakta çok durdun', 'Too long on one foot'],
+  zemin: ['Çizginin dışına bastın', 'You stepped outside'],
+  tas: ['Taşlı kareye bastın', 'You stepped on the stone'],
+  kare: ['Sıra bozuldu', 'Wrong square'],
+}
+
 const AUNT_SHOUT: [string, string][] = [
   ['Aaaa! Bakma!', 'Eeek! Don’t look!'],
   ['Bizi dikizleme!', 'Stop peeking at us!'],
@@ -13938,6 +14122,23 @@ export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
     const x = Math.abs(u - 0.5) * FLAG_W
     const y = (v - 0.5) * FLAG_H
     return u < 0.25 || u > 0.75 || x + Math.abs(y) < 2.6 || (x < 0.5 && y > 0 && y < 3) ? '#d52b1e' : '#f4f5f0'
+  },
+  İrlanda: (u) => tri('#169b62', '#f4f5f0', '#ff883e')(u),
+  Panama: (u, v) => {
+    // dört çeyrek: beyaz (mavi yıldız), kırmızı, mavi, beyaz (kırmızı yıldız)
+    if (u < 0.5 && v < 0.5) return dot(u, v, 0.25, 0.25, 1.1) ? '#005293' : '#f4f5f0'
+    if (u >= 0.5 && v >= 0.5) return dot(u, v, 0.75, 0.75, 1.1) ? '#d21034' : '#f4f5f0'
+    return u < 0.5 ? '#005293' : '#d21034'
+  },
+  Endonezya: (_u, v) => (v < 0.5 ? '#ce1126' : '#f4f5f0'),
+  Gürcistan: (u, v) => {
+    // büyük haç ve dört köşede küçük haç
+    if (Math.abs(u - 0.5) < 0.09 || Math.abs(v - 0.5) < 0.12) return '#e8112d'
+    return dot(u, v, 0.21, 0.2, 0.8) || dot(u, v, 0.79, 0.2, 0.8) || dot(u, v, 0.21, 0.8, 0.8) || dot(u, v, 0.79, 0.8, 0.8) ? '#e8112d' : '#f4f5f0'
+  },
+  Malezya: (u, v) => {
+    if (u < 0.5 && v < 0.56) return dot(u, v, 0.22, 0.28, 1.5) && !dot(u, v, 0.29, 0.28, 1.1) ? '#ffcc00' : '#010066'
+    return Math.floor(v * 8) % 2 ? '#f4f5f0' : '#cc0001'
   },
   Kolombiya: (_u, v) => (v < 0.5 ? '#fcd116' : v < 0.75 ? '#003893' : '#ce1126'),
   Şili: (u, v) => {

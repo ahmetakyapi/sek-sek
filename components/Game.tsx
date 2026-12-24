@@ -92,8 +92,8 @@ import { World } from '@/game/sim'
 import { STORY, fill } from '@/game/story'
 import { emptyInput } from '@/game/types'
 import { bindCookie, createSaveSync, restorePlayer, signOutPlayer, syncBests } from '@/lib/cloud'
-import { settleTournamentRun, gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travelerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
-import { FLAG_MOMENTS } from '@/game/flagMoments'
+import { IDLE_GRACE, livesLeft, settleTournamentRun, gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travelerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
+import { flagMoment } from '@/game/flagMoments'
 import { LANE_MS, laneMs, pickLane } from '@/lib/messageLane'
 import { record, type GhostRun } from '@/game/ghost'
 import { loadGhost, saveGhost } from '@/lib/ghost'
@@ -276,6 +276,15 @@ const RELEASE_NOTES: Record<string, [string, string][]> = {
     ['Yeniden Çizilen Yolcular', 'Yüz, saç ve giysi önden de yandan da aynı özenle çizilir; dönüşler ve koşu daha akıcı.'],
     ['Daha Hızlı Oyun', 'Oyun daha çabuk açılır, kareler daha hafif çizilir; dolu sahnelerde daha az takılır.'],
   ],
+  napoli: [
+    ['On Şehir, On Yeni Ruh', 'Avrupa’da Napoli, Dublin ve Valensiya; Amerika’da Los Angeles, Panama ve Montreal; Asya’da Chongqing, Yogyakarta, Tiflis ve Kuala Lumpur. Hepsi Çok Zor.'],
+    ['Beş Spor Sınavı', 'Basket at, lobut devir, kaleciyi aşır, masa tenisinde servis karşıla, sek sekte taşlı kareyi atla. Sayıyı tamamlayana kapı açılır.'],
+    ['Yeni Mekanikler', 'Arkandan çözülen köprü, dönüp fırlatan çubuk, dash ile devrilen sütun ve suyu vanayla yükselen havuz.'],
+    ['Dans Tuşu', 'Oyunda B’ye ya da dansçı düğmesine bas: her basışta başka bir dans, kendi müziğiyle. Zeybek ve halay da listede.'],
+    ['Yeniden Çizilen Hareketler', 'Yürüyüş, koşu, zıplayış, uçuş ve dash baştan ele alındı; yüz, kollar ve giysiler her açıdan daha düzgün oturur.'],
+    ['Önünü Gösteren Kamera', 'Kamera düşülecek yeri ve sıradaki basamağı kadraja alır; ekran dışında kalan zemin ve diken kenarda işaretlenir.'],
+    ['Günlük Kurallar Tazelendi', 'Günlük Meydan Okuma birbirine benzemeyen yeni kurallarla gelir.'],
+  ],
 }
 
 interface HudState {
@@ -375,6 +384,8 @@ export default function Game() {
   const [pauseKeys, setPauseKeys] = useState(false)
   /** günlük koşuda süre sınırı aşıldı uyarısı bir kez */
   const limitHitRef = useRef(false)
+  /** Pahalı Dash ve Durmak Yok: kuralın saate yazdığı ek süre (sn) ve oyuncunun yerde durduğu süre; ham süreye eklenir */
+  const clockRef = useRef({ extra: 0, idle: 0 })
   /** boss uyandığında düşüş sayısı: hiç düşmeden yenilirse başarım */
   const bossDeathsRef = useRef(-1)
   /** bu koşuda boss hiç düşmeden yenildi (usta görevi) */
@@ -390,6 +401,8 @@ export default function Game() {
   const tipSeenRef = useRef<Set<string>>(new Set())
   const tipLowRef = useRef(false)
   const [tipLow, setTipLow] = useState(false)
+  const tipDimRef = useRef(false)
+  const [tipDim, setTipDim] = useState(false)
   const touchOnRef = useRef(false)
   const tipUntilRef = useRef(0)
   /** meydan kapısından geçildi / boss yenildi: HUD hedefi buna göre değişir */
@@ -409,7 +422,7 @@ export default function Game() {
   useEffect(() => {
     const w = worldRef.current
     if (screen !== 'pause' || !w) return
-    const nh = { ...hudRef.current, time: w.time, deaths: w.deaths, reached: w.checkpointIndex + 1 }
+    const nh = { ...hudRef.current, time: w.time + clockRef.current.extra, deaths: w.deaths, reached: w.checkpointIndex + 1 }
     hudRef.current = nh
     setHud(nh)
   }, [screen])
@@ -755,6 +768,12 @@ export default function Game() {
       const w = worldRef.current
       if (!w) return
       const sc = screenRef.current
+      // dans müziği dansla başlar ve biter (mağaza kendi sahnesininkini açar); dansın adımı şarkının vuruşuna oturur
+      if (sc !== 'shop') {
+        const on = sc === 'play' && renderer.dance !== null
+        soundRef.current?.setDance(on)
+        renderer.danceSong = on ? (soundRef.current?.danceTime ?? null) : null
+      }
       if (sc === 'title' || workshop.has(sc)) {
         acc = 0
         // idle title screen: build the first-frame caches now (one step per menu frame) so "Continue" does not freeze
@@ -792,6 +811,12 @@ export default function Game() {
             w.step(STEP, first ? inp : rest)
             first = false
             acc -= STEP
+            if (mode?.kind === 'daily' && DAILY_RULES[mode.run.rule].idleClock) {
+              const c = clockRef.current
+              const p = w.player
+              c.idle = w.started && !w.complete && !p.dead && p.grounded && Math.abs(p.vx) < 8 ? c.idle + STEP : 0
+              if (c.idle > IDLE_GRACE) c.extra += STEP
+            }
           }
         }
         if (w.started && !w.complete) {
@@ -903,8 +928,7 @@ export default function Game() {
             case 'checkpoint': {
               tutRef.current.flag = true
               haptic(10)
-              const moments = FLAG_MOMENTS[w.level.city]
-              const m = moments[e.index % moments.length]
+              const m = flagMoment(w.level.city, e.index, w.checkpoints.length)
               // ara süre: bu bayrağa ilk varış, rekor koşudaki aynı bayrakla kıyaslanır
               const sp = splitRef.current
               let delta: number | null = null
@@ -916,7 +940,7 @@ export default function Game() {
               const md = modeRef.current
               const dr = md?.kind === 'daily' ? DAILY_RULES[md.run.rule] : null
               if (dr?.oneLife || dr?.noFlags) setCpToast({ at: Date.now(), flag: true, text: makeT(langRef.current)(dr.oneLife ? 'Tek Can: bu bayrak seni kurtarmaz, düşersen şehrin başına dönersin.' : 'Bayraksız: bayraklar çalışmıyor, düşersen şehrin başına dönersin.') })
-              else setCpToast({ at: Date.now(), text: langRef.current === 'en' ? m[1] : m[0], delta, flag: true })
+              else setCpToast({ at: Date.now(), text: m ? m[langRef.current === 'en' ? 1 : 0] : '', delta, flag: true })
               break
             }
             case 'stamp': {
@@ -1006,6 +1030,7 @@ export default function Game() {
               tutRef.current.dashed = true
               statRef.current.dashes++
               dashRef.current++
+              if (mode?.kind === 'daily') clockRef.current.extra += DAILY_RULES[mode.run.rule].dashCost ?? 0
               haptic(6)
               break
             case 'jump':
@@ -1034,13 +1059,19 @@ export default function Game() {
           setCpToast({ at: Date.now(), text: makeT(langRef.current)('Süre doldu: bronz süreyi geçtin, koşu sürüyor') })
         }
         const timeUp = over && !ranked
-        if (rule && !w.complete && ((respawned && (rule.oneLife || rule.noFlags)) || timeUp)) {
+        // Üç Can: canlar bitince (her `lives`inci düşüş) şehrin başı; aradaki düşüşte kalan can yazılır
+        const spent = !!rule?.lives && respawned && w.deaths % rule.lives === 0
+        if (rule?.lives && respawned && !spent && !w.complete) setCpToast({ at: Date.now(), text: makeT(langRef.current)('{n} canın kaldı', { n: rule.lives - (w.deaths % rule.lives) }) })
+        if (rule && !w.complete && ((respawned && (rule.oneLife || rule.noFlags)) || spent || timeUp)) {
           const w2 = new World(w.level)
-          if ((rule.noFlags || ranked) && !timeUp) {
+          if ((rule.noFlags || spent || ranked) && !timeUp) {
             w2.time = w.time
             w2.deaths = w.deaths
             w2.started = true
-          } else ghostRecRef.current = []
+          } else {
+            ghostRecRef.current = []
+            clockRef.current = { extra: 0, idle: 0 }
+          }
           triesRef.current++
           worldRef.current = w2
           renderer.setLevel(w2)
@@ -1053,7 +1084,9 @@ export default function Game() {
             title: tt(timeUp ? 'Süre Doldu' : rule.name),
             text: timeUp
               ? tt('Süre doldu: baştan')
-              : ranked
+              : spent
+                ? tt('Canların bitti: şehrin başından, {n} canla. Süre ve düşüş sürüyor.', { n: rule.lives! })
+                : ranked
                 ? tt(rule.oneLife ? 'Düştün: Tek Can’da bayraklar seni kurtarmaz, şehrin başına dönüyorsun. Süre ve düşüş sürüyor.' : 'Düştün: bayraklar çalışmıyor, şehrin başına dönüyorsun. Süre ve düşüş sürüyor.')
                 : rule.oneLife
                   ? tt('Düştün: baştan · {n}. deneme', { n: triesRef.current + 1 })
@@ -1080,11 +1113,12 @@ export default function Game() {
           // HUD süreyi tam saniyeyle gösterir: durum yalnız gösterilen bir şey değişince yazılır (eskiden saniyede 10 kez
           // yazılıyor, koca Game bileşeni her seferinde baştan çiziliyordu; 30 Kasım 2026 profil: oynanışta işin ~%18'i)
           const ph = hudRef.current
+          const shown = w.time + clockRef.current.extra
           const hints = w.time < 5 || idleRef.current > 4
           const reached = w.checkpointIndex + 1
           const itemsChanged = w.pickups.length !== ph.items.length || w.pickups.some((p, i) => p.taken !== ph.items[i])
-          if (Math.floor(w.time) !== Math.floor(ph.time) || (w.time < 0.05) !== (ph.time < 0.05) || w.deaths !== ph.deaths || canDash !== ph.canDash || hints !== ph.hints || goalRef.current !== ph.goal || reached !== ph.reached || itemsChanged) {
-            hudRef.current = { time: w.time, deaths: w.deaths, items: itemsChanged ? w.pickups.map((p) => p.taken) : ph.items, canDash, hints, goal: goalRef.current, flags: w.checkpoints.length, reached }
+          if (Math.floor(shown) !== Math.floor(ph.time) || (shown < 0.05) !== (ph.time < 0.05) || w.deaths !== ph.deaths || canDash !== ph.canDash || hints !== ph.hints || goalRef.current !== ph.goal || reached !== ph.reached || itemsChanged) {
+            hudRef.current = { time: shown, deaths: w.deaths, items: itemsChanged ? w.pickups.map((p) => p.taken) : ph.items, canDash, hints, goal: goalRef.current, flags: w.checkpoints.length, reached }
             setHud(hudRef.current)
           }
           if (flowShownRef.current && w.flow.n < 3) {
@@ -1114,8 +1148,10 @@ export default function Game() {
               })
             }
           }
-          // kart yolcuyu örtmesin: tavanda koşarken aşağıya iner
+          // tavanda koşarken kart aşağıya iner; yolcu kartın ardına girerse kart soluklaşır
           if (tipLowRef.current !== w.player.inv) setTipLow((tipLowRef.current = w.player.inv))
+          const dim = nowMs < tipUntilRef.current && !w.player.inv && tipCovers(w.player, renderer, canvasRef.current?.style.transform ?? '')
+          if (tipDimRef.current !== dim) setTipDim((tipDimRef.current = dim))
           // tuş işareti: mekaniğin yanında yolcunun üstünde basılacak tuş; bir kez başarılınca öğrenilmiş sayılır
           const guide = coachRef.current
           const cue = saveRef.current?.keyHints === false || tutorialOnRef.current ? null : guide.step(w, 0.1, tipSeenRef.current, !touchOnRef.current && normalizeKeys(saveRef.current?.keys).jump.includes('ArrowUp'))
@@ -1320,8 +1356,8 @@ export default function Game() {
     [persist],
   )
   const meetNpc = useCallback(() => storyBits(MET_BIT), [storyBits])
-  const toggleDance = useCallback(() => {
-    if (rendererRef.current && talkRef.current < 0) rendererRef.current.dance = !rendererRef.current.dance
+  const pressDance = useCallback(() => {
+    if (talkRef.current < 0) rendererRef.current?.pressDance()
   }, [])
   const askNpc = useCallback((i: number) => storyBits(ASK_BIT[i]), [storyBits])
   const giftNpc = useCallback(() => storyBits(GIFT_BIT), [storyBits])
@@ -1333,16 +1369,22 @@ export default function Game() {
       setTalkNpc(w.nearNpc)
     }
     const onKey = (e: KeyboardEvent) => {
-      // B: yolcu seçtiği dansı oynar (yalnız görünüş; kıpırdayınca biter)
-      if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey && screenRef.current === 'play') toggleDance()
+      // B: dans; her basış sıradaki dans, müziğiyle (yalnız görünüş; kıpırdayınca biter). Oyuncu B'yi bir eyleme atadıysa dans düğmesi kalır
+      if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey && screenRef.current === 'play' && !Object.values(normalizeKeys(saveRef.current?.keys)).flat().includes('KeyB')) pressDance()
       if ((e.code === 'KeyE' || e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && !e.ctrlKey && !e.metaKey) open()
     }
     let down = false
+    let danceDown = false
     let raf = 0
     const poll = () => {
       raf = requestAnimationFrame(poll)
-      if (screenRef.current !== 'play' || !customRef.current?.story) return
+      if (screenRef.current !== 'play') return
       const p = navigator.getGamepads?.().find((g) => g?.connected)
+      // oyun kolunda Select (Görünüm) düğmesi dans
+      const d = !!p?.buttons[8]?.pressed
+      if (d && !danceDown) pressDance()
+      danceDown = d
+      if (!customRef.current?.story) return
       const now = !!(p?.buttons[4]?.pressed || p?.buttons[5]?.pressed)
       if (now && !down) open()
       down = now
@@ -1353,7 +1395,7 @@ export default function Game() {
       window.removeEventListener('keydown', onKey)
       cancelAnimationFrame(raf)
     }
-  }, [toggleDance])
+  }, [pressDance])
   useEffect(() => {
     if (screen === 'play' || screen === 'pause') return
     closeTalk()
@@ -1550,6 +1592,7 @@ export default function Game() {
       ghostRecRef.current = []
       dashRef.current = 0
       limitHitRef.current = false
+      clockRef.current = { extra: 0, idle: 0 }
       bossCleanRef.current = false
       const plain = !rush && !ch && !ay && !cu && !modeRef.current && !kupaBoss
       const pbSplit = saveRef.current?.splitTimes?.[ALL_LEVELS[idx].id]
@@ -1909,7 +1952,7 @@ export default function Game() {
     const p = saveRef.current?.player
     if (quitSentRef.current || m?.kind !== 'daily' || m.free || !w || !p || w.time < 1 || (screenRef.current !== 'play' && screenRef.current !== 'pause')) return
     quitSentRef.current = true
-    const body = JSON.stringify({ level: 'gunluk-y', day: m.run.day, timeMs: Math.round(w.time * 1000), deaths: w.deaths, playerId: p.id, token: p.token })
+    const body = JSON.stringify({ level: 'gunluk-y', day: m.run.day, timeMs: Math.round((w.time + clockRef.current.extra) * 1000), deaths: w.deaths, playerId: p.id, token: p.token })
     fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true })
       .catch(() => {})
       .finally(invalidateRanks)
@@ -2710,7 +2753,7 @@ export default function Game() {
     const w = worldRef.current
     if (!w) return
     const idx = levelRef.current
-    const timeMs = Math.round(w.time * 1000)
+    const timeMs = Math.round((w.time + clockRef.current.extra) * 1000)
     // görevlerin saydığı koşu: sayaçlar kayda yazılıp sıfırlanmadan önce alınır
     const st = { ...statRef.current }
     const medalNo = (): RunReport['medal'] => {
@@ -3018,7 +3061,7 @@ export default function Game() {
           const won = mode.cark ? winMark(next.cark, istanbulDay(new Date()), mode.run.levelId, mode.run.rule, RULE_ART[mode.run.rule].heat) : null
           const out = won ? { ...next, cark: won.mark } : next
           if (won || best || ev?.best) writeSave(out)
-          setDailyResult({ ...(mode.event ? { event: mode.event } : {}), run: mode.run, timeMs, deaths, found, scoreMs, best, mark: { day: mode.run.day, bestMs: best ? scoreMs : old!, streak: 0 }, free: true, tries: triesRef.current + 1, cark: won ? { coins: won.coins, streak: won.mark.streak } : undefined })
+          setDailyResult({ ...(mode.event ? { event: mode.event } : {}), run: mode.run, timeMs, deaths, found, ...picked, scoreMs, best, mark: { day: mode.run.day, bestMs: best ? scoreMs : old!, streak: 0 }, free: true, tries: triesRef.current + 1, cark: won ? { coins: won.coins, streak: won.mark.streak } : undefined })
           return out
         })
         setDailySend({ status: 'idle', rank: null })
@@ -3594,7 +3637,8 @@ export default function Game() {
     return () => window.removeEventListener('keydown', on)
   }, [screen, pauseKeys, resumeN])
   // Mola'daki mod bilgisi: kural, kalan süre, deneme
-  const modeRule = modeRef.current?.kind === 'daily' ? DAILY_RULES[modeRef.current.run.rule] : null
+  const dailyRule = modeRef.current?.kind === 'daily' ? modeRef.current.run.rule : null
+  const modeRule = dailyRule && DAILY_RULES[dailyRule]
   const modeLimit = modeRef.current?.kind === 'daily' ? ruleLimit(modeRef.current.run.rule, level) : null
   const modeCard = modeLabel ? (
     <div className="mola-card mt-3 px-3.5 py-2.5 short:mt-2 short:py-1.5">
@@ -3611,6 +3655,7 @@ export default function Game() {
       <p className="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-muted">
         {modeLimit ? <span>{t('Kalan')} <strong className="text-cream">{formatTime(Math.max(0, modeLimit - hud.time) * 1000).slice(0, -2)}</strong></span> : null}
         {kumRef.current ? <span>{t('Kum')} <strong className="text-cream">⧗ {formatTime(kumLeft(kumRef.current, hud.time * 1000)).slice(0, -2)}</strong></span> : null}
+        {dailyRule && modeRule?.lives ? <span>{t('Can')} <strong className="text-cream">{livesLeft(dailyRule, hud.deaths)}</strong></span> : null}
         {modeRule?.oneLife ? <span>{t('Tek Can')} · {t('{n}. deneme', { n: triesRef.current + 1 })}</span> : <span>{t('Düşüş')} <strong className="text-cream">{hud.deaths}</strong></span>}
       </p>
     </div>
@@ -3675,12 +3720,12 @@ export default function Game() {
       {workshop.has(screen) && <div aria-hidden className="room-scene" />}
       {screen === 'play' && (
         <>
-          <Hud level={level} hud={hud} hero={hero.id} scarf={heroScarf} kit={heroAcc} showGoal={levelIdx < GOAL_CITIES && plainRun}
+          <Hud lives={modeRef.current?.kind === 'daily' ? livesLeft(modeRef.current.run.rule, hud.deaths) : null} level={level} hud={hud} hero={hero.id} scarf={heroScarf} kit={heroAcc} showGoal={levelIdx < GOAL_CITIES && plainRun}
             label={modeLabel}
             countdown={kumRef.current ? kumLeft(kumRef.current, hud.time * 1000) : undefined}
-            penaltyFor={modeRef.current?.kind === 'daily' ? ((r, day) => (d: number, f: number) => dailyAdjust(r, d, f, day))(modeRef.current.run.rule, modeRef.current.free ? '' : modeRef.current.run.day) : tournamentRef.current && !challengeRef.current ? (_d: number, f: number) => -f * PICKUP_SECONDS.item * 1000 : modeRef.current?.kind === 'duel' && duel ? (d: number, f: number) => d * duelTerms(duel.setup).penalty * 1000 - f * duelTerms(duel.setup).itemBonus * 1000 : undefined}
-            onDance={toggleDance} onPause={() => setScreen('pause')} />
-          {flowHud && (
+            penaltyFor={modeRef.current?.kind === 'daily' ? ((r, day) => (d: number, f: number) => dailyAdjust(r, d, f, day, { stamp: !!worldRef.current?.stampTaken, charm: !!worldRef.current?.charmTaken }))(modeRef.current.run.rule, modeRef.current.free ? '' : modeRef.current.run.day) : tournamentRef.current && !challengeRef.current ? (_d: number, f: number) => -f * PICKUP_SECONDS.item * 1000 : modeRef.current?.kind === 'duel' && duel ? (d: number, f: number) => d * duelTerms(duel.setup).penalty * 1000 - f * duelTerms(duel.setup).itemBonus * 1000 : undefined}
+            onDance={pressDance} onPause={() => setScreen('pause')} />
+          {flowHud && !tip && (
             <div key={flowHud.n} className="flow-chip pointer-events-none absolute left-[max(12px,env(safe-area-inset-left))] top-[calc(var(--safe-top)+62px)] z-10 sm:top-[calc(var(--safe-top)+70px)]" data-tier={flowHud.tier} role="status" aria-label={t('Akış ×{n}', { n: flowHud.n })}>
               <span className="flow-chip-n font-display tabular-nums">×{flowHud.n}</span>
               <span className="flow-chip-word">{t(flowHud.tier === 3 ? 'Kusursuz Akış' : flowHud.tier === 2 ? 'Akıcı' : 'Güzel Akış')}</span>
@@ -3712,8 +3757,8 @@ export default function Game() {
             <TutorialHint key={tutStep} step={tutStep} touch={showTouch} keys={normalizeKeys(save.keys)} />
           ) : null}
           {tip && (
-            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+176px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+108px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
-              <div key={tip.at} className={`tip-card max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 ${tip.sign ? 'short:max-w-[min(560px,72vw)]' : tipLow ? 'short:max-w-[min(420px,48vw)]' : 'short:max-w-[min(420px,64vw)]'} short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]`} style={{ animationDuration: `${tip.ms}ms` }}>
+            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 transition-opacity duration-200 ${tipDim ? 'opacity-25' : ''} ${tipLow ? '' : 'landscape:justify-start landscape:pl-[max(12px,env(safe-area-inset-left))]'} ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+212px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+108px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
+              <div key={tip.at} className={`tip-card max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 ${tip.sign ? 'landscape:max-w-[min(480px,46vw)]' : tipLow ? 'short:max-w-[min(420px,48vw)]' : 'landscape:max-w-[min(420px,42vw)]'} short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]`} style={{ animationDuration: `${tip.ms}ms` }}>
                 <p className="flex items-center gap-2 text-[13px] font-bold text-gold short:text-[12px]">
                   <span className="grid h-5 w-5 shrink-0 place-items-center bg-gold text-[12px] text-ink" aria-hidden>{tip.tip.id.startsWith('boss:') ? '!' : '?'}</span>
                   <span>
@@ -3755,7 +3800,7 @@ export default function Game() {
             const ms = laneMs(kind, kind === 'quip' ? quip!.text : kind === 'reset' ? resetCard!.text : kind === 'note' ? cpToast!.text : '')
             const key = kind === 'reset' ? resetCard!.at : kind === 'item' ? toast!.key : kind === 'quip' ? quip!.key : cpToast!.at
             return (
-              <div className="msg-lane pointer-events-none" data-kind={kind}>
+              <div className="msg-lane pointer-events-none" data-kind={kind} data-tip={!!tip}>
                 <div key={`${kind}:${key}`} className="msg-pill" style={{ animationDuration: `${ms}ms` }} role="status" aria-live={kind === 'reset' ? 'assertive' : 'polite'}>
                   {kind === 'reset' && (
                     <>
@@ -5253,6 +5298,7 @@ export default function Game() {
           onSaveOutfit={saveOutfit}
           onWear={wearKit}
           onBack={() => setScreen(shopBackRef.current)}
+          onDance={(on) => soundRef.current?.setDance(on)}
         />
       )}
       {screen === 'mirror' && <MirrorList best={save.ayna ?? {}} open={LEVELS.slice(0, FIRST_BOOK).every((l) => save.best[l.id])} onStart={startMirror} onBack={() => setScreen('modes')} />}
@@ -5338,9 +5384,19 @@ export default function Game() {
 
 /* ── Parçalar ───────────────────────────────────────────────── */
 
+/** İlk karşılaşma kartının (yatayda sol üst, dikeyde orta) alanında yolcu var mı: varsa kart soluklaşır, yolcu ve yolu görünür. */
+function tipCovers(p: { x: number; y: number }, r: { camX: number; camY: number; viewW: number; viewH: number }, flip: string): boolean {
+  const { innerWidth: W, innerHeight: H } = window
+  // Ayna Ekran ve Baş Aşağı tuvali çevirir (scale(-1, …)), kart yerinde kalır
+  const u = (p.x - r.camX) / r.viewW
+  const v = (p.y - r.camY) / r.viewH
+  const y = (flip.includes(', -1') ? 1 - v : v) * H - (H <= 500 ? 72 : 108)
+  return (flip.includes('(-1') ? 1 - u : u) * W < (W > H ? Math.min(460, W * 0.46) : W) + 12 && y > -40 && y < 112
+}
+
 const GOAL_TEXT: Record<Goal, string> = { square: 'Meydana Git', boss: 'Boss’u Yen', exit: 'Çıkışa Git' }
 
-function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countdown, onPause, onDance }: { kit: Kit; scarf: { color: string; shade: string } | null; level: (typeof LEVELS)[number]; hud: HudState; hero: CharacterId; showGoal: boolean; /** modlarda süreye eklenen ceza (ms); eksiyse toplananların düşürdüğü süre (net süre) */ penaltyFor?: (deaths: number, found: number) => number; /** şehir adının altındaki satır (mod adı); yoksa zorluk */ label?: string; /** Kum Saati: süre yerine bankada kalan (ms) */ countdown?: number; onPause: () => void; /** şehir kartına dokununca yolcu dans eder (klavyede B) */ onDance: () => void }) {
+function Hud({ lives, level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countdown, onPause, onDance }: { kit: Kit; scarf: { color: string; shade: string } | null; level: (typeof LEVELS)[number]; hud: HudState; /** Üç Can: kalan can */ lives: number | null; hero: CharacterId; showGoal: boolean; /** modlarda süreye eklenen ceza (ms); eksiyse toplananların düşürdüğü süre (net süre) */ penaltyFor?: (deaths: number, found: number) => number; /** şehir adının altındaki satır (mod adı); yoksa zorluk */ label?: string; /** Kum Saati: süre yerine bankada kalan (ms) */ countdown?: number; onPause: () => void; /** dans düğmesi: her basışta sıradaki dans (klavyede B) */ onDance: () => void }) {
   const t = useT()
   const lng = useLang()
   const shown = hud.time * 1000
@@ -5360,7 +5416,6 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
             {Array.from({ length: hud.flags }, (_, i) => <i key={i} data-on={i < hud.reached} />)}
           </span>
         )}
-        <button type="button" tabIndex={-1} className="pointer-events-auto absolute inset-0" aria-label={t('Dans')} title={`${t('Dans')} (B)`} onClick={(e) => (e.currentTarget.blur(), onDance())} />
         <span className="hud-extra hidden min-[400px]:block">
           {!scarf && kitKey(kit) === kitKey(NO_KIT) ? (
             <span className="block size-10 rounded-xl ring-1 ring-gold/70"><PortraitTile id={hero} /></span>
@@ -5386,6 +5441,7 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
               <ItemIcon key={i} city={level.city} taken={v} />
             ))}
           </span>
+          {lives !== null && <span role="img" aria-label={t('{n} canın kaldı', { n: lives })} className="whitespace-nowrap text-coral">{'♥'.repeat(lives)}</span>}
           <span aria-label={t("Düşüş")} className="whitespace-nowrap text-cream/90"><span aria-hidden className="text-cream/60">✕</span> {hud.deaths}</span>
           {/* süre başlık fontunda (net rakamlar); yanındaki nokta şu an hangi madalya süresinin içinde olduğunu gösterir */}
           <span aria-label={t("Süre")} className="hud-time hidden items-center justify-end gap-1.5 font-display text-[19px] leading-none min-[380px]:flex sm:min-w-[3.6em] sm:border-l sm:border-white/15 sm:pl-3 sm:text-[22px]">
@@ -5395,6 +5451,14 @@ function Hud({ level, hud, hero, scarf, kit, showGoal, penaltyFor, label, countd
           {penalty > 0 && <span className="hidden font-display text-[14px] leading-none text-accent-2 min-[380px]:inline">+{Math.round(penalty / 1000)}</span>}
           {penalty < 0 && <span className="hidden font-display text-[14px] leading-none text-teal min-[380px]:inline" title={t('Net Süre')}>−{Math.round(-penalty / 1000)}</span>}
         </div>
+        {/* dans düğmesi: her basış sıradaki dans; tıklayınca odak kalmaz (Boşluk dash'tir) */}
+        <button type="button" tabIndex={-1} className="hud-dance pixel-btn h-11 min-w-11 justify-center px-2 sm:h-[52px] sm:min-w-[52px]" aria-label={t('Dans')} title={`${t('Dans')} (B)`} onClick={(e) => (e.currentTarget.blur(), onDance())}>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <circle cx="7.6" cy="4.6" r="1.9" fill="currentColor" stroke="none" />
+            <path d="M2 3.4 4.8 8h5.4l2.4 3.4M7.2 8.2l.6 4.4-3.2 2 .2 3.6M7.8 12.6l3.4 2.2-.6 3.4M14.4 7.6V2.4l3.4 1.4" />
+            <circle cx="13.4" cy="7.7" r="1.3" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
         {/* adlı düğme (11 Aralık 2026, kullanıcı: ana menü ve mağaza zor bulunuyordu): geniş ekranda "Menü" yazar */}
         <button className="hud-pause pixel-btn h-11 min-w-11 justify-center gap-1.5 px-2 sm:h-[52px] sm:px-3.5" aria-label={t('Mola · Menü')} onClick={onPause}>
           <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden>

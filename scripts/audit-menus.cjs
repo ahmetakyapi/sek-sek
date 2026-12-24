@@ -346,11 +346,20 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
               let clipped = false
               for (let a = el.parentElement; a && a !== panel; a = a.parentElement) {
                 const cs = getComputedStyle(a)
-                if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') { clipped = true; break }
+                // kendisi de panelden taşan bir kap kırpmış sayılmaz
+                if ((cs.overflowX !== 'visible' || cs.overflowY !== 'visible') && a.getBoundingClientRect().right <= pr.right + 2) { clipped = true; break }
               }
               if (clipped) continue
               if (r.right > pr.right + 2 || r.left < pr.left - 2) bad.push((el.textContent || el.tagName).trim().slice(0, 24))
             }
+          }
+          // ezilen kutu: içi kendinden uzun, taşan yazı alttaki kutunun üstüne biner
+          for (const el of document.querySelectorAll('.pixel-panel .mode-tile')) {
+            if (el.clientHeight && getComputedStyle(el).overflowY === 'visible' && el.scrollHeight > el.clientHeight + 4) bad.push(`ezik: ${(el.textContent || '').trim().slice(0, 20)}`)
+          }
+          // kabına sığmayan şehir listesi alttaki düğmenin altına girer
+          for (const el of document.querySelectorAll('.pixel-panel [role="listbox"]')) {
+            if (el.clientHeight && el.getBoundingClientRect().bottom > el.parentElement.getBoundingClientRect().bottom + 2) bad.push('liste kabından taşıyor')
           }
           // panel ve yanına iliştirilen fotoğraf ekranın yan kenarından taşmaz
           for (const el of document.querySelectorAll('.pixel-panel, .polaroid')) {

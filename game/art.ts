@@ -3292,6 +3292,206 @@ export const CITY: Record<CityKey, CityStyle> = {
     enemyFly: 'bat',
     animal: 'bactrian',
   },
+  napoli: {
+    // Naples: a wide turquoise morning over the gulf, lemon light on the horizon; near-black Vesuvian paving stone with a painted majolica edge
+    sky: ['#2c84c0', '#8ed2de', '#fff0b4'],
+    sun: { x: 0.2, y: 0.24, r: 15, color: '#fffbe0', glow: 'rgba(255,246,190,0.26)' },
+    far: '#8aa6c4',
+    mid: '#5aa4bc',
+    near: '#7a7078',
+    tileTop: '#f6e6b8',
+    tile: '#6c6474',
+    tileDark: '#28202e',
+    tileLight: '#b8a8ac',
+    plank: '#a8764a',
+    accent: '#f4c22e',
+    water: ['#1f8aa8', '#125470', '#d8f8ee'],
+    spike: ['#3a3038', '#1a141c'],
+    weather: 'gulls',
+    enemyGround: 'lizard',
+    enemyFly: 'wasp',
+    animal: 'donkey',
+  },
+  dublin: {
+    // Dublin: the bright hour after rain, pearl cloud over a peach horizon; dark calp limestone under very green grass
+    sky: ['#64839c', '#b4c6c2', '#ffdfb4'],
+    sun: { x: 0.7, y: 0.36, r: 14, color: '#fff4d4', glow: 'rgba(255,232,190,0.28)' },
+    far: '#9db0b0',
+    mid: '#8a8078',
+    near: '#5a7468',
+    tileTop: '#58a83c',
+    tile: '#5e6c7c',
+    tileDark: '#1e2834',
+    tileLight: '#a4b4b8',
+    plank: '#8c6242',
+    accent: '#2f9a5e',
+    water: ['#3e6458', '#1e3a38', '#d8e8d0'],
+    spike: ['#2c3238', '#12161a'],
+    weather: 'rain',
+    enemyGround: 'fox',
+    enemyFly: 'gull',
+    animal: 'fallowDeer',
+  },
+  valensiya: {
+    // Valencia: orange-blossom afternoon, clean blue falling into apricot; sun-warmed Godella stone with a glazed azulejo edge
+    sky: ['#2f8ad4', '#9adcec', '#ffd890'],
+    sun: { x: 0.62, y: 0.2, r: 16, color: '#fff8dc', glow: 'rgba(255,232,160,0.28)' },
+    far: '#94bccc',
+    mid: '#d8c8b0',
+    near: '#6cc0c4',
+    tileTop: '#fff2d4',
+    tile: '#d08a58',
+    tileDark: '#5a2c26',
+    tileLight: '#ffcf98',
+    plank: '#a86a3c',
+    accent: '#ff8a1e',
+    water: ['#2aa0b4', '#14647c', '#e4fff4'],
+    spike: ['#40302e', '#1e1416'],
+    weather: 'petals',
+    enemyGround: 'crab',
+    enemyFly: 'bat',
+    animal: 'heron',
+  },
+  losangeles: {
+    // Los Angeles: the violet and peach hour before the lights come on; painted sea-teal concrete under a pale sun-bleached lip
+    sky: ['#6470c0', '#f0a0ac', '#ffd890'],
+    sun: { x: 0.24, y: 0.42, r: 20, color: '#fff0c0', glow: 'rgba(255,196,130,0.36)' },
+    far: '#b094bc',
+    mid: '#a07c94',
+    near: '#7a6a8c',
+    tileTop: '#ffe6bc',
+    tile: '#3e8090',
+    tileDark: '#142c44',
+    tileLight: '#8cd0cc',
+    plank: '#a8704a',
+    accent: '#f6b42e',
+    water: ['#3a8cac', '#1c4a78', '#ffe8d4'],
+    spike: ['#332c38', '#16121c'],
+    weather: 'gulls',
+    enemyGround: 'coyote',
+    enemyFly: 'gull',
+    animal: 'pelican',
+  },
+  panama: {
+    // Panama: steamy tropical morning, sea-green sky over a cream horizon; brick-red laterite cut open under jungle grass
+    sky: ['#2a8c98', '#a4e0c8', '#fff2b8'],
+    sun: { x: 0.36, y: 0.3, r: 17, color: '#fffce4', glow: 'rgba(255,250,200,0.3)' },
+    far: '#8cc0b0',
+    mid: '#6a9c78',
+    near: '#4e8468',
+    tileTop: '#4aa848',
+    tile: '#b0563a',
+    tileDark: '#401a20',
+    tileLight: '#ee9c6a',
+    plank: '#8e6844',
+    accent: '#ff7a4a',
+    water: ['#3a8a6e', '#1a4c44', '#dcf6d4'],
+    spike: ['#38302c', '#181412'],
+    weather: 'leaves',
+    enemyGround: 'caiman',
+    enemyFly: 'mosquito',
+    animal: 'sloth',
+  },
+  montreal: {
+    // Montreal: a clear cold morning, ice-blue sky over a rosy horizon; plum-red warehouse brick under a thick lip of snow
+    sky: ['#4c84c4', '#b8d8ee', '#ffe0cc'],
+    sun: { x: 0.72, y: 0.34, r: 13, color: '#fffaea', glow: 'rgba(255,236,214,0.3)' },
+    far: '#a4bcd4',
+    mid: '#90a4bc',
+    near: '#7c90ac',
+    tileTop: '#f8fcff',
+    tile: '#8e4452',
+    tileDark: '#301628',
+    tileLight: '#dc8c84',
+    plank: '#94664c',
+    accent: '#d8a02e',
+    water: ['#4c88ac', '#1e4670', '#f0faff'],
+    spike: ['#2e3444', '#141822'],
+    weather: 'snow',
+    enemyGround: 'skunk',
+    enemyFly: 'cardinal',
+    animal: 'snowyOwl',
+  },
+  chongqing: {
+    // Chongqing: mountain city in river mist, jade-grey dusk with an amber hem; damp green stair stone, mossy on the treads
+    sky: ['#5c809c', '#b4c8c4', '#ffdca4'],
+    sun: { x: 0.56, y: 0.3, r: 15, color: '#fff0cc', glow: 'rgba(255,214,150,0.32)' },
+    far: '#a4b4b8',
+    mid: '#94a09c',
+    near: '#a08474',
+    tileTop: '#86b04c',
+    tile: '#4e6462',
+    tileDark: '#182428',
+    tileLight: '#a0baa4',
+    plank: '#8c4a34',
+    accent: '#f0402c',
+    water: ['#7c8c64', '#3c5048', '#f4eccc'],
+    spike: ['#30302e', '#141414'],
+    weather: 'leaves',
+    enemyGround: 'bambooRat',
+    enemyFly: 'magpie',
+    animal: 'panda',
+  },
+  yogyakarta: {
+    // Yogyakarta: first light behind the volcano, dusty blue over a rose and gold rim; dark violet andesite, grey-brown at the edges
+    sky: ['#5c86bc', '#f0c0b4', '#ffe49c'],
+    sun: { x: 0.46, y: 0.38, r: 19, color: '#fff6cc', glow: 'rgba(255,220,150,0.34)' },
+    far: '#a8a8c4',
+    mid: '#a4a088',
+    near: '#a08470',
+    tileTop: '#e8c078',
+    tile: '#5e5468',
+    tileDark: '#201a2c',
+    tileLight: '#b8a8ac',
+    plank: '#7a4a30',
+    accent: '#c8882a',
+    water: ['#4c9c8c', '#20504c', '#f8f4d0'],
+    spike: ['#38302e', '#181214'],
+    weather: 'petals',
+    enemyGround: 'civet',
+    enemyFly: 'wasp',
+    animal: 'rooster',
+  },
+  tiflis: {
+    // Tbilisi: an amber October evening, plum sky over an apricot ridge; thin old Georgian brick under sun-bleached hill grass
+    sky: ['#585a98', '#dc94a0', '#ffd49a'],
+    sun: { x: 0.78, y: 0.4, r: 17, color: '#ffeec0', glow: 'rgba(255,190,130,0.34)' },
+    far: '#a088a8',
+    mid: '#9c7468',
+    near: '#6e5a62',
+    tileTop: '#e0b452',
+    tile: '#a85c48',
+    tileDark: '#341a2a',
+    tileLight: '#eca684',
+    plank: '#94603e',
+    accent: '#e2a02c',
+    water: ['#5a9c8c', '#284c54', '#f6eec0'],
+    spike: ['#3a2c36', '#1c1218'],
+    weather: 'leaves',
+    enemyGround: 'goat',
+    enemyFly: 'magpie',
+    animal: 'yardDog',
+  },
+  kualalumpur: {
+    // Kuala Lumpur: the washed air after a four o'clock downpour, lilac blue into warm cream; coral brick banded pale, clipped lawn on top
+    sky: ['#5c7ccc', '#b4d4ec', '#fff0bc'],
+    sun: { x: 0.66, y: 0.24, r: 16, color: '#fffbe0', glow: 'rgba(255,244,196,0.32)' },
+    far: '#a4bcd0',
+    mid: '#8cacb0',
+    near: '#78a088',
+    tileTop: '#74bc3c',
+    tile: '#c4606a',
+    tileDark: '#48182e',
+    tileLight: '#ffb8a4',
+    plank: '#8c5c40',
+    accent: '#ffc21e',
+    water: ['#2c9c8c', '#145450', '#e8ffe4'],
+    spike: ['#3a2c34', '#1a1218'],
+    weather: 'leaves',
+    enemyGround: 'monkey',
+    enemyFly: 'hornbill',
+    animal: 'tapir',
+  },
 }
 
 /* ── Arka plan katmanları (bir kez çizilir, yatayda tekrarlanır) ── */
@@ -3307,9 +3507,17 @@ export interface Layers {
 type LayerPlan = Record<keyof Layers, () => HTMLCanvasElement>
 
 /** Boyanmış manzarada yalnız yakın siluet çizilir. Diğer iki tuvali hiç ayırma. */
-function layer(draw: (c: Ctx) => void) {
-  return () => renderLayer(draw)
+function layer(draw: (c: Ctx) => void, ground?: (x: number) => number) {
+  return () => {
+    const cv = renderLayer(draw)
+    if (ground) layerGround.set(cv, ground)
+    return cv
+  }
 }
+
+/** Where a layer's open ground or water begins, per column (layer px). `paintLayer` measures its top-down shading from here again;
+ *  without it the shade of a tall tower runs on as a dark vertical streak through the ground below it. */
+export const layerGround = new WeakMap<HTMLCanvasElement, (x: number) => number>()
 
 function renderLayer(draw: (c: Ctx) => void): HTMLCanvasElement {
   const cv = document.createElement('canvas')
@@ -3669,6 +3877,12 @@ function buildLayersAt(city: CityKey): LayerPlan {
       return stokholmLayers(s, B)
     case 'bruksel':
       return brukselLayers(s, B)
+    case 'valensiya':
+      return valensiyaLayers(s, B)
+    case 'dublin':
+      return dublinLayers(s, B)
+    case 'napoli':
+      return napoliLayers(s, B)
     case 'cenevre':
       return cenevreLayers(s, B)
     case 'nurnberg':
@@ -3709,6 +3923,14 @@ function buildLayersAt(city: CityKey): LayerPlan {
       return buenosairesLayers(s, B)
     case 'toronto':
       return torontoLayers(s, B)
+    case 'panama':
+      return panamaLayers(s, B)
+    case 'tiflis':
+      return tiflisLayers(s, B)
+    case 'montreal':
+      return montrealLayers(s, B)
+    case 'losangeles':
+      return losangelesLayers(s, B)
     case 'nazca':
       return nazcaLayers(s, B)
     case 'uyuni':
@@ -3749,6 +3971,12 @@ function buildLayersAt(city: CityKey): LayerPlan {
       return bangkokLayers(s, B)
     case 'ulanbator':
       return ulanbatorLayers(s, B)
+    case 'kualalumpur':
+      return kualalumpurLayers(s, B)
+    case 'yogyakarta':
+      return yogyakartaLayers(s, B)
+    case 'chongqing':
+      return chongqingLayers(s, B)
     case 'dunhuang':
       return dunhuangLayers(s, B)
     case 'kanazawa':
@@ -19550,7 +19778,7 @@ function valparaisoLayers(_s: CityStyle, B: number): LayerPlan {
 }
 
 /* ── Düşmanlar: tür adları (çizimleri enemyDraw.ts) ───────────── */
-const SNOWY: CityKey[] = ['sivas', 'ardahan', 'bayburt', 'erzurum', 'quebec']
+const SNOWY: CityKey[] = ['sivas', 'ardahan', 'bayburt', 'erzurum', 'quebec', 'montreal']
 
 /** Haritadaki düşman türünün o şehirdeki hayvanı (enemyDraw ve rehber aynı adı kullanır). */
 export function enemySpecies(kind: 'ground' | 'fly' | 'hopper' | 'charger' | 'bat' | 'spiky' | 'magpie' | 'shark' | 'piranha' | 'aunt', city: CityKey): string {
@@ -19571,6 +19799,9 @@ export const CREATURE_NAMES: Record<string, string> = {
   snake: 'Yılan', lizard: 'Kertenkele', rat: 'Fare', wasp: 'Eşek Arısı', magpie: 'Saksağan', shark: 'Esoli', piranha: 'Pirana',
   cat: 'Sokak Kedisi', yak: 'Yak', camel: 'Deve', flamingo: 'Flamingo', llama: 'Lama', angora: 'Ankara Keçisi', vanCat: 'Van Kedisi', lion: 'Hitit Aslanı', cow: 'İnek', kangal: 'Kangal', horse: 'At', partridge: 'Keklik', turtle: 'Caretta Caretta', aunt: 'Havuz Teyzesi',
   squirrel: 'Sincap', poodle: 'Kaniş', duck: 'Yeşilbaş Ördek', swan: 'Kuğu', peacock: 'Tavus Kuşu', sealion: 'Deniz Aslanı', oryx: 'Beyaz Oryks', malinois: 'Çoban Köpeği', hummingbird: 'Sinekkuşu', reindeer: 'Ren Geyiği', shiba: 'Şiba', goose: 'Yaban Kazı', canadaGoose: 'Kanada Kazı', marmot: 'Dağ Sıçanı', beaver: 'Kunduz', viscacha: 'Viskaça', kestrel: 'And Kerkenezi', tarbagan: 'Bozkır Marmotu', steppeEagle: 'Bozkır Kartalı', bactrian: 'Çift Hörgüçlü Deve', monkey: 'Maymun', carabao: 'Karabao Yavrusu', fruitBat: 'Meyve Yarasası', zebu: 'Beyaz Buzağı', snakehead: 'Yılanbaş Balığı', pleco: 'Zırhlı Vatoz',
+  donkey: 'Eşek', fallowDeer: 'Alageyik', heron: 'Gri Balıkçıl', caiman: 'Kayman', sloth: 'Tembel Hayvan', yardDog: 'Avlu Köpeği',
+  coyote: 'Çakal', skunk: 'Kokarca', bambooRat: 'Bambu Faresi', civet: 'Misk Kedisi', hornbill: 'Boynuzgaga',
+  pelican: 'Pelikan', snowyOwl: 'Kar Baykuşu', panda: 'Panda Yavrusu', rooster: 'Köy Horozu', tapir: 'Tapir Yavrusu',
   fox: 'Tilki', mongoose: 'Mongoz', cardinal: 'Kızıl Kardinal', highland: 'Highland Sığırı', honu: 'Yeşil Deniz Kaplumbağası (Honu)',
 }
 
@@ -31329,6 +31560,2292 @@ function nurnbergLayers(_s: CityStyle, B: number): LayerPlan {
       rect(c, 0, base, LAYER_W, B - base, '#c4c2dc')
       rect(c, 0, base, LAYER_W, 2, '#f0ecf4')
       for (let k = 0; k < 70; k++) rect(c, r() * LAYER_W, base + 3 + r() * 20, 10 + r() * 26, 1, r() < 0.5 ? 'rgba(255,226,196,0.4)' : 'rgba(128,126,168,0.28)')
+    }),
+  }
+}
+
+/**
+ * Naples: far = the gulf under the broken double cone of Vesuvius (Monte Somma to the left, the Gran Cono to the right), white villages round
+ * its foot, the two humps of Capri; mid = the Castel dell'Ovo, a bare block of yellow tuff on its islet at the end of a low causeway, and
+ * the Vomero hill of stacked pastel houses with Castel Sant'Elmo's long walls and the white Certosa on the ridge; near = tall thin
+ * tenements of the Spanish Quarters with green shutters, washing on lines across the lanes, a majolica dome, painted boats at the lava quay.
+ */
+function napoliLayers(_s: CityStyle, B: number): LayerPlan {
+  const TUFF = ['#d2b27c', '#f6dca2', '#a08466']
+  const PASTEL = [['#e0a48c', '#f8c8a8', '#b87e74'], ['#e8c88c', '#ffe6ae', '#bc9c70'], ['#d88c7c', '#f0b098', '#a86a68'], ['#e8dcc4', '#fff6de', '#bcaca0'], ['#d8b0b0', '#f2d0c4', '#a88890']]
+  const wash = ['#f8f4ea', '#f2d470', '#6a9cc4', '#e07a6c', '#f8f4ea', '#8cbca0']
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8101)
+      // Vesuvius: concave flanks, the old rim of Somma, a saddle, the younger cone
+      const top = (x: number) => {
+        const u = (x - 392) / 250
+        const flank = 84 * Math.pow(Math.max(0, 1 - Math.abs(u)), 1.9)
+        const somma = 24 * Math.exp(-(((x - 346) / 26) ** 2))
+        const cone = 40 * Math.exp(-(((x - 420) / 33) ** 2))
+        const crater = 5 * Math.exp(-(((x - 420) / 7) ** 2))
+        return hz - flank * 0.86 - somma - cone + crater - Math.sin(x * 0.41) * 0.5
+      }
+      hills(c, '#a8bccc', hz - 6, 7, 3, 8102)
+      for (let x = 140; x < LAYER_W; x += 0.5) {
+        const y = top(x)
+        const k = Math.max(0, Math.min(1, (x - 396) / 44))
+        rect(c, x, y, 0.5, hz - y, `rgb(${Math.round(146 - 30 * k)},${Math.round(166 - 30 * k)},${Math.round(198 - 22 * k)})`)
+        rect(c, x, y, 0.5, 1.4, x < 424 ? '#c4cede' : '#8c9cc0')
+      }
+      // gullies running down from the crater
+      for (let k = 0; k < 26; k++) {
+        const x = 330 + k * 6.6 + r() * 3
+        const d = (x - 412) * 0.9
+        strand(c, [x, top(x) + 6 + r() * 6, x + d * 0.14, top(x) + 20 + r() * 8, x + d * 0.34, top(x) + 34 + r() * 10], 1, k % 2 ? 'rgba(190,206,226,0.4)' : 'rgba(84,96,140,0.28)')
+      }
+      // green skirt and the towns at the foot
+      for (let x = 170; x < LAYER_W; x += 0.5) {
+        const y = hz - 13 * Math.pow(Math.max(0, 1 - Math.abs((x - 392) / 240)), 0.8) - Math.sin(x * 0.11) * 1.6
+        rect(c, x, y, 0.5, hz - y, '#7ea09c')
+      }
+      for (let k = 0; k < 190; k++) rect(c, 190 + r() * 440, hz - 1 - r() * 8, 1.6 + r() * 2.4, 1.2 + r() * 1.4, r() < 0.7 ? '#f0e8d8' : '#d8a890')
+      // a thin breath of vapour and a flat cloud on the shoulder
+      for (let k = 0; k < 7; k++) disc(c, 424 + k * 5 + Math.sin(k * 1.7) * 2, top(420) - 5 - k * 2.6, 1.6 + k * 0.6, `rgba(255,255,250,${(0.5 - k * 0.06).toFixed(2)})`)
+      for (let k = 0; k < 12; k++) {
+        c.fillStyle = 'rgba(255,253,240,0.42)'
+        c.beginPath()
+        c.ellipse(292 + k * 9 + r() * 6, hz - 62 - r() * 6, 12 + r() * 12, 1.8 + r() * 1.6, 0, 0, Math.PI * 2)
+        c.fill()
+      }
+      // Capri on the open side
+      for (const [x, w, h] of [[64, 34, 20], [104, 28, 27]] as const) {
+        area(c, [x - w, hz + 1, x - w * 0.7, hz - h * 0.5, x - w * 0.2, hz - h, x + w * 0.24, hz - h * 0.94, x + w * 0.6, hz - h * 0.4, x + w, hz + 1], '#9cb4cc')
+        area(c, [x - w * 0.2, hz - h, x + w * 0.24, hz - h * 0.94, x + w * 0.6, hz - h * 0.4, x + w, hz + 1, x + w * 0.1, hz + 1], '#8aa2c2')
+      }
+      mist(c, hz - 26, hz + 1, '255,244,206', 0, 0.42)
+      rect(c, 0, hz, LAYER_W, B - hz, '#5cb0c8')
+      rect(c, 0, hz, LAYER_W, 1, '#f2fae8')
+      for (let k = 0; k < 150; k++) rect(c, r() * LAYER_W, hz + 2 + r() * 44, 8 + r() * 26, 0.9, ['rgba(236,252,240,0.5)', 'rgba(36,120,156,0.3)', 'rgba(255,240,190,0.4)'][Math.floor(r() * 3)])
+      for (const [x, k] of [[196, 1], [246, 0.7], [560, 1.1]] as const) {
+        area(c, [x, hz + 9, x + 5 * k, hz + 9, x + 1, hz - 6 * k], '#fffaee')
+        area(c, [x - 0.8, hz + 9, x - 4 * k, hz + 9, x, hz - 4 * k], '#e8dcd0')
+        rect(c, x - 4 * k, hz + 9.6, 9.6 * k, 1.4, '#c8604c')
+      }
+    }),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(8121)
+      // the Vomero hill behind its houses
+      const hill = (x: number) => base - 92 * Math.pow(Math.max(0, Math.sin(Math.max(0, Math.min(1, (x - 268) / 392)) * Math.PI)), 0.72)
+      for (let x = 268; x < LAYER_W; x += 0.5) {
+        const y = hill(x)
+        rect(c, x, y, 0.5, base - y, '#7c9c78')
+        rect(c, x, y, 0.5, 2, '#a4bc88')
+      }
+      // Sant'Elmo: long tuff walls with a battered foot, and the Certosa below it
+      c.save()
+      c.translate(6, -44)
+      area(c, [392, 214, 398, 192, 500, 190, 508, 214], TUFF[0])
+      area(c, [474, 190.4, 500, 190, 508, 214, 480, 214], TUFF[1])
+      rect(c, 397, 190.6, 104, 2, TUFF[1])
+      for (let x = 400; x < 500; x += 5) rect(c, x, 188.6, 2.6, 2.4, TUFF[0])
+      for (const x of [420, 446, 472]) rect(c, x, 198, 3, 5, '#7c6858')
+      rect(c, 414, 178, 26, 13, TUFF[0])
+      rect(c, 434, 178, 6, 13, TUFF[1])
+      rect(c, 426, 168, 0.9, 11, '#6a5a58')
+      rect(c, 408, 216, 86, 14, '#f0e8d6')
+      rect(c, 408, 216, 86, 1.6, '#fffaec')
+      for (let x = 412; x < 490; x += 6) {
+        rect(c, x, 220, 3.4, 10, '#a89c9c')
+        bulge(c, x + 1.7, 220, 1.7, 1.8, '#a89c9c')
+      }
+      c.restore()
+      // stacked houses down to the water
+      for (let row = 0; row < 6; row++) {
+        const y = 168 + 30 + row * 10.6
+        for (let x = 280 + (row % 2) * 6; x < LAYER_W - 6; ) {
+          const w = 9 + Math.floor(r() * 8)
+          const h = 13 + Math.floor(r() * 9)
+          if (y - h + 6 > hill(x + w / 2) && !(x > 382 && x < 514 && y < 204)) {
+            const [bd, lt, sh] = PASTEL[Math.floor(r() * 5)]
+            rect(c, x, y - h, w, h + 12, bd)
+            rect(c, x + w - 2, y - h, 2, h + 12, lt)
+            rect(c, x, y - h, 1.2, h + 12, sh)
+            rect(c, x - 0.6, y - h - 1, w + 1.2, 1.4, r() < 0.4 ? '#c87c60' : lt)
+            for (let wy = y - h + 3; wy < y + 6; wy += 5) for (let wx = x + 2.4; wx < x + w - 3; wx += 4) rect(c, wx, wy, 1.6, 2.6, r() < 0.5 ? '#6c7c7c' : sh)
+          }
+          x += w + (r() < 0.14 ? 5 : 0.6)
+        }
+      }
+      for (let k = 0; k < 26; k++) {
+        const x = 286 + r() * 340
+        const y = hill(x) + 12 + r() * 60
+        if (y < base - 4) for (const d of [-2.6, 0, 2.6]) disc(c, x + d, y - (d ? 0 : 1.6), 2.4, d ? '#668a68' : '#88a878')
+      }
+      // gulf in front, causeway, the castle of the egg
+      rect(c, 0, base - 8, LAYER_W, B - base + 8, '#58b0c4')
+      rect(c, 0, base - 8, LAYER_W, 1, '#e6f8ea')
+      for (let k = 0; k < 110; k++) rect(c, r() * LAYER_W, base - 6 + r() * 28, 6 + r() * 22, 0.9, r() < 0.55 ? 'rgba(232,252,238,0.46)' : 'rgba(26,104,140,0.3)')
+      rect(c, 206, base - 13, 74, 8, TUFF[2])
+      rect(c, 206, base - 14, 74, 2, TUFF[1])
+      for (let x = 212; x < 276; x += 12) bulge(c, x + 4, base - 5, 4, 4.6, '#4a8a9c')
+      area(c, [48, base - 6, 58, base - 16, 78, base - 20, 190, base - 20, 206, base - 13, 214, base - 6], '#9c8a70')
+      const block = (x: number, w: number, h: number, y0 = 18) => {
+        rect(c, x, base - y0 - h, w, h, TUFF[0])
+        rect(c, x + w * 0.7, base - y0 - h, w * 0.3, h, TUFF[1])
+        rect(c, x, base - y0 - h, w * 0.1, h, TUFF[2])
+        rect(c, x - 0.8, base - y0 - h, w + 1.6, 1.8, TUFF[1])
+        rect(c, x, base - y0 - h + 2.6, w, 0.8, TUFF[2])
+      }
+      block(110, 70, 48)
+      block(66, 52, 38)
+      block(162, 40, 34)
+      block(126, 32, 62)
+      block(82, 20, 48)
+      area(c, [60, base - 14, 66, base - 34, 118, base - 34, 122, base - 14], '#bc9c70')
+      area(c, [150, base - 14, 156, base - 30, 204, base - 30, 210, base - 14], '#dcbc84')
+      for (let k = 0; k < 46; k++) rect(c, 66 + r() * 132, base - 20 - r() * 42, 3 + r() * 6, 0.9, r() < 0.5 ? 'rgba(255,240,190,0.4)' : 'rgba(120,88,72,0.26)')
+      for (const [x, y] of [[74, 44], [88, 54], [106, 44], [134, 68], [146, 68], [134, 54], [170, 42], [186, 42]] as const) {
+        rect(c, x, base - y, 3.4, 5.4, '#7a6456')
+        bulge(c, x + 1.7, base - y, 1.7, 1.8, '#7a6456')
+      }
+      rect(c, 141, base - 92, 0.9, 13, '#6a5a58')
+      area(c, [142, base - 92, 152, base - 89, 142, base - 86], '#f2c840')
+      // one tall gulf pine leaning over the road
+      umbrellaPine(c, 26, base + 6, 84, 62, ['#6c9068', '#9cb87c', '#527662'])
+      veil(c, '214,232,228', 0.24)
+      mist(c, base - 26, base + 4, '255,246,212', 0, 0.26)
+    }),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8151)
+      const SHUT = ['#5c8a70', '#6c8294', '#58786c']
+      let i = 0
+      for (let x = 0; x < LAYER_W - 8; i++) {
+        // every fourth plot is an open lane hung with washing
+        if (i % 4 === 3) {
+          const w = 19
+          rect(c, x, base - 46, w, 46, '#c4a8a4')
+          area(c, [x, base - 46, x + w / 2, base - 53, x + w, base - 46], '#c08070')
+          rect(c, x + 7, base - 9, 5, 9, '#7c686c')
+          for (const wy of [40, 28, 17]) for (const k of [4, 12]) rect(c, x + k, base - wy, 3, 5, '#8c8088')
+          for (const [y, s] of [[58, 1], [40, -1], [24, 1]] as const) {
+            strand(c, [x - 1, base - y, x + w / 2, base - y + 3, x + w + 1, base - y - s], 0.5, '#8c8080')
+            for (let k = 0; k < 5; k++) {
+              const h = 4.6 + r() * 4
+              rect(c, x + 1 + k * 3.6, base - y + 1.4 + Math.sin((k / 4) * Math.PI) * 1.4, 3, h, wash[(k + i + y) % 6])
+            }
+          }
+          x += w
+          continue
+        }
+        const w = Math.min(LAYER_W - x, 20 + Math.floor(r() * 9))
+        const h = 58 + Math.floor(r() * 4) * 7
+        const [bd, lt, sh] = PASTEL[(i * 2 + (i >> 2)) % 5]
+        const y = base - h
+        rect(c, x, y, w, h, bd)
+        rect(c, x + w - 2, y, 2, h, lt)
+        rect(c, x, y, 1.4, h, sh)
+        rect(c, x - 1, y - 1, w + 2, 2.2, lt)
+        rect(c, x, y + 1.2, w, 0.8, sh)
+        for (let k = 0; k < 5; k++) rect(c, x + 2 + r() * (w - 8), y + 6 + r() * (h - 18), 3 + r() * 6, 3 + r() * 7, r() < 0.5 ? 'rgba(255,246,216,0.22)' : 'rgba(140,84,76,0.16)')
+        // roof clutter: water tank, aerial, terrace vine
+        if (r() < 0.5) rect(c, x + 4, y - 6, 6, 5, sh)
+        else strand(c, [x + w - 6, y - 1, x + w - 6, y - 10, x + w - 9, y - 9], 0.6, '#8c8080')
+        const n = w > 24 ? 3 : 2
+        const bw = w / n
+        const sc = SHUT[i % 3]
+        for (let wy = y + 6; wy < base - 18; wy += 12) for (let k = 0; k < n; k++) {
+          const wx = x + bw * (k + 0.5)
+          rect(c, wx - 1.7, wy, 3.4, 7.4, '#5e5a64')
+          rect(c, wx - 3.3, wy, 1.5, 7.4, sc)
+          rect(c, wx + 1.8, wy, 1.5, 7.4, sc)
+          rect(c, wx - 3.6, wy - 1.2, 7.2, 0.9, lt)
+          if ((k + i) % 2 === 0) {
+            rect(c, wx - 4.2, wy + 7.4, 8.4, 0.9, sh)
+            for (let q = 0; q < 6; q++) rect(c, wx - 4 + q * 1.5, wy + 4.6, 0.4, 3, '#6a6670')
+            if (r() < 0.5) for (const d of [-2.6, 0.4, 3]) disc(c, wx + d, wy + 4.6, 0.9, r() < 0.5 ? '#d8605c' : '#7aa468')
+          }
+        }
+        // bassi: ground-floor rooms open to the street, a lemon awning now and then
+        for (let k = 0; k < n; k++) {
+          const wx = x + bw * (k + 0.5)
+          rect(c, wx - 2.8, base - 10, 5.6, 10, '#645458')
+          if ((k + i) % 3 === 0) area(c, [wx - 4.2, base - 11, wx + 4.2, base - 11, wx + 5, base - 8, wx - 5, base - 8], i % 2 ? '#f0cc5c' : '#7cacc4')
+        }
+        x += w
+      }
+      // a majolica dome between the roofs: yellow and green scales
+      {
+        const x = 330
+        const y = base - 76
+        rect(c, x - 17, y, 34, 76, '#e8d8b8')
+        rect(c, x + 10, y, 7, 76, '#fff2d2')
+        for (const q of [27, 50]) rect(c, x - 18, y + q, 36, 1.6, '#c8b090')
+        for (const k of [-9, 9]) rect(c, x + k - 2, y + 34, 4, 10, '#8c8490')
+        rect(c, x - 4, y + 60, 8, 16, '#6c5c60')
+        bulge(c, x, y + 60, 4, 5, '#6c5c60')
+        rect(c, x - 18, y - 1, 36, 2.4, '#fff2d2')
+        for (const k of [-10, 0, 10]) {
+          rect(c, x + k - 2, y + 8, 4, 11, '#7c7484')
+          bulge(c, x + k, y + 8, 2, 2.4, '#7c7484')
+        }
+        bulge(c, x, y - 1, 16, 19, '#d8b048')
+        c.save()
+        c.beginPath()
+        c.ellipse(x, y - 1, 16, 19, 0, Math.PI, Math.PI * 2)
+        c.clip()
+        for (let row = 0; row < 7; row++) for (let k = -6; k < 7; k++) disc(c, x + k * 3.4 + (row % 2) * 1.7, y - 1 - row * 3, 1.3, (row + k) % 3 ? '#6c9c74' : '#f4dc88')
+        c.restore()
+        rect(c, x - 2.4, y - 26, 4.8, 7, '#f4e6c8')
+        bulge(c, x, y - 26, 3, 3.4, '#6c9c74')
+        rect(c, x - 0.4, y - 34, 0.8, 5, '#8c7a60')
+      }
+      veil(c, '232,226,214', 0.4)
+      // quay of lava blocks and the marina
+      rect(c, 0, base, LAYER_W, 9, '#8a8088')
+      rect(c, 0, base, LAYER_W, 1.6, '#d8ccc4')
+      for (let x = 0; x < LAYER_W; x += 11) for (const y of [2.6, 5.8]) rect(c, x + (y > 4 ? 5 : 0), base + y, 10, 0.6, 'rgba(60,46,64,0.34)')
+      rect(c, 0, base + 9, LAYER_W, B - base, '#50a4b4')
+      for (let k = 0; k < 90; k++) rect(c, r() * LAYER_W, base + 10 + r() * 14, 5 + r() * 15, 0.8, r() < 0.5 ? 'rgba(236,252,236,0.5)' : 'rgba(26,94,120,0.34)')
+      for (const [x, col] of [[60, '#5a90c0'], [108, '#e8c050'], [250, '#d06858'], [430, '#5a90c0'], [478, '#f0e8d8'], [590, '#6aa07c']] as const) {
+        area(c, [x - 3, base + 9.6, x + 29, base + 9, x + 24, base + 15, x + 3, base + 15], col)
+        area(c, [x - 3, base + 9.6, x + 29, base + 9, x + 28, base + 10.8, x - 2, base + 11.2], '#fff6e0')
+        rect(c, x + 7, base + 12.4, 14, 0.8, 'rgba(60,40,60,0.3)')
+      }
+    }),
+  }
+}
+
+/**
+ * Dublin: far = the soft Wicklow hills with the Sugar Loaf's cone, the bay, Howth Head with its white lighthouse, a rain curtain with a faint
+ * rainbow; mid = the park obelisk over beech crowns, the castle's round tower, a long low domed river front with green copper, church
+ * spires, one steel needle; near = brick Georgian terraces with fanlit doors in every colour, the white iron footbridge over the river,
+ * granite quay and lamp posts, dark green water.
+ */
+function dublinLayers(_s: CityStyle, B: number): LayerPlan {
+  const STONE = ['#b4b4a8', '#dcd8c4', '#8e9498']
+  const COPPER = ['#78ac98', '#a8d0b4', '#5a8c84']
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8201)
+      hills(c, '#b4c4c8', hz - 18, 12, 2, 8202)
+      const ridge = (x: number) => hz - 26 - 9 * Math.sin(x * 0.0196 + 1) - 5 * Math.sin(x * 0.0393 + 0.4) - 34 * Math.pow(Math.max(0, 1 - Math.abs(x - 214) / 46), 1.25) - 16 * Math.pow(Math.max(0, 1 - Math.abs(x - 292) / 60), 1.3)
+      for (let x = 0; x < LAYER_W; x += 0.5) {
+        const y = ridge(x)
+        rect(c, x, y, 0.5, hz - y, x < 214 || (x > 250 && x < 292) ? '#94acb4' : '#829ca8')
+        rect(c, x, y, 0.5, 1.2, '#c0d0cc')
+      }
+      // heather and pasture patchwork
+      for (let k = 0; k < 90; k++) {
+        const x = r() * LAYER_W
+        const y = ridge(x) + 8 + r() * 24
+        if (y < hz - 2) rect(c, x, y, 6 + r() * 14, 1.6 + r() * 2, ['rgba(160,190,150,0.5)', 'rgba(150,136,170,0.36)', 'rgba(200,210,160,0.4)'][Math.floor(r() * 3)])
+      }
+      for (let x = 0; x < LAYER_W; x += 0.5) {
+        const y = hz - 10 - 3 * Math.sin(x * 0.0393) - 1.6 * Math.sin(x * 0.12)
+        rect(c, x, y, 0.5, hz - y, '#8cb094')
+      }
+      for (let k = 0; k < 60; k++) disc(c, r() * LAYER_W, hz - 3 - r() * 7, 1.6 + r() * 1.6, r() < 0.5 ? '#6c9880' : '#a0c094')
+      // Howth: a blunt green head with a bare cliff foot, and the lighthouse on its nose
+      area(c, [424, hz + 2, 436, hz - 18, 470, hz - 40, 516, hz - 52, 556, hz - 46, 590, hz - 26, 606, hz - 14, 616, hz + 2], '#88a88c')
+      area(c, [470, hz - 40, 516, hz - 52, 556, hz - 46, 590, hz - 26, 560, hz - 34, 520, hz - 40], '#b0c89c')
+      area(c, [540, hz + 2, 552, hz - 16, 590, hz - 20, 606, hz - 14, 616, hz + 2], '#a49ca4')
+      for (let k = 0; k < 9; k++) strand(c, [556 + k * 6, hz - 14 + (k % 3), 553 + k * 6.6, hz + 1], 0.7, 'rgba(96,84,108,0.4)')
+      for (let k = 0; k < 30; k++) disc(c, 444 + r() * 120, hz - 12 - r() * 24, 1 + r(), r() < 0.5 ? '#e0c860' : '#a48cac')
+      rect(c, 594, hz - 28, 6, 14, '#fff8ec')
+      rect(c, 598, hz - 28, 2, 14, '#d4d0d4')
+      rect(c, 593, hz - 29.6, 8, 1.6, '#7c8c98')
+      rect(c, 595, hz - 34, 4, 4.6, '#ffe690')
+      bulge(c, 597, hz - 34, 2.6, 2.6, '#7c8c98')
+      // rain leaving to the left, a pale bow behind it
+      for (const [d, col] of [[0, '236,140,130'], [2.4, '248,210,130'], [4.8, '150,206,160'], [7.2, '130,170,220']] as const) {
+        c.strokeStyle = `rgba(${col},0.24)`
+        c.lineWidth = 2.6
+        c.beginPath()
+        c.ellipse(330, hz + 10, 150 - d, 104 - d, 0, Math.PI, Math.PI * 2)
+        c.stroke()
+      }
+      mist(c, hz - 30, hz + 1, '255,238,212', 0, 0.42)
+      rect(c, 0, hz, LAYER_W, B - hz, '#8cb0ae')
+      rect(c, 0, hz, LAYER_W, 1, '#f4f4e2')
+      for (let k = 0; k < 130; k++) rect(c, r() * LAYER_W, hz + 2 + r() * 44, 8 + r() * 26, 0.9, r() < 0.6 ? 'rgba(250,246,226,0.42)' : 'rgba(64,104,112,0.24)')
+    }),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(8221)
+      const win = '#74848c'
+      // park: beech crowns and the granite obelisk on its steps
+      area(c, [58, base - 30, 61, base - 96, 65, base - 104, 69, base - 96, 72, base - 30], STONE[0])
+      area(c, [65, base - 104, 69, base - 96, 72, base - 30, 66, base - 30], STONE[1])
+      for (const [w, y] of [[30, 30], [40, 25], [50, 20]] as const) {
+        rect(c, 65 - w / 2, base - y, w, 6, STONE[0])
+        rect(c, 65 - w / 2, base - y, w, 1.2, STONE[1])
+      }
+      const beech = (x: number, y: number, q: number) => {
+        rect(c, x - 1, y - 6 * q, 2, 8 * q, '#7c6a5c')
+        for (const [dx, dy, s, col] of [[-7, -9, 7, '#5e8a62'], [7, -9, 7, '#5e8a62'], [0, -14, 8.6, '#6e9c68'], [-3, -16, 5, '#94ba7c']] as const) disc(c, x + dx * q, y + dy * q, s * q, col)
+      }
+      for (const [x, q] of [[10, 1.1], [32, 1.3], [98, 1.25], [120, 1]] as const) beech(x, base - 6, q)
+      // rows of slate roofs behind everything
+      for (let x = 128; x < LAYER_W; ) {
+        const w = 13 + Math.floor(r() * 10)
+        const h = 26 + Math.floor(r() * 16)
+        const col = ['#b89080', '#a88878', '#c0a894', '#9c9490'][Math.floor(r() * 4)]
+        rect(c, x, base - h, w, h, col)
+        rect(c, x + w - 2, base - h, 2, h, '#dcc0a8')
+        area(c, [x - 1, base - h, x + 3, base - h - 7, x + w - 3, base - h - 7, x + w + 1, base - h], '#7c8c98')
+        for (const k of [2, w - 6]) {
+          rect(c, x + k, base - h - 11, 3.6, 6, '#a07868')
+          rect(c, x + k + 0.4, base - h - 13, 1, 2, '#d89c78')
+          rect(c, x + k + 2, base - h - 13, 1, 2, '#d89c78')
+        }
+        for (let wy = base - h + 5; wy < base - 4; wy += 8) for (let k = 3; k < w - 3; k += 5) rect(c, x + k, wy, 2, 4.4, win)
+        x += w
+      }
+      // castle: the round tower with battlements beside a gothic chapel
+      {
+        const x = 176
+        rect(c, x, base - 66, 34, 66, STONE[0])
+        rect(c, x + 22, base - 66, 12, 66, STONE[1])
+        rect(c, x, base - 66, 5, 66, STONE[2])
+        rect(c, x - 2, base - 68, 38, 4, STONE[1])
+        for (let k = 0; k < 5; k++) rect(c, x - 2 + k * 8.2, base - 73, 5, 5.4, STONE[k > 2 ? 1 : 0])
+        for (const [dx, dy] of [[8, 54], [20, 54], [14, 38], [8, 22], [22, 22]] as const) rect(c, x + dx, base - dy, 3, 7, win)
+        for (let k = 0; k < 22; k++) rect(c, x + 2 + r() * 28, base - 6 - r() * 56, 3 + r() * 4, 1, 'rgba(90,96,108,0.26)')
+        rect(c, x + 34, base - 40, 44, 40, STONE[0])
+        for (let k = 0; k < 5; k++) {
+          rect(c, x + 38 + k * 8.4, base - 32, 3.6, 18, win)
+          bulge(c, x + 39.8 + k * 8.4, base - 32, 1.8, 3, win)
+          rect(c, x + 35 + k * 8.6, base - 50, 1.8, 50, STONE[1])
+          area(c, [x + 35 + k * 8.6, base - 50, x + 36 + k * 8.6, base - 57, x + 37 + k * 8.6, base - 50], STONE[1])
+        }
+        rect(c, x + 34, base - 41, 44, 1.6, STONE[1])
+      }
+      // two churches
+      for (const [x, h, col] of [[278, 116, '#a8a69c'], [560, 96, '#b0a498']] as const) {
+        rect(c, x - 8, base - h * 0.6, 16, h * 0.6, col)
+        rect(c, x + 3, base - h * 0.6, 5, h * 0.6, STONE[1])
+        area(c, [x - 9, base - h * 0.6, x, base - h, x + 9, base - h * 0.6], x < 300 ? COPPER[0] : '#8c98a4')
+        area(c, [x, base - h, x + 9, base - h * 0.6, x + 2, base - h * 0.6], x < 300 ? COPPER[1] : '#b0bcc2')
+        for (const s of [-8, 5]) area(c, [x + s, base - h * 0.6, x + s + 1.5, base - h * 0.7, x + s + 3, base - h * 0.6], STONE[1])
+        disc(c, x, base - h * 0.5, 2.6, '#f4ecd4')
+        rect(c, x - 2, base - h * 0.36, 4, 9, win)
+      }
+      // the needle
+      area(c, [346, base, 349.2, base - 148, 352.4, base], '#a8b8c2')
+      area(c, [349.2, base - 148, 352.4, base, 349.6, base], '#e8f0f0')
+      // the river front: arcade, centre block, high drum and copper dome
+      {
+        const x = 392
+        rect(c, x, base - 34, 132, 34, STONE[0])
+        rect(c, x, base - 35.6, 132, 2, STONE[1])
+        for (let k = 0; k < 22; k++) rect(c, x + 1 + k * 6, base - 39.6, 1.6, 4, STONE[1])
+        for (let k = 0; k < 16; k++) {
+          const wx = x + 4 + k * 8
+          rect(c, wx, base - 29, 3.4, 6, win)
+          rect(c, wx - 0.6, base - 15, 4.6, 15, '#6c7a84')
+          bulge(c, wx + 1.7, base - 15, 2.3, 2.6, '#6c7a84')
+        }
+        for (const dx of [0, 112]) {
+          rect(c, x + dx, base - 40, 20, 40, STONE[1])
+          area(c, [x + dx - 1, base - 40, x + dx + 10, base - 47, x + dx + 21, base - 40], STONE[0])
+          for (const k of [4, 13]) rect(c, x + dx + k, base - 30, 3, 9, win)
+        }
+        rect(c, x + 46, base - 44, 40, 44, STONE[1])
+        for (let k = 0; k < 6; k++) rect(c, x + 48 + k * 6.8, base - 38, 2.4, 38, '#f4eedc')
+        area(c, [x + 43, base - 44, x + 66, base - 55, x + 89, base - 44], STONE[0])
+        rect(c, x + 54, base - 76, 24, 25, STONE[0])
+        for (let k = 0; k < 5; k++) rect(c, x + 54.6 + k * 5.4, base - 74, 2.2, 22, STONE[1])
+        rect(c, x + 52, base - 77, 28, 2, STONE[1])
+        bulge(c, x + 66, base - 77, 12, 17, COPPER[0])
+        c.fillStyle = COPPER[1]
+        c.beginPath()
+        c.ellipse(x + 71, base - 77, 5, 14.6, 0, Math.PI, Math.PI * 2)
+        c.fill()
+        rect(c, x + 64, base - 100, 4, 8, STONE[1])
+        rect(c, x + 65.4, base - 106, 1.2, 7, COPPER[2])
+      }
+      for (const [x, q] of [[146, 0.8], [330, 0.9], [374, 0.8], [540, 0.8], [618, 1.1]] as const) beech(x, base + 2, q)
+      rect(c, 0, base, LAYER_W, B - base, '#7c9c98')
+      veil(c, '214,220,214', 0.24)
+      mist(c, base - 28, base + 4, '255,240,218', 0, 0.28)
+    }),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8251)
+      const BRICK = [['#a4685a', '#c48c76', '#84504e'], ['#b47c66', '#d4a084', '#945e54'], ['#946058', '#b8806e', '#74484a'], ['#c4a88c', '#e4ccac', '#a08874']]
+      const DOOR = ['#3c7cb4', '#e8b83c', '#3c8c60', '#c8484c', '#7c549c', '#e07c44', '#38484c', '#e08ca4']
+      const terrace = (from: number, to: number) => {
+        let i = Math.floor(from / 23)
+        for (let x = from; x < to - 6; i++) {
+          const w = Math.min(to - x, 23)
+          const h = 66 + ((i * 5) % 3) * 4
+          const [bd, lt, sh] = BRICK[(i * 3 + (i >> 1)) % 4]
+          const y = base - h
+          rect(c, x, y, w, h, bd)
+          rect(c, x + w - 1.6, y, 1.6, h, lt)
+          rect(c, x, y, 1, h, sh)
+          for (let k = 0; k < 14; k++) rect(c, x + 1 + r() * (w - 6), y + 3 + r() * (h - 12), 3 + r() * 3, 0.8, r() < 0.5 ? 'rgba(255,226,196,0.24)' : 'rgba(80,36,40,0.18)')
+          rect(c, x - 0.6, y - 1.6, w + 1.2, 2.2, '#e8dcc8')
+          rect(c, x + w - 6, y - 10, 6, 9, sh)
+          for (const k of [0.4, 2.4, 4.4]) rect(c, x + w - 6 + k, y - 13, 1.3, 3.2, '#d89c74')
+          // sash windows shorten towards the roof
+          for (const [wy, wh] of [[6, 7], [19, 10], [35, 12]] as const) for (const k of [0.27, 0.73]) {
+            const wx = x + w * k - 2.6
+            rect(c, wx - 0.6, y + wy - 0.6, 6.4, wh + 1.2, '#f0e6d2')
+            rect(c, wx, y + wy, 5.2, wh, '#5c6c78')
+            rect(c, wx, y + wy, 5.2, wh * 0.4, 'rgba(210,228,226,0.4)')
+            rect(c, wx, y + wy + wh / 2, 5.2, 0.7, '#f0e6d2')
+            rect(c, wx + 2.3, y + wy, 0.6, wh, '#f0e6d2')
+          }
+          if (i % 3 === 1) {
+            rect(c, x + 2, y + 47.6, w - 4, 0.8, '#4a5058')
+            for (let k = 0; k < 9; k++) rect(c, x + 2.4 + k * 2.1, y + 43, 0.5, 5, '#4a5058')
+          }
+          // fanlit door, one ground-floor window
+          const dx = x + (i % 2 ? w * 0.3 : w * 0.7)
+          rect(c, dx - 5, base - 15, 10, 15, '#f0e6d2')
+          bulge(c, dx, base - 15, 5, 5, '#f0e6d2')
+          bulge(c, dx, base - 15, 3.6, 3.6, '#fff0b8')
+          for (const a of [-2, 0, 2]) strand(c, [dx, base - 15, dx + a, base - 18], 0.4, '#8c8478')
+          rect(c, dx - 3, base - 14, 6, 14, DOOR[(i * 3) % 8])
+          rect(c, dx + 1.6, base - 7, 0.8, 0.8, '#ffe8a0')
+          const gx = x + (i % 2 ? w * 0.72 : w * 0.28)
+          rect(c, gx - 3.2, base - 15.4, 6.4, 11, '#f0e6d2')
+          rect(c, gx - 2.6, base - 14.8, 5.2, 9.8, '#5c6c78')
+          if (r() < 0.5) for (const d of [-2, 0, 2]) disc(c, gx + d, base - 4.6, 1, d ? '#d86c80' : '#78a468')
+          x += w
+        }
+      }
+      terrace(0, 230)
+      terrace(414, LAYER_W)
+      // the gap over the river: lower mews houses behind the bridge
+      for (let x = 230; x < 414; ) {
+        const w = Math.min(414 - x, 16 + Math.floor(r() * 9))
+        const h = 28 + Math.floor(r() * 12)
+        rect(c, x, base - h, w, h, ['#c8b098', '#a87c6c', '#8ca49c', '#d4bc94'][Math.floor(r() * 4)])
+        area(c, [x - 1, base - h, x + w / 2, base - h - 8, x + w + 1, base - h], '#7c8894')
+        for (let k = 3; k < w - 3; k += 6) for (const wy of [6, 16]) rect(c, x + k, base - h + wy, 3, 5, '#66747c')
+        x += w
+      }
+      veil(c, '226,224,214', 0.36)
+      // quay wall and water
+      rect(c, 0, base, LAYER_W, 10, '#94989a')
+      rect(c, 0, base, LAYER_W, 1.6, '#dcd8c8')
+      for (let x = 0; x < LAYER_W; x += 13) for (const y of [3, 6.4]) rect(c, x + (y > 4 ? 6 : 0), base + y, 12, 0.6, 'rgba(48,58,68,0.3)')
+      rect(c, 0, base + 10, LAYER_W, B - base, '#5c8478')
+      for (let k = 0; k < 90; k++) rect(c, r() * LAYER_W, base + 11 + r() * 13, 5 + r() * 15, 0.8, r() < 0.55 ? 'rgba(240,240,214,0.42)' : 'rgba(24,60,60,0.3)')
+      // the white iron footbridge
+      const deck = (x: number) => base - 5 - 19 * Math.sin(((x - 232) / 180) * Math.PI)
+      const low = (x: number) => base + 5 - 22 * Math.sin(((x - 232) / 180) * Math.PI)
+      for (let x = 232; x < 412; x += 0.5) {
+        rect(c, x, deck(x), 0.5, 2.6, '#fffaf0')
+        rect(c, x, deck(x) - 9, 0.5, 1.2, '#fffaf0')
+        rect(c, x, low(x), 0.5, 2.4, '#ece8dc')
+      }
+      for (let x = 235; x < 412; x += 3.6) rect(c, x, deck(x) - 9, 0.7, 9, '#fffaf0')
+      for (let x = 236; x < 408; x += 8.2) strand(c, [x, deck(x) + 2, x + 4.1, low(x + 4) + 1, x + 8.2, deck(x + 8) + 2], 0.8, '#ece8dc')
+      for (const x of [268, 322, 376]) {
+        const y = deck(x) - 9
+        strand(c, [x - 7, y + 1, x - 6, y - 12, x, y - 18, x + 6, y - 12, x + 7, y + 1], 1, '#fffaf0')
+        rect(c, x - 2, y - 17, 4, 5.6, '#ffe28c')
+        rect(c, x - 2.6, y - 18, 5.2, 1.2, '#fffaf0')
+      }
+      // quay lamps
+      for (const x of [40, 118, 200, 440, 520, 600]) {
+        rect(c, x, base - 24, 1.2, 24, '#4a5c5c')
+        for (const [dx, dy] of [[-4, -24], [4, -24], [0, -29]] as const) {
+          strand(c, [x + 0.6, base - 20, x + 0.6 + dx, base + dy + 3], 0.8, '#4a5c5c')
+          disc(c, x + dx, base + dy, 1.8, '#ffeeb4')
+        }
+      }
+    }),
+  }
+}
+
+/**
+ * Valencia: far = the dry blue sierra in three folds, terraced foothills, the flat rice lagoon shining under lateen sails; mid = the old
+ * town: the octagonal bell tower, blue-glazed domes, the twin round city gate, the iron market dome, and beyond the garden the white
+ * ribbed eye with its leaning mast bridge; near = the market's stained-glass front, a white arcade full of palms, an orange grove in
+ * fruit, a thatched farmhouse, all mirrored in a long turquoise pool.
+ */
+function valensiyaLayers(_s: CityStyle, B: number): LayerPlan {
+  const HONEY = ['#d8bc94', '#f6e0b8', '#b09480']
+  const GLAZE = ['#4a84b4', '#8cc0dc', '#36648e']
+  const WHITE = ['#e8ecec', '#ffffff', '#b8c8d4']
+  const palm = (c: Ctx, x: number, y: number, h: number, q: number) => {
+    strand(c, [x, y, x + 1, y - h * 0.5, x + 0.4, y - h], 1.8 * q, '#a07c60')
+    for (let k = 0; k < 9; k++) {
+      const a = -Math.PI * 0.98 + (k / 8) * Math.PI * 0.96
+      const l = (11 + (k % 2) * 2) * q
+      strand(c, [x + 0.4, y - h, x + Math.cos(a) * l * 0.6, y - h + Math.sin(a) * l * 0.62, x + Math.cos(a) * l, y - h + Math.sin(a) * l * 0.36 + 3.4 * q], 1.7 * q, k % 2 ? '#5c9a6c' : '#86ba74')
+    }
+    disc(c, x, y - h + 1, 1.8 * q, '#e09a4a')
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8301)
+      const fold = (col: string, lt: string, y0: number, amp: number, f: number, ph: number) => {
+        for (let x = 0; x < LAYER_W; x += 0.5) {
+          const u = (x / LAYER_W) * Math.PI * 2
+          const y = y0 - amp * (0.5 + 0.34 * Math.sin(u * f + ph) + 0.2 * Math.sin(u * f * 2 + ph * 2.1) + 0.12 * Math.abs(Math.sin(u * f * 3.5 + ph)))
+          rect(c, x, y, 0.5, hz - y + 1, col)
+          rect(c, x, y, 0.5, 1.2, lt)
+        }
+      }
+      fold('#b4cedc', '#d0e2e6', hz - 14, 38, 2, 0.6)
+      fold('#98bccc', '#bcd6da', hz - 6, 32, 3, 2.2)
+      fold('#94b8a8', '#bcd2ac', hz + 1, 15, 2, 4)
+      for (let k = 0; k < 130; k++) rect(c, r() * LAYER_W, hz - 2 - r() * 7, 5 + r() * 12, 1.2, ['#a8c898', '#d8c89c', '#7ca894', '#e8d8a8'][Math.floor(r() * 4)])
+      for (let k = 0; k < 44; k++) rect(c, r() * LAYER_W, hz - 3 - r() * 6, 2.4, 2, r() < 0.6 ? '#fff6e4' : '#e0a888')
+      mist(c, hz - 34, hz + 1, '255,240,204', 0, 0.44)
+      rect(c, 0, hz, LAYER_W, B - hz, '#80ccd0')
+      rect(c, 0, hz, LAYER_W, 1, '#fbf8e0')
+      for (let k = 0; k < 130; k++) rect(c, r() * LAYER_W, hz + 2 + r() * 44, 8 + r() * 28, 0.9, ['rgba(255,252,224,0.5)', 'rgba(50,130,150,0.24)', 'rgba(255,226,160,0.42)'][Math.floor(r() * 3)])
+      // rice strips and lateen boats
+      for (const [x, y, w] of [[30, 14, 90], [210, 10, 70], [380, 16, 110], [540, 11, 76]] as const) {
+        rect(c, x, hz + y, w, 2.6, '#8cbc80')
+        for (let k = 0; k < w; k += 3) rect(c, x + k, hz + y - 2 - r() * 1.6, 0.7, 3.4, '#aace88')
+      }
+      for (const [x, k] of [[146, 1.2], [320, 0.9], [486, 1.3], [612, 0.9]] as const) {
+        area(c, [x - 5 * k, hz + 7, x + 9 * k, hz - 14 * k, x + 6 * k, hz + 7], '#fffaec')
+        area(c, [x + 2 * k, hz + 7, x + 9 * k, hz - 14 * k, x + 6 * k, hz + 7], '#e8d8c4')
+        area(c, [x - 9 * k, hz + 7, x + 10 * k, hz + 7, x + 7 * k, hz + 10, x - 6 * k, hz + 10], '#8c6c60')
+      }
+    }, () => B - 98),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(8321)
+      const win = '#8c8490'
+      const dome = (x: number, y: number, rx: number, ry: number) => {
+        bulge(c, x, y, rx, ry, GLAZE[0])
+        c.fillStyle = GLAZE[1]
+        c.beginPath()
+        c.ellipse(x + rx * 0.34, y, rx * 0.4, ry * 0.86, 0, Math.PI, Math.PI * 2)
+        c.fill()
+        for (const k of [-0.66, 0, 0.66]) strand(c, [x + rx * k, y, x + rx * k * 0.7, y - ry * 0.7, x, y - ry], 0.7, '#e8f2ee')
+        rect(c, x - 1.6, y - ry - 5, 3.2, 6, HONEY[1])
+        bulge(c, x, y - ry - 5, 2, 2.4, GLAZE[0])
+      }
+      // houses of the old town
+      for (let row = 0; row < 2; row++) for (let x = 0; x < 408; ) {
+        const w = 12 + Math.floor(r() * 9)
+        const h = (row ? 18 : 32) + Math.floor(r() * 12)
+        const [bd, lt] = [['#e8c8a0', '#ffe8c4'], ['#e0a48c', '#f8c8ac'], ['#f0e0c4', '#fff8e4'], ['#d8b8a8', '#f2d8c8'], ['#ecd090', '#ffeab4']][Math.floor(r() * 5)]
+        rect(c, x, base - h, w, h, bd)
+        rect(c, x + w - 2, base - h, 2, h, lt)
+        rect(c, x - 0.6, base - h - 1.2, w + 1.2, 1.8, r() < 0.5 ? '#c88464' : lt)
+        for (let wy = base - h + 4; wy < base - 3; wy += 7) for (let k = 3; k < w - 3; k += 5) rect(c, x + k, wy, 2, 3.8, r() < 0.3 ? '#7ca49c' : win)
+        x += w
+      }
+      // Serranos: two round-fronted towers with a gate between
+      {
+        const x = 26
+        for (const dx of [0, 42]) {
+          rect(c, x + dx, base - 58, 26, 58, HONEY[0])
+          rect(c, x + dx + 16, base - 58, 7, 58, HONEY[1])
+          rect(c, x + dx, base - 58, 4, 58, HONEY[2])
+          rect(c, x + dx - 2, base - 62, 30, 5, HONEY[1])
+          for (let k = 0; k < 5; k++) rect(c, x + dx - 2 + k * 6.6, base - 67, 4, 5.4, HONEY[k > 2 ? 1 : 0])
+          for (let k = 0; k < 6; k++) rect(c, x + dx - 1 + k * 5, base - 57, 2, 2.4, HONEY[2])
+          rect(c, x + dx + 11, base - 40, 3, 7, win)
+          rect(c, x + dx, base - 24, 26, 1.2, HONEY[2])
+        }
+        rect(c, x + 24, base - 48, 20, 48, HONEY[0])
+        for (let k = 0; k < 4; k++) rect(c, x + 26 + k * 4.4, base - 42, 2.2, 9, HONEY[2])
+        rect(c, x + 28, base - 18, 12, 18, '#7c6664')
+        bulge(c, x + 34, base - 18, 6, 7, '#7c6664')
+      }
+      // the bell tower: a bare octagon, a gothic belfry, the iron bell on the terrace
+      {
+        const x = 150
+        rect(c, x, base - 94, 28, 94, HONEY[0])
+        rect(c, x + 9, base - 94, 11, 94, '#e8cca4')
+        rect(c, x + 20, base - 94, 8, 94, HONEY[1])
+        for (const y of [26, 50, 72]) rect(c, x - 0.6, base - y, 29.2, 1.4, HONEY[1])
+        for (const k of [2, 11.6, 21.4]) {
+          rect(c, x + k, base - 90, 5, 15, '#8c7880')
+          bulge(c, x + k + 2.5, base - 90, 2.5, 3.6, '#8c7880')
+          area(c, [x + k - 1, base - 92, x + k + 2.5, base - 99, x + k + 6, base - 92], HONEY[1])
+        }
+        rect(c, x - 1, base - 96, 30, 2.4, HONEY[1])
+        for (let k = 0; k < 8; k++) rect(c, x + k * 3.7, base - 99, 1.4, 3.4, HONEY[1])
+        rect(c, x + 8, base - 109, 12, 11, HONEY[0])
+        for (const k of [9.6, 15]) rect(c, x + k, base - 107, 3, 9, '#8c7880')
+        rect(c, x + 7, base - 110, 14, 1.8, HONEY[1])
+        disc(c, x + 14, base - 113, 2.4, '#8c7c74')
+      }
+      // cathedral lantern, church domes
+      rect(c, 184, base - 58, 26, 58, HONEY[0])
+      for (let k = 0; k < 4; k++) rect(c, 186.4 + k * 6, base - 54, 3, 18, '#a8b4b4')
+      rect(c, 183, base - 60, 28, 2.4, HONEY[1])
+      for (const [x, y, rx, ry] of [[232, 42, 11, 13], [286, 36, 9, 11], [124, 38, 8, 9]] as const) {
+        rect(c, x - rx, base - y, rx * 2, y, '#ecd8b4')
+        rect(c, x + rx * 0.5, base - y, rx * 0.5, y, '#fff0d0')
+        dome(x, base - y, rx, ry)
+      }
+      // the market: iron dome over a long glazed roof, a parrot vane
+      {
+        const x = 338
+        area(c, [x - 40, base - 26, x - 30, base - 38, x + 30, base - 38, x + 40, base - 26], '#9cb8bc')
+        rect(c, x - 40, base - 26, 80, 26, '#e8c8a0')
+        for (let k = 0; k < 9; k++) {
+          bulge(c, x - 34 + k * 8.6, base - 12, 3, 5, '#7cb0b0')
+          rect(c, x - 37 + k * 8.6, base - 12, 6, 12, '#7cb0b0')
+        }
+        rect(c, x - 15, base - 50, 30, 14, '#e8c8a0')
+        for (let k = 0; k < 6; k++) rect(c, x - 13 + k * 4.8, base - 48, 2.6, 10, ['#e0a050', '#7cb0b0'][k % 2])
+        bulge(c, x, base - 50, 16, 22, '#7c9ca8')
+        for (const k of [-0.7, -0.24, 0.24, 0.7]) strand(c, [x + 16 * k, base - 50, x + 12 * k, base - 65, x, base - 72], 0.8, '#d4e2dc')
+        rect(c, x - 3, base - 80, 6, 9, '#e8c8a0')
+        bulge(c, x, base - 80, 3.4, 4, '#d89a50')
+        rect(c, x - 0.4, base - 90, 0.8, 7, '#6c6468')
+        area(c, [x - 3, base - 90, x + 4, base - 92, x + 1, base - 88], '#5ca468')
+      }
+      // garden, then the white city: the ribbed eye and the bridge mast
+      for (let x = 396; x < LAYER_W; x += 7) disc(c, x, base - 5 - (x % 3), 6, x % 2 ? '#7cac84' : '#94be88')
+      for (const x of [404, 424, 634]) palm(c, x, base, 26, 0.8)
+      {
+        const x = 494
+        // the long ribbed hall behind
+        for (let k = 0; k < 15; k++) {
+          const px = x + 24 + k * 7
+          const h = 44 - Math.abs(k - 7) * 1.8
+          area(c, [px, base, px + 4, base - h, px + 8, base], WHITE[k % 2 ? 0 : 2])
+          strand(c, [px, base, px + 4, base - h, px + 8, base], 0.9, WHITE[1])
+        }
+        rect(c, x + 22, base - 14, 110, 1.4, WHITE[1])
+        // the eye
+        bulge(c, x, base, 46, 34, WHITE[0])
+        bulge(c, x, base, 40, 27, '#6c98ac')
+        bulge(c, x, base, 21, 21, WHITE[2])
+        bulge(c, x + 3, base, 16, 18, WHITE[1])
+        for (let k = -5; k <= 5; k++) {
+          const u = k / 6
+          strand(c, [x + 40 * u, base - 27 * Math.sqrt(1 - u * u), x + 46 * u, base - 34 * Math.sqrt(1 - u * u) - 2], 1, WHITE[1])
+        }
+        for (const s of [-1, 1]) for (let k = 0; k < 4; k++) strand(c, [x + s * (24 + k * 4), base, x + s * (22 + k * 4.4), base - 20 + k * 3.4], 0.7, '#c8dce0')
+        // the leaning mast and its cables
+        for (let k = 0; k < 13; k++) strand(c, [x - 66 + k * 1.4, base - 78 + k * 4.4, x + 6 + k * 7, base - 36], 0.4, 'rgba(255,255,255,0.75)')
+        strand(c, [x - 48, base, x - 62, base - 40, x - 68, base - 82], 3.4, WHITE[0])
+        strand(c, [x - 47, base, x - 61, base - 40, x - 67.4, base - 81], 1.2, WHITE[1])
+      }
+      // the river that was turned aside: lawns, paths and round trees where the water used to run
+      rect(c, 0, base, LAYER_W, B - base, '#98c088')
+      for (let x = 0; x < LAYER_W; x += 0.5) rect(c, x, base + 11 + 3 * Math.sin(x * 0.0393), 0.5, 2.6, '#ecdcb4')
+      for (let k = 0; k < 70; k++) {
+        const x = r() * LAYER_W
+        const y = base + 2 + r() * 26
+        const q = 2.6 + r() * 2.8
+        disc(c, x, y, q, '#6ca474')
+        disc(c, x + q * 0.3, y - q * 0.3, q * 0.6, r() < 0.25 ? '#e8b070' : '#a0c88c')
+      }
+      veil(c, '236,238,218', 0.2)
+      mist(c, base - 28, base + 4, '255,240,208', 0, 0.26)
+    }, () => B - 60),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8351)
+      // hedges behind the whole row
+      for (let x = 0; x < LAYER_W + 6; x += 6) disc(c, x, base - 6 - ((x * 7) % 5), 7, x % 4 ? '#5c9470' : '#6ca478')
+      // market front: three stepped gables with coloured glass
+      for (const [x, w, h] of [[8, 44, 50], [60, 60, 70], [128, 44, 50]] as const) {
+        rect(c, x, base - h + 14, w, h - 14, '#d89c78')
+        rect(c, x + w - 3, base - h + 14, 3, h - 14, '#f4c49c')
+        for (let y = base - h + 18; y < base; y += 4) rect(c, x, y, w, 0.6, 'rgba(140,72,56,0.2)')
+        area(c, [x - 2, base - h + 15, x + w * 0.2, base - h + 5, x + w * 0.34, base - h + 5, x + w / 2, base - h - 5, x + w * 0.66, base - h + 5, x + w * 0.8, base - h + 5, x + w + 2, base - h + 15], '#f4dcb8')
+        disc(c, x + w / 2, base - h + 7, w * 0.09, '#e8a040')
+        const R = w * 0.38
+        bulge(c, x + w / 2, base - 16, R + 1.6, R + 1.6, '#f4dcb8')
+        bulge(c, x + w / 2, base - 16, R, R, '#e0b45c')
+        for (const [k, col] of [[0.82, '#5ca4a4'], [0.58, '#f0c868'], [0.34, '#d87058']] as const) bulge(c, x + w / 2, base - 16, R * k, R * k, col)
+        for (let k = 1; k < 6; k++) {
+          const a = Math.PI + (k * Math.PI) / 6
+          strand(c, [x + w / 2, base - 16, x + w / 2 + Math.cos(a) * R, base - 16 + Math.sin(a) * R], 0.7, '#5c6a70')
+        }
+        rect(c, x + w / 2 - R, base - 16, R * 2, 16, '#7c8488')
+        for (let k = 0; k < 4; k++) rect(c, x + w / 2 - R + 1.4 + k * (R / 2), base - 14.6, R / 2 - 1.6, 14.6, k % 2 ? '#c8dcd4' : '#a4c0c0')
+      }
+      // white arcade over the palms: pale shaded air inside, a planted bed along the floor
+      c.fillStyle = '#bcdcd0'
+      c.beginPath()
+      c.moveTo(185, base)
+      c.bezierCurveTo(185, base - 34, 191, base - 51, 201, base - 53)
+      c.lineTo(357, base - 53)
+      c.bezierCurveTo(367, base - 51, 373, base - 34, 373, base)
+      c.fill()
+      for (let x = 188; x < 372; x += 7) disc(c, x, base - 5 - (x % 4), 6, x % 2 ? '#7cb48c' : '#94c494')
+      for (const x of [204, 238, 272, 306, 340]) palm(c, x + 6, base - 2, 34 + (x % 5), 1)
+      for (let k = 0; k < 14; k++) {
+        const x = 186 + k * 12
+        c.strokeStyle = k % 2 ? '#f0f4f2' : '#ffffff'
+        c.lineWidth = 1.5
+        c.beginPath()
+        c.moveTo(x, base)
+        c.bezierCurveTo(x - 1, base - 34, x + 5, base - 50, x + 15, base - 52)
+        c.bezierCurveTo(x + 25, base - 50, x + 31, base - 34, x + 30, base)
+        c.stroke()
+      }
+      for (const y of [52, 40]) rect(c, y > 50 ? 200 : 192, base - y, y > 50 ? 158 : 176, 1, '#ffffff')
+      // orange grove
+      for (let k = 0; k < 9; k++) {
+        const x = 396 + k * 16
+        const y = base - (k % 2) * 3
+        rect(c, x - 1.2, y - 12, 2.4, 13, '#8c6a54')
+        for (const [dx, dy, s, col] of [[-6, -17, 7, '#4c8c5c'], [6, -17, 7, '#4c8c5c'], [0, -23, 8.4, '#5c9c62'], [-3, -26, 4.4, '#8cbc70']] as const) disc(c, x + dx, y + dy, s, col)
+        for (let q = 0; q < 8; q++) disc(c, x - 9 + r() * 18, y - 28 + r() * 16, 1.4, q % 4 ? '#f09a40' : '#ffc46a')
+      }
+      // thatched farmhouses, whitewashed, with a cross-free ridge and a blue door
+      for (const [x, q] of [[560, 1], [602, 0.84]] as const) {
+        rect(c, x - 15 * q, base - 19 * q, 30 * q, 19 * q, '#fbf4e6')
+        rect(c, x + 11 * q, base - 19 * q, 4 * q, 19 * q, '#ffffff')
+        area(c, [x - 20 * q, base - 15 * q, x, base - 53 * q, x + 20 * q, base - 15 * q, x + 14 * q, base - 17 * q, x, base - 41 * q, x - 14 * q, base - 17 * q], '#b89468')
+        area(c, [x - 13 * q, base - 19 * q, x, base - 41 * q, x + 13 * q, base - 19 * q], '#fbf4e6')
+        area(c, [x, base - 53 * q, x + 20 * q, base - 15 * q, x + 16 * q, base - 16 * q], '#dcbc88')
+        rect(c, x - 4 * q, base - 14 * q, 8 * q, 14 * q, '#4c8cb4')
+        rect(c, x - 2 * q, base - 27 * q, 4 * q, 5 * q, '#7c8894')
+      }
+      veil(c, '240,240,220', 0.34)
+      // stone rim and the pool
+      rect(c, 0, base, LAYER_W, 7, '#e4dcc8')
+      rect(c, 0, base, LAYER_W, 1.5, '#fffaea')
+      for (let x = 0; x < LAYER_W; x += 16) rect(c, x, base + 1.6, 0.6, 5.4, 'rgba(120,104,110,0.3)')
+      rect(c, 0, base + 7, LAYER_W, B - base, '#4cbcc4')
+      for (let k = 0; k < 110; k++) rect(c, r() * LAYER_W, base + 8.4 + r() * 16, 5 + r() * 17, 0.8, r() < 0.6 ? 'rgba(240,255,244,0.55)' : 'rgba(20,110,130,0.26)')
+    }, () => B - 26),
+  }
+}
+
+/**
+ * Panama: far = folded rainforest ridges with mist between them, the cut's stepped hillside, ships waiting on a pale bay under a long steel
+ * arch bridge; mid = glass towers (one twisted like a screw) beside the old town's white twin-towered church and balconied houses, then
+ * the jungle wall with giant umbrella trees; near = the lock: two concrete chambers, a loaded freighter rising between them, a red-roofed
+ * control house, lamp masts, towing rails, palms, the calm green chamber water.
+ */
+function panamaLayers(_s: CityStyle, B: number): LayerPlan {
+  const palm = (c: Ctx, x: number, y: number, h: number, q: number) => {
+    strand(c, [x, y, x + 2 * q, y - h * 0.5, x + 1, y - h], 1.7 * q, '#9c8468')
+    for (let k = 0; k < 9; k++) {
+      const a = -Math.PI + (k / 8) * Math.PI
+      const l = (11 + (k % 2) * 3) * q
+      strand(c, [x + 1, y - h, x + 1 + Math.cos(a) * l * 0.6, y - h + Math.sin(a) * l * 0.6 - 1, x + 1 + Math.cos(a) * l, y - h + Math.sin(a) * l * 0.3 + 4 * q], 1.8 * q, k % 2 ? '#4c9468' : '#7cb870')
+    }
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8401)
+      const ridge = (col: string, lt: string, y0: number, amp: number, f: number, ph: number) => {
+        for (let x = 0; x < LAYER_W; x += 0.5) {
+          const u = (x / LAYER_W) * Math.PI * 2
+          const y = y0 - amp * (0.55 + 0.3 * Math.sin(u * f + ph) + 0.18 * Math.sin(u * (f * 2 + 1) + ph * 1.7)) - 1.1 * Math.abs(Math.sin(x * 0.5 + ph))
+          rect(c, x, y, 0.5, hz - y + 1, col)
+          rect(c, x, y, 0.5, 1.4, lt)
+        }
+      }
+      ridge('#a8d0c4', '#c4e2d0', hz - 24, 34, 2, 0.9)
+      mist(c, hz - 44, hz - 20, '246,252,226', 0, 0.5)
+      ridge('#8cc0ac', '#b0d8b8', hz - 10, 36, 3, 3.1)
+      // the cut: terraces of ochre and brick stepping down to the water
+      for (let k = 0; k < 7; k++) {
+        const w = 74 - k * 8
+        area(c, [118 - w, hz + 1, 118 - w + 7, hz - 8 - k * 6.4, 118 + w - 7, hz - 8 - k * 6.4, 118 + w, hz + 1], ['#cc9c80', '#dcb490', '#c08c78', '#e0bc94', '#c89480', '#d8b08c', '#8cbc94'][k])
+        strand(c, [118 - w + 7, hz - 8 - k * 6.4, 118 + w - 7, hz - 8 - k * 6.4], 0.9, 'rgba(255,240,206,0.7)')
+      }
+      mist(c, hz - 26, hz - 6, '246,252,226', 0, 0.36)
+      ridge('#74ac94', '#a4cc9c', hz + 2, 13, 3, 5)
+      for (let k = 0; k < 170; k++) disc(c, r() * LAYER_W, hz - 1 - r() * 9, 1.6 + r() * 2, r() < 0.5 ? '#5c9884' : '#94c490')
+      mist(c, hz - 14, hz + 1, '255,250,214', 0, 0.4)
+      rect(c, 0, hz, LAYER_W, B - hz, '#80c0b4')
+      rect(c, 0, hz, LAYER_W, 1, '#fcfadc')
+      for (let k = 0; k < 130; k++) rect(c, r() * LAYER_W, hz + 2 + r() * 44, 8 + r() * 28, 0.9, r() < 0.6 ? 'rgba(255,254,226,0.46)' : 'rgba(44,116,112,0.24)')
+      // the arch bridge over the entrance
+      {
+        const dk = hz - 16
+        rect(c, 398, dk, 242, 1.8, '#e4ece0')
+        const top = (x: number) => dk - 25 * Math.sin(((x - 440) / 128) * Math.PI)
+        for (let x = 440; x < 568; x += 0.5) rect(c, x, top(x), 0.5, 1.8, '#e4ece0')
+        for (let x = 446; x < 566; x += 6) rect(c, x, top(x), 0.6, dk - top(x), 'rgba(236,244,232,0.85)')
+        for (const x of [404, 422, 440, 567, 586, 606, 626]) rect(c, x, dk, 2.6, 17, '#bcccc4')
+      }
+      for (const [x, k, col] of [[232, 1, '#c86c5c'], [292, 0.8, '#5c8ca8'], [496, 1.1, '#54707c'], [352, 0.7, '#8c9c88']] as const) {
+        area(c, [x, hz + 5, x + 36 * k, hz + 5, x + 33 * k, hz + 10 * k + 1, x + 3 * k, hz + 10 * k + 1], col)
+        for (let q = 0; q < 6; q++) rect(c, x + 8 * k + q * 4.2 * k, hz + 5 - (2 + (q * 7) % 3) * 2.2 * k, 3.8 * k, (2 + (q * 7) % 3) * 2.2 * k, ['#e8a860', '#7cb0b8', '#d87c68', '#ece4cc'][(q + Math.round(x)) % 4])
+        rect(c, x + 2 * k, hz - 3 * k, 4.6 * k, 8 * k, '#fbf6e6')
+      }
+    }, () => B - 98),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(8421)
+      const GL = [['#8cb8bc', '#c8e4dc', '#6c98a4'], ['#a4c4c0', '#dcf0e0', '#80a4a8'], ['#7ca8b4', '#b4d8d8', '#5c8898']]
+      const tower = (x: number, w: number, h: number, k: number, cap = 0) => {
+        const [bd, lt, sh] = GL[k % 3]
+        rect(c, x, base - h, w, h, bd)
+        rect(c, x + w * 0.66, base - h, w * 0.34, h, lt)
+        rect(c, x, base - h, w * 0.14, h, sh)
+        for (let y = base - h + 4; y < base; y += 4) rect(c, x, y, w, 0.7, 'rgba(255,255,240,0.36)')
+        for (let q = 0; q < 5; q++) rect(c, x + w * 0.2 + r() * w * 0.4, base - h + 6 + r() * (h - 20), 2, 2.6, 'rgba(255,246,196,0.6)')
+        if (cap) area(c, [x, base - h, x + w, base - h - cap, x + w, base - h], lt)
+      }
+      // the glass row
+      for (const [x, w, h, k, cap] of [[330, 14, 62, 0, 0], [346, 12, 84, 1, 8], [361, 15, 70, 2, 0], [379, 11, 104, 0, 10], [440, 13, 96, 2, 0], [456, 15, 74, 1, 9], [474, 11, 88, 0, 0], [488, 16, 58, 2, 0], [506, 12, 72, 1, 7], [521, 14, 46, 0, 0]] as const) tower(x, w, h, k, cap)
+      // a sail-shaped tower
+      area(c, [394, base, 394, base - 116, 404, base - 96, 409, base - 60, 410, base], GL[0][0])
+      area(c, [401, base, 400, base - 104, 404, base - 96, 409, base - 60, 410, base], GL[0][1])
+      for (let y = base - 100; y < base; y += 5) rect(c, 394, y, 15, 0.7, 'rgba(255,255,240,0.36)')
+      // the screw tower: stacked floors, each turned a little further
+      for (let k = 0; k < 40; k++) {
+        const w = 8.4 + 3.2 * Math.abs(Math.cos(k * 0.15))
+        const y = base - k * 2.8 - 2.8
+        rect(c, 425 - w, y, w * 2, 2.4, k % 2 ? '#74aca4' : '#8cc4b4')
+        const e = Math.sin(k * 0.15) * w
+        rect(c, 425 + Math.min(e, w - 4), y, 4, 2.4, '#dcf4e0')
+      }
+      rect(c, 424.4, base - 122, 1.2, 10, '#dcf0e4')
+      // old town: twin-towered church, tiled roofs, long balconies, a sea wall
+      const HOUSE = [['#fbeed4', '#fffaea'], ['#f0c8a4', '#ffdfc0'], ['#e8dc9c', '#fdf4bc'], ['#e4a89c', '#f8c8b8'], ['#b4d4c8', '#d4ecdc'], ['#c8d4e4', '#e4ecf4']]
+      for (const [x, h] of [[182, 82], [218, 82]] as const) {
+        rect(c, x, base - h, 15, h, '#f4eadc')
+        rect(c, x + 11, base - h, 4, h, '#fffcf0')
+        for (const y of [h - 5, h - 24]) {
+          rect(c, x + 4, base - y, 6, 10, '#a49ca4')
+          bulge(c, x + 7, base - y, 3, 3.6, '#a49ca4')
+        }
+        rect(c, x - 1, base - h - 1.4, 17, 2.4, '#fffcf0')
+        area(c, [x, base - h - 1, x + 7.5, base - h - 21, x + 15, base - h - 1], '#e8e4ec')
+        area(c, [x + 7.5, base - h - 21, x + 15, base - h - 1, x + 8, base - h - 1], '#ffffff')
+        for (let k = 0; k < 8; k++) disc(c, x + 3 + (k % 4) * 3, base - h - 3 - Math.floor(k / 3) * 4, 0.6, '#f0c8dc')
+      }
+      area(c, [194, base, 194, base - 58, 200, base - 66, 207, base - 72, 215, base - 66, 221, base - 58, 221, base], '#d4bca4')
+      for (const [x, y] of [[200, 50], [212, 50], [200, 28], [212, 28]] as const) {
+        rect(c, x, base - y, 4, 12, '#8c7c7c')
+        bulge(c, x + 2, base - y, 2, 2.4, '#8c7c7c')
+      }
+      rect(c, 204, base - 16, 7, 16, '#7c6460')
+      for (let x = 136; x < 326; ) {
+        const w = 16 + Math.floor(r() * 9)
+        const h = 24 + Math.floor(r() * 3) * 7
+        if (x > 176 && x < 234) {
+          x += w
+          continue
+        }
+        const [bd, lt] = HOUSE[Math.floor(r() * 6)]
+        rect(c, x, base - h, w, h, bd)
+        rect(c, x + w - 2, base - h, 2, h, lt)
+        area(c, [x - 1.6, base - h, x + 2, base - h - 5, x + w - 2, base - h - 5, x + w + 1.6, base - h], '#cc7c5c')
+        for (let y = base - h + 5; y < base - 6; y += 10) {
+          for (let k = 3; k < w - 3; k += 5.4) rect(c, x + k, y, 2.8, 6, '#6c8c88')
+          rect(c, x - 1, y + 6, w + 2, 0.9, '#8c7470')
+          for (let k = 0; k < w; k += 1.8) rect(c, x + k, y + 3.4, 0.5, 2.8, '#8c7470')
+          if (r() < 0.4) for (let k = 0; k < 5; k++) disc(c, x + 2 + r() * (w - 4), y + 7, 1.4, k % 2 ? '#e07ca4' : '#7cb47c')
+        }
+        x += w
+      }
+      // jungle wall on both sides, umbrella trees standing out of it
+      const wood = (from: number, to: number, h: number) => {
+        for (let row = 0; row < 3; row++) for (let x = from; x < to; x += 6) disc(c, x + r() * 4, base - h * (1 - row / 3) - r() * 6 + 4, 8 + r() * 4, [['#6ca484', '#7cb48c'], ['#5c9878', '#8cc090'], ['#4c8c70', '#6ca880']][row][r() < 0.5 ? 0 : 1])
+      }
+      const kapok = (x: number, h: number, w: number) => {
+        rect(c, x - 1.6, base - h, 3.2, h, '#c4bca8')
+        for (const s of [-1, 1]) strand(c, [x, base - h * 0.76, x + s * w * 0.3, base - h * 0.94], 1.4, '#c4bca8')
+        for (const [dx, dy, rx, ry, col] of [[0, 0, 0.52, 7, '#5c9c78'], [-0.24, -3, 0.3, 6, '#7cb884'], [0.2, -4, 0.3, 6, '#94c890']] as const) {
+          c.fillStyle = col
+          c.beginPath()
+          c.ellipse(x + dx * w, base - h + dy, w * rx, ry, 0, 0, Math.PI * 2)
+          c.fill()
+        }
+      }
+      wood(-6, 138, 40)
+      wood(534, LAYER_W + 6, 40)
+      kapok(34, 84, 58)
+      kapok(98, 66, 40)
+      kapok(588, 92, 62)
+      kapok(546, 64, 36)
+      rect(c, 0, base, LAYER_W, B - base, '#7cb8a4')
+      veil(c, '232,244,222', 0.2)
+      mist(c, base - 30, base + 4, '255,252,220', 0, 0.34)
+    }, () => B - 60),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8451)
+      const CON = ['#b4c0b8', '#d8e0d0', '#94a4a0']
+      // grass banks and palms behind the lock wall
+      for (let x = 0; x < LAYER_W + 6; x += 6) disc(c, x, base - 14 - ((x * 7) % 5), 9, x % 4 ? '#5ca078' : '#74b484')
+      for (const [x, h] of [[18, 48], [40, 40], [474, 44], [606, 50], [628, 40]] as const) palm(c, x, base - 10, h, 1)
+      // the freighter lifted high in the chamber
+      area(c, [86, base - 34, 452, base - 34, 462, base - 40, 448, base, 96, base], '#5c8494')
+      area(c, [86, base - 34, 452, base - 34, 462, base - 40, 461, base - 36, 452, base - 31, 87, base - 31], '#e8f0e4')
+      area(c, [94, base - 10, 451, base - 10, 448, base, 96, base], '#b46a5c')
+      for (let x = 110; x < 440; x += 30) rect(c, x, base - 30, 0.6, 20, 'rgba(230,244,236,0.24)')
+      const BOX = ['#d88c5c', '#6ca4ac', '#c86c60', '#e8cc80', '#8cb48c', '#e8e4d4', '#8c84a8']
+      for (let k = 0; k < 17; k++) {
+        const x = 146 + k * 17
+        const n = 3 + ((k * 5) % 3)
+        for (let q = 0; q < n; q++) {
+          const y = base - 42 - q * 7.4
+          const col = BOX[(k * 3 + q * 5) % 7]
+          rect(c, x, y, 16, 7, col)
+          rect(c, x, y, 16, 1, 'rgba(255,255,236,0.44)')
+          for (let j = 2; j < 16; j += 2.4) rect(c, x + j, y + 1, 0.5, 6, 'rgba(60,50,70,0.16)')
+        }
+      }
+      rect(c, 100, base - 72, 36, 38, '#fbf6e8')
+      rect(c, 130, base - 72, 6, 38, '#ffffff')
+      rect(c, 96, base - 78, 44, 7, '#f0ece0')
+      rect(c, 98, base - 76.6, 40, 3.4, '#5c7c8c')
+      for (const y of [64, 55, 46]) for (let k = 0; k < 6; k++) rect(c, 103 + k * 5, base - y, 2.6, 3, '#7c98a0')
+      rect(c, 112, base - 92, 12, 15, '#e0884c')
+      rect(c, 112, base - 88, 12, 2.4, '#fff6e0')
+      rect(c, 134, base - 96, 0.9, 19, '#7c8c90')
+      // control house: cream walls, red tiled hip roof, a wide eave
+      {
+        const x = 500
+        rect(c, x, base - 44, 74, 34, '#fbf0d8')
+        rect(c, x + 66, base - 44, 8, 34, '#fffcec')
+        for (let k = 0; k < 9; k++) {
+          rect(c, x + 5 + k * 7.6, base - 39, 4.4, 10, '#7c9ca0')
+          rect(c, x + 5 + k * 7.6, base - 23, 4.4, 9, '#7c9ca0')
+        }
+        rect(c, x, base - 27, 74, 1.2, '#e4d0b0')
+        area(c, [x - 6, base - 43, x + 12, base - 57, x + 62, base - 57, x + 80, base - 43], '#cc6c50')
+        area(c, [x + 40, base - 57, x + 62, base - 57, x + 80, base - 43, x + 52, base - 43], '#e08c68')
+        rect(c, x + 24, base - 70, 26, 14, '#fbf0d8')
+        for (let k = 0; k < 4; k++) rect(c, x + 27 + k * 5.6, base - 67, 3.4, 7, '#7c9ca0')
+        area(c, [x + 19, base - 69, x + 29, base - 77, x + 45, base - 77, x + 55, base - 69], '#cc6c50')
+      }
+      veil(c, '234,242,222', 0.32)
+      // lock wall, rails, gate leaves, lamp masts
+      rect(c, 0, base - 10, LAYER_W, 20, CON[0])
+      rect(c, 0, base - 10, LAYER_W, 1.8, CON[1])
+      rect(c, 0, base - 6, LAYER_W, 1, '#7c8c8c')
+      rect(c, 0, base - 3.4, LAYER_W, 0.8, '#7c8c8c')
+      for (let x = 0; x < LAYER_W; x += 32) {
+        rect(c, x, base - 2, 0.7, 12, 'rgba(60,76,80,0.36)')
+        rect(c, x + 14, base - 1, 5, 9, CON[2])
+        for (let q = 0; q < 4; q++) rect(c, x + 14, base + q * 2.2, 5, 0.6, '#e8c860')
+      }
+      for (const x of [64, 478, 596]) {
+        rect(c, x, base - 66, 1.8, 58, '#d8e0d8')
+        rect(c, x - 7, base - 67, 16, 1.6, '#d8e0d8')
+        for (const d of [-6, 6.6]) rect(c, x + d, base - 65.6, 3, 2, '#fff2b0')
+      }
+      rect(c, 0, base + 10, LAYER_W, B - base, '#5ca08c')
+      for (let k = 0; k < 100; k++) rect(c, r() * LAYER_W, base + 11.4 + r() * 13, 5 + r() * 18, 0.8, r() < 0.6 ? 'rgba(244,254,226,0.46)' : 'rgba(20,80,76,0.28)')
+    }, (x) => (x > 86 && x < 460 ? B - 60 : B - 36)),
+  }
+}
+
+/**
+ * Tbilisi: far = the Caucasus as a rosy snow line behind bare folded hills; mid = the fairground hill with its big wheel, mast and the red
+ * funicular on its slanting track, then the fortress ridge: broken walls, square towers, a small church with a cone roof, cable cars
+ * swinging across; near = the old town stepped above the river: brick bath domes breathing steam, coloured houses on corbels with carved
+ * wooden balconies, the drum-and-cone church on its cliff, plane trees turning, amber water.
+ */
+function tiflisLayers(_s: CityStyle, B: number): LayerPlan {
+  const STONE = ['#c4a08c', '#ecccac', '#987880']
+  /** Georgian church: cruciform body, tall arcaded drum, faceted cone */
+  const church = (c: Ctx, x: number, y: number, q: number, col: readonly string[]) => {
+    rect(c, x - 15 * q, y - 18 * q, 30 * q, 18 * q, col[0])
+    rect(c, x + 9 * q, y - 18 * q, 6 * q, 18 * q, col[1])
+    area(c, [x - 17 * q, y - 18 * q, x - 12 * q, y - 24 * q, x + 12 * q, y - 24 * q, x + 17 * q, y - 18 * q], '#a86a64')
+    rect(c, x - 6.4 * q, y - 29 * q, 12.8 * q, 29 * q, col[0])
+    area(c, [x - 8 * q, y - 28 * q, x, y - 36 * q, x + 8 * q, y - 28 * q], '#bc7c6c')
+    rect(c, x - 5.4 * q, y - 47 * q, 10.8 * q, 15 * q, col[0])
+    rect(c, x + 2 * q, y - 47 * q, 3.4 * q, 15 * q, col[1])
+    for (const k of [-3.6, -0.7, 2.2]) rect(c, x + k * q, y - 45 * q, 1.5 * q, 9 * q, '#6c5468')
+    rect(c, x - 6.2 * q, y - 48 * q, 12.4 * q, 1.6 * q, col[1])
+    area(c, [x - 6.8 * q, y - 48 * q, x, y - 65 * q, x + 6.8 * q, y - 48 * q], '#8c6c80')
+    area(c, [x + 0.6 * q, y - 48 * q, x, y - 65 * q, x + 6.8 * q, y - 48 * q], '#c494a0')
+    disc(c, x, y - 65.4 * q, 0.9, '#ffe2a0')
+    rect(c, x - 1.6 * q, y - 24 * q, 3.2 * q, 9 * q, '#6c5468')
+    rect(c, x - 2.6 * q, y - 9 * q, 5.2 * q, 9 * q, '#6c5468')
+  }
+  /** the middle hill; distances wrap round the layer, so its two ends meet */
+  const bump = (x: number, m: number, w: number) => {
+    const d = ((((x - m + LAYER_W / 2) % LAYER_W) + LAYER_W) % LAYER_W) - LAYER_W / 2
+    return Math.pow(Math.max(0, Math.cos(Math.max(-1, Math.min(1, d / w)) * Math.PI * 0.5)), 0.8)
+  }
+  const top = (x: number) => B - 80 - 74 * bump(x, 118, 150) - 48 * bump(x, 452, 220) - 2 * Math.sin((x / LAYER_W) * Math.PI * 26)
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8501)
+      // the snow line
+      const P: number[] = [0, hz]
+      const pk: number[] = []
+      for (let k = 0; k <= 32; k++) {
+        const u = (k / 32) * Math.PI * 2
+        const y = hz - 42 - 13 * Math.sin(u * 2 + 0.7) - 8 * Math.sin(u * 3 + 2) - (k % 2 ? 9 : 0) - ((k * 5) % 4) * 1.6 * (k === 32 ? 0 : 1)
+        P.push(k * 20, k === 32 ? P[3] : y)
+        pk.push(k * 20, k === 32 ? P[3] : y)
+      }
+      P.push(LAYER_W, hz)
+      area(c, P, '#b49cbc')
+      for (let k = 1; k < 32; k += 2) {
+        const x = pk[k * 2]
+        const y = pk[k * 2 + 1]
+        area(c, [x - 13, y + 7, x, y, x + 3, y + 9, x - 2, y + 6, x - 5, y + 11, x - 9, y + 8], '#fbe6dc')
+        area(c, [x, y, x + 14, y + 8, x + 9, y + 12, x + 6, y + 8, x + 3, y + 9], '#e4c0cc')
+      }
+      mist(c, hz - 44, hz - 14, '255,216,190', 0, 0.6)
+      const fold = (col: string, lt: string, y0: number, amp: number, f: number, ph: number) => {
+        for (let x = 0; x < LAYER_W; x += 0.5) {
+          const u = (x / LAYER_W) * Math.PI * 2
+          const y = y0 - amp * (0.5 + 0.34 * Math.sin(u * f + ph) + 0.18 * Math.sin(u * (f + 2) + ph * 2))
+          rect(c, x, y, 0.5, hz - y + 1, col)
+          rect(c, x, y, 0.5, 1.2, lt)
+        }
+      }
+      fold('#b088a0', '#e0b0a8', hz - 4, 27, 2, 1.1)
+      fold('#bc8c8c', '#f0c0a0', hz + 2, 19, 3, 3.4)
+      for (let k = 0; k < 26; k++) {
+        const x = r() * LAYER_W
+        strand(c, [x, hz - 14 - r() * 8, x + 5 + r() * 7, hz - 6, x + 12 + r() * 10, hz], 0.8, 'rgba(120,80,110,0.24)')
+      }
+      for (let k = 0; k < 150; k++) rect(c, r() * LAYER_W, hz - 1 - r() * 8, 2 + r() * 2.4, 1.6 + r() * 2.4, ['#f0d0b0', '#d49c88', '#a47c94', '#ffe4a4'][Math.floor(r() * 4)])
+      mist(c, hz - 18, hz + 1, '255,220,176', 0, 0.5)
+      rect(c, 0, hz, LAYER_W, B - hz, '#c89c90')
+      for (let k = 0; k < 100; k++) rect(c, r() * LAYER_W, hz + 1 + r() * 40, 8 + r() * 24, 1.4, ['rgba(255,226,176,0.3)', 'rgba(150,100,120,0.2)', 'rgba(176,180,130,0.3)'][Math.floor(r() * 3)])
+    }, () => B - 98),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(8521)
+      for (let x = 0; x < LAYER_W; x += 0.5) {
+        const y = top(x)
+        rect(c, x, y, 0.5, base - y, '#9c7c78')
+        rect(c, x, y, 0.5, 2, '#d8a884')
+      }
+      // autumn scrub
+      for (let k = 0; k < 230; k++) {
+        const x = r() * LAYER_W
+        const y = top(x) + 5 + r() * (base - top(x) - 5)
+        const q = 2.4 + r() * 3
+        const col = ['#84805c', '#a8885c', '#b8765c', '#7c7060'][Math.floor(r() * 4)]
+        disc(c, x, y, q, col)
+        disc(c, x + q * 0.3, y - q * 0.35, q * 0.55, 'rgba(255,220,160,0.36)')
+      }
+      // fairground: a lattice mast, the wheel, coloured tents, bulbs
+      {
+        const x = 122
+        const y = top(x) + 2
+        area(c, [x + 32, top(154) + 2, x + 38, y - 66, x + 40, y - 66, x + 46, top(162) + 2], '#c86c68')
+        for (let k = 0; k < 9; k++) rect(c, x + 33 + k * 0.5, y - 6 - k * 6.4, 12 - k, 0.8, '#f4d0b8')
+        rect(c, x + 38.6, y - 80, 0.9, 16, '#fff0d8')
+        for (const k of [18, 38, 58]) rect(c, x + 36, y - k, 6, 1.6, '#fff0d8')
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2
+          strand(c, [x - 8, y - 32, x - 8 + Math.cos(a) * 25, y - 32 + Math.sin(a) * 25], 0.6, '#f4d8c0')
+        }
+        for (const q of [25, 21]) {
+          c.strokeStyle = '#fff0d8'
+          c.lineWidth = 1.2
+          c.beginPath()
+          c.arc(x - 8, y - 32, q, 0, Math.PI * 2)
+          c.stroke()
+        }
+        for (const s of [-1, 1]) strand(c, [x - 8, y - 32, x - 8 + s * 11, y + 2], 1.8, '#fff0d8')
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2 + 0.26
+          disc(c, x - 8 + Math.cos(a) * 25, y - 31 + Math.sin(a) * 25, 2.6, ['#e87060', '#f4c45c', '#6cb0b0'][k % 3])
+        }
+        for (const [dx, col] of [[-52, '#e87060'], [-40, '#f4c45c'], [24, '#6cb0b0']] as const) {
+          const ty = top(x + dx) + 2
+          rect(c, x + dx - 5, ty - 8, 10, 9, '#fff0d8')
+          area(c, [x + dx - 7, ty - 8, x + dx, ty - 17, x + dx + 7, ty - 8], col)
+        }
+      }
+      // funicular track and its red car
+      strand(c, [212, base - 2, 150, top(150) + 8], 2.6, '#6c5868')
+      strand(c, [212, base - 2, 150, top(150) + 8], 0.9, '#f0d0b4')
+      area(c, [176, base - 47, 190, base - 27, 184, base - 21, 170, base - 41], '#dc5c4c')
+      area(c, [177, base - 43, 185, base - 31, 182.6, base - 28.6, 174.6, base - 40.6], '#ffe8b4')
+      // the fortress along its ridge
+      const wall = (x0: number, x1: number, h: number) => {
+        for (let x = x0; x < x1; x += 0.5) rect(c, x, top(x) - h, 0.5, h + 8, STONE[0])
+        for (let x = x0; x < x1; x += 5) {
+          rect(c, x, top(x) - h - 3, 3, 4, STONE[0])
+          rect(c, x + 2.2, top(x) - h - 3, 0.8, 4, STONE[1])
+        }
+        for (let k = 0; k < (x1 - x0) / 5; k++) {
+          const x = x0 + r() * (x1 - x0 - 5)
+          rect(c, x, top(x) - r() * h + 2, 3 + r() * 3, 0.9, r() < 0.5 ? 'rgba(255,232,196,0.5)' : 'rgba(100,70,90,0.3)')
+        }
+      }
+      wall(362, 560, 13)
+      for (const [x, w, h] of [[356, 17, 32], [396, 15, 26], [432, 21, 42], [505, 16, 30], [552, 19, 35]] as const) {
+        const y = top(x + w / 2) + 8
+        rect(c, x, y - h, w, h, STONE[0])
+        rect(c, x + w * 0.66, y - h, w * 0.34, h, STONE[1])
+        rect(c, x, y - h, w * 0.14, h, STONE[2])
+        for (let k = 0; k < 4; k++) rect(c, x + (k * w) / 4 + 0.4, y - h - 3.4, w / 6, 4, STONE[k > 1 ? 1 : 0])
+        rect(c, x + w * 0.4, y - h + 8, 2.4, 5, '#6c5468')
+      }
+      church(c, 476, top(476) + 6, 0.82, ['#dcb49c', '#fcdcbc'])
+      // cable cars over the valley
+      strand(c, [214, base - 26, 300, base - 34, 434, top(434) - 32], 0.7, '#fff0d8')
+      for (const [x, y] of [[262, base - 30], [340, base - 43], [398, base - 66]] as const) {
+        rect(c, x, y, 0.8, 6, '#6c5868')
+        rect(c, x - 5, y + 5, 11, 7, '#f8f0e4')
+        rect(c, x - 4, y + 6.4, 9, 3, '#6c94a4')
+      }
+      for (const [x, h] of [[330, 20], [346, 27], [586, 26], [604, 19], [20, 18], [36, 24]] as const) {
+        const y = top(x) + 6
+        area(c, [x - 3.4, y, x - 2.6, y - h * 0.6, x, y - h, x + 2.6, y - h * 0.6, x + 3.4, y], '#6c7464')
+        area(c, [x, y, x, y - h, x + 2.6, y - h * 0.6, x + 3.4, y], '#98946c')
+      }
+      rect(c, 0, base, LAYER_W, B - base, '#a88078')
+      veil(c, '240,206,190', 0.2)
+      mist(c, base - 30, base + 4, '255,216,172', 0, 0.34)
+    }, top),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8551)
+      const HOUSE = [['#84a4a8', '#b0ccc4', '#64808c'], ['#d49474', '#f4bc94', '#ac7064'], ['#b87c84', '#dca09c', '#94606c'], ['#e0bc80', '#fce0a4', '#b89468'], ['#94a47c', '#c0c89c', '#747f64'], ['#a08cac', '#c8b0c4', '#7c6c8c']]
+      const ROOF = '#b46454'
+      // cliff the town stands on
+      for (let x = 0; x < LAYER_W; x += 0.5) {
+        const y = base - 22 - 3 * Math.sin(x * 0.0393) - 2 * Math.sin(x * 0.177)
+        rect(c, x, y, 0.5, base - y, '#a08080')
+      }
+      // back row: roofs one above the other
+      for (let x = 0; x < LAYER_W; ) {
+        const w = 18 + Math.floor(r() * 10)
+        const h = 54 + Math.floor(r() * 14)
+        const [bd, lt] = HOUSE[Math.floor(r() * 6)]
+        if (x < 468 || x > 556) {
+          rect(c, x, base - h, w, h - 18, bd)
+          rect(c, x + w - 2, base - h, 2, h - 18, lt)
+          area(c, [x - 2, base - h, x + 4, base - h - 7, x + w - 4, base - h - 7, x + w + 2, base - h], ROOF)
+          for (let k = 3; k < w - 4; k += 6) {
+            rect(c, x + k, base - h + 4, 3, 7, r() < 0.4 ? '#ffe0a0' : '#6c6474')
+          }
+        } else rect(c, x, base - 30, w, 14, '#a08080')
+        x += w
+      }
+      // front row: corbelled houses hanging over the bank, carved balconies
+      const balcony = (x: number, y: number, w: number, col: string) => {
+        const n = Math.max(3, Math.round(w / 8))
+        const s = w / n
+        rect(c, x, y - 14, w, 14, 'rgba(74,48,70,0.5)')
+        for (let k = 0; k < n; k++) if ((k * 3 + Math.round(x)) % 4 === 0) rect(c, x + k * s + 2, y - 11, s - 3, 7, '#ffe0a0')
+        for (let k = 0; k <= n; k++) rect(c, x + k * s - 0.6, y - 14, 1.3, 14, col)
+        for (let k = 0; k < n; k++) {
+          c.strokeStyle = col
+          c.lineWidth = 1.2
+          c.beginPath()
+          c.ellipse(x + s * (k + 0.5), y - 9.4, s / 2 - 0.6, 3.8, 0, Math.PI, Math.PI * 2)
+          c.stroke()
+        }
+        rect(c, x - 1, y - 15, w + 2, 1.8, col)
+        rect(c, x - 1, y - 5.4, w + 2, 1, col)
+        for (let q = x; q < x + w; q += 1.7) rect(c, q, y - 5, 0.7, 5, col)
+        rect(c, x - 1.6, y - 0.4, w + 3.2, 1.8, col)
+      }
+      const WOOD = ['#f4e4cc', '#5c9ca0', '#8c5c50', '#f4e4cc', '#94b094']
+      const row = (from: number, to: number) => {
+        let i = 0
+        for (let x = from; x < to; i++) {
+          const w = Math.min(to - x, 28 + Math.floor(r() * 12))
+          const h = 40 + ((i * 7) % 3) * 6
+          const [bd, lt, sh] = HOUSE[(i * 5 + Math.round(from)) % 6]
+          rect(c, x, base - h, w, h - 7, bd)
+          rect(c, x + w - 2, base - h, 2, h - 7, lt)
+          rect(c, x, base - h, 1.4, h - 7, sh)
+          area(c, [x - 3, base - h, x + 4, base - h - 8, x + w - 4, base - h - 8, x + w + 3, base - h], ROOF)
+          area(c, [x + w * 0.6, base - h, x + w * 0.56, base - h - 8, x + w - 4, base - h - 8, x + w + 3, base - h], '#d88c70')
+          balcony(x + 2, base - h + 19, w - 4, WOOD[i % 5])
+          for (let k = 4; k < w - 5; k += 8) {
+            rect(c, x + k, base - 19, 4, 8, '#5c5064')
+            if ((k + i) % 3 === 0) rect(c, x + k, base - 19, 4, 8, '#ffd898')
+          }
+          for (let k = 2; k < w; k += 9) strand(c, [x + k, base - 8, x + k + 3, base - 2], 1.2, '#7c5c58')
+          x += w
+        }
+      }
+      row(0, 150)
+      row(300, 460)
+      row(566, LAYER_W)
+      // the bath quarter: low brick domes with vent caps, breath of steam
+      rect(c, 150, base - 26, 150, 26, '#b87868')
+      for (let y = base - 24; y < base; y += 3) rect(c, 150, y, 150, 0.7, 'rgba(110,60,70,0.24)')
+      for (const [x, q, y] of [[170, 1, 26], [203, 1.24, 26], [240, 1, 26], [272, 1.16, 26], [187, 0.8, 14], [222, 0.86, 14], [256, 0.84, 14]] as const) {
+        bulge(c, x, base - y, 16 * q, 14 * q, '#c08470')
+        c.fillStyle = '#e4a888'
+        c.beginPath()
+        c.ellipse(x + 5 * q, base - y, 8 * q, 12.4 * q, 0, Math.PI, Math.PI * 2)
+        c.fill()
+        for (const k of [0.36, 0.68]) {
+          c.strokeStyle = 'rgba(110,60,70,0.3)'
+          c.lineWidth = 0.8
+          c.beginPath()
+          c.ellipse(x, base - y, 16 * q * Math.sqrt(1 - k * k), 1.6, 0, Math.PI, Math.PI * 2)
+          c.save()
+          c.translate(0, -14 * q * k)
+          c.stroke()
+          c.restore()
+        }
+        rect(c, x - 2.4 * q, base - y - 18 * q, 4.8 * q, 5 * q, '#d89c80')
+        bulge(c, x, base - y - 18 * q, 3 * q, 2.4 * q, '#e4a888')
+        for (let k = 0; k < 6; k++) disc(c, x + Math.sin(k * 1.3 + x) * 3 + k * 1.6, base - y - 22 * q - k * 4.4, 1.8 + k * 0.7, `rgba(255,246,226,${(0.5 - k * 0.07).toFixed(2)})`)
+      }
+      for (const x of [162, 196, 230, 264, 288]) {
+        rect(c, x - 3, base - 12, 6, 12, '#6c4c5c')
+        bulge(c, x, base - 12, 3, 4, '#6c4c5c')
+      }
+      // the church on its cliff
+      area(c, [462, base, 468, base - 20, 480, base - 31, 548, base - 32, 562, base - 18, 566, base], '#b08c84')
+      area(c, [518, base, 524, base - 31, 548, base - 32, 562, base - 18, 566, base], '#d4b09c')
+      for (const [x, y] of [[476, 16], [492, 22], [504, 10], [532, 18], [546, 12]] as const) strand(c, [x, base - y, x + 4, base - y + 7, x + 2, base - y + 12], 0.8, 'rgba(96,60,80,0.36)')
+      church(c, 512, base - 30, 1.08, ['#d0a488', '#f8d4ac'])
+      // plane trees turning gold
+      for (const [x, q] of [[146, 1], [304, 1.1], [456, 0.9], [574, 1]] as const) {
+        rect(c, x - 1.3, base - 18 * q, 2.6, 18 * q, '#8c7068')
+        for (const [dx, dy, s, col] of [[-6, -20, 7, '#c4944c'], [6, -20, 7, '#b88448'], [0, -27, 8, '#dcac58'], [-3, -30, 4.6, '#f4cc7c']] as const) disc(c, x + dx * q, base + dy * q, s * q, col)
+      }
+      veil(c, '244,216,196', 0.34)
+      // river wall and water
+      rect(c, 0, base, LAYER_W, 8, '#a48c8c')
+      rect(c, 0, base, LAYER_W, 1.5, '#ecd0b4')
+      for (let x = 0; x < LAYER_W; x += 12) for (const y of [2.8, 5.4]) rect(c, x + (y > 4 ? 6 : 0), base + y, 11, 0.6, 'rgba(84,56,80,0.3)')
+      rect(c, 0, base + 8, LAYER_W, B - base, '#88a08c')
+      for (let k = 0; k < 110; k++) rect(c, r() * LAYER_W, base + 9.4 + r() * 15, 5 + r() * 17, 0.8, ['rgba(255,226,170,0.55)', 'rgba(70,70,90,0.26)', 'rgba(255,200,150,0.4)'][Math.floor(r() * 3)])
+    }, (x) => (x > 480 && x < 548 ? B - 57 : B - 26)),
+  }
+}
+
+/** a long hill line that loops with the layer: whole-number waves only, a thin lit edge along the crest */
+function swell(c: Ctx, y0: number, amp: number, f: number, ph: number, to: number, col: string, lt: string) {
+  for (let x = 0; x < LAYER_W; x += 0.5) {
+    const u = (x / LAYER_W) * Math.PI * 2
+    const y = y0 - amp * (0.5 + 0.32 * Math.sin(u * f + ph) + 0.18 * Math.sin(u * (f + 2) + ph * 2.1))
+    rect(c, x, y, 0.5, to - y + 1, col)
+    rect(c, x, y, 0.5, 1.2, lt)
+  }
+}
+
+/** a run of light dashes on open water */
+function glints(c: Ctx, r: () => number, y0: number, y1: number, n: number, lt: string, dk: string) {
+  for (let k = 0; k < n; k++) rect(c, r() * LAYER_W, y0 + r() * (y1 - y0), 6 + r() * 22, 0.9, r() < 0.62 ? lt : dk)
+}
+
+/** a block with a sunny side, floor lines and a few lit windows */
+function slab(c: Ctx, r: () => number, x: number, y: number, w: number, h: number, col: readonly string[], win: string, step = 4) {
+  rect(c, x, y - h, w, h, col[0])
+  rect(c, x, y - h, w * 0.3, h, col[1])
+  rect(c, x + w * 0.86, y - h, w * 0.14, h, col[2])
+  for (let q = y - h + step; q < y - 1; q += step) rect(c, x, q, w, 0.6, 'rgba(255,248,236,0.26)')
+  for (let k = 0; k < (w * h) / 130; k++) rect(c, x + 1.4 + r() * (w - 4), y - h + 3 + r() * (h - 7), 1.8, 1.8, win)
+}
+
+/**
+ * Los Angeles: far = the violet San Gabriel ridges, a basin city glowing at their foot and a small knot of towers; mid = the hill with blank
+ * the white hillside sign that spells SEK SEK, the observatory's three copper domes on the next spur, a neon movie palace; near = the beach front:
+ * very tall thin palms, a pier with its wheel, pastel shacks, a lifeguard hut, hoops behind a mesh fence, surf.
+ */
+function losangelesLayers(_s: CityStyle, B: number): LayerPlan {
+  const palm = (c: Ctx, x: number, y: number, h: number, q: number, col: string, lt: string, lean = 3) => {
+    strand(c, [x, y, x + lean * 0.3, y - h * 0.5, x + lean, y - h], 1.5 * q, '#8c6c80')
+    const X = x + lean
+    for (let k = 0; k < 9; k++) {
+      const a = -Math.PI * 1.08 + (k / 8) * Math.PI * 1.16
+      const l = (9 + (k % 2) * 2.4) * q
+      strand(c, [X, y - h, X + Math.cos(a) * l * 0.62, y - h + Math.sin(a) * l * 0.6 - 1.4 * q, X + Math.cos(a) * l, y - h + Math.sin(a) * l * 0.4 + 3 * q], 1.7 * q, Math.cos(a) < -0.1 ? lt : col)
+    }
+    rect(c, X - 1.4 * q, y - h + 0.6, 2.8 * q, 4.6 * q, '#a88480')
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8601)
+      swell(c, hz - 34, 40, 2, 0.6, hz, '#b49cc8', '#d4b4d0')
+      mist(c, hz - 50, hz - 22, '255,206,190', 0, 0.42)
+      swell(c, hz - 14, 38, 3, 2.4, hz, '#b48cb4', '#dcaabc')
+      for (let k = 0; k < 40; k++) {
+        const x = r() * LAYER_W
+        strand(c, [x, hz - 26 - r() * 14, x + 6, hz - 16, x + 14, hz - 6], 0.8, 'rgba(120,80,130,0.18)')
+      }
+      mist(c, hz - 30, hz - 4, '255,204,170', 0, 0.55)
+      // a small knot of towers standing alone in the flat city
+      const T = [['#a884ac', '#d8a8b8', '#8c6c98'], ['#b890ac', '#e4b4b8', '#9878a0'], ['#9c80b0', '#cca4bc', '#80689c']]
+      for (const [x, w, h, k] of [[360, 11, 34, 0], [373, 12, 52, 1], [387, 10, 66, 2], [399, 14, 46, 0], [415, 11, 74, 1], [428, 13, 40, 2], [443, 10, 28, 0], [348, 9, 20, 1]] as const) slab(c, r, x, hz, w, h, T[k], '#ffe4a4')
+      disc(c, 420, hz - 74, 5, '#b890ac', true)
+      rect(c, 391.4, hz - 78, 1.1, 13, '#d8a8b8')
+      for (let k = 0; k < 230; k++) rect(c, r() * LAYER_W, hz - r() * 7, 3 + r() * 6, 2 + r() * 3, ['#b088a4', '#c49cac', '#9c7ca4'][Math.floor(r() * 3)])
+      for (let k = 0; k < 120; k++) disc(c, r() * LAYER_W, hz + 1 + r() * 26, 0.4 + r() * 0.4, r() < 0.7 ? '#ffe8ac' : '#ffc0a0')
+      rect(c, 0, hz + 3, LAYER_W, B - hz, '#ac84a0')
+      for (let k = 0; k < 170; k++) rect(c, r() * LAYER_W, hz + 4 + r() * 38, 8 + r() * 22, 1.2, ['rgba(255,220,176,0.34)', 'rgba(110,80,130,0.2)', 'rgba(255,180,160,0.26)'][Math.floor(r() * 3)])
+    }),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(8621)
+      const hump = (x: number, m: number, w: number) => Math.pow(Math.max(0, Math.cos(Math.max(-1, Math.min(1, (x - m) / w)) * Math.PI * 0.5)), 0.9)
+      const top = (x: number) => base - 14 - 74 * hump(x, 150, 175) - 66 * hump(x, 452, 160) - 2.4 * Math.sin((x / LAYER_W) * Math.PI * 22)
+      for (let x = 0; x < LAYER_W; x += 0.5) {
+        const y = top(x)
+        rect(c, x, y, 0.5, base - y, '#a07c90')
+        rect(c, x, y, 0.5, 2, '#dca89c')
+      }
+      for (let k = 0; k < 260; k++) {
+        const x = r() * LAYER_W
+        const y = top(x) + 5 + r() * (base - top(x) - 4)
+        const q = 1.8 + r() * 2.8
+        disc(c, x, y, q, ['#84748c', '#947c84', '#a88c84'][Math.floor(r() * 3)])
+        disc(c, x - q * 0.3, y - q * 0.35, q * 0.5, 'rgba(255,206,160,0.3)')
+      }
+      // a fire road winding up
+      strand(c, [40, base - 14, 82, base - 34, 60, base - 44, 112, base - 58, 104, base - 66], 1.6, '#d8a898')
+      // tepedeki beyaz tabela oyunun kendi adını yazar: SEK SEK (gerçek tabela taklit edilmez)
+      ;[...'SEKSEK'].forEach((ch, k) => {
+        const x = 104 + k * 12.6 + (k > 2 ? 9 : 0)
+        const y = top(x + 4) + 14 + (k % 3)
+        const W = '#fff6ec'
+        for (const d of [1.4, 6.6]) rect(c, x + d, y - 1, 0.8, 5, '#907088')
+        if (ch === 'K') {
+          rect(c, x, y - 13, 2.8, 13, W)
+          area(c, [x + 2.4, y - 7.6, x + 6, y - 13, x + 9.2, y - 13, x + 5.4, y - 6.8, x + 9.4, y, x + 6.2, y, x + 2.4, y - 5.4], W)
+        } else {
+          for (const d of [13, 7.8, 2.6]) rect(c, x, y - d, 9, 2.6, W)
+          if (ch === 'E') rect(c, x, y - 13, 2.8, 13, W)
+          else {
+            rect(c, x, y - 13, 2.8, 6, W)
+            rect(c, x + 6.2, y - 7.8, 2.8, 6, W)
+          }
+        }
+        rect(c, x, y, 9, 0.8, 'rgba(100,70,110,0.4)')
+      })
+      // the observatory: long white body, one big copper dome, two small ones on the wings
+      {
+        const y = top(452) + 6
+        rect(c, 398, y - 16, 108, 20, '#f4dccc')
+        rect(c, 398, y - 16, 108, 2, '#fff4e4')
+        for (let k = 0; k < 13; k++) rect(c, 402 + k * 8, y - 11, 3, 9, k % 3 ? '#a88898' : '#ffe0a0')
+        rect(c, 436, y - 28, 32, 32, '#f8e4d4')
+        rect(c, 436, y - 28, 9, 32, '#fff6e8')
+        for (const [x, h, q] of [[452, 28, 16], [407, 16, 9], [497, 16, 9]] as const) {
+          rect(c, x - q - 1, y - h - 4, q * 2 + 2, 4.4, '#fff4e4')
+          bulge(c, x, y - h - 4, q, q * 0.96, '#8c8c9c')
+          c.fillStyle = '#b8b0b0'
+          c.beginPath()
+          c.ellipse(x - q * 0.34, y - h - 4, q * 0.5, q * 0.86, 0, Math.PI, Math.PI * 2)
+          c.fill()
+          rect(c, x + q * 0.2, y - h - 3 - q * 0.8, q * 0.24, q * 0.7, '#6c6c84')
+        }
+        rect(c, 447, y - 9, 10, 13, '#8c6c80')
+        for (const x of [424, 482]) area(c, [x, y + 4, x, y - 6, x + 2, y - 9, x + 4, y - 6, x + 4, y + 4], '#7c8474')
+      }
+      // movie palace: stepped tower with neon ribs and a blank glowing marquee
+      for (const [x, k] of [[276, 1], [586, 0.84]] as const) {
+        rect(c, x - 20 * k, base - 30 * k, 40 * k, 30 * k, '#c08898')
+        rect(c, x - 20 * k, base - 30 * k, 12 * k, 30 * k, '#e0a8a4')
+        for (const [w, h] of [[22, 46], [15, 58], [8, 69]] as const) rect(c, x - (w / 2) * k, base - h * k, w * k, h * k, w === 15 ? '#d498a0' : '#b88094')
+        for (const d of [-8, -4, 0, 4, 8]) rect(c, x + d * k, base - (62 - Math.abs(d) * 2.6) * k, 0.9, 40 * k, '#fff0c8')
+        rect(c, x - 24 * k, base - 20 * k, 48 * k, 7 * k, '#fff4dc')
+        rect(c, x - 24 * k, base - 13.4 * k, 48 * k, 1.4, '#f4607c')
+        for (let q = 0; q < 12; q++) disc(c, x - 22 * k + q * 4 * k, base - 21 * k, 0.6, '#ffd87c')
+        rect(c, x - 12 * k, base - 11 * k, 24 * k, 11 * k, '#7c5c7c')
+      }
+      for (const [x, h] of [[22, 44], [34, 56], [318, 50], [330, 40], [345, 60], [548, 46], [622, 54]] as const) palm(c, x, base, h, 0.8, '#7c7c80', '#a89c84')
+      rect(c, 0, base, LAYER_W, B - base, '#a8829c')
+      veil(c, '246,194,190', 0.22)
+      mist(c, base - 34, base + 4, '255,212,176', 0, 0.4)
+    }),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8651)
+      rect(c, 0, base - 30, LAYER_W, 34, '#b08ca8')
+      glints(c, r, base - 29, base - 6, 90, 'rgba(255,226,190,0.5)', 'rgba(90,70,130,0.2)')
+      // pier on crossed legs, a wheel and a striped roof at its end
+      rect(c, 0, base - 34, 190, 3, '#c89c94')
+      for (let x = 4; x < 188; x += 12) {
+        rect(c, x, base - 31, 1.6, 30, '#8c6c84')
+        strand(c, [x, base - 28, x + 12, base - 8], 0.7, '#8c6c84')
+      }
+      for (let x = 0; x < 190; x += 4) rect(c, x, base - 39, 0.7, 5, '#f4d8c8')
+      rect(c, 0, base - 39, 190, 0.9, '#f4d8c8')
+      {
+        const [x, y] = [74, base - 72]
+        for (const s of [-1, 1]) strand(c, [x, y, x + s * 14, base - 34], 1.8, '#f8e0d0')
+        for (let k = 0; k < 14; k++) {
+          const a = (k / 14) * Math.PI * 2
+          strand(c, [x, y, x + Math.cos(a) * 28, y + Math.sin(a) * 28], 0.6, '#f8e0d0')
+        }
+        for (const q of [28, 23]) {
+          c.strokeStyle = '#fff0e0'
+          c.lineWidth = 1.2
+          c.beginPath()
+          c.arc(x, y, q, 0, Math.PI * 2)
+          c.stroke()
+        }
+        for (let k = 0; k < 14; k++) {
+          const a = (k / 14) * Math.PI * 2 + 0.2
+          disc(c, x + Math.cos(a) * 28, y + 1 + Math.sin(a) * 28, 2.6, ['#e87c90', '#f4c878', '#8cb4c4', '#a88cc4'][k % 4])
+        }
+        rect(c, 122, base - 50, 40, 16, '#f4d8c8')
+        for (let k = 0; k < 8; k++) area(c, [120 + k * 5.5, base - 49, 141.6, base - 64, 125.6 + k * 5.5, base - 49], k % 2 ? '#fff0e0' : '#e08898')
+        for (let k = 0; k < 4; k++) rect(c, 126 + k * 9, base - 44, 5, 10, '#a07c98')
+      }
+      // beach shacks: flat fronts, awnings, one with a round window
+      const SH = [['#8cb8bc', '#b4d8d0', '#7098a8'], ['#e8a894', '#ffccac', '#c88890'], ['#e4c488', '#fce4ac', '#c4a084'], ['#b49cc8', '#d8bcd8', '#947cac'], ['#f0dccc', '#fff4e4', '#ccb0b4']]
+      let i = 0
+      for (let x = 236; x < 440; i++) {
+        const w = 26 + ((i * 7) % 4) * 4
+        const h = 26 + ((i * 5) % 3) * 8
+        const col = SH[i % 5]
+        rect(c, x, base - h, w, h, col[0])
+        rect(c, x, base - h, 5, h, col[1])
+        rect(c, x + w - 3, base - h, 3, h, col[2])
+        rect(c, x - 1, base - h - 2, w + 2, 2.6, col[1])
+        if (i % 3 === 1) disc(c, x + w / 2, base - h + 8, 4, '#7c6488')
+        else for (let k = 5; k < w - 6; k += 8) rect(c, x + k, base - h + 5, 4.6, 6, k % 3 ? '#7c6488' : '#ffe0a0')
+        for (let k = 0; k < 5; k++) area(c, [x + 2 + (k * (w - 4)) / 5, base - 16, x + 2 + ((k + 1) * (w - 4)) / 5, base - 16, x + 1 + ((k + 1) * (w - 2)) / 5, base - 11, x + 1 + (k * (w - 2)) / 5, base - 11], k % 2 ? '#fff4e4' : SH[(i + 2) % 5][0])
+        rect(c, x + 5, base - 11, w - 10, 11, '#7c6488')
+        x += w + 1
+      }
+      // mesh fence with two hoops behind it
+      for (const x of [468, 540]) {
+        rect(c, x, base - 44, 1.8, 44, '#8c7494')
+        rect(c, x - 9, base - 50, 18, 12, '#fdf0e4')
+        rect(c, x - 4, base - 45, 8, 5.6, '#e88c8c')
+        rect(c, x - 3, base - 44, 6, 3.6, '#fdf0e4')
+        rect(c, x - 4, base - 38, 8, 1, '#f08058')
+        for (let k = 0; k < 4; k++) strand(c, [x - 3.6 + k * 2.4, base - 37, x - 2 + k * 1.4, base - 32], 0.5, '#fff8f0')
+      }
+      for (let x = 450; x <= 560; x += 22) rect(c, x, base - 26, 1.1, 26, '#8c7494')
+      for (let x = 450; x < 560; x += 4) for (const s of [-1, 1]) strand(c, [x + (s < 0 ? 26 : 0), base - 26, x + (s < 0 ? 0 : 26), base], 0.35, 'rgba(255,240,230,0.34)')
+      // lifeguard hut on stilts
+      {
+        const x = 588
+        for (const d of [0, 12, 24]) rect(c, x + d, base - 16, 1.8, 18, '#d8b0a0')
+        strand(c, [x, base - 2, x + 25, base - 15], 1, '#d8b0a0')
+        rect(c, x - 6, base - 17, 38, 2.4, '#f8dcc8')
+        rect(c, x, base - 34, 26, 17, '#7cb4c0')
+        rect(c, x, base - 34, 7, 17, '#a8d8d4')
+        rect(c, x + 9, base - 30, 12, 7, '#5c6c8c')
+        area(c, [x - 5, base - 34, x + 3, base - 40, x + 24, base - 40, x + 31, base - 34], '#f0a08c')
+        rect(c, x + 28, base - 50, 0.9, 33, '#f8dcc8')
+        area(c, [x + 29, base - 50, x + 39, base - 47, x + 29, base - 43], '#f4c868')
+      }
+      for (const [x, h] of [[206, 98], [222, 78], [446, 88], [574, 104], [632, 82], [6, 74]] as const) palm(c, x, base + 1, h, 1.1, '#68708c', '#94907c', x % 4 ? 5 : -4)
+      veil(c, '240,190,196', 0.24)
+      rect(c, 0, base, LAYER_W, 8, '#e8c0ac')
+      rect(c, 0, base, LAYER_W, 1.2, '#ffe8d0')
+      for (let k = 0; k < 90; k++) rect(c, r() * LAYER_W, base + 2 + r() * 5, 2 + r() * 5, 0.7, r() < 0.5 ? 'rgba(255,240,216,0.6)' : 'rgba(140,90,120,0.22)')
+      for (let x = 0; x < LAYER_W; x += 0.5) rect(c, x, base + 7 + 1.2 * Math.sin((x / LAYER_W) * Math.PI * 14), 0.5, B, '#8c84b0')
+      for (let x = 0; x < LAYER_W; x += 0.5) rect(c, x, base + 6.6 + 1.2 * Math.sin((x / LAYER_W) * Math.PI * 14), 0.5, 1.5, '#fff0e8')
+      glints(c, r, base + 10, B, 70, 'rgba(255,224,200,0.5)', 'rgba(70,60,120,0.28)')
+    }),
+  }
+}
+
+/**
+ * Montreal: far = the frozen river in pale plates, the long steel truss bridge and the round-backed mountain with its mast; mid = stacked
+ * concrete cube houses on the point, the great lace ball of the island dome, the leaning stadium tower with its cables, grain silos; near = brick
+ * and greystone triplexes with curling outdoor stairs under snow, a lamp-lit neighbourhood rink, bare maples.
+ */
+function montrealLayers(_s: CityStyle, B: number): LayerPlan {
+  const SNOW = '#f8fbff'
+  const maple = (c: Ctx, r: () => number, x: number, y: number, h: number) => {
+    const br = (px: number, py: number, a: number, l: number, w: number) => {
+      const qx = px + Math.cos(a) * l
+      const qy = py + Math.sin(a) * l
+      strand(c, [px, py, qx, qy], w, '#74708c')
+      strand(c, [px - 0.4, py - 0.5, qx - 0.4, qy - 0.5], w * 0.4, 'rgba(250,252,255,0.8)')
+      if (w > 0.8) for (const d of [-0.42, 0.1, 0.5]) br(qx, qy, a + d + (r() - 0.5) * 0.3, l * 0.66, w * 0.58)
+    }
+    br(x, y, -Math.PI / 2, h * 0.4, 2.8)
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8701)
+      swell(c, hz - 12, 26, 2, 4.2, hz, '#bccce0', '#e4ecf4')
+      // the mountain: one long rounded back, woods grey-violet, snow in the clearings
+      for (let x = 60; x < 330; x += 0.5) {
+        const u = (x - 60) / 270
+        const y = hz - 56 * Math.pow(Math.sin(u * Math.PI), 0.7) - 5 * Math.sin(u * 9)
+        rect(c, x, y, 0.5, hz - y, '#a0b0cc')
+        rect(c, x, y, 0.5, 1.6, '#dce6f2')
+      }
+      for (let k = 0; k < 300; k++) {
+        const u = r()
+        const y = hz - r() * 48 * Math.pow(Math.sin(u * Math.PI), 0.7)
+        rect(c, 60 + u * 270, y, 1, 2.6, r() < 0.6 ? 'rgba(110,120,160,0.4)' : 'rgba(248,252,255,0.6)')
+      }
+      strand(c, [190, hz - 46, 190, hz - 78], 1, '#8c9cbc')
+      for (const y of [64, 70]) rect(c, 187, hz - y, 6, 0.7, '#8c9cbc')
+      const D = [['#a0b0cc', '#c8d4e4', '#8898b8'], ['#b0b8cc', '#dce0ea', '#98a0bc'], ['#94a8c8', '#bcd0e4', '#7c90b4']]
+      for (const [x, w, h, k] of [[232, 12, 30, 0], [245, 13, 44, 1], [260, 11, 36, 2], [272, 15, 52, 0], [288, 12, 40, 1], [301, 14, 28, 2], [220, 10, 20, 1]] as const) slab(c, r, x, hz, w, h, D[k], 'rgba(255,226,170,0.8)')
+      mist(c, hz - 26, hz + 1, '255,232,220', 0, 0.5)
+      // truss bridge: two tall humps over the channel
+      {
+        const dk = hz - 15
+        const G = '#8caabc'
+        rect(c, 350, dk, 290, 2, G)
+        const up = (x: number) => {
+          const a = Math.max(0, 1 - Math.abs(x - 444) / 52)
+          const b = Math.max(0, 1 - Math.abs(x - 560) / 52)
+          return 5 + 25 * Math.pow(Math.max(a, b), 1.5)
+        }
+        for (let x = 372; x < 632; x += 0.5) rect(c, x, dk - up(x), 0.5, 1.2, G)
+        for (let x = 372; x < 632; x += 7) {
+          rect(c, x, dk - up(x), 0.8, up(x), G)
+          strand(c, [x, dk, x + 7, dk - up(x + 7)], 0.6, G)
+        }
+        for (const x of [444, 560]) {
+          rect(c, x - 2.6, dk - 34, 1.6, 50, G)
+          rect(c, x + 1.6, dk - 34, 1.6, 50, G)
+          rect(c, x - 5, dk + 6, 11, 10, '#b8c4d4')
+        }
+        for (const x of [356, 392, 500, 606, 634]) rect(c, x, dk + 2, 4, 14, '#b8c4d4')
+      }
+      rect(c, 0, hz, LAYER_W, B - hz, '#c4dcec')
+      rect(c, 0, hz, LAYER_W, 1.2, SNOW)
+      // plates of river ice
+      for (let k = 0; k < 120; k++) {
+        const t = r()
+        const x = r() * LAYER_W
+        const y = hz + 3 + t * 40
+        const w = 7 + t * 20
+        area(c, [x, y, x + w * 0.4, y - 1 - t * 1.6, x + w, y - 0.4, x + w * 0.9, y + 1.4 + t, x + w * 0.2, y + 1.8 + t], k % 4 ? 'rgba(252,254,255,0.75)' : 'rgba(110,160,196,0.34)')
+      }
+    }),
+    mid: layer((c) => {
+      const base = B - 60
+      swell(c, base - 12, 10, 3, 1, base, '#ccd8e8', SNOW)
+      // cube houses heaped into terraces
+      {
+        const C = [['#c4c0c4', '#ece8e4', '#9c98a8'], ['#b4b4bc', '#dcdcdc', '#9090a4']]
+        const H = [4, 7, 9, 6, 10, 8, 11, 7, 9, 5, 3]
+        for (let i = 0; i < H.length; i++) for (let j = 0; j < H[i]; j++) {
+          if ((i * 5 + j * 3) % 11 === 0 && j && j < H[i] - 2) continue
+          const x = 14 + i * 16.4 + ((j * 7 + i) % 3) * 2.4
+          const y = base - 6 - j * 9.4
+          const k = C[(i + j) % 2]
+          rect(c, x, y - 9, 16, 9, k[0])
+          rect(c, x, y - 9, 5, 9, k[1])
+          rect(c, x + 13.6, y - 9, 2.4, 9, k[2])
+          rect(c, x + 6, y - 6.6, 5.4, 4, (i * 3 + j) % 4 ? '#6c7894' : '#ffe0a4')
+          rect(c, x - 0.6, y - 10.2, 17.2, 1.6, SNOW)
+        }
+      }
+      // the lace ball: hexagon mesh on a sphere, a hint of the box inside
+      {
+        const [x, y, R] = [308, base - 40, 46]
+        c.save()
+        c.beginPath()
+        c.rect(x - R - 4, y - R - 4, R * 2 + 8, R + 42)
+        c.clip()
+        disc(c, x, y, R, 'rgba(196,222,240,0.62)')
+        rect(c, x - 17, y - 8, 34, 48, 'rgba(140,164,196,0.5)')
+        for (const d of [0, 12, 24]) rect(c, x - 17, y - 2 + d, 34, 1.2, 'rgba(255,255,255,0.6)')
+        for (let j = -6; j <= 6; j++) {
+          const la = (j / 7) * Math.PI * 0.5
+          const n = Math.max(4, Math.round(18 * Math.cos(la)))
+          for (let k = 0; k <= n; k++) {
+            const lo = -Math.PI / 2 + ((k + (j & 1 ? 0.5 : 0)) / n) * Math.PI
+            const px = x + R * Math.cos(la) * Math.sin(lo)
+            const py = y + R * Math.sin(la)
+            const la2 = ((j + 1) / 7) * Math.PI * 0.5
+            for (const d of [-0.5, 0.5]) {
+              const lo2 = lo + (d / n) * Math.PI
+              if (Math.abs(lo2) > Math.PI / 2 + 0.05 || Math.abs(lo) > Math.PI / 2 + 0.05) continue
+              strand(c, [px, py, x + R * Math.cos(la2) * Math.sin(lo2), y + R * Math.sin(la2)], 0.55, px < x - 8 ? 'rgba(255,255,255,0.95)' : 'rgba(108,140,180,0.75)')
+            }
+          }
+        }
+        c.strokeStyle = '#f4faff'
+        c.lineWidth = 1.4
+        c.beginPath()
+        c.arc(x, y, R + 0.4, 0, Math.PI * 2)
+        c.stroke()
+        c.restore()
+        rect(c, x - 40, base - 4, 80, 5, '#dce6f0')
+      }
+      // leaning tower over a shallow oval roof
+      area(c, [404, base, 412, base - 16, 440, base - 24, 486, base - 24, 512, base - 14, 518, base], '#b0b8cc')
+      area(c, [410, base - 13, 440, base - 25, 486, base - 25, 512, base - 14, 486, base - 20, 440, base - 20], SNOW)
+      for (let k = 0; k < 9; k++) area(c, [412 + k * 11.6, base, 416 + k * 11.6, base - 13, 420 + k * 11.6, base], '#8c98b4')
+      area(c, [494, base, 526, base, 512, base - 34, 482, base - 84, 456, base - 100, 474, base - 78, 490, base - 44], '#c4cad8')
+      area(c, [494, base, 503, base, 497, base - 40, 478, base - 80, 456, base - 100, 474, base - 78, 490, base - 44], '#eef2f6')
+      for (let k = 0; k < 6; k++) strand(c, [460 + k * 1.6, base - 97 + k * 2, 426 + k * 11, base - 23], 0.55, '#8c98b4')
+      // silos on the quay
+      for (let k = 0; k < 7; k++) {
+        rect(c, 548 + k * 10.6, base - 46, 9.8, 46, '#bcb8c4')
+        rect(c, 548 + k * 10.6, base - 46, 3.4, 46, '#e4e0e4')
+      }
+      rect(c, 546, base - 60, 60, 14, '#a8a8bc')
+      rect(c, 545, base - 61.6, 62, 2.2, SNOW)
+      rect(c, 606, base - 47.6, 18, 2, SNOW)
+      for (let k = 0; k < 9; k++) rect(c, 550 + k * 6.2, base - 55, 2.6, 5, k % 4 ? '#6c7894' : '#ffe0a4')
+      for (const x of [214, 232, 380, 396, 532, 632, 6]) for (let q = 0; q < 4; q++) area(c, [x - 7 + q * 1.4, base - q * 6, x, base - 10 - q * 6, x + 7 - q * 1.4, base - q * 6], q % 2 ? '#8ca4ac' : '#7c98a4')
+      rect(c, 0, base, LAYER_W, B - base, '#dce8f2')
+      veil(c, '214,226,242', 0.24)
+      mist(c, base - 34, base + 4, '255,236,226', 0, 0.42)
+    }),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8751)
+      const WALL = [['#b07c84', '#d4a09c', '#946874'], ['#b0b0bc', '#d8d8dc', '#9494a8'], ['#a87078', '#c89490', '#8c5c6c'], ['#c4a898', '#e8d0bc', '#a48c8c'], ['#98a0b4', '#c0c8d4', '#7c88a0']]
+      const PAINT = ['#5c9ca4', '#d8a45c', '#7c8cc0', '#a46c84', '#7ca484']
+      /** triplex: cornice, three floors, a balcony per floor and a stair curling down to the pavement */
+      const plex = (x: number, i: number) => {
+        const col = WALL[i % 5]
+        const p = PAINT[(i * 3) % 5]
+        const h = 66 + (i % 3) * 4
+        rect(c, x, base - h, 46, h, col[0])
+        rect(c, x, base - h, 7, h, col[1])
+        rect(c, x + 43, base - h, 3, h, col[2])
+        for (let y = base - h + 4; y < base; y += 3) rect(c, x, y, 46, 0.4, 'rgba(70,50,80,0.13)')
+        if (i % 2) {
+          area(c, [x + 8, base - h, x + 14, base - h - 11, x + 32, base - h - 11, x + 38, base - h], p)
+          area(c, [x + 12, base - h - 7, x + 14, base - h - 12, x + 32, base - h - 12, x + 34, base - h - 7, x + 30, base - h - 9.6, x + 16, base - h - 9.6], SNOW)
+        }
+        rect(c, x - 1.4, base - h - 1, 48.8, 4, p)
+        rect(c, x - 1.6, base - h - 3.2, 49.2, 2.6, SNOW)
+        for (let f = 0; f < 3; f++) {
+          const y = base - h + 9 + f * 20
+          rect(c, x + 7, y, 7, 11, (i + f) % 3 ? '#6c7090' : '#ffdf9c')
+          rect(c, x + 6, y - 1.6, 9, 1.6, SNOW)
+          rect(c, x + 22, y, 6, 14, p)
+          rect(c, x + 23.4, y + 1.6, 3.2, 5, '#ffdf9c')
+          rect(c, x + 33, y, 7, 11, (i * 2 + f) % 4 ? '#6c7090' : '#ffdf9c')
+          if (f < 2) {
+            rect(c, x + 17, y + 14, 27, 1.6, '#5c5c7c')
+            rect(c, x + 17, y + 12.8, 27, 1.4, SNOW)
+            rect(c, x + 17, y + 7, 27, 0.8, '#5c5c7c')
+            for (let k = 0; k <= 9; k++) rect(c, x + 17 + k * 3, y + 7, 0.5, 7, '#5c5c7c')
+          }
+        }
+        // the curling stair
+        const pts: number[] = []
+        for (let k = 0; k <= 11; k++) {
+          const u = k / 11
+          const X = x + 19 - 17 * Math.sin(u * 1.5) + 2 * u
+          const Y = base - h + 43 + u * (h - 43)
+          pts.push(X, Y - 7)
+          rect(c, X - 4, Y, 8, 1.1, '#5c5c7c')
+          rect(c, X - 4, Y - 0.9, 8, 1, SNOW)
+          rect(c, X - 3.6, Y - 7, 0.5, 7, '#5c5c7c')
+        }
+        strand(c, pts, 0.9, '#5c5c7c')
+      }
+      for (let i = 0; i < 6; i++) plex(8 + i * 47, i)
+      for (let i = 0; i < 3; i++) plex(492 + i * 47, i + 6)
+      // neighbourhood rink between the houses
+      rect(c, 292, base - 34, 200, 34, '#c8d4e4')
+      for (const [x, h] of [[296, 26], [330, 22], [362, 28], [398, 24], [430, 27], [464, 22]] as const) area(c, [x, base - 10, x + 2, base - 12 - h, x + 18, base - 18 - h, x + 32, base - 12 - h, x + 32, base - 10], '#b4c0d4')
+      rect(c, 292, base - 12, 200, 12, '#e4f2fa')
+      rect(c, 296, base - 15, 190, 9, '#fdfeff')
+      rect(c, 296, base - 7.4, 190, 1.6, '#e0b458')
+      rect(c, 296, base - 15, 190, 1.2, '#7c8cc0')
+      for (let k = 0; k < 7; k++) rect(c, 296 + k * 31.6, base - 15, 0.9, 9, '#a8b8d0')
+      for (const x of [326, 456]) {
+        rect(c, x, base - 56, 1.6, 50, '#6c7090')
+        rect(c, x - 8, base - 57, 18, 1.4, '#6c7090')
+        for (const d of [-8, 8]) disc(c, x + d, base - 54, 2, '#fff0b8')
+      }
+      strand(c, [326, base - 53, 360, base - 45, 392, base - 43, 424, base - 45, 456, base - 53], 0.5, '#6c7090')
+      for (let k = 1; k < 12; k++) disc(c, 326 + k * 10.8, base - 52 + 9 * Math.sin((k / 12) * Math.PI), 1, ['#ffd878', '#f0948c', '#a8d0e8'][k % 3])
+      maple(c, r, 292, base + 1, 74)
+      maple(c, r, 486, base + 1, 82)
+      veil(c, '206,218,238', 0.36)
+      for (let x = 0; x < LAYER_W; x += 0.5) {
+        const y = base - 2 - 2.6 * Math.sin((x / LAYER_W) * Math.PI * 12) - 1.4 * Math.sin((x / LAYER_W) * Math.PI * 26)
+        rect(c, x, y, 0.5, B - y, '#eaf2fa')
+        rect(c, x, y, 0.5, 1.4, '#ffffff')
+      }
+      for (let k = 0; k < 60; k++) rect(c, r() * LAYER_W, base + 5 + r() * 16, 8 + r() * 12, 0.9, 'rgba(140,170,210,0.3)')
+    }),
+  }
+}
+
+/**
+ * Chongqing: far = tower blocks standing on hills in river mist, the wide jade river, a long arch bridge; mid = the prow of sail towers joined
+ * by one long glass bridge in the sky, a flat block with a rail line running straight through its middle, the river cable car; near = the
+ * stilted cliff house: eleven tiers of upturned eaves and warm lamps, stone stairs, broad-leaved figs hanging off the retaining wall.
+ */
+function chongqingLayers(_s: CityStyle, B: number): LayerPlan {
+  const GLOW = '#ffdc94'
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8801)
+      swell(c, hz - 26, 34, 2, 2.2, hz, '#b8c8c8', '#d4dcd0')
+      const F = [['#b0bcc0', '#d0d4cc', '#9cacb4'], ['#a8b8bc', '#c8d0c8', '#94a4b0'], ['#bcc0c0', '#dcd8cc', '#a4b0b4']]
+      for (let x = 0; x < LAYER_W - 6; ) {
+        const w = 7 + Math.floor(r() * 7)
+        const u = (x / LAYER_W) * Math.PI * 2
+        const y = hz - 10 - 13 * Math.sin(u * 2 + 2.2)
+        const h = 18 + Math.floor(r() * 40)
+        slab(c, r, x, y + 14, w, h, F[Math.floor(r() * 3)], 'rgba(255,226,160,0.7)', 3)
+        if (r() < 0.3) rect(c, x + w / 2, y + 14 - h - 5, 0.8, 5, '#a8b8bc')
+        x += w + (r() < 0.35 ? 6 + r() * 14 : 1)
+      }
+      mist(c, hz - 52, hz - 20, '236,232,210', 0, 0.56)
+      swell(c, hz - 2, 20, 3, 0.8, hz, '#98aca8', '#c4ccb4')
+      for (let k = 0; k < 190; k++) disc(c, r() * LAYER_W, hz - 1 - r() * 11, 1.8 + r() * 2.2, r() < 0.5 ? '#8ca4a0' : '#a8b8a4')
+      for (let k = 0; k < 40; k++) {
+        const x = r() * LAYER_W
+        rect(c, x, hz - 10 - r() * 6, 6 + r() * 5, 10, '#b4bcb8')
+        rect(c, x + 1, hz - 7 - r() * 4, 1.6, 1.6, GLOW)
+      }
+      mist(c, hz - 16, hz + 1, '255,232,190', 0, 0.44)
+      rect(c, 0, hz, LAYER_W, B - hz, '#a8b8a4')
+      rect(c, 0, hz, LAYER_W, 1, '#f4eed4')
+      glints(c, r, hz + 2, hz + 44, 130, 'rgba(255,240,200,0.46)', 'rgba(70,96,96,0.2)')
+      // steel arch bridge
+      {
+        const dk = hz - 14
+        const S = '#c08c78'
+        rect(c, 330, dk, 310, 2, '#d8c8b0')
+        for (let x = 400; x < 556; x += 0.5) {
+          const v = Math.sin(((x - 400) / 156) * Math.PI)
+          rect(c, x, dk + 10 - v * 40, 0.5, 2, S)
+          rect(c, x, dk + 14 - v * 38, 0.5, 1, S)
+        }
+        for (let x = 412; x < 548; x += 8) {
+          const y = dk + 10 - Math.sin(((x - 400) / 156) * Math.PI) * 40
+          rect(c, x, Math.min(y, dk), 0.7, Math.abs(dk - y), S)
+        }
+        for (const x of [340, 366, 392, 556, 582, 610]) rect(c, x, dk, 4, 16, '#b8b8a8')
+      }
+      for (const [x, k] of [[92, 1], [236, 0.8]] as const) {
+        area(c, [x, hz + 11, x + 44 * k, hz + 11, x + 40 * k, hz + 11 + 5 * k, x + 4 * k, hz + 11 + 5 * k], '#8c7c74')
+        for (let q = 0; q < 3; q++) rect(c, x + (5 + q * 2) * k, hz + 11 - (q + 1) * 4 * k, (32 - q * 5) * k, 3.4 * k, '#ece0c8')
+        for (let q = 0; q < 7; q++) rect(c, x + (8 + q * 4) * k, hz + 8.4, 1.8 * k, 1.4, GLOW)
+      }
+    }),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(8821)
+      const hump = (x: number, m: number, w: number) => Math.pow(Math.max(0, Math.cos(Math.max(-1, Math.min(1, (x - m) / w)) * Math.PI * 0.5)), 0.8)
+      const top = (x: number) => base - 10 - 30 * hump(x, 470, 190) - 12 * hump(x, 60, 120)
+      for (let x = 0; x < LAYER_W; x += 0.5) rect(c, x, top(x), 0.5, base - top(x), '#8ca094')
+      // sail towers with the crystal bridge laid across their tops
+      const G = [['#94acb4', '#c4d4cc', '#7c94a4'], ['#a0b4b8', '#d0dcd0', '#849ca8']]
+      for (let k = 0; k < 6; k++) {
+        const x = 60 + k * 26
+        const h = 88 + (k === 2 || k === 3 ? 34 : k === 1 || k === 4 ? 6 : 0)
+        const p = [x, base, x, base - h + 10, x + 4, base - h + 2, x + 13, base - h - 6, x + 15, base - h * 0.5, x + 15, base]
+        area(c, p, G[k % 2][0])
+        area(c, [x, base, x, base - h + 10, x + 4, base - h + 2, x + 5, base], G[k % 2][1])
+        for (let y = base - h + 8; y < base; y += 4) rect(c, x, y, 15, 0.7, 'rgba(255,250,226,0.4)')
+        for (let q = 0; q < 6; q++) rect(c, x + 5 + r() * 7, base - 6 - r() * (h - 20), 2, 2, GLOW)
+      }
+      area(c, [50, base - 88, 56, base - 96, 214, base - 96, 222, base - 91, 216, base - 86, 56, base - 86], '#dce8dc')
+      area(c, [54, base - 88, 216, base - 88, 214, base - 86, 56, base - 86], '#94acac')
+      for (let x = 60; x < 214; x += 5) rect(c, x, base - 95, 0.6, 8, '#a4bcb8')
+      // the block the train runs through
+      {
+        const x = 300
+        const W = 66
+        slab(c, r, x, base, W, 116, ['#b8b0a4', '#dcd0b8', '#9c9890'], GLOW, 6)
+        for (let y = base - 112; y < base - 4; y += 6) for (let k = 0; k < 9; k++) {
+          if (y > base - 74 && y < base - 50) continue
+          rect(c, x + 4 + k * 7, y + 1, 3.6, 3.4, (k * 3 + Math.round(y)) % 5 ? '#7c8488' : GLOW)
+          if ((k + Math.round(y)) % 4 === 0) rect(c, x + 3 + k * 7, y + 4, 5.4, 1.4, '#a49c94')
+        }
+        rect(c, x - 2, base - 74, W + 4, 25, '#5c6468')
+        rect(c, x - 2, base - 74, W + 4, 1.6, '#f0e4c8')
+        rect(c, 250, base - 53, 206, 4, '#c4bcac')
+        rect(c, 250, base - 53, 206, 1, '#ece0c8')
+        for (const p of [262, 284, 392, 420, 446]) rect(c, p, base - 49, 4, 50, '#b0ac9c')
+        for (let k = 0; k < 4; k++) {
+          const q = 318 + k * 29
+          rect(c, q, base - 67, 28, 13, k ? '#f4ecdc' : '#fff6e4')
+          rect(c, q, base - 58, 28, 2, '#d8644c')
+          rect(c, q + 2, base - 65, 24, 5, '#5c7480')
+          for (let j = 0; j < 4; j++) rect(c, q + 3 + j * 6, base - 64.4, 4, 3.8, 'rgba(255,230,170,0.7)')
+        }
+        area(c, [434, base - 67, 442, base - 63, 443, base - 54, 434, base - 54], '#fff6e4')
+      }
+      // stacked blocks on the hill
+      for (const [x, w, h] of [[474, 13, 54], [489, 11, 72], [502, 14, 48], [520, 12, 62], [536, 15, 40], [556, 12, 54], [576, 14, 34], [594, 11, 46], [610, 14, 30], [6, 13, 44], [22, 12, 58], [36, 14, 36]] as const) slab(c, r, x, top(x) + 6, w, h, [['#a8a89c', '#ccc8b4', '#909490'], ['#98a4a0', '#bcc4b4', '#80908c']][x % 2], GLOW, 5)
+      for (let k = 0; k < 150; k++) {
+        const x = r() * LAYER_W
+        disc(c, x, Math.min(base, top(x) + 4 + r() * 20), 2.6 + r() * 2.8, ['#7c9880', '#8ca888', '#a0b48c'][Math.floor(r() * 3)])
+      }
+      // river cable car
+      strand(c, [0, base - 84, 26, base - 82, 54, base - 84], 0.7, '#6c7478')
+      strand(c, [456, base - 106, 520, base - 95, 640, base - 84], 0.8, '#6c7478')
+      rect(c, 455, base - 110, 3, 112, '#b0ac9c')
+      rect(c, 552, base - 92, 1, 8, '#6c7478')
+      rect(c, 543, base - 85, 19, 12, '#d8604c')
+      rect(c, 543, base - 85, 19, 2.4, '#f4a088')
+      rect(c, 545, base - 81.6, 15, 4.6, '#ffe8b4')
+      rect(c, 0, base, LAYER_W, B - base, '#94a498')
+      veil(c, '226,222,200', 0.26)
+      mist(c, base - 40, base + 4, '255,232,192', 0, 0.44)
+    }),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8851)
+      const TIM = '#946054'
+      /** one floor of the stilted house: posts, lit paper windows, a rail, an eave whose tips turn up */
+      const floor = (x: number, y: number, w: number, k: number) => {
+        rect(c, x, y - 13, w, 13, k % 2 ? '#b07c5c' : '#a87458')
+        const n = Math.round(w / 9)
+        for (let q = 0; q < n; q++) {
+          const X = x + 1.4 + (q * (w - 2)) / n
+          const lit = (q * 5 + k * 3) % 7 > 1
+          rect(c, X, y - 11, w / n - 2.4, 8, lit ? '#ffd48c' : '#7c5c58')
+          if (lit) {
+            rect(c, X + (w / n - 2.4) / 2 - 0.3, y - 11, 0.6, 8, '#b07850')
+            rect(c, X, y - 7.4, w / n - 2.4, 0.6, '#b07850')
+          }
+        }
+        for (let q = 0; q <= n; q++) rect(c, x + (q * (w - 1.4)) / n, y - 13, 1.4, 13, TIM)
+        rect(c, x - 1.6, y - 3.4, w + 3.2, 0.9, '#d8a478')
+        rect(c, x - 2, y - 0.6, w + 4, 1.6, TIM)
+        c.fillStyle = '#6c6470'
+        c.beginPath()
+        c.moveTo(x - 7, y - 16.4)
+        c.quadraticCurveTo(x - 1, y - 12.4, x + 6, y - 12.6)
+        c.lineTo(x + w - 6, y - 12.6)
+        c.quadraticCurveTo(x + w + 1, y - 12.4, x + w + 7, y - 16.4)
+        c.quadraticCurveTo(x + w - 1, y - 17.4, x + w - 5, y - 19)
+        c.lineTo(x + 5, y - 19)
+        c.quadraticCurveTo(x + 1, y - 17.4, x - 7, y - 16.4)
+        c.fill()
+        rect(c, x + 5, y - 19.4, w - 10, 1, '#b4a49c')
+        for (let q = 0; q < w / 14; q++) {
+          const X = x + 5 + q * 14
+          rect(c, X, y - 12.4, 0.5, 1.6, TIM)
+          disc(c, X, y - 9.6, 1.6, '#f08058')
+          disc(c, X - 0.4, y - 10, 0.7, '#ffdca0')
+        }
+      }
+      // cliff behind
+      for (let x = 0; x < LAYER_W; x += 0.5) {
+        const u = (x / LAYER_W) * Math.PI * 2
+        const y = base - 46 - 22 * Math.sin(u + 0.4) - 7 * Math.sin(u * 3 + 1)
+        rect(c, x, y, 0.5, base - y, '#94948c')
+        rect(c, x, y, 0.5, 1.6, '#c0c0a4')
+      }
+      for (let k = 0; k < 90; k++) rect(c, r() * LAYER_W, base - r() * 40, 4 + r() * 9, 0.9, r() < 0.5 ? 'rgba(240,232,200,0.24)' : 'rgba(60,64,70,0.18)')
+      // the big stepped house: wide at the foot, a tower block over the middle
+      for (const [x, w, n] of [[36, 74, 5], [196, 66, 4], [104, 98, 7]] as const) for (let k = 0; k < n; k++) floor(x + k * 3, base - k * 17, w - k * 6, k)
+      {
+        const y = base - 7 * 17 - 1
+        area(c, [122, y, 134, y - 9, 172, y - 9, 184, y, 190, y - 4, 175, y - 13, 131, y - 13, 116, y - 4], '#6c6470')
+      }
+      for (const [x, w, n] of [[420, 62, 3], [560, 58, 4], [478, 52, 2]] as const) for (let k = 0; k < n; k++) floor(x + k * 3, base - 8 - k * 17, w - k * 6, k + 1)
+      // retaining wall with the stair climbing it and figs hanging over
+      rect(c, 276, base - 40, 140, 42, '#a8a494')
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 11; x++) rect(c, 277 + x * 13 + (y % 2) * 5, base - 39 + y * 5, 11, 4, ['#b0ac9c', '#a09c90', '#bcb8a4'][(x * 2 + y) % 3])
+      for (let k = 0; k < 14; k++) {
+        rect(c, 288 + k * 7, base - 3 - k * 2.9, 70 - k * 4, 3, '#ccc8b0')
+        rect(c, 288 + k * 7, base - 3 - k * 2.9, 70 - k * 4, 0.9, '#f0e8c8')
+      }
+      for (const [x, y, q] of [[404, 50, 1.2], [276, 52, 1], [540, 40, 0.9], [16, 34, 1.1], [628, 36, 0.9]] as const) {
+        strand(c, [x, base, x - 2, base - y * 0.6, x + 3, base - y], 3, '#8c7c70')
+        for (const d of [-7, -3, 4, 8]) strand(c, [x + d * 0.4, base - y * 0.8, x + d, base - y * 0.2], 0.7, '#a8947c')
+        for (let k = 0; k < 26; k++) {
+          const a = r() * Math.PI * 2
+          const l = Math.sqrt(r())
+          disc(c, x + Math.cos(a) * l * 20 * q, base - y - 4 + Math.sin(a) * l * 11 * q, 3 + r() * 2.4, ['#6c9070', '#88a878', '#a4b880'][Math.floor(r() * 3)])
+        }
+      }
+      veil(c, '218,204,184', 0.42)
+      mist(c, base - 14, base + 2, '255,226,180', 0, 0.3)
+      rect(c, 0, base, LAYER_W, 7, '#b8b0a0')
+      rect(c, 0, base, LAYER_W, 1.2, '#e8dcc0')
+      for (let x = 0; x < LAYER_W; x += 8) rect(c, x, base + 1.2, 0.6, 6, 'rgba(80,70,70,0.3)')
+      rect(c, 0, base + 7, LAYER_W, B - base, '#90a494')
+      glints(c, r, base + 8, B, 100, 'rgba(255,222,160,0.55)', 'rgba(50,70,72,0.24)')
+    }),
+  }
+}
+
+/**
+ * Yogyakarta: far = the smoking volcano and its broad neighbour above bands of morning mist, a great stepped temple dark on its hill; mid =
+ * tall ribbed temple spires in a tight group, coconut groves, shelves of wet rice; near = palace pavilions with their high double roofs on
+ * slim posts, a banyan fenced in white, the shopping street's lamps and parked pedal carts.
+ */
+function yogyakartaLayers(_s: CityStyle, B: number): LayerPlan {
+  const coco = (c: Ctx, x: number, y: number, h: number, q: number, k: number) => {
+    strand(c, [x, y, x + 3 * k, y - h * 0.5, x + 8 * k, y - h], 1.5 * q, '#94806c')
+    for (let j = 0; j < 9; j++) {
+      const a = -Math.PI * 1.1 + (j / 8) * Math.PI * 1.2
+      const l = (10 + (j % 3) * 1.6) * q
+      strand(c, [x + 8 * k, y - h, x + 8 * k + Math.cos(a) * l * 0.6, y - h + Math.sin(a) * l * 0.6 - 1, x + 8 * k + Math.cos(a) * l, y - h + Math.sin(a) * l * 0.36 + 4 * q], 1.7 * q, Math.cos(a) < 0 ? '#a0b080' : '#74907c')
+    }
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(8901)
+      const cone = (m: number, w: number, h: number, col: string, lt: string, dk: string, flat: number) => {
+        for (let x = m - w; x < m + w; x += 0.5) {
+          const u = Math.abs(x - m) / w
+          const y = hz - h * Math.min(1 - flat, Math.pow(1 - u, 1.55)) / (1 - flat)
+          rect(c, x, y, 0.5, hz - y, x < m ? lt : col)
+        }
+        for (let k = -5; k <= 5; k++) strand(c, [m + k * 1.2, hz - h + 4 + Math.abs(k), m + k * w * 0.07, hz - h * 0.55, m + k * w * 0.13, hz - h * 0.2], 1.3, k < 0 ? 'rgba(255,226,206,0.3)' : dk)
+      }
+      cone(470, 170, 58, '#a8a8c8', '#bcb4cc', 'rgba(90,90,140,0.16)', 0.16)
+      // the plume, blown to the left
+      for (let k = 0; k < 30; k++) {
+        const u = k / 29
+        disc(c, 236 - u * 76 + 3 * Math.sin(k * 1.7), hz - 104 - u * 26 - 5 * Math.sin(k * 0.9), 3.4 + u * 9, `rgba(255,240,232,${(0.5 - u * 0.38).toFixed(3)})`)
+      }
+      cone(238, 176, 100, '#908cb4', '#b0a0c0', 'rgba(70,64,120,0.24)', 0.06)
+      area(c, [230, hz - 98, 234, hz - 104, 238, hz - 101, 242, hz - 105, 247, hz - 97, 240, hz - 94], '#d49c98')
+      mist(c, hz - 48, hz - 20, '255,226,204', 0, 0.62)
+      swell(c, hz - 6, 20, 3, 1.4, hz, '#a0a4a8', '#d0c8b0')
+      // stepped temple: square terraces, bells in rows, one great bell on top
+      {
+        const x = 398
+        const y = hz - 14
+        for (let k = 0; k < 6; k++) {
+          const w = 66 - k * 8
+          rect(c, x - w, y - 4 - k * 4.4, w * 2, 4.4, k % 2 ? '#948894' : '#a09098')
+          rect(c, x - w, y - 4 - k * 4.4, w * 2, 0.9, '#dcc0b0')
+          for (let q = -w + 3; q < w; q += 5) bulge(c, x + q, y - 4 - k * 4.4, 1.2, 2, '#948894')
+        }
+        for (let k = 0; k < 3; k++) for (let q = -(5 - k); q <= 5 - k; q++) {
+          bulge(c, x + q * 5, y - 26 - k * 3.6, 1.9, 3.4, '#a49498')
+          rect(c, x + q * 5 - 0.3, y - 31 - k * 3.6, 0.6, 2.2, '#a49498')
+        }
+        bulge(c, x, y - 36, 8, 9.6, '#a49498')
+        c.fillStyle = '#d4b8b0'
+        c.beginPath()
+        c.ellipse(x - 3, y - 36, 3.6, 8, 0, Math.PI, Math.PI * 2)
+        c.fill()
+        rect(c, x - 0.8, y - 54, 1.6, 10, '#b8a4a4')
+      }
+      for (let k = 0; k < 190; k++) disc(c, r() * LAYER_W, hz - 1 - r() * 12, 1.8 + r() * 2.2, r() < 0.5 ? '#8c9c98' : '#a8b09c')
+      mist(c, hz - 22, hz + 1, '255,232,196', 0, 0.62)
+      rect(c, 0, hz, LAYER_W, B - hz, '#c4bca0')
+      for (let k = 0; k < 130; k++) rect(c, r() * LAYER_W, hz + 1 + r() * 40, 10 + r() * 26, 1.3, ['rgba(255,240,200,0.4)', 'rgba(130,150,120,0.26)', 'rgba(150,130,140,0.2)'][Math.floor(r() * 3)])
+    }),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(8921)
+      // rice shelves
+      for (let j = 0; j < 7; j++) {
+        const y0 = base - 30 + j * 4.6
+        for (let x = 0; x < LAYER_W; x += 0.5) {
+          const y = y0 - 3.4 * Math.sin((x / LAYER_W) * Math.PI * 2 * (2 + (j % 2)) + j * 0.9)
+          rect(c, x, y, 0.5, base - y, ['#a8b48c', '#bcc49c', '#98a888'][j % 3])
+          rect(c, x, y, 0.5, 1, '#f0e8c0')
+          if ((x * 2) % 5 < 1 && j % 2) rect(c, x, y + 1.6, 0.5, 1.8, 'rgba(90,120,90,0.4)')
+        }
+      }
+      // ribbed spires: stepped pinnacles, each tier set with little bells
+      const spire = (x: number, y: number, q: number) => {
+        rect(c, x - 17 * q, y - 9 * q, 34 * q, 9 * q, '#98848c')
+        rect(c, x - 17 * q, y - 9 * q, 34 * q, 1.4 * q, '#e4c4b0')
+        rect(c, x - 13 * q, y - 27 * q, 26 * q, 18 * q, '#a08c90')
+        rect(c, x - 13 * q, y - 27 * q, 8 * q, 18 * q, '#d0b0a4')
+        rect(c, x + 9.6 * q, y - 27 * q, 3.4 * q, 18 * q, '#84748a')
+        rect(c, x - 3 * q, y - 21 * q, 6 * q, 12 * q, '#645870')
+        let Y = y - 27 * q
+        for (let k = 0; k < 7; k++) {
+          const w = (13.6 - k * 1.7) * q
+          const h = (9.4 - k * 0.6) * q
+          rect(c, x - w, Y - h, w * 2, h, '#a08c90')
+          rect(c, x - w, Y - h, w * 0.7, h, '#d0b0a4')
+          rect(c, x + w * 0.7, Y - h, w * 0.3, h, '#84748a')
+          rect(c, x - w - 1 * q, Y - 1.6 * q, w * 2 + 2 * q, 1.7 * q, '#e4c4b0')
+          for (const s of [-1, -0.5, 0.5, 1]) {
+            bulge(c, x + s * w, Y - h * 0.2, 1.7 * q, h * 0.8, s < 0 ? '#dcbcac' : '#94808c')
+          }
+          Y -= h
+        }
+        bulge(c, x, Y, 2.4 * q, 6 * q, '#dcbcac')
+        rect(c, x - 0.4, Y - 9 * q, 0.8, 4 * q, '#dcbcac')
+      }
+      rect(c, 206, base - 22, 214, 24, '#a8949c')
+      rect(c, 206, base - 22, 214, 1.6, '#ecd0b8')
+      for (const [x, q] of [[232, 0.7], [394, 0.7], [264, 0.92], [362, 0.92], [312, 1.34]] as const) spire(x, base - 20, q)
+      for (const x of [212, 248, 288, 338, 378, 412]) spire(x, base - 10, 0.36)
+      for (const [x, h, k] of [[34, 56, 1], [52, 70, -1], [78, 48, 1], [128, 62, 1], [150, 50, -1], [470, 60, 1], [488, 46, -1], [530, 66, 1], [584, 54, -1], [604, 68, 1]] as const) coco(c, x, base - 6, h, 0.9, k)
+      for (let k = 0; k < 120; k++) {
+        const x = r() * LAYER_W
+        if (x > 200 && x < 424) continue
+        disc(c, x, base - r() * 18, 3 + r() * 3.4, ['#8ca088', '#a4b490', '#7c9484'][Math.floor(r() * 3)])
+      }
+      for (const [x, w] of [[96, 26], [556, 30]] as const) {
+        rect(c, x, base - 20, w, 12, '#d8bca4')
+        area(c, [x - 5, base - 20, x + 5, base - 26, x + w * 0.36, base - 34, x + w * 0.64, base - 34, x + w - 5, base - 26, x + w + 5, base - 20], '#bc8474')
+      }
+      rect(c, 0, base, LAYER_W, B - base, '#b0a894')
+      veil(c, '246,218,196', 0.24)
+      mist(c, base - 36, base + 4, '255,234,196', 0, 0.46)
+    }),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(8951)
+      /** high-hatted pavilion: low skirt roof, steep crown, open floor with carved posts */
+      const joglo = (x: number, w: number, h: number) => {
+        const y = base - 34
+        rect(c, x + 8, y, w - 16, 34, '#94747c')
+        for (let k = 0; k < 3; k++) rect(c, x + w * (0.24 + k * 0.2), y + 6, w * 0.12, 28, k === 1 ? '#ffe0a0' : '#7c6478')
+        for (let k = 0; k <= 6; k++) {
+          const X = x + 4 + (k * (w - 11)) / 6
+          rect(c, X, y, 3, 34, '#7c9c8c')
+          rect(c, X, y, 1, 34, '#c4d4a8')
+          rect(c, X - 1, base - 5, 5, 5, '#d8c4b0')
+          rect(c, X - 0.6, y, 4.2, 2.6, '#ecc878')
+        }
+        area(c, [x - 6, y + 2, x + w * 0.24, y - 12, x + w * 0.76, y - 12, x + w + 6, y + 2], '#b47c70')
+        area(c, [x - 6, y + 2, x + w * 0.24, y - 12, x + w * 0.4, y - 12, x + w * 0.26, y + 2], '#dca890')
+        area(c, [x + w * 0.24, y - 12, x + w * 0.36, y - 12 - h, x + w * 0.64, y - 12 - h, x + w * 0.76, y - 12], '#a87070')
+        area(c, [x + w * 0.24, y - 12, x + w * 0.36, y - 12 - h, x + w * 0.46, y - 12 - h, x + w * 0.4, y - 12], '#d09c88')
+        for (let k = 1; k < 6; k++) rect(c, x - 6 + k * 4.4 * 1.2, y + 2 - k * 2.4, w + 12 - k * 10.6, 0.5, 'rgba(90,50,70,0.24)')
+        rect(c, x + w * 0.35, y - 13.6 - h, w * 0.3, 2.2, '#f0d09c')
+        rect(c, x - 6, y + 1.4, w + 12, 2, '#f0d09c')
+        area(c, [x + w / 2 - 3, y - 13.6 - h, x + w / 2, y - 20 - h, x + w / 2 + 3, y - 13.6 - h], '#f0d09c')
+      }
+      // white palace wall with an arched gate
+      rect(c, 0, base - 26, LAYER_W, 28, '#e4d4c4')
+      rect(c, 0, base - 28, LAYER_W, 2.6, '#fff4e0')
+      for (let x = 6; x < LAYER_W; x += 32) rect(c, x, base - 22, 20, 14, 'rgba(180,150,150,0.24)')
+      joglo(24, 128, 26)
+      joglo(300, 104, 20)
+      joglo(498, 112, 23)
+      // street lamps with three frosted globes, a bench, pedal carts under hoods
+      for (const x of [174, 284, 422, 484]) {
+        rect(c, x - 0.8, base - 58, 1.8, 58, '#6c8078')
+        rect(c, x - 2.4, base - 8, 5, 8, '#6c8078')
+        c.strokeStyle = '#6c8078'
+        c.lineWidth = 1.1
+        c.beginPath()
+        c.ellipse(x, base - 55, 8, 5, 0, Math.PI, Math.PI * 2)
+        c.stroke()
+        for (const d of [-8, 8]) disc(c, x + d, base - 53, 2.6, '#fff0bc')
+        disc(c, x, base - 62, 3, '#fff0bc')
+      }
+      for (const [x, col] of [[204, '#c87468'], [240, '#6c94a4'], [448, '#d0a45c']] as const) {
+        for (const d of [0, 13, 25]) {
+          c.strokeStyle = '#74687c'
+          c.lineWidth = 1.1
+          c.beginPath()
+          c.arc(x + d, base - 5.4, 5, 0, Math.PI * 2)
+          c.stroke()
+        }
+        area(c, [x - 6, base - 17, x + 11, base - 17, x + 10, base - 8, x - 3, base - 8], col)
+        c.fillStyle = col
+        c.beginPath()
+        c.moveTo(x + 12, base - 16)
+        c.quadraticCurveTo(x + 12, base - 31, x - 1, base - 31)
+        c.quadraticCurveTo(x - 6, base - 31, x - 8, base - 27)
+        c.lineTo(x + 6, base - 25)
+        c.closePath()
+        c.fill()
+        strand(c, [x + 11, base - 9, x + 25, base - 5, x + 21, base - 17], 1.2, '#74687c')
+        rect(c, x + 18, base - 18.4, 6, 1.8, '#74687c')
+      }
+      // twin banyan in its white fence
+      strand(c, [212, base - 26, 214, base - 48, 210, base - 66], 5, '#94807c')
+      for (const d of [-14, -8, 8, 15]) strand(c, [212 + d * 0.5, base - 60, 212 + d, base - 30], 0.8, '#a89484')
+      for (let k = 0; k < 70; k++) {
+        const a = r() * Math.PI * 2
+        const l = Math.sqrt(r())
+        disc(c, 212 + Math.cos(a) * l * 34, base - 74 + Math.sin(a) * l * 17, 4 + r() * 3.4, ['#7c947c', '#98ac88', '#b4bc90'][Math.floor(r() * 3)])
+      }
+      for (const [x, h, k] of [[468, 78, 1], [622, 70, -1], [10, 82, 1]] as const) coco(c, x, base - 24, h - 20, 1.1, k)
+      veil(c, '240,208,190', 0.34)
+      rect(c, 0, base, LAYER_W, 9, '#c8a894')
+      rect(c, 0, base, LAYER_W, 1.3, '#f8dcbc')
+      for (let x = 0; x < LAYER_W; x += 10) for (const y of [2.6, 5.4]) rect(c, x + (y > 4 ? 5 : 0), base + y, 9, 0.6, 'rgba(120,70,80,0.26)')
+      rect(c, 0, base + 9, LAYER_W, B - base, '#8c9c88')
+      glints(c, r, base + 10, B, 80, 'rgba(255,234,190,0.5)', 'rgba(70,80,80,0.24)')
+    }),
+  }
+}
+
+/**
+ * Kuala Lumpur: far = white limestone knobs and rain forest ridges steaming after the shower, the round-headed tower on its hill; mid = the two
+ * ribbed steel towers joined by their bridge at mid height, blue glass around them, tall rain trees; near = the old law courts: striped
+ * brick, horseshoe arches, copper onion domes and a square clock tower; tiled shophouses hung with lanterns beside the lawn.
+ */
+function kualalumpurLayers(_s: CityStyle, B: number): LayerPlan {
+  const onion = (c: Ctx, x: number, y: number, q: number) => {
+    const shape = (dx: number, k: number, col: string) => {
+      c.fillStyle = col
+      c.beginPath()
+      c.moveTo(x + dx - 6 * q * k, y)
+      c.bezierCurveTo(x + dx - 11 * q * k, y - 6 * q, x + dx - 6 * q * k, y - 12 * q, x, y - 17 * q)
+      c.bezierCurveTo(x + dx + 6 * q * k, y - 12 * q, x + dx + 11 * q * k, y - 6 * q, x + dx + 6 * q * k, y)
+      c.fill()
+    }
+    shape(0, 1, '#b07c6c')
+    shape(-2 * q, 0.5, '#e4b08c')
+    rect(c, x - 0.4, y - 21 * q, 0.9, 5 * q, '#fff0c0')
+    rect(c, x - 7 * q, y - 1, 14 * q, 1.8, '#fff0e0')
+  }
+  return {
+    far: layer((c) => {
+      const hz = B - 98
+      const r = rng(9001)
+      swell(c, hz - 26, 38, 2, 5, hz, '#b4c8e0', '#d4e0ec')
+      mist(c, hz - 46, hz - 18, '244,246,240', 0, 0.5)
+      // limestone knobs, sheer and bitten, trees on their heads
+      for (const [m, w, h] of [[96, 40, 62], [150, 30, 44], [48, 26, 36], [520, 34, 50], [566, 42, 70], [610, 24, 38]] as const) {
+        for (let x = m - w; x < m + w; x += 0.5) {
+          const u = Math.abs(x - m) / w
+          const y = hz - h * Math.pow(1 - u * u * u, 0.6) - 1.6 * Math.sin(x * 0.7) - 1.2 * Math.sin(x * 1.9)
+          rect(c, x, y, 0.5, hz - y, x < m - w * 0.2 ? '#d4d4d4' : '#b8bcc8')
+        }
+        for (let k = 0; k < 14; k++) strand(c, [m + (r() - 0.5) * w * 1.4, hz - h * (0.3 + r() * 0.5), m + (r() - 0.5) * w * 1.5, hz - h * 0.1], 0.9, r() < 0.5 ? 'rgba(110,120,150,0.3)' : 'rgba(255,250,236,0.5)')
+        for (let k = 0; k < 24; k++) disc(c, m + (r() - 0.5) * w * 1.7, hz - h * (0.96 - 0.3 * Math.pow(r(), 2)) + Math.abs(r() - 0.5) * 6, 2 + r() * 2.4, r() < 0.5 ? '#8cb0a0' : '#a8c4a4')
+        for (let k = 0; k < 16; k++) disc(c, m + (r() - 0.5) * w * 2, hz - r() * h * 0.26, 2.4 + r() * 2.6, r() < 0.5 ? '#84a89c' : '#9cbc9c')
+      }
+      swell(c, hz + 2, 22, 3, 2.6, hz, '#94b4b0', '#bcd4b8')
+      // the needle with the round pod
+      {
+        const x = 398
+        rect(c, x - 2, hz - 78, 4, 72, '#c8ccd8')
+        rect(c, x - 2, hz - 78, 1.4, 72, '#f0f0ec')
+        area(c, [x - 4, hz - 76, x - 9, hz - 86, x + 9, hz - 86, x + 4, hz - 76], '#b4bccc')
+        rect(c, x - 9.6, hz - 90, 19.2, 4, '#e8ecec')
+        rect(c, x - 9, hz - 88.4, 18, 1.4, '#8c9cb8')
+        bulge(c, x, hz - 90, 7, 5, '#c8ccd8')
+        rect(c, x - 0.6, hz - 114, 1.2, 20, '#d8dce4')
+        for (const y of [100, 106]) rect(c, x - 1.6, hz - y, 3.2, 1.6, '#e09c8c')
+      }
+      const G = [['#a8bcd4', '#d0dce8', '#90a8c4'], ['#b4c0d0', '#dce4e8', '#9cacc4']]
+      for (const [x, w, h] of [[214, 12, 34], [228, 10, 48], [240, 14, 28], [262, 11, 42], [276, 13, 56], [292, 10, 36], [310, 14, 44], [430, 12, 30], [446, 10, 40], [460, 13, 24]] as const) slab(c, r, x, hz, w, h, G[x % 2], 'rgba(255,240,190,0.8)')
+      for (let k = 0; k < 210; k++) disc(c, r() * LAYER_W, hz + 2 - r() * 10, 2 + r() * 2.4, ['#88ac9c', '#a0c0a0', '#78a098'][Math.floor(r() * 3)])
+      for (let k = 0; k < 9; k++) {
+        const x = r() * LAYER_W
+        for (let q = 0; q < 5; q++) disc(c, x + q * 6, hz - 12 - q * 3 - r() * 3, 3 + r() * 2, 'rgba(252,252,246,0.3)')
+      }
+      mist(c, hz - 16, hz + 1, '255,248,216', 0, 0.44)
+      rect(c, 0, hz + 1, LAYER_W, B - hz, '#94b4a4')
+      for (let k = 0; k < 160; k++) disc(c, r() * LAYER_W, hz + 5 + r() * 36, 3 + r() * 3, ['rgba(120,164,144,0.6)', 'rgba(170,200,164,0.5)'][k % 2])
+    }),
+    mid: layer((c) => {
+      const base = B - 60
+      const r = rng(9021)
+      const G = [['#8cacc8', '#c0d8e4', '#7490b0'], ['#9cb4c4', '#d0e0e0', '#849cb4'], ['#a8b8cc', '#dce4ec', '#8c9cb8']]
+      for (const [x, w, h, k] of [[160, 18, 66, 0], [182, 15, 88, 1], [200, 20, 52, 2], [224, 16, 74, 0], [402, 17, 82, 1], [422, 20, 60, 2], [446, 14, 96, 0], [464, 19, 48, 1], [110, 16, 42, 2], [130, 15, 56, 1], [500, 18, 40, 0]] as const) slab(c, r, x, base, w, h, G[k], '#fff0bc')
+      // the twins: round ribbed shafts stepping in, needle crowns
+      const twin = (x: number) => {
+        const T = [[16, 0, 74], [14, 74, 30], [11.4, 104, 16], [8.4, 120, 9], [5, 129, 7]]
+        for (const [w, y, h] of T) {
+          rect(c, x - w, base - y - h, w * 2, h, '#a8b4c8')
+          rect(c, x - w, base - y - h, w * 0.6, h, '#dce6ec')
+          rect(c, x - w * 0.3, base - y - h, w * 0.3, h, '#c8d4e0')
+          rect(c, x + w * 0.66, base - y - h, w * 0.34, h, '#8494b4')
+          for (let q = 2; q < h; q += 3.4) rect(c, x - w - 0.7, base - y - q, w * 2 + 1.4, 0.9, q % 2 < 1 ? '#f0f4f0' : 'rgba(90,110,150,0.42)')
+          rect(c, x - w - 1, base - y - h, w * 2 + 2, 1.5, '#f8faf4')
+        }
+        area(c, [x - 3.4, base - 136, x, base - 150, x + 3.4, base - 136], '#c8d4e0')
+        disc(c, x, base - 150, 1.4, '#f8faf4')
+        rect(c, x - 0.5, base - 164, 1, 14, '#e4ecec')
+      }
+      twin(284)
+      twin(352)
+      rect(c, 298, base - 68, 40, 4.4, '#e8eeee')
+      rect(c, 298, base - 66.6, 40, 1.6, '#7c90b0')
+      for (const s of [-1, 1]) strand(c, [318, base - 63, 318 + s * 17, base - 38], 1.4, '#dce6ec')
+      // rain trees: low flat parasols on dividing trunks
+      for (const [x, h, w] of [[40, 48, 58], [92, 36, 42], [244, 30, 36], [390, 32, 40], [548, 50, 62], [606, 40, 46], [488, 34, 36]] as const) {
+        for (const s of [-1, 0, 1]) strand(c, [x, base, x + s * 2, base - h * 0.4, x + s * w * 0.32, base - h * 0.84], 1.8, '#8c7c7c')
+        for (const [dx, dy, rx, ry, col] of [[0, 0, 0.56, 8, '#74a48c'], [-0.24, -4, 0.32, 7, '#a0c494'], [0.18, -5, 0.3, 6, '#8cb48c'], [0.3, 1, 0.3, 6, '#649480']] as const) {
+          c.fillStyle = col
+          c.beginPath()
+          c.ellipse(x + dx * w, base - h + dy, w * rx, ry, 0, 0, Math.PI * 2)
+          c.fill()
+        }
+      }
+      for (let x = 0; x < LAYER_W; x += 7) disc(c, x + r() * 3, base - 2 - r() * 6, 5 + r() * 3, ['#74a48c', '#8cb494', '#a4c49c'][Math.floor(r() * 3)])
+      rect(c, 0, base, LAYER_W, B - base, '#8cb49c')
+      veil(c, '226,236,236', 0.24)
+      mist(c, base - 34, base + 4, '255,250,222', 0, 0.4)
+    }),
+    near: layer((c) => {
+      const base = B - 26
+      const r = rng(9051)
+      const WH = '#fff4e4'
+      const band = (x: number, y: number, w: number, h: number) => {
+        rect(c, x, y - h, w, h, '#d0948c')
+        for (let q = 0; q < h; q += 4) rect(c, x, y - h + q, w, 1.5, '#f8dcc8')
+      }
+      /** striped arcade, two floors of horseshoe arches */
+      const arcade = (x: number, n: number) => {
+        band(x, base, n * 15, 44)
+        for (let k = 0; k < n; k++) for (const [y, h] of [[2, 15], [24, 12]] as const) {
+          const X = x + 7.5 + k * 15
+          bulge(c, X, base - y - h + 4, 6.4, 6.8, WH)
+          rect(c, X - 5, base - y - h + 3, 10, h - 2, WH)
+          bulge(c, X, base - y - h + 4.4, 5, 5.4, '#7c6c88')
+          rect(c, X - 3.8, base - y - h + 4, 7.6, h - 3, '#7c6c88')
+        }
+        rect(c, x - 1, base - 46, n * 15 + 2, 3, WH)
+        for (let k = 0; k <= n * 3; k++) rect(c, x + k * 5 - 1, base - 49, 2, 3, WH)
+        rect(c, x - 1, base - 22.6, n * 15 + 2, 1.4, WH)
+      }
+      arcade(20, 8)
+      arcade(164, 8)
+      // clock tower and the two stair turrets
+      band(140, base, 24, 92)
+      rect(c, 140, base - 92, 5, 92, 'rgba(255,240,216,0.34)')
+      rect(c, 159, base - 92, 5, 92, 'rgba(110,60,100,0.18)')
+      for (const y of [44, 92]) rect(c, 138, base - y - 1, 28, 2.6, WH)
+      disc(c, 152, base - 76, 7.6, WH)
+      disc(c, 152, base - 76, 6, '#fffdf4')
+      strand(c, [152, base - 76, 152, base - 81], 0.9, '#5c4c6c')
+      strand(c, [152, base - 76, 156, base - 74], 0.9, '#5c4c6c')
+      for (const d of [-6, 0, 6]) {
+        bulge(c, 152.5 + d, base - 58, 2, 3, '#7c6c88')
+        rect(c, 150.5 + d, base - 58, 4, 9, '#7c6c88')
+      }
+      rect(c, 143, base - 101, 18, 9, WH)
+      for (const d of [0, 6, 12]) rect(c, 144.6 + d, base - 99.6, 3, 7, '#a08c9c')
+      onion(c, 152, base - 101, 1.3)
+      for (const x of [22, 284]) {
+        band(x - 9, base, 18, 62)
+        rect(c, x - 10, base - 63, 20, 2.4, WH)
+        bulge(c, x, base - 48, 3, 4, '#7c6c88')
+        rect(c, x - 3, base - 48, 6, 10, '#7c6c88')
+        onion(c, x, base - 63, 1)
+      }
+      for (const x of [139, 165]) onion(c, x, base - 92, 0.42)
+      // shophouses with shutters, a covered walk, strings of lanterns
+      const SHOP = [['#8cbcb4', '#b8dccc'], ['#f0c48c', '#ffe4b4'], ['#e8a8a0', '#ffccbc'], ['#a4b0d0', '#ccd4e8'], ['#d8d498', '#f4f0bc'], ['#ecdcd0', '#fff4e8']]
+      for (let i = 0; i < 9; i++) {
+        const x = 330 + i * 27
+        const h = 50 + ((i * 5) % 3) * 5
+        const col = SHOP[(i * 5) % 6]
+        rect(c, x, base - h, 26, h, col[0])
+        rect(c, x, base - h, 4, h, col[1])
+        area(c, [x + 5, base - h, x + 9, base - h - 7, x + 17, base - h - 7, x + 21, base - h], col[0])
+        rect(c, x + 8, base - h - 8, 10, 1.6, WH)
+        rect(c, x - 0.5, base - h - 0.6, 27, 2, WH)
+        for (let k = 0; k < 3; k++) {
+          rect(c, x + 3 + k * 7.4, base - h + 7, 5, 12, ['#6c94a0', '#a87474', '#749c80'][i % 3])
+          bulge(c, x + 5.5 + k * 7.4, base - h + 7, 2.5, 2.8, WH)
+          for (let q = 2; q < 12; q += 2) rect(c, x + 3 + k * 7.4, base - h + 7 + q, 5, 0.5, 'rgba(255,255,240,0.4)')
+        }
+        area(c, [x - 1, base - 24, x + 27, base - 24, x + 28, base - 19, x - 2, base - 19], i % 2 ? '#d88878' : '#a0b48c')
+        rect(c, x + 2, base - 19, 22, 19, '#806c84')
+        rect(c, x, base - 19, 2.4, 19, col[1])
+        if (i % 2) rect(c, x + 5, base - 15, 8, 9, '#ffe0a0')
+      }
+      for (let k = 0; k < 24; k++) {
+        const x = 332 + k * 10.2
+        const y = base - 32 + 4 * Math.abs(Math.sin(k * 0.52))
+        disc(c, x, y, 2, '#e8705c')
+        disc(c, x - 0.6, y - 0.6, 0.8, '#ffd0a0')
+      }
+      // flagless mast and palms by the lawn
+      for (const [x, h] of [[306, 74], [318, 54], [586, 70], [630, 60], [4, 58], [612, 78]] as const) {
+        strand(c, [x, base, x + 1, base - h], 2.4, '#d0c4bc')
+        rect(c, x - 0.8, base - h, 2.8, 10, '#8cb48c')
+        for (let k = 0; k < 9; k++) {
+          const a = -Math.PI * 1.06 + (k / 8) * Math.PI * 1.12
+          strand(c, [x + 0.6, base - h, x + Math.cos(a) * 8, base - h + Math.sin(a) * 9 - 1, x + Math.cos(a) * 14, base - h + Math.sin(a) * 5 + 4], 2, Math.cos(a) < 0 ? '#a4c890' : '#6ca080')
+        }
+      }
+      veil(c, '226,228,232', 0.32)
+      for (let x = 0; x < LAYER_W; x += 5) disc(c, x, base - 1, 3.6 + ((x * 3) % 4) * 0.5, x % 3 ? '#84b48c' : '#a0c898')
+      rect(c, 0, base, LAYER_W, B - base, '#8cc088')
+      for (let x = 0; x < LAYER_W; x += 32) rect(c, x, base + 1, 16, B - base, 'rgba(220,240,180,0.3)')
+      for (let k = 0; k < 120; k++) rect(c, r() * LAYER_W, base + 2 + r() * 22, 3 + r() * 6, 0.7, r() < 0.5 ? 'rgba(240,252,200,0.4)' : 'rgba(50,110,80,0.22)')
     }),
   }
 }

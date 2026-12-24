@@ -6,7 +6,7 @@
  *     Takıldığı yer kusursuz zamanlama ya da kıl payı mesafe isteyen yerdir.
  *  3. Tehlike yoğunluğu: bayraklar arası en uzun yol ve o yoldaki diken, çukur, düşman, ok, tokmak.
  *
- * Kullanım: npx tsx scripts/audit-difficulty.ts [şehir] [--teknik]   (--teknik: yalnız yürü+zıpla testi de, yavaş)
+ * Kullanım: node scripts/kos.mjs scripts/audit-difficulty.ts [şehir] [--teknik]   (--teknik: yalnız yürü+zıpla testi de, yavaş)
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'

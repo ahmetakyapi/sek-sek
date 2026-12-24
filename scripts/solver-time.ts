@@ -1,11 +1,11 @@
 /**
  * Şehrin çözücü süresi: tests/antiCheat.test.ts SOLVER tablosu ve madalyalar (game/medals.ts) bu süreye dayanır.
  *
- *   npx tsx scripts/solver-time.ts <şehir ...>          varsayılan: PARÇA TOPLAMI. Her parça ayakta durarak başlar, bir sonraki
+ *   node scripts/kos.mjs scripts/solver-time.ts <şehir ...>          varsayılan: PARÇA TOPLAMI. Her parça ayakta durarak başlar, bir sonraki
  *                                                        parçaya varınca biter (`parca.ts` sınır kuralı); süreler toplanır. Tam
  *                                                        harita çözümü uzun şehirlerde (Oaxaca, Floransa) yakınsamaz, parça saniyeler sürer.
- *   npx tsx scripts/solver-time.ts --en-iyi <şehir ...>  parça kipinde her bayraktan bayrağa EN KISA yol (A*; dakikalar sürer, süre ilk bulunan yoldan çok kısadır)
- *   npx tsx scripts/solver-time.ts --tam <şehir ...>     eski kip: bütün haritayı çıkışa dek çöz, yolu baştan oynat
+ *   node scripts/kos.mjs scripts/solver-time.ts --en-iyi <şehir ...>  parça kipinde her bayraktan bayrağa EN KISA yol (A*; dakikalar sürer, süre ilk bulunan yoldan çok kısadır)
+ *   node scripts/kos.mjs scripts/solver-time.ts --tam <şehir ...>     eski kip: bütün haritayı çıkışa dek çöz, yolu baştan oynat
  *
  * Varsayılan süre, eski kipte olduğu gibi ilk bulunan yolun süresidir (SOLVER_TIME değerleri böyle ölçülmüştü); `--en-iyi` en kısa yoldur.
  * Parça kipinde son satır `<şehir> <yol parçaları toplamı> (meydan yolu dahil <toplam>)`; medals.ts / antiCheat için yol parçaları

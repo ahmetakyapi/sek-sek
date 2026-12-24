@@ -3,7 +3,7 @@
  * boss botu gerçek fizikle dövüşür. Bunlar bilerek seçilen en zor modlar: tam görüşlü bot ve insan paylı bot (işarete
  * tepki veren oyuncu) yenmeli; zayıf oyuncu botları --zayif ile bilgi için koşar (FAIL saymaz). 18 Kasım 2026: 60 arenanın
  * hepsinde tam ve insan paylı bot yener; zayıf bot 56'sında. Çifte'de eşleşme oyundaki gibidir (rushPlan). Kullanım:
- *   npx tsx scripts/verify-rush.ts <kabus|cifte> [şehir ...] [--zayif]   (biri FAIL ise çıkış kodu 1)
+ *   node scripts/kos.mjs scripts/verify-rush.ts <kabus|cifte> [şehir ...] [--zayif]   (biri FAIL ise çıkış kodu 1)
  */
 import { LEVELS, rushArena, type RushVariant } from '../game/levels'
 import { rushPlan } from '../lib/extras'

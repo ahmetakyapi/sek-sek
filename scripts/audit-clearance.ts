@@ -2,7 +2,7 @@
  * Baş payı denetimi: gövde 26 px çizilir ama fizik kutusu 1 karoya sığar; 1 karo yüksekliğindeki bir aralıkta
  * yürünebiliyorsa karakter tavanın içinden geçiyormuş gibi görünür. Bu betik her bölümde üstü katı, altı zemin olan
  * 1 karoluk ayakta durma yerlerini (yan yana en az 2 karo: yürünen koridor) listeler.
- * Kullanım: npx tsx scripts/audit-clearance.ts [şehir ...]   (bulgu varsa çıkış kodu 1)
+ * Kullanım: node scripts/kos.mjs scripts/audit-clearance.ts [şehir ...]   (bulgu varsa çıkış kodu 1)
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'

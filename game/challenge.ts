@@ -55,6 +55,16 @@ export const ZORLU: readonly string[] = [
   'sian',
   'kanazawa',
   'dunhuang',
+  'napoli',
+  'dublin',
+  'valensiya',
+  'losangeles',
+  'panama',
+  'montreal',
+  'chongqing',
+  'yogyakarta',
+  'tiflis',
+  'kualalumpur',
 ]
 
 /**
@@ -120,6 +130,16 @@ export const COK_ZOR: readonly string[] = [
   'sian',
   'kanazawa',
   'dunhuang',
+  'napoli',
+  'dublin',
+  'valensiya',
+  'losangeles',
+  'panama',
+  'montreal',
+  'chongqing',
+  'yogyakarta',
+  'tiflis',
+  'kualalumpur',
 ]
 export const COK_ZOR_MIN = { chimneys: 6, timing: 40, kinds: 7, calm: 16 }
 /** başlangıçta güvenli öğretim payı (sütun) */

@@ -11,7 +11,7 @@
  * İki tur: tam oyuncu ve zayıf oyuncu (audit-difficulty'deki gibi: zıplama %5 alçak, koşu %8 yavaş).
  *
  * Ölçüt: bölüm biter · bayraklar arası bir parçada en çok MAX_SEG ölüm · aynı yerde en çok MAX_SPOT ölüm.
- * Kullanım: npx tsx scripts/verify-enemies.ts [şehir] [--ayrinti] [--dusmansiz]
+ * Kullanım: node scripts/kos.mjs scripts/verify-enemies.ts [şehir] [--ayrinti] [--dusmansiz]
  *   --ayrinti: her koşunun ölümleri, dar pencereleri · --dusmansiz: karşılaştırma koşusu (düşman ve ok yok)
  *   TOHUM=3 tek tohumla koşar · YOL_ONBELLEK=0 çözücü yolunu yeniden arar (yoksa $TMPDIR/seksek-yol altında saklanır; anahtar
  *   harita + fizik + makro özeti olduğundan dizin koşular ve ajanlar arasında paylaşılır, verify-all'ın OUT'una bağlı değildir)
@@ -24,7 +24,7 @@ import { join } from 'node:path'
 import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { PHYS, SPIKE_DOWN, SPIKE_UP, WATER, World, hammerState, restore, snapshot, type Enemy, type Snapshot } from '../game/sim'
 import { T, emptyInput, type LevelDef } from '../game/types'
-import { canBranch, holdPlates, macros, runMacro, solve, type Macro } from './solver'
+import { canBranch, holdPlates, liveMark, macros, runMacro, solve, type Macro } from './solver'
 
 /** bot bu durumlardan karar verir: yerde, halatta/teleferikte asılı, suda ya da yükselen havada (çözücüyle aynı) */
 // çözücünün dal açtığı durumlarla aynı (solver.ts canBranch)
@@ -93,6 +93,8 @@ interface Sample {
   rel: number
   switchOn: boolean
   hasKey: boolean
+  /** düzeneklerin ve spor sınavının hâli (solver.ts liveMark) */
+  mark: string
 }
 
 function bare(level: LevelDef): World {
@@ -119,7 +121,7 @@ function trace(level: LevelDef, path: Macro[], start?: Snapshot, until?: (w: Wor
   const take = () => {
     const p = w.player
     const plat = p.onPlatform ? w.platforms.indexOf(p.onPlatform) : -1
-    out.push({ x: p.x, y: p.y, grounded: rest(p), plat, rel: plat >= 0 ? p.x - w.platforms[plat].x : 0, switchOn: w.switchOn, hasKey: w.hasKey })
+    out.push({ x: p.x, y: p.y, grounded: rest(p), plat, rel: plat >= 0 ? p.x - w.platforms[plat].x : 0, switchOn: w.switchOn, hasKey: w.hasKey, mark: liveMark(w) })
   }
   take()
   const marks: number[] = []
@@ -166,9 +168,10 @@ function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: numb
 function matchOf(samples: Sample[], w: World, from: number, to: number, mode: 'ground' | 'path' | 'loose'): number {
   const p = w.player
   const plat = p.onPlatform ? w.platforms.indexOf(p.onPlatform) : -1
+  const mark = liveMark(w)
   for (let k = Math.min(samples.length - 1, to); k >= Math.max(0, from); k--) {
     const s = samples[k]
-    if (s.switchOn !== w.switchOn || s.hasKey !== w.hasKey) continue
+    if (s.switchOn !== w.switchOn || s.hasKey !== w.hasKey || s.mark !== mark) continue
     if (mode === 'loose') {
       if (Math.abs(s.x - p.x) < 20 && Math.abs(s.y - p.y) < 20) return k
     } else if (s.grounded) {
@@ -297,7 +300,7 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     segReplans++
     since = steps
     // önce kısa arama: izde şimdiki yerden sonra yere basılan ilk örneğe kavuşan yol (çıkışa kadar yeniden aramak pahalı)
-    const next = (same: boolean) => samples.findIndex((s, k) => k > cur + 4 && s.grounded && (!same || (s.switchOn === w.switchOn && s.hasKey === w.hasKey)) && Math.hypot(s.x - p.x, s.y - p.y) > 24)
+    const next = (same: boolean) => samples.findIndex((s, k) => k > cur + 4 && s.grounded && (!same || (s.switchOn === w.switchOn && s.hasKey === w.hasKey && s.mark === liveMark(w))) && Math.hypot(s.x - p.x, s.y - p.y) > 24)
     // terazi: anahtarın önünde aynı durumda örnek kalmaz; bütün haritayı yeniden çözmek yerine anahtar alınmış ilk örneğe kavuşulur
     let from = next(true)
     const keyed = from < 0 && w.hasScale

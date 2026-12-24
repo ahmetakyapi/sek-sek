@@ -54,6 +54,8 @@ export const CAM = {
   poiMax: 0.3,
   /** bulmaca ögesine bu uzaklıktan (karo) sonra kadraja çekilmez; yarısında tam çekilir */
   poiNear: 10,
+  /** spor sınavının hedefi bu uzaklıktan (karo) kadraja çekilir (atış menzilinden biraz uzun) */
+  sportNear: 16,
   /** boss dövüşünde kadraj, karakterle boss'un ortası şimdiki kadrajın ortasından ekranın bu oranı kadar kaymadıkça durur */
   bossWindow: 0.1,
   /** boss ölü bölgesinin yumuşak yaklaşımı (sn başına kalan oran): pencereyi aşan kısım ~0,15 sn'de izlenir */
@@ -105,8 +107,10 @@ export const CAM = {
   /** yürüyüş çizgisi alttaki yol için en çok bu orana dek yukarı çıkar (üstteki yol da görünür kalsın; 21 Aralık 2026: 0,56 → 0,5,
    *  5 karo aşağıdaki diken masaüstünde kadrajın dışında kalıyordu) */
   underMin: 0.5,
-  /** ters yerçekiminde yolcunun ekrandaki çizgisi (yukarıdan) */
+  /** ters yerçekiminde yolcunun ekrandaki çizgisi (yukarıdan); karşı yüzey (düşülecek zemin, diken) uzaksa çizgi onu da
+   *  gösterecek kadar yukarı çıkar, en çok `invMin`e dek (üst gösterge yolcuyu örtmesin) */
   invLine: 0.36,
+  invMin: 0.2,
   /** alttaki yolun derinliği yavaşça (sn başına kalan oran, ~0,8 sn) izlenir: yürürken sütunlar girip çıkınca kadraj sıçramaz */
   underKeep: 0.3,
   /** alttaki yol derinleşirken (yeni engel ya da yol kadraja girerken) daha çabuk açılır: ~0,5 sn */
@@ -401,7 +405,7 @@ export function landingY(w: World): number | null {
  */
 export function underPath(w: World, floorY: number, vw: number): number {
   const p = w.player
-  if (p.inv) return 0
+  if (p.inv) return acrossDepth(w, vw)
   const row = Math.floor((floorY + 1) / T)
   const cx = Math.floor((p.x + p.w / 2) / T)
   const span = Math.max(4, Math.round((vw * CAM.underSpan) / T))
@@ -439,6 +443,30 @@ export function underPath(w: World, floorY: number, vw: number): number {
     if (k.taken || Math.abs(k.x + k.w / 2 - (p.x + p.w / 2)) > span * T) continue
     const d = Math.ceil((k.y + k.h - floorY) / T)
     if (d >= 2 && d <= CAM.underRows) deep = Math.max(deep, d)
+  }
+  return deep * T
+}
+
+/**
+ * Ters yürürken karşı yüzeyin gövdeden uzaklığı (dünya pikseli): kadraj genişliğinin `CAM.underSpan` oranı içinde her sütunun
+ * altındaki ilk zemin, tahta, su ya da dikenin en uzağı. Normal yolda düşülecek yer `lookDown` ile görünür; tavandan düşülecek
+ * yer ise yolun öbür yüzüdür, hep görünmeli (23 Aralık 2026, kullanıcı: "düşülecek yer belli olmuyor"; Houston'da 4 karo aşağıdaki
+ * basamak kadrajın dibinde kesiliyordu). Kadraja sığmayanı `edgeHints.ts` kenarda gösterir.
+ */
+function acrossDepth(w: World, vw: number): number {
+  const p = w.player
+  const row = Math.floor((p.y + p.h / 2) / T)
+  const cx = Math.floor((p.x + p.w / 2) / T)
+  const span = Math.max(4, Math.round((vw * CAM.underSpan) / T))
+  let deep = 0
+  for (let tx = cx - span; tx <= cx + span; tx++) {
+    if (w.isSolid(tx, row)) continue
+    for (let ty = row + 1; ty < w.rows; ty++) {
+      const t = w.tile(tx, ty)
+      if (!w.isSolid(tx, ty) && t !== ONEWAY && t !== WATER && t !== SWIM && t !== SPIKE_UP) continue
+      deep = Math.max(deep, ty - row)
+      break
+    }
   }
   return deep * T
 }
@@ -709,7 +737,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // Derinlik fizik adımında yavaşça yumuşar (`underKeep`, observe); burada yeniden yumuşatılmaz (çizilen karede yumuşatmak
   // 30 Hz'de kadrajı 960 Hz'dekinden ayırıyordu). Dikey ekranda çizgi zaten ortada: çizgi hiçbir zaman aşağı inmez
   const under = cam?.under ?? 0
-  const rel = Math.min(cam?.rel ?? relWant, under > 0 ? Math.max(CAM.underMin, CAM.underLine - (under + T * 0.5) / vh) : 1)
+  const rel = Math.min(cam?.rel ?? relWant, under > 0 ? Math.max(p.inv ? CAM.invMin : CAM.underMin, CAM.underLine - (under + T * 0.5) / vh) : 1)
   let ty = base - p.h / 2 - vh * rel + (cam?.look ?? look)
   // karakter ekranın üst ve alt bandı arasında kalsın; hızlı düşerken alt bant yukarı çekilir (ineceği yer görünsün)
   const pc = p.y + p.h / 2
@@ -808,14 +836,13 @@ export function chimneyMid(w: World): number | null {
   return ((l + 1) * T + r * T) / 2
 }
 
-/**
- * Bulmaca ögesi kadrajı (yalnız yakındayken): ışın bulmacasında yanmamış alıcı ve onu besleyen lamba ile aynalar
- * (karakterin yanındakiler) kadraja girsin diye hedef en az kadar kayar. Karakter ekranın kenar bandına itilmez, kayma
- * ekranın `CAM.poiMax` oranıyla sınırlıdır ve uzaklaştıkça (poiNear karo) sönümlenir. [dx, dy] dünya pikseli.
- */
-export function poiShift(w: World, tx: number, ty: number, vw: number, vh: number): [number, number] {
+/** kadraja alınacak kutu (dünya pikseli) ve çekme payı (0..1) */
+type PoiBox = [x0: number, x1: number, y0: number, y1: number, weight: number]
+
+/** Yanmamış en yakın ışın alıcısı ve onu besleyen lamba ile aynalar */
+function beamBox(w: World): PoiBox | null {
   const p = w.player
-  if (!w.hasBeam || p.dead || w.receivers.length === 0) return [0, 0]
+  if (!w.hasBeam || w.receivers.length === 0) return null
   const pcx = p.x + p.w / 2
   const pcy = p.y + p.h / 2
   let best = -1
@@ -829,7 +856,7 @@ export function poiShift(w: World, tx: number, ty: number, vw: number, vh: numbe
       best = i
     }
   }
-  if (best < 0 || bestD > CAM.poiNear) return [0, 0]
+  if (best < 0 || bestD > CAM.poiNear) return null
   const weight = Math.max(0, Math.min(1, (CAM.poiNear - bestD) / (CAM.poiNear * 0.5)))
   const r = w.receivers[best]
   // alıcı ve çevresindeki (10 karo) lamba ve aynalar
@@ -846,6 +873,39 @@ export function poiShift(w: World, tx: number, ty: number, vw: number, vh: numbe
   }
   for (const l of w.lamps) take(l.tx, l.ty)
   for (const m of w.mirrors) take(m.tx, m.ty)
+  return [x0, x1, y0, y1, weight]
+}
+
+/** Yakındaki bitmemiş spor sınavının vurulmamış hedefleri (pota, lobut, kale), uzaklığıyla (karo); masa tenisi ve sek sek zaten
+ *  yolcunun hizasında oynanır */
+export function sportTargets(w: World): { x: number; y: number; near: number }[] {
+  const p = w.player
+  const all = (w.spor?.sinavlar ?? []).filter((q) => !q.done && !q.sek && !q.robot).flatMap((q) => q.hedefler.filter((h) => !h.hit))
+  return all.map((h) => ({ x: h.mx, y: h.my, near: Math.hypot(h.mx - p.x - p.w / 2, h.my - p.y - p.h / 2) / T })).filter((h) => h.near < CAM.sportNear)
+}
+
+/** Atış yapılacak hedefler kadrajda olmalı (23 Aralık 2026: Los Angeles'ta tavandaki pota zeminden bir karo dışarıda kalıyordu) */
+function sportBox(w: World): PoiBox | null {
+  const all = sportTargets(w)
+  if (!all.length) return null
+  const [xs, ys] = [all.map((h) => h.x), all.map((h) => h.y)]
+  const near = Math.min(...all.map((h) => h.near))
+  return [Math.min(...xs) - T, Math.max(...xs) + T, Math.min(...ys) - T, Math.max(...ys) + T, Math.min(1, (CAM.sportNear - near) / (CAM.sportNear * 0.3))]
+}
+
+/**
+ * Bulmaca ögesi kadrajı (yalnız yakındayken): ışın bulmacasında yanmamış alıcı ve onu besleyen lamba ile aynalar
+ * (karakterin yanındakiler), spor sınavında vurulacak hedefler kadraja girsin diye hedef en az kadar kayar. Karakter ekranın kenar bandına itilmez, kayma
+ * ekranın `CAM.poiMax` oranıyla sınırlıdır ve uzaklaştıkça (poiNear karo) sönümlenir. [dx, dy] dünya pikseli.
+ */
+export function poiShift(w: World, tx: number, ty: number, vw: number, vh: number): [number, number] {
+  const p = w.player
+  if (p.dead) return [0, 0]
+  const box = beamBox(w) ?? sportBox(w)
+  if (!box) return [0, 0]
+  const [x0, x1, y0, y1, weight] = box
+  const pcx = p.x + p.w / 2
+  const pcy = p.y + p.h / 2
   const fit = (lo: number, hi: number, view: number, cur: number, pc: number, lim: number) => {
     const m = 12
     // kutu görünümden büyükse yalnız alıcıyı (kutunun yakın ucunu) hedefle

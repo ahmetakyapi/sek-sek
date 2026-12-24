@@ -4,7 +4,7 @@ import { World } from '../game/sim'
 import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, GEZGIN_SIZES, gezginFor, gezginKey, gezginSeed, gezginTotal, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts, RULES, POWER_RULES, FREE_RULES, POWER_RULES_FROM, DAILY_RULES, dailyRules, hash, WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK } from '../lib/extras'
 import { bossLevel } from '../game/levels'
 import { SOLVER_TIME } from '../game/medals'
-import { DAILY_HARD_FROM, LEAGUES, NET_DAILY_FROM, PICKUP_SECONDS, TOURNAMENT2_FROM, dailyAdjust, dailyNet, leagueOf, missingFor, netTime, packPickups, pickupBonusMs, tournamentCities, tournamentIds, tournamentV2, unpackPickups } from '../lib/extras'
+import { FRESH_RULES, FRESH_RULES_FROM, livesLeft, DAILY_HARD_FROM, LEAGUES, NET_DAILY_FROM, PICKUP_SECONDS, TOURNAMENT2_FROM, dailyAdjust, dailyNet, leagueOf, missingFor, netTime, packPickups, pickupBonusMs, tournamentCities, tournamentIds, tournamentV2, unpackPickups } from '../lib/extras'
 import { mirrorLevel } from '../game/mirror'
 import { liveTournamentRun, prevWeek, settleTournamentRun } from '../lib/extras'
 import { DAILY_PLUS_FROM, GAUNTLET_SIZE, MIRROR_PROVEN, PLUS_HEAD, PLUS_MODES, TWIST_MULT, TWIST_RULES, dailyGauntlet, dailyTwist, harvestCity, harvestScore, mirrorDaily, plusKey, plusOfHead, plusOpen, twistScore } from '../lib/dailyPlus'
@@ -206,7 +206,6 @@ describe('kurallar', () => {
       expect(r.rule).toBe(old[(hash(`kural:${d}`) >>> 4) % old.length])
       expect(dailyRules(d)).toBe(RULES)
     }
-    expect(dailyRules(POWER_RULES_FROM)).toEqual([...RULES, ...POWER_RULES])
     // kapıdan sonraki iki ayda üç güç kuralı da en az bir kez günün kuralı olur
     const seen = new Set<string>()
     for (let i = 0; i < 60; i++) seen.add(dailyRun(shiftDay(POWER_RULES_FROM, i), LEVELS).rule)
@@ -218,6 +217,30 @@ describe('kurallar', () => {
       expect(DAILY_RULES[r].speed).toBe(1)
       expect(RAGE_RULES).not.toContain(r)
     }
+  })
+  it('saat ve can kuralları: 25 Aralık’tan önceki günler kaymaz, sonra Tek Can günlükten çıkar, yeniler her şehre uyar', () => {
+    const old = [...RULES, ...POWER_RULES]
+    for (let d = POWER_RULES_FROM; d < FRESH_RULES_FROM; d = shiftDay(d, 1)) expect(dailyRules(d)).toEqual(old)
+    const pool = dailyRules(FRESH_RULES_FROM)
+    expect(pool).toContain('bayraksiz')
+    expect(pool).not.toContain('tekcan')
+    for (const r of FRESH_RULES) for (const l of ALL_LEVELS) expect(ruleFits(r, l)).toBe(true)
+    const seen = new Set<string>()
+    for (let i = 0; i < 120; i++) seen.add(dailyRun(shiftDay(FRESH_RULES_FROM, i), ALL_LEVELS).rule)
+    for (const r of FRESH_RULES) expect(seen.has(r)).toBe(true)
+  })
+  it('artan ceza, gizli av ve üç can', () => {
+    const both = { stamp: true, charm: true }
+    // 2 + 4 + 6; beşinciden sonra her düşüş 10 sn
+    expect(dailyScore('artan', 60000, 3, 3, '')).toBe(60000 + 12000)
+    expect(dailyScore('artan', 60000, 7, 3, '')).toBe(60000 + 30000 + 20000)
+    expect(dailyScore('gizliav', 60000, 0, 3, '', both)).toBe(60000)
+    expect(dailyScore('gizliav', 60000, 1, 3, '', { stamp: true })).toBe(60000 + 3000 + 25000)
+    // net süre gününde ceza ve toplanan indirimi birlikte işler
+    expect(dailyAdjust('gizliav', 0, 3, FRESH_RULES_FROM, both)).toBe(-35000)
+    expect(dailyAdjust('gizliav', 0, 3, FRESH_RULES_FROM)).toBe(50000 - 15000)
+    expect([0, 1, 2, 3, 4].map((d) => livesLeft('uccan', d))).toEqual([3, 2, 1, 3, 2])
+    expect(livesLeft('bayraksiz', 2)).toBeNull()
   })
   it('güç kuralları bölüme yazılır ve yalnız kanıtlı şehirlerde açılır', () => {
     const lv = LEVELS[0]

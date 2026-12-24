@@ -12,7 +12,7 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Avrupa Defteri (28/28 oynanır)
+## Avrupa Defteri (31/31 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -44,8 +44,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 26 | Pisa | Çok Zor | ters yerçekimi (`à`) ve yankı (`á` `Á`): Vaftizhane, Eğik Kule’nin tavanı; Eğik Çan | ✅ 22 Aralık 2026 |
 | 27 | Nürnberg | Çok Zor | küçülme (`ò` `ó` `Ó`) ve kum saati (`ô`): oyuncak müzesi, saatçi, Noel pazarı; Dev Fındıkkıran | ✅ 22 Aralık 2026 |
 | 28 | Cenevre | Çok Zor | mıknatıs (`í` `Í` `ì` `Ì`) ve kum saati: CERN halkası, Jet d’Eau, saat atölyesi; Çiçekli Saat | ✅ 22 Aralık 2026 |
+| 29 | Napoli | Çok Zor | devrilen sütun (`þ`): Santa Lucia, Quartieri Spagnoli, Pompei; Mozaik Köpek | ✅ 23 Aralık 2026 |
+| 30 | Dublin | Çok Zor | vana ve havuz (`ý` `ù`) + yankı: Ha’penny, Temple Bar, Howth; Kelt Arpı | ✅ 23 Aralık 2026 |
+| 31 | Valensiya | Çok Zor | jimnastik çubuğu (`°`) ve ritim: Merkez Pazarı, İpek Borsası; Falla Kuklası | ✅ 23 Aralık 2026 |
 
-## Amerika Defteri (22/22 oynanır)
+## Amerika Defteri (25/25 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -71,8 +74,11 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 20 | Houston | Çok Zor | ters yerçekimi ve mıknatıs: uzay merkezi, yer altı tünelleri, gemi kanalı; Boş Uzay Giysisi | ✅ 22 Aralık 2026 |
 | 21 | Uyuni | Çok Zor | ters yerçekimi ve yankı: tuz aynası, tren mezarlığı, Incahuasi; Paslı Lokomotif | ✅ 22 Aralık 2026 |
 | 22 | Nazca | Çok Zor | hafıza taşı (`ê` `Ê`) ve havadan bakış: çizgiler, Cantalloc kuyuları; Çizgi Sinek Kuşu | ✅ 22 Aralık 2026 |
+| 23 | Los Angeles | Çok Zor | basket (`å` `ã` `Ð`): Venice Beach, büyük salon, gözlemevi; Katran Mamutu | ✅ 23 Aralık 2026 |
+| 24 | Panama | Çok Zor | zincir havuzlar (`ù` `ÿ`) ve çözülen köprü (`õ`): Miraflores, Gatún, Agua Clara; Havuz Katırı | ✅ 23 Aralık 2026 |
+| 25 | Montreal | Çok Zor | hokey (`ħ` `Ł`) ve donan su: Eski Liman, Habitat 67, Mont-Royal; Buz Kaleci | ✅ 23 Aralık 2026 |
 
-## Asya Defteri (25/25 oynanır)
+## Asya Defteri (29/29 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -101,6 +107,10 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 | 23 | Şian | Çok Zor | mıknatıs ve yankı: mıknatıslı saray kapısı, Çan ve Davul Kuleleri, toprak ordu; Pişmiş Toprak Nöbetçi | ✅ 22 Aralık 2026 |
 | 24 | Kanazawa | Çok Zor | hafıza taşı ve yankı: Ninja Tapınağı, Kenroku-en, altın varak; Altın Varaklı Zırh | ✅ 22 Aralık 2026 |
 | 25 | Dunhuang | Çok Zor | kum saati ve hafıza taşı: Mogao mağaraları, öten kumlar, Hilal Gölü; Dokuz Renkli Geyik | ✅ 22 Aralık 2026 |
+| 26 | Chongqing | Çok Zor | masa tenisi (`ŧ`), çözülen köprü, çubuk: Hongya, Liziba treni; Fokurdayan Kazan | ✅ 23 Aralık 2026 |
+| 27 | Yogyakarta | Çok Zor | sek sek (`œ`) ve gong ritmi: Malioboro, Kraton, Taman Sari; Gölge Kuklası | ✅ 23 Aralık 2026 |
+| 28 | Tiflis | Çok Zor | vana + buhar, çözülen köprü: Abanotubani, Leghvtakhevi, Mtatsminda; Kükürt Sülünü | ✅ 23 Aralık 2026 |
+| 29 | Kuala Lumpur | Çok Zor | bowling (`æ` `ł`) ve bambu: Merdeka, Petaling Sokağı, İkiz Kuleler; Dev Gergedanböceği | ✅ 23 Aralık 2026 |
 
 ## Afrika Defteri (ileride; 21 Aralık 2026, kullanıcı kararı)
 
@@ -139,6 +149,11 @@ Amerika ve Asya bunları yeniden kullanabilir (Rio teleferiği, Bangkok yüzen p
 | Yankı `á` `Á` | Pisa, Uyuni, Şian, Kanazawa | ✅ 22 Aralık 2026: plakada durduğun süre 2,4 sn sonra kapıyı açar |
 | Kum saati `ô` | Nürnberg, Cenevre, Dunhuang | ✅ 22 Aralık 2026: dünya 3 sn durur |
 | Hafıza taşı `ê` `Ê` | Nazca, Kanazawa, Dunhuang | ✅ 22 Aralık 2026: gerçek taşlar 6 sn'de bir parlar |
+| Çözülen köprü `õ` | Panama, Chongqing, Tiflis, Kuala Lumpur, Los Angeles | ✅ 23 Aralık 2026: basılan uçtan kopar, boşalınca yeniden örülür |
+| Jimnastik çubuğu `°` | Valensiya, Los Angeles, Chongqing | ✅ 23 Aralık 2026: tutunan döner, zıplayınca teğet yönünde fırlar |
+| Vana ve havuz `ý` `Ý` `ù` `Ù` `ÿ` | Dublin, Panama, Tiflis, Valensiya, Napoli | ✅ 23 Aralık 2026: vana suyu yükseltir ya da indirir, şamandıra taşır |
+| Devrilen sütun `þ` | Napoli, Los Angeles | ✅ 23 Aralık 2026: dash yönünde devrilir, karşıya oturursa köprü olur |
+| Spor sınavları (`game/spor.ts`) | Los Angeles, Kuala Lumpur, Montreal, Chongqing, Yogyakarta | ✅ 23 Aralık 2026: basket, bowling, hokey, masa tenisi, sek sek; sayı tamamlanınca kapı açılır |
 
 Her mekanik sim + çözücü + çizim + ses + düzenleyici + test + kural ister (`yeni-mekanik`); şehir haritası mekanik bitmeden çizilmez.
 

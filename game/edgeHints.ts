@@ -1,0 +1,142 @@
+/**
+ * Kenar işareti (23 Aralık 2026, kullanıcı: "aşağıda düşülecek yer, geçilecek yer belli olmuyor"): ters yerçekiminde yolcu bir
+ * yüzeyden karşıdakine düşer; ikisinin arası çoğu yerde ekrandan yüksektir (Houston 1. parça: 19 karo, ekran 15). Kadrajın
+ * dışında kalan karşı yüzey, düşülen kenarda sütun sütun gösterilir: diken/boşluk kırmızı diş, basılacak yer açık çizgi.
+ */
+import { sportTargets } from './camera'
+import { ONEWAY, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
+import { T } from './types'
+
+/** kapıya bu kadar karo kala işaret görünür (ters yürürken hep) */
+const NEAR = 8
+
+export interface EdgeRun {
+  side: 'down' | 'up'
+  danger: boolean
+  /** ilk ve son sütun (dahil) */
+  a: number
+  b: number
+}
+
+/** Kadrajın dışında kalan karşı yüzeyler. Değilecek yüzeyi kadrajda görünen sütunda işaret yoktur. */
+export function edgeHints(w: World, camX: number, camY: number, vw: number, vh: number): EdgeRun[] {
+  const p = w.player
+  const pcx = p.x + p.w / 2
+  if (p.dead || !(p.inv || w.stateGates.some((g) => g.kind === 'flip' && Math.abs(g.x + g.w / 2 - pcx) < NEAR * T))) return []
+  const row = Math.floor((p.y + p.h / 2) / T)
+  const out: EdgeRun[] = []
+  for (const side of ['down', 'up'] as const) {
+    const step = side === 'down' ? 1 : -1
+    const edge = Math.floor((side === 'down' ? camY + vh - 1 : camY) / T)
+    for (let tx = Math.max(0, Math.floor(camX / T)); tx <= Math.min(w.cols - 1, Math.floor((camX + vw) / T)); tx++) {
+      const danger = beyond(w, tx, row, edge, step)
+      if (danger === null) continue
+      const last = out[out.length - 1]
+      if (last && last.side === side && last.danger === danger && last.b === tx - 1) last.b = tx
+      else out.push({ side, danger, a: tx, b: tx })
+    }
+  }
+  return out
+}
+
+/** Yolcunun hizasından düşünce değilecek ilk yüzey tehlikeli mi; o yüzey kadrajda görünüyorsa (ya da kenar taşın içindeyse) null */
+function beyond(w: World, tx: number, row: number, edge: number, step: number): boolean | null {
+  // yolcunun hizası bu sütunda taşsa (sarkan duvar) kenardan bakılır
+  for (let ty = w.isSolid(tx, row) ? edge : row; ty >= 0 && ty < w.rows; ty += step) {
+    const t = w.tile(tx, ty)
+    const spike = t === SPIKE_UP || t === SPIKE_DOWN || t === WATER
+    if (spike || w.isSolid(tx, ty) || t === SWIM || (t === ONEWAY && step > 0)) return (ty - edge) * step <= 0 ? null : spike
+  }
+  // dipsiz çukur da açık gök de öldürür (World.step: göğe düşen yolcu bölümden çıkar)
+  return true
+}
+
+/** İşaretleri ekran çözünürlüğünde çizer: `alpha` yumuşak giriş ve çıkış */
+export function drawEdgeHints(c: CanvasRenderingContext2D, runs: EdgeRun[], camX: number, scale: number, height: number, alpha: number) {
+  const u = scale
+  c.save()
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  c.globalAlpha = alpha
+  c.lineJoin = c.lineCap = 'round'
+  for (const r of runs) {
+    c.save()
+    // yukarı kenar aynı çizimin aynası; üst göstergenin altında kalmasın diye biraz içeride
+    if (r.side === 'up') c.translate(0, 1 * u)
+    else c.setTransform(1, 0, 0, -1, 0, height - 1 * u)
+    const x0 = (r.a * T - camX) * u
+    const x1 = ((r.b + 1) * T - camX) * u
+    if (r.danger) {
+      const n = (r.b - r.a + 1) * 2
+      const s = (x1 - x0) / n
+      c.beginPath()
+      for (let i = 0; i < n; i++) {
+        c.moveTo(x0 + i * s + s * 0.14, 0)
+        c.lineTo(x0 + (i + 0.5) * s, 6 * u)
+        c.lineTo(x0 + (i + 1) * s - s * 0.14, 0)
+        c.closePath()
+      }
+      c.fillStyle = '#d8453a'
+      c.strokeStyle = '#2a1420'
+      c.lineWidth = 1 * u
+      c.stroke()
+      c.fill()
+    } else {
+      const y = 2 * u
+      const bar = (width: number, colour: string) => {
+        c.strokeStyle = colour
+        c.lineWidth = width
+        c.beginPath()
+        c.moveTo(x0 + 3 * u, y)
+        c.lineTo(Math.max(x0 + 3 * u, x1 - 3 * u), y)
+        // ortada düşülecek yönü gösteren ok
+        const m = (x0 + x1) / 2
+        c.moveTo(m - 3.5 * u, y + 7 * u)
+        c.lineTo(m, y + 4 * u)
+        c.lineTo(m + 3.5 * u, y + 7 * u)
+        c.stroke()
+      }
+      bar(3.6 * u, '#2a1f33')
+      bar(1.9 * u, '#ffe9b0')
+    }
+    c.restore()
+  }
+  c.restore()
+}
+
+/** Spor sınavının vurulmamış bir hedefi kadrajın dışındaysa kenarda onu gösteren halka ve ok (dünya pikseli, kadraja göre); içerideyse null */
+export function targetHint(w: World, camX: number, camY: number, vw: number, vh: number): { x: number; y: number; angle: number } | null {
+  const out = (h: { x: number; y: number }) => h.x < camX || h.x > camX + vw || h.y < camY || h.y > camY + vh
+  const h = w.player.dead ? undefined : sportTargets(w).filter(out).sort((a, b) => a.near - b.near)[0]
+  if (!h) return null
+  const [dx, dy] = [h.x - camX, h.y - camY]
+  // üstte göstergelerin altında, yanlarda kenardan içeride
+  const x = Math.max(16, Math.min(vw - 16, dx))
+  const y = Math.max(32, Math.min(vh - 16, dy))
+  return { x, y, angle: Math.atan2(dy - y, dx - x) }
+}
+
+export function drawTargetHint(c: CanvasRenderingContext2D, h: { x: number; y: number; angle: number }, scale: number, alpha: number) {
+  c.save()
+  c.setTransform(scale, 0, 0, scale, h.x * scale, h.y * scale)
+  c.globalAlpha = alpha
+  c.lineJoin = c.lineCap = 'round'
+  c.fillStyle = 'rgba(28,20,44,0.82)'
+  c.strokeStyle = '#ffd27a'
+  c.lineWidth = 1.2
+  c.beginPath()
+  c.arc(0, 0, 7, 0, Math.PI * 2)
+  c.fill()
+  c.stroke()
+  c.beginPath()
+  c.arc(0, 0, 2.4, 0, Math.PI * 2)
+  c.stroke()
+  c.rotate(h.angle)
+  c.fillStyle = '#ffd27a'
+  c.beginPath()
+  c.moveTo(13, 0)
+  c.lineTo(9, -3.4)
+  c.lineTo(9, 3.4)
+  c.closePath()
+  c.fill()
+  c.restore()
+}

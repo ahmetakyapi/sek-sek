@@ -6,7 +6,7 @@
  * (son bayraktan meydan kapısına, kapıdan çıkışa) dek çözülür; varılan her yeni (bayrak, durum) çifti iş listesine girer. Her çift
  * bir sonrakine, son çift çıkışa vardığı için "her bayrakta, her durumda doğan çıkışa varır" kapanışla kanıtlanır; her adım yalnız
  * bir parça çözer (eskisi her çifti çıkışa dek çözüyordu: harita × bayrak sayısı).
- * Kullanım: npx tsx scripts/verify-respawn.ts [şehir]   (EXTRA: bir varıştan sonra toplanan ek durum sayısı, varsayılan: plaka ya da anahtar varsa 150, yoksa 0)
+ * Kullanım: node scripts/kos.mjs scripts/verify-respawn.ts [şehir]   (EXTRA: bir varıştan sonra toplanan ek durum sayısı, varsayılan: plaka ya da anahtar varsa 150, yoksa 0)
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'
