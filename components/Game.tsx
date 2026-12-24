@@ -399,6 +399,7 @@ export default function Game() {
   const tutRef = useRef<Tutorial>(freshTutorial(0))
   /** ilk karşılaşma kartı (game/tips.ts): görülenler (kayıttan + bu oturumda gösterilenler) ve ekrandaki kartın bitiş anı */
   const tipSeenRef = useRef<Set<string>>(new Set())
+  const bossUpRef = useRef(false)
   const tipLowRef = useRef(false)
   const [tipLow, setTipLow] = useState(false)
   const tipDimRef = useRef(false)
@@ -1107,7 +1108,14 @@ export default function Game() {
           hudTimer = 0
           // boss uyanıkken müzik yoğunlaşır (usule ek vuruşlar); yenilince ya da uyurken sakinleşir
           const bs = w.boss?.state
-          soundRef.current?.setIntense(!!bs && bs !== 'sleep' && bs !== 'down')
+          const fighting = !!bs && bs !== 'sleep' && bs !== 'down'
+          soundRef.current?.setIntense(fighting)
+          // boss uyanınca yoldan kalan kart kapanır: sırayı tutup hamle kartını geciktirmesin
+          if (fighting && !bossUpRef.current) {
+            tipUntilRef.current = 0
+            setTip(null)
+          }
+          bossUpRef.current = fighting
           const moving = Math.abs(w.player.vx) > 5 || !w.player.grounded
           idleRef.current = moving ? 0 : idleRef.current + 0.1
           // HUD süreyi tam saniyeyle gösterir: durum yalnız gösterilen bir şey değişince yazılır (eskiden saniyede 10 kez
@@ -3757,7 +3765,7 @@ export default function Game() {
             <TutorialHint key={tutStep} step={tutStep} touch={showTouch} keys={normalizeKeys(save.keys)} />
           ) : null}
           {tip && (
-            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 transition-opacity duration-200 ${tipDim ? 'opacity-25' : ''} ${tipLow ? '' : 'landscape:justify-start landscape:pl-[max(12px,env(safe-area-inset-left))]'} ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+212px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+108px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
+            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 transition-opacity duration-200 ${hint || npc >= 0 ? 'opacity-0' : tipDim ? 'opacity-25' : ''} ${tipLow ? '' : 'landscape:justify-start landscape:pl-[max(12px,env(safe-area-inset-left))]'} ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+212px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+108px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
               <div key={tip.at} className={`tip-card max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 ${tip.sign ? 'landscape:max-w-[min(480px,46vw)]' : tipLow ? 'short:max-w-[min(420px,48vw)]' : 'landscape:max-w-[min(420px,42vw)]'} short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]`} style={{ animationDuration: `${tip.ms}ms` }}>
                 <p className="flex items-center gap-2 text-[13px] font-bold text-gold short:text-[12px]">
                   <span className="grid h-5 w-5 shrink-0 place-items-center bg-gold text-[12px] text-ink" aria-hidden>{tip.tip.id.startsWith('boss:') ? '!' : '?'}</span>

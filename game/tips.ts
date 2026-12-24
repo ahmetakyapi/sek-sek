@@ -130,6 +130,7 @@ export interface View {
 
 /** mekanik kartı yolcu bu kadar yaklaşınca çıkar (karo): kadraja uzaktan girince değil, oyuncu mekaniğe bakarken */
 const TIP_NEAR = { x: 11, y: 11 }
+const SPORT_TIPS = new Set(['basket', 'bowling', 'hockey', 'tableTennis', 'hopscotch'])
 
 /**
  * Şu an gösterilecek ilk karşılaşma kartı (yoksa null). Önce başlayan boss hamlesi (en çok gereken an), sonra kadrajda olup
@@ -155,7 +156,8 @@ export function nextTip(w: World, view: View, seen: ReadonlySet<string>): Tip | 
     for (let y = y0; y <= y1; y++) {
       const t = MECH_BY_CHAR.get(map[y][x] ?? ' ')
       if (!t || seen.has(t.id)) continue
-      const d = Math.abs(x - px) + Math.abs(y - py) * 0.25
+      // spor kapıyı açan sınavdır: yanındaki ok ya da çatlak taştan önce anlatılır
+      const d = Math.abs(x - px) + Math.abs(y - py) * 0.25 - (SPORT_TIPS.has(t.id) ? 100 : 0)
       if (d < score) [best, score] = [t, d]
     }
   return best

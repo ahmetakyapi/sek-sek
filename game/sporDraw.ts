@@ -498,9 +498,9 @@ function drawBalance(c: C, w: World, s: Sinav, k: Sek, f: Frame) {
 function drawBoard(c: C, w: World, s: Sinav, f: Frame) {
   const wide = Math.max(s.w * T, 26 + s.hedefler.length * 9)
   const x = (s.tx + s.w / 2) * T - wide / 2
-  // kamera aşağıdayken tabela üst çubuğun arkasında kalmasın: en çok 3 karo iner, ait olduğu yerden kopmaz
+  // kamera aşağıdayken tabela üst çubuğun (dikeyde söz şeridinin de) arkasında kalmasın: en çok 3 karo iner, yerinden kopmaz
   const top = s.ty * T - 10
-  const y = Math.max(top, Math.min(top + 3 * T, f.y + f.h * 0.14 + 4))
+  const y = Math.max(top, Math.min(top + 3 * T, f.y + f.h * (f.h > f.w ? 0.19 : 0.14) + 4))
   const won = score(s)
   const flash = s.done && w.clock - s.at < 2 && Math.sin(f.t * 16) > 0
   // askı halatları

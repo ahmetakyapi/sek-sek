@@ -43,6 +43,13 @@ describe('ilk karşılaşma kartları', () => {
     expect(nextTip(w, { x: 700, y: 0, w: 320, h: 96 }, seen)).toBeNull()
   })
 
+  it('sahada spor kartı daha yakındaki ok tuzağından önce çıkar', () => {
+    const w = new World({ ...LEVELS[0], map: ['              ', 'S  <   å      ', '##############'], wind: 0 })
+    const view = { x: 0, y: 0, w: 224, h: 48 }
+    expect(nextTip(w, view, new Set())?.id).toBe('basket')
+    expect(nextTip(w, view, new Set(['basket']))?.id).toBe('arrow')
+  })
+
   it('boss hamlesi işaretle başlayınca kartı çıkar, uykudayken çıkmaz', () => {
     const map = ['    ', '####']
     const w = new World({ ...LEVELS[0], map, wind: 0 })

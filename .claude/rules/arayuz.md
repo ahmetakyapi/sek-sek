@@ -203,7 +203,8 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   başına bir kez: kayıtta `tips` (buluta gider, birleşimi bileşim, `cleanTips` bilinmeyeni atar). Yeni mekanik ya da boss hamlesi eklenince
   kartını da yaz (`tests/tips.test.ts` her kartın bir haritada karşılığı olmasını ve TR/EN'i bekler).
   Kart yatay ekranda sol üstte, dikeyde ortadadır; yer değiştirmez. Yolcu arkasına girerse soluklaşır (`tipCovers`), tavanda koşarken
-  aşağıdadır. Kart varken akış rozeti gizlenir. Kart sözü tek şehre bağlanmaz: aynı mekanik başka şehirde başka nesnedir ("Esnek Dal").
+  aşağıdadır. Kart varken akış rozeti gizlenir. Tabela ya da insan konuşurken kart çekilir (dikeyde tabelanın başlığını örtüyordu); boss uyanınca
+  yoldan kalan kart kapanır, boss'un hamle kartı beklemez. Kart sözü tek şehre bağlanmaz: aynı mekanik başka şehirde başka nesnedir ("Esnek Dal").
 - **Bayrak sözü yerinde ve bir kez (23 Aralık 2026).** `flagMoment` şehrin cümlelerini bayraklara parça sırasıyla yayar; aradaki bayrak yalnız
   "Checkpoint" der. Cümleleri parça sırasıyla yaz; yeni liste ya da `index % uzunluk` kullanma, söz başka semtte yinelenir.
 - **Dans tuşu (23 Aralık 2026, kullanıcı).** HUD'da küçük düğme, klavyede B: yalnız yerde dururken başlar, her basışta başka dans, dans müziği
