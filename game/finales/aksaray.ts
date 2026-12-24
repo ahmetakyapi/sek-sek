@@ -12,15 +12,15 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 50,
   hints: [
-    'Aşıklı Höyük: burada sokak yok, evlere damdan girilir. Çatlak kapağa bas, eve düş; içeride halata zıpla, tırman ve öbür dama çık.',
+    'Aşıklı Höyük: burada evlere kapıdan değil, damdan girilir. Çatlak kapağa bas, eve düş; içeride halata zıpla, tırman ve öbür dama çık.',
     'Plakaya her basış bütün tahta kapakları ve kerpiç bölmeleri birden değiştirir. Bölme yolunu keserse bas; kapak kapanırsa ilerideki plakaya bas.',
   ],
   hintsEn: [
-    'Aşıklı Höyük: there are no streets here, you enter houses through the roof. Step on the cracked hatch and drop in; inside, jump to the rope, climb it and come out on the next roof.',
+    'Aşıklı Höyük: you enter the houses here through the roof, not through a door. Step on the cracked hatch and drop in; inside, jump to the rope, climb it and come out on the next roof.',
     'Every step on a plate swaps all the wooden hatches and mud-brick walls at once. If a wall blocks you, press; if a hatch closes, press the plate further on.',
   ],
-  npcs: [{ name: 'Höyük Kazıcısı Feyyaz Hoca', look: 'amca', text: 'On bin yıl önce burada komşular damdan dama yürürdü evladım, kapı yerine tavanda delik. Üçüncü evin duvarında eski bir ocak nişi var; basamakları plakaya basınca kayboluyor. Önce yukarı bak, sonra bas.' }],
-  npcsEn: [{ name: 'Feyyaz Hoca the Mound Excavator', text: 'Ten thousand years ago neighbours walked here from roof to roof, my child, with a hole in the ceiling instead of a door. In the wall of the third house there is an old hearth niche; its steps vanish once you press the plate. Look up first, then press.' }],
+  npcs: [{ name: 'Höyük Kazıcısı Feyyaz Hoca', look: 'eo3HcMg', text: 'On bin yıl önce burada komşular damdan dama yürürdü evladım, kapı yerine tavanda delik. Üçüncü evin duvarında eski bir ocak nişi var; basamakları plakaya basınca kayboluyor. Önce yukarı bak, sonra bas.' }],
+  npcsEn: [{ name: 'Professor Feyyaz the Mound Excavator', text: 'Ten thousand years ago neighbours walked here from roof to roof, my child, with a hole in the ceiling instead of a door. In the wall of the third house there is an old hearth niche; its steps vanish once you press the plate. Look up first, then press.' }],
   chunks: [
     [
       '                      ##           ##             ##              ',

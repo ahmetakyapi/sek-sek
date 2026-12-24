@@ -180,3 +180,17 @@ describe('doğa sesi yatağı', () => {
     expect(MENU_BED.birds).toBeGreaterThan(0)
   })
 })
+
+describe('efekt perdeleri', () => {
+  it('her şehrin çanı müziğin tonunda kalır ve basamakları artar', async () => {
+    const { SCALES, effectScale } = await import('../game/music')
+    for (const city of Object.keys(SCALES) as (keyof typeof SCALES)[]) {
+      const sc = effectScale(city)
+      for (const m of sc) expect(D_HICAZ.has(m % 12), `${city} ${m}`).toBe(true)
+      for (let i = 1; i < 7; i++) expect(sc[i], `${city} ${sc}`).toBeGreaterThan(sc[i - 1])
+      if (SCALES[city].steps[6] < 12) expect(sc[6], `${city} ${sc}`).toBeLessThan(sc[0] + 12)
+      // şehrin karakteri kaybolmaz: hiçbir perde iki yarım sesten çok kaymaz
+      sc.forEach((m, i) => expect(Math.abs(m - SCALES[city].root - SCALES[city].steps[i]), `${city} ${sc}`).toBeLessThanOrEqual(2))
+    }
+  })
+})

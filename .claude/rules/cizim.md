@@ -459,3 +459,10 @@ betiksiz çalışsın diye hazır dosyaya gider: `public/portreler/buyuk/<yolcu>
 - **`colourBatch` sırası (terrainDraw.ts):** renkler ilk kullanım sırasıyla doldurulur; zemin rengini desenden önce adlandır (`under(...)`), yoksa desen hücreden hücreye kaybolur.
 - **Forma (`sporDraw.ts` `CITY_KIT`):** spor sınavının rengi şehrin kimliğindense buraya yazılır (Los Angeles mor-altın); öbürleri addan seçilir.
 - **Boş önizleme karesi:** başka bir ajan dosya kaydederken geliştirme sunucusu sayfayı yeniler ve tuval 300 px'e döner. Şehirde hata aramadan önce kareyi yeniden çek.
+
+## Şehir insanları (24 Aralık 2026)
+
+- Kişinin `look` alanı bir görünüş kodudur (`game/folk.ts`): cins `k|e`, yaş `g|o|y`, ten `1-6`, iş harfi, saç, giysi rengi, ekler. Eski sekiz kalıp
+  (`amca`, `teyze`…) yalnız düzenleyicide yapılan haritalarındır.
+- Ad, iş ve ülke çizimle uyuşur. Beyaz külah yalnız mutfakta çalışana; ulusal kostüm yalnız işinde ya da gündelik hayatta gerçekten giyene.
+- Yan yana iki kişinin giysi rengi ayrı olur. Bakış: `node scripts/art/insanlar.cjs <çıktı.png> <şehir…>`; test `tests/folk.test.ts`.

@@ -2461,7 +2461,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   )
 
   const keysCard = showKeys && (
-    <div className="fixed inset-0 z-40 grid place-items-center bg-ink/75 p-3" onClick={() => setShowKeys(false)}>
+    <div className="safe-veil fixed inset-0 z-40 grid place-items-center bg-ink/75 [--gap:12px]" onClick={() => setShowKeys(false)}>
       <section
         role="dialog"
         aria-modal="true"

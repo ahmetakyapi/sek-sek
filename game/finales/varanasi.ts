@@ -11,8 +11,8 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Akşam Havası: gat basamaklarının üstünde kandillerin ısıttığı hava kabarıyor. Havaya gir, yükselirsin; tepede yana adım at. Yüksek taşta tepeye bak: nazar boncuğu bir yukarıda.'],
   hintsEn: ['Evening Air: the air warmed by the lamps rises above the ghat steps. Step into it and you float up; at the top step sideways. On the high stone, look up: the evil eye bead waits one ledge higher.'],
-  npcs: [{ name: 'Çaycı Gulab', look: 'amca', text: 'Akşam olunca kandiller yanar, hava ısınıp yükselir; uçurtmalar da buna binerek çıkar. Yükselen havaya gir, tepesinde yana çık. Yüksek taşa varınca başını kaldır: boncuk bir kat yukarıda, küçük bir çıkıntıda.' }],
-  npcsEn: [{ name: 'Gulab the Tea Seller', text: 'When evening comes the lamps are lit and the air warms and rises; the kites ride it up. Step into the rising air and leave it sideways at the top. On the high stone lift your head: the bead is one level higher, on a small ledge.' }],
+  npcs: [{ name: 'Çaycı Gulab', look: 'ey4egBm', text: 'Çayımı sütlü yapar, toprak bardakta veririm; yanında da sıcak kachori böreği. Kandiller yanınca hava ısınıp yükselir, uçurtmalar da buna binerek çıkar. Yüksek taşa varınca başını kaldır: boncuk bir kat yukarıda, küçük bir çıkıntıda.' }],
+  npcsEn: [{ name: 'Gulab the Tea Seller', text: 'I make my tea with milk and pour it in clay cups, with a hot kachori on the side. When the lamps are lit the air warms and rises, and the kites ride it up. On the high stone lift your head: the bead is one level higher, on a small ledge.' }],
   chunks: [
     [
       '                               VV                             ',

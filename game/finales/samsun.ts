@@ -25,8 +25,8 @@ export const prelude: Prelude = {
     'This valve opens the blue hatch and brings the red bridge. If you fall from the bridge, climb the blue steps in the well to the far side.',
     'The pistons: as one sinks, the other rises. Jump from the blinking piston to the other one; below lies the spiked crankcase.',
   ],
-  npcs: [{ name: 'Çarkçıbaşı İlhami', look: 'amca', text: 'Bu makineyi yüz yıldır kimse kurcalamadı, ben hariç! Vanalar sırayla çevrilir: her basış bir kapağı açar, ötekini kapar. Köprüyü geçip vanaya basınca bir de arkana bak; tavanın dibinde bir göz parlıyor.' }],
-  npcsEn: [{ name: 'İlhami the Chief Engineer', text: 'Nobody has tinkered with this engine for a hundred years, except me! The valves turn in order: every press opens one hatch and closes the other. Once you cross the bridge and step on the valve, look behind you; an eye glints up under the ceiling.' }],
+  npcs: [{ name: 'Çarkçıbaşı İlhami', look: 'eo3csPt', text: 'Bu makineye benden başka kimse el sürmez! Vanalar sırayla çevrilir: her basış bir kapağı açar, ötekini kapar. Köprüyü geçip vanaya basınca bir de arkana bak; tavanın dibinde bir göz parlıyor.' }],
+  npcsEn: [{ name: 'İlhami the Chief Engineer', text: 'Nobody lays a hand on this engine except me! The valves turn in order: every press opens one hatch and closes the other. Once you cross the bridge and step on the valve, look behind you; an eye glints up under the ceiling.' }],
   chunks: [
     [
       '####################################################################    ',

@@ -258,9 +258,10 @@ export function springRamp(cur: number, vel: number, from: number, to: number, d
  * Dalga 4-8 Hz'de (eskiden 13-24, sonra 7-13 Hz: göz yoran vızıltı). Küçük sarsıntılar karesiyle küçülür (2'nin altı belli belirsiz),
  * büyükler (ölüm, boss) aynı güçte kalır: her düğmede, her inişte ekran titremez.
  */
-export function shakeOffset(t: number, amp: number): [number, number] {
+export function shakeOffset(t: number, amp: number, gain = 1): [number, number] {
   if (amp <= 0) return [0, 0]
-  const a = amp * Math.min(1, amp / 3) * 0.45
+  // kısma (`gain`) eşikten sonra: önce uygulanınca ölüm bile "küçük" sayılıyor, ayar açıkken de sarsıntı görünmüyordu
+  const a = amp * Math.min(1, amp / 3) * 0.45 * gain
   // 21 Aralık 2026 (kullanıcı: "sarsılma efektlerini düzelt"): 7-13 Hz hâlâ titreşim gibiydi; 4-8 Hz, dikey yarım güçte
   // (yatay sallantı göz yormaz, dikey zıplama ekranı sarsar gibi durur)
   const x = Math.sin(t * 27) * 0.6 + Math.sin(t * 47 + 1.7) * 0.4

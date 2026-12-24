@@ -18,7 +18,7 @@ export const prelude: Prelude = {
     'Step on the plate: the red stones become a bridge and the blue gate opens. Step again and everything goes back.',
     'The gate is open, so keep it that way: do not step on the second plate, jump over it. If you did, step on it once more.',
   ],
-  npcs: [{ name: 'Kazı Başkanı Eyüp', look: 'zanaatkar', text: 'Bu taşlar piramitlerden binlerce yıl eski; daha çanak çömlek yokken dikilmiş. Sandığımız ağırdır ama yürürsen kayar. Onu taşa itmeden önce bir de geriye, suyun kıyısına it derim: üstüne çık, yukarı bak. Suya düşerse korkma, yerine döner.' }],
+  npcs: [{ name: 'Kazı Başkanı Eyüp', look: 'eo3vcTg', text: 'Bu taşlar piramitlerden binlerce yıl eski; daha çanak çömlek yokken dikilmiş. Sandığımız ağırdır ama yürürsen kayar. Onu taşa itmeden önce bir de geriye, suyun kıyısına it derim: üstüne çık, yukarı bak. Suya düşerse korkma, yerine döner.' }],
   npcsEn: [{ name: 'Eyüp the Dig Director', text: 'These stones are thousands of years older than the pyramids; they were raised before there was any pottery. Our crate is heavy, but walk into it and it slides. Before you push it to the stone, push it back to the water’s edge first: climb on it and look up. If it falls in the water, never mind, it comes back to its place.' }],
   chunks: [
     [

@@ -13,7 +13,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Mağara Rehberi Levent',
-      look: 'amca',
+      look: 'eo2CcKt',
       text: 'Dupnisa’nın iki katı var: altta göl, üstte kuru galeriler. Lambayı yakınca kuru kata basamak çıkar. İkinci anahtara koşmadan önce yukarı bak; galerinin ucunda bir göz parlıyor.',
     },
   ],

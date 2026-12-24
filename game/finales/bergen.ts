@@ -10,7 +10,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Troll Kapıları: duvar gökyüzüne dek çıkar, geçmenin yolu kapılardan. Aynı renkli iki kapı kardeştir: birine gir, öbüründen çık. Odada fazladan bir kapı daha var: merak edeni ödüllendirir.'],
   hintsEn: ['The Troll Doors: the wall rises to the sky, so the doors are the way. Two doors of one colour are twins: step into one and come out of the other. There is one extra door in the room, and it rewards the curious.'],
-  npcs: [{ name: 'Troll Bekçisi Ragna', look: 'teyze', text: 'Fløyen’in trolleri duvarların içinden gezer. Turkuaz kapı seni duvarın ötesine taşır, altın kapı sondaki duvarı geçirir. Odanın ortasında mercan renkli bir kapı daha var: o seni havada duran küçük bir odaya çıkarır, nazar boncuğu orada saklı.' }],
+  npcs: [{ name: 'Troll Bekçisi Ragna', look: 'ko1brT', text: 'Fløyen’in trolleri duvarların içinden gezer. Turkuaz kapı seni duvarın ötesine taşır, altın kapı da sondaki duvardan geçirir. Odanın ortasında mercan renkli bir kapı daha var: o seni havada duran küçük bir odaya çıkarır, nazar boncuğu orada saklı.' }],
   npcsEn: [{ name: 'Troll Keeper Ragna', text: 'The trolls of Fløyen walk through the walls. The turquoise door carries you past the wall, the golden door past the last one. In the middle of the room there is one more door, a coral one: it takes you to a small room hanging in the air, and the evil eye bead hides there.' }],
   chunks: [
     [

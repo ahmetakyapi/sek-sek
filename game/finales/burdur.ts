@@ -15,14 +15,14 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Arkeolog Mukaddes Hanım',
-      look: 'teyze',
-      text: 'Bu çeşmeyi taş taş yerine koyduk, suyu iki bin yıl sonra yeniden aktı. Kanallar sırayla açılır. İkinci plakaya koşmadan önce kanalın üstüne bir bak: sütunların altında bir göz parlıyor.',
+      look: 'ky2HgNg',
+      text: 'Bu çeşmeyi taş taş yerine koyduk, suyu yüzyıllar sonra yeniden aktı. Kanallar sırayla açılır. İkinci plakaya koşmadan önce kanalın üstüne bir bak: sütunların altında bir göz parlıyor.',
     },
   ],
   npcsEn: [
     {
-      name: 'Mukaddes Hanım the Archaeologist',
-      text: 'We set this fountain back stone by stone, and after two thousand years its water flows again. The channels open one by one. Before you rush to the second plate, look above the channel: an eye is shining under the columns.',
+      name: 'Mukaddes the Archaeologist',
+      text: 'We set this fountain back stone by stone, and after many centuries its water flows again. The channels open one by one. Before you rush to the second plate, look above the channel: an eye is shining under the columns.',
     },
   ],
   chunks: [

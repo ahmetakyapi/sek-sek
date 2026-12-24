@@ -382,6 +382,21 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
                   </button>
                 ))}
               </div>
+              {/* yatay telefonda iki şerit yan yana sığmaz: aynı iki seçim defter kutusunun yanında açılır liste olur */}
+              <select className="pf-book pf-pick" value={filter} aria-label={t('Süz')} onChange={(e) => setFilter(e.target.value as Filter)}>
+                {filters.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label} {counts[k]}
+                  </option>
+                ))}
+              </select>
+              <select className="pf-book pf-pick" value={sort} aria-label={t('Sırala')} onChange={(e) => setSortBy(e.target.value as Sort)}>
+                {sorts.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </div>
           )}
         </div>

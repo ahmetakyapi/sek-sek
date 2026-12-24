@@ -21,7 +21,7 @@ export const prelude: Prelude = {
     'The channel carved into the rock. Step on a plate: the orange gates open and the blue gates close. One plate turns them all at once; step again and they swap back.',
     'The plate for this orange gate is on its far side, at the bottom of the well. Go round by the gallery and drop in. The same press lifts the orange stone up in the gallery too: think first, then jump.',
   ],
-  npcs: [{ name: 'Savakçı İlyas Dayı', look: 'amca', text: 'Ferhat bu kanalı Şirin’e kavuşmak için kayaya oymuş derler evlat; suyu şehre o getirecekmiş. Savakçının hüneri kapağı açmak değil, hangisini arkasından kapatacağını bilmektir. Yukarıdaki ambar ağzı açılınca hemen inme: ağzın ötesinde, galerinin ucunda bir şey parlar.' }],
+  npcs: [{ name: 'Savakçı İlyas Dayı', look: 'eo3vcBm', text: 'Ferhat bu kanalı Şirin’e kavuşmak için kayaya oymuş derler evlat; suyu şehre o getirecekmiş. Savakçının hüneri kapağı açmak değil, hangisini arkasından kapatacağını bilmektir. Yukarıdaki ambar ağzı açılınca hemen inme: ağzın ötesinde, galerinin ucunda bir şey parlar.' }],
   npcsEn: [{ name: 'Uncle İlyas the Sluice Keeper', text: 'They say Ferhat carved this channel through the rock to win Şirin, my child; he was to bring water to the city. A sluice keeper’s skill is not opening a gate, but knowing which one to close behind him. When the hatch up in the gallery opens, do not drop in at once: past its mouth, at the end of the gallery, something shines.' }],
   chunks: [
     [

@@ -9,13 +9,13 @@ export const STORY_MEKSIKO: Record<string, Talk> = {
       [['Kanatlı jaguar uçabiliyor mu?', 'Can a winged jaguar fly?'], ['Gece tezgâhtan kaçıyorsa uçuyordur! Sabah hep bir yerinde toz buluyorum.', 'If it escapes from the stall at night, it must! Every morning I find dust on it somewhere.']],
       [['Bu işi size kim öğretti?', 'Who taught you this work?'], ['Babam; o da bu meydanda Ölüler Günü için kâğıt iskelet yapardı. Ellerimiz aynı, düşlerimiz başka.', 'My father; he used to make paper skeletons for the Day of the Dead on this square. Our hands are the same, our dreams different.']],
     ],
-    [['Chuy’nin sözü', 'Chuy’s saying'], ['Düşlediğini boya; renk korkağa yakışmaz.', 'Paint what you dream; colour doesn’t suit the timid.']],
+    [['Chuy’un sözü', 'Chuy’s saying'], ['Düşlediğini boya; renk korkağa yakışmaz.', 'Paint what you dream; colour doesn’t suit the timid.']],
   ),
   'Guadalupe Teyze': talk(
-    ['Ben Guadalupe. Her sabah Zócalo’nun kenarında tamale satarım; bayrağın göndere çekilişini kırk yıldır seyrederim.', 'I’m Guadalupe. Every morning I sell tamales at the edge of the Zócalo; for forty years I’ve watched the flag being raised.'],
+    ['Ben Guadalupe. Her sabah Zócalo’nun kenarında tamal satarım; bayrağın göndere çekilişini kırk yıldır seyrederim.', 'I’m Guadalupe. Every morning I sell tamales at the edge of the Zócalo; for forty years I’ve watched the flag being raised.'],
     [
-      [['Şehir gerçekten bir gölün üstünde mi?', 'Is the city really on top of a lake?'], ['Öyle! Aztekler Texcoco Gölü’nün adasına kurdu; göl kurudu ama şehir hâlâ yavaş yavaş çöker, kiliseler bile eğiktir.', 'It is! The Aztecs built it on an island in Lake Texcoco; the lake dried up, but the city still sinks little by little, and even the churches lean.']],
-      [['Tamaleyi mısır yaprağıyla mı yiyoruz?', 'Do we eat the tamale with the corn husk?'], ['Yaprağı yiyeni bir kez gördüm, bütün meydan güldü! Yaprağı aç, içini ye.', 'I saw someone eat the husk once, and the whole square laughed! Open the husk and eat what’s inside.']],
+      [['Şehir gerçekten bir gölün üstünde mi?', 'Is the city really on top of a lake?'], ['Öyle! Aztekler Texcoco Gölü’nün adasına kurdu; göl kurutuldu ama şehir hâlâ yavaş yavaş çöker, kiliseler bile eğiktir.', 'It is! The Aztecs built it on an island in Lake Texcoco; the lake was drained, but the city still sinks little by little, and even the churches lean.']],
+      [['Tamali mısır yaprağıyla mı yiyoruz?', 'Do we eat the tamale with the corn husk?'], ['Yaprağı yiyeni bir kez gördüm, bütün meydan güldü! Yaprağı aç, içini ye.', 'I saw someone eat the husk once, and the whole square laughed! Open the husk and eat what’s inside.']],
       [['Meydanın en güzel günü hangisi?', 'Which is the square’s best day?'], ['Ölüler Günü: her yer turuncu çiçek, şeker kafatası, mum. Gidenler bir geceliğine eve döner.', 'The Day of the Dead: orange flowers, sugar skulls and candles everywhere. Those who are gone come home for one night.']],
     ],
     [['Guadalupe Teyze’nin öğüdü', 'Aunt Guadalupe’s advice'], ['Eski taşın üstüne yeni ev kurulur; ama temeli unutan yıkılır.', 'A new house is built on old stones; but whoever forgets the foundations falls.']],

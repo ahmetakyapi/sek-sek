@@ -7,9 +7,9 @@ export const STORY_HANOI: Record<string, Talk> = {
     [
       [['Yumurtalı kahve nasıl yapılır?', 'How is egg coffee made?'], ['Yumurta sarısı şekerle köpük olana dek çırpılır, sıcak kahvenin üstüne kaşıkla konur. Tadı tiramisuya benzer ama sıcak içilir. Süt kıt olunca yumurtayla yapmayı akıl ettiler.', 'The yolk is whipped with sugar until foamy and spooned over hot coffee. It tastes a little like tiramisu, but you drink it warm. When milk was scarce someone thought of using egg.']],
       [['Fincanları neden yola düşürdün?', 'Why did you drop the cups along the road?'], ['Düşürmedim, motosikletler arasında taşırken bacaların tepesine bıraktım; ellerim doluydu. Çıkan içer, çıkamayan koklar.', 'I didn’t drop them, I set them on top of the shafts while carrying them between mopeds; my hands were full. Whoever climbs drinks, whoever can’t just smells.']],
-      [['Motosikletler neden hiç durmaz?', 'Why do the mopeds never stop?'], ['Durmazlar ama çarpışmazlar da: akış bir nehir gibidir, sen de akışa uyarsın. Karşıdan karşıya geçerken ani durma, yavaş ve düzenli yürü.', 'They never stop, but they never collide either: the stream is like a river and you join its flow. Crossing the street, don’t stop suddenly: walk slow and steady.']],
+      [['Motosikletler neden hiç durmaz?', 'Why do the mopeds never stop?'], ['Sokaklar dar, şehir kalabalık: akış bir nehir gibidir, herkes birbirini kollar. Karşıya bir büyüğünle geç; ani durma, yavaş ve düzenli yürü.', 'The streets are narrow and the city is busy: the stream is like a river and everyone watches out for everyone else. Cross with a grown-up: don’t stop suddenly, walk slow and steady.']],
     ],
-    [['Tuấn’ın sözü', 'Tuấn’s saying'], ['Köpük bir kere çırpılır, ama sıcakken yenir: iş de zamanında.', 'The foam is whipped once, but eaten while hot: a job too has its moment.']],
+    [['Tuấn’ın sözü', 'Tuấn’s saying'], ['Köpük bir kere çırpılır ama sıcakken yenir: her işin bir vakti var.', 'The foam is whipped once, but eaten while hot: a job too has its moment.']],
   ),
   'Çay Teyze Hạnh': talk(
     ['Ben Hạnh. Tren Sokağı’nda otuz yıldır eşiğe çay koyarım; trenin saatini ezbere bilirim.', 'I’m Hạnh. I have put tea on the doorstep of Train Street for thirty years; I know the train’s hours by heart.'],

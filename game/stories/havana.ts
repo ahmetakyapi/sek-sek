@@ -12,7 +12,7 @@ export const STORY_HAVANA: Record<string, Talk> = {
     [['Yoel’in sözü', 'Yoel’s saying'], ['Ritmi kaçıran üzülmez; bir sonraki vuruşu bekler.', 'Whoever misses the beat doesn’t fret; they wait for the next one.']],
   ),
   'Caridad Teyze': talk(
-    ['Ben Caridad. Balkonumdan bütün sokağı görürüm; aşağı bir şey sarkıtacaksan sepetimi iple indiririm.', 'I’m Caridad. From my balcony I can see the whole street; if I need something from below, I lower my basket on a rope.'],
+    ['Ben Caridad. Balkonumdan bütün sokağı görürüm; aşağıdan bir şey alacaksam sepetimi iple sarkıtırım.', 'I’m Caridad. From my balcony I can see the whole street; if I need something from below, I lower my basket on a rope.'],
     [
       [['Sepetle ne alıyorsunuz?', 'What do you buy with the basket?'], ['Ekmek, gazete, bazen de komşunun yolladığı bir tabak yemek. Merdiven inmeye gerek yok!', 'Bread, the newspaper, and sometimes a plate of food the neighbour sends up. No need to go down the stairs!']],
       [['Sepete hiç kedi bindi mi?', 'Has a cat ever ridden in the basket?'], ['Bir kez! Sokağın kedisi ekmeğin yanına kıvrılmış, yukarı kadar keyifle geldi.', 'Once! The street cat curled up next to the bread and rode all the way up in style.']],

@@ -20,7 +20,7 @@ export const prelude: Prelude = {
     'The roof of Notre-Dame. Every time the bell strikes, the lead planks come or go: cross while the plank is there. If you fall into the gutter, walk out along the bottom.',
     'The flying buttresses: two sets of planks, one comes as the other goes. Jump from the blinking plank to the other one and catch your breath on the stone buttress in the middle; below lies a spiked courtyard.',
   ],
-  npcs: [{ name: 'Zangoç Solène', look: 'teyze', text: 'Bu çanları kırk yıldır ben çalarım. Her vuruşta çatının kalasları el değiştirir: kulağın çanda olsun, gözün kalasta. Kulenin kapısından geçmeden başını kaldır; kurşun saçağın üstünde karanlık bir oyuk var, eskiler oraya bir göz saklamış.' }],
+  npcs: [{ name: 'Zangoç Solène', look: 'ko5bsH', text: 'Bu çanları kırk yıldır ben çalarım. Her vuruşta çatının kalasları el değiştirir: kulağın çanda olsun, gözün kalasta. Kulenin kapısından geçmeden başını kaldır; kurşun saçağın üstünde karanlık bir oyuk var, eskiler oraya bir göz saklamış.' }],
   npcsEn: [{ name: 'Solène the Bell Ringer', text: 'I have rung these bells for forty years. With every stroke the roof planks change hands: keep your ear on the bell and your eye on the plank. Before you pass under the tower door, look up; above the lead eaves there is a dark hollow where the old folk hid an eye.' }],
   chunks: [
     [

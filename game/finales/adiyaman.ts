@@ -11,7 +11,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Arsameia’nın tüneli: her plaka iki renk taşı yer değiştirir. Önce ilerideki kapıya bak; açıksa plakanın üstünden atla.'],
   hintsEn: ['The tunnel of Arsameia: every plate swaps the two colours of stone. Look at the door ahead first; if it is open, hop over the plate.'],
-  npcs: [{ name: 'Çoban Yasin', look: 'coban', text: 'Arsameia’da Herakles kralla tokalaşır, taşa öyle kazınmış! Kabartmanın altından tünel iner. Dibine inince hemen koşma, arkana dön: karanlıkta bir göz parlıyor.' }],
+  npcs: [{ name: 'Çoban Yasin', look: 'eg4nsO', text: 'Arsameia’da Herakles kralla tokalaşır, taşa öyle kazınmış! Kabartmanın altından tünel iner. Dibine inince hemen koşma, arkana dön: karanlıkta bir göz parlıyor.' }],
   npcsEn: [{ name: 'Yasin the Shepherd', text: 'At Arsameia Heracles shakes hands with the king, carved that way in the stone! A tunnel runs down beneath the relief. When you reach the bottom, don’t rush off; turn around: an eye glints in the dark.' }],
   chunks: [
     [

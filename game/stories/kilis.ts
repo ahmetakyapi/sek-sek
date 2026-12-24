@@ -9,7 +9,7 @@ export const STORY_KILIS: Record<string, Talk> = {
       [['Tepsiler karışınca kime ne düşüyor?', 'When the trays get mixed up, who gets what?'], ['Karışmaz! Her tepsinin kenarına hamurdan bir işaret yaparım. Bir kere bir komşu öbürünün tavasını yedi, ertesi hafta iki tepsi getirdi, ödeşti.', 'They never get mixed! I mark the rim of each tray with a bit of dough. Once a neighbour ate the other’s tava; the next week he brought two trays and they were even.']],
       [['Fırını kaç yıldır yakıyorsunuz?', 'How many years have you kept the oven burning?'], ['Babam yakardı, ben de on dört yaşında küreği elime aldım. Fırının taşı benden yaşlı; ben ona bakarım, o da bana ekmek verir.', 'My father kept it, and I took up the peel at fourteen. The oven stone is older than me; I look after it, and it gives me bread.']],
     ],
-    [['Tavacının Sözü', 'The Tava Maker’s Saying'], ['Yaz bakalım: “Ateşi acele eden yemeği yakar, misafiri bekleten sofrayı soğutur.” Yolun sıcak olsun.', 'Write this down: “Whoever rushes the fire burns the food; whoever keeps the guest waiting lets the table go cold.” May your road stay warm.']],
+    [['Tavacının Sözü', 'The Tava Maker’s Saying'], ['Yaz bakalım: “Ateşi aceleye getiren yemeği yakar, misafiri bekleten sofrayı soğutur.” Yolun sıcak olsun.', 'Write this down: “Whoever rushes the fire burns the food; whoever keeps the guest waiting lets the table go cold.” May your road stay warm.']],
   ),
   'Zeytinci Galip': talk(
     ['Hoş geldin! Gölgeme otur biraz. Bu ağaçların kimi dedemin dedesinden kalma, hâlâ meyve verir.', 'Welcome! Sit in my shade a while. Some of these trees were left by my grandfather’s grandfather, and they still bear fruit.'],

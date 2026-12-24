@@ -18,10 +18,10 @@ export const prelude: Prelude = {
     'Bu turuncu kapının plakası yukarıda, mavi perdenin ardında. Basınca perde arkandan kapanır: aşağı inmenin yolu çatlak döşeme.',
   ],
   hintsEn: [
-    'İshak Paşa Palace: the orange doors belong to the selamlık, the blue ones to the harem. Step on a plate: one opens, the other shuts. Climb the rope to the upper floor.',
+    'İshak Pasha Palace: the orange doors belong to the selamlık, the blue ones to the harem. Step on a plate: one opens, the other shuts. Climb the rope to the upper floor.',
     'This orange door’s plate is upstairs, past the blue curtain. Once you press it, the curtain shuts behind you: the way down is the cracked floor.',
   ],
-  npcs: [{ name: 'Saray Kâhyası Ferzende', look: 'amca', text: 'Sarayın selamlığına konuk girer, haremine aile; iki kanadın kapısı bir arada açılmaz. Yukarıdaki galeriye çıkınca hemen plakaya koşma: sol uçta, turuncu perdenin ardında bir nazar boncuğu asılıdır.' }],
+  npcs: [{ name: 'Saray Kâhyası Ferzende', look: 'eo4tsBm', text: 'Sarayın selamlığına konuk girer, haremine aile; iki kanadın kapısı bir arada açılmaz. Yukarıdaki galeriye çıkınca hemen plakaya koşma: sol uçta, turuncu perdenin ardında bir nazar boncuğu asılıdır.' }],
   npcsEn: [{ name: 'Ferzende the Palace Steward', text: 'Guests enter the selamlık, the family the harem; the doors of the two wings never stand open together. When you climb to the gallery, don’t rush to the plate: at its left end, behind the orange curtain, hangs an evil eye bead.' }],
   chunks: [
     [

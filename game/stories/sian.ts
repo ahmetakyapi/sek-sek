@@ -12,7 +12,7 @@ export const STORY_SIAN: Record<string, Talk> = {
     [['Weiguo’nun tarifi', 'Weiguo’s recipe'], ['Ekmek çıtırdamıyorsa bekle. Ses gelmeden kapı da açılmaz, sofra da.', 'If the bread doesn’t crackle, wait. Neither a gate nor a table opens before the sound comes.']],
   ),
   'Pusulacı Meilin': talk(
-    ['Ben Meilin. İğneyi yön taşına sürer, suya bırakırım; o da utanmadan hep aynı yere bakar.', 'I’m Meilin. I rub a needle on lodestone and lay it on water, and it stares at the same spot without a blush.'],
+    ['Ben Meilin. İğneyi mıknatıs taşına sürer, suya bırakırım; o da utanmadan hep aynı yere bakar.', 'I’m Meilin. I rub a needle on lodestone and lay it on water, and it stares at the same spot without a blush.'],
     [
       [['Eski pusulalar neye benzerdi?', 'What did old compasses look like?'], ['Bir kaşığa benzediği anlatılır; düz bir tabağın üstünde döner, sapı güneyi gösterirmiş. Biz bugün de iğneye “güneyi gösteren” deriz.', 'They say they looked like a spoon that turned on a smooth plate, its handle pointing south. We still call the needle “the one that points south”.']],
       [['Kaybolan müşteriniz oldu mu?', 'Have you ever lost a customer?'], ['Biri pusulayı alıp dükkândan çıktı, on dakika sonra geri geldi. “Bozuk bu,” dedi, “beni yine buraya getirdi.” Çay koydum.', 'One bought a compass, walked out and was back in ten minutes. “It’s broken,” he said, “it brought me here again.” I poured him tea.']],

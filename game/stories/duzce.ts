@@ -3,7 +3,7 @@ import { talk, type Talk } from './types'
 /** Düzce: ilk iki şehir insanının Hikâye Gezisi konuşması (adlar levels.ts ile aynı). */
 export const STORY_DUZCE: Record<string, Talk> = {
   'Mısır Ekmekçisi Gaye Usta': talk(
-    ['Hoş geldin {rol}! Fırınım sabahın köründe yanar; mısır ununu yoğurur, kara lahana yaprağına serip taşın üstünde pişiririm.', 'Welcome, {rol}! My oven is lit at the crack of dawn; I knead corn flour, spread it on a collard leaf and bake it on the stone.'],
+    ['Hoş geldin {rol}! Fırınım sabahın köründe yanar; mısır ununu yoğurur, kara lahana yaprağına serip taşın üstünde pişiririm.', 'Welcome, {rol}! My oven is lit at the crack of dawn; I knead maize-flour dough, spread it on a collard leaf and bake it on the stone.'],
     [
       [['Ekmeği neden yaprağın üstünde pişiriyorsunuz?', 'Why do you bake the bread on a leaf?'], ['Yaprak hamuru taştan ayırır, alt yüzü yanmaz. Pişince yaprak ekmeğe hafif bir koku bırakır; kimi soyar, kimi yaprağıyla yer.', 'The leaf keeps the dough off the stone so the bottom doesn’t burn. Once baked it leaves a light aroma on the bread; some peel it off, some eat it leaf and all.']],
       [['Mısır ekmeği bayatlarsa ne olur?', 'What happens when cornbread goes stale?'], ['Bizim evde bayatlamaya vakit bulamaz ki! Kalırsa ufalayıp sütün içine doğrarız; çocuklar ona tatlı der, ben ona akıllılık derim.', 'In our house it never gets the chance to go stale! If any is left, we crumble it into milk; the children call it dessert, I call it good sense.']],

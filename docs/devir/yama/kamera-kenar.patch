@@ -1,0 +1,25 @@
+--- a/game/camera.ts
++++ b/game/camera.ts
+@@ -317,7 +317,9 @@
+   // upward dash that comes back to the same ledge must not slide the frame towards the ground
+   const fallBelow = floorY === undefined ? 1 : Math.max(0, Math.min(1, (p.y + p.h - floorY) / (2 * T)))
+   const falling = p.vy > 0 && !p.grounded ? p.vy * 0.12 * fallBelow : 0
+-  return Math.min(vh * 0.25, Math.max(ahead, falling))
++  // kenarda durup bekleyince (peek ~1, ~0,7 sn) sınır açılır: derin çukurun dibi ya da ineceği yer görünür
++  const open = Math.max(0, Math.min(1, (k - 0.8) / 0.18))
++  return Math.min(vh * (0.25 + 0.22 * open), Math.max(ahead, falling))
+ }
+ 
+ /**
+@@ -754,7 +756,10 @@
+   // İkinci tur: zıplayış basılan yüksekliğe (ya da yukarıya) inecekse üst bant gevşer: kadraj zıplayışın tepesine gidip geri
+   // dönmez (masaüstünde dikey yön değişimlerinin çoğu havadaydı). Karakter yine ekranın üst %10'unun altında kalır
+   const loose = cam?.loose ?? looseWant(w, anchor, cam?.fromGround)
+-  const top = p.inv ? 0.16 : Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
++  const top0 = p.inv ? 0.16 : Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
++  // kenarda durup aşağı bakarken üst bant da açılır (yolcu göstergenin altında kalır)
++  const open = p.grounded && !p.inv ? Math.max(0, Math.min(1, ((cam?.look ?? 0) / vh - 0.2) / 0.1)) : 0
++  const top = top0 + (Math.min(top0, 0.2) - top0) * open
+   const maxTy = pc - vh * (top + (0.1 - top) * loose)
+   const raw = ty
+   ty = Math.max(minTy, Math.min(maxTy, ty))

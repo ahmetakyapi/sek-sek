@@ -19,8 +19,8 @@ export const prelude: Prelude = {
     'This plate opens the red corner but shuts the blue door below. Jump over it, or press it again on your way back!',
     'If the blue door is closed, press the plate in the upper room once more: climb back up the shaft.',
   ],
-  npcs: [{ name: 'Sabuncu Şemun', look: 'amca', text: 'Abbaralar yazın serin, kışın kuytudur; komşu komşunun evinin altından geçer, kimse gücenmez. Bıttım sabunum gibi sabırlı ol: her plakaya basılmaz, bazısının üstünden atlanır.' }],
-  npcsEn: [{ name: 'Şemun the Soap Maker', text: 'The abbaras are cool in summer and sheltered in winter; neighbours pass beneath each other’s houses and nobody minds. Be patient like my pistachio soap: not every plate is for pressing, some are for jumping over.' }],
+  npcs: [{ name: 'Sabuncu Şemun', look: 'eo3esT', text: 'Abbaralar yazın serin, kışın kuytudur; komşu komşunun evinin altından geçer, kimse gücenmez. Bıttım sabunum gibi sabırlı ol: her plakaya basılmaz, bazısının üstünden atlanır.' }],
+  npcsEn: [{ name: 'Şemun the Soap Maker', text: 'The abbaras are cool in summer and sheltered in winter; neighbours pass beneath each other’s houses and nobody minds. Be patient like my wild pistachio soap: not every plate is for pressing, some are for jumping over.' }],
   chunks: [
     [
       '        #                                               ',

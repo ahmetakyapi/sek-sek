@@ -1,6 +1,6 @@
 ---
 name: ekran-turu
-description: Sek-Sek menülerini, mobil dokunmatik oynanışı ve masaüstü klavye akışını altı boyutta, TR ve EN denetler (`scripts/audit-menus.cjs`). Tasarım, metin, animasyon, yerleşim, mağaza, mod ya da oyun göstergesi değiştiğinde ve "telefonda nasıl duruyor", "menüyü kontrol et", "taşma var mı", "ekranları tara" dendiğinde kullan.
+description: Sek-Sek menülerini, mobil dokunmatik oynanışı ve masaüstü klavye akışını yedi boyutta, TR ve EN denetler (`scripts/audit-menus.cjs`). Tasarım, metin, animasyon, yerleşim, mağaza, mod ya da oyun göstergesi değiştiğinde ve "telefonda nasıl duruyor", "menüyü kontrol et", "taşma var mı", "ekranları tara" dendiğinde kullan.
 ---
 
 # Sek-Sek ekran turu
@@ -18,13 +18,15 @@ Ana oturum görsel turu koordine eder. Sunucu, port, ekranlar ve çıktı dizinl
 ```sh
 tur="$(mktemp -d)"
 mkdir -p "$tur/genel" "$tur/telefon"
-PORT=3100 REFLOW=1 SHOT_SIZE=masaustu,dikey,yatay node scripts/audit-menus.cjs --goster "$tur/genel"
-PORT=3100 SIZE=dikey,yatay ONLY='=ana-menu,hesap,=mola,=sehir-karti' node scripts/audit-menus.cjs --goster "$tur/telefon"
+PORT=3100 REFLOW=1 SHOT_SIZE=masaustu,dikey,promax node scripts/audit-menus.cjs --goster "$tur/genel"
+PORT=3100 SIZE=promax,dikey,yatay ONLY='=ana-menu,hesap,=mola,=sehir-karti' node scripts/audit-menus.cjs --goster "$tur/telefon"
 PORT=3100 AUDIT_LANG=en SIZE=dikey node scripts/audit-menus.cjs --goster "$tur/ingilizce"
 ```
 
-3. İlk komut her akışı tek kez açıp altı boyuta getirir. Dokunmatik algısı ve koşullu adımlar başlangıç boyuna göre kurulur. Bu yüzden ikinci komutla telefonu doğrudan aç. `ONLY` virgülle ayrılmış kısmi adları kabul eder. Başına eşittir işareti koyarsan yalnız tam ad eşleşir.
-4. Altı boyut 1280×720, 1512×860, 1440×1040, 1024×640, 390×664 ve 750×342. Çok küçük telefon ve yön değişiminde 320×568 ve 844×390 sınırlarını da değerlendir.
+3. İlk komut her akışı tek kez açıp yedi boyuta getirir. Dokunmatik algısı ve koşullu adımlar başlangıç boyuna göre kurulur. Bu yüzden ikinci komutla telefonu doğrudan aç. `ONLY` virgülle ayrılmış kısmi adları kabul eder. Başına eşittir işareti koyarsan yalnız tam ad eşleşir.
+4. Yedi boyut 1280×720, 1512×860, 1440×1040, 1024×640, 390×664, 750×342 ve `promax` (iPhone 16 Pro Max yatay, 956×440).
+   `promax` çentik ve alt çubuk payını da verir (sol ve sağ 62, alt 21 px; `env(safe-area-inset-*)`): payın altında kalan düğme "çentik ya da alt çubuk altında",
+   kayan alanda sağdan kesilen düğme "sağı kesik" diye düşer (24 Aralık 2026: Şehirler listesi ve yenilik penceresi yalnız bu boyutta bozuktu). Çok küçük telefon ve yön değişiminde 320×568 ve 844×390 sınırlarını da değerlendir.
    İlk giriş ve devam eden kaydı ayır. Sunucunun ürettiği ilk HTML hemen tıklanabilir olmayabilir. `?debug` ile `window.__mk.world()` kurulmasını bekle.
    Hızla girip çıkınca eski yanıtların, animasyon ve dinleyicilerin sonraki ekranı etkilemediğini kontrol et.
    Önce adım ve sayfa hatalarını gider. Görüntüden doğru ekrana gelindiğini kontrol et. Ardından panel taşmasını, kesilen metni, dar ekranda kilit açıklamasını ve kendi içinde kaydırılabilen son satırı denetle. Ekran boyu değişince odak veya seçim kaybolmamalı. İngilizce ve Türkçe uzun adları da incele.

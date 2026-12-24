@@ -9,9 +9,14 @@ export interface Fact {
   text: string
 }
 
+/** eski sekiz kalıp: yalnız düzenleyicide yapılan haritaların insanları (`lib/customLevel.ts` NPC_LOOKS) */
+export type StockLook = 'amca' | 'teyze' | 'usta' | 'genc' | 'coban' | 'ozan' | 'rehber' | 'zanaatkar'
+/** şehir insanının görünüş kodu (cins, yaş, ten, iş, saç, renk): `game/folk.ts` */
+export type FolkCode = `${'k' | 'e'}${'g' | 'o' | 'y'}${1 | 2 | 3 | 4 | 5 | 6}${string}`
+
 export interface Npc {
   name: string
-  look: 'amca' | 'teyze' | 'usta' | 'genc' | 'coban' | 'ozan' | 'rehber' | 'zanaatkar'
+  look: StockLook | FolkCode
   text: string
 }
 

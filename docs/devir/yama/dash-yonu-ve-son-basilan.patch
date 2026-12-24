@@ -1,0 +1,79 @@
+--- a/game/types.ts
++++ b/game/types.ts
+@@ -108,6 +108,8 @@
+   jump: boolean
+   jumpPressed: boolean
+   dashPressed: boolean
++  /** bu okumada yeni basılan yön (yalnız gerçek girdi yazar; çözücü ve botlar vermez): dash az önce başladıysa yönünü düzeltir */
++  aim?: [number, number]
+ }
+ 
+ export const emptyInput = (): Input => ({
+--- a/game/input.ts
++++ b/game/input.ts
+@@ -138,6 +138,9 @@
+   /** joystick'in tuttuğu yön (-1, 0, 1): eşikte titremesin diye bırakma eşiği daha düşük */
+   private stickDir = 0
+   private bind: KeyBindings = DEFAULT_KEYS
++  /** en son basılan yatay yön: sol ve sağ birlikte basılıyken bu kazanır (parmak değişirken yolcu durmasın) */
++  private lastDir: -1 | 1 = 1
++  private aim: [number, number] = [0, 0]
+   onPause: (() => void) | null = null
+   onRetry: (() => void) | null = null
+   /** Shift + R: şehrin başından (R tek başına checkpoint) */
+@@ -163,6 +166,8 @@
+     // tekrar olayı da tuşu basılı sayar: odak kayıp geri gelince ilk basış kaçmışsa yürüyüş sürsün
+     this.keys.add(k)
+     if (e.repeat) return
++    if (this.bind.left.includes(k)) this.lastDir = -1
++    if (this.bind.right.includes(k)) this.lastDir = 1
+     if (this.bind.jump.includes(k)) this.jumpLatch = true
+     if (this.bind.dash.includes(k)) {
+       this.dashLatch = true
+@@ -288,6 +293,15 @@
+     }
+     if (this.prevPadJump) i.jump = true
+ 
++    if (i.left && i.right) {
++      i.left = this.lastDir < 0
++      i.right = this.lastDir > 0
++    }
++    const ax = (i.right ? 1 : 0) - (i.left ? 1 : 0)
++    const ay = (i.down ? 1 : 0) - (i.up ? 1 : 0)
++    if ((ax !== 0 && ax !== this.aim[0]) || (ay !== 0 && ay !== this.aim[1])) i.aim = [ax, ay]
++    this.aim = [ax, ay]
++
+     i.jumpPressed = this.jumpLatch
+     i.dashPressed = this.dashLatch
+     this.clearPresses()
+--- a/game/sim.ts
++++ b/game/sim.ts
+@@ -662,6 +662,9 @@
+ /** haritanın üstünde oyuncunun çıkabildiği gök payı (karo); üstü tavandır. Kamera da bu kadar yukarıyı gösterir. */
+ export const SKY_ROWS = 4
+ 
++/** dash'ten sonra yönün hâlâ düzeltilebildiği süre (sn) */
++const DASH_AIM = 0.05
++
+ export const PHYS = {
+   gravity: 980,
+   fallMax: 300,
+@@ -4000,6 +4003,18 @@
+       p.onPlatform = null
+       this.flowMove('dash')
+       this.events.push({ type: 'dash' })
++    } else if (input.aim && p.dashTime > 0) {
++      // geç gelen yön: dash tuşundan sonraki DASH_AIM sn içinde basılan yön dash'i baştan yönlendirir
++      const full = PHYS.dashTime * (this.level.shortDash ? SHORT_DASH.time : 1)
++      const [ax] = input.aim
++      const ay = input.aim[1] > 0 && this.boxHitsSolid(p.x, p.y + 1, p.w, p.h) ? 0 : input.aim[1]
++      if (full - p.dashTime <= DASH_AIM && (ax !== 0 || ay !== 0)) {
++        const len = Math.hypot(ax, ay)
++        // ters yöne dönen baştan atılır; aynı yana kıvrılan kalan yolunu gider (dash'in menzili uzamaz)
++        if (ax * p.dashDir[0] + ay * p.dashDir[1] < 0) p.dashTime = full
++        p.dashDir = [ax / len, ay / len]
++        if (ax !== 0) p.facing = ax > 0 ? 1 : -1
++      }
+     }
+ 
+     const wind = this.windAt()

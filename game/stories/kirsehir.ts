@@ -9,7 +9,7 @@ export const STORY_KIRSEHIR: Record<string, Talk> = {
       [['Saz çalmayı da bilir misin, yoksa yalnız yapar mısın?', 'Can you play the saz too, or do you only make them?'], ['Bilirim bilmesine ama ben çalınca müşteriler kaçıyor! O yüzden akordu yapıp sazı Gülcan’a veririm; o çalar, sazı da ben satarım.', 'I can, I can, but when I play the customers run away! So I tune it and hand the saz to Gülcan; she plays, and I sell the saz.']],
       [['Ahilik sana ne öğretti?', 'What did the Ahi way teach you?'], ['Ustam ilk gün keski vermedi, süpürge verdi. “Tezgâhını temiz tutmayan, sözünü de temiz tutamaz” dedi. Otuz yıldır o süpürge kapının arkasında asılı.', 'On the first day my master gave me a broom, not a chisel. “Whoever can’t keep his bench clean can’t keep his word clean either,” he said. For thirty years that broom has hung behind the door.']],
     ],
-    [['Ahinin Kuşağı', 'The Ahi’s Sash'], ['Zeynel Usta deftere yazdırdı: “Elin açık, sofran açık, kapın açık olsun; gözün, dilin, belin bağlı.”', 'Master Zeynel had you write in the notebook: “Keep your hand, your table and your door open; keep your eye, your tongue and your waist bound.”']],
+    [['Ahinin Kuşağı', 'The Ahi’s Sash'], ['Zeynel Usta deftere yazdırdı: “Elin açık, sofran açık, kapın açık olsun; gözün, dilin, belin bağlı.”', 'Master Zeynel had you write in the notebook: “Keep your hand, your table and your door open; keep your eyes, your tongue and yourself in check.”']],
   ),
   'Türkücü Gülcan': talk(
     ['Hoş geldin {rol}! Ben Gülcan, düğünlerde, sohbetlerde bozlak söylerim. Sesim bozkırın bir ucundan öbürüne yetişir, derler.', 'Welcome, {rol}! I’m Gülcan; I sing bozlak at weddings and gatherings. They say my voice reaches from one end of the steppe to the other.'],

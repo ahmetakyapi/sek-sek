@@ -15,7 +15,7 @@ export const prelude: Prelude = {
   medal: 40,
   hints: ['Karatepe’nin kapı kabartmaları: kabartmaya gir, aynı renk kabartmadan çıkarsın. Plaka kırmızı taşları indirir, lacivertleri kaldırır.'],
   hintsEn: ['The gate reliefs of Karatepe: step into a relief and you come out of the one of the same colour. The plate lowers the red stones and raises the dark blue ones.'],
-  npcs: [{ name: 'Kabartma Bekçisi Türkan', look: 'teyze', text: 'Bu taşları Geç Hititler oymuş evladım, her kabartma bir kapıya açılır. Altın kabartma havadaki aslanlı taşta; oraya lacivert basamaklar götürür, onları yan odadaki plaka kaldırır. Plakaya basmadan kırmızı basamakların tepesine bir bak: orada bir göz seni bekler.' }],
+  npcs: [{ name: 'Kabartma Bekçisi Türkan', look: 'ky3bgB', text: 'Bu taşları Geç Hititler oymuş evladım, her kabartma bir kapıya açılır. Altın kabartma havadaki aslanlı taşta; oraya lacivert basamaklar götürür, onları yan odadaki plaka kaldırır. Plakaya basmadan kırmızı basamakların tepesine bir bak: orada bir göz seni bekler.' }],
   npcsEn: [{ name: 'Türkan the Relief Keeper', text: 'The Late Hittites carved these stones, my child, and every relief opens onto a gate. The golden relief is on the lion stone in mid-air; dark blue steps lead up to it, and the plate in the side room raises them. Before you press the plate, look at the top of the red steps: an eye is waiting for you there.' }],
   chunks: [
     [

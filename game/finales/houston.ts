@@ -9,7 +9,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Yörünge Kirişi: Aynı kiriş ayaktayken yukarı, baş aşağıyken aşağı iter. Yol kapanınca deliğin üstünde dur ve bırak kendini; kapı seni çevirince oyalanma, hemen yana koş.'],
   hintsEn: ['The Orbital Girder: The same girder pushes you up when you stand and down when you hang. When the way is blocked, stop above the gap and let yourself fall; once the gate turns you, do not linger, run sideways at once.'],
-  npcs: [{ name: 'Uçuş Yöneticisi Wanda', look: 'rehber', text: 'Yörüngede “aşağı” diye bir yer yoktur, yalnız bir öneridir. Bu kirişte ekipleri çalıştırırım: üstünden giden de, altından giden de haklıdır. Kirişin altına inen hemen ileri koşar; bir an geriye bakana ise mavi bir göz kırpar.' }],
+  npcs: [{ name: 'Uçuş Yöneticisi Wanda', look: 'ko1CaPg', text: 'Yörüngede “aşağı” diye bir yer yoktur, yalnız bir öneridir. Bu kirişte ekipleri çalıştırırım: üstünden giden de, altından giden de haklıdır. Kirişin altına inen hemen ileri koşar; bir an geriye bakana ise mavi bir göz kırpar.' }],
   npcsEn: [{ name: 'Wanda the Flight Director', text: 'There is no “down” in orbit, only a suggestion. I train crews on this girder, and those above it are as right as those below. Everyone who drops beneath it runs straight ahead; the one who looks back for a moment gets a wink from a blue eye.' }],
   chunks: [
     [

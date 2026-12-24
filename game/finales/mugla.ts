@@ -25,7 +25,7 @@ export const prelude: Prelude = {
     'The steps up to the ledge are orange, and you came with the poyraz. The wind rose in the hollow is below you now; go back to it and the blue steps vanish. Look out to sea: there is another one at the far end of the raft’s run.',
     'The last crossing. Board the raft when it comes in, jump over the orange stone in its way, and step off at the far ledge. The sea is deep, so do not rush.',
   ],
-  npcs: [{ name: 'Paraşüt Pilotu Alper', look: 'genc', text: 'Babadağ’dan atlayan önce rüzgâra bakar: lodos mu, poyraz mı? Burada yönü sen çevirirsin; ama her çevirişte bir yol açılır, bir yol kapanır. Kaya oyuğuna girince rüzgâr gülüne hemen basma: oyuğun dibinde bir şey parlıyor, poyraz eserse kapısı kapanır.' }],
+  npcs: [{ name: 'Paraşüt Pilotu Alper', look: 'eo3fcQ', text: 'Babadağ’dan atlayan önce rüzgâra bakar: lodos mu, poyraz mı? Burada yönü sen çevirirsin; ama her çevirişte bir yol açılır, bir yol kapanır. Kaya oyuğuna girince rüzgâr gülüne hemen basma: oyuğun dibinde bir şey parlıyor, poyraz eserse kapısı kapanır.' }],
   npcsEn: [{ name: 'Alper the Paragliding Pilot', text: 'Whoever jumps from Babadağ reads the wind first: lodos or poyraz? Here you turn it yourself, but every turn opens one way and closes another. When you enter the rock hollow, do not step on the wind rose at once: something shines at the back, and its door shuts when the poyraz blows.' }],
   chunks: [
     [

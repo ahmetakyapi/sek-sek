@@ -21,7 +21,7 @@ export const prelude: Prelude = {
     'The walls of Ani. Step on a plate: the orange stones open and the blue stones close. Step again and they swap back.',
     'Rope to rope up to the wall walk. If the blue gate is shut, the other plate is at the bottom of the moat; press it and the orange curtain closes behind you.',
   ],
-  npcs: [{ name: 'Surcu Vahit Dayı', look: 'amca', text: 'Ani’nin surlarını bin yıl önce ören ustalar taşa aslan oymuş evlat; kapıyı kim açarsa aslan ona bakar. Halata asılınca aşağı bakmayı unutma: hendeğin dibinde de bir taş var. Mavi taşlar kalkınca son halatın yanındaki oyuk parlar.' }],
+  npcs: [{ name: 'Duvarcı Vahit Dayı', look: 'ey2kwPw', text: 'Ani’nin surlarını bin yıl önce ören ustalar taşa aslan oymuş evlat; kapıyı kim açarsa aslan ona bakar. Halata asılınca aşağı bakmayı unutma: hendeğin dibinde de bir taş var. Mavi taşlar kalkınca son halatın yanındaki oyuk parlar.' }],
   npcsEn: [{ name: 'Uncle Vahit the Wall Mason', text: 'The masons who built the walls of Ani a thousand years ago carved a lion into the stone, my child; it watches whoever opens the gate. When you hang on the rope, do not forget to look down: there is a stone at the bottom of the moat too. When the blue stones lift, the hollow beside the last rope shines.' }],
   chunks: [
     [

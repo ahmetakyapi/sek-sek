@@ -14,7 +14,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Çoban Azime',
-      look: 'teyze',
+      look: 'ky4ygG',
       text: 'Derler ki tufandan sonra gemi bu dağın başına oturmuş; her yaz doruğa çıkıp dua ederiz. Rüzgâr hep arkadan eser, tüyle uçarken seni ileri taşır. Halkalardan sonra karşı kayadan inince dönüp bak: kayanın dibinde bir göz parlar.',
     },
   ],

@@ -14,7 +14,7 @@ export const prelude: Prelude = {
   medal: 45,
   hints: ['Fabrika atölyesi: pres titreyince dur, inip kalkınca altından geç. Düğmeye her basış kalıp kapısını ve kalıp köprüsünü birlikte çevirir: önce kapıyı aç, sonra köprüyü getir.'],
   hintsEn: ['The factory workshop: when a press shakes, stop; once it has come down and risen, pass underneath. Every press of a button swaps the mould gate and the mould bridge together: open the gate first, then bring back the bridge.'],
-  npcs: [{ name: 'Ustabaşı Necip', look: 'amca', text: 'Kırk yıl bu atölyede pres başında durdum evladım. Presin de bir saati vardır: titrer, iner, kalkar. Son presin dibinde sığ bir kalıp çukuru var, içinde bir göz parlar; tokmak kalkınca in, alıp hemen çık, oyalanma.' }],
+  npcs: [{ name: 'Ustabaşı Necip', look: 'ey3fgEm', text: 'Kırk yıl bu atölyede pres başında durdum evladım. Presin de bir saati vardır: titrer, iner, kalkar. Son presin dibinde sığ bir kalıp çukuru var, içinde bir göz parlar; tokmak kalkınca in, alıp hemen çık, oyalanma.' }],
   npcsEn: [{ name: 'Necip the Foreman', text: 'I stood at the presses in this workshop for forty years, my child. A press keeps its own time too: it shakes, comes down, rises. At the foot of the last press there is a shallow mould pit, and an eye glints inside; step down once the hammer rises, grab it and get out at once, don’t linger.' }],
   chunks: [
     [

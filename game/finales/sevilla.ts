@@ -9,8 +9,8 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Flamenko tablaosu: sahne üç vuruşta bir yön değiştirir. Üçüncü vuruşta ok solar, gelecek yöne zıpla; dikenli aralığa ada ucunda değil, ritimde atla.'],
   hintsEn: ['The flamenco tablao: the stage changes direction every three beats. On the third beat the arrow fades, so jump to the coming direction; leap the spiked gap on the beat, not at the edge of the island.'],
-  npcs: [{ name: 'Bailaora Esperanza', look: 'teyze', text: 'Tablaoda ayaklar sahnede, gözler kirişte. Üç vuruş sağa, üç vuruş sola: ritmi kaçırırsan sahne seni taşır. İkinci adada yukarıya bak, ahşap kirişte bir göz parlar.' }],
-  npcsEn: [{ name: 'Esperanza the Bailaora', text: 'At the tablao the feet are on the stage, the eyes on the beam. Three beats to the right, three to the left: miss the rhythm and the stage carries you. On the second island look up, an eye glows on the wooden beam.' }],
+  npcs: [{ name: 'Flamenkocu Esperanza', look: 'ko3usF', text: 'Tablaoda ayaklar sahnede, gözler kirişte. Üç vuruş sağa, üç vuruş sola: ritmi kaçırırsan sahne seni taşır. İkinci adada yukarıya bak, ahşap kirişte bir göz parlar.' }],
+  npcsEn: [{ name: 'Esperanza the Flamenco Dancer', text: 'At the tablao the feet are on the stage, the eyes on the beam. Three beats to the right, three to the left: miss the rhythm and the stage carries you. On the second island look up, an eye glows on the wooden beam.' }],
   chunks: [
     [
       '                                                    ',

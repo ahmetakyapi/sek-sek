@@ -15,7 +15,7 @@ export const STORY_CHONGQING: Record<string, Talk> = {
     ['Durağa hoş geldin {rol}. Ben Lanying. Bu binada on sekiz yıldır hem oturur hem çalışırım; işe giderken yağmur görmem.', 'Welcome to the station, {rol}. I’m Lanying. For eighteen years I have lived and worked in this building, so I never see rain on my way to work.'],
     [
       [['Tren geçerken evde uyunur mu?', 'Can you sleep with a train going by?'], ['Uyunur. Asıl gece tren durunca uyanırım, sessizlik fazla gelir.', 'You can. It is when the trains stop at night that I wake up. The silence is too loud.']],
-      [['Salonundan geçen yolcular selam verir mi?', 'Do passengers wave at your sofa?'], ['Verir. Bir keresinde biri camdan çorbama tuz istedi diye el etti, ben de tuzluğu gösterdim.', 'They do. Once a man mimed that my soup needed salt, so I held up the salt shaker.']],
+      [['Salonundan geçen yolcular selam verir mi?', 'Do passengers wave at your sofa?'], ['Verir. Bir keresinde biri camdan çorbanın tuzu eksik diye işaret etti, ben de tuzluğu gösterdim.', 'They do. Once a man mimed that my soup needed salt, so I held up the salt shaker.']],
       [['Bu iş sana ne öğretti?', 'What has this job taught you?'], ['Herkes bir yere geç kaldığını sanır. Kapı kapanınca yüzler yumuşar, çünkü artık yapacak bir şey yoktur.', 'Everyone thinks they are late for something. Once the doors close, faces soften, because there is nothing left to do.']],
     ],
     [['Lanying’in tarifesi', 'Lanying’s timetable'], ['Kaçan trenin arkasından bakma, camında kendini görürsün. Dön, gelen treni karşıla.', 'Don’t stare after the train you missed; you will only see yourself in its window. Turn around and greet the next one.']],

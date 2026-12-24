@@ -22,7 +22,7 @@ export const prelude: Prelude = {
     'The granary hatches: every step on a plate swaps the wooden hatches and the stone steps together. If a hatch blocks you, press, then climb the steps to the ledge.',
     'A stone bolt blocks the way: press the plate and the bolt drops, but the steps go too. Drop off the end of the ledge; the last plate opens the last hatch.',
   ],
-  npcs: [{ name: 'Ambar Bekçisi Medet', look: 'amca', text: 'Taşkale’de her ailenin kayada kendi ambarı vardır evladım; buğday yıllarca bozulmadan bekler. Kapakları plaka açar, basamakları plaka getirir. Sürgüyü açınca bir geriye, ambarın tepesine bak: tahta rafta bir göz parlar.' }],
+  npcs: [{ name: 'Ambar Bekçisi Medet', look: 'eo4gsOm', text: 'Taşkale’de her ailenin kayada kendi ambarı vardır evladım; buğday yıllarca bozulmadan bekler. Kapakları plaka açar, basamakları plaka getirir. Sürgüyü açınca bir geriye, ambarın tepesine bak: tahta rafta bir göz parlar.' }],
   npcsEn: [{ name: 'Medet the Granary Keeper', text: 'In Taşkale every family has its own granary in the rock, my child; the wheat waits for years without spoiling. The plates open the hatches and bring the steps. Once you open the bolt, look back up to the top of the granary: an eye glints on the wooden shelf.' }],
   chunks: [
     [

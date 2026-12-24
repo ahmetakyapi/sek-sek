@@ -21,8 +21,8 @@ export const prelude: Prelude = {
     'At the Aksu Festival, step on the wishing stone and cross to the island on the blue stones. Step again and the blue stones sink while the orange ones rise.',
     'The orange bridge leads across, but it is under water now. Step on the wishing stone up here and the bridge will rise.',
   ],
-  npcs: [{ name: 'Çiçekçi Şükran Teyze', look: 'teyze', text: 'Mayısın yirmisinde bütün Giresun kıyıya iner: başımızda çiçek, cebimizde yedi taş. Dileğini taşa söyler, denize atarsın. Adanın dibindeki mavi taşın ardında bir kovuk var; gelgit çekilmeden açılmaz, merdiven batar diye korkma.' }],
-  npcsEn: [{ name: 'Auntie Şükran the Flower Seller', text: 'On the twentieth of May all of Giresun comes down to the shore: flowers in our hair, seven pebbles in our pocket. You whisper your wish to a pebble and throw it into the sea. Behind the blue stone at the foot of the island there is a hollow; it will not open until the tide goes out, and do not fear when the steps sink.' }],
+  npcs: [{ name: 'Çiçekçi Şükran Teyze', look: 'ky2ygH', text: 'Mayısın yirmisinde bütün Giresun kıyıya iner: başımızda çiçek, avucumuzda yedi çift bir tek taş. Dileğini taşlara söyler, suya atarsın. Adanın dibindeki mavi taşın ardında bir kovuk var; su çekilmeden açılmaz, merdiven batar diye korkma.' }],
+  npcsEn: [{ name: 'Auntie Şükran the Flower Seller', text: 'On the twentieth of May all of Giresun comes down to the shore: flowers in our hair, seven pairs of pebbles and one more in our hands. You whisper your wish to them and throw them into the water. Behind the blue stone at the foot of the island there is a hollow; it will not open until the tide goes out, and do not fear when the steps sink.' }],
   chunks: [
     [
       '                                                              ',

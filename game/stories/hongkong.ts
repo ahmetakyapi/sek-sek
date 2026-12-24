@@ -3,7 +3,7 @@ import { talk, type Talk } from './types'
 /** Hong Kong: ilk iki şehir insanının Hikâye Gezisi konuşması (ad levels.ts ile aynı). */
 export const STORY_HONGKONG: Record<string, Talk> = {
   'Tartçı Kwok Usta': talk(
-    ['Jo san! Ben Kwok. Mong Kok’taki çay salonumda sabahın beşinden beri yumurtalı tart pişiririm; tepsi fırından çıkınca kuyruk köşeyi döner.', 'Jo san! I’m Kwok. In my tea café in Mong Kok I’ve been baking egg tarts since five in the morning; when a tray comes out of the oven, the queue goes round the corner.'],
+    ['Jo san! Ben Kwok. Mong Kok’taki çay salonumda sabahın beşinden beri yumurtalı tart pişiriyorum; tepsi fırından çıkınca kuyruk köşeyi döner.', 'Jo san! I’m Kwok. In my tea café in Mong Kok I’ve been baking egg tarts since five in the morning; when a tray comes out of the oven, the queue goes round the corner.'],
     [
       [['Hamuru neden bu kadar kat kat?', 'Why is the pastry so flaky?'], ['Yağı hamurun içine katlar, açar, yeniden katlarım; yüzlerce ince kat çıkar. Isırınca çıtırdar, sonra içindeki muhallebi dilinde erir.', 'I fold the fat into the dough, roll it out and fold it again; hundreds of thin layers come out. It crackles when you bite, then the custard melts on your tongue.']],
       [['Tartı soğuk yiyen olur mu?', 'Does anyone eat a tart cold?'], ['Olur ama ben görmeyeyim! Soğuk tart yiyeni sütlü çaya davet ederim; bir sonrakini sıcak yesin diye.', 'They do, but not in front of me! Whoever eats a cold tart gets invited for a milk tea, so they eat the next one warm.']],

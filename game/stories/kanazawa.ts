@@ -5,7 +5,7 @@ export const STORY_KANAZAWA: Record<string, Talk> = {
   'Temari Ustası Tomoe': talk(
     ['Ben Tomoe. Pirinç kabuğunu pamukla sararım, üstüne günlerce iplik dolarım; sonunda elimde küçük bir bahçe olur.', 'I’m Tomoe. I wrap rice husks in cotton and wind thread over them for days, until I’m holding a small garden.'],
     [
-      [['Desenleri nereden biliyorsunuz?', 'How do you know the patterns?'], ['Topu önce dilimlere bölerim, bir dünya haritası gibi. Sonra iğne kendi yolunu hatırlar; bazen elim benden iyi ezberlemiş oluyor.', 'First I divide the ball into slices, like a globe. Then the needle remembers its own way; sometimes my hand has learned it better than I have.']],
+      [['Desenleri nereden biliyorsunuz?', 'How do you know the patterns?'], ['Topu önce dilimlere bölerim, bir yerküre gibi. Sonra iğne kendi yolunu hatırlar; bazen elim benden iyi ezberlemiş oluyor.', 'First I divide the ball into slices, like a globe. Then the needle remembers its own way; sometimes my hand has learned it better than I have.']],
       [['Bununla maç yapabilir miyiz?', 'Can we play a match with it?'], ['Yaparız, ama gol yiyen kaleci bütün ipliği baştan sarar. İlk yarı üç ay sürer, haberin olsun!', 'We can, but the keeper who lets one in winds all the thread again. The first half takes three months, I warn you!']],
       [['Sizin için en değerlisi hangisi?', 'Which one is dearest to you?'], ['Kızıma sardığım. Bir yerinde renk yanlış, sökmeye kıyamadım. O da hep oradan tutar.', 'The one I made for my daughter. One colour is wrong and I couldn’t bear to undo it. That is always where she holds it.']],
     ],

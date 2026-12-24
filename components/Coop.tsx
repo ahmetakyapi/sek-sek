@@ -371,6 +371,12 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
   const overlay = useRef<HTMLCanvasElement>(null)
   const [count, setCount] = useState(3)
   const [paused, setPaused] = useState(false)
+  // Mola'da müzik kısılır; ekrandan çıkınca dövüş katmanı ve kısıklık kalmaz
+  useEffect(() => {
+    sound?.duck(paused)
+    return () => sound?.duck(false)
+  }, [sound, paused])
+  useEffect(() => () => sound?.setIntense(false), [sound])
   const [hud, setHud] = useState<CoopHud>({ time: 0, deaths: 0, items: [false, false, false], share: [0, 0] })
   const doneRef = useRef(onDone)
   doneRef.current = onDone
@@ -695,6 +701,8 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
           hudTimer = 0
           // HUD yalnız değişince yeniden çizilir: süre onda birlik, düşüş ve hatıra değişince
           const items = world.pickups.map((x) => x.taken)
+          const bs = world.boss?.state
+          sound?.setIntense(ph === 'run' && !!bs && bs !== 'sleep' && bs !== 'down')
           const sig = `${Math.floor(world.time * 10)}|${world.deaths}|${items.join()}|${share[0].items},${share[1].items}`
           if (sig !== shown) {
             shown = sig

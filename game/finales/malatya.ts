@@ -17,7 +17,7 @@ export const prelude: Prelude = {
     'The wide canal has two rafts: they meet in the middle. Wait for them to meet, then cross over.',
     'The drying racks work like steps: climb from rack to rack and cross the roof.',
   ],
-  npcs: [{ name: 'Su Bekçisi İsmail', look: 'amca', text: 'Suyu sırayla veririz, her bahçenin saati bellidir; sal da öyle, vakti gelince yanaşır. Kilere uğramadan gitme: damın altındadır, kapısı duvar gibi durur ama içi gün kurusu dolu.' }],
+  npcs: [{ name: 'Su Bekçisi İsmail', look: 'ey3kgBm', text: 'Suyu sırayla veririz, her bahçenin saati bellidir; sal da öyle, vakti gelince yanaşır. Kilere uğramadan gitme: damın altındadır, kapısı duvar gibi durur ama içi gün kurusu dolu.' }],
   npcsEn: [{ name: 'İsmail the Water Warden', text: 'We share the water by turns, each orchard has its hour; the raft is the same, it docks when its time comes. Don’t leave without visiting the larder: it is under the drying roof, its door looks like a wall but inside it is full of sun-dried apricots.' }],
   chunks: [
     [

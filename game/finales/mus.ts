@@ -12,9 +12,9 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 65, // ölçüldü: meydan yolu çözücüde 18,8 sn × 1,2 + boss 42 sn
-  hints: ['Murat’ın kıyısı saatle donar ve çözülür: buzken üstünden yürü, çözülünce dal. Kayanın ötesine altından yüzerek geçilir; bacada duvardan duvara sek.'],
-  hintsEn: ['The banks of the Murat freeze and thaw with the clock: walk across while it is ice, dive once it melts. Swim under the rock, then bounce from wall to wall up the chimney.'],
-  npcs: [{ name: 'Sal Ustası Şakir', look: 'amca', text: 'Murat kışın kıyıdan donar, ortası akar; buzun çatırtısını duyunca dur, acele etme. Haspet’in kayasının altından dalınca karşına dar bir baca çıkar. Sekerken kayanın yüzüne bak: küçük bir oyukta bir göz parlar.' }],
+  hints: ['Murat’ın kıyısı bir donar bir çözülür: buzken üstünden yürü, çözülünce dal. Kayanın ötesine altından yüzerek geçilir; bacada duvardan duvara sek.'],
+  hintsEn: ['The banks of the Murat freeze and thaw in turn: walk across while it is ice, dive once it melts. Swim under the rock, then bounce from wall to wall up the chimney.'],
+  npcs: [{ name: 'Sal Ustası Şakir', look: 'ey4kgBw', text: 'Murat kışın kıyıdan donar, ortası akar; buzun çatırtısını duyunca dur, acele etme. Haspet’in kayasının altından dalınca karşına dar bir baca çıkar. Sekerken kayanın yüzüne bak: küçük bir oyukta bir göz parlar.' }],
   npcsEn: [{ name: 'Şakir the Raft Builder', text: 'In winter the Murat freezes at the banks while the middle keeps flowing; when you hear the ice crack, stop and don’t hurry. Dive under the Haspet rock and a narrow chimney waits for you. As you bounce up, look at the face of the rock: an eye glints in a small hollow.' }],
   chunks: [
     [

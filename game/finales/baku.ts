@@ -9,7 +9,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Fıskiyeler Meydanı: Kuyunun dibindeki plakaya ağır olan iner, karşı kıyıya hafif olan süzülür. Hangisi önce, sen düşün; kapıya kaç kez dokunduğunu say.'],
   hintsEn: ['Fountains Square: The heavy reach the plate at the bottom of the shaft, the light glide to the far side. Decide which comes first, and count how many times you touch the gate.'],
-  npcs: [{ name: 'Fıskiyeci Vaqif', look: 'amca', text: 'Akşam serinliğinde herkes bu meydana iner, çocuklar suyun ne zaman yükseleceğine bahse girer. Mavi boncuğu soruyorsan: kuyuda acele düşen onu görmez. Hafif kal, geldiğin duvara dön de bak.' }],
+  npcs: [{ name: 'Fıskiyeci Vaqif', look: 'ey3vgKt', text: 'Akşam serinliğinde herkes bu meydana iner, çocuklar suyun ne zaman yükseleceğine bahse girer. Mavi boncuğu soruyorsan: kuyuda acele düşen onu görmez. Hafif kal, geldiğin duvara dön de bak.' }],
   npcsEn: [{ name: 'Vaqif of the Fountains', text: 'In the cool of the evening everyone comes down to this square, and children bet on when the water will rise. If you are asking about the blue bead: those who drop quickly down the shaft never see it. Stay light and look back at the wall you came from.' }],
   chunks: [
     [

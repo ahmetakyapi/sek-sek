@@ -17,7 +17,7 @@ export const prelude: Prelude = {
     'The plate opens the shutter but shuts the hatch you came through. The blue hatch beyond it opens: go down there.',
     'The shutter is blue: one press of the plate opens it. If it is closed, head back upstairs.',
   ],
-  npcs: [{ name: 'Kalaycı Abuzer Usta', look: 'zanaatkar', text: 'Bakır dövülür, kalay sürülür, sabırla parlar. Çırağım üst katta bir boncuk saklamış; plakaya basarsan altındaki kapak açılır, yanına varamazsın. Önce boncuk, sonra plaka!' }],
+  npcs: [{ name: 'Kalaycı Abuzer Usta', look: 'eo4osGm', text: 'Bakır dövülür, kalay sürülür, sabırla parlar. Çırağım üst katta bir boncuk saklamış; plakaya basarsan altındaki kapak açılır, yanına varamazsın. Önce boncuk, sonra plaka!' }],
   npcsEn: [{ name: 'Master Abuzer the Tinsmith', text: 'Copper is beaten, tin is laid on, and patience makes it shine. My apprentice hid a bead upstairs; press the plate and the hatch below opens, so you can’t reach it. Bead first, plate after!' }],
   chunks: [
     [

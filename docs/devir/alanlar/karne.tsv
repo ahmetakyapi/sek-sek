@@ -1,0 +1,167 @@
+id	şehir	defter	zorluk	sütun	bayrak/ara	düz	düşman(tür)+ok	zaman/tür	karo	tabela+kişi	hamle	çözücü	boss sn	ikiz	işaret
+kualalumpur	Kuala Lumpur	Asya	Çok Zor	541	16/66	16	3(2)+4	80/11	53	15+6	2	122.9	18	-	-
+tiflis	Tiflis	Asya	Çok Zor	555	16/64	16	0(0)+4	132/14	48	15+7	2	130.5	44	-	-
+yogyakarta	Yogyakarta	Asya	Çok Zor	489	14/57	16	0(0)+1	144/13	49	14+6	2	115.7	27	-	-
+chongqing	Chongqing	Asya	Çok Zor	544	17/65	16	0(0)+3	78/11	41	16+6	2	115.8	30	-	-
+montreal	Montreal	Amerika	Çok Zor	541	14/55	16	1(1)+2	109/9	50	15+7	2	124.9	29	-	-
+panama	Panama	Amerika	Çok Zor	566	15/53	16	7(2)+4	66/12	51	16+7	2	119	26	-	-
+losangeles	Los Angeles	Amerika	Çok Zor	610	16/60	16	2(1)+2	94/11	57	18+7	2	136.8	25	-	-
+valensiya	Valensiya	Avrupa	Çok Zor	687	19/52	16	1(1)+0	211/13	49	18+7	2	127.7	40	-	-
+dublin	Dublin	Avrupa	Çok Zor	487	13/53	15	0(0)+5	83/14	48	12+7	2	121.4	30	-	-
+napoli	Napoli	Avrupa	Çok Zor	515	15/54	16	2(1)+5	75/9	42	15+7	2	123.3	35	-	-
+dunhuang	Dunhuang	Asya	Çok Zor	575	15/71	15	2(2)+2	226/12	52	14+8	2	130.5	32	-	-
+kanazawa	Kanazawa	Asya	Çok Zor	681	23/42	16	0(0)+3	280/11	38	21+7	2	138	24	-	-
+sian	Şian	Asya	Çok Zor	556	17/57	16	3(1)+3	256/13	41	15+6	2	124	26	-	-
+baku	Bakü	Asya	Çok Zor	503	15/54	16	0(0)+3	139/11	39	16+8	2	135	26	-	-
+nazca	Nazca	Amerika	Çok Zor	593	14/58	16	2(2)+2	295/13	42	14+8	2	116	25	-	-
+uyuni	Uyuni	Amerika	Çok Zor	548	15/52	16	1(1)+2	234/7	33	13+8	2	122.7	21	-	-
+houston	Houston	Amerika	Çok Zor	668	12/73	14	0(0)+0	475/7	35	13+8	2	137.3	24	-	düşmansız
+cenevre	Cenevre	Avrupa	Çok Zor	544	15/55	16	1(1)+1	263/11	41	13+5	2	130.9	25	-	-
+nurnberg	Nürnberg	Avrupa	Çok Zor	481	14/49	16	4(1)+1	157/12	36	12+5	2	135.5	28	-	-
+pisa	Pisa	Avrupa	Çok Zor	619	15/63	16	0(0)+0	244/10	34	15+6	2	120.3	25	-	düşmansız
+siemreap	Siem Reap	Asya	Çok Zor	512	13/55	16	4(2)+1	134/9	47	12+7	3	106	30	-	-
+manila	Manila	Asya	Çok Zor	569	16/60	15	6(2)+4	130/13	50	11+7	3	124.4	23	-	-
+ulanbator	Ulan Batur	Asya	Çok Zor	552	14/61	14	6(2)+2	53/8	44	10+7	3	132.5	35	-	-
+osaka	Osaka	Asya	Çok Zor	686	15/70	16	2(1)+1	312/8	39	11+7	3	119.1	29	-	-
+lapaz	La Paz	Amerika	Çok Zor	557	18/60	16	3(2)+1	109/10	43	15+8	2	125.4	26	-	-
+toronto	Toronto	Amerika	Çok Zor	553	15/72	16	0(0)+6	292/12	45	16+7	3	130.8	26	-	-
+kito	Kito	Amerika	Çok Zor	593	16/66	16	0(0)+2	244/8	38	14+8	2	133.9	29	-	-
+zurih	Zürih	Avrupa	Çok Zor	587	16/47	16	0(0)+2	65/12	51	15+7	2	136.4	22	-	-
+bruksel	Brüksel	Avrupa	Çok Zor	442	10/75	16	4(2)+3	54/11	52	10+7	2	135.1	39	hatay 8	-
+stokholm	Stokholm	Avrupa	Çok Zor	557	17/52	16	4(2)+1	200/11	46	9+7	3	133	27	-	-
+taipei	Taipei	Asya	Çok Zor	787	19/71	16	0(0)+0	136/12	47	14+8	2	123.3	19	-	düşmansız
+varanasi	Varanasi	Asya	Çok Zor	715	21/66	13	0(0)+0	94/7	41	8+5	2	139.6	22	-	düşmansız
+sanghay	Şanghay	Asya	Çok Zor	675	20/66	15	0(0)+0	119/11	43	9+5	2	122.7	20	-	düşmansız
+dubai	Dubai	Asya	Çok Zor	672	16/75	12	0(0)+8	136/11	43	7+5	3	112.3	38	-	-
+isfahan	İsfahan	Asya	Çok Zor	609	21/46	16	7(1)+5	169/13	41	7+5	3	108.9	30	montevideo 8	-
+hanoi	Hanoi	Asya	Çok Zor	617	23/44	15	0(0)+10	148/12	43	7+5	3	113.1	22	vancouver 10	-
+petra	Petra	Asya	Çok Zor	747	23/63	15	6(2)+25	190/10	47	7+5	3	170.5	37	meksiko 8	-
+kathmandu	Katmandu	Asya	Çok Zor	892	20/67	12	4(1)+12	191/13	44	9+5	3	148.2	32	sevilla 8	-
+singapur	Singapur	Asya	Çok Zor	881	20/73	16	2(1)+13	201/13	47	7+5	3	168.1	28	vancouver 8	-
+hongkong	Hong Kong	Asya	Zor	672	13/72	28	4(1)+9	73/9	34	7+5	3	124	20	-	-
+jaipur	Jaipur	Asya	Orta	533	10/73	79	5(2)+0	14/2	28	7+5	3	88.5	27	-	düz yol
+semerkant	Semerkant	Asya	Zor	585	12/71	67	5(2)+0	86/6	31	7+5	3	98	34	cusco 8	düz yol
+bangkok	Bangkok	Asya	Orta	609	12/72	58	7(2)+0	128/8	36	7+5	3	104.5	23	bingol 9	düz yol
+pekin	Pekin	Asya	Zor	683	15/65	62	6(2)+0	74/4	33	7+6	3	124.7	33	-	düz yol
+seul	Seul	Asya	Orta	651	12/72	87	10(2)+0	17/3	34	7+5	3	104.3	19	newyork 9	düz yol
+kyoto	Kyoto	Asya	Kolay	629	13/72	67	9(2)+0	46/7	34	7+6	3	109.4	27	kars 8	düz yol
+tokyo	Tokyo	Asya	Orta	665	13/66	74	8(2)+0	22/5	37	7+6	3	115.7	25	-	düz yol
+vancouver	Vancouver	Amerika	Çok Zor	759	29/60	16	0(0)+0	146/9	40	8+5	3	130	22	-	düşmansız
+oaxaca	Oaxaca	Amerika	Çok Zor	713	23/52	16	0(0)+0	108/11	46	8+5	3	127	25	montevideo 10	düşmansız
+montevideo	Montevideo	Amerika	Çok Zor	749	27/55	16	0(0)+0	157/12	43	8+5	2	127	20	reykjavik 10	düşmansız
+valparaiso	Valparaíso	Amerika	Çok Zor	572	16/63	16	0(0)+7	109/10	35	7+5	3	111	27	-	-
+cartagena	Cartagena	Amerika	Çok Zor	635	19/64	15	0(0)+14	131/10	35	7+5	3	114.1	41	-	-
+quebec	Québec	Amerika	Çok Zor	586	17/75	15	0(0)+7	83/11	43	9+5	3	104.6	29	-	-
+honolulu	Honolulu	Amerika	Çok Zor	989	22/72	14	13(2)+7	119/12	46	7+5	3	167.6	33	-	-
+neworleans	New Orleans	Amerika	Çok Zor	575	15/56	13	0(0)+8	212/12	43	9+6	3	108.5	54	-	uzun boss
+chicago	Chicago	Amerika	Zor	557	13/64	21	6(2)+6	77/6	34	6+5	3	104.8	54	-	uzun boss
+sanfrancisco	San Francisco	Amerika	Zor	525	10/74	77	4(2)+0	22/3	31	6+5	3	88.6	51	buenosaires 8	düz yol, uzun boss
+cusco	Cusco	Amerika	Zor	521	10/75	58	5(2)+0	70/4	31	7+5	3	85.8	30	-	düz yol
+buenosaires	Buenos Aires	Amerika	Zor	525	10/58	55	6(2)+0	51/3	31	6+5	3	87	47	newyork 8	düz yol, uzun boss
+rio	Rio de Janeiro	Amerika	Orta	621	10/74	54	8(2)+0	18/3	32	7+5	3	103.4	27	-	düz yol
+havana	Havana	Amerika	Kolay	589	11/72	84	7(2)+0	54/5	33	7+5	2	91	16	-	düz yol
+meksiko	Meksiko	Amerika	Orta	603	12/68	83	7(2)+0	6/1	30	7+5	3	97.6	18	-	düz yol
+newyork	New York	Amerika	Orta	599	10/72	38	8(2)+0	48/5	34	7+5	3	102.2	21	-	-
+porto	Porto	Avrupa	Çok Zor	605	21/57	15	0(0)+0	115/9	39	8+5	3	120.7	32	-	düşmansız
+bergen	Bergen	Avrupa	Çok Zor	603	23/56	16	0(0)+0	93/10	41	14+5	3	99.5	21	-	düşmansız
+salzburg	Salzburg	Avrupa	Çok Zor	715	28/53	16	0(0)+2	110/13	45	10+5	2	123	21	erzurum 8	-
+floransa	Floransa	Avrupa	Çok Zor	721	21/48	16	0(0)+0	83/10	42	8+5	2	120.2	21	-	düşmansız
+krakov	Krakov	Avrupa	Çok Zor	652	22/44	15	0(0)+8	200/12	38	7+5	3	109.7	30	-	-
+sevilla	Sevilla	Avrupa	Çok Zor	633	20/61	16	0(0)+14	159/12	37	7+5	3	114.8	28	dubrovnik 8	-
+dubrovnik	Dubrovnik	Avrupa	Çok Zor	678	23/60	16	27(1)+6	189/12	40	8+5	3	112.6	28	-	-
+kopenhag	Kopenhag	Avrupa	Çok Zor	498	13/62	15	0(0)+6	124/13	38	7+5	3	87.2	28	-	-
+edinburgh	Edinburgh	Avrupa	Çok Zor	949	22/70	12	0(0)+12	267/12	42	7+5	3	163.4	43	-	-
+reykjavik	Reykjavik	Avrupa	Çok Zor	637	15/65	16	2(1)+11	136/10	43	7+5	3	121.8	27	-	-
+budapeste	Budapeşte	Avrupa	Zor	543	12/72	33	6(3)+0	9/3	37	7+5	3	97.9	30	londra 10	-
+venedik	Venedik	Avrupa	Orta	531	12/60	51	5(2)+0	22/3	35	7+5	3	86.3	24	-	düz yol
+berlin	Berlin	Avrupa	Zor	571	11/64	86	7(2)+0	25/4	35	7+5	3	119.5	32	-	düz yol
+londra	Londra	Avrupa	Zor	535	9/70	48	4(2)+0	28/4	35	7+5	3	90.3	36	-	düz yol
+lizbon	Lizbon	Avrupa	Orta	491	11/63	45	5(2)+0	32/4	33	7+5	3	87.1	23	-	düz yol
+barselona	Barselona	Avrupa	Orta	537	12/63	44	5(2)+0	88/6	36	8+5	3	100.9	20	-	düz yol
+viyana	Viyana	Avrupa	Zor	439	7/68	38	1(1)+0	99/7	31	7+5	3	79.7	32	-	-
+prag	Prag	Avrupa	Zor	483	9/72	68	2(1)+0	28/4	28	8+5	3	90.5	25	-	düz yol
+amsterdam	Amsterdam	Avrupa	Orta	481	9/74	35	4(1)+0	70/2	28	7+5	3	75.6	25	-	-
+paris	Paris	Avrupa	Orta	545	10/75	77	6(2)+0	37/4	30	8+5	3	92.3	30	tunceli 8	düz yol
+roma	Roma	Avrupa	Zor	439	9/70	47	1(1)+1	34/4	31	7+5	3	72.6	28	-	düz yol
+atina	Atina	Avrupa	Orta	525	9/72	46	5(2)+0	111/5	30	7+5	3	85.8	25	-	düz yol
+sirnak	Şırnak	Türkiye	Çok Zor	519	12/70	36	5(2)+0	34/3	35	7+5	3	101.2	33	hakkari 14	-
+kirikkale	Kırıkkale	Türkiye	Orta	507	10/70	74	9(2)+0	37/4	32	7+5	3	86.8	26	-	düz yol
+bartin	Bartın	Türkiye	Kolay	430	7/74	60	7(2)+0	47/4	32	7+5	3	66.1	14	-	düz yol
+yalova	Yalova	Türkiye	Kolay	399	5/74	75	6(2)+0	0/0	30	7+5	3	68.3	15	-	düz yol
+kilis	Kilis	Türkiye	Orta	463	11/63	37	8(2)+0	32/4	35	9+5	3	85	26	-	-
+mus	Muş	Türkiye	Zor	495	9/66	46	6(2)+0	3/1	32	7+5	3	87.8	42	-	düz yol
+kirsehir	Kırşehir	Türkiye	Orta	487	8/72	47	7(2)+0	8/2	33	7+5	3	73.5	22	cankiri 12	düz yol
+duzce	Düzce	Türkiye	Kolay	451	9/66	34	7(2)+0	14/2	31	7+5	2	69.5	18	-	-
+osmaniye	Osmaniye	Türkiye	Orta	569	11/68	73	8(2)+0	18/3	36	7+5	3	94.9	20	usak 12	düz yol
+igdir	Iğdır	Türkiye	Zor	491	11/65	63	6(2)+0	0/0	31	7+5	3	89	54	-	düz yol, uzun boss
+cankiri	Çankırı	Türkiye	Orta	477	11/60	50	5(2)+0	52/7	36	8+5	4	71.3	23	-	düz yol
+bilecik	Bilecik	Türkiye	Kolay	443	7/74	64	4(2)+0	44/4	31	7+5	3	70.6	16	-	düz yol
+batman	Batman	Türkiye	Zor	509	9/70	50	6(2)+0	31/4	36	7+5	3	80.1	32	-	düz yol
+karaman	Karaman	Türkiye	Orta	505	10/55	54	7(2)+0	65/5	33	9+5	3	88.1	26	-	düz yol
+yozgat	Yozgat	Türkiye	Orta	543	11/64	87	7(2)+0	87/3	32	7+5	3	91.3	22	usak 10	düz yol
+kirklareli	Kırklareli	Türkiye	Kolay	405	5/74	58	5(2)+0	62/3	30	7+5	3	65.9	16	-	düz yol
+siirt	Siirt	Türkiye	Zor	497	11/72	36	8(2)+0	0/0	35	7+5	3	84.2	31	hakkari 10	-
+nigde	Niğde	Türkiye	Zor	437	9/64	34	3(2)+0	63/5	35	8+5	3	81.3	46	-	uzun boss
+usak	Uşak	Türkiye	Orta	481	9/74	59	4(2)+0	58/3	36	8+5	3	75.9	19	-	düz yol
+sakarya	Sakarya	Türkiye	Orta	429	7/72	55	5(2)+0	18/2	30	7+5	3	70.3	29	bingol 8	düz yol
+hakkari	Hakkari	Türkiye	Zor	439	9/70	31	4(2)+0	3/1	34	7+5	3	83.2	26	-	-
+aksaray	Aksaray	Türkiye	Orta	395	5/74	65	4(1)+0	25/4	35	8+5	3	72.9	25	-	düz yol
+burdur	Burdur	Türkiye	Kolay	392	5/75	28	4(2)+0	43/3	31	7+5	2	59.2	15	-	-
+tunceli	Tunceli	Türkiye	Zor	385	7/72	56	0(0)+0	17/2	32	8+5	3	74.4	52	-	düz yol, düşmansız, uzun boss
+gumushane	Gümüşhane	Türkiye	Zor	487	8/72	49	0(0)+0	11/1	32	7+5	3	79.4	22	-	düz yol, düşmansız
+tekirdag	Tekirdağ	Türkiye	Orta	372	5/71	45	3(2)+0	9/2	31	7+5	3	63.2	22	-	düz yol
+erzincan	Erzincan	Türkiye	Zor	443	6/70	49	2(1)+0	0/0	31	8+5	3	69.7	37	-	düz yol
+bolu	Bolu	Türkiye	Zor	451	8/72	50	0(0)+0	14/3	31	7+5	3	74.7	32	-	düz yol, düşmansız
+manisa	Manisa	Türkiye	Orta	387	6/74	57	0(0)+0	59/4	32	8+5	3	65.5	28	edirne 8	düz yol, düşmansız
+kahramanmaras	Kahramanmaraş	Türkiye	Orta	375	6/67	50	2(1)+0	27/3	28	7+5	3	59.1	32	-	düz yol
+isparta	Isparta	Türkiye	Orta	391	5/72	53	2(1)+0	41/3	30	7+5	3	60.6	26	-	düz yol
+samsun	Samsun	Türkiye	Zor	417	9/72	18	4(1)+0	78/5	33	9+5	3	73	33	-	-
+kutahya	Kütahya	Türkiye	Orta	347	6/68	40	2(1)+0	26/3	28	7+5	3	58.1	30	-	-
+kastamonu	Kastamonu	Türkiye	Zor	425	10/64	38	2(1)+0	18/1	30	7+5	3	65.2	50	-	uzun boss
+adiyaman	Adıyaman	Türkiye	Orta	351	6/62	55	2(1)+0	23/4	29	7+5	3	64.9	21	-	düz yol
+bingol	Bingöl	Türkiye	Zor	359	5/68	40	3(2)+0	46/3	30	7+5	3	53	28	-	-
+afyon	Afyon	Türkiye	Zor	381	6/63	28	5(1)+0	39/7	34	7+5	3	65.6	41	-	-
+elazig	Elazığ	Türkiye	Çok Zor	329	5/66	35	0(0)+0	21/5	30	7+5	4	64.1	46	-	düşmansız, uzun boss
+balikesir	Balıkesir	Türkiye	Zor	303	5/54	24	2(1)+0	12/4	29	7+5	3	50	51	-	uzun boss
+aydin	Aydın	Türkiye	Çok Zor	376	8/64	42	3(1)+0	66/6	33	8+5	3	62.6	39	-	düz yol
+karabuk	Karabük	Türkiye	Çok Zor	413	9/70	48	4(3)+0	104/8	36	9+5	3	68.6	25	-	düz yol
+mersin	Mersin	Türkiye	Orta	359	5/66	112	2(2)+0	5/2	29	7+5	3	62.7	34	-	düz yol
+zonguldak	Zonguldak	Türkiye	Zor	357	5/72	35	6(3)+0	34/6	34	6+4	4	77.8	33	-	-
+denizli	Denizli	Türkiye	Çok Zor	353	7/69	33	4(2)+0	7/4	31	6+4	3	59.8	28	-	-
+tokat	Tokat	Türkiye	Zor	369	6/73	43	2(1)+0	55/6	31	7+4	3	60.7	25	-	düz yol
+giresun	Giresun	Türkiye	Orta	381	6/71	49	3(1)+0	36/4	29	7+4	2	66.2	21	-	düz yol
+agri	Ağrı	Türkiye	Çok Zor	359	6/67	26	2(2)+0	38/4	33	7+4	3	72	64	-	uzun boss
+bitlis	Bitlis	Türkiye	Zor	347	6/65	31	2(2)+0	17/3	28	7+4	3	58	25	-	-
+kars	Kars	Türkiye	Zor	390	7/66	70	2(2)+0	34/4	30	7+4	3	60.1	22	-	düz yol
+artvin	Artvin	Türkiye	Zor	385	6/69	20	2(1)+0	17/3	28	7+4	2	68.5	37	-	-
+rize	Rize	Türkiye	Orta	345	5/66	52	3(1)+0	52/3	27	7+4	3	56.7	36	-	düz yol
+bayburt	Bayburt	Türkiye	Çok Zor	369	8/68	19	6(4)+3	60/5	38	7+4	5	81.3	60	-	uzun boss
+mugla	Muğla	Türkiye	Çok Zor	365	10/60	38	11(2)+3	48/6	32	8+4	3	66.5	29	-	-
+amasya	Amasya	Türkiye	Çok Zor	397	9/68	36	4(2)+0	96/5	31	7+4	3	93.7	27	-	-
+ardahan	Ardahan	Türkiye	Zor	361	6/68	28	5(2)+1	64/3	33	7+4	2	60.7	31	-	-
+erzurum	Erzurum	Türkiye	Zor	380	7/62	51	4(2)+4	7/2	30	10+4	4	72.2	27	-	düz yol
+van	Van	Türkiye	Zor	324	7/59	33	4(2)+0	42/4	32	7+4	3	58.3	25	-	-
+sivas	Sivas	Türkiye	Zor	355	5/74	21	9(3)+1	76/5	36	7+4	3	65	27	-	-
+trabzon	Trabzon	Türkiye	Zor	316	7/61	22	4(2)+1	42/5	34	8+4	2	58.8	47	-	uzun boss
+ordu	Ordu	Türkiye	Zor	353	6/71	20	14(6)+0	37/2	36	6+4	2	71.3	54	-	uzun boss
+sinop	Sinop	Türkiye	Zor	329	8/58	31	5(3)+0	51/5	36	9+4	3	56.4	45	-	-
+corum	Çorum	Türkiye	Zor	353	7/74	25	2(2)+10	43/6	36	8+4	2	58.2	38	-	-
+malatya	Malatya	Türkiye	Orta	343	6/66	22	10(4)+0	24/3	38	7+4	2	53.1	29	-	-
+mardin	Mardin	Türkiye	Orta	359	6/63	45	6(2)+0	40/4	36	11+6	3	67.2	43	-	düz yol
+diyarbakir	Diyarbakır	Türkiye	Orta	313	5/65	38	4(3)+2	27/6	36	9+4	3	52.5	22	-	-
+sanliurfa	Şanlıurfa	Türkiye	Orta	308	6/57	68	3(2)+0	13/3	31	8+4	3	48.6	36	-	düz yol
+gaziantep	Gaziantep	Türkiye	Orta	319	7/47	18	6(2)+0	63/4	31	7+4	2	71.6	14	-	-
+hatay	Hatay	Türkiye	Orta	341	6/65	54	2(1)+0	105/3	30	8+4	3	56.1	26	-	düz yol
+adana	Adana	Türkiye	Orta	334	5/64	16	9(3)+2	63/6	36	6+4	2	52.6	23	-	-
+kayseri	Kayseri	Türkiye	Orta	315	8/56	46	2(1)+0	9/1	28	8+4	4	53.1	23	-	düz yol
+nevsehir	Nevşehir	Türkiye	Orta	317	6/62	29	7(3)+0	17/1	32	6+4	3	95.2	16	-	-
+konya	Konya	Türkiye	Orta	316	5/65	37	6(2)+0	0/0	29	7+3	3	74.7	19	-	-
+ankara	Ankara	Türkiye	Orta	334	5/70	29	11(5)+0	31/6	40	8+4	3	73.6	19	-	-
+antalya	Antalya	Türkiye	Orta	323	7/55	82	3(2)+0	0/0	27	8+4	2	52.7	22	-	düz yol
+izmir	İzmir	Türkiye	Kolay	336	5/62	26	6(3)+0	22/5	35	9+4	1	56.1	19	-	tek hamle
+canakkale	Çanakkale	Türkiye	Kolay	285	5/54	40	4(2)+0	25/5	35	8+4	2	52.6	16	-	-
+eskisehir	Eskişehir	Türkiye	Kolay	343	6/62	40	3(2)+0	18/2	27	8+4	2	52.6	14	-	-
+bursa	Bursa	Türkiye	Kolay	329	6/58	29	4(2)+0	44/4	30	8+4	2	53.6	17	-	-
+kocaeli	Kocaeli	Türkiye	Kolay	303	5/62	29	8(4)+0	25/2	33	6+4	1	51.3	17	-	tek hamle
+edirne	Edirne	Türkiye	Kolay	341	6/65	32	3(2)+0	0/0	28	7+4	3	53	15	-	-
+istanbul	İstanbul	Türkiye	Kolay	409	7/64	21	7(1)+0	50/3	32	12+6	1	61.1	17	-	tek hamle

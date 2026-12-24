@@ -12,8 +12,8 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Çark Deresi: çarkın kepçeleri sırayla suya girer. Kepçe yanıp sönerken öbürüne atla; düşersen yüz, basamaktan geri çık.'],
   hintsEn: ['Çark Deresi: the buckets of the wheel dip into the water in turn. Jump to the next bucket while this one flashes; if you fall, swim and climb back up the step.'],
-  npcs: [{ name: 'Değirmenci Fuat', look: 'amca', text: 'Bu derenin adı çarklarından gelir evladım; eskiden un buradan çıkardı. Çark yukarıda döner, taşı aşağıda öğütür. Son değirmenden inince arkana bak, taşın yanında bir göz parlıyor.' }],
-  npcsEn: [{ name: 'Fuat the Miller', text: 'This stream takes its name from its wheels, my child; the flour used to come from here. The wheel turns up top, its stone grinds down below. When you come down from the last mill, look behind you; an eye is glinting by the millstone.' }],
+  npcs: [{ name: 'Değirmenci Fuat', look: 'eo3kcNm', text: 'Bu derenin adı çarklarından gelir evladım; eskiden şehrin içme suyunu da bu çarklar çekerdi. Çark yukarıda döner, taşı aşağıda öğütür. Son değirmenden inince arkana bak, taşın yanında bir göz parlıyor.' }],
+  npcsEn: [{ name: 'Fuat the Miller', text: 'This stream takes its name from its wheels, my child; they once lifted the town’s drinking water too. The wheel turns up top, its stone grinds down below. When you come down from the last mill, look behind you; an eye is glinting by the millstone.' }],
   chunks: [
     [
       '                                                                    ',

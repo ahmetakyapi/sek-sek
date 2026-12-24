@@ -10,8 +10,8 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Guelaguetza Tepesi: Tüy Dansı. Tüyü al, zıplamayı basılı tut: havalanırsın. Her basamağın üstünde bir tüy daha var; tüy yeniden büyür, düşersen yeniden dene. En üst basamakta nazar boncuğu asılı.'],
   hintsEn: ['Guelaguetza Hill: the Feather Dance. Grab the feather and hold jump to take off. Every tier has another feather, and feathers grow back, so if you fall try again. The evil eye bead hangs on the top tier.'],
-  npcs: [{ name: 'Tüy Dansçısı Teodora', look: 'teyze', text: 'Temmuzda bu tepede Guelaguetza kutlanır, Tüy Dansı’nı da buradan seyrederler. Tüyü al ve havalan: her basamak bir sonraki tüye çıkar. En yukarıda, dansçıların başlıklarının hizasında bir nazar boncuğu asılı kalmış.' }],
-  npcsEn: [{ name: 'Feather Dancer Teodora', text: 'Every July the Guelaguetza is held on this hill and the Feather Dance is watched from here. Grab the feather and take off: each tier leads to the next feather. At the very top, level with the dancers’ headdresses, an evil eye bead has stayed hanging.' }],
+  npcs: [{ name: 'Tüy Ustası Teodora', look: 'ko4usL', text: 'Temmuzda bu tepede Guelaguetza kutlanır, Tüy Dansı’nı da buradan seyrederler. Tüyü al ve havalan: her basamak bir sonraki tüye çıkar. En yukarıda, dansçıların başlıklarının hizasında bir nazar boncuğu asılı kalmış.' }],
+  npcsEn: [{ name: 'Teodora the Headdress Maker', text: 'Every July the Guelaguetza is held on this hill and the Feather Dance is watched from here. Grab the feather and take off: each tier leads to the next feather. At the very top, level with the dancers’ headdresses, an evil eye bead has stayed hanging.' }],
   chunks: [
     [
       '                                                                  ',

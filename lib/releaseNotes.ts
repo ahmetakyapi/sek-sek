@@ -17,7 +17,7 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['Daha Canlı Hareket', 'Zıplayış, tepe, düşüş ve iniş pozları yenilendi; kanat çırpışı, dash izi ve iniş tozu daha yumuşak.'],
   ],
   burdur: [
-    ['Üç Yeni Şehir', 'Burdur, Aksaray ve Hakkari: flamingolu gölde kanat halkaları, İnsuyu Mağarası ve Salda’da yüzme; tuz havuzlarında nitroyla setten sete, Hasan Dağı’nda sıcak hava ve tüyle süzülüş, Aşıklı Höyük’te damdan iniş; Zap’ın halatları, Cilo zirvelerinde uçuş ve donup çözülen buzul gölleri.'],
+    ['Üç Yeni Şehir', 'Burdur, Aksaray ve Hakkâri: flamingolu gölde kanat halkaları, İnsuyu Mağarası ve Salda’da yüzme; tuz havuzlarında nitroyla setten sete, Hasan Dağı’nda sıcak hava ve tüyle süzülüş, Aşıklı Höyük’te damdan iniş; Zap’ın halatları, Cilo zirvelerinde uçuş ve donup çözülen buzul gölleri.'],
     ['Kum Saati', 'Haftanın kesitleri arka arkaya, tek zaman bankasıyla: her biten kesit kum saatine süre ekler, kum bitince koşu biter. Haftalık sıralama.'],
     ['Yolcu Takvimi ve Yeni Görevler', 'Her gün bir koşu bitir, yedinci günde büyük ödül ve Yolcu Laciverdi atkısı. Günlük ve haftalık görev havuzu büyüdü.'],
     ['Altı Yeni Parkur', 'Usta’da Ayder Şelale Yolu, SEKA Kâğıt Fabrikası, Kapalıçarşı Kapıları ve Manyas Kuş Cenneti; Efsane’de Alsancak Limanı ve Nemrut Kalderası.'],
@@ -55,7 +55,7 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
   bingol: [
     ['Yeni Şehir: Bingöl', 'Bin göl, Çır Şelalesi, arılı yayla ve Solhan’ın üstüne basınca batan yüzen adaları.'],
     ['Okunur Yazılar', 'Konuşma balonları yazıldıkça büyür; hatıra, nazar ve checkpoint bildirimleri yenilendi.'],
-    ['Teyzeler Konuşuyor', 'Afyon’un havuz teyzeleri artık “Bizi dikizleme!”, “Telefonu bırak!” diye bağırıyor; kahvaltı büfesi de zenginleşti.'],
+    ['Teyzeler Konuşuyor', 'Afyon’un havuz teyzeleri artık “Burası bizim!”, “Telefonu bırak!” diye bağırıyor; kahvaltı büfesi de zenginleşti.'],
   ],
   afyon: [
     ['Yeni Şehir: Afyon', 'Kara kayanın kalesi, Frig Vadisi ve termal otelin içi: döner kapı, açık büfe, buhar odası.'],

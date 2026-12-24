@@ -22,7 +22,7 @@ export const prelude: Prelude = {
     'Every step on a plate swaps the red wooden screens and the blue stones at once. If a screen blocks you, press.',
     'The plate before the blue wall lowers it but brings back the red screen: press the second plate in between.',
   ],
-  npcs: [{ name: 'Arkeolog Ümran', look: 'teyze', text: 'Oylum’u kat kat kazıyoruz evladım: her katman ayrı bir çağ, en altta binlerce yıllık evler. Çatlak kabuğa basınca bir alt çağa düşersin. Düşünce hemen ileri koşma, önce arkana bak: karanlık bir odada bir göz parlar.' }],
+  npcs: [{ name: 'Arkeolog Ümran', look: 'ko2CkBg', text: 'Oylum’u kat kat kazıyoruz evladım: her katman ayrı bir çağ, en altta binlerce yıllık evler. Çatlak kabuğa basınca bir alt çağa düşersin. Düşünce hemen ileri koşma, önce arkana bak: karanlık bir odada bir göz parlar.' }],
   npcsEn: [{ name: 'Ümran the Archaeologist', text: 'We dig Oylum layer by layer, my child: every layer is a different age, and at the bottom lie houses thousands of years old. Step on the cracked crust and you drop into an older age. When you land, don’t rush ahead; look behind you first: an eye glints in a dark room.' }],
   chunks: [
     [

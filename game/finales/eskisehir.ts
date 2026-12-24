@@ -14,12 +14,12 @@ export const prelude: Prelude = {
     'Dam duvara dayandı. Bu kez çatlak taşın üstünde dur: kırılır, ahıra inersin. Yol ahırdan sağa gider.',
   ],
   hintsEn: [
-    'Hoca’s donkey never stops. The bridge stones are cracked: stand still and they break. Keep walking!',
+    'The Hodja’s donkey never stops. The bridge stones are cracked: stand still and they break. Keep walking!',
     'There are spikes under this bridge. Don’t slow down, walk all the way across.',
     'The roof ends at a wall. This time stand still on the cracked stones: they break and you drop into the barn. The way goes on to the right.',
   ],
-  npcs: [{ name: 'Şato Bekçisi Gülizar', look: 'teyze', text: 'Hoca bizim Sivrihisar’ın çocuğudur. Eşeğine hep ters binermiş, “Ben geride kalanı görmek isterim” dermiş. Sen de ahıra inince bir kere Hoca gibi ters dön evladım; arka köşede bir göz seni bekler.' }],
-  npcsEn: [{ name: 'Gülizar the Castle Keeper', text: 'Hoca was a child of our own Sivrihisar. He always rode his donkey backwards: “I like to see what I leave behind,” he would say. When you drop into the barn, turn around once like Hoca, my dear; an eye is waiting for you in the back corner.' }],
+  npcs: [{ name: 'Şato Bekçisi Gülizar', look: 'ko2bkI', text: 'Hoca bizim Sivrihisar’ın çocuğudur. Eşeğine hep ters binermiş, “Ben geride kalanı görmek isterim” dermiş. Sen de ahıra inince bir kere Hoca gibi ters dön evladım; arka köşede bir göz seni bekler.' }],
+  npcsEn: [{ name: 'Gülizar the Castle Keeper', text: 'The Hodja was a child of our own Sivrihisar. He always rode his donkey backwards: “I like to see what I leave behind,” he would say. When you drop into the barn, turn around once like the Hodja, my dear; an eye is waiting for you in the back corner.' }],
   chunks: [
     [
       '                                                ##            ',

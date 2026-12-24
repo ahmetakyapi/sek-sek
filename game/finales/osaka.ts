@@ -9,9 +9,9 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Davul Köprüsü: taşlar her zıplayışında değişir, davulun seni fırlatması ise sayılmaz. Davula inmeden önce ardındaki taşın işaretine bak; sayı tutmuyorsa tahtada düzelt.'],
-  hintsEn: ['Drum Bridge: the stones swap on every jump, but being thrown by a drum does not count. Before you drop onto a drum, look at the mark on the stone behind it; if your count is off, fix it on the plank.'],
-  npcs: [{ name: 'Davulcu Kazuko', look: 'teyze', text: 'Bu kemerli köprüden geçen, tapınağa arınmış varırmış. Benim davullarım sayıyı bozmaz, yalnız yükseltir. İlk davulun üstündeki tahtada bir göz parlıyor: oradan inerken zıplama, yalnız yürü.' }],
+  hints: ['Sumiyoshi’nin Davul Köprüsü: taşlar her zıplayışında değişir, davulun seni fırlatması ise sayılmaz. Davula inmeden önce ardındaki taşın işaretine bak; sayı tutmuyorsa tahtada düzelt.'],
+  hintsEn: ['Sumiyoshi’s Drum Bridge: the stones swap on every jump, but being thrown by a drum does not count. Before you drop onto a drum, look at the mark on the stone behind it; if your count is off, fix it on the plank.'],
+  npcs: [{ name: 'Davulcu Kazuko', look: 'ky2bwI', text: 'Bu kemerli köprüden geçen, tapınağa arınmış varırmış. Benim davullarım sayıyı bozmaz, yalnız yükseltir. İlk davulun üstündeki tahtada bir göz parlıyor: oradan inerken zıplama, yalnız yürü.' }],
   npcsEn: [{ name: 'Kazuko the Drummer', text: 'They say whoever crosses this arched bridge reaches the shrine cleansed. My drums never spoil your count, they only lift you. An eye glints on the plank above the first drum: when you leave it, do not jump, just walk off.' }],
   chunks: [
     [

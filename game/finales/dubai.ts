@@ -9,8 +9,8 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Dans eden çeşmeler: havuzun taşları sırayla çıkar ve kaybolur. Yanıp sönen taş kaybolmak üzeredir; öbür takımın taşı belirirken zıpla, havuzun dikenlerine düşme.'],
   hintsEn: ['The dancing fountains: the stones in the pool appear and vanish in turn. A blinking stone is about to vanish; jump as the other set appears, and do not fall onto the spikes below.'],
-  npcs: [{ name: 'Çeşmeci Jumaa', look: 'amca', text: 'Çeşmenin ritmini on yıldır sayarım: bir takım yanar, öbürü söner. Ortadaki taşta durup yukarı bak, ışığın içinde bir göz parlıyor; ama taş sönmeden önce yoluna devam et.' }],
-  npcsEn: [{ name: 'Jumaa the Fountain Keeper', text: 'I have counted the fountain’s rhythm for ten years: one set lights up, the other goes dark. Stand on the middle stone and look up, an eye is shining in the light; but carry on before the stone goes dark.' }],
+  npcs: [{ name: 'Çeşmeci Jumaa', look: 'ey5tgLu', text: 'Çeşmenin ritmini on yıldır sayarım: bir takım yanar, öbürü söner. Sondan ikinci taşta durup yukarı bak, ışığın içinde bir göz parlıyor; ama taş sönmeden önce yoluna devam et.' }],
+  npcsEn: [{ name: 'Jumaa the Fountain Keeper', text: 'I have counted the fountain’s rhythm for ten years: one set lights up, the other goes dark. Stand on the last stone but one and look up, an eye is shining in the light; but carry on before the stone goes dark.' }],
   chunks: [
     [
       '                                                                ',

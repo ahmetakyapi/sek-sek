@@ -17,8 +17,8 @@ export const prelude: Prelude = {
     'The inner gate is blue: it stays shut while the blue stones stand. Go back and press the plate; the bridge goes, but red steps rise to the rampart.',
     'The bastion well: jump, lean on the wall, jump again. Bounce from wall to wall to climb out!',
   ],
-  npcs: [{ name: 'Kale Bekçisi Durmuş', look: 'amca', text: 'Bu burçlar Galatlardan, Romalılardan, Selçuklulardan taş taşır. Kale kimseyi tek yoldan içeri almaz; alttan giren kapıda kalır, üstten dolanan avluya iner. Önce bak, sonra yürü.' }],
-  npcsEn: [{ name: 'Durmuş the Castle Keeper', text: 'These bastions carry stones from the Galatians, the Romans and the Seljuks. The castle lets no one in by a single road; enter from below and you stop at the gate, go round the top and you drop into the yard. Look first, then walk.' }],
+  npcs: [{ name: 'Kale Bekçisi Durmuş', look: 'ey3cgPw', text: 'Bu burçlar Romalılardan, Bizanslılardan, Selçuklulardan taş taşır. Kale kimseyi tek yoldan içeri almaz; alttan giren kapıda kalır, üstten dolanan avluya iner. Önce bak, sonra yürü.' }],
+  npcsEn: [{ name: 'Durmuş the Castle Keeper', text: 'These bastions carry stones from the Romans, the Byzantines and the Seljuks. The castle lets no one in by a single road; enter from below and you stop at the gate, go round the top and you drop into the yard. Look first, then walk.' }],
   chunks: [
     [
       '                            #                      ',

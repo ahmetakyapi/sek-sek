@@ -92,6 +92,11 @@ export default function Race({
   const phase = useRef<'count' | 'run' | 'pause' | 'over'>('count')
   const [count, setCount] = useState(3)
   const [paused, setPaused] = useState(false)
+  // Mola'da müzik kısılır; ekrandan çıkınca kısıklık kalmaz
+  useEffect(() => {
+    sound?.duck(paused)
+    return () => sound?.duck(false)
+  }, [sound, paused])
   const [huds, setHuds] = useState<Hud[]>([
     { time: 0, deaths: 0, items: [false, false, false], done: null, out: false },
     { time: 0, deaths: 0, items: [false, false, false], done: null, out: false },

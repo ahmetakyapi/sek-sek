@@ -12,7 +12,7 @@ export const STORY_SEUL: Record<string, Talk> = {
     [['Dongsu’nun sözü', 'Dongsu’s saying'], ['Soğuk gün tatlıyı tatlandırır; sıcağı sabırla ye.', 'A cold day makes the sweet sweeter; eat the warm thing with patience.']],
   ),
   'Bongsun Teyze': talk(
-    ['Ben Bongsun. Bukchon’daki bu hanokta gelin geldim, burada torun büyüttüm; avlumun kiremitlerini her bahar kendim sayarım.', 'I’m Bongsun. I came to this hanok in Bukchon as a bride and raised grandchildren here; every spring I count the tiles over my courtyard myself.'],
+    ['Ben Bongsun. Bukchon’daki bu hanoka gelin geldim, burada torun büyüttüm; avlumun kiremitlerini her bahar kendim sayarım.', 'I’m Bongsun. I came to this hanok in Bukchon as a bride and raised grandchildren here; every spring I count the tiles over my courtyard myself.'],
     [
       [['Hanokun yeri neden taşla ısınıyor?', 'Why is the floor of a hanok warmed by stone?'], ['Buna ondol deriz: eskiden mutfaktaki ocağın dumanı taş döşemenin altından geçerdi, ev baştan başa ısınırdı. O yüzden biz yere otururuz, yerde uyuruz; en sıcak köşe misafirindir.', 'We call it ondol: in the old days the smoke from the kitchen fire passed under the stone floor and warmed the whole house. That’s why we sit on the floor and sleep on the floor; the warmest corner goes to the guest.']],
       [['Bu kadar turist kapınızın önünden geçerken nasıl uyuyorsunuz?', 'How do you sleep with so many tourists walking past your door?'], ['Kapıya “sessiz olun, burada insanlar yaşıyor” yazdım. Okuyup fısıldaşıyorlar; fısıltı da bir ninni sayılır, iyi uyuyorum.', 'I put up a sign on my door: “please be quiet, people live here”. They read it and start whispering; whispers count as a lullaby, so I sleep well.']],

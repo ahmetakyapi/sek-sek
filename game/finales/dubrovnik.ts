@@ -14,7 +14,7 @@ export const prelude: Prelude = {
     'The Zelenci strike the bell in turn: left, right, left. A wall opens on its stroke; wait between the spikes and go through the open one.',
     'The bell rope is a plate: step on it and the curtain opens. A glowing eye hangs above the stepped lane; count the steps if you want to climb.',
   ],
-  npcs: [{ name: 'Çancı Vlaho', look: 'amca', text: 'Saat Kulesi’ndeki iki bronz Zelenci çana sırayla vurur, ben de ipini çekerim. Duvarlar onların ritmini tutar: biri açılırken öbürü kapanır. Perdenin ardındaki basamaklar çatılara çıkar; tepede bir şey parlıyordu.' }],
+  npcs: [{ name: 'Çancı Vlaho', look: 'eo3ksP', text: 'Saat Kulesi’ndeki iki bronz Zelenci çana sırayla vurur, ben de ipini çekerim. Duvarlar onların ritmini tutar: biri açılırken öbürü kapanır. Perdenin ardındaki basamaklar çatılara çıkar; tepede bir şey parlıyordu.' }],
   npcsEn: [{ name: 'Vlaho the Bell Ringer', text: 'The two bronze Zelenci of the Clock Tower strike the bell in turn, and I pull its rope. The walls keep their rhythm: one opens while the other closes. The steps beyond the curtain climb to the rooftops; something was glowing at the top.' }],
   chunks: [
     [

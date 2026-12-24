@@ -7,7 +7,7 @@ export const STORY_SIEMREAP: Record<string, Talk> = {
     [
       [['Bir ağaçtan kaç kutu şeker çıkar?', 'How many boxes of sugar come from one tree?'], ['Bir kazan su, bir avuç şeker olur. Acele kaynatırsan yanar, ağır kaynatırsan altın gibi parlar.', 'A whole pot of juice makes a handful of sugar. Boil it in a hurry and it burns; boil it slowly and it shines like gold.']],
       [['Yukarıdayken hiç korktuğun oldu mu?', 'Have you ever been scared up there?'], ['Bir kere maymun kovamı kaptı! Ben korkmadım, kova korktu; ta aşağıya kadar bağırdı.', 'Once a monkey grabbed my bucket! I was not scared, the bucket was; it clanged all the way down.']],
-      [['Palmiyeye tırmanmayı sana kim gösterdi?', 'Who showed you how to climb the palms?'], ['Babamdan. Bambu merdivenin her basamağını sayarak çıkardı. Hâlâ sayarım; sayarken onun sesi de yanımda çıkar.', 'My father. He counted every rung of the bamboo ladder as he climbed. I still count, and his voice climbs with me.']],
+      [['Palmiyeye tırmanmayı sana kim gösterdi?', 'Who showed you how to climb the palms?'], ['Babam. Bambu merdivenin her basamağını sayarak çıkardı. Hâlâ sayarım; sayarken onun sesi de yanımda çıkar.', 'My father. He counted every rung of the bamboo ladder as he climbed. I still count, and his voice climbs with me.']],
     ],
     [['Sokha’nın basamakları', 'Sokha’s rungs'], ['Yükseğe çıkan, her basamağı sayandır.', 'Whoever climbs high is the one who counts each rung.']],
   ),

@@ -41,7 +41,7 @@ const RAW: [string, string, number, number, number][] = [
   ['gaziantep', 'Gaziantep', 27, 37.38, 37.07],
   ['giresun', 'Giresun', 28, 38.39, 40.91],
   ['gumushane', 'Gümüşhane', 29, 39.48, 40.46],
-  ['hakkari', 'Hakkari', 30, 43.74, 37.58],
+  ['hakkari', 'Hakkâri', 30, 43.74, 37.58],
   ['hatay', 'Hatay', 31, 36.16, 36.2],
   ['isparta', 'Isparta', 32, 30.55, 37.76],
   ['mersin', 'Mersin', 33, 34.63, 36.81],

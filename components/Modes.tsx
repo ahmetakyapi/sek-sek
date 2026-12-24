@@ -1219,7 +1219,7 @@ function NewBadge() {
 function HowToCard({ id, name, art, onStart, onBack }: { id: ModeId; name: string; art: React.ReactNode; onStart: () => void; onBack: () => void }) {
   const t = useT()
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/75 p-4" role="dialog" aria-modal="true" aria-label={`${name}: ${t('Nasıl Oynanır')}`}>
+    <div className="safe-veil fixed inset-0 z-40 flex items-center justify-center bg-ink/75" role="dialog" aria-modal="true" aria-label={`${name}: ${t('Nasıl Oynanır')}`}>
       <div className="rise pixel-panel w-full max-w-md p-5 short:p-3.5">
         <div className="flex items-center gap-3">
           <span className="mode-art big flex h-14 w-14 shrink-0 items-center justify-center text-teal short:hidden [--tone:var(--color-teal)]">{art}</span>

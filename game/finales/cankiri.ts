@@ -22,7 +22,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Galeri Bekçisi Zarife Nine',
-      look: 'teyze',
+      look: 'ky3ywJ',
       text: 'Bu galerilerde tuzu binlerce yıldır kazarlar kuzum; bant taşır, vagon götürür. Düğmeler kırmızıyla laciverdi çevirir. Çıkışın önündeki son düğmeye basınca arkana bak: kırmızı basamaklar geri gelir, tavanın dibinde bir göz parlar.',
     },
   ],

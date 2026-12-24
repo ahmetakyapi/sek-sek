@@ -14,7 +14,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Yadigâr Teyze',
-      look: 'teyze',
+      look: 'ky2ygH',
       text: 'Tomara, Şiran’ın yeşil vadisinde kayadan dökülür; çocukken altında serinlerdik. Büyük şelaleye düşersen korkma, altı göldür. Kaya sundurmanın altında, suyun ardında bir göz parlar: sundurmadan inince dönüp karanlık ağza bak.',
     },
   ],

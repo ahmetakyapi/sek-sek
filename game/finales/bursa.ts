@@ -19,7 +19,7 @@ export const prelude: Prelude = {
     'Not every lamp wants pressing. The bridge ahead is made of shadow: press the plate and it melts, so hop over it. If you pressed by mistake, step off and press again.',
     'You are standing above a dark shadow hatch. Turn the light to melt it, then walk down the shadow stairs that appear beneath.',
   ],
-  npcs: [{ name: 'Perdeci Nilüfer', look: 'rehber', text: 'Perdeyi her akşam ben gererim; şem’a yanınca Karagöz ile Hacivat dile gelir. Yanlış ışık diye bir şey yoktur, her ışığın gölgesi başkadır. Köprünün başında ışığı bir de ters çevir; arkanda, yukarıda ne belirecek bak.' }],
+  npcs: [{ name: 'Perdeci Nilüfer', look: 'kg2buH', text: 'Perdeyi her akşam ben gererim; şem’a yanınca Karagöz ile Hacivat dile gelir. Yanlış ışık diye bir şey yoktur, her ışığın gölgesi başkadır. Köprünün başında ışığı bir de ters çevir; arkanda, yukarıda ne belirecek bak.' }],
   npcsEn: [{ name: 'Nilüfer the Screen Keeper', text: 'I stretch the screen every evening; when the lamp is lit, Karagöz and Hacivat find their voices. There is no wrong light, each light casts its own shadow. At the head of the bridge, turn the light the other way once and see what appears behind you, up high.' }],
   chunks: [
     [

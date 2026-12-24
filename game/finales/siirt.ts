@@ -15,7 +15,7 @@ export const prelude: Prelude = {
   npcs: [
     {
       name: 'Kandilci Ziynet Nine',
-      look: 'teyze',
+      look: 'ky4ywP',
       text: 'Bu kubbede ışık da gölge de yol olur, yeter ki hangisinde yürüdüğünü bil. Gölgeye geçince güneş duvarının önünde bir merdiven belirir; tepesinde bir göz parlar. Duvarı geçince önüne çıkan kapıyı atla ki gölgede kalasın.',
     },
   ],

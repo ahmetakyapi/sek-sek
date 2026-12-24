@@ -1,0 +1,167 @@
+book	id	diff	Z	gate	J	h90	h100	dash	dashy	sek	climbs	tm	kinds	en	ok_t	sp	boss	calm	gap
+Türkiye	istanbul	Kolay	8.7	294	24	10	0	1	0	0	0	3	1	5	0	13	17.0	21	64
+Türkiye	edirne	Kolay	3.6	237	25	1	1	0	0	0	0	0	0	3	0	11	15.0	32	65
+Türkiye	kocaeli	Kolay	11.4	197	19	7	1	0	0	0	0	5	2	8	0	8	17.0	29	62
+Türkiye	bursa	Kolay	4.7	212	20	2	1	0	0	0	0	2	1	4	0	5	17.0	29	58
+Türkiye	eskisehir	Kolay	2.8	231	31	0	0	0	0	0	0	2	1	3	0	4	14.0	40	62
+Türkiye	canakkale	Kolay	3.4	189	21	0	0	0	0	0	0	1	1	4	0	4	16.0	40	54
+Türkiye	izmir	Kolay	8.1	224	17	7	0	0	0	0	0	2	2	5	0	8	19.0	26	62
+Türkiye	antalya	Orta	5.9	202	18	3	0	1	0	0	1	0	0	3	0	6	22.0	82	55
+Türkiye	ankara	Orta	9.6	235	12	3	2	1	0	0	2	4	3	9	0	6	19.0	29	70
+Türkiye	konya	Orta	6.2	209	8	0	0	0	0	0	0	10	1	3	0	3	19.0	37	65
+Türkiye	nevsehir	Orta	8.7	208	14	0	0	0	0	0	2	8	2	5	0	9	16.0	29	62
+Türkiye	kayseri	Orta	7.5	203	24	8	7	0	0	0	1	0	0	1	0	9	23.0	46	56
+Türkiye	adana	Orta	8.9	227	18	4	1	0	0	0	0	3	2	8	2	8	23.0	16	64
+Türkiye	hatay	Orta	5.5	222	21	3	0	0	0	0	2	2	1	2	0	4	26.0	54	65
+Türkiye	gaziantep	Orta	9.7	210	9	0	0	0	0	0	0	16	1	4	0	8	14.0	18	47
+Türkiye	sanliurfa	Orta	9.4	216	36	6	2	2	0	0	1	0	0	3	0	9	36.0	68	57
+Türkiye	diyarbakir	Orta	7.7	211	23	2	0	0	0	0	0	5	3	4	2	5	22.0	38	65
+Türkiye	mardin	Orta	6.7	255	23	1	0	0	0	0	2	3	1	5	0	6	43.0	45	63
+Türkiye	malatya	Orta	10.9	233	15	5	1	0	0	0	1	5	2	7	0	14	29.0	22	66
+Türkiye	corum	Zor	18.8	239	25	9	5	0	0	0	5	13	3	2	10	11	38.0	25	74
+Türkiye	sinop	Zor	10.4	222	29	3	2	1	0	0	1	5	2	5	0	8	45.0	31	58
+Türkiye	ordu	Zor	14.7	238	23	7	6	1	1	0	2	7	2	11	0	7	54.0	20	71
+Türkiye	trabzon	Zor	11.2	210	15	0	0	0	0	0	3	9	5	2	1	6	47.0	22	61
+Türkiye	sivas	Zor	12.1	242	16	3	1	2	0	0	1	6	3	8	1	12	27.0	21	74
+Türkiye	van	Zor	10.0	209	25	2	1	2	0	0	4	5	1	2	0	7	25.0	33	59
+Türkiye	erzurum	Zor	14.3	258	37	10	7	2	2	1	5	4	1	4	4	10	27.0	51	62
+Türkiye	ardahan	Zor	15.5	244	25	9	1	0	0	0	1	13	3	4	1	18	31.0	28	68
+Türkiye	amasya	Çok Zor	10.5	278	30	3	2	1	0	0	4	8	2	3	0	16	27.0	36	68
+Türkiye	mugla	Çok Zor	21.7	252	38	14	8	1	1	0	6	9	3	10	3	23	29.0	38	60
+Türkiye	bayburt	Çok Zor	16.7	255	26	7	2	0	0	0	3	13	3	5	3	14	60.0	19	68
+Türkiye	rize	Orta	4.3	235	27	3	2	0	0	0	1	0	0	3	0	2	36.0	52	66
+Türkiye	artvin	Zor	6.0	266	24	1	0	1	0	0	2	0	0	2	0	12	37.0	20	69
+Türkiye	kars	Zor	5.4	260	35	3	1	1	0	0	0	1	1	2	0	10	22.0	70	66
+Türkiye	bitlis	Zor	4.8	226	25	2	2	1	0	0	0	0	0	2	0	8	25.0	31	65
+Türkiye	agri	Çok Zor	7.4	244	19	3	0	0	0	0	2	0	0	2	0	9	64.0	26	67
+Türkiye	giresun	Orta	5.9	269	31	4	2	0	0	0	3	3	1	3	0	5	21.0	49	71
+Türkiye	tokat	Zor	5.1	257	26	2	0	1	0	0	2	1	1	2	0	5	25.0	43	73
+Türkiye	denizli	Çok Zor	7.5	250	28	6	2	0	0	0	1	1	1	4	0	11	28.0	33	69
+Türkiye	zonguldak	Zor	6.6	252	21	1	1	0	0	0	1	4	2	6	0	6	33.0	35	72
+Türkiye	mersin	Orta	3.5	249	37	1	0	0	0	0	3	0	0	2	0	1	34.0	112	66
+Türkiye	karabuk	Çok Zor	8.6	298	22	0	0	3	0	0	1	8	4	4	0	9	25.0	48	70
+Türkiye	aydin	Çok Zor	9.6	256	25	4	3	2	0	0	1	5	3	3	0	7	39.0	42	64
+Türkiye	balikesir	Zor	7.0	202	14	0	0	0	0	0	1	2	1	2	0	10	51.0	24	54
+Türkiye	elazig	Çok Zor	6.2	226	26	1	1	0	0	0	1	5	3	0	0	3	46.0	35	66
+Türkiye	afyon	Zor	10.3	274	27	3	1	1	0	0	2	7	4	3	0	12	41.0	28	63
+Türkiye	bingol	Zor	7.1	246	29	5	0	1	0	0	1	0	0	3	0	11	28.0	40	68
+Türkiye	adiyaman	Orta	4.7	249	31	2	1	1	0	0	1	2	1	2	0	4	21.0	55	62
+Türkiye	kastamonu	Zor	5.9	314	37	2	0	0	0	0	1	4	1	2	0	7	50.0	38	64
+Türkiye	kutahya	Orta	5.8	235	28	4	1	0	0	0	2	0	0	2	0	8	30.0	40	68
+Türkiye	samsun	Zor	6.9	297	34	5	4	2	0	0	2	0	0	4	0	7	33.0	18	72
+Türkiye	isparta	Orta	4.2	276	32	6	3	0	0	0	1	0	0	2	0	3	26.0	53	72
+Türkiye	kahramanmaras	Orta	5.2	258	27	0	0	0	0	0	1	5	3	2	0	4	32.0	50	67
+Türkiye	manisa	Orta	4.1	275	24	3	0	0	0	0	1	1	1	0	0	7	28.0	57	74
+Türkiye	bolu	Zor	6.4	336	31	7	2	0	0	0	3	2	2	0	0	10	32.0	50	72
+Türkiye	erzincan	Zor	6.2	326	21	4	3	1	0	0	4	0	0	2	0	9	37.0	49	70
+Türkiye	tekirdag	Orta	4.1	256	24	0	0	0	0	0	1	4	2	3	0	3	22.0	45	71
+Türkiye	gumushane	Zor	5.8	375	25	6	2	2	0	0	2	3	1	0	0	10	22.0	49	72
+Türkiye	tunceli	Zor	7.6	277	20	2	0	1	0	0	3	4	2	0	0	6	52.0	56	72
+Türkiye	burdur	Kolay	2.1	278	25	1	1	0	0	0	0	0	0	4	0	4	15.0	28	75
+Türkiye	aksaray	Orta	3.2	279	27	1	1	0	0	0	1	0	0	4	0	5	25.0	65	74
+Türkiye	hakkari	Zor	8.7	335	25	3	0	5	0	0	3	1	1	4	0	13	26.0	31	70
+Türkiye	sakarya	Orta	2.8	310	28	0	0	0	0	0	2	0	0	5	0	1	29.0	55	72
+Türkiye	usak	Orta	2.9	356	29	2	1	1	0	0	0	0	0	4	0	5	19.0	59	74
+Türkiye	nigde	Zor	6.9	318	24	4	2	1	0	0	2	3	1	2	0	7	46.0	34	64
+Türkiye	siirt	Zor	6.8	376	23	4	3	3	0	0	3	0	0	7	0	8	31.0	36	72
+Türkiye	kirklareli	Kolay	1.7	296	33	1	1	0	0	0	0	0	0	5	0	1	16.0	58	74
+Türkiye	yozgat	Orta	2.5	420	34	2	2	0	0	0	2	0	0	6	0	1	22.0	87	64
+Türkiye	karaman	Orta	4.0	384	32	3	2	0	0	0	2	3	1	4	0	4	26.0	54	55
+Türkiye	batman	Zor	5.7	396	35	1	1	1	0	0	1	8	4	4	0	4	32.0	50	70
+Türkiye	bilecik	Kolay	2.0	331	35	1	1	0	0	0	0	1	1	4	0	2	16.0	64	74
+Türkiye	cankiri	Orta	5.5	354	31	0	0	2	0	0	1	5	3	5	0	6	23.0	50	60
+Türkiye	igdir	Zor	7.2	372	24	2	1	3	0	0	3	0	0	5	0	7	54.0	63	65
+Türkiye	osmaniye	Orta	2.7	444	40	3	1	0	0	0	3	0	0	6	0	1	20.0	73	68
+Türkiye	duzce	Kolay	2.8	340	42	4	4	0	0	0	0	0	0	5	0	3	18.0	34	66
+Türkiye	kirsehir	Orta	4.5	371	31	2	2	1	0	0	1	4	2	4	0	5	22.0	47	72
+Türkiye	mus	Zor	5.0	384	21	5	4	0	0	0	1	1	1	4	0	5	42.0	46	66
+Türkiye	kilis	Orta	4.7	350	23	2	1	0	0	0	1	1	1	7	0	9	26.0	37	63
+Türkiye	yalova	Kolay	0.7	286	26	0	0	0	0	0	0	0	0	2	0	1	15.0	75	74
+Türkiye	bartin	Kolay	2.3	318	25	3	3	0	0	0	0	1	1	4	0	0	14.0	60	74
+Türkiye	kirikkale	Orta	4.0	387	43	3	0	1	0	0	1	1	1	6	0	2	26.0	74	70
+Türkiye	sirnak	Çok Zor	8.8	397	39	4	2	1	0	0	3	11	3	5	0	14	33.0	36	70
+avrupa	atina	Orta	4.6	400	36	1	0	2	0	0	0	5	2	4	0	5	25.0	46	72
+avrupa	roma	Zor	5.8	324	15	2	2	2	0	0	1	6	2	1	1	3	28.0	47	70
+avrupa	paris	Orta	5.4	428	47	0	0	2	0	0	2	7	2	5	0	5	30.0	77	75
+avrupa	amsterdam	Orta	5.1	358	25	2	1	1	0	0	1	6	2	4	0	4	25.0	35	74
+avrupa	prag	Zor	5.4	369	26	1	1	2	0	0	4	4	2	2	0	5	25.0	68	72
+avrupa	viyana	Zor	7.3	320	23	1	0	1	0	0	3	10	3	1	0	6	32.0	38	68
+avrupa	barselona	Orta	4.8	419	35	0	0	2	0	0	1	7	3	5	0	5	20.0	44	63
+avrupa	lizbon	Orta	6.0	382	27	1	1	2	0	0	1	8	4	5	0	4	23.0	45	63
+avrupa	londra	Zor	5.7	416	20	1	1	1	0	0	2	7	4	4	0	4	36.0	48	70
+avrupa	berlin	Zor	5.4	451	33	1	1	2	0	0	2	5	4	5	0	4	32.0	86	64
+avrupa	venedik	Orta	4.0	416	50	3	3	0	0	0	1	5	3	4	0	2	24.0	51	60
+avrupa	budapeste	Zor	6.3	420	25	5	2	2	0	0	2	3	3	6	0	5	30.0	33	72
+avrupa	reykjavik	Çok Zor	16.0	518	67	22	14	0	0	0	5	27	6	2	11	31	27.0	16	65
+avrupa	edinburgh	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	12	-	43.0	12	70
+avrupa	kopenhag	Çok Zor	10.5	376	38	4	4	0	0	0	5	14	9	0	6	9	28.0	15	62
+avrupa	dubrovnik	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	6	-	28.0	16	60
+avrupa	sevilla	Çok Zor	16.9	533	57	28	23	1	0	0	5	22	8	0	14	31	28.0	16	61
+avrupa	krakov	Çok Zor	16.1	529	60	27	26	0	0	2	8	15	7	0	8	39	30.0	15	44
+avrupa	floransa	Çok Zor	11.4	603	71	19	17	1	0	0	6	20	6	0	0	38	21.0	16	48
+avrupa	salzburg	Çok Zor	10.6	604	77	3	3	0	0	0	6	21	9	0	2	54	21.0	16	53
+avrupa	bergen	Çok Zor	11.2	488	50	14	14	0	0	0	7	14	8	0	0	29	21.0	16	56
+avrupa	porto	Çok Zor	14.1	506	51	22	15	2	0	0	8	12	6	0	0	36	32.0	15	57
+avrupa	stokholm	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	1	-	27.0	16	52
+avrupa	bruksel	Çok Zor	13.2	354	58	5	2	0	0	0	4	12	6	4	3	26	39.0	16	75
+avrupa	zurih	Çok Zor	11.9	495	53	11	3	0	0	0	8	17	9	0	2	31	22.0	16	47
+avrupa	pisa	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	0	-	25.0	16	63
+avrupa	nurnberg	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	1	-	28.0	16	49
+avrupa	cenevre	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	1	-	25.0	16	55
+avrupa	napoli	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	5	-	35.0	16	54
+avrupa	dublin	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	5	-	30.0	15	53
+avrupa	valensiya	Çok Zor	12.9	573	43	8	5	1	1	1	4	41	10	1	0	18	40.0	16	52
+amerika	newyork	Orta	4.7	477	28	4	1	0	0	0	0	7	3	8	0	6	21.0	38	72
+amerika	meksiko	Orta	2.8	481	34	3	2	0	0	0	1	2	1	7	0	3	18.0	83	68
+amerika	havana	Kolay	2.0	467	21	0	0	0	0	0	0	2	2	7	0	2	16.0	84	72
+amerika	rio	Orta	2.9	500	37	2	1	0	0	0	0	2	1	7	0	3	27.0	54	74
+amerika	buenosaires	Zor	6.9	400	11	0	0	4	0	0	3	3	2	3	0	6	47.0	55	58
+amerika	cusco	Zor	5.7	400	45	5	5	1	0	0	3	2	1	4	0	8	30.0	58	75
+amerika	sanfrancisco	Zor	6.3	400	24	3	0	2	0	0	2	2	1	3	0	6	51.0	77	74
+amerika	chicago	Zor	13.2	434	46	2	2	1	0	0	4	20	5	6	6	20	54.0	21	64
+amerika	neworleans	Çok Zor	13.1	476	50	7	2	2	0	0	4	16	8	0	8	21	54.0	13	56
+amerika	honolulu	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	7	-	33.0	14	72
+amerika	quebec	Çok Zor	15.1	467	49	23	21	0	0	0	7	10	9	0	7	32	29.0	15	75
+amerika	cartagena	Çok Zor	13.4	515	51	6	2	0	0	0	7	20	8	0	14	29	41.0	15	64
+amerika	valparaiso	Çok Zor	11.2	452	38	9	8	0	0	1	7	19	7	0	7	8	27.0	16	63
+amerika	montevideo	Çok Zor	12.8	647	78	18	15	1	0	0	7	22	9	0	0	58	20.0	16	55
+amerika	oaxaca	Çok Zor	7.5	599	58	7	3	0	0	0	5	10	6	0	0	33	25.0	16	52
+amerika	vancouver	Çok Zor	8.8	650	78	3	3	0	0	0	6	15	7	0	0	56	22.0	16	60
+amerika	kito	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	2	-	29.0	16	66
+amerika	toronto	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	6	-	26.0	16	72
+amerika	lapaz	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	1	-	26.0	16	60
+amerika	houston	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	0	-	24.0	14	73
+amerika	uyuni	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	2	-	21.0	16	52
+amerika	nazca	Çok Zor	19.8	492	43	2	0	0	0	0	6	82	12	2	2	17	25.0	16	58
+amerika	losangeles	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	2	-	25.0	16	60
+amerika	panama	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	4	-	26.0	16	53
+amerika	montreal	Çok Zor	8.3	441	44	4	3	2	1	1	6	6	5	1	2	14	29.0	16	55
+asya	tokyo	Orta	4.9	544	36	3	0	0	0	0	1	11	5	5	0	6	25.0	74	66
+asya	kyoto	Kolay	5.8	512	53	9	1	0	0	0	0	9	4	9	0	1	27.0	67	72
+asya	seul	Orta	4.0	536	48	3	0	0	0	0	2	8	3	7	0	3	19.0	87	72
+asya	pekin	Zor	-	-	-	-	-	-	-	-	-	-	-	-	0	-	33.0	62	65
+asya	bangkok	Orta	4.6	488	32	1	0	0	0	0	1	10	5	5	0	5	23.0	58	72
+asya	semerkant	Zor	4.3	460	43	1	1	1	0	0	2	4	3	3	0	4	34.0	67	71
+asya	jaipur	Orta	4.7	408	55	7	3	0	0	0	1	1	1	5	0	6	27.0	79	73
+asya	hongkong	Zor	9.5	550	37	5	0	0	0	0	7	18	6	4	9	19	20.0	28	72
+asya	singapur	Çok Zor	10.5	760	64	8	1	0	0	0	7	30	9	2	13	31	28.0	16	73
+asya	kathmandu	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	12	-	32.0	12	67
+asya	petra	Çok Zor	17.9	635	98	8	6	0	0	11	17	33	7	5	25	27	37.0	15	63
+asya	hanoi	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	10	-	22.0	15	44
+asya	isfahan	Çok Zor	15.8	494	62	19	17	0	0	0	7	18	10	6	5	34	30.0	16	46
+asya	dubai	Çok Zor	12.7	561	66	12	9	0	0	0	10	11	8	0	8	40	38.0	12	75
+asya	sanghay	Çok Zor	11.2	565	77	8	2	0	0	0	6	23	7	0	0	47	20.0	15	66
+asya	varanasi	Çok Zor	12.4	606	76	20	13	0	0	0	8	19	7	0	0	48	22.0	13	66
+asya	taipei	Çok Zor	11.0	670	84	11	7	0	0	0	3	35	9	0	0	46	19.0	16	71
+asya	osaka	Çok Zor	13.9	572	76	5	1	0	0	0	5	57	7	2	1	23	29.0	16	70
+asya	ulanbator	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	2	-	35.0	14	61
+asya	manila	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	4	-	23.0	15	60
+asya	siemreap	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	1	-	30.0	16	55
+asya	baku	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	3	-	26.0	16	54
+asya	sian	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	3	-	26.0	16	57
+asya	kanazawa	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	3	-	24.0	16	42
+asya	dunhuang	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	2	-	32.0	15	71
+asya	chongqing	Çok Zor	14.8	436	37	5	0	0	0	1	5	39	12	0	3	13	30.0	16	65
+asya	yogyakarta	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	1	-	27.0	16	57
+asya	tiflis	Çok Zor	-	-	-	-	-	-	-	-	-	-	-	-	4	-	44.0	16	64
+asya	kualalumpur	Çok Zor	11.2	431	39	8	3	0	0	2	3	22	7	3	4	12	18.0	16	66

@@ -1,5 +1,5 @@
 /**
- * "Menülerde sayfa kaymaz" kuralının kanıtı: her menü ekranı altı boyutta açılır, panelin ekran boyunu aşıp aşmadığı
+ * "Menülerde sayfa kaymaz" kuralının kanıtı: her menü ekranı yedi boyutta açılır, panelin ekran boyunu aşıp aşmadığı
  * ölçülür (Overlay kabında scrollHeight - clientHeight; uzun listeler panelin içinde kendi alanında kayar, o sayılmaz).
  *
  * Kullanım: geliştirme ya da üretim sunucusu açıkken  node scripts/audit-menus.cjs [--goster klasör]
@@ -14,7 +14,9 @@ const { chromium } = require('playwright')
 
 const PORT = process.env.PORT || 3000
 const shotDir = process.argv.includes('--goster') ? process.argv[process.argv.indexOf('--goster') + 1] : null
-const SIZES = { masaustu: [1280, 720], genis: [1512, 860], yuksek: [1440, 1040], orta: [1024, 640], dikey: [390, 664], yatay: [750, 342] }
+const SIZES = { masaustu: [1280, 720], genis: [1512, 860], yuksek: [1440, 1040], orta: [1024, 640], dikey: [390, 664], yatay: [750, 342], promax: [956, 440] }
+/** iPhone 16 Pro Max yatay, ana ekrandan açılmış: çentik iki yanda, ana ekran çubuğu altta. Dokunulan hiçbir şey bu payların altında kalmaz */
+const SAFE = { promax: { top: 0, left: 62, right: 62, bottom: 21 } }
 /** Okuma sayfası olarak tasarlanan ekranlar (bilerek kayar) */
 const TOLERANCE = 2
 
@@ -282,7 +284,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
   for (const group of reflow ? [sizes] : sizes.map((size) => [size])) {
     const [, [w, h]] = group[0]
     for (const [name, [save, steps, query]] of screens) {
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 800 })
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 1000 && h < 700 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
       if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'plus', 'challenges', 'powers', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
       // geliştirme rozeti sol alttaki düğmeyi örter ve tıklamayı yutar
@@ -299,6 +301,12 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
         }
       }, NOW)
       const page = await ctx.newPage()
+      const cdp = await ctx.newCDPSession(page)
+      const inset = async (size) => {
+        const s = SAFE[size] ?? { top: 0, left: 0, right: 0, bottom: 0 }
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { ...s, topMax: s.top, leftMax: s.left, rightMax: s.right, bottomMax: s.bottom } })
+      }
+      await inset(group[0][0])
       await page.route('**/api/scores**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, first: true, improved: true, better: { time: true, deaths: true, items: true }, bestMs: 73400, rank: 3, total: 11 } }) : r.fulfill({ json: { scores: rows(), total: 11 } })))
       await page.route('**/api/players/**', (r) => r.fulfill({ status: 401, json: {} }))
       await page.route('**/api/players/profile**', (r) => r.fulfill({ json: { profile: PROFILE(new URL(r.request().url()).searchParams.get('name') || 'x') } }))
@@ -354,6 +362,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
         let note = stepNote
         if (width !== w || height !== h) {
           await page.setViewportSize({ width, height })
+          await inset(size)
           await page.waitForTimeout(200)
         }
         if (error) note += ` (sayfa hatası: ${error})`
@@ -387,6 +396,16 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
             if (el.clientHeight < 120 || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue
             if (el.scrollHeight > el.clientHeight + 2 && el.scrollWidth > el.clientWidth + 3) bad.push(`yana kayan: ${(el.textContent || '').trim().slice(0, 20)}`)
           }
+          // yana kaymayan alanın kenarında kesilen düğme: sütun kabına sığmamış (sayfa kaymadığı için taşma ölçüsünde görünmez)
+          for (const box of document.querySelectorAll('.pixel-panel .overlay-scroll, .pixel-panel.overlay-scroll')) {
+            const b = box.getBoundingClientRect()
+            if (box.clientHeight < 80 || getComputedStyle(box).overflowX !== 'hidden') continue
+            const cut = [...box.querySelectorAll('button, a, input')].find((el) => {
+              const r = el.getBoundingClientRect()
+              return r.width > 24 && r.left < b.right - 12 && r.right > b.right + 6 && el.closest('.overlay-scroll') !== null
+            })
+            if (cut) bad.push(`sağı kesik: ${(cut.textContent || cut.tagName).trim().slice(0, 20)}`)
+          }
           // ezilen kutu: içi kendinden uzun, taşan yazı alttaki kutunun üstüne biner
           for (const el of document.querySelectorAll('.pixel-panel .mode-tile')) {
             if (el.clientHeight && getComputedStyle(el).overflowY === 'visible' && el.scrollHeight > el.clientHeight + 4) bad.push(`ezik: ${(el.textContent || '').trim().slice(0, 20)}`)
@@ -403,6 +422,29 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
           return bad
         })
         if (spill.length) note += ` (panelden taşan: ${spill.slice(0, 3).join(' | ')})`
+        // çentiğin ya da ana ekran çubuğunun altında kalan düğme (kayan listenin görünmeyen satırları sayılmaz)
+        const under = SAFE[size] ? await page.evaluate((s) => {
+          const out = []
+          for (const el of document.querySelectorAll('.game-root button, .game-root a, .game-root input, .game-root select, [role="dialog"] button')) {
+            // kayan listenin kırptığı satırın yalnız görünen parçası sayılır
+            const b = el.getBoundingClientRect()
+            const r = { left: b.left, right: b.right, top: b.top, bottom: b.bottom }
+            for (let a = el.parentElement; a; a = a.parentElement) {
+              if (getComputedStyle(a).overflowY === 'visible') continue
+              const c = a.getBoundingClientRect()
+              r.left = Math.max(r.left, c.left); r.right = Math.min(r.right, c.right); r.top = Math.max(r.top, c.top); r.bottom = Math.min(r.bottom, c.bottom)
+            }
+            r.width = r.right - r.left
+            r.height = r.bottom - r.top
+            if (r.width < 2 || r.height < 2 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+            const cx = r.left + r.width / 2
+            const cy = r.top + r.height / 2
+            if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight || !el.contains(document.elementFromPoint(cx, cy))) continue
+            if (r.left < s.left - 1 || r.right > innerWidth - s.right + 1 || r.top < s.top - 1 || r.bottom > innerHeight - s.bottom + 1) out.push((el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 24))
+          }
+          return out
+        }, SAFE[size]) : []
+        if (under.length) note += ` (çentik ya da alt çubuk altında: ${under.slice(0, 4).join(' | ')})`
         // üç noktayla kesilen yazı (truncate / line-clamp): hata sayılmaz ama listelenir; yer varken kesilen ad olmamalı
         // (5 Aralık 2026, kullanıcı: "hiçbir şey 3 noktayla bölünmesin, yanında boşluk varsa"). Yatay kayan şeritler sayılmaz.
         const cut = await page.evaluate(() => {

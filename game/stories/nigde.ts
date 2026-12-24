@@ -3,7 +3,7 @@ import { talk, type Talk } from './types'
 /** Niğde: ilk iki şehir insanının Hikâye Gezisi konuşması (ad levels.ts ile aynı). */
 export const STORY_NIGDE: Record<string, Talk> = {
   'Gazozcu Burhan Usta': talk(
-    ['Hoş geldin {rol}! Al bakalım, buz gibi bir Niğde gazozu. Şişeyi kapağından tut, köpüğü burnuna kaçmasın.', 'Welcome, {rol}! Here you go, an ice-cold Niğde gazoz. Hold the bottle by the cap so the fizz doesn’t go up your nose.'],
+    ['Hoş geldin {rol}! Al bakalım, buz gibi bir Niğde gazozu. Kapağını yavaş aç, köpüğü burnuna kaçmasın.', 'Welcome, {rol}! Here you go, an ice-cold Niğde gazoz. Open the cap slowly so the fizz doesn’t go up your nose.'],
     [
       [['Gazozu nasıl yapıyorsun?', 'How do you make the gazoz?'], ['Su, şeker, biraz meyve özü ve gaz. Gerisi sabır: şişeyi doldurursun, kapağı basarsın, serin depoda dinlendirirsin. Tüf kaya serinliği bedavaya verir.', 'Water, sugar, a little fruit essence and the fizz. The rest is patience: you fill the bottle, press on the cap and let it rest in a cool store. The tuff rock gives you the cool for free.']],
       [['Şişeler nasıl yollara saçıldı?', 'How did the bottles end up along the road?'], ['Demirkazık’ın yaban keçisi yüzünden! Dağdan inmiş, kasama bir tos vurdu, şişeler kale, manastır, zirve, üçe dağıldı. Yorulup dilini çıkarınca sırtına bas.', 'Because of the wild goat of Demirkazık! It came down the mountain, butted my crate and the bottles scattered three ways: castle, monastery, summit. Stomp its back when it tires and sticks its tongue out.']],

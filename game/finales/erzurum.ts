@@ -23,7 +23,7 @@ export const prelude: Prelude = {
     'Icicles hang from the overhang. Keep off the jump button on this ramp: fly low and pass beneath.',
     'Hold jump as you head right onto the last ramp. Keep holding right until you clear the spikes.',
   ],
-  npcs: [{ name: 'Kayak Hocası Kâzım', look: 'zanaatkar', text: 'Palandöken’in karı un gibidir, pisti uzundur. Rampaya nasıl girersen öyle uçarsın evlat: yükseğe mi, alçağa mı, yukarıda karar ver; havada geç kalırsın. İlk rampadan uçmayıp vadiye inen, rampanın dibindeki kar oyuğunu görür.' }],
+  npcs: [{ name: 'Kayak Hocası Kâzım', look: 'eo2wcRt', text: 'Palandöken’in karı un gibidir, pisti uzundur. Rampaya nasıl girersen öyle uçarsın evlat: yükseğe mi, alçağa mı, yukarıda karar ver; havada geç kalırsın. İlk rampadan uçmayıp vadiye inen, rampanın dibindeki kar oyuğunu görür.' }],
   npcsEn: [{ name: 'Kâzım the Ski Instructor', text: 'Palandöken snow is fine as flour and the run is long. You fly the way you hit the ramp, my child: high or low, decide up top; in the air it is too late. Whoever skips the first ramp and drops into the gully will spot the snow hollow at its foot.' }],
   chunks: [
     [

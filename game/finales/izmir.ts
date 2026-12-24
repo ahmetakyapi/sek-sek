@@ -17,7 +17,7 @@ export const prelude: Prelude = {
     'The first plate opens the blue door and brings the red steps. Step on the plate inside and the steps vanish: jump over it!',
     'The Kordon lies at your feet. The way down is the stair street of Karataş.',
   ],
-  npcs: [{ name: 'Karataşlı Selim Amca', look: 'amca', text: 'Eskiden bu yokuşu yüz elli beş basamakla çıkardık evladım. Asansör gelince dizlerimiz bayram etti. Tepeye varınca bir de sola bak; herkes manzaraya koşar, kuleyi unutur.' }],
+  npcs: [{ name: 'Karataşlı Selim Amca', look: 'ey2rgKm', text: 'Eskiden bu yokuşu yüz elli beş basamakla çıkardık evladım. Asansör gelince dizlerimiz bayram etti. Tepeye varınca bir de sola bak; herkes manzaraya koşar, kuleyi unutur.' }],
   npcsEn: [{ name: 'Uncle Selim of Karataş', text: 'We used to climb this hill by a hundred and fifty-five steps, my child. When the elevator came, our knees rejoiced. At the top, glance to the left too; everyone runs to the view and forgets the tower.' }],
   chunks: [
     [

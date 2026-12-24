@@ -1,5 +1,5 @@
 import type { CityKey, GameEvent } from './types'
-import { SCALES, danceTheme, titleTheme, type Inst, type NoteEvent, type Song } from './music'
+import { effectScale, danceTheme, titleTheme, type Inst, type NoteEvent, type Song } from './music'
 import { CITY } from './art'
 import { Ambience, MENU_BED, bedOf, type Bed } from './ambience'
 
@@ -123,6 +123,9 @@ export function sfxName(e: GameEvent): string {
   }
 }
 
+/** sık çalan hareket sesleri: çok kısıklar, müziği eğmezler (eskiden müzik sürenin %60'ında kısıktı) */
+const LIGHT = new Set(['jump', 'land', 'dash', 'walljump', 'beat', 'ui'])
+
 export class Sound {
   private ac: AudioContext | null = null
   private master: GainNode | null = null
@@ -177,12 +180,15 @@ export class Sound {
   /** Kullanıcı etkileşiminden sonra çağrılmalı (mobil kilit) */
   unlock() {
     if (!this.ac) {
+      this.stuckAt = 0
       // iOS/Safari: oyun sesi "ortam" sesidir; telefon sessizdeyken susar, başka uygulamanın müziğini kesmez
       const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
       if (session) session.type = 'ambient'
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       if (!AC) return
       this.ac = new AC()
+      // sistem sesi durdurdu (kulaklık çıktı, arama, Siri): izin varsa kendisi açar, yoksa ilk dokunuş (`unlock`)
+      this.ac.addEventListener('statechange', () => this.wake())
       // ana çıkış: yumuşak sınırlayıcı (çok ses üst üste binince patlamasın). Eşiği efektlerin bugünkü sesini belirler
       // (sıkıştırıcının kendi telafi kazancı eşiğe bağlı): değiştirme; müziğin tepesi kendi sınırlayıcısında tutulur
       const limiter = this.ac.createDynamicsCompressor()
@@ -319,7 +325,28 @@ export class Sound {
       // seçilmiş ama ses kilidi yüzünden bekleyen beste şimdi başlar
       if (this.song) this.play(this.song, true)
     }
-    if (this.ac.state === 'suspended') void this.ac.resume()
+    this.wake()
+  }
+
+  /** Ses hangi nedenle durmuş olursa olsun açar (iOS'ta 'interrupted' da olur); sayfa gizliyken dokunmaz */
+  private wake() {
+    if (this.ac && !this.hidden && this.ac.state !== 'running') void this.ac.resume().catch(() => {})
+  }
+  private hidden = false
+
+  /** WebKit 263627: bağlam 'running' görünür ama saati yürümez; bir saniye donuk kalırsa durdurulup açılır */
+  private stuckAt = 0
+  private stuckClock = -1
+  private unstick() {
+    const ac = this.ac!
+    const wall = performance.now()
+    if (ac.currentTime !== this.stuckClock || ac.state !== 'running' || this.hidden) {
+      this.stuckClock = ac.currentTime
+      this.stuckAt = wall
+    } else if (wall - this.stuckAt > 1000) {
+      this.stuckAt = wall
+      void ac.suspend().then(() => this.wake(), () => {})
+    }
   }
 
   get musicOn() {
@@ -373,9 +400,10 @@ export class Sound {
 
   /** sekme arkadayken ses tamamen durur, dönünce kaldığı yerden sürer */
   setHidden(hidden: boolean) {
+    this.hidden = hidden
     if (!this.ac) return
     if (hidden) void this.ac.suspend()
-    else void this.ac.resume()
+    else this.wake()
   }
 
   private applyMusicVol() {
@@ -539,8 +567,13 @@ export class Sound {
 
   /** şehrin makamından derece → MIDI (efektler şehrin dizisinde çalar) */
   private scaleNote(d: number, oct = 1) {
-    const sc = SCALES[this.city]
-    return sc.root + 12 * oct + sc.steps[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)
+    return effectScale(this.city)[((d % 7) + 7) % 7] + 12 * oct + 12 * Math.floor(d / 7)
+  }
+
+  /** boss'un ağır vuruşlarına orta gövde: 48-82 Hz telefon hoparlöründe yok, kısa ve yumuşak bir tok ses onu taşır */
+  private body(vol: number, at?: number) {
+    this.tone(430, 0.13, 'sine', vol, -170, at)
+    this.noise(0.09, vol * 0.7, 600, at, 0.7, 'bandpass')
   }
 
   /** müzikteki elektrik piyanoyla aynı tınıda kısa çan: efektler müzikle karışır, kulağı yormaz */
@@ -592,7 +625,13 @@ export class Sound {
     if (!this.sfxOn || !this.ac) return
     const now = this.ac.currentTime
     if (now - (this.lastSfx.get(name) ?? -1) < 0.06) return
+    // ses durmuşken efekt birikmez: açılınca hepsi birden çalmasın
+    if (this.ac.state !== 'running') {
+      this.wake()
+      if (name !== 'ui') return
+    }
     this.lastSfx.set(name, now)
+    this.light = LIGHT.has(name)
     const vary = 1 + (Math.random() - 0.5) * 0.05
     if (name.startsWith('flow:')) {
       // flow chain: one soft chime per link, a scale degree higher each time (n = 2 → degree 0); from the 5th link a
@@ -1016,9 +1055,11 @@ export class Sound {
         this.tone(73, 0.7, 'sine', 0.1, -10)
         return this.chime(this.scaleNote(0, 0), 0.05, now + 0.1, 0.9)
       case 'bossSlam':
+        this.body(0.05, now)
         return this.tone(70, 0.22, 'sine', 0.1, -20)
       case 'bossRage':
         // öfke: pes, kısık, iki kez kabaran uğultu (davulsuz)
+        this.body(0.045, now)
         this.tone(62, 0.45, 'sine', 0.09, -8, now)
         return this.tone(58, 0.5, 'sine', 0.08, -6, now + 0.32)
       case 'bossFx:shieldUp':
@@ -1029,6 +1070,7 @@ export class Sound {
       case 'bossFx:summon':
         return this.chime(this.scaleNote(0, 1), 0.05, now, 0.8)
       case 'bossFx:quake':
+        this.body(0.055, now)
         return this.tone(52, 0.5, 'sine', 0.11, -14, now)
       case 'bossFx:vanish':
         return this.tone(520, 0.25, 'sine', 0.04, 260, now)
@@ -1077,10 +1119,12 @@ export class Sound {
         this.noise(0.1, 0.03, 1500, now, 0.4, 'bandpass')
         return this.chime(this.scaleNote(7, 2), 0.055, now, 0.5)
       case 'bossFx:crush':
+        this.body(0.055, now)
         this.tone(48, 0.55, 'sine', 0.12, -16, now)
         return this.noise(0.25, 0.04, 380, now, 0.5, 'lowpass')
       case 'bossFx:fury':
         // öfke evresi: bossRage'den daha derin, uzun uğultu (davulsuz, ses.md)
+        this.body(0.05, now)
         this.tone(55, 0.7, 'sine', 0.1, -6, now)
         return this.tone(82, 0.7, 'sine', 0.06, 12, now + 0.2)
       case 'bossHit':
@@ -1232,6 +1276,13 @@ export class Sound {
     const song = this.song
     const bus = this.songBus
     if (!this.ac || !song || !bus) return
+    this.unstick()
+    // sekme takıldıysa geçmişte kalan notalar yığılmaz: atlanır
+    if (this.nextTime < this.ac.currentTime) {
+      const n = Math.ceil((this.ac.currentTime + 0.05 - this.nextTime) / song.step)
+      this.nextTime += n * song.step
+      this.stepIdx += n
+    }
     // müzik kapalıyken nota üretilmez (sessiz de çalmaz); açılınca kaldığı ölçüden sürer
     if (!this._musicOn) {
       this.nextTime = this.ac.currentTime + 0.12
@@ -1258,7 +1309,9 @@ export class Sound {
   }
 
   /** yan zincir: efekt çalarken müzik hızla ~3 dB eğilir (efektin zamanlanmış bitişi `sfxEnd`'e yazılır) */
+  private light = false
   private duckForSfx(end: number) {
+    if (this.light) return
     this.sfxEnd = Math.max(this.sfxEnd, end)
     if (this.sfxDucked || !this.ac || !this.sfxDuck) return
     this.sfxDucked = true

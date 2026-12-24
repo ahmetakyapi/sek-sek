@@ -244,10 +244,10 @@ const extendLine = (lineStart: string, end: string, add: string) => (src: string
 // ---------- taslak metinler ----------
 const T = 'TASLAK'
 const npcs = [
-  { name: `${name} Ustası (${T})`, look: 'usta', en: `The Master of ${name} (${T})`, role: 'esnaf ve şehrin ustası: hatıranın üç yerini söyler' },
-  { name: `${name} Teyzesi (${T})`, look: 'teyze', en: `The Auntie of ${name} (${T})`, role: 'şehri anlatır, ikinci parçanın nasıl geçileceğini söyler' },
-  { name: `${name} Rehberi (${T})`, look: 'genc', en: `The Guide of ${name} (${T})`, role: 'gizli pulun yerini üstü kapalı söyler' },
-  { name: `${name} Bekçisi (${T})`, look: 'amca', en: `The Watchman of ${name} (${T})`, role: 'son parçayı ve meydan kapısını anlatır' },
+  { name: `${name} Ustası (${T})`, look: 'eo3esG', en: `The Master of ${name} (${T})`, role: 'esnaf ve şehrin ustası: hatıranın üç yerini söyler' },
+  { name: `${name} Teyzesi (${T})`, look: 'ky3bgI', en: `The Auntie of ${name} (${T})`, role: 'şehri anlatır, ikinci parçanın nasıl geçileceğini söyler' },
+  { name: `${name} Rehberi (${T})`, look: 'kg3CcK', en: `The Guide of ${name} (${T})`, role: 'gizli pulun yerini üstü kapalı söyler' },
+  { name: `${name} Bekçisi (${T})`, look: 'ey3kgT', en: `The Watchman of ${name} (${T})`, role: 'son parçayı ve meydan kapısını anlatır' },
 ]
 const finaleNpc = { name: `${name} Meydancısı (${T})`, en: `The Square Keeper of ${name} (${T})` }
 
@@ -296,7 +296,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: [${q(`${T}: meydan yolunun tabelası (${name}): bulmacanın kuralını tek cümlede söyle.`)}],
   hintsEn: [${q(`${T}: the square road sign (${name}): state the puzzle's rule in one sentence.`)}],
-  npcs: [{ name: ${q(finaleNpc.name)}, look: 'amca', text: ${q(`${T}: ${name} meydanını anlatır, nazar boncuğunun yerini üstü kapalı söyler.`)} }],
+  npcs: [{ name: ${q(finaleNpc.name)}, look: 'eo3bcP', text: ${q(`${T}: ${name} meydanını anlatır, nazar boncuğunun yerini üstü kapalı söyler.`)} }],
   npcsEn: [{ name: ${q(finaleNpc.en)}, text: ${q(`${T}: describes the square of ${name} and hints where the evil eye bead hides.`)} }],
   chunks: [
     [
