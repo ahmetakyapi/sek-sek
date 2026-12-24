@@ -138,6 +138,16 @@ export const SOLVER_TIME: Record<string, number> = {
   yogyakarta: 115.7, // solver-time.ts yogyakarta (road 93.4 + square road 22.4)
   tiflis: 130.5, // npx tsx scripts/solver-time.ts tiflis (road 110.3 + square road 20.2)
   kualalumpur: 122.9, // npx tsx scripts/solver-time.ts kualalumpur (road 102.4 + square road 20.5)
+  oslo: 85.7, // node scripts/kos.mjs scripts/solver-time.ts oslo (road 66.5 + square road 19.2)
+  valletta: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts valletta
+  bern: 102.4, // node scripts/kos.mjs scripts/solver-time.ts bern (road 80.9 + square road 21.5)
+  karlovyvary: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts karlovyvary
+  guanajuato: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts guanajuato
+  ushuaia: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts ushuaia
+  sanjose: 102.5, // node scripts/kos.mjs scripts/solver-time.ts sanjose (road 83.8 + square road 18.7)
+  agra: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts agra
+  harbin: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts harbin
+  chiangmai: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts chiangmai
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -277,6 +287,16 @@ export const BOSS_TIME: Record<string, number> = {
   yogyakarta: 27, // bossbot.ts yogyakarta (human pace 27, weak 27)
   tiflis: 44, // npx tsx scripts/bossbot.ts tiflis (human pace 44, weak 30)
   kualalumpur: 18, // npx tsx scripts/bossbot.ts kualalumpur (human pace 18, weak 21)
+  oslo: 24, // node scripts/kos.mjs scripts/bossbot.ts oslo (human pace 24, weak 26, no falls)
+  valletta: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts valletta ("insan paylı")
+  bern: 29, // node scripts/kos.mjs scripts/bossbot.ts bern (human pace 29, weak 26, no falls)
+  karlovyvary: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts karlovyvary ("insan paylı")
+  guanajuato: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts guanajuato ("insan paylı")
+  ushuaia: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts ushuaia ("insan paylı")
+  sanjose: 31, // node scripts/kos.mjs scripts/bossbot.ts sanjose ("insan paylı")
+  agra: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts agra ("insan paylı")
+  harbin: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts harbin ("insan paylı")
+  chiangmai: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts chiangmai ("insan paylı")
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

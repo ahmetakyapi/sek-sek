@@ -4,9 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ALL_LEVELS } from '../game/levels'
+import { World } from '../game/sim'
 import type { LevelDef } from '../game/types'
 import { FAIL_AT, columns, plain, similar } from '../scripts/benzerlik'
 import { defaultJobs, runJobs } from '../scripts/kosucu'
+import { parseKeys, sandbox, strip } from '../scripts/parca-lab'
 import { partStages } from '../scripts/parca'
 import { closure, stageOfIndex, type Item } from '../scripts/respawn-kapanis'
 import { solve } from '../scripts/solver'
@@ -182,6 +184,30 @@ describe('parca: part stages', () => {
       [2, 4],
       [4, null],
     ])
+  })
+})
+
+describe('parca-lab: small maps to try one idea on', () => {
+  it('strip: only the named tiles inside the columns go, every row keeps its width', () => {
+    const map = ['ŝ  ŝ ŝ', '#ŝ#   ']
+    expect(strip(map, 'ŝ')).toEqual(['      ', '# #   '])
+    expect(strip(map, 'ŝ', '#', 1, 4)).toEqual(['ŝ  # ŝ', '###   '])
+  })
+  it('sandbox: a bare sketch becomes a playable level; its own start and exit are kept', () => {
+    const map = sandbox('        \n        \n###  ###\n########\n')
+    expect(new Set(map.map((r) => r.length)).size).toBe(1)
+    const at = (c: string) => map.flatMap((r, y) => [...r].flatMap((k, x) => (k === c ? [[x, y]] : [])))
+    // the start stands on the first floor, the exit on the ledge added at the right end
+    expect(at('P')).toEqual([[0, 1]])
+    expect(at('E')).toHaveLength(1)
+    expect(map[at('E')[0][1] + 1][at('E')[0][0]]).toBe('#')
+    expect(new World({ ...ALL_LEVELS[0], map }).player.y).toBeGreaterThan(0)
+    expect(sandbox(' P   E \n#######')).toEqual([' P   E ', '#######'])
+  })
+  it('parseKeys: seconds and keys; an unknown key or a zero step is refused', () => {
+    expect(parseKeys('0.3:r 0.5:rz 1:')).toEqual([{ sec: 0.3, keys: 'r' }, { sec: 0.5, keys: 'rz' }, { sec: 1, keys: '' }])
+    expect(() => parseKeys('0.3:q')).toThrow('0.3:q')
+    expect(() => parseKeys('0:r')).toThrow()
   })
 })
 

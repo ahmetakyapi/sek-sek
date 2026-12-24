@@ -391,6 +391,26 @@ export const SCALES: Record<CityKey, Makam> = {
   tiflis: { root: 52, steps: [0, 2, 3, 5, 7, 9, 10, 14] },
   // Kuala Lumpur: B flat with a flat second and a major third, a joget phrase in warm rain (effects only)
   kualalumpur: { root: 58, steps: [0, 1, 4, 5, 7, 9, 12, 13] },
+  // Oslo: D with a raised fourth over a major sixth, sympathetic strings ringing in cold air (effects only)
+  oslo: { root: 50, steps: [0, 2, 4, 6, 7, 9, 12, 16] },
+  // Valletta: G with a flat second and a minor sixth, a guitar phrase between stone walls (effects only)
+  valletta: { root: 55, steps: [0, 1, 3, 5, 7, 8, 12, 15] },
+  // Bern: F major chord tones with an added sixth, small tower bells one after another (effects only)
+  bern: { root: 53, steps: [0, 4, 7, 9, 12, 14, 16, 19] },
+  // Karlovy Vary: A flat major with a leading seventh, a slow waltz under a white colonnade (effects only)
+  karlovyvary: { root: 56, steps: [0, 2, 4, 7, 9, 11, 12, 16] },
+  // TASLAK: Guanajuato makamı (yalnız efektler; .claude/rules/ses.md)
+  guanajuato: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // TASLAK: Ushuaia makamı (yalnız efektler; .claude/rules/ses.md)
+  ushuaia: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // San José: D major with the sixth over an open octave, marimba bars on a cool morning (effects only)
+  sanjose: { root: 50, steps: [0, 4, 7, 9, 11, 12, 16, 19] },
+  // TASLAK: Agra makamı (yalnız efektler; .claude/rules/ses.md)
+  agra: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // TASLAK: Harbin makamı (yalnız efektler; .claude/rules/ses.md)
+  harbin: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // TASLAK: Chiang Mai makamı (yalnız efektler; .claude/rules/ses.md)
+  chiangmai: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
 }
 
 // ── ortak araçlar ─────────────────────────────────────────────────────────

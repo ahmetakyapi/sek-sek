@@ -7920,7 +7920,1870 @@ const kualalumpur: CityScenes = {
   ],
 }
 
-const SCENES: Partial<Record<CityKey, CityScenes>> = { losangeles, montreal, chongqing, yogyakarta, kualalumpur, napoli, dublin, valensiya, panama, tiflis, baku, sian, kanazawa, dunhuang, houston, uyuni, nazca, bruksel, kito, osaka, stokholm, zurih, toronto, lapaz, ulanbator, manila, siemreap, pisa, nurnberg, cenevre }
+/** a toy bear: round head and ears, belly patch; `s` = way it looks */
+const bear = (c: Ctx, x: number, y: number, q: number, col = '#8a5a3c', s = 1) => {
+  for (const d of [-1, 1]) {
+    orb(c, x + d * 3.4 * q, y - 1.8 * q, 2.6 * q, 1.9 * q, col, 0.5)
+    orb(c, x + d * 3 * q, y - 16.4 * q, 1.7 * q, 1.7 * q, col, 0.4)
+  }
+  orb(c, x, y - 6.4 * q, 5.6 * q, 5.8 * q, col, 0.6)
+  dot(c, x + s * 0.6 * q, y - 5.6 * q, 3.2 * q, warm(col))
+  orb(c, x, y - 13.4 * q, 4.5 * q, 4.1 * q, col, 0.6)
+  orb(c, x + s * 1.8 * q, y - 12.2 * q, 2.1 * q, 1.6 * q, '#e8c49a', 0.4)
+  dot(c, x + s * 2.6 * q, y - 12.9 * q, 0.8 * q, '#2c1c28')
+  for (const d of [-1.2, 2.2]) dot(c, x + d * s * q, y - 14.6 * q, 0.62 * q, '#2c1c28')
+}
+
+const bern: CityScenes = {
+  // onion market: braided strings of onions tied with dried flowers, gingerbread bears in a row
+  s: (c) => {
+    box(c, -28, -17, 56, 17, '#7a8a5c')
+    for (let k = 0; k < 4; k++) box(c, -25 + k * 13, -14, 11, 11, k % 2 ? '#a4b078' : '#8c9c68', 0.4)
+    box(c, -31, -20, 62, 3.6, '#e0b480')
+    for (const x of [-28, 28]) rod(c, [x, -20, x, -54], 1.8, '#7a5040')
+    rod(c, [-29, -50, 29, -50], 1.5, '#7a5040')
+    for (const [x, col] of [[-21, '#e09a4c'], [-9, '#b8506c'], [3, '#f4e8c8'], [15, '#e09a4c']] as const) {
+      rod(c, [x, -50, x, -28], 1.2, '#c8b070')
+      for (let k = 0; k < 4; k++) for (const s of [-1, 1]) orb(c, x + s * 2.4, -46 + k * 4.6 + (s > 0 ? 1.8 : 0), 2.8, 2.6, col, 0.4)
+      for (const d of [-2, 0, 2]) dot(c, x + d, -49.6 - (d ? 0 : 1), 1.5, ['#e8584a', '#f4c84c', '#8c74b8'][(d + 2) / 2])
+    }
+    for (const x of [-20, -10, 0]) bear(c, x, -20, 0.62, '#b87038')
+    box(c, 10, -25, 14, 5, '#f4ecdc', 0.5)
+    for (const x of [13, 17, 21]) orb(c, x, -26.4, 2.2, 1.6, '#d8a058', 0.3)
+    awning(c, -34, -61, 68, 9, '#d8443c', '#fbf0dc', 8)
+  },
+  // lamp: green post with a basket of geraniums on each arm
+  l: (c) => {
+    ironPost(c, '#3c5048')
+    lanternHead(c, '#3c5048', '#ffe09c')
+    rod(c, [-7.6, -24, 7.6, -24], 1.2, '#3c5048')
+    for (const s of [-1, 1]) {
+      poly(c, [s * 7.6 - 3.4, -21, s * 7.6 + 3.4, -21, s * 7.6 + 2, -17.6, s * 7.6 - 2, -17.6], '#8a5a40', 0.4)
+      for (const d of [-2.4, 0, 2.4]) orb(c, s * 7.6 + d, -22 - (d ? 0 : 1.4), 1.9, 1.8, '#5c9450', 0.2)
+      for (const [d, e] of [[-2.8, -22.6], [0, -24.2], [2.6, -22.4]] as const) dot(c, s * 7.6 + d, e, 1.2, '#ec4438')
+    }
+  },
+  t: [
+    // Kramgasse: the bear in armour with its banner, on a painted fountain column
+    (c) => {
+      poly(c, [-17, -9, 17, -9, 14, 0, -14, 0], '#b8b89c')
+      box(c, -19, -12, 38, 3.4, '#dcdcbc', 0.5)
+      flat(c, -15, -11, 30, 1.4, '#8cd0cc')
+      box(c, -3.4, -34, 6.8, 22, '#4878b0')
+      for (const y of [-33, -25, -16]) box(c, -4.4, y, 8.8, 2.6, '#f0c454', 0.4)
+      for (const s of [-1, 1]) rod(c, [s * 3, -19, s * 9, -20, s * 11, -12], 1, '#b4e4e4', false)
+      bear(c, -0.6, -34, 0.86, '#7c5038')
+      box(c, -4.8, -43.4, 8.6, 5.4, '#c8d0d8', 0.4)
+      rod(c, [7, -33, 7, -58], 1.2, '#b88848')
+      poly(c, [7, -58, 19, -55, 15, -51, 19, -47, 7, -46], '#d8443c', 0.5)
+      poly(c, [7, -54.6, 17, -52.4, 15.6, -50.6, 7, -51], '#fbecc4', 0)
+    },
+    // Lauben: a wine barrel by a slanted cellar hatch
+    (c) => {
+      poly(c, [-20, 0, -20, -5, 2, -15, 4, -15, 4, 0], '#8c9478')
+      poly(c, [-18, -5.6, 1, -14.4, 1, -1, -18, -1], '#7c4c38', 0.5)
+      for (const x of [-13, -8, -3]) rod(c, [x, -7.4 - (x + 13) * 0.46, x, -1.4], 0.7, '#4c2c2c', false)
+      dot(c, -6, -5, 1.1, '#f0c454')
+      orb(c, 14, -10, 8.4, 10, '#a86c40')
+      for (const y of [-15.6, -4.4]) rod(c, [6.6, y, 14, y + 1.2, 21.4, y], 1.7, '#5c5468')
+      flat(c, 13.4, -19, 0.8, 18, '#6c3c30')
+      orb(c, 11, -22.4, 2.2, 2.8, '#4c8048', 0.4)
+      rod(c, [11, -25, 11, -28.6], 1.4, '#4c8048')
+      for (const [x, y] of [[17, -21], [18.6, -22.6], [15.6, -22.8]] as const) orb(c, x, y, 1.6, 1.6, '#7c3c6c', 0.3)
+    },
+    // the Minster terrace: a trimmed chestnut in white candles over a round bench
+    (c) => {
+      rod(c, [0, 0, -1, -22], 3.6, '#8a6a58')
+      crown(c, [[-11, -30, 9.6], [11, -30, 9.6], [0, -40, 11], [0, -27, 9]], '#5c9450')
+      for (const [x, y] of [[-13, -34], [-5, -44], [5, -38], [13, -35], [0, -29], [-7, -29]] as const) poly(c, [x - 1.8, y, x, y - 6, x + 1.8, y], '#fff4e4', 0.3)
+      box(c, -14, -8, 28, 2.6, '#c08850', 0.5)
+      for (const x of [-11, 9]) box(c, x, -5.6, 2.4, 5.6, '#7a5040', 0.4)
+    },
+    // the Aare: swimmers' dry bag and a striped ring on the ladder rail
+    (c) => {
+      for (const x of [-13, 13]) rod(c, [x, 0, x, -34, x + (x < 0 ? 5 : -5), -37], 1.8, '#d8443c')
+      for (const y of [-28, -19, -10]) rod(c, [-13, y, 13, y], 1.5, '#d8443c')
+      c.beginPath()
+      c.arc(-1, -19, 8.4, 0, Math.PI * 2)
+      c.lineWidth = 5.6
+      c.strokeStyle = '#8c2430'
+      c.stroke()
+      c.lineWidth = 4
+      c.strokeStyle = '#fff4e4'
+      c.stroke()
+      for (let k = 0; k < 4; k++) {
+        c.beginPath()
+        c.arc(-1, -19, 8.4, k * 1.571, k * 1.571 + 0.7)
+        c.strokeStyle = '#ec5040'
+        c.stroke()
+      }
+      poly(c, [14, -1, 14, -15, 18, -19, 25, -19, 27, -15, 26, -1], '#f0a03c', 0.6)
+      box(c, 16.4, -21.6, 9.6, 3, '#4878b0', 0.4)
+      rod(c, [16, -18, 11, -26, 13, -33], 0.9, '#4c4058', false)
+    },
+    // Bear Park: a brown bear leaning on its climbing trunk
+    (c) => {
+      poly(c, [8, 0, 10, -36, 12, -46, 17, -47, 18, -34, 21, 0], '#a87850')
+      rod(c, [15, -30, 24, -38], 3, '#a87850')
+      for (const [x, y] of [[13, -12], [15, -23], [14, -36]] as const) rod(c, [x - 2, y, x + 2, y + 1.6], 0.8, '#6c4434', false)
+      bear(c, -5, 0, 1.5, '#8a5a3c')
+      rod(c, [0, -13, 7, -17, 10, -21], 4.4, '#8a5a3c')
+      poly(c, [-25, 0, -23, -4, -18, -3, -16, 0], '#6cac50', 0.3)
+    },
+    // Rose Garden: an iron arch thick with climbing roses
+    (c) => {
+      for (const p of [[-17, 0, -17, -28, -12, -40, 0, -46, 12, -40, 17, -28, 17, 0], [-13, 0, -13, -27, -9, -36, 0, -41, 9, -36, 13, -27, 13, 0]]) rod(c, p, 1.3, '#e8ecdc')
+      const spots = [[-16, -8], [-14, -16], [-16, -24], [-14, -31], [-10, -38], [-4, -43], [3, -44], [10, -39], [14, -32], [16, -24], [14, -16], [16, -7]] as const
+      for (const [x, y] of spots) orb(c, x, y, 4.2, 3.8, '#5c9450', 0.2)
+      spots.forEach(([x, y], k) => {
+        const col = ['#f06888', '#fbb4c0', '#e83c54', '#fff0e8'][k % 4]
+        orb(c, x + (k % 2 ? 1.4 : -1.2), y - 1, 2.5, 2.3, col, 0.4)
+        dot(c, x + (k % 2 ? 1 : -1.6), y - 1.5, 0.9, warm(col))
+      })
+      box(c, -8, -7, 16, 2.2, '#c08850', 0.4)
+      for (const x of [-6, 4.4]) flat(c, x, -5, 1.6, 5, '#7a5040')
+    },
+    // square: the tower's pendulum in its open frame, a stone weight on a rope
+    (c) => {
+      box(c, -16, -4, 32, 4, '#6c5048', 0.5)
+      for (const x of [-15, 12]) box(c, x, -52, 3, 48, '#8c6448', 0.5)
+      box(c, -18, -56, 36, 5, '#a87c58', 0.5)
+      rod(c, [-3, -51, -5, -20], 1.5, '#e8b848')
+      orb(c, -5, -15, 6.4, 6.4, '#f0c454')
+      dot(c, -5, -15, 2.6, '#b8803c')
+      rod(c, [8, -51, 8, -34], 1, '#d8c094', false)
+      box(c, 4.4, -34, 7.2, 13, '#a4a890', 0.6)
+      orb(c, 8, -51, 3.2, 3.2, '#c8904c', 0.5)
+    },
+  ],
+  z: [
+    // Kramgasse 49: arcaded house front, a flight of curved chalk lines on the board in the arcade, bay windows, banner
+    (c) => {
+      box(c, -38, -66, 76, 66, '#b8bc9c')
+      for (let y = -62; y < -26; y += 6) for (let k = 0; k < 6; k++) if ((k + y / 6) % 3) flat(c, -36 + k * 13, y, 9, 4, 'rgba(240,244,208,0.4)')
+      poly(c, [-44, -64, -32, -78, 32, -78, 44, -64], '#b86450')
+      for (const x of [-18, 12]) {
+        box(c, x, -76, 9, 8, '#e4e4c4', 0.4)
+        poly(c, [x - 2, -75, x + 4.5, -81, x + 11, -75], '#b86450', 0.4)
+        flat(c, x + 2.6, -73, 4, 5, '#5c6c80')
+      }
+      for (const y of [-58, -42]) for (let k = 0; k < 4; k++) {
+        const x = -32 + k * 17.6
+        box(c, x, y, 9, 11, k === 2 && y === -42 ? '#ffe09c' : '#6c8098', 0.4)
+        flat(c, x + 4, y, 1, 11, '#f4f0dc')
+        flowers(c, x - 1, y + 12, 11, ['#ec4438', '#f8786c'])
+      }
+      flat(c, -38, -27, 76, 1.8, '#e8eac8')
+      for (const x of [-25, 0, 25]) {
+        arch(c, x, -12, 10, 11, '#4c4858', 0.5)
+        flat(c, x - 10, -12, 20, 12, '#4c4858')
+      }
+      flat(c, -32, -12, 14, 12, '#8a5640')
+      box(c, -8, -14, 16, 11, '#3c6458', 0.6)
+      rod(c, [-5.6, -6, -1, -11, 2, -10, 5.8, -5.4], 0.7, '#e8f4e4', false)
+      rod(c, [-5, -11.6, 0, -8, 5, -11.6], 0.7, '#e8f4e4', false)
+      box(c, 18, -13, 14, 9, '#ffe09c', 0.4)
+      rod(c, [30, -34, 42, -42], 1.2, '#7a5040')
+      poly(c, [33, -36, 43, -43, 47, -25, 37, -18], '#d8443c', 0.5)
+      poly(c, [35, -29, 45, -36, 46, -31, 36, -24], '#f4c84c', 0)
+      bear(c, 41, -24, 0.4, '#2c2430')
+    },
+    // Lauben: a vaulted cellar shop, wheels of cheese on shelves, a lamp on a chain
+    (c) => {
+      box(c, -48, -54, 96, 54, '#a8a488')
+      for (const x of [-24, 24]) {
+        arch(c, x, -24, 21, 22, '#e0dcb8', 0.6)
+        flat(c, x - 21, -24, 42, 24, '#e0dcb8')
+        arch(c, x, -22, 18, 19, '#5c4c54', 0.4)
+        flat(c, x - 18, -22, 36, 22, '#5c4c54')
+        dot(c, x, -29, 9, 'rgba(255,214,130,0.2)')
+        rod(c, [x, -41, x, -33], 0.8, '#d8c094', false)
+        box(c, x - 2.4, -33, 4.8, 6, '#ffe09c', 0.4)
+      }
+      for (const y of [-14, -4]) flat(c, -41, y, 34, 1.8, '#b88458')
+      for (const [x, y] of [[-35, -17.6], [-24, -17.6], [-13, -17.6], [-35, -7.6], [-24, -7.6], [-13, -7.6]] as const) {
+        orb(c, x, y, 4.8, 3.6, '#f0c050', 0.5)
+        dot(c, x + 1, y - 0.6, 0.8, '#c88c30')
+        dot(c, x - 2, y + 0.8, 0.6, '#c88c30')
+      }
+      box(c, 12, -13, 24, 13, '#8a5640', 0.5)
+      for (const [x, col] of [[15, '#d8443c'], [20, '#f0c050'], [25, '#6c9c58'], [30, '#4878b0']] as const) box(c, x, -20, 4, 7, col, 0.3)
+      box(c, -52, -58, 104, 5, '#e0dcb8', 0.5)
+      flowers(c, -40, -60, 28, ['#ec4438', '#f8786c'])
+      flowers(c, 12, -60, 28, ['#ec4438', '#f8786c'])
+    },
+    // the Minster: traceried tower foot with a deep portal, pinnacles and rose glass
+    (c) => {
+      box(c, -40, -36, 80, 36, '#a8b090')
+      for (const x of [-34, -21, 15, 28]) {
+        arch(c, x + 3, -22, 3.4, 5, '#5c7ca0', 0.4)
+        flat(c, x - 0.4, -22, 6.8, 14, '#5c7ca0')
+        flat(c, x + 2.6, -26, 0.9, 18, '#dce0bc')
+      }
+      box(c, -14, -72, 28, 72, '#bcc4a0')
+      for (const x of [-42, -14, 9, 37]) {
+        const h = Math.abs(x + 2.5) < 13 ? 76 : 42
+        box(c, x, -h, 5, h, '#d0d6b4', 0.5)
+        poly(c, [x - 1, -h, x + 2.5, -h - 9, x + 6, -h], '#d0d6b4', 0.4)
+      }
+      orb(c, 0, -46, 8, 8, '#dce0bc', 0.5)
+      for (let k = 0; k < 8; k++) dot(c, Math.cos(k * 0.785) * 4.8, -46 + Math.sin(k * 0.785) * 4.8, 1.9, ['#5c7ca0', '#d86058', '#f0c454'][k % 3])
+      dot(c, 0, -46, 2.2, '#f0c454')
+      poly(c, [-9, -30, 0, -40, 9, -30], '#dce0bc', 0.4)
+      arch(c, 0, -20, 8, 11, '#8c9478', 0.5)
+      flat(c, -8, -20, 16, 20, '#8c9478')
+      arch(c, 0, -17, 5.4, 8, '#7a4838', 0.4)
+      flat(c, -5.4, -17, 10.8, 17, '#7a4838')
+      flat(c, -0.5, -24, 1, 24, '#4c2c30')
+      for (const [x, y] of [[-6, -62], [0, -64], [6, -62]] as const) {
+        arch(c, x, y, 2, 3, '#54606c', 0.3)
+        flat(c, x - 2, y, 4, 7, '#54606c')
+      }
+    },
+    // Nydegg: a stone bridge stepping over the turquoise river, the toll house, a small church spire
+    (c) => {
+      flat(c, -54, -7, 108, 7, '#4cb4ac')
+      for (const [x, y, w] of [[-48, -5, 22], [-14, -2.6, 26], [18, -5, 28]] as const) flat(c, x, y, w, 1, 'rgba(236,255,246,0.8)')
+      poly(c, [-54, -30, -10, -36, 40, -32, 54, -26, 54, -6, -54, -6], '#a8b090')
+      for (const [x, rx, ry] of [[-34, 11, 14], [-4, 15, 20], [28, 12, 15]] as const) {
+        arch(c, x, -6, rx + 2.4, ry + 2.4, '#d0d6b4', 0.4)
+        arch(c, x, -6, rx, ry, '#7cccc4', 0.3)
+      }
+      rod(c, [-54, -31, -10, -37, 40, -33, 54, -27], 2.4, '#dce0bc')
+      box(c, 14, -58, 22, 24, '#e4d8b4', 0.6)
+      poly(c, [10, -57, 25, -70, 40, -57], '#b86450')
+      for (const x of [17, 27]) box(c, x, -52, 5, 7, '#6c8098', 0.4)
+      flowers(c, 15, -43, 20, ['#ec4438', '#f8786c'])
+      box(c, -40, -56, 11, 24, '#bcc4a0', 0.6)
+      poly(c, [-42, -56, -34.5, -80, -27, -56], '#b86450')
+      dot(c, -34.5, -80, 1.2, '#f0c454')
+      orb(c, -34.5, -49, 3, 3, '#fff4dc', 0.4)
+    },
+    // Bear Park: the round old pit wall and its little tower, green slope with a bathing pool, a mother and cub
+    (c) => {
+      poly(c, [-54, 0, -50, -24, -20, -36, 10, -26, 54, -14, 54, 0], '#84b464')
+      for (const [x, y] of [[-44, -14], [-26, -26], [2, -22], [34, -14], [-10, -10]] as const) poly(c, [x - 3, y, x - 1, y - 4, x, y - 1, x + 2, y - 4.4, x + 3, y], '#a8d07c', 0)
+      box(c, -48, -52, 32, 32, '#bcc4a0', 0.6)
+      poly(c, [-52, -51, -40, -66, -24, -66, -12, -51], '#b86450')
+      for (const x of [-43, -27]) box(c, x, -45, 7, 9, '#6c8098', 0.4)
+      arch(c, -32, -28, 4, 5, '#6c4438', 0.4)
+      flat(c, -36, -28, 8, 8, '#6c4438')
+      poly(c, [8, -4, 14, -9, 40, -9, 48, -4, 40, -0.6, 14, -0.6], '#6cc8c8', 0.4)
+      flat(c, 18, -7, 14, 0.9, '#dcf8f4')
+      bear(c, -3, -3, 1.5, '#8a5a3c')
+      bear(c, 15, -8, 0.9, '#a06c48', -1)
+      for (let k = 0; k < 5; k++) rod(c, [22 + k * 7, -16 + k * 0.7, 22 + k * 7, -25 + k * 0.7], 1.3, '#a87850')
+      rod(c, [20, -23, 52, -20], 1.3, '#a87850')
+    },
+    // Rose Garden: open pavilion on the wall, hedges and roses, the roofs of the town in the distance
+    (c) => {
+      box(c, -52, -10, 104, 10, '#a46458')
+      for (let x = -50; x < 44; x += 9) flat(c, x, -6, 8, 0.8, '#6c3440')
+      box(c, -54, -13, 108, 3.4, '#e4e0c4', 0.4)
+      for (const x of [-24, -9, 6, 21]) box(c, x, -48, 3.4, 35, '#f4f0dc', 0.5)
+      poly(c, [-33, -47, 0, -66, 33, -47], '#b86450')
+      box(c, -31, -49, 62, 3.4, '#f4f0dc', 0.4)
+      orb(c, 0, -67, 2, 2, '#f0c454', 0.4)
+      box(c, -16, -22, 32, 2.6, '#c08850', 0.4)
+      for (const x of [-46, -37, 32, 41]) {
+        orb(c, x + 2, -18, 7, 6.4, '#5c9450', 0.4)
+        for (const [dx, dy, col] of [[-2, -20, '#f06888'], [4, -22, '#fff0e8'], [6, -16, '#e83c54'], [0, -15, '#fbb4c0']] as const) orb(c, x + dx, dy, 2, 1.8, col, 0.3)
+      }
+      for (const [x, y] of [[-24, -36], [24, -40], [-23, -28], [23, -30], [-22, -44]] as const) {
+        orb(c, x, y, 3, 2.6, '#5c9450', 0.2)
+        dot(c, x + 0.8, y - 0.6, 1.4, '#f06888')
+      }
+    },
+    // square: the bears' parade: crowned, with drum, sword and flag, riding the brass ring under the golden cock; clear of the ledge's left edge
+    (c) => {
+      c.translate(16, 0)
+      c.scale(0.87, 0.87)
+      box(c, -40, -58, 80, 58, '#5c5468', 0.6)
+      for (const x of [-37, 31]) box(c, x, -56, 6, 56, '#7c7084', 0.4)
+      box(c, -44, -63, 88, 6, '#e8b848', 0.5)
+      orb(c, 0, -38, 15.4, 15.4, '#f0c454')
+      orb(c, 0, -38, 12.6, 12.6, '#38588c', 0.4)
+      for (let k = 0; k < 12; k++) dot(c, Math.cos(k * 0.5236) * 9.8, -38 + Math.sin(k * 0.5236) * 9.8, k % 3 ? 0.8 : 1.4, '#fbecc4')
+      rod(c, [0, -38, 2, -46], 1.4, '#fbecc4', false)
+      rod(c, [0, -38, 6, -35], 1.4, '#fbecc4', false)
+      dot(c, 0, -38, 1.6, '#f0c454')
+      box(c, -46, -5, 92, 5, '#e8b848', 0.5)
+      ;[-34, -18, 18, 34].forEach((x, k) => {
+        bear(c, x, -5, 0.86, ['#8a5a3c', '#a06c48', '#7c5038', '#a06c48'][k])
+        poly(c, [x - 3, -20, x - 3.4, -24, x - 1.4, -22, x, -25, x + 1.4, -22, x + 3.4, -24, x + 3, -20], '#f0c454', 0.3)
+      })
+      orb(c, -28, -10, 3.4, 3, '#d8443c', 0.4)
+      rod(c, [26, -8, 26, -28], 1, '#c8d0d8')
+      poly(c, [26, -28, 34, -26, 26, -22.6], '#d8443c', 0.3)
+      bear(c, 0, -5, 1, '#8a5a3c')
+      orb(c, 0, -67, 4, 3.4, '#f4c84c', 0.4)
+      poly(c, [-3, -68, -9, -74, -7, -66], '#d8443c', 0.4)
+      poly(c, [3, -69, 6, -72, 6.6, -68], '#f4c84c', 0.3)
+    },
+  ],
+}
+
+/** a luzzu on its keel: bow to the right (`s` 1), banded hull, painted eye */
+const luzzu = (c: Ctx, x: number, y: number, q: number, s: number, hull: string, band: string) => {
+  const P = (...v: number[]) => v.map((n, i) => (i % 2 ? y - n * q : x + s * n * q))
+  poly(c, P(-22, 13, -12, 8, 2, 7, 14, 9.6, 21, 14, 18, 3, 12, 0, -14, 0, -19, 4), hull, 0.7)
+  rod(c, P(-20.6, 9.6, -12, 5.4, 2, 4.4, 13, 6.4, 19.4, 9.6), 1.9 * q, band, false)
+  rod(c, P(-22, 13, -12, 8, 2, 7, 14, 9.6, 21, 14), 1.4 * q, '#fbf0dc', false)
+  rod(c, P(18.6, 4, 20.8, 14, 23.4, 20), 2.1 * q, '#d8443c')
+  rod(c, P(-20, 6, -22.4, 16), 1.8 * q, '#d8443c')
+  orb(c, x + s * 14.4 * q, y - 7.4 * q, 2.4 * q, 2 * q, '#fffaf0', 0.2)
+  dot(c, x + s * 14.9 * q, y - 7.4 * q, 1.1 * q, '#28345c')
+}
+
+/** an old garrison gun on a stepped carriage, muzzle up to the right */
+const cannon = (c: Ctx, x: number, y: number, q: number, tilt: number) => {
+  c.save()
+  c.translate(x, y)
+  c.scale(q, q)
+  c.save()
+  c.translate(-2, -13)
+  c.rotate(-tilt)
+  poly(c, [-11, -4.6, 18, -2.8, 18, 2.8, -11, 4.6], '#5c6478', 0.6)
+  for (const [k, h] of [[-11, 5], [-3, 4.4], [6, 3.9], [17, 3.8]] as const) box(c, k, -h, 2.6, h * 2, '#747c90', 0.3)
+  dot(c, 19.4, 0, 1.6, '#282c3c')
+  orb(c, -13.4, 0, 2.4, 2.4, '#747c90', 0.3)
+  c.restore()
+  poly(c, [-17, -4, -17, -9, -11, -9, -11, -12, -4, -12, -4, -15, 3, -15, 8, -4], '#a8703c', 0.6)
+  orb(c, -11, -3.4, 3.8, 3.8, '#8c5830', 0.4)
+  orb(c, 4, -3.4, 3.8, 3.8, '#8c5830', 0.4)
+  for (const d of [-11, 4]) dot(c, d, -3.4, 1.2, '#f0c454')
+  c.restore()
+}
+
+/** a timber balcony closed in with glass, on stone corbels */
+const gallarija = (c: Ctx, x: number, y: number, w: number, h: number, col: string) => {
+  for (const d of [0.18, 0.72]) poly(c, [x + w * d, y + h, x + w * d + 3.4, y + h, x + w * d + 2.4, y + h + 4.4], '#e0c090', 0.3)
+  box(c, x, y, w, h, col, 0.5)
+  poly(c, [x - 1.6, y + 0.4, x + 1, y - 3, x + w - 1, y - 3, x + w + 1.6, y + 0.4], col, 0.4)
+  poly(c, [x - 0.8, y - 0.2, x + 1.4, y - 2.6, x + w - 1.4, y - 2.6, x + w + 0.8, y - 0.2], warm(col), 0)
+  const n = Math.round(w / 5)
+  const g = (w - 2) / n
+  for (let k = 0; k < n; k++) flat(c, x + 1.6 + k * g, y + 2, g - 1.2, h * 0.46, '#c8e4f0')
+  flat(c, x + 0.8, y + h * 0.66, w - 1.6, 0.9, warm(col))
+}
+
+const valletta: CityScenes = {
+  // pastizzi window: trays of diamond pastries, a stack of cups, ftira rings on a rail
+  s: (c) => {
+    box(c, -28, -17, 56, 17, '#3c80b8')
+    for (let k = 0; k < 4; k++) box(c, -25 + k * 13, -14, 11, 11, k % 2 ? '#f0c04c' : '#58a0d0', 0.4)
+    box(c, -31, -20, 62, 3.6, '#fbecd0')
+    for (const x of [-28, 28]) rod(c, [x, -20, x, -54], 1.8, '#d8443c')
+    rod(c, [-28, -47, 28, -47], 1.3, '#d8443c')
+    for (const x of [-20, -8, 4, 16]) {
+      rod(c, [x, -47, x, -43], 0.8, '#8c5a40', false)
+      orb(c, x, -38.6, 4.6, 4.6, '#e0a058', 0.4)
+      dot(c, x, -38.6, 1.7, '#94542c')
+    }
+    for (const [y, x0, n] of [[-20, -26, 5], [-24.4, -23, 4]] as const) for (let k = 0; k < n; k++) {
+      const x = x0 + k * 6.4 + 3
+      poly(c, [x - 4.2, y - 2, x, y - 5.6, x + 4.2, y - 2, x, y], '#f0b858', 0.4)
+      rod(c, [x - 2.2, y - 2.6, x + 2, y - 2.8], 0.6, '#b87030', false)
+    }
+    box(c, 10, -31, 14, 11, '#c8ccd8', 0.6)
+    flat(c, 12, -28, 10, 3.4, '#5c6478')
+    for (const x of [12.6, 17, 21.4]) box(c, x - 1.6, -35, 3.2, 4, '#fff8ec', 0.3)
+    awning(c, -34, -61, 68, 9, '#e0a02c', '#fff6e0', 8)
+  },
+  // lamp: iron bracket lantern on a stepped limestone foot
+  l: (c) => {
+    box(c, -6, -4, 12, 4, '#dcb478', 0.5)
+    box(c, -4.4, -8, 8.8, 4, '#ecc88c', 0.5)
+    ironPost(c, '#34505c')
+    lanternHead(c, '#34505c', '#ffe09c')
+    orb(c, 0, -24, 1.9, 1.9, '#e0a83c', 0.3)
+  },
+  t: [
+    // Upper Barrakka: a bitter-orange tree in a carved stone tub
+    (c) => {
+      poly(c, [-11, -12, 11, -12, 8, 0, -8, 0], '#ecc88c', 0.6)
+      box(c, -12.4, -14.6, 24.8, 3.4, '#fbe4b4', 0.5)
+      rod(c, [0, -14, 0.6, -30], 2.6, '#8c5c40')
+      crown(c, [[-8, -34, 8.6], [8, -34, 8.6], [0, -42, 9.6], [0, -31, 7.6]], '#4c9458')
+      for (const [x, y] of [[-10, -34], [-3, -42], [6, -40], [11, -33], [1, -32], [-5, -28]] as const) orb(c, x, y, 2.3, 2.3, '#f49434', 0.3)
+    },
+    // St Elmo: a stone watch box with a carved eye, on the rampart
+    (c) => {
+      box(c, -14, -10, 28, 10, '#d8bc98', 0.6)
+      poly(c, [-10, -10, -8.6, -34, 8.6, -34, 10, -10], '#ecd4ac', 0.6)
+      box(c, -11, -36.6, 22, 3.4, '#fbeccc', 0.5)
+      arch(c, 0, -36.6, 9, 9, '#dcc09c', 0.6)
+      orb(c, 0, -47, 2.2, 2.2, '#fbeccc', 0.4)
+      flat(c, -2.4, -20, 4.8, 9, '#5c4c5c')
+      arch(c, 0, -20, 2.4, 2.6, '#5c4c5c', 0)
+      poly(c, [-6, -28, 0, -31.4, 6, -28, 0, -25], '#fffaf0', 0.3)
+      dot(c, 0, -28, 1.8, '#3c6ca4')
+      dot(c, 0, -28, 0.8, '#28204c')
+    },
+    // Strait Street: a cafe table, two chairs and a trumpet left on a barrel
+    (c) => {
+      rod(c, [-10, 0, -10, -13], 1.6, '#5c4048')
+      box(c, -19, -15.4, 18, 2.4, '#3c80b8', 0.4)
+      for (const [x, s] of [[-22, 1], [2, -1]] as const) {
+        rod(c, [x, -17, x + s * 1, -8, x + s * 6, -8, x + s * 6, 0], 1.2, '#d8443c')
+        rod(c, [x + s * 1, -8, x, 0], 1.2, '#d8443c')
+      }
+      for (const x of [-14, -7]) box(c, x, -19, 3, 3.6, '#fff8ec', 0.3)
+      orb(c, 17, -9, 7.4, 9, '#a86c40')
+      for (const y of [-13.6, -4.4]) rod(c, [10.6, y, 17, y + 1, 23.4, y], 1.5, '#5c5468')
+      rod(c, [10, -21, 22, -21], 1.6, '#f0c040')
+      poly(c, [22, -23, 27, -26, 27, -16, 22, -19], '#f0c040', 0.4)
+      rod(c, [13, -21, 13, -18, 19, -18, 19, -21], 1.2, '#f0c040')
+      for (const x of [14.6, 16.4, 18.2]) rod(c, [x, -21, x, -23.4], 0.8, '#c08c28', false)
+    },
+    // Grand Harbour: a small luzzu on trestles
+    (c) => {
+      for (const x of [-12, 11]) for (const s of [-1, 1]) rod(c, [x, -9, x + s * 4, 0], 1.6, '#8c5c40')
+      luzzu(c, 0, -7, 0.94, 1, '#3c80c4', '#f4c84c')
+      box(c, -10, -20, 11, 7, '#fbecd0', 0.4)
+      box(c, -11.4, -22, 13.8, 2.4, '#d8443c', 0.3)
+    },
+    // St John's: a tall gilt candlestand with a crimson banner of the eight-pointed star
+    (c) => {
+      box(c, -10, -3, 20, 3, '#c0883c', 0.5)
+      rod(c, [0, -3, 0, -52], 2, '#e8b444')
+      for (const y of [-14, -26, -38]) orb(c, 0, y, 2.6, 2, '#f4cc64', 0.3)
+      rod(c, [-9, -48, 9, -48], 1.6, '#e8b444')
+      poly(c, [-8, -47, 8, -47, 8, -24, 0, -19, -8, -24], '#b83040', 0.6)
+      const S: number[] = []
+      for (let k = 0; k < 16; k++) S.push(Math.cos(k * 0.3927) * (k % 2 ? 2.8 : 5.6), -35 + Math.sin(k * 0.3927) * (k % 2 ? 2.8 : 5.6))
+      poly(c, S, '#fff6e4', 0)
+      for (const x of [-9, 0, 9]) {
+        box(c, x - 1.3, x ? -54 : -58, 2.6, 6, '#fff6e4', 0.3)
+        orb(c, x, x ? -56 : -60, 1.2, 2, '#ffd060', 0)
+      }
+    },
+    // the aqueduct: a prickly pear on a dry wall
+    (c) => {
+      for (let k = 0; k < 5; k++) box(c, -21 + k * 8.4, -7, 8, 7, k % 2 ? '#e0b878' : '#ecc88c', 0.4)
+      for (let k = 0; k < 4; k++) box(c, -17 + k * 8.4, -12.6, 8, 6, k % 2 ? '#ecc88c' : '#d8ac6c', 0.4)
+      for (const [x, y, a, b] of [[0, -20, 5.4, 7.6], [-8, -29, 4.8, 6.6], [7, -30, 5, 7], [-3, -39, 4.4, 6], [13, -39, 4, 5.4], [-14, -37, 3.8, 5]] as const) {
+        orb(c, x, y, a, b, '#6ca45c', 0.5)
+        for (const [dx, dy] of [[-1.6, -2], [1.6, 0], [-0.6, 2.4]] as const) dot(c, x + dx, y + dy, 0.5, '#dcecb0')
+      }
+      for (const [x, y] of [[-4, -45.4], [-1, -45.6], [13, -45], [-15, -42.4], [9, -37], [-11, -35.6]] as const) orb(c, x, y, 1.5, 1.9, '#e4583c', 0.2)
+    },
+    // square: a small saluting gun on its carriage
+    (c) => cannon(c, 2, 0, 1.1, 0.42),
+  ],
+  z: [
+    // Upper Barrakka: the arcade, flowers and a fountain, the harbour behind its arches
+    (c) => {
+      flat(c, -50, -50, 100, 42, '#7cbce0')
+      flat(c, -50, -22, 100, 14, '#3c84c0')
+      for (const [x, w] of [[-44, 14], [-14, 18], [22, 16]] as const) flat(c, x, -19, w, 1, '#d4f0fa')
+      for (let k = 0; k < 4; k++) {
+        const x = -37.5 + k * 25
+        c.beginPath()
+        c.moveTo(x - 12.5, -56)
+        c.lineTo(x + 12.5, -56)
+        c.lineTo(x + 12.5, -8)
+        c.lineTo(x + 8.4, -8)
+        c.lineTo(x + 8.4, -34)
+        c.ellipse(x, -34, 8.4, 11, 0, 0, Math.PI, true)
+        c.lineTo(x - 8.4, -8)
+        c.lineTo(x - 12.5, -8)
+        c.closePath()
+        c.fillStyle = '#ecc88c'
+        c.fill()
+        c.lineWidth = 0.9
+        c.strokeStyle = '#7c4c38'
+        c.stroke()
+        flat(c, x - 12, -34, 1.4, 26, '#fbe4b4')
+        box(c, x - 13.2, -36, 5, 2.4, '#fbe4b4', 0.3)
+        box(c, x + 8.2, -36, 5, 2.4, '#fbe4b4', 0.3)
+      }
+      box(c, -53, -61, 106, 5.6, '#fbe4b4', 0.5)
+      box(c, -53, -9, 106, 9, '#e0b878', 0.5)
+      flowers(c, -48, -10, 30, ['#e84c88', '#f88cb4'])
+      flowers(c, 18, -10, 30, ['#e84c88', '#f4c84c'])
+      poly(c, [-12, -6, 12, -6, 9, 0, -9, 0], '#fbe4b4', 0.5)
+      rod(c, [0, -6, 0, -15], 2.4, '#ecc88c')
+      orb(c, 0, -16, 6, 2.2, '#fbe4b4', 0.4)
+      for (const s of [-1, 1]) rod(c, [0, -19, s * 5, -20, s * 8, -8], 0.9, '#d4f0fa', false)
+    },
+    // Fort St Elmo: a star bastion corner, watch boxes, gate and flag
+    (c) => {
+      poly(c, [-52, 0, -44, -36, 44, -36, 52, 0], '#dcbc90', 0.7)
+      poly(c, [4, -35, 44, -35, 51, -0.6, 8, -0.6], '#c8a27c', 0)
+      rod(c, [-45, -36, 45, -36], 2.6, '#fbe8c4')
+      for (let q = 0; q < 3; q++) for (const s of [-1, 1]) flat(c, s < 0 ? -45 : 8, -28 + q * 9, s < 0 ? 46 : 38, 0.8, 'rgba(110,70,60,0.3)')
+      for (const x of [-41, 41]) {
+        box(c, x - 5, -52, 10, 15, '#ecd0a0', 0.6)
+        arch(c, x, -52, 6, 6.6, '#dcbc90', 0.5)
+        flat(c, x - 1.2, -48, 2.4, 6, '#5c4c5c')
+        orb(c, x, -59.4, 1.4, 1.4, '#fbe8c4', 0.3)
+      }
+      for (const x of [-30, -20, 14, 24]) box(c, x, -42, 7, 6, '#ecd0a0', 0.4)
+      box(c, 18, -22, 18, 22, '#fbe8c4', 0.5)
+      arch(c, 27, -14, 6, 6, '#6c4438', 0.4)
+      flat(c, 21, -14, 12, 14, '#6c4438')
+      for (const x of [24, 27, 30]) flat(c, x - 0.3, -19, 0.7, 19, '#e0a83c')
+      rod(c, [-25, -42, -25, -78], 1.3, '#8c5c40')
+      poly(c, [-25, -78, -15, -77, -15, -66, -25, -67], '#fff6e8', 0.3)
+      poly(c, [-15, -77, -5, -79, -5, -68, -15, -66], '#d8344c', 0.4)
+    },
+    // Strait Street: two tall houses, stacked coloured balconies, a stepped lane between
+    (c) => {
+      for (let k = 0; k < 6; k++) box(c, -11, -5 - k * 5, 22, 5.4, k % 2 ? '#dcb884' : '#ecc88c', 0.2)
+      flat(c, -11, -80, 22, 46, '#8cc4e4')
+      box(c, -52, -76, 41, 76, '#ecc88c', 0.7)
+      box(c, 11, -82, 41, 82, '#e4bc80', 0.7)
+      box(c, -53.6, -79, 44, 3.6, '#fbe4b4', 0.4)
+      box(c, 9.4, -84, 44, 3.2, '#fbe4b4', 0.4)
+      gallarija(c, -46, -67, 24, 14, '#3c8c64')
+      gallarija(c, -46, -43, 24, 14, '#d8443c')
+      gallarija(c, 23, -71, 24, 14, '#3c74b8')
+      gallarija(c, 23, -46, 24, 14, '#e0a02c')
+      for (const [x, y] of [[-18.6, -66], [-18.6, -42], [13.6, -70], [13.6, -45]] as const) {
+        flat(c, x, y, 5, 10, '#5c6c88')
+        flat(c, x - 0.8, y - 1.4, 6.6, 1.4, '#fbe4b4')
+      }
+      for (const [x, col] of [[-39, '#3c74b8'], [28, '#b03c50']] as const) {
+        box(c, x, -19, 11, 19, col, 0.5)
+        flat(c, x + 5, -19, 0.9, 19, '#fbe4b4')
+        dot(c, x + 7.4, -9, 0.9, '#f0c454')
+      }
+      box(c, -24, -17, 9, 9, '#5c6c88', 0.3)
+      box(c, 42, -17, 7, 9, '#5c6c88', 0.3)
+      rod(c, [-11, -56, 0, -52, 11, -57], 0.7, '#7c5c50', false)
+      for (const [x, y, col] of [[-7, -54.4, '#fff6e8'], [-1, -52.4, '#e86c5c'], [5, -54, '#f4c84c']] as const) box(c, x - 2, y, 4.4, 6, col, 0.2)
+    },
+    // Grand Harbour: three luzzu boats at the quay, their nets drying on poles
+    (c) => {
+      flat(c, -54, -12, 108, 12, '#3c84c0')
+      for (const [x, y, w] of [[-50, -3, 20], [-16, -2, 22], [20, -3.4, 26]] as const) flat(c, x, y, w, 1, '#c8ecfa')
+      for (const x of [-46, 0, 46]) rod(c, [x, -10, x, -52], 1.8, '#8c5c40')
+      rod(c, [-46, -50, -23, -44, 0, -50, 23, -44, 46, -50], 1.1, '#e8d0a0', false)
+      for (let k = 0; k < 13; k++) rod(c, [-42 + k * 7, -47 + (k % 4 === 2 ? 2 : 0), -40 + k * 7, -26], 0.7, '#e8d0a0', false)
+      for (const y of [-42, -36, -30]) rod(c, [-44, y, -22, y + 3, 0, y, 22, y + 3, 44, y], 0.7, '#e8d0a0', false)
+      for (let k = 0; k < 7; k++) orb(c, -39 + k * 13, -26, 1.9, 1.9, k % 2 ? '#f4c84c' : '#e4583c', 0.2)
+      luzzu(c, 24, -9, 1.1, 1, '#d8504c', '#4ca48c')
+      box(c, 14, -23, 13, 7, '#fbecd0', 0.4)
+      box(c, 12.4, -25.4, 16.4, 2.6, '#3c80c4', 0.3)
+      luzzu(c, -24, -5, 1.2, -1, '#3c80c4', '#f4c84c')
+      box(c, -30, -20.6, 14, 7.6, '#fbecd0', 0.4)
+      box(c, -31.6, -23, 17.4, 2.8, '#d8443c', 0.3)
+    },
+    // St John's: plain front, twin bell towers with clocks, a rich door
+    (c) => {
+      box(c, -26, -48, 52, 48, '#e4bc80', 0.6)
+      poly(c, [-18, -48, 0, -60, 18, -48], '#fbe4b4', 0.5)
+      dot(c, 0, -52.4, 2.4, '#5c6c88')
+      for (const s of [-1, 1]) {
+        const x = s * 34
+        box(c, x - 11, -66, 22, 66, '#ecc88c', 0.6)
+        for (const y of [-46, -24]) box(c, x - 12.4, y, 24.8, 2.4, '#fbe4b4', 0.4)
+        arch(c, x, -57, 4, 4.6, '#5c6c88', 0.3)
+        flat(c, x - 4, -57, 8, 9, '#5c6c88')
+        orb(c, x, -53, 2.4, 2.8, '#e0a83c', 0.3)
+        orb(c, x, -35, 5.4, 5.4, '#fff6e4', 0.4)
+        rod(c, [x, -35, x, -39], 0.9, '#5c3c44', false)
+        rod(c, [x, -35, x + 2.6, -34], 0.9, '#5c3c44', false)
+        box(c, x - 13, -68.6, 26, 3.2, '#fbe4b4', 0.4)
+        poly(c, [x - 10, -68.6, x, -84, x + 10, -68.6], '#d8a86c', 0.5)
+      }
+      box(c, -14, -28, 28, 28, '#fbe4b4', 0.5)
+      for (const x of [-12.6, 9.6]) box(c, x, -26, 3.2, 26, '#ecc88c', 0.3)
+      box(c, -16, -31, 32, 3.4, '#fbe4b4', 0.4)
+      arch(c, 0, -18, 7.4, 6, '#94303c', 0.4)
+      flat(c, -7.4, -18, 14.8, 18, '#94303c')
+      flat(c, -0.5, -23.4, 1, 23.4, '#f0c454')
+      for (const [x, y] of [[-4, -14], [4, -14], [-4, -7], [4, -7]] as const) dot(c, x, y, 1, '#f0c454')
+      arch(c, 0, -38, 4, 4, '#5c6c88', 0.4)
+      flat(c, -4, -38, 8, 5, '#5c6c88')
+    },
+    // the aqueduct: two tiers of round arches striding off, a small water tower at the end
+    (c) => {
+      for (let k = 0; k < 4; k++) {
+        const x = -36 + k * 22
+        c.beginPath()
+        c.moveTo(x - 11, -52)
+        c.lineTo(x + 11, -52)
+        c.lineTo(x + 11, 0)
+        c.lineTo(x + 7.6, 0)
+        c.lineTo(x + 7.6, -26)
+        c.ellipse(x, -26, 7.6, 11, 0, 0, Math.PI, true)
+        c.lineTo(x - 7.6, 0)
+        c.lineTo(x - 11, 0)
+        c.closePath()
+        c.fillStyle = k % 2 ? '#e4bc80' : '#ecc88c'
+        c.fill()
+        c.lineWidth = 0.9
+        c.strokeStyle = '#7c4c38'
+        c.stroke()
+        flat(c, x - 10.4, -26, 1.2, 26, '#fbe4b4')
+      }
+      box(c, -49, -56, 91, 5, '#fbe4b4', 0.5)
+      flat(c, -46, -57.4, 85, 1.4, '#8cd4ec')
+      box(c, 36, -66, 18, 66, '#dcb078', 0.6)
+      box(c, 34, -69, 22, 3.6, '#fbe4b4', 0.4)
+      arch(c, 45, -69, 9, 8, '#ecc88c', 0.5)
+      arch(c, 45, -17, 4, 4, '#5c6c88', 0.4)
+      flat(c, 41, -17, 8, 9, '#5c6c88')
+      rod(c, [45, -40, 45, -34, 43, -10], 1.4, '#c8ecfa', false)
+      poly(c, [37, -7, 53, -7, 51, 0, 39, 0], '#fbe4b4', 0.4)
+      for (const [x, y] of [[-47, 0], [-24, 0], [-3, 0], [19, 0]] as const) poly(c, [x - 4, y, x - 3, y - 5, x - 1, y - 1, x + 1, y - 6.4, x + 2, y - 1, x + 5, y - 4, x + 5, y], '#d8b450', 0.2)
+    },
+    // square: the saluting battery, two guns on a railed terrace over the sea
+    (c) => {
+      box(c, -53, -13, 106, 13, '#e4bc80', 0.5)
+      for (let k = 0; k < 6; k++) flat(c, -50 + k * 17.4, -9, 13, 0.9, 'rgba(110,70,60,0.35)')
+      box(c, -55, -16, 110, 3.6, '#fbe4b4', 0.4)
+      rod(c, [0, -16, 0, -74], 1.7, '#fff6e8')
+      orb(c, 0, -75, 1.8, 1.8, '#f0c454', 0.3)
+      poly(c, [0, -73, 12, -71, 12, -56, 0, -58], '#fff6e8', 0.3)
+      poly(c, [12, -71, 25, -74, 25, -59, 12, -56], '#d8344c', 0.4)
+      for (const x of [-52, -14, 12, 52]) box(c, x - 1.4, -27, 2.8, 11, '#5c6478', 0.4)
+      for (const [a, b] of [[-52, -14], [12, 52]] as const) rod(c, [a, -25, (a + b) / 2, -20.6, b, -25], 1.1, '#5c6478', false)
+      cannon(c, -32, -16, 1.06, 0.3)
+      cannon(c, 30, -16, 1.06, 0.62)
+      for (const [x, y] of [[-6, -18.4], [-1, -18.4], [4, -18.4], [-3.4, -22], [1.6, -22], [-0.8, -25.6]] as const) orb(c, x, y, 2.4, 2.4, '#5c6478', 0.4)
+    },
+  ],
+}
+
+/** a flat spa cup with its hollow handle */
+const spaCup = (c: Ctx, x: number, y: number, q: number, col = '#3c64b0') => {
+  rod(c, [x + 3.4 * q, y - 1.4 * q, x + 6.4 * q, y - 3 * q, x + 5.6 * q, y - 8 * q, x + 7 * q, y - 10 * q], 1.7 * q, '#fffaf0')
+  poly(c, [x - 4.4 * q, y - 8.4 * q, x + 4.4 * q, y - 8.4 * q, x + 3.6 * q, y, x - 3.6 * q, y], '#fffaf0', 0.4)
+  flat(c, x - 4 * q, y - 6.4 * q, 8 * q, 1.4 * q, col)
+  dot(c, x, y - 3 * q, 1.2 * q, col)
+}
+
+/** cut glass goblet */
+const goblet = (c: Ctx, x: number, y: number, q: number, col: string) => {
+  box(c, x - 3 * q, y - 1.2 * q, 6 * q, 1.2 * q, '#f0fafc', 0.2)
+  rod(c, [x, y - 1 * q, x, y - 6 * q], 1.2 * q, '#f0fafc')
+  poly(c, [x - 4 * q, y - 14 * q, x + 4 * q, y - 14 * q, x + 3 * q, y - 8 * q, x, y - 5.6 * q, x - 3 * q, y - 8 * q], col, 0.4)
+  for (const d of [-1.6, 1.6]) poly(c, [x + d * q, y - 12 * q, x + (d + 0.9) * q, y - 10 * q, x + d * q, y - 8 * q, x + (d - 0.9) * q, y - 10 * q], '#f4fcff', 0)
+}
+
+/** a slim colonnade column */
+const pillar = (c: Ctx, x: number, y: number, h: number, w: number, col = '#f8ecd4') => {
+  box(c, x - w / 2, y - h, w, h, col, 0.5)
+  box(c, x - w * 0.8, y - h - 2.4, w * 1.6, 2.8, '#fffaee', 0.3)
+  box(c, x - w * 0.75, y - 2.4, w * 1.5, 2.4, '#fffaee', 0.3)
+}
+
+const karlovyvary: CityScenes = {
+  // spa cup and wafer stand: rows of spouted cups, round wafers in a rack
+  s: (c) => {
+    box(c, -28, -17, 56, 17, '#f0dcc0')
+    for (let k = 0; k < 4; k++) box(c, -25 + k * 13, -14, 11, 11, k % 2 ? '#3c64b0' : '#fff6e4', 0.4)
+    box(c, -31, -20, 62, 3.6, '#b87850')
+    for (const x of [-28, 28]) rod(c, [x, -20, x, -54], 1.8, '#fff6e4')
+    box(c, -26, -33.4, 30, 1.8, '#b87850', 0.2)
+    ;['#3c64b0', '#d8584c', '#3c8c78'].forEach((col, k) => spaCup(c, -21 + k * 10, -20, 1, col))
+    ;['#d8584c', '#3c64b0', '#e0a83c'].forEach((col, k) => spaCup(c, -21 + k * 10, -33.6, 0.94, col))
+    for (const [x, y] of [[13, -26], [22, -26], [17.6, -33.6]] as const) {
+      orb(c, x, y, 5.6, 5.6, '#ecb868', 0.4)
+      dot(c, x, y, 3.6, '#fbdc9c')
+      for (let k = 0; k < 5; k++) dot(c, x + Math.cos(k * 1.257) * 2, y + Math.sin(k * 1.257) * 2, 0.6, '#c0803c')
+    }
+    awning(c, -34, -61, 68, 9, '#3c64b0', '#fff8ec', 8)
+  },
+  // lamp: white cast-iron post with two globes
+  l: (c) => {
+    box(c, -4.6, -4, 9.2, 4, '#e8e4dc', 0.5)
+    rod(c, [0, -4, 0, -40], 2.2, '#f4f0e8')
+    for (const y of [-14, -27]) orb(c, 0, y, 2.4, 1.9, '#e0b050', 0.3)
+    rod(c, [-9, -39, -9, -34, 0, -31, 9, -34, 9, -39], 1.5, '#f4f0e8')
+    for (const x of [-9, 0, 9]) {
+      orb(c, x, x ? -43 : -47, 4, 4.2, '#fff0bc', 0.3)
+      box(c, x - 2, x ? -39.6 : -43.4, 4, 1.6, '#e0b050', 0.2)
+    }
+  },
+  t: [
+    // Mill Colonnade: a stone spring vase, warm water running from its spout
+    (c) => {
+      box(c, -11, -4, 22, 4, '#dccab0', 0.5)
+      poly(c, [-6, -4, 6, -4, 4, -17, -4, -17], '#f0e0c4', 0.5)
+      poly(c, [-14, -25, 14, -25, 8, -17, -8, -17], '#fbeed4', 0.6)
+      flat(c, -12, -25, 24, 1.8, '#8cd4d0')
+      rod(c, [0, -25, 0, -34], 3, '#e0b050')
+      orb(c, 0, -36, 3.4, 3.4, '#f0c860', 0.4)
+      for (const s of [-1, 1]) rod(c, [s * 2, -34, s * 7, -34, s * 8.6, -26], 1.4, '#c4f0ec', false)
+      steam(c, -4, -38)
+    },
+    // Vridlo: a rust-crusted basin with a small bubbling jet
+    (c) => {
+      poly(c, [-20, 0, -18, -7, -11, -10, 11, -10, 18, -7, 20, 0], '#b86c4c', 0.6)
+      for (const [x, w] of [[-14, 5], [-4, 7], [7, 6]] as const) poly(c, [x, -8, x + w, -8, x + w * 0.6, -1.4], '#e8a47c', 0)
+      flat(c, -11, -11.4, 22, 2.6, '#8cd8d4')
+      for (const [x, y, q] of [[0, -16, 4], [-2, -23, 3.6], [2.4, -29, 3.2], [-0.6, -35, 2.6], [1.6, -40, 1.8]] as const) orb(c, x, y, q, q * 1.1, '#d8f8f4', 0.2)
+      steam(c, 5, -36)
+      steam(c, -7, -26)
+    },
+    // Diana slope: a tall beech in autumn colour with a yellow walkers' signpost
+    (c) => {
+      rod(c, [-3, 0, -4, -26], 3.8, '#8c7470')
+      crown(c, [[-14, -34, 9.4], [6, -34, 9.6], [-4, -46, 10.6], [-4, -31, 8.6]], '#d8984c')
+      for (const [x, y] of [[-14, -38], [2, -46], [8, -32], [-8, -30]] as const) dot(c, x, y, 2.4, '#f4cc74')
+      rod(c, [17, 0, 17, -26], 1.6, '#8c5c40')
+      poly(c, [11, -26, 24, -26, 27, -23.4, 24, -21, 11, -21], '#f8d868', 0.3)
+      poly(c, [23, -19.6, 12, -19.6, 9, -17.2, 12, -15, 23, -15], '#fff6e4', 0.3)
+      for (const [x, col] of [[16, '#d8443c'], [18, '#3c64b0']] as const) flat(c, x, -24.6, 1.4, 2.4, col)
+    },
+    // Tepla: a white swan boat among reeds
+    (c) => {
+      flat(c, -22, -3, 44, 3, '#7cc4c0')
+      poly(c, [-18, -3, -15, -14, 8, -14, 14, -9, 11, -3], '#fffaf0', 0.6)
+      rod(c, [11, -9, 16, -18, 11, -26, 13, -33, 18, -33], 3.6, '#fffaf0')
+      poly(c, [19, -34.6, 25, -31.6, 19, -31], '#f0943c', 0.3)
+      dot(c, 17.4, -34, 0.9, '#2c2430')
+      poly(c, [-16, -13, -21, -23, -9, -17, 0, -22, 2, -12], '#f0ece8', 0.4)
+      for (const [x, h] of [[-23, 20], [-26, 14], [27, 16]] as const) {
+        rod(c, [x, 0, x + 1, -h], 1.1, '#6c9c5c')
+        rod(c, [x + 1, -h, x + 1, -h - 5], 2.4, '#8c5838')
+      }
+    },
+    // Grandhotel Pupp: a brass luggage trolley with trunks and a hatbox
+    (c) => {
+      box(c, -18, -7, 36, 3, '#e8b850', 0.4)
+      for (const x of [-14, 14]) orb(c, x, -2.6, 2.8, 2.8, '#5c4c58', 0.4)
+      rod(c, [-16, -7, -16, -36, -10, -44, 10, -44, 16, -36, 16, -7], 1.8, '#f0c860')
+      box(c, -13, -18, 26, 11, '#a04c50', 0.6)
+      for (const x of [-9, 6]) flat(c, x, -18, 2.4, 11, '#e8c078')
+      box(c, -10, -27, 18, 9, '#4c7c80', 0.6)
+      flat(c, -2.4, -24, 4, 2, '#e8c078')
+      orb(c, 0, -31, 6.4, 4.4, '#f4e0c0', 0.4)
+      rod(c, [-6, -31, 6, -31], 1.4, '#a04c50', false)
+    },
+    // wafer bakery: a big round wafer iron on its stand
+    (c) => {
+      for (const s of [-1, 1]) rod(c, [s * 3, -16, s * 12, 0], 2.2, '#5c5468')
+      rod(c, [-9, -5, 9, -5], 1.4, '#5c5468')
+      orb(c, 0, -27, 14.4, 14.4, '#6c6478', 0.7)
+      orb(c, 0, -27, 11.4, 11.4, '#f0bc6c', 0.4)
+      for (let k = 0; k < 12; k++) dot(c, Math.cos(k * 0.5236) * 8.8, -27 + Math.sin(k * 0.5236) * 8.8, 0.9, '#b87838')
+      for (const d of [-4, 0, 4]) {
+        rod(c, [d, -33 + Math.abs(d) * 0.4, d, -21 - Math.abs(d) * 0.4], 0.8, '#c88c4c', false)
+        rod(c, [-6 + Math.abs(d) * 0.4, -27 + d, 6 - Math.abs(d) * 0.4, -27 + d], 0.8, '#c88c4c', false)
+      }
+      rod(c, [12, -34, 23, -41], 2.6, '#8c5838')
+      steam(c, -5, -42)
+    },
+    // square: a glassblower's bench with a glowing bubble on the pipe and goblets waiting
+    (c) => {
+      box(c, -21, -13, 28, 3.4, '#a87048', 0.5)
+      for (const x of [-18, 2]) box(c, x, -10, 3, 10, '#8c5838', 0.4)
+      goblet(c, -15, -13, 0.9, '#58a8c0')
+      goblet(c, -6, -13, 0.9, '#c04c78')
+      goblet(c, 3, -13, 0.9, '#e0a83c')
+      for (const x of [14, 23]) rod(c, [x, 0, x, -18, x + (x < 18 ? -2 : 2), -21], 1.6, '#5c5468')
+      rod(c, [2, -29, 27, -18], 1.6, '#c8d0dc')
+      orb(c, -2, -31, 7.4, 7, '#ff9c4c', 0.3)
+      dot(c, -3.6, -33, 3, '#ffe49c')
+    },
+  ],
+  z: [
+    // the Mill Colonnade: double row of columns under a balustrade with statues, a small spring inside
+    (c) => {
+      flat(c, -50, -50, 100, 47, '#a8988c')
+      for (let k = 0; k < 7; k++) pillar(c, -42 + k * 14, -5, 40, 3, '#d8c8b0')
+      box(c, -54, -5, 108, 5, '#ecdcc0', 0.4)
+      poly(c, [-7, -14, 7, -14, 4, -8, -4, -8], '#fbeed4', 0.4)
+      box(c, -3, -8, 6, 3, '#e8d4b4', 0.3)
+      rod(c, [0, -14, 0, -20], 1.8, '#e0b050')
+      steam(c, -2, -22)
+      for (let k = 0; k < 6; k++) pillar(c, -47.5 + k * 19, -5, 43, 5.6)
+      box(c, -54, -60, 108, 8, '#f4e6cc', 0.5)
+      flat(c, -52, -57, 104, 1, '#c8b498')
+      box(c, -55, -63, 110, 3.4, '#fff6e4', 0.4)
+      for (let k = 0; k < 4; k++) {
+        const x = -39 + k * 26
+        poly(c, [x - 3.4, -63, x - 2.4, -73, x + 2.4, -73, x + 3.4, -63], '#ecdcc0', 0.4)
+        orb(c, x, -75.6, 2.5, 2.7, '#f8ecd4', 0.4)
+        rod(c, [x + 1.6, -71.6, x + (k % 2 ? 5 : -5), -75], 1.3, '#ecdcc0')
+      }
+    },
+    // Vridlo: the great geyser under its glass hall
+    (c) => {
+      box(c, -48, -52, 96, 52, '#cce4e4', 0.5)
+      for (let k = 0; k < 9; k++) flat(c, -48 + k * 12 - 0.6, -52, 1.2, 52, '#f8f4ec')
+      for (const y of [-38, -22]) flat(c, -48, y, 96, 1.2, '#f8f4ec')
+      box(c, -52, -57, 104, 6, '#f8f4ec', 0.5)
+      poly(c, [-44, -57, -30, -68, 30, -68, 44, -57], '#9cc0c0', 0.5)
+      poly(c, [-22, 0, -20, -8, -12, -12, 12, -12, 20, -8, 22, 0], '#b86c4c', 0.6)
+      for (const [x, w] of [[-15, 6], [-3, 8], [9, 6]] as const) poly(c, [x, -10, x + w, -10, x + w * 0.6, -2], '#e8a47c', 0)
+      for (const [x, y, q] of [[0, -18, 7], [-3, -28, 6.4], [3, -36, 5.6], [-1.6, -45, 5], [2.4, -53, 4.2], [0, -61, 3.2], [-7, -48, 2.4], [8, -44, 2.4], [-9, -36, 2], [10, -31, 2]] as const) orb(c, x, y, q, q * 1.1, '#e4fcf8', 0.2)
+      steam(c, -16, -30)
+      steam(c, 14, -38)
+    },
+    // Diana: the lookout tower in the trees and the funicular car on its slope
+    (c) => {
+      poly(c, [-54, 0, -54, -6, 8, -38, 54, -42, 54, 0], '#7ca45c', 0.5)
+      crown(c, [[-44, -14, 7], [-34, -20, 7]], '#c88c48')
+      crown(c, [[44, -46, 8], [51, -40, 7]], '#5c8c5c')
+      box(c, 15, -72, 16, 34, '#ecdcc0', 0.6)
+      for (const y of [-66, -54]) flat(c, 20.4, y, 5, 7, '#6c8094')
+      box(c, 11, -75, 24, 3.6, '#fff6e4', 0.4)
+      box(c, 16, -82, 14, 7, '#ecdcc0', 0.5)
+      poly(c, [13, -81.4, 23, -90, 33, -81.4], '#b85c48', 0.4)
+      rod(c, [-52, -5, 12, -38], 1.3, '#6c5450', false)
+      rod(c, [-50, -1, 16, -35], 1.3, '#6c5450', false)
+      poly(c, [-28, -20, 0, -34.6, 0, -50, -28, -36], '#d8503c', 0.6)
+      for (let k = 0; k < 3; k++) poly(c, [-25 + k * 8.6, -32.4 - k * 4.5, -18.6 + k * 8.6, -35.8 - k * 4.5, -18.6 + k * 8.6, -28.4 - k * 4.5, -25 + k * 8.6, -25 - k * 4.5], '#d4f0f4', 0)
+      rod(c, [-29, -37, 1, -52], 2, '#fff0d8')
+    },
+    // Tepla: an arched footbridge over the shallow stream, willow and pastel houses
+    (c) => {
+      for (const [x, w, h, col] of [[-50, 22, 50, '#f4d8a0'], [-28, 20, 58, '#f0c0b0'], [10, 22, 54, '#c4dcc4'], [32, 20, 48, '#c8d4e8']] as const) {
+        box(c, x, -h, w, h - 7, col, 0.6)
+        poly(c, [x - 1, -h, x + 4, -h - 8, x + w - 4, -h - 8, x + w + 1, -h], '#a87878', 0.4)
+        for (let q = -h + 6; q < -26; q += 12) for (const d of [0.22, 0.62]) {
+          flat(c, x + w * d - 0.8, q - 1, 5.6, 8.6, '#fffaf0')
+          flat(c, x + w * d, q, 4, 7, '#6c8094')
+        }
+      }
+      flat(c, -54, -8, 108, 8, '#88c8c0')
+      for (const [x, y, w] of [[-50, -3, 18], [-20, -1.8, 24], [20, -3.6, 28]] as const) flat(c, x, y, w, 0.9, '#f0fcf8')
+      poly(c, [-52, -10, -30, -19, 0, -23, 30, -19, 52, -10, 52, -4, 34, -4, 22, -11, 0, -15, -22, -11, -34, -4, -52, -4], '#dccab0', 0.5)
+      rod(c, [-52, -19, -30, -28, 0, -32, 30, -28, 52, -19], 1.5, '#4c7480')
+      for (let k = 0; k < 11; k++) {
+        const x = -50 + k * 10
+        const y = -10 - 13 * (1 - (x / 52) ** 2)
+        rod(c, [x, y, x, y - 9], 1, '#4c7480', false)
+      }
+    },
+    // Grandhotel Pupp: white palace front, twin cupolas, flags, a red carpet
+    (c) => {
+      box(c, -50, -52, 100, 52, '#f8ecd8', 0.6)
+      poly(c, [-52, -52, -46, -61, 46, -61, 52, -52], '#8c98a4', 0.5)
+      for (const y of [-46, -32]) {
+        for (let k = 0; k < 5; k++) {
+          flat(c, -20 + k * 9 - 0.8, y - 1, 6, 10, '#fffdf4')
+          flat(c, -20 + k * 9, y, 4.4, 8, '#6c8094')
+        }
+        flat(c, -50, y + 11, 100, 1, '#d8c4a4')
+      }
+      for (const s of [-1, 1]) {
+        const x = s * 38
+        box(c, x - 12, -62, 24, 62, '#fff6e4', 0.6)
+        for (const y of [-56, -42, -28]) for (const d of [-7.4, 3]) flat(c, x + d, y, 4.4, 8, '#6c8094')
+        arch(c, x, -62, 12.4, 13, '#6c9cac', 0.6)
+        box(c, x - 2.4, -80, 4.8, 6, '#fff6e4', 0.3)
+        orb(c, x, -81, 2.6, 2.2, '#e0b050', 0.3)
+        arch(c, x, -9, 5, 5, '#8c5c54', 0.4)
+        flat(c, x - 5, -9, 10, 9, '#8c5c54')
+      }
+      box(c, -19, -21, 38, 3, '#e0b050', 0.4)
+      for (const x of [-16, -6, 6, 16]) pillar(c, x, 0, 17, 2.4, '#fffaf0')
+      flat(c, -5, -16, 10, 16, '#8c5c54')
+      flat(c, -0.4, -16, 0.8, 16, '#f0c860')
+      poly(c, [-5, -1.4, 5, -1.4, 9, 0, -9, 0], '#c03c48', 0.2)
+      for (const [x, col] of [[-12, '#c03c48'], [0, '#3c64b0'], [12, '#c03c48']] as const) {
+        rod(c, [x, -61, x, -74], 0.9, '#a88c60')
+        poly(c, [x, -74, x + 8, -72.4, x, -68.6], col, 0.2)
+      }
+    },
+    // the wafer bakery: shop front with a giant wafer sign, a rack of tins
+    (c) => {
+      box(c, -46, -56, 92, 56, '#f4d8a4', 0.6)
+      box(c, -50, -61, 100, 6, '#a86048', 0.5)
+      box(c, -40, -38, 34, 26, '#8c5848', 0.5)
+      flat(c, -37, -35, 28, 20, '#fff0c4')
+      for (const y of [-27, -17]) flat(c, -37, y, 28, 1.6, '#c08c5c')
+      for (const [x, y] of [[-32, -22], [-23, -22], [-14, -22], [-28, -31], [-18, -31]] as const) {
+        orb(c, x, y, 4, 4, '#ecb868', 0.3)
+        dot(c, x, y, 2.4, '#fbdc9c')
+      }
+      box(c, 0, -34, 15, 34, '#4c7480', 0.6)
+      flat(c, 3, -31, 9, 14, '#d4f0f4')
+      dot(c, 12.4, -14, 1, '#f0c860')
+      for (const [x, y, col] of [[21, 0, '#3c64b0'], [31, 0, '#c03c48'], [26, -11, '#e0b050']] as const) {
+        box(c, x, y - 11, 10, 11, col, 0.5)
+        flat(c, x + 1, y - 8, 8, 4, '#fff6e4')
+      }
+      awning(c, -43, -46, 60, 7, '#c03c48', '#fff6e4', 8)
+      rod(c, [24, -52, 38, -52], 1.6, '#5c5468')
+      rod(c, [31, -52, 31, -48], 1, '#5c5468', false)
+      orb(c, 31, -39, 9.4, 9.4, '#ecb868', 0.5)
+      orb(c, 31, -39, 7, 7, '#fbdc9c', 0.2)
+      for (let k = 0; k < 8; k++) dot(c, 31 + Math.cos(k * 0.785) * 5, -39 + Math.sin(k * 0.785) * 5, 0.9, '#c0803c')
+      box(c, 28, -75, 9, 14, '#a86048', 0.4)
+      steam(c, 32, -76)
+    },
+    // square: the glass furnace, a round brick dome with a glowing mouth, shelves of coloured crystal
+    (c) => {
+      box(c, -52, -50, 26, 50, '#7c5040', 0.5)
+      box(c, 28, -50, 24, 50, '#7c5040', 0.5)
+      for (const x0 of [-52, 28]) for (const y of [-34, -17, 0]) {
+        flat(c, x0 + 1, y - 1.6, x0 < 0 ? 24 : 22, 1.8, '#c08c5c')
+        const S = ['#58a8c0', '#c04c78', '#e0a83c', '#5ca878', '#8c68b8']
+        for (let k = 0; k < 3; k++) goblet(c, x0 + 5 + k * 7.4, y - 1.6, 0.86, S[(k + Math.abs(y / 17) * 2 + (x0 > 0 ? 1 : 0)) % 5])
+      }
+      arch(c, 0, -22, 25, 34, '#b8644c', 0.7)
+      box(c, -25, -22, 50, 22, '#b8644c', 0.6)
+      for (let y = -46; y < 0; y += 7.6) {
+        const w = y > -22 ? 24 : 24 * Math.sqrt(Math.max(0, 1 - ((y + 22) / 34) ** 2))
+        flat(c, -w, y, w * 2, 0.9, '#8c4438')
+      }
+      box(c, -7, -76, 14, 22, '#a05440', 0.5)
+      box(c, -9, -78, 18, 3.4, '#d8886c', 0.4)
+      arch(c, 0, -20, 11.6, 11.6, '#5c3438', 0.4)
+      flat(c, -11.6, -20, 23.2, 10, '#5c3438')
+      arch(c, 0, -19, 9, 9, '#ff9c4c', 0)
+      flat(c, -9, -19, 18, 8, '#ff9c4c')
+      arch(c, 0, -13.4, 6, 8, '#ffe49c', 0)
+      box(c, -15, -11, 30, 3.4, '#d8886c', 0.4)
+      for (const x of [-18, 18]) dot(c, x, -30, 2, '#ffc070')
+    },
+  ],
+}
+
+/** a snow-laden spruce: dark skirts, white on the sunny side */
+const snowSpruce = (c: Ctx, x: number, y: number, h: number, col = '#3c7058') => {
+  rod(c, [x, y, x, y - h * 0.3], 2, '#7a503c')
+  for (let k = 0; k < 4; k++) {
+    const w = h * (0.34 - k * 0.065)
+    const q = y - h * 0.12 - h * 0.21 * k
+    poly(c, [x - w, q, x, q - h * 0.34, x + w, q, x + w * 0.4, q + 1.4, x - w * 0.4, q + 1.4], col, 0.5)
+    poly(c, [x - w * 0.94, q - 0.6, x, q - h * 0.33, x + w * 0.1, q - h * 0.16, x - w * 0.3, q - h * 0.1, x - w * 0.5, q - 1], '#fbfaff', 0)
+  }
+}
+
+const oslo: CityScenes = {
+  // waffle hatch: an iron open on the counter, a stack of heart waffles, jam and brown cheese, wool mittens on a line
+  s: (c) => {
+    box(c, -28, -17, 56, 17, '#b8443c')
+    for (let x = -24; x < 28; x += 5) flat(c, x, -16, 0.8, 15, '#7c2230')
+    for (const x of [-15, 0, 15]) poly(c, [x, -4, x - 4.4, -9, x - 2.2, -12, x, -10, x + 2.2, -12, x + 4.4, -9], '#fff4e4', 0.3)
+    box(c, -31, -20, 62, 3.6, '#e8b478')
+    for (const x of [-28, 28]) rod(c, [x, -20, x, -54], 1.8, '#8a5038')
+    rod(c, [-28, -48, 0, -46, 28, -48], 0.8, '#f4e8d8')
+    for (const [x, col] of [[-20, '#e4483c'], [-7, '#3c6cac'], [7, '#f4e8d8'], [20, '#4c8c68']] as const) {
+      poly(c, [x - 3, -46, x + 3, -46, x + 3.4, -38, x, -35.6, x - 3.4, -38], col, 0.5)
+      orb(c, x + 4, -41, 1.7, 2.3, col, 0.4)
+      flat(c, x - 3, -44.6, 6, 1.6, '#fffaf0')
+    }
+    poly(c, [-24, -20, -23, -24, -9, -24, -8, -20], '#4a4458')
+    poly(c, [-22, -25, -19, -35, -8, -33, -10, -24], '#4a4458')
+    for (const [x, y] of [[-17, -30], [-13, -29.4]] as const) dot(c, x, y, 1.7, '#e8a44c')
+    for (let k = 0; k < 4; k++) orb(c, 3, -21.6 - k * 2.6, 8, 1.9, k % 2 ? '#f0b45c' : '#dc9440', 0.4)
+    poly(c, [-1, -30.4, 5, -31.4, 6, -28.6, 0, -28], '#c0804c', 0.4)
+    box(c, 15, -27, 7, 7, '#d43c50', 0.5)
+    box(c, 14.4, -29, 8.2, 2.4, '#fff4e4', 0.4)
+    awning(c, -34, -62, 68, 9, '#3c5c94', '#f8f2ea', 8)
+    poly(c, [-35, -62, -30, -66, -12, -65, 4, -67, 24, -65, 34, -62], '#ffffff', 0.3)
+  },
+  // lamp: dark cast post with a snow cap and a little twig wreath with berries
+  l: (c) => {
+    ironPost(c, '#34425c')
+    lanternHead(c, '#34425c', '#ffdc94')
+    poly(c, [-6, -41, 0, -45.6, 6, -41, 3, -40.4, -3, -40.4], '#ffffff', 0.3)
+    for (let k = 0; k < 9; k++) dot(c, Math.cos(k * 0.7) * 5, -23 + Math.sin(k * 0.7) * 5, 1.7, k % 2 ? '#4c7c5c' : '#386450')
+    for (const [x, y] of [[-3.8, -19.6], [4.4, -20.8], [0, -28]] as const) dot(c, x, y, 1.2, '#e4483c')
+    poly(c, [-2, -18, -4, -13.6, 0, -16, 4, -13.6, 2, -18], '#e4483c', 0.4)
+  },
+  t: [
+    // the pier: a rack of drying cod heads-down, a coil of rope, a gull-white buoy
+    (c) => {
+      for (const x of [-15, 15]) {
+        rod(c, [x - 6, 0, x, -42], 1.8, '#9a6844')
+        rod(c, [x + 6, 0, x, -42], 1.8, '#9a6844')
+      }
+      rod(c, [-19, -41, 19, -41], 2, '#b87c50')
+      for (const x of [-11, -4, 3, 10]) {
+        poly(c, [x, -40, x - 3, -30, x - 1.6, -20, x, -17, x + 1.6, -20, x + 3, -30], '#e8d0a8', 0.6)
+        poly(c, [x, -40.6, x - 2.6, -44, x + 2.6, -44], '#d0b088', 0.5)
+        rod(c, [x, -38, x, -21], 0.6, '#b08c64', false)
+      }
+      for (const [y, r] of [[-2, 8], [-5, 7], [-8, 5.6]] as const) orb(c, -3, y, r, 2.4, '#d8b070', 0.5)
+      orb(c, 9, -5, 4.6, 5, '#e85040')
+      flat(c, 4.8, -6, 8.4, 2, '#fffaf2')
+    },
+    // Akershus: a green cannon under snow with its pyramid of balls
+    (c) => {
+      poly(c, [-14, -4, -8, -14, 8, -14, 14, -4], '#8c5c44')
+      poly(c, [-14, -18, 15, -24, 19, -23, 19, -17, 15, -16, -12, -12, -16, -14], '#5c8478')
+      for (const x of [-7, 3, 13]) rod(c, [x, -19.4 - (x + 7) * 0.2, x, -13.4 - (x + 7) * 0.14], 1.4, '#94b8a4', false)
+      dot(c, -16.6, -15.6, 2, '#5c8478')
+      poly(c, [-12, -18.6, 0, -21.4, 12, -23.6, 11, -21.6, 0, -19.6, -10, -17], '#ffffff', 0)
+      wheel(c, -6, 6.4, '#a87050')
+      wheel(c, 8, 5, '#a87050')
+      for (const [x, y] of [[-21, -2.6], [-26, -2.6], [-23.5, -7]] as const) orb(c, x, y, 2.6, 2.6, '#5a5468', 0.5)
+    },
+    // Opera: a steel and glass sail tilted on its raft (the fjord sculpture)
+    (c) => {
+      poly(c, [-20, 0, -16, -5, 16, -5, 21, 0], '#dce4ec')
+      poly(c, [-14, -5, -7, -34, 2, -46, 4, -20, 0, -5], '#a8d0e4')
+      poly(c, [0, -5, 4, -20, 2, -46, 13, -28, 15, -5], '#d4ecf4')
+      poly(c, [-14, -5, -20, -20, -7, -34, -9, -16], '#7cacc8', 0.5)
+      for (const p of [[-10, -12, 2, -30], [-6, -22, 3, -38], [6, -8, 10, -26], [3, -24, 12, -16]]) rod(c, p, 0.8, '#ffffff', false)
+      flat(c, -15, -3.4, 30, 1, '#94a8bc')
+    },
+    // the mill river: a dipper perched above a tumbling race over a wooden sluice
+    (c) => {
+      box(c, -18, -22, 36, 4, '#8c5c40', 0.5)
+      for (const x of [-16, 13]) box(c, x, -30, 3.4, 30, '#a87050', 0.5)
+      poly(c, [-12, -18, 12, -18, 15, 0, -15, 0], '#8cc4dc', 0.3)
+      for (const [x, x2] of [[-7, -9], [-1, -1.4], [5, 7]] as const) rod(c, [x, -17, x2, -3], 1.6, '#e8f8fc', false)
+      for (const x of [-12, -6, 0, 6, 12]) dot(c, x, -1.8, 3, '#ffffff')
+      orb(c, -4, -28, 4.6, 3.8, '#5a4a50')
+      dot(c, -1.8, -27, 2.2, '#fffaf4')
+      orb(c, 0, -31.4, 2.7, 2.6, '#5a4a50', 0.4)
+      poly(c, [2.2, -32, 5.4, -31, 2.2, -30.4], '#e8a040', 0.3)
+      dot(c, 0.9, -32, 0.6, '#ffffff')
+      poly(c, [-8, -28, -12.6, -32, -8, -25.6], '#5a4a50', 0.4)
+      rod(c, [-4, -24.6, -4, -22], 0.8, '#c08c5c', false)
+    },
+    // Vigeland: a round stone fountain basin on a bowed base, water veiling down
+    (c) => {
+      box(c, -16, -4, 32, 4, '#a4a09c')
+      for (const s of [-1, 1]) poly(c, [s * 4, -4, s * 12, -4, s * 14, -13, s * 9, -22, s * 4, -20], '#b8b4ac')
+      poly(c, [-20, -29, 20, -29, 14, -20, -14, -20], '#c8c4ba')
+      flat(c, -20, -29.6, 40, 2, '#ecece2')
+      for (const x of [-15, -9, -3, 3, 9, 15]) rod(c, [x, -28, x * 1.06, -7], 1.3, 'rgba(220,244,252,0.85)', false)
+      for (const [x, h] of [[-3, 10], [0, 15], [3, 10]] as const) rod(c, [x * 0.4, -29, x, -29 - h, x * 2, -30], 1.2, '#e0f4fc', false)
+      poly(c, [-20, -30, -14, -32, -8, -30], '#ffffff', 0.2)
+    },
+    // Frognerseteren: skis and poles stuck in a drift by a stack of birch logs
+    (c) => {
+      for (const [x, a, col] of [[-10, -0.05, '#e4483c'], [-5, 0.04, '#e4483c'], [4, -0.03, '#3c6cac'], [9, 0.06, '#3c6cac']] as const) {
+        c.save()
+        c.translate(x, 0)
+        c.rotate(a)
+        poly(c, [-1.6, 0, -1.6, -46, -0.6, -51, 1.4, -52, 1.6, -46, 1.6, 0], col, 0.5)
+        flat(c, -1.2, -28, 2.4, 6, '#fff4e4')
+        c.restore()
+      }
+      for (const x of [-15, 15]) {
+        rod(c, [x, 0, x * 1.1, -36], 1, '#e8dcc8')
+        dot(c, x * 1.1, -36, 1.4, '#4a3a4a')
+      }
+      for (const [x, y] of [[-14, -3], [-6, -3], [2, -3], [10, -3], [-10, -9], [-2, -9], [6, -9]] as const) {
+        orb(c, x + 2, y, 3.7, 3.3, '#fbf4e8', 0.5)
+        dot(c, x + 2, y, 2.2, '#e8bc80')
+      }
+      poly(c, [-24, 0, -16, -3, 18, -2.6, 25, 0], '#ffffff', 0.2)
+    },
+    // square: three snowy spruces with a start flag
+    (c) => {
+      snowSpruce(c, -10, 0, 46)
+      snowSpruce(c, 9, 0, 36, '#4a806a')
+      rod(c, [-1, 0, -1, -30], 1.4, '#f4ece0')
+      poly(c, [-1, -30, 12, -26.4, -1, -22], '#e4483c', 0.5)
+    },
+  ],
+  z: [
+    // the fjord pier: ochre and red boathouses on stilts, a clinker skiff between them
+    (c) => {
+      flat(c, -54, -5, 108, 5, '#5c88b8')
+      for (const [x, w, h, col] of [[-50, 34, 32, '#c84a40'], [16, 36, 28, '#e0a048']] as const) {
+        for (let k = 4; k < w; k += 9) rod(c, [x + k, 0, x + k, -14], 2, '#8a5c48')
+        box(c, x, -12 - h, w, h, col, 0.7)
+        for (let k = 4; k < w; k += 4) flat(c, x + k, -11 - h, 0.8, h - 1.6, deep(col))
+        poly(c, [x, -12 - h, x + w / 2, -30 - h, x + w, -12 - h], col, 0.7)
+        rod(c, [x - 3, -11 - h, x + w / 2, -31 - h, x + w + 3, -11 - h], 4, '#fbfaff')
+        box(c, x + w / 2 - 6, -28, 12, 16, '#fff4e4', 0.5)
+        flat(c, x + w / 2 - 0.5, -28, 1, 16, deep(col))
+        box(c, x + w / 2 - 4, -21 - h, 8, 7, '#ffd890', 0.5)
+        flat(c, x + w / 2 - 0.5, -21 - h, 1, 7, '#fff4e4')
+      }
+      box(c, -54, -14, 108, 3, '#a87450', 0.5)
+      poly(c, [-13, -9, -8, -2, 8, -2, 14, -10, 8, -7, -7, -7], '#f4ecdc')
+      rod(c, [-9, -5, 9, -5], 0.9, '#c84a40', false)
+      rod(c, [0, -8, 0, -44], 1.3, '#9a6844')
+      poly(c, [1.4, -42, 12, -14, 1.4, -14], '#fffaf0', 0.5)
+      for (const [x, y, w] of [[-44, -3, 20], [-16, -1.6, 14], [18, -3.4, 26]] as const) flat(c, x, y, w, 0.9, 'rgba(255,240,220,0.7)')
+    },
+    // Akershus: rose stone keep between two spired towers, a drawn gate; slim, its ledge is four tiles wide
+    (c) => {
+      c.translate(7.6, 0)
+      c.scale(0.72, 0.86)
+      box(c, -36, -40, 72, 40, '#b89488')
+      for (const [x, y, w] of [[-32, -34, 9], [-8, -36, 10], [12, -30, 11], [-30, -16, 10], [16, -12, 12], [22, -22, 9], [-20, -26, 8]] as const) box(c, x, y, w, 5, '#d4b4a4', 0.3)
+      poly(c, [-38, -40, -30, -51, 30, -51, 38, -40], '#fbfaff', 0.5)
+      for (const x of [-20, -4, 12]) {
+        box(c, x, -34, 7, 8, '#ffd890', 0.4)
+        flat(c, x + 3, -34, 0.9, 8, '#7a5058')
+      }
+      for (const [x, h, w] of [[-42, 58, 19], [24, 66, 20]] as const) {
+        box(c, x, -h, w, h, '#c8a498')
+        for (const y of [10, 26, 42]) box(c, x + w / 2 - 2.4, -h + y, 5, 7, y === 26 ? '#ffd890' : '#5a4460', 0.4)
+        poly(c, [x - 2.6, -h, x + 3, -h - 6, x + w - 3, -h - 6, x + w + 2.6, -h], '#5c9c8c')
+        poly(c, [x + 4, -h - 6, x + w / 2, -h - 17, x + w - 4, -h - 6], '#5c9c8c')
+        poly(c, [x + 4, -h - 6, x + w / 2, -h - 17, x + w / 2 - 1.4, -h - 6], '#9cccb8', 0)
+        dot(c, x + w / 2, -h - 17, 1.2, '#f4c860')
+      }
+      arch(c, -4, -12, 8, 9, '#5a4460')
+      flat(c, -12, -12, 16, 12, '#5a4460')
+      for (const x of [-9, -5, -1]) flat(c, x, -18, 1.2, 18, '#8c7088')
+      flat(c, -12, -9, 16, 1.2, '#8c7088')
+      poly(c, [-43.4, 0, -40, -5.6, -16, -4, -12, 0], '#fbfaff', 0.3)
+      poly(c, [4, 0, 10, -4, 41, -5.6, 44.6, 0], '#fbfaff', 0.3)
+    },
+    // the Opera: white planes rising out of the water round a lit glass hall
+    (c) => {
+      flat(c, -54, -5, 108, 5, '#5c88b8')
+      box(c, -10, -62, 36, 40, '#dcdcec')
+      for (let x = -7; x < 26; x += 4) flat(c, x, -60, 0.9, 30, '#b4b8d4')
+      box(c, -13, -65, 42, 4, '#ffffff', 0.5)
+      poly(c, [-34, -30, -26, -46, 44, -40, 36, -14, -34, -14], '#ffd08c')
+      box(c, -16, -36, 36, 22, '#e09860', 0.4)
+      for (const y of [-31, -25, -19]) flat(c, -15, y, 34, 1, '#a85c40')
+      for (let k = 0; k < 9; k++) rod(c, [-32 + k * 8.6, -14, -28 + k * 8.4, -44 + k * 0.6], 1, '#8c94b8', false)
+      poly(c, [-50, -40, -30, -51, 52, -42, 42, -38], '#ffffff', 0.6)
+      poly(c, [-54, 0, -34, -15, 34, -15, 54, 0], '#fbf8fc', 0.6)
+      poly(c, [42, -38, 52, -42, 54, 0, 46, -4, 34, -15], '#dcdcec', 0.4)
+      for (const [x, x2] of [[-22, -36], [-6, -14], [10, 10], [24, 32]] as const) rod(c, [x, -14, x2, -1], 0.7, '#c0c4d8', false)
+      for (const [x, y, w] of [[-50, -1.4, 18], [30, -1.6, 20]] as const) flat(c, x, y, w, 0.9, 'rgba(255,220,160,0.8)')
+    },
+    // Akerselva: brick spinning mill over a waterfall, sawtooth roof, tall chimney
+    (c) => {
+      box(c, -48, -50, 66, 50, '#b0503f')
+      for (let y = -46; y < 0; y += 4) flat(c, -47, y, 64, 0.7, 'rgba(90,24,32,0.26)')
+      for (let k = 0; k < 3; k++) {
+        poly(c, [-48 + k * 22, -50, -48 + k * 22, -64, -26 + k * 22, -50], '#94404a')
+        poly(c, [-46.6 + k * 22, -51, -46.6 + k * 22, -60, -33 + k * 22, -51], '#ffd890', 0)
+        rod(c, [-48 + k * 22, -65, -26 + k * 22, -51], 2.6, '#fbfaff')
+      }
+      for (const y of [-43, -22]) for (let k = 0; k < 4; k++) {
+        const x = -44 + k * 15.6
+        arch(c, x + 5, y + 2, 5, 4.4, (k + (y < -30 ? 1 : 0)) % 2 ? '#ffd890' : '#54506c', 0.4)
+        flat(c, x, y + 2, 10, 11, (k + (y < -30 ? 1 : 0)) % 2 ? '#ffd890' : '#54506c')
+        flat(c, x + 4.6, y - 2, 0.9, 15, '#7c3038')
+        flat(c, x, y + 6, 10, 0.9, '#7c3038')
+      }
+      poly(c, [6, -50, 8, -82, 16, -82, 18, -50], '#b0503f')
+      flat(c, 7, -80, 10, 2, '#e8b090')
+      poly(c, [18, -34, 30, -36, 46, -32, 50, 0, 18, 0], '#8a7c84')
+      poly(c, [20, -33, 42, -32, 47, 0, 18, 0], '#8cc4dc', 0.3)
+      for (const [x, x2] of [[24, 23], [30, 31], [36, 39]] as const) rod(c, [x, -31, x2, -4], 2, '#ecf8fc', false)
+      for (const x of [20, 27, 34, 41, 48]) dot(c, x, -2.6, 4.2, '#ffffff')
+    },
+    // Vigeland Park: the wheel of leaping figures left as a plain stone garland, the carved column behind, wrought gates; sits right of its column, on the ledge
+    (c) => {
+      c.translate(16, 0)
+      c.scale(0.78, 0.78)
+      for (const [w, y] of [[50, 0], [42, -5], [34, -10]] as const) box(c, -w, y - 5, w * 2, 5, '#c0bcb0', 0.5)
+      poly(c, [-8, -15, -6.4, -74, 0, -82, 6.4, -74, 8, -15], '#d0ccc0')
+      for (let k = 0; k < 12; k++) {
+        rod(c, [-6.6, -20 - k * 4.8, -1, -24 - k * 4.8, 6, -21 - k * 4.8], 1.4, '#9a968e', false)
+        dot(c, k % 2 ? -3 : 3, -23.4 - k * 4.8, 1.7, '#e8e4d8')
+      }
+      for (const s of [-1, 1]) {
+        const x = s * 34
+        c.beginPath()
+        c.arc(x, -30, 13, 0, Math.PI * 2)
+        c.lineWidth = 7
+        c.strokeStyle = '#4c5c58'
+        c.stroke()
+        c.lineWidth = 5
+        c.strokeStyle = '#7c9484'
+        c.stroke()
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2 + 0.2
+          dot(c, x + Math.cos(a) * 13, -30 + Math.sin(a) * 13, 3, '#94ac98')
+          dot(c, x + Math.cos(a) * 13 - 0.8, -31 + Math.sin(a) * 13, 1.2, '#c8dcc4')
+        }
+        box(c, x - 6, -15, 12, 4, '#a8a49a', 0.4)
+      }
+      for (const x of [-46, -20, 20, 46]) poly(c, [x - 5, 0, x, -4, x + 5, 0], '#fbfaff', 0.2)
+    },
+    // Frognerseteren: the log lodge with dragon heads on its gables, the blue tram at its steps; the ledge starts at the lodge's left wall
+    (c) => {
+      c.translate(11, 0)
+      c.scale(0.8, 0.8)
+      box(c, -40, -38, 62, 38, '#8c5438')
+      for (let y = -34; y < 0; y += 5) {
+        flat(c, -39, y, 60, 1.2, '#5c3028')
+        for (const x of [-41, 23]) orb(c, x, y - 1.4, 2.4, 2.2, '#d89c64', 0.4)
+      }
+      for (let k = 0; k < 5; k++) box(c, -35 + k * 11.4, -30, 8, 10, '#ffd890', 0.5)
+      for (let k = 0; k < 5; k++) flat(c, -31.6 + k * 11.4, -30, 1, 10, '#8c3c34')
+      poly(c, [-48, -36, -34, -58, 16, -58, 30, -36], '#fbfaff', 0.6)
+      poly(c, [-22, -44, -9, -72, 4, -44], '#a8683f')
+      box(c, -14, -56, 10, 9, '#ffd890', 0.4)
+      rod(c, [-25, -42, -9, -75, 7, -42], 3.4, '#fbfaff')
+      for (const [x, y, s] of [[-34, -58, -1], [16, -58, 1], [-9, -75, 1]] as const) {
+        rod(c, [x, y, x + s * 5, y - 6, x + s * 9, y - 5], 2, '#8c5438')
+        poly(c, [x + s * 8, y - 7, x + s * 14, y - 4.4, x + s * 8, y - 3], '#8c5438', 0.4)
+      }
+      flat(c, 14, -2.4, 42, 1.4, '#7c7484')
+      box(c, 18, -26, 37, 21, '#3c74b0')
+      box(c, 20, -23, 33, 9, '#ffe4a8', 0.4)
+      for (const x of [30, 41]) flat(c, x, -23, 1.6, 9, '#3c74b0')
+      box(c, 16, -29, 41, 3.6, '#f4ecdc', 0.4)
+      for (const x of [25, 48]) orb(c, x, -4, 3, 3, '#4a4458', 0.4)
+      rod(c, [36, -29, 32, -38, 40, -44], 1, '#5a5468')
+    },
+    // square: Holmenkollen, the jump leaning out over the landing hill
+    (c) => {
+      poly(c, [-54, 0, -50, -10, -26, -14, 6, -20, 34, -10, 54, 0], '#fbfaff', 0.6)
+      snowSpruce(c, -46, -6, 26)
+      snowSpruce(c, 47, -2, 22, '#4a806a')
+      poly(c, [-24, -12, -19, -58, -10, -56, -6, -14], '#8c9cc4')
+      for (const [a, b, d, e] of [[-22, -20, -10, -30], [-10, -20, -21, -30], [-21, -36, -10, -46], [-10, -36, -20, -46]] as const) rod(c, [a, b, d, e], 1, '#e4ecf8', false)
+      const deck = [-26, -74, -18, -58, -6, -43, 8, -32, 22, -26, 34, -24]
+      poly(c, [...deck, 34, -20, 20, -18, 6, -20, -8, -32, -20, -48, -28, -66], '#7c8cb8')
+      rod(c, deck, 4, '#ffffff')
+      for (const [x, y] of [[-20, -66], [-12, -53], [-2, -43], [10, -35], [22, -30]] as const) dot(c, x + 1, y, 1.3, '#ffd070')
+      box(c, -40, -82, 18, 14, '#dce4f0')
+      box(c, -38, -78, 14, 5, '#ffd890', 0.4)
+      box(c, -42, -84, 22, 3, '#ffffff', 0.4)
+      poly(c, [34, -24, 40, -14, 54, -4, 54, 0, 20, 0, 24, -12], '#ecf0fa', 0.3)
+      for (const [x, col] of [[18, '#e4483c'], [30, '#3c6cac'], [42, '#e4483c']] as const) {
+        rod(c, [x, -4, x, -13], 0.9, '#8a5c48', false)
+        poly(c, [x, -13, x + 6, -11, x, -9], col, 0.3)
+      }
+    },
+  ],
+}
+
+/** a painted oxcart wheel standing on y = `y`: sixteen wedges, iron tyre */
+const cartWheel = (c: Ctx, x: number, y: number, r: number) => {
+  orb(c, x, y - r, r, r, '#6c5c6c', 0.5)
+  dot(c, x, y - r, r * 0.9, '#f0843c')
+  const HUE = ['#fff0c8', '#d83c30', '#f8c444', '#2c9c94']
+  for (let k = 0; k < 16; k++) {
+    c.beginPath()
+    c.moveTo(x, y - r)
+    c.arc(x, y - r, r * 0.74, (k * Math.PI) / 8, ((k + 0.9) * Math.PI) / 8)
+    c.closePath()
+    c.fillStyle = HUE[k % 4]
+    c.fill()
+  }
+  for (let k = 0; k < 16; k++) dot(c, x + Math.cos((k * Math.PI) / 8) * r * 0.82, y - r + Math.sin((k * Math.PI) / 8) * r * 0.82, r * 0.055, '#fff0c8')
+  orb(c, x, y - r, r * 0.26, r * 0.26, '#d83c30', 0.4)
+  dot(c, x, y - r, r * 0.12, '#f8c444')
+}
+
+/** a coffee bush hung with ripe cherries */
+const coffeeBush = (c: Ctx, x: number, y: number, q: number) => {
+  rod(c, [x, y, x, y - 9 * q], 1.6 * q, '#8c6048')
+  crown(c, [[x - 5 * q, y - 9 * q, 5.4 * q], [x + 5 * q, y - 9 * q, 5.4 * q], [x, y - 15 * q, 6 * q], [x, y - 7 * q, 5 * q]], '#3f8f54')
+  for (const [dx, dy] of [[-7, -8], [-4, -12], [0, -7], [4, -13], [7, -9], [1, -17], [-1, -11]] as const) dot(c, x + dx * q, y + dy * q, 1.35 * q, '#e4383c')
+}
+
+/** cloth-filter coffee stand */
+const chorreador = (c: Ctx, x: number, y: number, q: number) => {
+  box(c, x - 5 * q, y - 1.6 * q, 10 * q, 1.6 * q, '#b86c3c', 0.3)
+  rod(c, [x - 3.8 * q, y - 1.6 * q, x - 3.8 * q, y - 13 * q, x + 3.4 * q, y - 13 * q], 1.5 * q, '#d88848')
+  poly(c, [x - 2 * q, y - 12.4 * q, x + 4 * q, y - 12.4 * q, x + 1 * q, y - 5.4 * q], '#fff0d4', 0.3)
+  poly(c, [x - 0.8 * q, y - 8.6 * q, x + 2.6 * q, y - 8.6 * q, x + 1 * q, y - 5.4 * q], '#8c5434', 0)
+  box(c, x - 1.2 * q, y - 4.6 * q, 4.4 * q, 3 * q, '#e4483a', 0.3)
+}
+
+const sanjose: CityScenes = {
+  // coffee cart: painted boards on oxcart wheels, three cloth filters dripping, sacks of beans, a palm-thatch awning
+  s: (c) => {
+    box(c, -28, -19, 56, 13, '#d84434')
+    box(c, -28, -13.4, 56, 2, '#f8c444', 0.3)
+    for (let k = 0; k < 7; k++) for (let i = 0; i < 5; i++) dot(c, -24 + k * 8 + Math.cos(i * 1.257) * 1.5, -9.6 + Math.sin(i * 1.257) * 1.5, 0.9, k % 2 ? '#fff0c8' : '#2c9c94')
+    box(c, -31, -22, 62, 3.6, '#e09a58')
+    cartWheel(c, -16, 0, 8)
+    cartWheel(c, 16, 0, 8)
+    for (const x of [-28, 28]) rod(c, [x, -22, x, -54], 1.8, '#b8703c')
+    for (const x of [-19, -7, 5]) {
+      chorreador(c, x, -22, 0.95)
+      steam(c, x + 3, -36)
+    }
+    poly(c, [14, -22, 12, -31, 15, -34, 23, -34, 26, -31, 24, -22], '#d8b080')
+    rod(c, [15, -33.4, 23, -33.4], 1.2, '#d84434', false)
+    orb(c, 19, -28, 2.4, 3, '#7c4430', 0.3)
+    poly(c, [-36, -53, -26, -65, 26, -65, 36, -53], '#d8a860')
+    for (let k = 0; k < 13; k++) poly(c, [-35 + k * 5.4, -54, -32.4 + k * 5.4, -48.4 - (k % 2) * 1.6, -29.8 + k * 5.4, -54], k % 2 ? '#c89048' : '#ecc478', 0.2)
+  },
+  // lamp: green iron post, a white globe, a bromeliad hung from its arm
+  l: (c) => {
+    ironPost(c, '#2c6450')
+    rod(c, [0, -28, 7, -28, 7, -24], 1, '#2c6450', false)
+    orb(c, 0, -35, 4.8, 5, '#fff0bc', 0.4)
+    box(c, -3, -31.4, 6, 1.6, '#2c6450', 0.3)
+    dot(c, 0, -41, 1.3, '#e8b84c')
+    for (const [dx, dy] of [[-4, -3], [4, -3], [-2.4, -6], [2.4, -6]] as const) rod(c, [7, -20, 7 + dx, -20 + dy], 1.3, '#58a860', false)
+    poly(c, [5.4, -20, 7, -27, 8.6, -20], '#f0504c', 0.3)
+    box(c, 5, -20.4, 4, 3, '#b8703c', 0.3)
+  },
+  t: [
+    // Teatro Nacional: a laurel in a gilded urn
+    (c) => {
+      box(c, -8, -4, 16, 4, '#ecdcb8', 0.5)
+      poly(c, [-9, -17, 9, -17, 5, -4, -5, -4], '#fbeed0', 0.5)
+      box(c, -10, -19, 20, 2.8, '#e8b850', 0.4)
+      for (const x of [-5, 0, 5]) dot(c, x, -11, 1.2, '#e8b850')
+      rod(c, [0, -19, 0, -28], 1.8, '#8c6048')
+      crown(c, [[-6, -31, 7], [6, -31, 7], [0, -39, 7.6], [0, -29, 6]], '#4c9458')
+      for (const [x, y] of [[-6, -34], [5, -36], [0, -43], [8, -29]] as const) dot(c, x, y, 1.5, '#f8a0b0')
+    },
+    // Mercado Central: stacked fruit crates with a pineapple on top
+    (c) => {
+      const crate = (x: number, y: number, cols: readonly string[]) => {
+        box(c, x, y - 11, 19, 11, '#d09858', 0.5)
+        for (const q of [3.4, 7]) flat(c, x, y - 11 + q, 19, 0.8, '#8c5838')
+        for (let k = 0; k < 5; k++) orb(c, x + 2.6 + k * 3.5, y - 11.6 - (k % 2) * 1.2, 2.3, 2.3, cols[k % cols.length], 0.3)
+      }
+      crate(-20, 0, ['#f89c3c', '#f8b850'])
+      crate(1, 0, ['#e4483c', '#f08048'])
+      crate(-10, -14, ['#a8cc50', '#f8d850'])
+      orb(c, 0, -36, 4.4, 6.4, '#ecac40', 0.4)
+      for (const [a, b] of [[-3, -5], [0, -2], [3, 1], [-2, 3]] as const) rod(c, [a - 1.6, -36 + b, a + 1.6, -38 + b], 0.5, '#b87430', false)
+      for (const d of [-5, -2, 1, 4]) rod(c, [0, -42, d * 0.6, -47, d, -51 + Math.abs(d)], 1.5, '#4c9c58', false)
+    },
+    // coffee slope: a bush with ripe cherries and a picker's basket
+    (c) => {
+      coffeeBush(c, -8, 0, 1.7)
+      poly(c, [8, -11, 25, -11, 22, 0, 11, 0], '#d8a860', 0.5)
+      for (const y of [-8, -4.6]) rod(c, [9.4, y, 23.8, y], 0.7, '#a07038', false)
+      for (let k = 0; k < 9; k++) orb(c, 10 + (k % 5) * 3.2 + (k > 4 ? 1.6 : 0), -12 - (k > 4 ? 2.4 : 0), 1.9, 1.9, '#e4383c', 0.3)
+      rod(c, [8, -10, 13, -21, 20, -21, 25, -10], 1.2, '#f4e0b8')
+    },
+    // Poas: sulphur-crusted rocks, a sombrilla de pobre with its huge leaves
+    (c) => {
+      poly(c, [-24, 0, -20, -9, -10, -12, -3, -5, 1, 0], '#746c78', 0.6)
+      poly(c, [-20, -8.4, -10, -11.6, -6, -8, -13, -6], '#f0d864', 0)
+      for (const [x, y, tx, ty, q] of [[8, 0, 2, -25, 11], [10, 0, 20, -21, 10], [9, 0, 12, -38, 10]] as const) {
+        rod(c, [x, y, (x + tx) / 2 + 1, ty * 0.5, tx, ty], 1.7, '#c05c5c')
+        poly(c, [tx - q, ty + 2, tx - q * 0.8, ty - 3.4, tx - q * 0.3, ty - 6, tx + q * 0.3, ty - 6, tx + q * 0.8, ty - 3.4, tx + q, ty + 2, tx + q * 0.5, ty + 1, tx, ty + 3, tx - q * 0.5, ty + 1], '#5ca45c', 0.5)
+        for (const d of [-0.7, -0.3, 0.3, 0.7]) rod(c, [tx, ty + 1, tx + d * q, ty - 2.6], 0.6, '#b8dc90', false)
+      }
+      steam(c, -10, -14)
+    },
+    // La Paz: heliconias and a tree fern by the spray
+    (c) => {
+      rod(c, [-11, 0, -12, -28], 3, '#7c5c4c')
+      // arching fronds: leaflets hang from a curved rib, short at the tip
+      for (const [dx, dy, col] of [[-10, -9, '#3f8a58'], [10, -9, '#3f8a58'], [-19, 5, '#4c9c60'], [19, 5, '#4c9c60'], [-17, -3, '#5cae6c'], [17, -3, '#5cae6c']] as const) {
+        const rib: number[] = []
+        for (let k = 0; k <= 8; k++) {
+          const u = k / 8
+          const x = -12 + dx * u
+          const y = -28 + dy * u * u - Math.sin(u * Math.PI) * 6 - u * 3
+          rib.push(x, y)
+          if (k) for (const s of [-1, 1]) rod(c, [x, y, x + dx * 0.05, y + s * (5.4 - u * 3.6)], 1.5, col, false)
+        }
+        rod(c, rib, 1, '#b4e09c', false)
+      }
+      for (const [x, h] of [[12, 25], [21, 18]] as const) {
+        rod(c, [x, 0, x + 1, -h], 1.3, '#4c9058')
+        poly(c, [x, -3, x - 8, -h * 0.7, x - 2, -h * 0.5], '#58a868', 0.4)
+        // boat-shaped bracts, tips curling up
+        for (let k = 0; k < 4; k++) {
+          const s = k % 2 ? 1 : -1
+          const y = -h + k * 3.8
+          poly(c, [x + 1, y + 1.6, x + 1 + s * 4, y + 0.4, x + 1 + s * 7, y - 4.4, x + 1 + s * 3.4, y - 2.2, x + 1, y - 2], k % 2 ? '#e8443c' : '#f46c40', 0.3)
+          rod(c, [x + 1 + s * 3, y - 2, x + 1 + s * 6.4, y - 4], 0.8, '#f8d850', false)
+        }
+        dot(c, x + 1, -h - 3, 1.2, '#f8d850')
+      }
+    },
+    // Sarchi: a painted wheel leaning on its trestle, paint pots at its foot
+    (c) => {
+      for (const s of [-1, 1]) rod(c, [0, -36, s * 13, 0], 2, '#b8703c')
+      cartWheel(c, 0, -2, 16)
+      for (const [x, col] of [[-22, '#2c9c94'], [17, '#f8c444'], [24, '#d83c30']] as const) {
+        box(c, x - 3, -7, 6.4, 7, '#c8ccd4', 0.4)
+        flat(c, x - 3, -7.4, 6.4, 2, col)
+      }
+      rod(c, [18, -7, 21, -14], 0.9, '#d89858')
+    },
+    // La Sabana: a wind cone on its mast with the old runway lamp
+    (c) => {
+      rod(c, [-7, 0, -7, -52], 1.7, '#e4e0d4')
+      ;['#f0683c', '#fff6e4', '#f0683c', '#fff6e4'].forEach((col, k) => poly(c, [-6 + k * 7, -52 + k * 1.4, 1 + k * 7, -50.8 + k * 1.4, 1 + k * 7, -42.8 - k * 0.4, -6 + k * 7, -42 - k * 0.4], col, 0.3))
+      box(c, 10, -4, 10, 4, '#6c7480', 0.4)
+      arch(c, 15, -4, 4.2, 5, '#8cd4f0', 0.4)
+      for (const [x, h] of [[-18, 8], [-14, 6], [24, 7]] as const) rod(c, [x, 0, x + 1, -h], 1, '#68a858', false)
+    },
+    // square: a strangler fig sapling and a toadstool ring on mossy roots
+    (c) => {
+      poly(c, [-20, 0, -8, -6, -5, -30, -1, -42, 5, -30, 7, -7, 21, 0], '#8c7058', 0.6)
+      for (const [a, b] of [[-3, 3], [3, -3], [0, 5]] as const) rod(c, [a, -36, b, -22, a * 1.4, -10, b * 2.4, -1], 1.6, '#b89470', false)
+      crown(c, [[-10, -42, 7.4], [9, -43, 7.8], [0, -51, 8.4], [0, -40, 7]], '#4c9460')
+      for (const [x, y] of [[-15, -2], [13, -2.4], [18, -1]] as const) {
+        rod(c, [x, 0, x, y - 2], 1.4, '#fbeed4', false)
+        arch(c, x, y - 1.6, 3.4, 3, '#f0885c', 0.3)
+      }
+      poly(c, [-4, -26, -7, -31, -3, -35, 1, -31], '#f078a4', 0.3)
+    },
+  ],
+  z: [
+    // the theatre's stage: red curtain, gilt frame, a chandelier over the footlights
+    (c) => {
+      box(c, -50, -68, 100, 68, '#f0dcb0', 0.6)
+      flat(c, -39, -57, 78, 47, '#5c3448')
+      arch(c, 0, -10, 22, 30, '#f8d890', 0)
+      flat(c, -39, -14, 78, 4, '#c88850')
+      for (const s of [-1, 1]) for (let k = 0; k < 5; k++) poly(c, [s * 39, -57, s * (10 + k * 6), -57, s * (20 + k * 4.4), -36, s * (29 + k * 2), -10, s * 39, -10], k % 2 ? '#c02c3c' : '#dc4448', k ? 0 : 0.4)
+      for (let k = 0; k < 6; k++) orb(c, -32.5 + k * 13, -55, 7, 5, k % 2 ? '#c02c3c' : '#dc4448', 0.3)
+      for (const s of [-1, 1]) {
+        pillar(c, s * 45, -4, 56, 7, '#fbeed0')
+        for (const y of [-20, -44]) flat(c, s * 45 - 3.5, y, 7, 2, '#e8b850')
+      }
+      box(c, -53, -74, 106, 7, '#e8b850', 0.5)
+      arch(c, 0, -74, 13, 8, '#fbeed0', 0.5)
+      dot(c, 0, -77, 2.6, '#e8b850')
+      box(c, -54, -10, 108, 10, '#d8b484', 0.5)
+      for (let k = 0; k < 9; k++) arch(c, -40 + k * 10, -10, 2.4, 2.6, '#fff0b8', 0.2)
+      rod(c, [0, -57, 0, -48], 1, '#e8b850', false)
+      rod(c, [-9, -46, 0, -43, 9, -46], 1.4, '#e8b850', false)
+      for (const x of [-9, -3, 3, 9]) orb(c, x, -48, 1.5, 2, '#fff4c8', 0.2)
+    },
+    // Mercado Central: herb and flower stall, hanging bananas, a soda counter with stools
+    (c) => {
+      box(c, -52, -54, 104, 54, '#3c8c74', 0.6)
+      flat(c, -48, -46, 46, 28, '#fff0c8')
+      flat(c, 2, -46, 46, 28, '#fbe0a4')
+      for (const y of [-34, -24]) flat(c, -48, y, 46, 1.4, '#b87848')
+      for (let k = 0; k < 8; k++) box(c, -46 + k * 5.6, -41 + (k % 2) * 0.6, 4, 6.6, ['#e4584c', '#f8c040', '#68ac5c', '#6c8cc8'][k % 4], 0.3)
+      for (let k = 0; k < 7; k++) orb(c, -44 + k * 6.4, -27, 2.4, 3, ['#d8a058', '#c0644c', '#e8c868'][k % 3], 0.3)
+      for (const x of [10, 22, 34]) {
+        rod(c, [x, -46, x, -41], 0.8, '#7c5c48', false)
+        for (const d of [-3, -1, 1, 3]) rod(c, [x, -41, x + d, -37, x + d * 0.8, -33], 1.8, '#f8d448')
+      }
+      box(c, -54, -18, 108, 4, '#e8a860', 0.4)
+      box(c, -52, -14, 104, 14, '#e06048', 0.5)
+      for (let k = 0; k < 9; k++) flat(c, -49 + k * 11.4, -11, 8, 8, k % 2 ? '#fff0d0' : '#f4b45c')
+      for (const [x, col] of [[-42, '#f078a0'], [-32, '#f8c848'], [-22, '#f05848']] as const) {
+        poly(c, [x - 4, -25, x + 4, -25, x + 3, -18, x - 3, -18], '#9cc8cc', 0.3)
+        for (const [dx, dy] of [[-3, -28], [0, -31], [3, -28]] as const) dot(c, x + dx, dy, 2.4, col)
+      }
+      for (const x of [14, 28, 42]) {
+        rod(c, [x, 0, x, -8], 1.6, '#e4e4ec')
+        orb(c, x, -9, 4.4, 1.8, '#f8c040', 0.4)
+      }
+      awning(c, -55, -63, 110, 9, '#e4584c', '#fff4dc', 11)
+    },
+    // the slope: a drying terrace, raked coffee, a tin-roofed mill with its water wheel
+    (c) => {
+      poly(c, [-54, 0, -54, -10, 12, -14, 54, -10, 54, 0], '#b86848', 0.5)
+      box(c, 4, -44, 40, 34, '#f8ecd0', 0.6)
+      poly(c, [-1, -43, 24, -62, 49, -43], '#c8604c', 0.5)
+      for (let k = 0; k < 9; k++) rod(c, [3 + k * 5.2, -43.6, 24 + (k - 4) * 1.4, -61], 0.5, '#8c3c38', false)
+      flat(c, 4, -20, 40, 10, '#3c8cac')
+      box(c, 10, -34, 9, 12, '#5c8c94', 0.4)
+      box(c, 27, -31, 11, 21, '#8c5c44', 0.4)
+      orb(c, 47, -17, 11, 11, '#a0704c', 0.5)
+      dot(c, 47, -17, 7.6, '#c89868')
+      for (let k = 0; k < 8; k++) rod(c, [47, -17, 47 + Math.cos(k * 0.785) * 11, -17 + Math.sin(k * 0.785) * 11], 1.1, '#7c5038', false)
+      for (let j = 0; j < 3; j++) poly(c, [-52 + j * 17, -10.6 - j * 0.6, -37 + j * 17, -11.6 - j * 0.6, -38 + j * 17, -4, -54 + j * 17, -3], j % 2 ? '#c84440' : '#e8c890', 0.3)
+      rod(c, [-32, -8, -21, -34], 1.2, '#e0b070')
+      rod(c, [-37, -9, -27, -7], 1.8, '#e0b070')
+      coffeeBush(c, -46, -10, 1.1)
+      coffeeBush(c, -9, -12, 1.1)
+    },
+    // Poas: the crater lake seen over a railed lookout, sulphur vents smoking
+    (c) => {
+      poly(c, [-54, 0, -54, -32, -40, -50, -24, -42, 0, -36, 26, -44, 42, -54, 54, -36, 54, 0], '#8c808c', 0.6)
+      poly(c, [-54, -32, -40, -50, -34, -45, -44, -28, -54, -18], '#c0b4b0', 0)
+      poly(c, [-40, -22, -24, -33, 24, -33, 42, -24, 30, -13, -28, -13], '#d8d0c0', 0.3)
+      poly(c, [-33, -21, -20, -29, 20, -29, 34, -22, 24, -15, -23, -15], '#5cd0c4', 0.3)
+      for (const [x, y, w] of [[-18, -25, 18], [4, -21, 16], [-10, -18, 12]] as const) flat(c, x, y, w, 0.9, '#d8fcf0')
+      for (const [x, y] of [[-30, -20], [27, -26]] as const) {
+        poly(c, [x - 5, y + 3, x, y - 2, x + 6, y + 3], '#f0d864', 0.2)
+        steam(c, x, y - 4)
+        steam(c, x + 4, y - 12)
+      }
+      box(c, -54, -4, 108, 4, '#a47850', 0.4)
+      for (let x = -51; x < 54; x += 17) rod(c, [x, -4, x, -15], 1.8, '#a47850')
+      for (const y of [-9, -14]) rod(c, [-53, y, 53, y], 1.4, '#c89868')
+    },
+    // La Paz: a rope bridge before the falling water, orchids on the rock
+    (c) => {
+      poly(c, [-54, 0, -52, -46, -36, -66, -14, -62, 14, -64, 38, -66, 52, -44, 54, 0], '#648c78', 0.6)
+      poly(c, [-14, -62, 14, -62, 18, 0, -18, 0], '#e8fcfc', 0.3)
+      for (const [a, b] of [[-9, -11], [-3, -4], [4, 5], [10, 13]] as const) rod(c, [a, -61, b, -3], 1.3, '#a4dce4', false)
+      crown(c, [[-42, -48, 9], [-30, -61, 8], [-50, -32, 8], [42, -50, 9], [30, -61, 8], [50, -32, 8]], '#4c9460')
+      for (const [x, y, col] of [[-28, -44, '#f078b0'], [30, -46, '#c878e0'], [-36, -26, '#f8c848'], [38, -28, '#f078b0']] as const) for (let k = 0; k < 5; k++) dot(c, x + Math.cos(k * 1.257) * 2.2, y + Math.sin(k * 1.257) * 2.2, 1.6, col)
+      const sag = (x: number) => -24 + 9 * (1 - (x / 52) ** 2)
+      for (let x = -50; x <= 50; x += 5) {
+        box(c, x - 2, sag(x), 4, 2.4, '#c08850', 0.3)
+        if (x % 10 === 0) rod(c, [x, sag(x), x, sag(x) - 10], 0.8, '#e8d0a0', false)
+      }
+      const rail = Array.from({ length: 21 }, (_, k) => [-50 + k * 5, sag(-50 + k * 5) - 10]).flat()
+      rod(c, rail, 1.4, '#e8d0a0')
+      for (const s of [-1, 1]) box(c, s * 51 - 2, -40, 4, 40, '#8c5c40', 0.4)
+      for (const [x, r] of [[-12, 6], [0, 7], [12, 6]] as const) orb(c, x, -2, r, 3.6, '#f8ffff', 0)
+    },
+    // Sarchi: a finished oxcart in front of the painter's shed
+    (c) => {
+      box(c, -48, -52, 96, 52, '#f8d48c', 0.6)
+      poly(c, [-54, -51, -42, -66, 42, -66, 54, -51], '#c8604c', 0.5)
+      for (let k = 0; k < 12; k++) rod(c, [-48 + k * 8.8, -52, -39 + k * 7.1, -65], 0.5, '#8c3c38', false)
+      box(c, -24, -42, 48, 42, '#6c4438', 0.4)
+      for (let k = 0; k < 3; k++) cartWheel(c, -15 + k * 15, -26, 6.4)
+      for (const s of [-1, 1]) {
+        box(c, s * 36 - 6, -40, 12, 15, '#4c9c98', 0.4)
+        for (let k = 0; k < 6; k++) dot(c, s * 36 + Math.cos(k * 1.047) * 3.6, -32.6 + Math.sin(k * 1.047) * 3.6, 1.7, k % 2 ? '#fff0c8' : '#f0683c')
+      }
+      poly(c, [-28, -25, 28, -25, 25, -12, -25, -12], '#f0743c', 0.5)
+      flat(c, -27, -24.4, 54, 2, '#fff0c8')
+      for (let k = 0; k < 8; k++) dot(c, -21 + k * 6, -17, 1.7, k % 2 ? '#2c9c94' : '#fff0c8')
+      rod(c, [26, -15, 51, -9], 2.2, '#b8703c')
+      rod(c, [47, -10, 47, 0], 1.6, '#b8703c')
+      cartWheel(c, 0, 0, 14)
+    },
+    // La Sabana: the little old air terminal with its round tower, a propeller plane at the door
+    (c) => {
+      box(c, -50, -30, 76, 30, '#fbf0d8', 0.6)
+      box(c, -53, -33, 82, 4, '#e0785c', 0.4)
+      for (let k = 0; k < 5; k++) {
+        arch(c, -41 + k * 13, -14, 4.6, 5, '#7cacb8', 0.4)
+        flat(c, -45.6 + k * 13, -14, 9.2, 14, '#7cacb8')
+      }
+      box(c, 21, -58, 20, 58, '#fff8e8', 0.6)
+      box(c, 17, -70, 28, 12, '#8cd0dc', 0.5)
+      for (const x of [24, 31, 38]) flat(c, x, -70, 1.3, 12, '#fff8e8')
+      box(c, 15, -74, 32, 4, '#e0785c', 0.4)
+      rod(c, [31, -74, 31, -84], 1, '#c8ccd4', false)
+      for (const y of [-46, -30]) flat(c, 28, y, 6, 8, '#7cacb8')
+      // the plane
+      poly(c, [-49, -14, -46, -24, -40, -16, -12, -17, -4, -11, -12, -5, -34, -5, -48, -10], '#e4e8ec', 0.5)
+      flat(c, -39, -11.4, 27, 2, '#e04c40')
+      for (let k = 0; k < 4; k++) dot(c, -34 + k * 5.4, -13.4, 1.2, '#5c94b0')
+      poly(c, [-30, -8, -14, -8, -20, -4, -34, -4], '#f4b440', 0.4)
+      rod(c, [-3, -18, -3, -4], 1.3, '#5c6474', false)
+      for (const x of [-14, -30]) orb(c, x, -2.4, 2.4, 2.4, '#5c5468', 0.3)
+    },
+    // square: the hollow strangler fig, a doorway of woven roots, lianas and orchids
+    (c) => {
+      poly(c, [-52, 0, -28, -9, -21, -40, -27, -72, 27, -72, 21, -40, 28, -9, 52, 0], '#80684f', 0.7)
+      poly(c, [-12, 0, -13, -22, -6, -36, 0, -39, 6, -36, 13, -22, 12, 0], '#3c3440', 0.4)
+      for (const p of [[-18, -70, -10, -50, -17, -26, -30, -2], [16, -70, 9, -52, 18, -28, 34, -2], [-6, -70, 8, -56, -2, -40], [6, -70, -8, -54, -16, -40, -14, -14], [2, -46, 15, -36, 15, -10]]) rod(c, p, 2.8, '#ac8c68')
+      crown(c, [[-36, -62, 9], [-20, -70, 10], [0, -72, 10], [20, -70, 10], [36, -62, 9], [-10, -66, 9], [11, -66, 9]], '#4c9460')
+      for (const [x, h] of [[-40, 30], [-33, 44], [38, 38], [44, 24]] as const) {
+        rod(c, [x, -64, x + 1, -64 + h], 1.1, '#68a868', false)
+        for (let k = 1; k < 5; k++) orb(c, x + (k % 2 ? 2 : -2), -64 + (h * k) / 5, 2, 1.1, '#84c478', 0)
+      }
+      for (const [x, y, col] of [[-22, -44, '#f078b0'], [22, -48, '#f8c848'], [27, -20, '#f078b0'], [-29, -14, '#c878e0']] as const) for (let k = 0; k < 5; k++) dot(c, x + Math.cos(k * 1.257) * 2, y + Math.sin(k * 1.257) * 2, 1.5, col)
+      for (const [x, y] of [[-4, -10], [4, -18], [1, -28]] as const) dot(c, x, y, 1.3, '#fff0a0')
+    },
+  ],
+}
+
+const PAPEL = ['#f0608c', '#fcc440', '#3cb0a4', '#f4843c', '#9c74cc'] as const
+/** a sagging string of cut-paper flags between two points of equal height */
+const papel = (c: Ctx, x0: number, x1: number, y: number, d: number, n: number, q = 1) => {
+  const at = (u: number) => y + Math.sin(u * Math.PI) * d
+  rod(c, Array.from({ length: n + 1 }, (_, k) => [x0 + ((x1 - x0) * k) / n, at(k / n)]).flat(), 0.7, '#8c7c84', false)
+  for (let k = 0; k < n; k++) {
+    const u = (k + 0.5) / n
+    const x = x0 + (x1 - x0) * u
+    const w = ((x1 - x0) / n) * 0.42
+    poly(c, [x - w, at(u), x + w, at(u), x + w, at(u) + 6 * q, x + w * 0.5, at(u) + 7.4 * q, x, at(u) + 6 * q, x - w * 0.5, at(u) + 7.4 * q, x - w, at(u) + 6 * q], PAPEL[k % 5], 0.2)
+    dot(c, x, at(u) + 3.2 * q, 0.9 * q, '#fff4dc')
+  }
+}
+
+/** white majolica jar with a painted belt */
+const glazedJar = (c: Ctx, x: number, y: number, q: number, col: string) => {
+  poly(c, [x - 2 * q, y, x - 4 * q, y - 4 * q, x - 3.4 * q, y - 8 * q, x - 1.8 * q, y - 9.6 * q, x + 1.8 * q, y - 9.6 * q, x + 3.4 * q, y - 8 * q, x + 4 * q, y - 4 * q, x + 2 * q, y], '#fff6e4', 0.4)
+  flat(c, x - 3.7 * q, y - 6 * q, 7.4 * q, 1 * q, col)
+  flat(c, x - 3.5 * q, y - 3 * q, 7 * q, 0.8 * q, col)
+  for (const d of [-2.2, 0, 2.2]) dot(c, x + d * q, y - 4.3 * q, 0.7 * q, '#f0a43c')
+  box(c, x - 2.2 * q, y - 10.6 * q, 4.4 * q, 1.4 * q, col, 0.3)
+}
+
+/** iron balcony with geraniums, hung at x..x+w with its floor on y */
+const balcon = (c: Ctx, x: number, y: number, w: number) => {
+  box(c, x - 1, y, w + 2, 1.8, '#5c4c60', 0.4)
+  for (let q = 0; q <= w; q += 2.4) flat(c, x + q - 0.35, y - 8, 0.7, 8, '#5c4c60')
+  flat(c, x - 0.6, y - 8.8, w + 1.2, 1.2, '#5c4c60')
+  for (let q = 1; q < w; q += 3.4) {
+    dot(c, x + q, y - 2, 2, '#5c9c5c')
+    dot(c, x + q + 0.6, y - 3.4, 1.4, q % 2 > 1 ? '#f8788c' : '#f0443c')
+  }
+}
+
+const guanajuato: CityScenes = {
+  // majolica stall: painted jars on two shelves, plates on the back board, cut paper under a striped cloth
+  s: (c) => {
+    box(c, -30, -50, 60, 32, '#3c7ca8')
+    for (const x of [-30, 27]) box(c, x, -56, 3, 56, '#a8643c', 0.4)
+    box(c, -28, -34, 56, 1.8, '#d89458', 0.3)
+    for (const [x, col] of [[-20, '#2c5cb4'], [-7, '#3c9c70'], [6, '#d8443c'], [19, '#2c5cb4']] as const) glazedJar(c, x, -34, 1.05, col)
+    box(c, -33, -19, 66, 4, '#e8a860', 0.4)
+    box(c, -31, -15, 62, 15, '#c84c5c', 0.5)
+    for (let k = 0; k < 6; k++) {
+      dot(c, -25 + k * 10, -7.4, 3.6, '#fff4dc')
+      dot(c, -25 + k * 10, -7.4, 2.5, PAPEL[k % 5])
+      dot(c, -25 + k * 10, -7.4, 1, '#fff4dc')
+    }
+    glazedJar(c, -22, -19, 1.2, '#3c9c70')
+    for (const [x, col] of [[-6, '#2c5cb4'], [6, '#d8443c']] as const) {
+      orb(c, x, -24, 5, 5, '#fff6e4', 0.4)
+      dot(c, x, -24, 3.4, col)
+      dot(c, x, -24, 2.2, '#fcd878')
+    }
+    glazedJar(c, 20, -19, 1.2, '#2c5cb4')
+    awning(c, -36, -64, 72, 9, '#f4b43c', '#fff4dc', 9)
+    papel(c, -30, 30, -53, 3, 8, 0.7)
+  },
+  // lamp: black iron, a four-paned lantern, bougainvillea winding up
+  l: (c) => {
+    ironPost(c, '#443c50')
+    lanternHead(c, '#443c50')
+    for (const [x, y] of [[-1.6, -6], [1.6, -11], [-1.6, -16], [1.4, -21]] as const) {
+      dot(c, x, y, 2, '#4c8c54')
+      dot(c, x + 0.8, y - 1, 1.4, '#e8488c')
+    }
+  },
+  t: [
+    // Positos street: the painter's easel with a half-done hillside
+    (c) => {
+      for (const x of [-9, 9]) rod(c, [x * 0.3, -44, x, 0], 1.8, '#a8643c')
+      rod(c, [0, -44, 2, -3], 1.4, '#8c5034')
+      box(c, -14, -37, 28, 21, '#fff6e4', 0.5)
+      flat(c, -12.4, -35.4, 24.8, 8, '#8cc4dc')
+      poly(c, [-12.4, -24, -4, -31, 4, -27, 12.4, -32, 12.4, -17.6, -12.4, -17.6], '#e8b070', 0)
+      for (const [x, y, k] of [[-10, -24, 0], [-5, -26, 1], [0, -23.4, 2], [-7, -20.6, 3], [5, -25, 4], [2, -20, 0]] as const) flat(c, x, y, 4, 3.4, PAPEL[k])
+      box(c, -16, -15.6, 32, 2.2, '#b8743c', 0.3)
+      for (const [x, k] of [[-18, 0], [-22, 1], [18, 2]] as const) {
+        box(c, x - 2.4, -5.6, 5, 5.6, '#c8d0dc', 0.3)
+        flat(c, x - 2.4, -6, 5, 1.6, PAPEL[k])
+      }
+    },
+    // the alley: geranium pots climbing a little stair
+    (c) => {
+      for (let k = 0; k < 3; k++) box(c, -20 + k * 12, -5 - k * 6, 40 - k * 12, 5 + k * 6, k % 2 ? '#e8c8a8' : '#f4dcc0', 0.4)
+      for (const [x, y, col] of [[-14, -5, '#f0443c'], [-2, -11, '#f078a0'], [11, -17, '#f0443c']] as const) {
+        poly(c, [x - 4, y - 7, x + 4, y - 7, x + 3, y, x - 3, y], '#d87844', 0.4)
+        crown(c, [[x - 3, y - 9, 3.4], [x + 3, y - 9, 3.4], [x, y - 12, 3.8]], '#4c9454')
+        for (const [dx, dy] of [[-4, -10], [0, -14], [4, -11], [1, -9]] as const) dot(c, x + dx, y + dy, 1.7, col)
+      }
+    },
+    // the underground street: a stone bollard pair, an iron lamp bracket on a stub of arch
+    (c) => {
+      poly(c, [-12, 0, -12, -34, -6, -44, 4, -49, 4, -40, -2, -35, -4, -28, -4, 0], '#94a488', 0.6)
+      for (const y of [-9, -18, -27]) flat(c, -12, y, 8, 0.9, '#66745f')
+      rod(c, [-5, -33, 8, -33], 1.4, '#443c50')
+      rod(c, [-4, -26, 3, -33], 1.1, '#443c50')
+      rod(c, [8, -33, 8, -29], 0.8, '#443c50', false)
+      poly(c, [4.6, -29, 11.4, -29, 10, -19, 6, -19], '#ffe0a0', 0.5)
+      dot(c, 8, -24, 1.8, '#fffae0')
+      box(c, 14, -11, 7, 11, '#a4b094', 0.4)
+      arch(c, 17.5, -11, 3.5, 3, '#c4d0ac', 0.4)
+    },
+    // the Valenciana: an ore cart heaped with silver rock
+    (c) => {
+      rod(c, [-25, -1, 25, -1], 1.8, '#7c7488')
+      for (const x of [-20, -7, 7, 20]) box(c, x - 2, -1.4, 4, 2, '#8c5c40', 0.2)
+      poly(c, [-15, -19, -10, -26, -3, -29, 5, -28, 11, -25, 15, -19], '#7c7894', 0.5)
+      for (const [x, y, q] of [[-8, -22, 3], [0, -25, 3.4], [7, -22, 3]] as const) {
+        poly(c, [x - q, y + 1, x - q * 0.3, y - q, x + q, y - q * 0.3, x + q * 0.5, y + q * 0.8], '#ccd4e8', 0.2)
+        dot(c, x - 0.6, y - 1, 0.8, '#ffffff')
+      }
+      poly(c, [-18, -20, 18, -20, 14, -6, -14, -6], '#a8583c', 0.6)
+      flat(c, -18, -20, 36, 2.4, '#d88854')
+      for (const x of [-11, 0, 11]) dot(c, x, -11.6, 0.9, '#f4b884')
+      for (const x of [-8.6, 8.6]) {
+        orb(c, x, -4.4, 4.2, 4.2, '#5c5870', 0.5)
+        dot(c, x, -4.4, 1.5, '#c8c4d4')
+      }
+    },
+    // the university: a troubadour's mandolin on its stand, ribbons, a pile of books
+    (c) => {
+      for (const [y, col, w] of [[0, '#c84c5c', 22], [-4, '#3c7ca8', 20], [-8, '#f0b04c', 17]] as const) {
+        box(c, -22 + (22 - w) * 0.5, y - 4, w, 4, col, 0.3)
+        flat(c, -20 + (22 - w) * 0.5, y - 2.6, w - 3, 1.2, '#fff4dc')
+      }
+      rod(c, [4, 0, 11, -13, 18, 0], 1.4, '#7c5038')
+      orb(c, 11, -15, 7, 8.4, '#e09048', 0.5)
+      dot(c, 11, -16, 2.6, '#5c3428')
+      flat(c, 7.6, -10.4, 6.8, 1.4, '#7c4430')
+      rod(c, [11, -22, 11, -41], 2.4, '#8c5438')
+      box(c, 9, -46, 4, 6, '#7c4430', 0.3)
+      for (const d of [-0.7, 0, 0.7]) rod(c, [11 + d, -43, 11 + d, -10], 0.3, '#fff0d0', false)
+      for (const [dx, k] of [[6, 0], [9, 1], [7, 2]] as const) rod(c, [12, -40, 12 + dx * 0.6, -34 - k * 2, 12 + dx, -27 + k * 3], 1.3, PAPEL[k], false)
+    },
+    // the lookout: an agave in flower beside organ cacti
+    (c) => {
+      for (const [x, h] of [[12, 30], [18, 38], [24, 26]] as const) {
+        rod(c, [x, 0, x, -h], 5, '#5c9c6c')
+        for (const d of [-1.2, 1.2]) rod(c, [x + d, -2, x + d, -h + 1], 0.5, '#94cc94', false)
+        dot(c, x, -h - 2, 1.5, '#f8a0b0')
+      }
+      rod(c, [-8, -5, -8, -47], 1.8, '#a4a45c')
+      for (const [y, w] of [[-30, 8], [-36, 7], [-42, 5]] as const) for (const s of [-1, 1]) {
+        rod(c, [-8, y + 3, -8 + s * w, y], 1.1, '#a4a45c', false)
+        dot(c, -8 + s * w, y - 1, 2.2, '#f8d050')
+      }
+      for (const [dx, h] of [[-17, 7], [17, 7], [-13, 15], [13, 15], [-6, 20], [6, 20]] as const) poly(c, [-8 - 3, 0, -8 + dx * 0.5 - 1.6, -h * 0.62, -8 + dx, -h, -8 + dx * 0.5 + 2, -h * 0.42, -8 + 3, 0], Math.abs(dx) > 10 ? '#74a898' : '#94c4ac', 0.4)
+    },
+    // the theatre: a footlight on its stand and an armful of roses
+    (c) => {
+      for (const x of [-15, -1]) rod(c, [-8, -20, x, 0], 1.6, '#443c50')
+      rod(c, [-8, 0, -8, -34], 2, '#443c50')
+      poly(c, [-15, -43, -3, -47, 1, -37, -11, -32], '#5c5470', 0.5)
+      poly(c, [-3, -47, 5, -50, 9, -38, 1, -37], '#e8b850', 0.5)
+      orb(c, 5, -43.4, 3, 5.4, '#fff4c8', 0.3)
+      for (const [x, y] of [[13, -9], [18, -12], [22, -8], [17, -7]] as const) {
+        rod(c, [x, y, 16, 0], 0.9, '#4c9454', false)
+        orb(c, x, y, 2.6, 2.4, '#e83c54', 0.3)
+        dot(c, x - 0.5, y - 0.5, 1, '#f88c94')
+      }
+      poly(c, [11, -5, 22, -4, 18, 0, 15, 0], '#fff0e4', 0.3)
+    },
+  ],
+  z: [
+    // the painter's house on Positos: a cobalt front, a scaffold and a wall of white lilies
+    (c) => {
+      box(c, -46, -66, 92, 66, '#4c8cc4', 0.6)
+      box(c, -49, -70, 98, 5, '#fff0d4', 0.5)
+      for (const x of [-38, -14]) {
+        box(c, x, -56, 12, 18, '#fff0d4', 0.4)
+        flat(c, x + 2, -54, 8, 16, '#4c5878')
+        balcon(c, x - 1, -38, 14)
+      }
+      arch(c, -32, -18, 7, 7, '#fff0d4', 0.4)
+      flat(c, -39, -18, 14, 18, '#fff0d4')
+      flat(c, -37, -18, 10, 18, '#a8583c')
+      box(c, -16, -24, 14, 15, '#fff0d4', 0.4)
+      flat(c, -14, -22, 10, 11, '#4c5878')
+      // the mural
+      box(c, 8, -60, 34, 52, '#f4a43c', 0.4)
+      flat(c, 8, -28, 34, 20, '#d85c4c')
+      for (const [x, y, q] of [[17, -34, 1], [29, -40, 1.15], [35, -27, 0.9], [22, -22, 0.9]] as const) {
+        rod(c, [x, y, x - 1, -9], 1.5, '#3c8458', false)
+        poly(c, [x, y + 4 * q, x - 5 * q, y - 4 * q, x - 1 * q, y - 9 * q, x + 5 * q, y - 6 * q, x + 4 * q, y], '#fffaf0', 0.3)
+        rod(c, [x, y + 1, x + 0.6 * q, y - 5 * q], 1.4 * q, '#f8c83c', false)
+      }
+      poly(c, [10, -9, 16, -20, 20, -9], '#3c8458', 0)
+      for (const x of [5, 45]) rod(c, [x, 0, x, -56], 1.4, '#c89058')
+      for (const y of [-14, -46]) box(c, 3, y, 44, 2, '#e0ac6c', 0.3)
+      for (const [x, k] of [[12, 0], [38, 2]] as const) {
+        box(c, x - 2, -51, 4.4, 5, '#c8d0dc', 0.3)
+        flat(c, x - 2, -51.4, 4.4, 1.4, PAPEL[k])
+      }
+    },
+    // Callejon del Beso: two house fronts, balconies a breath apart, red steps climbing between
+    (c) => {
+      flat(c, -18, -72, 36, 72, '#7c6c90')
+      poly(c, [-10, 0, -5, -56, 5, -56, 10, 0], '#ecd4bc', 0.3)
+      for (let k = 0; k < 10; k++) flat(c, -9.6 + k * 0.5, -3 - k * 5.4, 19.2 - k, 1.6, k < 5 ? '#d84c50' : '#a88c94')
+      for (const s of [-1, 1]) {
+        const col = s < 0 ? '#f08c4c' : '#d8607c'
+        poly(c, [s * 54, 0, s * 54, -72, s * 13, -70, s * 16, 0], col, 0.6)
+        box(c, s < 0 ? -56 : 11, -76, 45, 5, '#fff0d4', 0.4)
+        for (const y of [-56, -24]) {
+          box(c, s * 32 - 6, y, 12, 17, '#fff0d4', 0.4)
+          flat(c, s * 32 - 4, y + 2, 8, 15, '#4c4c6c')
+        }
+        balcon(c, s < 0 ? -40 : 24, -39, 16)
+        balcon(c, s < 0 ? -21 : 2, -46, 19)
+      }
+      dot(c, 0, -60, 2.6, '#ffe0a0')
+      for (const s of [-1, 1]) dot(c, s * 1.7, -66, 2.2, '#f0506c')
+      poly(c, [-3.7, -65.4, 3.7, -65.4, 0, -60.6], '#f0506c', 0)
+    },
+    // the underground street: a great rubble arch, the lit bend of the tunnel, a stair up to daylight
+    (c) => {
+      box(c, -54, -70, 108, 70, '#8c9c80', 0.7)
+      for (let j = 0; j < 9; j++) for (let k = 0; k < 9; k++) flat(c, -53 + k * 12 + (j % 2) * 4, -69 + j * 7.8, Math.min(10.6, 53 - (-53 + k * 12 + (j % 2) * 4)), 6.6, (j * 5 + k * 3) % 4 ? '#96a68a' : '#a8b498')
+      for (const [q, col] of [[36, '#d4d8b8'], [31, '#3c3c50'], [23, '#544c64'], [15, '#746478']] as const) {
+        arch(c, -12, -22, q, q * 1.05, col, q > 30 ? 0.5 : 0)
+        flat(c, -12 - q, -22, q * 2, 22, col)
+      }
+      for (let k = 0; k < 11; k++) {
+        const a = Math.PI + (k / 10) * Math.PI
+        rod(c, [-12 + Math.cos(a) * 31, -22 + Math.sin(a) * 32.6, -12 + Math.cos(a) * 36, -22 + Math.sin(a) * 37.8], 0.7, '#94a084', false)
+      }
+      for (const [x, y] of [[-34, -34], [10, -34], [-26, -28], [2, -28]] as const) {
+        dot(c, x, y, 3.4, 'rgba(255,220,150,0.3)')
+        dot(c, x, y, 1.5, '#ffe8b0')
+      }
+      flat(c, -13.4, -10, 2.8, 10, '#e8dcb4')
+      flat(c, 29, -58, 21, 58, '#4c4860')
+      poly(c, [31, -58, 50, -58, 50, -44, 31, -26], '#a8d0e8', 0)
+      for (let k = 0; k < 8; k++) box(c, 29 + k * 2.4, -5.6 - k * 5.4, 21 - k * 2.4, 5.6, k % 2 ? '#c8ccac' : '#dce0c0', 0.2)
+      box(c, -56, -75, 112, 6, '#d4d8b8', 0.5)
+      for (let x = -52; x < 54; x += 6) flat(c, x, -82, 2.4, 7, '#d4d8b8')
+      flat(c, -55, -84, 110, 2.6, '#e8e8cc')
+    },
+    // the Valenciana: the headframe over the shaft, winding shed, a tip of silver rock
+    (c) => {
+      box(c, 10, -34, 42, 34, '#e0a878', 0.6)
+      poly(c, [6, -33, 31, -48, 56, -33], '#b4584c', 0.5)
+      box(c, 18, -22, 11, 22, '#6c4c4c', 0.4)
+      box(c, 36, -24, 9, 9, '#5c6c88', 0.4)
+      poly(c, [-54, 0, -46, -11, -37, -15, -28, -8, -23, 0], '#74708c', 0.5)
+      for (const [x, y] of [[-46, -7], [-38, -11], [-32, -4], [-41, -3]] as const) poly(c, [x - 2.4, y + 1, x, y - 2.4, x + 2.8, y], '#ccd4e8', 0)
+      box(c, -20, -9, 30, 9, '#a49c90', 0.5)
+      flat(c, -13, -7, 16, 7, '#2c2838')
+      for (const p of [[-18, -9, -9, -68], [8, -9, -1, -68], [-16, -24, 5, -42], [6, -24, -15, -42], [-13, -42, 2, -58], [3, -42, -12, -58], [0, -66, 34, -40]]) rod(c, p, 2.4, '#a8644c')
+      for (const y of [-24, -42, -58]) rod(c, [-17 - (y + 9) * 0.155, y, 7 + (y + 9) * 0.155, y], 2, '#c88058')
+      orb(c, -5, -71, 9, 9, '#c88058', 0.5)
+      dot(c, -5, -71, 6.6, '#e8dcd0')
+      for (let k = 0; k < 4; k++) rod(c, [-5 - Math.cos(k * 0.785) * 7, -71 - Math.sin(k * 0.785) * 7, -5 + Math.cos(k * 0.785) * 7, -71 + Math.sin(k * 0.785) * 7], 1, '#a8644c', false)
+      dot(c, -5, -71, 1.8, '#5c5468')
+      rod(c, [-13.6, -70, -5, -9], 0.8, '#5c5468', false)
+      rod(c, [3, -74, 40, -38], 0.8, '#5c5468', false)
+    },
+    // the university: the white stepped crown over its long flight of stairs
+    (c) => {
+      box(c, -44, -52, 88, 30, '#f0f0dc', 0.6)
+      box(c, -28, -66, 56, 15, '#f8f8e8', 0.5)
+      box(c, -13, -79, 26, 14, '#fffef0', 0.5)
+      for (const [a, b, y] of [[-44, -28, -52], [28, 44, -52], [-28, -13, -66], [13, 28, -66], [-13, 13, -79]] as const) for (let x = a; x < b - 1; x += 4.4) box(c, x, y - 4, 2.8, 4.4, '#fffef0', 0.2)
+      for (let k = 0; k < 8; k++) {
+        if (k === 3 || k === 4) continue
+        arch(c, -37 + k * 10.6, -42, 2.8, 3.6, '#6c84a8', 0.3)
+        flat(c, -39.8 + k * 10.6, -42, 5.6, 12, '#6c84a8')
+      }
+      arch(c, 0, -39, 7.6, 8, '#d8c094', 0.4)
+      flat(c, -7.6, -39, 15.2, 17, '#d8c094')
+      arch(c, 0, -38, 5.2, 6, '#8c5444', 0)
+      flat(c, -5.2, -38, 10.4, 16, '#8c5444')
+      orb(c, 0, -72, 4, 4, '#f0c060', 0.3)
+      for (let k = 0; k < 8; k++) box(c, -26 - k * 4, -22 + k * 2.8, 52 + k * 8, 2.8, k % 2 ? '#d0d4b8' : '#ecf0d4', 0.2)
+      for (const s of [-1, 1]) poly(c, [s * 24, -22, s * 28, -25, s * 56, -3, s * 56, 0, s * 52, 0], '#b8c4a0', 0.4)
+    },
+    // the Pipila cable railway: a red car on its slope below the torch terrace
+    (c) => {
+      poly(c, [-54, 0, 26, -54, 54, -58, 54, 0], '#c88874', 0.6)
+      for (const [x, y] of [[-14, -10], [12, -22], [36, -20], [40, -40], [20, -8]] as const) crown(c, [[x, y, 5], [x + 5, y + 1, 4]], '#6c9c64')
+      for (const d of [0, 6]) rod(c, [-52, -5 - d, 28, -59 - d], 1.5, '#5c5468')
+      for (let k = 0; k < 11; k++) rod(c, [-48 + k * 7, -6 - k * 4.7, -46 + k * 7, -13 - k * 4.7], 1.6, '#8c6450')
+      c.save()
+      c.translate(-10, -38)
+      c.rotate(-0.6)
+      box(c, -15, -19, 30, 18, '#e0443c', 0.6)
+      box(c, -17, -22, 34, 4, '#fff0d4', 0.4)
+      for (const x of [-12, -3, 6]) flat(c, x, -16, 7, 8, '#a4d8e8')
+      flat(c, -15, -5.6, 30, 1.8, '#fcc440')
+      for (const x of [-9, 9]) orb(c, x, 0, 2.6, 2.6, '#443c50', 0.3)
+      c.restore()
+      box(c, 24, -62, 30, 6, '#f4dcc0', 0.5)
+      for (let x = 26; x < 53; x += 4) flat(c, x, -68, 1.6, 6, '#f4dcc0')
+      flat(c, 24, -70, 30, 2, '#f4dcc0')
+      rod(c, [44, -70, 44, -78], 2.4, '#e4a890')
+      poly(c, [41, -77, 44, -84, 47, -77], '#ffb84c', 0.3)
+    },
+    // the Juarez Theatre: green columns, lamps, roses of light over the steps
+    (c) => {
+      box(c, -48, -62, 96, 52, '#74605f', 0.5)
+      for (const x of [-30, -10, 10, 30]) {
+        arch(c, x, -30, 6, 7, '#f0c078', 0.3)
+        flat(c, x - 6, -30, 12, 20, '#f0c078')
+        arch(c, x, -29, 4, 5, '#a8443c', 0)
+        flat(c, x - 4, -29, 8, 19, '#a8443c')
+      }
+      for (const x of [-42, -20, 0, 20, 42]) pillar(c, x, -10, 48, 7, '#a8c094')
+      box(c, -53, -70, 106, 12, '#8caa80', 0.6)
+      for (let x = -48; x < 48; x += 8) flat(c, x, -67, 4, 5, '#66845f')
+      box(c, -55, -74, 110, 5, '#ccdcac', 0.4)
+      for (const x of [-42, -21, 0, 21, 42]) {
+        orb(c, x, -78, 3.4, 4, '#e8b850', 0.4)
+        dot(c, x - 1, -79.4, 1, '#fff0b8')
+      }
+      for (let k = 0; k < 4; k++) box(c, -48 - k * 2.4, -10 + k * 2.5, 96 + k * 4.8, 2.5, k % 2 ? '#a0b48c' : '#ccdcac', 0.2)
+      for (const s of [-1, 1]) {
+        rod(c, [s * 49, -10, s * 49, -26], 1.6, '#443c50')
+        orb(c, s * 49, -28, 3.4, 3.4, '#ffecb0', 0.3)
+      }
+    },
+  ],
+}
+
+const SCENES: Partial<Record<CityKey, CityScenes>> = { guanajuato, sanjose, oslo, bern, valletta, karlovyvary, losangeles, montreal, chongqing, yogyakarta, kualalumpur, napoli, dublin, valensiya, panama, tiflis, baku, sian, kanazawa, dunhuang, houston, uyuni, nazca, bruksel, kito, osaka, stokholm, zurih, toronto, lapaz, ulanbator, manila, siemreap, pisa, nurnberg, cenevre }
 
 /** the painter for one decor letter of a city in a road part (`part` = number of parts for the square road); undefined: the older drawing stays */
 export function scenePaint(city: CityKey, ch: string, part: number, square: boolean): Paint | undefined {

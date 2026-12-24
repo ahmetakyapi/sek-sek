@@ -47,6 +47,9 @@ Bağlayıcı çerçeve: `CLAUDE.md` → "Bölüm ölçütleri (kalıcı kural)".
 `à` ters yerçekimi kapısı · `ò` küçülme kapısı · `ó` fare deliği · `Ó` yaprak köprü · `í` `Í` kırmızı (+) / mavi (−) kutup kapısı · `ì` `Ì` kırmızı (+) / mavi (−) mıknatıs taşı · `á` yankı plakası · `Á` yankı kapısı ·
 `ô` kum saati · `ê` `Ê` hafıza taşı (gerçek, sahte) (22 Aralık 2026; aşağıda "Tasarım tuzakları").
 
+`ž` kayak rayı · `č` `Č` top (sallanan, dönen) · `ē` baloncuk · `ŝ` kanca halkası · `ī` izafiyet sınırı (ikişer) · `ą` `ę` `į` kırmızı, sarı, mavi boya · `ų` çeşme · `Ą` `Ę` `Į` `ŏ` `ĝ` `ů` kırmızı, sarı, mavi, turuncu, yeşil, mor taş ·
+`ŵ` rüzgâr gülü · `Ŵ` yelkenli taş (`|` arası) · `ĭ` yansı ekseni · `ĩ` nilüfer · `Ĭ` yansı kapısı · `Ō` buz bloğu · `ō` geri kurma taşı · `ŋ` ateş · `Ŋ` dilek feneri (`:`'e dek) (24 Aralık 2026; aşağıda "On şehrin mekanikleri").
+
 Final karakterleri (`@ & Q G`) elle yazılmaz: `game/finales/index.ts` kurar.
 
 ## Katmanlar ve sıra
@@ -561,6 +564,27 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
       ####œœ#œ#œ#œ#œ#œœ#######
       ```
     - Tabela metinlerinde ne yapılacağı bir cümle: "Takoz kalkınca yuvarla", "Kaleci yerdeyse pakı kaldır", "Halka parlayınca vur", "Taşlı kareyi atla". Bir parçada tek spor; iki sınavı yan yana koyacaksan araya kendi kapısını ve bir bayrak koy.
+  - **On şehrin mekanikleri (24 Aralık 2026; `game/harika.ts` kurallar ve sabitler, `sim.ts` kancalar, `harikaDraw.ts` çizim, `solver.ts` `harikaKey`; `tests/mechanicsHarika.test.ts`).** Hepsi motorda ölçüldü; eksik eşi `harikaProblem` söyler (sehir-hizli hatası).
+    Taşıyanlar (`ž č Č ē ŝ`) bırakınca **dash yenilenir**; yolcu taşınırken düşmana ve dikene yine açıktır.
+    - **Kayak rayı `ž`** (Oslo): sütun başına bir karo, komşu sütunda en çok 2 satır, en az 4 karo; yolcu karonun ÜST kenarında kayar, üstünde 2 karo boşluk ister. Üstten inince biner (alttan içinden geçilir), hiç durmaz (125-350 px/sn), aşağı ya da dash bırakır.
+      Uçta düz 3 karodan zıplayış: iniş yoksa **+4**, 4 karo inişten sonra **+10**, 8 ve fazlasından **+11** karo (tepe 2,6). Uç 45° kalkıksa +7 karo ama tepe 3,6. Aynı ray hem kısa hem uzun atlatır: soru "nerede bırakmalı". Ray duvara çarparsa bırakır.
+    - **Top `č` `Č`** (Valletta): 13 px yakına giren tutulur, 4 sn'de kendisi atar. Atış **11 karo düz** (45°'de 7,8 yana + 7,8 yukarı), sonra hızın %60'ı: 45°'den çıkan aynı hizaya **+13,5** karoda iner, dik atış 12,8 karo yükselir. `Č` 0,5 sn'de 45° döner, `č` -60°..60° tarar (alta atmaz).
+      Uçarken başka topun içinden geçen onda durur; ilk 0,4 sn aynı top tutmaz. Yolun üstündeki taş uçuşu keser. Yanlış açının altında geri dönüş olsun.
+    - **İzafiyet `ī`** (Bern): iki sınır arasında yolcu **yerde ve duruyorken** saat, platform, ok, düşman, ritim durur; havadayken akar. Hareketli platformda duran için de durur (platform taşımaz): karşıya ancak yürüyerek ya da zıplayarak geçilir; bölgeye 0,1 sn'lik adımlarla "zaman harcama" bulmacası kur.
+      Bölge en çok bir ekran (20-24 sütun), sınırların dışı güvenli zemin; bölgenin çıkışı bekleyerek açılan bir şeye bağlıysa içeride ileri geri yürüyecek yer bırak.
+    - **Baloncuk `ē`** (Karlovy Vary): 54 px/sn yükselir, yana 80 px/sn (5 karo/sn), 5 sn → **~17 karo**. Zıplayınca patlar ve tam zıplatır (+3 karo), dash patlatıp atar. Dikene değince yolcunun yerine patlar, 0,4 sn korur (diken tavandan sonra düşülecek yer zemin olsun). 2,2 sn'de yeniden belirir. Yükseliş yolu en az 2 karo geniş.
+    - **Boya** (Guanajuato): üç bit; boya yalnız eklenir, `ų` siler. Kapı da zemin de **tam** renk ister; rengi tutan içinden geçer ve üstünde DURAMAZ (zemin olarak renkli taş = ters soru: hangi rengi almamalı). Bayrak rengi saklar: bayraktan sonra o renkle çözülebilsin, yakınında çeşme olsun.
+      Kabın üstünden atlanabilsin mi atlanmasın mı bilerek seç: dar geçitteki kap zorunludur. Boyalı duvar en üst satıra dek.
+    - **Rüzgâr gülü `ŵ`** (Ushuaia): her değiş bir adım (durgun → sağ → sol → durgun), ayrılmadan yeniden çevirmez. Normal zıplayış 4 karo; arkadan rüzgârla **5,9**, karşıdan **2,2**. Yelkenli taş 64 px/sn (4 karo/sn) rüzgâr yönüne gider, `|`da bekler, durgunda durur. Bayrak yönü saklar.
+      Geçidin ortasındaki gül kaçınılmazdır ve geri dönünce yine çevirir: üstünden atlanabilen gül seçim, dar geçitteki gül zorunlu adımdır. Ölünce yelkenli taşlar evine döner.
+    - **Kanca `ŝ`** (San José): menzil **6,75 karo**, bakılan ya da basılan yönün ±80°'si, arada taş olmayacak. Çeker, sonra gittiği yana savurur: halkadan **+5,5** karo ötede yine halka hizasına inilir, tepe 2 karo (tam altından çekilen yalnız 1,6 karo gider). Dash hakkı harcanmaz, yenilenir.
+      Halka zinciri 8-10 karo aralıkla akar. İki halka birden menzildeyse yön tuşu seçer: seçim sorusu buradan doğar. Halkanın çevresinde 1 karo boşluk.
+    - **Yansı `ĭ ĩ Ĭ`** (Agra): yansı x' = 2·eksen − x, **aynı yükseklik**; nilüfer yansının gövde ortasıyla eşleşir (±11 px, ±15 px): yolcunun durabildiği ya da zıplayıp geçebildiği yüksekliğin aynasına koy. Yolcu nilüfere kendisi değerse olmaz. Yanan nilüfer ölünce de yanar. Eksen 24 sütundan uzaksa yansı yok.
+      Eksenin iki yanı farklı arazi olsun (yolcunun basamağı görünsün, yansınınki boşlukta kalsın): soru "ben nerede durursam o oraya varır". Her eksene kendi kapısı; iki eksen 30+ sütun arayla.
+    - **Buz bloğu `Ō`** (Harbin): yalnız **yatay dash** kaydırır (230 px/sn), taşa ya da bloğa dayanınca karoya oturur, çukurun üstünden geçerken düşer (1 karolu çukura da), en üst su karosunda yüzer (yüzeyle bir hizada zemin olur), dikenin üstüne düşünce örter. Yolcu üstüne çıkar, bloğa zıplar.
+      Durduracak çıkıntıyı sen koyarsın. Yanlış hamle her zaman `ō` ile geri alınır: `ō` çıkmaza düşülen yerden de erişilir olsun (45 karo içindeki bütün blokları kurar). Bayrak blok yerlerini saklar, bu yüzden bayrak yarım bulmacanın ortasına konmaz.
+    - **Ateş ve fener `ŋ Ŋ`** (Chiang Mai): ateş **7 sn** (düz koşuda ~40 karo), dash ve su söndürür; ateşin üstünden yeniden geçmek süreyi tazeler. Fener değince yanar, 46 px/sn (**~2,9 karo/sn**) yükselir, tepede 2,6 sn bekler, 70 px/sn iner ve söner; inerken de yeniden yakılır. Bir alev birden çok feneri yakar.
+      Ateş yolunda dash isteyen boşluk olmaz (ya da bilerek: ikinci ateş öbür yanda). Fener en az 2 karo geniş, tırmanışı en çok 10 karo, üstünde yolcu + 2 karo boşluk.
   - Bunların ilk karşılaşma kartları `game/tips.ts`'te. Yeni mekaniğin kartı ilk kullanan şehirle eklenir: haritada olmayan mekaniğin kartı testten geçmez.
   - Kum saatini yalnız ritim kalkanı açıkken varılan yere koy: kalkan kapalıyken de alınabiliyorsa çözücünün durum sayısı üç dört katına çıkar (Cenevre: 3997 → 1113 açılım).
   - Gelgit gölünde tek kum saati ya gereksiz ya haksız kalır: araları ~3 sn yüzme olan iki saat koy (Dunhuang, Hilal Gölü). "Saat gerekli mi" denemesini (saati silip çözdür) birkaç evrede yap; tek evre yanıltır.

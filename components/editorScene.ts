@@ -19,6 +19,7 @@ import { drawEchoGate, drawEchoPlate, drawHourglass, drawLeaf, drawMagnet, drawM
 import { drawDuzenekTile } from '@/game/duzenekDraw'
 import { SPOR_CHARS } from '@/game/spor'
 import { drawSporTile } from '@/game/sporDraw'
+import { drawHarikaTile } from '@/game/harikaDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
 import type { CityKey } from '@/game/types'
@@ -1254,6 +1255,37 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.scale(u, u)
       if (SPOR_CHARS.includes(ch)) drawSporTile(c, ch)
       else drawDuzenekTile(c, ch)
+      c.restore()
+      break
+    case 'ž':
+    case 'č':
+    case 'Č':
+    case 'ē':
+    case 'ŝ':
+    case 'ī':
+    case 'ą':
+    case 'ę':
+    case 'į':
+    case 'ų':
+    case 'Ą':
+    case 'Ę':
+    case 'Į':
+    case 'ŏ':
+    case 'ĝ':
+    case 'ů':
+    case 'ŵ':
+    case 'Ŵ':
+    case 'ĭ':
+    case 'ĩ':
+    case 'Ĭ':
+    case 'Ō':
+    case 'ō':
+    case 'ŋ':
+    case 'Ŋ':
+      c.save()
+      c.translate(x, y)
+      c.scale(u, u)
+      drawHarikaTile(c, ch)
       c.restore()
       break
     case 'ß':

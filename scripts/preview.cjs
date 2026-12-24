@@ -38,9 +38,9 @@ const findPort = async () => {
 }
 /** defterler ve şehirleri, defterdeki sırayla (game/levels.ts WORLD_BOOKS); önizlenen şehre kadarkiler kayda bitmiş yazılır */
 const BOOKS = {
-  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih', 'pisa', 'nurnberg', 'cenevre', 'napoli', 'dublin', 'valensiya'],
-  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz', 'houston', 'uyuni', 'nazca', 'losangeles', 'panama', 'montreal'],
-  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap', 'baku', 'sian', 'kanazawa', 'dunhuang', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur'],
+  'Avrupa Defteri': ['atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'floransa', 'salzburg', 'bergen', 'porto', 'stokholm', 'bruksel', 'zurih', 'pisa', 'nurnberg', 'cenevre', 'napoli', 'dublin', 'valensiya', 'oslo', 'valletta', 'bern', 'karlovyvary'],
+  'Amerika Defteri': ['newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'sanfrancisco', 'chicago', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'montevideo', 'oaxaca', 'vancouver', 'kito', 'toronto', 'lapaz', 'houston', 'uyuni', 'nazca', 'losangeles', 'panama', 'montreal', 'guanajuato', 'ushuaia', 'sanjose'],
+  'Asya Defteri': ['tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'jaipur', 'hongkong', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai', 'sanghay', 'varanasi', 'taipei', 'osaka', 'ulanbator', 'manila', 'siemreap', 'baku', 'sian', 'kanazawa', 'dunhuang', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur', 'agra', 'harbin', 'chiangmai'],
 }
 const BOOK_EN = { 'Avrupa Defteri': 'Europe Book', 'Amerika Defteri': 'Americas Book', 'Asya Defteri': 'Asia Book' }
 const bookOf = (id) => Object.keys(BOOKS).find((b) => BOOKS[b].includes(id))

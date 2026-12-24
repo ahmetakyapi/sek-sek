@@ -1053,6 +1053,72 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Bir boynuzgaga ağaçların üstünden geçti, orman sustu ve dinledi.', 'A hornbill passed over the trees, and the forest hushed to listen.'],
     ['Mağaranın tavanındaki açıklıktan ince bir ışık indi.', 'A thin ray of light came down through the opening in the cave roof.'],
   ],
+  oslo: [
+    ['Fiyortta bir vapur düdük çaldı, martılar cevap verdi.', 'A ferry sounded its horn in the fjord, and the gulls replied.'],
+    ['Surun üstünden bir avuç kar kaydı, nöbetçi kıpırdamadı.', 'A handful of snow slid off the rampart; the guard did not move.'],
+    ['Damın altından bir keman sesi sızdı, mermer ısındı.', 'A violin was heard beneath the roof, and the marble grew warmer.'],
+    ['Eski bir değirmenin camında ışık yandı.', 'A light came on in the window of an old mill.'],
+    ['Taş bir çocuğun başında kardan bir şapka vardı.', 'A stone child was wearing a hat of snow.'],
+    ['Metro kayak dolu geldi, orman kapıyı açtı.', 'The metro arrived full of skis, and the forest opened its door.'],
+  ],
+  valletta: [
+    ['TASLAK: Valletta bayrak sözü 1.', 'TASLAK: Valletta flag line 1.'],
+    ['TASLAK: Valletta bayrak sözü 2.', 'TASLAK: Valletta flag line 2.'],
+    ['TASLAK: Valletta bayrak sözü 3.', 'TASLAK: Valletta flag line 3.'],
+    ['TASLAK: Valletta bayrak sözü 4.', 'TASLAK: Valletta flag line 4.'],
+  ],
+  bern: [
+    ['Revakların altında bir dükkân lambasını yaktı.', 'Under the arcades a shop lit its lamp.'],
+    ['Taş yüzlerden biri esnedi, öbürü de ona uydu.', 'One of the stone faces yawned, and the other caught it.'],
+    ['Aare’den bir yüzücü el salladı, akıntı onu şehre götürdü.', 'A swimmer waved from the Aare, and the current carried them on into town.'],
+    ['Yamaçta bir ayı gerindi, güneşli taşa geri yattı.', 'A bear stretched on the slope and lay down again on the sunny stone.'],
+    ['Bir gül yaprağı saatin üstüne düştü, yelkovan onu bekledi.', 'A rose petal fell on the clock, and the minute hand waited for it.'],
+    ['Zytglogge’de soytarı çanlarını biraz erken salladı.', 'On the Zytglogge the jester shook his bells a little early.'],
+  ],
+  karlovyvary: [
+    ['TASLAK: Karlovy Vary bayrak sözü 1.', 'TASLAK: Karlovy Vary flag line 1.'],
+    ['TASLAK: Karlovy Vary bayrak sözü 2.', 'TASLAK: Karlovy Vary flag line 2.'],
+    ['TASLAK: Karlovy Vary bayrak sözü 3.', 'TASLAK: Karlovy Vary flag line 3.'],
+    ['TASLAK: Karlovy Vary bayrak sözü 4.', 'TASLAK: Karlovy Vary flag line 4.'],
+  ],
+  guanajuato: [
+    ['TASLAK: Guanajuato bayrak sözü 1.', 'TASLAK: Guanajuato flag line 1.'],
+    ['TASLAK: Guanajuato bayrak sözü 2.', 'TASLAK: Guanajuato flag line 2.'],
+    ['TASLAK: Guanajuato bayrak sözü 3.', 'TASLAK: Guanajuato flag line 3.'],
+    ['TASLAK: Guanajuato bayrak sözü 4.', 'TASLAK: Guanajuato flag line 4.'],
+  ],
+  ushuaia: [
+    ['TASLAK: Ushuaia bayrak sözü 1.', 'TASLAK: Ushuaia flag line 1.'],
+    ['TASLAK: Ushuaia bayrak sözü 2.', 'TASLAK: Ushuaia flag line 2.'],
+    ['TASLAK: Ushuaia bayrak sözü 3.', 'TASLAK: Ushuaia flag line 3.'],
+    ['TASLAK: Ushuaia bayrak sözü 4.', 'TASLAK: Ushuaia flag line 4.'],
+  ],
+  sanjose: [
+    ['Tiyatronun avizesi bir kez sallandı, bütün kristaller güldü.', 'The theatre’s chandelier swung once and all its crystals laughed.'],
+    ['Çarşıda biri kahve öğüttü, kokusu bayrağa kadar geldi.', 'Someone ground coffee in the market, and the smell came all the way to the flag.'],
+    ['Yamaçta bir kahve çiçeği açtı, yağmur kokuyordu.', 'A coffee flower opened on the slope, smelling of rain.'],
+    ['Kraterden bir buhar halkası çıktı, bayrağın direğine takıldı.', 'A ring of steam rose from the crater and caught on the flagpole.'],
+    ['Şelalenin ıslattığı bir sinekkuşu kendini havada kuruttu.', 'A hummingbird soaked by the waterfall dried itself in mid-air.'],
+    ['Boyalı bir teker döndü, on altı rengi tek renk oldu.', 'A painted wheel turned, and its sixteen colours became one.'],
+  ],
+  agra: [
+    ['TASLAK: Agra bayrak sözü 1.', 'TASLAK: Agra flag line 1.'],
+    ['TASLAK: Agra bayrak sözü 2.', 'TASLAK: Agra flag line 2.'],
+    ['TASLAK: Agra bayrak sözü 3.', 'TASLAK: Agra flag line 3.'],
+    ['TASLAK: Agra bayrak sözü 4.', 'TASLAK: Agra flag line 4.'],
+  ],
+  harbin: [
+    ['TASLAK: Harbin bayrak sözü 1.', 'TASLAK: Harbin flag line 1.'],
+    ['TASLAK: Harbin bayrak sözü 2.', 'TASLAK: Harbin flag line 2.'],
+    ['TASLAK: Harbin bayrak sözü 3.', 'TASLAK: Harbin flag line 3.'],
+    ['TASLAK: Harbin bayrak sözü 4.', 'TASLAK: Harbin flag line 4.'],
+  ],
+  chiangmai: [
+    ['TASLAK: Chiang Mai bayrak sözü 1.', 'TASLAK: Chiang Mai flag line 1.'],
+    ['TASLAK: Chiang Mai bayrak sözü 2.', 'TASLAK: Chiang Mai flag line 2.'],
+    ['TASLAK: Chiang Mai bayrak sözü 3.', 'TASLAK: Chiang Mai flag line 3.'],
+    ['TASLAK: Chiang Mai bayrak sözü 4.', 'TASLAK: Chiang Mai flag line 4.'],
+  ],
 }
 
 /**

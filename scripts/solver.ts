@@ -6,6 +6,7 @@
 import type { LevelDef } from '../game/types'
 import { BREATH, DRAW_CYCLE, FROST, FROST_CYCLE, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
 import { bridgeEnd, poolMoving } from '../game/duzenek'
+import { CANNON, RIDE, RIDE_TURNS } from '../game/harika'
 import { TENIS, sekOrder, tableEnd, type Ray, type Sinav } from '../game/spor'
 import { T, emptyInput, type Input } from '../game/types'
 
@@ -84,8 +85,8 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
  * Çözücünün dal açtığı (karar verilebilir) durum: yerde (bambu salında da), halatta/teleferikte/uçurtmada, suda, termalde, uçuşta (tüy) ya da
  * ışınlanma kapısından yeni çıkmış ya da evren kapısından yeni geçmiş ya da kanat halkasından havada zıplama hakkı almış (her makro onu zıplamayla harcayabilir). verify-enemies de aynı durumlarda karar verir.
  */
-export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number; gateLock: number; mag: number }) =>
-  p.grounded || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0 || p.wing || p.realmLock >= 0 || p.gateLock >= 0 || p.mag > 0
+export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number; gateLock: number; mag: number; ride: number; rideLock: number }) =>
+  p.grounded || (p.ride !== RIDE.none ? p.ride !== RIDE.shot && p.ride !== RIDE.hook : p.rideLock > 0) || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0 || p.wing || p.realmLock >= 0 || p.gateLock >= 0 || p.mag > 0
 
 /**
  * Akış Parkurları (`mucadele-akis-*`) için ek makrolar: zincirleme hamleler tek makroda (duvar tırmanışı sonra dash, dash sonra
@@ -122,7 +123,7 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     // ışınlanma kapısından geçti: varılan kapının başından yeni dallar açılır (havadaysa da)
     // kanat halkasından geçti (havada): havadaki zıplamanın anı buradan dallanır
     // evren kapısından geçti: dünya değişti, yeni dallar buradan
-    const warped = w.events.some((e) => e.type === 'portal' || e.type === 'realm' || (e.type === 'stateGate' && !e.blocked) || (e.type === 'wing' && !w.player.grounded))
+    const warped = w.events.some((e) => e.type === 'portal' || e.type === 'realm' || (e.type === 'stateGate' && !e.blocked) || (e.type === 'wing' && !w.player.grounded) || (e.type === 'harika' && RIDE_TURNS.has(e.kind)))
     if (m.wait > 0 && !flung && w.events.some((e) => e.type === 'bambooFling')) {
       flung = true
       limit = t + 2.6
@@ -135,6 +136,8 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     const p = w.player
     if (p.hang && (!hang || (t > 0.3 && t >= m.hold && !(m.jump > 0 && t < m.jump + 0.05)))) break
     hang = p.hang
+    // rayda bırakma anı, topta namlunun adımı, baloncukta yön: kısa kısa dallanır
+    if ((p.ride === RIDE.rail && t >= 0.12) || (p.ride === RIDE.cannon && t >= CANNON.tick / 2 && m.wait === 0) || (p.ride === RIDE.bubble && t >= 0.35)) break
     // suda yere basılmaz: makro kısa tutulur ki kulaç kulaç dallansın
     if (p.swim && t >= 0.5) break
     // yükselen havada da: termalin içinden yana yana dallanılır
@@ -155,6 +158,11 @@ export function runMacro(w: World, m: Macro, each: () => void) {
   // atılan topun sonucu beklenir (sayı ya da yerine dönüş): havadaki topun yolu durum uzayına girmez
   const flying = () => w.spor?.toplar.some((b) => b.s >= 2 && !w.spor!.sinavlar[b.sinav].robot)
   for (let left = 5; left > 0 && flying() && w.deaths === deaths && !w.complete; left -= DT) {
+    w.step(DT, emptyInput())
+    each()
+  }
+  // kayan buz bloğunun durması beklenir: ara yerleri dal açmaz
+  for (let left = 4; left > 0 && w.harika && w.player.grounded && w.crates.some((c) => c.ice && (c.vx || c.vy)) && w.deaths === deaths && !w.complete; left -= DT) {
     w.step(DT, emptyInput())
     each()
   }
@@ -424,9 +432,26 @@ function duzenekKey(s: Snapshot, w: World, x: number): string {
   return out
 }
 
+/**
+ * On şehrin mekanikleri (harika.ts): yolcuyu taşıyan ve raydaki hızı (30 px/sn), topta namlunun adımı, baloncukta kalan süre (yarım sn); az önce
+ * bırakılan taşıyan; boya, ateş (saniye), rüzgâr, yanan nilüferler, 16 sütun yakındaki boş baloncuklar, 14 sütun yakındaki fenerler. Haritada yokken boş.
+ */
+function harikaKey(s: Snapshot, w: World): string {
+  if (!w.harika || !s.harika) return ''
+  const p = s.player
+  const on = p.ride === RIDE.rail ? `v${Math.round(p.rideV / 30)}` : p.ride === RIDE.cannon ? `t${Math.floor(s.clock / CANNON.tick + 1e-6) % 8}` : p.ride === RIDE.bubble ? `b${Math.ceil(p.rideT * 2)}` : ''
+  const ride = p.ride ? `${p.ride}.${p.rideI}${on}` : p.rideLock > 0 ? `x${p.rideWas}.${p.rideI}.${Math.round(p.vy / 60)}` : ''
+  const gone = s.harika.bubbles.flatMap(([on2], i) => (!on2 && Math.abs(w.harika!.bubbles[i].x - p.x) < 16 * T ? [i] : [])).join('.')
+  const lamps = s.platforms.flatMap((q, i) => (w.platforms[i].axis === 'l' && q.vs && Math.abs(q.x - p.x) < 14 * T ? [`${i}.${q.vs}.${Math.round(q.y / 12)}`] : [])).join(',')
+  // namluya girecek yolcu namlunun adımını görür: yakındaysa evre yerdeyken de durumun parçası
+  const tick = p.ride !== RIDE.cannon && w.harika.cannons.some((c) => Math.abs(c.x - p.x) < 5 * T && Math.abs(c.y - p.y) < 6 * T) ? `c${Math.floor(s.clock / CANNON.tick + 1e-6) % 8}` : ''
+  return `|K${ride}/${p.paint}/${Math.ceil(p.flame)}/${s.harika.vane}/${s.harika.lit.map((l) => l.map(Number).join('')).join('.')}/${gone}/${lamps}/${tick}`
+}
+
 /** bayrağa varışları ayıran kalıcı dünya hâli: havuzların hedefi, köprü olmuş sütunlar, vurulmuş hedefler (hiçbiri yoksa boş) */
 export const worldMark = (w: World) =>
-  (w.duzenek ? w.duzenek.pools.map((q) => +q.full).join('') + '/' + w.duzenek.pillars.map((q) => q.rest).join('') : '') + (w.spor ? '/' + w.spor.sinavlar.map((q) => q.hedefler.map((h) => +h.hit).join('')).join('.') : '')
+  (w.duzenek ? w.duzenek.pools.map((q) => +q.full).join('') + '/' + w.duzenek.pillars.map((q) => q.rest).join('') : '') + (w.spor ? '/' + w.spor.sinavlar.map((q) => q.hedefler.map((h) => +h.hit).join('')).join('.') : '') +
+  (w.harika ? `/${w.player.paint}.${w.harika.vane}.${w.harika.twins.map((t) => t.lotus.map((l) => +l.lit).join('')).join('.')}` : '')
 
 /** verify-enemies'in izi eşlediği hâl: `worldMark`, elde tutulan top ve sek sek turunda basılan kare (hiçbiri yoksa boş) */
 export const liveMark = (w: World) => worldMark(w) + (w.spor ? '/' + w.spor.toplar.map((b) => +(b.s === 1)).join('') + '/' + w.spor.sinavlar.map((q) => q.sek?.step ?? '').join('.') : '')
@@ -457,7 +482,7 @@ export function key(s: Snapshot, w: World) {
   const near = s.platforms.map((q, i) => ({ q, a: w.platforms[i].axis })).filter(({ q }) => Math.abs(q.x - p.x) < 260 && Math.abs(q.y - p.y) < 200)
   // yüzen ada: batma derinliği ve suyun altında kalma süresi (yarım saniyelik dilimler) durumun parçası
   const plats = near
-    .filter(({ a }) => a === 'x' || a === 'y' || a === 'b' || a === 'f' || a === 'v' || a === 'k' || a === 'n')
+    .filter(({ a }) => a === 'x' || a === 'y' || a === 'b' || a === 'f' || a === 'v' || a === 'k' || a === 'n' || a === 's')
     .map(({ q, a }) => (a === 'b' ? `b${Math.round(q.y / 16)}` : a === 'f' ? `f${Math.round(q.y / 4)}${q.under ? 'u' + Math.ceil(q.under * 2) : ''}` : a === 'v' ? vehicleKey(q) : a === 'n' ? 'n' + vehicleKey(q) : a === 'k' ? bambooKey(q) : `${Math.round((q.x + q.y) / 12)}${q.dir}`))
   const clocked = near.some(({ q, a }) => (a === 'o' || a === 'h') && Math.abs(q.x - p.x) < 120) || w.hammers.some((h) => Math.abs(h.x - p.x) < 40 && p.y > h.top - 8)
   const phase = clocked ? Math.floor(((s.clock * 1.35) / (Math.PI * 2)) * 8) % 8 + '/' + Math.floor((s.clock % 3.11) * 4) : ''
@@ -491,7 +516,7 @@ export function key(s: Snapshot, w: World) {
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const power = w.level.power ? `|p${+p.powerReady}${+p.canDash}` : ''
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + stateKey(s, w) + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y) + duzenekKey(s, w, p.x)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + harikaKey(s, w) + stateKey(s, w) + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y) + duzenekKey(s, w, p.x)
 }
 
 export interface SolveResult {

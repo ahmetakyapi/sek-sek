@@ -457,6 +457,39 @@ export function barPoseInto(out: Pose, grip: Pose, ang: number, fwd: number): Po
   return out
 }
 
+/** harika.ts: rayda kayak çömelişi (kollar geride dengede), topun içinde dimdik, toptan uçarken gergin gövde, baloncukta bağdaş */
+export const SKI: Pose = { legs: [[40, 84], [54, 92]], arms: [[-66, -34], [40, 84]], tilt: 0.36, head: -0.2, ground: true, hair: 1.1, lift: 0.1, feet: [0, 0], gaze: 0.6 }
+export const LOADED: Pose = { legs: [[-2, 2], [3, 4]], arms: [[-3, 3], [6, 10]], tilt: 0, head: -0.06, hair: 0.2, feet: [30, 30], gaze: 0.5 }
+export const SHOT: Pose = { legs: [[-8, 4], [6, 16]], arms: [[134, 172], [-20, -30]], twist: -0.6, hair: 1.3, lift: -1, tilt: 0, head: -0.14, reach: [1.24, 1], feet: [60, 54], gaze: 0.8 }
+export const LOTUS_SIT: Pose = { legs: [[66, 138], [84, 128]], arms: [[-34, 46], [30, 78]], tilt: 0.02, head: -0.04, hair: 0.35, lift: -0.3, feet: [40, 30], palm: 1, mood: 'happy' }
+
+/** Kayan yolcu: inişte (`down` 0..1) gövde alçalıp öne uzanır, çıkışta doğrulur; kollar dengede salınır */
+export function skiInto(out: Pose, down: number, t: number): Pose {
+  copyPose(out, SKI)
+  const w = Math.sin(t * 5.2)
+  out.legs[0][0] += 14 * down
+  out.legs[0][1] += 26 * down
+  out.legs[1][0] += 12 * down
+  out.legs[1][1] += 22 * down
+  out.arms[0][0] += 7 * w - 12 * down
+  out.arms[0][1] += 9 * w
+  out.arms[1][0] -= 6 * w
+  out.tilt = 0.36 + 0.16 * down
+  return out
+}
+
+/** Baloncuktaki yolcu: bağdaş kurar, elleri dizlerinde açık, ağır ağır salınır; dönmek isteyince (`steer` -1..1) o yana uzanır */
+export function bubbleInto(out: Pose, steer: number, t: number): Pose {
+  copyPose(out, LOTUS_SIT)
+  const w = Math.sin(t * 2.1)
+  out.arms[0][0] -= 5 * w
+  out.arms[1][0] += 5 * w + 26 * Math.max(0, steer)
+  out.arms[1][1] += 14 * Math.max(0, steer)
+  out.tilt = 0.02 + 0.12 * steer
+  out.head = -0.04 + 0.05 * w
+  return out
+}
+
 /** how long a chain move lasts (s): the gap between two wall jumps is ~0.2-0.35 s */
 export const CHAIN_T = 0.3
 

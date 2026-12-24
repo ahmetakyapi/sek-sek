@@ -95,6 +95,65 @@ export const PART_PROPS: Record<string, (PartProps | null | undefined)[]> = {
     { props: ['lantern', 'crate', 'paperLamp'], wall: ['poster', 'poster', 'plaque'], hue: '#d86a3a', density: 0.14 },
     { props: ['railing', 'lantern', 'planter'], wall: ['banner', 'poster'], hue: '#f2c23c', density: 0.13 },
   ],
+  // Valletta: garden terrace pots and rails -> fort lanterns and crates -> stepped street with wine barrels -> quay bollards and sacks of net ->
+  // cathedral lamps -> dry field walls and cairns
+  valletta: [
+    { props: ['planter', 'railing', 'bench'], wall: ['vine', 'plaque'], hue: '#e84c88', hue2: '#fff0f0', density: 0.18 },
+    { props: ['crate', 'lantern', 'cairn'], wall: ['bracket', 'stain'], accent: 'dust', hue: '#d8443c', density: 0.13 },
+    { props: ['barrel', 'pot', 'planter'], wall: ['banner', 'plaque'], hue: '#3c80c4', hue2: '#f4c84c', density: 0.16 },
+    { props: ['bollard', 'sack', 'crate', 'barrel'], wall: ['stain', 'bracket'], accent: 'wet', hue: '#f4c84c', hue2: '#3c80c4', density: 0.17 },
+    { props: ['lantern', 'bench'], wall: ['banner', 'plaque'], hue: '#d8a83c', density: 0.11 },
+    { props: ['cairn', 'bale', 'pot'], wall: ['vine', 'stain'], accent: 'dust', hue: '#d88c44', density: 0.16 },
+  ],
+  // Karlovy Vary: colonnade benches and urns -> steaming spring, rusty stains -> forest cairns and logs -> river rails and reeds -> hotel
+  // planters under flags -> bakery crates and flour sacks
+  karlovyvary: [
+    { props: ['bench', 'planter', 'lantern'], wall: ['plaque', 'bracket'], hue: '#3c64b0', hue2: '#f8ece0', density: 0.15 },
+    { props: ['pot', 'railing', 'cairn'], wall: ['stain', 'stain'], accent: 'rust', hue: '#58b0b4', density: 0.12 },
+    { props: ['cairn', 'mound', 'bale'], wall: ['vine'], accent: 'moss', hue: '#c88444', density: 0.16 },
+    { props: ['railing', 'reeds', 'planter'], wall: ['vine', 'stain'], accent: 'moss', hue: '#7cb4a0', density: 0.16 },
+    { props: ['planter', 'railing', 'lantern'], wall: ['banner', 'bracket'], hue: '#d8a83c', hue2: '#b04c64', density: 0.17 },
+    { props: ['crate', 'sack', 'barrel'], wall: ['poster', 'plaque'], hue: '#d88c3c', hue2: '#fff0d0', density: 0.18 },
+  ],
+  // Guanajuato: painter's pots on Pósitos -> geraniums up the alley -> lanterns and seepage underground -> ore sacks and rust at the mine ->
+  // benches by the university stair -> agave cairns on the lookout
+  guanajuato: [
+    { props: ['pot', 'planter', 'crate'], wall: ['banner', 'poster', 'plaque'], hue: '#f0608c', hue2: '#e8b048', density: 0.17 },
+    { props: ['pot', 'planter', 'pot'], wall: ['bracket', 'vine'], accent: 'moss', hue: '#f0443c', hue2: '#d88850', density: 0.2 },
+    { props: ['lantern', 'barrel', 'bollard'], wall: ['stain', 'bracket'], accent: 'wet', hue: '#ffc85c', density: 0.13 },
+    { props: ['sack', 'cairn', 'barrel'], wall: ['stain', 'plaque'], accent: 'rust', hue: '#b4b8d0', density: 0.16 },
+    { props: ['bench', 'lantern', 'planter'], wall: ['banner', 'plaque'], hue: '#3c7cbc', hue2: '#c8cca8', density: 0.14 },
+    { props: ['cairn', 'reeds', 'bale'], wall: ['vine'], accent: 'dust', hue: '#f8a43c', density: 0.16 },
+  ],
+  // San José: theatre lamps and laurel tubs -> market crates and fruit sacks -> coffee sacks and baskets of straw -> sulphur-dusted cairns ->
+  // wet ferns and a wooden rail -> cartwright's barrels under painted boards -> park benches by the old runway
+  sanjose: [
+    { props: ['planter', 'lantern', 'railing'], wall: ['bracket', 'plaque'], hue: '#d8443c', hue2: '#e8c878', density: 0.13 },
+    { props: ['crate', 'sack', 'barrel'], wall: ['poster', 'banner'], hue: '#f4a03c', hue2: '#3c9c70', density: 0.18 },
+    { props: ['sack', 'bale', 'crate'], wall: ['vine'], accent: 'moss', hue: '#e4483c', density: 0.17 },
+    { props: ['cairn', 'mound', 'cairn'], wall: ['stain'], accent: 'dust', hue: '#e4c04c', density: 0.13 },
+    { props: ['reeds', 'railing', 'cairn'], wall: ['vine', 'stain'], accent: 'wet', hue: '#64b87c', density: 0.16 },
+    { props: ['barrel', 'crate', 'pot'], wall: ['plaque', 'banner'], hue: '#2ca098', hue2: '#f4b43c', density: 0.17 },
+    { props: ['bench', 'planter', 'bollard'], wall: ['poster', 'stain'], hue: '#f49cb4', hue2: '#e8e0cc', density: 0.15 },
+  ],
+  // Bern: cobbled street with geranium boxes -> arcade barrels and lamps -> minster terrace benches -> mossy quay -> bear park rails -> rose garden
+  bern: [
+    { props: ['planter', 'bench', 'planter'], wall: ['banner', 'plaque', 'bracket'], hue: '#e8443a', hue2: '#f4c84c', density: 0.16 },
+    { props: ['barrel', 'crate', 'lantern'], wall: ['poster', 'bracket', 'stain'], accent: 'wet', hue: '#c8783c', density: 0.16 },
+    { props: ['bench', 'lantern', 'railing'], wall: ['plaque', 'vine'], hue: '#8cac78', density: 0.12 },
+    { props: ['bollard', 'reeds', 'cairn'], wall: ['vine', 'stain'], accent: 'moss', hue: '#54b8b0', density: 0.14 },
+    { props: ['railing', 'mound', 'bale'], wall: ['vine'], accent: 'moss', hue: '#d8a04c', density: 0.16 },
+    { props: ['planter', 'bench', 'planter', 'railing'], wall: ['vine', 'plaque'], hue: '#f0789c', hue2: '#fff0f0', density: 0.2 },
+  ],
+  // Oslo: pier bollards and barrels -> rampart lanterns -> bare opera rails -> mill crates -> park benches and cairns -> cabin lanterns and sacks
+  oslo: [
+    { props: ['bollard', 'barrel', 'crate'], wall: ['bracket', 'poster'], accent: 'wet', hue: '#e4483c', hue2: '#3c7ca8', density: 0.16 },
+    { props: ['lantern', 'barrel', 'planter'], wall: ['banner', 'plaque'], accent: 'moss', hue: '#c8383c', density: 0.1 },
+    { props: ['railing', 'bench'], wall: ['poster'], hue: '#6c8cc4', density: 0.08, wallDensity: 0.05 },
+    { props: ['crate', 'sack', 'barrel'], wall: ['bracket', 'stain', 'poster'], accent: 'rust', hue: '#f0b44c', density: 0.16 },
+    { props: ['bench', 'mound', 'cairn'], wall: ['vine', 'plaque'], accent: 'moss', hue: '#8cb088', density: 0.14 },
+    { props: ['lantern', 'sack', 'mound'], wall: ['bracket', 'banner'], hue: '#d84438', hue2: '#f4e8d8', density: 0.17 },
+  ],
   // Los Angeles: beach rails and sand drifts -> court benches, prints -> film lot crates and lamps -> bare hall, banners -> tar pit cairns -> hill cairns and reeds
   losangeles: [
     { props: ['railing', 'planter', 'bench'], wall: ['poster', 'poster', 'plaque'], accent: 'dust', hue: '#ff7a5c', hue2: '#f4e0c0', density: 0.14 },

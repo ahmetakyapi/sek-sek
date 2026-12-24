@@ -21,7 +21,7 @@ import { BREATH_L, BREATH_R, DOOR, ECHO_GATE, EMPTY, MEM_FAKE, MEM_REAL, SOLID, 
 import type { CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
-type Kind = 'arcade' | 'metro' | 'museum' | 'brickhall' | 'station' | 'vault' | 'minster' | 'attic' | 'path' | 'distillery' | 'castle' | 'falls' | 'nave' | 'temple' | 'dungeon' | 'bazaar' | 'bigtop' | 'spina' | 'portico' | 'sgraffito' | 'baptistery' | 'campanile' | 'collider' | 'atelier' | 'cathedral' | 'globe' | 'puquio' | 'saltsalon' | 'lavacave' | 'belltower' | 'claypit' | 'afang' | 'poolhall' | 'concourse' | 'chapel' | 'orbit' | 'minibooks' | 'maiden' | 'toyhall' | 'clockshop' | 'durer' | 'deepwell' | 'flue' | 'carillon' | 'goldleaf' | 'ninjadera' | 'museum21' | 'glasspool' | 'mogaocave' | 'scrollcave' | 'apsaras' | 'courthall' | 'planetarium' | 'undercity' | 'icehall' | 'geodome' | 'hotpot' | 'watercastle' | 'batikshed' | 'bowlhall' | 'batucave' | 'cistern' | 'galleria' | 'longroom' | 'blackpool' | 'bathhouse' | 'puppetstage' | 'mercat' | 'silkhall' | 'fallas' | 'belfry'
+type Kind = 'calle' | 'silvermine' | 'morisco' | 'operahouse' | 'mercado' | 'cloudforest' | 'laube' | 'zytglogge' | 'giltnave' | 'glassworks' | 'arcade' | 'metro' | 'museum' | 'brickhall' | 'station' | 'vault' | 'minster' | 'attic' | 'path' | 'distillery' | 'castle' | 'falls' | 'nave' | 'temple' | 'dungeon' | 'bazaar' | 'bigtop' | 'spina' | 'portico' | 'sgraffito' | 'baptistery' | 'campanile' | 'collider' | 'atelier' | 'cathedral' | 'globe' | 'puquio' | 'saltsalon' | 'lavacave' | 'belltower' | 'claypit' | 'afang' | 'poolhall' | 'concourse' | 'chapel' | 'orbit' | 'minibooks' | 'maiden' | 'toyhall' | 'clockshop' | 'durer' | 'deepwell' | 'flue' | 'carillon' | 'goldleaf' | 'ninjadera' | 'museum21' | 'glasspool' | 'mogaocave' | 'scrollcave' | 'apsaras' | 'courthall' | 'planetarium' | 'undercity' | 'icehall' | 'geodome' | 'hotpot' | 'watercastle' | 'batikshed' | 'bowlhall' | 'batucave' | 'cistern' | 'galleria' | 'longroom' | 'blackpool' | 'bathhouse' | 'puppetstage' | 'mercat' | 'silkhall' | 'fallas' | 'belfry'
 
 const T = 16
 export const PANEL_W = 320
@@ -57,6 +57,23 @@ interface Room {
 }
 
 const ROOMS: Partial<Record<CityKey, readonly Room[]>> = {
+  guanajuato: [
+    { part: 2, kind: 'calle', span: 'roofed' },
+    { part: 3, kind: 'silvermine', span: 'roofed' },
+    { part: 'square', kind: 'morisco', span: 'hall', closed: true, porch: true, arenaOut: true },
+  ],
+  sanjose: [
+    { part: 0, kind: 'operahouse', span: 'hall', closed: true, porch: true },
+    { part: 1, kind: 'mercado', span: 'roofed' },
+    // not a room: the trunks of the cloud forest stand behind the whole square
+    { part: 'square', kind: 'cloudforest', span: 'hall', closed: true, arenaOut: true },
+  ],
+  valletta: [{ part: 4, kind: 'giltnave', span: 'roofed' }],
+  karlovyvary: [{ part: 'square', kind: 'glassworks', span: 'hall', closed: true, arenaOut: true }],
+  bern: [
+    { part: 1, kind: 'laube', span: 'roofed' },
+    { part: 'square', kind: 'zytglogge', span: 'hall', closed: true, arenaOut: true },
+  ],
   bruksel: [{ part: 1, kind: 'arcade', span: 'roofed' }],
   stokholm: [
     { part: 2, kind: 'metro', span: 'roofed' },
@@ -3390,6 +3407,609 @@ const PANEL: Record<Kind, (c: Ctx) => void> = {
     rect(c, 0, 316, PANEL_W, 70, '#3a404c')
   },
   // the sulphur baths from inside: a frieze of turquoise and cobalt tile, brick domes with star vents, marble basins, slow steam
+  // St John's: a low painted barrel vault, gilt-carved piers, a side chapel with a lamp in every bay, cool blue-violet shade behind
+  giltnave: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#786c8c')
+    for (let i = 0; i < 4; i++) {
+      const x = i * 80
+      // vault field: painted medallions between ribs
+      rect(c, x, 0, 80, 70, i % 2 ? '#847494' : '#7c7090')
+      c.beginPath()
+      c.ellipse(x + 40, 34, 25, 17, 0, 0, Math.PI * 2)
+      c.fillStyle = '#b09c80'
+      c.fill()
+      c.beginPath()
+      c.ellipse(x + 40, 34, 22, 14, 0, 0, Math.PI * 2)
+      c.fillStyle = i % 2 ? '#7c8ca4' : '#948094'
+      c.fill()
+      for (const [dx, dy, q] of [[-9, 4, 5], [2, 6, 6], [10, 3, 4.6]] as const) {
+        c.beginPath()
+        c.arc(x + 40 + dx, 32 + dy, q, 0, Math.PI * 2)
+        c.fillStyle = i % 2 ? '#a4b0bc' : '#b49ca4'
+        c.fill()
+      }
+      rect(c, x, 70, 80, 9, '#b09c80')
+      rect(c, x, 70, 80, 1.8, '#d0bc94')
+      for (let k = 0; k < 10; k++) rect(c, x + 2 + k * 8, 74, 4, 3, '#8c7c74')
+      // chapel arch with a dim gilt altar
+      portal(c, x + 8, 100, 64, 216, '#ac987c')
+      portal(c, x + 12, 104, 56, 212, '#64587c')
+      portal(c, x + 24, 146, 32, 120, '#8c7c78')
+      portal(c, x + 27, 150, 26, 112, i % 2 ? '#6c7890' : '#7c5c78')
+      // a painted scene: pale hills under a round sun
+      c.beginPath()
+      c.arc(x + 40, 178, 7, 0, Math.PI * 2)
+      c.fillStyle = '#b0a088'
+      c.fill()
+      c.beginPath()
+      c.ellipse(x + 40, 262, 13, i % 2 ? 44 : 56, 0, Math.PI, Math.PI * 2)
+      c.fillStyle = i % 2 ? '#7c8898' : '#8c7084'
+      c.fill()
+      rect(c, x + 20, 262, 40, 6, '#a8947c')
+      rect(c, x + 23, 268, 34, 48, i % 2 ? '#8c5468' : '#5c6c90')
+      for (const d of [27, 37, 47]) rect(c, x + d, 272, 5, 40, '#8c7c84')
+      line(c, [x + 40, 104, x + 40, 126], 1, '#b8a484')
+      pool(c, x + 40, 131, 20, 18, '255,222,160', 0.12)
+      rect(c, x + 37, 126, 6, 8, '#ecd49c')
+      // carved gilt pier: a running scroll on a violet ground
+      rect(c, x - 8, 79, 16, 237, '#a08c74')
+      rect(c, x - 8, 79, 2.4, 237, '#c8b088')
+      rect(c, x + 5.6, 79, 2.4, 237, '#806c68')
+      for (let k = 0; k < 9; k++) {
+        c.beginPath()
+        c.arc(x + (k % 2 ? 1 : -1), 94 + k * 25, 3.6, 0, Math.PI * 2)
+        c.fillStyle = '#c4ac84'
+        c.fill()
+        line(c, [x - 3, 103 + k * 25, x + 3, 109 + k * 25], 1.4, '#c4ac84')
+      }
+    }
+    // the right edge carries the left half of the wrapped pier
+    rect(c, PANEL_W - 8, 79, 8, 237, '#a08c74')
+    rect(c, PANEL_W - 8, 79, 2.4, 237, '#c8b088')
+    for (let k = 0; k < 9; k++) {
+      c.beginPath()
+      c.arc(PANEL_W + (k % 2 ? 1 : -1), 94 + k * 25, 3.6, 0, Math.PI * 2)
+      c.fillStyle = '#c4ac84'
+      c.fill()
+      line(c, [PANEL_W - 3, 103 + k * 25, PANEL_W + 3, 109 + k * 25], 1.4, '#c4ac84')
+    }
+    // floor of inlaid marble slabs
+    rect(c, 0, 316, PANEL_W, 70, '#5c5070')
+    for (let k = 0; k < 8; k++) rect(c, k * 40 + 3, 322, 34, 58, k % 2 ? '#6c5c78' : '#64607c')
+  },
+  // the underground street: the old river's rubble vaults in sage stone, a second row of arches behind, wall lanterns, a kerb and drain
+  calle: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#7c8674')
+    for (let j = 0; j < 22; j++) for (let k = -1; k < 13; k++) {
+      const w = dice(k < 0 ? 12 : k, j)
+      rect(c, k * 26.67 + (j % 2) * 13 + 0.6, j * 15 + 0.6, 25.2, 13.6, w < 0.34 ? '#828c78' : w < 0.7 ? '#787f70' : '#88907c')
+    }
+    for (let i = 0; i < 2; i++) {
+      const x = i * 160
+      // the vault: voussoirs, the dark street beyond and one more arch in its haze
+      portal(c, x + 12, 150, 116, 166, '#98a088')
+      portal(c, x + 19, 152, 102, 164, '#5c6260')
+      for (let k = 0; k < 15; k++) {
+        const a = Math.PI + (k / 14) * Math.PI
+        line(c, [x + 70 + Math.cos(a) * 51, 151 + Math.sin(a) * 51, x + 70 + Math.cos(a) * 58, 150 + Math.sin(a) * 58], 0.9, '#7c8674')
+      }
+      portal(c, x + 31, 176, 78, 140, '#747a72')
+      portal(c, x + 36, 178, 68, 138, '#50545a')
+      portal(c, x + 48, 208, 44, 108, '#686c6c')
+      portal(c, x + 51, 210, 38, 106, '#7c7c74')
+      pool(c, x + 70, 250, 34, 40, '255,220,160', 0.08)
+      area(c, [x + 40, 316, x + 62, 262, x + 78, 262, x + 100, 316], '#8c8878')
+      for (const y of [272, 286, 302]) rect(c, x + 69, y, 2.4, 7 + (y - 272) * 0.14, '#aca48c')
+      // pier with a bracket lantern
+      rect(c, x + 134, 0, 20, 316, '#8c9680')
+      rect(c, x + 134, 0, 3, 316, '#a4ac90')
+      rect(c, x + 150, 0, 4, 316, '#6c7468')
+      for (let y = 20; y < 316; y += 24) rect(c, x + 134, y, 20, 1, '#6c7468')
+      rect(c, x + 130, 146, 28, 6, '#a4ac90')
+      line(c, [x + 144, 182, x + 144, 194], 1.6, '#4c4c54')
+      pool(c, x + 144, 204, 16, 22, '255,220,150', 0.12)
+      area(c, [x + 138, 194, x + 150, 194, x + 148, 210, x + 140, 210], '#e4cc94')
+      area(c, [x + 136, 194, x + 144, 187, x + 152, 194], '#4c4c54')
+    }
+    rect(c, 0, 306, PANEL_W, 10, '#949c84')
+    rect(c, 0, 306, PANEL_W, 2, '#b0b498')
+    rect(c, 0, 0, PANEL_W, 26, '#5c6458')
+    for (let x = 0; x < PANEL_W; x += 32) rect(c, x + 1, 5, 30, 14, '#686f62')
+    rect(c, 0, 0, PANEL_W, 2, '#848c78')
+    rect(c, 0, 24, PANEL_W, 5, '#98a088')
+    rect(c, 0, 316, PANEL_W, 70, '#484e4a')
+  },
+  // the Valenciana mine: hewn violet rock with threads of silver, timber sets every few steps, rails, candle niches
+  silvermine: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#605a70')
+    for (let j = 0; j < 13; j++) for (let k = -1; k < 8; k++) {
+      const h = dice((k + 8) % 8, j)
+      const g = dice(j, (k + 8) % 8)
+      const x = k * 40 + (j % 2) * 20
+      const y = j * 26
+      area(c, [x + 2, y + 4 + h * 5, x + 14 + g * 8, y + 1, x + 38, y + 3 + g * 5, x + 39, y + 20 + h * 4, x + 22, y + 25, x + 3, y + 21], h < 0.36 ? '#686278' : h < 0.7 ? '#5a546a' : '#706a7e')
+      if (h > 0.78) area(c, [x + 6, y + 5, x + 16, y + 2, x + 30, y + 5, x + 18, y + 8], '#7e788c')
+    }
+    // the vein: broken pale threads that meet at both ends of the panel
+    for (const [o, a, w] of [[96, 13, 2.6], [104, 9, 1.4], [212, 16, 2.2], [219, 12, 1.2]] as const) {
+      const p: number[] = []
+      for (let x = 0; x <= PANEL_W; x += 10) p.push(x, o + Math.sin((x / PANEL_W) * Math.PI * 4) * a + Math.sin((x / PANEL_W) * Math.PI * 14) * 3)
+      line(c, p, w, '#9494a8')
+    }
+    for (let k = 0; k < 26; k++) {
+      const x = 6 + k * 12.2
+      const y = (k % 2 ? 96 : 212) + Math.sin((x / PANEL_W) * Math.PI * 4) * 14 + dice(k, 5) * 10 - 5
+      area(c, [x - 2.4, y, x, y - 3, x + 2.4, y, x, y + 3], k % 3 ? '#a8a8bc' : '#c4c4d0')
+    }
+    for (let i = 0; i < 2; i++) {
+      const x = i * 160
+      // side gallery fading into the dark
+      portal(c, x + 34, 236, 62, 80, '#484258')
+      portal(c, x + 44, 246, 42, 70, '#3e384c')
+      line(c, [x + 32, 316, x + 36, 232], 5, '#806458')
+      line(c, [x + 98, 316, x + 94, 232], 5, '#806458')
+      line(c, [x + 28, 230, x + 102, 230], 6, '#94745f')
+      // candle niche
+      portal(c, x + 112, 176, 18, 22, '#4c465c')
+      pool(c, x + 121, 180, 26, 26, '255,206,130', 0.13)
+      rect(c, x + 119, 184, 4, 14, '#d8ccb4')
+      area(c, [x + 119.4, 184, x + 121, 176, x + 122.6, 184], '#f0c884')
+      // timber set
+      rect(c, x + 142, 24, 13, 292, '#7c6058')
+      rect(c, x + 142, 24, 3, 292, '#987868')
+      rect(c, x + 152, 24, 3, 292, '#60484c')
+      for (const y of [80, 170, 262]) rect(c, x + 143, y, 11, 1, '#60484c')
+      line(c, [x + 122, 34, x + 146, 62], 6, '#7c6058')
+      line(c, [x + 175, 34, x + 151, 62], 6, '#7c6058')
+      if (!i) line(c, [-145, 34, -169, 62], 6, '#7c6058')
+      else line(c, [15, 34, -9, 62], 6, '#7c6058')
+    }
+    for (let x = 0; x < PANEL_W; x += 20) rect(c, x + 5, 309, 10, 6, '#6c5450')
+    rect(c, 0, 306, PANEL_W, 3, '#8c8898')
+    rect(c, 0, 0, PANEL_W, 34, '#54424a')
+    for (let x = 0; x < PANEL_W; x += 40) rect(c, x + 2, 5, 36, 20, '#604c52')
+    rect(c, 0, 0, PANEL_W, 2, '#80685f')
+    rect(c, 0, 28, PANEL_W, 6, '#94745f')
+    rect(c, 0, 316, PANEL_W, 70, '#3c3648')
+  },
+  // the Juárez Theatre's hall: horseshoe arches in peacock green, rose and dull gold, a star-lattice frieze, pierced brass lamps
+  morisco: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#5c8480')
+    const shoe = (x: number, y: number, r: number, h: number, col: string) => {
+      c.fillStyle = col
+      c.beginPath()
+      c.arc(x, y, r, Math.PI * 0.88, Math.PI * 0.12)
+      c.lineTo(x + r * 0.86, y + h)
+      c.lineTo(x - r * 0.86, y + h)
+      c.closePath()
+      c.fill()
+    }
+    // eight-pointed stars set in a frieze
+    const star = (x: number, y: number, r: number, col: string) => {
+      const p: number[] = []
+      for (let k = 0; k < 16; k++) p.push(x + Math.cos((k * Math.PI) / 8) * r * (k % 2 ? 0.68 : 1), y + Math.sin((k * Math.PI) / 8) * r * (k % 2 ? 0.68 : 1))
+      area(c, p, col)
+    }
+    rect(c, 0, 34, PANEL_W, 40, '#4c7074')
+    for (let k = 0; k < 10; k++) {
+      star(k * 32 + 16, 54, 14, '#b8a070')
+      star(k * 32 + 16, 54, 10.4, '#8c6068')
+      star(k * 32 + 16, 54, 5, '#c4ac7c')
+      area(c, [k * 32 - 5, 54, k * 32, 49, k * 32 + 5, 54, k * 32, 59], '#b8a070')
+    }
+    area(c, [PANEL_W - 5, 54, PANEL_W, 49, PANEL_W, 59], '#b8a070')
+    for (const y of [32, 74, 184]) rect(c, 0, y, PANEL_W, 3, '#c0a878')
+    for (let i = 0; i < 4; i++) {
+      const x = i * 80 + 40
+      // upper gallery: a pair of small arches behind a pierced rail
+      for (const d of [-17, 17]) {
+        shoe(x + d, 116, 15, 52, '#a89070')
+        shoe(x + d, 117, 12, 51, '#7c5460')
+        shoe(x + d, 119, 7, 49, '#5c4454')
+      }
+      rect(c, x - 36, 152, 72, 32, '#6c908a')
+      for (let k = 0; k < 6; k++) star(x - 30 + k * 12, 168, 5.6, '#4c7074')
+      rect(c, x - 36, 150, 72, 3, '#c0a878')
+      // lower arch: striped voussoirs, a rose curtain drawn aside
+      shoe(x, 238, 33, 78, '#c0a878')
+      for (let k = 0; k < 13; k++) {
+        const a = Math.PI * 0.9 + (k / 12) * Math.PI * 1.2
+        line(c, [x + Math.cos(a) * 28, 238 + Math.sin(a) * 28, x + Math.cos(a) * 32, 238 + Math.sin(a) * 32], 4, k % 2 ? '#8c6068' : '#d0bc90')
+      }
+      shoe(x, 238, 26, 78, '#50444c')
+      shoe(x, 246, 18, 70, '#64505a')
+      for (const s of [-1, 1]) area(c, [x + s * 24, 224, x + s * 4, 216, x + s * 12, 262, x + s * 21, 316, x + s * 23, 316], '#945464')
+      // pierced lamp
+      line(c, [x + 40, 77, x + 40, 104], 1, '#8c7858')
+      pool(c, x + 40, 118, 26, 26, '255,214,140', 0.11)
+      area(c, [x + 40, 102, x + 48, 114, x + 40, 130, x + 32, 114], '#c4a464')
+      area(c, [x + 40, 107, x + 44.6, 114, x + 40, 124, x + 35.4, 114], '#ecd49c')
+      if (i === 3) {
+        // the seam's lamp: its other half
+        pool(c, 0, 118, 26, 26, '255,214,140', 0.11)
+        line(c, [0, 77, 0, 104], 1, '#8c7858')
+        area(c, [0, 102, 8, 114, 0, 130, -8, 114], '#c4a464')
+        area(c, [0, 107, 4.6, 114, 0, 124, -4.6, 114], '#ecd49c')
+      }
+    }
+    for (let i = 0; i <= 4; i++) {
+      const x = i * 80
+      rect(c, x - 4, 187, 8, 129, '#a89070')
+      rect(c, x - 4, 187, 2, 129, '#c8b48c')
+      for (let y = 196; y < 310; y += 16) area(c, [x, y, x + 3, y + 5, x, y + 10, x - 3, y + 5], '#8c6068')
+      rect(c, x - 7, 230, 14, 5, '#c0a878')
+      rect(c, x - 7, 308, 14, 8, '#c0a878')
+    }
+    rect(c, 0, 0, PANEL_W, 32, '#3c545c')
+    for (let x = 0; x < PANEL_W; x += 20) star(x + 10, 16, 8, '#4c686c')
+    rect(c, 0, 0, PANEL_W, 2, '#6c8c88')
+    rect(c, 0, 28, PANEL_W, 4, '#c0a878')
+    rect(c, 0, 316, PANEL_W, 70, '#38444c')
+  },
+  // the National Theatre: tiers of gilt boxes with dusky red curtains between slim columns, a painted frieze, rows of seats below
+  operahouse: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#a48480')
+    rect(c, 0, 30, PANEL_W, 34, '#b4988a')
+    for (let i = 0; i < 8; i++) {
+      // coffee sprigs along the frieze
+      line(c, [i * 40 + 6, 48, i * 40 + 20, 44, i * 40 + 34, 48], 1.4, '#94907c')
+      for (const d of [10, 20, 30]) {
+        area(c, [i * 40 + d - 5, 46, i * 40 + d, 41, i * 40 + d + 5, 46, i * 40 + d, 49], '#8c9880')
+        rect(c, i * 40 + d - 1, 50, 2.4, 2.4, '#b0706c')
+      }
+    }
+    for (const y of [28, 64]) rect(c, 0, y, PANEL_W, 3, '#cbb08c')
+    for (let j = 0; j < 3; j++) {
+      const y = 78 + j * 76
+      for (let i = 0; i < 4; i++) {
+        const x = i * 80
+        portal(c, x + 14, y + 22, 52, 34, '#8c5c64')
+        portal(c, x + 18, y + 24, 44, 32, '#6c4858')
+        pool(c, x + 40, y + 38, 18, 14, '255,214,150', 0.09)
+        // drawn curtains
+        for (const s of [-1, 1]) {
+          area(c, [x + 40 + s * 22, y + 8, x + 40 + s * 4, y + 6, x + 40 + s * 12, y + 26, x + 40 + s * 18, y + 56, x + 40 + s * 22, y + 56], '#945058')
+          line(c, [x + 40 + s * 14, y + 14, x + 40 + s * 19, y + 34], 1, '#a86c6c')
+        }
+        // bowed parapet with a gilt garland
+        area(c, [x + 8, y + 50, x + 72, y + 50, x + 68, y + 68, x + 12, y + 68], '#b89c88')
+        rect(c, x + 6, y + 48, 68, 3, '#cbb08c')
+        rect(c, x + 12, y + 66, 56, 2, '#8c7070')
+        for (let k = 0; k < 3; k++) {
+          c.beginPath()
+          c.arc(x + 24 + k * 16, y + 53, 6, 0.2, Math.PI - 0.2)
+          c.lineWidth = 1.3
+          c.strokeStyle = '#cbb08c'
+          c.stroke()
+        }
+      }
+      rect(c, 0, y + 70, PANEL_W, 4, '#c0a48c')
+      rect(c, 0, y + 74, PANEL_W, 2, '#846868')
+    }
+    for (let i = 0; i <= 4; i++) {
+      const x = i * 80
+      rect(c, x - 5, 66, 10, 250, '#bca28e')
+      rect(c, x - 5, 66, 2.4, 250, '#d0b89c')
+      rect(c, x + 3, 66, 2, 250, '#947878')
+      for (const y of [72, 146, 222]) rect(c, x - 7, y, 14, 3, '#cbb08c')
+    }
+    // backs of the stalls
+    for (let k = 0; k < 16; k++) {
+      portal(c, k * 20 + 2, 302, 16, 18, '#80484f')
+      rect(c, k * 20 + 5, 298, 10, 1.4, '#a06c6c')
+    }
+    rect(c, 0, 0, PANEL_W, 28, '#785c62')
+    rect(c, 0, 0, PANEL_W, 2, '#98807c')
+    for (let x = 0; x < PANEL_W; x += 16) rect(c, x + 3, 9, 10, 10, '#8c7070')
+    rect(c, 0, 24, PANEL_W, 4, '#cbb08c')
+    rect(c, 0, 316, PANEL_W, 70, '#64444f')
+  },
+  // Mercado Central: narrow stalls under wooden beams, shelves of jars, strings of garlic and gourds, faded number boards
+  mercado: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#988470')
+    for (let x = 0; x < PANEL_W; x += 10) rect(c, x, 30, 0.8, 286, '#8c7866')
+    const WALL = ['#7c9088', '#a08c70', '#98807c', '#84908c']
+    for (let i = 0; i < 4; i++) {
+      const x = i * 80
+      rect(c, x + 6, 108, 68, 208, WALL[i])
+      rect(c, x + 6, 90, 68, 16, '#6c7c74')
+      rect(c, x + 12, 95, 34, 5, '#b8ac90')
+      rect(c, x + 56, 94, 10, 8, '#b09070')
+      // striped awning
+      for (let k = 0; k < 8; k++) portalDown(c, x + 4 + k * 9, 106, 9, 22, (k + i) % 2 ? '#b0a48c' : ['#a4685c', '#5c8474', '#a8845c', '#746c88'][i])
+      // shelves
+      for (let q = 0; q < 3; q++) {
+        rect(c, x + 10, 164 + q * 32, 60, 3, '#6c5850')
+        for (let k = 0; k < 6; k++) {
+          const v = dice(i * 7 + k, q)
+          const h = 10 + v * 10
+          rect(c, x + 13 + k * 9.6, 164 + q * 32 - h, 6.6, h, ['#a87c64', '#849478', '#b09c70', '#8c7c90', '#9c6c60'][(i + k + q * 2) % 5])
+          rect(c, x + 13 + k * 9.6, 164 + q * 32 - h, 6.6, 2, '#b8a890')
+        }
+      }
+      // counter with heaped baskets
+      rect(c, x + 6, 262, 68, 54, '#7c6458')
+      rect(c, x + 4, 258, 72, 5, '#a88c70')
+      for (let k = 0; k < 3; k++) {
+        area(c, [x + 9 + k * 22, 270, x + 29 + k * 22, 270, x + 26 + k * 22, 284, x + 12 + k * 22, 284], '#a08864')
+        for (let d = 0; d < 4; d++) {
+          c.beginPath()
+          c.arc(x + 12.4 + k * 22 + d * 4.4, 269, 3, 0, Math.PI * 2)
+          c.fillStyle = ['#b0885c', '#a4685c', '#8c9868'][(k + i) % 3]
+          c.fill()
+        }
+      }
+      // garlands under the beam, a shaded lamp
+      line(c, [x + 26, 40, x + 26, 78], 1, '#6c5850')
+      for (let k = 0; k < 5; k++) {
+        c.beginPath()
+        c.ellipse(x + 26 + (k % 2 ? 2.4 : -2.4), 54 + k * 6, 3.6, 4, 0, 0, Math.PI * 2)
+        c.fillStyle = i % 2 ? '#a46458' : '#b8ac94'
+        c.fill()
+      }
+      line(c, [x + 58, 40, x + 58, 62], 1, '#6c5850')
+      pool(c, x + 58, 78, 22, 18, '255,220,150', 0.12)
+      area(c, [x + 49, 70, x + 55, 61, x + 61, 61, x + 67, 70], '#5c7870')
+      rect(c, x + 54, 70, 8, 3, '#e4c890')
+    }
+    for (let i = 0; i <= 4; i++) {
+      rect(c, i * 80 - 4, 30, 8, 286, '#6c5850')
+      rect(c, i * 80 - 4, 30, 2, 286, '#8c7464')
+      line(c, [i * 80 - 18, 34, i * 80, 54, i * 80 + 18, 34], 4, '#6c5850')
+    }
+    rect(c, 0, 0, PANEL_W, 40, '#5c4c48')
+    for (let x = 0; x < PANEL_W; x += 20) rect(c, x + 4, 6, 12, 26, '#665450')
+    rect(c, 0, 0, PANEL_W, 2, '#80685c')
+    rect(c, 0, 36, PANEL_W, 4, '#80685c')
+    rect(c, 0, 316, PANEL_W, 70, '#54443f')
+  },
+  // the cloud forest: pale trunks in drifting mist, moss sleeves, bromeliads, lianas; the canopy closes the top
+  cloudforest: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#94b0a4')
+    const blob = (x: number, y: number, rx: number, ry: number, col: string) => {
+      c.fillStyle = col
+      for (const d of [-PANEL_W, 0, PANEL_W]) {
+        if (x + d + rx < 0 || x + d - rx > PANEL_W) continue
+        c.beginPath()
+        c.ellipse(x + d, y, rx, ry, 0, 0, Math.PI * 2)
+        c.fill()
+      }
+    }
+    for (const [x, w] of [[18, 7], [62, 5], [104, 8], [148, 5], [196, 7], [238, 5], [284, 8]] as const) rect(c, x, 0, w, 320, '#88a49a')
+    for (const [x, y, w] of [[60, 120, 90], [210, 170, 100], [120, 230, 110], [290, 90, 80], [20, 260, 90]] as const) for (const k of [1, 0.7, 0.44]) blob(x, y, w * k, 15 * k, 'rgba(214,228,216,0.2)')
+    for (const [x, w, s] of [[44, 17, 1], [134, 22, -1], [222, 16, 1], [296, 19, -1]] as const) {
+      area(c, [x - w * 0.5, 0, x + w * 0.5, 0, x + w * 0.44 + s * 3, 200, x + w * 0.9, 316, x + w * 1.4, 322, x - w * 1.4, 322, x - w * 0.86, 316, x - w * 0.5 + s * 3, 200], '#6c7c70')
+      area(c, [x - w * 0.5, 0, x - w * 0.2, 0, x - w * 0.24 + s * 3, 200, x - w * 0.5, 316, x - w * 0.86, 316, x - w * 0.5 + s * 3, 200], '#84947c')
+      // root net of a strangler fig, moss, bromeliads
+      line(c, [x - w * 0.3, 60, x + w * 0.3, 110, x - w * 0.2, 170, x + w * 0.5, 240, x + w * 0.3, 316], 2.4, '#5c6c64')
+      line(c, [x + w * 0.4, 40, x - w * 0.3, 100, x + w * 0.2, 190, x - w * 0.5, 300], 2, '#7c8c78')
+      for (const y of [78, 158, 236]) {
+        blob(x + s * 2, y, w * 0.6, 7, '#7c9c74')
+        for (const d of [-9, -4, 4, 9]) line(c, [x + s * w * 0.5, y + 2, x + s * w * 0.5 + d, y - 9 + Math.abs(d) * 0.6], 2.2, '#749880')
+        blob(x + s * w * 0.5, y - 4, 2.4, 3.4, '#b0787c')
+      }
+    }
+    for (const [x, h] of [[8, 180], [82, 130], [98, 210], [176, 160], [188, 110], [262, 200], [272, 140]] as const) {
+      line(c, [x, 0, x + 4, h * 0.5, x, h], 1.6, '#6c8470')
+      for (let k = 2; k < 9; k++) blob(x + (k % 2 ? 4 : -2), (h * k) / 9, 3.4, 1.8, '#7ca080')
+    }
+    // ferns along the floor
+    for (let i = 0; i < 10; i++) for (const d of [-14, -8, 0, 8, 14]) line(c, [i * 32 + 16, 318, i * 32 + 16 + d * 0.6, 304 + Math.abs(d) * 0.3, i * 32 + 16 + d, 302 + Math.abs(d) * 0.7], 2.6, i % 2 ? '#5c8068' : '#68907a')
+    for (let i = 0; i < 22; i++) blob(i * 14.6 + 4, 26 + dice(i, 3) * 12, 17, 12, i % 3 ? '#4f7060' : '#5c806a')
+    rect(c, 0, 0, PANEL_W, 28, '#486658')
+    rect(c, 0, 316, PANEL_W, 70, '#40544c')
+  },
+  // the crystal works: sooty brick piers, tall factory windows, glowing furnace mouths kept low and dim, racks of pale goblets
+  glassworks: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#7c6c74')
+    for (let j = 0; j < 40; j++) for (let k = -1; k < 14; k++) rect(c, k * 24 + (j % 2) * 12 + 0.5, j * 10 + 0.5, 23, 9, k < 0 || k > 11 || dice(k, j) < 0.5 ? '#80707a' : '#847278')
+    for (let i = 0; i < 2; i++) {
+      const x = i * 160
+      // steel window, morning haze behind
+      portal(c, x + 14, 80, 92, 84, '#94847c')
+      portal(c, x + 18, 83, 84, 79, '#a4aeb0')
+      for (const d of [39, 60, 81]) rect(c, x + d - 0.8, d === 60 ? 42 : 48, 1.6, d === 60 ? 120 : 114, '#847c80')
+      for (const y of [84, 110, 136]) rect(c, x + 18, y, 84, 1.6, '#847c80')
+      rect(c, x + 10, 162, 100, 5, '#a08c84')
+      // furnace: a round shoulder of brick with two dim mouths
+      c.beginPath()
+      c.ellipse(x + 60, 252, 54, 46, 0, Math.PI, Math.PI * 2)
+      c.fillStyle = '#8c6c68'
+      c.fill()
+      rect(c, x + 6, 250, 108, 66, '#8c6c68')
+      rect(c, x + 6, 250, 108, 3, '#a4847c')
+      for (const d of [32, 88]) {
+        pool(c, x + d, 276, 26, 22, '255,190,120', 0.1)
+        portal(c, x + d - 13, 262, 26, 32, '#6c5058')
+        portal(c, x + d - 10, 266, 20, 26, '#c89068')
+        portal(c, x + d - 6, 274, 12, 18, '#dcb084')
+        rect(c, x + d - 16, 294, 32, 3, '#a4847c')
+      }
+      rect(c, x + 54, 167, 12, 42, '#7c6468')
+      rect(c, x + 52, 204, 16, 4, '#a4847c')
+      // rack of goblets, faint colour
+      rect(c, x + 120, 176, 34, 140, '#6c5c64')
+      for (let q = 0; q < 5; q++) {
+        rect(c, x + 118, 201 + q * 27, 38, 3, '#94807c')
+        for (let k = 0; k < 3; k++) {
+          const gx = x + 126 + k * 11
+          const col = ['#84a0a8', '#a4808c', '#b09c7c', '#84a08c', '#9484a4'][(q + k * 2 + i) % 5]
+          c.beginPath()
+          c.moveTo(gx - 4, 184 + q * 27)
+          c.lineTo(gx + 4, 184 + q * 27)
+          c.lineTo(gx + 2.6, 191 + q * 27)
+          c.lineTo(gx, 193 + q * 27)
+          c.lineTo(gx - 2.6, 191 + q * 27)
+          c.closePath()
+          c.fillStyle = col
+          c.fill()
+          rect(c, gx - 0.6, 192 + q * 27, 1.2, 8, '#a8a4a8')
+          rect(c, gx - 3, 199.6 + q * 27, 6, 1.4, '#a8a4a8')
+        }
+      }
+      // pier and overhead beam lamp
+      rect(c, x - 6, 0, 12, 316, '#846a68')
+      rect(c, x - 6, 0, 2.4, 316, '#a48880')
+      rect(c, x + 4, 0, 2, 316, '#685458')
+      line(c, [x + 137, 30, x + 137, 92], 1.2, '#5c5058')
+      pool(c, x + 137, 104, 28, 24, '255,226,170', 0.1)
+      c.beginPath()
+      c.ellipse(x + 137, 102, 12, 9, 0, Math.PI, Math.PI * 2)
+      c.fillStyle = '#5c7078'
+      c.fill()
+      rect(c, x + 131, 102, 12, 3, '#ecd49c')
+    }
+    rect(c, PANEL_W - 6, 0, 6, 316, '#846a68')
+    rect(c, PANEL_W - 6, 0, 2.4, 316, '#a48880')
+    // lattice girder over the piers: a hall taller than the panel goes on above it as dark roof space
+    for (let x = 0; x < PANEL_W; x += 20) line(c, [x, 21, x + 10, 9, x + 20, 21], 2, '#948080')
+    rect(c, 0, 0, PANEL_W, 10, '#6c5c60')
+    rect(c, 0, 0, PANEL_W, 2, '#948080')
+    rect(c, 0, 20, PANEL_W, 11, '#6c5c60')
+    rect(c, 0, 20, PANEL_W, 2, '#948080')
+    rect(c, 0, 316, PANEL_W, 70, '#5c4c58')
+  },
+  // the arcades of Bern: groined vaults on square piers, shop windows and signs between them, cellar vaults with barrels below
+  laube: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#a4a894')
+    for (let j = 0; j < 24; j++) for (let k = -1; k < 10; k++) rect(c, k * 32 + (j % 2) * 16 + 0.6, j * 16 + 0.6, 30.8, 14.8, k < 0 || k > 8 || dice(k, j) < 0.5 ? '#a9ad99' : '#9fa38f')
+    for (let i = 0; i < 4; i++) {
+      const x = i * 80
+      // vault: a lit rib, the bay behind it
+      portal(c, x + 5, 62, 70, 146, '#c0c4ac')
+      portal(c, x + 9, 64, 62, 144, '#8e9384')
+      line(c, [x + 9, 66, x + 40, 34, x + 71, 66], 2, '#b0b49e')
+      const shop = i % 2
+      portal(c, x + 17, 100, 46, 82, shop ? '#74806e' : '#867468')
+      if (shop) {
+        rect(c, x + 21, 104, 38, 52, '#ccb888')
+        for (const y of [120, 138]) rect(c, x + 21, y, 38, 2, '#947c60')
+        for (let k = 0; k < 5; k++) {
+          rect(c, x + 24 + k * 7, 110 + (k % 2) * 2, 4, 10 - (k % 2) * 2, ['#a47c6c', '#7c948c', '#b49c64', '#8c7c94', '#a47c6c'][k])
+          rect(c, x + 24 + k * 7, 129, 4.6, 9, ['#8c9c7c', '#b49c64', '#a47c6c', '#7c948c', '#b49c64'][k])
+        }
+        rect(c, x + 39, 104, 2, 52, '#74806e')
+        rect(c, x + 19, 156, 42, 26, '#949c84')
+      } else {
+        portal(c, x + 21, 106, 38, 76, '#9c8470')
+        rect(c, x + 39, 88, 2, 94, '#80685c')
+        for (const d of [24, 43]) rect(c, x + d, 114, 13, 24, '#c4b48c')
+      }
+      // hanging sign and lamp
+      line(c, [x + 40, 34, x + 40, 58], 1.2, '#7c7c70')
+      pool(c, x + 40, 66, 22, 18, '255,226,160', 0.09)
+      rect(c, x + 36, 58, 8, 11, '#ecd8a0')
+      rect(c, x + 34.6, 56.6, 10.8, 2, '#7c7c70')
+      // pier
+      rect(c, x - 5, 40, 10, 168, '#b4b8a2')
+      rect(c, x - 5, 40, 2, 168, '#ccd0b8')
+      rect(c, x + 3.4, 40, 1.6, 168, '#8c9082')
+      rect(c, x - 8, 56, 16, 5, '#ccd0b8')
+    }
+    rect(c, PANEL_W - 5, 40, 5, 168, '#b4b8a2')
+    rect(c, PANEL_W - 5, 40, 2, 168, '#ccd0b8')
+    rect(c, PANEL_W - 8, 56, 8, 5, '#ccd0b8')
+    rect(c, 0, 206, PANEL_W, 8, '#b8bca6')
+    rect(c, 0, 206, PANEL_W, 1.6, '#d4d8c0')
+    // cellar below: low barrels in low arches
+    for (let i = 0; i < 4; i++) {
+      const x = i * 80
+      portal(c, x + 8, 262, 64, 58, '#b4b8a2')
+      portal(c, x + 12, 264, 56, 56, '#807c78')
+      for (const [dx, dy, q] of [[26, 304, 12], [54, 304, 12], [40, 284, 11]] as const) {
+        c.beginPath()
+        c.arc(x + dx, dy, q, 0, Math.PI * 2)
+        c.fillStyle = '#94745e'
+        c.fill()
+        c.beginPath()
+        c.arc(x + dx, dy, q - 2.6, 0, Math.PI * 2)
+        c.fillStyle = '#a8886c'
+        c.fill()
+        line(c, [x + dx, dy - q + 3, x + dx, dy + q - 3], 1, '#8c6c58')
+        rect(c, x + dx - 1.4, dy + 2, 2.8, 2.8, '#6c5450')
+      }
+    }
+    rect(c, 0, 318, PANEL_W, 68, '#7c8074')
+  },
+  // inside the clock tower: timber frame, big pale wheels and pinions, rope drums, the back of the lit dial
+  zytglogge: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#686478')
+    for (let j = 0; j < 24; j++) for (let k = -1; k < 10; k++) rect(c, k * 32 + (j % 2) * 16 + 0.6, j * 16 + 0.6, 30.8, 14.8, k < 0 || k > 8 || dice(k, j) < 0.5 ? '#6c687c' : '#706c80')
+    const wheel = (x: number, y: number, r: number, n: number, col: string, spoke: number) => {
+      c.beginPath()
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2
+        const w = Math.PI / n
+        for (const [d, q] of [[-0.9, 0.94], [-0.5, 1.07], [0.3, 1.07], [0.7, 0.94]] as const) c.lineTo(x + Math.cos(a + d * w) * r * q, y + Math.sin(a + d * w) * r * q)
+      }
+      c.closePath()
+      c.moveTo(x + r * 0.76, y)
+      c.arc(x, y, r * 0.76, 0, Math.PI * 2, true)
+      c.fillStyle = col
+      c.fill('evenodd')
+      for (let k = 0; k < spoke; k++) {
+        const a = (k / spoke) * Math.PI * 2 + 0.4
+        line(c, [x, y, x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8], r * 0.09, col)
+      }
+      c.beginPath()
+      c.arc(x, y, r * 0.18, 0, Math.PI * 2)
+      c.fill()
+      line(c, [x + Math.cos(3.3) * r * 0.88, y + Math.sin(3.3) * r * 0.88, x + Math.cos(3.8) * r * 0.88, y + Math.sin(3.8) * r * 0.88, x + Math.cos(4.4) * r * 0.88, y + Math.sin(4.4) * r * 0.88], 1.6, 'rgba(255,236,190,0.26)')
+    }
+    // the dial from behind: daylight through milky glass
+    pool(c, 160, 120, 84, 84, '255,236,190', 0.06)
+    c.beginPath()
+    c.arc(160, 120, 56, 0, Math.PI * 2)
+    c.fillStyle = '#8c7c78'
+    c.fill()
+    c.beginPath()
+    c.arc(160, 120, 51, 0, Math.PI * 2)
+    c.fillStyle = '#b0a894'
+    c.fill()
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6
+      line(c, [160 + Math.cos(a) * 39, 120 + Math.sin(a) * 39, 160 + Math.cos(a) * 46, 120 + Math.sin(a) * 46], k % 3 ? 2 : 4, '#8c8078')
+    }
+    line(c, [160, 120, 150, 86], 4, '#7c706c')
+    line(c, [160, 120, 184, 130], 4, '#7c706c')
+    wheel(160, 120, 20, 14, '#8c7868', 4)
+    wheel(62, 84, 40, 26, '#847468', 6)
+    wheel(262, 92, 44, 28, '#847468', 6)
+    wheel(100, 30, 18, 12, '#94806c', 4)
+    wheel(222, 34, 16, 12, '#94806c', 4)
+    // timber frame
+    for (const x of [0, 104, 212, PANEL_W]) {
+      rect(c, x - 5, 0, 10, 316, '#7c6c68')
+      rect(c, x - 5, 0, 2, 316, '#9c8878')
+      rect(c, x + 3.4, 0, 1.6, 316, '#605660')
+    }
+    for (const y of [176, 252]) {
+      rect(c, 0, y, PANEL_W, 9, '#7c6c68')
+      rect(c, 0, y, PANEL_W, 1.8, '#a49080')
+      rect(c, 0, y + 7.6, PANEL_W, 1.4, '#605660')
+    }
+    for (const [x, x2] of [[5, 40], [99, 64], [109, 144], [207, 172], [217, 252], [315, 280]] as const) line(c, [x, 214, x2, 184], 5, '#746468')
+    // head beam on knee braces: a hall taller than the panel goes on above it as dark roof space
+    for (const [x, x2] of [[4, 26], [100, 78], [108, 130], [208, 186], [216, 238], [316, 294]] as const) line(c, [x, 36, x2, 10], 5, '#746468')
+    rect(c, 0, 0, PANEL_W, 13, '#7c6c68')
+    rect(c, 0, 0, PANEL_W, 2.4, '#a49080')
+    rect(c, 0, 11.4, PANEL_W, 1.6, '#605660')
+    for (const x of [0, 104, 212, PANEL_W]) rect(c, x - 1.6, 5, 3.2, 3.2, '#a49080')
+    // rope drums and stone weights, a smaller train below
+    for (const x of [52, 160, 266]) {
+      rect(c, x - 22, 192, 44, 20, '#94806c')
+      for (let k = 0; k < 8; k++) rect(c, x - 20 + k * 5, 192, 2, 20, '#a8947c')
+      rect(c, x - 26, 189, 5, 26, '#847468')
+      rect(c, x + 21, 189, 5, 26, '#847468')
+      line(c, [x + 8, 212, x + 8, 270], 1.2, '#a8947c')
+      rect(c, x + 1, 270, 14, 26, '#8c8a90')
+      rect(c, x + 1, 270, 4, 26, '#a09ca0')
+    }
+    wheel(26, 286, 20, 16, '#7c7070', 4)
+    wheel(132, 288, 17, 14, '#7c7070', 4)
+    wheel(238, 286, 20, 16, '#7c7070', 4)
+    rect(c, 0, 316, PANEL_W, 70, '#544e60')
+  },
   bathhouse: (c) => {
     rect(c, 0, 0, PANEL_W, PANEL_H, '#a07c70')
     for (let j = 0; j < 40; j++) for (let k = -1; k < 14; k++) rect(c, k * 24 + (j % 2) * 12 + 0.5, j * 8 + 0.5, 23, 7, k < 0 || k > 11 || dice(k, j) < 0.5 ? '#a68276' : '#ab887a')
@@ -3800,6 +4420,16 @@ const TONE: Record<Kind, readonly [string, string, string, string]> = {
   galleria: ['#b6cdd2', '#c0aa92', '#dccab0', '#94806e'],
   longroom: ['#6c5c58', '#76625a', '#a08a74', '#4c4042'],
   blackpool: ['#4c525e', '#5a5f6a', '#868a90', '#343844'],
+  giltnave: ['#786c8c', '#a08c74', '#d4bc8c', '#5c5070'],
+  calle: ['#5c6458', '#8c9680', '#b0b498', '#484e4a'],
+  silvermine: ['#54424a', '#7c6058', '#a08470', '#3c3648'],
+  morisco: ['#3c545c', '#a89070', '#d0bc90', '#38444c'],
+  operahouse: ['#785c62', '#bca28e', '#d8c0a4', '#64444f'],
+  mercado: ['#5c4c48', '#6c5850', '#a08870', '#54443f'],
+  cloudforest: ['#486658', '#6c7c70', '#94a48c', '#40544c'],
+  glassworks: ['#64545e', '#846a68', '#b89484', '#5c4c58'],
+  laube: ['#a4a894', '#98a08a', '#c4c8b0', '#747c6e'],
+  zytglogge: ['#5a566a', '#7c6c68', '#b0987c', '#504a5c'],
   bathhouse: ['#a07c70', '#9c7468', '#c4a08c', '#745258'],
   puppetstage: ['#4e3442', '#7c5a4c', '#b89470', '#4e3438'],
   courthall: ['#837592', '#8c7a9e', '#c0ac94', '#6c5e80'],

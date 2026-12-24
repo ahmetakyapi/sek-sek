@@ -668,6 +668,7 @@ const AMERICA = {
     // Kanada: batı kıyısından Labrador'a, sonra ABD sınırı boyunca geri (kuzey kenarı kutunun dışına taşar)
     CA: { parts: [{ c: ['US-CA-W', 'US-CA-E'] }, { b: 'USCA', rev: true }], isles: CANADA_ISLES },
     // Panama: Kosta Rika sınırından Darién'e ince kıstak
+    CR: { ring: [[[-82.9, 9.5], [-82.6, 9.6], [-83.0, 10.0], [-83.65, 10.9], [-84.7, 11.05], [-85.7, 11.1], [-85.85, 10.4], [-85.2, 9.75], [-84.7, 9.65], [-83.8, 9.2], [-83.6, 8.5], [-82.9, 8.2]]] },
     PA: { ring: [[[-82.9, 9.5], [-81.8, 9.1], [-80.6, 9.05], [-79.6, 9.6], [-78.4, 9.45], [-77.35, 8.6], [-77.8, 7.5], [-78.3, 8.2], [-78.9, 8.85], [-79.7, 8.75], [-80.3, 8.2], [-80.1, 7.5], [-80.9, 7.25], [-81.8, 8.05], [-82.9, 8.2]]] },
     CO: { parts: [{ c: ['CO-EC', 'CO-PA-W'] }, { b: 'COPA' }, { c: ['CO-PA-N', 'CO-VE-N'] }, { b: 'COVE' }, { b: 'BRCO', rev: true }, { b: 'PECO', rev: true }, { b: 'COEC' }] },
     // Şili: Macellan'dan Peru sınırına kıyı, Peru, Bolivya ve Arjantin sınırları; Ateş Toprağı'nın Şili yarısı
@@ -731,6 +732,9 @@ const AMERICA = {
     losangeles: [-118.24, 34.05, 'US', 'down'],
     panama: [-79.52, 8.98, 'PA', 'up'],
     montreal: [-73.57, 45.5, 'CA', 'left'],
+    guanajuato: [-101.26, 21.02, 'MX', 'left'],
+    ushuaia: [-68.3, -54.8, 'AR', 'right'],
+    sanjose: [-84.08, 9.93, 'CR', 'left'],
   },
   // İstanbul doğuda: Atlas'ın öbür yakasından gelen ok
   origin: ['e', 41],
@@ -1208,6 +1212,9 @@ const ASIA = {
     yogyakarta: [...jv([110.37, -7.6]), 'ID', 'up'],
     tiflis: [...hz([44.8, 41.72]), 'GE', 'up'],
     kualalumpur: [101.69, 3.14, 'MY', 'left'],
+    agra: [78.04, 27.17, 'IN', 'left'],
+    harbin: [126.63, 45.75, 'CN', 'right'],
+    chiangmai: [98.98, 18.79, 'TH', 'left'],
   },
   // İstanbul batıda: İpek Yolu'nun başından gelen ok
   origin: ['w', 44],

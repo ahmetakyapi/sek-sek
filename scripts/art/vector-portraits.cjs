@@ -84,6 +84,77 @@ const SCENE = {
       c.fillStyle = '#5c9c74'; for (let k = 0; k < 10; k++) { c.beginPath(); c.arc(k * 28, 214 - (k % 3) * 10, 25, 0, 7); c.fill() }
     }`,
   },
+  oslo: {
+    fit: [130, 0.84],
+    sky: ['#5e74bc', '#b4a8dc', '#fcd8c8'],
+    light: 'rgba(255,226,206,0.5)',
+    back: `(c) => {
+      // the ski jump against pink snow, spruces on both sides
+      c.fillStyle = '#c4bce0'; c.beginPath(); c.moveTo(0, 220); c.quadraticCurveTo(70, 110, 150, 150); c.quadraticCurveTo(210, 176, 256, 130); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      c.fillStyle = '#fbf4fa'; c.fillRect(150, 26, 34, 24); c.fillStyle = '#ffd48c'; c.fillRect(154, 32, 26, 7); c.strokeStyle = '#fbf4fa'; c.lineWidth = 7; c.beginPath(); c.moveTo(168, 48); c.quadraticCurveTo(190, 140, 256, 152); c.stroke(); c.strokeStyle = '#7078b0'; c.lineWidth = 11; c.beginPath(); c.moveTo(182, 92); c.lineTo(192, 190); c.stroke()
+      for (const [x, h] of [[18, 110], [52, 84], [226, 92], [248, 120]]) for (let k = 0; k < 4; k++) { c.fillStyle = k % 2 ? '#5c689c' : '#6c78ac'; c.beginPath(); const w = 28 - k * 5, y = 224 - (k * h) / 5; c.moveTo(x - w, y); c.lineTo(x, y - h * 0.4); c.lineTo(x + w, y); c.fill() }
+      c.fillStyle = '#f4eefa'; c.fillRect(0, 214, 256, 42)
+    }`,
+  },
+  valletta: {
+    sky: ['#2c84c4', '#8cd0e4', '#fff0cc'],
+    light: 'rgba(255,246,206,0.5)',
+    back: `(c) => {
+      // the great dome and slim spire above honey walls, the harbour below
+      c.fillStyle = '#e4c088'; for (let k = 0; k < 9; k++) c.fillRect(k * 30, 156 - ((k * 7) % 4) * 12, 28, 80)
+      c.fillStyle = '#f0d4a0'; c.fillRect(84, 104, 76, 44); c.beginPath(); c.ellipse(122, 104, 38, 50, 0, Math.PI, 0); c.fill(); c.fillRect(116, 36, 12, 22); c.fillStyle = '#c89c68'; for (let k = 0; k < 6; k++) c.fillRect(90 + k * 12, 112, 5, 26)
+      c.fillStyle = '#f4dcac'; c.beginPath(); c.moveTo(178, 156); c.lineTo(178, 92); c.lineTo(189, 18); c.lineTo(200, 92); c.lineTo(200, 156); c.fill()
+      c.fillStyle = '#c4945c'; c.fillRect(0, 186, 256, 30); c.fillStyle = '#e8c488'; c.fillRect(0, 182, 256, 6); c.fillStyle = '#2c90b8'; c.fillRect(0, 214, 256, 42)
+    }`,
+  },
+  bern: {
+    sky: ['#5c9cd8', '#b4dcec', '#fdf0cc'],
+    light: 'rgba(255,248,214,0.5)',
+    back: `(c) => {
+      // the clock tower with its pointed roof between arcaded houses, snow peaks far off
+      c.fillStyle = '#d0e0ec'; c.beginPath(); c.moveTo(0, 150); c.lineTo(40, 96); c.lineTo(70, 126); c.lineTo(196, 86); c.lineTo(256, 140); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      c.fillStyle = '#a8b494'; c.fillRect(0, 128, 84, 100); c.fillRect(176, 120, 80, 110); c.fillStyle = '#b8705c'; c.fillRect(0, 112, 88, 20); c.fillRect(172, 104, 84, 20); c.fillStyle = '#5c6858'; for (const x of [10, 36, 62, 186, 212, 238]) { c.fillRect(x, 144, 10, 18); c.beginPath(); c.arc(x + 5, 208, 11, Math.PI, 0); c.fill(); c.fillRect(x - 6, 208, 22, 20) }
+      c.fillStyle = '#c4ccac'; c.fillRect(92, 84, 76, 146); c.fillStyle = '#a4604c'; c.beginPath(); c.moveTo(84, 86); c.lineTo(104, 40); c.lineTo(156, 40); c.lineTo(176, 86); c.fill(); c.beginPath(); c.moveTo(118, 40); c.lineTo(130, 4); c.lineTo(142, 40); c.fill()
+      c.fillStyle = '#2c4058'; c.beginPath(); c.arc(130, 122, 27, 0, 7); c.fill(); c.strokeStyle = '#f4cc60'; c.lineWidth = 4; c.stroke(); c.beginPath(); c.moveTo(130, 122); c.lineTo(130, 102); c.moveTo(130, 122); c.lineTo(144, 130); c.stroke()
+    }`,
+  },
+  karlovyvary: {
+    sky: ['#6cacd8', '#c8e0dc', '#fff0d4'],
+    light: 'rgba(255,240,210,0.5)',
+    back: `(c) => {
+      // pastel spa houses under a wooded hill, a white colonnade and the hot spring's plume
+      c.fillStyle = '#7ca88c'; c.beginPath(); c.moveTo(0, 130); c.quadraticCurveTo(70, 40, 150, 84); c.quadraticCurveTo(210, 110, 256, 60); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      ;['#f0bca0', '#f8e4a8', '#b8d8c8', '#f4d0c8', '#c8d4ec', '#f8dcb0'].forEach((q, k) => { c.fillStyle = q; c.fillRect(k * 44, 118 - (k % 3) * 10, 42, 100); c.fillStyle = '#b86c60'; c.fillRect(k * 44 - 2, 108 - (k % 3) * 10, 46, 12); c.fillStyle = '#8c90a4'; for (let y = 0; y < 2; y++) for (const d of [6, 18, 30]) c.fillRect(k * 44 + d, 128 + y * 22, 6, 12) })
+      c.fillStyle = '#fffaf0'; c.fillRect(0, 176, 256, 12); for (let x = 4; x < 256; x += 22) c.fillRect(x, 186, 8, 36)
+      c.fillStyle = 'rgba(255,255,255,0.6)'; for (let k = 0; k < 9; k++) { c.beginPath(); c.arc(206 + Math.sin(k) * 8, 180 - k * 19, 10 + k * 2.4, 0, 7); c.fill() }
+    }`,
+  },
+  guanajuato: {
+    fit: [146, 0.82],
+    sky: ['#3f78c0', '#a4c4dc', '#ffdcb0'],
+    light: 'rgba(255,232,190,0.5)',
+    back: `(c) => {
+      // houses of every colour climbing the ravine, the yellow basilica's red dome, strings of cut paper
+      c.fillStyle = '#c4b0c4'; c.beginPath(); c.moveTo(0, 90); c.quadraticCurveTo(60, 40, 128, 82); c.quadraticCurveTo(200, 30, 256, 76); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      const Q = ['#e08c74', '#ecc070', '#88b8c4', '#d47c90', '#f0dcb4', '#9cc094', '#b094c4', '#e8a05c']
+      for (let j = 0; j < 6; j++) for (let i = 0; i < 9; i++) { const x = i * 31 - (j % 2) * 15, y = 88 + j * 27 + 34 * (1 - Math.abs((x - 128) / 128)) - (i * j) % 7; c.fillStyle = Q[(i * 3 + j * 5) % 8]; c.fillRect(x, y, 31, 60); c.fillStyle = 'rgba(255,246,220,0.55)'; c.fillRect(x, y, 31, 4); c.fillRect(x, y, 5, 60); c.fillStyle = '#7c84a0'; c.fillRect(x + 11, y + 11, 6, 10); c.fillRect(x + 21, y + 11, 6, 10) }
+      c.fillStyle = '#ecb454'; c.fillRect(22, 92, 52, 90); c.fillStyle = '#ffdc88'; c.fillRect(22, 92, 14, 90); c.fillStyle = '#c45c50'; c.beginPath(); c.ellipse(48, 92, 25, 34, 0, Math.PI, 0); c.fill(); c.fillStyle = '#fff4dc'; c.fillRect(20, 90, 56, 5); for (const x of [34, 48, 62]) c.fillRect(x - 3, 106, 6, 18)
+      for (const [y, d] of [[26, 26], [8, 18]]) for (let k = 0; k < 13; k++) { const x = k * 21 - 4; c.fillStyle = ['#f0809c', '#fcd068', '#78c4bc', '#f49860', '#b094d0'][k % 5]; c.fillRect(x, y + Math.sin((k / 12) * Math.PI) * d, 16, 15) }
+    }`,
+  },
+  sanjose: {
+    fit: [124, 0.86],
+    sky: ['#4896c6', '#a4d8da', '#fff0cc'],
+    light: 'rgba(255,246,206,0.5)',
+    back: `(c) => {
+      // the volcano with its steam, coffee rows curving over the hill, a pink roble tree on each side
+      c.fillStyle = '#94bcc0'; c.beginPath(); c.moveTo(-10, 200); c.quadraticCurveTo(70, 150, 92, 66); c.lineTo(112, 78); c.lineTo(144, 74); c.lineTo(162, 64); c.quadraticCurveTo(190, 150, 270, 196); c.fill()
+      c.fillStyle = 'rgba(255,253,244,0.6)'; for (let k = 0; k < 7; k++) { c.beginPath(); c.arc(128 + k * k * 1.6, 66 - k * 10, 9 + k * 1.6, 0, 7); c.fill() }
+      c.fillStyle = '#84b48c'; c.beginPath(); c.moveTo(0, 176); c.quadraticCurveTo(128, 140, 256, 176); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      for (let j = 0; j < 6; j++) for (let x = (j % 2) * 7; x < 262; x += 14) { const y = 178 + j * 13 - 18 * (1 - ((x - 128) / 128) ** 2); c.fillStyle = '#5c9874'; c.beginPath(); c.arc(x, y, 6.4, 0, 7); c.fill(); c.fillStyle = '#a0d098'; c.beginPath(); c.arc(x - 2, y - 2, 3, 0, 7); c.fill() }
+      for (const x of [22, 238]) { c.fillStyle = '#94747c'; c.fillRect(x - 4, 140, 8, 66); c.fillStyle = '#e8a4b8'; for (const [dx, dy, r] of [[-16, 0, 19], [16, -4, 20], [0, -20, 22], [-2, 6, 18]]) { c.beginPath(); c.arc(x + dx, 128 + dy, r, 0, 7); c.fill() } c.fillStyle = '#fcd8e0'; for (let k = 0; k < 14; k++) { c.beginPath(); c.arc(x + Math.sin(k * 2.4) * 26, 122 + Math.cos(k * 1.7) * 22, 4, 0, 7); c.fill() } }
+    }`,
+  },
   baku: {
     fit: [122, 0.94],
     sky: ['#1c8cb4', '#84d2d6', '#fdf2d0'],

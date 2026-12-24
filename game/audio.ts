@@ -116,6 +116,8 @@ export function sfxName(e: GameEvent): string {
       return `sekStep:${Math.min(e.step, 9)}`
     case 'stateGate':
       return `stateGate:${e.kind}`
+    case 'harika':
+      return `harika:${e.kind}`
     case 'memory':
       return e.real ? 'memory' : 'memoryFalse'
     default:
@@ -878,6 +880,61 @@ export class Sound {
         // bütün hedefler vuruldu: kapı kayarken makamda çıkan dört nota
         ;[0, 2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.045, now + 0.35 + i * 0.12, i === 3 ? 1.1 : 0.5))
         return this.noise(0.4, 0.018, 520, now + 0.3, 0.5, 'lowpass')
+      case 'harika:rail':
+        // raya iniş: kısa bir kar hışırtısı
+        return this.noise(0.22, 0.022, 2400 * vary, now, 0.5, 'bandpass')
+      case 'harika:railOff':
+        this.noise(0.18, 0.018, 1500 * vary, now, 0.6, 'bandpass')
+        return this.chime(this.scaleNote(5, 1), 0.026, now + 0.03, 0.4)
+      case 'harika:cannon':
+        // topun içine düşüş: boğuk tunç
+        return this.tone(150 * vary, 0.14, 'sine', 0.05, -30, now)
+      case 'harika:shot':
+        // atış: alçak ve yumuşak bir puf, patlama değil
+        this.tone(110 * vary, 0.2, 'sine', 0.07, -50, now)
+        return this.noise(0.2, 0.03, 420, now, 0.6, 'lowpass')
+      case 'harika:bubble':
+        this.tone(420 * vary, 0.12, 'sine', 0.03, 200, now)
+        return this.chime(this.scaleNote(4, 1), 0.022, now + 0.05, 0.4)
+      case 'harika:pop':
+        return this.tone(760 * vary, 0.05, 'sine', 0.04, -320, now)
+      case 'harika:hook':
+        // ip gerilir
+        return this.noise(0.1, 0.022, 1900 * vary, now, 1.1, 'bandpass')
+      case 'harika:fling':
+        this.noise(0.22, 0.018, 1200 * vary, now, 0.6, 'bandpass')
+        return this.chime(this.scaleNote(7, 1), 0.03, now + 0.02, 0.45)
+      case 'harika:paint':
+        this.tone(300 * vary, 0.09, 'sine', 0.035, 160, now)
+        return this.chime(this.scaleNote(3, 1), 0.03, now + 0.05, 0.5)
+      case 'harika:wash':
+        return this.noise(0.35, 0.02, 1300 * vary, now, 0.5, 'bandpass')
+      case 'harika:vane':
+        this.noise(0.5, 0.02, 700 * vary, now, 0.5, 'bandpass')
+        return this.tone(520 * vary, 0.06, 'triangle', 0.018, -60, now)
+      case 'harika:lotus':
+        return this.chime(this.scaleNote(8, 1), 0.035, now, 0.8)
+      case 'harika:twin':
+        ;[0, 4, 7, 9].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.04, now + 0.15 + i * 0.12, i === 3 ? 1.1 : 0.5))
+        return
+      case 'harika:ice':
+        this.tone(900 * vary, 0.06, 'sine', 0.03, -200, now)
+        return this.noise(0.4, 0.018, 3000 * vary, now, 0.6, 'bandpass')
+      case 'harika:iceStop':
+        return this.tone(260 * vary, 0.09, 'sine', 0.04, -60, now)
+      case 'harika:reset':
+        this.chime(this.scaleNote(4, 1), 0.026, now, 0.35)
+        return this.chime(this.scaleNote(2, 1), 0.026, now + 0.1, 0.45)
+      case 'harika:flame':
+        this.noise(0.3, 0.02, 900 * vary, now, 0.5, 'lowpass')
+        return this.chime(this.scaleNote(4, 1), 0.028, now + 0.06, 0.5)
+      case 'harika:flameWarn':
+        return this.chime(this.scaleNote(6, 1), 0.022, now, 0.25)
+      case 'harika:flameOut':
+        return this.noise(0.25, 0.018, 1800 * vary, now, 0.5, 'lowpass')
+      case 'harika:lantern':
+        this.chime(this.scaleNote(2, 1), 0.034, now, 0.6)
+        return this.chime(this.scaleNote(6, 1), 0.034, now + 0.14, 0.9)
       case 'beamTurn':
         // light-beam mirror turned: a soft glassy tick and one high chime
         this.noise(0.04, 0.02, 3800 * vary, now, 1.4, 'bandpass')

@@ -102,6 +102,38 @@ const CELLS = [
   ['masa tenisi (vuruş anı)', ['   ŦŦŦ', '', '', '', '', '', '          ŧÐ'], { poke: 'serve' }],
   ['sek sek', [' ŒŒŒ', '', '', '', '', ''], { floor: ['œœ#œ#œ#œ#œœ'], poke: 'hop' }],
   ['sek sek (havada, 2. tur)', [' ŒŒŒ', '', '', '    œ', '  œ   œ', 'œœ      œœ', '', ''], { poke: 'round' }],
+  // on şehrin mekanikleri (harika.ts). `me`: yolcunun hâli (c sütun, r zeminden yukarı karo), `h`: World.harika, `all`: bütün parçaların hâli
+  ['ray', ['ž', ' ž', '  ž', '   ž', '    ž', '     žž', '       žžžž', '', '']],
+  ['ray (inen)', ['ž', ' ž', '  ž', '   ž', '    ž', '     žž', '       žžžž', '', ''], { me: { c: 3.6, rail: true, ride: 1, rideI: 0, rideV: 320 } }],
+  ['ray (düzlükte, sola)', ['ž', ' ž', '  ž', '   ž', '    ž', '     žž', '       žžžž', '', ''], { me: { c: 8.4, rail: true, ride: 1, rideI: 0, rideV: -150, facing: -1 } }],
+  ['top (sallanan, dönen)', ['', '', '', '  č    Č', '', ''], { clock: 0.3 }],
+  ['top (dolu)', ['', '', '', '', '', ' č', ''], { clock: 1.8, me: { c: 1, r: 2, ride: 2, rideI: 0, rideT: 1.4 } }],
+  ['top (dolu, çapraz aşağı)', ['', ' Č', '', '', '', ''], { clock: 1.8, me: { c: 1, r: 5, ride: 2, rideI: 0, rideT: 3 } }],
+  ['toptan uçan', ['', '', '', '', '', ' č', ''], { clock: 1.8, me: { c: 6, r: 4.4, ride: 3, rideI: 0, vx: 346, vy: -200 } }],
+  ['izafiyet (akıyor)', ['', '', '', '', '', '', ' ī       ī'], { clock: 1.3, me: { c: 4.5, r: 1, vx: 80, grounded: true } }],
+  ['izafiyet (duruyor)', ['', '', '', '', '', '', ' ī       ī'], { clock: 1.3, me: { c: 4.5, r: 1, grounded: true } }],
+  ['baloncuk', ['', '', '', '  ē    ē', '', ''], { all: { bubbles: [{}, { active: false, timer: 1 }] } }],
+  ['baloncukta', ['', '', '', '', '  ē', ''], { me: { c: 5, r: 4.4, ride: 4, rideI: 0, rideT: 3, vx: 60 }, all: { bubbles: [{ active: false, timer: 2.2 }] } }],
+  ['baloncukta (patlayacak)', ['', '', '', '', '  ē', ''], { me: { c: 5, r: 5, ride: 4, rideI: 0, rideT: 0.3 }, all: { bubbles: [{ active: false, timer: 2.2 }] } }],
+  ['boyalar, çeşme', ['', '', '', '', ' ą  ę  į ų']],
+  ['boyalı taşlar', ['ĄĄ ĘĘ ĮĮ', 'ĄĄ ĘĘ ĮĮ', 'ĄĄ ĘĘ ĮĮ', '', 'ŏŏ ĝĝ ůů', 'ŏŏ ĝĝ ůů', 'ŏŏ ĝĝ ůů']],
+  ['boyalı taş (turuncu yolcu)', ['', '    ŏ  Ą', '    ŏ  Ą', '    ŏ  Ą', '    ŏ  Ą', '    ŏ  Ą'], { me: { c: 1.6, r: 1, paint: 3, grounded: true } }],
+  ['boyalı taş (renk körü)', ['Ą Ę Į', 'Ą Ę Į ŏ ĝ ů', 'Ą Ę Į ŏ ĝ ů', '      ŏ ĝ ů', '', ' ą  ę  į ų'], { cb: 'kirmizi-yesil', me: { c: 9, r: 1, paint: 6, grounded: true } }],
+  ['rüzgâr gülü (durgun)', ['', '    |ŴŴŴ  |', '', '', '', ' ŵ'], { h: { vane: 0 } }],
+  ['rüzgâr gülü (sağ)', ['', '    |ŴŴŴ  |', '', '', '', ' ŵ'], { h: { vane: 1 }, me: { c: 6, r: 6, grounded: true } }],
+  ['rüzgâr gülü (sol)', ['', '    |ŴŴŴ  |', '', '', '', ' ŵ'], { h: { vane: -1 } }],
+  ['kanca (tutabilir)', ['   ########', '', '      ŝ', '', '', '', ''], { me: { c: 1.6, r: 1.5, vy: 20 } }],
+  ['kanca (çekiliyor)', ['', '', '       ŝ', '', '', '', ''], { me: { c: 3, r: 2.6, ride: 5, rideI: 0, rideV: 1 } }],
+  ['kanca (uzak)', ['   ########', '', '      ŝ', '', '', '', ''], { me: { c: 9.6, r: 1, grounded: true } }],
+  ['yansı', ['     ĭ', '        ĩ', '', '', ' ĩ', '', '         Ĭ', '         Ĭ'], { me: { c: 2.4, r: 1, vx: 90, grounded: true } }],
+  ['yansı (biri yandı)', ['     ĭ', '        ĩ', '', '', ' ĩ', '', '         Ĭ', '         Ĭ'], { me: { c: 3, r: 3, vy: -120 }, lit: [1] }],
+  ['yansı (açıldı)', ['     ĭ', '        ĩ', '', '', ' ĩ', '', '         Ĭ', '         Ĭ'], { me: { c: 2, r: 1, grounded: true }, lit: [0, 1] }],
+  ['buz bloğu, kurma taşı', ['', '', '', '  Ō  Ō  ō']],
+  ['buz bloğu (kayıyor)', ['', '', '', '      Ō'], { ice: 1, me: { c: 1.6, r: 1, grounded: true } }],
+  ['buz bloğu (yüzüyor)', [''], { floor: ['##WWWWWW##', '##WWWWWW##', '##WWWWWW##'], top: '     Ō', iceDrop: true }],
+  ['ateş, dilek feneri', ['     :', '', '', '', '', '     ŊŊŊ', '', ' ŋ'], {}],
+  ['fener (yanık), alev', ['     :', '', '', '', '', '     ŊŊŊ', '', ' ŋ'], { lantern: 3, me: { c: 6, r: 6.5, grounded: true, flame: 6.5 } }],
+  ['alev (bitiyor)', ['', '', '', '', ' ŋ'], { me: { c: 5, r: 1, grounded: true, flame: 1 } }],
   ['nefes bacası', ['   û  Û', '   û  Û', '   û  Û', '   û  Û', '']],
   ['terazi', ['', '  ââ  ââ', '', '', '']],
   ['tramvay', ['', '', ' ///    |', ''], {}],
@@ -114,7 +146,7 @@ const CELLS = [
 ;(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-mek-'))
   const g = (f) => JSON.stringify(path.join(root, 'game', f))
-  fs.writeFileSync(path.join(dir, 'e.ts'), `export {Renderer} from ${g('render')}\nexport * as sim from ${g('sim')}\nexport {ALL_LEVELS} from ${g('levels')}\n`)
+  fs.writeFileSync(path.join(dir, 'e.ts'), `export {Renderer} from ${g('render')}\nexport * as sim from ${g('sim')}\nexport {railY} from ${g('harika')}\nexport {cb} from ${g('colorBlind')}\nexport {ALL_LEVELS} from ${g('levels')}\n`)
   await esbuild.build({ entryPoints: [path.join(dir, 'e.ts')], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'error', alias: { '@': root }, define: { 'process.env.NODE_ENV': '"production"' } })
   const b = await chromium.launch()
   const pg = await b.newPage({ viewport: { width: 800, height: 640 } })
@@ -184,6 +216,19 @@ const CELLS = [
           if (o.poke === 'round') w.spor.sinavlar[0].hedefler[0].hit = true
           if (o.poke === 'score') { const h = w.spor.sinavlar[0].hedefler[0]; h.hit = true; h.at = w.clock - 0.1; Object.assign(w.spor.toplar[0], { s: 2, x: h.mx, y: h.my + 9, in: true }) }
           if (typeof o.clock === 'number') w.clock = o.clock
+          S.cb.mode = o.cb || 'yok'
+          if (o.h) Object.assign(w.harika, o.h)
+          if (o.ice) w.crates[0].vx = 230 * o.ice
+          if (o.iceDrop) w.crates[0].y += 16
+          for (const [k, list] of Object.entries(o.all || {})) list.forEach((v, i) => Object.assign(w.harika[k][i], v))
+          for (const i of o.lit || []) Object.assign(w.harika.twins[0].lotus[i], { lit: true, at: w.clock - 2 })
+          if (o.lit && o.lit.length === w.harika.twins[0].lotus.length) w.harika.twins[0].done = true
+          if (o.lantern) { const q = w.platforms.find((q) => q.axis === 'l'); Object.assign(q, { vs: 1, y: q.y - o.lantern * 16 }) }
+          if (o.me) {
+            const { c, r, rail, ...rest } = o.me
+            Object.assign(pl, { x: gx(c), y: (GROUND - (r || 1)) * 16 + 2, grounded: false, facing: 1 }, rest)
+            if (rail) pl.y = S.railY(w.harika.rails[0], pl.x + pl.w / 2) - pl.h
+          }
           const seek = (f) => { for (let c = 0; c < 60; c += 0.05) { w.clock = c; if (f(c)) return } }
           if (o.clock === 'B') w.clock = RHYTHM.half + 0.35
           if (o.clock === 'warn') w.clock = RHYTHM.half - RHYTHM.warn * 0.55

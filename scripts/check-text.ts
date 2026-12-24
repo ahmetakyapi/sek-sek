@@ -94,6 +94,16 @@ export const MECHS: Mech[] = [
   { name: 'hokey', re: /hokey|paka? (vur|çarp|kaldır)|kaleci/, chars: 'ħŁ' },
   { name: 'masa tenisi', re: /masa tenisi|(topu|servisi) karşıla|raket/, chars: 'ŧ' },
   { name: 'sek sek', re: /sek sek (oyna|kare|çiz)|taşlı kare|tek ayak (kare|üstünde)/, chars: 'œ' },
+  { name: 'kayak rayı', re: /kayak ray|raya (bin|in|atla|kon)|rayda(n)? (kay|zıpla|bırak)/, chars: 'ž' },
+  { name: 'top namlusu', re: /namlu|top(un)? (seni|içine)|toptan topa/, chars: 'čČ' },
+  { name: 'izafiyet', re: /izafiyet|(sen )?durunca (dünya|zaman|her şey)/, chars: 'ī' },
+  { name: 'baloncuk', re: /baloncu/, chars: 'ē' },
+  { name: 'boya', re: /boya (kab|küp)|boyan(an|ınca|arak|madan)|çeşmede yıkan/, chars: 'ąęį' },
+  { name: 'rüzgâr gülü', re: /rüzgâr gülü|yelkenli taş/, chars: 'ŵ' },
+  { name: 'kanca halkası', re: /kanca halka|halkadan halkaya|halkaya (kanca|çekil)/, chars: 'ŝ' },
+  { name: 'yansı', re: /yansı(n|man) |nilüfer(i|leri)? (yak|uyan)/, chars: 'ĭ' },
+  { name: 'buz bloğu', re: /buz blo/, chars: 'Ō' },
+  { name: 'dilek feneri', re: /dilek fener|ateşi (al|taşı)|feneri yak/, chars: 'Ŋŋ' },
   { name: 'nefes bacası', re: /nefes baca|nefes al(an|ıp veren) (duvar|baca|taş)|duvarlar nefes/, chars: 'ûÛ' },
 ]
 

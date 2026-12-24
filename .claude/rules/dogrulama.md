@@ -75,6 +75,15 @@ alçak, koşu %8 yavaş) ayrı yürünür. Tam harita çözümü yerine bayrak b
 zincirine ancak oyunun gerçekten koyduğu yerlerden (başlangıç, bayrak doğuşu) hizalanır; rastgele bir sütundan ayakta başlamak
 güvenilmez. Bölüm kuralları değişmez, yalnız harita parçalara bölünerek çözülür.
 
+## Bölüm laboratuvarı (`parca-lab`, 24 Aralık 2026)
+
+`verify-parca` "geçilir mi" der, `node scripts/kos.mjs scripts/parca-lab.ts <id> [n|hepsi]` "neden, nasıl" der:
+- `--sil=<karolar> [--yerine='#']`: **mekanik gerekli mi.** Karolar silinince parça geçilmemeli; geçilirse kestirmenin yolunu yazar, çıkış kodu 1.
+  Şehrin ana mekaniği her parçada bu denemeden geçer: süs gibi duran mekanik bölüme bir şey öğretmez.
+- `--iz [--zayif]`: çözücünün yolu adım adım (ayak yeri, tuş, olay). Yol oku: oyuncunun ekranda göreceği çözüm bu mu?
+- `--yer=x,y --oyna='0.3:r 0.5:rz 0.2:x' [--saat=] [--ok]`: tuş tuş oynatır, olayları saniyesiyle yazar.
+- `--harita=<dosya>`: aynı işler düz metin bir deneme haritasında (başlangıç ve çıkış yoksa kendisi koyar). Ölçüyü önce burada bul, sonra parçaya taşı.
+
 **Altın süre**: `node scripts/kos.mjs scripts/solver-time.ts <id>` parçaları çözüp süreleri toplar (son satır yol parçaları toplamı ve meydan yolu dahil
 toplam; Oaxaca/Floransa'da tam harita yakınsamaz); süre ilk bulunan yolundur, `--en-iyi` her bayraktan bayrağa en kısa yolu arar (dakikalar, çok daha kısa süre verir). `--tam` eski kip: bütün haritayı çıkışa dek çöz. Süre, bayrak doğuşundan bir sonraki bayrağa dek
 çözümlerin toplamıdır (doğuşta oyuncu durarak başlar, taşınan ivme sayılır değil): tam haritadaki süreden farklı olabilir, her şehirde aynı kural.

@@ -17,6 +17,7 @@
 import { LEVELS } from '@/game/levels'
 import type { CityKey, LevelDef, Npc } from '@/game/types'
 import { chimeProblem } from '@/game/chimes'
+import { harikaProblem } from '@/game/harika'
 import { sporProblem } from '@/game/spor'
 import { isRude } from './communityMaps'
 
@@ -67,6 +68,8 @@ export const SYMBOLS = [
   'õ', '°', 'ù', 'Ù', 'ý', 'Ý', 'ÿ', 'þ', 'å', 'ã', 'Ã', 'Å', 'Ð',
   // bowling (top, lobut, tabela), gezen engel, hokey (pak, kale, tabela), masa tenisi (robot, tabela), sek sek (kare, tabela) (23 Aralık 2026)
   'æ', 'ł', 'Æ', 'ķ', 'ħ', 'Ł', 'Ħ', 'ŧ', 'Ŧ', 'œ', 'Œ',
+  // on şehrin mekanikleri: ray, toplar, baloncuk, kanca, izafiyet, boyalar ve taşları, rüzgâr gülü, yelkenli taş, yansı, buz bloğu, ateş ve fener (24 Aralık 2026)
+  'ž', 'č', 'Č', 'ē', 'ŝ', 'ī', 'ą', 'ę', 'į', 'ų', 'Ą', 'Ę', 'Į', 'ŏ', 'ĝ', 'ů', 'ŵ', 'Ŵ', 'ĭ', 'ĩ', 'Ĭ', 'Ō', 'ō', 'ŋ', 'Ŋ',
 ] as const
 /**
  * Sürüm 2/3 kodunda simge 6 bittir (0..63). ESC sırasından (63) itibaren simgeler kaçışla yazılır: baş baytın simgesi ESC,
@@ -127,7 +130,7 @@ export const CITY_CODES = [
   'adana', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'ordu', 'trabzon',
   'sivas', 'van', 'erzurum', 'kayseri', 'hatay', 'eskisehir', 'ardahan', 'amasya', 'mugla', 'bayburt',
   'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak',
-  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'sanfrancisco', 'jaipur', 'hongkong', 'chicago', 'reykjavik', 'neworleans', 'singapur', 'edinburgh', 'honolulu', 'kathmandu', 'petra', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'quebec', 'cartagena', 'valparaiso', 'hanoi', 'isfahan', 'dubai', 'floransa', 'salzburg', 'bergen', 'porto', 'montevideo', 'oaxaca', 'vancouver', 'sanghay', 'varanasi', 'taipei', 'stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap', 'pisa', 'nurnberg', 'cenevre', 'houston', 'uyuni', 'nazca', 'baku', 'sian', 'kanazawa', 'dunhuang', 'napoli', 'dublin', 'valensiya', 'losangeles', 'panama', 'montreal', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur',
+  'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'batman', 'bilecik', 'cankiri', 'igdir', 'osmaniye', 'duzce', 'kirsehir', 'mus', 'kilis', 'yalova', 'bartin', 'kirikkale', 'sirnak', 'atina', 'roma', 'paris', 'amsterdam', 'prag', 'viyana', 'barselona', 'lizbon', 'londra', 'berlin', 'venedik', 'budapeste', 'newyork', 'meksiko', 'havana', 'rio', 'buenosaires', 'cusco', 'tokyo', 'kyoto', 'seul', 'pekin', 'bangkok', 'semerkant', 'sanfrancisco', 'jaipur', 'hongkong', 'chicago', 'reykjavik', 'neworleans', 'singapur', 'edinburgh', 'honolulu', 'kathmandu', 'petra', 'kopenhag', 'dubrovnik', 'sevilla', 'krakov', 'quebec', 'cartagena', 'valparaiso', 'hanoi', 'isfahan', 'dubai', 'floransa', 'salzburg', 'bergen', 'porto', 'montevideo', 'oaxaca', 'vancouver', 'sanghay', 'varanasi', 'taipei', 'stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap', 'pisa', 'nurnberg', 'cenevre', 'houston', 'uyuni', 'nazca', 'baku', 'sian', 'kanazawa', 'dunhuang', 'napoli', 'dublin', 'valensiya', 'losangeles', 'panama', 'montreal', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur', 'oslo', 'valletta', 'bern', 'karlovyvary', 'guanajuato', 'ushuaia', 'sanjose', 'agra', 'harbin', 'chiangmai',
 ] as const satisfies readonly CityKey[]
 
 const V1_SYMBOLS = 25
@@ -164,7 +167,7 @@ export function validateMap(map: string[]): string | null {
   if (count('5') > 1) return 'Haritada yalnız bir hazine sandığı olabilir.'
   if (count('5') && !count('K')) return 'Hazine sandığı var ama anahtar yok.'
   if (count('ý') + count('Ý') && !(count('ù') + count('Ù') + count('ÿ'))) return 'Vana var ama yöneteceği bir havuz yok.'
-  return chimeProblem(map) ?? sporProblem(map)
+  return chimeProblem(map) ?? sporProblem(map) ?? harikaProblem(map)
 }
 
 function toB64url(bytes: number[]): string {

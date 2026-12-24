@@ -40,6 +40,15 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   chongqing: ['#e4341c', '#ffc050'],
   yogyakarta: ['#5c3850', '#ffd070'],
   kualalumpur: ['#7a5234', '#d8e85c'],
+  // Mossback Troll: snowball with a moss crumb; Painted-Eye Boat: sea spray with boat yellow; Clockwork Jester: brass and bell red; Spa Cup: hot spring water, steam white
+  oslo: ['#f4f8ff', '#7ca84c'],
+  valletta: ['#3c98cc', '#ffd84a'],
+  bern: ['#ecb848', '#d8403c'],
+  karlovyvary: ['#e8a06c', '#fff8ec'],
+  // Painter Frog: a glob of pink wall paint
+  guanajuato: ['#f0608c', '#ffe48c'],
+  // Painted Oxcart Wheel: a burlap coffee sack
+  sanjose: ['#c89058', '#fff0c8'],
   // Empty Spacesuit: glowing meteorite; Rusty Locomotive: salt lump with rust; Line Hummingbird: pebble and pale soil
   houston: ['#6a5a78', '#ffb05a'],
   uyuni: ['#f6eef4', '#c8583a'],

@@ -35,6 +35,8 @@ Yöntem:
    `verify-all` altı adımın hepsini içerir: LEVELS OK (hatıra, bayrak, pul, nazar, çıkış) ve öbürleri ✓ olmadan iş bitmez, ama aynı adımı
    ayrıca tek başına koşma ve geçeni yineleme. FAIL olursa yalnız düzeltmenin dokunduğu adımları `ADIMLAR=…` ile koş. Bir hedef
    bulunamıyorsa hedefli tura güvenme: haritayı sadeleştir. Kanıt geçince harita donar; yeni fikir raporun sonuna yazılır.
+   **Mekanik gerekli mi:** her parçada `node scripts/kos.mjs scripts/parca-lab.ts <id> <n> --sil=<ana mekaniğin karoları>`; "gerekli" çıkmayan
+   parçada kestirme vardır, kapat. Aynı araç `--iz` ile çözücünün yolunu, `--oyna` ile tuş tuş denemeyi, `--harita` ile küçük deneme haritasını verir.
    Haritayı betikle üretiyorsan son haritayı dosyadan oku: üst üste yazılan karo sessizce kaybolur (Zürih'in ok tuzağı, 22 Aralık 2026).
 6. Yeni tabela ya da kişi eklediysen Türkçe metnin yanına İngilizcesini de yaz (`hintsEn` / `npcsEn`, `content.en.ts`,
    `signatures.ts`). Harita bitince `npx tsx scripts/check-text.ts <id>`: metinde geçen mekanik (rüzgâr, gelgit, halat…)

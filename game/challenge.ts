@@ -65,6 +65,16 @@ export const ZORLU: readonly string[] = [
   'yogyakarta',
   'tiflis',
   'kualalumpur',
+  'oslo',
+  'valletta',
+  'bern',
+  'karlovyvary',
+  'guanajuato',
+  'ushuaia',
+  'sanjose',
+  'agra',
+  'harbin',
+  'chiangmai',
 ]
 
 /**
@@ -140,6 +150,16 @@ export const COK_ZOR: readonly string[] = [
   'yogyakarta',
   'tiflis',
   'kualalumpur',
+  'oslo',
+  'valletta',
+  'bern',
+  'karlovyvary',
+  'guanajuato',
+  'ushuaia',
+  'sanjose',
+  'agra',
+  'harbin',
+  'chiangmai',
 ]
 export const COK_ZOR_MIN = { chimneys: 6, timing: 40, kinds: 7, calm: 16 }
 /** başlangıçta güvenli öğretim payı (sütun) */
@@ -149,9 +169,10 @@ export const CALM_GRACE = 24
 // haller.ts: yankı kapısı, kum saati, hafıza taşı, mıknatıs taşı, ters yerçekimi kapısı ve yaprak zamanlama; plaka, boy ve kutup kapısı ile delik engel sayılır
 // guard stones (é É) count as timing (they swap on every jump); the bell puzzle (ß Š ø) is an obstacle
 // seesaw pivot (ï Ï) counts as timing (creak / hard landing); the beam parts and planks below are obstacles (HAZARD), not timing
-const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ{}ÇöÖïÏâûÛéÉÁôêÊìÌàÓ'])
+// harika.ts: top, baloncuk, kanca, yelkenli taş, buz bloğu, ateş ve fener zamanlama; ray, boya, gül, yansı ve izafiyet engel sayılır
+const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ{}ÇöÖïÏâûÛéÉÁôêÊìÌàÓčČēŝŴŌŊŋ'])
 /** engel sayılan öbür karolar: diken, su, dash ve kanat halkası, yay, uçuş tüyü, düşmanlar, halat, bant, kapılar, evren taşları */
-const HAZARD = new Set([...'^v~W*S9O4efhcuxjyULR78123()0ëŞĞñÑÜÄßŠøáòóíÍ'])
+const HAZARD = new Set([...'^v~W*S9O4efhcuxjyULR78123()0ëŞĞñÑÜÄßŠøáòóíÍžīąęįųĄĘĮŏĝůŵĭĩĬō'])
 const SOLID = new Set([...'#iI'])
 /** bacanın duvarı sayılanlar: katı taş ve nefes bacasının yüzleri (kapalı hâlindeki açıklık ölçülür) */
 const WALL = new Set([...SOLID, 'û', 'Û'])

@@ -16,6 +16,7 @@ import { wallRuns, type WallRun } from './interiors'
 import { BEAM_LAMP, BREATH_L, BREATH_R, BLOCK_A, BLOCK_B, BRIDGE, CHIME_GATE, CRUMBLE, DRAWBRIDGE, ECHO_GATE, LADDER, MEM_FAKE, MOUSE_HOLE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WATERFALL, WET, type World } from './sim'
 import { SLACK } from './duzenek'
 import { SPORT_GATE } from './spor'
+import { PAINT_WALL, TWIN_GATE } from './harika'
 import { T, type CityKey } from './types'
 import { drawAccent, drawProp, drawWall, hash01, kitOf, siteAt, wallAt, type Ink, type PartProps } from './terrainProps'
 
@@ -69,7 +70,10 @@ type Pal = { tile: string; tileLight: string; tileDark: string; tileTop: string 
  *  squares, relief = carved niches in rows (Yogyakarta, Dazu); lanes = varnished lane boards with arrows, steps = painted risers,
  *  peranakan = small flowered glazed tiles (Kuala Lumpur) */
 type FairSheet = 'mural' | 'court' | 'fossil' | 'boards' | 'spice' | 'batik' | 'relief' | 'lanes' | 'steps' | 'peranakan'
-type Sheet = FairSheet |'net' | 'doors' | 'citrus' | 'papier' | 'shards' | 'lock' | 'lace' |'rust' | 'panel' | 'tile' | 'box' | 'truss' | 'books' | 'glyph' | 'glass' | 'pier' | 'frame' | 'blocks' | 'twist' | 'fish' | 'lattice' | 'namako' | 'komo' | 'dojo' | 'cast' | 'rammed' | 'yardang' | 'dune' | 'fresco' | 'scrolls' | 'coffer'
+/** logs = notched log walls (Oslo), balcony = closed coloured balconies (Valletta), arcade = lamp-lit arches under geranium windows, gears = clockwork
+ *  (Bern), crystal = shelves of cut glass (Karlovy Vary) */
+type KeepSheet = 'logs' | 'balcony' | 'arcade' | 'gears' | 'crystal'
+type Sheet = FairSheet | KeepSheet |'net' | 'doors' | 'citrus' | 'papier' | 'shards' | 'lock' | 'lace' |'rust' | 'panel' | 'tile' | 'box' | 'truss' | 'books' | 'glyph' | 'glass' | 'pier' | 'frame' | 'blocks' | 'twist' | 'fish' | 'lattice' | 'namako' | 'komo' | 'dojo' | 'cast' | 'rammed' | 'yardang' | 'dune' | 'fresco' | 'scrolls' | 'coffer'
 type Look = { mat: Material; cap: Cap; sheet?: Sheet }
 
 // Toprak, kireçtaşı, ceviz ve yosun aynı görselde. Bir kez çözülür, yalnız kullanılan yüzeyler hazırlanır.
@@ -422,6 +426,26 @@ const LOOK: Record<CityKey, Look> = {
   tiflis: { mat: 'brick', cap: 'dry' },
   // Kuala Lumpur: coral brick of the old law courts under a clipped lawn
   kualalumpur: { mat: 'brick', cap: 'grass' },
+  // Oslo: warm brown fjord granite under fresh snow
+  oslo: { mat: 'granite', cap: 'snow' },
+  // Valletta: big honey limestone blocks of the bastions, swept bare
+  valletta: { mat: 'quadratum', cap: 'stone' },
+  // Bern: the green-grey sandstone the whole old town is cut from, setts on top
+  bern: { mat: 'ashlar', cap: 'pflaster' },
+  // Karlovy Vary: sprudelstein, the banded rust and rose stone the hot springs lay down
+  karlovyvary: { mat: 'strata', cap: 'stone' },
+  // Guanajuato: losero, the sage-green sandstone of its theatre and stairs, rough-coursed like the walls of the underground street
+  guanajuato: { mat: 'cyclop', cap: 'stone' },
+  // TASLAK: Ushuaia zemin malzemesi ve örtüsü
+  ushuaia: { mat: 'rock', cap: 'grass' },
+  // San José: the red volcanic earth coffee grows in, under highland grass
+  sanjose: { mat: 'earth', cap: 'grass' },
+  // TASLAK: Agra zemin malzemesi ve örtüsü
+  agra: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Harbin zemin malzemesi ve örtüsü
+  harbin: { mat: 'rock', cap: 'grass' },
+  // TASLAK: Chiang Mai zemin malzemesi ve örtüsü
+  chiangmai: { mat: 'rock', cap: 'grass' },
 }
 
 /**
@@ -447,6 +471,18 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   chongqing: { mat: 'canyon', cap: 'stone', sheet: 'relief', pal: { tile: '#a8604c', tileLight: '#f0b48c', tileDark: '#40202a', tileTop: '#ffe4bc' } },
   // The shadow play before Prambanan (Yogyakarta): the puppeteer's stage, red-lacquered boards with a gold edge
   yogyakarta: { mat: 'marble', cap: 'brass', sheet: 'dojo', pal: { tile: '#8a2e34', tileLight: '#e48c60', tileDark: '#2c0c1e', tileTop: '#ffd884' } },
+  // Holmenkollen (Oslo): the ski jump's own steel, deep blue lattice under packed snow
+  oslo: { mat: 'marble', cap: 'snow', sheet: 'truss', pal: { tile: '#3c5c84', tileLight: '#b4d4ec', tileDark: '#12203c', tileTop: '#ffffff' } },
+  // The saluting battery (Valletta): older, darker, wave-worn sea wall under a pale coping
+  valletta: { mat: 'cyclop', cap: 'merlon', pal: { tile: '#b88450', tileLight: '#fcd894', tileDark: '#442818', tileTop: '#fff0c4' } },
+  // Inside the Zytglogge (Bern): dark plates and brass wheels
+  bern: { mat: 'marble', cap: 'brass', sheet: 'gears', pal: { tile: '#4e5064', tileLight: '#d8c49c', tileDark: '#181a28', tileTop: '#f4cc78' } },
+  // The glassworks (Karlovy Vary): shelves of cut crystal in dark walnut
+  karlovyvary: { mat: 'marble', cap: 'brass', sheet: 'crystal', pal: { tile: '#7c4c40', tileLight: '#f0bc8c', tileDark: '#28141c', tileTop: '#ffd898' } },
+  // Inside the Juárez Theatre (Guanajuato): peacock-green Moorish lattice panels under a brass stage edge
+  guanajuato: { mat: 'marble', cap: 'brass', sheet: 'lattice', pal: { tile: '#246c6c', tileLight: '#e0b464', tileDark: '#0c2834', tileTop: '#ffe2a0' } },
+  // The cloud forest (San José): old trunks and roots laid together, deep moss on top
+  sanjose: { mat: 'marble', cap: 'grass', sheet: 'logs', pal: { tile: '#6c5448', tileLight: '#b89c78', tileDark: '#1c1c22', tileTop: '#6cbc58' } },
   // The butterfly garden (Kuala Lumpur): dark forest loam under bright moss
   kualalumpur: { mat: 'earth', cap: 'grass', pal: { tile: '#5a4c54', tileLight: '#a49490', tileDark: '#1c1624', tileTop: '#8cd048' } },
   // Piazza dei Miracoli (Pisa): bright white Carrara blocks under the clipped lawn
@@ -670,6 +706,27 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
     { mat: 'schist', cap: 'snow', pal: { tile: '#6c7480', tileLight: '#b8c4c8', tileDark: '#20283a', tileTop: '#ffffff' }, bw: 1.2, chip: 1.2, dress: 1.4 },
     { mat: 'marble', cap: 'rivet', pal: { tile: '#a83444', tileLight: '#f89884', tileDark: '#380e24', tileTop: '#f0f8ff' }, chip: 0, dress: 0, sheet: 'boards' },
   ],
+  // Guanajuato: Pósitos street's cobalt plaster over brick with a glazed edge -> the kissing alley's raspberry ashlar -> the underground street's own
+  // sage rubble -> the Valenciana's silver-veined schist -> the university's pale battlemented stone -> the dry rose cliff under the Pípila
+  guanajuato: [
+    { mat: 'brick', cap: 'zsolnay', pal: { tile: '#4a6ca0', tileLight: '#a8d0e8', tileDark: '#182444', tileTop: '#fff0cc' }, bw: 1.4, bh: 1.2, chip: 1.2, dress: 0.9 },
+    { mat: 'ashlar', cap: 'cini', pal: { tile: '#a84860', tileLight: '#f8a89c', tileDark: '#3c1430', tileTop: '#ffe4c0' }, bw: 1.2, chip: 0.7, dress: 0.7 },
+    null,
+    { mat: 'schist', cap: 'stone', pal: { tile: '#67627c', tileLight: '#c8c8dc', tileDark: '#1e1a30', tileTop: '#d8ccc4' }, chip: 1.3, dress: 1 },
+    { mat: 'quadratum', cap: 'merlon', pal: { tile: '#a4a890', tileLight: '#f0f0d4', tileDark: '#3c4440', tileTop: '#fffae4' }, bw: 1.1, chip: 0.3, dress: 0.4 },
+    { mat: 'canyon', cap: 'dry', pal: { tile: '#ac6a5c', tileLight: '#f4b894', tileDark: '#40202c', tileTop: '#d8b45c' }, chip: 1, dress: 1.2 },
+  ],
+  // San José: the theatre's marble under a brass rail -> the market's plaster over brick -> the coffee slopes' red earth -> Poás's black cinder ->
+  // La Paz's wet mossy stone -> Sarchí's painted boards -> La Sabana's pale runway slabs under grass
+  sanjose: [
+    { mat: 'marble', cap: 'brass', pal: { tile: '#a89474', tileLight: '#f6e6c0', tileDark: '#443426', tileTop: '#ffe4a0' }, chip: 0.1, dress: 0.2 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#b06a3c', tileLight: '#f2b47c', tileDark: '#42201c', tileTop: '#f6e2b8' }, bw: 1.3, bh: 1.1, chip: 1, dress: 0.8 },
+    null,
+    { mat: 'rock', cap: 'dune', pal: { tile: '#565058', tileLight: '#a89c94', tileDark: '#1c1822', tileTop: '#c8bc9c' }, chip: 1.4, dress: 0.4 },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#4c6a5a', tileLight: '#9cc4a0', tileDark: '#142a2c', tileTop: '#74c464' }, chip: 0.8, dress: 1.8 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#b8442c', tileLight: '#f8a45c', tileDark: '#401420', tileTop: '#ffd878' }, chip: 0, dress: 0, sheet: 'lattice' },
+    { mat: 'granite', cap: 'grass', pal: { tile: '#7c8a80', tileLight: '#ccd8c4', tileDark: '#26343a', tileTop: '#84c458' }, bw: 1.6, bh: 1.2, chip: 0.5, dress: 0.7 },
+  ],
   // Chongqing: Hongya's lacquered lattice fronts -> the river pier's rusted plate -> the housing block's stained concrete -> the ping-pong yard's
   // green-washed brick -> the kitchen's shelves of jars and chillies -> the Eighteen Steps' mossy stair stone
   chongqing: [
@@ -699,6 +756,45 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
     { mat: 'marble', cap: 'rivet', pal: { tile: '#6484b0', tileLight: '#d4ecf8', tileDark: '#1c2a50', tileTop: '#ffffff' }, chip: 0, dress: 0, sheet: 'panel' },
     { mat: 'earth', cap: 'grass', pal: { tile: '#a05838', tileLight: '#e8a470', tileDark: '#381820', tileTop: '#58a83c' }, capK: 1.4, chip: 1, dress: 1.6 },
     { mat: 'marble', cap: 'stone', pal: { tile: '#a898a0', tileLight: '#fff0e0', tileDark: '#3c3048', tileTop: '#ffe8a8' }, chip: 0, dress: 0, sheet: 'steps' },
+  ],
+  // Fjord pier · Akershus rampart · Opera marble · Akerselva brick mill · Vigeland granite · Frognerseteren logs
+  oslo: [
+    { mat: 'marble', cap: 'snow', pal: { tile: '#a8703c', tileLight: '#f0c080', tileDark: '#3a2018', tileTop: '#fdf8ff' }, chip: 0, dress: 0.1, sheet: 'pier' },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#a07c70', tileLight: '#e8ccb8', tileDark: '#38242c', tileTop: '#fff6f2' }, bw: 1.2, chip: 1.2, dress: 0.9 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#e0d0c4', tileLight: '#fffaf2', tileDark: '#5c4a54', tileTop: '#ffffff' }, chip: 0, dress: 0, sheet: 'cast' },
+    { mat: 'brick', cap: 'snow', pal: { tile: '#a44a3c', tileLight: '#ec9c7c', tileDark: '#34141e', tileTop: '#fdf8ff' }, chip: 0.7, dress: 0.8, capK: 0.8 },
+    { mat: 'granite', cap: 'snow', pal: { tile: '#6c7468', tileLight: '#c0c8b4', tileDark: '#20282c', tileTop: '#ffffff' }, bw: 1.6, bh: 1.4, chip: 0.4, dress: 0.4 },
+    { mat: 'marble', cap: 'snow', pal: { tile: '#8c5030', tileLight: '#e4a468', tileDark: '#2c1418', tileTop: '#fdf8ff' }, chip: 0, dress: 0, capK: 1.4, sheet: 'logs' },
+  ],
+  // Valletta: the Upper Barrakka's honey ashlar -> Fort St Elmo's paler, chipped battlements -> Strait Street's boxed balconies -> the Grand
+  // Harbour's salt-washed blue quay -> St John's crimson marble under gilt -> the aqueduct's dry yellow sandstone
+  valletta: [
+    null,
+    { mat: 'ashlar', cap: 'merlon', pal: { tile: '#a48c7c', tileLight: '#ecd8c0', tileDark: '#34262c', tileTop: '#fff4e0' }, bw: 1.3, bh: 1.1, chip: 1.3, dress: 1 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#c89458', tileLight: '#ffdca0', tileDark: '#44281e', tileTop: '#fff2d0' }, chip: 0, dress: 0, sheet: 'balcony' },
+    { mat: 'karst', cap: 'stone', pal: { tile: '#6488a0', tileLight: '#bce0ec', tileDark: '#1c2c48', tileTop: '#f0f8f4' }, chip: 1.2, dress: 1.4 },
+    { mat: 'marble', cap: 'brass', pal: { tile: '#94343c', tileLight: '#ec9c84', tileDark: '#340c1c', tileTop: '#ffdc8c' }, bw: 1.2, chip: 0, dress: 0.2 },
+    { mat: 'sand', cap: 'dry', pal: { tile: '#cc9c50', tileLight: '#ffe49c', tileDark: '#4c3020', tileTop: '#ecc860' }, chip: 1, dress: 1.3 },
+  ],
+  // Karlovy Vary: the Mill Colonnade's pale floor -> the hot spring's own banded stone -> the forest slope under the Diana tower -> the Tepla's
+  // mossy embankment -> the grand hotel's rose marble -> the wafer bakery's golden lattice
+  karlovyvary: [
+    { mat: 'quadratum', cap: 'calcada', pal: { tile: '#a48478', tileLight: '#f0dcc8', tileDark: '#34242c', tileTop: '#fff8ec' }, bw: 1.35, bh: 1.1, chip: 0.2, dress: 0.4 },
+    null,
+    { mat: 'earth', cap: 'grass', pal: { tile: '#74543c', tileLight: '#bc9468', tileDark: '#281c1c', tileTop: '#94b440' }, capK: 1.3, chip: 1, dress: 1.5 },
+    { mat: 'mossy', cap: 'stone', pal: { tile: '#587468', tileLight: '#b0ccac', tileDark: '#182c30', tileTop: '#e8ecd0' }, bw: 1.2, chip: 0.9, dress: 1.8 },
+    { mat: 'marble', cap: 'zsolnay', pal: { tile: '#a85c70', tileLight: '#f8c4c0', tileDark: '#381828', tileTop: '#fff0e0' }, bw: 1.4, chip: 0, dress: 0.2 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#c88444', tileLight: '#ffd894', tileDark: '#482418', tileTop: '#fff0c8' }, chip: 0, dress: 0, sheet: 'lattice' },
+  ],
+  // Bern: Kramgasse's cobbles -> the Lauben's lamp-lit arches -> the Minster's green-grey sandstone -> the Aare quay under moss -> the Bear
+  // Park's river slope -> the Rose Garden's old red wall under fallen petals
+  bern: [
+    null,
+    { mat: 'marble', cap: 'stone', pal: { tile: '#8c7c64', tileLight: '#e8d4a8', tileDark: '#2c2430', tileTop: '#ffecc4' }, chip: 0, dress: 0.1, sheet: 'arcade' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#8c9878', tileLight: '#dce4bc', tileDark: '#2c3834', tileTop: '#f8f4d8' }, bw: 1.3, bh: 1.2, chip: 0.4, dress: 0.6 },
+    { mat: 'mossy', cap: 'stone', pal: { tile: '#5c8078', tileLight: '#b0d8c4', tileDark: '#1c3038', tileTop: '#e4f0d0' }, chip: 1.2, dress: 1.8 },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#8c6440', tileLight: '#d4a874', tileDark: '#342028', tileTop: '#74b048' }, capK: 1.3, chip: 1, dress: 1.4 },
+    { mat: 'brick', cap: 'sakura', pal: { tile: '#a45c54', tileLight: '#f0b098', tileDark: '#381c2c', tileTop: '#f8b8c0' }, chip: 0.6, dress: 1 },
   ],
   // Pisa: the Lungarno's grey-white marble quay -> Borgo Stretto's warm plastered brick -> Knights' Square, pale palace stone with a painted
   // band -> the botanical garden's root-threaded earth -> the Baptistery's green-grey marble -> the tower's pale galleried stone
@@ -1384,6 +1480,8 @@ const tileOf = (w: World, tx: number, ty: number) => {
   if (r >= ECHO_GATE && r <= MEM_FAKE) return EMPTY
   // halat köprü, havuz, devrilen sütun (duzenekDraw.ts) ve spor kapısı (sporDraw.ts) hâle bağlıdır: her karede çizilir
   if (r >= SLACK && r <= SPORT_GATE) return EMPTY
+  // boyalı taş ve yansı kapısı yolcunun rengine ve nilüferlere bağlıdır (harikaDraw.ts)
+  if (r === PAINT_WALL || r === TWIN_GATE) return EMPTY
   return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 
@@ -2219,6 +2317,7 @@ export class TerrainHD {
         else if (lk.sheet === 'blocks') toyBlocks(c, ax, bx, my0, my1, pal)
         else if (lk.sheet === 'net' || lk.sheet === 'doors' || lk.sheet === 'citrus' || lk.sheet === 'papier' || lk.sheet === 'shards' || lk.sheet === 'lock' || lk.sheet === 'lace') voyageSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         else if (lk.sheet && isFair(lk.sheet)) fairSheet(c, lk.sheet, ax, bx, my0, my1, pal)
+        else if (lk.sheet && isKeep(lk.sheet)) keepSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         else if (lk.sheet && this.city === 'dunhuang') dunhuangSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         else if (lk.sheet) kanazawaSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         if (cut) c.restore()
@@ -6348,6 +6447,8 @@ function voyageSheet(c: Ctx, kind: Sheet, x0: number, x1: number, y0: number, y1
 
 const FAIR: Record<FairSheet, true> = { mural: true, court: true, fossil: true, boards: true, spice: true, batik: true, relief: true, lanes: true, steps: true, peranakan: true }
 const isFair = (s: Sheet): s is FairSheet => s in FAIR
+const KEEP: Record<KeepSheet, true> = { logs: true, balcony: true, arcade: true, gears: true, crystal: true }
+const isKeep = (s: Sheet): s is KeepSheet => s in KEEP
 
 /** built surfaces of Los Angeles, Montreal, Chongqing, Yogyakarta and Kuala Lumpur; world positions only, one fill per colour */
 function fairSheet(c: Ctx, kind: FairSheet, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
@@ -7071,4 +7172,249 @@ function uyuniCrust(c: Ctx, x0: number, x1: number, y: number, row: number) {
   c.stroke(rim)
   c.fillStyle = '#ffffff'
   c.fill(gem)
+}
+
+/** built surfaces of Oslo, Valletta, Bern and Karlovy Vary; world positions only, one fill per colour (`under` names grounds first) */
+function keepSheet(c: Ctx, kind: KeepSheet, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const { on, flush } = colourBatch(c)
+  const base = (col: string) => {
+    c.fillStyle = col
+    c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  }
+  const dark = mix(pal.tile, pal.tileDark, 0.5)
+  const lit = mix(pal.tile, pal.tileLight, 0.5)
+  const cells = (w: number, h: number, shift: number, draw: (x: number, y: number, k: number, j: number) => void) => {
+    for (let j = Math.floor(y0 / h) - 1; j * h < y1; j++) for (let k = Math.floor(x0 / w) - 1; k * w < x1; k++) draw(k * w + (j & 1) * shift, j * h, k, j)
+  }
+  const dot = (col: string, x: number, y: number, rx: number, ry = rx) => {
+    const p = on(col)
+    p.moveTo(x + rx, y)
+    p.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+  }
+  const under = (...cols: string[]) => cols.forEach((q) => on(q))
+  if (kind === 'logs') {
+    // round logs 12 px high with moss chinking; every 96 px the crossed ends of the side wall stick out in a stack
+    base(mix(pal.tile, pal.tileDark, 0.62))
+    const END = mix(pal.tileLight, '#f0c088', 0.3)
+    const MOSS = mix('#86a060', pal.tileDark, 0.26)
+    under(pal.tile, mix(pal.tile, pal.tileLight, 0.16), mix(pal.tile, pal.tileDark, 0.16), lit, MOSS)
+    cells(72, 12, 36, (x, y, k, j) => {
+      const v = hash(k, j, 801)
+      on(v < 0.4 ? pal.tile : v < 0.72 ? mix(pal.tile, pal.tileLight, 0.16) : mix(pal.tile, pal.tileDark, 0.16)).rect(x, y + 0.6, 71, 10.4)
+      on(lit).rect(x, y + 1.6, 71, 1.7)
+      on('rgba(26,12,22,0.24)').rect(x, y + 7.8, 71, 3.2)
+      if (v > 0.5) {
+        dot('rgba(40,16,20,0.42)', x + 12 + v * 40, y + 5.6, 2.5, 1.5)
+        dot(mix(pal.tile, pal.tileLight, 0.3), x + 12 + v * 40, y + 5.6, 1.1, 0.7)
+      }
+      if (v < 0.5) on('rgba(26,12,22,0.26)').rect(x + 8 + v * 60, y + 5, 18, 0.8)
+      if (hash(k, j, 802) > 0.6) on(MOSS).rect(x + v * 30, y + 10.6, 16, 1.8)
+    })
+    const ring = dark
+    under(ring, END)
+    for (let k = Math.floor(x0 / 96) - 1; k * 96 < x1 + 8; k++) for (let j = Math.floor(y0 / 12) - 1; j * 12 < y1; j++) {
+      const x = k * 96 + 24 + (j & 1) * 1.6
+      dot(ring, x, j * 12 + 6, 6.6, 6)
+      dot(END, x - 0.4, j * 12 + 5.6, 5, 4.6)
+      dot('rgba(110,56,36,0.5)', x - 0.2, j * 12 + 5.8, 2.9, 2.7)
+      dot(mix(END, pal.tileLight, 0.4), x - 0.4, j * 12 + 5.6, 1.5, 1.4)
+    }
+  } else if (kind === 'balcony') {
+    // honey ashlar with closed wooden balconies hung on corbels, each house its own colour
+    base(pal.tile)
+    const HUES = ['#3f8a68', '#c44a44', '#3e78b4', '#d08a34', '#7c4a6c', '#4a9aa4'].map((q) => mix(q, pal.tile, 0.12))
+    const PANE = mix('#30405c', pal.tileDark, 0.3)
+    under(mix(pal.tile, pal.tileLight, 0.26), mix(pal.tile, pal.tileDark, 0.1), 'rgba(60,34,30,0.24)', mix(pal.tile, pal.tileDark, 0.34), ...HUES)
+    cells(32, 16, 16, (x, y, k, j) => {
+      const v = hash(k, j, 811)
+      if (v < 0.3) on(mix(pal.tile, pal.tileLight, 0.26)).rect(x, y, 32, 16)
+      else if (v > 0.74) on(mix(pal.tile, pal.tileDark, 0.1)).rect(x, y, 32, 16)
+      on('rgba(60,34,30,0.24)').rect(x, y + 15.2, 32, 0.8)
+      on('rgba(60,34,30,0.24)').rect(x, y, 0.8, 16)
+    })
+    cells(72, 64, 36, (x, y, k, j) => {
+      const v = hash(k, j, 812)
+      if (v > 0.84) {
+        // a shuttered window instead
+        on(mix(pal.tile, pal.tileDark, 0.34)).rect(x + 22, y + 12, 24, 34)
+        const h = on(HUES[Math.floor(hash(k, j, 813) * 6)])
+        h.rect(x + 24, y + 14, 9.4, 30)
+        h.rect(x + 34.6, y + 14, 9.4, 30)
+        for (let q = 0; q < 7; q++) on('rgba(24,14,34,0.26)').rect(x + 24, y + 17 + q * 4, 20, 1)
+        return
+      }
+      const h = HUES[Math.floor(hash(k, j, 813) * 6)]
+      for (const dx of [16, 44]) on(mix(pal.tile, pal.tileDark, 0.34)).rect(x + dx, y + 46, 5, 8)
+      on(h).rect(x + 10, y + 8, 46, 39)
+      on('rgba(255,244,220,0.4)').rect(x + 8, y + 5.6, 50, 2.6)
+      on('rgba(24,14,34,0.3)').rect(x + 8, y + 8.2, 50, 1.6)
+      for (let q = 0; q < 3; q++) {
+        on(hash(k * 3 + q, j, 814) > 0.7 ? '#ffd890' : PANE).rect(x + 13.4 + q * 13.6, y + 12, 11.4, 15)
+        on('rgba(255,250,236,0.34)').rect(x + 14.4 + q * 13.6, y + 13, 2, 13)
+        on('rgba(255,244,220,0.3)').rect(x + 13.4 + q * 13.6, y + 31, 11.4, 1)
+        on('rgba(24,14,34,0.22)').rect(x + 13.4 + q * 13.6, y + 41, 11.4, 1)
+      }
+      on('rgba(24,14,34,0.26)').rect(x + 10, y + 44, 46, 3)
+    })
+  } else if (kind === 'arcade') {
+    // green-grey sandstone arcades: a low round arch with a lamp deep inside, above it a window pair over a box of geraniums
+    base(pal.tile)
+    // the arch stays close to the stone: a dark one reads as a passage to walk into
+    const DEEP = mix(pal.tileDark, pal.tile, 0.46)
+    const RED = mix('#e8483c', pal.tile, 0.06)
+    const LEAF = mix('#4e8c46', pal.tile, 0.08)
+    const SHUT = mix('#4a7c68', pal.tile, 0.12)
+    under(mix(pal.tile, pal.tileLight, 0.2), mix(pal.tile, pal.tileDark, 0.12), 'rgba(22,26,24,0.22)', lit, DEEP, SHUT, LEAF, RED)
+    cells(32, 16, 16, (x, y, k, j) => {
+      const v = hash(k, j, 821)
+      if (v < 0.32) on(mix(pal.tile, pal.tileLight, 0.2)).rect(x, y, 32, 16)
+      else if (v > 0.72) on(mix(pal.tile, pal.tileDark, 0.12)).rect(x, y, 32, 16)
+      on('rgba(22,26,24,0.22)').rect(x, y + 15.2, 32, 0.8)
+      on('rgba(22,26,24,0.22)').rect(x, y, 0.8, 16)
+    })
+    cells(64, 96, 32, (x, y, k, j) => {
+      const v = hash(k, j, 822)
+      // window pair, open shutters, flower box
+      on(DEEP).rect(x + 22, y + 8, 9, 18)
+      on(DEEP).rect(x + 34, y + 8, 9, 18)
+      if (v > 0.7) on(mix('#ffd890', pal.tile, 0.35)).rect(x + 34, y + 8, 9, 18)
+      on(SHUT).rect(x + 14, y + 8, 7, 18)
+      on(SHUT).rect(x + 44, y + 8, 7, 18)
+      on(lit).rect(x + 20, y + 5.4, 25, 2)
+      on(LEAF).rect(x + 17, y + 27, 31, 4)
+      for (let q = 0; q < 7; q++) dot(RED, x + 19 + q * 4.5, y + 26.4 + (q % 2) * 1.6, 2)
+      on('rgba(22,26,24,0.3)').rect(x, y + 36, 64, 1.6)
+      on(lit).rect(x, y + 34, 64, 2)
+      // the arch
+      const a = on(lit)
+      a.moveTo(x + 5, y + 92)
+      a.lineTo(x + 5, y + 66)
+      a.ellipse(x + 32, y + 66, 27, 25, 0, Math.PI, Math.PI * 2)
+      a.lineTo(x + 59, y + 92)
+      a.closePath()
+      const p = on(DEEP)
+      p.moveTo(x + 9, y + 92)
+      p.lineTo(x + 9, y + 67)
+      p.ellipse(x + 32, y + 67, 23, 21, 0, Math.PI, Math.PI * 2)
+      p.lineTo(x + 55, y + 92)
+      p.closePath()
+      // a hanging lantern on its chain, a shop door and a bright window behind it
+      const LAMP = mix(mix('#ffd88c', pal.tile, 0.4), pal.tileDark, 0.16)
+      const WOOD = mix(mix('#7c5038', pal.tile, 0.3), pal.tileDark, 0.2)
+      on(WOOD).rect(x + 13, y + 70, 12, 22)
+      on(WOOD).rect(x + 30, y + 72, 21, 14)
+      on(LAMP).rect(x + 15, y + 72, 8, 8)
+      on(LAMP).rect(x + 32, y + 74, 8, 10)
+      on(LAMP).rect(x + 41.4, y + 74, 8, 10)
+      dot('rgba(255,206,120,0.16)', x + 32, y + 60, 11, 9)
+      on('#fff0c0').rect(x + 29.8, y + 56, 4.4, 6.6)
+      const l = on(mix(pal.tileDark, '#0c0a14', 0.4))
+      l.rect(x + 31.6, y + 46, 0.8, 9)
+      l.rect(x + 28.6, y + 54.6, 6.8, 1.6)
+      l.rect(x + 28.6, y + 62.4, 6.8, 1.4)
+      l.rect(x + 31.7, y + 56, 0.7, 6.6)
+    })
+  } else if (kind === 'gears') {
+    // inside the clock: dark riveted plates, brass wheels of three sizes meshing across them
+    base(mix(pal.tile, pal.tileDark, 0.4))
+    const G1 = mix(pal.tile, '#e8b04a', 0.72)
+    const G2 = mix(pal.tile, '#c88a4c', 0.7)
+    const HOLE = mix(pal.tile, pal.tileDark, 0.52)
+    under(mix(pal.tile, pal.tileDark, 0.3), mix(pal.tile, pal.tileDark, 0.46), 'rgba(12,10,24,0.3)', G2, G1, HOLE)
+    cells(64, 48, 32, (x, y, k, j) => {
+      on(hash(k, j, 831) < 0.5 ? mix(pal.tile, pal.tileDark, 0.3) : mix(pal.tile, pal.tileDark, 0.46)).rect(x, y, 63, 47)
+      on('rgba(255,226,170,0.22)').rect(x, y, 63, 1.2)
+      for (const [dx, dy] of [[4, 4], [59, 4], [4, 43], [59, 43]] as const) dot('rgba(255,226,170,0.42)', x + dx, y + dy, 1.3)
+    })
+    const wheel = (col: string, x: number, y: number, r: number, n: number, a0: number) => {
+      const p = on(col)
+      for (let k = 0; k < n; k++) {
+        const a = a0 + (k / n) * Math.PI * 2
+        const w = (Math.PI / n) * 0.62
+        p.moveTo(x + Math.cos(a - w) * r * 0.9, y + Math.sin(a - w) * r * 0.9)
+        p.lineTo(x + Math.cos(a - w * 0.6) * r * 1.14, y + Math.sin(a - w * 0.6) * r * 1.14)
+        p.lineTo(x + Math.cos(a + w * 0.6) * r * 1.14, y + Math.sin(a + w * 0.6) * r * 1.14)
+        p.lineTo(x + Math.cos(a + w) * r * 0.9, y + Math.sin(a + w) * r * 0.9)
+        p.closePath()
+      }
+      dot(col, x, y, r)
+      const s = r > 14 ? 5 : 4
+      for (let k = 0; k < s; k++) {
+        const a = a0 + 0.3 + (k / s) * Math.PI * 2
+        dot(HOLE, x + Math.cos(a) * r * 0.54, y + Math.sin(a) * r * 0.54, r * 0.24)
+      }
+      dot('rgba(255,240,200,0.6)', x, y, r * 0.17)
+      const h = on('rgba(255,240,200,0.42)')
+      h.moveTo(x + Math.cos(3.4) * r * 0.86, y + Math.sin(3.4) * r * 0.86)
+      h.ellipse(x, y, r * 0.86, r * 0.86, 0, 3.4, 5)
+      h.ellipse(x, y, r * 0.78, r * 0.78, 0, 5, 3.4, true)
+      h.closePath()
+    }
+    cells(112, 96, 56, (x, y, k, j) => {
+      const a = hash(k, j, 832) * 1.2
+      wheel(G2, x + 66, y + 62, 14, 12, a)
+      wheel(G1, x + 34, y + 36, 24, 18, a * 0.6)
+      wheel(G1, x + 88, y + 24, 10, 10, a + 0.2)
+    })
+  } else {
+    // the glassworks: dark shelves 32 px apart, on them cut goblets, bowls and vases in deep colours with a bright edge
+    base(mix(pal.tile, pal.tileDark, 0.56))
+    const HUES = ['#d83c60', '#3c78d0', '#38a884', '#e8a43c', '#8c58c0', '#f0e8f4'].map((q) => mix(q, pal.tile, 0.14))
+    under(mix(pal.tile, pal.tileDark, 0.46), pal.tile, lit, ...HUES)
+    cells(96, 32, 0, (x, y, k) => {
+      if (k & 1) on(mix(pal.tile, pal.tileDark, 0.46)).rect(x, y, 96, 27)
+      on(pal.tile).rect(x, y + 27, 96, 5)
+      on(lit).rect(x, y + 27, 96, 1.4)
+      on('rgba(14,8,24,0.32)').rect(x, y, 96, 3)
+      on(pal.tile).rect(x, y, 3, 32)
+      on('rgba(255,226,180,0.3)').rect(x + 0.4, y, 0.9, 32)
+    })
+    cells(24, 32, 0, (x, y, k, j) => {
+      const v = hash(k, j, 841)
+      const col = HUES[Math.floor(hash(k, j, 842) * 6)]
+      const X = x + 13.4
+      const Y = y + 27
+      const p = on(col)
+      if (v < 0.34) {
+        // goblet
+        p.moveTo(X - 5.4, Y - 20)
+        p.quadraticCurveTo(X - 5, Y - 10, X - 0.9, Y - 9)
+        p.lineTo(X - 0.9, Y - 2)
+        p.lineTo(X - 4, Y)
+        p.lineTo(X + 4, Y)
+        p.lineTo(X + 0.9, Y - 2)
+        p.lineTo(X + 0.9, Y - 9)
+        p.quadraticCurveTo(X + 5, Y - 10, X + 5.4, Y - 20)
+        p.closePath()
+        on('rgba(255,255,255,0.5)').rect(X - 5.4, Y - 20.6, 10.8, 1.2)
+      } else if (v < 0.66) {
+        // vase
+        p.moveTo(X - 3.4, Y - 21)
+        p.quadraticCurveTo(X - 1.4, Y - 16, X - 5.8, Y - 9)
+        p.quadraticCurveTo(X - 6, Y - 3, X - 3, Y)
+        p.lineTo(X + 3, Y)
+        p.quadraticCurveTo(X + 6, Y - 3, X + 5.8, Y - 9)
+        p.quadraticCurveTo(X + 1.4, Y - 16, X + 3.4, Y - 21)
+        p.closePath()
+        on('rgba(255,255,255,0.5)').rect(X - 3.6, Y - 21.4, 7.2, 1.2)
+      } else if (v < 0.92) {
+        // cut bowl
+        p.moveTo(X - 9, Y - 11)
+        p.quadraticCurveTo(X - 7.4, Y - 2, X - 3, Y)
+        p.lineTo(X + 3, Y)
+        p.quadraticCurveTo(X + 7.4, Y - 2, X + 9, Y - 11)
+        p.closePath()
+        on('rgba(255,255,255,0.5)').rect(X - 9, Y - 11.8, 18, 1.2)
+      } else return
+      const g = on('rgba(255,255,255,0.4)')
+      for (const d of [-2.6, 0.6]) {
+        g.moveTo(X + d, Y - 8.6)
+        g.lineTo(X + d + 1.4, Y - 5.6)
+        g.lineTo(X + d, Y - 2.6)
+        g.lineTo(X + d - 1.4, Y - 5.6)
+        g.closePath()
+      }
+    })
+  }
+  flush()
 }

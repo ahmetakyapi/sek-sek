@@ -14,6 +14,8 @@ import { drawHaller, drawHallerOver, drawEchoHalo, drawSmallLight } from './hall
 import { drawDuzenek, drawPoolFront, type Frame } from './duzenekDraw'
 import { BAR, POOL } from './duzenek'
 import { drawSpor, drawSporOver } from './sporDraw'
+import { HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, dropHarikaCache, paintOf } from './harikaDraw'
+import { RAIL, RIDE as CARRY, railSlope, twinOf } from './harika'
 import type { SporTuru } from './spor'
 import { APRICOT, drawSimitCart, drawTree } from './marketArt'
 import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './paintings'
@@ -27,7 +29,7 @@ import { BOSSES, bossCues, bossTwins, type Boss } from './boss'
 import { drawBoss, drawTwin } from './bossDraw'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { TURN_SEC, facingOf } from './facing'
-import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
+import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, bubbleInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, LOADED, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOT, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, skiInto, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
 import { CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, shiftSole, soleGap, soleX, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { BPM, danceInto, danceYaw, isDance, mixFront, newFront, nextDance, syncBeat, type DanceId } from './dances'
@@ -401,6 +403,7 @@ export class Renderer {
     dropTerrainCaches()
     dropMechCache()
     dropSpaCache()
+    dropHarikaCache()
     this.skyCache = null
     this.layers = null
     this.layerFor = ''
@@ -1288,6 +1291,9 @@ export class Renderer {
         this.flash = Math.max(this.flash, 0.06)
         this.pop(p.x + p.w / 2, p.y - 14, this.lang === 'en' ? 'The gate is open!' : 'Kapı açıldı!', '#ffd36a', true)
         break
+      case 'harika':
+        this.harikaFx(e, w)
+        break
       case 'chimeWrong':
         // sıra bozuldu: ne olduğu yazıyla da okunur
         this.pop(e.x, e.y - 12, this.lang === 'en' ? 'Start the order again' : 'Sıra baştan', '#ffd0b0')
@@ -1334,6 +1340,95 @@ export class Renderer {
       case 'pet':
         for (let i = 0; i < 6; i++) this.particles.push({ x: e.x - 4 + Math.random() * 8, y: e.y - 2, vx: (Math.random() - 0.5) * 30, vy: -30 - Math.random() * 25, life: 1.1, max: 1.1, color: i % 2 ? '#ff6a8a' : '#ffb0c0', size: 2, grav: -8 })
         this.petTimer = 0.5
+        break
+      default:
+        break
+    }
+  }
+
+  /** on şehrin mekanikleri (harika.ts): tutma, fırlama, patlama, boyanma, yanma */
+  private harikaFx(e: Extract<GameEvent, { type: 'harika' }>, w: World) {
+    const { x, y, n } = e
+    const ring = (size: number, life: number, color: string, delay = 0) => this.addFx({ kind: 'ring', x, y, life, dir: 0, size, color }, delay)
+    const puffs = (color: string, size: number, low: number) => {
+      for (const d of [-1, 1]) this.addFx({ kind: 'puff', x: x + d * 3, y: y + low, life: 0.42, dir: d, size, color })
+    }
+    switch (e.kind) {
+      case 'rail':
+        puffs('250,253,255', 3, 0)
+        this.burst(x, y - 1, 8, '#ffffff', 50, 1)
+        break
+      case 'railOff':
+        this.burst(x, y + 7, 8, '#ffffff', 60, 1)
+        break
+      case 'cannon':
+        ring(16, 0.3, '255,224,150')
+        break
+      case 'shot': {
+        // namlu ağzında duman halkası ve iki yana dağılan duman; kısa, yumuşak sarsıntı
+        const s = Math.hypot(w.player.vx, w.player.vy) || 1
+        const [ux, uy] = [w.player.vx / s, w.player.vy / s]
+        this.shake = Math.max(this.shake, 2)
+        for (let i = 0; i < 3; i++) this.addFx({ kind: 'ring', x: x + ux * (14 + i * 9), y: y + uy * (14 + i * 9), life: 0.34 + i * 0.09, dir: 0, size: 9 + i * 5, color: '244,236,224' }, i * 0.04)
+        for (const d of [-1, 1]) this.addFx({ kind: 'puff', x: x + ux * 15 - uy * d * 3, y: y + uy * 15 + ux * d * 3 + 3, life: 0.5, dir: d, size: 4.4, color: '236,228,220' })
+        this.burst(x + ux * 14, y + uy * 14, 8, '#ffca66', 90, 1)
+        break
+      }
+      case 'bubble':
+        ring(17, 0.35, '206,240,255')
+        break
+      case 'pop':
+        ring(20, 0.26, '226,246,255')
+        this.burst(x, y, 9, '#dff6ff', 95, 1)
+        this.burst(x, y, 5, '#ffc4e0', 80, 1)
+        break
+      case 'hook':
+        ring(13, 0.3, '255,226,140')
+        this.burst(x, y, 6, '#ffe39a', 50, 1)
+        break
+      case 'fling':
+        puffs('255,240,205', 2.2, 4)
+        break
+      case 'paint':
+        ring(16, 0.4, rgbOf(paintOf(n).light))
+        this.burst(x, y - 4, 16, paintOf(n).base, 90, 2)
+        break
+      case 'wash':
+        ring(16, 0.4, '196,240,252')
+        this.burst(x, y - 4, 14, '#bdeefc', 80, 1)
+        break
+      case 'vane':
+        ring(15, 0.4, '255,226,140')
+        break
+      case 'lotus':
+        ring(20, 0.6, '255,214,150')
+        this.burst(x, y, 12, '#ffd0dc', 60, 1)
+        this.burst(x, y, 6, '#ffe07a', 50, 1)
+        break
+      case 'twin':
+        this.burst(x, y, 18, '#ffe6b0', 100, 2)
+        this.pop(w.player.x + w.player.w / 2, w.player.y - 14, this.lang === 'en' ? 'The gate is open!' : 'Kapı açıldı!', '#ffd36a', true)
+        break
+      case 'ice':
+        this.addFx({ kind: 'puff', x: x - n * 8, y: y + 8, life: 0.4, dir: -n, size: 3.6, color: '246,250,255' })
+        this.burst(x - n * 8, y, 8, '#e4f4ff', 70, 1)
+        break
+      case 'iceStop':
+        this.shake = Math.max(this.shake, 1)
+        puffs('246,250,255', 2.8, 8)
+        this.burst(x, y + 4, 8, '#e4f4ff', 60, 1)
+        break
+      case 'reset':
+        ring(15, 0.45, '196,230,252')
+        this.burst(x, y - 6, 8, '#d2f2ff', 55, 1)
+        break
+      case 'flame':
+      case 'lantern':
+        ring(e.kind === 'flame' ? 14 : 26, 0.45, '255,206,120')
+        this.burst(x, y - 4, 10, '#ffc45e', 60, 1)
+        break
+      case 'flameOut':
+        this.addFx({ kind: 'puff', x: x + w.player.facing * 9, y: y - 4, life: 0.6, dir: w.player.facing, size: 2, color: '206,198,204' })
         break
       default:
         break
@@ -1993,6 +2088,7 @@ export class Renderer {
     if (w.hasScale) this.drawScalesHD(w, hdX, hdY)
     if (w.duzenek) this.inWorld(w, hdX, hdY, (g, f) => drawDuzenek(g, w, f, this.city))
     if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSpor(g, w, f, this.city))
+    if (w.harika) this.inWorld(w, hdX, hdY, (g, f) => drawHarika(g, w, f, this.scale))
     if (w.hasHaller) drawHaller(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t, this.city)
     // Kapılar düşmanlardan ve oyunculardan önce çizilir. Geçiş anında da gövde seçilir.
     if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
@@ -2017,6 +2113,7 @@ export class Renderer {
     if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
     if (w.hasHaller) drawHallerOver(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t)
     if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSporOver(g, w, f, this.city))
+    if (w.harika) this.inWorld(w, hdX, hdY, (g, f) => drawHarikaOver(g, w, f))
     if (this.dashMeter) this.drawDashMeter(w, hdX, hdY)
     this.drawBreath(w, hdX, hdY)
     this.drawSwimHD(w, hdX, hdY)
@@ -10551,7 +10648,8 @@ export class Renderer {
     const c = this.ctx
     const sc = this.scale
     for (const k of w.crates) {
-      if (k.sunk > 0) continue
+      // buz bloğunu harikaDraw.ts çizer
+      if (k.sunk > 0 || k.ice) continue
       const x = (k.x - cx) * sc
       const y = (k.y - cy) * sc
       if (x < -T * sc || x > this.canvas.width) continue
@@ -11114,6 +11212,13 @@ export class Renderer {
     if (!cv) cv = this.scratch[this.scratchN % 3] = document.createElement('canvas')
     this.scratchN++
     const oy = this.paintHero(h, cv)
+    if (h.tint) {
+      const g = cv.getContext('2d')!
+      g.globalCompositeOperation = 'source-atop'
+      g.fillStyle = h.tint
+      g.fillRect(0, 0, cv.width, cv.height)
+      g.globalCompositeOperation = 'source-over'
+    }
     // hayalet koşu soluk (saydam, gri atkı): canvas filter kullanılmaz (kare kaçırtır)
     c.globalAlpha = h.alpha
     c.drawImage(cv, Math.round((h.x - cx) * sc - cv.width / 2), Math.round((h.y - cy) * sc - oy))
@@ -11333,6 +11438,7 @@ export class Renderer {
    * kollarıyla suyu iter. Saate bağlı; evre yalnız hareket ederken ilerler.
    */
   private holdPose(p: Player, anim: HeroAnim): { pose: Pose; rot: number; pivot: number; dy: number; dx?: number; moving: boolean } | null {
+    if (p.ride) return this.carryPose(p, anim)
     if (p.hang === 4) {
       // Swinging rope: both hands on the toggle; the body hangs along the rope (feet trail to the side the rope leans to).
       const rope = this.world?.swings[p.swing]
@@ -11480,6 +11586,61 @@ export class Renderer {
     return { pose, rot: st.rot - wave * 0.045, pivot: size * 0.29, dy: (2 + float) * (1 - st.k) + (-2 - wave * 0.7) * st.k, moving: true }
   }
 
+  private carryBuf: Pose = newPose()
+  /**
+   * harika.ts'in taşıdığı yolcu: rayda eğime yatan kayak çömelişi, topta namlu boyunca (yalnız baş dışarıda kalır), toptan gidiş yönüne
+   * gergin uçuş, baloncuğun ortasında bağdaş, kancada ellerinden asılı. Açı taşıyana binince ve yön değişince kısa gecikmeyle oturur.
+   */
+  private carryPose(p: Player, anim: HeroAnim) {
+    const h = this.world!.harika!
+    const t = this.still ? 0 : this.t
+    const foot = p.y + p.h
+    let pose: Pose = SHOT
+    let to = 0
+    let pivot = DASH_PIVOT
+    let dx = 0
+    let dy = 0
+    let moving = true
+    if (p.ride === CARRY.rail) {
+      const m = railSlope(h.rails[p.rideI], p.x + p.w / 2)
+      to = Math.atan(m) * p.facing
+      pose = skiInto(this.carryBuf, Math.max(0, Math.min(1, Math.max(to * 1.1, (Math.abs(p.rideV) - RAIL.min) / (RAIL.max - RAIL.min)))), t)
+      pivot = 0
+    } else if (p.ride === CARRY.cannon) {
+      to = cannonAim(h, p.rideI, this.tideT) * p.facing
+      pose = LOADED
+      pivot = LOADED_AT
+      dy = LOADED_AT - p.h / 2
+      moving = false
+    } else if (p.ride === CARRY.shot) {
+      to = Math.atan2(p.vx, -p.vy) * p.facing
+      dy = DASH_PIVOT - p.h / 2
+    } else if (p.ride === CARRY.bubble) {
+      const steer = Math.max(-1, Math.min(1, (p.vx * p.facing) / 80))
+      pose = bubbleInto(this.carryBuf, steer, t)
+      to = 0.16 * steer
+      dy = 7.5
+    } else {
+      // eller ipte, gövde çekilişin gerisinde
+      const q = h.hooks[p.rideI]
+      const x = q.x - (p.x + p.w / 2)
+      const y = q.y - (p.y + p.h / 2)
+      const d = Math.max(1, Math.hypot(x, y))
+      const hand = Math.min(HOOK_ARM, d)
+      to = Math.atan2(x, -y) * p.facing
+      pose = KITE_GRIP
+      pivot = KITE_REACH
+      dx = (x / d) * hand
+      dy = p.y + p.h / 2 + (y / d) * hand + KITE_REACH - foot
+    }
+    const from = anim.mode === 'hold' ? anim.carry : 0
+    const gap = to - from
+    // en kısa yoldan döner; topun içinde namluyla birebir (baş namludan ayrılmaz)
+    const k = p.ride === CARRY.cannon ? 1 : 1 - Math.exp(-Math.min(0.1, this.frameDt) / 0.035)
+    anim.carry = from + (gap - Math.round(gap / (Math.PI * 2)) * Math.PI * 2) * k
+    return { pose, rot: anim.carry, pivot, dx, dy, moving }
+  }
+
   /** co-op eşinin karakteri (öbür kılık) */
   partnerLook: Look = 'memo'
   partnerScarf: { color: string; shade: string } | null = null
@@ -11535,7 +11696,7 @@ export class Renderer {
     let a = this.anims.get(p)
     if (!a) {
       a = {
-        flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
+        flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, holdPivot: 0, carry: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
@@ -11728,8 +11889,8 @@ export class Renderer {
       pivot = hold.pivot
       dx = hold.dx ?? 0
       dy = hold.dy
-      flowT = p.hang === 1 ? 0.15 : hold.moving ? 0.7 : 0.25
-      a.swimRot = p.hang ? 0 : hold.rot
+      flowT = p.hang === 1 ? 0.15 : p.ride === CARRY.rail || p.ride === CARRY.shot ? 1.25 : hold.moving ? 0.7 : 0.25
+      a.swimRot = p.hang || p.ride ? 0 : hold.rot
       if (p.hang === 2) flowT = Math.min(1, Math.abs(a.cvx) / PHYS.cableMove) * 0.8
     } else if (!p.grounded) {
       // bacada sekerken karşı duvara değilen kısa an duvara yapışma pozuna geçmez (21 Aralık 2026, kullanıcı: "sağ solda üst üste
@@ -12109,13 +12270,14 @@ export class Renderer {
     }
     // Tutuşta avuçlar ilk kareden itibaren sabit. Bırakınca kutu gövdeye yetişene kadar
     // düşüş kadar pay al, aşağı basarak inen oyuncu yukarı sıçramasın.
-    if (p.hang) {
-      a.xf = a.xfDur
+    if (p.hang || p.ride) {
+      if (p.hang) a.xf = a.xfDur
       a.vflip = flip
       a.turnT = TURN_A + TURN_F + TURN_B
       a.holdDx = dx
       a.holdDy = dy
-      a.holdRot = rot
+      a.holdRot = p.ride ? Math.atan2(Math.sin(rot), Math.cos(rot)) : rot
+      a.holdPivot = p.ride ? pivot : (-CABLE_Y * HERO_SIZE) / 100
     } else if (a.holdDy || a.holdDx || a.holdRot) {
       a.holdDy = mode === 'air' ? Math.max(0, a.holdDy - (vy < 0 ? 160 : vy) * dt) : 0
       if (a.holdDy) dy += Math.min(a.holdDy, this.groundBelow(p, true))
@@ -12124,7 +12286,7 @@ export class Renderer {
         dx += a.holdDx * remaining
         if (a.holdRot) {
           rot += a.holdRot * remaining
-          pivot = -CABLE_Y * HERO_SIZE / 100
+          pivot = a.holdPivot
         }
       } else a.holdDx = a.holdRot = 0
     }
@@ -12583,7 +12745,7 @@ export class Renderer {
     const m = this.heroAnim(q, false)
     if ((this.t + 1.7) % 3.4 < 0.12) m.pose.blink = true
     const spent = !w.dashReady(q)
-    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, size: m.size, turn: m.turn, axis: m.axis, flow: m.flow, scarf: spent ? '#7f8ca8' : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner', yaw: m.yaw, chain: m.chain })
+    this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, size: m.size, turn: m.turn, axis: m.axis, flow: m.flow, scarf: spent ? '#7f8ca8' : q.paint ? paintOf(q.paint).base : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : q.paint ? paintOf(q.paint).deep : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner', yaw: m.yaw, chain: m.chain })
   }
 
   private drawPlayer(w: World, dt: number) {
@@ -12629,9 +12791,12 @@ export class Renderer {
     if (this.t % 3.4 < 0.12) pose.blink = true
     const footX = p.x + p.w / 2
     const footY = p.y + p.h
+    // Agra: eksene göre ters aynalı, soğuk tonlu yansı (bulmaca onunla çözülür)
+    const twin = w.harika?.twins.length ? twinOf(w.harika, p) : null
+    if (twin) this.heroes.push({ look, pose, x: twin.x - m.dx, y: footY + m.dy, flip: !m.flip, alpha: 0.95, ghost: true, moving: m.moving, sx: m.kx, sy: m.ky, scarf: '#8fb8f0', scarfS: '#5f86c8', acc: this.accessory, rot: m.rot, pivot: m.pivot, size: m.size, turn: -m.turn, axis: m.axis, flow: m.flow, yaw: m.yaw, chain: m.chain, tint: 'rgba(48,88,200,0.42)' })
     // dash hakkı bitince atkı soluklaşır: ne zaman yeniden dash atabileceğin görünür
     const spent = !w.dashReady(p)
-    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : this.scarf?.color, scarfS: spent ? '#5a6680' : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, size: m.size, turn: m.turn, axis: m.axis, flow: m.flow, rim: 'light', yaw: m.yaw, chain: m.chain })
+    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : p.paint ? paintOf(p.paint).base : this.scarf?.color, scarfS: spent ? '#5a6680' : p.paint ? paintOf(p.paint).deep : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, size: m.size, turn: m.turn, axis: m.axis, flow: m.flow, rim: 'light', yaw: m.yaw, chain: m.chain })
 
     this.petTimer = Math.max(0, this.petTimer - dt)
     // koşu tozu ve duvar kayma kıvılcımı
@@ -13397,6 +13562,8 @@ interface HeroDraw {
   yaw?: number
   /** spine-like turn chain of this hero (heroAnim state, rewritten every frame) */
   chain?: TurnChain
+  /** bütün figürün üstüne binen ton (Agra'nın soğuk yansısı) */
+  tint?: string
 }
 
 /** oyuncu başına çizim durumu (render.ts heroAnim): gecikmeler, sarkaç, dash toparlanması, iniş sertliği */
@@ -13425,6 +13592,9 @@ interface HeroAnim {
   holdDx: number
   holdDy: number
   holdRot: number
+  holdPivot: number
+  /** taşınan yolcunun (harika.ts) gecikmeli açısı */
+  carry: number
   /** dash bitince toparlanma süresi, dash'in son pozu ve dönüşü */
   rec: number
   recPose: Pose
@@ -13635,6 +13805,8 @@ const AIR_YAW = 0.18
 const DASH_RECOVER = 0.2
 /** dash ve toparlanmada gövdenin döndüğü nokta: ayak tabanından yukarı (dünya px) */
 const DASH_PIVOT = HERO_SIZE / 2
+/** topun içindeki gövdenin namlu ortasına gelen yeri (ayaktan yukarı, px): baş ağızdan çıkar */
+const LOADED_AT = 6.5
 
 interface Pop {
   /** dansın adı: yeni dansa geçince eskisi kalkar */
@@ -13768,7 +13940,11 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   cenevre: 'NAPOLİ',
   napoli: 'DUBLİN',
   dublin: 'VALENSİYA',
-  valensiya: null,
+  valensiya: 'OSLO',
+  oslo: 'VALLETTA',
+  valletta: 'BERN',
+  bern: 'KARLOVY VARY',
+  karlovyvary: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
   havana: 'RİO DE JANEİRO',
@@ -13793,7 +13969,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   nazca: 'LOS ANGELES',
   losangeles: 'PANAMA',
   panama: 'MONTREAL',
-  montreal: null,
+  montreal: 'GUANAJUATO',
+  guanajuato: 'USHUAİA',
+  ushuaia: 'SAN JOSÉ',
+  sanjose: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
@@ -13822,7 +14001,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   chongqing: 'YOGYAKARTA',
   yogyakarta: 'TİFLİS',
   tiflis: 'KUALA LUMPUR',
-  kualalumpur: null,
+  kualalumpur: 'AGRA',
+  agra: 'HARBİN',
+  harbin: 'CHİANG MAİ',
+  chiangmai: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -13935,6 +14117,8 @@ function clothFlag(c: Ctx, flag: (u: number, v: number) => string, cols: number,
 const dot = (u: number, v: number, cu: number, cv: number, r: number) => ((u - cu) * FLAG_W) ** 2 + ((v - cv) * FLAG_H) ** 2 < r * r
 const tri = (a: string, b: string, c: string) => (t: number) => (t < 1 / 3 ? a : t < 2 / 3 ? b : c)
 export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
+  Malta: (u, v) => (u < 0.5 ? (dot(u, v, 0.14, 0.24, 1) ? '#b8bcc0' : '#ffffff') : '#cf142b'),
+  'Kosta Rika': (_u, v) => (v < 1 / 6 || v > 5 / 6 ? '#002b7f' : v < 1 / 3 || v > 2 / 3 ? '#ffffff' : '#ce1126'),
   İsveç: (u, v) => (Math.abs(u - 0.36) < 0.07 || Math.abs(v - 0.5) < 0.11 ? '#fecc02' : '#006aa7'),
   Belçika: (u) => tri('#1d1d1d', '#fdda24', '#ef3340')(u),
   İsviçre: (u, v) => {

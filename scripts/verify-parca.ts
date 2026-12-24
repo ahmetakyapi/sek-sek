@@ -13,7 +13,7 @@
  */
 import { pathToFileURL } from 'node:url'
 import { ALL_LEVELS as LEVELS } from '../game/levels'
-import { PHYS, World, restore, snapshot } from '../game/sim'
+import { PHYS, World, restore, snapshot, type Snapshot } from '../game/sim'
 import { T, type LevelDef } from '../game/types'
 import { partStages, type PartStages } from './parca'
 import { stageOfIndex } from './respawn-kapanis'
@@ -57,12 +57,19 @@ interface Walk {
   stage: number
 }
 
+/** one solved leg of the walk, for tools that look at the way itself (parca-lab): stage it left, state it left with, the flag (or gate, exit) it reached */
+export interface Leg {
+  from: number
+  start: Snapshot
+  aim: { x: number; y: number }
+}
+
 /**
  * Walk the flag-to-flag chain from the level start to `stop` (a stage; null = the exit): every solve starts from the respawn at the
  * flag the previous solve arrived at, with the state it arrived with (switch, mirrors, key…), exactly what a player who died there gets.
  * (Starting a part from a made-up flag state would drop puzzle state earlier parts set up; Floransa's tower mirror opens the gate behind it.)
  */
-function walk(level: LevelDef, before: number, stop: number | null, fast: boolean): Walk {
+export function walk(level: LevelDef, before: number, stop: number | null, fast: boolean, visit?: (leg: Leg) => void): Walk {
   const segments: Segment[] = []
   let cur = snapshot(new World(level))
   let stage = 0
@@ -73,6 +80,7 @@ function walk(level: LevelDef, before: number, stop: number | null, fast: boolea
     if (r.won) {
       const t = fast ? solve(level, { segment: { extra: 0 }, budget, start: cur, order: 'time', speed: 285 }) : r
       segments.push({ from: stage, to: before + 2, time: Math.min(r.best, t.won ? t.best : Infinity) - cur.time })
+      visit?.({ from: stage, start: cur, aim: w0.exit })
       return { segments, stuck: '', stage: before + 2 }
     }
     let next = r.arrivals.filter((a) => stageOfIndex(a.index, before) > stage).sort((a, b) => stageOfIndex(a.index, before) - stageOfIndex(b.index, before))[0]
@@ -85,6 +93,7 @@ function walk(level: LevelDef, before: number, stop: number | null, fast: boolea
     }
     if (!next) return { segments, stuck: `takılır @${Math.floor(r.far.x / T)},${Math.floor(r.far.y / T)} (bayrak ${stage}'den sonra)`, stage }
     segments.push({ from: stage, to: stageOfIndex(next.index, before), time: next.snap.time - cur.time })
+    visit?.({ from: stage, start: cur, aim: next.index < 0 ? w0.warp! : w0.checkpoints.find((c) => c.index === next!.index)! })
     stage = stageOfIndex(next.index, before)
     if (stop !== null && stage >= stop) return { segments, stuck: '', stage }
     const w = new World(level)
@@ -92,6 +101,16 @@ function walk(level: LevelDef, before: number, stop: number | null, fast: boolea
     restore(w, next.snap)
     w.respawn()
     cur = snapshot(w)
+  }
+}
+
+/** the weak player for the length of one call: jump 5% lower, run and dash 8% slower (same as verify-prelude / verify-items) */
+export function asWeak<R>(run: () => R): R {
+  Object.assign(phys, { jumpV: full.jumpV * 0.95, wallJumpVY: full.wallJumpVY * 0.95, run: full.run * 0.92, dashSpeed: full.dashSpeed * 0.92 })
+  try {
+    return run()
+  } finally {
+    Object.assign(phys, full)
   }
 }
 
@@ -103,12 +122,7 @@ export function checkParts(level: LevelDef, parts: PartStages[], only = 0, withW
   const run = (): Walk => walk(level, before, last.endStage, fast)
   const t0 = Date.now()
   const a = run()
-  let b = a
-  if (withWeak) {
-    Object.assign(phys, { jumpV: full.jumpV * 0.95, wallJumpVY: full.wallJumpVY * 0.95, run: full.run * 0.92, dashSpeed: full.dashSpeed * 0.92 })
-    b = run()
-    Object.assign(phys, full)
-  }
+  const b = withWeak ? asWeak(run) : a
   const ms = Date.now() - t0
   const sum = (wk: Walk, p: PartStages) => {
     const own = wk.segments.filter((s) => s.from >= p.startStage && (p.endStage === null || s.from < p.endStage))

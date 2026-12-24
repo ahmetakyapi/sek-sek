@@ -47,6 +47,15 @@ const SKINS: Partial<Record<CityKey, Skin>> = {
   chongqing: { body: '#7e867c', dark: '#262a30', light: '#dce0c8', inlay: '#ffb83c' },
   yogyakarta: { body: '#867e8a', dark: '#2a2234', light: '#dcd0d4', inlay: '#e8b444' },
   kualalumpur: { body: '#b86c5c', dark: '#401c2c', light: '#fcd8bc', inlay: '#4cb890' },
+  // fjord granite with knitted red; honey limestone with boat blue; green sandstone with gilt; sprudelstein with porcelain cobalt
+  oslo: { body: '#92705f', dark: '#2a1a24', light: '#f0dccc', inlay: '#e4483c' },
+  valletta: { body: '#d0a468', dark: '#4a2e26', light: '#ffeabc', inlay: '#3e8cc8' },
+  bern: { body: '#84907a', dark: '#262e2a', light: '#e0e8cc', inlay: '#ecbc4c' },
+  karlovyvary: { body: '#ac7460', dark: '#3a1c24', light: '#f8d8bc', inlay: '#3c64b0' },
+  // sage sandstone with cut-paper pink
+  guanajuato: { body: '#74886a', dark: '#26322c', light: '#dce4bc', inlay: '#ec6088' },
+  // red cart wood with the painters' teal
+  sanjose: { body: '#a85438', dark: '#3c1820', light: '#f8bc84', inlay: '#2ca898' },
 }
 export const hallerSkin = (city?: CityKey) => (city && SKINS[city]) ?? STONE
 
