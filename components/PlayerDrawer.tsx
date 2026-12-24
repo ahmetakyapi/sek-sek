@@ -245,7 +245,7 @@ export default function PlayerDrawer({
                           </span>
                           <span className="min-w-0 truncate text-[14px] font-semibold text-cream">
                             {localize(l, lang).name}
-                            {c.full && <span className="pf-tag ml-1.5 align-middle">%100</span>}
+                            {c.full && <span className="pf-tag ml-1.5 align-middle">{t('%100')}</span>}
                           </span>
                           <span className="pf-time">
                             <span className="inline-flex w-4 justify-center">{c.medal && <MedalBadge medal={c.medal} />}</span>

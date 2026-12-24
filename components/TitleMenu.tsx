@@ -166,7 +166,7 @@ export default function TitleMenu(props: {
             <span className="ticket-stub" aria-hidden>
               <span className="postmark">
                 <b>{dare ? '★' : plate.text}</b>
-                <small>{dare ? t('Günlük') : plate.book ? plate.strip : t('Plaka')}</small>
+                <small>{dare ? t('Günlük') : plate.book ? plate.strip : t('Plaka{ek}', { ek: '' })}</small>
               </span>
             </span>
           </button>

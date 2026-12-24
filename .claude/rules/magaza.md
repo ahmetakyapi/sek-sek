@@ -127,6 +127,8 @@ Yılbaşı için `NOW=2026-12-23T12:00:00+03:00`.
 - Kol `arm(m, i, açı, uzaklık, dirsek)` ile konur; el omuza `ARM_MIN`den çok yaklaşmaz. Yaklaşınca kol halkaya döner (kullanıcı: "kollar çok
   kötü"). Dirsek dışa bakar, kol yüzün önünden geçmez. Yan değiştiren hamle eski yanın son değerinden karışır, sıfırdan başlamaz.
 - Kanıt `tests/dances.test.ts` (sıçrama, ayak kayması, kol katlanması, döngü kapanışı) ve büyük boy film şeridi: Memo ile en az 450 px, bir de arkadan.
+- `Move.point` [ön, arka] 0-1: el işaret parmağını uzatır (disko, kayan). `mood` verilmeyen dans vakur durur (robot, zeybek). Seksek gibi yan
+  değiştiren adımda yan, iki ayak yerdeyken değişir; tek ayakta değişirse kalça işaret atlar ve test düşer.
 - Nerede: Mağaza > Görünüm > Dans, oyunda **dans tuşu** (klavyede B, kolda Select, HUD'da dansçı simgesi), uzun bekleme, bölüm sonu kartı.
   Tuşa her basış `nextDance` ile sıradakine geçer (ilki oyuncunun kendi dansı, sonra `DANCE_IDS` sırası), dansın adı başın üstünde kısaca
   görünür; kıpırdayınca biter. Danstan dansa 0,3 sn karışır (`mixFront`), adım şarkının vuruşuna oturur (`syncBeat`).

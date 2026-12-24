@@ -414,9 +414,9 @@ function MedalLine({ level, timeMs, medal }: { level: LevelDef; timeMs: number; 
   const goal = got === 0 ? null : level.medals[got - 1]
   return (
     <div className="mt-5">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
-        <span className={`shrink-0 text-[13px] tabular-nums ${medal === 'altin' ? 'font-semibold text-gold' : 'text-muted'}`}>
+        <span className={`text-[13px] tabular-nums ${medal === 'altin' ? 'font-semibold text-gold' : 'text-muted'}`}>
           {medal === 'altin' ? t('Altın senin: şimdi sıralamaya oyna.') : goal !== null ? t('Sıradaki madalyaya {s}', { s: formatGap(s - goal, lng) }) : null}
         </span>
       </div>

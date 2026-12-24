@@ -20,6 +20,7 @@ tur="$(mktemp -d)"
 mkdir -p "$tur/genel" "$tur/telefon"
 PORT=3100 REFLOW=1 SHOT_SIZE=masaustu,dikey,yatay node scripts/audit-menus.cjs --goster "$tur/genel"
 PORT=3100 SIZE=dikey,yatay ONLY='=ana-menu,hesap,=mola,=sehir-karti' node scripts/audit-menus.cjs --goster "$tur/telefon"
+PORT=3100 AUDIT_LANG=en SIZE=dikey node scripts/audit-menus.cjs --goster "$tur/ingilizce"
 ```
 
 3. İlk komut her akışı tek kez açıp altı boyuta getirir. Dokunmatik algısı ve koşullu adımlar başlangıç boyuna göre kurulur. Bu yüzden ikinci komutla telefonu doğrudan aç. `ONLY` virgülle ayrılmış kısmi adları kabul eder. Başına eşittir işareti koyarsan yalnız tam ad eşleşir.
@@ -37,8 +38,8 @@ kutuyu ve kendisi taşan kabı da yakalar; yine de `--goster` görsellerini föy
 ## Oyna ve puanla (23 Aralık 2026, kullanıcı: "ekranda test et, puanla, tekrar oyna, kusursuz olana kadar")
 
 `npx tsx scripts/oyna.ts <şehir> <çıktı dizini>` çözücünün yolunu gerçek oyun döngüsünde, telefon boyunda baştan sona oynar ve 3 saniyede
-bir kareyi numaralı föylere dizer (şehir başına 2-3 dakika; yol önbelleği `verify-levels` ya da `verify-enemies` ile dolar).
-`--masaustu` geniş ekranı, `--ara=1` sık kareyi verir. Her föye bakıp şehri beş başlıkta 10 üzerinden puanla; 9'un altındaki başlık
+bir kareyi numaralı föylere dizer (şehir başına 1-3 dakika; yolu `verify-enemies`'in önbelleğinden alır, yoksa kendisi çözer).
+`--masaustu` geniş ekranı, `--ara=1` sık kareyi verir. Çok şehirde: `xargs -P3` ile `node scripts/kos.mjs scripts/oyna.ts <şehir> <dizin> --ara=9` (146 şehir ~40 dk). Her föye bakıp şehri beş başlıkta 10 üzerinden puanla; 9'un altındaki başlık
 düzeltilir, düzeltilen şehir yeniden oynatılır:
 
 | Başlık | 10 puanın ölçütü |
@@ -75,7 +76,7 @@ Yeni ve ilerlemiş kaydı, misafiri, eşitlenmekte olan hesabı ve çevrimdış�
 
 ## Bitti
 
-- `audit-menus.cjs` iki komutu da hatasız koştu (adım ve sayfa hatası 0); çıktı dizini ve baktığın görüntülerin yolları raporda.
+- `audit-menus.cjs` üç komutu da hatasız koştu (adım ve sayfa hatası 0); çıktı dizini ve baktığın görüntülerin yolları raporda.
 - Yeni ekran ya da akış `SCREENS` listesinde; 390 ve 1280 genişlikte, TR ve EN, taşma ve kesik metin yok.
 - Dokunmatik denetim (iki parmak, zıplama sonrası Mola) en az bir dikey ve bir yatay telefonda yapıldı ya da "cihazda açık" diye yazıldı.
 - Node ölçümü, tarayıcı görüntüsü ve cihazda açık kalan konular ayrı başlıklarda.

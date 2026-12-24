@@ -157,10 +157,10 @@ export default function About({ onClose, onPlay, heroName, best }: { onClose: ()
   }
   const stats = (
     [
-      [ALL_LEVELS.length, t('Şehir')],
+      [ALL_LEVELS.length, t('Şehir{ek}', { ek: '' })],
       [ALL_LEVELS.length * 3, t('Hatıra')],
-      [CHARACTER_IDS.length, t('Yolcu')],
-      [1 + WORLD_BOOKS.length, t('Defter')],
+      [CHARACTER_IDS.length, t('Yolcu{ek}', { ek: '' })],
+      [1 + WORLD_BOOKS.length, t('Defter{ek}', { ek: '' })],
     ] as const
   ).map(([v, k]) => (
     <div key={k} className="flex flex-col bg-panel px-2 py-2.5 text-center">
@@ -189,7 +189,7 @@ export default function About({ onClose, onPlay, heroName, best }: { onClose: ()
         </div>
       </header>
 
-      <div className="seg seg-tabs mx-5 mt-3 grid shrink-0 grid-cols-5 sm:mx-7 short:mt-2" role="tablist" aria-label={t('Oyun Hakkında')} onKeyDown={tabKeys} ref={tabsRef}>
+      <div className="seg seg-tabs mx-5 mt-3 grid shrink-0 grid-cols-[repeat(5,auto)] sm:mx-7 short:mt-2" role="tablist" aria-label={t('Oyun Hakkında')} onKeyDown={tabKeys} ref={tabsRef}>
         {TABS.map(([k, label]) => (
           <button key={k} data-tab={k} role="tab" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)} style={TOUCH}>
             {t(label)}
@@ -218,7 +218,7 @@ export default function About({ onClose, onPlay, heroName, best }: { onClose: ()
                     ['sozluk', t('Sözlük')],
                   ] as const
                 ).map(([k, title]) => (
-                  <button key={k} type="button" onClick={() => goTab(k)} className="about-card flex min-h-11 min-w-0 flex-col items-center gap-1.5 !px-2 !py-3 text-center transition-colors hover:bg-panel-2/60">
+                  <button key={k} type="button" onClick={() => goTab(k)} className="about-card flex min-h-11 min-w-0 flex-col items-center gap-1.5 !px-1 !py-3 text-center transition-colors hover:bg-panel-2/60">
                     {k === 'yolcular' ? (
                       <span className="flex h-11 shrink-0 items-center -space-x-3" aria-hidden="true">
                         <Portrait id="uktun" className="h-11 w-[37px] border-2 border-line bg-ink" />
@@ -227,7 +227,7 @@ export default function About({ onClose, onPlay, heroName, best }: { onClose: ()
                     ) : (
                       <PixelIcon id={k === 'rota' ? 'flag' : 'portal'} />
                     )}
-                    <span className="block max-w-full truncate font-display text-[16px] leading-tight text-cream">{title} <span aria-hidden="true">›</span></span>
+                    <span className="block max-w-full truncate font-display text-[15px] leading-tight text-cream sm:text-[16px]">{title} <span aria-hidden="true">›</span></span>
                   </button>
                 ))}
               </nav>

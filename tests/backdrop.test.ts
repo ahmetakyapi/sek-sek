@@ -22,6 +22,16 @@ describe('manzara ile zemin ayrımı', () => {
     expect(warm[2]).toBeGreaterThan(warm[0])
     expect(cool[0]).toBeGreaterThan(cool[2])
   })
+  it('taşla aynı renkteki manzara taştan uzağa itilir (Denizli: beyaz taş, beyaz traverten)', () => {
+    const tile = rgb(CITY.denizli.tile)
+    const { tint, air } = backdropHaze([211, 210, 199], tile)
+    expect(tile[0] - (211 * (1 - air) + tint[0] * air)).toBeGreaterThan(40)
+  })
+  it('pusun yönü zemin hizasındaki koyu örtüyle birlikte seçilir (Samsun: açık pus örtünün altında taşa geri dönüyordu)', () => {
+    const tile = rgb(CITY.samsun.tile)
+    const { tint } = backdropHaze(tile, tile)
+    expect(tint[0]).toBeLessThan(140)
+  })
   it('her şehirde manzara bir ölçüde geri çekilir, hiçbirinde boğulmaz', () => {
     for (const s of Object.values(CITY)) {
       const h = backdropHaze([128, 110, 100], rgb(s.tile))

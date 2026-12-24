@@ -554,7 +554,7 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
   const [kr, kg, kb] = mood.key
   const [sr, sg, sb] = mood.shade
   const rim = 0.5 - depth * 0.15
-  // aerial perspective: far and middle layers drift toward the light of the sky, thickest near their base (the horizon); the near layer stays clean
+  // aerial perspective: far and middle layers drift toward the light of the sky, thickest near their base (the horizon); the near layer only gets a light, even veil (`softenLayer`)
   const hr = kr + (255 - kr) * 0.4
   const hg = kg + (255 - kg) * 0.4
   const hb = kb + (255 - kb) * 0.4
@@ -579,7 +579,8 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
         top = -1
         continue
       }
-      if (top < 0) top = y
+      // yarı saydam şeridin (kuzey ışığı, duman) altındaki dolu şekil kendi tepesinden gölgelenir, yoksa dağda dikey iz kalır
+      if (top < 0 || (d[k + 3] > 200 && d[k + 3 - W * 4] < 128)) top = y
       const from = y - top
       let R = d[k]
       let G = d[k + 1]
@@ -636,6 +637,50 @@ export function paintLayer(cv: HTMLCanvasElement, mood: Mood, depth: number, see
       }
   }
   c.putImageData(img, 0, 0)
+  // komşu evleri ayrı renkli, sık katman (Porto, Valparaíso) biraz daha yumuşar ve havaya karışır; sakin katman ayrıntısını korur
+  const busy = Math.max(0, Math.min(1, (busyness(d, W, H, Math.round(8 * sc)) - 10 - depth * 14) / 18))
+  const air = 0.08 + depth * 0.1 + busy * 0.2
+  softenLayer(cv, `rgba(${Math.round(hr)},${Math.round(hg)},${Math.round(hb)},${air.toFixed(2)})`, 0.3 + depth * 0.25 + busy * 0.25, sc)
+}
+
+/** Katmanın kalabalığı: dolu piksellerin 8 dünya pikseli sağındakiyle ortalama renk farkı (renkli evler yan yana dizildikçe büyür) */
+function busyness(d: Uint8ClampedArray, W: number, H: number, step: number): number {
+  let sum = 0
+  let n = 0
+  for (let y = 0; y < H; y += 4)
+    for (let x = y % 8; x + step < W; x += 8) {
+      const a = (y * W + x) * 4
+      const b = a + step * 4
+      if (d[a + 3] < 200 || d[b + 3] < 200) continue
+      sum += (Math.abs(d[a] - d[b]) + Math.abs(d[a + 1] - d[b + 1]) + Math.abs(d[a + 2] - d[b + 2])) / 3
+      n++
+    }
+  return n ? sum / n : 0
+}
+
+/**
+ * Resimli şehirdeki geri çekilme çizim şehrinde de var (24 Aralık 2026: Edinburgh ve Bergen'in pencereleri yolcuyla aynı ağırlıkta
+ * duruyordu): şeklin İÇİNDEKİ ince ayrıntı (pencere, kapı) yumuşar ve üstüne açık hava düşer, dış hat keskin kalır (`source-atop`).
+ */
+function softenLayer(cv: HTMLCanvasElement, air: string, soft: number, sc: number) {
+  const small = document.createElement('canvas')
+  small.width = Math.max(1, Math.round(cv.width / (4 * sc)))
+  small.height = Math.max(1, Math.round(cv.height / (4 * sc)))
+  const g = small.getContext('2d')!
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(cv, 0, 0, small.width, small.height)
+  const c = cv.getContext('2d')!
+  c.save()
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  c.globalCompositeOperation = 'source-atop'
+  c.imageSmoothingEnabled = true
+  c.imageSmoothingQuality = 'high'
+  c.globalAlpha = soft
+  c.drawImage(small, 0, 0, cv.width, cv.height)
+  c.globalAlpha = 1
+  c.fillStyle = air
+  c.fillRect(0, 0, cv.width, cv.height)
+  c.restore()
 }
 
 /** Şehir başına 4-5 küçük resim. Gövde tek bir dış hat, üstündeki fırça darbeleri ve

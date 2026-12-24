@@ -110,7 +110,7 @@ export function QuizScreen({ mark, pool, onFinish, onBack }: { mark: QuizMark | 
             [
               [t('En İyi Skor'), mark ? String(mark.best) : '—'],
               [t('Oynanan'), String(mark?.plays ?? 0)],
-              [t('Şehir'), String(pool.length)],
+              [t('Şehir{ek}', { ek: '' }), String(pool.length)],
             ] as const
           ).map(([k, v]) => (
             <div key={k} className="opt-card px-2 py-2 text-center">

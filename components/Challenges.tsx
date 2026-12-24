@@ -175,7 +175,7 @@ export function ChallengeList({ powers, rage: rageList, rooms, best, finished, p
           </div>
         </div>
         {tabs.length > 1 && (
-          <div className="mt-2.5 grid gap-1.5 short:mt-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} role="tablist" aria-label={t('Kademe')}>
+          <div className="mt-2.5 grid gap-1 sm:gap-1.5 short:mt-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, auto)` }} role="tablist" aria-label={t('Kademe')}>
             {tabs.map((k) => {
               const items = coursesIn(k)
               const n = doneIn(k)
@@ -187,7 +187,7 @@ export function ChallengeList({ powers, rage: rageList, rooms, best, finished, p
                   key={k}
                   role="tab"
                   aria-selected={on}
-                  className={`tier-tab hit ${on ? 'on' : ''} ${locked ? 'locked' : ''}`}
+                  className={`tier-tab hit min-w-0 ${on ? 'on' : ''} ${locked ? 'locked' : ''}`}
                   style={{ ['--tier' as string]: T.color }}
                   tabIndex={on ? 0 : -1}
                   onClick={() => chooseTier(k)}

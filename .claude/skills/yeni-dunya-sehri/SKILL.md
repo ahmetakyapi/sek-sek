@@ -172,7 +172,7 @@ kırıldığı ya da sessizce yanlış göründüğü için listede):
 
 - `npx vitest run tests/books.test.ts tests/dunyaModlar.test.ts` geçti (ad yazımı TR/EN, ülke bayrağı, havuz boyu).
 - Kıta haritası iğnesi yazıldı ve `node scripts/art/kita-haritalari.mjs` koştu; defter ekranı önizlemede haritalı açıldı.
-- Şehrin kimliği `lib/storage.ts` `WORLD_NEWS`'e yazıldı (yeni dalgada liste yenilenir); sürüm notu `RELEASE_NOTES`'ta listedeki bir şehre
+- Şehrin kimliği `lib/storage.ts` `WORLD_NEWS`'e yazıldı (yeni dalgada liste yenilenir); sürüm notu `lib/releaseNotes.ts` `RELEASE_NOTES`'ta listedeki bir şehre
   bağlı. Listede olmayan defter şehrinin notu oyuncuya hiç görünmez (22 Aralık 2026'ya dek böyleydi).
 - `scripts/preview.cjs` ve `scripts/art/banners.cjs` BOOKS listelerinde şehir var; şehir kartı açılıp bakıldı.
 - Şehir `LEVELS`'a değil kendi defterinin dizisine girdi (`new-city.ts` `--defter` ile koştu).

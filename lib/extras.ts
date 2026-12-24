@@ -872,7 +872,7 @@ export interface TitleFacts {
  * Yolcunun unvanı: yolculuğun en parlak yanı. İlk tutan kazanır (yukarıdan aşağı, zordan kolaya).
  * Metinler TR; İngilizcesi lib/ui.en.ts'te aynı anahtarla.
  */
-export function travelerTitle(f: TitleFacts): string {
+export function travellerTitle(f: TitleFacts): string {
   const all = f.totalCities
   if (f.cities >= all && f.keeps >= all * 3 && f.charms >= all) return 'Defterin Ustası'
   if (f.golds >= all) return 'Altın Ayak'

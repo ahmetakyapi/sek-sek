@@ -310,6 +310,8 @@ export class Renderer {
   ghostGround = false
   /** Dar Kadraj (zor mod): çizim ölçeği bu katla büyür (kamera yaklaşır) */
   zoom = 1
+  /** boss girişindeki "İşareti Gör" kartlarının alt kenarı (sayfa yüksekliğine oran, 0: kart yok): ad etiketi altlarında başlar */
+  coachBottom = 0
   /** fotoğraf kipi: kamera oyuncuyu bırakır, oyuncunun kaydırdığı yere bakar (dünya pikseli) */
   photo: { x: number; y: number } | null = null
   /** sahnedeki yazıların dili */
@@ -569,7 +571,7 @@ export class Renderer {
     this.npcCache.clear()
     this.npcTurn.clear()
     loadSurfaces()
-    this.art = w0Indoor(world) ? null : painting(this.city)
+    this.art = painting(this.city)
     if (prevLayers && prevCity === this.city && prevArt === (this.art?.name ?? '')) this.layers = prevLayers
     this.keepsake = world.pickups.length ? loadArt(keepsakeArt(this.city)) : null
     this.bossPortrait = world.boss && !world.boss2 ? loadArt(bossArt(this.bossCity)) : null
@@ -10836,9 +10838,13 @@ export class Renderer {
       const height = (tired ? 13 : portrait || badge ? 16 : 10) * sc
       const bx = Math.max(sc * 3, Math.min(x - width / 2, this.canvas.width - width - 3 * sc))
       // havadaki kalkanlı boss ekranın tepesine yakınsa yazı ekranın içinde kalır
-      const by = guard ? Math.max(sc * 2, top - sc * 5 - height) : top - sc * 5 - height
+      const above = top - sc * 5 - height
+      // uçan boss tepedeyken ad etiketi üstteki "İşareti Gör" kartlarının altında kalmaz: boss'un altına iner
+      const cards = waking && this.coachBottom ? this.coachBottom * this.canvas.height + 2 * sc : 0
+      const low = cards > 0 && above < cards + 14 * sc
+      const by = guard ? Math.max(sc * 2, above) : low ? Math.max(cards, top + (b.h + 14) * sc) : above
       if (by >= 0) {
-        up = height + sc * 6
+        if (!low) up = height + sc * 6
         if (waking) c.globalAlpha = Math.min(1, (3 - age) * 2)
         c.beginPath()
         c.roundRect(bx, by, width, height, 3 * sc)

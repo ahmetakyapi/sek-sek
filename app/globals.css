@@ -1013,6 +1013,7 @@ button.mode-card:focus-visible {
   --tm-sea: #aed4c9;
   --tm-sea-ink: #2d5652;
   --tm-route: #ab391f;
+  --tm-done: #17705f;
   --tm-gold: #ffcb60;
 }
 .tmap {
@@ -1647,10 +1648,11 @@ blockquote {
   letter-spacing: -.02em;
   color: #fff6e3;
 }
-.ticket-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin-top: 3px; }
+.ticket-foot { display: flex; flex-wrap: wrap; row-gap: 5px; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin-top: 3px; }
 .ticket-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 13px/1.25 var(--font-mono); color: #c7cfdd; }
 .ticket-go {
   flex: none;
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1992,6 +1994,11 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 .game-root:is([data-screen=map], [data-screen=book]) > .scene-shade {
   background-image: radial-gradient(ellipse at 22% 35%, rgb(69 183 188 / .13), transparent 65%), linear-gradient(145deg, rgb(12 20 43 / .24), rgb(12 20 43 / .50));
 }
+/* şehir resmi sağda, yazının altında koyu zemin: görev kartı ve şehir seçicinin satırı */
+.city-pick { position: relative; isolation: isolate; overflow: hidden; background: var(--color-panel); }
+.city-pick img { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 68%; height: 100%; object-fit: cover; object-position: 50% 60%; mask-image: linear-gradient(90deg, transparent, #000 75%); }
+.city-quest { background: linear-gradient(90deg, var(--color-panel) 42%, color-mix(in srgb, var(--color-panel) 55%, transparent) 72%, transparent), var(--photo) right 60% / cover no-repeat var(--color-panel); }
+.city-pick[aria-selected='true'] { box-shadow: inset 0 0 0 2px var(--tone), 0 0 12px color-mix(in srgb, var(--tone) 35%, transparent); }
 .city-row {
   --tone: var(--color-accent);
   --btn-surface: var(--surface-base);
@@ -4487,7 +4494,9 @@ html[data-lang-wait] body { visibility: hidden; }
 .bk-route { stroke: var(--tm-route); }
 .bk-home { fill: var(--tm-route); stroke: var(--tm-paper); }
 .bk-home-arrow { stroke: var(--tm-ink); }
-.bk-pin-done { fill: var(--tm-route); stroke: var(--tm-ink); }
+.bk-pin-full { fill: var(--tm-ink); stroke: var(--tm-ink); }
+.bk-pin-star { fill: var(--tm-gold); }
+.bk-pin-done { fill: var(--tm-done); stroke: var(--tm-ink); }
 .bk-pin-tick { stroke: var(--tm-paper); }
 .bk-pin-open { fill: var(--tm-gold); stroke: var(--tm-ink); }
 .bk-pin-eye { fill: var(--tm-ink); }

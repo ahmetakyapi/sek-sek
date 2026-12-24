@@ -101,3 +101,6 @@ export function placeLabels(pins: LabelPin[], fs: number, view: View, blocked: B
   }
   return out
 }
+
+/** Tamamlanan durağın yıldızı: 15 birimlik damganın içinde */
+export const STAR = 'M0 -9L2.6 -3.4 8.7 -2.7 4.2 1.5 5.4 7.5 0 4.5 -5.4 7.5 -4.2 1.5 -8.7 -2.7 -2.6 -3.4Z'

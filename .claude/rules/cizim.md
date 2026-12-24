@@ -159,7 +159,7 @@ paths:
   Föy: `node scripts/art/props.cjs out.png [--snow] [--basic]` bütün eşyaları tek PNG'de gösterir. Ölçüm (`terrain.cjs --olc`, 8 şehir, eski/yeni yan yana 3 tur): 0,869 -> 0,861 ms/hücre (gürültü içinde).
 - **Parça dikişi (18 Aralık 2026).** İki parça katı taşın içinde buluşunca tırtıllı geçiş artık usta dikişi gibi okunur (`joinSeams`: ince koyu derz, alt-sağ bloğa ortam gölgesi, üst-sol bloğa ışık kenarı;
   opak taş üstünde çizildiği için iki hücrenin örtüştüğü payda iki kat olmaz). `pflaster` (Berlin kaldırımı) kenarları tam cihaz pikseline oturur (adım, derz ve sıralar `scale`e göre yuvarlanır): 1,25 px adım
-  2-4x ölçekte piksel altı aralıklar bırakıp moiré ağı yapıyordu. Arka plan `paintLayer` uzak ve orta katmana hava perspektifi katar (tabana doğru ışığın rengine çalan pus, yakın katman temiz; katman başına bir kez, kare maliyeti sıfır).
+  2-4x ölçekte piksel altı aralıklar bırakıp moiré ağı yapıyordu. Arka plan `paintLayer` uzak ve orta katmana hava perspektifi katar (tabana doğru ışığın rengine çalan pus, yakın katmana yalnız hafif, eşit bir pus (`softenLayer`; renkli evleri sık dizilen Porto, Valparaíso gibi katman `busyness` ölçüsüyle biraz daha); katman başına bir kez, kare maliyeti sıfır).
 - Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRimLite`;
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
   İki kademede de yarım çözünürlükte kurulup tek basımda büyütülen yumuşak hat (`paintRimLite`; keskin `paintRim` 22 Aralık 2026'da kalktı). Kaydırma tam piksele
@@ -276,6 +276,8 @@ paths:
   bir pusla örter; güç şehre göre `backdropHaze(ortalama, tile)` ile hesaplanır: manzaranın alt yarısının ortalaması zeminin `tile` rengine
   yakınsa pus güçlenir ve taşın tersine çalar (sıcak taşa serin mavi, serin taşa ılık krem). `tests/backdrop.test.ts`. Zemin kütlesi
   yüzeyden içeri daha çabuk koyulaşır (`terrainDraw.ts` `DEEP_MAX` 0,82, `DEEP_RATE` 0,4; eskiden 0,26): göz yürünen kenarda kalır.
+  Pusun ışığı da taştan uzağa düşen yöne kayar (koyu ya da açık; 24 Aralık 2026, Denizli'de beyaz taş travertene karışıyordu).
+  Resimsiz şehirde aynı işi `atmosphere.ts` `softenLayer` yapar: katmanın içindeki pencere ve kapılar yumuşar, dış hat keskin kalır.
   Yeni şehrin paletini seçerken taşı manzaranın ortalamasından uzak tut; pus yalnız destekler.
   **Çizim katmanlı şehirde de (22 Aralık 2026, kullanıcı: "karakter zeminlerde daha belirgin olmalı, arka plan oynanışın önüne geçmesin ama
   çok da güzel dursun").** `atmosphere.ts` `paintLayer` boyadığı katmanın renk canlılığını ve parlaklık dalgasını ölçer; bütçeyi (`calmLayer`,

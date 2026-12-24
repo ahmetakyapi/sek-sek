@@ -173,7 +173,7 @@ export default function BookEnding({
               </div>
               <dl className="flex shrink-0 flex-wrap justify-center gap-2 pt-3 text-[13px] font-bold">
                 <div className="be-stat">
-                  <dt>{t('Şehir')}</dt>
+                  <dt>{t('Şehir{ek}', { ek: '' })}</dt>
                   <dd>
                     {Math.min(lit, sum.cities)}/{sum.total}
                   </dd>

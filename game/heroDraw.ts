@@ -97,6 +97,8 @@ export interface FrontPose {
   legs: [Bones, Bones]
   /** kol gövdenin ardından geçer */
   under: [boolean, boolean]
+  /** işaret parmağının uzaması (0..1) */
+  point: [number, number]
 }
 type Bones = [number, number, number, number]
 
@@ -1256,7 +1258,7 @@ function crescent(c: CanvasRenderingContext2D, e: number, r0: number, r1: number
  * El: bilekten çıkan sırt, üç parmağın yumuşak bölünmesi, öne bakan ayrı baş parmak. (ax, ay) elin yönü, `th` baş parmağın yanı
  * (-1..1), `curl` yumruğa kapanma, `palm` açık el. Küçük boyda yalnız dış biçim çizilir.
  */
-function drawHand(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, ax: number, ay: number, len: number, k: number, th: number, curl: number, palm: number, front: number, near: boolean) {
+function drawHand(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, ax: number, ay: number, len: number, k: number, th: number, curl: number, palm: number, front: number, near: boolean, point = 0) {
   const sk = depthTone(s.skin, s.skinS, front)
   c.save()
   // u kolun boyunca, v baş parmağa doğru
@@ -1275,6 +1277,15 @@ function drawHand(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, ax
   T(L * 1.04, -w * 0.36 + o, L * 1.05, w * 0.34 + o, L * 0.95, w * 0.36 + o)
   T(L * 0.97, w * 0.94 + o, L * 0.8, w + o, L * 0.56, w * 0.98 + o)
   T(L * 0.3, w + o, 0.6, 2.2, -1.4, 1.9)
+  if (point > 0.05) {
+    // işaret parmağı: baş parmağın yanındaki ilk parmak yumruktan uzar, ucu yuvarlak
+    const v = w * 0.42 + o
+    const tip = L * 0.8 + 6.2 * point
+    c.moveTo(L * 0.45, (v - 1.3) * d)
+    c.lineTo(tip, (v - 1.15) * d)
+    T(tip + 1.6, v - 1, tip + 1.6, v + 1, tip, v + 1.15)
+    c.lineTo(L * 0.45, (v + 1.3) * d)
+  }
   const t0 = 1.75 * q
   const tl = L * (0.6 + 0.12 * palm - 0.06 * curl)
   const tv = (3.75 + 0.9 * palm - 0.5 * curl) * q
@@ -1316,7 +1327,7 @@ function sleevePattern(c: CanvasRenderingContext2D, pat: Pattern, col: string, r
   c.restore()
 }
 
-function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a1: number, a2: number, near: boolean, reach = 1, palm = 0, yaw = 0, tucked?: Pose['hands'], fk?: Bones, fw = 0, under = false) {
+function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a1: number, a2: number, near: boolean, reach = 1, palm = 0, yaw = 0, tucked?: Pose['hands'], fk?: Bones, fw = 0, under = false, point = 0) {
   const side = near ? -1 : 1
   const j = blendFront(armJoint(sx, sy, a1, a2, reach, yaw, side, tucked), sx, sy, fk, fw)
   if (fk && fw > 0.5) {
@@ -1379,8 +1390,8 @@ function drawArm(c: CanvasRenderingContext2D, s: Skin, sx: number, sy: number, a
   const hand = () => {
     const th = near && side < 0 ? 1 : 1 - 2 * yaw
     // koşuda ve tutunurken yumruk, sarkan kolda gevşek el
-    const curl = clamp01((Math.abs(a2 - a1) - 22) / 26) * (1 - palm)
-    drawHand(c, s, j.ex + ax * (toward ? 1.6 : 0.4 * nl), j.ey + ay * (toward ? 1.6 : 0.4 * nl), ax, ay, Math.max(0.74, nl), ze * 0.94, th, curl, palm, front, near)
+    const curl = Math.max(point, clamp01((Math.abs(a2 - a1) - 22) / 26) * (1 - palm))
+    drawHand(c, s, j.ex + ax * (toward ? 1.6 : 0.4 * nl), j.ey + ay * (toward ? 1.6 : 0.4 * nl), ax, ay, Math.max(0.74, nl), ze * 0.94, th, curl, palm * (1 - point), front, near, point)
   }
   if (!skipHand && !toward) hand()
   // manşet: bileği saran bant, elin kökünü örter
@@ -4945,8 +4956,8 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   /** gövde bize dönünce iki kol da gövdenin önünde, saçın ve atkının ardındadır (iki yan eşit dursun); yakın kol tek anda geçer, kesik omuz görünmez */
   const fore = armYaw > 0.66
   const foreFar = clamp01((armYaw - 0.6) / 0.3)
-  const farArm = () => drawArm(c, s, tx - 4 + shoulder + armFar + twist(fa[0]) - tw * 2.4 - (fr?.inset[0] ?? 0) * fw, sY + Math.abs(tw) * 0.4 + (1.4 - chest) * armYaw - shrugFar, fa[0], fa[1], false, armReach(pose, 0), pose.palm, armYaw, pose.hands, fr?.arms[0], fg * armYaw, !!fr?.under[0])
-  const nearArm = () => drawArm(c, s, tx + 4 + shoulder + armNear + twist(na[0]) + tw * 2.8 + (fr?.inset[1] ?? 0) * fw, sY + (1.4 + chest) * armYaw - shrugNear, na[0], na[1], true, armReach(pose, 1), pose.palm, armYaw, pose.hands, fr?.arms[1], fg * armYaw, !!fr?.under[1])
+  const farArm = () => drawArm(c, s, tx - 4 + shoulder + armFar + twist(fa[0]) - tw * 2.4 - (fr?.inset[0] ?? 0) * fw, sY + Math.abs(tw) * 0.4 + (1.4 - chest) * armYaw - shrugFar, fa[0], fa[1], false, armReach(pose, 0), pose.palm, armYaw, pose.hands, fr?.arms[0], fg * armYaw, !!fr?.under[0], (fr?.point[0] ?? 0) * fw)
+  const nearArm = () => drawArm(c, s, tx + 4 + shoulder + armNear + twist(na[0]) + tw * 2.8 + (fr?.inset[1] ?? 0) * fw, sY + (1.4 + chest) * armYaw - shrugNear, na[0], na[1], true, armReach(pose, 1), pose.palm, armYaw, pose.hands, fr?.arms[1], fg * armYaw, !!fr?.under[1], (fr?.point[1] ?? 0) * fw)
   /** elleri arkada birleşen kollar önden gövdenin ardında kalır */
   const hidden = pose.hands === 'behind'
   /** uzak kol gövdenin kenarını dönüp öne geçer: göğsün üstünde dış kenardan içe doğru açılır (yarı saydam hayalet yok) */
@@ -5219,7 +5230,7 @@ export function drawRearLimb(c: CanvasRenderingContext2D, s: Skin, kind: 'arm' |
   rear = true
   const fr = pose.front
   if (kind === 'leg') drawLeg(c, s, x, y, pose.legs[i][0], pose.legs[i][1], left, footOf(pose, i), 1, false, fr && mirrorBones(fr.legs[i]), fr?.w)
-  else drawArm(c, s, x, y, pose.arms[i][0], pose.arms[i][1], left, armReach(pose, i), pose.palm, 1, pose.hands, fr && mirrorBones(fr.arms[i]), fr?.w)
+  else drawArm(c, s, x, y, pose.arms[i][0], pose.arms[i][1], left, armReach(pose, i), pose.palm, 1, pose.hands, fr && mirrorBones(fr.arms[i]), fr?.w, false, (fr?.point[i] ?? 0) * (fr?.w ?? 0))
   rear = false
 }
 

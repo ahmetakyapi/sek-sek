@@ -64,7 +64,8 @@ import { RankTag } from '@/components/RankTag'
 import { invalidateRanks } from '@/lib/listRanks'
 import { LevelComplete, type RunResult as Result } from '@/components/LevelComplete'
 import { CITY_FILTERS, CityStats, FilterHint, cityMatches, type CityFilter } from '@/components/CityList'
-import { MedalBadge, SectionTitle, SetRow, SetSection, Overlay, displayName, fitName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
+import NewsSheet from '@/components/NewsSheet'
+import { MedalBadge, SectionTitle, SetRow, SetSection, Overlay, displayName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
 import { sfxName, Sound } from '@/game/audio'
 import { CHARACTERS, CHARACTER_IDS, heroOpen, playableHero, type CharacterId } from '@/game/characters'
 import NewHero from '@/components/NewHero'
@@ -92,7 +93,7 @@ import { World } from '@/game/sim'
 import { STORY, fill } from '@/game/story'
 import { emptyInput } from '@/game/types'
 import { bindCookie, createSaveSync, restorePlayer, signOutPlayer, syncBests } from '@/lib/cloud'
-import { IDLE_GRACE, livesLeft, settleTournamentRun, gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travelerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
+import { IDLE_GRACE, livesLeft, settleTournamentRun, gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travellerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
 import { flagMoment } from '@/game/flagMoments'
 import { LANE_MS, laneMs, pickLane } from '@/lib/messageLane'
 import { record, type GhostRun } from '@/game/ghost'
@@ -181,111 +182,6 @@ interface Rush {
 }
 
 const STEP = 1 / 120
-
-/** Yeni şehirle gelen yenilikler: "Yolda Neler Değişti" notunda o şehir yeni görünürken anlatılır (başlık, bir cümle) */
-const RELEASE_NOTES: Record<string, [string, string][]> = {
-  sakarya: [
-    ['81 İl Tamam', 'Yirmi yeni şehirle Türkiye’nin bütün illeri yolda: Sakarya, Uşak, Niğde, Siirt, Kırklareli, Yozgat, Karaman, Batman, Bilecik, Çankırı, Iğdır, Osmaniye, Düzce, Kırşehir, Muş, Kilis, Yalova, Bartın, Kırıkkale ve Şırnak.'],
-    ['Yeni Yollardan', 'Hasankeyf’in mağara kenti ve Dicle’de kelek, Dupnisa Mağarası, Cacabey’in yıldız kubbesi, Karatepe’nin kabartmaları, Amasra Kalesi ve Kemere Köprüsü, Cudi’nin doruğu.'],
-    ['İstanbul ve Mardin Yenilendi', 'İstanbul’da Yerebatan Sarnıcı’nda sütun başlarından sek ya da yüz, Şehir Hatları vapuruyla Kız Kulesi’ne geç; Mardin’de damdan dama koş, Kasımiye’nin su kanalında akışla zıpla.'],
-    ['Modlar Yenilendi', 'Modlar ekranı on kutucuğa indi; benzer modlar tek kutucukta çeşit olarak toplandı. Bugün kartlarında günlük, üçlü, turnuva ve haftanın etkinliği bir arada.'],
-    ['Bölge Kupası', 'Yedi bölgenin kupası: bölgede bitirdiğin şehirlerin kesitleri ve boss’ları arka arkaya; düşmeden bitirene altın.'],
-    ['Haftanın Şehri ve Ayın Gezgini', 'Her hafta herkese aynı şehir, bitirene ve altın alana ödül; ayda en çok şehir bitirenlerin sıralaması.'],
-    ['Boss’ların Yeni Hamleleri ve Hafızası', 'Yerden dalga, gökten yağmur ve üçlü gülle; boss’lar seni hatırlar, son karşılaşmanıza göre konuşur.'],
-    ['Daha Canlı Hareket', 'Zıplayış, tepe, düşüş ve iniş pozları yenilendi; kanat çırpışı, dash izi ve iniş tozu daha yumuşak.'],
-  ],
-  burdur: [
-    ['Üç Yeni Şehir', 'Burdur, Aksaray ve Hakkari: flamingolu gölde kanat halkaları, İnsuyu Mağarası ve Salda’da yüzme; tuz havuzlarında nitroyla setten sete, Hasan Dağı’nda sıcak hava ve tüyle süzülüş, Aşıklı Höyük’te damdan iniş; Zap’ın halatları, Cilo zirvelerinde uçuş ve donup çözülen buzul gölleri.'],
-    ['Kum Saati', 'Haftanın kesitleri arka arkaya, tek zaman bankasıyla: her biten kesit kum saatine süre ekler, kum bitince koşu biter. Haftalık sıralama.'],
-    ['Yolcu Takvimi ve Yeni Görevler', 'Her gün bir koşu bitir, yedinci günde büyük ödül ve Yolcu Laciverdi atkısı. Günlük ve haftalık görev havuzu büyüdü.'],
-    ['Altı Yeni Parkur', 'Usta’da Ayder Şelale Yolu, SEKA Kâğıt Fabrikası, Kapalıçarşı Kapıları ve Manyas Kuş Cenneti; Efsane’de Alsancak Limanı ve Nemrut Kalderası.'],
-    ['Güç Kuralları', 'Kanatlı ile havada bir kez daha zıpla, Hızlı Koşu ile rüzgâr gibi koş, Süzülüş ile zıplamayı basılı tutup süzül. Kurallı Koşu’da şimdi, Günlük Meydan Okuma’da ve Haftanın Etkinliği’nde yakında.'],
-    ['Mağaza Setleri', '12 set; eksik parçaları tek dokunuşla al ve giy. Alabileceklerin süzgeci, Dolabım ve üç kayıtlı kombin; 7 yeni saç, 11 yeni aksesuar, yeni renk ve desenler.'],
-    ['Boyalı Su, Bayrak ve Kapı', 'Su derinleştikçe koyulaşır, gök yansır, kıyıda köpük; bayrak rüzgârda dalgalanır, kapılar şehrin taşından kemer.'],
-  ],
-  tekirdag: [
-    ['Üç Yeni Şehir', 'Tekirdağ, Gümüşhane ve Tunceli: Uçmakdere’nin sıcak havası ve tüyle süzülüş; gümüş madeninin bantları ve Tomara Şelalesi; Munzur Gözeleri, Keban’ın feribotları ve birbirine bağlı gözeler.'],
-    ['Görevler ve Sezon Yolu', 'Her gün üç görev, her hafta dört görev ve bir sandık; kazandığın puanla her ay yeni bir Sezon Yolu ve sezona özel atkı.'],
-    ['Haftanın Etkinliği', 'Her hafta bir kural ve üç şehir; üçünü bitir, Skor Tablosu’nda Etkinlik ve Sezon sıralamasına gir. Mağaza’da her gün Günün Vitrini.'],
-    ['Daha Zengin Zemin', 'Taşta boya dokusu, çatlak ve liken; su kıyısında ıslak taş, çıkıntıların altında gölge; buz ve ıslak taş artık parıldar.'],
-  ],
-  manisa: [
-    ['Üç Yeni Şehir', 'Manisa, Bolu ve Erzincan: yürüyen üzüm sergileri ve Artemis’in sütunları; donup çözülen Abant ve Yedigöller’de dalış; Karanlık Kanyon ve Kemaliye Taş Yolu’nun renkli tünelleri.'],
-    ['Daha Güzel Zemin', 'Bütün şehirlerde zemin ve duvarlar elden geçti: taşta çatlak, toprakta katman, yüzeyde ışık ve gölge.'],
-  ],
-  isparta: [
-    ['İki Yeni Şehir', 'Isparta ve Kahramanmaraş: gül bahçeleri, lavanta tepeleri ve Eğirdir Gölü; bakırcıların çekiçleri, dondurmacının ritmi, Maraş Kalesi ve Ahır Dağı’nın çamları.'],
-    ['Boss Kulesi', 'Yendiğin boss’larla kat kat tırman: her kat bir öncekinden hızlı, üç hakkın var. O hafta herkes aynı kuleyi çıkar.'],
-    ['Daha Zeki Boss’lar', 'Atışlar artık arenanın her yerine varır ve düşeceği yer yerde işaretlenir; boss öfkelenince bunu belli eder, iki boss sırayla saldırır.'],
-    ['Dash ve Teleferik', 'Dash’te hava halkası, ışıklı iz ve hız çizgileri; teleferikte yeni asılma pozu.'],
-  ],
-  kutahya: [
-    ['İki Yeni Şehir', 'Kütahya ve Samsun: çini fırınlarının seni yukarı taşıyan sıcak havası, Aizanoi’nin Zeus Tapınağı, Bandırma Vapuru, Amisos’un teleferiği ve Kızılırmak Deltası.'],
-    ['Çarkıfelek', 'Çarkı çevir: bir şehir ve bir kural çıkar. Bitir, Mağaza parçası kazan; günde üç ödüllü çevirme.'],
-    ['Defter Bilmecesi', 'Gezdiğin şehirleri ne kadar hatırlıyorsun? Hatıralar, boss’lar ve bilgilerden on soru.'],
-    ['Daha Canlı Yol', 'Yüksekten inince toz, bayrakta ışık halkası, suya dalınca dalga, karda ayak izi; hatıralar pırıldayarak toplanır.'],
-  ],
-  adiyaman: [
-    ['İki Yeni Şehir', 'Adıyaman ve Kastamonu: Nemrut’un taş başları, Cendere Köprüsü, kale burcu ve içine gireni aşağı çeken şelaleler.'],
-    ['Efsane Parkurları', 'Mücadelelere yeni kademe ve dört yeni Usta Parkuru: termal, donan buz, yüzen ada ve havuz teyzesi.'],
-    ['Mağaza Yenilendi', 'Karakteri 360° döndür; yeni saçlar, renkler, desenler, ifadeler ve on iki yeni aksesuar.'],
-  ],
-  bingol: [
-    ['Yeni Şehir: Bingöl', 'Bin göl, Çır Şelalesi, arılı yayla ve Solhan’ın üstüne basınca batan yüzen adaları.'],
-    ['Okunur Yazılar', 'Konuşma balonları yazıldıkça büyür; hatıra, nazar ve checkpoint bildirimleri yenilendi.'],
-    ['Teyzeler Konuşuyor', 'Afyon’un havuz teyzeleri artık “Bizi dikizleme!”, “Telefonu bırak!” diye bağırıyor; kahvaltı büfesi de zenginleşti.'],
-  ],
-  afyon: [
-    ['Yeni Şehir: Afyon', 'Kara kayanın kalesi, Frig Vadisi ve termal otelin içi: döner kapı, açık büfe, buhar odası.'],
-    ['Havuz Teyzeleri', 'Sıcak havuzdaki teyzeler sağa sola bakar; “Hı?” derse dönecek. Görürse “Aaaa!” deyip havlu fırlatır: sırtı dönükken geç ya da dal.'],
-    ['Su Düşmanları Geri Döndü', 'Zonguldak ve Karabük’ün sularındaki Esoli ve piranalar artık gerçekten yüzüyor.'],
-  ],
-  balikesir: [
-    ['İki Yeni Şehir', 'Balıkesir ve Elazığ: yükselen sıcak havayla kanatsız uçuş ve saat gibi donup eriyen su.'],
-    ['Termal', 'Balıkesir’de tüylerin uçuştuğu sütuna gir: seni yukarı taşır, tepesinden yana atlarsın.'],
-    ['Donan Su', 'Elazığ’da Buzluk Mağarası ve Hazar Gölü bir donar bir erir: buzken yürü, suyken dal.'],
-    ['Günlük Meydan Okuma', 'Tek Can’da şehrin başına dönüş artık açıkça yazar; çıkışta hakkının biteceği söylenir.'],
-  ],
-  karabuk: [
-    ['İki Yeni Şehir', 'Karabük (Safranbolu) ve Aydın (Efes): ikisi de Çok Zor, kendi bulmaca ve zamanlamalarıyla.'],
-    ['Günün Üçlüsü', 'Günlük Meydan Okuma, Günün Mücadelesi ve Günün Boss’u; her biri ayrı sıralamada.'],
-    ['Yolcuya Özel Kılık', 'Uktun ve Memo ayrı kombin giyer; alınan parça o yolcuya aittir.'],
-    ['Daha Çok Mücadele', 'Yeni ve daha zor mücadeleler, iki yeni Öfke Parkuru.'],
-    ['Düzenleyici ve Topluluk', 'Daha çok hazır parça, harita sihirbazı; yayındaki haritanı aynı bağlantıyla güncelle.'],
-  ],
-  mersin: [
-    ['Kovalamaca', 'Bir Kangal izini sürüyor: dur, yetişsin. Modlar ekranında kendi kartı var.'],
-    ['Co-op’ta Parkur ve Omuz Sekmesi', 'Eşinin başına inerken zıpla, yükseğe sek. Ortak can, kısa ip, zamana karşı.'],
-    ['Düello Şartları', 'Beş tur, kısa parkurlar, düşüş cezası, Hatıra Avı ve avantaj.'],
-    ['Kâbus ve Çifte Boss Rush', 'Boss’lar en sert hâlinde ya da ikişer ikişer.'],
-    ['Boss Tasarımcısı', 'Bölüm Düzenleyici’de iki boss, kademe, hız ve can seç; gelgit suyu da karolarda.'],
-  ],
-  osaka: [
-    ['On Şehir Daha', 'Avrupa’da Stokholm, Brüksel ve Zürih; Amerika’da Kito, Toronto ve La Paz; Asya’da Osaka, Ulan Batur, Manila ve Siem Reap. Hepsi Çok Zor.'],
-    ['Dört Yeni Bulmaca', 'Çan sırasını panodan oku, nöbet taşlarında zıplayışını say, terazide bir kefeyi batırıp öbürüne geç, nefes alan bacada tam zamanında tırman.'],
-    ['Günün Parkurları', 'Günün Çeşitleri’nde her gün üretilen üç yeni harita: Sabah, Öğle ve Gece Parkuru. Serbest tekrar, her birinin kendi sıralaması var.'],
-    ['Günün Çeşitleri', 'Günlük Meydan Okuma’nın yanında Ayna, Boss Üçlüsü, Çeşni ve Hasat; hepsi serbest tekrar. Modlar’da.'],
-    ['Boss’lara İki Yeni Hamle', 'İkizler’de üçe ayrılır, gerçeğini yerdeki gölgesinden tanı; Kıskaç’ta iki uçtan ışık perdesi yürür.'],
-    ['Hacimli Yolcular', 'Yolcular dönerken derinliğiyle döner, bacada duvardan duvara parkur yapar; ön yüzleri, şapkaları ve mağaza resimleri yeniden çizildi.'],
-    ['Daha Belirgin Oyun', 'Arka plan geri çekildi; yolcu, zemin ve engeller her şehirde daha kolay seçilir.'],
-  ],
-  pisa: [
-    ['On Yeni Dünya', 'Avrupa’da Pisa, Nürnberg ve Cenevre; Amerika’da Houston, Uyuni ve Nazca; Asya’da Bakü, Şian, Kanazawa ve Dunhuang. Hepsi Çok Zor.'],
-    ['Altı Yeni Yetenek', 'Tavanda koş, küçülüp fare deliğinden geç, mıknatısla süzül, kendi yankınla kapı aç, dünyayı üç saniye durdur, doğru taşları aklında tut.'],
-    ['Yakınlaşan Haritalar', 'Defter haritaları yakınlaşır ve sürüklenir, adlar üst üste binmez. Yatay telefonda da harita var.'],
-    ['Yeniden Çizilen Yolcular', 'Yüz, saç ve giysi önden de yandan da aynı özenle çizilir; dönüşler ve koşu daha akıcı.'],
-    ['Daha Hızlı Oyun', 'Oyun daha çabuk açılır, kareler daha hafif çizilir; dolu sahnelerde daha az takılır.'],
-  ],
-  napoli: [
-    ['On Şehir, On Yeni Ruh', 'Avrupa’da Napoli, Dublin ve Valensiya; Amerika’da Los Angeles, Panama ve Montreal; Asya’da Chongqing, Yogyakarta, Tiflis ve Kuala Lumpur. Hepsi Çok Zor.'],
-    ['Beş Spor Sınavı', 'Basket at, lobut devir, kaleciyi aşır, masa tenisinde servis karşıla, sek sekte taşlı kareyi atla. Sayıyı tamamlayana kapı açılır.'],
-    ['Yeni Mekanikler', 'Arkandan çözülen köprü, dönüp fırlatan çubuk, dash ile devrilen sütun ve suyu vanayla yükselen havuz.'],
-    ['Dans Tuşu', 'Oyunda B’ye ya da dansçı düğmesine bas: her basışta başka bir dans, kendi müziğiyle. Zeybek ve halay da listede.'],
-    ['Yeniden Çizilen Hareketler', 'Yürüyüş, koşu, zıplayış, uçuş ve dash baştan ele alındı; yüz, kollar ve giysiler her açıdan daha düzgün oturur.'],
-    ['Önünü Gösteren Kamera', 'Kamera düşülecek yeri ve sıradaki basamağı kadraja alır; ekran dışında kalan zemin ve diken kenarda işaretlenir.'],
-    ['Günlük Kurallar Tazelendi', 'Günlük Meydan Okuma birbirine benzemeyen yeni kurallarla gelir.'],
-  ],
-}
 
 interface HudState {
   time: number
@@ -459,6 +355,10 @@ export default function Game() {
   const [quip, setQuip] = useState<{ text: string; key: number } | null>(null)
   /** boss uyandı, henüz vurulmadı: nasıl yenileceği üç adımda görünür */
   const [coach, setCoach] = useState(false)
+  /** boss girişindeki kartların gerçek alt kenarı (çentik payı, iki satıra kırılan yazı dahil) çizime bildirilir */
+  const coachCards = useCallback((el: HTMLOListElement | null) => {
+    if (rendererRef.current) rendererRef.current.coachBottom = el ? el.getBoundingClientRect().bottom / window.innerHeight : 0
+  }, [])
   /** tuş işaretinin (game/coach.ts) o anki eylemi: dokunmatikte ilgili düğme parlar */
   const [cueAct, setCueAct] = useState<CoachAct | null>(null)
   const coachRef = useRef(new Coach())
@@ -579,7 +479,6 @@ export default function Game() {
   // ?debug (ölçüm ve görsel betikleri): güncelleme notu ekranı kapatmasın
   const mapNotice = useMemo(() => quiet ? { renewed: [], added: [], world: [] } : mapNews(save), [quiet, save])
   const showNews = mapNotice.renewed.length + mapNotice.added.length + mapNotice.world.length > 0
-  const releaseNotes = [...mapNotice.added, ...mapNotice.world].flatMap((id) => RELEASE_NOTES[id] ?? [])
   const now = new Date()
   const challenges: [string, Challenge, boolean][] = []
   if (screen === 'map') {
@@ -3784,7 +3683,7 @@ export default function Game() {
           )}
           {coach && !tip && (
             <div className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+108px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]">
-              <ol className="flex max-w-[96vw] items-stretch gap-1.5 text-[13px] font-bold text-cream sm:gap-2 sm:text-[13px]">
+              <ol ref={coachCards} className="flex max-w-[96vw] items-stretch gap-1.5 text-[13px] font-bold text-cream sm:gap-2 sm:text-[13px]">
                 {[t('İşareti Gör'), t('Saldırıdan Kaç'), t('Yorulunca Üstüne Bas')].map((s, i) => (
                   <li key={s} className={`flex items-center gap-1.5 bg-ink/85 px-2 py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a] ${i === 2 ? 'text-gold' : ''}`}>
                     <span className={`grid h-5 w-5 shrink-0 place-items-center text-[12px] ${i === 2 ? 'bg-gold text-ink' : 'bg-accent-deep text-white'}`}>{i + 1}</span>
@@ -3874,95 +3773,15 @@ export default function Game() {
       )}
 
       {screen === 'title' && showNews && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4" role="dialog" aria-modal="true" aria-labelledby="harita-notu">
-          <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col p-5 sm:p-6 short:py-3">
-            <p className="text-[14px] font-semibold text-accent-2">{t('Deftere Yeni Sayfalar')}</p>
-            <h2 id="harita-notu" className="mt-1 font-display text-3xl text-cream short:text-2xl">{t('Yolda Neler Değişti')}</h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-cream/85 max-sm:text-[13px] max-sm:leading-snug">{t('Açtığın şehirler ve koleksiyonun burada. Oynamak için bir şehir seç.')}</p>
-            <div className="overlay-scroll -mx-1 mt-3 min-h-0 flex-1 overflow-y-auto px-1">
-              {mapNotice.world.length > 0 && (
-                <div className="mb-3">
-                  <SectionTitle title={t('Defterlere Yeni Şehirler')} tone="var(--color-gold)" />
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {mapNotice.world.map((id) => {
-                      const book = bookPlace(id)!.book
-                      const place = book.plan.find((x) => x.id === id)!
-                      const name = lang === 'en' ? place.nameEn : place.name
-                      return (
-                        <button
-                          key={id}
-                          className="flex items-center gap-2 border-2 border-teal bg-ink/50 px-2.5 py-2 text-left text-teal hover:bg-panel-2 max-sm:gap-1.5 max-sm:px-1.5"
-                          onClick={() => (ui(), persist(ackMapNews), openBook(book.id))}
-                        >
-                          <span className="text-[13px] font-bold opacity-80">{place.code}</span>
-                          <span className="min-w-0 flex-1 truncate font-display text-[16px] leading-tight text-cream max-sm:text-[15px]" title={name}>
-                            {name}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-              {(
-                [
-                  ['added', t('Yeni Şehirler'), t('Yola katıldı'), 'border-teal text-teal'],
-                  ['renewed', t('Yenilenen Haritalar'), t('Rekorun ve sıralaman duruyor; yeni yolu görmek için yeniden oyna'), 'border-gold text-gold'],
-                ] as const
-              ).map(([k, title, note, tone]) =>
-                mapNotice[k].length ? (
-                  <div key={k} className="mb-3">
-                    <SectionTitle title={title} tone="var(--color-gold)" />
-                    <p className="mt-1 text-[13px] text-muted">{note}</p>
-                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {mapNotice[k].map((id) => {
-                        const i = LEVELS.findIndex((l) => l.id === id)
-                        const locked = i > save.unlocked
-                        return (
-                          <button
-                            key={id}
-                            disabled={locked}
-                            className={`group relative flex items-center gap-2 border-2 bg-ink/50 px-2.5 py-2 text-left disabled:opacity-50 max-sm:gap-1.5 max-sm:px-1.5 ${tone} hover:bg-panel-2`}
-                            onClick={() => {
-                              ui()
-                              persist(ackMapNews)
-                              loadLevel(i)
-                            }}
-                          >
-                            <span className="text-[13px] font-bold tabular-nums opacity-80">{String(LEVELS[i].plate).padStart(2, '0')}</span>
-                            <span className="min-w-0 flex-1 truncate font-display text-[16px] leading-tight text-cream max-sm:text-[15px]" title={displayName(LEVELS[i])}>
-                              <span style={fitName(LEVELS[i].name)}>{LEVELS[i].name}</span>
-                            </span>
-                            <span className="text-[13px]">{locked ? '🔒' : '▶'}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ) : null,
-              )}
-              {/* yeni şehirle gelen yenilikler: eski oyuncu yeni modları da görsün */}
-              {releaseNotes.length > 0 && (
-                <div className="mb-3">
-                  <SectionTitle title={t('Bu Sürümde')} tone="var(--color-gold)" />
-                  <ul className="mt-2 grid gap-1.5">
-                    {releaseNotes.map(([head, body]) => (
-                      <li key={body} className="border-l-2 border-accent pl-2.5 text-[14px] leading-snug text-cream/85">
-                        <strong className="font-display text-cream">{t(head)}</strong> · {t(body)}
-                      </li>
-                    ))}
-                  </ul>
-                  <button className="pixel-btn mt-2 w-full justify-center text-[14px]" onClick={() => (ui(), persist(ackMapNews), setScreen('modes'))}>
-                    {t('Modlara Bak')}
-                  </button>
-                </div>
-              )}
-            </div>
-            <button className="pixel-btn primary mt-3 justify-center text-base" autoFocus onClick={() => (ui(), persist(ackMapNews))}>
-              {t('Tamam, Menüye Dön')}
-            </button>
-          </div>
-        </div>
+        <NewsSheet
+          news={mapNotice}
+          save={save}
+          hero={hero.id}
+          onClose={() => (ui(), persist(ackMapNews))}
+          onPlay={(i) => (ui(), persist(ackMapNews), loadLevel(i))}
+          onBook={(id) => (ui(), persist(ackMapNews), openBook(id))}
+          onGo={(to) => (ui(), persist(ackMapNews), (shopBackRef.current = 'title'), to === 'modes' || to === 'shop' ? setScreen(to) : openBook(to))}
+        />
       )}
 
       {screen === 'title' && !showNews && (
@@ -4002,7 +3821,7 @@ export default function Game() {
                   }).find((r) => r.id !== 'daily')?.id
             }
             music={save.music}
-            player={save.player ? { name: save.player.name, title: t(travelerTitle(titleFacts(save, today))) } : null}
+            player={save.player ? { name: save.player.name, title: t(travellerTitle(titleFacts(save, today))) } : null}
             hasProgress={save.unlocked > 0 || Object.keys(save.best).length > 0}
             onStart={startJourney}
             onCity={(i) => {
@@ -4286,18 +4105,18 @@ export default function Game() {
             {/* geniş ekranda: solda görevler ve ekran boyunun izin verdiği en büyük harita; sağdaki liste haritanın boyunda, kendi içinde kayar */}
             {/* dar ekranda görevler, harita ve liste tek bir alanda birlikte kayar (başlık yerinde kalır); kenarlar yumuşakça solar */}
             <div className="overlay-scroll fade-edges -mx-2 mt-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2 side:mx-0 side:mt-3 side:grid side:grid-cols-[auto_minmax(240px,1fr)] side:gap-5 side:overflow-visible side:px-0 side:pb-0 side:[mask-image:none] short:mt-2 short:gap-3">
-              <div className="min-w-0 wide:w-[min(calc((100dvh-260px)*2.08),calc(100vw-480px),1040px)] short:w-[min(calc((100dvh-120px)*2.08),calc(100vw-320px))]">
+              <div className="min-w-0 wide:w-[min(calc((100dvh-260px)*2.08),calc(100vw-480px),1040px)] short:w-[min(calc((100dvh-120px)*2.08),calc(100vw-372px))]">
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 side:mt-0 short:hidden">
                   {challenges.map(([title, ch, done]) => {
                     const i = LEVELS.findIndex((l) => l.id === ch.levelId)
                     return (
-                      <button key={title} className={`pixel-btn flex-col items-start gap-0.5 px-3 py-2 text-left ${done ? 'opacity-70' : ''}`} onClick={() => loadLevel(i)}>
+                      <button key={title} className={`city-quest pixel-btn flex-col items-start gap-0.5 px-3 py-2 text-left ${done ? 'opacity-70' : ''}`} style={{ ['--photo' as string]: `url(${cityThumb(LEVELS[i].id)})` }} onClick={() => loadLevel(i)}>
                         <span className="flex w-full items-center justify-between gap-2 text-[14px] font-semibold text-gold">
                           {title}
                           {done && <span className="text-teal">✓ {t('Tamam')}</span>}
                         </span>
-                        <span className="font-display text-base leading-tight">{displayName(LEVELS[i])}</span>
-                        <span className="text-[13px] leading-snug text-muted">{ch.kinds.map((k) => t(CHALLENGE_TEXT[k])).join(' · ')}</span>
+                        <span className="font-display text-base leading-tight">{LEVELS[i].name}</span>
+                        <span className="text-[13px] leading-snug text-cream/85">{ch.kinds.map((k) => t(CHALLENGE_TEXT[k])).join(' · ')}</span>
                       </button>
                     )
                   })}
@@ -4308,6 +4127,7 @@ export default function Game() {
                     unlocked={save.unlocked}
                     selected={levelIdx}
                     peek={cityPeek}
+                    match={(i) => cityMatches(LEVELS[i], i, { query: cityQuery, filter: cityFilter, unlocked: save.unlocked, best: save.best[LEVELS[i].id], rank: cityRanks[LEVELS[i].id], player: !!save.player })}
                     onSelect={(i) => loadLevel(i)}
                     detail={(i) => {
                       const l = LEVELS[i]

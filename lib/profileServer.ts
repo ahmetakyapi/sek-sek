@@ -7,7 +7,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm'
 import { medalFor } from '@/components/medal'
 import { LEVELS } from '@/game/levels'
 import { db } from '@/lib/db'
-import { emptyStats, istanbulDay, tournamentWeek, travelerTitle } from '@/lib/extras'
+import { emptyStats, istanbulDay, tournamentWeek, travellerTitle } from '@/lib/extras'
 import { findByName } from '@/lib/players'
 import { profileFromSave, showcase, type ProfileCity, type ProfileData } from '@/lib/profile'
 import { currentKeys, scoreCity } from '@/lib/scoreKey'
@@ -89,7 +89,7 @@ export async function loadProfile(name: string): Promise<ProfileData | null> {
   const list = Object.values(cities)
   const totals = { ...base.totals, keeps: Math.max(base.totals.keeps, list.reduce((a, c) => a + c.items, 0)), golds: list.filter((c) => c.medal === 'altin').length }
   const stats = save.stats ?? emptyStats()
-  const title = travelerTitle({ cities: list.length, totalCities: LEVELS.length, golds: totals.golds, keeps: totals.keeps, charms: totals.charms, bosses: totals.bosses, streak: base.streak, stats })
+  const title = travellerTitle({ cities: list.length, totalCities: LEVELS.length, golds: totals.golds, keeps: totals.keeps, charms: totals.charms, bosses: totals.bosses, streak: base.streak, stats })
   const recent = [...rows]
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .slice(0, 5)

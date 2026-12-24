@@ -6,6 +6,7 @@
  *   PORT=3000 (varsayılan), ONLY=ana-menu,=mola ad parçası veya tam eşleşme, SIZE=orta,dikey yalnız o boyutlar. --goster verilirse her hücrenin ekran görüntüsü klasöre yazılır. SCALE=2 ekran görüntüsünü iki kat keskin alır. SHARD=1/3 ekranların ilk üçte birini koşar (sonra 2/3, 3/3). NOW=2026-12-23T12:00:00+03:00 sayfanın saatini o ana kaydırır (tarih kapılı ekranlar).
  * REFLOW=1 her ekranı bir kez açıp seçilen boyutlara sırayla getirir. Dokunma ve yalnız telefondaki adımlar için ayrıca SIZE=dikey,yatay ile aç.
  * SHOT_SIZE=masaustu,dikey yalnız bu boyutlarda görüntü kaydeder.
+ * AUDIT_LANG=en oyunu İngilizce açar ve adım adlarını lib/ui.en.ts'ten çevirir (kayıtsız ilk açılış ekranları Türkçe kalır).
  * Üç noktayla kesilen yazılar (truncate, line-clamp) satırın sonunda "kesik" diye listelenir: hata sayılmaz, gözle bakılır.
  * Skor API'si yakalanır ve örnek satırlar döner (veritabanı gerekmez). Kayan hücre varsa çıkış kodu 1.
  */
@@ -47,8 +48,34 @@ const NOW = process.env.NOW ? Date.parse(process.env.NOW) : 0
 /** Bölge Kupası ayağı: koşan ayağı bitirir; kupa ekranı açıldıysa (bölgede beşten az ayak) bir şey yapmaz */
 const KUPA_LEG = `eval:document.querySelector('.kupa-win')||${FINISH.slice(5)}`
 // adım adı: düğmenin erişilebilir adının parçası; `^` ile başlayan ad yalnız baştan eşleşir ('^Defter': "Türkiye Defteri" kartına değil Yol Defteri'ne)
+/** AUDIT_LANG=en: oyun İngilizce açılır, Türkçe yazılmış adım adları sözlükten çevrilir (parça ad: onu içeren bütün metinlerin karşılığı) */
+const EN = process.env.AUDIT_LANG === 'en' ? JSON.parse(require('node:child_process').execSync(`npx tsx -e "import { UI_EN } from './lib/ui.en'; console.log(JSON.stringify(UI_EN))"`, { encoding: 'utf8', maxBuffer: 1 << 24 })) : null
+// Sözlük dışında, kendi kaynağında çift dilli duran adlar: Mağaza sekmeleri, eşya türleri ve hazır kombinler aynı dosyalardan okunur
+const EN_TAB = {}
+if (EN) {
+  const read = (f) => require('node:fs').readFileSync(f, 'utf8')
+  for (const [, tr, en] of read('components/Shop.tsx').matchAll(/\['([^']+)', '([^']+)'\]/g)) EN_TAB[tr] = en
+  for (const f of ['game/accessories.ts', 'game/looks.ts']) for (const [, tr, en] of read(f).matchAll(/\bname: '([^']+)', (?:nameEn|en): '([^']+)'/g)) EN_TAB[tr] ??= en
+  // ekranda iki parçadan kurulan ya da erişilebilir adı farklı düğmeler
+  Object.assign(EN, { 'Türkiye Defteri': `Türkiye ${EN.Defteri}`, Karakter: EN['Karakterini Seç'] })
+}
+/** `see:` ve `eval:` adımlarının içindeki tırnaklı oyun metni de çevrilir */
+const enQuoted = (st) => (EN ? st.replace(/"([^"]+)"/g, (all, k) => (EN[k] ? `"${EN[k]}"` : all)) : st)
+// çeviri düğmede simge (▶ ↻ ◉) ve {yer tutucu} olmadan aranır
+const rx = (s) => s.replace(/^[^\p{L}\p{N}{]+/u, '').split(/\{\w+\}/).map((x) => x.replace(/[.*+?^$()[\]{}|\\]/g, '\\$&')).join('.*')
+const enName = (n, tab) => {
+  const head = n.startsWith('^')
+  const key = head ? n.slice(1) : n
+  if (EN_TAB[key] && (tab || !EN[key])) return new RegExp('^' + rx(EN_TAB[key]), 'i')
+  const keys = Object.keys(EN)
+  const same = keys.filter((k) => k === key || k.replace(/^[^\p{L}\p{N}]+/u, '') === key)
+  const hits = (same.length ? same : keys.filter((k) => (head ? k.startsWith(key) : k.includes(key)))).map((k) => EN[k]).filter((v) => v.length < 60)
+  return new RegExp(`${head ? '^' : ''}(${[...hits, key].map(rx).join('|')})`, 'i')
+}
+const enPose = (st) => (EN && EN[st]) || st
 const nameOf = (st) => {
   const n = st.replace(/^tab:/, '').replace(/^[^\p{L}\p{N}^]+\s/u, '')
+  if (EN) return enName(n, st.startsWith('tab:'))
   return n.startsWith('^') ? new RegExp('^' + n.slice(1).replace(/[.*+?()[\]{}|\\$]/g, '\\$&')) : n
 }
 /** ekran adı → [kayıt, adımlar]. Adım: düğme adı · tab:ad · key:Tuş · wait:ms · eval:js */
@@ -261,7 +288,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
       // geliştirme rozeti sol alttaki düğmeyi örter ve tıklamayı yutar
       await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>nextjs-portal{display:none!important}</style>')))
       if (name !== 'dukkan-rehber') await ctx.addInitScript(() => localStorage.setItem('seksek:shopGuide', '1'))
-      if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
+      if (save) await ctx.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), EN ? { ...save, lang: 'en' } : save)
       // NOW=2026-12-23T12:00:00+03:00: sayfanın saati o ana kaydırılır (tarih kapılı ekranlar: Turnuva 2.0, net Günlük)
       if (NOW) await ctx.addInitScript((target) => {
         const R = Date
@@ -276,6 +303,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
       await page.route('**/api/players/**', (r) => r.fulfill({ status: 401, json: {} }))
       await page.route('**/api/players/profile**', (r) => r.fulfill({ json: { profile: PROFILE(new URL(r.request().url()).searchParams.get('name') || 'x') } }))
       let stepNote = ''
+      let at = ''
       let error = ''
       page.on('pageerror', (e) => { error = e.message.slice(0, 120) })
       try {
@@ -286,11 +314,12 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
         await page.evaluate(() => document.fonts.ready)
         await page.waitForTimeout(reflow ? 350 : 500)
         for (const st of steps) {
+          at = st
           if (st.startsWith('key:')) await page.keyboard.press(st.slice(4))
-          else if (st.startsWith('see:')) await page.locator(st.slice(4)).first().waitFor({ state: 'visible', timeout: STEP_MS })
+          else if (st.startsWith('see:')) await page.locator(enQuoted(st.slice(4))).first().waitFor({ state: 'visible', timeout: STEP_MS })
           else if (st.startsWith('type:')) await page.keyboard.type(st.slice(5))
           else if (st.startsWith('wait:')) await page.waitForTimeout(Number(st.slice(5)))
-          else if (st.startsWith('eval:')) await page.evaluate(st.slice(5))
+          else if (st.startsWith('eval:')) await page.evaluate(enQuoted(st.slice(5)))
           // opt: yalnız bazı boyutlarda olan adım (ör. geniş ekranda sekme yok, iki sütun yan yana): yoksa geçilir
           else if (st.startsWith('opt:')) {
             const s2 = st.slice(4)
@@ -301,16 +330,16 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
             // compact shop: sub-tabs sit behind a "▾" menu and the preview poses behind one cycling button
             if (!(await loc.isVisible().catch(() => false))) {
               const menu = page.locator('button[aria-haspopup="true"][aria-expanded="false"]:visible').first()
-              const cycle = page.locator(`button[title="${process.env.AUDIT_LANG === 'en' ? 'Preview Pose' : 'Önizleme Pozu'}"]:visible, button[title="Preview Pose"]:visible`).first()
+              const cycle = page.locator(`button[title="${EN ? 'Preview Pose' : 'Önizleme Pozu'}"]:visible`).first()
               if (await menu.isVisible().catch(() => false)) {
                 await menu.click({ timeout: STEP_MS })
-                const item = page.getByRole('button', { name: nameOf(st.replace(/^tab:/, '')) }).first()
+                const item = page.getByRole('button', { name: nameOf(st) }).first()
                 if (await item.isVisible().catch(() => false)) { await item.click({ timeout: STEP_MS }); await page.waitForTimeout(reflow ? 180 : 350); continue }
                 await page.keyboard.press('Escape')
               }
               if (await cycle.isVisible().catch(() => false)) {
-                for (let k = 0; k < 8 && (await cycle.textContent())?.trim() !== st; k++) await cycle.click({ timeout: STEP_MS })
-                if ((await cycle.textContent())?.trim() === st) { await page.waitForTimeout(reflow ? 180 : 350); continue }
+                for (let k = 0; k < 8 && (await cycle.textContent())?.trim() !== enPose(st); k++) await cycle.click({ timeout: STEP_MS })
+                if ((await cycle.textContent())?.trim() === enPose(st)) { await page.waitForTimeout(reflow ? 180 : 350); continue }
               }
             }
             await loc.click({ timeout: STEP_MS })
@@ -319,7 +348,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
         }
         await page.waitForTimeout(400)
       } catch (e) {
-        stepNote = ` (adım tamamlanamadı: ${String(e.message).split('\n')[0].slice(0, 60)})`
+        stepNote = ` (adım tamamlanamadı: ${at.slice(0, 40)} · ${String(e.message).split('\n')[0].slice(0, 60)})`
       }
       for (const [size, [width, height]] of group) {
         let note = stepNote
@@ -352,6 +381,11 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
               if (clipped) continue
               if (r.right > pr.right + 2 || r.left < pr.left - 2) bad.push((el.textContent || el.tagName).trim().slice(0, 24))
             }
+          }
+          // dikey kayan alanın içi eninden geniş: sağdaki kart kesilir (yatay kayması istenen şeritlerin boyu taşmaz)
+          for (const el of document.querySelectorAll('.pixel-panel, .pixel-panel *')) {
+            if (el.clientHeight < 120 || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue
+            if (el.scrollHeight > el.clientHeight + 2 && el.scrollWidth > el.clientWidth + 3) bad.push(`yana kayan: ${(el.textContent || '').trim().slice(0, 20)}`)
           }
           // ezilen kutu: içi kendinden uzun, taşan yazı alttaki kutunun üstüne biner
           for (const el of document.querySelectorAll('.pixel-panel .mode-tile')) {

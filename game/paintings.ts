@@ -58,6 +58,8 @@ export function loadArt(name: string): Painting | null {
 /** Ağır kırpma ve renklendirme yalnızca boyut veya resim değişince yapılır. */
 /** manzara ile zeminin ayrımı: renk uzaklığı bunun altındaysa pus güçlenir (0..441, RGB uzaklığı) */
 const SEPARATE = 150
+/** manzaranın zemin hizasındaki koyu örtüsü (r, g, b, saydamlık) */
+const GROUND_VEIL = [40, 35, 52, 0.28] as const
 
 /**
  * Hava perspektifi (14 Aralık 2026, kullanıcı: arka plan göz yoruyor, zemin ve engellerle aynı renkte): manzara biraz
@@ -69,11 +71,18 @@ export function backdropHaze(avg: readonly [number, number, number], tile: reado
   const dist = Math.hypot(avg[0] - tile[0], avg[1] - tile[1], avg[2] - tile[2])
   const near = Math.max(0, Math.min(1, 1 - dist / SEPARATE))
   const warmTile = tile[0] + tile[1] * 0.3 > tile[2] * 1.45
-  return {
-    fade: 0.36 + 0.16 * near,
-    air: 0.2 + 0.12 * near,
-    tint: (warmTile ? [184, 198, 228] : [236, 222, 196]) as [number, number, number],
-  }
+  // renk yetmez, ışık da ayrılır (24 Aralık 2026: Denizli'de beyaz taş beyaz travertene karışıyordu): pus koyulur ya da açılır,
+  // hangisi manzarayı taştan daha uzağa düşürüyorsa o
+  const fade = 0.36 + 0.16 * near, air = 0.2 + 0.12 * near
+  const gray = avg[0] * 0.3 + avg[1] * 0.59 + avg[2] * 0.11
+  const base = warmTile ? [184, 198, 228] : [236, 222, 196]
+  // pusun üstüne zemin hizasında koyu örtü de biner (GROUND_VEIL): ayrım onunla birlikte ölçülür
+  const [vr, vg, vb, va] = GROUND_VEIL
+  const veil = [vr, vg, vb]
+  const gap = (tint: number[]) => Math.hypot(...tint.map((v, i) => ((avg[i] + (gray - avg[i]) * fade) * (1 - air) + v * air) * (1 - va) + veil[i] * va - tile[i]))
+  const tints = [0.45, 1, 1.12].map((k) => base.map((v) => Math.min(255, Math.round(v * (1 + (k - 1) * near)))))
+  const tint = tints.reduce((best, next) => (gap(next) > gap(best) ? next : best))
+  return { fade, air, tint: tint as [number, number, number] }
 }
 
 const hexRgb = (h: string): [number, number, number] => {

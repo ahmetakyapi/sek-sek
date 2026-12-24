@@ -1,5 +1,5 @@
 /**
- * Şehri ekranda baştan sona oynar: çözücünün önbellekteki yolunu (verify-levels / verify-enemies bulur) gerçek oyun döngüsünde,
+ * Şehri ekranda baştan sona oynar: çözücünün yolunu (verify-enemies'in önbelleğinden; yoksa kendisi çözer ve saklar) gerçek oyun döngüsünde,
  * gerçek kamera ve arayüzle tekrar oynatır, düzenli aralıkla kare alıp numaralı föylere dizer. "Oyuncu bu anda ne yapacağını görüyor mu?"
  * sorusu tek tek yerlere bakarak değil bu föylerle puanlanır (.claude/skills/ekran-turu, "Oyna ve puanla").
  *
@@ -8,13 +8,13 @@
  * --ara: iki kare arası oyun süresi (sn). Yolcu ölmez (düşman ve ok görünür ama vurmaz); yoldan sapan yolcu kayıttaki yerine çekilir.
  */
 import { createRequire } from 'node:module'
-import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ALL_LEVELS, WORLD_BOOKS } from '../game/levels'
 import { World, restore, snapshot } from '../game/sim'
 import { T, type Input } from '../game/types'
-import { holdPlates, runMacro, type Macro } from './solver'
+import { holdPlates, runMacro, solve, type Macro } from './solver'
 
 const require = createRequire(join(process.cwd(), 'scripts/'))
 const args = process.argv.slice(2)
@@ -32,8 +32,22 @@ function record() {
   const level = ALL_LEVELS.find((l) => l.id === id)
   if (!level) throw new Error(`şehir yok: ${id}`)
   const dir = join(tmpdir(), 'seksek-yol')
-  for (const f of readdirSync(dir).filter((n) => n.startsWith(`${id}-full-`))) {
-    const path = JSON.parse(readFileSync(join(dir, f), 'utf8')) as Macro[]
+  mkdirSync(dir, { recursive: true })
+  const cached = readdirSync(dir).filter((n) => n.startsWith(`${id}-full-`) && n.endsWith('.json')).map((f) => () => {
+    // yarım yazılmış yol dosyası: yok sayılır, sıradaki yola ya da çözücüye geçilir
+    try { return JSON.parse(readFileSync(join(dir, f), 'utf8')) as Macro[] | null } catch { return null }
+  })
+  const fresh = () => {
+    const r = solve(level, { exitOnly: true, budget: 12000, trace: true })
+    if (!r.won) throw new Error(`${id}: çözücü bu haritada çıkışa yol bulamadı`)
+    const file = join(dir, `${id}-full-oyna.json`)
+    writeFileSync(`${file}.${process.pid}`, JSON.stringify(r.path))
+    renameSync(`${file}.${process.pid}`, file)
+    return r.path
+  }
+  for (const read of [...cached, fresh]) {
+    const path = read()
+    if (!path) continue
     const w = new World(level)
     w.enemies.length = 0
     w.turrets.length = 0
@@ -55,7 +69,7 @@ function record() {
     }
     if (w.complete) return { inputs, at }
   }
-  throw new Error(`${id}: bu haritanın çözülmüş yolu önbellekte yok; önce verify-enemies ya da verify-levels koş`)
+  throw new Error(`${id}: bulunan yol yeniden oynatılınca çıkışa varmadı`)
 }
 
 async function main() {

@@ -5,7 +5,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LEVELS } from '@/game/levels'
 import { useLang, useT } from '@/lib/i18n'
 import type { Save } from '@/lib/storage'
-import { textWidth } from './mapView'
+import { STAR, textWidth } from './mapView'
+import { medalFor } from './medal'
 import styles from './Atlas.module.css'
 
 type Box = { x0: number; y0: number; x1: number; y1: number }
@@ -140,8 +141,8 @@ function makeGeo(stretch: number, lon0: number, kx: number) {
 type Geo = ReturnType<typeof makeGeo>
 
 const SEAS = {
-  tr: { black: 'Karadeniz', aegean: 'Ege', med: 'Akdeniz', marmara: 'Marmara', locked: 'Kilitli', done: 'Tamamlandı', route: 'Yolculuk Rotası', next: 'Sıradaki', finished: 'Bitti' },
-  en: { black: 'Black Sea', aegean: 'Aegean', med: 'Mediterranean', marmara: 'Marmara', locked: 'Locked', done: 'Completed', route: 'Journey Route', next: 'Next', finished: 'Done' },
+  tr: { black: 'Karadeniz', aegean: 'Ege', med: 'Akdeniz', marmara: 'Marmara', locked: 'Kilitli', done: 'Tamamlandı', route: 'Yolculuk Rotası', next: 'Sıradaki', finished: 'Bitti', full: 'Eksiksiz' },
+  en: { black: 'Black Sea', aegean: 'Aegean', med: 'Mediterranean', marmara: 'Marmara', locked: 'Locked', done: 'Completed', route: 'Journey Route', next: 'Next', finished: 'Done', full: 'Complete' },
 }
 
 // Etiketi her ölçüde öncelikli bölgesel duraklar. Haritadaki öbür illerin adları odağa ve rotaya göre açılır.
@@ -236,7 +237,7 @@ const NARROW = makeGeo(1.16, 25.3, 32.2)
  * `detail` verilirse şehrin üstüne gelince (ya da klavyeyle odaklanınca) haritanın üstünde süzülen kart açılır: kartın
  * içini çağıran doldurur (rekor, madalya, sıra). Üstüne gelinen şehrin geliş ve gidiş yolu da seçili şehirdeki gibi öne çıkar.
  */
-export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, peek = null }: { unlocked: number; selected: number; best?: Save['best']; onSelect?: (i: number) => void; detail?: (i: number) => React.ReactNode; /** dışarıdan öne çıkarılan şehir (listede üstüne gelinen): yolları ve düğümü vurgulanır, kart açılmaz */ peek?: number | null }) {
+export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, peek = null, match }: { unlocked: number; selected: number; best?: Save['best']; onSelect?: (i: number) => void; detail?: (i: number) => React.ReactNode; /** dışarıdan öne çıkarılan şehir (listede üstüne gelinen): yolları ve düğümü vurgulanır, kart açılmaz */ peek?: number | null; /** liste süzgeci: uymayan durak solar */ match?: (i: number) => boolean }) {
   const lang = useLang()
   const t = useT()
   const words = SEAS[lang]
@@ -254,6 +255,12 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
   const focus = hover ?? peek ?? marker
   // Son il açıldıktan sonra da unlocked son sırada kalır. Bitirme kaydını ayrıca denetle.
   const doneAt = (i: number) => !!onSelect && i <= unlocked && (best ? !!best[LEVELS[i].id] : i < unlocked)
+
+  /** altın madalya ve üç hatıra: bu şehirde yapılacak iş kalmadı */
+  const fullAt = (i: number) => {
+    const b = best?.[LEVELS[i].id]
+    return doneAt(i) && !!b && !b.stale && b.items.every(Boolean) && medalFor(LEVELS[i], b.timeMs) === 'altin'
+  }
 
   useEffect(() => {
     const el = wrap.current
@@ -291,7 +298,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
     const rose = compact ? { x: X(26.2), y: Y(36.05), r: 17 } : { x: X(39.9), y: Y(42.33), r: 15 }
     const roseBox: Box = { x0: rose.x - rose.r - 3, y0: rose.y - rose.r - 3, x1: rose.x + rose.r + 3, y1: rose.y + rose.r + 3 }
     const fixed = [...seas.map((s) => s.box), roseBox]
-    if (legend) fixed.push({ x0: 0, y0: H - 4.2 * r, x1: 22 * r, y1: H })
+    if (legend) fixed.push({ x0: 0, y0: H - 4.2 * r, x1: 28 * r, y1: H })
     const labels = placeLabels(geo, fs, r, fixed, unlocked, active, compact)
     const tag = labels.find(([index]) => index === active)?.[1]
     const visible = (b: Box) => !tag || b.x1 < tag.x - tag.w / 2 || b.x0 > tag.x + tag.w / 2 || b.y1 < tag.y - fs * 1.15 || b.y0 > tag.y + fs * .5
@@ -435,6 +442,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
           const on = i === marker
           const lit = focus === i
           const done = doneAt(i)
+          const full = fullAt(i)
           const next = !!onSelect && i === unlocked && !done
           // Komşu iller yoğun olduğundan, kilit simgesi seçilen veya işaret edilen durakta büyür.
           const muted = locked && !on && !lit
@@ -450,7 +458,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
                 cx={x}
                 cy={y}
                 r={rr}
-                fill={locked ? 'var(--tm-paper)' : done ? 'var(--tm-route)' : 'var(--tm-gold)'}
+                fill={locked ? 'var(--tm-paper)' : full ? 'var(--tm-ink)' : done ? 'var(--tm-done)' : 'var(--tm-gold)'}
                 stroke={locked ? 'var(--tm-lock)' : 'var(--tm-ink)'}
                 strokeWidth={ink * (muted ? .9 : 1.2)}
                 opacity={muted ? .92 : 1}
@@ -463,6 +471,8 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
                   <path d="M-2.8 -1v-2.2a2.8 2.8 0 0 1 5.6 0V-1" fill="none" stroke="var(--tm-ink)" strokeWidth="2" />
                   <rect x="-4.2" y="-1" width="8.4" height="6.2" rx="1" fill="var(--tm-ink)" />
                 </g>
+              ) : full ? (
+                <path d={STAR} transform={`translate(${x} ${y}) scale(${rr / 11})`} fill="var(--tm-gold)" />
               ) : compact || rr < 7.7 * u ? (
                 done ? (
                   <path d={`M${x - rr * 0.48} ${y + rr * 0.02}l${rr * 0.34} ${rr * 0.36}l${rr * 0.62} ${-rr * 0.74}`} fill="none" stroke="var(--tm-paper)" strokeWidth={Math.min(ink * 1.35, rr * .38)} strokeLinecap="round" strokeLinejoin="round" />
@@ -487,6 +497,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
             <g
               key={l.id}
               className="tm-node"
+              opacity={match && !match(i) && !on && !lit ? 0.32 : undefined}
               role="button"
               tabIndex={i === (active > last ? last : active) ? 0 : -1}
               data-city-index={i}
@@ -530,16 +541,18 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
         {/* lejant: bitti · sıradaki · kilitli (yalnız seçilebilir haritada) */}
         {legend && (
           <g transform={`translate(${12 * u + r * 1.1} ${H - 17 * u})`} fontSize={r * 1.1} style={{ fontFamily: 'var(--font-mono)' }}>
-            <rect x={-r * 1.1} y={-r * 1.9} width={r * 19.5} height={r * 2.9} rx={6 * u} fill="var(--tm-paper)" stroke="var(--tm-ink)" strokeWidth={ink * 0.7} opacity="0.92" />
+            <rect x={-r * 1.1} y={-r * 1.9} width={r * 25.4} height={r * 2.9} rx={6 * u} fill="var(--tm-paper)" stroke="var(--tm-ink)" strokeWidth={ink * 0.7} opacity="0.92" />
             {(
               [
-                [words.finished, 'var(--tm-route)', false],
+                [words.finished, 'var(--tm-done)', false],
+                [words.full, 'var(--tm-ink)', false],
                 [words.next, 'var(--tm-gold)', false],
                 [words.locked, 'var(--tm-paper)', true],
               ] as const
             ).map(([w, fill, locked], k) => (
               <g key={w} transform={`translate(${k * r * 6.3} ${-r * 0.45})`}>
                 <circle r={r * 0.55} fill={fill} stroke={locked ? 'var(--tm-lock)' : 'var(--tm-ink)'} strokeWidth={ink} />
+                {w === words.full && <path d={STAR} transform={`scale(${r * 0.04})`} fill="var(--tm-gold)" />}
                 {locked && <circle r={r * 0.21} fill="var(--tm-lock)" opacity=".75" />}
                 <text x={r * 0.95} y={r * 0.38} fill="var(--tm-ink)" fontWeight="600">
                   {w}

@@ -210,6 +210,10 @@
   font-weight: 700;
 }
 .details span + span { color: var(--color-gold); }
+.filters { display: grid; grid-template-columns: repeat(4, auto); flex-shrink: 0; gap: 6px; }
+.filters button { padding-inline: 6px; white-space: nowrap; }
+.filters small { margin-left: 2px; font-size: 11px; font-variant-numeric: tabular-nums; opacity: .8; }
+.empty { padding: 14px; color: var(--color-muted); text-align: center; border: 1px dashed var(--color-line); border-radius: 12px; }
 .list {
   position: relative;
   display: grid;
@@ -270,6 +274,8 @@
     gap: 10px;
   }
   .note:global(.eu-note) { display: none; }
+  .filters button { font-size: 12px; }
+  .filters small { display: none; }
   .book .list { grid-template-columns: repeat(auto-fit,minmax(min(244px,100%),1fr)); padding-right: 0; }
   .list :global(.eu-card) { gap: 9px; }
   .header { margin-bottom: 10px; gap: 8px; }
@@ -297,6 +303,7 @@
   .book[data-portrait] .layout[data-map=true] { grid-template-columns: minmax(0,.86fr) minmax(0,1fr); }
   .header { margin-bottom: 8px; }
   .header h2 { font-size: 20px; }
+  .filters { display: none; }
   .book .list :global(.eu-card) > span:first-child { width: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {

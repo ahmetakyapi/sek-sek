@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
-import { ItemIcon } from '@/components/HudBits'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { displayName, fitName } from '@/components/ui'
 import { FIRST_BOOK, LEVELS } from '@/game/levels'
+import { cityThumb } from '@/game/paintings'
 import { useT } from '@/lib/i18n'
 import { recentCities } from '@/lib/recentCities'
 import { formatTime } from '@/lib/storage'
@@ -72,6 +72,13 @@ export function CityPicker({
 
   const ok = (i: number) => isOpen(i) && (fits ? fits(i) : true)
   const enabled = shown.filter(({ i }) => ok(i))
+
+  // seçili şehir listenin ortasında açılır: seçim yukarıda ya da aşağıda kaybolmaz
+  useEffect(() => {
+    const list = listRef.current
+    const el = list?.querySelector<HTMLElement>('[aria-selected=true]')
+    if (list && el) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - el.offsetHeight) / 2
+  }, [])
 
   const move = (k: number) => {
     if (!enabled.length) return
@@ -156,14 +163,13 @@ export function CityPicker({
                     aria-selected={sel}
                     disabled={!open || !fit}
                     onClick={() => onChange(i)}
-                    className={`flex w-full min-w-0 items-center gap-2 border-2 px-1.5 py-1 text-left transition-colors disabled:cursor-not-allowed ${open && fit ? '' : 'opacity-40'} ${sel ? 'border-[var(--tone)] bg-[var(--tone)]/15' : 'border-line bg-ink/40 enabled:hover:bg-panel-2'}`}
+                    className={`city-pick flex w-full min-w-0 items-center gap-2 border-2 py-1 pl-2.5 pr-2 text-left disabled:cursor-not-allowed ${open && fit ? '' : 'opacity-45 grayscale'} ${sel ? 'border-[var(--tone)]' : 'border-line enabled:hover:border-accent-2'}`}
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#221f4a] max-[440px]:hidden">
-                      <ItemIcon city={l.city} taken={open} size={18} />
-                    </span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={cityThumb(l.id)} alt="" loading="lazy" decoding="async" />
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="flex items-center gap-1">
-                        <span className="text-[11px] font-bold tabular-nums tracking-[0.1em] text-muted">{String(l.plate).padStart(2, '0')}</span>
+                        <span className="text-[11px] font-bold tabular-nums tracking-[0.1em] text-cream/85">{String(l.plate).padStart(2, '0')}</span>
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: DIFF_COLOR[l.difficulty] }} title={t(l.difficulty)} aria-label={t(l.difficulty)} />
                       </span>
                       <span className="block truncate text-[14px] font-semibold text-cream" title={displayName(l)}>

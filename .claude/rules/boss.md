@@ -171,6 +171,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   (rastgele değil). Adın üstünde etiket (`memoBadge`): İlk Karşılaşma · 3. Deneme · Rövanş · 2 Galibiyet · 4. Karşılaşma.
   Yalnız söz: süre ve temas değişmez. Kanıt `tests/bossMemory.test.ts`.
 - **Hamle kartı (21 Aralık 2026).** Her hamle ilk kez başladığında (işaret anında) oyuncuya bir kez `game/tips.ts` `BOSS_TIPS` kartı çıkar: hamlenin adı ve güvenli cevabı (kalkanda "uzak uçta yanan plakaya bas", yürüyüşte "üstlerinden atla"). Tabela (`taunt`), koç ve kart aynı kuralı söyler; hamleyi değiştirirsen kartı da güncelle.
+- Ad etiketi "İşareti Gör" kartlarının altına girmez: kartların gerçek alt kenarı `renderer.coachBottom` ile çizime gelir, boss oraya değiyorsa etiket altına iner.
 - Zorluk üç şeyle ayarlanır: `speed`, `hp` ve **kademe** (`tier`; şehrin etiketine uyar, test bekler). Can artırmak boss'u
   zorlaştırmaz, yalnız uzatır: zorluk kademeden gelir. Kademe 1 (Kolay) hareketleri yalın oynar ve her yaştan
   oyuncu içindir (izi `tests/boss.test.ts` içinde sabitlenmiştir). 16 Kasım 2026'dan beri kademe 1 yalnız Kolay şehirlerde;

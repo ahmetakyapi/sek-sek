@@ -52,9 +52,9 @@ export function TotalsGrid({ data, className = '' }: { data: ProfileData; classN
   const done = Object.keys(data.cities).length
   /** kısa ad: dikey telefonda üç sütunluk tek satırda uzun ad sığmaz (globals.css `.pf-tot-short`) */
   const totals: [string, string, string, number, number][] = [
-    ['▣', t('Şehir'), t('Şehir'), done, n],
+    ['▣', t('Şehir{ek}', { ek: '' }), t('Şehir{ek}', { ek: '' }), done, n],
     ['✦', t('Hatıra'), t('Hatıra'), data.totals.keeps, n * 3],
-    ['✉', t('Gizli Pul'), t('Pul'), data.totals.stamps, n],
+    ['✉', t('Gizli Pul'), t('Pul{ek}', { ek: '' }), data.totals.stamps, n],
     ['◉', t('Nazar Boncuğu'), t('Nazar'), data.totals.charms, n],
     ['♛', t('Boss'), t('Boss'), data.totals.bosses, n],
     ['★', t('Altın Madalya'), t('Altın'), data.totals.golds, n],
@@ -139,7 +139,7 @@ function CityRow({ c }: { c: ProfileCity }) {
             <span className="min-w-0 break-words text-[14px] font-semibold leading-tight text-cream">{localize(l, lang).name}</span>
             {c.full && (
               <span className="pf-tag" title={t('Üç hatıra, pul ve nazar aynı koşuda')}>
-                %100
+                {t('%100')}
               </span>
             )}
           </span>
@@ -249,7 +249,7 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
   const filters: [Filter, string][] = [
     ['hepsi', t('Hepsi')],
     ['altin', t('Altın')],
-    ['tam', '%100'],
+    ['tam', t('%100')],
     ['eksik', t('Eksik')],
   ]
   const sorts: [Sort, string][] = [['plaka', t('Plaka No')], ['sure', t('Süre')], ...(ranked ? ([['sira', t('Sıra')]] as [Sort, string][]) : [])]

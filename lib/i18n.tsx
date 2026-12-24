@@ -46,11 +46,21 @@ export function LangProvider({ value, children }: { value: Lang; children: React
 }
 export const useLang = () => useContext(LangCtx)
 
+/** İngilizcede sayı 1 iken tekil yazılan adlar ("1 keepsake"); Türkçede ad zaten tekildir */
+const PLURAL = /(^|[^/.,\d])1 (falls|pieces|keepsakes|bosses|travellers|points|courses|tiles|sections|seconds|legs|columns|warnings|stamps|stages|scores|runs|regions|records|questions|pages|lives|items|days|coins|charms|challenges|beads|cities|enemies|seals|more seals)\b/gi
+const ONE: Record<string, string> = { cities: 'city', enemies: 'enemy', bosses: 'boss', lives: 'life' }
+
 /** Türkçe metni anahtar olarak kullanır: sözlükte yoksa Türkçesi görünür. {ad} yer tutucularını doldurur. */
 export function makeT(lang: Lang) {
   return (s: string, vars?: Record<string, string | number>) => {
     let out = lang === 'en' ? (english()?.ui[s] ?? s) : s
-    if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v))
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v))
+      if (lang === 'en') out = out.replace(PLURAL, (_, before: string, word: string) => {
+        const one = ONE[word.toLowerCase()] ?? word.slice(0, -1)
+        return `${before}1 ${word[0]}${one.slice(1)}`
+      })
+    }
     return out
   }
 }

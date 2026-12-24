@@ -90,13 +90,18 @@ Denetimler küçük ve aynı boyda (6 Aralık 2026, kullanıcı: "bazı butonlar
 
 Değişti (19 Aralık 2026): Yolcular oyunun kendi portresiyle (`Portrait`) görünür: ad, rol, tek cümle (`lib/travellerLines.ts`), kilitliyse nasıl açıldığı; yapay zekâ resmi Hakkında kartlarında kullanılmaz (webp dosyaları duruyor, "Karakter Çizimi" açılınca görünür). Sözlük kategori süzgeçli (Hareket, Bulmaca, Tehlike, Araç, İşaret), terim başına simge ve tek cümle, ayrıntı basınca açılır. Hikâye bölümleri, şehir kartları ve yurt dışı defterleri katlanır; Künye üç satır. Uzun metin sekmeye geri gelmez, katlanan ayrıntıya gider.
 
+**Harita renkleri** (24 Aralık 2026): biten durak yeşil (`--tm-done`, listedeki onayla aynı), sıradaki altın, eksiksiz (altın madalya + üç hatıra)
+mürekkep üstünde altın yıldız (`mapView.ts` `STAR`), rota kiremit. Kırmızı durak hata gibi okunuyordu. Defter haritasında yalnız son iki etap çizilir. Dünya
+defterlerinde de süzgeç var (`cityMatches`); süzgece uymayan durak haritada solar. Şehir resimli satır: `.city-quest`, `.city-pick` (listede `<img loading="lazy">`).
+
 **Şehir seçici.** `components/CityPicker.tsx` ortak: arama (ad / plaka, Türkçe harf farkı yok sayılır), zorluk süzgeci, defter sekmesi, son oynananlar
 (`lib/recentCities.ts`, yalnız bu tarayıcıda), rekor rozeti, kilitli ve uymayan şehir soluk, ok tuşlarıyla gezinme. Kurallı Koşu / Sinir Bozucu /
 Kovalamaca (`RuleSetup`) ve Düello kullanır; yeni kurulum ekranı şehir seçecekse `<select>` değil bunu kullan. Modlar'da "Devam Et" şeridi son açılan modu
 hatırlar (`rememberMode`).
 
-**Sürüm notu.** Yeni şehirle gelen yenilikler `Game.tsx` RELEASE_NOTES[şehir]: o şehir "Yolda Neler Değişti" notunda yeni
-görünürken "Bu Sürümde" listesi ve "Modlara Bak" düğmesi çıkar. Yeni şehirle birlikte yeni mod geliyorsa buraya yaz. Başlık ve gövdenin İngilizcesi `lib/ui.en.ts`'e (anahtar Türkçe metin) yazılır.
+**Sürüm notu.** "Yolda Neler Değişti" `components/NewsSheet.tsx`: sekmeli (Yenilikler, defter defter yeni şehirler, Yenilenen), şehirler resimli kart ve
+karttan doğrudan oynanır (24 Aralık 2026, kullanıcı: "daha görsel ve işlevsel"; düz isim kutusu listesi geri gelmez). Yenilikler `lib/releaseNotes.ts`
+RELEASE_NOTES[şehir]: `[başlık, gövde, resim?, yer?]`; resim `public/resimler/yenilik/<ad>.webp`, oyunun içinden 640×300 kare. En yeni sürüm kart, eskileri satır. Yeni şehirle birlikte yeni mod geliyorsa buraya yaz. Başlık ve gövdenin İngilizcesi `lib/ui.en.ts`'e (anahtar Türkçe metin) yazılır.
 
 **Ayarlar ve erişilebilirlik.** Efekt ve müzik ses düzeyi (`sfxVol`, `musicVol`), Ekran Sarsıntısı (`shake`; tanımsızsa
 kapalı: 25 Kasım 2026 kullanıcı kararı, göz yormasın; çizimde `renderer.shakeScale`), Ara Süreler (`splits`; rekor koşunun bayrak

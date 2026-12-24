@@ -2,9 +2,10 @@
 
 import { cityThumb } from '@/game/paintings'
 import { BookTerrain } from './AtlasArt'
+import { flushSync } from 'react-dom'
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { BOOK_CLASS, BOOK_MAPS, legD, routeD, type BookMap } from '@/components/bookMaps'
-import { MAX_ZOOM, clampView, fitView, placeLabels, textWidth, zoomView, type Pt, type View } from '@/components/mapView'
+import { STAR, MAX_ZOOM, clampView, fitView, placeLabels, textWidth, zoomView, type Pt, type View } from '@/components/mapView'
 import { ItemIcon } from '@/components/HudBits'
 import { medalFor } from '@/components/medal'
 import { PostcardButton } from '@/components/Postcard'
@@ -12,8 +13,9 @@ import { MedalBadge, Overlay, ic } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, bookOpen, type BookPlace, type WorldBook } from '@/game/levels'
 import type { BookId } from '@/game/types'
+import { CITY_FILTERS, cityMatches, type CityFilter } from '@/lib/cityFilter'
 import { localize, useLang, useT } from '@/lib/i18n'
-import { formatTime, type Save } from '@/lib/storage'
+import { formatTime, type Best, type Save } from '@/lib/storage'
 import styles from './Atlas.module.css'
 
 type State = 'done' | 'open' | 'locked' | 'soon'
@@ -195,6 +197,7 @@ type PlanCity = {
   p: BookPlace
   i: number
   raw: WorldBook['levels'][number] | undefined
+  best?: Best
   state: State
   previous?: BookPlace
 }
@@ -269,6 +272,17 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
     return () => media.removeEventListener('change', sync)
   }, [])
   const [focus, setFocus] = useState<string | null>(null)
+  const [chosen, setFilter] = useState<CityFilter>('all')
+  // yatay telefonda süzgeç düğmelerine yer yok: orada süzgeç de uygulanmaz
+  const [short, setShort] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia('(max-height: 500px)')
+    const sync = () => setShort(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
+  const filter = short ? 'all' : chosen
   const listRef = useRef<HTMLOListElement>(null)
 
   const plan = useMemo<PlanCity[]>(
@@ -276,10 +290,12 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
       bookPlan.map((p, i) => {
         const raw = levels.find((l) => l.id === p.id)
         const state: State = !raw ? 'soon' : save.best[raw.id] ? 'done' : bookOpen(p.id, save.best) ? 'open' : 'locked'
-        return { p, i, raw, state, previous: bookPlan[i - 1] }
+        return { p, i, raw, best: raw && save.best[raw.id], state, previous: bookPlan[i - 1] }
       }),
     [bookPlan, levels, save.best],
   )
+  const match = (c: PlanCity) => (c.raw ? cityMatches(c.raw, c.state === 'locked' ? 1 : 0, { query: '', filter, unlocked: 0, best: c.best, player: false }) : filter === 'all')
+  const listed = plan.filter(match)
   const reach = plan.findIndex((c) => c.state !== 'done')
   const upcoming = plan.filter((c) => c.state === 'soon').length
   const start = plan[Math.max(0, reach)]?.p.id
@@ -294,6 +310,9 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
   const sel = plan.find((c) => c.p.id === shown)
   const pick = (id: string) => {
     setFocus(id)
+    // süzgeçte olmayan (soluk) durağın kartı listede yoktur: süzgeç kalkar, kart görünür
+    const c = plan.find((x) => x.p.id === id)
+    if (c && !match(c)) flushSync(() => setFilter('all'))
     const el = listRef.current?.querySelector<HTMLElement>(`[data-city="${id}"]`)
     if (el && listRef.current) {
       const list = listRef.current
@@ -330,7 +349,7 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
           {map && (
             <div className={styles.frame}>
               <figure className={`eu-map ${styles.map}`} style={{ aspectRatio: `${map.w} / ${map.h}` }}>
-                <RouteMap key={book.id} map={map} plan={plan} reach={reach} focus={shown} still={still} lng={lng} Vehicle={look.Vehicle} label={t('{book} rotası', { book: t(book.name) })} onPick={pick} onHover={setFocus} />
+                <RouteMap key={book.id} map={map} plan={plan} reach={reach} focus={shown} still={still} lng={lng} Vehicle={look.Vehicle} label={t('{book} rotası', { book: t(book.name) })} match={match} onPick={pick} onHover={setFocus} />
               </figure>
               {!portrait && note}
             </div>
@@ -339,8 +358,19 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
           {/* Dikey harita yanında şehir kartlarının üstüne, yatay haritada altına not düşülür. */}
           <div className={styles.stack}>
             {portrait && note}
-            <ol ref={listRef} className={`${styles.list} stagger overlay-scroll`}>
-              {plan.map(({ p, i, raw, state, previous }) => {
+            <div className={styles.filters} role="group" aria-label={t('Süzgeç')}>
+              {CITY_FILTERS.map(([k, label]) => {
+                const n = plan.filter((c) => c.raw && cityMatches(c.raw, c.state === 'locked' ? 1 : 0, { query: '', filter: k, unlocked: 0, best: c.best, player: false })).length
+                return (
+                  <button key={k} type="button" className="mode-filter" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+                    {t(label)} <small>{n}</small>
+                  </button>
+                )
+              })}
+            </div>
+            {listed.length === 0 && <p className={styles.empty}>{t('Burada eksik yok, aferin!')}</p>}
+            <ol ref={listRef} className={`${styles.list} stagger overlay-scroll`} style={filter === 'all' ? undefined : { gridAutoRows: 'auto' }}>
+              {listed.map(({ p, i, raw, state, previous }) => {
                 const lv = raw ? localize(raw, lng) : null
                 const best = raw ? save.best[raw.id] : undefined
                 const medal = raw && best && !best.stale ? medalFor(raw, best.timeMs) : null
@@ -554,9 +584,12 @@ function useMapView(pts: Pt[], map: BookMap, still: boolean) {
   return { box, view, zoom, u: view.w / pw, compact: pw < 400, zoomTo, centre, dragged }
 }
 
+/** altın madalya ve üç hatıra: yapılacak iş kalmadı */
+const full = ({ raw, best }: PlanCity) => !!raw && !!best && !best.stale && best.items.every(Boolean) && medalFor(raw, best.timeMs) === 'altin'
+
 /** Sıradaki şehirden sonra gösterilen bacak ve geride belirgin kalan etap sayısı: bütün rota haritayı ağ gibi örtmesin. */
 const AHEAD = 2
-const BEHIND = 4
+const BEHIND = 2
 
 /** Deniz, kara, defter süsleri, rota, taşıt ve şehirler. */
 function RouteMap({
@@ -568,6 +601,7 @@ function RouteMap({
   lng,
   Vehicle,
   label,
+  match,
   onPick,
   onHover,
 }: {
@@ -580,6 +614,8 @@ function RouteMap({
   lng: 'tr' | 'en'
   Vehicle: () => React.ReactNode
   label: string
+  /** liste süzgeci: uymayan durak solar */
+  match: (c: PlanCity) => boolean
   onPick: (id: string) => void
   onHover: (id: string) => void
 }) {
@@ -690,14 +726,13 @@ function RouteMap({
             {t(text)}
           </text>
         ))}
-        {/* Gidilen yol kiremit; son etaplar belirgin, öncesi soluk. Önde yalnız birkaç bacak noktalı görünür. */}
+        {/* Gidilen yolun yalnız son etapları çizilir: rota coğrafi sırada değildir, bütünü haritayı ağ gibi örter. Önde yalnız birkaç bacak noktalı görünür. */}
         <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" aria-hidden>
           {route.slice(visited + 1, visited + 1 + AHEAD).map((p, n) => {
             const next = route[visited + 2 + n]
             return next && <path key={n} d={legD(p, next, bend)} className="bk-route-soon" strokeWidth={2.2 * u} strokeDasharray={`${0.1 * u} ${5.5 * u}`} style={{ opacity: 0.75 - n * 0.35 }} />
           })}
-          {near > 0 && <path d={routeD(route.slice(0, near + 1), bend)} stroke="var(--tm-route)" strokeWidth={1.3 * u} opacity=".26" />}
-          {visited > 0 && (
+          {visited > 0 && reach >= 0 && (
             <g opacity=".85">
               <path d={routeD(route.slice(near, visited + 1), bend)} stroke="var(--tm-paper)" strokeWidth={5 * u} opacity=".63" />
               <path d={routeD(route.slice(near, visited + 1), bend)} pathLength={1} className={still ? '' : 'eu-route'} stroke="var(--tm-route)" strokeWidth={2.3 * u} />
@@ -755,6 +790,7 @@ function RouteMap({
               key={p.id}
               transform={`translate(${x} ${y})`}
               className={`eu-pin eu-pin-${state} ${focus === p.id ? 'eu-pin-focus' : ''}`}
+              opacity={match(c) || focus === p.id ? undefined : 0.3}
               role="button"
               aria-label={state === 'locked' ? t('{city}: Kilitli', { city: name }) : state === 'soon' ? t('{city}: yakında', { city: name }) : name}
               aria-pressed={focus === p.id}
@@ -787,8 +823,8 @@ function RouteMap({
                     {state === 'done' ? (
                       <>
                         <circle cx="1.5" cy="2.5" r="15" className={styles.shade} />
-                        <circle r="15" className="bk-pin-done" strokeWidth="3" />
-                        <path d="M-6 0l4 4 8-9" fill="none" className="bk-pin-tick" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                        <circle r="15" className={full(c) ? 'bk-pin-full' : 'bk-pin-done'} strokeWidth="3" />
+                        {full(c) ? <path d={STAR} className="bk-pin-star" /> : <path d="M-6 0l4 4 8-9" fill="none" className="bk-pin-tick" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />}
                       </>
                     ) : state === 'open' ? (
                       <>

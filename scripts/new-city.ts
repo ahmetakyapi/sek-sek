@@ -8,7 +8,7 @@
  *   <id>       ASCII küçük harf kimlik (samsun). 81 ilden biriyse ad, plaka ve konum `scripts/iller.ts`ten gelir.
  *   --zorluk   Zor | "Çok Zor" (varsayılan ve tek geçerli değer Çok Zor; zorlu bölüm kuralı, game/challenge.ts): boss kademesi (1/2/3), taslak madalya ve CI süresi buna göre.
  *   --sonra    güvenlik: şehrin ardına ekleneceği son şehir bu olmalı (paralel oturumda sıra kaydıysa durur).
- *   --surum    `yeni`: MAP_VERSION artar, eski sıra ORDERS'a yazılır, "Bu Sürümde" notu açılır. `ayni`: bu sürüme daha önce
+ *   --surum    `yeni`: MAP_VERSION artar, eski sıra ORDERS'a yazılır, "Yenilikler" notu açılır. `ayni`: bu sürüme daha önce
  *              eklenen şehrin yanına (iki şehir tek sürümde). Verilmezse kendisi seçer: çalışma dalındaki MAP_VERSION
  *              `origin/main`dekinden büyükse sürüm zaten artmıştır (ayni), değilse yeni.
  *   --kuru     hiçbir şey yazmaz; dokunacağı dosyaları ve yapacaklarını gösterir.
@@ -598,11 +598,11 @@ if (!book) plan.edit('tests/cloud.test.ts', 'mapNews beklentileri', (s) => {
   return s.slice(0, a) + block + (b < 0 ? '' : s.slice(b))
 })
 
-// 9. "Bu Sürümde" notu (sürümün ilk yeni şehri)
+// 9. "Yenilikler" notu (sürümün ilk yeni şehri)
 if (bump) {
   const head = `Yeni Şehir: ${name}`
   const body = `${T}: ${name} ile gelenler tek cümlede (şehrin mekaniği ve gerçek yerleri).`
-  plan.edit('components/Game.tsx', 'RELEASE_NOTES', afterLine('const RELEASE_NOTES: Record<string, [string, string][]> = {', `  ${id}: [\n    [${q(head)}, ${q(body)}],\n  ],\n`))
+  plan.edit('lib/releaseNotes.ts', 'RELEASE_NOTES', afterLine('export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {', `  ${id}: [\n    [${q(head)}, ${q(body)}],\n  ],\n`))
   plan.edit('lib/ui.en.ts', 'RELEASE_NOTES İngilizcesi', afterLine('export const UI_EN: Record<string, string> = {', `  ${JSON.stringify(head)}: ${JSON.stringify(`New City: ${name}`)},\n  ${JSON.stringify(body)}: ${JSON.stringify(`${T}: what comes with ${name}, in one sentence.`)},\n`))
 }
 
@@ -666,7 +666,7 @@ console.log(`
                game/stories/${id}.ts (ilk iki kişi; kişi adları levels.ts ile aynı) · README.md satırı
   boss         game/boss.ts (ad, hareketler, taunt) · game/bossLines.ts · çizim game/bossDraw.ts PAINT  → artist
   çizim        game/art.ts CITY + buildLayers case · game/enemyDraw.ts KEEPSAKES · game/render.ts tezgâh s / simge z · game/terrainDraw.ts LOOK  → artist
-  ses          game/music.ts SCALES (makam)${bump ? `\n  sürüm notu   components/Game.tsx RELEASE_NOTES.${id} + lib/ui.en.ts` : `\n  sürüm notu   bu sürümün ilk şehrinin RELEASE_NOTES satırına ${name} şehrini de yaz (aynı sürüm)`}
+  ses          game/music.ts SCALES (makam)${bump ? `\n  sürüm notu   lib/releaseNotes.ts RELEASE_NOTES.${id} + lib/ui.en.ts` : `\n  sürüm notu   bu sürümün ilk şehrinin RELEASE_NOTES satırına ${name} şehrini de yaz (aynı sürüm)`}
 ${book ? bookNotes() : ''}  görsel       node scripts/art/banners.cjs ${id} · node scripts/art/icons.cjs --og
   madalya      node scripts/kos.mjs scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME
 Denetim (saniyeler; TASLAK kaldıkça FAIL beklenir): npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts ${id}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace, nextInBook, plateOf } from '@/game/levels'
 import { COUNTRY_FLAG } from '@/game/render'
 import { LEVELS_EN } from '@/game/content.en'
-import { localize } from '@/lib/i18n'
+import { localize, makeT } from '@/lib/i18n'
 import { loadEnglish } from '@/lib/english'
 import sitemap from '@/app/sitemap'
 
@@ -113,5 +113,16 @@ describe('defter şehirlerinin adları tutarlı', () => {
       }
     }
     expect(bad).toEqual([])
+  })
+})
+
+describe('İngilizcede sayı ve ad uyumu', () => {
+  it('1 iken ad tekil, öbür sayılarda ve kesirde çoğul', async () => {
+    await loadEnglish()
+    const t = makeT('en')
+    expect(t('{n} hatıra', { n: 1 })).toBe('1 keepsake')
+    expect(t('{n} şehir', { n: 1 })).toBe('1 city')
+    expect(t('{n} şehir', { n: 21 })).toBe('21 cities')
+    expect(t('{n}/{m} şehir bitti', { n: 0, m: 1 })).toBe('0/1 cities done')
   })
 })

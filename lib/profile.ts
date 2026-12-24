@@ -3,7 +3,7 @@ import { isCharacterId } from '@/game/characters'
 import { NO_KIT, type Hero, type Kit } from '@/game/accessories'
 import { LEVELS } from '@/game/levels'
 import { ACHIEVEMENTS, isEarned } from '@/lib/achievements'
-import { emptyStats, liveStreak, scarfFor, travelerTitle } from '@/lib/extras'
+import { emptyStats, liveStreak, scarfFor, travellerTitle } from '@/lib/extras'
 import { kitOf, scarfIdOf, titleFacts, type Save } from '@/lib/storage'
 
 /** Profilde bir şehrin satırı: en iyi süre, madalya ve toplananlar */
@@ -94,7 +94,7 @@ export function profileFromSave(s: Save, today: string, who: { name: string; sin
     hero,
     kit: kitOf(s, hero) ?? NO_KIT,
     scarf: scarfFor(scarfIdOf(s, hero)).id,
-    title: travelerTitle(titleFacts(s, today)),
+    title: travellerTitle(titleFacts(s, today)),
     cities,
     earned,
     pins: showcase(earned, s.pins),

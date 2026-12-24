@@ -959,7 +959,7 @@ export function ModesHub({
                 </div>
               </section>
             ) : searching ? (
-              <div className="grid content-start gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 content-start gap-2 sm:grid-cols-2">
                 {results.map(({ tile, id }) => variant(tile, id))}
                 {!stripShown && !results.length && (
                   <div className="border-2 border-dashed border-line px-4 py-6 text-center sm:col-span-2" role="status">
@@ -972,7 +972,7 @@ export function ModesHub({
                 )}
               </div>
             ) : (
-              <div className="grid content-start gap-x-3 gap-y-3 xl:grid-cols-2">
+              <div className="grid grid-cols-1 content-start gap-x-3 gap-y-3 xl:grid-cols-2">
                 {group('yol', ['mucadele', 'kural', 'sinir', 'speedrun'], 'xl:col-span-2', 'sm:grid-cols-2 xl:grid-cols-4')}
                 {group('meydan', ['kupa', 'boss'], '', 'sm:grid-cols-2')}
                 {group('birlikte', ['duel', 'coop'], '', 'sm:grid-cols-2')}
@@ -1691,7 +1691,7 @@ export function DuelSetup({ initial, unlocked, finished, canSide, onStart, onBac
       <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col p-4 sm:p-6 short:max-w-[min(900px,100%)] short:py-3 wide:max-w-[min(1000px,100%)]" style={tone}>
         <SetupHead title={t('Düello')} note={t('İki yolcu aynı yolda yarışır; düşük skor turu alır.')} onBack={onBack} />
         <div className="overlay-scroll -mx-1 mt-4 min-h-0 flex-1 overflow-y-auto px-1 short:mt-2 short:grid short:grid-cols-2 short:gap-4 wide:grid wide:grid-cols-2 wide:gap-6">
-          <div className="grid content-start gap-4">
+          <div className="grid grid-cols-1 content-start gap-4">
             <section>
               <SectionTitle title={t('Yarışanlar')} note={t('Her oyuncu kendi yolcusunu seçer')} tone="var(--color-teal)" />
               <div className="mt-2 grid grid-cols-2 gap-2.5">
@@ -1757,7 +1757,7 @@ export function DuelSetup({ initial, unlocked, finished, canSide, onStart, onBac
               </div>
             </section>
           </div>
-          <div className="mt-4 grid content-start gap-4 short:mt-0 wide:mt-0">
+          <div className="mt-4 grid grid-cols-1 content-start gap-4 short:mt-0 wide:mt-0">
             {/* yol: şehrin bütünü ya da mücadele parkuru (kısa, sert) */}
             <section style={{ '--tone': 'var(--color-gold)' } as React.CSSProperties}>
               <SectionTitle title={t('Yol')} note={t('Şehrin bütünü ya da kısa bir parkur')} />

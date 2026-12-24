@@ -145,7 +145,7 @@ export function CalmSetup({ startLevel, open, onStart, onBack }: { startLevel: n
           </button>
         </div>
         <div className="mt-3 min-h-0 flex-1">
-          <CityPicker value={level} onChange={setLevel} isOpen={(i) => i <= open} tone="var(--color-teal)" compact className="h-[clamp(176px,36vh,300px)] short:h-[clamp(140px,46dvh,190px)]" />
+          <CityPicker value={level} onChange={setLevel} isOpen={(i) => i <= open} tone="var(--color-teal)" compact className="h-[clamp(176px,42vh,380px)] short:h-[clamp(140px,46dvh,190px)]" />
         </div>
         <button className="pixel-btn primary mt-3 w-full justify-center py-2.5 text-base short:py-2" onClick={() => onStart(level)}>
           {ic(t('▶ Gezmeye Başla'))}

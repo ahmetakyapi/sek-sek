@@ -135,7 +135,7 @@ export function SetRow({ label, hint, children }: { label: string; hint?: string
 
 export function SectionTitle({ title, note, tone = 'var(--color-gold)', className = '' }: { title: string; note?: string; tone?: string; className?: string }) {
   return (
-    <h3 className={`flex items-baseline gap-2 ${className}`}>
+    <h3 className={`flex min-w-0 items-baseline gap-2 ${className}`}>
       <span className="h-2.5 w-2.5 shrink-0 translate-y-[-1px] rotate-45" style={{ background: tone }} aria-hidden />
       {/* başlık tek satırda kalır, yer daralınca kısalan nottur (başlık iki satıra bölünmez) */}
       <span className="shrink-0 whitespace-nowrap font-display text-[17px] text-cream">{title}</span>

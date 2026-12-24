@@ -47,7 +47,7 @@ export function StorySetup({ startLevel, open, story, onStart, onBack }: { start
           </button>
         </div>
         <div className="mt-3 min-h-0 flex-1">
-          <CityPicker value={level} onChange={setLevel} isOpen={(i) => i <= open} tone="var(--color-teal)" compact className="h-[clamp(160px,32vh,280px)] short:h-[clamp(140px,46dvh,190px)]" />
+          <CityPicker value={level} onChange={setLevel} isOpen={(i) => i <= open} tone="var(--color-teal)" compact className="h-[clamp(160px,46vh,420px)] short:h-[clamp(140px,46dvh,190px)]" />
         </div>
         <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px] text-muted short:hidden">
           <span>

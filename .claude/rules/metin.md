@@ -28,3 +28,7 @@ paths:
   Fiil gerekiyorsa "dash at". Dünyadaki nesne kendi adıyla kalır (bayrak, tabela, hatıra, nazar boncuğu); terim, işlevin adıdır.
   Zaten yerleşmiş Türkçe karşılıklar (Bölüm, Ayarlar, Mola, Süre, Düşüş, Hayalet Koşu, Rahat Mod) değiştirilmez.
 - Çerçeve hikâye: defter, sahafta bulunan bir **Gezgin**'in yol defteridir ("Yol Defteri"); "dede" anlatısı kullanılmaz.
+- **İngilizce ekranda bakılır (24 Aralık 2026).** `AUDIT_LANG=en` oyunu gerçekten İngilizce açar, adımları sözlükten çevirir. İlk gerçek turda
+  araç plakası "Pressure Plate", sıralamada "Katmandu (Tapınaklar Vadisi)" ve Düello'da kesilen ikinci kart çıktı. Aynı Türkçe sözcük iki anlama
+  geliyorsa ya da sayının yanında İngilizcesi çoğulsa anahtar `{ek}` ile ayrılır (`'Plaka{ek}'`, `'Şehir{ek}'`). "1 keepsake" tekilini `makeT` yapar;
+  sayılı İngilizce tümcede fiil kullanma ("Waiting for you: {n} cities"). `ALL_LEVELS`ten gelen ad ekrana `localize` ile yazılır. İmla İngiliz: Traveller, Colour.

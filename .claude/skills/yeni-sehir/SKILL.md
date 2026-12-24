@@ -51,10 +51,10 @@ taslak haritası + `finales/index.ts` · `art.ts` CITY + `buildLayers` case · `
 KEEPSAKES (son şehrin çizimini ödünç alır) · `flagMoments.ts` · `features.ts` · `music.ts` SCALES · `terrainDraw.ts` LOOK · `render.ts` NEXT_CITY ·
 `stories/<id>.ts` (ilk iki kişinin diyaloğu) + `index.ts` · `TurkeyMap` COORDS · `customLevel.ts` CITY_CODES (sona) · `medals.ts` taslak süre ·
 `sim.test.ts` plaka · `storage.ts` MAP_VERSION + ORDERS · `cloud.test.ts` mapNews ·
-`Game.tsx` RELEASE_NOTES + `ui.en.ts` · `layout.tsx`, `hakkinda`, `icons.cjs` sayıları · README satırı.
+`lib/releaseNotes.ts` RELEASE_NOTES + `ui.en.ts` · `layout.tsx`, `hakkinda`, `icons.cjs` sayıları · README satırı.
 
 - **İki şehir tek sürümde:** ikinci şehirde betik MAP_VERSION'ı yeniden artırmaz (dalda `origin/main`'den büyükse "aynı sürüm"; `--surum yeni|ayni` ile zorla).
-  "Bu Sürümde" notunu ilk şehrin satırında iki şehre göre yaz. `--toplu` ile sonraki şehirler `--zorla`'yı kendisi alır; tek tek
+  "Yenilikler" notunu ilk şehrin satırında iki şehre göre yaz. `--toplu` ile sonraki şehirler `--zorla`'yı kendisi alır; tek tek
   çalıştırırsan ikinci şehirde dosyalar kirli olduğu için `--zorla` gerekir.
 - **İdempotent:** şehir varsa dokunmaz. Bir çapa bulunamazsa hiçbir dosya yazılmaz, hangi çapanın kaydığı söylenir: betiği düzelt, elle yazma.
 - Geri alma gerekiyorsa yalnız bu görevdeki taslak farklarını ayır. Paylaşılan ağaçta betiğin önerdiği toplu geri alma başka değişiklikleri de silebilir.

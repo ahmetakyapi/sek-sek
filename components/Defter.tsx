@@ -14,7 +14,7 @@ import { MedalBadge, Overlay, SectionTitle, displayName, fitName, medalFor, ic }
 import type { Sound } from '@/game/audio'
 import { BOSSES } from '@/game/boss'
 import { LEVELS } from '@/game/levels'
-import { SCARVES, emptyStats, liveStreak, travelerTitle } from '@/lib/extras'
+import { SCARVES, emptyStats, liveStreak, travellerTitle } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { ACHIEVEMENTS } from '@/lib/achievements'
 import styles from './Progress.module.css'
@@ -80,7 +80,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
               {/* unvan rozeti profilde kimlik kartında yazar; başlıkta ikinci kez durmaz */}
               {tab !== 'profil' && (
                 <span className="max-sm:hidden border-2 border-gold/80 bg-gold/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-gold" title={t('Unvanın: yolculuğunun en parlak yanı')}>
-                  ★ {t(travelerTitle(titleFacts(save, today)))}
+                  ★ {t(travellerTitle(titleFacts(save, today)))}
                 </span>
               )}
             </h2>
